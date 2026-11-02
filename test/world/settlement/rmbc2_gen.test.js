@@ -12,6 +12,7 @@ import { BUILDING_TYPES as T, isResidence } from '../../../src/world/buildingNam
 import { GUILD_FACTION_IDS, DIVINES } from '../../../src/systems/guild/guildFactions.js';
 import { THEATRE_KEYS } from '../../../src/world/worldWide/worldGrid.js';
 import { arenaPlaceId } from '../../../src/world/arenaLocations.js';
+import { distanceToSegment } from '../../../src/world/settlement/settlementGeometry.js';
 import { SYNTHETIC } from '../../../tools/settlementProbe.mjs';
 
 const PAST_BAY = arenaPlaceId({ provinceIndex: 1, id: 3 });
@@ -199,4 +200,23 @@ test('RMBC2 size scales a ring as it does a row: its square and its sectors, so 
 
 test('RMBC2 a house past its plot\'s curve on a small ring is left a garden, never drawn past it (mutant: the curve unread)', () => {
   for (const style of ['HighRock', 'Hammerfell']) assert.deepEqual(validateSettlement(gen('village', style, { seed: 7, place: 9, params: { size: 0.5 } }).plan), [], `${style}: every house within its plot`);
+});
+
+test('RMBC2 a door stands back from its street: a front wall is a chord, so it is set out by its sag and its middle keeps the setback its corners keep (mutant: the front\'s sag)', () => {
+  const edge = (ring, p) => Math.min(...ring.map((a, i) => distanceToSegment(p, a, ring[(i + 1) % ring.length])));
+  let doors = 0;
+  for (const archetype of Object.keys(SETTLEMENT_ARCHETYPES).filter((k) => !SETTLEMENT_ARCHETYPES[k].core)) {
+    for (const style of Object.keys(SETTLEMENT_STYLES)) {
+      const { plan } = gen(archetype, style), plots = new Map(plan.plots.map((p) => [p.id, p]));
+      for (const b of plan.buildings) {
+        const plot = plots.get(b.anchor);
+        if (!plot) continue;
+        for (const door of b.entrances) {
+          doors++;
+          assert.ok(edge(plot.poly, door.at) >= 0.4, `${archetype} in ${style}: ${b.anchor}'s door ${edge(plot.poly, door.at).toFixed(2)} m from its plot's edge`);
+        }
+      }
+    }
+  }
+  assert.ok(doors > 1000, `${doors} doors read`);
 });

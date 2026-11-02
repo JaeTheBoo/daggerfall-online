@@ -194,3 +194,13 @@ test('WG2-TOWNS FOOTINGS: a building\'s walls reach down to the lowest ground th
   });
   assert.ok(deep > 10, 'footings that go deeper than the half metre');
 });
+
+test('WG2-TOWNS EVERY STAIR A STEP AT A TIME: every rise a stair id holds, up or down, climbs from its top to its foot by risers no taller than a body\'s step (mutant: the riser raised past the step)', () => {
+  for (let quarters = -127; quarters <= 127; quarters++) {
+    if (quarters === 0) continue;
+    const id = stairsId(quarters / 4), shape = featureShapeOf(id);
+    assert.equal(shape.rise, quarters / 4, `the id keeps a ${quarters / 4} m rise`);
+    const levels = [0, ...tops(featureModel(id)), -shape.rise].sort((a, b) => b - a);
+    for (let i = 1; i < levels.length; i++) assert.ok(levels[i - 1] - levels[i] <= STEP_OFFSET + 1e-9, `a ${shape.rise} m stair: a riser of ${(levels[i - 1] - levels[i]).toFixed(3)} m`);
+  }
+});
