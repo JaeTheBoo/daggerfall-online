@@ -1,4 +1,4 @@
-import { isStaff } from '../../src/net/staffCommands.js';
+import { mayTeleport } from '../../src/net/staffCommands.js';
 import {
   STAFF_TP_TIMEOUT_MS,
   STAFF_PULL_TIMEOUT_MS,
@@ -36,7 +36,7 @@ export function routeStaffTeleport(room, ws, a, m, now) {
     return;
   }
   if (m.k === 'ask') {
-    if (!isStaff(a.glyphs)) {
+    if (!mayTeleport(a.glyphs)) {
       result(ws, m.nonce, { error: 'denied' });
       return;
     }
@@ -103,7 +103,7 @@ export function routeStaffTeleport(room, ws, a, m, now) {
   if (!p || p.pull || p.target !== ws || p.id !== a.id) return;
   pending.delete(m.ticket);
   const asker = room._all().get(p.from);
-  if (!asker?.id || room._dead.has(p.from) || room._gone.has(p.from) || !isStaff(asker.glyphs)) return;
+  if (!asker?.id || room._dead.has(p.from) || room._gone.has(p.from) || !mayTeleport(asker.glyphs)) return;
   result(
     p.from,
     p.nonce,

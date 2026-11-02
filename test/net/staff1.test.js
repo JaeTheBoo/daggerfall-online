@@ -7,7 +7,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { isStaff, STAFF_GLYPHS, parseStaffCommand, findPlace, findPlayer, STAFF_HELP_LINES, STAFF_COMMANDS } from '../../src/net/staffCommands.js';
+import { isStaff, mayTeleport, MOD_COMMANDS, STAFF_GLYPHS, parseStaffCommand, findPlace, findPlayer, STAFF_HELP_LINES, STAFF_COMMANDS } from '../../src/net/staffCommands.js';
 import { GLYPHS } from '../../src/net/identityToken.js';
 import { playerEntity, hurtPlayer, playerDamageWithheld, setStaffPowers, staffPowers, staffFly } from '../../src/characters/playerEntity.js';
 import { applyMotorEffectFlags } from '../../src/scenes/shared.js';
@@ -24,6 +24,15 @@ test('STAFF1 who: the Developer\'s, the Dungeon Master\'s and Shadow Fang\'s gly
   assert.equal(isStaff([]), false);
   assert.equal(isStaff(null), false);
   assert.equal(isStaff('dev'), false, 'a list, not a word');
+});
+
+test('MOD TP: a Moderator may use /tp and /tpa alone - no other staff command; staff still may; a player may not', () => {
+  assert.deepEqual([...MOD_COMMANDS], ['tp', 'tpa']);
+  assert.equal(isStaff(['mod']), false, 'a Moderator is not staff for /god, /fly, /heal and the rest');
+  for (const g of [['mod'], ['dev'], ['dm'], ['shadowfang'], ['sprout', 'mod']]) assert.equal(mayTeleport(g), true, JSON.stringify(g));
+  for (const g of [[], ['sprout'], null, 'mod']) assert.equal(mayTeleport(g), false, JSON.stringify(g));
+  const w = rd('src/scenes/world.js');
+  assert.match(w, /const modTp = mayTeleport\(staffGlyphs\(\)\) && MOD_COMMANDS\.includes\(/, 'the chat asks a Moderator only for MOD_COMMANDS');
 });
 
 test('STAFF1 grammar: /tp takes a place, a map pixel or @player; /god and /fly flip or take on|off; the rest take nothing; any other line is not staff\'s', () => {

@@ -154,8 +154,7 @@ const verdictText = (ai) =>
  * STAFF MEMBER'S CHAT LINE MENU OFFERS IN PLACE OF REPORT, by their own glyphs as the service last issued them - the
  * design's in-game card. An Admin is a Developer (`dev`): Follow, TP, Message, Mute, Freeze, Ban, Notes, Watch. A
  * Moderator wears the shield (`mod`) or Shadow Fang (`shadowfang`, which moderates - server-account titles.js
- * MOD_TIERS): the same less TP and Freeze, and Shadow Fang keeps the TP its staff commands already give it (TP is
- * "Admin and Shadow Fang only"). Anyone else, a Dungeon Master included: none, and Report stays. The rows only open a
+ * MOD_TIERS): the same less Freeze (a Moderator and Shadow Fang have /tp and /tpa). Anyone else, a Dungeon Master included: none, and Report stays. The rows only open a
  * door: the account service, the relay and the Staff Panel each check the role again.
  * @param {unknown} glyphs @returns {string[]}
  */
@@ -166,7 +165,7 @@ export function staffLineActs(glyphs) {
   if (!admin && !fang && !g.includes('mod')) return [];
   return [
     'follow',
-    ...(admin || fang ? ['tp'] : []),
+    'tp',
     'message',
     'mute',
     ...(admin ? ['freeze'] : []),
