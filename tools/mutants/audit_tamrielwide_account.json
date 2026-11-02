@@ -93,8 +93,8 @@
   {
     "name": "AUDIT-TW-B4-the-help's-bay-bound",
     "file": "src/scenes/staffTp.js",
-    "old": "export const staffHelpLines = () => [...STAFF_HELP_LINES.map((l) => l.replace(BAY_BOUND, '')), GLOW_HELP_LINE];",
-    "new": "export const staffHelpLines = () => [...STAFF_HELP_LINES, GLOW_HELP_LINE];",
+    "old": "export const staffHelpLines = () => [...STAFF_HELP_LINES.map((l) => l.replace(BAY_BOUND, '')), GLOW_HELP_LINE, noclipHelpLine()];",
+    "new": "export const staffHelpLines = () => [...STAFF_HELP_LINES, GLOW_HELP_LINE, noclipHelpLine()];",
     "tests": [
       "test/world/worldWide/audit_tamrielwide_account.test.js"
     ],

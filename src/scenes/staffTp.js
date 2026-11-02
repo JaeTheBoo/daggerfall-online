@@ -8,6 +8,7 @@ import { parseStaffCommand, STAFF_HELP_LINES } from '../net/staffCommands.js';
 import { worldPixelOk } from '../net/wire.js';
 import { BAY_THEATRE } from '../world/worldWide/worldGrid.js';
 import { GLOW_HELP_LINE, parseGlowCommand } from '../systems/staffGlow.js';   // GLOW-SET: /glow is the client's alone
+import { noclipHelpLine } from '../net/staffNoclip.js';   // /noclip's line, a Moderator's too
 
 const TP_XY = /^\/tp\s+(-?\d+)\s+(-?\d+)$/i;
 /** The Bay's bound in the relay's own help line (no new words: the line is staffCommands.js's, translated with it). */
@@ -25,7 +26,7 @@ export function parseStaffLine(text, now = {}) {
 }
 
 /** The lines `/staff` shows, the pixel's line without the Bay's bound, and GLOW-SET's /glow. */
-export const staffHelpLines = () => [...STAFF_HELP_LINES.map((l) => l.replace(BAY_BOUND, '')), GLOW_HELP_LINE];
+export const staffHelpLines = () => [...STAFF_HELP_LINES.map((l) => l.replace(BAY_BOUND, '')), GLOW_HELP_LINE, noclipHelpLine()];
 
 /**
  * THE PLACES `/tp <place>` searches (net/staffCommands.js findPlace), in the order it always read them - the location

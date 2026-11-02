@@ -1113,7 +1113,6 @@ import { createInstanceDoor } from './instanceDoor.js';   // INSTANCES: public o
 const TEST_GODMODE = false;
 const isStaffT = (g) => TEST_GODMODE || isStaff(g);
 import { isStaff, findPlace } from '../net/staffCommands.js';   // STAFF1: the staff's own commands
-import { noclipHelpLine } from '../net/staffNoclip.js';   // /noclip's line in /staff
 import { createStaffNoclipHost } from './staffNoclipHost.js';   // /noclip, a Moderator's too
 import { parseStaffLine, staffHelpLines, staffTpPlaces } from './staffTp.js';   // AUDIT TAMRIEL-WIDE B4/C7: /tp to a pixel and a place past the Bay
 import { RELAY_CFG_KEYS, mayRelayCfg } from '../net/relayCfg.js';   // SCALE5b: the relay's settings, a developer's
@@ -18834,7 +18833,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     const say = (line) => chatLog.push(tabId, { text: line, system: true });
     if ('error' in c) { say(c.error); return; }
     if (c.cmd === 'tpa') { staffPull.command(c.player, say); return; }   // STAFF-PULL
-    if (c.cmd === 'staff') { for (const line of [...staffHelpLines(), noclipHelpLine(), DRAGON_HELP_LINE]) say(line); return; }
+    if (c.cmd === 'staff') { for (const line of [...staffHelpLines(), DRAGON_HELP_LINE]) say(line); return; }
     if (c.cmd === 'relay') {
       // SCALE5b: a relay setting, to the hub (net/relayCfg.js) - the Developer's alone; the hub's answer lands in this tab
       if (!mayRelayCfg(staffGlyphs())) { say('Only a developer may change the relay\'s settings.'); return; }
