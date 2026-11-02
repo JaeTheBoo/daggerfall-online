@@ -133,6 +133,28 @@ export default [
     files: FORMATTED.map((entry) => (/\.m?js$/.test(entry) ? entry : `${entry}/*.{js,mjs}`)),
     rules: { 'max-statements-per-line': ['error', { max: 1 }] },
   },
+  {
+    // The game server: a Node process that runs src/sim/ as the authority.
+    files: ['game-server/**/*.js'],
+    languageOptions: {
+      ecmaVersion: 'latest', sourceType: 'module',
+      globals: { console: 'readonly', process: 'readonly', Buffer: 'readonly', URL: 'readonly', performance: 'readonly', globalThis: 'readonly', setTimeout: 'readonly', clearTimeout: 'readonly' },
+    },
+    rules: { 'no-undef': 'error', 'no-unused-vars': ['error', { argsIgnorePattern: '^_', caughtErrors: 'none' }], 'no-dupe-keys': 'error', 'no-dupe-class-members': 'error', 'no-sequences': ['error', { allowInParentheses: false }] },
+  },
+  {
+    // The headless rules the game server runs: no browser globals, no renderer, UI or
+    // scene imports, and no unseeded randomness.
+    files: ['src/sim/**/*.js'],
+    rules: {
+      'no-restricted-globals': ['error', 'window', 'document', 'localStorage', 'indexedDB',
+        'requestAnimationFrame', 'cancelAnimationFrame', 'AudioContext', 'WebGL2RenderingContext',
+        'Image', 'OffscreenCanvas', 'navigator', 'location'],
+      'no-restricted-imports': ['error', { patterns: ['**/render/**', '**/ui/**', '**/scenes/**'] }],
+      'no-restricted-properties': ['error',
+        { object: 'Math', property: 'random', message: 'Use a stream from src/sim/rng.js.' }],
+    },
+  },
   // generated and gitignored trees the lint paths above reach into
   { ignores: ['app/release/**', 'tools/parity/dfu/**', 'tools/parity/cs/api/**', 'tools/parity/out/**'] },
 ];

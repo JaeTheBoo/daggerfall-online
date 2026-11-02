@@ -1,0 +1,66 @@
+// The rooms one game server process holds. A room is made on its first join and dropped
+// EMPTY_KEEP_MS after its last player leaves, so a quick rejoin finds it as it was.
+import { isWorldRoom } from '../../src/net/wire.js';
+
+export const EMPTY_KEEP_MS = 60_000;
+/** The close code an older seat gets when its account joins the room again. */
+export const CLOSE_REPLACED = 4100;
+
+/** Dungeons and interiors only, for now; the open world's cells come later. */
+export const roomAccepted = (key) => isWorldRoom(key);
+
+export class Room {
+  constructor(key) {
+    this.key = key;
+    this.tick = 0;
+    /** @type {Map<string, { account: string, name: string, send: (m: object) => void, close: (code: number, why: string) => void }>} */
+    this.players = new Map();
+    this.emptySince = null;
+  }
+
+  step() {
+    this.tick++;
+  }
+}
+
+export class RoomTable {
+  constructor() {
+    /** @type {Map<string, Room>} */
+    this.rooms = new Map();
+  }
+
+  get size() {
+    return this.rooms.size;
+  }
+
+  get(key) {
+    return this.rooms.get(key) ?? null;
+  }
+
+  /** Seats a player, closing any older seat of the same account in the room. */
+  join(key, player) {
+    let room = this.rooms.get(key);
+    if (!room) {
+      room = new Room(key);
+      this.rooms.set(key, room);
+    }
+    room.players.get(player.account)?.close(CLOSE_REPLACED, 'joined again elsewhere');
+    room.players.set(player.account, player);
+    room.emptySince = null;
+    return room;
+  }
+
+  leave(key, player, nowMs) {
+    const room = this.rooms.get(key);
+    if (!room || room.players.get(player.account) !== player) return;
+    room.players.delete(player.account);
+    if (room.players.size === 0) room.emptySince = nowMs;
+  }
+
+  step(nowMs) {
+    for (const [key, room] of this.rooms) {
+      if (room.emptySince !== null && nowMs - room.emptySince >= EMPTY_KEEP_MS) this.rooms.delete(key);
+      else room.step();
+    }
+  }
+}

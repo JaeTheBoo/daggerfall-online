@@ -1,0 +1,88 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { WebSocket } from 'ws';
+import { mintToken, importPublicKeyB64 } from '../../src/net/identityToken.js';
+import { createGameServer, CLOSE_BAD_HELLO, CLOSE_BAD_ROOM } from '../../game-server/src/main.js';
+import { RoomTable, EMPTY_KEEP_MS, CLOSE_REPLACED } from '../../game-server/src/rooms.js';
+import { percentile } from '../../game-server/src/tick.js';
+
+const { subtle } = globalThis.crypto;
+const DUNGEON = 'dungeon:m123';
+
+async function keys() {
+  const kp = await subtle.generateKey({ name: 'Ed25519' }, true, ['sign', 'verify']);
+  const raw = Buffer.from(new Uint8Array(await subtle.exportKey('raw', kp.publicKey))).toString('base64url');
+  return { privateKey: kp.privateKey, publicKey: await importPublicKeyB64(raw, { subtle }) };
+}
+
+const tokenFor = (privateKey, s, n = 'Tester') =>
+  mintToken({ s, n, k: 'linked' }, privateKey, { subtle, nowS: Math.floor(Date.now() / 1000) });
+
+/** Opens a socket, sends a hello, and resolves with the first frame or the close. */
+function hello(port, frame) {
+  return new Promise((resolve) => {
+    const ws = new WebSocket(`ws://localhost:${port}/play`);
+    ws.on('open', () => ws.send(JSON.stringify(frame)));
+    ws.on('message', (data) => resolve({ ws, frame: JSON.parse(String(data)) }));
+    ws.on('close', (code, why) => resolve({ ws, code, why: String(why) }));
+  });
+}
+
+const closed = (ws) => new Promise((resolve) => ws.on('close', (code) => resolve(code)));
+
+test('game server: a signed hello joins a dungeon room and is welcomed with the tick rate', async (t) => {
+  const { privateKey, publicKey } = await keys();
+  const gs = await createGameServer({ port: 0, publicKey, log: () => {} });
+  t.after(() => gs.close());
+  const { ws, frame } = await hello(gs.port, { t: 'hello', tok: await tokenFor(privateKey, 'acct-one'), room: DUNGEON });
+  assert.deepEqual([frame.t, frame.room, frame.hz], ['welcome', DUNGEON, 20]);
+  assert.equal(gs.rooms.get(DUNGEON).players.size, 1);
+  ws.close();
+});
+
+test('game server: a forged token, a missing hello or a room it does not serve is closed', async (t) => {
+  const { privateKey, publicKey } = await keys();
+  const other = await keys();
+  const gs = await createGameServer({ port: 0, publicKey, log: () => {} });
+  t.after(() => gs.close());
+  const forged = await hello(gs.port, { t: 'hello', tok: await tokenFor(other.privateKey, 'acct-one'), room: DUNGEON });
+  assert.equal(forged.code, CLOSE_BAD_HELLO);
+  const noHello = await hello(gs.port, { t: 'pose' });
+  assert.equal(noHello.code, CLOSE_BAD_HELLO);
+  const town = await hello(gs.port, { t: 'hello', tok: await tokenFor(privateKey, 'acct-one'), room: 'town:m9' });
+  assert.equal(town.code, CLOSE_BAD_ROOM);
+  assert.equal(gs.rooms.size, 0);
+});
+
+test('game server: one seat an account in a room - joining again closes the older socket', async (t) => {
+  const { privateKey, publicKey } = await keys();
+  const gs = await createGameServer({ port: 0, publicKey, log: () => {} });
+  t.after(() => gs.close());
+  const first = await hello(gs.port, { t: 'hello', tok: await tokenFor(privateKey, 'acct-one'), room: DUNGEON });
+  const firstClosed = closed(first.ws);
+  const second = await hello(gs.port, { t: 'hello', tok: await tokenFor(privateKey, 'acct-one'), room: DUNGEON });
+  assert.equal(second.frame.t, 'welcome');
+  assert.equal(await firstClosed, CLOSE_REPLACED);
+  assert.equal(gs.rooms.get(DUNGEON).players.size, 1);
+  second.ws.close();
+});
+
+test('rooms: a room steps while held and is dropped once empty past EMPTY_KEEP_MS', () => {
+  const rooms = new RoomTable();
+  const player = { account: 'acct-one', name: 'Tester', send() {}, close() {} };
+  const room = rooms.join(DUNGEON, player);
+  rooms.step(0);
+  rooms.step(50);
+  assert.equal(room.tick, 2);
+  rooms.leave(DUNGEON, player, 100);
+  rooms.step(100 + EMPTY_KEEP_MS - 1);
+  assert.equal(rooms.size, 1, 'kept for a quick rejoin');
+  rooms.step(100 + EMPTY_KEEP_MS);
+  assert.equal(rooms.size, 0);
+});
+
+test('tick: percentile reads the sorted samples', () => {
+  assert.equal(percentile([], 0.5), 0);
+  assert.equal(percentile([5, 1, 3, 2, 4], 0.5), 3);
+  assert.equal(percentile([5, 1, 3, 2, 4], 0.99), 5);
+});
