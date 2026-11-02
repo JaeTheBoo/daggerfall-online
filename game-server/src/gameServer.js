@@ -1,26 +1,36 @@
 // The game server: the process that becomes the authority. A player connects to /play, proves
 // who they are with the identity token the relay already checks, and joins one room. Every
-// room steps 20 times a second (tick.js). Run it with `node game-server/src/main.js`.
+// room steps 20 times a second (tick.js). Run it with `node game-server/src/gameServer.js`. With
+// ARENA2_PATH set it builds each dungeon's level from the game's files (levels.js); a room it
+// cannot build reads its walls from game-server/places/, or from GS_PLACES when it is set.
 import { createServer } from 'node:http';
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { WebSocketServer } from 'ws';
 import { verifyToken, importPublicKeyB64, MAX_TTL_S } from '../../src/net/identityToken.js';
 import { SIM_TICK_HZ } from '../../src/sim/index.js';
+import { readInputBatch, readStats } from '../../src/net/gsWire.js';
 import { RoomTable, roomAccepted } from './rooms.js';
 import { startTicking, percentile } from './tick.js';
+import { loadPlace, PLACES_DIR } from './places.js';
+import { createLevelSource } from './levels.js';
+import { MovementShadow } from './shadow.js';
 
 export const DEFAULT_PORT = 8790;
 export const HELLO_DEADLINE_MS = 5000;
 export const FRAME_BYTES_MAX = 16 * 1024;
 export const CLOSE_BAD_HELLO = 4001;
+export const CLOSE_BAD_FRAME = 4002;
 export const CLOSE_BAD_ROOM = 4003;
 
 const { subtle } = globalThis.crypto;
 
-/** Starts a game server; resolves once it listens. `port` 0 picks a free one. */
-export async function createGameServer({ port = DEFAULT_PORT, publicKey, nowMs = Date.now, log = console.log }) {
-  const rooms = new RoomTable();
+/**
+ * Starts a game server; resolves once it listens. `port` 0 picks a free one. `nowMs` is the
+ * token clock; `clock` is the tick's, which rooms and shadows are timed by.
+ */
+export async function createGameServer({ port = DEFAULT_PORT, publicKey, nowMs = Date.now, clock = () => performance.now(), placeOf = (key) => loadPlace(PLACES_DIR, key), log = console.log }) {
+  const rooms = new RoomTable({ placeOf });
   const http = createServer((_req, res) => {
     res.writeHead(404).end();
   });
@@ -41,7 +51,12 @@ export async function createGameServer({ port = DEFAULT_PORT, publicKey, nowMs =
         m = null;
       }
       if (!m || typeof m !== 'object') return close(CLOSE_BAD_HELLO, 'not a frame');
-      if (helloHeard) return;   // a seated player's frames (movement, actions) arrive in the next steps
+      if (helloHeard) {
+        if (m.t !== 'in' || !player) return;
+        const batch = readInputBatch(m);
+        if (!batch) return close(CLOSE_BAD_FRAME, 'bad input');
+        return player.shadow.push(batch);
+      }
       if (m.t !== 'hello' || typeof m.tok !== 'string' || typeof m.room !== 'string') return close(CLOSE_BAD_HELLO, 'hello first');
       helloHeard = true;
       clearTimeout(deadline);
@@ -50,20 +65,26 @@ export async function createGameServer({ port = DEFAULT_PORT, publicKey, nowMs =
       if (!roomAccepted(m.room)) return close(CLOSE_BAD_ROOM, 'room not served here');
       if (ws.readyState !== ws.OPEN) return;
       roomKey = m.room;
-      player = { account: r.claims.s, name: r.claims.n, send: (f) => ws.send(JSON.stringify(f)), close };
-      const room = rooms.join(roomKey, player);
-      player.send({ t: 'welcome', room: roomKey, hz: SIM_TICK_HZ, tick: room.tick });
+      const seat = { account: r.claims.s, name: r.claims.n, send: (f) => ws.send(JSON.stringify(f)), close, shadow: null };
+      const room = rooms.join(roomKey, seat);
+      const report = (flag) => {
+        log(`shadow: ${seat.name} in ${roomKey} ${flag.why} ${flag.metres} m at ${flag.at.join(',')}`);
+        seat.send({ t: 'flag', ...flag });
+      };
+      seat.shadow = new MovementShadow({ level: room.level, stats: readStats(m.stats), report });
+      player = seat;
+      player.send({ t: 'welcome', room: roomKey, hz: SIM_TICK_HZ, tick: room.tick, walls: !!room.level, built: !!room.level?.dungeon });
     });
 
     ws.on('close', () => {
       clearTimeout(deadline);
-      if (player) rooms.leave(roomKey, player, nowMs());
+      if (player) rooms.leave(roomKey, player, clock());
     });
   });
 
   const stopTicking = startTicking(rooms, (spent) => {
     log(`rooms ${rooms.size} ticks ${spent.length} p50 ${percentile(spent, 0.5).toFixed(2)} ms p99 ${percentile(spent, 0.99).toFixed(2)} ms`);
-  });
+  }, clock);
 
   await new Promise((resolve) => http.listen(port, resolve));
   return {
@@ -88,6 +109,10 @@ function relayPublicKeyB64() {
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const raw = process.env.IDENTITY_PUBLIC_KEY || relayPublicKeyB64();
   const publicKey = await importPublicKeyB64(raw, { subtle });
-  const gs = await createGameServer({ port: Number(process.env.GS_PORT) || DEFAULT_PORT, publicKey });
-  console.log(`game server listening on ws://localhost:${gs.port}/play`);
+  const placesDir = process.env.GS_PLACES || PLACES_DIR;
+  const arena2 = process.env.ARENA2_PATH;
+  const levelOf = arena2 ? createLevelSource(arena2) : () => null;
+  const placeOf = (key) => levelOf(key) ?? loadPlace(placesDir, key);
+  const gs = await createGameServer({ port: Number(process.env.GS_PORT) || DEFAULT_PORT, publicKey, placeOf });
+  console.log(`game server listening on ws://localhost:${gs.port}/play${arena2 ? '' : ' - set ARENA2_PATH to build levels from the game files'}`);
 }

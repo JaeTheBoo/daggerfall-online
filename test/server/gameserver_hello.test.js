@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { WebSocket } from 'ws';
 import { mintToken, importPublicKeyB64 } from '../../src/net/identityToken.js';
-import { createGameServer, CLOSE_BAD_HELLO, CLOSE_BAD_ROOM } from '../../game-server/src/main.js';
+import { createGameServer, CLOSE_BAD_HELLO, CLOSE_BAD_ROOM } from '../../game-server/src/gameServer.js';
 import { RoomTable, EMPTY_KEEP_MS, CLOSE_REPLACED } from '../../game-server/src/rooms.js';
 import { percentile } from '../../game-server/src/tick.js';
 

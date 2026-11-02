@@ -1,0 +1,122 @@
+// The client's half of movement in shadow (game-server/src/shadow.js). With `?gs=<url>` on the
+// page, every update the motor takes is sent to the game server, which replays it on its own walls
+// and says when this client got ahead of it. Nothing here changes how the player moves.
+import { encodeFrame, placeOfCollider, placeFileName, IN_FRAMES_MAX } from '../net/gsWire.js';
+import { isWorldRoom } from '../net/wire.js';
+import { registerCommand } from '../systems/consoleCommands.js';
+import { timeScale } from '../systems/timeScale.js';
+import { runSpeedMult, footSpeedMult, flySpeedMult, moveCapNow } from '../player/motor.js';
+
+export const SEND_MS = 50;
+export const RETRY_MS = 3000;
+/** The motor's own ways of placing or pushing the body: each one re-anchors the server. */
+export const PLACEMENTS = Object.freeze(['spawn', 'pinFeet', 'carryBy', 'offsetOrigin', 'restoreFall', 'blowPush', 'blowKnockDown', 'techniqueLaunch']);
+
+const pageGs = () => {
+  try {
+    return new URLSearchParams(globalThis.location?.search ?? '').get('gs');
+  } catch {
+    return null;
+  }
+};
+
+/** Movement the server does not model yet; a batch holding any of it only re-anchors. */
+export function unmodelled(motor) {
+  return !!(motor.onWall || motor._pkMove || motor.levitating || motor.riding || motor.climb?.isClimbing
+    || timeScale() !== 1 || runSpeedMult() !== 1 || footSpeedMult() !== 1 || flySpeedMult() !== 1 || moveCapNow() != null);
+}
+
+/**
+ * Tokens come from the online session's own minter, so the game server believes what the relay does.
+ * @param {any} motor @param {() => any} session
+ * @param {{ mint?: (room: string) => any, url?: string|null, WebSocketImpl?: any, now?: () => number, log?: (line: string) => void }} [opts]
+ */
+export function createGsShadowHost(motor, session, { mint = (room) => session()?.mintToken?.(room) ?? null, url = pageGs(), WebSocketImpl = globalThis.WebSocket, now = () => performance.now(), log = console.info } = {}) {
+  if (!url) return null;
+  const playUrl = url.endsWith('/play') ? url : `${url.replace(/\/$/, '')}/play`;
+  let ws = null;
+  let wsRoom = null;
+  let open = false;
+  let retryAt = 0;
+  let lastSend = 0;
+  let frames = [];
+  let free = false;
+  let anchor = true;
+
+  const connect = (room) => {
+    try { ws?.close(1000, 'leaving'); } catch { /* already closed */ }
+    ws = null;
+    open = false;
+    wsRoom = room;
+    if (!room || !isWorldRoom(room)) return;
+    Promise.resolve(mint(room)).then((tok) => {
+      if (wsRoom !== room) return;
+      if (!tok) return log('[gs] no identity token - sign in to shadow movement on the game server');
+      const sock = new WebSocketImpl(playUrl);
+      ws = sock;
+      const stats = motor.stats;
+      sock.onopen = () => sock.send(JSON.stringify({ t: 'hello', tok, room, stats: { speed: stats.speed, running: stats.running, swimming: stats.swimming } }));
+      sock.onmessage = (e) => {
+        const frame = JSON.parse(String(e.data));
+        if (frame.t === 'welcome') {
+          open = true;
+          anchor = true;
+          log(`[gs] shadowing ${room}${frame.walls ? '' : ' - the server has no walls for it: run gs_place'}`);
+        } else if (frame.t === 'flag') log(`[gs] flagged: ${frame.why} ${frame.metres} m at ${frame.at.join(', ')}`);
+      };
+      sock.onclose = () => {
+        if (ws !== sock) return;
+        ws = null;
+        open = false;
+        wsRoom = null;
+        retryAt = now() + RETRY_MS;
+      };
+    }, () => {});
+  };
+
+  const pump = () => {
+    const room = session()?.room ?? null;
+    if (room !== wsRoom && now() >= retryAt) connect(room);
+    if (!open) {
+      frames = [];
+      anchor = true;
+      return;
+    }
+    if (now() - lastSend < SEND_MS && frames.length < IN_FRAMES_MAX) return;
+    ws.send(JSON.stringify({ t: 'in', f: frames, p: [motor.pos[0], motor.pos[1], motor.pos[2]], w: motor.waterSurfaceY ?? null, free, anchor }));
+    frames = [];
+    free = false;
+    anchor = false;
+    lastSend = now();
+  };
+
+  const update = motor.update.bind(motor);
+  motor.update = (dt, input, yaw, pitch = 0) => {
+    update(dt, input, yaw, pitch);
+    frames.push(encodeFrame(dt, input, yaw, pitch));
+    if (unmodelled(motor)) free = true;
+    pump();
+  };
+  for (const name of PLACEMENTS) {
+    const own = motor[name]?.bind(motor);
+    if (own) motor[name] = (...args) => {
+      anchor = true;
+      return own(...args);
+    };
+  }
+
+  registerCommand('gs_place', 'Saves the walls of the room you stand in, for the game server', 'gs_place', () => {
+    const room = session()?.room;
+    if (!room || !isWorldRoom(room)) return 'Stand in a dungeon or a building first.';
+    const name = placeFileName(room);
+    const place = placeOfCollider(room, motor.collider);
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(place)], { type: 'application/json' }));
+    a.download = name;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 10_000);
+    return `Saved ${name}. Put it in game-server/places and restart the game server.`;
+  });
+
+  return { url: playUrl, get room() { return wsRoom; }, get open() { return open; } };
+}

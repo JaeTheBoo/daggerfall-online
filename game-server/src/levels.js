@@ -1,0 +1,101 @@
+// The server builds a room's level itself, from the game's own files, so no client says where the
+// walls are. A dungeon is laid out by the same code the client runs (dungeonLayout.js, at the size
+// the online world gives it), and its room key is worked out again from that build: a level whose
+// key differs from the room's is not the room's level, and none is used.
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { MapsFile } from '../../src/formats/mapsFile.js';
+import { BlocksFile } from '../../src/formats/blocksFile.js';
+import { Arch3dFile } from '../../src/formats/arch3dFile.js';
+import { dfMeshToModel, GLOBAL_SCALE } from '../../src/world/meshReader.js';
+import { customModelFor, customAliasFor, emptyModel } from '../../src/world/customModels.js';
+import { layoutDungeon } from '../../src/world/dungeon/dungeonLayout.js';
+import { RDB_SIDE } from '../../src/world/rdbLayout.js';
+import { classifyPlacementAction } from '../../src/world/actionSystem.js';
+import { dungeonLocationFor, dungeonRoomSize } from '../../src/world/smallerDungeons.js';
+import { roomKeyFor } from '../../src/net/online.js';
+import { trs, multiply } from '../../src/world/mat4.js';
+import { Collider } from '../../src/player/collider.js';
+
+/** A block's water level that means no water. */
+const DRY = 10000;
+const DUNGEON_KEY = /^dungeon:m(\d+)/;
+
+/** The game's files, read once. */
+export function loadGameFiles(arena2) {
+  const bytes = (name) => new Uint8Array(readFileSync(join(arena2, name)));
+  const maps = new MapsFile();
+  maps.load(bytes('MAPS.BSA'), bytes('CLIMATE.PAK'), bytes('POLITIC.PAK'));
+  const blocks = new BlocksFile();
+  blocks.load(bytes('BLOCKS.BSA'));
+  const arch = new Arch3dFile();
+  arch.load(bytes('ARCH3D.BSA'));
+  return { maps, blocks, arch };
+}
+
+/** A model's geometry as the client's dungeon build reads it: a registered model first, then ARCH3D. */
+function modelReader(arch) {
+  const cache = new Map();
+  return (id) => {
+    if (!cache.has(id)) {
+      const custom = customModelFor(id);
+      const alias = custom ? null : customAliasFor(id);
+      const index = custom ? -1 : arch.getRecordIndex(alias ? alias.model : id);
+      cache.set(id, custom ?? (index === -1 ? emptyModel() : dfMeshToModel(arch.getMesh(index), () => ({ width: 1, height: 1 }))));
+    }
+    return cache.get(id);
+  };
+}
+
+/** The location of a MAPS.BSA map id, or null. */
+function bayLocationOf(maps, mapId) {
+  // BAY-OWN: a `dungeon:m<id>` room is keyed by MAPS.BSA's map id, so its row is the Bay's own data.
+  const signed = mapId | 0;
+  for (let region = 0; region < maps.regionCount; region++) {
+    const index = maps.getRegion(region)?.mapIdLookup?.get(signed);
+    if (index !== undefined) return maps.getLocation(region, index);
+  }
+  return null;
+}
+
+/**
+ * A dungeon room's level: its fixed walls in a collider, its laid-out blocks, and the water
+ * surface at a point. Null when the key names no dungeon this server can build as the client does.
+ */
+export function dungeonLevel(files, roomKey, getModel = modelReader(files.arch)) {
+  const match = DUNGEON_KEY.exec(roomKey);
+  if (!match) return null;
+  const location = bayLocationOf(files.maps, Number(match[1]));
+  if (!location?.hasDungeon) return null;
+  const built = dungeonLocationFor(location, { online: true });
+  if (roomKeyFor({ mode: 'dungeon', mapId: location.mapTableData.mapId, size: dungeonRoomSize(built) }) !== roomKey) return null;
+  const dungeon = layoutDungeon(built, files.blocks, getModel);
+  const collider = new Collider(() => -Infinity);
+  for (const b of dungeon.blocks) {
+    const origin = trs(b.originX, 0, b.originZ, 0, 0, 0);
+    for (const p of b.layout.placements) {
+      const kind = p.action ? classifyPlacementAction(p.action.actionFlag, false) : null;
+      if (kind === 'move' || kind === 'specialDoor') continue;
+      const model = getModel(p.modelIdNum);
+      if (model.positions?.length) collider.addMesh('dungeon', model.positions, model.indices, multiply(origin, p.matrix));
+    }
+  }
+  const blockAt = (x, z) => dungeon.blocks.find((b) => x >= b.originX && x < b.originX + RDB_SIDE && z >= b.originZ && z < b.originZ + RDB_SIDE) ?? null;
+  const waterSurfaceYAt = (x, z) => {
+    const level = blockAt(x, z)?.layout.waterLevel;
+    return level == null || level === DRY ? null : -level * GLOBAL_SCALE;
+  };
+  return { roomKey, collider, dungeon, waterSurfaceYAt };
+}
+
+/** Builds levels for the rooms a server is asked for, the game's files read on the first. */
+export function createLevelSource(arena2) {
+  let files = null;
+  let getModel = null;
+  return (roomKey) => {
+    if (!DUNGEON_KEY.test(roomKey)) return null;
+    files ??= loadGameFiles(arena2);
+    getModel ??= modelReader(files.arch);
+    return dungeonLevel(files, roomKey, getModel);
+  };
+}

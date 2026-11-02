@@ -123,3 +123,6 @@ Thumbs.db
 desktop.ini
 # the private server bundles (scripts/privateRelay.mjs)
 app/private/
+
+# The game server's place files: walls built from ARENA2, which is not redistributable. NEVER commit.
+/game-server/places/

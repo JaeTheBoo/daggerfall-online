@@ -1,0 +1,187 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { WebSocket } from 'ws';
+import { mintToken, importPublicKeyB64 } from '../../src/net/identityToken.js';
+import { PlayerMotor } from '../../src/player/motor.js';
+import { encodeFrame, inputOf, readInputBatch, readStats, placeFileName, placeOfCollider, IN_FRAMES_MAX } from '../../src/net/gsWire.js';
+import { colliderOfPlace } from '../../game-server/src/places.js';
+import { MovementShadow, aheadBy, AHEAD_FLAG_M } from '../../game-server/src/shadow.js';
+import { createGameServer, CLOSE_BAD_FRAME } from '../../game-server/src/gameServer.js';
+import { createGsShadowHost, PLACEMENTS } from '../../src/scenes/gsShadowHost.js';
+import { executeConsoleCommand } from '../../src/systems/consoleCommands.js';
+
+const { subtle } = globalThis.crypto;
+const DUNGEON = 'dungeon:m123';
+const STATS = { speed: 50, running: 30, swimming: 30 };
+/** The yaw that walks +x, into the wall. */
+const EAST = Math.PI / 2;
+const WALK = { forward: 1, strafe: 0, run: false, autoRun: false, back: false, sneak: false, jump: false, up: false, down: false, crouch: false };
+
+/** A floor 40 m square at y 0, and a wall across x = 3 from z -20 to 20, 4 m high. */
+function room() {
+  const floor = [-20, 0, -20, 20, 0, -20, 20, 0, 20, -20, 0, -20, 20, 0, 20, -20, 0, 20];
+  const wall = [3, 0, -20, 3, 4, -20, 3, 4, 20, 3, 0, -20, 3, 4, 20, 3, 0, 20];
+  const wallBack = [3, 0, -20, 3, 4, 20, 3, 4, -20, 3, 0, -20, 3, 0, 20, 3, 4, 20];
+  return colliderOfPlace({ v: 1, room: DUNGEON, buckets: [{ key: 'floor', tris: floor }, { key: 'wall', tris: [...wall, ...wallBack] }] });
+}
+
+/** Walks a client motor and its shadow side by side for `batches` batches of 3 frames at 60 Hz. */
+function walk({ batches, clientStats = STATS, cheat = null, dtClaim = 1 / 60, input = WALK, yaw = 0 }) {
+  const collider = room();
+  const client = new PlayerMotor(collider, clientStats);
+  client.spawn(0, 0, 0);
+  const flags = [];
+  const shadow = new MovementShadow({ level: { collider }, stats: STATS, report: (f) => flags.push(f) });
+  let now = 0;
+  for (let b = 0; b < batches; b++) {
+    const frames = [];
+    for (let i = 0; i < 3; i++) {
+      client.update(1 / 60, input, yaw);
+      frames.push(encodeFrame(dtClaim, input, yaw, 0));
+    }
+    if (cheat) cheat(client, b);
+    shadow.push(readInputBatch({ t: 'in', f: frames, p: [...client.pos], w: null }));
+    now += 50;
+    shadow.step(now);
+  }
+  return { flags, client, shadow };
+}
+
+test('gs wire: a frame carries the input the motor took, and a malformed batch is refused', () => {
+  const f = encodeFrame(1 / 60, { ...WALK, run: true, jump: true }, 1.5, -0.2);
+  assert.deepEqual(inputOf(f[3], f[4], f[5]), { ...WALK, run: true, jump: true });
+  assert.equal(readInputBatch({ f: [f], p: [1, 2, 3], w: null }).frames[0][0], 1 / 60);
+  assert.equal(readInputBatch({ f: [[...f.slice(0, 5), 256]], p: [0, 0, 0] }), null, 'bits past the eight inputs');
+  assert.equal(readInputBatch({ f: [f], p: [0, NaN, 0] }), null);
+  assert.equal(readInputBatch({ f: Array(IN_FRAMES_MAX + 1).fill(f), p: [0, 0, 0] }), null);
+  assert.equal(readInputBatch({ f: [[5, 0, 0, 9, -9, 0]], p: [0, 0, 0] }).frames[0].join(), '0.25,0,0,1,-1,0', 'dt and axes held to range');
+  assert.deepEqual(readStats({ speed: 5000, running: 'x' }), { speed: 1000, running: 30, swimming: 30 });
+  assert.equal(placeFileName('dungeon:m1:2'), 'dungeon_m1_2.json');
+});
+
+test('gs wire: a place file holds the fixed buckets, and the server builds the same walls from it', () => {
+  const collider = room();
+  collider.addMesh('door', [0, 0, 0, 1, 0, 0, 0, 1, 0], [0, 1, 2], [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1], () => [0, 0, 0]);
+  const place = placeOfCollider(DUNGEON, collider);
+  assert.deepEqual(place.buckets.map((b) => b.key), ['floor', 'wall'], 'the door moves, so it stays out');
+  const rebuilt = colliderOfPlace(JSON.parse(JSON.stringify(place)));
+  assert.ok(Math.abs(rebuilt.raycast([0, 1, 0], [1, 0, 0], 10) - 3) < 1e-3, 'a ray east meets the wall 3 m out');
+  assert.equal(rebuilt.raycast([0, 1, 0], [0, 0, 1], 10), Infinity, 'and nothing stands north');
+});
+
+test('shadow: aheadBy counts only a client past the server', () => {
+  assert.equal(aheadBy([0, 0, 0], [1, 0, 0], [0.5, 0, 0]), 0, 'held back by something the server lacks');
+  assert.equal(aheadBy([0, 0, 0], [1, 0, 0], [1, 0, 0]), 0);
+  assert.equal(aheadBy([0, 0, 0], [1, 0, 0], [2, 0, 0]), 1);
+});
+
+test('shadow: an honest walk into a wall and along the floor is never flagged', () => {
+  const { flags, client } = walk({ batches: 60, yaw: EAST });
+  assert.ok(client.pos[0] > 2.6 && client.pos[0] < 3, 'the client walked up to the wall and stopped');
+  assert.deepEqual(flags, []);
+});
+
+test('shadow: a faster client than its stats allow is flagged within a second', () => {
+  const { flags } = walk({ batches: 20, clientStats: { ...STATS, speed: 100 }, yaw: Math.PI });
+  assert.ok(flags.length >= 1, 'flagged');
+  assert.ok(flags[0].metres > AHEAD_FLAG_M);
+});
+
+test('shadow: a client that steps through the wall is flagged at once', () => {
+  const { flags, client } = walk({ batches: 30, yaw: EAST, cheat: (c, b) => { if (b === 20) c.pos[0] = 3.5; } });
+  assert.ok(client.pos[0] > 3, 'the client stands past the wall');
+  assert.equal(flags.length, 1);
+  assert.equal(flags[0].why, 'ahead');
+});
+
+test('shadow: frames claiming more time than has passed are cut, and the client shows ahead', () => {
+  const { flags, shadow } = walk({ batches: 20, dtClaim: 1 / 30, cheat: (c) => { c.update(3 / 60, WALK, 0); } });
+  assert.ok(shadow.shortS > 0.5, 'the claimed time past the clock was not replayed');
+  assert.ok(flags.length >= 1);
+});
+
+test('shadow: a free or anchored batch only re-anchors', () => {
+  const collider = room();
+  const flags = [];
+  const shadow = new MovementShadow({ level: { collider }, stats: STATS, report: (f) => flags.push(f) });
+  shadow.push(readInputBatch({ f: [], p: [0, 0, 0] }));
+  shadow.push(readInputBatch({ f: [encodeFrame(1 / 60, WALK, 0, 0)], p: [10, 0, 0], free: true }));
+  shadow.push(readInputBatch({ f: [encodeFrame(1 / 60, WALK, 0, 0)], p: [-10, 0, 5], anchor: true }));
+  shadow.step(50);
+  assert.deepEqual(flags, []);
+  assert.deepEqual([...shadow.motor.pos], [-10, 0, 5]);
+});
+
+async function keys() {
+  const kp = await subtle.generateKey({ name: 'Ed25519' }, true, ['sign', 'verify']);
+  const raw = Buffer.from(new Uint8Array(await subtle.exportKey('raw', kp.publicKey))).toString('base64url');
+  return { privateKey: kp.privateKey, publicKey: await importPublicKeyB64(raw, { subtle }) };
+}
+
+const tokenFor = (privateKey, s) => mintToken({ s, n: 'Tester', k: 'linked' }, privateKey, { subtle, nowS: Math.floor(Date.now() / 1000) });
+
+test('game server: a seat gets a shadow on the room walls, takes `in` batches, and is closed on a bad one', async (t) => {
+  const { privateKey, publicKey } = await keys();
+  const walls = room();
+  const gs = await createGameServer({ port: 0, publicKey, placeOf: () => ({ collider: walls }), log: () => {} });
+  t.after(() => gs.close());
+  const ws = new WebSocket(`ws://localhost:${gs.port}/play`);
+  const frames = [];
+  const closedWith = new Promise((resolve) => ws.on('close', (code) => resolve(code)));
+  const welcomed = new Promise((resolve) => ws.on('message', (d) => { frames.push(JSON.parse(String(d))); resolve(); }));
+  ws.on('open', async () => ws.send(JSON.stringify({ t: 'hello', tok: await tokenFor(privateKey, 'acct-one'), room: DUNGEON, stats: STATS })));
+  await welcomed;
+  assert.deepEqual([frames[0].t, frames[0].walls], ['welcome', true]);
+  const seat = gs.rooms.get(DUNGEON).players.get('acct-one');
+  ws.send(JSON.stringify({ t: 'in', f: [encodeFrame(1 / 60, WALK, 0, 0)], p: [0, 0, 0], w: null }));
+  await new Promise((r) => setTimeout(r, 120));
+  assert.equal(seat.shadow.anchored, true, 'the first batch anchored the shadow');
+  ws.send(JSON.stringify({ t: 'in', f: [[1, 0, 0, 0, 0, 999]], p: [0, 0, 0] }));
+  assert.equal(await closedWith, CLOSE_BAD_FRAME);
+});
+
+class FakeSocket {
+  static last = null;
+  constructor(url) {
+    this.url = url;
+    this.sent = [];
+    FakeSocket.last = this;
+  }
+  send(s) { this.sent.push(JSON.parse(s)); }
+  close() {}
+}
+
+test('client host: off without ?gs; with it, a hello per dungeon room, batches of the motor updates, a placement anchors', async () => {
+  assert.equal(createGsShadowHost({}, () => null, { url: null }), null);
+  const motor = new PlayerMotor(room(), STATS);
+  motor.spawn(0, 0, 0);
+  let clock = 0;
+  const lines = [];
+  const session = { room: DUNGEON, mintToken: async (r) => (r === DUNGEON ? 'tok' : null) };
+  const host = createGsShadowHost(motor, () => session, { url: 'ws://gs:8790', WebSocketImpl: FakeSocket, now: () => clock, log: (l) => lines.push(l) });
+  assert.equal(host.url, 'ws://gs:8790/play');
+  for (const name of PLACEMENTS) if (motor[name]) assert.notEqual(motor[name], PlayerMotor.prototype[name], `${name} is wrapped`);
+  motor.update(1 / 60, WALK, 0);
+  await new Promise((r) => setImmediate(r));
+  const sock = FakeSocket.last;
+  sock.onopen();
+  assert.deepEqual([sock.sent[0].t, sock.sent[0].room, sock.sent[0].stats.speed], ['hello', DUNGEON, 50]);
+  sock.onmessage({ data: JSON.stringify({ t: 'welcome', walls: false }) });
+  assert.match(lines[0], /gs_place/);
+  clock = 100;
+  motor.update(1 / 60, WALK, 0);
+  assert.equal(sock.sent[1].t, 'in');
+  assert.equal(sock.sent[1].anchor, true, 'the first batch after a welcome anchors');
+  clock = 200;
+  motor.update(1 / 60, WALK, 0);
+  assert.equal(sock.sent[2].anchor, false);
+  motor.spawn(1, 0, 1);
+  clock = 300;
+  motor.update(1 / 60, WALK, 0);
+  assert.equal(sock.sent[3].anchor, true, 'a spawn anchors the next batch');
+});
+
+test('client host: gs_place refuses outside a dungeon or a building', () => {
+  createGsShadowHost(new PlayerMotor(room(), STATS), () => ({ room: 'world:1,2' }), { url: 'ws://gs:8790', WebSocketImpl: FakeSocket, log: () => {} });
+  assert.equal(executeConsoleCommand('gs_place'), 'Stand in a dungeon or a building first.');
+});

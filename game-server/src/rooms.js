@@ -10,23 +10,28 @@ export const CLOSE_REPLACED = 4100;
 export const roomAccepted = (key) => isWorldRoom(key);
 
 export class Room {
-  constructor(key) {
+  /** @param {string} key @param {any} level the room's walls and water (levels.js), or null when the server has none for it */
+  constructor(key, level = null) {
     this.key = key;
     this.tick = 0;
-    /** @type {Map<string, { account: string, name: string, send: (m: object) => void, close: (code: number, why: string) => void }>} */
+    this.level = level;
+    /** @type {Map<string, { account: string, name: string, send: (m: object) => void, close: (code: number, why: string) => void, shadow?: { step: (nowMs: number) => void } }>} */
     this.players = new Map();
     this.emptySince = null;
   }
 
-  step() {
+  step(nowMs) {
     this.tick++;
+    for (const player of this.players.values()) player.shadow?.step(nowMs);
   }
 }
 
 export class RoomTable {
-  constructor() {
+  /** @param {{ placeOf?: (key: string) => any }} [opts] where a new room's level comes from */
+  constructor({ placeOf = () => null } = {}) {
     /** @type {Map<string, Room>} */
     this.rooms = new Map();
+    this.placeOf = placeOf;
   }
 
   get size() {
@@ -41,7 +46,7 @@ export class RoomTable {
   join(key, player) {
     let room = this.rooms.get(key);
     if (!room) {
-      room = new Room(key);
+      room = new Room(key, this.placeOf(key));
       this.rooms.set(key, room);
     }
     room.players.get(player.account)?.close(CLOSE_REPLACED, 'joined again elsewhere');
@@ -60,7 +65,7 @@ export class RoomTable {
   step(nowMs) {
     for (const [key, room] of this.rooms) {
       if (room.emptySince !== null && nowMs - room.emptySince >= EMPTY_KEEP_MS) this.rooms.delete(key);
-      else room.step();
+      else room.step(nowMs);
     }
   }
 }

@@ -14,7 +14,15 @@ import { isMain } from './lib/isMain.mjs';
 export const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const BASELINE = 'tools/unreachedBaseline.json';
 /** Where shipped and dev code starts: every code file under these is an entry, beside the root's pages and main.js. */
-export const ENTRY_DIRS = Object.freeze(['server', 'server-account', 'game-server', 'app', 'scripts', 'tools', 'public']);
+export const ENTRY_DIRS = Object.freeze([
+  'server',
+  'server-account',
+  'game-server',
+  'app',
+  'scripts',
+  'tools',
+  'public',
+]);
 const CODE = /\.(m?js|cjs|html)$/;
 
 const IMPORT =
