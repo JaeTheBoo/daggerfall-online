@@ -215,6 +215,12 @@ the room's, Basic Roads': a client left on the port's own network stands other o
 `isGrownBuilding`, the host's `homeTownsMissing`). A published settlement's plan reads no road, so its houses are never
 held back.
 
+Past the Bay a town's roads are the regions' layers, and they land one region at a time, after the Bay's network. A
+town there grows only once every region that may lay a road on its pixel or a corner of it has landed; by the Bay's
+edge it waits for the crossings' joins too (`townGrowthJob.js` `growthJobKnown`). A pixel built while it waited is built
+again as they land (`growthReadyAt`, read by `tamrielSweepsHost.js`). The roads host marks a region laid before its
+layer's own word goes out, so the pixels that word asks of read it as laid.
+
 ## The ground
 
 The terrain's vertices are 6.4 m apart, coarser than a street, so a pad is drawn and walked as its own paving or deck,
@@ -253,7 +259,8 @@ no carve stands.
 The move is always its pixel's build's own `moved` (`settlementMovedAt`): no other thread can lay a town's outskirts as
 the kernel lays them, with its roads, camps and tiles. A pixel streamed out keeps its last build's move, cropped to the
 samples it moved (`settlementOwed.js` `keepCarve`), for the records still on it. A load keeps that only for a pixel
-built through it (`padsOwedFrom`).
+built through it (`padsOwedFrom`). A load inside the same dungeon stands no outdoors again, so it leaves the ledger and
+the outdoors' records as they stand (`restorePlayer`'s `outdoors: false`).
 
 A record that re-stands on a settlement's pixel never built stands without the move, and its pixel is owed (a published
 settlement's pixel, or a town's that grows). A save never owes: whatever stands without the move is written without it.

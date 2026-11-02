@@ -13,7 +13,9 @@ import { groundWoods } from '../../../src/world/tamriel/tamrielGround.js';
 import { DIR } from '../../../src/world/road/roadNetwork.js';
 import { settlementPlaceId } from '../../../src/world/settlement/settlementPlaces.js';
 import { syntheticWoodsBytes } from '../../landformWorld.mjs';
-import { growthJobAt } from '../../../src/world/settlement/townGrowthJob.js';
+import { growthJobAt, growthRoadsKnown, growthJobKnown, growthReadyAt } from '../../../src/world/settlement/townGrowthJob.js';
+import { keepArenaRoadsHost } from '../../../src/world/arenaRoads.js';
+import { createTamrielRoadsHost } from '../../../src/scenes/tamrielRoadsHost.js';
 import { dressSettlement } from '../../../src/world/settlement/settlementGen.js';
 import { validateSettlement, keyBandOf } from '../../../src/world/settlement/settlementContract.js';
 import { pointInRing, edgeDistance } from '../../../src/world/settlement/settlementGeometry.js';
@@ -193,7 +195,8 @@ test('RMBC6 the wiring (by source): the kernel grows a location\'s pixel, the bu
   const gen = read('world/terrain/terrainGen.js');
   assert.match(gen, /const settlement = hasLocation \? \(growth && locationRect && roads \? standTownGrowth\(px, py, samples, growth, locationRect, \{ paths, tilemap, camps, wet \}\) : null\) : standSettlementGround\(px, py, samples, bare, wet\);/);
   assert.match(gen, /locationRect: wodResult\?\.locationRect \?\? growthClearing\(locationRect, settlement\) \?\? settlement\?\.rect \?\? null,/);
-  assert.match(read('scenes/pixelBuild.js'), /\n {6}growth: growthJobAt\(groundLocation, px, py\),/);
+  assert.match(read('scenes/pixelBuild.js'), /\n {6}growth: growthJobKnown\(groundLocation, px, py\),/);
+  assert.match(read('scenes/tamrielSweepsHost.js'), /\|\| townWallReadyAt\(p\.px, p\.py\) \|\| growthReadyAt\(p\.px, p\.py\);/, 'a pixel whose growth waited, built again as its roads land');
   assert.match(read('scenes/groundFrameHost.js'), /return settlementMovedAt\(stood\.settlement, origin, x, z, heightCell\);/);
   assert.match(read('scenes/settlementHost.js'), /const slot = takeSlot\(\);\n\s+let made = null;\n\s+try \{ made = standSettlement\(p, blocksFile\(\), slot\); \}/);
 });
@@ -249,4 +252,68 @@ test('RMBC6 online, a grown town\'s house is bought only where this client\'s ro
   const world = read('scenes/world.js'), modes = read('scenes/worldModes.js');
   assert.match(world, /homeTownsMissing: \(bd\) => homeLayoutsOnline && \(worldDataPacksMissing\(\)\.length > 0 \|\| \(isGrownBuilding\(bd\) && terrainGen\.roads\(\)\?\.source !== 'basic-roads'\)\),/);
   assert.equal((modes.match(/if \(host\.homeTownsMissing\?\.\(bd\)\) \{ townTalk\?\.say\?\.\(accountRefusalText\('home-towns'\)\); return; \}/g) ?? []).length, 2, 'a home and a hall bought hand their building to the gate');
+});
+
+test('RMBC6 past the Bay a town grows only once its roads have landed: by the Bay\'s edge a crossing\'s join, past it every region a road on the pixel or a corner of it may come from - the Bay\'s own wait for its network alone, and no land past the Bay waits for none (mutants: the edge band, the build begun, the box)', () => {
+  const asked = [];
+  const host = (build, landed) => ({ build: () => build, landedIn: (...box) => { asked.push(box); return landed; } });
+  assert.equal(growthRoadsKnown(1150, 380, null), true, 'no roads host: no land past the Bay to wait for');
+  assert.equal(growthRoadsKnown(500, 250, host(0, false)), true, 'inside the Bay\'s band: its network alone');
+  assert.deepEqual(asked, []);
+  for (const [x, y] of [[995, 250], [3, 250], [500, 495], [500, 4]]) {
+    assert.equal(growthRoadsKnown(x, y, host(0, true)), false, `${x},${y}: by the edge, the crossings not yet laid`);
+    assert.equal(growthRoadsKnown(x, y, host(1, true)), true, `${x},${y}: and once they are`);
+  }
+  assert.equal(growthRoadsKnown(990, 490, host(0, true)), true, 'the band\'s last pixel reads no join');
+  asked.length = 0;
+  assert.equal(growthRoadsKnown(...HAMMERFELL, host(1, false)), false, 'Hammerfell, its region still to land');
+  assert.deepEqual(asked, [[1149, 379, 1152, 382]], 'the pixel and its corners\' neighbours asked');
+  assert.equal(growthRoadsKnown(...HAMMERFELL, host(1, true)), true);
+});
+
+test('RMBC6 a pixel built while its town waited for its roads stands its core alone and is built again once they land, once; a place that does not grow never waits (mutants: the job withheld, the wait forgotten, the debt paid twice)', () => {
+  let landed = false;
+  keepArenaRoadsHost({ build: () => 1, landedIn: () => landed });
+  try {
+    const town = { mapTableData: { mapId: 77, locationType: 2 }, name: 'Sentinel Rise' }, [x, y] = HAMMERFELL;
+    assert.equal(growthJobKnown(town, x, y), null, 'its roads still to land: no growth');
+    assert.equal(growthReadyAt(x, y), false, 'and none owed yet');
+    landed = true;
+    assert.equal(growthReadyAt(x, y), true, 'they landed: built again');
+    assert.equal(growthReadyAt(x, y), false, 'once');
+    assert.ok(growthJobKnown(town, x, y), 'built again, it grows');
+    landed = false;
+    assert.equal(growthJobKnown({ mapTableData: { mapId: 78, locationType: 5 }, name: 'Farm' }, x + 2, y), null);
+    landed = true;
+    assert.equal(growthReadyAt(x + 2, y), false, 'a farm never waited');
+  } finally { keepArenaRoadsHost(null); }
+});
+
+test('RMBC6 a region reads as laid before its layer\'s word goes out, so a pixel the landing asks of is built on it; a region of an older build never does (mutant: the region marked after its word)', () => {
+  const starts = [], heard = [];
+  let api = null;
+  const terrainGen = { addArenaRoads: (layer, on) => on?.(1, layer, false), roads: () => null, hasRoads: false };
+  const client = { start: (o) => { starts.push(o); return Promise.resolve(); }, near: () => {}, pending: () => 1, dispose: () => {} };
+  let pixels = { stood: [] };
+  const standing = { pixels: () => pixels, towns: () => [], spec: () => ({}), capitals: () => false };
+  const onLanded = (epoch, layer) => { if (layer?.probe && api) heard.push(api.landedIn(layer.probe[0], layer.probe[1], layer.probe[0] + 1, layer.probe[1] + 1)); };
+  api = createTamrielRoadsHost({ terrainGen, woodsBytes: new Uint8Array(3), heightAt: () => 30, joinLand: () => true, onLanded, standing, client, log: { log() {}, warn() {} } });
+  try {
+    api.frame({ x: 500, y: 250 });
+    const run = starts[0], region = run.regions.find((r) => r.core.x1 <= 0 || r.core.y1 <= 0);
+    assert.ok(region, 'a region past the Bay');
+    const probe = [(region.core.x0 + region.core.x1) >> 1, (region.core.y0 + region.core.y1) >> 1];   // its core's middle: its grid's alone
+    assert.equal(api.landedIn(probe[0], probe[1], probe[0] + 1, probe[1] + 1), false, 'not yet');
+    run.onRegion(region, { roads: new Map(), tracks: new Map(), probe }, { cached: true });
+    assert.deepEqual(heard, [true], 'laid when its word is heard');
+    pixels = { stood: [] };
+    api.frame(null);
+    assert.equal(starts.length, 2, 'the places moved: a build again');
+    const other = run.regions.find((r) => r !== region && (r.core.x1 <= 0 || r.core.y1 <= 0));
+    assert.ok(other);
+    const at = [(other.core.x0 + other.core.x1) >> 1, (other.core.y0 + other.core.y1) >> 1];
+    heard.length = 0;
+    run.onRegion(other, { roads: new Map(), tracks: new Map(), probe: at }, { cached: true });
+    assert.deepEqual(heard, [false], 'the older build\'s region is not this one\'s');
+  } finally { api.dispose(); }
 });

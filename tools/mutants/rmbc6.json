@@ -174,7 +174,7 @@
   {
     "name": "RMBC6-build-unasked",
     "file": "src/scenes/pixelBuild.js",
-    "old": "      growth: growthJobAt(groundLocation, px, py),",
+    "old": "      growth: growthJobKnown(groundLocation, px, py),",
     "new": "      growth: null,",
     "tests": [
       "test/world/settlement/rmbc6_growth.test.js"
@@ -549,6 +549,106 @@
     "file": "src/scenes/worldModes.js",
     "old": "host.homeTownsMissing?.(bd)) { townTalk?.say?.(accountRefusalText('home-towns')); return; }   // AUDIT WD3 B1",
     "new": "host.homeTownsMissing?.()) { townTalk?.say?.(accountRefusalText('home-towns')); return; }   // AUDIT WD3 B1",
+    "tests": [
+      "test/world/settlement/rmbc6_growth.test.js"
+    ]
+  },
+  {
+    "name": "RMBC6-past-bay-band-gone",
+    "file": "src/world/settlement/townGrowthJob.js",
+    "old": "  if (!roads || (px >= edge && py >= edge && px < BAY_W - edge && py < BAY_H - edge)) return true;",
+    "new": "  if (!roads || inBay(px, py)) return true;",
+    "tests": [
+      "test/world/settlement/rmbc6_growth.test.js"
+    ]
+  },
+  {
+    "name": "RMBC6-past-bay-build-unasked",
+    "file": "src/world/settlement/townGrowthJob.js",
+    "old": "  return roads.build() > 0 && roads.landedIn(px - 1, py - 1, px + 2, py + 2);",
+    "new": "  return roads.landedIn(px - 1, py - 1, px + 2, py + 2);",
+    "tests": [
+      "test/world/settlement/rmbc6_growth.test.js"
+    ]
+  },
+  {
+    "name": "RMBC6-past-bay-pixel-alone",
+    "file": "src/world/settlement/townGrowthJob.js",
+    "old": "  return roads.build() > 0 && roads.landedIn(px - 1, py - 1, px + 2, py + 2);",
+    "new": "  return roads.build() > 0 && roads.landedIn(px, py, px + 1, py + 1);",
+    "tests": [
+      "test/world/settlement/rmbc6_growth.test.js"
+    ]
+  },
+  {
+    "name": "RMBC6-past-bay-job-unwithheld",
+    "file": "src/world/settlement/townGrowthJob.js",
+    "old": "  if (!job || growthRoadsKnown(px, py)) { _waits.delete(key); return job; }",
+    "new": "  if (!job || true) { _waits.delete(key); return job; }",
+    "tests": [
+      "test/world/settlement/rmbc6_growth.test.js"
+    ]
+  },
+  {
+    "name": "RMBC6-past-bay-wait-forgotten",
+    "file": "src/world/settlement/townGrowthJob.js",
+    "old": "  _waits.add(key);\n  return null;",
+    "new": "  return null;",
+    "tests": [
+      "test/world/settlement/rmbc6_growth.test.js"
+    ]
+  },
+  {
+    "name": "RMBC6-past-bay-debt-twice",
+    "file": "src/world/settlement/townGrowthJob.js",
+    "old": "  _waits.delete(key);\n  return true;",
+    "new": "  return true;",
+    "tests": [
+      "test/world/settlement/rmbc6_growth.test.js"
+    ]
+  },
+  {
+    "name": "RMBC6-past-bay-ready-unasked",
+    "file": "src/world/settlement/townGrowthJob.js",
+    "old": "  if (!_waits.has(key) || !growthRoadsKnown(px, py)) return false;",
+    "new": "  if (!_waits.has(key)) return false;",
+    "tests": [
+      "test/world/settlement/rmbc6_growth.test.js"
+    ]
+  },
+  {
+    "name": "RMBC6-region-marked-after-word",
+    "file": "src/scenes/tamrielRoadsHost.js",
+    "old": "        if (g) done.add(g.key);\n        terrainGen.addArenaRoads(layer, onLanded);\n        landed++;",
+    "new": "        terrainGen.addArenaRoads(layer, onLanded);\n        if (g) done.add(g.key);\n        landed++;",
+    "tests": [
+      "test/world/settlement/rmbc6_growth.test.js",
+      "test/tesa14_roads.test.js"
+    ]
+  },
+  {
+    "name": "RMBC6-region-older-build",
+    "file": "src/scenes/tamrielRoadsHost.js",
+    "old": "        const g = build === mine ? grids.find((q) => q.key === `${region.i},${region.j}`) : null;",
+    "new": "        const g = grids.find((q) => q.key === `${region.i},${region.j}`);",
+    "tests": [
+      "test/world/settlement/rmbc6_growth.test.js"
+    ]
+  },
+  {
+    "name": "RMBC6-build-waits-unasked",
+    "file": "src/scenes/pixelBuild.js",
+    "old": "      growth: growthJobKnown(groundLocation, px, py),",
+    "new": "      growth: growthJobAt(groundLocation, px, py),",
+    "tests": [
+      "test/world/settlement/rmbc6_growth.test.js"
+    ]
+  },
+  {
+    "name": "RMBC6-sweep-growth-unasked",
+    "file": "src/scenes/tamrielSweepsHost.js",
+    "old": " || townWallReadyAt(p.px, p.py) || growthReadyAt(p.px, p.py);",
+    "new": " || townWallReadyAt(p.px, p.py);",
     "tests": [
       "test/world/settlement/rmbc6_growth.test.js"
     ]

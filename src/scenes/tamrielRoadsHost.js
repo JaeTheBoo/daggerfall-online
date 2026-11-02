@@ -157,12 +157,13 @@ export function createTamrielRoadsHost({ terrainGen, woodsBytes, heightAt, joinL
       onRegion: (region, layer, stats, places, land) => {
         addPastBayPlaces(places ?? []);   // TESA15: before the roads, so the map's repaint for them has both
         addExactPieces(region, land ?? null);   // EXACT-PIECES: its land's pieces, joined to its landed neighbours'
+        // laid before its layer's word, so a pixel the landing asks of reads its region as laid (`landedIn`)
+        const g = build === mine ? grids.find((q) => q.key === `${region.i},${region.j}`) : null;
+        if (g) done.add(g.key);
         terrainGen.addArenaRoads(layer, onLanded);
         landed++;
         log.log(`[roads] region (${region.i}, ${region.j}): ${layer.roads.size} road and ${layer.tracks.size} track pixels, ${places?.length ?? 0} places ${stats.cached ? 'from the cache' : `in ${stats.ms} ms`}; ${landed} of ${total}${landed === total ? `, all in ${((Date.now() - t0) / 1000).toFixed(1)} s` : ''}`);
-        const g = grids.find((q) => q.key === `${region.i},${region.j}`);   // WW7-9: its word, the layer and its places in
-        if (!g || build !== mine) return;
-        done.add(g.key);
+        if (!g) return;   // WW7-9: its word, the layer and its places in
         for (const fn of told) fn(g, build);
       },
     })).then(() => { if (build === mine) asked = true; }, () => {});
