@@ -77,8 +77,10 @@ No patch-notes file may be committed (`PATCH_NOTES_PATH_RE`).
 Unset, `vars.RELEASE_REPO` is the repository the workflow runs in. Set to another, `publish` stages there with
 `secrets.RELEASE_TOKEN`, a token for that repository alone. Its tag goes on the host's default branch, because the
 built commit is not there. The same tag is cut here at the built commit, so `notes` and `renotes` still find it.
-`.github/workflows/public-copy.yml` fills a new public repository by hand. `seed` pushes main and every tag, in steps
-under GitHub's 2 GB push limit. `tags` copies releases whole, and the newest takes `latest`. Its Actions must be off.
+`.github/workflows/public-copy.yml` fills a new public repository by hand, and its Actions must be off. `seed` pushes
+main's tree as one commit with no history and no tags. It leaves out the bible, every `CLAUDE.md`, `.claude/` and
+all Markdown but `vendor/`, `SECURITY.md`, `SUPPORT.md` and `public/sfx/SOURCES.md`. Its README is
+`.github/public-copy/README.md`. A second seed is refused. `tags` copies releases whole, and the newest takes `latest`.
 
 ## STE-NOTES
 

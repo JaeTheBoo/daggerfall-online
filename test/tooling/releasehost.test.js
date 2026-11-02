@@ -210,41 +210,65 @@ test('public copy: each release goes over whole as a draft, published in one ste
   } finally { rmSync(bin, { recursive: true, force: true }); }
 });
 
-test('public copy: the seed pushes main in steps under GitHub\'s push limit, then whole, then every tag', () => {
-  const step = stepText(COPY, 'Seed it with main and every tag');
+test('public copy: the seed is main\'s tree as one commit with no history, the internal docs left out and the credits kept', () => {
+  const step = stepText(COPY, 'Seed it with main as one commit, the internal docs left out');
   assert.match(step, /\n {8}if: inputs\.seed\n/);
-  assert.match(COPY, /- uses: actions\/checkout@v4\n {8}if: inputs\.seed\n {8}with:\n {10}fetch-depth: 0[^\n]*\n {10}persist-credentials: false/, 'the whole history, and no token of this repository left in .git/config');
-  const script = runBlock(COPY, 'Seed it with main and every tag');
-  assert.doesNotMatch(script, /x-access-token:[^%]|@github\.com/, 'the token is never in a URL');
+  assert.match(COPY, /- uses: actions\/checkout@v4\n {8}if: inputs\.seed\n {8}with:\n {10}persist-credentials: false/, 'no token of this repository left in .git/config');
+  const script = runBlock(COPY, 'Seed it with main as one commit, the internal docs left out');
+  assert.doesNotMatch(script, /x-access-token:[^%]|@github\.com|refs\/tags|--force|\+\$COMMIT/, 'the token is never in a URL, no tag goes, and nothing is forced');
   const src = mkdtempSync(join(tmpdir(), 'relhost-src-'));
   const far = mkdtempSync(join(tmpdir(), 'relhost-far-'));
+  const runnerTemp = mkdtempSync(join(tmpdir(), 'relhost-tmp-'));
   try {
-    const git = (cwd, ...a) => execFileSync('git', a, { cwd, encoding: 'utf8', env: { ...process.env, GIT_AUTHOR_NAME: 't', GIT_AUTHOR_EMAIL: 't@t', GIT_COMMITTER_NAME: 't', GIT_COMMITTER_EMAIL: 't@t' } });
+    const gitEnv = { ...process.env, GIT_AUTHOR_NAME: 't', GIT_AUTHOR_EMAIL: 't@t', GIT_COMMITTER_NAME: 't', GIT_COMMITTER_EMAIL: 't@t', GIT_COMMITTER_DATE: '2026-11-02T12:00:00Z' };
+    const git = (cwd, ...a) => execFileSync('git', a, { cwd, encoding: 'utf8', env: gitEnv });
     git(src, 'init', '-q', '-b', 'main');
     git(far, 'init', '-q', '--bare');
-    // 1,100 commits, so main goes up in two steps and then whole
-    let stream = '';
-    for (let i = 1; i <= 1100; i++) {
-      stream += `commit refs/heads/main\nmark :${i}\ncommitter t <t@t> ${1700000000 + i} +0000\ndata 1\nc\n`;
-      if (i > 1) stream += `from :${i - 1}\n`;
-      stream += `M 644 inline f.txt\ndata ${String(i).length}\n${i}\n`;
+    const files = {
+      'src/a.js': 'export const a = 1;\n', LICENSE: 'MIT\n', 'README.md': 'the old readme\n',
+      'CLAUDE.md': 'rules\n', 'src/scenes/CLAUDE.md': 'rules\n', '.claude/skills/x/SKILL.md': 'skill\n', 'bible/Home.md': 'docs\n',
+      'bible/01-Overview/notes.txt': 'not markdown, still the bible\n', 'WORLD_2.0.md': 'plan\n', 'tools/l10n/BRIEF.md': 'brief\n',
+      'vendor/mod/README.md': 'permission record\n', 'public/sfx/SOURCES.md': 'credits\n', 'SECURITY.md': 'policy\n', 'SUPPORT.md': 'support\n',
+      '.github/public-copy/README.md': '# Open edition\n\nAs it stood on {{DAY}}.\n',
+    };
+    for (const [f, text] of Object.entries(files)) {
+      execFileSync('mkdir', ['-p', join(src, f, '..')]);
+      writeFileSync(join(src, f), text);
     }
-    stream += 'tag app-v0.1.1000\nfrom :1000\ntagger t <t@t> 1700001000 +0000\ndata 0\n';
-    execFileSync('git', ['fast-import', '--quiet'], { cwd: src, input: stream });
-    git(src, 'checkout', '-q', 'main');
+    git(src, 'add', '-A');
+    git(src, 'commit', '-q', '-m', 'one');
+    writeFileSync(join(src, 'src/a.js'), 'export const a = 2;\n');
+    git(src, 'commit', '-q', '-am', 'two');
+    git(src, 'tag', 'app-v0.1.2');
     const env = {
-      TO: 'o/pub', GH_TOKEN: 'pat', HOME: src,
+      PATH: process.env.PATH, HOME: runnerTemp, RUNNER_TEMP: runnerTemp, TO: 'o/pub', GH_TOKEN: 'pat', OWNER: 'Lattymoy', OWNER_ID: '98724681',
       GIT_CONFIG_COUNT: '1', GIT_CONFIG_KEY_0: `url.${far}.insteadOf`, GIT_CONFIG_VALUE_0: 'https://github.com/o/pub.git',
     };
-    const r = spawnSync('bash', ['-e', '-c', script], { cwd: src, env: { PATH: process.env.PATH, ...env }, encoding: 'utf8' });
+    const seed = () => spawnSync('bash', ['-e', '-c', script], { cwd: src, env, encoding: 'utf8' });
+    const r = seed();
     assert.equal(r.status, 0, r.stderr);
     assert.match(r.stdout, /::add-mask::/, 'the encoded token is masked before it is used');
-    assert.equal(git(far, 'rev-parse', 'main').trim(), git(src, 'rev-parse', 'HEAD').trim(), 'main, whole');
-    assert.equal(git(far, 'rev-list', '--count', 'main').trim(), '1100');
-    assert.equal(git(far, 'tag', '-l').trim(), 'app-v0.1.1000', 'every tag');
-    assert.equal(git(far, 'for-each-ref', '--format=%(refname)', 'refs/heads').trim(), 'refs/heads/main', 'main alone: no working branch goes public');
+    assert.equal(git(far, 'rev-list', '--count', 'main').trim(), '1', 'one commit');
+    assert.equal(git(far, 'log', '-1', '--format=%P', 'main').trim(), '', 'with no parent: nothing left out is in an older commit');
+    assert.equal(git(far, 'log', '-1', '--format=%an <%ae>', 'main').trim(), 'Lattymoy <98724681+Lattymoy@users.noreply.github.com>');
+    assert.equal(git(far, 'tag', '-l').trim(), '', 'no tag: each names a commit of the private history');
+    assert.deepEqual(git(far, 'ls-tree', '-r', '--name-only', 'main').trim().split('\n').sort(), [
+      'LICENSE', 'README.md', 'SECURITY.md', 'SUPPORT.md', 'public/sfx/SOURCES.md', 'src/a.js', 'vendor/mod/README.md',
+    ], 'the code, the licence, the credits and the policies - no bible, no CLAUDE.md, no .claude, no internal Markdown');
+    assert.equal(git(far, 'show', 'main:src/a.js'), 'export const a = 2;\n', 'main as it is now');
+    assert.equal(git(far, 'show', 'main:README.md'), '# Open edition\n\nAs it stood on 2026-11-02.\n', 'the open edition\'s README, dated');
+    assert.equal(readFileSync(join(src, 'README.md'), 'utf8'), 'the old readme\n', 'the checkout\'s own files are untouched');
+    assert.ok(existsSync(join(src, 'bible/Home.md')));
+    // a later main seeded over it is not a fast-forward of the copy's one commit, and nothing forces it
+    git(src, 'reset', '-q', '--hard');
+    writeFileSync(join(src, 'src/a.js'), 'export const a = 3;\n');
+    git(src, 'commit', '-q', '-am', 'three');
+    const again = seed();
+    assert.notEqual(again.status, 0, 'a second seed is refused: a copy is seeded once');
+    assert.equal(git(far, 'show', 'main:src/a.js'), 'export const a = 2;\n', 'and the copy is as the first seed left it');
   } finally {
     rmSync(src, { recursive: true, force: true });
     rmSync(far, { recursive: true, force: true });
+    rmSync(runnerTemp, { recursive: true, force: true });
   }
 });

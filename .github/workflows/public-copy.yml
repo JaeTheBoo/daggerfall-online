@@ -1,9 +1,9 @@
 # The public copy: the repository that takes over this one's public name when this one goes
 # private, so every copy of the app players installed still finds its releases there. By hand.
-# A seed pushes main and every tag to it. Tags copies the named releases there, their names,
-# text and every file, and the newest of them takes `latest`. Both write with
-# secrets.RELEASE_TOKEN, a token for that repository alone. Its Actions are off first: main and
-# app-v tags arriving there would start its own deploy and release workflows.
+# A seed gives it main's tree as one commit, without the internal docs. Tags copies the named
+# releases there, their names, text and every file, and the newest of them takes `latest`.
+# Both write with secrets.RELEASE_TOKEN, a token for that repository alone. Its Actions are off
+# first, or what arrives there would start its own deploy and release workflows.
 name: public copy
 
 on:
@@ -13,7 +13,7 @@ on:
         description: 'The public repository to fill (owner/name)'
         required: true
       seed:
-        description: 'Push main and every tag to it first'
+        description: 'Give it main as one commit first, the internal docs left out'
         type: boolean
         default: false
       tags:
@@ -52,25 +52,33 @@ jobs:
       - uses: actions/checkout@v4
         if: inputs.seed
         with:
-          fetch-depth: 0   # every commit and every tag
           persist-credentials: false   # the push below names its own token, for that repository alone
 
-      # GitHub refuses one push past 2 GB, and the history is larger: main goes up in steps along
-      # its own line, then whole, then every tag.
-      - name: Seed it with main and every tag
+      # One commit with no parent: a file left out here is in no older commit there either. Left
+      # out: the bible, every CLAUDE.md, .claude/, and every Markdown file but the third-party
+      # credits and permissions (vendor/), the sound credits and the two policies players read.
+      # Its README is .github/public-copy/README.md. No tag goes: each names a commit of this
+      # history. A copy is seeded once; a second seed is refused, as it is not a fast-forward.
+      - name: Seed it with main as one commit, the internal docs left out
         if: inputs.seed
         env:
           GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}
+          OWNER: ${{ github.repository_owner }}
+          OWNER_ID: ${{ github.repository_owner_id }}
         run: |
+          DAY=$(git log -1 --format=%cs HEAD)
+          git ls-files -z -- '*.md' '.claude' 'bible' \
+            | grep -zv -e '^vendor/' -e '^SECURITY\.md$' -e '^SUPPORT\.md$' -e '^public/sfx/SOURCES\.md$' \
+            | xargs -0 -r git rm -q --cached --
+          sed "s/{{DAY}}/$DAY/" .github/public-copy/README.md > "$RUNNER_TEMP/README.md"
+          git update-index --add --cacheinfo "100644,$(git hash-object -w "$RUNNER_TEMP/README.md"),README.md"
+          export GIT_AUTHOR_NAME="$OWNER" GIT_AUTHOR_EMAIL="$OWNER_ID+$OWNER@users.noreply.github.com"
+          export GIT_COMMITTER_NAME="$GIT_AUTHOR_NAME" GIT_COMMITTER_EMAIL="$GIT_AUTHOR_EMAIL"
+          COMMIT=$(git commit-tree "$(git write-tree)" -m "DFO Online, open-source edition ($DAY)")
           BASIC=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)
           echo "::add-mask::$BASIC"
-          up() { git -c http.extraheader="AUTHORIZATION: basic $BASIC" push --quiet "https://github.com/$TO.git" "$@"; }
-          for SHA in $(git rev-list --first-parent --reverse HEAD | awk 'NR % 500 == 0'); do
-            up "$SHA:refs/heads/main"
-          done
-          up "HEAD:refs/heads/main"
-          up 'refs/tags/*:refs/tags/*'
-          echo "seeded $TO: main at $(git rev-parse HEAD), $(git tag | wc -l) tags"
+          git -c http.extraheader="AUTHORIZATION: basic $BASIC" push --quiet "https://github.com/$TO.git" "$COMMIT:refs/heads/main"
+          echo "seeded $TO: $COMMIT, main's tree at $(git rev-parse HEAD) without the internal docs, $(git ls-files | wc -l) files"
 
       # Each release as it is here, staged as a draft with every file and published in one step,
       # so nothing half-uploaded is ever visible there. A draft a failed run left is deleted first.
