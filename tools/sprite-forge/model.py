@@ -1,8 +1,8 @@
 """The medium fighters: an organic body (body.py) dressed in layers over it. The man ('medium') wears a silver helm and
 pauldrons over a mail coif, a muscled cuirass, mail legs, a loincloth, cuffed boots and bracers. The woman
 ('medium_f') wears a horned helm, the silver pauldrons, a dark bodice open at the bust, teal leggings with dark plates
-over the thighs, green boots, bracers and a plate at the small of her back. Both carry a double-bit war axe and a
-long bow.
+over the thighs, green boots, bracers and a plate at the small of her back; she wears no hood, only mail at her neck.
+Both carry a double-bit war axe and a long bow.
 
 `build_body` answers the rigid parts as (object, joint), the skinned parts (body.Skinned), and each hand's open and
 closed meshes. Weapons are built in their own frame: the grip at the origin, the haft (or the bow's riser) along +Z."""
@@ -204,11 +204,7 @@ def _medium_f(M, body, parts, hands):
         & ~band(BRACER[1] - 0.01, BRACER[1] - 0.01)
     body.cut(~under)
     _boots(M, parts, M['greenboot'])
-    # head: the mail coif, the dark helm open at the face, its two horns curving up and forward
-    _hang(parts, loft('coif', (0, -0.025, 1.72), (0, -0.02, 1.47), [
-        (0.0, 0.10, 0.10, 0, 0.018), (0.25, 0.108, 0.112, 0, 0.022), (0.55, 0.10, 0.10, 0, 0.03),
-        (0.8, 0.088, 0.088, 0, 0.026), (1.0, 0.075, 0.075, 0, 0.02)],
-        M['coif'], cap=(True, False)), 'head')
+    # head: no hood, only mail at the neck (above); the dark helm open at the face, its two horns curving up and forward
     _hang(parts, ellipsoid('helm', (0, -0.04, 1.65), (0.112, 0.134, 0.17), M['plate'], z_cut=1.66, subsurf=2,
                            tilt_x=-14), 'head')
     # each horn sweeps out from the helm's crown, then up, its tip hooked forward
