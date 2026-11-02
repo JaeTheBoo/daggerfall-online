@@ -112,7 +112,7 @@ export function waterLevels({ grid, gx, gz, votes, levelAt = null }) {
  * (the tile's own water there). Attributes: the level; the depth over the carved `ground` and the shading's (never under
  * `bedDepths`); the cut (waterLevels'); `sea`, the clip's share about a vertex and its standing at the sea's level.
  * `shore` (stride 1): r the cut (COAST_EDGE's by the cap), g the bed's own water, b the clip's share, a the bank's rise.
- * @param {{grid: Float32Array, ground: Float32Array, gx: number, gz: number, votes: Float32Array, level: Float32Array, cut: Float32Array, bedDepths?: ?Float32Array, bytes: Uint8Array, stride?: number, tileDim?: number, table?: Uint8Array|number[]}} o
+ * @param {{grid: Float32Array, ground: Float32Array, gx: number, gz: number, votes: Float32Array, level: Float32Array, cut: Float32Array, bedDepths?: ?Float32Array, bytes: Uint8Array, stride?: number, tileDim?: number, table?: Uint8Array|number[], shoreAt?: ?((vx: number, vz: number) => number)}} o
  * @returns {{positions: Float32Array, depths: Float32Array, cut: Float32Array, sea: Float32Array, shore: ?{w: number, h: number, data: Uint8Array}, indices: Uint32Array}|null}
  */
 export function waterSheet({
@@ -128,6 +128,7 @@ export function waterSheet({
   stride = 1,
   tileDim = 128,
   table = WATER_DRAW_MASK_TABLE,
+  shoreAt = null,
 }) {
   const n = gx * gz;
   const quads = [];
@@ -281,6 +282,7 @@ export function waterSheet({
               : 0;
       }
     }
+    if (shoreAt) lawShore(shoreAt, gx, gz, votes, cutAt, wet, cutMid, wetMid);
     const cutField = shoreMap(gx, gz, cutAt, cutMid).field,
       wetField = shoreMap(gx, gz, wet, wetMid).field,
       openMap = shoreMap(gx, gz, open, openMid, OPEN_SIGMA, Infinity);
@@ -348,6 +350,41 @@ function filmOf(quads, across, n, deep) {
   for (let i = 0; i < n; i++) film[i] &= 1 - kept[i];
   return film;
 }
+
+/**
+ * A LAW'S WATER'S OWN EDGE: where a law's water reaches (Cyrodiil's, World 2.0's - `shoreAt`, tiles from its edge, under 0
+ * in it), the cut and the bed's own water are that distance, 2 a tile as a straight shore of tiles runs, not its tiles'
+ * votes: a law's bank is as round as its law. A tile beside law water the paint left dry (a ford's road, a town's rect)
+ * keeps its votes.
+ */
+function lawShore(shoreAt, across, down, votes, cutAt, wet, cutMid, wetMid) {
+  const n = across * down,
+    away = new Float32Array(n),
+    left = new Uint8Array(n);
+  for (let i = 0; i < n; i++) {
+    const col = i % across;
+    away[i] = shoreAt(col, (i - col) / across);
+    left[i] = away[i] < 0 && !(votes[i] > 0) ? 1 : 0;
+  }
+  const skip = new Uint8Array(n);
+  for (let z = 0; z < down - 1; z++)
+    for (let x = 0; x < across - 1; x++) {
+      const near = z * across + x,
+        far = near + across + 1,
+        k = z * (across - 1) + x;
+      const corners4 = [near, near + 1, near + across, far];
+      if (corners4.some((i) => left[i])) {
+        for (const i of corners4) skip[i] = 1;
+        continue;
+      }
+      const mid = shoreAt(x + 0.5, z + 0.5);
+      if (!Number.isFinite(mid) || corners4.some((i) => !Number.isFinite(away[i]))) continue;
+      cutMid[k] = wetMid[k] = edgeOf(mid);
+    }
+  for (let i = 0; i < n; i++) if (Number.isFinite(away[i]) && !skip[i]) cutAt[i] = wet[i] = edgeOf(away[i]);
+}
+/** A distance from a shore, tiles, as a cut: -1 a half tile into the water, 1 a half tile out of it. */
+const edgeOf = (away) => Math.max(-1, Math.min(1, 2 * away));
 
 /** The Gaussian's spread over the fan's field, in tiles - wide enough to round a tile's step into the
  *  coast's own line. */

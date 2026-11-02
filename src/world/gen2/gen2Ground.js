@@ -89,6 +89,14 @@ export function gen2Units(x, y, law) {
   return blended(x, y, law, (r) => kernelUnits(r.heightAt(x, y)));
 }
 
+/** How far a world point lies from a region's open water's edge, metres (under 0 in it), where the regions hold the
+ *  whole ground; NaN elsewhere, undefined with none installed. @param {number} x @param {number} y */
+export function gen2ShoreAt(x, y) {
+  if (!_regions.length) return undefined;
+  const region = gen2At(x, y);
+  return region && region.weight(x, y) >= 0.5 && shareAt(x, y) >= 0.999 ? region.shoreDistance(x, y) : NaN;
+}
+
 /**
  * THE WATER'S CORNERS in a region (terrainGen.js, beside the Cyrodiil waters' paint): a pixel's 129 x 129 tile data
  * corners (x east, y north) that stand in a region's river channel or lake are water to the marching squares; a

@@ -3,8 +3,8 @@
 // waterLevel.js waterLevels): World 2.0's surface where a region holds the whole ground (regionSampler.js waterAt, the
 // gate paintGen2Waters paints by), Cyrodiil's river or lake (tamrielWaters.js waterAt), and the sea where the ground
 // stands at its clamp. Any other water stands at its uncarved ground. The terrain worker and the host's re-carve ask it.
-import { gen2At, gen2Regions, gen2Touches } from '../gen2/gen2Ground.js';
-import { tamrielWaters, waterAt as tamrielWaterAt } from '../tamriel/tamrielWaters.js';
+import { gen2At, gen2Regions, gen2Touches, gen2ShoreAt } from '../gen2/gen2Ground.js';
+import { tamrielWaters, waterAt as tamrielWaterAt, shoreDistanceAt } from '../tamriel/tamrielWaters.js';
 import { inBay } from '../tamriel/tamrielFrame.js';
 import { seaLevelAt, SEA_LEVEL_Y } from './waterLevel.js';
 
@@ -50,6 +50,28 @@ export function streamLevelAt(px, py, stride = 1) {
       wy = py + 1 - (vz * stride) / 128,
       painted = paintedLevel(x, wy, g2, law);
     return Number.isFinite(painted) ? painted : seaLevelAt(y);
+  };
+}
+
+/** A tile's metres (a pixel's 819.2 over its 128 tiles). */
+const TILE_M = 6.4;
+
+/**
+ * A pixel's shore source for its water's sheet: (vx, vz) of its grid at `stride`, fractional for the half-tile lattice ->
+ * tiles from a law's own water's edge (under 0 in it) - World 2.0's where a region holds the ground, else Cyrodiil's - or
+ * NaN where none reaches; null for a pixel no law's water touches (the Bay's own water is its tiles').
+ * @param {number} px @param {number} py @param {number} [stride]
+ */
+export function streamShoreAt(px, py, stride = 1) {
+  const region = gen2Touches(px, py),
+    law = inBay(px, py) ? null : tamrielWaters();
+  if (!region && !law) return null;
+  return (col, row) => {
+    const x = px + (col * stride) / 128,
+      y = py + 1 - (row * stride) / 128;
+    let away = region ? gen2ShoreAt(x, y) : NaN;
+    if (!Number.isFinite(away) && law) away = shoreDistanceAt(x, y);
+    return /** @type {number} */ (away) / TILE_M;
   };
 }
 

@@ -359,7 +359,7 @@ export function carveBed(positions, normals, depths, gx, gz) {
  * and the hosts' heights read the drawn ground by it). null where no tile is water.
  * @param {{positions: Float32Array, normals: Float32Array}} grid
  * @param {Uint8Array} bytes the converted tilemap
- * @param {{stride?: number, tileDim?: number, width?: number, height?: number, halo?: ?{tp: number, dim: number, bits: Uint8Array}, levelAt?: ?((vx: number, vz: number, y: number) => number)}} [o]
+ * @param {{stride?: number, tileDim?: number, width?: number, height?: number, halo?: ?{tp: number, dim: number, bits: Uint8Array}, levelAt?: ?((vx: number, vz: number, y: number) => number), shoreAt?: ?((vx: number, vz: number) => number)}} [o]
  */
 export function waterBedOf(grid, bytes, o = {}) {
   const stride = o.stride ?? 1,
@@ -391,6 +391,7 @@ export function waterBedOf(grid, bytes, o = {}) {
     bytes,
     stride,
     tileDim,
+    shoreAt: o.shoreAt ?? null,
   });
   return { depths: moved, sheet, ground, grid: grid.positions, gx, gz };
 }

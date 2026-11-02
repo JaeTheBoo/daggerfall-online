@@ -203,8 +203,8 @@
   {
     "name": "WL-kernel-without-the-laws",
     "file": "src/world/terrain/terrainGen.js",
-    "old": "  const carved = waterBedOf(grid, bytes, { stride, halo, levelAt: at ? streamLevelAt(at.px, at.py, stride) : null });",
-    "new": "  const carved = waterBedOf(grid, bytes, { stride, halo, levelAt: null });",
+    "old": "levelAt: at ? streamLevelAt(at.px, at.py, stride) : null, shoreAt:",
+    "new": "levelAt: null, shoreAt:",
     "tests": [
       "test/world/water/waterlevel.test.js"
     ]

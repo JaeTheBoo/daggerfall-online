@@ -49,6 +49,11 @@ town's ponds and moats by the RMB's ground tiles. The terrain pass draws it opaq
   keeps its heart. A tile's own centre is its own: a dry tile the plane runs on over (a causeway) stays dry there, a
   clipped tile stays sea. A near sheet carries its fields as an RGBA8 texture read bilinear (`WATER_SHORE_UNIT`): the
   cut, the bed's own water, the clip's share spread a tile (`OPEN_SIGMA`), and the bank's rise.
+- **A law's water ends on its own edge** (`streamShoreAt`, `lawShore`). Cyrodiil's rivers and lakes and World 2.0's
+  stand on banks flat at their level, so the tiles' votes drew their shore as a staircase. Where a law's water reaches,
+  the cut and the bed's own water are the distance from its edge instead - a channel's half width, a lake's ring, a
+  region's lake by its ground under the level over the slope - so the shore is the law's curve. A tile the paint left
+  dry inside it (a ford, a town's rect) keeps its votes. The ground is not moved: the feet and the drawn ground agree.
 - **A bank is rounded.** Where a plane meets rising ground the depth test would cut the sheet on the ground's own
   triangles, kinked on their diagonal. The bank's rise - how far the drawn ground stands over the plane, smoothed by
   `RISE_SIGMA` (0.35 tile) - fades the water out over `RISE_FADE` (0.025 to 0.065), short of `WATER_LIFT`, so it ends
@@ -117,6 +122,7 @@ sheet's sea, and its coast is the clip's smoothed share, not the clip's tiles.
 - `test/render/waternext.test.js`, `test/world/terrain/waterbed.test.js`, `test/world/water/waterripples.test.js` - the
   surface, bed and ripples
 - `test/world/water/waterlevel.test.js` - the level, the votes and the sheet
+- `test/world/water/lawshore.test.js` - a law's water drawn to its own edge (Cyrodiil's with ARENA2, World 2.0's)
 - `test/world/water/watershore.test.js` - the shore's smoothed fields, the bank's rise, the coast as the eye reads it
   (on the Bay and past it), the programs and the renderer
 - `test/render/farsea1.test.js`, `test/world/shoresilt.test.js`, `test/world/water/bankflush.test.js`,
@@ -130,10 +136,9 @@ sheet's sea, and its coast is the clip's smoothed share, not the clip's tiles.
 - World 2.0's water is drawn at its surface, but the feet and the swim still stand on its bed: moving them is a change to
   play.
 - On the far ring (stride 4) a river or pond narrower than a cell gets no sheet and shows as silt.
-- On a rising bank the water ends short of where the plane meets the ground - about half a tile measured on a model
-  bank - and its edge is no rounder than the ground's triangles where the ground is uneven. Rounding it properly wants
-  the drawn ground smoothed at a law's waterline, which parts the drawn ground from the walked one (`heightAt`): the
-  owner's call. A stream a tile wide reads a little narrower than its tiles.
+- Where the ground rises through a plane, the water ends short of where it meets the ground (the bank's rise fades it):
+  on World 2.0's steeper shores a few tenths of a tile off the law's line. A stream a tile wide reads a little narrower
+  than its tiles. On the far ring (stride 4) a law's shore keeps its tiles' votes.
 - A shore's smoothing holds each pixel's own edge, so a shore crossing a seam can step a fraction of a tile there.
 - The far ring (stride 4) keeps its vertices' cut: its shores are a cell's polyline, seen only far off.
 - With the mod's Spawn Surfaces off, the near sheet still covers the clip.

@@ -39,7 +39,7 @@ import { inBay } from '../tamriel/tamrielFrame.js';
 import { applyPicks } from '../worldOfDaggerfall/wodLocationLoader.js';   // WOD2: World of Daggerfall's smoothing arms
 import { createLandforms } from '../landforms.js';   // LANDFORM1-3: the port's own terrain, inside the kernel
 import { waterBedOf, bedHalo, bedNearEdge } from '../water/waterBed.js';   // AUDIT WATER-NEXT P1: the bed under the water, carved with the grid; F2: across its seams
-import { streamLevelAt, paintedWaterAt } from '../water/streamLevels.js';   // Each body's own level - the sea, World 2.0, Cyrodiil
+import { streamLevelAt, streamShoreAt, paintedWaterAt } from '../water/streamLevels.js';   // Each body's own level - the sea, World 2.0, Cyrodiil
 import { sheetBuffers } from '../water/waterLevel.js';
 import { paintTamrielWaters } from '../tamriel/tamrielWaters.js';   // CYRODIIL-WATERS: the rivers and lakes past the Bay laid in as water
 import { paintGen2Waters } from '../gen2/gen2Ground.js';   // A published region's waters laid in as water
@@ -349,7 +349,7 @@ export function restrideGrid({ woods, px, py, stride = 1, samples, landform = fa
  *  carved with (F2: kept by the host for a re-carve); null where no tile is water (world/water/waterBed.js waterBedOf).
  *  The host's re-carve (Deep Waters' TileMap) takes the same shape. */
 export function gridBed(grid, bytes, stride = 1, halo = null, at = null) {
-  const carved = waterBedOf(grid, bytes, { stride, halo, levelAt: at ? streamLevelAt(at.px, at.py, stride) : null });
+  const carved = waterBedOf(grid, bytes, { stride, halo, levelAt: at ? streamLevelAt(at.px, at.py, stride) : null, shoreAt: at && stride === 1 ? streamShoreAt(at.px, at.py) : null });   // A law's water drawn to its own edge
   return carved ? { depths: carved.depths, sheet: carved.sheet, positions: carved.ground.positions, normals: carved.ground.normals, halo } : null;
 }
 

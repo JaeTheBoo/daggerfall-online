@@ -154,6 +154,23 @@ export function regionSampler(bake, o = {}) {
       }
       return null;
     },
+    /** How far a world point lies from the edge of the open water about it, metres - under 0 in it - within a river's
+     *  banks or a lake's four cells, else NaN: a lake's by its ground's height under the level over the slope. */
+    shoreDistance(x, y) {
+      const course = channel(x, y);
+      if (course) return course.d - course.half;
+      const pool = poolAt(x, y);
+      if (pool) return (api.heightAt(x, y) - pool.p.level) / Math.max(api.slopeAt(x, y), SHORE_SLOPE_MIN);
+      const i = Math.floor((x - lake.x0) * lake.res - 0.5), j = Math.floor((y - lake.y0) * lake.res - 0.5);
+      let best = NaN;
+      for (let cell = 0; cell < 4; cell++) {
+        const id = lake.get(i + (cell & 1), j + (cell >> 1)), found = id ? header.lakes[id - 1] : null;
+        if (!found || found.kind === 'playa') continue;
+        const away = (api.heightAt(x, y) - found.level) / Math.max(api.slopeAt(x, y), SHORE_SLOPE_MIN);
+        if (!(away >= best)) best = away;
+      }
+      return best;
+    },
     /** A world pixel's WOODS byte (the kernel's and the far rings' read), or undefined off the region. */
     byteAt(px, py) { return inside(px, py) ? bake.bytes[(py - rect.y) * rect.w + px - rect.x] : undefined; },
     /** A world pixel's Daggerfall climate byte, or undefined off the region. */
@@ -189,6 +206,8 @@ export function regionSampler(bake, o = {}) {
   };
   return api;
 }
+/** The least slope a lake's shore is read over (rise over run) - a flat's shore no farther than its height says. */
+const SHORE_SLOPE_MIN = 0.02;
 /** A river's banks past its channel, metres. @param {number} w */
 const bankOf = (w) => Math.max(8, 1.5 * w);
 /** @typedef {ReturnType<typeof regionSampler>} RegionSampler */
