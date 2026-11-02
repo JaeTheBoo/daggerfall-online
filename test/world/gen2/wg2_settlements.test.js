@@ -13,7 +13,7 @@ import { generateSettlement, doorSillLevel, padBuriesSill } from '../../../src/w
 import { settlementProblems } from '../../../src/world/gen2/settle/settlementValidate.js';
 import { siteNeeds } from '../../../src/world/gen2/settle/siteSelect.js';
 import { TEST_SETTLEMENTS } from '../../../src/world/gen2/settle/testSettlements.js';
-import { mintIds, buildingProblems, settlementMapId, parseBuildingId, legacyBuildingId, WG2_SETTLEMENT_LANE } from '../../../src/world/gen2/settle/buildingRecord.js';
+import { mintIds, buildingProblems, settlementMapId, parseBuildingId, legacyBuildingId, WG2_SETTLEMENT_LANE, WG2_ORDINAL_BASE, SETTLEMENT_ORDINAL_MAX } from '../../../src/world/gen2/settle/buildingRecord.js';
 import { legacyBuildings } from '../../../src/world/gen2/settle/rmbAdapter.js';
 import { buildingSummaries } from '../../../src/world/buildingSummaries.js';
 import { isMadePlaceId } from '../../../src/world/placeIds.js';
@@ -115,6 +115,17 @@ test('WG2 LEGACY: a Daggerfall town\'s buildings read as records - the key and t
   assert.equal(parseBuildingId('rmb:1:2'), null, 'no layout, no legacy id');
   assert.equal(settlementMapId(1) >>> 20, WG2_SETTLEMENT_LANE);
   assert.ok(WG2_SETTLEMENT_LANE !== CAPITAL_LANE && isMadePlaceId(settlementMapId(1)), 'its own lane, past every Bay pixel id');
+});
+
+test('WG2 IDS: a town\'s map id is in the upper half of lane 0x342, its lower half RMB-CONTRACTS\' published settlements\' - so no two towns share one; the last ordinal is the lane\'s last id, every shipped town past the half (mutants: the base, the ceiling)', () => {
+  assert.equal(WG2_ORDINAL_BASE, 0x40000);
+  assert.equal(settlementMapId(1), 0x342c0001);
+  assert.equal(settlementMapId(SETTLEMENT_ORDINAL_MAX), 0x342fffff, 'the last ordinal the lane\'s last id');
+  assert.equal(settlementMapId(SETTLEMENT_ORDINAL_MAX) >>> 20, WG2_SETTLEMENT_LANE, 'never past the lane');
+  for (const spec of TEST_SETTLEMENTS) {
+    const id = baked(spec).mapId;
+    assert.ok((id & 0x7ffff) >= WG2_ORDINAL_BASE && id >>> 20 === WG2_SETTLEMENT_LANE, `${spec.name}: ${id.toString(16)}`);
+  }
 });
 
 test('WG2 SILL: a door is judged on the ground the stream draws - drawnAt is the kernel\'s own two triangles over its nodes (terrainSurface.js surfaceHeightAt), and every shipped door stands on or over it, though most pads are narrower than a quad (mutants: the diagonal, the sill\'s fixed point, the plinth\'s sill)', () => {

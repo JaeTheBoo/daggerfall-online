@@ -113,7 +113,8 @@ place, a footprint, doors on the street side, an interior and, for a house, a ho
 `rmb:<mapId>:<key>@<layout>` from `rmbAdapter.js`, nothing moved. New: `<settlement>/b<seq>`; `mintIds` keeps an id
 across a regeneration when the same plot stands on the same ground, and never gives a retired one again. Each building
 keeps a block slot [bx, by, record] in its pixel's location, and a house's home key is the game's building key for it
-(`talkTopics.js` `makeBuildingKey`). A settlement's map id lane is 0x342.
+(`talkTopics.js` `makeBuildingKey`). A settlement's map id lane is 0x342, its ordinals from `WG2_ORDINAL_BASE`
+(0x40000): the lane's lower half is RMB-CONTRACTS' published settlements', so no two share an id.
 
 A town stands within one map pixel, and a terrace's pad (`padLaw.js`) is one law for the generator and the streamed
 ground. A door is judged on the ground the stream draws (`drawnAt`, the kernel's two triangles over each 6.4 m quad,

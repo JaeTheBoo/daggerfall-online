@@ -460,5 +460,32 @@
     "tests": [
       "test/world/gen2/wg2_settlements.test.js"
     ]
+  },
+  {
+    "name": "WG2-IDS-base",
+    "file": "src/world/gen2/settle/buildingRecord.js",
+    "old": "export const WG2_ORDINAL_BASE = 0x40000;",
+    "new": "export const WG2_ORDINAL_BASE = 0;",
+    "tests": [
+      "test/world/gen2/wg2_settlements.test.js"
+    ]
+  },
+  {
+    "name": "WG2-IDS-base-unread",
+    "file": "src/world/gen2/settle/buildingRecord.js",
+    "old": "0x80000 | (WG2_ORDINAL_BASE + n)) >>> 0;",
+    "new": "0x80000 | n) >>> 0;",
+    "tests": [
+      "test/world/gen2/wg2_settlements.test.js"
+    ]
+  },
+  {
+    "name": "WG2-IDS-ceiling",
+    "file": "src/world/gen2/settle/buildingRecord.js",
+    "old": "export const SETTLEMENT_ORDINAL_MAX = 0x3ffff;",
+    "new": "export const SETTLEMENT_ORDINAL_MAX = 0x7ffff;",
+    "tests": [
+      "test/world/gen2/wg2_settlements.test.js"
+    ]
   }
 ]

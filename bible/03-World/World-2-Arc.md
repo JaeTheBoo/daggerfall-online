@@ -67,7 +67,8 @@ static door and its interior as the subrecord's. `scenes/dungeonContext.js` has 
   ground, its seam band and the coast are refused to a region without the owner's word.
 - Resources say where and how rich, never what they pay: the economy stays the server's.
 - A building is a record; an RMB block is one source of it. Legacy ids keep the key and the layout stamp; new ids take a
-  settlement's sequence under map id lane 0x342, never reused.
+  settlement's sequence in the upper half of map id lane 0x342 (from 0x40000), never reused; the lower half is the
+  published settlements'.
 
 ## Daggerfall Unity
 

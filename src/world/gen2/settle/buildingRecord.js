@@ -12,10 +12,14 @@ import { BLOCK_M } from '../../blockHash.js';
 
 /** The lane of World 2.0's settlements' map ids (world/capitalLane.js holds 0x341, the capitals'). */
 export const WG2_SETTLEMENT_LANE = 0x342;
-/** A settlement's map id from its ordinal: past every Bay pixel id (placeIds.js isMadePlaceId). @param {number} n */
-export const settlementMapId = (n) => ((WG2_SETTLEMENT_LANE << 20) | 0x80000 | n) >>> 0;
-/** The settlements a lane holds. */
-export const SETTLEMENT_ORDINAL_MAX = 0x7ffff;
+/** Where World 2.0's ordinals start in the lane: the lower half is RMB-CONTRACTS' published settlements' (their
+ *  settlementPlaceId), so no two towns share a map id. */
+export const WG2_ORDINAL_BASE = 0x40000;
+/** A settlement's map id from its ordinal: past every Bay pixel id (placeIds.js isMadePlaceId), in the lane's upper half.
+ *  @param {number} n */
+export const settlementMapId = (n) => ((WG2_SETTLEMENT_LANE << 20) | 0x80000 | (WG2_ORDINAL_BASE + n)) >>> 0;
+/** The settlements the lane's upper half holds. */
+export const SETTLEMENT_ORDINAL_MAX = 0x3ffff;
 
 /** Roles and what Daggerfall's game reads them as (formats' building type), with their services. */
 export const BUILDING_ROLES = Object.freeze({
