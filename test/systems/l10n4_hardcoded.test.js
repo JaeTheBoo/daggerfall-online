@@ -602,6 +602,8 @@ const HARDCODED = {
   'src/systems/worldTick.js': 4,
   'src/systems/worldTooltips.js': 12,   // NOTICE-PANEL: 13 -> 12, BULLETIN_BOARD_TEXT out with the board's plaque
   'src/tools/abyssLab.js': 2,
+  'src/tools/staffPhone.js': 22,   // the staff phone page: a staff member's words, as the Staff Panel's, never a player's
+  'src/tools/staffPhoneLaw.js': 29,   // the staff phone page's refusals and labels, a staff member's
   'src/tools/cardsLab.js': 5,
   'src/tools/depthCopyCheck.js': 8,
   'src/tools/delveLabPage.js': 2,   // DELVE II DLV5: the lab's front page's refusals (the types, a kept id) - the designer's
