@@ -176,9 +176,8 @@ def _pauldrons(M, parts):
 
 
 def _medium_f(M, body, parts, hands):
-    """The woman's medium armour over her body (see the module's note)."""
-    body.me.materials.append(M['face'])
-    face_materials(body.me, lambda c: 1 if c[2] > FACE_Z else 0)
+    """The woman's medium armour over her body (see the module's note). Her helm leaves her face open, so her face is
+    skin as Daggerfall shows it, not the man's shadow under his helm."""
     skins = [body]
     piece = np.array(anatomy.PIECES)[np.argmax(body.alpha, axis=1)]
     x, y, z = body.rest[:, 0], body.rest[:, 1], body.rest[:, 2]
