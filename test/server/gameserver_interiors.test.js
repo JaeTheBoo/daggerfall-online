@@ -155,7 +155,7 @@ async function roamHouse(key, move) {
   return { shadow, why };
 }
 
-test('interiors: an honest walk round a house\'s furniture, which the server stands without, raises no flag', { skip }, async () => {
+test('interiors: an honest walk round a house\'s furniture raises no flag', { skip }, async () => {
   for (const key of PACK_HOUSES) {
     const { shadow, why } = await roamHouse(key, (m, yaw, run) => m.update(1 / 60, { forward: 1, strafe: 0, run }, yaw));
     assert.equal(shadow.flags, 0, `${key}: ${why.join(', ')}`);
