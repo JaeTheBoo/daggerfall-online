@@ -43,5 +43,33 @@
     "tests": [
       "test/world/settlement/rmbc_wg2_together.test.js"
     ]
+  },
+  {
+    "name": "RMBC-WG2-region-water-dry",
+    "file": "src/world/settlement/settlementStand.js",
+    "old": "return (carved && carvedWaterAt(x, y)) || (region && gen2WaterAt(x, y));",
+    "new": "return carved && carvedWaterAt(x, y);",
+    "tests": [
+      "test/world/settlement/rmbc_wg2_together.test.js"
+    ]
+  },
+  {
+    "name": "RMBC-WG2-region-pixel-unasked",
+    "file": "src/world/settlement/settlementStand.js",
+    "old": "const carved = carvedWatersOn(px, py), region = gen2Touches(px, py);",
+    "new": "const carved = carvedWatersOn(px, py), region = false;",
+    "tests": [
+      "test/world/settlement/rmbc_wg2_together.test.js"
+    ]
+  },
+  {
+    "name": "RMBC-WG2-paint-its-own-law",
+    "file": "src/world/gen2/gen2Ground.js",
+    "old": "    if (!gen2WaterAt(px + x / span, py + 1 - y / span)) continue;",
+    "new": "    if (!gen2At(px + x / span, py + 1 - y / span)?.waterAt(px + x / span, py + 1 - y / span)) continue;",
+    "tests": [
+      "test/world/settlement/rmbc_wg2_together.test.js",
+      "test/world/gen2/wg2_seam.test.js"
+    ]
   }
 ]

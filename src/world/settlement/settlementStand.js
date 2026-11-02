@@ -10,6 +10,7 @@ import { TREE_RECORDS, isTreeRecord } from '../terrain/terrainNature.js';
 import { DEAD_TREES } from '../tamriel/tamrielLands.js';
 import { carveSettlementGround, SEA_SHORE } from './settlementGround.js';
 import { carvedWaterAt, carvedWatersOn } from '../tamriel/tamrielWaters.js';
+import { gen2Touches, gen2WaterAt } from '../gen2/gen2Ground.js';
 import { MAX_TERRAIN_HEIGHT, STREAMING_TERRAIN_SCALE, HEIGHTMAP_DIMENSION, TERRAIN_SIZE, SCALED_OCEAN_ELEVATION } from '../terrain/terrainSampler.js';
 
 const M = MAX_TERRAIN_HEIGHT * STREAMING_TERRAIN_SCALE;
@@ -30,10 +31,16 @@ export function sampleEnv(samples, wet = null) {
   return { heightAt, waterAt: (e, n) => heightAt(e, n) < SEA_M + SEA_SHORE || !!wet?.(e, n) };
 }
 
-/** The rivers and lakes the landforms carved into pixel (px, py), in its own metres (x east, y north from its south-west
- *  corner) - null where none reach it. @param {number} px @param {number} py */
+/** The rivers and lakes on pixel (px, py) in its own metres (x east, y north from its south-west corner): those the
+ *  landforms carved, and a World 2.0 region's where one holds the ground (its paint's water) - null where neither
+ *  reaches it. @param {number} px @param {number} py */
 export function pixelWaters(px, py) {
-  return carvedWatersOn(px, py) ? (e, n) => carvedWaterAt(px + e / TERRAIN_SIZE, py + 1 - n / TERRAIN_SIZE) : null;
+  const carved = carvedWatersOn(px, py), region = gen2Touches(px, py);
+  if (!carved && !region) return null;
+  return (e, n) => {
+    const x = px + e / TERRAIN_SIZE, y = py + 1 - n / TERRAIN_SIZE;
+    return (carved && carvedWaterAt(x, y)) || (region && gen2WaterAt(x, y));
+  };
 }
 
 /**

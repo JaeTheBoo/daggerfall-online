@@ -228,7 +228,9 @@ Past the Bay, with the Landforms row on, the landforms carve Cyrodiil's rivers a
 (`tamrielWaters.js`). The kernel hands a settlement its pixel's share of them (`settlementStand.js` `pixelWaters`, from
 `carvedWaterAt`): the same water the tiles paint, the trace's sea left to the heights. The layout reads them as water
 beside the sea, so a river town lines a bank and runs its docks out over the channel, and a town's outskirts keep off
-one. The carve leaves a channel's bed off its pads. With the row off no river is carved, so none is water.
+one. The carve leaves a channel's bed off its pads. With the row off no river is carved, so none is water. Where a World
+2.0 region holds the ground, its rivers and lakes are water too (`gen2Ground.js` `gen2WaterAt`, the law its paint lays
+them by), so a settlement or a town's outskirts in a region keeps off them as off a carved river.
 
 ### No record carries the carve
 
@@ -378,5 +380,6 @@ Hammerfell id in the corpus.
 `test/world/settlement/`: `rmbc1_contract.test.js`, `rmbc1_ids.test.js`, `rmbc1_legacy.test.js`,
 `rmbc1_legacy_corpus.test.js` (on ARENA2), `rmbc2_contract.test.js`, `rmbc2_gen.test.js`, `rmbc2_tree.test.js`,
 `rmbc3_exact.test.js`, `rmbc3_ground.test.js`, `rmbc3_owed.test.js`, `rmbc3_rivers.test.js`, `rmbc4_features.test.js`, `rmbc4_stand.test.js`, `rmbc6_growth.test.js`, `rmbc6_organic.test.js`, `rmbc7_publish.test.js`,
-`rmbc8_homes.test.js` and `rmbc9_editor.test.js`; the spawn guard in `spawnworld.test.js`. Their mutants are in
-`tools/mutants/rmbc*.json` (eight lists); `node tools/mutate.mjs tools/mutants/rmbc*.json` runs them.
+`rmbc8_homes.test.js` and `rmbc9_editor.test.js`; the spawn guard in `spawnworld.test.js`. `rmbc_wg2_together.test.js`
+holds them beside World 2.0's towns: the model lanes, map id lane 0x342, the registry's order and a region's water.
+Their mutants are in `tools/mutants/rmbc*.json` (nine lists); `node tools/mutate.mjs tools/mutants/rmbc*.json` runs them.

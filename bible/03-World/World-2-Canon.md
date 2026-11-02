@@ -66,11 +66,13 @@ and 0.59 MB gzipped each, a third of that lean.
 
 ## The seam
 
-`gen2Ground.js` holds the installed bakes, fetched under the app's root (`scenes/gen2Host.js` `bakeUrl`). `tamrielHeightByte` asks `gen2Byte` before the land rows,
-`tamrielClimateAt` asks `gen2Climate` after them, the shaper's `landAt` takes `gen2Units`, and `terrainGen.js` paints
-`paintGen2Waters`. A region eases into the world's ground over `REGION_BLEND_PX` (8) inside its edge. The bakes ride the
-`tamriel` message to the terrain, roads and deep-water workers. A bake made on another fit is refused. With none
-installed every hook answers undefined. The kept roads past the Bay are keyed by `gen2Stamp`.
+`gen2Ground.js` holds the installed bakes, fetched under the app's root (`scenes/gen2Host.js` `bakeUrl`).
+`tamrielHeightByte` asks `gen2Byte` before the land rows, `tamrielClimateAt` asks `gen2Climate` after them, the shaper's
+`landAt` takes `gen2Units`, and `terrainGen.js` paints `paintGen2Waters` by `gen2WaterAt`, the water a settlement keeps
+off as well (`settlement/settlementStand.js` `pixelWaters`). A region eases into the world's ground over
+`REGION_BLEND_PX` (8) inside its edge. The bakes ride the `tamriel` message to the terrain, roads and deep-water
+workers. A bake made on another fit is refused. With none installed every hook answers undefined. The kept roads past
+the Bay are keyed by `gen2Stamp`.
 
 ## The manifest
 

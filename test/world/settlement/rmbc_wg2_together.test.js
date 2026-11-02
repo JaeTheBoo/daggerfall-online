@@ -13,6 +13,13 @@ import { WG2_SETTLEMENT_LANE, WG2_ORDINAL_BASE, settlementMapId } from '../../..
 import { townGrowthJob } from '../../../src/world/settlement/townGrowth.js';
 import { arenaPlaceId } from '../../../src/world/arenaLocations.js';
 import { registerCustomModelFamily, customModelFor, _resetCustomModels } from '../../../src/world/customModels.js';
+import { gen2Install, gen2WaterAt, paintGen2Waters, gen2Regions } from '../../../src/world/gen2/gen2Ground.js';
+import { decodeBake } from '../../../src/world/gen2/bakeCodec.js';
+import { worldManifest } from '../../../src/world/gen2/manifest.js';
+import { pixelWaters, sampleEnv } from '../../../src/world/settlement/settlementStand.js';
+import { setTamrielFit } from '../../../src/world/tamriel/tamrielFrame.js';
+import { HEIGHTMAP_DIMENSION, TERRAIN_SIZE } from '../../../src/world/terrain/terrainSampler.js';
+import { readBake, BAKE_DIR } from '../../../tools/wg2Bake.mjs';
 
 const read = (p) => readFileSync(new URL(`../../../${p}`, import.meta.url), 'utf8');
 afterEach(() => _resetCustomModels());
@@ -72,4 +79,46 @@ test('the registry lists the published settlements before World 2.0\'s towns, so
   assert.ok(settlements < towns, 'the settlements register first');
   assert.match(read('src/scenes/settle2Host.js'), /const heldBy = \(px, py, town\) => \{\n\s+const p = worldPlaces\?\.at\(px, py\) \?\? null;/, 'a town yields to the registry\'s holder');
   assert.match(read('src/world/terrain/terrainGen.js'), /const settlement = hasLocation \? \(growth && locationRect \? standTownGrowth\(/, 'and a settlement stands only where no location does');
+});
+
+test('a World 2.0 region\'s rivers and lakes are water to a settlement, at the very corners its paint lays water; with none installed nothing moves', () => {
+  const fit = worldManifest().fit, bytes = readBake(`${BAKE_DIR}/blackmarsh-test.wg2.gz`), R = decodeBake(bytes).header.rect;
+  const D = HEIGHTMAP_DIMENSION, span = D - 1, WATER = 9;
+  setTamrielFit(fit);
+  try {
+    gen2Install([], fit);
+    assert.equal(pixelWaters(R.x + 40, R.y + 40), null, 'no region, no carved river: no water to keep off');
+    assert.equal(gen2WaterAt(R.x + 40.5, R.y + 40.5), false);
+    assert.equal(gen2Install([bytes], fit).length, 1);
+    const paint = (x, y) => { const tiles = new Uint8Array(D * D); return paintGen2Waters(tiles, x, y, null, D, null, WATER) > 0 ? tiles : null; };
+    /** Every corner of a pixel: the paint's water and the settlement's agree; answers how many are wet, and how many the
+     *  region calls water where it holds under half the ground (the band, where both leave the world's own). */
+    const agree = (px, py, painted) => {
+      const wet = pixelWaters(px, py), region = gen2Regions()[0];
+      assert.ok(wet, `${px},${py} answers a water law`);
+      let wetCorners = 0, bandWater = 0;
+      for (let ty = 0; ty < D; ty++) {
+        for (let tx = 0; tx < D; tx++) {
+          const e = (tx / span) * TERRAIN_SIZE, n = (ty / span) * TERRAIN_SIZE, laid = painted?.[ty * D + tx] === WATER;
+          assert.equal(wet(e, n), laid, `corner ${tx},${ty} of ${px},${py}: the paint and the settlement agree`);
+          const x = px + tx / span, y = py + 1 - ty / span;
+          if (laid) wetCorners++;
+          else if (region.owns(x, y) && region.weight(x, y) < 0.5 && region.waterAt(x, y)) bandWater++;
+        }
+      }
+      return { wetCorners, bandWater };
+    };
+    let wetPixel = null, painted = null;
+    for (let y = R.y + 8; y < R.y + R.h - 8 && !wetPixel; y += 2) {
+      for (let x = R.x + 8; x < R.x + R.w - 8 && !wetPixel; x += 2) if ((painted = paint(x, y))) wetPixel = [x, y];
+    }
+    assert.ok(wetPixel, 'the Black Marsh prototype paints water on some pixel');
+    const { wetCorners } = agree(wetPixel[0], wetPixel[1], painted);
+    assert.ok(agree(R.x, R.y, paint(R.x, R.y)).bandWater > 0, 'on its corner pixel the region\'s water under half its share is dry to both');
+    const flat = new Float32Array(D * D).fill(0.5), env = sampleEnv(flat, pixelWaters(wetPixel[0], wetPixel[1]));
+    const at = painted.findIndex((v) => v === WATER), tx = at % D, ty = Math.floor(at / D);
+    assert.ok(wetCorners > 0 && env.waterAt((tx / span) * TERRAIN_SIZE, (ty / span) * TERRAIN_SIZE), 'the generator\'s ground calls it water');
+  } finally {
+    gen2Install([], fit);
+  }
 });

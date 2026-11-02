@@ -257,7 +257,7 @@ export function generatePixelTerrain({ woods, px, py, stride = 1, tilemap, locat
   // a town's outskirts round its core, on the land its roads, its own ground, its camps and its water leave
   const camps = (wod?.picks ?? []).map(({ rect }) => ({ xMin: rect.x, xMax: rect.x + rect.width, yMin: rect.y, yMax: rect.y + rect.height }));
   const bare = () => generateSamples(woods, px, py, HEIGHTMAP_DIMENSION, landform ? createLandforms({ woods, roads: null, sites, beyond, climates }) : null);   // the land with no road
-  const wet = landforms && !inBay(px, py) ? pixelWaters(px, py) : null;   // the rivers and lakes the landforms carved, water as the paint's
+  const wet = landforms && !inBay(px, py) ? pixelWaters(px, py) : null;   // the rivers and lakes the landforms carved and a region's, water as the paint's
   const settlement = hasLocation ? (growth && locationRect ? standTownGrowth(px, py, samples, growth, locationRect, { paths, tilemap, camps, wet }) : null) : standSettlementGround(px, py, samples, bare, wet);
   const tilemapBytes = convertTilemap(tilemap);
   // PERF-EXT26: the one grid law, the restride's too; AUDIT WATER-NEXT P1: and the bed under its water, carved here

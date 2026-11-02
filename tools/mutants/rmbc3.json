@@ -568,8 +568,8 @@
   {
     "name": "RIVERS-every-pixel-wet",
     "file": "src/world/settlement/settlementStand.js",
-    "old": "return carvedWatersOn(px, py) ? (e, n) =>",
-    "new": "return true ? (e, n) =>",
+    "old": "const carved = carvedWatersOn(px, py), region = gen2Touches(px, py);",
+    "new": "const carved = true, region = gen2Touches(px, py);",
     "tests": [
       "test/world/settlement/rmbc3_rivers.test.js"
     ]

@@ -97,6 +97,14 @@ export function gen2ShoreAt(x, y) {
   return region && region.weight(x, y) >= 0.5 && shareAt(x, y) >= 0.999 ? region.shoreDistance(x, y) : NaN;
 }
 
+/** Is a world point in a region's river or lake, where the regions hold the whole ground - the water the paint lays
+ *  (paintGen2Waters) and a settlement keeps off (settlement/settlementStand.js pixelWaters). @param {number} x @param {number} y */
+export function gen2WaterAt(x, y) {
+  if (!_regions.length) return false;
+  const region = gen2At(x, y);
+  return !!region && region.weight(x, y) >= 0.5 && shareAt(x, y) >= 0.999 && !!region.waterAt(x, y);
+}
+
 /**
  * THE WATER'S CORNERS in a region (terrainGen.js, beside the Cyrodiil waters' paint): a pixel's 129 x 129 tile data
  * corners (x east, y north) that stand in a region's river channel or lake are water to the marching squares; a
@@ -111,8 +119,7 @@ export function paintGen2Waters(tileData, px, py, rect, tdDim, paths, water) {
   for (let y = 0; y < tdDim; y++) for (let x = 0; x < tdDim; x++) {
     if (rect && x > rect.xMin && x < rect.xMax && y > rect.yMin && y < rect.yMax) continue;
     if (paths && pathAt(paths, x, y, span)) continue;
-    const wx = px + x / span, wy = py + 1 - y / span, r = gen2At(wx, wy);
-    if (!r || r.weight(wx, wy) < 0.5 || shareAt(wx, wy) < 0.999 || !r.waterAt(wx, wy)) continue;   // the greatest share's water, where the regions hold the whole ground
+    if (!gen2WaterAt(px + x / span, py + 1 - y / span)) continue;   // the greatest share's water, where the regions hold the whole ground
     tileData[y * tdDim + x] = water; n++;
   }
   return n;
