@@ -9690,7 +9690,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
       }
       this.discardBeneathDeath();   // AUDIT DUPE-LOAD: what waits under the death screen goes before the save is read
       opts.modStartLoad?.();   // CSA-J (the audit): SaveLoadManager.OnStartLoad ahead of the save's player (:1378)
-      const extras = restorePlayer(playerEntity, snap, spellsByIndex);
+      const extras = restorePlayer(playerEntity, snap, spellsByIndex, { outdoors: false });
       if (!extras) { hudText.add('Save version mismatch.'); return; }
       // AUDIT DISC28 (27h's DIAL-LOAD read, recorded there): SaveLoadManager's OnStartLoad reaches the HOST's hands too -
       // CameraRecoiler's own (ResetRecoil: the incoming character inherits no reel). The world's load resets the world's

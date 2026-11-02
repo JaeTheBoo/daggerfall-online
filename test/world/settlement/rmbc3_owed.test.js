@@ -187,3 +187,14 @@ test('OWED the row toggled: a grown village\'s doorsteps written with the Landfo
   }
   assert.ok(carved > plan.buildings.length / 3, `${carved} of ${plan.buildings.length} doorsteps on ground the two rows carve apart`);
 });
+
+test('OWED a same-dungeon load leaves the outdoors\' records as they stand, so it begins no ledger and their carve stays theirs; a load that stands the outdoors again begins it (mutants: the dungeon\'s load beginning it, the flag unread)', async () => {
+  const { restorePlayer, snapshotPlayer } = await import('../../../src/systems/save/save.js');
+  const entity = { name: 'Ana', level: 1, spells: [], inventory: [] }, snap = { ...snapshotPlayer(Object.assign({ spells: [] }, entity)), spells: [] };
+  const begun = owedEpoch();
+  assert.ok(restorePlayer(structuredClone(entity), { ...snap, mark: 1 }, null, { outdoors: false }), 'the save read');
+  assert.equal(owedEpoch(), begun, 'a same-dungeon load: the ledger as it was');
+  restorePlayer(structuredClone(entity), { ...snap, mark: 2 }, null);
+  assert.equal(owedEpoch(), begun + 1, 'a world\'s load: begun');
+  assert.match(read('scenes/dungeonContext.js'), /const extras = restorePlayer\(playerEntity, snap, spellsByIndex, \{ outdoors: false \}\);/);
+});

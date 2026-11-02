@@ -645,5 +645,23 @@
     "tests": [
       "test/world/settlement/rmbc3_ground.test.js"
     ]
+  },
+  {
+    "name": "OWED-dungeon-load-begins",
+    "file": "src/scenes/dungeonContext.js",
+    "old": "restorePlayer(playerEntity, snap, spellsByIndex, { outdoors: false });",
+    "new": "restorePlayer(playerEntity, snap, spellsByIndex);",
+    "tests": [
+      "test/world/settlement/rmbc3_owed.test.js"
+    ]
+  },
+  {
+    "name": "OWED-outdoors-flag-unread",
+    "file": "src/systems/save/save.js",
+    "old": "  if (o.outdoors !== false) padsOwedFrom(extras);",
+    "new": "  padsOwedFrom(extras);",
+    "tests": [
+      "test/world/settlement/rmbc3_owed.test.js"
+    ]
   }
 ]
