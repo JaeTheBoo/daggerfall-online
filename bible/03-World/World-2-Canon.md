@@ -82,6 +82,10 @@ false and `gen2Share` 0. The kept roads past the Bay are keyed by `gen2Stamp`.
 overlap, and a generator this build cannot read. Publishing changes `groundPrint`; record it under a raised
 `GROUND_LAW` (`net/wire.js`), with a moved field for saved heights (`terrainSampler.js` `GROUND_FRAME_LAW`).
 
+A client installs a published bake only when its bytes are its row's `print` (`scenes/gen2Host.js` `bakeMismatch`):
+a stale or cached file is left out and said. A room never stands a `?wg2=` prototype. The relay checks the ground law
+alone, so a client that left a published region out, or whose fit refused it, still meets the room.
+
 ## Water
 
 Rivers carry discharge from runoff (`hydrology.js` `runoff`, Budyko's shape), lose water in a dry land, and need
@@ -170,7 +174,7 @@ recorded against the revision's print; and publishing waits on the protected rec
 ## Compatibility rules
 
 - The Bay's ground, its towns, its blocks, homes, keys and layout pins are untouched by any of this.
-- No region is published by default; the prototypes stand behind `?wg2=<id>` (`scenes/gen2Host.js`).
+- No region is published by default; the prototypes stand behind `?wg2=<id>` off the room (`scenes/gen2Host.js`).
 - A bake ships no ARENA2 data and no raster of the player's picture; an `arch3d` prefab is named, never shipped.
 - New work answers for every province (TAMRIEL-WIDE): profiles exist for all ten theatres, and pins hold a case past
   the Bay.

@@ -487,5 +487,32 @@
     "tests": [
       "test/world/gen2/wg2_settlements.test.js"
     ]
+  },
+  {
+    "name": "WG2SEAM-print-unread",
+    "file": "src/scenes/gen2Host.js",
+    "old": "      if (wrong) throw new Error(wrong);\n",
+    "new": "",
+    "tests": [
+      "test/world/gen2/wg2_seam.test.js"
+    ]
+  },
+  {
+    "name": "WG2SEAM-print-uncompared",
+    "file": "src/scenes/gen2Host.js",
+    "old": "  return row && bakePrint(bytes) !== row.print ? `its print",
+    "new": "  return row && false ? `its print",
+    "tests": [
+      "test/world/gen2/wg2_seam.test.js"
+    ]
+  },
+  {
+    "name": "WG2SEAM-room-test-regions",
+    "file": "src/scenes/gen2Host.js",
+    "old": "  if (isOnlinePage(search)) return files;   // a room stands the published ground alone\n",
+    "new": "",
+    "tests": [
+      "test/world/gen2/wg2_seam.test.js"
+    ]
   }
 ]

@@ -1,13 +1,15 @@
 // @ts-check
 // THE PUBLISHED REGIONS' BAKES for the streamed world - the
 // manifest's published list (world/gen2/worldManifest.json), and with `?wg2=<id>` a prototype region a developer walks
-// (world/gen2/testRegions.js). Fetched once and opened (each is gzipped); the host hands them to terrainGen.setTamriel,
-// which installs them on every thread. A bake that fails to load is told once and left out: the world's own ground
-// stands there.
+// (world/gen2/testRegions.js), never online. Fetched once and opened (each is gzipped); the host hands them to
+// terrainGen.setTamriel, which installs them on every thread. A bake that fails to load, or whose bytes are not its
+// published row's print, is told once and left out: the world's own ground stands there.
 import { worldManifest } from '../world/gen2/manifest.js';
 import { testRegion } from '../world/gen2/testRegions.js';
 import { APP_ROOT } from '../systems/appRoot.js';
 import { pageParam } from '../systems/pageQuery.js';   // The one parse of the page's query
+import { isOnlinePage } from '../systems/online/onlineLane.js';
+import { bakePrint } from '../world/gen2/bakeCodec.js';
 
 /** A bake's address under the app's root (systems/appRoot.js): the page is /play/, the bakes are served from the root.
  *  @param {string} file */
@@ -21,11 +23,19 @@ export function gen2Bakes(search = globalThis.location?.search ?? '') {
   return (_bakes ??= loadAll(search));
 }
 
-/** The files to load: the manifest's published bakes and the asked test regions'. @param {string} search */
+/** The files to load: the manifest's published bakes and, off the room, the asked test regions'. @param {string} search */
 export function gen2Files(search) {
   const files = worldManifest().published.map((r) => r.bake);
+  if (isOnlinePage(search)) return files;   // a room stands the published ground alone
   for (const id of (pageParam('wg2', search) ?? '').split(',').filter(Boolean)) if (testRegion(id)) files.push(`${id}.wg2`);
   return [...new Set(files)];
+}
+
+/** Why a published bake's bytes are not its row's, or null: a stale or cached file is other ground under the same law.
+ *  @param {string} file @param {Uint8Array} bytes @param {any} [manifest] */
+export function bakeMismatch(file, bytes, manifest = worldManifest()) {
+  const row = manifest.published.find((entry) => entry.bake === file);
+  return row && bakePrint(bytes) !== row.print ? `its print ${bakePrint(bytes)} is not the published ${row.print}` : null;
 }
 
 async function loadAll(search) {
@@ -34,7 +44,9 @@ async function loadAll(search) {
     try {
       const res = await fetch(bakeUrl(file)), type = res.headers.get('content-type') ?? '';
       if (!res.ok || type.includes('text/html')) throw new Error(`HTTP ${res.status} ${type}`);   // an SPA fallback's page is no bake
-      out.push(await gunzipped(new Uint8Array(await res.arrayBuffer())));
+      const bytes = await gunzipped(new Uint8Array(await res.arrayBuffer())), wrong = bakeMismatch(file, bytes);
+      if (wrong) throw new Error(wrong);
+      out.push(bytes);
     } catch (e) { console.warn(`[wg2] ${file} did not load; the world's own ground stands there:`, /** @type {Error} */ (e)?.message ?? e); }
   }
   return out;

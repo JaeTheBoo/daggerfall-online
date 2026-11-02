@@ -5,6 +5,7 @@
 // Pins mutation-checked (tools/mutants/wg2.json).
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { readBake, BAKE_DIR } from '../../../tools/wg2Bake.mjs';
 import { gen2Install, gen2Byte, gen2Climate, gen2Units, gen2Stamp, gen2Regions, paintGen2Waters, gen2Shipped } from '../../../src/world/gen2/gen2Ground.js';
 import { decodeBake } from '../../../src/world/gen2/bakeCodec.js';
@@ -78,4 +79,19 @@ test('WG2 SEAM: a bake is fetched under the app\'s root, never under the page\'s
   const { APP_ROOT } = await import('../../../src/systems/appRoot.js');
   assert.equal(bakeUrl('hammerfell-test.wg2'), new URL('worldgen2/hammerfell-test.wg2.gz', APP_ROOT).href);
   assert.doesNotMatch(bakeUrl('hammerfell-test.wg2'), /\/play\/worldgen2\//);
+});
+
+test('WG2 THE INSTALLED GROUND: a published bake stands only when its bytes are its row\'s print - a stale or cached file is left out - and a room never stands a test region (mutants: the print unread, the room\'s test regions)', async () => {
+  const { gen2Files, bakeMismatch } = await import('../../../src/scenes/gen2Host.js');
+  const { bakePrint } = await import('../../../src/world/gen2/bakeCodec.js');
+  const bytes = readBake(`${BAKE_DIR}/hammerfell-test.wg2.gz`);
+  const m = { ...worldManifest(), published: [{ id: 'hammerfell-test', bake: 'hammerfell-test.wg2', print: bakePrint(bytes) }] };
+  assert.equal(bakeMismatch('hammerfell-test.wg2', bytes, m), null, 'its own bytes');
+  const stale = bytes.slice();
+  stale[stale.length - 1] ^= 1;
+  assert.match(String(bakeMismatch('hammerfell-test.wg2', stale, m)), /is not the published/, 'a stale file');
+  assert.equal(bakeMismatch('blackmarsh-test.wg2', stale, m), null, 'a test region has no row to be held to');
+  assert.ok(gen2Files('?wg2=hammerfell-test').includes('hammerfell-test.wg2'), 'a developer walks it');
+  assert.ok(!gen2Files('?online&wg2=hammerfell-test').includes('hammerfell-test.wg2'), 'a room does not');
+  assert.match(readFileSync(new URL('../../../src/scenes/gen2Host.js', import.meta.url), 'utf8'), /const bytes = await gunzipped\(new Uint8Array\(await res\.arrayBuffer\(\)\)\), wrong = bakeMismatch\(file, bytes\);\n\s+if \(wrong\) throw new Error\(wrong\);/);
 });
