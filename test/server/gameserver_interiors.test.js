@@ -85,6 +85,21 @@ test('interiors: a house stands with its furniture, and without what an owner ma
   assert.equal(doors(), 0, 'nor a door an owner may take out');
 });
 
+test('interiors: a home listed by the account service takes out only the pieces its owner took out', { skip }, async () => {
+  const house = await interiorLevel(files, PACK_HOUSES[1], ROOT);
+  const solid = () => house.collider.bucketBoxes().filter((b) => b.key.startsWith('base:')).map((b) => b.key);
+  const all = solid();
+  const out = all[0].slice('base:'.length);
+  house.standHidden([out]);
+  assert.deepEqual(solid(), all.slice(1), 'the one piece its owner took out');
+  const shadow = new MovementShadow({ level: house, stats: STATS, report: () => {} });
+  shadow.push(readInputBatch({ f: [], p: house.enter[0], anchor: true, o: house.interior.turn, h: true }));
+  shadow.step(50);
+  assert.deepEqual(solid(), all.slice(1), 'a client saying home takes no more out than the list');
+  house.standHidden([]);
+  assert.deepEqual(solid(), all, 'a list read again puts a piece back');
+});
+
 test('interiors: an honest walk in a building raises no flag, a walk through its wall does, and a building stood otherwise is not judged', { skip }, async () => {
   const level = await interiorLevel(files, SHOP, ROOT);
   const [x, y, z] = level.enter[0];

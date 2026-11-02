@@ -289,6 +289,13 @@ function hiddenListOf(row) {
   try { return decorHiddenOf(JSON.parse(row.keys)) ?? []; } catch { return []; }
 }
 
+/** What a home's owner took out, whoever asks: the game server stands one room for every viewer, and a piece kept out of
+ *  it is one no viewer is held by. */
+export async function homeHiddenOf({ db }, mapId, buildingKey) {
+  if (!homeMapIdOk(mapId) || !homeBuildingKeyOk(buildingKey)) return [];
+  return hiddenListOf(await hiddenRead(db, mapId, buildingKey).first());
+}
+
 /**
  * BASE-HIDE: WHAT IS TAKEN OUT OF THE ROOM, written whole - the list the owner's client now stands (decorLaw.js
  * decorHiddenOf: every name a built-in piece's, none twice, at most DECOR_HIDDEN_CAP). The owner's alone, in the same

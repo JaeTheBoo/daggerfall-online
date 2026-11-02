@@ -446,6 +446,7 @@ export const ROUTES = new Set([
   '/v1/health',
   '/v1/pubkey',
   '/v1/relaykey',
+  '/v1/gs/seat',
   '/v1/auth/guest',
   '/v1/auth/token',
   '/v1/auth/session',

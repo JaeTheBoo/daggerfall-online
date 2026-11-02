@@ -12,7 +12,7 @@ import { patchSeams } from '../../src/world/arch3dSeams.js';
 import { customModelBuilt, customAliasFor } from '../../src/world/customModels.js';
 import { installTownStandIns } from '../../src/world/townStandIns.js';
 import { isResidence, isTavern } from '../../src/world/buildingNames.js';
-import { isRemovableInteriorDoor } from '../../src/systems/decor/decorInteriorDoors.js';
+import { standRoomHidden } from '../../src/scenes/decor/decorBase.js';
 import { LAYOUT_ROOM_MODS } from '../../src/world/interior/interiorShared.js';
 import { INSTANCE_TAG_SOURCE } from '../../src/net/instanceRoom.js';
 import { openWorldDataPack } from '../../src/formats/worldData/worldDataPack.js';
@@ -140,9 +140,9 @@ async function quietly(fn) {
 /**
  * A building room's level: its walls in a collider and its doors in an ActionSystem, keyed as the
  * client's. Null when the key names no Bay building this server can build. A house stands with its
- * furniture as every client builds it, each piece its own bucket; `homeOpened()` takes the pieces
- * and inner doors an owner may take out away, once a client says the house is a home, since the
- * server cannot read a home's list yet.
+ * furniture as every client builds it, each piece its own bucket. `standHidden(list)` takes out what
+ * the home's owner took out, as the account service lists it. Without a list, `homeOpened()` takes
+ * out every piece and inner door an owner may take out, once a client says the house is a home.
  */
 export function interiorLevel(files, roomKey, root, deps = (files.models ??= modelSource(files.arch))) {
   const parts = interiorKeyParts(roomKey);
@@ -163,15 +163,19 @@ async function buildRoom(roomKey, parts, files, deps) {
   const type = block.rmbBlock.fldHeader.buildingDataList[parts.record]?.buildingType ?? -1;
   const home = isResidence(type);
   const ctx = await buildInteriorContext(deps, block, block.index, parts.record, 0, 0, turn, { placeCardTable: isTavern(type), baseEditable: home });
-  let opened = false;
+  let listed = false;
+  const standHidden = (list) => {
+    if (!ctx.base) return;
+    listed = true;
+    standRoomHidden(ctx.base, list);
+  };
   const homeOpened = () => {
-    if (opened || !ctx.base) return;
-    opened = true;
-    for (const p of ctx.base.list()) ctx.base.hide(p.key);
-    for (const o of [...ctx.actions.objects.values()]) if (o.kind === 'door' && isRemovableInteriorDoor(o)) ctx.actions.removeDoor(o.key);
+    if (listed || !ctx.base) return;
+    standRoomHidden(ctx.base, [...ctx.base.list().map((p) => p.key), ...(ctx.base.roomDoors?.list() ?? []).map((d) => d.key)]);
   };
   return {
     homeOpened,
+    standHidden,
     roomKey,
     collider: ctx.collider,
     actions: ctx.actions,
