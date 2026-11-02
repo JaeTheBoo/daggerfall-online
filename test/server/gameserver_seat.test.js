@@ -19,6 +19,7 @@ const HOME = { mapId: 7, buildingKey: 300 };
 function realSave({ speed = 62, running = 41 } = {}) {
   const entity = Object.assign(Object.create(Object.getPrototypeOf(playerEntity)), structuredClone({ ...playerEntity }));
   entity.stats.speed = speed;
+  entity.skills = new Array(Math.max(...Object.values(SKILLS)) + 1).fill(30);
   entity.skills[SKILLS.Running] = running;
   return snapshotPlayer(entity);
 }
@@ -30,6 +31,7 @@ async function stood(save) {
   S.env.IDENTITY_PUBLIC_KEY = Buffer.from(new Uint8Array(await subtle.exportKey('raw', S.identityPublic))).toString('base64url');
   const who = await S.seated('Aldric');
   if (save) layRecord(S.env, who.character, save);
+  S.env.DB._raw.prepare("INSERT INTO homes (map_id, building_key, player, char_id, owner_name, region, entry, price, bought_at) VALUES (?, ?, ?, ?, 'Aldric', 17, 'private', 40000, 1)").run(HOME.mapId, HOME.buildingKey, who.id, who.character);
   S.env.DB._raw.prepare('INSERT INTO home_hidden (map_id, building_key, keys) VALUES (?, ?, ?)').run(HOME.mapId, HOME.buildingKey, JSON.stringify(['m0:41000']));
   const tok = (await S.call('/v1/auth/token', { character: who.character }, who.secret)).body.token;
   const fetch = (url, init) => worker.fetch(new Request(url, init), S.env);

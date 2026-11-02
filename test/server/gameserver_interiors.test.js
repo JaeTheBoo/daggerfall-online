@@ -87,7 +87,7 @@ test('interiors: a house stands with its furniture, and without what an owner ma
 
 test('interiors: a home listed by the account service takes out only the pieces its owner took out', { skip }, async () => {
   const house = await interiorLevel(files, PACK_HOUSES[1], ROOT);
-  const solid = () => house.collider.bucketBoxes().filter((b) => b.key.startsWith('base:')).map((b) => b.key);
+  const solid = () => house.collider.bucketBoxes().filter((b) => b.key.startsWith('base:')).map((b) => b.key).sort();
   const all = solid();
   const out = all[0].slice('base:'.length);
   house.standHidden([out]);
