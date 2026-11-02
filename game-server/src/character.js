@@ -28,7 +28,7 @@ export async function recordStats(saveText) {
   } catch {
     return null;
   }
-  const entity = Object.assign(Object.create(Object.getPrototypeOf(playerEntity)), structuredClone({ ...playerEntity }));
+  const entity = Object.assign(Object.create(Object.getPrototypeOf(playerEntity)), globalThis.structuredClone({ ...playerEntity }));
   try {
     if (!restorePlayer(entity, snap)) return null;
     computeEnchantmentMods(entity);
@@ -73,7 +73,7 @@ export function createSeatSource({ url, fetch = globalThis.fetch, log = () => {}
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ tok, ...(kept ? { seq: kept.seq } : {}), ...(home ? { home } : {}) }),
-        signal: AbortSignal.timeout(SEAT_WAIT_MS),
+        signal: globalThis.AbortSignal.timeout(SEAT_WAIT_MS),
       });
       answer = res.ok ? await res.json() : null;
       if (!res.ok) log(`seat: the account service answered ${res.status}`);
