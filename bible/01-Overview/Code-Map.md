@@ -13,7 +13,7 @@ change that adds a directory adds its row here.
 | `src/` | The game client. Everything the browser and the desktop app run. |
 | `server/` | The relay (a Cloudflare Worker, one Durable Object `Room` per room): the wire's authority. `server/src/index.js` is its host. |
 | `server-account/` | The account service (a Cloudflare Worker): accounts, and what the realm keeps between sessions - guilds, boards, ladders. `migrations/` are D1 migrations - applied, never edited. |
-| `game-server/` | The game server (a Node process, many rooms each): it verifies the relay's identity tokens and runs `src/sim/` as the authority, 20 ticks a second. It replays each player's movement on the room's walls (`places/`, saved by the client's `gs_place`) and flags a client ahead of it. |
+| `game-server/` | The game server (a Node process, many rooms each): it verifies the relay's identity tokens and runs `src/sim/` as the authority, 20 ticks a second. It builds each dungeon and Bay building from ARENA2 with the client's own code (`levels.js`, `interiors.js`), or reads its walls from `places/` (saved by the client's `gs_place`). It replays each player's movement there and flags a client ahead of it or through a wall. A realm character's motor stats come from its record (`character.js`, the account service's `/v1/gs/seat`), and a client's claim is held to them. |
 | `app/` | The desktop app's Electron shell (`main.cjs`, preloads, packaging). |
 | `bible/` | The design reference, one folder a section (`01-Overview/` to `12-Enhanced-AI/`). `Home.md` is the index and holds the rules that bind every change. |
 | `test/` | Every test, in the folder of the layer it tests and, there, its feature's folder (`test/systems/arena/`) - mapped below. |

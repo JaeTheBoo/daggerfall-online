@@ -14,6 +14,11 @@ saves and everything durable. They trust each other through a signed identity to
 (five minutes, `src/net/identityToken.js`) and carries the name the room reads (`n`), the realm character and the badges
 (titles, glyphs, guild tag, effects kit). No client writes its own name: the relay reads it out of the token.
 
+**The game server's seat** (`server-account/src/gsSeat.js`, `/v1/gs/seat`). The game server forwards the token its player
+joined with. The service checks it with its own public key and answers the realm character's save number, the save when
+the number is not the one the game server holds, and the list of pieces taken out of the home it names. That list is the
+owner's, whoever asks: the game server stands one room for every viewer.
+
 **Accounts** (`server-account/src/accounts.js`).
 - *Guest*: `/v1/auth/guest` makes an account with a generated two-word name (`server-account/src/guestName.js`).
 - *Registered*: `/v1/auth/register` with a handle and a password. A handle starts with a letter, up to 24 characters,
