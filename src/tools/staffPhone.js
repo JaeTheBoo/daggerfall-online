@@ -162,9 +162,41 @@ async function load() {
   }
 }
 
-/** Shows one view of the signed-in page: the reports, the player search, or one player. @param {'reports'|'players'|'player'} view */
+/** The risk list: the players most needing a look now, each with the findings behind their score. */
+async function loadRisk() {
+  const list = byId('risk-list');
+  byId('risk-error').textContent = '';
+  try {
+    const reply = await call('/v1/staff/claude/risk', {});
+    const nowS = Date.now() / 1000;
+    list.replaceChildren(...(reply.players ?? []).map((/** @type {any} */ entry) => {
+      const box = make('article', `card${entry.score >= 70 ? ' urgent' : ''}`);
+      const top = make('div', 'card-top');
+      top.append(make('span', 'risk', `Risk ${entry.score}`));
+      if (entry.raisedAt) top.append(make('span', 'when', ago(entry.raisedAt, nowS)));
+      box.append(top, make('div', 'who', entry.name || entry.sub));
+      for (const finding of entry.findings ?? []) {
+        const more = /** @type {HTMLDetailsElement} */ (make('details', 'lines'));
+        more.open = true;
+        more.append(make('summary', '', `${/** @type {Record<string, string>} */ (KIND_WORDS)[finding.kind] ?? finding.kind}${finding.at ? `, ${ago(finding.at, nowS)}` : ''}`));
+        if (finding.summary) more.append(make('div', 'line', finding.summary));
+        for (const [label, value] of factLines(finding.facts)) more.append(make('div', 'line', `${label}: ${value}`));
+        box.append(more);
+      }
+      const open = make('button', 'open-player', 'Open player');
+      open.addEventListener('click', () => openPlayer(entry.sub));
+      box.append(open);
+      return box;
+    }));
+    if (!reply.players?.length) list.append(make('p', 'empty', 'No player has a risk score now.'));
+  } catch (error) { failed(error, 'risk-error'); }
+}
+
+/** Shows one view of the signed-in page: the reports, the risk list, the player search, or one player. @param {'reports'|'risk'|'players'|'player'} view */
 function show(view) {
   byId('view-reports').hidden = view !== 'reports';
+  byId('view-risk').hidden = view !== 'risk';
+  if (view === 'risk') loadRisk();
   byId('view-players').hidden = view !== 'players';
   byId('view-player').hidden = view !== 'player';
   for (const button of document.querySelectorAll('[data-view]')) button.setAttribute('aria-pressed', String(/** @type {HTMLElement} */ (button).dataset.view === (view === 'player' ? 'players' : view)));

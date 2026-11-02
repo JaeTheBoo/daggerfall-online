@@ -55,7 +55,7 @@ key, registered once with a Team invite code like any new computer. Its session 
 a report's `evidence.risk` score and its facts, and lists open reports urgent first, then by risk. Each report opens its
 player, and an Admin can find any player by name. The player view offers the panel's own acts (mute, freeze, trade hold,
 ban, rename, sign out, message, watch) through the same doors under the member's session, so roles and the audit log are the
-panel's. It never accepts or dismisses a suggestion.
+panel's. A Risk tab lists `/v1/staff/claude/risk`: the players by score, each finding with its facts. It never accepts or dismisses a suggestion.
 
 **Keeping.** The hourly job deletes suggestions after 30 days.
 

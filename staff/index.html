@@ -72,6 +72,7 @@
     <section id="reports" hidden>
       <div class="bar views">
         <button type="button" data-view="reports" aria-pressed="true">Reports</button>
+        <button type="button" data-view="risk" aria-pressed="false">Risk</button>
         <button type="button" data-view="players" aria-pressed="false">Players</button>
         <span class="grow"></span>
         <button type="button" id="signout">Sign out</button>
@@ -87,6 +88,11 @@
       </div>
       <div id="reports-error" class="error" role="alert"></div>
       <div id="list"></div>
+      </div>
+
+      <div id="view-risk" hidden>
+        <div id="risk-error" class="error" role="alert"></div>
+        <div id="risk-list"></div>
       </div>
 
       <div id="view-players" hidden>
