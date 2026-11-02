@@ -25,7 +25,7 @@ are data. Accounts are labelled P1, P2 and so on; no name or id is sent. A call 
 day's calls are capped by `CLAUDE_STAFF_DAILY_MAX` and counted in `mod_ai_days` under the key `<day>:claude`.
 
 **Hands off.** When a subject has an open case that a staff member holds with a live claim, or an active freeze, the sweep
-writes no suggestion for that subject, sends no Discord card for it and leaves the case alone.
+writes no suggestion for that subject and leaves the case alone.
 
 **The bot-ring query.** It needs no model. A receiver is a candidate only when all three hold: two or more accounts sent it
 goods in free one-way trades (at least three each, nothing or almost nothing back); each of those accounts plays a scripted
@@ -34,8 +34,7 @@ the receiver claimed little from raids, bounties and camps. Free trades alone fl
 
 **Suggestions.** Each row in `claude_suggestions` has a kind, the subject account, an optional case id, an urgency, a
 summary, the evidence as stored, and one suggested act from the staff doors that already exist (mute, trade hold, watch).
-Each new one also posts a card to the moderators' Discord channel, urgent ones first and at most ten a sweep. The card names the
-player, gives Claude's reason in its own words and says what it suggests. It carries no chat lines and pings nobody.
+Suggestions show on the Staff Panel only; Claude posts no Discord card.
 Admins read all suggestions; Moderators read the chat reports only.
 
 **Deciding.** Only accounts in `CLAUDE_ORDER_HANDLES` may accept or dismiss, and a refusal is audited as denied. Accepting

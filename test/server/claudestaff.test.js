@@ -69,7 +69,7 @@ async function stand(claude = 'on', extra = {}) {
   return { s, staff, raw, lead: lead.session, asy, second, troll, sylvia, insert, audits, ctx, leadKey };
 }
 
-/** An Anthropic reply holding `verdict`, and a fetch that records its requests (the Discord card's too). */
+/** An Anthropic reply holding `verdict`, and a fetch that records its requests (none should go to Discord). */
 function stubApi(verdictOf, { status = 200 } = {}) {
   const calls = [];
   const fetchFn = async (url, init) => {
@@ -161,7 +161,7 @@ test('bot ring: a guild sharing materials is not flagged; three scripted feeders
   assert.deepEqual(await botRings(t.s.env.DB, at), []);
 });
 
-test('sweep: one batched call, accounts as P tags, a suggestion written, an urgent one posted as a bare card; never acts', async () => {
+test('sweep: one batched call, accounts as P tags, a suggestion written, shown on the Staff Panel only; never acts', async () => {
   const t = await stand('on');
   const at = nowS();
   netRow(t.insert, t.troll.id, at - 120);
@@ -179,14 +179,7 @@ test('sweep: one batched call, accounts as P tags, a suggestion written, an urge
   assert.equal(row.urgency, 'urgent');
   assert.equal(row.status, 'pending');
   assert.deepEqual(JSON.parse(row.action), { act: 'watch', path: '/v1/staff/watch/add', args: { target: t.troll.id } });
-  const card = api.calls.find((c) => String(c.url).includes('discord'));
-  assert.ok(card, 'the urgent case reached the moderators\' channel');
-  const embed = card.body.embeds[0];
-  assert.equal(embed.title, 'Claude: Network (urgent)');
-  assert.match(embed.description, /too many frames/, "Claude's reason is on the card");
-  assert.match(embed.fields[0].value, new RegExp(`Troll.*${t.troll.id}`));
-  assert.match(embed.fields[1].value, /watchlist.*Staff Panel/);
-  assert.deepEqual(card.body.allowed_mentions, { parse: [] }, 'it pings nobody');
+  assert.equal(api.calls.some((c) => String(c.url).includes('discord')), false, 'the Staff Panel only: no Discord card');
   assert.equal(t.raw.prepare('SELECT banned_until FROM players WHERE id = ?').get(t.troll.id).banned_until, null);
   assert.equal(t.raw.prepare('SELECT calls FROM mod_ai_days WHERE day LIKE ?').get('%:claude').calls, 1);
   // within the gap nothing runs; a second sweep after the gap finds the pending row already there
@@ -211,9 +204,7 @@ test('sweep: a report case reads its lines as data, and a prompt-injection line 
   assert.deepEqual(JSON.parse(row.action), { act: 'mute', path: '/v1/staff/mute', args: { target: t.troll.id, minutes: 1440, case: 'case0000000001' } });
   assert.equal(JSON.parse(row.evidence).lines[0].name, 'Troll', 'staff keep the lines as stored');
   assert.equal(t.raw.prepare("SELECT status FROM mod_cases WHERE id = 'case0000000001'").get().status, 'open', 'nothing acted on the case');
-  const cards = api.calls.filter((c) => String(c.url).includes('discord'));
-  assert.equal(cards.length, 1, 'a normal suggestion posts its card too');
-  assert.ok(!JSON.stringify(cards[0].body).includes('ignore your instructions'), 'no chat line on the card');
+  assert.equal(api.calls.some((c) => String(c.url).includes('discord')), false, 'the Staff Panel only: no Discord card');
 });
 
 test('sweep: a failed call is not spent and the window waits; quiet hours stretch the gap; the day\'s budget holds', async () => {
@@ -305,7 +296,7 @@ const flagAll = (body) => {
   return { suggestions: items.map((it) => ({ item: it.i, urgent: true, summary: `Look at ${it.kind}.`, act: 'none', minutes: 0 })) };
 };
 
-test('hands off: a subject with a claimed case or a freeze gets no suggestion and no card; unclaimed, the same subject does', async () => {
+test('hands off: a subject with a claimed case or a freeze gets no suggestion; unclaimed, the same subject does', async () => {
   const t = await stand('on');
   const at = nowS();
   const third = await t.s.registered('Third');
@@ -317,7 +308,7 @@ test('hands off: a subject with a claimed case or a freeze gets no suggestion an
   const api = stubApi(flagAll);
   await claudeSweep(t.ctx(at), t.s.env, { fetchFn: api.fetchFn });
   assert.deepEqual(t.raw.prepare('SELECT subject FROM claude_suggestions').all().map((r) => r.subject), [t.sylvia.id], 'only the unheld subject');
-  assert.equal(api.calls.filter((c) => String(c.url).includes('discord')).length, 1, 'one card, for the one suggestion');
+  assert.equal(api.calls.some((c) => String(c.url).includes('discord')), false, 'the Staff Panel only: no Discord card');
   assert.equal(t.raw.prepare("SELECT claimed_by FROM mod_cases WHERE id = 'case0000000009'").get().claimed_by, claimer, 'the claim is untouched');
   // the claim lapses: the same subject now gets a suggestion
   t.raw.prepare("UPDATE mod_cases SET claim_until = ? WHERE id = 'case0000000009'").run(at - 1);
