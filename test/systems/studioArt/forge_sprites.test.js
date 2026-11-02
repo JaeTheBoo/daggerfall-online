@@ -1,14 +1,15 @@
-// The sprite forge's class sprites: TEXTURE.488 rendered from the forge's own 3D fighter, worn through the studio and
-// snapped to the player's palette.
+// The sprite forge's class sprites: each forged archive (a spec in tools/sprite-forge/specs, TEXTURE.488 and 487 the
+// medium fighters) rendered from the forge's own 3D fighter, worn through the studio and snapped to the player's
+// palette.
 //
-//   - the spec: Daggerfall's medium fighter's table - walk, attack, hurt, idle, bow in five views, 80 frames
+//   - the spec: a class sprite's table - walk, attack, hurt, idle, bow in five views, 80 frames
 //   - the folder: one picture for each frame the spec names, at its record's canvas, its edges hard
 //   - the install: a forge picture is snapped to the player's palette as it decodes; another artist's is worn as drawn
 //   - the snap: grain 0 snaps only - a colour goes to one palette colour wherever it sits
 //   - the reference tool writes outside the repo only: the outlines it takes are game data
 //   - the fit: one adjustment a frame, of the kinds a pose takes, within bounds
 //   - the colour: every tint a finite positive factor, every grade curve rising within 0-255
-//   - (ARENA2) the spec's canvases and frame counts are TEXTURE.488's own
+//   - (ARENA2) each spec's canvases and frame counts are its archive's own
 //
 // The install test's pictures are its own, written by tools/pngIO.mjs: no game data.
 import '../../modsOff.js';
@@ -31,44 +32,53 @@ import { dfLook, setDfLookPalette } from '../../../src/world/dfLook.js';
 import { TextureFile, texName } from '../../../src/formats/textureFile.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
-const spec = JSON.parse(readFileSync(join(root, 'tools/sprite-forge/specs/488.json'), 'utf8'));
-const folder = join(root, 'public/art/studio', FORGE_FOLDER, '488');
+const SPECS = join(root, 'tools/sprite-forge/specs');
+/** Every forged archive's spec: its own table, beside its fitted tables (`<archive>-fit.json` and the like). */
+const specs = readdirSync(SPECS).filter((f) => /^\d+\.json$/.test(f)).sort()
+  .map((f) => JSON.parse(readFileSync(join(SPECS, f), 'utf8')));
+const table = (spec, kind) => JSON.parse(readFileSync(join(SPECS, `${spec.archive}-${kind}.json`), 'utf8'));
 const ARENA2 = process.env.ARENA2_PATH;
 const ANIMS = [['walk', 4], ['attack', 6], ['hurt', 1], ['idle', 1], ['bow', 4]];
 
-test('F1: the spec is the medium fighter\'s table - five animations in five views, 80 frames', () => {
-  assert.equal(spec.archive, 488);
-  assert.equal(spec.records.length, 25);
-  spec.records.forEach((rec, r) => {
-    const [anim, frames] = ANIMS[Math.floor(r / 5)];
-    assert.equal(rec.anim, anim, `record ${r}`);
-    assert.equal(rec.view, r % 5, `record ${r}`);
-    assert.equal(rec.frames, frames, `record ${r}`);
-    assert.ok(rec.canvas.every((n) => Number.isInteger(n) && n > 0), `record ${r} canvas`);
-    assert.ok(rec.place.every(Number.isInteger), `record ${r} place`);
-  });
-  assert.equal(spec.records.reduce((n, rec) => n + rec.frames, 0), 80);
+test('F1: each spec is a class sprite\'s table - five animations in five views, 80 frames - the medium fighters both forged', () => {
+  assert.deepEqual(specs.map((s) => s.archive), [487, 488]);
+  for (const spec of specs) {
+    assert.equal(spec.records.length, 25, `${spec.archive}`);
+    spec.records.forEach((rec, r) => {
+      const [anim, frames] = ANIMS[Math.floor(r / 5)];
+      assert.equal(rec.anim, anim, `${spec.archive} record ${r}`);
+      assert.equal(rec.view, r % 5, `${spec.archive} record ${r}`);
+      assert.equal(rec.frames, frames, `${spec.archive} record ${r}`);
+      assert.ok(rec.canvas.every((n) => Number.isInteger(n) && n > 0), `${spec.archive} record ${r} canvas`);
+      assert.ok(rec.place.every(Number.isInteger), `${spec.archive} record ${r} place`);
+    });
+    assert.equal(spec.records.reduce((n, rec) => n + rec.frames, 0), 80, `${spec.archive}`);
+  }
 });
 
-test('F2: the folder holds one picture a frame, each at its record\'s canvas, its edges hard, its feet on the last row', () => {
-  const want = spec.records.flatMap((rec, r) => Array.from({ length: rec.frames }, (_, f) => `488_${r}-${f}.png`));
-  assert.deepEqual(readdirSync(folder).sort(), want.sort());
-  spec.records.forEach((rec, r) => {
-    let grounded = false;
-    for (let f = 0; f < rec.frames; f++) {
-      const p = readPng(readFileSync(join(folder, `488_${r}-${f}.png`)));
-      assert.deepEqual([p.width, p.height], rec.canvas, `488_${r}-${f}`);
-      let opaque = 0;
-      for (let i = 3; i < p.data.length; i += 4) {
-        assert.ok(p.data[i] === 0 || p.data[i] === 255, `488_${r}-${f}: alpha ${p.data[i]}`);
-        if (p.data[i]) opaque++;
+test('F2: each folder holds one picture a frame, each at its record\'s canvas, its edges hard, its feet on the last row', () => {
+  for (const spec of specs) {
+    const a = spec.archive;
+    const folder = join(root, 'public/art/studio', FORGE_FOLDER, String(a));
+    const want = spec.records.flatMap((rec, r) => Array.from({ length: rec.frames }, (_, f) => `${a}_${r}-${f}.png`));
+    assert.deepEqual(readdirSync(folder).sort(), want.sort(), `${a}`);
+    spec.records.forEach((rec, r) => {
+      let grounded = false;
+      for (let f = 0; f < rec.frames; f++) {
+        const p = readPng(readFileSync(join(folder, `${a}_${r}-${f}.png`)));
+        assert.deepEqual([p.width, p.height], rec.canvas, `${a}_${r}-${f}`);
+        let opaque = 0;
+        for (let i = 3; i < p.data.length; i += 4) {
+          assert.ok(p.data[i] === 0 || p.data[i] === 255, `${a}_${r}-${f}: alpha ${p.data[i]}`);
+          if (p.data[i]) opaque++;
+        }
+        assert.ok(opaque > 500, `${a}_${r}-${f} draws the body`);
+        const last = (p.height - 1) * p.width * 4;
+        for (let x = 0; x < p.width; x++) if (p.data[last + x * 4 + 3]) grounded = true;
       }
-      assert.ok(opaque > 500, `488_${r}-${f} draws the body`);
-      const last = (p.height - 1) * p.width * 4;
-      for (let x = 0; x < p.width; x++) if (p.data[last + x * 4 + 3]) grounded = true;
-    }
-    assert.ok(grounded, `record ${r}: a frame stands on the canvas's last row`);
-  });
+      assert.ok(grounded, `${a} record ${r}: a frame stands on the canvas's last row`);
+    });
+  }
 });
 
 /** A picture of the test's own: `w` x `h`, every texel `rgb`. */
@@ -130,51 +140,59 @@ test('F5: the reference tool will not write its outlines into the repo', () => {
   assert.match(said, /outside the repo/);
 });
 
-test('F7: the fit holds one adjustment a frame the spec names - joint turns, the body\'s turn, the axe\'s grip - none past its bounds', () => {
-  const fit = JSON.parse(readFileSync(join(root, 'tools/sprite-forge/specs/488-fit.json'), 'utf8'));
-  const want = spec.records.flatMap((rec) => Array.from({ length: rec.frames }, (_, f) => `${rec.anim}:${rec.view}:${f}`));
-  assert.deepEqual(Object.keys(fit).sort(), [...new Set(want)].sort());
-  for (const [key, adj] of Object.entries(fit)) {
-    for (const kind of Object.keys(adj)) assert.ok(['rot', 'turn', 'roll', 'slide', 'elbow_L', 'elbow_R', 'grip', 'haft', 'fist', 'head'].includes(kind), `${key}: ${kind}`);
-    if ('turn' in adj) assert.ok(Math.abs(adj.turn) <= 90, `${key}: turn ${adj.turn}`);
-    for (const [joint, r] of Object.entries(adj.rot ?? {})) {
-      assert.equal(r.length, 3, `${key} ${joint}`);
-      for (const v of r) assert.ok(Math.abs(v) <= 75, `${key} ${joint}: ${v} degrees`);
+test('F7: each fit holds one adjustment a frame its spec names - joint turns, the body\'s turn, the grip, the draw - none past its bounds', () => {
+  for (const spec of specs) {
+    const fit = table(spec, 'fit');
+    const want = spec.records.flatMap((rec) => Array.from({ length: rec.frames }, (_, f) => `${rec.anim}:${rec.view}:${f}`));
+    assert.deepEqual(Object.keys(fit).sort(), [...new Set(want)].sort(), `${spec.archive}`);
+    for (const [key, adj] of Object.entries(fit)) {
+      const at = `${spec.archive} ${key}`;
+      for (const kind of Object.keys(adj)) assert.ok(['rot', 'turn', 'roll', 'slide', 'elbow_L', 'elbow_R', 'grip', 'haft', 'fist', 'head', 'draw'].includes(kind), `${at}: ${kind}`);
+      if ('turn' in adj) assert.ok(Math.abs(adj.turn) <= 90, `${at}: turn ${adj.turn}`);
+      for (const [joint, r] of Object.entries(adj.rot ?? {})) {
+        assert.equal(r.length, 3, `${at} ${joint}`);
+        for (const v of r) assert.ok(Math.abs(v) <= 75, `${at} ${joint}: ${v} degrees`);
+      }
+      for (const kind of ['grip', 'fist', 'head']) for (const v of adj[kind] ?? []) assert.ok(Math.abs(v) <= 0.5, `${at} ${kind}: ${v} m`);
+      if ('draw' in adj) assert.ok(Math.abs(adj.draw) <= 1, `${at}: draw ${adj.draw} m`);
     }
-    for (const kind of ['grip', 'fist', 'head']) for (const v of adj[kind] ?? []) assert.ok(Math.abs(v) <= 0.5, `${key} ${kind}: ${v} m`);
   }
 });
 
 test('F8: the colour tables - each tint three finite positive factors, each grade curve rising within 0-255', () => {
-  const tints = JSON.parse(readFileSync(join(root, 'tools/sprite-forge/specs/488-colour.json'), 'utf8'));
-  for (const [name, f] of Object.entries(tints)) {
-    assert.equal(f.length, 3, name);
-    for (const v of f) assert.ok(Number.isFinite(v) && v > 0, `${name}: ${v}`);
-  }
-  const grade = JSON.parse(readFileSync(join(root, 'tools/sprite-forge/specs/488-grade.json'), 'utf8'));
-  assert.ok(Object.keys(grade).length > 0);
-  for (const [name, g] of Object.entries(grade)) {
-    const curves = g.rgb ?? [g.lum];
-    assert.ok(curves.length === 3 || (g.lum && curves.length === 1), name);
-    for (const [src, dst] of curves) {
-      assert.equal(src.length, dst.length, name);
-      for (const side of [src, dst]) {
-        for (let i = 0; i < side.length; i++) {
-          assert.ok(side[i] >= 0 && side[i] <= 255, `${name}: ${side[i]}`);
-          if (i) assert.ok(side[i] >= side[i - 1], `${name}: falls at ${i}`);
+  for (const spec of specs) {
+    for (const [name, f] of Object.entries(table(spec, 'colour'))) {
+      assert.equal(f.length, 3, `${spec.archive} ${name}`);
+      for (const v of f) assert.ok(Number.isFinite(v) && v > 0, `${spec.archive} ${name}: ${v}`);
+    }
+    const grade = table(spec, 'grade');
+    assert.ok(Object.keys(grade).length > 0, `${spec.archive}`);
+    for (const [name, g] of Object.entries(grade)) {
+      const at = `${spec.archive} ${name}`;
+      const curves = g.rgb ?? [g.lum];
+      assert.ok(curves.length === 3 || (g.lum && curves.length === 1), at);
+      for (const [src, dst] of curves) {
+        assert.equal(src.length, dst.length, at);
+        for (const side of [src, dst]) {
+          for (let i = 0; i < side.length; i++) {
+            assert.ok(side[i] >= 0 && side[i] <= 255, `${at}: ${side[i]}`);
+            if (i) assert.ok(side[i] >= side[i - 1], `${at}: falls at ${i}`);
+          }
         }
       }
     }
   }
 });
 
-test('F6 (ARENA2): the spec\'s canvases and frame counts are TEXTURE.488\'s own', { skip: !ARENA2 && 'ARENA2_PATH is not set' }, () => {
-  const tf = new TextureFile();
-  tf.load(new Uint8Array(readFileSync(join(ARENA2, texName(488)))), texName(488));
-  assert.equal(tf.recordCount, spec.records.length);
-  spec.records.forEach((rec, r) => {
-    assert.equal(tf.getFrameCount(r), rec.frames, `record ${r}`);
-    const { width, height } = tf.getSize(r);
-    assert.deepEqual([width, height], rec.canvas, `record ${r}`);
-  });
+test('F6 (ARENA2): each spec\'s canvases and frame counts are its archive\'s own', { skip: !ARENA2 && 'ARENA2_PATH is not set' }, () => {
+  for (const spec of specs) {
+    const tf = new TextureFile();
+    tf.load(new Uint8Array(readFileSync(join(ARENA2, texName(spec.archive)))), texName(spec.archive));
+    assert.equal(tf.recordCount, spec.records.length, `${spec.archive}`);
+    spec.records.forEach((rec, r) => {
+      assert.equal(tf.getFrameCount(r), rec.frames, `${spec.archive} record ${r}`);
+      const { width, height } = tf.getSize(r);
+      assert.deepEqual([width, height], rec.canvas, `${spec.archive} record ${r}`);
+    });
+  }
 });
