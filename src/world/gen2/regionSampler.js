@@ -7,7 +7,7 @@ import { fbmExact, ridgedExact, seedOf, smoothExact } from './exact.js';
 import { Field } from './field.js';
 import { worldPixelKey } from '../worldWide/worldGrid.js';
 import { nearCourse, ROAD_SHOULDER_M } from './riverLaw.js';
-import { padAt, padReach } from './padLaw.js';
+import { groundOnPad, padReach } from './padLaw.js';
 import { SCALED_OCEAN_ELEVATION, STREAMING_TERRAIN_SCALE, TERRAIN_SIZE as PIXEL_M } from '../terrain/terrainSampler.js';   // PIXEL_M: a world pixel's metres, the terrain's own
 /** The band inside a lone region's edge over which its ground eases in from the world's, world pixels (a tile's band is
  *  twice its tiling's overlap, tiling.js). */
@@ -103,7 +103,7 @@ export function regionSampler(bake, o = {}) {
       if (list) list.push(p); else padIndex.set(k, [p]);
     }
   }
-  const padded = (x, y, h) => { const list = padIndex.get(worldPixelKey(Math.floor(x), Math.floor(y))); if (list) for (const p of list) h = padAt(p, x, y, h); return h; };
+  const padded = (x, y, h) => { const list = padIndex.get(worldPixelKey(Math.floor(x), Math.floor(y))); if (list) for (const p of list) h = groundOnPad(p, x, y, h); return h; };
   // the authored roads (an editor document baked in): the ground eased to their level across width and shoulder
   const roads = header.roads ?? [];
   const eased = (x, y, h) => {

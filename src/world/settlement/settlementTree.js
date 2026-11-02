@@ -51,7 +51,7 @@ function chunkCuts(length, windows) {
  * @param {import('./settlementLayout.js').SettlementInput} input @param {import('./settlementLayout.js').SiteEnv} env
  * @param {{ grad: number[] }} ground the site's fall (settlementLayout.js readSite)
  */
-export function layoutTree(input, env, ground) {
+export function layoutStreetTree(input, env, ground) {
   const { place, seed, site, roads = [], params = {} } = input;
   const kind = SETTLEMENT_ARCHETYPES[input.archetype], style = SETTLEMENT_STYLES[input.style];
   const rng = (/** @type {number[]} */ ...salt) => hash32(seed >>> 0, place >>> 0, 0x7472, ...salt) / 0x100000000;

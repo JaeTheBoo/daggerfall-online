@@ -14,7 +14,7 @@ import { WATER_KIND } from '../hydrology.js';
 import { BUILDING_ROLES } from './buildingRecord.js';
 import { TERRAIN_SIZE as PIXEL_M } from '../../terrain/terrainSampler.js';   // a world pixel's metres
 import { worldPixelKey } from '../../worldWide/worldGrid.js';
-import { padAt, padReach, drawnAt, DRAWN_NODES, PAD_MARGIN_M } from '../padLaw.js';
+import { groundOnPad, padReach, drawnAt, DRAWN_NODES, PAD_MARGIN_M } from '../padLaw.js';
 
 export const STYLES = Object.freeze(STYLES_JSON.styles);
 export const SETTLEMENT_KINDS = Object.freeze(TYPES_JSON.types);
@@ -56,14 +56,14 @@ export const DOOR_HALF_M = 1, DOOR_OUT_M = 0.3, SILL_EPS = 0.02;
  * `regenerate` (district keys) make again only those districts' streets, plots and buildings, keeping every other one.
  * @param {import('../regionSampler.js').RegionSampler} S @param {SettlementSpec} spec
  */
-export function generateSettlement(S, spec) {
+export function generateBakedTown(S, spec) {
   const type = typeOf(spec.type), style = townStyleOf(spec.style);
   if (!type || !style) throw new Error(`settlement ${spec.id}: type ${spec.type} or style ${spec.style} unknown`);
   const seed = seedOf(spec.seed, spec.id), cx = spec.x, cy = spec.y;
   const W = (lx, ly) => [cx + lx / PIXEL_M, cy + ly / PIXEL_M];
   // the ground with every pad laid so far: a later building stands on what the earlier ones left (padLaw.js)
   const pads = [];
-  const groundW = (x, y) => { let h = S.heightAt(x, y); for (const p of pads) h = padAt(p, x, y, h); return h; };
+  const groundW = (x, y) => { let h = S.heightAt(x, y); for (const p of pads) h = groundOnPad(p, x, y, h); return h; };
   const ground = (lx, ly) => groundW(...W(lx, ly));
   // each door's sill (doorSillLevel): no later pad may raise the drawn ground over one
   /** @type {{ pts: number[][], level: number }[]} */
@@ -398,7 +398,7 @@ export function spanPoints(r) {
 export function doorSillLevel(groundAt, pts, pad, level) {
   for (const [x, y] of pts) {
     if (!pad) { level = Math.max(level, drawnAt(groundAt, x, y)); continue; }
-    const d = (L) => drawnAt((u, v) => padAt({ ...pad, level: L }, u, v, groundAt(u, v)), x, y), b = d(0), a = d(1) - b;
+    const d = (L) => drawnAt((u, v) => groundOnPad({ ...pad, level: L }, u, v, groundAt(u, v)), x, y), b = d(0), a = d(1) - b;
     if (a < 1 - 1e-6) level = Math.max(level, b / (1 - a));
   }
   return level;
@@ -406,7 +406,7 @@ export function doorSillLevel(groundAt, pts, pad, level) {
 /** Does a pad laid on `groundAt` raise the drawn ground over any sill (its points and its floor)?
  *  @param {any} pad @param {{ pts: number[][], level: number }[]} sills @param {(x: number, y: number) => number} groundAt */
 export function padBuriesSill(pad, sills, groundAt) {
-  const r = padReach(pad) + 2 / DRAWN_NODES, on = (x, y) => padAt(pad, x, y, groundAt(x, y));
+  const r = padReach(pad) + 2 / DRAWN_NODES, on = (x, y) => groundOnPad(pad, x, y, groundAt(x, y));
   return sills.some((sl) => sl.pts.some(([x, y]) => Math.abs(x - pad.at[0]) <= r && Math.abs(y - pad.at[1]) <= r && drawnAt(on, x, y) > sl.level + SILL_EPS));
 }
 /** A door's sill points, town-local metres: across its width just outside its building's front. */

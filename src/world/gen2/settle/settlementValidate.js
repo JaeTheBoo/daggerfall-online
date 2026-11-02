@@ -8,16 +8,16 @@
 import { buildingProblems } from './buildingRecord.js';
 import { townRectOf, overlaps, polyDist, spanPoints, doorPoints, TERRACE_M, FLOAT_M, SILL_EPS } from './settlementGen.js';
 import { TERRAIN_SIZE as PIXEL_M } from '../../terrain/terrainSampler.js';   // a world pixel's metres
-import { padAt, drawnAt } from '../padLaw.js';
+import { groundOnPad, drawnAt } from '../padLaw.js';
 
 /** How far a door may stand from a street's edge (m). */
 export const DOOR_REACH = 6;
 
-/** @param {import('../regionSampler.js').RegionSampler} S @param {ReturnType<typeof import('./settlementGen.js').generateSettlement>} t
+/** @param {import('../regionSampler.js').RegionSampler} S @param {ReturnType<typeof import('./settlementGen.js').generateBakedTown>} t
  *  @param {{ minted?: boolean }} [o] minted: the ids given (mintIds), so each building is checked whole */
 export function settlementProblems(S, t, o = {}) {
   const out = [], cx = t.centre.x, cy = t.centre.y, pads = t.terrainOps.filter((op) => op.kind === 'pad');
-  const heightAt = (x, y) => { let h = S.heightAt(x, y); for (const p of pads) h = padAt(p, x, y, h); return h; };
+  const heightAt = (x, y) => { let h = S.heightAt(x, y); for (const p of pads) h = groundOnPad(p, x, y, h); return h; };
   const L = (x, y) => [(x - cx) * PIXEL_M, (y - cy) * PIXEL_M];
   const roads = t.roads.map((r) => ({ ...r, pts: r.pts.map(([x, y]) => L(x, y)) }));
   // the streets join: each road meets the plaza or another road (one network)

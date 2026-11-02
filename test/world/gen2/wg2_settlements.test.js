@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { readBake, BAKE_DIR } from '../../../tools/wg2Bake.mjs';
 import { decodeBake } from '../../../src/world/gen2/bakeCodec.js';
 import { regionSampler } from '../../../src/world/gen2/regionSampler.js';
-import { generateSettlement, doorSillLevel, padBuriesSill } from '../../../src/world/gen2/settle/settlementGen.js';
+import { generateBakedTown, doorSillLevel, padBuriesSill } from '../../../src/world/gen2/settle/settlementGen.js';
 import { settlementProblems } from '../../../src/world/gen2/settle/settlementValidate.js';
 import { siteNeeds } from '../../../src/world/gen2/settle/siteSelect.js';
 import { TEST_SETTLEMENTS } from '../../../src/world/gen2/settle/testSettlements.js';
@@ -19,7 +19,7 @@ import { buildingSummaries } from '../../../src/world/buildingSummaries.js';
 import { isMadePlaceId } from '../../../src/world/placeIds.js';
 import { homeBuildingKeyOk, homeMapIdOk } from '../../../src/net/homeLaw.js';
 import { CAPITAL_LANE } from '../../../src/world/capitalLane.js';
-import { drawnAt, padAt, DRAWN_NODES } from '../../../src/world/gen2/padLaw.js';
+import { drawnAt, groundOnPad, DRAWN_NODES } from '../../../src/world/gen2/padLaw.js';
 import { surfaceHeightAt } from '../../../src/world/terrain/terrainSurface.js';
 import { HEIGHTMAP_DIMENSION, TERRAIN_SIZE, MAX_TERRAIN_HEIGHT, STREAMING_TERRAIN_SCALE } from '../../../src/world/terrain/terrainSampler.js';
 import { makeBuildingKey } from '../../../src/systems/talk/talkTopics.js';
@@ -33,7 +33,7 @@ for (const id of ['hammerfell-test', 'blackmarsh-test']) {
 const towns = new Map();
 /** A prototype town made again on its region's ground (as the bake made it, before its ids). */
 const town = (spec) => {
-  if (!towns.has(spec.id)) towns.set(spec.id, generateSettlement(S[spec.region], spec));
+  if (!towns.has(spec.id)) towns.set(spec.id, generateBakedTown(S[spec.region], spec));
   return towns.get(spec.id);
 };
 /** The town the bake ships. */
@@ -59,7 +59,7 @@ for (const spec of TEST_SETTLEMENTS) {
 
 test('WG2 SETTLEMENT: one spec makes one town, and the culture shapes it - stilts and boardwalk water in Black Marsh, terraces with their pads and walls in the Dragontails, never stilts under a Redguard roof (mutants: the stilts, the pad, the walls)', () => {
   const [tava, mine, hold, , hist] = TEST_SETTLEMENTS.map(town);
-  assert.deepEqual(generateSettlement(S['hammerfell-test'], { ...TEST_SETTLEMENTS[0] }), tava, 'one spec, one town');
+  assert.deepEqual(generateBakedTown(S['hammerfell-test'], { ...TEST_SETTLEMENTS[0] }), tava, 'one spec, one town');
   assert.ok(hist.buildings.filter((b) => b.ground.kind === 'stilts').length > hist.buildings.length / 2);
   assert.ok(hist.features.some((f) => f.kind === 'platform' && f.stilts > 0));
   for (const t of [tava, mine, hold]) assert.ok(t.buildings.every((b) => b.ground.kind !== 'stilts'));
@@ -70,7 +70,7 @@ test('WG2 SETTLEMENT: one spec makes one town, and the culture shapes it - stilt
   assert.ok(hold.features.some((f) => f.kind === 'wall') && hold.features.filter((f) => f.kind === 'gate').length >= 2, 'a fortified town walls itself');
   assert.ok(tava.features.some((f) => f.kind === 'field'), 'an oasis farms');
   // a town on a pixel's edge spills into the next pixel, and the streamed world stands one pixel a location
-  const spill = generateSettlement(S['hammerfell-test'], { ...TEST_SETTLEMENTS[2], x: 1095.02, y: 420.5 });   // Sentry Hold on its pixel's west edge, dry ground
+  const spill = generateBakedTown(S['hammerfell-test'], { ...TEST_SETTLEMENTS[2], x: 1095.02, y: 420.5 });   // Sentry Hold on its pixel's west edge, dry ground
   assert.ok(settlementProblems(S['hammerfell-test'], spill).some((p) => /the town's pixel/.test(p)));
 });
 
@@ -89,7 +89,7 @@ test('WG2 REGENERATE: one district made again leaves every other district\'s bui
   const d = [...tally.keys()].sort((a, b) => tally.get(b) - tally.get(a) || (a < b ? -1 : 1))[0];   // the busiest district
   assert.ok(tally.size > 1, 'more than one district to keep');
   const kept = { ...t, buildings: first.buildings };
-  const again = generateSettlement(S[spec.region], { ...spec, x: t.centre.x, y: t.centre.y, regenerate: [d], keep: kept, seed: spec.seed + 1 });
+  const again = generateBakedTown(S[spec.region], { ...spec, x: t.centre.x, y: t.centre.y, regenerate: [d], keep: kept, seed: spec.seed + 1 });
   const second = mintIds(t.id, mapId, again.buildings, first.book);
   const before = first.buildings.filter((b) => b.district !== d), after = second.buildings.filter((b) => b.district !== d);
   assert.deepEqual(after.map((b) => [b.id, b.at, b.slot, b.home?.key]), before.map((b) => [b.id, b.at, b.slot, b.home?.key]), 'their ids, slots and home keys kept');
@@ -150,7 +150,7 @@ test('WG2 SILL LAW: a plinth\'s floor is lifted to the drawn ground at its sill 
   assert.equal(doorSillLevel(slope, [sill], null, 0), drawnAt(slope, ...sill), 'a plinth stands on the drawn ground at its sill');
   assert.equal(doorSillLevel(slope, [sill], null, 1e4), 1e4, 'and never lower than it stood');
   const pad = { kind: 'pad', at: [sill[0] - 1.8 / M, sill[1]], dir: [1, 0], size: [4, 4] };   // a door facing the rise, its sill on the pad
-  const L = doorSillLevel(slope, [sill], pad, 0), on = (x, y) => padAt({ ...pad, level: L }, x, y, slope(x));
+  const L = doorSillLevel(slope, [sill], pad, 0), on = (x, y) => groundOnPad({ ...pad, level: L }, x, y, slope(x));
   assert.ok(L > drawnAt(slope, pad.at[0], pad.at[1]) && Math.abs(drawnAt(on, ...sill) - L) < 1e-9, `the terrace's sill on its own pad is its floor (${L})`);
   const flat = () => 100, node = [1000 + 64 / n, 400 + 64 / n], sq = { kind: 'pad', at: node, dir: [0, -1], size: [3, 3] };
   assert.ok(padBuriesSill({ ...sq, level: 103 }, [{ pts: [sill], level: 100 }], flat), 'a pad raising a node of the quad buries the sill');

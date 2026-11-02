@@ -38,7 +38,7 @@ export const BUILDING_ROLES = Object.freeze({
   harbour: { type: BUILDING_TYPES.Town23, services: ['passage'], access: 'public' },
   well: { type: BUILDING_TYPES.None, services: ['water'], access: 'public' },
 });
-export const ACCESS = Object.freeze(['public', 'private', 'owned', 'guild']);
+export const BUILDING_ACCESS = Object.freeze(['public', 'private', 'owned', 'guild']);
 const LEGACY_TYPES = new Set(Object.values(BUILDING_TYPES).filter((v) => v >= 0 && v < 0x100));
 
 /** A Daggerfall building type's role (the legacy adapter's reading of a block's record). @param {number} type */
@@ -85,7 +85,7 @@ export function buildingProblems(b) {
   } else if (b.legacy) out.push('legacy on a new building');
   if (!BUILDING_ROLES[b.role]) out.push('role');
   else if (parsed.legacy ? !LEGACY_TYPES.has(b.type) : b.type !== BUILDING_ROLES[b.role].type) out.push('type');
-  if (!ACCESS.includes(b.access)) out.push('access');
+  if (!BUILDING_ACCESS.includes(b.access)) out.push('access');
   // a legacy building stands where its block and record put it, its doors on its model (rmbAdapter.js `local`)
   if (parsed.legacy ? !(b.local && Number.isInteger(b.local.recordIndex)) : !placeOk(b.at)) out.push('at');
   if (!parsed.legacy && !(Array.isArray(b.footprint) && b.footprint.length === 2 && b.footprint.every((v) => v > 0 && v <= 80))) out.push('footprint');

@@ -660,7 +660,7 @@
   {
     "name": "TREE-layout-undispatched",
     "file": "src/world/settlement/settlementLayout.js",
-    "old": "  if (layout === 'tree') return /** @type {any} */ (layoutTree(input, env, ground));",
+    "old": "  if (layout === 'tree') return /** @type {any} */ (layoutStreetTree(input, env, ground));",
     "new": "  if (layout === 'tree') layout = 'row';",
     "tests": [
       "test/world/settlement/rmbc2_tree.test.js"

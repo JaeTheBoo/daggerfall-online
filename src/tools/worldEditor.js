@@ -13,7 +13,7 @@ import { historyOf, commitEdit, undo, redo } from '../world/gen2/edit/editHistor
 import { newHistory, saveDraft, advanceRevision, rollback, docDiff, published } from '../world/gen2/edit/revisions.js';
 import { propertyConflicts } from '../world/gen2/edit/propertyGuard.js';
 import { exportPackage, importPackage } from '../world/gen2/edit/contentPackage.js';
-import { generateSettlement, STYLES, SETTLEMENT_KINDS } from '../world/gen2/settle/settlementGen.js';
+import { generateBakedTown, STYLES, SETTLEMENT_KINDS } from '../world/gen2/settle/settlementGen.js';
 import { settlementProblems } from '../world/gen2/settle/settlementValidate.js';
 import { mintIds, settlementMapId } from '../world/gen2/settle/buildingRecord.js';
 import { gunzipped, bakeUrl } from '../scenes/gen2Host.js';
@@ -105,7 +105,7 @@ export async function bootWorldEditor(doc) {
       n++;
       const key = JSON.stringify(op.spec);
       if (!st.towns.has(key)) {
-        const t = generateSettlement(st.E, op.spec), minted = mintIds(t.id, settlementMapId(n), t.buildings, st.books.get(t.id));
+        const t = generateBakedTown(st.E, op.spec), minted = mintIds(t.id, settlementMapId(n), t.buildings, st.books.get(t.id));
         st.books.set(t.id, minted.book);
         const removed = new Set(docNow().layers.flatMap((l) => l.ops.filter((o) => o.kind === 'building' && o.remove).map((o) => o.id)));
         st.towns.set(key, { ...t, buildings: minted.buildings.filter((b) => !removed.has(b.id)) });

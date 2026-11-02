@@ -11,7 +11,7 @@ import { settlementGroundAt } from './settlementGround.js';
 import { distanceToSegment } from './settlementGeometry.js';
 import { wrapAngle } from '../mat4.js';
 import { SETTLEMENT_STYLES, SETTLEMENT_ARCHETYPES } from './settlementStyles.js';
-import { layoutTree, treeYardTrees } from './settlementTree.js';
+import { layoutStreetTree, treeYardTrees } from './settlementTree.js';
 
 export const GENERATOR_ID = 'rmbc-terrace';
 /** Raised when the same inputs would lay out a different plan. A published plan keeps the version it was made by. */
@@ -156,7 +156,7 @@ export function layoutSettlement(input, env) {
     else if (dhypot(ground.grad[0], ground.grad[1]) > 0.08) [layout, centre] = ['row', 'contour'];
     else [layout, centre] = ['ring', 'site'];
   }
-  if (layout === 'tree') return /** @type {any} */ (layoutTree(input, env, ground));   // a branching street tree (settlementTree.js)
+  if (layout === 'tree') return /** @type {any} */ (layoutStreetTree(input, env, ground));   // a branching street tree (settlementTree.js)
   const ring = layout === 'ring';
   const shore = centre === 'water' ? (fix.shore ? shoreAlong(env, site, fix.shore.dir) : null) ?? findShore(env, site) : null;   // A fixed shore's way, its distance the ground's
   if (centre === 'water' && !shore) centre = 'contour';
