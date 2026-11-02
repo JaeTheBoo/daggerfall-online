@@ -11,7 +11,6 @@ import { seaLevelAt, SEA_LEVEL_Y } from './waterLevel.js';
 /** World 2.0's metres over the sea in the scene: regionSampler.js kernelUnits at the streamed scale, 34 + m. */
 export const gen2LevelY = (m) => SEA_LEVEL_Y + m;
 
-
 /**
  * The painted waters' level at a world point - World 2.0's and Cyrodiil's, the waters the kernel paints as tiles - or
  * NaN. `g2` whether a region reaches the pixel, `law` Cyrodiil's compiled waters past the Bay (null on it).

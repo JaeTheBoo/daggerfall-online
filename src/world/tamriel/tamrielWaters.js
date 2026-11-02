@@ -950,7 +950,8 @@ export function paintTamrielWaters(tileData, px, py, rect = null, tdDim = HEIGHT
     for (let x = 0; x < tdDim; x++) {
       if (rect && x > rect.xMin && x < rect.xMax && y > rect.yMin && y < rect.yMax) continue;
       if (paths && onPath(paths, x, y, span)) continue; // RIVER-FORDS: a road's or a track's own tiles keep their ground - the ford
-      if (regionHolds(px + x / span, py + 1 - y / span) || !wetAt(law, rids, lids, px + x / span, py + 1 - y / span)) continue;
+      if (regionHolds(px + x / span, py + 1 - y / span) || !wetAt(law, rids, lids, px + x / span, py + 1 - y / span))
+        continue;
       tileData[y * tdDim + x] = WATER;
       n++;
     }

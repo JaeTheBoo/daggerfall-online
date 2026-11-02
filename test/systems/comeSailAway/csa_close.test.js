@@ -438,11 +438,11 @@ test('CSA-J (the audit): a SpawnBoat that throws half way leaves its half-built 
 test('CSA-J (the audit): the load\'s doors - OnStartLoad ahead of the save\'s player on both loads, OnLoad after the same-dungeon load lands; a load that lands elsewhere lets go of the helm; the boats\' models before the mod loop; a load in progress holds the mod as a pause does; the switch read once; a rider\'s hit carries its hull; past a terrain\'s edge the edge\'s height', () => {
   const w = src('scenes/world.js');
   const q = w.slice(w.indexOf('async function worldQuickLoad('));
-  assert.ok(q.indexOf('csaRuntime.OnStartLoad()') < q.indexOf('const extras = restorePlayer(playerEntity, snap, spellsByIndex);'), 'the world load: OnStartLoad first');
+  assert.ok(q.indexOf('csaRuntime.OnStartLoad()') < q.indexOf('const extras = restorePlayer(playerEntity, snap, spellsByIndex'), 'the world load: OnStartLoad first');
   // PIN MOVED (AUDIT WK-P4, 2026-10-01): the same door lifts the party first (crewAshore.clear), the mod's call unchanged
   assert.match(w, /modStartLoad: \(\) => \{ crewAshore\.clear\(\); (?:(?:revenantAshore\.clear|clearSworn)\(\); )?if \(csaRuntime\) csaCall\(\(\) => csaRuntime\.OnStartLoad\(\)\); \},[^\n]*\n\s+modSaveLoad: \(modData\) => \{ restoreModSaveRecords\(modData, csaModLoadFailed\); \},[^\n]*\n\s+modLoaded: \(\) => \{ if \(csaRuntime\) csaCall\(\(\) => csaRuntime\.OnLoad\(\)\); \},/);
   const d = src('scenes/dungeonContext.js');
-  assert.match(d, /opts\.modStartLoad\?\.\(\);[^\n]*\n\s+const extras = restorePlayer\(playerEntity, snap, spellsByIndex\);/);
+  assert.match(d, /opts\.modStartLoad\?\.\(\);[^\n]*\n\s+const extras = restorePlayer\(playerEntity, snap, spellsByIndex, \{ outdoors: false \}\);/);
   assert.match(d, /this\.restoreSaved\(extras, setPlayerPos\);\n\s+(?:opts\.outerCampsLoad\?\.\(extras\);[^\n]*\n\s+)?opts\.modLoaded\?\.\(\);/);   // AUDIT REST III A1 (RE-AIMED): the save's camps outside stand before OnLoad, the load's own
   const m = src('scenes/worldModes.js');
   assert.match(m, /modStartLoad: \(\) => host\.modStartLoad\?\.\(\),/);

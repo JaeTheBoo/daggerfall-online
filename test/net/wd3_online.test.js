@@ -136,7 +136,7 @@ test('WD3 online, the client: the homes\' towns asked at the boot, before the fi
   assert.match(W, /const forgotten = homeLayoutsOnline && _serverLayoutRecords === null \? 0 : pruneDiscoveryLayouts\(\);/, 'nothing forgotten before the service has said (AUDIT WD3 S4)');
   // AUDIT WD3 R2/B1: heard is APPLIED - the pins standing - and every town pack of the room's loaded here
   assert.match(W, /homeLayoutsHeard: \(\) => !homeLayoutsOnline \|\| \(_homeLayoutsApplied && !worldDataPacksMissing\(\)\.length\),/);
-  assert.match(W, /homeTownsMissing: \(\) => homeLayoutsOnline && worldDataPacksMissing\(\)\.length > 0,\n {4}hearHomeLayouts,/);
+  assert.match(W, /homeTownsMissing: \(building\) => homeLayoutsOnline && \(worldDataPacksMissing\(\)\.length > 0 \|\| \(isGrownBuilding\(building\) && terrainGen\.roads\(\)\?\.source !== 'basic-roads'\)\),\n {4}hearHomeLayouts,/);
   assert.match(W, /if \(!set\) return;   \/\/ overtaken by a later answer, which marks it\n {6}_homeLayoutsApplied = true;\n {6}modes\?\.homeLayoutsLanded\?\.\(\);/, 'the room furnished once they land (AUDIT WD3 R7)');
   assert.match(W, /_serverLayoutRecords = null;   \/\/ not applied: asked again\n {6}askHomeLayoutsAgain\(1\);/);
   assert.match(W, /const gen = \+\+_pinsGen;/);
@@ -148,7 +148,7 @@ test('WD3 online, the client: the homes\' towns asked at the boot, before the fi
   assert.match(Y, /if \(!feet \|\| !deps\.outside\?\.\(\) \|\| deps\.heard\?\.\(\) === false\) return null;/);
   // until heard no home is bought and no home's room furnished; a claim refused for its town's layout hears them again
   const M = src('src/scenes/worldModes.js');
-  assert.match(M, /if \(host\.homeTownsMissing\?\.\(\)\) \{ townTalk\?\.say\?\.\(accountRefusalText\('home-towns'\)\); return; \}   \/\/ AUDIT WD3 B1: a town mod's pack did not load here\n {4}if \(host\.homeLayoutsHeard\?\.\(\) === false\) \{ townTalk\?\.say\?\.\(accountRefusalText\('home-layout'\)\); host\.hearHomeLayouts\?\.\(\); return; \}/);
+  assert.match(M, /if \(host\.homeTownsMissing\?\.\(bd\)\) \{ townTalk\?\.say\?\.\(accountRefusalText\('home-towns'\)\); return; \}   \/\/ AUDIT WD3 B1: a town mod's pack did not load here\n {4}if \(host\.homeLayoutsHeard\?\.\(\) === false\) \{ townTalk\?\.say\?\.\(accountRefusalText\('home-layout'\)\); host\.hearHomeLayouts\?\.\(\); return; \}/);
   assert.match(M, /homeLayoutsLanded\(\) \{ loadHomeDecor\(\); \},/);
   assert.match(M, /if \(r\.error === 'home-layout'\) host\.hearHomeLayouts\?\.\(\);/);
   assert.match(M, /if \(host\.homeLayoutsHeard\?\.\(\) === false\) \{ console\.warn\('\[layout\] the homes\\' towns are not heard yet - the room\\'s pieces wait'\); return; \}/);
