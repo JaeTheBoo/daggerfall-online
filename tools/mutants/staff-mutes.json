@@ -32,8 +32,8 @@
   {
     "name": "STAFF-MUTES-command-reason-dropped",
     "file": "src/net/moderation.js",
-    "old": "{ links, mute: (sub, mins) => mute(sub, mins, cmd.reason), refusal }",
-    "new": "{ links, mute: (sub, mins) => mute(sub, mins), refusal }",
+    "old": "mute: (sub, mins) => mute(sub, mins, cmd.reason),",
+    "new": "mute: (sub, mins) => mute(sub, mins),",
     "why": "/mute carries its reason to the service",
     "tests": [
       "test/net/mod1.test.js"
