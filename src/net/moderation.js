@@ -119,7 +119,7 @@ export function resolveTarget(session, name) {
 export async function runModCommand(cmd, { session, links, mute, refusal }) {
   const who = resolveTarget(session, cmd.name);
   if ('error' in who) return who.error;
-  return muteNamed(who, cmd.op === 'unmute' ? 0 : (cmd.minutes ?? MUTE_DEFAULT_MIN), { links, mute: (sub, m) => mute(sub, m, cmd.reason), refusal });
+  return muteNamed(who, cmd.op === 'unmute' ? 0 : (cmd.minutes ?? MUTE_DEFAULT_MIN), { links, mute: (sub, mins) => mute(sub, mins, cmd.reason), refusal });
 }
 
 /**

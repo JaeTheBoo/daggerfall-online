@@ -223,9 +223,9 @@ export async function staffCases(ctx, env, path, body, who, audit) {
     const page = rows.slice(0, CASES_PAGE);
     const end = page[page.length - 1];
     return {
-      mutes: page.map((r) => ({
-        id: r.id, target: r.target, name: displayName(r) || null, kind: r.kind, until: r.until ?? null, reason: r.reason ?? null,
-        by: r.actor_name ?? r.actor, auto: r.actor.startsWith('auto:'), caseId: r.case_id ?? null, at: r.at, voided: r.void_at != null,
+      mutes: page.map((entry) => ({
+        id: entry.id, target: entry.target, name: displayName(entry) || null, kind: entry.kind, until: entry.until ?? null, reason: entry.reason ?? null,
+        by: entry.actor_name ?? entry.actor, auto: entry.actor.startsWith('auto:'), caseId: entry.case_id ?? null, at: entry.at, voided: entry.void_at != null,
       })),
       next: rows.length > CASES_PAGE ? `${end.at}:${end.id}` : null,
     };
