@@ -164,7 +164,7 @@
   {
     "name": "RMBC6-kernel-ungrown",
     "file": "src/world/terrain/terrainGen.js",
-    "old": "const settlement = hasLocation ? (growth && locationRect ? standTownGrowth(px, py, samples, growth, locationRect, { paths, tilemap, camps, wet }) : null)",
+    "old": "const settlement = hasLocation ? (growth && locationRect && roads ? standTownGrowth(px, py, samples, growth, locationRect, { paths, tilemap, camps, wet }) : null)",
     "new": "const settlement = hasLocation ? null",
     "tests": [
       "test/world/settlement/rmbc6_growth.test.js",
@@ -513,6 +513,42 @@
     "file": "src/world/settlement/townGrowth.js",
     "old": " || isSettlementPlaceId(location.mapTableData.mapId)) return null;",
     "new": ") return null;",
+    "tests": [
+      "test/world/settlement/rmbc6_growth.test.js"
+    ]
+  },
+  {
+    "name": "RMBC6-grows-roadless",
+    "file": "src/world/terrain/terrainGen.js",
+    "old": "growth && locationRect && roads ? standTownGrowth(",
+    "new": "growth && locationRect ? standTownGrowth(",
+    "tests": [
+      "test/world/settlement/rmbc6_growth.test.js"
+    ]
+  },
+  {
+    "name": "RMBC6-grown-test",
+    "file": "src/world/settlement/townGrowth.js",
+    "old": "export const isGrownBuilding = (record) => !!record?.settlement && !isSettlementPlaceId(record.townMapId);",
+    "new": "export const isGrownBuilding = (record) => !!record?.settlement;",
+    "tests": [
+      "test/world/settlement/rmbc6_growth.test.js"
+    ]
+  },
+  {
+    "name": "RMBC6-roads-gate",
+    "file": "src/scenes/world.js",
+    "old": "(isGrownBuilding(bd) && terrainGen.roads()?.source !== 'basic-roads')",
+    "new": "false",
+    "tests": [
+      "test/world/settlement/rmbc6_growth.test.js"
+    ]
+  },
+  {
+    "name": "RMBC6-gate-unhanded",
+    "file": "src/scenes/worldModes.js",
+    "old": "host.homeTownsMissing?.(bd)) { townTalk?.say?.(accountRefusalText('home-towns')); return; }   // AUDIT WD3 B1",
+    "new": "host.homeTownsMissing?.()) { townTalk?.say?.(accountRefusalText('home-towns')); return; }   // AUDIT WD3 B1",
     "tests": [
       "test/world/settlement/rmbc6_growth.test.js"
     ]

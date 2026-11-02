@@ -208,6 +208,13 @@ turn), and the dressing's `onRoad` leaves unbuilt the plots it would cross, wide
 side. An end is left ragged: past the first band each band may stop a sector, more often the further out. A town with
 no road grows a thin, broken belt; a steep town grows little; a city that fills its pixel grows nothing.
 
+A town grows only on a pixel built with its roads (`terrainGen.js`): one built before the network lands stands its core
+alone, and the rebuild the network's landing makes stands its outskirts, so no plan laid without its roads ever stands
+houses under keys its roads' plan gives others. Online, a grown town's house is sold only where this client's roads are
+the room's, Basic Roads': a client left on the port's own network stands other outskirts (`townGrowth.js`
+`isGrownBuilding`, the host's `homeTownsMissing`). A published settlement's plan reads no road, so its houses are never
+held back.
+
 ## The ground
 
 The terrain's vertices are 6.4 m apart, coarser than a street, so a pad is drawn and walked as its own paving or deck,

@@ -97,6 +97,10 @@ export function growthBlocked({ paths = null, mask = null, tilemap = null, camps
   };
 }
 
+/** Whether a building's record is a grown town's: laid along its town's roads, so the same house on every client only
+ *  where the roads are the room's - a published settlement's plan reads no road. @param {any} record */
+export const isGrownBuilding = (record) => !!record?.settlement && !isSettlementPlaceId(record.townMapId);
+
 /**
  * Lay a town's outskirts out on its pixel's ground and carve them in place; null where none stands (no room, no fit).
  * The town's rect and its ground mask are never carved.

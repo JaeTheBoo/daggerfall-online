@@ -6,7 +6,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { townGrowthJob, growthInput, growthBlocked, standTownGrowth, growthClearing, GROWTH_MARGIN, GROWTH_TYPES } from '../../../src/world/settlement/townGrowth.js';
+import { townGrowthJob, growthInput, growthBlocked, standTownGrowth, growthClearing, GROWTH_MARGIN, GROWTH_TYPES, isGrownBuilding } from '../../../src/world/settlement/townGrowth.js';
+import { generatePixelTerrain } from '../../../src/world/terrain/terrainGen.js';
+import { WoodsFile } from '../../../src/formats/woodsFile.js';
+import { groundWoods } from '../../../src/world/tamriel/tamrielGround.js';
+import { DIR } from '../../../src/world/road/roadNetwork.js';
+import { settlementPlaceId } from '../../../src/world/settlement/settlementPlaces.js';
+import { syntheticWoodsBytes } from '../../landformWorld.mjs';
 import { growthJobAt } from '../../../src/world/settlement/townGrowthJob.js';
 import { dressSettlement } from '../../../src/world/settlement/settlementGen.js';
 import { validateSettlement, keyBandOf } from '../../../src/world/settlement/settlementContract.js';
@@ -185,7 +191,7 @@ test('RMBC6 one layout, every client: the same job, rect and ground lay the same
 test('RMBC6 the wiring (by source): the kernel grows a location\'s pixel, the build hands it its town, the trees clear both, the frame reads the carve (mutants: each seam)', () => {
   const read = (f) => readFileSync(new URL(`../../../src/${f}`, import.meta.url), 'utf8');
   const gen = read('world/terrain/terrainGen.js');
-  assert.match(gen, /const settlement = hasLocation \? \(growth && locationRect \? standTownGrowth\(px, py, samples, growth, locationRect, \{ paths, tilemap, camps, wet \}\) : null\) : standSettlementGround\(px, py, samples, bare, wet\);/);
+  assert.match(gen, /const settlement = hasLocation \? \(growth && locationRect && roads \? standTownGrowth\(px, py, samples, growth, locationRect, \{ paths, tilemap, camps, wet \}\) : null\) : standSettlementGround\(px, py, samples, bare, wet\);/);
   assert.match(gen, /locationRect: wodResult\?\.locationRect \?\? growthClearing\(locationRect, settlement\) \?\? settlement\?\.rect \?\? null,/);
   assert.match(read('scenes/pixelBuild.js'), /\n {6}growth: growthJobAt\(groundLocation, px, py\),/);
   assert.match(read('scenes/groundFrameHost.js'), /return settlementMovedAt\(stood\.settlement, origin, x, z, heightCell\);/);
@@ -218,4 +224,29 @@ test('RMBC6 a grown town by the sea leaves its bed: off its pads the carve never
     if (g.layout.pads.some((pad) => !pad.legacy && edgeDistance(p, pad.poly) < PAD_REACH + GROUND_EASE)) near++;
   }
   assert.ok(near > 3, `${near} of its bed within the carve's reach`);
+});
+
+test('RMBC6 a town grows only once its roads are here: a pixel built before the network lands stands its core alone, so no plan laid without its roads ever stands houses under keys the roads\' plan gives others (mutant: the roads unasked)', () => {
+  const w = new WoodsFile();
+  w.load(syntheticWoodsBytes());
+  const [px, py] = [500, 250], roads = new Uint8Array(1000 * 500);
+  roads[py * 1000 + px] = DIR.N | DIR.S | DIR.E | DIR.W;
+  const job = townGrowthJob({ mapTableData: { mapId: 5003, locationType: 2 }, name: 'Testford', exterior: { exteriorData: { width: 2, height: 2 } } }, 'IliacBay', 17);
+  const base = { woods: groundWoods(w), px, py, stride: 1, climateType: 0, hasLocation: true, locationRect: { xMin: 58, xMax: 70, yMin: 58, yMax: 70 }, growth: job };
+  const before = generatePixelTerrain({ ...base, tilemap: new Uint8Array(T * T) });
+  assert.equal(before.withRoads, false);
+  assert.equal(before.settlement, null, 'roadless: its core alone');
+  const landed = generatePixelTerrain({ ...base, tilemap: new Uint8Array(T * T), roads: { roads, tracks: new Uint8Array(1000 * 500), smooth: true } });
+  assert.ok(landed.withRoads && landed.settlement?.layout.pads.length > 5, 'its roads here: its outskirts');
+});
+
+test('RMBC6 online, a grown town\'s house is bought only where this client\'s roads are the room\'s; a published settlement\'s and Daggerfall\'s own are never held back by the roads (mutants: the grown test, the gate, the building handed)', () => {
+  assert.equal(isGrownBuilding({ settlement: true, townMapId: 5003, buildingKey: 0x800001 }), true, 'a grown town\'s house');
+  assert.equal(isGrownBuilding({ settlement: true, townMapId: settlementPlaceId(1), buildingKey: 0x800001 }), false, 'a published settlement\'s: its plan reads no road');
+  assert.equal(isGrownBuilding({ townMapId: 5003, buildingKey: 12 }), false, 'a block\'s house');
+  assert.equal(isGrownBuilding(undefined), false);
+  const read = (f) => readFileSync(new URL(`../../../src/${f}`, import.meta.url), 'utf8');
+  const world = read('scenes/world.js'), modes = read('scenes/worldModes.js');
+  assert.match(world, /homeTownsMissing: \(bd\) => homeLayoutsOnline && \(worldDataPacksMissing\(\)\.length > 0 \|\| \(isGrownBuilding\(bd\) && terrainGen\.roads\(\)\?\.source !== 'basic-roads'\)\),/);
+  assert.equal((modes.match(/if \(host\.homeTownsMissing\?\.\(bd\)\) \{ townTalk\?\.say\?\.\(accountRefusalText\('home-towns'\)\); return; \}/g) ?? []).length, 2, 'a home and a hall bought hand their building to the gate');
 });

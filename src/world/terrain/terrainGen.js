@@ -254,11 +254,12 @@ export function generatePixelTerrain({ woods, px, py, stride = 1, tilemap, locat
   if (classic && wodResult) applyPicks(classic, wod.picks);   // AUDIT LANDFORMS II H2: DFU's nature reads the ground a site levelled (above) - so the beach it asks is DFU's own samples levelled by the same picks
   // a pixel no location holds and a settlement does - laid out on its
   // ground as the roads and the sites left it, its pads carved in; the layout rides back for the host to dress and stand
-  // a town's outskirts round its core, on the land its roads, its own ground, its camps and its water leave
+  // a town's outskirts round its core, on the land its roads, its own ground, its camps and its water leave - only once its
+  // roads are here: a plan laid before the network lands would be another plan, its houses others under the same keys
   const camps = (wod?.picks ?? []).map(({ rect }) => ({ xMin: rect.x, xMax: rect.x + rect.width, yMin: rect.y, yMax: rect.y + rect.height }));
   const bare = () => generateSamples(woods, px, py, HEIGHTMAP_DIMENSION, landform ? createLandforms({ woods, roads: null, sites, beyond, climates }) : null);   // the land with no road
   const wet = landforms && !inBay(px, py) ? pixelWaters(px, py) : null;   // the rivers and lakes the landforms carved and a region's, water as the paint's
-  const settlement = hasLocation ? (growth && locationRect ? standTownGrowth(px, py, samples, growth, locationRect, { paths, tilemap, camps, wet }) : null) : standSettlementGround(px, py, samples, bare, wet);
+  const settlement = hasLocation ? (growth && locationRect && roads ? standTownGrowth(px, py, samples, growth, locationRect, { paths, tilemap, camps, wet }) : null) : standSettlementGround(px, py, samples, bare, wet);
   const tilemapBytes = convertTilemap(tilemap);
   // PERF-EXT26: the one grid law, the restride's too; AUDIT WATER-NEXT P1: and the bed under its water, carved here
   const grid = restrideGrid({ woods, px, py, stride, samples, landforms, bed: bed ? tilemapBytes : null, meets: meetsOf(meets, landforms) });

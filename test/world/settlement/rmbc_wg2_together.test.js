@@ -78,7 +78,7 @@ test('the registry lists the published settlements before World 2.0\'s towns, so
   assert.ok(settlements > 0 && towns > 0, 'both are wired');
   assert.ok(settlements < towns, 'the settlements register first');
   assert.match(read('src/scenes/settle2Host.js'), /const heldBy = \(px, py, town\) => \{\n\s+const p = worldPlaces\?\.at\(px, py\) \?\? null;/, 'a town yields to the registry\'s holder');
-  assert.match(read('src/world/terrain/terrainGen.js'), /const settlement = hasLocation \? \(growth && locationRect \? standTownGrowth\(/, 'and a settlement stands only where no location does');
+  assert.match(read('src/world/terrain/terrainGen.js'), /const settlement = hasLocation \? \(growth && locationRect && roads \? standTownGrowth\(/, 'and a settlement stands only where no location does');
 });
 
 test('a World 2.0 region\'s rivers and lakes are water to a settlement, at the very corners its paint lays water; with none installed nothing moves', () => {

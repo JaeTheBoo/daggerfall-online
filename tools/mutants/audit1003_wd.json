@@ -131,7 +131,7 @@
   {
     "name": "AUDIT1003-WD1-the-towns-missing-gate",
     "file": "src/scenes/worldModes.js",
-    "old": "    // bought in its town's layout, and one refused for that layout hears them again\n    if (host.homeTownsMissing?.()) { townTalk?.say?.(accountRefusalText('home-towns')); return; }\n",
+    "old": "    // bought in its town's layout, and one refused for that layout hears them again\n    if (host.homeTownsMissing?.(bd)) { townTalk?.say?.(accountRefusalText('home-towns')); return; }\n",
     "new": "    // bought in its town's layout, and one refused for that layout hears them again\n",
     "tests": [
       "test/systems/quest/audit1003_wd.test.js"

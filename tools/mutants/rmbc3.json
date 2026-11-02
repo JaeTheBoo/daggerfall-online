@@ -119,7 +119,7 @@
   {
     "name": "RMBC3-location-loses",
     "file": "src/world/terrain/terrainGen.js",
-    "old": "(growth && locationRect ? standTownGrowth(px, py, samples, growth, locationRect, { paths, tilemap, camps, wet }) : null)",
+    "old": "(growth && locationRect && roads ? standTownGrowth(px, py, samples, growth, locationRect, { paths, tilemap, camps, wet }) : null)",
     "new": "standSettlementGround(px, py, samples)",
     "tests": [
       "test/world/settlement/rmbc3_ground.test.js"

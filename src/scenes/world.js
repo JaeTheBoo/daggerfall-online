@@ -330,6 +330,7 @@ import { createQuayPool } from './quayPool.js';   // QUAYS: a harbour's quays, s
 import { createMonuments } from './lefayMonumentHost.js';   // LEFAY1: the monuments - Julian LeFay's in Gothway Garden, Patrick Stewart's by the White-Gold Tower - and the flowers laid at them
 import { createMerchantYards } from './merchantYardsHost.js';   // MERCHANT-YARDS: every city's and town's Stable and Wagon Yard, and their trade
 import { createSettlementHost } from './settlementHost.js';   // the settlements past the Bay, stood off their pixels' layouts
+import { isGrownBuilding } from '../world/settlement/townGrowth.js';   // a grown town's house: the room's roads lay it
 import { createWitchesHost } from './witchesHost.js';   // WITCH1: the Witches' Festival in the streets - the Hearth Offerings, the Wyrd Sister's window, the festival's doors
 import { createPortHost, PORT_TEXT, stairRefusal, stairFeetY } from './portHost.js';   // SHIPYARDS: every port town's shipyard and lighthouse, their people, their press and the lamp - and the stair's refusals
 import { createShipyardHost } from './shipyardHost.js';   // SHIPYARDS: the shipmaster's window's host half
@@ -27738,8 +27739,9 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     },
     // WD3 (AUDIT WD3 O1/O2): whether the homes' towns are heard (offline always), and asked again on a claim refused for its town's layout
     homeLayoutsHeard: () => !homeLayoutsOnline || (_homeLayoutsApplied && !worldDataPacksMissing().length),
-    // AUDIT WD3 B1: online, a town mod of the room's whose pack did not load here - this client's towns are not the room's
-    homeTownsMissing: () => homeLayoutsOnline && worldDataPacksMissing().length > 0,
+    // AUDIT WD3 B1: online, a town mod of the room's whose pack did not load here - this client's towns are not the room's;
+    // nor is a grown town's house where this client's roads are not the room's (Basic Roads failed: its outskirts are others)
+    homeTownsMissing: (bd) => homeLayoutsOnline && (worldDataPacksMissing().length > 0 || (isGrownBuilding(bd) && terrainGen.roads()?.source !== 'basic-roads')),
     hearHomeLayouts,
     holdRealmDeed: onlineHomes ? (d) => holdGrantedDeed(d) : null,   // FIELD BUGS 2026-10-04d KNIGHT-HOUSE: an order's house, held by the service
     marks: marksBook,   // MARKS1: the Bank of the Empire's Marks, online
