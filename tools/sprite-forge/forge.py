@@ -190,6 +190,7 @@ def main():
     args = ap.parse_args(sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:])
     spec = json.load(open(args.spec))
     poses.load_fit(args.spec.replace('.json', '-fit.json'))
+    poses.load_spec(spec)
     shape.load_shape(args.spec.replace('.json', '-shape.json'))
     materials.load_tint(args.spec.replace('.json', '-colour.json'))
     stage.load_light(args.spec.replace('.json', '-light.json'))

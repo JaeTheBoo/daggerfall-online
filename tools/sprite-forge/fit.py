@@ -509,6 +509,7 @@ def main():
     ref = json.load(open(args.ref))
     out_path = args.spec.replace('.json', '-fit.json')
     poses.load_fit(out_path)
+    poses.load_spec(spec)
     fitted = dict(poses.FIT)
     shape_path = args.spec.replace('.json', '-shape.json')
     bpy.ops.wm.read_factory_settings(use_empty=True)

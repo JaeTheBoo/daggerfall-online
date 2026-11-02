@@ -173,6 +173,7 @@ def main():
     ref = json.load(open(args.ref))
     tint_path = args.spec.replace('.json', '-colour.json')
     poses.load_fit(args.spec.replace('.json', '-fit.json'))
+    poses.load_spec(spec)
     materials.load_tint(tint_path)
     tints = {k: list(v) for k, v in materials.TINT.items()}
     shape.load_shape(args.spec.replace('.json', '-shape.json'))

@@ -18,6 +18,8 @@ from rig import Pose, reach, solve_arm
 # roll about its haft in degrees ('roll'), the fist's place along it ('slide', metres), and each solved elbow's
 # swivel ('elbow_L', 'elbow_R', degrees), and the bow's draw ('draw', metres). Keyed '<anim>:<view>:<frame>'.
 FIT = {}
+# a record whose frames run in another order than the keys': (anim, view) -> the keyed frame each of its frames takes
+KEYS = {}
 _adj = {}
 _gap = [0.0]   # metres the second hand on the axe falls short of the haft, this frame (pose_for gives it as 'gap')
 
@@ -26,6 +28,15 @@ def load_fit(path):
     FIT.clear()
     if os.path.exists(path):
         FIT.update(json.load(open(path)))
+
+
+def load_spec(spec):
+    """Each record's `keys`: Daggerfall's woman steps off on another foot in some views, so her frame takes another
+    keyed frame there. A record without them takes its own frames' keys."""
+    KEYS.clear()
+    for rec in spec['records']:
+        if rec.get('keys'):
+            KEYS[(rec['anim'], rec['view'])] = list(rec['keys'])
 
 
 def _plus(a, key):
@@ -293,7 +304,7 @@ def pose_for(anim, frame, view, yaw, adj=None):
     global _adj
     _adj = adj if adj is not None else FIT.get(f'{anim}:{view}:{frame}', {})
     _gap[0] = 0.0
-    pose, gear = ANIMS[anim](frame, view, yaw)
+    pose, gear = ANIMS[anim](KEYS.get((anim, view), range(frame + 1))[frame], view, yaw)
     _adj = {}
     gear['gap'] = _gap[0]
     gear['fist'] = {s: s in FISTS[anim] for s in 'LR'}
