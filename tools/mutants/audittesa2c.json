@@ -57,8 +57,8 @@
   {
     "name": "AUDIT-TESA-II-C1-rect-dfu-clearance",
     "file": "src/world/terrain/terrainTiles.js",
-    "old": "  if (dfLocation.capital) {\n    const lo",
-    "new": "  if (false) {\n    const lo",
+    "old": "  if (dfLocation.capital) {",
+    "new": "  if (false) {",
     "tests": [
       "test/world/audittesa2c_capitals.test.js"
     ]
@@ -104,8 +104,8 @@
   {
     "name": "AUDIT-TESA-II-C2-shore-on-its-land",
     "file": "src/world/terrain/terrainGen.js",
-    "old": "(flattenAt.sea ? CAPITAL_SEA_FLAT : flattenAverage(",
-    "new": "(flattenAt.sea && false ? CAPITAL_SEA_FLAT : flattenAverage(",
+    "old": "    const flat = flattenAt ? (flattenAt.relief ? reliefFlat(flattenAt.relief) : (flattenAt.sea ? CAPITAL_SEA_FLAT : flattenAverage({ woods, roads, sites, beyond, climates }, landforms, flattenAt, px === flattenAt.px && py === flattenAt.py ? unmet ?? { samples, classic } : null))) : null;   // AUDIT TESA II C2: a shore capital at the sea's floor; SOLITUDE-RELIEF: one on a relief of its own at its streets' level",
+    "new": "    const flat = flattenAt ? (flattenAt.relief ? reliefFlat(flattenAt.relief) : (flattenAt.sea && false ? CAPITAL_SEA_FLAT : flattenAverage({ woods, roads, sites, beyond, climates }, landforms, flattenAt, px === flattenAt.px && py === flattenAt.py ? unmet ?? { samples, classic } : null))) : null;   // AUDIT TESA II C2: a shore capital at the sea's floor; SOLITUDE-RELIEF: one on a relief of its own at its streets' level",
     "tests": [
       "test/world/audittesa2c_capitals.test.js"
     ]

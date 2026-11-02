@@ -101,8 +101,8 @@
   {
     "name": "SPAWN-WORLD-no-spawner-past-the-Bay",
     "file": "src/scenes/spawnStandHost.js",
-    "old": "|| host.lairLocationAt(px, py) || spawnPastBayAt(px, py);",
-    "new": "|| host.lairLocationAt(px, py);",
+    "old": "    if ((_arenaTemplates || _countryTemplates || _capitalBase) && !onTheBay(px, py)) return (locationIndex.get(`${px},${py}`)?.superTier ? locationIndex.get(`${px},${py}`) : null) || (params.has('online') && zoneHalls.standIn(cyrodiilMask(), px, py)) || settle2LocationAt(px, py) || host.capitalLocationAt(px, py) || (_arenaTemplates && host.arenaLocationAt(px, py)) || host.countryLocationAt(px, py) || host.lairLocationAt(px, py) || spawnPastBayAt(px, py);   // WW5: a province's Hollow first, as its lane stands it in the index (scenes/superDungeon/sdLanes.js - the scan keeps every place off its pixel); AUDIT TESA II P1: the open zone's hall today (Cyrodiil's, past the Bay - it stood in the Bay's arm alone, never reached here); TESA10: a capital; TESA2: Arena's; TESA7-8: the land's",
+    "new": "    if ((_arenaTemplates || _countryTemplates || _capitalBase) && !onTheBay(px, py)) return (locationIndex.get(`${px},${py}`)?.superTier ? locationIndex.get(`${px},${py}`) : null) || (params.has('online') && zoneHalls.standIn(cyrodiilMask(), px, py)) || settle2LocationAt(px, py) || host.capitalLocationAt(px, py) || (_arenaTemplates && host.arenaLocationAt(px, py)) || host.countryLocationAt(px, py) || host.lairLocationAt(px, py);   // WW5: a province's Hollow first, as its lane stands it in the index (scenes/superDungeon/sdLanes.js - the scan keeps every place off its pixel); AUDIT TESA II P1: the open zone's hall today (Cyrodiil's, past the Bay - it stood in the Bay's arm alone, never reached here); TESA10: a capital; TESA2: Arena's; TESA7-8: the land's",
     "tests": [
       "test/world/spawnworld.test.js"
     ]
@@ -110,8 +110,8 @@
   {
     "name": "SPAWN-WORLD-the-stand-on-a-place",
     "file": "src/scenes/spawnStandHost.js",
-    "old": "      if (!onTheBay(px, py) && host.provinceQuestPlaces?.placeOnPixel(px, py)) return null;\n",
-    "new": "",
+    "old": "      if (!onTheBay(px, py) && host.provinceQuestPlaces?.placeOnPixel(px, py)) return null;\n      // TTL1: ...AND NOT WHILE THE PLAYER IS IN IT. The creator's rule",
+    "new": "      // TTL1: ...AND NOT WHILE THE PLAYER IS IN IT. The creator's rule",
     "tests": [
       "test/world/spawnworld.test.js"
     ]
@@ -137,8 +137,8 @@
   {
     "name": "SPAWN-WORLD-the-take-back-keeps-its-clocks",
     "file": "src/scenes/spawnStandHost.js",
-    "old": "    if (roaded) _spawnLedger.forget(key);\n",
-    "new": "",
+    "old": "    if (roaded) _spawnLedger.forget(key);\n    return null;",
+    "new": "    return null;",
     "tests": [
       "test/world/spawnworld.test.js"
     ]
@@ -146,8 +146,8 @@
   {
     "name": "SPAWN-WORLD-inside-taken-back",
     "file": "src/scenes/spawnStandHost.js",
-    "old": "    if (_insideSpawn(key)) return loc;\n    const net = terrainGen.roads(), roaded",
-    "new": "    const net = terrainGen.roads(), roaded",
+    "old": "    if (_insideSpawn(key)) return loc;\n    const net = terrainGen.roads(), roaded = !!net && !pathFreePixel(net, px, py);",
+    "new": "    const net = terrainGen.roads(), roaded = !!net && !pathFreePixel(net, px, py);",
     "tests": [
       "test/world/spawnworld.test.js"
     ]

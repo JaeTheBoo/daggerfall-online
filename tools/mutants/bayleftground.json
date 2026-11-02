@@ -173,8 +173,8 @@
   {
     "name": "BAY-LEFT-GROUND-D1-table-keeps-the-Bays-rows",
     "file": "src/world/landforms.js",
-    "old": " || !inWorldGrid(px, py) || bayEdgeDistance(px, py) <= SITE_REACH_PIXELS) continue;",
-    "new": " || !inWorldGrid(px, py)) continue;",
+    "old": "    if (!loc?.exterior?.exteriorData || !loc.mapTableData || !inWorldGrid(px, py) || bayEdgeDistance(px, py) <= SITE_REACH_PIXELS) continue;   // GROUND-AGREE: never the Bay's table, nor within a site's reach of it",
+    "new": "    if (!loc?.exterior?.exteriorData || !loc.mapTableData || !inWorldGrid(px, py)) continue;   // GROUND-AGREE: never the Bay's table, nor within a site's reach of it",
     "tests": [
       "test/world/terrain/bayleftground_sites.test.js"
     ]
@@ -182,8 +182,8 @@
   {
     "name": "BAY-LEFT-GROUND-D1-table-keeps-rows-off-the-grid",
     "file": "src/world/landforms.js",
-    "old": " || !inWorldGrid(px, py) || bayEdgeDistance(px, py) <= SITE_REACH_PIXELS) continue;",
-    "new": " || bayEdgeDistance(px, py) <= SITE_REACH_PIXELS) continue;",
+    "old": "    if (!loc?.exterior?.exteriorData || !loc.mapTableData || !inWorldGrid(px, py) || bayEdgeDistance(px, py) <= SITE_REACH_PIXELS) continue;   // GROUND-AGREE: never the Bay's table, nor within a site's reach of it",
+    "new": "    if (!loc?.exterior?.exteriorData || !loc.mapTableData || bayEdgeDistance(px, py) <= SITE_REACH_PIXELS) continue;   // GROUND-AGREE: never the Bay's table, nor within a site's reach of it",
     "tests": [
       "test/world/terrain/bayleftground_sites.test.js"
     ]
@@ -191,8 +191,8 @@
   {
     "name": "BAY-LEFT-GROUND-D1-GROUND-AGREE-reach-unheld",
     "file": "src/world/landforms.js",
-    "old": " || !inWorldGrid(px, py) || bayEdgeDistance(px, py) <= SITE_REACH_PIXELS) continue;",
-    "new": " || !inWorldGrid(px, py) || onSiteTable(px, py)) continue;",
+    "old": "    if (!loc?.exterior?.exteriorData || !loc.mapTableData || !inWorldGrid(px, py) || bayEdgeDistance(px, py) <= SITE_REACH_PIXELS) continue;   // GROUND-AGREE: never the Bay's table, nor within a site's reach of it",
+    "new": "    if (!loc?.exterior?.exteriorData || !loc.mapTableData || !inWorldGrid(px, py) || onSiteTable(px, py)) continue;   // GROUND-AGREE: never the Bay's table, nor within a site's reach of it",
     "tests": [
       "test/world/terrain/bayleftground_sites.test.js"
     ]
@@ -200,8 +200,8 @@
   {
     "name": "BAY-LEFT-GROUND-D1-GROUND-AGREE-reach-held-short",
     "file": "src/world/landforms.js",
-    "old": " || !inWorldGrid(px, py) || bayEdgeDistance(px, py) <= SITE_REACH_PIXELS) continue;",
-    "new": " || !inWorldGrid(px, py) || bayEdgeDistance(px, py) < SITE_REACH_PIXELS) continue;",
+    "old": "    if (!loc?.exterior?.exteriorData || !loc.mapTableData || !inWorldGrid(px, py) || bayEdgeDistance(px, py) <= SITE_REACH_PIXELS) continue;   // GROUND-AGREE: never the Bay's table, nor within a site's reach of it",
+    "new": "    if (!loc?.exterior?.exteriorData || !loc.mapTableData || !inWorldGrid(px, py) || bayEdgeDistance(px, py) < SITE_REACH_PIXELS) continue;   // GROUND-AGREE: never the Bay's table, nor within a site's reach of it",
     "tests": [
       "test/world/terrain/bayleftground_sites.test.js"
     ]
@@ -218,8 +218,8 @@
   {
     "name": "BAY-LEFT-GROUND-D1-table-a-bytes-place",
     "file": "src/world/landforms.js",
-    "old": "(b(r.xMin) | (b(r.xMax) << 8) | (b(r.yMin) << 16) | (b(r.yMax) << 24)) >>> 0",
-    "new": "(b(r.xMin) | (b(r.yMin) << 8) | (b(r.xMax) << 16) | (b(r.yMax) << 24)) >>> 0",
+    "old": "    out.set(worldPixelKey(px, py), (b(r.xMin) | (b(r.xMax) << 8) | (b(r.yMin) << 16) | (b(r.yMax) << 24)) >>> 0);",
+    "new": "    out.set(worldPixelKey(px, py), (b(r.xMin) | (b(r.yMin) << 8) | (b(r.xMax) << 16) | (b(r.yMax) << 24)) >>> 0);",
     "tests": [
       "test/world/terrain/bayleftground_sites.test.js"
     ]
@@ -245,8 +245,8 @@
   {
     "name": "BAY-LEFT-GROUND-D1-kernel-a-bytes-place",
     "file": "src/world/landforms.js",
-    "old": "ya = (v >>> 16) & 255;",
-    "new": "ya = (v >>> 8) & 255;",
+    "old": "        xa = v & 255; xb = (v >>> 8) & 255; ya = (v >>> 16) & 255; yb = v >>> 24;",
+    "new": "        xa = v & 255; xb = (v >>> 8) & 255; ya = (v >>> 8) & 255; yb = v >>> 24;",
     "tests": [
       "test/world/terrain/bayleftground_sites.test.js"
     ]
@@ -263,8 +263,8 @@
   {
     "name": "BAY-LEFT-GROUND-D1-level-the-Bays-key",
     "file": "src/world/landforms.js",
-    "old": "const k = ((worldPixelKey(sx, sy) * 1024 + hDim) * 2 + (ground.hills ? 0 : 1)) * 2",
-    "new": "const k = (((sy * MAP_W + sx) * 1024 + hDim) * 2 + (ground.hills ? 0 : 1)) * 2",
+    "old": "  const k = ((worldPixelKey(sx, sy) * 1024 + hDim) * 2 + (ground.hills ? 0 : 1)) * 2 + (ground.ranges === false ? 1 : 0);   // BAY-LEFT-GROUND: the world's key - `sy * MAP_W + sx` is two pixels' past the Bay; RELIEF-PEAKS: the ranges' own",
+    "new": "  const k = (((sy * MAP_W + sx) * 1024 + hDim) * 2 + (ground.hills ? 0 : 1)) * 2 + (ground.ranges === false ? 1 : 0);   // BAY-LEFT-GROUND: the world's key - `sy * MAP_W + sx` is two pixels' past the Bay; RELIEF-PEAKS: the ranges' own",
     "tests": [
       "test/world/terrain/bayleftground_sites.test.js"
     ],
@@ -291,8 +291,8 @@
   {
     "name": "BAY-LEFT-GROUND-D1-grid-without-the-table",
     "file": "src/world/terrain/terrainGen.js",
-    "old": "  const lf = landforms ?? (landform ? createLandforms({ woods, roads, sites, beyond, climates }) : null);",
-    "new": "  const lf = landforms ?? (landform ? createLandforms({ woods, roads, sites, climates }) : null);",
+    "old": "  const lf = landforms ?? (landform ? createLandforms({ woods, roads, sites, beyond, climates }) : null);   // BAY-LEFT-GROUND: and the sites past the Bay",
+    "new": "  const lf = landforms ?? (landform ? createLandforms({ woods, roads, sites, climates }) : null);   // BAY-LEFT-GROUND: and the sites past the Bay",
     "tests": [
       "test/world/terrain/bayleftground_sites.test.js"
     ]
@@ -300,8 +300,8 @@
   {
     "name": "BAY-LEFT-GROUND-D1-flatten-book-blind-to-the-table",
     "file": "src/world/terrain/terrainGen.js",
-    "old": " && had.beyond === inputs.beyond",
-    "new": "",
+    "old": "  if (had && had.woods === inputs.woods && had.roads === inputs.roads && had.sites === inputs.sites && had.beyond === inputs.beyond && had.climates === inputs.climates) return had;   // BAY-LEFT-GROUND: and the sites past the Bay",
+    "new": "  if (had && had.woods === inputs.woods && had.roads === inputs.roads && had.sites === inputs.sites && had.climates === inputs.climates) return had;   // BAY-LEFT-GROUND: and the sites past the Bay",
     "tests": [
       "test/world/terrain/bayleftground_sites.test.js"
     ]
@@ -309,8 +309,8 @@
   {
     "name": "BAY-LEFT-GROUND-D1-flatten-book-not-handed-the-table",
     "file": "src/world/terrain/terrainGen.js",
-    "old": "flattenAverage({ woods, roads, sites, beyond, climates }, landforms",
-    "new": "flattenAverage({ woods, roads, sites, climates }, landforms",
+    "old": "    const flat = flattenAt ? (flattenAt.relief ? reliefFlat(flattenAt.relief) : (flattenAt.sea ? CAPITAL_SEA_FLAT : flattenAverage({ woods, roads, sites, beyond, climates }, landforms, flattenAt, px === flattenAt.px && py === flattenAt.py ? unmet ?? { samples, classic } : null))) : null;   // AUDIT TESA II C2: a shore capital at the sea's floor; SOLITUDE-RELIEF: one on a relief of its own at its streets' level",
+    "new": "    const flat = flattenAt ? (flattenAt.relief ? reliefFlat(flattenAt.relief) : (flattenAt.sea ? CAPITAL_SEA_FLAT : flattenAverage({ woods, roads, sites, climates }, landforms, flattenAt, px === flattenAt.px && py === flattenAt.py ? unmet ?? { samples, classic } : null))) : null;   // AUDIT TESA II C2: a shore capital at the sea's floor; SOLITUDE-RELIEF: one on a relief of its own at its streets' level",
     "tests": [
       "test/world/terrain/bayleftground_sites.test.js"
     ]
@@ -318,8 +318,8 @@
   {
     "name": "BAY-LEFT-GROUND-D1-client-kernel-without-the-table",
     "file": "src/world/terrain/terrainGenClient.js",
-    "old": "return Promise.resolve(generatePixelTerrain({ woods: this._woods, roads: this._roads ?? null, sites: this._sites, beyond: this._beyond, climates: this._climates, ...job }));",
-    "new": "return Promise.resolve(generatePixelTerrain({ woods: this._woods, roads: this._roads ?? null, sites: this._sites, climates: this._climates, ...job }));",
+    "old": "      return Promise.resolve(generatePixelTerrain({ woods: this._woods, roads: this._roads ?? null, sites: this._sites, beyond: this._beyond, climates: this._climates, ...job }));",
+    "new": "      return Promise.resolve(generatePixelTerrain({ woods: this._woods, roads: this._roads ?? null, sites: this._sites, climates: this._climates, ...job }));",
     "tests": [
       "test/world/terrain/bayleftground_sites.test.js"
     ]
@@ -327,8 +327,8 @@
   {
     "name": "BAY-LEFT-GROUND-D1-client-table-not-kept",
     "file": "src/world/terrain/terrainGenClient.js",
-    "old": "    this._beyond = beyond;\n",
-    "new": "",
+    "old": "    this._beyond = beyond;\n    this.groundEpoch++;   // FLORA-GROUND: the sites past the Bay",
+    "new": "    this.groundEpoch++;   // FLORA-GROUND: the sites past the Bay",
     "tests": [
       "test/world/terrain/bayleftground_sites.test.js"
     ]
@@ -336,8 +336,8 @@
   {
     "name": "BAY-LEFT-GROUND-D1-client-table-not-posted",
     "file": "src/world/terrain/terrainGenClient.js",
-    "old": "    if (this._worker) this._worker.postMessage({ t: 'landform-beyond', beyond });\n",
-    "new": "",
+    "old": "    if (this._worker) this._worker.postMessage({ t: 'landform-beyond', beyond });\n  }",
+    "new": "  }",
     "tests": [
       "test/world/terrain/bayleftground_sites.test.js"
     ]
@@ -354,8 +354,8 @@
   {
     "name": "BAY-LEFT-GROUND-D1-worker-horizon-books-kept",
     "file": "src/world/terrain/terrainGenWorker.js",
-    "old": " || m.t === 'landform-beyond' || m.t === 'tamriel') {",
-    "new": " || m.t === 'tamriel') {",
+    "old": "    if (m.t === 'init' || m.t === 'roads' || m.t === 'landform-tables' || m.t === 'landform-beyond' || m.t === 'tamriel') { keptMid.clear(); keptFar.clear(); }   // MID-RING: what the grounds read moved; BAY-LEFT-GROUND: the sites past the Bay too",
+    "new": "    if (m.t === 'init' || m.t === 'roads' || m.t === 'landform-tables' || m.t === 'tamriel') { keptMid.clear(); keptFar.clear(); }   // MID-RING: what the grounds read moved; BAY-LEFT-GROUND: the sites past the Bay too",
     "tests": [
       "test/world/terrain/bayleftground_sites.test.js"
     ]
@@ -372,8 +372,8 @@
   {
     "name": "BAY-LEFT-GROUND-D1-worker-middle-ring-without-the-table",
     "file": "src/world/terrain/terrainGenWorker.js",
-    "old": "    const landforms = m.landform ? createLandforms({ woods, roads, sites, beyond, climates }) : null;\n    const pixel = (px, py) => keptMid(",
-    "new": "    const landforms = m.landform ? createLandforms({ woods, roads, sites, climates }) : null;\n    const pixel = (px, py) => keptMid(",
+    "old": "    if (!woods) throw new Error('terrain worker got a middle ring before init');\n    const landforms = m.landform ? createLandforms({ woods, roads, sites, beyond, climates }) : null;",
+    "new": "    if (!woods) throw new Error('terrain worker got a middle ring before init');\n    const landforms = m.landform ? createLandforms({ woods, roads, sites, climates }) : null;",
     "tests": [
       "test/world/terrain/bayleftground_sites.test.js"
     ]
@@ -381,8 +381,8 @@
   {
     "name": "BAY-LEFT-GROUND-D1-worker-grid-without-the-table",
     "file": "src/world/terrain/terrainGenWorker.js",
-    "old": "restrideGrid({ ...m, woods, roads, sites, beyond, climates });",
-    "new": "restrideGrid({ ...m, woods, roads, sites, climates });",
+    "old": "    const { positions, normals, bed } = restrideGrid({ ...m, woods, roads, sites, beyond, climates });",
+    "new": "    const { positions, normals, bed } = restrideGrid({ ...m, woods, roads, sites, climates });",
     "tests": [
       "test/world/terrain/bayleftground_sites.test.js"
     ]

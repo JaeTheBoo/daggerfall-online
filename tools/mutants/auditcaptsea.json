@@ -1108,8 +1108,8 @@
   {
     "name": "ACS-G8-wod-pick",
     "file": "src/scenes/pixelBuild.js",
-    "old": "if (wod && onTheBay(px, py) && await wodOpened) {",
-    "new": "if (wod && await wodOpened) {",
+    "old": "    if (wod && onTheBay(px, py) && await wodOpened) {   // AUDIT CAPTAIN'S SEA G8: the mod's sites are the Bay's - its pick never run off it (off the map its pixel walk is a whole-list scan, 1.3 ms a pixel, thrown away)",
+    "new": "    if (wod && await wodOpened) {   // AUDIT CAPTAIN'S SEA G8: the mod's sites are the Bay's - its pick never run off it (off the map its pixel walk is a whole-list scan, 1.3 ms a pixel, thrown away)",
     "tests": [
       "test/systems/naval/auditcaptsea.test.js"
     ]

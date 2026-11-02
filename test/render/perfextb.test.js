@@ -448,9 +448,10 @@ function waterScene(lane) {
   const arrays = [null, arrA, arrA, arrB, arrB, arrB, arrA, arrA, arrB, arrA];
   const rows = arrays.map((arr, i) => {
     const m = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, i * 819.2, 0, 0, 1]);
-    // AUDIT WATER-NEXT m9: the sheets the hosts mint (createWaterSheet) - a bed's own buffers on the odd rows, the
-    // terrain's position buffer and the constant depth on the even
-    return [i % 2 ? r.createWaterSheet(IX, { positions: P, depths: new Float32Array([0, 1.5, 2, 4]) }) : r.createWaterSheet(IX, { terrain: r.createTerrainSurface(P, N, IX) }), m, arr, { id: `tilemap${i}` }];
+    // AUDIT WATER-NEXT m9: the sheets the hosts mint (createWaterSheet) - PIN MOVED (WATER-LEVEL): every sheet its own
+    // buffers at its level (the terrain's buffers no longer ride one), a deep one on the odd rows and a shallow on the even
+    const d = i % 2 ? [0, 0, 1.5, 1.5, 2, 2, 4, 4] : [0.1, 1, 0.1, 1, 0.1, 1, 0.1, 1];
+    return [r.createWaterSheet({ positions: P, depths: new Float32Array(d), cut: new Float32Array([-1, -1, 1, 0]), indices: IX }), m, arr, { id: `tilemap${i}` }];
   });
   r.setLighting(new Float32Array([0.3, 0.3, 0.35]), 0.8, new Float32Array([1, 0.9, 0.8]));
   const lights = new Float32Array(20 * 4); for (let i = 0; i < 20; i++) lights.set([i, 3, -i, 12], i * 4);
@@ -485,7 +486,7 @@ test('PERF-EXT13: every visible pixel\'s water in ONE call - ten water pixels th
   const pass = w.slice(w.indexOf('    if (waterOn) {\n      stirRipples(dt, now);   // WATER-NEXT 4\n      const wu = _waterU = waterUniforms('), w.indexOf('renderer.drawBillboards(allBatches, camRight, UP_Y);'));
   assert.equal((pass.match(/renderer\.drawWaterSurfaces\(/g) || []).length, 1, 'one list call a frame');
   assert.doesNotMatch(pass, /renderer\.drawWaterSurface\(/, 'no pixel draws its own');
-  assert.match(pass, /for \(const p of built\.values\(\)\) \{[\s\S]*?\}\s*\n\s*renderer\.drawWaterSurfaces\(_waterRows, n, 6\.4, wu\);/, 'after the walk, not in it');
+  assert.match(pass, /for \(const p of built\.values\(\)\) \{[\s\S]*?\}\s*\n\s*renderer\.drawWaterSurfaces\(_waterRows, n, 6\.4, wu, TERRAIN_TILE_DIM, _dwFrame\?\.look\.topColor\);/, 'after the walk, not in it');
 });
 
 test('PERF-EXT13: the list draws what the pixels drew one by one - draw for draw, the same program, every uniform the program holds, every unit\'s texture, the VAO, the caps, the depth, blend and offset state and the arguments, in the same order; two climates\' arrays in runs and a first pixel with none (unit 0 bound for it all the same); classic and the lane (its shadow maps); and the state closed as before (the base: no list)', () => {

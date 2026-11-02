@@ -281,8 +281,8 @@
   {
     "name": "WW7-7-the-vouch-dropped",
     "file": "src/scenes/tamrielPlacesHost.js",
-    "old": "ground: (x, y) => pastBayPlacesIn(x, y, x + 1, y + 1).length > 0 || _countryGround(x, y) };",
-    "new": "ground: (x, y) => _countryGround(x, y) };",
+    "old": "  const _pastBayAt = { climateAt: (x, y) => maps.getClimateIndex(x, y), heightAt: (x, y) => host.woods.getHeightMapValue(x, y), ground: (x, y) => pastBayPlacesIn(x, y, x + 1, y + 1).length > 0 || _countryGround(x, y) };",
+    "new": "  const _pastBayAt = { climateAt: (x, y) => maps.getClimateIndex(x, y), heightAt: (x, y) => host.woods.getHeightMapValue(x, y), ground: (x, y) => _countryGround(x, y) };",
     "tests": [
       "test/world/worldWide/ww7_people.test.js"
     ]

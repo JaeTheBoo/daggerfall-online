@@ -20,8 +20,8 @@
   {
     "name": "AUDITTESA2R-R8-the-ground-unstepped",
     "file": "src/world/tamrielRoads.js",
-    "old": "    if (v % REGION_STEP_ROWS === REGION_STEP_ROWS - 1) yield;   // AUDIT TESA II R8: a step\n",
-    "new": "",
+    "old": "    if (v % REGION_STEP_ROWS === REGION_STEP_ROWS - 1) yield;   // AUDIT TESA II R8: a step\n  }",
+    "new": "  }",
     "tests": [
       "test/world/audittesa2r_roads.test.js"
     ]
@@ -47,8 +47,8 @@
   {
     "name": "AUDITTESA2R-R9-the-runs-unhanded",
     "file": "src/scenes/tamrielRoadsHost.js",
-    "old": "held: [...held, ...joinRunPixels(joins)], lattice, trunks };",
-    "new": "held, lattice, trunks };",
+    "old": "    const inputs = { woodsBytes, trace, fit: fit ? { ox: fit.ox, oy: fit.oy, ppu: fit.ppu } : null, wg2: gen2Shipped(), spec, nodes, obstacles, gates, held: [...held, ...joinRunPixels(joins)], lattice, trunks };   // The published regions",
+    "new": "    const inputs = { woodsBytes, trace, fit: fit ? { ox: fit.ox, oy: fit.oy, ppu: fit.ppu } : null, wg2: gen2Shipped(), spec, nodes, obstacles, gates, held, lattice, trunks };   // The published regions",
     "tests": [
       "test/world/audittesa2r_roads.test.js"
     ]
@@ -94,8 +94,8 @@
   {
     "name": "AUDITTESA2R-R6-the-relief-a-stride",
     "file": "src/world/tamrielRoads.js",
-    "old": "  if (trace?.relief) for (let i = 0; i < trace.relief.length; i++) mix(trace.relief[i] + 256);",
-    "new": "  if (trace?.relief) for (let i = 0; i < trace.relief.length; i += 7) mix(trace.relief[i] + 256);",
+    "old": "  if (trace?.relief) for (let i = 0; i < trace.relief.length; i++) mix(trace.relief[i] + 256);   // TAMRIEL-RELIEF: the heights the roads are costed on",
+    "new": "  if (trace?.relief) for (let i = 0; i < trace.relief.length; i += 7) mix(trace.relief[i] + 256);   // TAMRIEL-RELIEF: the heights the roads are costed on",
     "tests": [
       "test/world/audittesa2r_roads.test.js"
     ]
@@ -103,8 +103,8 @@
   {
     "name": "AUDITTESA2R-R6-the-laws-out-of-the-key",
     "file": "src/world/tamrielRoads.js",
-    "old": ":g${GENERATOR_VERSION}:l${GROUND_ROLL_VERSION}:${inputs}`;",
-    "new": ":g${GENERATOR_VERSION}:${inputs}`;",
+    "old": "export const regionKey = ({ region, inputs }) => `${regionPrefix(region)}${landLayer().stamp ? `land${landLayer().stamp}:` : ''}${gen2Stamp() ? `wg2${gen2Stamp()}:` : ''}v${TAMRIEL_ROADS_VERSION}:g${GENERATOR_VERSION}:l${GROUND_ROLL_VERSION}:${inputs}`;   // FOUNDATION F4: and the land's rows; WG2: and the published regions",
+    "new": "export const regionKey = ({ region, inputs }) => `${regionPrefix(region)}${landLayer().stamp ? `land${landLayer().stamp}:` : ''}${gen2Stamp() ? `wg2${gen2Stamp()}:` : ''}v${TAMRIEL_ROADS_VERSION}:g${GENERATOR_VERSION}:${inputs}`;   // FOUNDATION F4: and the land's rows; WG2: and the published regions",
     "tests": [
       "test/world/audittesa2r_roads.test.js",
       "test/tesa14_roads.test.js"
@@ -113,8 +113,8 @@
   {
     "name": "AUDITTESA2R-R6-the-seam-moved",
     "file": "src/world/tamriel/tamrielGround.js",
-    "old": "    const t = Math.min(1, (d - SEAM_PX) / BLEND_PX), own",
-    "new": "    const t = Math.min(1, (d - SEAM_PX) / (BLEND_PX + 1)), own",
+    "old": "    const t = Math.min(1, (d - SEAM_PX) / BLEND_PX), own = tamrielHeightByte(x, y);",
+    "new": "    const t = Math.min(1, (d - SEAM_PX) / (BLEND_PX + 1)), own = tamrielHeightByte(x, y);",
     "tests": [
       "test/world/audittesa2r_roads.test.js"
     ]
@@ -293,8 +293,8 @@
   {
     "name": "AUDITTESA2R-R2-the-step-out-of-the-city",
     "file": "src/world/tamrielRoads.js",
-    "old": "BIT_OF.get(`${g.into[0]},${g.into[1]}`)",
-    "new": "BIT_OF.get(`${-g.into[0]},${-g.into[1]}`)",
+    "old": "    roads.set(k, /** @type {number} */ (roads.get(k)) | /** @type {number} */ (BIT_OF.get(`${g.into[0]},${g.into[1]}`)));",
+    "new": "    roads.set(k, /** @type {number} */ (roads.get(k)) | /** @type {number} */ (BIT_OF.get(`${-g.into[0]},${-g.into[1]}`)));",
     "tests": [
       "test/world/audittesa2r_roads.test.js"
     ]
@@ -320,8 +320,8 @@
   {
     "name": "AUDITTESA2R-R2-a-capital-walkable",
     "file": "src/scenes/tamrielRoadsHost.js",
-    "old": " && heightAt(x, y) > WATER_BYTE && !capitalOnPixel(x, y);",
-    "new": " && heightAt(x, y) > WATER_BYTE;",
+    "old": "    const walkable = (x, y) => !inBay(x, y) && heightAt(x, y) > WATER_BYTE && !capitalOnPixel(x, y);",
+    "new": "    const walkable = (x, y) => !inBay(x, y) && heightAt(x, y) > WATER_BYTE;",
     "tests": [
       "test/world/audittesa2r_roads.test.js"
     ]

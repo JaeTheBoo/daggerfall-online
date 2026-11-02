@@ -416,8 +416,8 @@
   {
     "name": "FAR-FLORA-the-worker-flag",
     "file": "src/world/terrain/terrainGenWorker.js",
-    "old": "const flora = m.flora ? buildMidRingHeights(",
-    "new": "const flora = !m.flora ? buildMidRingHeights(",
+    "old": "    const flora = m.flora ? buildMidRingHeights({ woods, baseX: m.baseX, baseY: m.baseY, radius: m.radius, sub: m.sub, rows: m.rows ?? null, pixel: (px, py) => keptMid(`f${px},${py},${m.sub},${m.landform ? 1 : 0}`, () => midRingFloraPixel(pixel(px, py), px, py, m.sub)), Kind: /** @type {any} */ (Uint32Array) }) : null;",
+    "new": "    const flora = !m.flora ? buildMidRingHeights({ woods, baseX: m.baseX, baseY: m.baseY, radius: m.radius, sub: m.sub, rows: m.rows ?? null, pixel: (px, py) => keptMid(`f${px},${py},${m.sub},${m.landform ? 1 : 0}`, () => midRingFloraPixel(pixel(px, py), px, py, m.sub)), Kind: /** @type {any} */ (Uint32Array) }) : null;",
     "tests": [
       "test/render/farflora.test.js"
     ]
@@ -425,8 +425,8 @@
   {
     "name": "FAR-FLORA-the-worker-transfer",
     "file": "src/world/terrain/terrainGenWorker.js",
-    "old": "...(flora ? [flora.buffer] : []), ...(cover",
-    "new": "...(cover",
+    "old": "    const moved = [heights.buffer, ...(anyWet ? [wet.buffer] : []), ...(flora ? [flora.buffer] : []), ...(cover ? [cover.buffer] : [])];",
+    "new": "    const moved = [heights.buffer, ...(anyWet ? [wet.buffer] : []), ...(cover ? [cover.buffer] : [])];",
     "tests": [
       "test/render/farflora.test.js"
     ]
@@ -434,8 +434,8 @@
   {
     "name": "FAR-FLORA-the-band-place",
     "file": "src/world/terrain/terrainGenClient.js",
-    "old": "if (m.flora) (flora ??= new Uint32Array(side * side)).set(m.flora, pj0 * job.sub * side);",
-    "new": "if (m.flora) (flora ??= new Uint32Array(side * side)).set(m.flora, 0);",
+    "old": "      if (m.flora) (flora ??= new Uint32Array(side * side)).set(m.flora, pj0 * job.sub * side);",
+    "new": "      if (m.flora) (flora ??= new Uint32Array(side * side)).set(m.flora, 0);",
     "tests": [
       "test/render/farflora.test.js"
     ]

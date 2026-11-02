@@ -20,8 +20,8 @@
   {
     "name": "WW7-1-a-source-unregistered",
     "file": "src/scenes/tamrielPlacesHost.js",
-    "old": "    if (_countryTemplates) worldPlaces.registerPixels(TESA_SOURCES.country, countryRow, countryPixelOfId);   // AUDIT FB1029g P1: its id read back to its pixel\n",
-    "new": "",
+    "old": "    if (_countryTemplates) worldPlaces.registerPixels(TESA_SOURCES.country, countryRow, countryPixelOfId);   // AUDIT FB1029g P1: its id read back to its pixel\n    if (_lairTemplates) worldPlaces.registerPixels(TESA_SOURCES.lairs, lairRow);",
+    "new": "    if (_lairTemplates) worldPlaces.registerPixels(TESA_SOURCES.lairs, lairRow);",
     "tests": [
       "test/world/worldWide/ww7_places.test.js"
     ]
@@ -111,8 +111,8 @@
   {
     "name": "WW7-3-the-seats-never-added",
     "file": "src/scenes/tamrielPlacesHost.js",
-    "old": "    if (townSeats) replaceSeats(townSeats, 'tesa', tamrielSeatsOf(seatPlaces()));",
-    "new": "    if (false) replaceSeats(townSeats, 'tesa', tamrielSeatsOf(seatPlaces()));",
+    "old": "    if (townSeats) replaceSeats(townSeats, 'tesa', tamrielSeatsOf(seatPlaces()));   // WW7-3: the seats past the Bay with their places",
+    "new": "    if (false) replaceSeats(townSeats, 'tesa', tamrielSeatsOf(seatPlaces()));   // WW7-3: the seats past the Bay with their places",
     "tests": [
       "test/world/worldWide/ww7_seats.test.js"
     ]

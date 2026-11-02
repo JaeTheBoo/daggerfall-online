@@ -56,8 +56,8 @@
   {
     "name": "RW-GROUND-the-mouth's-pixels-land",
     "file": "src/world/tamriel/tamrielGround.js",
-    "old": "  let byte = rumareMouthPixel(x, y) ? 0 : authoredHeightByte(",
-    "new": "  let byte = false ? 0 : authoredHeightByte(",
+    "old": "  let byte = rumareMouthPixel(x, y) ? 0 : authoredHeightByte(px, py, (groundHash(x, y) - 0.5) * 4);   // RUMARE-WATER: the mouth's pixels the sea's",
+    "new": "  let byte = false ? 0 : authoredHeightByte(px, py, (groundHash(x, y) - 0.5) * 4);   // RUMARE-WATER: the mouth's pixels the sea's",
     "tests": [
       "test/world/rumarewater.test.js"
     ]
@@ -92,8 +92,8 @@
   {
     "name": "RW-GROUND-the-large-map's-detail-whole",
     "file": "src/world/tamriel/tamrielGround.js",
-    "old": "const data = [], sea = tamrielHeightByte(x, y) === 0, keep = 1 - rumareBasin(x, y);   // RUMARE-WATER",
-    "new": "const data = [], sea = tamrielHeightByte(x, y) === 0, keep = 1;   // RUMARE-WATER",
+    "old": "  const data = [], sea = tamrielHeightByte(x, y) === 0, keep = 1 - rumareBasin(x, y);   // RUMARE-WATER: the basin's floor the shore's",
+    "new": "  const data = [], sea = tamrielHeightByte(x, y) === 0, keep = 1;   // RUMARE-WATER: the basin's floor the shore's",
     "tests": [
       "test/world/rumarewater.test.js"
     ],
@@ -102,8 +102,8 @@
   {
     "name": "RW-GROUND-the-roll-unmoved",
     "file": "src/world/tamrielRoads.js",
-    "old": "export const GROUND_ROLL_VERSION = 6;",
-    "new": "export const GROUND_ROLL_VERSION = 4;",
+    "old": "export const GROUND_ROLL_VERSION = 6;   // 1 the laws as AUDIT TESA II found them; 2 its lane G's beach-line floor (BIOMES_VERSION 5); 3 CYRODIIL-SHORES: Cyrodiil's lakes' smooth shores; 4 SMOOTH-LAND: every coast and border the land's smooth law (world/tamriel/tamrielLand.js landLabelAt); 5 RUMARE-WATER: the land let down about the Imperial City at the sea (world/rumareWaters.js rumareBasin); 6 GHOSTFENCE: no countryside within the Ghostfence, no lair and no road on its line but at Ghostgate (world/tamriel/ghostfence.js)",
+    "new": "export const GROUND_ROLL_VERSION = 4;   // 1 the laws as AUDIT TESA II found them; 2 its lane G's beach-line floor (BIOMES_VERSION 5); 3 CYRODIIL-SHORES: Cyrodiil's lakes' smooth shores; 4 SMOOTH-LAND: every coast and border the land's smooth law (world/tamriel/tamrielLand.js landLabelAt); 5 RUMARE-WATER: the land let down about the Imperial City at the sea (world/rumareWaters.js rumareBasin); 6 GHOSTFENCE: no countryside within the Ghostfence, no lair and no road on its line but at Ghostgate (world/tamriel/ghostfence.js)",
     "tests": [
       "test/world/rumarewater.test.js"
     ]
@@ -378,8 +378,8 @@
   {
     "name": "RW-HOST-the-terrain-job's-sea-unlaid",
     "file": "src/world/terrain/terrainGen.js",
-    "old": "    if (natural) for (const [S, n] of [[samples, natural[0]], [classic, natural[1]]]) if (S && n) capitalSeaGround(S, n, tilemap, locationRect, px, py, flattenAt.seaEdges);",
-    "new": "    if (natural && false) for (const [S, n] of [[samples, natural[0]], [classic, natural[1]]]) if (S && n) capitalSeaGround(S, n, tilemap, locationRect, px, py, flattenAt.seaEdges);",
+    "old": "    if (natural) for (const [S, n] of [[samples, natural[0]], [classic, natural[1]]]) if (S && n) capitalSeaGround(S, n, tilemap, locationRect, px, py, flattenAt.seaEdges);   // RUMARE-WATER: its water the sea's, its land over it",
+    "new": "    if (natural && false) for (const [S, n] of [[samples, natural[0]], [classic, natural[1]]]) if (S && n) capitalSeaGround(S, n, tilemap, locationRect, px, py, flattenAt.seaEdges);   // RUMARE-WATER: its water the sea's, its land over it",
     "tests": [
       "test/world/rumarewater.test.js"
     ]

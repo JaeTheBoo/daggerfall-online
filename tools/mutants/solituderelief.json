@@ -128,8 +128,8 @@
   {
     "name": "SR-HOST-the-terrain-job's-relief-unlaid",
     "file": "src/world/terrain/terrainGen.js",
-    "old": "    if (raised) for (const [S, n] of [[samples, raised[0]], [classic, raised[1]]]) if (S && n) capitalReliefGround(S, n, flattenAt.relief);",
-    "new": "    if (raised && false) for (const [S, n] of [[samples, raised[0]], [classic, raised[1]]]) if (S && n) capitalReliefGround(S, n, flattenAt.relief);",
+    "old": "    if (raised) for (const [S, n] of [[samples, raised[0]], [classic, raised[1]]]) if (S && n) capitalReliefGround(S, n, flattenAt.relief);   // SOLITUDE-RELIEF: every vertex its relief's",
+    "new": "    if (raised && false) for (const [S, n] of [[samples, raised[0]], [classic, raised[1]]]) if (S && n) capitalReliefGround(S, n, flattenAt.relief);   // SOLITUDE-RELIEF: every vertex its relief's",
     "tests": [
       "test/world/solitude_relief.test.js"
     ]
@@ -137,8 +137,8 @@
   {
     "name": "SR-HOST-the-flatten-the-sea's",
     "file": "src/world/terrain/terrainGen.js",
-    "old": "flattenAt ? (flattenAt.relief ? reliefFlat(flattenAt.relief) : (",
-    "new": "flattenAt ? (false ? reliefFlat(flattenAt.relief) : (",
+    "old": "    const flat = flattenAt ? (flattenAt.relief ? reliefFlat(flattenAt.relief) : (flattenAt.sea ? CAPITAL_SEA_FLAT : flattenAverage({ woods, roads, sites, beyond, climates }, landforms, flattenAt, px === flattenAt.px && py === flattenAt.py ? unmet ?? { samples, classic } : null))) : null;   // AUDIT TESA II C2: a shore capital at the sea's floor; SOLITUDE-RELIEF: one on a relief of its own at its streets' level",
+    "new": "    const flat = flattenAt ? (false ? reliefFlat(flattenAt.relief) : (flattenAt.sea ? CAPITAL_SEA_FLAT : flattenAverage({ woods, roads, sites, beyond, climates }, landforms, flattenAt, px === flattenAt.px && py === flattenAt.py ? unmet ?? { samples, classic } : null))) : null;   // AUDIT TESA II C2: a shore capital at the sea's floor; SOLITUDE-RELIEF: one on a relief of its own at its streets' level",
     "tests": [
       "test/world/solitude_relief.test.js"
     ]

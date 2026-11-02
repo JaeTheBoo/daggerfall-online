@@ -164,8 +164,8 @@
   {
     "name": "TO-the-served-kinds",
     "file": "src/scenes/tamrielPlacesHost.js",
-    "old": "classicOf: (name) => blocks.readClassicBlock(blocks.getBlockIndex(blocks.checkName(name)))",
-    "new": "classicOf: (name) => blocks.getBlockByName(name)",
+    "old": "  const blockOf = { classicOf: (name) => blocks.readClassicBlock(blocks.getBlockIndex(blocks.checkName(name))), servedOf: (name) => blocks.getBlockByName(name) };",
+    "new": "  const blockOf = { classicOf: (name) => blocks.getBlockByName(name), servedOf: (name) => blocks.getBlockByName(name) };",
     "tests": [
       "test/world/townoutline.test.js"
     ]

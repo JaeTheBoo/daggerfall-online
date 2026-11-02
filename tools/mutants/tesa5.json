@@ -120,8 +120,8 @@
   {
     "name": "TESA5-the-flag-blind-to-it",
     "file": "src/world/terrain/terrainGen.js",
-    "old": "    arenaPainted = !!(join || (arena &&",
-    "new": "    arenaPainted = !!(false || (arena &&",
+    "old": "    arenaPainted = !!(join || (arena && (road || track || arenaCorners('roads') || arenaCorners('tracks'))));",
+    "new": "    arenaPainted = !!(false || (arena && (road || track || arenaCorners('roads') || arenaCorners('tracks'))));",
     "tests": [
       "test/tesa5_join.test.js"
     ]
@@ -138,8 +138,8 @@
   {
     "name": "TESA5-no-wait-for-the-bay",
     "file": "src/scenes/tamrielRoadsHost.js",
-    "old": "if (!pixels || (!bay && terrainGen.hasRoads)) return;",
-    "new": "if (!pixels) return;",
+    "old": "        if (!pixels || (!bay && terrainGen.hasRoads)) return;   // the trace still to land; TESA5: the Bay's network on its way",
+    "new": "        if (!pixels) return;   // the trace still to land; TESA5: the Bay's network on its way",
     "tests": [
       "test/tesa5_join.test.js",
       "test/tesa14_roads.test.js"
@@ -157,8 +157,8 @@
   {
     "name": "TESA5-a-gate-a-track",
     "file": "src/scenes/tamrielRoadsHost.js",
-    "old": "y: j.gate[1], type: LOCATION_TYPES.TownCity }))];",
-    "new": "y: j.gate[1], type: LOCATION_TYPES.TownVillage }))];",
+    "old": "    const nodes = [...towns, ...gates.map((g) => ({ x: g.x, y: g.y, type: LOCATION_TYPES.TownCity })), ...joins.map((j) => ({ x: j.gate[0], y: j.gate[1], type: LOCATION_TYPES.TownCity }))];",
+    "new": "    const nodes = [...towns, ...gates.map((g) => ({ x: g.x, y: g.y, type: LOCATION_TYPES.TownCity })), ...joins.map((j) => ({ x: j.gate[0], y: j.gate[1], type: LOCATION_TYPES.TownVillage }))];",
     "tests": [
       "test/tesa5_join.test.js",
       "test/tesa14_roads.test.js"

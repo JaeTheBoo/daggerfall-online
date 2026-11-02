@@ -282,8 +282,8 @@
   {
     "name": "OW4D5-expired-unbumped",
     "file": "src/scenes/spawnStandHost.js",
-    "old": "        host._locIndexGen += 1;   // AUDIT OW4 D5\n        locationIndex.delete(key);\n        return null;",
-    "new": "        locationIndex.delete(key);\n        return null;",
+    "old": "        host._locIndexGen += 1;   // AUDIT OW4 D5\n        locationIndex.delete(key);",
+    "new": "        locationIndex.delete(key);",
     "tests": [
       "test/systems/travel/tv6_dungeons.test.js"
     ],

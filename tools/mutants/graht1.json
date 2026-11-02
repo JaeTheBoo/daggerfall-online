@@ -335,8 +335,8 @@
   {
     "name": "G-50-kernel-no-canopy",
     "file": "src/world/terrain/terrainGen.js",
-    "old": "net: roads, canopy: jungle.canopy ?? null } : null });",
-    "new": "net: roads, canopy: null } : null });",
+    "old": "    { ...natureOpts, jungle: jungle ? { nine: jungle.nine, pois: placesFor(jungle.hidden), paths, net: roads, canopy: jungle.canopy ?? null } : null });   // JUNGLE-ROADSIDE: and the network, its pairs astride the roads; GRAHT1: and the canopy's field, its graht-oaks",
+    "new": "    { ...natureOpts, jungle: jungle ? { nine: jungle.nine, pois: placesFor(jungle.hidden), paths, net: roads, canopy: null } : null });   // JUNGLE-ROADSIDE: and the network, its pairs astride the roads; GRAHT1: and the canopy's field, its graht-oaks",
     "tests": [
       "test/world/graht1_oaks.test.js"
     ]
@@ -560,8 +560,8 @@
   {
     "name": "G-96-no-bodies",
     "file": "src/scenes/pixelBuild.js",
-    "old": "if (grahtStood) coverItems.push(...grahtStood.bodies);",
-    "new": "if (grahtStood) void 0;",
+    "old": "    if (grahtStood) coverItems.push(...grahtStood.bodies);",
+    "new": "    if (grahtStood) void 0;",
     "tests": [
       "test/world/graht1_oaks.test.js"
     ]
@@ -569,8 +569,8 @@
   {
     "name": "G-97-unkept",
     "file": "src/scenes/pixelBuild.js",
-    "old": "(x, z) => !pointNearGate(gateClear, px, py, x, z, WOD_FLAT_GATE_CLEAR_M) && !insideRocks(pixelRocks, x, z)) ?? null;",
-    "new": "(x, z) => true) ?? null;",
+    "old": "    const grahtStood = jungle?.graht?.stand(px, py, graht, (x, z) => !pointNearGate(gateClear, px, py, x, z, WOD_FLAT_GATE_CLEAR_M) && !insideRocks(pixelRocks, x, z)) ?? null;",
+    "new": "    const grahtStood = jungle?.graht?.stand(px, py, graht, (x, z) => true) ?? null;",
     "tests": [
       "test/world/graht1_oaks.test.js"
     ]
@@ -578,8 +578,8 @@
   {
     "name": "G-98-unheld",
     "file": "src/scenes/pixelBuild.js",
-    "old": "      grahtOaks: grahtStood?.set ?? null,   // GRAHT1:",
-    "new": "      grahtOaks: null,   // GRAHT1:",
+    "old": "      grahtOaks: grahtStood?.set ?? null,   // GRAHT1: its graht-oaks (scenes/grahtHost.js - framed at its translation, near and far)",
+    "new": "      grahtOaks: null,   // GRAHT1: its graht-oaks (scenes/grahtHost.js - framed at its translation, near and far)",
     "tests": [
       "test/world/graht1_oaks.test.js"
     ]

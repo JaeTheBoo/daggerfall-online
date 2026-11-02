@@ -240,8 +240,8 @@
   {
     "name": "TAMRIEL1-raster-range-flat",
     "file": "src/world/tamriel/tamrielGround.js",
-    "old": "if (lift > 0) h = Math.max(h, SHORE_BYTE + (SNOW_BYTE - SHORE_BYTE) * lift);",
-    "new": "if (false) h = Math.max(h, SHORE_BYTE + (SNOW_BYTE - SHORE_BYTE) * lift);",
+    "old": "  if (lift > 0) h = Math.max(h, SHORE_BYTE + (SNOW_BYTE - SHORE_BYTE) * lift);",
+    "new": "  if (false) h = Math.max(h, SHORE_BYTE + (SNOW_BYTE - SHORE_BYTE) * lift);",
     "tests": [
       "test/ui/tamriel.test.js"
     ]

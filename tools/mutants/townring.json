@@ -20,8 +20,8 @@
   {
     "name": "TS9-corners-unblended",
     "file": "src/world/terrain/terrainTiles.js",
-    "old": "      else if (ring[i] && sides(isTown).every(Boolean) && others(isRing).every(Boolean))",
-    "new": "      else if (false)",
+    "old": "      else if (ring[i] && sides(isTown).every(Boolean) && others(isRing).every(Boolean)) half[i] = corners[(corners.findIndex((c) => c[2] === code) + 2) % 4][2];",
+    "new": "      else if (false) half[i] = corners[(corners.findIndex((c) => c[2] === code) + 2) % 4][2];",
     "tests": [
       "test/world/terrain/townring.test.js"
     ]
@@ -29,8 +29,8 @@
   {
     "name": "TS9-corner-toward-the-town",
     "file": "src/world/terrain/terrainTiles.js",
-    "old": "=== code) + 2) % 4][2];",
-    "new": "=== code) + 0) % 4][2];",
+    "old": "      else if (ring[i] && sides(isTown).every(Boolean) && others(isRing).every(Boolean)) half[i] = corners[(corners.findIndex((c) => c[2] === code) + 2) % 4][2];",
+    "new": "      else if (ring[i] && sides(isTown).every(Boolean) && others(isRing).every(Boolean)) half[i] = corners[(corners.findIndex((c) => c[2] === code) + 0) % 4][2];",
     "tests": [
       "test/world/terrain/townring.test.js"
     ]

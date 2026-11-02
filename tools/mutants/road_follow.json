@@ -384,8 +384,8 @@
   {
     "name": "RF-the-walls-handed-no-reader",
     "file": "src/scenes/tamrielPlacesHost.js",
-    "old": "setTownWallPaths(terrainGen ? townWallPathsReader(",
-    "new": "void (terrainGen ? townWallPathsReader(",
+    "old": "  setTownWallPaths(terrainGen ? townWallPathsReader({ bay: () => terrainGen.roads(), landedIn: _tamrielRoads ? (x0, y0, x1, y1) => _tamrielRoads.landedIn(x0, y0, x1, y1) : null }) : null);",
+    "new": "  void (terrainGen ? townWallPathsReader({ bay: () => terrainGen.roads(), landedIn: _tamrielRoads ? (x0, y0, x1, y1) => _tamrielRoads.landedIn(x0, y0, x1, y1) : null }) : null);",
     "tests": [
       "test/world/road_gates.test.js"
     ]

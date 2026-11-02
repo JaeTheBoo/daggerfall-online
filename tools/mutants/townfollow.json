@@ -103,8 +103,8 @@
   {
     "name": "TF-the-ground-unhanded",
     "file": "src/world/terrain/terrainGen.js",
-    "old": "    townGround: locationRect?.mask ?? null,",
-    "new": "    townGround: null,",
+    "old": "    townGround: locationRect?.mask ?? null,   // TS6: the town's ground (townGroundMask) - its walkers' (world/townShape.js shutOffGround)",
+    "new": "    townGround: null,   // TS6: the town's ground (townGroundMask) - its walkers' (world/townShape.js shutOffGround)",
     "tests": [
       "test/world/townfollow.test.js"
     ]

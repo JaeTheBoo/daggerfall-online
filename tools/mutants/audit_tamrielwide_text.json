@@ -262,8 +262,8 @@
   {
     "name": "AUDIT-TW-DTEST-the-lairs-region-0",
     "file": "src/scenes/tamrielPlacesHost.js",
-    "old": "const { c, pick } = at, regionIndex = maps.getRegionIndexAt(px, py), dungeonType",
-    "new": "const { c, pick } = at, regionIndex = 0, dungeonType",
+    "old": "    const { c, pick } = at, regionIndex = maps.getRegionIndexAt(px, py), dungeonType = pick.template.mapTableData?.dungeonType;",
+    "new": "    const { c, pick } = at, regionIndex = 0, dungeonType = pick.template.mapTableData?.dungeonType;",
     "tests": [
       "test/systems/starts/start2_provinces.test.js"
     ],

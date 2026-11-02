@@ -414,8 +414,8 @@
   {
     "name": "PERF-EXT23-the-world-host-does-not-hand-the-spheres-over",
     "file": "src/scenes/pixelBuild.js",
-    "old": "renderer.createMesh(staticMerged, { bounds: staticMerged.bounds })",
-    "new": "renderer.createMesh(staticMerged)",
+    "old": "    const staticBatch = staticMerged ? renderer.createMesh(staticMerged, { bounds: staticMerged.bounds }) : null;",
+    "new": "    const staticBatch = staticMerged ? renderer.createMesh(staticMerged) : null;",
     "tests": [
       "test/render/publishtail.test.js",
       "test/world/perf4.test.js"
@@ -424,8 +424,8 @@
   {
     "name": "PERF-EXT23-the-flats-loop-never-breathes",
     "file": "src/scenes/pixelBuild.js",
-    "old": "      await breather.breathe();   // PERF-EXT23: a flat group a breath",
-    "new": "      // PERF-EXT23: a flat group a breath",
+    "old": "      await breather.breathe();   // PERF-EXT23: a flat group a breath - its texture is a cached promise, a microtask, and gave no frame back",
+    "new": "      // PERF-EXT23: a flat group a breath - its texture is a cached promise, a microtask, and gave no frame back",
     "tests": [
       "test/render/publishtail.test.js"
     ]
@@ -796,8 +796,8 @@
   {
     "name": "PERF-EXT26-the-client-routes-a-grid-reply-into-the-FIFO",
     "file": "src/world/terrain/terrainGenClient.js",
-    "old": "        if (m.t === 'grid' || m.t === 'gridError') { this._gridAnswer(m); return; }",
-    "new": "        if (m.t === 'gridError') { this._gridAnswer(m); return; }",
+    "old": "        if (m.t === 'grid' || m.t === 'gridError') { this._gridAnswer(m); return; }   // PERF-EXT26: by id, never through the FIFO",
+    "new": "        if (m.t === 'gridError') { this._gridAnswer(m); return; }   // PERF-EXT26: by id, never through the FIFO",
     "tests": [
       "test/world/terrain/restrideworker.test.js"
     ]
@@ -814,8 +814,8 @@
   {
     "name": "PERF-EXT26-a-failed-grid-is-left-unbuilt",
     "file": "src/world/terrain/terrainGenClient.js",
-    "old": "      g.resolve(restrideGrid({ woods: this._woods, roads: this._roads ?? null, sites: this._sites, beyond: this._beyond, climates: this._climates, ...g.job }));\n      return;",
-    "new": "      g.resolve(null);\n      return;",
+    "old": "      g.resolve(restrideGrid({ woods: this._woods, roads: this._roads ?? null, sites: this._sites, beyond: this._beyond, climates: this._climates, ...g.job }));",
+    "new": "      g.resolve(null);",
     "tests": [
       "test/world/terrain/restrideworker.test.js"
     ],
@@ -834,8 +834,8 @@
   {
     "name": "PERF-EXT26-every-grid-shares-one-id",
     "file": "src/world/terrain/terrainGenClient.js",
-    "old": "\n    const id = ++this._gridId;",
-    "new": "\n    const id = this._gridId;",
+    "old": "    if (!this._worker) return Promise.resolve(restrideGrid({ woods: this._woods, roads: this._roads ?? null, sites: this._sites, beyond: this._beyond, climates: this._climates, ...job }));   // LANDFORM1-3: the fallback's own network\n    const id = ++this._gridId;",
+    "new": "    if (!this._worker) return Promise.resolve(restrideGrid({ woods: this._woods, roads: this._roads ?? null, sites: this._sites, beyond: this._beyond, climates: this._climates, ...job }));   // LANDFORM1-3: the fallback's own network\n    const id = this._gridId;",
     "tests": [
       "test/world/terrain/restrideworker.test.js"
     ],

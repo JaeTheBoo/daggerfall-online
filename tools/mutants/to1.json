@@ -1001,8 +1001,8 @@
   {
     "name": "hook-asks-the-pixel-first",
     "file": "src/scenes/pixelBuild.js",
-    "old": "    if (host.travelOptions && dfLocation) {\n      const here = playerTravelPixel();\n      if (px === here.x && py === here.y) host.travelOptions.initLocationRects(here);\n    }\n",
-    "new": "    if (dfLocation && px === playerTravelPixel().x && py === playerTravelPixel().y) host.travelOptions?.initLocationRects(playerTravelPixel());\n",
+    "old": "    if (host.travelOptions && dfLocation) {\n      const here = playerTravelPixel();\n      if (px === here.x && py === here.y) host.travelOptions.initLocationRects(here);\n    }",
+    "new": "    if (dfLocation && px === playerTravelPixel().x && py === playerTravelPixel().y) host.travelOptions?.initLocationRects(playerTravelPixel());",
     "tests": [
       "test/systems/travel/to1_travelOptions.test.js"
     ]

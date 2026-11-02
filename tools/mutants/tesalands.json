@@ -191,8 +191,8 @@
   {
     "name": "TL-neighbours-the-pixels",
     "file": "src/scenes/pixelBuild.js",
-    "old": "return climateNeighbourIn(px, py, x, y) ? landSetOf(x, y, archive) : landSetOf(px, py, archive);",
-    "new": "return landSetOf(px, py, archive);",
+    "old": "    return climateNeighbourIn(px, py, x, y) ? landSetOf(x, y, archive) : landSetOf(px, py, archive);",
+    "new": "    return landSetOf(px, py, archive);",
     "tests": [
       "test/world/tesalands_ground.test.js"
     ]
@@ -254,8 +254,8 @@
   {
     "name": "TL-landmarks-unlaid",
     "file": "src/world/terrain/terrainGen.js",
-    "old": "const landProps = natureOpts.lands ? layoutLandProps(samples, tilemap, natureOpts) : new Float32Array(0);",
-    "new": "const landProps = new Float32Array(0);",
+    "old": "  const landProps = natureOpts.lands ? layoutLandProps(samples, tilemap, natureOpts) : new Float32Array(0);",
+    "new": "  const landProps = new Float32Array(0);",
     "tests": [
       "test/world/tesalands_flora.test.js",
       "test/world/tesalands_props.test.js"
@@ -264,8 +264,8 @@
   {
     "name": "TL-flats-on-feet",
     "file": "src/scenes/pixelBuild.js",
-    "old": "      if (offLand?.(f.x, f.z)) continue;   // TESA-LANDS: a stalk's, a column's, a trunk's foot and a vineyard's rows clear\n",
-    "new": "",
+    "old": "      if (offLand?.(f.x, f.z)) continue;   // TESA-LANDS: a stalk's, a column's, a trunk's foot and a vineyard's rows clear\n      if (fire?.(f.x, f.z)) continue;   // LAVA-CLEAR, FENCE-CLEAR: no flat in the lava or the fence",
+    "new": "      if (fire?.(f.x, f.z)) continue;   // LAVA-CLEAR, FENCE-CLEAR: no flat in the lava or the fence",
     "tests": [
       "test/world/tesalands_props.test.js"
     ]
@@ -372,8 +372,8 @@
   {
     "name": "TL-band-key-without-the-row",
     "file": "src/world/terrain/terrainGenWorker.js",
-    "old": ",${m.landform ? 1 : 0},${m.lands ? 1 : 0}`, () => bandTreesPixel(",
-    "new": ",${m.landform ? 1 : 0}`, () => bandTreesPixel(",
+    "old": "      trees.push(keptMid(`t${px},${py},${archive},${climateType},${m.forests ? 1 : 0},${m.landform ? 1 : 0},${m.lands ? 1 : 0}`, () => bandTreesPixel({ woods, px, py, archive, climateType, forests: !!m.forests, landforms, lands: !!m.lands })).slice());   // TESA-LANDS: a zone's own, with the row",
+    "new": "      trees.push(keptMid(`t${px},${py},${archive},${climateType},${m.forests ? 1 : 0},${m.landform ? 1 : 0}`, () => bandTreesPixel({ woods, px, py, archive, climateType, forests: !!m.forests, landforms, lands: !!m.lands })).slice());   // TESA-LANDS: a zone's own, with the row",
     "tests": [
       "test/world/tesalands_flora.test.js"
     ]
@@ -525,8 +525,8 @@
   {
     "name": "TL-bodies-unfiled",
     "file": "src/scenes/pixelBuild.js",
-    "old": "if (landStood) coverItems.push(...landStood.bodies);",
-    "new": "if (landStood) void landStood.bodies;",
+    "old": "    if (landStood) coverItems.push(...landStood.bodies);",
+    "new": "    if (landStood) void landStood.bodies;",
     "tests": [
       "test/world/tesalands_props.test.js"
     ]
@@ -732,8 +732,8 @@
   {
     "name": "TL-feet-the-dropped",
     "file": "src/scenes/pixelBuild.js",
-    "old": "const offLand = landFeetOff(landStood?.set.props, TERRAIN_SIZE / WORLD_MAP_TILE_DIM);",
-    "new": "const offLand = landFeetOff(landProps, TERRAIN_SIZE / WORLD_MAP_TILE_DIM);",
+    "old": "    const offLand = landFeetOff(landStood?.set.props, TERRAIN_SIZE / WORLD_MAP_TILE_DIM);",
+    "new": "    const offLand = landFeetOff(landProps, TERRAIN_SIZE / WORLD_MAP_TILE_DIM);",
     "tests": [
       "test/world/tesalands_props.test.js"
     ]
@@ -741,8 +741,8 @@
   {
     "name": "TL-kernel-clears-again",
     "file": "src/world/terrain/terrainGen.js",
-    "old": "  const landProps = natureOpts.lands ? layoutLandProps(samples, tilemap, natureOpts) : new Float32Array(0);\n",
-    "new": "  const landProps = natureOpts.lands ? layoutLandProps(samples, tilemap, natureOpts) : new Float32Array(0);\n  if (landProps.length) for (let i = nature.length - 1; i >= 0; i--) for (let j = 0; j < landProps.length; j += 8) if (Math.hypot(nature[i].x - landProps[j], nature[i].z - landProps[j + 2]) < 12) { nature.splice(i, 1); break; }\n",
+    "old": "  return { samples, tilemap, positions: grid.positions, normals: grid.normals, bed: grid.bed, tilemapBytes, avg, nature,",
+    "new": "  if (landProps.length) for (let i = nature.length - 1; i >= 0; i--) for (let j = 0; j < landProps.length; j += 8) if (Math.hypot(nature[i].x - landProps[j], nature[i].z - landProps[j + 2]) < 12) { nature.splice(i, 1); break; }\n  return { samples, tilemap, positions: grid.positions, normals: grid.normals, bed: grid.bed, tilemapBytes, avg, nature,",
     "tests": [
       "test/world/tesalands_flora.test.js"
     ]

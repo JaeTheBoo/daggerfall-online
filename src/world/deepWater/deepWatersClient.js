@@ -34,6 +34,7 @@ import { worldBakes } from '../etherWatersBake.js'; // ETHER-DEEP: the Eltheric 
 import { etherWoods } from '../ethericSea.js';
 import { TamrielWatersBake } from '../tamrielWatersBake.js'; // TAMRIEL-DEEP: the continent's bake, set when its trace lands
 import { groundWoods } from '../tamriel/tamrielGround.js';
+import { gen2Shipped } from '../gen2/gen2Ground.js'; // The published regions, posted with the trace
 
 function defaultWorkerFactory() {
   return new Worker(new URL('./deepWatersWorker.js', import.meta.url), { type: 'module' });
@@ -251,10 +252,15 @@ export function openDeepWaters({
             }
           : null;
         try {
-          worker.postMessage({ t: 'tamriel', trace: t, fit: fit ? { ox: fit.ox, oy: fit.oy, ppu: fit.ppu } : null });
+          worker.postMessage({
+            t: 'tamriel',
+            trace: t,
+            fit: fit ? { ox: fit.ox, oy: fit.oy, ppu: fit.ppu } : null,
+            wg2: gen2Shipped(),
+          });
         } catch {
           /* the main thread's bake answers */
-        }
+        } // The published regions
       }
       void ready.then((b) => {
         if (b && !disposed)

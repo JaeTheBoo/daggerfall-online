@@ -1,0 +1,74 @@
+[
+  {
+    "name": "LAW-SHORE-law-unread",
+    "file": "src/world/water/waterLevel.js",
+    "old": "    if (shoreAt) lawShore(",
+    "new": "    if (false) lawShore(",
+    "tests": [
+      "test/world/water/lawshore.test.js"
+    ]
+  },
+  {
+    "name": "LAW-SHORE-ford-unguarded",
+    "file": "src/world/water/waterLevel.js",
+    "old": "    left[i] = away[i] < 0 && !(votes[i] > 0) ? 1 : 0;",
+    "new": "    left[i] = 0;",
+    "tests": [
+      "test/world/water/lawshore.test.js"
+    ]
+  },
+  {
+    "name": "LAW-SHORE-region-channel-half",
+    "file": "src/world/gen2/regionSampler.js",
+    "old": "      if (course) return course.d - course.half;",
+    "new": "      if (course) return course.d;",
+    "tests": [
+      "test/world/water/lawshore.test.js"
+    ]
+  },
+  {
+    "name": "LAW-SHORE-region-slope-unread",
+    "file": "src/world/gen2/regionSampler.js",
+    "old": "        const away = (api.heightAt(x, y) - found.level) / Math.max(api.slopeAt(x, y), SHORE_SLOPE_MIN);",
+    "new": "        const away = api.heightAt(x, y) - found.level;",
+    "tests": [
+      "test/world/water/lawshore.test.js"
+    ]
+  },
+  {
+    "name": "LAW-SHORE-lake-metres",
+    "file": "src/world/tamriel/tamrielWaters.js",
+    "old": "lakeDistance(law.lakes[lake], x, y) * PIXEL_M;",
+    "new": "lakeDistance(law.lakes[lake], x, y);",
+    "tests": [
+      "test/world/water/lawshore.test.js"
+    ]
+  },
+  {
+    "name": "LAW-SHORE-river-half",
+    "file": "src/world/tamriel/tamrielWaters.js",
+    "old": "best = river.d - river.w / 2;",
+    "new": "best = river.d;",
+    "tests": [
+      "test/world/water/lawshore.test.js"
+    ]
+  },
+  {
+    "name": "LAW-SHORE-bay-read",
+    "file": "src/world/water/streamLevels.js",
+    "old": "    law = inBay(px, py) ? null : tamrielWaters();\n  if (!region && !law) return null;\n  return (col, row) => {",
+    "new": "    law = tamrielWaters();\n  if (!region && !law) return null;\n  return (col, row) => {",
+    "tests": [
+      "test/world/water/lawshore.test.js"
+    ]
+  },
+  {
+    "name": "LAW-SHORE-build-unwired",
+    "file": "src/world/terrain/terrainGen.js",
+    "old": "shoreAt: at && stride === 1 ? streamShoreAt(at.px, at.py) : null",
+    "new": "shoreAt: null",
+    "tests": [
+      "test/world/water/lawshore.test.js"
+    ]
+  }
+]

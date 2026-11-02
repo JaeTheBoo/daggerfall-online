@@ -446,8 +446,8 @@
   {
     "name": "ROAD-LOOK-the-unpave-dropped",
     "file": "src/world/terrain/terrainGen.js",
-    "old": "if (arena && landforms) { unpaveBridges(tilemap, paths, px, py, arenaRoadByte); bridges = bridgesOf(px, py, arenaRoadByte); }",
-    "new": "if (arena && landforms) { bridges = bridgesOf(px, py, arenaRoadByte); }",
+    "old": "    if (arena && landforms) { unpaveBridges(tilemap, paths, px, py, arenaRoadByte); bridges = bridgesOf(px, py, arenaRoadByte); }",
+    "new": "    if (arena && landforms) { bridges = bridgesOf(px, py, arenaRoadByte); }",
     "tests": [
       "test/world/road/roadlook.test.js"
     ]
@@ -455,8 +455,8 @@
   {
     "name": "ROAD-LOOK-the-bridges-unreturned",
     "file": "src/world/terrain/terrainGen.js",
-    "old": "    bridges,   // ROAD-LOOK: the bridges this pixel owns (world/road/roadBridges.js bridgesOf) - null on the Bay, or with the rivers uncarved\n",
-    "new": "",
+    "old": "    bridges,   // ROAD-LOOK: the bridges this pixel owns (world/road/roadBridges.js bridgesOf) - null on the Bay, or with the rivers uncarved\n    meets: meetsOf(meets, landforms),   // ACROSS-EDGE: the meets its samples took - a restride's ghost rows",
+    "new": "    meets: meetsOf(meets, landforms),   // ACROSS-EDGE: the meets its samples took - a restride's ghost rows",
     "tests": [
       "test/world/road/roadlook.test.js"
     ]
@@ -482,8 +482,8 @@
   {
     "name": "ROAD-LOOK-the-lakes-unmarked",
     "file": "src/world/tamrielRoads.js",
-    "old": "  for (let i = 0; i < still.length; i++) if (still[i] && !bay[i]) water[i] = 1;\n",
-    "new": "",
+    "old": "  for (let i = 0; i < still.length; i++) if (still[i] && !bay[i]) water[i] = 1;\n  const taken = new Set(), locations = [], blocked = [];",
+    "new": "  const taken = new Set(), locations = [], blocked = [];",
     "tests": [
       "test/world/road/roadlook.test.js"
     ]

@@ -38,8 +38,8 @@
   {
     "name": "RIVER-FORDS-the-raster-unread",
     "file": "src/world/tamrielRoads.js",
-    "old": "  land.river = riverFords(riverRaster(gx, gy, MAP_W, MAP_H));\n",
-    "new": "",
+    "old": "  land.river = riverFords(riverRaster(gx, gy, MAP_W, MAP_H));\n  yield;   // a step",
+    "new": "  yield;   // a step",
     "tests": [
       "test/world/road/river_fords.test.js"
     ]
@@ -56,8 +56,8 @@
   {
     "name": "RIVER-FORDS-the-paths-unhanded",
     "file": "src/world/terrain/terrainGen.js",
-    "old": "paintTamrielWaters(tileData, px, py, hasLocation ? locationRect : null, undefined, paths);",
-    "new": "paintTamrielWaters(tileData, px, py, hasLocation ? locationRect : null);",
+    "old": "  if (landforms && !inBay(px, py)) paintTamrielWaters(tileData, px, py, hasLocation ? locationRect : null, undefined, paths);   // RIVER-FORDS: a road's tiles kept",
+    "new": "  if (landforms && !inBay(px, py)) paintTamrielWaters(tileData, px, py, hasLocation ? locationRect : null);   // RIVER-FORDS: a road's tiles kept",
     "tests": [
       "test/world/road/river_fords.test.js"
     ]

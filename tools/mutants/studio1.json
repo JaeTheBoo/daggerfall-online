@@ -1247,8 +1247,8 @@
   {
     "name": "STUDIO1-doctrine-quoted-paths",
     "file": "test/tooling/doctrine.test.js",
-    "old": "execFileSync('git', ['ls-files', '-z', dir],",
-    "new": "execFileSync('git', ['ls-files', dir],",
+    "old": "const tracked = (dir) => execFileSync('git', ['ls-files', '-z', dir], { cwd: root, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 })   // RRI1: 13,000 tracked sprites outgrew the 1 MB default (ENOBUFS)",
+    "new": "const tracked = (dir) => execFileSync('git', ['ls-files', dir], { cwd: root, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 })   // RRI1: 13,000 tracked sprites outgrew the 1 MB default (ENOBUFS)",
     "tests": [
       "test/tooling/doctrine.test.js"
     ]

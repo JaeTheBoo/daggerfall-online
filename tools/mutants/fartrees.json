@@ -290,8 +290,8 @@
   {
     "name": "FAR-TREES-the-kept-key",
     "file": "src/world/terrain/terrainGenWorker.js",
-    "old": "keptMid(`t${px},${py},${archive},${climateType},${m.forests ? 1 : 0},${m.landform ? 1 : 0},${m.lands ? 1 : 0}`",
-    "new": "keptMid(`t${px},${py},${archive},${climateType},${m.landform ? 1 : 0},${m.lands ? 1 : 0}`",
+    "old": "      trees.push(keptMid(`t${px},${py},${archive},${climateType},${m.forests ? 1 : 0},${m.landform ? 1 : 0},${m.lands ? 1 : 0}`, () => bandTreesPixel({ woods, px, py, archive, climateType, forests: !!m.forests, landforms, lands: !!m.lands })).slice());   // TESA-LANDS: a zone's own, with the row",
+    "new": "      trees.push(keptMid(`t${px},${py},${archive},${climateType},${m.landform ? 1 : 0},${m.lands ? 1 : 0}`, () => bandTreesPixel({ woods, px, py, archive, climateType, forests: !!m.forests, landforms, lands: !!m.lands })).slice());   // TESA-LANDS: a zone's own, with the row",
     "tests": [
       "test/render/fartrees.test.js"
     ]
@@ -299,8 +299,8 @@
   {
     "name": "FAR-TREES-the-copy",
     "file": "src/world/terrain/terrainGenWorker.js",
-    "old": "landforms, lands: !!m.lands })).slice());",
-    "new": "landforms, lands: !!m.lands })));",
+    "old": "      trees.push(keptMid(`t${px},${py},${archive},${climateType},${m.forests ? 1 : 0},${m.landform ? 1 : 0},${m.lands ? 1 : 0}`, () => bandTreesPixel({ woods, px, py, archive, climateType, forests: !!m.forests, landforms, lands: !!m.lands })).slice());   // TESA-LANDS: a zone's own, with the row",
+    "new": "      trees.push(keptMid(`t${px},${py},${archive},${climateType},${m.forests ? 1 : 0},${m.landform ? 1 : 0},${m.lands ? 1 : 0}`, () => bandTreesPixel({ woods, px, py, archive, climateType, forests: !!m.forests, landforms, lands: !!m.lands })));   // TESA-LANDS: a zone's own, with the row",
     "tests": [
       "test/render/fartrees.test.js"
     ]
@@ -308,8 +308,8 @@
   {
     "name": "FAR-TREES-the-transfer",
     "file": "src/world/terrain/terrainGenWorker.js",
-    "old": "globalThis.postMessage({ t: 'band', id: m.id, trees }, trees.map((t) => t.buffer));",
-    "new": "globalThis.postMessage({ t: 'band', id: m.id, trees }, []);",
+    "old": "    globalThis.postMessage({ t: 'band', id: m.id, trees }, trees.map((t) => t.buffer));",
+    "new": "    globalThis.postMessage({ t: 'band', id: m.id, trees }, []);",
     "tests": [
       "test/render/fartrees.test.js"
     ]
@@ -317,8 +317,8 @@
   {
     "name": "FAR-TREES-the-chunk",
     "file": "src/world/terrain/terrainGenClient.js",
-    "old": "pixels: job.pixels.slice(p0 * 4, Math.min(n, p0 + BAND_PIXELS_AN_ASK) * 4) });",
-    "new": "pixels: job.pixels.slice(p0 * 4, n * 4) });",
+    "old": "      this._worker.postMessage({ t: 'floraband', id, forests: job.forests, landform: job.landform, lands: !!job.lands, pixels: job.pixels.slice(p0 * 4, Math.min(n, p0 + BAND_PIXELS_AN_ASK) * 4) });",
+    "new": "      this._worker.postMessage({ t: 'floraband', id, forests: job.forests, landform: job.landform, lands: !!job.lands, pixels: job.pixels.slice(p0 * 4, n * 4) });",
     "tests": [
       "test/render/fartrees.test.js"
     ]
@@ -326,8 +326,8 @@
   {
     "name": "FAR-TREES-the-order-kept",
     "file": "src/world/terrain/terrainGenClient.js",
-    "old": "      out.push(...m.trees);\n",
-    "new": "      out.unshift(...m.trees);\n",
+    "old": "      out.push(...m.trees);",
+    "new": "      out.unshift(...m.trees);",
     "tests": [
       "test/render/fartrees.test.js"
     ]

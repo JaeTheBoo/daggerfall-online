@@ -21,8 +21,8 @@
   {
     "name": "BREATHTAKER2-grid-plain-law",
     "file": "src/world/landforms.js",
-    "old": "beyond = lift && !inEtherLaw(x, y) ? continentShare(gx, gy, 128, MAP_H, MAP_W, SEAM_PX) : 0;",
-    "new": "beyond = 0;",
+    "old": "  const gx = x * 128 + 64, gy = (MAP_H - y) * 128 + 64, beyond = lift && !inEtherLaw(x, y) ? continentShare(gx, gy, 128, MAP_H, MAP_W, SEAM_PX) : 0;",
+    "new": "  const gx = x * 128 + 64, gy = (MAP_H - y) * 128 + 64, beyond = 0;",
     "tests": [
       "test/render/farlandmark.test.js"
     ],

@@ -2,8 +2,8 @@
   {
     "name": "ROAD-DRY-unwired",
     "file": "src/world/terrain/terrainGen.js",
-    "old": "    if (!arena) {   // ROAD-DRY",
-    "new": "    if (false) {   // ROAD-DRY",
+    "old": "    if (!arena) {   // ROAD-DRY: the Bay's paving over the sea stands dry, its arms across the edges as their neighbours stand them",
+    "new": "    if (false) {   // ROAD-DRY: the Bay's paving over the sea stands dry, its arms across the edges as their neighbours stand them",
     "tests": [
       "test/world/fb1029_ground.test.js",
       "test/systems/travel/rpt1026_world_causeway.test.js",
@@ -14,8 +14,8 @@
   {
     "name": "ROAD-DRY-classic-unlifted",
     "file": "src/world/terrain/terrainGen.js",
-    "old": "for (const S of classic ? [samples, classic] : [samples]) dryRoadHeights(",
-    "new": "for (const S of [samples]) dryRoadHeights(",
+    "old": "      for (const S of classic ? [samples, classic] : [samples]) dryRoadHeights(S, tilemap, paths, 129, hasLocation ? locationRect : null, crossings);",
+    "new": "      for (const S of [samples]) dryRoadHeights(S, tilemap, paths, 129, hasLocation ? locationRect : null, crossings);",
     "tests": [
       "test/world/fb1029_ground.test.js",
       "test/systems/travel/rpt1026_world_causeway.test.js"
@@ -129,8 +129,8 @@
   {
     "name": "MEET-classic-unmet",
     "file": "src/world/terrain/terrainGen.js",
-    "old": "    if (classic) applyTownMeets(classic, px, py, [...(meetsOf(meets, null) ?? []), ...(landforms ? meetsOf(meets, landforms) ?? [] : [])]);\n",
-    "new": "",
+    "old": "    if (classic) applyTownMeets(classic, px, py, [...(meetsOf(meets, null) ?? []), ...(landforms ? meetsOf(meets, landforms) ?? [] : [])]);\n  }",
+    "new": "  }",
     "tests": [
       "test/world/fb1029_ground.test.js"
     ],
@@ -139,8 +139,8 @@
   {
     "name": "MEET-ghost-unmet",
     "file": "src/world/terrain/terrainGen.js",
-    "old": "  const ghost = meets?.length ? (x, y) => meetLiftAt(px, py, meets, x, y, raw(x, y)) : raw;",
-    "new": "  const ghost = raw;",
+    "old": "  const ghost = meets?.length ? (x, y) => meetLiftAt(px, py, meets, x, y, raw(x, y)) : raw;   // ACROSS-EDGE: the ghost rows the neighbours' met ground",
+    "new": "  const ghost = raw;   // ACROSS-EDGE: the ghost rows the neighbours' met ground",
     "tests": [
       "test/world/fb1029_ground.test.js"
     ],
@@ -159,8 +159,8 @@
   {
     "name": "MEET-town-level-after",
     "file": "src/world/terrain/terrainGen.js",
-    "old": "HEIGHTMAP_DIMENSION, ground ?? samples, false, unmet?.samples);",
-    "new": "HEIGHTMAP_DIMENSION, ground ?? samples, false, null);",
+    "old": "    avg = blendLocationTerrain(samples, avg, locationRect, HEIGHTMAP_DIMENSION, ground ?? samples, false, unmet?.samples);",
+    "new": "    avg = blendLocationTerrain(samples, avg, locationRect, HEIGHTMAP_DIMENSION, ground ?? samples, false, null);",
     "tests": [
       "test/world/fb1029_ground.test.js",
       "test/world/fb1029_ground_real.test.js"
@@ -170,8 +170,8 @@
   {
     "name": "MEET-mask-after",
     "file": "src/world/terrain/terrainGen.js",
-    "old": "const ground = locationRect?.shape ? (unmet ? unmet.classic ?? unmet.samples : Float32Array.from(classic ?? samples)) : null;",
-    "new": "const ground = locationRect?.shape ? Float32Array.from(classic ?? samples) : null;",
+    "old": "    const ground = locationRect?.shape ? (unmet ? unmet.classic ?? unmet.samples : Float32Array.from(classic ?? samples)) : null;",
+    "new": "    const ground = locationRect?.shape ? Float32Array.from(classic ?? samples) : null;",
     "tests": [
       "test/world/fb1029_ground.test.js",
       "test/world/fb1029_ground_real.test.js"
@@ -265,8 +265,8 @@
   {
     "name": "MEET-lift-unmet",
     "file": "src/world/landforms.js",
-    "old": "      applyTownMeets(shaped, px, py, meetsOf(met, true), hDim);\n      applyTownMeets(classic, px, py, meetsOf(met, false), hDim);\n",
-    "new": "",
+    "old": "      applyTownMeets(shaped, px, py, meetsOf(met, true), hDim);\n      applyTownMeets(classic, px, py, meetsOf(met, false), hDim);\n      for (let i = 0; i < field.length; i++) field[i] = (shaped[i] - classic[i]) * MAX_TERRAIN_HEIGHT;",
+    "new": "      for (let i = 0; i < field.length; i++) field[i] = (shaped[i] - classic[i]) * MAX_TERRAIN_HEIGHT;",
     "tests": [
       "test/world/fb1029_ground.test.js"
     ],
@@ -275,8 +275,8 @@
   {
     "name": "MEET-lift-wild-unmet",
     "file": "src/world/landforms.js",
-    "old": "lifted = (m, x, y, v) => (met ? meetLiftAt(px, py, m, x, y, v, hDim) : v);",
-    "new": "lifted = (m, x, y, v) => v;",
+    "old": "    const ms = meetsOf(met, true), mp = meetsOf(met, false), lifted = (m, x, y, v) => (met ? meetLiftAt(px, py, m, x, y, v, hDim) : v);",
+    "new": "    const ms = meetsOf(met, true), mp = meetsOf(met, false), lifted = (m, x, y, v) => v;",
     "tests": [
       "test/world/fb1029_ground.test.js"
     ],
@@ -285,8 +285,8 @@
   {
     "name": "MEET-lift-level-after",
     "file": "src/world/landforms.js",
-    "old": "hDim, unmet?.classic ?? classic, true, unmet?.field);",
-    "new": "hDim, unmet?.classic ?? classic, true, null);",
+    "old": "    blendLocationTerrain(field, sum / field.length, locationRect, hDim, unmet?.classic ?? classic, true, unmet?.field);   // TOWN-SHAPES: the outline's, the sea read on DFU's own ground",
+    "new": "    blendLocationTerrain(field, sum / field.length, locationRect, hDim, unmet?.classic ?? classic, true, null);   // TOWN-SHAPES: the outline's, the sea read on DFU's own ground",
     "tests": [
       "test/world/fb1029_ground.test.js"
     ],
@@ -478,8 +478,8 @@
   {
     "name": "MEET-job-unasked",
     "file": "src/scenes/pixelBuild.js",
-    "old": "about: townMeets?.about(px, py, meetsTown(groundLocation) ? locationRect?.shape : null) ?? null,",
-    "new": "about: null,",
+    "old": "      about: townMeets?.about(px, py, meetsTown(groundLocation) ? locationRect?.shape : null) ?? null,   // ACROSS-EDGE: the towns of its 3 x 3 its ground meets",
+    "new": "      about: null,   // ACROSS-EDGE: the towns of its 3 x 3 its ground meets",
     "tests": [
       "test/world/fb1029_ground.test.js",
       "test/systems/landform.test.js"
@@ -489,8 +489,8 @@
   {
     "name": "MEET-job-unpublished",
     "file": "src/scenes/pixelBuild.js",
-    "old": "      meets: meets ?? null,   // ACROSS-EDGE: the meets its ground took - its ghost rows' at a restride\n",
-    "new": "",
+    "old": "      meets: meets ?? null,   // ACROSS-EDGE: the meets its ground took - its ghost rows' at a restride\n      px, py, terrain, water, tilemapTex, tilemap, groundArchive, models, windmills, batches, flatAnims, texRemap, lights: pixelLights, hearths: pixelHearths, animals: pixelAnimals, springs: pixelSprings, skyBase: climate.skyBase, samples, natureCount: nature.length,",
+    "new": "      px, py, terrain, water, tilemapTex, tilemap, groundArchive, models, windmills, batches, flatAnims, texRemap, lights: pixelLights, hearths: pixelHearths, animals: pixelAnimals, springs: pixelSprings, skyBase: climate.skyBase, samples, natureCount: nature.length,",
     "tests": [
       "test/world/fb1029_ground.test.js"
     ],
@@ -499,8 +499,8 @@
   {
     "name": "MEET-classic-plain-alone",
     "file": "src/world/terrain/terrainGen.js",
-    "old": "if (classic) applyTownMeets(classic, px, py, [...(meetsOf(meets, null) ?? []), ...(landforms ? meetsOf(meets, landforms) ?? [] : [])]);",
-    "new": "if (classic) applyTownMeets(classic, px, py, meetsOf(meets, null));",
+    "old": "    if (classic) applyTownMeets(classic, px, py, [...(meetsOf(meets, null) ?? []), ...(landforms ? meetsOf(meets, landforms) ?? [] : [])]);",
+    "new": "    if (classic) applyTownMeets(classic, px, py, meetsOf(meets, null));",
     "tests": [
       "test/world/fb1029_ground.test.js"
     ],

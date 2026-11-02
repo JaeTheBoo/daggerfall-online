@@ -2,8 +2,8 @@
   {
     "name": "WW7-9-host-the-bays-box",
     "file": "src/scenes/tamrielRoadsHost.js",
-    "old": "      if (x0 >= 0 && y0 >= 0 && x1 <= BAY_W && y1 <= BAY_H) return true;   // the Bay's own: no region lays a road on it\n",
-    "new": "",
+    "old": "      if (x0 >= 0 && y0 >= 0 && x1 <= BAY_W && y1 <= BAY_H) return true;   // the Bay's own: no region lays a road on it\n      if (!build) return false;",
+    "new": "      if (!build) return false;",
     "tests": [
       "test/world/worldWide/ww7_cross.test.js"
     ],
@@ -12,8 +12,8 @@
   {
     "name": "WW7-9-host-unbuilt",
     "file": "src/scenes/tamrielRoadsHost.js",
-    "old": "      if (!build) return false;\n",
-    "new": "",
+    "old": "      if (!build) return false;\n      if (asked && (roadsClient?.pending() ?? 0) === 0) return true;",
+    "new": "      if (asked && (roadsClient?.pending() ?? 0) === 0) return true;",
     "tests": [
       "test/world/worldWide/ww7_cross.test.js"
     ],
@@ -52,8 +52,8 @@
   {
     "name": "WW7-9-host-the-bays-part",
     "file": "src/scenes/tamrielRoadsHost.js",
-    "old": "        if (!(ax >= 0 && ay >= 0 && bx <= BAY_W && by <= BAY_H)) return false;",
-    "new": "        return false;",
+    "old": "        if (!(ax >= 0 && ay >= 0 && bx <= BAY_W && by <= BAY_H)) return false;   // a pixel of it past the Bay still to be laid",
+    "new": "        return false;   // a pixel of it past the Bay still to be laid",
     "tests": [
       "test/world/worldWide/ww7_cross.test.js"
     ],
@@ -62,8 +62,8 @@
   {
     "name": "WW7-9-host-no-apron",
     "file": "src/scenes/tamrielRoadsHost.js",
-    "old": "grids = regions.map((r) => ({ key: `${r.i},${r.j}`, x0: r.gx, y0: r.gy, x1: r.core.x1 + REGION_APRON, y1: r.core.y1 + REGION_APRON }));",
-    "new": "grids = regions.map((r) => ({ key: `${r.i},${r.j}`, x0: r.core.x0, y0: r.core.y0, x1: r.core.x1, y1: r.core.y1 }));",
+    "old": "    grids = regions.map((r) => ({ key: `${r.i},${r.j}`, x0: r.gx, y0: r.gy, x1: r.core.x1 + REGION_APRON, y1: r.core.y1 + REGION_APRON }));",
+    "new": "    grids = regions.map((r) => ({ key: `${r.i},${r.j}`, x0: r.core.x0, y0: r.core.y0, x1: r.core.x1, y1: r.core.y1 }));",
     "tests": [
       "test/world/worldWide/ww7_cross.test.js"
     ],
@@ -112,8 +112,8 @@
   {
     "name": "WW7-9-host-never-asked",
     "file": "src/scenes/tamrielRoadsHost.js",
-    "old": ".then(() => { if (build === mine) asked = true; }, () => {});",
-    "new": ".then(() => {}, () => {});",
+    "old": "    })).then(() => { if (build === mine) asked = true; }, () => {});",
+    "new": "    })).then(() => {}, () => {});",
     "tests": [
       "test/world/worldWide/ww7_cross.test.js"
     ],

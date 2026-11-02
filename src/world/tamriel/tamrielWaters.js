@@ -1013,6 +1013,27 @@ export function waterAt(x, y) {
 }
 
 /**
+ * HOW FAR A BAY POINT LIES FROM THE WATER'S EDGE, metres - under 0 inside a river's channel or a lake - by the nearest of
+ * those that reach its pixel, or NaN where none does: the water's drawn shore takes this line, never its tiles'.
+ * @param {number} x @param {number} y
+ */
+export function shoreDistanceAt(x, y) {
+  if (bayEdgeDistance(Math.floor(x), Math.floor(y)) <= SEAM_PX + BLEND_PX) return NaN;
+  const law = tamrielWaters();
+  if (!law) return NaN;
+  const [rids, lids] = pixelIds(law, x, y);
+  let best = NaN;
+  if (lids)
+    for (const lake of lids) {
+      const away = lakeDistance(law.lakes[lake], x, y) * PIXEL_M;
+      if (!(away >= best)) best = away;
+    }
+  const river = rids ? nearestRiver(law, rids, x, y) : null;
+  if (river && !(river.d - river.w / 2 >= best)) best = river.d - river.w / 2;
+  return best;
+}
+
+/**
  * THE NEAREST RIVER to a Bay point within its valley's reach: `{ key, name, distance, half, valley, level }` (metres: from
  * its centre line, its half width, its valley's reach past the channel, its surface in the terrain's frame) or null.
  */

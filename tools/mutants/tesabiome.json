@@ -182,8 +182,8 @@
   {
     "name": "TESA-BIOME-21-ground-province",
     "file": "src/world/tamriel/tamrielGround.js",
-    "old": "landLayer().climateAt(x, y) ?? tamrielBiomeAt(x, y)?.climate ?? CLIMATES.Ocean;",
-    "new": "landLayer().climateAt(x, y) ?? (tamrielBiomeAt(x, y) ? CLIMATES.Woodlands : CLIMATES.Ocean);",
+    "old": "  return landLayer().climateAt(x, y) ?? gen2Climate(x, y) ?? tamrielBiomeAt(x, y)?.climate ?? CLIMATES.Ocean;   // FOUNDATION F4: a row's climate first, for every reader; WG2: a published region's next",
+    "new": "  return landLayer().climateAt(x, y) ?? gen2Climate(x, y) ?? (tamrielBiomeAt(x, y) ? CLIMATES.Woodlands : CLIMATES.Ocean);   // FOUNDATION F4: a row's climate first, for every reader; WG2: a published region's next",
     "tests": [
       "test/world/tesabiome_biomes.test.js"
     ]
@@ -266,8 +266,8 @@
   {
     "name": "TESA-BIOME-30-roads-print",
     "file": "src/world/tamrielRoads.js",
-    "old": "  const text = JSON.stringify([spec, nodes, obstacles, gates, held, ROAD_DIALS, BIOMES_VERSION, VOYAGER_DIALS, trunks]);",
-    "new": "  const text = JSON.stringify([spec, nodes, obstacles, gates, held, ROAD_DIALS, VOYAGER_DIALS, trunks]);",
+    "old": "  const text = JSON.stringify([spec, nodes, obstacles, gates, held, ROAD_DIALS, BIOMES_VERSION, VOYAGER_DIALS, trunks]);   // AUDIT TESA-BIOME Z3: a region cached under an older zones' law is built again; VOYAGER1: and under other dials of the land's law; VOYAGER-CYRODIIL: and other named roads",
+    "new": "  const text = JSON.stringify([spec, nodes, obstacles, gates, held, ROAD_DIALS, VOYAGER_DIALS, trunks]);   // AUDIT TESA-BIOME Z3: a region cached under an older zones' law is built again; VOYAGER1: and under other dials of the land's law; VOYAGER-CYRODIIL: and other named roads",
     "tests": [
       "test/world/tesabiome_biomes.test.js"
     ]

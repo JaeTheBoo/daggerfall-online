@@ -2,8 +2,8 @@
   {
     "name": "AUDIT-WATER-NEXT-P1-host-carves-again",
     "file": "src/scenes/pixelBuild.js",
-    "old": "      bed: waterOn,   // AUDIT WATER-NEXT P1",
-    "new": "      bed: false,   // AUDIT WATER-NEXT P1",
+    "old": "      bed: waterOn,   // AUDIT WATER-NEXT P1: the bed under the water, carved on the worker with the grid",
+    "new": "      bed: false,   // AUDIT WATER-NEXT P1: the bed under the water, carved on the worker with the grid",
     "tests": [
       "test/world/terrain/audit_waternext.test.js"
     ]
@@ -29,8 +29,9 @@
   {
     "name": "AUDIT-WATER-NEXT-P1-worker-copies-the-bed",
     "file": "src/world/terrain/terrainGenWorker.js",
-    "old": "    if (out.bed) transfer.push(out.bed.depths.buffer, out.bed.sheetDepths.buffer, out.bed.positions.buffer, out.bed.normals.buffer, ...(out.bed.halo ? [out.bed.halo.bits.buffer] : []));",
+    "old": "    transfer.push(...bedBuffers(out.bed));   // The bed, carved here; WATER-LEVEL: and its sheet",
     "new": "",
+    "note": "WATER-LEVEL (PIN MOVED): re-aimed by content - the bed and its sheet one list of buffers (terrainGen.js bedBuffers).",
     "tests": [
       "test/world/terrain/audit_waternext.test.js"
     ]
@@ -38,8 +39,8 @@
   {
     "name": "AUDIT-WATER-NEXT-P1-kernel-no-bed",
     "file": "src/world/terrain/terrainGen.js",
-    "old": "const grid = restrideGrid({ woods, px, py, stride, samples, landforms, bed: bed ? tilemapBytes : null, meets: meetsOf(meets, landforms) });",
-    "new": "const grid = restrideGrid({ woods, px, py, stride, samples, landforms, bed: null, meets: meetsOf(meets, landforms) });",
+    "old": "  const grid = restrideGrid({ woods, px, py, stride, samples, landforms, bed: bed ? tilemapBytes : null, meets: meetsOf(meets, landforms) });",
+    "new": "  const grid = restrideGrid({ woods, px, py, stride, samples, landforms, bed: null, meets: meetsOf(meets, landforms) });",
     "tests": [
       "test/world/terrain/audit_waternext.test.js"
     ]
@@ -65,8 +66,9 @@
   {
     "name": "AUDIT-WATER-NEXT-H1-recarve-from-the-carved-ground",
     "file": "src/scenes/world.js",
-    "old": "    const grid = { positions: p._bed.sheet, normals: p._bed.normals };",
+    "old": "    const grid = { positions: p._bed.grid, normals: p._bed.normals };",
     "new": "    const grid = { positions: p.terrain.positions, normals: p._bed.normals };",
+    "note": "WATER-LEVEL (PIN MOVED): re-aimed by content - the grid as it stood is `_bed.grid` now.",
     "tests": [
       "test/world/terrain/audit_waternext.test.js"
     ]
@@ -74,8 +76,8 @@
   {
     "name": "AUDIT-WATER-NEXT-F2-no-halo",
     "file": "src/world/terrain/terrainGen.js",
-    "old": "  const halo = bed && stride === 1 && bedNearEdge(bed) ? bedHalo(ghost, px, py) : null;",
-    "new": "  const halo = null;",
+    "old": "  const halo = bed && stride === 1 && bedNearEdge(bed) ? bedHalo(ghost, px, py, undefined, paintedWaterAt(px, py)) : null;   // And the waters the neighbours paint",
+    "new": "  const halo = null;   // And the waters the neighbours paint",
     "tests": [
       "test/world/terrain/audit_waternext.test.js"
     ]
@@ -83,8 +85,8 @@
   {
     "name": "AUDIT-WATER-NEXT-F2-neighbours-jitter-by-this-index",
     "file": "src/world/water/waterBed.js",
-    "old": "      v = tileDataAt(sampleHeight(Math.fround(ghost(x, z))), x - dx * side, z + dz * side, px + dx, py + dz);",
-    "new": "      v = tileDataAt(sampleHeight(Math.fround(ghost(x, z))), x, z, px + dx, py + dz);",
+    "old": "          : tileDataAt(sampleHeight(Math.fround(ghost(x, z))), x - dx * side, z + dz * side, px + dx, py + dz);",
+    "new": "          : tileDataAt(sampleHeight(Math.fround(ghost(x, z))), x, z, px + dx, py + dz);",
     "tests": [
       "test/world/terrain/audit_waternext.test.js"
     ]
@@ -109,9 +111,10 @@
   },
   {
     "name": "AUDIT-WATER-NEXT-H2-stream-the-carves-zero",
-    "file": "src/world/water/waterBed.js",
-    "old": "      out[i] = bank ? 0 : SHEET_NO_BED;",
-    "new": "      out[i] = 0;",
+    "file": "src/world/water/waterLevel.js",
+    "old": "      if (!(votes[i] > 0)) continue;\n      const own",
+    "new": "      if (!(votes[i] >= 1)) continue;\n      const own",
+    "note": "WATER-LEVEL (PIN MOVED): re-aimed by content - H2's law moved: water on ground never carved stands at its level (a stream with no wet vertex keeps its sheet).",
     "tests": [
       "test/world/terrain/audit_waternext.test.js"
     ]
@@ -119,17 +122,9 @@
   {
     "name": "AUDIT-WATER-NEXT-H2-swell-on-uncarved-ground",
     "file": "src/render/waterSurface.js",
-    "old": "  float grow = uOpen == 1 ? 1.0 : (aDepth < 0.0 ? 0.0 : smoothstep(${SHELF_SHEET_DEPTH.toFixed(3)}, ${(SHELF_SHEET_DEPTH + SWELL_DEPTH).toFixed(3)}, aDepth));",
-    "new": "  float grow = uOpen == 1 ? 1.0 : smoothstep(${SHELF_SHEET_DEPTH.toFixed(3)}, ${(SHELF_SHEET_DEPTH + SWELL_DEPTH).toFixed(3)}, abs(aDepth)));",
-    "tests": [
-      "test/world/terrain/audit_waternext.test.js"
-    ]
-  },
-  {
-    "name": "AUDIT-WATER-NEXT-H2-no-bed-constant-positive",
-    "file": "src/render/renderer.js",
-    "old": "    gl.vertexAttrib1f(1, -NO_BED_DEPTH);",
-    "new": "    gl.vertexAttrib1f(1, NO_BED_DEPTH);",
+    "old": "  float heave = uOpen == 1 ? 0.0 : smoothstep(0.0, ${SWELL_DEPTH.toFixed(3)}, aDepth.x);",
+    "new": "  float heave = uOpen == 1 ? 0.0 : smoothstep(0.0, ${SWELL_DEPTH.toFixed(3)}, aDepth.y);",
+    "note": "WATER-LEVEL (PIN MOVED): re-aimed by content - the swell grows with the depth over the carved ground, never the shading's.",
     "tests": [
       "test/world/terrain/audit_waternext.test.js"
     ]
@@ -299,8 +294,8 @@
   {
     "name": "AUDIT-WATER-NEXT-G7-the-underside-drawn",
     "file": "src/render/waterSurface.js",
-    "old": "  if (uOpen == 1 && uCamPos.y - vWorldPos.y + 0.02 < 0.0) discard;",
-    "new": "  if (uOpen == 2 && uCamPos.y - vWorldPos.y + 0.02 < 0.0) discard;",
+    "old": "  if ((uOpen == 1 || vSea.x > 0.5) && uCamPos.y - vWorldPos.y + 0.02 < 0.0) discard;   // the terrain's sheet over the clip too",
+    "new": "  if ((uOpen == 2 || vSea.x > 0.5) && uCamPos.y - vWorldPos.y + 0.02 < 0.0) discard;   // the terrain's sheet over the clip too",
     "tests": [
       "test/world/terrain/audit_waternext.test.js"
     ]
@@ -356,6 +351,34 @@
     "old": "  const ring = (b0 + b1 + b2 + b3) >> 2;",
     "new": "  const ring = (b0 + b1 + b2 + b3) >> 3;",
     "tests": [
+      "test/world/terrain/audit_waternext.test.js"
+    ]
+  },
+  {
+    "name": "AUDIT-WATER-NEXT-H2-film-unshaded",
+    "file": "src/world/water/waterLevel.js",
+    "old": "  for (let i = 0; i < n; i++) if (film[i]) depths[i * 2 + 1] = NO_BED_DEPTH;",
+    "new": "",
+    "tests": [
+      "test/world/terrain/audit_waternext.test.js"
+    ]
+  },
+  {
+    "name": "AUDIT-WATER-NEXT-H2-carved-bank-shaded",
+    "file": "src/world/water/waterLevel.js",
+    "old": "      if (deep(corner) || deep(corner + 1) || deep(corner + across) || deep(corner + across + 1)) none = false;",
+    "new": "",
+    "tests": [
+      "test/world/terrain/audit_waternext.test.js"
+    ]
+  },
+  {
+    "name": "AUDIT-WATER-NEXT-H2-clip-a-film",
+    "file": "src/world/water/waterLevel.js",
+    "old": "(i) => depths[i * 2 + 1] > 0 || sea[i * 2] > 0",
+    "new": "(i) => depths[i * 2 + 1] > 0",
+    "tests": [
+      "test/world/water/watershore.test.js",
       "test/world/terrain/audit_waternext.test.js"
     ]
   }

@@ -24,6 +24,9 @@ Each is an owner's decision. A rule's name is its label in the bible.
   with `worldPixelOk`, find places with `worldPlaces`, read regions 0..70. Never MapsFile's `y * 1000 + x` or a
   0..999 bound unless it is the Bay's own data, behind `inBay`, with a `BAY-OWN:` comment. Test a case past the Bay
   as well. `test/tooling/tamrielwide.test.js` ratchets `tools/tamrielWideBaseline.json` down only.
+- **WG2**: before touching `src/world/gen2/`, the ground's seam, `public/worldgen2/` or the World Editor, read
+  `bible/03-World/World-2-Canon.md`. Gameplay fields use exact arithmetic only. A law that moves a bake re-bakes with
+  `node tools/wg2Bake.mjs all`. Publishing a region raises `GROUND_LAW` and is the owner's call.
 - **HOST-SPLIT**: the hosts do not grow. New behaviour goes in a module the host wires (`src/scenes/fishHost.js`
   is the shape). `test/scenes/hostceiling.test.js` lists the hosts and their ceilings.
 - **PLAIN-TEXT**: player text is at most 40 words a string and 25 a sentence. A bible paragraph is at most 150

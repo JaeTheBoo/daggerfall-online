@@ -101,8 +101,8 @@
   {
     "name": "COAST-LOOK-js-cut-wander-unscaled",
     "file": "src/world/terrain/groundEdge.js",
-    "old": "  if (lin + COAST_CUT_WANDER * groundEdgeWander(x, y) > COAST_CUT.line) return { cut: true, from: null };",
-    "new": "  if (lin + groundEdgeWander(x, y) > COAST_CUT.line) return { cut: true, from: null };",
+    "old": "  if (!waterAt && lin + COAST_CUT_WANDER * groundEdgeWander(x, y) > COAST_CUT.line) return { cut: true, from: null };",
+    "new": "  if (!waterAt && lin + groundEdgeWander(x, y) > COAST_CUT.line) return { cut: true, from: null };",
     "tests": [
       "test/render/coastlook.test.js"
     ]
@@ -128,8 +128,8 @@
   {
     "name": "COAST-LOOK-glsl-bilinear-corner",
     "file": "src/render/groundEdgeGlsl.js",
-    "old": "  float c = mix(mix(float(m & 1u), float((m >> 1u) & 1u), f.x), mix(float((m >> 2u) & 1u), float((m >> 3u) & 1u), f.x), f.y);",
-    "new": "  float c = mix(mix(float(m & 1u), float((m >> 2u) & 1u), f.x), mix(float((m >> 1u) & 1u), float((m >> 3u) & 1u), f.x), f.y);",
+    "old": "    : mix(mix(float(m & 1u), float((m >> 1u) & 1u), f.x), mix(float((m >> 2u) & 1u), float((m >> 3u) & 1u), f.x), f.y);",
+    "new": "    : mix(mix(float(m & 1u), float((m >> 2u) & 1u), f.x), mix(float((m >> 1u) & 1u), float((m >> 3u) & 1u), f.x), f.y);",
     "tests": [
       "test/render/coastlook.test.js"
     ]
@@ -173,8 +173,8 @@
   {
     "name": "COAST-LOOK-glsl-cut-wander-unscaled",
     "file": "src/render/groundEdgeGlsl.js",
-    "old": "  if (lin + ${f(COAST_CUT_WANDER)} * geWander(p) > ${f(COAST_CUT.line)}) return true;",
-    "new": "  if (lin + geWander(p) > ${f(COAST_CUT.line)}) return true;",
+    "old": "  if (!byShare && lin + ${f(COAST_CUT_WANDER)} * geWander(p) > ${f(COAST_CUT.line)}) return true;",
+    "new": "  if (!byShare && lin + geWander(p) > ${f(COAST_CUT.line)}) return true;",
     "tests": [
       "test/render/coastlook.test.js"
     ]
@@ -200,8 +200,8 @@
   {
     "name": "COAST-LOOK-glsl-mirror-dropped",
     "file": "src/render/groundEdgeGlsl.js",
-    "old": "  l = vec2(l.x < 0.0 ? -l.x : (l.x > 1.0 ? 2.0 - l.x : l.x), l.y < 0.0 ? -l.y : (l.y > 1.0 ? 2.0 - l.y : l.y));\n  tileUV = l; tuv = ROT[t] * l + TRANS[t]; gx = ROT[t] * dux; gy = ROT[t] * duy;",
-    "new": "  tileUV = l; tuv = ROT[t] * l + TRANS[t]; gx = ROT[t] * dux; gy = ROT[t] * duy;",
+    "old": "  l = vec2(l.x < 0.0 ? -l.x : (l.x > 1.0 ? 2.0 - l.x : l.x), l.y < 0.0 ? -l.y : (l.y > 1.0 ? 2.0 - l.y : l.y));\n  if (far) l = fract(p);",
+    "new": "  if (far) l = fract(p);",
     "tests": [
       "test/render/coastlook.test.js"
     ]
@@ -281,8 +281,8 @@
   {
     "name": "COAST-LOOK-bed-fringe-on-a-blend",
     "file": "src/render/waterBedGlsl.js",
-    "old": "if (m != 15u && k < 1.0 && !blended) {",
-    "new": "if (m != 15u && k < 1.0) {",
+    "old": "if (m != 0u && m != 15u && k < 1.0 && !blended) {",
+    "new": "if (m != 0u && m != 15u && k < 1.0) {",
     "tests": [
       "test/render/coastlook.test.js"
     ]
@@ -290,8 +290,8 @@
   {
     "name": "COAST-LOOK-sheet-wander-ungated",
     "file": "src/render/waterSurface.js",
-    "old": "    edge = smoothstep(0.5 - uShoreSoft, 0.5 + uShoreSoft, coverage(corners, f) - (geEntry(data) != 0u ? geWander(unwrapped) : 0.0));   // COAST-LOOK: a shore the ground blends on the ground's own line (the water the land's complement)",
-    "new": "    edge = smoothstep(0.5 - uShoreSoft, 0.5 + uShoreSoft, coverage(corners, f) - geWander(unwrapped));   // COAST-LOOK: a shore the ground blends on the ground's own line (the water the land's complement)",
+    "old": "    edge = smoothstep(0.5 - uShoreSoft, 0.5 + uShoreSoft, 0.5 - 0.5 * cut - (geEntry(data) != 0u ? geWander(unwrapped) : 0.0));",
+    "new": "    edge = smoothstep(0.5 - uShoreSoft, 0.5 + uShoreSoft, 0.5 - 0.5 * cut - geWander(unwrapped));",
     "tests": [
       "test/render/coastlook.test.js"
     ]
@@ -299,8 +299,9 @@
   {
     "name": "COAST-LOOK-sheet-wander-sign",
     "file": "src/render/waterSurface.js",
-    "old": "    edge = smoothstep(0.5 - uShoreSoft, 0.5 + uShoreSoft, coverage(corners, f) - (geEntry(data) != 0u ? geWander(unwrapped) : 0.0));   // COAST-LOOK: a shore the ground blends on the ground's own line (the water the land's complement)",
-    "new": "    edge = smoothstep(0.5 - uShoreSoft, 0.5 + uShoreSoft, coverage(corners, f) + (geEntry(data) != 0u ? geWander(unwrapped) : 0.0));   // COAST-LOOK: a shore the ground blends on the ground's own line (the water the land's complement)",
+    "old": "    edge = smoothstep(0.5 - uShoreSoft, 0.5 + uShoreSoft, 0.5 - 0.5 * cut - (geEntry(data) != 0u ? geWander(unwrapped) : 0.0));",
+    "new": "    edge = smoothstep(0.5 - uShoreSoft, 0.5 + uShoreSoft, 0.5 - 0.5 * cut + (geEntry(data) != 0u ? geWander(unwrapped) : 0.0));",
+    "note": "WATER-LEVEL (PIN MOVED): re-aimed by content - the sheet's shore is its cut field's coverage less the wander.",
     "tests": [
       "test/render/coastlook.test.js"
     ]
@@ -382,6 +383,107 @@
     "file": "src/world/deepWater/deepWaterCap.js",
     "old": "        for (let dx = -1; dx <= 1; dx++)",
     "new": "        for (let dx = 0; dx <= 1; dx++)",
+    "tests": [
+      "test/render/coastlook.test.js"
+    ]
+  },
+  {
+    "name": "COAST-LOOK-water-js-unread",
+    "file": "src/world/terrain/groundEdge.js",
+    "old": "    waterAt &&\n    share + COAST_CUT_WANDER",
+    "new": "    false &&\n    share + COAST_CUT_WANDER",
+    "tests": [
+      "test/render/coastlook.test.js",
+      "test/world/water/watershore.test.js"
+    ]
+  },
+  {
+    "name": "COAST-LOOK-share-glsl-unread",
+    "file": "src/render/groundEdgeGlsl.js",
+    "old": "  bool byShare = uShoreOn == 1;   // with the water's fields the line is the clip's smoothed share's, under the whole sea",
+    "new": "  bool byShare = false;   // with the water's fields the line is the clip's smoothed share's, under the whole sea",
+    "tests": [
+      "test/render/coastlook.test.js"
+    ]
+  },
+  {
+    "name": "COAST-LOOK-far-ring-glsl",
+    "file": "src/render/groundEdgeGlsl.js",
+    "old": "      if (max(abs(dx), abs(dy)) < 2) continue;",
+    "new": "      if (max(abs(dx), abs(dy)) < 1) continue;",
+    "tests": [
+      "test/render/coastlook.test.js"
+    ]
+  },
+  {
+    "name": "COAST-LOOK-far-place-glsl",
+    "file": "src/render/groundEdgeGlsl.js",
+    "old": "  if (far) l = fract(p);\n  tileUV = l; tuv = ROT[t] * l + TRANS[t]; gx = ROT[t] * dux; gy = ROT[t] * duy;",
+    "new": "  tileUV = l; tuv = ROT[t] * l + TRANS[t]; gx = ROT[t] * dux; gy = ROT[t] * duy;",
+    "tests": [
+      "test/render/coastlook.test.js"
+    ]
+  },
+  {
+    "name": "COAST-LOOK-far-ring-js",
+    "file": "src/world/terrain/groundEdge.js",
+    "old": "      if (Math.max(Math.abs(dx), Math.abs(dy)) < 2 || cutAt(tileX + dx, tileY + dy)) continue;",
+    "new": "      if (Math.max(Math.abs(dx), Math.abs(dy)) < 1 || cutAt(tileX + dx, tileY + dy)) continue;",
+    "tests": [
+      "test/render/coastlook.test.js"
+    ]
+  },
+  {
+    "name": "COAST-LOOK-deep-shallow",
+    "file": "src/world/terrain/groundEdge.js",
+    "old": "  deep: -0.7,",
+    "new": "  deep: -0.2,",
+    "tests": [
+      "test/render/coastlook.test.js"
+    ]
+  },
+  {
+    "name": "COAST-LOOK-rise-js-unread",
+    "file": "src/world/terrain/groundEdge.js",
+    "old": "    sea < COAST_CUT.deep &&\n    rise < COAST_CUT.calm\n",
+    "new": "    sea < COAST_CUT.deep\n",
+    "tests": [
+      "test/render/coastlook.test.js"
+    ]
+  },
+  {
+    "name": "COAST-LOOK-rise-glsl-unread",
+    "file": "src/render/groundEdgeGlsl.js",
+    "old": "  if (byShare && sea.z + ${f(COAST_CUT_WANDER)} * geWander(p) > ${f(COAST_CUT.share)} && sea.x < ${f(COAST_CUT.deep)} && sea.y < ${f(COAST_CUT.calm)}) return true;",
+    "new": "  if (byShare && sea.z + ${f(COAST_CUT_WANDER)} * geWander(p) > ${f(COAST_CUT.share)} && sea.x < ${f(COAST_CUT.deep)}) return true;",
+    "tests": [
+      "test/render/coastlook.test.js"
+    ]
+  },
+  {
+    "name": "COAST-LOOK-share-js-ignored",
+    "file": "src/world/terrain/groundEdge.js",
+    "old": "    share + COAST_CUT_WANDER * groundEdgeWander(x, y) > COAST_CUT.share &&\n",
+    "new": "",
+    "tests": [
+      "test/render/coastlook.test.js",
+      "test/world/water/watershore.test.js"
+    ]
+  },
+  {
+    "name": "COAST-LOOK-share-glsl-ignored",
+    "file": "src/render/groundEdgeGlsl.js",
+    "old": "  if (byShare && sea.z + ${f(COAST_CUT_WANDER)} * geWander(p) > ${f(COAST_CUT.share)} && sea.x < ${f(COAST_CUT.deep)} && sea.y < ${f(COAST_CUT.calm)}) return true;",
+    "new": "  if (byShare && sea.x < ${f(COAST_CUT.deep)} && sea.y < ${f(COAST_CUT.calm)}) return true;",
+    "tests": [
+      "test/render/coastlook.test.js"
+    ]
+  },
+  {
+    "name": "COAST-LOOK-share-glsl-channel",
+    "file": "src/render/groundEdgeGlsl.js",
+    "old": "  return vec3(s.r * 2.0 - 1.0, s.a * ${f(RISE_MAX)}, s.b);",
+    "new": "  return vec3(s.r * 2.0 - 1.0, s.a * ${f(RISE_MAX)}, s.g);",
     "tests": [
       "test/render/coastlook.test.js"
     ]
