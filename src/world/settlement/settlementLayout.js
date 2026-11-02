@@ -57,6 +57,10 @@ export const TAU = Math.PI * 2;
 export const cm = (/** @type {number} */ x) => Math.round(x * 100) / 100;
 export const clampWithin = (/** @type {number} */ x, /** @type {number} */ lo, /** @type {number} */ hi) => Math.max(lo, Math.min(hi, x));
 export const compassBearing = (/** @type {number} */ e, /** @type {number} */ n) => datan2(e, n);
+/** A bearing a turn back, itself and a turn on: each place a span that crosses north may meet it. */
+const windings = (/** @type {number} */ bearing) => [bearing - TAU, bearing, bearing + TAU];
+/** A span's end as an angle past its start: a turn on where the span crosses north. */
+const unwound = (/** @type {number} */ from, /** @type {number} */ to) => (to < from ? to + TAU : to);
 
 /** The polar frame every layout is cut in: u an angle clockwise from north, v a distance from its centre. */
 export function polarFrame(c) {
@@ -338,8 +342,8 @@ export function layoutSettlement(input, env) {
   // a core's first band paved in to the core's edge: the street round the town stands at its sector's level
   const apron = (/** @type {any} */ cell) => {
     const half = /** @type {NonNullable<typeof core>} */ (core).half, outer = cell.poly.slice(0, cell.poly.length / 2), [first, last] = [compassBearing(outer[0][0] - frame.c[0], outer[0][1] - frame.c[1]), compassBearing(outer.at(-1)[0] - frame.c[0], outer.at(-1)[1] - frame.c[1])];
-    const end = last < first ? last + TAU : last, corner = datan2(half[0], half[1]), corners = [];
-    for (const bend of [corner, TAU / 2 - corner, TAU / 2 + corner, TAU - corner]) for (const turn of [-TAU, 0, TAU]) if (bend + turn > first && bend + turn < end) corners.push(bend + turn);
+    const end = unwound(first, last), corner = datan2(half[0], half[1]), corners = [];
+    for (const bend of [corner, TAU / 2 - corner, TAU / 2 + corner, TAU - corner]) for (const at of windings(bend)) if (at > first && at < end) corners.push(at);
     const edge = (/** @type {number} */ bearing) => frame.toW(bearing, rectEdge(half, bearing));
     return [...outer, edge(end), ...corners.sort((x, y) => y - x).map(edge), edge(first)];
   };

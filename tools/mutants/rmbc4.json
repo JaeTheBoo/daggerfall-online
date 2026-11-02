@@ -1061,8 +1061,8 @@
   {
     "name": "APRON-corner-missed",
     "file": "src/world/settlement/settlementLayout.js",
-    "old": "for (const turn of [-TAU, 0, TAU]) if (bend + turn > first && bend + turn < end) corners.push(bend + turn);",
-    "new": "for (const turn of [0]) if (bend + turn > first && bend + turn < end) corners.push(bend + turn);",
+    "old": "const windings = (/** @type {number} */ bearing) => [bearing - TAU, bearing, bearing + TAU];",
+    "new": "const windings = (/** @type {number} */ bearing) => [bearing];",
     "tests": [
       "test/world/settlement/rmbc6_organic.test.js"
     ]
