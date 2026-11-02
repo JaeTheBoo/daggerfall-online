@@ -5,7 +5,7 @@
 // (tools/mutants/rmbc6.json).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { coreEdge, rectEdge, roadReach, layoutSettlement, TAU } from '../../../src/world/settlement/settlementLayout.js';
+import { coreEdge, rectEdge, roadReach, layoutSettlement, yardTrees, TAU } from '../../../src/world/settlement/settlementLayout.js';
 import { onRoad, dressSettlement } from '../../../src/world/settlement/settlementGen.js';
 import { townGrowthJob, standTownGrowth, roadsOut, growthInput, growthBlocked } from '../../../src/world/settlement/townGrowth.js';
 import { validateSettlement } from '../../../src/world/settlement/settlementContract.js';
@@ -247,4 +247,15 @@ test('ORGANIC a grown town\'s first band is paved in to its core\'s edge, the st
     const rise = Math.abs(plan.pads.find((p) => p.id === l.to).y);
     assert.ok(rise <= 0.75 * (g.input.core.clear - 0.5) + 1e-6, `${l.id}: ${rise} m, a flight its street holds`);
   }
+});
+
+test('ORGANIC a yard tree never stands on a way, whatever ways a layout hands the dressing: one laid across a tree takes that tree and no other (mutant: the ways)', () => {
+  const input = { place: 9, origin: { px: 1000, py: 200, east: 0, north: 0 }, seed: 1, archetype: 'oasis', style: 'IliacBay', site: { east: 400, north: 400, radius: 90 }, params: { sectors: 12 }, env: { heightAt: () => 50 } };
+  const layout = layoutSettlement(input, input.env), trees = yardTrees(input, layout);
+  assert.ok(trees.length > 3, 'the oasis stands yard trees');
+  const tree = trees[1], way = { a: [tree.at[0] - 4, tree.at[1]], b: [tree.at[0] + 4, tree.at[1]], width: 2 };
+  const near = trees.filter((t) => distance(t.at, way.a, way.b) < way.width / 2 + 1).map((t) => t.id);
+  const kept = yardTrees(input, { ...layout, links: [...layout.links, way] }).map((t) => t.id);
+  assert.ok(!kept.includes(tree.id), 'the tree the way crosses is not stood');
+  assert.deepEqual(kept, trees.map((t) => t.id).filter((id) => !near.includes(id)), 'every other tree stands as it stood');
 });

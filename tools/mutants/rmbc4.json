@@ -815,7 +815,9 @@
     "tests": [
       "test/world/settlement/rmbc4_stand.test.js",
       "test/world/settlement/rmbc6_growth.test.js"
-    ]
+    ],
+    "equivalent": true,
+    "why": "Unset, the host keeps the old entry after a same-plan swap: each frame then calls restand, but its alikeOf cache answers without reading a layout, the stale plan is alike to the live one so a third plan is judged the same, and no stand is spent. Only the old entry's object is held a while; no test reads that."
   },
   {
     "name": "HOST-yards-kept",
