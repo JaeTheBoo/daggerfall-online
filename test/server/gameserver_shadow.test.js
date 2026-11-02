@@ -206,7 +206,8 @@ test('client host: off without ?gs; with it, a hello per dungeon room, batches o
   sock.onopen();
   assert.deepEqual([sock.sent[0].t, sock.sent[0].room, sock.sent[0].stats.speed], ['hello', DUNGEON, 50]);
   sock.onmessage({ data: JSON.stringify({ t: 'welcome', walls: false }) });
-  assert.match(lines[0], /gs_place/);
+  assert.match(lines[0], /\[gs\] on: .*ws:\/\/gs:8790\/play/, 'the flag says it took');
+  assert.match(lines.at(-1), /gs_place/);
   assert.deepEqual(sock.sent[1], { t: 'act', a: doors }, 'the level door state goes up on the welcome');
   session.sendAct({ k: 'loc', a: [{ key: 'act:0:7', state: 'reverse' }] });
   assert.equal(relayed.length, 1, 'the relay still hears the change');

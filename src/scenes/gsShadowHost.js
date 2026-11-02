@@ -47,7 +47,9 @@ export function createGsShadowHost(motor, session, modes = null, { mint = (room)
   let frames = [];
   let free = false;
   let anchor = true;
+  let failed = false;
   const mirrored = new WeakSet();
+  log(`[gs] on: dungeons and buildings shadow on ${playUrl}`);
 
   /** Door and platform records up to the server, as many frames as they need. */
   const sendActs = (records) => {
@@ -71,10 +73,11 @@ export function createGsShadowHost(motor, session, modes = null, { mint = (room)
     ws = null;
     open = false;
     wsRoom = room;
-    if (!room || !isWorldRoom(room)) return;
+    if (!room) return;
+    if (!isWorldRoom(room)) return log(`[gs] ${room} is not a dungeon or a building: nothing to shadow`);
     Promise.resolve(mint(room)).then((tok) => {
       if (wsRoom !== room) return;
-      if (!tok) return log('[gs] no identity token - sign in to shadow movement on the game server');
+      if (!tok) return log(`[gs] no identity token (${session()?.mintToken?.lastWhy ?? 'not signed in'}) - sign in to shadow movement`);
       const sock = new WebSocketImpl(playUrl);
       ws = sock;
       const stats = motor.stats;
@@ -84,18 +87,22 @@ export function createGsShadowHost(motor, session, modes = null, { mint = (room)
         if (frame.t === 'welcome') {
           open = true;
           anchor = true;
+          failed = false;
           sendActs(liveActions(modes)?.collectSaveData());
           log(`[gs] shadowing ${room}${frame.walls ? '' : ' - the server has no walls for it: run gs_place'}`);
         } else if (frame.t === 'flag') log(`[gs] flagged: ${frame.why} ${frame.metres} m at ${frame.at.join(', ')}`);
       };
-      sock.onclose = () => {
+      sock.onclose = (e) => {
         if (ws !== sock) return;
+        // Once a streak: a server that is down would say so every retry.
+        if (!failed) log(`[gs] ${open ? 'lost' : 'could not join'} ${playUrl} (close ${e?.code ?? '?'}${e?.reason ? ` ${e.reason}` : ''}) - retrying`);
+        failed = true;
         ws = null;
         open = false;
         wsRoom = null;
         retryAt = now() + RETRY_MS;
       };
-    }, () => {});
+    }, (err) => log(`[gs] the token mint failed: ${err?.message ?? err}`));
   };
 
   const pump = () => {
