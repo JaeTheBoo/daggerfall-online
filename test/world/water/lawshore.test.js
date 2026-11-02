@@ -70,10 +70,10 @@ test('LAW-SHORE a lake on a bank flat at its level is drawn to its own ring: the
   for (let z = 15; z <= 17; z++) for (let x = 14; x <= 16; x++) assert.ok(field(fs, x + 0.5, z + 0.5) > 2 * SHORE_SOFTNESS, `the ford's tile (${x}, ${z}) dry (${field(fs, x + 0.5, z + 0.5).toFixed(3)})`);
 });
 
-test('LAW-SHORE World 2.0: a region\'s shore distance - a river\'s from its channel\'s edge, a lake\'s over its ground\'s slope - is under 0 exactly where its water is, and a metre inside a lake\'s shore reads a metre or so (the ground\'s own curve); the stream\'s source reads it where the region holds the ground, and none on the Bay (mutants: the channel\'s half; the slope unread)', () => {
+test('LAW-SHORE World 2.0: a region\'s shore distance - a river\'s from its channel\'s edge, a lake\'s over its ground\'s slope, the nearer where both are - is under 0 exactly where its water is, a river\'s mouth into a lake too, and a metre inside a lake\'s shore reads a metre or so (the ground\'s own curve); the stream\'s source reads it where the region holds the ground, and none on the Bay (mutants: the channel\'s half; the slope unread)', () => {
   const fit = worldManifest().fit;
   setTamrielFit(fit);
-  let river = 0, agree = 0, seen = 0, shoreChecked = 0, hold = null;
+  let river = 0, agree = 0, seen = 0, shoreChecked = 0, hold = null, mouths = 0;
   try {
     for (const id of ['blackmarsh-test', 'hammerfell-test']) {
       const bytes = readBake(`${BAKE_DIR}/${id}.wg2.gz`), R = decodeBake(bytes).header.rect;
@@ -91,7 +91,12 @@ test('LAW-SHORE World 2.0: a region\'s shore distance - a river\'s from its chan
               const w = r.waterAt(x, y);
               if ((d < 0) === !!w) agree++;
               const c = r.channel(x, y);
-              if (c) { assert.equal(d, c.d - c.half, 'a river\'s: from its channel\'s edge'); river++; continue; }
+              if (c) {
+                assert.ok(d <= c.d - c.half, 'a river\'s: no further than its channel\'s edge');
+                if (w?.kind === 'lake') { assert.ok(d < 0, `${id}: the lake a river runs into is water (${d.toFixed(2)} m)`); mouths++; }
+                river++;
+                continue;
+              }
               if (w?.kind !== 'lake' || shoreChecked >= 20 || !(r.slopeAt(x, y) > 0.03)) continue;
               // walk up the slope to the shore: a metre back inside it reads about a metre
               const e = 0.5 / 819.2, gx = r.heightAt(x + e, y) - r.heightAt(x - e, y), gy = r.heightAt(x, y + e) - r.heightAt(x, y - e), gl = Math.hypot(gx, gy);
@@ -115,7 +120,8 @@ test('LAW-SHORE World 2.0: a region\'s shore distance - a river\'s from its chan
     }
   } finally { gen2Install([], fit); }
   assert.ok(seen > 200 && river > 20, `the regions' waters read (${seen}, rivers ${river})`);
-  assert.ok(agree / seen > 0.97, `under 0 where its water is (${agree} of ${seen})`);
+  assert.equal(agree, seen, `under 0 exactly where its water is (${agree} of ${seen})`);
+  assert.ok(mouths > 0, 'a river\'s mouth into a lake read');
   assert.ok(shoreChecked > 3, `lake shores read (${shoreChecked})`);
   assert.ok(hold, 'a pixel of a region with water near');
   assert.equal(streamShoreAt(207, 213), null, 'the Bay\'s own water is its tiles\'');

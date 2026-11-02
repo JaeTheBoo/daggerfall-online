@@ -514,5 +514,25 @@
     "tests": [
       "test/world/gen2/wg2_seam.test.js"
     ]
+  },
+  {
+    "name": "WG2SHORE-river-bank-first",
+    "file": "src/world/gen2/regionSampler.js",
+    "old": "      if (course) take(course.d - course.half);",
+    "new": "      if (course) return course.d - course.half;",
+    "tests": [
+      "test/world/water/lawshore.test.js"
+    ]
+  },
+  {
+    "name": "WG2SHORE-lake-after-pool",
+    "file": "src/world/gen2/regionSampler.js",
+    "old": "      if (pool) take((api.heightAt(x, y) - pool.p.level) / Math.max(api.slopeAt(x, y), SHORE_SLOPE_MIN));",
+    "new": "      if (pool) return (api.heightAt(x, y) - pool.p.level) / Math.max(api.slopeAt(x, y), SHORE_SLOPE_MIN);",
+    "tests": [
+      "test/world/water/lawshore.test.js"
+    ],
+    "equivalent": true,
+    "why": "no shipped region has a spring's pool inside a lake's cells, so a pool read before the lake moves no sample; the union's least edge is pinned by the river's mouth (WG2SHORE-river-bank-first)"
   }
 ]

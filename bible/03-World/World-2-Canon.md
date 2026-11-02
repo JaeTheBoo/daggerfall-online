@@ -96,8 +96,9 @@ cells: a lake's shore is where the ground meets its level, and a dune field fade
 shore at a cell's edge (`regionSampler.js` `waterAt`).
 
 The drawn water ends on that same line: `shoreDistance` is a point's metres from the water's edge (a channel's half
-width; a lake's or a spring's ground under its level over the slope), and the sheet's shore takes it in place of the
-tiles (`world/water/streamLevels.js` `streamShoreAt`). It is drawn only: no bake, no ground and no `GROUND_LAW` move.
+width; a lake's or a spring's ground under its level over the slope), the nearest where a river runs into a lake, and
+the sheet's shore takes it in place of the tiles (`world/water/streamLevels.js` `streamShoreAt`). It is under 0
+exactly where `waterAt` finds water. It is drawn only: no bake, no ground and no `GROUND_LAW` move.
 
 Inside a closed hollow the water runs down the real ground to its floor, and the lake is one node of the network
 (`hydrology.js` `basinNet`, Kahn's order): no river crosses the flood's flat in a straight line. A flat the geology

@@ -20,8 +20,8 @@
   {
     "name": "LAW-SHORE-region-channel-half",
     "file": "src/world/gen2/regionSampler.js",
-    "old": "      if (course) return course.d - course.half;",
-    "new": "      if (course) return course.d;",
+    "old": "      if (course) take(course.d - course.half);",
+    "new": "      if (course) take(course.d);",
     "tests": [
       "test/world/water/lawshore.test.js"
     ]
@@ -29,8 +29,8 @@
   {
     "name": "LAW-SHORE-region-slope-unread",
     "file": "src/world/gen2/regionSampler.js",
-    "old": "        const away = (api.heightAt(x, y) - found.level) / Math.max(api.slopeAt(x, y), SHORE_SLOPE_MIN);",
-    "new": "        const away = api.heightAt(x, y) - found.level;",
+    "old": "        take((api.heightAt(x, y) - found.level) / Math.max(api.slopeAt(x, y), SHORE_SLOPE_MIN));",
+    "new": "        take(api.heightAt(x, y) - found.level);",
     "tests": [
       "test/world/water/lawshore.test.js"
     ]

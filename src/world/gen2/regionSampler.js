@@ -157,17 +157,19 @@ export function regionSampler(bake, o = {}) {
     /** How far a world point lies from the edge of the open water about it, metres - under 0 in it - within a river's
      *  banks or a lake's four cells, else NaN: a lake's by its ground's height under the level over the slope. */
     shoreDistance(x, y) {
-      const course = channel(x, y);
-      if (course) return course.d - course.half;
-      const pool = poolAt(x, y);
-      if (pool) return (api.heightAt(x, y) - pool.p.level) / Math.max(api.slopeAt(x, y), SHORE_SLOPE_MIN);
-      const i = Math.floor((x - lake.x0) * lake.res - 0.5), j = Math.floor((y - lake.y0) * lake.res - 0.5);
+      // the water about it is a channel's, a pool's and a lake's together (waterAt): its shore the nearest of their
+      // edges, so a river's bank never calls the lake it runs into dry
       let best = NaN;
+      const take = (/** @type {number} */ edge) => { if (!(edge >= best)) best = edge; };
+      const course = channel(x, y);
+      if (course) take(course.d - course.half);
+      const pool = poolAt(x, y);
+      if (pool) take((api.heightAt(x, y) - pool.p.level) / Math.max(api.slopeAt(x, y), SHORE_SLOPE_MIN));
+      const i = Math.floor((x - lake.x0) * lake.res - 0.5), j = Math.floor((y - lake.y0) * lake.res - 0.5);
       for (let cell = 0; cell < 4; cell++) {
         const id = lake.get(i + (cell & 1), j + (cell >> 1)), found = id ? header.lakes[id - 1] : null;
         if (!found || found.kind === 'playa') continue;
-        const away = (api.heightAt(x, y) - found.level) / Math.max(api.slopeAt(x, y), SHORE_SLOPE_MIN);
-        if (!(away >= best)) best = away;
+        take((api.heightAt(x, y) - found.level) / Math.max(api.slopeAt(x, y), SHORE_SLOPE_MIN));
       }
       return best;
     },
