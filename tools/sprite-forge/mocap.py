@@ -112,44 +112,82 @@ def cmu_frames(asf, amc):
     return out
 
 
-# Mixamo's bones (and most FBX humanoids) whose heads are the landmarks; the tips stand in where no child names them
-MIXAMO = {'pelvis': 'Hips', 'spine': 'Spine1', 'chest': 'Spine2', 'neck': 'Neck', 'head': 'Head',
-          **{f'{n}_{s}': f'{side}{b}' for s, side in (('L', 'Left'), ('R', 'Right')) for n, b in (
-              ('hip', 'UpLeg'), ('knee', 'Leg'), ('ankle', 'Foot'), ('toe', 'ToeBase'), ('shoulder', 'Arm'),
-              ('elbow', 'ForeArm'), ('wrist', 'Hand'), ('hand', 'HandMiddle1'), ('thumb', 'HandThumb2'))}}
+# Humanoid rigs by their bone names: the bone whose head each landmark is ('head_top' is the head bone's tip, or the
+# named end bone). Mixamo's (FBX), Rigify's deform bones and the Unreal mannequin's (Quaternius's libraries, glTF).
+def _rig(trunk, limb, top=None):
+    out = dict(trunk)
+    for s, side in (('L', 0), ('R', 1)):
+        for n, names in limb.items():
+            out[f'{n}_{s}'] = names[side]
+    out['head_top'] = top
+    return out
 
 
-def armature_frames(path, frames):
-    """The landmarks of an FBX or BVH armature at `frames`, read through Blender: a bone's head, or the head's tip."""
+RIGS = {
+    'mixamo': _rig({'pelvis': 'Hips', 'spine': 'Spine1', 'chest': 'Spine2', 'neck': 'Neck', 'head': 'Head'},
+                   {n: (f'Left{b}', f'Right{b}') for n, b in (
+                       ('hip', 'UpLeg'), ('knee', 'Leg'), ('ankle', 'Foot'), ('toe', 'ToeBase'), ('shoulder', 'Arm'),
+                       ('elbow', 'ForeArm'), ('wrist', 'Hand'), ('hand', 'HandMiddle1'), ('thumb', 'HandThumb2'))},
+                   top='HeadTop_End'),
+    'rigify': _rig({'pelvis': 'DEF-hips', 'spine': 'DEF-spine.002', 'chest': 'DEF-spine.003', 'neck': 'DEF-neck',
+                    'head': 'DEF-head'},
+                   {n: (f'DEF-{b}.L', f'DEF-{b}.R') for n, b in (
+                       ('hip', 'thigh'), ('knee', 'shin'), ('ankle', 'foot'), ('toe', 'toe'), ('shoulder', 'upper_arm'),
+                       ('elbow', 'forearm'), ('wrist', 'hand'), ('hand', 'f_middle.01'), ('thumb', 'thumb.02'))}),
+    'unreal': _rig({'pelvis': 'pelvis', 'spine': 'spine_02', 'chest': 'spine_03', 'neck': 'neck_01', 'head': 'Head'},
+                   {n: (f'{b}_l', f'{b}_r') for n, b in (
+                       ('hip', 'thigh'), ('knee', 'calf'), ('ankle', 'foot'), ('toe', 'ball'), ('shoulder', 'upperarm'),
+                       ('elbow', 'lowerarm'), ('wrist', 'hand'), ('hand', 'middle_01'), ('thumb', 'thumb_02'))}),
+}
+
+
+def armature_frames(path, frames, clip=''):
+    """The landmarks of an FBX, BVH or glTF armature at `frames` (or, with `frames` None, every frame of the clip),
+    read through Blender. A file of many clips (a glTF library) plays the one named `clip`."""
     import bpy
     import addon_utils   # Blender's own, importable once bpy is
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    if path.lower().endswith('.bvh'):
+    ext = os.path.splitext(path)[1].lower()
+    if ext == '.bvh':
         addon_utils.enable('io_anim_bvh', default_set=True)
         bpy.ops.import_anim.bvh(filepath=path)
+    elif ext in ('.glb', '.gltf'):
+        addon_utils.enable('io_scene_gltf2', default_set=True)
+        bpy.ops.import_scene.gltf(filepath=path)
     else:
         addon_utils.enable('io_scene_fbx', default_set=True)
         bpy.ops.import_scene.fbx(filepath=path, automatic_bone_orientation=True)
     arm = next(ob for ob in bpy.context.scene.objects if ob.type == 'ARMATURE')
-
-    def bone(name):
-        for b in arm.pose.bones:
-            if b.name.split(':')[-1] == name:
-                return b
-        return None
+    names = {b.name.split(':')[-1]: b for b in arm.pose.bones}
+    rig = next((r for r in RIGS.values() if r['pelvis'] in names and r['hip_L'] in names), None)
+    if rig is None:
+        raise SystemExit(f'{path}: no known rig among its bones ({", ".join(list(names)[:12])}, ...)')
+    if clip:
+        act = bpy.data.actions.get(clip)
+        if act is None:
+            raise SystemExit(f'{path}: no clip {clip!r}; it has {", ".join(sorted(a.name for a in bpy.data.actions))}')
+        arm.animation_data_create()
+        arm.animation_data.action = act
+        if getattr(act, 'slots', None) and not arm.animation_data.action_slot:
+            arm.animation_data.action_slot = act.slots[0]
+        for track in arm.animation_data.nla_tracks:   # an importer stashes every clip there; none may blend in
+            track.mute = True
+    if frames is None:
+        act = arm.animation_data.action if arm.animation_data else None
+        lo, hi = (int(act.frame_range[0]), int(act.frame_range[1])) if act else (1, 1)
+        frames = list(range(lo, hi + 1))
     out = []
     for f in frames:
         bpy.context.scene.frame_set(f)
         pts = {}
-        for k, name in MIXAMO.items():
-            b = bone(name)
-            if b is not None:
-                pts[k] = np.array((arm.matrix_world @ b.head)[:])
-        top = bone('HeadTop_End')   # Mixamo's; else the head bone's tip, which the importer may lengthen
-        pts['head_top'] = np.array((arm.matrix_world @ (top.head if top else bone('Head').tail))[:])
+        for k, name in rig.items():
+            if name and name in names:
+                pts[k] = np.array((arm.matrix_world @ names[name].head)[:])
+        top = names.get(rig['head_top']) if rig['head_top'] else None   # else the head's tip, which an importer may set
+        pts['head_top'] = np.array((arm.matrix_world @ (top.head if top else names[rig['head']].tail))[:])
         for s in 'LR':   # a rig without fingers: the hand bone's tip is the hand
             if f'hand_{s}' not in pts:
-                pts[f'hand_{s}'] = np.array((arm.matrix_world @ bone(MIXAMO[f'wrist_{s}']).tail)[:])
+                pts[f'hand_{s}'] = np.array((arm.matrix_world @ names[rig[f'wrist_{s}']].tail)[:])
             pts.setdefault(f'thumb_{s}', pts[f'hand_{s}'])
         out.append(pts)
     return out
@@ -248,14 +286,15 @@ def retarget(pts, yaw=0.0):
 
 # ---- seeing it ----
 
-def stick(pts, w=120, h=150, side=False):
-    """The captured frame as lines, seen from the front (the sprites' view 0) or from its right (`side`)."""
+def stick(pts, w=120, h=150, side=False, k=None):
+    """The captured frame as lines, seen from the front (the sprites' view 0) or from its right (`side`), its lowest
+    point on the ground, `k` pixels a unit (by default, its height filling the picture)."""
     from PIL import Image, ImageDraw
     img = Image.new('RGBA', (w, h), (40, 40, 40, 255))
     d = ImageDraw.Draw(img)
     lo = min(p[2] for p in pts.values())
     hi = max(p[2] for p in pts.values())
-    k = (h - 10) / max(hi - lo, 1e-6)
+    k = k or (h - 10) / max(hi - lo, 1e-6)
 
     def at(n):
         p = pts[n]
@@ -276,23 +315,25 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--asf', default='')
     ap.add_argument('--amc', default='')
-    ap.add_argument('--fbx', default='', help='an FBX or BVH armature (Mixamo: "Without Skin")')
+    ap.add_argument('--fbx', default='', help='an FBX, BVH or glTF armature (Mixamo: "Without Skin")')
+    ap.add_argument('--clip', default='', help="the clip to play from a file of many (a glTF library's)")
     ap.add_argument('--frames', default='1',
-                    help='frame numbers, comma-separated, or a run "first-last:step" (AMC frames count from 1)')
+                    help='frame numbers, comma-separated, a run "first-last:step" (AMC frames count from 1), '
+                         'or "all": every frame of a clip')
     ap.add_argument('--views', default='0,1,2', help="the sprites' views to render (0 front .. 4 back)")
     ap.add_argument('--out', required=True, help='a contact sheet (PNG), a row a frame; or a .gif, the frames played')
     ap.add_argument('--ms', type=int, default=50, help="with a .gif, each frame's time")
     args = ap.parse_args(sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:])
-    frames = []
-    for part in args.frames.split(','):
+    frames = [] if args.frames != 'all' else None
+    for part in (args.frames.split(',') if frames is not None else []):
         run, _, step = part.partition(':')
         first, _, last = run.partition('-')
         frames += list(range(int(first), int(last or first) + 1, int(step or 1)))
     if args.amc:
         every = cmu_frames(args.asf, args.amc)
-        caught = [every[min(f, len(every)) - 1] for f in frames]
+        caught = every[::2] if frames is None else [every[min(f, len(every)) - 1] for f in frames]
     else:
-        caught = armature_frames(args.fbx, frames)
+        caught = armature_frames(args.fbx, frames, args.clip)
     gif = args.out.lower().endswith('.gif')
     turn = heading(caught[0]) if gif else None
     caught = [face_front(p, turn) for p in caught]
@@ -359,7 +400,8 @@ def play(caught, views, out, ms):
         bs = [p.getbbox() for p in pics if p.getbbox()]
         boxes[v] = (min(b[0] for b in bs) - 4, min(b[1] for b in bs) - 4, max(b[2] for b in bs) + 4, max(b[3] for b in bs) + 4)
     h = max(b[3] - b[1] for b in boxes.values())
-    sticks = [stick(p, w=110, h=h) for p in caught]
+    tall = max(max(p[2] for p in f.values()) - min(p[2] for p in f.values()) for f in caught)
+    sticks = [stick(p, w=110, h=h, k=(h - 10) / tall) for p in caught]   # one scale for the clip
     frames = []
     for i in range(len(caught)):
         cells = [sticks[i]]

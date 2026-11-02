@@ -37,7 +37,8 @@ Knight enemies wear.
   each metre of draw (`bow_flex`), so the tips come back and in. Daggerfall's drawn bow is bent deep: its tips sit
   0.35 to 0.48 m behind the grip.
 - **Motion capture.** `tools/sprite-forge/mocap.py` puts a captured motion on the forge's body. It reads CMU's
-  ASF/AMC files, or an FBX or BVH armature such as Mixamo's. Each trunk and leg joint turns until its bone points as
+  ASF/AMC files, or an FBX, BVH or glTF armature with Mixamo's, Rigify's or the Unreal mannequin's bone names. A file
+  of many clips, such as Quaternius's CC0 Universal Animation Library, plays the one `--clip` names. Each trunk and leg joint turns until its bone points as
   the captured bone does, and each arm is solved to the captured wrist (`solve_arm`). Only the bones' directions are
   carried, never their lengths, so the forge keeps its own proportions. It renders the bare body from the sprites'
   views beside the captured skeleton, a row a frame.
@@ -103,8 +104,8 @@ leaves the axe head unpinned: records 0, 3, 4, 12, 15 and 19 fit better so.
 
 - The forge's sprites are the game's own. They are rendered from the forge's models, never traced or repainted from
   a record. The reference outlines and colours that fit and place the body never enter the repo; only joint angles
-  and places do (Port-Doctrine). Motion captures (CMU's, Mixamo's) stay outside it too: neither may be passed on
-  as files.
+  and places do (Port-Doctrine). Motion captures stay outside it too: CMU's and Mixamo's may not be passed on as
+  files.
 - They match Daggerfall's class sprites as closely as the forge can: the same records, frames, canvases, views,
   poses, gear and palette (Mac).
 - The palette is the player's own, laid on as each picture is decoded (DF-Art).
