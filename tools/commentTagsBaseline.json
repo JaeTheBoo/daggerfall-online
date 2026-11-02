@@ -4785,7 +4785,7 @@
  "test/scenes/hitflash1.test.js": 3,
  "test/scenes/holddoor.test.js": 5,
  "test/scenes/homeyard.test.js": 12,
- "test/scenes/hostceiling.test.js": 15,
+ "test/scenes/hostceiling.test.js": 14,
  "test/scenes/hostdeps.test.js": 1,
  "test/scenes/hotfix1003f_session_button.test.js": 1,
  "test/scenes/huntersmark2_wire.test.js": 2,
