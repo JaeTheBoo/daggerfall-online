@@ -121,8 +121,8 @@
   {
     "name": "TS1-quickload-row-in-scene-frame",
     "file": "src/scenes/world.js",
-    "old": "const restandNative = (nx, nz, y) => { const [x, z] = state.localFromWorld(nx, nz); return restandHeight(y, x, z, was, extras.groundFrame); };",
-    "new": "const restandNative = (nx, nz, y) => restandHeight(y, nx, nz, was, extras.groundFrame);",
+    "old": "const restandNative = (nx, nz, y) => { const [x, z] = state.localFromWorld(nx, nz); return restandHeight(y, x, z, was, extras); };",
+    "new": "const restandNative = (nx, nz, y) => restandHeight(y, nx, nz, was, extras);",
     "tests": [
       "test/world/terrain/terrainscale1.test.js"
     ],
@@ -149,7 +149,7 @@
   {
     "name": "TS1-quickload-player-raw",
     "file": "src/scenes/world.js",
-    "old": "const ly = restandHeight(w.y ?? 2, lx, lz, was, extras.groundFrame) + state.compensation[1];",
+    "old": "const ly = restandHeight(w.y ?? 2, lx, lz, was, extras) + state.compensation[1];",
     "new": "const ly = (w.y ?? 2) + state.compensation[1];",
     "tests": [
       "test/world/terrain/terrainscale1.test.js"

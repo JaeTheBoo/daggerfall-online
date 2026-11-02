@@ -218,7 +218,7 @@
   {
     "name": "FB1028-the-ground-law-unmoved",
     "file": "src/net/wire.js",
-    "old": "export const GROUND_LAW = 5;",
+    "old": "export const GROUND_LAW = 6;",
     "new": "export const GROUND_LAW = 2;",
     "tests": [
       "test/net/fb1017f_groundgate.test.js"
@@ -298,7 +298,7 @@
   {
     "name": "AUDIT-FB1028-A2A3-the-ground-law-unmoved",
     "file": "src/net/wire.js",
-    "old": "export const GROUND_LAW = 5;",
+    "old": "export const GROUND_LAW = 6;",
     "new": "export const GROUND_LAW = 3;",
     "tests": [
       "test/net/fb1017f_groundgate.test.js"
@@ -348,8 +348,8 @@
   {
     "name": "FB1028-frame-town-move-unhanded",
     "file": "src/scenes/groundFrameHost.js",
-    "old": "movedAt: groundMovedAt, townMovedAt, meetMovedAt });",
-    "new": "movedAt: groundMovedAt, meetMovedAt });",
+    "old": "movedAt: groundMovedAt, townMovedAt, meetMovedAt, padsMovedAt, readOwed: padsOwedFrom });",
+    "new": "movedAt: groundMovedAt, meetMovedAt, padsMovedAt, readOwed: padsOwedFrom });",
     "tests": [
       "test/world/terrain/fb1028_townground_frame.test.js"
     ]

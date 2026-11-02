@@ -101,8 +101,8 @@
   {
     "name": "the creator's rule: never while the player is in it",
     "file": "src/scenes/spawnStandHost.js",
-    "old": "      if (_spawnLedger.expired(key, host._spawnClock()) && !_insideSpawn(key)) {",
-    "new": "      if (_spawnLedger.expired(key, host._spawnClock()) && true) {",
+    "old": "if (_spawnLedger.expired(key, host._spawnClock()) && !_insideSpawn(key)) {",
+    "new": "if (_spawnLedger.expired(key, host._spawnClock()) && true) {",
     "tests": [
       "test/world/spawneddungeons.test.js"
     ]

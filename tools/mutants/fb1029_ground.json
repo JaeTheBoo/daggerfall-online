@@ -315,8 +315,8 @@
   {
     "name": "MEET-move-dropped-off",
     "file": "src/scenes/groundFrameHost.js",
-    "old": "return y + relief + town(y + relief) + meet;",
-    "new": "return y + relief + town(y + relief);",
+    "old": "return y + relief + town(y + relief) + meet + pads;",
+    "new": "return y + relief + town(y + relief) + pads;",
     "tests": [
       "test/world/fb1029_ground.test.js"
     ],
@@ -356,8 +356,8 @@
   {
     "name": "MEET-frame-move-unhanded",
     "file": "src/scenes/groundFrameHost.js",
-    "old": "movedAt: groundMovedAt, townMovedAt, meetMovedAt });",
-    "new": "movedAt: groundMovedAt, townMovedAt });",
+    "old": "movedAt: groundMovedAt, townMovedAt, meetMovedAt, padsMovedAt, readOwed: padsOwedFrom });",
+    "new": "movedAt: groundMovedAt, townMovedAt, padsMovedAt, readOwed: padsOwedFrom });",
     "tests": [
       "test/world/reliefpeaks.test.js"
     ],

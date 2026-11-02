@@ -125,6 +125,11 @@ import { lateSolidsOf } from '../player/lateSolid.js';   // ROCK-CLEAR: a pixel'
 import { standBridges } from '../world/road/bridgeModels.js';   // ROAD-LOOK: a road over a river wider than a ford crosses on a bridge
 import { meetsTown } from './townMeetsHost.js';   // ACROSS-EDGE: the towns a pixel's ground meets
 import { sightMarksOf } from '../world/signSolid.js';   // FIELD BUGS 2026-10-25i SIGN-PASS: a shop's sign stops a body where it stands, never where it hangs
+import { growthJobAt, settlementHomeTown, settlementHomeRegion } from '../world/settlement/townGrowthJob.js';
+import { settlementMovedAt } from '../world/settlement/settlementStand.js';
+import { payPads, owedEpoch, keepCarve } from '../world/settlement/settlementOwed.js';   // a record's carve owed until its pixel builds, and kept once it streams out
+/** Each build's ground and the saves read when it stood: ground kept from before a load rides nothing. */
+const KEPT_UNDER = new WeakMap();
 
 /** WL1: the renderer's word on which pictures may hold glass, for a static batch's merge to measure their windows. */
 const windowKeys = (r) => (r?.wlGlassKey ? (a, rec) => r.wlGlassKey(a, rec) : null);
@@ -345,7 +350,7 @@ export function createPixelBuild(host) {
     // ghost rows keep edge normals central differences either way.
     const stride = strideFor(px, py);
     const arenaRoadsAt = terrainGen.arenaRoadsEpoch;   // TESA4: the Arena roads' layer this job is built with
-    const { yardPaths, yardGround, samples, tilemap, positions, normals, bed: carved, tilemapBytes, avg, nature, withRoads, paths, landProps, wodAverages, graht, beach, roadside, townGround, arenaRoads, bridges, meets } = await terrainGen.generate({
+    const { yardPaths, yardGround, samples, tilemap, positions, normals, bed: carved, tilemapBytes, avg, nature, withRoads, paths, landProps, wodAverages, graht, beach, roadside, townGround, arenaRoads, bridges, meets, settlement } = await terrainGen.generate({
       px, py, stride, tilemap: seedTilemap, locationRect, hasLocation: !!groundLocation, climateType: climateBase,
       flattenAt: dfLocation?.capital?.flattenAt ?? dfLocation?.settle2?.ground ?? null,   // A capital over several pixels flattened to its centre's ground; WG2-TOWNS: a World 2.0 town on its own
       bed: waterOn,   // AUDIT WATER-NEXT P1: the bed under the water, carved on the worker with the grid
@@ -354,6 +359,7 @@ export function createPixelBuild(host) {
       wod: wodPicks ? { picks: wodPicks.map((p) => ({ flatten: p.flatten, rect: p.rect, hide: !wodPiecewise(p.prefabName), bounds: forests || jungle ? wodSiteFootprint(p.prefab, p.rect) : null })) } : null,   // AUDIT BANTHA1 LAY-4: the jungle keeps a site's own pieces' ground as the woods do
       // FOREST1: the woods' archive (the climate's summer one, which names its Trees) and whether this pixel's place is one they hide
       forests: forests ? { archive: climate.natureArchive, hidden: FOREST_HIDDEN_LOCATION_TYPES.has(groundLocation?.mapTableData?.locationType) } : null,
+      natureArchive: climate.natureArchive,   // a settlement's yard trees take its live species
       ecotone: natureBorder,   // ECOTONE1: null unless a neighbour's nature differs
       // TESA-LANDS: past the Bay a zone's own flats (world/tamriel/tamrielLands.js), their border with the Blended climates row
       lands: lands ? { blend: !!ecotones, archive: climate.natureArchive, hidden: FOREST_HIDDEN_LOCATION_TYPES.has(groundLocation?.mapTableData?.locationType) } : null,
@@ -362,6 +368,7 @@ export function createPixelBuild(host) {
       jungle: jungle ? jungle.job(px, py, FOREST_HIDDEN_LOCATION_TYPES.has(groundLocation?.mapTableData?.locationType)) : null,
       landform,   // LANDFORM1-3: the shaped ground, cut along the kernel's own network
       about: townMeets?.about(px, py, meetsTown(groundLocation) ? locationRect?.shape : null) ?? null,   // ACROSS-EDGE: the towns of its 3 x 3 its ground meets
+      growth: growthJobAt(groundLocation, px, py),   // a city, town or village grows its outskirts
     });
     const walkShut = dfLocation ? fabricWalkShut(townWalkShut(dfLocation, townGround, paths), dfLocation) : null;
     const yardShut = dfLocation ? yardWalkShut(fabricWalkShut(townWalkShut(dfLocation, yardGround ?? townGround, yardPaths ?? paths, true), dfLocation), walkShut, dfLocation) : null;   // FB1028 YARDS: the yards' ground as #1184 stood it   // TS6-TS7: its walkers' and its yards' ground the town's own, off its wall; TS10: the paths painted on it its roads; URBANIZER U3: and off its fences and dead ends' walls
@@ -1491,9 +1498,9 @@ export function createPixelBuild(host) {
       // (TravelOptionsMod.cs:541-551). Null for a pixel with no location.
       locationRect,
       _seasonsGen: seasonsGen,   // SIB1: the install this pixel's flats were built under (AUDIT 61: captured at the lookups)
-      homeTown, homeKeys: pixelHomeKeys, buildingKeys: pixelBuildingKeys,   // HOME-LOOK: the homes drawn on their own, and every building's key
+      homeTown: homeTown || settlementHomeTown(settlement), homeKeys: pixelHomeKeys, buildingKeys: pixelBuildingKeys,   // HOME-LOOK: the homes drawn on their own, and every building's key; a settlement's place where no location stands
       _lookV: homeLookRead,   // HOME-LOOK (AUDIT)
-      homeFrames: pixelHomeFrames, homeRegion: dfLocation?.regionIndex ?? 0,   // HOME-YARD: each building's frame, and the town's region (a yard's pieces are paid there)
+      homeFrames: pixelHomeFrames, homeRegion: dfLocation?.regionIndex ?? settlementHomeRegion(settlement, px, py),   // HOME-YARD: each building's frame, and the town's region (a yard's pieces are paid there)
       seatAnchors, festivalAnchors, festivalLanterns,   // SEAT1a (above); FESTIVAL-STAGE (above)
       witchHomes: witchDress?.homes ?? null, witchFloor,   // WITCH1: each home's Hearth Offering spot, and the street they stand on (scenes/witchesHost.js)
       chapterHalls: pixelChapterHalls,   // CHAP7b (above)
@@ -1544,6 +1551,7 @@ export function createPixelBuild(host) {
       jungleTrees: jungleSet.length ? { px, py, ox: 0, oy: 0, oz: 0, handles: jungleHandles, groups: jungleSet, trees: null, centers: null } : null,   // BANTHA1: the jungle's 3D trees, the jungle door's set (scenes/treesHost.js)
       grahtOaks: grahtStood?.set ?? null,   // GRAHT1: its graht-oaks (scenes/grahtHost.js - framed at its translation, near and far)
       landProps: landStood?.set ?? null,   // TESA-LANDS: its landmarks (scenes/landPropsHost.js - framed at its translation, near and far)
+      settlement,   // its settlement's layout, pixel-local metres (scenes/settlementHost.js dresses and stands it) - null where none stands
       wodSpawners, // WOD2: LoadObject's spawn markers, for WOD3
       privateersHold,   // WOD4: the camp's block origins and its Start's state, null off the Hold
       arena: arenaOrigin,   // ARENA2: the colosseum's block origin, pixel-local - null off Daggerfall's cell (4,3)
@@ -1612,14 +1620,23 @@ export function createPixelBuild(host) {
     // the new samples less the old (TERRAIN-SCALE1's law); and the player the hold held over this pixel, on their feet,
     // rides it too - put back where they stood, they fell the cut (28.7 m, 118 HP, at the worst); a fall under way is
     // their own (FALL-KEPT).
-    const groundWas = _groundBefore.get(pkey);
+    const kept = _groundBefore.get(pkey), groundWas = kept && KEPT_UNDER.get(kept) === owedEpoch() ? kept : null;   // built before a load: no record's ground
+    if (kept) _groundBefore.delete(pkey);
     if (groundWas) {
-      _groundBefore.delete(pkey);
       const now = built.get(pkey).samples, t = host.state.pixelTranslation(px, py);
       // heightAt's own read over the pixel's samples, pixel-local - FLORA-GROUND: the ground's one law (walkGroundAt)
       const groundIn = (smp, x, z) => walkGroundAt(smp, Math.max(0, Math.min(TERRAIN_SIZE, x - t[0])), Math.max(0, Math.min(TERRAIN_SIZE, z - t[2])));
       const moved = (x, z) => groundIn(now, x, z) - groundIn(groundWas, x, z);
       host.rideGround?.(t, pkey, moved, key !== pkey);   // IC-SWAP-BEHIND: the pixel's own key; behind, the player on the view swapped out rides it unheld
+    }
+    // a record that loaded before this pixel stood without its settlement's carve (world/settlement/settlementOwed.js): it
+    // rides the build's own move now, and the debt is paid
+    const owedTown = built.get(pkey)?.settlement;
+    KEPT_UNDER.set(built.get(pkey).samples, owedEpoch());
+    keepCarve(pkey, owedTown?.moved, HEIGHTMAP_DIMENSION);   // the carve the records on it stand on, once it streams out
+    if (host.rideGround && payPads(pkey) && !groundWas && owedTown?.moved) {   // a rebuild's own ride, above, carries its records
+      const origin = host.state.pixelTranslation(px, py);
+      host.rideGround(origin, pkey, (x, z) => settlementMovedAt(owedTown, origin, x, z, TERRAIN_SIZE / (HEIGHTMAP_DIMENSION - 1)), key !== pkey);
     }
     if (homeTown) host._homeLookV = -1;   // HOME-LOOK (AUDIT): a town's pixel stood after the registry moved is painted by the next refresh
     // AUDIT-TO1 B3: the second hook. BOOT-TDZ2: THE MOD IS ASKED FIRST,

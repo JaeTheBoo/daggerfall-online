@@ -318,10 +318,12 @@ test('TAMRIEL2-WORKER: every module the terrain worker reaches, at any depth, li
   // PIN MOVED (AUDIT FB1028 A1): 73 - TS2's blend as it stood, kept for the town move (world/terrain/townBlendBefore.js), pure
   // PIN MOVED (FB1029 GROUND): 75 - ACROSS-EDGE's meet (world/terrain/townMeet.js) and ROAD-DRY's lift (world/road/roadDry.js), both pure
   // PIN MOVED (FOUNDATION F4): 77 - the land's rows (world/land/landLayer.js and its landEdits.json), asked by the ground, pure
+  // Skyrim's plant catalog (world/tamriel/skyrimFlora.js) sits on the Lands table; bump when that import lands.
+  // the settlements' layout, ground and outskirts on a pixel (world/settlement/) and the one angle wrap they read
+  // (world/mat4.js), all pure, sit on it too; and the street tree's layout (world/settlement/settlementTree.js)
   // (world/gen2/gen2Ground.js and what it decodes and samples with: bakeCodec.js, regionSampler.js, riverLaw.js, field.js,
   // exact.js, formats/fnv1a.js), all pure
   // (world/gen2/padLaw.js), pure
   // (world/water/waterLevel.js) and the streamed bodies' own laws (world/water/streamLevels.js), both pure
-  // Skyrim's plant catalog (world/tamriel/skyrimFlora.js) sits on the Lands table: 88
-  assert.ok(seen.size > 20 && seen.size < 89, `${seen.size} modules`);
+  assert.ok(seen.size > 20 && seen.size < 101, `${seen.size} modules`);
 });

@@ -1,0 +1,121 @@
+[
+  {
+    "name": "RMBC9-bound-open",
+    "file": "src/world/settlement/settlementEditor.js",
+    "old": "    if (!Number.isFinite(value) || value < range[0] || value > range[1]) { problems.push(`${k} ${value} is outside ${range[0]} to ${range[1]}`); continue; }",
+    "new": "    if (!Number.isFinite(value) || value < range[0]) { problems.push(`${k} ${value} is outside ${range[0]} to ${range[1]}`); continue; }",
+    "tests": [
+      "test/world/settlement/rmbc9_editor.test.js"
+    ]
+  },
+  {
+    "name": "RMBC9-layout-unchecked",
+    "file": "src/world/settlement/settlementEditor.js",
+    "old": "    if (!FIX_LAYOUTS.includes(wanted?.layout)) problems.push(`layout '${wanted?.layout}' is not one of ${FIX_LAYOUTS.join(', ')}`);",
+    "new": "    if (false) problems.push(`layout '${wanted?.layout}' is not one of ${FIX_LAYOUTS.join(', ')}`);",
+    "tests": [
+      "test/world/settlement/rmbc9_editor.test.js"
+    ]
+  },
+  {
+    "name": "RMBC9-refused-half",
+    "file": "src/world/settlement/settlementEditor.js",
+    "old": "  return problems.length ? { row, problems } : { row: { ...row, params, fix }, problems };",
+    "new": "  return { row: { ...row, params, fix }, problems };",
+    "tests": [
+      "test/world/settlement/rmbc9_editor.test.js"
+    ]
+  },
+  {
+    "name": "RMBC9-district-seed-unread",
+    "file": "src/world/settlement/settlementLayout.js",
+    "old": "  const base = (input.districtSeeds?.[`d${j}`] ?? input.seed) >>> 0;",
+    "new": "  const base = input.seed >>> 0;",
+    "tests": [
+      "test/world/settlement/rmbc9_editor.test.js"
+    ]
+  },
+  {
+    "name": "RMBC9-plot-by-global",
+    "file": "src/world/settlement/settlementGen.js",
+    "old": "      const set = 0.5 + draw(16, c.k, c.j, local) * 1.2;",
+    "new": "      const set = 0.5 + draw(16, plots.length) * 1.2;",
+    "tests": [
+      "test/world/settlement/rmbc9_editor.test.js"
+    ]
+  },
+  {
+    "name": "RMBC9-services-unkept",
+    "file": "src/world/settlement/settlementGen.js",
+    "old": "    if (kept) serve(kept, s);\n    return !kept;",
+    "new": "    return true;",
+    "tests": [
+      "test/world/settlement/rmbc9_editor.test.js"
+    ]
+  },
+  {
+    "name": "RMBC9-protected-unread",
+    "file": "src/world/settlement/settlementEditor.js",
+    "old": "  const made = dressSettlement({ ...input, ledger, published, protectedKeys, districtSeeds: { ...(input.districtSeeds ?? {}), [district]: seed >>> 0 } }, layout);",
+    "new": "  const made = dressSettlement({ ...input, ledger, published, districtSeeds: { ...(input.districtSeeds ?? {}), [district]: seed >>> 0 } }, layout);",
+    "tests": [
+      "test/world/settlement/rmbc9_editor.test.js"
+    ]
+  },
+  {
+    "name": "RMBC9-diff-crossed",
+    "file": "src/world/settlement/settlementEditor.js",
+    "old": "    moved: keys((k) => was.has(k) && stand(was.get(k)) !== stand(now.get(k)), now),",
+    "new": "    moved: keys((k) => was.has(k) && was.get(k).type !== now.get(k).type, now),",
+    "tests": [
+      "test/world/settlement/rmbc9_editor.test.js"
+    ]
+  },
+  {
+    "name": "RMBC9-shore-pinned",
+    "file": "src/world/settlement/settlementLayout.js",
+    "old": "  const shore = centre === 'water' ? (fix.shore ? shoreAlong(env, site, fix.shore.dir) : null) ?? findShore(env, site) : null;   // A fixed shore's way, its distance the ground's",
+    "new": "  const shore = centre === 'water' ? fix.shore ?? findShore(env, site) : null;   // A fixed shore's way, its distance the ground's",
+    "tests": [
+      "test/world/settlement/rmbc9_editor.test.js",
+      "test/world/settlement/rmbc2_gen.test.js",
+      "test/world/settlement/rmbc3_exact.test.js"
+    ]
+  },
+  {
+    "name": "AUDIT-storeys-global",
+    "file": "src/world/settlement/settlementGen.js",
+    "old": "      proposed.push({ id, c, fp, door, facing, prestige, area: width * bd, tall: choose(st.storeys, 12, c.k, c.j, local) });",
+    "new": "      proposed.push({ id, c, fp, door, facing, prestige, area: width * bd, tall: choose(st.storeys, 12, proposed.length) });",
+    "tests": [
+      "test/world/settlement/rmbc9_editor.test.js"
+    ]
+  },
+  {
+    "name": "AUDIT-displaced-anywhere",
+    "file": "src/world/settlement/settlementGen.js",
+    "old": "    const free = order.filter((p) => !taken.has(p.id)), open = free.filter(fresh);",
+    "new": "    const free = order.filter((p) => !taken.has(p.id)), open = free;",
+    "tests": [
+      "test/world/settlement/rmbc9_editor.test.js"
+    ]
+  },
+  {
+    "name": "AUDIT-editor-centre",
+    "file": "src/world/settlement/settlementEditor.js",
+    "old": "else if (wanted.centre && !(wanted.centre.length === 2 && wanted.centre.every(Number.isFinite))) problems.push('centre is not two numbers');",
+    "new": "else if (false) problems.push('centre is not two numbers');",
+    "tests": [
+      "test/world/settlement/rmbc9_editor.test.js"
+    ]
+  },
+  {
+    "name": "AUDIT-editor-shore-at",
+    "file": "src/world/settlement/settlementEditor.js",
+    "old": "&& wanted.shore.at > 0))",
+    "new": "))",
+    "tests": [
+      "test/world/settlement/rmbc9_editor.test.js"
+    ]
+  }
+]

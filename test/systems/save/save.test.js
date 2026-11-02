@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { snapshotPlayer, restorePlayer, SAVE_VERSION } from '../../../src/systems/save/save.js';
 import { routeKey } from '../../../src/ui/input.js';
 import { STREAMING_TERRAIN_SCALE, GROUND_FRAME_LAW } from '../../../src/world/terrain/terrainSampler.js';
+import { owePads, padsOwed, clearPadsOwed } from '../../../src/world/settlement/settlementOwed.js';
 
 const mkEntity = () => ({
   name: 'Mac', gender: 'female', careerIndex: 4, level: 3, reflexes: 2,
@@ -137,4 +138,15 @@ test('AUDIT 22 F7/F8: the lit light source and the training clock survive a load
   const e4 = { items: [], stats: {}, activeEffects: [], lightSource: torch };
   restorePlayer(e4, old, null);
   assert.equal(e4.lightSource, null, 'an older save reads as nothing lit, not as a dangling reference');
+});
+
+test('save: a save owes no settlement\'s carve - its heights are written off it - and its load begins the ledger afresh (mutants: the debt written, the load not begun)', () => {
+  clearPadsOwed();
+  owePads('4100,-12');
+  owePads('201,200');
+  const snap = snapshotPlayer(mkEntity(), {});
+  assert.equal(Object.hasOwn(snap, 'padsOwed'), false, 'no debt in the envelope');
+  restorePlayer({}, JSON.parse(JSON.stringify(snap)));
+  assert.deepEqual(padsOwed(), [], 'what the session before owed is no record\'s now');
+  clearPadsOwed();
 });

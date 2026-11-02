@@ -641,7 +641,7 @@ const MADE_RECORDS = Object.freeze([
  * scene's layout, a quest's mount - and `cast` is its donor's, which a walk over the city's buildings reads instead (its
  * people's names and its quest markers, in the donor's frame: the questor pool, a quest's site search - thousands of
  * buildings a slice, none of them made). The same object for the same building and BLOCKS.BSA while it is kept.
- * @param {{ key: number, pool: string, donor: number, party?: number, plot: { q: number[][], h: number }, door: { at: number[], n: number[] } }} b
+ * @param {{ key: number, pool: string, donor: number, party?: number, plot: { q: number[][], h: number }, door: { at: number[], n: number[] }, cacheKey?: string }} b
  * @param {any} blocksFile
  */
 export function fabricBuildingInterior(b, blocksFile) {
@@ -651,10 +651,11 @@ export function fabricBuildingInterior(b, blocksFile) {
     byKey = new Map();
     _built.set(host, byKey);
   }
-  let out = byKey.get(b.key);
+  const id = b.cacheKey ?? b.key; // a settlement's building files under its own name, never an Imperial plot's hash
+  let out = byKey.get(id);
   if (out) {
-    byKey.delete(b.key);
-    byKey.set(b.key, out);
+    byKey.delete(id);
+    byKey.set(id, out);
     return out;
   }
   const cast = donorInterior(blocksFile, FABRIC_DONORS[b.donor]);
@@ -670,7 +671,7 @@ export function fabricBuildingInterior(b, blocksFile) {
   out = { made: true, cast };
   for (const k of MADE_RECORDS) Object.defineProperty(out, k, { get: () => record()[k], enumerable: true });
   out = Object.freeze(out);
-  byKey.set(b.key, out);
+  byKey.set(id, out);
   if (byKey.size > BUILT_KEEP) byKey.delete(byKey.keys().next().value);
   return out;
 }
