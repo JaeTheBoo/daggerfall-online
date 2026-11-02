@@ -264,6 +264,9 @@ def axe_head(ref_weapon):
 
 
 HEAD_PULL = 0.004   # score lost a pixel the axe head stands from the reference's
+# how far an adjustment may go (metres, degrees), as the forge's test holds the tables to: past it the fit pays as for
+# a lifted foot, so a fit cannot turn the axe end for end where Daggerfall's frame hides it
+BOUNDS = {'grip': 0.5, 'fist': 0.5, 'head': 0.5, 'draw': 1.0, 'turn': 90.0, 'rot': 75.0}
 GAP_PULL = 1.0   # score lost a metre the second hand on the axe falls short of the haft
 
 
@@ -283,6 +286,19 @@ def score(img, ref, ref_weapon=None, outside=0):
             total += w * v
             wsum += w
     return total / wsum
+
+
+def past_bounds(adj):
+    """How far an adjustment's values go past BOUNDS, summed (degrees counted a hundredth)."""
+    out = 0.0
+    for kind, bound in BOUNDS.items():
+        v = adj.get(kind)
+        if v is None:
+            continue
+        vals = [a for r in v.values() for a in r] if kind == 'rot' else v if isinstance(v, list) else [v]
+        over = sum(max(0.0, abs(a) - bound) for a in vals)
+        out += over / 100.0 if kind in ('turn', 'rot') else over
+    return out
 
 
 def adj_of(params, x):
@@ -338,6 +354,7 @@ def fit_frame(cloud, rec, frame, ref, start_place, dx_free, iters, rng, init=Non
         place_y = low - lowest(work) + stage.ROOT_PX[1]
         img = crop(work, rec['canvas'], (place_x, place_y))
         reg = REG * float(((x[:len(params)] / steps[:len(params)]) ** 2).sum()) + 2.0 * lift + GAP_PULL * gear['gap']
+        reg += 2.0 * past_bounds(adj)
         if head_at is not None and gear.get('axe') is not None:   # the axe head drawn where the reference's is
             hx, hy, _ = project(np.array([list(gear['axe'] @ Vector((0, 0, 0.62 * shape.SHAPE['axe'])))]), cloud.scale)
             dx = hx[0] - (stage.ROOT_PX[0] - place_x) - head_at[0]
