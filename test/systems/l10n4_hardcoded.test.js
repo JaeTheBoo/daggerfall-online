@@ -617,7 +617,7 @@ const HARDCODED = {
   'src/tools/paperdoll/paperdollViewer.js': 18,
   'src/tools/studioLab.js': 3,   // STUDIO1: the studio page's own words to the game's artists (studio.html) - no player reads them
   'src/tools/spireMap.js': 3,   // THE ASCENT - THE ROOMS (LAW 9): the lab's map legend (its roads' names) - the bench page's, never a player's
-  'src/tools/worldEditor.js': 4,   // The World Editor's checks and its failure to start (worldeditor.html) - a designer's tool, never a player's
+  'src/tools/worldEditor.js': 6,   // The World Editor's checks and its failure to start (worldeditor.html) - a designer's tool, never a player's
   'src/ui/accountFlow.js': 2,
   'src/ui/armourCard.js': 5,
   'src/ui/automap/automapSheet.js': 14,
@@ -823,9 +823,9 @@ const HARDCODED = {
   'src/world/gen2/edit/editLayers.js': 2,   // The first layer's name and an op's refusal - the editor's
   'src/world/gen2/edit/prefabCheck.js': 3,   // A prefab's refusals - an artist's, read in the editor
   'src/world/gen2/edit/propertyGuard.js': 3,   // The guard's refusals - a designer's, before a publication
-  'src/world/gen2/edit/revisions.js': 4,   // The publication's gates and a rollback's note - the editor's
+  'src/world/gen2/edit/revisions.js': 5,   // The publication's gates and a rollback's note - the editor's
   'src/world/gen2/settle/buildingRecord.js': 1,   // A record's refusal - the generator's, never shown in the game
-  'src/world/gen2/settle/settlementValidate.js': 11,   // A town's problems - the validator's, read by the bake and the editor
+  'src/world/gen2/settle/settlementValidate.js': 12,   // A town's problems - the validator's, read by the bake and the editor
   'src/world/gen2/settle/testSettlements.js': 3,   // The prototype towns' names of two words - proper names, as world/tamrielCapitals.js's
   'src/world/gen2/testRegions.js': 1,   // The oasis's name (Tava Wells) - a proper name
   'src/world/gen2/vegetation.js': 1,   // A plant's unmet need - the plants' check, never shown

@@ -71,5 +71,32 @@
       "test/world/settlement/rmbc_wg2_together.test.js",
       "test/world/gen2/wg2_seam.test.js"
     ]
+  },
+  {
+    "name": "RMBC-WG2-cyrodiil-paint-under-region",
+    "file": "src/world/tamriel/tamrielWaters.js",
+    "old": "      if (regionHolds(px + x / span, py + 1 - y / span) || !wetAt(",
+    "new": "      if (!wetAt(",
+    "tests": [
+      "test/world/settlement/rmbc_wg2_together.test.js"
+    ]
+  },
+  {
+    "name": "RMBC-WG2-cyrodiil-point-under-region",
+    "file": "src/world/tamriel/tamrielWaters.js",
+    "old": "<= SEAM_PX + BLEND_PX || regionHolds(x, y)) return null;",
+    "new": "<= SEAM_PX + BLEND_PX) return null;",
+    "tests": [
+      "test/world/settlement/rmbc_wg2_together.test.js"
+    ]
+  },
+  {
+    "name": "RMBC-WG2-cyrodiil-carve-under-region",
+    "file": "src/world/tamriel/tamrielWaters.js",
+    "old": "<= SEAM_PX + BLEND_PX || regionHolds(x, y)) return false;",
+    "new": "<= SEAM_PX + BLEND_PX) return false;",
+    "tests": [
+      "test/world/settlement/rmbc_wg2_together.test.js"
+    ]
   }
 ]

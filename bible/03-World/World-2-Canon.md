@@ -71,8 +71,8 @@ and 0.59 MB gzipped each, a third of that lean.
 `landAt` takes `gen2Units`, and `terrainGen.js` paints `paintGen2Waters` by `gen2WaterAt`, the water a settlement keeps
 off as well (`settlement/settlementStand.js` `pixelWaters`). A region eases into the world's ground over
 `REGION_BLEND_PX` (8) inside its edge. The bakes ride the `tamriel` message to the terrain, roads and deep-water
-workers. A bake made on another fit is refused. With none installed every hook answers undefined. The kept roads past
-the Bay are keyed by `gen2Stamp`.
+workers. A bake made on another fit is refused. With none installed every hook answers nothing: undefined, `gen2WaterAt`
+false and `gen2Share` 0. The kept roads past the Bay are keyed by `gen2Stamp`.
 
 ## The manifest
 
@@ -102,6 +102,11 @@ filled falls gently to its spill with a grain of its own (`geology.js` `FLAT_RIS
 `continent.js` runs Tamriel's rain to the sea at the relief's grain. `regionInflow` lays the rivers that enter a region
 one cell inside its edge, and `downstreamOf` is the stages' hydrology reach: a change reaches its river to the mouth,
 never upstream.
+
+The landforms' own rivers and lakes (`tamrielWaters.js`) are the world's ground's: where the regions hold half of it or
+more (`gen2Share`, `REGION_HOLDS`), the region's ground stands instead and those waters stand down - unpainted, and none
+to `waterAt`, `carvedWaterAt` or the shore - so no lake of Cyrodiil's lies on a region's hills. A region's own water is
+drawn where the regions hold the whole ground.
 
 ## Plants
 

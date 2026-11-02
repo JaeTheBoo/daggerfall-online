@@ -102,3 +102,5 @@ settlements without RMB and the editor are ours.
 - Publishing a region (the owner's call).
 - Two tiles' rivers may not meet exactly in a province's overlap; the canon and the continent's inflow keep them close.
 - A terrace's floor may stand over its pad's middle, so its door is never under the drawn ground.
+- In a region's edge band, where the regions hold half its ground or more but not all of it, neither the region's water
+  nor the landforms' is drawn, so a river's channel there runs dry.

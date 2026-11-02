@@ -148,7 +148,7 @@
   {
     "name": "WL-gen2-no-share-gate",
     "file": "src/world/water/streamLevels.js",
-    "old": "      w = r && r.weight(x, wy) >= 0.5 && shareAt(x, wy) >= 0.999 ? r.waterAt(x, wy) : null;",
+    "old": "      w = r && r.weight(x, wy) >= 0.5 && gen2Share(x, wy) >= 0.999 ? r.waterAt(x, wy) : null;",
     "new": "      w = r ? r.waterAt(x, wy) : null;",
     "tests": [
       "test/world/water/waterlevel.test.js"

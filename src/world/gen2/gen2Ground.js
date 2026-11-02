@@ -81,6 +81,8 @@ export function gen2Byte(px, py, law) {
 }
 /** The regions' summed share of the ground at a world point. @param {number} x @param {number} y */
 const shareAt = (x, y) => { let s = 0; for (const r of _regions) if (r.owns(x, y)) s += r.weight(x, y); return s; };
+/** The regions' summed share of the ground at a world point, 0 with none installed: how much of it is theirs. @param {number} x @param {number} y */
+export const gen2Share = (x, y) => (_regions.length ? shareAt(x, y) : 0);
 /** A pixel's climate where the regions hold at least half of it (the greatest share's); undefined else. @param {number} px @param {number} py */
 export function gen2Climate(px, py) {
   if (!_regions.length) return undefined;

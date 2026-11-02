@@ -2,7 +2,8 @@
 // lanes, their map id lane, the outskirts law and the registry's order agree, whichever of them a client stands.
 import { test, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
+import { join } from 'node:path';
 import {
   SETTLEMENT_MODEL_BASE, SETTLEMENT_MODEL_RUN, SETTLEMENT_SLOTS, isSettlementModelId, groundModelId, featuresModelId,
 } from '../../../src/world/settlement/settlementModels.js';
@@ -14,10 +15,10 @@ import { townGrowthJob } from '../../../src/world/settlement/townGrowth.js';
 import { arenaPlaceId } from '../../../src/world/arenaLocations.js';
 import { registerCustomModelFamily, customModelFor, _resetCustomModels } from '../../../src/world/customModels.js';
 import { gen2Install, gen2WaterAt, paintGen2Waters, gen2Regions } from '../../../src/world/gen2/gen2Ground.js';
+import { setTamrielFit } from '../../../src/world/tamriel/tamrielFrame.js';
 import { decodeBake } from '../../../src/world/gen2/bakeCodec.js';
 import { worldManifest } from '../../../src/world/gen2/manifest.js';
 import { pixelWaters, sampleEnv } from '../../../src/world/settlement/settlementStand.js';
-import { setTamrielFit } from '../../../src/world/tamriel/tamrielFrame.js';
 import { HEIGHTMAP_DIMENSION, TERRAIN_SIZE } from '../../../src/world/terrain/terrainSampler.js';
 import { readBake, BAKE_DIR } from '../../../tools/wg2Bake.mjs';
 
@@ -120,5 +121,46 @@ test('a World 2.0 region\'s rivers and lakes are water to a settlement, at the v
     assert.ok(wetCorners > 0 && env.waterAt((tx / span) * TERRAIN_SIZE, (ty / span) * TERRAIN_SIZE), 'the generator\'s ground calls it water');
   } finally {
     gen2Install([], fit);
+  }
+});
+
+const ARENA2 = process.env.ARENA2_PATH;
+const HAVE_TRACE = !!ARENA2 && ['TMAP00I0.IMG', 'TAMRIEL2.IMG', 'ART_PAL.COL'].every((f) => existsSync(join(ARENA2, f)));
+test('with ARENA2: Cyrodiil\'s waters stand down where a World 2.0 region holds the ground - the paint, the point law and the settlements\' carve read none there, and all come back with the region gone (mutants: the paint, the point, the carve)', { skip: !HAVE_TRACE && 'ARENA2_PATH unset' }, async () => {
+  const { DFPalette } = await import('../../../src/formats/dfPalette.js');
+  const { preloadTamrielTrace } = await import('../../../src/ui/tamrielTrace.js');
+  const { setTamrielTrace } = await import('../../../src/world/tamriel/tamrielLand.js');
+  const { paintTamrielWaters, waterAt, carvedWaterAt } = await import('../../../src/world/tamriel/tamrielWaters.js');
+  const { SETTLEMENT_ROWS, settlementPixel } = await import('../../../src/world/settlement/settlementPlaces.js');
+  const bytes = (n) => new Uint8Array(readFileSync(join(ARENA2, n)));
+  const pal = new DFPalette(); pal.load(bytes('ART_PAL.COL'), 'ART_PAL.COL');
+  setTamrielTrace(await preloadTamrielTrace({ fetchBytes: async (n) => bytes(n), palette: pal }));
+  const fit = worldManifest().fit;
+  setTamrielFit(fit);
+  try {
+    const row = SETTLEMENT_ROWS.find((r) => r.name === 'Corrol Ford'), [px, py] = settlementPixel(row), D = HEIGHTMAP_DIMENSION, span = D - 1;
+    let wet = null;
+    for (let y = 0; y < D && !wet; y += 4) for (let x = 0; x < D && !wet; x += 4) if (carvedWaterAt(px + x / span, py + 1 - y / span)) wet = [px + x / span, py + 1 - y / span];
+    assert.ok(wet, 'the White Rose crosses Corrol Ford\'s pixel');
+    const painted = () => paintTamrielWaters(new Uint8Array(D * D), px, py);
+    const was = painted();
+    assert.ok(was > 100 && waterAt(...wet)?.kind === 'river', 'without a region: the river');
+    // a real bake, its header moved so its core holds the pixel whole (the planes are its own, read where it now stands)
+    const marsh = readBake(`${BAKE_DIR}/blackmarsh-test.wg2.gz`), view = new DataView(marsh.buffer, marsh.byteOffset, marsh.byteLength), len = view.getUint32(4, true);
+    const header = JSON.parse(new TextDecoder().decode(marsh.subarray(8, 8 + len))), oldPad = (4 - ((8 + len) % 4)) % 4;
+    header.rect = { ...header.rect, x: px - header.rect.w / 2, y: py - header.rect.h / 2 };
+    header.towns = [];
+    const head = new TextEncoder().encode(JSON.stringify(header)), pad = (4 - ((8 + head.length) % 4)) % 4, planes = marsh.subarray(8 + len + oldPad);
+    const moved = new Uint8Array(8 + head.length + pad + planes.length);
+    moved.set(marsh.subarray(0, 4)); new DataView(moved.buffer).setUint32(4, head.length, true); moved.set(head, 8); moved.set(planes, 8 + head.length + pad);
+    assert.equal(gen2Install([moved], fit).length, 1);
+    assert.equal(painted(), 0, 'no corner of Cyrodiil\'s painted under the region');
+    assert.equal(waterAt(...wet), null, 'the point law: none');
+    assert.equal(carvedWaterAt(...wet), false, 'nor the settlements\' carve');
+    gen2Install([], fit);
+    assert.equal(painted(), was, 'the region gone: the river again');
+  } finally {
+    gen2Install([], fit);
+    setTamrielFit(null);
   }
 });

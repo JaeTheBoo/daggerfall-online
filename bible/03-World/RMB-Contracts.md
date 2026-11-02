@@ -235,9 +235,11 @@ Past the Bay, with the Landforms row on, the landforms carve Cyrodiil's rivers a
 (`tamrielWaters.js`). The kernel hands a settlement its pixel's share of them (`settlementStand.js` `pixelWaters`, from
 `carvedWaterAt`): the same water the tiles paint, the trace's sea left to the heights. The layout reads them as water
 beside the sea, so a river town lines a bank and runs its docks out over the channel, and a town's outskirts keep off
-one. The carve leaves a channel's bed off its pads. With the row off no river is carved, so none is water. Where a World
-2.0 region holds the ground, its rivers and lakes are water too (`gen2Ground.js` `gen2WaterAt`, the law its paint lays
-them by), so a settlement or a town's outskirts in a region keeps off them as off a carved river.
+one. The carve leaves a channel's bed off its pads. With the row off no river is carved, so none is water.
+
+Where a World 2.0 region holds the ground, its rivers and lakes are water too (`gen2Ground.js` `gen2WaterAt`, the law
+its paint lays them by), so a settlement or a town's outskirts in a region keeps off them as off a carved river; the
+landforms' own stand down where a region holds half the ground or more.
 
 ### No record carries the carve
 
