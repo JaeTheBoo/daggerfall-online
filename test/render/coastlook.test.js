@@ -23,7 +23,7 @@ import { WATER_BED_GLSL, waterBedMix } from '../../src/render/waterBedGlsl.js';
 import { waterSurfaceFs, SHORE_SOFTNESS } from '../../src/render/waterSurface.js';
 import { RISE_MAX, RISE_FADE } from '../../src/world/water/waterCorners.js';
 import { waterBedOf, flatGrid } from '../../src/world/water/waterBed.js';
-import { fanCut } from '../../src/world/water/waterLevel.js';
+import { fanCut, COAST_EDGE, COAST_RAMP } from '../../src/world/water/waterLevel.js';
 import { EL_TERRAIN_FS } from '../../src/render/enhancedLighting.js';
 import { terrainClipFs } from '../../src/render/renderer.js';
 import { marchTile, assignTiles } from '../../src/world/terrain/terrainTiles.js';
@@ -252,14 +252,14 @@ test('COAST-LOOK the GLSL is the JS: the wander to the float, the table entry fo
   assert.equal(fns.groundMix(convertTile(marchTile(DIRT, WATER, WATER, WATER)), [0.3, 0.3], [5.3, 5.3], { value: 0 }, { value: 0 }, { value: 0 }), false, 'off: every tile its own');
 });
 
-test('COAST-LOOK under the water\'s fields the cut rides the water\'s own, the GLSL the JS: cut where the water\'s cut, less the wander, is past COAST_CUT.deep and the bank\'s rise fades none of it, kept elsewhere - by the nearest kept tile across the corner, mirrored, or where all three are clipped by the nearest kept tile two out at the point\'s own place; none, and it is cut; past full water, so the cut ground is under the whole sea (mutants: the water unread on either side; the rise unread; the far tile\'s ring; its place)', () => {
+test('COAST-LOOK under the water\'s fields the cut rides the clip\'s smoothed share, the GLSL the JS: cut where the share, with the wander, passes COAST_CUT.share, the water\'s cut is past COAST_CUT.deep and the bank\'s rise fades none of it, kept elsewhere - by the nearest kept tile across the corner, mirrored, or where all three are clipped by the nearest kept tile two out at the point\'s own place; none, and it is cut; deeper than the sea\'s own edge, so a shallow band lies between, and past full water, so the cut ground is under the whole sea (mutants: the water unread on either side; the share unread on either side; the rise unread; the far tile\'s ring; its place)', () => {
   // any smooth fields: the twin is the law
-  const water = (x, y) => [-0.2 - 0.8 * Math.sin(x * 0.37) * Math.cos(y * 0.23), 0.03 + 0.03 * Math.sin(y * 0.41 + x * 0.13)];
+  const water = (x, y) => [-0.2 - 0.8 * Math.sin(x * 0.37) * Math.cos(y * 0.23), 0.03 + 0.03 * Math.sin(y * 0.41 + x * 0.13), 0.7 + 0.3 * Math.sin(x * 0.29 + y * 0.17)];
   const fns = glslFunctions(terrainChunk, {
     uGroundEdge: 1, uRoadEdge: 1, uShoreOn: 1,
     texelFetch: (_s, c) => [CUT.byteAt(c[0], c[1]), 0, 0, 0],
     textureSize: () => [257, 257],
-    textureLod: (_s, uv) => { const [c, r] = water((uv[0] * 257 - 0.5) / 2, (uv[1] * 257 - 0.5) / 2); return [(c + 1) / 2, 0, 0, r / RISE_MAX]; },
+    textureLod: (_s, uv) => { const [c, r, s] = water((uv[0] * 257 - 0.5) / 2, (uv[1] * 257 - 0.5) / 2); return [(c + 1) / 2, 0, s, r / RISE_MAX]; },
   });
   const du = [0.013, -0.002], dv = [0.001, 0.017];
   let cut = 0, kept = 0, far = 0;
@@ -270,8 +270,8 @@ test('COAST-LOOK under the water\'s fields the cut rides the water\'s own, the G
     assert.equal(got, want.cut, `(${x.toFixed(3)}, ${y.toFixed(3)}): cut or kept`);
     if (want.cut) {
       const ring = [-2, -1, 0, 1, 2].every((dy) => [-2, -1, 0, 1, 2].every((dx) => CUT.cutAt(cx + dx, cy + dy)));
-      const [c, r] = water(x, y);
-      assert.ok((c + COAST_CUT_WANDER * groundEdgeWander(x, y) < COAST_CUT.deep && r < RISE_FADE[0]) || ring, 'cut where the sea stands whole and deep, or with no kept tile near');
+      const [c, r, s] = water(x, y);
+      assert.ok((s + COAST_CUT_WANDER * groundEdgeWander(x, y) > COAST_CUT.share && c < COAST_CUT.deep && r < RISE_FADE[0]) || ring, 'cut past the share\'s line where the sea stands whole, or with no kept tile near');
       cut++;
       continue;
     }
@@ -287,7 +287,8 @@ test('COAST-LOOK under the water\'s fields the cut rides the water\'s own, the G
     kept++;
   }
   assert.ok(cut > 1000 && kept > 300 && far > 20, `cut, kept and kept from two out (${cut}, ${kept}, ${far})`);
-  assert.ok(COAST_CUT.deep + COAST_CUT.reach < -2 * SHORE_SOFTNESS, 'the ground is cut only past full water');
+  assert.ok(COAST_CUT.deep < -2 * SHORE_SOFTNESS, 'the ground is cut only past full water');
+  assert.ok(COAST_CUT.share - COAST_CUT.reach > COAST_EDGE + 1 / COAST_RAMP, 'and deeper than the sea\'s own edge: a shallow band between');
 });
 
 test('COAST-LOOK the silt and the sheet take the ground\'s line where the ground blends, and their own elsewhere: the bed\'s share the water\'s coverage less the wander on a blended transition, the art\'s painted water no fringe there, a tile not blended its own share and its art\'s; the sheet\'s program the same wander and the same table, its shore the coverage less the wander on a blended transition alone (mutants: the bed\'s wander ungated; the fringe kept on a blend; the sheet\'s wander ungated or its sign)', () => {

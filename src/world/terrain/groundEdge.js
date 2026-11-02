@@ -134,8 +134,10 @@ export const COAST_CUT = Object.freeze({
   line: 0.875,
   /** the wander's widest move of the line, either way */
   reach: 0.12,
-  /** with the enhanced water's fields, the water's cut under which a point is cut - past full water, where the bank's
-   *  rise fades none of it, so the cut ground is always under the whole sea */
+  /** with the enhanced water's fields, the clip's smoothed share past which a point is cut: deeper than the share the
+   *  sea's own edge rides (world/water/waterLevel.js COAST_EDGE), so a shallow band lies between */
+  share: 0.75,
+  /** and the water's cut under which it may be - past full water, so the cut ground is always under the whole sea */
   deep: -0.7,
   /** and the bank's rise under which it may be: where the water's fade begins (RISE_FADE) */
   calm: RISE_FADE[0],
@@ -165,8 +167,13 @@ export function coastCutAt(cutAt, x, y, waterAt = null) {
   const kb = cutAt(cb[0], cb[1]),
     kc = cutAt(cc[0], cc[1]),
     kd = cutAt(cd[0], cd[1]);
-  const [sea, rise] = waterAt ? waterAt(x, y) : [1, 0];
-  if (waterAt && sea + COAST_CUT_WANDER * groundEdgeWander(x, y) < COAST_CUT.deep && rise < COAST_CUT.calm)
+  const [sea, rise, share] = waterAt ? waterAt(x, y) : [1, 0, 0];
+  if (
+    waterAt &&
+    share + COAST_CUT_WANDER * groundEdgeWander(x, y) > COAST_CUT.share &&
+    sea < COAST_CUT.deep &&
+    rise < COAST_CUT.calm
+  )
     return { cut: true, from: null };
   if (!waterAt && kb && kc && kd) return { cut: true, from: null };
   const kx = Math.floor(x + 0.5),

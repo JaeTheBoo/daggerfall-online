@@ -16,12 +16,12 @@ import { WATER_DRAW_MASK_TABLE, packWaterMask } from '../../../src/world/water/w
 import { CLIP_SENTINEL, convertTile } from '../../../src/world/terrain/terrainSurface.js';
 import { BlocksFile } from '../../../src/formats/blocksFile.js';
 import { DW_OCEAN_LOCAL_Y } from '../../../src/world/deepWater/deepWatersPixel.js';
-import { WATER_SURFACE_VS, waterSurfaceFs, WATER_SHORE_UNIT, OPEN_PATH, WATER_LIFT, RISE_FADE, SHORE_SOFTNESS, WATER_ABSORB, SHORE_MEET, swellAmplitude } from '../../../src/render/waterSurface.js';
+import { WATER_SURFACE_VS, waterSurfaceFs, WATER_SHORE_UNIT, OPEN_PATH, WATER_LIFT, RISE_FADE, SHORE_SOFTNESS, WATER_ABSORB, SHORE_MEET, FOAM_DEPTH, swellAmplitude } from '../../../src/render/waterSurface.js';
 import { shoreGlsl, groundWanderGlsl, groundKindsGlsl, groundEdgeGlsl } from '../../../src/render/groundEdgeGlsl.js';
 import { WATER_BED_GLSL } from '../../../src/render/waterBedGlsl.js';
 import { EDGE_NOISE_GLSL, roadEdgeGlsl } from '../../../src/render/roadEdgeGlsl.js';
 import { EL_TERRAIN_FS } from '../../../src/render/enhancedLighting.js';
-import { groundEdgeWander, GROUND_EDGE, groundKindsOf, coastCutAt } from '../../../src/world/terrain/groundEdge.js';
+import { groundEdgeWander, GROUND_EDGE, groundKindsOf, coastCutAt, COAST_CUT } from '../../../src/world/terrain/groundEdge.js';
 import { Renderer } from '../../../src/render/renderer.js';
 import { glslFunctions } from '../../glsl.mjs';
 import { hostText } from '../../hostText.mjs';
@@ -107,7 +107,7 @@ test('WATER-SHORE the shore is a line, not a tile\'s edge: the fan\'s field on a
   assert.deepEqual([...flat.field].map((v) => +v.toFixed(6)), [1, 0, -1, 1, 0.25, -1, 1, 0, -1], 'unblurred: the fan sampled at half tiles');
 });
 
-test('WATER-SHORE THE CAP\'S COAST rides the clip\'s smoothed share: by the clip, at the sea\'s level, the cut is the share\'s own line - water past COAST_EDGE, dry short of it - but at a whole tile\'s centre, and the ground under it keeps its art; the tile the cap kept in its notch keeps its dry heart; a river at its own level two tiles off keeps the votes\' line (mutants: the coast unweighted; the line\'s sign; the silt kept; the sea unmarked)', () => {
+test('WATER-SHORE THE CAP\'S COAST rides the clip\'s smoothed share: by the clip, at the sea\'s level, the cut is the share\'s own line - water past COAST_EDGE, dry short of it - a tile\'s centre too, and the ground under it keeps its art; the tile the cap kept in its notch is the line\'s, the coast rounding over it; a river at its own level two tiles off keeps the votes\' line (mutants: the coast unweighted; the line\'s sign; the silt kept; the sea unmarked; the dry centre held by the coast)', () => {
   const T = 16, g = T + 1;
   // the carved sea west of x 6, a tile the cap kept at (5, 7); land at the sea's height to x 8; a river at 36 east of it
   const b = tiles(T, (x, z) => x >= 8 && z >= 11 && z <= 12);
@@ -121,14 +121,15 @@ test('WATER-SHORE THE CAP\'S COAST rides the clip\'s smoothed share: by the clip
   let checked = 0;
   for (let j = 0; j < 2 * T + 1; j++) for (let i = 0; i <= 12; i++) {
     const share = texel(i, j, 2) / 255;
-    if (COAST_NEAR * share < 1 || i & j & 1) continue;   // a tile's centre is its own (below)
+    if (COAST_NEAR * share < 1) continue;
     const line = Math.max(-1, Math.min(1, (COAST_EDGE - share) * COAST_RAMP));
     assert.ok(Math.abs(texel(i, j, 0) / 127.5 - 1 - line) < 0.03, `(${i / 2}, ${j / 2}): the cut the share's line (${(texel(i, j, 0) / 127.5 - 1).toFixed(3)} against ${line.toFixed(3)})`);
     assert.equal(texel(i, j, 1), 255, `(${i / 2}, ${j / 2}): the ground under it keeps its art`);
     checked++;
   }
   assert.ok(checked > 150, `the coast's points (${checked})`);
-  assert.ok(field(s, 5.5, 7.5) === 1 && field(s, 4.5, 7.5) === -1 && field(s, 2, 7.5) < -0.9, `the tile the cap kept in its notch keeps its dry heart, the sea about it (${field(s, 5.5, 7.5).toFixed(3)})`);
+  const notch = Math.max(-1, Math.min(1, (COAST_EDGE - shareOf(s, 5.5, 7.5)) * COAST_RAMP));
+  assert.ok(Math.abs(field(s, 5.5, 7.5) - notch) < 0.03 && notch < 0 && field(s, 2, 7.5) < -0.9, `the tile the cap kept in its notch is the line's, under its water (${field(s, 5.5, 7.5).toFixed(3)} against ${notch.toFixed(3)})`);
   assert.ok(field(s, 6.6, 3) > 0.5, 'short of the share\'s line: dry');
   for (let j = 21; j <= 25; j++) for (let i = 16; i <= 20; i++) {
     if (i & j & 1) continue;
@@ -137,7 +138,7 @@ test('WATER-SHORE THE CAP\'S COAST rides the clip\'s smoothed share: by the clip
   }
 });
 
-test('WATER-SHORE A TILE\'S CENTRE IS ITS OWN where the blur would take it: a dry causeway a tile wide across water keeps its spine dry - and its silt off it - and a sea strait the cap clipped a tile wide keeps its water, its ground cut down its middle, however the blur pulls; Daggerfall\'s own causeways in BLOCKS.BSA none under water (mutants: the dry heart unheld; the wet heart unheld; the silt\'s heart)', () => {
+test('WATER-SHORE A TILE\'S CENTRE IS ITS OWN where the blur would take it: a dry causeway a tile wide across water keeps its spine dry - and its silt off it - and a sea strait the cap clipped a tile wide keeps its water down its whole spine, its ground kept under it (a shallow channel, no hole), however the blur pulls; Daggerfall\'s own causeways in BLOCKS.BSA none under water (mutants: the dry heart unheld; the wet heart unheld; the spine\'s edges unheld; the silt\'s heart)', () => {
   const T = 32, alpha = (c) => { const t = Math.min(1, Math.max(0, (0.5 - 0.5 * c - (0.5 - SHORE_SOFTNESS)) / (2 * SHORE_SOFTNESS))); return t * t * (3 - 2 * t); };
   for (const wide of [1, 2]) {
     const b = new Uint8Array(T * T);   // water everywhere, a dry causeway `wide` tiles across it
@@ -155,10 +156,11 @@ test('WATER-SHORE A TILE\'S CENTRE IS ITS OWN where the blur would take it: a dr
     for (let z = 0; z < g; z++) for (let x = 0; x < g; x++) if (x < 14 || x > 16 + wide) grid.positions[(z * g + x) * 3 + 1] = SEA_LEVEL_Y + 1;
     const s = waterBedOf(grid, b, { tileDim: T, levelAt: (vx, vz, y) => seaLevelAt(y) }).sheet;
     const cutAt = (cx, cy) => cx >= 0 && cy >= 0 && cx < T && cy < T && b[cy * T + cx] === CLIP_SENTINEL;
-    for (let z = 2; z < T - 2; z++) {
-      const mid = 15 + wide / 2, c = field(s, mid, z + 0.5);
-      assert.equal(alpha(c), 1, `strait ${wide} wide, row ${z}: water down its middle (${c.toFixed(3)})`);
-      assert.ok(coastCutAt(cutAt, mid, z + 0.5, (x, y) => [field(s, x, y), riseOf(s, x, y)]).cut, `strait ${wide} wide, row ${z}: its ground cut there, the mod's sea under it`);
+    for (let v = 2; v < T - 2; v += 1 / 8) {
+      const mid = 15 + wide / 2, c = field(s, mid, v);
+      assert.equal(alpha(c), 1, `strait ${wide} wide, at ${v}: water down its spine (${c.toFixed(3)})`);
+      const cut = coastCutAt(cutAt, mid, v, (x, y) => [field(s, x, y), riseOf(s, x, y), shareOf(s, x, y)]).cut;
+      if (wide === 1) assert.ok(!cut, `strait 1 wide, at ${v}: its ground kept under the water`);
     }
   }
   // a law's bank, the ground rising through the plane: there the ground ends the water, and a dry tile's centre is
@@ -291,7 +293,7 @@ test('WATER-SHORE THE COAST AS THE EYE READS IT: a coast Deep Waters\' cap clipp
     // THE LAND'S EDGE: the ground the cap cuts, on the clip's smoothed share (COAST-LOOK under the water's fields) - a
     // line that knows no tiles, and the sea full over every point of it
     const cutAt = (cx, cy) => cx >= 0 && cy >= 0 && cx < T && cy < T && bytes[cy * T + cx] === CLIP_SENTINEL;
-    const cut = (u, v) => coastCutAt(cutAt, u, v, (x, y) => [field(bed.sheet, x, y), riseOf(bed.sheet, x, y)]).cut;
+    const cut = (u, v) => coastCutAt(cutAt, u, v, (x, y) => [field(bed.sheet, x, y), riseOf(bed.sheet, x, y), shareOf(bed.sheet, x, y)]).cut;
     let full = 1, cuts = 0;
     for (let v = 1; v < T - 1; v += 1 / 16) for (let u = 1; u < T - 1; u += 1 / 16) if (cut(u, v)) { cuts++; full = Math.min(full, seen(u, v)); }
     assert.ok(cuts > 1000 && full > 0.98, `${px},${py}: the sea full wherever the ground is cut (${full.toFixed(3)} over ${cuts} points)`);
@@ -306,6 +308,120 @@ test('WATER-SHORE THE COAST AS THE EYE READS IT: a coast Deep Waters\' cap clipp
   for (let z = 0; z < S; z++) for (let x = 0; x < S; x++) sb[z * S + x] = BYTE.get((wet(x, z) ? 1 : 0) | (wet(x + 1, z) ? 2 : 0) | (wet(x, z + 1) ? 4 : 0) | (wet(x + 1, z + 1) ? 8 : 0));
   const stream = onTileLines(seenOf(waterBedOf(flatGrid(S, S, 10), sb, { tileDim: S }), S, false), S);
   assert.ok(stream.all > 500 && stream.share < 0.35, `the stream's banks know no tiles (${stream.share.toFixed(3)} of ${stream.all})`);
+});
+
+/** A cap's coast as the programs draw it from above with the frame's copy: the terrain's sheet's share of the eye (its
+ *  cut, the bank's rise, the depth test, its meet with the scene's ground - the mod's floor where the ground is cut),
+ *  whether the ground is cut, and the water's depth over kept ground; with `simple`, the program's ramp of the open
+ *  sea's depth over the clip's share, the depth as it reads it without a copy. */
+function capLook(bed, T, bytes, simple = null) {
+  const g = T + 1, G = bed.ground.positions, top = SEA_LEVEL_Y + WATER_LIFT;
+  const sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+  const pl = (u, v) => { const x = Math.min(T - 1, Math.floor(u)), z = Math.min(T - 1, Math.floor(v)), fx = u - x, fz = v - z, i0 = z * g + x, h = (i) => G[i * 3 + 1];
+    return fz >= fx ? h(i0) + fz * (h(i0 + g) - h(i0)) + fx * (h(i0 + g + 1) - h(i0 + g)) : h(i0) + fx * (h(i0 + 1) - h(i0)) + fz * (h(i0 + g + 1) - h(i0 + 1)); };
+  const cutAt = (cx, cy) => cx >= 0 && cy >= 0 && cx < T && cy < T && bytes[cy * T + cx] === CLIP_SENTINEL;
+  const fields = (x, y) => [field(bed.sheet, x, y), riseOf(bed.sheet, x, y), shareOf(bed.sheet, x, y)];
+  return (u, v) => {
+    const cut = coastCutAt(cutAt, u, v, fields).cut, gy = pl(u, v);
+    const offshore = simple && sm(simple[0], simple[1], shareOf(bed.sheet, u, v) + simple[2] * groundEdgeWander(u, v));
+    const deep = simple ? top - gy + (OPEN_PATH - (top - gy)) * offshore : cut ? Infinity : top - gy;
+    if (!cut && gy > top) return { a: 0, cut, deep };
+    const a = sm(0.5 - SHORE_SOFTNESS, 0.5 + SHORE_SOFTNESS, 0.5 - 0.5 * field(bed.sheet, u, v)) * (1 - sm(RISE_FADE[0], RISE_FADE[1], riseOf(bed.sheet, u, v))) * sm(0, SHORE_MEET, deep);
+    return { a, cut, deep };
+  };
+}
+/** A coast seen at `Z` points a tile over [lo, hi)^2: the sea's edge's length (tiles), the cut ground's edge's share on
+ *  tile lines, the shallow band's width over that edge (kept ground under the sea's water, shallower than FOAM_DEPTH:
+ *  the foam's), the cut ground no cut on the window's edge reaches (tiles^2) and the least water over the cut. */
+function coastShape(look, lo, hi, Z = 16) {
+  const N = (hi - lo) * Z, A = new Uint8Array(N * N), C = new Uint8Array(N * N);
+  let band = 0, full = 1;
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const l = look(lo + (x + 0.5) / Z, lo + (y + 0.5) / Z), k = y * N + x;
+    A[k] = l.a >= 0.5 ? 1 : 0;
+    C[k] = l.cut ? 1 : 0;
+    if (l.cut) full = Math.min(full, l.a);
+    else if (l.a >= 0.5 && l.deep < FOAM_DEPTH) band++;
+  }
+  const edge = (img) => {
+    let on = 0, all = 0;
+    for (let y = 0; y < N - 1; y++) for (let x = 0; x < N - 1; x++) {
+      const k = y * N + x;
+      if (img[k] === img[k + 1] && img[k] === img[k + N]) continue;
+      all++;
+      const u = (x + 1) / Z, v = (y + 1) / Z;
+      if (Math.abs(u - Math.round(u)) < 1 / 16 || Math.abs(v - Math.round(v)) < 1 / 16) on++;
+    }
+    return { all, share: on / all };
+  };
+  const sea = edge(A), cut = edge(C), reached = new Uint8Array(N * N), stack = [];
+  for (let k = 0; k < N * N; k++) {
+    const x = k % N, y = (k - x) / N;
+    if (C[k] && (x === 0 || y === 0 || x === N - 1 || y === N - 1)) { reached[k] = 1; stack.push(k); }
+  }
+  while (stack.length) {
+    const k = stack.pop(), x = k % N;
+    for (const q of [x > 0 ? k - 1 : -1, x < N - 1 ? k + 1 : -1, k - N, k + N]) if (q >= 0 && q < N * N && C[q] && !reached[q]) { reached[q] = 1; stack.push(q); }
+  }
+  let holes = 0;
+  for (let k = 0; k < N * N; k++) if (C[k] && !reached[k]) holes++;
+  return { edge: sea.all / Z, cutOnLines: cut.share, band: band / (Z * sea.all), holes: holes / (Z * Z), full };
+}
+
+test('WATER-SHORE THE CAP\'S COAST\'S SHAPE from above: on a coast like Sentinel\'s - a diagonal staircase clipped, a beach the cap kept at the sea\'s height, two tiles it kept in the sea, a lone water tile it clipped in the beach - the cut ground\'s edge knows no tiles, a shallow band about a tile wide lies between the sea\'s edge and the cut (the foam\'s), and no hole: every cut point joins the open sea, under the whole sea; the kept tiles the coast\'s line\'s, under its water; the lone clip neither cut nor held - on the Bay and past it, and on Sentinel\'s own coast with ARENA2; and without the frame\'s copy (Simple) the band keeps its shallows and its foam, the open sea\'s depth faded in across it (mutants: the cut on the water\'s line; the share unread; the dry centre held by the coast; the lone clip held; Simple\'s depth on the share whole)', { timeout: 600_000 }, async () => {
+  const T = 40, g = T + 1, away = (x, z) => x + z - 44 + 1.5 * Math.sin(0.4 * x);   // under 0 the sea
+  const grid = flatGrid(T, T, 0);
+  for (let z = 0; z < g; z++) for (let x = 0; x < g; x++) grid.positions[(z * g + x) * 3 + 1] = away(x, z) < 5 ? SEA_LEVEL_Y : SEA_LEVEL_Y + 0.2 * (away(x, z) - 5);
+  const bytes = new Uint8Array(T * T).fill(DRY);
+  for (let z = 0; z < T; z++) for (let x = 0; x < T; x++) if (away(x + 0.5, z + 0.5) < 0) bytes[z * T + x] = CLIP_SENTINEL;
+  const kept = [[12, 14], [20, 8]];
+  for (const [x, z] of kept) bytes[z * T + x] = DRY;
+  bytes[19 * T + 27] = CLIP_SENTINEL;
+  // Simple: the open sea's depth over the clip as the program ramps it without a copy
+  const ramp = /float offshore = uOpen == 0 && uShoreOn == 1 && uGroundEdge > 0\.0 \? smoothstep\(([0-9.]+), ([0-9.]+), open \+ ([0-9.]+) \* geWander\(vLocalXZ \/ uTileSize\)\) : open;/.exec(waterSurfaceFs('', ''));
+  assert.ok(ramp, 'without a copy the open sea\'s depth ramps over the clip\'s share with the cut\'s wander');
+  const simple = [+ramp[1], +ramp[2], +ramp[3]];
+  assert.ok(simple[1] <= COAST_CUT.share + 1e-9, 'the open sea\'s depth whole wherever the ground is cut');
+  // TAMRIEL-WIDE: the Bay's harbour and Topal Bay past it
+  for (const [px, py] of [[398, 341], [2371, 1148]]) {
+    assert.equal(inBay(px, py), px < 1000);
+    const bed = waterBedOf(grid, bytes, { tileDim: T, levelAt: streamLevelAt(px, py) }), look = capLook(bed, T, bytes), shape = coastShape(look, 2, T - 2);
+    assert.ok(shape.edge > 30 && shape.cutOnLines < 0.32, `${px},${py}: the cut ground's edge knows no tiles (${shape.cutOnLines.toFixed(3)} on their lines)`);
+    assert.ok(shape.band > 0.6, `${px},${py}: a shallow band between the sea's edge and the cut (${shape.band.toFixed(3)} tile wide)`);
+    assert.ok(shape.holes === 0 && shape.full > 0.98, `${px},${py}: no hole - every cut point joins the open sea (${shape.holes.toFixed(3)} tiles^2 apart), under the whole sea (${shape.full.toFixed(3)})`);
+    for (const [x, z] of kept) assert.ok(look(x + 0.5, z + 0.5).a > 0.98, `${px},${py}: the tile the cap kept at (${x}, ${z}) the coast's, under its water`);
+    const lone = look(27.5, 19.5);
+    assert.ok(!lone.cut && lone.a === 0, `${px},${py}: the lone clip in the beach neither cut nor held - the coast rounds over it`);
+    const plain = coastShape(capLook(bed, T, bytes, simple), 2, T - 2);
+    assert.ok(plain.band > 0.5, `${px},${py}: without a copy the band keeps its shallows and its foam (${plain.band.toFixed(3)} tile wide)`);
+  }
+  // Sentinel's own coast north of the town, the cap made from the player's archive
+  const ARENA2 = process.env.ARENA2_PATH;
+  if (!ARENA2 || !existsSync(join(ARENA2, 'WOODS.WLD'))) return;
+  const file = (n) => new Uint8Array(readFileSync(join(ARENA2, n)));
+  const { MapsFile, getWorldClimateSettings } = await import('../../../src/formats/mapsFile.js');
+  const { WoodsFile } = await import('../../../src/formats/woodsFile.js');
+  const { generatePixelTerrain, gridBed } = await import('../../../src/world/terrain/terrainGen.js');
+  const { landformClimates } = await import('../../../src/world/landforms.js');
+  const { buildGlobal, DeepWatersBake } = await import('../../../src/world/deepWater/deepWatersBake.js');
+  const { buildDeepWatersPixel } = await import('../../../src/world/deepWater/deepWatersPixel.js');
+  const maps = new MapsFile();
+  maps.load(file('MAPS.BSA'), file('CLIMATE.PAK'), file('POLITIC.PAK'));
+  const woods = new WoodsFile();
+  woods.load(file('WOODS.WLD'));
+  const [px, py] = [397, 341], climates = [];
+  for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) climates.push(maps.getClimateIndex(px + dx, py + dy));
+  const out = generatePixelTerrain({ woods, px, py, tilemap: new Uint8Array(128 * 128), climateType: getWorldClimateSettings(climates[4]).climateType, climates: landformClimates((x, y) => maps.getClimateIndex(x, y)), landform: true });
+  const dw = buildDeepWatersPixel({ px, py, samples: out.samples, tilemap: out.tilemap, tilemapBytes: out.tilemapBytes, climates, waterDepth: null, spawnSurfaces: true }, new DeepWatersBake({ woods, global: buildGlobal(woods) }));
+  const real = dw.cap.tilemap;
+  assert.ok(real && real.filter((b) => b === CLIP_SENTINEL).length > 4000, 'the cap clipped Sentinel\'s sea');
+  const carved = gridBed({ positions: out.positions, normals: out.normals }, real, 1, null, { px, py });
+  const shape = coastShape(capLook({ sheet: carved.sheet, ground: { positions: carved.positions } }, 128, real), 0, 128, 12);
+  assert.ok(shape.edge > 200 && shape.cutOnLines < 0.2, `Sentinel: the cut ground's edge knows no tiles (${shape.cutOnLines.toFixed(3)} on their lines)`);
+  assert.ok(shape.band > 0.5, `Sentinel: the shallow band (${shape.band.toFixed(3)} tile wide)`);
+  assert.ok(shape.holes === 0 && shape.full > 0.98, `Sentinel: no hole (${shape.holes.toFixed(3)} tiles^2), the whole sea over the cut (${shape.full.toFixed(3)})`);
+  const plain = coastShape(capLook({ sheet: carved.sheet, ground: { positions: carved.positions } }, 128, real, simple), 0, 128, 12);
+  assert.ok(plain.band > 0.35, `Sentinel without a copy: the band keeps its shallows and its foam (${plain.band.toFixed(3)} tile wide)`);
 });
 
 /** The water's vertex program, run for one vertex: its height, its meet with the ground (vDepth.x, Simple's) and the
@@ -365,10 +481,10 @@ test('WATER-SHORE the water program reads its shore off the field: the cut, over
   assert.match(fs, /edge \*= 1\.0 - smoothstep\(0\.025, 0\.065, sh\.a \* 0\.500\);/, 'the bank\'s rise ends the water short of the ground\'s own line');
   assert.match(fs, /float open = uOpen == 1 \? 1\.0 : \(uShoreOn == 1 \? shoreAt\(\)\.b : vSea\.x\);/);
   assert.equal(OPEN_PATH, 60);
-  assert.match(fs, /float bedPath = uOpen == 1 \? 0\.0 : \(mix\(vDepth\.y, 60\.0, uSceneOn == 1 \? 0\.0 : open\) \+ 0\.02\) \/ slant;/, 'the bed\'s path: without a copy the open sea\'s over the clip, with one the mod\'s floor as its own sheet reads it');
+  assert.match(fs, /float bedPath = uOpen == 1 \? 0\.0 : \(mix\(vDepth\.y, 60\.0, uSceneOn == 1 \? 0\.0 : offshore\) \+ 0\.02\) \/ slant;/, 'the bed\'s path: without a copy the open sea\'s over the clip, with one the mod\'s floor as its own sheet reads it');
   assert.match(fs, /float path = uOpen == 1 \? 60\.0 : bedPath;/);
   assert.match(fs, /path = max\(bedD - here, bedPath\);/, 'with a copy, the scene\'s measure');
-  assert.match(fs, /float vdepth = uSceneOn == 1 \? path \* slant : mix\(vDepth\.y, 60\.0, open\);/);
+  assert.match(fs, /float vdepth = uSceneOn == 1 \? path \* slant : mix\(vDepth\.y, 60\.0, offshore\);/);
   assert.match(fs, /body = textureLod\(uTileArr, vec3\(0\.5, 0\.5, 0\.0\), 8\.0\)\.rgb \* uTint \* mix\(vec3\(1\.0\), uOpenColor, vSea\.y\);/);
   assert.match(fs, /if \(\(uOpen == 1 \|\| vSea\.x > 0\.5\) && uCamPos\.y - vWorldPos\.y \+ 0\.02 < 0\.0\) discard;/);
   assert.match(WATER_SURFACE_VS, /layout\(location=3\) in vec2 aSea;/);
@@ -448,7 +564,7 @@ test('WATER-SHORE the hosts: from above, a coastal pixel\'s sea is its own sheet
 test('WATER-SHORE the page: the arc says how a shore is drawn now - the smoothed line, the rounded bank, the open sea over the clip, the cap\'s coast on its share - and names the departure from Iliac Puddle No More', () => {
   const arc = read('bible/07-Rendering/Water-Arc.md').replace(/\s+/g, ' ');
   const how = arc.slice(arc.indexOf('## How it works'), arc.indexOf('## Rules'));
-  for (const said of ['**The shore is a curve, never a tile\'s edge.**', '`shoreMap`', '`SHORE_SIGMA`', '**A bank is rounded.**', '`RISE_FADE`', '`OPEN_PATH`', '**The cap\'s coast is a curve** (`COAST_EDGE`)', '`COAST_CUT.deep`', '`NO_BED_DEPTH`', 'the swell is slope only'])
+  for (const said of ['**The shore is a curve, never a tile\'s edge.**', '`shoreMap`', '`SHORE_SIGMA`', '**A bank is rounded.**', '`RISE_FADE`', '`OPEN_PATH`', '**The cap\'s coast is a curve** (`COAST_EDGE`)', '`COAST_CUT.share`', '`COAST_CUT.deep`', '`OFFSHORE_RAMP`', '`NO_BED_DEPTH`', 'the swell is slope only'])
     assert.ok(how.includes(said), said);
   assert.ok(arc.slice(arc.indexOf('## Daggerfall Unity')).includes('its Top Color tints the near sheet\'s sea'));
   assert.ok(arc.includes('`test/world/water/watershore.test.js`'));

@@ -45,6 +45,7 @@ import { EDGE_NOISE_GLSL } from './roadEdgeGlsl.js'; // COAST-LOOK: the edges' l
 
 import { groundWanderGlsl, groundKindsGlsl } from './groundEdgeGlsl.js'; // COAST-LOOK: the shore's wander and the transitions' table, the ground's own (the sheet, the sand and the silt on one line)
 import { RIPPLE_CELLS, RIPPLE_SCALE } from '../world/water/waterRipples.js';
+import { COAST_CUT, COAST_CUT_WANDER } from '../world/terrain/groundEdge.js'; // where the cap's ground is cut
 
 /** FT6 (2026-09-14, the Features arc): THE SWITCH, ONE HOME. Both
  *  exterior hosts composed "the enhanced skin, the pref, the kill door"
@@ -91,6 +92,9 @@ export const WATER_LAYER_UNITS = Object.freeze({
   breakers: -6,
 });
 
+/** Without the frame's copy, the clip's share over which the open sea's depth comes in, ending where the cap's ground
+ *  is cut (groundEdge.js COAST_CUT.share): the shallows before it are the sheet's own depth. */
+export const OFFSHORE_RAMP = 0.05;
 /** How far above the ground the surface is drawn, in world units (a
  *  tile is 6.4). Enough to clear the depth test on a slope, too little
  *  to read as a step at the shore. */
@@ -568,9 +572,11 @@ void main() {
   // THE PATH through the water
   float slant = max(V.y, 0.12);
   // Over the clip, with the frame's copy the sea reads the mod's floor as the mod's own sheet does; without one it is
-  // the open sea's depth, faded in by the clip's smoothed share
+  // the open sea's depth, faded in by the clip's smoothed share - by the coast's line, just short of where the ground is
+  // cut, so the shallow band before it keeps its sand and its foam
   float open = uOpen == 1 ? 1.0 : (uShoreOn == 1 ? shoreAt().b : vSea.x);
-  float bedPath = uOpen == 1 ? 0.0 : (mix(vDepth.y, ${OPEN_PATH.toFixed(1)}, uSceneOn == 1 ? 0.0 : open) + 0.02) / slant;   // what the bed under the sheet says
+  float offshore = uOpen == 0 && uShoreOn == 1 && uGroundEdge > 0.0 ? smoothstep(${(COAST_CUT.share - OFFSHORE_RAMP).toFixed(3)}, ${COAST_CUT.share.toFixed(3)}, open + ${COAST_CUT_WANDER.toFixed(6)} * geWander(vLocalXZ / uTileSize)) : open;
+  float bedPath = uOpen == 1 ? 0.0 : (mix(vDepth.y, ${OPEN_PATH.toFixed(1)}, uSceneOn == 1 ? 0.0 : offshore) + 0.02) / slant;   // what the bed under the sheet says
   float meet = vDepth.x;   // WATER-LEVEL: how far over the ground the plane stands here - 0 where the ground rises through it
   float path = uOpen == 1 ? ${OPEN_PATH.toFixed(1)} : bedPath;
   vec2 uv0 = gl_FragCoord.xy / uSceneSize;
@@ -603,7 +609,7 @@ void main() {
   }
   // WATER-NEXT 3: THE FOAM - the shore's band (the water's vertical depth here, the swell's crest pushing it up the
   // bank) and, on open water in a strong wind, the steep crests
-  float vdepth = uSceneOn == 1 ? path * slant : mix(vDepth.y, ${OPEN_PATH.toFixed(1)}, open);
+  float vdepth = uSceneOn == 1 ? path * slant : mix(vDepth.y, ${OPEN_PATH.toFixed(1)}, offshore);
   if (uOpen == 0) edge *= smoothstep(0.0, ${SHORE_MEET.toFixed(3)}, meet);   // WATER-LEVEL: the shore where the ground meets the plane, soft
   // the open sea's sheets are 6.4-unit cells, their edge a staircase over the beach: where a sheet covers no water
   // (the scene's ground at or above it) it is gone, so the shore is where the sea's plane meets the sand

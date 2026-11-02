@@ -247,7 +247,7 @@ export function waterSheet({
       openMid = new Float32Array(quadCount),
       riseMid = new Float32Array(quadCount),
       atSeaMid = new Float32Array(quadCount),
-      heart = new Int8Array(quadCount);
+      held = new Int8Array((2 * gx - 1) * (2 * gz - 1));
     for (let i = 0; i < n; i++) {
       const col = i % gx,
         row = (i - col) / gx;
@@ -258,6 +258,8 @@ export function waterSheet({
       atSea[i] = level[i] === SEA_LEVEL_Y ? 1 : 0;
     }
     const under = (i) => ground[i * 3 + 1] <= level[i]; // the plane runs on over this corner (NaN: no)
+    const clipped = (x, z) => x < 0 || z < 0 || x >= gx - 1 || z >= gz - 1 || bytes[z * tileDim + x] === CLIP_SENTINEL,
+      cols = 2 * gx - 1;
     for (let z = 0; z < gz - 1; z++) {
       for (let x = 0; x < gx - 1; x++) {
         const near = z * gx + x,
@@ -273,13 +275,15 @@ export function waterSheet({
         const meanLevel = (level[near] + level[near + 1] + level[near + gx] + level[far]) / 4;
         riseMid[k] = Number.isFinite(meanLevel) ? Math.max(0, centreGround(ground, near, far) - meanLevel) : RISE_MAX;
         atSeaMid[k] = (atSea[near] + atSea[near + 1] + atSea[near + gx] + atSea[far]) / 4;
-        const bits = bitsOf(tile, table);
-        heart[k] =
-          tile === CLIP_SENTINEL
-            ? -1
-            : bits === 0 && under(near) && under(near + 1) && under(near + gx) && under(far)
-              ? 1
-              : 0;
+        const mid = (2 * z + 1) * cols + 2 * x + 1;
+        if (tile === CLIP_SENTINEL) {
+          // a channel the cap clipped a tile wide: kept ground either side, the clip on along it - its spine water
+          const alongZ = !clipped(x - 1, z) && !clipped(x + 1, z) && clipped(x, z - 1) && clipped(x, z + 1),
+            alongX = !clipped(x, z - 1) && !clipped(x, z + 1) && clipped(x - 1, z) && clipped(x + 1, z);
+          if (alongZ) held[mid - cols] = held[mid] = held[mid + cols] = -1;
+          if (alongX) held[mid - 1] = held[mid] = held[mid + 1] = -1;
+        } else if (bitsOf(tile, table) === 0 && under(near) && under(near + 1) && under(near + gx) && under(far))
+          held[mid] = 1;
       }
     }
     if (shoreAt) lawShore(shoreAt, gx, gz, votes, cutAt, wet, cutMid, wetMid);
@@ -289,17 +293,14 @@ export function waterSheet({
     const riseField = shoreMap(gx, gz, rise, riseMid, RISE_SIGMA, Infinity).field,
       seaField = shoreMap(gx, gz, atSea, atSeaMid, RISE_SIGMA, Infinity).field,
       data = new Uint8Array(openMap.field.length * 4);
-    const cols = openMap.w;
     for (let k = 0; k < openMap.field.length; k++) {
       // By the cap's clip the sea ends on the clip's smoothed share, and the ground under it keeps its own art
       const share = openMap.field[k],
         coast = seaField[k] * Math.min(1, COAST_NEAR * share),
         line = Math.max(-1, Math.min(1, (COAST_EDGE - share) * COAST_RAMP));
-      // A tile's centre is its own however the blur pulls: a clipped channel a tile wide keeps its water, and a dry
-      // tile the plane runs on over (a causeway) its dryness; where its ground rises, the ground ends the water
-      const i = k % cols,
-        j = (k - i) / cols,
-        own = i & j & 1 ? heart[((j - 1) / 2) * (gx - 1) + (i - 1) / 2] : 0;
+      // Held however the blur pulls: a clipped channel a tile wide keeps its water down its spine, and a dry tile the
+      // plane runs on over (a causeway) its dry centre - but not by the cap's coast, whose line rounds over its tiles
+      const own = held[k] < 0 || coast === 0 ? held[k] : 0;
       data[k * 4] = toByte(own || cutField[k] + (line - cutField[k]) * coast);
       data[k * 4 + 1] = toByte(own > 0 ? 1 : wetField[k] + (1 - wetField[k]) * coast);
       data[k * 4 + 2] = Math.round(openMap.field[k] * 255);

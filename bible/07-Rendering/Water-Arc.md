@@ -46,9 +46,10 @@ town's ponds and moats by the RMB's ground tiles. The terrain pass draws it opaq
 - **The shore is a curve, never a tile's edge.** Where the plane runs on over ground no higher than it, a cut field from
   the votes ends it, with the coast's wander. The field is smoothed (`shoreMap`): laid on a lattice of half tiles,
   blurred by `SHORE_SIGMA` (0.6 tile) and held within `SHORE_HOLD` (0.7) of itself, so a stream or a pool a tile wide
-  keeps its heart. A tile's own centre is its own: a dry tile the plane runs on over (a causeway) stays dry there, a
-  clipped tile stays sea. A near sheet carries its fields as an RGBA8 texture read bilinear (`WATER_SHORE_UNIT`): the
-  cut, the bed's own water, the clip's share spread a tile (`OPEN_SIGMA`), and the bank's rise.
+  keeps its heart. Where the blur would take a tile, it is held: a dry tile the plane runs on over (a causeway) stays
+  dry at its centre, away from the cap's coast, and a channel the cap clipped a tile wide stays sea down its spine. A
+  near sheet carries its fields as an RGBA8 texture read bilinear (`WATER_SHORE_UNIT`): the cut, the bed's own water,
+  the clip's share spread a tile (`OPEN_SIGMA`), and the bank's rise.
 - **A law's water ends on its own edge** (`streamShoreAt`, `lawShore`). Cyrodiil's rivers and lakes and World 2.0's
   stand on banks flat at their level, so the tiles' votes drew their shore as a staircase. Where a law's water reaches,
   the cut and the bed's own water are the distance from its edge instead - a channel's half width, a lake's ring, a
@@ -65,16 +66,18 @@ town's ponds and moats by the RMB's ground tiles. The terrain pass draws it opaq
   48 units round the camera at 30 Hz, stirred by the player and every boat afloat. Uploaded only when it moved.
 - **The open sea.** A coastal pixel's sea is its near sheet's, to the coast. Over Deep Waters' clip the sheet swells
   whole. With the frame's copy it reads the mod's floor through the water as the mod's own sheet does; without one it
-  stands at the open sea's depth (`OPEN_PATH`), faded in by the clip's smoothed share. The water at the sea's level
+  stands at the open sea's depth (`OPEN_PATH`), faded in by the clip's smoothed share just short of where the ground is
+  cut (`OFFSHORE_RAMP`), so the coast's shallows keep their sand and foam. The water at the sea's level
   wears the mod's Top Color, as Iliac Puddle No More's own sheets and the far ring's sea do. Those sheets are drawn by
   the same program from above where no near sheet stands (a hidden pure-ocean pixel), at the near sheets' height
   (`WATER_LIFT` over the sea), so their seams meet; from under the sea, the mod's underside, and the near sheet over the
   clip stands down.
 - **The cap's coast is a curve** (`COAST_EDGE`). By the clip, at the sea's level, the sea ends where the clip's
-  smoothed share stands at a half, not on the votes. The ground the cap cuts is cut where that sea stands whole and deep
-  (`COAST_CUT.deep`, and no bank's rise fading it), so the drop to the mod's floor is a curve too, and a strait a tile
-  wide is sea down its middle. A tile the cap kept keeps its dry centre; a kept point with no kept tile beside it wears
-  the nearest two out.
+  smoothed share stands at a half, not on the votes. The ground the cap cuts is cut where that share passes
+  `COAST_CUT.share` (0.75, with the wander) and the sea stands whole over it (`COAST_CUT.deep`, and no bank's rise
+  fading it). The drop to the mod's floor is a curve too, and between it and the sea's edge lies a shallow band, where
+  the foam laces. The line rounds over a tile the cap kept or clipped alone; a strait one or two tiles wide keeps its
+  water over kept ground. A kept point with no kept tile beside it wears the nearest two out.
 - **The horizon.** One haze law for every surface past the streamed grid's fog (`src/render/horizonHaze.js`
   `HORIZON_HAZE_GLSL`): the world fog's ramp capped at the far ring's hold. The streamed sea holds it too, and the far
   ring's sea shares the water's own look (`SEA_LOOK_GLSL`), so the sea runs on continuously to the horizon. Ring cells

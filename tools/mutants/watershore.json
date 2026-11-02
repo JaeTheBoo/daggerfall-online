@@ -119,7 +119,7 @@
   {
     "name": "WS-open-depth-without-a-copy-alone",
     "file": "src/render/waterSurface.js",
-    "old": "  float bedPath = uOpen == 1 ? 0.0 : (mix(vDepth.y, ${OPEN_PATH.toFixed(1)}, uSceneOn == 1 ? 0.0 : open) + 0.02) / slant;   // what the bed under the sheet says",
+    "old": "  float bedPath = uOpen == 1 ? 0.0 : (mix(vDepth.y, ${OPEN_PATH.toFixed(1)}, uSceneOn == 1 ? 0.0 : offshore) + 0.02) / slant;   // what the bed under the sheet says",
     "new": "  float bedPath = uOpen == 1 ? 0.0 : (vDepth.y + 0.02) / slant;   // what the bed under the sheet says",
     "tests": [
       "test/world/water/watershore.test.js"
@@ -308,8 +308,8 @@
   {
     "name": "WS-copy-reads-open-depth",
     "file": "src/render/waterSurface.js",
-    "old": "uSceneOn == 1 ? 0.0 : open) + 0.02) / slant;",
-    "new": "open) + 0.02) / slant;",
+    "old": "uSceneOn == 1 ? 0.0 : offshore) + 0.02) / slant;",
+    "new": "offshore) + 0.02) / slant;",
     "tests": [
       "test/world/water/watershore.test.js"
     ]
@@ -344,8 +344,8 @@
   {
     "name": "WS-dry-heart-unheld",
     "file": "src/world/water/waterLevel.js",
-    "old": ": bits === 0 && under(near)",
-    "new": ": bits === 99 && under(near)",
+    "old": "        } else if (bitsOf(tile, table) === 0 && under(near)",
+    "new": "        } else if (bitsOf(tile, table) === 99 && under(near)",
     "tests": [
       "test/world/water/watershore.test.js"
     ]
@@ -353,8 +353,8 @@
   {
     "name": "WS-clip-heart-unheld",
     "file": "src/world/water/waterLevel.js",
-    "old": "          tile === CLIP_SENTINEL\n            ? -1",
-    "new": "          tile === CLIP_SENTINEL\n            ? 0",
+    "old": "          if (alongZ) held[mid - cols] = held[mid] = held[mid + cols] = -1;",
+    "new": "          if (false) held[mid - cols] = held[mid] = held[mid + cols] = -1;",
     "tests": [
       "test/world/water/watershore.test.js"
     ]
@@ -362,8 +362,8 @@
   {
     "name": "WS-heart-on-a-rising-bank",
     "file": "src/world/water/waterLevel.js",
-    "old": ": bits === 0 && under(near) && under(near + 1) && under(near + gx) && under(far)",
-    "new": ": bits === 0",
+    "old": "bitsOf(tile, table) === 0 && under(near) && under(near + 1) && under(near + gx) && under(far)",
+    "new": "bitsOf(tile, table) === 0",
     "tests": [
       "test/world/water/watershore.test.js"
     ]
@@ -373,6 +373,78 @@
     "file": "src/world/water/waterLevel.js",
     "old": "toByte(own > 0 ? 1 : wetField[k]",
     "new": "toByte(own > 2 ? 1 : wetField[k]",
+    "tests": [
+      "test/world/water/watershore.test.js"
+    ]
+  },
+  {
+    "name": "WS-spine-edges-unheld",
+    "file": "src/world/water/waterLevel.js",
+    "old": "          if (alongZ) held[mid - cols] = held[mid] = held[mid + cols] = -1;",
+    "new": "          if (alongZ) held[mid] = -1;",
+    "tests": [
+      "test/world/water/watershore.test.js"
+    ]
+  },
+  {
+    "name": "WS-dry-centre-held-by-the-coast",
+    "file": "src/world/water/waterLevel.js",
+    "old": "      const own = held[k] < 0 || coast === 0 ? held[k] : 0;",
+    "new": "      const own = held[k];",
+    "tests": [
+      "test/world/water/watershore.test.js"
+    ]
+  },
+  {
+    "name": "WS-lone-clip-held",
+    "file": "src/world/water/waterLevel.js",
+    "old": "          if (alongZ) held[mid - cols] = held[mid] = held[mid + cols] = -1;",
+    "new": "          held[mid] = -1;\n          if (alongZ) held[mid - cols] = held[mid] = held[mid + cols] = -1;",
+    "tests": [
+      "test/world/water/watershore.test.js"
+    ]
+  },
+  {
+    "name": "WS-cut-on-the-water-line",
+    "file": "src/world/terrain/groundEdge.js",
+    "old": "    share + COAST_CUT_WANDER * groundEdgeWander(x, y) > COAST_CUT.share &&\n    sea < COAST_CUT.deep &&",
+    "new": "    sea + COAST_CUT_WANDER * groundEdgeWander(x, y) < COAST_CUT.deep &&",
+    "tests": [
+      "test/world/water/watershore.test.js"
+    ]
+  },
+  {
+    "name": "WS-simple-depth-on-the-share-whole",
+    "file": "src/render/waterSurface.js",
+    "old": "  float offshore = uOpen == 0 && uShoreOn == 1 && uGroundEdge > 0.0 ? smoothstep(${(COAST_CUT.share - OFFSHORE_RAMP).toFixed(3)}, ${COAST_CUT.share.toFixed(3)}, open + ${COAST_CUT_WANDER.toFixed(6)} * geWander(vLocalXZ / uTileSize)) : open;",
+    "new": "  float offshore = open;",
+    "tests": [
+      "test/world/water/watershore.test.js"
+    ]
+  },
+  {
+    "name": "WS-simple-ramp-past-the-cut",
+    "file": "src/render/waterSurface.js",
+    "old": "  float offshore = uOpen == 0 && uShoreOn == 1 && uGroundEdge > 0.0 ? smoothstep(${(COAST_CUT.share - OFFSHORE_RAMP).toFixed(3)}, ${COAST_CUT.share.toFixed(3)}, open + ${COAST_CUT_WANDER.toFixed(6)} * geWander(vLocalXZ / uTileSize)) : open;",
+    "new": "  float offshore = uOpen == 0 && uShoreOn == 1 && uGroundEdge > 0.0 ? smoothstep(${(COAST_CUT.share - OFFSHORE_RAMP).toFixed(3)}, ${(COAST_CUT.share + 0.1).toFixed(3)}, open + ${COAST_CUT_WANDER.toFixed(6)} * geWander(vLocalXZ / uTileSize)) : open;",
+    "tests": [
+      "test/world/water/watershore.test.js"
+    ]
+  },
+  {
+    "name": "WS-simple-ramp-from-the-sea-edge",
+    "file": "src/render/waterSurface.js",
+    "old": "  float offshore = uOpen == 0 && uShoreOn == 1 && uGroundEdge > 0.0 ? smoothstep(${(COAST_CUT.share - OFFSHORE_RAMP).toFixed(3)}, ${COAST_CUT.share.toFixed(3)}, open + ${COAST_CUT_WANDER.toFixed(6)} * geWander(vLocalXZ / uTileSize)) : open;",
+    "new": "  float offshore = uOpen == 0 && uShoreOn == 1 && uGroundEdge > 0.0 ? smoothstep(0.500, ${COAST_CUT.share.toFixed(3)}, open + ${COAST_CUT_WANDER.toFixed(6)} * geWander(vLocalXZ / uTileSize)) : open;",
+    "tests": [
+      "test/world/water/watershore.test.js"
+    ]
+  },
+  {
+    "name": "WS-simple-wander-unread",
+    "file": "src/render/waterSurface.js",
+    "old": "  float offshore = uOpen == 0 && uShoreOn == 1 && uGroundEdge > 0.0 ? smoothstep(${(COAST_CUT.share - OFFSHORE_RAMP).toFixed(3)}, ${COAST_CUT.share.toFixed(3)}, open + ${COAST_CUT_WANDER.toFixed(6)} * geWander(vLocalXZ / uTileSize)) : open;",
+    "new": "  float offshore = uOpen == 0 && uShoreOn == 1 && uGroundEdge > 0.0 ? smoothstep(${(COAST_CUT.share - OFFSHORE_RAMP).toFixed(3)}, ${COAST_CUT.share.toFixed(3)}, open) : open;",
     "tests": [
       "test/world/water/watershore.test.js"
     ]
