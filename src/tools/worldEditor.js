@@ -124,7 +124,7 @@ export async function bootWorldEditor(doc) {
   }
   /** Every ordinal given: the prototypes', the ledger's and every settlement the document places, shown or not. */
   const ordinalsTaken = () => [...TEST_SETTLEMENTS.map((t) => t.ordinal), ...Object.values(TOWN_LEDGER.towns ?? {}).map((row) => row.ordinal),
-    ...docNow().layers.flatMap((l) => l.ops.filter((o) => o.kind === 'settlement').map((o) => o.spec.ordinal))];
+    ...docNow().layers.flatMap((layer) => layer.ops.filter((edit) => edit.kind === 'settlement').map((edit) => edit.spec.ordinal))];
 
   // ── the tools
   map.addEventListener('click', (ev) => {

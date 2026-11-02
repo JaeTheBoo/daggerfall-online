@@ -16,10 +16,10 @@ export const docPrint = (doc) => fnv1a(new TextEncoder().encode(canonicalJson(do
 
 /** A history: its revisions, newest last. @returns {{ revisions: any[] }} */
 export const newHistory = () => ({ revisions: [] });
-/** The order a revision was last published in (each publication's log entry carries the next number), or 0. @param {any} r */
-const publishedSeq = (r) => Math.max(0, ...r.log.filter((e) => e.to === 'published').map((e) => e.seq ?? 0));
-/** The number the history's next publication takes. @param {{ revisions: any[] }} h */
-const nextSeq = (h) => 1 + Math.max(0, ...h.revisions.map(publishedSeq));
+/** The order a revision was last published in (each publication's log entry carries the next number), or 0. @param {any} rev */
+const publishedSeq = (rev) => Math.max(0, ...rev.log.filter((e) => e.to === 'published').map((e) => e.seq ?? 0));
+/** The number the history's next publication takes. @param {{ revisions: any[] }} history */
+const nextSeq = (history) => 1 + Math.max(0, ...history.revisions.map(publishedSeq));
 
 /** Save a draft: a new revision of the document. @param {{ revisions: any[] }} h @param {any} doc @param {{ author: string, note: string, at: string }} who */
 export function saveDraft(h, doc, who) {
@@ -59,7 +59,7 @@ export const published = (h) => h.revisions.find((r) => r.state === 'published')
 export function rollback(h, who) {
   const live = published(h), liveSeq = live ? publishedSeq(live) : 0;
   // the publication before the live one, in the order they were published, whatever their numbers
-  const before = live ? h.revisions.filter((r) => r.state === 'retired' && publishedSeq(r) > 0 && publishedSeq(r) < liveSeq).sort((a, b) => publishedSeq(b) - publishedSeq(a))[0] : null;
+  const before = live ? h.revisions.filter((rev) => rev.state === 'retired' && publishedSeq(rev) > 0 && publishedSeq(rev) < liveSeq).sort((a, b) => publishedSeq(b) - publishedSeq(a))[0] : null;
   if (!live || !before) return { refused: ['nothing published before the live revision'] };
   const n = h.revisions.length + 1;
   const rev = Object.freeze({ n, state: 'published', doc: before.doc, print: before.print, parent: live.n, author: who.by, note: `rollback to ${before.n}`, at: who.at, log: Object.freeze([{ from: 'rollback', to: 'published', by: who.by, at: who.at, seq: nextSeq(h) }]) });

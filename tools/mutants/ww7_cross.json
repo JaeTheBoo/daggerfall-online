@@ -102,10 +102,11 @@
   {
     "name": "WW7-9-host-the-last-builds-word",
     "file": "src/scenes/tamrielRoadsHost.js",
-    "old": "        if (!g || build !== mine) return;",
-    "new": "        if (!g) return;",
+    "old": "        const g = build === mine ? grids.find((q) => q.key === `${region.i},${region.j}`) : null;",
+    "new": "        const g = grids.find((q) => q.key === `${region.i},${region.j}`);",
     "tests": [
-      "test/world/worldWide/ww7_cross.test.js"
+      "test/world/worldWide/ww7_cross.test.js",
+      "test/world/settlement/rmbc6_growth.test.js"
     ],
     "note": "a region of the last build landed in this one"
   },

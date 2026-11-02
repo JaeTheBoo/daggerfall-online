@@ -311,7 +311,7 @@
   {
     "name": "OWED-debt-unread-at-load",
     "file": "src/systems/save/save.js",
-    "old": "  padsOwedFrom(extras);   // every load begins the ledger before a record of it re-stands\n",
+    "old": "  if (opts.outdoors !== false) padsOwedFrom(extras);\n",
     "new": "",
     "tests": [
       "test/systems/save/save.test.js"
@@ -658,7 +658,7 @@
   {
     "name": "OWED-outdoors-flag-unread",
     "file": "src/systems/save/save.js",
-    "old": "  if (o.outdoors !== false) padsOwedFrom(extras);",
+    "old": "  if (opts.outdoors !== false) padsOwedFrom(extras);",
     "new": "  padsOwedFrom(extras);",
     "tests": [
       "test/world/settlement/rmbc3_owed.test.js"

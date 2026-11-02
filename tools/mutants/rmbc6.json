@@ -538,7 +538,7 @@
   {
     "name": "RMBC6-roads-gate",
     "file": "src/scenes/world.js",
-    "old": "(isGrownBuilding(bd) && terrainGen.roads()?.source !== 'basic-roads')",
+    "old": "(isGrownBuilding(building) && terrainGen.roads()?.source !== 'basic-roads')",
     "new": "false",
     "tests": [
       "test/world/settlement/rmbc6_growth.test.js"
@@ -624,15 +624,6 @@
     "tests": [
       "test/world/settlement/rmbc6_growth.test.js",
       "test/tesa14_roads.test.js"
-    ]
-  },
-  {
-    "name": "RMBC6-region-older-build",
-    "file": "src/scenes/tamrielRoadsHost.js",
-    "old": "        const g = build === mine ? grids.find((q) => q.key === `${region.i},${region.j}`) : null;",
-    "new": "        const g = grids.find((q) => q.key === `${region.i},${region.j}`);",
-    "tests": [
-      "test/world/settlement/rmbc6_growth.test.js"
     ]
   },
   {

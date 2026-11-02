@@ -29,7 +29,7 @@ export function gen2Install(bakes, fit) {
       }
       if (_regions.some((r) => overlaps(r.rect, d.header.rect) && !(r.tiling && r.tiling === d.header.tiling && overlaps(r.header.core, d.header.core) === false))) { console.warn(`[wg2] ${d.header.id} overlaps a region; left out`); continue; }   // tiles of one tiling overlap in their bands alone
       // two regions' towns under one map id would share every home key: the later region is left out
-      const ids = (d.header.towns ?? []).map((t) => t.mapId);
+      const ids = (d.header.towns ?? []).map((town) => town.mapId);
       if (ids.some((id) => townIds.has(id))) { console.warn(`[wg2] ${d.header.id} holds a town whose map id another region's holds; left out`); continue; }
       ids.forEach((id) => townIds.add(id));
       _regions.push(regionSampler(d));

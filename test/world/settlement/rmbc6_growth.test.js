@@ -250,7 +250,7 @@ test('RMBC6 online, a grown town\'s house is bought only where this client\'s ro
   assert.equal(isGrownBuilding(undefined), false);
   const read = (f) => readFileSync(new URL(`../../../src/${f}`, import.meta.url), 'utf8');
   const world = read('scenes/world.js'), modes = read('scenes/worldModes.js');
-  assert.match(world, /homeTownsMissing: \(bd\) => homeLayoutsOnline && \(worldDataPacksMissing\(\)\.length > 0 \|\| \(isGrownBuilding\(bd\) && terrainGen\.roads\(\)\?\.source !== 'basic-roads'\)\),/);
+  assert.match(world, /homeTownsMissing: \(building\) => homeLayoutsOnline && \(worldDataPacksMissing\(\)\.length > 0 \|\| \(isGrownBuilding\(building\) && terrainGen\.roads\(\)\?\.source !== 'basic-roads'\)\),/);
   assert.equal((modes.match(/if \(host\.homeTownsMissing\?\.\(bd\)\) \{ townTalk\?\.say\?\.\(accountRefusalText\('home-towns'\)\); return; \}/g) ?? []).length, 2, 'a home and a hall bought hand their building to the gate');
 });
 

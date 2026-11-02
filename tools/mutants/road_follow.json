@@ -366,8 +366,8 @@
   {
     "name": "RF-the-sweep-never-asks-the-wall",
     "file": "src/scenes/tamrielSweepsHost.js",
-    "old": " || townWallReadyAt(p.px, p.py);",
-    "new": ";",
+    "old": " || townWallReadyAt(p.px, p.py) || growthReadyAt(p.px, p.py);",
+    "new": " || growthReadyAt(p.px, p.py);",
     "tests": [
       "test/world/road_gates.test.js"
     ]

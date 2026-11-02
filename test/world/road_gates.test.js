@@ -182,7 +182,7 @@ test('ROAD-FOLLOW the host\'s reader: on the Bay the network\'s bytes and a cros
 
 test('ROAD-FOLLOW the wiring: the places host hands the walls its reader (the Bay\'s network, the roads host\'s regions; none where it paints no roads), a region landing builds again the pixel of a wall that waited, and a waiting walled town plans no streets (the source)', () => {
   assert.match(rd('src/scenes/tamrielPlacesHost.js'), /setTownWallPaths\(terrainGen \? townWallPathsReader\(\{ bay: \(\) => terrainGen\.roads\(\), landedIn: _tamrielRoads \? \(x0, y0, x1, y1\) => _tamrielRoads\.landedIn\(x0, y0, x1, y1\) : null \}\) : null\);/);
-  assert.match(rd('src/scenes/tamrielSweepsHost.js'), /\|\| townWallReadyAt\(p\.px, p\.py\);/);
+  assert.match(rd('src/scenes/tamrielSweepsHost.js'), /\|\| townWallReadyAt\(p\.px, p\.py\) \|\|/);
   assert.match(rd('src/world/urban/townFabricStand.js'), /if \(dfLocation\.outline\?\.walled && townWallWaits\(dfLocation\)\) return null;/);
 });
 

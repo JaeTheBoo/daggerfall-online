@@ -29,7 +29,7 @@
   {
     "name": "WG2ID-hidden-layer-read",
     "file": "src/world/gen2/edit/editLayers.js",
-    "old": "  const visible = (doc?.layers ?? []).filter((L) => L.visible);",
+    "old": "  const visible = (doc?.layers ?? []).filter((layer) => layer.visible);",
     "new": "  const visible = doc?.layers ?? [];",
     "tests": [
       "test/world/gen2/wg2_identity.test.js"
@@ -38,8 +38,8 @@
   {
     "name": "WG2ID-removals-unread",
     "file": "src/world/gen2/edit/editLayers.js",
-    "old": "L.ops.filter((o) => o.kind === 'building' && o.remove).map((o) => o.id)",
-    "new": "L.ops.filter((o) => o.kind === 'building' && false).map((o) => o.id)",
+    "old": "layer.ops.filter((edit) => edit.kind === 'building' && edit.remove).map((edit) => edit.id)",
+    "new": "layer.ops.filter((edit) => edit.kind === 'building' && false).map((edit) => edit.id)",
     "tests": [
       "test/world/gen2/wg2_identity.test.js"
     ]
@@ -47,8 +47,8 @@
   {
     "name": "WG2ID-book-unread",
     "file": "src/world/gen2/regionBake.js",
-    "old": "law.mint(t.id, mapId, t.buildings, books.get(spec.id))",
-    "new": "law.mint(t.id, mapId, t.buildings, undefined)",
+    "old": "law.mint(made.id, mapId, made.buildings, books.get(spec.id))",
+    "new": "law.mint(made.id, mapId, made.buildings, undefined)",
     "tests": [
       "test/world/gen2/wg2_identity.test.js"
     ]

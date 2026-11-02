@@ -27741,7 +27741,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     homeLayoutsHeard: () => !homeLayoutsOnline || (_homeLayoutsApplied && !worldDataPacksMissing().length),
     // AUDIT WD3 B1: online, a town mod of the room's whose pack did not load here - this client's towns are not the room's;
     // nor is a grown town's house where this client's roads are not the room's (Basic Roads failed: its outskirts are others)
-    homeTownsMissing: (bd) => homeLayoutsOnline && (worldDataPacksMissing().length > 0 || (isGrownBuilding(bd) && terrainGen.roads()?.source !== 'basic-roads')),
+    homeTownsMissing: (building) => homeLayoutsOnline && (worldDataPacksMissing().length > 0 || (isGrownBuilding(building) && terrainGen.roads()?.source !== 'basic-roads')),
     hearHomeLayouts,
     holdRealmDeed: onlineHomes ? (d) => holdGrantedDeed(d) : null,   // FIELD BUGS 2026-10-04d KNIGHT-HOUSE: an order's house, held by the service
     marks: marksBook,   // MARKS1: the Bank of the Empire's Marks, online

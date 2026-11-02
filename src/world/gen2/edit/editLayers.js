@@ -48,9 +48,9 @@ export function opProblems(op) {
 /** What a document makes of its region's towns: the settlements its visible layers place, in order, and the buildings
  *  they remove. The editor's view and the bake read a document through this one door. @param {EditDoc|null} doc */
 export function docTowns(doc) {
-  const visible = (doc?.layers ?? []).filter((L) => L.visible);
-  const specs = visible.flatMap((L) => L.ops.filter((o) => o.kind === 'settlement').map((o) => o.spec));
-  const removed = new Set(visible.flatMap((L) => L.ops.filter((o) => o.kind === 'building' && o.remove).map((o) => o.id)));
+  const visible = (doc?.layers ?? []).filter((layer) => layer.visible);
+  const specs = visible.flatMap((layer) => layer.ops.filter((edit) => edit.kind === 'settlement').map((edit) => edit.spec));
+  const removed = new Set(visible.flatMap((layer) => layer.ops.filter((edit) => edit.kind === 'building' && edit.remove).map((edit) => edit.id)));
   return { specs, removed };
 }
 /** The ordinal a newly placed town takes: one past every ordinal already given (the prototypes' and the document's).
