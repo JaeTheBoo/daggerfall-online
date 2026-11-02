@@ -54,7 +54,7 @@ read-only, for staff away from the panel. It signs in through the panel's doors:
 key, registered once with a Team invite code like any new computer. Its session lives in the tab's memory only. It shows
 a report's `evidence.risk` score and its facts, and lists open reports urgent first, then by risk. Each report opens its
 player, and an Admin can find any player by name. The player view offers the panel's own acts (mute, freeze, trade hold,
-ban, sign out, message, watch) through the same doors under the member's session, so roles and the audit log are the
+ban, rename, sign out, message, watch) through the same doors under the member's session, so roles and the audit log are the
 panel's. It never accepts or dismisses a suggestion.
 
 **Keeping.** The hourly job deletes suggestions after 30 days.

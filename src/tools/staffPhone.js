@@ -33,12 +33,12 @@ const keyStep = (mode, fn) => new Promise((ok, no) => {
 /** This phone's key pair, made once. */
 async function phoneKey() {
   if (!crypto?.subtle) throw new PhoneError('no-crypto');
-  let pair = await keyStep('readonly', (s) => s.get('pair'));
+  let pair = await keyStep('readonly', (entry) => entry.get('pair'));
   if (!pair) {
     let made;
     try { made = await crypto.subtle.generateKey({ name: 'Ed25519' }, false, ['sign', 'verify']); } catch { throw new PhoneError('no-crypto'); }
-    await keyStep('readwrite', (s) => s.add(made, 'pair')).catch(() => {});
-    pair = await keyStep('readonly', (s) => s.get('pair'));
+    await keyStep('readwrite', (entry) => entry.add(made, 'pair')).catch(() => {});
+    pair = await keyStep('readonly', (entry) => entry.get('pair'));
   }
   return { pair, pub: b64url(await crypto.subtle.exportKey('raw', pair.publicKey)) };
 }
@@ -46,17 +46,17 @@ async function phoneKey() {
 /** @param {'login'|'enroll'} what @param {string} handle */
 async function proof(what, handle) {
   const { pair, pub } = await phoneKey();
-  const ts = nextTs(Date.now() / 1000, Number(store(localStorage, LAST_TS)));
-  store(localStorage, LAST_TS, String(ts));
-  const sig = await crypto.subtle.sign({ name: 'Ed25519' }, pair.privateKey, new TextEncoder().encode(staffWords(what, handle, ts)));
-  return { pub, ts, sig: b64url(sig) };
+  const stamp = nextTs(Date.now() / 1000, Number(store(localStorage, LAST_TS)));
+  store(localStorage, LAST_TS, String(stamp));
+  const sig = await crypto.subtle.sign({ name: 'Ed25519' }, pair.privateKey, new TextEncoder().encode(staffWords(what, handle, stamp)));
+  return { pub, ts: stamp, sig: b64url(sig) };
 }
 
-/** A storage read or write that never throws (private tabs refuse storage). @param {Storage} s @param {string} k @param {string|null} [v] */
-function store(s, k, v) {
+/** A storage read or write that never throws (private tabs refuse storage). @param {Storage} shelf @param {string} key @param {string|null} [value] */
+function store(shelf, key, value) {
   try {
-    if (v === undefined) return s.getItem(k);
-    if (v === null) s.removeItem(k); else s.setItem(k, v);
+    if (value === undefined) return shelf.getItem(key);
+    if (value === null) shelf.removeItem(key); else shelf.setItem(key, value);
   } catch { /* not kept */ }
   return null;
 }
@@ -82,7 +82,7 @@ async function call(path, body = {}) {
 }
 
 /** @param {string} id */
-const el = (id) => /** @type {HTMLElement} */ (document.getElementById(id));
+const byId = (id) => /** @type {HTMLElement} */ (document.getElementById(id));
 
 /** @param {string} tag @param {string} [cls] @param {string} [text] */
 function make(tag, cls, text) {
@@ -99,29 +99,29 @@ let timer = null;
 function signedOut(/** @type {string} */ why = '') {
   if (timer) clearInterval(timer);
   timer = null;
-  el('reports').hidden = true;
-  el('signin').hidden = false;
-  el('signin-error').textContent = why;
-  /** @type {HTMLInputElement} */ (el('handle')).value = store(localStorage, HANDLE) ?? '';
+  byId('reports').hidden = true;
+  byId('signin').hidden = false;
+  byId('signin-error').textContent = why;
+  /** @type {HTMLInputElement} */ (byId('handle')).value = store(localStorage, HANDLE) ?? '';
 }
 
-/** @param {any} s @param {number} nowS */
-function card(s, nowS) {
-  const box = make('article', `card${s.urgency === 'urgent' ? ' urgent' : ''}${s.status !== 'pending' ? ' decided' : ''}`);
+/** @param {any} entry @param {number} nowS */
+function card(entry, nowS) {
+  const box = make('article', `card${entry.urgency === 'urgent' ? ' urgent' : ''}${entry.status !== 'pending' ? ' decided' : ''}`);
   const top = make('div', 'card-top');
-  top.append(make('span', 'kind', /** @type {Record<string, string>} */ (KIND_WORDS)[s.kind] ?? s.kind));
-  if (s.urgency === 'urgent') top.append(make('span', 'badge', 'Urgent'));
-  const risk = riskOf(s);
+  top.append(make('span', 'kind', /** @type {Record<string, string>} */ (KIND_WORDS)[entry.kind] ?? entry.kind));
+  if (entry.urgency === 'urgent') top.append(make('span', 'badge', 'Urgent'));
+  const risk = riskOf(entry);
   if (risk !== null) top.append(make('span', 'risk', `Risk ${risk}`));
-  if (s.evidence?.facts?.farmer === true) top.append(make('span', 'risk', 'Scripted farmer'));
-  top.append(make('span', 'when', ago(s.createdAt, nowS)));
+  if (entry.evidence?.facts?.farmer === true) top.append(make('span', 'risk', 'Scripted farmer'));
+  top.append(make('span', 'when', ago(entry.createdAt, nowS)));
   box.append(top);
-  box.append(make('div', 'who', s.name || s.subject));
-  box.append(make('p', 'summary', s.summary));
-  const act = actionWords(s.action);
+  box.append(make('div', 'who', entry.name || entry.subject));
+  box.append(make('p', 'summary', entry.summary));
+  const act = actionWords(entry.action);
   if (act) box.append(make('div', 'act', act));
-  if (s.status !== 'pending') box.append(make('div', 'status', `${s.status === 'accepted' ? 'Accepted' : 'Dismissed'}${s.decidedBy ? ` by ${s.decidedBy}` : ''}`));
-  const facts = factLines(s.evidence?.facts);
+  if (entry.status !== 'pending') box.append(make('div', 'status', `${entry.status === 'accepted' ? 'Accepted' : 'Dismissed'}${entry.decidedBy ? ` by ${entry.decidedBy}` : ''}`));
+  const facts = factLines(entry.evidence?.facts);
   if (facts.length) {
     const box2 = /** @type {HTMLDetailsElement} */ (make('details', 'lines'));
     box2.open = true;
@@ -129,7 +129,7 @@ function card(s, nowS) {
     for (const [label, value] of facts) box2.append(make('div', 'line', `${label}: ${value}`));
     box.append(box2);
   }
-  const lines = Array.isArray(s.evidence?.lines) ? s.evidence.lines : [];
+  const lines = Array.isArray(entry.evidence?.lines) ? entry.evidence.lines : [];
   if (lines.length) {
     const more = make('details', 'lines');
     more.append(make('summary', '', `Chat lines (${lines.length})`));
@@ -137,63 +137,63 @@ function card(s, nowS) {
     box.append(more);
   }
   const open = make('button', 'open-player', 'Open player');
-  open.addEventListener('click', () => openPlayer(s.subject));
+  open.addEventListener('click', () => openPlayer(entry.subject));
   box.append(open);
   return box;
 }
 
 async function load() {
-  const list = el('list');
-  el('reports-error').textContent = '';
-  el('refresh').setAttribute('aria-busy', 'true');
+  const list = byId('list');
+  byId('reports-error').textContent = '';
+  byId('refresh').setAttribute('aria-busy', 'true');
   try {
-    const r = await call('/v1/staff/claude/list', { limit: PHONE_PAGE, ...(showing === 'pending' ? { status: 'pending' } : {}) });
+    const reply = await call('/v1/staff/claude/list', { limit: PHONE_PAGE, ...(showing === 'pending' ? { status: 'pending' } : {}) });
     const nowS = Date.now() / 1000;
-    const rows = reportOrder(r.suggestions ?? []);
-    list.replaceChildren(...rows.map((s) => card(s, nowS)));
+    const rows = reportOrder(reply.suggestions ?? []);
+    list.replaceChildren(...rows.map((entry) => card(entry, nowS)));
     if (!rows.length) list.append(make('p', 'empty', showing === 'pending' ? 'No open reports from Claude.' : 'No reports from Claude yet.'));
-    el('updated').textContent = `Updated ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+    byId('updated').textContent = `Updated ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
   } catch (e) {
     const code = /** @type {any} */ (e)?.code;
     if (code === 'staff-session') return signedOut(phoneWords(code));
-    el('reports-error').textContent = /** @type {Error} */ (e).message;
+    byId('reports-error').textContent = /** @type {Error} */ (e).message;
   } finally {
-    el('refresh').removeAttribute('aria-busy');
+    byId('refresh').removeAttribute('aria-busy');
   }
 }
 
 /** Shows one view of the signed-in page: the reports, the player search, or one player. @param {'reports'|'players'|'player'} view */
 function show(view) {
-  el('view-reports').hidden = view !== 'reports';
-  el('view-players').hidden = view !== 'players';
-  el('view-player').hidden = view !== 'player';
-  for (const t of document.querySelectorAll('[data-view]')) t.setAttribute('aria-pressed', String(/** @type {HTMLElement} */ (t).dataset.view === (view === 'player' ? 'players' : view)));
+  byId('view-reports').hidden = view !== 'reports';
+  byId('view-players').hidden = view !== 'players';
+  byId('view-player').hidden = view !== 'player';
+  for (const button of document.querySelectorAll('[data-view]')) button.setAttribute('aria-pressed', String(/** @type {HTMLElement} */ (button).dataset.view === (view === 'player' ? 'players' : view)));
   window.scrollTo(0, 0);
 }
 
-/** @param {string} q */
-async function searchPlayers(q) {
-  const list = el('player-list');
-  el('players-error').textContent = '';
+/** @param {string} query */
+async function searchPlayers(query) {
+  const list = byId('player-list');
+  byId('players-error').textContent = '';
   try {
-    const r = await call('/v1/staff/players', { q, ban: 'all' });
-    list.replaceChildren(...(r.players ?? []).map((/** @type {any} */ p) => {
+    const reply = await call('/v1/staff/players', { q: query, ban: 'all' });
+    list.replaceChildren(...(reply.players ?? []).map((/** @type {any} */ found) => {
       const row = make('button', 'player-row');
-      row.append(make('span', 'who', p.handle), make('span', 'tags', playerTags(p).join(' · ')));
-      row.addEventListener('click', () => openPlayer(p.id));
+      row.append(make('span', 'who', found.handle), make('span', 'tags', playerTags(found).join(' · ')));
+      row.addEventListener('click', () => openPlayer(found.id));
       return row;
     }));
-    if (!r.players?.length) list.append(make('p', 'empty', 'No player has that name.'));
+    if (!reply.players?.length) list.append(make('p', 'empty', 'No player has that name.'));
   } catch (e) { failed(e, 'players-error'); }
 }
 
-/** @param {any} p */
-const playerTags = (p) => [p.online ? 'Online' : 'Offline', ...(p.muted ? ['Muted'] : []), ...(p.banned ? ['Banned'] : []), ...(p.frozen ? ['Frozen'] : [])];
+/** @param {any} found */
+const playerTags = (found) => [found.online ? 'Online' : 'Offline', ...(found.muted ? ['Muted'] : []), ...(found.banned ? ['Banned'] : []), ...(found.frozen ? ['Frozen'] : [])];
 
 /** A refusal shown where it belongs; an ended session goes back to sign-in. @param {any} e @param {string} where */
 function failed(e, where) {
   if (e?.code === 'staff-session') return signedOut(phoneWords(e.code));
-  el(where).textContent = e?.message ?? String(e);
+  byId(where).textContent = e?.message ?? String(e);
 }
 
 /** @type {string|null} */
@@ -203,80 +203,92 @@ let playerId = null;
 async function openPlayer(id) {
   playerId = id;
   show('player');
-  const box = el('player-card');
+  const box = byId('player-card');
   box.replaceChildren(make('p', 'empty', 'Loading...'));
-  el('player-error').textContent = '';
+  byId('player-error').textContent = '';
   try {
-    const r = await call('/v1/staff/player', { target: id });
-    const c = r.card ?? {};
+    const reply = await call('/v1/staff/player', { target: id });
+    const who = reply.card ?? {};
+    // the profile card names no characters; the search row for the same account does
+    if (who.handle) who.characters = ((await call('/v1/staff/players', { q: who.handle, ban: 'all' }).catch(() => null))?.players ?? []).find((/** @type {any} */ each) => each.id === who.id)?.characters?.filter((/** @type {any} */ each) => !each.dead) ?? [];
     box.replaceChildren(
-      make('div', 'who big', c.name ?? c.handle ?? id),
-      make('div', 'tags', playerTags(c).join(' · ')),
-      make('div', 'act', `Level ${c.level ?? '?'} · ${c.hours ?? 0} h played · ${c.strikes ?? 0} strikes`),
-      ...(c.holds ?? []).map((/** @type {any} */ h) => make('div', 'act', `Trade hold on ${h.name}`)),
+      make('div', 'who big', who.name ?? who.handle ?? id),
+      make('div', 'tags', playerTags(who).join(' · ')),
+      make('div', 'act', `Level ${who.level ?? '?'} · ${who.hours ?? 0} h played · ${who.strikes ?? 0} strikes`),
+      ...(who.holds ?? []).map((/** @type {any} */ hold) => make('div', 'act', `Trade hold on ${hold.name}`)),
     );
-    el('player-acts').replaceChildren(...ACTS.filter((a) => a.when(c)).map((a) => {
-      const b = make('button', a.cls ?? '', a.label);
-      b.addEventListener('click', () => runAct(a, c));
+    byId('player-acts').replaceChildren(...ACTS.filter((act) => act.when(who)).map((act) => {
+      const b = make('button', act.cls ?? '', act.label);
+      b.addEventListener('click', () => runAct(act, who));
       return b;
     }));
   } catch (e) { box.replaceChildren(); failed(e, 'player-error'); }
 }
 
-/** A whole number the staff member types, or null when they cancel or type nonsense. @param {string} q @param {string} d */
-const askNumber = (q, d) => {
-  const v = window.prompt(q, d);
-  if (v === null) return null;
-  const n = Number(v.trim());
+/** A whole number the staff member types, or null when they cancel or type nonsense. @param {string} question @param {string} start */
+const askNumber = (question, start) => {
+  const typed = window.prompt(question, start);
+  if (typed === null) return null;
+  const n = Number(typed.trim());
   return Number.isSafeInteger(n) && n >= 0 ? n : null;
 };
 
 /** @typedef {{ label: string, cls?: string, when: (c: any) => boolean, body: (c: any) => object|null, path: string, ask?: (c: any) => string }} Act */
 /** @type {Act[]} */
 const ACTS = [
-  { label: 'Mute', path: '/v1/staff/mute', when: (c) => !c.muted,
-    body: (c) => { const m = askNumber('Mute for how many minutes? (up to 10080)', '60'); return m ? { target: c.id, minutes: m, click: crypto.randomUUID() } : null; } },
-  { label: 'Unmute', path: '/v1/staff/mute', when: (c) => c.muted, body: (c) => ({ target: c.id, minutes: 0, click: crypto.randomUUID() }), ask: (c) => `Unmute ${c.name}?` },
-  { label: 'Freeze', cls: 'danger', path: '/v1/staff/freeze', when: (c) => !c.frozen,
-    body: (c) => {
-      const m = askNumber('Freeze for how many minutes? (up to 10080)', '60');
-      const reason = m ? window.prompt('Reason for the freeze?', '') : null;
-      return m && reason ? { target: c.id, minutes: m, reason } : null;
+  { label: 'Mute', path: '/v1/staff/mute', when: (who) => !who.muted,
+    body: (who) => { const minutes = askNumber('Mute for how many minutes? (up to 10080)', '60'); return minutes ? { target: who.id, minutes: minutes, click: crypto.randomUUID() } : null; } },
+  { label: 'Unmute', path: '/v1/staff/mute', when: (who) => who.muted, body: (who) => ({ target: who.id, minutes: 0, click: crypto.randomUUID() }), ask: (who) => `Unmute ${who.name}?` },
+  { label: 'Freeze', cls: 'danger', path: '/v1/staff/freeze', when: (who) => !who.frozen,
+    body: (who) => {
+      const minutes = askNumber('Freeze for how many minutes? (up to 10080)', '60');
+      const reason = minutes ? window.prompt('Reason for the freeze?', '') : null;
+      return minutes && reason ? { target: who.id, minutes: minutes, reason } : null;
     } },
-  { label: 'Unfreeze', path: '/v1/staff/unfreeze', when: (c) => c.frozen, body: (c) => ({ target: c.id }), ask: (c) => `Unfreeze ${c.name}?` },
+  { label: 'Unfreeze', path: '/v1/staff/unfreeze', when: (who) => who.frozen, body: (who) => ({ target: who.id }), ask: (who) => `Unfreeze ${who.name}?` },
   { label: 'Trade hold', cls: 'danger', path: '/v1/staff/trade-hold', when: () => true,
-    body: (c) => { const note = window.prompt(`Trade hold every character of ${c.name}? Note (optional):`, ''); return note === null ? null : { target: c.id, note }; } },
-  { label: 'Ban', cls: 'danger', path: '/v1/staff/ban', when: (c) => !c.banned,
-    body: (c) => {
-      const d = askNumber('Ban for how many days? (1 to 365, 0 = for good)', '7');
-      const reason = d !== null ? window.prompt('Reason for the ban?', '') : null;
-      return d !== null && reason ? { target: c.id, days: d, reason, click: crypto.randomUUID() } : null;
+    body: (who) => { const note = window.prompt(`Trade hold every character of ${who.name}? Note (optional):`, ''); return note === null ? null : { target: who.id, note }; } },
+  { label: 'Ban', cls: 'danger', path: '/v1/staff/ban', when: (who) => !who.banned,
+    body: (who) => {
+      const days = askNumber('Ban for how many days? (1 to 365, 0 = for good)', '7');
+      const reason = days !== null ? window.prompt('Reason for the ban?', '') : null;
+      return days !== null && reason ? { target: who.id, days: days, reason, click: crypto.randomUUID() } : null;
     } },
-  { label: 'Unban', path: '/v1/staff/unban', when: (c) => c.banned, body: (c) => ({ target: c.id }), ask: (c) => `Unban ${c.name}?` },
-  { label: 'Sign out everywhere', path: '/v1/staff/player/signout', when: (c) => !!c.handle, body: (c) => ({ target: c.id }), ask: (c) => `Sign ${c.name} out of every game session?` },
+  { label: 'Unban', path: '/v1/staff/unban', when: (who) => who.banned, body: (who) => ({ target: who.id }), ask: (who) => `Unban ${who.name}?` },
+  { label: 'Rename account', path: '/v1/staff/player/rename', when: (who) => !!who.handle,
+    body: (who) => { const to = window.prompt(`New account name for ${who.name}:`, who.handle ?? ''); return to && to !== who.handle ? { target: who.id, to } : null; } },
+  { label: 'Rename character', path: '/v1/staff/player/rename', when: (who) => (who.characters ?? []).length > 0,
+    body: (who) => {
+      const list = who.characters.map((/** @type {any} */ each, /** @type {number} */ index) => `${index + 1}. ${each.name}`).join('\n');
+      const pick = who.characters.length === 1 ? 1 : askNumber(`Which character?\n${list}`, '1');
+      const char = pick ? who.characters[pick - 1] : null;
+      const to = char ? window.prompt(`New name for ${char.name}:`, char.name) : null;
+      return char && to && to !== char.name ? { target: who.id, char: char.id, to } : null;
+    } },
+  { label: 'Sign out everywhere', path: '/v1/staff/player/signout', when: (who) => !!who.handle, body: (who) => ({ target: who.id }), ask: (who) => `Sign ${who.name} out of every game session?` },
   { label: 'Message', path: '/v1/staff/message', when: () => true,
-    body: (c) => { const text = window.prompt(`Message to ${c.name}:`, ''); return text ? { target: c.id, text } : null; } },
-  { label: 'Watch', path: '/v1/staff/watch/add', when: () => true, body: (c) => ({ target: c.id }) },
+    body: (who) => { const text = window.prompt(`Message to ${who.name}:`, ''); return text ? { target: who.id, text } : null; } },
+  { label: 'Watch', path: '/v1/staff/watch/add', when: () => true, body: (who) => ({ target: who.id }) },
 ];
 
-/** @param {Act} a @param {any} c */
-async function runAct(a, c) {
-  el('player-error').textContent = '';
-  if (a.ask && !window.confirm(a.ask(c))) return;
-  const body = a.body(c);
+/** @param {Act} act @param {any} who */
+async function runAct(act, who) {
+  byId('player-error').textContent = '';
+  if (act.ask && !window.confirm(act.ask(who))) return;
+  const body = act.body(who);
   if (!body) return;
   try {
-    await call(a.path, body);
-    el('player-error').textContent = '';
-    el('player-done').textContent = `${a.label}: done.`;
-    await openPlayer(c.id);
-  } catch (e) { el('player-done').textContent = ''; failed(e, 'player-error'); }
+    await call(act.path, body);
+    byId('player-error').textContent = '';
+    byId('player-done').textContent = `${act.label}: done.`;
+    await openPlayer(who.id);
+  } catch (e) { byId('player-done').textContent = ''; failed(e, 'player-error'); }
 }
 
 function signedIn() {
-  el('signin').hidden = true;
-  el('reports').hidden = false;
-  el('me').textContent = store(localStorage, HANDLE) ?? '';
+  byId('signin').hidden = true;
+  byId('reports').hidden = false;
+  byId('me').textContent = store(localStorage, HANDLE) ?? '';
   show('reports');
   load();
   if (timer) clearInterval(timer);
@@ -284,52 +296,52 @@ function signedIn() {
 }
 
 function start() {
-  el('signin-form').addEventListener('submit', async (ev) => {
-    ev.preventDefault();
-    const handle = /** @type {HTMLInputElement} */ (el('handle')).value.trim();
-    const pw = /** @type {HTMLInputElement} */ (el('password'));
-    const invite = /** @type {HTMLInputElement} */ (el('invite')).value.trim();
-    const go = /** @type {HTMLButtonElement} */ (el('go'));
-    el('signin-error').textContent = '';
+  byId('signin-form').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const handle = /** @type {HTMLInputElement} */ (byId('handle')).value.trim();
+    const passwordField = /** @type {HTMLInputElement} */ (byId('password'));
+    const invite = /** @type {HTMLInputElement} */ (byId('invite')).value.trim();
+    const go = /** @type {HTMLButtonElement} */ (byId('go'));
+    byId('signin-error').textContent = '';
     go.disabled = true;
     try {
-      const r = invite
-        ? await call('/v1/staff/enroll', { handle, password: pw.value, invite, label: 'phone', ...(await proof('enroll', handle)) })
-        : await call('/v1/staff/login', { handle, password: pw.value, ...(await proof('login', handle)) });
-      store(sessionStorage, SESSION, r.session);
-      store(localStorage, HANDLE, r.handle ?? handle);
-      pw.value = '';
-      /** @type {HTMLInputElement} */ (el('invite')).value = '';
+      const reply = invite
+        ? await call('/v1/staff/enroll', { handle, password: passwordField.value, invite, label: 'phone', ...(await proof('enroll', handle)) })
+        : await call('/v1/staff/login', { handle, password: passwordField.value, ...(await proof('login', handle)) });
+      store(sessionStorage, SESSION, reply.session);
+      store(localStorage, HANDLE, reply.handle ?? handle);
+      passwordField.value = '';
+      /** @type {HTMLInputElement} */ (byId('invite')).value = '';
       signedIn();
     } catch (e) {
-      el('signin-error').textContent = /** @type {Error} */ (e).message;
+      byId('signin-error').textContent = /** @type {Error} */ (e).message;
     } finally {
       go.disabled = false;
     }
   });
 
-  el('refresh').addEventListener('click', () => load());
+  byId('refresh').addEventListener('click', () => load());
   for (const tab of document.querySelectorAll('[data-view]')) tab.addEventListener('click', () => show(/** @type {any} */ (/** @type {HTMLElement} */ (tab).dataset.view)));
-  el('player-search').addEventListener('submit', (ev) => {
-    ev.preventDefault();
-    const q = /** @type {HTMLInputElement} */ (el('player-q')).value.trim();
-    if (q) searchPlayers(q);
+  byId('player-search').addEventListener('submit', (event) => {
+    event.preventDefault();
+    const query = /** @type {HTMLInputElement} */ (byId('player-q')).value.trim();
+    if (query) searchPlayers(query);
   });
-  el('player-back').addEventListener('click', () => show('players'));
-  el('player-reload').addEventListener('click', () => { if (playerId) openPlayer(playerId); });
+  byId('player-back').addEventListener('click', () => show('players'));
+  byId('player-reload').addEventListener('click', () => { if (playerId) openPlayer(playerId); });
   for (const tab of document.querySelectorAll('[data-show]')) {
     tab.addEventListener('click', () => {
       showing = /** @type {HTMLElement} */ (tab).dataset.show ?? 'pending';
-      for (const t of document.querySelectorAll('[data-show]')) t.setAttribute('aria-pressed', String(t === tab));
+      for (const button of document.querySelectorAll('[data-show]')) button.setAttribute('aria-pressed', String(button === tab));
       load();
     });
   }
-  el('signout').addEventListener('click', async () => {
+  byId('signout').addEventListener('click', async () => {
     try { await call('/v1/staff/logout', {}); } catch { /* the session ends here either way */ }
     store(sessionStorage, SESSION, null);
     signedOut();
   });
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && !el('reports').hidden) load(); });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && !byId('reports').hidden) load(); });
 
   if (store(sessionStorage, SESSION)) signedIn(); else signedOut();
 }

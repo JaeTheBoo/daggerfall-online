@@ -10,11 +10,11 @@ export const PHONE_PAGE = 50;
 /** The list asks again this often while the page is open and shown. */
 export const REFRESH_MS = 60_000;
 
-/** The handle as the service folds it (server-account/src/staff.js handleLc). @param {string} h */
-export const handleLc = (h) => String(h ?? '').trim().toLowerCase().slice(0, 64);
+/** The handle as the service folds it (server-account/src/staff.js handleLc). @param {string} handle */
+export const handleLc = (handle) => String(handle ?? '').trim().toLowerCase().slice(0, 64);
 
-/** What a staff key signs (server-account/src/staff.js staffWords). @param {'login'|'enroll'} what @param {string} handle @param {number} ts */
-export const staffWords = (what, handle, ts) => `dfo-staff:v1:${what}:${handleLc(handle)}:${ts}`;
+/** What a staff key signs (server-account/src/staff.js staffWords). @param {'login'|'enroll'} what @param {string} handle @param {number} stamp */
+export const staffWords = (what, handle, stamp) => `dfo-staff:v1:${what}:${handleLc(handle)}:${stamp}`;
 
 /** The second to sign at: now, or one past the last this phone signed (the service takes each second once). @param {number} nowS @param {number} lastTs */
 export const nextTs = (nowS, lastTs) => Math.max(Math.floor(nowS), (Number(lastTs) || 0) + 1);
@@ -22,15 +22,15 @@ export const nextTs = (nowS, lastTs) => Math.max(Math.floor(nowS), (Number(lastT
 /** @param {ArrayBuffer|Uint8Array} buf */
 export const b64url = (buf) => {
   const bytes = buf instanceof Uint8Array ? buf : new Uint8Array(buf);
-  let s = '';
-  for (const b of bytes) s += String.fromCharCode(b);
-  return globalThis.btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  let entry = '';
+  for (const b of bytes) entry += String.fromCharCode(b);
+  return globalThis.btoa(entry).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 };
 
-/** A report's risk score, 0 to 100, or null when it carries none. @param {any} s */
-export const riskOf = (s) => {
-  const r = s?.evidence?.risk;
-  return Number.isInteger(r) && r >= 0 && r <= 100 ? r : null;
+/** A report's risk score, 0 to 100, or null when it carries none. @param {any} entry */
+export const riskOf = (entry) => {
+  const risk = entry?.evidence?.risk;
+  return Number.isInteger(risk) && risk >= 0 && risk <= 100 ? risk : null;
 };
 
 /** Pending first, then urgent first, then the highest risk, then the newest. A copy; the list given is left alone. @param {any[]} list */
@@ -43,11 +43,11 @@ export const reportOrder = (list) =>
 
 /** How long ago, short. @param {number} atS @param {number} nowS */
 export function ago(atS, nowS) {
-  const s = Math.max(0, Math.floor(nowS - atS));
-  if (s < 60) return 'just now';
-  if (s < 3600) return `${Math.floor(s / 60)} min ago`;
-  if (s < 86400) return `${Math.floor(s / 3600)} h ago`;
-  return `${Math.floor(s / 86400)} d ago`;
+  const entry = Math.max(0, Math.floor(nowS - atS));
+  if (entry < 60) return 'just now';
+  if (entry < 3600) return `${Math.floor(entry / 60)} min ago`;
+  if (entry < 86400) return `${Math.floor(entry / 3600)} h ago`;
+  return `${Math.floor(entry / 86400)} d ago`;
 }
 
 /** What Claude suggests staff do, in words. Null when it suggests only reading. @param {any} action */
@@ -59,22 +59,22 @@ export function actionWords(action) {
   return null;
 }
 
-/** camelCase to words: framesPer10s -> frames per 10s. @param {string} k */
-const keyWords = (k) => k.replace(/([a-z])([A-Z0-9])/g, '$1 $2').toLowerCase();
+/** camelCase to words: framesPer10s -> frames per 10s. @param {string} key */
+const keyWords = (key) => key.replace(/([a-z])([A-Z0-9])/g, '$1 $2').toLowerCase();
 
 /** A report's facts as label and value lines, nested ones under their parent's label, at most FACT_LINES of them. @param {any} facts */
 export function factLines(facts) {
   /** @type {[string, string][]} */
   const out = [];
-  const walk = (/** @type {any} */ v, /** @type {string} */ label) => {
+  const walk = (/** @type {any} */ value, /** @type {string} */ label) => {
     if (out.length >= FACT_LINES) return;
-    if (v === null || v === undefined || v === '') return;
-    if (Array.isArray(v) && v.every((x) => x === null || typeof x !== 'object')) return void out.push([label, v.join(', ')]);
-    if (typeof v === 'object') {
-      for (const [k, x] of Object.entries(v)) walk(x, `${label ? `${label} ` : ''}${Array.isArray(v) ? `#${Number(k) + 1}` : keyWords(k)}`);
+    if (value === null || value === undefined || value === '') return;
+    if (Array.isArray(value) && value.every((each) => each === null || typeof each !== 'object')) return void out.push([label, value.join(', ')]);
+    if (typeof value === 'object') {
+      for (const [key, each] of Object.entries(value)) walk(each, `${label ? `${label} ` : ''}${Array.isArray(value) ? `#${Number(key) + 1}` : keyWords(key)}`);
       return;
     }
-    out.push([label, typeof v === 'boolean' ? (v ? 'yes' : 'no') : String(v)]);
+    out.push([label, typeof value === 'boolean' ? (value ? 'yes' : 'no') : String(value)]);
   };
   walk(facts, '');
   return out;
@@ -97,6 +97,16 @@ export const PHONE_WORDS = Object.freeze({
   network: 'Could not reach the account service.',
   'no-crypto': 'This browser cannot make a staff key. Update Chrome, then try again.',
   'not-found': 'The account service does not have Claude reports yet.',
+  'rename-bad': 'The game does not take that name. Pick another.',
+  'rename-same': 'That is already their name.',
+  'rename-listed': 'That name is on a staff or title list. Change it in the server config.',
+  'rename-taken': 'Another account has that name.',
+  'rename-moved': 'The name changed while you were renaming it. Open the player again and retry.',
+  'no-handle': 'This is a guest account. It has no account name, and it is never signed out everywhere.',
+  'bad-minutes': 'That is too many minutes. The most is 10080 (7 days).',
+  'bad-days': 'A ban is 0 (for good) to 365 days.',
+  protected: 'Staff cannot be muted or banned.',
+  'no-realm-character': 'That player has no living realm character to hold.',
 });
 
 /** @param {string} code */
