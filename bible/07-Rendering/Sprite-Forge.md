@@ -73,7 +73,8 @@ Knight enemies wear.
 - **Placing.** `tools/sprite-forge/reference.mjs` reads the outlines of the player's own archive into a file outside
   the repo. `forge.py --register` sets each record's `place` where the forge's frames overlap those outlines most,
   with the feet on the canvas's last row. It keeps only the place, and prints the overlap (intersection over union)
-  as a measure.
+  as a measure. Pixels cut off past the canvas count as the forge's alone, here and in the fit, so neither can gain
+  by pushing a weapon off the canvas.
 - **Wearing.** The frames go to `public/art/studio/forge/488/` as `488_<record>-<frame>.png`. The studio registers
   them over TEXTURE.488 (`07-Rendering/Studio-Art.md`). As each is decoded it is snapped to the player's ART_PAL.COL
   with no grain (`src/systems/studioArt/studioArt.js` `isForgeRender`, `src/world/dfLook.js` `dfLook` at grain 0).
