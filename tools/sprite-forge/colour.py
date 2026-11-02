@@ -44,9 +44,9 @@ def interior(ids, depth=2):
     return same
 
 
-# a material is read only where the reference's colour class agrees: skin on skin, teal on boots, green on cloth, the
+# a material is read only where the reference's colour class agrees: skin on skin, teal on teal, green on green, the
 # metals and the face on neither
-AGREES = {'skin': 2, 'boot': 3, 'cloth': 4}
+AGREES = {k: v for k, v in fit.CLASS.items() if v in (2, 3, 4)}
 # never tinted: the silver and the blade flash white toward the light and darken away from it, and their few pixels
 # overlap the reference's darker parts wherever the outlines differ; their grade alone carries them
 UNTINTED = ('silver', 'blade')
@@ -181,7 +181,7 @@ def main():
     stage.load_light(light_path)
     bpy.ops.wm.read_factory_settings(use_empty=True)
     stage.setup(args.samples)
-    fighter = forge.Fighter()
+    fighter = forge.Fighter(*forge.dress(spec))
     names = sorted(fighter.M)
     ids_of = {n: i + 1 for i, n in enumerate(names)}
     # the fighter's meshes already wear the fitted shape, and the stage's pixels a metre its scale

@@ -25,7 +25,10 @@ import poses  # noqa: E402
 import shape  # noqa: E402
 import stage  # noqa: E402
 
-CLASS = {'skin': 2, 'boot': 3, 'cloth': 4, 'haft': 5, 'blade': 5, 'edge': 5, 'wood': 5, 'string': 5}   # else 1
+# a material's colour class in the reference (reference.mjs): skin, teal (a man's boots, a woman's leggings), green (his
+# loincloth, her boots), the weapons; else 1
+CLASS = {'skin': 2, 'boot': 3, 'tights': 3, 'cloth': 4, 'greenboot': 4, 'haft': 5, 'blade': 5, 'edge': 5, 'wood': 5,
+         'string': 5}
 WEIGHTS = {'sil': 0.6, 2: 0.2, 3: 0.2, 4: 0.1, 'axe': 0.25}
 
 # what a frame may adjust, by animation: (key, joint, axis, step)
@@ -510,7 +513,7 @@ def main():
     shape_path = args.spec.replace('.json', '-shape.json')
     bpy.ops.wm.read_factory_settings(use_empty=True)
     stage.setup(1)
-    cloud = Cloud(forge.Fighter())   # built in the default proportions; the fitted ones are laid on the points
+    cloud = Cloud(forge.Fighter(*forge.dress(spec)))   # built in the default proportions; the fitted ones are laid on
     shape.load_shape(shape_path)
     cloud.set_shape(shape.SHAPE)
     refs = [[np.array([int(c) for c in fr], dtype=np.int8).reshape(r['canvas'][1], r['canvas'][0]) for fr in r['frames']]

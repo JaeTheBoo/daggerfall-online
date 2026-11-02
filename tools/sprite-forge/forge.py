@@ -18,6 +18,7 @@ import bpy  # noqa: E402
 import numpy as np  # noqa: E402
 from mathutils import Vector  # noqa: E402
 
+import anatomy  # noqa: E402
 import model  # noqa: E402
 import poses  # noqa: E402
 import shape  # noqa: E402
@@ -29,8 +30,14 @@ from materials import palette  # noqa: E402
 VIEW_YAW = [0.0, -45.0, -90.0, -135.0, -180.0]   # record k of an animation: the body turned to the viewer's left
 
 
+def dress(spec):
+    """The outfit and the body a spec's archive wears: (outfit, body). The man's medium armour by default."""
+    return spec.get('outfit', 'medium'), spec.get('body', 'male')
+
+
 class Fighter:
-    def __init__(self, outfit='medium'):
+    def __init__(self, outfit='medium', body='male'):
+        anatomy.use(body)
         self.M = palette()
         self.parts, self.skins, self.hands = model.build_body(self.M, outfit)
         self.axe = model.build_axe(self.M)
@@ -179,7 +186,7 @@ def main():
     ap.add_argument('--work', action='store_true', help='write uncropped work renders')
     ap.add_argument('--register', default='', help='reference outlines from reference.mjs')
     ap.add_argument('--samples', type=int, default=64)
-    ap.add_argument('--outfit', default='medium', choices=model.OUTFITS, help='what the body wears')
+    ap.add_argument('--outfit', default='', choices=('',) + model.OUTFITS, help="what the body wears (the spec's)")
     args = ap.parse_args(sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:])
     spec = json.load(open(args.spec))
     poses.load_fit(args.spec.replace('.json', '-fit.json'))
@@ -192,7 +199,8 @@ def main():
     stage.PX_PER_M *= shape.SHAPE['scale']
     bpy.ops.wm.read_factory_settings(use_empty=True)
     stage.setup(args.samples)
-    fighter = Fighter(args.outfit)
+    outfit, body = dress(spec)
+    fighter = Fighter(args.outfit or outfit, body)
     if GRADE:   # the exact material map the grade reads (fit.py's raster: the render's pixels)
         import fit
         fighter.id_names = sorted(fighter.M)

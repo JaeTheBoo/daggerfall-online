@@ -1,5 +1,8 @@
-"""The medium fighter: an organic body (body.py) in a silver helm and pauldrons over a mail coif, a muscled cuirass,
-mail legs, a loincloth, cuffed boots and bracers, with a double-bit war axe and a long bow.
+"""The medium fighters: an organic body (body.py) dressed in layers over it. The man ('medium') wears a silver helm and
+pauldrons over a mail coif, a muscled cuirass, mail legs, a loincloth, cuffed boots and bracers. The woman
+('medium_f') wears a horned helm, the silver pauldrons, a dark bodice open at the bust, teal leggings with dark plates
+over the thighs, green boots, bracers and a plate at the small of her back. Both carry a double-bit war axe and a
+long bow.
 
 `build_body` answers the rigid parts as (object, joint), the skinned parts (body.Skinned), and each hand's open and
 closed meshes. Weapons are built in their own frame: the grip at the origin, the haft (or the bow's riser) along +Z."""
@@ -74,16 +77,24 @@ FACE_Z = 1.55   # the head's skin above this is the face's material, shadowed un
 CUIRASS_Z, COIF_Z, MAIL_Z, CUFF_Z = (1.09, 1.475), 1.465, 1.105, (0.39, 0.40, 0.41)
 
 
-OUTFITS = ('medium', 'naked')
+OUTFITS = ('medium', 'medium_f', 'naked')
+# the woman's layers: the bodice from the crotch to the collar, over the legs' tops to TIGHTS_Z[1]; the leggings from
+# the boots' cuff to TIGHTS_Z[0]; the plates over the thighs' fronts between THIGH_PLATE_Z
+BODICE, TIGHTS, THIGH_PLATE = 0.012, 0.006, 0.016
+TIGHTS_Z, THIGH_PLATE_Z = (0.95, 0.97), (0.62, 0.92)
 
 
 def build_body(M, outfit='medium'):
     """The fighter: (rigid parts, skinned parts, hands {side: {'open': ob, 'fist': ob}}). The skinned parts are the
-    naked body (anatomy.py) and, in the medium outfit, the armour laid over it as layers of its own surface."""
+    naked body (anatomy.py) and, dressed, the armour laid over it as layers of its own surface."""
     cuts = (*CUIRASS_Z, COIF_Z, MAIL_Z, *CUFF_Z, *BRACER, BRACER[0] + 0.01, BRACER[1] - 0.01)
+    if outfit == 'medium_f':
+        cuts = (CUIRASS_Z[1], COIF_Z, *TIGHTS_Z, *THIGH_PLATE_Z, *CUFF_Z, *BRACER, BRACER[0] + 0.01, BRACER[1] - 0.01)
     body, parts, hands = anatomy.build(M, _hand, _rigid, _hang, () if outfit == 'naked' else cuts)
     if outfit == 'naked':
         return parts, [body], hands
+    if outfit == 'medium_f':
+        return _medium_f(M, body, parts, hands)
     body.me.materials.append(M['face'])
     face_materials(body.me, lambda c: 1 if c[2] > FACE_Z else 0)
     skins = [body]
@@ -111,17 +122,7 @@ def build_body(M, outfit='medium'):
         & ~band(BRACER[1] - 0.01, BRACER[1] - 0.01)
     body.cut(~under)
 
-    def limb(s, x):
-        # the boot: its turned-down cuff, a shaft to the ankle, the foot
-        _hang(parts, loft(f'cuff_{s}', (0.106 * x, 0.0, 0.47), (0.107 * x, 0.002, 0.40), [
-            (0.0, 0.098, 0.1), (0.4, 0.104, 0.106), (1.0, 0.088, 0.09)], M['boot'], subsurf=1), f'shin_{s}')
-        _hang(parts, loft(f'boot_{s}', (0.107 * x, 0.002, 0.42), (0.11 * x, 0.012, 0.06), [
-            (0.0, 0.08, 0.084), (0.3, 0.076, 0.082), (0.7, 0.064, 0.068), (1.0, 0.06, 0.064)], M['boot']),
-            f'shin_{s}')
-        _hang(parts, loft(f'foot_{s}', (0.11 * x, 0.06, 0.055), (0.115 * x, -0.20, 0.036), [
-            (0.0, 0.056, 0.054), (0.3, 0.064, 0.058), (0.8, 0.058, 0.04), (1.0, 0.038, 0.026)], M['boot']),
-            f'foot_{s}')
-    _mirror(limb)
+    _boots(M, parts, M['boot'])
 
     # head: the mail coif over the body's own head, the silver helm with its nasal and cheek guards over both
     _hang(parts, loft('coif', (0, -0.025, 1.72), (0, -0.02, 1.47), [
@@ -143,9 +144,7 @@ def build_body(M, outfit='medium'):
     _hang(parts, loft('collar', (0, 0, 1.415), (0, 0, 1.44), [(0, 0.215, 0.13, 0, -0.002),
                                                             (1, 0.212, 0.128, 0, -0.004)],
                       M['silver'], subsurf=1, cap=(False, False)), 'chest')
-    _mirror(lambda s, x: _hang(parts, ellipsoid(f'pauldron_{s}', (0.19 * x, 0.0, 1.46), (0.14, 0.135, 0.105),
-                                                M['silver'], z_cut=1.45, subsurf=2, tilt_y=28 * x, tilt_x=8),
-                               f'clav_{s}'))
+    _pauldrons(M, parts)
     _hang(parts, loft('belt', (0, 0, 1.10), (0, 0, 1.15), [(0, 0.182, 0.125, 0, 0.0), (1, 0.18, 0.124, 0, 0.0)],
                       M['leather'], subsurf=1, cap=(False, False)), 'pelvis')
     # the loincloth wraps the hips: each row an arc, its edges drawn in toward the body
@@ -155,6 +154,71 @@ def build_body(M, outfit='medium'):
             d = depth if y < 0 else depth + 0.04
             rows.append([(u * half, (d + 0.004 - 0.04 * u * u) * y, z) for u in (-1.0, -0.5, 0.0, 0.5, 1.0)])
         _hang(parts, sheet(f'loin_{side}', rows, M['cloth'], thickness=0.006), 'pelvis')
+    return parts, skins, hands
+
+
+def _boots(M, parts, mat):
+    def limb(s, x):
+        # the boot: its turned-down cuff, a shaft to the ankle, the foot
+        _hang(parts, loft(f'cuff_{s}', (0.106 * x, 0.0, 0.47), (0.107 * x, 0.002, 0.40), [
+            (0.0, 0.098, 0.1), (0.4, 0.104, 0.106), (1.0, 0.088, 0.09)], mat, subsurf=1), f'shin_{s}')
+        _hang(parts, loft(f'boot_{s}', (0.107 * x, 0.002, 0.42), (0.11 * x, 0.012, 0.06), [
+            (0.0, 0.08, 0.084), (0.3, 0.076, 0.082), (0.7, 0.064, 0.068), (1.0, 0.06, 0.064)], mat), f'shin_{s}')
+        _hang(parts, loft(f'foot_{s}', (0.11 * x, 0.06, 0.055), (0.115 * x, -0.20, 0.036), [
+            (0.0, 0.056, 0.054), (0.3, 0.064, 0.058), (0.8, 0.058, 0.04), (1.0, 0.038, 0.026)], mat), f'foot_{s}')
+    _mirror(limb)
+
+
+def _pauldrons(M, parts):
+    _mirror(lambda s, x: _hang(parts, ellipsoid(f'pauldron_{s}', (0.19 * x, 0.0, 1.46), (0.14, 0.135, 0.105),
+                                                M['silver'], z_cut=1.45, subsurf=2, tilt_y=28 * x, tilt_x=8),
+                               f'clav_{s}'))
+
+
+def _medium_f(M, body, parts, hands):
+    """The woman's medium armour over her body (see the module's note)."""
+    body.me.materials.append(M['face'])
+    face_materials(body.me, lambda c: 1 if c[2] > FACE_Z else 0)
+    skins = [body]
+    piece = np.array(anatomy.PIECES)[np.argmax(body.alpha, axis=1)]
+    x, y, z = body.rest[:, 0], body.rest[:, 1], body.rest[:, 2]
+    torso, leg = piece == 'torso', np.char.startswith(piece, 'leg_')
+    arm = np.char.startswith(piece, 'arm_')
+
+    def band(lo, hi):   # the vertices on the cuts count as inside
+        return (z > lo - 1e-5) & (z < hi + 1e-5)
+    # the bodice's neck opens in a V down to the bust, where her skin shows
+    vee = torso & (y < -0.02) & (z > 1.30) & (np.abs(x) < 0.55 * (z - 1.30) + 0.01)
+    # a thigh's front: the two-thirds of its round facing forward of its own axis
+    side = np.sign(x)
+    dx, dy = x - 0.105 * side, y
+    front = dy < -0.35 * np.hypot(dx, dy)
+    skins.append(body.shell('bodice', M['cuirass'], (torso & band(0, CUIRASS_Z[1]) & ~vee) | (leg & band(TIGHTS_Z[0], 9)),
+                            BODICE))
+    skins.append(body.shell('coif_neck', M['coif'], torso & band(COIF_Z, 9), COIF))
+    skins.append(body.shell('tights', M['tights'], leg & band(CUFF_Z[1], TIGHTS_Z[1]), TIGHTS))
+    skins.append(body.shell('thigh_plates', M['plate'], leg & band(*THIGH_PLATE_Z) & front, THIGH_PLATE))
+    skins.append(body.shell('bracers', M['bracer'], arm & band(*BRACER), BRACER_PUSH))
+    under = (torso & ~vee) | (leg & ~band(*CUFF_Z[::2])) | np.char.startswith(piece, 'barefoot_')
+    under |= arm & band(BRACER[0] + 0.01, BRACER[1] - 0.01) & ~band(BRACER[0] + 0.01, BRACER[0] + 0.01) \
+        & ~band(BRACER[1] - 0.01, BRACER[1] - 0.01)
+    body.cut(~under)
+    _boots(M, parts, M['greenboot'])
+    # head: the mail coif, the dark helm open at the face, its two horns curving up and forward
+    _hang(parts, loft('coif', (0, -0.025, 1.72), (0, -0.02, 1.47), [
+        (0.0, 0.10, 0.10, 0, 0.018), (0.25, 0.108, 0.112, 0, 0.022), (0.55, 0.10, 0.10, 0, 0.03),
+        (0.8, 0.088, 0.088, 0, 0.026), (1.0, 0.075, 0.075, 0, 0.02)],
+        M['coif'], cap=(True, False)), 'head')
+    _hang(parts, ellipsoid('helm', (0, -0.04, 1.65), (0.112, 0.134, 0.17), M['plate'], z_cut=1.66, subsurf=2,
+                           tilt_x=-14), 'head')
+    # each horn sweeps out from the helm's crown, then up, its tip hooked forward
+    _mirror(lambda s, x: _hang(parts, tube_path(f'horn_{s}', [
+        (0.08 * x, -0.01, 1.745), (0.15 * x, -0.02, 1.77), (0.172 * x, -0.04, 1.83), (0.15 * x, -0.085, 1.875),
+        (0.115 * x, -0.115, 1.885)], lambda t: 0.022 * (1 - t) + 0.004, M['horn'], n=8), 'head'))
+    _pauldrons(M, parts)
+    # the plate at the small of her back
+    _hang(parts, plate('back_plate', [(-0.07, 1.10), (0.07, 1.10), (0.05, 0.92), (-0.05, 0.92)], 0.01,
+                       M['silver'], 'XZ', (0, 0.135, 0)), 'pelvis')
     return parts, skins, hands
 
 

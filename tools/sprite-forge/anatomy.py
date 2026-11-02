@@ -1,9 +1,12 @@
-"""The forge's naked body: the man under the armour. Torso, arms and legs are smooth lofts of measured cross-sections
+"""The forge's naked body under the armour: a man's, or a woman's (`use`). Torso, arms and legs are smooth lofts of measured cross-sections
 with the muscles laid on as swells (body.py `vloft`); the head, hands and feet are blended blobs. Armour is grown
 over this body (model.py), never instead of it, so one body wears any outfit.
 
 Bearings are degrees round from +X: on the body's left side 0 is outward, 90 is the back, 180 inward, 270 the front;
-on the right side outward is 180. Heights are metres from the ground, the arm's after the rig's stretch (arm_z)."""
+on the right side outward is 180. Heights are metres from the ground, the arm's after the rig's stretch (arm_z).
+Both bodies stand on the one skeleton (rig.py), so every key, grip and fitted adjustment fits either: Daggerfall's
+women fighters are as tall as its men. They differ in the flesh: the woman's waist is narrower and her hips wider,
+she has a bust for pectorals, slimmer limbs with softer muscles, and a finer face."""
 import numpy as np
 from mathutils import Vector
 
@@ -30,12 +33,13 @@ TORSO_MUSCLES = [
     (80, 9, 1.26, 0.98, 0.010), (100, 9, 1.26, 0.98, 0.010),                                      # spinal erectors
     (58, 24, 1.0, 0.82, 0.028), (122, 24, 1.0, 0.82, 0.028), (90, 5, 0.97, 0.80, -0.012),         # glutes, cleft
 ]
-ARM = [(arm_z(z), a, f, b) for z, a, f, b in [
+ARM_DESIGN = [
     (1.485, 0.012, 0.012, 0.012), (1.475, 0.036, 0.036, 0.036), (1.458, 0.05, 0.049, 0.049), (1.435, 0.055, 0.053, 0.053),
     (1.40, 0.052, 0.05, 0.05), (1.34, 0.046, 0.046, 0.046), (1.28, 0.042, 0.042, 0.042), (1.205, 0.037, 0.035, 0.04),
     (1.17, 0.043, 0.04, 0.04), (1.12, 0.042, 0.038, 0.038), (1.05, 0.035, 0.031, 0.031), (0.985, 0.029, 0.024, 0.025),
     (0.962, 0.028, 0.023, 0.024),
-]]
+]
+ARM = [(arm_z(z), a, f, b) for z, a, f, b in ARM_DESIGN]
 LEG = [
     (1.00, 0.03, 0.03, 0.03), (0.98, 0.055, 0.06, 0.06), (0.94, 0.08, 0.085, 0.088), (0.90, 0.09, 0.094, 0.094), (0.80, 0.085, 0.085, 0.085), (0.70, 0.075, 0.075, 0.074),
     (0.62, 0.064, 0.064, 0.064), (0.56, 0.058, 0.062, 0.058), (0.50, 0.056, 0.055, 0.064), (0.42, 0.056, 0.05, 0.068),
@@ -43,10 +47,14 @@ LEG = [
 ]
 
 
+SWELL = {'arm': 1.0, 'leg': 1.0}   # how high the limbs' muscles rise: the body's (`use`)
+
+
 def arm_muscles(x):
     out, inward = (0.0, 180.0) if x > 0 else (180.0, 0.0)
     turn = 1 if x > 0 else -1
-    return [
+    k = SWELL['arm']
+    return [(b, w, top, bottom, h * k) for b, w, top, bottom, h in [
         (out, 60, arm_z(1.47), arm_z(1.32), 0.014),                   # the deltoid's cap
         (270 + 25 * turn, 30, arm_z(1.47), arm_z(1.36), 0.008),       # its front head
         (90 - 25 * turn, 30, arm_z(1.47), arm_z(1.36), 0.007),        # its rear head
@@ -56,13 +64,14 @@ def arm_muscles(x):
         (270 + 40 * turn, 35, arm_z(1.20), arm_z(1.07), 0.010),       # brachioradialis
         (inward, 35, arm_z(1.19), arm_z(1.06), 0.008),                # the forearm's flexors
         (90 + 20 * turn, 30, arm_z(1.19), arm_z(1.08), 0.006),        # its extensors
-    ]
+    ]]
 
 
 def leg_muscles(x):
     out, inward = (0.0, 180.0) if x > 0 else (180.0, 0.0)
     fo, fi = (315.0, 225.0) if x > 0 else (225.0, 315.0)   # front-outward, front-inward
-    return [
+    k = SWELL['leg']
+    return [(b, w, top, bottom, h * k) for b, w, top, bottom, h in [
         (fo, 35, 0.90, 0.62, 0.015),       # vastus lateralis
         (fi, 25, 0.72, 0.57, 0.016),       # vastus medialis, the teardrop over the knee
         (270, 22, 0.95, 0.64, 0.010),      # rectus femoris
@@ -72,7 +81,7 @@ def leg_muscles(x):
         (70, 22, 0.52, 0.30, 0.018), (110, 22, 0.52, 0.30, 0.018),   # the calf's two heads
         (fo, 16, 0.50, 0.22, 0.006),       # tibialis
         (out, 14, 0.13, 0.07, 0.006), (inward, 14, 0.13, 0.07, 0.006),   # the ankle's bones
-    ]
+    ]]
 
 
 def torso_centre(z):
@@ -277,3 +286,53 @@ HEAD = [
     blob((0, -0.128, 1.63), (0.009, 0.014, 0.02)), blob((0, -0.112, 1.672), (0.05, 0.014, 0.01)),
     blob((0.045, -0.098, 1.63), (0.018, 0.014, 0.012)), blob((-0.045, -0.098, 1.63), (0.018, 0.014, 0.012)),
 ]
+
+
+# The woman's body: each table row for row the man's, so the fitted proportions (shape.py) lay on either.
+TORSO_F = [
+    (0.82, 0.065, 0.05, 0.066), (0.86, 0.13, 0.08, 0.104), (0.92, 0.186, 0.094, 0.128), (0.99, 0.19, 0.094, 0.12),
+    (1.06, 0.14, 0.09, 0.086), (1.14, 0.128, 0.086, 0.08), (1.22, 0.14, 0.092, 0.085), (1.30, 0.158, 0.098, 0.092),
+    (1.38, 0.174, 0.094, 0.092), (1.42, 0.182, 0.087, 0.09), (1.455, 0.165, 0.074, 0.082), (1.49, 0.12, 0.06, 0.068),
+    (1.525, 0.064, 0.05, 0.055), (1.56, 0.05, 0.046, 0.05), (1.62, 0.046, 0.042, 0.045),
+]
+TORSO_MUSCLES_F = [
+    (300, 22, 1.40, 1.20, 0.042), (240, 22, 1.40, 1.20, 0.042),                                   # the bust
+    (270, 14, 1.24, 1.02, 0.004),                                                                 # the belly's line
+    (335, 22, 1.15, 0.99, 0.006), (205, 22, 1.15, 0.99, 0.006),                                   # obliques
+    (35, 26, 1.38, 1.18, 0.008), (145, 26, 1.38, 1.18, 0.008),                                    # lats
+    (90, 50, 1.55, 1.42, 0.007), (58, 18, 1.44, 1.28, 0.004), (122, 18, 1.44, 1.28, 0.004),       # trapezius, blades
+    (80, 9, 1.24, 0.98, 0.006), (100, 9, 1.24, 0.98, 0.006),                                      # spinal erectors
+    (58, 26, 1.0, 0.80, 0.036), (122, 26, 1.0, 0.80, 0.036), (90, 5, 0.97, 0.80, -0.014),         # glutes, cleft
+]
+ARM_F = [(z, a * 0.86, f * 0.86, b * 0.86) for z, a, f, b in ARM_DESIGN]
+
+
+def _leg_f(z, a, f, b):
+    k = float(np.interp(z, [0.05, 0.14, 0.34, 0.50, 0.58, 0.70, 0.90, 1.0], [0.85, 0.88, 0.88, 0.9, 0.9, 1.0, 1.04, 1.04]))
+    return z, a * k, f * k, b * k
+
+
+LEG_F = [_leg_f(*row) for row in LEG]
+# the face finer: a narrower jaw, a smaller chin, nose and brow
+HEAD_F = [
+    blob((0, -0.03, 1.69), (0.072, 0.09, 0.088)), blob((0, -0.06, 1.628), (0.058, 0.064, 0.066)),
+    blob((0, -0.07, 1.585), (0.042, 0.044, 0.03)), blob((0, -0.1, 1.565), (0.016, 0.014, 0.012)),
+    blob((0, -0.122, 1.632), (0.007, 0.011, 0.016)), blob((0, -0.106, 1.672), (0.044, 0.01, 0.007)),
+    blob((0.042, -0.094, 1.635), (0.016, 0.013, 0.011)), blob((-0.042, -0.094, 1.635), (0.016, 0.013, 0.011)),
+]
+BODIES = {
+    'male': {'torso': list(TORSO), 'muscles': list(TORSO_MUSCLES), 'arm': list(ARM), 'leg': list(LEG),
+             'head': list(HEAD), 'swell': {'arm': 1.0, 'leg': 1.0}},
+    'female': {'torso': TORSO_F, 'muscles': TORSO_MUSCLES_F, 'arm': [(arm_z(z), a, f, b) for z, a, f, b in ARM_F],
+               'leg': LEG_F, 'head': HEAD_F, 'swell': {'arm': 0.5, 'leg': 0.55}},
+}
+
+
+def use(body):
+    """Build the named body ('male', 'female') from here on: its tables are laid into this module's in place, so the
+    builders and shape.py, which hold them, read the body's."""
+    b = BODIES[body]
+    for table, rows in ((TORSO, b['torso']), (TORSO_MUSCLES, b['muscles']), (ARM, b['arm']), (LEG, b['leg']),
+                        (HEAD, b['head'])):
+        table[:] = rows
+    SWELL.update(b['swell'])

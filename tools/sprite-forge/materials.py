@@ -153,7 +153,7 @@ def sculpted(name, rgb, scale=18.0, strength=0.55):
 
 
 def palette():
-    """Every material the medium fighter wears, by role, in its fitted colour."""
+    """Every material the medium fighters wear, by role, in its fitted colour."""
     mats = _palette()
     for name, f in TINT.items():
         if name in mats:
@@ -171,6 +171,10 @@ def _palette():
         'leather': plain('leather', (0.16, 0.07, 0.025), rough=0.6),
         'cloth': plain('cloth', (0.045, 0.14, 0.015), rough=0.75, spec=0.25),
         'boot': plain('boot', (0.012, 0.17, 0.18), rough=0.4, spec=0.45),
+        'tights': plain('tights', (0.012, 0.17, 0.18), rough=0.6, spec=0.35),
+        'greenboot': plain('greenboot', (0.05, 0.16, 0.02), rough=0.45, spec=0.45),
+        'plate': plain('plate', (0.06, 0.06, 0.065), metal=0.85, rough=0.3),
+        'horn': plain('horn', (0.45, 0.30, 0.14), rough=0.4, spec=0.5),
         'bracer': plain('bracer', (0.42, 0.42, 0.45), metal=1.0, rough=0.3),
         'blade': plain('blade', (0.32, 0.32, 0.34), metal=1.0, rough=0.3),
         'edge': plain('edge', (0.75, 0.75, 0.78), metal=1.0, rough=0.2),

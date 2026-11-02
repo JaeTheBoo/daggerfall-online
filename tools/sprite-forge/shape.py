@@ -23,8 +23,8 @@ DEFAULT = {
     'torso_pw': [1.0] * len(TORSO), 'torso_pd': [1.0] * len(TORSO), 'arm_p': [1.0] * len(ARM), 'leg_p': [1.0] * len(LEG),
 }
 SHAPE = dict(DEFAULT)
-HEAD_PARTS = ('coif', 'helm', 'nasal', 'cheek_L', 'cheek_R')
-HELM_PARTS = ('helm', 'nasal', 'cheek_L', 'cheek_R')
+HEAD_PARTS = ('coif', 'helm', 'nasal', 'cheek_L', 'cheek_R', 'horn_L', 'horn_R')
+HELM_PARTS = ('helm', 'nasal', 'cheek_L', 'cheek_R', 'horn_L', 'horn_R')
 
 
 def load_shape(path):
