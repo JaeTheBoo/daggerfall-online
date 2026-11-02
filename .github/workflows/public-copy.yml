@@ -54,11 +54,11 @@ jobs:
         with:
           persist-credentials: false   # the push below names its own token, for that repository alone
 
-      # One commit with no parent: a file left out here is in no older commit there either. Left
-      # out: the bible, every CLAUDE.md, .claude/, and every Markdown file but the third-party
-      # credits and permissions (vendor/), the sound credits and the two policies players read.
-      # Its README is .github/public-copy/README.md. No tag goes: each names a commit of this
-      # history. A copy is seeded once; a second seed is refused, as it is not a fast-forward.
+      # One commit, so a file left out here is in no older commit there either. Left out: the
+      # bible, every CLAUDE.md, .claude/, and every Markdown file but the third-party credits and
+      # permissions (vendor/), the sound credits and the two policies players read. Its README is
+      # .github/public-copy/README.md. No tag goes: each names a commit of this history. A copy
+      # is seeded once; a second seed is refused.
       - name: Seed it with main as one commit, the internal docs left out
         if: inputs.seed
         env:
@@ -74,10 +74,24 @@ jobs:
           git update-index --add --cacheinfo "100644,$(git hash-object -w "$RUNNER_TEMP/README.md"),README.md"
           export GIT_AUTHOR_NAME="$OWNER" GIT_AUTHOR_EMAIL="$OWNER_ID+$OWNER@users.noreply.github.com"
           export GIT_COMMITTER_NAME="$GIT_AUTHOR_NAME" GIT_COMMITTER_EMAIL="$GIT_AUTHOR_EMAIL"
-          COMMIT=$(git commit-tree "$(git write-tree)" -m "DFO Online, open-source edition ($DAY)")
           BASIC=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)
           echo "::add-mask::$BASIC"
-          git -c http.extraheader="AUTHORIZATION: basic $BASIC" push --quiet "https://github.com/$TO.git" "$COMMIT:refs/heads/main"
+          far() { git -c http.extraheader="AUTHORIZATION: basic $BASIC" "$@"; }
+          # A repository made with a licence, README or .gitignore has GitHub's one creation commit.
+          # The copy goes on top of that, and of nothing else.
+          PARENT=()
+          if [ -n "$(far ls-remote "https://github.com/$TO.git" refs/heads/main)" ]; then
+            far fetch --quiet --depth=2 "https://github.com/$TO.git" refs/heads/main
+            BASE=$(git rev-parse FETCH_HEAD)
+            EXTRA=$(git ls-tree --name-only "$BASE" | grep -vx -e LICENSE -e README.md -e .gitignore || true)
+            if [ -n "$(git log -1 --format=%P "$BASE")" ] || [ -n "$EXTRA" ]; then
+              echo "::error::$TO holds more than GitHub's creation commit - a copy is seeded once"
+              exit 1
+            fi
+            PARENT=(-p "$BASE")
+          fi
+          COMMIT=$(git commit-tree "$(git write-tree)" "${PARENT[@]}" -m "DFO Online, open-source edition ($DAY)")
+          far push --quiet "https://github.com/$TO.git" "$COMMIT:refs/heads/main"
           echo "seeded $TO: $COMMIT, main's tree at $(git rev-parse HEAD) without the internal docs, $(git ls-files | wc -l) files"
 
       # Each release as it is here, staged as a draft with every file and published in one step,

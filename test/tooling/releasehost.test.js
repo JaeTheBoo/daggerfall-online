@@ -223,7 +223,7 @@ test('public copy: the seed is main\'s tree as one commit with no history, the i
     const gitEnv = { ...process.env, GIT_AUTHOR_NAME: 't', GIT_AUTHOR_EMAIL: 't@t', GIT_COMMITTER_NAME: 't', GIT_COMMITTER_EMAIL: 't@t', GIT_COMMITTER_DATE: '2026-11-02T12:00:00Z' };
     const git = (cwd, ...a) => execFileSync('git', a, { cwd, encoding: 'utf8', env: gitEnv });
     git(src, 'init', '-q', '-b', 'main');
-    git(far, 'init', '-q', '--bare');
+    git(far, 'init', '-q', '--bare', '-b', 'main');
     const files = {
       'src/a.js': 'export const a = 1;\n', LICENSE: 'MIT\n', 'README.md': 'the old readme\n',
       'CLAUDE.md': 'rules\n', 'src/scenes/CLAUDE.md': 'rules\n', '.claude/skills/x/SKILL.md': 'skill\n', 'bible/Home.md': 'docs\n',
@@ -240,31 +240,72 @@ test('public copy: the seed is main\'s tree as one commit with no history, the i
     writeFileSync(join(src, 'src/a.js'), 'export const a = 2;\n');
     git(src, 'commit', '-q', '-am', 'two');
     git(src, 'tag', 'app-v0.1.2');
-    const env = {
-      PATH: process.env.PATH, HOME: runnerTemp, RUNNER_TEMP: runnerTemp, TO: 'o/pub', GH_TOKEN: 'pat', OWNER: 'Lattymoy', OWNER_ID: '98724681',
-      GIT_CONFIG_COUNT: '1', GIT_CONFIG_KEY_0: `url.${far}.insteadOf`, GIT_CONFIG_VALUE_0: 'https://github.com/o/pub.git',
+    /** A bare repository standing in for the copy, made empty or with GitHub's creation commit holding `files`. */
+    const farRepo = (files = null) => {
+      const dir = mkdtempSync(join(tmpdir(), 'relhost-far-'));
+      git(dir, 'init', '-q', '--bare', '-b', 'main');
+      if (files) {
+        const work = mkdtempSync(join(tmpdir(), 'relhost-made-'));
+        git(work, 'init', '-q', '-b', 'main');
+        for (const [f, text] of Object.entries(files)) writeFileSync(join(work, f), text);
+        git(work, 'add', '-A');
+        git(work, 'commit', '-q', '-m', 'Initial commit');
+        git(work, 'push', '-q', dir, 'main');
+        rmSync(work, { recursive: true, force: true });
+      }
+      return dir;
     };
-    const seed = () => spawnSync('bash', ['-e', '-c', script], { cwd: src, env, encoding: 'utf8' });
-    const r = seed();
+    const seed = (into) => spawnSync('bash', ['-e', '-c', script], {
+      cwd: src, encoding: 'utf8',
+      env: {
+        PATH: process.env.PATH, HOME: runnerTemp, RUNNER_TEMP: runnerTemp, TO: 'o/pub', GH_TOKEN: 'pat', OWNER: 'Lattymoy', OWNER_ID: '98724681',
+        GIT_CONFIG_COUNT: '1', GIT_CONFIG_KEY_0: `url.file://${into}.insteadOf`, GIT_CONFIG_VALUE_0: 'https://github.com/o/pub.git',
+      },
+    });
+    const KEPT = ['LICENSE', 'README.md', 'SECURITY.md', 'SUPPORT.md', 'public/sfx/SOURCES.md', 'src/a.js', 'vendor/mod/README.md'];
+    const r = seed(far);
     assert.equal(r.status, 0, r.stderr);
     assert.match(r.stdout, /::add-mask::/, 'the encoded token is masked before it is used');
     assert.equal(git(far, 'rev-list', '--count', 'main').trim(), '1', 'one commit');
     assert.equal(git(far, 'log', '-1', '--format=%P', 'main').trim(), '', 'with no parent: nothing left out is in an older commit');
     assert.equal(git(far, 'log', '-1', '--format=%an <%ae>', 'main').trim(), 'Lattymoy <98724681+Lattymoy@users.noreply.github.com>');
     assert.equal(git(far, 'tag', '-l').trim(), '', 'no tag: each names a commit of the private history');
-    assert.deepEqual(git(far, 'ls-tree', '-r', '--name-only', 'main').trim().split('\n').sort(), [
-      'LICENSE', 'README.md', 'SECURITY.md', 'SUPPORT.md', 'public/sfx/SOURCES.md', 'src/a.js', 'vendor/mod/README.md',
-    ], 'the code, the licence, the credits and the policies - no bible, no CLAUDE.md, no .claude, no internal Markdown');
+    assert.deepEqual(git(far, 'ls-tree', '-r', '--name-only', 'main').trim().split('\n').sort(), KEPT,
+      'the code, the licence, the credits and the policies - no bible, no CLAUDE.md, no .claude, no internal Markdown');
     assert.equal(git(far, 'show', 'main:src/a.js'), 'export const a = 2;\n', 'main as it is now');
     assert.equal(git(far, 'show', 'main:README.md'), '# Open edition\n\nAs it stood on 2026-11-02.\n', 'the open edition\'s README, dated');
     assert.equal(readFileSync(join(src, 'README.md'), 'utf8'), 'the old readme\n', 'the checkout\'s own files are untouched');
     assert.ok(existsSync(join(src, 'bible/Home.md')));
-    // a later main seeded over it is not a fast-forward of the copy's one commit, and nothing forces it
+
+    // a repository made with GitHub's licence: the copy goes on top of that one commit, and its own LICENSE wins
+    const licensed = farRepo({ LICENSE: 'MIT License\n\nCopyright (c) 2026 Lattymoy\n' });
+    const made = git(licensed, 'rev-parse', 'main').trim();
+    git(src, 'reset', '-q', '--hard');
+    const onTop = seed(licensed);
+    assert.equal(onTop.status, 0, onTop.stderr);
+    assert.equal(git(licensed, 'rev-list', '--count', 'main').trim(), '2', 'the creation commit and the copy');
+    assert.equal(git(licensed, 'log', '-1', '--format=%P', 'main').trim(), made, 'on top of the creation commit, nothing else');
+    assert.deepEqual(git(licensed, 'ls-tree', '-r', '--name-only', 'main').trim().split('\n').sort(), KEPT);
+    assert.equal(git(licensed, 'show', 'main:LICENSE'), 'MIT\n', 'the project\'s own licence, with its notices');
+    rmSync(licensed, { recursive: true, force: true });
+
+    // anything more than GitHub's creation files is not a fresh copy: refused, and left as it was
+    const busy = farRepo({ LICENSE: 'MIT\n', 'x.js': 'other work\n' });
+    const busyHead = git(busy, 'rev-parse', 'main').trim();
+    git(src, 'reset', '-q', '--hard');
+    const refusedBusy = seed(busy);
+    assert.equal(refusedBusy.status, 1);
+    assert.match(refusedBusy.stdout, /holds more than GitHub's creation commit/);
+    assert.equal(git(busy, 'rev-parse', 'main').trim(), busyHead);
+    rmSync(busy, { recursive: true, force: true });
+
+    // a copy already seeded: a later main is refused, and nothing forces it
     git(src, 'reset', '-q', '--hard');
     writeFileSync(join(src, 'src/a.js'), 'export const a = 3;\n');
     git(src, 'commit', '-q', '-am', 'three');
-    const again = seed();
-    assert.notEqual(again.status, 0, 'a second seed is refused: a copy is seeded once');
+    const again = seed(far);
+    assert.equal(again.status, 1, 'a second seed is refused: a copy is seeded once');
+    assert.match(again.stdout, /holds more than GitHub's creation commit/);
     assert.equal(git(far, 'show', 'main:src/a.js'), 'export const a = 2;\n', 'and the copy is as the first seed left it');
   } finally {
     rmSync(src, { recursive: true, force: true });

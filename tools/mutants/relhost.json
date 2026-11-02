@@ -68,7 +68,7 @@
   {
     "name": "RELHOST-seed-keeps-the-history",
     "file": ".github/workflows/public-copy.yml",
-    "old": "          COMMIT=$(git commit-tree \"$(git write-tree)\" -m \"DFO Online, open-source edition ($DAY)\")\n",
+    "old": "          COMMIT=$(git commit-tree \"$(git write-tree)\" \"${PARENT[@]}\" -m \"DFO Online, open-source edition ($DAY)\")\n",
     "new": "          COMMIT=$(git commit-tree \"$(git write-tree)\" -p HEAD -m \"DFO Online, open-source edition ($DAY)\")\n",
     "tests": [
       "test/tooling/releasehost.test.js"
@@ -97,8 +97,8 @@
   {
     "name": "RELHOST-seed-forced-over-a-seeded-copy",
     "file": ".github/workflows/public-copy.yml",
-    "old": "          git -c http.extraheader=\"AUTHORIZATION: basic $BASIC\" push --quiet \"https://github.com/$TO.git\" \"$COMMIT:refs/heads/main\"\n",
-    "new": "          git -c http.extraheader=\"AUTHORIZATION: basic $BASIC\" push --quiet \"https://github.com/$TO.git\" \"+$COMMIT:refs/heads/main\"\n",
+    "old": "          far push --quiet \"https://github.com/$TO.git\" \"$COMMIT:refs/heads/main\"\n",
+    "new": "          far push --quiet \"https://github.com/$TO.git\" \"+$COMMIT:refs/heads/main\"\n",
     "tests": [
       "test/tooling/releasehost.test.js"
     ]
@@ -108,6 +108,25 @@
     "file": ".github/workflows/public-copy.yml",
     "old": "          git update-index --add --cacheinfo \"100644,$(git hash-object -w \"$RUNNER_TEMP/README.md\"),README.md\"\n",
     "new": "",
+    "tests": [
+      "test/tooling/releasehost.test.js"
+    ]
+  },
+  {
+    "name": "RELHOST-seed-on-top-of-any-history",
+    "file": ".github/workflows/public-copy.yml",
+    "old": "            if [ -n \"$(git log -1 --format=%P \"$BASE\")\" ] || [ -n \"$EXTRA\" ]; then\n",
+    "new": "            if false; then\n",
+    "tests": [
+      "test/tooling/releasehost.test.js"
+    ],
+    "note": "A copy seeded over another's work, or over itself, would carry that history under the open edition."
+  },
+  {
+    "name": "RELHOST-seed-on-top-of-a-creation-commit-with-more-files",
+    "file": ".github/workflows/public-copy.yml",
+    "old": "            EXTRA=$(git ls-tree --name-only \"$BASE\" | grep -vx -e LICENSE -e README.md -e .gitignore || true)\n",
+    "new": "            EXTRA=$(git ls-tree --name-only \"$BASE\" | grep -vx -e LICENSE -e README.md -e .gitignore -e x.js || true)\n",
     "tests": [
       "test/tooling/releasehost.test.js"
     ]
