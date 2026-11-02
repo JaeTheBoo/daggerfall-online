@@ -65,8 +65,9 @@ export const IMPERIAL_BLOCK_INDEX = Object.freeze({ own: 2_060_000, far: 2_100_0
  *  (world/townWalls.js townWallModelId: 3,000,000 plus twenty bits of a map id, to 4,048,575) and the towns' fabric's
  *  (world/urban/townFabricStand.js, from 5,000,000). FOUND (IC-GRAND's perf pass): they stood at 3,000,000 and
  *  3,100,000, inside the town walls' run - a walled town whose map id's low twenty bits fell under 40,000 would have drawn
- *  its wall in a cell of the city's (a model registered alone is asked before a family's). WG2-TOWNS: the shells of World
- *  2.0's buildings from 8,000,000, a shape an id (world/settle2/settle2Shell.js SETTLE2_SHELL_MODEL). */
+ *  its wall in a cell of the city's (a model registered alone is asked before a family's). Past them the settlements' runs
+ *  from 7,600,000 (world/settlement/settlementModels.js) and World 2.0's buildings from 10,000,000, a shape an id
+ *  (world/settle2/settle2Shell.js SETTLE2_SHELL_MODEL). */
 export const IMPERIAL_FABRIC_MODEL = 7_000_000;
 export const IMPERIAL_SKYLINE_MODEL = 7_100_000;
 /** How many slices out from the player's are built near; the slack before a near slice is built far again. */

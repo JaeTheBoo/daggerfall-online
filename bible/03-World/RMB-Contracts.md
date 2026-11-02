@@ -117,7 +117,7 @@ set of cells, links and plots serves both; `auto` reads the ground (a hill a rin
 
 ### The street tree
 
-The third layout, `tree` (`settlementTree.js` `layoutTree`, `dressTree`), is a branching street tree. A green at the
+The third layout, `tree` (`settlementTree.js` `layoutStreetTree`, `dressTree`), is a branching street tree. A green at the
 site's middle; a trunk street through it from gate to gate, bending a little at the green; a lane off each of the
 green's two sides; lanes off the trunk, leaning forward and taking turns either side; and, with two `bands`, a narrower
 lane (a twig, its style's lane wide) off some lanes. Every street is straight, with a pad down it: its paving in the
@@ -266,7 +266,9 @@ are paved slopes and a bridge a planked one across its canal, each skirted down 
 roof and pitch, its door the fabric's door model turned to its street. `buildingInterior` is its rooms
 (`fabricBuildingInterior`, cached under its place, key, kind and footprint: `interiorCacheKey`). `buildingRecord` is what its
 door hands the game. Model ids run from `SETTLEMENT_MODEL_BASE` (7,600,000), 4,096 a run. Every settlement standing takes
-a run from a free list of 512 (`takeSlot`), and gives it back when taken down (`releaseSlot`).
+a run from a free list of `SETTLEMENT_SLOTS` (512) (`takeSlot`), and gives it back when taken down (`releaseSlot`). The
+last run ends under World 2.0's lane (`SETTLE2_SHELL_MODEL`, 10,000,000): both are model families, and the first
+registered would own an id both claimed.
 
 `settlementFeatures.js` `featuresModel` stands every feature but a tree as one model in its style's stone and timber,
 each on the ground under it: a well (a kerb round water, two posts and a little roof), a fountain, a bronze statue on
@@ -323,10 +325,12 @@ A row publishes its inputs alone, never its heights: the ground past the Bay is 
 picture, so each client lays the settlement out on its own ground. A row fixes the structure its ground chose (layout,
 centre, the way its shore lies) and its key ledger, so every client lays the same cells. A published shore keeps its way
 and reads its distance from the ground. `settlementPlaces.js` sets each row's pixel from its picture point under the fit
-now; none stands on the Bay, and a location on the pixel always wins. Their map ids are their own lane,
-`SETTLEMENT_LANE` (`0x342`), its lower half: an ordinal stays under `SETTLEMENT_ORDINAL_LIMIT` (0x40000), and World
-2.0's towns take the upper half, so no two share an id. `tamrielPlacesHost.js` registers them after the places past the
-Bay.
+now; none stands on the Bay, and a location on the pixel always wins.
+
+Their map ids are their own lane, `SETTLEMENT_LANE` (`0x342`), its lower half: an ordinal stays under
+`SETTLEMENT_ORDINAL_LIMIT` (0x40000), and World 2.0's towns take the upper half, so no two share an id.
+`tamrielPlacesHost.js` registers them after the places past the Bay and before World 2.0's towns, so on a pixel both
+claim the settlement stands and the town does not.
 
 ## Publication and protected property
 

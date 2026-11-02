@@ -10,7 +10,7 @@ import { registerCustomModelFamily, forgetFamilyModel } from '../world/customMod
 import { installFabricDoors } from '../world/imperialFabricBuildings.js';   // the doors' models: the Imperial City installs them only when it builds
 import { SETTLEMENT_ROWS, settlementInput } from '../world/settlement/settlementPlaces.js';
 import { dressSettlement } from '../world/settlement/settlementGen.js';
-import { groundModel, buildingPiece, buildingInterior, buildingRecord, groundModelId, buildingModelId, featuresModelId, isSettlementModelId, SETTLEMENT_MODEL_RUN } from '../world/settlement/settlementModels.js';
+import { groundModel, buildingPiece, buildingInterior, buildingRecord, groundModelId, buildingModelId, featuresModelId, isSettlementModelId, SETTLEMENT_MODEL_RUN, SETTLEMENT_SLOTS } from '../world/settlement/settlementModels.js';
 import { featuresModel, featureSolids } from '../world/settlement/settlementFeatures.js';
 import { onFloatingFrame, floatingFrameOf } from '../player/collider.js';
 import { localAabb, transformedAabb } from '../render/frustum.js';
@@ -53,7 +53,7 @@ export const HOUSE_HEIGHT = 9;
 
 /** The model runs a settlement takes, published or grown, from a free list oldest-let-go first: a run comes round again
  *  only after every other was let go, its meshes long settled, and never while a settlement stands on it. */
-export const SETTLEMENT_SLOTS = 512;
+export { SETTLEMENT_SLOTS };
 const _free = Array.from({ length: SETTLEMENT_SLOTS }, (_, i) => i);
 /** A free run, or -1 when every run stands. */
 export const takeSlot = () => _free.shift() ?? -1;

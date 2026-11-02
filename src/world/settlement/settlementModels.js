@@ -18,15 +18,17 @@ import { SETTLEMENT_STYLES } from './settlementStyles.js';
 import { ringArea2, pointInRing, flightOf } from './settlementGeometry.js';
 import { flightRun } from './settlementLimits.js';
 
-/** The model ids of a settlement's pieces: a run of 4,096 a settlement past the Imperial City's (7,000,000 to 7,200,052). */
+/** The model ids of a settlement's pieces: a run of 4,096 a settlement past the Imperial City's (7,000,000 to 7,200,052),
+ *  SETTLEMENT_SLOTS runs (scenes/settlementHost.js takes and gives them back), all under World 2.0's lane (SETTLE2_SHELL_MODEL). */
 export const SETTLEMENT_MODEL_BASE = 7_600_000;
 export const SETTLEMENT_MODEL_RUN = 4096;
+export const SETTLEMENT_SLOTS = 512;
 /** A settlement's ground's model id, and a building's. */
 export const groundModelId = (/** @type {number} */ ordinal) => SETTLEMENT_MODEL_BASE + ordinal * SETTLEMENT_MODEL_RUN;
 export const buildingModelId = (/** @type {number} */ ordinal, /** @type {number} */ i) => groundModelId(ordinal) + 1 + i;
 /** Its features' model id: the run's last, past every building a plan can stand (the host stands none with more). */
 export const featuresModelId = (/** @type {number} */ ordinal) => groundModelId(ordinal) + SETTLEMENT_MODEL_RUN - 1;
-export const isSettlementModelId = (/** @type {number} */ id) => id >= SETTLEMENT_MODEL_BASE && id < SETTLEMENT_MODEL_BASE + 512 * SETTLEMENT_MODEL_RUN;
+export const isSettlementModelId = (/** @type {number} */ id) => id >= SETTLEMENT_MODEL_BASE && id < SETTLEMENT_MODEL_BASE + SETTLEMENT_SLOTS * SETTLEMENT_MODEL_RUN;
 /** How far a retaining wall reaches down from its pad, and a deck's rim, metres. */
 export const WALL_DROP = 8;
 export const DECK_RIM = 0.35;

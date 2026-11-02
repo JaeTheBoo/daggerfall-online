@@ -122,12 +122,13 @@ which a pad narrower than one is not): its floor is never under it, and no later
 `settlementGen.js` makes a town in stages A to G; `settlementValidate.js` must answer nothing before it is saved.
 
 In the streamed world (`world/settle2/`, `scenes/settle2Host.js`) a baked town is a location on its pixel: an 8 x 8 grid
-of its own blocks (a port block family), each building a shell model (ids from 8,000,000, one a shape) with a door, and
-an interior made from a donor of its role's pool. Its wall, gates, retaining walls, stairs, wells, stalls, docks,
-bridges and platforms are models of the same lane (`settle2Features.js`), each a pure function of its shape. Its
-location index is -(42,000,000 + ordinal). It stands on the region's ground, nothing blended, its models laid from its
-plaza's plane. A place listed before it on its pixel keeps the pixel, and a town stands only where the near grid streams
-its region's ground (Landforms on).
+of its own blocks (a port block family), each building a shell model (ids from 10,000,000, past the settlements' runs,
+one a shape) with a door, and an interior made from a donor of its role's pool. Its wall, gates, retaining walls,
+stairs, wells, stalls, docks, bridges and platforms are models of the same lane (`settle2Features.js`), each a pure
+function of its shape. Its location index is -(42,000,000 + ordinal). It stands on the region's ground, nothing blended,
+its models laid from its plaza's plane. A place listed before it on its pixel keeps the pixel (the published settlements
+are listed before it: a pixel both claim stays the settlement's, whose homes players own), and a town stands only where
+the near grid streams its region's ground (Landforms on).
 
 A departure from DFU: an arrival at a town lands at its nearest way in, as a city's does - its grid is its whole pixel,
 so a village's edge landing would be the next pixel.

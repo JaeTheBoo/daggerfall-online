@@ -7,8 +7,9 @@
 // and stair are its platform's (settle2Features.js), so its shell starts at its floor.
 import { MeshBuilder } from '../detStandIns.js';
 
-/** The first shell id: past the Imperial City's doors (world/imperialFabricBuildings.js 7,200,000). */
-export const SETTLE2_SHELL_MODEL = 8_000_000;
+/** The first shell id: past the settlements' runs (world/settlement/settlementModels.js, 7,600,000 to 9,697,151). Both
+ *  are model families, and the first registered owns an id both claim, so the lanes never meet. */
+export const SETTLE2_SHELL_MODEL = 10_000_000;
 /** A kind's codes (a building's shell is kind 0; settle2Features.js the rest), and the kinds the lane holds. */
 export const SETTLE2_CODE_BITS = 28;
 export const SETTLE2_KINDS = 7;
