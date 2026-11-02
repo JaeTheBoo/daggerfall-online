@@ -160,43 +160,48 @@ function signedIn() {
   timer = setInterval(() => { if (document.visibilityState === 'visible') load(); }, REFRESH_MS);
 }
 
-el('signin-form').addEventListener('submit', async (ev) => {
-  ev.preventDefault();
-  const handle = /** @type {HTMLInputElement} */ (el('handle')).value.trim();
-  const pw = /** @type {HTMLInputElement} */ (el('password'));
-  const invite = /** @type {HTMLInputElement} */ (el('invite')).value.trim();
-  const go = /** @type {HTMLButtonElement} */ (el('go'));
-  el('signin-error').textContent = '';
-  go.disabled = true;
-  try {
-    const r = invite
-      ? await call('/v1/staff/enroll', { handle, password: pw.value, invite, label: 'phone', ...(await proof('enroll', handle)) })
-      : await call('/v1/staff/login', { handle, password: pw.value, ...(await proof('login', handle)) });
-    store(sessionStorage, SESSION, r.session);
-    store(localStorage, HANDLE, r.handle ?? handle);
-    pw.value = '';
-    /** @type {HTMLInputElement} */ (el('invite')).value = '';
-    signedIn();
-  } catch (e) {
-    el('signin-error').textContent = /** @type {Error} */ (e).message;
-  } finally {
-    go.disabled = false;
-  }
-});
-
-el('refresh').addEventListener('click', () => load());
-for (const tab of document.querySelectorAll('[data-show]')) {
-  tab.addEventListener('click', () => {
-    showing = /** @type {HTMLElement} */ (tab).dataset.show ?? 'pending';
-    for (const t of document.querySelectorAll('[data-show]')) t.setAttribute('aria-pressed', String(t === tab));
-    load();
+function start() {
+  el('signin-form').addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const handle = /** @type {HTMLInputElement} */ (el('handle')).value.trim();
+    const pw = /** @type {HTMLInputElement} */ (el('password'));
+    const invite = /** @type {HTMLInputElement} */ (el('invite')).value.trim();
+    const go = /** @type {HTMLButtonElement} */ (el('go'));
+    el('signin-error').textContent = '';
+    go.disabled = true;
+    try {
+      const r = invite
+        ? await call('/v1/staff/enroll', { handle, password: pw.value, invite, label: 'phone', ...(await proof('enroll', handle)) })
+        : await call('/v1/staff/login', { handle, password: pw.value, ...(await proof('login', handle)) });
+      store(sessionStorage, SESSION, r.session);
+      store(localStorage, HANDLE, r.handle ?? handle);
+      pw.value = '';
+      /** @type {HTMLInputElement} */ (el('invite')).value = '';
+      signedIn();
+    } catch (e) {
+      el('signin-error').textContent = /** @type {Error} */ (e).message;
+    } finally {
+      go.disabled = false;
+    }
   });
-}
-el('signout').addEventListener('click', async () => {
-  try { await call('/v1/staff/logout', {}); } catch { /* the session ends here either way */ }
-  store(sessionStorage, SESSION, null);
-  signedOut();
-});
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && !el('reports').hidden) load(); });
 
-if (store(sessionStorage, SESSION)) signedIn(); else signedOut();
+  el('refresh').addEventListener('click', () => load());
+  for (const tab of document.querySelectorAll('[data-show]')) {
+    tab.addEventListener('click', () => {
+      showing = /** @type {HTMLElement} */ (tab).dataset.show ?? 'pending';
+      for (const t of document.querySelectorAll('[data-show]')) t.setAttribute('aria-pressed', String(t === tab));
+      load();
+    });
+  }
+  el('signout').addEventListener('click', async () => {
+    try { await call('/v1/staff/logout', {}); } catch { /* the session ends here either way */ }
+    store(sessionStorage, SESSION, null);
+    signedOut();
+  });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && !el('reports').hidden) load(); });
+
+  if (store(sessionStorage, SESSION)) signedIn(); else signedOut();
+}
+
+// only in a browser: node's module-load smoke imports this file too
+if (globalThis.document) start();
