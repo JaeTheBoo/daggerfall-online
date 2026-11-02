@@ -135,6 +135,11 @@ ground. A door is judged on the ground the stream draws (`drawnAt`, the kernel's
 which a pad narrower than one is not): its floor is never under it, and no later pad raises it over an earlier door.
 `settlementGen.js` makes a town in stages A to G; `settlementValidate.js` must answer nothing before it is saved.
 
+A district made again (the editor's click on one of its buildings) keeps the town's seed. Its shape, plaza, main roads
+and districts stay the seed's, so the streets kept round it still meet it. Its plots and buildings are drawn again by
+the spec's `variant`, which each click moves on by one. A service a kept building holds stays there, so no remade
+district stands a second tavern. A drawing the validator refuses is not baked; the next click draws another.
+
 In the streamed world (`world/settle2/`, `scenes/settle2Host.js`) a baked town is a location on its pixel: an 8 x 8 grid
 of its own blocks (a port block family), each building a shell model (ids from 10,000,000, past the settlements' runs,
 one a shape) with a door, and an interior made from a donor of its role's pool. Its wall, gates, retaining walls,

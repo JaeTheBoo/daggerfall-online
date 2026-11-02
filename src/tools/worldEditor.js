@@ -149,9 +149,10 @@ export async function bootWorldEditor(doc) {
     for (const t of towns()) for (const b of t.buildings) { const d = (b.at.x - x) ** 2 + (b.at.y - y) ** 2; if (d < bd) { bd = d; best = { t, b }; } }
     if (!best) return;
     if (st.tool === 'remove') { change(addOp(docNow(), st.layer, { kind: 'building', id: best.b.id, remove: true })); return; }
-    // the district made again: the settlement's op replaced by one that names it, with a new seed for that district
+    // the district made again: the settlement's op replaced by one that names it, with the next drawing of its plots
+    // (the town's own seed keeps its shape, roads and districts, so the streets kept round it still meet it)
     const L = docNow().layers.findIndex((l) => l.ops.some((o) => o.kind === 'settlement' && o.spec.id === best.t.id));
-    const ops = docNow().layers[L].ops.map((o) => (o.kind === 'settlement' && o.spec.id === best.t.id ? { ...o, spec: { ...o.spec, seed: o.spec.seed + 1, regenerate: [best.b.district], keep: { roads: best.t.roads, buildings: best.t.buildings, features: best.t.features, terrainOps: best.t.terrainOps } } } : o));
+    const ops = docNow().layers[L].ops.map((o) => (o.kind === 'settlement' && o.spec.id === best.t.id ? { ...o, spec: { ...o.spec, variant: (o.spec.variant ?? 0) + 1, regenerate: [best.b.district], keep: { roads: best.t.roads, buildings: best.t.buildings, features: best.t.features, terrainOps: best.t.terrainOps } } } : o));
     change(withLayer(docNow(), L, { ...docNow().layers[L], ops: Object.freeze(ops) }));
   }
 

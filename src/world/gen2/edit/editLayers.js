@@ -41,6 +41,7 @@ export function opProblems(op) {
   if (op.kind === 'river' && !(op.width > 0 && op.width <= 200 && op.depth > 0 && op.depth <= 30)) out.push('width or depth');
   if (op.kind === 'settlement' && !(op.spec && typeof op.spec.id === 'string')) out.push('settlement');
   if (op.kind === 'settlement' && !isTownOrdinal(op.spec?.ordinal)) out.push('ordinal');
+  if (op.kind === 'settlement' && op.spec?.variant !== undefined && !(Number.isSafeInteger(op.spec.variant) && op.spec.variant >= 0)) out.push('variant');
   if (op.kind === 'building' && typeof op.id !== 'string') out.push('building');
   return out;
 }

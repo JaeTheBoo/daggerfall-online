@@ -37,10 +37,12 @@ test('WG2 IDENTITY: a town\'s ordinal is a whole number the lane\'s upper half h
   }
 });
 
-test('WG2 IDENTITY: a settlement op without an ordinal is refused; the editor\'s next town takes the ordinal past every one given (mutants: the op\'s ordinal, the next one)', () => {
+test('WG2 IDENTITY: a settlement op without an ordinal, or with a variant that is no whole number, is refused; the editor\'s next town takes the ordinal past every one given (mutants: the op\'s ordinal and variant, the next one)', () => {
   const spec = { id: 'set-ed-x-6', name: 'S', type: 'village', style: 'redguard', x: 1, y: 1, seed: 1 };
   assert.deepEqual(opProblems({ kind: 'settlement', spec }), ['ordinal']);
   assert.deepEqual(opProblems({ kind: 'settlement', spec: { ...spec, ordinal: 6 } }), []);
+  for (const variant of [-1, 1.5, '2']) assert.deepEqual(opProblems({ kind: 'settlement', spec: { ...spec, ordinal: 6, variant } }), ['variant'], `variant ${variant}`);
+  assert.deepEqual(opProblems({ kind: 'settlement', spec: { ...spec, ordinal: 6, variant: 3 } }), []);
   assert.equal(nextOrdinal(TEST_SETTLEMENTS.map((t) => t.ordinal)), 6, 'past the prototypes');
   assert.equal(nextOrdinal([3, 9, 4]), 10);
   assert.equal(nextOrdinal([]), 1);
@@ -147,4 +149,6 @@ test('WG2 IDENTITY: the editor reads a document through docTowns, mints under ea
   assert.doesNotMatch(ed, /propertyConflicts\([^)]*, \[\]\)/);
   assert.match(ed, /problems: check\(last\.doc\), staged: st\.staged\.has\(last\.print\), conflicts: protectedConflicts\(last\.doc\)/);
   assert.match(read('tools/wg2Bake.mjs'), /const \{ specs, removed \} = docTowns\(doc\)/);
+  assert.match(ed, /spec: \{ \.\.\.o\.spec, variant: \(o\.spec\.variant \?\? 0\) \+ 1, regenerate: \[best\.b\.district\],/, 'a district made again: the next drawing, the town\'s seed its own');
+  assert.doesNotMatch(ed, /seed: o\.spec\.seed \+ 1/);
 });

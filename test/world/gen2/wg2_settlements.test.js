@@ -81,7 +81,7 @@ test('WG2 SITES: each type finds its own ground - the mine by the ore, the fortr
   assert.ok(siteNeeds(S['blackmarsh-test'], hist.centre.x, hist.centre.y).water > 0.8);
 });
 
-test('WG2 REGENERATE: one district made again leaves every other district\'s buildings where they stood with their ids; a retired id is never given again (mutants: the kept districts, the id book)', () => {
+test('WG2 REGENERATE: one district made again leaves every other district\'s buildings where they stood with their ids, the town\'s shape and roads its own, sound under the validator, no service twice; a retired id is never given again (mutants: the kept districts, the id book, the structure by the variant, the services kept)', () => {
   const spec = TEST_SETTLEMENTS[2], t = town(spec), mapId = settlementMapId(spec.ordinal);
   const first = mintIds(t.id, mapId, t.buildings);
   const tally = new Map();
@@ -89,8 +89,15 @@ test('WG2 REGENERATE: one district made again leaves every other district\'s bui
   const d = [...tally.keys()].sort((a, b) => tally.get(b) - tally.get(a) || (a < b ? -1 : 1))[0];   // the busiest district
   assert.ok(tally.size > 1, 'more than one district to keep');
   const kept = { ...t, buildings: first.buildings };
-  const again = generateBakedTown(S[spec.region], { ...spec, x: t.centre.x, y: t.centre.y, regenerate: [d], keep: kept, seed: spec.seed + 1 });
+  const again = generateBakedTown(S[spec.region], { ...spec, x: t.centre.x, y: t.centre.y, regenerate: [d], keep: kept, variant: 1 });
   const second = mintIds(t.id, mapId, again.buildings, first.book);
+  assert.deepEqual(settlementProblems(S[spec.region], { ...again, mapId, buildings: second.buildings }, { minted: true }), [], 'the remade town is sound');
+  assert.deepEqual([again.footprint, again.plaza, again.roads.filter((r) => r.kind === 'main')], [t.footprint, t.plaza, t.roads.filter((r) => r.kind === 'main')], 'its shape, plaza and main roads the seed\'s');
+  const drawn = (town) => town.buildings.filter((b) => b.district === d).map((b) => [b.at, b.prefab]);
+  assert.notDeepEqual(drawn(again), drawn(t), 'the district drawn again');
+  const next = generateBakedTown(S[spec.region], { ...spec, x: t.centre.x, y: t.centre.y, regenerate: [d], keep: kept, variant: 2 });
+  assert.notDeepEqual(drawn(next), drawn(again), 'and each variant its own drawing');
+  for (const role of ['tavern', 'temple', 'bank', 'guild']) assert.ok(second.buildings.filter((b) => b.role === role).length <= Math.max(1, t.buildings.filter((b) => b.role === role).length), `${role} once`);
   const before = first.buildings.filter((b) => b.district !== d), after = second.buildings.filter((b) => b.district !== d);
   assert.deepEqual(after.map((b) => [b.id, b.at, b.slot, b.home?.key]), before.map((b) => [b.id, b.at, b.slot, b.home?.key]), 'their ids, slots and home keys kept');
   const fresh = second.buildings.filter((b) => b.district === d).map((b) => b.id);

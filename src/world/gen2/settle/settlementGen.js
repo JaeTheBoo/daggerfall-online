@@ -48,18 +48,19 @@ export const FLOAT_M = PLINTH_M + 0.4;
 export const DOOR_HALF_M = 1, DOOR_OUT_M = 0.3, SILL_EPS = 0.02;
 
 /** @typedef {{ id: string, name: string, type: string, style: string, x: number, y: number, seed: number, mapId?: number,
- *   regenerate?: string[], keep?: any }} SettlementSpec x, y: the centre, world pixels; regenerate: districts to make again */
+ *   regenerate?: string[], keep?: any, variant?: number }} SettlementSpec x, y: the centre, world pixels */
 
 /**
- * Make a settlement. Answers its record: footprint, plaza, entrances, roads, districts, plots, buildings (ids unminted -
- * buildingRecord.js mintIds gives them), features and terrain operations. `keep` (a settlement made before) and
- * `regenerate` (district keys) make again only those districts' streets, plots and buildings, keeping every other one.
+ * Make a settlement: footprint, plaza, entrances, roads, districts, plots, buildings (ids unminted: mintIds gives them),
+ * features and terrain operations. `keep` and `regenerate` make again only those districts, on the seed's own shape,
+ * roads and districts, so the streets kept round them still meet them; `variant` draws their plots and buildings.
  * @param {import('../regionSampler.js').RegionSampler} S @param {SettlementSpec} spec
  */
 export function generateBakedTown(S, spec) {
   const type = typeOf(spec.type), style = townStyleOf(spec.style);
   if (!type || !style) throw new Error(`settlement ${spec.id}: type ${spec.type} or style ${spec.style} unknown`);
   const seed = seedOf(spec.seed, spec.id), cx = spec.x, cy = spec.y;
+  const draw = spec.keep && spec.regenerate?.length && spec.variant ? seedOf(spec.seed, `${spec.id}#${spec.variant}`) : seed;
   const W = (lx, ly) => [cx + lx / PIXEL_M, cy + ly / PIXEL_M];
   // the ground with every pad laid so far: a later building stands on what the earlier ones left (padLaw.js)
   const pads = [];
@@ -230,7 +231,7 @@ export function generateBakedTown(S, spec) {
     const along = resample(road.pts, (pw0 + pw1) / 2 + 2);
     along.forEach((p, i) => {
       for (const side of [1, -1]) {
-        const u = rand01(seed, 11, ri, i, side + 2), w = pw0 + (pw1 - pw0) * u, d = pd0 + (pd1 - pd0) * rand01(seed, 12, ri, i, side + 2);
+        const u = rand01(draw, 11, ri, i, side + 2), w = pw0 + (pw1 - pw0) * u, d = pd0 + (pd1 - pd0) * rand01(draw, 12, ri, i, side + 2);
         const nx = side * -p.ty, ny = side * p.tx, off = road.width / 2 + style.setback + d / 2;
         const c = [p.x + nx * off, p.y + ny * off], dir = /** @type {[number, number]} */ ([-nx, -ny]);
         const dist = districtOf(...c);
@@ -260,7 +261,8 @@ export function generateBakedTown(S, spec) {
   }
 
   // the roles: the type's services first, each on the best plot for it; the rest by district
-  const want = [...type.services];
+  // a service a kept district's building holds is that building's: a district made again never stands it twice
+  const want = type.services.filter((svc) => !placed.some((b) => b.role === (svc === 'store' ? 'shop' : svc)));
   const roleScore = {
     tavern: (m) => -dist0(m.c) - (m.district.kind === 'commercial' ? -40 : 0),
     store: (m) => -dist0(m.c) + (m.district.kind === 'commercial' ? 60 : 0),
@@ -286,8 +288,8 @@ export function generateBakedTown(S, spec) {
   const buildings = [...placed.map(({ rect, ...b }) => b)];
   made.forEach((m, i) => {
     let role = roleOf.get(m) ?? byDistrict[m.district.kind] ?? 'house';
-    if (!roleOf.has(m) && role !== 'house' && rand01(seed, 21, i) < 0.55) role = 'house';
-    const prefab = choosePrefab(role, style.key, m.w, m.d, rand01(seed, 22, i)) ?? choosePrefab('house', style.key, m.w, m.d, rand01(seed, 22, i));
+    if (!roleOf.has(m) && role !== 'house' && rand01(draw, 21, i) < 0.55) role = 'house';
+    const prefab = choosePrefab(role, style.key, m.w, m.d, rand01(draw, 22, i)) ?? choosePrefab('house', style.key, m.w, m.d, rand01(draw, 22, i));
     if (!prefab) return;
     const fp = /** @type {[number, number]} */ ([prefab.footprint[0], prefab.footprint[1]]);
     // the building stands on its own ground, sampled as the validator samples it (spanPoints)
@@ -307,7 +309,7 @@ export function generateBakedTown(S, spec) {
       type: BUILDING_ROLES[role].type, prefab: prefab.id, at: { x, y, z: level, dir: m.dir }, footprint: fp,
       storeys: Math.max(style.storeys[0], Math.min(style.storeys[1], prefab.storeys || 1)),
       doors: prefab.doors.length ? [{ x: fx, y: fy, z: level, dir: m.dir }] : [], services: BUILDING_ROLES[role].services, access: BUILDING_ROLES[role].access,
-      interior: { kind: role === 'well' ? 'none' : 'generated', ref: { prefab: prefab.id, seed: rand01(seed, 23, i) } },
+      interior: { kind: role === 'well' ? 'none' : 'generated', ref: { prefab: prefab.id, seed: rand01(draw, 23, i) } },
       ground: { kind: m.stand.kind, level },
     });
     if (pts.length) sills.push({ pts, level });

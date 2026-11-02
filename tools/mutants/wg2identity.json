@@ -133,5 +133,50 @@
     "tests": [
       "test/world/gen2/wg2_identity.test.js"
     ]
+  },
+  {
+    "name": "WG2REGEN-structure-by-variant",
+    "file": "src/world/gen2/settle/settlementGen.js",
+    "old": "  const seed = seedOf(spec.seed, spec.id), cx = spec.x, cy = spec.y;",
+    "new": "  const seed = seedOf(spec.seed + (spec.keep ? spec.variant ?? 0 : 0), spec.id), cx = spec.x, cy = spec.y;",
+    "tests": [
+      "test/world/gen2/wg2_settlements.test.js"
+    ]
+  },
+  {
+    "name": "WG2REGEN-variant-unread",
+    "file": "src/world/gen2/settle/settlementGen.js",
+    "old": "spec.variant ? seedOf(spec.seed, `${spec.id}#${spec.variant}`) : seed;",
+    "new": "spec.variant ? seed : seed;",
+    "tests": [
+      "test/world/gen2/wg2_settlements.test.js"
+    ]
+  },
+  {
+    "name": "WG2REGEN-services-twice",
+    "file": "src/world/gen2/settle/settlementGen.js",
+    "old": "  const want = type.services.filter((svc) => !placed.some((b) => b.role === (svc === 'store' ? 'shop' : svc)));",
+    "new": "  const want = [...type.services];",
+    "tests": [
+      "test/world/gen2/wg2_settlements.test.js"
+    ]
+  },
+  {
+    "name": "WG2REGEN-variant-unchecked",
+    "file": "src/world/gen2/edit/editLayers.js",
+    "old": "&& !(Number.isSafeInteger(op.spec.variant) && op.spec.variant >= 0)) out.push('variant');",
+    "new": "&& false) out.push('variant');",
+    "tests": [
+      "test/world/gen2/wg2_identity.test.js"
+    ]
+  },
+  {
+    "name": "WG2REGEN-editor-reseeds",
+    "file": "src/tools/worldEditor.js",
+    "old": "spec: { ...o.spec, variant: (o.spec.variant ?? 0) + 1, regenerate:",
+    "new": "spec: { ...o.spec, seed: o.spec.seed + 1, regenerate:",
+    "tests": [
+      "test/world/gen2/wg2_identity.test.js"
+    ]
   }
 ]
