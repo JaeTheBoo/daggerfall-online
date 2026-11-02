@@ -1,0 +1,42 @@
+[
+  {
+    "name": "STAFF-MUTES-tab-cursor-ignored",
+    "file": "server-account/src/staffCases.js",
+    "old": "const mark = typeof body.from === 'string' ?",
+    "new": "const mark = false && typeof body.from === 'string' ?",
+    "why": "every page the first",
+    "tests": [
+      "test/server/staffmutes.test.js"
+    ]
+  },
+  {
+    "name": "STAFF-MUTES-bans-listed-too",
+    "file": "server-account/src/staffCases.js",
+    "old": "WHERE a.kind IN ('mute', 'unmute') ${mark",
+    "new": "WHERE a.kind IN ('mute', 'unmute', 'ban') ${mark",
+    "why": "the Mutes tab shows mutes and unmutes alone",
+    "tests": [
+      "test/server/staffmutes.test.js"
+    ]
+  },
+  {
+    "name": "STAFF-MUTES-game-mute-reason-dropped",
+    "file": "server-account/src/index.js",
+    "old": "minutes: body.minutes, reason: body.reason, from: 'in the game' }",
+    "new": "minutes: body.minutes, from: 'in the game' }",
+    "why": "the game's /mute keeps the reason typed",
+    "tests": [
+      "test/server/staffmutes.test.js"
+    ]
+  },
+  {
+    "name": "STAFF-MUTES-command-reason-dropped",
+    "file": "src/net/moderation.js",
+    "old": "{ links, mute: (sub, m) => mute(sub, m, cmd.reason), refusal }",
+    "new": "{ links, mute: (sub, m) => mute(sub, m), refusal }",
+    "why": "/mute carries its reason to the service",
+    "tests": [
+      "test/net/mod1.test.js"
+    ]
+  }
+]

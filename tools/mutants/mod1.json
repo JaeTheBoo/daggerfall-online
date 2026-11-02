@@ -162,8 +162,8 @@
   {
     "name": "MOD1-17-a-name-with-a-space",
     "file": "src/net/moderation.js",
-    "old": "  const tail = /^(.*\\S)\\s+(\\d+)$/.exec(rest);",
-    "new": "  const tail = /^(\\S+)\\s+(\\d+)$/.exec(rest);",
+    "old": "  const tail = /^(.*?\\S)\\s+(\\d+)(?:\\s+(\\S[\\s\\S]*))?$/.exec(rest);",
+    "new": "  const tail = /^(\\S+)\\s+(\\d+)(?:\\s+(\\S[\\s\\S]*))?$/.exec(rest);",
     "tests": [
       "test/net/mod1.test.js"
     ],

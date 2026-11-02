@@ -418,3 +418,13 @@ test('MOD1: the world host parses the commands before a line is sent, and every 
   assert.match(w, /online\.onMuted = onMuted;/, 'and the place room\'s own session');
   assert.match(w, /runModCommand\(mod, \{ session: \{ peers \}, links, mute, refusal: accountRefusalText \}\)/);
 });
+
+test('STAFF-MUTES: /mute takes a reason after the minutes, and carries it to the service', async () => {
+  assert.deepEqual(parseModCommand('/mute Bob 45 spamming   trade'), { op: 'mute', name: 'Bob', minutes: 45, reason: 'spamming trade' });
+  assert.deepEqual(parseModCommand('/mute Theod Gwyn 10 slurs in world 2 times'), { op: 'mute', name: 'Theod Gwyn', minutes: 10, reason: 'slurs in world 2 times' });
+  assert.deepEqual(parseModCommand('/mute Theod Gwyn 10'), { op: 'mute', name: 'Theod Gwyn', minutes: 10 }, 'no reason, no key');
+  const asked = [];
+  const peers = new Map([['p1', { name: 'Bob', sub: 'acc-bob' }]]);
+  await runModCommand(parseModCommand('/mute Bob 45 spam'), { session: { peers }, links: [], mute: async (...a) => { asked.push(a); return { ok: true, until: 1 }; }, refusal: String });
+  assert.deepEqual(asked, [['acc-bob', 45, 'spam']]);
+});

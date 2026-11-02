@@ -58,7 +58,7 @@ export const THREAT_HIGH = 2;
 export const HIGH_IDLE_S = 5 * 60;
 
 export const CASE_ROUTES = Object.freeze(['/v1/staff/cases', '/v1/staff/case', '/v1/staff/claim', '/v1/staff/release',
-  '/v1/staff/strikes', '/v1/staff/mute', '/v1/staff/ban', '/v1/staff/unban', '/v1/staff/dismiss', '/v1/staff/banned']);   // STAFF-BANNED: the Banned tab
+  '/v1/staff/strikes', '/v1/staff/mute', '/v1/staff/ban', '/v1/staff/unban', '/v1/staff/dismiss', '/v1/staff/banned', '/v1/staff/mutes']);   // STAFF-BANNED: the Banned tab; then the Mutes tab
 
 const LEVELS = Object.freeze(['low', 'medium', 'high']);
 const SEVERITY_WORD = Object.freeze({ 1: 'low', 2: 'medium', 3: 'high' });
@@ -205,6 +205,29 @@ export async function staffCases(ctx, env, path, body, who, audit) {
         bannedAt: r.banned_at || null, banAdmin: r.ban_admin === 1,
       })),
       next: rows.length > CASES_PAGE ? `${last[key]}:${last.id}` : null, sort,
+    };
+  }
+
+  // THE MUTES TAB: every mute and unmute in the record (`mod_actions`, kept for good), every
+  // account's, newest first - who was muted, until when, the reason, who did it (a member's name as the act recorded it,
+  // or `auto:reports` / `auto:review`), the case it answered, and whether a dismissal voided it. Admins and Moderators
+  // both, as the strike record is. Paged by a cursor (`from`, answered `next`: the last row's time and id), so a mute
+  // written between two pages repeats no row. On migration 0209's index: the mutes alone are walked.
+  if (path === '/v1/staff/mutes') {
+    const mark = typeof body.from === 'string' ? /^(\d{1,16}):(\d{1,19})$/.exec(body.from) : null;
+    const [found] = await db.batch([db.prepare(`SELECT a.id, a.target, a.kind, a.until, a.reason, a.actor, a.actor_name, a.case_id, a.at, a.void_at,
+        p.handle, p.guest_name FROM mod_actions a LEFT JOIN players p ON p.id = a.target
+      WHERE a.kind IN ('mute', 'unmute') ${mark ? 'AND (a.at, a.id) < (?2, ?3)' : ''} ORDER BY a.at DESC, a.id DESC LIMIT ?1`)
+      .bind(CASES_PAGE + 1, ...(mark ? [Number(mark[1]), Number(mark[2])] : [])), audit('mutes-read', null, null, { onceIn: 10 * 60 })]);
+    const rows = found?.results ?? [];
+    const page = rows.slice(0, CASES_PAGE);
+    const end = page[page.length - 1];
+    return {
+      mutes: page.map((r) => ({
+        id: r.id, target: r.target, name: displayName(r) || null, kind: r.kind, until: r.until ?? null, reason: r.reason ?? null,
+        by: r.actor_name ?? r.actor, auto: r.actor.startsWith('auto:'), caseId: r.case_id ?? null, at: r.at, voided: r.void_at != null,
+      })),
+      next: rows.length > CASES_PAGE ? `${end.at}:${end.id}` : null,
     };
   }
 
