@@ -33,11 +33,12 @@ test('levels: a body stood at the start marker comes to rest on the floor the se
   assert.ok(Math.abs(motor.pos[1] - start.y) < 2, 'it did not fall through');
 });
 
-test('levels: a key whose size is not the one the online world builds, an unknown id or a non-dungeon builds nothing', { skip }, () => {
+test('levels: a key whose size is not the one the online world builds, an unknown id or a town builds nothing', { skip }, async () => {
   assert.equal(dungeonLevel(files, `${CEMETERY}.s`), null, 'the cemetery is built whole online');
   assert.equal(dungeonLevel(files, 'dungeon:m1'), null);
   const levelOf = createLevelSource(ARENA2);
-  assert.equal(levelOf('interior:m131233.1'), null);
+  assert.equal(levelOf('town:m131233'), null);
+  assert.equal(await levelOf('interior:m1.1'), null, 'a building of no town');
   assert.ok(levelOf(CEMETERY));
 });
 

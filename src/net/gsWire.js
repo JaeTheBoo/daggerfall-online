@@ -37,9 +37,10 @@ const finite = (/** @type {unknown} */ value) => typeof value === 'number' && Nu
 const clamp = (/** @type {number} */ value, /** @type {number} */ lo, /** @type {number} */ hi) => Math.min(hi, Math.max(lo, value));
 
 /**
- * @typedef {{ frames: number[][], pos: number[], water: number|null, free: boolean, anchor: boolean }} InputBatch
+ * @typedef {{ frames: number[][], pos: number[], water: number|null, free: boolean, anchor: boolean, turn: number[]|null }} InputBatch
  * `free`: the client moved in a way the server does not model yet (climbing, flying, riding, a speed mod).
  * `anchor`: the client was placed (a spawn, a teleport, a platform's carry) during the batch.
+ * `turn`: on an anchoring batch in a building, how the client stands it ([m0, m2, m8, m10]), for the server to check.
  */
 
 /** An `in` frame's batch, or null for anything malformed. @returns {InputBatch|null} */
