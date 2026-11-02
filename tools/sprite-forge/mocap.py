@@ -155,10 +155,16 @@ def armature_frames(path, frames):
     return out
 
 
-def face_front(pts):
-    """Turn a frame about the vertical so its hips run along X, its left on +X: the body faces -Y, as the forge's does."""
+def heading(pts):
+    """The turn about the vertical that lays a frame's hips along X, its left on +X."""
     side = pts['hip_L'] - pts['hip_R']
-    a = -math.atan2(side[1], side[0])
+    return -math.atan2(side[1], side[0])
+
+
+def face_front(pts, a=None):
+    """Turn a frame about the vertical so it faces -Y, as the forge's body does, its pelvis over the origin. By default
+    its own hips set the turn; a clip passes one turn for every frame, so the hips keep their swing."""
+    a = heading(pts) if a is None else a
     R = np.array([[math.cos(a), -math.sin(a), 0], [math.sin(a), math.cos(a), 0], [0, 0, 1]])
     o = pts['pelvis'] * np.array([1, 1, 0])
     return {k: R @ (p - o) for k, p in pts.items()}
@@ -271,17 +277,27 @@ def main():
     ap.add_argument('--asf', default='')
     ap.add_argument('--amc', default='')
     ap.add_argument('--fbx', default='', help='an FBX or BVH armature (Mixamo: "Without Skin")')
-    ap.add_argument('--frames', default='1', help='frame numbers, comma-separated (AMC frames count from 1)')
+    ap.add_argument('--frames', default='1',
+                    help='frame numbers, comma-separated, or a run "first-last:step" (AMC frames count from 1)')
     ap.add_argument('--views', default='0,1,2', help="the sprites' views to render (0 front .. 4 back)")
-    ap.add_argument('--out', required=True, help='a contact sheet (PNG): a row a frame')
+    ap.add_argument('--out', required=True, help='a contact sheet (PNG), a row a frame; or a .gif, the frames played')
+    ap.add_argument('--ms', type=int, default=50, help="with a .gif, each frame's time")
     args = ap.parse_args(sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:])
-    frames = [int(f) for f in args.frames.split(',')]
+    frames = []
+    for part in args.frames.split(','):
+        run, _, step = part.partition(':')
+        first, _, last = run.partition('-')
+        frames += list(range(int(first), int(last or first) + 1, int(step or 1)))
     if args.amc:
         every = cmu_frames(args.asf, args.amc)
         caught = [every[min(f, len(every)) - 1] for f in frames]
     else:
         caught = armature_frames(args.fbx, frames)
-    caught = [face_front(p) for p in caught]
+    gif = args.out.lower().endswith('.gif')
+    turn = heading(caught[0]) if gif else None
+    caught = [face_front(p, turn) for p in caught]
+    if gif:
+        return play(caught, [int(v) for v in args.views.split(',')], args.out, args.ms)
 
     import bpy
     from PIL import Image
@@ -319,6 +335,46 @@ def main():
     sheet = sheet.resize((sheet.size[0] * 2, sheet.size[1] * 2), Image.NEAREST)
     sheet.save(args.out)
     print(f'{len(rows)} frames -> {args.out}')
+
+
+def play(caught, views, out, ms):
+    """The clip as an animated GIF: the captured skeleton, then the bare body from each view, every cell cut to the
+    box its body fills over the whole clip, so the body moves only as the capture does."""
+    import bpy
+    from PIL import Image
+
+    import forge
+    import stage
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    stage.setup(16)
+    fighter = forge.Fighter('naked')
+    tmp = os.path.join(tempfile.mkdtemp(), 'm.png')
+    works = {v: [] for v in views}
+    for pts in caught:
+        for v in views:
+            fighter.place(retarget(pts, forge.VIEW_YAW[v]), {'fist': {}})
+            works[v].append(Image.fromarray(stage.render_rgba(tmp)))
+    boxes = {}
+    for v, pics in works.items():
+        bs = [p.getbbox() for p in pics if p.getbbox()]
+        boxes[v] = (min(b[0] for b in bs) - 4, min(b[1] for b in bs) - 4, max(b[2] for b in bs) + 4, max(b[3] for b in bs) + 4)
+    h = max(b[3] - b[1] for b in boxes.values())
+    sticks = [stick(p, w=110, h=h) for p in caught]
+    frames = []
+    for i in range(len(caught)):
+        cells = [sticks[i]]
+        for v in views:
+            bg = Image.new('RGBA', works[v][i].size, (40, 40, 40, 255))
+            bg.alpha_composite(works[v][i])
+            cells.append(bg.crop(boxes[v]))
+        sheet = Image.new('RGB', (sum(c.size[0] + 6 for c in cells), h), (25, 25, 25))
+        x = 0
+        for c in cells:
+            sheet.paste(c.convert('RGB'), (x, h - c.size[1]))
+            x += c.size[0] + 6
+        frames.append(sheet.resize((sheet.size[0] * 3, sheet.size[1] * 3), Image.NEAREST))
+    frames[0].save(out, save_all=True, append_images=frames[1:], duration=ms, loop=0, optimize=True)
+    print(f'{len(frames)} frames -> {out}')
 
 
 if __name__ == '__main__':

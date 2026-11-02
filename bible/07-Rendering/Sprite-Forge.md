@@ -96,7 +96,7 @@ python -I tools/sprite-forge/forge.py --spec tools/sprite-forge/specs/488.json -
 Fitting needs `scipy` and `cma` beside `bpy`. Fit and register again after the body or a key changes. `--records 0,5` limits a
 run; `--work` writes uncropped renders; `--outfit naked` renders the body bare, with its weapons.
 `mocap.py --asf <subject.asf> --amc <trial.amc> --frames 1,43 --out <sheet.png>` (or `--fbx <clip.fbx>`) shows
-captured frames on the bare body. `fit.py --no-head`
+captured frames on the bare body. With `--out <clip.gif>` and a run such as `--frames 1-139:6`, it plays them. `fit.py --no-head`
 leaves the axe head unpinned: records 0, 3, 4, 12, 15 and 19 fit better so.
 
 ## Rules
