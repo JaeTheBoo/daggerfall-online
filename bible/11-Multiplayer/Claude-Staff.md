@@ -52,8 +52,10 @@ password is stored and no session outlives the request.
 **On a phone.** `staff/index.html` (daggerfalljs.dev/staff/, code in `src/tools/staffPhone.js`) lists the same suggestions
 read-only, for staff away from the panel. It signs in through the panel's doors: name, password and the phone's own staff
 key, registered once with a Team invite code like any new computer. Its session lives in the tab's memory only. It shows
-a report's `evidence.risk` score when one is stored and lists open reports urgent first, then by risk. It decides nothing
-and runs no act.
+a report's `evidence.risk` score and its facts, and lists open reports urgent first, then by risk. Each report opens its
+player, and an Admin can find any player by name. The player view offers the panel's own acts (mute, freeze, trade hold,
+ban, sign out, message, watch) through the same doors under the member's session, so roles and the audit log are the
+panel's. It never accepts or dismisses a suggestion.
 
 **Keeping.** The hourly job deletes suggestions after 30 days.
 

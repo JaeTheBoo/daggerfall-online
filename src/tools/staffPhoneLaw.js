@@ -59,6 +59,28 @@ export function actionWords(action) {
   return null;
 }
 
+/** camelCase to words: framesPer10s -> frames per 10s. @param {string} k */
+const keyWords = (k) => k.replace(/([a-z])([A-Z0-9])/g, '$1 $2').toLowerCase();
+
+/** A report's facts as label and value lines, nested ones under their parent's label, at most FACT_LINES of them. @param {any} facts */
+export function factLines(facts) {
+  /** @type {[string, string][]} */
+  const out = [];
+  const walk = (/** @type {any} */ v, /** @type {string} */ label) => {
+    if (out.length >= FACT_LINES) return;
+    if (v === null || v === undefined || v === '') return;
+    if (Array.isArray(v) && v.every((x) => x === null || typeof x !== 'object')) return void out.push([label, v.join(', ')]);
+    if (typeof v === 'object') {
+      for (const [k, x] of Object.entries(v)) walk(x, `${label ? `${label} ` : ''}${Array.isArray(v) ? `#${Number(k) + 1}` : keyWords(k)}`);
+      return;
+    }
+    out.push([label, typeof v === 'boolean' ? (v ? 'yes' : 'no') : String(v)]);
+  };
+  walk(facts, '');
+  return out;
+}
+export const FACT_LINES = 40;
+
 /** The kinds, in words. */
 export const KIND_WORDS = Object.freeze({
   report: 'Chat report', 'bot-ring': 'Possible bot ring', net: 'Network burst', monster: 'Monster watch',
@@ -69,7 +91,7 @@ export const KIND_WORDS = Object.freeze({
 export const PHONE_WORDS = Object.freeze({
   'staff-login': 'Sign-in refused. Check the name and password. A new phone needs an invite code from your Team page. If the phone clock is more than 5 minutes off, fix it.',
   'staff-session': 'Your staff session ended. Sign in again.',
-  'staff-admin': 'Your role cannot read these.',
+  'staff-admin': 'Only Admins can do that.',
   'staff-keys-full': 'This account already has 5 keys. Forget one on the Staff Panel first.',
   rate: 'Too many tries. Wait 15 minutes, then try again.',
   network: 'Could not reach the account service.',

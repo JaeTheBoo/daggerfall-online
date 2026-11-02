@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="robots" content="noindex, nofollow" />
   <meta name="referrer" content="no-referrer" />
-  <title>Staff reports - DFO Online</title>
+  <title>Staff phone - DFO Online</title>
   <style>
     :root { color-scheme: dark; --bg: #15120e; --card: #221d17; --line: #3a3128; --text: #eee4d3; --dim: #a8997f; --gold: #d8b25a; --red: #e0614f; }
     * { box-sizing: border-box; }
@@ -26,7 +26,8 @@
     .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px; margin-bottom: 10px; }
     .card.urgent { border-color: var(--red); }
     .card.decided { opacity: .7; }
-    .card-top { display: flex; gap: 8px; align-items: center; font-size: 13px; }
+    .card-top { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; font-size: 13px; }
+    .card-top > span { white-space: nowrap; }
     .kind { color: var(--gold); font-weight: 600; }
     .badge { background: var(--red); color: #fff; border-radius: 4px; padding: 0 6px; font-size: 12px; font-weight: 600; }
     .risk { border: 1px solid var(--gold); color: var(--gold); border-radius: 4px; padding: 0 6px; font-size: 12px; }
@@ -38,12 +39,21 @@
     .lines summary { color: var(--gold); cursor: pointer; }
     .line { padding: 4px 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
     .line.target { color: var(--gold); }
+    .open-player { margin-top: 10px; width: 100%; }
+    .player-row { display: flex; justify-content: space-between; width: 100%; margin-bottom: 8px; text-align: left; gap: 8px; }
+    .player-row .who { margin: 0; }
+    .tags { color: var(--dim); font-size: 14px; }
+    .who.big { font-size: 20px; }
+    .acts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+    .acts .danger { border-color: var(--red); color: var(--red); }
+    .done { color: var(--gold); min-height: 1.4em; margin-top: 8px; }
+    #player-q { flex: 1; min-width: 0; }
     .empty { color: var(--dim); text-align: center; margin-top: 32px; }
   </style>
 </head>
 <body>
   <main>
-    <h1>Claude reports</h1>
+    <h1>DFO Staff</h1>
 
     <section id="signin" hidden>
       <form id="signin-form" autocomplete="on">
@@ -60,16 +70,45 @@
     </section>
 
     <section id="reports" hidden>
+      <div class="bar views">
+        <button type="button" data-view="reports" aria-pressed="true">Reports</button>
+        <button type="button" data-view="players" aria-pressed="false">Players</button>
+        <span class="grow"></span>
+        <button type="button" id="signout">Sign out</button>
+      </div>
+      <div class="meta"><span id="me"></span><span id="updated"></span></div>
+
+      <div id="view-reports">
       <div class="bar">
         <button type="button" data-show="pending" aria-pressed="true">Open</button>
         <button type="button" data-show="all" aria-pressed="false">All</button>
         <span class="grow"></span>
         <button type="button" id="refresh">Refresh</button>
-        <button type="button" id="signout">Sign out</button>
       </div>
-      <div class="meta"><span id="me"></span><span id="updated"></span></div>
       <div id="reports-error" class="error" role="alert"></div>
       <div id="list"></div>
+      </div>
+
+      <div id="view-players" hidden>
+        <form id="player-search" class="bar">
+          <input id="player-q" class="grow" placeholder="Account or character name" autocapitalize="off" spellcheck="false" aria-label="Player name" />
+          <button type="submit">Find</button>
+        </form>
+        <div id="players-error" class="error" role="alert"></div>
+        <div id="player-list"></div>
+      </div>
+
+      <div id="view-player" hidden>
+        <div class="bar">
+          <button type="button" id="player-back">Back</button>
+          <span class="grow"></span>
+          <button type="button" id="player-reload">Refresh</button>
+        </div>
+        <div id="player-card" class="card"></div>
+        <div id="player-done" class="done" role="status"></div>
+        <div id="player-error" class="error" role="alert"></div>
+        <div id="player-acts" class="acts"></div>
+      </div>
     </section>
   </main>
   <script type="module" src="/src/tools/staffPhone.js"></script>

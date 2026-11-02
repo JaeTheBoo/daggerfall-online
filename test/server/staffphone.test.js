@@ -9,7 +9,7 @@ import { staffWords as serviceWords, STAFF_SESSION_HEADER } from '../../server-a
 import { CLAUDE_PAGE } from '../../server-account/src/staffClaude.js';
 import { DEFAULT_ACCOUNT_SERVICE } from '../../src/net/accountClient.js';
 import {
-  STAFF_SERVICE, SESSION_HEADER, PHONE_PAGE, riskOf, staffWords, handleLc, nextTs, b64url, reportOrder, ago, actionWords, phoneWords,
+  STAFF_SERVICE, SESSION_HEADER, PHONE_PAGE, riskOf, factLines, FACT_LINES, staffWords, handleLc, nextTs, b64url, reportOrder, ago, actionWords, phoneWords,
 } from '../../src/tools/staffPhoneLaw.js';
 
 const { subtle } = globalThis.crypto;
@@ -43,6 +43,11 @@ test('reports read open first, urgent first, newest first; words for acts and re
   assert.deepEqual(reportOrder(scored).map((r) => r.id), [6, 5, 7]);
   assert.equal(riskOf({ evidence: { risk: 101 } }), null);
   assert.equal(riskOf({ evidence: { risk: 0 } }), 0);
+  assert.deepEqual(factLines({ windowDays: 7, farmer: true, feeders: [{ id: 'P2', freeTrades: 3, signs: ['night', 'even'] }], none: null }), [
+    ['window days', '7'], ['farmer', 'yes'], ['feeders #1 id', 'P2'], ['feeders #1 free trades', '3'], ['feeders #1 signs', 'night, even'],
+  ]);
+  assert.equal(factLines({ many: Array.from({ length: 99 }, (_, i) => ({ i })) }).length, FACT_LINES);
+  assert.deepEqual(factLines(undefined), []);
   assert.equal(ago(100, 130), 'just now');
   assert.equal(ago(0, 7200), '2 h ago');
   assert.equal(actionWords({ act: 'mute', args: { minutes: 60 } }), 'Suggests: mute 60 min');
@@ -51,7 +56,7 @@ test('reports read open first, urgent first, newest first; words for acts and re
   assert.equal(phoneWords('odd'), 'The service refused (odd).');
 });
 
-test('a phone key enrols once with an invite, then signs in alone and reads Claude reports read-only', async () => {
+test('a phone key enrols once with an invite, then signs in alone, reads Claude reports and handles a player', async () => {
   const ownerPair = await subtle.generateKey({ name: 'Ed25519' }, true, ['sign', 'verify']);
   const ownerPub = b64url(await subtle.exportKey('raw', ownerPair.publicKey));
   const s = await standService({
@@ -100,6 +105,21 @@ test('a phone key enrols once with an invite, then signs in alone and reads Clau
     assert.equal(list.status, 200);
     assert.equal(list.body.suggestions.length, sees, `${handle} sees ${sees}`);
     assert.equal(list.body.suggestions[0].name, 'Troll');
+    // the player view: found by name, opened, and handled at once through the panel's own door
+    const search = await call('/v1/staff/players', { q: 'Tro', ban: 'all' }, again.body.session);
+    if (handle === 'Asynian') {
+      // the player view is an Admin's, as on the panel: a Moderator is told so, in words
+      assert.equal(search.body.error, 'staff-admin');
+      await call('/v1/staff/logout', {}, again.body.session);
+      continue;
+    }
+    assert.equal(search.status, 200, JSON.stringify(search.body));
+    const found = search.body.players;
+    assert.equal(found[0].handle, 'Troll');
+    const card = (await call('/v1/staff/player', { target: found[0].id }, again.body.session)).body.card;
+    assert.equal(card.name, 'Troll');
+    const muted = await call('/v1/staff/mute', { target: card.id, minutes: 30, click: crypto.randomUUID() }, again.body.session);
+    assert.equal(muted.status, 200, JSON.stringify(muted.body));
     await call('/v1/staff/logout', {}, again.body.session);
     assert.equal((await call('/v1/staff/claude/list', {}, again.body.session)).body.error, 'staff-session');
   }
@@ -110,8 +130,11 @@ test('the page ships, and writes players\' words as text only', async () => {
   assert.ok(input.includes('staff/index.html'));
   const page = readFileSync(new URL('../../src/tools/staffPhone.js', import.meta.url), 'utf8');
   assert.doesNotMatch(page, /innerHTML|outerHTML|insertAdjacentHTML|document\.write/);
-  // the page reads and signs in; it never decides or acts
-  assert.doesNotMatch(page, /claude\/decide|staff\/order|staff\/mute|staff\/ban/);
+  // it acts only through the panel's own doors under the member's session: never a Claude decision or a signed order
+  assert.doesNotMatch(page, /claude\/decide|staff\/order/);
+  // every act it offers is a door the service has
+  const { STAFF_ROUTES } = await import('../../server-account/src/service.js');
+  for (const [, path] of page.matchAll(/path: '([^']+)'/g)) assert.ok(STAFF_ROUTES.has(path), path);
   const html = readFileSync(new URL('../../staff/index.html', import.meta.url), 'utf8');
   assert.match(html, /<meta name="robots" content="noindex, nofollow"/);
 });

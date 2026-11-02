@@ -4,7 +4,7 @@
 // code from the Team page. The private half is made non-extractable and kept in IndexedDB, so no script can read it out.
 // The session lives in sessionStorage only. Every player's words are put on the page as text, never as markup.
 import {
-  STAFF_SERVICE, SESSION_HEADER, PHONE_PAGE, REFRESH_MS, KIND_WORDS, riskOf, staffWords, nextTs, b64url, reportOrder, ago, actionWords, phoneWords,
+  STAFF_SERVICE, SESSION_HEADER, PHONE_PAGE, REFRESH_MS, KIND_WORDS, riskOf, factLines, staffWords, nextTs, b64url, reportOrder, ago, actionWords, phoneWords,
 } from './staffPhoneLaw.js';
 
 const { crypto, sessionStorage } = globalThis;
@@ -121,6 +121,14 @@ function card(s, nowS) {
   const act = actionWords(s.action);
   if (act) box.append(make('div', 'act', act));
   if (s.status !== 'pending') box.append(make('div', 'status', `${s.status === 'accepted' ? 'Accepted' : 'Dismissed'}${s.decidedBy ? ` by ${s.decidedBy}` : ''}`));
+  const facts = factLines(s.evidence?.facts);
+  if (facts.length) {
+    const box2 = /** @type {HTMLDetailsElement} */ (make('details', 'lines'));
+    box2.open = true;
+    box2.append(make('summary', '', `Facts (${facts.length})`));
+    for (const [label, value] of facts) box2.append(make('div', 'line', `${label}: ${value}`));
+    box.append(box2);
+  }
   const lines = Array.isArray(s.evidence?.lines) ? s.evidence.lines : [];
   if (lines.length) {
     const more = make('details', 'lines');
@@ -128,6 +136,9 @@ function card(s, nowS) {
     for (const line of lines) more.append(make('div', `line${line.target ? ' target' : ''}`, `${line.name ?? '?'}: ${line.text ?? ''}`));
     box.append(more);
   }
+  const open = make('button', 'open-player', 'Open player');
+  open.addEventListener('click', () => openPlayer(s.subject));
+  box.append(open);
   return box;
 }
 
@@ -151,10 +162,122 @@ async function load() {
   }
 }
 
+/** Shows one view of the signed-in page: the reports, the player search, or one player. @param {'reports'|'players'|'player'} view */
+function show(view) {
+  el('view-reports').hidden = view !== 'reports';
+  el('view-players').hidden = view !== 'players';
+  el('view-player').hidden = view !== 'player';
+  for (const t of document.querySelectorAll('[data-view]')) t.setAttribute('aria-pressed', String(/** @type {HTMLElement} */ (t).dataset.view === (view === 'player' ? 'players' : view)));
+  window.scrollTo(0, 0);
+}
+
+/** @param {string} q */
+async function searchPlayers(q) {
+  const list = el('player-list');
+  el('players-error').textContent = '';
+  try {
+    const r = await call('/v1/staff/players', { q, ban: 'all' });
+    list.replaceChildren(...(r.players ?? []).map((/** @type {any} */ p) => {
+      const row = make('button', 'player-row');
+      row.append(make('span', 'who', p.handle), make('span', 'tags', playerTags(p).join(' · ')));
+      row.addEventListener('click', () => openPlayer(p.id));
+      return row;
+    }));
+    if (!r.players?.length) list.append(make('p', 'empty', 'No player has that name.'));
+  } catch (e) { failed(e, 'players-error'); }
+}
+
+/** @param {any} p */
+const playerTags = (p) => [p.online ? 'Online' : 'Offline', ...(p.muted ? ['Muted'] : []), ...(p.banned ? ['Banned'] : []), ...(p.frozen ? ['Frozen'] : [])];
+
+/** A refusal shown where it belongs; an ended session goes back to sign-in. @param {any} e @param {string} where */
+function failed(e, where) {
+  if (e?.code === 'staff-session') return signedOut(phoneWords(e.code));
+  el(where).textContent = e?.message ?? String(e);
+}
+
+/** @type {string|null} */
+let playerId = null;
+
+/** One player's card and the acts that handle them now. @param {string} id */
+async function openPlayer(id) {
+  playerId = id;
+  show('player');
+  const box = el('player-card');
+  box.replaceChildren(make('p', 'empty', 'Loading...'));
+  el('player-error').textContent = '';
+  try {
+    const r = await call('/v1/staff/player', { target: id });
+    const c = r.card ?? {};
+    box.replaceChildren(
+      make('div', 'who big', c.name ?? c.handle ?? id),
+      make('div', 'tags', playerTags(c).join(' · ')),
+      make('div', 'act', `Level ${c.level ?? '?'} · ${c.hours ?? 0} h played · ${c.strikes ?? 0} strikes`),
+      ...(c.holds ?? []).map((/** @type {any} */ h) => make('div', 'act', `Trade hold on ${h.name}`)),
+    );
+    el('player-acts').replaceChildren(...ACTS.filter((a) => a.when(c)).map((a) => {
+      const b = make('button', a.cls ?? '', a.label);
+      b.addEventListener('click', () => runAct(a, c));
+      return b;
+    }));
+  } catch (e) { box.replaceChildren(); failed(e, 'player-error'); }
+}
+
+/** A whole number the staff member types, or null when they cancel or type nonsense. @param {string} q @param {string} d */
+const askNumber = (q, d) => {
+  const v = window.prompt(q, d);
+  if (v === null) return null;
+  const n = Number(v.trim());
+  return Number.isSafeInteger(n) && n >= 0 ? n : null;
+};
+
+/** @typedef {{ label: string, cls?: string, when: (c: any) => boolean, body: (c: any) => object|null, path: string, ask?: (c: any) => string }} Act */
+/** @type {Act[]} */
+const ACTS = [
+  { label: 'Mute', path: '/v1/staff/mute', when: (c) => !c.muted,
+    body: (c) => { const m = askNumber('Mute for how many minutes? (up to 10080)', '60'); return m ? { target: c.id, minutes: m, click: crypto.randomUUID() } : null; } },
+  { label: 'Unmute', path: '/v1/staff/mute', when: (c) => c.muted, body: (c) => ({ target: c.id, minutes: 0, click: crypto.randomUUID() }), ask: (c) => `Unmute ${c.name}?` },
+  { label: 'Freeze', cls: 'danger', path: '/v1/staff/freeze', when: (c) => !c.frozen,
+    body: (c) => {
+      const m = askNumber('Freeze for how many minutes? (up to 10080)', '60');
+      const reason = m ? window.prompt('Reason for the freeze?', '') : null;
+      return m && reason ? { target: c.id, minutes: m, reason } : null;
+    } },
+  { label: 'Unfreeze', path: '/v1/staff/unfreeze', when: (c) => c.frozen, body: (c) => ({ target: c.id }), ask: (c) => `Unfreeze ${c.name}?` },
+  { label: 'Trade hold', cls: 'danger', path: '/v1/staff/trade-hold', when: () => true,
+    body: (c) => { const note = window.prompt(`Trade hold every character of ${c.name}? Note (optional):`, ''); return note === null ? null : { target: c.id, note }; } },
+  { label: 'Ban', cls: 'danger', path: '/v1/staff/ban', when: (c) => !c.banned,
+    body: (c) => {
+      const d = askNumber('Ban for how many days? (1 to 365, 0 = for good)', '7');
+      const reason = d !== null ? window.prompt('Reason for the ban?', '') : null;
+      return d !== null && reason ? { target: c.id, days: d, reason, click: crypto.randomUUID() } : null;
+    } },
+  { label: 'Unban', path: '/v1/staff/unban', when: (c) => c.banned, body: (c) => ({ target: c.id }), ask: (c) => `Unban ${c.name}?` },
+  { label: 'Sign out everywhere', path: '/v1/staff/player/signout', when: (c) => !!c.handle, body: (c) => ({ target: c.id }), ask: (c) => `Sign ${c.name} out of every game session?` },
+  { label: 'Message', path: '/v1/staff/message', when: () => true,
+    body: (c) => { const text = window.prompt(`Message to ${c.name}:`, ''); return text ? { target: c.id, text } : null; } },
+  { label: 'Watch', path: '/v1/staff/watch/add', when: () => true, body: (c) => ({ target: c.id }) },
+];
+
+/** @param {Act} a @param {any} c */
+async function runAct(a, c) {
+  el('player-error').textContent = '';
+  if (a.ask && !window.confirm(a.ask(c))) return;
+  const body = a.body(c);
+  if (!body) return;
+  try {
+    await call(a.path, body);
+    el('player-error').textContent = '';
+    el('player-done').textContent = `${a.label}: done.`;
+    await openPlayer(c.id);
+  } catch (e) { el('player-done').textContent = ''; failed(e, 'player-error'); }
+}
+
 function signedIn() {
   el('signin').hidden = true;
   el('reports').hidden = false;
   el('me').textContent = store(localStorage, HANDLE) ?? '';
+  show('reports');
   load();
   if (timer) clearInterval(timer);
   timer = setInterval(() => { if (document.visibilityState === 'visible') load(); }, REFRESH_MS);
@@ -186,6 +309,14 @@ function start() {
   });
 
   el('refresh').addEventListener('click', () => load());
+  for (const tab of document.querySelectorAll('[data-view]')) tab.addEventListener('click', () => show(/** @type {any} */ (/** @type {HTMLElement} */ (tab).dataset.view)));
+  el('player-search').addEventListener('submit', (ev) => {
+    ev.preventDefault();
+    const q = /** @type {HTMLInputElement} */ (el('player-q')).value.trim();
+    if (q) searchPlayers(q);
+  });
+  el('player-back').addEventListener('click', () => show('players'));
+  el('player-reload').addEventListener('click', () => { if (playerId) openPlayer(playerId); });
   for (const tab of document.querySelectorAll('[data-show]')) {
     tab.addEventListener('click', () => {
       showing = /** @type {HTMLElement} */ (tab).dataset.show ?? 'pending';
