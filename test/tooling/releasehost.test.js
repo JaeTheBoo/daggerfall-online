@@ -1,0 +1,250 @@
+// The release host: the public repository installed copies of the app read their releases from. It is
+// this repository until vars.RELEASE_REPO names another, so this one can go private while every copy
+// players hold keeps finding its updates. The steps run here under a stub gh, as the runner runs them.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, mkdtempSync, writeFileSync, rmSync, chmodSync, existsSync } from 'node:fs';
+import { spawnSync, execFileSync } from 'node:child_process';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+const rd = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
+const RELEASE = rd('.github/workflows/release-desktop.yml');
+const NOTES = rd('.github/workflows/release-notes.yml');
+const COPY = rd('.github/workflows/public-copy.yml');
+const HOST_TOKEN = "${{ (vars.RELEASE_REPO == '' || vars.RELEASE_REPO == github.repository) && github.token || secrets.RELEASE_TOKEN }}";
+
+/** A step's text, from its `- name:` line to the next step. */
+function stepText(yml, name) {
+  const at = yml.indexOf(`- name: ${name}\n`);
+  assert.ok(at >= 0, `no step named "${name}"`);
+  const next = yml.slice(at + 1).search(/\n {6}- /);
+  return next < 0 ? yml.slice(at) : yml.slice(at, at + 1 + next);
+}
+/** A step's `run: |` block, its indentation taken off, as the runner hands it to bash. */
+function runBlock(yml, name) {
+  const step = stepText(yml, name);
+  const from = step.indexOf('run: |\n') + 'run: |\n'.length;
+  const lines = [];
+  for (const line of step.slice(from).split('\n')) {
+    if (line.trim() && !line.startsWith('          ')) break;
+    lines.push(line.slice(10));
+  }
+  return lines.join('\n');
+}
+
+/** A stub gh: every call is logged with the token it carried, and answers from files in its folder. */
+function stubGh() {
+  const bin = mkdtempSync(join(tmpdir(), 'relhost-bin-'));
+  writeFileSync(join(bin, 'gh'), [
+    '#!/bin/bash',
+    'here=$(dirname "$0")',
+    'printf \'%s|%s\\n\' "$GH_TOKEN" "$*" >> "$here/log"',
+    'args="$*"',
+    'case "$args" in',
+    '  *"--jq .default_branch"*) echo trunk ;;',
+    '  *"--jq .private"*) cat "$here/private" 2>/dev/null || echo false ;;',
+    '  *"actions/permissions --jq .enabled"*) cat "$here/actions" 2>/dev/null || echo false ;;',
+    '  *"/git/ref/tags/"*) [ -f "$here/ref" ] && exit 0; [ -f "$here/refErr" ] && { cat "$here/refErr" >&2; exit 1; }; echo "gh: Not Found (HTTP 404)" >&2; exit 1 ;;',
+    '  "api repos/o/pub/releases/tags/"*) t=${args##*/tags/}; t=${t%% *}; [ -f "$here/published-$t" ] && exit 0; echo "gh: Not Found (HTTP 404)" >&2; exit 1 ;;',
+    '  *"--paginate"*) cat "$here/left" 2>/dev/null ;;',
+    '  "api repos/o/priv/releases/tags/"*) echo \'{"name":"Update 0.0.9","body":"# Patch Notes: Boats"}\' ;;',
+    '  "release download"*) d=${args##*--dir }; mkdir -p "$d"; echo bytes > "$d/DFO-Online-game.pack" ;;',
+    '  "api -X POST repos/o/pub/releases "*) echo 7 ;;',
+    '  *) : ;;',
+    'esac',
+    '',
+  ].join('\n'));
+  chmodSync(join(bin, 'gh'), 0o755);
+  const log = () => (existsSync(join(bin, 'log')) ? readFileSync(join(bin, 'log'), 'utf8').trim().split('\n') : []);
+  return { bin, log };
+}
+
+/** bash in a scratch folder, with the stub first on the PATH and the environment given. */
+function runStep(script, bin, env) {
+  const cwd = mkdtempSync(join(tmpdir(), 'relhost-run-'));
+  const out = join(cwd, 'out');
+  writeFileSync(out, '');
+  const r = spawnSync('bash', ['-e', '-c', script], { cwd, env: { PATH: `${bin}:${process.env.PATH}`, GITHUB_OUTPUT: out, ...env }, encoding: 'utf8' });
+  const outputs = Object.fromEntries(readFileSync(out, 'utf8').trim().split('\n').filter(Boolean).map((l) => l.split('=')));
+  rmSync(cwd, { recursive: true, force: true });
+  return { status: r.status, stdout: r.stdout, stderr: r.stderr, outputs };
+}
+
+test('release host: unset, it is this repository; both workflows read the one setting', () => {
+  for (const [name, yml] of [['release-desktop.yml', RELEASE], ['release-notes.yml', NOTES]]) {
+    assert.match(yml, /\n {4}env:\n(?: {6}#[^\n]*\n)* {6}RELEASE_REPO: \$\{\{ vars\.RELEASE_REPO \|\| github\.repository \}\}\n/, `${name}: one setting, this repository when unset`);
+  }
+});
+
+test('release host: every release call names the host and carries its token; the pull requests stay here', () => {
+  const steps = (yml) => yml.split(/\n(?= {6}- )/).filter((s) => /^ {6}- /.test(s));
+  let calls = 0;
+  for (const step of [...steps(RELEASE), ...steps(NOTES)]) {
+    assert.doesNotMatch(step, /\$GITHUB_REPOSITORY\/releases|--repo "\$GITHUB_REPOSITORY"/, 'no release is read or written here by name');
+    const lines = step.split('\n').filter((l) => /\$RELEASE_REPO/.test(l) && /\bgh\b/.test(l));
+    if (!lines.length) continue;
+    calls += lines.length;
+    const direct = step.includes(`\n          GH_TOKEN: ${HOST_TOKEN}\n`);
+    const viaHost = step.includes(`\n          HOST_TOKEN: ${HOST_TOKEN}\n`);
+    assert.ok(direct || viaHost, `the host's token: ${step.split('\n')[0]}`);
+    if (!direct) for (const l of lines) assert.match(l, /^\s*GH_TOKEN="\$HOST_TOKEN" gh /, `each call takes it: ${l.trim()}`);
+  }
+  assert.ok(calls >= 9, `the release calls were found (${calls})`);
+  // the notes are read off this repository's merged pull requests, with its own token
+  assert.match(stepText(RELEASE, 'Write the notes'), /\n {10}GH_TOKEN: \$\{\{ github\.token \}\}\n/);
+  assert.match(stepText(NOTES, 'Write the notes again'), /\n {10}GH_TOKEN: \$\{\{ github\.token \}\}\n/);
+  // the staging action is told the host, its token and the commit the host step named
+  const stage = RELEASE.slice(RELEASE.indexOf('- name: Stage the release as a draft, every file attached'), RELEASE.indexOf('- name: Publish it whole'));
+  assert.match(stage, /\n {10}target_commitish: \$\{\{ steps\.host\.outputs\.target \}\}\n {10}repository: \$\{\{ env\.RELEASE_REPO \}\}\n/);
+  assert.ok(stage.includes(`\n          token: ${HOST_TOKEN}\n`));
+  const host = RELEASE.indexOf('- name: The release host\n'), first = RELEASE.indexOf('$RELEASE_REPO/releases');
+  assert.ok(host > 0 && host < first, 'the host is settled before anything is read from it');
+});
+
+test('release host: here, the tag is cut at the built commit; elsewhere, at its default branch, and never without a token', () => {
+  const script = runBlock(RELEASE, 'The release host');
+  const sha = 'a'.repeat(40);
+  const { bin, log } = stubGh();
+  try {
+    for (const repo of ['o/priv', 'O/Priv']) {
+      const here = runStep(script, bin, { RELEASE_REPO: repo, GITHUB_REPOSITORY: 'o/priv', GITHUB_SHA: sha, GH_TOKEN: 'mine' });
+      assert.equal(here.status, 0, here.stderr);
+      assert.deepEqual(here.outputs, { target: sha }, `${repo}: the commit the files were built from`);
+    }
+    assert.deepEqual(log(), [], 'here, nothing is asked');
+    const away = runStep(script, bin, { RELEASE_REPO: 'o/pub', GITHUB_REPOSITORY: 'o/priv', GITHUB_SHA: sha, GH_TOKEN: 'pat' });
+    assert.equal(away.status, 0, away.stderr);
+    assert.deepEqual(away.outputs, { target: 'trunk', elsewhere: 'true' }, 'the host\'s own default branch: this commit is not there');
+    assert.deepEqual(log(), ['pat|api repos/o/pub --jq .default_branch']);
+    const bare = runStep(script, bin, { RELEASE_REPO: 'o/pub', GITHUB_REPOSITORY: 'o/priv', GITHUB_SHA: sha, GH_TOKEN: '' });
+    assert.equal(bare.status, 1);
+    assert.match(bare.stdout, /secrets\.RELEASE_TOKEN is not set/);
+    for (const bad of ['pub', 'o/pub/x', 'o/pub";x', '']) {
+      assert.equal(runStep(script, bin, { RELEASE_REPO: bad, GITHUB_REPOSITORY: 'o/priv', GITHUB_SHA: sha, GH_TOKEN: 'pat' }).status, 1, JSON.stringify(bad));
+    }
+  } finally { rmSync(bin, { recursive: true, force: true }); }
+});
+
+test('release host: a release published elsewhere leaves its tag here, at the built commit, once', () => {
+  const step = stepText(RELEASE, 'The tag here too, when the release went elsewhere');
+  assert.match(step, /\n {8}if: steps\.host\.outputs\.elsewhere == 'true'\n/, 'only when the release went elsewhere');
+  assert.match(step, /\n {10}GH_TOKEN: \$\{\{ github\.token \}\}\n/, 'this repository\'s own token');
+  const publish = RELEASE.indexOf('- name: Publish it whole'), tagHere = RELEASE.indexOf('- name: The tag here too');
+  assert.ok(tagHere > publish, 'after the release is out');
+  const script = runBlock(RELEASE, 'The tag here too, when the release went elsewhere');
+  const env = { GITHUB_REPOSITORY: 'o/priv', GITHUB_SHA: 'b'.repeat(40), TAG: 'app-v0.1.9', GH_TOKEN: 'mine' };
+  const { bin, log } = stubGh();
+  try {
+    const cut = runStep(script, bin, env);
+    assert.equal(cut.status, 0, cut.stderr);
+    assert.deepEqual(log(), [
+      'mine|api repos/o/priv/git/ref/tags/app-v0.1.9 --silent',
+      `mine|api -X POST repos/o/priv/git/refs -f ref=refs/tags/app-v0.1.9 -f sha=${'b'.repeat(40)} --silent`,
+    ]);
+    writeFileSync(join(bin, 'ref'), '');
+    const kept = runStep(script, bin, env);
+    assert.equal(kept.status, 0, kept.stderr);
+    assert.match(kept.stdout, /already tagged here/);
+    assert.equal(log().filter((l) => l.includes('-X POST')).length, 1, 'a tag already here is kept as it is');
+    rmSync(join(bin, 'ref'));
+    writeFileSync(join(bin, 'refErr'), 'gh: Server Error (HTTP 502)\n');
+    assert.equal(runStep(script, bin, env).status, 1, 'GitHub down: the step fails rather than guess');
+  } finally { rmSync(bin, { recursive: true, force: true }); }
+});
+
+test('public copy: by hand only, its inputs read as data, and nothing is written to a private repository or one whose Actions run', () => {
+  assert.match(COPY, /\non:\n {2}workflow_dispatch:\n/);
+  assert.doesNotMatch(COPY, /\n {2}(push|pull_request|pull_request_target|schedule):/, 'by hand only');
+  assert.match(COPY, /^permissions:\n {2}contents: read$/m);
+  for (const line of COPY.split('\n').filter((l) => l.includes('${{ inputs.'))) {
+    assert.match(line, /^\s+(TO|TAGS): \$\{\{ inputs\.(to|tags) \}\}$|^\s+if: inputs\./, `an input is an environment value or a condition, never script: ${line.trim()}`);
+  }
+  const script = runBlock(COPY, 'The copy can be made');
+  const { bin, log } = stubGh();
+  const env = { TO: 'o/pub', TAGS: 'app-v0.1.14487 app-v0.1.14513', GITHUB_REPOSITORY: 'o/priv', GH_TOKEN: 'pat' };
+  try {
+    const ok = runStep(script, bin, env);
+    assert.equal(ok.status, 0, ok.stderr);
+    assert.deepEqual(log(), ['pat|api repos/o/pub --jq .private', 'pat|api repos/o/pub/actions/permissions --jq .enabled']);
+    for (const [why, over] of [
+      ['this repository', { TO: 'O/Priv' }], ['not owner/name', { TO: 'pub' }], ['a bad tag', { TAGS: 'app-v1.2' }],
+      ['a quoted tag', { TAGS: 'app-v1.2.3";x;"' }], ['no token', { GH_TOKEN: '' }],
+    ]) assert.equal(runStep(script, bin, { ...env, ...over }).status, 1, why);
+    writeFileSync(join(bin, 'private'), 'true\n');
+    assert.equal(runStep(script, bin, env).status, 1, 'a private repository is no public copy');
+    rmSync(join(bin, 'private'));
+    writeFileSync(join(bin, 'actions'), 'true\n');
+    const live = runStep(script, bin, env);
+    assert.equal(live.status, 1, 'its own workflows would start on what arrives');
+    assert.match(live.stdout, /turn Actions off on o\/pub first/);
+  } finally { rmSync(bin, { recursive: true, force: true }); }
+});
+
+test('public copy: each release goes over whole as a draft, published in one step, and only the newest takes latest', () => {
+  const step = stepText(COPY, 'Copy the releases');
+  assert.match(step, /\n {10}GH_TOKEN: \$\{\{ secrets\.RELEASE_TOKEN \}\}\n {10}HERE_TOKEN: \$\{\{ github\.token \}\}\n/);
+  const script = runBlock(COPY, 'Copy the releases');
+  const { bin, log } = stubGh();
+  try {
+    writeFileSync(join(bin, 'published-app-v0.1.14400'), '');
+    writeFileSync(join(bin, 'left'), '5\n');
+    const r = runStep(script, bin, { TO: 'o/pub', TAGS: 'app-v0.1.14513 app-v0.1.14487 app-v0.1.14400', GITHUB_REPOSITORY: 'o/priv', GH_TOKEN: 'pat', HERE_TOKEN: 'mine' });
+    assert.equal(r.status, 0, r.stderr);
+    const calls = log();
+    for (const c of calls) {
+      const [token, args] = c.split('|');
+      assert.equal(token, /repos\/o\/priv|--repo o\/priv/.test(args) ? 'mine' : 'pat', `each side its own token: ${c}`);
+    }
+    const patches = calls.filter((c) => c.includes('-X PATCH')).map((c) => c.split('|')[1]);
+    assert.deepEqual(patches, [
+      'api -X PATCH repos/o/pub/releases/7 -F draft=false -f make_latest=true --silent',
+      'api -X PATCH repos/o/pub/releases/7 -F draft=false -f make_latest=false --silent',
+    ], 'the newest by number takes latest, whatever order it was named in');
+    assert.ok(calls.some((c) => c.endsWith('api -X POST repos/o/pub/releases -f tag_name=app-v0.1.14513 -f name=Update 0.0.9 -F body=@body.md -F draft=true --jq .id')),
+      'staged as a draft, under the release\'s own name and text');
+    assert.equal(calls.filter((c) => c.includes('-X DELETE repos/o/pub/releases/5')).length, 2, 'a draft a failed run left is deleted before each staging');
+    assert.ok(calls.some((c) => /release upload app-v0\.1\.14487 files\/DFO-Online-game\.pack --repo o\/pub$/.test(c)), 'every file');
+    assert.ok(!calls.some((c) => c.includes('tag_name=app-v0.1.14400')), 'a release already published there is left alone');
+    assert.match(r.stdout, /app-v0\.1\.14400 is already published on o\/pub/);
+  } finally { rmSync(bin, { recursive: true, force: true }); }
+});
+
+test('public copy: the seed pushes main in steps under GitHub\'s push limit, then whole, then every tag', () => {
+  const step = stepText(COPY, 'Seed it with main and every tag');
+  assert.match(step, /\n {8}if: inputs\.seed\n/);
+  assert.match(COPY, /- uses: actions\/checkout@v4\n {8}if: inputs\.seed\n {8}with:\n {10}fetch-depth: 0[^\n]*\n {10}persist-credentials: false/, 'the whole history, and no token of this repository left in .git/config');
+  const script = runBlock(COPY, 'Seed it with main and every tag');
+  assert.doesNotMatch(script, /x-access-token:[^%]|@github\.com/, 'the token is never in a URL');
+  const src = mkdtempSync(join(tmpdir(), 'relhost-src-'));
+  const far = mkdtempSync(join(tmpdir(), 'relhost-far-'));
+  try {
+    const git = (cwd, ...a) => execFileSync('git', a, { cwd, encoding: 'utf8', env: { ...process.env, GIT_AUTHOR_NAME: 't', GIT_AUTHOR_EMAIL: 't@t', GIT_COMMITTER_NAME: 't', GIT_COMMITTER_EMAIL: 't@t' } });
+    git(src, 'init', '-q', '-b', 'main');
+    git(far, 'init', '-q', '--bare');
+    // 1,100 commits, so main goes up in two steps and then whole
+    let stream = '';
+    for (let i = 1; i <= 1100; i++) {
+      stream += `commit refs/heads/main\nmark :${i}\ncommitter t <t@t> ${1700000000 + i} +0000\ndata 1\nc\n`;
+      if (i > 1) stream += `from :${i - 1}\n`;
+      stream += `M 644 inline f.txt\ndata ${String(i).length}\n${i}\n`;
+    }
+    stream += 'tag app-v0.1.1000\nfrom :1000\ntagger t <t@t> 1700001000 +0000\ndata 0\n';
+    execFileSync('git', ['fast-import', '--quiet'], { cwd: src, input: stream });
+    git(src, 'checkout', '-q', 'main');
+    const env = {
+      TO: 'o/pub', GH_TOKEN: 'pat', HOME: src,
+      GIT_CONFIG_COUNT: '1', GIT_CONFIG_KEY_0: `url.${far}.insteadOf`, GIT_CONFIG_VALUE_0: 'https://github.com/o/pub.git',
+    };
+    const r = spawnSync('bash', ['-e', '-c', script], { cwd: src, env: { PATH: process.env.PATH, ...env }, encoding: 'utf8' });
+    assert.equal(r.status, 0, r.stderr);
+    assert.match(r.stdout, /::add-mask::/, 'the encoded token is masked before it is used');
+    assert.equal(git(far, 'rev-parse', 'main').trim(), git(src, 'rev-parse', 'HEAD').trim(), 'main, whole');
+    assert.equal(git(far, 'rev-list', '--count', 'main').trim(), '1100');
+    assert.equal(git(far, 'tag', '-l').trim(), 'app-v0.1.1000', 'every tag');
+    assert.equal(git(far, 'for-each-ref', '--format=%(refname)', 'refs/heads').trim(), 'refs/heads/main', 'main alone: no working branch goes public');
+  } finally {
+    rmSync(src, { recursive: true, force: true });
+    rmSync(far, { recursive: true, force: true });
+  }
+});

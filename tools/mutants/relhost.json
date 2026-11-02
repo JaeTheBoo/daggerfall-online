@@ -1,0 +1,61 @@
+[
+  {
+    "name": "RELHOST-publish-goes-back-to-this-repository",
+    "file": ".github/workflows/release-desktop.yml",
+    "old": "          gh api -X PATCH \"repos/$RELEASE_REPO/releases/$RELEASE_ID\" -F draft=false -f make_latest=\"$MAKE_LATEST\" --silent\n",
+    "new": "          gh api -X PATCH \"repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID\" -F draft=false -f make_latest=\"$MAKE_LATEST\" --silent\n",
+    "tests": ["test/tooling/releasehost.test.js"],
+    "note": "The draft staged on the host would be looked for here: a private repository's 404, and no update for any copy."
+  },
+  {
+    "name": "RELHOST-the-tag-here-on-every-run",
+    "file": ".github/workflows/release-desktop.yml",
+    "old": "        if: steps.host.outputs.elsewhere == 'true'\n",
+    "new": "        if: always()\n",
+    "tests": ["test/tooling/releasehost.test.js"]
+  },
+  {
+    "name": "RELHOST-the-host-tag-at-a-commit-it-lacks",
+    "file": ".github/workflows/release-desktop.yml",
+    "old": "          echo \"target=$BRANCH\" >> \"$GITHUB_OUTPUT\"\n",
+    "new": "          echo \"target=$GITHUB_SHA\" >> \"$GITHUB_OUTPUT\"\n",
+    "tests": ["test/tooling/releasehost.test.js"],
+    "note": "GitHub refuses a release whose target commit the host repository does not have."
+  },
+  {
+    "name": "RELHOST-no-token-check",
+    "file": ".github/workflows/release-desktop.yml",
+    "old": "          [ -n \"$GH_TOKEN\" ] || { echo \"::error::releases go to $RELEASE_REPO, and secrets.RELEASE_TOKEN is not set\"; exit 1; }\n",
+    "new": "",
+    "tests": ["test/tooling/releasehost.test.js"]
+  },
+  {
+    "name": "RELHOST-renote-with-this-repository-token",
+    "file": ".github/workflows/release-notes.yml",
+    "old": "          GH_TOKEN=\"$HOST_TOKEN\" gh api -X PATCH \"repos/$RELEASE_REPO/releases/$ID\" -F body=@release-notes.md --silent\n",
+    "new": "          gh api -X PATCH \"repos/$RELEASE_REPO/releases/$ID\" -F body=@release-notes.md --silent\n",
+    "tests": ["test/tooling/releasehost.test.js"]
+  },
+  {
+    "name": "RELHOST-copy-into-a-repository-whose-actions-run",
+    "file": ".github/workflows/public-copy.yml",
+    "old": "          [ \"$(gh api \"repos/$TO/actions/permissions\" --jq .enabled)\" = false ] || { echo \"::error::turn Actions off on $TO first\"; exit 1; }\n",
+    "new": "",
+    "tests": ["test/tooling/releasehost.test.js"],
+    "note": "main and app-v tags pushed there would start its own deploy and release workflows."
+  },
+  {
+    "name": "RELHOST-every-copied-release-takes-latest",
+    "file": ".github/workflows/public-copy.yml",
+    "old": "            if [ \"$TAG\" = \"$NEWEST\" ]; then LATEST=true; fi\n",
+    "new": "            LATEST=true\n",
+    "tests": ["test/tooling/releasehost.test.js"]
+  },
+  {
+    "name": "RELHOST-seed-in-one-push",
+    "file": ".github/workflows/public-copy.yml",
+    "old": "          up \"HEAD:refs/heads/main\"\n          up 'refs/tags/*:refs/tags/*'\n",
+    "new": "          up 'refs/tags/*:refs/tags/*'\n",
+    "tests": ["test/tooling/releasehost.test.js"]
+  }
+]
