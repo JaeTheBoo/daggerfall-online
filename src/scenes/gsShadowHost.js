@@ -5,7 +5,7 @@ import { encodeFrame, placeOfCollider, placeFileName, IN_FRAMES_MAX, ACT_RECORDS
 import { isWorldRoom } from '../net/wire.js';
 import { registerCommand } from '../systems/consoleCommands.js';
 import { timeScale } from '../systems/timeScale.js';
-import { runSpeedMult, footSpeedMult, flySpeedMult, moveCapNow } from '../player/motor.js';
+import { runSpeedMult, footSpeedMult, flySpeedMult } from '../player/motor.js';
 
 export const SEND_MS = 50;
 export const RETRY_MS = 3000;
@@ -20,10 +20,13 @@ const pageGs = () => {
   }
 };
 
-/** Movement the server does not model yet; a batch holding any of it only re-anchors. */
+/**
+ * Movement the server does not model yet; a batch holding any of it only re-anchors. A PvP cap is
+ * not here: it only slows a body, and the server flags only a client ahead of it.
+ */
 export function unmodelled(motor) {
   return !!(motor.onWall || motor._pkMove || motor.levitating || motor.riding || motor.climb?.isClimbing
-    || timeScale() !== 1 || runSpeedMult() !== 1 || footSpeedMult() !== 1 || flySpeedMult() !== 1 || moveCapNow() != null);
+    || timeScale() !== 1 || runSpeedMult() !== 1 || footSpeedMult() !== 1 || flySpeedMult() !== 1);
 }
 
 /**

@@ -7,7 +7,7 @@ import { encodeFrame, inputOf, readInputBatch, readStats, placeFileName, placeOf
 import { colliderOfPlace } from '../../game-server/src/places.js';
 import { MovementShadow, aheadBy, AHEAD_FLAG_M } from '../../game-server/src/shadow.js';
 import { createGameServer, CLOSE_BAD_FRAME } from '../../game-server/src/gameServer.js';
-import { createGsShadowHost, PLACEMENTS, roomFrame } from '../../src/scenes/gsShadowHost.js';
+import { createGsShadowHost, PLACEMENTS, roomFrame, unmodelled } from '../../src/scenes/gsShadowHost.js';
 import { trs, multiply } from '../../src/world/mat4.js';
 import { executeConsoleCommand } from '../../src/systems/consoleCommands.js';
 
@@ -252,6 +252,14 @@ test('client host: a building goes up in its own frame - the place of the door t
   for (const [k, at] of [100, 5, -40].entries()) assert.ok(Math.abs(first.p[k] - (motor._prevPos[k] - at)) < 0.5, `axis ${k} in the room's frame`);
   assert.deepEqual(first.o, turn, 'the anchoring batch says how the building stands');
   assert.equal(second.o, undefined, 'the rest do not');
+  assert.equal(second.free, false, 'a plain walk is judged');
+});
+
+test('client host: a plain walk is movement the server models; a levitation or a climb is not', () => {
+  const motor = new PlayerMotor(room(), STATS);
+  assert.equal(unmodelled(motor), false);
+  motor.levitating = true;
+  assert.equal(unmodelled(motor), true);
 });
 
 test('client host: gs_place refuses outside a dungeon or a building', () => {
