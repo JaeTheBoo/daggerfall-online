@@ -19575,7 +19575,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
         const staffCmd = isStaffT(staffGlyphs()) ? (parseDragonCommand(text) ?? parseStaffLine(text.replace(/^\/godmode\b/i, '/god'), staffPowers())) : null;   // DRAGON-RIDE: /dragon, its own grammar   // TESTBUILD: /godmode = /god; AUDIT TAMRIEL-WIDE B4/C7: a pixel past the Bay
         if (staffCmd) { runStaffCommand(tabId, staffCmd); return 'error' in staffCmd ? false : true; }
         const modTp = mayTeleport(staffGlyphs()) && MOD_COMMANDS.includes(/^\/([A-Za-z]+)/.exec(text.trim())?.[1]?.toLowerCase() ?? '');   // a Moderator: /tp and /tpa alone
-        if (modTp) { const c = parseStaffLine(text, staffPowers()); if (c) { runStaffCommand(tabId, c); return 'error' in c ? false : true; } }
+        if (modTp) { const modCmd = parseStaffLine(text, staffPowers()); if (modCmd) { runStaffCommand(tabId, modCmd); return 'error' in modCmd ? false : true; } }
         // TITLE-N (Mac: "Dungeon Master ... allows the user to use the /dm to message chat with orange text (similar to
         // /red)"): /red's law below, one frame over - parsed here and never guarded: whether this player may is the
         // RELAY's question, asked of their signed token, and it ignores anyone else in silence. From any tab, on the
