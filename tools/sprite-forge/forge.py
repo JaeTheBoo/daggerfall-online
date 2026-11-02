@@ -161,9 +161,9 @@ def best_place(works, outlines, canvas):
         for px in range(-cw // 2, cw + cw // 2):
             score = 0.0
             for m, ref in zip(masks, refs):
-                pic, _ = crop(np.dstack([m] * 4).astype(np.uint8) * 255, canvas, (px, py))
+                pic, cut = crop(np.dstack([m] * 4).astype(np.uint8) * 255, canvas, (px, py))
                 ours = pic[..., 3] > 0
-                union = (ours | ref).sum()
+                union = (ours | ref).sum() + cut   # what falls past the canvas is ours alone
                 score += (ours & ref).sum() / union if union else 0.0
             score /= len(refs)
             if score > best[0]:

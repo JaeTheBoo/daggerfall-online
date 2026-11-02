@@ -222,8 +222,9 @@ def lowest(img):
     return int(rows.max()) if len(rows) else 0
 
 
-def iou(a, b):
-    u = (a | b).sum()
+def iou(a, b, outside=0):
+    """Intersection over union; `outside` pixels of `a` fell past the canvas, so they are a's alone."""
+    u = (a | b).sum() + outside
     return (a & b).sum() / u if u else None
 
 
@@ -263,7 +264,9 @@ HEAD_PULL = 0.004   # score lost a pixel the axe head stands from the reference'
 GAP_PULL = 1.0   # score lost a metre the second hand on the axe falls short of the haft
 
 
-def score(img, ref, ref_weapon=None):
+def score(img, ref, ref_weapon=None, outside=0):
+    """How well a frame (`img`, cut to the canvas) covers the record. The body's pixels cut off past the canvas count
+    against its outline, or a fit could hide a weapon there for nothing."""
     total, wsum = 0.0, 0.0
     for key, w in WEIGHTS.items():
         if key == 'axe':
@@ -272,7 +275,7 @@ def score(img, ref, ref_weapon=None):
             ours = weapon(img > 0, img == 5)
             v = iou(ours, ref_weapon) if (ours.any() or ref_weapon.any()) else None
         else:
-            v = iou(img > 0, ref > 0) if key == 'sil' else iou(img == key, ref == key)
+            v = iou(img > 0, ref > 0, outside) if key == 'sil' else iou(img == key, ref == key)
         if v is not None:
             total += w * v
             wsum += w
@@ -337,7 +340,7 @@ def fit_frame(cloud, rec, frame, ref, start_place, dx_free, iters, rng, init=Non
             dx = hx[0] - (stage.ROOT_PX[0] - place_x) - head_at[0]
             dy = hy[0] - (stage.ROOT_PX[1] - place_y) - head_at[1]
             reg += HEAD_PULL * float(np.hypot(dx, dy))
-        return score(img, ref, ref_weapon) - reg, place_x
+        return score(img, ref, ref_weapon, int((work > 0).sum() - (img > 0).sum())) - reg, place_x
 
     x = np.zeros(len(steps))
     if init:
@@ -398,7 +401,9 @@ def frame_score(cloud, rec, f, ref, place, ref_weapon=None):
     pose, gear, W = _POSED[key]
     work = cloud.image(pose, gear, W)
     place_y = lowest(ref) - lowest(work) + stage.ROOT_PX[1]
-    return max(score(crop(work, rec['canvas'], (place[0] + d, place_y)), ref, ref_weapon) for d in (-1, 0, 1))
+    whole = int((work > 0).sum())
+    cuts = [crop(work, rec['canvas'], (place[0] + d, place_y)) for d in (-1, 0, 1)]
+    return max(score(img, ref, ref_weapon, whole - int((img > 0).sum())) for img in cuts)
 
 
 _JOB = {}
