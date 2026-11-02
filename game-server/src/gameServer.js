@@ -87,7 +87,9 @@ export async function createGameServer({ port = DEFAULT_PORT, publicKey, nowMs =
 
     ws.on('close', () => {
       clearTimeout(deadline);
-      if (player) rooms.leave(roomKey, player, clock());
+      if (!player) return;
+      rooms.leave(roomKey, player, clock());
+      if (player.shadow?.level) log(`left: ${player.name} from ${roomKey}: ${player.shadow.summary()}`);
     });
   });
 

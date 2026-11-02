@@ -54,6 +54,15 @@ export class MovementShadow {
     this.flags = 0;
     /** A building's room is judged only while the client says it stands the building as the server does. */
     this.turnOk = !level?.interior;
+    /** Batches replayed and judged, and batches that only re-anchored. */
+    this.judged = 0;
+    this.anchors = 0;
+  }
+
+  /** One line on how the seat was watched, for the log when it leaves. */
+  summary() {
+    const turn = this.level?.interior ? (this.turnOk ? ', building stood alike' : ', building stood otherwise') : '';
+    return `${this.judged} batches judged, ${this.anchors} anchored, ${this.flags} flags${turn}`;
   }
 
   push(batch) {
@@ -84,6 +93,7 @@ export class MovementShadow {
       for (const f of b.frames) this._spend(f[0]);
       place(m, b.pos);
       this.anchored = true;
+      this.anchors++;
       return;
     }
     const s0 = m.pos.slice();
@@ -92,7 +102,10 @@ export class MovementShadow {
       const got = this._spend(dt);
       if (got > 0) m.update(got, inputOf(forward, strafe, bits), yaw, pitch);
     }
-    if (!this._nearMover([s0, b.pos])) this._note(aheadBy(s0, m.pos, b.pos), nowMs, b.pos);
+    if (!this._nearMover([s0, b.pos])) {
+      this.judged++;
+      this._note(aheadBy(s0, m.pos, b.pos), nowMs, b.pos);
+    }
     place(m, b.pos);
   }
 
