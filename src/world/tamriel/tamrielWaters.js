@@ -963,7 +963,8 @@ function onPath(paths, x, y, span) {
 /** Does a channel or a lake the landforms carve reach Bay pixel (px, py)? A settlement's carve asks no point of one that does not. */
 export function carvedWatersOn(px, py) {
   if (bayEdgeDistance(px, py) <= SEAM_PX + BLEND_PX) return false;
-  const law = tamrielWaters(), k = px * 65536 + py;
+  const law = tamrielWaters(),
+    k = px * 65536 + py;
   return !!law && (law.index.has(k) || law.lakeIndex.has(k));
 }
 /** Is a Bay point in a channel or a lake the landforms carve (the paint's own water, the trace's left out)? Never on the
