@@ -122,8 +122,8 @@
   {
     "name": "AUDIT-WATER-NEXT-H2-swell-on-uncarved-ground",
     "file": "src/render/waterSurface.js",
-    "old": "  float grow = uOpen == 1 ? 1.0 : max(smoothstep(0.0, ${SWELL_DEPTH.toFixed(3)}, aDepth.x), sea.x);",
-    "new": "  float grow = uOpen == 1 ? 1.0 : max(smoothstep(0.0, ${SWELL_DEPTH.toFixed(3)}, aDepth.y), sea.x);",
+    "old": "  float heave = uOpen == 1 ? 0.0 : smoothstep(0.0, ${SWELL_DEPTH.toFixed(3)}, aDepth.x);",
+    "new": "  float heave = uOpen == 1 ? 0.0 : smoothstep(0.0, ${SWELL_DEPTH.toFixed(3)}, aDepth.y);",
     "note": "WATER-LEVEL (PIN MOVED): re-aimed by content - the swell grows with the depth over the carved ground, never the shading's.",
     "tests": [
       "test/world/terrain/audit_waternext.test.js"
@@ -351,6 +351,34 @@
     "old": "  const ring = (b0 + b1 + b2 + b3) >> 2;",
     "new": "  const ring = (b0 + b1 + b2 + b3) >> 3;",
     "tests": [
+      "test/world/terrain/audit_waternext.test.js"
+    ]
+  },
+  {
+    "name": "AUDIT-WATER-NEXT-H2-film-unshaded",
+    "file": "src/world/water/waterLevel.js",
+    "old": "  for (let i = 0; i < n; i++) if (film[i]) depths[i * 2 + 1] = NO_BED_DEPTH;",
+    "new": "",
+    "tests": [
+      "test/world/terrain/audit_waternext.test.js"
+    ]
+  },
+  {
+    "name": "AUDIT-WATER-NEXT-H2-carved-bank-shaded",
+    "file": "src/world/water/waterLevel.js",
+    "old": "      if (deep(corner) || deep(corner + 1) || deep(corner + across) || deep(corner + across + 1)) none = false;",
+    "new": "",
+    "tests": [
+      "test/world/terrain/audit_waternext.test.js"
+    ]
+  },
+  {
+    "name": "AUDIT-WATER-NEXT-H2-clip-a-film",
+    "file": "src/world/water/waterLevel.js",
+    "old": "(i) => depths[i * 2 + 1] > 0 || sea[i * 2] > 0",
+    "new": "(i) => depths[i * 2 + 1] > 0",
+    "tests": [
+      "test/world/water/watershore.test.js",
       "test/world/terrain/audit_waternext.test.js"
     ]
   }

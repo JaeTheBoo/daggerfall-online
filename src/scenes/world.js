@@ -72,7 +72,7 @@ import { modSetting, modSettingsOf, modSettingsGeneration, MOD_SETTINGS, latchMo
 import { hasPortFor, hasPort, setSeatHarbours, PORT_LOCATION_IDS } from '../systems/travel/travelPorts.js';   // AUDIT-RR2 G22: Travel Options' port list for RR's ship gate; SEAT2b part two: a members' Harbour among them (hasPortFor)
 import { WoodsFile, MAP_WIDTH, MAP_HEIGHT } from '../formats/woodsFile.js';
 import { buildTerrainIndices, isOutdoorWaterTile, TERRAIN_TILE_DIM, surfaceHeightAt, surfaceNormalAt, terrainSampleHeightAt, walkGroundAt } from '../world/terrain/terrainSurface.js';   // GRASS-LIT2: the ground's normal under a blade; SNOWFALL1: and a pixel's that keeps none; FLORA-GROUND: the ground's one law
-import { waterUniforms, waterSwitchOn } from '../render/waterSurface.js';   // The enhanced water surface; WATER-LEVEL: its sheet stands at its level (world/water/waterLevel.js), carved with the bed
+import { waterUniforms, waterSwitchOn, WATER_LIFT } from '../render/waterSurface.js';   // The enhanced water surface; WATER-LEVEL: its sheet stands at its level (world/water/waterLevel.js), carved with the bed
 import { createRipples, createRippleStir, RIPPLE_SPAN, RIPPLE_CELLS, BOAT_STIR, BOAT_WAKE_SPEED } from '../world/water/waterRipples.js';   // WATER-NEXT 4: the rings and wakes
 import { waterCorners, WATER_DRAW_MASK_TABLE } from '../world/water/waterCorners.js';   // GRASS-WET1: the one table that says which of a tile's corners stand in water - the DRAW's, because a blade in a puddle is a picture, not a physics
 import { windowEmissionRGB } from '../render/windowEmission.js';
@@ -5256,7 +5256,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     // WATER-NEXT 2: from above, the sea is the water's own - the swell, the depth to the floor the mod carved, the
     // look through it - drawn by the water program over the mod's own sheets; from under it, the mod's underside
     if (waterOn && !f.underwater && _waterU) {
-      renderer.drawSeaSurfaces(_dwSurfaceList, deepWaters.oceanLocalY + SURFACE_RENDER_Y_OFFSET, _waterU, f.look.topColor, snowCover.arrayOf(seaGroundArchive()));   // its rgb read in place
+      renderer.drawSeaSurfaces(_dwSurfaceList, deepWaters.oceanLocalY + WATER_LIFT, _waterU, f.look.topColor, snowCover.arrayOf(seaGroundArchive()));   // at the terrain's sheets' height, so their seams meet
       return;
     }
     dwRender.drawSurfaces(_dwSurfaceList, { ...f.look, underwater: f.underwater, liftY: deepWaters.oceanLocalY + SURFACE_RENDER_Y_OFFSET, surfaceScroll: surfaceScrollAt(nowMs / 1000), surfaceTexture: _dwSurfaceTex });

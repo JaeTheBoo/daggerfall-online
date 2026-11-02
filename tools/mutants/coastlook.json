@@ -101,8 +101,8 @@
   {
     "name": "COAST-LOOK-js-cut-wander-unscaled",
     "file": "src/world/terrain/groundEdge.js",
-    "old": "  if (!shareAt && lin + COAST_CUT_WANDER * groundEdgeWander(x, y) > COAST_CUT.line) return { cut: true, from: null };",
-    "new": "  if (!shareAt && lin + groundEdgeWander(x, y) > COAST_CUT.line) return { cut: true, from: null };",
+    "old": "  if (!waterAt && lin + COAST_CUT_WANDER * groundEdgeWander(x, y) > COAST_CUT.line) return { cut: true, from: null };",
+    "new": "  if (!waterAt && lin + groundEdgeWander(x, y) > COAST_CUT.line) return { cut: true, from: null };",
     "tests": [
       "test/render/coastlook.test.js"
     ]
@@ -128,8 +128,8 @@
   {
     "name": "COAST-LOOK-glsl-bilinear-corner",
     "file": "src/render/groundEdgeGlsl.js",
-    "old": "    : mix(mix(float(m & 1u), float((m >> 1u) & 1u), f.x), mix(float((m >> 2u) & 1u), float((m >> 3u) & 1u), f.x), f.y);\n  s = smoothstep(",
-    "new": "    : mix(mix(float(m & 1u), float((m >> 2u) & 1u), f.x), mix(float((m >> 1u) & 1u), float((m >> 3u) & 1u), f.x), f.y);\n  s = smoothstep(",
+    "old": "    : mix(mix(float(m & 1u), float((m >> 1u) & 1u), f.x), mix(float((m >> 2u) & 1u), float((m >> 3u) & 1u), f.x), f.y);",
+    "new": "    : mix(mix(float(m & 1u), float((m >> 2u) & 1u), f.x), mix(float((m >> 1u) & 1u), float((m >> 3u) & 1u), f.x), f.y);",
     "tests": [
       "test/render/coastlook.test.js"
     ]
@@ -388,10 +388,10 @@
     ]
   },
   {
-    "name": "COAST-LOOK-share-js-unread",
+    "name": "COAST-LOOK-water-js-unread",
     "file": "src/world/terrain/groundEdge.js",
-    "old": "  if (shareAt && shareAt(x, y) + COAST_CUT_WANDER * groundEdgeWander(x, y) > COAST_CUT.share)",
-    "new": "  if (false && shareAt && shareAt(x, y) + COAST_CUT_WANDER * groundEdgeWander(x, y) > COAST_CUT.share)",
+    "old": "  if (waterAt && sea + COAST_CUT_WANDER * groundEdgeWander(x, y) < COAST_CUT.deep && rise < COAST_CUT.calm)",
+    "new": "  if (false && waterAt && sea + COAST_CUT_WANDER * groundEdgeWander(x, y) < COAST_CUT.deep && rise < COAST_CUT.calm)",
     "tests": [
       "test/render/coastlook.test.js",
       "test/world/water/watershore.test.js"
@@ -400,8 +400,8 @@
   {
     "name": "COAST-LOOK-share-glsl-unread",
     "file": "src/render/groundEdgeGlsl.js",
-    "old": "  bool byShare = uShoreOn == 1;",
-    "new": "  bool byShare = false;",
+    "old": "  bool byShare = uShoreOn == 1;   // with the water's fields the line is where the sea stands whole and deep",
+    "new": "  bool byShare = false;   // with the water's fields the line is where the sea stands whole and deep",
     "tests": [
       "test/render/coastlook.test.js"
     ]
@@ -418,8 +418,8 @@
   {
     "name": "COAST-LOOK-far-place-glsl",
     "file": "src/render/groundEdgeGlsl.js",
-    "old": "\n  if (far) l = fract(p);",
-    "new": "",
+    "old": "  if (far) l = fract(p);\n  tileUV = l; tuv = ROT[t] * l + TRANS[t]; gx = ROT[t] * dux; gy = ROT[t] * duy;",
+    "new": "  tileUV = l; tuv = ROT[t] * l + TRANS[t]; gx = ROT[t] * dux; gy = ROT[t] * duy;",
     "tests": [
       "test/render/coastlook.test.js"
     ]
@@ -434,10 +434,28 @@
     ]
   },
   {
-    "name": "COAST-LOOK-share-shallow",
+    "name": "COAST-LOOK-deep-shallow",
     "file": "src/world/terrain/groundEdge.js",
-    "old": "  share: 0.75,",
-    "new": "  share: 0.55,",
+    "old": "  deep: -0.7,",
+    "new": "  deep: -0.2,",
+    "tests": [
+      "test/render/coastlook.test.js"
+    ]
+  },
+  {
+    "name": "COAST-LOOK-rise-js-unread",
+    "file": "src/world/terrain/groundEdge.js",
+    "old": " < COAST_CUT.deep && rise < COAST_CUT.calm)",
+    "new": " < COAST_CUT.deep)",
+    "tests": [
+      "test/render/coastlook.test.js"
+    ]
+  },
+  {
+    "name": "COAST-LOOK-rise-glsl-unread",
+    "file": "src/render/groundEdgeGlsl.js",
+    "old": "  if (byShare && sea.x + ${f(COAST_CUT_WANDER)} * geWander(p) < ${f(COAST_CUT.deep)} && sea.y < ${f(COAST_CUT.calm)}) return true;",
+    "new": "  if (byShare && sea.x + ${f(COAST_CUT_WANDER)} * geWander(p) < ${f(COAST_CUT.deep)}) return true;",
     "tests": [
       "test/render/coastlook.test.js"
     ]

@@ -3,7 +3,14 @@
 // world/terrain/groundEdge.js's GLSL twin, term for term (its table, its dials, ROAD-LOOK's lattice noise), for both
 // terrain programs, the water's sheet and the silt; test/render/coastlook.test.js runs it through test/glsl.mjs against
 // the JS. `uGroundEdge` is the switch (renderer.js `coastEdges`): 0 draws every tile as DFU does.
-import { GROUND_EDGE, COAST_CUT, COAST_CUT_WANDER, GROUND_KIND, packGroundKinds } from '../world/terrain/groundEdge.js';
+import {
+  GROUND_EDGE,
+  COAST_CUT,
+  COAST_CUT_WANDER,
+  GROUND_KIND,
+  packGroundKinds,
+  RISE_MAX,
+} from '../world/terrain/groundEdge.js';
 import { CLIP_SENTINEL } from '../world/terrain/terrainSurface.js';
 import { pageParam } from '../systems/pageQuery.js'; // the kill door
 import { isEnhanced } from '../systems/uiSkin.js'; // the skin
@@ -36,12 +43,15 @@ highp uint geEntry(highp uint d) { return (GE_KINDS[int(d >> 1u)] >> ((d & 1u) *
 
 /** The ground's read of its water's smoothed fields (world/water/waterLevel.js shoreMap; renderer.js
  *  drawTerrain binds them) - `shoreWet(p)` at a tile coordinate, 1 wet, 0 dry: the silt's line and a shore's kinds';
- *  `shoreOpen(p)` the clip's smoothed share, the coast's cut. */
+ *  `shoreSea(p)` the water's cut and the bank's rise, the coast's cut. */
 export function shoreGlsl() {
   return `uniform sampler2D uShore;
 uniform int uShoreOn;       // 1 where this ground's water has its fields
 float shoreWet(vec2 p) { return 1.0 - textureLod(uShore, (2.0 * p + 0.5) / vec2(textureSize(uShore, 0)), 0.0).g; }
-float shoreOpen(vec2 p) { return textureLod(uShore, (2.0 * p + 0.5) / vec2(textureSize(uShore, 0)), 0.0).b; }`;
+vec2 shoreSea(vec2 p) {
+  vec4 s = textureLod(uShore, (2.0 * p + 0.5) / vec2(textureSize(uShore, 0)), 0.0);
+  return vec2(s.r * 2.0 - 1.0, s.a * ${f(RISE_MAX)});
+}`;
 }
 
 /** The terrain programs' chunk, after ROAD-LOOK's (its noise, `reCell`, the program's ROT and TRANS), `decode` the lane's
@@ -75,8 +85,9 @@ bool coastCut(vec2 p, inout uint data, inout int layer, inout int t, inout vec2 
   highp ivec2 cb = c + ivec2(sg.x, 0), cc = c + ivec2(0, sg.y), cd = c + sg;
   highp uint db = reCell(cb), dc = reCell(cc), dd = reCell(cd);
   bool kb = db == ${CLIP_SENTINEL}u, kc = dc == ${CLIP_SENTINEL}u, kd = dd == ${CLIP_SENTINEL}u;
-  bool byShare = uShoreOn == 1;   // with the water's fields the line is the clip's smoothed share's
-  if (byShare && shoreOpen(p) + ${f(COAST_CUT_WANDER)} * geWander(p) > ${f(COAST_CUT.share)}) return true;
+  bool byShare = uShoreOn == 1;   // with the water's fields the line is where the sea stands whole and deep
+  vec2 sea = byShare ? shoreSea(p) : vec2(1.0, 0.0);
+  if (byShare && sea.x + ${f(COAST_CUT_WANDER)} * geWander(p) < ${f(COAST_CUT.deep)} && sea.y < ${f(COAST_CUT.calm)}) return true;
   if (!byShare && kb && kc && kd) return true;
   // the dual square about the nearest tile corner k: s runs 0..1 from the cells' centres west and south of it
   vec2 k = floor(p + 0.5);
@@ -90,7 +101,7 @@ bool coastCut(vec2 p, inout uint data, inout int layer, inout int t, inout vec2 
   highp ivec2 n = cd; highp uint dn = dd;
   if (u <= v) { if (!kb) { n = cb; dn = db; } else if (!kc) { n = cc; dn = dc; } }
   else { if (!kc) { n = cc; dn = dc; } else if (!kb) { n = cb; dn = db; } }
-  bool far = kb && kc && kd;   // all three clipped (only the share's line keeps one): the nearest kept cell two out
+  bool far = kb && kc && kd;   // all three clipped (only the water's line keeps one): the nearest kept cell two out
   if (far) {
     float best = 1e9;
     for (int dy = -2; dy <= 2; dy++) for (int dx = -2; dx <= 2; dx++) {

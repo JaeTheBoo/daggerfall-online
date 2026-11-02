@@ -27,14 +27,17 @@ town's ponds and moats by the RMB's ground tiles. The terrain pass draws it opaq
   Its distance to the bank (a 3-4 chamfer) sets its depth, a smoothstep to `BED_DEPTH` (4) over `BED_RAMP` (19.2). The
   ground is carved only past one cell from the bank (`SHELF_CHAMFER`), to min(ground, level - carve): never raised, and
   World 2.0's deeper floors are left alone. The bed is drawn only; `heightAt` and the feet read the uncarved samples.
+  Water with no bed under it (no vertex deeper than its ground, none by the clip) shades at `NO_BED_DEPTH` (1.2), a
+  pond's tint rather than a film of foam.
 - **The bed's face** (`src/render/waterBedGlsl.js`). Under the enhanced water a ground water texel takes the climate's
   dirt darkened to silt, on the sheet's own smoothed line (below): a dry tile the line calls wet is silted, a whole water
   tile's art is silt whole, and a shore transition's two kinds meet on the same line (`groundEdgeGlsl.js` `shoreGlsl`).
   A shore record's painted water outside the sheet goes under the silt too, and the fringe beyond is wet mud
   (`src/world/puddleMask.js` `shoreWaterColours`, `SHORE_DRY_RATIO`).
 - **The swell.** Three wave trains about the wind, at deep water's speed, their height the wind's from `SWELL_CALM`
-  (0.05) to `SWELL_GALE` (0.34), faded over the bank. `swellAt` is the same sum on the CPU. The open sea takes the swell
-  as slope only.
+  (0.05) to `SWELL_GALE` (0.34). The heave grows with the depth over the ground alone, so a trough never dips under
+  it; the slope grows over Deep Waters' clip too. Over the clip, where the ground is uncarved at the sea and the cap
+  keeps some of it, and on the mod's open sea, the swell is slope only. `swellAt` is the same sum on the CPU.
 - **The body.** Beer-Lambert absorption (`WATER_ABSORB` 0.55, 0.30, 0.22 a unit), replaced by the water's own colour
   (the climate's water texel's mean) lit by the ground's light. On the lighting lane the frame's colour and depth are
   copied once a frame before the first water draw (`AirPass.snapshotUnderWater`), so the water refracts what lies under
@@ -43,8 +46,9 @@ town's ponds and moats by the RMB's ground tiles. The terrain pass draws it opaq
 - **The shore is a curve, never a tile's edge.** Where the plane runs on over ground no higher than it, a cut field from
   the votes ends it, with the coast's wander. The field is smoothed (`shoreMap`): laid on a lattice of half tiles,
   blurred by `SHORE_SIGMA` (0.6 tile) and held within `SHORE_HOLD` (0.7) of itself, so a stream or a pool a tile wide
-  keeps its heart. A near sheet carries its fields as an RGBA8 texture read bilinear (`WATER_SHORE_UNIT`): the cut, the
-  bed's own water, the clip's share spread a tile (`OPEN_SIGMA`), and the bank's rise.
+  keeps its heart. A tile's own centre is its own: a dry tile the plane runs on over (a causeway) stays dry there, a
+  clipped tile stays sea. A near sheet carries its fields as an RGBA8 texture read bilinear (`WATER_SHORE_UNIT`): the
+  cut, the bed's own water, the clip's share spread a tile (`OPEN_SIGMA`), and the bank's rise.
 - **A bank is rounded.** Where a plane meets rising ground the depth test would cut the sheet on the ground's own
   triangles, kinked on their diagonal. The bank's rise - how far the drawn ground stands over the plane, smoothed by
   `RISE_SIGMA` (0.35 tile) - fades the water out over `RISE_FADE` (0.025 to 0.065), short of `WATER_LIFT`, so it ends
@@ -58,19 +62,21 @@ town's ponds and moats by the RMB's ground tiles. The terrain pass draws it opaq
   whole. With the frame's copy it reads the mod's floor through the water as the mod's own sheet does; without one it
   stands at the open sea's depth (`OPEN_PATH`), faded in by the clip's smoothed share. The water at the sea's level
   wears the mod's Top Color, as Iliac Puddle No More's own sheets and the far ring's sea do. Those sheets are drawn by
-  the same program from above where no near sheet stands (a hidden pure-ocean pixel); from under the sea, the mod's
-  underside, and the near sheet over the clip stands down.
+  the same program from above where no near sheet stands (a hidden pure-ocean pixel), at the near sheets' height
+  (`WATER_LIFT` over the sea), so their seams meet; from under the sea, the mod's underside, and the near sheet over the
+  clip stands down.
 - **The cap's coast is a curve** (`COAST_EDGE`). By the clip, at the sea's level, the sea ends where the clip's
-  smoothed share stands at a half, not on the votes. The ground the cap cuts follows the same share, deeper
-  (`COAST_CUT.share`), so the sea stands full over it and the drop to the mod's floor is a curve too. A tile the cap
-  kept in a notch goes under the sea; a kept point with no kept tile beside it wears the nearest two out.
+  smoothed share stands at a half, not on the votes. The ground the cap cuts is cut where that sea stands whole and deep
+  (`COAST_CUT.deep`, and no bank's rise fading it), so the drop to the mod's floor is a curve too, and a strait a tile
+  wide is sea down its middle. A tile the cap kept keeps its dry centre; a kept point with no kept tile beside it wears
+  the nearest two out.
 - **The horizon.** One haze law for every surface past the streamed grid's fog (`src/render/horizonHaze.js`
   `HORIZON_HAZE_GLSL`): the world fog's ramp capped at the far ring's hold. The streamed sea holds it too, and the far
   ring's sea shares the water's own look (`SEA_LOOK_GLSL`), so the sea runs on continuously to the horizon. Ring cells
   inside the streamed rect fill the sea past the world's far plane, only those the eye can see.
 - **The coast** (`src/world/terrain/groundEdge.js`, `src/render/groundEdgeGlsl.js`). A transition tile draws its two
   kinds' base records at a share moved by a three-octave wander, so shores have no straight tile edges; Deep Waters' sea
-  is cut on a wandering line instead of whole tiles, on the clip's smoothed share where the sheet stands.
+  is cut on a wandering line instead of whole tiles, on the water's own line where the sheet stands.
   `?coastedges=off` restores the tile edges.
 - **Town puddles are dry** (`src/world/puddleDry.js`). A one-tile patch of water, or one made only of shallow-water art,
   takes the ground its dry neighbours stand on. It runs where a block is served (`src/formats/blocksFile.js`
@@ -124,13 +130,15 @@ sheet's sea, and its coast is the clip's smoothed share, not the clip's tiles.
 - World 2.0's water is drawn at its surface, but the feet and the swim still stand on its bed: moving them is a change to
   play.
 - On the far ring (stride 4) a river or pond narrower than a cell gets no sheet and shows as silt.
-- On a rising bank the water ends a fraction of a tile short of where the plane meets the ground, so a thin rim of wet
-  ground shows; a stream a tile wide reads a little narrower than its tiles.
+- On a rising bank the water ends short of where the plane meets the ground - about half a tile measured on a model
+  bank - and its edge is no rounder than the ground's triangles where the ground is uneven. Rounding it properly wants
+  the drawn ground smoothed at a law's waterline, which parts the drawn ground from the walked one (`heightAt`): the
+  owner's call. A stream a tile wide reads a little narrower than its tiles.
 - A shore's smoothing holds each pixel's own edge, so a shore crossing a seam can step a fraction of a tile there.
 - The far ring (stride 4) keeps its vertices' cut: its shores are a cell's polyline, seen only far off.
 - With the mod's Spawn Surfaces off, the near sheet still covers the clip.
 - By the cap's clip the drawn sea ends on the clip's smoothed share: a sliver of land the cap kept at the sea's height
-  can lie under the water's edge, and a clipped tile poking into the land can show as sand. The swim keeps the mod's
-  line.
+  can lie under the water's edge, and the corner of a clipped tile poking into the land can show as sand. The swim keeps
+  the mod's line.
 - The lane's terrain program reads sixteen samplers with the shore's, the least every WebGL2 offers.
 - The cost on a real GPU is not measured here.

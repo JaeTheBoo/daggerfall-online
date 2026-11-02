@@ -8,7 +8,7 @@
 // test/render/coastlook.test.js holds the two together.
 import { createLookupTable } from './terrainTiles.js';
 import { convertTile } from './terrainSurface.js';
-import { SHORE_FAMILIES } from '../water/waterCorners.js';
+import { SHORE_FAMILIES, RISE_FADE, RISE_MAX } from '../water/waterCorners.js';
 import { roadEdgeNoise } from '../road/roadEdge.js'; // the lattice noise, its one home (ROAD-LOOK)
 
 /** The ground's kinds, a corner's tileData (terrainTiles.js generateTileData), each its base record (a pure tile's). */
@@ -134,19 +134,23 @@ export const COAST_CUT = Object.freeze({
   line: 0.875,
   /** the wander's widest move of the line, either way */
   reach: 0.12,
-  /** with the enhanced water's fields, the clip's smoothed share past which a point is cut: deeper than the share the
-   *  sea's own edge rides (world/water/waterLevel.js COAST_EDGE), so the cut ground is always under full water */
-  share: 0.75,
+  /** with the enhanced water's fields, the water's cut under which a point is cut - past full water, where the bank's
+   *  rise fades none of it, so the cut ground is always under the whole sea */
+  deep: -0.7,
+  /** and the bank's rise under which it may be: where the water's fade begins (RISE_FADE) */
+  calm: RISE_FADE[0],
 });
+/** The most of a bank's rise the water's fields hold (waterCorners.js), for the ground's program. */
+export { RISE_MAX };
 /** The ground's wander (+-(GROUND_EDGE_REACH - soft) at its widest) carried as +-reach. */
 export const COAST_CUT_WANDER = COAST_CUT.reach / (GROUND_EDGE_REACH - GROUND_EDGE.soft);
 
 /** The cut at a pixel-local point: `{ cut, from }` - `from` the kept cell a kept point of a clipped cell draws.
- *  `cutAt(cx, cy)` whether a cell is clipped (the caller clamps to its tilemap); `shareAt(x, y)`, where the water's
- *  fields stand, the clip's smoothed share, which then draws the line.
+ *  `cutAt(cx, cy)` whether a cell is clipped (the caller clamps to its tilemap); `waterAt(x, y)`, where the water's
+ *  fields stand, its cut (-1 wet .. 1 dry) and the bank's rise, units, which then draw the line.
  *  @param {(cx: number, cy: number) => boolean} cutAt @param {number} x @param {number} y
- *  @param {((x: number, y: number) => number) | null} [shareAt] */
-export function coastCutAt(cutAt, x, y, shareAt = null) {
+ *  @param {((x: number, y: number) => number[]) | null} [waterAt] */
+export function coastCutAt(cutAt, x, y, waterAt = null) {
   const D = 128,
     cx = Math.min(D - 1, Math.max(0, Math.floor(x))),
     cy = Math.min(D - 1, Math.max(0, Math.floor(y)));
@@ -161,9 +165,10 @@ export function coastCutAt(cutAt, x, y, shareAt = null) {
   const kb = cutAt(cb[0], cb[1]),
     kc = cutAt(cc[0], cc[1]),
     kd = cutAt(cd[0], cd[1]);
-  if (shareAt && shareAt(x, y) + COAST_CUT_WANDER * groundEdgeWander(x, y) > COAST_CUT.share)
+  const [sea, rise] = waterAt ? waterAt(x, y) : [1, 0];
+  if (waterAt && sea + COAST_CUT_WANDER * groundEdgeWander(x, y) < COAST_CUT.deep && rise < COAST_CUT.calm)
     return { cut: true, from: null };
-  if (!shareAt && kb && kc && kd) return { cut: true, from: null };
+  if (!waterAt && kb && kc && kd) return { cut: true, from: null };
   const kx = Math.floor(x + 0.5),
     ky = Math.floor(y + 0.5),
     s0 = x - (kx - 0.5),
@@ -175,7 +180,7 @@ export function coastCutAt(cutAt, x, y, shareAt = null) {
     (kb ? wx(cb[0]) * wy(cb[1]) : 0) +
     (kc ? wx(cc[0]) * wy(cc[1]) : 0) +
     (kd ? wx(cd[0]) * wy(cd[1]) : 0);
-  if (!shareAt && lin + COAST_CUT_WANDER * groundEdgeWander(x, y) > COAST_CUT.line) return { cut: true, from: null };
+  if (!waterAt && lin + COAST_CUT_WANDER * groundEdgeWander(x, y) > COAST_CUT.line) return { cut: true, from: null };
   // kept: the nearest kept cell across this corner - its x or y neighbour (the nearer edge first), else the diagonal
   const u = Math.min(fx, 1 - fx),
     v = Math.min(fy, 1 - fy);
@@ -193,7 +198,7 @@ export function coastCutAt(cutAt, x, y, shareAt = null) {
   return kd ? keptFar(cutAt, x, y, cx, cy) : { cut: false, from: /** @type {[number, number]} */ (cd) };
 }
 
-/** A kept point whose three cells across its corner are clipped (only the share's line keeps one): the nearest kept
+/** A kept point whose three cells across its corner are clipped (only the water's line keeps one): the nearest kept
  *  cell two out draws it, `far` - none, and it is cut. */
 function keptFar(cutAt, x, y, tileX, tileY) {
   let best = Infinity,

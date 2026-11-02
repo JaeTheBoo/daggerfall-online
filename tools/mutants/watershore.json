@@ -137,8 +137,8 @@
   {
     "name": "WS-clip-swell-dropped",
     "file": "src/render/waterSurface.js",
-    "old": "  float grow = uOpen == 1 ? 1.0 : max(smoothstep(0.0, ${SWELL_DEPTH.toFixed(3)}, aDepth.x), sea.x);",
-    "new": "  float grow = uOpen == 1 ? 1.0 : max(smoothstep(0.0, ${SWELL_DEPTH.toFixed(3)}, aDepth.x), 0.0);",
+    "old": "  float grow = uOpen == 1 ? 1.0 : max(heave, sea.x);",
+    "new": "  float grow = uOpen == 1 ? 1.0 : max(heave, 0.0);",
     "tests": [
       "test/world/water/watershore.test.js"
     ]
@@ -155,8 +155,8 @@
   {
     "name": "WS-kinds-field-unread",
     "file": "src/render/groundEdgeGlsl.js",
-    "old": "float c = uShoreOn == 1 && a == ",
-    "new": "float c = uShoreOn == 2 && a == ",
+    "old": "  float c = uShoreOn == 1 && a == ${GROUND_KIND.water}u ? 1.0 - shoreWet(p)   // a shore's land on its water's line",
+    "new": "  float c = uShoreOn == 2 && a == ${GROUND_KIND.water}u ? 1.0 - shoreWet(p)   // a shore's land on its water's line",
     "tests": [
       "test/world/water/watershore.test.js"
     ]
@@ -281,8 +281,8 @@
   {
     "name": "WS-coast-silt-kept",
     "file": "src/world/water/waterLevel.js",
-    "old": "      data[k * 4 + 1] = toByte(wetField[k] + (1 - wetField[k]) * coast);",
-    "new": "      data[k * 4 + 1] = toByte(wetField[k]);",
+    "old": "      data[k * 4 + 1] = toByte(own > 0 ? 1 : wetField[k] + (1 - wetField[k]) * coast);",
+    "new": "      data[k * 4 + 1] = toByte(own > 0 ? 1 : wetField[k]);",
     "tests": [
       "test/world/water/watershore.test.js"
     ]
@@ -310,6 +310,69 @@
     "file": "src/render/waterSurface.js",
     "old": "uSceneOn == 1 ? 0.0 : open) + 0.02) / slant;",
     "new": "open) + 0.02) / slant;",
+    "tests": [
+      "test/world/water/watershore.test.js"
+    ]
+  },
+  {
+    "name": "WS-heave-over-the-clip",
+    "file": "src/render/waterSurface.js",
+    "old": "  float heave = uOpen == 1 ? 0.0 : smoothstep(0.0, ${SWELL_DEPTH.toFixed(3)}, aDepth.x);",
+    "new": "  float heave = uOpen == 1 ? 0.0 : smoothstep(0.0, ${SWELL_DEPTH.toFixed(3)}, aDepth.x) + aSea.x;",
+    "tests": [
+      "test/world/water/watershore.test.js"
+    ]
+  },
+  {
+    "name": "WS-open-sea-heaved",
+    "file": "src/render/waterSurface.js",
+    "old": "  float heave = uOpen == 1 ? 0.0 : smoothstep(0.0, ${SWELL_DEPTH.toFixed(3)}, aDepth.x);",
+    "new": "  float heave = uOpen == 1 ? 1.0 : smoothstep(0.0, ${SWELL_DEPTH.toFixed(3)}, aDepth.x);",
+    "tests": [
+      "test/world/water/watershore.test.js"
+    ]
+  },
+  {
+    "name": "WS-open-sea-old-height",
+    "file": "src/scenes/world.js",
+    "old": "renderer.drawSeaSurfaces(_dwSurfaceList, deepWaters.oceanLocalY + WATER_LIFT,",
+    "new": "renderer.drawSeaSurfaces(_dwSurfaceList, deepWaters.oceanLocalY + SURFACE_RENDER_Y_OFFSET,",
+    "tests": [
+      "test/world/water/watershore.test.js"
+    ]
+  },
+  {
+    "name": "WS-dry-heart-unheld",
+    "file": "src/world/water/waterLevel.js",
+    "old": ": bits === 0 && under(near)",
+    "new": ": bits === 99 && under(near)",
+    "tests": [
+      "test/world/water/watershore.test.js"
+    ]
+  },
+  {
+    "name": "WS-clip-heart-unheld",
+    "file": "src/world/water/waterLevel.js",
+    "old": "          tile === CLIP_SENTINEL\n            ? -1",
+    "new": "          tile === CLIP_SENTINEL\n            ? 0",
+    "tests": [
+      "test/world/water/watershore.test.js"
+    ]
+  },
+  {
+    "name": "WS-heart-on-a-rising-bank",
+    "file": "src/world/water/waterLevel.js",
+    "old": ": bits === 0 && under(near) && under(near + 1) && under(near + gx) && under(far)",
+    "new": ": bits === 0",
+    "tests": [
+      "test/world/water/watershore.test.js"
+    ]
+  },
+  {
+    "name": "WS-silt-heart-unheld",
+    "file": "src/world/water/waterLevel.js",
+    "old": "toByte(own > 0 ? 1 : wetField[k]",
+    "new": "toByte(own > 2 ? 1 : wetField[k]",
     "tests": [
       "test/world/water/watershore.test.js"
     ]

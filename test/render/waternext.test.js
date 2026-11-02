@@ -47,11 +47,11 @@ test('WATER-NEXT 2 the GLSL is the JS: SWELL_GLSL carries each train\'s wavenumb
   assert.ok(WATER_SURFACE_VS.includes(SWELL_GLSL) && waterSurfaceFs('', '').includes(SWELL_GLSL), 'one field: the lift and the slope');
 });
 
-test('WATER-NEXT 2 the sheet: lifted by the swell, which dies over the bank (none on a bed shallower than nothing), whole on the open sea; its depth rides the swell (mutants: the swell on the bank; the open sea still)', () => {
+test('WATER-NEXT 2 the sheet: lifted by the swell, which dies over the bank (none on a bed shallower than nothing); the open sea\'s slope whole, its heave none (test/world/water/watershore.test.js runs the program); its depth rides the swell (mutants: the swell on the bank)', () => {
   // trough never dips under it - BANK-FLUSH's shelf stands at the level, AUDIT WATER-NEXT H2's uncarved water has none;
   // the heave fades with the eye's distance (G8); the depths ride it, the plane's over the ground and the shading's
-  assert.match(WATER_SURFACE_VS, /float grow = uOpen == 1 \? 1\.0 : max\(smoothstep\(0\.0, 2\.500, aDepth\.x\), sea\.x\);/);
-  assert.match(WATER_SURFACE_VS, /vec3 sw = swellAt\(world\.xz, uTime, uWindDir, uSwell \* grow\);/);
+  assert.match(WATER_SURFACE_VS, /float heave = uOpen == 1 \? 0\.0 : smoothstep\(0\.0, 2\.500, aDepth\.x\);\n\s*float grow = uOpen == 1 \? 1\.0 : max\(heave, sea\.x\);/);
+  assert.match(WATER_SURFACE_VS, /vec3 sw = swellAt\(world\.xz, uTime, uWindDir, uSwell \* heave\);/);
   assert.match(WATER_SURFACE_VS, /float lift = sw\.x \* \(1\.0 - smoothstep\(300\.0, 600\.0, length\(world\.xz - uCamPos\.xz\)\)\);\s*\n\s*world\.y \+= lift;/);
   assert.match(WATER_SURFACE_VS, /vDepth = vec2\(aDepth\.x \+ uLift \+ lift, max\(aDepth\.y \+ lift, 0\.0\)\);/);
 });

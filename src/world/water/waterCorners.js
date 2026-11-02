@@ -170,6 +170,9 @@ export const WATER_DRAW_MASK_TABLE = buildWaterMaskTable(true);
 /** The most of a bank's rise a sheet's texel holds, units (world/water/waterLevel.js writes it, the water's
  *  program reads it) - here, a leaf both already reach. */
 export const RISE_MAX = 0.5;
+/** The bank's rise over which the sheet fades out, units - done short of WATER_LIFT, so the water ends on that smoothed
+ *  curve before the ground's own triangles cut it; the ground the cap cuts stays short of it. */
+export const RISE_FADE = Object.freeze([0.025, 0.065]);
 
 /** The table packed eight nibbles to a uint, as the shader's
  *  `uvec4 uWaterMask[8]` takes it: entry i is word i >> 3, nibble i & 7. */

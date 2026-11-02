@@ -49,8 +49,8 @@
   {
     "name": "BANKFLUSH-swell-on-the-shelf",
     "file": "src/render/waterSurface.js",
-    "old": "  float grow = uOpen == 1 ? 1.0 : max(smoothstep(0.0, ${SWELL_DEPTH.toFixed(3)}, aDepth.x), sea.x);",
-    "new": "  float grow = uOpen == 1 ? 1.0 : max(smoothstep(-1.0, ${SWELL_DEPTH.toFixed(3)}, aDepth.x), sea.x);",
+    "old": "  float heave = uOpen == 1 ? 0.0 : smoothstep(0.0, ${SWELL_DEPTH.toFixed(3)}, aDepth.x);",
+    "new": "  float heave = uOpen == 1 ? 0.0 : smoothstep(-1.0, ${SWELL_DEPTH.toFixed(3)}, aDepth.x);",
     "note": "WATER-LEVEL (PIN MOVED): re-aimed by content - the shelf stands at the level: no swell over it.",
     "tests": [
       "test/world/water/bankflush.test.js"

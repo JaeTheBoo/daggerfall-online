@@ -186,6 +186,10 @@ export function waterSheet({
     return stride === 1 ? Math.min(mean, 1 - 2 * corners(bitsOf(bytes[z * tileDim + x], table))) : mean;
   };
   const indices = new Uint32Array(quads.length * 12);
+  // Water with no bed under it - no vertex deeper than its ground, none by the clip - shades at NO_BED_DEPTH: a film
+  // of shallows would read as foam lace from bank to bank
+  const film = filmOf(quads, gx, n, (i) => depths[i * 2 + 1] > 0 || sea[i * 2] > 0);
+  for (let i = 0; i < n; i++) if (film[i]) depths[i * 2 + 1] = NO_BED_DEPTH;
   quads.forEach((i0, q) => {
     const i1 = i0 + 1,
       i2 = i0 + gx,
@@ -199,7 +203,10 @@ export function waterSheet({
     positions[c * 3 + 1] = lv;
     positions[c * 3 + 2] = (grid[i0 * 3 + 2] + grid[i3 * 3 + 2]) / 2;
     depths[c * 2] = d;
-    depths[c * 2 + 1] = Math.max(d, (shade(i0) + shade(i1) + shade(i2) + shade(i3)) / 4);
+    depths[c * 2 + 1] = Math.max(
+      d,
+      (depths[i0 * 2 + 1] + depths[i1 * 2 + 1] + depths[i2 * 2 + 1] + depths[i3 * 2 + 1]) / 4,
+    );
     cuts[c] = centre(x, z);
     sea[c * 2] = clipShare(
       bytes,
@@ -238,7 +245,8 @@ export function waterSheet({
       wetMid = new Float32Array(quadCount),
       openMid = new Float32Array(quadCount),
       riseMid = new Float32Array(quadCount),
-      atSeaMid = new Float32Array(quadCount);
+      atSeaMid = new Float32Array(quadCount),
+      heart = new Int8Array(quadCount);
     for (let i = 0; i < n; i++) {
       const col = i % gx,
         row = (i - col) / gx;
@@ -248,6 +256,7 @@ export function waterSheet({
       rise[i] = Number.isFinite(level[i]) ? Math.max(0, ground[i * 3 + 1] - level[i]) : RISE_MAX;
       atSea[i] = level[i] === SEA_LEVEL_Y ? 1 : 0;
     }
+    const under = (i) => ground[i * 3 + 1] <= level[i]; // the plane runs on over this corner (NaN: no)
     for (let z = 0; z < gz - 1; z++) {
       for (let x = 0; x < gx - 1; x++) {
         const near = z * gx + x,
@@ -263,6 +272,13 @@ export function waterSheet({
         const meanLevel = (level[near] + level[near + 1] + level[near + gx] + level[far]) / 4;
         riseMid[k] = Number.isFinite(meanLevel) ? Math.max(0, centreGround(ground, near, far) - meanLevel) : RISE_MAX;
         atSeaMid[k] = (atSea[near] + atSea[near + 1] + atSea[near + gx] + atSea[far]) / 4;
+        const bits = bitsOf(tile, table);
+        heart[k] =
+          tile === CLIP_SENTINEL
+            ? -1
+            : bits === 0 && under(near) && under(near + 1) && under(near + gx) && under(far)
+              ? 1
+              : 0;
       }
     }
     const cutField = shoreMap(gx, gz, cutAt, cutMid).field,
@@ -271,19 +287,66 @@ export function waterSheet({
     const riseField = shoreMap(gx, gz, rise, riseMid, RISE_SIGMA, Infinity).field,
       seaField = shoreMap(gx, gz, atSea, atSeaMid, RISE_SIGMA, Infinity).field,
       data = new Uint8Array(openMap.field.length * 4);
+    const cols = openMap.w;
     for (let k = 0; k < openMap.field.length; k++) {
       // By the cap's clip the sea ends on the clip's smoothed share, and the ground under it keeps its own art
       const share = openMap.field[k],
         coast = seaField[k] * Math.min(1, COAST_NEAR * share),
         line = Math.max(-1, Math.min(1, (COAST_EDGE - share) * COAST_RAMP));
-      data[k * 4] = toByte(cutField[k] + (line - cutField[k]) * coast);
-      data[k * 4 + 1] = toByte(wetField[k] + (1 - wetField[k]) * coast);
+      // A tile's centre is its own however the blur pulls: a clipped channel a tile wide keeps its water, and a dry
+      // tile the plane runs on over (a causeway) its dryness; where its ground rises, the ground ends the water
+      const i = k % cols,
+        j = (k - i) / cols,
+        own = i & j & 1 ? heart[((j - 1) / 2) * (gx - 1) + (i - 1) / 2] : 0;
+      data[k * 4] = toByte(own || cutField[k] + (line - cutField[k]) * coast);
+      data[k * 4 + 1] = toByte(own > 0 ? 1 : wetField[k] + (1 - wetField[k]) * coast);
       data[k * 4 + 2] = Math.round(openMap.field[k] * 255);
       data[k * 4 + 3] = Math.round(Math.min(1, riseField[k] / RISE_MAX) * 255);
     }
     shore = { w: openMap.w, h: openMap.h, data };
   }
   return { positions, depths, cut: cuts, sea, shore, indices };
+}
+
+/** The shading's depth of water no bed lies under (a pond or a stream a tile wide on ground never carved): a pond's
+ *  tint, not a film's foam. */
+export const NO_BED_DEPTH = 1.2;
+
+/** The vertices of water no bed lies under, 1 each: every quad about them is in a body (quads joined by an edge) with
+ *  no `deep` vertex. `across` the grid's row length. */
+function filmOf(quads, across, n, deep) {
+  const quadAt = new Map(quads.map((corner, quad) => [corner, quad])),
+    body = new Int32Array(quads.length).fill(-1),
+    bare = [];
+  for (let first = 0; first < quads.length; first++) {
+    if (body[first] >= 0) continue;
+    const id = bare.length,
+      stack = [first];
+    let none = true;
+    body[first] = id;
+    while (stack.length) {
+      const corner = quads[stack.pop()];
+      if (deep(corner) || deep(corner + 1) || deep(corner + across) || deep(corner + across + 1)) none = false;
+      for (const next of [corner - 1, corner + 1, corner - across, corner + across]) {
+        const found = quadAt.get(next);
+        if (found !== undefined && body[found] < 0) {
+          body[found] = id;
+          stack.push(found);
+        }
+      }
+    }
+    bare.push(none);
+  }
+  const film = new Uint8Array(n),
+    kept = new Uint8Array(n);
+  quads.forEach((corner, quad) => {
+    for (const i of [corner, corner + 1, corner + across, corner + across + 1]) {
+      if (bare[body[quad]]) film[i] = 1;
+      else kept[i] = 1;
+    }
+  });
+  for (let i = 0; i < n; i++) film[i] &= 1 - kept[i];
+  return film;
 }
 
 /** The Gaussian's spread over the fan's field, in tiles - wide enough to round a tile's step into the

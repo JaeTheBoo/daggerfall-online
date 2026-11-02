@@ -12,6 +12,7 @@ import {
 } from '../../../src/world/water/waterBed.js';
 import * as WATER_CORNERS from '../../../src/world/water/waterCorners.js';
 import { gridBed } from '../../../src/world/terrain/terrainGen.js';
+import { NO_BED_DEPTH } from '../../../src/world/water/waterLevel.js';
 import { generateTileData, assignTiles, tileDataAt, marchTile, createLookupTable, GROUND_RECORD_LIMIT } from '../../../src/world/terrain/terrainTiles.js';
 import { convertTilemap, CLIP_SENTINEL } from '../../../src/world/terrain/terrainSurface.js';
 import { WATER_DRAW_MASK_TABLE, packWaterMask } from '../../../src/world/water/waterCorners.js';
@@ -199,10 +200,11 @@ test('AUDIT WATER-NEXT F2: a seam\'s vertex is carved alike on both sides - the 
   assert.equal(bedNearEdge(east), true, 'a middle row\'s east edge too');
 });
 
-test('AUDIT WATER-NEXT H2, MOVED BY WATER-LEVEL: water on ground never carved stands at its level with no depth over the ground, so it takes no swell; a pond\'s heart keeps the carve\'s depth; the no-bed constants are retired (mutants: the stream carved; the swell on uncarved ground)', () => {
+test('AUDIT WATER-NEXT H2, MOVED BY WATER-LEVEL: water on ground never carved stands at its level with no depth over the ground, so it takes no swell, and shades at NO_BED_DEPTH - a pond\'s tint, not a film\'s foam lace; a carved pond\'s heart keeps the carve\'s depth and its bank none; waterCorners\' no-bed constants are retired (mutants: the stream carved; the swell on uncarved ground; the film unshaded; a carved body\'s bank shaded)', () => {
   const T = 16, b = new Uint8Array(T * T).fill(DRY);
   for (let z = 4; z < 12; z++) for (let x = 2; x < 8; x++) b[z * T + x] = 0;   // a pond, carved
   for (let z = 0; z < T; z++) b[z * T + 13] = 0;                               // a one-tile stream across the pixel
+  b[1 * T + 10] = 0;                                                           // a one-tile pond
   const grid = flatGrid(T, T, 10), bed = waterBedOf(grid, b, { tileDim: T }), d = waterBedDepths(b, { tileDim: T });
   const at = (x, z) => z * 17 + x;
   assert.ok(bed.sheet.depths[at(5, 8) * 2 + 1] === d[at(5, 8)] && d[at(5, 8)] > 0, 'the pond\'s heart keeps the bed\'s depth');
@@ -210,9 +212,12 @@ test('AUDIT WATER-NEXT H2, MOVED BY WATER-LEVEL: water on ground never carved st
     for (const x of [13, 14]) {
       assert.equal(bed.sheet.positions[at(x, z) * 3 + 1], 10, `the stream's vertex (${x}, ${z}) stands at its level, the uncarved ground`);
       assert.equal(bed.sheet.depths[at(x, z) * 2], 0, 'no water over that ground - the swell has nothing to dip into');
+      assert.equal(bed.sheet.depths[at(x, z) * 2 + 1], Math.fround(NO_BED_DEPTH), 'shaded as a pond, not a film');
     }
   }
-  assert.match(WATER_SURFACE_VS, /float grow = uOpen == 1 \? 1\.0 : max\(smoothstep\(0\.0, 2\.500, aDepth\.x\), sea\.x\);/);
+  for (const [x, z] of [[10, 1], [11, 1], [10, 2], [11, 2]]) assert.equal(bed.sheet.depths[at(x, z) * 2 + 1], Math.fround(NO_BED_DEPTH), `the one-tile pond's corner (${x}, ${z})`);
+  for (const [x, z] of [[2, 4], [8, 8], [5, 12]]) assert.equal(bed.sheet.depths[at(x, z) * 2 + 1], 0, `the carved pond's bank (${x}, ${z}): no depth, its foam`);
+  assert.match(WATER_SURFACE_VS, /float heave = uOpen == 1 \? 0\.0 : smoothstep\(0\.0, 2\.500, aDepth\.x\);\n\s*float grow = uOpen == 1 \? 1\.0 : max\(heave, sea\.x\);/);
   assert.match(WATER_SURFACE_VS, /vDepth = vec2\(aDepth\.x \+ uLift \+ lift, max\(aDepth\.y \+ lift, 0\.0\)\);/);
   for (const k of ['NO_BED_DEPTH', 'SHEET_NO_BED', 'SHELF_SHEET_DEPTH']) assert.equal(WATER_CORNERS[k], undefined, `${k} retired: every sheet stands at a level`);
   assert.doesNotMatch(rd('src/render/renderer.js'), /NO_BED_DEPTH/);

@@ -32,7 +32,7 @@
 // pass draws water the player swims). The coverage inside a tile is
 // the bilinear blend of its corners - the diagonal the shore tile's own
 // art follows - feathered by SHORE_SOFTNESS.
-import { WATER_DRAW_MASK_TABLE, RISE_MAX } from '../world/water/waterCorners.js'; // And the bank's rise's range
+import { WATER_DRAW_MASK_TABLE, RISE_MAX, RISE_FADE } from '../world/water/waterCorners.js'; // And the bank's rise's range
 import { snowCoreGlsl } from './snowCoverGlsl.js'; // AUDIT PRECIP GROUND-5: the ground's snow, for a puddle's mask under it
 import { PUDDLE_RECORDS } from '../world/puddleMask.js'; // WATER-PUDDLE: the records whose water is their art's   // MAC2: the corner table is a leaf the player's feet share; WATER-DRAW1: the DRAW's half of it - the feet's is the law's own table, and the two are not the same question
 import { WIND_ROW_CALM, WIND_ROW_SPAN } from '../systems/wind/wind.js';
@@ -280,9 +280,9 @@ export const CREST_SLOPE = 0.075;
 /** The texture units the scene's copy rides (bound before every water draw, never trusted to persist - inside
  *  Dynamic Skies' nine and under the lane's own, as BB_SURFACE_UNIT). */
 export const WATER_SCENE_UNIT = 7;
-/** The bank's rise over which the sheet fades out (world/water/waterLevel.js shoreMap's fourth field), units -
- *  done short of WATER_LIFT, so the water ends on that smoothed curve before the ground's own triangles cut it. */
-export const RISE_FADE = Object.freeze([0.025, 0.065]);
+/** The bank's rise over which the sheet fades out (world/water/waterLevel.js shoreMap's fourth field; its home the
+ *  leaf both reach). */
+export { RISE_FADE };
 /** The unit a water sheet's smoothed fields ride (world/water/waterLevel.js shoreMap) - the water's and its
  *  ground's (the silt's line), no other pass's. */
 export const WATER_SHORE_UNIT = 26;
@@ -301,9 +301,10 @@ export const AURORA_MIRROR = 0.3;
 
 /** The sheet AT ITS LEVEL (world/water/waterLevel.js), lifted WATER_LIFT and heaved by the swell -
  *  attribute 1 its depth over the carved ground and the shading's depth, attribute 2 the shore's cut, attribute 3 the
- *  sea's marks (the share of Deep Waters' clip about it and its standing at the sea's level). The swell
- *  grows with the depth over the ground, or over the clip, so a trough never dips under it. The open sea's sheet (Deep
- *  Waters' top, `uOpen`) reads none and swells everywhere. */
+ *  sea's marks (the share of Deep Waters' clip about it and its standing at the sea's level). The heave grows with the
+ *  depth over the ground alone, so a trough never dips under it, the ground the cap keeps included; the slope grows
+ *  over the clip too. The open sea's sheet (Deep Waters' top, `uOpen`) takes the swell as slope only, so its seams
+ *  with the terrain's sheets meet at one height. */
 export const WATER_SURFACE_VS = `#version 300 es
 layout(location=0) in vec3 aPos;
 layout(location=1) in vec2 aDepth;
@@ -328,8 +329,9 @@ ${SWELL_GLSL}
 void main() {
   vec4 world = uModel * vec4(aPos.x, aPos.y + uLift, aPos.z, 1.0);
   vec2 sea = uOpen == 1 ? vec2(0.0) : aSea;   // the open sea's sheet binds its uvs on 2 and nothing on 3
-  float grow = uOpen == 1 ? 1.0 : max(smoothstep(0.0, ${SWELL_DEPTH.toFixed(3)}, aDepth.x), sea.x);
-  vec3 sw = swellAt(world.xz, uTime, uWindDir, uSwell * grow);
+  float heave = uOpen == 1 ? 0.0 : smoothstep(0.0, ${SWELL_DEPTH.toFixed(3)}, aDepth.x);
+  float grow = uOpen == 1 ? 1.0 : max(heave, sea.x);
+  vec3 sw = swellAt(world.xz, uTime, uWindDir, uSwell * heave);
   // AUDIT WATER-NEXT G8: the heave fades out before the far rings' strided grids, whose cells are as long as the
   // shortest train (a vertex a wave: the distant sheet heaved in an aliased lattice); the slope stays the fragment's
   float lift = sw.x * (1.0 - smoothstep(${SWELL_REACH[0].toFixed(1)}, ${SWELL_REACH[1].toFixed(1)}, length(world.xz - uCamPos.xz)));
