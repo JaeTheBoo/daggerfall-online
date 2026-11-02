@@ -15,11 +15,17 @@ export const WG2_SETTLEMENT_LANE = 0x342;
 /** Where World 2.0's ordinals start in the lane: the lower half is RMB-CONTRACTS' published settlements' (their
  *  settlementPlaceId), so no two towns share a map id. */
 export const WG2_ORDINAL_BASE = 0x40000;
-/** A settlement's map id from its ordinal: past every Bay pixel id (placeIds.js isMadePlaceId), in the lane's upper half.
- *  @param {number} n */
-export const settlementMapId = (n) => ((WG2_SETTLEMENT_LANE << 20) | 0x80000 | (WG2_ORDINAL_BASE + n)) >>> 0;
 /** The settlements the lane's upper half holds. */
 export const SETTLEMENT_ORDINAL_MAX = 0x3ffff;
+/** Is `n` an ordinal a town may hold: a whole number the lane's upper half has room for. @param {unknown} n */
+export const isTownOrdinal = (n) => Number.isSafeInteger(n) && /** @type {number} */ (n) >= 0 && /** @type {number} */ (n) <= SETTLEMENT_ORDINAL_MAX;
+/** A settlement's map id from its ordinal: past every Bay pixel id (placeIds.js isMadePlaceId), in the lane's upper half.
+ *  An ordinal the lane cannot hold is refused: a missing one would land in the published settlements' lower half.
+ *  @param {number} n */
+export function settlementMapId(n) {
+  if (!isTownOrdinal(n)) throw new RangeError(`a town's ordinal is a whole number from 0 to ${SETTLEMENT_ORDINAL_MAX}, not ${n}`);
+  return ((WG2_SETTLEMENT_LANE << 20) | 0x80000 | (WG2_ORDINAL_BASE + n)) >>> 0;
+}
 
 /** Roles and what Daggerfall's game reads them as (formats' building type), with their services. */
 export const BUILDING_ROLES = Object.freeze({

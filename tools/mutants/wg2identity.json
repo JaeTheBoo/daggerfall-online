@@ -1,0 +1,137 @@
+[
+  {
+    "name": "WG2ID-ordinal-unguarded",
+    "file": "src/world/gen2/settle/buildingRecord.js",
+    "old": "  if (!isTownOrdinal(n)) throw new RangeError(",
+    "new": "  if (false) throw new RangeError(",
+    "tests": [
+      "test/world/gen2/wg2_identity.test.js"
+    ]
+  },
+  {
+    "name": "WG2ID-op-without-ordinal",
+    "file": "src/world/gen2/edit/editLayers.js",
+    "old": "  if (op.kind === 'settlement' && !isTownOrdinal(op.spec?.ordinal)) out.push('ordinal');\n",
+    "new": "",
+    "tests": [
+      "test/world/gen2/wg2_identity.test.js"
+    ]
+  },
+  {
+    "name": "WG2ID-next-a-count",
+    "file": "src/world/gen2/edit/editLayers.js",
+    "old": "export const nextOrdinal = (taken) => Math.max(0, ...taken) + 1;",
+    "new": "export const nextOrdinal = (taken) => [...taken].length + 1;",
+    "tests": [
+      "test/world/gen2/wg2_identity.test.js"
+    ]
+  },
+  {
+    "name": "WG2ID-hidden-layer-read",
+    "file": "src/world/gen2/edit/editLayers.js",
+    "old": "  const visible = (doc?.layers ?? []).filter((L) => L.visible);",
+    "new": "  const visible = doc?.layers ?? [];",
+    "tests": [
+      "test/world/gen2/wg2_identity.test.js"
+    ]
+  },
+  {
+    "name": "WG2ID-removals-unread",
+    "file": "src/world/gen2/edit/editLayers.js",
+    "old": "L.ops.filter((o) => o.kind === 'building' && o.remove).map((o) => o.id)",
+    "new": "L.ops.filter((o) => o.kind === 'building' && false).map((o) => o.id)",
+    "tests": [
+      "test/world/gen2/wg2_identity.test.js"
+    ]
+  },
+  {
+    "name": "WG2ID-book-unread",
+    "file": "src/world/gen2/regionBake.js",
+    "old": "law.mint(t.id, mapId, t.buildings, books.get(spec.id))",
+    "new": "law.mint(t.id, mapId, t.buildings, undefined)",
+    "tests": [
+      "test/world/gen2/wg2_identity.test.js"
+    ]
+  },
+  {
+    "name": "WG2ID-removed-kept",
+    "file": "src/world/gen2/regionBake.js",
+    "old": "buildings: minted.buildings.filter((b) => !removed.has(b.id)) };",
+    "new": "buildings: minted.buildings };",
+    "tests": [
+      "test/world/gen2/wg2_identity.test.js"
+    ]
+  },
+  {
+    "name": "WG2ID-twins",
+    "file": "src/world/gen2/regionBake.js",
+    "old": "  if (twice(ordinals).length || twice(ids).length) throw",
+    "new": "  if (false) throw",
+    "tests": [
+      "test/world/gen2/wg2_identity.test.js"
+    ]
+  },
+  {
+    "name": "WG2ID-holder",
+    "file": "src/world/gen2/regionBake.js",
+    "old": "    if (holder) throw new Error(",
+    "new": "    if (false) throw new Error(",
+    "tests": [
+      "test/world/gen2/wg2_identity.test.js"
+    ]
+  },
+  {
+    "name": "WG2ID-ledger-unread",
+    "file": "tools/wg2Bake.mjs",
+    "old": "books = Object.entries(ledger).map(([id, row]) => /** @type {[string, any]} */ ([id, row.book]));",
+    "new": "books = /** @type {[string, any][]} */ ([]);",
+    "tests": [
+      "test/world/gen2/wg2_identity.test.js"
+    ]
+  },
+  {
+    "name": "WG2ID-band",
+    "file": "src/world/gen2/settle/settlementValidate.js",
+    "old": "  if (corners.some(([x, y]) => !(S.owns(x, y) && S.weight(x, y) >= 1))) out.push(",
+    "new": "  if (false) out.push(",
+    "tests": [
+      "test/world/gen2/wg2_identity.test.js"
+    ]
+  },
+  {
+    "name": "WG2ID-shared-id",
+    "file": "src/world/gen2/gen2Ground.js",
+    "old": "      if (ids.some((id) => townIds.has(id))) {",
+    "new": "      if (false) {",
+    "tests": [
+      "test/world/gen2/wg2_identity.test.js"
+    ]
+  },
+  {
+    "name": "WG2ID-parent",
+    "file": "src/world/gen2/edit/revisions.js",
+    "old": "  if (to === 'published' && rev.parent !== (published(h)?.n ?? 0)) why.push(",
+    "new": "  if (false) why.push(",
+    "tests": [
+      "test/world/gen2/wg2_identity.test.js"
+    ]
+  },
+  {
+    "name": "WG2ID-order",
+    "file": "src/world/gen2/edit/revisions.js",
+    "old": ".sort((a, b) => publishedSeq(b) - publishedSeq(a))[0]",
+    "new": ".sort((a, b) => b.n - a.n)[0]",
+    "tests": [
+      "test/world/gen2/wg2_identity.test.js"
+    ]
+  },
+  {
+    "name": "WG2ID-editor-staged",
+    "file": "src/tools/worldEditor.js",
+    "old": "staged: st.staged.has(last.print)",
+    "new": "staged: true",
+    "tests": [
+      "test/world/gen2/wg2_identity.test.js"
+    ]
+  }
+]

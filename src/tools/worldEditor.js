@@ -8,7 +8,7 @@ import { regionSampler, kernelUnits } from '../world/gen2/regionSampler.js';
 const PIXEL_M = TERRAIN_SIZE;   // a world pixel's metres
 import { TEST_REGIONS } from '../world/gen2/testRegions.js';
 import { BIOME_TABLE, SOILS, ROCKS } from '../world/gen2/tables.js';
-import { newDoc, addOp, addLayer, withLayer, editedSampler, docStale } from '../world/gen2/edit/editLayers.js';
+import { newDoc, addOp, addLayer, withLayer, editedSampler, docStale, docTowns, nextOrdinal } from '../world/gen2/edit/editLayers.js';
 import { historyOf, commitEdit, undo, redo } from '../world/gen2/edit/editHistory.js';
 import { newHistory, saveDraft, advanceRevision, rollback, docDiff, published } from '../world/gen2/edit/revisions.js';
 import { propertyConflicts } from '../world/gen2/edit/propertyGuard.js';
@@ -16,6 +16,10 @@ import { exportPackage, importPackage } from '../world/gen2/edit/contentPackage.
 import { generateBakedTown, STYLES, SETTLEMENT_KINDS } from '../world/gen2/settle/settlementGen.js';
 import { settlementProblems } from '../world/gen2/settle/settlementValidate.js';
 import { mintIds, settlementMapId } from '../world/gen2/settle/buildingRecord.js';
+import { TEST_SETTLEMENTS } from '../world/gen2/settle/testSettlements.js';
+import TOWN_LEDGER from '../world/gen2/data/townBooks.json' with { type: 'json' };
+import { settlementOnPixel } from '../world/settlement/settlementPlaces.js';
+import { setTamrielFit } from '../world/tamriel/tamrielFrame.js';
 import { gunzipped, bakeUrl } from '../scenes/gen2Host.js';
 import { canonReady } from '../world/gen2/canon.js';
 import { downstreamOf } from '../world/gen2/continent.js';
@@ -30,7 +34,7 @@ const TOOLS = ['look', 'raise', 'lower', 'smooth', 'flatten', 'biome', 'road', '
 /** Boot the editor on a document (the page's own). @param {Document} doc */
 export async function bootWorldEditor(doc) {
   const $ = (id) => /** @type {any} */ (doc.getElementById(id));
-  const st = { bakes: new Map(), region: null, S: null, E: null, hist: null, revs: newHistory(), layer: 0, tool: 'look', towns: new Map(), books: new Map(), pick: null, course: [] };
+  const st = { bakes: new Map(), region: null, S: null, E: null, hist: null, revs: newHistory(), revsOf: new Map(), protected: null, staged: new Set(), layer: 0, tool: 'look', towns: new Map(), books: new Map(), pick: null, course: [] };
   for (const r of TEST_REGIONS) $('region').append(new globalThis.Option(r.id, r.id));
   for (const b of BIOME_TABLE) $('biome').append(new globalThis.Option(b.name, String(b.id)));
   for (const t of SETTLEMENT_KINDS) $('stype').append(new globalThis.Option(t.name, t.key));
@@ -46,6 +50,10 @@ export async function bootWorldEditor(doc) {
     }
     const d = st.bakes.get(id);
     st.region = d; st.S = regionSampler(d); st.hist = historyOf(newDoc(id, d.print)); st.layer = 0; st.towns.clear();
+    // a town's ids from its book in the ledger; the settlements' pixels under the region's own fit; this region's revisions
+    setTamrielFit(d.header.fit);
+    st.books = new Map(Object.entries(TOWN_LEDGER.towns ?? {}).map(([tid, row]) => [tid, row.book]));
+    st.revs = st.revsOf.get(id) ?? newHistory();
     refresh();
   }
   const docNow = () => st.hist.now;
@@ -97,23 +105,26 @@ export async function bootWorldEditor(doc) {
     }
   }
 
-  // ── the settlements in the document: made from their specs on the edited ground, ids from each one's book
-  function towns() {
-    const out = [];
-    let n = 0;
-    for (const L of docNow().layers) if (L.visible) for (const op of L.ops) if (op.kind === 'settlement') {
-      n++;
-      const key = JSON.stringify(op.spec);
-      if (!st.towns.has(key)) {
-        const t = generateBakedTown(st.E, op.spec), minted = mintIds(t.id, settlementMapId(n), t.buildings, st.books.get(t.id));
-        st.books.set(t.id, minted.book);
-        const removed = new Set(docNow().layers.flatMap((l) => l.ops.filter((o) => o.kind === 'building' && o.remove).map((o) => o.id)));
-        st.towns.set(key, { ...t, buildings: minted.buildings.filter((b) => !removed.has(b.id)) });
+  // ── the settlements a document places, as the bake makes them (editLayers.js docTowns): on its edited ground, each
+  // under its own ordinal's map id, ids from its book, the buildings it removes taken out. The open document's are kept.
+  function towns(doc = docNow(), E = st.E) {
+    const { specs, removed } = docTowns(doc), out = [], keep = doc === docNow();
+    for (const spec of specs) {
+      const key = JSON.stringify([spec, [...removed]]);
+      if (!keep || !st.towns.has(key)) {
+        const t = generateBakedTown(E, spec), mapId = settlementMapId(spec.ordinal), minted = mintIds(t.id, mapId, t.buildings, st.books.get(spec.id));
+        if (keep) st.books.set(spec.id, minted.book);
+        const town = { ...t, mapId, ordinal: spec.ordinal, buildings: minted.buildings.filter((b) => !removed.has(b.id)) };
+        if (!keep) { out.push(town); continue; }
+        st.towns.set(key, town);
       }
       out.push(st.towns.get(key));
     }
     return out;
   }
+  /** Every ordinal given: the prototypes', the ledger's and every settlement the document places, shown or not. */
+  const ordinalsTaken = () => [...TEST_SETTLEMENTS.map((t) => t.ordinal), ...Object.values(TOWN_LEDGER.towns ?? {}).map((row) => row.ordinal),
+    ...docNow().layers.flatMap((l) => l.ops.filter((o) => o.kind === 'settlement').map((o) => o.spec.ordinal))];
 
   // ── the tools
   map.addEventListener('click', (ev) => {
@@ -125,8 +136,10 @@ export async function bootWorldEditor(doc) {
       else if (st.tool === 'biome') change(addOp(docNow(), st.layer, { kind: 'biome', x, y, r, biome: Number($('biome').value) }));
       else if (st.tool === 'road' || st.tool === 'river') { st.course.push([x, y]); drawMap(); }
       else if (st.tool === 'settlement') {
-        const n = towns().length + 1, id = `set-ed-${st.region.header.id}-${n}`;
-        change(addOp(docNow(), st.layer, { kind: 'settlement', spec: { id, name: `Settlement ${n}`, type: $('stype').value, style: $('sstyle').value, x, y, seed: Number($('seed').value) } }));
+        const holder = settlementOnPixel(Math.floor(x), Math.floor(y));
+        if (holder) throw new Error(`${holder.name} holds this pixel: a town stands on another`);
+        const ordinal = nextOrdinal(ordinalsTaken()), id = `set-ed-${st.region.header.id}-${ordinal}`;
+        change(addOp(docNow(), st.layer, { kind: 'settlement', spec: { id, ordinal, name: `Settlement ${ordinal}`, type: $('stype').value, style: $('sstyle').value, x, y, seed: Number($('seed').value) } }));
       } else if (st.tool === 'district' || st.tool === 'remove') editTown(x, y);
       else drawPreview(x, y);
     } catch (e) { $('out').textContent = String(/** @type {Error} */ (e).message); }
@@ -186,30 +199,47 @@ export async function bootWorldEditor(doc) {
   };
 
   // ── the checks and the publishing
-  function check() {
-    const lines = [], stale = docStale(docNow(), st.region.header.rect, (r) => downstreamOf(st.region.header.fit, r));
+  /** A document's checks, written out: answers its problems (an open document's or a revision's own). */
+  function check(doc = docNow()) {
+    const E = doc === docNow() ? st.E : editedSampler(st.S, doc);
+    const lines = [], stale = docStale(doc, st.region.header.rect, (r) => downstreamOf(st.region.header.fit, r)), problems = [];
     lines.push(`Stale for a re-bake: ${[...stale.keys()].join(', ') || 'nothing'}`);
-    for (const t of towns()) {
-      const p = settlementProblems(st.E, t, { minted: true });
+    for (const t of towns(doc, E)) {
+      const p = settlementProblems(E, t, { minted: true });
+      problems.push(...p.map((w) => `${t.name}: ${w}`));
       lines.push(`${t.name} (${t.type}, ${t.style}): ${t.buildings.length} buildings, ${p.length ? `${p.length} problems\n  ${p.slice(0, 8).join('\n  ')}` : 'sound'}`);
     }
-    const conflicts = propertyConflicts(docNow(), []);
-    lines.push(`Protected property: ${conflicts.length ? conflicts.map((c) => c.why).join('; ') : 'no conflict'}`);
+    const conflicts = protectedConflicts(doc);
+    lines.push(`Protected property: ${conflicts.map((c) => c.why).join('; ') || 'no conflict'}`);
     $('out').textContent = lines.join('\n');
-    return lines.filter((l) => / problems/.test(l));
+    return problems;
   }
+  /** A document's conflicts with the protected records imported; none imported is itself a conflict, never a pass. */
+  const protectedConflicts = (doc) => (st.protected ? propertyConflicts(doc, st.protected) : [{ why: 'no protected records loaded - import the homes before publishing' }]);
   const at = () => new Date().toISOString().slice(0, 10);
-  $('draft').onclick = () => { st.revs = saveDraft(st.revs, docNow(), { author: $('who').value, note: $('note').value, at: at() }); drawRevs(); };
+  const setRevs = (h) => { st.revs = h; st.revsOf.set(st.region.header.id, h); drawRevs(); };
+  $('draft').onclick = () => setRevs(saveDraft(st.revs, docNow(), { author: $('who').value, note: $('note').value, at: at() }));
   $('advance').onclick = () => {
     const last = st.revs.revisions[st.revs.revisions.length - 1];
     if (!last) return;
-    const got = advanceRevision(st.revs, last.n, { by: $('who').value, at: at(), problems: check(), staged: true, conflicts: propertyConflicts(last.doc, []) });
-    if (got.refused) $('out').textContent = `Refused:\n${got.refused.join('\n')}`; else { st.revs = got.history; drawRevs(); }
+    const got = advanceRevision(st.revs, last.n, { by: $('who').value, at: at(), problems: check(last.doc), staged: st.staged.has(last.print), conflicts: protectedConflicts(last.doc) });
+    if (got.refused) $('out').textContent = `Refused:\n${got.refused.join('\n')}`; else setRevs(got.history);
   };
-  $('rollback').onclick = () => { const got = rollback(st.revs, { by: $('who').value, at: at() }); if (got.refused) $('out').textContent = got.refused.join('\n'); else { st.revs = got.history; drawRevs(); } };
+  // staging is a world that tried the revision: its result is recorded against the revision's print, never assumed
+  $('staged').onclick = () => {
+    const last = st.revs.revisions[st.revs.revisions.length - 1];
+    if (last?.state !== 'staging') { $('out').textContent = 'Only a revision in staging can pass staging.'; return; }
+    st.staged.add(last.print); drawRevs();
+  };
+  $('homes').onchange = async () => {
+    const got = JSON.parse(await $('homes').files[0].text()), records = Array.isArray(got) ? got : got?.records;
+    if (!Array.isArray(records)) { $('out').textContent = 'Refused: the file holds no list of protected records.'; return; }
+    st.protected = records; check();
+  };
+  $('rollback').onclick = () => { const got = rollback(st.revs, { by: $('who').value, at: at() }); if (got.refused) $('out').textContent = got.refused.join('\n'); else setRevs(got.history); };
   function drawRevs() {
     const live = published(st.revs);
-    $('revs').textContent = st.revs.revisions.map((r) => `#${r.n} ${r.state} ${r.print} by ${r.author}: ${r.note}`).join('\n')
+    $('revs').textContent = st.revs.revisions.map((r) => `#${r.n} ${r.state}${st.staged.has(r.print) ? ' (staged)' : ''} ${r.print} by ${r.author}: ${r.note}`).join('\n')
       + (live ? `\n\nLive: #${live.n}. Changes since: ${docDiff(live.doc, docNow()).map((d) => `${d.layer} +${d.added.length} -${d.removed.length}`).join(', ') || 'none'}` : '');
   }
 

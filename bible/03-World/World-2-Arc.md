@@ -87,6 +87,8 @@ settlements without RMB and the editor are ours.
   rivers, the override bake
 - `test/world/gen2/wg2_continent.test.js`, `wg2_tiles.test.js` - the continent's drainage, province tiles, the lean cut
 - `test/world/settle2/wg2towns.test.js`, `wg2towns_freeware.test.js`, `wg2towns_features.test.js` - the towns standing
+- `test/world/gen2/wg2_identity.test.js` - a town's ordinal and map id, the document's towns, the ledger's books, the
+  bake's refusals, the blend band, colliding regions, publishing's parent and order (mutants `tools/mutants/wg2identity.json`)
 - `test/world/settlement/rmbc_wg2_together.test.js` - the towns beside the published settlements: model lanes, map id
   lane 0x342, the registry's order, a region's water (mutants `tools/mutants/rmbcwg2.json`)
 - `tools/mutants/wg2.json`, `tools/mutants/wg2towns.json` - the mutants; `tools/wg2TownProbe.mjs` - a town in the game;

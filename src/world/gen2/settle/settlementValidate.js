@@ -61,6 +61,10 @@ export function settlementProblems(S, t, o = {}) {
   const px = Math.floor(cx), py = Math.floor(cy), inPixel = (x, y) => x >= px && y >= py && x < px + 1 && y < py + 1;
   for (const b of t.buildings) if (!townRectOf(L(b.at.x, b.at.y), b.at.dir, b.footprint, 0).corners.every(([x, y]) => inPixel(cx + x / PIXEL_M, cy + y / PIXEL_M))) out.push(`${b.id ?? b.genKey}: outside the town's pixel`);
   for (const r of t.roads) if (!r.pts.every(([x, y]) => inPixel(x, y))) { out.push(`a ${r.kind} leaves the town's pixel`); break; }
+  // its models stand on the region's ground alone, so the region holds the whole of its pixel: in the edge band the
+  // streamed ground is eased into the world's and would stand off them
+  const corners = [[px, py], [px + 1, py], [px, py + 1], [px + 1, py + 1]];
+  if (corners.some(([x, y]) => !(S.owns(x, y) && S.weight(x, y) >= 1))) out.push("its pixel is in the region's blend band, where the ground is not the region's alone");
   const roles = new Set(t.buildings.map((b) => b.role));
   for (const f of t.features) if (f.kind === 'well') roles.add('well');
   for (const need of t.services ?? []) if (!roles.has(need === 'store' ? 'shop' : need)) out.push(`no ${need}`);

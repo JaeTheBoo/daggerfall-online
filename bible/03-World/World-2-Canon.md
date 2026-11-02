@@ -118,6 +118,13 @@ keeps a block slot [bx, by, record] in its pixel's location, and a house's home 
 (`talkTopics.js` `makeBuildingKey`). A settlement's map id lane is 0x342, its ordinals from `WG2_ORDINAL_BASE`
 (0x40000): the lane's lower half is RMB-CONTRACTS' published settlements', so no two share an id.
 
+Each town's book is kept in the ledger (`data/townBooks.json`, its ordinal beside it): the bake mints from it and writes
+back what it minted, so a re-bake keeps every id, slot and home key. A town takes its ordinal when it is placed, the
+next past the prototypes', the ledger's and the document's, and `settlementMapId` refuses one the lane's upper half
+cannot hold. The bake (`regionBake.js` `bakeTowns`) refuses two towns under one ordinal or id and a town on a published
+settlement's pixel, and the validator a town whose pixel is in its region's blend band. Two regions whose towns share a
+map id never install together.
+
 A town stands within one map pixel, and a terrace's pad (`padLaw.js`) is one law for the generator and the streamed
 ground. A door is judged on the ground the stream draws (`drawnAt`, the kernel's two triangles over each 6.4 m quad,
 which a pad narrower than one is not): its floor is never under it, and no later pad raises it over an earlier door.
@@ -137,12 +144,18 @@ so a village's edge landing would be the next pixel.
 
 ## Editing and publishing
 
-An editor document is frozen data: layers of operations (`editLayers.js` `opProblems` names a bad one). A road eases
-the ground to its smoothed level across its width and shoulder; a hand-drawn river cuts a channel under a surface that
-never rises, and a bake with the document stands it as a river whatever it carries. Its ground
-changes are patches filed by 16-pixel tile. History is a stack of documents. A revision goes draft, review, staging,
-published (`revisions.js`); each gate is in `advanceRevision`. A publication retires the last; a rollback publishes the one
-before. `propertyGuard.js` refuses a change over a protected record. Packages carry a print and the bake they edit.
+An editor document is frozen data: layers of operations (`editLayers.js` `opProblems` names a bad one). A road eases the
+ground to its smoothed level across its width and shoulder; a hand-drawn river cuts a channel under a surface that never
+rises, and a bake with the document stands it as a river whatever it carries. Its ground changes are patches filed by
+16-pixel tile. The editor and the bake read a document's towns through one door (`docTowns`): the settlements its
+visible layers place and the buildings they remove. History is a stack of documents. Packages carry a print and the bake
+they edit.
+
+A revision goes draft, review, staging, published (`revisions.js`); each gate is in `advanceRevision`. A revision
+publishes only over the publication it was drafted from, and a publication retires the last; a rollback publishes the
+one published before the live one, in the order they were published. `propertyGuard.js` refuses a change over a
+protected record. The editor checks the revision it advances, not the open document; staging passes only when it is
+recorded against the revision's print; and publishing waits on the protected records, imported from a file.
 
 ## Compatibility rules
 

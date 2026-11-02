@@ -19,6 +19,7 @@ let _stamp = '';
  */
 export function gen2Install(bakes, fit) {
   _regions = []; _bytes = []; _stamp = '';
+  const townIds = new Set();
   for (const b of bakes ?? []) {
     try {
       const d = decodeBake(b), f = d.header.fit;
@@ -27,6 +28,10 @@ export function gen2Install(bakes, fit) {
         continue;
       }
       if (_regions.some((r) => overlaps(r.rect, d.header.rect) && !(r.tiling && r.tiling === d.header.tiling && overlaps(r.header.core, d.header.core) === false))) { console.warn(`[wg2] ${d.header.id} overlaps a region; left out`); continue; }   // tiles of one tiling overlap in their bands alone
+      // two regions' towns under one map id would share every home key: the later region is left out
+      const ids = (d.header.towns ?? []).map((t) => t.mapId);
+      if (ids.some((id) => townIds.has(id))) { console.warn(`[wg2] ${d.header.id} holds a town whose map id another region's holds; left out`); continue; }
+      ids.forEach((id) => townIds.add(id));
       _regions.push(regionSampler(d));
       _bytes.push(b);
     } catch (e) { console.warn('[wg2] a bake failed to read:', /** @type {Error} */ (e)?.message ?? e); }

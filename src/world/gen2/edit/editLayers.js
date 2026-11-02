@@ -8,6 +8,7 @@ import { smoothExact, fbmExact, seedOf } from '../exact.js';
 import { staleAfter } from '../stageGraph.js';
 import { TERRAIN_SIZE as PIXEL_M } from '../../terrain/terrainSampler.js';   // a world pixel's metres
 import { nearCourse, ROAD_SHOULDER_M } from '../riverLaw.js';
+import { isTownOrdinal } from '../settle/buildingRecord.js';
 
 export const PATCH_TILE_PX = 16;
 /** The operations and the stage each changes. */
@@ -39,9 +40,22 @@ export function opProblems(op) {
   if (op.kind === 'road' && !(op.width > 0 && op.width <= 30)) out.push('width');
   if (op.kind === 'river' && !(op.width > 0 && op.width <= 200 && op.depth > 0 && op.depth <= 30)) out.push('width or depth');
   if (op.kind === 'settlement' && !(op.spec && typeof op.spec.id === 'string')) out.push('settlement');
+  if (op.kind === 'settlement' && !isTownOrdinal(op.spec?.ordinal)) out.push('ordinal');
   if (op.kind === 'building' && typeof op.id !== 'string') out.push('building');
   return out;
 }
+
+/** What a document makes of its region's towns: the settlements its visible layers place, in order, and the buildings
+ *  they remove. The editor's view and the bake read a document through this one door. @param {EditDoc|null} doc */
+export function docTowns(doc) {
+  const visible = (doc?.layers ?? []).filter((L) => L.visible);
+  const specs = visible.flatMap((L) => L.ops.filter((o) => o.kind === 'settlement').map((o) => o.spec));
+  const removed = new Set(visible.flatMap((L) => L.ops.filter((o) => o.kind === 'building' && o.remove).map((o) => o.id)));
+  return { specs, removed };
+}
+/** The ordinal a newly placed town takes: one past every ordinal already given (the prototypes' and the document's).
+ *  @param {Iterable<number>} taken */
+export const nextOrdinal = (taken) => Math.max(0, ...taken) + 1;
 
 /** The world-pixel rectangle an operation moves. @param {Op} op */
 export function opRect(op) {

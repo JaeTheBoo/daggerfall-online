@@ -116,22 +116,30 @@ export function applyBiomePaint(doc, biome) {
 }
 
 /**
- * THE REGION'S TOWNS, BAKED (Settlement System 2.0's layer of the file): each of `towns` made on the region's own ground
- * (the bake decoded and sampled as a client samples it), its ids minted under its ordinal's map id, and refused whole if
- * the validator finds a problem - a bake never ships a town that floats, buries or strands a door. Every client then
- * stands the same records (GROUND-AGREE); nothing is generated at run time.
- * @param {Uint8Array} bytes the encoded bake @param {readonly any[]} towns settlement specs with `ordinal`
- * @param {(d: any) => any} sampler regionSampler @param {{ generate: Function, problems: Function, mint: Function, mapId: Function }} law
+ * THE REGION'S TOWNS, BAKED: each made on the region's own ground, minted under its ordinal's map id from its book
+ * (`o.books`: a building that stands again keeps its id, slot and home key), `o.removed` taken out, refused whole on a
+ * validator problem, a pixel `o.held` names, or two towns under one ordinal or id. Answers the towns and their books.
+ * @param {Uint8Array} bytes @param {readonly any[]} towns specs with `ordinal` @param {(d: any) => any} sampler
+ * @param {{ generate: Function, problems: Function, mint: Function, mapId: Function }} law @param {(b: Uint8Array) => any} decode
+ * @param {{ books?: Iterable<[string, any]>, removed?: Set<string>, held?: (px: number, py: number) => string|null }} [o]
  */
-export function bakeTowns(bytes, towns, sampler, law, decode) {
-  if (!towns.length) return [];
+export function bakeTowns(bytes, towns, sampler, law, decode, o = {}) {
+  const books = new Map(o.books ?? []), removed = o.removed ?? new Set();
+  if (!towns.length) return { towns: [], books };
+  const ordinals = towns.map((spec) => spec.ordinal), ids = towns.map((spec) => spec.id);
+  const twice = (list) => list.filter((v, i) => list.indexOf(v) !== i);
+  if (twice(ordinals).length || twice(ids).length) throw new Error(`wg2: two towns share an ordinal or an id (${[...twice(ordinals), ...twice(ids)].join(', ')})`);
   const S = sampler(decode(bytes));
-  return towns.map((spec) => {
-    const t = law.generate(S, spec), mapId = law.mapId(spec.ordinal), { buildings } = law.mint(t.id, mapId, t.buildings);
-    const town = { ...t, mapId, ordinal: spec.ordinal, buildings };
+  const baked = towns.map((spec) => {
+    const holder = o.held?.(Math.floor(spec.x), Math.floor(spec.y)) ?? null;
+    if (holder) throw new Error(`wg2: ${spec.id} cannot be baked: ${holder} holds its pixel`);
+    const t = law.generate(S, spec), mapId = law.mapId(spec.ordinal), minted = law.mint(t.id, mapId, t.buildings, books.get(spec.id));
+    books.set(spec.id, minted.book);
+    const town = { ...t, mapId, ordinal: spec.ordinal, buildings: minted.buildings.filter((b) => !removed.has(b.id)) };
     const bad = law.problems(S, town, { minted: true });
     if (bad.length) throw new Error(`wg2: ${spec.id} cannot be baked: ${bad.slice(0, 4).join('; ')}`);
     const { keep, ...plain } = town;
     return plain;
   });
+  return { towns: baked, books };
 }

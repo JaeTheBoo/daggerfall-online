@@ -3,7 +3,9 @@
 // `--check` bakes again and compares each print with the file's, writing nothing; `--doc <package.json>` applies an editor
 // package as the authored overrides (its base must be the served bake); `--province <Key>` bakes a province's tiles
 // (tiling.js; `--tile`, `--overlap`) and prints their manifest rows; `--lean` writes the runtime planes alone (a
-// published tile's cut, bakeCodec.js RUNTIME). Reads the repository alone: no ARENA2.
+// published tile's cut, bakeCodec.js RUNTIME). Reads the repository alone: no ARENA2. Each town is minted from its book in
+// the ledger (TOWN_BOOKS), so a building that stands again keeps its id, slot and home key; a bake written to the
+// game's own directory writes the books it minted back.
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { gzipSync, gunzipSync } from 'node:zlib';
@@ -20,21 +22,44 @@ import { provinceTiles } from '../src/world/gen2/tiling.js';
 import { worldManifest, GENERATORS } from '../src/world/gen2/manifest.js';
 import { PROVINCE_OF_ID } from '../src/world/tamriel/tamrielLand.js';
 import { importPackage } from '../src/world/gen2/edit/contentPackage.js';
+import { docTowns } from '../src/world/gen2/edit/editLayers.js';
+import { settlementOnPixel } from '../src/world/settlement/settlementPlaces.js';
+import { setTamrielFit, tamrielFit } from '../src/world/tamriel/tamrielFrame.js';
 import { canonReady } from '../src/world/gen2/canon.js';
 
 await canonReady();   // the relief is its own chunk: loaded before any bake reads the canon
 
 export const BAKE_DIR = 'public/worldgen2';
 
-/** Bake one region spec to its bytes and print. */
-export function bakeBytes(spec, doc = null, lean = false) {
+/** The ledger of the towns' books: each town's ordinal and the book its ids were minted from. */
+export const TOWN_BOOKS = 'src/world/gen2/data/townBooks.json';
+/** The ledger as it stands. @returns {Record<string, { ordinal: number, book: any }>} */
+export const townLedger = () => (existsSync(TOWN_BOOKS) ? JSON.parse(readFileSync(TOWN_BOOKS, 'utf8')).towns ?? {} : {});
+/** The ledger with `books` minted for `towns` laid over it, its towns in id order. */
+export function ledgerWith(ledger, towns, books) {
+  const next = { ...ledger };
+  for (const t of towns) next[t.id] = { ordinal: t.ordinal, book: books.get(t.id) };
+  return Object.fromEntries(Object.keys(next).sort().map((id) => [id, next[id]]));
+}
+
+/** Bake one region spec to its bytes and print, and the books its towns were minted to. */
+export function bakeBytes(spec, doc = null, lean = false, ledger = townLedger()) {
   const bake = bakeRegion(spec, { doc });
-  // the region's towns: the prototypes and any the document placed, made on the bake's own ground (regionBake.js bakeTowns)
-  const docTowns = (doc?.layers ?? []).filter((L) => L.visible).flatMap((L) => L.ops.filter((o) => o.kind === 'settlement').map((o) => o.spec));
-  const towns = [...TEST_SETTLEMENTS.filter((t) => t.region === spec.id), ...docTowns];
-  bake.towns = bakeTowns(encodeBake(bake), towns, regionSampler, { generate: generateBakedTown, problems: settlementProblems, mint: mintIds, mapId: settlementMapId }, decodeBake);
+  // the region's towns: the prototypes and any the document placed, made on the bake's own ground (regionBake.js bakeTowns),
+  // never on a pixel a published settlement holds under the bake's own fit
+  const { specs, removed } = docTowns(doc), towns = [...TEST_SETTLEMENTS.filter((t) => t.region === spec.id), ...specs];
+  const was = tamrielFit(), books = Object.entries(ledger).map(([id, row]) => /** @type {[string, any]} */ ([id, row.book]));
+  const held = (px, py) => settlementOnPixel(px, py)?.name ?? null;
+  setTamrielFit(spec.fit);
+  let made;
+  try {
+    made = bakeTowns(encodeBake(bake), towns, regionSampler, { generate: generateBakedTown, problems: settlementProblems, mint: mintIds, mapId: settlementMapId }, decodeBake, { books, removed, held });
+  } finally {
+    setTamrielFit(was);
+  }
+  bake.towns = made.towns;
   const bytes = encodeBake(bake, { lean });
-  return { bytes, print: bakePrint(bytes) };
+  return { bytes, print: bakePrint(bytes), towns: towns.map((t) => ({ id: t.id, ordinal: t.ordinal })), books: made.books };
 }
 /** A served bake's raw bytes (its gzip opened). @param {string} file */
 export const readBake = (file) => new Uint8Array(gunzipSync(readFileSync(file)));
@@ -57,7 +82,7 @@ if (isMain(import.meta.url)) {
       if (got.refused) { console.error(`${spec.id}: the package is refused - ${got.refused.join('; ')}`); process.exit(1); }
       doc = got.doc;
     }
-    const t0 = Date.now(), { bytes, print } = bakeBytes(spec, doc, args.includes('--lean')), file = join(out, `${spec.id}.wg2.gz`);
+    const t0 = Date.now(), baked = bakeBytes(spec, doc, args.includes('--lean')), { bytes, print } = baked, file = join(out, `${spec.id}.wg2.gz`);
     if (check) {
       const had = existsSync(file) ? bakePrint(readBake(file)) : '(none)';
       if (had !== print) bad++;
@@ -67,6 +92,7 @@ if (isMain(import.meta.url)) {
     mkdirSync(out, { recursive: true });
     const gz = gzipSync(bytes, { level: 9 });
     writeFileSync(file, gz);
+    if (out === BAKE_DIR && baked.towns.length) writeFileSync(TOWN_BOOKS, `${JSON.stringify({ towns: ledgerWith(townLedger(), baked.towns, baked.books) }, null, 2)}\n`);
     console.log(`${spec.id}: ${print}, ${bytes.length} bytes (${gz.length} gzipped) in ${Date.now() - t0} ms -> ${file}`);
     if (spec.tiling) console.log(`  manifest row: ${JSON.stringify({ id: spec.id, rect: spec.rect, bake: `${spec.id}.wg2`, print, generator: GENERATORS[GENERATORS.length - 1], revision: 1, tiling: spec.tiling, core: spec.core })}`);
   }
