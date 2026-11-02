@@ -2,18 +2,18 @@
   {
     "name": "STAFF-PANEL2-CHATMENU-freeze-for-moderator",
     "file": "src/scenes/chatSafetyHost.js",
-    "old": "    ...(admin ? ['freeze'] : []),",
-    "new": "    ...(true ? ['freeze'] : []),",
+    "old": "'mute', ...(admin ? ['freeze'] : []), 'ban'",
+    "new": "'mute', ...(true ? ['freeze'] : []), 'ban'",
     "why": "a Moderator's line menu offers Freeze, an Admin's act",
     "tests": [
       "test/net/safety/safe_client.test.js"
     ]
   },
   {
-    "name": "STAFF-PANEL2-CHATMENU-tp-for-moderator",
+    "name": "STAFF-PANEL2-CHATMENU-no-tp",
     "file": "src/scenes/chatSafetyHost.js",
-    "old": "  return [\n    'follow',\n    ...(admin || fang ? ['tp'] : []),\n    'message',\n    'mute',\n    ...(admin ? ['freeze'] : []),\n    'ban',\n    'notes',\n    'watch',\n  ];",
-    "new": "  return ['follow', ...(true ? ['tp'] : []), 'message', 'mute', ...(admin ? ['freeze'] : []), 'ban', 'notes', 'watch'];",
+    "old": "return ['follow', 'tp', 'message',",
+    "new": "return ['follow', 'message',",
     "why": "a Moderator's line menu offers TP (Admin and Shadow Fang only)",
     "tests": [
       "test/net/safety/safe_client.test.js"
