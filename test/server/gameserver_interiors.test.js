@@ -95,14 +95,22 @@ test('interiors: an honest walk in a building raises no flag, a walk through its
       shadow.push(readInputBatch({ f, p: [...client.pos] }));
       shadow.step((now += 50));
     }
-    return shadow.flags;
+    return shadow;
   };
   const honest = (m, yaw) => m.update(1 / 60, { forward: 1, strafe: 0 }, yaw);
   const ghost = (m, yaw) => {
     m.pos[0] += Math.sin(yaw) * 0.2;
     m.pos[2] -= Math.cos(yaw) * 0.2;
   };
-  for (const yaw of [0, Math.PI / 2, Math.PI, -Math.PI / 2]) assert.equal(walk(honest, level.interior.turn, 240, yaw), 0, `yaw ${yaw}`);
-  assert.ok(walk(ghost, level.interior.turn) > 0, 'through the walls');
-  assert.equal(walk(ghost, [1, 0, 0, 1].map((v, i) => (level.interior.turn[i] === v ? -v || 1 : v))), 0, 'a turn not the server\'s is not judged');
+  for (const yaw of [0, Math.PI / 2, Math.PI, -Math.PI / 2]) {
+    const shadow = walk(honest, level.interior.turn, 240, yaw);
+    assert.equal(shadow.flags, 0, `yaw ${yaw}`);
+    assert.ok(shadow.judged >= 70, `yaw ${yaw}: judged, not only anchored`);
+    assert.match(shadow.summary(), /batches judged, 1 anchored, 0 flags, building stood alike$/);
+  }
+  assert.ok(walk(ghost, level.interior.turn).flags > 0, 'through the walls');
+  const otherwise = walk(ghost, [1, 0, 0, 1].map((v, i) => (level.interior.turn[i] === v ? -v || 1 : v)));
+  assert.equal(otherwise.flags, 0, 'a building stood otherwise is not judged');
+  assert.equal(otherwise.judged, 0);
+  assert.match(otherwise.summary(), /building stood otherwise$/);
 });
