@@ -939,6 +939,7 @@ export async function buildInteriorContext(deps, dfBlock, blockIndex, recordInde
       return staticBatch;
     },
     actions,
+    origin,    // the matrix the room was stood at (the entered building's), or null: the game server judges the room in its frame
     // ROAD-C c2/S9: the window's model + the live record.
     automapModel,
     automapRecord: () => automapRec,

@@ -17,6 +17,7 @@ import { dungeonLocationFor, dungeonRoomSize } from '../../src/world/smallerDung
 import { roomKeyFor } from '../../src/net/online.js';
 import { trs, multiply } from '../../src/world/mat4.js';
 import { Collider } from '../../src/player/collider.js';
+import { interiorLevel } from './interiors.js';
 
 /** A block's water level that means no water. */
 const DRY = 10000;
@@ -49,7 +50,7 @@ function modelReader(arch) {
 }
 
 /** The location of a MAPS.BSA map id, or null. */
-function bayLocationOf(maps, mapId) {
+export function bayLocationOf(maps, mapId) {
   // BAY-OWN: a `dungeon:m<id>` room is keyed by MAPS.BSA's map id, so its row is the Bay's own data.
   const signed = mapId | 0;
   for (let region = 0; region < maps.regionCount; region++) {
@@ -112,13 +113,18 @@ export function dungeonLevel(files, roomKey, getModel = modelReader(files.arch))
   return { roomKey, collider, actions, dungeon, waterSurfaceYAt };
 }
 
-/** Builds levels for the rooms a server is asked for, the game's files read on the first. */
-export function createLevelSource(arena2) {
+/**
+ * Builds levels for the rooms a server is asked for, the game's files read on the first: a dungeon
+ * at once, a building as a promise. `root` is the repository, whose vendor folder holds the town packs.
+ */
+export function createLevelSource(arena2, root = new URL('../../', import.meta.url)) {
   let files = null;
   let getModel = null;
   return (roomKey) => {
-    if (!DUNGEON_KEY.test(roomKey)) return null;
+    const dungeon = DUNGEON_KEY.test(roomKey);
+    if (!dungeon && !roomKey.startsWith('interior:')) return null;
     files ??= loadGameFiles(arena2);
+    if (!dungeon) return interiorLevel(files, roomKey, root);
     getModel ??= modelReader(files.arch);
     return dungeonLevel(files, roomKey, getModel);
   };

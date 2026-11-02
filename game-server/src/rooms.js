@@ -11,11 +11,18 @@ export const CLOSE_REPLACED = 4100;
 export const roomAccepted = (key) => isWorldRoom(key);
 
 export class Room {
-  /** @param {string} key @param {any} level the room's walls and water (levels.js), or null when the server has none for it */
+  /** @param {string} key @param {any} level the room's walls and water (levels.js), a promise of them, or null when the server has none for it */
   constructor(key, level = null) {
     this.key = key;
     this.tick = 0;
-    this.level = level;
+    this.level = null;
+    /** Settles once the level is built; a build that fails leaves the room without one. */
+    this.ready = Promise.resolve(level).then(
+      (built) => {
+        this.level = built ?? null;
+      },
+      () => {},
+    );
     /** @type {Map<string, { account: string, name: string, send: (m: object) => void, close: (code: number, why: string) => void, shadow?: { step: (nowMs: number) => void } }>} */
     this.players = new Map();
     this.emptySince = null;

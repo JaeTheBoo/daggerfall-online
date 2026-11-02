@@ -61,7 +61,7 @@ export async function createGameServer({ port = DEFAULT_PORT, publicKey, nowMs =
         if (m.t !== 'in') return;
         const batch = readInputBatch(m);
         if (!batch) return close(CLOSE_BAD_FRAME, 'bad input');
-        return player.shadow.push(batch);
+        return player.shadow?.push(batch);
       }
       if (m.t !== 'hello' || typeof m.tok !== 'string' || typeof m.room !== 'string') return close(CLOSE_BAD_HELLO, 'hello first');
       helloHeard = true;
@@ -73,13 +73,16 @@ export async function createGameServer({ port = DEFAULT_PORT, publicKey, nowMs =
       roomKey = m.room;
       const seat = { account: r.claims.s, name: r.claims.n, send: (f) => ws.send(JSON.stringify(f)), close, shadow: null };
       const room = rooms.join(roomKey, seat);
+      player = seat;
+      await room.ready;
+      if (ws.readyState !== ws.OPEN) return;
       const report = (flag) => {
         log(`shadow: ${seat.name} in ${roomKey} ${flag.why} ${flag.metres} m at ${flag.at.join(',')}`);
         seat.send({ t: 'flag', ...flag });
       };
       seat.shadow = new MovementShadow({ level: room.level, stats: readStats(m.stats), report });
-      player = seat;
-      player.send({ t: 'welcome', room: roomKey, hz: SIM_TICK_HZ, tick: room.tick, walls: !!room.level, built: !!room.level?.dungeon });
+      const level = room.level;
+      seat.send({ t: 'welcome', room: roomKey, hz: SIM_TICK_HZ, tick: room.tick, walls: !!level, built: !!(level?.dungeon || level?.interior) });
     });
 
     ws.on('close', () => {
@@ -118,7 +121,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const placesDir = process.env.GS_PLACES || PLACES_DIR;
   const arena2 = process.env.ARENA2_PATH;
   const levelOf = arena2 ? createLevelSource(arena2) : () => null;
-  const placeOf = (key) => levelOf(key) ?? loadPlace(placesDir, key);
+  const placeOf = (key) => Promise.resolve(levelOf(key)).then((level) => level ?? loadPlace(placesDir, key));
   const gs = await createGameServer({ port: Number(process.env.GS_PORT) || DEFAULT_PORT, publicKey, placeOf });
   console.log(`game server listening on ws://localhost:${gs.port}/play${arena2 ? '' : ' - set ARENA2_PATH to build levels from the game files'}`);
 }

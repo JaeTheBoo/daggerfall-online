@@ -54,7 +54,8 @@ export function readInputBatch(/** @type {any} */ frame) {
     if (dt < 0 || !Number.isInteger(bits) || bits < 0 || bits >= 1 << BITS.length) return null;
     frames.push([Math.min(dt, IN_DT_MAX), yaw, pitch, clamp(forward, -1, 1), clamp(strafe, -1, 1), bits]);
   }
-  return { frames, pos: frame.p.slice(), water: frame.w ?? null, free: !!frame.free, anchor: !!frame.anchor };
+  if (frame.o != null && !(Array.isArray(frame.o) && frame.o.length === 4 && frame.o.every((v) => finite(v) && Math.abs(v) <= 1.001))) return null;
+  return { frames, pos: frame.p.slice(), water: frame.w ?? null, free: !!frame.free, anchor: !!frame.anchor, turn: frame.o ?? null };
 }
 
 /** Motor stats as a hello carries them, each held to a sane range. */

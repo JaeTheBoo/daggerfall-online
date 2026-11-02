@@ -7,7 +7,8 @@ import { encodeFrame, inputOf, readInputBatch, readStats, placeFileName, placeOf
 import { colliderOfPlace } from '../../game-server/src/places.js';
 import { MovementShadow, aheadBy, AHEAD_FLAG_M } from '../../game-server/src/shadow.js';
 import { createGameServer, CLOSE_BAD_FRAME } from '../../game-server/src/gameServer.js';
-import { createGsShadowHost, PLACEMENTS } from '../../src/scenes/gsShadowHost.js';
+import { createGsShadowHost, PLACEMENTS, roomFrame } from '../../src/scenes/gsShadowHost.js';
+import { trs, multiply } from '../../src/world/mat4.js';
 import { executeConsoleCommand } from '../../src/systems/consoleCommands.js';
 
 const { subtle } = globalThis.crypto;
@@ -223,6 +224,34 @@ test('client host: off without ?gs; with it, a hello per dungeon room, batches o
   clock = 300;
   motor.update(1 / 60, WALK, 0);
   assert.equal(ins()[2].anchor, true, 'a spawn anchors the next batch');
+});
+
+test('client host: a building goes up in its own frame - the place of the door taken off, its turn on the batch that anchors', async () => {
+  assert.deepEqual(roomFrame({ mode: 'dungeon' }), { at: [0, 0, 0], turn: null });
+  assert.equal(roomFrame({ mode: 'interior', interiorCtx: null }), null, 'not yet built');
+  const origin = multiply(trs(100, 5, -40, 0, 0, 0), trs(0, 0, 0, 0, 90, 0));
+  const modes = { mode: 'interior', interiorCtx: { origin, actions: { collectSaveData: () => [] } } };
+  const turn = roomFrame(modes).turn;
+  assert.deepEqual(roomFrame(modes).at, [100, 5, -40]);
+  const motor = new PlayerMotor(room(), STATS);
+  motor.spawn(101, 5, -42);
+  let clock = 0;
+  const session = { room: 'interior:m123.456', mintToken: async () => 'tok' };
+  createGsShadowHost(motor, () => session, modes, { url: 'ws://gs:8790', WebSocketImpl: FakeSocket, now: () => clock, log: () => {} });
+  motor.update(1 / 60, WALK, 0);
+  await new Promise((r) => setImmediate(r));
+  const sock = FakeSocket.last;
+  sock.onopen();
+  sock.onmessage({ data: JSON.stringify({ t: 'welcome', walls: true }) });
+  const ins = () => sock.sent.filter((f) => f.t === 'in');
+  clock = 100;
+  motor.update(1 / 60, WALK, 0);
+  clock = 200;
+  motor.update(1 / 60, WALK, 0);
+  const [first, second] = ins();
+  for (const [k, at] of [100, 5, -40].entries()) assert.ok(Math.abs(first.p[k] - (motor._prevPos[k] - at)) < 0.5, `axis ${k} in the room's frame`);
+  assert.deepEqual(first.o, turn, 'the anchoring batch says how the building stands');
+  assert.equal(second.o, undefined, 'the rest do not');
 });
 
 test('client host: gs_place refuses outside a dungeon or a building', () => {

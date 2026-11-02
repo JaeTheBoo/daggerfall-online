@@ -26,6 +26,17 @@ export function unmodelled(motor) {
     || timeScale() !== 1 || runSpeedMult() !== 1 || footSpeedMult() !== 1 || flySpeedMult() !== 1 || moveCapNow() != null);
 }
 
+/**
+ * Where the room's frame stands: a building is judged in its own frame, turned as it stands but at
+ * no place, so the server needs no town layout. Zero for a dungeon; null while a building is still
+ * being built. `turn` is the frame's [m0, m2, m8, m10], for the server to check against its own.
+ */
+export function roomFrame(modes) {
+  if (modes?.mode !== 'interior') return { at: [0, 0, 0], turn: null };
+  const m = modes.interiorCtx?.origin;
+  return m ? { at: [m[12], m[13], m[14]], turn: [m[0], m[2], m[8], m[10]] } : null;
+}
+
 /** The live level's ActionSystem (its doors and platforms), or null outside a dungeon or a building. */
 export const liveActions = (modes) =>
   (modes?.mode === 'dungeon' ? modes.dungeonCtx?.actions : modes?.mode === 'interior' ? modes.interiorCtx?.actions : null) ?? null;
@@ -109,13 +120,17 @@ export function createGsShadowHost(motor, session, modes = null, { mint = (room)
     mirrorActs(session());
     const room = session()?.room ?? null;
     if (room !== wsRoom && now() >= retryAt) connect(room);
-    if (!open) {
+    const frame = open ? roomFrame(modes) : null;
+    if (!frame) {
       frames = [];
       anchor = true;
       return;
     }
     if (now() - lastSend < SEND_MS && frames.length < IN_FRAMES_MAX) return;
-    ws.send(JSON.stringify({ t: 'in', f: frames, p: [motor.pos[0], motor.pos[1], motor.pos[2]], w: motor.waterSurfaceY ?? null, free, anchor }));
+    const at = frame.at;
+    const p = [motor.pos[0] - at[0], motor.pos[1] - at[1], motor.pos[2] - at[2]];
+    const w = motor.waterSurfaceY == null ? null : motor.waterSurfaceY - at[1];
+    ws.send(JSON.stringify({ t: 'in', f: frames, p, w, free, anchor, ...(anchor && frame.turn ? { o: frame.turn } : {}) }));
     frames = [];
     free = false;
     anchor = false;

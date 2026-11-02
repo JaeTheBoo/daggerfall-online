@@ -1,0 +1,108 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
+import { PlayerMotor } from '../../src/player/motor.js';
+import { trs, multiply } from '../../src/world/mat4.js';
+import { buildInteriorContext } from '../../src/scenes/interiorContext.js';
+import { encodeFrame, readInputBatch } from '../../src/net/gsWire.js';
+import { loadGameFiles } from '../../game-server/src/levels.js';
+import { interiorLevel, interiorKeyParts } from '../../game-server/src/interiors.js';
+import { MovementShadow, sameTurn } from '../../game-server/src/shadow.js';
+
+const ARENA2 = process.env.ARENA2_PATH;
+const skip = !ARENA2 || !existsSync(ARENA2) ? 'ARENA2_PATH not set (sh tools/fetch-data.sh)' : false;
+const files = skip ? null : loadGameFiles(ARENA2);
+const ROOT = new URL('../../', import.meta.url);
+const STATS = { speed: 50, running: 30, swimming: 30 };
+/** Tigonus: in Daggerfall's own layout a jeweller's at block (1, 1), and in both town packs a farm at block (0, 2). */
+const SHOP = 'interior:m56939654.65792';
+const HOUSE = 'interior:m56939654.65793';
+const FARM = 'interior:m56939654.50332164';
+
+test('interiors: a building room names its town, the packs its town was laid out in, and its block and record', () => {
+  assert.deepEqual(interiorKeyParts(FARM), { mapId: 56939654, vendors: ['beautiful-villages', 'beautiful-cities'], x: 0, y: 2, record: 4 });
+  assert.deepEqual(interiorKeyParts(SHOP), { mapId: 56939654, vendors: [], x: 1, y: 1, record: 0 });
+  assert.equal(interiorKeyParts(`${SHOP}.i0123456789abcdef.0123abcd`).record, 0, 'an instance is its public room\'s building');
+  assert.equal(interiorKeyParts('dungeon:m131233'), null);
+});
+
+test('interiors: a room is judged only while the client stands its building as the server does', () => {
+  assert.equal(sameTurn([0, -1, 1, 0], [1e-16, -1, 1, 1e-16]), true);
+  assert.equal(sameTurn([1, 0, 0, 1], [0, -1, 1, 0]), false);
+  assert.equal(sameTurn(null, [1, 0, 0, 1]), false);
+  assert.deepEqual(readInputBatch({ f: [], p: [0, 0, 0], o: [1, 0, 0, 1] }).turn, [1, 0, 0, 1]);
+  assert.equal(readInputBatch({ f: [], p: [0, 0, 0], o: [1, 0, 0] }), null);
+  assert.equal(readInputBatch({ f: [], p: [0, 0, 0], o: [5, 0, 0, 1] }), null);
+});
+
+test('interiors: the server builds a building from the game files in its town\'s own layout, and nothing where that layout has no such building', { skip }, async () => {
+  const farm = await interiorLevel(files, FARM, ROOT);
+  assert.equal(farm.interior.block, 'WALLAA11.FARMAA02.RMB', 'the packs\' farm');
+  const plain = await interiorLevel(files, 'interior:m56939654.516', ROOT);
+  assert.equal(plain, null, 'Daggerfall\'s own block there is a wall with no fifth building');
+  const shop = await interiorLevel(files, SHOP, ROOT);
+  assert.equal(shop.interior.block, 'GEMSAL03.RMB');
+  assert.equal((await interiorLevel(files, FARM, ROOT)).interior.block, farm.interior.block, 'and the packs again after the plain town');
+  assert.ok(shop.enter.length > 0);
+  const [x, y, z] = shop.enter[0];
+  assert.ok(shop.collider.raycast([x, y + 0.5, z], [0, -1, 0], 4) < 4, 'a floor under the way in');
+});
+
+test('interiors: the server\'s room is the client\'s less the door\'s place - its doors keyed alike and standing alike', { skip }, async () => {
+  const server = await interiorLevel(files, SHOP, ROOT);
+  const turn = trs(0, 0, 0, 0, 0, 0);
+  for (const [i, v] of [0, 2, 8, 10].entries()) turn[v] = server.interior.turn[i];
+  const at = [1234.5, 67.25, -890.75];
+  const block = server.interior.dfBlock;
+  const client = await buildInteriorContext(files.models, block, block.index, 0, 0, 0, multiply(trs(...at, 0, 0, 0), turn), {});
+  const doors = (level) => [...level.actions.objects.values()].filter((o) => o.kind === 'door');
+  assert.equal(doors(server).length, 4);
+  assert.deepEqual(doors(server).map((o) => o.key), doors(client).map((o) => o.key));
+  const box = (level, key) => level.collider.bucketBoxes().find((b) => b.key === key);
+  for (const o of doors(server)) {
+    const s = box(server, o.key);
+    const c = box(client, o.key);
+    for (let k = 0; k < 3; k++) {
+      assert.ok(Math.abs(c.min[k] - at[k] - s.min[k]) < 1e-3, `${o.key} min ${k}`);
+      assert.ok(Math.abs(c.max[k] - at[k] - s.max[k]) < 1e-3, `${o.key} max ${k}`);
+    }
+  }
+});
+
+test('interiors: a house stands without the furniture and inner doors an owner may take out', { skip }, async () => {
+  const house = await interiorLevel(files, HOUSE, ROOT);
+  assert.ok(!house.collider.bucketBoxes().some((b) => b.key.startsWith('base:')), 'no piece an owner may take out is solid');
+  assert.equal([...house.actions.objects.values()].filter((o) => o.kind === 'door').length, 0);
+});
+
+test('interiors: an honest walk in a building raises no flag, a walk through its wall does, and a building stood otherwise is not judged', { skip }, async () => {
+  const level = await interiorLevel(files, SHOP, ROOT);
+  const [x, y, z] = level.enter[0];
+  const walk = (motorOf, turn, steps = 120, yaw = 0) => {
+    const client = new PlayerMotor(level.collider, STATS);
+    client.spawn(x, y, z);
+    for (let i = 0; i < 30; i++) client.update(1 / 60, { forward: 0, strafe: 0 }, 0);
+    const shadow = new MovementShadow({ level, stats: STATS, report: () => {} });
+    let now = 0;
+    shadow.push(readInputBatch({ f: [], p: [...client.pos], anchor: true, o: turn }));
+    shadow.step((now += 50));
+    for (let b = 0; b < steps / 3; b++) {
+      const f = [];
+      for (let i = 0; i < 3; i++) {
+        motorOf(client, yaw);
+        f.push(encodeFrame(1 / 60, { forward: 1, strafe: 0 }, yaw, 0));
+      }
+      shadow.push(readInputBatch({ f, p: [...client.pos] }));
+      shadow.step((now += 50));
+    }
+    return shadow.flags;
+  };
+  const honest = (m, yaw) => m.update(1 / 60, { forward: 1, strafe: 0 }, yaw);
+  const ghost = (m, yaw) => {
+    m.pos[0] += Math.sin(yaw) * 0.2;
+    m.pos[2] -= Math.cos(yaw) * 0.2;
+  };
+  for (const yaw of [0, Math.PI / 2, Math.PI, -Math.PI / 2]) assert.equal(walk(honest, level.interior.turn, 240, yaw), 0, `yaw ${yaw}`);
+  assert.ok(walk(ghost, level.interior.turn) > 0, 'through the walls');
+  assert.equal(walk(ghost, [1, 0, 0, 1].map((v, i) => (level.interior.turn[i] === v ? -v || 1 : v))), 0, 'a turn not the server\'s is not judged');
+});

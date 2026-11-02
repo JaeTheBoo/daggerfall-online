@@ -16,10 +16,15 @@ export const TIME_BANK_MAX_S = 0.5;
 export const QUEUE_MAX = 40;
 /** How close to a moving door or platform a player's batch goes unjudged. */
 export const MOVER_NEAR_M = 2;
+/** How far a building's turn as the client stood it may differ from the server's, per term. */
+export const TURN_EPSILON = 1e-3;
 /** How far under the surface the capsule's middle must be to swim: 50 classic units less 0.95 m, as the host has it. */
 const SWIM_DEPTH = 50 * 0.025 - 0.95;
 
 const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+
+/** Whether a client stood its building as the server built it: `turn` is the room's [m0, m2, m8, m10]. */
+export const sameTurn = (a, b) => Array.isArray(a) && Array.isArray(b) && a.length === 4 && a.every((v, i) => Math.abs(v - b[i]) <= TURN_EPSILON);
 
 /** How far the client's `c1` is past the server's `s1`, both moved from `s0`; 0 when it is not ahead. */
 export function aheadBy(s0, s1, c1) {
@@ -47,6 +52,8 @@ export class MovementShadow {
     this.recent = [];
     this.shortS = 0;
     this.flags = 0;
+    /** A building's room is judged only while the client says it stands the building as the server does. */
+    this.turnOk = !level?.interior;
   }
 
   push(batch) {
@@ -72,7 +79,8 @@ export class MovementShadow {
   _batch(b, nowMs) {
     const m = this.motor;
     if (!m) return;
-    if (!this.anchored || b.free || b.anchor) {
+    if (b.anchor && this.level.interior) this.turnOk = sameTurn(b.turn, this.level.interior.turn);
+    if (!this.anchored || b.free || b.anchor || !this.turnOk) {
       for (const f of b.frames) this._spend(f[0]);
       place(m, b.pos);
       this.anchored = true;
