@@ -4,7 +4,7 @@
 // code from the Team page. The private half is made non-extractable and kept in IndexedDB, so no script can read it out.
 // The session lives in sessionStorage only. Every player's words are put on the page as text, never as markup.
 import {
-  STAFF_SERVICE, SESSION_HEADER, PHONE_PAGE, REFRESH_MS, KIND_WORDS, staffWords, nextTs, b64url, reportOrder, ago, actionWords, phoneWords,
+  STAFF_SERVICE, SESSION_HEADER, PHONE_PAGE, REFRESH_MS, KIND_WORDS, riskOf, staffWords, nextTs, b64url, reportOrder, ago, actionWords, phoneWords,
 } from './staffPhoneLaw.js';
 
 const { crypto, sessionStorage } = globalThis;
@@ -111,6 +111,9 @@ function card(s, nowS) {
   const top = make('div', 'card-top');
   top.append(make('span', 'kind', /** @type {Record<string, string>} */ (KIND_WORDS)[s.kind] ?? s.kind));
   if (s.urgency === 'urgent') top.append(make('span', 'badge', 'Urgent'));
+  const risk = riskOf(s);
+  if (risk !== null) top.append(make('span', 'risk', `Risk ${risk}`));
+  if (s.evidence?.facts?.farmer === true) top.append(make('span', 'risk', 'Scripted farmer'));
   top.append(make('span', 'when', ago(s.createdAt, nowS)));
   box.append(top);
   box.append(make('div', 'who', s.name || s.subject));

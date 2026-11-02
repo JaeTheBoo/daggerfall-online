@@ -9,7 +9,7 @@ import { staffWords as serviceWords, STAFF_SESSION_HEADER } from '../../server-a
 import { CLAUDE_PAGE } from '../../server-account/src/staffClaude.js';
 import { DEFAULT_ACCOUNT_SERVICE } from '../../src/net/accountClient.js';
 import {
-  STAFF_SERVICE, SESSION_HEADER, PHONE_PAGE, staffWords, handleLc, nextTs, b64url, reportOrder, ago, actionWords, phoneWords,
+  STAFF_SERVICE, SESSION_HEADER, PHONE_PAGE, riskOf, staffWords, handleLc, nextTs, b64url, reportOrder, ago, actionWords, phoneWords,
 } from '../../src/tools/staffPhoneLaw.js';
 
 const { subtle } = globalThis.crypto;
@@ -35,6 +35,14 @@ test('reports read open first, urgent first, newest first; words for acts and re
   ];
   assert.deepEqual(reportOrder(rows).map((r) => r.id), [3, 4, 2, 1]);
   assert.deepEqual(rows.map((r) => r.id), [1, 2, 3, 4]);
+  const scored = [
+    { id: 5, status: 'pending', urgency: 'normal', createdAt: 99, evidence: { risk: 30 } },
+    { id: 6, status: 'pending', urgency: 'normal', createdAt: 1, evidence: { risk: 65 } },
+    { id: 7, status: 'pending', urgency: 'normal', createdAt: 50, evidence: {} },
+  ];
+  assert.deepEqual(reportOrder(scored).map((r) => r.id), [6, 5, 7]);
+  assert.equal(riskOf({ evidence: { risk: 101 } }), null);
+  assert.equal(riskOf({ evidence: { risk: 0 } }), 0);
   assert.equal(ago(100, 130), 'just now');
   assert.equal(ago(0, 7200), '2 h ago');
   assert.equal(actionWords({ act: 'mute', args: { minutes: 60 } }), 'Suggests: mute 60 min');

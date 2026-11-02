@@ -27,10 +27,17 @@ export const b64url = (buf) => {
   return globalThis.btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 };
 
-/** Pending first, then urgent first, then the newest. A copy; the list given is left alone. @param {any[]} list */
+/** A report's risk score, 0 to 100, or null when it carries none. @param {any} s */
+export const riskOf = (s) => {
+  const r = s?.evidence?.risk;
+  return Number.isInteger(r) && r >= 0 && r <= 100 ? r : null;
+};
+
+/** Pending first, then urgent first, then the highest risk, then the newest. A copy; the list given is left alone. @param {any[]} list */
 export const reportOrder = (list) =>
   [...list].sort((a, b) => (a.status === 'pending' ? 0 : 1) - (b.status === 'pending' ? 0 : 1)
     || (a.urgency === 'urgent' ? 0 : 1) - (b.urgency === 'urgent' ? 0 : 1)
+    || (riskOf(b) ?? -1) - (riskOf(a) ?? -1)
     || (b.createdAt ?? 0) - (a.createdAt ?? 0)
     || (b.id ?? 0) - (a.id ?? 0));
 
