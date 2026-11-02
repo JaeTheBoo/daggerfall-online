@@ -36,9 +36,12 @@ the receiver claimed little from raids, bounties and camps. Free trades alone fl
 summary, the evidence as stored, and one suggested act from the staff doors that already exist (mute, trade hold, watch).
 Suggestions show on the Staff Panel only; Claude posts no Discord card.
 **The watchlist.** Each sweep, Claude keeps its top players on every staff member's own watchlist, Admins and Moderators
-alike. They are up to 20 players with a suggestion in the last day that nobody dismissed, urgent first and then the newest.
+alike. They are up to 20 players with a suggestion in the last day that nobody dismissed, urgent first, then the economy, then the newest.
 A player who drops out of that list comes off again, but only where Claude put them; `claude_watch` records those rows.
 A player a member watches by their own press is never touched, and a full list takes no more.
+
+**Priority.** The economy comes first: copies found, unexplained gains, trade holds and bot rings are read first. Network
+bursts and the Monster watch are low priority, never urgent whatever the model says, and read last.
 
 **Trades.** Players give each other items for free all the time, and that is never a problem. The bot-ring query counts
 gold given for nothing back, and materials given free only from a giver who farmed nodes in the window.

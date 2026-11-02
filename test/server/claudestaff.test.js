@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { standService } from '../accountDb.mjs';
 import { staffWords, STAFF_SESSION_HEADER } from '../../server-account/src/staff.js';
 import {
-  claudeSweep, claudeKeep, syncWatch, botRings, scriptedSigns, claudeOn, SWEEP_S, QUIET_SWEEP_S, RING_AROUND_HOURS, CLAUDE_KEEP_S, claudePrompt,
+  claudeSweep, claudeKeep, syncWatch, botRings, scriptedSigns, claudeOn, SWEEP_S, QUIET_SWEEP_S, RING_AROUND_HOURS, CLAUDE_KEEP_S, CLAUDE_WATCH_MAX, claudePrompt,
 } from '../../server-account/src/claudeStaff.js';
 import { CLAUDE_ROUTES } from '../../server-account/src/staffClaude.js';
 import { orderWords, ORDER_KEYS_MAX } from '../../server-account/src/staffOrder.js';
@@ -185,7 +185,7 @@ test('sweep: one batched call, accounts as P tags, a suggestion written, shown o
   const row = t.raw.prepare('SELECT * FROM claude_suggestions').get();
   assert.equal(row.kind, 'net');
   assert.equal(row.subject, t.troll.id);
-  assert.equal(row.urgency, 'urgent');
+  assert.equal(row.urgency, 'normal', 'a network burst is low priority: never urgent, whatever the model says');
   assert.equal(row.status, 'pending');
   assert.deepEqual(JSON.parse(row.action), { act: 'watch', path: '/v1/staff/watch/add', args: { target: t.troll.id } });
   assert.equal(api.calls.some((c) => String(c.url).includes('discord')), false, 'the Staff Panel only: no Discord card');
@@ -313,6 +313,20 @@ const flagAll = (body) => {
   const items = JSON.parse(msg.slice('<data>'.length, -'</data>'.length)).items;
   return { suggestions: items.map((it) => ({ item: it.i, urgent: true, summary: `Look at ${it.kind}.`, act: 'none', minutes: 0 })) };
 };
+
+test('watchlist: a full top list keeps the economy ahead of newer low-priority finds', async () => {
+  const t = await stand('on');
+  const at = nowS();
+  const put = (kind, sub, created) => t.raw.prepare("INSERT INTO claude_suggestions (kind, subject, urgency, summary, evidence, created_at) VALUES (?, ?, 'normal', 's', '{}', ?)").run(kind, sub, created);
+  const copier = await t.s.registered('Copier');
+  put('dupe', copier.id, at - 600);
+  for (let i = 0; i < CLAUDE_WATCH_MAX; i++) put('net', (await t.s.registered(`Burst${i}`)).id, at - i);
+  await syncWatch(t.s.env.DB, t.s.env, at);
+  const lead = t.raw.prepare("SELECT id FROM players WHERE handle = 'SirMcMobdon'").get().id;
+  const watched = t.raw.prepare('SELECT target FROM staff_watch WHERE staff = ?').all(lead).map((r) => r.target);
+  assert.equal(watched.length, CLAUDE_WATCH_MAX);
+  assert.ok(watched.includes(copier.id), 'the older copy find beats the newest burst');
+});
 
 test('hands off: a subject with a claimed case or a freeze gets no suggestion; unclaimed, the same subject does', async () => {
   const t = await stand('on');
