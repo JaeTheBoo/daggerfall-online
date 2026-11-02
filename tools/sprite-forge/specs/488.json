@@ -8,7 +8,7 @@
   {"anim": "walk", "view": 3, "frames": 4, "canvas": [68, 110], "place": [37, 109]},
   {"anim": "walk", "view": 4, "frames": 4, "canvas": [63, 109], "place": [31, 107]},
   {"anim": "attack", "view": 0, "frames": 6, "canvas": [126, 145], "place": [76, 143]},
-  {"anim": "attack", "view": 1, "frames": 6, "canvas": [140, 143], "place": [80, 140]},
+  {"anim": "attack", "view": 1, "frames": 6, "canvas": [140, 143], "place": [78, 140]},
   {"anim": "attack", "view": 2, "frames": 6, "canvas": [118, 142], "place": [84, 140]},
   {"anim": "attack", "view": 3, "frames": 6, "canvas": [98, 142], "place": [69, 140]},
   {"anim": "attack", "view": 4, "frames": 6, "canvas": [120, 142], "place": [52, 141]},
