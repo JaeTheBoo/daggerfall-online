@@ -8,7 +8,7 @@
   "settlementRevision": "settle-0",
   "worldSeed": 1529170801,
   "fit": { "ox": 589, "oy": 883.5, "ppu": 15.5 },
-  "groundLaw": 5,
+  "groundLaw": 6,
   "published": [],
-  "groundPrints": { "5": "" }
+  "groundPrints": { "5": "", "6": "" }
 }
