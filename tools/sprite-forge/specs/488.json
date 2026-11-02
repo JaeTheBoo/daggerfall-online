@@ -22,10 +22,10 @@
   {"anim": "idle", "view": 2, "frames": 1, "canvas": [94, 110], "place": [62, 110]},
   {"anim": "idle", "view": 3, "frames": 1, "canvas": [62, 111], "place": [40, 111]},
   {"anim": "idle", "view": 4, "frames": 1, "canvas": [55, 110], "place": [26, 107]},
-  {"anim": "bow", "view": 0, "frames": 4, "canvas": [64, 138], "place": [37, 135]},
+  {"anim": "bow", "view": 0, "frames": 4, "canvas": [64, 138], "place": [38, 135]},
   {"anim": "bow", "view": 1, "frames": 4, "canvas": [97, 136], "place": [68, 134]},
   {"anim": "bow", "view": 2, "frames": 4, "canvas": [102, 133], "place": [67, 131]},
-  {"anim": "bow", "view": 3, "frames": 4, "canvas": [92, 129], "place": [46, 127]},
-  {"anim": "bow", "view": 4, "frames": 4, "canvas": [66, 130], "place": [24, 128]}
+  {"anim": "bow", "view": 3, "frames": 4, "canvas": [92, 129], "place": [47, 127]},
+  {"anim": "bow", "view": 4, "frames": 4, "canvas": [66, 130], "place": [25, 128]}
  ]
 }
