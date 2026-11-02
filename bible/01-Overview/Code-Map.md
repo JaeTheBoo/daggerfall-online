@@ -13,6 +13,7 @@ change that adds a directory adds its row here.
 | `src/` | The game client. Everything the browser and the desktop app run. |
 | `server/` | The relay (a Cloudflare Worker, one Durable Object `Room` per room): the wire's authority. `server/src/index.js` is its host. |
 | `server-account/` | The account service (a Cloudflare Worker): accounts, and what the realm keeps between sessions - guilds, boards, ladders. `migrations/` are D1 migrations - applied, never edited. |
+| `game-server/` | The game server (a Node process, many rooms each): it verifies the relay's identity tokens and runs `src/sim/` as the authority, 20 ticks a second. |
 | `app/` | The desktop app's Electron shell (`main.cjs`, preloads, packaging). |
 | `bible/` | The design reference, one folder a section (`01-Overview/` to `12-Enhanced-AI/`). `Home.md` is the index and holds the rules that bind every change. |
 | `test/` | Every test, in the folder of the layer it tests and, there, its feature's folder (`test/systems/arena/`) - mapped below. |
@@ -38,6 +39,7 @@ change that adds a directory adds its row here.
 | `src/poi/` | Points of interest: the editor's document, its import and export, and the feed the game stands. |
 | `src/render/` | The WebGL2 renderer: programs, passes, meshes, textures, sky. |
 | `src/scenes/` | The four hosts (`world.js`, `worldModes.js`, `dungeonContext.js`, `exterior.js`), loose, and the modules they wire (`*Host.js` - `Host-Split.md`). |
+| `src/sim/` | The game's rules with no renderer, UI, scene host or browser globals: the browser and the game server both run them. `test/sim/boundary.test.js` holds the line. |
 | `src/systems/` | Game law that is not combat or online: items, quests, guilds, travel, time, saving, sound. |
 | `src/tools/` | The labs' code: the modules the root `*.html` lab pages load, and two they share. |
 | `src/ui/` | Every window, menu and HUD element, classic and Enhanced. |
@@ -431,7 +433,7 @@ folders are not a layer of `src/`:
 
 | Folder | What lives there |
 |---|---|
-| `test/server/` | The relay's and the account Worker's own tests (`server/`, `server-account/`, their migrations). |
+| `test/server/` | The relay's, the account Worker's and the game server's own tests (`server/`, `server-account/`, their migrations, `game-server/`). |
 | `test/tooling/` | The tools, the scripts, the desktop shell and CI's workflows: the move tool (`tidy1_movetool.test.js`; the tree it left, `tidy1_codemap.test.js`), the shards, the release, the installers. |
 | `test/bible/` | The bible's own laws: `manifest.test.js` (unique test names, no file table in Testing.md) and `audit18_bible_docs.test.js` (paths the bible names exist, the open-flags list, no merge markers). |
 | `test/tree/` | Laws over the whole tree: every module loads, no temporal dead zone, the shaders evaluate. |
