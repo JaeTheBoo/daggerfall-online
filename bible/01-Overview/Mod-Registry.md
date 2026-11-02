@@ -4,6 +4,14 @@ One row for each directory in `vendor/`: other people's work the game carries, w
 its permission. Each mod's README is the long form; this table is the index. `test/systems/hard4_registry.test.js`
 derives the row list from the filesystem, so a new vendor directory cannot arrive without its row.
 
+## The project's licence does not reach these works
+
+The game's own code is under the GNU AGPL (`LICENSE`). No work in this table is: each keeps the terms in its
+`licence / permission` cell, and `NOTICE` section 1 says so for the whole tree. A work under MIT or another open
+licence may be used by anyone under that licence. A work carried by a permission its author gave to DFO Online is not
+open to anyone else, and a fork must ask the author itself. That is why a `RECORD OPEN` row matters: until the
+author's own words are pasted in, the project cannot show what was granted, or to whom.
+
 ## What `RECORD OPEN` means, and what it does not
 
 It does **not** mean the work is used without permission. In every case the README records that permission was

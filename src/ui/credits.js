@@ -33,6 +33,7 @@
 // ═══════════════════════════════════════════════════════════════════
 
 import { t, availableLocales, intlLocale, BASE_LOCALE, PSEUDO_LOCALE } from '../systems/textManager.js';
+import { BRAND_LOGO_ALT } from './brandMark.js';
 
 export const CREDITS = Object.freeze({
   builtOn: Object.freeze([
@@ -1080,6 +1081,21 @@ export const CREDITS = Object.freeze({
       link: 'https://github.com/Ralzar81/MUDEX',
     }),
   ]),
+});
+
+/** The About pane's Appropriate Legal Notices under the AGPL. NOTICE section 2b makes a fork keep `attribution`, and
+ *  the AGPL's section 13 makes it point `source` at its own code. */
+export const LEGAL = Object.freeze({
+  get attribution() {
+    return `${BRAND_LOGO_ALT} © 2026 ${t('credits.author.andContributors', '{name} and contributors', { name: 'Lattymoy' })}`;
+  },
+  source: 'https://github.com/Lattymoy/daggerfall-js-source',
+  get licence() {
+    return t(
+      'credits.legal.licence',
+      'Free software under the GNU Affero General Public License, version 3, with no warranty. Get the source code here:',
+    );
+  },
 });
 
 /** Names as the player's language lists them ("A, B and C"). */

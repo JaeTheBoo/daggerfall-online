@@ -78,5 +78,5 @@ byte-exact. Structure may be simpler; behaviour may not change unless the change
 ## Attribution
 
 Format knowledge and game logic derive from Daggerfall Unity (MIT, Interkarma and contributors) and the UESP and
-dfworkshop format documentation. Arena's formats derive from OpenTESArena (MIT, The OpenTESArena Developers). LICENSE
+dfworkshop format documentation. Arena's formats derive from OpenTESArena (MIT, The OpenTESArena Developers). NOTICE
 and README credit both.

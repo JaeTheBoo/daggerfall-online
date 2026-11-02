@@ -187,6 +187,7 @@ coll.whole.missing,"У вашого облікового запису цього
 coll.whole.with,"У комплекті"
 combat.leadLeftHand,"Провідна рука — ліва."
 combat.leadRightHand,"Провідна рука — права."
+credits.legal.licence,"Вільне програмне забезпечення за ліцензією GNU Affero General Public License версії 3, без жодних гарантій. Вихідний код тут:"
 credits.mudex.terms,"Використано з дозволу, зі слів Mac; обидві його таблиці перенесено байт у байт. У репозиторії ліцензію не вказано."
 credits.mudex.what,"Meaner Unleveled Daggerfall Enemy Expansion: Meaner Monsters у тому вигляді, у якому автор зробив його для Daggerfall Enemy Expansion. Коли ввімкнено обидва, він задає характеристики 35 чудовиськ, старих і нових, і дає кожному типу підземелля власні тематичні таблиці зустрічей, що не залежать від рівня."
 decor.bar.keys.nudge,"Цифрова клавіатура 4, 6, 8 і 2 (Shift або Ctrl — дрібні кроки)"

@@ -29,3 +29,8 @@ or the places it leaves out and why. Name the case past the Bay its pins hold. -
 ## Verification
 
 <!-- What was run, and what could not be verified here. -->
+
+## Contribution terms
+
+- [ ] I agree to the terms in `CONTRIBUTING.md`: the AGPL, the licence to the owner, and the Developer Certificate of
+      Origin. My commits are signed off (`git commit -s`).

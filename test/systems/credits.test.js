@@ -4,7 +4,7 @@ import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { CREDITS } from '../../src/ui/credits.js';
+import { CREDITS, LEGAL } from '../../src/ui/credits.js';
 import { FEATURES, WINDMILLS_KEY } from '../../src/systems/features.js';   // WM3: the Features home, and the Windmills switch's declaration
 import { OVERHAUL_PANELS } from '../../src/systems/overhauls.js';
 import { UI_PACKS } from '../../src/systems/uiPack.js';
@@ -63,8 +63,13 @@ test('CR1: a mod row carries what a modder is owed - title, author, what it is, 
 
 test('CR1: the About pane renders the table, mods under their own heading, through the one module', () => {
   const menu = read('src/ui/enhanced/enhancedMenu.js');
-  assert.match(menu, /import \{ CREDITS, translationCredits \} from '\.\.\/credits\.js'/);   // L10N6: the translations' rows beside the works'
+  assert.match(menu, /import \{ CREDITS, LEGAL, translationCredits \} from '\.\.\/credits\.js'/);   // L10N6: the translations' rows beside the works'
   assert.match(menu, /function paneAbout\(body\) \{[\s\S]*?body\.append\(creditsCard\(\)\);/, 'About does not show the credits');
+  // The AGPL's legal notices: the attribution NOTICE makes a fork keep, the licence, and the source link.
+  assert.match(menu, /function paneAbout\(body\) \{[\s\S]*?LEGAL\.attribution[\s\S]*?LEGAL\.licence[\s\S]*?LEGAL\.source[\s\S]*?body\.append\(creditsCard\(\)\);/,
+    'About does not show the legal notices');
+  assert.ok(read('NOTICE').replace(/\s+/g, ' ').includes(`"${LEGAL.attribution}"`), 'the screen\'s attribution is the line NOTICE names');
+  assert.equal(LEGAL.source, 'https://github.com/Lattymoy/daggerfall-js-source');
   assert.match(menu, /group\(t\('menu\.credits\.builtOn', 'Built on'\), CREDITS\.builtOn\);\s*\n\s*group\(t\('menu\.credits\.mods', 'Mods'\), CREDITS\.mods\);/, 'the two groups are not both rendered, in that order');
   // The renderer knows the SHAPE and no work by name.
   const fn = menu.slice(menu.indexOf('function creditsCard()'), menu.indexOf('// ── SHELL'));

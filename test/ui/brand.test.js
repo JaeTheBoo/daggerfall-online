@@ -399,7 +399,7 @@ test('BR5: the original game is named only where it must be - in what a player r
   assert.ok(landing.includes('You need <b>your own copy</b> of The Elder Scrolls II: Daggerfall, free since 2009.'), 'the copy a player brings, by its whole name');
   assert.ok(landing.includes('The Elder Scrolls and Daggerfall are trademarks of ZeniMax Media Inc.'), 'the trademark notice on the site');
   assert.ok(read('README.md').includes('The Elder Scrolls and Daggerfall are trademarks of ZeniMax\nMedia Inc.'), 'and in the README');
-  assert.ok(read('LICENSE').includes('The Elder Scrolls II: Daggerfall is the property of Bethesda Softworks.'), 'the licence\'s own line');
+  assert.ok(read('NOTICE').includes('The Elder Scrolls II: Daggerfall is the property of Bethesda Softworks.'), 'the licence\'s own line, in NOTICE beside the AGPL');
   assert.match(read('src/ui/credits.js'), /title: 'The Elder Scrolls II: Daggerfall',\n {6}author: 'Bethesda Softworks',/, 'the credits\' first row');
   assert.match(read('app/lib/launcherState.cjs'), /title: 'Where is Daggerfall\?',/, 'the launcher asks for the files by the game\'s name');
   assert.match(read('src/formats/mapsTables.js'), /'Wrothgarian Mountains',\n\s*'Daggerfall',\n\s*'Glenpoint'/, 'and the Bay\'s own region keeps its name');

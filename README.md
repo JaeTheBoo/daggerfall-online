@@ -4,8 +4,8 @@
 played from your own copy of The Elder Scrolls II: Daggerfall. It began as a
 1:1 port of Daggerfall Unity (MIT, Interkarma and contributors) and is now its
 own game: Daggerfall Unity is the reference for its data layer and logic, not a
-target to match. Presentation rebuilt on hand-rolled WebGL2. MIT licensed, with
-Daggerfall Unity's notice alongside (LICENSE). DFO Online is an independent,
+target to match. Presentation rebuilt on hand-rolled WebGL2. Licensed under the
+GNU AGPL v3 (LICENSE), with Daggerfall Unity's notice in NOTICE. DFO Online is an independent,
 unofficial project, not affiliated with or endorsed by Bethesda Softworks or
 ZeniMax Media. The Elder Scrolls and Daggerfall are trademarks of ZeniMax
 Media Inc.
@@ -44,6 +44,17 @@ Support on Ko-fi: https://ko-fi.com/daggerfallonline
 The monthly goal, suggested support levels, and funding breakdown are in
 [`SUPPORT.md`](SUPPORT.md). Sponsorship does not lock gameplay, source code,
 or normal releases behind a paywall.
+
+## Licence, name and forks
+
+- **Code:** GNU Affero General Public License, version 3 (`LICENSE`). If you run a changed copy as an online
+  service, you must offer its players its source code. Versions released before the change stay under the MIT
+  License.
+- **What the licence does not cover:** `NOTICE` lists it. This includes the mods in `vendor/` that are here only by
+  their authors' permission, and the project's logo and art. It also sets the licence's additional terms, such as
+  the attribution line a fork keeps.
+- **The name and logo** are not licensed. A fork takes its own name: see `TRADEMARKS.md`.
+- **Contributing:** `CONTRIBUTING.md`.
 
 ## Reporting exploits and security issues
 
