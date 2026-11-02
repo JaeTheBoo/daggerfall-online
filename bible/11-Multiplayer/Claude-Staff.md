@@ -18,7 +18,7 @@ with `staff-login`, so nobody can drive the account from a panel.
 `CLAUDE_STAFF_MODEL`, answered under a JSON schema. The sources are the chat-report cases with the reviewer's shadow verdict,
 Network bursts, the Monster watch, the bot check's reaction timing, copies found, gains no witness explains, trade holds and
 the bot-ring query. With fewer than `CLAUDE_STAFF_QUIET_MIN` players online it runs every two hours instead and covers
-everything since the last run. The last run is one row in `claude_state`.
+everything since the last run; it is `"0"`, so the sweep always runs every 15 minutes. The last run is one row in `claude_state`.
 
 **What the model sees.** Players' words go in as JSON inside one tag, with every `<` and `>` escaped, and the prompt says they
 are data. Accounts are labelled P1, P2 and so on; no name or id is sent. A call the API never answered is given back. The
@@ -35,6 +35,13 @@ the receiver claimed little from raids, bounties and camps. Free trades alone fl
 **Suggestions.** Each row in `claude_suggestions` has a kind, the subject account, an optional case id, an urgency, a
 summary, the evidence as stored, and one suggested act from the staff doors that already exist (mute, trade hold, watch).
 Suggestions show on the Staff Panel only; Claude posts no Discord card.
+**The watchlist.** Each sweep, Claude keeps its top players on every staff member's own watchlist, Admins and Moderators
+alike. They are up to 20 players with a suggestion in the last day that nobody dismissed, urgent first and then the newest.
+A player who drops out of that list comes off again, but only where Claude put them; `claude_watch` records those rows.
+A player a member watches by their own press is never touched, and a full list takes no more.
+
+**Trades.** Players give each other items for free all the time, and that is never a problem. The bot-ring query counts
+gold given for nothing back, and materials given free only from a giver who farmed nodes in the window.
 Admins read all suggestions; Moderators read the chat reports only.
 
 **Deciding.** Only accounts in `CLAUDE_ORDER_HANDLES` may accept or dismiss, and a refusal is audited as denied. Accepting

@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { standService } from '../accountDb.mjs';
 import { staffWords, STAFF_SESSION_HEADER } from '../../server-account/src/staff.js';
 import {
-  claudeSweep, claudeKeep, botRings, scriptedSigns, claudeOn, SWEEP_S, QUIET_SWEEP_S, RING_AROUND_HOURS, CLAUDE_KEEP_S, claudePrompt,
+  claudeSweep, claudeKeep, syncWatch, botRings, scriptedSigns, claudeOn, SWEEP_S, QUIET_SWEEP_S, RING_AROUND_HOURS, CLAUDE_KEEP_S, claudePrompt,
 } from '../../server-account/src/claudeStaff.js';
 import { CLAUDE_ROUTES } from '../../server-account/src/staffClaude.js';
 import { orderWords, ORDER_KEYS_MAX } from '../../server-account/src/staffOrder.js';
@@ -106,6 +106,7 @@ test('switched on in the config, and wired: the cron jobs and the staff doors ex
   assert.match(toml, /^CLAUDE_STAFF = "on"$/m);
   assert.match(toml, /^MOD_AI = "shadow"$/m);
   assert.match(toml, /^CLAUDE_ORDER_HANDLES = "SirMcMobdon,kpblca_1,Lattymoy"$/m);
+  assert.match(toml, /^CLAUDE_STAFF_QUIET_MIN = "0"$/m, "it sweeps every fifteen minutes however few are online");
   assert.ok(MINUTE_JOBS.some(([n]) => n === 'safety'));
   assert.ok(HOUR_JOBS.some(([n]) => n === 'safety-sweep'));
   for (const r of CLAUDE_ROUTES) assert.ok(STAFF_ROUTES.has(r), r);
@@ -124,16 +125,16 @@ test('scriptedSigns: a loop is flagged, a person is not', () => {
   assert.deepEqual(scriptedSigns(person, messy), []);
 });
 
-test('bot ring: a guild sharing materials is not flagged; three scripted feeders into one quiet receiver is', async () => {
+test('bot ring: free items are not flagged; scripted feeders sending gold or node-farmed materials for nothing into one quiet receiver are', async () => {
   const t = await stand('on');
   const at = nowS();
   let sids = 0;
   const feeder = async (n) => t.s.registered(`Feeder${n}`);
-  const free = (to, from, n) => {
+  const free = (to, from, n, got = { items: [], gold: 500 }) => {
     for (let i = 0; i < n; i++)
       t.insert('realm_trades', {
         sid: `s${++sids}`, a_player: to.id, a_char: 'c1', a_lease: 'l', a_seq: 1, a_half: '{}', b_player: from.id, b_char: 'c2', state: 'done',
-        result: JSON.stringify({ a: { seq: 2, items: [{ id: 'ore' }], gold: 0 }, b: { seq: 2, items: [], gold: 0 } }), created_at: at - 100 - i,
+        result: JSON.stringify({ a: { seq: 2, ...got }, b: { seq: 2, items: [], gold: 0 } }), created_at: at - 100 - i,
       });
   };
   const script = (who) => {
@@ -150,15 +151,23 @@ test('bot ring: a guild sharing materials is not flagged; three scripted feeders
   // a ring: the same shape, three feeders playing round the clock, one receiver with no fights
   const sink = await t.s.registered('Sink');
   const ring = [await feeder(4), await feeder(5), await feeder(6)];
-  for (const f of ring) { free(sink, f, 4); script(f); }
+  for (const f of ring) { free(sink, f, 4, { items: [{ id: 'ore' }], gold: 0 }); script(f); }
+  assert.deepEqual(await botRings(t.s.env.DB, at), [], 'players giving each other items for free is not a problem');
+  // the same feeders farm nodes: their free materials now count
+  for (const f of ring) t.insert('node_harvests', { day: 1, node: `n-${f.id}`, kind: 'ore', player: f.id, char_id: 'c2', profession: 'mining', material: 'ore', qty: 1, xp: 1, at: at - 500, rid: `r-${f.id}`, n: '1' });
   const found = await botRings(t.s.env.DB, at);
   assert.equal(found.length, 1);
   assert.equal(found[0].receiver, sink.id);
   assert.equal(found[0].facts.feeders.length, 3);
   assert.ok(found[0].facts.feeders.every((f) => f.signs.includes('round-the-clock')));
+  // gold for nothing counts from scripted givers who farm no nodes
+  const pot = await t.s.registered('Pot');
+  const golders = [await feeder(7), await feeder(8)];
+  for (const f of golders) { free(pot, f, 4); script(f); }
+  assert.ok((await botRings(t.s.env.DB, at)).some((r) => r.receiver === pot.id));
   // the receiver does plenty else: no candidate
   for (let i = 0; i < 10; i++) t.insert('progress_hours', { player: sink.id, stream: 'raid', hour: at - (at % HOUR) - i * HOUR, amount: 1, played_s: 100, claims: 1 });
-  assert.deepEqual(await botRings(t.s.env.DB, at), []);
+  assert.deepEqual((await botRings(t.s.env.DB, at)).map((r) => r.receiver), [pot.id]);
 });
 
 test('sweep: one batched call, accounts as P tags, a suggestion written, shown on the Staff Panel only; never acts', async () => {
@@ -180,6 +189,15 @@ test('sweep: one batched call, accounts as P tags, a suggestion written, shown o
   assert.equal(row.status, 'pending');
   assert.deepEqual(JSON.parse(row.action), { act: 'watch', path: '/v1/staff/watch/add', args: { target: t.troll.id } });
   assert.equal(api.calls.some((c) => String(c.url).includes('discord')), false, 'the Staff Panel only: no Discord card');
+  const watchers = t.raw.prepare('SELECT p.handle FROM staff_watch w JOIN players p ON p.id = w.staff WHERE w.target = ? ORDER BY p.handle').all(t.troll.id).map((r) => r.handle);
+  assert.deepEqual(watchers, ['Asynian', 'SirMcMobdon', 'kpblca_1'], 'on every staff member\'s watchlist, Moderators too');
+  // a member's own watch of another player stays; dismissed, the flagged player comes off only where Claude put them
+  const lead = t.raw.prepare("SELECT id FROM players WHERE handle = 'SirMcMobdon'").get().id;
+  t.raw.prepare('INSERT INTO staff_watch (staff, target, at) VALUES (?, ?, ?)').run(lead, t.sylvia.id, at);
+  t.raw.prepare("UPDATE claude_suggestions SET status = 'dismissed'").run();
+  await syncWatch(t.s.env.DB, t.s.env, at + 1);
+  assert.deepEqual(t.raw.prepare('SELECT target FROM staff_watch').all().map((r) => r.target), [t.sylvia.id], 'off again, and the member\'s own watch untouched');
+  assert.equal(t.raw.prepare('SELECT COUNT(*) AS n FROM claude_watch').get().n, 0);
   assert.equal(t.raw.prepare('SELECT banned_until FROM players WHERE id = ?').get(t.troll.id).banned_until, null);
   assert.equal(t.raw.prepare('SELECT calls FROM mod_ai_days WHERE day LIKE ?').get('%:claude').calls, 1);
   // within the gap nothing runs; a second sweep after the gap finds the pending row already there
@@ -308,6 +326,7 @@ test('hands off: a subject with a claimed case or a freeze gets no suggestion; u
   const api = stubApi(flagAll);
   await claudeSweep(t.ctx(at), t.s.env, { fetchFn: api.fetchFn });
   assert.deepEqual(t.raw.prepare('SELECT subject FROM claude_suggestions').all().map((r) => r.subject), [t.sylvia.id], 'only the unheld subject');
+  assert.deepEqual([...new Set(t.raw.prepare('SELECT target FROM staff_watch').all().map((r) => r.target))], [t.sylvia.id], 'a held subject goes on no watchlist');
   assert.equal(api.calls.some((c) => String(c.url).includes('discord')), false, 'the Staff Panel only: no Discord card');
   assert.equal(t.raw.prepare("SELECT claimed_by FROM mod_cases WHERE id = 'case0000000009'").get().claimed_by, claimer, 'the claim is untouched');
   // the claim lapses: the same subject now gets a suggestion
