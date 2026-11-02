@@ -114,3 +114,54 @@ test('interiors: an honest walk in a building raises no flag, a walk through its
   assert.equal(otherwise.judged, 0);
   assert.match(otherwise.summary(), /building stood otherwise$/);
 });
+
+/** The two houses an honest walk was flagged in before the ahead rule went flat: both town packs. */
+const PACK_HOUSES = ['interior:m56939654.50463244', 'interior:m56939654.50659852'];
+
+/** A body walking a house as the client builds it, every way and into everything, judged by the server's room. */
+async function roamHouse(key, move) {
+  const server = await interiorLevel(files, key, ROOT);
+  const turn = trs(0, 0, 0, 0, 0, 0);
+  for (const [i, v] of [0, 2, 8, 10].entries()) turn[v] = server.interior.turn[i];
+  const client = await buildInteriorContext(files.models, server.interior.dfBlock, server.interior.dfBlock.index, interiorKeyParts(key).record, 0, 0, turn, {});
+  assert.ok(client.collider.bucketBoxes().length >= server.collider.bucketBoxes().length, 'the client has its furniture');
+  const body = new PlayerMotor(client.collider, STATS);
+  const [x, y, z] = server.enter[0];
+  body.spawn(x, y, z);
+  for (let i = 0; i < 30; i++) body.update(1 / 60, { forward: 0, strafe: 0 }, 0);
+  const why = [];
+  const shadow = new MovementShadow({ level: server, stats: STATS, report: (f) => why.push(f.why) });
+  let now = 0;
+  shadow.push(readInputBatch({ f: [], p: [...body.pos], anchor: true, o: server.interior.turn }));
+  shadow.step((now += 50));
+  for (let b = 0; b < 600; b++) {
+    const yaw = Math.floor(b / 20) * 2.399;
+    const run = b % 40 < 20;
+    const f = [];
+    for (let i = 0; i < 3; i++) {
+      move(body, yaw, run);
+      f.push(encodeFrame(1 / 60, { forward: 1, strafe: 0, run }, yaw, 0));
+    }
+    shadow.push(readInputBatch({ f, p: [...body.pos] }));
+    shadow.step((now += 50));
+  }
+  return { shadow, why };
+}
+
+test('interiors: an honest walk round a house\'s furniture, which the server stands without, raises no flag', { skip }, async () => {
+  for (const key of PACK_HOUSES) {
+    const { shadow, why } = await roamHouse(key, (m, yaw, run) => m.update(1 / 60, { forward: 1, strafe: 0, run }, yaw));
+    assert.equal(shadow.flags, 0, `${key}: ${why.join(', ')}`);
+    assert.ok(shadow.judged > 500, `${key}: judged`);
+  }
+});
+
+test('interiors: a house\'s walls still hold - a body walking through them at a walk is flagged for the wall', { skip }, async () => {
+  for (const key of PACK_HOUSES) {
+    const { why } = await roamHouse(key, (m, yaw) => {
+      m.pos[0] += Math.sin(yaw) * 0.04;
+      m.pos[2] -= Math.cos(yaw) * 0.04;
+    });
+    assert.ok(why.includes('wall'), `${key}: ${why.join(', ')}`);
+  }
+});

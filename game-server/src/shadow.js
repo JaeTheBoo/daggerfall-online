@@ -1,8 +1,10 @@
 // Movement in shadow: the server replays each player's motor updates on its own collider and
 // compares where that puts them with where their client says they are. The client still moves
 // itself; this only reports. A batch starts from the last position the server accepted, so a
-// small difference never builds up, and only a client AHEAD of the server counts: one stopped
-// by something the server lacks (a closed door) is never flagged.
+// small difference never builds up. The server may have less in a room than the client (a
+// house's furniture), so two signals count, and neither fires on a path that only went another
+// way: a client that covered more ground than the server's body could, and a client whose
+// straight way between two batches passed through one of the server's fixed walls.
 import { PlayerMotor } from '../../src/player/motor.js';
 import { inputOf } from '../../src/net/gsWire.js';
 
@@ -16,6 +18,12 @@ export const TIME_BANK_MAX_S = 0.5;
 export const QUEUE_MAX = 40;
 /** How close to a moving door or platform a player's batch goes unjudged. */
 export const MOVER_NEAR_M = 2;
+/** Ground a batch may cover past the server's before it counts: the two motors' rounding. */
+export const AHEAD_SLACK_M = 0.01;
+/** The wall test's line runs this far up the body from the feet. */
+export const CHEST = 0.75;
+/** How far short of the client's position a wall must be to count as passed through. */
+export const WALL_EPSILON_M = 0.02;
 /** How far a building's turn as the client stood it may differ from the server's, per term. */
 export const TURN_EPSILON = 1e-3;
 /** How far under the surface the capsule's middle must be to swim: 50 classic units less 0.95 m, as the host has it. */
@@ -26,10 +34,10 @@ const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 /** Whether a client stood its building as the server built it: `turn` is the room's [m0, m2, m8, m10]. */
 export const sameTurn = (a, b) => Array.isArray(a) && Array.isArray(b) && a.length === 4 && a.every((v, i) => Math.abs(v - b[i]) <= TURN_EPSILON);
 
-/** How far the client's `c1` is past the server's `s1`, both moved from `s0`; 0 when it is not ahead. */
+/** How much more ground the client's `c1` covered than the server's `s1`, both from `s0`, measured flat. */
 export function aheadBy(s0, s1, c1) {
-  if (dist(c1, s0) <= dist(s1, s0) + 1e-3) return 0;
-  return dist(c1, s1);
+  const flat = (p) => Math.hypot(p[0] - s0[0], p[2] - s0[2]);
+  return Math.max(0, flat(c1) - flat(s1) - AHEAD_SLACK_M);
 }
 
 function place(motor, p) {
@@ -104,7 +112,8 @@ export class MovementShadow {
     }
     if (!this._nearMover([s0, b.pos])) {
       this.judged++;
-      this._note(aheadBy(s0, m.pos, b.pos), nowMs, b.pos);
+      if (this._throughWall(s0, b.pos)) this._flag('wall', dist(s0, b.pos), b.pos);
+      else this._note(aheadBy(s0, m.pos, b.pos), nowMs, b.pos);
     }
     place(m, b.pos);
   }
@@ -132,13 +141,31 @@ export class MovementShadow {
     m.isPlayerSwimming = m.swimming = surf != null && m.pos[1] + m.height / 2 + SWIM_DEPTH < surf;
   }
 
+  /**
+   * Whether the straight line from `a` to `b`, at the chest, passes through a wall of the server's
+   * that never moves. Doors and platforms are left out: their state is still the client's word.
+   */
+  _throughWall(a, b) {
+    const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
+    const len = Math.hypot(d[0], d[1], d[2]);
+    if (len < WALL_EPSILON_M) return false;
+    this.movers ??= new Set(this.level.actions ? this.level.actions.objects.keys() : []);
+    const from = [a[0], a[1] + this.motor.height * CHEST, a[2]];
+    const hit = this.level.collider.raycast(from, d.map((v) => v / len), len, { skip: this.movers });
+    return hit < len - WALL_EPSILON_M;
+  }
+
   _note(ahead, nowMs, at) {
     while (this.recent.length && nowMs - this.recent[0][0] > AHEAD_WINDOW_MS) this.recent.shift();
     if (ahead > 0) this.recent.push([nowMs, ahead]);
     const sum = this.recent.reduce((s, r) => s + r[1], 0);
     if (sum <= AHEAD_FLAG_M) return;
-    this.flags++;
-    this.report({ why: 'ahead', metres: Math.round(sum * 100) / 100, shortS: Math.round(this.shortS * 100) / 100, at: at.map((v) => Math.round(v * 100) / 100) });
+    this._flag('ahead', sum, at);
     this.recent = [];
+  }
+
+  _flag(why, metres, at) {
+    this.flags++;
+    this.report({ why, metres: Math.round(metres * 100) / 100, shortS: Math.round(this.shortS * 100) / 100, at: at.map((v) => Math.round(v * 100) / 100) });
   }
 }

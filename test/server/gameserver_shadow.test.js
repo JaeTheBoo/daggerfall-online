@@ -70,10 +70,12 @@ test('gs wire: a place file holds the fixed buckets, and the server builds the s
   assert.equal(rebuilt.raycast([0, 1, 0], [0, 0, 1], 10), Infinity, 'and nothing stands north');
 });
 
-test('shadow: aheadBy counts only a client past the server', () => {
+test('shadow: aheadBy counts only ground the client covered past the server', () => {
   assert.equal(aheadBy([0, 0, 0], [1, 0, 0], [0.5, 0, 0]), 0, 'held back by something the server lacks');
   assert.equal(aheadBy([0, 0, 0], [1, 0, 0], [1, 0, 0]), 0);
-  assert.equal(aheadBy([0, 0, 0], [1, 0, 0], [2, 0, 0]), 1);
+  assert.ok(Math.abs(aheadBy([0, 0, 0], [1, 0, 0], [2, 0, 0]) - 0.99) < 1e-9);
+  assert.equal(aheadBy([0, 0, 0], [1, 0, 0], [0, 0, 1]), 0, 'as far, another way: round furniture the server lacks');
+  assert.equal(aheadBy([0, 0, 0], [1, 0, 0], [1, 0.4, 0]), 0, 'up a step the server lacks');
 });
 
 test('shadow: an honest walk into a wall and along the floor is never flagged', () => {
@@ -92,7 +94,7 @@ test('shadow: a client that steps through the wall is flagged at once', () => {
   const { flags, client } = walk({ batches: 30, yaw: EAST, cheat: (c, b) => { if (b === 20) c.pos[0] = 3.5; } });
   assert.ok(client.pos[0] > 3, 'the client stands past the wall');
   assert.equal(flags.length, 1);
-  assert.equal(flags[0].why, 'ahead');
+  assert.equal(flags[0].why, 'wall', 'its straight way went through the wall');
 });
 
 test('shadow: frames claiming more time than has passed are cut, and the client shows ahead', () => {
