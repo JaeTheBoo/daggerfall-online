@@ -32,12 +32,14 @@ export function unmodelled(motor) {
 /**
  * Where the room's frame stands: a building is judged in its own frame, turned as it stands but at
  * no place, so the server needs no town layout. Zero for a dungeon; null while a building is still
- * being built. `turn` is the frame's [m0, m2, m8, m10], for the server to check against its own.
+ * being built. `turn` is the frame's [m0, m2, m8, m10], for the server to check against its own;
+ * `home` whether its owner may take its furniture out (a home, an owned house or ship).
  */
 export function roomFrame(modes) {
-  if (modes?.mode !== 'interior') return { at: [0, 0, 0], turn: null };
-  const m = modes.interiorCtx?.origin;
-  return m ? { at: [m[12], m[13], m[14]], turn: [m[0], m[2], m[8], m[10]] } : null;
+  if (modes?.mode !== 'interior') return { at: [0, 0, 0], turn: null, home: false };
+  const ctx = modes.interiorCtx;
+  const m = ctx?.origin;
+  return m ? { at: [m[12], m[13], m[14]], turn: [m[0], m[2], m[8], m[10]], home: !!ctx.base } : null;
 }
 
 /** The live level's ActionSystem (its doors and platforms), or null outside a dungeon or a building. */
@@ -133,7 +135,7 @@ export function createGsShadowHost(motor, session, modes = null, { mint = (room)
     const at = frame.at;
     const p = [motor.pos[0] - at[0], motor.pos[1] - at[1], motor.pos[2] - at[2]];
     const w = motor.waterSurfaceY == null ? null : motor.waterSurfaceY - at[1];
-    ws.send(JSON.stringify({ t: 'in', f: frames, p, w, free, anchor, ...(anchor && frame.turn ? { o: frame.turn } : {}) }));
+    ws.send(JSON.stringify({ t: 'in', f: frames, p, w, free, anchor, ...(anchor && frame.turn ? { o: frame.turn } : {}), ...(anchor && frame.home ? { h: true } : {}) }));
     frames = [];
     free = false;
     anchor = false;

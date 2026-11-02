@@ -97,6 +97,7 @@ export class MovementShadow {
     const m = this.motor;
     if (!m) return;
     if (b.anchor && this.level.interior) this.turnOk = sameTurn(b.turn, this.level.interior.turn);
+    if (b.anchor && b.home) this.level.homeOpened?.();
     if (!this.anchored || b.free || b.anchor || !this.turnOk) {
       for (const f of b.frames) this._spend(f[0]);
       place(m, b.pos);

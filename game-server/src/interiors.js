@@ -139,9 +139,10 @@ async function quietly(fn) {
 
 /**
  * A building room's level: its walls in a collider and its doors in an ActionSystem, keyed as the
- * client's. Null when the key names no Bay building this server can build. A home's owner may take
- * its furniture and inner doors out, which the server does not hear of yet, so a home is built
- * without them: an honest owner is never stopped where the client has nothing.
+ * client's. Null when the key names no Bay building this server can build. A house stands with its
+ * furniture as every client builds it, each piece its own bucket; `homeOpened()` takes the pieces
+ * and inner doors an owner may take out away, once a client says the house is a home, since the
+ * server cannot read a home's list yet.
  */
 export function interiorLevel(files, roomKey, root, deps = (files.models ??= modelSource(files.arch))) {
   const parts = interiorKeyParts(roomKey);
@@ -162,11 +163,15 @@ async function buildRoom(roomKey, parts, files, deps) {
   const type = block.rmbBlock.fldHeader.buildingDataList[parts.record]?.buildingType ?? -1;
   const home = isResidence(type);
   const ctx = await buildInteriorContext(deps, block, block.index, parts.record, 0, 0, turn, { placeCardTable: isTavern(type), baseEditable: home });
-  if (home) {
-    for (const p of ctx.base?.list() ?? []) ctx.base.hide(p.key);
+  let opened = false;
+  const homeOpened = () => {
+    if (opened || !ctx.base) return;
+    opened = true;
+    for (const p of ctx.base.list()) ctx.base.hide(p.key);
     for (const o of [...ctx.actions.objects.values()]) if (o.kind === 'door' && isRemovableInteriorDoor(o)) ctx.actions.removeDoor(o.key);
-  }
+  };
   return {
+    homeOpened,
     roomKey,
     collider: ctx.collider,
     actions: ctx.actions,

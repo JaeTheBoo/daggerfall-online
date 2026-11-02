@@ -229,7 +229,8 @@ test('client host: off without ?gs; with it, a hello per dungeon room, batches o
 });
 
 test('client host: a building goes up in its own frame - the place of the door taken off, its turn on the batch that anchors', async () => {
-  assert.deepEqual(roomFrame({ mode: 'dungeon' }), { at: [0, 0, 0], turn: null });
+  assert.deepEqual(roomFrame({ mode: 'dungeon' }), { at: [0, 0, 0], turn: null, home: false });
+  assert.equal(roomFrame({ mode: 'interior', interiorCtx: { origin: trs(0, 0, 0, 0, 0, 0), base: {} } }).home, true, 'a room its owner furnishes');
   assert.equal(roomFrame({ mode: 'interior', interiorCtx: null }), null, 'not yet built');
   const origin = multiply(trs(100, 5, -40, 0, 0, 0), trs(0, 0, 0, 0, 90, 0));
   const modes = { mode: 'interior', interiorCtx: { origin, actions: { collectSaveData: () => [] } } };
@@ -254,6 +255,7 @@ test('client host: a building goes up in its own frame - the place of the door t
   for (const [k, at] of [100, 5, -40].entries()) assert.ok(Math.abs(first.p[k] - (motor._prevPos[k] - at)) < 0.5, `axis ${k} in the room's frame`);
   assert.deepEqual(first.o, turn, 'the anchoring batch says how the building stands');
   assert.equal(second.o, undefined, 'the rest do not');
+  assert.equal(first.h, undefined, 'a building that is no home says nothing of it');
   assert.equal(second.free, false, 'a plain walk is judged');
 });
 

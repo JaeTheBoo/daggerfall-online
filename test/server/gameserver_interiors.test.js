@@ -16,8 +16,9 @@ const ROOT = new URL('../../', import.meta.url);
 const STATS = { speed: 50, running: 30, swimming: 30 };
 /** Tigonus: in Daggerfall's own layout a jeweller's at block (1, 1), and in both town packs a farm at block (0, 2). */
 const SHOP = 'interior:m56939654.65792';
-const HOUSE = 'interior:m56939654.65793';
 const FARM = 'interior:m56939654.50332164';
+/** Two houses an honest walk was once flagged in: both town packs. */
+const PACK_HOUSES = ['interior:m56939654.50463244', 'interior:m56939654.50659852'];
 
 test('interiors: a building room names its town, the packs its town was laid out in, and its block and record', () => {
   assert.deepEqual(interiorKeyParts(FARM), { mapId: 56939654, vendors: ['beautiful-villages', 'beautiful-cities'], x: 0, y: 2, record: 4 });
@@ -69,10 +70,19 @@ test('interiors: the server\'s room is the client\'s less the door\'s place - it
   }
 });
 
-test('interiors: a house stands without the furniture and inner doors an owner may take out', { skip }, async () => {
-  const house = await interiorLevel(files, HOUSE, ROOT);
-  assert.ok(!house.collider.bucketBoxes().some((b) => b.key.startsWith('base:')), 'no piece an owner may take out is solid');
-  assert.equal([...house.actions.objects.values()].filter((o) => o.kind === 'door').length, 0);
+test('interiors: a house stands with its furniture, and without what an owner may take out once a client says it is a home', { skip }, async () => {
+  const house = await interiorLevel(files, PACK_HOUSES[1], ROOT);
+  const pieces = () => house.collider.bucketBoxes().filter((b) => b.key.startsWith('base:')).length;
+  const doors = () => [...house.actions.objects.values()].filter((o) => o.kind === 'door').length;
+  assert.ok(pieces() > 0, 'its furniture is solid, as every client stands it');
+  const shadow = new MovementShadow({ level: house, stats: STATS, report: () => {} });
+  shadow.push(readInputBatch({ f: [], p: house.enter[0], anchor: true, o: house.interior.turn }));
+  shadow.step(50);
+  assert.ok(pieces() > 0, 'a client that says nothing changes nothing');
+  shadow.push(readInputBatch({ f: [], p: house.enter[0], anchor: true, o: house.interior.turn, h: true }));
+  shadow.step(100);
+  assert.equal(pieces(), 0, 'a home: no piece an owner may take out is solid');
+  assert.equal(doors(), 0, 'nor a door an owner may take out');
 });
 
 test('interiors: an honest walk in a building raises no flag, a walk through its wall does, and a building stood otherwise is not judged', { skip }, async () => {
@@ -115,8 +125,6 @@ test('interiors: an honest walk in a building raises no flag, a walk through its
   assert.match(otherwise.summary(), /building stood otherwise$/);
 });
 
-/** The two houses an honest walk was flagged in before the ahead rule went flat: both town packs. */
-const PACK_HOUSES = ['interior:m56939654.50463244', 'interior:m56939654.50659852'];
 
 /** A body walking a house as the client builds it, every way and into everything, judged by the server's room. */
 async function roamHouse(key, move) {
@@ -124,7 +132,6 @@ async function roamHouse(key, move) {
   const turn = trs(0, 0, 0, 0, 0, 0);
   for (const [i, v] of [0, 2, 8, 10].entries()) turn[v] = server.interior.turn[i];
   const client = await buildInteriorContext(files.models, server.interior.dfBlock, server.interior.dfBlock.index, interiorKeyParts(key).record, 0, 0, turn, {});
-  assert.ok(client.collider.bucketBoxes().length >= server.collider.bucketBoxes().length, 'the client has its furniture');
   const body = new PlayerMotor(client.collider, STATS);
   const [x, y, z] = server.enter[0];
   body.spawn(x, y, z);
