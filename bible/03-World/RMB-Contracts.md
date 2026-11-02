@@ -367,6 +367,13 @@ holds, or holds for another anchor, kind, access or stand. `tools/settlementRevi
 every grown town a protected key names on the player's ground and exits 1 on a refusal or a row that no longer fits;
 `--dump` and `--published` carry the plans across a generator change, and `--write` records the published ledgers.
 
+The tool stands those plans on the ground the room stands online (`tools/lib/onlineGround.mjs`). That ground has Basic
+Roads with its rivers and smoothing, both town packs, the jungle, the boot's repairs to the files, and the landforms'
+tables. The places host lays the roads past the Bay, and a town there waits for its regions as in the game. Every field
+the world host posts in a pixel's job is answered in `ONLINE_JOB_FIELDS`, so a new kernel input fails
+`onlineground.test.js` until the ground takes it. Run against the browser, the plans of a Bay village and a jungle
+village match the game's building by building.
+
 ## The editor's seam
 
 `settlementEditor.js` is what the world editor asks. `editSettlementRow` changes a row's controls within `PARAM_BOUNDS`

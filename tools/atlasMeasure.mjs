@@ -36,9 +36,11 @@ export const TRACE_FIT = Object.freeze({ ox: 38 * 15.5, oy: 57 * 15.5, ppu: 15.5
  * countryside's and the lairs' rolled places over every province (minutes); `packs`: and the town packs (once a process -
  * the door and the trace are the process's). A mod's added location is bundled under its own source ('additions'),
  * beside the registry's Bay (HUB1 keeps it out of the game's registry: it stands on one client and not another).
- * @param {string} arena2 @param {{ served?: boolean, packs?: boolean, world?: boolean }} [o]
+ * `ground` (tools/lib/onlineGround.mjs): the world host's own ground under the places past the Bay - its WOODS reader
+ * repaired as the boot repairs it, and a terrain client the places host lays the roads past the Bay through.
+ * @param {string} arena2 @param {{ served?: boolean, packs?: boolean, world?: boolean, ground?: any }} [o]
  */
-export async function loadWorldAtlas(arena2, { served = false, packs = false, world = false } = {}) {
+export async function loadWorldAtlas(arena2, { served = false, packs = false, world = false, ground = null } = {}) {
   served ||= packs || world;
   const bytes = (/** @type {string} */ n) => landServedBytes(n, new Uint8Array(readFileSync(join(arena2, n))));   // the land's rows on the Bay, as fetchBytes serves them
   const blocks = new BlocksFile(); blocks.load(bytes('BLOCKS.BSA'));
@@ -63,7 +65,7 @@ export async function loadWorldAtlas(arena2, { served = false, packs = false, wo
   const places = createWorldPlaces();
   places.register(BAY_SOURCE, bayPlaceRows(locs));
   if (added.length) places.register('additions', bayPlaceRows(added));
-  const tp = served ? await standPastBay({ bytes, maps, blocks, locs, places }) : null;
+  const tp = served ? await standPastBay({ bytes, maps, blocks, locs, places, ground }) : null;
   const locate = (/** @type {any} */ p) => locOf.get(p.mapId) ?? tp?.provinceQuestPlaces.standAt(p.px, p.py) ?? null;
   const atlas = createAtlas({ resolveBlock: servedBlockOf(blocks) });
   const filled = fillAtlas(atlas, places.all(), locate);
@@ -93,7 +95,7 @@ async function loadTownPacks(/** @type {any} */ blocks) {
 /** The world past the Bay as the world host stands it: the places host (scenes/tamrielPlacesHost.js createTamrielPlaces)
  *  composed as scenes/world.js composes it - the trace, the capitals, Arena's places, the countryside and the lairs, each
  *  off the game's own rows as MAPS.BSA holds them. Its listed places (the capitals' slices, Arena's) join the registry. */
-async function standPastBay({ bytes, maps, blocks, locs, places }) {
+async function standPastBay({ bytes, maps, blocks, locs, places, ground = null }) {
   const { DFPalette } = await import('../src/formats/dfPalette.js');
   const { preloadTamrielTrace } = await import('../src/ui/tamrielTrace.js');
   const { setTamrielTrace } = await import('../src/world/tamriel/tamrielLand.js');
@@ -110,9 +112,11 @@ async function standPastBay({ bytes, maps, blocks, locs, places }) {
   const pal = new DFPalette(); pal.load(bytes('ART_PAL.COL'), 'ART_PAL.COL');
   setTamrielTrace(await preloadTamrielTrace({ fetchBytes: async (/** @type {string} */ n) => bytes(n), palette: pal, indexedDBRef: null }));
   setTamrielFit(TRACE_FIT);
-  const woodsFile = new WoodsFile(); woodsFile.load(bytes('WOODS.WLD'));
+  const woodsFile = ground ? ground.woodsFile(bytes, maps) : new WoodsFile();
+  if (!ground) woodsFile.load(bytes('WOODS.WLD'));
   const woods = groundWoods(woodsFile);
   groundMaps(maps);
+  const terrainGen = ground ? ground.terrainGen(woods, maps) : null;
   // as world.js's classicRow: a row the door replaced read as MAPS.BSA holds it
   const rows = locs.map((/** @type {any} */ l) => (maps.locationReplaced(l.regionIndex, l.locationIndex) ? maps.readClassicLocation(l.regionIndex, l.locationIndex) : l)).filter(Boolean);
   const climate = (/** @type {number} */ x, /** @type {number} */ y) => maps.getClimateIndex(x, y);
@@ -122,8 +126,8 @@ async function standPastBay({ bytes, maps, blocks, locs, places }) {
   const host = {
     _arenaTemplates: arenaTemplates(rows, isMainStoryDungeon), _capitalBase: capitalBase(rows, isMainStoryDungeon), _capitalNames: cityBlockNames(rows),
     _countryCounts: C.countryCounts(countryT, climate), _countryTemplates: countryT, _lairCounts: C.countryCounts(lairT, climate), _lairPools: D.lairPools(lairT), _lairTemplates: lairT,
-    arenaJoinLand: null, arenaRoadsLanded: null, arenaStands: true, blocks, locationIndex: new Map(), maps, tamrielLand: null, terrainGen: null,
-    townSeats: null, woodsBytes: null, worldPlaces: places, zoneHalls: null, _locIndexGen: 0, woods,
+    arenaJoinLand: ground ? ground.joinLand(woods, maps) : null, arenaRoadsLanded: ground ? () => {} : null, arenaStands: true, blocks, locationIndex: new Map(), maps, tamrielLand: ground ? true : null, terrainGen,
+    townSeats: null, woodsBytes: ground ? ground.woodsBytes : null, worldPlaces: places, zoneHalls: null, _locIndexGen: 0, woods,
   };
   return createTamrielPlaces(host);
 }

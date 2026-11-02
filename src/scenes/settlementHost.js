@@ -194,6 +194,7 @@ export function createSettlementHost({ renderer = null, pipeline = null, collide
       const sc = scene(s), c = s.plan.pads.find((p) => p.id === 'plaza') ?? s.plan.pads[0];
       const mid = c.poly.reduce((a, p) => [a[0] + p[0] / c.poly.length, a[1] + p[1] / c.poly.length], [0, 0]);
       return { key: s.key, name: s.name, buildings: s.plan.buildings.length, ready: [...s.meshes.values()].filter(Boolean).length, meshes: s.meshes.size,
+        plan: s.plan.buildings.map((b) => ({ key: b.key, anchor: b.anchor, type: b.type, access: b.access, at: b.at, yaw: b.yaw })),   // what a protected key names, for tools/settlementRevise.mjs's ground to be held to
         mid: [sc.t[0] + mid[0], sc.t[1] + s.datum + c.y, sc.t[2] + mid[1]],
         doors: sc.doors.slice(0, 3).map((d) => ({ at: [d.door.matrix[12], d.door.matrix[13], d.door.matrix[14]], facing: s.plan.buildings.find((b) => b.key === d.settlement.buildingKey)?.entrances[0].facing, type: d.settlement.buildingType })) };
     });
