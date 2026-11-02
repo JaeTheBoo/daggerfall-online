@@ -240,7 +240,7 @@ test('SPAWN-WORLD by source: the host hands the place law to the ground\'s and t
   const w = hostText('src/scenes/world.js');
   assert.match(w, /placeAt: \(x, y\) => !!provinceQuestPlaces\?\.placeOnPixel\(x, y\),/);
   assert.match(w, /get provinceQuestPlaces\(\) \{ return provinceQuestPlaces; \},   \/\/ SPAWN-WORLD/);
-  assert.match(w, /\|\| host\.lairLocationAt\(px, py\) \|\| spawnPastBayAt\(px, py\);/);
+  assert.match(w, /\|\| \(settlementOnPixel\(px, py\) \? null : host\.countryLocationAt\(px, py\) \|\| host\.lairLocationAt\(px, py\) \|\| spawnPastBayAt\(px, py\)\);/);
   assert.match(w, /if \(!onTheBay\(px, py\) && host\.provinceQuestPlaces\?\.placeOnPixel\(px, py\)\) return null;/);
   assert.match(w, /: !provinceQuestPlaces\.placeOnPixel\(x, y\) && !spawnsDungeon\(_spawnSalt, x, y\)\)/, 'a board\'s pack never on a spawn past the Bay');
 });
@@ -307,4 +307,16 @@ test('SPAWN-WORLD with ARENA2: over the player\'s own maps, trace and woods, a s
     assert.ok(s.regionIndex >= 62 && s.regionIndex <= 70 && s.dungeon.blocks.length > 0 && rows.some((r) => r.name === s.name.replace(/^Elite /, '').replace(/ \(-?\d+,-?\d+\)$/, '')), 'a dungeon of the game\'s own, in its province\'s region');
     assert.equal(s.climate.worldClimate, maps.getClimateIndex(sx, sy), 'its climate the composed map\'s');
   } finally { setTamrielTrace(null); setTamrielFit(null); }
+});
+
+test('SPAWN-WORLD a rolled place never takes a published settlement\'s pixel: a farm the countryside rolls there stands nowhere, so the settlement stands; the places host\'s own stand reads it so (mutants: the stand\'s guard, the places host\'s)', () => {
+  const [sx, sy] = rolledAt(2200, -371), key = `${sx},${sy}`, r0 = SETTLEMENT_ROWS[0];
+  const h = stand({ places: new Set([key]) });
+  assert.equal(h._locationToBuild(sx, sy).name, 'The Ulfgar Farmstead', 'no settlement there: the farm stands');
+  setTamrielFit({ ox: r0.at[0] * 18.75 - (sx + 0.5), oy: r0.at[1] * 18.75 - (sy + 0.5), ppu: 18.75 });
+  try {
+    assert.equal(settlementOnPixel(sx, sy), r0);
+    assert.equal(stand({ places: new Set([key]) })._locationToBuild(sx, sy), null, 'a settlement\'s pixel: no farm, no spawn');
+  } finally { setTamrielFit(null); }
+  assert.match(rd('src/scenes/tamrielPlacesHost.js'), /\|\| \(settlementOnPixel\(px, py\) \? null : countryLocationAt\(px, py\) \|\| lairLocationAt\(px, py\)\) \|\| null\);/);
 });

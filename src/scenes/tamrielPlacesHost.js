@@ -22,7 +22,7 @@ import { outlineTownLocation, townOutlineBlockJson } from '../world/townOutline.
 import { standTownWall, setTownWallPaths, townWallPathsReader } from '../world/townWalls.js';   // TOWN-SHAPES TS4: a city past the Bay walled on its outline; ROAD-FOLLOW: its gates where its roads come in
 import { startLairSites } from '../systems/starts/startSite.js';
 import { pastBayPlaceRows, PAST_BAY_SOURCE } from '../world/pastBayRows.js';   // AUDIT TESA II P7: the places past the Bay on the world's registry
-import { settlementPlaceRows, SETTLEMENTS_SOURCE } from '../world/settlement/settlementPlaces.js';   // the settlements on the registry
+import { settlementPlaceRows, settlementOnPixel, SETTLEMENTS_SOURCE } from '../world/settlement/settlementPlaces.js';   // the settlements on the registry
 import { pastBayPlacesIn } from '../world/pastBayPlaces.js';   // WW7-7: a pixel the roads past the Bay rolled a place on is dry
 import { nearestSafePlace } from '../systems/deathRespawn.js';   // AUDIT TESA II P2/P3: the nearest town of the world
 import { townClimateAt } from '../world/urban/townLook.js';   // URBANIZER U1: a town past the Bay in its province's own stone (the Imperial City aside)
@@ -470,8 +470,9 @@ export function createTamrielPlaces(host) {
     return row;
   }
   /** The place the build stands on a pixel past the Bay, stood now - its own order (world.js _locationToBuild): a capital,
-   *  an Arena place, the countryside, a lair; null on the Bay or where none stands. */
-  const standAt = (px, py) => (inBay(px, py) ? null : settle2.locationAt(px, py) || capitalLocationAt(px, py) || (_arenaTemplates && arenaLocationAt(px, py)) || countryLocationAt(px, py) || lairLocationAt(px, py) || null);
+   *  an Arena place, the countryside, a lair (never a rolled one on a published settlement's pixel); null on the Bay or
+   *  where none stands. */
+  const standAt = (px, py) => (inBay(px, py) ? null : settle2.locationAt(px, py) || capitalLocationAt(px, py) || (_arenaTemplates && arenaLocationAt(px, py)) || (settlementOnPixel(px, py) ? null : countryLocationAt(px, py) || lairLocationAt(px, py)) || null);
   /** BAY-LEFT-MAPS: THE PLACE THE BUILD WOULD STAND ON A PIXEL PAST THE BAY, AS A ROW - read, never stood: the registry's
    *  (a capital's slice and an Arena place off its list; where the land stands, the countryside's and a lair's off its pixel
    *  providers), else the countryside's roll (countryRow) and the lair on its cell's site (lairAt) - the registry's own

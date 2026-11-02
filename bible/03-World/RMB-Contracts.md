@@ -317,10 +317,12 @@ pixel's homes by its place and its province's region (`settlementHomeTown`, `set
 yard's cell and the arena's all take a minted key without decoding a block from it. No quest stands in a generated
 house.
 
-The spawn law (`spawnGroundPlace.js` `spawnAt`) keeps a published settlement's pixel from the online dungeon roll, so
-the Overworld and the ground never shape it for a dungeon that does not stand. `buildingDataForDoor` answers a
-door with no location pixel by a copy of the record it carries. `tools/settlementWorldProbe.mjs` waits for the picture's trace
-to fit the Bay, jumps to a published settlement in the running game, shoots it and walks through a door; `tools/townGrowthProbe.mjs` shoots a grown town.
+The spawn law (`spawnGroundPlace.js` `spawnAt`) keeps a published settlement's pixel from the online dungeon roll, and
+the build asks no rolled place there (the countryside, a lair, a spawn: `spawnStandHost.js` `_locationToBuild`, the
+places host's `standAt`), whatever a region's ground would roll, so the Overworld and the ground never shape it for a
+dungeon that does not stand. `buildingDataForDoor` answers a door with no location pixel by a copy of the record it
+carries. `tools/settlementWorldProbe.mjs` waits for the picture's trace to fit the Bay, jumps to a published settlement
+in the running game, shoots it and walks through a door; `tools/townGrowthProbe.mjs` shoots a grown town.
 
 ## The published settlements
 
