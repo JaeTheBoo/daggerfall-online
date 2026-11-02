@@ -40,10 +40,10 @@ LEFT_ARM = [('rot', 'uarm_L', 0, 10), ('rot', 'uarm_L', 1, 8), ('rot', 'uarm_L',
 GRIP = [('grip', None, a, 0.04) for a in range(3)] + [('haft', None, a, 0.2) for a in range(3)]
 SWING = [('fist', None, a, 0.04) for a in range(2)] + [('head', None, a, 0.06) for a in range(2)]
 ROLL = [('roll', None, 0, 20.0), ('slide', None, 0, 0.04), ('elbow_R', None, 0, 15.0)]
-SCALARS = ('turn', 'roll', 'slide', 'elbow_L', 'elbow_R')   # adjustments that are one number
+SCALARS = ('turn', 'roll', 'slide', 'elbow_L', 'elbow_R', 'draw')   # adjustments that are one number
 PARAMS = {'idle': BODY + LEFT_ARM + GRIP + ROLL, 'walk': BODY + LEFT_ARM + GRIP + ROLL,
           'hurt': BODY + LEFT_ARM + GRIP + ROLL, 'attack': BODY + SWING + ROLL + [('elbow_L', None, 0, 15.0)],
-          'bow': BODY + GRIP + [('elbow_R', None, 0, 15.0), ('elbow_L', None, 0, 15.0)]}
+          'bow': BODY + GRIP + [('elbow_R', None, 0, 15.0), ('elbow_L', None, 0, 15.0), ('draw', None, 0, 0.08)]}
 
 
 def class_of(mat):

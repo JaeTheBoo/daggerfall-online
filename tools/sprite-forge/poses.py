@@ -16,7 +16,7 @@ from rig import Pose, reach, solve_arm
 # A frame's fitted adjustment (fit.py): joint rotations added to its keys ('rot'), the body's turn ('turn'), the axe
 # grip and haft ('grip', 'haft', body space), the attack's fist and axe head on screen ('fist', 'head'), the axe's
 # roll about its haft in degrees ('roll'), the fist's place along it ('slide', metres), and each solved elbow's
-# swivel ('elbow_L', 'elbow_R', degrees). Keyed '<anim>:<view>:<frame>'.
+# swivel ('elbow_L', 'elbow_R', degrees), and the bow's draw ('draw', metres). Keyed '<anim>:<view>:<frame>'.
 FIT = {}
 _adj = {}
 _gap = [0.0]   # metres the second hand on the axe falls short of the haft, this frame (pose_for gives it as 'gap')
@@ -257,6 +257,7 @@ BOW_TURN = -90   # the body's front a quarter turn right of the shot
 def bow(frame, view, yaw):
     at, up, draw, nocked = BOW_KEYS[frame]
     at, up = _plus(at, 'grip'), _plus(up, 'haft')
+    draw = max(0.0, draw + _adj.get('draw', 0.0))   # how far the string is drawn back, the fit's to lengthen
     p = stance({
         'pelvis': (0, 0, 0), 'spine': (2, 0, 0), 'chest': (0, 0, 0),
         'neck': (4, 0, 30), 'head': (-6, 0, 30),
