@@ -131,6 +131,27 @@ jobs:
             fi
           done
           [ "$failed" = "0" ] || echo "::warning::some readings are missing from the summary - see the warnings above"
+      # Read-only: the account worker's logged throws on the Work tab's and the chapters' reads, and the chapters'
+      # weekly Turning as the database holds it (SELECTs only).
+      - name: Read the chapter Turning's state and the list routes' errors
+        if: always()
+        working-directory: server-account
+        run: |
+          set -uo pipefail
+          $WRANGLER d1 execute "$DB_NAME" --remote --json --command "SELECT week, active, target, chapters, open, at FROM npc_chapter_weeks ORDER BY week DESC LIMIT 4" 2>&1 | tail -c 3000 || true
+          $WRANGLER d1 execute "$DB_NAME" --remote --json --command "SELECT season, state, COUNT(*) AS n, SUM(amount) AS marks FROM npc_chapter_patron_bids GROUP BY season, state" 2>&1 | tail -c 3000 || true
+          $WRANGLER d1 execute "$DB_NAME" --remote --json --command "SELECT event, event_season, COUNT(*) AS n FROM npc_chapters GROUP BY event, event_season" 2>&1 | tail -c 3000 || true
+          acct=$(grep -oP '^account_id\s*=\s*"\K[^"]+' wrangler.toml)
+          to=$(( $(date +%s) * 1000 )); from=$(( to - HOURS * 3600000 ))
+          for needle in "[account] /v1/chapters/list" "[account] /v1/writs/list"; do
+            body=$(jq -n --arg n "$needle" --argjson f "$from" --argjson t "$to" '{queryId: "turning-errors", timeframe: {from: $f, to: $t}, view: "events", limit: 5,
+              parameters: {filters: [{key: "$metadata.message", operation: "includes", type: "string", value: $n}]}}')
+            echo "== $needle"
+            curl -sS --max-time 60 -X POST "https://api.cloudflare.com/client/v4/accounts/$acct/workers/observability/telemetry/query" \
+              -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H 'content-type: application/json' --data "$body" \
+              | jq -r '(.result.events.events // [])[] | (.["$metadata"].message // .source // . | tostring)[0:1500]' 2>/dev/null \
+              || echo "the logs were refused"
+          done
       - name: Copy the summary into the log
         if: always()
         run: cat "$(dirname "$GITHUB_STEP_SUMMARY")"/step_summary_* || true
