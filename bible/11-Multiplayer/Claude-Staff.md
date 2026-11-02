@@ -49,6 +49,11 @@ works once. The same dispatcher a panel session uses checks the role, owner and 
 `via: claude-project`. Sign-in, key, invite, claim, hiding, following and order-key doors are refused, and every refusal is the word `staff-login`. An order is never an owner: Team, cutting a member off and the audit log answer `staff-owner` to it and stay with a live panel session. No
 password is stored and no session outlives the request.
 
+**On a phone.** `staff/index.html` (daggerfalljs.dev/staff/, code in `src/tools/staffPhone.js`) lists the same suggestions
+read-only, for staff away from the panel. It signs in through the panel's doors: name, password and the phone's own staff
+key, registered once with a Team invite code like any new computer. Its session lives in the tab's memory only. It decides
+nothing and runs no act.
+
 **Keeping.** The hourly job deletes suggestions after 30 days.
 
 ## Open
