@@ -4,7 +4,7 @@
 // code from the Team page. The private half is made non-extractable and kept in IndexedDB, so no script can read it out.
 // The session lives in sessionStorage only. Every player's words are put on the page as text, never as markup.
 import {
-  STAFF_SERVICE, SESSION_HEADER, PHONE_PAGE, REFRESH_MS, KIND_WORDS, riskOf, factLines, staffWords, nextTs, b64url, reportOrder, ago, actionWords, phoneWords,
+  STAFF_SERVICE, SESSION_HEADER, PHONE_PAGE, REFRESH_MS, REPORT_KIND_WORDS, riskOf, factLines, staffWords, nextTs, b64url, reportOrder, ago, actionWords, phoneWords,
 } from './staffPhoneLaw.js';
 
 const { crypto, sessionStorage } = globalThis;
@@ -109,7 +109,7 @@ function signedOut(/** @type {string} */ why = '') {
 function card(entry, nowS) {
   const box = make('article', `card${entry.urgency === 'urgent' ? ' urgent' : ''}${entry.status !== 'pending' ? ' decided' : ''}`);
   const top = make('div', 'card-top');
-  top.append(make('span', 'kind', /** @type {Record<string, string>} */ (KIND_WORDS)[entry.kind] ?? entry.kind));
+  top.append(make('span', 'kind', /** @type {Record<string, string>} */ (REPORT_KIND_WORDS)[entry.kind] ?? entry.kind));
   if (entry.urgency === 'urgent') top.append(make('span', 'badge', 'Urgent'));
   const risk = riskOf(entry);
   if (risk !== null) top.append(make('span', 'risk', `Risk ${risk}`));
@@ -178,7 +178,7 @@ async function loadRisk() {
       for (const finding of entry.findings ?? []) {
         const more = /** @type {HTMLDetailsElement} */ (make('details', 'lines'));
         more.open = true;
-        more.append(make('summary', '', `${/** @type {Record<string, string>} */ (KIND_WORDS)[finding.kind] ?? finding.kind}${finding.at ? `, ${ago(finding.at, nowS)}` : ''}`));
+        more.append(make('summary', '', `${/** @type {Record<string, string>} */ (REPORT_KIND_WORDS)[finding.kind] ?? finding.kind}${finding.at ? `, ${ago(finding.at, nowS)}` : ''}`));
         if (finding.summary) more.append(make('div', 'line', finding.summary));
         for (const [label, value] of factLines(finding.facts)) more.append(make('div', 'line', `${label}: ${value}`));
         box.append(more);

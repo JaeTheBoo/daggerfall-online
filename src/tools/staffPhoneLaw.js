@@ -82,7 +82,7 @@ export function factLines(facts) {
 export const FACT_LINES = 40;
 
 /** The kinds, in words. */
-export const KIND_WORDS = Object.freeze({
+export const REPORT_KIND_WORDS = Object.freeze({
   report: 'Chat report', 'bot-ring': 'Possible bot ring', net: 'Network burst', monster: 'Monster watch',
   dupe: 'Copies found', gains: 'Unexplained gains', hold: 'Trade hold', reactions: 'Bot check',
 });
