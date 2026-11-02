@@ -232,6 +232,8 @@ export default defineConfig({
         // links to (src/net/legalLaw.js TERMS_URL and PRIVACY_URL).
         terms: 'terms/index.html',
         privacy: 'privacy/index.html',
+        // Claude's reports for staff on a phone, read-only (src/tools/staffPhone.js)
+        staffPhone: 'staff/index.html',
         viewer: 'viewer.html',
         sky: 'sky.html',   // ES1: the enhanced sky lab
         water: 'water.html', // WATER1: the enhanced water lab (src/tools/waterLab.js)
