@@ -5744,7 +5744,7 @@
  "test/systems/ft6_water.test.js": 4,
  "test/systems/ft7_quality.test.js": 2,
  "test/systems/ft8_combatvisuals.test.js": 3,
- "test/systems/ft9_mods.test.js": 5,
+ "test/systems/ft9_mods.test.js": 2,
  "test/systems/g3_heldorder.test.js": 4,
  "test/systems/gamedate.test.js": 3,
  "test/systems/gamepad.test.js": 8,

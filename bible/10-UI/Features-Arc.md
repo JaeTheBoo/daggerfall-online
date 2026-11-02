@@ -3,7 +3,7 @@
 The Features registry declares every switchable, enhanceable feature in one place: the port's own systems, the ported
 mods and Daggerfall Unity's optional features. Each feature is one row on the Settings screen
 (`10-UI/Settings-Screen-Spec.md`), placed in the tab and section about what it changes. A row wears one or more labels
-saying where it began: **Enhanced**, **Mod Authored** or **Classic Option** (`KINDS`). No label names an author.
+saying where it began: **Enhanced**, **Expanded** or **Classic Option** (`KINDS`). No label names an author.
 
 ## How it works
 

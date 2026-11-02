@@ -283,7 +283,7 @@ import { maxRoundsRemaining } from '../hud/hudActiveSpells.js';   // BUFF-END: a
 // "which game", which is settled once one is running.
 // FT0 (Mac, 2026-09-13): FEATURES on every rail - ONE home for every
 // enhanceable feature, a list where each row wears its kind (Enhanced,
-// Mod Authored, DFU Classic) as a coloured label and a chip row filters
+// Expanded, Classic Option) as a coloured label and a chip row filters
 // by it. Empty at FT0; the Enhanced category of Settings and the Mods
 // section keep their rows until each one's slice moves it here
 // (bible/10-UI/Features-Arc.md).

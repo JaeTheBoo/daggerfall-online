@@ -12,7 +12,7 @@
 //
 // A row may wear MORE THAN ONE kind: a switch that
 // condenses the port's outdoors with Dynamic Skies' is Enhanced AND
-// Mod Authored, and the filter shows it under either.
+// Expanded, and the filter shows it under either.
 //
 // THE LIST IS EMPTY AT FT0 AND FILLS ONE SLICE AT A TIME
 // ( - the inventory is the work list; a row
@@ -51,8 +51,8 @@ export const KINDS = Object.freeze({
     get blurb() { return t('features.kind.enhanced.blurb', 'This game’s own changes and additions to the original.'); },
   }),
   mod: Object.freeze({
-    get label() { return t('features.kind.mod', 'Mod Authored'); },
-    get blurb() { return t('features.kind.mod.blurb', 'Features that began as mods.'); },   // No author is named
+    get label() { return t('features.kind.mod', 'Expanded'); },
+    get blurb() { return t('features.kind.mod.blurb', 'Larger systems built on the original game.'); },
   }),
   classic: Object.freeze({
     get label() { return t('features.kind.classic', 'Classic Option'); },

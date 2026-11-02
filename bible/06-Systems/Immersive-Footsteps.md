@@ -1,7 +1,7 @@
 # Immersive Footsteps
 
 Kirk.O's Immersive Footsteps 1.01 for Daggerfall Unity (MIT), ported: footstep sounds that change with the ground
-underfoot, and armour sway sounds by what the player wears. The player hears it on every step; it is a Mod Authored
+underfoot, and armour sway sounds by what the player wears. The player hears it on every step; it is an Expanded
 row on the Features home, on by default, with its ten keys on the Mods page. Every clip is our own; the release's
 record is in `01-Overview/Own-Work.md`.
 

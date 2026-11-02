@@ -218,7 +218,7 @@ test('HT1: the Mods pane entry is the release\'s modsettings.json (OWN-WORK4: pi
   assert.deepEqual(m.keys['Bob.Shape'].options, ['U', 'Sideways 8', 'Inverted U']); assert.deepEqual(m.keys['Step.Condition'].options, ['Sheathe/Attack Only', 'All Transforms']);
   // the home row, the vendor note
   const row = FEATURES.find((f) => f.id === 'mod-handheld-torches');
-  assert.ok(row, 'FT9: a Mod Authored row over the switch');
+  assert.ok(row, 'FT9: an Expanded row over the switch');
   assert.equal(row.control.store, 'mods'); assert.equal(row.control.key, 'Enabled'); assert.match(JSON.stringify(row.control), /handheld-torches/);
   assert.equal(row.effect, 'Takes effect at once.', 'the component reads its switches every frame');
   assert.equal(existsSync(join(root, 'vendor/handheld-torches')), false, 'OWN-WORK4: the release\'s folder is retired');

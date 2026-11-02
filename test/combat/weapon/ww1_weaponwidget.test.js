@@ -157,7 +157,7 @@ test('WW1: the Mods pane entry is the shipped modsettings.json - every key, its 
   assert.deepEqual(Object.values(MISS_VFX_AT), [0, 1]);
   // the home row, the vendor note
   const row = FEATURES.find((f) => f.id === 'mod-weapon-widget');
-  assert.ok(row, 'FT9: a Mod Authored row over the switch');
+  assert.ok(row, 'FT9: an Expanded row over the switch');
   assert.deepEqual([row.control.store, row.control.vendor ?? row.control.mod ?? row.control.key], ['mods', row.control.vendor ?? row.control.mod ?? row.control.key]);
   assert.match(JSON.stringify(row.control), /weapon-widget/);
   // The vendor README's four text pins left with it. a float key coerces: clamped to its
