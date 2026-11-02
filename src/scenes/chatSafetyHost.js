@@ -163,16 +163,7 @@ export function staffLineActs(glyphs) {
   const admin = g.includes('dev'),
     fang = g.includes('shadowfang');
   if (!admin && !fang && !g.includes('mod')) return [];
-  return [
-    'follow',
-    'tp',
-    'message',
-    'mute',
-    ...(admin ? ['freeze'] : []),
-    'ban',
-    'notes',
-    'watch',
-  ];
+  return ['follow', 'tp', 'message', 'mute', ...(admin ? ['freeze'] : []), 'ban', 'notes', 'watch'];
 }
 /** STAFF-PANEL2-CHATMENU: a line menu's mute lengths, minutes (30 min, 1 h, 1 day, 7 days - MOD1's bound, MUTE_MAX_MIN). */
 export const STAFF_MUTE_MINUTES = Object.freeze([30, 60, 24 * 60, 7 * 24 * 60]);

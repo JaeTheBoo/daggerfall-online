@@ -4,7 +4,7 @@
 // refused and a signed one taken for a place's name - and the world host's place search read the location index and
 // TESA's stood places alone. staffCommands.js is in the relay's bundle (its isStaff), so the world's grammar is read
 // here, ahead of it: a change there is a relay release.
-import { parseStaffCommand, STAFF_HELP_LINES } from '../net/staffCommands.js';
+import { parseStaffCommand, STAFF_HELP_LINES, mayTeleport, MOD_COMMANDS } from '../net/staffCommands.js';
 import { worldPixelOk } from '../net/wire.js';
 import { BAY_THEATRE } from '../world/worldWide/worldGrid.js';
 import { GLOW_HELP_LINE, parseGlowCommand } from '../systems/staffGlow.js';   // GLOW-SET: /glow is the client's alone
@@ -22,6 +22,13 @@ export function parseStaffLine(text, now = {}) {
   const px = Number(m[1]), py = Number(m[2]);
   if (!worldPixelOk(px) || !worldPixelOk(py)) return parseStaffCommand('/tp');
   return { cmd: 'tp', px, py };
+}
+
+/** A Moderator's line: /tp or /tpa as parseStaffLine reads it, else null (their other words stay the chat's).
+ *  @param {string} text @param {unknown} glyphs */
+export function parseModTpLine(text, glyphs) {
+  const name = /^\/([A-Za-z]+)/.exec(String(text ?? '').trim())?.[1]?.toLowerCase();
+  return mayTeleport(glyphs) && MOD_COMMANDS.includes(name ?? '') ? parseStaffLine(String(text)) : null;
 }
 
 /** The lines `/staff` shows, the pixel's line without the Bay's bound, and GLOW-SET's /glow. */
