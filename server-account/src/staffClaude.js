@@ -1,13 +1,17 @@
 // @ts-check
 // CLAUDE'S PANEL DOORS (claudeStaff.js writes what these show): its suggestions, for staff members to read and decide.
-// /v1/staff/claude/list lists them (Admins all, Moderators the chat reports'), /decide records accept or dismiss for members
+// /v1/staff/claude/list lists them (Admins all, Moderators the chat reports'), /risk the top risk scores with their findings
+// (Admins and Moderators alike), /decide records accept or dismiss for members
 // on CLAUDE_ORDER_HANDLES alone, /digest gives those members counts and the top pending items since a time.
 // ACCEPT ONLY RECORDS THE DECISION. It never runs the suggested act: the panel runs it through the act's own door under
 // the deciding member's session, so the audit log shows who decided and who acted.
 import { displayName } from './accounts.js';
-import { claudeHandle, isClaudeOrder } from './claudeStaff.js';
+import { claudeHandle, isClaudeOrder, RISK_HALF_S } from './claudeStaff.js';
 
-export const CLAUDE_ROUTES = Object.freeze(['/v1/staff/claude/list', '/v1/staff/claude/decide', '/v1/staff/claude/digest']);
+export const CLAUDE_ROUTES = Object.freeze(['/v1/staff/claude/list', '/v1/staff/claude/risk', '/v1/staff/claude/decide', '/v1/staff/claude/digest']);
+/** The Risk tab: the top scores, and each one's findings from the last RISK_FINDINGS_S. */
+export const RISK_TOP = 50;
+export const RISK_FINDINGS_S = 7 * 86400;
 export const CLAUDE_PAGE = 50;
 export const DIGEST_TOP = 10;
 export const DIGEST_SINCE_S = 3600;
@@ -47,6 +51,30 @@ export async function staffClaude(ctx, env, path, body, who, audit) {
       suggestions: (page.results ?? []).map((/** @type {any} */ row) => ({
         id: row.id, kind: row.kind, subject: row.subject, name: displayName(row), caseId: row.case_id, urgency: row.urgency, summary: row.summary,
         evidence: json(row.evidence), action: json(row.action), status: row.status, decidedBy: row.decided_by, decidedAt: row.decided_at, createdAt: row.created_at,
+      })),
+    };
+  }
+  if (path === '/v1/staff/claude/risk') {
+    // the score as it stands now: halved for every RISK_HALF_S since it was last raised
+    const [top] = await db.batch([
+      db
+        .prepare(`SELECT r.subject, r.score * POWER(0.5, (?1 - r.updated_at) * 1.0 / ?2) AS now_score, r.updated_at, p.handle, p.guest_name
+          FROM claude_risk r JOIN players p ON p.id = r.subject ORDER BY now_score DESC LIMIT ?3`)
+        .bind(nowS, RISK_HALF_S, RISK_TOP),
+      audit('claude-risk-read', null, null, { onceIn: READ_ROW_S }),
+    ]);
+    const rows = top.results ?? [];
+    const found = rows.length
+      ? ((await db
+          .prepare(`SELECT subject, kind, summary, evidence, created_at FROM claude_suggestions WHERE created_at > ?1 AND status != 'dismissed'
+            AND subject IN (SELECT value FROM json_each(?2)) ORDER BY created_at DESC`)
+          .bind(nowS - RISK_FINDINGS_S, JSON.stringify(rows.map((/** @type {any} */ row) => row.subject)))
+          .all()).results ?? [])
+      : [];
+    return {
+      players: rows.map((/** @type {any} */ row) => ({
+        sub: row.subject, name: displayName(row), score: Math.round(row.now_score), raisedAt: row.updated_at,
+        findings: found.filter((/** @type {any} */ finding) => finding.subject === row.subject).map((/** @type {any} */ finding) => ({ kind: finding.kind, summary: finding.summary, facts: json(finding.evidence)?.facts ?? null, at: finding.created_at })),
       })),
     };
   }

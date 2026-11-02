@@ -35,13 +35,23 @@ the receiver claimed little from raids, bounties and camps. Free trades alone fl
 **Suggestions.** Each row in `claude_suggestions` has a kind, the subject account, an optional case id, an urgency, a
 summary, the evidence as stored, and one suggested act from the staff doors that already exist (mute, trade hold, watch).
 Suggestions show on the Staff Panel only; Claude posts no Discord card.
-**The watchlist.** Each sweep, Claude keeps its top players on every staff member's own watchlist, Admins and Moderators
-alike. They are up to 20 players with a suggestion in the last day that nobody dismissed, urgent first, then the economy, then the newest.
-A player who drops out of that list comes off again, but only where Claude put them; `claude_watch` records those rows.
-A player a member watches by their own press is never touched, and a full list takes no more.
+**The risk score.** `CLAUDE_STAFF_WRITER` is `"script"`, so plain code writes the reports and no model is called. Each
+finding adds points to the player's score in `claude_risk`. The score halves for every day since it was last raised, and
+stops at 100. At 40 the player gets a report that reads "Risk N of 100" with what was found. At 70 it is urgent. Turn
+angles and death rates are not used, because strong players would trip them.
 
-**Priority.** The economy comes first: copies found, unexplained gains, trade holds and bot rings are read first. Network
-bursts and the Monster watch are low priority, never urgent whatever the model says, and read last.
+**The points.** Item copies add 40 each, up to 60. Unexplained gains add 30, plus 10 per extra finding, up to 50. Gold for
+nothing from scripted givers adds 35, and node materials alone add 25. A scripted node farmer adds 30, plus 15 when it feeds a guild
+treasury or vault and 10 at 60 or more harvests an hour played. A trade hold adds 25, and so do bot-fast reactions. Credible chat reports add 10 each, up
+to 30, plus 10 for a reviewer verdict of severity 2 or more. Network bursts and the Monster watch add 5.
+
+**The node farmers.** The busiest node harvesters in the window are read for the same scripted signs as bot-ring givers.
+One that shows them is reported as a bot ring with `farmer` set, beside the gold it put in guild treasuries and the pieces it
+put in guild vaults.
+
+**The Risk tab.** `/v1/staff/claude/risk` lists the top 50 players by score as it stands now, for Admins and Moderators
+alike. Each player shows the findings from the last seven days that nobody dismissed. A node farmer's findings show its
+harvests, hours played and harvests an hour. Claude writes to no watchlist.
 
 **Trades.** Players give each other items for free all the time, and that is never a problem. The bot-ring query counts
 gold given for nothing back, and materials given free only from a giver who farmed nodes in the window.

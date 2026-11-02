@@ -908,8 +908,9 @@ export const ROUTES = new Set([
   '/v1/staff/monster/flag',
   '/v1/staff/reactions',
   '/v1/staff/reactions/keep',
-  // Claude as staff (staffClaude.js): its suggestions
+  // Claude as staff (staffClaude.js): its suggestions and the Risk tab
   '/v1/staff/claude/list',
+  '/v1/staff/claude/risk',
   '/v1/staff/claude/decide',
   '/v1/staff/claude/digest',
   // an order from outside the panel, signed by an enrolled key, and the key's own enrolment (staffOrder.js)

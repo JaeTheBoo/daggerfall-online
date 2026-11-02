@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { standService } from '../accountDb.mjs';
 import { staffWords, STAFF_SESSION_HEADER } from '../../server-account/src/staff.js';
 import {
-  claudeSweep, claudeKeep, syncWatch, botRings, scriptedSigns, claudeOn, SWEEP_S, QUIET_SWEEP_S, RING_AROUND_HOURS, CLAUDE_KEEP_S, CLAUDE_WATCH_MAX, claudePrompt,
+  claudeSweep, claudeKeep, scoreAndReport, riskPoints, nodeFarmers, botRings, scriptedSigns, claudeOn, SWEEP_S, QUIET_SWEEP_S, RING_AROUND_HOURS, CLAUDE_KEEP_S, claudePrompt,
 } from '../../server-account/src/claudeStaff.js';
 import { CLAUDE_ROUTES } from '../../server-account/src/staffClaude.js';
 import { orderWords, ORDER_KEYS_MAX } from '../../server-account/src/staffOrder.js';
@@ -107,6 +107,7 @@ test('switched on in the config, and wired: the cron jobs and the staff doors ex
   assert.match(toml, /^MOD_AI = "shadow"$/m);
   assert.match(toml, /^CLAUDE_ORDER_HANDLES = "SirMcMobdon,kpblca_1,Lattymoy"$/m);
   assert.match(toml, /^CLAUDE_STAFF_QUIET_MIN = "0"$/m, "it sweeps every fifteen minutes however few are online");
+  assert.match(toml, /^CLAUDE_STAFF_WRITER = "script"$/m, "the risk score script writes the reports: no model call, no token cost");
   assert.ok(MINUTE_JOBS.some(([n]) => n === 'safety'));
   assert.ok(HOUR_JOBS.some(([n]) => n === 'safety-sweep'));
   for (const r of CLAUDE_ROUTES) assert.ok(STAFF_ROUTES.has(r), r);
@@ -189,15 +190,6 @@ test('sweep: one batched call, accounts as P tags, a suggestion written, shown o
   assert.equal(row.status, 'pending');
   assert.deepEqual(JSON.parse(row.action), { act: 'watch', path: '/v1/staff/watch/add', args: { target: t.troll.id } });
   assert.equal(api.calls.some((c) => String(c.url).includes('discord')), false, 'the Staff Panel only: no Discord card');
-  const watchers = t.raw.prepare('SELECT p.handle FROM staff_watch w JOIN players p ON p.id = w.staff WHERE w.target = ? ORDER BY p.handle').all(t.troll.id).map((r) => r.handle);
-  assert.deepEqual(watchers, ['Asynian', 'SirMcMobdon', 'kpblca_1'], 'on every staff member\'s watchlist, Moderators too');
-  // a member's own watch of another player stays; dismissed, the flagged player comes off only where Claude put them
-  const lead = t.raw.prepare("SELECT id FROM players WHERE handle = 'SirMcMobdon'").get().id;
-  t.raw.prepare('INSERT INTO staff_watch (staff, target, at) VALUES (?, ?, ?)').run(lead, t.sylvia.id, at);
-  t.raw.prepare("UPDATE claude_suggestions SET status = 'dismissed'").run();
-  await syncWatch(t.s.env.DB, t.s.env, at + 1);
-  assert.deepEqual(t.raw.prepare('SELECT target FROM staff_watch').all().map((r) => r.target), [t.sylvia.id], 'off again, and the member\'s own watch untouched');
-  assert.equal(t.raw.prepare('SELECT COUNT(*) AS n FROM claude_watch').get().n, 0);
   assert.equal(t.raw.prepare('SELECT banned_until FROM players WHERE id = ?').get(t.troll.id).banned_until, null);
   assert.equal(t.raw.prepare('SELECT calls FROM mod_ai_days WHERE day LIKE ?').get('%:claude').calls, 1);
   // within the gap nothing runs; a second sweep after the gap finds the pending row already there
@@ -314,20 +306,6 @@ const flagAll = (body) => {
   return { suggestions: items.map((it) => ({ item: it.i, urgent: true, summary: `Look at ${it.kind}.`, act: 'none', minutes: 0 })) };
 };
 
-test('watchlist: a full top list keeps the economy ahead of newer low-priority finds', async () => {
-  const t = await stand('on');
-  const at = nowS();
-  const put = (kind, sub, created) => t.raw.prepare("INSERT INTO claude_suggestions (kind, subject, urgency, summary, evidence, created_at) VALUES (?, ?, 'normal', 's', '{}', ?)").run(kind, sub, created);
-  const copier = await t.s.registered('Copier');
-  put('dupe', copier.id, at - 600);
-  for (let i = 0; i < CLAUDE_WATCH_MAX; i++) put('net', (await t.s.registered(`Burst${i}`)).id, at - i);
-  await syncWatch(t.s.env.DB, t.s.env, at);
-  const lead = t.raw.prepare("SELECT id FROM players WHERE handle = 'SirMcMobdon'").get().id;
-  const watched = t.raw.prepare('SELECT target FROM staff_watch WHERE staff = ?').all(lead).map((r) => r.target);
-  assert.equal(watched.length, CLAUDE_WATCH_MAX);
-  assert.ok(watched.includes(copier.id), 'the older copy find beats the newest burst');
-});
-
 test('hands off: a subject with a claimed case or a freeze gets no suggestion; unclaimed, the same subject does', async () => {
   const t = await stand('on');
   const at = nowS();
@@ -340,7 +318,6 @@ test('hands off: a subject with a claimed case or a freeze gets no suggestion; u
   const api = stubApi(flagAll);
   await claudeSweep(t.ctx(at), t.s.env, { fetchFn: api.fetchFn });
   assert.deepEqual(t.raw.prepare('SELECT subject FROM claude_suggestions').all().map((r) => r.subject), [t.sylvia.id], 'only the unheld subject');
-  assert.deepEqual([...new Set(t.raw.prepare('SELECT target FROM staff_watch').all().map((r) => r.target))], [t.sylvia.id], 'a held subject goes on no watchlist');
   assert.equal(api.calls.some((c) => String(c.url).includes('discord')), false, 'the Staff Panel only: no Discord card');
   assert.equal(t.raw.prepare("SELECT claimed_by FROM mod_cases WHERE id = 'case0000000009'").get().claimed_by, claimer, 'the claim is untouched');
   // the claim lapses: the same subject now gets a suggestion
@@ -449,4 +426,58 @@ test('a stale subject costs one call, not a thrown sweep; a Moderator on the ord
   assert.equal(digest.status, 200);
   assert.deepEqual(digest.body.top.map((x) => x.kind), ['report']);
   assert.deepEqual(digest.body.counts.map((x) => x.kind), ['report']);
+});
+
+test('risk score: the economy weighs most; a node farmer feeding a guild scores more; a burst barely counts', () => {
+  assert.equal(riskPoints({ kind: 'dupe', subject: 's', facts: { copiesFound: 2 } }), 60);
+  assert.equal(riskPoints({ kind: 'gains', subject: 's', facts: { findings: 3 } }), 50);
+  assert.equal(riskPoints({ kind: 'bot-ring', subject: 's', facts: { feeders: [{ goldTrades: 4 }, { goldTrades: 4 }, { goldTrades: 4 }] } }), 45);
+  assert.equal(riskPoints({ kind: 'bot-ring', subject: 's', facts: { feeders: [{ goldTrades: 0 }, { goldTrades: 0 }] } }), 25, 'node materials alone weigh less than gold');
+  assert.equal(riskPoints({ kind: 'bot-ring', subject: 's', facts: { farmer: true, treasuryGold: 0, vaultPieces: 0 } }), 30);
+  assert.equal(riskPoints({ kind: 'bot-ring', subject: 's', facts: { farmer: true, treasuryGold: 900, vaultPieces: 0 } }), 45);
+  assert.equal(riskPoints({ kind: 'bot-ring', subject: 's', facts: { farmer: true, treasuryGold: 0, vaultPieces: 0, perHour: 75 } }), 40, 'a pace no person keeps');
+  assert.equal(riskPoints({ kind: 'report', subject: 's', facts: { credible: 2, reviewerShadow: { severity: 2 } } }), 30);
+  assert.equal(riskPoints({ kind: 'net', subject: 's', facts: {} }), 5);
+});
+
+test('risk score: a score past the line writes a report with no model call, fades by half a day, and shows on the Risk tab for Admins and Moderators alike', async () => {
+  const t = await stand('on', { CLAUDE_STAFF_WRITER: 'script' });
+  const at = nowS();
+  assert.equal(await scoreAndReport(t.s.env.DB, [{ kind: 'net', subject: t.troll.id, facts: {} }], at - 86400), 0, 'five points write nothing');
+  assert.equal(await scoreAndReport(t.s.env.DB, [{ kind: 'dupe', subject: t.troll.id, facts: { copiesFound: 1 } }], at - 86400), 1);
+  const row = t.raw.prepare('SELECT * FROM claude_suggestions').get();
+  assert.equal(row.summary, 'Risk 45 of 100: item copies found.');
+  assert.equal(JSON.parse(row.evidence).risk, 45);
+  assert.equal(row.action, null);
+  assert.equal(row.urgency, 'normal');
+  // a day later the 45 is 22.5; a second copy find (40) makes 62.5
+  await scoreAndReport(t.s.env.DB, [{ kind: 'gains', subject: t.troll.id, facts: { findings: 1 } }], at);
+  assert.equal(Math.round(t.raw.prepare('SELECT score FROM claude_risk WHERE subject = ?').get(t.troll.id).score), 53);
+  // the sweep in script mode asks no model at all
+  netRow(t.insert, t.sylvia.id, at - 120);
+  const api = stubApi(flagFirst());
+  await claudeSweep(t.ctx(at), t.s.env, { fetchFn: api.fetchFn });
+  assert.equal(api.calls.length, 0, 'no token cost');
+  assert.equal(t.raw.prepare('SELECT COUNT(*) AS n FROM staff_watch').get().n, 0, 'no watchlist is touched');
+  for (const who of [t.lead, t.asy]) {
+    const risk = await t.staff('/v1/staff/claude/risk', {}, who);
+    assert.equal(risk.status, 200);
+    const top = risk.body.players[0];
+    assert.equal(top.sub, t.troll.id);
+    assert.ok(top.score >= 50 && top.score <= 53, String(top.score));
+    assert.deepEqual(top.findings.map((f) => f.kind).sort(), ['dupe', 'gains']);
+  }
+});
+
+test('node farmers: scripted harvesting is found, with the guild feeding beside it; a person harvesting is not', async () => {
+  const t = await stand('on');
+  const at = nowS();
+  const harvest = (who, n, gap = (i) => i * 60) => {
+    for (let i = 0; i < n; i++) t.insert('node_harvests', { day: i, node: `n${i}`, kind: 'ore', player: who.id, char_id: 'c', profession: 'mining', material: 'ore', qty: 1, xp: 1, at: at - 1000 - gap(i), rid: `r${who.id}${i}`, n: '1' });
+  };
+  harvest(t.troll, 30);
+  harvest(t.sylvia, 30, (i) => i * i * 37 + (i % 3) * 400); // a person: uneven gaps, ordinary hours
+  for (let h = 0; h < RING_AROUND_HOURS + 6; h++) t.insert('progress_hours', { player: t.troll.id, stream: 'gather', hour: at - (at % HOUR) - h * HOUR, amount: 1, played_s: 3000, claims: 1 });
+  const found = await nodeFarmers(t.s.env.DB, at);
+  assert.deepEqual(found.map((f) => f.subject), [t.troll.id], 'the scripted farmer only');
 });

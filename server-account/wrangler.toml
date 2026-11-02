@@ -220,11 +220,13 @@ MOD_AI_DAILY_MAX = ""
 # CLAUDE_STAFF (src/claudeStaff.js, bible/11-Multiplayer/Claude-Staff.md): Claude as staff, which reads the stored feeds on
 # the minute clock and writes suggestions for members to accept or dismiss. "off" reads nothing and calls nothing; "on" needs
 # ANTHROPIC_API_KEY (the reviewer's own). It never acts. CLAUDE_STAFF_HANDLE: the staff account it writes as, which can never
-# sign in to the panel. CLAUDE_STAFF_MODEL: its model. CLAUDE_STAFF_DAILY_MAX: its calls a UTC day. CLAUDE_STAFF_QUIET_MIN:
+# sign in to the panel. CLAUDE_STAFF_WRITER: "script" scores
+# players in plain code with no model call (no token cost); "model" asks CLAUDE_STAFF_MODEL, its model. CLAUDE_STAFF_DAILY_MAX: its calls a UTC day. CLAUDE_STAFF_QUIET_MIN:
 # under this many players online it sweeps every two hours instead of every fifteen minutes ("0": always fifteen). CLAUDE_ORDER_HANDLES: who may
 # accept or dismiss a suggestion and enrol an order key (src/staffOrder.js).
 CLAUDE_STAFF = "on"
 CLAUDE_STAFF_HANDLE = "ClaudeSTAFF"
+CLAUDE_STAFF_WRITER = "script"
 CLAUDE_STAFF_MODEL = "claude-sonnet-5-5"
 CLAUDE_STAFF_DAILY_MAX = "200"
 CLAUDE_STAFF_QUIET_MIN = "0"

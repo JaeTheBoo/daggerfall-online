@@ -12,7 +12,6 @@ import { NET_REFUSED_HIGH } from './staffNet.js';
 import { monstersRanked } from './staffMonsters.js';
 import { reactionSummary, REACT_PATTERN } from './staffReactions.js';
 import { handleList } from './titles.js';
-import { STAFF_WATCH_MAX } from './staffDesk.js';
 import { PLAY_GRACE_S } from '../../src/net/playClock.js';
 
 export const CLAUDE_KINDS = Object.freeze(['report', 'bot-ring', 'net', 'monster', 'dupe', 'gains', 'hold', 'reactions']);
@@ -22,10 +21,17 @@ export const CLAUDE_ACTS = Object.freeze({
   hold: '/v1/staff/trade-hold',
   watch: '/v1/staff/watch/add',
 });
-/** Low priority: never urgent, so last for the watchlists. Network bursts and the Monster watch. */
+/** Low priority: never urgent, and read last. Network bursts and the Monster watch. */
 export const LOW_KINDS = Object.freeze(['net', 'monster']);
-/** The top priority: the economy. Read first and first for the watchlists after urgent ones. */
+/** The top priority: the economy. Read first. */
 export const ECONOMY_KINDS = Object.freeze(['dupe', 'gains', 'hold', 'bot-ring']);
+/** The writer: "script" scores players in plain code and calls no model (no token cost); "model" asks Claude. */
+export const claudeWriter = (env) => (env?.CLAUDE_STAFF_WRITER === 'script' ? 'script' : 'model');
+/** RISK SCORE (script writer): a score at or over RISK_REPORT_MIN writes a report; RISK_URGENT_MIN marks it urgent. */
+export const RISK_REPORT_MIN = 40;
+export const RISK_URGENT_MIN = 70;
+export const RISK_MAX = 100;
+export const RISK_HALF_S = 24 * 3600;
 export const CLAUDE_SWITCH_DEFAULT = 'off';
 export const CLAUDE_MODEL_DEFAULT = 'claude-sonnet-5-5';
 export const CLAUDE_DAILY_DEFAULT = 200;
@@ -35,9 +41,6 @@ export const SWEEP_S = 15 * 60;
 export const QUIET_SWEEP_S = 2 * 3600;
 /** Rows kept 30 days, like the staff audit log. */
 export const CLAUDE_KEEP_S = 30 * 24 * 3600;
-/** Claude keeps at most this many players on each staff member's watchlist, flagged within CLAUDE_WATCH_FOR_S. */
-export const CLAUDE_WATCH_MAX = 20;
-export const CLAUDE_WATCH_FOR_S = 24 * 3600;
 export const CLAUDE_MAX_TOKENS = 4096;
 /** The most items one call carries, and lines of a case it reads. */
 export const ITEMS_MAX = 40;
@@ -89,6 +92,10 @@ export const RING_NIGHT_START_MAX = 5;
 export const RING_ELSE_MAX = 5;
 /** Receivers read and givers read for each, so one busy week is never a table scan. */
 export const RING_RECEIVERS_MAX = 10;
+/** The busiest node harvesters read for a scripted pattern each sweep. */
+export const FARMERS_READ = 20;
+/** shortcut: a first guess with no live numbers, tune from the Risk tab's harvests per hour. */
+export const FARM_FAST_PER_HOUR = 60;
 export const RING_FEEDERS_READ = 8;
 
 /**
@@ -173,6 +180,30 @@ export async function botRings(db, nowS) {
   return rings;
 }
 
+/**
+ * THE NODE FARMERS: an account whose node harvests in the window keep a scripted pattern, with the gold it put into guild
+ * treasuries and the pieces it put in guild vaults beside it. Reported as a bot ring with `farmer` set.
+ * @param {any} db @param {number} nowS @returns {Promise<{ subject: string, facts: any }[]>}
+ */
+export async function nodeFarmers(db, nowS) {
+  const since = nowS - RING_WINDOW_S;
+  const busy = (await db.prepare('SELECT player, COUNT(*) AS n FROM node_harvests WHERE at > ?1 GROUP BY player HAVING COUNT(*) > ?2 ORDER BY n DESC LIMIT ?3').bind(since, RING_GAPS_MIN, FARMERS_READ).all())?.results ?? [];
+  const out = [];
+  for (const { player, n: harvests } of busy) {
+    const [hourRows, ats, gold, puts] = await Promise.all([
+      db.prepare('SELECT DISTINCT hour FROM progress_hours WHERE player = ?1 AND hour > ?2 AND (claims > 0 OR played_s > 0)').bind(player, since).all(),
+      db.prepare('SELECT at FROM node_harvests WHERE player = ?1 AND at > ?2 ORDER BY at LIMIT 500').bind(player, since).all(),
+      db.prepare("SELECT COALESCE(SUM(amount), 0) AS g FROM guild_ledger WHERE who = ?1 AND kind = 'deposit' AND at > ?2").bind(player, since).first(),
+      db.prepare("SELECT COALESCE(SUM(count), 0) AS c FROM guild_vault_log WHERE who = ?1 AND kind = 'put' AND at > ?2").bind(player, since).first(),
+    ]);
+    const hours = (hourRows?.results ?? []).map((/** @type {any} */ row) => row.hour);
+    const signs = scriptedSigns(hours, (ats?.results ?? []).map((/** @type {any} */ row) => row.at));
+    const perHour = hours.length ? Math.round((10 * harvests) / hours.length) / 10 : null;
+    if (signs.length) out.push({ subject: player, facts: { farmer: true, harvests, hoursPlayed: hours.length, perHour, signs, treasuryGold: Number(gold?.g) || 0, vaultPieces: Number(puts?.c) || 0 } });
+  }
+  return out;
+}
+
 /** @typedef {{ kind: string, subject: string, caseId?: string|null, facts: any, lines?: { sub: string, at: number, tab: string, name: string, text: string }[] }} Item */
 
 /** @param {any} db @param {() => Promise<any>} f @param {string} what */
@@ -191,7 +222,7 @@ const safely = async (db, read, what) => {
  */
 export async function gather(db, since, nowS) {
   const rows = async (/** @type {string} */ sql, /** @type {any[]} */ ...args) => (await db.prepare(sql).bind(...args).all())?.results ?? [];
-  const [reports, net, monsters, reactions, dupes, gains, holds, rings] = await Promise.all([
+  const [reports, net, monsters, reactions, dupes, gains, holds, rings, farmers] = await Promise.all([
     safely(db, async () => {
       const cases = await rows("SELECT id, target, reports, credible, ai_category, ai_severity, ai_confidence, ai_reason, ai_mode FROM mod_cases WHERE source = 'report' AND status = 'open' AND ai_state != 'due' AND ai_state != 'reading' AND updated_at > ?1 ORDER BY credible DESC, updated_at DESC LIMIT 10", since);
       return Promise.all(cases.map(async (/** @type {any} */ report) => ({
@@ -214,9 +245,10 @@ export async function gather(db, since, nowS) {
     safely(db, async () => (await rows("SELECT player AS sub, COUNT(*) AS n, GROUP_CONCAT(DISTINCT held) AS why FROM realm_characters WHERE held IS NOT NULL AND held != 'staff' AND held_at > ?1 GROUP BY player LIMIT 10", since))
       .map((/** @type {any} */ row) => ({ kind: 'hold', subject: row.sub, facts: { characters: row.n, why: row.why } })), 'holds'),
     safely(db, async () => (await botRings(db, nowS)).map((ring) => ({ kind: 'bot-ring', subject: ring.receiver, facts: ring.facts })), 'bot-ring'),
+    safely(db, async () => (await nodeFarmers(db, nowS)).map((farm) => ({ kind: 'bot-ring', subject: farm.subject, facts: farm.facts })), 'farmers'),
   ]);
   // the economy first, so a full batch never drops it; the low-priority kinds last
-  return [...dupes, ...gains, ...holds, ...rings, ...reports, ...reactions, ...net, ...monsters].slice(0, ITEMS_MAX);
+  return [...dupes, ...gains, ...holds, ...rings, ...farmers, ...reports, ...reactions, ...net, ...monsters].slice(0, ITEMS_MAX);
 }
 
 /** CLAUDE'S BRIEF. */
@@ -325,43 +357,63 @@ async function writeSuggestions(db, items, verdict, nowS) {
   return wrote;
 }
 
+/** One finding's points, the economy weighted highest. @param {Item} item @returns {number} */
+export function riskPoints(item) {
+  const facts = item.facts ?? {};
+  const capped = (/** @type {number} */ n, /** @type {number} */ cap) => Math.min(cap, Math.max(0, n));
+  switch (item.kind) {
+    case 'dupe': return capped(40 * (Number(facts.copiesFound) || 1), 60);
+    case 'gains': return capped(30 + 10 * ((Number(facts.findings) || 1) - 1), 50);
+    case 'bot-ring': {
+      // feeding a guild treasury or vault; harvesting at a pace no person keeps
+      if (facts.farmer) return 30 + (facts.treasuryGold > 0 || facts.vaultPieces > 0 ? 15 : 0) + (facts.perHour >= FARM_FAST_PER_HOUR ? 10 : 0);
+      const feeders = Array.isArray(facts.feeders) ? facts.feeders : [];
+      const gold = feeders.some((/** @type {any} */ feeder) => feeder.goldTrades >= RING_FREE_MIN);
+      return gold ? capped(35 + 10 * (feeders.length - 2), 55) : capped(25 + 5 * (feeders.length - 2), 40);
+    }
+    case 'hold': return 25;
+    case 'reactions': return 25;
+    case 'report': return capped(10 * (Number(facts.credible) || 0), 30) + (Number(facts.reviewerShadow?.severity) >= 2 ? 10 : 0);
+    default: return 5; // net, monster: low priority
+  }
+}
+
+const KIND_WORDS = /** @type {Record<string, string>} */ ({ dupe: 'item copies found', gains: 'gains no witness explains', 'bot-ring': 'gold or node materials given free by scripted players', farmer: 'node farming in a scripted pattern', hold: 'a trade held by the game', reactions: 'bot-fast reactions', report: 'credible chat reports', net: 'a network burst', monster: 'the Monster watch' });
+
 /**
- * CLAUDE'S WATCHLIST ADDS, synced every sweep: the CLAUDE_WATCH_MAX players with a suggestion in the last
- * CLAUDE_WATCH_FOR_S that nobody dismissed, urgent first, then the economy kinds, then the newest, go onto every staff member's own watchlist
- * (Admins and Moderators, not Claude's own account). A player who drops out of that list comes off again, but only where
- * Claude put them (claude_watch): a player a member watches by their own press is never touched. A full list takes no more.
- * @param {any} db @param {any} env @param {number} nowS
+ * THE SCRIPT WRITER: each finding adds its points to the player's score, halved for every RISK_HALF_S since it was last
+ * raised, at most RISK_MAX. A score at or over RISK_REPORT_MIN writes one report a kind (urgent from RISK_URGENT_MIN), with
+ * the score and the facts. No model call. Answers how many reports it wrote.
+ * @param {any} db @param {Item[]} items @param {number} nowS
  */
-export async function syncWatch(db, env, nowS) {
-  const handles = [...handleList(env?.DEVELOPER_HANDLES), ...handleList(env?.MODERATOR_HANDLES)].filter((handle) => handle !== claudeHandle(env).toLowerCase());
-  if (!handles.length) return;
-  const [staff, top] = await Promise.all([
-    db.prepare('SELECT id FROM players WHERE lower(handle) IN (SELECT value FROM json_each(?1))').bind(JSON.stringify(handles)).all(),
-    db
-      .prepare("SELECT subject FROM claude_suggestions WHERE created_at > ?1 AND status != 'dismissed' GROUP BY subject ORDER BY MAX(urgency = 'urgent') DESC, MAX(kind IN (SELECT value FROM json_each(?3))) DESC, MAX(created_at) DESC LIMIT ?2")
-      .bind(nowS - CLAUDE_WATCH_FOR_S, CLAUDE_WATCH_MAX, JSON.stringify(ECONOMY_KINDS))
-      .all(),
-  ]);
-  const want = (top?.results ?? []).map((/** @type {any} */ row) => row.subject);
-  for (const member of staff?.results ?? []) {
-    const mine = new Set(((await db.prepare('SELECT target FROM claude_watch WHERE staff = ?1').bind(member.id).all())?.results ?? []).map((/** @type {any} */ row) => row.target));
-    const drop = [...mine].filter((sub) => !want.includes(sub));
-    if (drop.length)
-      await db.batch(
-        drop.flatMap((sub) => [
-          db.prepare('DELETE FROM staff_watch WHERE staff = ?1 AND target = ?2').bind(member.id, sub),
-          db.prepare('DELETE FROM claude_watch WHERE staff = ?1 AND target = ?2').bind(member.id, sub),
-        ]),
-      );
-    for (const sub of want.filter((sub) => !mine.has(sub) && sub !== member.id)) {
-      // bounded inside the statement that writes, the same as a press of Watch
-      const added = await db
-        .prepare('INSERT INTO staff_watch (staff, target, at) SELECT ?1, ?2, ?3 WHERE (SELECT COUNT(*) FROM staff_watch WHERE staff = ?1) < ?4 ON CONFLICT (staff, target) DO NOTHING')
-        .bind(member.id, sub, nowS, STAFF_WATCH_MAX)
-        .run();
-      if (added?.meta?.changes) await db.prepare('INSERT OR IGNORE INTO claude_watch (staff, target, at) VALUES (?1, ?2, ?3)').bind(member.id, sub, nowS).run();
+export async function scoreAndReport(db, items, nowS) {
+  /** @type {Map<string, Item[]>} */
+  const bySubject = new Map();
+  for (const item of items) bySubject.set(item.subject, [...(bySubject.get(item.subject) ?? []), item]);
+  let n = 0;
+  for (const [subject, found] of bySubject) {
+    const was = await db.prepare('SELECT score, updated_at FROM claude_risk WHERE subject = ?1').bind(subject).first();
+    const kept = was ? Number(was.score) * 0.5 ** ((nowS - Number(was.updated_at)) / RISK_HALF_S) : 0;
+    const score = Math.min(RISK_MAX, kept + found.reduce((sum, item) => sum + riskPoints(item), 0));
+    const saved = await db
+      .prepare('INSERT INTO claude_risk (subject, score, updated_at) VALUES (?1, ?2, ?3) ON CONFLICT (subject) DO UPDATE SET score = ?2, updated_at = ?3')
+      .bind(subject, score, nowS)
+      .run()
+      .catch(() => null); // a stale feed id is no account row: skipped
+    if (!saved || score < RISK_REPORT_MIN) continue;
+    for (const item of found) {
+      const what = item.facts?.farmer ? `${KIND_WORDS.farmer}${item.facts.treasuryGold || item.facts.vaultPieces ? ', feeding a guild treasury or vault' : ''}` : (KIND_WORDS[item.kind] ?? item.kind);
+      const summary = `Risk ${Math.round(score)} of ${RISK_MAX}: ${what}.`;
+      const evidence = JSON.stringify({ risk: Math.round(score), facts: item.facts, ...(item.lines ? { lines: item.lines.map((line) => ({ at: line.at, tab: line.tab, name: line.name, text: line.text, target: line.sub === item.subject })) } : {}) });
+      const wrote = await db
+        .prepare('INSERT OR IGNORE INTO claude_suggestions (kind, subject, case_id, urgency, summary, evidence, action, created_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6, NULL, ?7)')
+        .bind(item.kind, subject, item.caseId ?? null, score >= RISK_URGENT_MIN && !LOW_KINDS.includes(item.kind) ? 'urgent' : 'normal', summary, evidence, nowS)
+        .run()
+        .catch(() => null);
+      if (wrote?.meta?.changes) n++;
     }
   }
+  return n;
 }
 
 /** The subjects staff already hold: an open case with a live claim, or an active freeze. Claude writes nothing about them, pings nothing and leaves their cases alone. @param {any} db @param {number} nowS @returns {Promise<Set<string>>} */
@@ -388,15 +440,18 @@ export async function claudeSweep(ctx, env, { fetchFn = (url, i) => globalThis.f
   const items = (await gather(db, last ?? nowS - QUIET_SWEEP_S, nowS)).filter((i) => !held.has(i.subject));
   let n = 0;
   let wait = false;
-  if (items.length) {
-    const answer = await ask(db, env, fetchFn, nowS, { system: claudePrompt(), tag: 'data', schema: SUGGESTION_SCHEMA, payload: itemsPayload(items) });
+  // the script writer scores everything for free, chat reports by the reviewer's verdict already stored: no model call
+  const script = claudeWriter(env) === 'script';
+  if (script) n += await scoreAndReport(db, items, nowS);
+  const asked = script ? [] : items;
+  if (asked.length) {
+    const answer = await ask(db, env, fetchFn, nowS, { system: claudePrompt(), tag: 'data', schema: SUGGESTION_SCHEMA, payload: itemsPayload(asked) });
     if ('error' in answer) wait = /** @type {readonly string[]} */ (AI_WAITS).includes(answer.error);
     else {
       // Claude's suggestions show on the Staff Panel only: no Discord card
-      n += (await writeSuggestions(db, items, answer.verdict, nowS)).length;
+      n += (await writeSuggestions(db, asked, answer.verdict, nowS)).length;
     }
   }
-  await syncWatch(db, env, nowS).catch((e) => console.warn('[claude] watch', e?.message ?? e));
   // a call the API never answered leaves the window for the next minute; one it answered, however badly, is spent
   if (!wait) await db.prepare('INSERT INTO claude_state (id, last_run) VALUES (1, ?1) ON CONFLICT (id) DO UPDATE SET last_run = ?1').bind(nowS).run();
   return n;
