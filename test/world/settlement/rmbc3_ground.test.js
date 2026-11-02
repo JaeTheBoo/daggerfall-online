@@ -9,7 +9,7 @@ import { readFileSync } from 'node:fs';
 import { settlementGroundAt, carveSettlementGround, PAD_CLEAR, PAD_REACH, GROUND_EASE, SEA_SHORE } from '../../../src/world/settlement/settlementGround.js';
 import { generateSettlement } from '../../../src/world/settlement/settlementGen.js';
 import { padAt, edgeDistance } from '../../../src/world/settlement/settlementGeometry.js';
-import { SETTLEMENT_ROWS, SETTLEMENT_LANE, settlementPlaceId, isSettlementPlaceId, settlementOnPixel, settlementPixel, settlementPlaceRows } from '../../../src/world/settlement/settlementPlaces.js';
+import { SETTLEMENT_ROWS, SETTLEMENT_LANE, SETTLEMENT_ORDINAL_LIMIT, settlementPlaceId, isSettlementPlaceId, settlementOnPixel, settlementPixel, settlementPlaceRows } from '../../../src/world/settlement/settlementPlaces.js';
 import { standSettlementGround, settlementTreeFlats, SAMPLE_M, SEA_M } from '../../../src/world/settlement/settlementStand.js';
 import { MINTED_KEY_MIN } from '../../../src/world/settlement/settlementContract.js';
 import { THEATRE_KEYS, theatreAt } from '../../../src/world/worldWide/worldGrid.js';
@@ -85,6 +85,7 @@ test('RMBC5 the published settlements: one in each province past the Bay and a t
   assert.deepEqual([...new Set(SETTLEMENT_ROWS.map((r) => r.province))].sort(), THEATRE_KEYS.slice(1).sort(), 'every province, the Bay\'s ground left to DFU\'s places');
   assert.deepEqual(SETTLEMENT_ROWS.slice(THEATRE_KEYS.length - 1).map((r) => [r.name, r.archetype, r.fix?.layout]), [['Hrolfsfork', 'lanes', 'tree']], 'a tenth: a village of lanes, the tree layout\'s own');
   assert.deepEqual(SETTLEMENT_ROWS.map((r) => r.ordinal), SETTLEMENT_ROWS.map((_, i) => i));
+  assert.ok(SETTLEMENT_ROWS.every((r) => r.ordinal < SETTLEMENT_ORDINAL_LIMIT) && SETTLEMENT_ORDINAL_LIMIT === 0x40000, 'the lane\'s lower half: its upper half is World 2.0\'s towns\'');
   const json = readFileSync(new URL('../../../src/world/settlement/settlements.json', import.meta.url), 'utf8');
   assert.doesNotMatch(json, /"(y|datum|pads|natural|heights?)"/, 'nothing of the player\'s ground is published');
   for (const row of SETTLEMENT_ROWS) {

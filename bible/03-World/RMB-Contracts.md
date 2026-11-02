@@ -324,7 +324,9 @@ picture, so each client lays the settlement out on its own ground. A row fixes t
 centre, the way its shore lies) and its key ledger, so every client lays the same cells. A published shore keeps its way
 and reads its distance from the ground. `settlementPlaces.js` sets each row's pixel from its picture point under the fit
 now; none stands on the Bay, and a location on the pixel always wins. Their map ids are their own lane,
-`SETTLEMENT_LANE` (`0x342`). `tamrielPlacesHost.js` registers them after the places past the Bay.
+`SETTLEMENT_LANE` (`0x342`), its lower half: an ordinal stays under `SETTLEMENT_ORDINAL_LIMIT` (0x40000), and World
+2.0's towns take the upper half, so no two share an id. `tamrielPlacesHost.js` registers them after the places past the
+Bay.
 
 ## Publication and protected property
 

@@ -636,5 +636,14 @@
     "tests": [
       "test/world/settlement/rmbc3_rivers.test.js"
     ]
+  },
+  {
+    "name": "IDS-limit-moved",
+    "file": "src/world/settlement/settlementPlaces.js",
+    "old": "export const SETTLEMENT_ORDINAL_LIMIT = 0x40000;",
+    "new": "export const SETTLEMENT_ORDINAL_LIMIT = 0x80000;",
+    "tests": [
+      "test/world/settlement/rmbc3_ground.test.js"
+    ]
   }
 ]
