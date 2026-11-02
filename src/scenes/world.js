@@ -1119,7 +1119,7 @@ import { createInstanceDoor } from './instanceDoor.js';   // INSTANCES: public o
 // TESTBUILD: every player may use the staff's /god (/godmode), /fly, /heal, /tp - god mode also lifts the zone's travel law and makes map journeys instant
 const TEST_GODMODE = false;
 const isStaffT = (g) => TEST_GODMODE || isStaff(g);
-import { isStaff, findPlace } from '../net/staffCommands.js';   // STAFF1: the staff's own commands
+import { isStaff, mayTeleport, MOD_COMMANDS, findPlace } from '../net/staffCommands.js';   // STAFF1: the staff's own commands
 import { parseStaffLine, staffHelpLines, staffTpPlaces } from './staffTp.js';   // AUDIT TAMRIEL-WIDE B4/C7: /tp to a pixel and a place past the Bay
 import { RELAY_CFG_KEYS, mayRelayCfg } from '../net/relayCfg.js';   // SCALE5b: the relay's settings, a developer's
 import { shardOf, isChannelBus, isChannelShard, channelOf, hubShardsSupported } from '../net/hubShards.js';
@@ -18797,9 +18797,9 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
   }
 
   async function teleportToStaffPlayer(name) {
-    if (!isStaffT(staffGlyphs()) || worldMoveBusy() || modes?.transitioning) throw new Error('You cannot teleport right now.');
+    if (!(isStaffT(staffGlyphs()) || mayTeleport(staffGlyphs())) || worldMoveBusy() || modes?.transitioning) throw new Error('You cannot teleport right now.');
     if (siegeSession?.active() || royalSession?.active() || modes?.roomIdentity?.()?.kind === 'arena') throw new Error('Leave your battle before using player teleport.');
-    const client = staffTeleportClient, allowed = () => client === staffTeleportClient && !seatOut() && isStaffT(staffGlyphs()) && playerEntity.health > 0 && !modes?.deathUp?.();
+    const client = staffTeleportClient, allowed = () => client === staffTeleportClient && !seatOut() && (isStaffT(staffGlyphs()) || mayTeleport(staffGlyphs())) && playerEntity.health > 0 && !modes?.deathUp?.();
     // Reserve the shared move latch before the network await. Keep the motor
     // held until the final fresh sample lands (including inside a dungeon).
     _teleporting = true; staffTeleportHeld = true;
@@ -19579,6 +19579,8 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
         const staffCmd = isStaffT(staffGlyphs()) ? (parseDragonCommand(text) ?? parseStaffLine(text.replace(/^\/godmode\b/i, '/god'), staffPowers())) : null;   // DRAGON-RIDE: /dragon, its own grammar   // TESTBUILD: /godmode = /god; AUDIT TAMRIEL-WIDE B4/C7: a pixel past the Bay
         if (toybox.chat(text, (line) => chatLog.push(tabId, { text: line, system: true }))) return true;   // the developer's toybox
         if (staffCmd) { runStaffCommand(tabId, staffCmd); return 'error' in staffCmd ? false : true; }
+        const modTp = mayTeleport(staffGlyphs()) && MOD_COMMANDS.includes(/^\/([A-Za-z]+)/.exec(text.trim())?.[1]?.toLowerCase() ?? '');   // a Moderator: /tp and /tpa alone
+        if (modTp) { const c = parseStaffLine(text, staffPowers()); if (c) { runStaffCommand(tabId, c); return 'error' in c ? false : true; } }
         // TITLE-N (Mac: "Dungeon Master ... allows the user to use the /dm to message chat with orange text (similar to
         // /red)"): /red's law below, one frame over - parsed here and never guarded: whether this player may is the
         // RELAY's question, asked of their signed token, and it ignores anyone else in silence. From any tab, on the
