@@ -41,6 +41,28 @@ test('levels: a key whose size is not the one the online world builds, an unknow
   assert.ok(levelOf(CEMETERY));
 });
 
+test('levels: the doors and platforms are the client build\'s, keyed alike, and a door opened by its records stands where the client\'s does', { skip }, () => {
+  const client = dungeonLevel(files, CASTLE);
+  const server = dungeonLevel(files, CASTLE);
+  const doors = [...client.actions.objects.values()].filter((o) => o.kind === 'door');
+  assert.ok(doors.length > 0, 'the castle has doors');
+  assert.deepEqual([...server.actions.objects.keys()], [...client.actions.objects.keys()]);
+  const door = doors.find((o) => !(o.currentLockValue > 0)) ?? doors[0];
+  assert.ok(server.collider.bucketBoxes().some((b) => b.key === door.key), 'a closed door is a wall on the server');
+  const sent = [];
+  client.actions.onChanged = (records) => sent.push(...records);
+  client.actions.toggleDoor(door, true);
+  assert.ok(sent.length > 0, 'the open is a change record');
+  server.actions.applyRemote(sent);
+  for (let i = 0; i < 60; i++) {
+    client.actions.update(0.05);
+    server.actions.update(0.05);
+  }
+  const boxOf = (level) => level.collider.bucketBoxes().find((b) => b.key === door.key);
+  assert.notDeepEqual(boxOf(server), boxOf(dungeonLevel(files, CASTLE)), 'it moved');
+  assert.deepEqual(boxOf(server), boxOf(client));
+});
+
 test('levels: the water surface is the block the point stands in, none where the block is dry', { skip }, () => {
   const level = dungeonLevel(files, CASTLE);
   for (const b of level.dungeon.blocks) {

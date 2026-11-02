@@ -140,6 +140,42 @@ test('game server: a seat gets a shadow on the room walls, takes `in` batches, a
   assert.equal(await closedWith, CLOSE_BAD_FRAME);
 });
 
+test('game server: door records go to the room level, and a malformed act frame is closed', async (t) => {
+  const { privateKey, publicKey } = await keys();
+  const heard = [];
+  const level = { collider: room(), actions: { applyRemote: (a) => heard.push(a), update() {}, objects: new Map() } };
+  const gs = await createGameServer({ port: 0, publicKey, placeOf: () => level, log: () => {} });
+  t.after(() => gs.close());
+  const ws = new WebSocket(`ws://localhost:${gs.port}/play`);
+  const closedWith = new Promise((resolve) => ws.on('close', (code) => resolve(code)));
+  const welcomed = new Promise((resolve) => ws.once('message', resolve));
+  ws.on('open', async () => ws.send(JSON.stringify({ t: 'hello', tok: await tokenFor(privateKey, 'acct-one'), room: DUNGEON })));
+  await welcomed;
+  ws.send(JSON.stringify({ t: 'act', a: [{ key: 'act:0:1', state: 'forward' }] }));
+  await new Promise((r) => setTimeout(r, 60));
+  assert.deepEqual(heard, [[{ key: 'act:0:1', state: 'forward' }]]);
+  ws.send(JSON.stringify({ t: 'act', a: 'open' }));
+  assert.equal(await closedWith, CLOSE_BAD_FRAME);
+});
+
+test('shadow: a door or platform moving near the player leaves the batch unjudged, and one at rest does not', () => {
+  for (const [state, flagged] of [['forward', 0], ['start', 1]]) {
+    const collider = room();
+    const actions = { objects: new Map([['wall', { key: 'wall', state }]]) };
+    const flags = [];
+    const shadow = new MovementShadow({ level: { collider, actions }, stats: STATS, report: (f) => flags.push(f) });
+    const client = new PlayerMotor(collider, STATS);
+    client.spawn(2.6, 0, 0);
+    let now = 0;
+    for (let b = 0; b < 4; b++) {
+      if (b === 2) client.pos[0] = 3.5;
+      shadow.push(readInputBatch({ f: [encodeFrame(1 / 60, WALK, EAST, 0)], p: [...client.pos] }));
+      shadow.step((now += 50));
+    }
+    assert.equal(flags.length, flagged, `the wall ${state}`);
+  }
+});
+
 class FakeSocket {
   static last = null;
   constructor(url) {
@@ -152,13 +188,16 @@ class FakeSocket {
 }
 
 test('client host: off without ?gs; with it, a hello per dungeon room, batches of the motor updates, a placement anchors', async () => {
-  assert.equal(createGsShadowHost({}, () => null, { url: null }), null);
+  assert.equal(createGsShadowHost({}, () => null, null, { url: null }), null);
   const motor = new PlayerMotor(room(), STATS);
   motor.spawn(0, 0, 0);
   let clock = 0;
   const lines = [];
-  const session = { room: DUNGEON, mintToken: async (r) => (r === DUNGEON ? 'tok' : null) };
-  const host = createGsShadowHost(motor, () => session, { url: 'ws://gs:8790', WebSocketImpl: FakeSocket, now: () => clock, log: (l) => lines.push(l) });
+  const relayed = [];
+  const session = { room: DUNGEON, mintToken: async (r) => (r === DUNGEON ? 'tok' : null), sendAct: (data) => relayed.push(data) };
+  const doors = [{ key: 'act:0:7', state: 'end' }];
+  const modes = { mode: 'dungeon', dungeonCtx: { actions: { collectSaveData: () => doors } } };
+  const host = createGsShadowHost(motor, () => session, modes, { url: 'ws://gs:8790', WebSocketImpl: FakeSocket, now: () => clock, log: (l) => lines.push(l) });
   assert.equal(host.url, 'ws://gs:8790/play');
   for (const name of PLACEMENTS) if (motor[name]) assert.notEqual(motor[name], PlayerMotor.prototype[name], `${name} is wrapped`);
   motor.update(1 / 60, WALK, 0);
@@ -168,20 +207,24 @@ test('client host: off without ?gs; with it, a hello per dungeon room, batches o
   assert.deepEqual([sock.sent[0].t, sock.sent[0].room, sock.sent[0].stats.speed], ['hello', DUNGEON, 50]);
   sock.onmessage({ data: JSON.stringify({ t: 'welcome', walls: false }) });
   assert.match(lines[0], /gs_place/);
+  assert.deepEqual(sock.sent[1], { t: 'act', a: doors }, 'the level door state goes up on the welcome');
+  session.sendAct({ k: 'loc', a: [{ key: 'act:0:7', state: 'reverse' }] });
+  assert.equal(relayed.length, 1, 'the relay still hears the change');
+  assert.deepEqual(sock.sent[2], { t: 'act', a: [{ key: 'act:0:7', state: 'reverse' }] }, 'and so does the server');
+  const ins = () => sock.sent.filter((f) => f.t === 'in');
   clock = 100;
   motor.update(1 / 60, WALK, 0);
-  assert.equal(sock.sent[1].t, 'in');
-  assert.equal(sock.sent[1].anchor, true, 'the first batch after a welcome anchors');
+  assert.equal(ins()[0].anchor, true, 'the first batch after a welcome anchors');
   clock = 200;
   motor.update(1 / 60, WALK, 0);
-  assert.equal(sock.sent[2].anchor, false);
+  assert.equal(ins()[1].anchor, false);
   motor.spawn(1, 0, 1);
   clock = 300;
   motor.update(1 / 60, WALK, 0);
-  assert.equal(sock.sent[3].anchor, true, 'a spawn anchors the next batch');
+  assert.equal(ins()[2].anchor, true, 'a spawn anchors the next batch');
 });
 
 test('client host: gs_place refuses outside a dungeon or a building', () => {
-  createGsShadowHost(new PlayerMotor(room(), STATS), () => ({ room: 'world:1,2' }), { url: 'ws://gs:8790', WebSocketImpl: FakeSocket, log: () => {} });
+  createGsShadowHost(new PlayerMotor(room(), STATS), () => ({ room: 'world:1,2' }), null, { url: 'ws://gs:8790', WebSocketImpl: FakeSocket, log: () => {} });
   assert.equal(executeConsoleCommand('gs_place'), 'Stand in a dungeon or a building first.');
 });

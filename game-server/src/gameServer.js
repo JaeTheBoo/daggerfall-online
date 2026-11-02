@@ -9,7 +9,7 @@ import { pathToFileURL } from 'node:url';
 import { WebSocketServer } from 'ws';
 import { verifyToken, importPublicKeyB64, MAX_TTL_S } from '../../src/net/identityToken.js';
 import { SIM_TICK_HZ } from '../../src/sim/index.js';
-import { readInputBatch, readStats } from '../../src/net/gsWire.js';
+import { readInputBatch, readStats, ACT_RECORDS_MAX } from '../../src/net/gsWire.js';
 import { RoomTable, roomAccepted } from './rooms.js';
 import { startTicking, percentile } from './tick.js';
 import { loadPlace, PLACES_DIR } from './places.js';
@@ -52,7 +52,13 @@ export async function createGameServer({ port = DEFAULT_PORT, publicKey, nowMs =
       }
       if (!m || typeof m !== 'object') return close(CLOSE_BAD_HELLO, 'not a frame');
       if (helloHeard) {
-        if (m.t !== 'in' || !player) return;
+        if (!player) return;
+        if (m.t === 'act') {
+          if (!Array.isArray(m.a) || m.a.length > ACT_RECORDS_MAX) return close(CLOSE_BAD_FRAME, 'bad act');
+          rooms.get(roomKey)?.level?.actions?.applyRemote(m.a);
+          return;
+        }
+        if (m.t !== 'in') return;
         const batch = readInputBatch(m);
         if (!batch) return close(CLOSE_BAD_FRAME, 'bad input');
         return player.shadow.push(batch);

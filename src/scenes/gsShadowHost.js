@@ -1,7 +1,7 @@
 // The client's half of movement in shadow (game-server/src/shadow.js). With `?gs=<url>` on the
 // page, every update the motor takes is sent to the game server, which replays it on its own walls
 // and says when this client got ahead of it. Nothing here changes how the player moves.
-import { encodeFrame, placeOfCollider, placeFileName, IN_FRAMES_MAX } from '../net/gsWire.js';
+import { encodeFrame, placeOfCollider, placeFileName, IN_FRAMES_MAX, ACT_RECORDS_MAX } from '../net/gsWire.js';
 import { isWorldRoom } from '../net/wire.js';
 import { registerCommand } from '../systems/consoleCommands.js';
 import { timeScale } from '../systems/timeScale.js';
@@ -26,12 +26,17 @@ export function unmodelled(motor) {
     || timeScale() !== 1 || runSpeedMult() !== 1 || footSpeedMult() !== 1 || flySpeedMult() !== 1 || moveCapNow() != null);
 }
 
+/** The live level's ActionSystem (its doors and platforms), or null outside a dungeon or a building. */
+export const liveActions = (modes) =>
+  (modes?.mode === 'dungeon' ? modes.dungeonCtx?.actions : modes?.mode === 'interior' ? modes.interiorCtx?.actions : null) ?? null;
+
 /**
  * Tokens come from the online session's own minter, so the game server believes what the relay does.
- * @param {any} motor @param {() => any} session
+ * `modes` is the world's mode machine, read for the level's doors.
+ * @param {any} motor @param {() => any} session @param {any} [modes]
  * @param {{ mint?: (room: string) => any, url?: string|null, WebSocketImpl?: any, now?: () => number, log?: (line: string) => void }} [opts]
  */
-export function createGsShadowHost(motor, session, { mint = (room) => session()?.mintToken?.(room) ?? null, url = pageGs(), WebSocketImpl = globalThis.WebSocket, now = () => performance.now(), log = console.info } = {}) {
+export function createGsShadowHost(motor, session, modes = null, { mint = (room) => session()?.mintToken?.(room) ?? null, url = pageGs(), WebSocketImpl = globalThis.WebSocket, now = () => performance.now(), log = console.info } = {}) {
   if (!url) return null;
   const playUrl = url.endsWith('/play') ? url : `${url.replace(/\/$/, '')}/play`;
   let ws = null;
@@ -42,6 +47,24 @@ export function createGsShadowHost(motor, session, { mint = (room) => session()?
   let frames = [];
   let free = false;
   let anchor = true;
+  const mirrored = new WeakSet();
+
+  /** Door and platform records up to the server, as many frames as they need. */
+  const sendActs = (records) => {
+    if (!open || !Array.isArray(records)) return;
+    for (let i = 0; i < records.length; i += ACT_RECORDS_MAX) ws.send(JSON.stringify({ t: 'act', a: records.slice(i, i + ACT_RECORDS_MAX) }));
+  };
+
+  /** Every change this client sends the relay goes to the server too. */
+  const mirrorActs = (live) => {
+    if (!live || mirrored.has(live) || typeof live.sendAct !== 'function') return;
+    mirrored.add(live);
+    const own = live.sendAct.bind(live);
+    live.sendAct = (data) => {
+      sendActs(data?.a);
+      return own(data);
+    };
+  };
 
   const connect = (room) => {
     try { ws?.close(1000, 'leaving'); } catch { /* already closed */ }
@@ -61,6 +84,7 @@ export function createGsShadowHost(motor, session, { mint = (room) => session()?
         if (frame.t === 'welcome') {
           open = true;
           anchor = true;
+          sendActs(liveActions(modes)?.collectSaveData());
           log(`[gs] shadowing ${room}${frame.walls ? '' : ' - the server has no walls for it: run gs_place'}`);
         } else if (frame.t === 'flag') log(`[gs] flagged: ${frame.why} ${frame.metres} m at ${frame.at.join(', ')}`);
       };
@@ -75,6 +99,7 @@ export function createGsShadowHost(motor, session, { mint = (room) => session()?
   };
 
   const pump = () => {
+    mirrorActs(session());
     const room = session()?.room ?? null;
     if (room !== wsRoom && now() >= retryAt) connect(room);
     if (!open) {

@@ -1,6 +1,7 @@
 // The rooms one game server process holds. A room is made on its first join and dropped
 // EMPTY_KEEP_MS after its last player leaves, so a quick rejoin finds it as it was.
 import { isWorldRoom } from '../../src/net/wire.js';
+import { SIM_TICK_MS } from '../../src/sim/index.js';
 
 export const EMPTY_KEEP_MS = 60_000;
 /** The close code an older seat gets when its account joins the room again. */
@@ -20,9 +21,11 @@ export class Room {
     this.emptySince = null;
   }
 
+  /** Each player's movement first, then the doors and platforms: the client's frame runs in that order. */
   step(nowMs) {
     this.tick++;
     for (const player of this.players.values()) player.shadow?.step(nowMs);
+    this.level?.actions?.update(SIM_TICK_MS / 1000);
   }
 }
 

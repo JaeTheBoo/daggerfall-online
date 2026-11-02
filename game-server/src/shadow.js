@@ -14,6 +14,8 @@ export const TIME_SLACK_S = 0.25;
 export const TIME_BANK_MAX_S = 0.5;
 /** Batches held between ticks; past this the oldest go. */
 export const QUEUE_MAX = 40;
+/** How close to a moving door or platform a player's batch goes unjudged. */
+export const MOVER_NEAR_M = 2;
 /** How far under the surface the capsule's middle must be to swim: 50 classic units less 0.95 m, as the host has it. */
 const SWIM_DEPTH = 50 * 0.025 - 0.95;
 
@@ -82,8 +84,24 @@ export class MovementShadow {
       const got = this._spend(dt);
       if (got > 0) m.update(got, inputOf(forward, strafe, bits), yaw, pitch);
     }
-    this._note(aheadBy(s0, m.pos, b.pos), nowMs, b.pos);
+    if (!this._nearMover([s0, b.pos])) this._note(aheadBy(s0, m.pos, b.pos), nowMs, b.pos);
     place(m, b.pos);
+  }
+
+  /**
+   * Whether a door or platform is moving within MOVER_NEAR_M of any of `points`. The client's swing
+   * started before the server heard of it, so until both are at rest the two can honestly differ.
+   */
+  _nearMover(points) {
+    const actions = this.level.actions;
+    if (!actions) return false;
+    const moving = new Set();
+    for (const o of actions.objects.values()) {
+      if (o.state === 'forward' || o.state === 'reverse' || o.moveState === 'forward' || o.moveState === 'reverse') moving.add(o.key);
+    }
+    if (!moving.size) return false;
+    const near = (box, p) => [0, 1, 2].every((k) => p[k] >= box.min[k] - MOVER_NEAR_M && p[k] <= box.max[k] + MOVER_NEAR_M);
+    return this.level.collider.bucketBoxes().some((box) => moving.has(box.key) && points.some((p) => near(box, p)));
   }
 
   /** The water and the swim, as the dungeon host sets them before each motor update; the level's own when it has one. */

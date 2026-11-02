@@ -11,7 +11,8 @@ import { dfMeshToModel, GLOBAL_SCALE } from '../../src/world/meshReader.js';
 import { customModelFor, customAliasFor, emptyModel } from '../../src/world/customModels.js';
 import { layoutDungeon } from '../../src/world/dungeon/dungeonLayout.js';
 import { RDB_SIDE } from '../../src/world/rdbLayout.js';
-import { classifyPlacementAction } from '../../src/world/actionSystem.js';
+import { ActionSystem, classifyPlacementAction } from '../../src/world/actionSystem.js';
+import { worldAabb } from '../../src/player/activate.js';
 import { dungeonLocationFor, dungeonRoomSize } from '../../src/world/smallerDungeons.js';
 import { roomKeyFor } from '../../src/net/online.js';
 import { trs, multiply } from '../../src/world/mat4.js';
@@ -59,8 +60,10 @@ function bayLocationOf(maps, mapId) {
 }
 
 /**
- * A dungeon room's level: its fixed walls in a collider, its laid-out blocks, and the water
- * surface at a point. Null when the key names no dungeon this server can build as the client does.
+ * A dungeon room's level: its walls in a collider, its doors and platforms in an ActionSystem
+ * (added as the client's dungeon build adds them, so their keys are the client's), its laid-out
+ * blocks, and the water surface at a point. Null when the key names no dungeon this server can
+ * build as the client does.
  */
 export function dungeonLevel(files, roomKey, getModel = modelReader(files.arch)) {
   const match = DUNGEON_KEY.exec(roomKey);
@@ -71,13 +74,34 @@ export function dungeonLevel(files, roomKey, getModel = modelReader(files.arch))
   if (roomKeyFor({ mode: 'dungeon', mapId: location.mapTableData.mapId, size: dungeonRoomSize(built) }) !== roomKey) return null;
   const dungeon = layoutDungeon(built, files.blocks, getModel);
   const collider = new Collider(() => -Infinity);
-  for (const b of dungeon.blocks) {
+  const actions = new ActionSystem(collider);
+  for (const [bi, b] of dungeon.blocks.entries()) {
     const origin = trs(b.originX, 0, b.originZ, 0, 0, 0);
     for (const p of b.layout.placements) {
-      const kind = p.action ? classifyPlacementAction(p.action.actionFlag, false) : null;
-      if (kind === 'move' || kind === 'specialDoor') continue;
       const model = getModel(p.modelIdNum);
-      if (model.positions?.length) collider.addMesh('dungeon', model.positions, model.indices, multiply(origin, p.matrix));
+      if (!model.positions?.length) continue;
+      const matrix = multiply(origin, p.matrix);
+      const kind = p.action ? classifyPlacementAction(p.action.actionFlag, false) : null;
+      if (kind === 'move' || kind === 'specialDoor') {
+        const o = kind === 'move' ? actions.addAction(bi, p.position, model, matrix, p.action) : actions.addSpecialDoor(bi, p.position, model, matrix, p.action);
+        o.aabb = worldAabb(model.positions, matrix);
+        o.restOnlyTrigger = true;
+        continue;
+      }
+      const at = [matrix[12], matrix[13], matrix[14]];
+      if (kind === 'effect') actions.addEffect(bi, p.position, p.action, at, p.modelIdNum).aabb = worldAabb(model.positions, matrix);
+      else if (kind) actions.addRelay(bi, p.position, p.action, worldAabb(model.positions, matrix), at, p.modelIdNum);
+      collider.addMesh('dungeon', model.positions, model.indices, matrix);
+    }
+    for (const d of b.layout.actionDoors) {
+      const model = getModel(d.modelIdNum);
+      if (d.disabled || !model.positions?.length) continue;
+      const matrix = multiply(origin, d.matrix);
+      const o = actions.addDoor(model, matrix, { ns: bi, positionKey: d.position, action: d.action, startingLockValue: d.startingLockValue, loadID: d.loadID });
+      if (d.action) {
+        o.aabb = worldAabb(model.positions, matrix);
+        o.restOnlyTrigger = true;
+      }
     }
   }
   const blockAt = (x, z) => dungeon.blocks.find((b) => x >= b.originX && x < b.originX + RDB_SIDE && z >= b.originZ && z < b.originZ + RDB_SIDE) ?? null;
@@ -85,7 +109,7 @@ export function dungeonLevel(files, roomKey, getModel = modelReader(files.arch))
     const level = blockAt(x, z)?.layout.waterLevel;
     return level == null || level === DRY ? null : -level * GLOBAL_SCALE;
   };
-  return { roomKey, collider, dungeon, waterSurfaceYAt };
+  return { roomKey, collider, actions, dungeon, waterSurfaceYAt };
 }
 
 /** Builds levels for the rooms a server is asked for, the game's files read on the first. */

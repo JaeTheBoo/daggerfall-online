@@ -9,6 +9,8 @@ export const IN_FRAMES_MAX = 64;
 export const IN_DT_MAX = 0.25;
 /** No coordinate in a dungeon or an interior is anywhere near this. */
 export const COORD_MAX = 1e7;
+/** The most door and platform records one `act` frame carries; the server checks each one itself. */
+export const ACT_RECORDS_MAX = 64;
 
 const BITS = Object.freeze(['run', 'autoRun', 'back', 'sneak', 'jump', 'up', 'down', 'crouch']);
 
