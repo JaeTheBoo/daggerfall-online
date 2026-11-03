@@ -209,7 +209,7 @@ function runBots({ port, bots, walks, rampPerS, offset, clients }) {
   let opened = 0;
   const open = (bot, i) => {
     const ws = new WebSocket(`ws://127.0.0.1:${port}/play`);
-    const me = { ws, walk: walks[bot.room][bot.walk], at: 0, phase: (i * clients + offset) % PHASES, on: false };
+    const me = { ws, walk: walks[bot.room][bot.walk], at: 0, phase: (i * clients + offset) % PHASES, on: false, dueAt: 0 };
     const t0 = performance.now();
     ws.on('open', () => ws.send(JSON.stringify({ t: 'hello', tok: bot.tok, room: bot.room, stats: STATS })));
     ws.on('message', (data) => {
@@ -217,6 +217,7 @@ function runBots({ port, bots, walks, rampPerS, offset, clients }) {
       if (frame.t === 'welcome') {
         welcomed.push(performance.now() - t0);
         me.on = true;
+        me.dueAt = performance.now() + (me.phase * SEND_MS) / PHASES;
       } else if (frame.t === 'flag') flags[frame.why] = (flags[frame.why] ?? 0) + 1;
     });
     ws.on('close', (code) => {
@@ -231,14 +232,15 @@ function runBots({ port, bots, walks, rampPerS, offset, clients }) {
     for (; opened < until; opened++) open(bots[opened], opened);
     if (opened >= bots.length) clearInterval(ramp);
   }, 50);
-  let beat = 0;
+  // Each bot keeps its own 50 ms beat, so a coarse timer (Windows fires one each 15.6 ms) sends late, never less.
   const pump = setInterval(() => {
-    const phase = beat++ % PHASES;
+    const now = performance.now();
     for (const me of live) {
-      if (!me.on || me.phase !== phase) continue;
+      if (!me.on || me.dueAt > now) continue;
       me.ws.send(me.walk[me.at]);
       me.at = (me.at + 1) % me.walk.length;
       sent++;
+      me.dueAt = now - me.dueAt > SEND_MS ? now + SEND_MS : me.dueAt + SEND_MS;
     }
   }, SEND_MS / PHASES);
   parentPort.on('message', (m) => {
@@ -294,9 +296,12 @@ async function runOnce({ workers, rooms, bots, seconds, rampPerS, clientCount, a
       break;
     }
   }
+  const sentBefore = merged(await countsOf(clients)).sent;
   const from = performance.now();
   await new Promise((r) => setTimeout(r, seconds * 1000));
   const end = merged(await countsOf(clients, 'stop'));
+  // Below the client's 20 a second, the bots could not keep up and the server was asked less than a fleet asks.
+  const inputPerS = (end.sent - sentBefore) / bots / ((performance.now() - from) / 1000);
   await Promise.all(clients.map((c) => c.terminate()));
   const exited = new Promise((resolve) => server.child.once('exit', resolve));
   server.child.kill();
@@ -322,6 +327,7 @@ async function runOnce({ workers, rooms, bots, seconds, rampPerS, clientCount, a
     welcomeP50Ms: Math.round(end.welcomed[Math.floor(end.welcomed.length * 0.5)] ?? 0),
     welcomeP99Ms: Math.round(end.welcomed[Math.floor(end.welcomed.length * 0.99)] ?? 0),
     sent: end.sent,
+    inputPerS: Math.round(inputPerS * 10) / 10,
     flags: end.flags,
     closes: end.closes,
     seatReads: stub.asked(),
@@ -344,7 +350,7 @@ function printRun(r) {
   }
   if (w.length) console.log(`  the slowest worker: tick p99 ${most('p99').toFixed(2)} ms, late p99 ${most('lateP99').toFixed(2)} ms`);
   if (r.main) console.log(`  main: loop p50 ${r.main.loopP50} ms p99 ${r.main.loopP99} ms max ${r.main.loopMax} ms, busy ${r.main.busy}%, rss ${r.main.rssMb} MB`);
-  console.log(`  frames sent ${r.sent}, flags ${JSON.stringify(r.flags)}, closes ${JSON.stringify(r.closes)}, seat reads ${r.seatReads}`);
+  console.log(`  input ${r.inputPerS} batches a second a bot (a client sends ${1000 / SEND_MS}), frames sent ${r.sent}, flags ${JSON.stringify(r.flags)}, closes ${JSON.stringify(r.closes)}, seat reads ${r.seatReads}`);
   if (r.errors) console.log(`  server stderr: ${r.errors}`);
 }
 
