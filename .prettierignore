@@ -3024,6 +3024,7 @@
 !/tools/livingRoomProbe.mjs
 !/tools/livingStirProbe.mjs
 !/tools/loadAccountEntry.mjs
+!/tools/loadFleet.mjs
 !/tools/loadHarness.mjs
 !/tools/lockSfx.mjs
 !/tools/lootBannerProbe.mjs

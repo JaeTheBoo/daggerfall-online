@@ -114,7 +114,7 @@ import { utcDayOfMs } from '../src/net/nodeLaw.js';
 import { routeLabel } from '../server-account/src/metrics.js';
 import { ROLLED_START_MIN } from '../src/systems/levelClimb.js';
 /** BIRTH-SKILL (#1484): a first save the realm takes carries a creation's skills - the least one gives (test/realmSeat.mjs freshSave's). */
-const BIRTH = (() => {
+export const BIRTH = (() => {
   const career = { primarySkills: [0, 1, 2], majorSkills: [3, 4, 5], minorSkills: [6, 7, 8, 9, 10, 11] };
   const skills = new Array(35).fill(3);
   for (const id of career.primarySkills) skills[id] = 30;
@@ -294,8 +294,13 @@ export function tallySaid(tally, m, now, ws = null, room = null) {
  *  AUDIT SCALE II L5: `inFrames`, `inBytes` and `inByType` are the frames on the wire - what a send costs the relay - and
  *  `saidByType` what they carried (tallySaid): the first wire's every pose was its own frame, the second's are batched,
  *  and its poses were counted as nothing - no pose ages at all - until this. */
-export function localWebSocket({ port, tally, Base = globalThis.WebSocket, now = () => Date.now() }) {
-  const allowed = `ws://127.0.0.1:${port}/room/`;
+export function localWebSocket({
+  port,
+  tally,
+  Base = globalThis.WebSocket,
+  now = () => Date.now(),
+  allowed = `ws://127.0.0.1:${port}/room/`,
+}) {
   return class LoadSocket extends Base {
     constructor(url, protocols) {
       if (!String(url).startsWith(allowed))
@@ -511,6 +516,8 @@ export const stopAll = () => {
 export async function standServices(o, state) {
   const accountPort = o.port,
     relayPort = o.port + 1;
+  // a bench on a shared box keeps the inspectors in its own ports (tools/loadFleet.mjs)
+  const inspectPort = o['inspect-port'] || accountPort + 100;
   for (const port of [accountPort, relayPort]) {
     if (await portHeld(port))
       throw new Error(
@@ -551,7 +558,7 @@ export async function standServices(o, state) {
         '--ip',
         '127.0.0.1',
         '--inspector-port',
-        String(accountPort + 100),
+        String(inspectPort),
         '--env-file',
         acctEnv,
         '--test-scheduled',
@@ -573,7 +580,7 @@ export async function standServices(o, state) {
         '--ip',
         '127.0.0.1',
         '--inspector-port',
-        String(relayPort + 100),
+        String(inspectPort + 1),
         '--env-file',
         relayEnv,
       ],
@@ -595,6 +602,7 @@ export async function standServices(o, state) {
     svc.relay = relay();
     return healthy(relayPort, '/health', 180);
   };
+  svc.identityPublicKey = pub; // a game server beside the stack believes the tokens its relay does
   return svc;
 }
 
@@ -832,7 +840,10 @@ export function connect(bot, ctx, o) {
 
 /** The account calls a bot makes on its own clocks - each the client's own call, at the client's own constant. */
 export function accountClocks(bot, o) {
-  const io = () => ({ fetch: bot.fetch, base: LOAD_SERVICE, secret: bot.account.secret });
+  // a fleet's bot names its own service and writes its own save (tools/loadFleet.mjs); the harness's, these
+  const base = bot.base ?? LOAD_SERVICE;
+  const save = bot.saveText ?? ((at) => saveText(bot, o['save-kb'], at));
+  const io = () => ({ fetch: bot.fetch, base, secret: bot.account.secret });
   const dev = { fetch: bot.fetch, storage: bot.storage };
   const board = accountBoard(dev),
     homes = accountHomes(dev),
@@ -863,7 +874,7 @@ export function accountClocks(bot, o) {
     [
       'checkpoint',
       ONLINE_CHECKPOINT_MS,
-      () => bot.realm.session.idle(() => bot.realm.session.checkpoint(saveText(bot, o['save-kb'], Date.now()))),
+      () => bot.realm.session.idle(() => bot.realm.session.checkpoint(save(Date.now()))),
     ],
     ['yards', YARD_TOWN_TTL_MS, () => decor.yards(bot.mapId)],
     ['seats', SEAT_RED_READ_MS, () => seats.list()],
