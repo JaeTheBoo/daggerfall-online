@@ -823,7 +823,7 @@ export const checkpointReads = (db, playerId, id, session) => [
  * @returns {Promise<{ error: string, seq?: number, player?: any } | { steps: any[], key: string, row: any, v: any, at: { id: string, lease: string, seq: number } }>}
  */
 export async function planCheckpoint(
-  { db, bucket, rand, nowS, firmOpen = false },
+  { db, bucket, rand, nowS, firmOpen = false, onKey = null },
   playerId,
   { id, lease, seq, summary = null, session = null },
   body,
@@ -886,6 +886,7 @@ export async function planCheckpoint(
     baseline,
     { mine, dupes, config },
   );
+  onKey?.(key); // a caller that hears the key can drop the object if the plan throws after the put
   await bucket.put(key, body);
   const fenced = epoch != null ? ' AND lease_epoch = ?' : '';
   const steps = [
@@ -905,11 +906,12 @@ export async function planCheckpoint(
 /**
  * After the batch that carried a planned checkpoint (planCheckpoint): `out` is the batch's answers from the plan's first
  * step on, or null when it threw. Answers the checkpoint's `{ ok, seq, tradeHeld, locked }` or `{ error }`, and drops
- * the objects nothing names any more.
+ * the objects nothing names any more. `unmoved` is the error when the batch threw and the record stands where it was:
+ * a tab hears 'lease', and the vault, whose home lets the character go on that, a transient word.
  * @param {any} ctx @param {string} playerId
- * @param {{ key: string, row: any, v: any, at: { id: string, lease: string, seq: number } }} plan @param {any[] | null} out
+ * @param {{ key: string, row: any, v: any, at: { id: string, lease: string, seq: number } }} plan @param {any[] | null} out @param {string} [unmoved]
  */
-export async function settleCheckpoint({ db, bucket }, playerId, { key, row, v, at }, out) {
+export async function settleCheckpoint({ db, bucket }, playerId, { key, row, v, at }, out, unmoved = 'lease') {
   const { id, lease, seq } = at;
   /** @type {any} the judge's columns as they stand after the batch - the verdict's, or (its rev moved) the row's */
   let stood = null;
@@ -920,7 +922,7 @@ export async function settleCheckpoint({ db, bucket }, playerId, { key, row, v, 
     // AUDIT REALM2 S7: WHY IT DID NOT MOVE, read again - two checkpoints under one lease (a retry beside a slow one, the
     // page's beside the timer's) race to one sequence, and the loser was told 'lease': "another tab has the character",
     // and its tab ended the session. Its own write won; 'seq', with the service's, is the truth, and the tab resyncs.
-    return (await recordMovedOf(db, playerId, { id, lease, seq: seq - 1 })) ?? { error: 'lease' };
+    return (await recordMovedOf(db, playerId, { id, lease, seq: seq - 1 })) ?? { error: unmoved };
   }
   // a verdict not written (staff acted between the read and the write, or the answer was lost): the row says what stands
   stood ??= (await db.prepare('SELECT held, clean_obj FROM realm_characters WHERE id = ?').bind(id).first()) ?? {

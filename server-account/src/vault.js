@@ -19,6 +19,7 @@ import { overRate } from './accounts.js';
 import { timingSafeEqual } from './password.js';
 import { firmSwitchOf, firmamentOpenFor } from './firmament.js';
 import { budgetKept, budgetRead, budgetFrom } from './budget.js';
+import { countedDb } from './metrics.js';
 import {
   joinRealm,
   realmSaveTextOf,
@@ -26,12 +27,22 @@ import {
   checkpointReads,
   planCheckpoint,
   settleCheckpoint,
+  dropObjects,
   REALM_ID_RE,
   LEASE_RE,
 } from './realm.js';
 
 /** Checkouts an account may make a minute. A home checks out once a play, and again only after it let go. */
 export const VAULT_CHECKOUTS_MAX = 30;
+/** The D1 statements one commit request runs, counted as the cron counts them. D1 answers one invocation a thousand
+ *  queries; the room above this is for the last wave's plans and the answers' reads. A plan starts only under it, and
+ *  an entry run again alone only within it. The entries past it answer `busy`. */
+export const VAULT_STATEMENTS_MAX = 600;
+/** The save bytes planned at once: each plan holds its save several times over (the text, the bytes, the parsed
+ *  record). A save past it plans alone. */
+export const VAULT_WAVE_BYTES = 4 * 1024 * 1024;
+/** The plans run at once, so the budget is asked often enough to hold. */
+export const VAULT_WAVE_MAX = 8;
 
 /** The status each refusal answers with. */
 export const VAULT_STATUS = Object.freeze({
@@ -47,6 +58,7 @@ export const VAULT_STATUS = Object.freeze({
   'no-data': 404,
   dead: 409,
   stale: 409,
+  others: 409,
 });
 
 const enc = new TextEncoder();
@@ -65,10 +77,14 @@ export function vaultKeyOk(/** @type {any} */ env, /** @type {string | null} */ 
  * @param {string} path @param {Request} request @param {() => Promise<ArrayBuffer | null>} read
  */
 export async function vaultDoor(ctx, env, path, request, read) {
-  const refuse = (/** @type {keyof typeof VAULT_STATUS} */ why) => ({ status: VAULT_STATUS[why], body: { error: why } });
+  const refuse = (/** @type {keyof typeof VAULT_STATUS} */ why, /** @type {any} */ also = {}) => ({
+    status: VAULT_STATUS[why],
+    body: { error: why, ...also },
+  });
   if (!vaultKeyOk(env, request.headers.get(VAULT_KEY_HEADER))) return refuse('not-found');
   if (request.method !== 'POST') return refuse('method');
-  const bytes = await read();
+  /** @type {ArrayBuffer | null} */
+  let bytes = await read();
   if (!bytes) return refuse('too-large');
   let body = null;
   try {
@@ -76,6 +92,7 @@ export async function vaultDoor(ctx, env, path, request, read) {
   } catch {
     body = null;
   }
+  bytes = null; // the parsed body holds the saves now: the raw bytes go before any plan holds its own copies
   if (!body || typeof body !== 'object' || Array.isArray(body)) return refuse('body');
   if (!ctx.bucket) return refuse('no-storage');
   const r =
@@ -88,14 +105,17 @@ export async function vaultDoor(ctx, env, path, request, read) {
           : path === VAULT_PEEK_PATH
             ? await vaultPeek(ctx, body)
             : { error: 'not-found' };
-  return 'error' in r ? refuse(/** @type {any} */ (r.error)) : { status: 200, body: r };
+  if (!('error' in r)) return { status: 200, body: r };
+  return refuse(/** @type {any} */ (r.error), 'others' in r ? { others: r.others } : {});
 }
 
 /**
  * A CHECKOUT: the character the player's identity token names, taken as a join takes it (realm.js joinRealm: a new lease,
  * the next epoch, the account's other characters let go) and handed over with its save. Answers `{ id, player, lease,
  * epoch, seq, save, summary }` - `save` null for a character whose first save never landed - or `{ error }`.
- * @param {any} ctx @param {any} env @param {any} body `{ tok, id }`, `id` the home's own character
+ * While another of the account's characters is in a home, it answers `{ error: 'others', others }` and joins nothing:
+ * that home holds saves it confirmed, so it commits and lets go first. `force` true takes the character all the same.
+ * @param {any} ctx @param {any} env @param {any} body `{ tok, id, force? }`, `id` the home's own character
  */
 export async function vaultCheckout(ctx, env, body) {
   const raw = String(env.IDENTITY_PUBLIC_KEY ?? '');
@@ -108,6 +128,16 @@ export async function vaultCheckout(ctx, env, body) {
   // the token must name the very character the home is for: a home never checks out another
   if (rc !== 1 || ci !== body.id || !REALM_ID_RE.test(ci)) return { error: 'no-realm-character' };
   if (await overRate(ctx, `vault:${s}`, VAULT_CHECKOUTS_MAX, 60)) return { error: 'rate' };
+  if (body.force !== true) {
+    const held = await ctx.db
+      .prepare(
+        'SELECT id FROM realm_characters WHERE player = ?1 AND id != ?2 AND lease IS NOT NULL AND lease_home = 1 AND dead_at IS NULL',
+      )
+      .bind(s, ci)
+      .all();
+    const others = (held?.results ?? []).map((/** @type {any} */ r) => r.id);
+    if (others.length) return { error: 'others', others };
+  }
   const joined = await joinRealm(ctx, s, ci, { home: true });
   if ('error' in joined) return joined;
   // read under the lease just minted: a join that came between answers nothing, and the home tries again
@@ -157,45 +187,85 @@ export function commitEntryOf(/** @type {any} */ e) {
 }
 
 /**
- * A GROUP COMMIT: each entry a checkpoint of one character under the lease and epoch its home holds, at `seq` (the
- * vault's sequence plus one). Every entry's reads go in one batch, and every entry's writes in one more: one
- * transaction for the group. When the group's batch fails, one entry's guard refused it, so each entry lands alone.
- * Answers `{ results }`, one a valid entry in order: `{ id, ok, seq, tradeHeld, locked }` or `{ id, error }`, where
- * 'stale' means the checkout is no longer the current one and 'seq' carries the vault's own `seq`.
+ * A GROUP COMMIT: each entry a checkpoint of one character under its home's lease and epoch, at the vault's `seq` plus
+ * one. Every entry's reads go in one batch and every entry's writes in one more: one transaction for the group. When
+ * the group's batch fails, one entry's guard refused it, so each entry lands alone. Answers `{ results }`, one an entry
+ * in order: `{ id, ok, seq, tradeHeld, locked }` or `{ id, error }`. 'stale': the checkout is no longer the current one;
+ * 'seq' carries the vault's own; 'body' and 'too-large' refuse that entry alone; 'busy' and 'server' ask a later try.
  * @param {any} ctx @param {any} env @param {unknown} list
  */
 export async function vaultCommit(ctx, env, list) {
   if (!Array.isArray(list) || !list.length || list.length > VAULT_GROUP_MAX) return { error: 'body' };
-  const entries = list.map(commitEntryOf);
-  if (entries.some((e) => !e) || new Set(entries.map((e) => e?.id)).size !== entries.length) return { error: 'body' };
-  const group = /** @type {NonNullable<ReturnType<typeof commitEntryOf>>[]} */ (entries);
-  const total = group.reduce((n, e) => n + e.bytes, 0);
-  if (group.some((e) => e.bytes > REALM_TEXT_MAX_BYTES) || (group.length > 1 && total > VAULT_GROUP_BYTES_MAX))
-    return { error: 'too-large' };
-  const { db } = ctx;
+  const ids = list.map((/** @type {any} */ x) => (typeof x?.id === 'string' ? x.id : null));
+  // a character twice is neither: the home reads its answer by the id
+  const twice = new Set(ids.filter((id, i) => id != null && ids.indexOf(id) !== i));
+  /** @type {any[]} */
+  const results = list.map(() => null);
+  /** @type {{ i: number, e: NonNullable<ReturnType<typeof commitEntryOf>> }[]} */
+  const live = [];
+  let total = 0;
+  list.forEach((x, i) => {
+    const e = commitEntryOf(x);
+    if (!e || twice.has(e.id)) results[i] = { error: 'body' };
+    else if (e.bytes > REALM_TEXT_MAX_BYTES) results[i] = { error: 'too-large' };
+    // the first always fits, being one save
+    else if (live.length && total + e.bytes > VAULT_GROUP_BYTES_MAX) results[i] = { error: 'busy' };
+    else {
+      live.push({ i, e });
+      total += e.bytes;
+    }
+  });
+  if (live.length) await commitLive(ctx, env, live, results);
+  return {
+    results: results.map((r, i) => ({ id: ids[i], ...(r.error === 'lease' ? { error: 'stale' } : r) })),
+  };
+}
+
+/**
+ * The entries a commit takes: read in one batch, planned in waves within the statement budget, written in one batch,
+ * and each settled on its own. Fills `results` at each entry's place.
+ * @param {any} ctx @param {any} env @param {{ i: number, e: NonNullable<ReturnType<typeof commitEntryOf>> }[]} live
+ * @param {any[]} results
+ */
+async function commitLive(ctx, env, live, results) {
+  const tally = { n: 0 };
+  const db = countedDb(ctx.db, tally);
+  const c = { ...ctx, db };
   const keptConfig = budgetKept(db);
   const reads = await db.batch([
-    ...group.flatMap((e) => checkpointReads(db, e.player, e.id, null)),
+    ...live.flatMap(({ e }) => checkpointReads(db, e.player, e.id, null)),
     ...(keptConfig ? [] : [budgetRead(db)]),
   ]);
-  const config = keptConfig ?? budgetFrom(db, reads[group.length * 3]?.results?.[0] ?? null);
-  const firmOpen = await firmOpenOf(db, env, [...new Set(group.map((e) => e.player))]);
-  const plans = await Promise.all(
-    group.map((e, i) =>
-      planCheckpoint(
-        { ...ctx, firmOpen: firmOpen(e.player) },
-        e.player,
-        e,
-        e.save,
-        e.bytes,
-        { row: reads[i * 3]?.results?.[0] ?? null, mine: reads[i * 3 + 1], dupes: reads[i * 3 + 2], config },
-        e.epoch,
+  const config = keptConfig ?? budgetFrom(db, reads[live.length * 3]?.results?.[0] ?? null);
+  const firmOpen = await firmOpenOf(db, env, [...new Set(live.map(({ e }) => e.player))]);
+  /** @type {{ i: number, player: string, plan: any }[]} */
+  const landing = [];
+  let next = 0;
+  while (next < live.length && tally.n < VAULT_STATEMENTS_MAX) {
+    /** @type {number[]} */
+    const wave = [];
+    let bytes = 0;
+    while (next < live.length && wave.length < VAULT_WAVE_MAX) {
+      if (wave.length && bytes + live[next].e.bytes > VAULT_WAVE_BYTES) break;
+      bytes += live[next].e.bytes;
+      wave.push(next++);
+    }
+    const plans = await Promise.all(
+      wave.map((k) =>
+        plannedOf(
+          { ...c, firmOpen: firmOpen(live[k].e.player) },
+          live[k].e,
+          { row: reads[k * 3]?.results?.[0] ?? null, mine: reads[k * 3 + 1], dupes: reads[k * 3 + 2], config },
+        ),
       ),
-    ),
-  );
-  /** @type {any[]} */
-  const results = plans.map((p) => ('error' in p ? p : null));
-  const landing = plans.flatMap((p, i) => ('error' in p ? [] : [{ i, plan: p }]));
+    );
+    plans.forEach((p, j) => {
+      const { i, e } = live[wave[j]];
+      if ('error' in p) results[i] = p;
+      else landing.push({ i, player: e.player, plan: p });
+    });
+  }
+  for (; next < live.length; next++) results[live[next].i] = { error: 'busy' };
   /** @type {any[] | null} */
   let out = null;
   if (landing.length) {
@@ -206,25 +276,59 @@ export async function vaultCommit(ctx, env, list) {
     }
   }
   let at = 0;
-  for (const { i, plan } of landing) {
+  for (const { i, player, plan } of landing) {
     let mine = out ? out.slice(at, at + plan.steps.length) : null;
     at += plan.steps.length;
+    // a group of one ran its own batch already; any other runs again alone only within the budget
+    if (!out && (landing.length === 1 || tally.n + plan.steps.length > VAULT_STATEMENTS_MAX)) {
+      results[i] = await settledOf(c, player, plan, null, landing.length === 1 ? 'server' : 'busy');
+      continue;
+    }
     if (!out) {
       try {
         mine = await db.batch(plan.steps);
       } catch {
         mine = null;
       }
+      tally.n += plan.steps.length; // made once and counted then, but run twice
     }
-    results[i] = await settleCheckpoint(ctx, group[i].player, plan, mine);
+    results[i] = await settledOf(c, player, plan, mine, 'server');
   }
-  return {
-    results: results.map((r, i) => {
-      const id = group[i].id;
-      if (!r.error) return { id, ...r };
-      return r.error === 'lease' ? { id, error: 'stale' } : { id, ...r };
-    }),
-  };
+}
+
+/**
+ * One entry's plan, on its own: a plan that threw answers 'server', and the object it put, which no row names, goes.
+ * @param {any} ctx @param {NonNullable<ReturnType<typeof commitEntryOf>>} e @param {any} read
+ */
+async function plannedOf(ctx, e, read) {
+  const put = { key: /** @type {string | null} */ (null) };
+  try {
+    return await planCheckpoint(
+      { ...ctx, onKey: (/** @type {string} */ key) => (put.key = key) },
+      e.player,
+      e,
+      e.save,
+      e.bytes,
+      read,
+      e.epoch,
+    );
+  } catch {
+    await dropObjects(ctx.bucket, [put.key]);
+    return { error: 'server' };
+  }
+}
+
+/**
+ * One entry settled on its own, so a throw cannot cost the entries after it theirs. `unmoved` is the answer when the
+ * write failed and the record stands where it was: a try later may land it.
+ * @param {any} ctx @param {string} player @param {any} plan @param {any[] | null} out @param {string} unmoved
+ */
+async function settledOf(ctx, player, plan, out, unmoved) {
+  try {
+    return await settleCheckpoint(ctx, player, plan, out, unmoved);
+  } catch {
+    return { error: 'server' };
+  }
 }
 
 /** The sky's switch for each player of a group (firmament.js firmamentOpenFor): read off their rows only when the

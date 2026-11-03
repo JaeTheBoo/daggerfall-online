@@ -128,7 +128,7 @@
   {
     "name": "AUDIT-REALM2-S7-the-racer-told-lease",
     "file": "server-account/src/realm.js",
-    "old": "    return (await recordMovedOf(db, playerId, { id, lease, seq: seq - 1 })) ?? { error: 'lease' };",
+    "old": "    return (await recordMovedOf(db, playerId, { id, lease, seq: seq - 1 })) ?? { error: unmoved };",
     "new": "    return { error: 'lease' };",
     "tests": [
       "test/systems/auditrealm2_service.test.js"

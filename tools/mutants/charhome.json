@@ -155,5 +155,170 @@
     "tests": [
       "test/server/charhome_actor.test.js"
     ]
+  },
+  {
+    "name": "HOME-FRAME-bound-on-a-part-alone",
+    "file": "src/net/realm/charHome.js",
+    "old": "export const HOME_FRAME_MAX = 2 * HOME_PART_CHARS + 4096;",
+    "new": "export const HOME_FRAME_MAX = HOME_PART_CHARS + 4096;",
+    "tests": [
+      "test/server/charhome_actor.test.js"
+    ],
+    "note": "a part full of quotes is near twice its length as a frame, and the home refuses it"
+  },
+  {
+    "name": "HOME-COMMIT-out-not-kept",
+    "file": "server/src/characterHome.js",
+    "old": "      h.out = true;\n",
+    "new": "",
+    "tests": [
+      "test/server/charhome_actor.test.js"
+    ],
+    "note": "a home that restarts with a commit out takes the vault one on as the record moved, and loses the character"
+  },
+  {
+    "name": "HOME-LINE-groups-sent-at-once",
+    "file": "server/src/characterHome.js",
+    "old": "      const p = Promise.all(before).then(() => this._sendGroup(group));",
+    "new": "      const p = this._sendGroup(group);",
+    "tests": [
+      "test/server/charhome_actor.test.js"
+    ],
+    "note": "a character's later commit races its earlier one to the vault"
+  },
+  {
+    "name": "HOME-RELEASE-not-looked-at-in-the-queue",
+    "file": "server/src/characterHome.js",
+    "old": "      if (this.held !== h || !this._mayGo(h)) return;",
+    "new": "      if (this.held !== h) return;",
+    "tests": [
+      "test/server/charhome_actor.test.js"
+    ],
+    "note": "a reconnect since the alarm looked is let go under it"
+  },
+  {
+    "name": "HOME-LOAD-no-wait-after-a-restart",
+    "file": "server/src/characterHome.js",
+    "old": "    if (this.held.linger == null && !this._live()) {",
+    "new": "    if (false) {",
+    "tests": [
+      "test/server/charhome_actor.test.js"
+    ],
+    "note": "a home whose sockets went with a restart never lets the character go"
+  },
+  {
+    "name": "HOME-CK-bytes-left-to-the-vault",
+    "file": "server/src/characterHome.js",
+    "old": "    if (enc.encode(text).byteLength > REALM_TEXT_MAX_BYTES) return this._tellOne(ws, { t: 'no', why: 'too-large', n: m.n });\n",
+    "new": "",
+    "tests": [
+      "test/server/charhome_actor.test.js"
+    ],
+    "note": "a save past the vault's bound in bytes is kept and answered, and can never land"
+  },
+  {
+    "name": "HOME-LINE-group-refusal-copied-to-all",
+    "file": "server/src/characterHome.js",
+    "old": "    if (!results && group.length > 1 && !VAULT_TRANSIENT.includes(r.error)) {",
+    "new": "    if (false) {",
+    "tests": [
+      "test/server/charhome_actor.test.js"
+    ],
+    "note": "one bad entry's refusal of the group leaves every home in it stuck"
+  },
+  {
+    "name": "HOME-LINE-bytes-without-escaping",
+    "file": "server/src/characterHome.js",
+    "old": "      const n = (w.bytes ?? enc.encode(JSON.stringify(w.entry)).byteLength) + 1;",
+    "new": "      const n = enc.encode(w.entry.save).byteLength;",
+    "tests": [
+      "test/server/charhome_actor.test.js"
+    ],
+    "note": "a group of saves full of quotes is past the vault's body bound as JSON"
+  },
+  {
+    "name": "HOME-REPLACED-still-said-hello",
+    "file": "server/src/characterHome.js",
+    "old": "      other.serializeAttachment({ ...(other.deserializeAttachment() ?? {}), hello: false, bye: false });\n",
+    "new": "",
+    "tests": [
+      "test/server/charhome_actor.test.js"
+    ],
+    "note": "a replaced socket's checkpoints are still taken until it closes"
+  },
+  {
+    "name": "HOME-SPENT-forgotten-on-a-restart",
+    "file": "server/src/characterHome.js",
+    "old": "    for (const [k, until] of spent) if (until > now) this.spent.set(k, until);\n",
+    "new": "",
+    "tests": [
+      "test/server/charhome_actor.test.js"
+    ],
+    "note": "a token said once says hello again after a restart"
+  },
+  {
+    "name": "HOME-RETRY-kept-past-the-vault-one-on",
+    "file": "server/src/characterHome.js",
+    "old": "      h.due = Date.now();\n      this.retryMs = 0;\n",
+    "new": "      h.due = Date.now();\n",
+    "tests": [
+      "test/server/charhome_actor.test.js"
+    ]
+  },
+  {
+    "name": "HOME-RETRY-kept-past-a-refusal",
+    "file": "server/src/characterHome.js",
+    "old": "    h.due = null;\n    this.retryMs = 0;\n",
+    "new": "    h.due = null;\n",
+    "tests": [
+      "test/server/charhome_actor.test.js"
+    ]
+  },
+  {
+    "name": "HOME-PARTS-refused-unanswered",
+    "file": "server/src/characterHome.js",
+    "old": "    if (text == null && reader.why) return this._tellOne(ws, { t: 'no', why: reader.why, n: m.n });\n",
+    "new": "",
+    "tests": [
+      "test/server/charhome_actor.test.js"
+    ],
+    "note": "a stream the home cannot put together leaves the page waiting"
+  },
+  {
+    "name": "HOME-HELLO-raced-checkout-refused",
+    "file": "server/src/characterHome.js",
+    "old": "const CHECKOUT_AGAIN = [...VAULT_TRANSIENT, 'stale'];",
+    "new": "const CHECKOUT_AGAIN = [...VAULT_TRANSIENT];",
+    "tests": [
+      "test/server/charhome_actor.test.js"
+    ]
+  },
+  {
+    "name": "HOME-LETGO-others-not-asked",
+    "file": "server/src/characterHome.js",
+    "old": "    await this._askOthers(player, others);\n",
+    "new": "",
+    "tests": [
+      "test/server/charhome_actor.test.js"
+    ],
+    "note": "the forced checkout fences the other home, and its confirmed walk is lost"
+  },
+  {
+    "name": "HOME-LETGO-let-go-unsent",
+    "file": "server/src/characterHome.js",
+    "old": "    await this._sendWaiting(first.h);\n",
+    "new": "",
+    "tests": [
+      "test/server/charhome_actor.test.js"
+    ]
+  },
+  {
+    "name": "HOME-LETGO-keyless",
+    "file": "server/src/characterHome.js",
+    "old": "    if (!charHomesOn(this.env) || !sameKey(request.headers.get(VAULT_KEY_HEADER) ?? '', key))",
+    "new": "    if (!charHomesOn(this.env))",
+    "tests": [
+      "test/server/charhome_actor.test.js"
+    ]
   }
 ]
