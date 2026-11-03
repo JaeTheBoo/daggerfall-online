@@ -123,6 +123,15 @@ export function crossRooms(ns, { self, procs, key, peerOf }, binding = 'ROOMS') 
 }
 
 /**
+ * The namespace a door's request names (NS_HEADER; ROOMS for a peer that names none), or null for one this process has
+ * not bound. @param {Request} request @param {any} env
+ */
+export function doorNamespace(request, env) {
+  const binding = request.headers.get(NS_HEADER) ?? 'ROOMS';
+  return DOOR_NAMESPACES.includes(binding) && env[binding] ? env[binding] : null;
+}
+
+/**
  * The door's answer to a peer whose key the entry checked: the room this process owns, asked with
  * the original request. One for a room another process owns says so, which only happens while two
  * processes were started with different counts.

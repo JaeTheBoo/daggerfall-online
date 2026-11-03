@@ -9,12 +9,14 @@ import {
   VAULT_CHECKOUT_PATH,
   VAULT_COMMIT_PATH,
   VAULT_RELEASE_PATH,
+  VAULT_PEEK_PATH,
   VAULT_FENCED,
   VAULT_TRANSIENT,
   VAULT_GROUP_MAX,
   VAULT_GROUP_BYTES_MAX,
 } from '../../src/net/realm/vaultWire.js';
 import { REALM_TEXT_MAX_BYTES } from '../../src/net/realm/realmSaveCodec.js';
+import { judgeSave } from '../../server-account/src/judge.js';
 import {
   charHomeIdOf,
   framesOf,
@@ -25,6 +27,7 @@ import {
   HOME_FLUSH_SOON_MS,
   HOME_FLUSH_LATER_MS,
   HOME_LINGER_MS,
+  HOME_LEND_MS,
   HOME_RETRY_MS,
   HOME_RETRY_MAX_MS,
   HOME_PART_CHARS,
@@ -51,6 +54,17 @@ const parsed = (/** @type {string | null} */ text) => {
   } catch {
     return null;
   }
+};
+
+/**
+ * What of a save the vault must hear of soon: its value (urgentPrintOf) and what the save's judge finds in it, so a
+ * piece no honest page mints is held within seconds. The finding only hastens the commit: the vault judges every commit
+ * itself, and a finding holds trade there, never refuses the save.
+ * @param {any} save @param {any} summary
+ */
+export const printOf = (save, summary) => {
+  const j = judgeSave(save, summary);
+  return `${urgentPrintOf(save)}|${j.count}:${j.findings.map((f) => `${f.code}@${f.list ?? ''}.${f.at ?? ''}`).join(',')}`;
 };
 
 /** Whether the homes are on: the switch, and the vault's key to reach it with. @param {any} env */
@@ -104,7 +118,8 @@ export class Character {
     this.loaded = null;
     /** @type {Promise<unknown>} every change of `held` runs here, one at a time */
     this.work = Promise.resolve();
-    this.flushing = false;
+    /** @type {Promise<void> | null} the commit in flight, which the alarm and a lend share */
+    this.flight = null;
     this.retryMs = 0;
     /** @type {Map<string, number>} tokens said once, until they would have expired */
     this.spent = new Map();
@@ -132,6 +147,8 @@ export class Character {
     // a save that will not come back whole cannot be committed: the vault's own stands
     const whole = parts.every((p) => typeof p === 'string');
     this.held = { ...meta, save: whole ? parts.join('') || null : null, dirty: whole && meta.dirty };
+    // a lend cut off before it answered: the page asks again
+    if (this.held.lent?.until == null) this.held.lent = null;
   }
 
   /** The record in storage, and the save too when `withSave`: its parts written first, the record pointing at them. */
@@ -159,13 +176,14 @@ export class Character {
     for (let i = 0; i < old.length; i += STORE_KEYS_MAX) await st.delete(old.slice(i, i + STORE_KEYS_MAX));
   }
 
-  /** The alarm at the next thing to do: a commit due, or the end of the wait for a reconnect. A character with a commit
-   *  waiting is let go only once the commit has landed. */
+  /** The alarm at the next thing to do: a commit due, a lent lease's time out, or the end of the wait for a reconnect. A
+   *  character is let go only once its commit has landed and its lease is back. */
   async _arm() {
     const h = this.held;
     const wait = h?.dirty && !h.stuck && h.due != null ? h.due : null;
-    const go = h?.linger == null ? null : wait != null ? Math.max(h.linger, wait) : h.linger;
-    const next = Math.min(wait ?? Infinity, go ?? Infinity);
+    const lent = h?.lent?.until ?? null;
+    const go = h?.linger == null || h.lent ? null : wait != null ? Math.max(h.linger, wait) : h.linger;
+    const next = Math.min(wait ?? Infinity, go ?? Infinity, lent ?? Infinity);
     if (Number.isFinite(next)) await this.state.storage.setAlarm(next);
     else await this.state.storage.deleteAlarm();
   }
@@ -201,6 +219,8 @@ export class Character {
     if (typeof raw !== 'string' || raw.length > FRAME_MAX) return this._close(ws, HOME_CLOSE.refused, 'frame');
     const m = parsed(raw);
     if (!m || typeof m !== 'object') return;
+    if (m.t === 'lend') return this._lend(ws, m);
+    if (m.t === 'acted') return this._acted(ws, m);
     return this._serial(async () => {
       await this._ready();
       if (m.t === 'hello') return this._hello(ws, m);
@@ -228,7 +248,8 @@ export class Character {
     const h = this.held;
     if (!h) return;
     const now = Date.now();
-    const letGo = h.linger != null && h.linger <= now;
+    if (h.lent?.until != null && h.lent.until <= now) await this._takeBack(h);
+    const letGo = h.linger != null && h.linger <= now && !h.lent;
     // letting go commits first: a change waiting for later goes now, unless the vault was away and its retry is due later
     if (letGo && h.dirty && !h.stuck && !this.retryMs) h.due = Math.min(h.due ?? now, now);
     if (h.dirty && !h.stuck && h.due != null && h.due <= now) await this._flush();
@@ -242,6 +263,8 @@ export class Character {
     const claims = await this._claims(m.tok);
     if (!claims || claims.rc !== 1 || claims.ci !== at.id) return this._close(ws, HOME_CLOSE.refused, 'token');
     if (this.held && this.held.player !== claims.s) return this._close(ws, HOME_CLOSE.refused, 'token');
+    // while the lease is lent the act may not have landed, so a new socket waits for the record to come back
+    if (this.held?.lent) return this._close(ws, CLOSE_TRY_AGAIN, 'lent');
     if (!this.held) {
       const out = await vaultAsk(this.env, VAULT_CHECKOUT_PATH, { tok: m.tok, id: at.id });
       if (out.error) return this._close(ws, VAULT_TRANSIENT.includes(out.error) ? CLOSE_TRY_AGAIN : HOME_CLOSE.refused, out.error);
@@ -253,7 +276,8 @@ export class Character {
         seq: out.seq,
         save: out.save ?? null,
         summary: out.summary ?? null,
-        sent: urgentPrintOf(parsed(out.save ?? null)),
+        sent: printOf(parsed(out.save ?? null), out.summary ?? null),
+        print: null,
         dirty: false,
         due: null,
         linger: null,
@@ -279,6 +303,8 @@ export class Character {
     const h = this.held;
     if (!h || !ws.deserializeAttachment()?.hello) return this._tellOne(ws, { t: 'no', why: 'hello' });
     if (!Number.isSafeInteger(m.n)) return this._tellOne(ws, { t: 'no', why: 'frame' });
+    // the page holds its checkpoints while an act runs, and the dead write nothing
+    if (h.lent || h.dead) return this._tellOne(ws, { t: 'no', why: h.dead ? 'dead' : 'held', n: m.n });
     let reader = this.readers.get(ws);
     if (!reader) this.readers.set(ws, (reader = partsReader(REALM_TEXT_MAX_BYTES)));
     const text = reader.take(m);
@@ -287,7 +313,8 @@ export class Character {
     if (!save || typeof save !== 'object' || Array.isArray(save)) return this._tellOne(ws, { t: 'no', why: 'save', n: m.n });
     h.save = text;
     if (m.summary && typeof m.summary === 'object') h.summary = m.summary;
-    const due = Date.now() + (urgentPrintOf(save) !== h.sent ? HOME_FLUSH_SOON_MS : HOME_FLUSH_LATER_MS);
+    h.print = printOf(save, h.summary);
+    const due = Date.now() + (h.print !== h.sent ? HOME_FLUSH_SOON_MS : HOME_FLUSH_LATER_MS);
     h.due = h.dirty && h.due != null ? Math.min(h.due, due) : due;
     h.dirty = true;
     h.stuck = null;
@@ -304,19 +331,105 @@ export class Character {
     await this.state.storage.setAlarm(Date.now());
   }
 
-  /** One commit through the character's vault line; what it answers is applied in turn. */
-  async _flush() {
+  /** One commit through the character's vault line, or the one already in flight; what it answers is applied in turn. */
+  _flush() {
+    return (this.flight ??= this._commit().finally(() => {
+      this.flight = null;
+    }));
+  }
+  async _commit() {
     const h = this.held;
-    if (this.flushing || !h?.dirty || h.save == null) return;
-    this.flushing = true;
+    if (!h?.dirty || h.save == null) return;
     const entry = { player: h.player, id: h.id, lease: h.lease, epoch: h.epoch, seq: h.seq + 1, save: h.save, summary: h.summary };
-    let r;
-    try {
-      r = await this._line(entry);
-    } finally {
-      this.flushing = false;
-    }
-    await this._serial(() => this._landed(h, entry, r));
+    const print = h.print;
+    const r = await this._line(entry);
+    await this._serial(() => this._landed(h, entry, r, print));
+  }
+
+  /**
+   * An act asks for the lease: what waits is committed first, then the lease and sequence are lent until the page says
+   * `acted`. A commit that will not land leaves the record behind the page's save, so the act is refused, as the
+   * page's own session refuses one over an unsent save. The commit runs outside the queue, since its answer goes in it.
+   * @param {any} ws @param {any} m
+   */
+  async _lend(ws, m) {
+    const h = await this._serial(async () => {
+      await this._ready();
+      const h = this.held;
+      if (!h || !ws.deserializeAttachment()?.hello) return this._refuse(ws, 'hello');
+      if (!Number.isSafeInteger(m.n)) return this._refuse(ws, 'frame');
+      if (h.lent) {
+        if (h.lent.n === m.n && h.lent.until != null) return void this._lent(ws, h);
+        return this._refuse(ws, 'busy', m.n);
+      }
+      h.lent = { n: m.n, until: null };
+      if (h.dirty && !h.stuck) h.due = Date.now();
+      return h;
+    });
+    if (!h) return;
+    for (let i = 0; i < 2 && this.held === h && h.dirty && !h.stuck; i++) await this._flush();
+    return this._serial(async () => {
+      if (this.held !== h || h.lent?.n !== m.n) return;
+      if (h.dirty) {
+        h.lent = null;
+        await this._keep();
+        await this._arm();
+        return this._refuse(ws, h.stuck ?? 'offline', m.n);
+      }
+      h.lent.until = Date.now() + HOME_LEND_MS;
+      await this._keep();
+      this._lent(ws, h);
+      await this._arm();
+    });
+  }
+  /** @param {any} ws @param {any} h */
+  _lent(ws, h) {
+    this._tellOne(ws, { t: 'lent', n: h.lent.n, lease: h.lease, seq: h.seq });
+  }
+  /** A frame refused, and nothing held for it. @param {any} ws @param {string} why @param {number} [n] @returns {null} */
+  _refuse(ws, why, n) {
+    this._tellOne(ws, { t: 'no', why, ...(n == null ? {} : { n }) });
+    return null;
+  }
+
+  /** The act is over: the lease comes back, and the record with it. @param {any} ws @param {any} m */
+  async _acted(ws, m) {
+    const h = await this._serial(async () => {
+      await this._ready();
+      const h = this.held;
+      if (!h || !ws.deserializeAttachment()?.hello) return this._refuse(ws, 'hello');
+      if (h.lent?.until == null || h.lent.n !== m.n) return this._refuse(ws, 'lend', m.n);
+      return h;
+    });
+    if (h) await this._takeBack(h);
+  }
+
+  /**
+   * The lease taken back: the record read again from the vault (peek) and held, the act's change with it, and the page
+   * told `back`. A death held for a Resurrect is held as such. A vault away is asked again shortly.
+   * @param {any} h
+   */
+  async _takeBack(h) {
+    const r = await vaultAsk(this.env, VAULT_PEEK_PATH, { player: h.player, id: h.id, lease: h.lease, epoch: h.epoch });
+    return this._serial(async () => {
+      if (this.held !== h || !h.lent) return;
+      if (VAULT_TRANSIENT.includes(r.error)) {
+        h.lent.until = Date.now() + HOME_RETRY_MS;
+        await this._keep();
+        return this._arm();
+      }
+      if (r.error) return this._lose(r.error === 'stale' ? 'moved' : r.error);
+      const n = h.lent.n;
+      Object.assign(h, { lent: null, seq: r.seq, dead: r.dead === true, dirty: false, due: null, stuck: null, unsure: false });
+      if (!h.dead) {
+        h.save = r.save ?? null;
+        h.summary = r.summary ?? h.summary;
+        h.sent = h.print = printOf(parsed(h.save), h.summary);
+      }
+      await this._keep(!h.dead);
+      this._tell({ t: 'back', n, seq: h.seq, ...(h.dead ? { dead: true } : {}) });
+      await this._arm();
+    });
   }
 
   /** @param {any} entry */
@@ -338,14 +451,14 @@ export class Character {
     }
   }
 
-  /** @param {any} h the checkout the commit was sent under @param {any} entry @param {any} r */
-  async _landed(h, entry, r) {
+  /** @param {any} h the checkout the commit was sent under @param {any} entry @param {any} r @param {string | null} print the entry's */
+  async _landed(h, entry, r, print) {
     if (this.held !== h) return;
     if (r.ok) {
       this.retryMs = 0;
       h.unsure = false;
       h.seq = r.seq;
-      h.sent = urgentPrintOf(parsed(entry.save));
+      h.sent = print ?? printOf(parsed(entry.save), entry.summary);
       if (h.save === entry.save) {
         h.dirty = false;
         h.due = null;

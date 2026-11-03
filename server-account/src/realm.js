@@ -568,19 +568,20 @@ export async function customsRealm(ctx, playerId, { origin, name, summary = null
 /**
  * A JOIN: a new lease on the account's own character, taking it from any tab that held it and freeing the account's
  * others. Answers `{ id, lease, seq, bytes, origin }` - `bytes` 0 is a character whose first save never landed, `origin`
- * the offline id a customs character came from (null for one born online) - or `{ error }`.
- * @param {any} ctx @param {string} playerId @param {unknown} id
+ * the offline id a customs character came from (null for one born online) - or `{ error }`. `home`: the lease is a
+ * character home's (vault.js vaultCheckout), and a plain checkpoint under it is refused.
+ * @param {any} ctx @param {string} playerId @param {unknown} id @param {{ home?: boolean }} [o]
  */
-export async function joinRealm({ db, rand, nowS }, playerId, id) {
+export async function joinRealm({ db, rand, nowS }, playerId, id, { home = false } = {}) {
   if (typeof id !== 'string' || !REALM_ID_RE.test(id)) return { error: 'body' };
   const lease = mintLease(rand);
   // INT5: and the account's played seconds as it takes the seat - the budget fills from here, never from the time the account
   // spent on another of its characters
   const took = await db
     .prepare(
-      'UPDATE realm_characters SET lease = ?3, lease_at = ?4, lease_epoch = lease_epoch + 1, played_at = (SELECT played_s FROM players WHERE id = ?2) WHERE id = ?1 AND player = ?2 AND dead_at IS NULL',
+      'UPDATE realm_characters SET lease = ?3, lease_at = ?4, lease_epoch = lease_epoch + 1, lease_home = ?5, played_at = (SELECT played_s FROM players WHERE id = ?2) WHERE id = ?1 AND player = ?2 AND dead_at IS NULL',
     )
-    .bind(id, playerId, lease, nowS)
+    .bind(id, playerId, lease, nowS, home ? 1 : 0)
     .run();
   // LEGACY7: a tombstone is never joined again - an older save is never played past a death
   if (!took.meta.changes)
@@ -798,7 +799,7 @@ export const checkpointReads = (db, playerId, id, session) => [
   // AUDIT POTION-MIGHT A5: and the character's sky, which the kit's might reads (judge.js)
   db
     .prepare(
-      `SELECT seq, lease, lease_epoch, obj, prev, origin_id, lineage_id, summary, dead_at, ${JUDGE_COLUMNS},
+      `SELECT seq, lease, lease_epoch, lease_home, obj, prev, origin_id, lineage_id, summary, dead_at, ${JUDGE_COLUMNS},
     (SELECT played_s FROM players p WHERE p.id = realm_characters.player) AS played_now,
     (SELECT banned_until FROM players p WHERE p.id = realm_characters.player) AS ban_until_now,
     (SELECT ban_reason FROM players p WHERE p.id = realm_characters.player) AS ban_reason_now,
@@ -843,6 +844,7 @@ export async function planCheckpoint(
     return { error: 'frozen', player: { frozen_until: row.frozen_until_now, frozen_reason: row.frozen_reason_now } };
   if (row.dead_at != null) return { error: 'dead' }; // LEGACY7: the tombstone - nothing of the dead is written again
   if (row.lease !== lease || (epoch != null && row.lease_epoch !== epoch)) return { error: 'lease' };
+  if (epoch == null && row.lease_home) return { error: 'home' }; // a home's lease: only the home commits, by the vault
   if (seq !== row.seq + 1) return { error: 'seq', seq: row.seq }; // the service's own: a client whose last answer was lost resyncs
   const at = { id, lease: /** @type {string} */ (lease), seq: /** @type {number} */ (seq) };
   const raw = typeof body === 'string' ? new TextEncoder().encode(body) : new Uint8Array(body);

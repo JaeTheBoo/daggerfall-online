@@ -10,6 +10,7 @@ import {
   VAULT_CHECKOUT_PATH,
   VAULT_COMMIT_PATH,
   VAULT_RELEASE_PATH,
+  VAULT_PEEK_PATH,
   VAULT_GROUP_MAX,
   VAULT_GROUP_BYTES_MAX,
 } from '../../src/net/realm/vaultWire.js';
@@ -84,7 +85,9 @@ export async function vaultDoor(ctx, env, path, request, read) {
         ? await vaultCommit(ctx, env, body.entries)
         : path === VAULT_RELEASE_PATH
           ? await vaultRelease(ctx, body)
-          : { error: 'not-found' };
+          : path === VAULT_PEEK_PATH
+            ? await vaultPeek(ctx, body)
+            : { error: 'not-found' };
   return 'error' in r ? refuse(/** @type {any} */ (r.error)) : { status: 200, body: r };
 }
 
@@ -105,7 +108,7 @@ export async function vaultCheckout(ctx, env, body) {
   // the token must name the very character the home is for: a home never checks out another
   if (rc !== 1 || ci !== body.id || !REALM_ID_RE.test(ci)) return { error: 'no-realm-character' };
   if (await overRate(ctx, `vault:${s}`, VAULT_CHECKOUTS_MAX, 60)) return { error: 'rate' };
-  const joined = await joinRealm(ctx, s, ci);
+  const joined = await joinRealm(ctx, s, ci, { home: true });
   if ('error' in joined) return joined;
   // read under the lease just minted: a join that came between answers nothing, and the home tries again
   const row = await ctx.db
@@ -113,9 +116,16 @@ export async function vaultCheckout(ctx, env, body) {
     .bind(ci, s, joined.lease)
     .first();
   if (!row) return { error: 'stale' };
+  const record = await recordOf(ctx, row);
+  if ('error' in record) return record;
+  return { id: ci, player: s, lease: joined.lease, epoch: row.lease_epoch, seq: row.seq, ...record };
+}
+
+/** A row's save text and summary: `save` null for a character whose first save never landed. */
+async function recordOf(/** @type {any} */ { bucket }, /** @type {any} */ row) {
   let save = null;
   if (row.obj) {
-    save = await realmSaveTextOf(await ctx.bucket.get(row.obj));
+    save = await realmSaveTextOf(await bucket.get(row.obj));
     if (save == null) return { error: 'no-data' };
   }
   let summary = null;
@@ -124,7 +134,16 @@ export async function vaultCheckout(ctx, env, body) {
   } catch {
     summary = null;
   }
-  return { id: ci, player: s, lease: joined.lease, epoch: row.lease_epoch, seq: row.seq, save, summary };
+  return { save, summary };
+}
+
+/** A home's checkout as a release or a peek names it, checked - or null. */
+function checkoutOf(/** @type {any} */ body) {
+  const { player, id, lease, epoch } = body;
+  if (typeof player !== 'string' || !ID_RE.test(player)) return null;
+  if (typeof id !== 'string' || !REALM_ID_RE.test(id) || typeof lease !== 'string' || !LEASE_RE.test(lease)) return null;
+  if (!Number.isSafeInteger(epoch) || epoch < 0) return null;
+  return { player, id, lease, epoch };
 }
 
 /** A commit's entry as the home sends it, checked - or null. */
@@ -223,16 +242,37 @@ async function firmOpenOf(/** @type {any} */ db, /** @type {any} */ env, /** @ty
  * @param {any} ctx @param {any} body `{ player, id, lease, epoch }`
  */
 export async function vaultRelease({ db }, body) {
-  const { player, id, lease, epoch } = body;
-  if (typeof player !== 'string' || !ID_RE.test(player)) return { error: 'body' };
-  if (typeof id !== 'string' || !REALM_ID_RE.test(id) || typeof lease !== 'string' || !LEASE_RE.test(lease))
-    return { error: 'body' };
-  if (!Number.isSafeInteger(epoch) || epoch < 0) return { error: 'body' };
+  const at = checkoutOf(body);
+  if (!at) return { error: 'body' };
+  const { player, id, lease, epoch } = at;
   const r = await db
     .prepare('UPDATE realm_characters SET lease = NULL WHERE id = ?1 AND player = ?2 AND lease = ?3 AND lease_epoch = ?4')
     .bind(id, player, lease, epoch)
     .run();
   return { ok: true, released: r.meta.changes > 0 };
+}
+
+/**
+ * A PEEK: the record as it stands under the home's checkout, read again after an act the home lent its lease to.
+ * Answers `{ id, seq, save, summary }`, or `{ id, seq, dead: true }` for a death held for a Resurrect under that
+ * lease (legacy.js keeps it as `rez_lease`), or `{ error }`: 'stale' once the checkout no longer stands.
+ * @param {any} ctx @param {any} body `{ player, id, lease, epoch }`
+ */
+export async function vaultPeek(ctx, body) {
+  const at = checkoutOf(body);
+  if (!at) return { error: 'body' };
+  // no join since the checkout, or the epoch would have moved
+  const row = await ctx.db
+    .prepare(
+      'SELECT lease, rez_lease, dead_at, seq, obj, summary FROM realm_characters WHERE id = ?1 AND player = ?2 AND lease_epoch = ?3',
+    )
+    .bind(at.id, at.player, at.epoch)
+    .first();
+  if (!row) return { error: 'stale' };
+  if (row.dead_at != null) return row.rez_lease === at.lease ? { id: at.id, seq: row.seq, dead: true } : { error: 'dead' };
+  if (row.lease !== at.lease) return { error: 'stale' };
+  const record = await recordOf(ctx, row);
+  return 'error' in record ? record : { id: at.id, seq: row.seq, ...record };
 }
 
 export const _resetVaultKey = () => {

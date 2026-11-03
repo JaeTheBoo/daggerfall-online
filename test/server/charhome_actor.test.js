@@ -11,6 +11,7 @@ import {
   HOME_FLUSH_SOON_MS,
   HOME_FLUSH_LATER_MS,
   HOME_LINGER_MS,
+  HOME_LEND_MS,
   HOME_PART_CHARS,
   framesOf,
   partsReader,
@@ -378,4 +379,113 @@ test('home: a save\'s print moves with its gold, its pieces and its level, never
   assert.notEqual(urgentPrintOf({ ...base, level: 2 }), print);
   assert.notEqual(urgentPrintOf({ ...base, items: [] }), print);
   assert.notEqual(urgentPrintOf({ ...base, items: [sword, { templateIndex: 7, stackCount: 3 }] }), print);
+});
+
+test('home: a piece the save\'s judge finds goes to the vault soon, though its value is the same (mutants: the judge left out of the print)', async () => {
+  const { player, seat, ck } = await stood();
+  const sword = { templateIndex: 120, uid: 'u0123456789abcdef', material: 2, quality: 2, stackCount: 1, currentCondition: 1000, maxCondition: 1000 };
+  const forged = { ...sword, enchantments: [null] };
+  assert.equal(urgentPrintOf(freshSave({ items: [forged] })), urgentPrintOf(freshSave({ items: [sword] })), 'its value is the same');
+  const a = await player('Aldric', freshSave({ name: 'Aldric', items: [sword] }));
+  const { home, ws } = await seat(a);
+  await ck(home, ws, 1, freshSave({ name: 'Aldric', items: [sword], posX: 4 }));
+  assert.ok(home.held.due - Date.now() > HOME_FLUSH_SOON_MS, 'a walk waits');
+  await ck(home, ws, 2, freshSave({ name: 'Aldric', items: [forged], posX: 4 }));
+  const soon = home.held.due - Date.now();
+  assert.ok(soon > 0 && soon <= HOME_FLUSH_SOON_MS, `a finding goes soon (${soon} ms)`);
+});
+
+/** The page asks for the lease, the home's line answered; the `lent` frame it got. */
+const lend = async (home, ws, n, sendLines) => {
+  const p = home.webSocketMessage(ws, JSON.stringify({ t: 'lend', n }));
+  await sendLines();
+  await p;
+  return ws.last('lent');
+};
+/** An act under the lent lease, landed as prepareRealmRecord lands one: the record one on, at an object of its own. */
+const actOn = (S, id, lease, save) => {
+  const r = S.env.DB._raw.prepare('SELECT seq FROM realm_characters WHERE id = ? AND lease = ?').get(id, lease);
+  assert.ok(r, 'the act runs under the lent lease');
+  const key = `act-${id}-${r.seq + 1}`;
+  const bytes = new TextEncoder().encode(JSON.stringify(save));
+  S.env.SAVES._map.set(key, bytes);
+  S.env.DB._raw.prepare('UPDATE realm_characters SET seq = ?, obj = ?, bytes = ? WHERE id = ?').run(r.seq + 1, key, bytes.byteLength, id);
+  return r.seq + 1;
+};
+
+test('home: an act borrows the lease - what waits is committed first, checkpoints wait while it is out, and the record comes back with the act\'s change (mutants: the lease lent before the commit; a checkpoint taken while lent; the record not read again)', async () => {
+  const { S, player, seat, ck, ring, row, sendLines } = await stood();
+  const a = await player('Aldric', freshSave({ name: 'Aldric', goldPieces: 50 }));
+  const { home, ws } = await seat(a);
+  await ck(home, ws, 1, freshSave({ name: 'Aldric', goldPieces: 80, posX: 2 }));
+  const lent = await lend(home, ws, 7, sendLines);
+  assert.equal(row(a.character).seq, 2, 'what waited went first');
+  assert.deepEqual(lent, { t: 'lent', n: 7, lease: home.held.lease, seq: 2 });
+  await ck(home, ws, 2, freshSave({ name: 'Aldric', goldPieces: 9999 }));
+  assert.deepEqual(ws.last('no'), { t: 'no', why: 'held', n: 2 });
+  const seq = actOn(S, a.character, lent.lease, freshSave({ name: 'Aldric', goldPieces: 30, posX: 2 }));
+  await home.webSocketMessage(ws, JSON.stringify({ t: 'acted', n: 7, seq }));
+  assert.deepEqual(ws.last('back'), { t: 'back', n: 7, seq: 3 });
+  assert.equal(JSON.parse(home.held.save).goldPieces, 30, "the home holds the act's record");
+  await ck(home, ws, 3, freshSave({ name: 'Aldric', goldPieces: 35, posX: 2 }));
+  assert.deepEqual(ws.last('ckd'), { t: 'ckd', n: 3 });
+  later(HOME_FLUSH_SOON_MS);
+  await ring(home);
+  assert.equal(row(a.character).seq, 4);
+  assert.equal(recordOf(S.env, a.character).goldPieces, 35);
+});
+
+test('home: a lend over a commit that will not land is refused, and a second lend waits for the first (mutants: the lease lent over an unsent save)', async () => {
+  const { player, seat, ck, sendLines, env } = await stood();
+  const a = await player('Aldric');
+  const { home, ws } = await seat(a);
+  await ck(home, ws, 1, freshSave({ name: 'Aldric', goldPieces: 80 }));
+  const ask = env.ACCOUNTS.fetch;
+  env.ACCOUNTS.fetch = async () => {
+    throw new Error('the vault is away');
+  };
+  assert.equal(await lend(home, ws, 1, sendLines), undefined);
+  assert.deepEqual(ws.last('no'), { t: 'no', why: 'offline', n: 1 });
+  assert.equal(home.held.lent, null);
+  assert.equal(home.held.dirty, true, 'the save still waits');
+  env.ACCOUNTS.fetch = ask;
+  const lent = await lend(home, ws, 2, sendLines);
+  assert.equal(lent.seq, 2);
+  await home.webSocketMessage(ws, JSON.stringify({ t: 'lend', n: 3 }));
+  assert.deepEqual(ws.last('no'), { t: 'no', why: 'busy', n: 3 });
+});
+
+test('home: a lent lease not given back is taken back, and a new socket waits while it is out (mutants: the lend never timed out; a hello taken while lent)', async () => {
+  const { player, seat, ring, sendLines } = await stood();
+  const a = await player('Aldric');
+  const { home, ws, state } = await seat(a);
+  const lent = await lend(home, ws, 1, sendLines);
+  assert.equal(lent.seq, 1);
+  assert.equal(state.alarm, home.held.lent.until, 'the alarm waits for it');
+  const other = fakeSocket(state, a.character);
+  await home.webSocketMessage(other, JSON.stringify({ t: 'hello', tok: await a.tok() }));
+  assert.deepEqual([other.closed.code, other.closed.why], [1013, 'lent']);
+  assert.equal(ws.closed, null, 'the lender keeps the character');
+  later(HOME_LEND_MS);
+  await ring(home);
+  assert.deepEqual(ws.last('back'), { t: 'back', n: 1, seq: 1 });
+  assert.equal(home.held.lent, null);
+});
+
+test('home: a death runs on the lent lease - held for a Resurrect, the home keeps the character and writes nothing; a tombstone loses it (mutants: a held death lost; a checkpoint of the dead taken)', async () => {
+  const { S, player, seat, ck, sendLines } = await stood();
+  const a = await player('Aldric');
+  const { home, ws } = await seat(a);
+  let lent = await lend(home, ws, 1, sendLines);
+  assert.equal((await S.call('/v1/realm/die', { id: a.character, lease: lent.lease, hold: true }, a.secret)).status, 200);
+  await home.webSocketMessage(ws, JSON.stringify({ t: 'acted', n: 1, seq: lent.seq }));
+  assert.deepEqual(ws.last('back'), { t: 'back', n: 1, seq: 1, dead: true });
+  await ck(home, ws, 1, freshSave({ goldPieces: 1 }));
+  assert.deepEqual(ws.last('no'), { t: 'no', why: 'dead', n: 1 });
+  lent = await lend(home, ws, 2, sendLines);
+  assert.equal(lent.lease, home.held.lease, "the lease still lends, for a Resurrect or the hold's end");
+  assert.equal((await S.call('/v1/realm/die', { id: a.character, lease: lent.lease }, a.secret)).status, 200);
+  await home.webSocketMessage(ws, JSON.stringify({ t: 'acted', n: 2, seq: lent.seq }));
+  assert.equal(ws.last('lost').why, 'dead');
+  assert.equal(home.held, null);
 });

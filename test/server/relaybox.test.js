@@ -9,8 +9,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 
-import { ownerOf, sameKey, crossRooms, roomDoor, PointLog, boxOf, KEY_HEADER, URL_HEADER, ID_HEADER, NAME_HEADER, NS_HEADER, ERROR_HEADER, DOOR_PATH } from '../../infra/relay/relayRooms.js';
-import { wranglerConfig, envNames, procConfig, hostPort, checkLayout, readLayout } from '../../infra/relay/relayConfig.mjs';
+import { ownerOf, sameKey, crossRooms, roomDoor, doorNamespace, PointLog, boxOf, KEY_HEADER, URL_HEADER, ID_HEADER, NAME_HEADER, NS_HEADER, ERROR_HEADER, DOOR_PATH } from '../../infra/relay/relayRooms.js';
+import { wranglerConfig, envNames, procConfig, hostPort, checkLayout, readLayout, writeLayout } from '../../infra/relay/relayConfig.mjs';
 import { migrate, ALARMS_FILE } from '../../infra/relay/relayMigrate.mjs';
 
 const read = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
@@ -103,7 +103,7 @@ test("RELAY-PROCS a peer's door: the room asked with the original url and the do
     new Request(`http://relay${DOOR_PATH}`, {
       method: 'POST',
       body: 'hello',
-      headers: { [KEY_HEADER]: 'k', [URL_HEADER]: 'https://relay.internal/internal/gate/seat?d=3', [ID_HEADER]: idOf(name), [NAME_HEADER]: encodeURIComponent(name), 'x-page': 'p', ...extra },
+      headers: { [KEY_HEADER]: 'k', [URL_HEADER]: 'https://relay.internal/internal/gate/seat?d=3', [ID_HEADER]: idOf(name), [NAME_HEADER]: encodeURIComponent(name), [NS_HEADER]: 'ROOMS', 'x-page': 'p', ...extra },
     });
   const ok = await roomDoor(doorRequest(owned), ns, box);
   assert.equal(ok.status, 200);
@@ -112,7 +112,7 @@ test("RELAY-PROCS a peer's door: the room asked with the original url and the do
   assert.equal(asked.request.url, 'https://relay.internal/internal/gate/seat?d=3');
   assert.equal(await asked.request.text(), 'hello');
   assert.equal(asked.request.headers.get('x-page'), 'p');
-  for (const h of [KEY_HEADER, URL_HEADER, ID_HEADER, NAME_HEADER]) assert.equal(asked.request.headers.get(h), null, `${h} stays at the door`);
+  for (const h of [KEY_HEADER, URL_HEADER, ID_HEADER, NAME_HEADER, NS_HEADER]) assert.equal(asked.request.headers.get(h), null, `${h} stays at the door`);
 
   assert.equal((await roomDoor(doorRequest(owned, { [ID_HEADER]: idOf(other) }), ns, box)).status, 400, 'a name that is not its id');
   assert.equal((await roomDoor(doorRequest(owned, { [ID_HEADER]: 'zz' }), ns, box)).status, 400);
@@ -253,4 +253,38 @@ test('RELAY-PROCS the entry wraps the relay and exports only what workerd may re
   const exported = [...entry.matchAll(/^export\s+(?:default|class\s+(\w+)|const\s+(\w+)|function\s+(\w+))/gm)].map((m) => m[1] ?? m[2] ?? m[3] ?? 'default');
   assert.deepEqual(exported.sort(), ['Character', 'Room', 'VaultLine', 'default']);
   assert.match(entry, /from '\.\.\/\.\.\/server\/src\/index\.js'/);
+});
+
+test('RELAY-PROCS the door opens the namespace its request names - ROOMS for a peer that names none - and no other (mutants: every request opened in ROOMS; a namespace the process has not bound)', () => {
+  const env = { ROOMS: { n: 'rooms' }, CHARACTERS: { n: 'homes' }, VAULT_LINES: { n: 'lines' }, METRICS: { n: 'points' } };
+  const ask = (ns) => new Request('https://door.internal/__dfo/room', { headers: ns ? { [NS_HEADER]: ns } : {} });
+  assert.equal(doorNamespace(ask(null), env), env.ROOMS);
+  assert.equal(doorNamespace(ask('CHARACTERS'), env), env.CHARACTERS);
+  assert.equal(doorNamespace(ask('VAULT_LINES'), env), env.VAULT_LINES);
+  assert.equal(doorNamespace(ask('METRICS'), env), null, 'a binding that is no namespace');
+  assert.equal(doorNamespace(ask('CHARACTERS'), { ROOMS: env.ROOMS }), null, 'a namespace this process has not bound');
+});
+
+test("RELAY-PROCS a count change lays out every namespace the state holds - the rooms and the characters' homes alike - and writes the count once (mutants: the homes left at their old owner)", () => {
+  const root = mkdtempSync(join(tmpdir(), 'relaymig-'));
+  try {
+    const to = join(root, 'relay');
+    const ids = Array.from({ length: 24 }, (_, i) => idOf(`char:${i}`));
+    const keys = ['daggerfall-online-Character', 'daggerfall-online-Room'];
+    for (const key of keys)
+      for (const id of ids) {
+        const dir = join(to, `p${ownerOf(id, 3)}`, key);
+        mkdirSync(dir, { recursive: true });
+        writeFileSync(join(dir, `${id}.sqlite`), key);
+      }
+    mkdirSync(join(to, 'p0', 'not-a-namespace'), { recursive: true });
+    writeLayout(to, 3);
+    const plans = migrate({ to, procs: 2 });
+    assert.deepEqual(Object.keys(plans), keys, 'each namespace, and nothing else');
+    for (const key of keys)
+      for (const id of ids) assert.ok(existsSync(join(to, `p${ownerOf(id, 2)}`, key, `${id}.sqlite`)), `${key} ${id} at its new owner`);
+    assert.deepEqual(readLayout(to), { procs: 2 });
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
 });
