@@ -15,7 +15,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import worker from '../../server-account/src/index.js';
-import { prepareRealmRecord, REALM_MAX_BYTES } from '../../server-account/src/realm.js';
+import { prepareRealmRecord, checkpointRealm, firstSaveRefusal, REALM_MAX_BYTES } from '../../server-account/src/realm.js';
 import { SESSION_KEY } from '../../src/net/accountClient.js';
 import {
   REALM_TEXT_MAX_BYTES, isGzip, gzipSizeOf, gzipText, gunzipText, saveTextOf,
@@ -95,19 +95,14 @@ async function layPacked(env, id, save) {
 }
 /** A read as a build from before REALM-GZIP asks it: no `?enc=gzip`. */
 const olderRead = async (P, id) => worker.fetch(new Request(`https://accounts.invalid/v1/realm/${id}/data`, { headers: { authorization: `Bearer ${P.g.secret}` } }), P.env);
-const rawPut = (P, id, lease, seq, body) => worker.fetch(new Request(`https://accounts.invalid/v1/realm/${id}/data`, {
-  method: 'PUT', headers: { authorization: `Bearer ${P.g.secret}`, 'x-realm-lease': lease, 'x-realm-seq': String(seq) }, body,
-}), P.env);
-/** A GZIP WHOSE TRAILER LIES: two members, the text's all but its last two bytes and then those two - gzip opens them as
- *  one text, and the trailer at the end is the second member's, which says two bytes. (One member with its trailer bent
- *  opens to nothing at all: the length is checked at its end.) */
-async function lyingGzip(text) {
-  const head = await gzipText(text.slice(0, -2)), tail = await gzipText(text.slice(-2));
-  const both = new Uint8Array(head.byteLength + tail.byteLength);
-  both.set(head);
-  both.set(tail, head.byteLength);
-  return both;
-}
+/** A GZIP WHOSE TRAILER LIES can say only its size mod 2^32: an opening checks the size at its end, and a second member is
+ *  junk to every DecompressionStream. So the lie is a text past 4 GiB, too big to build here. These pins hand each
+ *  bounded opening an honest gzip past the bound instead, behind the door's trailer check: a first save straight to the
+ *  checkpoint, a record straight into the bucket. */
+const checkpointPastTheDoor = (P, made, packed) => checkpointRealm(
+  { db: P.env.DB, bucket: P.env.SAVES, rand: (b) => globalThis.crypto.getRandomValues(b), nowS: Math.floor(Date.now() / 1000) },
+  P.g.id, { id: made.id, lease: made.lease, seq: 1 }, packed.buffer, packed.byteLength,
+);
 
 // ═══ THE LAW ══════════════════════════════════════════════════════════════════════════════════════════════════════════
 
@@ -177,18 +172,20 @@ test('REALM-GZIP: the text\'s own bound - a packed save whose trailer says past 
   assert.deepEqual(await session.checkpoint(huge), { ok: false, error: 'too-large' });
   assert.deepEqual([session.lost, lost], ['too-large', ['too-large']], 'the session ends, the host told once');
   assert.equal(rowOf(r.env, c.id).seq, 1, 'nothing landed');
-  // a trailer that lies: the first save is opened within the bound, and one that will not open is no new character's
+  // a trailer that lies: the first save is opened within the bound, and one that will not open is no new character's -
+  // though opened whole it would be one, so the refusal is the bound's
   const Q = await r.player();
   const made = (await realmCreate(Q.io, 'Liar')).data;
-  const liar = await lyingGzip(JSON.stringify(freshSave({ name: 'Liar', pad: 'x'.repeat(REALM_TEXT_MAX_BYTES) })));
-  assert.equal(gzipSizeOf(liar), 2, 'its trailer says two bytes');
-  assert.equal(await gunzipText(liar), null, 'and it opens past the bound');
-  const first = await rawPut(Q, made.id, made.lease, 1, liar);
-  assert.deepEqual([first.status, (await first.json()).error], [403, 'realm-birth'], 'refused as a save that is no new character\'s');
+  const past = freshSave({ name: 'Liar', pad: 'x'.repeat(REALM_TEXT_MAX_BYTES) });
+  const packed = await gzipText(JSON.stringify(past));
+  assert.ok(packed.byteLength < REALM_MAX_BYTES, 'it packs small');
+  assert.equal(firstSaveRefusal(await saveTextOf(packed, Infinity), { origin_id: null, lineage_id: null }), null, 'opened whole, it is a new character\'s');
+  assert.deepEqual(await checkpointPastTheDoor(Q, made, packed), { error: 'realm-birth' }, 'opened within the bound, it is no save');
   assert.equal(rowOf(r.env, made.id).bytes, 0, 'the row waits unsaved');
-  // ...and a later checkpoint that lies lands (the service does not open a save on its every checkpoint), but every
-  // opening keeps the bound: a build from before is told there is no save, never handed sixteen megabytes and more
-  assert.equal((await rawPut(P, c.id, (await realmJoin(P.io, c.id)).data.lease, 2, liar)).status, 200);
+  // ...and every opening keeps the bound: a build from before is told there is no save, never handed sixteen megabytes
+  // and more - though the record opens whole
+  await layPacked(r.env, c.id, past);
+  assert.equal(await gunzipText(storedOf(r.env, c.id), Infinity), JSON.stringify(past), 'the record opens whole');
   const older = await olderRead(P, c.id);
   assert.deepEqual([older.status, (await older.json()).error], [404, 'no-data']);
 });
