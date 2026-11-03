@@ -175,3 +175,7 @@ node tools/loadFleet.mjs $B --steps 100,500,1000,2000 --hold 300 --json fleet.js
 - There are no backups: a lost box loses every beta character.
 - The account store is one thread. Past about 900 heartbeats a second, it is the ceiling.
 - A new relay process count means a stop: the room files move before the processes start again.
+- The relay's rooms keep their storage on disk and wait for each write to sync. For 50 bots one relay process syncs
+  about 400 times a second. On a disk whose sync takes milliseconds, such as the VPS's, the relay waits more than it
+  works: joins take seconds and poses arrive tens of seconds late, at half a core. The relay needs a disk with fast
+  syncs.
