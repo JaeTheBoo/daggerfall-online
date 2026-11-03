@@ -113,7 +113,7 @@ export async function prepare(s, secrets) {
   const read = (/** @type {string} */ p) => readFileSync(p, 'utf8');
   const src = {
     entry: read(join(HERE, 'entry.js')),
-    storeEntry: read(join(HERE, 'storeEntry.js')),
+    storeHop: read(join(HERE, 'storeHop.js')),
     bundle: bundled,
     ...Object.fromEntries(Object.entries(tools.modules).map(([k, p]) => [k, read(p)])),
   };

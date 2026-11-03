@@ -113,10 +113,10 @@ function storeExtensions(/** @type {{ shared: string, zod: string }} */ src) {
 
 /**
  * The store's services: per database and bucket miniflare's object over its disk directory, and an entry
- * (storeEntry.js) naming the one object it fronts; and the Worker's own Durable Objects, fronted by the wrapper in
+ * (storeHop.js) naming the one object it fronts; and the Worker's own Durable Objects, fronted by the wrapper in
  * its `objects` role.
  * @param {Plan} plan @param {string} state the `--persist-to` directory
- * @param {{ entry: string, bundle: string, d1: string, r2: string, storeEntry: string }} src module sources
+ * @param {{ entry: string, bundle: string, d1: string, r2: string, storeHop: string }} src module sources
  */
 function storeServices(plan, state, src) {
   const v3 = `${state.replaceAll('\\', '/').replace(/\/$/, '')}/v3`;
@@ -141,10 +141,10 @@ function storeServices(plan, state, src) {
         name: `${tag}-entry-${binding}`,
         worker: {
           compatibilityDate: STORE_COMPAT.date,
-          modules: [{ name: 'store-entry.js', esModule: src.storeEntry }],
+          modules: [{ name: 'store-hop.js', esModule: src.storeHop }],
           bindings: [
             { name: 'MINIFLARE_NAMESPACE', text: id },
-            { name: 'DFO_KIND', text: tag },
+            { name: 'DFO_HOP', text: 'object' },
             { name: 'MINIFLARE_OBJECT', durableObjectNamespace: { className: object.className, serviceName: `${tag}-object` } },
           ],
         },
@@ -195,7 +195,7 @@ function storageBindings(plan, /** @type {(tag: string, binding: string) => { na
 /**
  * The store process's config: the database, the bucket and the objects, each on its own 127.0.0.1 port.
  * @param {Plan} plan @param {{ state: string, storePort?: number, host?: string }} at
- * @param {{ entry: string, bundle: string, d1: string, r2: string, storeEntry: string, shared: string, zod: string }} src
+ * @param {{ entry: string, bundle: string, d1: string, r2: string, storeHop: string, shared: string, zod: string }} src
  */
 export function storeConfig(plan, at, src) {
   const ports = storePorts(plan, at.storePort);
@@ -213,7 +213,7 @@ function workerBindings(/** @type {Plan} */ plan, /** @type {{ local: boolean }}
   return [
     ...varBindings(plan),
     ...plan.secrets.map((name) => ({ name, fromEnvironment: name })),
-    ...storageBindings(plan, (tag, b) => ({ name: how.local ? `${tag}-entry-${b}` : `${tag}-${b}` })),
+    ...storageBindings(plan, (tag, b) => ({ name: how.local ? `${tag}-entry-${b}` : tag === 'd1' ? `d1-hop-${b}` : `${tag}-${b}` })),
     ...(how.local
       ? Object.entries(plan.objects).map(([name, { className }]) => ({ name, durableObjectNamespace: { className } }))
       : Object.keys(plan.objects).length
@@ -251,7 +251,7 @@ function outboundServices(/** @type {Plan} */ plan, /** @type {Record<string, st
  * A worker process's config: the Worker, its store reached over 127.0.0.1, and its two sockets.
  * @param {Plan} plan
  * @param {{ storePort?: number, storeHost?: string, port?: number, ctl?: number, host?: string, services: Record<string, string> }} at
- * @param {{ entry: string, bundle: string }} src
+ * @param {{ entry: string, bundle: string, storeHop: string }} src
  */
 export function workerConfig(plan, at, src) {
   const ports = storePorts(plan, at.storePort);
@@ -269,6 +269,17 @@ export function workerConfig(plan, at, src) {
       },
     },
     ...Object.entries(ports.d1).map(([b, port]) => external(`d1-${b}`, port)),
+    ...Object.keys(ports.d1).map((b) => ({
+      name: `d1-hop-${b}`,
+      worker: {
+        compatibilityDate: STORE_COMPAT.date,
+        modules: [{ name: 'store-hop.js', esModule: src.storeHop }],
+        bindings: [
+          { name: 'DFO_HOP', text: 'store' },
+          { name: 'STORE', service: { name: `d1-${b}` } },
+        ],
+      },
+    })),
     ...Object.entries(ports.r2).map(([b, port]) => external(`r2-${b}`, port)),
     ...(Object.keys(plan.objects).length ? [external('objects', ports.objects)] : []),
     ...outboundServices(plan, at.services),
@@ -280,7 +291,7 @@ export function workerConfig(plan, at, src) {
  * Everything in one process, as `wrangler dev` runs it: the store's services and the Worker bound to them directly.
  * @param {Plan} plan
  * @param {{ state: string, port?: number, ctl?: number, host?: string, services: Record<string, string> }} at
- * @param {{ entry: string, bundle: string, d1: string, r2: string, storeEntry: string, shared: string, zod: string }} src
+ * @param {{ entry: string, bundle: string, d1: string, r2: string, storeHop: string, shared: string, zod: string }} src
  */
 export function soloConfig(plan, at, src) {
   const store = storeServices({ ...plan, objects: {} }, at.state, src);
