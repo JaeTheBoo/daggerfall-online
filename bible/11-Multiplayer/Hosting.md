@@ -53,6 +53,10 @@ file a room, named as `wrangler dev` names it, and its own alarm file. `layout.j
 out for, and a process refuses to start under another. `infra/relay/relayMigrate.mjs` lays the files out for a new
 count and splits the alarms, with every relay process stopped.
 
+**Characters' homes.** Behind a switch, the relay also runs a `Character` object a realm character and the vault
+lines that commit them (`Character-Home.md`). Each is a namespace of its own, owned and reached across the processes
+as the rooms are. A peer's door names the namespace it opens.
+
 **The rest of the runtime.** `env.ACCOUNTS` is the account service at `RELAY_ACCOUNTS` (`127.0.0.1:8787` unless set).
 `env.METRICS` keeps a process's newest 20,000 points in memory, which the load tools read from its door's
 `/__dfo/metrics`. A unit writes its process's config before it starts (`infra/relay/relayConfig.mjs`), from the

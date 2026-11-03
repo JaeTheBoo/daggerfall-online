@@ -578,7 +578,7 @@ export async function joinRealm({ db, rand, nowS }, playerId, id) {
   // spent on another of its characters
   const took = await db
     .prepare(
-      'UPDATE realm_characters SET lease = ?3, lease_at = ?4, played_at = (SELECT played_s FROM players WHERE id = ?2) WHERE id = ?1 AND player = ?2 AND dead_at IS NULL',
+      'UPDATE realm_characters SET lease = ?3, lease_at = ?4, lease_epoch = lease_epoch + 1, played_at = (SELECT played_s FROM players WHERE id = ?2) WHERE id = ?1 AND player = ?2 AND dead_at IS NULL',
     )
     .bind(id, playerId, lease, nowS)
     .run();
@@ -747,36 +747,58 @@ export async function craftHoldOf(
  * so a tab whose last checkpoint landed but whose answer was lost can resync; the first save's own words
  * (firstSaveRefusal).
  * @param {any} ctx @param {string} playerId
- * @param {{ id: string, lease: unknown, seq: unknown, summary?: unknown }} at @param {ArrayBuffer} body @param {number} bytes
+ * @param {{ id: string, lease: unknown, seq: unknown, summary?: unknown, session?: string | null }} at @param {ArrayBuffer} body @param {number} bytes
  */
-export async function checkpointRealm(
-  { db, bucket, rand, nowS, firmOpen = false },
-  playerId,
-  { id, lease, seq, summary = null, session = null },
-  body,
-  bytes,
-) {
-  if (!bucket) return { error: 'no-storage' };
-  if (
-    !REALM_ID_RE.test(id) ||
-    typeof lease !== 'string' ||
-    !LEASE_RE.test(lease) ||
-    !Number.isSafeInteger(seq) ||
-    /** @type {number} */ (seq) < 1
-  )
-    return { error: 'body' };
+export async function checkpointRealm(ctx, playerId, { id, lease, seq, summary = null, session = null }, body, bytes) {
+  const { db } = ctx;
+  if (!ctx.bucket) return { error: 'no-storage' };
+  if (!checkpointAtOk({ id, lease, seq })) return { error: 'body' };
   // SAVE-BATCH (2026-10-16, the account database's primary at its ceiling of round trips - bible/11-Multiplayer/
   // Scale-Arc.md SAVE-BATCH): the record's row, the ledger's two reads of the character's own rows and (where this isolate
   // kept none) the budget's config, in ONE batch - each was a round trip of its own, and checkpoints were a third of the
   // primary's statements. One snapshot, read before anything is judged, as the reads were
   const keptConfig = budgetKept(db);
   const [rowRes, mineRes, dupesRes, configRes] = await db.batch([
-    // SESSION-SIGN (AUDIT PLAN-1000 E3): and the session the save is asked under, and the account's ban, as they stand;
-    // STAFF-PANEL4-CENSUS: and the census's latest tally, so an unchanged one is written nowhere (staffCensus.js censusStep);
-    // AUDIT POTION-MIGHT A5: and the character's sky, which the kit's might reads (judge.js)
-    db
-      .prepare(
-        `SELECT seq, lease, obj, prev, origin_id, lineage_id, summary, dead_at, ${JUDGE_COLUMNS},
+    ...checkpointReads(db, playerId, /** @type {string} */ (id), session),
+    ...(keptConfig ? [] : [budgetRead(db)]),
+  ]);
+  // PRIMARY-TRIPS audit: the config read is kept the moment it lands - kept after the save's opening and the baseline's
+  // R2 read, a staff edit's forgetting in between was undone by the older row, kept a minute more
+  const config = keptConfig ?? budgetFrom(db, configRes?.results?.[0] ?? null);
+  const read = { row: rowRes?.results?.[0] ?? null, mine: mineRes, dupes: dupesRes, config };
+  const plan = await planCheckpoint(ctx, playerId, { id, lease, seq, summary, session }, body, bytes, read);
+  if ('error' in plan) return plan;
+  /** @type {any[] | null} */
+  let out = null;
+  try {
+    out = await db.batch(plan.steps);
+  } catch {
+    out = null;
+  }
+  return settleCheckpoint(ctx, playerId, plan, out);
+}
+
+/** Whether `at` names where a checkpoint lands: a realm id, a lease and a sequence of 1 or more. */
+export const checkpointAtOk = (/** @type {{ id: unknown, lease: unknown, seq: unknown }} */ { id, lease, seq }) =>
+  typeof id === 'string' &&
+  REALM_ID_RE.test(id) &&
+  typeof lease === 'string' &&
+  LEASE_RE.test(lease) &&
+  Number.isSafeInteger(seq) &&
+  /** @type {number} */ (seq) >= 1;
+
+/**
+ * A checkpoint's reads, for the batch that opens it: the record's row with the account's standing, then the ledger's
+ * two reads of the character's own rows. `session` is the session the save is asked under (null for none).
+ * @param {any} db @param {string} playerId @param {string} id @param {string | null} session
+ */
+export const checkpointReads = (db, playerId, id, session) => [
+  // SESSION-SIGN (AUDIT PLAN-1000 E3): and the session the save is asked under, and the account's ban, as they stand;
+  // STAFF-PANEL4-CENSUS: and the census's latest tally, so an unchanged one is written nowhere (staffCensus.js censusStep);
+  // AUDIT POTION-MIGHT A5: and the character's sky, which the kit's might reads (judge.js)
+  db
+    .prepare(
+      `SELECT seq, lease, lease_epoch, obj, prev, origin_id, lineage_id, summary, dead_at, ${JUDGE_COLUMNS},
     (SELECT played_s FROM players p WHERE p.id = realm_characters.player) AS played_now,
     (SELECT banned_until FROM players p WHERE p.id = realm_characters.player) AS ban_until_now,
     (SELECT ban_reason FROM players p WHERE p.id = realm_characters.player) AS ban_reason_now,
@@ -786,15 +808,30 @@ export async function checkpointRealm(
     (SELECT tally FROM item_census c WHERE c.char_id = realm_characters.id) AS census_tally,
     (SELECT tree FROM firmament f WHERE f.player = realm_characters.player AND f.char_id = realm_characters.id) AS firm_tree
     FROM realm_characters WHERE id = ?1 AND player = ?2`,
-      )
-      .bind(id, playerId, session),
-    ...ledgerReads(db, id),
-    ...(keptConfig ? [] : [budgetRead(db)]),
-  ]);
-  // PRIMARY-TRIPS audit: the config read is kept the moment it lands - kept after the save's opening and the baseline's
-  // R2 read, a staff edit's forgetting in between was undone by the older row, kept a minute more
-  const config = keptConfig ?? budgetFrom(db, configRes?.results?.[0] ?? null);
-  const row = rowRes?.results?.[0] ?? null;
+    )
+    .bind(id, playerId, session),
+  ...ledgerReads(db, id),
+];
+
+/**
+ * A checkpoint judged and its object put, over what checkpointReads read (`row`, the ledger's `mine` and `dupes`) and
+ * the budget's `config`. Answers the plan settleCheckpoint takes, whose `steps` are the batch that moves the row, or
+ * `{ error }`. `epoch`, when a vault commit names one (vault.js), must still stand beside the lease.
+ * @param {any} ctx @param {string} playerId
+ * @param {{ id: string, lease: unknown, seq: unknown, summary?: unknown, session?: string | null }} at
+ * @param {ArrayBuffer | Uint8Array | string} body @param {number} bytes
+ * @param {{ row: any, mine: any, dupes: any, config: any }} read @param {number | null} [epoch]
+ * @returns {Promise<{ error: string, seq?: number, player?: any } | { steps: any[], key: string, row: any, v: any, at: { id: string, lease: string, seq: number } }>}
+ */
+export async function planCheckpoint(
+  { db, bucket, rand, nowS, firmOpen = false },
+  playerId,
+  { id, lease, seq, summary = null, session = null },
+  body,
+  bytes,
+  { row, mine, dupes, config },
+  epoch = null,
+) {
   if (!row) return { error: 'no-realm-character' };
   // SESSION-SIGN (AUDIT PLAN-1000 E3; sessionPass.js): A SAVE IS A WRITE, AND ASKS ITS OWN SESSION AND THE BAN in the read it
   // already makes - a hot route believes a pass for its reads, and a session signed out, or an account banned, since its
@@ -807,11 +844,13 @@ export async function checkpointRealm(
   if (Number.isSafeInteger(row.frozen_until_now) && row.frozen_until_now > nowS)
     return { error: 'frozen', player: { frozen_until: row.frozen_until_now, frozen_reason: row.frozen_reason_now } };
   if (row.dead_at != null) return { error: 'dead' }; // LEGACY7: the tombstone - nothing of the dead is written again
-  if (row.lease !== lease) return { error: 'lease' };
+  if (row.lease !== lease || (epoch != null && row.lease_epoch !== epoch)) return { error: 'lease' };
   if (seq !== row.seq + 1) return { error: 'seq', seq: row.seq }; // the service's own: a client whose last answer was lost resyncs
+  const at = { id, lease: /** @type {string} */ (lease), seq: /** @type {number} */ (seq) };
+  const raw = typeof body === 'string' ? new TextEncoder().encode(body) : new Uint8Array(body);
   // REALM-GZIP: opened first, packed or not - INT2: EVERY checkpoint, never the first alone
-  const text = await saveTextOf(new Uint8Array(body), REALM_TEXT_MAX_BYTES);
-  if (seq === 1) {
+  const text = await saveTextOf(raw, REALM_TEXT_MAX_BYTES);
+  if (at.seq === 1) {
     // AUDIT REALM2 S1: a new character's, or customs' own - before a byte lands
     const refused = firstSaveRefusal(text, row);
     if (refused) return refused;
@@ -831,49 +870,57 @@ export async function checkpointRealm(
   } catch {
     summaryNow = null;
   }
-  const key = mintObjectKey(rand, playerId, id, /** @type {number} */ (seq));
+  const key = mintObjectKey(rand, playerId, id, at.seq);
   // INT2-INT5: THE VERDICT, read BEFORE the object lands (AUDIT INT: a read that failed - D1's limit - after the put left
   // the object behind, a retry at a time), and written in the batch that moves the row - a checkpoint that loses its race
   // writes no verdict
   // ...over the baseline the first judgement reads - or, the wealth measure moved since the last (judge.js WEALTH_VERSION),
   // the stored record measured again under the new one
   const baseline = row.wealth == null || row.wealth_v !== WEALTH_VERSION ? await baselineOf(bucket, row, save) : null;
-  const known = { mine: mineRes, dupes: dupesRes, config };
   const v = await verdictOn(
     { db, nowS, firmOpen },
-    { player: playerId, char: id, seq: /** @type {number} */ (seq), key },
+    { player: playerId, char: id, seq: at.seq, key },
     row,
     save,
     summaryNow,
     baseline,
-    known,
+    { mine, dupes, config },
   );
   await bucket.put(key, body);
+  const fenced = epoch != null ? ' AND lease_epoch = ?' : '';
+  const steps = [
+    db
+      .prepare(
+        `UPDATE realm_characters SET seq = ?, bytes = ?, obj = ?, prev = obj, lease_at = ?, summary = COALESCE(?, summary), updated_at = ? WHERE id = ? AND player = ? AND lease = ? AND seq = ?${fenced}`,
+      )
+      .bind(at.seq, bytes, key, nowS, said, nowS, id, playerId, at.lease, at.seq - 1, ...(epoch != null ? [epoch] : [])),
+    mustChange(db),
+    ...v.steps,
+    // SEA-SEASON (seaSeason.js): a clean checkpoint's season figures - after the verdict's write, so a hold it lays counts
+    ...(v.clean ? seaSeasonSteps(db, { player: playerId, char: id }, save, nowS) : []),
+  ];
+  return { steps, key, row, v, at };
+}
+
+/**
+ * After the batch that carried a planned checkpoint (planCheckpoint): `out` is the batch's answers from the plan's first
+ * step on, or null when it threw. Answers the checkpoint's `{ ok, seq, tradeHeld, locked }` or `{ error }`, and drops
+ * the objects nothing names any more.
+ * @param {any} ctx @param {string} playerId
+ * @param {{ key: string, row: any, v: any, at: { id: string, lease: string, seq: number } }} plan @param {any[] | null} out
+ */
+export async function settleCheckpoint({ db, bucket }, playerId, { key, row, v, at }, out) {
+  const { id, lease, seq } = at;
   /** @type {any} the judge's columns as they stand after the batch - the verdict's, or (its rev moved) the row's */
   let stood = null;
-  try {
-    const res = await db.batch([
-      db
-        .prepare(
-          'UPDATE realm_characters SET seq = ?, bytes = ?, obj = ?, prev = obj, lease_at = ?, summary = COALESCE(?, summary), updated_at = ? WHERE id = ? AND player = ? AND lease = ? AND seq = ?',
-        )
-        .bind(seq, bytes, key, nowS, said, nowS, id, playerId, lease, /** @type {number} */ (seq) - 1),
-      mustChange(db),
-      ...v.steps,
-      // SEA-SEASON (seaSeason.js): a clean checkpoint's season figures - after the verdict's write, so a hold it lays counts
-      ...(v.clean ? seaSeasonSteps(db, { player: playerId, char: id }, save, nowS) : []),
-    ]);
-    if (res?.[2]?.meta?.changes === 1) stood = v.set;
-  } catch {
+  if (out) {
+    if (out[2]?.meta?.changes === 1) stood = v.set;
+  } else if (!(await dropIfUnnamed(db, bucket, playerId, id, key))) {
     // AUDIT REALM2 S3: a batch that threw may have landed - the object stays when the row names it
-    if (!(await dropIfUnnamed(db, bucket, playerId, id, key))) {
-      // AUDIT REALM2 S7: WHY IT DID NOT MOVE, read again - two checkpoints under one lease (a retry beside a slow one, the
-      // page's beside the timer's) race to one sequence, and the loser was told 'lease': "another tab has the character",
-      // and its tab ended the session. Its own write won; 'seq', with the service's, is the truth, and the tab resyncs.
-      return (
-        (await recordMovedOf(db, playerId, { id, lease, seq: /** @type {number} */ (seq) - 1 })) ?? { error: 'lease' }
-      );
-    }
+    // AUDIT REALM2 S7: WHY IT DID NOT MOVE, read again - two checkpoints under one lease (a retry beside a slow one, the
+    // page's beside the timer's) race to one sequence, and the loser was told 'lease': "another tab has the character",
+    // and its tab ended the session. Its own write won; 'seq', with the service's, is the truth, and the tab resyncs.
+    return (await recordMovedOf(db, playerId, { id, lease, seq: seq - 1 })) ?? { error: 'lease' };
   }
   // a verdict not written (staff acted between the read and the write, or the answer was lost): the row says what stands
   stood ??= (await db.prepare('SELECT held, clean_obj FROM realm_characters WHERE id = ?').bind(id).first()) ?? {

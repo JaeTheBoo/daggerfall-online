@@ -9,7 +9,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 
-import { ownerOf, sameKey, crossRooms, roomDoor, PointLog, boxOf, KEY_HEADER, URL_HEADER, ID_HEADER, NAME_HEADER, ERROR_HEADER, DOOR_PATH } from '../../infra/relay/relayRooms.js';
+import { ownerOf, sameKey, crossRooms, roomDoor, PointLog, boxOf, KEY_HEADER, URL_HEADER, ID_HEADER, NAME_HEADER, NS_HEADER, ERROR_HEADER, DOOR_PATH } from '../../infra/relay/relayRooms.js';
 import { wranglerConfig, envNames, procConfig, hostPort, checkLayout, readLayout } from '../../infra/relay/relayConfig.mjs';
 import { migrate, ALARMS_FILE } from '../../infra/relay/relayMigrate.mjs';
 
@@ -73,12 +73,17 @@ test("RELAY-PROCS ROOMS on a box: the owner's own stub at home, a peer's door el
   assert.equal(init.headers.get(URL_HEADER), 'https://relay.internal/internal/hub/up');
   assert.equal(init.headers.get(ID_HEADER), idOf(theirs));
   assert.equal(decodeURIComponent(init.headers.get(NAME_HEADER)), theirs);
+  assert.equal(init.headers.get(NS_HEADER), 'ROOMS', 'the door is told which namespace');
   assert.equal(init.headers.get('x-mine'), 'yes');
   assert.equal(await new Response(init.body).text(), '{"a":1}');
 
   await rooms.get(rooms.idFromName(theirs)).fetch('https://relay.internal/room/x', { headers: { Upgrade: 'websocket' } });
   assert.equal(sent[1].init.body, null, 'a GET carries no body');
   assert.equal(sent[1].init.headers.get('upgrade'), 'websocket', 'an upgrade is asked as an upgrade');
+
+  const homes = crossRooms(ns, { self: 1, procs: 2, key: 'k'.repeat(64), peerOf: (n) => peers[n] ?? null }, 'CHARACTERS');
+  await homes.get(homes.idFromName(theirs)).fetch('https://relay.internal/char/x');
+  assert.equal(sent[2].init.headers.get(NS_HEADER), 'CHARACTERS', "a home's stub names its own namespace");
 
   const lost = crossRooms(ns, { self: 1, procs: 2, key: 'k', peerOf: () => null });
   assert.throws(() => lost.get(lost.idFromName(theirs)), /no door to relay process 0/);
@@ -162,6 +167,9 @@ test("RELAY-PROCS the config: wrangler.toml's name, date and every var read as w
   assert.doesNotMatch(text, /peer-1"/, 'no door to itself');
   assert.match(text, /\(name = "RELAY_PEER_0", service = "peer-0"\)/);
   assert.match(text, /uniqueKey = "daggerfall-online-Room", enableSql = true/);
+  assert.match(text, /(className = "Character", uniqueKey = "daggerfall-online-Character", enableSql = true)/);
+  assert.match(text, /(className = "VaultLine", uniqueKey = "daggerfall-online-VaultLine", enableSql = true)/);
+  assert.match(text, /(name = "CHARACTERS", durableObjectNamespace = "Character")/);
   assert.match(text, /\(name = "IDENTITY_PUBLIC_KEY", fromEnvironment = "IDENTITY_PUBLIC_KEY"\)/);
   assert.doesNotMatch(text, new RegExp(config.vars.IDENTITY_PUBLIC_KEY), "the toml's key gives way to the secret's");
   assert.match(text, /\(name = "ACCOUNTS", service = "accounts"\)/);
@@ -243,6 +251,6 @@ test("RELAY-PROCS the migration: wrangler dev's rooms copied to their owners wit
 test('RELAY-PROCS the entry wraps the relay and exports only what workerd may read as entrypoints (mutants: a helper exported from the entry)', () => {
   const entry = read('infra/relay/relayEntry.js');
   const exported = [...entry.matchAll(/^export\s+(?:default|class\s+(\w+)|const\s+(\w+)|function\s+(\w+))/gm)].map((m) => m[1] ?? m[2] ?? m[3] ?? 'default');
-  assert.deepEqual(exported.sort(), ['Room', 'default']);
+  assert.deepEqual(exported.sort(), ['Character', 'Room', 'VaultLine', 'default']);
   assert.match(entry, /from '\.\.\/\.\.\/server\/src\/index\.js'/);
 });

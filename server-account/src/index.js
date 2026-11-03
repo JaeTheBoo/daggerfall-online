@@ -389,6 +389,8 @@ import {
   PATREON_PAGES, PATREON_TICKET_S, PATREON_HOOK_MAX_BYTES, PATREON_CALLBACK_PATH,
 } from './patreon.js';   // PATREON-LINK: a patron's own Patreon, linked
 import { gsSeat, GS_SEAT_PATH, GS_SEAT_STATUS } from './gsSeat.js';
+import { vaultDoor } from './vault.js';   // the vault: the relay's character homes check characters out and commit them
+import { VAULT_PATHS, VAULT_BODY_MAX } from '../../src/net/realm/vaultWire.js';
 import { SHOP_OPEN_ROUTES, SHOP_WEBHOOK_PATH, SHOP_HOOK_MAX_BYTES, shopDoor, shopCardOf, closeStale } from './shop.js';   // SHOP: the shop's doors, and its card on the account read
 import { aurumCardOf, buyWare, AURUM_STATUS, aurumOpenFor } from './aurum.js';   // AURUM: the balance, the day's deals and a ware bought
 import { claimCache, AURUM_CACHE_STATUS } from './aurumCache.js';   // AURUM-CACHES: a cache claimed
@@ -1058,6 +1060,13 @@ const service = {
         if (!body) return no('body', 400, origin);
         const r = await gsSeat({ ...ctx, bucket: env.SAVES }, env, body);
         return 'error' in r ? no(r.error, GS_SEAT_STATUS[/** @type {keyof typeof GS_SEAT_STATUS} */ (r.error)] ?? 400, origin) : json(r, 200, origin);
+      }
+
+      // The vault (vault.js): a relay's character homes check characters out, commit them and give them back. Its key
+      // is asked before a byte of the body is read.
+      if (VAULT_PATHS.includes(path)) {
+        const r = await vaultDoor({ ...ctx, bucket: env.SAVES }, env, path, request, () => readCapped(request, VAULT_BODY_MAX));
+        return json(r.body, r.status, origin);
       }
 
       if (OPEN_ROUTES.has(path)) {

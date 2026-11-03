@@ -15,6 +15,10 @@ export const KEY_HEADER = 'x-dfo-relay-key';
 export const URL_HEADER = 'x-dfo-room-url';
 export const ID_HEADER = 'x-dfo-room-id';
 export const NAME_HEADER = 'x-dfo-room-name';
+/** Which namespace the object is in: one of DOOR_NAMESPACES. */
+export const NS_HEADER = 'x-dfo-room-ns';
+/** The relay's Durable Object bindings a door opens: the rooms, the characters' homes and the vault lines. */
+export const DOOR_NAMESPACES = Object.freeze(['ROOMS', 'CHARACTERS', 'VAULT_LINES']);
 /** Set on a door's answer when the room threw: the stub throws again, with the runtime's flags. */
 export const ERROR_HEADER = 'x-dfo-room-error';
 
@@ -22,7 +26,7 @@ export const ERROR_HEADER = 'x-dfo-room-error';
 export const POINTS_KEPT = 20_000;
 
 const HEX_ID = /^[0-9a-f]{64}$/;
-const DOOR_HEADERS = [KEY_HEADER, URL_HEADER, ID_HEADER, NAME_HEADER];
+const DOOR_HEADERS = [KEY_HEADER, URL_HEADER, ID_HEADER, NAME_HEADER, NS_HEADER];
 
 /**
  * The process, of `procs`, that owns the room whose id is `hex`. An id is an HMAC of the room's name,
@@ -59,8 +63,9 @@ const errorAnswer = (kind, message) =>
  * original URL, method, headers and body. A 101 answer comes back with its WebSocket, which the
  * runtime pumps between the two processes.
  * @param {{ fetch: (input: any, init?: any) => Promise<Response> }} peer @param {any} id @param {string|undefined} name @param {string} key
+ * @param {string} binding the namespace's binding, one of DOOR_NAMESPACES
  */
-function remoteStub(peer, id, name, key) {
+function remoteStub(peer, id, name, key, binding) {
   return {
     id,
     name,
@@ -70,6 +75,7 @@ function remoteStub(peer, id, name, key) {
       headers.set(KEY_HEADER, key);
       headers.set(URL_HEADER, request.url);
       headers.set(ID_HEADER, id.toString());
+      headers.set(NS_HEADER, binding);
       if (name != null) headers.set(NAME_HEADER, encodeURIComponent(name));
       const body = request.method === 'GET' || request.method === 'HEAD' ? null : request.body;
       const answer = await peer.fetch(`http://relay${DOOR_PATH}`, {
@@ -88,11 +94,13 @@ function remoteStub(peer, id, name, key) {
 }
 
 /**
- * env.ROOMS for process `self` of `procs`. Ids are the runtime's own, so `state.id.equals(...)`
- * still holds, and every process derives the same id from a name. `peerOf(n)` is process n's door.
+ * A namespace for process `self` of `procs`: env.ROOMS, or another of DOOR_NAMESPACES by `binding`. Ids are the
+ * runtime's own, so `state.id.equals(...)` still holds, and every process derives the same id from a name. `peerOf(n)`
+ * is process n's door.
  * @param {any} ns the runtime's namespace @param {{ self: number, procs: number, key: string, peerOf: (n: number) => any }} box
+ * @param {string} [binding] the namespace's binding, which the peer's door opens
  */
-export function crossRooms(ns, { self, procs, key, peerOf }) {
+export function crossRooms(ns, { self, procs, key, peerOf }, binding = 'ROOMS') {
   const names = new WeakMap();
   const rooms = {
     idFromName(/** @type {string} */ name) {
@@ -107,7 +115,7 @@ export function crossRooms(ns, { self, procs, key, peerOf }) {
       if (owner === self) return ns.get(id, options);
       const peer = peerOf(owner);
       if (!peer) throw roomError('failed', `no door to relay process ${owner}`);
-      return remoteStub(peer, id, names.get(id) ?? id.name ?? undefined, key);
+      return remoteStub(peer, id, names.get(id) ?? id.name ?? undefined, key, binding);
     },
     getByName: (/** @type {string} */ name, /** @type {any} */ options) => rooms.get(rooms.idFromName(name), options),
   };

@@ -301,6 +301,20 @@ service = "daggerfall-accounts"
 name = "ROOMS"
 class_name = "Room"
 
+# A realm character's home (src/characterHome.js), one object a character, and the vault lines that
+# commit many homes in one request. Both stand idle until CHAR_HOME is "on" and VAULT_KEY is set.
+[[durable_objects.bindings]]
+name = "CHARACTERS"
+class_name = "Character"
+
+[[durable_objects.bindings]]
+name = "VAULT_LINES"
+class_name = "VaultLine"
+
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["Room"]
+
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["Character", "VaultLine"]

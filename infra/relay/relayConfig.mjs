@@ -24,8 +24,10 @@ export const PUBLIC_PORT = 8400;
 export const DOOR_PORT = 8500;
 /** The account service's address, until RELAY_ACCOUNTS says another. */
 export const ACCOUNTS_ADDRESS = '127.0.0.1:8787';
-/** The class the relay's one namespace runs. */
+/** The class the relay's rooms run. */
 export const ROOM_CLASS = 'Room';
+/** Each Durable Object binding the relay has, by its class. */
+export const DO_CLASSES = Object.freeze({ ROOMS: ROOM_CLASS, CHARACTERS: 'Character', VAULT_LINES: 'VaultLine' });
 
 /** A TOML value as wrangler.toml writes one: a string, a boolean, a number or a list of strings. @param {string} text */
 function tomlValue(text) {
@@ -114,8 +116,8 @@ export function hostPort(address) {
 }
 
 /**
- * The workerd config of process `proc` of `procs`, as capnp text. The room namespace keeps
- * wrangler dev's unique key (`<name>-Room`), so every process derives the ids the old files carry.
+ * The workerd config of process `proc` of `procs`, as capnp text. Each namespace keeps wrangler
+ * dev's unique key (`<name>-<class>`), so every process derives the ids the old files carry.
  * Each process stores its rooms under its own `stateDir`, alarms included.
  * @param {{ proc: number, procs: number, publicPort?: number, doorPort?: number, accounts?: string,
  *   config: ReturnType<typeof wranglerConfig>, secrets?: string[], stateDir: string, bundle?: string }} o
@@ -124,9 +126,9 @@ export function procConfig({ proc, procs, publicPort = PUBLIC_PORT, doorPort = D
   if (!(Number.isSafeInteger(procs) && procs >= 1 && Number.isSafeInteger(proc) && proc >= 0 && proc < procs))
     throw new Error(`bad process ${proc} of ${procs}`);
   if (procs > 1 && !secrets.includes('RELAY_PEER_KEY')) throw new Error('the env file sets no RELAY_PEER_KEY');
-  const own = new Set(['ROOMS', 'ACCOUNTS', 'METRICS', 'RELAY_PROC', 'RELAY_PROCS', ...secrets]);
+  const own = new Set([...Object.keys(DO_CLASSES), 'ACCOUNTS', 'METRICS', 'RELAY_PROC', 'RELAY_PROCS', ...secrets]);
   const bindings = [
-    `(name = "ROOMS", durableObjectNamespace = ${cap(ROOM_CLASS)})`,
+    ...Object.entries(DO_CLASSES).map(([name, cls]) => `(name = ${cap(name)}, durableObjectNamespace = ${cap(cls)})`),
     `(name = "ACCOUNTS", service = "accounts")`,
     `(name = "RELAY_PROC", text = ${cap(String(proc))})`,
     `(name = "RELAY_PROCS", text = ${cap(String(procs))})`,
@@ -168,7 +170,7 @@ const relayWorker :Workerd.Worker = (
   bindings = [
     ${bindings.join(',\n    ')},
   ],
-  durableObjectNamespaces = [(className = ${cap(ROOM_CLASS)}, uniqueKey = ${cap(`${config.name}-${ROOM_CLASS}`)}, enableSql = true)],
+  durableObjectNamespaces = [${Object.values(DO_CLASSES).map((cls) => `(className = ${cap(cls)}, uniqueKey = ${cap(`${config.name}-${cls}`)}, enableSql = true)`).join(', ')}],
   durableObjectStorage = (localDisk = "rooms-disk"),
 );
 `;

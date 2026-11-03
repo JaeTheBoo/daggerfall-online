@@ -24,7 +24,8 @@
 // from here.
 // ═══════════════════════════════════════════════════════════════════
 
-import { busyRead, BUSY_SHED_MS } from '../../src/net/busyLaw.js'; // BUSY-GATE: the reads an overloaded isolate sheds, one law with the client's gate
+import { busyRead, BUSY_SHED_MS } from '../../src/net/busyLaw.js';
+import { VAULT_PATHS } from '../../src/net/realm/vaultWire.js'; // the relay's character homes, by the vault's key // BUSY-GATE: the reads an overloaded isolate sheds, one law with the client's gate
 
 /** Bumped with every change to this Worker's law, and answered by
  *  /v1/health - the same discipline RELAY_VERSION keeps, for the same
@@ -447,6 +448,7 @@ export const ROUTES = new Set([
   '/v1/pubkey',
   '/v1/relaykey',
   '/v1/gs/seat',
+  ...VAULT_PATHS,
   '/v1/auth/guest',
   '/v1/auth/token',
   '/v1/auth/session',
