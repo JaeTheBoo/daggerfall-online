@@ -70,19 +70,17 @@ test('interiors: the server\'s room is the client\'s less the door\'s place - it
   }
 });
 
-test('interiors: a house stands with its furniture, and without what an owner may take out once a client says it is a home', { skip }, async () => {
+test('interiors: a house stands with its furniture, whatever a client says of it', { skip }, async () => {
   const house = await interiorLevel(files, PACK_HOUSES[1], ROOT);
   const pieces = () => house.collider.bucketBoxes().filter((b) => b.key.startsWith('base:')).length;
-  const doors = () => [...house.actions.objects.values()].filter((o) => o.kind === 'door').length;
   assert.ok(pieces() > 0, 'its furniture is solid, as every client stands it');
   const shadow = new MovementShadow({ level: house, stats: STATS, report: () => {} });
   shadow.push(readInputBatch({ f: [], p: house.enter[0], anchor: true, o: house.interior.turn }));
   shadow.step(50);
-  assert.ok(pieces() > 0, 'a client that says nothing changes nothing');
+  const before = pieces();
   shadow.push(readInputBatch({ f: [], p: house.enter[0], anchor: true, o: house.interior.turn, h: true }));
   shadow.step(100);
-  assert.equal(pieces(), 0, 'a home: no piece an owner may take out is solid');
-  assert.equal(doors(), 0, 'nor a door an owner may take out');
+  assert.equal(pieces(), before, 'saying it is a home takes nothing out');
 });
 
 test('interiors: a home listed by the account service takes out only the pieces its owner took out', { skip }, async () => {
@@ -92,15 +90,11 @@ test('interiors: a home listed by the account service takes out only the pieces 
   const out = all[0].slice('base:'.length);
   house.standHidden([out]);
   assert.deepEqual(solid(), all.slice(1), 'the one piece its owner took out');
-  const shadow = new MovementShadow({ level: house, stats: STATS, report: () => {} });
-  shadow.push(readInputBatch({ f: [], p: house.enter[0], anchor: true, o: house.interior.turn, h: true }));
-  shadow.step(50);
-  assert.deepEqual(solid(), all.slice(1), 'a client saying home takes no more out than the list');
   house.standHidden([]);
   assert.deepEqual(solid(), all, 'a list read again puts a piece back');
 });
 
-test('interiors: an honest walk in a building raises no flag, a walk through its wall does, and a building stood otherwise is not judged', { skip }, async () => {
+test('interiors: an honest walk in a building raises no flag, a walk through its wall does, and a client saying it stands the building otherwise is flagged and judged all the same', { skip }, async () => {
   const level = await interiorLevel(files, SHOP, ROOT);
   const [x, y, z] = level.enter[0];
   const walk = (motorOf, turn, steps = 120, yaw = 0) => {
@@ -131,12 +125,12 @@ test('interiors: an honest walk in a building raises no flag, a walk through its
     const shadow = walk(honest, level.interior.turn, 240, yaw);
     assert.equal(shadow.flags, 0, `yaw ${yaw}`);
     assert.ok(shadow.judged >= 70, `yaw ${yaw}: judged, not only anchored`);
-    assert.match(shadow.summary(), /batches judged, 1 anchored, 0 flags, building stood alike$/);
+    assert.match(shadow.summary(), /batches judged, 0 free, 0 anchored, 0 flags, building stood alike$/);
   }
   assert.ok(walk(ghost, level.interior.turn).flags > 0, 'through the walls');
   const otherwise = walk(ghost, [1, 0, 0, 1].map((v, i) => (level.interior.turn[i] === v ? -v || 1 : v)));
-  assert.equal(otherwise.flags, 0, 'a building stood otherwise is not judged');
-  assert.equal(otherwise.judged, 0);
+  assert.ok(otherwise.flags > 1, 'flagged for it, and for the walls');
+  assert.ok(otherwise.judged > 0, 'its word does not take it out of judgement');
   assert.match(otherwise.summary(), /building stood otherwise$/);
 });
 
@@ -161,8 +155,9 @@ async function roamHouse(key, move) {
     const run = b % 40 < 20;
     const f = [];
     for (let i = 0; i < 3; i++) {
-      move(body, yaw, run);
-      f.push(encodeFrame(1 / 60, { forward: 1, strafe: 0, run }, yaw, 0));
+      const jump = b % 16 === 0 && i === 0;
+      move(body, yaw, run, jump);
+      f.push(encodeFrame(1 / 60, { forward: 1, strafe: 0, run, jump }, yaw, 0));
     }
     shadow.push(readInputBatch({ f, p: [...body.pos] }));
     shadow.step((now += 50));
@@ -172,7 +167,7 @@ async function roamHouse(key, move) {
 
 test('interiors: an honest walk round a house\'s furniture raises no flag', { skip }, async () => {
   for (const key of PACK_HOUSES) {
-    const { shadow, why } = await roamHouse(key, (m, yaw, run) => m.update(1 / 60, { forward: 1, strafe: 0, run }, yaw));
+    const { shadow, why } = await roamHouse(key, (m, yaw, run, jump) => m.update(1 / 60, { forward: 1, strafe: 0, run, jump }, yaw));
     assert.equal(shadow.flags, 0, `${key}: ${why.join(', ')}`);
     assert.ok(shadow.judged > 500, `${key}: judged`);
   }

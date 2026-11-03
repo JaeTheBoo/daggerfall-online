@@ -1,0 +1,297 @@
+// A client's word never exempts it: every way a modified client could ask not to be judged.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
+import { WebSocket } from 'ws';
+import { mintToken, importPublicKeyB64 } from '../../src/net/identityToken.js';
+import { PlayerMotor } from '../../src/player/motor.js';
+import { encodeFrame, readInputBatch, CLOSE_NO_WALLS } from '../../src/net/gsWire.js';
+import { colliderOfPlace } from '../../game-server/src/places.js';
+import { MovementShadow, aboveBy, FREE_M_PER_S, JUMP_BANK, JUMP_REFILL_MS, AIR_GRACE_MS, OUTSIDE_M } from '../../game-server/src/shadow.js';
+import { ActGate, ACT_REACH_M, ACT_CHAIN_MS } from '../../game-server/src/acts.js';
+import { createGameServer } from '../../game-server/src/gameServer.js';
+import { loadGameFiles, dungeonLevel } from '../../game-server/src/levels.js';
+import { createGsShadowHost, unmodelled } from '../../src/scenes/gsShadowHost.js';
+
+const { subtle } = globalThis.crypto;
+const ARENA2 = process.env.ARENA2_PATH;
+const skip = !ARENA2 || !existsSync(ARENA2) ? 'ARENA2_PATH not set (sh tools/fetch-data.sh)' : false;
+const STATS = { speed: 50, running: 30, swimming: 30 };
+const WALK = { forward: 1, strafe: 0 };
+const EAST = Math.PI / 2;
+
+/** A floor 40 m square at y 0, and a wall across x = 3 from z -20 to 20, 4 m high. */
+function room() {
+  const floor = [-20, 0, -20, 20, 0, -20, 20, 0, 20, -20, 0, -20, 20, 0, 20, -20, 0, 20];
+  const wall = [3, 0, -20, 3, 4, -20, 3, 4, 20, 3, 0, -20, 3, 4, 20, 3, 0, 20];
+  const wallBack = [3, 0, -20, 3, 4, 20, 3, 4, -20, 3, 0, -20, 3, 0, 20, 3, 4, 20];
+  return colliderOfPlace({ v: 1, room: 'dungeon:m1', buckets: [{ key: 'floor', tris: floor }, { key: 'wall', tris: [...wall, ...wallBack] }] });
+}
+
+function seated(level = { collider: room() }) {
+  const flags = [];
+  const shadow = new MovementShadow({ level, stats: STATS, report: (f) => flags.push(f) });
+  let now = 0;
+  const send = (batch) => {
+    shadow.push(readInputBatch({ f: [], ...batch }));
+    shadow.step((now += 50));
+  };
+  send({ p: [0, 0, 0], anchor: true });
+  return { flags, shadow, send, why: () => flags.map((f) => f.why), wait: (ms) => { now += ms; } };
+}
+
+test('exempt: a client calling every batch free is held to a speed', () => {
+  const { why, send } = seated();
+  for (let b = 1; b <= 40; b++) send({ p: [-(b * 0.5), 0, -5], free: true });
+  assert.ok(why().every((w) => w === 'free') && why().length > 0, `10 m/s is under the ceiling of ${FREE_M_PER_S} only once in a while: ${why()}`);
+});
+
+test('exempt: free movement at an honest ride stands, and past the ceiling is flagged', () => {
+  const honest = seated();
+  for (let b = 1; b <= 100; b++) honest.send({ p: [-15 + b * 0.25, 0, -5].map((v, i) => (i === 0 ? Math.min(v, 2) : v)), free: true });
+  assert.ok(!honest.why().includes('wall'));
+  const slow = seated();
+  for (let b = 1; b <= 100; b++) slow.send({ p: [-10 + b * 0.1, 0, 0], free: true });
+  assert.deepEqual(slow.why().filter((w) => w !== 'free'), []);
+  assert.ok(slow.why().length <= 1, 'the opening step from the anchor is all that may count');
+  const fast = seated();
+  for (let b = 1; b <= 40; b++) fast.send({ p: [-(b * 2) % 18, 0, (b * 2) % 18], free: true });
+  assert.ok(fast.why().includes('free'));
+});
+
+test('exempt: free and anchored movement cannot pass a wall', () => {
+  const free = seated();
+  free.send({ p: [2, 0, 0], free: true });
+  free.send({ p: [4, 0, 0], free: true });
+  assert.deepEqual(free.why(), ['wall']);
+  const anchored = seated();
+  anchored.send({ p: [2, 0, 0], anchor: true });
+  anchored.send({ p: [3.5, 0, 0], anchor: true });
+  assert.deepEqual(anchored.why(), ['wall'], 'a short placement through a wall');
+});
+
+test('exempt: long jumps spend a bank that refills slowly; a teleport or a load stands, a stream of them does not', () => {
+  const { why, send, wait } = seated();
+  for (let b = 1; b <= JUMP_BANK; b++) send({ p: [b % 2 ? 15 : -15, 0, 0], anchor: true });
+  assert.deepEqual(why(), [], 'the bank covers a few');
+  send({ p: [15, 0, 5], anchor: true });
+  assert.deepEqual(why(), ['jump']);
+  wait(JUMP_REFILL_MS + 100);
+  send({ p: [-15, 0, 0], anchor: true });
+  assert.deepEqual(why(), ['jump'], 'a refilled jump stands');
+});
+
+test('exempt: short anchors on every batch are held to the free ceiling', () => {
+  const { why, send } = seated();
+  for (let b = 1; b <= 40; b++) send({ p: [-(b * 1.9) % 19, 0, (b * 1.9) % 19], anchor: true });
+  assert.ok(why().includes('free'), `${why()}`);
+});
+
+test('exempt: a body placed far outside the room is flagged, once as it leaves', () => {
+  const { why, send } = seated();
+  send({ p: [20 + OUTSIDE_M + 5, 0, 0], anchor: true });
+  send({ p: [20 + OUTSIDE_M + 6, 0, 0], anchor: true });
+  assert.deepEqual(why(), ['outside']);
+  const first = seated();
+  assert.deepEqual(first.why(), []);
+  const lost = new MovementShadow({ level: { collider: room() }, stats: STATS, report: (f) => assert.equal(f.why, 'outside') });
+  lost.push(readInputBatch({ f: [], p: [1000, 0, 0], anchor: true }));
+  lost.step(50);
+  assert.equal(lost.flags, 1, 'its first position too');
+});
+
+/** A client body with a cheat on top of honest frames, for `seconds`, in a room of its own. */
+function fly(cheat, { seconds = 5, level = { collider: room() }, input = WALK } = {}) {
+  const client = new PlayerMotor(level.collider, STATS);
+  client.spawn(0, 0, 0);
+  for (let i = 0; i < 30; i++) client.update(1 / 60, { forward: 0, strafe: 0 }, 0);
+  const flags = [];
+  const shadow = new MovementShadow({ level, stats: STATS, report: (f) => flags.push(f.why) });
+  let now = 0;
+  shadow.push(readInputBatch({ f: [], p: [...client.pos], anchor: true }));
+  shadow.step((now += 50));
+  for (let b = 0; b < seconds * 20; b++) {
+    const f = [];
+    for (let i = 0; i < 3; i++) {
+      const inp = typeof input === 'function' ? input(b, i) : input;
+      client.update(1 / 60, inp, 0);
+      f.push(encodeFrame(1 / 60, inp, 0, 0));
+    }
+    cheat(client, b, now);
+    shadow.push(readInputBatch({ f, p: [...client.pos] }));
+    shadow.step((now += 50));
+  }
+  return { flags, shadow, client };
+}
+
+test('exempt: height counts - a body rising with no cause, or hanging in the air, is flagged', () => {
+  const rising = fly((c) => { c.pos[1] += 0.2; }, { input: { forward: 0, strafe: 0 } });
+  assert.ok(rising.flags.includes('up'), `${rising.flags}`);
+  let at = null;
+  const hanging = fly((c) => { at ??= c.pos[1] + 3; c.pos[1] = at; c.velY = 0; c.grounded = false; }, { input: { forward: 0, strafe: 0 } });
+  assert.ok(hanging.flags.includes('up'), `${hanging.flags}`);
+});
+
+test('exempt: a jump is honest, and a body lifted by a placement has its grace', () => {
+  const jumping = fly(() => {}, { seconds: 10, input: (b, i) => ({ forward: 0.5, strafe: 0, jump: b % 30 === 0 && i === 0 }) });
+  assert.deepEqual(jumping.flags, []);
+  assert.ok(jumping.shadow.judged > 150);
+  const { why, send, wait } = seated();
+  send({ p: [0, 3, 0], anchor: true });
+  send({ p: [0, 3.2, 0] });
+  send({ p: [0, 3.4, 0] });
+  send({ p: [0, 3.6, 0] });
+  assert.ok(!why().includes('up'), 'launched: the server does not know the speed it was launched at');
+  wait(AIR_GRACE_MS);
+  for (let b = 1; b <= 10; b++) send({ p: [0, 3.6 + b * 0.2, 0] });
+  assert.ok(why().includes('up'), 'and the grace ends');
+});
+
+test('exempt: on a home\'s loose floor a body may stand on a piece the server lacks, and may not rise on nothing', () => {
+  assert.equal(aboveBy([0, 1, 0], [0, 0.9, 0], [0, 1, 0], true), 0, 'still, where the server fell away');
+  assert.ok(aboveBy([0, 1, 0], [0, 1, 0], [0, 1.5, 0], true) > 0.4);
+  assert.ok(aboveBy([0, 1, 0], [0, 0.5, 0], [0, 1, 0], false) > 0.4, 'a fixed floor: the server falling is the signal');
+});
+
+/** Three doors in a chain and a far one, as the gate reads them. */
+function doors() {
+  const box = (x) => ({ min: [x - 1, 0, -1], max: [x + 1, 3, 1] });
+  const near = { key: 'near', state: 'start', aabb: box(1), currentLockValue: 0 };
+  const chained = { key: 'chained', state: 'start', aabb: box(100), currentLockValue: 0 };
+  const far = { key: 'far', state: 'start', aabb: box(200), currentLockValue: 5 };
+  const noBox = { key: 'noBox', state: 'start', matrix: new Array(16).fill(0), currentLockValue: 0 };
+  const objects = new Map([near, chained, far, noBox].map((o) => [o.key, o]));
+  return { objects, nextOf: (o) => (o === near ? chained : null), applied: [], applyRemote(a) { this.applied.push(...a); } };
+}
+const rec = (key, state, more = {}) => ({ key, state, t: state === 'forward' ? 0 : 1, ...more });
+
+test('exempt: a seat opens only what its body reaches, and what that opened sets off', () => {
+  const actions = doors();
+  const gate = new ActGate(actions);
+  const at = [0, 1, 0];
+  const heard = (r, nowMs = 0) => gate.admit([r], { at, sole: false, nowMs });
+  assert.equal(heard(rec('far', 'forward')).refused.length, 1, 'too far');
+  assert.equal(heard(rec('chained', 'forward')).refused.length, 1, 'not set off yet');
+  assert.equal(heard(rec('near', 'forward')).admitted.length, 1);
+  assert.equal(heard(rec('chained', 'forward'), ACT_CHAIN_MS - 1).admitted.length, 1, 'down the chain of what it opened');
+  assert.equal(heard(rec('chained', 'forward'), ACT_CHAIN_MS + 1).refused.length, 1, 'a chain goes cold');
+  assert.equal(heard(rec('far', 'start', { lock: 0 })).refused.length, 1, 'a far lock is not taken off');
+  assert.equal(heard(rec('far', 'start', { lock: 9 })).admitted.length, 1, 'locking takes nothing from anyone');
+  actions.objects.get('far').state = 'end';
+  assert.equal(heard(rec('far', 'reverse')).admitted.length, 1, 'a far platform returns by itself');
+  assert.equal(heard(rec('ghost', 'forward')).admitted.length, 0, 'no such object');
+  assert.ok(metresOk(gate, at));
+});
+const metresOk = (gate, at) => gate.admit([rec('noBox', 'forward')], { at: [at[0] + ACT_REACH_M + 1, 0, 0], sole: false, nowMs: 0 }).refused[0].metres > ACT_REACH_M;
+
+test('exempt: the state a seat joins with stands only in a room it has alone', () => {
+  const actions = doors();
+  const gate = new ActGate(actions);
+  const all = [rec('far', 'end'), rec('near', 'end')];
+  assert.deepEqual(gate.admit(all, { at: null, sole: true, nowMs: 0 }).admitted, all);
+  assert.deepEqual(gate.admit(all, { at: null, sole: false, nowMs: 0 }), { admitted: [], refused: [] });
+});
+
+test('exempt: a shadow flags a door opened from afar and leaves it shut', () => {
+  const actions = doors();
+  const { why, shadow } = seated({ collider: room(), actions });
+  shadow.act([rec('far', 'forward')], true);
+  assert.deepEqual(why(), ['act']);
+  assert.deepEqual(actions.applied, []);
+  shadow.act([rec('near', 'forward')], false);
+  assert.deepEqual(actions.applied.map((r) => r.key), ['near']);
+});
+
+async function keys() {
+  const kp = await subtle.generateKey({ name: 'Ed25519' }, true, ['sign', 'verify']);
+  const raw = Buffer.from(new Uint8Array(await subtle.exportKey('raw', kp.publicKey))).toString('base64url');
+  return { privateKey: kp.privateKey, publicKey: await importPublicKeyB64(raw, { subtle }) };
+}
+
+test('exempt: a room with no walls is no room to stand in, and the client does not ask again', async (t) => {
+  const { privateKey, publicKey } = await keys();
+  const gs = await createGameServer({ port: 0, publicKey, placeOf: () => null, log: () => {} });
+  t.after(() => gs.close());
+  const tok = await mintToken({ s: 'acct-one', n: 'Tester', k: 'linked' }, privateKey, { subtle, nowS: Math.floor(Date.now() / 1000) });
+  // Past the Bay: a map id MAPS.BSA does not hold.
+  const room = 'dungeon:m999999';
+  const code = await new Promise((resolve) => {
+    const ws = new WebSocket(`ws://localhost:${gs.port}/play`);
+    ws.on('open', () => ws.send(JSON.stringify({ t: 'hello', tok, room })));
+    ws.on('close', (c) => resolve(c));
+  });
+  assert.equal(code, CLOSE_NO_WALLS);
+  assert.equal(gs.rooms.get(room).players.size, 0);
+
+  let made = 0;
+  const lines = [];
+  class Sock {
+    constructor() {
+      made++;
+      Sock.last = this;
+    }
+    send() {}
+    close() {}
+  }
+  let clock = 0;
+  const motor = new PlayerMotor(new (colliderOfPlace({ v: 1, room, buckets: [] }).constructor)(() => -Infinity), STATS);
+  motor.spawn(0, 0, 0);
+  const session = { room, mintToken: async () => 'tok' };
+  createGsShadowHost(motor, () => session, null, { url: 'ws://gs:1', WebSocketImpl: Sock, now: () => clock, log: (l) => lines.push(l) });
+  motor.update(1 / 60, WALK, 0);
+  await new Promise((r) => setImmediate(r));
+  Sock.last.onclose({ code: CLOSE_NO_WALLS });
+  clock = 100_000;
+  motor.update(1 / 60, WALK, 0);
+  await new Promise((r) => setImmediate(r));
+  assert.equal(made, 1);
+  assert.match(lines.at(-1), /no walls .*gs_place/);
+});
+
+test('exempt: a buff past the stats the server runs on goes as unmodelled movement, and the welcome says those stats', async (t) => {
+  const motor = new PlayerMotor(room(), { speed: 80, running: 30, swimming: 30 });
+  assert.equal(unmodelled(motor, { speed: 80, running: 30, swimming: 30 }), false);
+  assert.equal(unmodelled(motor, { speed: 60, running: 30, swimming: 30 }), true);
+  assert.equal(unmodelled(motor, { speed: 90, running: 40, swimming: 40 }), false, 'slower than it may be is plain walking');
+  const { privateKey, publicKey } = await keys();
+  const gs = await createGameServer({ port: 0, publicKey, placeOf: () => ({ collider: room() }), seatOf: async () => ({ record: { speed: 60, running: 30, swimming: 30 }, hidden: null }), log: () => {} });
+  t.after(() => gs.close());
+  const tok = await mintToken({ s: 'acct-one', n: 'Tester', k: 'linked' }, privateKey, { subtle, nowS: Math.floor(Date.now() / 1000) });
+  const welcome = await new Promise((resolve) => {
+    const ws = new WebSocket(`ws://localhost:${gs.port}/play`);
+    ws.on('open', () => ws.send(JSON.stringify({ t: 'hello', tok, room: 'dungeon:m1', stats: { speed: 200, running: 30, swimming: 30 } })));
+    ws.on('message', (d) => { resolve(JSON.parse(String(d))); ws.close(); });
+  });
+  assert.equal(welcome.stats.speed, 65, 'the record and its allowance');
+});
+
+test('exempt: honest roaming and jumping through a real dungeon raises no flag', { skip }, () => {
+  const files = loadGameFiles(ARENA2);
+  for (const key of ['dungeon:m131233', 'dungeon:m9570447']) {
+    const level = dungeonLevel(files, key);
+    const start = level.dungeon.startMarker;
+    const body = new PlayerMotor(level.collider, STATS);
+    body.spawn(start.x, start.y, start.z);
+    for (let i = 0; i < 60; i++) body.update(1 / 60, { forward: 0, strafe: 0 }, 0);
+    const why = [];
+    const shadow = new MovementShadow({ level, stats: STATS, report: (f) => why.push(`${f.why} ${f.metres}`) });
+    let now = 0;
+    shadow.push(readInputBatch({ f: [], p: [...body.pos], anchor: true }));
+    shadow.step((now += 50));
+    for (let b = 0; b < 800; b++) {
+      const yaw = Math.floor(b / 25) * 2.399;
+      const f = [];
+      for (let i = 0; i < 3; i++) {
+        const input = { forward: 1, strafe: 0, run: b % 50 < 25, jump: b % 16 === 0 && i === 0 };
+        body.update(1 / 60, input, yaw);
+        f.push(encodeFrame(1 / 60, input, yaw, 0));
+      }
+      shadow.push(readInputBatch({ f, p: [...body.pos] }));
+      shadow.step((now += 50));
+    }
+    assert.deepEqual(why, [], key);
+    assert.ok(shadow.judged > 700, `${key}: judged ${shadow.judged}`);
+  }
+});
+
+assert.ok(EAST);

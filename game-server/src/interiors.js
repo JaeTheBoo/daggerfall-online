@@ -141,8 +141,8 @@ async function quietly(fn) {
  * A building room's level: its walls in a collider and its doors in an ActionSystem, keyed as the
  * client's. Null when the key names no Bay building this server can build. A house stands with its
  * furniture as every client builds it, each piece its own bucket. `standHidden(list)` takes out what
- * the home's owner took out, as the account service lists it. Without a list, `homeOpened()` takes
- * out every piece and inner door an owner may take out, once a client says the house is a home.
+ * the home's owner took out, as the account service lists it, and nothing else ever does. A home's
+ * placed pieces are not here, so its floor is `looseFloor`: a client may stand on one of them.
  */
 export function interiorLevel(files, roomKey, root, deps = (files.models ??= modelSource(files.arch))) {
   const parts = interiorKeyParts(roomKey);
@@ -163,19 +163,10 @@ async function buildRoom(roomKey, parts, files, deps) {
   const type = block.rmbBlock.fldHeader.buildingDataList[parts.record]?.buildingType ?? -1;
   const home = isResidence(type);
   const ctx = await buildInteriorContext(deps, block, block.index, parts.record, 0, 0, turn, { placeCardTable: isTavern(type), baseEditable: home });
-  let listed = false;
-  const standHidden = (list) => {
-    if (!ctx.base) return;
-    listed = true;
-    standRoomHidden(ctx.base, list);
-  };
-  const homeOpened = () => {
-    if (listed || !ctx.base) return;
-    standRoomHidden(ctx.base, [...ctx.base.list().map((p) => p.key), ...(ctx.base.roomDoors?.list() ?? []).map((d) => d.key)]);
-  };
+  const standHidden = (list) => standRoomHidden(ctx.base, list);
   return {
-    homeOpened,
     standHidden,
+    looseFloor: !!ctx.base,
     roomKey,
     collider: ctx.collider,
     actions: ctx.actions,

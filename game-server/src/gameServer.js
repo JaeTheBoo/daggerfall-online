@@ -10,7 +10,7 @@ import { pathToFileURL } from 'node:url';
 import { WebSocketServer } from 'ws';
 import { verifyToken, importPublicKeyB64, MAX_TTL_S } from '../../src/net/identityToken.js';
 import { SIM_TICK_HZ } from '../../src/sim/index.js';
-import { readInputBatch, readStats, ACT_RECORDS_MAX } from '../../src/net/gsWire.js';
+import { readInputBatch, readStats, ACT_RECORDS_MAX, CLOSE_NO_WALLS } from '../../src/net/gsWire.js';
 import { RoomTable, roomAccepted } from './rooms.js';
 import { startTicking, percentile } from './tick.js';
 import { loadPlace, PLACES_DIR } from './places.js';
@@ -66,7 +66,7 @@ export async function createGameServer({ port = DEFAULT_PORT, publicKey, nowMs =
         if (!player) return;
         if (m.t === 'act') {
           if (!Array.isArray(m.a) || m.a.length > ACT_RECORDS_MAX) return close(CLOSE_BAD_FRAME, 'bad act');
-          rooms.get(roomKey)?.level?.actions?.applyRemote(m.a);
+          player.shadow?.act(m.a, rooms.get(roomKey)?.players.size === 1);
           return;
         }
         if (m.t !== 'in') return;
@@ -88,6 +88,12 @@ export async function createGameServer({ port = DEFAULT_PORT, publicKey, nowMs =
       const home = homeOf(roomKey);
       const [, read] = await Promise.all([room.ready, seatOf ? seatOf(m.tok, r.claims.rc === 1 ? r.claims.ci : null, home) : null]);
       if (ws.readyState !== ws.OPEN) return;
+      // A room with no walls checks nothing, so it is no room to stand in.
+      if (!room.level) {
+        rooms.leave(roomKey, seat, clock());
+        player = null;
+        return close(CLOSE_NO_WALLS, 'no walls for this room');
+      }
       if (read?.hidden && home) room.level?.standHidden?.(read.hidden);
       const { stats, over } = boundStats(readStats(m.stats), read?.record ?? null);
       if (over.length) log(`stats: ${seat.name} claimed past the record: ${over.join(', ')}`);
@@ -97,7 +103,7 @@ export async function createGameServer({ port = DEFAULT_PORT, publicKey, nowMs =
       };
       seat.shadow = new MovementShadow({ level: room.level, stats, report });
       const level = room.level;
-      seat.send({ t: 'welcome', room: roomKey, hz: SIM_TICK_HZ, tick: room.tick, walls: !!level, built: !!(level?.dungeon || level?.interior) });
+      seat.send({ t: 'welcome', room: roomKey, hz: SIM_TICK_HZ, tick: room.tick, built: !!(level?.dungeon || level?.interior), stats });
     });
 
     ws.on('close', () => {

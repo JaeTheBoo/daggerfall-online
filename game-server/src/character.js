@@ -1,7 +1,8 @@
 // A realm character as the server reads it: the record the account service holds, restored into
 // an entity of its own and folded as the client folds it, so the motor's stats are the record's
-// and not the client's word. A client may claim a little more than its record (a skill raised or
-// a potion drunk since its last save), up to CLAIM_ALLOWANCE; a claim past that is held to it.
+// and not the client's word. A client may claim a little more than its record (a skill raised since
+// its last save), up to CLAIM_ALLOWANCE; a claim past that is held to it. The welcome says what the
+// body runs on, so a buff past it goes as movement the server does not replay.
 import { playerEntity } from '../../src/characters/playerEntity.js';
 import { restorePlayer } from '../../src/systems/save/save.js';
 import { computeEnchantmentMods } from '../../src/systems/enchantments.js';
@@ -14,7 +15,7 @@ let folds = null;
 const foldsLoaded = () => (folds ??= Promise.all(FOLDS.map((m) => import(`../../src/systems/${m}.js`))));
 
 /** How far past its record a client's claim may go before it is held there. */
-export const CLAIM_ALLOWANCE = Object.freeze({ speed: 25, running: 10, swimming: 10 });
+export const CLAIM_ALLOWANCE = Object.freeze({ speed: 5, running: 5, swimming: 5 });
 const RECORDS_KEPT = 256;
 /** A hello waits this long for the account service, then joins on the client's stats. */
 const SEAT_WAIT_MS = 3000;

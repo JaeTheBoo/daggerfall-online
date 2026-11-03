@@ -2,13 +2,15 @@
 // compares where that puts them with where their client says they are. The client still moves
 // itself; this only reports. A batch starts from the last position the server accepted, so a
 // small difference never builds up. The server may have less in a room than the client (a
-// house's furniture), so two signals count, and neither fires on a path that only went another
-// way: a client that covered more ground than the server's body could, and a client whose
-// straight way between two batches passed through one of the server's fixed walls.
+// house's furniture), so a path that only went another way counts for nothing: a client must
+// cover more ground than the server's body could, rise above it, or pass through a fixed wall.
+// A batch the client calls free or anchored cannot be replayed, so it is held to a speed no
+// honest body passes, to the walls, and to a few long jumps. That word is never an exemption.
 import { PlayerMotor } from '../../src/player/motor.js';
 import { inputOf } from '../../src/net/gsWire.js';
+import { ActGate } from './acts.js';
 
-/** Metres ahead, summed over AHEAD_WINDOW_MS, that flag a player. */
+/** Metres ahead, or above, summed over AHEAD_WINDOW_MS, that flag a player. */
 export const AHEAD_FLAG_M = 0.5;
 export const AHEAD_WINDOW_MS = 1000;
 /** Seconds of frames a client may claim before its clock has passed them, and the most it may bank. */
@@ -20,12 +22,24 @@ export const QUEUE_MAX = 40;
 export const MOVER_NEAR_M = 2;
 /** Ground a batch may cover past the server's before it counts: the two motors' rounding. */
 export const AHEAD_SLACK_M = 0.01;
+/** Height a batch may gain past the server's before it counts: a step taken a frame apart. */
+export const ABOVE_SLACK_M = 0.05;
 /** The wall test's line runs this far up the body from the feet. */
 export const CHEST = 0.75;
 /** How far short of the client's position a wall must be to count as passed through. */
 export const WALL_EPSILON_M = 0.02;
 /** How far a building's turn as the client stood it may differ from the server's, per term. */
 export const TURN_EPSILON = 1e-3;
+/** Metres a second, over AHEAD_WINDOW_MS, that free and anchored batches may cover: past a full-speed, full-skill ride. */
+export const FREE_M_PER_S = 25;
+/** An anchor further than this is a jump. Long jumps are banked, a teleport's or a load's. */
+export const JUMP_M = 2;
+export const JUMP_BANK = 4;
+export const JUMP_REFILL_MS = 15_000;
+/** Height is not judged this long after a free or anchored batch: the server does not know the speed it left the body with. */
+export const AIR_GRACE_MS = 2000;
+/** How far outside everything solid in the room a body may be placed. */
+export const OUTSIDE_M = 10;
 /** How far under the surface the capsule's middle must be to swim: 50 classic units less 0.95 m, as the host has it. */
 const SWIM_DEPTH = 50 * 0.025 - 0.95;
 
@@ -38,6 +52,14 @@ export const sameTurn = (a, b) => Array.isArray(a) && Array.isArray(b) && a.leng
 export function aheadBy(s0, s1, c1) {
   const flat = (p) => Math.hypot(p[0] - s0[0], p[2] - s0[2]);
   return Math.max(0, flat(c1) - flat(s1) - AHEAD_SLACK_M);
+}
+
+/**
+ * How far the client's `c1` stands above the server's `s1`. On a `loose` floor the client may stand
+ * on something the server lacks, so only a rise from `s0` counts.
+ */
+export function aboveBy(s0, s1, c1, loose = false) {
+  return Math.max(0, c1[1] - (loose ? Math.max(s0[1], s1[1]) : s1[1]) - ABOVE_SLACK_M);
 }
 
 function place(motor, p) {
@@ -53,24 +75,30 @@ export class MovementShadow {
     this.level = level;
     this.motor = level ? new PlayerMotor(level.collider, stats) : null;
     this.report = report;
+    this.gate = level?.actions ? new ActGate(level.actions) : null;
     this.queue = [];
     this.anchored = false;
     this.bank = TIME_SLACK_S;
     this.lastMs = null;
-    this.recent = [];
+    this.nowMs = 0;
+    this.recent = new Map();
     this.shortS = 0;
     this.flags = 0;
-    /** A building's room is judged only while the client says it stands the building as the server does. */
-    this.turnOk = !level?.interior;
-    /** Batches replayed and judged, and batches that only re-anchored. */
+    this.turnOk = true;
+    this.jumps = JUMP_BANK;
+    this.jumpAt = null;
+    this.airUntil = 0;
+    this.out = false;
+    /** Batches replayed and judged, batches the client called free, and batches that were placed. */
     this.judged = 0;
+    this.free = 0;
     this.anchors = 0;
   }
 
   /** One line on how the seat was watched, for the log when it leaves. */
   summary() {
     const turn = this.level?.interior ? (this.turnOk ? ', building stood alike' : ', building stood otherwise') : '';
-    return `${this.judged} batches judged, ${this.anchors} anchored, ${this.flags} flags${turn}`;
+    return `${this.judged} batches judged, ${this.free} free, ${this.anchors} anchored, ${this.flags} flags${turn}`;
   }
 
   push(batch) {
@@ -78,9 +106,17 @@ export class MovementShadow {
     if (this.queue.length > QUEUE_MAX) this.queue.shift();
   }
 
+  /** Door and platform records this seat sent: `sole` when no other seat shares the room. */
+  act(records, sole) {
+    if (!this.gate) return;
+    const { admitted, refused } = this.gate.admit(records, { at: this.anchored ? this.motor.pos : null, sole, nowMs: this.nowMs });
+    this.level.actions.applyRemote(admitted);
+    for (const r of refused) this._flag('act', r.metres, [...this.motor.pos]);
+  }
+
   step(nowMs) {
     if (this.lastMs !== null) this.bank = Math.min(TIME_BANK_MAX_S, this.bank + (nowMs - this.lastMs) / 1000);
-    this.lastMs = nowMs;
+    this.lastMs = this.nowMs = nowMs;
     const batches = this.queue;
     this.queue = [];
     for (const b of batches) this._batch(b, nowMs);
@@ -96,13 +132,14 @@ export class MovementShadow {
   _batch(b, nowMs) {
     const m = this.motor;
     if (!m) return;
-    if (b.anchor && this.level.interior) this.turnOk = sameTurn(b.turn, this.level.interior.turn);
-    if (b.anchor && b.home) this.level.homeOpened?.();
-    if (!this.anchored || b.free || b.anchor || !this.turnOk) {
+    if (b.anchor && this.level.interior) this._turn(b.turn, b.pos);
+    if (!this.anchored || b.free || b.anchor) {
       for (const f of b.frames) this._spend(f[0]);
+      if (this.anchored) this._placed(b, nowMs);
+      this._inside(b.pos);
       place(m, b.pos);
       this.anchored = true;
-      this.anchors++;
+      this.airUntil = nowMs + AIR_GRACE_MS;
       return;
     }
     const s0 = m.pos.slice();
@@ -114,9 +151,61 @@ export class MovementShadow {
     if (!this._nearMover([s0, b.pos])) {
       this.judged++;
       if (this._throughWall(s0, b.pos)) this._flag('wall', dist(s0, b.pos), b.pos);
-      else this._note(aheadBy(s0, m.pos, b.pos), nowMs, b.pos);
+      else {
+        this._note('ahead', aheadBy(s0, m.pos, b.pos), AHEAD_FLAG_M, nowMs, b.pos);
+        if (nowMs >= this.airUntil) this._note('up', aboveBy(s0, m.pos, b.pos, !!this.level.looseFloor), AHEAD_FLAG_M, nowMs, b.pos);
+      }
     }
     place(m, b.pos);
+  }
+
+  /** A batch the server cannot replay: a long jump spends the bank, and anything shorter is held to the speed and the walls. */
+  _placed(b, nowMs) {
+    const from = this.motor.pos;
+    const moved = dist(from, b.pos);
+    if (b.anchor) this.anchors++;
+    else this.free++;
+    if (b.anchor && moved > JUMP_M) return this._jump(moved, nowMs, b.pos);
+    if (this._nearMover([from, b.pos])) return undefined;
+    if (this._throughWall(from, b.pos)) return this._flag('wall', moved, b.pos);
+    return this._note('free', moved, FREE_M_PER_S * (AHEAD_WINDOW_MS / 1000), nowMs, b.pos);
+  }
+
+  _jump(metres, nowMs, at) {
+    if (this.jumpAt !== null) {
+      const earned = Math.floor((nowMs - this.jumpAt) / JUMP_REFILL_MS);
+      this.jumps = Math.min(JUMP_BANK, this.jumps + earned);
+      this.jumpAt += earned * JUMP_REFILL_MS;
+    }
+    this.jumpAt ??= nowMs;
+    if (this.jumps > 0) this.jumps--;
+    else this._flag('jump', metres, at);
+  }
+
+  /** Flags a client that says it stands a building otherwise, when it starts to. It is judged all the same. */
+  _turn(turn, at) {
+    const ok = sameTurn(turn, this.level.interior.turn);
+    if (!ok && this.turnOk) this._flag('turn', 0, at);
+    this.turnOk = ok;
+  }
+
+  /** Flags a body placed outside everything solid in the room, when it leaves. */
+  _inside(at) {
+    if (!this.box) {
+      const min = [Infinity, Infinity, Infinity];
+      const max = [-Infinity, -Infinity, -Infinity];
+      for (const b of this.level.collider.bucketBoxes()) {
+        for (let k = 0; k < 3; k++) {
+          min[k] = Math.min(min[k], b.min[k]);
+          max[k] = Math.max(max[k], b.max[k]);
+        }
+      }
+      this.box = { min, max };
+    }
+    const { min, max } = this.box;
+    const out = min[0] <= max[0] && [0, 1, 2].some((k) => at[k] < min[k] - OUTSIDE_M || at[k] > max[k] + OUTSIDE_M);
+    if (out && !this.out) this._flag('outside', 0, at);
+    this.out = out;
   }
 
   /**
@@ -156,13 +245,16 @@ export class MovementShadow {
     return hit < len - WALL_EPSILON_M;
   }
 
-  _note(ahead, nowMs, at) {
-    while (this.recent.length && nowMs - this.recent[0][0] > AHEAD_WINDOW_MS) this.recent.shift();
-    if (ahead > 0) this.recent.push([nowMs, ahead]);
-    const sum = this.recent.reduce((s, r) => s + r[1], 0);
-    if (sum <= AHEAD_FLAG_M) return;
-    this._flag('ahead', sum, at);
-    this.recent = [];
+  /** Adds `amount` to the window of `why`, and flags when the window's sum passes `limit`. */
+  _note(why, amount, limit, nowMs, at) {
+    const recent = this.recent.get(why) ?? [];
+    this.recent.set(why, recent);
+    while (recent.length && nowMs - recent[0][0] > AHEAD_WINDOW_MS) recent.shift();
+    if (amount > 0) recent.push([nowMs, amount]);
+    const sum = recent.reduce((s, r) => s + r[1], 0);
+    if (sum <= limit) return;
+    this._flag(why, sum, at);
+    recent.length = 0;
   }
 
   _flag(why, metres, at) {

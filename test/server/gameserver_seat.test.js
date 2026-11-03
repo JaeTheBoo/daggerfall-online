@@ -11,6 +11,7 @@ import { SKILLS } from '../../src/systems/skills.js';
 import { mintToken, importPublicKeyB64 } from '../../src/net/identityToken.js';
 import { recordStats, boundStats, createSeatSource, CLAIM_ALLOWANCE } from '../../game-server/src/character.js';
 import { createGameServer } from '../../game-server/src/gameServer.js';
+import { Collider } from '../../src/player/collider.js';
 
 const { subtle } = globalThis.crypto;
 const HOME = { mapId: 7, buildingKey: 300 };
@@ -95,7 +96,7 @@ test('seat: the game server reads a record once a save number and bounds the hel
 
   const publicKey = await importPublicKeyB64(S.env.IDENTITY_PUBLIC_KEY, { subtle });
   const logs = [];
-  const gs = await createGameServer({ port: 0, publicKey, seatOf, log: (l) => logs.push(l) });
+  const gs = await createGameServer({ port: 0, publicKey, placeOf: () => ({ collider: new Collider(() => -Infinity) }), seatOf, log: (l) => logs.push(l) });
   t.after(() => gs.close());
   const welcome = await new Promise((resolve) => {
     const ws = new WebSocket(`ws://localhost:${gs.port}/play`);

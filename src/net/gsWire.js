@@ -11,6 +11,8 @@ export const IN_DT_MAX = 0.25;
 export const COORD_MAX = 1e7;
 /** The most door and platform records one `act` frame carries; the server checks each one itself. */
 export const ACT_RECORDS_MAX = 64;
+/** The close a client gets for a room the server has no walls for: it does not ask again. */
+export const CLOSE_NO_WALLS = 4004;
 
 const BITS = Object.freeze(['run', 'autoRun', 'back', 'sneak', 'jump', 'up', 'down', 'crouch']);
 
@@ -37,11 +39,10 @@ const finite = (/** @type {unknown} */ value) => typeof value === 'number' && Nu
 const clamp = (/** @type {number} */ value, /** @type {number} */ lo, /** @type {number} */ hi) => Math.min(hi, Math.max(lo, value));
 
 /**
- * @typedef {{ frames: number[][], pos: number[], water: number|null, free: boolean, anchor: boolean, turn: number[]|null, home: boolean }} InputBatch
+ * @typedef {{ frames: number[][], pos: number[], water: number|null, free: boolean, anchor: boolean, turn: number[]|null }} InputBatch
  * `free`: the client moved in a way the server does not model yet (climbing, flying, riding, a speed mod).
  * `anchor`: the client was placed (a spawn, a teleport, a platform's carry) during the batch.
  * `turn`: on an anchoring batch in a building, how the client stands it ([m0, m2, m8, m10]), for the server to check.
- * `home`: on an anchoring batch, the building is a home, whose owner may take its furniture out.
  */
 
 /** An `in` frame's batch, or null for anything malformed. @returns {InputBatch|null} */
@@ -57,7 +58,7 @@ export function readInputBatch(/** @type {any} */ frame) {
     frames.push([Math.min(dt, IN_DT_MAX), yaw, pitch, clamp(forward, -1, 1), clamp(strafe, -1, 1), bits]);
   }
   if (frame.o != null && !(Array.isArray(frame.o) && frame.o.length === 4 && frame.o.every((v) => finite(v) && Math.abs(v) <= 1.001))) return null;
-  return { frames, pos: frame.p.slice(), water: frame.w ?? null, free: !!frame.free, anchor: !!frame.anchor, turn: frame.o ?? null, home: frame.h === true };
+  return { frames, pos: frame.p.slice(), water: frame.w ?? null, free: !!frame.free, anchor: !!frame.anchor, turn: frame.o ?? null };
 }
 
 /** Motor stats as a hello carries them, each held to a sane range. */

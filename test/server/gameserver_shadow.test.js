@@ -103,12 +103,12 @@ test('shadow: frames claiming more time than has passed are cut, and the client 
   assert.ok(flags.length >= 1);
 });
 
-test('shadow: a free or anchored batch only re-anchors', () => {
+test('shadow: a free or anchored batch within its limits moves the server to the client', () => {
   const collider = room();
   const flags = [];
   const shadow = new MovementShadow({ level: { collider }, stats: STATS, report: (f) => flags.push(f) });
   shadow.push(readInputBatch({ f: [], p: [0, 0, 0] }));
-  shadow.push(readInputBatch({ f: [encodeFrame(1 / 60, WALK, 0, 0)], p: [10, 0, 0], free: true }));
+  shadow.push(readInputBatch({ f: [encodeFrame(1 / 60, WALK, 0, 0)], p: [2, 0, 0], free: true }));
   shadow.push(readInputBatch({ f: [encodeFrame(1 / 60, WALK, 0, 0)], p: [-10, 0, 5], anchor: true }));
   shadow.step(50);
   assert.deepEqual(flags, []);
@@ -134,7 +134,7 @@ test('game server: a seat gets a shadow on the room walls, takes `in` batches, a
   const welcomed = new Promise((resolve) => ws.on('message', (d) => { frames.push(JSON.parse(String(d))); resolve(); }));
   ws.on('open', async () => ws.send(JSON.stringify({ t: 'hello', tok: await tokenFor(privateKey, 'acct-one'), room: DUNGEON, stats: STATS })));
   await welcomed;
-  assert.deepEqual([frames[0].t, frames[0].walls], ['welcome', true]);
+  assert.deepEqual([frames[0].t, frames[0].stats], ['welcome', STATS]);
   const seat = gs.rooms.get(DUNGEON).players.get('acct-one');
   ws.send(JSON.stringify({ t: 'in', f: [encodeFrame(1 / 60, WALK, 0, 0)], p: [0, 0, 0], w: null }));
   await new Promise((r) => setTimeout(r, 120));
@@ -208,9 +208,9 @@ test('client host: off without ?gs; with it, a hello per dungeon room, batches o
   const sock = FakeSocket.last;
   sock.onopen();
   assert.deepEqual([sock.sent[0].t, sock.sent[0].room, sock.sent[0].stats.speed], ['hello', DUNGEON, 50]);
-  sock.onmessage({ data: JSON.stringify({ t: 'welcome', walls: false }) });
+  sock.onmessage({ data: JSON.stringify({ t: 'welcome' }) });
   assert.match(lines[0], /\[gs\] on: .*ws:\/\/gs:8790\/play/, 'the flag says it took');
-  assert.match(lines.at(-1), /gs_place/);
+  assert.match(lines.at(-1), /shadowing dungeon:m123/);
   assert.deepEqual(sock.sent[1], { t: 'act', a: doors }, 'the level door state goes up on the welcome');
   session.sendAct({ k: 'loc', a: [{ key: 'act:0:7', state: 'reverse' }] });
   assert.equal(relayed.length, 1, 'the relay still hears the change');
@@ -245,7 +245,7 @@ test('client host: a building goes up in its own frame - the place of the door t
   await new Promise((r) => setImmediate(r));
   const sock = FakeSocket.last;
   sock.onopen();
-  sock.onmessage({ data: JSON.stringify({ t: 'welcome', walls: true }) });
+  sock.onmessage({ data: JSON.stringify({ t: 'welcome' }) });
   const ins = () => sock.sent.filter((f) => f.t === 'in');
   clock = 100;
   motor.update(1 / 60, WALK, 0);
@@ -255,7 +255,6 @@ test('client host: a building goes up in its own frame - the place of the door t
   for (const [k, at] of [100, 5, -40].entries()) assert.ok(Math.abs(first.p[k] - (motor._prevPos[k] - at)) < 0.5, `axis ${k} in the room's frame`);
   assert.deepEqual(first.o, turn, 'the anchoring batch says how the building stands');
   assert.equal(second.o, undefined, 'the rest do not');
-  assert.equal(first.h, undefined, 'a building that is no home says nothing of it');
   assert.equal(second.free, false, 'a plain walk is judged');
 });
 

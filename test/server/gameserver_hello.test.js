@@ -5,9 +5,11 @@ import { mintToken, importPublicKeyB64 } from '../../src/net/identityToken.js';
 import { createGameServer, CLOSE_BAD_HELLO, CLOSE_BAD_ROOM } from '../../game-server/src/gameServer.js';
 import { RoomTable, EMPTY_KEEP_MS, CLOSE_REPLACED } from '../../game-server/src/rooms.js';
 import { percentile } from '../../game-server/src/tick.js';
+import { Collider } from '../../src/player/collider.js';
 
 const { subtle } = globalThis.crypto;
 const DUNGEON = 'dungeon:m123';
+const walled = () => ({ collider: new Collider(() => -Infinity) });
 
 async function keys() {
   const kp = await subtle.generateKey({ name: 'Ed25519' }, true, ['sign', 'verify']);
@@ -32,7 +34,7 @@ const closed = (ws) => new Promise((resolve) => ws.on('close', (code) => resolve
 
 test('game server: a signed hello joins a dungeon room and is welcomed with the tick rate', async (t) => {
   const { privateKey, publicKey } = await keys();
-  const gs = await createGameServer({ port: 0, publicKey, log: () => {} });
+  const gs = await createGameServer({ port: 0, publicKey, placeOf: walled, log: () => {} });
   t.after(() => gs.close());
   const { ws, frame } = await hello(gs.port, { t: 'hello', tok: await tokenFor(privateKey, 'acct-one'), room: DUNGEON });
   assert.deepEqual([frame.t, frame.room, frame.hz], ['welcome', DUNGEON, 20]);
@@ -43,7 +45,7 @@ test('game server: a signed hello joins a dungeon room and is welcomed with the 
 test('game server: a forged token, a missing hello or a room it does not serve is closed', async (t) => {
   const { privateKey, publicKey } = await keys();
   const other = await keys();
-  const gs = await createGameServer({ port: 0, publicKey, log: () => {} });
+  const gs = await createGameServer({ port: 0, publicKey, placeOf: walled, log: () => {} });
   t.after(() => gs.close());
   const forged = await hello(gs.port, { t: 'hello', tok: await tokenFor(other.privateKey, 'acct-one'), room: DUNGEON });
   assert.equal(forged.code, CLOSE_BAD_HELLO);
@@ -56,7 +58,7 @@ test('game server: a forged token, a missing hello or a room it does not serve i
 
 test('game server: one seat an account in a room - joining again closes the older socket', async (t) => {
   const { privateKey, publicKey } = await keys();
-  const gs = await createGameServer({ port: 0, publicKey, log: () => {} });
+  const gs = await createGameServer({ port: 0, publicKey, placeOf: walled, log: () => {} });
   t.after(() => gs.close());
   const first = await hello(gs.port, { t: 'hello', tok: await tokenFor(privateKey, 'acct-one'), room: DUNGEON });
   const firstClosed = closed(first.ws);
