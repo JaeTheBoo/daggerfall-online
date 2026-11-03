@@ -46,13 +46,11 @@ function createLocalRooms({ placeOf, seatOf, log, clock, reportMs }) {
 }
 
 /**
- * Starts a game server; resolves once it listens. `port` 0 picks a free one. `nowMs` is the
- * token clock; `clock` is the tick's, which rooms and shadows are timed by. `seatOf` reads a
- * player's record and home (character.js createSeatSource); without it the hello's stats stand.
- * With `workers` above 0 the rooms live on that many room workers, each building its levels and
- * reading its seats from `setup` ({ arena2, places, accountUrl }) instead of `placeOf` and `seatOf`.
- * The tick's log line comes every `reportMs`, one a worker and one for this thread. `host` is the
- * address it listens on, every one when unset.
+ * Starts a game server on `host` (every address when unset); resolves once it listens. `port` 0
+ * picks a free one. `nowMs` is the token clock; `clock` the tick's. `seatOf` reads a player's record
+ * and home (character.js createSeatSource); without it the hello's stats stand. With `workers` above
+ * 0 that many room workers hold the rooms, each reading `setup` ({ arena2, places, accountUrl }) in
+ * place of `placeOf` and `seatOf`. The tick's log lines come every `reportMs`.
  */
 export async function createGameServer({ port = DEFAULT_PORT, host = undefined, publicKey, nowMs = Date.now, clock = () => performance.now(), placeOf = (key) => loadPlace(PLACES_DIR, key), seatOf = null, log = console.log, workers = 0, setup = {}, reportMs = REPORT_MS }) {
   const holder = workers > 0 ? createRoomPool({ count: workers, setup, log, reportMs }) : createLocalRooms({ placeOf, seatOf, log, clock, reportMs });

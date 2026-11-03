@@ -1,17 +1,11 @@
 #!/usr/bin/env node
-// The game server's bench: bots seated across rooms on a real game server, run once for each room
-// worker count asked, each bot walking its room as an honest client does - frames the client's own
-// PlayerMotor took, replayed from a recording. The server runs as its own process, as on the box,
-// and the bench reads its log lines: each worker's tick, how late its ticks began and how busy it
-// was, and the main thread's loop.
+// The game server's bench: bots seated on the real server, once for each room worker count asked,
+// each replaying frames the client's own PlayerMotor took walking its room. The server runs as its
+// own process, as on the box, and the bench reads its log lines. The rooms are real dungeons when
+// ARENA2_PATH is set, flat walled rooms from place files when not; a stub answers the seat reads.
 //
-//   node tools/gsBench.mjs                                    400 bots in 40 rooms, at 1 and 4 workers
-//   node tools/gsBench.mjs --bots 2000 --rooms 200 --workers 1,8,16,32 --seconds 40
-//   node tools/gsBench.mjs --json out.json                    every figure, for a machine
-//
-// With ARENA2_PATH set the rooms are real dungeons, which the server builds as it builds them for
-// players; without it they are flat walled rooms from place files. A stub answers the server's seat
-// reads, as the account service does for a character with no record.
+//   node tools/gsBench.mjs --bots 2000 --rooms 200 --workers 8,16,32 --seconds 25 --port 9100
+//   node tools/gsBench.mjs --help                                  every knob
 import { spawn } from 'node:child_process';
 import { createServer } from 'node:http';
 import { mkdtempSync, writeFileSync, rmSync, existsSync } from 'node:fs';
