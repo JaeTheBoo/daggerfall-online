@@ -291,9 +291,9 @@ test('a socket that drops is said hello on again inside the wait: the same check
   await ticks();
   assert.ok(home.held.linger > Date.now(), 'the home waits for the page');
   await clk.run(HOME_AGAIN_MS);
-  assert.equal(opened.length, 2);
   await until(() => helloed(opened[1]));
   await ticks();
+  assert.equal(opened.length, 2);
   assert.equal(home.held.linger, null);
   assert.equal(row(a.character).lease_epoch, epoch, 'no new checkout');
   assert.equal((await s.checkpoint(JSON.stringify(freshSave({ name: 'Aldric', goldPieces: 140 })))).ok, true);
@@ -375,9 +375,9 @@ test('an act whose page drops while the lease is out: the home takes it back whe
   release();
   await ticks();
   await clk.run(HOME_AGAIN_MS);
-  assert.equal(opened.length, 2);
-  await until(() => opened[1].done);
+  await until(() => opened[1]?.done === true);
   await ticks();
+  assert.equal(opened.length, 2);
   assert.deepEqual([opened[1].server.closed?.code, opened[1].server.closed?.why], [1013, 'lent'], 'no hello while the lease is out');
   skewBy(HOME_LEND_MS);
   await ring(home);
