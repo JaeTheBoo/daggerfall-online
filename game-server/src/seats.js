@@ -1,0 +1,81 @@
+// A seat: one player in one room, once the main thread believes its hello. The same code holds a
+// seat whether its room lives in the server's own process or on a room worker (roomWorker.js), so
+// a seat behaves alike in both. A seat reaches its socket only through `conn`: `send(frame)` takes
+// any frame, `close(code, why)` ends it, and `open()` says whether the socket still stands.
+import { SIM_TICK_HZ } from '../../src/sim/index.js';
+import { readInputBatch, readStats, ACT_RECORDS_MAX, CLOSE_NO_WALLS } from '../../src/net/gsWire.js';
+import { MovementShadow } from './shadow.js';
+import { interiorKeyParts } from './interiors.js';
+import { boundStats } from './character.js';
+
+export const CLOSE_BAD_HELLO = 4001;
+export const CLOSE_BAD_FRAME = 4002;
+
+/** The home a building room's key names, as the account service keys homes. */
+function homeOf(roomKey) {
+  const parts = interiorKeyParts(roomKey);
+  return parts && { mapId: parts.mapId, buildingKey: (parts.x << 16) | (parts.y << 8) | parts.record };
+}
+
+/**
+ * Seats a believed hello in `rooms` and welcomes it once the room's level and the player's record
+ * are read. The seat is returned at once, so frames that come meanwhile find it; they go unread
+ * until its shadow stands. `who` is the token's claims, `hello` the hello frame itself.
+ * @param {{ rooms: import('./rooms.js').RoomTable, conn: { send: (f: object) => void, close: (code: number, why: string) => void, open: () => boolean },
+ *   roomKey: string, who: { s: string, n: string, rc?: number, ci?: string }, hello: { tok: string, stats?: any },
+ *   seatOf?: ((tok: string, ci: string|null, home: object|null) => Promise<any>)|null, log: (line: string) => void, clock: () => number,
+ *   enforce?: boolean }} deps `enforce` makes the seat's shadow correct what it flags, and the welcome says so.
+ */
+export function seatPlayer({ rooms, conn, roomKey, who, hello, seatOf = null, log, clock, enforce = false }) {
+  const seat = { account: who.s, name: who.n, send: conn.send, close: conn.close, shadow: null, roomKey, left: false };
+  const room = rooms.join(roomKey, seat);
+  const home = homeOf(roomKey);
+  seat.welcomed = Promise.all([room.ready, seatOf ? seatOf(hello.tok, who.rc === 1 ? who.ci : null, home) : null]).then(([, read]) => {
+    if (!conn.open()) return;
+    // A room with no walls checks nothing, so it is no room to stand in.
+    if (!room.level) {
+      rooms.leave(roomKey, seat, clock());
+      seat.left = true;
+      return conn.close(CLOSE_NO_WALLS, 'no walls for this room');
+    }
+    if (read?.hidden && home) room.level?.standHidden?.(read.hidden);
+    const { stats, over } = boundStats(readStats(hello.stats), read?.record ?? null);
+    if (over.length) log(`stats: ${seat.name} claimed past the record: ${over.join(', ')}`);
+    const report = (flag) => {
+      log(`shadow: ${seat.name} in ${roomKey} ${flag.why} ${flag.metres} m at ${flag.at.join(',')}`);
+      seat.send({ t: 'flag', ...flag });
+    };
+    seat.shadow = new MovementShadow({ level: room.level, stats, report, enforce, send: seat.send });
+    const level = room.level;
+    seat.send({ t: 'welcome', room: roomKey, hz: SIM_TICK_HZ, tick: room.tick, built: !!(level?.dungeon || level?.interior), stats, ...(enforce ? { enforce: true } : {}) });
+  });
+  return seat;
+}
+
+/** One frame a seated socket sent, as its text. A malformed one closes the socket. */
+export function seatFrame(rooms, seat, text) {
+  let m = null;
+  try {
+    m = JSON.parse(text);
+  } catch {
+    m = null;
+  }
+  if (!m || typeof m !== 'object') return seat.close(CLOSE_BAD_HELLO, 'not a frame');
+  if (seat.left) return undefined;
+  if (m.t === 'act') {
+    if (!Array.isArray(m.a) || m.a.length > ACT_RECORDS_MAX) return seat.close(CLOSE_BAD_FRAME, 'bad act');
+    return seat.shadow?.act(m.a, rooms.get(seat.roomKey)?.players.size === 1);
+  }
+  if (m.t !== 'in') return undefined;
+  const batch = readInputBatch(m);
+  if (!batch) return seat.close(CLOSE_BAD_FRAME, 'bad input');
+  return seat.shadow?.push(batch);
+}
+
+/** A seat's socket closed: it leaves its room, and the log says how it was watched. */
+export function seatLeave(rooms, seat, nowMs, log) {
+  if (seat.left) return;
+  seat.left = true;
+  rooms.leave(seat.roomKey, seat, nowMs);
+  if (seat.shadow?.level) log(`left: ${seat.name} from ${seat.roomKey}: ${seat.shadow.summary()}`);
+}

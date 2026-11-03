@@ -86,12 +86,30 @@ uses about half the CPU `wrangler dev` does.
 
 ### The game server
 
-The game server is one Node process (`game-server/src/gameServer.js`), all of its rooms on one thread.
+The game server is one Node process (`game-server/src/gameServer.js`) with `GS_WORKERS` room workers
+(`pool.js`, `roomWorker.js`), half the machine's threads when it is unset. The main thread holds every socket and
+reads only the hello. It checks the token, then passes the seat and each frame after it, as it came, to the worker
+its room's key hashes to, so every seat of a room meets on one thread. Each worker has its own rooms, game files,
+seat reads and 20 Hz tick. It builds a level only in the gap after a tick, since a dungeon or a building takes tens
+of ms to build. A worker that dies closes its seats with 1012, which the client retries, and starts again.
+`GS_WORKERS=0` holds every room on the main thread.
+
+Every 10 s each worker logs its rooms, seats, tick p50 and p99, how late its ticks began, how busy it was and its
+heap. The main thread logs its seats, its loop's delay and how busy it is. A worker logs at most 50 other lines a
+second, such as flags, and counts the lines past that in its report. The main thread writes every line, so a flood
+from one worker would stall the sockets of all of them.
+
+On the dedicated box a seat costs a worker about 0.1 ms a tick. One worker holds about 250 seats with room to spare
+and falls behind past 400. With 2,000 bots, 16 workers tick within 27 ms at p99 and 32 within 14 ms. The main
+thread takes about 11 µs a frame, so it holds about 4,500 seats. The VPS's cores are about three times slower:
+there a worker holds about 100 seats.
 
 ### Load tests
 
 `tools/loadHarness.mjs` runs a local bot fleet against the relay. `--relay-procs N` runs the relay as N workerd
-processes (`infra/relay/relayRun.mjs`), each new socket sent to the next process.
+processes (`infra/relay/relayRun.mjs`), each new socket sent to the next process. `tools/gsBench.mjs` seats bots on
+the game server at each worker count asked, each bot walking a dungeon with the client's own motor, and reads the
+server's log lines.
 
 ## Open
 

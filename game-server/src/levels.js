@@ -18,6 +18,7 @@ import { roomKeyFor } from '../../src/net/online.js';
 import { trs, multiply } from '../../src/world/mat4.js';
 import { Collider } from '../../src/player/collider.js';
 import { interiorLevel } from './interiors.js';
+import { loadPlace, PLACES_DIR } from './places.js';
 
 /** A block's water level that means no water. */
 const DRY = 10000;
@@ -111,6 +112,24 @@ export function dungeonLevel(files, roomKey, getModel = modelReader(files.arch))
     return level == null || level === DRY ? null : -level * GLOBAL_SCALE;
   };
   return { roomKey, collider, actions, dungeon, waterSurfaceYAt };
+}
+
+/**
+ * Where a server's rooms get their levels: built from the game files at `arena2` when it is set
+ * and the room is one it can build, and otherwise read from the place files in `places`. A build
+ * that throws is logged and falls back to the place file, so one bad room never stops a thread.
+ */
+export function levelSourceFor({ arena2 = null, places = null, log = console.log } = {}) {
+  const levelOf = arena2 ? createLevelSource(arena2) : () => null;
+  const dir = places || PLACES_DIR;
+  return (key) =>
+    Promise.resolve()
+      .then(() => levelOf(key))
+      .catch((e) => {
+        log(`build: ${key} failed: ${e?.message ?? e}`);
+        return null;
+      })
+      .then((level) => level ?? loadPlace(dir, key));
 }
 
 /**
