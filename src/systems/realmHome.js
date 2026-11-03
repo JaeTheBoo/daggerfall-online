@@ -5,14 +5,14 @@
 // session (systems/realmSaves.js createRealmSession), so the world and the acts do not change. An act that names the
 // record's lease borrows it from the home for the act's length.
 import { privateRunOn } from '../net/privateServer.js';
-import { mintIdentity } from '../net/accountClient.js';
+import { call } from '../net/accountClient.js';
 import { tokenBodyOf } from '../net/identityToken.js';
 import { CHAR_HOME_PREFIX, HOME_CLOSE, HOME_LEND_MS, framesOf, partsReader } from '../net/realm/charHome.js';
 import { REALM_TEXT_MAX_BYTES } from '../net/realm/realmSaveCodec.js';
 import { VAULT_FENCED, VAULT_TRANSIENT } from '../net/realm/vaultWire.js';
 import { LOCKED_SAID_MAX } from '../net/realm/realmTradeLaw.js';
 import {
-  realmJoin, realmDie, realmRaise, realmWedHalf, REALM_LOST, REALM_ID_SHAPE, REALM_HELD_FIELD, LEDGER_KEY_RE,
+  realmDie, realmRaise, realmWedHalf, REALM_LOST, REALM_ID_SHAPE, REALM_HELD_FIELD, LEDGER_KEY_RE,
   REALM_UNSENT_GRACE_MS, REALM_UNSENT_PACK_OVER, REALM_IDLE_CHECKPOINT_MS,
   keepUnsent, readUnsent, forgetUnsent, claimUnsent, ownsUnsent, packUnsent, unpackUnsent, idleKeyOf, whenPageHides,
   realmDeviceCopy,
@@ -30,17 +30,17 @@ export const HOME_STAMP_FIELD = 'realmCk';
 const STAMP_RE = /^([0-9a-f]{16})\.(\d{1,15})$/;
 const STAMP_TAIL_RE = /"realmCk":"([0-9a-f]{16})\.(\d{1,15})"\}\s*$/;
 
-/** The home's words, as the realm's door says them: a newer checkout or another tab is the lease's, a record moved
- *  under the home is a sequence's. @param {unknown} why */
+/** The home's words, as the realm's door says them: a newer checkout, another tab or another character the account
+ *  took is the lease's, a record moved under the home is a sequence's. @param {unknown} why */
 export function homeWord(why) {
   const w = typeof why === 'string' && why ? why : 'server';
-  if (w === 'stale' || w === 'replaced') return 'lease';
+  if (w === 'stale' || w === 'replaced' || w === 'elsewhere') return 'lease';
   if (w === 'moved') return 'seq';
   if (w === 'try-again' || w === 'maintenance' || w === 'overloaded' || w === 'busy' || w === 'no-storage') return 'offline';
   return w;
 }
 /** The words that end a session for good: the character is not this page's to play any more. */
-const FATAL = Object.freeze([...REALM_LOST, 'dead', 'banned', 'frozen', 'seq', 'no-data']);
+const FATAL = Object.freeze([...REALM_LOST, 'dead', 'banned', 'frozen', 'seq', 'no-data', 'token']);
 /** A `no` with no count that is not a commit's refusal: a frame's, a hello's, or the word before a close. */
 const NOT_STUCK = Object.freeze(['hello', 'frame', 'held', 'token', 'replaced', 'left', 'moved', 'lent', 'lend', ...VAULT_FENCED, ...VAULT_TRANSIENT]);
 
@@ -78,22 +78,20 @@ export function claimsOf(/** @type {unknown} */ tok) {
   } catch { return null; }
 }
 
+/** A token minted for the character's home. @param {any} io @param {string} id */
+export const mintHomeToken = (io, id) => call(io, '/v1/auth/token', { character: id, home: true });
+
 /**
- * A token the home takes: the realm character's (`rc` 1, `ci` its id), minted fresh. The service signs `rc` 1 only
- * while the character's lease stands, and a home that lets a character go gives its lease back. So a mint without
- * it means no home holds the character, and a join takes a lease the home's checkout then fences. Answers `{ ok, tok,
- * joined }` (`joined` the join's answer, when it joined) or `{ ok: false, error }`.
- * @param {any} io @param {string} id @param {{ mint?: (io: any, id: string) => Promise<any>, join?: (io: any, id: string) => Promise<any> }} [o]
+ * A token the home takes, minted fresh: the character in play (`rc` 1, `ci` its id), or, while no lease stands, the
+ * home's own claim (`hc` its id). The world refuses an `hc` token at its door, so the account plays one character
+ * still. Answers `{ ok, tok }` or `{ ok: false, error }`: 'token' for a token that names neither.
+ * @param {any} io @param {string} id @param {{ mint?: (io: any, id: string) => Promise<any> }} [o]
  */
-export async function homeToken(io, id, { mint = mintIdentity, join = realmJoin } = {}) {
-  const first = await mint(io, id);
-  if (!first?.ok) return { ok: false, error: first?.error ?? 'server' };
-  if (claimsOf(first.data?.token)?.rc === 1) return { ok: true, tok: first.data.token, joined: null };
-  const j = await join(io, id);
-  if (!j?.ok) return { ok: false, error: j?.error ?? 'server' };
-  const again = await mint(io, id);
-  if (!again?.ok) return { ok: false, error: again?.error ?? 'server' };
-  return claimsOf(again.data?.token)?.rc === 1 ? { ok: true, tok: again.data.token, joined: j.data ?? null } : { ok: false, error: 'no-realm-character' };
+export async function homeToken(io, id, { mint = mintHomeToken } = {}) {
+  const r = await mint(io, id);
+  if (!r?.ok) return { ok: false, error: r?.error ?? 'server' };
+  const c = claimsOf(r.data?.token);
+  return (c?.rc === 1 && c.ci === id) || c?.hc === id ? { ok: true, tok: r.data.token } : { ok: false, error: 'token' };
 }
 
 const defaultLater = (/** @type {() => void} */ fn, /** @type {number} */ ms) => { const t = setTimeout(fn, ms); return () => clearTimeout(t); };
@@ -194,14 +192,14 @@ export async function homeBootSave({ storage, id, seq, text }) {
  * parses it (realmSaves.js openRealmBoot). Answers what that boot answers, with `home(o)` to make the session over
  * the open socket (`o`: createHomeSession's own, `onLost` among them), or `{ ok: false, error }`.
  * @param {{ io: any, id: string, relay: string | null, WS?: any, later?: (fn: () => void, ms: number) => (() => void),
- *   mint?: (io: any, id: string) => Promise<any>, join?: (io: any, id: string) => Promise<any>, mark?: string }} at
+ *   mint?: (io: any, id: string) => Promise<any>, mark?: string }} at
  */
-export async function openHomeBoot({ io, id, relay, WS = globalThis.WebSocket, later = defaultLater, mint, join, mark = newMark() }) {
+export async function openHomeBoot({ io, id, relay, WS = globalThis.WebSocket, later = defaultLater, mint, mark = newMark() }) {
   if (privateRunOn()) return { ok: false, error: 'private' };
   if (!io) return { ok: false, error: 'signed-out' };
   if (typeof id !== 'string' || !REALM_ID_SHAPE.test(id)) return { ok: false, error: 'no-realm-character' };
   if (!relay || typeof WS !== 'function') return { ok: false, error: 'offline' };
-  const token = () => homeToken(io, id, { mint, join });
+  const token = () => homeToken(io, id, { mint });
   const t = await token();
   if (!t.ok) {
     if (t.error === 'no-realm-character') realmDeviceCopy.drop(io.storage, id);
@@ -219,11 +217,10 @@ export async function openHomeBoot({ io, id, relay, WS = globalThis.WebSocket, l
   const held = realmDeviceCopy.heldList(snap[REALM_HELD_FIELD]);
   delete snap[REALM_HELD_FIELD];
   delete snap[HOME_STAMP_FIELD];
-  const origin = typeof t.joined?.origin === 'string' ? t.joined.origin : null;
   const known = stampIn(h.text);
   let made = false;
   return {
-    ok: true, snap, seq: h.seq, lease: `home.${mark}`, gzip: false, origin, held,
+    ok: true, snap, seq: h.seq, lease: `home.${mark}`, gzip: false, origin: null, held,
     ...(played.restored ? { restored: true, missed: played.missed } : {}),
     ...(played.stranded ? { stranded: true } : {}),
     /** @param {any} [o] */
@@ -264,7 +261,7 @@ export function createHomeSession({
   let lendN = 0;
   /** the checkpoint the home last said it holds */
   let stamp = known;
-  /** @type {{ text: string, summary: any, n: number, key: string | null, waiters: Array<(r: any) => void> } | null} */
+  /** @type {{ text: string, summary: any, n: number, key: string | null, waiters: Array<(r: any) => void>, again?: boolean } | null} */
   let pending = null;
   /** @type {Promise<any> | null} */
   let running = null;
@@ -506,14 +503,25 @@ export function createHomeSession({
           answer(job, last);
           break;
         }
+        // the home lost a part on the way: the checkpoint goes again, once
+        if (r?.t === 'no' && r.why === 'parts' && !job.again) {
+          pending = pending ? { ...pending, waiters: [...job.waiters, ...pending.waiters] } : { ...job, again: true };
+          continue;
+        }
         markMissed(); keepNow(); revise({ missed: true });
-        if (r?.t === 'no') {
+        // a save the home will never take: this one waits on the device, and the session goes on
+        if (r?.t === 'no' && (r.why === 'too-large' || r.why === 'save')) {
+          last = { ok: false, error: r.why };
+          answer(job, last);
+          break;
+        }
+        if (r?.t === 'no' && r.why !== 'parts') {
           lose(homeWord(r.why));
           last = { ok: false, error: lost };
           answer(job, last);
           break;
         }
-        // no answer: the home may have kept it. It waits on the device, and the next checkpoint carries it
+        // no answer, or its parts lost twice: it waits on the device, and the next checkpoint carries it
         if (!pending) pending = { ...job, waiters: [] };
         last = { ok: false, error: 'offline' };
         answer(job, last);
@@ -533,7 +541,8 @@ export function createHomeSession({
     if (!link) return { ok: false, error: 'offline', why: 'offline' };
     const n = ++lendN;
     link.send({ t: 'lend', n });
-    const got = await waitFor((f) => (f.t === 'lent' || f.t === 'no') && f.n === n, HOME_ANSWER_MS, true);
+    // a home woken from its storage mid-lend drops the lend unanswered, so a lend not answered in its own time is off
+    const got = await waitFor((f) => (f.t === 'lent' || f.t === 'no') && f.n === n, HOME_LEND_MS, true);
     if (got?.t !== 'lent' || typeof got.lease !== 'string' || !Number.isSafeInteger(got.seq)) {
       if (!got) dropped.add(n);
       const why = got ? homeWord(got.why) : 'offline';
@@ -648,9 +657,15 @@ export function createHomeSession({
         return fell ? realmDie(io, id, fell, why, { keepalive: true }).then((r) => !!r.ok, () => false) : false;
       }
       if (closing) {
-        if (!fell) return false;
-        const r = await realmDie(io, id, fell, why, {});
-        if (!r.ok) return false;
+        if (holding) return false;
+        // the hold's end goes through the home while it holds the character, so it hears the tombstone
+        /** @type {any} */
+        let r;
+        if (link) {
+          holding = true;
+          try { r = await lend(async (at) => ({ r: await realmDie(io, id, at.lease, why, {}), seq: at.seq })); } finally { holding = false; }
+        } else if (fell) r = await realmDie(io, id, fell, why, {});
+        if (!r?.ok) return false;
         rezHeld = false;
         return true;
       }

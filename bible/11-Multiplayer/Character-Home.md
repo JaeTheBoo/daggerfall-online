@@ -111,14 +111,16 @@ run under it. A tab's join takes a new lease, and the mark goes with the old one
 Without it, the boot joins and the page writes its own save. The beta's page sets the switch beside its relay. A page
 with homes on never joins a character a home holds, since a join takes a new lease and fences the home.
 
-**The boot** (`src/systems/realmHome.js` `openHomeBoot`) mints the realm character's token and says `hello` on
-`/char/<realm id>`. The service signs `rc` 1 only while the character's lease stands. When no lease stands, no home
-holds the character, so the page joins first and mints again. The save in `ready` is read as a join's boot reads its
-save, the device's copy with it.
+**The boot** (`src/systems/realmHome.js` `openHomeBoot`) mints a token for the character's home (`home: true`) and
+says `hello` on `/char/<realm id>`. While the character's lease stands, the token names it in play (`rc` 1, `ci` its
+id). While none stands, after a `bye` or a home's wait ran out, it carries the home's own claim (`hc` its id). The
+world refuses that token at its door, so an account still plays one character. The page never joins. The save in
+`ready` is read as a join's boot reads its save, the device's copy with it.
 
 **The session** (`createHomeSession`) answers every call of the realm session, so the world and its acts do not
 change. A checkpoint goes in parts and is answered on `ckd`. A checkpoint with no answer in 15 seconds waits on the
-device and goes with the next. `saved` feeds the trade hold and the locked pieces. `lost`, close 4410 and close 4409
+device and goes with the next. So does one whose parts the home lost twice (`parts`: the first time it goes again),
+and one the home will never take (`too-large`). `saved` feeds the trade hold and the locked pieces. `lost`, close 4410 and close 4409
 end the session. Any other close is a drop: the page says hello again after about a second, doubling to 15. The leave
 sends what waits, then `bye`. A page back from the back-forward cache says hello again with a fresh token.
 
@@ -129,7 +131,8 @@ save with no stamp must stand at the sequence the page last heard, or the one it
 device's copy plays only when its stamp names the page that stamped the home's save, at a higher count.
 
 **The page's acts.** `transact`, `die`, `raise` and `wed` send `lend`, run under the lent lease, and give it back with
-`acted`. The home's `back` sets the session's sequence. The Roll's read and claim borrow the lease the same way
+`acted`. The home's `back` sets the session's sequence. A lend with no answer in a minute is given up as `offline`.
+The end of a fall held for a Resurrect goes through a lend too, so the home hears the tombstone. The Roll's read and claim borrow the lease the same way
 (`npcRollTracker.js` `rollDoorLent`). The home lets no hello in while its lease is lent (close 1013 `lent`). A lend
 runs out after a minute, past the home's 30-second wait for a page. So a page that drops during an act finds the
 character let go, and its next hello checks the character out again, the act's record with it.
@@ -175,10 +178,10 @@ honest page mints before it is in memory. The ledger and the budget stay with th
 ## Open
 
 - A page opened without `?charhome=1` joins its character, and the join fences any home that holds it.
-- A hello to a character no home holds needs a join first, since the service signs `rc` 1 only while a lease stands.
-  That join counts the epoch once more. A mint that asks for a home's token would spare it.
-- A home's `ready` carries no `origin`. So a boot through a home gives a customs character's kept pieces back
-  (`realmCustoms.js` `reclaimFromDevice`) only when it joined first.
+- The home's claim (`hc`) is the account service's half of the boot, built beside the page's. Until the service
+  signs it and the home and the vault take it, a hello to a character no lease holds is refused `token`.
+- A home's `ready` carries no `origin`, so a boot through a home does not give a customs character's kept pieces
+  back (`realmCustoms.js` `reclaimFromDevice`).
 - A home's storage is one more copy of the save. A box lost before a commit loses up to 2 seconds of gold and items,
   and up to 3 minutes of the rest.
 - The address rate limit on main counts every route from one address. On a merge, the vault's routes must be left out

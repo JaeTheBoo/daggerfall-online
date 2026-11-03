@@ -33,7 +33,7 @@ const homeSessions = new Map();
 export async function openRealmBoot({ io, id }, { params = bootParams(), WS = globalThis.WebSocket } = {}) {
   if (!charHomeOn(params)) return joinBoot({ io, id });
   const boot = await openHomeBoot({ io, id, relay: realmRelayOf(params), WS });
-  if (boot.ok) homeBoots.set(boot.lease, boot);
+  if (boot.ok) homeBoots.set(/** @type {any} */ (boot).lease, boot);
   return boot;
 }
 

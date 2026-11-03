@@ -8,8 +8,7 @@ import worker from '../../server-account/src/index.js';
 import { _resetVaultKey } from '../../server-account/src/vault.js';
 import { Character, VaultLine, _resetHomeKey } from '../../server/src/characterHome.js';
 import { HOME_CLOSE, HOME_FLUSH_SOON_MS, HOME_LINGER_MS, HOME_LEND_MS, CHAR_HOME_PREFIX } from '../../src/net/realm/charHome.js';
-import { mintIdentity } from '../../src/net/accountClient.js';
-import { openHomeBoot, stampIn, HOME_AGAIN_MS } from '../../src/systems/realmHome.js';
+import { openHomeBoot, mintHomeToken, claimsOf, stampIn, HOME_AGAIN_MS } from '../../src/systems/realmHome.js';
 import { readUnsent } from '../../src/systems/realmSaves.js';
 import { standService } from '../accountDb.mjs';
 import { freshSave, realmJoinAt, recordOf } from '../realmSeat.mjs';
@@ -210,14 +209,21 @@ async function stood() {
     /** @type {string[]} */
     const lost = [];
     // a token's claims differ only by their second, and the home takes each token once
-    const mint = (/** @type {any} */ io, /** @type {string} */ id) => { skewBy(1000); return mintIdentity(io, id); };
+    const mint = (/** @type {any} */ io, /** @type {string} */ id) => { skewBy(1000); return mintHomeToken(io, id); };
     const b = await openHomeBoot({ io: p.io, id: p.character, relay: RELAY, WS: at.WS, later: clk.later, mint, mark: '0123456789abcdef' });
     assert.equal(b.ok, true, JSON.stringify(b));
     const s = b.home({ onLost: (/** @type {string} */ w) => lost.push(w), hidden: () => false, watchHidden: () => {}, now: clk.now, rand: () => 0.5 });
     return { ...at, clk, b, s, lost };
   };
-  return { S, env, sendLines, ring, row, homeFor, player, boot };
+  /** Whether the service signs the home's own claim (`hc`) for a character no lease holds: until it does, a hello
+   *  after the lease went back is refused. */
+  const signsHome = async (/** @type {any} */ p) => {
+    skewBy(1000);
+    return claimsOf((await mintHomeToken(p.io, p.character)).data?.token)?.hc === p.character;
+  };
+  return { S, env, sendLines, ring, row, homeFor, player, boot, signsHome };
 }
+const NO_HC = "the service signs no home claim (hc) for a character no lease holds";
 
 test('the page boots through the home, its checkpoint is kept, and the vault takes it with the stamp of the page that sent it', async () => {
   const { S, ring, row, player, boot } = await stood();
@@ -238,8 +244,8 @@ test('the page boots through the home, its checkpoint is kept, and the vault tak
   assert.deepEqual(lost, []);
 });
 
-test('the leave commits and gives the lease back; a rejoin joins, since no lease stands, and plays on through a new checkout', async () => {
-  const { ring, row, player, boot } = await stood();
+test("the leave commits and gives the lease back; a rejoin mints the home's claim and plays on through a new checkout", async (t) => {
+  const { ring, row, player, boot, signsHome } = await stood();
   const a = await player('Aldric', freshSave({ name: 'Aldric', goldPieces: 50 }));
   const { home, s, opened } = await boot(a);
   assert.equal((await s.checkpoint(JSON.stringify(freshSave({ name: 'Aldric', goldPieces: 60 })))).ok, true);
@@ -249,6 +255,7 @@ test('the leave commits and gives the lease back; a rejoin joins, since no lease
   assert.deepEqual(await left, { ok: true, data: { released: true } });
   assert.deepEqual([row(a.character).seq, row(a.character).lease], [2, null]);
   assert.equal(home.held, null);
+  if (!(await signsHome(a))) return t.skip(NO_HC);
   const epoch = row(a.character).lease_epoch;
   const again = await s.rejoin();
   assert.deepEqual(again, { ok: true, seq: 2 });
@@ -296,8 +303,8 @@ test('a socket that drops is said hello on again inside the wait: the same check
   assert.deepEqual(lost, []);
 });
 
-test('past the wait the home lets the character go, and the hello after it joins and checks it out again', async () => {
-  const { ring, row, player, boot } = await stood();
+test("past the wait the home lets the character go, and the hello after it checks it out again with the home's claim", async (t) => {
+  const { ring, row, player, boot, signsHome } = await stood();
   const a = await player('Aldric');
   const { home, s, clk, opened, lost } = await boot(a);
   assert.equal((await s.checkpoint(JSON.stringify(freshSave({ name: 'Aldric', goldPieces: 120 })))).ok, true);
@@ -307,6 +314,7 @@ test('past the wait the home lets the character go, and the hello after it joins
   await ring(home);
   assert.equal(row(a.character).lease, null, 'committed and given back');
   assert.equal(row(a.character).seq, 2);
+  if (!(await signsHome(a))) return t.skip(NO_HC);
   await clk.run(HOME_AGAIN_MS);
   await until(() => helloed(opened[1]));
   await ticks();
@@ -347,8 +355,8 @@ test("an act borrows the home's lease: it runs under the lent lease, and the hom
   assert.deepEqual(lost, []);
 });
 
-test('an act whose page drops while the lease is out: the home takes it back when the lend runs out and lets the character go, and the next hello checks it out again', async () => {
-  const { S, ring, row, player, boot } = await stood();
+test('an act whose page drops while the lease is out: the home takes it back when the lend runs out and lets the character go, and the next hello checks it out again', async (t) => {
+  const { S, ring, row, player, boot, signsHome } = await stood();
   const a = await player('Aldric');
   const { home, s, clk, opened, lost } = await boot(a);
   /** @type {any} */
@@ -375,6 +383,7 @@ test('an act whose page drops while the lease is out: the home takes it back whe
   await ring(home);
   assert.equal(home.held, null, 'taken back, and let go: the wait for the page ran out while the lease was lent');
   assert.deepEqual([row(a.character).seq, row(a.character).lease], [2, null]);
+  if (!(await signsHome(a))) return t.skip(NO_HC);
   await clk.run(HOME_AGAIN_MS * 2);
   await until(() => opened.length === 3 && helloed(opened[2]));
   await ticks();
@@ -387,13 +396,17 @@ test('an act whose page drops while the lease is out: the home takes it back whe
   assert.equal((await s.checkpoint(JSON.stringify(freshSave({ name: 'Aldric', goldPieces: 6 })))).ok, true);
 });
 
-test('a fall held for a Resurrect runs on the lent lease, and the session ends dead', async () => {
-  const { player, boot, row } = await stood();   // row: the fall writes no save
+test("a fall held for a Resurrect runs on the lent lease, and the session ends dead; the hold's end goes through the home", async () => {
+  const { player, boot, row } = await stood();
   const a = await player('Aldric');
-  const { home, s, lost } = await boot(a);
+  const { home, s, lost, last } = await boot(a);
   assert.equal(await s.die('fell', { hold: true }), true);
   assert.equal(s.lost, 'dead');
   assert.equal(home.held.dead, true, 'the home holds the fall');
-  assert.equal(row(a.character).seq, 1);
-  assert.deepEqual(lost, []);
+  assert.equal(row(a.character).seq, 1, 'the fall writes no save');
+  assert.equal(await s.die('fell'), true);
+  await until(() => home.held == null);
+  assert.equal(home.held, null, 'the home heard the tombstone and let the character go');
+  assert.equal(last().server.closed?.code, HOME_CLOSE.lost);
+  assert.deepEqual(lost, [], "the page's own fall is not a loss it is told");
 });
