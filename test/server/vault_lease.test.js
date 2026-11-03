@@ -158,16 +158,19 @@ test('vault: a join between the group\'s read and its write refuses the group\'s
   assert.equal(objects.length, 1, "the refused one's object is dropped; its first save stands");
 });
 
-test('vault: a commit refuses a malformed group whole - none, too many, a character twice, a bad entry', async () => {
-  const { vault, player } = await stood();
+test('vault: a commit refuses a request whole only when it is no group - none, too many; a character twice or a bad entry is refused alone', async () => {
+  const { vault, player, row } = await stood();
   const a = await player('Aldric');
   const out = (await vault(VAULT_CHECKOUT_PATH, { tok: await a.tok(), id: a.character })).body;
   const e = entryOf(out, freshSave());
   assert.equal((await vault(VAULT_COMMIT_PATH, { entries: [] })).status, 400);
   assert.equal((await vault(VAULT_COMMIT_PATH, { entries: Array(VAULT_GROUP_MAX + 1).fill(e) })).status, 400);
-  assert.equal((await vault(VAULT_COMMIT_PATH, { entries: [e, e] })).status, 400);
-  assert.equal((await vault(VAULT_COMMIT_PATH, { entries: [{ ...e, epoch: -1 }] })).status, 400);
-  assert.equal((await vault(VAULT_COMMIT_PATH, { entries: [{ ...e, save: '' }] })).status, 400);
+  for (const entries of [[e, e], [{ ...e, epoch: -1 }], [{ ...e, save: '' }]]) {
+    const r = await vault(VAULT_COMMIT_PATH, { entries });
+    assert.equal(r.status, 200);
+    assert.deepEqual(r.body.results, entries.map(() => ({ id: a.character, error: 'body' })));
+  }
+  assert.equal(row(a.character).seq, out.seq, 'nothing landed');
 });
 
 test('vault: a release gives the lease up under the checkout that holds it, and a commit after it is stale', async () => {
