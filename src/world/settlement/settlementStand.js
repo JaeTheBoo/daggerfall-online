@@ -12,6 +12,7 @@ import { carveSettlementGround, SEA_SHORE } from './settlementGround.js';
 import { carvedWaterAt, carvedWatersOn } from '../tamriel/tamrielWaters.js';
 import { gen2Touches, gen2WaterAt } from '../gen2/gen2Ground.js';
 import { MAX_TERRAIN_HEIGHT, STREAMING_TERRAIN_SCALE, HEIGHTMAP_DIMENSION, TERRAIN_SIZE, SCALED_OCEAN_ELEVATION } from '../terrain/terrainSampler.js';
+import { isOutdoorWaterTile } from '../terrain/terrainSurface.js';
 
 const M = MAX_TERRAIN_HEIGHT * STREAMING_TERRAIN_SCALE;
 /** The sea's height in metres, and a sample's spacing. */
@@ -42,6 +43,17 @@ export function pixelWaters(px, py) {
     return (carved && carvedWaterAt(x, y)) || (region && gen2WaterAt(x, y));
   };
 }
+
+/** A Bay pixel's water as its tiles stand it - the sea's, a lake's and the rivers its roads' painter laid: on the Bay
+ *  the water is the tiles', so a carve keeps off them as the growth's own bar does. @param {Uint8Array} tilemap */
+export const tileWaters = (tilemap) => (/** @type {number} */ east, /** @type {number} */ north) => {
+  const side = HEIGHTMAP_DIMENSION - 1;
+  // a point on a tile's edge or corner (a sample's, to a float's noise) is every tile's that shares it: a water tile's
+  // corners all keep its bed
+  const across = (/** @type {number} */ at) => (Math.abs(at - Math.round(at)) < 1e-6 ? [Math.round(at) - 1, Math.round(at)] : [Math.floor(at)]);
+  const tile = (/** @type {number} */ col, /** @type {number} */ row) => col >= 0 && row >= 0 && col < side && row < side && isOutdoorWaterTile(tilemap[row * side + col]);
+  return across(east / SAMPLE_M).some((col) => across(north / SAMPLE_M).some((row) => tile(col, row)));
+};
 
 /**
  * Lay out the pixel's settlement and carve its ground into `samples` in place; null where none stands.

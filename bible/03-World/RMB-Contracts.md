@@ -243,6 +243,10 @@ Past the Bay, with the Landforms row on, the landforms carve Cyrodiil's rivers a
 beside the sea, so a river town lines a bank and runs its docks out over the channel, and a town's outskirts keep off
 one. The carve leaves a channel's bed off its pads. With the row off no river is carved, so none is water.
 
+On the Bay the water is the tiles' (`settlementStand.js` `tileWaters`): the sea, a lake, and the rivers and streams
+Basic Roads' painter lays. A grown town's carve keeps off them, and every corner of a water tile keeps its bed. On the
+online ground, 57 grown Bay towns beside Basic Roads' rivers raise no water tile's corner.
+
 Where a World 2.0 region holds the ground, its rivers and lakes are water too (`gen2Ground.js` `gen2WaterAt`, the law
 its paint lays them by), so a settlement or a town's outskirts in a region keeps off them as off a carved river; the
 landforms' own stand down where a region holds half the ground or more.

@@ -613,8 +613,8 @@
   {
     "name": "RIVERS-on-the-bay",
     "file": "src/world/terrain/terrainGen.js",
-    "old": "const wet = landforms && !inBay(px, py) ? pixelWaters(px, py) : null;",
-    "new": "const wet = pixelWaters(px, py);",
+    "old": "const wet = inBay(px, py) ? tileWaters(tilemap) : landforms ? pixelWaters(px, py) : null;",
+    "new": "const wet = landforms ? pixelWaters(px, py) : null;",
     "tests": [
       "test/world/settlement/rmbc3_rivers.test.js"
     ]

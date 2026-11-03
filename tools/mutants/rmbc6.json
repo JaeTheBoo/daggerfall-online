@@ -192,8 +192,8 @@
   {
     "name": "RMBC6-host-no-slot",
     "file": "src/scenes/settlementHost.js",
-    "old": "    try { made = standSettlement(p, blocksFile(), slot); }",
-    "new": "    try { made = standSettlement(p, blocksFile(), -1); }",
+    "old": "      made = standSettlement(p, blocksFile(), slot);",
+    "new": "      made = standSettlement(p, blocksFile(), -1);",
     "tests": [
       "test/world/settlement/rmbc6_growth.test.js"
     ]
@@ -640,6 +640,24 @@
     "file": "src/scenes/tamrielSweepsHost.js",
     "old": " || townWallReadyAt(p.px, p.py) || growthReadyAt(p.px, p.py);",
     "new": " || townWallReadyAt(p.px, p.py);",
+    "tests": [
+      "test/world/settlement/rmbc6_growth.test.js"
+    ]
+  },
+  {
+    "name": "RMBC6-bay-water-unread",
+    "file": "src/world/terrain/terrainGen.js",
+    "old": "  const wet = inBay(px, py) ? tileWaters(tilemap) : landforms ? pixelWaters(px, py) : null;",
+    "new": "  const wet = inBay(px, py) ? null : landforms ? pixelWaters(px, py) : null;",
+    "tests": [
+      "test/world/settlement/rmbc6_growth.test.js"
+    ]
+  },
+  {
+    "name": "RMBC6-bay-corner-one-tile",
+    "file": "src/world/settlement/settlementStand.js",
+    "old": "  const across = (/** @type {number} */ at) => (Math.abs(at - Math.round(at)) < 1e-6 ? [Math.round(at) - 1, Math.round(at)] : [Math.floor(at)]);",
+    "new": "  const across = (/** @type {number} */ at) => [Math.floor(at)];",
     "tests": [
       "test/world/settlement/rmbc6_growth.test.js"
     ]

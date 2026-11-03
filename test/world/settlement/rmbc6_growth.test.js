@@ -198,7 +198,7 @@ test('RMBC6 the wiring (by source): the kernel grows a location\'s pixel, the bu
   assert.match(read('scenes/pixelBuild.js'), /\n {6}growth: growthJobKnown\(groundLocation, px, py\),/);
   assert.match(read('scenes/tamrielSweepsHost.js'), /\|\| townWallReadyAt\(p\.px, p\.py\) \|\| growthReadyAt\(p\.px, p\.py\);/, 'a pixel whose growth waited, built again as its roads land');
   assert.match(read('scenes/groundFrameHost.js'), /return settlementMovedAt\(stood\.settlement, origin, x, z, heightCell\);/);
-  assert.match(read('scenes/settlementHost.js'), /const slot = takeSlot\(\);\n\s+let made = null;\n\s+try \{ made = standSettlement\(p, blocksFile\(\), slot\); \}/);
+  assert.match(read('scenes/settlementHost.js'), /const slot = takeSlot\(\);\n[^]*?try \{\n\s+made = standSettlement\(p, blocksFile\(\), slot\);/);
 });
 
 test('RMBC6 a settlement\'s ground is kept by the herbs and the ore as by the trees: a grown town\'s town and outskirts as one, a published one\'s own, a plain town\'s rect (mutants: the herbs, the ore, the outskirts forgotten)', async () => {
@@ -316,4 +316,21 @@ test('RMBC6 a region reads as laid before its layer\'s word goes out, so a pixel
     run.onRegion(other, { roads: new Map(), tracks: new Map(), probe: at }, { cached: true });
     assert.deepEqual(heard, [false], 'the older build\'s region is not this one\'s');
   } finally { api.dispose(); }
+});
+
+test('RMBC6 on the Bay a grown town\'s carve keeps off its tiles\' water - the rivers its roads\' painter laid among them - and a water tile\'s every corner keeps its bed (mutants: the Bay\'s water unread, a shared corner read as one tile\'s)', async () => {
+  const { tileWaters } = await import('../../../src/world/settlement/settlementStand.js');
+  const { isOutdoorWaterTile } = await import('../../../src/world/terrain/terrainSurface.js');
+  const tm = new Uint8Array(T * T).fill(1);
+  let water = -1;
+  for (let v = 0; v < 256 && water < 0; v++) if (isOutdoorWaterTile(v)) water = v;
+  assert.ok(water >= 0 && !isOutdoorWaterTile(1), 'a water tile and a dry one');
+  tm[41 * T + 86] = water;   // one water tile: (86, 41)
+  const wet = tileWaters(tm);
+  assert.equal(wet((86 + 0.5) * SAMPLE_M, (41 + 0.5) * SAMPLE_M), true, 'its middle');
+  for (const [cx, cy] of [[86, 41], [87, 41], [86, 42], [87, 42]]) assert.equal(wet(cx * SAMPLE_M, cy * SAMPLE_M), true, `its corner ${cx},${cy}`);
+  assert.equal(wet((88 + 0.5) * SAMPLE_M, (41 + 0.5) * SAMPLE_M), false, 'a dry tile beside it');
+  assert.equal(wet(88 * SAMPLE_M, 43 * SAMPLE_M), false, 'a corner no water tile shares');
+  const gen = readFileSync(new URL('../../../src/world/terrain/terrainGen.js', import.meta.url), 'utf8');
+  assert.match(gen, /const wet = inBay\(px, py\) \? tileWaters\(tilemap\) : landforms \? pixelWaters\(px, py\) : null;/);
 });
