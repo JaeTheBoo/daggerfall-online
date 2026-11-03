@@ -5,8 +5,9 @@ database and the saves. While a player plays, their character lives in **its hom
 that holds the save in memory and sends it back to the vault to keep it. Today the page writes its own save and the
 account service judges it. With homes, the page tells its home, and the home commits.
 
-The vault and the homes run behind a switch, and nothing uses them yet. Steps a and b are built: the vault's API, and
-the home that takes a checkpoint and commits in groups. The page still writes its own save.
+The vault, the homes and the page's use of them each run behind a switch, and each is off by default. Steps a and b
+are built: the vault's API, and the home that takes a checkpoint and commits in groups. So is the page's half of step
+c. Behind `?charhome=1`, the page sends its checkpoints to its home and borrows the home's lease for its acts.
 
 ## The numbers it is built on
 
@@ -104,6 +105,38 @@ reads, the act's change with it. A lease not given back within a minute is taken
 plain checkpoint under that lease with `home`, so a page cannot go around its home. Acts, a death and a wedding still
 run under it. A tab's join takes a new lease, and the mark goes with the old one.
 
+### The page
+
+**The switch.** A page opened with `?charhome=1` boots a realm character through its home (`src/scenes/realmHomeHost.js`).
+Without it, the boot joins and the page writes its own save. The beta's page sets the switch beside its relay. A page
+with homes on never joins a character a home holds, since a join takes a new lease and fences the home.
+
+**The boot** (`src/systems/realmHome.js` `openHomeBoot`) mints the realm character's token and says `hello` on
+`/char/<realm id>`. The service signs `rc` 1 only while the character's lease stands. When no lease stands, no home
+holds the character, so the page joins first and mints again. The save in `ready` is read as a join's boot reads its
+save, the device's copy with it.
+
+**The session** (`createHomeSession`) answers every call of the realm session, so the world and its acts do not
+change. A checkpoint goes in parts and is answered on `ckd`. A checkpoint with no answer in 15 seconds waits on the
+device and goes with the next. `saved` feeds the trade hold and the locked pieces. `lost`, close 4410 and close 4409
+end the session. Any other close is a drop: the page says hello again after about a second, doubling to 15. The leave
+sends what waits, then `bye`. A page back from the back-forward cache says hello again with a fresh token.
+
+**The stamp.** A home's checkpoint does not move the record's sequence, so the sequence cannot say whose save the home
+holds. Each checkpoint's save carries `realmCk: "<page mark>.<count>"` as its last field. A hello again must find this
+page's stamp, or the stamp it last heard. If not, another page played the character, and the session ends `seq`. A
+save with no stamp must stand at the sequence the page last heard, or the one its own act left. At the boot, the
+device's copy plays only when its stamp names the page that stamped the home's save, at a higher count.
+
+**The page's acts.** `transact`, `die`, `raise` and `wed` send `lend`, run under the lent lease, and give it back with
+`acted`. The home's `back` sets the session's sequence. The Roll's read and claim borrow the lease the same way
+(`npcRollTracker.js` `rollDoorLent`). The home lets no hello in while its lease is lent (close 1013 `lent`). A lend
+runs out after a minute, past the home's 30-second wait for a page. So a page that drops during an act finds the
+character let go, and its next hello checks the character out again, the act's record with it.
+
+**The load bots** play through homes with `--home 1` (`tools/loadHarness.mjs`, `tools/loadFleet.mjs`). A local stand
+then gives the relay `CHAR_HOME`, a throwaway `VAULT_KEY` and `VAULT_URL`, and gives the account service the key.
+
 ### Group commit
 
 A **vault line** (`VaultLine`) gathers commits for one second, then sends them as one request. A relay runs 16 lines,
@@ -123,6 +156,7 @@ A home left at its old process would wake there under a checkout the new owner r
 - The relay: `CHAR_HOME = "on"` and the `VAULT_KEY` secret. Off, `/char/` answers 404. It reaches the vault through
   its `ACCOUNTS` binding, or `VAULT_URL` where it has none.
 - The account service: the same `VAULT_KEY` secret, and `IDENTITY_PUBLIC_KEY` to verify a checkout's token.
+- The page: `?charhome=1` on its address.
 
 ## The steps
 
@@ -130,21 +164,21 @@ A home left at its old process would wake there under a checkout the new owner r
 | --- | --- | --- |
 | a | The vault's API: checkout, commit, release, the lease and its epoch | built |
 | b | The home: it takes the checkpoint, keeps it and commits in groups | built |
-| c | The page sends its checkpoint to its home and stops writing its own save | next |
+| c | The page sends its checkpoint to its home and stops writing its own save | the page's half built, the judge in the home next |
 | d | The heartbeat, yards, board, mail and Renown clocks ride the home's socket, answered from caches on the box | later |
 | e | The vault moves to the VPS, behind WireGuard | later |
 
-**Step c** also moves the acts. An act that pays or costs gold (a trade, a deposit, a home) names the record's lease
-and sequence (`realm.js` `prepareRealmRecord`). With a home, the page has no lease. So the page asks its home for
-the act. The home commits what waits, sends the act to the vault under its own lease, and takes the record the act
-leaves as its own. Step c also moves the save's own judge (`judge.js` `judgeSave`) into the home, so the home refuses
-a piece no honest page mints before it is in memory. The ledger and the budget stay with the vault, which holds their
-rows.
+**Step c** moves the acts with the checkpoint: the page borrows its home's lease for each act (**The page's acts**).
+Its last part moves the save's own judge (`judge.js` `judgeSave`) into the home, so the home refuses a piece no
+honest page mints before it is in memory. The ledger and the budget stay with the vault, which holds their rows.
 
 ## Open
 
-- The page does not use the homes yet. Until step c, a gold act from a page whose character is in a home is refused
-  `lease`.
+- A page opened without `?charhome=1` joins its character, and the join fences any home that holds it.
+- A hello to a character no home holds needs a join first, since the service signs `rc` 1 only while a lease stands.
+  That join counts the epoch once more. A mint that asks for a home's token would spare it.
+- A home's `ready` carries no `origin`. So a boot through a home gives a customs character's kept pieces back
+  (`realmCustoms.js` `reclaimFromDevice`) only when it joined first.
 - A home's storage is one more copy of the save. A box lost before a commit loses up to 2 seconds of gold and items,
   and up to 3 minutes of the rest.
 - The address rate limit on main counts every route from one address. On a merge, the vault's routes must be left out

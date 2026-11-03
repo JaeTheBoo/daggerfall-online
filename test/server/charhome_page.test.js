@@ -1,0 +1,391 @@
+// The page's session over a realm character's home, end to end: src/systems/realmHome.js on one side of a socket, the
+// real Character (server/src/characterHome.js) on the other, and the account Worker's vault on the real migrations
+// behind it. The home's object state and sockets are the runtime's calls faked, as in charhome_actor.test.js. The
+// home's clock is moved by hand, and the page's timers are the test's.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import worker from '../../server-account/src/index.js';
+import { _resetVaultKey } from '../../server-account/src/vault.js';
+import { Character, VaultLine, _resetHomeKey } from '../../server/src/characterHome.js';
+import { HOME_CLOSE, HOME_FLUSH_SOON_MS, HOME_LINGER_MS, HOME_LEND_MS, CHAR_HOME_PREFIX } from '../../src/net/realm/charHome.js';
+import { mintIdentity } from '../../src/net/accountClient.js';
+import { openHomeBoot, stampIn, HOME_AGAIN_MS } from '../../src/systems/realmHome.js';
+import { readUnsent } from '../../src/systems/realmSaves.js';
+import { standService } from '../accountDb.mjs';
+import { freshSave, realmJoinAt, recordOf } from '../realmSeat.mjs';
+
+const { subtle } = globalThis.crypto;
+const KEY = 'vault-key-for-the-page-pins';
+const BASE = 'https://accounts.invalid';
+const RELAY = 'wss://relay.test';
+const realNow = Date.now;
+let skew = 0;
+Date.now = () => realNow() + skew;
+const skewBy = (/** @type {number} */ ms) => { skew += ms; };
+const ticks = async (n = 30) => { for (let i = 0; i < n; i++) await new Promise((r) => setImmediate(r)); };
+/** Turns until `done`: a hello that joins first runs the token, the join and the checkout through the service. */
+const until = async (/** @type {() => boolean} */ done) => { for (let i = 0; i < 100 && !done(); i++) await ticks(); };
+
+function memStore() {
+  const m = new Map();
+  return {
+    getItem: (/** @type {string} */ k) => (m.has(k) ? m.get(k) : null),
+    setItem: (/** @type {string} */ k, /** @type {string} */ v) => { m.set(k, String(v)); },
+    removeItem: (/** @type {string} */ k) => { m.delete(k); },
+    key: (/** @type {number} */ i) => [...m.keys()][i] ?? null,
+    get length() { return m.size; },
+  };
+}
+
+/** The page's timers, fired only when the test runs them. */
+function clock() {
+  /** @type {Array<{ at: number, fn: () => void }>} */
+  const due = [];
+  let t = 0;
+  return {
+    later: (/** @type {() => void} */ fn, /** @type {number} */ ms) => {
+      const e = { at: t + ms, fn };
+      due.push(e);
+      return () => { const i = due.indexOf(e); if (i >= 0) due.splice(i, 1); };
+    },
+    async run(/** @type {number} */ ms) {
+      const end = t + ms;
+      for (;;) {
+        due.sort((a, b) => a.at - b.at);
+        const e = due[0];
+        if (!e || e.at > end) break;
+        due.shift();
+        t = e.at;
+        e.fn();
+        await ticks();
+      }
+      t = end;
+      await ticks();
+    },
+    now: () => t,
+  };
+}
+
+/** The runtime's object state: storage, the alarm, and the sockets it holds. */
+function fakeState() {
+  const store = new Map();
+  /** @type {any[]} */
+  const sockets = [];
+  const st = {
+    store,
+    sockets,
+    /** @type {number | null} */ alarm: null,
+    storage: {
+      async get(/** @type {any} */ k) {
+        if (Array.isArray(k)) return new Map(k.filter((x) => store.has(x)).map((x) => [x, structuredClone(store.get(x))]));
+        return structuredClone(store.get(k));
+      },
+      async put(/** @type {any} */ k, /** @type {any} */ v) {
+        if (typeof k === 'object') for (const [a, b] of Object.entries(k)) store.set(a, structuredClone(b));
+        else store.set(k, structuredClone(v));
+      },
+      async delete(/** @type {any} */ k) { for (const x of [k].flat()) store.delete(x); },
+      async deleteAll() { store.clear(); },
+      async setAlarm(/** @type {number} */ t) { st.alarm = t; },
+      async deleteAlarm() { st.alarm = null; },
+    },
+    getWebSockets: () => sockets.filter((s) => !s.closed),
+  };
+  return st;
+}
+
+async function stood() {
+  _resetVaultKey();
+  _resetHomeKey();
+  skew = 0;
+  const S = await standService({ VAULT_KEY: KEY });
+  const pub = Buffer.from(new Uint8Array(await subtle.exportKey('raw', S.identityPublic))).toString('base64url');
+  S.env.IDENTITY_PUBLIC_KEY = pub;
+  const lines = new Map();
+  /** @type {any} */
+  const env = {
+    CHAR_HOME: 'on',
+    VAULT_KEY: KEY,
+    IDENTITY_PUBLIC_KEY: pub,
+    ACCOUNTS: { fetch: async (/** @type {Request} */ req) => worker.fetch(req, S.env) },
+    VAULT_LINES: {
+      idFromName: (/** @type {string} */ n) => n,
+      get: (/** @type {string} */ n) => {
+        if (!lines.has(n)) lines.set(n, new VaultLine({}, env));
+        const line = lines.get(n);
+        return { fetch: (/** @type {string} */ url, /** @type {any} */ init) => line.fetch(new Request(url, init)) };
+      },
+    },
+  };
+  const sendLines = async () => {
+    await ticks();
+    for (const l of lines.values()) {
+      if (l.timer) clearTimeout(l.timer);
+      l.timer = null;
+      await l.send();
+    }
+    await ticks();
+  };
+  const ring = async (/** @type {any} */ home) => {
+    const p = home.alarm();
+    await sendLines();
+    await p;
+    await ticks();
+  };
+  const row = (/** @type {string} */ id) => S.env.DB._raw.prepare('SELECT seq, lease, lease_epoch FROM realm_characters WHERE id = ?').get(id);
+
+  /** The character's home, and the page's WebSocket to it: a frame each way a turn later, in order. */
+  const homeFor = (/** @type {string} */ id) => {
+    const state = fakeState();
+    const home = new Character(state, env);
+    /** @type {any[]} */
+    const opened = [];
+    class PageSocket {
+      constructor(/** @type {string} */ url) {
+        assert.equal(url, `${RELAY}${CHAR_HOME_PREFIX}${id}`);
+        /** @type {any} */ this.onopen = null;
+        /** @type {any} */ this.onmessage = null;
+        /** @type {any} */ this.onclose = null;
+        /** @type {any} */ this.onerror = null;
+        this.done = false;
+        this.chain = Promise.resolve();
+        let att = { id, hello: false };
+        const page = this;
+        /** the home's side of the socket */
+        this.server = {
+          /** @type {any[]} */ frames: [],
+          /** @type {any} */ closed: null,
+          send: (/** @type {string} */ s) => {
+            page.server.frames.push(JSON.parse(s));
+            setImmediate(() => { if (!page.done) page.onmessage?.({ data: s }); });
+          },
+          close: (/** @type {number} */ code, /** @type {string} */ why) => {
+            page.server.closed = { code, why };
+            setImmediate(() => page._closed(code, why));
+          },
+          serializeAttachment: (/** @type {any} */ a) => { att = structuredClone(a); },
+          deserializeAttachment: () => att,
+        };
+        state.sockets.push(this.server);
+        opened.push(this);
+        setImmediate(() => this.onopen?.());
+      }
+      send(/** @type {string} */ raw) {
+        if (this.done) throw new Error('closed');
+        this.chain = this.chain.then(() => home.webSocketMessage(this.server, raw));
+      }
+      close(code = 1000, reason = '') {
+        if (this.server.closed) return;
+        this.server.closed = { code, why: reason };
+        this.chain = this.chain.then(() => home.webSocketClose(this.server));
+        setImmediate(() => this._closed(code, reason));
+      }
+      /** the page's network went: the home hears the close as the runtime tells it */
+      drop() {
+        this.server.closed = { code: 1006 };
+        this.chain = this.chain.then(() => home.webSocketClose(this.server));
+        this._closed(1006, '');
+      }
+      _closed(/** @type {number} */ code, /** @type {string} */ reason) {
+        if (this.done) return;
+        this.done = true;
+        this.onclose?.({ code, reason });
+      }
+    }
+    return { home, state, opened, WS: PageSocket, last: () => opened.at(-1) };
+  };
+
+  /** A player seated as a realm character, and the page's door to the account service. */
+  const player = async (/** @type {string} */ handle, /** @type {any} */ save = null) => {
+    const who = await S.seated(handle, { save });
+    const storage = memStore();
+    const io = { fetch: (/** @type {string} */ u, /** @type {any} */ i) => worker.fetch(new Request(u, i), S.env), base: BASE, secret: who.secret, storage, player: who.id };
+    return { ...who, io, storage };
+  };
+  /** The page booted through the character's home, and its session. */
+  const boot = async (/** @type {any} */ p, at = homeFor(p.character)) => {
+    const clk = clock();
+    /** @type {string[]} */
+    const lost = [];
+    // a token's claims differ only by their second, and the home takes each token once
+    const mint = (/** @type {any} */ io, /** @type {string} */ id) => { skewBy(1000); return mintIdentity(io, id); };
+    const b = await openHomeBoot({ io: p.io, id: p.character, relay: RELAY, WS: at.WS, later: clk.later, mint, mark: '0123456789abcdef' });
+    assert.equal(b.ok, true, JSON.stringify(b));
+    const s = b.home({ onLost: (/** @type {string} */ w) => lost.push(w), hidden: () => false, watchHidden: () => {}, now: clk.now, rand: () => 0.5 });
+    return { ...at, clk, b, s, lost };
+  };
+  return { S, env, sendLines, ring, row, homeFor, player, boot };
+}
+
+test('the page boots through the home, its checkpoint is kept, and the vault takes it with the stamp of the page that sent it', async () => {
+  const { S, ring, row, player, boot } = await stood();
+  const a = await player('Aldric', freshSave({ name: 'Aldric', goldPieces: 77 }));
+  const { home, b, s, lost } = await boot(a);
+  assert.equal(b.seq, 1);
+  assert.equal(b.snap.goldPieces, 77);
+  assert.equal(b.snap.characterId, a.character);
+  assert.equal(row(a.character).lease, home.held.lease, 'the home checked the character out');
+  assert.deepEqual(await s.checkpoint(JSON.stringify(freshSave({ name: 'Aldric', goldPieces: 90 }))), { ok: true, seq: 1 });
+  assert.equal(readUnsent(a.storage, a.character), null, 'kept by the home: no copy on the device');
+  skewBy(HOME_FLUSH_SOON_MS);
+  await ring(home);
+  assert.equal(row(a.character).seq, 2);
+  assert.equal(recordOf(S.env, a.character).goldPieces, 90);
+  assert.deepEqual(stampIn(JSON.stringify(recordOf(S.env, a.character))), { mark: '0123456789abcdef', n: 1 });
+  assert.equal(s.seq, 2, "the commit's word moved the session's sequence");
+  assert.deepEqual(lost, []);
+});
+
+test('the leave commits and gives the lease back; a rejoin joins, since no lease stands, and plays on through a new checkout', async () => {
+  const { ring, row, player, boot } = await stood();
+  const a = await player('Aldric', freshSave({ name: 'Aldric', goldPieces: 50 }));
+  const { home, s, opened } = await boot(a);
+  assert.equal((await s.checkpoint(JSON.stringify(freshSave({ name: 'Aldric', goldPieces: 60 })))).ok, true);
+  const left = s.leave();
+  await ticks();
+  await ring(home);
+  assert.deepEqual(await left, { ok: true, data: { released: true } });
+  assert.deepEqual([row(a.character).seq, row(a.character).lease], [2, null]);
+  assert.equal(home.held, null);
+  const epoch = row(a.character).lease_epoch;
+  const again = await s.rejoin();
+  assert.deepEqual(again, { ok: true, seq: 2 });
+  assert.equal(opened.length, 2);
+  assert.equal(row(a.character).lease, home.held.lease, 'a new checkout');
+  assert.notEqual(row(a.character).lease_epoch, epoch);
+  assert.equal((await s.checkpoint(JSON.stringify(freshSave({ name: 'Aldric', goldPieces: 70 })))).ok, true);
+  skewBy(HOME_FLUSH_SOON_MS);
+  await ring(home);
+  assert.equal(row(a.character).seq, 3);
+});
+
+test("a tab's join fences the home, and the page is told the character is another's", async () => {
+  const { S, ring, player, boot } = await stood();
+  const a = await player('Aldric');
+  const { home, s, lost, last } = await boot(a);
+  await realmJoinAt(S.env, a.secret, a.character);
+  assert.equal((await s.checkpoint(JSON.stringify(freshSave({ name: 'Aldric', goldPieces: 999 })))).ok, true);
+  skewBy(HOME_FLUSH_SOON_MS);
+  await ring(home);
+  assert.deepEqual(lost, ['lease']);
+  assert.equal(s.lost, 'lease');
+  assert.equal(last().server.closed.code, HOME_CLOSE.lost);
+});
+
+test('a socket that drops is said hello on again inside the wait: the same checkout, and the checkpoints go on', async () => {
+  const { ring, row, player, boot } = await stood();
+  const a = await player('Aldric');
+  const { home, s, clk, opened, lost } = await boot(a);
+  assert.equal((await s.checkpoint(JSON.stringify(freshSave({ name: 'Aldric', posX: 3 })))).ok, true);
+  const epoch = row(a.character).lease_epoch;
+  opened.at(-1).drop();
+  await ticks();
+  assert.ok(home.held.linger > Date.now(), 'the home waits for the page');
+  await clk.run(HOME_AGAIN_MS);
+  assert.equal(opened.length, 2);
+  assert.equal(home.held.linger, null);
+  assert.equal(row(a.character).lease_epoch, epoch, 'no new checkout');
+  assert.equal((await s.checkpoint(JSON.stringify(freshSave({ name: 'Aldric', goldPieces: 140 })))).ok, true);
+  skewBy(HOME_FLUSH_SOON_MS);
+  await ring(home);
+  assert.equal(row(a.character).seq, 2);
+  assert.deepEqual(lost, []);
+});
+
+test('past the wait the home lets the character go, and the hello after it joins and checks it out again', async () => {
+  const { ring, row, player, boot } = await stood();
+  const a = await player('Aldric');
+  const { home, s, clk, opened, lost } = await boot(a);
+  assert.equal((await s.checkpoint(JSON.stringify(freshSave({ name: 'Aldric', goldPieces: 120 })))).ok, true);
+  opened.at(-1).drop();
+  await ticks();
+  skewBy(HOME_LINGER_MS);
+  await ring(home);
+  assert.equal(row(a.character).lease, null, 'committed and given back');
+  assert.equal(row(a.character).seq, 2);
+  await clk.run(HOME_AGAIN_MS);
+  assert.equal(opened.length, 2);
+  await until(() => !!home.held?.save);
+  assert.equal(row(a.character).lease, home.held.lease);
+  assert.deepEqual(lost, [], "the vault's save is the one this page sent");
+});
+
+test("an act borrows the home's lease: it runs under the lent lease, and the home reads the record back", async () => {
+  const { S, ring, row, player, boot, sendLines } = await stood();
+  const a = await player('Aldric', freshSave({ name: 'Aldric', goldPieces: 50 }));
+  const { home, s, lost } = await boot(a);
+  assert.equal((await s.checkpoint(JSON.stringify(freshSave({ name: 'Aldric', goldPieces: 80 })))).ok, true);
+  /** @type {any} */
+  let saw = null;
+  const act = s.transact(async (/** @type {any} */ at) => {
+    saw = { ...at, row: row(a.character) };
+    // an act lands as prepareRealmRecord lands one: the record one on, at an object of its own
+    const key = `act-${a.character}-${at.seq + 1}`;
+    const bytes = new TextEncoder().encode(JSON.stringify(freshSave({ name: 'Aldric', goldPieces: 30 })));
+    S.env.SAVES._map.set(key, bytes);
+    S.env.DB._raw.prepare('UPDATE realm_characters SET seq = ?, obj = ?, bytes = ? WHERE id = ? AND lease = ?').run(at.seq + 1, key, bytes.byteLength, a.character, at.lease);
+    return { ok: true, seq: at.seq + 1 };
+  });
+  await sendLines();
+  const r = await act;
+  assert.deepEqual(r, { ok: true, seq: 3 });
+  assert.equal(saw.lease, home.held.lease, 'the lent lease is the checkout\'s');
+  assert.equal(saw.seq, 2, 'what waited was committed first');
+  assert.equal(saw.row.seq, 2);
+  assert.equal(s.seq, 3);
+  assert.equal(JSON.parse(home.held.save).goldPieces, 30, "the home holds the act's record");
+  assert.equal((await s.checkpoint(JSON.stringify(freshSave({ name: 'Aldric', goldPieces: 35 })))).ok, true);
+  skewBy(HOME_FLUSH_SOON_MS);
+  await ring(home);
+  assert.equal(row(a.character).seq, 4);
+  assert.equal(recordOf(S.env, a.character).goldPieces, 35);
+  assert.deepEqual(lost, []);
+});
+
+test('an act whose page drops while the lease is out: the home takes it back when the lend runs out and lets the character go, and the next hello checks it out again', async () => {
+  const { S, ring, row, player, boot } = await stood();
+  const a = await player('Aldric');
+  const { home, s, clk, opened, lost } = await boot(a);
+  /** @type {any} */
+  let release = null;
+  const act = s.transact(async (/** @type {any} */ at) => {
+    await new Promise((r) => { release = r; });
+    const key = `act-${a.character}-${at.seq + 1}`;
+    const bytes = new TextEncoder().encode(JSON.stringify(freshSave({ name: 'Aldric', goldPieces: 5 })));
+    S.env.SAVES._map.set(key, bytes);
+    S.env.DB._raw.prepare('UPDATE realm_characters SET seq = ?, obj = ?, bytes = ? WHERE id = ? AND lease = ?').run(at.seq + 1, key, bytes.byteLength, a.character, at.lease);
+    return { ok: true, seq: at.seq + 1 };
+  });
+  await ticks();
+  assert.ok(home.held.lent, 'the lease is out');
+  opened.at(-1).drop();
+  release();
+  await ticks();
+  await clk.run(HOME_AGAIN_MS);
+  assert.equal(opened.length, 2);
+  assert.deepEqual([opened[1].server.closed?.code, opened[1].server.closed?.why], [1013, 'lent'], 'no hello while the lease is out');
+  skewBy(HOME_LEND_MS);
+  await ring(home);
+  assert.equal(home.held, null, 'taken back, and let go: the wait for the page ran out while the lease was lent');
+  assert.deepEqual([row(a.character).seq, row(a.character).lease], [2, null]);
+  await clk.run(HOME_AGAIN_MS * 2);
+  assert.equal(opened.length, 3);
+  await until(() => !!home.held?.save);
+  assert.equal(row(a.character).lease, home.held.lease, 'checked out again');
+  assert.deepEqual(await act, { ok: true, seq: 2 });
+  assert.equal(s.seq, 2);
+  assert.equal(row(a.character).seq, 2);
+  assert.deepEqual(lost, []);
+  assert.equal((await s.checkpoint(JSON.stringify(freshSave({ name: 'Aldric', goldPieces: 6 })))).ok, true);
+});
+
+test('a fall held for a Resurrect runs on the lent lease, and the session ends dead', async () => {
+  const { player, boot, row } = await stood();   // row: the fall writes no save
+  const a = await player('Aldric');
+  const { home, s, lost } = await boot(a);
+  assert.equal(await s.die('fell', { hold: true }), true);
+  assert.equal(s.lost, 'dead');
+  assert.equal(home.held.dead, true, 'the home holds the fall');
+  assert.equal(row(a.character).seq, 1);
+  assert.deepEqual(lost, []);
+});
