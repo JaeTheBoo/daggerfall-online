@@ -16,6 +16,8 @@ import os
 
 import numpy as np
 
+import fphand
+
 COMMON = {
     'focal': 300.0,      # the eye's focal length, in the screen's pixels
     'aspect': 1.0,       # how much taller than wide a screen pixel draws a thing
@@ -40,6 +42,10 @@ FISTS = {
     'boot_r': 1.0,       # the boot's and the leggings' girth
     'foot': 1.0,         # the foot's length
     'ankle': 100.0,      # degrees between the shin and the foot
+}
+CLIMB = {
+    'arm_r': 1.0,        # the sleeve's girth
+    'hand': 1.0,         # the gloved hand's size, cuff and all
 }
 SHAPE = {}
 ROWS = 64   # rings along the blade
@@ -311,6 +317,47 @@ def _boot(S):
     return _join([(lv, lt, 3), (cv, ct, 2), (bv, bt, 2), (fv, ft, 2)])
 
 
+def _climb_arm(S):
+    """The climbing arm: a pale linen sleeve, and over it a leather gauntlet glove on the left hand (fphand.py: a pose
+    bends its fingers). The gauntlet's cuff flares from the wrist over the sleeve, wrinkled where it bunches at the wrist,
+    and ends in a rolled rim turned in onto the sleeve. Materials 0, 1."""
+    k, r = S['hand'], S['arm_r']
+    open_z = WRIST - 0.08 * k   # the cuff's open end
+    z = np.linspace(0.0, open_z + 0.02, 28)
+    t = z / WRIST
+    sleeve = lambda t: (0.052 - 0.032 * t) * r   # noqa: E731   # loose toward the elbow, close at the wrist
+    sv, st = _axis_loft(z, sleeve(t), sleeve(t) * 0.88, caps=(True, False), n=40,
+                        swell=lambda i, th: _sleeve_folds(z[i], th))
+    lip = sleeve(open_z / WRIST)
+    # the cuff's profile from its rim to the hand: (height over the rim, across, deep)
+    prof = np.array([(-0.004, lip * 1.02 / k, lip * 0.9 / k), (-0.001, 0.042, 0.036), (0.004, 0.045, 0.038),
+                     (0.011, 0.042, 0.035), (0.03, 0.04, 0.032), (0.055, 0.037, 0.028), (0.07, 0.036, 0.027),
+                     (0.08, 0.035, 0.026), (0.092, 0.035, 0.025)])
+    gz = np.linspace(prof[0, 0], prof[-1, 0], 30)
+    ga = np.interp(gz, prof[:, 0], prof[:, 1]) * k
+    gb = np.interp(gz, prof[:, 0], prof[:, 2]) * k
+    gz = open_z + gz * k
+    bunch = np.clip((gz - open_z - 0.02 * k) / (0.06 * k), 0.0, 1.0)   # wrinkles bunch toward the wrist
+    gv, gt = _axis_loft(gz, ga, gb, n=40, swell=lambda i, th: bunch[i] * _cuff_wrinkles(gz[i], th))
+    wrist = np.array([0.0, 0.0, WRIST])
+    out, piece = [(sv, st, 0), (gv, gt, 1)], [np.full(len(sv) + len(gv), -1)]
+    for i, (name, blobs) in enumerate(fphand.pieces().items()):
+        hv, ht = _blob_mesh(f'climb_{name}', blobs, 0.0022)
+        out.append((wrist + (hv - wrist) * k, ht, 1))
+        piece.append(np.full(len(hv), i))
+    v, q, m = _join(out)
+    _RIGS[('climbarm', 'arm', k, len(v))] = fphand.rig(v, np.concatenate(piece), k)
+    return v, q, m
+
+
+def _cuff_wrinkles(z, th):
+    """A gauntlet's cuff wrinkles: soft rings round it, a little slanted, as leather bunches at a bent wrist."""
+    return 0.06 * np.sin(z * 260.0 + 0.6 * np.cos(th) + 0.4 * np.sin(2 * th)) + 0.02 * np.sin(z * 520.0 + th)
+
+
+_RIGS = {}   # (weapon, part, hand size, vertices) -> a jointed part's rig, made with its mesh
+
+
 def _join(pieces):
     vs, ts, ms, base = [], [], [], 0
     for v, t, m in pieces:
@@ -329,7 +376,13 @@ WEAPONS = {
     'fists': {'parts': {'fist': _fist, 'boot': _boot}, 'mats': ('sleeve', 'glove', 'boot', 'legging'), 'shape': FISTS,
               'length': lambda S, part: WRIST + KNUCKLES * S['fist'] if part == 'fist' else SHIN,
               'girth': lambda S, part: 0.12 * S['fist'] if part == 'fist' else 0.17 * S['boot_r'],
-              'root_r': lambda S, part: 0.06 * S['arm_r'] if part == 'fist' else 0.075 * S['boot_r']},
+              'root_r': lambda S, part: 0.06 * S['arm_r'] if part == 'fist' else 0.075 * S['boot_r'],
+              'joints': {'boot': (('bend', 8.0, (-45.0, 45.0), 25.0, 0.0),)}},
+    'climbarm': {'parts': {'arm': _climb_arm}, 'mats': ('linen', 'gauntlet'), 'shape': CLIMB,
+                 'length': lambda S, part: WRIST + 0.088 * S['hand'],
+                 'girth': lambda S, part: 0.1 * S['arm_r'],
+                 'root_r': lambda S, part: 0.052 * S['arm_r'],
+                 'joints': {'arm': fphand.JOINTS}},
 }
 
 
@@ -345,21 +398,31 @@ def root_radius(weapon, S=None, part=None):
     return WEAPONS[weapon]['root_r'](S, part or parts(weapon)[0])
 
 
-def joint(weapon, part=None, S=None):
-    """A part's joint, or None: (the first of the vertices that turn at it, its pivot, its axis). The boot's foot turns
-    at the ankle, about the leg's X: a pose's `bend` (degrees) opens the ankle past the shape's `ankle`."""
-    if weapon == 'fists' and (part or parts(weapon)[0]) == 'boot':
-        v, _, _, _ = arrays(weapon, S, 'boot')
-        return len(v) - len(_blob_mesh('foot', _foot_blobs, 0.003)[0]), np.array([0.0, 0.0, SHIN]), np.array([1.0, 0, 0])
-    return None
+def joints(weapon, part=None):
+    """A part's joints beyond its place on the screen: (name, the fit's step, its bounds, the prior's unit, its rest), a
+    number each a pose carries by name. The boot bends its ankle (`bend`, degrees, opening it past the shape's `ankle`);
+    the climbing arm bends its fingers, thumb and wrist (fphand.JOINTS)."""
+    return WEAPONS[weapon].get('joints', {}).get(part or parts(weapon)[0], ())
 
 
-def posed(weapon, part, v, bend, S=None):
-    """A part's vertices `v` with its joint bent `bend` degrees (fpstage.pose_matrix places the part; this bends it)."""
-    j = joint(weapon, part, S) if bend else None
-    if j is None:
+def _ankle(S=None):
+    """The boot's ankle: (the first of the vertices that turn at it, its pivot, its axis, the leg's X)."""
+    v, _, _, _ = arrays('fists', S, 'boot')
+    return len(v) - len(_blob_mesh('foot', _foot_blobs, 0.003)[0]), np.array([0.0, 0.0, SHIN]), np.array([1.0, 0, 0])
+
+
+def posed(weapon, part, v, pose, S=None):
+    """A part's vertices `v` bent as `pose` bends its joints (fpstage.pose_matrix places the part; this bends it)."""
+    part = part or parts(weapon)[0]
+    if weapon == 'climbarm':
+        k = (S or SHAPE)['hand']
+        if ('climbarm', part, k, len(v)) not in _RIGS:
+            arrays(weapon, S, part)
+        return fphand.pose(v, _RIGS[('climbarm', part, k, len(v))], pose)
+    bend = pose.get('bend', 0.0) if joints(weapon, part) else 0.0
+    if not bend:
         return v
-    start, pivot, axis = j
+    start, pivot, axis = _ankle(S)
     a = math.radians(bend)
     c, s = math.cos(a), math.sin(a)
     x, y, z = axis
@@ -423,6 +486,13 @@ def palette():
         'boot': _leather('boot', (0.17, 0.05, 0.025), (0.32, 0.14, 0.06), scale=45.0, rough=0.5, crease=0.2,
                          period=0.03, width=0.2, bump=0.9, ridge_lift=0.16, patches=0.06),
         'legging': _laced('legging', (0.5, 0.4, 0.22), (0.08, 0.055, 0.03)),
+        # the climbing arm's pale sleeve, folded slantwise every few pixels as the climbing paintings draw it
+        'linen': _leather('linen', (0.52, 0.52, 0.52), (0.64, 0.64, 0.64), scale=30.0, rough=0.95, crease=0.55,
+                          period=0.008, width=0.24, bump=0.3, ridge_lift=0.12, patches=None, distortion=4.0,
+                          rings=0.0),
+        # the climbing arm's gauntlet: mottled, finely creased, with a satin sheen on its knuckles
+        'gauntlet': _leather('gauntlet', (0.22, 0.14, 0.055), (0.4, 0.27, 0.12), scale=70.0, rough=0.5, crease=0.62,
+                             period=0.022, width=0.12, bump=0.4, ridge_lift=0.08, patches=0.05),
     }
 
 
@@ -434,12 +504,14 @@ def _rest_vector(nt):
 
 
 def _leather(name, dark, light, scale, rough, crease=0.6, period=0.016, width=0.08, bump=0.5, ridge_lift=0.1,
-             patches=0.08):
+             patches=0.08, distortion=9.0, rings=0.35):
     """Worn leather: its colour mottled between `dark` and `light`, crumpled by creases. A crease is a dark stroke a few
     pixels wide where one of two sets of wavy bands bottoms out: one set rings the part (about its own axis), the other
     runs slantwise, both bent about by noise as soft leather folds. `period` is the bands' spacing (metres), `width` the
     share of it a stroke takes, `crease` how dark a stroke falls (0 black, 1 none); each stroke is sunk in the bump, and
-    `ridge_lift` lightens the fold's ridge beside it. The folds bunch in patches about `patches` metres across."""
+    `ridge_lift` lightens the fold's ridge beside it. The folds bunch in patches about `patches` metres across (None:
+    folds everywhere), `distortion` bends them about (low: even bands, as cloth's), and `rings` is how dark the set
+    ringing the part falls beside the slanted one (0: none)."""
     import bpy
     m = bpy.data.materials.new(name)
     m.use_nodes = True
@@ -478,29 +550,31 @@ def _leather(name, dark, light, scale, rough, crease=0.6, period=0.016, width=0.
         L.new(wave.outputs['Fac'], line.inputs['Value'])
         return line.outputs['Result']
     # the folds run slantwise, bent about by noise; a faint second set rings the part
-    slants, rings = strokes('DIAGONAL', 1.0, 9.0), strokes('Z', 1.5, 8.0)
+    slants, ringed = strokes('DIAGONAL', 1.0, distortion), strokes('Z', 1.5, distortion * 0.9)
     faint = nt.nodes.new('ShaderNodeMath')
     faint.operation = 'MULTIPLY'
-    faint.inputs[1].default_value = 0.35
-    L.new(rings, faint.inputs[0])
+    faint.inputs[1].default_value = rings
+    L.new(ringed, faint.inputs[0])
     both = nt.nodes.new('ShaderNodeMath')
     both.operation = 'MAXIMUM'
     L.new(slants, both.inputs[0])
     L.new(faint.outputs[0], both.inputs[1])
     # the folds bunch in patches, as crumpled leather's do, with plain stretches of hide between
-    patch = nt.nodes.new('ShaderNodeTexNoise')
-    patch.inputs['Scale'].default_value = 1.0 / patches
-    patch.inputs['Detail'].default_value = 1.0
-    L.new(_rest_vector(nt), patch.inputs['Vector'])
-    bunch = nt.nodes.new('ShaderNodeMapRange')
-    bunch.interpolation_type = 'SMOOTHSTEP'
-    bunch.inputs['From Min'].default_value = 0.45
-    bunch.inputs['From Max'].default_value = 0.6
-    L.new(patch.outputs['Fac'], bunch.inputs['Value'])
     folds = nt.nodes.new('ShaderNodeMath')
     folds.operation = 'MULTIPLY'
     L.new(both.outputs[0], folds.inputs[0])
-    L.new(bunch.outputs['Result'], folds.inputs[1])
+    folds.inputs[1].default_value = 1.0
+    if patches:
+        patch = nt.nodes.new('ShaderNodeTexNoise')
+        patch.inputs['Scale'].default_value = 1.0 / patches
+        patch.inputs['Detail'].default_value = 1.0
+        L.new(_rest_vector(nt), patch.inputs['Vector'])
+        bunch = nt.nodes.new('ShaderNodeMapRange')
+        bunch.interpolation_type = 'SMOOTHSTEP'
+        bunch.inputs['From Min'].default_value = 0.45
+        bunch.inputs['From Max'].default_value = 0.6
+        L.new(patch.outputs['Fac'], bunch.inputs['Value'])
+        L.new(bunch.outputs['Result'], folds.inputs[1])
     shade = nt.nodes.new('ShaderNodeMix')
     shade.data_type = 'RGBA'
     shade.blend_type = 'MULTIPLY'
@@ -511,7 +585,7 @@ def _leather(name, dark, light, scale, rough, crease=0.6, period=0.016, width=0.
     lift.data_type = 'RGBA'
     lift.blend_type = 'SCREEN'
     lift.inputs['B'].default_value = (ridge_lift * 1.0, ridge_lift * 0.8, ridge_lift * 0.55, 1)
-    L.new(strokes('DIAGONAL', 1.0, 9.0, ridge=True), lift.inputs['Factor'])
+    L.new(strokes('DIAGONAL', 1.0, distortion, ridge=True), lift.inputs['Factor'])
     L.new(shade.outputs['Result'], lift.inputs['A'])
     L.new(lift.outputs['Result'], b.inputs['Base Color'])
     sunk = nt.nodes.new('ShaderNodeBump')

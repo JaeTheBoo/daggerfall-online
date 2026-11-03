@@ -20,9 +20,9 @@ import numpy as np  # noqa: E402
 import fpmodel  # noqa: E402
 import fpstage  # noqa: E402
 
-# a material's class in the reference (reference.mjs): 5 the band the metal dye recolours, 6 the tan ramp, 7 the
-# red-brown ramp, else 1
-CLASSES = {'blade': 5, 'sleeve': 5, 'glove': 6, 'legging': 6, 'boot': 7}
+# a material's class in the reference (reference.mjs): 5 the band the metal dye recolours (a climbing painting's grey
+# cloth), 6 the tan ramp (its leather), 7 the red-brown ramp, else 1
+CLASSES = {'blade': 5, 'sleeve': 5, 'linen': 5, 'glove': 6, 'gauntlet': 6, 'legging': 6, 'boot': 7}
 
 
 def pairs_with(name, ref):
@@ -92,7 +92,7 @@ class Eye:
         self.names = list(fpmodel.WEAPONS[self.weapon]['mats'])
         ids = {n: k + 1 for k, n in enumerate(self.names)}
         self.ids = {part: fpmodel.triangles(self.weapon, ids, part=part) for part in self.obs}
-        self.rest = {part: v for part, (v, _, _) in self.ids.items()}   # each part's mesh before a joint bends it
+        self.rest = {part: v for part, (v, _, _) in self.ids.items()}   # each part's mesh before its joints bend it
         self.tmp = os.path.join(tempfile.mkdtemp(), 'f.png')
 
     def matrix(self, pose, part):
@@ -103,7 +103,7 @@ class Eye:
     def id_map(self, pose, part):
         """Each pixel's material (its index in `names`, from 1; 0 none), by the fitter's raster."""
         v, t, c = self.ids[part]
-        v = fpmodel.posed(self.weapon, part, v, pose.get('bend', 0.0))
+        v = fpmodel.posed(self.weapon, part, v, pose)
         M, _ = fpstage.pose_matrix(pose, fpmodel.SHAPE, fpmodel.length(self.weapon, fpmodel.SHAPE, part))
         P = v @ M[:3, :3].T + M[:3, 3]
         tri = fpstage.raster(*fpstage.project(P, fpmodel.SHAPE), t)
@@ -116,9 +116,8 @@ class Eye:
         for name, ob in self.obs.items():
             ob.hide_render = name != part
         ob = self.obs[part]
-        if fpmodel.joint(self.weapon, part):   # the joint bent as the pose bends it
-            ob.data.vertices.foreach_set('co', fpmodel.posed(self.weapon, part, self.rest[part],
-                                                             pose.get('bend', 0.0)).ravel())
+        if fpmodel.joints(self.weapon, part):   # the joints bent as the pose bends them
+            ob.data.vertices.foreach_set('co', fpmodel.posed(self.weapon, part, self.rest[part], pose).ravel())
             ob.data.update()
         ob.matrix_world = Matrix(self.matrix(pose, part).tolist())
         work = stage.render_rgba(self.tmp)
@@ -159,6 +158,45 @@ def finish(work, ids, names):
     return out
 
 
+def series_poses(rec, pose, joints):
+    """A record's series (the climbing arms'): its fitted `pose` with the hand stepped through the series' keys - each
+    key a place along the run (`at`, 0 to 1) and joint values, a value a key leaves out the fitted pose's - one pose a
+    frame, the arm held where it was fitted."""
+    ser = rec['series']
+    keys = sorted(ser['keys'], key=lambda k: k['at'])
+    n = ser['frames']
+    out = []
+    for k in range(n):
+        u = k / (n - 1) if n > 1 else 0.0
+        j = max(i for i, key in enumerate(keys) if key['at'] <= u + 1e-9) if u >= keys[0]['at'] else 0
+        a, b = keys[j], keys[min(j + 1, len(keys) - 1)]
+        w = 0.0 if b['at'] <= a['at'] else (u - a['at']) / (b['at'] - a['at'])
+        p = dict(pose)
+        for name, *_ in joints:
+            va, vb = a.get(name, pose.get(name, 0.0)), b.get(name, pose.get(name, 0.0))
+            p[name] = float(va + (vb - va) * w)
+        out.append(p)
+    return out
+
+
+def outlined(pic, dark):
+    """A picture's edge drawn dark, as a painted sprite's is: each drawn texel beside a clear one, its colour times
+    `dark`. Where the canvas cuts the arm off is no edge."""
+    on = pic[..., 3] > 0
+    p = np.pad(on, 1, constant_values=True)
+    edge = on & ~(p[:-2, 1:-1] & p[2:, 1:-1] & p[1:-1, :-2] & p[1:-1, 2:])
+    out = pic.copy()
+    out[edge, :3] = np.round(out[edge, :3] * dark).astype(np.uint8)
+    return out
+
+
+def series_rect(rec):
+    """A series frame's canvas: the record's grown by the series' pad (left, top, right, bottom)."""
+    x, y, cw, ch = rect(rec)
+    left, top, right, bottom = rec['series']['pad']
+    return [x - left, y - top, cw + left + right, ch + top + bottom]
+
+
 def screens(eye, spec, records=None):
     """Every frame's whole screen, by record: a mirrored record is its source's flipped."""
     out = {}
@@ -192,8 +230,20 @@ def main():
     os.makedirs(args.out, exist_ok=True)
     import stage
     n = 0
-    for r, frames in sorted(screens(eye, spec, only).items()):
-        if only and r not in only:
+    for r, rec in enumerate(spec['records']):   # a series (the climbing arms): its own frames, the arm still
+        if 'series' not in rec or (only and r not in only):
+            continue
+        part = part_of(spec, rec)
+        for k, pose in enumerate(series_poses(rec, FIT[f'{r}:0'], fpmodel.joints(spec['weapon'], part))):
+            scr = eye.screen(pose, part)
+            pic = scr if args.work else fpstage.crop(scr, series_rect(rec))
+            if rec['series'].get('outline'):
+                pic = outlined(pic, rec['series']['outline'])
+            stage.write_png(os.path.join(args.out, f"{rec['series']['name']}-{k}.png"), pic)
+            n += 1
+    plain = {r for r, rec in enumerate(spec['records']) if 'series' not in rec and (not only or r in only)}
+    for r, frames in sorted(screens(eye, spec, plain).items() if plain else ()):
+        if r not in plain:
             continue
         rec = spec['records'][r]
         for f, scr in enumerate(frames):

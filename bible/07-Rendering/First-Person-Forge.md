@@ -4,8 +4,9 @@ The first-person forge makes the game's own first-person weapon frames. It rende
 by the player's eye, into every record and frame of a Daggerfall first-person archive (`WEAPON*.CIF`), at each
 record's own size. The game wears those frames in place of Daggerfall's, dyed by metal as the classic frames are.
 WEAPON04.CIF and WEAPON10.CIF are forged: the long blade every sword swings, from the tanto to the dai-katana, and the
-bare-handed fighter's punches and kicks. It is the sprite forge's workflow (`07-Rendering/Sprite-Forge.md`) turned on
-the first-person view.
+bare-handed fighter's punches and kicks. So are the climbing arms, the hands the enhanced climb draws on the wall,
+opening and closing. It is the sprite forge's workflow (`07-Rendering/Sprite-Forge.md`) turned on the first-person
+view.
 
 ## How it works
 
@@ -39,6 +40,12 @@ the first-person view.
   leggings laced up the front with bright eyelets. Its ankle and foot are one rounded mass, bent `ankle` degrees from
   the shin. The root is the knee. The ankle flexes through the swing: a pose's `bend` turns the foot about it
   (`fpmodel.py` `joint`, `posed`), in the fitter and the render alike.
+- **The climbing arm.** A left arm in a pale linen sleeve folded slantwise, under a leather gauntlet glove. The cuff
+  flares from the wrist over the sleeve, wrinkled where it bunches, and ends in a rolled rim. Its hand is jointed
+  (`tools/sprite-forge/fphand.py`): each finger bends at its three knuckles, the thumb bends at two and turns under the
+  palm, the fingers fan, and the wrist bends two ways. Each finger, the thumb and the palm are their own piece, made
+  straight in Blender, so a groove stays between fingers. A pose bends them by turning their vertices about each joint,
+  blended across it so a knuckle bends as a tube does, in the fitter and the render alike.
 - **Leather.** The glove's and the boot's leather is crumpled: dark slanted folds, each with a lit ridge beside it, bent
   about by noise and bunched in patches with plain stretches of hide between (`fpmodel.py` `_leather`). A fold is a few
   pixels wide, so it stays a stroke at the frames' size.
@@ -66,6 +73,14 @@ the first-person view.
   one whose render looks like Daggerfall's frame.
 - **Canvases.** Past a canvas edge the outline runs into, Daggerfall's canvas cut the weapon off, so the weapon may go
   on there. Anywhere else, what the weapon draws on the screen past the canvas counts against the fit.
+- **Pictures.** A spec record may name a `picture` in place of a classic record: the climbing arms are fitted to the
+  two climbing paintings (`public/art/climb-grip.png`, `climb-reach.png`). `reference.mjs` reads a picture with no
+  ARENA2: its outline from its alpha, its grey cloth (class 5) told from its leather (6) by colour. The hand's joints
+  are fitted with the arm's place.
+- **Series.** A record with a `series` renders a run of frames instead of its own: the arm held where it was fitted, the
+  hand stepped through the series' keys (`fpforge.py` `series_poses`). The grip runs from holding the stone to an open
+  hand, the reach from a closed claw to a spread hand. Each frame is the painting's canvas grown by the series' `pad`,
+  so open fingers have room.
 - **Mirrors.** Daggerfall's right-hand strikes are its left-hand ones flipped: WEAPON04's records 4 and 5 are 3 and 2.
   A spec record with `mirror` is its source's whole screen flipped, then cut to its own canvas. It is never fitted.
 - **Fitting the shape.** `fpfit.py --shape` fits the lens and the weapon's proportions over every frame in its fitted
@@ -87,6 +102,11 @@ the first-person view.
   `snapForgeFrame`). A grey texel goes to the nearest step of the metal band, the 16 indices ChangeDye recolours. Any
   other colour goes to its nearest palette colour outside the band. The palette is the player's own.
 - **After the snap.** The metal's dye, the mirror, the widget and the glow take the frame as they take the classic one.
+- **The climbing hands.** The series go to `public/art/climb/` as `grip-<k>.png` and `reach-<k>.png`. The enhanced
+  climb's hands wear them (`src/combat/climbForge.js`, `src/combat/climbHands.js`): each hand shows the frame for how
+  open it is, 0 holding the stone and 1 reaching for the next or pressed flat on a top, and the reaching arm's fingers
+  flex as it feels for a hold. A frame's box is its painting's, grown by the pad. The paintings stand in until a whole
+  series is loaded, and for good if one will not load. They are not palette frames: no snap, no dye.
 - **Over and under.** A frame a mod answers (Diverse Weapons, Weapon Widget's, an attached texture mod) is worn first.
   The forge's frame stands under them and over the classic one. A forge picture that is not the classic frame's size is
   not worn.
@@ -95,7 +115,9 @@ the first-person view.
 
 Blender runs as a Python module: `pip install bpy==5.2.3` (Python 3.13). Fitting needs `scipy` and `cma` beside it.
 
-The long blade's run; the fists' is the same with `WEAPON10`.
+The long blade's run; the fists' is the same with `WEAPON10`. The climbing arms' is the same with `CLIMB`, its
+reference read from its paintings with no ARENA2 (`node tools/sprite-forge/reference.mjs
+tools/sprite-forge/specs/CLIMB.json /tmp/ref-CLIMB.json`) and its frames written with `--out public/art/climb`.
 
 ```
 ARENA2_PATH=... node tools/sprite-forge/reference.mjs WEAPON04.CIF /tmp/ref-W04.json
@@ -115,7 +137,7 @@ lights move, and the lights again after the poses.
 ## Rules
 
 - The forge's frames are the game's own. They are rendered from the forge's weapons, never traced or repainted from a
-  record. The reference outlines and colours that fit them never enter the repo; only poses, sizes, a lamp's place and
+  record or a painting. The reference outlines and colours that fit them never enter the repo; only poses, sizes, a lamp's place and
   grade curves do (Port-Doctrine).
 - They match Daggerfall's first-person frames as closely as the forge can: the same records, frames, canvases, places
   on the screen, swings and metals.
@@ -130,16 +152,21 @@ DFU has no art of its own between the mods' frames and the classic ones.
 
 ## Code and tests
 
-- `tools/sprite-forge/` - `fpforge.py`, `fpfit.py`, `fpcolour.py`, `fpmodel.py`, `fpstage.py`, and the tables beside
-  `specs/WEAPON04.json` and `specs/WEAPON10.json` (WEAPON10's keys among them); `reference.mjs` reads a CIF archive
-  too
-- `public/art/studio/forge/WEAPON04/`, `public/art/studio/forge/WEAPON10/` - the frames
+- `tools/sprite-forge/` - `fpforge.py`, `fpfit.py`, `fpcolour.py`, `fpmodel.py`, `fphand.py`, `fpstage.py`, and the
+  tables beside `specs/WEAPON04.json`, `specs/WEAPON10.json` and `specs/CLIMB.json` (keys among them); `reference.mjs`
+  reads a CIF archive, and a spec's pictures, too
+- `public/art/studio/forge/WEAPON04/`, `public/art/studio/forge/WEAPON10/` - the frames; `public/art/climb/` - the
+  climbing arms'
+- `src/combat/climbForge.js` - the climbing frames' catalogue, a frame by how open a hand is and its box;
+  `src/combat/climbHands.js` - each hand's openness and the draw
 - `src/combat/forgeFrames.js` - the snap and the ask; `src/combat/fpsWeapon.js` `loadFpsWeaponArt`;
   `src/systems/studioArt/studioArt.js` `forgeCifFile`, `forgeWeaponPicture`; `scripts/studioArtIndex.mjs` (the listing)
 - `test/combat/forge_firstperson.test.js` - each spec against the game's table and screen places, each folder (grey
   only where metal is drawn), the mirrors, the listing, the snap, the ask, the poses and tables in bounds, the
   reference kept out of the repo, and (ARENA2) the canvases against each archive and each weapon worn and dyed;
   `tools/mutants/fpforge.json`
+- `test/combat/climbforge.test.js` - the climbing frames against their catalogue and spec, each hand's openness through
+  holds and moves, and the draw wearing them with the paintings standing in
 
 ## Open
 
@@ -152,5 +179,8 @@ DFU has no art of its own between the mods' frames and the classic ones.
 - The fists' light ranks with Daggerfall's at 0.47, the blade's at 0.87: Daggerfall's leather carries more of its own
   shading than any lamp gives.
 - The blade's fuller shows in fewer frames than Daggerfall's does.
+- The climbing arms' outlines overlap their paintings by 0.92 (the grip holding the stone) and 0.81 (the reach's
+  nearest frame). The reach's hand comes out smaller than the painting's: the two share one shape.
+- The climb's other moves (the press over a top, the vault's planted hands) wear the grip's open frames.
 - The enchanted files (WEAPO1xx.CIF) are not forged.
 - An artist's drawn first-person frame has no studio door.

@@ -28,12 +28,11 @@ import fpstage  # noqa: E402
 # and its near end from its far one, where the outline alone reads either way.
 WEIGHTS = {'sil': 0.6, 5: 0.3, 6: 0.2, 7: 0.2, 1: 0.05, 'light': 0.25}
 STEPS = np.array([6.0, 6.0, 0.04, 3.0, 3.0, 15.0])   # base u, v (px), depth (m), far end u, v (px), roll (degrees)
-BEND_STEP = 8.0   # a jointed part's bend (degrees): a kick's ankle flexes through the swing
-BEND_MAX, BEND_PULL = 45.0, 0.01   # past this a bend costs the fit this much a degree
+JOINT_PULL = 0.01   # a joint past its bounds (fpmodel.joints) costs the fit this much a degree
 # A frame's priors (Frame.priors): its neighbours in the swing, so a swing moves as one motion and no frame turns off
 # on its own where its outline reads two ways, and its key (<spec>-keys.json), typed by hand where even that is not
 # enough. Each costs its pull a squared unit off it, a unit being a pose's natural step between frames (PRIOR_UNIT).
-PRIOR_UNIT = np.array([40.0, 40.0, 0.15, 30.0, 30.0, 45.0, 25.0])
+PRIOR_UNIT = np.array([40.0, 40.0, 0.15, 30.0, 30.0, 45.0])   # and each joint's own unit
 SMOOTH_PULL, KEY_PULL, PRIOR_CAP = 0.004, 0.02, 25.0
 SHORT_PULL = 2.0   # score lost a metre the far end falls short of its screen point
 # the hand holding the weapon is never on the screen and never over the eye: its root lies past the screen's left,
@@ -44,34 +43,39 @@ EDGE = 3   # texels of outline on a canvas's edge that say Daggerfall's canvas c
 # what --shape fits, by weapon: a blade's length is the depths' to set, as an arm's and a leg's are
 SHAPE_KEYS = {'longblade': ('focal', 'blade_w', 'blade_t', 'narrow', 'tip', 'tip_k', 'curve', 'bevel', 'fuller_w',
                            'fuller_d', 'fuller_len', 'fuller_floor'),
-              'fists': ('focal', 'arm_r', 'fist', 'boot_r', 'foot', 'ankle')}
+              'fists': ('focal', 'arm_r', 'fist', 'boot_r', 'foot', 'ankle'),
+              'climbarm': ('arm_r', 'hand')}
 SHAPE_STEP = {'focal': 20.0, 'blade_w': 0.004, 'blade_t': 0.04, 'narrow': 0.05, 'tip': 0.04, 'tip_k': 0.2,
               'curve': 0.01, 'bevel': 0.04, 'fuller_w': 0.04, 'fuller_d': 0.1, 'fuller_len': 0.05, 'fuller_floor': 0.05,
-              'arm_r': 0.05, 'fist': 0.05, 'boot_r': 0.05, 'foot': 0.05, 'ankle': 5.0}
+              'arm_r': 0.05, 'fist': 0.05, 'boot_r': 0.05, 'foot': 0.05, 'ankle': 5.0, 'hand': 0.05}
 BOUNDS = {'focal': (120.0, 900.0), 'blade_w': (0.01, 0.2), 'blade_t': (0.05, 0.8), 'narrow': (0.3, 1.2),
           'tip': (0.05, 0.9), 'tip_k': (0.5, 4.0), 'curve': (-0.15, 0.15), 'bevel': (0.05, 0.6), 'fuller_w': (0.05, 0.7),
           'fuller_d': (0.0, 1.2), 'fuller_len': (0.1, 0.95), 'fuller_floor': (0.3, 0.98),
-          'arm_r': (0.6, 1.6), 'fist': (0.6, 1.6),
+          'arm_r': (0.5, 1.6), 'fist': (0.6, 1.6), 'hand': (0.6, 1.8),
           'boot_r': (0.6, 1.6), 'foot': (0.6, 1.6), 'ankle': (70.0, 150.0)}
 
 
-def pose_of(x):
+def pose_of(x, joints=()):
+    """The fit's vector as a pose: six numbers, then a jointed part's joints (fpmodel.joints) by name."""
     p = {'base': [float(x[0]), float(x[1])], 'depth': float(x[2]), 'tip': [float(x[3]), float(x[4])],
          'roll': float((x[5] + 180.0) % 360.0 - 180.0)}
-    if len(x) > 6:
-        p['bend'] = float(x[6])
+    for j, v in zip(joints, x[6:]):
+        p[j[0]] = float(v)
     return p
 
 
-def vector_of(p, n=None):
-    """A pose as the fit's vector of `n` (by default as long as the pose): six numbers, and a seventh, the bend, for a
-    jointed part."""
-    n = n or (7 if 'bend' in p else 6)
-    return np.array([*p['base'], p['depth'], *p['tip'], p.get('roll', 0.0), p.get('bend', 0.0)][:n], dtype=np.float64)
+def vector_of(p, joints=()):
+    """A pose as the fit's vector: six numbers, and a jointed part's joints (a joint the pose lacks at its rest)."""
+    return np.array([*p['base'], p['depth'], *p['tip'], p.get('roll', 0.0), *(p.get(j[0], j[4]) for j in joints)],
+                    dtype=np.float64)
+
+
+def joints_of(wpn, part):
+    return fpmodel.joints(wpn.weapon, part)
 
 
 def steps_for(wpn, part):
-    return np.append(STEPS, BEND_STEP) if fpmodel.joint(wpn.weapon, part, wpn.S) else STEPS
+    return np.append(STEPS, [j[1] for j in joints_of(wpn, part)])
 
 
 class Frame:
@@ -194,7 +198,7 @@ class Weapon:
     def image(self, pose, part, light=None):
         """The screen with `part` at `pose`: (classes, light, metres the far end falls short, materials)."""
         v, t, c, m, length, ao = self.geo[part]
-        v = fpmodel.posed(self.weapon, part, v, pose.get('bend', 0.0), self.S)
+        v = fpmodel.posed(self.weapon, part, v, pose, self.S)
         M, short = fpstage.pose_matrix(pose, self.S, length)
         P = v @ M[:3, :3].T + M[:3, 3]
         tri = fpstage.raster(*fpstage.project(P, self.S), t)
@@ -212,24 +216,27 @@ def off_screen(u, v, margin=0.0):
 
 
 def evaluate(wpn, fr, x):
-    pose = pose_of(x)
+    js = joints_of(wpn, fr.part)
+    pose = pose_of(x, js)
     if pose['depth'] <= fpstage.NEAR * 2:
         return -1.0
     img, light, short, mat = wpn.image(pose, fr.part)
     lo, hi = REACH
     reach = max(0.0, lo - pose['depth'], pose['depth'] - hi)
     margin = wpn.S['focal'] * fpmodel.root_radius(wpn.weapon, wpn.S, fr.part) / pose['depth']
-    bend = max(0.0, abs(pose.get('bend', 0.0)) - BEND_MAX)
+    past = sum(max(0.0, lo - pose[j[0]], pose[j[0]] - hi) for j in js for lo, hi in (j[2],))
     return (score(img, fr, light, mat, wpn.names) - SHORT_PULL * short
-            - ROOT_PULL * off_screen(*pose['base'], margin) - REACH_PULL * reach - BEND_PULL * bend
-            - sum(w * prior_distance(x, p) for p, w in getattr(fr, 'priors', ())))
+            - ROOT_PULL * off_screen(*pose['base'], margin) - REACH_PULL * reach - JOINT_PULL * past
+            - sum(w * prior_distance(x, p, js) for p, w in getattr(fr, 'priors', ())))
 
 
-def prior_distance(x, p):
-    """How far vector `x` is from pose `p`, in squared PRIOR_UNITs (the roll the short way round), capped."""
-    d = x - vector_of(p, len(x))
+def prior_distance(x, p, joints=()):
+    """How far vector `x` is from pose `p`, in squared units (PRIOR_UNIT, each joint's own; the roll the short way
+    round), capped."""
+    d = x - vector_of(p, joints)
     d[5] = (d[5] + 180.0) % 360.0 - 180.0
-    return min(float(((d / PRIOR_UNIT[:len(x)]) ** 2).sum()), PRIOR_CAP)
+    unit = np.append(PRIOR_UNIT, [j[3] for j in joints])
+    return min(float(((d / unit) ** 2).sum()), PRIOR_CAP)
 
 
 def outline(fr):
@@ -306,14 +313,14 @@ def fit_frame(wpn, fr, iters, restarts, rng, init=None, seed_pose=None, near=())
     the eye, or edge on either way), and (with `restarts`) again from the best so far; the best is kept."""
     import cma
     steps = steps_for(wpn, fr.part)
-    n = len(steps)
-    starts = [(vector_of(init, n), 0.5)] if init else []
+    n, js = len(steps), joints_of(wpn, fr.part)
+    starts = [(vector_of(init, js), 0.5)] if init else []
     if init:   # the same place turned about its axis: a fist's sides look alike in outline, not in light
-        starts += [(vector_of(dict(init, roll=init.get('roll', 0.0) + a), n), 0.5) for a in (90.0, 180.0, 270.0)]
-    starts += [(vector_of(p, n), 0.8) for p in near]
-    starts += [(vector_of(p, n), 0.8) for p in edge_seeds(fr, wpn.S, wpn.weapon)]
+        starts += [(vector_of(dict(init, roll=init.get('roll', 0.0) + a), js), 0.5) for a in (90.0, 180.0, 270.0)]
+    starts += [(vector_of(p, js), 0.8) for p in near]
+    starts += [(vector_of(p, js), 0.8) for p in edge_seeds(fr, wpn.S, wpn.weapon)]
     if seed_pose:
-        starts += [(vector_of(dict(seed_pose, roll=a), n), 1.0) for a in (0.0, 70.0, -70.0)]
+        starts += [(vector_of(dict(seed_pose, roll=a), js), 1.0) for a in (0.0, 70.0, -70.0)]
     best_x = starts[0][0]
     best = first = evaluate(wpn, fr, best_x)
     for x0, sigma in starts + [(None, 0.4)] * max(0, restarts - 1):
@@ -331,7 +338,7 @@ def fit_frame(wpn, fr, iters, restarts, rng, init=None, seed_pose=None, near=())
                 if v > best:
                     best, best_x = v, x
             es.tell(zs, vals)
-    return pose_of(best_x), first, best
+    return pose_of(best_x, js), first, best
 
 
 _JOB = {}
@@ -358,7 +365,8 @@ def _shape_value(x):
         lo, hi = BOUNDS[k]
         S[k] = float(np.clip(v, lo, hi))
     wpn = Weapon(_JOB['wpn'].weapon, S)
-    return float(np.mean([evaluate(wpn, fr, vector_of(fpforge.FIT[f'{r}:{f}'])) for (r, f), fr in _JOB['frames'].items()]))
+    return float(np.mean([evaluate(wpn, fr, vector_of(fpforge.FIT[f'{r}:{f}'], joints_of(wpn, fr.part)))
+                          for (r, f), fr in _JOB['frames'].items()]))
 
 
 def fit_shape(wpn, frames, keys, iters, rng):
@@ -521,7 +529,7 @@ def main():
         vals = []
         for (r, f), fr in sorted(frames.items()):
             p = fpforge.FIT.get(f'{r}:{f}') or seed(fr, wpn.S, wpn.weapon)
-            v = evaluate(wpn, fr, vector_of(p))
+            v = evaluate(wpn, fr, vector_of(p, joints_of(wpn, fr.part)))
             vals.append(v)
             print(f'record {r} frame {f}: {v:.3f}')
         print(f'mean {np.mean(vals):.3f}')
