@@ -1,25 +1,33 @@
 #!/bin/bash
 # The beta's relay, account service and game server on the dedicated box. Safe to run again: keys and data stay.
+# The counts split the box's 64 threads: the game server's room workers, the relay's processes and the account
+# service's workers, with the rest left to the game server's main thread, the account store, Caddy and the OS.
 set -euo pipefail
 APP=/srv/dfo/app
 BETA=/srv/dfo/beta
-WRANGLER=$APP/server/node_modules/.bin/wrangler
+RELAY_PROCS=${RELAY_PROCS:-16}
+ACCOUNT_PROCS=${ACCOUNT_PROCS:-8}
+GS_WORKERS=${GS_WORKERS:-24}
+GS_ENFORCE=${GS_ENFORCE:-0}
+WORKERD=$APP/server/node_modules/@cloudflare/workerd-linux-64/bin/workerd
 
 echo "== keys and configs"
 sudo -u dfo -H bash -euo pipefail <<'AS_DFO'
 APP=/srv/dfo/app
 BETA=/srv/dfo/beta
 cd "$APP"
-mkdir -p "$BETA/state" "$BETA/secrets"
+mkdir -p "$BETA/state" "$BETA/secrets" "$BETA/run"
 chmod 700 "$BETA/secrets"
+umask 077
 if [ ! -f "$BETA/secrets/account.env" ]; then
   mapfile -t id < <(node tools/mintIdentityKeys.mjs --pipe)
   mapfile -t gate < <(node tools/mintGateKeys.mjs --pipe)
-  umask 077
   printf 'IDENTITY_PRIVATE_KEY=%s\nIDENTITY_PUBLIC_KEY=%s\nGATE_PUBLIC_KEY=%s\n' "${id[0]}" "${id[1]}" "${gate[1]}" > "$BETA/secrets/account.env"
   printf 'IDENTITY_PUBLIC_KEY=%s\nGATE_SIGNING_KEY=%s\n' "${id[1]}" "${gate[0]}" > "$BETA/secrets/relay.env"
   printf 'IDENTITY_PUBLIC_KEY=%s\nGS_ACCOUNT_URL=http://127.0.0.1:8787\nGS_PORT=8790\nARENA2_PATH=/srv/dfo/dfdata/arena2\n' "${id[1]}" > "$BETA/secrets/gs.env"
 fi
+# The relay's processes prove themselves to each other with this key.
+grep -q '^RELAY_PEER_KEY=' "$BETA/secrets/relay.env" || printf 'RELAY_PEER_KEY=%s\n' "$(openssl rand -hex 32)" >> "$BETA/secrets/relay.env"
 PUB=$(grep '^IDENTITY_PUBLIC_KEY=' "$BETA/secrets/relay.env" | cut -d= -f2-)
 PUB="$PUB" node --input-type=module <<'NODE'
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -40,28 +48,52 @@ NODE
 grep -qx 'wrangler.beta.toml' .git/info/exclude || echo 'wrangler.beta.toml' >> .git/info/exclude
 echo "-- live addresses left in beta configs: $(grep -hvE '^\s*#' server/wrangler.beta.toml server-account/wrangler.beta.toml | grep -c 'workers\.dev' || true)"
 echo "-- staff handles left: $(grep -hE '^(OWNER_HANDLES|OWNER_KEYS|MODERATOR_HANDLES|DEVELOPER_HANDLES|APPROVER_HANDLES|REPORT_READER_HANDLES|CLAUDE_ORDER_HANDLES|DISCORD_MODERATORS) = ' server-account/wrangler.beta.toml | grep -vc '= ""$' || true)"
-
-echo "== migrations"
-cd "$APP/server-account"
-export WRANGLER_SEND_METRICS=false
-"$APP/server/node_modules/.bin/wrangler" d1 migrations apply daggerfall-accounts --local --persist-to "$BETA/state" --config wrangler.beta.toml 2>&1 | tail -3
 AS_DFO
 
+echo "== the development-mode units go"
+# wrangler dev's relay and its cron timers held the same ports and files the new units take.
+systemctl disable --now dfo-beta-relay.service dfo-beta-cron-minute.timer dfo-beta-cron-hour.timer >/dev/null 2>&1 || true
+rm -f /etc/systemd/system/dfo-beta-relay.service /etc/systemd/system/dfo-beta-cron-{minute,hour}.{service,timer}
+
+echo "== the relay's rooms, laid out by process"
+# A room's owner is its id modulo the count, so the rooms move once from wrangler dev's one directory, and
+# again whenever the count changes. The copy before the first move is taken with nothing writing the state.
+migrate() { sudo -u dfo -H bash -c "cd $APP && node infra/relay/relayMigrate.mjs $*"; }
+laid=$(sed -n 's/.*"procs": *\([0-9]*\).*/\1/p' "$BETA/state/relay/layout.json" 2>/dev/null || true)
+if [ -z "$laid" ] && [ -d "$BETA/state/v3/do/daggerfall-online-Room" ]; then
+  systemctl stop dfo-beta-accounts dfo-beta-gs 2>/dev/null || true
+  [ -d "$BETA/state.before-procs" ] || cp -a "$BETA/state" "$BETA/state.before-procs"
+  migrate --from "$BETA/state/v3/do/daggerfall-online-Room" --to "$BETA/state/relay" --procs "$RELAY_PROCS"
+elif [ -n "$laid" ] && [ "$laid" != "$RELAY_PROCS" ]; then
+  systemctl stop dfo-beta-relay.target
+  migrate --to "$BETA/state/relay" --procs "$RELAY_PROCS"
+fi
+printf 'RELAY_PROCS=%s\nRELAY_ACCOUNTS=127.0.0.1:8787\n' "$RELAY_PROCS" > "$BETA/relay.conf"
+chown dfo:dfo "$BETA/relay.conf"
+
 echo "== services"
-unit() { # name, working dir, env file, exec line
-  cat > "/etc/systemd/system/$1.service" <<EOF
+# The account service's supervisor reads its secrets and hands them to its worker processes alone.
+cat > /etc/systemd/system/dfo-beta-accounts.service <<EOF
 [Unit]
-Description=DFO beta: $1
+Description=DFO beta: the account service, a store and $ACCOUNT_PROCS workers
 After=network-online.target
 Wants=network-online.target
 
 [Service]
 User=dfo
-WorkingDirectory=$2
-EnvironmentFile=-$3
+WorkingDirectory=$APP
 Environment=WRANGLER_SEND_METRICS=false
 Environment=NODE_ENV=production
-ExecStart=$4
+Environment=ACCOUNT_PROCS=$ACCOUNT_PROCS
+Environment=ACCOUNT_CONFIG=server-account/wrangler.beta.toml
+Environment=ACCOUNT_STATE=$BETA/state
+Environment=ACCOUNT_RUN_DIR=$BETA/run/accounts
+Environment=ACCOUNT_ENV_FILE=$BETA/secrets/account.env
+Environment=ACCOUNTS_RELAY_URL=http://127.0.0.1:8400
+Environment=ACCOUNT_MIGRATE=on
+ExecStart=/usr/local/bin/node infra/accounts/run.mjs
+KillMode=control-group
+TimeoutStopSec=20
 Restart=always
 RestartSec=3
 LimitNOFILE=200000
@@ -69,41 +101,84 @@ LimitNOFILE=200000
 [Install]
 WantedBy=multi-user.target
 EOF
-}
-# wrangler reads its secrets from --env-file; EnvironmentFile would hand the private key to every child as well.
-unit dfo-beta-accounts "$APP/server-account" /dev/null "$WRANGLER dev --config wrangler.beta.toml --local --persist-to $BETA/state --port 8787 --ip 127.0.0.1 --inspector-port 8887 --env-file $BETA/secrets/account.env --test-scheduled --show-interactive-dev-session=false"
-unit dfo-beta-relay "$APP/server" /dev/null "$WRANGLER dev --config wrangler.beta.toml --local --persist-to $BETA/state --port 8788 --ip 127.0.0.1 --inspector-port 8888 --env-file $BETA/secrets/relay.env --show-interactive-dev-session=false"
-unit dfo-beta-gs "$APP" "$BETA/secrets/gs.env" "/usr/local/bin/node game-server/src/gameServer.js"
 
-cron() { # name, calendar, cron string
-  cat > "/etc/systemd/system/$1.service" <<EOF
+# One unit a relay process, so each restarts alone and keeps its own log.
+cat > /etc/systemd/system/dfo-beta-relay@.service <<EOF
 [Unit]
-Description=DFO beta: fires the account service's $1 job
+Description=DFO beta: relay process %i
+After=network-online.target
+Wants=network-online.target
+PartOf=dfo-beta-relay.target
+
 [Service]
-Type=oneshot
 User=dfo
-ExecStart=/usr/bin/curl -fsS -m 55 -o /dev/null --get --data-urlencode "cron=$3" http://127.0.0.1:8787/__scheduled
-EOF
-  cat > "/etc/systemd/system/$1.timer" <<EOF
-[Unit]
-Description=DFO beta: $1
-[Timer]
-OnCalendar=$2
-AccuracySec=5s
+WorkingDirectory=$APP
+EnvironmentFile=$BETA/relay.conf
+EnvironmentFile=$BETA/secrets/relay.env
+ExecStartPre=/usr/local/bin/node infra/relay/relayConfig.mjs --proc %i --out $BETA/run/relay --state $BETA/state/relay --toml server/wrangler.beta.toml --env-file $BETA/secrets/relay.env
+ExecStart=$WORKERD serve $BETA/run/relay/p%i/relay.capnp
+Restart=always
+RestartSec=2
+TimeoutStopSec=5
+LimitNOFILE=200000
+
 [Install]
-WantedBy=timers.target
+WantedBy=dfo-beta-relay.target
 EOF
-}
-cron dfo-beta-cron-minute 'minutely' '* * * * *'
-cron dfo-beta-cron-hour '*:41' '41 * * * *'
+cat > /etc/systemd/system/dfo-beta-relay.target <<'EOF'
+[Unit]
+Description=DFO beta: every relay process
+
+[Install]
+WantedBy=multi-user.target
+EOF
+
+cat > /etc/systemd/system/dfo-beta-gs.service <<EOF
+[Unit]
+Description=DFO beta: the game server, $GS_WORKERS room workers
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=dfo
+WorkingDirectory=$APP
+EnvironmentFile=$BETA/secrets/gs.env
+Environment=NODE_ENV=production
+Environment=GS_WORKERS=$GS_WORKERS
+Environment=GS_HOST=127.0.0.1
+Environment=GS_ENFORCE=$GS_ENFORCE
+ExecStart=/usr/local/bin/node game-server/src/gameServer.js
+Restart=always
+RestartSec=3
+LimitNOFILE=200000
+
+[Install]
+WantedBy=multi-user.target
+EOF
 
 systemctl daemon-reload
-systemctl enable --now dfo-beta-accounts dfo-beta-relay dfo-beta-gs >/dev/null 2>&1
-systemctl restart dfo-beta-accounts dfo-beta-relay dfo-beta-gs
-systemctl enable --now dfo-beta-cron-minute.timer dfo-beta-cron-hour.timer >/dev/null 2>&1
+for u in /etc/systemd/system/dfo-beta-relay.target.wants/dfo-beta-relay@*.service; do
+  [ -e "$u" ] || continue
+  n=${u##*@}; n=${n%.service}
+  [ "$n" -lt "$RELAY_PROCS" ] || systemctl disable --now "dfo-beta-relay@$n.service" >/dev/null 2>&1
+done
+for n in $(seq 0 $((RELAY_PROCS - 1))); do systemctl enable "dfo-beta-relay@$n.service" >/dev/null 2>&1; done
+systemctl enable dfo-beta-relay.target dfo-beta-accounts dfo-beta-gs >/dev/null 2>&1
+systemctl restart dfo-beta-accounts dfo-beta-gs
+# Every relay process is PartOf the target, so this restarts them all.
+systemctl restart dfo-beta-relay.target
 
 echo "== caddy"
-cat > /etc/caddy/Caddyfile <<'EOF'
+upstreams() { # first port, count
+  local out=""
+  for i in $(seq 0 $(($2 - 1))); do out+=" 127.0.0.1:$(($1 + i))"; done
+  echo "$out"
+}
+RELAYS=$(upstreams 8400 "$RELAY_PROCS")
+ACCOUNTS=$(upstreams 8801 "$ACCOUNT_PROCS")
+# The account service keys its sign-in line and address limits on CF-Connecting-IP, which only Caddy can set.
+# The 127.0.0.1:8787 site is how the relay and the game server reach the account service's workers.
+cat > /etc/caddy/Caddyfile <<EOF
 (runtime_closed) {
 	@runtime path /__* /cdn-cgi/*
 	respond @runtime 404
@@ -111,12 +186,33 @@ cat > /etc/caddy/Caddyfile <<'EOF'
 
 beta-accounts.daggerfalljs.dev {
 	import runtime_closed
-	reverse_proxy 127.0.0.1:8787
+	reverse_proxy$ACCOUNTS {
+		lb_policy least_conn
+		lb_try_duration 5s
+		fail_duration 10s
+		health_uri /v1/health
+		health_interval 5s
+		header_up CF-Connecting-IP {remote_host}
+	}
+}
+
+http://127.0.0.1:8787 {
+	bind 127.0.0.1
+	reverse_proxy$ACCOUNTS {
+		lb_policy least_conn
+		lb_try_duration 5s
+		header_up CF-Connecting-IP {remote_host}
+	}
 }
 
 beta-relay.daggerfalljs.dev {
 	import runtime_closed
-	reverse_proxy 127.0.0.1:8788
+	reverse_proxy$RELAYS {
+		lb_policy least_conn
+		lb_try_duration 5s
+		health_uri /health
+		health_interval 5s
+	}
 }
 
 beta-gs.daggerfalljs.dev {
@@ -129,10 +225,14 @@ systemctl reload caddy
 echo "== waiting for the services"
 for i in $(seq 1 90); do
   a=$(curl -s -o /dev/null -m 2 -w '%{http_code}' http://127.0.0.1:8787/v1/health || true)
-  r=$(curl -s -o /dev/null -m 2 -w '%{http_code}' http://127.0.0.1:8788/health || true)
+  r=$(curl -s -o /dev/null -m 2 -w '%{http_code}' http://127.0.0.1:8400/health || true)
   [ "$a" = 200 ] && [ "$r" = 200 ] && break
   sleep 2
 done
-echo "accounts $a, relay $r"
-systemctl is-active dfo-beta-accounts dfo-beta-relay dfo-beta-gs caddy
+up=0
+for n in $(seq 0 $((RELAY_PROCS - 1))); do
+  [ "$(curl -s -o /dev/null -m 2 -w '%{http_code}' "http://127.0.0.1:$((8400 + n))/health" || true)" = 200 ] && up=$((up + 1))
+done
+echo "accounts $a, relay $r, relay processes up $up of $RELAY_PROCS"
+systemctl is-active dfo-beta-accounts dfo-beta-gs caddy
 journalctl -u dfo-beta-gs -n 3 --no-pager | cut -c1-150

@@ -10,13 +10,20 @@ the services.
 ### The boxes
 
 **The dedicated box** runs the relay, the account service with its database and saves, and the game server. Caddy
-terminates TLS for the three service names and closes the runtime's own routes (`/__*`, `/cdn-cgi/*`). Each service
-is a systemd unit that restarts itself. **The VPS** serves the built page and nothing else for now.
+terminates TLS for the three service names, spreads each over its processes, and closes the runtime's own routes
+(`/__*`, `/cdn-cgi/*`). Each service is a systemd unit that restarts itself: the account service's supervisor, one
+unit a relay process under `dfo-beta-relay.target`, and the game server. **The VPS** serves the built page and runs
+the load bots.
 
-**Setup** is three scripts, each safe to run again (`infra/beta/`). `box-base.sh` makes a box: packages, Node, Caddy,
-the `dfo` user, the firewall, fail2ban and a GitHub deploy key. `beta-stack.sh` makes the dedicated box's services:
-keys, the beta's configs, the migrations, the units, the cron timers and Caddy. `beta-page.sh` points a built page at
-the beta and serves it from the VPS.
+**Setup** is four scripts, each safe to run again (`infra/beta/`). `box-base.sh` makes a box: packages, Node, Caddy,
+the `dfo` user, the firewall, fail2ban and a GitHub deploy key. `box-tune.sh` raises the kernel's limits for
+thousands of sockets and paces them with BBR. `beta-stack.sh` makes the dedicated box's services: keys, the beta's
+configs, the relay's rooms laid out for its count, the units and Caddy. `beta-page.sh` points a built page at the
+beta and serves it from the VPS.
+
+**The box's threads are split** by `beta-stack.sh`'s counts: 24 game server room workers, 16 relay processes and 8
+account workers. That leaves the rest to the game server's main thread, the account store, Caddy and the system.
+At 2,000 bots the game server used about 4 cores; at 800, the relay used about 3.
 
 **The beta is apart from live** by generated `wrangler.beta.toml` files, kept out of git. They hold the beta's own
 identity keys and addresses. Every staff and title list is blank, and Discord and Patreon are off. A live staff list
