@@ -107,6 +107,10 @@ seat reads and 20 Hz tick. It builds a level only in the gap after a tick, since
 of ms to build. A worker that dies closes its seats with 1012, which the client retries, and starts again.
 `GS_WORKERS=0` holds every room on the main thread.
 
+**`GS_FOES=1` runs each dungeon's foes on the server** (`Server-Combat.md`). A worker stands a dungeon's layout
+foes when its first seat is welcomed, steps them in the room's tick and judges each melee blow a seat claims. The
+castle's 103 foes cost about 0.25 ms a tick on the dev machine. Without the flag the clients run the foes.
+
 Every 10 s each worker logs its rooms, seats, tick p50 and p99, how late its ticks began, how busy it was and its
 heap. The main thread logs its seats, its loop's delay and how busy it is. A worker logs at most 50 other lines a
 second, such as flags, and counts the lines past that in its report. The main thread writes every line, so a flood
@@ -121,6 +125,11 @@ there a worker holds about 100 seats.
 was away, so the frames held meanwhile are all replayed. A seat's queue past `QUEUE_MAX` batches joins its two
 oldest into one, so no frame is lost. Only a flood past `QUEUE_FRAMES_MAX` frames loses its oldest batch. Without
 this, an overloaded worker would flag honest players ahead of it and, when enforcing, put them back.
+
+**Nor does a network that holds a player's batches.** A seat that sends nothing banks the time it waits, up to
+`TIME_WAIT_MAX_S` (2 s), beside the usual `TIME_BANK_MAX_S` (0.5 s). So the burst after a hiccup is replayed whole.
+A seat that keeps sending banks no more than 0.5 s, so a client cannot save time up and spend it fast. A hold past
+2 s is cut, and the player is flagged `ahead`.
 
 ### Load tests
 

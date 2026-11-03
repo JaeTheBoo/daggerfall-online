@@ -26,13 +26,24 @@ export class Room {
     /** @type {Map<string, { account: string, name: string, send: (m: object) => void, close: (code: number, why: string) => void, shadow?: { step: (nowMs: number) => void } }>} */
     this.players = new Map();
     this.emptySince = null;
+    /** The room's foes, when the server runs them (foes.js); null when the clients do. */
+    this.foes = null;
   }
 
-  /** Each player's movement first, then the doors and platforms: the client's frame runs in that order. */
+  /** Each player's movement first, then the foes, then the doors and platforms: the client's frame runs in that order. */
   step(nowMs) {
     this.tick++;
     for (const player of this.players.values()) player.shadow?.step(nowMs);
+    if (this.foes) this.stepFoes(nowMs);
     this.level?.actions?.update(SIM_TICK_MS / 1000);
+  }
+
+  /** The foes step, and what changed goes to every seat that has been welcomed. */
+  stepFoes(nowMs) {
+    this.foes.step(nowMs, this.players);
+    const data = this.foes.due(nowMs);
+    if (!data) return;
+    for (const player of this.players.values()) if (player.shadow) player.send({ t: 'foes', data });
   }
 }
 

@@ -21,7 +21,23 @@ const RECORDS_KEPT = 256;
 /** A hello waits this long for the account service, then joins on the client's stats. */
 const SEAT_WAIT_MS = 3000;
 
-/** The motor stats of a saved realm character, or null when the save does not restore. */
+/** A fresh character's sheet, as a save restores onto it. */
+const blankSheet = () => Object.assign(Object.create(Object.getPrototypeOf(playerEntity)), globalThis.structuredClone({ ...playerEntity }));
+
+/**
+ * The sheet a seat's blows are rolled from when its record does not say: a new character with bare hands. It is
+ * marked as another machine's player, so no fold meant for the local player runs on the server.
+ */
+export function stockSheet() {
+  const sheet = blankSheet();
+  sheet.peer = true;
+  return sheet;
+}
+
+/**
+ * The motor stats of a saved realm character, its level and its restored sheet (for the server to roll its
+ * blows), or null when the save does not restore.
+ */
 export async function recordStats(saveText) {
   await foldsLoaded();
   let snap = null;
@@ -30,7 +46,7 @@ export async function recordStats(saveText) {
   } catch {
     return null;
   }
-  const entity = Object.assign(Object.create(Object.getPrototypeOf(playerEntity)), globalThis.structuredClone({ ...playerEntity }));
+  const entity = blankSheet();
   try {
     if (!restorePlayer(entity, snap)) return null;
     computeEnchantmentMods(entity);
@@ -41,7 +57,8 @@ export async function recordStats(saveText) {
   const live = motorStats(entity);
   // A Jump spell in the save is the client's to say it moves under, as free movement.
   const jump = jumpSpeedMultiplier(entity) - (isEnhancedJumping(entity) ? JUMP_SPELL_MULTIPLIER : 0);
-  return { speed: live.speed, running: live.running, swimming: live.swimming, jump };
+  entity.peer = true;
+  return { speed: live.speed, running: live.running, swimming: live.swimming, jump, level: entity.level, sheet: entity };
 }
 
 /**

@@ -15,6 +15,16 @@ export const ACT_RECORDS_MAX = 64;
 export const CLOSE_NO_WALLS = 4004;
 /** The highest jump boost a hello may claim: a full Jumping skill, the Jump spell and both athletic abilities, with room. */
 export const JUMP_BOOST_MAX = 3;
+/** How often a server that runs a dungeon's foes sends what changed: under the relay's own foes rate. */
+export const GS_FOES_MS = 100;
+/** The owner a client names the server's foes stream by. No relay id is this short, so no peer's stream is mistaken for it. */
+export const GS_FOE_OWNER = 'gs';
+/** No dungeon's layout holds more foes than this. */
+export const GS_FOES_MAX = 4096;
+/** The most damage a blow the server does not roll itself may claim, as the room host holds a peer's blow. */
+export const GS_HIT_DMG_MAX = 10000;
+/** The blows a client may claim on the server's foes: a melee blow is rolled there, the others carry the client's number. */
+export const GS_HIT_KINDS = Object.freeze(['melee', 'arrow', 'spell']);
 
 const BITS = Object.freeze(['run', 'autoRun', 'back', 'sneak', 'jump', 'up', 'down', 'crouch']);
 
@@ -80,6 +90,20 @@ export function readFix(/** @type {any} */ frame) {
   if (!frame || !count(frame.n) || frame.n < 1 || !Array.isArray(frame.p) || frame.p.length !== 3) return null;
   if (!frame.p.every((coord) => finite(coord) && Math.abs(coord) < COORD_MAX)) return null;
   return { n: frame.n, p: frame.p.slice(), why: typeof frame.why === 'string' ? frame.why.slice(0, 16) : '' };
+}
+
+/**
+ * A blow on one of the server's foes, as a client's `hit` frame carries it: the layout foe `i`, the blow's `kind` and
+ * the client's own number `dmg`. The server rolls a melee blow itself and reads `dmg` only for the kinds it does not
+ * judge yet. Null for anything malformed.
+ * @returns {{ i: number, kind: 'melee'|'arrow'|'spell', dmg: number }|null}
+ */
+export function readGsHit(/** @type {any} */ frame) {
+  if (!frame || !count(frame.i) || frame.i >= GS_FOES_MAX) return null;
+  if (frame.kind != null && !GS_HIT_KINDS.includes(frame.kind)) return null;
+  if (frame.dmg != null && !(finite(frame.dmg) && frame.dmg >= 0)) return null;
+  const kind = /** @type {'melee'|'arrow'|'spell'} */ (frame.kind ?? 'melee');
+  return { i: frame.i, kind, dmg: Math.min(GS_HIT_DMG_MAX, frame.dmg ?? 0) };
 }
 
 /**

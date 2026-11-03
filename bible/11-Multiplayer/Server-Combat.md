@@ -1,0 +1,148 @@
+# Server Combat
+
+How the game server runs a dungeon's foes and judges the blows on them. It runs only when the server starts with
+`GS_FOES=1` and the player joins with `?gs=` on the page. Without that, a dungeon's foes run as
+`Multiplayer.md` says: the room's host steps them and every other client stands them as puppets.
+
+This is the first slice. The server stands the foes, steps their AI on its own walls, and rolls each melee blow
+a player claims on them. The foes' own blows on players, arrows, spells and loot are still the clients' work
+(Open, below).
+
+## How it works
+
+**The roster.** When the first seat is welcomed into a dungeon room, `game-server/src/foes.js` `RoomFoes.stand`
+reads the layout's markers with the client's own `collectDungeonEnemies` (`src/characters/dungeonEnemies.js`),
+at that seat's level. Each record is built as the client's dungeon build builds it: the kind's basics row, its
+gender, its capsule height from the TEXTURE header, its stand on the floor (`floorLanding`) or in the air for a
+flyer (`flyerStandFeet`), its career and its entity (`makeEnemyEntity`). A record the client stands no foe for is
+skipped on both sides, so index `i` names the same foe on every machine. The facing is `layoutFoeYawDeg`, one
+function both sides call.
+
+**The tick.** Every room tick (`game-server/src/rooms.js` `Room.step`), each seat's movement is replayed first,
+then the foes step, then the doors. Each live foe hunts one seat: the one that struck it in the last
+`STRUCK_BY_MS`, else the nearest. It keeps the seat it hunts unless another stands `TARGET_SWITCH_M` nearer. It
+steps on the client's own `EnemyAI` and `EnemyAttack` with no senses object, so it finds a body by sight or by
+hearing. A room with no placed body holds its foes still.
+
+**The cost.** Measured on the dev machine with one body in the room: the cemetery (`dungeon:m131233`, 16 foes)
+costs about 0.12 ms a tick at p50 and 0.7 ms at p99. The castle (`dungeon:m9570447`, 103 foes) costs about
+0.25 ms and 2 ms. A full foes frame for the castle is about 10 KB, and it goes every `FOES_FULL_MS`.
+
+## A melee blow
+
+A client sends `{ t: 'hit', i, kind }` for each layout foe its swing connects with. The server reads it with
+`src/net/gsWire.js` `readGsHit`; a malformed one closes the socket with 4002. `RoomFoes.hit` then judges it:
+
+- **The seat's rate.** A seat lands at most `HIT_HZ_MAX` blows a second on the room's foes, as the relay holds
+  a peer's blows.
+- **The reach.** The foe must stand within `WEAPON_REACH` plus `MELEE_SLACK_M` across the ground of the body the
+  server believes, and within `MELEE_UP_M` in height. The test is made against the foe's place now and at each of
+  its last `TRAIL_TICKS` ticks, since a client strikes the puppet it sees, which trails the server's foe.
+- **The line.** A ray at chest height from the body to that place must meet no wall.
+- **The swing.** A seat banks at most `SWING_BANK` swings against one foe, one for each hand, refilled one every
+  `SWING_FLOOR_S`: the quickest swing the shared weapon machine allows.
+
+A blow that passes is rolled with `calculateAttackDamage` (`src/combat/formulas.js`) from the seat's own sheet
+and its right hand's weapon. The sheet comes from the character's record on the account service
+(`game-server/src/character.js` `recordStats`). The client's own number is not used for a melee blow.
+
+## A landed blow and a kill
+
+A landed blow turns the foe on the striker (`makeEnemyHostileToAttacker`). If the foe stood passive, every foe in
+the room turns hostile with it (`makeEnemiesHostile`, `src/scenes/hostCombat.js`). Damage comes off its health.
+At zero it dies, and its record names the killer's relay id in `v` for `KILLED_BY_MS`, as the client host's
+record does. The killer's client then credits the kill and stands the corpse as it does for any room host's foe.
+
+An arrow's or a spell's blow carries the client's number in `dmg`, held to `GS_HIT_DMG_MAX`. The server does not
+judge those yet. Any other kind is refused.
+
+## The wire
+
+The frames go over the game server's own socket. The relay carries none of them.
+
+| Frame | Way | What it says |
+|---|---|---|
+| `hello` | up | adds `id`, the player's relay id, so a foe's target names this seat. |
+| `welcome` | down | adds `foes: true` when the server runs this room's foes. |
+| `foes` | down | the room host's foes frame (`n`, `k`, `f`, `tm`, and `lc` when full), keyed `dungeon:<locationId>`. Every `GS_FOES_MS` while something changed; a full one after a join and every `FOES_FULL_MS`. |
+| `hit` | up | `i` the layout foe, `kind` melee, arrow or spell, `dmg` for an arrow or a spell. |
+
+Each record is one the relay's `validFoeRecord` takes. Its `g` is the relay id of the seat the foe hunts, or
+empty. A foe's maximum health rides `k` once, and again on each full frame.
+
+## How the client shows it
+
+`src/scenes/gsFoesHost.js` is wired by `src/scenes/gsShadowHost.js`, so no host grows. While the welcome says
+`foes`:
+
+- The dungeon never steps its own layout foes: `setDungeonAuthority` is held off.
+- A `foes` frame from the relay is refused. The server's frame is applied through `applyDungeonFoes` with the
+  owner `GS_FOE_OWNER`, inside `applyingOwnerTm`, so the puppets ease by the server's clock.
+- A blow on a layout foe goes to the server as a `hit`, not to the relay's host. A blow on a shared encounter,
+  an owned foe or a companion still goes to the relay. A blow the socket refuses stays in the client's blow
+  queue (`src/net/hitPend.js`).
+
+The puppets are the room host's puppets (`Multiplayer.md`). A foe whose `g` is this player's relay id swings at
+this player, and this client resolves that blow on itself. When the socket closes or the room changes, the
+dungeon takes its foes back where they stand.
+
+## Rules
+
+| Rule | DFU | Here |
+|---|---|---|
+| The roster | `RDBLayout.cs` `AddFixedEnemies` and `AddRandomEnemies` (:352) | Kept, through `collectDungeonEnemies`. The room's roster is drawn at the first seat's level. A client at another level rebuilds a foe whose species differs (`t`). |
+| The foe's motor and swing | `EnemyMotor.cs`, `EnemyAttack.cs` `FixedUpdate`, `MeleeAnimation`, `ResetMeleeTimer` | Kept: the same modules, stepped at the server's 20 Hz, each step clamped by `foeFrameDt`. |
+| Whom a foe hunts | One player | **Departure.** Several seats: the last to strike it within `STRUCK_BY_MS`, else the nearest, held unless another is `TARGET_SWITCH_M` nearer. |
+| Melee reach | `WeaponManager.cs` reach 2.25 (:35) and sphere cast 0.25 (:51) | **Departure.** `WEAPON_REACH` plus `MELEE_SLACK_M` across the ground from the believed body, along the foe's trail, with a clear line. The slack and the trail pay for the time between the client's swing and the server's judgement. |
+| Swing rate | The weapon animation's frames | **Departure.** A bank of `SWING_BANK` swings a foe, refilled every `SWING_FLOOR_S`. |
+| Damage | `FormulaHelper.CalculateAttackDamage` | Kept, rolled on the server from the record's sheet. A character with no record is rolled on a blank sheet (`stockSheet`). |
+| Waking | `EnemyMotor.MakeEnemyHostileToAttacker` (:186-214), `GameManager.MakeEnemiesHostile` | Kept. |
+
+## Loot on the server: the plan
+
+Today a dungeon body's base list is computed by every client from dice seeded by the container's name and the
+room's terms (`src/systems/roomLoot.js`), and the room's host grants each take (`src/scenes/roomLootHost.js`).
+The server takes the host's part in four steps:
+
+1. **Terms.** At a foe's death the server mints the body's terms (`lv`, the room's level) and sends them in the
+   foes frame, as the host's act frame carries them now.
+2. **The base.** The server computes the base list with the same seeded chain, so client and server agree on
+   every piece. A test holds the two lists equal for a dungeon past the Bay as well as one in it.
+3. **The claims.** A take becomes a `claim` frame to the server, which grants it once against the list and tells
+   the room what is gone.
+4. **The record.** The account service writes the granted piece into the character's record, so no client adds
+   an item it was not granted.
+
+Each player's own bonus layer is rolled on the server from the seat's record, at the seat's level. Rare and
+Legendary gear is rarer early on and more common as a character grows. The server applies that through the same
+module the client does (`src/systems/loot/lootLevelGate.js`), never a copy.
+
+## Code and tests
+
+- `game-server/src/foes.js` - `RoomFoes`: the roster, the tick, the judgement and the stream.
+- `game-server/src/seats.js` - stands the room's foes on a welcome and hands each `hit` to them.
+- `game-server/src/levels.js` - a dungeon level carries its location and the game files for the foes.
+- `game-server/src/character.js` - `recordStats` returns the record's sheet; `stockSheet` is the blank one.
+- `src/net/gsWire.js` - `readGsHit`, `GS_FOES_MS`, `GS_FOE_OWNER`, `GS_HIT_KINDS`, `GS_HIT_DMG_MAX`.
+- `src/scenes/gsFoesHost.js` - the client's half.
+- `test/server/gameserver_foes.test.js` - the roster against the client's collection, the hunt and the swing, each
+  refusal of a melee blow, the trail, a kill and its killer, delta and full frames, the flag end to end over a
+  socket, and the client's routing.
+
+## Open
+
+- **The foes' blows on players.** The struck client still resolves a foe's blow on itself. The server should roll
+  it against the seat's sheet and send the damage.
+- **Arrows and spells.** Their damage is the client's number. A shaft's flight and a spell's reach are not judged.
+- **Account characters.** A character with no realm record is rolled on a blank sheet, so most of its blows miss.
+- **A mixed room.** A player without `?gs=` runs the foes alone, as a room with no live host does. Every player in
+  the room should join the server.
+- **A relay id that changes.** The hello names the relay id once. A relay reconnect with a new id leaves the
+  foes hunting a name this client no longer answers to, until the server socket rejoins.
+- **Shared encounters and quest foes.** Only the layout's foes run on the server. A shared rest encounter
+  spawns only where the dungeon's authority is, so none spawns while the server runs the foes.
+- **Respawns.** A client that holds the authority stands a dead layout foe again once `respawnDue` says so. The
+  server does not yet, so a cleared room stays cleared until it is dropped.
+- **Loot**, as planned above.
+- **Past the Bay.** The server lays out only dungeons it finds by their MAPS.BSA map id, the Bay's own data
+  (`bayLocationOf`). A dungeon past the Bay gets foes once the server builds it.
