@@ -241,7 +241,7 @@ function startCrons(/** @type {string[]} */ crons, /** @type {Kept[]} */ workers
       }
       running.add(cron);
       fireOn(workers, key, cron, minute)
-        .then((r) => log(`cron "${cron}" on ${r.on}: ${r.status === 200 ? 'ok' : `failed ${r.status} ${r.error ?? ''}`} ${r.ms ?? ''} ms`))
+        .then((r) => log(`cron "${cron}" on ${r.on}: ${r.status === 200 ? 'ok' : `failed ${r.status} ${r.error ?? ''}`} ${r.ms ?? ''} ms${jobsLine(r.jobs)}`))
         .finally(() => running.delete(cron));
     }
   };
@@ -263,12 +263,19 @@ async function fireOn(/** @type {Kept[]} */ workers, /** @type {string} */ key, 
     if (!w.up) continue;
     try {
       const r = await ctl(w.ctlPort, key, '/cron', { method: 'POST', body: JSON.stringify({ cron, scheduledTime }) }, CRON_TIMEOUT_MS);
-      return { on: w.name, status: r.status, ms: r.body?.ms, error: r.body?.error?.split('\n')[0] };
+      return { on: w.name, status: r.status, ms: r.body?.ms, jobs: r.body?.jobs, error: r.body?.error?.split('\n')[0] };
     } catch (e) {
       return { on: w.name, status: 0, error: String(/** @type {any} */ (e)?.message ?? e) };
     }
   }
   return { on: 'none', status: 0, error: 'no worker is up' };
+}
+
+/** A firing's jobs in a few words: how many ran, and the names of any that failed. @param {any[]|undefined} jobs */
+export function jobsLine(jobs) {
+  if (!Array.isArray(jobs)) return '';
+  const failed = jobs.filter((j) => !j?.ok).map((j) => j?.name);
+  return ` (${jobs.length} job${jobs.length === 1 ? '' : 's'}${failed.length ? `, failed: ${failed.join(', ')}` : ''})`;
 }
 
 /** The run's addresses, for `fire`, `metrics` and the bench. The key file is the owner's alone. */
@@ -365,7 +372,7 @@ async function main() {
     if (cmd === 'fire') {
       if (!arg) throw new Error('fire needs a cron string');
       const r = await fireOn(info.workers.map((w) => ({ ...w, up: true, ctlPort: w.ctl })), info.key, arg, Math.floor(Date.now() / 60_000) * 60_000);
-      console.log(JSON.stringify(r));
+      console.log(`cron "${arg}" on ${r.on}: ${r.status === 200 ? 'ok' : `failed ${r.status} ${r.error ?? ''}`} ${r.ms ?? ''} ms${jobsLine(r.jobs)}`);
       process.exitCode = r.status === 200 ? 0 : 1;
       return;
     }

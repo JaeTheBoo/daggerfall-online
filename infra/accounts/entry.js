@@ -101,8 +101,8 @@ async function control(/** @type {Request} */ request, /** @type {any} */ env, /
     const started = Date.now();
     const controller = { cron: body.cron, scheduledTime: Number(body.scheduledTime) || started, noRetry() {} };
     try {
-      await worker.scheduled(controller, serviceEnv(env), ctx);
-      return Response.json({ ok: true, ms: Date.now() - started });
+      const jobs = await worker.scheduled(controller, serviceEnv(env), ctx);
+      return Response.json({ ok: true, ms: Date.now() - started, jobs: Array.isArray(jobs) ? jobs : undefined });
     } catch (e) {
       return Response.json({ ok: false, ms: Date.now() - started, error: String(/** @type {any} */ (e)?.stack ?? e) }, { status: 500 });
     }
