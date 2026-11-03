@@ -66,7 +66,7 @@ try {
   }
   await drain();
   const s = view[0];
-  console.log(JSON.stringify({ name: s.name, buildings: s.buildings, meshes: `${s.ready}/${s.meshes}`, mid: s.mid.map((v) => +v.toFixed(1)) }));
+  console.log(JSON.stringify({ name: s.name, buildings: s.buildings, meshes: `${s.ready}/${s.meshes}`, yards: s.yards, mid: s.mid.map((v) => +v.toFixed(1)) }));
   const shoot = async (name, x, y, z, yaw, pitch) => {
     await page.evaluate(([a, b, c, d, e]) => window.__pose(a, b, c, d, e), [x, y, z, yaw, pitch]);
     await frames(12); await page.screenshot({ path: join(out, `${name}.png`), timeout: 240000 });

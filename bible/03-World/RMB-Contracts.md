@@ -287,11 +287,12 @@ walked: from its higher pad's rim, where it leaves that pad, back onto its lower
 its steps (`flight`), each riser at most `FLIGHT_STEP` (0.18 m), well under the walker's 0.5 m step; a ramp and a grade
 are paved slopes and a bridge a planked one across its canal, each skirted down its sides.
 
-A cut pad's yard is the land's own ground. `yardMesh` lays each dry cut pad a hand over its paving (`YARD_LIFT`), its
-street a hand over that (`STREET_LIFT`). The host draws the yards in the ground's pass, right after their pixel, with that
-pixel's tile array, tilemap, ecotone and snow (`settlementHost.js` `drawYards`). So a yard wears the climate, the land's
-dress, the season and a ground mod as the land round the town does. A pad on its pixel's water keeps its paving, a
-quay's. The collider still stands on the paving.
+A cut pad's yard is the land's own ground. `yardMesh` lays each dry cut pad at its own height, and the ground model
+draws no paving under it (`bare`), so nothing lies coplanar with it. Its street is paved 6 cm over it (`STREET_LIFT`),
+more than the depth buffer's step at the farthest a town is seen. The host draws the yards in the ground's pass, right
+after their pixel, with that pixel's tile array, tilemap, ecotone and snow (`settlementHost.js` `drawYards`). So a yard
+wears the climate, the land's dress, the season and a ground mod as the land round the town does. A pad on its pixel's
+water keeps its paving, a quay's. The collider files the yards as the pads' floor.
 
 `buildingPiece` stands a building with the Imperial City fabric's mesher (`buildPlot`) in its style's walls,
 roof and pitch, its door the fabric's door model turned to its street. `buildingInterior` is its rooms

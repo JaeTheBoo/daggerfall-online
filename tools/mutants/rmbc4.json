@@ -165,8 +165,8 @@
   {
     "name": "ORGANIC-paving-host-unstyled",
     "file": "src/scenes/settlementHost.js",
-    "old": "ground: groundModel(plan, L.datum, new Map(L.cells.map((c) => [c.id, c])), style),",
-    "new": "ground: groundModel(plan, L.datum, new Map(L.cells.map((c) => [c.id, c]))),",
+    "old": "ground: groundModel(plan, L.datum, new Map(L.cells.map((c) => [c.id, c])), style, dry),",
+    "new": "ground: groundModel(plan, L.datum, new Map(L.cells.map((c) => [c.id, c])), undefined, dry),",
     "tests": [
       "test/world/settlement/rmbc4_stand.test.js"
     ]
@@ -1357,8 +1357,8 @@
   {
     "name": "RMBC4-yard-lift",
     "file": "src/world/settlement/settlementModels.js",
-    "old": "export const YARD_LIFT = 0.01, STREET_LIFT = 0.02;",
-    "new": "export const YARD_LIFT = 0.03, STREET_LIFT = 0.02;",
+    "old": "export const YARD_LIFT = 0, STREET_LIFT = 0.06;",
+    "new": "export const YARD_LIFT = 0.01, STREET_LIFT = 0.06;",
     "tests": [
       "test/world/settlement/rmbc4_stand.test.js"
     ]
@@ -1431,6 +1431,33 @@
     "file": "src/scenes/world.js",
     "old": "      settlements?.drawYards(renderer, p, snowCover.arrayOf(p.groundArchive), ecoDraw(p), snowCover.drawOf(p));",
     "new": "      void 0;",
+    "tests": [
+      "test/world/settlement/rmbc4_stand.test.js"
+    ]
+  },
+  {
+    "name": "RMBC4-yard-paved-under",
+    "file": "src/world/settlement/settlementModels.js",
+    "old": "    if (raised || !bare(pad)) for (const [i, j, k] of earClip(pad.poly)) {",
+    "new": "    for (const [i, j, k] of earClip(pad.poly)) {",
+    "tests": [
+      "test/world/settlement/rmbc4_stand.test.js"
+    ]
+  },
+  {
+    "name": "RMBC4-yard-floor",
+    "file": "src/scenes/settlementHost.js",
+    "old": "    if (s.yard.indices.length) col.addMesh(bucket, s.yard.positions, s.yard.indices, IDENTITY, s.ride);",
+    "new": "    void 0;",
+    "tests": [
+      "test/world/settlement/rmbc4_stand.test.js"
+    ]
+  },
+  {
+    "name": "RMBC4-street-lift",
+    "file": "src/world/settlement/settlementModels.js",
+    "old": "export const YARD_LIFT = 0, STREET_LIFT = 0.06;",
+    "new": "export const YARD_LIFT = 0, STREET_LIFT = 0.01;",
     "tests": [
       "test/world/settlement/rmbc4_stand.test.js"
     ]

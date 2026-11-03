@@ -35,9 +35,10 @@ export const WALL_DROP = 8;
 export const DECK_RIM = 0.35;
 /** A texture repeats this many metres. */
 const TILE = 3.2;
-/** How far over its pad's paving a yard is drawn, and a street's paving over the yard, metres: the pad's own paving under
- *  both, so a pad drawn without its yard is paved whole. */
-export const YARD_LIFT = 0.01, STREET_LIFT = 0.02;
+/** How far over its pad a yard is drawn, and a street's paving over the yard, metres. A pad with a yard draws no paving of
+ *  its own under it (groundModel's `bare`), so nothing lies coplanar with it; a street stands clear of it by more than the
+ *  depth buffer's step at the farthest a town is seen (a 24-bit buffer from 0.2 m: under a centimetre at 130 m). */
+export const YARD_LIFT = 0, STREET_LIFT = 0.06;
 const PAVING = art(CAPITAL_ART.bridgeStone), WALL = art(CAPITAL_ART.wallStone), PLANK = art(CAPITAL_ART.timber);
 
 /** A simple ring's triangles by ear clipping (indices into it). @param {any} ring */
@@ -80,14 +81,15 @@ function outward(ring, i) {
  * The ground's model: paving and retaining walls, decks and posts, stairs, ramps and bridges.
  * @param {import('./settlementContract.js').SettlementPlan} plan @param {number} datum @param {Map<string, { natural: number, low?: number }>} cells
  * @param {string} [style] its style's key: its terraces' paving (settlementStyles.js `ground`)
+ * @param {(pad: import('./settlementContract.js').Pad) => boolean} [bare] a pad whose top is its yard (yardMesh): no paving
  */
-export function groundModel(plan, datum, cells, style = 'IliacBay') {
+export function groundModel(plan, datum, cells, style = 'IliacBay', bare = () => false) {
   const mb = new MeshBuilder(), Y = new Map(plan.pads.map((p) => [p.id, datum + p.y]));
   const ground = art(CAPITAL_ART[SETTLEMENT_STYLES[style]?.ground] ?? CAPITAL_ART.bridgeStone);   // its style's paving
   for (const pad of plan.pads) {
     if (pad.legacy) continue;   // A core's ground is its town's own tiles
     const y = /** @type {number} */ (Y.get(pad.id)), raised = pad.base === 'raised', top = raised ? PLANK : ground;
-    for (const [i, j, k] of earClip(pad.poly)) {
+    if (raised || !bare(pad)) for (const [i, j, k] of earClip(pad.poly)) {
       const p = [pad.poly[i], pad.poly[j], pad.poly[k]];
       mb.tri(top, [p[0][0], y, p[0][1]], [p[1][0], y, p[1][1]], [p[2][0], y, p[2][1]], [0, 1, 0], [p[0][0] / TILE, p[0][1] / TILE], [p[1][0] / TILE, p[1][1] / TILE], [p[2][0] / TILE, p[2][1] / TILE]);
     }

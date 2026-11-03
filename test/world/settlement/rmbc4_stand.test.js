@@ -114,7 +114,7 @@ test('RMBC4 the host: stands what a built pixel holds, draws it, files it with t
   assert.equal(added.length, 0);
   feetAt = null;
   host.frame();
-  assert.equal(added.length, 2 + plan.buildings.length, 'the ground, the features and every building, one bucket');
+  assert.equal(added.length, 3 + plan.buildings.length, 'the ground, its yards\' floor, the features and every building, one bucket');
   await new Promise((r) => setTimeout(r, 10));
   assert.ok(host.draw() > plan.buildings.length);
   const ids = host.idsAt(1084, 241);
@@ -391,7 +391,9 @@ test('RMBC4 the yards: each dry cut pad a hand over its paving, facing up, for t
   }
   for (let i = 1; i < y.normals.length; i += 3) assert.equal(y.normals[i], 1);
   assert.equal(yardMesh(plan, L.datum, () => false).indices.length, 0);
-  assert.ok(YARD_LIFT > 0 && STREET_LIFT > YARD_LIFT && STREET_LIFT < 0.05, 'the paving under the yard, the street over it, all a hand thick');
+  assert.ok(YARD_LIFT === 0 && STREET_LIFT >= 0.05 && STREET_LIFT <= 0.1, 'a yard at its pad\'s own height with no paving under it, its street clear of it by more than a depth step at range');
+  const cells = new Map(L.cells.map((c) => [c.id, c])), paved = groundModel(plan, L.datum, cells), yardsOnly = groundModel(plan, L.datum, cells, 'IliacBay', (pad) => cut.includes(pad));
+  assert.equal(paved.indices.length - yardsOnly.indices.length, cut.reduce((m, pad) => m + pad.poly.length - 2, 0) * 3, 'a yard\'s pad draws no paving under it - its walls, its streets and its links stand');
   const decked = { ...plan, pads: plan.pads.map((pad) => (pad.id === cut[0].id ? { ...pad, base: 'raised' } : pad)) };
   assert.equal(yardMesh(decked, L.datum).indices.length / 3, y.indices.length / 3 - (cut[0].poly.length - 2), 'a deck\'s planks its own, no yard');
   // a pad on water: a quay keeps its paving (tile byte 0 is the water's)

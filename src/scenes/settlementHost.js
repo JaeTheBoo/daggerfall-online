@@ -82,6 +82,10 @@ export function standSettlement(p, blocksFile, slot = -1) {
   const { plan } = dressSettlement(input, L, { check: false });   // its plan held to the contract where it is made and published
   const town = { place: input.place, name, regionIndex: held.growth ? held.job.regionIndex : regionOfTheatre(theatreAt(p.px, p.py)), blocks: held.growth ? held.job.blocks ?? 1 : 1 };
   const floorOf = new Map(plan.pads.map((d) => [d.id, L.datum + d.y]));
+  // its yards, the terrain's own ground over each dry pad, its paving left off them; a pad on its pixel's water stays
+  // paved whole (a quay's)
+  const wet = p.tilemap ? tileWaters(p.tilemap) : null;
+  const dry = (/** @type {any} */ pad) => !wet || !padSpots(pad.poly).some(([e, n]) => wet(e, n));
   const pieces = plan.buildings.map((b, i) => {
     const piece = buildingPiece(plan, b, /** @type {number} */ (floorOf.get(b.pad)) + (b.lift ?? 0), style);
     const record = buildingRecord(town, b, piece.area);
@@ -90,12 +94,9 @@ export function standSettlement(p, blocksFile, slot = -1) {
     return { id: buildingModelId(run, i), piece, record, dfBlock };
   });
   if (pieces.length >= SETTLEMENT_MODEL_RUN - 1) return null;   // its features keep the run's last id
-  // its yards, the terrain's own ground over each dry pad; a pad on its pixel's water stays paved whole (a quay's)
-  const wet = p.tilemap ? tileWaters(p.tilemap) : null;
-  const dry = (/** @type {any} */ pad) => !wet || !padSpots(pad.poly).some(([e, n]) => wet(e, n));
   return {
     yard: yardMesh(plan, L.datum, dry),
-    row, name, plan, town, datum: L.datum, groundId: groundModelId(run), ground: groundModel(plan, L.datum, new Map(L.cells.map((c) => [c.id, c])), style),
+    row, name, plan, town, datum: L.datum, groundId: groundModelId(run), ground: groundModel(plan, L.datum, new Map(L.cells.map((c) => [c.id, c])), style, dry),
     featuresId: featuresModelId(run), features: featuresModel(plan, L.datum, style), solids: featureSolids(plan), pieces, climateBase: townLookBase(style) ?? 300,
   };
 }
@@ -109,6 +110,7 @@ export function createSettlementHost({ renderer = null, pipeline = null, collide
   /** @type {Map<string, any>} */ const stood = new Map();
   const broken = new WeakSet();   // a plan whose stand threw: tried once, its run given back
   let doorsGen = 0;   // moved as a settlement stands or goes: the modes' door picks are cached by it
+  let yardsDrawn = 0;   // a probe's count: the yards drawn since the page began
   const t = [0, 0, 0];
   const mesh = (s, id) => {
     const src = s.hold ?? pipeline;
@@ -203,6 +205,7 @@ export function createSettlementHost({ renderer = null, pipeline = null, collide
     const bucket = `settlement:${s.key}`;
     col.removeBucket?.(bucket);
     col.addMesh(bucket, s.ground.positions, s.ground.indices, IDENTITY, s.ride);
+    if (s.yard.indices.length) col.addMesh(bucket, s.yard.positions, s.yard.indices, IDENTITY, s.ride);   // its yards' floor: their paving is left off
     if (s.features.indices.length) col.addMesh(bucket, s.features.positions, s.features.indices, IDENTITY, s.ride);
     for (const x of s.pieces) col.addMesh(bucket, x.piece.model.positions, x.piece.model.indices, x.piece.frame, s.ride);
     s.colAt = true;
@@ -212,7 +215,7 @@ export function createSettlementHost({ renderer = null, pipeline = null, collide
     /** @type {any} */ (window).__settlementView = () => [...stood.values()].map((s) => {
       const sc = scene(s), c = s.plan.pads.find((p) => p.id === 'plaza') ?? s.plan.pads[0];
       const mid = c.poly.reduce((a, p) => [a[0] + p[0] / c.poly.length, a[1] + p[1] / c.poly.length], [0, 0]);
-      return { key: s.key, name: s.name, buildings: s.plan.buildings.length, ready: [...s.meshes.values()].filter(Boolean).length, meshes: s.meshes.size,
+      return { key: s.key, name: s.name, buildings: s.plan.buildings.length, ready: [...s.meshes.values()].filter(Boolean).length, meshes: s.meshes.size, yards: { tris: (s.yard?.indices.length ?? 0) / 3, drawn: yardsDrawn, made: !!s.yardSurface },
         plan: s.plan.buildings.map((b) => ({ key: b.key, anchor: b.anchor, type: b.type, access: b.access, at: b.at, yaw: b.yaw })),   // what a protected key names, for tools/settlementRevise.mjs's ground to be held to
         mid: [sc.t[0] + mid[0], sc.t[1] + s.datum + c.y, sc.t[2] + mid[1]],
         doors: sc.doors.slice(0, 3).map((d) => ({ at: [d.door.matrix[12], d.door.matrix[13], d.door.matrix[14]], facing: s.plan.buildings.find((b) => b.key === d.settlement.buildingKey)?.entrances[0].facing, type: d.settlement.buildingType })) };
@@ -263,6 +266,7 @@ export function createSettlementHost({ renderer = null, pipeline = null, collide
       if (!town?.yard?.indices.length) return false;
       if (!town.yardSurface) { town.yardOwner = drawer; town.yardSurface = drawer.createTerrainDecal(town.yard.positions, town.yard.normals, town.yard.indices); }
       drawer.drawTerrain(town.yardSurface, pixel._pixelMatrix, arrayTex, pixel.tilemapTex, 6.4, false, eco, snow);
+      yardsDrawn++;
       return true;
     },
     /** The modes' doors: each building's, in the scene, its record (`settlement`) and its rooms (`dfBlock`) riding along. */

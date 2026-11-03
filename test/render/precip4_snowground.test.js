@@ -576,8 +576,8 @@ test('PRECIP4 THE WIRING: a build settles the snow, then keeps every season it t
   assert.match(w, /snowCover\.tick\(\{ px: _sp\.x, py: _sp\.y, dt, arriving: !playerSpawned \}\); renderer\.setSnowFrame\(snowCover\.frame\(\)\);/);
   assert.match(w, /if \(refreshSeason\(\) && !snowCover\.on\) _reskin\.markAll\(\);/);
   assert.match(w, /e\.tex\[k\] = snowCover\.arrayOf\(a\);/);
-  assert.equal(w.split('snowCover.drawOf(').length - 1, 4, 'both ground draws and both water lists');
-  assert.equal(w.split('snowCover.arrayOf(').length - 1, 8, 'every reader of a pixel\'s set: its ground (both draws), its water (both lists), its shadow, the sea, the ring\'s sea, the border');
+  assert.equal(w.split('snowCover.drawOf(').length - 1, 5, 'both ground draws, a settlement\'s yards on its pixel\'s ground, and both water lists');
+  assert.equal(w.split('snowCover.arrayOf(').length - 1, 9, 'every reader of a pixel\'s set: its ground (both draws), its settlement\'s yards, its water (both lists), its shadow, the sea, the ring\'s sea, the border');
   assert.doesNotMatch(w, /renderer\.tileArrays\.get\(p\.groundArchive\)|renderer\.tileArrays\.get\(cell\.groundArchive\)/, 'no reader of the bare set the lane does not upload');
   assert.match(w, /if \(snowCover\.on && snowCover\.buries\(p, lx, lz, h \+ t\[1\]\)\) return null;/);
   assert.match(w, /p\._stride === 1 && p\.tilemapBytes && \(snowCover\.on \|\| p\.season !== SEASON\.Winter\)/);
