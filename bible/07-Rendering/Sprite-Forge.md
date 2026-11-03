@@ -3,7 +3,7 @@
 The forge makes the game's own class sprites. It renders a 3D fighter of its own in Blender into every record and
 frame of a Daggerfall class sprite archive, at each record's own size. The game wears those frames through the studio
 in place of Daggerfall's. TEXTURE.488 and 487 are forged: the male and female medium fighters that the Monk,
-Barbarian, Warrior and Knight enemies wear.
+Barbarian, Warrior and Knight enemies wear. So is TEXTURE.399, the City Watch.
 
 ## How it works
 
@@ -27,6 +27,10 @@ Barbarian, Warrior and Knight enemies wear.
   horned helm over her face. She wears no hood, only mail at her neck. Her bodice runs over the tops of her legs, so
   no seam opens between it and the leggings. Her face is skin, as Daggerfall shows it, so the fit tells her head
   from her helm.
+- **The guard's gear.** Daggerfall's City Watch is its male medium fighter in other armour, and the forge's guard
+  (`guard`) is the man so dressed. He has plate sleeves from shoulder to wrist, mail to the boots with no loincloth or
+  belt, and brown leather boots, with the fighter's helm, pauldrons and axe. Daggerfall's colour classes read the
+  brown boots as skin, so they are fitted as skin.
 - **Patterns.** Every mesh keeps its rest position as a `rest` attribute, which the patterns read
   (`tools/sprite-forge/materials.py`). The mail is a diamond lattice round each limb's own axis (`chain`). A lattice
   or a fleck stays on its texel however the body bends.
@@ -76,11 +80,15 @@ Barbarian, Warrior and Knight enemies wear.
 - **The stage.** `tools/sprite-forge/stage.py` uses an orthographic camera at 62 pixels a metre, looking 8 degrees
   down. The lights ride the camera, so every view is lit from the viewer's upper left. Cycles takes one sample point a
   pixel, so edges stay hard, and alpha is cut at one half.
-- **The record table.** Each archive's spec (`tools/sprite-forge/specs/488.json`, `487.json`) names the body and
-  outfit it wears, and gives each record its animation and view (the five
-  angles; the game mirrors the other three), its frame count, its canvas and its `place`: the canvas pixel under the
-  body. The canvases are Daggerfall's record sizes, because the game sizes a mobile by its classic record
-  (`src/world/rmbFlats.js` `mobileBillboardSize`) and stretches the picture to it.
+- **The record table.** Each archive's spec (`tools/sprite-forge/specs/488.json`, `487.json`, `399.json`) names the
+  body and outfit it wears, and gives each record its animation and view (the five angles; the game mirrors the other
+  three), its frame count, its canvas and its `place`: the canvas pixel under the body. The canvases are Daggerfall's
+  record sizes, because the game sizes a mobile by its classic record (`src/world/rmbFlats.js` `mobileBillboardSize`)
+  and stretches the picture to it. A fighter's archive has 25 records, ending in its bow; the guard's has 20, with a
+  five-frame attack.
+- **Keyed frames.** A record's `keys` name the keyed frame each of its frames takes (`poses.py` `load_spec`). The
+  woman steps off on another foot in some views of her walk. The guard's attack drops one of the fighter's two
+  wind-ups. Each such frame was seeded from the 488 key and fit that covered it best.
 - **Placing.** `tools/sprite-forge/reference.mjs` reads the outlines of the player's own archive into a file outside
   the repo. `forge.py --register` sets each record's `place` where the forge's frames overlap those outlines most,
   with the feet on the canvas's last row. It keeps only the place, and prints the overlap (intersection over union)
@@ -108,8 +116,8 @@ Fitting needs `scipy` and `cma` beside `bpy`. Fit and register again after the b
 run; `--work` writes uncropped renders; `--outfit naked` renders the body bare, with its weapons.
 `mocap.py --asf <subject.asf> --amc <trial.amc> --frames 1,43 --out <sheet.png>` (or `--fbx <clip.fbx>`) shows
 captured frames on the bare body. With `--out <clip.gif>` and a run such as `--frames 1-139:6`, it plays them. `fit.py --no-head`
-leaves the axe head unpinned: records 0, 3, 4, 12, 15 and 19 fit better so, in both medium fighters. Another archive
-runs the same steps on its own spec and reference (`487`).
+leaves the axe head unpinned: records 0, 3, 4, 12, 15 and 19 fit better so, in every forged archive. Another archive
+runs the same steps on its own spec and reference (`487`, `399`).
 
 ## Rules
 
@@ -131,8 +139,8 @@ tables and sizes are read as they are.
 
 - `tools/sprite-forge/` - the forge: `forge.py`, `fit.py`, `colour.py`, `shape.py`, `model.py`, `anatomy.py`,
   `body.py`, `rig.py`, `poses.py`, `mocap.py`, `stage.py`, `shapes.py`, `materials.py`, `reference.mjs`, and the
-  fitted tables beside each spec (`specs/488.json`, `specs/487.json`)
-- `public/art/studio/forge/488/`, `public/art/studio/forge/487/` - the frames
+  fitted tables beside each spec (`specs/488.json`, `specs/487.json`, `specs/399.json`)
+- `public/art/studio/forge/488/`, `public/art/studio/forge/487/`, `public/art/studio/forge/399/` - the frames
 - `src/systems/studioArt/studioArt.js` `FORGE_FOLDER`, `isForgeRender`; `src/systems/textureReplacement.js` (an
   entry's `look`)
 - `test/systems/studioArt/forge_sprites.test.js` - each spec's table, one picture a frame at its canvas, the palette
@@ -141,12 +149,14 @@ tables and sizes are read as they are.
 
 ## Open
 
-- Only the medium fighters (487, 488) are forged. The other class archives (475-486, 489, 490, and the guard's 399)
-  need their own gear and specs.
+- The medium fighters (487, 488) and the guard (399) are forged. The other class archives (475-486, 489, 490) need
+  their own gear and specs.
 - The man's overlap with Daggerfall's outlines averages 0.807 a record, pixels cut past the canvas counted. Idle and
   walk are closest (0.80-0.87); attack 0.77-0.82; hurt 0.79-0.82; the bow 0.74-0.81. The bow is furthest.
 - The woman's averages 0.775: idle 0.78-0.83, hurt 0.77-0.82, attack 0.76-0.79, walk 0.74-0.78, the bow 0.70-0.78.
   Her horns are thinner than Daggerfall's and rise straighter; Daggerfall's sweep wider apart.
+- The guard's averages 0.817: idle 0.82-0.86, walk 0.81-0.85, hurt 0.78-0.84, attack 0.77-0.80. In 26 of his 55
+  frames some pixels are cut at the canvas's edge.
 - Drawn, Daggerfall's archer holds the drawing arm straight out behind, past where the string could reach. The
   forge's fist holds the string where it is drawn to, and the draw is keyed, not fitted.
 - In 26 of the man's 80 frames some pixels fall past the canvas and are cut. Most are the hurt's raised axe, which

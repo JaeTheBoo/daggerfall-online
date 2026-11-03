@@ -1,8 +1,8 @@
-// The sprite forge's class sprites: each forged archive (a spec in tools/sprite-forge/specs, TEXTURE.488 and 487 the
-// medium fighters) rendered from the forge's own 3D fighter, worn through the studio and snapped to the player's
-// palette.
+// The sprite forge's class sprites: each forged archive (a spec in tools/sprite-forge/specs: TEXTURE.488 and 487 the
+// medium fighters, 399 the City Watch) rendered from the forge's own 3D fighter, worn through the studio and snapped
+// to the player's palette.
 //
-//   - the spec: a class sprite's table - walk, attack, hurt, idle, bow in five views, 80 frames
+//   - the spec: a class sprite's table - walk, attack, hurt, idle (and a fighter's bow) in five views
 //   - the folder: one picture for each frame the spec names, at its record's canvas, its edges hard
 //   - the install: a forge picture is snapped to the player's palette as it decodes; another artist's is worn as drawn
 //   - the snap: grain 0 snaps only - a colour goes to one palette colour wherever it sits
@@ -38,21 +38,33 @@ const specs = readdirSync(SPECS).filter((f) => /^\d+\.json$/.test(f)).sort()
   .map((f) => JSON.parse(readFileSync(join(SPECS, f), 'utf8')));
 const table = (spec, kind) => JSON.parse(readFileSync(join(SPECS, `${spec.archive}-${kind}.json`), 'utf8'));
 const ARENA2 = process.env.ARENA2_PATH;
-const ANIMS = [['walk', 4], ['attack', 6], ['hurt', 1], ['idle', 1], ['bow', 4]];
+/** A class sprite archive's layout by its record count: each animation's frames, five views a row. A fighter's (25)
+ *  ends in its bow; the City Watch's (20) has none, and its attack is a frame shorter. */
+const LAYOUTS = {
+  25: [['walk', 4], ['attack', 6], ['hurt', 1], ['idle', 1], ['bow', 4]],
+  20: [['walk', 4], ['attack', 5], ['hurt', 1], ['idle', 1]],
+};
+const KEYED = { walk: 4, attack: 6, hurt: 1, idle: 1, bow: 4 };   // the forge's keyed frames an animation (poses.py)
 
-test('F1: each spec is a class sprite\'s table - five animations in five views, 80 frames - the medium fighters both forged', () => {
-  assert.deepEqual(specs.map((s) => s.archive), [487, 488]);
+test('F1: each spec is a class sprite\'s table - its animations in five views - the medium fighters and the guard forged', () => {
+  assert.deepEqual(specs.map((s) => s.archive), [399, 487, 488]);
   for (const spec of specs) {
-    assert.equal(spec.records.length, 25, `${spec.archive}`);
+    const layout = LAYOUTS[spec.records.length];
+    assert.ok(layout, `${spec.archive}: ${spec.records.length} records`);
     spec.records.forEach((rec, r) => {
-      const [anim, frames] = ANIMS[Math.floor(r / 5)];
-      assert.equal(rec.anim, anim, `${spec.archive} record ${r}`);
-      assert.equal(rec.view, r % 5, `${spec.archive} record ${r}`);
-      assert.equal(rec.frames, frames, `${spec.archive} record ${r}`);
-      assert.ok(rec.canvas.every((n) => Number.isInteger(n) && n > 0), `${spec.archive} record ${r} canvas`);
-      assert.ok(rec.place.every(Number.isInteger), `${spec.archive} record ${r} place`);
+      const [anim, frames] = layout[Math.floor(r / 5)];
+      const at = `${spec.archive} record ${r}`;
+      assert.equal(rec.anim, anim, at);
+      assert.equal(rec.view, r % 5, at);
+      assert.equal(rec.frames, frames, at);
+      assert.ok(rec.canvas.every((n) => Number.isInteger(n) && n > 0), `${at} canvas`);
+      assert.ok(rec.place.every(Number.isInteger), `${at} place`);
+      if (rec.keys) {   // the keyed frame each of its frames takes
+        assert.equal(rec.keys.length, rec.frames, `${at} keys`);
+        assert.ok(rec.keys.every((k) => Number.isInteger(k) && k >= 0 && k < KEYED[anim]), `${at} keys ${rec.keys}`);
+      }
     });
-    assert.equal(spec.records.reduce((n, rec) => n + rec.frames, 0), 80, `${spec.archive}`);
+    assert.equal(spec.records.reduce((n, rec) => n + rec.frames, 0), layout.reduce((n, [, f]) => n + 5 * f, 0), `${spec.archive}`);
   }
 });
 
