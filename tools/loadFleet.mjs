@@ -23,7 +23,7 @@ import { monitorEventLoopDelay } from 'node:perf_hooks';
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
 
 import { isMain } from './lib/isMain.mjs';
-import { killTree } from './lib/wranglerLaunch.mjs';
+import { devSpawnOptions, killTree } from './lib/wranglerLaunch.mjs';
 import { OnlineSession } from '../src/net/online.js';
 import { accountTokenMinter, SESSION_KEY, SERVICE_KEY, register as registerCall } from '../src/net/accountClient.js';
 import { reconnectWave } from '../src/net/reconnectWave.js';
@@ -630,7 +630,7 @@ async function standGameServer({ port, publicKey, accountPort, arena2, lines }) 
       pathToFileURL(join(ROOT, 'tools/lib/loopbackOnly.mjs')).href,
       join(ROOT, 'game-server/src/gameServer.js'),
     ],
-    {
+    devSpawnOptions({
       cwd: ROOT,
       env: {
         ...process.env,
@@ -640,7 +640,7 @@ async function standGameServer({ port, publicKey, accountPort, arena2, lines }) 
         GS_ACCOUNT_URL: `http://127.0.0.1:${accountPort}`,
       },
       stdio: ['ignore', 'pipe', 'pipe'],
-    },
+    }),
   );
   let log = '';
   const hear = (d) => {
@@ -654,7 +654,11 @@ async function standGameServer({ port, publicKey, accountPort, arena2, lines }) 
     await sleep(100);
   }
   if (!/listening on/.test(log)) {
-    p.kill('SIGKILL');
+    try {
+      killTree(p.pid, 'SIGKILL');
+    } catch {
+      /* gone */
+    }
     throw new Error(`the game server did not start:\n${log.slice(-2000)}`);
   }
   return p;
@@ -694,10 +698,20 @@ async function main(o) {
   const cleanUp = () => {
     for (const w of workers) w.stop();
     workers = [];
-    if (gsProc) killTree(gsProc.pid, 'SIGKILL');
+    try {
+      if (gsProc) killTree(gsProc.pid, 'SIGKILL');
+    } catch {
+      /* gone */
+    }
     gsProc = null;
     stopAll();
-    if (state && !o.keep) rmSync(state, { recursive: true, force: true, maxRetries: 20, retryDelay: 250 });
+    if (!state || o.keep) return;
+    try {
+      rmSync(state, { recursive: true, force: true, maxRetries: 20, retryDelay: 250 });
+    } catch {
+      // Windows holds a killed workerd's files a while longer
+      console.log(`== the state could not be removed: ${state}`);
+    }
   };
   const onSignal = () => {
     cleanUp();

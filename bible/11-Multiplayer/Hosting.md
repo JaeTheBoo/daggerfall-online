@@ -75,5 +75,7 @@ node tools/loadFleet.mjs $B --steps 100,500,1000,2000 --hold 300 --json fleet.js
   as 127.0.0.1, so they share one address's bounds: 60 sign-ups and sign-ins each 15 minutes, 240 yard reads a minute
   and one place in the sign-in line. A client can also name any address. From one address, 2,000 guests take eight
   hours to make, and 2,000 players' yard reads are mostly refused.
-- A jump pressed for a single 60 Hz frame can fire on the client's motor and not on the server's, and the server then
-  flags `up`. A person's press lasts longer; the fleet's bots hold theirs 0.12 s.
+- The game server's motor takes its fixed steps out of phase with the client's: it places the anchoring batch without
+  replaying it, and the remainder the motor carries between steps is not sent. In a batch it can then take one step
+  fewer than the client, and an honest mover is flagged `ahead`. A jump held for one frame can fire on one side only
+  (`up`). Long frames, as at 30 Hz or after a stall, make it more likely.
