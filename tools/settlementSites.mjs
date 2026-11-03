@@ -34,6 +34,7 @@ import { tamrielWaters, riverAt } from '../src/world/tamriel/tamrielWaters.js';
 import { PAD_REACH, GROUND_EASE } from '../src/world/settlement/settlementGround.js';
 import { settlementPlaceId, SETTLEMENT_ROWS, settlementPixel } from '../src/world/settlement/settlementPlaces.js';
 import { planSvg } from './settlementProbe.mjs';
+import { isMain } from './lib/isMain.mjs';
 
 /** One settlement a province: its kind, its style, its name and its map type (formats/mapsFile.js LOCATION_TYPES). A
  *  `frame` lays it so: a village on its street tree's trunk, not round a ring on level ground. */
@@ -161,4 +162,4 @@ async function main() {
   else console.log(json.slice(0, 400));
 }
 
-await main();
+if (isMain(import.meta.url)) await main();
