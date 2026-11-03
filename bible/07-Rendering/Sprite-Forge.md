@@ -40,6 +40,10 @@ Barbarian, Warrior and Knight enemies wear. So is TEXTURE.399, the City Watch.
   keyed per view (`ATTACK`), by where the fist and the axe head show on screen. The idle's axe is keyed per view too
   (`IDLE_AXE`): the front view hangs it to the ground. The archer stands side-on to the shot in every view
   (`BOW_TURN`). Drawn, the bow arm is straight (`BOW_KEYS`).
+- **Asymmetry.** A figure whose sides move as mirrors reads as a robot, so the keys differ side to side by a few
+  degrees (`walk`, `idle`). The right step is a little shorter than the left, its foot turned out a little more, and
+  the free arm swings back less than forward. The idle drops a hip over the standing leg. The axe's shoulder sits a
+  little lower and the head keeps a slight tilt. The fit keeps what Daggerfall's outlines allow.
 - **Holding.** `poses.py` `grip` closes a fist round a haft or a bow. A grip past the arm's reach is held where the
   straight arm puts the fist, and the weapon goes with it, so nothing floats off a hand. The attack's left fist holds
   the haft further up from the right fist. If it cannot reach the haft, the fit pays for each metre it falls short
@@ -125,8 +129,9 @@ runs the same steps on its own spec and reference (`487`, `399`).
   a record. The reference outlines and colours that fit and place the body never enter the repo; only joint angles
   and places do (Port-Doctrine). Motion captures stay outside it too: CMU's and Mixamo's may not be passed on as
   files.
-- They match Daggerfall's class sprites as closely as the forge can: the same records, frames, canvases, views,
-  poses, gear and palette (Mac).
+- They follow Daggerfall's class sprites: the same records, frames, canvases, views, gear and palette (Mac).
+  Daggerfall's poses are their reference and starting point. The forge improves on them where that reads better,
+  and names each departure (the owner). The first is asymmetry: no figure's two sides move as mirrors.
 - The palette is the player's own, laid on as each picture is decoded (DF-Art).
 
 ## Daggerfall Unity
