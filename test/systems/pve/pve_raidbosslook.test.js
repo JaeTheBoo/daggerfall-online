@@ -16,7 +16,7 @@ import { MOB_TEMPLATES } from '../../../src/systems/pve/pveTemplates.js';
 const raidKeys = MOB_TEMPLATES.filter((t) => t.category === 'raidBoss').map((t) => t.key);
 
 test('every raid boss stands marked, at a mini boss\'s default size', () => {
-  assert.equal(raidKeys.length, 10);
+  assert.equal(raidKeys.length, 25);
   assert.equal(RAID_BOSS_SIZE * 100, STAFF_BOSS_SIZE_DEFAULT);
   for (const k of raidKeys) {
     const e = standTemplate({}, templateFoe(k));

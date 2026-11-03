@@ -869,7 +869,7 @@ const HARDCODED = {
   'src/systems/pve/pveCategories.js': 1,
   'src/systems/pve/pveRoles.js': 4,
   'src/systems/pve/pveSpecies.js': 18,   // REGIONAL-PVE: the Enemy Expansion bodies' names, as the mod's table spells them
-  'src/systems/pve/pveTemplates.js': 118,   // REGIONAL-PVE: 23 Enemy Expansion templates' names; RAID-AREAS: 9 raid bosses' names and the area line; ROSTER: 49 more templates' and groups' names - a planner's, behind the switch; t() when the switch turns on   // stage 4: the Orc Stronghold's name and the validator's community line - a planner's, behind the switch
+  'src/systems/pve/pveTemplates.js': 163,   // RAID-ROSTER: 15 raid bosses', 15 pack templates' and 15 groups' names; REGIONAL-PVE: 23 Enemy Expansion templates' names; RAID-AREAS: 9 raid bosses' names and the area line; ROSTER: 49 more templates' and groups' names - a planner's, behind the switch; t() when the switch turns on   // stage 4: the Orc Stronghold's name and the validator's community line - a planner's, behind the switch
 };
 
 test('L10N4 the ratchet: no file holds more hard-coded English than it did - route a new sentence through t(key, en, args); when a count falls, write the map down again', () => {

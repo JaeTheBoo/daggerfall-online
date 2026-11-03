@@ -87,25 +87,36 @@ export function hotspotRung(px, py, hots) {
   return best;
 }
 const _hots = new Map();
-/** An area's hot spots: the first farthest from its start (the heart's, its center), each next farthest from the start
- *  and those before it. @param {string} area @returns {ReadonlyArray<readonly number[]>} */
-export function areaHotspots(area) {
-  if (_hots.has(area)) return _hots.get(area);
-  const cands = hotspotCandidates(area), start = zoneStartPx(area);
-  /** @type {Array<readonly number[]>} */ const out = start ? [] : [zoneCenterPx()];
-  const from = start ? [start] : [];
-  while (out.length < AREA_HOTSPOTS && out.length < cands.length) {
-    let pick = null, far = -1;
-    for (const c of cands) {
-      const d = Math.min(...[...from, ...out].map((p) => Math.hypot(c[0] - p[0], c[1] - p[1])));
-      if (d > far) { far = d; pick = c; }
+/** Every area's hot spots, picked once in turn (the heart first, its first the center): each next is the candidate
+ *  farthest from its area's start, its own spots and every other area's, so no two raids sit side by side. */
+function pickAllHotspots() {
+  /** @type {Array<readonly number[]>} */ const taken = [];
+  const order = ['Imperial', ...Object.keys(ZONE_STARTS).filter((a) => a !== 'Imperial')];
+  for (const area of order) {
+    const cands = hotspotCandidates(area), start = zoneStartPx(area);
+    /** @type {Array<readonly number[]>} */ const out = start ? [] : [zoneCenterPx()];
+    const from = start ? [start, ...taken] : [...taken];
+    while (out.length < AREA_HOTSPOTS && out.length < cands.length) {
+      let pick = null, far = -1;
+      for (const c of cands) {
+        const d = Math.min(...[...from, ...out].map((p) => Math.hypot(c[0] - p[0], c[1] - p[1])));
+        if (d > far) { far = d; pick = c; }
+      }
+      out.push(/** @type {readonly number[]} */ (pick));
     }
-    out.push(/** @type {readonly number[]} */ (pick));
+    const hots = Object.freeze(out.map((h) => Object.freeze([h[0], h[1]])));
+    taken.push(...hots);
+    _hots.set(area, hots);
   }
-  const hots = Object.freeze(out.map((h) => Object.freeze([h[0], h[1]])));
-  _hots.set(area, hots);
-  return hots;
 }
+/** An area's hot spots (pickAllHotspots). @param {string} area @returns {ReadonlyArray<readonly number[]>} */
+export function areaHotspots(area) {
+  if (!_hots.size) pickAllHotspots();
+  return _hots.get(area) ?? Object.freeze([]);
+}
+/** RAID-ROSTER: each area's raid bosses at its hot spots, one to a spot in roster order - where a raid stands.
+ *  @param {string} area @param {ReadonlyArray<{ key: string }>} bosses (pveTemplates.js raidBossesOf) */
+export const raidLairs = (area, bosses) => bosses.slice(0, areaHotspots(area).length).map((b, i) => Object.freeze({ boss: b.key, at: areaHotspots(area)[i] }));
 /** The band a rung stands on at `progress` toward the center. @param {number} rung @param {number} progress */
 export function ladderTier(rung, progress) {
   const r = 1 - (1 - rung) ** (1 + LADDER_LEAN * Math.max(0, Math.min(1, progress)));

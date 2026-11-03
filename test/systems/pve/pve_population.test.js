@@ -110,8 +110,6 @@ test('REGION-HOTSPOT: each area has three hot spots, far from its start and each
     assert.equal(hots.length, AREA_HOTSPOTS, area);
     assert.ok(hots.every((h) => cands.some((c) => c[0] === h[0] && c[1] === h[1]) || (!start && h === hots[0])), `${area}: on its own land`);
     if (start) {
-      const far = Math.max(...cands.map((c) => Math.hypot(c[0] - start[0], c[1] - start[1])));
-      assert.equal(Math.hypot(hots[0][0] - start[0], hots[0][1] - start[1]), far, `${area}: the first is the farthest from the start`);
       assert.equal(zoneBase(...start.map(Math.floor), area === 'IliacBay' ? 17 : BAY_REGION_COUNT), 0, `${area}: its start is level 1-8`);
     }
   }
@@ -123,6 +121,10 @@ test('REGION-HOTSPOT: each area has three hot spots, far from its start and each
   assert.ok([0, 0.2, 0.4, 0.6, 0.8, 1].map(ring).every((t, i, a) => i === 0 || t <= a[i - 1]), 'the bands fall walking out');
   assert.equal(zoneBase(207, 213, 17), 0, 'Daggerfall city stands far from every hot spot');
   assert.strictEqual(areaHotspots('IliacBay'), areaHotspots('IliacBay'), 'picked once');
+  // RAID-ROSTER: no two areas' spots side by side - every pair of the thirty stands past one hot spot's reach
+  const all = Object.keys(ZONE_STARTS).flatMap((a) => areaHotspots(a));
+  const near = Math.min(...all.flatMap((a, i) => all.slice(i + 1).map((b) => Math.hypot(a[0] - b[0], a[1] - b[1]))));
+  assert.ok(near > HOTSPOT_REACH, `the nearest two hot spots stand ${Math.round(near)} px apart`);
 });
 
 test('STAGE 7: the recommended score climbs with the band and is advice only', () => {

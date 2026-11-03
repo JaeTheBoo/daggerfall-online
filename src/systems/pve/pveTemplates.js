@@ -157,6 +157,38 @@ export const MOB_TEMPLATES = Object.freeze([
   T({ key: 'moon-mad-sabrecat', name: 'Moon-Mad Sabrecat', species: 'sabretooth-tiger', level: 45, category: 'raidBoss', roles: ['berserker'], abilities: ['leap', 'charge', 'cleave', 'rage', 'curbing', 'wrathful'], disposition: 'hostile', area: 'Elsweyr' }),
   T({ key: 'marsh-wyrm', name: 'Wyrm of the Black Marsh', species: 'dragonling', level: 45, category: 'raidBoss', roles: ['berserker'], abilities: ['charge', 'cleave', 'rage', 'venomproof', 'wrathful'], disposition: 'hostile', area: 'BlackMarsh' }),
   T({ key: 'oblivion-herald', name: 'Herald of Oblivion', species: 'daedra-lord', level: 45, category: 'raidBoss', roles: ['commander', 'mage'], abilities: ['daedraSpells', 'summonKin', 'callHelp', 'curbing', 'wrathful'], disposition: 'hostile', area: 'Imperial' }),
+  // RAID-ROSTER groups: a leader or a band's level for each regional pack (GROUP_TEMPLATES below)
+  T({ key: 'goblin-boss', name: 'Goblin Boss', species: 'goblin', level: 7, category: 'strong', roles: ['commander', 'fighter'], abilities: ['warCry'], disposition: 'hostile' }),
+  T({ key: 'goblin-raider', name: 'Goblin Raider', species: 'goblin', level: 15, category: 'normal', roles: ['fighter'], abilities: ['charge'], disposition: 'hostile' }),
+  T({ key: 'pack-alpha', name: 'Pack Alpha', species: 'wolf', level: 8, category: 'strong', roles: ['commander', 'berserker'], noncombat: ['wildlife'], abilities: ['leap', 'rage'], disposition: 'hostile', wildlife: 'predatory' }),
+  T({ key: 'snow-wolf-alpha', name: 'Snow Wolf Alpha', species: 'snow-wolf', level: 19, category: 'strong', roles: ['commander', 'berserker'], noncombat: ['wildlife'], abilities: ['leap', 'rage'], disposition: 'hostile', wildlife: 'predatory' }),
+  T({ key: 'lizard-spearman', name: 'Lizard Spearman', species: 'lizard-man', level: 16, category: 'normal', roles: ['fighter'], abilities: ['charge'], disposition: 'hostile' }),
+  T({ key: 'lizard-chief', name: 'Lizard Chief', species: 'lizard-warrior', level: 21, category: 'strong', roles: ['commander', 'berserker'], abilities: ['warCry', 'rage'], disposition: 'hostile' }),
+  T({ key: 'hist-guard', name: 'Hist Guard', species: 'lizard-warrior', level: 29, category: 'normal', roles: ['tank'], abilities: ['shieldWall'], disposition: 'hostile' }),
+  T({ key: 'troll-brute', name: 'Troll Brute', species: 'troll', level: 28, category: 'strong', roles: ['berserker'], abilities: ['rage', 'mendSelf', 'cleave'], disposition: 'hostile' }),
+  T({ key: 'ogre-warlord', name: 'Ogre Warlord', species: 'ogre', level: 34, category: 'strong', roles: ['commander', 'berserker'], abilities: ['warCry', 'cleave', 'rage'], disposition: 'hostile' }),
+  T({ key: 'minotaur-bull', name: 'Minotaur Bull', species: 'minotaur', level: 38, category: 'normal', roles: ['berserker'], abilities: ['charge', 'cleave'], disposition: 'hostile' }),
+  T({ key: 'scamp-taskmaster', name: 'Scamp Taskmaster', species: 'scamp', level: 13, category: 'strong', roles: ['commander', 'fighter'], abilities: ['rally'], disposition: 'hostile' }),
+  T({ key: 'sphere-guardian', name: 'Sphere Guardian', species: 'centurion-sphere', level: 30, category: 'normal', roles: ['fighter'], abilities: ['stoneskin'], disposition: 'hostile' }),
+  T({ key: 'sphere-warden', name: 'Sphere Warden', species: 'centurion-sphere', level: 34, category: 'strong', roles: ['tank'], abilities: ['stoneskin', 'shieldWall'], disposition: 'hostile' }),
+  T({ key: 'dreugh-elder', name: 'Dreugh Elder', species: 'land-dreugh', level: 21, category: 'strong', roles: ['tank'], abilities: ['stoneskin', 'shieldWall'], disposition: 'hostile' }),
+  T({ key: 'blood-spider-queen', name: 'Blood Spider Queen', species: 'blood-spider', level: 19, category: 'strong', roles: ['assassin'], noncombat: ['wildlife'], abilities: ['leap'], disposition: 'hostile', wildlife: 'predatory' }),
+  // RAID-ROSTER: fifteen more raid bosses, 25 in all, on bodies the regional rosters (systems/tamrielFauna.js ROSTERS) give each area
+  T({ key: 'cliff-harpy-queen', name: 'Harpy Queen of the Cliffs', species: 'harpy', level: 45, category: 'raidBoss', roles: ['assassin'], abilities: ['leap', 'summonKin', 'curbing', 'stormproof', 'wrathful'], disposition: 'hostile', area: 'IliacBay' }),
+  T({ key: 'goblin-king', name: 'Goblin King of the Wrothgar', species: 'goblin', level: 45, category: 'raidBoss', roles: ['commander', 'berserker'], abilities: ['warCry', 'rally', 'callHelp', 'rage', 'curbing', 'warded'], disposition: 'hostile', area: 'HighRock' }),
+  T({ key: 'wereboar-lord', name: 'Wereboar Lord of the Wrothgar Pass', species: 'wereboar', level: 45, category: 'raidBoss', roles: ['berserker'], abilities: ['charge', 'cleave', 'rage', 'summonKin', 'curbing', 'wrathful'], disposition: 'hostile', area: 'HighRock' }),
+  T({ key: 'alikr-tomb-king', name: 'Tomb King of the Alik\'r', species: 'mummy', level: 45, category: 'raidBoss', roles: ['tank'], abilities: ['summonKin', 'cleave', 'venomproof', 'curbing', 'warded'], disposition: 'hostile', area: 'Hammerfell' }),
+  T({ key: 'dragontail-ogre', name: 'Ogre Chieftain of the Dragontail', species: 'ogre', level: 45, category: 'raidBoss', roles: ['commander', 'berserker'], abilities: ['warCry', 'cleave', 'rage', 'callHelp', 'curbing', 'wrathful'], disposition: 'hostile', area: 'Hammerfell' }),
+  T({ key: 'reach-troll', name: 'Old Troll of the Reach', species: 'troll', level: 45, category: 'raidBoss', roles: ['berserker'], abilities: ['charge', 'cleave', 'rage', 'mendSelf', 'frostproof', 'curbing', 'wrathful'], disposition: 'hostile', area: 'Skyrim' }),
+  T({ key: 'heart-of-winter', name: 'Heart of Winter', species: 'ice-atronach', level: 45, category: 'raidBoss', roles: ['tank'], abilities: ['cleave', 'summonKin', 'frostproof', 'stoneskin', 'curbing', 'warded'], disposition: 'hostile', area: 'Skyrim' }),
+  T({ key: 'ashland-daedroth', name: 'Daedroth of the Ashlands', species: 'daedroth', level: 45, category: 'raidBoss', roles: ['berserker'], abilities: ['daedraSpells', 'charge', 'rage', 'flameproof', 'curbing', 'wrathful'], disposition: 'hostile', area: 'Morrowind' }),
+  T({ key: 'dwemer-centurion', name: 'Steam Centurion of the Deep Halls', species: 'steam-centurion', level: 45, category: 'raidBoss', roles: ['tank'], abilities: ['cleave', 'shieldWall', 'stoneskin', 'stormproof', 'curbing', 'warded'], disposition: 'hostile', area: 'Morrowind' }),
+  T({ key: 'crystal-seducer', name: 'Seducer of the Crystal Shore', species: 'daedra-seducer', level: 45, category: 'raidBoss', roles: ['mage'], abilities: ['daedraSpells', 'summonKin', 'spellproof', 'curbing', 'warded'], disposition: 'hostile', area: 'Sumurset' }),
+  T({ key: 'spider-broodmother', name: 'Broodmother of the Green', species: 'spider', level: 45, category: 'raidBoss', roles: ['assassin'], abilities: ['leap', 'summonKin', 'venomproof', 'curbing', 'wrathful'], disposition: 'hostile', area: 'Valenwood' }),
+  T({ key: 'twin-moon-vampire', name: 'Vampire Lord of the Twin Moons', species: 'vampire', level: 45, category: 'raidBoss', roles: ['assassin', 'mage'], abilities: ['leap', 'summonKin', 'frostproof', 'curbing', 'warded'], disposition: 'hostile', area: 'Elsweyr' }),
+  T({ key: 'hist-warlord', name: 'Lizard Warlord of the Hist', species: 'lizard-warrior', level: 45, category: 'raidBoss', roles: ['commander', 'berserker'], abilities: ['warCry', 'rally', 'charge', 'rage', 'venomproof', 'curbing', 'wrathful'], disposition: 'hostile', area: 'BlackMarsh' }),
+  T({ key: 'dreugh-behemoth', name: 'Dreugh Behemoth', species: 'land-dreugh', level: 45, category: 'raidBoss', roles: ['tank'], abilities: ['cleave', 'shieldWall', 'summonKin', 'stoneskin', 'curbing', 'warded'], disposition: 'hostile', area: 'BlackMarsh' }),
+  T({ key: 'minotaur-king', name: 'Minotaur King of the Heartlands', species: 'minotaur', level: 45, category: 'raidBoss', roles: ['commander', 'berserker'], abilities: ['charge', 'cleave', 'warCry', 'rage', 'curbing', 'wrathful'], disposition: 'hostile', area: 'Imperial' }),
 ]);
 
 /** @typedef {{ key: string, name: string, members: Array<[string, number]>, leader?: string, community?: boolean }} GroupTemplate */
@@ -173,16 +205,34 @@ export const GROUP_TEMPLATES = Object.freeze(/** @type {GroupTemplate[]} */ ([
   Object.freeze({ key: 'reaver-band', name: 'Reaver Band', members: [['reaver', 2], ['reaver-sniper', 1], ['reaver-cutthroat', 1], ['reaver-chief', 1]], leader: 'reaver-chief' }),
   Object.freeze({ key: 'dread-band', name: 'Dread Band', members: [['dread-raider', 2], ['dread-archer', 1], ['dread-blade', 1], ['raider-king', 1]], leader: 'raider-king' }),
   Object.freeze({ key: 'footpad-gang', name: 'Footpad Gang', members: [['bandit-footpad', 2], ['bandit-poacher', 1], ['bandit-thug', 1]] }),
+  // RAID-ROSTER: regional packs on the creatures Latty's zone rosters set past the Bay - each appears where all its members live
+  Object.freeze({ key: 'goblin-raiding-party', name: 'Goblin Raiding Party', members: [['goblin-skirmisher', 3], ['goblin-boss', 1]], leader: 'goblin-boss' }),
+  Object.freeze({ key: 'goblin-war-band', name: 'Goblin War Band', members: [['goblin-raider', 3], ['goblin-warchief', 1]], leader: 'goblin-warchief' }),
+  Object.freeze({ key: 'wolf-pack', name: 'Wolf Pack', members: [['timber-wolf', 3], ['pack-alpha', 1]], leader: 'pack-alpha' }),
+  Object.freeze({ key: 'snow-wolf-pack', name: 'Snow Wolf Pack', members: [['snow-wolf', 3], ['snow-wolf-alpha', 1]], leader: 'snow-wolf-alpha' }),
+  Object.freeze({ key: 'lizard-war-party', name: 'Lizard War Party', members: [['lizard-spearman', 2], ['lizard-warrior', 2], ['lizard-chief', 1]], leader: 'lizard-chief' }),
+  Object.freeze({ key: 'lizard-warhost', name: 'Lizard Warhost', members: [['hist-guard', 3], ['lizard-warchief', 1]], leader: 'lizard-warchief' }),
+  Object.freeze({ key: 'troll-pack', name: 'Troll Pack', members: [['troll', 2], ['troll-brute', 1]], leader: 'troll-brute' }),
+  Object.freeze({ key: 'ogre-clan', name: 'Ogre Clan', members: [['ogre', 2], ['ogre-warlord', 1]], leader: 'ogre-warlord' }),
+  Object.freeze({ key: 'minotaur-herd', name: 'Minotaur Herd', members: [['minotaur-bull', 2], ['minotaur-lord', 1]], leader: 'minotaur-lord' }),
+  Object.freeze({ key: 'scamp-swarm', name: 'Scamp Swarm', members: [['scamp', 4], ['scamp-taskmaster', 1]], leader: 'scamp-taskmaster' }),
+  Object.freeze({ key: 'dwemer-patrol', name: 'Dwemer Patrol', members: [['sphere-guardian', 3], ['sphere-warden', 1]], leader: 'sphere-warden' }),
+  Object.freeze({ key: 'dreugh-shoal', name: 'Dreugh Shoal', members: [['land-dreugh', 3], ['dreugh-elder', 1]], leader: 'dreugh-elder' }),
+  Object.freeze({ key: 'boar-sounder', name: 'Boar Sounder', members: [['wild-boar', 4]] }),
+  Object.freeze({ key: 'ayleid-haunt', name: 'Ayleid Haunt', members: [['faded-ghost', 2], ['wisp', 2]] }),
+  Object.freeze({ key: 'blood-spider-nest', name: 'Blood Spider Nest', members: [['blood-spider', 3], ['blood-spider-queen', 1]], leader: 'blood-spider-queen' }),
   // STAGE 4: a peaceful community - its people meet a player by the clan's standing (pveStanding.js)
   Object.freeze({ key: 'orc-stronghold', name: 'Orc Stronghold', members: [['orc-merchant', 1], ['orc-stronghold-guard', 2], ['orc-hunter', 1], ['orc-shaman', 1]], leader: 'orc-stronghold-guard', community: true }),
 ]));
 
 export const TEMPLATE_BY_KEY = new Map(MOB_TEMPLATES.map((t) => [t.key, t]));
 
-/** RAID-AREAS (2026-10-31, a raid boss for each region): the Bay and the nine provinces, one boss each. */
+/** RAID-AREAS: the Bay and the nine provinces, each with two or three raid bosses (RAID-ROSTER). */
 export const RAID_AREAS = Object.freeze(['IliacBay', ...PROVINCES.map((p) => p.key)]);
-/** The raid boss of `area`, or null. @param {string} area */
-export const raidBossOf = (area) => MOB_TEMPLATES.find((t) => t.category === 'raidBoss' && t.area === area) ?? null;
+/** The raid bosses of `area`, in roster order - one to each of its hot spots (pveZones.js raidLairs). @param {string} area */
+export const raidBossesOf = (area) => MOB_TEMPLATES.filter((t) => t.category === 'raidBoss' && t.area === area);
+/** The first raid boss of `area`, or null. @param {string} area */
+export const raidBossOf = (area) => raidBossesOf(area)[0] ?? null;
 
 /** Every reason `t` cannot stand (empty when it can). @param {MobTemplate} t */
 export function templateProblems(t) {
@@ -204,7 +254,7 @@ export function templateProblems(t) {
   for (const i of t?.interact ?? []) if (!INTERACTIONS.includes(i)) out.push(`unknown interaction ${i}`);
   if ((t?.interact ?? []).length && t.disposition === 'hostile') out.push('a hostile creature offers no service');
   if (t?.kit != null && !KIT_METALS.includes(t.kit)) out.push(`unknown kit metal ${t.kit}`);
-  if ((t?.category === 'raidBoss') !== RAID_AREAS.includes(t?.area ?? '')) out.push(`a raid boss and only one holds an area (${t?.area})`);
+  if ((t?.category === 'raidBoss') !== RAID_AREAS.includes(t?.area ?? '')) out.push(`a raid boss, and only a raid boss, holds an area (${t?.area})`);
   return out;
 }
 

@@ -28,7 +28,8 @@
   {"name": "HOT-bay-as-district", "file": "src/systems/pve/pveHotspots.js", "old": "if (area === 'IliacBay') return BAY_SPOTS;", "new": "if (false) return BAY_SPOTS;", "tests": ["test/systems/pve/pve_population.test.js"]},
   {"name": "HOT-rings-reversed", "file": "src/systems/pve/pveZones.js", "old": "best = Math.max(best, 1 - Math.hypot(", "new": "best = Math.max(best, 0 + Math.hypot(", "tests": ["test/systems/pve/pve_population.test.js"]},
   {"name": "HOT-farthest-ignored", "file": "src/systems/pve/pveZones.js", "old": "      if (d > far) { far = d; pick = c; }", "new": "      if (pick == null) { far = d; pick = c; }", "tests": ["test/systems/pve/pve_population.test.js"]},
-  {"name": "HOT-start-ignored", "file": "src/systems/pve/pveZones.js", "old": "const from = start ? [start] : [];", "new": "const from = [];", "tests": ["test/systems/pve/pve_population.test.js"]},
+  {"name": "HOT-start-ignored", "file": "src/systems/pve/pveZones.js", "old": "const from = start ? [start, ...taken] : [...taken];", "new": "const from = [...taken];", "tests": ["test/systems/pve/pve_population.test.js"]},
+  {"name": "RAID-ROSTER-spread-ignored", "file": "src/systems/pve/pveZones.js", "old": "    taken.push(...hots);", "new": "", "tests": ["test/systems/pve/pve_population.test.js"]},
   {"name": "HOT-center-not-first", "file": "src/systems/pve/pveZones.js", "old": "const out = start ? [] : [zoneCenterPx()];", "new": "const out = [];", "tests": ["test/systems/pve/pve_population.test.js"]},
   {"name": "STAGE7-lasting-ignored", "file": "src/systems/pve/pvePopulation.js", "old": "  if (lasting) { L.gone.add(id); cell?.slots.delete(id); }", "new": "", "tests": ["test/systems/pve/pve_population.test.js"]}
 ]

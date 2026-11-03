@@ -5,8 +5,8 @@ import { SPECIES, SPECIES_BY_KEY, CANDIDATE_SPECIES } from '../../../src/systems
 import { PVE_CATEGORIES, REFERENCE_PLAYER, NORMAL_BLOWS, PLAYER_EDGE, referencePlayer, categoryStats, FOE_BLOW_S } from '../../../src/systems/pve/pveCategories.js';
 import { COMBAT_ROLE_KEYS, roleProblem, roleShares } from '../../../src/systems/pve/pveRoles.js';
 import { ABILITY_KEYS, abilityProblem } from '../../../src/systems/pve/pveAbilities.js';
-import { MOB_TEMPLATES, GROUP_TEMPLATES, TEMPLATE_BY_KEY, templateProblems, groupProblems, templateStats, groupWeight, RAID_AREAS, raidBossOf } from '../../../src/systems/pve/pveTemplates.js';
-import { ZONE_STARTS } from '../../../src/systems/pve/pveZones.js';
+import { MOB_TEMPLATES, GROUP_TEMPLATES, TEMPLATE_BY_KEY, templateProblems, groupProblems, templateStats, groupWeight, RAID_AREAS, raidBossOf, raidBossesOf } from '../../../src/systems/pve/pveTemplates.js';
+import { ZONE_STARTS, raidLairs } from '../../../src/systems/pve/pveZones.js';
 import { fixedPveOn } from '../../../src/systems/pve/pveSwitch.js';
 
 test('FIXED-PVE the switch is off: nothing in the game reads a template yet', () => {
@@ -60,8 +60,14 @@ test('FIXED-PVE a Normal foe falls in NORMAL_BLOWS and needs the edge more to fe
 test('RAID-AREAS: one raid boss to the Bay and to each province, each on a body the game draws, none both warded and wrathful', () => {
   assert.deepEqual([...RAID_AREAS].sort(), Object.keys(ZONE_STARTS).sort());
   const raid = MOB_TEMPLATES.filter((t) => t.category === 'raidBoss');
-  assert.equal(raid.length, RAID_AREAS.length);
-  for (const a of RAID_AREAS) assert.equal(raidBossOf(a)?.area, a, a);
+  assert.equal(raid.length, 25, 'RAID-ROSTER: 25 raid bosses');
+  for (const a of RAID_AREAS) {
+    const n = raidBossesOf(a).length;
+    assert.ok(n >= 2 && n <= 3, `${a}: ${n} raid bosses, one to a hot spot`);
+    assert.equal(raidLairs(a, raidBossesOf(a)).length, n, `${a}: every raid boss has a lair`);
+  }
+  assert.equal(new Set(raid.map((t) => t.species)).size, raid.length, 'no two raid bosses share a body');
+  for (const t of raid) assert.ok(!(t.abilities.includes('warded') && t.abilities.includes('wrathful')), `${t.key}: warded or wrathful, never both`);
   assert.equal(raidBossOf('IliacBay')?.key, 'orc-warchief');
   for (const t of raid) {
     assert.ok(SPECIES_BY_KEY.has(t.species), t.key);

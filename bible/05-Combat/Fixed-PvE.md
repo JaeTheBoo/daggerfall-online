@@ -305,6 +305,14 @@ wrathful, never both, because the two together beat a party of ten nine times in
 All ten land within the report's edge. Where a raid stands in the world comes with the spawns. The tests:
 `pve_core.test.js`, `pve_bestiary.test.js`.
 
+RAID-ROSTER (2026-11-03): 25 raid bosses. Every area holds two or three, each on a
+body its regional roster gives it (`systems/tamrielFauna.js` ROSTERS): a Goblin King and a Wereboar Lord in High Rock, a
+Troll and a Heart of Winter in Skyrim, a Lizard Warlord and a Dreugh Behemoth in Black Marsh, a Minotaur King in Cyrodiil
+and more. No two share a body. Each stands in a lair on one of its area's three hot spots (`pveZones.js` `raidLairs`), and
+the thirty hot spots are picked together, each as far from every other area's as from its own, so no two raids sit side by
+side. Fifteen regional packs join the groups (Goblin, Wolf, Lizard, Troll, Ogre, Minotaur, Scamp, Dwemer, Dreugh, Spider
+and more), each where all its members live. The tests: `pve_core.test.js`, `pve_population.test.js`.
+
 ## 20. A template foe's drop reads the foe (TEMPLATE-DROPS, 2026-10-31)
 
 Jewellery, armour and weapon drops needed fixing. A template foe's drop read its old body: its Daggerfall kind's
