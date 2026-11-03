@@ -125,7 +125,9 @@ an outline, or both, by the Resource highlights setting.
   play earns nothing toward a profession.
 - **Daggerfall's items first** (Mac). A material or product is DFU's own template wherever DFU has one; new templates
   only in the reserved range 600-699, registered by `src/systems/professions/profTemplates.js`. The tools are
-  Foraging's; the Skinning Knife (603) is the one tool added.
+  Foraging's; the Skinning Knife (603) is the one tool added. Weapons and armour are the exception (the owner): they
+  are the Armory's forms and materials (`06-Systems/Armory.md`). Until its recipes land, the stations make
+  Daggerfall's.
 - **The Stores are the server's.** Only the service's own harvests, crafts, purchases, writ returns, counters and
   spoils enter them; a pack item the service never counted never does (`src/net/bagLaw.js`).
 - **The nodes are the clock's; yields are the service's** (`src/net/nodeLaw.js` `NODE_SALT`).

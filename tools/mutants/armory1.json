@@ -1,0 +1,114 @@
+[
+  {
+    "name": "ARMORY1-1-the-top-tier-spends-more",
+    "file": "src/systems/armory/armoryMaterials.js",
+    "old": "export const TIER_BUDGET = Object.freeze([6, 8, 10, 12, 14, 17, 20]);",
+    "new": "export const TIER_BUDGET = Object.freeze([6, 8, 10, 12, 14, 17, 21]);",
+    "tests": ["test/systems/armory/armory_catalog.test.js"],
+    "note": "The budget is what keeps a tier's materials equals: a tier that spends more than its materials do is a ladder again."
+  },
+  {
+    "name": "ARMORY1-2-one-material-overspends-its-tier",
+    "file": "src/systems/armory/armoryMaterials.js",
+    "old": "row('ebony', 83, 'Ebony', 'metal', 6, [5, 2, 5, 5]",
+    "new": "row('ebony', 83, 'Ebony', 'metal', 6, [6, 2, 5, 5]",
+    "tests": ["test/systems/armory/armory_catalog.test.js"],
+    "note": "A point more on one material makes it the tier's winner, which the sideways rule forbids."
+  },
+  {
+    "name": "ARMORY1-3-plate-guard-past-daedric",
+    "file": "src/systems/armory/armory.js",
+    "old": "plate: Object.freeze([7, 9, 11, 13, 15, 17, 19, 21]),",
+    "new": "plate: Object.freeze([7, 9, 11, 13, 15, 17, 19, 23]),",
+    "tests": ["test/systems/armory/armory_catalog.test.js"],
+    "note": "The ceiling: no guard past Daggerfall's Daedric plate."
+  },
+  {
+    "name": "ARMORY1-4-lighter-than-daggerfall-goes",
+    "file": "src/systems/armory/armory.js",
+    "old": "export const LIGHTNESS_WEIGHT = Object.freeze([1.25, 1.125, 1, 0.875, 0.75, 0.6875, 0.625, 0.5]);",
+    "new": "export const LIGHTNESS_WEIGHT = Object.freeze([1.25, 1.125, 1, 0.875, 0.75, 0.6875, 0.625, 0.4]);",
+    "tests": ["test/systems/armory/armory_catalog.test.js"],
+    "note": "Lightness stays inside the span Daggerfall's metals reach."
+  },
+  {
+    "name": "ARMORY1-5-edge-forgets-its-minus-one",
+    "file": "src/systems/armory/armory.js",
+    "old": "const edge = p.might - 1;",
+    "new": "const edge = p.might;",
+    "tests": ["test/systems/armory/armory_catalog.test.js"],
+    "note": "Daedric's might of 7 would edge +7, past Daggerfall's +6."
+  },
+  {
+    "name": "ARMORY1-6-a-shield-takes-its-material-guard",
+    "file": "src/systems/armory/armory.js",
+    "old": "armorValue: form.family === 'shield' ? form.shieldGuard : GUARD[form.family][p.might],",
+    "new": "armorValue: form.family === 'shield' ? GUARD.plate[p.might] : GUARD[form.family][p.might],",
+    "tests": ["test/systems/armory/armory_catalog.test.js"],
+    "note": "A shield's guard is its form's alone, as Daggerfall's is; a material guard would stack a plate's value on the off hand."
+  },
+  {
+    "name": "ARMORY1-7-worth-drops-its-three",
+    "file": "src/systems/armory/armory.js",
+    "old": "value: form.price * 3 * TIER_WORTH[material.tier - 1],",
+    "new": "value: form.price * 2 * TIER_WORTH[material.tier - 1],",
+    "tests": ["test/systems/armory/armory_catalog.test.js"],
+    "note": "Worth is Daggerfall's price times three times the material's multiplier."
+  },
+  {
+    "name": "ARMORY1-8-condition-loses-its-floor",
+    "file": "src/systems/armory/armory.js",
+    "old": "const condition = (/** @type {number} */ pool) => pool * (1 + p.durability);",
+    "new": "const condition = (/** @type {number} */ pool) => pool * p.durability;",
+    "tests": ["test/systems/armory/armory_catalog.test.js"],
+    "note": "A material with no durability would mint a piece that is broken new."
+  },
+  {
+    "name": "ARMORY1-9-a-half-quarter-rounds-down",
+    "file": "src/systems/armory/armory.js",
+    "old": "Math.max(1, Math.round(Math.round(kg * 4) * mult)) / 4;",
+    "new": "Math.max(1, Math.floor(Math.round(kg * 4) * mult)) / 4;",
+    "tests": ["test/systems/armory/armory_catalog.test.js"],
+    "note": "The weight law is the Armory's own: a half quarter rounds up."
+  },
+  {
+    "name": "ARMORY1-10-every-form-is-ready",
+    "file": "src/systems/armory/armoryForms.js",
+    "old": "export const formReady = (/** @type {{ group: string, swing?: string | null }} */ f) => f.group !== 'Weapons' || !!f.swing;",
+    "new": "export const formReady = (/** @type {{ group: string, swing?: string | null }} */ f) => true;",
+    "tests": ["test/systems/armory/armory_catalog.test.js", "test/systems/armory/armory_convert.test.js"],
+    "note": "A form with no swing would mint and draw nothing in the hand."
+  },
+  {
+    "name": "ARMORY1-11-the-axe-names-do-not-swap",
+    "file": "src/systems/armory/armoryConvert.js",
+    "old": "  127: 'war-axe',",
+    "new": "  127: 'battle-axe',",
+    "tests": ["test/systems/armory/armory_convert.test.js"],
+    "note": "Daggerfall's Battle Axe is one-handed: converted to the two-handed Battle Axe it would take the shield off its owner's arm."
+  },
+  {
+    "name": "ARMORY1-12-a-metal-less-weapon-does-not-convert",
+    "file": "src/systems/armory/armoryConvert.js",
+    "old": "  if (m == null) return DAGGERFALL_METALS[0];",
+    "new": "  if (m == null) return null;",
+    "tests": ["test/systems/armory/armory_convert.test.js"],
+    "note": "A quest's weapon is minted with no material, which Daggerfall reads as Iron: it must convert too."
+  },
+  {
+    "name": "ARMORY1-13-fur-converts-to-leather",
+    "file": "src/systems/armory/armoryConvert.js",
+    "old": "if (CHAIN.has(n)) return set === 'light' ? ['light', 'fur'] : ['mail', 'steel'];",
+    "new": "if (CHAIN.has(n)) return set === 'light' ? ['light', 'leather'] : ['mail', 'steel'];",
+    "tests": ["test/systems/armory/armory_convert.test.js"],
+    "note": "Roleplay & Realism's light set names its chain Fur; its owner keeps fur."
+  },
+  {
+    "name": "ARMORY1-14-mail-and-brigandine-become-plate",
+    "file": "src/systems/armory/armoryConvert.js",
+    "old": "  return [set === 'classic' ? 'plate' : 'mail', metal];",
+    "new": "  return ['plate', metal];",
+    "tests": ["test/systems/armory/armory_convert.test.js"],
+    "note": "Roleplay & Realism's sets are mail and brigandine, never plate: a hauberk converts to a hauberk."
+  }
+]

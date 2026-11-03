@@ -55,6 +55,7 @@ wiring in `src/scenes/`. A feature with one or two modules in a layer keeps them
 | Abyss Dungeon (super dungeons) | `systems/superDungeon/`, `net/superDungeon/`, `world/superDungeon/`, `render/superDungeon/`, `scenes/superDungeon/`, `ui/superDungeon/` |
 | Ambient life (birds, bats, small animals) | `systems/ambientLife/` - and loose: `render/ambientLifePass.js`, `scenes/ambientLifeHost.js` |
 | Arena | `systems/arena/`, `net/arena/`, `world/arena/`, `scenes/arena/`, `ui/arena/` |
+| Armory (the game's own weapons and armour) | `systems/armory/` |
 | Automap | `systems/automap/`, `ui/automap/` |
 | Blood | `combat/blood/` |
 | Bounty board | `systems/bounty/`, `ui/bounty/` |
@@ -273,6 +274,7 @@ wiring in `src/scenes/`. A feature with one or two modules in a layer keeps them
 |---|---|
 | `src/systems/ambientLife/` | The creatures outdoors (`07-Rendering/Ambient-Life.md`): who stands by climate, hour and weather, the birds, the runners and the insects, and the instances the pass draws. |
 | `src/systems/arena/` | The Arena's law (`11-Multiplayer/Arena.md`): the bout, its fighters and moves, the ladder and the league, the board and score, the herald, the crowd and the replay. |
+| `src/systems/armory/` | The Armory, the game's own weapons and armour (`06-Systems/Armory.md`): its materials, its forms, a piece's numbers and art key, and the map from Daggerfall's pieces. |
 | `src/systems/automap/` | The automap's law: the model, its floors, and what a click picks. |
 | `src/systems/bounty/` | The bounty board's law: the board, the journal and the reward. |
 | `src/systems/card/` | The card table's law (`11-Multiplayer/Tavern-Cards.md`): the regulars, the session at a table, a remote table, where the cards come from. |
