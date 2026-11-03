@@ -283,7 +283,8 @@ test('SEA-SEASON the tab\'s words and section (navalYardWindow.js seasonText): t
 
 test('SEA-SEASON the seams by source: a clean checkpoint carries the figures in its own batch; the route; the deploy watches the law; the sea\'s host builds the season\'s half and spreads it into the harbourmaster\'s tab (mutants: each seam)', () => {
   const realm = src('server-account/src/realm.js');
-  assert.match(realm, /\.\.\.v\.steps,\n\s+\/\/ SEA-SEASON[^\n]*\n\s+\.\.\.\(v\.clean \? seaSeasonSteps\(db, \{ player: playerId, char: id \}, save, nowS\) : \[\]\),\n\s+\]\);/);
+  assert.match(realm, /\.\.\.v\.steps,\n\s+\/\/ SEA-SEASON[^\n]*\n\s+\.\.\.\(v\.clean \? seaSeasonSteps\(db, \{ player: playerId, char: id \}, save, nowS\) : \[\]\),\n\s+\];/);
+  assert.match(realm, /out = await db\.batch\(plan\.steps\);/);
   assert.match(src('server-account/src/index.js'), /if \(path === '\/v1\/sea\/season\/board'\) \{\n\s+if \(request\.method !== 'POST'\) return no\('method', 405, origin\);\n\s+return json\(await seaSeasonBoard\(ctx, who\.player, body\), 200, origin\);/);
   assert.match(src('server-account/src/service.js'), /'\/v1\/sea\/season\/board',/);
   assert.match(src('.github/workflows/account-deploy.yml'), /- "src\/net\/sea\/seaSeasonLaw\.js"/);
