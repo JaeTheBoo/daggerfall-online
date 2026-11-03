@@ -1,7 +1,7 @@
 // @ts-check
 // WG2 THE BAKE ("The bake"): a region made whole, stage by stage in stageGraph.js's
 // order - canon, geology, climate, erosion, hydrology, soil, biome, resources - each reading only what the stages before
-// it made. Offline: tools/wg2Bake.mjs runs it and the bake ships (WG-4); a client only reads a bake (regionSampler.js).
+// it made. Offline: tools/wg2Bake.mjs runs it and the bake ships; a client only reads a bake (regionSampler.js).
 import { canonGrid, geology, regionGrid, byteMetres, infillCanon, wetHollows } from './geology.js';
 import { climate } from './climate.js';
 import { erode } from './erosion.js';
@@ -17,12 +17,15 @@ import { groundPatches, authoredCourses, PATCH_TILE_PX } from './edit/editLayers
 import { docPrint } from './edit/revisions.js';
 
 /** The generator's law (the manifest's `generatorVersion` names it). A change that moves any bake's bytes for the same
- *  spec raises it, and the old law is kept beside the new one while a published region was baked by it (WG-5). */
+ *  spec raises it, and the old law is kept beside the new one while a published region was baked by it. */
 export const BAKE_GENERATOR = 'wg2-2';
 
 /** The WOODS byte whose far-view height (landforms.js nodeGround) is nearest `m` metres - the byte the kernel and the
  *  far rings read for a pixel of a published region. 0 under the sea. */
 const BYTE_M = Array.from({ length: 256 }, (_, b) => byteMetres(b));
+/** A world pixel's WOODS byte over its ground, `metres` high: 0 is the sea's alone, so ground under the sea's level
+ *  inland (a basin the canon lays below it) takes the lowest land byte. @param {number} metres @param {boolean} sea */
+export const pixelByte = (metres, sea) => (metres < 0 && sea ? 0 : byteOfMetres(metres < 0 ? 0 : metres));
 export function byteOfMetres(m) {
   if (m < 0) return 0;
   let lo = 6, hi = 255;
@@ -65,7 +68,7 @@ export function bakeRegion(spec, o = {}) {
     const nx = spec.rect.x + px + 1, ny = spec.rect.y + py + 1;
     const m = (elev.at(nx - 0.25, ny - 0.25) + elev.at(nx + 0.25, ny - 0.25) + elev.at(nx - 0.25, ny + 0.25) + elev.at(nx + 0.25, ny + 0.25)) / 4;
     const [ci, cj] = elev.cellOf(nx, ny);
-    bytes[py * spec.rect.w + px] = canon.theatre.get(ci, cj) === 0 && m < 0 ? 0 : byteOfMetres(m);
+    bytes[py * spec.rect.w + px] = pixelByte(m, canon.theatre.get(ci, cj) === 0);
   }
   const climates = pixelClimates(bio.biome, spec.res);
   const resources = resourceSites(spec, { elev, rock: geo.rock, biome: bio.biome, soil, hyd, air });

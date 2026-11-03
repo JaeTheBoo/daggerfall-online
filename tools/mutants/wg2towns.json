@@ -2,8 +2,8 @@
   {
     "name": "WG2TOWNS-turn-sign",
     "file": "src/world/settle2/settle2Blocks.js",
-    "old": "  const f = (Math.atan2(-door.dir[0], door.dir[1]) * 180) / Math.PI;",
-    "new": "  const f = (Math.atan2(door.dir[0], door.dir[1]) * 180) / Math.PI;",
+    "old": "  const f = (atan2Exact(-door.dir[0], door.dir[1]) * 180) / Math.PI;",
+    "new": "  const f = (atan2Exact(door.dir[0], door.dir[1]) * 180) / Math.PI;",
     "tests": [
       "test/world/settle2/wg2towns.test.js"
     ]
@@ -344,8 +344,8 @@
   {
     "name": "WG2TOWNS-misc-turn",
     "file": "src/world/settle2/settle2Blocks.js",
-    "old": "  const yRotation = Math.round(((Math.atan2(-f.dir[0], f.dir[1]) * 180) / Math.PI) * -ROTATION_DIVISOR);",
-    "new": "  const yRotation = Math.round(((Math.atan2(f.dir[0], f.dir[1]) * 180) / Math.PI) * -ROTATION_DIVISOR);",
+    "old": "  const yRotation = Math.round(((atan2Exact(-f.dir[0], f.dir[1]) * 180) / Math.PI) * -ROTATION_DIVISOR);",
+    "new": "  const yRotation = Math.round(((atan2Exact(f.dir[0], f.dir[1]) * 180) / Math.PI) * -ROTATION_DIVISOR);",
     "tests": [
       "test/world/settle2/wg2towns_features.test.js"
     ]

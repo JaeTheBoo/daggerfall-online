@@ -6,11 +6,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { INEXACT_CALLS, noise2, fbmExact, ridgedExact, rand01, seedOf } from '../../../src/world/gen2/exact.js';
+import { INEXACT_CALLS, noise2, fbmExact, ridgedExact, rand01, seedOf, atan2Exact } from '../../../src/world/gen2/exact.js';
 import { tableProblems, PROFILES, BIOME_TABLE, provinceProfile } from '../../../src/world/gen2/tables.js';
 import { worldManifest, manifestProblems, groundPrint, manifestPrint, manifestRefuses, touchesBay, GENERATORS } from '../../../src/world/gen2/manifest.js';
 import { STAGE_GRAPH, STAGE_ORDER, staleAfter } from '../../../src/world/gen2/stageGraph.js';
-import { BAKE_GENERATOR } from '../../../src/world/gen2/regionBake.js';
+import { BAKE_GENERATOR, pixelByte, byteOfMetres } from '../../../src/world/gen2/regionBake.js';
 import { GROUND_LAW } from '../../../src/net/wire.js';
 import { THEATRE_COUNT } from '../../../src/world/worldWide/worldGrid.js';
 import { CLIMATES } from '../../../src/formats/mapsTables.js';
@@ -18,15 +18,26 @@ import { CLIMATES } from '../../../src/formats/mapsTables.js';
 const files = (dir) => readdirSync(dir).flatMap((f) => (statSync(join(dir, f)).isDirectory() ? files(join(dir, f)) : f.endsWith('.js') ? [join(dir, f)] : []));
 const code = (src) => src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '').replace(/'(?:[^'\\\n]|\\.)*'|`(?:[^`\\]|\\.)*`/g, "''");
 
-test('WG2 EXACT: no module of world/gen2 calls an approximated function, a clock or the `**` operator - two machines on one revision make the same ground to the bit (mutants: a Math.pow let in, the list emptied)', () => {
+test('WG2 EXACT: no module of world/gen2 or world/settle2 calls an approximated function, a clock or the `**` operator - two machines on one revision make the same ground and the same towns to the bit (mutants: a Math.pow let in, the list emptied, the towns unswept)', () => {
   assert.ok(INEXACT_CALLS.includes('Math.pow') && INEXACT_CALLS.includes('Math.random') && INEXACT_CALLS.includes('Math.hypot') && INEXACT_CALLS.includes('Date.now'));
   const bad = [];
-  for (const f of files('src/world/gen2')) {
+  const swept = [...files('src/world/gen2'), ...files('src/world/settle2')];
+  assert.ok(swept.some((f) => f.endsWith('regionBake.js')) && swept.some((f) => f.endsWith('settle2Blocks.js')), 'the ground and the towns both read');
+  for (const f of swept) {
     const c = code(readFileSync(f, 'utf8'));
     for (const call of INEXACT_CALLS) if (c.includes(call)) bad.push(`${f}: ${call}`);
     if (/[^*/]\*\*[^*/=]/.test(c)) bad.push(`${f}: **`);
   }
   assert.deepEqual(bad, []);
+});
+
+test('WG2 EXACT: atan2Exact is the arctangent to within a few ulps in every quadrant, on both axes and across its branch at 0.66 - made of + - * / alone (mutants: the branch\'s quarter turn, the swap, a quadrant)', () => {
+  let worst = 0;
+  const pts = [[0, 1], [1, 0], [0, -1], [-1, 0], [1, 1], [-1, -1], [1, -1], [-1, 1], [0.66, 1], [0.6600001, 1], [1, 0.66], [-0.3, -0.9], [1e-300, 1], [1, 1e-300]];
+  for (let i = 0; i < 4000; i++) pts.push([Math.sin(i * 1.37) * (1 + (i % 7)), Math.cos(i * 0.91) * (1 + (i % 5))]);
+  for (const [y, x] of pts) worst = Math.max(worst, Math.abs(atan2Exact(y, x) - Math.atan2(y, x)));
+  assert.ok(worst < 1e-15, `within ${worst}`);
+  assert.equal(atan2Exact(0, 0), 0);
 });
 
 const NOISE_PIN = [0.20349679362163808, 0.04955475656875641, 0.6204493929296601];
@@ -89,4 +100,12 @@ test('WG2 STAGE_GRAPH: every stage reads only stages before it; a change goes st
   assert.ok(!river.has('geology') && !river.has('climate'), 'upstream stages never go stale');
   assert.deepEqual(staleAfter('erosion', at, bounds).get('hydrology'), bounds, 'no basin known: the region');
   assert.deepEqual(staleAfter('geology', { x: -10, y: -10, w: 4, h: 4 }, bounds).get('climate'), { x: 0, y: 0, w: 18, h: 18 }, 'clipped to the region');
+});
+
+test('WG2 THE PIXEL\'S BYTE: 0 is the sea\'s alone - the sea under its level reads it, ground under the sea\'s level inland takes the lowest land byte, and ground over it its own (mutant: the sea unread)', () => {
+  assert.equal(pixelByte(-5, true), 0, 'the sea');
+  assert.equal(pixelByte(-5, false), byteOfMetres(0), 'a basin inland under the sea\'s level: land');
+  assert.ok(pixelByte(-5, false) > 0);
+  assert.equal(pixelByte(120, false), byteOfMetres(120));
+  assert.equal(pixelByte(120, true), byteOfMetres(120), 'the sea theatre\'s own ground over its level');
 });

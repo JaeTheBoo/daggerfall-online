@@ -11,7 +11,7 @@ import { SETTLE2_SHELL_MODEL, SETTLE2_CODE_BITS, SETTLE2_KINDS, SHELL_STEP_M, SH
 import { TERRAIN_SIZE } from '../terrain/terrainSampler.js';
 import { PAD_MARGIN_M } from '../gen2/padLaw.js';
 
-const PX = TERRAIN_SIZE, S = SHELL_STEP_M, KIND = 2 ** SETTLE2_CODE_BITS;
+const PX = TERRAIN_SIZE, S = SHELL_STEP_M, KIND = 1 << SETTLE2_CODE_BITS;
 /** The feature kinds' places in the lane. */
 export const FEATURE_KIND = Object.freeze({ wall: 1, gate: 2, retaining: 3, stairs: 4, prop: 5, deck: 6 });
 const PROP = Object.freeze({ well: 0, stall: 1 }), DECK = Object.freeze({ dock: 0, bridge: 1, platform: 2 });
@@ -61,7 +61,7 @@ function slab(mb, tex, x0, y0, z0, x1, y1, z1, top = tex) {
 }
 /** A plank deck from z 0 at y 0 to z -len at y rise, `wide` across, a hand thick; its rails where `rails`. */
 function deck(mb, len, wide, rise, rails) {
-  const h = wide / 2, t = 0.3, n = [0, len, rise], l = Math.hypot(...n), up = [0, n[1] / l, n[2] / l];
+  const h = wide / 2, t = 0.3, n = [0, len, rise], l = Math.sqrt(len * len + rise * rise), up = [0, n[1] / l, n[2] / l];
   mb.quad(PLANK, [-h, 0, 0], [h, 0, 0], [h, rise, -len], [-h, rise, -len], up, [[0, 0], [wide / 1.6, 0], [wide / 1.6, len / 1.6], [0, len / 1.6]]);
   mb.quad(PLANK, [h, -t, 0], [-h, -t, 0], [-h, rise - t, -len], [h, rise - t, -len], [0, -up[1], -up[2]], [[0, 0], [wide / 1.6, 0], [wide / 1.6, len / 1.6], [0, len / 1.6]]);
   for (const x of [-h, h]) mb.quad(PLANK, [x, -t, 0], [x, -t, -len], [x, rise, -len], [x, 0, 0], [Math.sign(x), 0, 0], [[0, 0], [len / 1.6, 0], [len / 1.6, -0.1], [0, -0.1]]);
@@ -142,8 +142,8 @@ export function installSettle2Models() {
   registerCustomModelFamily({ owns: isSettle2ModelId, build: settle2Model, keep: 384, climateFree: false });
 }
 
-const unit = (v) => { const l = Math.hypot(v[0], v[1]) || 1; return [v[0] / l, v[1] / l]; };
-const dist2 = (a, b) => (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2;
+const unit = (v) => { const l = Math.sqrt(v[0] * v[0] + v[1] * v[1]) || 1; return [v[0] / l, v[1] / l]; };
+const dist2 = (a, b) => (a[0] - b[0]) * (a[0] - b[0]) + (a[1] - b[1]) * (a[1] - b[1]);
 /**
  * A TOWN'S FEATURES PLACED: each `{ kind, id, at: [x, y] world pixels, z: metres over the sea, dir: map }` - the model's
  * anchor and its frame's -z - and each field's rectangle (`fields`, world pixels). The wall runs ring point to ring point,

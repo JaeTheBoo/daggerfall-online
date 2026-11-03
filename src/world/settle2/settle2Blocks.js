@@ -20,6 +20,7 @@ import { TERRAIN_SIZE } from '../terrain/terrainSampler.js';
 import { PROPS_OFFSET_Y } from '../rmbLayout.js';
 import { PAD_MARGIN_M as PAD_MARGIN } from '../gen2/padLaw.js';
 import { GUILD_FACTION_IDS } from '../../systems/guild/guildFactions.js';
+import { atan2Exact } from '../gen2/exact.js';   // a gameplay field's angle: the same to the bit on every engine
 
 const SALT = 0x5e72, B = BLOCK_M, PX = TERRAIN_SIZE, TILE = B / 16, AUTO = B / 64;
 /** Ground records: Daggerfall's stone, dirt and its farms' furrowed crop ground (the climate's own set). */
@@ -43,7 +44,7 @@ export const settle2PoolOf = (role, area) => ROLE_POOL[role] ?? /** @type {[numb
  */
 export function settle2SubRecordFrame(door, px, py, bx, by) {
   const u = (door.x - px) * PX - bx * B, v = (py + 1 - door.y) * PX - by * B;
-  const f = (Math.atan2(-door.dir[0], door.dir[1]) * 180) / Math.PI;
+  const f = (atan2Exact(-door.dir[0], door.dir[1]) * 180) / Math.PI;
   return { xPos: Math.round(u / GLOBAL_SCALE), zPos: Math.round(RMB_DIMENSION - v / GLOBAL_SCALE), yRotation: Math.round(-f * ROTATION_DIVISOR) };
 }
 
@@ -175,7 +176,7 @@ const model = (id, yPos) => ({ ModelId: String(id), ModelIdNum: id, ObjectType: 
 /** A feature as its block's misc model (rmbLayout.js miscModelMatrix: x, (-y + PROPS_OFFSET_Y), z + RMBDimension), turned as a
  *  subrecord is (settle2SubRecordFrame's law). */
 function miscAt(f, ox, oz) {
-  const yRotation = Math.round(((Math.atan2(-f.dir[0], f.dir[1]) * 180) / Math.PI) * -ROTATION_DIVISOR);
+  const yRotation = Math.round(((atan2Exact(-f.dir[0], f.dir[1]) * 180) / Math.PI) * -ROTATION_DIVISOR);
   return { ModelId: String(f.id), ModelIdNum: f.id, ObjectType: 0, XPos: Math.round((f.c[0] - ox) / GLOBAL_SCALE), YPos: -Math.round(f.h / GLOBAL_SCALE) + PROPS_OFFSET_Y,
     ZPos: Math.round((f.c[1] - oz) / GLOBAL_SCALE) - RMB_DIMENSION, XRotation: 0, YRotation: yRotation, ZRotation: 0 };
 }

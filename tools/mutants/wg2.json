@@ -534,5 +534,50 @@
     ],
     "equivalent": true,
     "why": "no shipped region has a spring's pool inside a lake's cells, so a pool read before the lake moves no sample; the union's least edge is pinned by the river's mouth (WG2SHORE-river-bank-first)"
+  },
+  {
+    "name": "WG2EXACT-towns-unswept",
+    "file": "test/world/gen2/wg2_foundation.test.js",
+    "old": "  const swept = [...files('src/world/gen2'), ...files('src/world/settle2')];",
+    "new": "  const swept = files('src/world/gen2');",
+    "tests": [
+      "test/world/gen2/wg2_foundation.test.js"
+    ]
+  },
+  {
+    "name": "WG2EXACT-atan-quarter",
+    "file": "src/world/gen2/exact.js",
+    "old": "  if (high) angle += Math.PI / 4 + 3.061616997868383e-17;",
+    "new": "  if (high) angle += 3.061616997868383e-17;",
+    "tests": [
+      "test/world/gen2/wg2_foundation.test.js"
+    ]
+  },
+  {
+    "name": "WG2EXACT-atan-swap",
+    "file": "src/world/gen2/exact.js",
+    "old": "  if (swap) angle = Math.PI / 2 - angle;",
+    "new": "",
+    "tests": [
+      "test/world/gen2/wg2_foundation.test.js"
+    ]
+  },
+  {
+    "name": "WG2EXACT-atan-quadrant",
+    "file": "src/world/gen2/exact.js",
+    "old": "  if (x < 0) angle = Math.PI - angle;",
+    "new": "",
+    "tests": [
+      "test/world/gen2/wg2_foundation.test.js"
+    ]
+  },
+  {
+    "name": "WG2BYTE-sea-unread",
+    "file": "src/world/gen2/regionBake.js",
+    "old": "export const pixelByte = (metres, sea) => (metres < 0 && sea ? 0 : byteOfMetres(metres < 0 ? 0 : metres));",
+    "new": "export const pixelByte = (metres, sea) => (metres < 0 ? 0 : byteOfMetres(metres));",
+    "tests": [
+      "test/world/gen2/wg2_foundation.test.js"
+    ]
   }
 ]

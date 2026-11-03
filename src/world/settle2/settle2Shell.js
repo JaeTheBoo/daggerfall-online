@@ -33,7 +33,7 @@ export function shellModelId(s) {
   return SETTLE2_SHELL_MODEL + code;
 }
 /** Is a model id a building's shell (kind 0). @param {number} id */
-export const isShellId = (id) => id >= SETTLE2_SHELL_MODEL && id < SETTLE2_SHELL_MODEL + 2 ** CODE_BITS;
+export const isShellId = (id) => id >= SETTLE2_SHELL_MODEL && id < SETTLE2_SHELL_MODEL + (1 << CODE_BITS);
 /** The shape a shell id holds, or null. @param {number} id @returns {ShellShape|null} */
 export function shellShapeOf(id) {
   if (!isShellId(id)) return null;
@@ -45,7 +45,7 @@ export function shellShapeOf(id) {
  *  floor plain, then a storey at a time up to `top`; a wall's first bay its set's corner picture, the rest plain and
  *  window in turn, the door's bay plain. A picture's top row at its storey's top (v rising up it, meshReader.js's law). */
 function wall(mb, set, a, b, n, base, top, door) {
-  const len = Math.hypot(b[0] - a[0], b[1] - a[1]), bays = Math.max(1, Math.round(len / BAY_M));
+  const len = Math.sqrt((b[0] - a[0]) * (b[0] - a[0]) + (b[1] - a[1]) * (b[1] - a[1])), bays = Math.max(1, Math.round(len / BAY_M));
   const bands = base < 0 ? [[base, 0, false]] : [];
   for (let y = 0; y < top - 1e-6; y += SHELL_STOREY_M) bands.push([y, Math.min(top, y + SHELL_STOREY_M), true]);
   for (let i = 0; i < bays; i++) {
@@ -77,7 +77,7 @@ export function shellModel(id) {
   wall(mb, set, C[0], C[3], [-1, 0, 0], base, top, false);
   if (s.roof) {
     const ov = 0.4, rise = Math.min(4, d * 0.35), ridge = H + rise, x0 = -hw - ov, x1 = hw + ov, k = ov * (rise / (d / 2));
-    const slope = Math.hypot(d / 2 + ov, rise + k) / SHELL_STOREY_M, nf = norm([0, d / 2, -rise]), nb = norm([0, d / 2, rise]);
+    const slope = Math.sqrt((d / 2 + ov) * (d / 2 + ov) + (rise + k) * (rise + k)) / SHELL_STOREY_M, nf = norm([0, d / 2, -rise]), nb = norm([0, d / 2, rise]);
     mb.quad(roofTex, [x1, H - k, -ov], [x0, H - k, -ov], [x0, ridge, d / 2], [x1, ridge, d / 2], nf, [[0, 0], [s.w / 3.2, 0], [s.w / 3.2, -slope], [0, -slope]]);
     mb.quad(roofTex, [x0, H - k, d + ov], [x1, H - k, d + ov], [x1, ridge, d / 2], [x0, ridge, d / 2], nb, [[0, 0], [s.w / 3.2, 0], [s.w / 3.2, -slope], [0, -slope]]);
     for (const x of [-hw, hw]) mb.tri([set, 1], [x, H, 0], [x, H, d], [x, ridge, d / 2], [Math.sign(x), 0, 0], [0, -rise / SHELL_STOREY_M], [d / BAY_M, -rise / SHELL_STOREY_M], [d / BAY_M / 2, 0]);
@@ -92,4 +92,4 @@ export function shellModel(id) {
   }
   return mb.build();
 }
-const norm = (v) => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; };
+const norm = (v) => { const l = Math.sqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; };
