@@ -4,7 +4,7 @@
 // since a far platform returns by itself. Before its first position a seat's records are the
 // state it joined with: those stand only in a room it has alone. A lock's pick is still the
 // client's roll, so a locked door within reach opens on its word.
-import { validActionRecord } from '../../src/world/actionSystem.js';
+import { validActionRecord, sharedRecord } from '../../src/world/actionSystem.js';
 
 /** Metres from a body to what it opens: past the game's activation reach, for a spell's and a step's. */
 export const ACT_REACH_M = 8;
@@ -12,6 +12,12 @@ export const ACT_REACH_M = 8;
 export const ACT_CHAIN_MS = 60_000;
 
 const OPENED = new Set(['forward', 'end']);
+
+/** The room's own records of the objects `keys` names, as a peer's `applyRemote` takes them. */
+export function stateOf(actions, keys) {
+  const wanted = new Set(keys);
+  return (actions.collectSaveData?.() ?? []).filter((r) => wanted.has(r.key)).map(sharedRecord);
+}
 
 /** The metres from a point to an object's box, or to where it stands when it has none. */
 function metresTo(o, at) {

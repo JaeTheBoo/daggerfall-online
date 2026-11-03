@@ -8,14 +8,15 @@ import { restorePlayer } from '../../src/systems/save/save.js';
 import { computeEnchantmentMods } from '../../src/systems/enchantments.js';
 import { computeEntityMods } from '../../src/systems/entityMods.js';
 import { motorStats } from '../../src/scenes/shared.js';
+import { jumpSpeedMultiplier, isEnhancedJumping, JUMP_SPELL_MULTIPLIER } from '../../src/systems/skills.js';
 
 /** The folds that register themselves on import; the client loads them all before a save is read. */
 const FOLDS = ['arcanePowers', 'eliteGates/spireVestiges', 'firmamentPowers', 'legacy/heirloom', 'loot/lootPowers', 'loot/lootRarity', 'martialPowers', 'revenant/revenant', 'sigil/sigilSetPowers'];
 let folds = null;
 const foldsLoaded = () => (folds ??= Promise.all(FOLDS.map((m) => import(`../../src/systems/${m}.js`))));
 
-/** How far past its record a client's claim may go before it is held there. */
-export const CLAIM_ALLOWANCE = Object.freeze({ speed: 5, running: 5, swimming: 5 });
+/** How far past its record a client's claim may go before it is held there: five points of each skill. */
+export const CLAIM_ALLOWANCE = Object.freeze({ speed: 5, running: 5, swimming: 5, jump: 0.025 });
 const RECORDS_KEPT = 256;
 /** A hello waits this long for the account service, then joins on the client's stats. */
 const SEAT_WAIT_MS = 3000;
@@ -38,19 +39,26 @@ export async function recordStats(saveText) {
     return null;
   }
   const live = motorStats(entity);
-  return { speed: live.speed, running: live.running, swimming: live.swimming };
+  // A Jump spell in the save is the client's to say it moves under, as free movement.
+  const jump = jumpSpeedMultiplier(entity) - (isEnhancedJumping(entity) ? JUMP_SPELL_MULTIPLIER : 0);
+  return { speed: live.speed, running: live.running, swimming: live.swimming, jump };
 }
 
 /**
  * The stats a shadow runs on: the client's claim, each held to its record plus the allowance.
  * A lower claim stands, since a slowed character is slower than its record. `over` names the
- * stats the claim went past.
+ * stats the claim went past. A stat the claim does not carry is left out.
  */
 export function boundStats(claim, record) {
   if (!record) return { stats: claim, over: [] };
   const stats = {};
   const over = [];
-  for (const k of /** @type {const} */ (['speed', 'running', 'swimming'])) {
+  for (const k of /** @type {const} */ (['speed', 'running', 'swimming', 'jump'])) {
+    if (claim[k] == null) continue;
+    if (record[k] == null) {
+      stats[k] = claim[k];
+      continue;
+    }
     const most = record[k] + CLAIM_ALLOWANCE[k];
     stats[k] = Math.min(claim[k], most);
     if (claim[k] > most) over.push(`${k} ${claim[k]} > ${most}`);
