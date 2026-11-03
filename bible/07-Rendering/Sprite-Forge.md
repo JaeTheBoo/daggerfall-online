@@ -180,21 +180,21 @@ tables and sizes are read as they are.
 
 - The medium fighters (487, 488), the archers (481, 482) and the guard (399) are forged. The other class archives
   (475-480, 483-486, 489, 490) need their own gear and specs.
-- The man's overlap with Daggerfall's outlines averages 0.807 a record, pixels cut past the canvas counted. Idle and
-  walk are closest (0.81-0.86); attack 0.77-0.82; hurt 0.79-0.82; the bow 0.74-0.81. The bow is furthest.
-- The woman's averages 0.780: idle 0.80-0.83, walk 0.76-0.81, hurt 0.77-0.82, attack 0.76-0.79, the bow 0.70-0.78.
+- The man's overlap with Daggerfall's outlines averages 0.816 a record, pixels cut past the canvas counted: walk
+  0.83-0.85, idle 0.82-0.86, attack 0.79-0.83, hurt 0.79-0.82, the bow 0.76-0.81. The bow is furthest.
+- The woman's averages 0.797: walk 0.81-0.83, idle 0.79-0.83, attack 0.79-0.80, hurt 0.76-0.82, the bow 0.75-0.79.
   Her horns are thinner than Daggerfall's and rise straighter; Daggerfall's sweep wider apart.
-- The guard's averages 0.817: idle 0.82-0.86, walk 0.81-0.85, hurt 0.78-0.84, attack 0.77-0.80. In 26 of his 55
+- The guard's averages 0.827: walk 0.83-0.85, idle 0.83-0.86, attack 0.81-0.83, hurt 0.78-0.83. In 28 of his 55
   frames some pixels are cut at the canvas's edge.
-- The male archer's averages 0.804: idle 0.83-0.86, walk 0.83-0.85, the bow 0.76-0.81, attack 0.73-0.82, hurt
+- The male archer's averages 0.802: idle 0.83-0.86, walk 0.83-0.85, the bow 0.76-0.81, attack 0.73-0.82, hurt
   0.75-0.79. In 36 of his 80 frames some pixels are cut, most of them the sword in the attack and the walk.
-- The woman archer's averages 0.792: walk 0.81-0.85, idle 0.79-0.86, hurt 0.70-0.83, attack 0.73-0.80, the bow
+- The woman archer's averages 0.790: walk 0.81-0.85, idle 0.79-0.86, hurt 0.70-0.82, attack 0.73-0.79, the bow
   0.72-0.79. In 35 of her 80 frames some pixels are cut, most of them the sword in the attack.
 - The sword's blade is a flat plate, with no fuller or bevel.
 - Drawn, Daggerfall's archer holds the drawing arm straight out behind, past where the string could reach. The
   forge's fist holds the string where it is drawn to, and the fit sets how far it is drawn.
-- In 29 of the man's 80 frames some pixels fall past the canvas and are cut. Most are the hurt's raised axe, which
-  Daggerfall's own frames run to the canvas's top, and the helm in the walk's back view. In 44 of the woman's, most
+- In 32 of the man's 80 frames some pixels fall past the canvas and are cut. Most are the hurt's raised axe, which
+  Daggerfall's own frames run to the canvas's top, and the helm in the walk's back view. In 42 of the woman's, most
   are her horns at the canvas's top.
 - The arms are fitted as thick as Daggerfall's outline asks, past the naked body's own girth.
 - The keyed poses are typed by hand. `mocap.py` carries a captured walk, chop or sword cut onto the body, but no

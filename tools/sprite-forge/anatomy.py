@@ -75,15 +75,17 @@ def arm_muscles(x):
 def leg_muscles(x):
     out, inward = (0.0, 180.0) if x > 0 else (180.0, 0.0)
     fo, fi = (315.0, 225.0) if x > 0 else (225.0, 315.0)   # front-outward, front-inward
+    side = 1 if x > 0 else -1   # a bearing past the back (90) turns inward by this sign
     k = SWELL['leg']
     return [(b, w, top, bottom, h * k) for b, w, top, bottom, h in [
         (fo, 35, 0.90, 0.62, 0.015),       # vastus lateralis
         (fi, 25, 0.72, 0.57, 0.016),       # vastus medialis, the teardrop over the knee
-        (270, 22, 0.95, 0.64, 0.010),      # rectus femoris
+        (270, 22, 0.95, 0.64, 0.013),      # rectus femoris, bowing the thigh's front
         (inward, 35, 0.96, 0.74, 0.012),   # adductors
         (90, 45, 0.92, 0.62, 0.012),       # hamstrings
         (270, 16, 0.59, 0.53, 0.006),      # kneecap
-        (70, 22, 0.52, 0.30, 0.018), (110, 22, 0.52, 0.30, 0.018),   # the calf's two heads
+        (90 - 20 * side, 20, 0.52, 0.33, 0.017), (90 + 22 * side, 22, 0.51, 0.27, 0.022),   # the calf, its inner
+        # head the lower
         (fo, 16, 0.50, 0.22, 0.006),       # tibialis
         (out, 14, 0.13, 0.07, 0.006), (inward, 14, 0.13, 0.07, 0.006),   # the ankle's bones
     ]]
