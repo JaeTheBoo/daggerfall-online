@@ -131,6 +131,35 @@ def shade(P, tris, light=None):
     return out
 
 
+def occlusion(v, tris, rays=24, reach=0.06, seed=3):
+    """Each triangle's share of open sky (0 to 1): of `rays` directions over the hemisphere its face looks out on, the
+    share that leave the mesh's own surface unblocked within `reach` metres. Both of a face's sides are tried and the
+    more open kept, so a mesh's winding does not matter. Cycles darkens a hollow so (the fist's tunnel, a boot's
+    creases); the fitter's light (`shade`) is multiplied by it, so it reads them dark too."""
+    __import__('bpy')   # Blender's module brings mathutils with it
+    from mathutils import Vector
+    from mathutils.bvhtree import BVHTree
+    tree = BVHTree.FromPolygons(v.tolist(), tris.tolist())
+    a, b, c = v[tris[:, 0]], v[tris[:, 1]], v[tris[:, 2]]
+    n = np.cross(b - a, c - a)
+    n /= np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-12)
+    mid = (a + b + c) / 3
+    rng = np.random.default_rng(seed)
+    d = rng.normal(size=(rays, 3))
+    d /= np.linalg.norm(d, axis=1, keepdims=True)
+    out = np.ones(len(tris))
+    for i in range(len(tris)):
+        best = 0.0
+        for side in (1.0, -1.0):
+            nn = n[i] * side
+            dirs = d * np.sign(d @ nn)[:, None]   # the hemisphere over this side
+            start = Vector(mid[i] + nn * 1e-4)
+            free = sum(tree.ray_cast(start, Vector(x), reach)[0] is None for x in dirs)
+            best = max(best, free / rays)
+        out[i] = best
+    return out
+
+
 def crop(screen, rect):
     """A record's canvas cut from a whole screen: `rect` is [x, y, width, height] on it."""
     x, y, cw, ch = rect

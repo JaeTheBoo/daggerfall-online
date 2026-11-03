@@ -43,7 +43,8 @@ FISTS = {
 }
 SHAPE = {}
 ROWS = 64   # rings along the blade
-WRIST, KNUCKLES = 0.27, 0.125   # elbow to wrist, and wrist to the fist's front (at fist 1)
+WRIST, KNUCKLES = 0.27, 0.137   # elbow to wrist, and wrist to the fist's front (at fist 1)
+FIST_GROW = (1.24, 1.24, 1.1)   # the fist's blobs, drawn at a bare hand's size, grown to the gloved fist's (x, y, z)
 SHIN = 0.42                     # knee to ankle
 
 
@@ -180,7 +181,7 @@ def _blob_mesh(name, blobs, res):
 # the gloved fist's fingers, index to little: across the knuckles (x), how far back each knuckle sits, each's girth
 FINGER_X = (0.034, 0.012, -0.011, -0.032)
 FINGER_BACK = (0.0, -0.002, 0.005, 0.013)
-FINGER_R = (0.0108, 0.0114, 0.0108, 0.0096)   # thinner than their spacing, so a groove runs between each
+FINGER_R = (0.0122, 0.0128, 0.0122, 0.0108)   # touching their neighbours, a crease left between each
 
 
 def _fist_blobs():
@@ -194,8 +195,8 @@ def _fist_blobs():
     out = [
         blob((0.0, -0.002, z0 + 0.002), (0.041, 0.031, 0.03)),           # the wrist
         blob((0.0, 0.009, z0 + 0.046), (0.047, 0.022, 0.05)),            # the back of the hand
-        blob((0.002, -0.01, z0 + 0.038), (0.045, 0.018, 0.04)),          # the palm, a tunnel left under the fingers
-        blob((0.031, -0.019, z0 + 0.028), (0.022, 0.023, 0.032)),        # the thumb's pad
+        blob((0.002, -0.012, z0 + 0.04), (0.045, 0.02, 0.042)),          # the palm the fingertips press into
+        blob((0.033, -0.022, z0 + 0.03), (0.024, 0.026, 0.034)),         # the thumb's pad
         blob((-0.03, -0.012, z0 + 0.05), (0.02, 0.02, 0.035)),           # the heel of the hand, little finger's side
     ]
     for x, back, r in zip(FINGER_X, FINGER_BACK, FINGER_R):
@@ -204,10 +205,10 @@ def _fist_blobs():
         out.append(seg((x, 0.012, zk + 0.006), (x, -0.02, zk + 0.024), r))               # first joint, the front
         out.append(blob((x, -0.021, zk + 0.023), (r * 1.05, r * 1.05, r * 1.05)))        # its knuckle
         out.append(seg((x, -0.022, zk + 0.022), (x, -0.046, zk + 0.002), r * 0.95))      # second, curled back
-        out.append(seg((x, -0.046, zk + 0.002), (x * 0.95, -0.045, zk - 0.013), r * 0.8))   # third, short of the palm
-    out += [seg((0.04, -0.013, z0 + 0.012), (0.052, -0.031, z0 + 0.046), 0.016),        # the thumb's root
-            seg((0.052, -0.031, z0 + 0.046), (0.038, -0.052, z0 + 0.071), 0.014),       # its first joint
-            seg((0.038, -0.052, z0 + 0.071), (0.012, -0.058, z0 + 0.082), 0.0125)]      # across the fingers
+        out.append(seg((x, -0.046, zk + 0.002), (x * 0.95, -0.036, zk - 0.018), r * 0.85))   # third, pressed to the palm
+    out += [seg((0.042, -0.016, z0 + 0.014), (0.047, -0.036, z0 + 0.047), 0.016),        # the thumb's root
+            seg((0.047, -0.036, z0 + 0.047), (0.033, -0.053, z0 + 0.066), 0.0145),      # its first joint
+            seg((0.033, -0.053, z0 + 0.066), (0.008, -0.056, z0 + 0.076), 0.013)]       # lying across the fingers
     return out
 
 
@@ -215,19 +216,20 @@ def _fist(S):
     """The punch: the sleeve, and the glove - a long gauntlet flaring toward the elbow, and the fist (materials 0, 1)."""
     k, r = S['fist'], S['arm_r']
     wrist = np.array([0.0, 0.0, WRIST])
-    open_z = WRIST - 0.115 * k   # the gauntlet's open end
+    open_z = WRIST - 0.072 * k   # the gauntlet's open end
     z = np.linspace(0.0, open_z + 0.02, 28)
     t = z / WRIST
     sleeve = lambda t: (0.06 - 0.014 * t) * r   # noqa: E731   # baggy toward the elbow
-    sv, st = _axis_loft(z, sleeve(t), sleeve(t) * 0.88, caps=(True, False), swell=_folds(0.05, 0.9, 3, 1))
+    sv, st = _axis_loft(z, sleeve(t), sleeve(t) * 0.88, caps=(True, False), n=40,
+                        swell=lambda i, th: _sleeve_folds(z[i], th))
     # the gauntlet: its rim turned in onto the sleeve, so no opening shows, flaring out, then in to the wrist
     lip = sleeve(open_z / WRIST)
-    gz = np.array([open_z - 0.004, open_z, open_z + 0.012, WRIST - 0.07 * k, WRIST - 0.035 * k, WRIST, WRIST + 0.02 * k])
-    ga = np.array([lip * 1.01, 0.062 * k, 0.059 * k, 0.05 * k, 0.045 * k, 0.04 * k, 0.037 * k])
-    gb = np.array([lip * 0.89, 0.056 * k, 0.053 * k, 0.043 * k, 0.037 * k, 0.03 * k, 0.027 * k])
+    gz = np.array([open_z - 0.004, open_z, open_z + 0.015, WRIST - 0.04 * k, WRIST - 0.02 * k, WRIST, WRIST + 0.02 * k])
+    ga = np.array([lip * 1.01, 0.056 * k, 0.054 * k, 0.05 * k, 0.047 * k, 0.044 * k, 0.04 * k])
+    gb = np.array([lip * 0.89, 0.05 * k, 0.048 * k, 0.043 * k, 0.039 * k, 0.034 * k, 0.03 * k])
     gv, gt = _axis_loft(gz, ga, gb, n=36)
     hv, ht = _blob_mesh('fist', _fist_blobs, 0.0024)
-    hv = wrist + (hv - wrist) * np.array([1.14, 1.16, 1.0]) * k   # the glove's fist, fuller than the bare hand
+    hv = wrist + (hv - wrist) * np.array(FIST_GROW) * k   # the glove's fist, wider than its cuff
     return _join([(sv, st, 0), (gv, gt, 1), (hv, ht, 1)])
 
 
@@ -242,6 +244,18 @@ def _foot_blobs():
         blob((0.0, -0.022, 0.15), (0.06, 0.044, 0.065)),     # the ball of the foot
         blob((0.0, -0.026, 0.205), (0.05, 0.036, 0.045)),    # the toe
     ]
+
+
+_SLEEVE = [(k, m, p, a) for k, m, p, a in zip(np.random.default_rng(14).uniform(18, 70, 6),
+                                              np.random.default_rng(15).choice([-2, -1, 1, 2], 6),
+                                              np.random.default_rng(16).uniform(0, 2 * np.pi, 6),
+                                              np.random.default_rng(17).uniform(0.5, 1.0, 6))]
+
+
+def _sleeve_folds(z, th):
+    """A loose sleeve's folds: broad swells and narrow creases running slantwise round the arm, at odd angles."""
+    wave = sum(a * (1.0 - 2.0 * np.abs(np.sin(k * z + m * th + p))) for k, m, p, a in _SLEEVE) / len(_SLEEVE)
+    return 0.07 * wave + 0.04 * np.sin(z * 11.0 + 0.8 * np.cos(th))
 
 
 _CREASES = [(k, m, p, a) for k, m, p, a in zip(np.random.default_rng(4).uniform(45, 120, 5),
@@ -297,10 +311,12 @@ def _join(pieces):
 WEAPONS = {
     'longblade': {'parts': {'blade': _blade}, 'mats': ('blade',), 'shape': BLADE,
                   'length': lambda S, part: S['blade_len'],
-                  'girth': lambda S, part: S['blade_w'] * (0.6 + 0.4 * S['narrow'])},
+                  'girth': lambda S, part: S['blade_w'] * (0.6 + 0.4 * S['narrow']),
+                  'root_r': lambda S, part: S['blade_w'] / 2},
     'fists': {'parts': {'fist': _fist, 'boot': _boot}, 'mats': ('sleeve', 'glove', 'boot', 'legging'), 'shape': FISTS,
               'length': lambda S, part: WRIST + KNUCKLES * S['fist'] if part == 'fist' else SHIN,
-              'girth': lambda S, part: 0.1 * S['fist'] if part == 'fist' else 0.17 * S['boot_r']},
+              'girth': lambda S, part: 0.12 * S['fist'] if part == 'fist' else 0.17 * S['boot_r'],
+              'root_r': lambda S, part: 0.06 * S['arm_r'] if part == 'fist' else 0.075 * S['boot_r']},
 }
 
 
@@ -308,6 +324,12 @@ def girth(weapon, S=None, part=None):
     """About how wide a part draws across its root's end, metres: what a seed reads its depth from."""
     S = S or SHAPE
     return WEAPONS[weapon]['girth'](S, part or parts(weapon)[0])
+
+
+def root_radius(weapon, S=None, part=None):
+    """How far a part reaches round its root, metres: the hand rule keeps that much of it off the screen too."""
+    S = S or SHAPE
+    return WEAPONS[weapon]['root_r'](S, part or parts(weapon)[0])
 
 
 def arrays(weapon, S=None, part=None):
@@ -355,9 +377,10 @@ def palette():
     return {
         'blade': _diffuse(materials.speckle('blade', (0.57, 0.57, 0.57), (0.6, 0.6, 0.6), scale=900.0, at=0.45,
                                             rough=0.9, metal=0.0)),
-        'sleeve': _diffuse(materials.speckle('sleeve', (0.51, 0.51, 0.51), (0.55, 0.55, 0.55), scale=300.0, at=0.45,
+        'sleeve': _diffuse(materials.speckle('sleeve', (0.47, 0.47, 0.47), (0.56, 0.56, 0.56), scale=220.0, at=0.45,
                                              rough=0.95, metal=0.0)),
-        'glove': _leather('glove', (0.26, 0.17, 0.06), (0.36, 0.25, 0.1), scale=70.0, wrinkles=0.3, rough=0.42),
+        'glove': _leather('glove', (0.28, 0.19, 0.07), (0.35, 0.24, 0.1), scale=40.0, wrinkles=0.08, rough=0.38,
+                          crack=0.9, crack_scale=0.5),
         'boot': _leather('boot', (0.17, 0.05, 0.025), (0.32, 0.14, 0.06), scale=45.0, wrinkles=0.4, rough=0.5),
         'legging': _laced('legging', (0.5, 0.4, 0.22), (0.08, 0.055, 0.03)),
     }
@@ -370,7 +393,7 @@ def _rest_vector(nt):
     return at.outputs['Vector']
 
 
-def _leather(name, dark, light, scale, wrinkles, rough):
+def _leather(name, dark, light, scale, wrinkles, rough, crack=0.55, crack_scale=1.0):
     """Worn leather: its colour mottled between `dark` and `light`, creased by cracks that ring the part (Voronoi edges
     on a field stretched along the part's axis), each crease sunk in the bump and darkened in the colour."""
     import bpy
@@ -393,7 +416,8 @@ def _leather(name, dark, light, scale, wrinkles, rough):
     ramp.color_ramp.elements[1].position, ramp.color_ramp.elements[1].color = 0.7, (*light, 1)
     L.new(blotch.outputs['Fac'], ramp.inputs['Fac'])
     stretch = nt.nodes.new('ShaderNodeMapping')   # the cracks ring the part: the field stretched along its axis
-    stretch.inputs['Scale'].default_value = (scale * 0.12, scale * 0.12, scale * 0.7)   # creases a few pixels wide
+    stretch.inputs['Scale'].default_value = (scale * 0.12 * crack_scale, scale * 0.12 * crack_scale,
+                                             scale * 0.7 * crack_scale)   # creases a few pixels wide
     L.new(_rest_vector(nt), stretch.inputs['Vector'])
     vor = nt.nodes.new('ShaderNodeTexVoronoi')
     vor.feature = 'DISTANCE_TO_EDGE'
@@ -406,7 +430,7 @@ def _leather(name, dark, light, scale, wrinkles, rough):
     shade = nt.nodes.new('ShaderNodeMix')
     shade.data_type = 'RGBA'
     shade.blend_type = 'MULTIPLY'
-    shade.inputs['B'].default_value = (0.55, 0.5, 0.47, 1)
+    shade.inputs['B'].default_value = (crack, crack * 0.91, crack * 0.85, 1)
     inv = nt.nodes.new('ShaderNodeMath')
     inv.operation = 'SUBTRACT'
     inv.inputs[0].default_value = 1.0
@@ -423,8 +447,8 @@ def _leather(name, dark, light, scale, wrinkles, rough):
 
 
 def _laced(name, cloth, cord):
-    """Leggings laced up the front (-Y): cords crossing in an X ladder over a band down the shin, plain cloth round the
-    rest."""
+    """Leggings laced up the front (-Y): cords crossing in an X ladder over a band down the shin, a bright eyelet at each
+    turn of a cord down the band's edges, plain cloth round the rest."""
     import bpy
     m = bpy.data.materials.new(name)
     m.use_nodes = True
@@ -459,7 +483,16 @@ def _laced(name, cloth, cord):
     mix.inputs['A'].default_value = (*cloth, 1)
     mix.inputs['B'].default_value = (*cord, 1)
     L.new(op('MULTIPLY', on_cord, band), mix.inputs['Factor'])
-    L.new(mix.outputs['Result'], b.inputs['Base Color'])
+    # the eyelets: bright rings down both edges of the band, one where each cord turns
+    edge = op('MULTIPLY', op('GREATER_THAN', op('ABSOLUTE', th), 0.34), op('LESS_THAN', op('ABSOLUTE', th), 0.45))
+    step = op('FRACT', op('ADD', op('MULTIPLY', xyz.outputs['Z'], 75.0 / (2 * np.pi)), 0.25))
+    ring = op('MULTIPLY', edge, op('LESS_THAN', step, 0.3))
+    eyelet = nt.nodes.new('ShaderNodeMix')
+    eyelet.data_type = 'RGBA'
+    eyelet.inputs['B'].default_value = (0.62, 0.64, 0.7, 1)
+    L.new(mix.outputs['Result'], eyelet.inputs['A'])
+    L.new(ring, eyelet.inputs['Factor'])
+    L.new(eyelet.outputs['Result'], b.inputs['Base Color'])
     return m
 
 

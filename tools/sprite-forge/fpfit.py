@@ -151,8 +151,11 @@ def score(img, fr, light=None, mat=None, names=()):
     return total / wsum if wsum else 0.0
 
 
+_OCCLUSION = {}   # (weapon, part, triangles) -> each triangle's share of open sky (fpstage.occlusion)
+
+
 class Weapon:
-    """The fitter's weapon: each part's triangles in the current shape."""
+    """The fitter's weapon: each part's triangles in the current shape, and how open each lies to the light."""
 
     def __init__(self, weapon, S=None):
         self.weapon = weapon
@@ -166,25 +169,28 @@ class Weapon:
         for part in fpmodel.parts(self.weapon):
             v, t, c = fpmodel.triangles(self.weapon, fpforge.CLASSES, self.S, part)
             m = fpmodel.triangles(self.weapon, ids, self.S, part)[2]
-            self.geo[part] = (v, t, c, m, fpmodel.length(self.weapon, self.S, part))
+            key = (self.weapon, part, len(t))
+            if key not in _OCCLUSION:   # a part's shape scales it, never its hollows: its occlusion is made once
+                _OCCLUSION[key] = fpstage.occlusion(v, t)
+            self.geo[part] = (v, t, c, m, fpmodel.length(self.weapon, self.S, part), _OCCLUSION[key])
 
     def image(self, pose, part, light=None):
         """The screen with `part` at `pose`: (classes, light, metres the far end falls short, materials)."""
-        v, t, c, m, length = self.geo[part]
+        v, t, c, m, length, ao = self.geo[part]
         M, short = fpstage.pose_matrix(pose, self.S, length)
         P = v @ M[:3, :3].T + M[:3, 3]
         tri = fpstage.raster(*fpstage.project(P, self.S), t)
         on = tri >= 0
         at = np.maximum(tri, 0)
         cls = np.where(on, c[at], 0).astype(np.int8)
-        lit = np.where(on, fpstage.shade(P, t, light)[at], 0.0)
+        lit = np.where(on, (fpstage.shade(P, t, light) * ao)[at], 0.0)
         return cls, lit, short, np.where(on, m[at], 0)
 
 
-def off_screen(u, v):
-    """Pixels a root at screen point (u, v) stands from the region it may lie in: past the screen's left, right or foot,
-    below its middle."""
-    return max(0.0, fpstage.CY - v) + max(0.0, min(u, fpstage.W - u, fpstage.H - v))
+def off_screen(u, v, margin=0.0):
+    """Pixels a root at screen point (u, v) stands from the region it may lie in: past the screen's left, right or foot
+    by `margin` (half its own width on the screen, so its end never shows), and below the screen's middle."""
+    return max(0.0, fpstage.CY - v) + max(0.0, min(u + margin, fpstage.W + margin - u, fpstage.H + margin - v))
 
 
 def evaluate(wpn, fr, x):
@@ -194,8 +200,9 @@ def evaluate(wpn, fr, x):
     img, light, short, mat = wpn.image(pose, fr.part)
     lo, hi = REACH
     reach = max(0.0, lo - pose['depth'], pose['depth'] - hi)
-    return (score(img, fr, light, mat, wpn.names) - SHORT_PULL * short - ROOT_PULL * off_screen(*pose['base'])
-            - REACH_PULL * reach)
+    margin = wpn.S['focal'] * fpmodel.root_radius(wpn.weapon, wpn.S, fr.part) / pose['depth']
+    return (score(img, fr, light, mat, wpn.names) - SHORT_PULL * short
+            - ROOT_PULL * off_screen(*pose['base'], margin) - REACH_PULL * reach)
 
 
 def outline(fr):
@@ -267,11 +274,13 @@ def edge_seeds(fr, S, weapon):
 
 
 def fit_frame(wpn, fr, iters, restarts, rng, init=None, seed_pose=None, near=()):
-    """CMA-ES in units of each parameter's step, from the frame's last pose, from its neighbours' in the swing (`near`),
-    from its seed turned three ways (a blade flat to the eye, or edge on either way), and (with `restarts`) again from
-    the best so far; the best is kept."""
+    """CMA-ES in units of each parameter's step, from the frame's last pose and from it turned a quarter, a half and three
+    quarters about its axis, from its neighbours' in the swing (`near`), from its seed turned three ways (a blade flat to
+    the eye, or edge on either way), and (with `restarts`) again from the best so far; the best is kept."""
     import cma
     starts = [(vector_of(init), 0.5)] if init else []
+    if init:   # the same place turned about its axis: a fist's sides look alike in outline, not in light
+        starts += [(vector_of(dict(init, roll=init.get('roll', 0.0) + a)), 0.5) for a in (90.0, 180.0, 270.0)]
     starts += [(vector_of(p), 0.8) for p in near]
     starts += [(vector_of(p), 0.8) for p in edge_seeds(fr, wpn.S, wpn.weapon)]
     if seed_pose:
