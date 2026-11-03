@@ -1,0 +1,97 @@
+// A room worker: one thread holding the rooms whose keys hash to it (pool.js). The main thread keeps
+// the sockets and believes the hellos; this thread reads every frame after them, ticks its rooms
+// 20 times a second, and sends back what its seats send, batched a turn of its loop. It has its own
+// game files, read on its first build, and builds a level only in the gap after a tick.
+import { parentPort, workerData } from 'node:worker_threads';
+import { getHeapStatistics } from 'node:v8';
+import { setImmediate } from 'node:timers';
+import { RoomTable } from './rooms.js';
+import { startTicking, deferBuilds, percentile } from './tick.js';
+import { levelSourceFor } from './levels.js';
+import { createSeatSource } from './character.js';
+import { seatPlayer, seatFrame, seatLeave } from './seats.js';
+import { JOIN, FRAME, LEAVE, SENT } from './pool.js';
+
+const { index, arena2 = null, places = null, accountUrl = null, reportMs } = workerData;
+const clock = () => performance.now();
+/** id, then text, then 0 for a frame or a close code: what goes back to the sockets. */
+let out = [];
+let logs = [];
+let flushing = false;
+
+const flush = () => {
+  flushing = false;
+  parentPort.postMessage({ q: out, logs });
+  out = [];
+  logs = [];
+};
+const soon = () => {
+  if (flushing) return;
+  flushing = true;
+  setImmediate(flush);
+};
+const log = (line) => {
+  logs.push(line);
+  soon();
+};
+
+const builds = deferBuilds(levelSourceFor({ arena2, places, log }));
+const rooms = new RoomTable({ placeOf: builds.placeOf });
+const seatOf = accountUrl ? createSeatSource({ url: accountUrl, log }) : null;
+/** @type {Map<number, any>} */
+const seats = new Map();
+
+function join(id, { room, who, hello }) {
+  let closed = false;
+  const conn = {
+    send: (f) => {
+      if (closed) return;
+      out.push(id, JSON.stringify(f), SENT);
+      soon();
+    },
+    close: (code, why) => {
+      if (closed) return;
+      closed = true;
+      out.push(id, why, code);
+      soon();
+    },
+    open: () => !closed && seats.has(id),
+  };
+  seats.set(id, seatPlayer({ rooms, conn, roomKey: room, who, hello, seatOf, log, clock }));
+}
+
+function leave(id) {
+  const seat = seats.get(id);
+  if (!seat) return;
+  seats.delete(id);
+  seatLeave(rooms, seat, clock(), log);
+}
+
+parentPort.on('message', (q) => {
+  for (let i = 0; i < q.length; i += 3) {
+    const kind = q[i];
+    const id = q[i + 1];
+    if (kind === FRAME) {
+      const seat = seats.get(id);
+      if (seat) seatFrame(rooms, seat, q[i + 2]);
+    } else if (kind === JOIN) join(id, q[i + 2]);
+    else if (kind === LEAVE) leave(id);
+  }
+});
+
+let busySince = performance.eventLoopUtilization();
+startTicking(
+  rooms,
+  (spent, late) => {
+    const busy = performance.eventLoopUtilization(busySince);
+    busySince = performance.eventLoopUtilization();
+    const heapMb = getHeapStatistics().used_heap_size / 1e6;
+    const ms = (v) => v.toFixed(2);
+    log(
+      `worker ${index}: rooms ${rooms.size} seats ${seats.size} ticks ${spent.length} p50 ${ms(percentile(spent, 0.5))} ms p99 ${ms(percentile(spent, 0.99))} ms` +
+        ` late p99 ${ms(percentile(late, 0.99))} ms busy ${Math.round(busy.utilization * 100)}% heap ${heapMb.toFixed(0)} MB builds waiting ${builds.waiting}`,
+    );
+  },
+  clock,
+  { after: builds.after, every: reportMs },
+);
