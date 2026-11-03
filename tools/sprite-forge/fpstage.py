@@ -16,7 +16,9 @@ NEAR = 0.02   # metres: nearer than this nothing is drawn
 # Daggerfall lit its first-person weapons from the eye: the near end of a blade almost white, its point fallen dark, one
 # bevel brighter than the other. So the light is a lamp by the eye: its place in camera space (metres) and its power
 # (watts), and the ambient's strength
-LIGHT = {'lamp': [-0.15, 0.0, 0.12, 6.0], 'world': 0.15}
+# A sun may join it (the direction it shines toward, its strength): Daggerfall lit its gloves and boots from above as
+# well as from the eye. The strengths are the fitter's (`shade`); the scene's lights are set to give the same ratios.
+LIGHT = {'lamp': [-0.15, 0.0, 0.12, 6.0], 'sun': [0.0, 0.0, -1.0, 0.0], 'world': 0.15}
 
 
 def load_light(path):
@@ -121,7 +123,12 @@ def shade(P, tris, light=None):
     n *= -np.sign((n * mid).sum(axis=1, keepdims=True) + 1e-12)   # the side the eye sees
     to = np.array(light['lamp'][:3]) - mid
     d = np.maximum(np.linalg.norm(to, axis=1), 1e-3)
-    return light['lamp'][3] * np.maximum((n * to).sum(axis=1) / d, 0.0) / (d * d) + light['world']
+    out = light['lamp'][3] * np.maximum((n * to).sum(axis=1) / d, 0.0) / (d * d) + light['world']
+    sun = light.get('sun', [0.0, 0.0, -1.0, 0.0])
+    if sun[3]:
+        toward = -np.array(sun[:3]) / max(np.linalg.norm(sun[:3]), 1e-9)
+        out = out + sun[3] * np.maximum(n @ toward, 0.0)
+    return out
 
 
 def crop(screen, rect):
@@ -166,14 +173,27 @@ def setup(S, samples=64):
     ld = bpy.data.lights.new('lamp', 'POINT')
     ld.shadow_soft_size = 0.0
     sc.collection.objects.link(bpy.data.objects.new('lamp', ld))
+    sd = bpy.data.lights.new('sun', 'SUN')
+    sd.angle = 0.05
+    sc.collection.objects.link(bpy.data.objects.new('sun', sd))
     set_lights()
     return cam
 
 
 def set_lights(light=None):
+    """The scene's lights in the fitter's ratios: a point light of power P gives P / (4 pi d^2) on a face square to it,
+    a sun of strength E gives E, and a world of strength W gives pi W all round, so the sun is set to E / 4 pi and the
+    world to W / 4 pi^2 against the lamp's P."""
     import bpy
+    from mathutils import Vector
     light = light or LIGHT
     ob = bpy.data.objects['lamp']
     ob.location = light['lamp'][:3]
     ob.data.energy = light['lamp'][3]
-    bpy.context.scene.world.node_tree.nodes['Background'].inputs['Strength'].default_value = light['world']
+    sun = light.get('sun', [0.0, 0.0, -1.0, 0.0])
+    so = bpy.data.objects['sun']
+    so.rotation_euler = Vector(sun[:3]).to_track_quat('-Z', 'Y').to_euler()
+    so.data.energy = sun[3] / (4 * math.pi)
+    world = bpy.context.scene.world.node_tree.nodes['Background'].inputs['Strength']
+    world.default_value = light['world'] / (4 * math.pi ** 2)
+    bpy.context.scene.view_settings.exposure = light.get('exposure', 0.0)

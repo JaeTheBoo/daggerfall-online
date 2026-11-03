@@ -11,6 +11,7 @@ frame with no pose yet is seeded from its outline: the far end where the outline
 width giving the depth. A mirrored record is never fitted: it is its source flipped."""
 import argparse
 import json
+import math
 import os
 import sys
 
@@ -25,7 +26,7 @@ import fpstage  # noqa: E402
 # the outline, the metal, the rest, and the light: how the brightness over the metal both draw ranks against the
 # reference's (the grade maps one onto the other, so only its order counts). The light tells a blade's two faces apart,
 # and its near end from its far one, where the outline alone reads either way.
-WEIGHTS = {'sil': 0.6, 5: 0.3, 1: 0.1, 'light': 0.25}
+WEIGHTS = {'sil': 0.6, 5: 0.3, 6: 0.2, 7: 0.2, 1: 0.05, 'light': 0.25}
 STEPS = np.array([6.0, 6.0, 0.04, 3.0, 3.0, 15.0])   # base u, v (px), depth (m), far end u, v (px), roll (degrees)
 SHORT_PULL = 2.0   # score lost a metre the far end falls short of its screen point
 # the hand holding the weapon is never on the screen and never over the eye: its root lies past the screen's left,
@@ -34,12 +35,16 @@ SHORT_PULL = 2.0   # score lost a metre the far end falls short of its screen po
 ROOT_PULL, REACH, REACH_PULL = 0.02, (0.12, 0.9), 2.0
 EDGE = 3   # texels of outline on a canvas's edge that say Daggerfall's canvas cut the weapon there
 # what --shape fits, by weapon: a blade's length is the depths' to set, as an arm's and a leg's are
-SHAPE_KEYS = {'longblade': ('focal', 'blade_w', 'blade_t', 'narrow', 'tip', 'tip_k', 'curve'),
+SHAPE_KEYS = {'longblade': ('focal', 'blade_w', 'blade_t', 'narrow', 'tip', 'tip_k', 'curve', 'bevel', 'fuller_w',
+                           'fuller_d', 'fuller_len', 'fuller_floor'),
               'fists': ('focal', 'arm_r', 'fist', 'boot_r', 'foot', 'ankle')}
 SHAPE_STEP = {'focal': 20.0, 'blade_w': 0.004, 'blade_t': 0.04, 'narrow': 0.05, 'tip': 0.04, 'tip_k': 0.2,
-              'curve': 0.01, 'arm_r': 0.05, 'fist': 0.05, 'boot_r': 0.05, 'foot': 0.05, 'ankle': 5.0}
+              'curve': 0.01, 'bevel': 0.04, 'fuller_w': 0.04, 'fuller_d': 0.1, 'fuller_len': 0.05, 'fuller_floor': 0.05,
+              'arm_r': 0.05, 'fist': 0.05, 'boot_r': 0.05, 'foot': 0.05, 'ankle': 5.0}
 BOUNDS = {'focal': (120.0, 900.0), 'blade_w': (0.01, 0.2), 'blade_t': (0.05, 0.8), 'narrow': (0.3, 1.2),
-          'tip': (0.05, 0.9), 'tip_k': (0.5, 4.0), 'curve': (-0.15, 0.15), 'arm_r': (0.6, 1.6), 'fist': (0.6, 1.6),
+          'tip': (0.05, 0.9), 'tip_k': (0.5, 4.0), 'curve': (-0.15, 0.15), 'bevel': (0.05, 0.6), 'fuller_w': (0.05, 0.7),
+          'fuller_d': (0.0, 1.2), 'fuller_len': (0.1, 0.95), 'fuller_floor': (0.3, 0.98),
+          'arm_r': (0.6, 1.6), 'fist': (0.6, 1.6),
           'boot_r': (0.6, 1.6), 'foot': (0.6, 1.6), 'ankle': (70.0, 150.0)}
 
 
@@ -89,9 +94,27 @@ def ranks(a):
     return r
 
 
-def light_match(light, fr, inside):
-    """How the weapon's light ranks against the reference's where both draw the same class (each class apart, so a
-    material's own shade is never read as light), weighed by their texels: 0 opposed, 1 in step."""
+LIGHT_OFF = 80.0   # brightness (0-255) a texel may be off on average before a frame's light scores nothing
+
+
+def light_match(light, fr, inside, mat=None, names=()):
+    """How the weapon's light matches the reference's where both draw a material's class, weighed by their texels,
+    0 to 1. With the lamp's brightness map (fit_light), each material's light is mapped onto Daggerfall's brightness and
+    weighed by how far it is off, texel for texel, so a frame is as bright or as dark as Daggerfall's. Without it, by how
+    the light ranks against the reference's in each class apart."""
+    maps = fpstage.LIGHT.get('map')
+    if maps and mat is not None:
+        total, n = 0.0, 0
+        for k, name in enumerate(names):
+            if name not in maps:
+                continue
+            both = (mat == k + 1) & (inside > 0) & fpforge.pairs_with(name, fr.ref)
+            if both.sum() < 30:
+                continue
+            off = np.abs(np.interp(light[both], *maps[name]) - fr.lum[both]).mean()
+            total += both.sum() * max(0.0, 1.0 - off / LIGHT_OFF)
+            n += both.sum()
+        return total / n if n else None
     total, n = 0.0, 0
     for cls in (5, 1):
         both = (inside == cls) & (fr.ref == cls)
@@ -106,10 +129,10 @@ def light_match(light, fr, inside):
     return total / n if n else None
 
 
-def score(img, fr, light=None):
-    """How well a screen (`img`, classes; `light`, its brightness) covers a frame: inside the canvas against its
-    outline, classes and light. What the weapon draws on the screen past the canvas counts against the outline, as
-    Daggerfall's canvas holds all it draws, but past an edge the outline runs into (Frame.free)."""
+def score(img, fr, light=None, mat=None, names=()):
+    """How well a screen (`img`, classes; `light`, its brightness; `mat`, its materials) covers a frame: inside the
+    canvas against its outline, classes and light. What the weapon draws on the screen past the canvas counts against
+    the outline, as Daggerfall's canvas holds all it draws, but past an edge the outline runs into (Frame.free)."""
     inside = img * fr.canvas
     outside = int(((img > 0) & ~fr.canvas & ~fr.free).sum())
     total, wsum = 0.0, 0.0
@@ -117,7 +140,7 @@ def score(img, fr, light=None):
         if key == 'sil':
             v = iou(inside > 0, fr.ref > 0, outside)
         elif key == 'light':
-            v = light_match(light, fr, inside) if light is not None else None
+            v = light_match(light, fr, inside, mat, names) if light is not None else None
         else:
             if (fr.ref == key).sum() < 40 and not (inside == key).any():
                 continue
@@ -137,21 +160,25 @@ class Weapon:
 
     def set_shape(self, S):
         self.S = dict(S)
+        self.names = list(fpmodel.WEAPONS[self.weapon]['mats'])
+        ids = {n: k + 1 for k, n in enumerate(self.names)}
         self.geo = {}
         for part in fpmodel.parts(self.weapon):
             v, t, c = fpmodel.triangles(self.weapon, fpforge.CLASSES, self.S, part)
-            self.geo[part] = (v, t, c, fpmodel.length(self.weapon, self.S, part))
+            m = fpmodel.triangles(self.weapon, ids, self.S, part)[2]
+            self.geo[part] = (v, t, c, m, fpmodel.length(self.weapon, self.S, part))
 
     def image(self, pose, part, light=None):
-        """The screen with `part` at `pose`: (classes, light, metres the far end falls short)."""
-        v, t, c, length = self.geo[part]
+        """The screen with `part` at `pose`: (classes, light, metres the far end falls short, materials)."""
+        v, t, c, m, length = self.geo[part]
         M, short = fpstage.pose_matrix(pose, self.S, length)
         P = v @ M[:3, :3].T + M[:3, 3]
         tri = fpstage.raster(*fpstage.project(P, self.S), t)
         on = tri >= 0
-        cls = np.where(on, c[np.maximum(tri, 0)], 0).astype(np.int8)
-        lit = np.where(on, fpstage.shade(P, t, light)[np.maximum(tri, 0)], 0.0)
-        return cls, lit, short
+        at = np.maximum(tri, 0)
+        cls = np.where(on, c[at], 0).astype(np.int8)
+        lit = np.where(on, fpstage.shade(P, t, light)[at], 0.0)
+        return cls, lit, short, np.where(on, m[at], 0)
 
 
 def off_screen(u, v):
@@ -164,10 +191,10 @@ def evaluate(wpn, fr, x):
     pose = pose_of(x)
     if pose['depth'] <= fpstage.NEAR * 2:
         return -1.0
-    img, light, short = wpn.image(pose, fr.part)
+    img, light, short, mat = wpn.image(pose, fr.part)
     lo, hi = REACH
     reach = max(0.0, lo - pose['depth'], pose['depth'] - hi)
-    return (score(img, fr, light) - SHORT_PULL * short - ROOT_PULL * off_screen(*pose['base'])
+    return (score(img, fr, light, mat, wpn.names) - SHORT_PULL * short - ROOT_PULL * off_screen(*pose['base'])
             - REACH_PULL * reach)
 
 
@@ -321,29 +348,70 @@ def fit_shape(wpn, frames, keys, iters, rng):
     return out
 
 
-def _light_value(x):
-    lamp = [float(x[0]), float(x[1]), float(x[2]), fpstage.LIGHT['lamp'][3]]
-    light = dict(fpstage.LIGHT, lamp=lamp)
-    wpn, vals = _JOB['wpn'], []
+def _light_pairs(light):
+    """Every texel over the frames where both draw a material's class: {material: (the weapon's light, Daggerfall's
+    brightness)}."""
+    wpn, out = _JOB['wpn'], {}
     for (r, f), fr in _JOB['frames'].items():
-        cls, lit, _ = wpn.image(fpforge.FIT[f'{r}:{f}'], fr.part, light)
-        v = light_match(lit, fr, cls * fr.canvas)
-        if v is not None:
-            vals.append(v)
-    return float(np.mean(vals))
+        cls, lit, _, mat = wpn.image(fpforge.FIT[f'{r}:{f}'], fr.part, light)
+        inside = cls * fr.canvas
+        for k, name in enumerate(wpn.names):
+            both = (mat == k + 1) & (inside > 0) & fpforge.pairs_with(name, fr.ref)
+            if both.any():
+                a, b = out.setdefault(name, ([], []))
+                a.append(lit[both])
+                b.append(fr.lum[both])
+    return {n: (np.concatenate(a), np.concatenate(b)) for n, (a, b) in out.items()}
+
+
+def light_of(x):
+    """The lights a light fit's vector stands for: the lamp's place, the sun's bearing and height (degrees, the
+    direction it shines from, round from the eye's right and up from level) and its strength against the lamp's."""
+    az, el = math.radians(x[3]), math.radians(x[4])
+    from_ = np.array([math.cos(el) * math.cos(az), math.cos(el) * math.sin(az), math.sin(el)])
+    return dict(fpstage.LIGHT, lamp=[float(x[0]), float(x[1]), float(x[2]), fpstage.LIGHT['lamp'][3]],
+                sun=[*(-from_).round(4).tolist(), float(max(x[5], 0.0))])
+
+
+def light_vector():
+    """The current lights as a light fit's vector (light_of's inverse)."""
+    lamp = fpstage.LIGHT['lamp']
+    sun = fpstage.LIGHT.get('sun', [0.0, 0.0, -1.0, 0.0])
+    f = -np.array(sun[:3]) / max(np.linalg.norm(sun[:3]), 1e-9)
+    return np.array([*lamp[:3], math.degrees(math.atan2(f[1], f[0])), math.degrees(math.asin(np.clip(f[2], -1, 1))),
+                     sun[3]], dtype=np.float64)
+
+
+def _light_value(x):
+    """How the light ranks against Daggerfall's brightness over every frame at once, each material apart: a frame
+    bright where Daggerfall's is bright and dark where it is dark, not only in step within itself."""
+    total, n = 0.0, 0
+    for a, b in _light_pairs(light_of(x)).values():
+        if len(a) < 30:
+            continue
+        ra, rb = ranks(a), ranks(b)
+        total += len(a) * float(np.corrcoef(ra, rb)[0, 1])
+        n += len(a)
+    return total / n if n else 0.0
+
+
+MAP_AT = (0.5, 2, 5, 10, 20, 30, 40, 50, 60, 70, 80, 90, 95, 98, 99.5)   # the shares the brightness map lays on
 
 
 def fit_light(wpn, frames, iters, rng):
-    """The lamp's place (camera space) that ranks the weapon's light most as the reference's, over every frame."""
+    """The lamp's place (camera space) whose light ranks most as Daggerfall's brightness over every frame, and the map
+    from that light onto the brightness, each material's share for share (`map`), which the poses are then fitted by."""
     import cma
     import multiprocessing
-    base = np.array(fpstage.LIGHT['lamp'][:3], dtype=np.float64)
-    steps = np.array([0.08, 0.08, 0.08])
+    base = light_vector()
+    if base[5] <= 0:   # no sun yet: one from above the eye's left, as strong as the lamp a hand's length off
+        base[3:] = [135.0, 50.0, fpstage.LIGHT['lamp'][3] * 4.0]
+    steps = np.array([0.08, 0.08, 0.08, 20.0, 12.0, fpstage.LIGHT['lamp'][3] * 2.0])
     _JOB.update(wpn=wpn, frames=frames)
-    first = best = _light_value(base)
-    x = base.copy()
-    es = cma.CMAEvolutionStrategy(np.zeros(3), 0.8, {'popsize': 12, 'maxiter': iters, 'verbose': -9,
-                                                     'seed': int(rng.integers(1, 2 ** 31))})
+    first = best = _light_value(light_vector())
+    x = light_vector()
+    es = cma.CMAEvolutionStrategy(np.zeros(len(base)), 0.8, {'popsize': 12, 'maxiter': iters, 'verbose': -9,
+                                                             'seed': int(rng.integers(1, 2 ** 31))})
     with multiprocessing.get_context('fork').Pool(4) as pool:
         while not es.stop():
             zs = es.ask()
@@ -354,7 +422,20 @@ def fit_light(wpn, frames, iters, rng):
             if vals[k] > best:
                 x, best = cands[k], vals[k]
     print(f'light: {first:.4f} -> {best:.4f} at {x.round(3).tolist()}', flush=True)
-    return dict(fpstage.LIGHT, lamp=[*[round(float(a), 3) for a in x], fpstage.LIGHT['lamp'][3]])
+    light = {k: v for k, v in light_of(x).items() if k != 'map'}
+    light['lamp'] = [round(float(a), 3) for a in light['lamp']]
+    light['sun'] = [round(float(a), 3) for a in light['sun']]
+    lit = np.concatenate([a for a, _ in _light_pairs(light).values()])
+    # the render's exposure: the brightest tenth of the light lands near the top of the range before the grade, so the
+    # grade has every step to lay on (a face of albedo ~0.4 under the scene's lights: fpstage.set_lights's ratios)
+    light['exposure'] = round(float(np.log2(0.6 / (0.4 / (4 * math.pi ** 2) * max(np.percentile(lit, 90), 1e-6)))), 3)
+    maps = {}
+    for name, (a, b) in _light_pairs(light).items():
+        if len(a) >= 30:
+            src = np.maximum.accumulate(np.percentile(a, MAP_AT) + np.arange(len(MAP_AT)) * 1e-6)
+            maps[name] = [src.round(6).tolist(), np.percentile(b, MAP_AT).round(1).tolist()]
+    light['map'] = maps
+    return light
 
 
 def reference_frames(spec, ref):

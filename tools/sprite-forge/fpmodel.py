@@ -2,10 +2,10 @@
 axis up +Z), built the same way for the renderer (`build`) and for the fitter (`triangles`), so what is fitted is what
 is drawn. Their sizes are the archive's fitted shape (`<spec>-shape.json`).
 
-The long blade (WEAPON04.CIF): a double-edged blade of diamond section, its ridge down the middle, narrowing a little
-toward a long point and sweeping a little toward one edge. Each of its four faces is its own strip, flat across and
-smooth along, so one face takes the light and the other falls dark, as Daggerfall's blades do. Only the blade shows: the
-classic frames cut it off at the screen's foot, below the guard.
+The long blade (WEAPON04.CIF): a flat double-edged blade, its edges bevelled and a fuller down its middle from the guard,
+narrowing a little toward a long point and sweeping a little toward one edge. Each face is its own strip, flat across and
+smooth along, so each takes the lamp's light as Daggerfall's faces do. Only the blade shows: the classic frames cut it
+off at the screen's foot, below the guard.
 
 The fists (WEAPON10.CIF): the punches are a right fist in a leather glove with a flared cuff, on a forearm in a grey
 sleeve, its root the elbow. The kicks are a right leg: a slouched leather boot with its cuff turned down, its foot bent
@@ -28,18 +28,22 @@ BLADE = {
     'tip': 0.3,          # the share of its length the point takes
     'tip_k': 1.5,        # the point's profile: 1 straight sides, more a fuller point
     'curve': 0.0,        # how far the point sweeps toward one edge, over the length
+    'bevel': 0.3,        # the share of each half of the width its edge's bevel takes
+    'fuller_w': 0.3,     # the fuller's half-width, over the blade's half-width
+    'fuller_d': 0.6,     # the fuller's depth, over the blade's half-thickness
+    'fuller_len': 0.62,  # the share of the length the fuller runs from the guard
+    'fuller_floor': 0.8,  # the fuller's floor's half-width over its own: near 1, its walls stand steep
 }
 FISTS = {
     'arm_r': 1.0,        # the sleeve's girth
     'fist': 1.0,         # the gloved fist's size, cuff and all
     'boot_r': 1.0,       # the boot's and the leggings' girth
     'foot': 1.0,         # the foot's length
-    'ankle': 105.0,      # degrees between the shin and the foot
+    'ankle': 100.0,      # degrees between the shin and the foot
 }
 SHAPE = {}
 ROWS = 64   # rings along the blade
-WRIST, KNUCKLES = 0.27, 0.11    # elbow to wrist, and wrist to the fist's front (at fist 1)
-HAND = 1.25                     # the fist's blobs, drawn at a bare hand's size, grown to a gloved fist's
+WRIST, KNUCKLES = 0.27, 0.125   # elbow to wrist, and wrist to the fist's front (at fist 1)
 SHIN = 0.42                     # knee to ankle
 
 
@@ -71,30 +75,46 @@ def length(weapon, S=None, part=None):
 
 
 def _blade(S):
+    """The blade: flat, its edges bevelled, a fuller down its middle from the guard. Each face is its own strip, flat
+    across and smooth along: the edge bevels, the flats, the fuller's walls and its floor, on both sides."""
     s = np.linspace(0.0, 1.0, ROWS + 1)
     start = 1.0 - S['tip']
     u = np.clip((s - start) / max(S['tip'], 1e-6), 0.0, 1.0)
     shoulder = 1.0 - (1.0 - S['narrow']) * np.minimum(s / max(start, 1e-6), 1.0)
-    width = S['blade_w'] * shoulder * (1.0 - u ** max(S['tip_k'], 0.2))
-    half_w, half_t = width / 2, width * S['blade_t'] / 2
+    hw = S['blade_w'] * shoulder * (1.0 - u ** max(S['tip_k'], 0.2)) / 2
+    ht = hw * S['blade_t']
     z = s * S['blade_len']
     sweep = S['curve'] * S['blade_len'] * s * s
-    # the ring's four corners: an edge, the front ridge, the other edge, the back ridge
-    zero = np.zeros_like(s)
-    ring = [(half_w, zero), (zero, -half_t), (-half_w, zero), (zero, half_t)]
+    # the fuller runs from the guard, its groove shallowing to nothing over its last fifth
+    end = max(S['fuller_len'], 1e-3)
+    fade = np.clip((end - s) / (0.2 * end), 0.0, 1.0)
+    gd = ht * S['fuller_d'] * fade * fade * (3 - 2 * fade)
+    fw = hw * S['fuller_w']
+    # one quarter of the section, from the edge in toward the middle, on the front (-Y, the eye's side at roll 0)
+    quarter = [(hw, 0 * ht), (hw * (1 - S['bevel']), ht), (fw, ht), (fw * S['fuller_floor'], ht - gd), (0 * hw, ht - gd)]
     verts, quads = [], []
-    for k in range(4):
-        (ax, ay), (bx, by) = ring[k], ring[(k + 1) % 4]
-        base = sum(len(x) for x in verts)
-        a = np.stack([sweep + ax, ay, z], axis=1)
-        b = np.stack([sweep + bx, by, z], axis=1)
-        strip = np.empty((2 * (ROWS + 1), 3))
-        strip[0::2], strip[1::2] = a, b
-        verts.append(strip)
-        for i in range(ROWS):
-            p = base + 2 * i
-            quads.append((p, p + 2, p + 3, p + 1))
-    return np.concatenate(verts), np.array(quads, dtype=np.int64), np.zeros(len(quads), dtype=np.int64)
+    for sx, sy in ((1, -1), (-1, -1), (-1, 1), (1, 1)):
+        for (ax, ay), (bx, by) in zip(quarter, quarter[1:]):
+            base = sum(len(x) for x in verts)
+            a = np.stack([sweep + sx * ax, sy * ay, z], axis=1)
+            b = np.stack([sweep + sx * bx, sy * by, z], axis=1)
+            strip = np.empty((2 * (ROWS + 1), 3))
+            strip[0::2], strip[1::2] = a, b
+            verts.append(strip)
+            flip = (sx * sy) > 0   # every strip's faces wound the same way round the section
+            for i in range(ROWS):
+                p = base + 2 * i
+                quads.append((p, p + 1, p + 3, p + 2) if flip else (p, p + 2, p + 3, p + 1))
+    # the root's end closed, so a blade cut off at the screen's foot never shows its inside
+    ring = np.array([[sweep[0] + sx * x[0], sy * y[0], 0.0] for sx, sy in ((1, -1), (-1, -1), (-1, 1), (1, 1))
+                     for x, y in (quarter if sx * sy < 0 else quarter[::-1])])
+    base = sum(len(x) for x in verts)
+    verts.append(np.vstack([ring, [[sweep[0], 0.0, 0.0]]]))
+    mid = base + len(ring)
+    q = np.array(quads, dtype=np.int64)
+    tris = np.concatenate([q[:, [0, 1, 2]], q[:, [0, 2, 3]],
+                           [(mid, base + k, base + (k + 1) % len(ring)) for k in range(len(ring))]])
+    return np.concatenate(verts), tris, np.zeros(len(tris), dtype=np.int64)
 
 
 def loft(centres, u, w, a, b, n=28, caps=(False, False), swell=None):
@@ -140,84 +160,127 @@ def _folds(depth, along, around, seed):
     return swell
 
 
-_HAND = {}
+_MESH = {}   # a metaball part's mesh, made once in Blender: (vertices, triangles)
+
+
+def _blob_mesh(name, blobs, res):
+    """A metaball's mesh as arrays, made once a process (the fitter's and the renderer's alike)."""
+    if name not in _MESH:
+        import bpy
+        from body import blob_mesh
+        me = blob_mesh(f'fp_{name}', blobs(), res=res)
+        me.calc_loop_triangles()
+        v = np.array([x.co[:] for x in me.vertices], dtype=np.float64).reshape(-1, 3)
+        t = np.array([x.vertices[:] for x in me.loop_triangles], dtype=np.int64).reshape(-1, 3)
+        bpy.data.meshes.remove(me)
+        _MESH[name] = (v, t)
+    return _MESH[name]
+
+
+# the gloved fist's fingers, index to little: across the knuckles (x), how far back each knuckle sits, each's girth
+FINGER_X = (0.034, 0.012, -0.011, -0.032)
+FINGER_BACK = (0.0, -0.002, 0.005, 0.013)
+FINGER_R = (0.0108, 0.0114, 0.0108, 0.0096)   # thinner than their spacing, so a groove runs between each
 
 
 def _fist_blobs():
-    """The gloved right fist's blobs, in the forearm's space: the wrist at WRIST, the fist's front KNUCKLES on, the
-    back of the hand toward +Y, the thumb toward +X (a right hand's, seen from its back). The fingers curl down the
-    front, their tips tucked into the palm, and the thumb lies across them."""
+    """The gloved right fist's blobs, in the forearm's space: the wrist at WRIST, the back of the hand toward +Y, the
+    thumb toward +X. Each finger is a knuckle and three joints: the first runs forward and down from the knuckle, making
+    the fist's flat front, the second curls back under, the third tucks into the palm. The thumb runs out from the palm
+    and lies across the second joints of the first two fingers, leaving the hollow Daggerfall's fist shows on its thumb
+    side. The leather is thick, so every part is a little fuller than a bare hand's."""
     from body import blob, seg
     z0 = WRIST
-    out = [blob((0, 0.0, z0 + 0.005), (0.028, 0.022, 0.03)), blob((0, 0.002, z0 + 0.045), (0.041, 0.025, 0.036))]
-    for i in range(4):   # index (thumb side) to little finger
-        x = 0.029 - 0.0195 * i
-        out.append(blob((x, 0.014, z0 + 0.074), (0.011, 0.011, 0.011)))     # the knuckle
-        out.append(seg((x, 0.012, z0 + 0.084), (x, -0.018, z0 + 0.078), 0.0105 - 0.0006 * i))   # the curled finger
-        out.append(seg((x, -0.018, z0 + 0.078), (x * 0.9, -0.024, z0 + 0.055), 0.0095 - 0.0005 * i))
-    out.append(seg((0.042, -0.006, z0 + 0.022), (0.03, -0.026, z0 + 0.06), 0.0125))   # the thumb's root
-    out.append(seg((0.03, -0.026, z0 + 0.06), (0.006, -0.03, z0 + 0.07), 0.011))       # across the fingers
+    out = [
+        blob((0.0, -0.002, z0 + 0.002), (0.041, 0.031, 0.03)),           # the wrist
+        blob((0.0, 0.009, z0 + 0.046), (0.047, 0.022, 0.05)),            # the back of the hand
+        blob((0.002, -0.01, z0 + 0.038), (0.045, 0.018, 0.04)),          # the palm, a tunnel left under the fingers
+        blob((0.031, -0.019, z0 + 0.028), (0.022, 0.023, 0.032)),        # the thumb's pad
+        blob((-0.03, -0.012, z0 + 0.05), (0.02, 0.02, 0.035)),           # the heel of the hand, little finger's side
+    ]
+    for x, back, r in zip(FINGER_X, FINGER_BACK, FINGER_R):
+        zk = z0 + 0.09 - back
+        out.append(blob((x, 0.016, zk - 0.002), (r * 1.15, r * 1.1, r * 1.1)))          # the knuckle
+        out.append(seg((x, 0.012, zk + 0.006), (x, -0.02, zk + 0.024), r))               # first joint, the front
+        out.append(blob((x, -0.021, zk + 0.023), (r * 1.05, r * 1.05, r * 1.05)))        # its knuckle
+        out.append(seg((x, -0.022, zk + 0.022), (x, -0.046, zk + 0.002), r * 0.95))      # second, curled back
+        out.append(seg((x, -0.046, zk + 0.002), (x * 0.95, -0.045, zk - 0.013), r * 0.8))   # third, short of the palm
+    out += [seg((0.04, -0.013, z0 + 0.012), (0.052, -0.031, z0 + 0.046), 0.016),        # the thumb's root
+            seg((0.052, -0.031, z0 + 0.046), (0.038, -0.052, z0 + 0.071), 0.014),       # its first joint
+            seg((0.038, -0.052, z0 + 0.071), (0.012, -0.058, z0 + 0.082), 0.0125)]      # across the fingers
     return out
 
 
-def _hand_base():
-    """The fist's mesh, made once (a Blender metaball): (vertices, triangles)."""
-    if 'fist' not in _HAND:
-        import bpy
-        from body import blob_mesh
-        me = blob_mesh('fp_fist', _fist_blobs(), res=0.0025)
-        me.calc_loop_triangles()
-        v = np.array([x.co[:] for x in me.vertices], dtype=np.float64).reshape(-1, 3)
-        wrist = np.array([0.0, 0.0, WRIST])
-        v = wrist + (v - wrist) * HAND
-        t = np.array([x.vertices[:] for x in me.loop_triangles], dtype=np.int64).reshape(-1, 3)
-        bpy.data.meshes.remove(me)
-        _HAND['fist'] = (v, t)
-    return _HAND['fist']
-
-
 def _fist(S):
-    """The punch: sleeve, glove cuff and fist (their materials 0, 1)."""
+    """The punch: the sleeve, and the glove - a long gauntlet flaring toward the elbow, and the fist (materials 0, 1)."""
     k, r = S['fist'], S['arm_r']
     wrist = np.array([0.0, 0.0, WRIST])
-    z = np.linspace(0.0, WRIST - 0.02, 26)
+    open_z = WRIST - 0.115 * k   # the gauntlet's open end
+    z = np.linspace(0.0, open_z + 0.02, 28)
     t = z / WRIST
-    sleeve = lambda t: (0.05 - 0.01 * t) * r   # noqa: E731
-    sv, st = _axis_loft(z, sleeve(t), sleeve(t) * 0.9, caps=(True, False), swell=_folds(0.06, 1.0, 3, 1))
-    # the cuff flares toward the elbow, its lip turned down onto the sleeve so no opening shows
-    cz = WRIST - np.array([0.075, 0.07, 0.058, 0.04, 0.02, 0.0, -0.012]) * k
-    lip = sleeve(cz[0] / WRIST)
-    cr = np.array([lip + 0.001, lip + 0.008, 0.056 * k, 0.05 * k, 0.044 * k, 0.04 * k, 0.034 * k])
-    cv, ct = _axis_loft(cz, cr, cr * 0.9)
-    hv, ht = _hand_base()
-    hv = wrist + (hv - wrist) * k
-    return _join([(sv, st, 0), (cv, ct, 1), (hv, ht, 1)])
+    sleeve = lambda t: (0.06 - 0.014 * t) * r   # noqa: E731   # baggy toward the elbow
+    sv, st = _axis_loft(z, sleeve(t), sleeve(t) * 0.88, caps=(True, False), swell=_folds(0.05, 0.9, 3, 1))
+    # the gauntlet: its rim turned in onto the sleeve, so no opening shows, flaring out, then in to the wrist
+    lip = sleeve(open_z / WRIST)
+    gz = np.array([open_z - 0.004, open_z, open_z + 0.012, WRIST - 0.07 * k, WRIST - 0.035 * k, WRIST, WRIST + 0.02 * k])
+    ga = np.array([lip * 1.01, 0.062 * k, 0.059 * k, 0.05 * k, 0.045 * k, 0.04 * k, 0.037 * k])
+    gb = np.array([lip * 0.89, 0.056 * k, 0.053 * k, 0.043 * k, 0.037 * k, 0.03 * k, 0.027 * k])
+    gv, gt = _axis_loft(gz, ga, gb, n=36)
+    hv, ht = _blob_mesh('fist', _fist_blobs, 0.0024)
+    hv = wrist + (hv - wrist) * np.array([1.14, 1.16, 1.0]) * k   # the glove's fist, fuller than the bare hand
+    return _join([(sv, st, 0), (gv, gt, 1), (hv, ht, 1)])
+
+
+def _foot_blobs():
+    """The boot's ankle and foot, in the foot's own frame: the ankle at the origin, the toe along +Z, the instep +Y, the
+    width X. A slouched boot: the ankle round and wide, a short foot with a round toe."""
+    from body import blob
+    return [
+        blob((0.0, 0.0, 0.0), (0.074, 0.066, 0.07)),         # the ankle, the shaft's foot
+        blob((0.0, -0.024, -0.04), (0.058, 0.056, 0.05)),    # the heel
+        blob((0.0, -0.006, 0.07), (0.064, 0.056, 0.08)),     # the instep
+        blob((0.0, -0.022, 0.15), (0.06, 0.044, 0.065)),     # the ball of the foot
+        blob((0.0, -0.026, 0.205), (0.05, 0.036, 0.045)),    # the toe
+    ]
+
+
+_CREASES = [(k, m, p, a) for k, m, p, a in zip(np.random.default_rng(4).uniform(45, 120, 5),
+                                               np.random.default_rng(5).choice([-2, -1, 1, 2], 5),
+                                               np.random.default_rng(6).uniform(0, 2 * np.pi, 5),
+                                               np.random.default_rng(7).uniform(0.5, 1.0, 5))]
+
+
+def _creases(i, th, z, near):
+    """The boot's creases: folds running slantwise round the shaft at odd angles, sharp-bottomed as soft leather's
+    are, deepest by the ankle (`near`, 0 to 1 there) and slack up the shaft."""
+    wave = sum(a * (1.0 - 2.0 * np.abs(np.sin(k * z + m * th + p))) for k, m, p, a in _CREASES) / len(_CREASES)
+    return (0.06 + 0.12 * near) * wave
 
 
 def _boot(S):
-    """The kick: leggings, the boot's turned-down cuff and shaft, the foot (materials 3, 2)."""
+    """The kick: the laced leggings, the boot's turned-down cuff and its slouched, creased shaft, and the ankle and foot
+    bent `ankle` degrees from the shin (materials 3, 2). The leg's front is -Y: the laces' side and the toe's."""
     r = S['boot_r']
-    z = np.linspace(0.0, 0.13, 10)
-    lv, lt = _axis_loft(z, 0.068 * r * np.ones(len(z)), 0.062 * r * np.ones(len(z)), caps=(True, False))
-    cz = np.array([0.1, 0.115, 0.135, 0.155, 0.16])
-    cr = np.array([0.07, 0.084, 0.088, 0.085, 0.072]) * r
-    cv, ct = _axis_loft(cz, cr, cr * 0.92)
-    z = np.linspace(0.15, SHIN, 22)
-    t = (z - 0.15) / (SHIN - 0.15)
-    bv, bt = _axis_loft(z, (0.074 - 0.02 * t) * r, (0.066 - 0.014 * t) * r, caps=(False, True),
-                        swell=_folds(0.07, 1.6, 2, 2))
-    # the foot, bent `ankle` degrees from the shin about the ankle, its instep toward the knee
+    z = np.linspace(0.0, 0.14, 12)
+    lv, lt = _axis_loft(z, 0.07 * r * np.ones(len(z)), 0.064 * r * np.ones(len(z)), caps=(True, False), n=36)
+    cz = np.array([0.1, 0.108, 0.125, 0.15, 0.172, 0.18])
+    ca = np.array([0.071, 0.088, 0.094, 0.093, 0.088, 0.078]) * r
+    cv, ct = _axis_loft(cz, ca, ca * 0.93, n=36)
+    z = np.linspace(0.17, SHIN, 30)
+    near = np.clip((z - 0.22) / (SHIN - 0.22), 0.0, 1.0)
+    z = np.linspace(0.17, SHIN, 60)
+    near = np.clip((z - 0.22) / (SHIN - 0.22), 0.0, 1.0)
+    bv, bt = _axis_loft(z, (0.086 - 0.012 * near) * r, (0.078 - 0.01 * near) * r, n=48,
+                        swell=lambda i, th: _creases(i, th, z[i], near[i]) + _folds(0.05, 0.5, 2, 2)(i, th))
     a = math.radians(S['ankle'])
-    f = np.array([math.sin(a), 0.0, math.cos(a)])
-    up = np.array([0.0, 0.0, -1.0]) - f * (-f[2])
+    f = np.array([0.0, -math.sin(a), math.cos(a)])            # heel to toe
+    up = np.array([0.0, 0.0, -1.0]) - f * (-f[2])               # the instep, toward the knee
     up /= np.linalg.norm(up)
-    side = np.cross(f, up)
-    s = np.array([-0.045, -0.02, 0.03, 0.09, 0.15, 0.2, 0.225, 0.24]) * S['foot']
-    half_w = np.array([0.04, 0.046, 0.046, 0.046, 0.047, 0.04, 0.03, 0.014]) * r
-    half_h = np.array([0.05, 0.055, 0.048, 0.04, 0.032, 0.026, 0.02, 0.01]) * r
-    ankle = np.array([0.0, 0.0, SHIN - 0.02])
-    centres = np.array([ankle + f * si - up * 0.012 for si in s])   # the sole a little below the ankle's line
-    fv, ft = loft(centres, np.tile(side, (len(s), 1)), np.tile(up, (len(s), 1)), half_w, half_h, caps=(True, True))
+    side = np.cross(up, f)
+    fv, ft = _blob_mesh('foot', _foot_blobs, 0.003)
+    k = S['foot']
+    ankle = np.array([0.0, 0.0, SHIN])
+    fv = ankle + np.outer(fv[:, 0] * r, side) + np.outer(fv[:, 1] * r, up) + np.outer(fv[:, 2] * k, f)
     return _join([(lv, lt, 3), (cv, ct, 2), (bv, bt, 2), (fv, ft, 2)])
 
 
@@ -237,7 +300,7 @@ WEAPONS = {
                   'girth': lambda S, part: S['blade_w'] * (0.6 + 0.4 * S['narrow'])},
     'fists': {'parts': {'fist': _fist, 'boot': _boot}, 'mats': ('sleeve', 'glove', 'boot', 'legging'), 'shape': FISTS,
               'length': lambda S, part: WRIST + KNUCKLES * S['fist'] if part == 'fist' else SHIN,
-              'girth': lambda S, part: 0.085 * S['fist'] if part == 'fist' else 0.12 * S['boot_r']},
+              'girth': lambda S, part: 0.1 * S['fist'] if part == 'fist' else 0.17 * S['boot_r']},
 }
 
 
@@ -290,16 +353,114 @@ def palette():
     drawn in that band too, so it is grey, and dyed as Daggerfall's is."""
     import materials
     return {
-        'blade': materials.speckle('blade', (0.55, 0.55, 0.55), (0.61, 0.61, 0.61), scale=120.0, at=0.45, rough=0.45,
-                                   metal=0.3),
-        'sleeve': materials.speckle('sleeve', (0.40, 0.40, 0.40), (0.46, 0.46, 0.46), scale=260.0, at=0.45, rough=0.9,
-                                    metal=0.0),
-        'glove': materials.plain('glove', (0.30, 0.21, 0.08), rough=0.45, spec=0.5),
-        'boot': materials.speckle('boot', (0.22, 0.08, 0.03), (0.30, 0.12, 0.05), scale=50.0, at=0.45, rough=0.55,
-                                  metal=0.0),
-        'legging': _cloth(materials.chain('legging', (0.06, 0.045, 0.02), (0.36, 0.28, 0.14), around=6.0, rows=70.0,
-                                          rough=0.7)),
+        'blade': _diffuse(materials.speckle('blade', (0.57, 0.57, 0.57), (0.6, 0.6, 0.6), scale=900.0, at=0.45,
+                                            rough=0.9, metal=0.0)),
+        'sleeve': _diffuse(materials.speckle('sleeve', (0.51, 0.51, 0.51), (0.55, 0.55, 0.55), scale=300.0, at=0.45,
+                                             rough=0.95, metal=0.0)),
+        'glove': _leather('glove', (0.26, 0.17, 0.06), (0.36, 0.25, 0.1), scale=70.0, wrinkles=0.3, rough=0.42),
+        'boot': _leather('boot', (0.17, 0.05, 0.025), (0.32, 0.14, 0.06), scale=45.0, wrinkles=0.4, rough=0.5),
+        'legging': _laced('legging', (0.5, 0.4, 0.22), (0.08, 0.055, 0.03)),
     }
+
+
+def _rest_vector(nt):
+    at = nt.nodes.new('ShaderNodeAttribute')
+    at.attribute_type = 'GEOMETRY'
+    at.attribute_name = 'rest'
+    return at.outputs['Vector']
+
+
+def _leather(name, dark, light, scale, wrinkles, rough):
+    """Worn leather: its colour mottled between `dark` and `light`, creased by cracks that ring the part (Voronoi edges
+    on a field stretched along the part's axis), each crease sunk in the bump and darkened in the colour."""
+    import bpy
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    nt = m.node_tree
+    L = nt.links
+    b = nt.nodes['Principled BSDF']
+    b.inputs['Roughness'].default_value = rough
+    b.inputs['Specular IOR Level'].default_value = 0.3
+    mp = nt.nodes.new('ShaderNodeMapping')
+    mp.inputs['Scale'].default_value = (scale, scale, scale)
+    L.new(_rest_vector(nt), mp.inputs['Vector'])
+    blotch = nt.nodes.new('ShaderNodeTexNoise')
+    blotch.inputs['Scale'].default_value = 0.6
+    blotch.inputs['Detail'].default_value = 3.0
+    L.new(mp.outputs['Vector'], blotch.inputs['Vector'])
+    ramp = nt.nodes.new('ShaderNodeValToRGB')
+    ramp.color_ramp.elements[0].position, ramp.color_ramp.elements[0].color = 0.3, (*dark, 1)
+    ramp.color_ramp.elements[1].position, ramp.color_ramp.elements[1].color = 0.7, (*light, 1)
+    L.new(blotch.outputs['Fac'], ramp.inputs['Fac'])
+    stretch = nt.nodes.new('ShaderNodeMapping')   # the cracks ring the part: the field stretched along its axis
+    stretch.inputs['Scale'].default_value = (scale * 0.12, scale * 0.12, scale * 0.7)   # creases a few pixels wide
+    L.new(_rest_vector(nt), stretch.inputs['Vector'])
+    vor = nt.nodes.new('ShaderNodeTexVoronoi')
+    vor.feature = 'DISTANCE_TO_EDGE'
+    vor.inputs['Scale'].default_value = 1.0
+    L.new(stretch.outputs['Vector'], vor.inputs['Vector'])
+    crease = nt.nodes.new('ShaderNodeMapRange')   # 0 on a crack's line, 1 a little off it
+    crease.inputs['From Min'].default_value = 0.0
+    crease.inputs['From Max'].default_value = 0.22
+    L.new(vor.outputs['Distance'], crease.inputs['Value'])
+    shade = nt.nodes.new('ShaderNodeMix')
+    shade.data_type = 'RGBA'
+    shade.blend_type = 'MULTIPLY'
+    shade.inputs['B'].default_value = (0.55, 0.5, 0.47, 1)
+    inv = nt.nodes.new('ShaderNodeMath')
+    inv.operation = 'SUBTRACT'
+    inv.inputs[0].default_value = 1.0
+    L.new(crease.outputs['Result'], inv.inputs[1])
+    L.new(inv.outputs[0], shade.inputs['Factor'])
+    L.new(ramp.outputs['Color'], shade.inputs['A'])
+    L.new(shade.outputs['Result'], b.inputs['Base Color'])
+    bump = nt.nodes.new('ShaderNodeBump')
+    bump.inputs['Strength'].default_value = wrinkles
+    bump.inputs['Distance'].default_value = 0.006
+    L.new(crease.outputs['Result'], bump.inputs['Height'])
+    L.new(bump.outputs['Normal'], b.inputs['Normal'])
+    return m
+
+
+def _laced(name, cloth, cord):
+    """Leggings laced up the front (-Y): cords crossing in an X ladder over a band down the shin, plain cloth round the
+    rest."""
+    import bpy
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    nt = m.node_tree
+    L = nt.links
+    b = nt.nodes['Principled BSDF']
+    b.inputs['Roughness'].default_value = 0.85
+    b.inputs['Specular IOR Level'].default_value = 0.1
+    xyz = nt.nodes.new('ShaderNodeSeparateXYZ')
+    L.new(_rest_vector(nt), xyz.inputs[0])
+
+    def op(kind, a, b_=None):
+        n = nt.nodes.new('ShaderNodeMath')
+        n.operation = kind
+        for k, v in enumerate((a, b_)):
+            if v is None:
+                continue
+            if isinstance(v, float):
+                n.inputs[k].default_value = v
+            else:
+                L.new(v, n.inputs[k])
+        return n.outputs[0]
+    neg_y = op('MULTIPLY', xyz.outputs['Y'], -1.0)
+    th = op('ARCTAN2', xyz.outputs['X'], neg_y)               # 0 down the front
+    u = op('MULTIPLY', th, 5.0)
+    v = op('MULTIPLY', xyz.outputs['Z'], 75.0)
+    cross = op('MULTIPLY', op('ABSOLUTE', op('SINE', op('ADD', u, v))), op('ABSOLUTE', op('SINE', op('SUBTRACT', u, v))))
+    on_cord = op('LESS_THAN', cross, 0.2)
+    band = op('LESS_THAN', op('ABSOLUTE', th), 0.42)
+    mix = nt.nodes.new('ShaderNodeMix')
+    mix.data_type = 'RGBA'
+    mix.inputs['A'].default_value = (*cloth, 1)
+    mix.inputs['B'].default_value = (*cord, 1)
+    L.new(op('MULTIPLY', on_cord, band), mix.inputs['Factor'])
+    L.new(mix.outputs['Result'], b.inputs['Base Color'])
+    return m
 
 
 def _cloth(m):
@@ -307,4 +468,15 @@ def _cloth(m):
     for n in m.node_tree.nodes:
         if n.type == 'BSDF_PRINCIPLED':
             n.inputs['Metallic'].default_value = 0.0
+    return m
+
+
+def _diffuse(m):
+    """A material lit as the fitter lights it (fpstage.shade): no metal, no sheen, so its light is the lamp's alone and
+    the grade maps it onto Daggerfall's."""
+    for n in m.node_tree.nodes:
+        if n.type == 'BSDF_PRINCIPLED':
+            n.inputs['Metallic'].default_value = 0.0
+            n.inputs['Specular IOR Level'].default_value = 0.0
+            n.inputs['Roughness'].default_value = 1.0
     return m

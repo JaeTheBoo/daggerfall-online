@@ -61,7 +61,7 @@ def own_pixels(eye, spec, ref):
                 m = keep & (ids == k + 1)
                 if not m.any():
                     continue
-                pair = ndi.binary_erosion(m) & (cls == fpforge.CLASSES.get(n, 1))
+                pair = ndi.binary_erosion(m) & fpforge.pairs_with(n, cls)
                 out[n][0].append(work[m][:, :3].astype(np.float64))
                 out[n][1].append(work[pair][:, :3].astype(np.float64))
                 out[n][2].append(theirs[pair])
@@ -69,8 +69,8 @@ def own_pixels(eye, spec, ref):
 
 
 def rising(src):
-    """A grade's source shares, made to rise, so the map is one-to-one."""
-    return np.maximum.accumulate(src + np.arange(len(src)) * 1e-3)
+    """A grade's source shares, made to rise (so the map is one-to-one) and kept within 0-255."""
+    return np.clip(np.maximum.accumulate(src + np.arange(len(src)) * 1e-3), 0.0, 255.0)
 
 
 def main():

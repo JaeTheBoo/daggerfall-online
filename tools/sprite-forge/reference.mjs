@@ -5,7 +5,8 @@
 // enters the repo.
 //   ARENA2_PATH=... node tools/sprite-forge/reference.mjs 488 /tmp/forge-ref-488.json
 // A first-person weapon archive (`WEAPON04.CIF`) is read the same way for fpfit.py and fpcolour.py. Its texels are 0
-// clear, 5 metal (the palette band the metal dye swaps) or 1 other.
+// clear, 5 metal (the palette band the metal dye swaps), 6 tan (the palette's ramp a glove and cloth are drawn in),
+// 7 red-brown (the ramp a boot's leather is) or 1 other.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { TextureFile, texName } from '../../src/formats/textureFile.js';
@@ -14,8 +15,12 @@ import { DFPalette } from '../../src/formats/dfPalette.js';
 
 /** The palette band a weapon's metal is drawn in: the band ChangeDye swaps for a metal (characters/dyes.js). */
 const METAL_BAND = [0x70, 0x7f];
+/** The palette's ramps a first-person frame's tan cloth and leather, and its red-brown leather, are drawn in. */
+const TAN_RAMP = [0x40, 0x4f];
+const RED_RAMP = [0x20, 0x2f];
+const within = (v, [lo, hi]) => v >= lo && v <= hi;
 /** A first-person texel's class from its palette index. */
-const cifClass = (v) => (!v ? 0 : v >= METAL_BAND[0] && v <= METAL_BAND[1] ? 5 : 1);
+const cifClass = (v) => (!v ? 0 : within(v, METAL_BAND) ? 5 : within(v, TAN_RAMP) ? 6 : within(v, RED_RAMP) ? 7 : 1);
 
 /** A texel's class from its colour. */
 export function colourClass(r, g, b) {

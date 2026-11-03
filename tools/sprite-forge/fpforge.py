@@ -20,8 +20,15 @@ import numpy as np  # noqa: E402
 import fpmodel  # noqa: E402
 import fpstage  # noqa: E402
 
-# a material's class in the reference (reference.mjs): 5 the band the metal dye recolours, else 1
-CLASSES = {'blade': 5, 'sleeve': 5}
+# a material's class in the reference (reference.mjs): 5 the band the metal dye recolours, 6 the tan ramp, 7 the
+# red-brown ramp, else 1
+CLASSES = {'blade': 5, 'sleeve': 5, 'glove': 6, 'legging': 6, 'boot': 7}
+
+
+def pairs_with(name, ref):
+    """Where a material is read against the reference: a metal on the band's texels, any other material on every drawn
+    texel off the band (its shadows are drawn in darker ramps than its own)."""
+    return ref == 5 if CLASSES.get(name) == 5 else (ref > 0) & (ref != 5)
 FIT = {}     # '<record>:<frame>' -> the frame's pose (fpstage.pose_matrix's)
 # material -> its grade (fpcolour.py): {'lum': [brightness at its shares, the reference's]} for a material drawn grey,
 # {'rgb': [[a channel at its shares, the reference's], ...]} for any other
