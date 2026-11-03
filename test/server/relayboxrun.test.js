@@ -10,8 +10,8 @@ import { mkdtempSync, rmSync, readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { startRelay } from '../../infra/relay/relayRun.mjs';
-import { ownerOf } from '../../infra/relay/relayRooms.js';
+import { startRelay, getJson } from '../../infra/relay/relayRun.mjs';
+import { ownerOf, KEY_HEADER, HEALTH_PATH } from '../../infra/relay/relayRooms.js';
 import { mintToken } from '../../src/net/identityToken.js';
 import { hubOfSubject } from '../../src/net/hubShards.js';
 import { CHAT_WORLD_ROOM as HUB_BUS } from '../../src/net/wire.js';
@@ -99,6 +99,12 @@ test('RELAY-PROCS three workerd processes: a cell met across processes, the hub 
   const state = mkdtempSync(join(tmpdir(), 'rbx-'));
   const relay = await startRelay({ procs: PROCS, state, publicPort: PUBLIC, doorPort: DOOR, env: { IDENTITY_PUBLIC_KEY: pub } });
   try {
+    // The door answers a peer's key on its own port; the public port strips the key, so it never opens there.
+    const key = { [KEY_HEADER]: relay.key };
+    assert.equal((await getJson(DOOR + 1, HEALTH_PATH, key))?.body?.proc, 1);
+    assert.equal((await getJson(DOOR + 1, HEALTH_PATH))?.status, 404);
+    assert.equal((await getJson(PUBLIC + 1, HEALTH_PATH, key))?.status, 404);
+
     // A cell owned by process 2, entered through processes 0 and 1.
     let cell = null;
     for (let x = 0; !cell; x++) if (ownerOfName(`world:${x},7`) === 2) cell = `world:${x},7`;

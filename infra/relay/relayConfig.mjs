@@ -7,9 +7,9 @@
 //
 // It writes <out>/p<proc>/relay.js and <out>/p<proc>/relay.capnp. The config holds no secret: each
 // name in --env-file becomes a binding read from the process's environment, and only names are read.
-import { mkdirSync, readFileSync, writeFileSync, copyFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { dirname, join, resolve } from 'node:path';
+import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { isMain } from '../../tools/lib/isMain.mjs';
@@ -194,6 +194,44 @@ export async function bundleRelay(outfile) {
 /** The workerd binary that server/'s wrangler runs, for this machine. */
 export const workerdBin = () => fromServer('workerd').default;
 
+/** The file that says how many processes the rooms under a state directory are laid out for. */
+export const LAYOUT_FILE = 'layout.json';
+/** A room's stored file, by its id. */
+export const ROOM_FILE = /^([0-9a-f]{64})\.sqlite(-wal|-shm|-journal)?$/;
+
+/** The count the rooms under `state` are laid out for, or null. @param {string} state */
+export function readLayout(state) {
+  try {
+    return JSON.parse(readFileSync(join(state, LAYOUT_FILE), 'utf8'));
+  } catch {
+    return null;
+  }
+}
+
+/** @param {string} state @param {number} procs */
+export function writeLayout(state, procs) {
+  mkdirSync(state, { recursive: true });
+  writeFileSync(join(state, LAYOUT_FILE), `${JSON.stringify({ procs })}\n`);
+}
+
+/**
+ * Refuses a count the stored rooms are not laid out for: a room's owner is its id modulo the count,
+ * so a process started with another count would open rooms another process holds. A state with no
+ * rooms yet is laid out for `procs` now.
+ * @param {string} state @param {number} procs
+ */
+export function checkLayout(state, procs) {
+  const was = readLayout(state);
+  if (was) {
+    if (was.procs === procs) return;
+    throw new Error(`the rooms under ${state} are laid out for ${was.procs} processes, not ${procs}: stop the relay and run infra/relay/relayMigrate.mjs --to ${state} --procs ${procs}`);
+  }
+  const holds = (/** @type {string} */ dir) => readdirSync(dir, { recursive: true }).some((name) => ROOM_FILE.test(basename(String(name))));
+  if (existsSync(state) && readdirSync(state).some((name) => /^p\d+$/.test(name) && holds(join(state, name))))
+    throw new Error(`the rooms under ${state} say no count: run infra/relay/relayMigrate.mjs --to ${state} --procs ${procs}`);
+  writeLayout(state, procs);
+}
+
 /**
  * Process `proc`'s two files under `<out>/p<proc>/`, and its state directory made. `bundled` is a
  * bundle already built, copied instead of built again (a runner starting many at once).
@@ -201,6 +239,7 @@ export const workerdBin = () => fromServer('workerd').default;
  *   publicPort?: number, doorPort?: number, accounts?: string, bundled?: string }} o
  */
 export async function writeProc({ proc, procs, out, state, toml, envFile, secrets, publicPort, doorPort, accounts, bundled }) {
+  checkLayout(state, procs);
   const dir = join(out, `p${proc}`);
   const stateDir = resolve(state, `p${proc}`);
   mkdirSync(dir, { recursive: true });

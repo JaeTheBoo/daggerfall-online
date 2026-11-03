@@ -78,6 +78,7 @@ function remoteStub(peer, id, name, key) {
         body,
         signal: request.signal,
         redirect: 'manual',
+        duplex: 'half',
       });
       const failed = answer.headers.get(ERROR_HEADER);
       if (failed) throw roomError(failed, await answer.text());
@@ -114,12 +115,12 @@ export function crossRooms(ns, { self, procs, key, peerOf }) {
 }
 
 /**
- * The door's answer to a peer: the room this process owns, asked with the original request. A
- * request without the key is not found; one for a room another process owns says so, which only
- * happens while two processes were started with different counts.
- * @param {Request} request @param {any} ns @param {{ self: number, procs: number, key: string }} box
+ * The door's answer to a peer whose key the entry checked: the room this process owns, asked with
+ * the original request. One for a room another process owns says so, which only happens while two
+ * processes were started with different counts.
+ * @param {Request} request @param {any} ns @param {{ self: number, procs: number }} box
  */
-export async function roomDoor(request, ns, { self, procs, key }) {
+export async function roomDoor(request, ns, { self, procs }) {
   const hex = request.headers.get(ID_HEADER) ?? '';
   const target = request.headers.get(URL_HEADER) ?? '';
   const named = request.headers.get(NAME_HEADER);
@@ -136,7 +137,7 @@ export async function roomDoor(request, ns, { self, procs, key }) {
   for (const name of DOOR_HEADERS) headers.delete(name);
   const body = request.method === 'GET' || request.method === 'HEAD' ? null : request.body;
   try {
-    return await ns.get(id).fetch(new Request(target, { method: request.method, headers, body, redirect: 'manual' }));
+    return await ns.get(id).fetch(new Request(target, { method: request.method, headers, body, redirect: 'manual', duplex: 'half' }));
   } catch (e) {
     const err = /** @type {{ retryable?: boolean, overloaded?: boolean, message?: string }} */ (e ?? {});
     return errorAnswer(err.overloaded ? 'overloaded' : err.retryable ? 'retryable' : 'failed', String(err.message ?? e));
