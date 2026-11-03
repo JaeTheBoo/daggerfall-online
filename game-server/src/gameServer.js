@@ -139,4 +139,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const gs = await createGameServer({ port: Number(process.env.GS_PORT) || DEFAULT_PORT, host: process.env.GS_HOST || undefined, publicKey, ...local, workers, setup });
   const held = workers > 0 ? `${workers} room workers` : 'every room on one thread';
   console.log(`game server listening on ws://localhost:${gs.port}/play, ${held}${arena2 ? '' : ' - set ARENA2_PATH to build levels from the game files'}`);
+  // A stop closes the sockets and the workers and leaves as a process should, so what is owed on exit is written.
+  process.once('SIGTERM', () => {
+    gs.close().then(() => process.exit(0));
+  });
 }
