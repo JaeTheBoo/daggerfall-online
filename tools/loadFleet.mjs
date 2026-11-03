@@ -410,8 +410,9 @@ export class BotThread {
     bot.sessions = [presence, hub, region];
     bot.lastStep = Date.now();
     bot.nextLine = Date.now() + Math.random() * this.o['chat-every'] * 1000;
-    // a town's yards and board are asked only where there is a town
-    bot.clocks = accountClocks(bot, this.o).filter((c) => bot.mapId != null || c.name !== 'yards');
+    // a town's yards are read only by a player standing in its streets
+    const inTown = bot.kind === 'town' || bot.kind === 'crowd';
+    bot.clocks = accountClocks(bot, this.o).filter((c) => inTown || c.name !== 'yards');
   }
 
   /** The bot's own socket classes over the thread's: any socket a session opens, a retry or a halo, is known as its. */

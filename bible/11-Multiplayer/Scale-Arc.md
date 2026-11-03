@@ -112,8 +112,9 @@ Each relay room writes one Analytics Engine point a `METRICS_WINDOW_MS` (five mi
 (`server/src/relayScale.js` `RoomMetrics`). Each account request writes one to `daggerfall_accounts`
 (`server-account/src/metrics.js`): route, status, D1 statements, rows, wait and replica share. Nothing in either
 identifies a player. `tools/relayLoad.mjs` and `tools/d1Load.mjs` read them (the `relay-load` and `d1-load` workflows).
-`tools/loadHarness.mjs` runs a local bot fleet; `tools/foesFirstBench.mjs` and `tools/hubShardBench.mjs` bench the
-foes budget and the hub.
+`tools/loadHarness.mjs` runs a local bot fleet. `tools/loadFleet.mjs` ramps one to thousands of bots over worker
+threads, against a local stack or a running one, with bodies on the game server (Hosting.md, Load tests).
+`tools/foesFirstBench.mjs` and `tools/hubShardBench.mjs` bench the foes budget and the hub.
 
 ## Rules
 
