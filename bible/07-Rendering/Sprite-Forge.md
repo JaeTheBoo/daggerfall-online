@@ -35,8 +35,10 @@ and Ranger enemies wear, and TEXTURE.399, the City Watch.
 - **The archers' gear.** Daggerfall's archer is bare to the waist and the knee. The forge's (`archer`) wears a dark
   pointed helm, bracers, the belt and loincloth and the cuffed boots, and no cuirass, mail or pauldrons. The woman
   archer (`archer_f`) wears a green top open at the bust, teal panels at the hips front and back, dark plates over
-  her bare thighs, green boots, bracers and the same dark helm, her face in its shadow. Her top and boots share the
-  green colour class.
+  her bare thighs, green boots and bracers. Her pointed helm is grey steel with dark guards, and it closes round the
+  back of her head to the neck, her face in its shadow. Her top and boots share the green colour class. Her helm and
+  face share a class too, so the fit cannot tell them apart: the helm keeps to her head's centre, and the fit
+  moves the two together and sizes the helm about her head.
 - **The weapons.** A spec names its `weapon`, and `model.py` `build_weapon` builds it in the axe's frame, the grip at
   the origin. The fighters and the guard carry the double-bit war axe. The archers carry a long sword (`build_sword`):
   a blade 1.02 m from grip to point (`SWORD_TIP`), a cross guard, and a hilt long enough for two fists. Its blade is

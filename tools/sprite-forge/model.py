@@ -6,7 +6,8 @@ The guard ('guard') is the man in plate sleeves from shoulder to wrist, mail to 
 and brown leather boots. The archer ('archer') is the man bare to the waist and the knee: a dark helm, bracers, the
 belt and loincloth and the cuffed boots. The fighters and the guard carry a double-bit war axe, the archer a long
 sword (build_weapon); all but the guard a long bow too. The woman archer ('archer_f') wears a green top open at the
-bust, teal panels at the hips, dark plates over her bare thighs, green boots, bracers and the archer's dark helm.
+bust, teal panels at the hips, dark plates over her bare thighs, green boots, bracers and a grey pointed helm
+closed round the back of her head.
 
 `build_body` answers the rigid parts as (object, joint), the skinned parts (body.Skinned), and each hand's open and
 closed meshes. Weapons are built in their own frame: the grip at the origin, the haft (or the bow's riser) along +Z."""
@@ -76,6 +77,7 @@ COIF = 0.008
 MAIL_HIPS, MAIL_LEGS = 0.015, 0.024   # the mail hangs looser round the legs
 BRACER_PUSH = 0.007
 FACE_Z = 1.55   # the head's skin above this is the face's material, shadowed under the helm
+HOOD_Z, FACE_Y = 1.47, -0.055   # the woman archer's helm closes over her head behind FACE_Y, down to HOOD_Z
 # the heights at rest where the layers end: the cuirass's top and bottom, the coif's foot, the mail's waist and the
 # boot's cuff, each with a ring of overlap, and the bracer's band
 CUIRASS_Z, COIF_Z, MAIL_Z, CUFF_Z = (1.09, 1.475), 1.465, 1.105, (0.39, 0.40, 0.41)
@@ -169,17 +171,19 @@ def build_body(M, outfit='medium'):
     return parts, skins, hands
 
 
-def _pointed_helm(parts, metal):
-    """The classic fighter's helm: its dome drawn in toward the crown, with a nasal and cheek guards."""
+def _pointed_helm(parts, metal, guards=None):
+    """The classic fighter's helm: its dome drawn in toward the crown, with a nasal and cheek guards (of `guards`, if
+    given, else of the dome's metal)."""
+    guards = guards or metal
     _hang(parts, ellipsoid('helm', (0, -0.04, 1.645), (0.108, 0.13, 0.188), metal, z_cut=1.66,
                            subsurf=2, tilt_x=-14, squash=lambda v: Vector((v.x * (1 - 0.32 * max(v.z, 0) ** 2),
                                                                           v.y * (1 - 0.32 * max(v.z, 0) ** 2), v.z))),
           'head')
     _hang(parts, plate('nasal', [(-0.013, 1.71), (0.013, 1.71), (0.009, 1.625), (-0.009, 1.625)], 0.01,
-                       metal, 'XZ', (0, -0.165, 0)), 'head')
+                       guards, 'XZ', (0, -0.165, 0)), 'head')
     _mirror(lambda s, x: _hang(parts, plate(f'cheek_{s}', [(-0.108, 1.668), (-0.04, 1.668), (-0.045, 1.608),
                                                           (-0.078, 1.59), (-0.1, 1.615)], 0.008,
-                                            metal, 'YZ', (0.094 * x, 0, 0)), 'head'))
+                                            guards, 'YZ', (0.094 * x, 0, 0)), 'head'))
 
 
 LOIN = ((1.135, 0.085, 0.128), (0.99, 0.075, 0.122), (0.84, 0.07, 0.126), (0.69, 0.064, 0.134))   # (height, half, depth)
@@ -262,7 +266,9 @@ def _medium_f(M, body, parts, hands):
 def _archer_f(M, body, parts, hands):
     """The woman archer (see the module's note): bare-armed and bare-thighed, her face shadowed under the helm."""
     body.me.materials.append(M['face'])
-    face_materials(body.me, lambda c: 1 if c[2] > FACE_Z else 0)
+    body.me.materials.append(M['plate'])
+    # her helm closes round the back and sides of her head to the neck: there the head is the helm's dark metal
+    face_materials(body.me, lambda c: 2 if c[2] > HOOD_Z and c[1] > FACE_Y else 1 if c[2] > FACE_Z else 0)
     skins = [body]
     piece = np.array(anatomy.PIECES)[np.argmax(body.alpha, axis=1)]
     x, y, z = body.rest[:, 0], body.rest[:, 1], body.rest[:, 2]
@@ -284,7 +290,7 @@ def _archer_f(M, body, parts, hands):
         & ~band(BRACER[1] - 0.01, BRACER[1] - 0.01)
     body.cut(~under)
     _boots(M, parts, M['greenboot'])
-    _pointed_helm(parts, M['plate'])
+    _pointed_helm(parts, M['helmet'], M['plate'])
     _loincloth(parts, M['tights'], LOIN_F)
     return parts, skins, hands
 
