@@ -142,13 +142,16 @@ try {
       await frames(8);
       await shot(`${town.id}-gate`);
       console.log(`${town.name}: its gate photographed; the drawn ground in its opening ${seen.ground?.toFixed?.(2)} m off the region's`);
-      // a body walks through the gate on its road, and is held by the wall a run along from it
+      // a body walks through the gate on its road, and is held by the wall a run along from it - square on to the run's
+      // middle, its outside away from the town's middle (a wall round what is built meets the town's radius aslant)
       for (const [what, along, through] of [['the gate', 0, true], ['the wall', 2, false]]) {
         const run = await ev(inTown(`
           const g = at.town.features.find((f) => f.kind === 'gate'), wall = at.town.features.find((f) => f.kind === 'wall');
           const k0 = wall.pts.reduce((b, p, i) => (Math.hypot(p[0] - g.at[0], p[1] - g.at[1]) < Math.hypot(wall.pts[b][0] - g.at[0], wall.pts[b][1] - g.at[1]) ? i : b), 0);
-          const c = ${along} ? wall.pts[(k0 + ${along}) % wall.pts.length] : g.at, mid = [at.town.centre.x, at.town.centre.y];
-          const o = ${along} ? (() => { const v = [c[0] - mid[0], c[1] - mid[1]], l = Math.hypot(...v); return [v[0] / l, v[1] / l]; })() : g.dir;
+          const ka = wall.closed === false ? Math.min(k0 + ${along}, wall.pts.length - 2) : (k0 + ${along}) % wall.pts.length;   // an open run never wraps across its gap
+          const pa = wall.pts[ka], pb = wall.pts[(ka + 1) % wall.pts.length], mid = [at.town.centre.x, at.town.centre.y];
+          const c = ${along} ? [(pa[0] + pb[0]) / 2, (pa[1] + pb[1]) / 2] : g.at;
+          const o = ${along} ? (() => { const l = Math.hypot(pb[0] - pa[0], pb[1] - pa[1]), n = [(pb[1] - pa[1]) / l, -(pb[0] - pa[0]) / l], s = (c[0] - mid[0]) * n[0] + (c[1] - mid[1]) * n[1] < 0 ? -1 : 1; return [n[0] * s, n[1] * s]; })() : g.dir;
           const from = scene(c[0] + o[0] * 6 / P, c[1] + o[1] * 6 / P, 0.3), to = scene(c[0] - o[0] * 6 / P, c[1] - o[1] * 6 / P, 0.3);
           look(from, [to[0], from[1], to[2]]);
           return { c: scene(c[0], c[1]), n: [o[0], -o[1]] };`), tw);
