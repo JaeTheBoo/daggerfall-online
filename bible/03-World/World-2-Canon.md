@@ -180,8 +180,13 @@ district stands a second tavern. A drawing the validator refuses is not baked; t
 
 In the streamed world (`world/settle2/`, `scenes/settle2Host.js`) a baked town is a location on its pixel: an 8 x 8 grid
 of its own blocks (a port block family), each building a shell model (ids from 10,000,000, past the settlements' runs,
-one a shape) with a door, and an interior from a donor of its role's pool. Its wall, gates, yards, paths, retaining
-walls, stairs, wells, stalls, docks, bridges and platforms are models of the same lane (`settle2Features.js`), each a pure
+one a shape) with a door, and an interior from a donor of its role's pool.
+
+A shell's roof is a form of `SHELL_ROOFS`: flat, gable, hip, steep, spire, dome or an open court. Its style's look (`settle2Blocks.js` `STYLE_LOOK`) names the
+forms and roof pictures its houses wear, one each by the house's key, and a wall a quarter of them wear instead. A
+prefab's own roof wins: the temple's spire, the court house's court. A tavern and a temple wear their own walls.
+
+A town's wall, gates, yards, paths, retaining walls, stairs, wells, stalls, docks, bridges and platforms are models of the same lane (`settle2Features.js`), each a pure
 function of its shape. Its location index is -(42,000,000 + ordinal). It stands on the region's ground, nothing blended,
 its models laid from its plaza's plane. A place listed before it on its pixel keeps the pixel (the published settlements
 are listed before it: a pixel both claim stays the settlement's, whose homes players own), and a town stands only where

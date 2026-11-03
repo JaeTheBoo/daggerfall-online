@@ -264,3 +264,26 @@ test('WG2-TOWNS ARRIVAL: a town\'s grid is its whole pixel, so an arrival lands 
     }
   }
 });
+
+test('WG2-TOWNS EACH SHELL ITS OWN ROOF: a style\'s houses wear its forms and roof pictures by their keys, a temple of a spire its spire, a court house its court, a tavern its own wall; a hip has no gable wall, a spire stands over its ridge, a dome over its roof, a court opens in its middle (mutants: every house the same; the prefab\'s roof unread; a hip\'s gables kept; the court roofed over)', async () => {
+  const { shellLook, STYLE_LOOK } = Bk, { SHELL_ROOFS: R, shellModelId: id, shellModel: model } = await import('../../../src/world/settle2/settle2Shell.js');
+  const house = (key, style) => shellLook(style, { role: 'house', prefab: 'house-small' }, key);
+  for (const [style, look] of Object.entries(STYLE_LOOK)) {
+    const looks = Array.from({ length: 80 }, (_, key) => house(key * 977 + 3, style));
+    assert.equal(new Set(looks.map((one) => one.roof)).size, new Set(look.forms).size, `${style}: every form it lists, by its houses' keys`);
+    assert.equal(new Set(looks.map((one) => one.roofRec)).size, new Set(look.roofs).size, `${style}: every roof picture it lists`);
+    if (look.alt !== look.wall) assert.ok(looks.some((one) => one.wall === look.alt) && looks.filter((one) => one.wall === look.wall).length > 40, `${style}: its other wall on a few`);
+  }
+  assert.equal(shellLook('altmer', { role: 'temple', prefab: 'temple' }, 5).roof, R.spire);
+  assert.equal(shellLook('redguard', { role: 'house', prefab: 'courtyard-house' }, 5).roof, R.court);
+  assert.equal(shellLook('nord', { role: 'tavern', prefab: 'tavern' }, 5).wall, 2);
+  const shape = { w: 14, d: 16, storeys: 2, wall: 0, roofRec: 2, foot: 0, stilts: false }, H = 2 * SHELL_STOREY_M;
+  const faces = (roof) => { const m = model(id({ ...shape, roof })), out = []; for (let i = 0; i < m.positions.length; i += 3) out.push({ x: m.positions[i], y: m.positions[i + 1], z: m.positions[i + 2], nx: m.normals[i], ny: m.normals[i + 1], nz: m.normals[i + 2] }); return out; };
+  const endWall = (all) => all.filter((v) => v.y > H + 0.05 && Math.abs(v.ny) < 1e-6 && Math.abs(Math.abs(v.nx) - 1) < 1e-6).length;
+  assert.ok(endWall(faces(R.gable)) > 0 && endWall(faces(R.hip)) === 0, 'a gable\'s end walls over its eaves, a hip\'s none');
+  assert.ok(Math.max(...faces(R.spire).map((v) => v.y)) > Math.max(...faces(R.hip).map((v) => v.y)) + 5, 'a spire stands over its ridge');
+  assert.ok(Math.max(...faces(R.dome).map((v) => v.y)) > H + 1.5 && Math.max(...faces(R.flat).map((v) => v.y)) < H + 0.6, 'a dome over its flat roof');
+  const court = faces(R.court), roofed = court.filter((v) => Math.abs(v.y - H) < 1e-6 && v.ny === 1 && Math.abs(v.x) < 1 && Math.abs(v.z - 8) < 1);
+  assert.equal(roofed.length, 0, 'no roof over its court');
+  assert.ok(court.some((v) => Math.abs(v.x) <= 3.5 + 1e-6 && Math.abs(v.z - 8) <= 3.5 + 1e-6 && v.ny === 0 && v.y > 0.5), 'the court\'s own walls');
+});

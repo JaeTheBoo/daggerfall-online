@@ -294,8 +294,15 @@ after their pixel, with that pixel's tile array, tilemap, ecotone and snow (`set
 wears the climate, the land's dress, the season and a ground mod as the land round the town does. A pad on its pixel's
 water keeps its paving, a quay's. The collider files the yards as the pads' floor.
 
-`buildingPiece` stands a building with the Imperial City fabric's mesher (`buildPlot`) in its style's walls,
-roof and pitch, its door the fabric's door model turned to its street. `buildingInterior` is its rooms
+A street's band reaches past a bend no further than the stretch it meets, so it ends on its pad. A link between pads of one level is paved a street's lift
+over them; between two decks it is planks on posts.
+
+`buildingPiece` stands a building with the Imperial City fabric's mesher (`buildPlot`), its door the fabric's door
+model turned to its street.
+
+A building's look is its own within its style's (`buildingLook`, drawn from its key): its wall and roof
+from the style's palette (its own on 60 of a hundred, `LOOK_OWN`), its pitch between the style's bounds, a hipped roof
+on the style's share, and on an upper storey a ledge and a balcony or two. The look moves no plan, key or door. `buildingInterior` is its rooms
 (`fabricBuildingInterior`, cached under its place, key, kind and footprint: `interiorCacheKey`). `buildingRecord` is what its
 door hands the game. Model ids run from `SETTLEMENT_MODEL_BASE` (7,600,000), 4,096 a run. Every settlement standing takes
 a run from a free list of `SETTLEMENT_SLOTS` (512) (`takeSlot`), and gives it back when taken down (`releaseSlot`). The

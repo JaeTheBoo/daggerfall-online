@@ -272,8 +272,8 @@
   {
     "name": "RMBC2-valenwood-cut",
     "file": "src/world/settlement/settlementStyles.js",
-    "old": "  Valenwood: style({ look: 'Valenwood', ground: 'mossStone', wall: 'facadeTimber', roofArt: 'roof', pitch: 40, storeys: [1, 1], roof: 'gable', frontage: [7, 10], depth: [7, 9], gap: 3, street: 3, lane: 2, back: 2, deck: 4, terrace: 2, temple: 'Zenithar' }),",
-    "new": "  Valenwood: style({ look: 'Valenwood', ground: 'mossStone', wall: 'facadeTimber', roofArt: 'roof', pitch: 40, storeys: [1, 1], roof: 'gable', frontage: [7, 10], depth: [7, 9], gap: 3, street: 3, lane: 2, back: 2, deck: 0, terrace: 2, temple: 'Zenithar' }),",
+    "old": "  Valenwood: style({ look: 'Valenwood', ground: 'mossStone', wall: 'facadeTimber', roofArt: 'roof', pitch: 40, storeys: [1, 1], roof: 'gable', frontage: [7, 10], depth: [7, 9], gap: 3, street: 3, lane: 2, back: 2, deck: 4, terrace: 2, temple: 'Zenithar', walls: ['bark', 'facadeTimber'], roofs: ['leaves'], pitches: [36, 46], hips: 0.3 }),",
+    "new": "  Valenwood: style({ look: 'Valenwood', ground: 'mossStone', wall: 'facadeTimber', roofArt: 'roof', pitch: 40, storeys: [1, 1], roof: 'gable', frontage: [7, 10], depth: [7, 9], gap: 3, street: 3, lane: 2, back: 2, deck: 0, terrace: 2, temple: 'Zenithar', walls: ['bark', 'facadeTimber'], roofs: ['leaves'], pitches: [36, 46], hips: 0.3 }),",
     "tests": [
       "test/world/settlement/rmbc2_gen.test.js"
     ]
@@ -281,8 +281,8 @@
   {
     "name": "RMBC2-elsweyr-dropped",
     "file": "src/world/settlement/settlementStyles.js",
-    "old": "  Elsweyr: style({ look: 'Elsweyr', ground: 'sandstone', wall: 'facadeOchre', roofArt: 'terracotta', pitch: 0, storeys: [1, 2], roof: 'flat', frontage: [8, 12], depth: [9, 12], gap: 1, street: 4.5, lane: 2.5, back: 2, deck: 0, terrace: 3, temple: 'Akatosh' }),",
-    "new": "  ElsweyrGone: style({ look: 'Elsweyr', ground: 'sandstone', wall: 'facadeOchre', roofArt: 'terracotta', pitch: 0, storeys: [1, 2], roof: 'flat', frontage: [8, 12], depth: [9, 12], gap: 1, street: 4.5, lane: 2.5, back: 2, deck: 0, terrace: 3, temple: 'Akatosh' }),",
+    "old": "  Elsweyr: style({ look: 'Elsweyr', ground: 'sandstone', wall: 'facadeOchre', roofArt: 'terracotta', pitch: 0, storeys: [1, 2], roof: 'flat', frontage: [8, 12], depth: [9, 12], gap: 1, street: 4.5, lane: 2.5, back: 2, deck: 0, terrace: 3, temple: 'Akatosh', walls: ['facadeWhite', 'sandstone'], roofs: ['terracotta'], pitches: [0, 0], hips: 0 }),",
+    "new": "  ElsweyrGone: style({ look: 'Elsweyr', ground: 'sandstone', wall: 'facadeOchre', roofArt: 'terracotta', pitch: 0, storeys: [1, 2], roof: 'flat', frontage: [8, 12], depth: [9, 12], gap: 1, street: 4.5, lane: 2.5, back: 2, deck: 0, terrace: 3, temple: 'Akatosh', walls: ['facadeWhite', 'sandstone'], roofs: ['terracotta'], pitches: [0, 0], hips: 0 }),",
     "tests": [
       "test/world/settlement/rmbc2_gen.test.js"
     ]

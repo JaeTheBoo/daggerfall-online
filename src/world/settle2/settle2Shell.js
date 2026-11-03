@@ -23,12 +23,16 @@ export const SHELL_WALLS = Object.freeze([112, 164, 158, 161]);
 export const SHELL_ROOF = 169;
 const BAY_M = 1.6;
 
+/** A roof's forms: flat behind a parapet, a gable, a hip, a steep gable, a hip under a spire, a flat roof under a dome,
+ *  and a flat roof round an open court. */
+export const SHELL_ROOFS = Object.freeze({ flat: 0, gable: 1, hip: 2, steep: 3, spire: 4, dome: 5, court: 6 });
 /** @typedef {{ w: number, d: number, storeys: number, roof: number, wall: number, roofRec: number, foot: number, stilts: boolean }} ShellShape */
 
 const steps = (m, max) => Math.max(0, Math.min(max, Math.round(m / SHELL_STEP_M)));
-/** A shape's model id. Widths and depths keep half metres (1 to 63.5), a footing half metres up (0 to 15.5). @param {ShellShape} s */
+/** A shape's model id. Widths and depths keep half metres (0.5 to 31.5: the largest prefab is 24 m), its roof a form of
+ *  SHELL_ROOFS, a footing half metres up (0 to 15.5). @param {ShellShape} s */
 export function shellModelId(s) {
-  const code = Math.max(1, steps(s.w, 127)) | (Math.max(1, steps(s.d, 127)) << 7) | ((s.storeys & 7) << 14) | ((s.roof & 1) << 17)
+  const code = Math.max(1, steps(s.w, 63)) | (Math.max(1, steps(s.d, 63)) << 6) | ((s.storeys & 7) << 12) | ((s.roof & 7) << 15)
     | ((s.wall & 3) << 18) | ((s.roofRec & 3) << 20) | (Math.min(31, Math.ceil(s.foot / SHELL_STEP_M - 1e-9)) << 22) | ((s.stilts ? 1 : 0) << 27);
   return SETTLE2_SHELL_MODEL + code;
 }
@@ -38,7 +42,7 @@ export const isShellId = (id) => id >= SETTLE2_SHELL_MODEL && id < SETTLE2_SHELL
 export function shellShapeOf(id) {
   if (!isShellId(id)) return null;
   const c = id - SETTLE2_SHELL_MODEL, S = SHELL_STEP_M;
-  return { w: (c & 127) * S, d: ((c >> 7) & 127) * S, storeys: (c >> 14) & 7, roof: (c >> 17) & 1, wall: (c >> 18) & 3, roofRec: (c >> 20) & 3, foot: ((c >> 22) & 31) * S, stilts: !!((c >> 27) & 1) };
+  return { w: (c & 63) * S, d: ((c >> 6) & 63) * S, storeys: (c >> 12) & 7, roof: (c >> 15) & 7, wall: (c >> 18) & 3, roofRec: (c >> 20) & 3, foot: ((c >> 22) & 31) * S, stilts: !!((c >> 27) & 1) };
 }
 
 /** A wall's quads, bay by bay: from corner a to corner b (x, z), its outward normal n - its footing from `base` to the
@@ -69,27 +73,68 @@ export function shellModel(id) {
   if (!s) return null;
   const mb = new MeshBuilder(), set = SHELL_WALLS[s.wall], hw = s.w / 2, d = s.d, H = Math.max(1, s.storeys) * SHELL_STOREY_M;
   const base = s.stilts ? 0 : -s.foot, roofTex = [SHELL_ROOF, s.roofRec], C = [[-hw, 0], [hw, 0], [hw, d], [-hw, d]];
-  const top = s.roof ? H : H + 0.5;
+  const FORMS = SHELL_ROOFS, flatTop = s.roof === FORMS.flat || s.roof === FORMS.dome || s.roof === FORMS.court, top = flatTop ? H + 0.5 : H;
   // the walls: the front (its door's bay plain), the right side, the back, the left side, each seen from outside
   wall(mb, set, C[1], C[0], [0, 0, -1], base, top, true);
   wall(mb, set, C[2], C[1], [1, 0, 0], base, top, false);
   wall(mb, set, C[3], C[2], [0, 0, 1], base, top, false);
   wall(mb, set, C[0], C[3], [-1, 0, 0], base, top, false);
-  if (s.roof) {
-    const ov = 0.4, rise = Math.min(4, d * 0.35), ridge = H + rise, x0 = -hw - ov, x1 = hw + ov, k = ov * (rise / (d / 2));
-    const slope = Math.sqrt((d / 2 + ov) * (d / 2 + ov) + (rise + k) * (rise + k)) / SHELL_STOREY_M, nf = norm([0, d / 2, -rise]), nb = norm([0, d / 2, rise]);
-    mb.quad(roofTex, [x1, H - k, -ov], [x0, H - k, -ov], [x0, ridge, d / 2], [x1, ridge, d / 2], nf, [[0, 0], [s.w / 3.2, 0], [s.w / 3.2, -slope], [0, -slope]]);
-    mb.quad(roofTex, [x0, H - k, d + ov], [x1, H - k, d + ov], [x1, ridge, d / 2], [x0, ridge, d / 2], nb, [[0, 0], [s.w / 3.2, 0], [s.w / 3.2, -slope], [0, -slope]]);
-    for (const x of [-hw, hw]) mb.tri([set, 1], [x, H, 0], [x, H, d], [x, ridge, d / 2], [Math.sign(x), 0, 0], [0, -rise / SHELL_STOREY_M], [d / BAY_M, -rise / SHELL_STOREY_M], [d / BAY_M / 2, 0]);
-  } else {
+  if (!flatTop) pitched(mb, s, set, roofTex, H);
+  else if (s.roof === FORMS.court) courtRoof(mb, s, set, roofTex, H, top);
+  else {
     mb.quad(roofTex, [-hw, H, 0], [hw, H, 0], [hw, H, d], [-hw, H, d], [0, 1, 0], [[0, 0], [s.w / 3.2, 0], [s.w / 3.2, -d / 3.2], [0, -d / 3.2]]);
-    // the parapet's inner faces, seen from the roof
-    const i = 0.01, y0 = H, y1 = top;
-    mb.quad([set, 1], [-hw, y0, i], [hw, y0, i], [hw, y1, i], [-hw, y1, i], [0, 0, 1], [[0, -0.16], [1, -0.16], [1, 0], [0, 0]]);
-    mb.quad([set, 1], [hw, y0, d - i], [-hw, y0, d - i], [-hw, y1, d - i], [hw, y1, d - i], [0, 0, -1], [[0, -0.16], [1, -0.16], [1, 0], [0, 0]]);
-    mb.quad([set, 1], [hw - i, y0, 0], [hw - i, y0, d], [hw - i, y1, d], [hw - i, y1, 0], [-1, 0, 0], [[0, -0.16], [1, -0.16], [1, 0], [0, 0]]);
-    mb.quad([set, 1], [-hw + i, y0, d], [-hw + i, y0, 0], [-hw + i, y1, 0], [-hw + i, y1, d], [1, 0, 0], [[0, -0.16], [1, -0.16], [1, 0], [0, 0]]);
+    parapet(mb, set, hw, 0, d, H, top);
+    if (s.roof === FORMS.dome) dome(mb, roofTex, [0, H, d / 2], Math.min(hw, d / 2) * 0.62);
   }
   return mb.build();
+}
+/** A pitched roof - a gable, a steep gable, a hip, a hip under a spire - its ridge along the front, its eaves out a hand. */
+function pitched(builder, shape, set, roofTex, eave) {
+  const FORMS = SHELL_ROOFS, halfW = shape.w / 2, depth = shape.d, over = 0.4, rise = shape.roof === FORMS.steep ? Math.min(6, depth * 0.6) : Math.min(4, depth * 0.35), ridge = eave + rise, kick = over * (rise / (depth / 2));
+  const x0 = -halfW - over, x1 = halfW + over, hip = shape.roof === FORMS.hip || shape.roof === FORMS.spire, inset = hip ? Math.min(depth / 2 + over, halfW + over) : 0, ridgeW = x0 + inset, ridgeE = x1 - inset;
+  const slope = Math.sqrt((depth / 2 + over) * (depth / 2 + over) + (rise + kick) * (rise + kick)) / SHELL_STOREY_M, nf = norm([0, depth / 2, -rise]), nb = norm([0, depth / 2, rise]);
+  builder.quad(roofTex, [x1, eave - kick, -over], [x0, eave - kick, -over], [ridgeW, ridge, depth / 2], [ridgeE, ridge, depth / 2], nf, [[0, 0], [shape.w / 3.2, 0], [shape.w / 3.2, -slope], [0, -slope]]);
+  builder.quad(roofTex, [x0, eave - kick, depth + over], [x1, eave - kick, depth + over], [ridgeE, ridge, depth / 2], [ridgeW, ridge, depth / 2], nb, [[0, 0], [shape.w / 3.2, 0], [shape.w / 3.2, -slope], [0, -slope]]);
+  if (hip) {   // its ends roofed, sloping as its sides do
+    for (const [x, radiusAt, sign] of /** @type {Array<[number, number, number]>} */ ([[x0, ridgeW, -1], [x1, ridgeE, 1]])) {
+      const n = norm([sign * rise, Math.abs(radiusAt - x), 0]);
+      if (sign < 0) builder.tri(roofTex, [x, eave - kick, -over], [x, eave - kick, depth + over], [radiusAt, ridge, depth / 2], n, [0, 0], [(depth + 2 * over) / 3.2, 0], [(depth / 2 + over) / 3.2, -slope]);
+      else builder.tri(roofTex, [x, eave - kick, depth + over], [x, eave - kick, -over], [radiusAt, ridge, depth / 2], n, [0, 0], [(depth + 2 * over) / 3.2, 0], [(depth / 2 + over) / 3.2, -slope]);
+    }
+  } else for (const x of [-halfW, halfW]) builder.tri([set, 1], [x, eave, 0], [x, eave, depth], [x, ridge, depth / 2], [Math.sign(x), 0, 0], [0, -rise / SHELL_STOREY_M], [depth / BAY_M, -rise / SHELL_STOREY_M], [depth / BAY_M / 2, 0]);
+  if (shape.roof === FORMS.spire) {   // a tall pyramid from the ridge'shape middle
+    const half = Math.max(1, Math.min(halfW, depth / 2) * 0.32), tip = ridge + Math.max(6, eave * 0.9), at = (x, z) => [x, ridge - 0.2, depth / 2 + z];
+    const base = [at(-half, -half), at(half, -half), at(half, half), at(-half, half)];
+    for (let i = 0; i < 4; i++) {
+      const a = base[i], b = base[(i + 1) % 4], out = norm([(a[0] + b[0]) / 2, half / 2, (a[2] + b[2]) / 2 - depth / 2]);
+      builder.tri(roofTex, b, a, [0, tip, depth / 2], out, [0, 0], [(2 * half) / 3.2, 0], [half / 3.2, -(tip - ridge) / 3.2]);
+    }
+  }
+}
+/** A parapet'shape inner faces round a flat roof'shape rectangle (x from -halfW to halfW, z from z0 to z1), seen from the roof. */
+function parapet(builder, set, halfW, z0, z1, y0, y1) {
+  const i = 0.01, uv = [[0, -0.16], [1, -0.16], [1, 0], [0, 0]];
+  builder.quad([set, 1], [-halfW, y0, z0 + i], [halfW, y0, z0 + i], [halfW, y1, z0 + i], [-halfW, y1, z0 + i], [0, 0, 1], uv);
+  builder.quad([set, 1], [halfW, y0, z1 - i], [-halfW, y0, z1 - i], [-halfW, y1, z1 - i], [halfW, y1, z1 - i], [0, 0, -1], uv);
+  builder.quad([set, 1], [halfW - i, y0, z0], [halfW - i, y0, z1], [halfW - i, y1, z1], [halfW - i, y1, z0], [-1, 0, 0], uv);
+  builder.quad([set, 1], [-halfW + i, y0, z1], [-halfW + i, y0, z0], [-halfW + i, y1, z0], [-halfW + i, y1, z1], [1, 0, 0], uv);
+}
+/** A low dome over a flat roof: rings of a stepped bowl, each narrower, the last a cap. */
+function dome(builder, tex, at, radius) {
+  const rings = 4;
+  for (let i = 0; i < rings; i++) {
+    const radiusAt = radius * Math.cos((i / rings) * (Math.PI / 2)), rise = (radius * 0.8) / rings;
+    builder.cylinderY(tex, [at[0], at[1] + i * rise, at[2]], radiusAt, rise, 12, 0.5, i === rings - 1);
+  }
+}
+/** A flat roof round an open court (a court house'shape 7 m, prefabs.json `courtyard`): the roof a ring, the court'shape walls
+ *  facing in, its parapets on both rims. */
+function courtRoof(builder, shape, set, roofTex, eave, top) {
+  const halfW = shape.w / 2, depth = shape.d, courtHalf = Math.min(7, shape.w - 4, depth - 4) / 2, midZ = depth / 2, rings = [[-halfW, 0, halfW, midZ - courtHalf], [-halfW, midZ + courtHalf, halfW, depth], [-halfW, midZ - courtHalf, -courtHalf, midZ + courtHalf], [courtHalf, midZ - courtHalf, halfW, midZ + courtHalf]];
+  for (const [westX, northZ, eastX, southZ] of rings) builder.quad(roofTex, [westX, eave, northZ], [eastX, eave, northZ], [eastX, eave, southZ], [westX, eave, southZ], [0, 1, 0], [[0, 0], [(eastX - westX) / 3.2, 0], [(eastX - westX) / 3.2, -(southZ - northZ) / 3.2], [0, -(southZ - northZ) / 3.2]]);
+  parapet(builder, set, halfW, 0, depth, eave, top);
+  // the court'shape own walls, floor to roof, seen from inside it
+  const inner = [[[courtHalf, midZ - courtHalf], [-courtHalf, midZ - courtHalf], [0, 0, 1]], [[-courtHalf, midZ + courtHalf], [courtHalf, midZ + courtHalf], [0, 0, -1]], [[-courtHalf, midZ - courtHalf], [-courtHalf, midZ + courtHalf], [1, 0, 0]], [[courtHalf, midZ + courtHalf], [courtHalf, midZ - courtHalf], [-1, 0, 0]]];
+  for (const [a, b, n] of inner) wall(builder, set, a, b, n, 0, top, false);
 }
 const norm = (v) => { const l = Math.sqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; };

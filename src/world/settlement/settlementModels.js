@@ -197,24 +197,43 @@ export function interiorPoolOf(type) {
   return d ? d.pool : type === T.Palace ? 'house4' : 'house1';
 }
 
+/** A BUILDING'S OWN LOOK within its style's, drawn from its key so it is the same on every machine and at every stand:
+ *  its wall and its roof's picture (the style's own the most often), its gable's pitch, whether its roof is hipped, and
+ *  on an upper storey a ledge and a balcony or two. The look alone: no plan, key or door moves.
+ *  @param {any} row its style (settlementStyles.js) @param {{ key: number, storeys?: number }} b */
+export function buildingLook(row, b) {
+  const roll = (/** @type {number} */ salt) => hash32(b.key >>> 0, salt) / 4294967296, pick = (/** @type {readonly string[]} */ list, /** @type {number} */ salt) => list[hash32(b.key >>> 0, salt) % list.length];
+  const upper = (b.storeys ?? 1) >= 2, [lo, hi] = row.pitches ?? [row.pitch, row.pitch];
+  return {
+    wall: row.walls?.length && roll(1) >= LOOK_OWN ? pick(row.walls, 2) : row.wall,
+    roof: row.roofs?.length && roll(3) >= LOOK_OWN ? pick(row.roofs, 4) : row.roofArt,
+    pitch: row.pitch <= 0 ? 0 : lo + (hi - lo) * roll(5),
+    hip: roll(6) < (row.hips ?? 0),
+    ledge: upper && roll(7) < 0.5,
+    balcony: upper && roll(8) < 0.3 ? (roll(9) < 0.4 ? 2 : 1) : 0,
+  };
+}
+/** The share of a style's buildings in its own wall and roof. */
+export const LOOK_OWN = 0.6;
+
 /**
  * A building's model, frame and door: its walls and roof in its style (buildPlot over its footprint, its front its street's),
  * at its floor; its door model and the door the game opens.
  * @param {import('./settlementContract.js').SettlementPlan} plan @param {import('./settlementContract.js').Building} b
- * @param {number} floor metres @param {string} style
+ * @param {number} floor metres @param {any} style its name, or the style itself
  */
 export function buildingPiece(plan, b, floor, style) {
-  const st = SETTLEMENT_STYLES[style] ?? SETTLEMENT_STYLES.IliacBay;
+  const st = (style && typeof style === 'object' ? style : SETTLEMENT_STYLES[style]) ?? SETTLEMENT_STYLES.IliacBay;   // a style's name, or the style itself
   const [cx, cn] = b.at, fp = /** @type {any} */ (b.footprint);
   const q = fp.map(([e, n]) => [e - cx, -(n - cn)]);   // buildPlot's frame: x east, z south, about its middle
   const h = (b.storeys ?? 1) * STOREY;
   const front = Math.hypot(fp[1][0] - fp[0][0], fp[1][1] - fp[0][1]), deep = Math.hypot(fp[3][0] - fp[0][0], fp[3][1] - fp[0][1]);
-  const flat = st.pitch <= 0;
+  const flat = st.pitch <= 0, look = buildingLook(st, b);
   const across = Math.min(front, deep), roof = flat ? 'flat' : front >= deep ? 'gableS' : 'gableT';
   const shop = b.type !== T.House1 && b.type !== T.House2 && b.type !== T.House3 && b.type !== T.House4;
   const plot = {
-    q, out: 1, sw: [4, 0, 0, 0], h, roof, ridge: flat ? h : h + (across / 2) * Math.tan((st.pitch * Math.PI) / 180), wall: st.wall,
-    ground: shop ? 'groundShop' : st.wall, roofTex: st.roofArt, ledge: false, balcony: 0, tower: false, key: b.key,
+    q, out: 1, sw: [4, 0, 0, 0], h, roof, hip: !flat && look.hip, ridge: flat ? h : h + (across / 2) * Math.tan((look.pitch * Math.PI) / 180), wall: look.wall,
+    ground: shop ? 'groundShop' : look.wall, roofTex: look.roof, ledge: look.ledge, balcony: look.balcony, tower: false, key: b.key,
   };
   const mb = new MeshBuilder();
   buildPlot(mb, plot);

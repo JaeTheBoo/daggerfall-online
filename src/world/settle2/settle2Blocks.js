@@ -7,7 +7,8 @@
 // footprint and storeys, a donor's people stood in it (world/interior/fabricInterior.js). Roads and the plaza paint the
 // ground; the town map's bytes are its buildings, and outside its footprint the walkers' grid is shut.
 import { settle2TownOf, settle2BlockName, settle2BlockOf, settle2BlockIndex, settle2BlockAt, settle2Base, sceneOf } from './settle2Towns.js';
-import { shellModelId } from './settle2Shell.js';
+import { shellModelId, SHELL_ROOFS } from './settle2Shell.js';
+import { PREFABS } from '../gen2/settle/settlementGen.js';
 import { settle2Features, installSettle2Models, featureShapeOf, FEATURE_M } from './settle2Features.js';
 import { FABRIC_DONORS, fabricDonorOf, fabricDoorModelId, installFabricDoors, automapByteOf } from '../imperialFabricBuildings.js';
 import { fabricInteriorGrid, fabricInteriorPlan, fabricInteriorRecord } from '../interior/fabricInterior.js';
@@ -24,11 +25,27 @@ import { atan2Exact } from '../gen2/exact.js';   // a gameplay field's angle: th
 
 const SALT = 0x5e72, B = BLOCK_M, PX = TERRAIN_SIZE, TILE = B / 16, AUTO = B / 64;
 /** Ground records: Daggerfall's stone, dirt and its farms' furrowed crop ground (the climate's own set). */
-/** Each style's look: [wall set (settle2Shell.js SHELL_WALLS), roof (0 flat, 1 gable), roof picture]. */
-const STYLE_LOOK = Object.freeze({
-  redguard: [0, 0, 2], khajiit: [0, 0, 2], dunmer: [0, 0, 1], nord: [0, 1, 3], breton: [1, 1, 3], imperial: [0, 1, 2],
-  altmer: [0, 1, 2], argonian: [1, 1, 0], bosmer: [1, 1, 0],
+/** Each style's look (styles.json `roof` read as forms): its wall set and the other a house may wear (settle2Shell.js
+ *  SHELL_WALLS), the roof forms its houses wear (SHELL_ROOFS, one by each house's key), and its roof pictures
+ *  (TEXTURE.169's records: thatch, moss, tile, shingle). */
+const FORM = SHELL_ROOFS;
+export const STYLE_LOOK = Object.freeze({
+  redguard: { wall: 0, alt: 0, forms: [FORM.flat], roofs: [2] }, khajiit: { wall: 0, alt: 0, forms: [FORM.flat], roofs: [2] },
+  dunmer: { wall: 0, alt: 0, forms: [FORM.dome, FORM.flat, FORM.dome], roofs: [1, 2] }, nord: { wall: 0, alt: 1, forms: [FORM.steep], roofs: [3, 1] },
+  breton: { wall: 1, alt: 0, forms: [FORM.gable, FORM.gable, FORM.hip], roofs: [3, 2] }, imperial: { wall: 0, alt: 1, forms: [FORM.gable, FORM.hip], roofs: [2, 3] },
+  altmer: { wall: 0, alt: 0, forms: [FORM.hip, FORM.hip, FORM.gable], roofs: [2] }, argonian: { wall: 1, alt: 1, forms: [FORM.steep], roofs: [0, 1] },
+  bosmer: { wall: 1, alt: 1, forms: [FORM.gable, FORM.steep], roofs: [0, 1] },
 });
+/** The share of a style's houses in its other wall. */
+export const ALT_WALL_SHARE = 0.25;
+/** A building's shell look: its wall (a tavern's and a temple's their own), its roof form (a prefab's own spire or court,
+ *  else one of its style's by its key) and its roof picture by its key - the look alone, no record moved. */
+export function shellLook(style, b, key) {
+  const look = STYLE_LOOK[style] ?? STYLE_LOOK.imperial, prefab = PREFABS.find((one) => one.id === b.prefab), pick = (/** @type {number[]} */ list, salt) => list[hash32(key, salt) % list.length];
+  const wall = b.role === 'tavern' ? 2 : b.role === 'temple' ? 3 : hash32(key, 1) % 1000 < ALT_WALL_SHARE * 1000 ? look.alt : look.wall;
+  const roof = prefab?.source?.roof === 'spire' ? FORM.spire : prefab?.source?.courtyard ? FORM.court : pick(look.forms, 2);
+  return { wall, roof, roofRec: pick(look.roofs, 3) };
+}
 /** The interiors' pools by role (FABRIC_DONORS'): a home's by its floor, as the fabric's (m2 under its roof). */
 const ROLE_POOL = Object.freeze({ tavern: 'tavern', shop: 'general', store: 'general', temple: 'temple', smith: 'weaponsmith', bank: 'bank', guild: 'fighters', barracks: 'house1' });
 const HOMES = Object.freeze([[80, 'house3'], [150, 'house2'], [240, 'house1'], [Infinity, 'house4']]);
@@ -72,9 +89,9 @@ function footOf(b, groundAt, px, py) {
 export function settle2Record(at, b) {
   const { town, px, py } = at, [bx, by, rec] = b.slot, [w, d] = b.footprint, area = w * d;
   const key = hash32(SALT, town.ordinal, bx, by, rec), pool = settle2PoolOf(b.role, area), donor = fabricDonorOf(pool, key, area);
-  const look = STYLE_LOOK[town.style] ?? STYLE_LOOK.imperial, wall = b.role === 'tavern' ? 2 : b.role === 'temple' ? 3 : look[0];
+  const look = shellLook(town.style, b, key);
   const stilts = b.ground?.kind === 'stilts', foot = stilts ? 0 : footOf(b, (x, y) => at.region.heightAt(x, y), px, py);   // a stilt house's legs its platform's
-  const shell = shellModelId({ w, d, storeys: Math.max(1, b.storeys | 0), roof: look[1], wall, roofRec: look[2], foot, stilts });
+  const shell = shellModelId({ w, d, storeys: Math.max(1, b.storeys | 0), roof: look.roof, wall: look.wall, roofRec: look.roofRec, foot, stilts });
   const door = b.doors[0] ?? { x: b.at.x + (b.at.dir[0] * d) / 2 / PX, y: b.at.y + (b.at.dir[1] * d) / 2 / PX, z: b.at.z, dir: b.at.dir };
   const factionId = b.role === 'temple' ? FABRIC_DONORS[donor].faction : b.role === 'guild' ? GUILD_FACTION_IDS.FightersGuild : 0;
   return Object.freeze({

@@ -578,5 +578,50 @@
     ],
     "equivalent": true,
     "why": "No shipped way in crosses its wall's or a yard's line off its gate, which the gate's clearance covers; kept for a way that bends across a wall, where a marker would stand on its top."
+  },
+  {
+    "name": "WG2TOWNS-look-one-form",
+    "file": "src/world/settle2/settle2Blocks.js",
+    "old": "  const roof = prefab?.source?.roof === 'spire' ? FORM.spire : prefab?.source?.courtyard ? FORM.court : pick(look.forms, 2);",
+    "new": "  const roof = prefab?.source?.roof === 'spire' ? FORM.spire : prefab?.source?.courtyard ? FORM.court : look.forms[0];",
+    "tests": [
+      "test/world/settle2/wg2towns.test.js"
+    ]
+  },
+  {
+    "name": "WG2TOWNS-look-prefab-unread",
+    "file": "src/world/settle2/settle2Blocks.js",
+    "old": "  const roof = prefab?.source?.roof === 'spire' ? FORM.spire : prefab?.source?.courtyard ? FORM.court : pick(look.forms, 2);",
+    "new": "  const roof = pick(look.forms, 2) + 0 * (prefab ? 1 : 0);",
+    "tests": [
+      "test/world/settle2/wg2towns.test.js"
+    ]
+  },
+  {
+    "name": "WG2TOWNS-look-one-picture",
+    "file": "src/world/settle2/settle2Blocks.js",
+    "old": "  return { wall, roof, roofRec: pick(look.roofs, 3) };",
+    "new": "  return { wall, roof, roofRec: look.roofs[0] };",
+    "tests": [
+      "test/world/settle2/wg2towns.test.js"
+    ]
+  },
+  {
+    "name": "WG2TOWNS-hip-gables-kept",
+    "file": "src/world/settle2/settle2Shell.js",
+    "old": "  } else for (const x of [-halfW, halfW]) builder.tri([set, 1],",
+    "new": "  } if (true) for (const x of [-halfW, halfW]) builder.tri([set, 1],",
+    "tests": [
+      "test/world/settle2/wg2towns.test.js"
+    ]
+  },
+  {
+    "name": "WG2TOWNS-court-roofed",
+    "file": "src/world/settle2/settle2Shell.js",
+    "old": "  else if (s.roof === FORMS.court) courtRoof(mb, s, set, roofTex, H, top);",
+    "new": "  else if (s.roof === FORMS.court && false) courtRoof(mb, s, set, roofTex, H, top);",
+    "tests": [
+      "test/world/settle2/wg2towns.test.js"
+    ]
   }
 ]

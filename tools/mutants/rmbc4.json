@@ -1497,5 +1497,41 @@
     "tests": [
       "test/world/settlement/rmbc4_stand.test.js"
     ]
+  },
+  {
+    "name": "RMBC4-look-one-wall",
+    "file": "src/world/settlement/settlementModels.js",
+    "old": "    wall: row.walls?.length && roll(1) >= LOOK_OWN ? pick(row.walls, 2) : row.wall,",
+    "new": "    wall: row.wall,",
+    "tests": [
+      "test/world/settlement/rmbc4_stand.test.js"
+    ]
+  },
+  {
+    "name": "RMBC4-look-one-pitch",
+    "file": "src/world/settlement/settlementModels.js",
+    "old": "    pitch: row.pitch <= 0 ? 0 : lo + (hi - lo) * roll(5),",
+    "new": "    pitch: row.pitch + 0 * (lo + hi),",
+    "tests": [
+      "test/world/settlement/rmbc4_stand.test.js"
+    ]
+  },
+  {
+    "name": "RMBC4-look-no-hip",
+    "file": "src/world/settlement/settlementModels.js",
+    "old": "    hip: roll(6) < (row.hips ?? 0),",
+    "new": "    hip: false,",
+    "tests": [
+      "test/world/settlement/rmbc4_stand.test.js"
+    ]
+  },
+  {
+    "name": "RMBC4-hip-gables-kept",
+    "file": "src/world/imperialFabricModels.js",
+    "old": "  if (!p.hip) {\n    for (const [a, b] of [g0, g1]) gable(",
+    "new": "  if (true) {\n    for (const [a, b] of [g0, g1]) gable(",
+    "tests": [
+      "test/world/settlement/rmbc4_stand.test.js"
+    ]
   }
 ]

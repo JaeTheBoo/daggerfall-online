@@ -6,7 +6,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { yardMesh, YARD_LIFT, STREET_LIFT, earClip, groundModel, buildingPiece, buildingInterior, buildingRecord, interiorPoolOf, groundModelId, buildingModelId, featuresModelId, isSettlementModelId, SETTLEMENT_MODEL_BASE, WALL_DROP, FLIGHT_STEP, interiorCacheKey } from '../../../src/world/settlement/settlementModels.js';
+import { yardMesh, YARD_LIFT, STREET_LIFT, earClip, groundModel, buildingLook, buildingPiece, buildingInterior, buildingRecord, interiorPoolOf, groundModelId, buildingModelId, featuresModelId, isSettlementModelId, SETTLEMENT_MODEL_BASE, WALL_DROP, FLIGHT_STEP, interiorCacheKey } from '../../../src/world/settlement/settlementModels.js';
 import { standSettlement, createSettlementHost, slotsFree } from '../../../src/scenes/settlementHost.js';
 import { layoutSettlement } from '../../../src/world/settlement/settlementLayout.js';
 import { dressSettlement } from '../../../src/world/settlement/settlementGen.js';
@@ -20,6 +20,8 @@ import { IMPERIAL_DOOR_MODEL } from '../../../src/world/imperialFabricBuildings.
 import { art, CAPITAL_ART } from '../../../src/world/capitalShapes.js';
 import { customModelFor } from '../../../src/world/customModels.js';
 import { SYNTHETIC } from '../../../tools/settlementProbe.mjs';
+import { SETTLEMENT_STYLES } from '../../../src/world/settlement/settlementStyles.js';
+import { STOREY } from '../../../src/world/imperialFabric.js';
 import { standTownGrowth, townGrowthJob } from '../../../src/world/settlement/townGrowth.js';
 import { generateSettlement } from '../../../src/world/settlement/settlementGen.js';
 import { MAX_TERRAIN_HEIGHT, STREAMING_TERRAIN_SCALE } from '../../../src/world/terrain/terrainSampler.js';
@@ -377,6 +379,26 @@ test('RMBC4 a plan that throws as it stands is let go whole: its slot back, its 
     assert.equal(host.count(), 0);
     assert.equal(said.filter((t) => /no hold/.test(t)).length, 1, 'said once, never asked again');
   } finally { console.warn = warn; }
+});
+
+test('RMBC4 EACH BUILDING ITS OWN LOOK: a style\'s buildings wear its walls and roofs, its own the most often, its pitches between its bounds, some hipped, some with ledges and balconies - each the same at every stand, and a hip\'s ends roofed, never gabled (mutants: one wall for all; the pitch the style\'s alone; a hip\'s gables kept)', () => {
+  const looks = (st) => Array.from({ length: 60 }, (_, i) => buildingLook(st, { key: i * 7919 + 13, storeys: 1 + (i % 3) }));
+  for (const [name, st] of Object.entries(SETTLEMENT_STYLES)) {
+    const all = looks(st), own = all.filter((one) => one.wall === st.wall).length;
+    assert.ok(new Set(all.map((one) => one.wall)).size > 1, `${name}: more than one wall`);
+    assert.ok(own > all.length / 2 && own < all.length, `${name}: its own wall the most often, not always (${own} of ${all.length})`);
+    assert.ok(all.every((one) => [st.wall, ...st.walls].includes(one.wall) && [st.roofArt, ...st.roofs].includes(one.roof)), `${name}: its palette alone`);
+    if (st.pitch > 0) assert.ok(new Set(all.map((one) => Math.round(one.pitch))).size > 4 && all.every((one) => one.pitch >= st.pitches[0] && one.pitch <= st.pitches[1]), `${name}: its pitches`);
+    assert.deepEqual(looks(st), all, `${name}: the same at every stand`);
+  }
+  assert.ok(looks(SETTLEMENT_STYLES.Sumurset).filter((one) => one.hip).length > 30, 'the Summerset Isles\' roofs hipped');
+  assert.ok(looks(SETTLEMENT_STYLES.IliacBay).some((one) => one.ledge) && looks(SETTLEMENT_STYLES.IliacBay).some((one) => one.balcony), 'ledges and balconies on upper storeys');
+  // a hip's roof: no wall rises over its eaves; a gable's two walls do
+  const box = [[10, 0], [30, 0], [30, 12], [10, 12]], plan = { pads: [], links: [] };
+  const piece = (hip) => { const st = { ...SETTLEMENT_STYLES.IliacBay, hips: hip ? 1 : 0, walls: [], roofs: [] }; return buildingPiece(plan, { key: 7, at: [20, 6], footprint: box, storeys: 1, type: T.House2, entrances: [{ at: [20, 0], facing: 180 }] }, 0, st); };
+  const overEave = (m) => { let n = 0; for (let i = 1; i < m.positions.length; i += 3) if (m.positions[i] > STOREY + 0.01 && Math.abs(m.normals[i]) < 0.01) n++; return n; };
+  assert.ok(overEave(piece(false).model) > 0, 'a gable\'s walls over its eaves');
+  assert.equal(overEave(piece(true).model), 0, 'a hip\'s none');
 });
 
 test('RMBC4 a stand that makes nothing gives its slot back: a grown town with no job yet stands nothing and holds no slot (mutant: the slot kept)', () => {
