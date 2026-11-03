@@ -76,11 +76,12 @@ Barbarian, Warrior and Knight enemies wear. So is TEXTURE.399, the City Watch.
 - **Fitting the colour.** `tools/sprite-forge/colour.py` tints each material until its pixels' mean colour is the
   record's over the same pixels (`specs/488-colour.json`, `materials.py` `tint`). Then it grades: skin, boots and
   cloth have a colour class of their own in the record, so each channel of their own pixels is mapped onto the
-  class's, share for share. The other materials map their brightness onto the record's under them. The silver and
+  class's, share for share. Where two materials share a class (the guard's brown boots read as skin), each maps onto
+  the record's pixels under it. The other materials map their brightness onto the record's under them. The silver and
   the blade keep their render: they flash toward the light, and their few pixels sit over the record's darker parts
   wherever the outlines differ. The renderer applies the grade (`forge.py` `grade_frame`) through the fitter's exact
-  material map (`specs/488-grade.json`). `--light` can fit the lights too (`stage.py` `LIGHT`); the forge keeps
-  its default lights.
+  material map (`specs/488-grade.json`). `--light` can fit the lights too (`stage.py` `LIGHT`); the forge keeps its
+  default lights.
 - **The stage.** `tools/sprite-forge/stage.py` uses an orthographic camera at 62 pixels a metre, looking 8 degrees
   down. The lights ride the camera, so every view is lit from the viewer's upper left. Cycles takes one sample point a
   pixel, so edges stay hard, and alpha is cut at one half.

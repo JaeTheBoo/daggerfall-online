@@ -234,13 +234,24 @@ def main():
         with open(tint_path, 'w') as fh:
             fh.write(json.dumps(dict(sorted(tints.items())), indent=1) + '\n')
     # the grade. Skin, boots and cloth have a class of their own in the reference: each channel of their own pixels is
-    # mapped onto the reference's class pixels', share for share, no lining-up needed. The other materials map their
-    # brightness onto the reference's under them; the silver and the blade keep their render.
+    # mapped onto the reference's class pixels', share for share, no lining-up needed. Where two materials shown share
+    # a class (the guard's brown boots read as skin), each maps its channels onto the reference's pixels under it. The
+    # other materials map their brightness onto the reference's under them; the silver and the blade keep their render.
     ids, ours, theirs = gather(fighter, cloud, frames, spec, ref, names, tmp)
     own = own_pixels(fighter, cloud, frames, spec, names, tmp)
+    shown = [n for n in names if n in AGREES and own.get(n) is not None and len(own[n]) >= 40]
+    shared = {AGREES[n] for n in shown if sum(AGREES[o] == AGREES[n] for o in shown) > 1}
     grade = {}
     for k, n in enumerate(names):
         if n in UNTINTED:
+            continue
+        if n in AGREES and AGREES[n] in shared:
+            m = ids == k + 1
+            if m.sum() < 40:
+                continue
+            mine, under = srgb(ours[m]), srgb(theirs[m])
+            grade[n] = {'rgb': [[np.percentile(mine[:, c], GRADE_AT).round(1).tolist(),
+                                 np.percentile(under[:, c], GRADE_AT).round(1).tolist()] for c in range(3)]}
             continue
         if n in AGREES:
             mine = own.get(n)
