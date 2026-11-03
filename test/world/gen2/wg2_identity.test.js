@@ -93,10 +93,11 @@ test('WG2 IDENTITY: the shipped bakes are remade from the ledger\'s books to the
   const from = bakeBytes(spec, null, false, moved).books.get('set-hist-shallows');
   assert.ok(Object.values(from.byKey).every((b) => Number(String(b.id).split('/b')[1]) >= 1000), 'its ids follow the ledger it is given');
   // a book that has minted a building keeps it: the same town minted from it gives every building its id again
-  const S = regionSampler(decodeBake(bytesOf('blackmarsh-test'))), hist = TEST_SETTLEMENTS.find((t) => t.id === 'set-hist-shallows');
-  const town = generateBakedTown(S, hist), fresh = mintIds(town.id, settlementMapId(hist.ordinal), town.buildings);
+  const S = regionSampler(decodeBake(bytesOf('blackmarsh-test')), { bare: true }), hist = TEST_SETTLEMENTS.find((t) => t.id === 'set-hist-shallows');
+  const town = generateBakedTown(S, hist), shipped = decodeBake(bytesOf('blackmarsh-test')).header.towns.find((t) => t.id === hist.id);
   const kept = mintIds(town.id, settlementMapId(hist.ordinal), town.buildings, { ...ledger[hist.id].book, next: ledger[hist.id].book.next + 100 });
-  assert.deepEqual(kept.buildings.map((b) => b.id), fresh.buildings.map((b) => b.id), 'its book, not a fresh count, gives the ids');
+  assert.deepEqual(kept.buildings.map((b) => b.id), shipped.buildings.map((b) => b.id), 'its book, not a fresh count, gives the ids: the shipped town\'s');
+  assert.ok(kept.buildings.every((b) => Number(String(b.id).split('/b')[1]) < ledger[hist.id].book.next), 'none from the count past it');
 });
 
 test('WG2 IDENTITY: a town in its region\'s blend band is refused - its models stand on the region\'s ground alone (mutant: the band)', () => {
@@ -148,7 +149,7 @@ test('WG2 IDENTITY: the editor reads a document through docTowns, mints under ea
   assert.doesNotMatch(ed, /staged: true/);
   assert.doesNotMatch(ed, /propertyConflicts\([^)]*, \[\]\)/);
   assert.match(ed, /problems: check\(last\.doc\), staged: st\.staged\.has\(last\.print\), conflicts: protectedConflicts\(last\.doc\)/);
-  assert.match(read('tools/wg2Bake.mjs'), /const \{ specs, removed \} = docTowns\(doc\)/);
+  assert.match(read('tools/wg2Bake.mjs'), /const \{ removed \} = docTowns\(doc\), towns = regionTowns\(/, 'the bake reads its towns through the same door (editLayers.js regionTowns reads docTowns)');
   assert.match(ed, /spec: \{ \.\.\.o\.spec, variant: \(o\.spec\.variant \?\? 0\) \+ 1, regenerate: \[best\.b\.district\],/, 'a district made again: the next drawing, the town\'s seed its own');
   assert.doesNotMatch(ed, /seed: o\.spec\.seed \+ 1/);
 });

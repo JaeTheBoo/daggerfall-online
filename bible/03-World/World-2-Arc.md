@@ -47,6 +47,13 @@ and rivers by hand, settlements placed and generated, a district made again, bui
 redo, the checks, draft to published with rollback, packages, and the pixel in 3D through the game's renderer. A bake
 takes a document as its authored overrides (`tools/wg2Bake.mjs --doc`).
 
+### The town layout editor
+
+`play/?wg2=<region>&layout=<town id>`: a town laid out by hand in the game itself, the way a strategy game lays out a base,
+over the game's own town on its own ground (`src/scenes/townLayoutEditor.js`, `townLayoutLive.js`, `townLayoutMount.js`,
+`src/ui/townLayout/townLayoutPanel.js`). The World Editor links to it for the region in hand. World-2-Canon.md, "A town
+laid out by hand", has its laws.
+
 ### The hosts
 
 `scenes/world.js` wires `gen2Bakes()` through `terrainGen.setTamriel`; the towns come through modules it already builds

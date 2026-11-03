@@ -6,7 +6,7 @@
 // Pins mutation-checked (tools/mutants/wg2.json).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readBake, BAKE_DIR } from '../../../tools/wg2Bake.mjs';
+import { readBake, BAKE_DIR, townLedger } from '../../../tools/wg2Bake.mjs';
 import { decodeBake } from '../../../src/world/gen2/bakeCodec.js';
 import { regionSampler } from '../../../src/world/gen2/regionSampler.js';
 import { generateBakedTown, doorSillLevel, padBuriesSill } from '../../../src/world/gen2/settle/settlementGen.js';
@@ -43,7 +43,7 @@ for (const spec of TEST_SETTLEMENTS) {
   test(`WG2 SETTLEMENT ${spec.name} (${spec.type}, ${spec.style}): sound - its buildings whole once minted, its doors on its streets, nothing floating, buried or in the water, its streets one network, its services and its dock standing; no RMB block read (mutants: the plinth, the door's street, the services, the dock)`, () => {
     const t = town(spec), s = S[spec.region], shipped = baked(spec);
     assert.deepEqual(settlementProblems(s, t), []);
-    const { buildings } = mintIds(t.id, settlementMapId(spec.ordinal), t.buildings);
+    const { buildings } = mintIds(t.id, settlementMapId(spec.ordinal), t.buildings, townLedger()[spec.id]?.book);   // its book's ids: a building that stands again keeps its own
     assert.deepEqual(settlementProblems(s, { ...t, buildings }, { minted: true }), []);
     assert.deepEqual(settlementProblems(s, shipped, { minted: true }), [], 'the bake ships it sound');
     const plain = (v) => JSON.parse(JSON.stringify(v));   // the file's JSON (a -0 is a 0 there)

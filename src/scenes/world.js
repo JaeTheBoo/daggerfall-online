@@ -1256,6 +1256,7 @@ import { createLandformSites } from './landformSitesHost.js';   // BAY-LEFT-GROU
 import { createGroundFrame } from './groundFrameHost.js';   // HOST-SPLIT
 import { createHarbourHost } from './harbourHost.js';   // HOST-SPLIT
 import { createPoiEditorMount } from './poiEditorMount.js';   // HOST-SPLIT
+import { createTownLayoutMount } from './townLayoutMount.js';   // HOST-SPLIT
 import { createTravelFareDeps } from './travelFareHost.js';   // HOST-SPLIT
 import { createShipBoard } from './shipBoardHost.js';   // HOST-SPLIT
 import { createWorldShotHooks } from './worldShotHooks.js';   // HOST-SPLIT
@@ -23552,9 +23553,9 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
       mountPoiEditor(r.data, io);
     }, (e) => console.warn('[poi] the editor\'s door', e?.message ?? e));
   }
-  const { mountPoiEditor } = createPoiEditorMount({   // HOST-SPLIT: src/scenes/poiEditorMount.js
+  const { mountPoiEditor, host: editorBag } = createPoiEditorMount({   // HOST-SPLIT: src/scenes/poiEditorMount.js; its bag the town layout editor's mount's too
     _mode, _teleportToPixel, buildTravelMapWindow, built, cam, canvas, climbFeel, collider, csaRuntime, gamePaused,
-    keys, latch, player, pointerSurfaces, renderer, state, surfaceAt, townTalk, tvSeaY, walkMode,
+    keys, latch, player, pointerSurfaces, renderer, state, surfaceAt, townTalk, tvSeaY, walkMode, terrainGen, swap,   // the last two the town layout editor's
     get _lastProj() { return _lastProj; },
     get _lastView() { return _lastView; },
     get modes() { return modes; },
@@ -23565,6 +23566,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     get poiHost() { return poiHost; },
     get travelView() { return travelView; },
   });
+  createTownLayoutMount(editorBag, params);   // HOST-SPLIT: `?layout`, the town layout editor over this world (src/scenes/townLayoutMount.js)
   // MERCHANT-YARDS: THE TOWNS' STABLES AND WAGON YARDS (scenes/merchantYardsHost.js) - each where its pixel's build
   // placed it (`p.merchantYards`, the location frame), carried by the live floating-origin translation; its horses Horse
   // Cart and Cargo's standing horse, its wagons on show the pool's own wagons; its trade the modes' counter

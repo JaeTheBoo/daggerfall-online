@@ -637,7 +637,7 @@
   {
     "name": "WG2-WALL-gate-street",
     "file": "src/world/gen2/settle/settlementGen.js",
-    "old": "          approaches.push({ kind: 'street', width: road.width, pts: [at, a], from: 'gateway', district: 'walls' });",
+    "old": "          if (hit) approaches.push({ kind: 'street', width: road.width, pts: [hit.at, a], from: 'gateway', district: 'walls' });",
     "new": "          void a;",
     "tests": [
       "test/world/gen2/wg2_townplans.test.js"
@@ -673,8 +673,8 @@
   {
     "name": "WG2-YARD-room",
     "file": "src/world/gen2/settle/settlementGen.js",
-    "old": "(m.w - fp[0]) / 2 >= YARD.room && (m.d - fp[1]) / 2 >= YARD.room) yards.push(m);",
-    "new": "(m.w - fp[0]) / 2 >= 0 && (m.d - fp[1]) / 2 >= 0) yards.push(m);",
+    "old": "(m.w - fp[0]) / 2 >= YARD.room && slack + pull >= YARD.room) yards.push(",
+    "new": "(m.w - fp[0]) / 2 >= 0 && slack + pull >= 0) yards.push(",
     "tests": [
       "test/world/gen2/wg2_townplans.test.js"
     ]
@@ -711,8 +711,8 @@
   {
     "name": "WG2-YARD-gap",
     "file": "src/world/gen2/settle/settlementGen.js",
-    "old": "const turns = [corner(-YARD.gap / 2, halfD),",
-    "new": "const turns = [corner(-YARD.gap, halfD),",
+    "old": "const turns = plot.frontage === null ? [corner(-YARD.gap / 2, halfD),",
+    "new": "const turns = plot.frontage === null ? [corner(-YARD.gap, halfD),",
     "tests": [
       "test/world/gen2/wg2_townplans.test.js"
     ]

@@ -22,7 +22,7 @@ import { provinceTiles } from '../src/world/gen2/tiling.js';
 import { worldManifest, GENERATORS } from '../src/world/gen2/manifest.js';
 import { PROVINCE_OF_ID } from '../src/world/tamriel/tamrielLand.js';
 import { importPackage } from '../src/world/gen2/edit/contentPackage.js';
-import { docTowns } from '../src/world/gen2/edit/editLayers.js';
+import { docTowns, regionTowns } from '../src/world/gen2/edit/editLayers.js';
 import { settlementOnPixel } from '../src/world/settlement/settlementPlaces.js';
 import { setTamrielFit, tamrielFit } from '../src/world/tamriel/tamrielFrame.js';
 import { canonReady } from '../src/world/gen2/canon.js';
@@ -47,7 +47,7 @@ export function bakeBytes(spec, doc = null, lean = false, ledger = townLedger())
   const bake = bakeRegion(spec, { doc });
   // the region's towns: the prototypes and any the document placed, made on the bake's own ground (regionBake.js bakeTowns),
   // never on a pixel a published settlement holds under the bake's own fit
-  const { specs, removed } = docTowns(doc), towns = [...TEST_SETTLEMENTS.filter((t) => t.region === spec.id), ...specs];
+  const { removed } = docTowns(doc), towns = regionTowns(TEST_SETTLEMENTS.filter((t) => t.region === spec.id), doc);   // a document's town of a prototype's id stands in its place
   const was = tamrielFit(), books = Object.entries(ledger).map(([id, row]) => /** @type {[string, any]} */ ([id, row.book]));
   const held = (px, py) => settlementOnPixel(px, py)?.name ?? null;
   setTamrielFit(spec.fit);

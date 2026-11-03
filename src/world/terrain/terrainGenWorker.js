@@ -19,7 +19,7 @@ import { groundWoods, dropGroundCache } from '../tamriel/tamrielGround.js';   //
 import { gen2Install } from '../gen2/gen2Ground.js';   // The published regions
 import { etherWoods } from '../ethericSea.js';   // ETHER-SEA: the Eltheric Ocean's ground
 import { setTamrielTrace } from '../tamriel/tamrielLand.js';   // TAMRIEL3: the picture's own land
-import { setTamrielFit } from '../tamriel/tamrielFrame.js';
+import { setTamrielFit, tamrielFit } from '../tamriel/tamrielFrame.js';
 import { generatePixelTerrain, restrideGrid, bedBuffers } from './terrainGen.js';   // PERF-EXT26: and a built pixel's grid at another stride
 import { buildMidRingHeights, buildFarFieldBytes, midRingPixel, farFieldCell } from './midRingGrid.js';   // MID-RING: the middle ring's ground, off the frame; FAR-FIELD: and the far field's
 import { farCellClimate, midRingWet, DRY } from './farClimate.js';   // FAR-FIELD: a far cell's climate past the Bay, worked out here; MAP-WATERS: a middle-ring pixel's rivers
@@ -78,6 +78,7 @@ function handle(m) {
     // BAY-LEFT-GROUND: the sites past the Bay - made again whenever the places past the Bay move; every job after it reads it
     if (m.t === 'landform-beyond') { beyond = m.beyond ?? null; return; }
     // TAMRIEL3: the picture's own land and the Bay's fit, as the host's modules hold them
+    if (m.t === 'wg2') { gen2Install(m.wg2 ?? [], tamrielFit()); dropGroundCache(); return; }   // the regions again, a town laid out anew
     if (m.t === 'tamriel') { setTamrielTrace(m.trace ?? null); setTamrielFit(m.fit ?? null); gen2Install(m.wg2 ?? [], m.fit ?? null); dropGroundCache(); return; }   // The published regions with them
     // MAP-WATERS: the held map's rivers and lakes - the law this worker compiles for its carve anyway, packed and moved
     if (m.t === 'waters') { const { ink, transfer } = lawWatersInk(); globalThis.postMessage({ t: 'watersInk', ink }, transfer); return; }

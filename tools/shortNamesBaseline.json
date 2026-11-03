@@ -2627,7 +2627,7 @@
  "src/world/gen2/riverLaw.js": 15,
  "src/world/gen2/settle/buildingRecord.js": 7,
  "src/world/gen2/settle/rmbAdapter.js": 1,
- "src/world/gen2/settle/settlementGen.js": 181,
+ "src/world/gen2/settle/settlementGen.js": 177,
  "src/world/gen2/settle/settlementValidate.js": 27,
  "src/world/gen2/settle/siteSelect.js": 31,
  "src/world/gen2/soil.js": 6,

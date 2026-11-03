@@ -28,7 +28,7 @@
 
 import { unpackNature } from './natureWire.js';   // AUDIT BANTHA1 PERF-2
 import { setTamrielTrace } from '../tamriel/tamrielLand.js';   // TAMRIEL3: the trace, for the fallback kernel
-import { setTamrielFit } from '../tamriel/tamrielFrame.js';
+import { setTamrielFit, tamrielFit } from '../tamriel/tamrielFrame.js';
 import { dropGroundCache } from '../tamriel/tamrielGround.js';
 import { gen2Install, gen2Shipped } from '../gen2/gen2Ground.js';   // The published regions, on both threads
 import { generatePixelTerrain, restrideGrid } from './terrainGen.js';   // PERF-EXT26: and the promotion's grid, on either thread
@@ -176,6 +176,16 @@ export class TerrainGenClient {
     const t = trace ? { w: trace.w, h: trace.h, land: trace.land.slice(), province: trace.province.slice(), relief: trace.relief ? trace.relief.slice() : null } : null;   // TAMRIEL-RELIEF: the heightmap's cells with it
     this._worker.postMessage({ t: 'tamriel', trace: t, fit: fit ? { ox: fit.ox, oy: fit.oy, ppu: fit.ppu } : null, wg2: gen2Shipped() }, t ? [t.land.buffer, t.province.buffer, ...(t.relief ? [t.relief.buffer] : [])] : []);
     this._worker.postMessage({ t: 'waters' });   // MAP-WATERS: the map's copy of the waters, compiled there (answered 'watersInk')
+  }
+
+  /** The regions' bakes installed again on both threads, the trace and the fit as they stand: a town laid out again in
+   *  the live world (scenes/townLayoutLive.js) is its region's bake with new towns, and every pixel built from here on
+   *  stands on it. @param {Uint8Array[]} wg2 */
+  setWg2(wg2) {
+    gen2Install(wg2, tamrielFit());
+    dropGroundCache();
+    this.groundEpoch++;
+    this._worker?.postMessage({ t: 'wg2', wg2: gen2Shipped() });
   }
 
   /**

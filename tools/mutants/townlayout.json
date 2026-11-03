@@ -1,0 +1,236 @@
+[
+  {
+    "name": "TLE-key-reused",
+    "file": "src/world/gen2/edit/layoutModel.js",
+    "old": "String(1 + layout.buildings.reduce((most, b) => Math.max(most, Number(b.key) || 0), 0))",
+    "new": "String(1 + layout.buildings.length)",
+    "tests": [
+      "test/world/gen2/wg2_layouts.test.js"
+    ]
+  },
+  {
+    "name": "TLE-turn-no-wrap",
+    "file": "src/world/gen2/edit/layoutModel.js",
+    "old": "dir: [...RAYS[(((rayOf(b.dir) + steps) % 48) + 48) % 48]]",
+    "new": "dir: [...RAYS[(rayOf(b.dir) + steps) % 48]]",
+    "tests": [
+      "test/world/gen2/wg2_layouts.test.js"
+    ]
+  },
+  {
+    "name": "TLE-way-one-point",
+    "file": "src/world/gen2/edit/layoutModel.js",
+    "old": "if (!LAYOUT_WAYS.includes(kind) || pts.length < 2) return layout;",
+    "new": "if (!LAYOUT_WAYS.includes(kind) || pts.length < 1) return layout;",
+    "tests": [
+      "test/world/gen2/wg2_layouts.test.js"
+    ]
+  },
+  {
+    "name": "TLE-snap-corner-after",
+    "file": "src/world/gen2/edit/layoutModel.js",
+    "old": "  if (best) return [best[0], best[1]];\n  for (const way of layout.roads) { const near",
+    "new": "  for (const way of layout.roads) { const near",
+    "tests": [
+      "test/world/gen2/wg2_layouts.test.js"
+    ]
+  },
+  {
+    "name": "TLE-thin-far-dropped",
+    "file": "src/world/gen2/edit/layoutModel.js",
+    "old": "    if (far >= 0) { keep.add(far); spans.push([from, far], [far, to]); }",
+    "new": "",
+    "tests": [
+      "test/world/gen2/wg2_layouts.test.js"
+    ]
+  },
+  {
+    "name": "TLE-plot-off-building",
+    "file": "src/world/gen2/settle/settlementGen.js",
+    "old": "        return { c: b.mid, dir:",
+    "new": "        return { c: [b.mid[0] + 1, b.mid[1]], dir:",
+    "tests": [
+      "test/world/gen2/wg2_layouts.test.js"
+    ]
+  },
+  {
+    "name": "TLE-role-demoted",
+    "file": "src/world/gen2/settle/settlementGen.js",
+    "old": "    if (!m.role && !roleOf.has(m) && role !== 'house' && rand01(draw, 21, i) < 0.55) role = 'house';",
+    "new": "    if (!roleOf.has(m) && role !== 'house' && rand01(draw, 21, i) < 0.55) role = 'house';",
+    "tests": [
+      "test/world/gen2/wg2_layouts.test.js"
+    ]
+  },
+  {
+    "name": "TLE-well-always",
+    "file": "src/world/gen2/settle/settlementGen.js",
+    "old": "    if (!built || (plaza.r > 0 && authored.well !== false)) features.push(",
+    "new": "    if (!built || plaza.r > 0) features.push(",
+    "tests": [
+      "test/world/gen2/wg2_layouts.test.js"
+    ]
+  },
+  {
+    "name": "TLE-walls-from-type",
+    "file": "src/world/gen2/settle/settlementGen.js",
+    "old": "    if (built ? authored.walls : type.walls ||",
+    "new": "    if (type.walls ||",
+    "tests": [
+      "test/world/gen2/wg2_layouts.test.js"
+    ]
+  },
+  {
+    "name": "TLE-ghost-overlap-unread",
+    "file": "src/world/gen2/edit/layoutModel.js",
+    "old": "{ out.push('overlap'); break; }",
+    "new": "{ break; }",
+    "tests": [
+      "test/world/gen2/wg2_layouts.test.js"
+    ]
+  },
+  {
+    "name": "TLE-ghost-reach-unread",
+    "file": "src/world/gen2/edit/layoutModel.js",
+    "old": "  if (!(reach <= DOOR_REACH)) out.push('street');\n",
+    "new": "",
+    "tests": [
+      "test/world/gen2/wg2_layouts.test.js"
+    ]
+  },
+  {
+    "name": "TLE-snap-far-side",
+    "file": "src/world/gen2/edit/layoutModel.js",
+    "old": "const toward = best.d > 0.01 ? [best.at[0] - mid[0], best.at[1] - mid[1]]",
+    "new": "const toward = best.d > 0.01 ? [mid[0] - best.at[0], mid[1] - best.at[1]]",
+    "tests": [
+      "test/world/gen2/wg2_layouts.test.js"
+    ]
+  },
+  {
+    "name": "TLE-doc-both-kept",
+    "file": "src/world/gen2/edit/editLayers.js",
+    "old": "return [...prototypes.filter((town) => !ids.has(town.id)), ...specs];",
+    "new": "return [...prototypes, ...specs];",
+    "tests": [
+      "test/world/gen2/wg2_layouts.test.js"
+    ]
+  },
+  {
+    "name": "TLE-splice-pad-unread",
+    "file": "src/world/gen2/bakeCodec.js",
+    "old": "const text = new TextEncoder().encode(JSON.stringify({ ...header, towns })), pad = (4 - ((8 + text.length) % 4)) % 4;",
+    "new": "const text = new TextEncoder().encode(JSON.stringify({ ...header, towns })), pad = 0;",
+    "tests": [
+      "test/world/gen2/wg2_layouts.test.js"
+    ]
+  },
+  {
+    "name": "TLE-stand-never",
+    "file": "src/scenes/townLayoutEditor.js",
+    "old": "      if (state.due && now() >= state.due && now() - state.lastStood >= LAYOUT_TIMING.between) standNow();",
+    "new": "",
+    "tests": [
+      "test/scenes/townlayout_editor.test.js"
+    ]
+  },
+  {
+    "name": "TLE-live-old-bake",
+    "file": "src/scenes/townLayoutLive.js",
+    "old": "    const bytes = region.laid.size ? withTowns(region.served, towns) : region.served;",
+    "new": "    const bytes = region.served;",
+    "tests": [
+      "test/scenes/townlayout_editor.test.js"
+    ]
+  },
+  {
+    "name": "TLE-live-forget-all",
+    "file": "src/scenes/townLayoutLive.js",
+    "old": "    forget((name) => ordinals.has(settle2BlockOf(name)?.ordinal ?? -1));",
+    "new": "    forget(() => true);",
+    "tests": [
+      "test/scenes/townlayout_editor.test.js"
+    ]
+  },
+  {
+    "name": "TLE-press-while-shut",
+    "file": "src/scenes/townLayoutEditor.js",
+    "old": "    pointerDown(/** @type {any} */ e) {\n      if (!on) return false;",
+    "new": "    pointerDown(/** @type {any} */ e) {",
+    "tests": [
+      "test/scenes/townlayout_editor.test.js"
+    ]
+  },
+  {
+    "name": "TLE-zoom-middle",
+    "file": "src/scenes/townLayoutEditor.js",
+    "old": "      if (under) { const share = 1 - dist / was;",
+    "new": "      if (under && false) { const share = 1 - dist / was;",
+    "tests": [
+      "test/scenes/townlayout_editor.test.js"
+    ]
+  },
+  {
+    "name": "TLE-double-ignored",
+    "file": "src/scenes/townLayoutEditor.js",
+    "old": "        if (twice && state.way.length) finishWay();",
+    "new": "        if (false) finishWay();",
+    "tests": [
+      "test/scenes/townlayout_editor.test.js"
+    ]
+  },
+  {
+    "name": "TLE-held-taken",
+    "file": "src/scenes/townLayoutEditor.js",
+    "old": "    if (holder) { say('held', { name: holder }); return; }\n",
+    "new": "",
+    "tests": [
+      "test/scenes/townlayout_editor.test.js"
+    ]
+  },
+  {
+    "name": "TLE-copies-unpicked",
+    "file": "src/scenes/townLayoutEditor.js",
+    "old": "state.selected = new Set(got.keys); commit(got.layout);",
+    "new": "commit(got.layout);",
+    "tests": [
+      "test/scenes/townlayout_editor.test.js"
+    ]
+  },
+  {
+    "name": "TLE-forget-every",
+    "file": "src/formats/worldData/worldDataReplacement.js",
+    "old": "      if (!match(name)) continue;\n",
+    "new": "",
+    "tests": [
+      "test/scenes/townlayout_editor.test.js"
+    ]
+  },
+  {
+    "name": "TLE-mount-online",
+    "file": "src/scenes/townLayoutMount.js",
+    "old": "    if (isOnlinePage(globalThis.location?.search ?? '')) return;\n",
+    "new": "",
+    "tests": [
+      "test/scenes/townlayout_editor.test.js"
+    ]
+  },
+  {
+    "name": "TLE-hover-untold",
+    "file": "src/scenes/townLayoutEditor.js",
+    "old": "      if (state.tool === 'place') onHover(at ? ghostAt(at)?.why ?? [] : ['outside']);\n",
+    "new": "",
+    "tests": [
+      "test/scenes/townlayout_editor.test.js"
+    ]
+  },
+  {
+    "name": "TLE-ghost-way-unread",
+    "file": "src/world/gen2/edit/layoutModel.js",
+    "old": "  if (layout.roads.some((way) => wayGap(way.pts.map(local), mine) < (way.width ?? 4) / 2)) out.push('way');\n",
+    "new": "",
+    "tests": [
+      "test/world/gen2/wg2_layouts.test.js"
+    ]
+  }
+]

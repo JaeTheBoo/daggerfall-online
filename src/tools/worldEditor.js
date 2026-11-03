@@ -54,6 +54,7 @@ export async function bootWorldEditor(doc) {
     setTamrielFit(d.header.fit);
     st.books = new Map(Object.entries(TOWN_LEDGER.towns ?? {}).map(([tid, row]) => [tid, row.book]));
     st.revs = st.revsOf.get(id) ?? newHistory();
+    $('layoutLink').href = `/play/?wg2=${id}&layout`;   // the town layout editor, in the game, over the region in hand
     refresh();
   }
   const docNow = () => st.hist.now;

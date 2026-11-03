@@ -2,11 +2,11 @@
 // WG2 SETTLEMENT 2.0 ("Settlements"): WHAT A TOWN MUST BE before it is saved or
 // published - every building whole (buildingRecord.js), every door within a step of a street, none floating over its
 // ground or buried in it (its pads laid, its plinth, terrace or stilts accounted for) nor its door under the ground the
-// stream draws, every street joined to the plaza, no building standing on another or in the water, and all of it within
+// stream draws, every street joined to the plaza, no building standing on another, on a way or in the water, and all of it within
 // the one map pixel the streamed world stands. Answers the problems as words a designer can act on; none for a sound
 // town.
 import { buildingProblems } from './buildingRecord.js';
-import { townRectOf, overlaps, polyDist, spanPoints, doorPoints, TERRACE_M, FLOAT_M, SILL_EPS } from './settlementGen.js';
+import { townRectOf, overlaps, polyDist, wayGap, spanPoints, doorPoints, TERRACE_M, FLOAT_M, SILL_EPS } from './settlementGen.js';
 import { TERRAIN_SIZE as PIXEL_M } from '../../terrain/terrainSampler.js';   // a world pixel's metres
 import { groundOnPad, drawnAt } from '../padLaw.js';
 
@@ -40,6 +40,8 @@ export function settlementProblems(S, t, o = {}) {
     const c = L(b.at.x, b.at.y), rect = townRectOf(c, b.at.dir, b.footprint, -0.05), ground = townRectOf(c, b.at.dir, b.footprint, 0);
     if (rects.some((r) => overlaps(r, rect))) out.push(`${name}: stands on another building`);
     rects.push(rect);
+    const across = roads.find((way) => wayGap(way.pts, rect) < way.width / 2);
+    if (across) out.push(`${name}: a ${across.kind} runs through it`);
     // its ground: nowhere under the floor by more than its plinth may hide, nowhere over it (buried) past a step
     const hs = spanPoints(ground).map(([x, y]) => heightAt(cx + x / PIXEL_M, cy + y / PIXEL_M));
     const level = b.at.z, lo = Math.min(...hs), hi = Math.max(...hs), stilts = b.ground?.kind === 'stilts', terrace = b.ground?.kind === 'terrace';

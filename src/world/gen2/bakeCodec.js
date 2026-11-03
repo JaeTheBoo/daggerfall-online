@@ -105,3 +105,24 @@ export function decodeBake(bytes) {
 
 /** The bake's print: FNV-1a of its bytes, hex. @param {Uint8Array} bytes */
 export const bakePrint = (bytes) => fnv1a(bytes).toString(16).padStart(8, '0');
+
+/** A bake's bytes with its towns replaced and every plane as it was: the header written again (its length and padding
+ *  with it), the rest copied. The town editor stands a town laid out by hand in the live world this way, its ground's
+ *  pads with it, without baking the region again. @param {Uint8Array} bytes @param {any[]} towns */
+export function withTowns(bytes, towns) {
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  if (view.getUint32(0, true) !== MAGIC) throw new Error('wg2: not a bake');
+  const len = view.getUint32(4, true), header = JSON.parse(new TextDecoder().decode(bytes.subarray(8, 8 + len)));
+  const body = bytes.subarray(8 + len + ((4 - ((8 + len) % 4)) % 4));
+  const text = new TextEncoder().encode(JSON.stringify({ ...header, towns })), pad = (4 - ((8 + text.length) % 4)) % 4;
+  const out = new Uint8Array(8 + text.length + pad + body.length), outView = new DataView(out.buffer);
+  outView.setUint32(0, MAGIC, true); outView.setUint32(4, text.length, true);
+  out.set(text, 8); out.set(body, 8 + text.length + pad);
+  return out;
+}
+/** A bake's header alone, its planes unread. @param {Uint8Array} bytes */
+export function bakeHeader(bytes) {
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  if (view.getUint32(0, true) !== MAGIC) throw new Error('wg2: not a bake');
+  return JSON.parse(new TextDecoder().decode(bytes.subarray(8, 8 + view.getUint32(4, true))));
+}

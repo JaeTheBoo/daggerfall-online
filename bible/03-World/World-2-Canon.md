@@ -146,11 +146,19 @@ A town's type names its plan (`data/settlementTypes.json` `plan`). A ring grows 
 land's contour, 1.3 of its radius along its axis and 0.55 across (`SPINE_PLAN`), with its ways in at its ends. A waterfront
 is a spine along its nearest shore, or a spine where no shore is near. No way in leaves by a ray the water stopped.
 
-A wall rounds what is built: the convex hull of the town's buildings, its streets inside the footprint and its plaza,
-grown 8 m round (`wallHull`, `WALL_MARGIN`). It is laid in pieces of at most 24 m (`WALL_PIECE`), each at its ground, so
-it steps with the land. Where it would stand on the water, or face it within 30 m, it is left open, so a waterfront
-opens to its docks. A gate stands where each road from a gate crosses the hull; a road that starts inside goes straight
-on out to its gate as a short street.
+A plot is refused where any way comes within its half-width and 0.2 m of the plot, measured exactly (`wayGap`: two convex
+shapes meet nearest at a corner of one), and the validator names a building a way runs through. A building stands
+forward in its plot until its door is within 4.5 m of its street (`DOOR_STREET_M`), never past the plot's front; the
+ground it leaves behind is its yard. A service takes the best plot its own building fits; else the best of the next
+eight (`SERVICE_TRIES`) is grown to that building, its front kept on its street, and the plots behind it give way. A
+house stands for a service only where no plot can be grown.
+
+A wall rounds what is built: the convex hull of the town's buildings, their yards, its streets inside the footprint and
+its plaza, grown 8 m round (`wallHull`, `WALL_MARGIN`). It is laid in pieces of at most 24 m (`WALL_PIECE`), each at its
+ground, so it steps with the land, and the hull's corners are kept, so no piece cuts inside it. Where it would stand on
+the water, or face it within 30 m, it is left open, so a waterfront opens to its docks. A gate stands where each road
+from a gate meets the wall as built, square to the wall there, so its towers meet the wall on both sides; a road that
+starts inside goes straight on out to its gate as a short street. A walled town's track leaves by its gate.
 
 Once every pad is laid, each door is held to the drawn ground where its stair would land: past the pad's margin, one
 tread a step. Where that ground, or the ground at the sill's foot, is more than a step from the floor, the door has a
@@ -201,6 +209,22 @@ publishes only over the publication it was drafted from, and a publication retir
 one published before the live one, in the order they were published. `propertyGuard.js` refuses a change over a
 protected record. The editor checks the revision it advances, not the open document; staging passes only when it is
 recorded against the revision's print; and publishing waits on the protected records, imported from a file.
+
+### A town laid out by hand
+
+A settlement spec may carry a `layout` (`edit/layoutModel.js`): its square, its roads, streets and lanes, its buildings
+by prefab with each door's facing, its walls, stalls and well, its fields and its docks. The generator lays it by its own
+laws (`settlementGen.js` `authoredLayout`): each building a plot of its own, its street measured out from its door, its
+stairs, yards, pads, walls and gates as for any town. The validator names an unminted building by its plot's key
+(`built:<key>`). A prototype laid out again as its own layout (`layoutOfTown`) stands every building where it stood.
+
+The town layout editor works inside the game: `play/?wg2=<region>&layout=<town id>` (never online). It holds the host's
+in-world editor slot, as the POI editor does, and flies an RTS camera over the streamed town. The palette's building is a
+ghost, green where it stands and red where not (`ghostProblems`), drawn up to its street (`streetSnap`). Each edit
+re-lays the town (`scenes/townLayoutLive.js`): the region's bake takes the town (`bakeCodec.js` `withTowns`), is
+installed again on the terrain thread (`terrainGenClient.js` `setWg2`), the town's blocks are let go and its pixel is
+built again behind its view. The editor saves a layout file, or a package of every town laid out in the region, for
+`tools/wg2Bake.mjs --doc`. `tools/townLayoutProbe.mjs` lays a tavern in the real game and checks that it stands.
 
 ## Compatibility rules
 

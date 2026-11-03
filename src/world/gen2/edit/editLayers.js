@@ -54,6 +54,12 @@ export function docTowns(doc) {
   const removed = new Set(visible.flatMap((layer) => layer.ops.filter((edit) => edit.kind === 'building' && edit.remove).map((edit) => edit.id)));
   return { specs, removed };
 }
+/** A region's towns from its prototypes and a document: every town the document places, one of a prototype's id standing
+ *  in that prototype's place - a prototype laid out again by hand (tools: layout.html). @param {any[]} prototypes @param {EditDoc|null} doc */
+export function regionTowns(prototypes, doc) {
+  const { specs } = docTowns(doc), ids = new Set(specs.map((spec) => spec.id));
+  return [...prototypes.filter((town) => !ids.has(town.id)), ...specs];
+}
 /** The ordinal a newly placed town takes: one past every ordinal already given (the prototypes' and the document's).
  *  @param {Iterable<number>} taken */
 export const nextOrdinal = (taken) => Math.max(0, ...taken) + 1;
