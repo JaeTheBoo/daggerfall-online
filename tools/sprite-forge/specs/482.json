@@ -12,7 +12,7 @@
   {"anim": "walk", "view": 4, "frames": 4, "canvas": [64, 109], "place": [31, 108]},
   {"anim": "attack", "view": 0, "frames": 6, "canvas": [132, 119], "place": [87, 117]},
   {"anim": "attack", "view": 1, "frames": 6, "canvas": [131, 121], "place": [79, 117]},
-  {"anim": "attack", "view": 2, "frames": 6, "canvas": [124, 125], "place": [83, 122]},
+  {"anim": "attack", "view": 2, "frames": 6, "canvas": [124, 125], "place": [82, 113]},
   {"anim": "attack", "view": 3, "frames": 6, "canvas": [120, 125], "place": [59, 124]},
   {"anim": "attack", "view": 4, "frames": 6, "canvas": [128, 122], "place": [43, 120]},
   {"anim": "hurt", "view": 0, "frames": 1, "canvas": [91, 136], "place": [44, 134]},
@@ -27,7 +27,7 @@
   {"anim": "idle", "view": 4, "frames": 1, "canvas": [56, 110], "place": [26, 107]},
   {"anim": "bow", "view": 0, "frames": 4, "canvas": [64, 138], "place": [39, 134]},
   {"anim": "bow", "view": 1, "frames": 4, "canvas": [97, 136], "place": [68, 134]},
-  {"anim": "bow", "view": 2, "frames": 4, "canvas": [102, 133], "place": [67, 131]},
+  {"anim": "bow", "view": 2, "frames": 4, "canvas": [102, 133], "place": [66, 131]},
   {"anim": "bow", "view": 3, "frames": 4, "canvas": [92, 129], "place": [47, 127]},
   {"anim": "bow", "view": 4, "frames": 4, "canvas": [66, 130], "place": [25, 127]}
  ]
