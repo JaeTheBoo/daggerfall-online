@@ -38,8 +38,8 @@
   {
     "name": "R25-region-unfiltered",
     "file": "src/scenes/quest/questProvinceSites.js",
-    "old": "      if (regionAt(p.px, p.py) !== r || isUnsitedSlice(p.px, p.py)) continue;",
-    "new": "      if (isUnsitedSlice(p.px, p.py)) continue;",
+    "old": "      if (p.source === SETTLEMENTS_SOURCE || regionAt(p.px, p.py) !== r || isUnsitedSlice(p.px, p.py)) continue;",
+    "new": "      if (p.source === SETTLEMENTS_SOURCE || isUnsitedSlice(p.px, p.py)) continue;",
     "tests": [
       "test/systems/quest/auditrelease_r25.test.js"
     ]
@@ -927,6 +927,15 @@
     "new": "      if (rc) for (const b of fabricCellBuildings(rc[0], rc[1])) kinds.add(`${b.type}:${b.factionId}`);",
     "tests": [
       "test/systems/quest/questfabric.test.js"
+    ]
+  },
+  {
+    "name": "R25-settlements-listed",
+    "file": "src/scenes/quest/questProvinceSites.js",
+    "old": "      if (p.source === SETTLEMENTS_SOURCE || regionAt(p.px, p.py) !== r || isUnsitedSlice(p.px, p.py)) continue;",
+    "new": "      if (regionAt(p.px, p.py) !== r || isUnsitedSlice(p.px, p.py)) continue;",
+    "tests": [
+      "test/systems/quest/auditrelease_r25.test.js"
     ]
   }
 ]

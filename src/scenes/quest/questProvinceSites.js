@@ -46,6 +46,7 @@
 // Not a DFU member: DFU has no provinces. Ledger A (R2-5).
 // ═══════════════════════════════════════════════════════════════════
 import { REGION_NAMES, isProvinceRegion, theatreOfRegion } from '../../formats/mapsTables.js';
+import { SETTLEMENTS_SOURCE } from '../../world/settlement/settlementPlaces.js';
 import { mapPixelToLongitudeLatitude, longitudeLatitudeToMapPixel, DUNGEON_TYPES } from '../../formats/mapsFile.js';
 import {
   CAPITALS,
@@ -310,7 +311,8 @@ export function createQuestProvinceSites({
       }
     };
     for (const p of worldPlaces.inTheatre(theatreOfRegion(r))) {
-      if (regionAt(p.px, p.py) !== r || isUnsitedSlice(p.px, p.py)) continue;
+      // a published settlement stands no location, so a quest drawn to it would find no site
+      if (p.source === SETTLEMENTS_SOURCE || regionAt(p.px, p.py) !== r || isUnsitedSlice(p.px, p.py)) continue;
       add(provinceRow({ ...p, name: sliceQuestName(p.px, p.py) ?? p.name, tableKey: tableKeyAt(p.px, p.py) })); // R2-5b: a slice under its quest name; BAY-LEFT-B: its key
     }
     if (o && Number.isFinite(o.x) && Number.isFinite(o.y)) {

@@ -500,8 +500,8 @@
   {
     "name": "WG2SEAM-print-uncompared",
     "file": "src/scenes/gen2Host.js",
-    "old": "  return row && bakePrint(bytes) !== row.print ? `its print",
-    "new": "  return row && false ? `its print",
+    "old": "  return row && bakePrint(bytes) !== row.print ? `print",
+    "new": "  return row && false ? `print",
     "tests": [
       "test/world/gen2/wg2_seam.test.js"
     ]

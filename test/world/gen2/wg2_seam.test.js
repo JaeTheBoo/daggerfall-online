@@ -89,7 +89,7 @@ test('WG2 THE INSTALLED GROUND: a published bake stands only when its bytes are 
   assert.equal(bakeMismatch('hammerfell-test.wg2', bytes, m), null, 'its own bytes');
   const stale = bytes.slice();
   stale[stale.length - 1] ^= 1;
-  assert.match(String(bakeMismatch('hammerfell-test.wg2', stale, m)), /is not the published/, 'a stale file');
+  assert.match(String(bakeMismatch('hammerfell-test.wg2', stale, m)), new RegExp(`^print [0-9a-f]{8}, published ${bakePrint(bytes)}$`), 'a stale file');
   assert.equal(bakeMismatch('blackmarsh-test.wg2', stale, m), null, 'a test region has no row to be held to');
   assert.ok(gen2Files('?wg2=hammerfell-test').includes('hammerfell-test.wg2'), 'a developer walks it');
   assert.ok(!gen2Files('?online&wg2=hammerfell-test').includes('hammerfell-test.wg2'), 'a room does not');

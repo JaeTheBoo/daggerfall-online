@@ -35,7 +35,7 @@ export function gen2Files(search) {
  *  @param {string} file @param {Uint8Array} bytes @param {any} [manifest] */
 export function bakeMismatch(file, bytes, manifest = worldManifest()) {
   const row = manifest.published.find((entry) => entry.bake === file);
-  return row && bakePrint(bytes) !== row.print ? `its print ${bakePrint(bytes)} is not the published ${row.print}` : null;
+  return row && bakePrint(bytes) !== row.print ? `print ${bakePrint(bytes)}, published ${row.print}` : null;
 }
 
 async function loadAll(search) {
