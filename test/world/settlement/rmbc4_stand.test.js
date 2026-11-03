@@ -362,3 +362,17 @@ test('RMBC4 a flight\'s steps each span their own stretch, risers face down it, 
   assert.equal(bottoms, Math.ceil(deck.poly.length / 3) * 18, 'a post at every third corner, down past its lowest ground');
   assert.ok(cell.low <= cell.natural && wl.datum + deck.y - foot > 0.5, 'the deck over it');
 });
+
+test('RMBC4 a plan that throws as it stands is let go whole: its slot back, its models gone, never asked again frame after frame (mutants: the slot kept, the plan asked again)', () => {
+  const free = slotsFree(), warn = console.warn, said = [];
+  console.warn = (...a) => said.push(a.join(' '));
+  try {
+    const pipeline = { getGpuMesh: (id) => Promise.resolve({ id }), holdPlace: () => { throw new Error('no hold'); } };
+    const entries = [{ ...P, settlement: { ...P.settlement }, homeFrames: new Map() }];
+    const host = createSettlementHost({ renderer: { drawMesh() {} }, pipeline, collider: () => ({ addMesh() {}, removeBucket() {} }), built: () => entries, translation: (px, py, out = [0, 0, 0]) => out, feet: () => null });
+    for (let i = 0; i < 5; i++) host.frame();
+    assert.equal(slotsFree(), free, 'every slot back');
+    assert.equal(host.count(), 0);
+    assert.equal(said.filter((t) => /no hold/.test(t)).length, 1, 'said once, never asked again');
+  } finally { console.warn = warn; }
+});

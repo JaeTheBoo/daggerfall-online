@@ -113,24 +113,36 @@ export function createSettlementHost({ renderer = null, pipeline = null, collide
   };
   function stand(p, key) {
     const slot = takeSlot();
-    let made = null;
-    try { made = standSettlement(p, blocksFile(), slot); } catch (e) { broken.add(p.settlement); console.warn('[settlements]', e?.message ?? e); }
-    if (!made) { releaseSlot(slot); return; }
-    _models.set(made.groundId, made.ground);
-    _models.set(made.featuresId, made.features);
-    for (const x of made.pieces) _models.set(x.id, x.piece.model);
-    // Its meshes held through its own hold, let go as it goes (scenes/dataPipeline.js holdPlace)
-    const hold = pipeline?.holdPlace?.('settlement', key) ?? null;
-    const s = { key, px: p.px, py: p.py, slot, src: p.settlement, ...made, hold, meshes: new Map(), colAt: false, scene: null, homeFrames: null, homeKeys: [], at: [0, 0, 0], ride: null,
-      boxes: { ground: localAabb(made.ground.positions), features: made.features.indices.length ? localAabb(made.features.positions) : null, pieces: made.pieces.map((x) => localAabb(x.piece.model.positions)) } };
-    // its collider rides the floating frame as a pixel's own buckets do: filed once, never again as the origin moves
-    s.ride = onFloatingFrame(floatingFrameOf(translation), () => translation(s.px, s.py, s.at));
-    fileHomeFrames(s, p.homeFrames);   // Its houses' yards (scenes/homeYards.js reads a built pixel's homeFrames)
-    stood.set(key, s);
-    doorsGen++;
-    mesh(s, s.groundId);
-    mesh(s, s.featuresId);
-    for (const x of s.pieces) { mesh(s, x.id); mesh(s, x.piece.doorId); }
+    /** @type {any} */ let made = null;
+    /** @type {any} */ let s = null;
+    try {
+      made = standSettlement(p, blocksFile(), slot);
+      if (!made) { releaseSlot(slot); return; }
+      _models.set(made.groundId, made.ground);
+      _models.set(made.featuresId, made.features);
+      for (const x of made.pieces) _models.set(x.id, x.piece.model);
+      // Its meshes held through its own hold, let go as it goes (scenes/dataPipeline.js holdPlace)
+      const hold = pipeline?.holdPlace?.('settlement', key) ?? null;
+      s = { key, px: p.px, py: p.py, slot, src: p.settlement, ...made, hold, meshes: new Map(), colAt: false, scene: null, homeFrames: null, homeKeys: [], at: [0, 0, 0], ride: null,
+        boxes: { ground: localAabb(made.ground.positions), features: made.features.indices.length ? localAabb(made.features.positions) : null, pieces: made.pieces.map((x) => localAabb(x.piece.model.positions)) } };
+      // its collider rides the floating frame as a pixel's own buckets do: filed once, never again as the origin moves
+      s.ride = onFloatingFrame(floatingFrameOf(translation), () => translation(s.px, s.py, s.at));
+      fileHomeFrames(s, p.homeFrames);   // Its houses' yards (scenes/homeYards.js reads a built pixel's homeFrames)
+      stood.set(key, s);
+      doorsGen++;
+      mesh(s, s.groundId);
+      mesh(s, s.featuresId);
+      for (const x of s.pieces) { mesh(s, x.id); mesh(s, x.piece.doorId); }
+    } catch (e) {
+      // a plan that cannot stand is let go whole - its slot, its hold, its models - and not asked again each frame
+      broken.add(p.settlement);
+      console.warn('[settlements]', e?.message ?? e);
+      if (s) takeDown(s);
+      else {
+        if (made) for (const id of [made.groundId, made.featuresId, ...made.pieces.map((/** @type {any} */ x) => x.id)]) _models.delete(id);
+        releaseSlot(slot);
+      }
+    }
   }
   /** A pixel built again in place swaps its entry with no frame between: the same plan files its yards on the new entry,
    *  another (roads landed under a grown town) is taken down and stood again - when this frame may stand one (answers so). */
