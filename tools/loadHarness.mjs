@@ -79,6 +79,7 @@ import { Worker, isMainThread, parentPort, workerData } from 'node:worker_thread
 
 import { isMain } from './lib/isMain.mjs';
 import { wranglerCommand, devSpawnOptions, killTree } from './lib/wranglerLaunch.mjs';
+import { startRelay as startRelayProcs } from '../infra/relay/relayRun.mjs';
 import { OnlineSession } from '../src/net/online.js';
 import {
   accountTokenMinter,
@@ -159,6 +160,10 @@ export const KNOBS = Object.freeze({
     2,
     "the wire every socket offers: 2 the second (SCALE5b, batched poses and rosters - the game's own), 1 the first (a before-and-after)",
   ],
+  'relay-procs': [
+    0,
+    'the relay under wrangler dev (0), or as N workerd processes (infra/relay/relayRun.mjs), each socket sent to the next as Caddy sends them',
+  ],
 });
 
 /** `--name value` / `--name=value` pairs over KNOBS' defaults, typed as the default is. Unknown names are refused. */
@@ -190,6 +195,8 @@ export function parseArgs(argv) {
   if (!(out['storm-at'] > 0 && out['storm-at'] < 1))
     throw new Error(`--storm-at is a share of the play, between 0 and 1, not ${out['storm-at']}`);
   if (out.wire !== 1 && out.wire !== 2) throw new Error(`--wire is 1 or 2, not ${out.wire}`); // AUDIT SCALE II L5
+  if (!Number.isSafeInteger(out['relay-procs']) || out['relay-procs'] < 0)
+    throw new Error(`--relay-procs takes a whole number from 0, not ${out['relay-procs']}`);
   for (const k of ['ramp', 'chat-every', 'save-kb']) if (!(out[k] >= 0)) throw new Error(`--${k} cannot be negative`);
   return out;
 }
@@ -294,14 +301,16 @@ export function tallySaid(tally, m, now, ws = null, room = null) {
  *  AUDIT SCALE II L5: `inFrames`, `inBytes` and `inByType` are the frames on the wire - what a send costs the relay - and
  *  `saidByType` what they carried (tallySaid): the first wire's every pose was its own frame, the second's are batched,
  *  and its poses were counted as nothing - no pose ages at all - until this. */
-export function localWebSocket({ port, tally, Base = globalThis.WebSocket, now = () => Date.now() }) {
+export function localWebSocket({ port, ports = [port], tally, Base = globalThis.WebSocket, now = () => Date.now() }) {
   const allowed = `ws://127.0.0.1:${port}/room/`;
+  let next = 0;
   return class LoadSocket extends Base {
     constructor(url, protocols) {
       if (!String(url).startsWith(allowed))
         throw new Error(`the load harness reaches its own relay only - refused ${url}`);
-      super(url, protocols);
       const room = String(url).slice(allowed.length);
+      // the relay's processes take turns, a socket each, as Caddy hands them out
+      super(`ws://127.0.0.1:${ports[next++ % ports.length]}/room/${room}`, protocols);
       tally.opened += 1;
       this.addEventListener('message', (e) => {
         const text = typeof e.data === 'string' ? e.data : '';
@@ -502,8 +511,11 @@ function stopDev(p) {
     /* already gone */
   }
 }
+/** The relay's workerd processes, when --relay-procs runs them. */
+let relayProcs = null;
 export const stopAll = () => {
   for (const p of [...started]) stopDev(p);
+  for (const p of relayProcs?.children ?? []) p?.kill('SIGKILL'); // a workerd left to drain outlives the run
 };
 
 // ═══ THE SERVICES ══════════════════════════════════════════════════════════════════════════════════════════════════
@@ -511,7 +523,11 @@ export const stopAll = () => {
 export async function standServices(o, state) {
   const accountPort = o.port,
     relayPort = o.port + 1;
-  for (const port of [accountPort, relayPort]) {
+  const procs = o['relay-procs'] ?? 0;
+  const relayPorts = procs > 0 ? Array.from({ length: procs }, (_, n) => relayPort + n) : [relayPort];
+  // each process's door to the others, right after the public ports
+  const doorPorts = relayPorts.slice(0, procs).map((p) => p + procs);
+  for (const port of [accountPort, ...relayPorts, ...doorPorts]) {
     if (await portHeld(port))
       throw new Error(
         `something already holds 127.0.0.1:${port} - stop it (an orphaned workerd: \`ps aux | grep workerd\`), or pass --port`,
@@ -580,13 +596,37 @@ export async function standServices(o, state) {
       'relay',
     );
   console.log('== booting both Workers in workerd');
-  const svc = { accountPort, relayPort, account: account(), relay: relay(), restartRelay: null };
+  const svc = {
+    accountPort,
+    relayPort,
+    relayPorts,
+    account: account(),
+    relay: procs > 0 ? null : relay(),
+    restartRelay: null,
+  };
   if (!(await healthy(accountPort, '/v1/health', 180)))
     throw new Error(`the account service never answered:\n${svc.account.log.slice(-2000)}`);
   // AUDIT SCALE C11: the private half read and the service up - it leaves the disk now, not at the run's end (the storm
   // restarts only the relay, whose file keeps the identity's public half and the gate's signing half for it, in the
   // run's own state directory, which the run removes)
   rmSync(acctEnv, { force: true });
+  if (procs > 0) {
+    relayProcs = await startRelayProcs({
+      procs,
+      state: join(state, 'relay'),
+      out: join(state, 'relay-run'),
+      env: { IDENTITY_PUBLIC_KEY: pub, GATE_SIGNING_KEY: gatePriv },
+      publicPort: relayPort,
+      doorPort: relayPort + procs,
+      accounts: `127.0.0.1:${accountPort}`,
+      toml: join(ROOT, 'server/wrangler.toml'),
+    });
+    svc.restartRelay = async () => {
+      await relayProcs.restart();
+      return true;
+    };
+    return svc;
+  }
   if (!(await healthy(relayPort, '/health', 180)))
     throw new Error(`the relay never answered:\n${svc.relay.log.slice(-2000)}`);
   svc.restartRelay = async () => {
@@ -937,7 +977,7 @@ export function reservoir(list, v, seen, max = POSE_SAMPLE_MAX) {
  * main thread's; a fleet only plays.
  */
 export class Fleet {
-  constructor({ o, accountPort, relayPort, runTag, from, to }) {
+  constructor({ o, accountPort, relayPort, relayPorts, runTag, from, to }) {
     this.o = o;
     this.relay = relayTally();
     this.poseSeen = 0;
@@ -956,7 +996,7 @@ export class Fleet {
       relayUrl: `ws://127.0.0.1:${relayPort}`,
       account: accountTally(),
       runTag,
-      WS: localWebSocket({ port: relayPort, tally: relay }),
+      WS: localWebSocket({ port: relayPort, ports: relayPorts, tally: relay }),
       clock: () => Date.now() - t0,
       ownerOf: new WeakMap(),
       trace: o.trace === 1,
@@ -1186,6 +1226,7 @@ async function main(o) {
         o,
         accountPort: svc.accountPort,
         relayPort: svc.relayPort,
+        relayPorts: svc.relayPorts,
         runTag,
         from: Math.floor((k * o.bots) / threads),
         to: Math.floor(((k + 1) * o.bots) / threads),
@@ -1267,6 +1308,7 @@ async function main(o) {
     console.warn = restore.warn;
     console.info = restore.info;
     for (const f of fleets) f.stop?.();
+    await relayProcs?.stop(); // its processes gone before their files are: Windows removes no open file
     stopAll();
     if (!o.keep) rmSync(state, { recursive: true, force: true });
     else console.log(`== the state is kept at ${state}`);

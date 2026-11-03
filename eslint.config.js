@@ -143,6 +143,20 @@ export default [
     rules: { 'no-undef': 'error', 'no-unused-vars': ['error', { argsIgnorePattern: '^_', caughtErrors: 'none' }], 'no-dupe-keys': 'error', 'no-dupe-class-members': 'error', 'no-sequences': ['error', { allowInParentheses: false }] },
   },
   {
+    // The relay's processes on our own boxes: the Worker entry workerd runs (.js) and the Node tools that build,
+    // start and lay out those processes (.mjs).
+    files: ['infra/relay/**/*.{js,mjs}'],
+    languageOptions: {
+      ecmaVersion: 'latest', sourceType: 'module',
+      globals: { console: 'readonly', URL: 'readonly', Request: 'readonly', Response: 'readonly', Headers: 'readonly', setTimeout: 'readonly', clearTimeout: 'readonly' },
+    },
+    rules: { 'no-undef': 'error', 'no-unused-vars': ['error', { argsIgnorePattern: '^_', caughtErrors: 'none' }], 'no-dupe-keys': 'error', 'no-dupe-class-members': 'error', 'no-sequences': ['error', { allowInParentheses: false }] },
+  },
+  {
+    files: ['infra/relay/**/*.mjs'],
+    languageOptions: { globals: { process: 'readonly', Buffer: 'readonly' } },
+  },
+  {
     // The headless rules the game server runs: no browser globals, no renderer, UI or
     // scene imports, and no unseeded randomness.
     files: ['src/sim/**/*.js'],
