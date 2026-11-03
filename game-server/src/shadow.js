@@ -222,6 +222,7 @@ export class MovementShadow {
       this.anchored = true;
       if (this.due) return;
       place(m, b.pos);
+      this._phase(m, b);
       this.airUntil = nowMs + AIR_GRACE_MS;
       return;
     }
@@ -233,13 +234,14 @@ export class MovementShadow {
       const got = this._spend(dt);
       if (!(got > 0)) continue;
       const input = inputOf(forward, strafe, bits);
-      if (told) this._asTold(m, input.jump && told.has(i));
+      if (told) input.jump = this._asTold(m, got, input.jump && told.has(i));
       m.update(got, input, yaw, pitch);
       if (told) this.owed = m.jumped ? 0 : Math.max(0, this.owed - got);
     }
     if (!this._nearMover([s0, b.pos])) {
       this.judged++;
-      if (this._throughWall(s0, b.pos)) this._flag('wall', dist(s0, b.pos), b.pos, s0);
+      // From where the server's own body ended: the motor itself may push a body out through a thin face.
+      if (this._throughWall(m.pos, b.pos)) this._flag('wall', dist(s0, b.pos), b.pos, s0);
       else {
         this._note('ahead', aheadBy(s0, m.pos, b.pos), AHEAD_FLAG_M, nowMs, b.pos, s0);
         if (nowMs >= this.airUntil) this._note('up', aboveBy(s0, m.pos, b.pos, !!this.level.looseFloor), AHEAD_FLAG_M, nowMs, b.pos, s0);
@@ -249,17 +251,31 @@ export class MovementShadow {
   }
 
   /**
-   * A client that says on which frames its body jumped has the server's body jump there alone. Left to
-   * its own key and gate, the server's body lands a frame apart from the client's, jumps a frame apart,
-   * and stays out of step. The jump is owed for one fixed step's time, as the two motors' steps may fall
-   * in different frames, and only a body on the server's own ground may take it.
+   * The jump key for a frame of a client that says where its body jumped: down only there. Left to its
+   * own key and gate, the server's body lands a frame apart from the client's, jumps a frame apart, and
+   * stays out of step. The jump is owed for one fixed step's time, as the two motors' steps may fall in
+   * different frames. The gate opens by the frame's last step, or sooner where the server's own time on
+   * the ground opens it, and only a body on the server's own ground may take it.
    */
-  _asTold(m, jumped) {
+  _asTold(m, dt, jumped) {
     if (jumped) this.owed = FIXED_DT;
-    if (this.owed > 0) {
-      if (!m.grounded) m.grounded = this._standing(m);
-      m.groundedTime = Math.max(m.groundedTime, GROUNDED_JUMP_GATE_S);
-    } else m.groundedTime = 0;
+    if (!(this.owed > 0)) return false;
+    const steps = Math.floor(((m._acc ?? 0) + dt) / FIXED_DT);
+    if (steps < 1) return true;
+    if (!m.grounded) m.grounded = this._standing(m);
+    m.groundedTime = Math.max(m.groundedTime, GROUNDED_JUMP_GATE_S - steps * FIXED_DT + 1e-9);
+    return true;
+  }
+
+  /**
+   * Stands the server's step clock where the client's is after a batch it did not replay. Out of
+   * phase, the two run a step apart at a batch's end, and a body running at full speed is ahead of
+   * the server by a step in every other batch. The client's word moves it less than one step, on a
+   * batch already held to the free rules; without it, the clock runs on by the batch's frames.
+   */
+  _phase(m, b) {
+    const ran = b.frames.reduce((sum, f) => sum + f[0], m._acc ?? 0);
+    m._acc = b.phase != null ? Math.min(b.phase, FIXED_DT - 1e-9) : ran % FIXED_DT;
   }
 
   /** Whether the server's body stands on its own ground, or within STAND_M above it. */

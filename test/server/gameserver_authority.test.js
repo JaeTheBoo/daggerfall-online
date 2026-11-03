@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { WebSocket } from 'ws';
 import { mintToken, importPublicKeyB64 } from '../../src/net/identityToken.js';
-import { PlayerMotor } from '../../src/player/motor.js';
+import { PlayerMotor, FIXED_DT } from '../../src/player/motor.js';
 import { ActionSystem } from '../../src/world/actionSystem.js';
 import { encodeFrame, readInputBatch, readFix, readStats, JUMP_BOOST_MAX } from '../../src/net/gsWire.js';
 import { colliderOfPlace } from '../../game-server/src/places.js';
@@ -55,12 +55,15 @@ function seeded(seed) {
 /**
  * A client motor and a shadow side by side, the client as the host sends: a batch every 50 ms of
  * the frames inside it, the frames its body jumped on, the last fix it obeyed, and free when the
- * host's own test says so. A cheater (`marks: false`) never calls itself free.
+ * host's own test says so, with its step clock on a batch that is. `phase` is how far the client's
+ * step clock stands from the server's fresh one. A cheater (`marks: false`) never calls itself free.
  */
-function pair({ level = { collider: room() }, stats = STATS, clientStats = stats, enforce = true, start = [0, 0, 0], hz = 60, jitter = 0, seed = 1, tell = true, marks = true } = {}) {
+function pair({ level = { collider: room() }, stats = STATS, clientStats = stats, enforce = true, start = [0, 0, 0], hz = 60, jitter = 0, seed = 1, tell = true, marks = true, phase = 0, syncs = true } = {}) {
   const client = new PlayerMotor(level.collider, clientStats, clientStats.jump ? { jumpBoost: () => clientStats.jump } : {});
   client.spawn(...start);
   for (let i = 0; i < 30; i++) client.update(1 / 60, IDLE, 0);
+  if (phase) client.update(phase * FIXED_DT, IDLE, 0);
+  const clockOf = (placed) => (placed && syncs ? { a: client._acc } : {});
   const s = { client, sent: [], flags: [], now: 0, clock: 0, n: 0, obey: true, peak: 0, b: 0, top: -Infinity };
   s.shadow = new MovementShadow({ level, stats, report: (f) => s.flags.push(f), enforce, send: (f) => s.sent.push({ ...f, sentMs: s.now }) });
   const rand = seeded(seed);
@@ -92,7 +95,7 @@ function pair({ level = { collider: room() }, stats = STATS, clientStats = stats
     if (cheat) cheat(client, s.b);
     s.b++;
     s.top = Math.max(s.top, client.pos[1]);
-    s.shadow.push(readInputBatch({ f, p: [...client.pos], free, anchor, ...(tell ? { j } : {}), ...(s.n ? { n: s.n } : {}) }));
+    s.shadow.push(readInputBatch({ f, p: [...client.pos], free, anchor, ...(tell ? { j } : {}), ...clockOf(free || anchor), ...(s.n ? { n: s.n } : {}) }));
     s.shadow.step((s.now += 50));
     for (const why of ['ahead', 'up']) {
       const sum = (s.shadow.recent.get(why) ?? []).reduce((acc, r) => acc + r[1], 0);
@@ -102,7 +105,7 @@ function pair({ level = { collider: room() }, stats = STATS, clientStats = stats
   s.walk = (batches, input, opts) => {
     for (let k = 0; k < batches; k++) s.batch(input, opts);
   };
-  s.shadow.push(readInputBatch({ f: [], p: [...client.pos], anchor: true }));
+  s.shadow.push(readInputBatch({ f: [], p: [...client.pos], anchor: true, ...clockOf(true) }));
   s.shadow.step((s.now += 50));
   return s;
 }
@@ -227,12 +230,12 @@ test('authority: a told jump is taken only from the ground, so a client that jum
 const HONEST = [
   ['a walk that turns', {}, () => (b) => [WALK, turning(b)]],
   ['a run at full stats', { stats: { speed: 100, running: 100, swimming: 100 } }, () => (b) => [{ ...WALK, run: true }, turning(b)]],
-  ['a zigzag run at 144 Hz with ragged frames', { hz: 144, jitter: 0.5 }, () => (b) => [{ forward: 1, strafe: b % 20 < 10 ? 1 : -1, run: true }, turning(b)]],
-  ['stop and go at 40 to 120 Hz', { jitter: 0.5, seed: 7 }, () => (b) => [{ forward: b % 30 < 15 ? 1 : 0, strafe: 0, run: true }, 0]],
+  ['a zigzag run at 144 Hz with ragged frames, out of phase', { hz: 144, jitter: 0.5, phase: 0.5 }, () => (b) => [{ forward: 1, strafe: b % 20 < 10 ? 1 : -1, run: true }, turning(b)]],
+  ['stop and go at 40 to 120 Hz, out of phase', { jitter: 0.5, seed: 7, phase: 0.3 }, () => (b) => [{ forward: b % 30 < 15 ? 1 : 0, strafe: 0, run: true }, 0]],
   ['up and down a flight of steps', { start: [-18, 0, 28] }, () => (b) => [{ forward: b % 80 < 40 ? 1 : -1, strafe: 0 }, 0]],
   ['jumps held at boost 1', {}, () => (b) => [{ ...WALK, run: true, jump: true }, turning(b)]],
-  ['jumps tapped at boost 1.7, one frame in three', { stats: { ...STATS, jump: 1.7 } }, () => tapping(1, 3)],
-  ['jumps tapped at boost 2.2, six frames in thirty, ragged frames', { stats: { ...STATS, jump: 2.2 }, jitter: 0.5 }, () => tapping(6, 30, WALK, turning)],
+  ['jumps tapped at boost 1.7, one frame in three, at 144 Hz out of phase', { stats: { ...STATS, jump: 1.7 }, hz: 144, phase: 0.7 }, () => tapping(1, 3)],
+  ['jumps tapped at boost 2.2, six frames in thirty, ragged frames', { stats: { ...STATS, jump: 2.2 }, jitter: 0.5, phase: 0.4 }, () => tapping(6, 30, WALK, turning)],
 ];
 
 test('authority: honest bodies are never put back, and no window gets halfway to its limit', () => {
@@ -265,6 +268,22 @@ test('authority: told jumps keep a high jumper in step where its own gate would 
   const untold = pair({ ...boosted, tell: false });
   untold.walk(300, tapping(6, 30));
   assert.ok(untold.flags.some((f) => f.why === 'up'), 'a client that does not say lands out of step and rises past the server');
+});
+
+test("authority: a placed batch stands the server's step clock where the client's is", () => {
+  const run = (b) => [{ ...WALK, run: true }, turning(b)];
+  const told = pair({ hz: 144, phase: 0.5 });
+  told.walk(200, run);
+  assert.deepEqual(told.flags, []);
+  assert.ok(Math.abs(told.shadow.motor._acc - told.client._acc) < 1e-9, 'one clock');
+  const untold = pair({ hz: 144, phase: 0.5, syncs: false });
+  untold.walk(200, run);
+  assert.ok(untold.flags.some((f) => f.why === 'ahead'), 'a step apart, a full run is a step ahead in every other batch');
+  const free = new MovementShadow({ level: { collider: room() }, stats: STATS, report: () => {} });
+  free.push(readInputBatch({ f: [], p: [0, 0, 0], anchor: true }));
+  free.push(readInputBatch({ f: [encodeFrame(0.01, IDLE, 0, 0), encodeFrame(0.01, IDLE, 0, 0)], p: [0, 0, 0], free: true }));
+  free.step(50);
+  assert.ok(Math.abs(free.motor._acc - (0.02 % FIXED_DT)) < 1e-9, 'without its word, the clock runs on by the frames');
 });
 
 test("authority: a door opened from afar is refused, and the seat gets the room's own state of it back", () => {
@@ -314,6 +333,9 @@ test("gs wire: a fix, and a batch's jumps and stamp, are read whole or not at al
   assert.deepEqual([old.jumps, old.fix], [null, 0], 'an older client says nothing of either');
   for (const j of [[1], [-1], [0.5], 'all', [0, 0]]) assert.equal(readInputBatch({ f: [f], p: [0, 0, 0], j }), null, JSON.stringify(j));
   assert.equal(readInputBatch({ f: [f], p: [0, 0, 0], n: -1 }), null);
+  assert.equal(readInputBatch({ f: [f], p: [0, 0, 0], a: 0.01 }).phase, 0.01);
+  assert.equal(readInputBatch({ f: [f], p: [0, 0, 0] }).phase, null);
+  for (const a of [-0.01, 1, 'x']) assert.equal(readInputBatch({ f: [f], p: [0, 0, 0], a }), null, `phase ${a}`);
   assert.equal(readStats({ jump: 99 }).jump, JUMP_BOOST_MAX);
   assert.equal('jump' in readStats({}), false, 'a hello without a boost claims none');
 });

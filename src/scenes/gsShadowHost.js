@@ -171,7 +171,9 @@ export function createGsShadowHost(motor, session, modes = null, { mint = (room)
     const at = frame.at;
     const p = [motor.pos[0] - at[0], motor.pos[1] - at[1], motor.pos[2] - at[2]];
     const w = motor.waterSurfaceY == null ? null : motor.waterSurfaceY - at[1];
-    ws.send(JSON.stringify({ t: 'in', f: frames, j: jumps, p, w, free, anchor, ...(fixN ? { n: fixN } : {}), ...(anchor && frame.turn ? { o: frame.turn } : {}) }));
+    // A batch the server does not replay leaves its step clock behind, so it is told where this one stands.
+    const a = free || anchor ? { a: motor._acc ?? 0 } : {};
+    ws.send(JSON.stringify({ t: 'in', f: frames, j: jumps, p, w, free, anchor, ...a, ...(fixN ? { n: fixN } : {}), ...(anchor && frame.turn ? { o: frame.turn } : {}) }));
     frames = [];
     jumps = [];
     free = false;

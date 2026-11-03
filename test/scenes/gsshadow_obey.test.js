@@ -147,6 +147,18 @@ test('client host: a fix from a socket it has left is not obeyed', async () => {
   assert.equal(h.host.fixN, 0);
 });
 
+test('client host: a batch the server does not replay carries the motor step clock, and a plain one does not', async () => {
+  const h = await hosted();
+  const [anchored] = h.ins();
+  assert.equal(anchored.anchor, true);
+  assert.equal(anchored.a, h.motor._acc);
+  h.tick(WALK, 100);
+  assert.equal('a' in h.ins().at(-1), false);
+  h.motor.levitating = true;
+  h.tick(WALK, 100);
+  assert.deepEqual([h.ins().at(-1).free, h.ins().at(-1).a], [true, h.motor._acc]);
+});
+
 test('client host: each batch says which of its frames the body jumped on', async () => {
   const h = await hosted();
   for (let i = 0; i < 12; i++) h.tick(IDLE, 0);
