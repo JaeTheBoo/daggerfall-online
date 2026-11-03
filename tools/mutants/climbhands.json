@@ -679,5 +679,41 @@
     "tests": [
       "test/player/climb/auditclimbhands.test.js"
     ]
+  },
+  {
+    "name": "CLIMBFORGE-layers-swapped",
+    "file": "src/combat/climbForge.js",
+    "old": "export const CLIMB_LAYERS = Object.freeze(['arm', 'hand']);",
+    "new": "export const CLIMB_LAYERS = Object.freeze(['hand', 'arm']);",
+    "tests": [
+      "test/combat/climbforge.test.js"
+    ]
+  },
+  {
+    "name": "CLIMBFORGE-armour-ignored",
+    "file": "src/combat/climbHands.js",
+    "old": "      wearing = { ...CLIMB_OUTFIT, ...next };",
+    "new": "      wearing = { ...CLIMB_OUTFIT };",
+    "tests": [
+      "test/combat/climbforge.test.js"
+    ]
+  },
+  {
+    "name": "CLIMBFORGE-pad-not-mirrored",
+    "file": "src/combat/climbForge.js",
+    "old": "  const left = b.flip ? r : l,",
+    "new": "  const left = l,",
+    "tests": [
+      "test/combat/climbforge.test.js"
+    ]
+  },
+  {
+    "name": "CLIMBFORGE-open-not-eased-to-letgo",
+    "file": "src/combat/climbHands.js",
+    "old": "      const t = clamp01(Math.max(this.openTo[s], this.letGo[s]));",
+    "new": "      const t = clamp01(this.openTo[s]);",
+    "tests": [
+      "test/combat/climbforge.test.js"
+    ]
   }
 ]

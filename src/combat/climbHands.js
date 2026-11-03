@@ -58,7 +58,7 @@ import { wrapAngle } from '../world/mat4.js'; // the one home for an angle into 
 import { weaponOffsetHeight } from '../ui/hud/hudLarge.js'; // AUDIT CLIMB-HANDS: the large HUD's bar, the classic sprite's own lift
 import { worldRectPx } from '../player/tapRay.js'; // CLIMB-HANDS II: the world's strip in canvas pixels (ROAD-E E5's one home)
 import { SETTINGS_DEFAULTS } from '../systems/settings/settingsDefaults.js'; // CLIMB-HANDS II: DFU's own FieldOfView, the lens a bare law sees through
-import { CLIMB_FORGE, CLIMB_FORGE_DIR, climbFrameAt, climbFrameBox, climbFrameFile } from './climbForge.js';
+import { CLIMB_FORGE, CLIMB_FORGE_DIR, CLIMB_LAYERS, CLIMB_OUTFIT, climbFrameAt, climbFrameBox, climbFrameFile } from './climbForge.js';
 
 /** DFU's design surface (FPSWeapon's 320x200) - module-local: ui/native/nativePanel.js exports the names (audit24's ratchet). */
 const NATIVE_W = 320;
@@ -678,12 +678,12 @@ export const climbArtUrl = (file) =>
 
 /**
  * The draw: the law plus its textures, each loaded once on first need (a promise in flight draws nothing). A hand
- * wears its forged frame (combat/climbForge.js) once its series is loaded, else its painting; a series that will not
- * load is never asked for again. `fetchBytes` is the door a test comes through; by default the pictures are fetched
- * from the build beside the page.
- * @param {{ renderer?: any, fetchBytes?: ((file: string) => Promise<any>) | null, decode?: (bytes: any) => Promise<any> }} [opts]
+ * wears its forged frame (combat/climbForge.js), a layer a garment of its `outfit`, once each layer's series is loaded,
+ * else its painting; a series that will not load is never asked for again. `wear` changes the outfit (armour).
+ * `fetchBytes` is the door a test comes through; by default the pictures are fetched from the build beside the page.
+ * @param {{ renderer?: any, fetchBytes?: ((file: string) => Promise<any>) | null, decode?: (bytes: any) => Promise<any>, outfit?: Record<string, string> }} [opts]
  */
-export function createClimbHands({ renderer, fetchBytes = null, decode = decodePng } = {}) {
+export function createClimbHands({ renderer, fetchBytes = null, decode = decodePng, outfit = CLIMB_OUTFIT } = {}) {
   const law = new ClimbHands();
   /** @type {Map<string, any>} */
   const tex = new Map();
@@ -712,17 +712,23 @@ export function createClimbHands({ renderer, fetchBytes = null, decode = decodeP
     });
     return null;
   };
-  /** A series' frame at `at` (0..1), once every frame of it is in: a hand never shows half a series. */
+  let wearing = { ...CLIMB_OUTFIT, ...outfit };
+  /** A series' frame at `at` (0..1), a texture a layer, once every frame of each layer is in: a hand never shows half
+   *  a series. */
   const forged = (series, at) => {
-    const files = Array.from({ length: series.count }, (_, k) => climbFrameFile(series, k));
-    if (files.some((f) => failed.has(f))) return null;
-    const all = files.map(load);
-    return all.every(Boolean) ? all[climbFrameAt(series, at)] : null;
+    const layers = CLIMB_LAYERS.map((layer) => Array.from({ length: series.count }, (_, k) => climbFrameFile(series, k, wearing[layer])));
+    if (layers.some((files) => files.some((f) => failed.has(f)))) return null;
+    const all = layers.map((files) => files.map(load));
+    return all.every((t) => t.every(Boolean)) ? all.map((t) => t[climbFrameAt(series, at)]) : null;
   };
   return {
     law,
     update(dt, climb, view) {
       return law.update(dt, climb, view);
+    },
+    /** The garments the arms wear, a layer each (combat/climbForge.js CLIMB_LAYERS): armour swaps one. */
+    wear(next) {
+      wearing = { ...CLIMB_OUTFIT, ...next };
     },
     /** Whether a hand is on the screen this frame (the weapon stays lowered while one is). */
     showing() {
@@ -745,9 +751,15 @@ export function createClimbHands({ renderer, fetchBytes = null, decode = decodeP
       // each sprite its forged frame, its box grown by the frame's pad; else its painting in the painting's box
       const one = (b, art, series, at) => {
         const f = forged(series, at);
-        const t = f ?? load(art.file);
+        if (f) {
+          const box = climbFrameBox(b, art, series);
+          for (const t of f) quad(t, box);
+          drew = true;
+          return;
+        }
+        const t = load(art.file);
         if (!t) return;
-        quad(t, f ? climbFrameBox(b, art, series) : b);
+        quad(t, b);
         drew = true;
       };
       if (out.reach) one(out.reach, REACH_ART, CLIMB_FORGE.reach, out.reach.flex ?? 0);

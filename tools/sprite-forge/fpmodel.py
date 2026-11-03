@@ -7,15 +7,16 @@ narrowing a little toward a long point and sweeping a little toward one edge. Ea
 smooth along, so each takes the lamp's light as Daggerfall's faces do. Only the blade shows: the classic frames cut it
 off at the screen's foot, below the guard.
 
-The fists (WEAPON10.CIF): the punches are a right fist in a leather glove with a flared cuff, on a forearm in a grey
-sleeve, its root the elbow. The kicks are a right leg: a slouched leather boot with its cuff turned down, its foot bent
-at the ankle, over laced leggings, its root the knee."""
+The fists (WEAPON10.CIF): the punches are the arm (fparm.py), the right one, its hand closed in a fist, its root the
+elbow. The kicks are a right leg: a slouched leather boot with its cuff turned down, its foot bent at the ankle, over
+laced leggings, its root the knee. The climbing arms (CLIMB) are the left arm, its hand gripping and reaching."""
 import json
 import math
 import os
 
 import numpy as np
 
+import fparm
 import fphand
 
 COMMON = {
@@ -49,8 +50,7 @@ CLIMB = {
 }
 SHAPE = {}
 ROWS = 64   # rings along the blade
-WRIST, KNUCKLES = 0.27, 0.137   # elbow to wrist, and wrist to the fist's front (at fist 1)
-FIST_GROW = (1.24, 1.24, 1.1)   # the fist's blobs, drawn at a bare hand's size, grown to the gloved fist's (x, y, z)
+WRIST = fparm.WRIST             # elbow to wrist
 SHIN = 0.42                     # knee to ankle
 
 
@@ -184,61 +184,6 @@ def _blob_mesh(name, blobs, res):
     return _MESH[name]
 
 
-# the gloved fist's fingers, index to little: across the knuckles (x), how far back each knuckle sits, each's girth
-FINGER_X = (0.034, 0.012, -0.011, -0.032)
-FINGER_BACK = (0.0, -0.002, 0.005, 0.013)
-FINGER_R = (0.0122, 0.0128, 0.0122, 0.0108)   # touching their neighbours, a crease left between each
-
-
-def _fist_blobs():
-    """The gloved right fist's blobs, in the forearm's space: the wrist at WRIST, the back of the hand toward +Y, the
-    thumb toward +X. Each finger is a knuckle and three joints: the first runs forward and down from the knuckle, making
-    the fist's flat front, the second curls back under, the third tucks into the palm. The thumb runs out from the palm
-    and lies across the second joints of the first two fingers, leaving the hollow Daggerfall's fist shows on its thumb
-    side. The leather is thick, so every part is a little fuller than a bare hand's."""
-    from body import blob, seg
-    z0 = WRIST
-    out = [
-        blob((0.0, -0.002, z0 + 0.002), (0.041, 0.031, 0.03)),           # the wrist
-        blob((0.0, 0.009, z0 + 0.046), (0.047, 0.022, 0.05)),            # the back of the hand
-        blob((0.002, -0.012, z0 + 0.04), (0.045, 0.02, 0.042)),          # the palm the fingertips press into
-        blob((0.033, -0.022, z0 + 0.03), (0.024, 0.026, 0.034)),         # the thumb's pad
-        blob((-0.03, -0.012, z0 + 0.05), (0.02, 0.02, 0.035)),           # the heel of the hand, little finger's side
-    ]
-    for x, back, r in zip(FINGER_X, FINGER_BACK, FINGER_R):
-        zk = z0 + 0.09 - back
-        out.append(blob((x, 0.016, zk - 0.002), (r * 1.15, r * 1.1, r * 1.1)))          # the knuckle
-        out.append(seg((x, 0.012, zk + 0.006), (x, -0.02, zk + 0.024), r))               # first joint, the front
-        out.append(blob((x, -0.021, zk + 0.023), (r * 1.05, r * 1.05, r * 1.05)))        # its knuckle
-        out.append(seg((x, -0.022, zk + 0.022), (x, -0.046, zk + 0.002), r * 0.95))      # second, curled back
-        out.append(seg((x, -0.046, zk + 0.002), (x * 0.95, -0.036, zk - 0.018), r * 0.85))   # third, pressed to the palm
-    out += [seg((0.042, -0.016, z0 + 0.014), (0.047, -0.036, z0 + 0.047), 0.016),        # the thumb's root
-            seg((0.047, -0.036, z0 + 0.047), (0.033, -0.053, z0 + 0.066), 0.0145),      # its first joint
-            seg((0.033, -0.053, z0 + 0.066), (0.008, -0.056, z0 + 0.076), 0.013)]       # lying across the fingers
-    return out
-
-
-def _fist(S):
-    """The punch: the sleeve, and the glove - a long gauntlet flaring toward the elbow, and the fist (materials 0, 1)."""
-    k, r = S['fist'], S['arm_r']
-    wrist = np.array([0.0, 0.0, WRIST])
-    open_z = WRIST - 0.072 * k   # the gauntlet's open end
-    z = np.linspace(0.0, open_z + 0.02, 28)
-    t = z / WRIST
-    sleeve = lambda t: (0.06 - 0.014 * t) * r   # noqa: E731   # baggy toward the elbow
-    sv, st = _axis_loft(z, sleeve(t), sleeve(t) * 0.88, caps=(True, False), n=40,
-                        swell=lambda i, th: _sleeve_folds(z[i], th))
-    # the gauntlet: its rim turned in onto the sleeve, so no opening shows, flaring out, then in to the wrist
-    lip = sleeve(open_z / WRIST)
-    gz = np.array([open_z - 0.004, open_z, open_z + 0.015, WRIST - 0.04 * k, WRIST - 0.02 * k, WRIST, WRIST + 0.02 * k])
-    ga = np.array([lip * 1.01, 0.056 * k, 0.054 * k, 0.05 * k, 0.047 * k, 0.044 * k, 0.04 * k])
-    gb = np.array([lip * 0.89, 0.05 * k, 0.048 * k, 0.043 * k, 0.039 * k, 0.034 * k, 0.03 * k])
-    gv, gt = _axis_loft(gz, ga, gb, n=36)
-    hv, ht = _blob_mesh('fist', _fist_blobs, 0.0024)
-    hv = wrist + (hv - wrist) * np.array(FIST_GROW) * k   # the glove's fist, wider than its cuff
-    return _join([(sv, st, 0), (gv, gt, 1), (hv, ht, 1)])
-
-
 def _foot_blobs():
     """The boot's ankle and foot, in the foot's own frame: the ankle at the origin, the toe along +Z, the instep +Y, the
     width X. A slouched boot's: the ankle round and wide, the foot a wedge from a broad heel to a narrow toe."""
@@ -264,18 +209,6 @@ def _foot_form(v):
     v[:, 0] *= 1.0 - 0.22 * t   # a round, blunt toe, not a point
     v[:, 1] = SOLE + (v[:, 1] - SOLE) * (1.0 - 0.3 * t) + 0.015 * t
     return v
-
-
-_SLEEVE = [(k, m, p, a) for k, m, p, a in zip(np.random.default_rng(14).uniform(18, 70, 6),
-                                              np.random.default_rng(15).choice([-2, -1, 1, 2], 6),
-                                              np.random.default_rng(16).uniform(0, 2 * np.pi, 6),
-                                              np.random.default_rng(17).uniform(0.5, 1.0, 6))]
-
-
-def _sleeve_folds(z, th):
-    """A loose sleeve's folds: broad swells and narrow creases running slantwise round the arm, at odd angles."""
-    wave = sum(a * (1.0 - 2.0 * np.abs(np.sin(k * z + m * th + p))) for k, m, p, a in _SLEEVE) / len(_SLEEVE)
-    return 0.07 * wave + 0.04 * np.sin(z * 11.0 + 0.8 * np.cos(th))
 
 
 _CREASES = [(k, m, p, a) for k, m, p, a in zip(np.random.default_rng(4).uniform(45, 120, 5),
@@ -317,47 +250,6 @@ def _boot(S):
     return _join([(lv, lt, 3), (cv, ct, 2), (bv, bt, 2), (fv, ft, 2)])
 
 
-def _climb_arm(S):
-    """The climbing arm: a pale linen sleeve, and over it a leather gauntlet glove on the left hand (fphand.py: a pose
-    bends its fingers). The gauntlet's cuff flares from the wrist over the sleeve, wrinkled where it bunches at the wrist,
-    and ends in a rolled rim turned in onto the sleeve. Materials 0, 1."""
-    k, r = S['hand'], S['arm_r']
-    open_z = WRIST - 0.08 * k   # the cuff's open end
-    z = np.linspace(0.0, open_z + 0.02, 28)
-    t = z / WRIST
-    sleeve = lambda t: (0.052 - 0.032 * t) * r   # noqa: E731   # loose toward the elbow, close at the wrist
-    sv, st = _axis_loft(z, sleeve(t), sleeve(t) * 0.88, caps=(True, False), n=40,
-                        swell=lambda i, th: _sleeve_folds(z[i], th))
-    lip = sleeve(open_z / WRIST)
-    # the cuff's profile from its rim to the hand: (height over the rim, across, deep)
-    prof = np.array([(-0.004, lip * 1.02 / k, lip * 0.9 / k), (-0.001, 0.042, 0.036), (0.004, 0.045, 0.038),
-                     (0.011, 0.042, 0.035), (0.03, 0.04, 0.032), (0.055, 0.037, 0.028), (0.07, 0.036, 0.027),
-                     (0.08, 0.035, 0.026), (0.092, 0.035, 0.025)])
-    gz = np.linspace(prof[0, 0], prof[-1, 0], 30)
-    ga = np.interp(gz, prof[:, 0], prof[:, 1]) * k
-    gb = np.interp(gz, prof[:, 0], prof[:, 2]) * k
-    gz = open_z + gz * k
-    bunch = np.clip((gz - open_z - 0.02 * k) / (0.06 * k), 0.0, 1.0)   # wrinkles bunch toward the wrist
-    gv, gt = _axis_loft(gz, ga, gb, n=40, swell=lambda i, th: bunch[i] * _cuff_wrinkles(gz[i], th))
-    wrist = np.array([0.0, 0.0, WRIST])
-    out, piece = [(sv, st, 0), (gv, gt, 1)], [np.full(len(sv) + len(gv), -1)]
-    for i, (name, blobs) in enumerate(fphand.pieces().items()):
-        hv, ht = _blob_mesh(f'climb_{name}', blobs, 0.0022)
-        out.append((wrist + (hv - wrist) * k, ht, 1))
-        piece.append(np.full(len(hv), i))
-    v, q, m = _join(out)
-    _RIGS[('climbarm', 'arm', k, len(v))] = fphand.rig(v, np.concatenate(piece), k)
-    return v, q, m
-
-
-def _cuff_wrinkles(z, th):
-    """A gauntlet's cuff wrinkles: soft rings round it, a little slanted, as leather bunches at a bent wrist."""
-    return 0.06 * np.sin(z * 260.0 + 0.6 * np.cos(th) + 0.4 * np.sin(2 * th)) + 0.02 * np.sin(z * 520.0 + th)
-
-
-_RIGS = {}   # (weapon, part, hand size, vertices) -> a jointed part's rig, made with its mesh
-
-
 def _join(pieces):
     vs, ts, ms, base = [], [], [], 0
     for v, t, m in pieces:
@@ -373,13 +265,16 @@ WEAPONS = {
                   'length': lambda S, part: S['blade_len'],
                   'girth': lambda S, part: S['blade_w'] * (0.6 + 0.4 * S['narrow']),
                   'root_r': lambda S, part: S['blade_w'] / 2},
-    'fists': {'parts': {'fist': _fist, 'boot': _boot}, 'mats': ('sleeve', 'glove', 'boot', 'legging'), 'shape': FISTS,
-              'length': lambda S, part: WRIST + KNUCKLES * S['fist'] if part == 'fist' else SHIN,
-              'girth': lambda S, part: 0.12 * S['fist'] if part == 'fist' else 0.17 * S['boot_r'],
-              'root_r': lambda S, part: 0.06 * S['arm_r'] if part == 'fist' else 0.075 * S['boot_r'],
-              'joints': {'boot': (('bend', 8.0, (-45.0, 45.0), 25.0, 0.0),)}},
-    'climbarm': {'parts': {'arm': _climb_arm}, 'mats': ('linen', 'gauntlet'), 'shape': CLIMB,
-                 'length': lambda S, part: WRIST + 0.088 * S['hand'],
+    'fists': {'parts': {'fist': lambda S: fparm.arm(S['fist'], S['arm_r'], 'R'), 'boot': _boot},
+              'mats': fparm.mats() + ('boot', 'legging'), 'shape': FISTS,
+              'arms': {'fist': ('R', 'fist')},
+              'length': lambda S, part: WRIST + fphand.KNUCKLES * S['fist'] if part == 'fist' else SHIN,
+              'girth': lambda S, part: 0.1 * S['arm_r'] if part == 'fist' else 0.17 * S['boot_r'],
+              'root_r': lambda S, part: 0.052 * S['arm_r'] if part == 'fist' else 0.075 * S['boot_r'],
+              'joints': {'boot': (('bend', 8.0, (-45.0, 45.0), 25.0, 0.0),), 'fist': fphand.FIST_JOINTS}},
+    'climbarm': {'parts': {'arm': lambda S: fparm.arm(S['hand'], S['arm_r'], 'L')}, 'mats': fparm.mats(),
+                 'shape': CLIMB, 'arms': {'arm': ('L', 'hand')},
+                 'length': lambda S, part: WRIST + fphand.KNUCKLES * S['hand'],
                  'girth': lambda S, part: 0.1 * S['arm_r'],
                  'root_r': lambda S, part: 0.052 * S['arm_r'],
                  'joints': {'arm': fphand.JOINTS}},
@@ -401,7 +296,7 @@ def root_radius(weapon, S=None, part=None):
 def joints(weapon, part=None):
     """A part's joints beyond its place on the screen: (name, the fit's step, its bounds, the prior's unit, its rest), a
     number each a pose carries by name. The boot bends its ankle (`bend`, degrees, opening it past the shape's `ankle`);
-    the climbing arm bends its fingers, thumb and wrist (fphand.JOINTS)."""
+    the arm bends its fingers, thumb and wrist (fphand.JOINTS; a punch's held to a fist, fphand.FIST_JOINTS)."""
     return WEAPONS[weapon].get('joints', {}).get(part or parts(weapon)[0], ())
 
 
@@ -414,11 +309,13 @@ def _ankle(S=None):
 def posed(weapon, part, v, pose, S=None):
     """A part's vertices `v` bent as `pose` bends its joints (fpstage.pose_matrix places the part; this bends it)."""
     part = part or parts(weapon)[0]
-    if weapon == 'climbarm':
-        k = (S or SHAPE)['hand']
-        if ('climbarm', part, k, len(v)) not in _RIGS:
+    arm = WEAPONS[weapon].get('arms', {}).get(part)
+    if arm:   # the arm (fparm.py): its hand bent at its joints, a joint the pose leaves out at its rest
+        side, key = arm
+        k = (S or SHAPE)[key]
+        if not fparm.has_rig(k, len(v)):
             arrays(weapon, S, part)
-        return fphand.pose(v, _RIGS[('climbarm', part, k, len(v))], pose)
+        return fparm.posed(v, {**{j[0]: j[4] for j in joints(weapon, part)}, **pose}, k, side)
     bend = pose.get('bend', 0.0) if joints(weapon, part) else 0.0
     if not bend:
         return v
@@ -473,26 +370,21 @@ def build(weapon, M, S=None):
 
 
 def palette():
-    """The weapons' materials. A metal is grey: in the game every grey is the metal the dye recolours. The sleeve is
-    drawn in that band too, so it is grey, and dyed as Daggerfall's is."""
+    """The weapons' materials. A metal is grey: in the game every grey is the metal the dye recolours. The arm's sleeve
+    is drawn in that band too, so it is grey, and dyed as Daggerfall's is."""
     import materials
     return {
         'blade': _diffuse(materials.speckle('blade', (0.57, 0.57, 0.57), (0.6, 0.6, 0.6), scale=900.0, at=0.45,
                                             rough=0.9, metal=0.0)),
-        'sleeve': _diffuse(materials.speckle('sleeve', (0.47, 0.47, 0.47), (0.56, 0.56, 0.56), scale=220.0, at=0.45,
-                                             rough=0.95, metal=0.0)),
-        'glove': _leather('glove', (0.28, 0.19, 0.07), (0.35, 0.24, 0.1), scale=40.0, rough=0.38, crease=0.72,
-                          period=0.04, width=0.1, bump=0.25, ridge_lift=0.05),
         'boot': _leather('boot', (0.17, 0.05, 0.025), (0.32, 0.14, 0.06), scale=45.0, rough=0.5, crease=0.2,
                          period=0.03, width=0.2, bump=0.9, ridge_lift=0.16, patches=0.06),
         'legging': _laced('legging', (0.5, 0.4, 0.22), (0.08, 0.055, 0.03)),
-        # the climbing arm's pale sleeve, folded slantwise every few pixels as the climbing paintings draw it
-        'linen': _leather('linen', (0.52, 0.52, 0.52), (0.64, 0.64, 0.64), scale=30.0, rough=0.95, crease=0.55,
-                          period=0.008, width=0.24, bump=0.3, ridge_lift=0.12, patches=None, distortion=4.0,
-                          rings=0.0),
-        # the climbing arm's gauntlet: mottled, finely creased, with a satin sheen on its knuckles
-        'gauntlet': _leather('gauntlet', (0.22, 0.14, 0.055), (0.4, 0.27, 0.12), scale=70.0, rough=0.5, crease=0.62,
-                             period=0.022, width=0.12, bump=0.4, ridge_lift=0.08, patches=0.05),
+        # the arm's linen sleeve: its creases are in its shape (fparm.py), the cloth plain, faintly mottled and woven
+        'linen': _linen('linen', (0.56, 0.56, 0.56), (0.66, 0.66, 0.66)),
+        # the arm's leather gauntlet: mottled, finely creased, a soft satin sheen on its knuckles (a hard one snaps to a
+        # palette's pinks)
+        'gauntlet': _leather('gauntlet', (0.22, 0.14, 0.055), (0.4, 0.27, 0.12), scale=70.0, rough=0.62, crease=0.72,
+                             period=0.022, width=0.09, bump=0.3, ridge_lift=0.08, patches=0.05, rings=0.0),
     }
 
 
@@ -644,6 +536,47 @@ def _laced(name, cloth, cord):
     L.new(mix.outputs['Result'], eyelet.inputs['A'])
     L.new(ring, eyelet.inputs['Factor'])
     L.new(eyelet.outputs['Result'], b.inputs['Base Color'])
+    return m
+
+
+def _linen(name, dark, light):
+    """Plain linen: grey and faintly mottled (its weave is finer than a pixel). Its folds are its shape's: the light
+    shades them, and each crease's valley falls dark in its own shadow."""
+    import bpy
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    nt = m.node_tree
+    L = nt.links
+    b = nt.nodes['Principled BSDF']
+    b.inputs['Roughness'].default_value = 0.95
+    b.inputs['Specular IOR Level'].default_value = 0.0
+    mp = nt.nodes.new('ShaderNodeMapping')
+    mp.inputs['Scale'].default_value = (40.0, 40.0, 40.0)
+    L.new(_rest_vector(nt), mp.inputs['Vector'])
+    mottle = nt.nodes.new('ShaderNodeTexNoise')
+    mottle.inputs['Scale'].default_value = 0.8
+    mottle.inputs['Detail'].default_value = 4.0
+    L.new(mp.outputs['Vector'], mottle.inputs['Vector'])
+    ramp = nt.nodes.new('ShaderNodeValToRGB')
+    ramp.color_ramp.elements[0].position, ramp.color_ramp.elements[0].color = 0.35, (*dark, 1)
+    ramp.color_ramp.elements[1].position, ramp.color_ramp.elements[1].color = 0.65, (*light, 1)
+    L.new(mottle.outputs['Fac'], ramp.inputs['Fac'])
+    # a crease's valley falls dark whatever the light, as a painted fold does: the cloth's own occlusion
+    ao = nt.nodes.new('ShaderNodeAmbientOcclusion')
+    ao.only_local = True
+    ao.samples = 32
+    ao.inputs['Distance'].default_value = 0.02
+    fold = nt.nodes.new('ShaderNodeMapRange')
+    fold.inputs['From Min'].default_value, fold.inputs['From Max'].default_value = 0.6, 0.95
+    fold.inputs['To Min'].default_value, fold.inputs['To Max'].default_value = 0.3, 1.0
+    L.new(ao.outputs['AO'], fold.inputs['Value'])
+    shade = nt.nodes.new('ShaderNodeMix')
+    shade.data_type = 'RGBA'
+    shade.blend_type = 'MULTIPLY'
+    shade.inputs['Factor'].default_value = 1.0
+    L.new(ramp.outputs['Color'], shade.inputs['A'])
+    L.new(fold.outputs['Result'], shade.inputs['B'])
+    L.new(shade.outputs['Result'], b.inputs['Base Color'])
     return m
 
 

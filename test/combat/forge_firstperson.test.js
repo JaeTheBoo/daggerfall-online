@@ -206,7 +206,14 @@ test('FP7: the studio serves a forge frame by its weapon file once its listing l
   assert.equal(await forgeWeaponPicture('WEAPON04.CIF', 0, 0), null, 'no listing asked: no frame, and no wait');
 });
 
-test('FP8: the poses - one a fitted frame, the hand off the screen and below its middle, within an arm\'s reach; only a kick bends', () => {
+/** The arm's hand's joints (tools/sprite-forge/fphand.py JOINTS): name -> [low, high] degrees. */
+const HAND_JOINTS = Object.fromEntries(
+  [...readFileSync(join(root, 'tools/sprite-forge/fphand.py'), 'utf8').split('JOINTS = (')[1].split('\n)')[0].matchAll(/\('(\w+)', [\d.]+, \(([-\d.]+), ([-\d.]+)\)/g)]
+    .map((m) => [m[1], [Number(m[2]), Number(m[3])]]),
+);
+
+test('FP8: the poses - one a fitted frame, the hand off the screen and below its middle, within an arm\'s reach; a kick bends its ankle, a punch its hand to a fist', () => {
+  assert.deepEqual(Object.keys(HAND_JOINTS), ['knuckle', 'fold', 'spread', 'thumb_in', 'thumb_bend', 'wrist', 'tilt']);
   for (const spec of specs) {
     const fit = table(spec, 'fit');
     const want = spec.records.flatMap((rec, r) => ('mirror' in rec ? [] : Array.from({ length: rec.frames }, (_, f) => `${r}:${f}`)));
@@ -214,10 +221,13 @@ test('FP8: the poses - one a fitted frame, the hand off the screen and below its
     for (const [key, p] of Object.entries(fit)) {
       const at = `${spec.archive} ${key}`;
       const part = spec.records[Number(key.split(':')[0])].part;
-      // a kick's ankle flexes through its swing: a boot's pose may bend its joint, within reason
-      const keys = part === 'boot' && 'bend' in p ? ['base', 'bend', 'depth', 'roll', 'tip'] : ['base', 'depth', 'roll', 'tip'];
-      assert.deepEqual(Object.keys(p).sort(), keys, at);
+      // a kick's ankle flexes through its swing: a boot's pose may bend its joint, within reason; a punch's hand is the
+      // arm's, its joints held to a fist
+      const joints = part === 'boot' && 'bend' in p ? ['bend'] : part === 'fist' && 'knuckle' in p ? Object.keys(HAND_JOINTS) : [];
+      assert.deepEqual(Object.keys(p).sort(), ['base', 'depth', 'roll', 'tip', ...joints].sort(), at);
       if ('bend' in p) assert.ok(Math.abs(p.bend) <= 60, `${at}: bend ${p.bend}`);
+      for (const [n, [lo, hi]] of Object.entries(HAND_JOINTS)) if (n in p) assert.ok(p[n] >= lo - 5 && p[n] <= hi + 5, `${at}: ${n} ${p[n]}`);
+      if (part === 'fist' && 'knuckle' in p) assert.ok(p.knuckle >= 60 && p.fold >= 70, `${at}: a fist (${p.knuckle}, ${p.fold})`);
       const [u, v] = p.base;
       assert.ok(u <= 0 || u >= NATIVE_W || v >= NATIVE_H, `${at}: the hand at ${u}, ${v} is on the screen`);
       assert.ok(v >= NATIVE_H / 2, `${at}: the hand over the eye`);
@@ -235,7 +245,7 @@ test('FP8b: a key, typed by hand, names a fitted frame and is a pose of its kind
     for (const [key, p] of Object.entries(keys)) {
       const at = `${spec.archive} key ${key}`;
       assert.ok(key in fit, `${at} names no fitted frame`);
-      assert.deepEqual(Object.keys(p).filter((k) => k !== 'bend').sort(), ['base', 'depth', 'roll', 'tip'], at);
+      assert.deepEqual(Object.keys(p).filter((k) => k !== 'bend' && !(k in HAND_JOINTS)).sort(), ['base', 'depth', 'roll', 'tip'], at);
       for (const n of [...p.base, ...p.tip, p.depth, p.roll]) assert.ok(Number.isFinite(n), at);
     }
   }

@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { readPng } from '../../tools/pngIO.mjs';
-import { CLIMB_FORGE, CLIMB_FORGE_DIR, climbForgeFiles, climbFrameAt, climbFrameBox, climbFrameFile } from '../../src/combat/climbForge.js';
+import { CLIMB_FORGE, CLIMB_FORGE_DIR, CLIMB_LAYERS, CLIMB_OUTFIT, climbForgeFiles, climbFrameAt, climbFrameBox, climbFrameFile } from '../../src/combat/climbForge.js';
 import { ClimbHands, createClimbHands, GRIP_ART, REACH_ART } from '../../src/combat/climbHands.js';
 
 const root = new URL('../../', import.meta.url);
@@ -31,18 +31,22 @@ const moveFrames = (m, dur, base) => {
   return Array.from({ length: n }, (_, i) => { const t = (i + 1) / n; return { climb: { ...base(t), move: obj }, mt: t }; });
 };
 
-test('CLIMB-FORGE the frames: each series as its catalogue says, each frame its painting\'s canvas grown by the pad, and the spec the same', () => {
+test('CLIMB-FORGE the frames: each series as its catalogue says, a layer a garment, each frame its painting\'s canvas grown by the pad, and the spec the same', () => {
   const arts = { grip: GRIP_ART, reach: REACH_ART };
   for (const [name, s] of Object.entries(CLIMB_FORGE)) {
     const art = arts[name];
     const [l, t, r, b] = s.pad;
     assert.deepEqual([s.w, s.h], [art.w + l + r, art.h + t + b], `${name}: the painting's canvas and its pad`);
     for (let k = 0; k < s.count; k++) {
-      const png = readPng(rd(`public/${climbFrameFile(s, k)}`));
-      assert.deepEqual([png.width, png.height], [s.w, s.h], `${name}-${k}`);
-      let on = 0;
-      for (let i = 3; i < png.data.length; i += 4) on += png.data[i] > 0 ? 1 : 0;
-      assert.ok(on > 0.15 * s.w * s.h, `${name}-${k} draws an arm`);
+      const drawn = CLIMB_LAYERS.map((layer) => {
+        const png = readPng(rd(`public/${climbFrameFile(s, k, CLIMB_OUTFIT[layer])}`));
+        assert.deepEqual([png.width, png.height], [s.w, s.h], `${CLIMB_OUTFIT[layer]}/${name}-${k}`);
+        let on = 0;
+        for (let i = 3; i < png.data.length; i += 4) on += png.data[i] > 0 ? 1 : 0;
+        return on;
+      });
+      assert.ok(drawn.every((on) => on > 0.04 * s.w * s.h), `${name}-${k}: each garment draws its part (${drawn})`);
+      assert.ok(drawn[0] + drawn[1] > 0.15 * s.w * s.h, `${name}-${k} draws an arm`);
     }
     const rec = spec.records.find((x) => x.series?.name === name);
     assert.ok(rec, `${name}: a spec record renders it`);
@@ -53,10 +57,13 @@ test('CLIMB-FORGE the frames: each series as its catalogue says, each frame its 
     const [x, y] = rec.screen;
     assert.ok(x - l >= 0 && y - t >= 0 && x + art.w + r <= 320 && y + art.h + b <= 200, `${name}: rendered whole on the eye's screen`);
   }
-  assert.deepEqual(climbForgeFiles(), [
-    ...Array.from({ length: CLIMB_FORGE.grip.count }, (_, k) => `${CLIMB_FORGE_DIR}grip-${k}.png`),
-    ...Array.from({ length: CLIMB_FORGE.reach.count }, (_, k) => `${CLIMB_FORGE_DIR}reach-${k}.png`),
-  ]);
+  const series = (garment) => [
+    ...Array.from({ length: CLIMB_FORGE.grip.count }, (_, k) => `${CLIMB_FORGE_DIR}${garment}/grip-${k}.png`),
+    ...Array.from({ length: CLIMB_FORGE.reach.count }, (_, k) => `${CLIMB_FORGE_DIR}${garment}/reach-${k}.png`),
+  ];
+  assert.deepEqual(CLIMB_LAYERS, ['arm', 'hand'], 'the arm\'s garment under the hand\'s');
+  assert.deepEqual(climbForgeFiles(), [...series(CLIMB_OUTFIT.arm), ...series(CLIMB_OUTFIT.hand)]);
+  assert.deepEqual(climbForgeFiles({ arm: 'mail', hand: 'plate' }), [...series('mail'), ...series('plate')], 'armour is a garment more');
 });
 
 test('CLIMB-FORGE a frame by how open the hand is, and its box the painting\'s grown by the pad, mirrored with the hand', () => {
@@ -100,6 +107,7 @@ test('CLIMB-FORGE the law: a mantle\'s hands pressed flat on the top, and the re
     if (o.reach) flex.push(o.reach.flex);
   }
   assert.ok(flex.length > 100 && flex.every((f) => f >= 0 && f <= 1));
+  assert.ok(look.open.R > 0.95 && look.open.L < 0.05, `looked right: the right hand let go, open (${look.open.R.toFixed(2)}), the left on the stone`);
   assert.ok(Math.max(...flex.slice(-120)) - Math.min(...flex.slice(-120)) > 0.3, 'its fingers flex as it feels for a hold');
 });
 
@@ -124,25 +132,36 @@ test('CLIMB-FORGE the draw: each hand its forged frame once the series is in, it
   await new Promise((r) => setTimeout(r, 0));
   quads.length = 0;
   assert.equal(hands.draw(canvas), true);
-  assert.deepEqual(quads.map((q) => q.tex.key), ['climbhands:art/climb/grip-0.png', 'climbhands:art/climb/grip-0.png'], 'both closed on the stone');
+  const layered = (k) => [`climbhands:art/climb/linen/grip-${k}.png`, `climbhands:art/climb/gauntlet/grip-${k}.png`];
+  assert.deepEqual(quads.map((q) => q.tex.key), [...layered(0), ...layered(0)], 'both closed on the stone, the sleeve under the gauntlet');
   const near = (a, b) => Math.abs(a - b) < 1e-9;
   hands.law.out.grips.forEach((g, i) => {
-    const box = climbFrameBox(g, GRIP_ART, CLIMB_FORGE.grip), q = quads[i].rect;
-    assert.ok(near(q.x, box.x * 2) && near(q.y, box.y * 2) && near(q.w, box.w * 2) && near(q.h, box.h * 2), `${g.side}: the painting's box grown by the pad`);
+    const box = climbFrameBox(g, GRIP_ART, CLIMB_FORGE.grip);
+    for (const q of [quads[2 * i].rect, quads[2 * i + 1].rect]) {
+      assert.ok(near(q.x, box.x * 2) && near(q.y, box.y * 2) && near(q.w, box.w * 2) && near(q.h, box.h * 2), `${g.side}: the painting's box grown by the pad`);
+    }
     assert.ok(near(box.w / box.h, CLIMB_FORGE.grip.w / CLIMB_FORGE.grip.h), 'at the frame\'s own aspect');
   });
   assert.equal(quads[0].uv, undefined, 'the left as forged');
-  assert.deepEqual(quads[1].uv, { u0: 1, v0: 0, u1: 0, v1: 1 }, 'the right its mirror');
+  assert.deepEqual(quads[3].uv, { u0: 1, v0: 0, u1: 0, v1: 1 }, 'the right its mirror');
   for (let i = 0; i < 40; i++) hands.update(DT, hang(i * 0.012), { yaw: 0, pitch: 0 });
   quads.length = 0;
   hands.draw(canvas);
   const open = hands.law.out.grips.map((g) => climbFrameAt(CLIMB_FORGE.grip, g.open));
-  assert.deepEqual(quads.map((q) => q.tex.key), open.map((k) => `climbhands:art/climb/grip-${k}.png`), 'each its own frame by how open it is');
+  assert.deepEqual(quads.map((q) => q.tex.key), open.flatMap(layered), 'each its own frame by how open it is');
   assert.ok(open.some((k) => k > 0), 'a hand reaching mid-shimmy');
+  hands.wear({ hand: 'plate' });
+  quads.length = 0;
+  hands.draw(canvas);
+  await new Promise((r) => setTimeout(r, 0));
+  quads.length = 0;
+  hands.draw(canvas);
+  assert.ok(quads.length && quads.every((q) => !q.tex.key.includes('gauntlet')), 'armour worn: its own layer, the sleeve kept');
+  assert.ok(quads.some((q) => q.tex.key.includes('/plate/')) && quads.some((q) => q.tex.key.includes('/linen/')));
 });
 
 test('CLIMB-FORGE the draw: a series that will not load is never shown half, and the painting stands in', async () => {
-  const { hands, quads, asked } = rig((f) => f === `${CLIMB_FORGE_DIR}grip-3.png`);
+  const { hands, quads, asked } = rig((f) => f === `${CLIMB_FORGE_DIR}gauntlet/grip-3.png`);
   const canvas = { width: 640, height: 400 };
   for (let i = 0; i < 90; i++) hands.update(DT, hang(0), { yaw: 0, pitch: 0 });
   hands.draw(canvas);

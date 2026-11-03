@@ -2,10 +2,15 @@
 // The climbing hands' forged frames: the first-person forge's own climbing arm (tools/sprite-forge/specs/CLIMB.json),
 // fitted to each climbing painting and rendered with its hand opening in steps - the grip from holding the stone (0)
 // to open (the last), the reach from a closed claw to a spread hand. Each frame is its painting's canvas grown by a
-// pad, so open fingers have room. The paintings stay the fallback: a frame not loaded, or missing, draws its painting.
+// pad, so open fingers have room. Each frame is a layer a garment: the arm's (the sleeve) under the hand's (the
+// gauntlet), so armour swaps one without the rest. The paintings stay the fallback while a frame is not in.
 
-/** Where the frames are served from, beside the paintings. */
+/** Where the frames are served from, beside the paintings: a folder a garment. */
 export const CLIMB_FORGE_DIR = 'art/climb/';
+
+/** The layers, drawn in this order, and the garment each wears unless armour says otherwise. */
+export const CLIMB_LAYERS = Object.freeze(['arm', 'hand']);
+export const CLIMB_OUTFIT = Object.freeze({ arm: 'linen', hand: 'gauntlet' });
 
 /** @typedef {{ name: string, count: number, w: number, h: number, pad: readonly number[] }} ClimbSeries */
 
@@ -18,12 +23,14 @@ export const CLIMB_FORGE = Object.freeze({
 
 const clamp01 = (x) => Math.min(1, Math.max(0, Number.isFinite(x) ? x : 0));
 
-/** A series' frame `k`, as served. */
-export const climbFrameFile = (series, k) => `${CLIMB_FORGE_DIR}${series.name}-${k}.png`;
+/** A garment's frame `k` of a series, as served. */
+export const climbFrameFile = (series, k, garment) => `${CLIMB_FORGE_DIR}${garment}/${series.name}-${k}.png`;
 
-/** Every forged frame, as served. */
-export const climbForgeFiles = () =>
-  Object.values(CLIMB_FORGE).flatMap((s) => Array.from({ length: s.count }, (_, k) => climbFrameFile(s, k)));
+/** Every forged frame an outfit wears, as served. */
+export const climbForgeFiles = (outfit = CLIMB_OUTFIT) =>
+  CLIMB_LAYERS.flatMap((layer) =>
+    Object.values(CLIMB_FORGE).flatMap((s) => Array.from({ length: s.count }, (_, k) => climbFrameFile(s, k, outfit[layer]))),
+  );
 
 /** The frame of a series that shows `open` (0..1): the nearest step. */
 export const climbFrameAt = (series, open) => Math.round(clamp01(open) * (series.count - 1));

@@ -17,12 +17,13 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import numpy as np  # noqa: E402
 
+import fparm  # noqa: E402
 import fpmodel  # noqa: E402
 import fpstage  # noqa: E402
 
 # a material's class in the reference (reference.mjs): 5 the band the metal dye recolours (a climbing painting's grey
 # cloth), 6 the tan ramp (its leather), 7 the red-brown ramp, else 1
-CLASSES = {'blade': 5, 'sleeve': 5, 'linen': 5, 'glove': 6, 'gauntlet': 6, 'legging': 6, 'boot': 7}
+CLASSES = {'blade': 5, 'linen': 5, 'gauntlet': 6, 'legging': 6, 'boot': 7}
 
 
 def pairs_with(name, ref):
@@ -93,6 +94,8 @@ class Eye:
         ids = {n: k + 1 for k, n in enumerate(self.names)}
         self.ids = {part: fpmodel.triangles(self.weapon, ids, part=part) for part in self.obs}
         self.rest = {part: v for part, (v, _, _) in self.ids.items()}   # each part's mesh before its joints bend it
+        self.hide = {n: _camera_switch(self.M[n]) for n in self.names}   # a material hidden from the eye (its layer's)
+        bpy.context.scene.cycles.transparent_max_bounces = 64   # a ray through a hidden hand crosses every finger
         self.tmp = os.path.join(tempfile.mkdtemp(), 'f.png')
 
     def matrix(self, pose, part):
@@ -100,19 +103,27 @@ class Eye:
         M, _ = fpstage.pose_matrix(pose, S, fpmodel.length(self.weapon, S, part))
         return np.diag([1.0, 1.0, S['aspect'], 1.0]) @ M   # the screen's pixel aspect, laid on the scene
 
-    def id_map(self, pose, part):
-        """Each pixel's material (its index in `names`, from 1; 0 none), by the fitter's raster."""
+    def id_map(self, pose, part, only=None):
+        """Each pixel's material (its index in `names`, from 1; 0 none), by the fitter's raster: of `only` those
+        materials, when given."""
         v, t, c = self.ids[part]
+        if only is not None:
+            keep = np.isin(c, [self.names.index(n) + 1 for n in only])
+            t, c = t[keep], c[keep]
         v = fpmodel.posed(self.weapon, part, v, pose)
         M, _ = fpstage.pose_matrix(pose, fpmodel.SHAPE, fpmodel.length(self.weapon, fpmodel.SHAPE, part))
         P = v @ M[:3, :3].T + M[:3, 3]
         tri = fpstage.raster(*fpstage.project(P, fpmodel.SHAPE), t)
         return np.where(tri >= 0, c[np.maximum(tri, 0)], 0)
 
-    def screen(self, pose, part, raw=False):
-        """The whole screen with `part` at `pose`, graded (or `raw`, as rendered): (h, w, 4) uint8."""
+    def screen(self, pose, part, raw=False, only=None):
+        """The whole screen with `part` at `pose`, graded (or `raw`, as rendered): (h, w, 4) uint8. With `only`, only
+        those materials are seen: the rest still shade them and cast their shadows (a garment's layer)."""
         from mathutils import Matrix
         import stage
+        for n, (hide, back) in self.hide.items():
+            hide.outputs[0].default_value = 0.0 if only is None or n in only else 1.0
+            back.outputs[0].default_value = 0.0 if only is None else 1.0
         for name, ob in self.obs.items():
             ob.hide_render = name != part
         ob = self.obs[part]
@@ -121,7 +132,37 @@ class Eye:
             ob.data.update()
         ob.matrix_world = Matrix(self.matrix(pose, part).tolist())
         work = stage.render_rgba(self.tmp)
-        return work if raw else finish(work, self.id_map(pose, part), self.names)
+        return work if raw else finish(work, self.id_map(pose, part, only), self.names)
+
+
+def _camera_switch(m):
+    """Two switches on material `m`, each 0 off and 1 on: one hides it from the eye while it still shades and shadows
+    the rest, the other hides only its inner faces (a layer's: inside a cuff's open end is the layer under it, not a
+    hole). Each turns the surface clear to camera rays alone. Returns (hide, inner)."""
+    nt = m.node_tree
+    out = next(n for n in nt.nodes if n.type == 'OUTPUT_MATERIAL')
+    surf = out.inputs['Surface'].links[0].from_socket
+    path = nt.nodes.new('ShaderNodeLightPath')
+    switch, inner = nt.nodes.new('ShaderNodeValue'), nt.nodes.new('ShaderNodeValue')
+    switch.outputs[0].default_value = inner.outputs[0].default_value = 0.0
+    back = nt.nodes.new('ShaderNodeMath')
+    back.operation = 'MULTIPLY'
+    nt.links.new(nt.nodes.new('ShaderNodeNewGeometry').outputs['Backfacing'], back.inputs[0])
+    nt.links.new(inner.outputs[0], back.inputs[1])
+    either = nt.nodes.new('ShaderNodeMath')
+    either.operation = 'MAXIMUM'
+    nt.links.new(switch.outputs[0], either.inputs[0])
+    nt.links.new(back.outputs[0], either.inputs[1])
+    both = nt.nodes.new('ShaderNodeMath')
+    both.operation = 'MULTIPLY'
+    nt.links.new(path.outputs['Is Camera Ray'], both.inputs[0])
+    nt.links.new(either.outputs[0], both.inputs[1])
+    mix = nt.nodes.new('ShaderNodeMixShader')
+    nt.links.new(both.outputs[0], mix.inputs['Fac'])
+    nt.links.new(surf, mix.inputs[1])
+    nt.links.new(nt.nodes.new('ShaderNodeBsdfTransparent').outputs[0], mix.inputs[2])
+    nt.links.new(mix.outputs[0], out.inputs['Surface'])
+    return switch, inner
 
 
 
@@ -180,11 +221,15 @@ def series_poses(rec, pose, joints):
 
 
 def outlined(pic, dark):
-    """A picture's edge drawn dark, as a painted sprite's is: each drawn texel beside a clear one, its colour times
-    `dark`. Where the canvas cuts the arm off is no edge."""
+    """A picture's outline drawn dark, as a painted sprite's is: each drawn texel beside the clear ground round it, its
+    colour times `dark`. Where the canvas cuts the arm off is no edge, nor is a hole inside it (the layer under shows
+    there)."""
+    from scipy import ndimage as ndi
     on = pic[..., 3] > 0
-    p = np.pad(on, 1, constant_values=True)
-    edge = on & ~(p[:-2, 1:-1] & p[2:, 1:-1] & p[1:-1, :-2] & p[1:-1, 2:])
+    lab, _ = ndi.label(~np.pad(on, 1, constant_values=False))
+    out_ = lab == lab[0, 0]   # the clear ground: what reaches the canvas's edge round the arm
+    p = np.pad(out_[1:-1, 1:-1], 1, constant_values=False)
+    edge = on & (p[:-2, 1:-1] | p[2:, 1:-1] | p[1:-1, :-2] | p[1:-1, 2:])
     out = pic.copy()
     out[edge, :3] = np.round(out[edge, :3] * dark).astype(np.uint8)
     return out
@@ -235,12 +280,14 @@ def main():
             continue
         part = part_of(spec, rec)
         for k, pose in enumerate(series_poses(rec, FIT[f'{r}:0'], fpmodel.joints(spec['weapon'], part))):
-            scr = eye.screen(pose, part)
-            pic = scr if args.work else fpstage.crop(scr, series_rect(rec))
-            if rec['series'].get('outline'):
-                pic = outlined(pic, rec['series']['outline'])
-            stage.write_png(os.path.join(args.out, f"{rec['series']['name']}-{k}.png"), pic)
-            n += 1
+            for garment in fparm.OUTFIT:   # each garment its own layer: armour swaps one without the rest
+                scr = eye.screen(pose, part, only=(fparm.GARMENTS[garment]['mat'],))
+                pic = scr if args.work else fpstage.crop(scr, series_rect(rec))
+                if rec['series'].get('outline'):
+                    pic = outlined(pic, rec['series']['outline'])
+                os.makedirs(os.path.join(args.out, garment), exist_ok=True)
+                stage.write_png(os.path.join(args.out, garment, f"{rec['series']['name']}-{k}.png"), pic)
+                n += 1
     plain = {r for r, rec in enumerate(spec['records']) if 'series' not in rec and (not only or r in only)}
     for r, frames in sorted(screens(eye, spec, plain).items() if plain else ()):
         if r not in plain:
