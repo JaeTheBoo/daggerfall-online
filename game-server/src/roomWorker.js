@@ -10,7 +10,7 @@ import { startTicking, deferBuilds, percentile } from './tick.js';
 import { levelSourceFor } from './levels.js';
 import { createSeatSource } from './character.js';
 import { seatPlayer, seatFrame, seatLeave } from './seats.js';
-import { JOIN, FRAME, LEAVE, SENT } from './pool.js';
+import { JOIN, FRAME, LEAVE, SENT, LOG_LINES_PER_S } from './pool.js';
 
 const { index, arena2 = null, places = null, accountUrl = null, reportMs } = workerData;
 const clock = () => performance.now();
@@ -30,9 +30,23 @@ const soon = () => {
   flushing = true;
   setImmediate(flush);
 };
-const log = (line) => {
+const say = (line) => {
   logs.push(line);
   soon();
+};
+// The main thread writes every line, and a write to a pipe holds it: an overloaded worker's flood
+// of flags would stall every worker's sockets. Past the budget a line is only counted.
+let budget = LOG_LINES_PER_S;
+let budgetAt = clock();
+let dropped = 0;
+const log = (line) => {
+  const now = clock();
+  if (now - budgetAt >= 1000) {
+    budget = LOG_LINES_PER_S;
+    budgetAt = now;
+  }
+  if (budget-- > 0) say(line);
+  else dropped++;
 };
 
 const builds = deferBuilds(levelSourceFor({ arena2, places, log }));
@@ -87,10 +101,12 @@ startTicking(
     busySince = performance.eventLoopUtilization();
     const heapMb = getHeapStatistics().used_heap_size / 1e6;
     const ms = (v) => v.toFixed(2);
-    log(
+    say(
       `worker ${index}: rooms ${rooms.size} seats ${seats.size} ticks ${spent.length} p50 ${ms(percentile(spent, 0.5))} ms p99 ${ms(percentile(spent, 0.99))} ms` +
-        ` late p99 ${ms(percentile(late, 0.99))} ms busy ${Math.round(busy.utilization * 100)}% heap ${heapMb.toFixed(0)} MB builds waiting ${builds.waiting}`,
+        ` late p99 ${ms(percentile(late, 0.99))} ms busy ${Math.round(busy.utilization * 100)}% heap ${heapMb.toFixed(0)} MB builds waiting ${builds.waiting}` +
+        ` lines dropped ${dropped}`,
     );
+    dropped = 0;
   },
   clock,
   { after: builds.after, every: reportMs },

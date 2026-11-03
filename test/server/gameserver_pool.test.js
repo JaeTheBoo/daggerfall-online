@@ -8,7 +8,7 @@ import { mintToken, importPublicKeyB64 } from '../../src/net/identityToken.js';
 import { PlayerMotor } from '../../src/player/motor.js';
 import { encodeFrame, placeFileName, CLOSE_NO_WALLS } from '../../src/net/gsWire.js';
 import { createGameServer, workersFromEnv, CLOSE_BAD_HELLO, CLOSE_BAD_FRAME } from '../../game-server/src/gameServer.js';
-import { workerOf, defaultWorkers, CLOSE_WORKER_LOST } from '../../game-server/src/pool.js';
+import { workerOf, defaultWorkers, CLOSE_WORKER_LOST, LOG_LINES_PER_S } from '../../game-server/src/pool.js';
 import { CLOSE_REPLACED } from '../../game-server/src/rooms.js';
 import { colliderOfPlace } from '../../game-server/src/places.js';
 import { deferBuilds, startTicking } from '../../game-server/src/tick.js';
@@ -202,6 +202,26 @@ test('pool: a worker that dies closes its seats with a code the client retries, 
   assert.equal(onLive.ws.readyState, WebSocket.OPEN, 'the other worker\'s seats stand');
   again.ws.close();
   onLive.ws.close();
+});
+
+test('pool: a flood of flags reaches its client whole, and the log keeps only a worker\'s budget of them', async (t) => {
+  const [room] = roomsByWorker(WORKERS);
+  const { gs, tok, logs } = await pool(t, [room], { reportMs: 1500 });
+  const s = seat(gs.port, { t: 'hello', tok: await tok('acct-one'), room });
+  await s.frameOf('welcome');
+  s.send({ t: 'in', f: [], p: [2.5, 0, 0], w: null, anchor: true });
+  const t0 = performance.now();
+  for (let i = 0; i < 120; i++) {
+    s.send({ t: 'in', f: [], p: [i % 2 ? 2.5 : 3.5, 0, 0], w: null });
+    await new Promise((r) => setTimeout(r, 10));
+  }
+  const windows = Math.ceil((performance.now() - t0) / 1000) + 1;
+  await new Promise((r) => setTimeout(r, 1800));
+  assert.ok(s.frames.filter((f) => f.t === 'flag').length >= 100, 'every pass through the wall is flagged to the client');
+  const lines = logs.filter((l) => l.startsWith('shadow: '));
+  assert.ok(lines.length >= LOG_LINES_PER_S && lines.length <= LOG_LINES_PER_S * windows, `${lines.length} flag lines logged in ${windows} budgets`);
+  assert.ok(logs.some((l) => /^worker \d: .* lines dropped [1-9]\d*$/.test(l)), logs.filter((l) => l.startsWith('worker')).join('\n'));
+  s.ws.close();
 });
 
 test('pool: every worker logs its rooms, seats, tick and heap, and the main thread its loop', async (t) => {

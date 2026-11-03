@@ -27,6 +27,8 @@ export const RESPAWN_MAX_MS = 30_000;
  * to a 50 ms tick.
  */
 export const FORWARD_MS = 4;
+/** The lines a worker logs a second at most, besides its report: enough for a room's flags, not a flood's. */
+export const LOG_LINES_PER_S = 50;
 
 const WORKER = new URL('./roomWorker.js', import.meta.url);
 const DELAY_RESOLUTION_MS = 10;
