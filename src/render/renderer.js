@@ -7581,6 +7581,30 @@ void main() { vec4 t = texture(uTex, vUV); if (t.a < 0.5) discard; outColor = ve
     return { vao, buffers, indexCount: indexSet.count, bounds: boundsOf(positions) };   // EL5: the replays cull by it
   }
 
+  /** A surface the terrain draws (drawTerrain: its tile array, its tilemap, its lights) that is no grid's: a settlement's
+   *  yards over its paving (world/settlement/settlementModels.js yardMesh). Its own index buffer is among its buffers, so
+   *  destroyMesh frees it whole - the grid's shared index sets are never written for it. Indices a Uint32Array. */
+  createTerrainDecal(positions, normals, indices) {
+    const gl = this.gl;
+    const vao = gl.createVertexArray();
+    this._bindVao(vao);
+    const buffers = [];
+    for (const [data, loc] of [[positions, 0], [normals, 1]]) {
+      const b = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, b);
+      gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+      gl.enableVertexAttribArray(loc);
+      gl.vertexAttribPointer(loc, 3, gl.FLOAT, false, 12, 0);
+      buffers.push(b);
+    }
+    const ebo = gl.createBuffer();
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ebo);
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, indices, gl.STATIC_DRAW);
+    buffers.push(ebo);
+    this._bindVao(null);
+    return { vao, buffers, indexCount: indices.length, bounds: boundsOf(positions) };
+  }
+
   /** A second surface over a terrain surface's OWN
    *  vertex buffers with an index set of its own (DW-C: the clip's cull
    *  draws the ground through it - WATER-LEVEL's sheet has its own mesh).

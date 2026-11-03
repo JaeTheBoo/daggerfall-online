@@ -10,7 +10,7 @@ import { registerCustomModelFamily, forgetFamilyModel } from '../world/customMod
 import { installFabricDoors } from '../world/imperialFabricBuildings.js';   // the doors' models: the Imperial City installs them only when it builds
 import { SETTLEMENT_ROWS, settlementInput } from '../world/settlement/settlementPlaces.js';
 import { dressSettlement } from '../world/settlement/settlementGen.js';
-import { groundModel, buildingPiece, buildingInterior, buildingRecord, groundModelId, buildingModelId, featuresModelId, isSettlementModelId, SETTLEMENT_MODEL_RUN, SETTLEMENT_SLOTS } from '../world/settlement/settlementModels.js';
+import { groundModel, yardMesh, buildingPiece, buildingInterior, buildingRecord, groundModelId, buildingModelId, featuresModelId, isSettlementModelId, SETTLEMENT_MODEL_RUN, SETTLEMENT_SLOTS } from '../world/settlement/settlementModels.js';
 import { featuresModel, featureSolids } from '../world/settlement/settlementFeatures.js';
 import { onFloatingFrame, floatingFrameOf } from '../player/collider.js';
 import { localAabb, transformedAabb } from '../render/frustum.js';
@@ -19,6 +19,7 @@ import { regionOfTheatre } from '../formats/mapsTables.js';
 import { theatreAt } from '../world/worldWide/worldGrid.js';
 import { townLookBase } from '../world/urban/townLook.js';
 import { INTERIOR_SEASON } from '../world/climateSwaps.js';
+import { tileWaters } from '../world/settlement/settlementStand.js';
 import { trs } from '../world/mat4.js';
 import { pageHas } from '../systems/pageQuery.js';
 import { isResidence } from '../world/buildingNames.js';
@@ -70,7 +71,7 @@ const IDENTITY = trs(0, 0, 0, 0, 0, 0);
 /**
  * A settlement on its built pixel, dressed: its plan, its pieces and its doors, pixel-local. Pure but for the model map.
  * a grown town's outskirts carry their own input and job (world/settlement/townGrowth.js); every settlement takes `slot`'s run.
- * @param {{ px: number, py: number, settlement: { ordinal: number, layout: any, growth?: boolean, input?: any, job?: any } }} p
+ * @param {{ px: number, py: number, tilemap?: Uint8Array, settlement: { ordinal: number, layout: any, growth?: boolean, input?: any, job?: any } }} p
  * @param {any} blocksFile @param {number} [slot]
  */
 export function standSettlement(p, blocksFile, slot = -1) {
@@ -89,7 +90,11 @@ export function standSettlement(p, blocksFile, slot = -1) {
     return { id: buildingModelId(run, i), piece, record, dfBlock };
   });
   if (pieces.length >= SETTLEMENT_MODEL_RUN - 1) return null;   // its features keep the run's last id
+  // its yards, the terrain's own ground over each dry pad; a pad on its pixel's water stays paved whole (a quay's)
+  const wet = p.tilemap ? tileWaters(p.tilemap) : null;
+  const dry = (/** @type {any} */ pad) => !wet || !padSpots(pad.poly).some(([e, n]) => wet(e, n));
   return {
+    yard: yardMesh(plan, L.datum, dry),
     row, name, plan, town, datum: L.datum, groundId: groundModelId(run), ground: groundModel(plan, L.datum, new Map(L.cells.map((c) => [c.id, c])), style),
     featuresId: featuresModelId(run), features: featuresModel(plan, L.datum, style), solids: featureSolids(plan), pieces, climateBase: townLookBase(style) ?? 300,
   };
@@ -164,6 +169,8 @@ export function createSettlementHost({ renderer = null, pipeline = null, collide
   }
   function takeDown(s) {
     stood.delete(s.key);
+    if (s.yardSurface) s.yardOwner?.destroyMesh?.(s.yardSurface);
+    s.yardSurface = null;
     doorsGen++;
     releaseSlot(s.slot);
     s.hold?.release?.();
@@ -247,6 +254,17 @@ export function createSettlementHost({ renderer = null, pipeline = null, collide
       }
       return n;
     },
+    /** A built pixel's settlement's yards, drawn in the ground's own pass right after its pixel (world.js GROUND-LAST) with
+     *  its pixel's tile array, tilemap, ecotone and snow - so a yard wears what the land round it wears: the climate's, the
+     *  land's dress, the season's and a ground mod's. Made on its first draw by the renderer that draws it. Answers whether. */
+    drawYards(drawer, pixel, arrayTex, eco = null, snow = null) {
+      if (!pixel?.settlement || !exterior() || !drawer?.createTerrainDecal || !pixel.tilemapTex || !pixel._pixelMatrix) return false;
+      const town = stood.get(`${pixel.px},${pixel.py}`);
+      if (!town?.yard?.indices.length) return false;
+      if (!town.yardSurface) { town.yardOwner = drawer; town.yardSurface = drawer.createTerrainDecal(town.yard.positions, town.yard.normals, town.yard.indices); }
+      drawer.drawTerrain(town.yardSurface, pixel._pixelMatrix, arrayTex, pixel.tilemapTex, 6.4, false, eco, snow);
+      return true;
+    },
     /** The modes' doors: each building's, in the scene, its record (`settlement`) and its rooms (`dfBlock`) riding along. */
     doorTargets() {
       const out = [];
@@ -261,6 +279,12 @@ export function createSettlementHost({ renderer = null, pipeline = null, collide
     count: () => stood.size,
     destroyAll() { for (const s of [...stood.values()]) takeDown(s); },
   };
+}
+
+/** A pad's corners, its edges' middles and its middle: where it is asked whether it stands on water. @param {any} poly */
+function padSpots(poly) {
+  const mid = poly.reduce((sum, point) => [sum[0] + point[0] / poly.length, sum[1] + point[1] / poly.length], [0, 0]);
+  return [...poly, ...poly.map((point, i) => { const next = poly[(i + 1) % poly.length]; return [(point[0] + next[0]) / 2, (point[1] + next[1]) / 2]; }), mid];
 }
 
 /** Is a pixel-local point (x east, z north) inside a footprint? @param {any} fp @param {number} x @param {number} z */

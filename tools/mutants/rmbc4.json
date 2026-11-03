@@ -878,8 +878,8 @@
   {
     "name": "HOST-doors-takedown-still",
     "file": "src/scenes/settlementHost.js",
-    "old": "    stood.delete(s.key);\n    doorsGen++;",
-    "new": "    stood.delete(s.key);",
+    "old": "    s.yardSurface = null;\n    doorsGen++;",
+    "new": "    s.yardSurface = null;",
     "tests": [
       "test/world/settlement/rmbc4_stand.test.js"
     ]
@@ -1350,6 +1350,87 @@
     "file": "src/scenes/settlementHost.js",
     "old": "      broken.add(p.settlement);\n      console.warn('[settlements]', e?.message ?? e);\n      if (s) takeDown(s);",
     "new": "      console.warn('[settlements]', e?.message ?? e);\n      if (s) takeDown(s);",
+    "tests": [
+      "test/world/settlement/rmbc4_stand.test.js"
+    ]
+  },
+  {
+    "name": "RMBC4-yard-lift",
+    "file": "src/world/settlement/settlementModels.js",
+    "old": "export const YARD_LIFT = 0.01, STREET_LIFT = 0.02;",
+    "new": "export const YARD_LIFT = 0.03, STREET_LIFT = 0.02;",
+    "tests": [
+      "test/world/settlement/rmbc4_stand.test.js"
+    ]
+  },
+  {
+    "name": "RMBC4-yard-facing",
+    "file": "src/world/settlement/settlementModels.js",
+    "old": "      const up = (two[1] - one[1]) * (three[0] - one[0]) - (two[0] - one[0]) * (three[1] - one[1]) > 0;",
+    "new": "      const up = (two[1] - one[1]) * (three[0] - one[0]) - (two[0] - one[0]) * (three[1] - one[1]) < 0;",
+    "tests": [
+      "test/world/settlement/rmbc4_stand.test.js"
+    ]
+  },
+  {
+    "name": "RMBC4-yard-deck",
+    "file": "src/world/settlement/settlementModels.js",
+    "old": "    if (pad.legacy || pad.base === 'raised' || !keep(pad)) continue;\n    const y = datum + pad.y + YARD_LIFT",
+    "new": "    if (pad.legacy || !keep(pad)) continue;\n    const y = datum + pad.y + YARD_LIFT",
+    "tests": [
+      "test/world/settlement/rmbc4_stand.test.js"
+    ]
+  },
+  {
+    "name": "RMBC4-yard-water",
+    "file": "src/scenes/settlementHost.js",
+    "old": "  const dry = (/** @type {any} */ pad) => !wet || !padSpots(pad.poly).some(([e, n]) => wet(e, n));",
+    "new": "  const dry = (/** @type {any} */ pad) => true;",
+    "tests": [
+      "test/world/settlement/rmbc4_stand.test.js"
+    ]
+  },
+  {
+    "name": "RMBC4-street-paved",
+    "file": "src/world/settlement/settlementModels.js",
+    "old": "  for (const street of plan.streets ?? []) {",
+    "new": "  for (const street of []) {",
+    "tests": [
+      "test/world/settlement/rmbc4_stand.test.js"
+    ]
+  },
+  {
+    "name": "RMBC4-yard-draw",
+    "file": "src/scenes/settlementHost.js",
+    "old": "      drawer.drawTerrain(town.yardSurface, pixel._pixelMatrix, arrayTex, pixel.tilemapTex, 6.4, false, eco, snow);",
+    "new": "      drawer.drawTerrain(town.yardSurface, null, arrayTex, pixel.tilemapTex, 6.4, false, eco, snow);",
+    "tests": [
+      "test/world/settlement/rmbc4_stand.test.js"
+    ]
+  },
+  {
+    "name": "RMBC4-yard-free",
+    "file": "src/scenes/settlementHost.js",
+    "old": "    if (s.yardSurface) s.yardOwner?.destroyMesh?.(s.yardSurface);",
+    "new": "    if (false) s.yardOwner?.destroyMesh?.(s.yardSurface);",
+    "tests": [
+      "test/world/settlement/rmbc4_stand.test.js"
+    ]
+  },
+  {
+    "name": "RMBC4-yard-indoors",
+    "file": "src/scenes/settlementHost.js",
+    "old": "      if (!pixel?.settlement || !exterior() || !drawer?.createTerrainDecal",
+    "new": "      if (!pixel?.settlement || !drawer?.createTerrainDecal",
+    "tests": [
+      "test/world/settlement/rmbc4_stand.test.js"
+    ]
+  },
+  {
+    "name": "RMBC4-yard-wired",
+    "file": "src/scenes/world.js",
+    "old": "      settlements?.drawYards(renderer, p, snowCover.arrayOf(p.groundArchive), ecoDraw(p), snowCover.drawOf(p));",
+    "new": "      void 0;",
     "tests": [
       "test/world/settlement/rmbc4_stand.test.js"
     ]

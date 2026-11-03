@@ -1,7 +1,8 @@
 // @ts-check
 // A DRESSED SETTLEMENT AS MODELS. Its ground: each cut
-// pad paved with a retaining wall down its rim (the terrain is carved under it - settlementGround.js), each raised pad a
-// deck on posts, each link a stair, ramp or bridge between its pads' heights. Its buildings: the Imperial City fabric's
+// pad paved with a retaining wall down its rim (the terrain is carved under it - settlementGround.js), its streets paved
+// over it, each raised pad a deck on posts, each link a stair, ramp or bridge between its pads' heights. Its yards: each
+// cut pad again a hand over its paving, drawn by the terrain with its pixel's own ground (yardMesh). Its buildings: the Imperial City fabric's
 // mesher (imperialFabricModels.js buildPlot) over each footprint in its style's walls and roof, its door the fabric's door
 // model on its front wall, and its rooms the fabric's interior (fabricBuildingInterior) - no RMB block anywhere. Models in
 // the pixel's frame (x east, y up, z north, metres): the host draws them at the pixel's translation. Pure.
@@ -34,6 +35,9 @@ export const WALL_DROP = 8;
 export const DECK_RIM = 0.35;
 /** A texture repeats this many metres. */
 const TILE = 3.2;
+/** How far over its pad's paving a yard is drawn, and a street's paving over the yard, metres: the pad's own paving under
+ *  both, so a pad drawn without its yard is paved whole. */
+export const YARD_LIFT = 0.01, STREET_LIFT = 0.02;
 const PAVING = art(CAPITAL_ART.bridgeStone), WALL = art(CAPITAL_ART.wallStone), PLANK = art(CAPITAL_ART.timber);
 
 /** A simple ring's triangles by ear clipping (indices into it). @param {any} ring */
@@ -95,6 +99,23 @@ export function groundModel(plan, datum, cells, style = 'IliacBay') {
     }
   }
   const padById = new Map(plan.pads.map((pad) => [pad.id, pad]));
+  // each street's band paved over its pad's yard: a quad a stretch, overlapping at a bend (one picture, laid by the world's
+  // axes, so the overlap shows no seam); never on a deck, whose planks are its street
+  for (const street of plan.streets ?? []) {
+    const pad = padById.get(street.pad);
+    if (!pad || pad.legacy || pad.base === 'raised') continue;
+    const y = /** @type {number} */ (Y.get(pad.id)) + STREET_LIFT, half = street.width / 2, path = street.path;
+    for (let i = 1; i < path.length; i++) {
+      const a = path[i - 1], b = path[i], len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      if (len < 1e-6) continue;
+      const along = [(b[0] - a[0]) / len, (b[1] - a[1]) / len], side = [-along[1] * half, along[0] * half];
+      const back = i > 1 ? half : 0, on = i < path.length - 1 ? half : 0;   // a bend's joint filled from both stretches
+      const from = [a[0] - along[0] * back, a[1] - along[1] * back], to = [b[0] + along[0] * on, b[1] + along[1] * on];
+      const corners = [[from[0] - side[0], from[1] - side[1]], [to[0] - side[0], to[1] - side[1]], [to[0] + side[0], to[1] + side[1]], [from[0] + side[0], from[1] + side[1]]];
+      if (ringArea2(/** @type {any} */ (corners)) < 0) corners.reverse();
+      mb.quad(ground, ...corners.map(([e, n]) => [e, y, n]), [0, 1, 0], corners.map(([e, n]) => [e / TILE, n / TILE]));
+    }
+  }
   for (const l of plan.links) {
     const ya = /** @type {number} */ (Y.get(l.from)), yb = /** @type {number} */ (Y.get(l.to)), from = padById.get(l.from), to = padById.get(l.to);
     // drawn from its higher pad's rim back onto its lower (flightOf): its top meets the rim level, no ledge under it
@@ -114,6 +135,30 @@ export function groundModel(plan, datum, cells, style = 'IliacBay') {
     }
   }
   return mb.build();
+}
+
+/**
+ * A settlement's yards: each cut pad (none on a deck, none of a legacy core's, none `keep` refuses) a hand over its paving,
+ * for the terrain to draw with its pixel's own ground (scenes/settlementHost.js drawYards) - the climate's, the land's
+ * dress, the season's and a ground mod's, as the land round it wears them. Faces up; the pixel's frame.
+ * @param {import('./settlementContract.js').SettlementPlan} plan @param {number} datum
+ * @param {(pad: import('./settlementContract.js').Pad) => boolean} [keep]
+ */
+export function yardMesh(plan, datum, keep = () => true) {
+  const positions = [], indices = [];
+  for (const pad of plan.pads) {
+    if (pad.legacy || pad.base === 'raised' || !keep(pad)) continue;
+    const y = datum + pad.y + YARD_LIFT, base = positions.length / 3;
+    for (const [e, n] of pad.poly) positions.push(e, y, n);
+    for (const [i, j, k] of earClip(pad.poly)) {
+      const one = pad.poly[i], two = pad.poly[j], three = pad.poly[k];
+      const up = (two[1] - one[1]) * (three[0] - one[0]) - (two[0] - one[0]) * (three[1] - one[1]) > 0;   // its normal up: (two - one) x (three - one) along +y
+      indices.push(base + i, base + (up ? j : k), base + (up ? k : j));
+    }
+  }
+  const normals = new Float32Array(positions.length);
+  for (let i = 1; i < normals.length; i += 3) normals[i] = 1;
+  return { positions: Float32Array.from(positions), normals, indices: Uint32Array.from(indices) };
 }
 
 /** A stair's most rise a step, metres: well under the walker's step (its collider's stepOffset, 0.5). */

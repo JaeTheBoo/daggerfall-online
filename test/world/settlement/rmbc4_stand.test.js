@@ -6,7 +6,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { earClip, groundModel, buildingPiece, buildingInterior, buildingRecord, interiorPoolOf, groundModelId, buildingModelId, featuresModelId, isSettlementModelId, SETTLEMENT_MODEL_BASE, WALL_DROP, FLIGHT_STEP, interiorCacheKey } from '../../../src/world/settlement/settlementModels.js';
+import { yardMesh, YARD_LIFT, STREET_LIFT, earClip, groundModel, buildingPiece, buildingInterior, buildingRecord, interiorPoolOf, groundModelId, buildingModelId, featuresModelId, isSettlementModelId, SETTLEMENT_MODEL_BASE, WALL_DROP, FLIGHT_STEP, interiorCacheKey } from '../../../src/world/settlement/settlementModels.js';
 import { standSettlement, createSettlementHost, slotsFree } from '../../../src/scenes/settlementHost.js';
 import { layoutSettlement } from '../../../src/world/settlement/settlementLayout.js';
 import { dressSettlement } from '../../../src/world/settlement/settlementGen.js';
@@ -23,6 +23,7 @@ import { SYNTHETIC } from '../../../tools/settlementProbe.mjs';
 import { standTownGrowth, townGrowthJob } from '../../../src/world/settlement/townGrowth.js';
 import { generateSettlement } from '../../../src/world/settlement/settlementGen.js';
 import { MAX_TERRAIN_HEIGHT, STREAMING_TERRAIN_SCALE } from '../../../src/world/terrain/terrainSampler.js';
+import { tileWaters } from '../../../src/world/settlement/settlementStand.js';
 
 
 const ROW = SETTLEMENT_ROWS.find((r) => r.province === 'Hammerfell');
@@ -164,6 +165,7 @@ test('RMBC4 the wiring (by source): the world builds, frames, draws, drops and a
   assert.match(world, /settlements = createSettlementHost\(\{/);
   assert.match(world, /\n {4}settlements\?\.frame\(\);/);
   assert.match(world, /settlements\?\.draw\(renderer, yardCull\);/, 'by the street\'s view test');
+  assert.match(world, /snowCover\.arrayOf\(p\.groundArchive\), p\.tilemapTex, 6\.4, !!p\._dwBytes, ecoDraw\(p\), snowCover\.drawOf\(p\)\);[^\n]*\n\s+settlements\?\.drawYards\(renderer, p, snowCover\.arrayOf\(p\.groundArchive\), ecoDraw\(p\), snowCover\.drawOf\(p\)\);/, 'its yards right after its pixel\'s ground, on the same set, ecotone and snow');
   assert.match(world, /translation: onFloatingFrame\(state, \(px, py, out\) => state\.pixelTranslation\(px, py, out\)\),/, 'its collider rides the floating frame');
   assert.equal(world.match(/settlements\?\.destroyAll\(\);/g)?.length, 2, 'at a re-anchor and a load');
   assert.match(world, /\.\.\.\(settlements\?\.doorTargets\(\) \?\? \[\]\)\]/);
@@ -375,4 +377,61 @@ test('RMBC4 a plan that throws as it stands is let go whole: its slot back, its 
     assert.equal(host.count(), 0);
     assert.equal(said.filter((t) => /no hold/.test(t)).length, 1, 'said once, never asked again');
   } finally { console.warn = warn; }
+});
+
+test('RMBC4 the yards: each dry cut pad a hand over its paving, facing up, for the terrain to draw with its pixel\'s own ground; a deck and a legacy core none; a pad on its pixel\'s water stays paved whole; each street paved over its yard (mutants: the lift, the facing, the deck, the water, the street)', () => {
+  const y = yardMesh(plan, L.datum), cut = plan.pads.filter((pad) => pad.base !== 'raised' && !pad.legacy);
+  assert.ok(cut.length > 3 && y.indices instanceof Uint32Array);
+  assert.equal(y.indices.length / 3, cut.reduce((m, pad) => m + pad.poly.length - 2, 0), 'every cut pad covered, none other');
+  const heights = new Set(cut.map((pad) => Math.round((L.datum + pad.y + YARD_LIFT) * 1000)));
+  for (let i = 1; i < y.positions.length; i += 3) assert.ok(heights.has(Math.round(y.positions[i] * 1000)), 'a hand over its pad');
+  for (let i = 0; i < y.indices.length; i += 3) {
+    const [a, b, c] = [0, 1, 2].map((k) => [y.positions[y.indices[i + k] * 3], y.positions[y.indices[i + k] * 3 + 2]]);
+    assert.ok((b[1] - a[1]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[1] - a[1]) > 0, 'up, as the terrain\'s own triangles face (culled otherwise)');
+  }
+  for (let i = 1; i < y.normals.length; i += 3) assert.equal(y.normals[i], 1);
+  assert.equal(yardMesh(plan, L.datum, () => false).indices.length, 0);
+  assert.ok(YARD_LIFT > 0 && STREET_LIFT > YARD_LIFT && STREET_LIFT < 0.05, 'the paving under the yard, the street over it, all a hand thick');
+  const decked = { ...plan, pads: plan.pads.map((pad) => (pad.id === cut[0].id ? { ...pad, base: 'raised' } : pad)) };
+  assert.equal(yardMesh(decked, L.datum).indices.length / 3, y.indices.length / 3 - (cut[0].poly.length - 2), 'a deck\'s planks its own, no yard');
+  // a pad on water: a quay keeps its paving (tile byte 0 is the water's)
+  const big = cut.reduce((a, b) => (Math.abs(ringArea2(b.poly)) > Math.abs(ringArea2(a.poly)) ? b : a));
+  const centre = (poly) => poly.reduce((m, q) => [m[0] + q[0] / poly.length, m[1] + q[1] / poly.length], [0, 0]);
+  const [e, n] = centre(big.poly), tilemap = new Uint8Array(128 * 128).fill(1);
+  tilemap[Math.floor(n / 6.4) * 128 + Math.floor(e / 6.4)] = 0;
+  const made = standSettlement({ ...P, tilemap }, null, 0), dryMade = standSettlement({ ...P, tilemap: new Uint8Array(128 * 128).fill(1) }, null, 1);
+  assert.equal(dryMade.yard.indices.length, y.indices.length, 'on dry tiles every cut pad its yard');
+  const wet = tileWaters(tilemap), spots = (poly) => [...poly, ...poly.map((q, i) => [(q[0] + poly[(i + 1) % poly.length][0]) / 2, (q[1] + poly[(i + 1) % poly.length][1]) / 2]), centre(poly)];
+  const kept = cut.filter((pad) => !spots(pad.poly).some(([x, z]) => wet(x, z)));
+  assert.ok(!kept.includes(big) && kept.length >= cut.length - 2, 'the pad on the water, and none far from it, left paved');
+  assert.equal(made.yard.indices.length / 3, kept.reduce((m, pad) => m + pad.poly.length - 2, 0), 'every other its yard');
+  // the streets paved over the yards, at their pads' heights
+  const g = groundModel(plan, L.datum, new Map(L.cells.map((c) => [c.id, c])));
+  const ys = new Set();
+  for (let i = 1; i < g.positions.length; i += 3) ys.add(Math.round(g.positions[i] * 1000));
+  const streets = (plan.streets ?? []).filter((st) => cut.some((pad) => pad.id === st.pad));
+  assert.ok(streets.length > 0);
+  for (const st of streets) assert.ok(ys.has(Math.round((L.datum + plan.pads.find((pad) => pad.id === st.pad).y + STREET_LIFT) * 1000)), `street ${st.id} paved over its yard`);
+});
+
+test('RMBC4 the host draws a pixel\'s yards with the terrain, on its own set, tilemap and matrix, made once and freed as the settlement goes; none indoors or for a pixel with no settlement (mutants: the draw, the frame, the free, the indoors)', () => {
+  const made = [], drawn = [], freed = [];
+  let outside = true;
+  const r = { drawMesh: () => {}, createTerrainDecal: (pos, nrm, idx) => { const m = { pos, nrm, idx }; made.push(m); return m; }, destroyMesh: (m) => freed.push(m), drawTerrain: (...args) => drawn.push(args) };
+  let entries = [{ ...P, tilemap: new Uint8Array(128 * 128).fill(1) }];
+  const host = createSettlementHost({ pipeline: { getGpuMesh: () => Promise.resolve(null) }, built: () => entries, translation: (px, py, out = [0, 0, 0]) => out, exterior: () => outside });
+  host.frame();
+  const pixel = { ...entries[0], _pixelMatrix: new Float32Array(16), tilemapTex: { tex: 1 } };
+  assert.equal(host.drawYards(r, pixel, 'set', 'eco', 'snow'), true);
+  assert.equal(host.drawYards(r, pixel, 'set', 'eco', 'snow'), true);
+  assert.equal(made.length, 1, 'made once');
+  assert.deepEqual(drawn[0].slice(1), [pixel._pixelMatrix, 'set', pixel.tilemapTex, 6.4, false, 'eco', 'snow']);
+  assert.equal(drawn[0][0], made[0]);
+  assert.equal(made[0].idx.length, yardMesh(plan, L.datum).indices.length);
+  assert.equal(host.drawYards(r, { ...pixel, settlement: null }, 'set'), false, 'no settlement, no yards');
+  outside = false;
+  assert.equal(host.drawYards(r, pixel, 'set'), false, 'indoors none');
+  entries = [];
+  host.frame();
+  assert.deepEqual(freed, [made[0]], 'freed as it goes');
 });
