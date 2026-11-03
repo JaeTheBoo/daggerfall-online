@@ -24,7 +24,7 @@
   {"anim": "idle", "view": 1, "frames": 1, "canvas": [80, 111], "place": [55, 112]},
   {"anim": "idle", "view": 2, "frames": 1, "canvas": [103, 110], "place": [71, 110]},
   {"anim": "idle", "view": 3, "frames": 1, "canvas": [73, 111], "place": [51, 109]},
-  {"anim": "idle", "view": 4, "frames": 1, "canvas": [56, 110], "place": [26, 107]},
+  {"anim": "idle", "view": 4, "frames": 1, "canvas": [56, 110], "place": [24, 107]},
   {"anim": "bow", "view": 0, "frames": 4, "canvas": [64, 138], "place": [39, 134]},
   {"anim": "bow", "view": 1, "frames": 4, "canvas": [97, 136], "place": [68, 134]},
   {"anim": "bow", "view": 2, "frames": 4, "canvas": [102, 133], "place": [66, 131]},

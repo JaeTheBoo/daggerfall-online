@@ -3,7 +3,8 @@
 The forge makes the game's own class sprites. It renders a 3D fighter of its own in Blender into every record and
 frame of a Daggerfall class sprite archive, at each record's own size. The game wears those frames through the studio
 in place of Daggerfall's. TEXTURE.488 and 487 are forged: the male and female medium fighters that the Monk,
-Barbarian, Warrior and Knight enemies wear. So is TEXTURE.399, the City Watch.
+Barbarian, Warrior and Knight enemies wear. So are TEXTURE.482 and 481, the male and female archers that the Archer
+and Ranger enemies wear, and TEXTURE.399, the City Watch.
 
 ## How it works
 
@@ -31,42 +32,52 @@ Barbarian, Warrior and Knight enemies wear. So is TEXTURE.399, the City Watch.
   (`guard`) is the man so dressed. He has plate sleeves from shoulder to wrist, mail to the boots with no loincloth or
   belt, and brown leather boots, with the fighter's helm, pauldrons and axe. Daggerfall's colour classes read the
   brown boots as skin, so they are fitted as skin.
+- **The archers' gear.** Daggerfall's archer is bare to the waist and the knee. The forge's (`archer`) wears a dark
+  pointed helm, bracers, the belt and loincloth and the cuffed boots, and no cuirass, mail or pauldrons. The woman
+  archer (`archer_f`) wears a green top open at the bust, teal panels at the hips front and back, dark plates over
+  her bare thighs, green boots, bracers and the same dark helm, her face in its shadow. Her top and boots share the
+  green colour class.
+- **The weapons.** A spec names its `weapon`, and `model.py` `build_weapon` builds it in the axe's frame, the grip at
+  the origin. The fighters and the guard carry the double-bit war axe. The archers carry a long sword (`build_sword`):
+  a blade 1.02 m from grip to point (`SWORD_TIP`), a cross guard, and a hilt long enough for two fists.
 - **Patterns.** Every mesh keeps its rest position as a `rest` attribute, which the patterns read
   (`tools/sprite-forge/materials.py`). The mail is a diamond lattice round each limb's own axis (`chain`). A lattice
   or a fleck stays on its texel however the body bends.
-- **The poses.** `tools/sprite-forge/poses.py` keys walk (4 frames), attack (6), hurt (1), idle (1) and bow (4). An arm
-  reaches its grip by two-bone IK (`solve_arm`), so the axe's place drives the hands. Daggerfall turns the body
+- **The poses.** `tools/sprite-forge/poses.py` keys walk (4 frames), attack (6), hurt (1), idle (1) and bow (4). An
+  arm reaches its grip by two-bone IK (`solve_arm`), so the axe's place drives the hands. Daggerfall turns the body
   differently in each view of the attack: from the side its back is to the viewer at the wind-up. So the attack is
-  keyed per view (`ATTACK`), by where the fist and the axe head show on screen. The idle's axe is keyed per view too
-  (`IDLE_AXE`): the front view hangs it to the ground. The archer stands side-on to the shot in every view
-  (`BOW_TURN`). Drawn, the bow arm is straight (`BOW_KEYS`).
+  keyed per view (`ATTACK`), by where the fist and the axe head show on screen. The sword's cut has keys of its own
+  (`SWORD_ATTACK`), measured the same way from the archer's outlines: the fist, and the point at the far end of the
+  longest thin shape above the knees. The idle's axe is keyed per view too (`IDLE_AXE`): the front view hangs it to
+  the ground. The archer stands side-on to the shot in every view (`BOW_TURN`). Drawn, the bow arm is straight
+  (`BOW_KEYS`).
 - **Asymmetry.** A figure whose sides move as mirrors reads as a robot, so the keys differ side to side by a few
   degrees (`walk`, `idle`). The right step is a little shorter than the left, its foot turned out a little more, and
   the free arm swings back less than forward. The idle drops a hip over the standing leg. The axe's shoulder sits a
   little lower and the head keeps a slight tilt. The fit keeps what Daggerfall's outlines allow.
 - **Holding.** `poses.py` `grip` closes a fist round a haft or a bow. A grip past the arm's reach is held where the
   straight arm puts the fist, and the weapon goes with it, so nothing floats off a hand. The attack's left fist holds
-  the haft further up from the right fist. If it cannot reach the haft, the fit pays for each metre it falls short
-  (`fit.py` `GAP_PULL`). While an arrow is nocked, the string is where the right fist holds it. Loosed, the fist has
-  let it go, and the string is back at rest.
+  the axe's haft further up from the right fist, or the sword's hilt below it, toward the pommel. If it cannot reach,
+  the fit pays for each metre it falls short (`fit.py` `GAP_PULL`). While an arrow is nocked, the string is where the
+  right fist holds it. Loosed, the fist has let it go, and the string is back at rest.
 - **The bow.** `model.py` `build_bow` makes the bow straight, and `shape.py` `_bow` bends it each frame. Each limb is
   a circular arc that keeps its length. Braced, its tip turns a little from straight. Drawn, it turns further for
   each metre of draw (`bow_flex`), so the tips come back and in. Daggerfall's drawn bow is bent deep: its tips sit
   0.35 to 0.48 m behind the grip.
-- **Motion capture.** `tools/sprite-forge/mocap.py` puts a captured motion on the forge's body. It reads CMU's
-  ASF/AMC files, or an FBX, BVH or glTF armature with Mixamo's, Rigify's or the Unreal mannequin's bone names. A file
-  of many clips, such as Quaternius's CC0 Universal Animation Library, plays the one `--clip` names. Each trunk and leg joint turns until its bone points as
-  the captured bone does, and each arm is solved to the captured wrist (`solve_arm`). Only the bones' directions are
-  carried, never their lengths, so the forge keeps its own proportions. It renders the bare body from the sprites'
-  views beside the captured skeleton, a row a frame.
+- **Motion capture.** `tools/sprite-forge/mocap.py` puts a captured motion on the forge's body. It reads CMU's ASF/AMC
+  files, or an FBX, BVH or glTF armature with Mixamo's, Rigify's or the Unreal mannequin's bone names. A file of many
+  clips, such as Quaternius's CC0 Universal Animation Library, plays the one `--clip` names. Each trunk and leg joint
+  turns until its bone points as the captured bone does, and each arm is solved to the captured wrist (`solve_arm`).
+  Only the bones' directions are carried, never their lengths, so the forge keeps its own proportions. It renders the
+  bare body from the sprites' views beside the captured skeleton, a row a frame.
 - **Fitting the poses.** `tools/sprite-forge/fit.py` adjusts each frame's keyed pose until the body covers the
   record's outline, its colour regions (skin, boot teal, cloth green) and its weapon best. It turns joints, the
-  shoulders, the body, the axe's grip, roll and slide along the haft, and each solved elbow's swivel, searching by
-  CMA-ES. It lays the body's triangles on the work frame as Cycles samples it, the nearest surface over each pixel's
-  centre, so its picture is the render's pixel for pixel. A standing frame keeps both feet down, and the bow stays
-  near its keyed lean. `--restarts` runs several searches a frame (its last fit, its keys, then the best so far), and
-  `--reg` sets how hard each adjustment is pulled back toward its key. The adjustments are kept in
-  `tools/sprite-forge/specs/488-fit.json`; `poses.py` `load_fit` lays them on.
+  shoulders, the body, the weapon's grip, roll and slide along the haft, the bow's draw, and each solved elbow's
+  swivel, searching by CMA-ES. It lays the body's triangles on the work frame as Cycles samples it, the nearest
+  surface over each pixel's centre, so its picture is the render's pixel for pixel. A standing frame keeps both feet
+  down, and the bow stays near its keyed lean. `--restarts` runs several searches a frame (its last fit, its keys,
+  then the best so far), and `--reg` sets how hard each adjustment is pulled back toward its key. The adjustments are
+  kept in `tools/sprite-forge/specs/488-fit.json`; `poses.py` `load_fit` lays them on.
 - **Fitting the body.** `fit.py --shape` fits the proportions over every frame in its fitted pose: the torso's width
   and depth, the limbs', the head's, the hands', the boots', the pauldrons' size and place, the loincloth's width, the
   axe's size, the bow's length, braced bend, flex and thickness, and the whole body's size on screen. `--keys` fits only the named
@@ -85,12 +96,12 @@ Barbarian, Warrior and Knight enemies wear. So is TEXTURE.399, the City Watch.
 - **The stage.** `tools/sprite-forge/stage.py` uses an orthographic camera at 62 pixels a metre, looking 8 degrees
   down. The lights ride the camera, so every view is lit from the viewer's upper left. Cycles takes one sample point a
   pixel, so edges stay hard, and alpha is cut at one half.
-- **The record table.** Each archive's spec (`tools/sprite-forge/specs/488.json`, `487.json`, `399.json`) names the
-  body and outfit it wears, and gives each record its animation and view (the five angles; the game mirrors the other
-  three), its frame count, its canvas and its `place`: the canvas pixel under the body. The canvases are Daggerfall's
-  record sizes, because the game sizes a mobile by its classic record (`src/world/rmbFlats.js` `mobileBillboardSize`)
-  and stretches the picture to it. A fighter's archive has 25 records, ending in its bow; the guard's has 20, with a
-  five-frame attack.
+- **The record table.** Each archive's spec (`tools/sprite-forge/specs/488.json`, `487.json`, `482.json`, `481.json`,
+  `399.json`) names the body, outfit and weapon it wears, and gives each record its animation and view (the five
+  angles; the game mirrors the other three), its frame count, its canvas and its `place`: the canvas pixel under the
+  body. The canvases are Daggerfall's record sizes, because the game sizes a mobile by its classic record
+  (`src/world/rmbFlats.js` `mobileBillboardSize`) and stretches the picture to it. A fighter's archive has 25 records,
+  ending in its bow; the guard's has 20, with a five-frame attack.
 - **Keyed frames.** A record's `keys` name the keyed frame each of its frames takes (`poses.py` `load_spec`). The
   woman steps off on another foot in some views of her walk. The guard's attack drops one of the fighter's two
   wind-ups. Each such frame was seeded from the 488 key and fit that covered it best.
@@ -121,8 +132,8 @@ Fitting needs `scipy` and `cma` beside `bpy`. Fit and register again after the b
 run; `--work` writes uncropped renders; `--outfit naked` renders the body bare, with its weapons.
 `mocap.py --asf <subject.asf> --amc <trial.amc> --frames 1,43 --out <sheet.png>` (or `--fbx <clip.fbx>`) shows
 captured frames on the bare body. With `--out <clip.gif>` and a run such as `--frames 1-139:6`, it plays them. `fit.py --no-head`
-leaves the axe head unpinned: records 0, 3, 4, 12, 15 and 19 fit better so, in every forged archive. Another archive
-runs the same steps on its own spec and reference (`487`, `399`).
+leaves the axe head unpinned: records 0, 3, 4, 12, 15 and 19 fit better so, in every archive with an axe. The sword
+is never pinned. Another archive runs the same steps on its own spec and reference (`487`, `482`, `481`, `399`).
 
 ## Rules
 
@@ -145,13 +156,14 @@ tables and sizes are read as they are.
 
 - `tools/sprite-forge/` - the forge: `forge.py`, `fit.py`, `colour.py`, `shape.py`, `model.py`, `anatomy.py`,
   `body.py`, `rig.py`, `poses.py`, `mocap.py`, `stage.py`, `shapes.py`, `materials.py`, `reference.mjs`, and the
-  fitted tables beside each spec (`specs/488.json`, `specs/487.json`, `specs/399.json`)
-- `public/art/studio/forge/488/`, `public/art/studio/forge/487/`, `public/art/studio/forge/399/` - the frames
+  fitted tables beside each spec (`specs/488.json`, `specs/487.json`, `specs/482.json`, `specs/481.json`,
+  `specs/399.json`)
+- `public/art/studio/forge/<archive>/` (488, 487, 482, 481, 399) - the frames
 - `src/systems/studioArt/studioArt.js` `FORGE_FOLDER`, `isForgeRender`; `src/systems/textureReplacement.js` (an
   entry's `look`)
-- `test/systems/studioArt/forge_sprites.test.js` - each spec's table, one picture a frame at its canvas, the palette
-  snap on the forge's pictures only, grain 0, the reference kept out of the repo, and (ARENA2) the canvases against
-  each spec's archive
+- `test/systems/studioArt/forge_sprites.test.js` - each spec's table and dress, one picture a frame at its canvas, the
+  palette snap on the forge's pictures only, grain 0, the reference kept out of the repo, and (ARENA2) the canvases
+  against each spec's archive
 
 ## Open
 
@@ -164,7 +176,7 @@ tables and sizes are read as they are.
 - The guard's averages 0.817: idle 0.82-0.86, walk 0.81-0.85, hurt 0.78-0.84, attack 0.77-0.80. In 26 of his 55
   frames some pixels are cut at the canvas's edge.
 - Drawn, Daggerfall's archer holds the drawing arm straight out behind, past where the string could reach. The
-  forge's fist holds the string where it is drawn to, and the draw is keyed, not fitted.
+  forge's fist holds the string where it is drawn to, and the fit sets how far it is drawn.
 - In 29 of the man's 80 frames some pixels fall past the canvas and are cut. Most are the hurt's raised axe, which
   Daggerfall's own frames run to the canvas's top, and the helm in the walk's back view. In 44 of the woman's, most
   are her horns at the canvas's top.

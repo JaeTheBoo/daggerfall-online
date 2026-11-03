@@ -1,8 +1,9 @@
 // The sprite forge's class sprites: each forged archive (a spec in tools/sprite-forge/specs: TEXTURE.488 and 487 the
-// medium fighters, 399 the City Watch) rendered from the forge's own 3D fighter, worn through the studio and snapped
+// medium fighters, 482 and 481 the archers, 399 the City Watch) rendered from the forge's own 3D fighter, worn through the studio and snapped
 // to the player's palette.
 //
-//   - the spec: a class sprite's table - walk, attack, hurt, idle (and a fighter's bow) in five views
+//   - the spec: a class sprite's table - walk, attack, hurt, idle (and a fighter's bow) in five views - and the
+//     body, outfit and weapon the forge dresses it in
 //   - the folder: one picture for each frame the spec names, at its record's canvas, its edges hard
 //   - the install: a forge picture is snapped to the player's palette as it decodes; another artist's is worn as drawn
 //   - the snap: grain 0 snaps only - a colour goes to one palette colour wherever it sits
@@ -45,10 +46,16 @@ const LAYOUTS = {
   20: [['walk', 4], ['attack', 5], ['hurt', 1], ['idle', 1]],
 };
 const KEYED = { walk: 4, attack: 6, hurt: 1, idle: 1, bow: 4 };   // the forge's keyed frames an animation (poses.py)
+/** The forge's outfits, read from model.py, so a spec cannot name one the forge would not build. */
+const OUTFITS = readFileSync(join(root, 'tools/sprite-forge/model.py'), 'utf8').match(/^OUTFITS = \(([^)]*)\)/m)[1]
+  .match(/'[^']+'/g).map((q) => q.slice(1, -1));
 
-test('F1: each spec is a class sprite\'s table - its animations in five views - the medium fighters and the guard forged', () => {
-  assert.deepEqual(specs.map((s) => s.archive), [399, 487, 488]);
+test('F1: each spec is a class sprite\'s table - its animations in five views - the fighters, archers and guard forged', () => {
+  assert.deepEqual(specs.map((s) => s.archive), [399, 481, 482, 487, 488]);
   for (const spec of specs) {
+    assert.ok(['male', 'female'].includes(spec.body ?? 'male'), `${spec.archive} body ${spec.body}`);
+    assert.ok(OUTFITS.includes(spec.outfit ?? 'medium'), `${spec.archive} outfit ${spec.outfit}`);
+    assert.ok(['axe', 'sword'].includes(spec.weapon ?? 'axe'), `${spec.archive} weapon ${spec.weapon}`);
     const layout = LAYOUTS[spec.records.length];
     assert.ok(layout, `${spec.archive}: ${spec.records.length} records`);
     spec.records.forEach((rec, r) => {
