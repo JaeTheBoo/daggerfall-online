@@ -2,7 +2,7 @@
   {
     "name": "AUDIT-REALM2-S1-the-first-save-unread",
     "file": "server-account/src/realm.js",
-    "old": "  if (seq === 1) {",
+    "old": "  if (at.seq === 1) {",
     "new": "  if (false) {",
     "tests": [
       "test/systems/auditrealm2_service.test.js"
@@ -128,8 +128,8 @@
   {
     "name": "AUDIT-REALM2-S7-the-racer-told-lease",
     "file": "server-account/src/realm.js",
-    "old": "      return (\n        (await recordMovedOf(db, playerId, { id, lease, seq: /** @type {number} */ (seq) - 1 })) ?? { error: 'lease' }\n      );",
-    "new": "      return { error: 'lease' };",
+    "old": "    return (await recordMovedOf(db, playerId, { id, lease, seq: seq - 1 })) ?? { error: 'lease' };",
+    "new": "    return { error: 'lease' };",
     "tests": [
       "test/systems/auditrealm2_service.test.js"
     ]

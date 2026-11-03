@@ -814,11 +814,9 @@ export const checkpointReads = (db, playerId, id, session) => [
 ];
 
 /**
- * A checkpoint judged and its object put, over what checkpointReads read (`row`, the ledger's `mine` and `dupes`) and
- * the budget's `config`. Answers the plan settleCheckpoint takes, whose `steps` are the batch that moves the row, or
- * `{ error }`. `epoch`, when a vault commit names one (vault.js), must still stand beside the lease.
- * @param {any} ctx @param {string} playerId
- * @param {{ id: string, lease: unknown, seq: unknown, summary?: unknown, session?: string | null }} at
+ * A checkpoint judged and its object put, over what checkpointReads read and the budget's `config`. Answers the plan
+ * settleCheckpoint takes, whose `steps` move the row, or `{ error }`. A vault commit's `epoch` must stand with the lease.
+ * @param {any} ctx @param {string} playerId @param {{ id: string, lease: unknown, seq: unknown, summary?: unknown, session?: string | null }} at
  * @param {ArrayBuffer | Uint8Array | string} body @param {number} bytes
  * @param {{ row: any, mine: any, dupes: any, config: any }} read @param {number | null} [epoch]
  * @returns {Promise<{ error: string, seq?: number, player?: any } | { steps: any[], key: string, row: any, v: any, at: { id: string, lease: string, seq: number } }>}

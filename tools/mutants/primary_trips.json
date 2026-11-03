@@ -52,8 +52,8 @@
   {
     "name": "SAVE-BATCH-ledger-apart",
     "file": "server-account/src/realm.js",
-    "old": "    ...ledgerReads(db, id),\n    ...(keptConfig ? [] : [budgetRead(db)]),",
-    "new": "    ...(keptConfig ? [] : [budgetRead(db)]),",
+    "old": "  ...ledgerReads(db, id),\n];",
+    "new": "];",
     "tests": [
       "test/server/primary_trips.test.js"
     ],
@@ -162,8 +162,8 @@
   {
     "name": "PRIMARY-TRIPS-AUDIT-config-kept-late",
     "file": "server-account/src/realm.js",
-    "old": "  const known = { mine: mineRes, dupes: dupesRes, config };",
-    "new": "  const known = {\n    mine: mineRes,\n    dupes: dupesRes,\n    config: keptConfig ?? budgetFrom(db, configRes?.results?.[0] ?? null),\n  };",
+    "old": "  const config = keptConfig ?? budgetFrom(db, configRes?.results?.[0] ?? null);\n  const read = { row: rowRes?.results?.[0] ?? null, mine: mineRes, dupes: dupesRes, config };\n  const plan = await planCheckpoint(ctx, playerId, { id, lease, seq, summary, session }, body, bytes, read);",
+    "new": "  const config = keptConfig ?? budgetFrom(null, configRes?.results?.[0] ?? null);\n  const read = { row: rowRes?.results?.[0] ?? null, mine: mineRes, dupes: dupesRes, config };\n  const plan = await planCheckpoint(ctx, playerId, { id, lease, seq, summary, session }, body, bytes, read);\n  if (!keptConfig) budgetFrom(db, configRes?.results?.[0] ?? null);",
     "tests": [
       "test/server/primary_trips.test.js"
     ],

@@ -2,8 +2,8 @@
   {
     "name": "REALM1-checkpoint-any-lease",
     "file": "server-account/src/realm.js",
-    "old": "  if (row.lease !== lease) return { error: 'lease' };\n  if (seq !== row.seq + 1) return { error: 'seq', seq: row.seq }; // the service's own: a client whose last answer was lost resyncs",
-    "new": "  if (seq !== row.seq + 1) return { error: 'seq', seq: row.seq }; // the service's own: a client whose last answer was lost resyncs",
+    "old": "  if (row.lease !== lease || (epoch != null && row.lease_epoch !== epoch)) return { error: 'lease' };\n  if (seq !== row.seq + 1)",
+    "new": "  if (seq !== row.seq + 1)",
     "tests": [
       "test/server/realm1.test.js"
     ]
