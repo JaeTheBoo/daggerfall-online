@@ -75,6 +75,7 @@ import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { request as httpRequest } from 'node:http';
+import { randomBytes } from 'node:crypto';
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
 
 import { isMain } from './lib/isMain.mjs';
@@ -100,6 +101,8 @@ import { inboxCall, MAIL_POLL_MS, MailBox } from '../src/net/mail.js';
 import { createNoticeBook } from '../src/net/noticeBook.js';
 import { startPlayClock } from '../src/net/playClock.js';
 import { realmIo, realmCreate, createRealmSession } from '../src/systems/realmSaves.js';
+import { openHomeBoot } from '../src/systems/realmHome.js';
+import { CHAR_HOME_PREFIX } from '../src/net/realm/charHome.js';
 import { worldRoom, cellHaloFor, CHAT_WORLD_ROOM, chatRegionRoom, PIXEL_UNITS, POSE_TS_MOD } from '../src/net/wire.js';
 import { ACCEPTED } from '../src/net/legalLaw.js';
 import { PLAY_BEAT_S } from '../src/net/playClock.js';
@@ -164,6 +167,7 @@ export const KNOBS = Object.freeze({
     0,
     'the relay under wrangler dev (0), or as N workerd processes (infra/relay/relayRun.mjs), each socket sent to the next as Caddy sends them',
   ],
+  home: [0, "1 plays each bot's realm character through its home on the relay, as a page with ?charhome=1 does"],
 });
 
 /** `--name value` / `--name=value` pairs over KNOBS' defaults, typed as the default is. Unknown names are refused. */
@@ -310,13 +314,15 @@ export function localWebSocket({
   allowed = `ws://127.0.0.1:${port}/room/`,
 }) {
   let next = 0;
+  // a character's home is the same relay's other door
+  const homes = allowed.replace(/\/room\/$/, CHAR_HOME_PREFIX);
   return class LoadSocket extends Base {
     constructor(url, protocols) {
-      if (!String(url).startsWith(allowed))
-        throw new Error(`the load harness reaches its own relay only - refused ${url}`);
-      const room = String(url).slice(allowed.length);
+      const door = String(url).startsWith(allowed) ? '/room/' : String(url).startsWith(homes) ? CHAR_HOME_PREFIX : null;
+      if (!door) throw new Error(`the load harness reaches its own relay only - refused ${url}`);
+      const room = String(url).slice((door === '/room/' ? allowed : homes).length);
       // the relay's processes take turns, a socket each, as Caddy hands them out
-      super(ports ? `ws://127.0.0.1:${ports[next++ % ports.length]}/room/${room}` : String(url), protocols);
+      super(ports ? `ws://127.0.0.1:${ports[next++ % ports.length]}${door}${room}` : String(url), protocols);
       tally.opened += 1;
       this.addEventListener('message', (e) => {
         const text = typeof e.data === 'string' ? e.data : '';
@@ -548,12 +554,16 @@ export async function standServices(o, state) {
   // a zone fall, and the service honours its receipt only with the public half (else 'no-gate-key': no seizure, no gate claim)
   const gate = await run(process.execPath, [join(ROOT, 'tools/mintGateKeys.mjs'), '--pipe']);
   const [gatePriv, gatePub] = gate.stdout.split('\n');
+  // with homes on, the relay's homes and the vault share a throwaway key, and the relay reaches the vault here
+  const vaultKey = o.home === 1 ? randomBytes(32).toString('hex') : '';
+  const homeEnv = vaultKey ? { CHAR_HOME: 'on', VAULT_KEY: vaultKey, VAULT_URL: `http://127.0.0.1:${accountPort}` } : {};
+  const envLines = (/** @type {Record<string, string>} */ e) => Object.entries(e).map(([k, v]) => `${k}=${v}\n`).join('');
   const acctEnv = join(state, 'account.env');
-  writeFileSync(acctEnv, `IDENTITY_PRIVATE_KEY=${priv}\nIDENTITY_PUBLIC_KEY=${pub}\nGATE_PUBLIC_KEY=${gatePub}\n`, {
+  writeFileSync(acctEnv, `IDENTITY_PRIVATE_KEY=${priv}\nIDENTITY_PUBLIC_KEY=${pub}\nGATE_PUBLIC_KEY=${gatePub}\n${vaultKey ? `VAULT_KEY=${vaultKey}\n` : ''}`, {
     mode: 0o600,
   });
   const relayEnv = join(state, 'relay.env');
-  writeFileSync(relayEnv, `IDENTITY_PUBLIC_KEY=${pub}\nGATE_SIGNING_KEY=${gatePriv}\n`, { mode: 0o600 });
+  writeFileSync(relayEnv, `IDENTITY_PUBLIC_KEY=${pub}\nGATE_SIGNING_KEY=${gatePriv}\n${envLines(homeEnv)}`, { mode: 0o600 });
 
   console.log("== the account database: every migration, through wrangler's ledger");
   const [mb, ma] = wrangler(['d1', 'migrations', 'apply', 'daggerfall-accounts', '--local', '--persist-to', state]);
@@ -624,7 +634,7 @@ export async function standServices(o, state) {
       procs,
       state: join(state, 'relay'),
       out: join(state, 'relay-run'),
-      env: { IDENTITY_PUBLIC_KEY: pub, GATE_SIGNING_KEY: gatePriv },
+      env: { IDENTITY_PUBLIC_KEY: pub, GATE_SIGNING_KEY: gatePriv, ...homeEnv },
       publicPort: relayPort,
       doorPort: relayPort + procs,
       accounts: `127.0.0.1:${accountPort}`,
@@ -783,7 +793,15 @@ export async function guestThroughLine(fetch, { asks = LINE_ASKS_MAX, wait = (ms
   }
 }
 
-export async function setUp(bot, o) {
+/** A bot's realm session over its character's home, as a page with homes on boots it: the home checks the character
+ *  out of the vault, and the bot's checkpoints go to the home. */
+export async function homeSessionOf({ io, id, relayUrl, WS }) {
+  const boot = await openHomeBoot({ io, id, relay: relayUrl, WS });
+  if (!boot.ok) throw new Error(`no home (${boot.error})`);
+  return boot.home({ hidden: () => false, watchHidden: () => {} });
+}
+
+export async function setUp(bot, o, ctx = null) {
   const io0 = { fetch: bot.fetch, base: LOAD_SERVICE };
   const made = await quietly(() => guestThroughLine(bot.fetch));
   if (!made?.secret) throw new Error(`bot ${bot.n}: no guest (${JSON.stringify(made)})`);
@@ -811,7 +829,8 @@ export async function setUp(bot, o) {
   });
   const first = await rs.checkpoint(JSON.stringify({ name: bot.name, level: 1, goldPieces: 100, items: [], ...BIRTH })); // BIRTH-SKILL (#1484)
   if (!first?.ok) throw new Error(`bot ${bot.n}: the first save did not land (${first?.error})`);
-  bot.realm = { id: c.data.id, session: rs };
+  const session = o.home === 1 && ctx ? await homeSessionOf({ io, id: c.data.id, relayUrl: ctx.relayUrl, WS: ctx.WS }) : rs;
+  bot.realm = { id: c.data.id, session };
   bot.minter = accountTokenMinter({ fetch: bot.fetch, storage: bot.storage, character: () => bot.realm.id });
   return bot;
 }
@@ -1024,7 +1043,7 @@ export class Fleet {
   }
   async setUp() {
     for (let i = 0; i < this.bots.length; i += this.o.setup)
-      await Promise.all(this.bots.slice(i, i + this.o.setup).map((b) => setUp(b, this.o)));
+      await Promise.all(this.bots.slice(i, i + this.o.setup).map((b) => setUp(b, this.o, this.ctx)));
     return this.bots.length;
   }
   async connect(rampMs) {

@@ -1,0 +1,624 @@
+// The page's half of a realm character's home (src/systems/realmHome.js), over a fake home socket: the boot's hello,
+// the checkpoints in parts and their answers, the device's copy of what the home has not answered, the commit's word,
+// the drops and the hello again, the lent lease, the leave and the page's switch (src/scenes/realmHomeHost.js).
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { framesOf, partsReader, HOME_CLOSE, HOME_PART_CHARS, CHAR_HOME_PREFIX } from '../../src/net/realm/charHome.js';
+import { REALM_TEXT_MAX_BYTES } from '../../src/net/realm/realmSaveCodec.js';
+import { readUnsent, keepUnsent, packUnsent, REALM_UNSENT_GRACE_MS, REALM_HELD_FIELD } from '../../src/systems/realmSaves.js';
+import {
+  openHomeBoot, homeToken, homeBootSave, stampedText, stampIn, homeWord, claimsOf, newMark,
+  HOME_STAMP_FIELD, HOME_ANSWER_MS, HOME_AGAIN_MS,
+} from '../../src/systems/realmHome.js';
+import { rollDoorLent } from '../../src/net/npcRollTracker.js';
+import { charHomeOn, openRealmBoot, CHAR_HOME_PARAM } from '../../src/scenes/realmHomeHost.js';
+
+const ID = `r${'a'.repeat(20)}`;
+const MARK = '0123456789abcdef';
+const OTHER = 'fedcba9876543210';
+const RELAY = 'wss://relay.test';
+const b64url = (/** @type {string} */ s) => Buffer.from(s).toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const tokOf = (/** @type {any} */ claims) => `v1.${b64url(JSON.stringify(claims))}.sig`;
+const saveOf = (/** @type {any} */ o = {}) => JSON.stringify({ name: 'Ada', level: 2, goldPieces: 10, ...o });
+const flush = async (n = 12) => { for (let i = 0; i < n; i++) await new Promise((r) => setImmediate(r)); };
+
+function memStore() {
+  const m = new Map();
+  return {
+    getItem: (/** @type {string} */ k) => (m.has(k) ? m.get(k) : null),
+    setItem: (/** @type {string} */ k, /** @type {string} */ v) => { m.set(k, String(v)); },
+    removeItem: (/** @type {string} */ k) => { m.delete(k); },
+    key: (/** @type {number} */ i) => [...m.keys()][i] ?? null,
+    get length() { return m.size; },
+  };
+}
+
+/** A clock the test turns: `later` as the module takes it, `run(ms)` firing what falls due. */
+function clock() {
+  let t = 0;
+  /** @type {Array<{ at: number, fn: () => void }>} */
+  const due = [];
+  const later = (/** @type {() => void} */ fn, /** @type {number} */ ms) => {
+    const e = { at: t + ms, fn };
+    due.push(e);
+    return () => { const i = due.indexOf(e); if (i >= 0) due.splice(i, 1); };
+  };
+  const run = async (/** @type {number} */ ms) => {
+    const end = t + ms;
+    for (;;) {
+      due.sort((a, b) => a.at - b.at);
+      const e = due[0];
+      if (!e || e.at > end) break;
+      due.shift();
+      t = Math.max(t, e.at);
+      e.fn();
+      await flush();
+    }
+    t = end;
+    await flush();
+  };
+  return { later, run, now: () => t };
+}
+
+/** A home on a fake relay. Each socket the page opens answers as the home does, a turn later; `hold` names the frames
+ *  it leaves unanswered, `refuse` the word it answers a checkpoint with. */
+function fakeHome({ text = saveOf(), seq = 3, lease = 'L1' } = {}) {
+  const home = {
+    text, seq, lease,
+    /** @type {any[]} */ sockets: [],
+    /** @type {any[]} */ got: [],
+    /** @type {Set<string>} */ hold: new Set(),
+    /** @type {string | null} */ refuse: null,
+    /** @type {string | null} */ refuseLend: null,
+    /** @type {number | null} the lend the home has out */ lent: null,
+    /** @type {string[]} */ kept: [],
+    last: () => home.sockets.at(-1),
+    /** @type {any} */ WS: null,
+  };
+  class WS {
+    constructor(/** @type {string} */ url) {
+      this.url = url;
+      this.reader = partsReader(REALM_TEXT_MAX_BYTES);
+      /** @type {any} */ this.closed = null;
+      /** @type {any[]} */ this.sent = [];
+      /** @type {any} */ this.onopen = null;
+      /** @type {any} */ this.onmessage = null;
+      /** @type {any} */ this.onclose = null;
+      /** @type {any} */ this.onerror = null;
+      home.sockets.push(this);
+      setImmediate(() => this.onopen?.());
+    }
+    send(/** @type {string} */ raw) {
+      const f = JSON.parse(raw);
+      this.sent.push(f);
+      home.got.push(f);
+      if (!home.hold.has(f.t)) setImmediate(() => answer(this, f));
+    }
+    close(code = 1000, reason = '') {
+      if (this.closed) return;
+      this.closed = { code, reason };
+      setImmediate(() => this.onclose?.({ code, reason }));
+    }
+    say(/** @type {any} */ f) { if (!this.closed) this.onmessage?.({ data: JSON.stringify(f) }); }
+    drop(code = 1006, reason = '') {
+      if (this.closed) return;
+      this.closed = { code, reason };
+      this.onclose?.({ code, reason });
+    }
+  }
+  const answer = (/** @type {WS} */ ws, /** @type {any} */ f) => {
+    if (ws.closed) return;
+    if (f.t === 'hello') {
+      // no hello while the lease is lent: the act may not have landed
+      if (home.lent != null) { ws.say({ t: 'no', why: 'lent' }); ws.close(1013, 'lent'); return; }
+      for (const p of framesOf({ t: 'ready', seq: home.seq, summary: null }, home.text)) ws.say(p);
+    }
+    else if (f.t === 'ck') {
+      const t = ws.reader.take(f);
+      if (t == null) return;
+      if (home.refuse) { ws.say({ t: 'no', why: home.refuse, n: f.n }); return; }
+      home.text = t;
+      home.kept.push(t);
+      ws.say({ t: 'ckd', n: f.n });
+    } else if (f.t === 'lend') {
+      if (home.refuseLend) ws.say({ t: 'no', why: home.refuseLend, n: f.n });
+      else { home.lent = f.n; ws.say({ t: 'lent', n: f.n, lease: home.lease, seq: home.seq }); }
+    } else if (f.t === 'acted') {
+      if (home.lent !== f.n) { ws.say({ t: 'no', why: 'lend', n: f.n }); return; }
+      home.lent = null;
+      if (f.seq > home.seq) home.seq = f.seq;
+      ws.say({ t: 'back', n: f.n, seq: home.seq });
+    } else if (f.t === 'bye') { ws.say({ t: 'bye' }); ws.close(1000, 'left'); }
+  };
+  home.WS = WS;
+  return home;
+}
+
+/** The account service as the page reaches it: the token's mint, and the realm's acts it records. */
+function fakeAccount({ rc = 1 } = {}) {
+  const acct = {
+    rc,
+    /** @type {Array<{ path: string, body: any }>} */ asked: [],
+    /** @param {string} url @param {any} init */
+    fetch: async (url, init) => {
+      const path = new URL(url).pathname;
+      const body = init?.body ? JSON.parse(init.body) : null;
+      acct.asked.push({ path, body });
+      const json = (/** @type {any} */ o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json' } });
+      if (path === '/v1/auth/token') return json({ token: tokOf({ rc: acct.rc, ...(acct.rc === 1 ? { ci: body?.character } : {}) }), name: 'Ada', kind: 'guest' });
+      if (path === '/v1/realm/join') { acct.rc = 1; return json({ id: body.id, lease: 'J1', seq: 3, gzip: true, origin: 'device' }); }
+      if (path === '/v1/realm/die') return json({ ok: true });
+      if (path === '/v1/realm/raise') return json({ held: false });
+      if (path === '/v1/realm/wed') return json({ wed: false });
+      return json({ error: 'not-found' }, 404);
+    },
+  };
+  return acct;
+}
+const ioOf = (/** @type {any} */ acct, storage = memStore()) => ({ fetch: acct.fetch, base: 'https://acct.test', secret: 'sekrit', storage, player: 'p1' });
+const mintOk = async (/** @type {any} */ _io, /** @type {string} */ id) => ({ ok: true, data: { token: tokOf({ rc: 1, ci: id }) } });
+
+/** A boot through the fake home, and its session. */
+async function booted({ home = fakeHome(), acct = fakeAccount(), storage = memStore(), lost = /** @type {string[]} */ ([]), o = {} } = {}) {
+  const clk = clock();
+  const io = ioOf(acct, storage);
+  const boot = await openHomeBoot({ io, id: ID, relay: RELAY, WS: home.WS, later: clk.later, mint: mintOk, mark: MARK });
+  assert.equal(boot.ok, true, JSON.stringify(boot));
+  const s = boot.home({ onLost: (/** @type {string} */ w) => lost.push(w), hidden: () => false, watchHidden: () => {}, now: clk.now, rand: () => 0.5, ...o });
+  return { home, acct, storage, io, clk, boot, s, lost };
+}
+
+test('a stamp rides last in the save, and is read back off its end or out of the parsed save', () => {
+  assert.equal(stampedText('{"a":1}', MARK, 3), `{"a":1,"${HOME_STAMP_FIELD}":"${MARK}.3"}`);
+  assert.equal(stampedText('{}', MARK, 1), `{"${HOME_STAMP_FIELD}":"${MARK}.1"}`);
+  assert.equal(stampedText('not json', MARK, 1), 'not json');
+  assert.deepEqual(stampIn(stampedText(saveOf(), MARK, 7)), { mark: MARK, n: 7 });
+  assert.deepEqual(stampIn(JSON.stringify({ [HOME_STAMP_FIELD]: `${OTHER}.2`, b: 1 })), { mark: OTHER, n: 2 });
+  assert.equal(stampIn(saveOf()), null);
+  assert.equal(stampIn(JSON.stringify({ [HOME_STAMP_FIELD]: 'nope' })), null);
+  assert.match(newMark(), /^[0-9a-f]{16}$/);
+});
+
+test("the home's words are the realm door's", () => {
+  assert.equal(homeWord('stale'), 'lease');
+  assert.equal(homeWord('replaced'), 'lease');
+  assert.equal(homeWord('moved'), 'seq');
+  assert.equal(homeWord('try-again'), 'offline');
+  assert.equal(homeWord('busy'), 'offline');
+  assert.equal(homeWord('dead'), 'dead');
+  assert.equal(homeWord(null), 'server');
+  assert.deepEqual(claimsOf(tokOf({ rc: 1, ci: ID })), { rc: 1, ci: ID });
+  assert.equal(claimsOf('junk'), null);
+});
+
+test("a token that names no realm character joins first, then mints again; one that does goes as it is", async () => {
+  /** @type {string[]} */
+  const calls = [];
+  let rc = 0;
+  const mint = async () => { calls.push('mint'); return { ok: true, data: { token: tokOf(rc === 1 ? { rc, ci: ID } : { rc }) } }; };
+  const join = async () => { calls.push('join'); rc = 1; return { ok: true, data: { lease: 'J1', origin: 'device' } }; };
+  const t = await homeToken({}, ID, { mint, join });
+  assert.equal(t.ok, true);
+  assert.equal(claimsOf(t.tok).rc, 1);
+  assert.deepEqual(t.joined, { lease: 'J1', origin: 'device' });
+  assert.deepEqual(calls, ['mint', 'join', 'mint']);
+  calls.length = 0;
+  const again = await homeToken({}, ID, { mint, join });
+  assert.equal(again.joined, null);
+  assert.deepEqual(calls, ['mint']);
+  rc = 0;
+  const refused = await homeToken({}, ID, { mint, join: async () => ({ ok: false, error: 'banned' }) });
+  assert.deepEqual(refused, { ok: false, error: 'banned' });
+  const still = await homeToken({}, ID, { mint, join: async () => ({ ok: true, data: {} }) });
+  assert.deepEqual(still, { ok: false, error: 'no-realm-character' });
+});
+
+test("the boot says hello with the token and plays the save the home hands over, in parts", async () => {
+  const big = saveOf({ notes: 'x'.repeat(HOME_PART_CHARS + 1000), [REALM_HELD_FIELD]: [] });
+  const home = fakeHome({ text: stampedText(big, OTHER, 4), seq: 9 });
+  const { boot } = await booted({ home });
+  const ws = home.last();
+  assert.equal(ws.url, `${RELAY}${CHAR_HOME_PREFIX}${ID}`);
+  assert.equal(ws.sent[0].t, 'hello');
+  assert.deepEqual(claimsOf(ws.sent[0].tok), { rc: 1, ci: ID });
+  assert.equal(boot.seq, 9);
+  assert.equal(boot.lease, null);
+  assert.equal(boot.snap.name, 'Ada');
+  assert.equal(boot.snap.characterId, ID);
+  assert.equal(boot.snap.notes.length, HOME_PART_CHARS + 1000);
+  assert.ok(!(HOME_STAMP_FIELD in boot.snap), 'the stamp is not the world\'s');
+  assert.ok(!(REALM_HELD_FIELD in boot.snap));
+  assert.deepEqual(boot.held, []);
+});
+
+test('a boot the home refuses says why: a token, another tab, no answer', async () => {
+  const io = ioOf(fakeAccount());
+  const refusing = (/** @type {(ws: any) => void} */ how) => {
+    const home = fakeHome();
+    home.hold.add('hello');
+    const WS = class extends home.WS { constructor(/** @type {string} */ u) { super(u); setImmediate(() => setImmediate(() => how(this))); } };
+    return WS;
+  };
+  const token = await openHomeBoot({ io, id: ID, relay: RELAY, mint: mintOk, WS: refusing((ws) => { ws.say({ t: 'no', why: 'token' }); ws.drop(HOME_CLOSE.refused); }) });
+  assert.deepEqual(token, { ok: false, error: 'token' });
+  const dead = await openHomeBoot({ io, id: ID, relay: RELAY, mint: mintOk, WS: refusing((ws) => ws.drop(HOME_CLOSE.refused, 'dead')) });
+  assert.deepEqual(dead, { ok: false, error: 'dead' });
+  const tab = await openHomeBoot({ io, id: ID, relay: RELAY, mint: mintOk, WS: refusing((ws) => ws.drop(HOME_CLOSE.replaced)) });
+  assert.deepEqual(tab, { ok: false, error: 'lease' });
+  const clk = clock();
+  const home = fakeHome();
+  home.hold.add('hello');
+  const late = openHomeBoot({ io, id: ID, relay: RELAY, mint: mintOk, WS: home.WS, later: clk.later });
+  await flush();
+  await clk.run(HOME_ANSWER_MS);
+  assert.deepEqual(await late, { ok: false, error: 'offline' });
+  const junk = fakeHome({ text: 'not a save' });
+  assert.deepEqual(await openHomeBoot({ io, id: ID, relay: RELAY, mint: mintOk, WS: junk.WS }), { ok: false, error: 'no-data' });
+  assert.deepEqual(await openHomeBoot({ io, id: 'bad', relay: RELAY, mint: mintOk, WS: junk.WS }), { ok: false, error: 'no-realm-character' });
+  assert.deepEqual(await openHomeBoot({ io, id: ID, relay: null, mint: mintOk, WS: junk.WS }), { ok: false, error: 'offline' });
+});
+
+test("the boot plays the device's copy only when it is newer than what the home holds", async () => {
+  const storage = memStore();
+  const home = stampedText(saveOf({ level: 2 }), MARK, 3);
+  keepUnsent(storage, ID, 5, stampedText(saveOf({ level: 4 }), MARK, 4), { lease: MARK });
+  const ahead = await homeBootSave({ storage, id: ID, seq: 5, text: home });
+  assert.equal(ahead.restored, true);
+  assert.equal(ahead.snap.level, 4);
+  keepUnsent(storage, ID, 5, stampedText(saveOf({ level: 3 }), MARK, 3), { lease: MARK });
+  const held = await homeBootSave({ storage, id: ID, seq: 5, text: home });
+  assert.equal(held.snap.level, 2);
+  assert.equal(readUnsent(storage, ID), null, 'a copy the home holds already is forgotten');
+  keepUnsent(storage, ID, 5, saveOf({ level: 6 }), { lease: 'L0' });
+  const plain = await homeBootSave({ storage, id: ID, seq: 5, text: saveOf({ level: 2 }) });
+  assert.equal(plain.restored, true, 'a home save never stamped: the copy plays while the record is where it left it');
+  assert.equal(plain.snap.level, 6);
+  keepUnsent(storage, ID, 5, stampedText(saveOf({ level: 9 }), MARK, 8), { lease: MARK });
+  const another = await homeBootSave({ storage, id: ID, seq: 5, text: stampedText(saveOf({ level: 2 }), OTHER, 1) });
+  assert.notEqual(another.restored, true, "another page's save on the home: this copy is behind it");
+  assert.equal(another.snap.level, 2);
+});
+
+test('a checkpoint goes to the home in parts, stamped, and is answered once the home keeps it', async () => {
+  /** @type {Promise<any> | null} */
+  let packing = null;
+  const { home, s, storage, clk } = await booted({ o: { pack: (/** @type {string} */ t) => (packing = packUnsent(t)) } });
+  home.hold.add('ck');
+  const big = saveOf({ notes: 'y'.repeat(HOME_PART_CHARS * 2) });
+  const p = s.checkpoint(big);
+  await flush();
+  assert.equal(s.busy, true);
+  const parts = home.got.filter((f) => f.t === 'ck');
+  assert.equal(parts.length, 3);
+  assert.deepEqual(parts.map((f) => [f.n, f.i, f.of]), [[1, 0, 3], [1, 1, 3], [1, 2, 3]]);
+  await clk.run(REALM_UNSENT_GRACE_MS);
+  await packing;
+  await flush();
+  assert.ok(readUnsent(storage, ID)?.packed, 'the device keeps what the home has not answered, packed');
+  home.hold.delete('ck');
+  for (const f of parts) home.last().send(JSON.stringify(f));
+  home.got.length = 0;
+  const r = await p;
+  assert.deepEqual(r, { ok: true, seq: 3 });
+  assert.deepEqual(stampIn(home.text), { mark: MARK, n: 1 });
+  assert.equal(readUnsent(storage, ID), null, 'kept by the home: the copy goes');
+  assert.equal(s.busy, false);
+  assert.equal(s.lease, `home.${MARK}`);
+});
+
+test("a checkpoint the home never answers waits on the device and goes with the next", async () => {
+  const { home, s, storage, clk } = await booted();
+  home.hold.add('ck');
+  const p = s.checkpoint(saveOf({ level: 3 }));
+  await flush();
+  await clk.run(HOME_ANSWER_MS);
+  assert.deepEqual(await p, { ok: false, error: 'offline' });
+  assert.ok(s.missedSince != null);
+  assert.ok(readUnsent(storage, ID));
+  assert.equal(s.waiting, true);
+  home.hold.delete('ck');
+  const r = await s.checkpoint(saveOf({ level: 4 }));
+  assert.equal(r.ok, true);
+  assert.equal(JSON.parse(home.text).level, 4);
+  assert.equal(s.missedSince, null);
+  assert.equal(readUnsent(storage, ID), null);
+});
+
+test("a checkpoint the home holds back is 'held'; one it says is stale ends the session", async () => {
+  const { home, s, lost } = await booted();
+  home.refuse = 'held';
+  assert.deepEqual(await s.checkpoint(saveOf()), { ok: false, error: 'held' });
+  home.refuse = 'stale';
+  assert.deepEqual(await s.checkpoint(saveOf()), { ok: false, error: 'lease' });
+  assert.deepEqual(lost, ['lease']);
+  assert.equal(s.lost, 'lease');
+  assert.equal(s.lease, null);
+  await flush();
+  assert.ok(home.last().closed, 'a lost session closes its socket');
+  assert.deepEqual(await s.checkpoint(saveOf()), { ok: false, error: 'lease' });
+});
+
+test("the commit's word feeds the trade hold and the locked pieces; a stuck commit is missed until the next", async () => {
+  const { home, s } = await booted();
+  /** @type {any[]} */
+  const holds = [];
+  /** @type {string[][]} */
+  const locked = [];
+  s.onTradeHeld = (/** @type {any} */ prev, /** @type {any} */ now, /** @type {any} */ why) => holds.push([prev, now, why]);
+  s.onPiecesLocked = (/** @type {string[]} */ keys) => locked.push(keys);
+  const key = 'a1b2c3d4e5f60718';
+  home.last().say({ t: 'saved', seq: 5, held: 'law', why: { code: 'piece', t: 2 }, locked: [key, 'bad'] });
+  assert.equal(s.seq, 5);
+  assert.equal(s.tradeHeld, 'law');
+  assert.deepEqual(s.tradeHeldWhy, { code: 'piece', t: 2 });
+  assert.deepEqual(holds, [[null, 'law', { code: 'piece', t: 2 }]]);
+  assert.deepEqual(s.lockedKeys, [key]);
+  assert.deepEqual(locked, [[key]]);
+  home.last().say({ t: 'no', why: 'no-room' });
+  assert.ok(s.missedSince != null, "a commit the vault would not take: the realm holds nothing newer");
+  home.last().say({ t: 'no', why: 'frame' });
+  home.last().say({ t: 'saved', seq: 6, held: null, locked: [] });
+  assert.equal(s.missedSince, null);
+  assert.equal(s.tradeHeld, null);
+});
+
+test('the home that ends the session says why: lost, another tab, a refusal', async () => {
+  for (const [how, want] of /** @type {Array<[(ws: any) => void, string]>} */ ([
+    [(ws) => { ws.say({ t: 'lost', why: 'stale' }); }, 'lease'],
+    [(ws) => { ws.say({ t: 'lost', why: 'dead' }); ws.drop(HOME_CLOSE.lost); }, 'dead'],
+    [(ws) => ws.drop(HOME_CLOSE.lost), 'lease'],
+    [(ws) => ws.drop(HOME_CLOSE.replaced), 'lease'],
+    [(ws) => { ws.say({ t: 'no', why: 'banned' }); ws.drop(HOME_CLOSE.refused); }, 'banned'],
+  ])) {
+    const { home, s, lost } = await booted();
+    how(home.last());
+    await flush();
+    assert.deepEqual(lost, [want]);
+    assert.equal(s.lost, want);
+    assert.equal(home.sockets.length, 1, 'no hello again');
+  }
+});
+
+test('a socket that drops is said hello on again, and the checkpoints go on through the new one', async () => {
+  const { home, s, clk, lost } = await booted();
+  assert.equal((await s.checkpoint(saveOf({ level: 3 }))).ok, true);
+  home.last().drop(1006);
+  const p = s.checkpoint(saveOf({ level: 4 }));
+  assert.deepEqual(await p, { ok: false, error: 'offline' });
+  await clk.run(HOME_AGAIN_MS);
+  assert.equal(home.sockets.length, 2);
+  assert.equal(home.last().sent[0].t, 'hello');
+  await flush();
+  assert.equal(JSON.parse(home.text).level, 4, "what waited goes once the home is back");
+  assert.equal((await s.checkpoint(saveOf({ level: 5 }))).ok, true);
+  assert.equal(home.last().sent.filter((f) => f.t === 'ck').at(-1).n, 3);
+  assert.deepEqual(lost, []);
+});
+
+test("a hello again that finds another page's save, or a record moved under an unstamped home, ends the session", async () => {
+  {
+    const { home, s, clk, lost } = await booted();
+    assert.equal((await s.checkpoint(saveOf())).ok, true);
+    home.last().drop(1006);
+    home.text = stampedText(saveOf({ level: 9 }), OTHER, 1);
+    await clk.run(HOME_AGAIN_MS);
+    assert.deepEqual(lost, ['seq']);
+    assert.equal(home.last().closed?.reason, 'moved');
+  }
+  {
+    const { home, clk, lost } = await booted();
+    home.last().drop(1006);
+    home.seq = 8;
+    await clk.run(HOME_AGAIN_MS);
+    assert.deepEqual(lost, ['seq']);
+  }
+  {
+    const { home, clk, lost, s } = await booted();
+    home.last().drop(1006);
+    await clk.run(HOME_AGAIN_MS);
+    assert.deepEqual(lost, [], 'the same unstamped save at the same sequence is the one this page left');
+    assert.equal(s.lost, null);
+  }
+});
+
+test("a hello again keeps backing off while the home cannot be reached", async () => {
+  const { home, clk, s } = await booted();
+  home.hold.add('hello');
+  home.last().drop(1006);
+  await clk.run(HOME_AGAIN_MS);
+  assert.equal(home.sockets.length, 2);
+  await clk.run(HOME_ANSWER_MS);
+  await clk.run(HOME_AGAIN_MS * 2);
+  assert.equal(home.sockets.length, 3, 'tried again after the doubled wait');
+  home.hold.delete('hello');
+  await clk.run(HOME_ANSWER_MS);
+  await clk.run(HOME_AGAIN_MS * 4);
+  assert.equal(home.sockets.length, 4);
+  assert.equal(s.lost, null);
+  assert.equal((await s.checkpoint(saveOf())).ok, true);
+});
+
+test('an act borrows the lease: lend, the act under the lent lease, acted, and the sequence the home answers', async () => {
+  const { home, s } = await booted();
+  /** @type {any} */
+  let saw = null;
+  const r = await s.transact(async (/** @type {any} */ at) => { saw = at; return { ok: true, seq: at.seq + 1, data: { paid: 5 } }; });
+  assert.deepEqual(r, { ok: true, seq: 4, data: { paid: 5 } });
+  assert.equal(saw.lease, 'L1');
+  assert.equal(saw.seq, 3);
+  assert.equal(saw.id, ID);
+  const frames = home.got.filter((f) => f.t !== 'hello');
+  assert.deepEqual(frames, [{ t: 'lend', n: 1 }, { t: 'acted', n: 1, seq: 4 }]);
+  assert.equal(s.seq, 4);
+  assert.equal(home.seq, 4);
+});
+
+test('an act waits for what is being kept, and one at a time', async () => {
+  const { home, s } = await booted();
+  home.hold.add('ck');
+  const ck = s.checkpoint(saveOf({ level: 7 }));
+  await flush();
+  const t = s.transact(async (/** @type {any} */ at) => ({ ok: true, seq: at.seq }));
+  assert.deepEqual(await s.transact(async () => ({ ok: true })), { ok: false, error: 'busy', why: 'busy' });
+  assert.deepEqual(await s.checkpoint(saveOf()), { ok: false, error: 'held' }, 'no checkpoint while an act runs');
+  home.hold.delete('ck');
+  for (const f of home.got.filter((g) => g.t === 'ck')) home.last().send(JSON.stringify(f));
+  assert.equal((await ck).ok, true);
+  assert.equal((await t).ok, true);
+  const order = home.got.map((f) => f.t).filter((x) => x !== 'hello');
+  assert.ok(order.lastIndexOf('ck') < order.indexOf('lend'), 'the checkpoint is kept before the lend');
+});
+
+test('a lend the home refuses is that word; one never answered is given back when it comes late', async () => {
+  const { home, s, clk } = await booted();
+  home.refuseLend = 'busy';
+  assert.deepEqual(await s.transact(async () => ({ ok: true })), { ok: false, error: 'offline', why: 'offline' });
+  home.refuseLend = null;
+  home.hold.add('lend');
+  const p = s.transact(async () => assert.fail('no act runs without the lease'));
+  await flush();
+  await clk.run(HOME_ANSWER_MS);
+  assert.deepEqual(await p, { ok: false, error: 'offline', why: 'offline' });
+  const n = home.got.filter((f) => f.t === 'lend').at(-1).n;
+  home.last().say({ t: 'lent', n, lease: 'L1', seq: 3 });
+  assert.deepEqual(home.got.at(-1), { t: 'acted', n, seq: 3 });
+});
+
+test("an act whose socket drops finds the lease back on the first hello the home lets in", async () => {
+  const { home, s, clk, lost } = await booted();
+  home.hold.add('acted');
+  const p = s.transact(async (/** @type {any} */ at) => { home.seq = at.seq + 2; return { ok: true, seq: at.seq + 2 }; });
+  await flush();
+  home.last().drop(1006);
+  await clk.run(HOME_AGAIN_MS);
+  assert.equal(home.sockets.length, 2);
+  assert.equal(home.last().closed?.code, 1013, 'refused while the lease is out');
+  home.lent = null;
+  await clk.run(HOME_AGAIN_MS * 2);
+  assert.equal(home.sockets.length, 3);
+  assert.deepEqual(home.last().sent.map((f) => f.t), ['hello']);
+  assert.deepEqual(await p, { ok: true, seq: 5 });
+  assert.equal(s.seq, 5);
+  assert.deepEqual(lost, []);
+});
+
+test('a lend that runs out while the act runs is taken back by the home, and the page takes its word', async () => {
+  {
+    const { home, s, lost } = await booted();
+    const r = await s.transact(async (/** @type {any} */ at) => {
+      home.lent = null;
+      home.seq = 6;
+      home.last().say({ t: 'back', n: 1, seq: 6 });
+      return { ok: true, seq: at.seq + 1 };
+    });
+    assert.deepEqual(r, { ok: true, seq: 4 });
+    await flush();
+    assert.deepEqual(home.last().sent.at(-1), { t: 'acted', n: 1, seq: 4 });
+    assert.equal(s.seq, 6, "the home's sequence, read again");
+    assert.deepEqual(lost, []);
+  }
+  {
+    const { home, s, lost } = await booted();
+    const r = await s.transact(async (/** @type {any} */ at) => { home.lent = null; return { ok: true, seq: at.seq }; });
+    assert.deepEqual(r, { ok: true, seq: 3 });
+    assert.deepEqual(lost, [], "'no' for the acted: the home has the lease already");
+    assert.equal(s.lost, null);
+    assert.equal((await s.checkpoint(saveOf())).ok, true);
+  }
+});
+
+test("an act the home never gives back ends the session, for the record's sequence is not known", async () => {
+  const { home, s, clk, lost } = await booted();
+  home.hold.add('acted');
+  const p = s.transact(async (/** @type {any} */ at) => ({ ok: true, seq: at.seq }));
+  await flush();
+  await clk.run(HOME_ANSWER_MS * 10);
+  await p;
+  assert.deepEqual(lost, ['unknown']);
+});
+
+test("the Roll's calls run under the lent lease, whatever lease they were handed", async () => {
+  const { s } = await booted();
+  /** @type {any[]} */
+  const asked = [];
+  const io = {
+    read: async (/** @type {any[]} */ ...a) => { asked.push(['read', ...a]); return { ok: true }; },
+    claim: async (/** @type {any[]} */ ...a) => { asked.push(['claim', ...a]); return { ok: true }; },
+    other: () => 'same',
+  };
+  const door = rollDoorLent(io, s.borrow);
+  assert.equal(door.other(), 'same');
+  await door.read(ID, `home.${MARK}`, { a: 1 });
+  await door.claim(ID, `home.${MARK}`, 'rid1', { x: 1 }, ['m']);
+  assert.deepEqual(asked, [['read', ID, 'L1', { a: 1 }], ['claim', ID, 'L1', 'rid1', { x: 1 }, ['m']]]);
+});
+
+test('a fall goes under the lent lease, and the session ends dead; a held fall is raised under it', async () => {
+  const { s, acct, lost } = await booted();
+  assert.equal(await s.die('fell', { hold: true }), true);
+  assert.equal(s.lost, 'dead');
+  const die = acct.asked.find((a) => a.path === '/v1/realm/die');
+  assert.deepEqual(die?.body, { id: ID, lease: 'L1', hold: true });
+  assert.deepEqual(lost, [], "the page's own fall is not a loss it is told");
+  const r = await s.raise(1234);
+  assert.deepEqual(r, { ok: true, held: false });
+  assert.deepEqual(acct.asked.find((a) => a.path === '/v1/realm/raise')?.body, { id: ID, lease: 'L1', diedAt: 1234 });
+  assert.equal(s.lost, null);
+});
+
+test("a wedding's half goes under the lent lease", async () => {
+  const { s, acct } = await booted();
+  const r = await s.wed('sid1', 'p2', `r${'b'.repeat(20)}`);
+  assert.deepEqual(r, { ok: true, wed: false, union: null });
+  assert.equal(acct.asked.find((a) => a.path === '/v1/realm/wed')?.body.lease, 'L1');
+});
+
+test("the leave sends what waits, then bye, and the home gives the lease back; a rejoin says hello again", async () => {
+  const { home, s } = await booted();
+  home.hold.add('ck');
+  const ck = s.checkpoint(saveOf({ level: 8 }));
+  await flush();
+  home.hold.delete('ck');
+  for (const f of home.got.filter((g) => g.t === 'ck')) home.last().send(JSON.stringify(f));
+  const left = await s.leave();
+  assert.deepEqual(left, { ok: true, data: { released: true } });
+  assert.equal((await ck).ok, true);
+  assert.equal(JSON.parse(home.text).level, 8);
+  assert.equal(s.lost, 'left');
+  assert.equal(home.got.at(-1).t, 'bye');
+  await flush();
+  const back = await s.rejoin();
+  assert.deepEqual(back, { ok: true, seq: 3 });
+  assert.equal(home.sockets.length, 2);
+  assert.equal(s.lost, null);
+  assert.equal((await s.checkpoint(saveOf({ level: 9 }))).ok, true);
+});
+
+test("the page's switch: off by default, the join; on, the hello to the home on the page's relay", async () => {
+  assert.equal(charHomeOn(new URLSearchParams('')), false);
+  assert.equal(charHomeOn(new URLSearchParams(`${CHAR_HOME_PARAM}=0`)), false);
+  assert.equal(charHomeOn(new URLSearchParams(`${CHAR_HOME_PARAM}=1`)), true);
+  const home = fakeHome();
+  const off = fakeAccount();
+  await openRealmBoot({ io: ioOf(off), id: ID }, { params: new URLSearchParams(`server=${RELAY}`), WS: home.WS });
+  assert.ok(off.asked.some((a) => a.path === '/v1/realm/join'), 'off: the boot joins');
+  assert.equal(home.sockets.length, 0);
+  const on = fakeAccount();
+  const boot = await openRealmBoot({ io: ioOf(on), id: ID }, { params: new URLSearchParams(`${CHAR_HOME_PARAM}=1&server=${RELAY}`), WS: home.WS });
+  assert.equal(boot.ok, true);
+  assert.equal(home.sockets.length, 1);
+  assert.equal(home.last().url, `${RELAY}${CHAR_HOME_PREFIX}${ID}`);
+  assert.ok(!on.asked.some((a) => a.path === '/v1/realm/join'), 'on, with the lease standing: no join');
+  assert.equal(typeof boot.home, 'function');
+  home.last().close();
+});
+
+test("a home's boot whose token names no realm character joins, then says hello", async () => {
+  const home = fakeHome();
+  const acct = fakeAccount({ rc: 0 });
+  const boot = await openHomeBoot({ io: ioOf(acct), id: ID, relay: RELAY, WS: home.WS });
+  assert.equal(boot.ok, true);
+  assert.deepEqual(acct.asked.map((a) => a.path), ['/v1/auth/token', '/v1/realm/join', '/v1/auth/token']);
+  assert.equal(boot.origin, 'device');
+  home.last().close();
+});

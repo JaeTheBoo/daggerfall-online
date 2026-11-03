@@ -1,0 +1,742 @@
+// @ts-check
+// A realm character played through its home on the relay (server/src/characterHome.js, wire in
+// src/net/realm/charHome.js). The page holds one socket to the home and sends each checkpoint there. The home keeps it
+// and commits to the vault, so the page never writes the save itself. The session answers every call of the realm
+// session (systems/realmSaves.js createRealmSession), so the world and the acts do not change. An act that names the
+// record's lease borrows it from the home for the act's length.
+import { privateRunOn } from '../net/privateServer.js';
+import { mintIdentity } from '../net/accountClient.js';
+import { tokenBodyOf } from '../net/identityToken.js';
+import { CHAR_HOME_PREFIX, HOME_CLOSE, HOME_LEND_MS, framesOf, partsReader } from '../net/realm/charHome.js';
+import { REALM_TEXT_MAX_BYTES } from '../net/realm/realmSaveCodec.js';
+import { VAULT_FENCED, VAULT_TRANSIENT } from '../net/realm/vaultWire.js';
+import { LOCKED_SAID_MAX } from '../net/realm/realmTradeLaw.js';
+import {
+  realmJoin, realmDie, realmRaise, realmWedHalf, REALM_LOST, REALM_ID_SHAPE, REALM_HELD_FIELD, LEDGER_KEY_RE,
+  REALM_UNSENT_GRACE_MS, REALM_UNSENT_PACK_OVER, REALM_IDLE_CHECKPOINT_MS,
+  keepUnsent, readUnsent, forgetUnsent, claimUnsent, ownsUnsent, packUnsent, unpackUnsent, idleKeyOf, whenPageHides,
+  realmDeviceCopy,
+} from './realmSaves.js';
+
+/** How long the page waits for the home to answer a hello, a checkpoint or a lend. */
+export const HOME_ANSWER_MS = 15_000;
+/** After its socket drops, the page says hello again after about this long, doubling to HOME_AGAIN_MAX_MS. The home
+ *  keeps the character 30 s for a reconnect, so the first tries fall inside that wait. */
+export const HOME_AGAIN_MS = 1_000;
+export const HOME_AGAIN_MAX_MS = 15_000;
+/** The field a checkpoint's save carries last: `<page mark>.<count>`, the page that sent it and which of its saves.
+ *  The home hands the save back as it holds it, so a later hello reads whose save the home holds. */
+export const HOME_STAMP_FIELD = 'realmCk';
+const STAMP_RE = /^([0-9a-f]{16})\.(\d{1,15})$/;
+const STAMP_TAIL_RE = /"realmCk":"([0-9a-f]{16})\.(\d{1,15})"\}\s*$/;
+
+/** The home's words, as the realm's door says them: a newer checkout or another tab is the lease's, a record moved
+ *  under the home is a sequence's. @param {unknown} why */
+export function homeWord(why) {
+  const w = typeof why === 'string' && why ? why : 'server';
+  if (w === 'stale' || w === 'replaced') return 'lease';
+  if (w === 'moved') return 'seq';
+  if (w === 'try-again' || w === 'maintenance' || w === 'overloaded' || w === 'busy' || w === 'no-storage') return 'offline';
+  return w;
+}
+/** The words that end a session for good: the character is not this page's to play any more. */
+const FATAL = Object.freeze([...REALM_LOST, 'dead', 'banned', 'frozen', 'seq', 'no-data']);
+/** A `no` with no count that is not a commit's refusal: a frame's, a hello's, or the word before a close. */
+const NOT_STUCK = Object.freeze(['hello', 'frame', 'held', 'token', 'replaced', 'left', 'moved', 'lent', 'lend', ...VAULT_FENCED, ...VAULT_TRANSIENT]);
+
+/** A fresh mark for this page's checkpoints: 16 hex digits. */
+export function newMark(rand = () => Math.random()) {
+  const bytes = new Uint8Array(8);
+  try { globalThis.crypto.getRandomValues(bytes); } catch { for (let i = 0; i < 8; i++) bytes[i] = Math.floor(rand() * 256); }
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+}
+/** The save's text with this page's stamp as its last field. A text that is not an object's goes as it is. */
+export function stampedText(/** @type {string} */ text, /** @type {string} */ mark, /** @type {number} */ n) {
+  const tag = `"${HOME_STAMP_FIELD}":"${mark}.${n}"`;
+  if (text === '{}') return `{${tag}}`;
+  return typeof text === 'string' && text.startsWith('{') && text.endsWith('}') ? `${text.slice(0, -1)},${tag}}` : text;
+}
+/** The stamp a save carries, `{ mark, n }`, or null. Read off the text's end, or out of `snap` when it is parsed. */
+export function stampIn(/** @type {unknown} */ text, /** @type {any} */ snap = undefined) {
+  const tail = typeof text === 'string' ? STAMP_TAIL_RE.exec(text.slice(-64)) : null;
+  if (tail) return { mark: tail[1], n: Number(tail[2]) };
+  let s = snap;
+  if (s === undefined && typeof text === 'string' && text.includes(`"${HOME_STAMP_FIELD}"`)) {
+    try { s = JSON.parse(text); } catch { s = null; }
+  }
+  const m = typeof s?.[HOME_STAMP_FIELD] === 'string' ? STAMP_RE.exec(s[HOME_STAMP_FIELD]) : null;
+  return m ? { mark: m[1], n: Number(m[2]) } : null;
+}
+const sameStamp = (/** @type {any} */ a, /** @type {any} */ b) => (a ? !!b && a.mark === b.mark && a.n === b.n : !b);
+
+/** A token's claims, read without a check: the page only asks whether it names its realm character. */
+export function claimsOf(/** @type {unknown} */ tok) {
+  try {
+    const b = tokenBodyOf(String(tok ?? '')).replace(/-/g, '+').replace(/_/g, '/');
+    const bin = globalThis.atob(b + '='.repeat((4 - (b.length % 4)) % 4));
+    return JSON.parse(new TextDecoder().decode(Uint8Array.from(bin, (c) => c.charCodeAt(0))));
+  } catch { return null; }
+}
+
+/**
+ * A token the home takes: the realm character's (`rc` 1, `ci` its id), minted fresh. The service signs `rc` 1 only
+ * while the character's lease stands, and a home that lets a character go gives its lease back. So a mint without
+ * it means no home holds the character, and a join takes a lease the home's checkout then fences. Answers `{ ok, tok,
+ * joined }` (`joined` the join's answer, when it joined) or `{ ok: false, error }`.
+ * @param {any} io @param {string} id @param {{ mint?: (io: any, id: string) => Promise<any>, join?: (io: any, id: string) => Promise<any> }} [o]
+ */
+export async function homeToken(io, id, { mint = mintIdentity, join = realmJoin } = {}) {
+  const first = await mint(io, id);
+  if (!first?.ok) return { ok: false, error: first?.error ?? 'server' };
+  if (claimsOf(first.data?.token)?.rc === 1) return { ok: true, tok: first.data.token, joined: null };
+  const j = await join(io, id);
+  if (!j?.ok) return { ok: false, error: j?.error ?? 'server' };
+  const again = await mint(io, id);
+  if (!again?.ok) return { ok: false, error: again?.error ?? 'server' };
+  return claimsOf(again.data?.token)?.rc === 1 ? { ok: true, tok: again.data.token, joined: j.data ?? null } : { ok: false, error: 'no-realm-character' };
+}
+
+const defaultLater = (/** @type {() => void} */ fn, /** @type {number} */ ms) => { const t = setTimeout(fn, ms); return () => clearTimeout(t); };
+const frameOf = (/** @type {unknown} */ data) => {
+  try {
+    const f = typeof data === 'string' ? JSON.parse(data) : null;
+    return f && typeof f === 'object' && typeof f.t === 'string' ? f : null;
+  } catch { return null; }
+};
+
+/**
+ * One socket to the home, said hello on with `tok`. Answers once the home hands its save over: `{ ok, link, seq,
+ * summary, text }`, or `{ ok: false, error }`. Frames after that wait in the link until `link.listen(onFrame,
+ * onClose)`.
+ * @param {{ url: string, tok: string, WS: any, later?: (fn: () => void, ms: number) => (() => void), waitMs?: number }} at
+ * @returns {Promise<any>}
+ */
+export function helloHome({ url, tok, WS, later = defaultLater, waitMs = HOME_ANSWER_MS }) {
+  return new Promise((resolve) => {
+    let ws;
+    try { ws = new WS(url); } catch { resolve({ ok: false, error: 'offline' }); return; }
+    const reader = partsReader(REALM_TEXT_MAX_BYTES);
+    /** @type {any[]} */
+    const queued = [];
+    /** @type {any} */
+    let ears = null;
+    let done = false;
+    /** @type {string | null} */
+    let why = null;
+    /** @type {{ code: number, why: string | null } | null} */
+    let closedAs = null;
+    const link = {
+      get closed() { return closedAs != null; },
+      send(/** @type {any} */ f) { try { ws.send(JSON.stringify(f)); return true; } catch { return false; } },
+      close(code = 1000, reason = '') { try { ws.close(code, reason); } catch { /* already gone */ } },
+      listen(/** @type {(f: any) => void} */ onFrame, /** @type {(code: number, why: string | null) => void} */ onClose) {
+        ears = { onFrame, onClose };
+        for (const f of queued.splice(0)) onFrame(f);
+        if (closedAs) onClose(closedAs.code, closedAs.why);
+      },
+    };
+    const finish = (/** @type {any} */ r) => {
+      if (done) return;
+      done = true;
+      stop();
+      resolve(r);
+    };
+    const stop = later(() => { finish({ ok: false, error: 'offline' }); link.close(1000, 'late'); }, waitMs);
+    ws.onopen = () => { link.send({ t: 'hello', tok }); };
+    ws.onerror = () => {};
+    ws.onmessage = (/** @type {any} */ e) => {
+      const f = frameOf(e?.data);
+      if (!f) return;
+      // the home says why before it closes a socket: the close is read with the last word
+      if ((f.t === 'no' && f.n == null) || f.t === 'lost') why = typeof f.why === 'string' ? f.why : 'server';
+      if (done) { if (ears) ears.onFrame(f); else queued.push(f); return; }
+      if (f.t !== 'ready') return;
+      const text = reader.take(f);
+      if (text == null) return;
+      finish({ ok: true, link, seq: Number.isSafeInteger(f.seq) ? f.seq : 0, summary: f.summary ?? null, text });
+    };
+    ws.onclose = (/** @type {any} */ e) => {
+      const code = Number(e?.code ?? 1006);
+      if (typeof e?.reason === 'string' && e.reason && why == null) why = e.reason;
+      closedAs = { code, why };
+      if (!done) finish({ ok: false, error: code === HOME_CLOSE.replaced ? 'lease' : code === HOME_CLOSE.refused || code === HOME_CLOSE.lost ? homeWord(why) : 'offline' });
+      else ears?.onClose(code, why);
+    };
+  });
+}
+
+/**
+ * Which save a boot plays: the home's, or the device's copy of one the home never took. A copy whose stamp is this
+ * device's page and counts past the home's is newer than anything the home holds. A copy stamped by the page the home
+ * last heard, at or under its count, the home holds already. Any other stamp on the home's save is another page's,
+ * so the copy is behind it. A home save with no stamp has never gone through a home: the copy is newer only while
+ * the record stands at the sequence the copy follows. Answers `{ snap, text, restored?, missed?, stranded? }`.
+ * @param {{ storage: any, id: string, seq: number, text: string }} at
+ */
+export async function homeBootSave({ storage, id, seq, text }) {
+  const kept = readUnsent(storage, id);
+  const homeStamp = stampIn(text);
+  if (kept) {
+    const keptText = kept.packed ? await unpackUnsent(kept.packed) : kept.text;
+    const keptSnap = realmDeviceCopy.parseSave(keptText);
+    const ks = keptSnap ? stampIn(keptText, keptSnap) : null;
+    const ahead = homeStamp ? !!ks && ks.mark === homeStamp.mark && ks.n > homeStamp.n : kept.seq === seq;
+    if (keptSnap && ahead) return { snap: keptSnap, text: /** @type {string} */ (keptText), restored: true, missed: kept.missed };
+    const held = !!ks && !!homeStamp && ks.mark === homeStamp.mark;
+    if (!keptSnap || held) forgetUnsent(storage, id);
+    else if (await realmDeviceCopy.settleMoved(storage, id, kept, text, seq)) return { snap: realmDeviceCopy.parseSave(text), text, stranded: true };
+  }
+  return { snap: realmDeviceCopy.parseSave(text), text };
+}
+
+/**
+ * THE BOOT, THROUGH THE HOME: a token, the socket's hello, and the save the home hands over, parsed as a join's boot
+ * parses it (realmSaves.js openRealmBoot). Answers what that boot answers, with `home(o)` to make the session over
+ * the open socket (`o`: createHomeSession's own, `onLost` among them), or `{ ok: false, error }`.
+ * @param {{ io: any, id: string, relay: string | null, WS?: any, later?: (fn: () => void, ms: number) => (() => void),
+ *   mint?: (io: any, id: string) => Promise<any>, join?: (io: any, id: string) => Promise<any>, mark?: string }} at
+ */
+export async function openHomeBoot({ io, id, relay, WS = globalThis.WebSocket, later = defaultLater, mint, join, mark = newMark() }) {
+  if (privateRunOn()) return { ok: false, error: 'private' };
+  if (!io) return { ok: false, error: 'signed-out' };
+  if (typeof id !== 'string' || !REALM_ID_SHAPE.test(id)) return { ok: false, error: 'no-realm-character' };
+  if (!relay || typeof WS !== 'function') return { ok: false, error: 'offline' };
+  const token = () => homeToken(io, id, { mint, join });
+  const t = await token();
+  if (!t.ok) {
+    if (t.error === 'no-realm-character') realmDeviceCopy.drop(io.storage, id);
+    return { ok: false, error: t.error };
+  }
+  const url = `${relay}${CHAR_HOME_PREFIX}${id}`;
+  const h = await helloHome({ url, tok: t.tok, WS, later });
+  if (!h.ok) return { ok: false, error: h.error };
+  if (!h.text) { h.link.close(1000, 'no-data'); return { ok: false, error: 'no-data' }; }
+  claimUnsent(io.storage, id, mark);
+  const played = await homeBootSave({ storage: io.storage, id, seq: h.seq, text: h.text });
+  const snap = played.snap;
+  if (!snap) { h.link.close(1000, 'no-data'); return { ok: false, error: 'no-data' }; }
+  snap.characterId = id;
+  const held = realmDeviceCopy.heldList(snap[REALM_HELD_FIELD]);
+  delete snap[REALM_HELD_FIELD];
+  delete snap[HOME_STAMP_FIELD];
+  const origin = typeof t.joined?.origin === 'string' ? t.joined.origin : null;
+  const known = stampIn(h.text);
+  let made = false;
+  return {
+    ok: true, snap, seq: h.seq, lease: null, gzip: false, origin, held,
+    ...(played.restored ? { restored: true, missed: played.missed } : {}),
+    ...(played.stranded ? { stranded: true } : {}),
+    /** @param {any} [o] */
+    home(o = {}) {
+      if (made) return null;
+      made = true;
+      return createHomeSession({ io, id, url, link: h.link, seq: h.seq, mark, known, token, WS, later, ...o });
+    },
+  };
+}
+
+/**
+ * THE SESSION OVER A CHARACTER'S HOME, with the realm session's members and promises. A checkpoint goes to the home
+ * in parts and is answered once the home keeps it (`ckd`). A commit's answer (`saved`) carries the judge's hold and
+ * the locked pieces. An act borrows the home's lease (`lend`), runs as it runs today, and gives it back (`acted`); the
+ * home reads the record again and answers the sequence it holds (`back`). A socket that drops is said hello on again.
+ * The device keeps each save the home has not answered, as the realm session does.
+ * @param {{ io: any, id: string, url: string, link: any, seq: number, mark: string, known?: { mark: string, n: number } | null,
+ *   token: () => Promise<any>, onLost?: (error: string) => void, WS?: any,
+ *   later?: (fn: () => void, ms: number) => (() => void), hidden?: () => boolean, watchHidden?: (fn: () => void) => void,
+ *   pack?: (text: string) => Promise<string | null>, now?: () => number, rand?: () => number }} at
+ */
+export function createHomeSession({
+  io, id, url, link: first, seq, mark, known = null, token, onLost = () => {}, WS = globalThis.WebSocket,
+  later = defaultLater,
+  hidden = () => globalThis.document?.visibilityState === 'hidden',
+  watchHidden = (fn) => whenPageHides(globalThis.document, fn),
+  pack = packUnsent,
+  now = () => Date.now(),
+  rand = () => Math.random(),
+}) {
+  const storage = io?.storage ?? null;
+  const player = io?.player ?? null;
+  let current = seq;
+  /** @type {any} the socket that said hello and holds the character, or null while it is away */
+  let link = null;
+  /** @type {Promise<void> | null} */
+  let away = null;
+  let againMs = HOME_AGAIN_MS;
+  let ckN = 0;
+  let lendN = 0;
+  /** the checkpoint the home last said it holds */
+  let stamp = known;
+  /** @type {{ text: string, summary: any, n: number, key: string | null, waiters: Array<(r: any) => void> } | null} */
+  let pending = null;
+  /** @type {Promise<any> | null} */
+  let running = null;
+  /** @type {string | null} */
+  let lost = null;
+  let holding = false;
+  let dying = false;
+  let rezHeld = false;
+  /** @type {string | null} the lease the home last lent: a held fall's, for its tombstone and its raise */
+  let fell = null;
+  /** @type {{ n: number, seq: number } | null} an act given back and not yet answered */
+  let giving = null;
+  /** @type {any} the home's last `back`: it takes a lend back on its own once the lend runs out */
+  let lastBack = null;
+  /** @type {Set<number>} lends given up before the home answered: a late `lent` is given straight back */
+  const dropped = new Set();
+  /** @type {string | null} a commit the home cannot make until a new checkpoint: the realm holds nothing newer */
+  let stuck = null;
+
+  /** @type {string | null} */
+  let unkept = null;
+  /** @type {(() => void) | null} */
+  let unkeptTimer = null;
+  /** @type {string | null} */
+  let latest = null;
+  let missed = false;
+  /** @type {number | null} */
+  let missedSince = null;
+  let savedAt = now();
+  /** @type {string | null} */
+  let landedKey = null;
+  let landedAt = -Infinity;
+  /** @type {string | null} */
+  let landedText = null;
+  let idleOk = false;
+  let copyGen = 0;
+  /** @type {(() => void) | null} */
+  let pageSave = null;
+
+  const markMissed = () => { missed = true; missedSince ??= now(); };
+  const toldAnswered = () => {
+    try { session.onCheckpointAnswered?.(); } catch (e) { console.warn('[realm] the answer handler failed', e); }
+  };
+  const keepNow = (going = false) => {
+    if (unkeptTimer) { unkeptTimer(); unkeptTimer = null; }
+    if (unkept == null) return;
+    const text = unkept, at = Math.max(1, current), gen = ++copyGen, how = { lease: mark, missed, player };
+    unkept = null;
+    if (text.length <= REALM_UNSENT_PACK_OVER) { keepUnsent(storage, id, at, text, how); return; }
+    if ((going || hidden()) && keepUnsent(storage, id, at, text, how)) return;
+    pack(text).then((packed) => { if (packed && gen === copyGen) keepUnsent(storage, id, at, packed, how); }).catch(() => {});
+  };
+  const dropCopy = () => {
+    if (unkeptTimer) { unkeptTimer(); unkeptTimer = null; }
+    unkept = null;
+    copyGen++;
+    if (ownsUnsent(storage, id, mark)) forgetUnsent(storage, id);
+  };
+  const revise = (/** @type {{ missed?: boolean }} */ patch) => { if (ownsUnsent(storage, id, mark)) realmDeviceCopy.revise(storage, id, patch); };
+  /** The home took a save with a newer one waiting: the copy may be older than what it took, so the newest goes anew. */
+  const rebaseCopy = () => {
+    if (unkeptTimer) { unkeptTimer(); unkeptTimer = null; }
+    if (ownsUnsent(storage, id, mark)) forgetUnsent(storage, id);
+    unkept = latest;
+    keepNow();
+  };
+  watchHidden(() => { keepNow(); });
+
+  const lose = (/** @type {string} */ error) => {
+    if (lost || (dying && error === 'dead')) return;
+    lost = error;
+    for (const w of [...waits]) w.settle(null);
+    // the home keeps the character its 30 s and commits what it holds; this page sends nothing more
+    const l = link;
+    link = null;
+    l?.close(1000, 'lost');
+    try { onLost(error); } catch (e) { console.warn('[realm] the lost handler failed', e); }
+  };
+
+  /** @type {string | null | undefined} */
+  let tradeHeld;
+  /** @type {{ code: string, t: number | null, until?: number } | null} */
+  let tradeHeldWhy = null;
+  const heard = (/** @type {unknown} */ v, /** @type {unknown} */ why = null) => {
+    if (v === undefined) return;
+    const next = typeof v === 'string' ? v : null;
+    const w = /** @type {any} */ (why);
+    const until = w && typeof w === 'object' && w.code === 'until' && Number.isSafeInteger(w.until) ? /** @type {number} */ (w.until) : null;
+    const what = w && typeof w === 'object' && (Number.isInteger(w.t) || until != null) ? { code: String(w.code ?? ''), t: Number.isInteger(w.t) ? w.t : null, ...(until != null ? { until } : {}) } : null;
+    const moved = next !== tradeHeld || (what?.until ?? null) !== (tradeHeldWhy?.until ?? null);
+    const wasTimed = tradeHeldWhy?.until != null;
+    tradeHeldWhy = what;
+    if (!moved) return;
+    const prev = tradeHeld;
+    tradeHeld = next;
+    // a timed hold run out while the law still finds a piece is said as a law hold, the piece named
+    const ranOut = prev === 'law' && next === 'law' && wasTimed && until == null;
+    try { session.onTradeHeld?.(ranOut ? null : prev ?? null, next, what); } catch (e) { console.warn('[realm] the hold handler failed', e); }
+  };
+  let lockedKeys = realmDeviceCopy.lockedTold(storage, id);
+  const heardLocked = (/** @type {unknown} */ v) => {
+    if (v === undefined) return;
+    const keys = Array.isArray(v) ? [...new Set(v)].filter((k) => typeof k === 'string' && LEDGER_KEY_RE.test(k)).slice(0, LOCKED_SAID_MAX) : [];
+    const fresh = keys.filter((k) => !lockedKeys.includes(k));
+    lockedKeys = keys;
+    realmDeviceCopy.keepLockedTold(storage, id, keys);
+    try { session.onLockedKeys?.(keys); } catch (e) { console.warn('[realm] the locked handler failed', e); }
+    if (!fresh.length) return;
+    try { session.onPiecesLocked?.(fresh); } catch (e) { console.warn('[realm] the locked handler failed', e); }
+  };
+
+  /** @type {Set<{ pred: (f: any) => boolean, settle: (f: any) => void, away: boolean }>} */
+  const waits = new Set();
+  /** The first frame `pred` takes, or null after `ms`, or as the socket drops when `onAway`. */
+  const waitFor = (/** @type {(f: any) => boolean} */ pred, /** @type {number} */ ms, onAway = false) =>
+    new Promise((resolve) => {
+      /** @type {any} */
+      const w = { pred, away: onAway, settle: (/** @type {any} */ f) => { if (!waits.delete(w)) return; stop(); resolve(f); } };
+      const stop = later(() => w.settle(null), ms);
+      waits.add(w);
+    });
+
+  const onFrame = (/** @type {any} */ f) => {
+    if (f.t === 'saved') {
+      if (Number.isSafeInteger(f.seq) && f.seq > current) current = f.seq;
+      heard(f.held, f.why);
+      heardLocked(f.locked);
+      if (stuck) {
+        stuck = null;
+        if (!pending && !running) { missed = false; missedSince = null; }
+      }
+      toldAnswered();
+    } else if (f.t === 'lost') lose(homeWord(f.why));
+    else if (f.t === 'back') lastBack = f;
+    else if (f.t === 'lent' && dropped.has(f.n)) {
+      dropped.delete(f.n);
+      link?.send({ t: 'acted', n: f.n, seq: f.seq });
+    } else if (f.t === 'no' && f.n == null && typeof f.why === 'string' && !NOT_STUCK.includes(f.why)) {
+      stuck = f.why;
+      markMissed();
+      toldAnswered();
+    }
+    for (const w of [...waits]) if (w.pred(f)) w.settle(f);
+  };
+  const attach = (/** @type {any} */ l) => {
+    link = l;
+    l.listen(onFrame, (/** @type {number} */ code, /** @type {string | null} */ why) => {
+      if (link !== l) return;
+      link = null;
+      for (const w of [...waits]) if (w.away) w.settle(null);
+      if (lost) return;
+      if (code === HOME_CLOSE.lost) lose(homeWord(why ?? 'stale'));
+      else if (code === HOME_CLOSE.replaced) lose('lease');
+      else if (code === HOME_CLOSE.refused) lose(homeWord(why ?? 'token'));
+      else comeBack();
+    });
+  };
+
+  /** A hello on a new socket. The home's save must be this page's or the one the home held when this page last heard
+   *  it, else another page played the character since. Answers `{ ok }` or `{ ok: false, error, fatal }`. */
+  async function hello() {
+    const t = await token();
+    if (lost) return { ok: false, error: lost, fatal: true };
+    if (!t.ok) {
+      if (FATAL.includes(t.error)) { lose(t.error); return { ok: false, error: t.error, fatal: true }; }
+      return { ok: false, error: t.error };
+    }
+    const h = await helloHome({ url, tok: t.tok, WS, later });
+    if (lost) { if (h.ok) h.link.close(1000, 'gone'); return { ok: false, error: lost, fatal: true }; }
+    if (!h.ok) {
+      if (FATAL.includes(h.error)) { lose(h.error); return { ok: false, error: h.error, fatal: true }; }
+      return { ok: false, error: h.error };
+    }
+    const s = stampIn(h.text);
+    const ours = !!s && s.mark === mark && s.n <= ckN;
+    // a save never stamped is the one this page left where the record stands as it last heard, or as its act left it
+    if (!ours && !(sameStamp(s, stamp) && (s != null || h.seq === current || h.seq === giving?.seq))) {
+      h.link.close(1000, 'moved');
+      lose('seq');
+      return { ok: false, error: 'seq', fatal: true };
+    }
+    const behind = !sameStamp(s, stamp);
+    current = h.seq;
+    stamp = s;
+    againMs = HOME_AGAIN_MS;
+    attach(h.link);
+    // the home lets no hello in while its lease is lent, so this one finds the lease back and the record read again
+    if (giving) { const g = giving; giving = null; onFrame({ t: 'back', n: g.n, seq: h.seq }); }
+    // a home that holds less than this page last heard (its commit refused, then let go) is sent the newest save
+    if (behind && !pending && latest) pending = { text: latest, summary: null, n: ckN, key: null, waiters: [] };
+    if (pending && !running) running = drain();
+    return { ok: true };
+  }
+  function comeBack() {
+    if (away || lost) return;
+    away = (async () => {
+      while (!lost && !link) {
+        await new Promise((r) => { later(() => r(null), againMs * (0.5 + rand())); });
+        againMs = Math.min(HOME_AGAIN_MAX_MS, againMs * 2);
+        if (lost || link) return;
+        const r = await hello();
+        if (r.ok || r.fatal) return;
+      }
+    })().finally(() => { away = null; });
+  }
+
+  const answer = (/** @type {{ waiters: Array<(r: any) => void> }} */ job, /** @type {any} */ r) => { for (const settle of job.waiters.splice(0)) settle(r); };
+  async function drain() {
+    // never done in the caller's turn: its `running = drain()` comes first, and the end below clears it
+    await null;
+    /** @type {any} */
+    let last = { ok: true, seq: current };
+    try {
+      while (pending && !lost) {
+        const job = pending;
+        if (!link) {
+          markMissed(); keepNow(); revise({ missed: true });
+          last = { ok: false, error: 'offline' };
+          answer(job, last);
+          break;
+        }
+        pending = null;
+        for (const f of framesOf({ t: 'ck', n: job.n, summary: job.summary }, job.text)) link.send(f);
+        const r = await waitFor((f) => (f.t === 'ckd' || f.t === 'no') && f.n === job.n, HOME_ANSWER_MS, true);
+        if (r?.t === 'ckd') {
+          last = { ok: true, seq: current };
+          answer(job, last);
+          stamp = { mark, n: job.n };
+          landedText = job.text;
+          if (job.key != null) { landedKey = job.key; landedAt = now(); }
+          savedAt = now();
+          if (!stuck) { missed = false; missedSince = null; }
+          if (pending) rebaseCopy(); else dropCopy();
+          continue;
+        }
+        if (r?.t === 'no' && r.why === 'held') {
+          if (!pending) pending = { ...job, waiters: [] };
+          last = { ok: false, error: 'held' };
+          answer(job, last);
+          break;
+        }
+        markMissed(); keepNow(); revise({ missed: true });
+        if (r?.t === 'no') {
+          lose(homeWord(r.why));
+          last = { ok: false, error: lost };
+          answer(job, last);
+          break;
+        }
+        // no answer: the home may have kept it. It waits on the device, and the next checkpoint carries it
+        if (!pending) pending = { ...job, waiters: [] };
+        last = { ok: false, error: 'offline' };
+        answer(job, last);
+        break;
+      }
+    } finally {
+      if (pending) answer(pending, lost ? { ok: false, error: lost } : last);
+      running = null;
+    }
+    if (!lost) toldAnswered();
+    return last;
+  }
+
+  /** The home's lease for one act. `run(at)` answers `{ r, seq }`: the act's answer and the sequence it left the
+   *  record at. Given back however the act went; the home's `back` sets the session's sequence. */
+  async function lend(/** @type {(at: { io: any, id: string, lease: string, seq: number }) => Promise<{ r: any, seq: number }>} */ run) {
+    if (!link) return { ok: false, error: 'offline', why: 'offline' };
+    const n = ++lendN;
+    link.send({ t: 'lend', n });
+    const got = await waitFor((f) => (f.t === 'lent' || f.t === 'no') && f.n === n, HOME_ANSWER_MS, true);
+    if (got?.t !== 'lent' || typeof got.lease !== 'string' || !Number.isSafeInteger(got.seq)) {
+      if (!got) dropped.add(n);
+      const why = got ? homeWord(got.why) : 'offline';
+      return { ok: false, error: why, why };
+    }
+    fell = got.lease;
+    /** @type {{ r: any, seq: number }} */
+    let out = { r: { ok: false, error: 'server' }, seq: got.seq };
+    try {
+      out = await run({ io, id, lease: got.lease, seq: got.seq });
+    } finally {
+      giving = { n, seq: Number.isSafeInteger(out.seq) ? out.seq : got.seq };
+      link?.send({ t: 'acted', ...giving });
+      // a `back` before `acted`, or `no` for it: the lend ran out and the home took the lease back itself
+      const took = (/** @type {any} */ f) => (f.t === 'back' && f.n === n) || (f.t === 'no' && f.n === n && f.why === 'lend') || f.t === 'lost';
+      const back = lastBack?.n === n ? lastBack : await waitFor(took, HOME_LEND_MS + HOME_ANSWER_MS);
+      if (back) giving = null;
+      if (back?.t === 'back' && Number.isSafeInteger(back.seq)) current = back.seq;
+      // away, the next hello finds the lease back; here, the home never answered and the record's sequence is not known
+      else if (!back && link && !dying) { giving = null; lose('unknown'); }
+    }
+    return out.r;
+  }
+
+  const session = {
+    id,
+    /** This session's checkout is a home's: acts borrow its lease (`borrow`). */
+    home: true,
+    get seq() { return current; },
+    get missedSince() { return missedSince; },
+    get savedAt() { return savedAt; },
+    get busy() { return !!running || !!pending; },
+    /** @type {(() => void) | null} */
+    onCheckpointAnswered: null,
+    get tradeHeld() { return tradeHeld; },
+    get tradeHeldWhy() { return tradeHeldWhy; },
+    get lockedKeys() { return lockedKeys; },
+    get landedText() { return landedText; },
+    /** @type {((prev: string | null, now: string | null, why: { code: string, t: number | null, until?: number } | null) => void) | null} */
+    onTradeHeld: null,
+    /** @type {((keys: string[]) => void) | null} */
+    onPiecesLocked: null,
+    /** @type {((keys: string[]) => void) | null} */
+    onLockedKeys: null,
+    get lost() { return lost; },
+    get waiting() { return !!pending; },
+    /** No lease rides this page: the home holds it. This names the session, so a caller that keys by lease still can;
+     *  a call that needs the lease itself goes through `borrow`. */
+    get lease() { return lost ? null : `home.${mark}`; },
+    /** A checkpoint of this save text, answered once the home keeps it, or by a newer one's answer. */
+    checkpoint(/** @type {string} */ text, /** @type {any} */ summary = null) {
+      if (lost) return Promise.resolve({ ok: false, error: lost });
+      if (holding) return Promise.resolve({ ok: false, error: 'held' });
+      const key = idleKeyOf(text, summary);
+      if (idleOk && landedKey != null && !pending && !running && !missed && !hidden() && now() - landedAt < REALM_IDLE_CHECKPOINT_MS && key === landedKey) {
+        savedAt = now();
+        return Promise.resolve({ ok: true, seq: current, idle: true });
+      }
+      const n = ++ckN;
+      const stamped = stampedText(text, mark, n);
+      unkept = stamped;
+      latest = stamped;
+      if (hidden()) keepNow(); else if (!unkeptTimer) unkeptTimer = later(keepNow, REALM_UNSENT_GRACE_MS);
+      return new Promise((settle) => {
+        pending = { text: stamped, summary, n, key, waiters: [...(pending?.waiters ?? []), settle] };
+        if (!running) running = drain();
+      });
+    },
+    idle(/** @type {() => any} */ fn) { idleOk = true; try { return fn(); } finally { idleOk = false; } },
+    /** A transaction over the record, as the realm session's: under the home's lease, with every checkpoint before
+     *  it kept first and none sent while it runs. @param {(at: { io: any, id: string, lease: string, seq: number }) => Promise<any>} call */
+    async transact(call) {
+      if (lost) return { ok: false, error: lost };
+      if (holding) return { ok: false, error: 'busy', why: 'busy' };
+      holding = true;
+      landedKey = null;
+      try {
+        if (running) await running;
+        if (lost) return { ok: false, error: lost };
+        if (pending) return { ok: false, error: 'offline', why: 'offline' };
+        const r = await lend(async (at) => {
+          const a = await call(at);
+          return { r: a, seq: a?.ok && Number.isSafeInteger(a.seq) && a.seq > at.seq ? a.seq : at.seq };
+        });
+        if (r?.unknown) lose('unknown');
+        else if (REALM_LOST.includes(r?.error)) lose(r.error);
+        return r;
+      } finally {
+        holding = false;
+      }
+    },
+    /** A call that names the lease and moves nothing on the record (the Roll's): run under the home's lease. */
+    async borrow(/** @type {(at: { io: any, id: string, lease: string, seq: number }) => Promise<any>} */ call) {
+      if (lost) return { ok: false, error: lost };
+      if (holding) return { ok: false, error: 'busy' };
+      holding = true;
+      try {
+        return await lend(async (at) => ({ r: await call(at), seq: at.seq }));
+      } finally {
+        holding = false;
+      }
+    },
+    abandon(/** @type {string} */ error = 'unknown') { lose(error); },
+    /** The character's fall, under the home's lease: the realm session's `die`. A fall held for a Resurrect keeps the
+     *  lease it fell under, for its tombstone as the page goes and for the raise. */
+    async die(/** @type {'fell'|'retired'} */ why = 'fell', { keepalive = false, hold = false } = {}) {
+      if (lost && lost !== 'dead') return false;
+      if (lost === 'dead' && !(rezHeld && !hold)) return true;
+      const closing = lost === 'dead';
+      if (keepalive) {
+        lost = 'dead'; rezHeld = false; pending = null; realmDeviceCopy.drop(storage, id);
+        return fell ? realmDie(io, id, fell, why, { keepalive: true }).then((r) => !!r.ok, () => false) : false;
+      }
+      if (closing) {
+        if (!fell) return false;
+        const r = await realmDie(io, id, fell, why, {});
+        if (!r.ok) return false;
+        rezHeld = false;
+        return true;
+      }
+      if (holding) return false;
+      holding = true;
+      dying = true;
+      try {
+        if (running) { try { await running; } catch { /* the last checkpoint's answer does not matter now */ } }
+        const r = await lend(async (at) => ({ r: await realmDie(io, id, at.lease, why, { hold }), seq: at.seq }));
+        if (!r?.ok) return false;
+        lost = 'dead';
+        rezHeld = hold && why === 'fell';
+        pending = null;
+        realmDeviceCopy.drop(storage, id);
+        return true;
+      } finally {
+        holding = false;
+        dying = false;
+      }
+    },
+    /** A party's Resurrect of the fall at `diedAt`. Through the home while it still holds the character; under the
+     *  lease the fall kept once the home let it go, and then the page says hello to the home again. */
+    async raise(/** @type {number} */ diedAt) {
+      if (lost && lost !== 'dead') return { ok: false, error: lost };
+      if (holding) return { ok: false, error: 'busy' };
+      /** @type {any} */
+      let r;
+      if (link) {
+        holding = true;
+        try { r = await lend(async (at) => ({ r: await realmRaise(io, id, at.lease, diedAt), seq: at.seq })); } finally { holding = false; }
+      } else if (fell) r = await realmRaise(io, id, fell, diedAt);
+      else return { ok: false, error: 'lease' };
+      if (!r?.ok) return { ok: false, error: r?.error ?? 'server' };
+      if (lost === 'dead') { lost = null; rezHeld = false; if (!link) comeBack(); }
+      return { ok: true, held: r.data?.held === true };
+    },
+    /** This character's half of one wedding, under the home's lease. */
+    async wed(/** @type {string} */ sid, /** @type {string} */ partner, /** @type {string} */ partnerChar, /** @type {{ withdraw?: boolean }} */ opts = {}) {
+      if (lost) return { ok: false, error: lost };
+      if (holding) return { ok: false, error: 'busy' };
+      holding = true;
+      try {
+        const r = await lend(async (at) => ({ r: await realmWedHalf(io, id, at.lease, sid, partner, partnerChar, opts), seq: at.seq }));
+        return r?.ok ? { ok: true, wed: r.data?.wed === true, union: r.data?.union ?? null } : { ok: false, error: r?.error ?? 'server' };
+      } finally {
+        holding = false;
+      }
+    },
+    saveAsItGoes(/** @type {() => void} */ fn) { pageSave = fn; },
+    /** The session's end: what waits is sent first (unless the page is going), the device keeps what the home never
+     *  answered, and the home is told `bye`, so it commits and gives the lease back. */
+    async leave({ keepalive = false } = {}) {
+      if (lost) return { ok: false, error: lost };
+      if (keepalive) { try { pageSave?.(); } catch (e) { console.warn('[realm] the page\'s last checkpoint failed', e); } }
+      if (!keepalive) {
+        if (running) await running;
+        if (pending && !lost) { running = drain(); await running; }
+      }
+      if (lost) return { ok: false, error: lost };
+      keepNow(keepalive);
+      lost = 'left';
+      const l = link;
+      if (!l) return { ok: true, data: { released: false } };
+      l.send({ t: 'bye' });
+      if (keepalive) return { ok: true, data: { released: false } };
+      const bye = await waitFor((f) => f.t === 'bye', HOME_ANSWER_MS, true);
+      l.close(1000, 'bye');
+      return { ok: true, data: { released: !!bye } };
+    },
+    /** The page came back from the back-forward cache: a hello again, with a fresh token. A home that holds another
+     *  page's save since ends the session. */
+    async rejoin() {
+      if (lost !== 'left') return { ok: false, error: lost ?? 'joined' };
+      const old = link;
+      link = null;
+      old?.close(1000, 'again');
+      lost = null;
+      const r = await hello();
+      if (!r.ok) { lose(r.error); return { ok: false, error: lost }; }
+      claimUnsent(storage, id, mark);
+      return { ok: true, seq: current };
+    },
+  };
+  attach(first);
+  return session;
+}
