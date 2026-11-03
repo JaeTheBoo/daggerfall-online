@@ -345,6 +345,9 @@ province's land, no Arena town, capital, countryside place or lair on its pixel 
 river town searches a river's bank where its province has carved rivers, and a coast elsewhere. `--only` lays some rows
 again and keeps every other as written.
 
+A target's `frame` lays it on that frame. Velas Rest, Thorn Canopy, Tasha's Bend and Hatchwater stand on a street
+tree's trunk, so only the fort and the oasis stand round a ring, and the river towns and the mine stand in rows.
+
 A row publishes its inputs alone, never its heights: the ground past the Bay is traced from the player's own map
 picture, so each client lays the settlement out on its own ground. A row fixes the structure its ground chose (layout,
 centre, the way its shore lies) and its key ledger, so every client lays the same cells. A published shore keeps its way

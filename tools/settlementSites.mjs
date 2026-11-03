@@ -35,16 +35,17 @@ import { PAD_REACH, GROUND_EASE } from '../src/world/settlement/settlementGround
 import { settlementPlaceId, SETTLEMENT_ROWS, settlementPixel } from '../src/world/settlement/settlementPlaces.js';
 import { planSvg } from './settlementProbe.mjs';
 
-/** One settlement a province: its kind, its style, its name and its map type (formats/mapsFile.js LOCATION_TYPES). */
+/** One settlement a province: its kind, its style, its name and its map type (formats/mapsFile.js LOCATION_TYPES). A
+ *  `frame` lays it so: a village on its street tree's trunk, not round a ring on level ground. */
 export const SETTLEMENT_TARGETS = Object.freeze([
   { province: 'HighRock', archetype: 'fort', style: 'HighRock', name: 'Corvel Keep', type: LOCATION_TYPES.TownCity },
   { province: 'Hammerfell', archetype: 'oasis', style: 'Hammerfell', name: 'Sahr Waters', type: LOCATION_TYPES.TownVillage },
   { province: 'Skyrim', archetype: 'mining', style: 'Skyrim', name: 'Kolvar\'s Cut', type: LOCATION_TYPES.TownHamlet },
-  { province: 'Morrowind', archetype: 'village', style: 'Morrowind', name: 'Velas Rest', type: LOCATION_TYPES.TownVillage },
+  { province: 'Morrowind', archetype: 'village', style: 'Morrowind', name: 'Velas Rest', type: LOCATION_TYPES.TownVillage, frame: 'tree' },
   { province: 'Sumurset', archetype: 'river', style: 'Sumurset', name: 'Aleth Quay', type: LOCATION_TYPES.TownHamlet },
-  { province: 'Valenwood', archetype: 'village', style: 'Valenwood', name: 'Thorn Canopy', type: LOCATION_TYPES.TownVillage },
-  { province: 'Elsweyr', archetype: 'village', style: 'Elsweyr', name: 'Tasha\'s Bend', type: LOCATION_TYPES.TownVillage },
-  { province: 'BlackMarsh', archetype: 'wetland', style: 'BlackMarsh', name: 'Hatchwater', type: LOCATION_TYPES.TownVillage },
+  { province: 'Valenwood', archetype: 'village', style: 'Valenwood', name: 'Thorn Canopy', type: LOCATION_TYPES.TownVillage, frame: 'tree' },
+  { province: 'Elsweyr', archetype: 'village', style: 'Elsweyr', name: 'Tasha\'s Bend', type: LOCATION_TYPES.TownVillage, frame: 'tree' },
+  { province: 'BlackMarsh', archetype: 'wetland', style: 'BlackMarsh', name: 'Hatchwater', type: LOCATION_TYPES.TownVillage, frame: 'tree' },
   // on a bank of one of Cyrodiil's rivers; a village where none fits
   { province: 'Imperial', archetype: 'river', style: 'Imperial', name: 'Corrol Ford', type: LOCATION_TYPES.TownHamlet, else: 'village' },
   // a village of lanes branching off one street, a settlement of its own
@@ -135,7 +136,7 @@ async function main() {
       const g = generatePixelTerrain({ woods, px: x, py: y, stride: 1, tilemap: new Uint8Array(128 * 128), climateType: CLIMATES.Woodlands, landform: true });
       const env = sampleEnv(g.samples, pixelWaters(x, y));
       for (const site of sites) {
-        const made = generateSettlement({ place: settlementPlaceId(ordinal), origin: { px: x, py: y, east: 0, north: 0 }, seed: ordinal + 1, archetype: t.archetype, style: t.style, site, env });
+        const made = generateSettlement({ place: settlementPlaceId(ordinal), origin: { px: x, py: y, east: 0, north: 0 }, seed: ordinal + 1, archetype: t.archetype, style: t.style, site, env, ...(t.frame ? { fix: { layout: t.frame } } : {}) });
         if (!made.report.ok || (river && !made.report.shore) || !inPixel(made.plan)) continue;
         const r = made.report, score = t.archetype === 'fort' ? r.relief : t.archetype === 'mining' ? r.relief - r.fit.cutMax : -r.fit.cutMax - r.relief / 4 + r.counts.buildings / 50;
         if (!best || score > best.score) best = { x, y, score, made, env, site };

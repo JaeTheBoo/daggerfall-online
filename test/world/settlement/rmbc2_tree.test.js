@@ -165,3 +165,18 @@ test('TREE Hrolfsfork: the tenth published settlement, a village of lanes in Sky
   assert.equal(made.report.ok, true, JSON.stringify(made.report.problems));
   assert.ok(Math.abs(made.report.bearing - row.fix.bearing) < 0.01);
 });
+
+test('RMBC TREE PUBLISHED: the rings are the fort\'s and the oasis\'s alone - every village, the wetland and the village of lanes stand on a street tree\'s trunk at a published bearing, the river towns and the mine in rows; the site tool\'s targets ask what the rows hold (mutants: a village back on a ring, a target\'s frame)', async () => {
+  const { SETTLEMENT_TARGETS } = await import('../../../tools/settlementSites.mjs');
+  const by = (layout) => SETTLEMENT_ROWS.filter((r) => r.fix.layout === layout).map((r) => r.archetype).sort();
+  assert.deepEqual(by('ring'), ['fort', 'oasis']);
+  assert.deepEqual(by('row'), ['mining', 'river', 'river']);
+  for (const r of SETTLEMENT_ROWS.filter((x) => ['village', 'wetland', 'lanes'].includes(x.archetype))) {
+    assert.equal(r.fix.layout, 'tree', `${r.name} on a street tree`);
+    assert.ok(Number.isFinite(r.fix.bearing) && r.fix.bearing >= 0 && r.fix.bearing < 360, `${r.name}: its trunk's bearing published`);
+  }
+  for (const r of SETTLEMENT_ROWS) {
+    const t = SETTLEMENT_TARGETS[r.ordinal];
+    if (t.archetype === r.archetype && (t.frame || r.archetype === 'village' || r.archetype === 'wetland')) assert.equal(t.frame, r.fix.layout, `${r.name}: the target asks the row's frame`);
+  }
+});

@@ -703,5 +703,23 @@
     ],
     "equivalent": true,
     "why": "a yard stands behind its plots, a street's half width and a plot's depth off every link down a street, and a lane's window keeps it off the lane's link across its parent"
+  },
+  {
+    "name": "RMBC2-published-village-ring",
+    "file": "src/world/settlement/settlements.json",
+    "old": "\"layout\": \"tree\",\n    \"bearing\": 168.8",
+    "new": "\"layout\": \"ring\",\n    \"bearing\": 168.8",
+    "tests": [
+      "test/world/settlement/rmbc2_tree.test.js"
+    ]
+  },
+  {
+    "name": "RMBC2-target-frame",
+    "file": "tools/settlementSites.mjs",
+    "old": "name: 'Velas Rest', type: LOCATION_TYPES.TownVillage, frame: 'tree' }",
+    "new": "name: 'Velas Rest', type: LOCATION_TYPES.TownVillage }",
+    "tests": [
+      "test/world/settlement/rmbc2_tree.test.js"
+    ]
   }
 ]
