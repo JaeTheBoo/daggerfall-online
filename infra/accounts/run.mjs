@@ -72,7 +72,6 @@ export function toolsOf(serverDir) {
     modules: {
       d1: join(workers, 'd1', 'database.worker.js'),
       r2: join(workers, 'r2', 'bucket.worker.js'),
-      objectEntry: join(workers, 'shared', 'object-entry.worker.js'),
       shared: join(workers, 'shared', 'index.worker.js'),
       zod: join(workers, 'shared', 'zod.worker.js'),
     },
@@ -114,6 +113,7 @@ export async function prepare(s, secrets) {
   const read = (/** @type {string} */ p) => readFileSync(p, 'utf8');
   const src = {
     entry: read(join(HERE, 'entry.js')),
+    storeEntry: read(join(HERE, 'storeEntry.js')),
     bundle: bundled,
     ...Object.fromEntries(Object.entries(tools.modules).map(([k, p]) => [k, read(p)])),
   };
