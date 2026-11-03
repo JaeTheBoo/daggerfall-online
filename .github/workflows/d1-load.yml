@@ -30,6 +30,11 @@ on:
           - time
           - reads
           - writes
+      split_at:
+        description: "Optional UTC time (2026-11-03T00:49:00Z): compare D1's statements in the 40 minutes before it with the time since."
+        required: false
+        default: ""
+        type: string
 
 permissions:
   contents: read
@@ -54,6 +59,7 @@ jobs:
       # refuses anything but whole hours.
       HOURS: ${{ inputs.hours }}
       SORT_BY: ${{ inputs.sort_by }}
+      SPLIT_AT: ${{ inputs.split_at }}
     steps:
       - uses: actions/checkout@v4
 
@@ -151,6 +157,25 @@ jobs:
               -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H 'content-type: application/json' --data "$body" \
               | jq -r '(.result.events.events // [])[] | (.["$metadata"].message // .source // . | tostring)[0:1500]' 2>/dev/null \
               || echo "the logs were refused"
+          done
+      # Read-only: the statements that took D1's time before and after a moment (GraphQL analytics), plus the db's size.
+      - name: Compare D1's statements before and after split_at
+        if: always() && env.SPLIT_AT != ''
+        working-directory: server-account
+        run: |
+          set -uo pipefail
+          $WRANGLER d1 info "$DB_NAME" 2>&1 | tail -c 1500 || true
+          acct=$(grep -oP '^account_id\s*=\s*"\K[^"]+' wrangler.toml)
+          db=$(grep -oP '^database_id\s*=\s*"\K[^"]+' wrangler.toml | head -1)
+          split=$(date -u -d "$SPLIT_AT" +%s) || { echo "::warning::split_at is not a time"; exit 0; }
+          iso() { date -u -d "@$1" +%Y-%m-%dT%H:%M:%SZ; }
+          q='query($a:String!,$db:String!,$f:Time!,$t:Time!){viewer{accounts(filter:{accountTag:$a}){d1QueriesAdaptiveGroups(limit:25,filter:{databaseId:$db,datetime_geq:$f,datetime_leq:$t},orderBy:[sum_queryDurationMs_DESC]){count sum{queryDurationMs rowsRead rowsWritten} dimensions{query}}}}}'
+          for w in "before $(( split - 2400 )) $split" "after $split $(date +%s)"; do
+            set -- $w
+            echo "== $1: $(iso $2) to $(iso $3)"
+            jq -n --arg q "$q" --arg a "$acct" --arg db "$db" --arg f "$(iso $2)" --arg t "$(iso $3)" '{query:$q,variables:{a:$a,db:$db,f:$f,t:$t}}' \
+              | curl -sS --max-time 60 -X POST https://api.cloudflare.com/client/v4/graphql -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H 'content-type: application/json' --data @- \
+              | jq -r '(.errors // [] | map(.message) | join("; ")), (.data.viewer.accounts[0].d1QueriesAdaptiveGroups // [])[] | if type=="string" then . else "\(.sum.queryDurationMs|floor)ms runs=\(.count) read=\(.sum.rowsRead) wrote=\(.sum.rowsWritten) :: \(.dimensions.query[0:220])" end' 2>&1 || echo "the analytics were refused"
           done
       - name: Copy the summary into the log
         if: always()
