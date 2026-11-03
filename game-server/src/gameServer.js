@@ -39,8 +39,9 @@ function homeOf(roomKey) {
  * Starts a game server; resolves once it listens. `port` 0 picks a free one. `nowMs` is the
  * token clock; `clock` is the tick's, which rooms and shadows are timed by. `seatOf` reads a
  * player's record and home (character.js createSeatSource); without it the hello's stats stand.
+ * `enforce` makes every shadow correct what it flags (shadow.js), and the welcome says so.
  */
-export async function createGameServer({ port = DEFAULT_PORT, publicKey, nowMs = Date.now, clock = () => performance.now(), placeOf = (key) => loadPlace(PLACES_DIR, key), seatOf = null, log = console.log }) {
+export async function createGameServer({ port = DEFAULT_PORT, publicKey, nowMs = Date.now, clock = () => performance.now(), placeOf = (key) => loadPlace(PLACES_DIR, key), seatOf = null, enforce = false, log = console.log }) {
   const rooms = new RoomTable({ placeOf });
   const http = createServer((_req, res) => {
     res.writeHead(404).end();
@@ -101,9 +102,9 @@ export async function createGameServer({ port = DEFAULT_PORT, publicKey, nowMs =
         log(`shadow: ${seat.name} in ${roomKey} ${flag.why} ${flag.metres} m at ${flag.at.join(',')}`);
         seat.send({ t: 'flag', ...flag });
       };
-      seat.shadow = new MovementShadow({ level: room.level, stats, report });
+      seat.shadow = new MovementShadow({ level: room.level, stats, report, enforce, send: seat.send });
       const level = room.level;
-      seat.send({ t: 'welcome', room: roomKey, hz: SIM_TICK_HZ, tick: room.tick, built: !!(level?.dungeon || level?.interior), stats });
+      seat.send({ t: 'welcome', room: roomKey, hz: SIM_TICK_HZ, tick: room.tick, built: !!(level?.dungeon || level?.interior), stats, ...(enforce ? { enforce: true } : {}) });
     });
 
     ws.on('close', () => {
@@ -146,6 +147,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const levelOf = arena2 ? createLevelSource(arena2) : () => null;
   const placeOf = (key) => Promise.resolve(levelOf(key)).then((level) => level ?? loadPlace(placesDir, key));
   const seatOf = createSeatSource({ url: process.env.GS_ACCOUNT_URL || DEFAULT_ACCOUNT_SERVICE, log: console.log });
-  const gs = await createGameServer({ port: Number(process.env.GS_PORT) || DEFAULT_PORT, publicKey, placeOf, seatOf });
-  console.log(`game server listening on ws://localhost:${gs.port}/play${arena2 ? '' : ' - set ARENA2_PATH to build levels from the game files'}`);
+  const enforce = process.env.GS_ENFORCE === '1';
+  const gs = await createGameServer({ port: Number(process.env.GS_PORT) || DEFAULT_PORT, publicKey, placeOf, seatOf, enforce });
+  console.log(`game server listening on ws://localhost:${gs.port}/play${enforce ? ', correcting movement' : ''}${arena2 ? '' : ' - set ARENA2_PATH to build levels from the game files'}`);
 }

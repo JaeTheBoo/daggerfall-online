@@ -13,6 +13,8 @@ export const COORD_MAX = 1e7;
 export const ACT_RECORDS_MAX = 64;
 /** The close a client gets for a room the server has no walls for: it does not ask again. */
 export const CLOSE_NO_WALLS = 4004;
+/** The highest jump boost a hello may claim: a full Jumping skill, the Jump spell and both athletic abilities, with room. */
+export const JUMP_BOOST_MAX = 3;
 
 const BITS = Object.freeze(['run', 'autoRun', 'back', 'sneak', 'jump', 'up', 'down', 'crouch']);
 
@@ -39,17 +41,22 @@ const finite = (/** @type {unknown} */ value) => typeof value === 'number' && Nu
 const clamp = (/** @type {number} */ value, /** @type {number} */ lo, /** @type {number} */ hi) => Math.min(hi, Math.max(lo, value));
 
 /**
- * @typedef {{ frames: number[][], pos: number[], water: number|null, free: boolean, anchor: boolean, turn: number[]|null }} InputBatch
+ * @typedef {{ frames: number[][], pos: number[], water: number|null, free: boolean, anchor: boolean, turn: number[]|null, fix: number, jumps: number[]|null }} InputBatch
  * `free`: the client moved in a way the server does not model yet (climbing, flying, riding, a speed mod).
  * `anchor`: the client was placed (a spawn, a teleport, a platform's carry) during the batch.
  * `turn`: on an anchoring batch in a building, how the client stands it ([m0, m2, m8, m10]), for the server to check.
+ * `fix`: the last correction the client stood where the server put it (a `fix` frame's `n`), 0 before any.
+ * `jumps`: the frames on which the client's body left the ground in a jump, or null from a client that does not say.
  */
+
+const count = (/** @type {unknown} */ value) => Number.isSafeInteger(value) && /** @type {number} */ (value) >= 0;
 
 /** An `in` frame's batch, or null for anything malformed. @returns {InputBatch|null} */
 export function readInputBatch(/** @type {any} */ frame) {
   if (!frame || !Array.isArray(frame.f) || frame.f.length > IN_FRAMES_MAX || !Array.isArray(frame.p) || frame.p.length !== 3) return null;
   if (!frame.p.every((coord) => finite(coord) && Math.abs(coord) < COORD_MAX)) return null;
   if (frame.w != null && !finite(frame.w)) return null;
+  if (frame.n != null && !count(frame.n)) return null;
   const frames = [];
   for (const entry of frame.f) {
     if (!Array.isArray(entry) || entry.length !== 6 || !entry.every(finite)) return null;
@@ -58,13 +65,30 @@ export function readInputBatch(/** @type {any} */ frame) {
     frames.push([Math.min(dt, IN_DT_MAX), yaw, pitch, clamp(forward, -1, 1), clamp(strafe, -1, 1), bits]);
   }
   if (frame.o != null && !(Array.isArray(frame.o) && frame.o.length === 4 && frame.o.every((v) => finite(v) && Math.abs(v) <= 1.001))) return null;
-  return { frames, pos: frame.p.slice(), water: frame.w ?? null, free: !!frame.free, anchor: !!frame.anchor, turn: frame.o ?? null };
+  if (frame.j != null && !(Array.isArray(frame.j) && frame.j.length <= frames.length && frame.j.every((i) => count(i) && i < frames.length))) return null;
+  const jumps = frame.j ? frame.j.slice() : null;
+  return { frames, pos: frame.p.slice(), water: frame.w ?? null, free: !!frame.free, anchor: !!frame.anchor, turn: frame.o ?? null, fix: frame.n ?? 0, jumps };
 }
 
-/** Motor stats as a hello carries them, each held to a sane range. */
+/**
+ * A `fix` frame as the client takes it: the correction's number and where the server last believed the body,
+ * in the room's frame. Null for anything malformed.
+ * @returns {{ n: number, p: number[], why: string }|null}
+ */
+export function readFix(/** @type {any} */ frame) {
+  if (!frame || !count(frame.n) || frame.n < 1 || !Array.isArray(frame.p) || frame.p.length !== 3) return null;
+  if (!frame.p.every((coord) => finite(coord) && Math.abs(coord) < COORD_MAX)) return null;
+  return { n: frame.n, p: frame.p.slice(), why: typeof frame.why === 'string' ? frame.why.slice(0, 16) : '' };
+}
+
+/**
+ * Motor stats as a hello carries them, each held to a sane range. `jump` is the jump boost without a Jump
+ * spell, read only when the hello carries it.
+ */
 export function readStats(/** @type {any} */ stats) {
   const stat = (/** @type {unknown} */ value, /** @type {number} */ fallback) => (finite(value) ? clamp(/** @type {number} */ (value), 0, 1000) : fallback);
-  return { speed: stat(stats?.speed, 50), running: stat(stats?.running, 30), swimming: stat(stats?.swimming, 30) };
+  const jump = finite(stats?.jump) ? { jump: clamp(stats.jump, 1, JUMP_BOOST_MAX) } : {};
+  return { speed: stat(stats?.speed, 50), running: stat(stats?.running, 30), swimming: stat(stats?.swimming, 30), ...jump };
 }
 
 /** The file a room's walls are kept in: the key with anything a file name cannot hold made `_`. */

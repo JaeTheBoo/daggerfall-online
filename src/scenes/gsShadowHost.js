@@ -1,10 +1,13 @@
 // The client's half of movement in shadow (game-server/src/shadow.js). With `?gs=<url>` on the
 // page, every update the motor takes is sent to the game server, which replays it on its own walls
-// and says when this client got ahead of it. Nothing here changes how the player moves.
-import { encodeFrame, placeOfCollider, placeFileName, IN_FRAMES_MAX, ACT_RECORDS_MAX, CLOSE_NO_WALLS } from '../net/gsWire.js';
+// and says when this client got ahead of it. Only a server whose welcome says it enforces moves the
+// player: its `fix` puts the body where the server last believed it, through the motor's own spawn,
+// and its `state` stands a door it refused as the room has it.
+import { encodeFrame, placeOfCollider, placeFileName, readFix, IN_FRAMES_MAX, ACT_RECORDS_MAX, CLOSE_NO_WALLS } from '../net/gsWire.js';
 import { isWorldRoom } from '../net/wire.js';
 import { registerCommand } from '../systems/consoleCommands.js';
 import { timeScale } from '../systems/timeScale.js';
+import { JUMP_SPELL_MULTIPLIER } from '../systems/skills.js';
 import { runSpeedMult, footSpeedMult, flySpeedMult } from '../player/motor.js';
 
 export const SEND_MS = 50;
@@ -20,16 +23,24 @@ const pageGs = () => {
   }
 };
 
+/** The jump boost of the body's own skill and abilities, without a Jump spell: what the hello claims. */
+export const jumpBase = (motor) => (motor.jumpBoost ? motor.jumpBoost() - (motor.enhancedJumping?.() ? JUMP_SPELL_MULTIPLIER : 0) : 1);
+
 /**
  * Movement the server does not model yet, which it holds only to a speed and the walls. A PvP cap
  * is not here: it only slows a body, and the server flags only a client ahead of it. `held` is the
- * stats the server runs this body on: a buff past them is movement it cannot replay either.
+ * stats the server runs this body on: a buff past them is movement it cannot replay either. A
+ * flight or a push keeps a speed the server's body never had, and a slow fall or a Jump spell
+ * moves the body as the server's does not.
  */
 export function unmodelled(motor, held = null) {
   const stats = motor.stats;
   return !!(motor.onWall || motor._pkMove || motor.levitating || motor.riding || motor.climb?.isClimbing
+    || motor.techFlight || motor._pkLeap || motor._pushX || motor._pushZ || motor.slowFalling || motor.enhancedJumping?.()
+    || (motor.waterWalking && motor.waterSurfaceY != null) || (motor.swimming && motor.swimSpeedScale > 1)
     || timeScale() !== 1 || runSpeedMult() !== 1 || footSpeedMult() !== 1 || flySpeedMult() !== 1
-    || (held && (stats.speed > held.speed || stats.running > held.running || stats.swimming > held.swimming)));
+    || (held && (stats.speed > held.speed || stats.running > held.running || stats.swimming > held.swimming))
+    || (held?.jump != null && jumpBase(motor) > held.jump));
 }
 
 /**
@@ -63,10 +74,16 @@ export function createGsShadowHost(motor, session, modes = null, { mint = (room)
   let retryAt = 0;
   let lastSend = 0;
   let frames = [];
+  /** The frames on which the body jumped: the server's body jumps on these alone. */
+  let jumps = [];
   let free = false;
   let anchor = true;
   let failed = false;
   let held = null;
+  /** Whether the welcome said the server corrects, the last fix this body obeyed, and one waiting for the next update. */
+  let enforce = false;
+  let fixN = 0;
+  let fix = null;
   const mirrored = new WeakSet();
   log(`[gs] on: dungeons and buildings shadow on ${playUrl}`);
 
@@ -91,6 +108,8 @@ export function createGsShadowHost(motor, session, modes = null, { mint = (room)
     try { ws?.close(1000, 'leaving'); } catch { /* already closed */ }
     ws = null;
     open = false;
+    enforce = false;
+    fix = null;
     wsRoom = room;
     if (!room) return;
     if (!isWorldRoom(room)) return log(`[gs] ${room} is not a dungeon or a building: nothing to shadow`);
@@ -100,17 +119,23 @@ export function createGsShadowHost(motor, session, modes = null, { mint = (room)
       const sock = new WebSocketImpl(playUrl);
       ws = sock;
       const stats = motor.stats;
-      sock.onopen = () => sock.send(JSON.stringify({ t: 'hello', tok, room, stats: { speed: stats.speed, running: stats.running, swimming: stats.swimming } }));
+      sock.onopen = () => sock.send(JSON.stringify({ t: 'hello', tok, room, stats: { speed: stats.speed, running: stats.running, swimming: stats.swimming, jump: jumpBase(motor) } }));
       sock.onmessage = (e) => {
+        if (ws !== sock) return;
         const frame = JSON.parse(String(e.data));
         if (frame.t === 'welcome') {
           open = true;
           anchor = true;
           failed = false;
           held = frame.stats ?? null;
+          enforce = frame.enforce === true;
+          fixN = 0;
+          fix = null;
           sendActs(liveActions(modes)?.collectSaveData());
-          log(`[gs] shadowing ${room}`);
+          log(`[gs] shadowing ${room}${enforce ? ': the server corrects movement' : ''}`);
         } else if (frame.t === 'flag') log(`[gs] flagged: ${frame.why} ${frame.metres} m at ${frame.at.join(', ')}`);
+        else if (frame.t === 'fix' && enforce) fix = readFix(frame) ?? fix;
+        else if (frame.t === 'state' && enforce && Array.isArray(frame.a)) liveActions(modes)?.applyRemote(frame.a);
       };
       sock.onclose = (e) => {
         if (ws !== sock) return;
@@ -138,6 +163,7 @@ export function createGsShadowHost(motor, session, modes = null, { mint = (room)
     const frame = open ? roomFrame(modes) : null;
     if (!frame) {
       frames = [];
+      jumps = [];
       anchor = true;
       return;
     }
@@ -145,16 +171,38 @@ export function createGsShadowHost(motor, session, modes = null, { mint = (room)
     const at = frame.at;
     const p = [motor.pos[0] - at[0], motor.pos[1] - at[1], motor.pos[2] - at[2]];
     const w = motor.waterSurfaceY == null ? null : motor.waterSurfaceY - at[1];
-    ws.send(JSON.stringify({ t: 'in', f: frames, p, w, free, anchor, ...(anchor && frame.turn ? { o: frame.turn } : {}) }));
+    ws.send(JSON.stringify({ t: 'in', f: frames, j: jumps, p, w, free, anchor, ...(fixN ? { n: fixN } : {}), ...(anchor && frame.turn ? { o: frame.turn } : {}) }));
     frames = [];
+    jumps = [];
     free = false;
     anchor = false;
     lastSend = now();
   };
 
+  /**
+   * Stands the body where the fix says, through the motor's spawn: a placement, so the fall starts
+   * afresh there and no speed is kept. What it had not sent is from before the fix, which the
+   * server reads as starting from it; the spawn is the fix's own, not a placement to tell of.
+   */
+  const obey = () => {
+    const frame = open ? roomFrame(modes) : null;
+    if (!frame) return;
+    const { n, p, why } = fix;
+    fix = null;
+    motor.spawn(p[0] + frame.at[0], p[1] + frame.at[1], p[2] + frame.at[2]);
+    fixN = n;
+    frames = [];
+    jumps = [];
+    free = false;
+    anchor = false;
+    log(`[gs] the server put you back (${why})`);
+  };
+
   const update = motor.update.bind(motor);
   motor.update = (dt, input, yaw, pitch = 0) => {
+    if (fix) obey();
     update(dt, input, yaw, pitch);
+    if (motor.jumped) jumps.push(frames.length);
     frames.push(encodeFrame(dt, input, yaw, pitch));
     if (unmodelled(motor, held)) free = true;
     pump();
@@ -180,5 +228,5 @@ export function createGsShadowHost(motor, session, modes = null, { mint = (room)
     return `Saved ${name}. Put it in game-server/places and restart the game server.`;
   });
 
-  return { url: playUrl, get room() { return wsRoom; }, get open() { return open; } };
+  return { url: playUrl, get room() { return wsRoom; }, get open() { return open; }, get enforce() { return enforce; }, get fixN() { return fixN; } };
 }

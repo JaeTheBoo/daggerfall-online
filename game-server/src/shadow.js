@@ -1,14 +1,18 @@
 // Movement in shadow: the server replays each player's motor updates on its own collider and
-// compares where that puts them with where their client says they are. The client still moves
-// itself; this only reports. A batch starts from the last position the server accepted, so a
-// small difference never builds up. The server may have less in a room than the client (a
-// house's furniture), so a path that only went another way counts for nothing: a client must
-// cover more ground than the server's body could, rise above it, or pass through a fixed wall.
-// A batch the client calls free or anchored cannot be replayed, so it is held to a speed no
-// honest body passes, to the walls, and to a few long jumps. That word is never an exemption.
-import { PlayerMotor } from '../../src/player/motor.js';
+// compares where that puts them with where their client says they are. A batch starts from the
+// last position the server accepted, so a small difference never builds up. The server may have
+// less in a room than the client (a house's furniture), so a path that only went another way
+// counts for nothing: a client must cover more ground than the server's body could, rise above
+// it, or pass through a fixed wall. A batch the client calls free or anchored cannot be replayed,
+// so it is held to a speed no honest body passes, to the walls, and to a few long jumps. That
+// word is never an exemption.
+import { PlayerMotor, GROUNDED_JUMP_GATE_S, FIXED_DT } from '../../src/player/motor.js';
 import { inputOf } from '../../src/net/gsWire.js';
-import { ActGate } from './acts.js';
+import { ActGate, stateOf } from './acts.js';
+
+// With `enforce` the server is the authority on where a body stands: a flag that says the body
+// stands where the server says it cannot puts the server's body back where it last believed it,
+// and sends that place to the client as a `fix`.
 
 /** Metres ahead, or above, summed over AHEAD_WINDOW_MS, that flag a player. */
 export const AHEAD_FLAG_M = 0.5;
@@ -40,6 +44,14 @@ export const JUMP_REFILL_MS = 15_000;
 export const AIR_GRACE_MS = 2000;
 /** How far outside everything solid in the room a body may be placed. */
 export const OUTSIDE_M = 10;
+/** The flags that say a body stands where the server says it cannot: under `enforce`, each puts it back. */
+export const FIX_WHY = Object.freeze(['ahead', 'up', 'wall', 'free', 'jump', 'outside']);
+/** The least time between two fixes to one seat, so a seat is never put back over and over. */
+export const FIX_MIN_MS = 1000;
+/** How long a fix may go unanswered before the seat is flagged for it: far past any honest round trip. */
+export const FIX_ACK_MS = 5000;
+/** How far above its own ground the server's body may be and still take a jump its client took: a landing a frame apart. */
+export const STAND_M = 0.05;
 /** How far under the surface the capsule's middle must be to swim: 50 classic units less 0.95 m, as the host has it. */
 const SWIM_DEPTH = 50 * 0.025 - 0.95;
 
@@ -68,13 +80,25 @@ function place(motor, p) {
 
 export class MovementShadow {
   /**
+   * `enforce` makes the shadow correct as well as report; `send` takes the frames it corrects with.
+   * The body jumps with the boost the stats carry, as the client's does from its Jumping skill.
    * @param {{ level: { collider: any, waterSurfaceYAt?: ((x: number, z: number) => number|null)|null }|null,
-   *   stats: object, report: (flag: object) => void }} deps
+   *   stats: { jump?: number }, report: (flag: object) => void, enforce?: boolean, send?: (frame: object) => void }} deps
    */
-  constructor({ level, stats, report }) {
+  constructor({ level, stats, report, enforce = false, send = () => {} }) {
     this.level = level;
-    this.motor = level ? new PlayerMotor(level.collider, stats) : null;
+    this.motor = level ? new PlayerMotor(level.collider, stats, stats.jump ? { jumpBoost: () => stats.jump } : {}) : null;
     this.report = report;
+    this.enforce = !!enforce;
+    this.send = send;
+    /** The last fix sent and when, the place a fix waits to go with, and whether its answer is awaited. */
+    this.fixN = 0;
+    this.fixMs = -Infinity;
+    this.askedMs = -Infinity;
+    this.due = null;
+    this.waiting = false;
+    this.fixes = 0;
+    this.stale = 0;
     this.gate = level?.actions ? new ActGate(level.actions) : null;
     this.queue = [];
     this.anchored = false;
@@ -87,6 +111,8 @@ export class MovementShadow {
     this.turnOk = true;
     this.jumps = JUMP_BANK;
     this.jumpAt = null;
+    /** Seconds a jump the client told of is still owed to the server's body. */
+    this.owed = 0;
     this.airUntil = 0;
     this.out = false;
     /** Batches replayed and judged, batches the client called free, and batches that were placed. */
@@ -98,7 +124,8 @@ export class MovementShadow {
   /** One line on how the seat was watched, for the log when it leaves. */
   summary() {
     const turn = this.level?.interior ? (this.turnOk ? ', building stood alike' : ', building stood otherwise') : '';
-    return `${this.judged} batches judged, ${this.free} free, ${this.anchors} anchored, ${this.flags} flags${turn}`;
+    const fixes = this.enforce ? `, ${this.fixes} fixes, ${this.stale} batches from before one` : '';
+    return `${this.judged} batches judged, ${this.free} free, ${this.anchors} anchored, ${this.flags} flags${fixes}${turn}`;
   }
 
   push(batch) {
@@ -112,6 +139,8 @@ export class MovementShadow {
     const { admitted, refused } = this.gate.admit(records, { at: this.anchored ? this.motor.pos : null, sole, nowMs: this.nowMs });
     this.level.actions.applyRemote(admitted);
     for (const r of refused) this._flag('act', r.metres, [...this.motor.pos]);
+    // A refused record leaves the client's object as the room's is not, so the room's own goes back.
+    if (this.enforce && refused.length) this.send({ t: 'state', a: stateOf(this.level.actions, refused.map((r) => r.key)) });
   }
 
   step(nowMs) {
@@ -120,6 +149,51 @@ export class MovementShadow {
     const batches = this.queue;
     this.queue = [];
     for (const b of batches) this._batch(b, nowMs);
+    this._fixDue(nowMs);
+  }
+
+  /**
+   * Sends the fix that waits once FIX_MIN_MS has passed since the last. A seat that does not answer
+   * one is flagged each FIX_ACK_MS until it does; its batches count for nothing meanwhile, so the
+   * server's body stays at the fix.
+   */
+  _fixDue(nowMs) {
+    if (this.due && nowMs - this.fixMs >= FIX_MIN_MS) {
+      this.fixN++;
+      this.fixes++;
+      this.fixMs = this.askedMs = nowMs;
+      this.waiting = true;
+      this.send({ t: 'fix', n: this.fixN, p: this.due.p, why: this.due.why });
+      this.due = null;
+    }
+    if (this.waiting && nowMs - this.askedMs > FIX_ACK_MS) {
+      this.askedMs = nowMs;
+      this._flag('unfixed', 0, Array.from(this.motor.pos));
+    }
+  }
+
+  /**
+   * Puts the server's body back at `to`, from rest as the client's placement leaves it, and holds the
+   * seat's batches until the fix goes. A fix is numbered: batches stamped with an older number were
+   * sent before the client heard it and count for nothing, and the first at the new one starts from
+   * it. A home is only reported, since its placed pieces are not on the server and its owner may
+   * honestly stand where the server's body cannot.
+   */
+  _correct(to, why) {
+    if (!this.enforce || this.level.looseFloor || this.due) return;
+    this.motor.spawn(to[0], to[1], to[2]);
+    this.due = { p: Array.from(this.motor.pos), why };
+    this.recent.clear();
+    this.out = false;
+    this.airUntil = 0;
+    this.owed = 0;
+  }
+
+  /** Where a body first stands in the room, for a fix before any position was believed; null when the level does not say. */
+  _wayIn() {
+    const start = this.level.dungeon?.startMarker;
+    const enter = this.level.enter?.[0];
+    return start ? [start.x, start.y, start.z] : enter ? Array.from(enter) : null;
   }
 
   _spend(dt) {
@@ -132,46 +206,79 @@ export class MovementShadow {
   _batch(b, nowMs) {
     const m = this.motor;
     if (!m) return;
+    // Sent before the client heard the last fix, or while one waits to go: the server's body stays put.
+    // Unenforced, the stamp is never read, so a client cannot stamp its way out of judgement.
+    if (this.enforce && (this.due || (b.fix ?? 0) !== this.fixN)) {
+      this.stale++;
+      return;
+    }
+    this.waiting = false;
     if (b.anchor && this.level.interior) this._turn(b.turn, b.pos);
     if (!this.anchored || b.free || b.anchor) {
       for (const f of b.frames) this._spend(f[0]);
-      if (this.anchored) this._placed(b, nowMs);
-      this._inside(b.pos);
-      place(m, b.pos);
+      const from = this.anchored ? Array.from(m.pos) : this._wayIn();
+      if (this.anchored) this._placed(b, nowMs, from);
+      this._inside(b.pos, from);
       this.anchored = true;
+      if (this.due) return;
+      place(m, b.pos);
       this.airUntil = nowMs + AIR_GRACE_MS;
       return;
     }
-    const s0 = m.pos.slice();
-    for (const [dt, yaw, pitch, forward, strafe, bits] of b.frames) {
+    const s0 = Array.from(m.pos);
+    const told = b.jumps ? new Set(b.jumps) : null;
+    for (let i = 0; i < b.frames.length; i++) {
+      const [dt, yaw, pitch, forward, strafe, bits] = b.frames[i];
       this._water(m, b.water);
       const got = this._spend(dt);
-      if (got > 0) m.update(got, inputOf(forward, strafe, bits), yaw, pitch);
+      if (!(got > 0)) continue;
+      const input = inputOf(forward, strafe, bits);
+      if (told) this._asTold(m, input.jump && told.has(i));
+      m.update(got, input, yaw, pitch);
+      if (told) this.owed = m.jumped ? 0 : Math.max(0, this.owed - got);
     }
     if (!this._nearMover([s0, b.pos])) {
       this.judged++;
-      if (this._throughWall(s0, b.pos)) this._flag('wall', dist(s0, b.pos), b.pos);
+      if (this._throughWall(s0, b.pos)) this._flag('wall', dist(s0, b.pos), b.pos, s0);
       else {
-        this._note('ahead', aheadBy(s0, m.pos, b.pos), AHEAD_FLAG_M, nowMs, b.pos);
-        if (nowMs >= this.airUntil) this._note('up', aboveBy(s0, m.pos, b.pos, !!this.level.looseFloor), AHEAD_FLAG_M, nowMs, b.pos);
+        this._note('ahead', aheadBy(s0, m.pos, b.pos), AHEAD_FLAG_M, nowMs, b.pos, s0);
+        if (nowMs >= this.airUntil) this._note('up', aboveBy(s0, m.pos, b.pos, !!this.level.looseFloor), AHEAD_FLAG_M, nowMs, b.pos, s0);
       }
     }
-    place(m, b.pos);
+    if (!this.due) place(m, b.pos);
   }
 
-  /** A batch the server cannot replay: a long jump spends the bank, and anything shorter is held to the speed and the walls. */
-  _placed(b, nowMs) {
-    const from = this.motor.pos;
+  /**
+   * A client that says on which frames its body jumped has the server's body jump there alone. Left to
+   * its own key and gate, the server's body lands a frame apart from the client's, jumps a frame apart,
+   * and stays out of step. The jump is owed for one fixed step's time, as the two motors' steps may fall
+   * in different frames, and only a body on the server's own ground may take it.
+   */
+  _asTold(m, jumped) {
+    if (jumped) this.owed = FIXED_DT;
+    if (this.owed > 0) {
+      if (!m.grounded) m.grounded = this._standing(m);
+      m.groundedTime = Math.max(m.groundedTime, GROUNDED_JUMP_GATE_S);
+    } else m.groundedTime = 0;
+  }
+
+  /** Whether the server's body stands on its own ground, or within STAND_M above it. */
+  _standing(m) {
+    return !!this.level.collider.move(Array.from(m.pos), 0, -STAND_M, 0, m.height, false)?.grounded;
+  }
+
+  /** A batch the server cannot replay, from `from`: a long jump spends the bank, and anything shorter is held to the speed and the walls. */
+  _placed(b, nowMs, from) {
     const moved = dist(from, b.pos);
     if (b.anchor) this.anchors++;
     else this.free++;
-    if (b.anchor && moved > JUMP_M) return this._jump(moved, nowMs, b.pos);
+    if (b.anchor && moved > JUMP_M) return this._jump(moved, nowMs, b.pos, from);
     if (this._nearMover([from, b.pos])) return undefined;
-    if (this._throughWall(from, b.pos)) return this._flag('wall', moved, b.pos);
-    return this._note('free', moved, FREE_M_PER_S * (AHEAD_WINDOW_MS / 1000), nowMs, b.pos);
+    if (this._throughWall(from, b.pos)) return this._flag('wall', moved, b.pos, from);
+    return this._note('free', moved, FREE_M_PER_S * (AHEAD_WINDOW_MS / 1000), nowMs, b.pos, from);
   }
 
-  _jump(metres, nowMs, at) {
+  _jump(metres, nowMs, at, from) {
     if (this.jumpAt !== null) {
       const earned = Math.floor((nowMs - this.jumpAt) / JUMP_REFILL_MS);
       this.jumps = Math.min(JUMP_BANK, this.jumps + earned);
@@ -179,7 +286,7 @@ export class MovementShadow {
     }
     this.jumpAt ??= nowMs;
     if (this.jumps > 0) this.jumps--;
-    else this._flag('jump', metres, at);
+    else this._flag('jump', metres, at, from);
   }
 
   /** Flags a client that says it stands a building otherwise, when it starts to. It is judged all the same. */
@@ -189,8 +296,8 @@ export class MovementShadow {
     this.turnOk = ok;
   }
 
-  /** Flags a body placed outside everything solid in the room, when it leaves. */
-  _inside(at) {
+  /** Flags a body placed outside everything solid in the room, when it leaves; `from` is where it was believed before. */
+  _inside(at, from) {
     if (!this.box) {
       const min = [Infinity, Infinity, Infinity];
       const max = [-Infinity, -Infinity, -Infinity];
@@ -204,8 +311,9 @@ export class MovementShadow {
     }
     const { min, max } = this.box;
     const out = min[0] <= max[0] && [0, 1, 2].some((k) => at[k] < min[k] - OUTSIDE_M || at[k] > max[k] + OUTSIDE_M);
-    if (out && !this.out) this._flag('outside', 0, at);
+    const was = this.out;
     this.out = out;
+    if (out && !was) this._flag('outside', 0, at, from);
   }
 
   /**
@@ -245,20 +353,26 @@ export class MovementShadow {
     return hit < len - WALL_EPSILON_M;
   }
 
-  /** Adds `amount` to the window of `why`, and flags when the window's sum passes `limit`. */
-  _note(why, amount, limit, nowMs, at) {
+  /**
+   * Adds `amount`, a batch's gain from `from`, to the window of `why`, and flags when the window's sum passes
+   * `limit`. The fix goes back to the start of the window's oldest gain, so none of it is kept.
+   */
+  _note(why, amount, limit, nowMs, at, from) {
     const recent = this.recent.get(why) ?? [];
     this.recent.set(why, recent);
     while (recent.length && nowMs - recent[0][0] > AHEAD_WINDOW_MS) recent.shift();
-    if (amount > 0) recent.push([nowMs, amount]);
+    if (amount > 0) recent.push([nowMs, amount, from]);
     const sum = recent.reduce((s, r) => s + r[1], 0);
     if (sum <= limit) return;
-    this._flag(why, sum, at);
+    const start = recent[0][2];
     recent.length = 0;
+    this._flag(why, sum, at, start);
   }
 
-  _flag(why, metres, at) {
+  /** Reports a flag; under `enforce`, one of FIX_WHY puts the body back at `from`, where the server last believed it. */
+  _flag(why, metres, at, from = null) {
     this.flags++;
     this.report({ why, metres: Math.round(metres * 100) / 100, shortS: Math.round(this.shortS * 100) / 100, at: at.map((v) => Math.round(v * 100) / 100) });
+    if (from && FIX_WHY.includes(why)) this._correct(from, why);
   }
 }
