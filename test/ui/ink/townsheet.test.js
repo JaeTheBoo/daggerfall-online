@@ -30,7 +30,7 @@ import {
 } from '../../../src/ui/town/townQuarters.js';
 import {
   createTownSheet, NAME_ZOOM_MIN, NAME_SIZE, NAME_SIZE_MIN, NAME_SIZE_MAX, FIT_MARGIN,
-  NAME_WEIGHT, QUEST_WEIGHT,
+  NAME_WEIGHT, QUEST_WEIGHT, rankTownNames,
 } from '../../../src/ui/town/townSheet.js';
 import { isSheet, SHEET_MEMBERS } from '../../../src/ui/map/mapStrip.js';
 import {
@@ -980,4 +980,26 @@ test('EM4 / EM5: the window puts the sprite\'s own thumb zones into PAPER space'
   const fy = (v) => (v - 0.198) / (0.703 - 0.198);
   assert.ok(fy(0.410) > 0.35, 'the hands start below the sheet\'s upper third');
   assert.ok(fy(0.725) > 1, 'and run off its bottom edge');
+});
+
+test('town find box ranks named buildings the discovery ladder already named (mutants: empty query; undiscovered-only list; wrong pick)', () => {
+  const rows = [
+    { text: 'The King\'s Cup', x: 10, y: 20, quarter: 'tavern' },
+    { text: 'Mages Guild', x: 40, y: 50, quarter: 'temple' },
+    { text: 'Quest House', x: 1, y: 2, quest: true },
+    { text: 'Bob\'s home', x: 7, y: 8, quarter: 'home' },
+  ];
+  assert.deepEqual(rankTownNames(rows, ''), []);
+  assert.deepEqual(rankTownNames([], 'mages'), []);
+  const hit = rankTownNames(rows, 'mages');
+  assert.equal(hit[0]?.name, 'Mages Guild');
+  assert.equal(hit[0]?.town, true);
+  assert.equal(hit[0]?.x, 40);
+  assert.equal(rankTownNames(rows, 'quest')[0]?.regionName, 'quest');
+  assert.equal(rankTownNames(rows, 'bob')[0]?.name, 'Bob\'s home');
+  // held map claims the bay's Find box on the town sheet, and folds homes in (no discovery)
+  const held = src('src/ui/heldMap.js');
+  assert.match(held, /rankTownNames/);
+  assert.match(held, /Find a building/);
+  assert.match(held, /\.homes\?\.\(/);
 });

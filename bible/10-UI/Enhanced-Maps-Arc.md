@@ -42,7 +42,9 @@ and the floor strip runs down the right edge. Stairs are drawn and a click takes
 **The town sheet** (`src/ui/town/townSheet.js`, ink `src/ui/ink/inkTown.js`). Built-up pixels are traced as islands in
 the street, in four quarters with classic's own hues as watercolor washes (`src/ui/town/townQuarters.js`, the one home
 both skins ask). Names are lettered in their quarter's ink with a tick on the building; a plate the layout solver gives
-up on is lettered `STAR_PLATE` ("*"), with the name on hover, as DFU does. Marks:
+up on is lettered `STAR_PLATE` ("*"), with the name on hover, as DFU does. The held window's Find box on this sheet is
+"Find a building…" (`rankTownNames`): named buildings and player homes (homes need no discovery), then a glide to the
+pick at street zoom. Marks:
 - online homes: "Your home" in the player's ink, another player's in parchment; the bank house the character bought
   is "Your house" in its own town (`src/ui/town/townMapMarks.js`, `paintHomeMark`);
 - a house with a player's trader is filled blue (`src/systems/vendorHouses.js`, read once in `VENDOR_HOUSES_READ_S`

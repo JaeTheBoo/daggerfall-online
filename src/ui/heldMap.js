@@ -196,7 +196,8 @@ export function createZoomSettle(ms = ZOOM_SETTLE_MS) {
 /** ORBIT-FREE: how far (px) a locked drag must go the other way - past its drift - before it turns and tilts at once;
  *  and the drift itself: off-axis travel under ORBIT_DRIFT of the locked axis's, the slope the lock's own 2:1 forgives. */
 export const ORBIT_FREE_PX = 24, ORBIT_DRIFT = 0.5;
-import { createTownSheet } from './town/townSheet.js';
+import { createTownSheet, FIND_ME_BLOCKS, rankTownNames } from './town/townSheet.js';
+import { BLOCK_PX } from './ink/inkTown.js';
 import { injectEnhancedStyle, injectEnhancedFonts } from './enhanced/enhancedStyle.js';
 import { quadPlacement } from './quadMap.js';   // MAP3: the sheet over the held paper's corners
 import { bindings } from './input.js';
@@ -663,8 +664,32 @@ export class HeldMapWindow {
     // EM3-3D: and the player's own switch between the flat plan and the solid, turnable one (features.js dungeon-map-3d)
     if (deps.automap) this._sheets.set('automap', createAutomapSheet({ solid: dungeonMap3dOn(), ...deps.automap, domTools: typeof document !== 'undefined', askText: (initial, done) => this._askText(initial, done) }));
     // EM4: the two exterior hosts hand `town` - the block grids, the
-    // building summaries and the discovery record.
-    if (deps.town) this._sheets.set('town', createTownSheet(deps.town));
+    // building summaries and the discovery record. The find box is the
+    // bay's chrome; the town sheet claims it on mount (buildings only).
+    if (deps.town) {
+      const town = createTownSheet(deps.town);
+      const wasMount = town.mount?.bind(town);
+      const wasUnmount = town.unmount?.bind(town);
+      town.mount = () => {
+        wasMount?.();
+        this._showChrome(['search'], true);
+        if (this._chrome?.searchInput) {
+          this._chrome.searchInput.placeholder = 'Find a building…';
+          this._chrome.searchInput.value = '';
+        }
+        this._renderSearch([]);
+      };
+      town.unmount = () => {
+        this._showChrome(['search'], false);
+        if (this._chrome?.searchInput) {
+          this._chrome.searchInput.placeholder = 'Find a place…';
+          this._chrome.searchInput.value = '';
+        }
+        this._renderSearch([]);
+        wasUnmount?.();
+      };
+      this._sheets.set('town', town);
+    }
     this._slot = createSheetSlot({
       context: mapContextOf(deps.where?.() ?? {}),
       wanted: deps.openOnSheet ?? null,
@@ -3664,6 +3689,14 @@ export class HeldMapWindow {
    *  region (recorded departure). */
   _findLocations(name, max = 12) {
     if (!name) return [];
+    // Town sheet: named buildings (discovery law) plus player homes (always known on the marks).
+    if (this._slot?.live === 'town') {
+      const rows = [...(this._sheet?.names?.() ?? [])];
+      for (const h of this._sheet?.homes?.() ?? []) {
+        if (h?.label) rows.push({ text: h.label, x: h.x, y: h.y, quarter: 'home' });
+      }
+      return rankTownNames(rows, name, max);
+    }
     const { byName, distance } = this._ensureSearchIndex();
     const matches = distance.findBestMatches(name, 200);   // AUDIT-MAP2: the box shows twelve; a thousand kept every name in the bay through the full DP per keystroke
     const out = [];
@@ -3687,6 +3720,15 @@ export class HeldMapWindow {
   }
 
   _searchPick(entry) {
+    // Town find: glide to the building on the streets at Find me's street zoom.
+    if (entry?.town) {
+      const lim = this._limits();
+      const street = Math.min(lim.paperW, lim.paperH) / (FIND_ME_BLOCKS * BLOCK_PX);
+      this._focusOn(entry.x, entry.y, street);
+      this._chrome.searchInput.value = '';
+      this._renderSearch([]);
+      return;
+    }
     // BAY-LEFT-MAPS (C9): a place past the Bay picked as a quest's site past it is (START3's _pastBayPick)
     const pick = entry.pastBay ? this._pastBayPick(entry.pos.x, entry.pos.y, entry.name)
       : { x: entry.pos.x + 0.5, y: entry.pos.y + 0.5, colorIndex: 11, kind: 'city', name: entry.name, summary: entry.summary };

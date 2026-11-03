@@ -45,6 +45,7 @@ import { nameplateAnchor, resolveNameplates, WORLD_PER_PX, STAR_PLATE } from '..
 import { readPartyBodies, PARTY_MARK_CSS } from '../partyMapMarks.js';   // DISC23-A: the party's bodies in the streets
 import { readTownHomes, TOWN_MARK_REACH } from './townMapMarks.js';   // TOWN-MARKS: the player housing
 import { createImperialSheet } from './imperialSheet.js';   // IC-TOWNMAP: the Imperial City's slices draw the city
+import { getDaggerfallDistance, MatchesCutOff } from '../../systems/editDistance.js';   // town find box: same ladder as the bay's
 
 /** The fit at rest has ONE HOME in ui/ink/inkMap.js - re-exported so a
  *  pin that has this sheet does not also have to reach for it. */
@@ -83,6 +84,46 @@ export const NAME_ZOOM_MIN = 0.55;
 export const FIND_ME_BLOCKS = 2;
 
 const EMPTY_SIZE = Object.freeze({ width: 1, height: 1 });
+
+/**
+ * Rank named buildings for the town find box (held map search chrome on the town sheet).
+ * `rows` are `createTownSheet(...).names()` - discovery law already applied.
+ * @param {Array<{ text: string, x: number, y: number, quest?: boolean, quarter?: string|null }>} rows
+ * @param {string} query
+ * @param {number} [max]
+ */
+export function rankTownNames(rows, query, max = 12) {
+  const q = String(query ?? '').trim();
+  if (!q || !rows?.length) return [];
+  const byName = new Map();
+  for (const r of rows) {
+    if (!r?.text) continue;
+    const list = byName.get(r.text) ?? [];
+    list.push({
+      name: r.text,
+      regionName: r.quest ? 'quest' : (r.quarter ?? ''),
+      x: r.x,
+      y: r.y,
+      town: true,
+    });
+    byName.set(r.text, list);
+  }
+  if (!byName.size) return [];
+  const distance = getDaggerfallDistance();
+  distance.setDictionary([...byName.keys()]);
+  const matches = distance.findBestMatches(q, 200);
+  const out = [];
+  let cutoff = null;
+  for (const match of matches) {
+    for (const entry of byName.get(match.text) ?? []) {
+      if (cutoff === null) cutoff = new MatchesCutOff(match.relevance);
+      else if (!cutoff.keep(match.relevance)) return out;
+      out.push(entry);
+      if (out.length >= max) return out;
+    }
+  }
+  return out;
+}
 
 /**
  * @typedef {{buildingKey?: number, blockX?: number, blockY?: number, position?: number[],
@@ -421,7 +462,8 @@ export function createTownSheet(deps = {}) {
     mark() { /* the middle button marks a place on the BAY; a street has none */ },
     key() { return false; },
     tick() { /* the plates are rebuilt off the view, on demand */ },
-    mount() { /* the town claims none of the world map's chrome */ },
+    // Search chrome is claimed by the window (ui/heldMap.js wraps mount) - the sheet stays DOM-free.
+    mount() { },
     unmount() { },
     context() { return false; },   // WAYPOINTS: a waypoint is the bay's - a street takes none
 
