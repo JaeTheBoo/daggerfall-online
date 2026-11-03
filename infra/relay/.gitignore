@@ -1,0 +1,2 @@
+# relayConfig.mjs and relayRun.mjs write a local run's bundle, configs and rooms here
+.run/
