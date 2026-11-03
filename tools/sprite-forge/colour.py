@@ -47,9 +47,9 @@ def interior(ids, depth=2):
 # a material is read only where the reference's colour class agrees: skin on skin, teal on teal, green on green, the
 # metals and the face on neither
 AGREES = {k: v for k, v in fit.CLASS.items() if v in (2, 3, 4)}
-# never tinted: the silver and the blade flash white toward the light and darken away from it, and their few pixels
+# never tinted: the silver and the blades flash white toward the light and darken away from it, and their few pixels
 # overlap the reference's darker parts wherever the outlines differ; their grade alone carries them
-UNTINTED = ('silver', 'blade')
+UNTINTED = ('silver', 'blade', 'steel')
 
 
 GRADE_AT = (1, 10, 25, 50, 75, 90, 99)   # the shares of a material's pixels its grade maps

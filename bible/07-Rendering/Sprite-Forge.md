@@ -39,7 +39,9 @@ and Ranger enemies wear, and TEXTURE.399, the City Watch.
   green colour class.
 - **The weapons.** A spec names its `weapon`, and `model.py` `build_weapon` builds it in the axe's frame, the grip at
   the origin. The fighters and the guard carry the double-bit war axe. The archers carry a long sword (`build_sword`):
-  a blade 1.02 m from grip to point (`SWORD_TIP`), a cross guard, and a hilt long enough for two fists.
+  a blade 1.02 m from grip to point (`SWORD_TIP`), a cross guard, and a hilt long enough for two fists. Its blade is
+  half metal (`steel`): all mirror, its long flat face would show the dark stage and read black, where Daggerfall's
+  is light steel.
 - **Patterns.** Every mesh keeps its rest position as a `rest` attribute, which the patterns read
   (`tools/sprite-forge/materials.py`). The mail is a diamond lattice round each limb's own axis (`chain`). A lattice
   or a fleck stays on its texel however the body bends.
@@ -89,7 +91,7 @@ and Ranger enemies wear, and TEXTURE.399, the City Watch.
   cloth have a colour class of their own in the record, so each channel of their own pixels is mapped onto the
   class's, share for share. Where two materials share a class (the guard's brown boots read as skin), each maps onto
   the record's pixels under it. The other materials map their brightness onto the record's under them. The silver and
-  the blade keep their render: they flash toward the light, and their few pixels sit over the record's darker parts
+  the blades keep their render: they flash toward the light, and their few pixels sit over the record's darker parts
   wherever the outlines differ. The renderer applies the grade (`forge.py` `grade_frame`) through the fitter's exact
   material map (`specs/488-grade.json`). `--light` can fit the lights too (`stage.py` `LIGHT`); the forge keeps its
   default lights.

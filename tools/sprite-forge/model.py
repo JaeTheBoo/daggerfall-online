@@ -305,7 +305,7 @@ def build_sword(M):
                                                                     (1, 0.022, 0.022)], M['blade'], subsurf=1))
     obs.append(plate('sword_guard', [(-0.1, 0.02), (0.1, 0.02), (0.1, 0.045), (-0.1, 0.045)], 0.022, M['blade'], 'XZ'))
     obs.append(plate('sword_blade', [(-0.026, 0.045), (0.026, 0.045), (0.02, 0.88), (0.0, SWORD_TIP), (-0.02, 0.88)],
-                     0.008, M['blade'], 'XZ'))
+                     0.008, M['steel'], 'XZ'))
     return obs
 
 

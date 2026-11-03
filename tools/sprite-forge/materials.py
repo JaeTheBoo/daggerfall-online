@@ -180,6 +180,8 @@ def _palette():
         'bracer': plain('bracer', (0.42, 0.42, 0.45), metal=1.0, rough=0.3),
         'blade': plain('blade', (0.32, 0.32, 0.34), metal=1.0, rough=0.3),
         'edge': plain('edge', (0.75, 0.75, 0.78), metal=1.0, rough=0.2),
+        # a long flat blade mirrors the dark stage whole, so the sword's is half metal: its diffuse part takes the light
+        'steel': plain('steel', (0.46, 0.46, 0.46), metal=0.45, rough=0.35, spec=0.6),
         'haft': plain('haft', (0.07, 0.05, 0.04), rough=0.5),
         'wood': plain('wood', (0.35, 0.17, 0.06), rough=0.5),
         'string': plain('string', (0.75, 0.70, 0.60), rough=0.8),
