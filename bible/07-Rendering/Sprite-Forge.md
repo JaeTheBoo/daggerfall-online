@@ -108,7 +108,8 @@ and Ranger enemies wear, and TEXTURE.399, the City Watch.
   ending in its bow; the guard's has 20, with a five-frame attack.
 - **Keyed frames.** A record's `keys` name the keyed frame each of its frames takes (`poses.py` `load_spec`). The
   woman steps off on another foot in some views of her walk. The guard's attack drops one of the fighter's two
-  wind-ups. Each such frame was seeded from the 488 key and fit that covered it best.
+  wind-ups. Each such frame was seeded from the 488 key and fit that covered it best. The woman archer's walk and
+  attack were seeded from 482's the same way, and her side views take the walk keys 487's do.
 - **Placing.** `tools/sprite-forge/reference.mjs` reads the outlines of the player's own archive into a file outside
   the repo. `forge.py --register` sets each record's `place` where the forge's frames overlap those outlines most,
   with the feet on the canvas's last row. It keeps only the place, and prints the overlap (intersection over union)
@@ -171,14 +172,19 @@ tables and sizes are read as they are.
 
 ## Open
 
-- The medium fighters (487, 488) and the guard (399) are forged. The other class archives (475-486, 489, 490) need
-  their own gear and specs.
+- The medium fighters (487, 488), the archers (481, 482) and the guard (399) are forged. The other class archives
+  (475-480, 483-486, 489, 490) need their own gear and specs.
 - The man's overlap with Daggerfall's outlines averages 0.807 a record, pixels cut past the canvas counted. Idle and
   walk are closest (0.81-0.86); attack 0.77-0.82; hurt 0.79-0.82; the bow 0.74-0.81. The bow is furthest.
 - The woman's averages 0.780: idle 0.80-0.83, walk 0.76-0.81, hurt 0.77-0.82, attack 0.76-0.79, the bow 0.70-0.78.
   Her horns are thinner than Daggerfall's and rise straighter; Daggerfall's sweep wider apart.
 - The guard's averages 0.817: idle 0.82-0.86, walk 0.81-0.85, hurt 0.78-0.84, attack 0.77-0.80. In 26 of his 55
   frames some pixels are cut at the canvas's edge.
+- The male archer's averages 0.804: idle 0.83-0.86, walk 0.83-0.85, the bow 0.76-0.81, attack 0.73-0.82, hurt
+  0.75-0.79. In 36 of his 80 frames some pixels are cut, most of them the sword in the attack and the walk.
+- The woman archer's averages 0.792: walk 0.81-0.85, idle 0.79-0.86, hurt 0.70-0.83, attack 0.73-0.80, the bow
+  0.72-0.79. In 35 of her 80 frames some pixels are cut, most of them the sword in the attack.
+- The sword's blade is a flat plate, with no fuller or bevel.
 - Drawn, Daggerfall's archer holds the drawing arm straight out behind, past where the string could reach. The
   forge's fist holds the string where it is drawn to, and the fit sets how far it is drawn.
 - In 29 of the man's 80 frames some pixels fall past the canvas and are cut. Most are the hurt's raised axe, which
