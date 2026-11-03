@@ -2,22 +2,31 @@
 
 The forge makes the game's own class sprites. It renders a 3D fighter of its own in Blender into every record and
 frame of a Daggerfall class sprite archive, at each record's own size. The game wears those frames through the studio
-in place of Daggerfall's. TEXTURE.488 is the first: the male medium fighter that the Monk, Barbarian, Warrior and
-Knight enemies wear.
+in place of Daggerfall's. TEXTURE.488 and 487 are forged: the male and female medium fighters that the Monk,
+Barbarian, Warrior and Knight enemies wear.
 
 ## How it works
 
-- **The body.** `tools/sprite-forge/anatomy.py` builds the naked man. The torso, arms and legs are smooth lofts of
+- **The body.** `tools/sprite-forge/anatomy.py` builds the naked man or woman. The torso, arms and legs are lofts of
   measured cross-sections with the muscles laid on as swells (`tools/sprite-forge/body.py` `vloft`); the head and
   feet are blended blobs. A voxel remesh fuses them into one closed mesh. The creases where they meet are smoothed,
   and the mesh is thinned where it is flat. Each vertex keeps its share of each piece (`alpha`) and takes its joint
   weights from them, so the body bends at elbow, knee, hip and waist by the forge's own linear-blend skinning
   (`Skinned`). The hands, open or closed round a grip, are rigid on the hand joints (`tools/sprite-forge/rig.py`).
+- **The two bodies.** A spec names its `body`, and `anatomy.use` lays that body's tables in. The woman stands on the
+  man's skeleton, as tall as he is, as Daggerfall's are. So every key, grip and fitted adjustment fits either body.
+  Her waist is narrower and her hips wider, a bust takes the place of the pectorals, her limbs are slimmer and their
+  muscles softer, and her face is finer.
 - **The gear.** `tools/sprite-forge/model.py` dresses that body. The cuirass, the mail, the coif's neck and the
   bracers are layers of the body's own surface over a region, pushed out along its normals (`Skinned.shell`), so
   they bend as the body does. The mesh is cut along each layer's edge, so the edge is a clean ring, and the skin
   under the layers and the boots is dropped: no view sees it. The helm, pauldrons, boots, belt and loincloth are rigid
   on one joint each. Another outfit is another set of layers over the same body.
+- **The woman's gear.** Her outfit (`medium_f`) is a dark bodice open in a V at the bust, teal leggings with dark
+  plates over the thighs, green boots, bracers, the silver pauldrons, a plate at the small of her back and a dark
+  horned helm over her face. She wears no hood, only mail at her neck. Her bodice runs over the tops of her legs, so
+  no seam opens between it and the leggings. Her face is skin, as Daggerfall shows it, so the fit tells her head
+  from her helm.
 - **Patterns.** Every mesh keeps its rest position as a `rest` attribute, which the patterns read
   (`tools/sprite-forge/materials.py`). The mail is a diamond lattice round each limb's own axis (`chain`). A lattice
   or a fleck stays on its texel however the body bends.
@@ -67,7 +76,8 @@ Knight enemies wear.
 - **The stage.** `tools/sprite-forge/stage.py` uses an orthographic camera at 62 pixels a metre, looking 8 degrees
   down. The lights ride the camera, so every view is lit from the viewer's upper left. Cycles takes one sample point a
   pixel, so edges stay hard, and alpha is cut at one half.
-- **The record table.** `tools/sprite-forge/specs/488.json` gives each record its animation and view (the five
+- **The record table.** Each archive's spec (`tools/sprite-forge/specs/488.json`, `487.json`) names the body and
+  outfit it wears, and gives each record its animation and view (the five
   angles; the game mirrors the other three), its frame count, its canvas and its `place`: the canvas pixel under the
   body. The canvases are Daggerfall's record sizes, because the game sizes a mobile by its classic record
   (`src/world/rmbFlats.js` `mobileBillboardSize`) and stretches the picture to it.
@@ -76,8 +86,8 @@ Knight enemies wear.
   with the feet on the canvas's last row. It keeps only the place, and prints the overlap (intersection over union)
   as a measure. Pixels cut off past the canvas count as the forge's alone, here and in the fit, so neither can gain
   by pushing a weapon off the canvas.
-- **Wearing.** The frames go to `public/art/studio/forge/488/` as `488_<record>-<frame>.png`. The studio registers
-  them over TEXTURE.488 (`07-Rendering/Studio-Art.md`). As each is decoded it is snapped to the player's ART_PAL.COL
+- **Wearing.** The frames go to `public/art/studio/forge/<archive>/` as `<archive>_<record>-<frame>.png`. The
+  studio registers them over their archive (`07-Rendering/Studio-Art.md`). As each is decoded it is snapped to the player's ART_PAL.COL
   with no grain (`src/systems/studioArt/studioArt.js` `isForgeRender`, `src/world/dfLook.js` `dfLook` at grain 0).
 
 ## Running it
@@ -98,7 +108,8 @@ Fitting needs `scipy` and `cma` beside `bpy`. Fit and register again after the b
 run; `--work` writes uncropped renders; `--outfit naked` renders the body bare, with its weapons.
 `mocap.py --asf <subject.asf> --amc <trial.amc> --frames 1,43 --out <sheet.png>` (or `--fbx <clip.fbx>`) shows
 captured frames on the bare body. With `--out <clip.gif>` and a run such as `--frames 1-139:6`, it plays them. `fit.py --no-head`
-leaves the axe head unpinned: records 0, 3, 4, 12, 15 and 19 fit better so.
+leaves the axe head unpinned: records 0, 3, 4, 12, 15 and 19 fit better so, in both medium fighters. Another archive
+runs the same steps on its own spec and reference (`487`).
 
 ## Rules
 
@@ -120,23 +131,27 @@ tables and sizes are read as they are.
 
 - `tools/sprite-forge/` - the forge: `forge.py`, `fit.py`, `colour.py`, `shape.py`, `model.py`, `anatomy.py`,
   `body.py`, `rig.py`, `poses.py`, `mocap.py`, `stage.py`, `shapes.py`, `materials.py`, `reference.mjs`, and the
-  fitted tables beside `specs/488.json`
-- `public/art/studio/forge/488/` - the frames
+  fitted tables beside each spec (`specs/488.json`, `specs/487.json`)
+- `public/art/studio/forge/488/`, `public/art/studio/forge/487/` - the frames
 - `src/systems/studioArt/studioArt.js` `FORGE_FOLDER`, `isForgeRender`; `src/systems/textureReplacement.js` (an
   entry's `look`)
-- `test/systems/studioArt/forge_sprites.test.js` - the spec's table, one picture a frame at its canvas, the palette
+- `test/systems/studioArt/forge_sprites.test.js` - each spec's table, one picture a frame at its canvas, the palette
   snap on the forge's pictures only, grain 0, the reference kept out of the repo, and (ARENA2) the canvases against
-  TEXTURE.488
+  each spec's archive
 
 ## Open
 
-- Only TEXTURE.488 is forged. The other class archives (475-490, and the guard's 399) need their own gear and specs.
-- The overlap with Daggerfall's outlines averages 0.807 a record, pixels cut past the canvas counted. Idle and walk
-  are closest (0.80-0.87); attack 0.77-0.82; hurt 0.79-0.82; the bow 0.74-0.81. The bow is furthest.
+- Only the medium fighters (487, 488) are forged. The other class archives (475-486, 489, 490, and the guard's 399)
+  need their own gear and specs.
+- The man's overlap with Daggerfall's outlines averages 0.807 a record, pixels cut past the canvas counted. Idle and
+  walk are closest (0.80-0.87); attack 0.77-0.82; hurt 0.79-0.82; the bow 0.74-0.81. The bow is furthest.
+- The woman's averages 0.775: idle 0.78-0.83, hurt 0.77-0.82, attack 0.76-0.79, walk 0.74-0.78, the bow 0.70-0.78.
+  Her horns are thinner than Daggerfall's and rise straighter; Daggerfall's sweep wider apart.
 - Drawn, Daggerfall's archer holds the drawing arm straight out behind, past where the string could reach. The
   forge's fist holds the string where it is drawn to, and the draw is keyed, not fitted.
-- In 26 of the 80 frames some pixels fall past the canvas and are cut. Most are the hurt's raised axe, which
-  Daggerfall's own frames run to the canvas's top, and the helm in the walk's back view.
+- In 26 of the man's 80 frames some pixels fall past the canvas and are cut. Most are the hurt's raised axe, which
+  Daggerfall's own frames run to the canvas's top, and the helm in the walk's back view. In 45 of the woman's, most
+  are her horns at the canvas's top.
 - The arms are fitted as thick as Daggerfall's outline asks, past the naked body's own girth.
 - The keyed poses are typed by hand. `mocap.py` carries a captured walk, chop or sword cut onto the body, but no
   key is seeded from a capture yet.
