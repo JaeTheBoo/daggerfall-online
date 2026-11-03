@@ -1,0 +1,147 @@
+// WG2 TOWN PLANS: the laws that lay a town to its land. A ring rounds its plaza; a spine and a waterfront run long, a
+// waterfront along its nearest shore; no way in leaves off the shore. A wall rounds what is built and stays open at the
+// water; each gate stands on its road. A door more than a step off its ground has a stair. The kernel wears a town's
+// ways into the tile corners, never over water. Pins mutation-checked (tools/mutants/wg2.json, wg2towns.json).
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readBake, BAKE_DIR } from '../../../tools/wg2Bake.mjs';
+import { decodeBake } from '../../../src/world/gen2/bakeCodec.js';
+import { regionSampler } from '../../../src/world/gen2/regionSampler.js';
+import { generateBakedTown, typeOf, SETTLEMENT_KINDS, STYLES, wallHull, inHull, RAYS, RAY_STEP, WALL_MARGIN } from '../../../src/world/gen2/settle/settlementGen.js';
+import { TEST_SETTLEMENTS } from '../../../src/world/gen2/settle/testSettlements.js';
+import { drawnAt, groundOnPad, PAD_MARGIN_M, STAIR_M } from '../../../src/world/gen2/padLaw.js';
+import { TERRAIN_SIZE as P } from '../../../src/world/terrain/terrainSampler.js';
+import { paintTownWays, WAY_HALF_MIN } from '../../../src/world/road/townWays.js';
+
+const S = {}, BAKED = {};
+for (const id of ['hammerfell-test', 'blackmarsh-test']) {
+  const d = decodeBake(readBake(`${BAKE_DIR}/${id}.wg2.gz`));
+  S[id] = regionSampler(d, { bare: true });
+  BAKED[id] = regionSampler(d);
+}
+const made = new Map();
+/** A prototype town made again on its region's ground, that ground with its pads laid, and its frame: metres east and
+ *  north of its centre. */
+const shipped = (spec) => {
+  if (!made.has(spec.id)) made.set(spec.id, generateBakedTown(S[spec.region], spec));
+  const t = made.get(spec.id), s = S[spec.region], cx = t.centre.x, cy = t.centre.y, pads = t.terrainOps.filter((o) => o.kind === 'pad');
+  const h = (x, y) => { let z = s.heightAt(x, y); for (const p of pads) z = groundOnPad(p, x, y, z); return z; };
+  return { t, s, h, L: (p) => [(p[0] - cx) * P, (p[1] - cy) * P], Wd: (p) => [cx + p[0] / P, cy + p[1] / P] };
+};
+const named = (n) => shipped(TEST_SETTLEMENTS.find((q) => q.name === n));
+/** How long a shape runs against how wide: the root of its second moments' ratio. */
+function elongation(pts) {
+  let xx = 0, yy = 0, xy = 0;
+  for (const [x, y] of pts) { xx += x * x; yy += y * y; xy += x * y; }
+  const h = (xx + yy) / 2, r = Math.sqrt(h * h - (xx * yy - xy * xy));
+  const major = Math.abs(xy) > 1e-9 ? [h + r - yy, xy] : xx >= yy ? [1, 0] : [0, 1], n = Math.sqrt(major[0] ** 2 + major[1] ** 2);
+  return { ratio: Math.sqrt((h + r) / (h - r)), major: [major[0] / n, major[1] / n] };
+}
+const segDist = (p, a, b) => {
+  const ex = b[0] - a[0], ey = b[1] - a[1], l = ex * ex + ey * ey;
+  const t = l ? Math.max(0, Math.min(1, ((p[0] - a[0]) * ex + (p[1] - a[1]) * ey) / l)) : 0;
+  return Math.hypot(p[0] - a[0] - t * ex, p[1] - a[1] - t * ey);
+};
+
+test('WG2 TOWN BAKE: the bake ships each town\'s ways and features as the generator makes them, so the laws below hold of what ships', () => {
+  const plain = (v) => JSON.parse(JSON.stringify(v));
+  for (const spec of TEST_SETTLEMENTS) {
+    const { t } = shipped(spec), ship = BAKED[spec.region].towns.find((q) => q.id === spec.id);
+    assert.deepEqual(plain(ship.features), plain(t.features), `${t.name}: its features`);
+    assert.deepEqual(plain(ship.roads), plain(t.roads), `${t.name}: its ways`);
+    assert.deepEqual(plain([ship.footprint, ship.entrances]), plain([t.footprint, t.entrances]), `${t.name}: its shape`);
+  }
+});
+
+test('WG2 PLAN: every type names a ring, a spine or a waterfront; a spine and a waterfront run long and a ring does not; a waterfront runs along its nearest shore; no way in leaves by a ray the water stopped (mutants: the ellipse, the shore\'s axis, the shore skip)', () => {
+  for (const k of SETTLEMENT_KINDS) assert.ok(['ring', 'spine', 'waterfront'].includes(k.plan), `${k.key}: ${k.plan}`);
+  const plans = new Set();
+  for (const spec of TEST_SETTLEMENTS) {
+    const { t, s, L, Wd } = shipped(spec), plan = typeOf(t.type).plan, { ratio, major } = elongation(t.footprint.map(L));
+    plans.add(plan);
+    if (plan === 'ring') assert.ok(ratio < 1.3, `${t.name}, a ring: ${ratio.toFixed(2)} long to wide`);
+    else assert.ok(ratio > 1.4, `${t.name}, a ${plan}: ${ratio.toFixed(2)} long to wide`);
+    if (plan === 'waterfront') {
+      let near = Infinity, bk = -1;
+      for (let k = 0; k < 48; k++) for (let m = RAY_STEP; m <= t.radius && m < near; m += RAY_STEP) if (s.waterAt(...Wd([RAYS[k][0] * m, RAYS[k][1] * m]))) { near = m; bk = k; }
+      assert.ok(bk >= 0, `${t.name} has a shore`);
+      assert.ok(Math.abs(RAYS[bk][0] * major[0] + RAYS[bk][1] * major[1]) < 0.3, `${t.name} runs along its shore`);
+    }
+    if (STYLES.find((y) => y.key === t.style)?.raised) continue;   // a boardwalk's ways in go on over the water
+    for (const e of t.entrances) {
+      const o = L([e.at[0], e.at[1]]);
+      assert.ok(!s.waterAt(...Wd([o[0] + e.dir[0] * RAY_STEP, o[1] + e.dir[1] * RAY_STEP])), `${t.name}: a way in off its shore`);
+    }
+  }
+  assert.deepEqual([...plans].sort(), ['ring', 'spine', 'waterfront'], 'the prototypes hold every plan');
+});
+
+test('WG2 WALL: the hull grows each point its margin round, in turn round it, and holds what it grew from; a ringed town\'s wall rounds every building it built; a waterfront\'s is open runs, none on the water; each gate stands on its road (mutants: the margin, the turn, the open run, the gate\'s street)', () => {
+  const one = wallHull([[0, 0]], 8);
+  assert.equal(one.length, 8);
+  for (const [x, y] of one) assert.ok(Math.abs(Math.hypot(x, y) - 8) < 1e-9, 'each point its margin out');
+  let area = 0;
+  for (let i = 0; i < one.length; i++) { const a = one[i], b = one[(i + 1) % one.length]; area += a[0] * b[1] - b[0] * a[1]; }
+  assert.ok(area > 0, 'in turn round it, counter-clockwise');
+  assert.ok(inHull(one, 0, 0) && inHull(one, 7, 0) && !inHull(one, 9, 0) && !inHull(one, 0, -9));
+  const box = wallHull([[0, 0], [40, 0], [40, 30], [0, 30]], WALL_MARGIN);
+  assert.ok([[0, 0], [40, 30], [20, 15], [-7, 15], [47, 15]].every(([x, y]) => inHull(box, x, y)) && !inHull(box, 20, -9) && !inHull(box, 49, 15));
+
+  const hold = named('Sentry Hold'), walls = hold.t.features.filter((f) => f.kind === 'wall');
+  assert.equal(walls.length, 1);
+  assert.notEqual(walls[0].closed, false, 'a ring, whole');
+  const ring = walls[0].pts.map(hold.L);
+  const within = ([x, y]) => { let c = false; for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) if ((ring[i][1] > y) !== (ring[j][1] > y) && x < ((ring[j][0] - ring[i][0]) * (y - ring[i][1])) / (ring[j][1] - ring[i][1]) + ring[i][0]) c = !c; return c; };
+  for (const b of hold.t.buildings) {
+    const c = hold.L([b.at.x, b.at.y]), n = b.at.dir, [w, d] = b.footprint;
+    for (const [a, e] of [[1, 1], [1, -1], [-1, -1], [-1, 1]]) assert.ok(within([c[0] - n[1] * a * w / 2 + n[0] * e * d / 2, c[1] + n[0] * a * w / 2 + n[1] * e * d / 2]), `${b.genKey} within the wall`);
+  }
+  const reed = named('Reedford'), runs = reed.t.features.filter((f) => f.kind === 'wall');
+  assert.ok(runs.length >= 1 && runs.every((f) => f.closed === false), 'open at its waterfront');
+  for (const f of runs) for (const p of f.pts) assert.ok(!reed.s.waterAt(...p), 'no piece on the water');
+  for (const tw of [hold, reed]) {
+    const gates = tw.t.features.filter((f) => f.kind === 'gate'), roads = tw.t.roads.map((r) => r.pts.map(tw.L));
+    assert.ok(gates.length >= 2, `${tw.t.name}: its gates`);
+    for (const g of gates) {
+      const p = tw.L(g.at);
+      assert.ok(roads.some((r) => r.some((q, i) => i > 0 && segDist(p, r[i - 1], q) < 0.01)), `${tw.t.name}: a gate on its road`);
+    }
+  }
+});
+
+test('WG2 STAIRS: every door whose drawn ground where its stair lands, or at its sill\'s foot, is more than a step off has a stair, and no other door does; each stair\'s foot meets the ground it lands on within a step (mutants: the landing\'s reach, the sill\'s foot, the step)', () => {
+  let need = 0;
+  for (const spec of TEST_SETTLEMENTS) {
+    const { t, h } = shipped(spec), stairs = new Set(t.features.filter((f) => f.kind === 'stairs').map((f) => `${f.at[0]},${f.at[1]}`));
+    for (const b of t.buildings) {
+      const d = b.doors[0];
+      if (!d || b.ground.kind === 'stilts') continue;
+      const at = (m) => drawnAt(h, d.x + (d.dir[0] * m) / P, d.y + (d.dir[1] * m) / P);
+      const off = Math.max(Math.abs(d.z - at(PAD_MARGIN_M + STAIR_M.tread)), Math.abs(d.z - at(STAIR_M.tread)));
+      const has = stairs.has(`${d.x},${d.y}`);
+      if (off > STAIR_M.rise) need++;
+      assert.equal(has, off > STAIR_M.rise, `${t.name} ${b.genKey}: ${off.toFixed(2)} m off its ground, ${has ? 'a' : 'no'} stair`);
+      const f = has && t.features.find((q) => q.kind === 'stairs' && q.at[0] === d.x && q.at[1] === d.y);
+      if (!f) continue;
+      const foot = d.z - f.rise, steps = Math.ceil(Math.abs(f.rise) / STAIR_M.rise);
+      const miss = Math.min(Math.abs(foot - at(PAD_MARGIN_M + steps * STAIR_M.tread)), Math.abs(foot - at(STAIR_M.tread)));
+      assert.ok(miss < STAIR_M.rise, `${t.name} ${b.genKey}: its stair's foot ${miss.toFixed(2)} m off the ground it lands on`);
+    }
+  }
+  assert.ok(need > 40, `${need} doors climb to their ground`);
+});
+
+test('WG2 WAYS: a town\'s ways are worn into the tile corners - a street and a lane to dirt at least their least half width out, a square in stone, a field ploughed - water keeps its corners, and a tile two of whose corners a way wore is a path, a field\'s no path (mutants: the least width, the water, the square, the path\'s count, the field\'s path)', () => {
+  const D = 129, td = new Uint8Array(D * D).fill(2), paths = new Uint8Array(128 * 128), at = (x, y) => td[x + y * D], path = (x, y) => paths[y * 128 + x];
+  td[60 + 10 * D] = 0;
+  assert.ok(WAY_HALF_MIN.street > WAY_HALF_MIN.lane && WAY_HALF_MIN.lane > 0.5);
+  const laid = paintTownWays(td, { streets: [[10.3, 10.3, 100.3, 10.3, 0.1]], lanes: [[20.5, 30.5, 20.5, 60.5, 0.1]], squares: [[64, 90, 5]], fields: [[30, 70, 50, 70, 50, 80, 30, 80]] }, paths);
+  assert.ok(laid > 200);
+  assert.deepEqual([at(50, 10), at(50, 11), at(50, 9), at(50, 12)], [1, 1, 2, 2], 'a street worn its least half width either side');
+  assert.equal(at(60, 10), 0, 'water keeps its corner');
+  assert.deepEqual([at(20, 45), at(21, 45), at(19, 45), at(22, 45)], [1, 1, 2, 2], 'a lane its own');
+  assert.deepEqual([at(64, 90), at(64, 95), at(69, 90), at(64, 96)], [3, 3, 3, 2], 'a square in stone');
+  assert.deepEqual([at(40, 75), at(30, 70), at(29, 75), at(51, 75)], [1, 1, 2, 2], 'a field ploughed');
+  assert.deepEqual([path(50, 10), path(50, 9), path(9, 9), path(50, 8)], [1, 1, 0, 0], 'a path where two corners were worn, not one');
+  assert.equal(path(40, 75), 0, 'a field is no path');
+});

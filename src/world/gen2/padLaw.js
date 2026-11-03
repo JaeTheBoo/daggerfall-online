@@ -6,6 +6,8 @@
 import { TERRAIN_SIZE, HEIGHTMAP_DIMENSION } from '../terrain/terrainSampler.js';
 
 export const PAD_MARGIN_M = 0.5;
+/** A stair's step: its rise and its tread, metres - the town's stairs' and their models' (settle2/settle2Features.js). */
+export const STAIR_M = Object.freeze({ rise: 0.3, tread: 0.32 });
 export const PAD_FALLOFF_M = 1;
 
 /** @typedef {{ at: number[], dir: number[], size: number[], level: number }} Pad at: world pixels; dir: its door's facing; size: metres */

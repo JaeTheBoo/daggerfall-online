@@ -10,7 +10,7 @@ import { theatreAt } from '../worldWide/worldGrid.js';
 import { isNamedBuildingType } from '../buildingNames.js';
 import { locationKeyOf } from '../locationKey.js';
 import { settle2BlockName, settle2LocationIndex, settle2Base, settle2Towns, WORLD_HEIGHT } from './settle2Towns.js';
-import { settle2TownRecords } from './settle2Blocks.js';
+import { settle2TownRecords, settle2TownGround } from './settle2Blocks.js';
 
 /** A settlement type's location type: a walled or a market town a hamlet, the rest villages. */
 const TOWN_TYPES = Object.freeze({ town: LOCATION_TYPES.TownHamlet, fortifiedTown: LOCATION_TYPES.TownHamlet, riverTown: LOCATION_TYPES.TownHamlet, port: LOCATION_TYPES.TownHamlet });
@@ -19,7 +19,8 @@ export const settle2LocationType = (town) => TOWN_TYPES[town.type] ?? LOCATION_T
 /**
  * A TOWN'S LOCATION on its pixel: `base` the template it takes the fields a town carries from (world/tamrielCapitals.js
  * capitalBase's), `where` its region and climate (the pixel's province's, else theatreAt's region and the template's).
- * `settle2.ground` is the terrain's flatten: `own` - no blend, the plane at `avg` (a sample, settle2Base / WORLD_HEIGHT).
+ * `settle2.ground` is the terrain's flatten: `own` - no blend, the plane at `avg` (a sample, settle2Base / WORLD_HEIGHT) -
+ * and its `ways` the terrain wears into the land; `settle2.rect` the tiles its ground holds (terrainTiles.js setLocationTiles).
  * @param {{ town: any, region: any, px: number, py: number }} at @param {any} base
  * @param {{ regionIndex?: number, regionName?: string, politic?: number, climate?: any }} [where]
  */
@@ -29,7 +30,7 @@ export function synthesizeSettle2Location(at, base, where = {}) {
   const buildings = settle2TownRecords(at).filter((r) => isNamedBuildingType(r.type))
     .map((r) => ({ nameSeed: r.nameSeed, serviceTimeLimit: 0, unknown: 0, unknown2: 0, unknown3: 0, unknown4: 0, factionId: r.factionId, sector: r.slot[1] * 8 + r.slot[0], locationId: mapId, buildingType: r.type, quality: r.quality }));
   const regionIndex = where.regionIndex ?? regionOfTheatre(theatreAt(px, py));
-  const plane = settle2Base(town);
+  const plane = settle2Base(town), own = settle2TownGround(at);
   return {
     ...base,
     name: town.name, regionIndex, regionName: where.regionName ?? REGION_NAMES[regionIndex] ?? '', politic: where.politic ?? 128 + regionIndex,
@@ -42,7 +43,7 @@ export function synthesizeSettle2Location(at, base, where = {}) {
       exteriorData: { ...base.exterior?.exteriorData, width: 8, height: 8, blockNames, blockIndex: null, blockNumber: null, blockCharacter: null, locationId: mapId, mapId, portTownAndUnknown: 0, buildingCount: buildings.length },
       ...(base.exterior?.recordElement ? { recordElement: { ...base.exterior.recordElement, header: { ...base.exterior.recordElement.header, locationId: mapId } } } : {}),
     },
-    settle2: Object.freeze({ id: town.id, ordinal: town.ordinal, print: at.region?.print ?? '', px, py, base: plane, ground: Object.freeze({ own: true, avg: plane / WORLD_HEIGHT }) }),
+    settle2: Object.freeze({ id: town.id, ordinal: town.ordinal, print: at.region?.print ?? '', px, py, base: plane, rect: own.rect, ground: Object.freeze({ own: true, avg: plane / WORLD_HEIGHT, ways: own.ways }) }),
   };
 }
 

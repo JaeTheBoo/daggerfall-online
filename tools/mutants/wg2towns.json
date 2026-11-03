@@ -146,8 +146,8 @@
   {
     "name": "WG2TOWNS-location-own",
     "file": "src/world/settle2/settle2Location.js",
-    "old": "    settle2: Object.freeze({ id: town.id, ordinal: town.ordinal, print: at.region?.print ?? '', px, py, base: plane, ground: Object.freeze({ own: true, avg: plane / WORLD_HEIGHT }) }),",
-    "new": "    settle2: Object.freeze({ id: town.id, ordinal: town.ordinal, print: at.region?.print ?? '', px, py, base: plane, ground: Object.freeze({ own: false, avg: plane / WORLD_HEIGHT }) }),",
+    "old": "    settle2: Object.freeze({ id: town.id, ordinal: town.ordinal, print: at.region?.print ?? '', px, py, base: plane, rect: own.rect, ground: Object.freeze({ own: true, avg: plane / WORLD_HEIGHT, ways: own.ways }) }),",
+    "new": "    settle2: Object.freeze({ id: town.id, ordinal: town.ordinal, print: at.region?.print ?? '', px, py, base: plane, rect: own.rect, ground: Object.freeze({ own: false, avg: plane / WORLD_HEIGHT, ways: own.ways }) }),",
     "tests": [
       "test/world/settle2/wg2towns.test.js"
     ]
@@ -254,8 +254,8 @@
   {
     "name": "WG2TOWNS-marker-height",
     "file": "src/world/settle2/settle2Blocks.js",
-    "old": "  const markers = ways.map(([p, d, m0]) => clearSpot(at, p, d, m0)).filter(Boolean).map(([x, y]) => [...L(x, y), ground(x, y)]);",
-    "new": "  const markers = ways.map(([p, d, m0]) => clearSpot(at, p, d, m0)).filter(Boolean).map(([x, y]) => [...L(x, y), 0]);",
+    "old": "  const markers = arrivals.map(([p, d, m0]) => clearSpot(at, p, d, m0)).filter(Boolean).map(([x, y]) => [...L(x, y), ground(x, y)]);",
+    "new": "  const markers = arrivals.map(([p, d, m0]) => clearSpot(at, p, d, m0)).filter(Boolean).map(([x, y]) => [...L(x, y), 0]);",
     "tests": [
       "test/world/settle2/wg2towns.test.js"
     ]
@@ -317,8 +317,8 @@
   {
     "name": "WG2TOWNS-tread",
     "file": "src/world/settle2/settle2Features.js",
-    "old": "export const FEATURE_M = Object.freeze({ wall: 1.2, opening: 4.5, tower: 3, tread: 0.32, rise: 0.3, stair: 1.6, foot: 1, clear: 4.2 });",
-    "new": "export const FEATURE_M = Object.freeze({ wall: 1.2, opening: 4.5, tower: 3, tread: 0.32, rise: 0.6, stair: 1.6, foot: 1, clear: 4.2 });",
+    "old": "export const FEATURE_M = Object.freeze({ wall: 1.2, opening: 4.5, tower: 3, tread: STAIR_M.tread, rise: STAIR_M.rise, stair: 1.6, foot: 1, clear: 4.2 });",
+    "new": "export const FEATURE_M = Object.freeze({ wall: 1.2, opening: 4.5, tower: 3, tread: STAIR_M.tread, rise: STAIR_M.rise * 2, stair: 1.6, foot: 1, clear: 4.2 });",
     "tests": [
       "test/world/settle2/wg2towns_features.test.js"
     ]
@@ -369,11 +369,12 @@
     ]
   },
   {
-    "name": "WG2TOWNS-crop-record",
+    "name": "WG2TOWNS-no-stamp",
     "file": "src/world/settle2/settle2Blocks.js",
-    "old": "const STONE = 3, DIRT = 1, CROPS = 54;",
-    "new": "const STONE = 3, DIRT = 1, CROPS = 2;",
+    "old": "  const tile = () => CAPITAL_NO_GROUND;",
+    "new": "  const tile = () => 1;",
     "tests": [
+      "test/world/settle2/wg2towns.test.js",
       "test/world/settle2/wg2towns_features.test.js"
     ]
   },
@@ -437,6 +438,70 @@
     "old": "  const n = [f.dir[0], -f.dir[1]], t = [-n[1], n[0]], C = CAPITAL_CLOSED_BYTE, band = AUTO * Math.SQRT1_2, r = (c, hw, hd) => ({ c, n, t, hw, hd, byte: C });",
     "new": "  const n = [f.dir[0], -f.dir[1]], t = [-n[1], n[0]], C = CAPITAL_CLOSED_BYTE, band = AUTO / 2, r = (c, hw, hd) => ({ c, n, t, hw, hd, byte: C });",
     "tests": [
+      "test/world/settle2/wg2towns_features.test.js"
+    ]
+  },
+  {
+    "name": "WG2TOWNS-ways-least",
+    "file": "src/world/road/townWays.js",
+    "old": "      const reach = half > least ? half : least;",
+    "new": "      const reach = half;",
+    "tests": [
+      "test/world/gen2/wg2_townplans.test.js"
+    ]
+  },
+  {
+    "name": "WG2TOWNS-ways-water",
+    "file": "src/world/road/townWays.js",
+    "old": "    if (tileData[i] === WATER) return;",
+    "new": "    if (tileData[i] === -1) return;",
+    "tests": [
+      "test/world/gen2/wg2_townplans.test.js"
+    ]
+  },
+  {
+    "name": "WG2TOWNS-ways-square",
+    "file": "src/world/road/townWays.js",
+    "old": "        if (dx * dx + dy * dy <= radius * radius) lay(x, y, STONE, true);",
+    "new": "        if (dx * dx + dy * dy <= radius * radius) lay(x, y, DIRT, true);",
+    "tests": [
+      "test/world/gen2/wg2_townplans.test.js"
+    ]
+  },
+  {
+    "name": "WG2TOWNS-ways-path-count",
+    "file": "src/world/road/townWays.js",
+    "old": "        if (worn[i] + worn[i + 1] + worn[i + tdDim] + worn[i + tdDim + 1] >= 2) paths[y * last + x] = 1;",
+    "new": "        if (worn[i] + worn[i + 1] + worn[i + tdDim] + worn[i + tdDim + 1] >= 3) paths[y * last + x] = 1;",
+    "tests": [
+      "test/world/gen2/wg2_townplans.test.js"
+    ]
+  },
+  {
+    "name": "WG2TOWNS-ways-field-path",
+    "file": "src/world/road/townWays.js",
+    "old": "        if (inQuad(quad, x, y)) lay(x, y, DIRT, false);",
+    "new": "        if (inQuad(quad, x, y)) lay(x, y, DIRT, true);",
+    "tests": [
+      "test/world/gen2/wg2_townplans.test.js"
+    ]
+  },
+  {
+    "name": "WG2TOWNS-own-rect",
+    "file": "src/world/terrain/terrainTiles.js",
+    "old": "  if (dfLocation.settle2?.rect) return { ...dfLocation.settle2.rect };",
+    "new": "  if (false) return {};",
+    "tests": [
+      "test/world/settle2/wg2towns.test.js"
+    ]
+  },
+  {
+    "name": "WG2TOWNS-ways-worn",
+    "file": "src/world/terrain/terrainGen.js",
+    "old": "if (hasLocation && flattenAt?.own && flattenAt.ways) paintTownWays(",
+    "new": "if (false && hasLocation && flattenAt?.own && flattenAt.ways) paintTownWays(",
+    "tests": [
+      "test/world/settle2/wg2towns.test.js",
       "test/world/settle2/wg2towns_features.test.js"
     ]
   }

@@ -140,7 +140,7 @@ test('VOYAGER2 the verge measures the curve past the Bay: a bend\'s apex is on t
   assert.equal(roadRoom(own, 200, 100, 64 * tile, 64 * tile, 200), 0, 'the Bay: on his arms\' corner');
 });
 
-test('VOYAGER2 paintCurvedPaths answers the tiles it paved and paves a road\'s location rect\'s padding as Basic Roads does (mutant: the rect\'s paving)', () => {
+test('VOYAGER2 paintCurvedPaths answers the tiles it paved and paves a road\'s location rect\'s padding as Basic Roads does, but never a town\'s that wears its own ways (mutants: the rect\'s paving, the own rect)', () => {
   const td = new Uint8Array(129 * 129).fill(2), tm = new Uint8Array(T * T);
   const rect = { xMin: 40, xMax: 88, yMin: 40, yMax: 88 };
   for (let y = 50; y < 78; y++) for (let x = 50; x < 78; x++) tm[y * T + x] = 7;   // the location's own tiles
@@ -148,6 +148,9 @@ test('VOYAGER2 paintCurvedPaths answers the tiles it paved and paves a road\'s l
   assert.equal(tm[45 * T + 45], 46, 'the padding paved');
   assert.equal(tm[60 * T + 60], 7, 'the location\'s own tile never');
   assert.equal(n, tm.filter((t) => t === 46 || t === 46 + 64 || t === 46 + 64 + 128).length);
+  const own = new Uint8Array(T * T);
+  paintCurvedPaths(new Uint8Array(129 * 129).fill(2), own, { px: 0, py: 0, road: DIR.W | DIR.E, track: 0, byteAt: () => 0, rect: { ...rect, own: true } });
+  assert.equal(own[45 * T + 45], 0, 'a town of its own ways: its padding is the land\'s');
 });
 
 /** A WoodsFile's reads over a flat buffer (test/tesa4_roads.test.js FlatWoods). */

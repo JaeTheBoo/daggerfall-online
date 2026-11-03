@@ -24,7 +24,6 @@ import { atan2Exact } from '../gen2/exact.js';   // a gameplay field's angle: th
 
 const SALT = 0x5e72, B = BLOCK_M, PX = TERRAIN_SIZE, TILE = B / 16, AUTO = B / 64;
 /** Ground records: Daggerfall's stone, dirt and its farms' furrowed crop ground (the climate's own set). */
-const STONE = 3, DIRT = 1, CROPS = 54;
 /** Each style's look: [wall set (settle2Shell.js SHELL_WALLS), roof (0 flat, 1 gable), roof picture]. */
 const STYLE_LOOK = Object.freeze({
   redguard: [0, 0, 2], khajiit: [0, 0, 2], dunmer: [0, 0, 1], nord: [0, 1, 3], breton: [1, 1, 3], imperial: [0, 1, 2],
@@ -100,23 +99,27 @@ function townPlan(at) {
     const c = L(b.at.x, b.at.y), n = [b.at.dir[0], -b.at.dir[1]];
     return { c, n, t: [-n[1], n[0]], hw: b.footprint[0] / 2, hd: b.footprint[1] / 2, byte: automapByteOf(records[i].type) };
   });
-  const segs = [];
+  // its ways on the pixel's tiles (road/townWays.js): a street, a lane, the plaza and a field, worn by the terrain
+  const T = (x, y) => L(x, y).map((m) => m / TILE), ways = { streets: [], lanes: [], squares: [], fields: [] };
   for (const r of town.roads) {
-    const rec = raised || r.kind === 'lane' ? DIRT : STONE, half = r.width / 2 + TILE / 4;
-    for (let i = 0; i + 1 < r.pts.length; i++) segs.push({ a: L(r.pts[i][0], r.pts[i][1]), b: L(r.pts[i + 1][0], r.pts[i + 1][1]), half, rec });
+    if (r.kind === 'boardwalk') continue;   // a deck over the water, never its ground
+    const list = raised || r.kind === 'lane' ? ways.lanes : ways.streets, half = r.width / 2 / TILE;
+    for (let i = 0; i + 1 < r.pts.length; i++) list.push([...T(r.pts[i][0], r.pts[i][1]), ...T(r.pts[i + 1][0], r.pts[i + 1][1]), half]);
   }
+  ways.squares.push([...T(town.plaza.x, town.plaza.y), town.plaza.r / TILE]);
   // its start markers: on its plaza and in from each way in, each the first spot on the way clear of every building (a
   // stilt house's deck with it) and of the water, at the region's ground over the plane - an arrival's floor its own
   const base = settle2Base(town), ground = (x, y) => sceneOf(at.region.heightAt(x, y)) - base;
-  const ways = [[[town.plaza.x, town.plaza.y], [1, 0], town.plaza.r / 3], ...town.entrances.map((e) => [e.at, [-e.dir[0], -e.dir[1]], 6])];
-  const markers = ways.map(([p, d, m0]) => clearSpot(at, p, d, m0)).filter(Boolean).map(([x, y]) => [...L(x, y), ground(x, y)]);
+  const arrivals = [[[town.plaza.x, town.plaza.y], [1, 0], town.plaza.r / 3], ...town.entrances.map((e) => [e.at, [-e.dir[0], -e.dir[1]], 6])];
+  const markers = arrivals.map(([p, d, m0]) => clearSpot(at, p, d, m0)).filter(Boolean).map(([x, y]) => [...L(x, y), ground(x, y)]);
   // its features (settle2Features.js) - each a misc model at its anchor - its fields' crop ground, and the walkers kept off
   // a terrace's edge (but at its stair) and off the well and the stalls
   const feats = settle2Features(town, (x, y) => at.region.heightAt(x, y), (x, y) => at.region.waterAt(x, y));
   const features = feats.placed.map((f) => ({ ...f, c: L(f.at[0], f.at[1]), h: sceneOf(f.z) - base }));
-  const fields = feats.fields.map(([x0, y0, x1, y1]) => [...L(x0, y1), ...L(x1, y0)]);
+  for (const q of feats.fields) ways.fields.push([0, 2, 4, 6].flatMap((k) => T(q[k], q[k + 1])));
   for (const f of features) rects.push(...closedAt(f, town.buildings.find((b) => b.at.x === f.at[0] && b.at.y === f.at[1])));
-  plan = { records, rects, segs, markers, features, fields, outline: town.footprint.map(([x, y]) => L(x, y)), plaza: { c: L(town.plaza.x, town.plaza.y), r: town.plaza.r }, raised };
+  const outline = town.footprint.map(([x, y]) => L(x, y));
+  plan = { records, rects, ways, rect: waysRect(ways, outline), markers, features, outline, raised };
   _plans.set(at.town, plan);
   return plan;
 }
@@ -146,13 +149,20 @@ function closedAt(f, b) {
   return [r(off(f.c, n, -hd), hw + band, band), r(off(f.c, t, hw), band, hd), r(off(f.c, t, -hw), band, hd),
     r(off(off(f.c, n, hd), t, (hw + g) / 2), (hw - g) / 2, band), r(off(off(f.c, n, hd), t, -(hw + g) / 2), (hw - g) / 2, band)];
 }
-const segD2 = (s, x, z) => {
-  const vx = s.b[0] - s.a[0], vz = s.b[1] - s.a[1], l = vx * vx + vz * vz;
-  let t = l > 0 ? ((x - s.a[0]) * vx + (z - s.a[1]) * vz) / l : 0;
-  t = t < 0 ? 0 : t > 1 ? 1 : t;
-  const dx = x - s.a[0] - vx * t, dz = z - s.a[1] - vz * t;
-  return dx * dx + dz * dz;
-};
+/** The tiles a town's ground holds (its outline, its ways and its fields, two tiles round) - the trees' clearing and the
+ *  rect the roads stop at; `own`, a town that lays its ways itself. Its outline is in metres, its ways in tiles. */
+function waysRect(ways, outline) {
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  const take = (x, y, r = 0) => { x0 = Math.min(x0, x - r); x1 = Math.max(x1, x + r); y0 = Math.min(y0, y - r); y1 = Math.max(y1, y + r); };
+  for (const [x, y] of outline) take(x / TILE, y / TILE);
+  for (const s of [...ways.streets, ...ways.lanes]) { take(s[0], s[1], s[4]); take(s[2], s[3], s[4]); }
+  for (const [x, y, r] of ways.squares) take(x, y, r);
+  for (const q of ways.fields) for (let k = 0; k < 8; k += 2) take(q[k], q[k + 1]);
+  const clamp = (v) => Math.max(0, Math.min(127, v));
+  return { xMin: clamp(Math.floor(x0) - 2), xMax: clamp(Math.ceil(x1) + 2), yMin: clamp(Math.floor(y0) - 2), yMax: clamp(Math.ceil(y1) + 2), own: true };
+}
+/** A town's ground for the terrain: its ways (road/townWays.js) and the rect it holds. @param {{ town: any, region: any, px: number, py: number }} at */
+export const settle2TownGround = (at) => { const plan = townPlan(at); return { ways: plan.ways, rect: plan.rect }; };
 /** Which of a row of `n` cells (side `side`, the first's middle at x0 + side / 2) at height z lie inside a polygon: its
  *  edges' crossings of the row, even-odd. */
 function rowInside(poly, z, x0, side, n, out, at) {
@@ -189,18 +199,11 @@ function miscAt(f, ox, oz) {
  */
 export function settle2BlockJson(at, bx, by) {
   const plan = townPlan(at), ox = bx * B, oz = by * B, x0 = ox - 40, x1 = ox + B + 40, z0 = oz - 40, z1 = oz + B + 40;
-  const segs = plan.segs.filter((s) => Math.max(s.a[0], s.b[0]) + s.half > x0 && Math.min(s.a[0], s.b[0]) - s.half < x1 && Math.max(s.a[1], s.b[1]) + s.half > z0 && Math.min(s.a[1], s.b[1]) - s.half < z1);
   const rects = plan.rects.filter((r) => r.c[0] > x0 && r.c[0] < x1 && r.c[1] > z0 && r.c[1] < z1);
-  // the ground a tile (by its middle; rows from the south) and the outline an automap cell, worked a row at a time
-  const tiles = new Uint8Array(256).fill(CAPITAL_NO_GROUND), inside = new Uint8Array(64 * 64), pr2 = plan.plaza.r * plan.plaza.r;
-  for (let tz = 0; tz < 16; tz++) for (let tx = 0; tx < 16; tx++) {
-    const X = ox + (tx + 0.5) * TILE, Z = oz + (tz + 0.5) * TILE, px = X - plan.plaza.c[0], pz = Z - plan.plaza.c[1];
-    if (px * px + pz * pz <= pr2) { tiles[tz * 16 + tx] = plan.raised ? DIRT : STONE; continue; }
-    for (const s of segs) if (segD2(s, X, Z) <= s.half * s.half) { tiles[tz * 16 + tx] = s.rec; break; }
-    if (tiles[tz * 16 + tx] === CAPITAL_NO_GROUND && plan.fields.some(([x0, z0, x1, z1]) => X >= x0 && X < x1 && Z >= z0 && Z < z1)) tiles[tz * 16 + tx] = CROPS;
-  }
+  // no ground of its own: its ways are worn into the land's (townWays.js) - the outline an automap cell, a row at a time
+  const inside = new Uint8Array(64 * 64);
   for (let az = 0; az < 64; az++) rowInside(plan.outline, oz + (az + 0.5) * AUTO, ox, AUTO, 64, inside, az * 64);
-  const tile = (x, z) => tiles[Math.floor(z / TILE) * 16 + Math.floor(x / TILE)];
+  const tile = () => CAPITAL_NO_GROUND;
   const closed = (x, z) => !inside[Math.floor(z / AUTO) * 64 + Math.floor(x / AUTO)];
   const flats = plan.markers.filter(([x, z]) => x >= ox && x < ox + B && z >= oz && z < oz + B).map(([x, z, h]) => startMarkerAt(x - ox, z - oz, h));
   const models = plan.features.filter(({ c }) => c[0] >= ox && c[0] < ox + B && c[1] >= oz && c[1] < oz + B).map((f) => miscAt(f, ox, oz));

@@ -19,6 +19,7 @@ import * as Bk from '../../../src/world/settle2/settle2Blocks.js';
 import { isShellId, shellShapeOf } from '../../../src/world/settle2/settle2Shell.js';
 import { featureShapeOf, featureModel, isSettle2ModelId, settle2Features, FEATURE_M, wallId, gateId, retainingId, stairsId, propId, deckId } from '../../../src/world/settle2/settle2Features.js';
 import { createSettle2Places, SETTLE2_SOURCE } from '../../../src/scenes/settle2Host.js';
+import { WALL_PIECE } from '../../../src/world/gen2/settle/settlementGen.js';
 
 const bakes = ['hammerfell-test', 'blackmarsh-test'].map((id) => readBake(`${BAKE_DIR}/${id}.wg2.gz`)), fit = decodeBake(bakes[0]).header.fit;
 gen2Install(bakes, fit); W.installWorldDataReplacement(); Bk.installSettle2();
@@ -45,7 +46,8 @@ test('WG2-TOWNS FEATURES: every baked feature but a field stands as one model of
   for (const at of TOWNS) {
     const got = standing(at), base = T.settle2Base(at.town), count = (k) => got.filter((g) => g.shape.kind === k).length;
     for (const kind of ['well', 'stall', 'stairs', 'retaining', 'gate', 'dock', 'bridge', 'platform']) assert.equal(count(kind), at.town.features.filter((f) => f.kind === kind).length, `${at.town.id}: its ${kind}s`);
-    if (at.town.features.some((f) => f.kind === 'wall')) assert.ok(count('wall') >= 40, `${at.town.id}: its wall's pieces`);
+    const walls = at.town.features.filter((f) => f.kind === 'wall'), segs = walls.reduce((m, f) => m + f.pts.length - (f.closed === false ? 1 : 0), 0);
+    if (walls.length) assert.ok(count('wall') >= segs - 2 * count('gate') && segs >= 12 && got.filter((g) => g.shape.kind === 'wall').every((g) => g.shape.len <= WALL_PIECE + 1), `${at.town.id}: its wall's pieces, each a short run that steps with the land`);
     else assert.equal(count('wall'), 0);
     for (const g of got) {
       assert.ok(!isShellId(g.id) && g.id < 2 ** 31, 'a feature, not a shell');
@@ -131,17 +133,27 @@ test('WG2-TOWNS DECKS AND STAIRS: a dock\'s and a bridge\'s deck stand at their 
   }
 });
 
-test('WG2-TOWNS FIELDS AND WALKERS: Tava Wells\' fields in its pixel read as Daggerfall\'s crop ground; a terrace\'s edge is shut to the walkers but at its stair, and so are the well and the stalls (mutants: the crop record, the ring\'s gap, a closed band)', () => {
-  const tava = T.settle2TownAt(1046, 452);
-  let crops = 0, inPixel = 0;
-  for (const f of tava.town.features.filter((x) => x.kind === 'field')) {
-    const [x, z] = local(tava, f.at);
-    if (x < 0 || z < 0 || x >= P || z >= P) continue;
-    inPixel++;
-    const bx = Math.floor(x / B), by = Math.floor(z / B), tile = served(T.settle2BlockName(tava.town.ordinal, bx, by)).rmbBlock.fldHeader.groundData.groundTiles[Math.floor((x - bx * B) / 6.4)][15 - Math.floor((z - by * B) / 6.4)];
-    if (tile.textureRecord === 54) crops++;
+test('WG2-TOWNS FIELDS AND WALKERS: Tava Wells\' fields lie in strips along the tracks out of its gates, clear of the town, and stamp no ground - the terrain ploughs them, wears its streets and lanes to dirt and lays its square in stone (road/townWays.js); a terrace\'s edge is shut to the walkers but at its stair, and so are the well and the stalls (mutants: a field off its way, the stamp kept, the ways unworn, the ring\'s gap, a closed band)', async () => {
+  const { paintTownWays } = await import('../../../src/world/road/townWays.js');
+  const tava = T.settle2TownAt(1046, 452), fields = tava.town.features.filter((x) => x.kind === 'field');
+  const tracks = tava.town.roads.filter((r) => r.from === 'approach');
+  assert.ok(fields.length >= 4 && tracks.length >= 1, `${fields.length} fields along ${tracks.length} tracks`);
+  for (const f of fields) {
+    assert.ok(tava.town.entrances.some((e) => e.dir[0] === f.dir[0] && e.dir[1] === f.dir[1]), 'its long side along a way out');
+    const [x, z] = local(tava, f.at), [cx, cz] = local(tava, [tava.town.plaza.x, tava.town.plaza.y]);
+    assert.ok(Math.sqrt((x - cx) * (x - cx) + (z - cz) * (z - cz)) > tava.town.radius, 'outside the town');
   }
-  assert.ok(inPixel > 10 && crops === inPixel, `crop ground under ${crops} of ${inPixel} fields`);
+  let stamped = 0;
+  for (let k = 0; k < 64; k++) for (const col of served(T.settle2BlockName(tava.town.ordinal, k % 8, Math.floor(k / 8))).rmbBlock.fldHeader.groundData.groundTiles) for (const tile of col) if ((tile.textureRecord & 0x3f) < 56) stamped++;
+  assert.equal(stamped, 0, 'no ground of its own stamped');
+  const { ways } = Bk.settle2TownGround(tava), corners = new Uint8Array(129 * 129).fill(2);
+  paintTownWays(corners, ways);
+  const at = (p) => { const [x, z] = local(tava, p); return corners[Math.round(x / 6.4) + Math.round(z / 6.4) * 129]; };
+  assert.equal(at([tava.town.plaza.x, tava.town.plaza.y]), 3, 'its square laid in stone');
+  const inPixel = fields.filter((f) => { const [x, z] = local(tava, f.at); return x >= 0 && z >= 0 && x < P && z < P; });
+  assert.ok(inPixel.length >= 2 && inPixel.every((f) => at(f.at) === 1), 'its fields in its pixel ploughed');
+  const lane = tava.town.roads.find((r) => r.kind === 'lane' && r.from !== 'approach');
+  if (lane) assert.equal(at(lane.pts[Math.floor(lane.pts.length / 2)]), 1, 'a lane worn to dirt');
   const auto = (at, p) => { const bx = Math.floor(p[0] / B), by = Math.floor(p[1] / B), a = served(T.settle2BlockName(at.town.ordinal, bx, by)).rmbBlock.fldHeader.autoMapData; return a[(63 - Math.floor((p[1] - by * B) / 1.6)) * 64 + Math.floor((p[0] - bx * B) / 1.6)]; };
   const hold = T.settle2TownAt(1095, 420);
   for (const f of hold.town.features.filter((x) => x.kind === 'retaining')) {

@@ -348,7 +348,8 @@ export function paintCurvedPaths(
   // - AUDIT BAY-LEFT F2: and TS9's half tiles at its angled edges, as Basic Roads' painter lays them on the Bay
   // (roadPainter.js paintPath): the diagonal's own edge by the ground, turned by RING_HALF, never over the sea nor over a
   // tile a road's curve paved here
-  if (road && rect) {
+  if (road && rect && !rect.own) {
+    // a town that lays its own ways (road/townWays.js) is never paved over
     for (let y = 0; y < D; y++) {
       for (let x = 0; x < D; x++) {
         const t = y * D + x,

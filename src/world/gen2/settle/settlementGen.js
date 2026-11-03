@@ -14,7 +14,7 @@ import { WATER_KIND } from '../hydrology.js';
 import { BUILDING_ROLES } from './buildingRecord.js';
 import { TERRAIN_SIZE as PIXEL_M } from '../../terrain/terrainSampler.js';   // a world pixel's metres
 import { worldPixelKey } from '../../worldWide/worldGrid.js';
-import { groundOnPad, padReach, drawnAt, DRAWN_NODES, PAD_MARGIN_M } from '../padLaw.js';
+import { groundOnPad, padReach, drawnAt, DRAWN_NODES, PAD_MARGIN_M, STAIR_M } from '../padLaw.js';
 
 export const STYLES = Object.freeze(STYLES_JSON.styles);
 export const SETTLEMENT_KINDS = Object.freeze(TYPES_JSON.types);
@@ -23,6 +23,29 @@ export const PREFAB_BUDGETS = Object.freeze(PREFABS_JSON.budgets);
 export const townStyleOf = (k) => STYLES.find((s) => s.key === k) ?? null;
 export const typeOf = (k) => SETTLEMENT_KINDS.find((t) => t.key === k) ?? null;
 
+/** How far a town's wall stands out from what it holds, and the length of each of its pieces, metres. */
+export const WALL_MARGIN = 8, WALL_PIECE = 24;
+/** The convex hull of points each grown `margin` round (eight ways out), in turn round it: cross products alone. */
+export function wallHull(points, margin) {
+  const grown = [];
+  for (const [x, y] of points) for (let k = 0; k < 48; k += 6) grown.push([x + RAYS[k][0] * margin, y + RAYS[k][1] * margin]);
+  const pts = grown.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  const cross = (origin, a, b) => (a[0] - origin[0]) * (b[1] - origin[1]) - (a[1] - origin[1]) * (b[0] - origin[0]);
+  const lower = [], upper = [];
+  for (const point of pts) { while (lower.length >= 2 && cross(lower[lower.length - 2], lower[lower.length - 1], point) <= 0) lower.pop(); lower.push(point); }
+  for (let i = pts.length - 1; i >= 0; i--) { const point = pts[i]; while (upper.length >= 2 && cross(upper[upper.length - 2], upper[upper.length - 1], point) <= 0) upper.pop(); upper.push(point); }
+  return [...lower.slice(0, -1), ...upper.slice(0, -1)];
+}
+/** Whether a point lies in a convex hull (wallHull's turn). */
+export function inHull(hull, x, y) {
+  for (let i = 0; i < hull.length; i++) {
+    const a = hull[i], b = hull[(i + 1) % hull.length];
+    if ((b[0] - a[0]) * (y - a[1]) - (b[1] - a[1]) * (x - a[0]) < 0) return false;
+  }
+  return true;
+}
+/** A spine's footprint: its reach along its axis and across it, of the type's radius. */
+export const SPINE = Object.freeze({ long: 1.3, wide: 0.55 });
 /** The rays a footprint is cast along: 48 unit vectors, made by turning one by 7.5 degrees (its cosine and sine as
  *  literals: exact). */
 export const RAYS = (() => {
@@ -78,9 +101,29 @@ export function generateBakedTown(S, spec) {
   const overWater = style.raised;
   const R = type.radius * (0.85 + 0.3 * rand01(seed, 1));
 
+  // ── THE PLAN (data/settlementTypes.json `plan`): a ring round its plaza; a spine along the land's contour, long and
+  // narrow, its way through it end to end; a waterfront along its shore, its quay the spine (a spine where no shore is
+  // near). The spine's ends are where its ways in stand.
+  let axis = null;
+  if (type.plan === 'waterfront' && !overWater) {
+    let shoreRay = -1, near = Infinity;
+    for (let k = 0; k < 48; k++) for (let out = RAY_STEP; out <= R && out < near; out += RAY_STEP) if (shoreAt(RAYS[k][0] * out, RAYS[k][1] * out)) { near = out; shoreRay = k; }
+    if (shoreRay >= 0) axis = [-RAYS[shoreRay][1], RAYS[shoreRay][0]];
+  }
+  if (!axis && (type.plan === 'spine' || type.plan === 'waterfront')) {
+    const eastward = ground(8, 0) - ground(-8, 0), northward = ground(0, 8) - ground(0, -8), fall = Math.sqrt(eastward * eastward + northward * northward);
+    axis = fall > 0.2 ? [-northward / fall, eastward / fall] : RAYS[Math.floor(rand01(seed, 5) * 48)];
+  }
+  /** How far a ray reaches of the plan's own: 1 on a ring; on a spine, an ellipse long along its axis. */
+  const shapeOf = (ray) => {
+    if (!axis) return 1;
+    const along = ray[0] * axis[0] + ray[1] * axis[1], along2 = along * along;
+    return 1 / Math.sqrt(along2 / (SPINE.long * SPINE.long) + (1 - along2) / (SPINE.wide * SPINE.wide));
+  };
+
   // ── A: THE FOOTPRINT - each ray out until water (a raised style's boardwalks go on over it), too steep, or its reach
   const reach = RAYS.map((d, k) => {
-    const lim = R * (0.8 + 0.4 * (0.5 + 0.5 * noise2(seed, k * 0.37, 1.7)));
+    const lim = R * (0.8 + 0.4 * (0.5 + 0.5 * noise2(seed, k * 0.37, 1.7))) * shapeOf(d);
     let r = 0, stop = 'reach', shore = 0;
     for (let s = RAY_STEP; s <= lim; s += RAY_STEP) {
       const lx = d[0] * s, ly = d[1] * s;
@@ -110,12 +153,13 @@ export function generateBakedTown(S, spec) {
     for (let k = 0; k < 48; k++) if (reach[k].shore && (bk < 0 || reach[k].shore < reach[bk].shore)) bk = k;
     if (bk >= 0) docks.push({ k: bk, at: [RAYS[bk][0] * reach[bk].shore, RAYS[bk][1] * reach[bk].shore], dir: RAYS[bk] });
   }
-  const scoreRay = (k) => radii[k] / R - slopeAt(RAYS[k][0] * radii[k], RAYS[k][1] * radii[k]) * 2 + 0.3 * rand01(seed, 2, k) - (reach[k].stop === 'water' ? 1 : 0);
+  const endOf = (k) => { if (!axis) return 0; const a = RAYS[k][0] * axis[0] + RAYS[k][1] * axis[1]; return a * a * a * a; };   // a spine's ways in at its ends
+  const scoreRay = (k) => radii[k] / R - slopeAt(RAYS[k][0] * radii[k], RAYS[k][1] * radii[k]) * 2 + 0.3 * rand01(seed, 2, k) - (reach[k].stop === 'water' ? 1 : 0) + 2 * endOf(k);
   const order = [...Array(48).keys()].sort((a, b) => scoreRay(b) - scoreRay(a) || a - b);
   const sep = Math.floor(48 / (type.entrances + 1));
   for (const k of order) {
     if (entrances.length >= type.entrances) break;
-    if (entrances.some((e) => Math.min(Math.abs(e.k - k), 48 - Math.abs(e.k - k)) < sep) || docks.some((d) => d.k === k)) continue;
+    if (reach[k].stop === 'water' || entrances.some((e) => Math.min(Math.abs(e.k - k), 48 - Math.abs(e.k - k)) < sep) || docks.some((d) => d.k === k)) continue;   // never a way in off the shore
     entrances.push({ k, at: [RAYS[k][0] * radii[k], RAYS[k][1] * radii[k]], dir: RAYS[k] });
   }
   const grid = costGrid(R + 40, (lx, ly) => {
@@ -285,7 +329,7 @@ export function generateBakedTown(S, spec) {
     if (best) roleOf.set(best, role);
   }
   const byDistrict = { residential: 'house', commercial: 'shop', industrial: 'smith', agricultural: 'barn', religious: 'house', military: 'barracks' };
-  const buildings = [...placed.map(({ rect, ...b }) => b)];
+  const buildings = [...placed.map(({ rect, ...b }) => b)], doorsOut = [];
   made.forEach((m, i) => {
     let role = roleOf.get(m) ?? byDistrict[m.district.kind] ?? 'house';
     if (!roleOf.has(m) && role !== 'house' && rand01(draw, 21, i) < 0.55) role = 'house';
@@ -320,28 +364,109 @@ export function generateBakedTown(S, spec) {
       if (level - m.stand.lo > PLINTH_M) features.push({ kind: 'retaining', district: m.district.key, at: [x, y], dir: m.dir, height: level - m.stand.lo });
     }
     if (m.stand.kind === 'stilts') features.push({ kind: 'platform', district: m.district.key, at: [x, y], size: fp, level, stilts: level - m.stand.lo });
-    const street = drawnAt(groundW, ...W(...front.map((v, k) => v + m.dir[k] * (style.setback + 1))));
-    if (Math.abs(level - street) > 0.6 && m.stand.kind !== 'stilts') features.push({ kind: 'stairs', district: m.district.key, at: [fx, fy], dir: m.dir, rise: level - street });
+    if (m.stand.kind !== 'stilts' && pts.length) doorsOut.push({ district: m.district.key, at: [fx, fy], dir: m.dir, front, level });
   });
+  // a door meets its ground, every pad laid: a stair from its sill wherever the ground where the stair would land - past
+  // the pad's margin, a tread a step - stands more than a step off, so no door opens onto a drop and no ring gapes
+  for (const door of doorsOut) {
+    const landing = (out) => drawnAt(groundW, ...W(...door.front.map((at, k) => at + door.dir[k] * out)));
+    let rise = door.level - landing(PAD_MARGIN_M + STAIR_M.tread);
+    for (let k = 0; k < 2 && Math.abs(rise) > STAIR_M.rise; k++) rise = door.level - landing(PAD_MARGIN_M + Math.ceil(Math.abs(rise) / STAIR_M.rise) * STAIR_M.tread);
+    const sill = door.level - landing(STAIR_M.tread);   // a plinth's own face: the ground at the sill's foot
+    if (Math.abs(sill) > Math.abs(rise)) rise = sill;
+    if (Math.abs(rise) > STAIR_M.rise) features.push({ kind: 'stairs', district: door.district, at: door.at, dir: door.dir, rise });
+  }
 
   // ── G: THE PLAZA'S WELL AND MARKET, THE WALLS AND GATES, THE DOCKS, THE FIELDS, THE BRIDGES
-  const [px, py] = W(0, 0);
+  const [px, py] = W(0, 0), approaches = [];
   if (!keep) {
     features.push({ kind: 'well', district: 'plaza', at: [px, py], level: plaza.level });
     if (type.districts.commercial) for (let k = 0; k < 48; k += 6) features.push({ kind: 'stall', district: 'plaza', at: W(RAYS[k][0] * plaza.r * 0.7, RAYS[k][1] * plaza.r * 0.7), dir: [-RAYS[k][0], -RAYS[k][1]] });
     if (type.walls || (style.walls && ['town', 'port', 'riverTown'].includes(type.key))) {
-      const ring = RAYS.map((d, k) => W(d[0] * (radii[k] + 4), d[1] * (radii[k] + 4)));
-      features.push({ kind: 'wall', district: 'walls', pts: ring, height: 6 });
-      for (const e of entrances) features.push({ kind: 'gate', district: 'walls', at: W(e.at[0] + e.dir[0] * 4, e.at[1] + e.dir[1] * 4), dir: e.dir });
+      // the wall round what is built - its houses, its streets and its plaza, WALL_MARGIN out - never round empty ground;
+      // open where it would stand on the water or its shore; a gate where each way in crosses it
+      const hull = wallHull([
+        ...buildings.flatMap((b) => {
+          const mid = toLocal(b.at.x, b.at.y), n = b.at.dir, across = [-n[1], n[0]], [width, depth] = b.footprint;
+          return [[1, 1], [1, -1], [-1, -1], [-1, 1]].map(([a, e]) => [mid[0] + across[0] * a * width / 2 + n[0] * e * depth / 2, mid[1] + across[1] * a * width / 2 + n[1] * e * depth / 2]);
+        }),
+        ...streets.flatMap((street) => street.pts).filter(([x, y]) => inside(x, y)),
+        ...RAYS.filter((_, k) => k % 6 === 0).map((ray) => [ray[0] * plaza.r, ray[1] * plaza.r]),
+      ], WALL_MARGIN);
+      // open where it would stand on the water, or face it within a quay's breadth (its waterfront open to its docks)
+      const dry = (point, out = [0, 0]) => [0, 15, 30].every((metres) => !shoreAt(point[0] + out[0] * metres, point[1] + out[1] * metres));
+      // its line a step at a time; a piece every WALL_PIECE of it (each stands at its ground, so the wall steps with the
+      // land), broken where it would stand by the water
+      const line = [];
+      for (let i = 0; i < hull.length; i++) {
+        const a = hull[i], b = hull[(i + 1) % hull.length], len = Math.sqrt(sq(b[0] - a[0]) + sq(b[1] - a[1])), n = Math.max(1, Math.ceil(len / RAY_STEP));
+        const out = [(b[1] - a[1]) / (len || 1), -(b[0] - a[0]) / (len || 1)];   // the hull turns left: its outside on the right
+        for (let j = 0; j < n; j++) { const point = [a[0] + ((b[0] - a[0]) * j) / n, a[1] + ((b[1] - a[1]) * j) / n]; line.push({ point, dry: dry(point, out) }); }
+      }
+      const every = Math.max(1, Math.round(WALL_PIECE / RAY_STEP)), runs = [];
+      if (line.every((step) => step.dry)) {
+        features.push({ kind: 'wall', district: 'walls', pts: line.filter((_, i) => i % every === 0).map((step) => W(...step.point)), height: 6 });   // whole: a ring
+      } else {
+        const from = line.findIndex((step) => !step.dry);   // a run begins after a wet step, so none is cut at the line's start
+        let run = [];
+        for (let i = 1; i <= line.length; i++) {
+          const step = line[(from + i) % line.length];
+          if (step.dry) run.push(step.point);
+          if ((!step.dry || i === line.length) && run.length > 1) { runs.push(run.filter((_, k) => k % every === 0 || k === run.length - 1)); run = []; }
+          else if (!step.dry) run = [];
+        }
+        for (const piece of runs) features.push({ kind: 'wall', district: 'walls', pts: piece.map((point) => W(...point)), height: 6, closed: false });
+      }
+      // each way in crosses it at its gate: where the road leaves the hull, or, a road begun inside it, straight on out
+      for (const road of roads.filter((way) => way.from === 'gate')) {
+        const crossing = road.pts.findIndex((point) => inHull(hull, point[0], point[1]));
+        if (crossing < 0) continue;
+        let at, dir;
+        if (crossing > 0) {
+          const a = road.pts[crossing - 1], b = road.pts[crossing], len = Math.sqrt(sq(a[0] - b[0]) + sq(a[1] - b[1])) || 1;
+          at = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+          dir = [(a[0] - b[0]) / len, (a[1] - b[1]) / len];
+        } else {
+          const a = road.pts[0], b = road.pts[1], len = Math.sqrt(sq(a[0] - b[0]) + sq(a[1] - b[1])) || 1;
+          dir = [(a[0] - b[0]) / len, (a[1] - b[1]) / len];
+          let out = 0;
+          while (out < 80 && inHull(hull, a[0] + dir[0] * out, a[1] + dir[1] * out)) out += 2;
+          at = [a[0] + dir[0] * out, a[1] + dir[1] * out];
+          approaches.push({ kind: 'street', width: road.width, pts: [at, a], from: 'gateway', district: 'walls' });   // its road on out to its gate
+        }
+        if (dry(at)) features.push({ kind: 'gate', district: 'walls', at: W(...at), dir });
+      }
     }
     for (const dk of docks) features.push({ kind: 'dock', district: 'docks', at: W(...dk.at), dir: dk.dir, length: 24 });
+    // each way in leads out as a track, its fields strips along it either side - on land flat, dry and fertile (in a
+    // dry land, near water) and clear of the town and of one another
     if (type.fields) {
-      for (let ly = -R * 1.7; ly <= R * 1.7; ly += 60) for (let lx = -R * 1.7; lx <= R * 1.7; lx += 40) {
-        const r2 = lx * lx + ly * ly;
-        if (r2 < (R + 20) * (R + 20) || r2 > (R * 1.7) * (R * 1.7) || !S.owns(...W(lx, ly)) || waterAt(lx, ly) || slopeAt(lx, ly) > 0.08) continue;
-        if (/** @type {any} */ (S.env(...W(lx, ly))).fertility < 0.15 && !S.waterNear(...W(lx, ly), 160)) continue;
-        features.push({ kind: 'field', district: 'fields', at: W(lx, ly), size: [36, 54] });
-      }
+      const sown = [];
+      entrances.forEach((e, way) => {
+        const [dx, dy] = e.dir, acrossX = -dy, acrossY = dx, reachOut = R * 0.7 + 8, pts = [e.at];
+        for (let out = 8; out <= reachOut; out += 8) {
+          const point = [e.at[0] + dx * out, e.at[1] + dy * out];
+          if (!S.owns(...W(...point)) || waterAt(...point) || slopeAt(...point) > 0.25) break;
+          pts.push(point);
+        }
+        if (pts.length < 3) return;
+        approaches.push({ kind: 'lane', width: style.lane, pts, from: 'approach', district: 'approaches' });
+        const far = (pts.length - 1) * 8;
+        for (let out = 10, i = 0; out < far - 8; i++) {
+          const width = 22 + 14 * rand01(seed, 31, way, i), gap = 3 + 3 * rand01(seed, 32, way, i);
+          for (const side of [1, -1]) {
+            const depth = 36 + 24 * rand01(seed, 33, way, i, side + 2), off = style.lane / 2 + 3 + depth / 2, along = out + width / 2;
+            const mid = [e.at[0] + dx * along + acrossX * side * off, e.at[1] + dy * along + acrossY * side * off];
+            const corners = [[1, 1], [1, -1], [-1, -1], [-1, 1]].map(([a, b]) => [mid[0] + (dx * a * width + acrossX * b * depth) / 2, mid[1] + (dy * a * width + acrossY * b * depth) / 2]);
+            if ([mid, ...corners].some((point) => inside(point[0], point[1], 6) || !S.owns(...W(...point)) || waterAt(...point) || slopeAt(...point) > 0.08)) continue;
+            if (/** @type {any} */ (S.env(...W(...mid))).fertility < 0.15 && !S.waterNear(...W(...mid), 160)) continue;
+            if (sown.some((other) => sq(other[0] - mid[0]) + sq(other[1] - mid[1]) < sq((width + depth) / 2 + 4))) continue;
+            sown.push(mid);
+            features.push({ kind: 'field', district: 'fields', at: W(...mid), size: [width, depth], dir: [dx, dy] });
+          }
+          out += width + gap;
+        }
+      });
     }
     for (const r of roads) {
       let run = null;
@@ -357,7 +482,7 @@ export function generateBakedTown(S, spec) {
     id: spec.id, name: spec.name, type: type.key, style: style.key, services: type.services, mapId: spec.mapId ?? null, seed: spec.seed, centre: { x: cx, y: cy, key: worldPixelKey(Math.floor(cx), Math.floor(cy)) },
     radius: R, footprint, plaza: { x: px, y: py, r: plaza.r, level: plaza.level },
     entrances: entrances.map((e) => ({ at: W(...e.at), dir: e.dir })), docks: docks.map((d) => ({ at: W(...d.at), dir: d.dir })),
-    roads: [...roads.map(world), ...streets.map(world)], districts: districts.map((d) => ({ key: d.key, kind: d.kind, at: W(...d.at) })),
+    roads: [...roads.map(world), ...streets.map(world), ...approaches.map(world)], districts: districts.map((d) => ({ key: d.key, kind: d.kind, at: W(...d.at) })),
     buildings, features, terrainOps: ops,
   };
   function toLocal(x, y) { return [(x - cx) * PIXEL_M, (y - cy) * PIXEL_M]; }

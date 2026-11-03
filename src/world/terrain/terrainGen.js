@@ -32,6 +32,7 @@ import { townGroundMaskBefore } from './townBlendBefore.js';   // FB1028 YARDS Y
 import { layoutNature, layoutLandProps } from './terrainNature.js';
 import { jungleLayout, jungleWhole } from './jungleNature.js';   // BANTHA1: the jungle over the pixel's own layout
 import { paintJungleTrails } from '../jungle/jungleTrails.js';   // JUNGLE-TRAILS: the jungle's own trails
+import { paintTownWays } from '../road/townWays.js';   // a World 2.0 town's ways worn into its ground
 import { paintRoads, smoothRoadHeights, pathCorners } from '../road/roadPainter.js';
 import { dryRoadHeights, roadCrossings } from '../road/roadDry.js';   // ROAD-DRY: the Bay's paving over the sea stands dry
 import { townMeetsAbout, applyTownMeets, meetLiftAt } from './townMeet.js';   // ACROSS-EDGE: the ground meets a town across its pixel's edge
@@ -236,6 +237,7 @@ export function generatePixelTerrain({ woods, px, py, stride = 1, tilemap, locat
   // a location's own rect) - their shore laid by assignTiles, their sheet on the level ground (world/tamriel/tamrielWaters.js)
   if (landforms && !inBay(px, py)) paintTamrielWaters(tileData, px, py, hasLocation ? locationRect : null, undefined, paths);   // RIVER-FORDS: a road's tiles kept
   if (landforms && !inBay(px, py)) paintGen2Waters(tileData, px, py, hasLocation && !flattenAt?.own ? locationRect : null, HEIGHTMAP_DIMENSION, paths, WATER);   // A published region's rivers and lakes - a town of its own ground its water too
+  if (hasLocation && flattenAt?.own && flattenAt.ways) paintTownWays(tileData, flattenAt.ways, (paths ??= new Uint8Array(tilemap.length)));   // a World 2.0 town's streets, lanes, square and fields, the squares' own blends
   // JUNGLE-TRAILS: the jungle's own trails worn into its corners before the squares run - dirt they blend, every tile
   // they touch kept as a track's is (world/jungle/jungleTrails.js); the heights never moved
   if (jungle) paths = paintJungleTrails(tileData, tilemap, paths, { px, py, nine: jungle.nine, whole: jungleWhole(jungle.nine), rect: hasLocation ? locationRect : null });

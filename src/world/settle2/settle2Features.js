@@ -9,7 +9,7 @@ import { MeshBuilder } from '../detStandIns.js';
 import { registerCustomModelFamily } from '../customModels.js';
 import { SETTLE2_SHELL_MODEL, SETTLE2_CODE_BITS, SETTLE2_KINDS, SHELL_STEP_M, SHELL_ROOF, isShellId, shellModel } from './settle2Shell.js';
 import { TERRAIN_SIZE } from '../terrain/terrainSampler.js';
-import { PAD_MARGIN_M } from '../gen2/padLaw.js';
+import { PAD_MARGIN_M, STAIR_M } from '../gen2/padLaw.js';
 
 const PX = TERRAIN_SIZE, S = SHELL_STEP_M, KIND = 1 << SETTLE2_CODE_BITS;
 /** The feature kinds' places in the lane. */
@@ -17,7 +17,7 @@ export const FEATURE_KIND = Object.freeze({ wall: 1, gate: 2, retaining: 3, stai
 const PROP = Object.freeze({ well: 0, stall: 1 }), DECK = Object.freeze({ dock: 0, bridge: 1, platform: 2 });
 const STONE = Object.freeze([117, 0]), SLIT = Object.freeze([117, 1]), DARK = Object.freeze([117, 2]), PLANK = Object.freeze([171, 3]), CLOTH = Object.freeze([0, 36]), WATER = Object.freeze([0, 79]);
 /** A wall's thickness, a gate's opening and its towers' side, a stair's tread and width, metres. */
-export const FEATURE_M = Object.freeze({ wall: 1.2, opening: 4.5, tower: 3, tread: 0.32, rise: 0.3, stair: 1.6, foot: 1, clear: 4.2 });
+export const FEATURE_M = Object.freeze({ wall: 1.2, opening: 4.5, tower: 3, tread: STAIR_M.tread, rise: STAIR_M.rise, stair: 1.6, foot: 1, clear: 4.2 });
 
 const q = (m, max) => Math.max(0, Math.min(max, Math.round(m / S)));
 const signed = (m, step, half) => Math.max(-half + 1, Math.min(half - 1, Math.round(m / step))) + half;
@@ -146,7 +146,7 @@ const unit = (v) => { const l = Math.sqrt(v[0] * v[0] + v[1] * v[1]) || 1; retur
 const dist2 = (a, b) => (a[0] - b[0]) * (a[0] - b[0]) + (a[1] - b[1]) * (a[1] - b[1]);
 /**
  * A TOWN'S FEATURES PLACED: each `{ kind, id, at: [x, y] world pixels, z: metres over the sea, dir: map }` - the model's
- * anchor and its frame's -z - and each field's rectangle (`fields`, world pixels). The wall runs ring point to ring point,
+ * anchor and its frame's -z - and each field's four corners (`fields`, world pixels: its long side along `dir`). The wall runs ring point to ring point,
  * cut where a gate stands; a gate, a retaining ring, a stair and a platform take their building's level and way; a dock
  * and a bridge stand over the water, their piles to its bed. `ground(x, y)` and `water(x, y)` the town's region's.
  * @param {any} town @param {(x: number, y: number) => number} ground @param {(x: number, y: number) => any} water
@@ -157,7 +157,7 @@ export function settle2Features(town, ground, water) {
   const gates = town.features.filter((f) => f.kind === 'gate'), M = (a, b) => Math.sqrt(dist2(a, b)) * PX;
   for (const f of town.features) {
     if (f.kind === 'wall') {
-      for (let i = 0; i < f.pts.length; i++) {
+      for (let i = 0; i < f.pts.length - (f.closed === false ? 1 : 0); i++) {   // a run left open at the water ends there
         const a = f.pts[i], b = f.pts[(i + 1) % f.pts.length], len = M(a, b), s = unit([b[0] - a[0], b[1] - a[1]]);
         // the run's pieces between the gates on it (each gate cut its towers' width, less a hand the towers overlap)
         const cut = [];
@@ -198,8 +198,8 @@ export function settle2Features(town, ground, water) {
       const road = town.roads.reduce((best, r) => { const d = Math.min(...r.pts.map((p) => dist2(p, mid))); return d < best.d ? { d, r } : best; }, { d: Infinity, r: null }).r;
       out.push({ kind: 'bridge', id: deckId(DECK.bridge, len + 1, (road?.width ?? 3) + 1, z1 - z0, Math.max(z0, z1) - ground(mid[0], mid[1]) + 0.5), at: [f.from[0] - (dir[0] * 0.5) / PX, f.from[1] - (dir[1] * 0.5) / PX], z: z0, dir });
     } else if (f.kind === 'field') {
-      const hx = f.size[0] / 2 / PX, hy = f.size[1] / 2 / PX;
-      fields.push([f.at[0] - hx, f.at[1] - hy, f.at[0] + hx, f.at[1] + hy]);
+      const [dx, dy] = f.dir ?? [1, 0], hw = f.size[0] / 2 / PX, hd = f.size[1] / 2 / PX;
+      fields.push([[1, 1], [1, -1], [-1, -1], [-1, 1]].flatMap(([a, b]) => [f.at[0] + dx * a * hw - dy * b * hd, f.at[1] + dy * a * hw + dx * b * hd]));
     }
   }
   return { placed: out, fields };

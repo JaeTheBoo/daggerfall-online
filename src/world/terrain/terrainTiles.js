@@ -314,6 +314,8 @@ export function setLocationTiles(dfLocation, mapsFile, blocksFile, tilemapData) 
       }
     }
   }
+  // a World 2.0 town stamps no ground (its ways are worn into the land's): the tiles its ground holds are its own
+  if (dfLocation.settle2?.rect) return { ...dfLocation.settle2.rect };
   const extraClearance = dfLocation.mapTableData.locationType === LOCATION_TYPE_TOWN_CITY ? 3 : 2;
   // AUDIT TESA II C1 (a departure from DFU's SetLocationTiles, bible/03-World/Arena-Provinces.md TESA10): a capital's rim
   // (world/tamrielCapitals.js inCapitalRim - its outer tiles no ground of its own) begins where its ground ends, with no

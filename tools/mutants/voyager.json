@@ -83,8 +83,8 @@
   {
     "name": "VOYAGER2-the-rect-unpaved",
     "file": "src/world/road/roadCurves.js",
-    "old": "  if (road && rect) {",
-    "new": "  if (false && road && rect) {",
+    "old": "  if (road && rect && !rect.own) {",
+    "new": "  if (false && road && rect && !rect.own) {",
     "tests": [
       "test/world/road/voyager2_curves.test.js"
     ]
@@ -556,6 +556,15 @@
     "new": "for (let k = 0; k < onRing.length - 1 && onRing.length > 2; k++)",
     "tests": [
       "test/world/road/voyager_cyrodiil.test.js"
+    ]
+  },
+  {
+    "name": "VOYAGER2-own-rect-paved",
+    "file": "src/world/road/roadCurves.js",
+    "old": "  if (road && rect && !rect.own) {",
+    "new": "  if (road && rect) {",
+    "tests": [
+      "test/world/road/voyager2_curves.test.js"
     ]
   }
 ]

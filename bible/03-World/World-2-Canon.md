@@ -142,6 +142,22 @@ ground. A door is judged on the ground the stream draws (`drawnAt`, the kernel's
 which a pad narrower than one is not): its floor is never under it, and no later pad raises it over an earlier door.
 `settlementGen.js` makes a town in stages A to G; `settlementValidate.js` must answer nothing before it is saved.
 
+A town's type names its plan (`data/settlementTypes.json` `plan`). A ring grows round its plaza. A spine runs along the
+land's contour, 1.3 of its radius along its axis and 0.55 across (`SPINE`), with its ways in at its ends. A waterfront
+is a spine along its nearest shore, or a spine where no shore is near. No way in leaves by a ray the water stopped.
+
+A wall rounds what is built: the convex hull of the town's buildings, its streets inside the footprint and its plaza,
+grown 8 m round (`wallHull`, `WALL_MARGIN`). It is laid in pieces of at most 24 m (`WALL_PIECE`), each at its ground, so
+it steps with the land. Where it would stand on the water, or face it within 30 m, it is left open, so a waterfront
+opens to its docks. A gate stands where each road from a gate crosses the hull; a road that starts inside goes straight
+on out to its gate as a short street.
+
+Once every pad is laid, each door is held to the drawn ground where its stair would land: past the pad's margin, one
+tread a step. Where that ground, or the ground at the sill's foot, is more than a step from the floor, the door has a
+stair (`STAIR_M`: 0.3 m a step, 0.32 m a tread). A track leaves by each way in, 8 m at a time out to 0.7 of the radius
+and 8 m more, and stops at water, the region's edge or a slope over 1 in 4. Its fields are strips beside it of seeded
+size, on dry ground no steeper than 0.08, fertile or near water, outside the town and clear of one another.
+
 A district made again (the editor's click on one of its buildings) keeps the town's seed. Its shape, plaza, main roads
 and districts stay the seed's, so the streets kept round it still meet it. Its plots and buildings are drawn again by
 the spec's `variant`, which each click moves on by one. A service a kept building holds stays there, so no remade
@@ -155,6 +171,11 @@ function of its shape. Its location index is -(42,000,000 + ordinal). It stands 
 its models laid from its plaza's plane. A place listed before it on its pixel keeps the pixel (the published settlements
 are listed before it: a pixel both claim stays the settlement's, whose homes players own), and a town stands only where
 the near grid streams its region's ground (Landforms on).
+
+Its blocks lay no ground (`CAPITAL_NO_GROUND`). The kernel wears its ways into the tile corners before the marching
+squares run (`world/road/townWays.js`), so each edge is the squares' own blend. A street is worn to dirt at least 0.9 of
+a tile from its line and a lane 0.75, a field to ploughed earth and the plaza to stone; water keeps its corners. The
+location's rect is its outline, ways and fields grown by two tiles, and no road's curve paves over it.
 
 A departure from DFU: an arrival at a town lands at its nearest way in, as a city's does - its grid is its whole pixel,
 so a village's edge landing would be the next pixel.

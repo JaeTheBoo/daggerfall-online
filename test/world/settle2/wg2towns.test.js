@@ -138,7 +138,7 @@ test('WG2-TOWNS SHELLS: a shell\'s id is its shape - the same shape the same id,
 
 /** A woods of a slope: its bytes rising east, so a blend toward the mean moves it. */
 const slope = { getHeightMapValuesRange1Dim: (x, y, d) => Uint8Array.from({ length: d * d }, (_, i) => 30 + ((i % d) + x) * 4), getLargeHeightMapValuesRange: () => new Uint8Array(81).fill(0), getHeightMapValue: (x) => 30 + x * 4 };
-test('WG2-TOWNS GROUND: a town stands on its region\'s ground - the kernel blends nothing under it and stands it on its plane, its tiles stamp no outline - and a terrace building\'s floor lies on its pad\'s level, the region\'s ground there (mutants: the seam\'s own, its avg, the outline\'s skip, the plane\'s height)', () => {
+test('WG2-TOWNS GROUND: a town stands on its region\'s ground - the kernel blends nothing under it and stands it on its plane, its tiles stamp no ground and the kernel wears its ways into the land\'s - and a terrace building\'s floor lies on its pad\'s level, the region\'s ground there (mutants: the seam\'s own, its avg, the outline\'s skip, the plane\'s height)', () => {
   const at = T.settle2TownAt(1095, 420), loc = synthesizeSettle2Location(at, BASE), rect = { xMin: 20, xMax: 100, yMin: 20, yMax: 100 };
   const job = { woods: slope, px: 10, py: 10, tilemap: new Uint8Array(16384), climateType: 0 };
   const bare = generatePixelTerrain({ ...job, tilemap: new Uint8Array(16384) });
@@ -148,13 +148,15 @@ test('WG2-TOWNS GROUND: a town stands on its region\'s ground - the kernel blend
   assert.equal(own.avg, loc.settle2.ground.avg);
   assert.ok(Math.abs(own.avg * T.WORLD_HEIGHT - T.settle2Base(at.town)) < 1e-9, 'its plane its plaza\'s level');
   assert.notDeepEqual([...blended.samples], [...bare.samples], 'a location of none is blended');
-  // its tiles: its roads stamped, no outline (a town's own ground)
+  // its tiles: none stamped - its ways worn into the land's by the kernel - its rect the ground it holds, no outline
   const blocks = { checkName: (n) => n, getBlockIndex: (n) => W.getNewDFBlockIndex(n), getBlock: (i) => W.getDFBlockReplacementData(i, W.getNewDFBlockName(i)) };
   const maps = { getRmbBlockName: (l, x, y) => l.exterior.exteriorData.blockNames[y * 8 + x] };
   const tiles = new Uint8Array(16384), r = setLocationTiles(loc, maps, blocks, tiles);
-  assert.ok(Number.isFinite(r.xMin) && r.xMax > r.xMin && !r.shape, 'a rect of its streets, no outline');
+  assert.deepEqual(r, { ...loc.settle2.rect }, 'the rect its ground holds');
+  assert.ok(r.own && r.xMax > r.xMin && !r.shape, 'its own, no outline');
   assert.equal(locationOutlineBasis(loc, () => ({})), null);
-  assert.ok(tiles.some((t) => (t & 0x3f) === 3) && tiles.some((t) => (t & 0x3f) === 1), 'its streets\' stone and its lanes\' dirt');
+  assert.ok(tiles.every((t) => t === 0), 'no tile stamped');
+  assert.ok(own.paths?.some(Boolean) && !bare.paths?.some(Boolean), 'its streets and lanes worn, the grass kept off them');
   // every terrace building's floor on its pad: the layout's floor less the location's lift is the pad's level, the region's ground
   const base = T.settle2Base(at.town);
   let n = 0;

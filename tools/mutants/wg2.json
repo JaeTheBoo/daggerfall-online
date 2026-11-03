@@ -579,5 +579,95 @@
     "tests": [
       "test/world/gen2/wg2_foundation.test.js"
     ]
+  },
+  {
+    "name": "WG2-PLAN-ellipse",
+    "file": "src/world/gen2/settle/settlementGen.js",
+    "old": "    if (!axis) return 1;\n    const along",
+    "new": "    return 1;\n    const along",
+    "tests": [
+      "test/world/gen2/wg2_townplans.test.js"
+    ]
+  },
+  {
+    "name": "WG2-PLAN-shore-axis",
+    "file": "src/world/gen2/settle/settlementGen.js",
+    "old": "    if (shoreRay >= 0) axis = [-RAYS[shoreRay][1], RAYS[shoreRay][0]];",
+    "new": "    if (shoreRay >= 0) axis = RAYS[shoreRay];",
+    "tests": [
+      "test/world/gen2/wg2_townplans.test.js"
+    ]
+  },
+  {
+    "name": "WG2-PLAN-shore-skip",
+    "file": "src/world/gen2/settle/settlementGen.js",
+    "old": "    if (reach[k].stop === 'water' || entrances.some(",
+    "new": "    if (entrances.some(",
+    "tests": [
+      "test/world/gen2/wg2_townplans.test.js"
+    ]
+  },
+  {
+    "name": "WG2-WALL-margin",
+    "file": "src/world/gen2/settle/settlementGen.js",
+    "old": "grown.push([x + RAYS[k][0] * margin, y + RAYS[k][1] * margin]);",
+    "new": "grown.push([x + RAYS[k][0], y + RAYS[k][1]]);",
+    "tests": [
+      "test/world/gen2/wg2_townplans.test.js"
+    ]
+  },
+  {
+    "name": "WG2-WALL-turn",
+    "file": "src/world/gen2/settle/settlementGen.js",
+    "old": "    if ((b[0] - a[0]) * (y - a[1]) - (b[1] - a[1]) * (x - a[0]) < 0) return false;",
+    "new": "    if ((b[0] - a[0]) * (y - a[1]) - (b[1] - a[1]) * (x - a[0]) > 0) return false;",
+    "tests": [
+      "test/world/gen2/wg2_townplans.test.js"
+    ]
+  },
+  {
+    "name": "WG2-WALL-open-run",
+    "file": "src/world/gen2/settle/settlementGen.js",
+    "old": "      const dry = (point, out = [0, 0]) => [0, 15, 30].every(",
+    "new": "      const dry = (point, out = [0, 0]) => true || [0, 15, 30].every(",
+    "tests": [
+      "test/world/gen2/wg2_townplans.test.js"
+    ]
+  },
+  {
+    "name": "WG2-WALL-gate-street",
+    "file": "src/world/gen2/settle/settlementGen.js",
+    "old": "          approaches.push({ kind: 'street', width: road.width, pts: [at, a], from: 'gateway', district: 'walls' });",
+    "new": "          void a;",
+    "tests": [
+      "test/world/gen2/wg2_townplans.test.js"
+    ]
+  },
+  {
+    "name": "WG2-STAIRS-reach",
+    "file": "src/world/gen2/settle/settlementGen.js",
+    "old": "    for (let k = 0; k < 2 && Math.abs(rise) > STAIR_M.rise; k++)",
+    "new": "    for (let k = 0; k < 0 && Math.abs(rise) > STAIR_M.rise; k++)",
+    "tests": [
+      "test/world/gen2/wg2_townplans.test.js"
+    ]
+  },
+  {
+    "name": "WG2-STAIRS-sill",
+    "file": "src/world/gen2/settle/settlementGen.js",
+    "old": "    if (Math.abs(sill) > Math.abs(rise)) rise = sill;",
+    "new": "    if (false) rise = sill;",
+    "tests": [
+      "test/world/gen2/wg2_townplans.test.js"
+    ]
+  },
+  {
+    "name": "WG2-STAIRS-step",
+    "file": "src/world/gen2/settle/settlementGen.js",
+    "old": "    if (Math.abs(rise) > STAIR_M.rise) features.push({ kind: 'stairs'",
+    "new": "    if (Math.abs(rise) > STAIR_M.rise * 2) features.push({ kind: 'stairs'",
+    "tests": [
+      "test/world/gen2/wg2_townplans.test.js"
+    ]
   }
 ]
