@@ -307,7 +307,7 @@ test('MARTIAL2 THE WEAPON PAST 100: online, each effective point of the climb - 
     const mid = blow100(lsw, lb, foe());
     assert.ok(mid > 100 && mid < 140, `mentoring a level-20 group: the mentored climb (${mid})`);
     lb._mentor = null; lb.level = 20; WM._resetWeaponMasteryForTests();
-    WM._resetWeaponMasteryForTests(); lb.isInBeastForm = true; assert.equal(blow100(lsw, lb, foe()), 140, 'WERE-BLOW: the beast climbs too'); lb.isInBeastForm = false; WM._resetWeaponMasteryForTests();
+    WM._resetWeaponMasteryForTests(); lb.isInBeastForm = true; assert.equal(blow100(lsw, lb, foe()), 140, 'the beast climbs too'); lb.isInBeastForm = false; WM._resetWeaponMasteryForTests();
     setSigilDueling(true); try { assert.equal(blow100(lsw, lb, foe()), 100, 'a refereed fight'); } finally { setSigilDueling(false); }
     assert.equal(blow100(lsw, { ...lb, peer: 'x' }, foe()), 100, 'a peer\'s stand-in');
     const unmastered = fighter([], 100); unmastered.skills[LB] = 200;
@@ -385,7 +385,7 @@ test('BAL10 THE FISTS: a player\'s bare-handed blow reads the blow modifiers in 
     seen.length = 0;
     pcaaoHandToHandAttackDamage({ ...p, isInBeastForm: true }, target, 0, true, () => 0);
     calculateAttackDamage({ ...p, isInBeastForm: true }, target, { rolls: () => 0 });
-    assert.equal(seen.length, 2, 'WERE-BLOW: the beast\'s claws too, in both cores');
+    assert.equal(seen.length, 2, 'the beast\'s claws too, in both cores');
     seen.length = 0;
     pcaaoHandToHandAttackDamage(foe(), p, 5, false, () => 0);
     assert.deepEqual(seen, [], 'never a foe\'s');

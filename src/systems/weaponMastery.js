@@ -68,7 +68,7 @@ export const blowSkillOf = (weapon) =>
   weapon ? (SKILL_OF_FAMILY[techniqueFamily(weapon) ?? ''] ?? null) : SKILLS.HandToHand;
 
 /** The effective points of `skill`'s CLIMB past 100 that pay for `entity` now (0 to 40): mine, online, the beast's
- *  claws too (WERE-BLOW, the owner 2026-11-03) - MENTOR2: the mentored climb while mentoring. */
+ *  claws too - MENTOR2: the mentored climb while mentoring. */
 export function weaponClimb(entity, skill, { online = isOnlinePage() } = {}) {
   if (!online || !entity?.isPlayer || entity.peer || !Number.isInteger(skill)) return 0;
   const c = fightingClimb(entity, skill);
