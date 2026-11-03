@@ -1461,5 +1461,41 @@
     "tests": [
       "test/world/settlement/rmbc4_stand.test.js"
     ]
+  },
+  {
+    "name": "RMBC4-bend-fill-whole",
+    "file": "src/world/settlement/settlementModels.js",
+    "old": "      const back = i > 1 ? Math.min(half, stretch(i - 1)) : 0, on = i < path.length - 1 ? Math.min(half, stretch(i + 1)) : 0;",
+    "new": "      const back = i > 1 ? half + 0 * stretch(i - 1) : 0, on = i < path.length - 1 ? half : 0;",
+    "tests": [
+      "test/world/settlement/rmbc4_stand.test.js"
+    ]
+  },
+  {
+    "name": "RMBC4-flat-link-unlifted",
+    "file": "src/world/settlement/settlementModels.js",
+    "old": "lift = way ? 0 : STREET_LIFT;",
+    "new": "lift = 0;",
+    "tests": [
+      "test/world/settlement/rmbc4_stand.test.js"
+    ]
+  },
+  {
+    "name": "RMBC4-deck-link-stone",
+    "file": "src/world/settlement/settlementModels.js",
+    "old": "    const tex = l.kind === 'bridge' || decks ? PLANK : PAVING;",
+    "new": "    const tex = l.kind === 'bridge' ? PLANK : PAVING;",
+    "tests": [
+      "test/world/settlement/rmbc4_stand.test.js"
+    ]
+  },
+  {
+    "name": "RMBC4-deck-link-no-posts",
+    "file": "src/world/settlement/settlementModels.js",
+    "old": "    if (decks && !way && len > 2) {",
+    "new": "    if (false) {",
+    "tests": [
+      "test/world/settlement/rmbc4_stand.test.js"
+    ]
   }
 ]

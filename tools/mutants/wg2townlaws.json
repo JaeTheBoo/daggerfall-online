@@ -97,5 +97,41 @@
     "tests": [
       "test/world/gen2/wg2_townlaws.test.js"
     ]
+  },
+  {
+    "name": "STAIRS-start-at-pad",
+    "file": "src/world/gen2/settle/settlementGen.js",
+    "old": "    const start = door.padded ? PAD_MARGIN_M : 0, landing",
+    "new": "    const start = PAD_MARGIN_M, landing",
+    "tests": [
+      "test/world/gen2/wg2_townplans.test.js"
+    ]
+  },
+  {
+    "name": "STAIRS-tread-never-drawn-in",
+    "file": "src/world/gen2/settle/settlementGen.js",
+    "old": "    const run = (treads) => Math.max(STAIR_TREAD_LEAST_M, Math.min(STAIR_M.tread, (door.street - 0.1 - start) / treads));",
+    "new": "    const run = (treads) => STAIR_M.tread + 0 * treads;",
+    "tests": [
+      "test/world/gen2/wg2_townplans.test.js"
+    ]
+  },
+  {
+    "name": "STAIRS-model-from-pad",
+    "file": "src/world/settle2/settle2Features.js",
+    "old": "    stair(mb, DARK, f.rise, f.sill ? 0 : -PAD_MARGIN_M, FEATURE_M.stair, f.treads, f.tread);",
+    "new": "    stair(mb, DARK, f.rise, -PAD_MARGIN_M, FEATURE_M.stair, f.treads, f.tread);",
+    "tests": [
+      "test/world/settle2/wg2towns_features.test.js"
+    ]
+  },
+  {
+    "name": "STAIRS-model-count-unread",
+    "file": "src/world/settle2/settle2Features.js",
+    "old": "const n = Math.max(1, treads, Math.ceil(Math.abs(rise) / FEATURE_M.rise))",
+    "new": "const n = Math.max(1, Math.ceil(Math.abs(rise) / FEATURE_M.rise))",
+    "tests": [
+      "test/world/settle2/wg2towns_features.test.js"
+    ]
   }
 ]

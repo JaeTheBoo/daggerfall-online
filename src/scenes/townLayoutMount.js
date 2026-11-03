@@ -19,6 +19,7 @@ import { registerPlayerDamageMod } from '../characters/playerEntity.js';
 import { worldViewportRect } from '../ui/hud/hudLarge.js';
 import { hudRenderEnabled, toggleHudRender } from '../ui/hud/hudShortcuts.js';
 import { isOnlinePage } from '../systems/online/onlineLane.js';
+import { appStorage } from '../systems/appStorage.js';
 import { gen2Regions } from '../world/gen2/gen2Ground.js';
 import { TEST_SETTLEMENTS } from '../world/gen2/settle/testSettlements.js';
 import { settlementOnPixel } from '../world/settlement/settlementPlaces.js';
@@ -29,14 +30,13 @@ import { TERRAIN_SIZE } from '../world/terrain/terrainSampler.js';
 export const TOWN_LAYOUT_STORE = 'dfo.townLayout.';
 
 /** Mounted when the page asks (`?layout`, or `?layout=<town id>`; never beside `?editor`, the POI editor's).
- *  @param {any} host the POI editor mount's own bag (scenes/poiEditorMount.js), its terrain client and its swap with it
- *  @param {URLSearchParams} params the page's query */
-export function createTownLayoutMount(host, params) {
-  const { terrainGen, swap } = host;
+ *  @param {any} host the POI editor mount's own bag (scenes/poiEditorMount.js) @param {URLSearchParams} params the page's
+ *  query @param {any} terrainGen the terrain client (its bakes installed again) @param {any} swap pixels built behind their view */
+export function createTownLayoutMount(host, params, terrainGen, swap) {
   const { _mode, _teleportToPixel, built, cam, canvas, climbFeel, collider, csaRuntime, gamePaused, keys, latch, player, pointerSurfaces, renderer, state, surfaceAt, townTalk, tvSeaY, walkMode } = host;
   const store = {
-    read(/** @type {string} */ region) { try { return JSON.parse(globalThis.localStorage?.getItem(`${TOWN_LAYOUT_STORE}${region}`) ?? '{}') ?? {}; } catch { return {}; } },
-    write(/** @type {string} */ region, /** @type {any} */ towns) { try { globalThis.localStorage?.setItem(`${TOWN_LAYOUT_STORE}${region}`, JSON.stringify(towns)); } catch { /* a private window keeps nothing: the files still save */ } },
+    read(/** @type {string} */ region) { try { return JSON.parse(appStorage()?.getItem(`${TOWN_LAYOUT_STORE}${region}`) ?? '{}') ?? {}; } catch { return {}; } },
+    write(/** @type {string} */ region, /** @type {any} */ towns) { try { appStorage()?.setItem(`${TOWN_LAYOUT_STORE}${region}`, JSON.stringify(towns)); } catch { /* a private window keeps nothing: the files still save */ } },
   };
 
   /** Mount it, to open over a town (its id; null the first the world holds) once the world stands its region. @param {string|null} townId */

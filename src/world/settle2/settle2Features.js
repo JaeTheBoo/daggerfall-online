@@ -28,8 +28,11 @@ export const wallId = (len, tall, low = false) => idOf(FEATURE_KIND.wall, q(len,
 export const gateId = (tall, clear) => idOf(FEATURE_KIND.gate, q(tall, 127) | (q(clear, 63) << 7));
 /** A terrace's retaining ring: its pad's width and depth and the drop it holds. */
 export const retainingId = (w, d, drop) => idOf(FEATURE_KIND.retaining, q(w, 127) | (q(d, 127) << 7) | (q(drop, 63) << 14));
-/** A stair: its rise (signed, quarter metres - up away from the door where the street stands higher). */
-export const stairsId = (rise) => idOf(FEATURE_KIND.stairs, signed(rise, 0.25, 128));
+/** A stair: its rise (signed, sixteenths of a metre - up away from the door where the street stands higher), its treads
+ *  (0: as many as its rise asks), whether it starts at its sill (a plinth's door) or past a terrace's pad, and its tread
+ *  (centimetres): the generator's own count and run, so the stair's foot is where its path begins. */
+export const stairsId = (rise, treads = 0, start = PAD_MARGIN_M, tread = FEATURE_M.tread) =>
+  idOf(FEATURE_KIND.stairs, signed(rise, 1 / 16, 1024) | (Math.max(0, Math.min(127, treads)) << 11) | ((start > 0 ? 0 : 1) << 18) | (Math.max(0, Math.min(63, Math.round(tread * 100))) << 19));
 /** A prop: a well (its roof's picture) or a stall. */
 export const propId = (sub, roofRec = 0) => idOf(FEATURE_KIND.prop, sub | ((roofRec & 3) << 2));
 /** A deck: a dock, a bridge or a platform - its length, width, rise end to end and its piles' depth. */
@@ -43,7 +46,7 @@ export function featureShapeOf(id) {
   if (k === FEATURE_KIND.wall) return { kind: c & LOW ? 'yard' : 'wall', len: (c & 255) * S, tall: ((c >> 8) & 127) * S };
   if (k === FEATURE_KIND.gate) return { kind: 'gate', tall: (c & 127) * S, clear: ((c >> 7) & 63) * S };
   if (k === FEATURE_KIND.retaining) return { kind: 'retaining', w: (c & 127) * S, d: ((c >> 7) & 127) * S, drop: ((c >> 14) & 63) * S };
-  if (k === FEATURE_KIND.stairs) return { kind: 'stairs', rise: ((c & 255) - 128) * 0.25 };
+  if (k === FEATURE_KIND.stairs) return { kind: 'stairs', rise: ((c & 2047) - 1024) / 16, treads: (c >> 11) & 127, sill: ((c >> 18) & 1) === 1, tread: ((c >> 19) & 63) / 100 };
   if (k === FEATURE_KIND.prop) return { kind: (c & 3) === PROP.well ? 'well' : 'stall', roofRec: (c >> 2) & 3 };
   const sub = ['dock', 'bridge', 'platform', 'path'][c & 3];
   return { kind: sub, len: ((c >> 2) & 255) * S, wide: ((c >> 10) & 63) * S, rise: (((c >> 16) & 127) - 64) * 0.25, piles: ((c >> 23) & 31) * S };
@@ -80,9 +83,10 @@ function piles(mb, len, wide, rise, deep) {
 }
 /** A stair down (or up) `rise` metres from y 0 at z `from`, out along -z, every tread under a body's step.
  *  @param {any} mb @param {readonly number[]} tex @param {number} rise @param {number} from @param {number} [wide] */
-function stair(mb, tex, rise, from, wide = FEATURE_M.stair) {
-  const n = Math.max(1, Math.ceil(Math.abs(rise) / FEATURE_M.rise)), r = rise / n, low = Math.min(0, -rise) - 0.5;
-  for (let i = 1; i <= n; i++) slab(mb, tex, -wide / 2, low, from - i * FEATURE_M.tread, wide / 2, -r * i, from - (i - 1) * FEATURE_M.tread);
+/** A stair's treads down from `from` (-z out from its door). @param {any} mb @param {any} tex @param {number} rise @param {number} from @param {number} [wide] @param {number} [treads] @param {number} [tread] */
+function stair(mb, tex, rise, from, wide = FEATURE_M.stair, treads = 0, tread = FEATURE_M.tread) {
+  const n = Math.max(1, treads, Math.ceil(Math.abs(rise) / FEATURE_M.rise)), r = rise / n, low = Math.min(0, -rise) - 0.5, run = tread > 0 ? tread : FEATURE_M.tread;
+  for (let i = 1; i <= n; i++) slab(mb, tex, -wide / 2, low, from - i * run, wide / 2, -r * i, from - (i - 1) * run);
 }
 
 /** A feature's model (dfMeshToModel's shape, metres), or null. @param {number} id */
@@ -113,7 +117,7 @@ export function featureModel(id) {
     slab(mb, DARK, -hw, y0, -hd - t, -g, 0, -hd);
     slab(mb, DARK, g, y0, -hd - t, hw, 0, -hd);
   } else if (f.kind === 'stairs') {
-    stair(mb, DARK, f.rise, -PAD_MARGIN_M);
+    stair(mb, DARK, f.rise, f.sill ? 0 : -PAD_MARGIN_M, FEATURE_M.stair, f.treads, f.tread);
   } else if (f.kind === 'well') {   // a stone ring with its water, two posts and a roof
     mb.cylinderY(STONE, [0, -0.3, 0], 1.1, 1.2, 8, 1.6);
     mb.quad(WATER, [-0.7, 0.92, -0.7], [-0.7, 0.92, 0.7], [0.7, 0.92, 0.7], [0.7, 0.92, -0.7], [0, 1, 0]);
@@ -195,7 +199,7 @@ export function settle2Features(town, ground, water) {
       if (b) out.push({ kind: 'retaining', id: retainingId(b.footprint[0] + 2 * PAD_MARGIN_M, b.footprint[1] + 2 * PAD_MARGIN_M, f.height), at: f.at, z: b.ground.level, dir: f.dir });
     } else if (f.kind === 'stairs') {
       const b = byDoor.get(`${f.at[0]},${f.at[1]}`);
-      if (b) out.push({ kind: 'stairs', id: stairsId(f.rise), at: f.at, z: b.ground.level, dir: f.dir });
+      if (b) out.push({ kind: 'stairs', id: stairsId(f.rise, f.treads ?? 0, f.start ?? PAD_MARGIN_M, f.tread ?? FEATURE_M.tread), at: f.at, z: b.ground.level, dir: f.dir });
     } else if (f.kind === 'platform') {
       const b = byAt.get(`${f.at[0]},${f.at[1]}`);
       if (b) out.push({ kind: 'platform', id: deckId(DECK.platform, f.size[1], f.size[0] + 0.4, 0, f.stilts), at: f.at, z: f.level, dir: b.at.dir });

@@ -664,8 +664,8 @@
   {
     "name": "WG2-STAIRS-step",
     "file": "src/world/gen2/settle/settlementGen.js",
-    "old": "    const stair = Math.abs(rise) > STAIR_M.rise;",
-    "new": "    const stair = Math.abs(rise) > STAIR_M.rise * 2;",
+    "old": "    const stair = Math.abs(rise) > STAIR_M.rise, treads",
+    "new": "    const stair = Math.abs(rise) > STAIR_M.rise * 2, treads",
     "tests": [
       "test/world/gen2/wg2_townplans.test.js"
     ]
@@ -738,8 +738,8 @@
   {
     "name": "WG2-PATH-reach",
     "file": "src/world/gen2/settle/settlementGen.js",
-    "old": ": door.padded ? PAD_MARGIN_M : 0, to = door.street + 0.3;",
-    "new": ": door.padded ? PAD_MARGIN_M : 0, to = door.street - 1.5;",
+    "old": "const from = stair ? start + treads * tread : start, to = door.street + 0.3;",
+    "new": "const from = stair ? start + treads * tread : start, to = door.street - 1.5;",
     "tests": [
       "test/world/gen2/wg2_townplans.test.js"
     ]
@@ -747,8 +747,8 @@
   {
     "name": "WG2-PATH-foot",
     "file": "src/world/gen2/settle/settlementGen.js",
-    "old": "const from = stair ? PAD_MARGIN_M + Math.ceil(Math.abs(rise) / STAIR_M.rise) * STAIR_M.tread :",
-    "new": "const from = stair ? PAD_MARGIN_M :",
+    "old": "const from = stair ? start + treads * tread : start,",
+    "new": "const from = stair ? start : start,",
     "tests": [
       "test/world/gen2/wg2_townplans.test.js"
     ]
@@ -756,8 +756,8 @@
   {
     "name": "WG2-PATH-sill",
     "file": "src/world/gen2/settle/settlementGen.js",
-    "old": ": door.padded ? PAD_MARGIN_M : 0, to =",
-    "new": ": 0, to =",
+    "old": ": start, to = door.street + 0.3;",
+    "new": ": 0, to = door.street + 0.3;",
     "tests": [
       "test/world/gen2/wg2_townplans.test.js"
     ]

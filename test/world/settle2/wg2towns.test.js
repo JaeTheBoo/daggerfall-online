@@ -224,6 +224,15 @@ test('WG2-TOWNS PLACES: each town a row of the world\'s places on its pixel, its
   } finally { console.warn = warn; }
 });
 
+test('WG2-TOWNS AN ARRIVAL STANDS PAST WHAT STANDS ON ITS WAY: a gate stood on a way in\'s first spot moves its marker on past the gate\'s towers (mutants: the features never asked; a gate always clear)', () => {
+  const at = TOWNS[0], free = Bk.townArrivals(at, []), first = free[1];
+  assert.ok(first, 'a way in has its arrival');
+  const gate = { kind: 'gate', id: 0, at: [first[0], first[1]], dir: at.town.entrances[0].dir };
+  const moved = Bk.townArrivals(at, [gate])[1], P = 819.2;
+  assert.ok(Math.hypot(moved[0] - first[0], moved[1] - first[1]) * P > FEATURE_M.opening / 2 + FEATURE_M.tower + 1.5, 'past the gate\'s towers');
+  assert.deepEqual(Bk.townArrivals(at, [gate])[0], free[0], 'the plaza\'s arrival where it was');
+});
+
 test('WG2-TOWNS ARRIVAL: a town\'s grid is its whole pixel, so an arrival lands at its nearest start marker - its plaza and a few metres in from each way in, each on the region\'s ground and clear of its walls, gates and wells - never at the pixel\'s edge, where DFU stands a village\'s (mutants: the landing\'s departure, a marker\'s height, a marker under a gate)', () => {
   const segDist = (p, a, b) => { const ex = b[0] - a[0], ey = b[1] - a[1], l = ex * ex + ey * ey, t = l ? Math.max(0, Math.min(1, ((p[0] - a[0]) * ex + (p[1] - a[1]) * ey) / l)) : 0; return Math.hypot(p[0] - a[0] - t * ex, p[1] - a[1] - t * ey); };
   for (const at of TOWNS) {

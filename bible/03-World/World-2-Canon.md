@@ -160,10 +160,13 @@ the water, or face it within 30 m, it is left open, so a waterfront opens to its
 from a gate meets the wall as built, square to the wall there, so its towers meet the wall on both sides; a road that
 starts inside goes straight on out to its gate as a short street. A walled town's track leaves by its gate.
 
-Once every pad is laid, each door is held to the drawn ground where its stair would land: past the pad's margin, one
-tread a step. Where that ground, or the ground at the sill's foot, is more than a step from the floor, the door has a
-stair (`STAIR_M`: 0.3 m a step, 0.32 m a tread). A track leaves by each way in, 8 m at a time out to 0.7 of the radius
-and 8 m more, and stops at water, the region's edge or a slope over 1 in 4. Its fields are strips beside it of seeded
+Once every pad is laid, each door is held to the drawn ground where its stair would land: from its sill, or past a
+terrace's pad, one tread a step. Where that ground, or the ground at the sill's foot, is more than a step from the floor,
+the door has a stair (`STAIR_M`: 0.3 m a step, 0.32 m a tread). Where its street stands near, its treads are drawn in,
+never under 0.22 m (`STAIR_TREAD_LEAST_M`), so its foot ends short of the way. Its model is its record's: the same count
+of treads, the same start and run, so the stair's foot is where its path begins.
+
+A track leaves by each way in, 8 m at a time out to 0.7 of the radius and 8 m more, and stops at water, the region's edge or a slope over 1 in 4. Its fields are strips beside it of seeded
 size, on dry ground no steeper than 0.08, fertile or near water, outside the town and clear of one another.
 
 A door's path runs from its stair's foot, else its sill, to its street's edge, from its level there to the drawn ground

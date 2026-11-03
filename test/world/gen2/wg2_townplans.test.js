@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { readBake, BAKE_DIR } from '../../../tools/wg2Bake.mjs';
 import { decodeBake } from '../../../src/world/gen2/bakeCodec.js';
 import { regionSampler } from '../../../src/world/gen2/regionSampler.js';
-import { generateBakedTown, typeOf, SETTLEMENT_KINDS, STYLES, wallHull, inHull, RAYS, RAY_STEP, WALL_MARGIN, YARD } from '../../../src/world/gen2/settle/settlementGen.js';
+import { generateBakedTown, typeOf, SETTLEMENT_KINDS, STYLES, wallHull, inHull, RAYS, RAY_STEP, WALL_MARGIN, YARD, STAIR_TREAD_LEAST_M, polyDist } from '../../../src/world/gen2/settle/settlementGen.js';
 import { TEST_SETTLEMENTS } from '../../../src/world/gen2/settle/testSettlements.js';
 import { drawnAt, groundOnPad, PAD_MARGIN_M, STAIR_M } from '../../../src/world/gen2/padLaw.js';
 import { TERRAIN_SIZE as P } from '../../../src/world/terrain/terrainSampler.js';
@@ -113,19 +113,27 @@ test('WG2 WALL: the hull grows each point its margin round, in turn round it, an
 test('WG2 STAIRS: every door whose drawn ground where its stair lands, or at its sill\'s foot, is more than a step off has a stair, and no other door does; each stair\'s foot meets the ground it lands on within a step (mutants: the landing\'s reach, the sill\'s foot, the step)', () => {
   let need = 0;
   for (const spec of TEST_SETTLEMENTS) {
-    const { t, h } = shipped(spec), stairs = new Set(t.features.filter((f) => f.kind === 'stairs').map((f) => `${f.at[0]},${f.at[1]}`));
+    const { t, h, L } = shipped(spec), stairs = new Set(t.features.filter((f) => f.kind === 'stairs').map((f) => `${f.at[0]},${f.at[1]}`));
     for (const b of t.buildings) {
       const d = b.doors[0];
       if (!d || b.ground.kind === 'stilts') continue;
       const at = (m) => drawnAt(h, d.x + (d.dir[0] * m) / P, d.y + (d.dir[1] * m) / P);
-      const off = Math.max(Math.abs(d.z - at(PAD_MARGIN_M + STAIR_M.tread)), Math.abs(d.z - at(STAIR_M.tread)));
+      const start = b.ground.kind === 'terrace' ? PAD_MARGIN_M : 0;   // a stair starts past its terrace's pad, else at its sill
+      const off = Math.max(Math.abs(d.z - at(start + STAIR_M.tread)), Math.abs(d.z - at(STAIR_M.tread)));
       const has = stairs.has(`${d.x},${d.y}`);
       if (off > STAIR_M.rise) need++;
       assert.equal(has, off > STAIR_M.rise, `${t.name} ${b.genKey}: ${off.toFixed(2)} m off its ground, ${has ? 'a' : 'no'} stair`);
       const f = has && t.features.find((q) => q.kind === 'stairs' && q.at[0] === d.x && q.at[1] === d.y);
       if (!f) continue;
       const foot = d.z - f.rise, steps = Math.ceil(Math.abs(f.rise) / STAIR_M.rise);
-      const miss = Math.min(Math.abs(foot - at(PAD_MARGIN_M + steps * STAIR_M.tread)), Math.abs(foot - at(STAIR_M.tread)));
+      assert.equal(f.treads, steps, `${t.name} ${b.genKey}: its model counts the treads its rise asks`);
+      assert.equal(f.start, start, `${t.name} ${b.genKey}: it starts at its sill, else past its pad`);
+      assert.ok(f.tread >= STAIR_TREAD_LEAST_M && f.tread <= STAIR_M.tread, `${t.name} ${b.genKey}: its tread drawn in no further than the least`);
+      const miss = Math.min(Math.abs(foot - at(start + steps * f.tread)), Math.abs(foot - at(STAIR_M.tread)));
+      // its foot short of its street's edge, unless its treads are drawn in as far as they go
+      const [fx, fy] = L([d.x + (d.dir[0] * (start + steps * f.tread)) / P, d.y + (d.dir[1] * (start + steps * f.tread)) / P]);
+      const edge = Math.min(...t.roads.map((way) => polyDist(way.pts.map(L), fx, fy) - way.width / 2));
+      assert.ok(edge >= 0 || f.tread === STAIR_TREAD_LEAST_M, `${t.name} ${b.genKey}: its stair's foot ${(-edge).toFixed(2)} m into a way with treads to draw in`);
       assert.ok(miss < STAIR_M.rise, `${t.name} ${b.genKey}: its stair's foot ${miss.toFixed(2)} m off the ground it lands on`);
     }
   }
@@ -159,7 +167,7 @@ test('WG2 YARDS AND PATHS: a house its plot leaves room round has a yard - a low
       const b = t.buildings.find((x) => x.doors[0] && Math.abs((f.at[0] - x.doors[0].x) * -f.dir[1] + (f.at[1] - x.doors[0].y) * f.dir[0]) * P < 1e-6 && x.at.dir[0] === f.dir[0] && x.at.dir[1] === f.dir[1] && Math.hypot(f.at[0] - x.doors[0].x, f.at[1] - x.doors[0].y) * P < 6);
       assert.ok(b, `${t.name}: a path from a door`);
       const d = b.doors[0], st = stairs.get(`${d.x},${d.y}`), from = Math.hypot(f.at[0] - d.x, f.at[1] - d.y) * P;
-      const foot = st ? PAD_MARGIN_M + Math.ceil(Math.abs(st.rise) / STAIR_M.rise) * STAIR_M.tread : b.ground.kind === 'terrace' ? PAD_MARGIN_M : 0;
+      const foot = (b.ground.kind === 'terrace' ? PAD_MARGIN_M : 0) + (st ? st.treads * st.tread : 0);
       assert.ok(Math.abs(from - foot) < 1e-6 && Math.abs(f.level - (st ? d.z - st.rise : d.z)) < 1e-9, `${t.name}: a path from its stair's foot, else its sill`);
       const e = L(end);
       assert.ok(roads.some((r) => r.pts.some((q, i) => i > 0 && segDist(e, r.pts[i - 1], q) <= r.w / 2)), `${t.name}: a path on to its street`);

@@ -26,6 +26,8 @@ export const typeOf = (k) => SETTLEMENT_KINDS.find((t) => t.key === k) ?? null;
 /** The farthest a door stands from its street's edge where its plot lets its building forward (m): within the
  *  validator's reach (settlementValidate.js DOOR_REACH) with a stair's room to spare. */
 export const DOOR_STREET_M = 4.5;
+/** The least a stair's tread is drawn in to, where its street stands near its door (m). */
+export const STAIR_TREAD_LEAST_M = 0.22;
 /** How many of a service's best plots are tried, grown to its own building, before a house stands for it. */
 export const SERVICE_TRIES = 8;
 /** How far a town's wall stands out from what it holds, and the length of each of its pieces, metres. */
@@ -51,7 +53,7 @@ export function inHull(hull, x, y) {
 }
 /** How far out along a unit ray from the origin a convex hull (wallHull's) reaches: its farthest crossing, 0 for none.
  *  Cross products alone. */
-export function hullReach(hull, ray) {
+export function hullRayReach(hull, ray) {
   let best = 0;
   for (let i = 0; i < hull.length; i++) {
     const a = hull[i], b = hull[(i + 1) % hull.length], edgeX = b[0] - a[0], edgeY = b[1] - a[1], den = ray[0] * edgeY - ray[1] * edgeX;
@@ -420,15 +422,18 @@ export function generateBakedTown(S, spec) {
   // a door meets its ground, every pad laid: a stair from its sill wherever the ground where the stair would land - past
   // the pad's margin, a tread a step - stands more than a step off, so no door opens onto a drop and no ring gapes
   for (const door of doorsOut) {
-    const landing = (out) => drawnAt(groundW, ...W(...door.front.map((at, k) => at + door.dir[k] * out)));
-    let rise = door.level - landing(PAD_MARGIN_M + STAIR_M.tread);
-    for (let k = 0; k < 2 && Math.abs(rise) > STAIR_M.rise; k++) rise = door.level - landing(PAD_MARGIN_M + Math.ceil(Math.abs(rise) / STAIR_M.rise) * STAIR_M.tread);
+    // a stair starts at its sill, or past its terrace's pad; its treads drawn in where its street stands near, so its foot
+    // ends short of the way, never under STAIR_TREAD_LEAST_M
+    const start = door.padded ? PAD_MARGIN_M : 0, landing = (out) => drawnAt(groundW, ...W(...door.front.map((at, k) => at + door.dir[k] * out)));
+    const run = (treads) => Math.max(STAIR_TREAD_LEAST_M, Math.min(STAIR_M.tread, (door.street - 0.1 - start) / treads));
+    let rise = door.level - landing(start + STAIR_M.tread);
+    for (let k = 0; k < 2 && Math.abs(rise) > STAIR_M.rise; k++) { const treads = Math.ceil(Math.abs(rise) / STAIR_M.rise); rise = door.level - landing(start + treads * run(treads)); }
     const sill = door.level - landing(STAIR_M.tread);   // a plinth's own face: the ground at the sill's foot
     if (Math.abs(sill) > Math.abs(rise)) rise = sill;
-    const stair = Math.abs(rise) > STAIR_M.rise;
-    if (stair) features.push({ kind: 'stairs', district: door.district, at: door.at, dir: door.dir, rise });
+    const stair = Math.abs(rise) > STAIR_M.rise, treads = Math.ceil(Math.abs(rise) / STAIR_M.rise), tread = run(treads);
+    if (stair) features.push({ kind: 'stairs', district: door.district, at: door.at, dir: door.dir, rise, treads, start, tread });
     // its path on out from the stair's foot (else its sill) to its street's edge, from its level there to the street's
-    const from = stair ? PAD_MARGIN_M + Math.ceil(Math.abs(rise) / STAIR_M.rise) * STAIR_M.tread : door.padded ? PAD_MARGIN_M : 0, to = door.street + 0.3;
+    const from = stair ? start + treads * tread : start, to = door.street + 0.3;
     if (to - from >= YARD.least) {
       const start = door.front.map((at, k) => at + door.dir[k] * from), level = stair ? door.level - rise : door.level;
       features.push({ kind: 'path', district: door.district, at: W(...start), dir: door.dir, length: to - from, level, rise: landing(to) - level });
@@ -605,7 +610,7 @@ export function generateBakedTown(S, spec) {
       return 0;
     };
     return {
-      reach: RAYS.map((ray) => ({ r: Math.max(RAY_STEP * 2, hullReach(hull, ray)), stop: 'reach', shore: 0 })),
+      reach: RAYS.map((ray) => ({ r: Math.max(RAY_STEP * 2, hullRayReach(hull, ray)), stop: 'reach', shore: 0 })),
       plazaR, entrances, docks, fields,
       roads: ways.filter((way) => way.kind === 'main'), streets: ways.filter((way) => way.kind !== 'main'),
       plots: (stand, district) => homes.map((b) => {

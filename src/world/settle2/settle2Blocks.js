@@ -114,8 +114,7 @@ function townPlan(at) {
   // stilt house's deck with it), of every wall, gate, well and stall, and of the water, at the region's ground over the
   // plane - an arrival's floor its own, never a lintel or a wall's top
   const base = settle2Base(town), ground = (x, y) => sceneOf(at.region.heightAt(x, y)) - base;
-  const arrivals = [[[town.plaza.x, town.plaza.y], [1, 0], town.plaza.r / 3], ...town.entrances.map((e) => [e.at, [-e.dir[0], -e.dir[1]], 6])];
-  const markers = arrivals.map(([p, d, m0]) => clearSpot(at, p, d, m0, feats.placed)).filter(Boolean).map(([x, y]) => [...L(x, y), ground(x, y)]);
+  const markers = townArrivals(at, feats.placed).map(([x, y]) => [...L(x, y), ground(x, y)]);
   const features = feats.placed.map((f) => ({ ...f, c: L(f.at[0], f.at[1]), h: sceneOf(f.z) - base }));
   for (const q of feats.fields) ways.fields.push([0, 2, 4, 6].flatMap((k) => T(q[k], q[k + 1])));
   for (const f of features) rects.push(...closedAt(f, town.buildings.find((b) => b.at.x === f.at[0] && b.at.y === f.at[1])));
@@ -127,6 +126,12 @@ function townPlan(at) {
 /** The first spot from `p` along `d` (map), `m0` metres on and then every two to forty, that stands clear of every
  *  building by a stride and a half (a stilt house's deck out before its door with it), clear of every feature that stands
  *  over the ground (`placed`: settle2Features.js) and over no water; or null. */
+/** A town's arrivals (map points): on its plaza and in from each way in, each the first spot on its way clear of every
+ *  building, of the features `placed` (settle2Features.js) and of the water. @param {any} at @param {any[]} placed */
+export function townArrivals(at, placed) {
+  const town = at.town, arrivals = [[[town.plaza.x, town.plaza.y], [1, 0], town.plaza.r / 3], ...town.entrances.map((e) => [e.at, [-e.dir[0], -e.dir[1]], 6])];
+  return arrivals.map(([p, d, m0]) => clearSpot(at, p, d, m0, placed)).filter(Boolean);
+}
 function clearSpot(at, p, d, m0, placed = []) {
   const near = (x, y) => at.town.buildings.some((b) => {
     const dx = (x - b.at.x) * PX, dy = (y - b.at.y) * PX, n = b.at.dir, deck = b.ground?.kind === 'stilts' ? 1.2 : 0;

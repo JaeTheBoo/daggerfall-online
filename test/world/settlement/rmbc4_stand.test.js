@@ -379,6 +379,14 @@ test('RMBC4 a plan that throws as it stands is let go whole: its slot back, its 
   } finally { console.warn = warn; }
 });
 
+test('RMBC4 a stand that makes nothing gives its slot back: a grown town with no job yet stands nothing and holds no slot (mutant: the slot kept)', () => {
+  const free = slotsFree(), entries = [{ ...P, settlement: { ...P.settlement, growth: true, input: null, job: null }, homeFrames: new Map() }];
+  const host = createSettlementHost({ renderer: { drawMesh() {} }, pipeline: { getGpuMesh: (id) => Promise.resolve({ id }) }, collider: () => ({ addMesh() {}, removeBucket() {} }), built: () => entries, translation: (px, py, out = [0, 0, 0]) => out, feet: () => null });
+  for (let i = 0; i < 3; i++) host.frame();
+  assert.equal(host.count(), 0);
+  assert.equal(slotsFree(), free, 'its slot back on the free list');
+});
+
 test('RMBC4 the yards: each dry cut pad a hand over its paving, facing up, for the terrain to draw with its pixel\'s own ground; a deck and a legacy core none; a pad on its pixel\'s water stays paved whole; each street paved over its yard (mutants: the lift, the facing, the deck, the water, the street)', () => {
   const y = yardMesh(plan, L.datum), cut = plan.pads.filter((pad) => pad.base !== 'raised' && !pad.legacy);
   assert.ok(cut.length > 3 && y.indices instanceof Uint32Array);
@@ -436,4 +444,26 @@ test('RMBC4 the host draws a pixel\'s yards with the terrain, on its own set, ti
   entries = [];
   host.frame();
   assert.deepEqual(freed, [made[0]], 'freed as it goes');
+});
+
+test('RMBC4 THE PAVING AND THE LINKS NEVER STAND APART: a street\'s band reaches past a bend no further than the stretch it meets, so no end overhangs its path; a flat link stands a street\'s lift over its pads; a link between decks is planks on posts (mutants: a bend filled a half-width whatever follows; a flat link at its pads\' level; a deck link of stone)', () => {
+  const pad = { id: 'p', poly: [[0, 0], [40, 0], [40, 40], [0, 40]], y: 0, base: 'cut' }, half = 1.5;
+  const path = [[5, 20], [30, 20], [30.25, 20.5]], paved = groundModel({ pads: [pad], links: [], streets: [{ pad: 'p', width: 3, path }] }, 10, new Map());
+  const near = (x, z) => Math.min(...path.slice(1).map((b, i) => { const a = path[i], ex = b[0] - a[0], ez = b[1] - a[1], len2 = ex * ex + ez * ez, k = Math.max(0, Math.min(1, ((x - a[0]) * ex + (z - a[1]) * ez) / len2)); return Math.hypot(x - a[0] - ex * k, z - a[1] - ez * k); }));
+  let reach = -Infinity;
+  for (let i = 0; i < paved.positions.length; i += 3) {
+    if (Math.abs(paved.positions[i + 1] - (10 + STREET_LIFT)) > 1e-6) continue;
+    assert.ok(near(paved.positions[i], paved.positions[i + 2]) <= half * Math.SQRT2 + 1e-6, `a street's corner within its band of its path (${paved.positions[i].toFixed(2)}, ${paved.positions[i + 2].toFixed(2)})`);
+    if ([20 - half, 20 + half].some((z) => Math.abs(paved.positions[i + 2] - z) < 1e-6)) reach = Math.max(reach, paved.positions[i]);   // the first stretch's own sides
+  }
+  assert.ok(Math.abs(reach - (30 + Math.hypot(0.25, 0.5))) < 1e-6, `the first stretch past its bend by the short stretch it meets, not a half-width (${reach.toFixed(3)})`);
+  const pads = [{ id: 'a', poly: [[0, 0], [10, 0], [10, 10], [0, 10]], y: 0, base: 'cut' }, { id: 'b', poly: [[14, 0], [24, 0], [24, 10], [14, 10]], y: 0, base: 'cut' }];
+  const flat = groundModel({ pads, links: [{ id: 'l', kind: 'path', from: 'a', to: 'b', a: [9, 5], b: [15, 5], width: 3 }] }, 10, new Map()), tops = new Set();
+  for (let i = 0; i < flat.positions.length; i += 3) if (flat.normals[i + 1] > 0.999 && [9, 15].some((x) => Math.abs(flat.positions[i] - x) < 1e-6) && Math.abs(flat.positions[i + 2] - 5) <= 1.5 + 1e-6) tops.add(Math.round(flat.positions[i + 1] * 1000) / 1000);
+  assert.deepEqual([...tops], [Math.round((10 + STREET_LIFT) * 1000) / 1000], 'the flat link a street\'s lift over its pads');
+  const decks = pads.map((one) => ({ ...one, base: 'raised', y: 1.5 })), cells = new Map(decks.map((one) => [one.id, { natural: 0 }]));
+  const deckLink = groundModel({ pads: decks, links: [{ id: 'l', kind: 'path', from: 'a', to: 'b', a: [9, 5], b: [15, 5], width: 3 }] }, 0, cells), linkOnly = groundModel({ pads: decks, links: [] }, 0, cells);
+  const recs = (m) => new Set(m.subMeshes.map((sm) => `${sm.textureArchive}:${sm.textureRecord}`));
+  assert.ok(deckLink.positions.length > linkOnly.positions.length + 12 * 3 * 2, 'planks and two posts under them');
+  assert.deepEqual(recs(deckLink), recs(linkOnly), 'of the decks\' own planks, no stone');
 });

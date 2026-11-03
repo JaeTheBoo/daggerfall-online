@@ -376,6 +376,7 @@ wiring in `src/scenes/`. A feature with one or two modules in a layer keeps them
 | `src/ui/naval/` | Ships on screen: the naval HUD, plunder and the yard's window. |
 | `src/ui/plus/` | Enhanced Plus: the pad, its binds, the cursor - its windows. |
 | `src/ui/poi/` | Points of interest: the editor's panels - its windows. |
+| `src/ui/townLayout/` | The town layout editor's panel: its tools, palette, counts, problems and saves (`src/scenes/townLayoutEditor.js` its machine). |
 | `src/ui/professions/` | The professions on screen: the HUD, the reticle, the pages and their styles. |
 | `src/ui/quest/` | Quests - its windows. |
 | `src/ui/questlines/` | The Quests tab's questline parts: objectives, rewards waiting, a questline's and a ladder's page (`06-Systems/Questlines-Arc.md` section 6). |

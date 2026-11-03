@@ -175,11 +175,10 @@ test('TOWN LAYOUT the made blocks of a family let go by name, the rest kept (mut
   assert.equal(portBlockFamilyHas('TLE2.RMB'), true);
 });
 
-test('TOWN LAYOUT the mount: on the POI editor\'s bag, the terrain client and the swap in it, behind `?layout` and never online (mutants: mounted online; mounted beside the POI editor)', () => {
+test('TOWN LAYOUT the mount: on the POI editor\'s bag, the terrain client and the swap its own, behind `?layout` and never online (mutants: mounted online; mounted beside the POI editor)', () => {
   const host = hostText('src/scenes/world.js'), mount = readFileSync(new URL('../../src/scenes/townLayoutMount.js', import.meta.url), 'utf8');
   assert.match(host, /const \{ mountPoiEditor, host: editorBag \} = createPoiEditorMount\(\{/);
-  assert.match(host, /walkMode, terrainGen, swap,/);
-  assert.match(host, /createTownLayoutMount\(editorBag, params\);/);
+  assert.match(host, /createTownLayoutMount\(editorBag, params, terrainGen, swap\);/);
   assert.match(mount, /if \(isOnlinePage\(globalThis\.location\?\.search \?\? ''\)\) return;/);
   assert.match(mount, /if \(params\?\.has\?\.\('layout'\) && !params\.has\('editor'\)\) mountTownLayout/);
   assert.match(mount, /host\.poiEditor = editor;/, 'the frame drives it as it drives the POI editor');

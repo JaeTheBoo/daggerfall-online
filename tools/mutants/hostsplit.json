@@ -2,8 +2,8 @@
   {
     "name": "HOST-SPLIT-a-ceiling-under-its-host",
     "file": "test/scenes/hostceiling.test.js",
-    "old": "['src/scenes/world.js', 'bootWorld', 33_804, MODULE]",
-    "new": "['src/scenes/world.js', 'bootWorld', 33_797, MODULE]",
+    "old": "['src/scenes/world.js', 'bootWorld', 33_802, MODULE]",
+    "new": "['src/scenes/world.js', 'bootWorld', 33_795, MODULE]",
     "tests": [
       "test/scenes/hostceiling.test.js"
     ]

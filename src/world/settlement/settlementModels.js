@@ -102,7 +102,8 @@ export function groundModel(plan, datum, cells, style = 'IliacBay', bare = () =>
   }
   const padById = new Map(plan.pads.map((pad) => [pad.id, pad]));
   // each street's band paved over its pad's yard: a quad a stretch, overlapping at a bend (one picture, laid by the world's
-  // axes, so the overlap shows no seam); never on a deck, whose planks are its street
+  // axes, so the overlap shows no seam) by no more than the stretch it meets runs, so no end overhangs its path; never on a
+  // deck, whose planks are its street
   for (const street of plan.streets ?? []) {
     const pad = padById.get(street.pad);
     if (!pad || pad.legacy || pad.base === 'raised') continue;
@@ -111,7 +112,8 @@ export function groundModel(plan, datum, cells, style = 'IliacBay', bare = () =>
       const a = path[i - 1], b = path[i], len = Math.hypot(b[0] - a[0], b[1] - a[1]);
       if (len < 1e-6) continue;
       const along = [(b[0] - a[0]) / len, (b[1] - a[1]) / len], side = [-along[1] * half, along[0] * half];
-      const back = i > 1 ? half : 0, on = i < path.length - 1 ? half : 0;   // a bend's joint filled from both stretches
+      const stretch = (j) => Math.hypot(path[j][0] - path[j - 1][0], path[j][1] - path[j - 1][1]);
+      const back = i > 1 ? Math.min(half, stretch(i - 1)) : 0, on = i < path.length - 1 ? Math.min(half, stretch(i + 1)) : 0;   // a bend's joint filled from both stretches
       const from = [a[0] - along[0] * back, a[1] - along[1] * back], to = [b[0] + along[0] * on, b[1] + along[1] * on];
       const corners = [[from[0] - side[0], from[1] - side[1]], [to[0] - side[0], to[1] - side[1]], [to[0] + side[0], to[1] + side[1]], [from[0] + side[0], from[1] + side[1]]];
       if (ringArea2(/** @type {any} */ (corners)) < 0) corners.reverse();
@@ -124,9 +126,16 @@ export function groundModel(plan, datum, cells, style = 'IliacBay', bare = () =>
     const lowFirst = ya <= yb, way = from && to && Math.abs(yb - ya) > 1e-6 ? flightOf(lowFirst ? l.a : l.b, lowFirst ? l.b : l.a, (lowFirst ? to : from).poly, (lowFirst ? from : to).poly) : null;
     const reach = way ? Math.min(flightRun(l.kind, yb - ya, way.enter), way.room - 0.05) : 0;
     const start = way ? [way.top[0] + way.dir[0] * reach, way.top[1] + way.dir[1] * reach] : l.a, end = way ? way.top : l.b;
-    const y0 = way ? Math.min(ya, yb) : ya, y1 = way ? Math.max(ya, yb) : yb;
+    // a flat link (its pads at one level) paved a street's lift over them, so it never ties with a yard in the depth
+    // buffer; between two decks, planks on posts, never a stone slab in the air
+    const decks = from?.base === 'raised' && to?.base === 'raised', lift = way ? 0 : STREET_LIFT;
+    const y0 = (way ? Math.min(ya, yb) : ya) + lift, y1 = (way ? Math.max(ya, yb) : yb) + lift;
     const dx = end[0] - start[0], dz = end[1] - start[1], len = Math.hypot(dx, dz) || 1, s = [(-dz / len) * l.width / 2, (dx / len) * l.width / 2];
-    const tex = l.kind === 'bridge' ? PLANK : PAVING;
+    const tex = l.kind === 'bridge' || decks ? PLANK : PAVING;
+    if (decks && !way && len > 2) {
+      const foot = Math.min(...[l.from, l.to].map((id) => { const cell = cells.get(id), level = /** @type {number} */ (Y.get(id)); return (cell?.low ?? cell?.natural ?? level) - 0.5; }));
+      for (const sign of [-1, 1]) mb.box(PLANK, [start[0] + dx / 2 + sign * s[0] * 0.8, (foot + y0) / 2, start[1] + dz / 2 + sign * s[1] * 0.8], [0.3, Math.max(0.5, y0 - foot), 0.3], 1);   // its posts at its middle
+    }
     if (l.kind === 'stairs') { flight(mb, { a: start, width: l.width }, y0, y1, dx / len, dz / len, len, s); continue; }
     const p = [[start[0] - s[0], y0, start[1] - s[1]], [start[0] + s[0], y0, start[1] + s[1]], [end[0] + s[0], y1, end[1] + s[1]], [end[0] - s[0], y1, end[1] - s[1]]];
     const up = [-(dx / len) * (y1 - y0), len, -(dz / len) * (y1 - y0)], m = Math.hypot(...up);

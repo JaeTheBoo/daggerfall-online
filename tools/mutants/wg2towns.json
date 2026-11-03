@@ -254,8 +254,8 @@
   {
     "name": "WG2TOWNS-marker-height",
     "file": "src/world/settle2/settle2Blocks.js",
-    "old": "  const markers = arrivals.map(([p, d, m0]) => clearSpot(at, p, d, m0, feats.placed)).filter(Boolean).map(([x, y]) => [...L(x, y), ground(x, y)]);",
-    "new": "  const markers = arrivals.map(([p, d, m0]) => clearSpot(at, p, d, m0, feats.placed)).filter(Boolean).map(([x, y]) => [...L(x, y), 0]);",
+    "old": "  const markers = townArrivals(at, feats.placed).map(([x, y]) => [...L(x, y), ground(x, y)]);",
+    "new": "  const markers = townArrivals(at, feats.placed).map(([x, y]) => [...L(x, y), 0]);",
     "tests": [
       "test/world/settle2/wg2towns.test.js"
     ]
@@ -553,8 +553,8 @@
   {
     "name": "WG2TOWNS-marker-features",
     "file": "src/world/settle2/settle2Blocks.js",
-    "old": "clearSpot(at, p, d, m0, feats.placed)",
-    "new": "clearSpot(at, p, d, m0)",
+    "old": "  return arrivals.map(([p, d, m0]) => clearSpot(at, p, d, m0, placed)).filter(Boolean);",
+    "new": "  return arrivals.map(([p, d, m0]) => clearSpot(at, p, d, m0)).filter(Boolean);",
     "tests": [
       "test/world/settle2/wg2towns.test.js"
     ]

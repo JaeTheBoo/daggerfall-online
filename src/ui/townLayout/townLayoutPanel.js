@@ -10,7 +10,7 @@ import { docTowns } from '../../world/gen2/edit/editLayers.js';
 
 export const TOWN_LAYOUT_STYLE_ID = 'tle-style';
 const CSS = `
-.tle-side { position: fixed; top: 8px; bottom: 44px; width: 250px; overflow: auto; z-index: 60; padding: 8px; background: rgba(16, 18, 22, 0.88);
+.tle-side { position: fixed; top: 8px; bottom: 44px; width: 250px; overflow: auto; z-index: 30; padding: 8px; background: rgba(16, 18, 22, 0.88);
   color: #e9e4d9; font: 12px system-ui, sans-serif; border: 1px solid #2b323b; border-radius: 6px; box-sizing: border-box; }
 .tle-left { left: 8px; } .tle-right { right: 8px; width: 290px; }
 .tle-side h2 { font-size: 11px; margin: 12px 0 4px; color: #c08a3e; text-transform: uppercase; letter-spacing: 0.06em; }
@@ -28,7 +28,7 @@ const CSS = `
 .tle-problems { margin: 0; padding-left: 16px; color: #e6b8b6; } .tle-problems li { cursor: pointer; margin: 2px 0; } .tle-problems li.tle-ok { color: #4fb36b; list-style: none; margin-left: -16px; }
 .tle-none { opacity: 0.45; pointer-events: none; }
 .tle-bake { font: 11px ui-monospace, monospace; background: #0b0d0f; padding: 6px; word-break: break-all; }
-.tle-bar { position: fixed; left: 270px; right: 310px; bottom: 8px; z-index: 60; display: flex; gap: 14px; align-items: center; padding: 6px 10px;
+.tle-bar { position: fixed; left: 270px; right: 310px; bottom: 8px; z-index: 30; display: flex; gap: 14px; align-items: center; padding: 6px 10px;
   background: rgba(16, 18, 22, 0.88); color: #c9c3b6; font: 12px system-ui, sans-serif; border: 1px solid #2b323b; border-radius: 6px; }
 .tle-bar .tle-why { color: #ff8a80; } .tle-bar .tle-busy { color: #c08a3e; }
 .tle-keys { color: #9aa3ad; line-height: 1.8; } .tle-keys kbd { border: 1px solid #3a424c; border-bottom-width: 2px; padding: 0 4px; border-radius: 3px; font: 11px ui-monospace, monospace; }
