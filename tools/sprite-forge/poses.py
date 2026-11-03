@@ -122,12 +122,14 @@ def stance(rot, yaw):
 
 
 def idle(frame, view, yaw):
+    # the weight on one leg, its hip a little out and the spine set back over it, the axe's shoulder a little lower,
+    # the head tilted and turned a few degrees: no two sides alike, as no one stands
     p = stance({
-        'pelvis': (0, 0, 10), 'spine': (4, 0, -4), 'chest': (2, 0, -4), 'neck': (6, 0, 0), 'head': (-8, 0, 0),
+        'pelvis': (0, 3, 10), 'spine': (4, -2, -4), 'chest': (2, 0, -4), 'neck': (6, 0, 2), 'head': (-8, 4, 3),
         'thigh_R': (-15, 14, 14), 'shin_R': (8, 0, 0), 'foot_R': (8, 0, -8),
         'thigh_L': (25, -2, -10), 'shin_L': (16, 0, 0), 'foot_L': (4, 0, 8),
         'clav_L': (0, -6, 0), 'uarm_L': (4, -12, 0), 'farm_L': (-12, 0, 8),
-        'clav_R': (0, 6, 0),
+        'clav_R': (0, 3, 0),
     }, yaw)
     grip_at, haft = IDLE_AXE.get(view, IDLE_AXE[None])
     axe = axe_at(p, grip_at, haft, (-0.7, 0.1, 0.7), pole_r=(-1, 0.6, -0.3))
@@ -149,21 +151,28 @@ WALK_LEGS = [
 ]
 
 
-def _mirror_legs(legs):
+def _mirror_legs(legs, stride=1.0):
+    """The other foot's step: the legs mirrored, the thighs' swing scaled by `stride`."""
     out = {}
     for j, (x, y, z) in legs.items():
-        out[j.replace('_L', '_X').replace('_R', '_L').replace('_X', '_R')] = (x, -y, -z)
+        out[j.replace('_L', '_X').replace('_R', '_L').replace('_X', '_R')] = (x * stride if 'thigh' in j else x, -y, -z)
     return out
 
 
 def walk(frame, view, yaw):
-    legs = WALK_LEGS[frame % 2] if frame < 2 else _mirror_legs(WALK_LEGS[frame % 2])
+    # the right foot's step is not the left's mirror: a little shorter, the foot turned out a little more, the hips
+    # and chest twisting a little less; the free arm swings back less than forward, the head keeps a slight tilt and
+    # the axe's shoulder sits lower, so the walk does not move like a mirror
+    legs = WALK_LEGS[frame % 2] if frame < 2 else _mirror_legs(WALK_LEGS[frame % 2], stride=0.9)
     lead_left = frame in (0, 1)
-    swing = (16 if frame == 0 else -16 if frame == 2 else 0)
+    if not lead_left:
+        x, y, z = legs['foot_R']
+        legs['foot_R'] = (x, y, z - 3)
+    swing = (16 if frame == 0 else -12 if frame == 2 else 0)
     p = stance({
-        'pelvis': (0, 0, -5 if lead_left else 5), 'spine': (8, 0, 0), 'chest': (3, 0, 3 if lead_left else -3),
-        'neck': (6, 0, 0), 'head': (-8, 0, 0),
-        'clav_L': (0, -6, 0), 'uarm_L': (swing, -15, 0), 'farm_L': (-16, 0, 8), 'clav_R': (0, 6, 0),
+        'pelvis': (0, 0, -5 if lead_left else 4), 'spine': (8, 0, 0), 'chest': (3, 0, 3 if lead_left else -2),
+        'neck': (6, 0, 0), 'head': (-8, 3, 0),
+        'clav_L': (0, -6, 0), 'uarm_L': (swing, -15, 0), 'farm_L': (-16, 0, 8), 'clav_R': (0, 4, 0),
         **legs}, yaw)
     bob = (0.0, 0.015, 0.0, 0.015)[frame]
     axe = axe_at(p, (-0.31, -0.10, 0.86 + bob), (-0.10, -1.0, 0.02), (-0.7, 0.1, 0.7))
