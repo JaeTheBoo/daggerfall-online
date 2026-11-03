@@ -12,7 +12,7 @@ const installed = existsSync(new URL('workerd/', SERVER)) && existsSync(new URL(
 
 test('a store and two workers answer, keep the control socket apart, and a crashed worker runs again', { skip: !installed && 'server/ has no workerd installed', timeout: 120_000 }, async () => {
   const dir = mkdtempSync(join(tmpdir(), 'dfo-acct-'));
-  const base = 21_000 + (process.pid % 900) * 10;
+  const base = Number(process.env.ACCOUNT_PORT_BASE) || 21_000 + (process.pid % 900) * 10;
   const s = settingsOf({ ACCOUNT_PROCS: '2', ACCOUNT_STATE: join(dir, 's'), ACCOUNT_RUN_DIR: join(dir, 'r'), ACCOUNT_PORT_BASE: String(base), ACCOUNT_CTL_BASE: String(base + 3), ACCOUNT_STORE_PORT: String(base + 6), ACCOUNT_CRONS: 'off' });
   const run = await serve(s);
   try {
