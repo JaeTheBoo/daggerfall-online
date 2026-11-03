@@ -32,12 +32,12 @@ is in.
 
 **Who owns a room.** A room's id is the one the runtime derives from its name, the same in every process. A process
 owns the rooms whose id's first 32 bits, modulo the count, give its number. The entry's `env.ROOMS` sends a stub's
-fetch for another process's room to that process's door, `127.0.0.1:8900+n`, and workerd pumps a WebSocket through.
+fetch for another process's room to that process's door, `127.0.0.1:8500+n`, and workerd pumps a WebSocket through.
 So a socket may enter by any process, and the cell directory, the layers, the hub's shards and its bus meet as they do
 on Cloudflare.
 
 **The doors.** A door answers only a request that carries `RELAY_PEER_KEY`, a secret the processes share. The public
-sockets (`127.0.0.1:8800+n`) strip that header from what Caddy sends, so no request from outside opens a door. Caddy
+sockets (`127.0.0.1:8400+n`) strip that header from what Caddy sends, so no request from outside opens a door. Caddy
 also closes `/__*`. A stopped process drains for its unit's stop timeout, then is killed: a peer's open connection to
 its door keeps workerd's drain going.
 

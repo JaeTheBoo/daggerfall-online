@@ -3,7 +3,7 @@
 // `workerd serve` for each, watched until every door says it is the process it was told to be. On the
 // box systemd runs each process instead (bible 11-Multiplayer/Hosting.md has the units).
 //
-//   node infra/relay/relayRun.mjs --procs 3 --state <dir>      ports 8800.. public, 8900.. doors
+//   node infra/relay/relayRun.mjs --procs 3 --state <dir>      ports 8400.. public, 8500.. doors
 //
 // --env-file names the relay's secrets (its values are read here, handed to each process's
 // environment). A RELAY_PEER_KEY is minted for the run when the file has none.

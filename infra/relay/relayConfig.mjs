@@ -19,9 +19,9 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const fromServer = createRequire(join(ROOT, 'server/package.json'));
 
 /** Where Caddy reaches process 0; process n listens on the next n ports. */
-export const PUBLIC_PORT = 8800;
+export const PUBLIC_PORT = 8400;
 /** Where the processes reach each other's doors. Never proxied. */
-export const DOOR_PORT = 8900;
+export const DOOR_PORT = 8500;
 /** The account service's address, until RELAY_ACCOUNTS says another. */
 export const ACCOUNTS_ADDRESS = '127.0.0.1:8787';
 /** The class the relay's one namespace runs. */
