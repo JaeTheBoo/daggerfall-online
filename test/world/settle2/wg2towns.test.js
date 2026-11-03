@@ -29,6 +29,7 @@ import { setTamrielFit } from '../../../src/world/tamriel/tamrielFrame.js';
 import { STREAMING_TERRAIN_SCALE } from '../../../src/world/terrain/terrainSampler.js';
 import { locationStartMarkers, locationArrivalLanding } from '../../../src/world/locationEntrance.js';
 import { collectBlockFlats } from '../../../src/world/rmbFlats.js';
+import { FEATURE_M } from '../../../src/world/settle2/settle2Features.js';
 import * as T from '../../../src/world/settle2/settle2Towns.js';
 import * as Bk from '../../../src/world/settle2/settle2Blocks.js';
 import { shellModelId, shellShapeOf, shellModel, isShellId, SHELL_STOREY_M, SETTLE2_SHELL_MODEL } from '../../../src/world/settle2/settle2Shell.js';
@@ -223,7 +224,8 @@ test('WG2-TOWNS PLACES: each town a row of the world\'s places on its pixel, its
   } finally { console.warn = warn; }
 });
 
-test('WG2-TOWNS ARRIVAL: a town\'s grid is its whole pixel, so an arrival lands at its nearest start marker - its plaza and a few metres in from each way in, each on the region\'s ground - never at the pixel\'s edge, where DFU stands a village\'s (mutants: the landing\'s departure, a marker\'s height)', () => {
+test('WG2-TOWNS ARRIVAL: a town\'s grid is its whole pixel, so an arrival lands at its nearest start marker - its plaza and a few metres in from each way in, each on the region\'s ground and clear of its walls, gates and wells - never at the pixel\'s edge, where DFU stands a village\'s (mutants: the landing\'s departure, a marker\'s height, a marker under a gate)', () => {
+  const segDist = (p, a, b) => { const ex = b[0] - a[0], ey = b[1] - a[1], l = ex * ex + ey * ey, t = l ? Math.max(0, Math.min(1, ((p[0] - a[0]) * ex + (p[1] - a[1]) * ey) / l)) : 0; return Math.hypot(p[0] - a[0] - t * ex, p[1] - a[1] - t * ey); };
   for (const at of TOWNS) {
     const loc = synthesizeSettle2Location(at, BASE), base = T.settle2Base(at.town), blocks = [];
     for (let i = 0; i < 64; i++) blocks.push({ originX: (i % 8) * 102.4, originZ: Math.floor(i / 8) * 102.4, flats: collectBlockFlats(served(loc.exterior.exteriorData.blockNames[i]), 0) });
@@ -233,6 +235,15 @@ test('WG2-TOWNS ARRIVAL: a town\'s grid is its whole pixel, so an arrival lands 
       const wx = at.px + x / P, wy = at.py + 1 - z / P, ground = T.sceneOf(at.region.heightAt(wx, wy)) - base;
       assert.ok(Math.abs(y - ground) < 0.2, `${at.town.id}: a marker on the ground (${y} for ${ground})`);
       assert.equal(at.region.waterAt(wx, wy), null, `${at.town.id}: a marker over no water`);
+      const m = [wx * P, wy * P];
+      for (const f of at.town.features) {
+        if (f.kind === 'gate') assert.ok(Math.hypot(m[0] - f.at[0] * P, m[1] - f.at[1] * P) > FEATURE_M.opening / 2 + FEATURE_M.tower + 1, `${at.town.id}: a marker clear of its gate`);
+        if (f.kind === 'well') assert.ok(Math.hypot(m[0] - f.at[0] * P, m[1] - f.at[1] * P) > 2.5, `${at.town.id}: a marker clear of its well`);
+        if (f.kind === 'wall' || f.kind === 'yard') for (let i = 0; i + 1 < f.pts.length + (f.closed === false ? 0 : 1); i++) {
+          const a = f.pts[i].map((v) => v * P), b = f.pts[(i + 1) % f.pts.length].map((v) => v * P);
+          assert.ok(segDist(m, a, b) > FEATURE_M.wall / 2 + 1, `${at.town.id}: a marker off its ${f.kind}'s line`);
+        }
+      }
       for (const b of at.town.buildings) {
         const dx = (wx - b.at.x) * P, dy = (wy - b.at.y) * P, n = b.at.dir, deck = b.ground.kind === 'stilts' ? 1.2 : 0;
         assert.ok(!(Math.abs(dx * -n[1] + dy * n[0]) < b.footprint[0] / 2 + 1 && Math.abs(dx * n[0] + dy * n[1]) < b.footprint[1] / 2 + 1 + deck), `${at.town.id}: a marker under ${b.id}`);

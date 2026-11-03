@@ -254,8 +254,8 @@
   {
     "name": "WG2TOWNS-marker-height",
     "file": "src/world/settle2/settle2Blocks.js",
-    "old": "  const markers = arrivals.map(([p, d, m0]) => clearSpot(at, p, d, m0)).filter(Boolean).map(([x, y]) => [...L(x, y), ground(x, y)]);",
-    "new": "  const markers = arrivals.map(([p, d, m0]) => clearSpot(at, p, d, m0)).filter(Boolean).map(([x, y]) => [...L(x, y), 0]);",
+    "old": "  const markers = arrivals.map(([p, d, m0]) => clearSpot(at, p, d, m0, feats.placed)).filter(Boolean).map(([x, y]) => [...L(x, y), ground(x, y)]);",
+    "new": "  const markers = arrivals.map(([p, d, m0]) => clearSpot(at, p, d, m0, feats.placed)).filter(Boolean).map(([x, y]) => [...L(x, y), 0]);",
     "tests": [
       "test/world/settle2/wg2towns.test.js"
     ]
@@ -417,8 +417,8 @@
   {
     "name": "WG2TOWNS-marker-clear",
     "file": "src/world/settle2/settle2Blocks.js",
-    "old": "    if (!near(x, y) && !at.region.waterAt(x, y)) return [x, y];",
-    "new": "    return [x, y];",
+    "old": "    if (!near(x, y) && !at.region.waterAt(x, y) && placed.every((feature) => clearOf(feature, x, y))) return [x, y];",
+    "new": "    if (placed.every((feature) => clearOf(feature, x, y))) return [x, y];",
     "tests": [
       "test/world/settle2/wg2towns.test.js"
     ]
@@ -549,5 +549,34 @@
     "tests": [
       "test/world/settle2/wg2towns_features.test.js"
     ]
+  },
+  {
+    "name": "WG2TOWNS-marker-features",
+    "file": "src/world/settle2/settle2Blocks.js",
+    "old": "clearSpot(at, p, d, m0, feats.placed)",
+    "new": "clearSpot(at, p, d, m0)",
+    "tests": [
+      "test/world/settle2/wg2towns.test.js"
+    ]
+  },
+  {
+    "name": "WG2TOWNS-marker-gate",
+    "file": "src/world/settle2/settle2Blocks.js",
+    "old": "  if (feature.kind === 'gate') return off > FEATURE_M.opening / 2 + FEATURE_M.tower + 1.5;",
+    "new": "  if (feature.kind === 'gate') return true;",
+    "tests": [
+      "test/world/settle2/wg2towns.test.js"
+    ]
+  },
+  {
+    "name": "WG2TOWNS-marker-wall",
+    "file": "src/world/settle2/settle2Blocks.js",
+    "old": "    return Math.sqrt(offX * offX + offY * offY) > FEATURE_M.wall / 2 + 1.5;",
+    "new": "    return true;",
+    "tests": [
+      "test/world/settle2/wg2towns.test.js"
+    ],
+    "equivalent": true,
+    "why": "No shipped way in crosses its wall's or a yard's line off its gate, which the gate's clearance covers; kept for a way that bends across a wall, where a marker would stand on its top."
   }
 ]

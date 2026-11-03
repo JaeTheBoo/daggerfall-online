@@ -184,7 +184,8 @@ model, not a way: a tile's corners are 6.4 m apart, so a way worn for it would t
 the walkers' grid along its line.
 
 A departure from DFU: an arrival at a town lands at its nearest way in, as a city's does - its grid is its whole pixel,
-so a village's edge landing would be the next pixel.
+so a village's edge landing would be the next pixel. Each start marker stands clear of the town's buildings, walls,
+gates, wells and stalls, so the arrival's ray meets the ground and never a lintel.
 
 ## Editing and publishing
 

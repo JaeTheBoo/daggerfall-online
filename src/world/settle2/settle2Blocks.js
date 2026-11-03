@@ -8,7 +8,7 @@
 // ground; the town map's bytes are its buildings, and outside its footprint the walkers' grid is shut.
 import { settle2TownOf, settle2BlockName, settle2BlockOf, settle2BlockIndex, settle2BlockAt, settle2Base, sceneOf } from './settle2Towns.js';
 import { shellModelId } from './settle2Shell.js';
-import { settle2Features, installSettle2Models, featureShapeOf } from './settle2Features.js';
+import { settle2Features, installSettle2Models, featureShapeOf, FEATURE_M } from './settle2Features.js';
 import { FABRIC_DONORS, fabricDonorOf, fabricDoorModelId, installFabricDoors, automapByteOf } from '../imperialFabricBuildings.js';
 import { fabricInteriorGrid, fabricInteriorPlan, fabricInteriorRecord } from '../interior/fabricInterior.js';
 import { portBlockJson, startMarkerAt, CAPITAL_NO_GROUND, CAPITAL_CLOSED_BYTE } from '../tamrielCapitals.js';
@@ -107,14 +107,15 @@ function townPlan(at) {
     for (let i = 0; i + 1 < r.pts.length; i++) list.push([...T(r.pts[i][0], r.pts[i][1]), ...T(r.pts[i + 1][0], r.pts[i + 1][1]), half]);
   }
   ways.squares.push([...T(town.plaza.x, town.plaza.y), town.plaza.r / TILE]);
-  // its start markers: on its plaza and in from each way in, each the first spot on the way clear of every building (a
-  // stilt house's deck with it) and of the water, at the region's ground over the plane - an arrival's floor its own
-  const base = settle2Base(town), ground = (x, y) => sceneOf(at.region.heightAt(x, y)) - base;
-  const arrivals = [[[town.plaza.x, town.plaza.y], [1, 0], town.plaza.r / 3], ...town.entrances.map((e) => [e.at, [-e.dir[0], -e.dir[1]], 6])];
-  const markers = arrivals.map(([p, d, m0]) => clearSpot(at, p, d, m0)).filter(Boolean).map(([x, y]) => [...L(x, y), ground(x, y)]);
   // its features (settle2Features.js) - each a misc model at its anchor - its fields' crop ground, and the walkers kept off
   // a terrace's edge (but at its stair) and off the well and the stalls
   const feats = settle2Features(town, (x, y) => at.region.heightAt(x, y), (x, y) => at.region.waterAt(x, y));
+  // its start markers: on its plaza and in from each way in, each the first spot on the way clear of every building (a
+  // stilt house's deck with it), of every wall, gate, well and stall, and of the water, at the region's ground over the
+  // plane - an arrival's floor its own, never a lintel or a wall's top
+  const base = settle2Base(town), ground = (x, y) => sceneOf(at.region.heightAt(x, y)) - base;
+  const arrivals = [[[town.plaza.x, town.plaza.y], [1, 0], town.plaza.r / 3], ...town.entrances.map((e) => [e.at, [-e.dir[0], -e.dir[1]], 6])];
+  const markers = arrivals.map(([p, d, m0]) => clearSpot(at, p, d, m0, feats.placed)).filter(Boolean).map(([x, y]) => [...L(x, y), ground(x, y)]);
   const features = feats.placed.map((f) => ({ ...f, c: L(f.at[0], f.at[1]), h: sceneOf(f.z) - base }));
   for (const q of feats.fields) ways.fields.push([0, 2, 4, 6].flatMap((k) => T(q[k], q[k + 1])));
   for (const f of features) rects.push(...closedAt(f, town.buildings.find((b) => b.at.x === f.at[0] && b.at.y === f.at[1])));
@@ -124,17 +125,31 @@ function townPlan(at) {
   return plan;
 }
 /** The first spot from `p` along `d` (map), `m0` metres on and then every two to forty, that stands clear of every
- *  building by a stride and a half (a stilt house's deck out before its door with it) and over no water; or null. */
-function clearSpot(at, p, d, m0) {
+ *  building by a stride and a half (a stilt house's deck out before its door with it), clear of every feature that stands
+ *  over the ground (`placed`: settle2Features.js) and over no water; or null. */
+function clearSpot(at, p, d, m0, placed = []) {
   const near = (x, y) => at.town.buildings.some((b) => {
     const dx = (x - b.at.x) * PX, dy = (y - b.at.y) * PX, n = b.at.dir, deck = b.ground?.kind === 'stilts' ? 1.2 : 0;
     return Math.abs(dx * -n[1] + dy * n[0]) < b.footprint[0] / 2 + 1.5 && Math.abs(dx * n[0] + dy * n[1]) < b.footprint[1] / 2 + 1.5 + deck;
   });
   for (let m = m0; m <= 40; m += 2) {
     const x = p[0] + (d[0] * m) / PX, y = p[1] + (d[1] * m) / PX;
-    if (!near(x, y) && !at.region.waterAt(x, y)) return [x, y];
+    if (!near(x, y) && !at.region.waterAt(x, y) && placed.every((feature) => clearOf(feature, x, y))) return [x, y];
   }
   return null;
+}
+/** Whether a spot (map) stands a stride and a half clear of a feature's model: off a wall's or a yard's line, out of a
+ *  gate's towers and from under its lintel, off a well and a stall. Sums, products and Math.sqrt alone. */
+function clearOf(feature, x, y) {
+  const dx = (x - feature.at[0]) * PX, dy = (y - feature.at[1]) * PX, off = Math.sqrt(dx * dx + dy * dy);
+  if (feature.kind === 'wall' || feature.kind === 'yard') {
+    const along = [feature.dir[1], -feature.dir[0]], half = /** @type {any} */ (featureShapeOf(feature.id)).len / 2, reach = dx * along[0] + dy * along[1];
+    const at = reach < -half ? -half : reach > half ? half : reach, offX = dx - along[0] * at, offY = dy - along[1] * at;
+    return Math.sqrt(offX * offX + offY * offY) > FEATURE_M.wall / 2 + 1.5;
+  }
+  if (feature.kind === 'gate') return off > FEATURE_M.opening / 2 + FEATURE_M.tower + 1.5;
+  if (feature.kind === 'well' || feature.kind === 'stall') return off > 3;
+  return true;
 }
 /** The walkers' grid shut under a feature (the town map's closed byte): a terrace's ring but its stair's gap, a yard's wall, a
  *  well, a stall.
