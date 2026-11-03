@@ -382,8 +382,8 @@
   {
     "name": "AUDIT-SCALE-II-L5-knob-unchecked",
     "file": "tools/loadHarness.mjs",
-    "old": "  if (out.wire !== 1 && out.wire !== 2) throw new Error(`--wire is 1 or 2, not ${out.wire}`); // AUDIT SCALE II L5\n  for (const k of ['ramp', 'chat-every', 'save-kb']) if (!(out[k] >= 0)) throw new Error(`--${k} cannot be negative`);",
-    "new": "  for (const k of ['ramp', 'chat-every', 'save-kb']) if (!(out[k] >= 0)) throw new Error(`--${k} cannot be negative`);",
+    "old": "  if (out.wire !== 1 && out.wire !== 2) throw new Error(`--wire is 1 or 2, not ${out.wire}`); // AUDIT SCALE II L5\n  if (!Number.isSafeInteger(out['relay-procs']) || out['relay-procs'] < 0)",
+    "new": "  if (!Number.isSafeInteger(out['relay-procs']) || out['relay-procs'] < 0)",
     "tests": [
       "test/server/auditscale2_acct.test.js"
     ],

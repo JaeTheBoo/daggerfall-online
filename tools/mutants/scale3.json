@@ -22,8 +22,8 @@
   {
     "name": "SCALE3-socket-unguarded",
     "file": "tools/loadHarness.mjs",
-    "old": "      if (!String(url).startsWith(allowed))\n        throw new Error(`the load harness reaches its own relay only - refused ${url}`);\n      super(url, protocols);",
-    "new": "      super(url, protocols);",
+    "old": "      if (!String(url).startsWith(allowed))\n        throw new Error(`the load harness reaches its own relay only - refused ${url}`);\n      const room = String(url).slice(allowed.length);",
+    "new": "      const room = String(url).slice(allowed.length);",
     "tests": [
       "test/net/scale3.test.js"
     ],
