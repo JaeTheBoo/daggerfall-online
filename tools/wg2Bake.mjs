@@ -1,5 +1,5 @@
 // THE BAKE TOOL. Makes a region's bake offline - the erosion a client
-// never runs (WG-4) - and writes it gzipped where the game serves it: `node tools/wg2Bake.mjs <id|all> [--out dir]`.
+// never runs - and writes it gzipped where the game serves it: `node tools/wg2Bake.mjs <id|all> [--out dir]`.
 // `--check` bakes again and compares each print with the file's, writing nothing; `--doc <package.json>` applies an editor
 // package as the authored overrides (its base must be the served bake); `--province <Key>` bakes a province's tiles
 // (tiling.js; `--tile`, `--overlap`) and prints their manifest rows; `--lean` writes the runtime planes alone (a

@@ -2,7 +2,7 @@
 // THE CANONICAL GEOGRAPHY a bake reads - only what the repository owns,
 // so a bake ships and every machine makes it again: the provinces' authored rings, the ranges' spines and the great
 // rivers (world/tamriel/tamrielGeography.js), and the owner's relief (tamrielReliefData.js, loaded by canonReady) unmasked. The player's
-// traced picture is never read (WG-3): a raster made from it is game data. The fit that lays the picture on the world
+// traced picture is never read: a raster made from it is game data. The fit that lays the picture on the world
 // is the manifest's, recorded from the freeware's own files, so the bake's pixels are the world's.
 import { PROVINCES, MOUNTAIN_RANGES, RIVERS, pts } from '../tamriel/tamrielGeography.js';
 import { PROVINCE_OF_ID } from '../tamriel/tamrielLand.js';

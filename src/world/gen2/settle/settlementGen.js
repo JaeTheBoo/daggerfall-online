@@ -24,7 +24,7 @@ export const townStyleOf = (k) => STYLES.find((s) => s.key === k) ?? null;
 export const typeOf = (k) => SETTLEMENT_KINDS.find((t) => t.key === k) ?? null;
 
 /** The rays a footprint is cast along: 48 unit vectors, made by turning one by 7.5 degrees (its cosine and sine as
- *  literals: exact, WG-2). */
+ *  literals: exact). */
 export const RAYS = (() => {
   const C = 0.9914448613738104, S = 0.13052619222005157, out = [];
   let x = 1, y = 0;

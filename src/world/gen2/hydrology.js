@@ -120,7 +120,7 @@ export function hydrology(spec, elev, air, cellM, o = {}) {
     if (drop >= FALL_DROP && slope >= FALL_SLOPE) { water.data[k] |= WATER_KIND.fall; falls.push({ x: cx(elev, k, r), y: cy(elev, k, r), drop, q: Q[k], kind: 'fall' }); }
     else if (drop >= RAPIDS_DROP && slope >= FALL_SLOPE * 0.3) falls.push({ x: cx(elev, k, r), y: cy(elev, k, r), drop, q: Q[k], kind: 'rapids' });
   }
-  // the valley floor under a river stands at its water (the channel itself is carved by the vector river, WG-6)
+  // the valley floor under a river stands at its water (the channel itself is carved by the vector river)
   const carved = elev.clone();
   for (let k = 0; k < n; k++) if (water.data[k] & WATER_KIND.river) carved.data[k] = Math.min(carved.data[k], S[k] + 0.5);
   // height above the nearest water down the network, and that water's depth (for the flood plain), downstream first

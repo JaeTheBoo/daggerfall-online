@@ -63,7 +63,7 @@ export function roleOfType(type) {
 }
 
 /** @typedef {{ x: number, y: number, z: number, dir: [number, number] }} Place world pixels x, y; metres z; dir the door's
- *  facing as a unit vector (never an angle: an angle's sine and cosine are each engine's own, WG-2) */
+ *  facing as a unit vector (never an angle: an angle's sine and cosine are each engine's own) */
 /** @typedef {{ id: string, settlement: string, role: string, type: number, prefab: string, at: Place, footprint: [number, number],
  *   storeys: number, doors: Place[], services: string[], access: string, interior: { kind: 'rmb'|'generated'|'none', ref?: any },
  *   home?: { mapId: number, key: number }, legacy?: { mapId: number, key: number, layout: string }, genKey?: string,

@@ -1,5 +1,5 @@
 // @ts-check
-// WG2 THE WORLD MANIFEST ("The manifest"; WG-5): which world this is - its seed,
+// WG2 THE WORLD MANIFEST ("The manifest"): which world this is - its seed,
 // the versions of the geography, the generator, the environment's tables, the authored edits and the settlements, the
 // fit the bakes were made on - and which regions are published. Every gameplay ground a published region changes is
 // bound to the online ground law: `groundPrints` holds the published set's print under each GROUND_LAW, and a pin
@@ -55,7 +55,7 @@ export function touchesBay(R) {
   return R.x < 1000 + BAY_REACH && R.y < 500 + BAY_REACH && R.x + R.w > -BAY_REACH && R.y + R.h > -BAY_REACH;
 }
 const overlap = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
-/** A migration over the Bay's ground is the owner's word, quoted and dated (Phase 6: never the default). */
+/** A migration over the Bay's ground is the owner's word, quoted and dated (never the default). */
 const migrationOk = (g) => !!g && typeof g.by === 'string' && g.by.length > 0 && typeof g.quote === 'string' && g.quote.length > 8 && /^\d{4}-\d{2}-\d{2}$/.test(g.date ?? '');
 
 const print = (s) => fnv1a(new TextEncoder().encode(s)).toString(16).padStart(8, '0');

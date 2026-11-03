@@ -1638,7 +1638,7 @@ export function createPixelBuild(host) {
       const origin = host.state.pixelTranslation(px, py);
       host.rideGround(origin, pkey, (x, z) => settlementMovedAt(owedTown, origin, x, z, TERRAIN_SIZE / (HEIGHTMAP_DIMENSION - 1)), key !== pkey);
     }
-    if (homeTown) host._homeLookV = -1;   // HOME-LOOK (AUDIT): a town's pixel stood after the registry moved is painted by the next refresh
+    if (homeTown || settlementHomeTown(settlement)) host._homeLookV = -1;   // HOME-LOOK (AUDIT): a town's or a settlement's pixel stood after the registry moved is painted by the next refresh
     // AUDIT-TO1 B3: the second hook. BOOT-TDZ2: THE MOD IS ASKED FIRST,
     // because this builder runs inside the boot's OWN first build and
     // `playerTravelPixel()` reads `walkMode`, `player` and `cam` - three

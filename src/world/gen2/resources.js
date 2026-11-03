@@ -3,7 +3,7 @@
 // a terrane's rock carries it, at the outcrop; timber where the forest stands thick; fish in the larger rivers and the
 // lakes; farmland where the soil is deep, wet and level; game where the woods meet open ground; salt on a dry lake's
 // floor. Each site's id is its world pixel's key, its kind and its good, so it is the same site in every session. The
-// economy's numbers stay the server's (WG-8): a site says where and how rich, never what it pays.
+// economy's numbers stay the server's: a site says where and how rich, never what it pays.
 import { worldPixelKey } from '../worldWide/worldGrid.js';
 import { TERRANE_PX, terraneSeed } from './geology.js';
 import { WATER_KIND } from './hydrology.js';
