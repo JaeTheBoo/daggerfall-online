@@ -9,6 +9,8 @@ RELAY_PROCS=${RELAY_PROCS:-16}
 ACCOUNT_PROCS=${ACCOUNT_PROCS:-8}
 GS_WORKERS=${GS_WORKERS:-24}
 GS_ENFORCE=${GS_ENFORCE:-0}
+# The load bots' box. Its requests that carry the load key name their own address (tools/loadFleet.mjs).
+LOAD_FROM=${LOAD_FROM:-}
 WORKERD=$APP/server/node_modules/@cloudflare/workerd-linux-64/bin/workerd
 
 echo "== keys and configs"
@@ -176,6 +178,17 @@ upstreams() { # first port, count
 }
 RELAYS=$(upstreams 8400 "$RELAY_PROCS")
 ACCOUNTS=$(upstreams 8801 "$ACCOUNT_PROCS")
+# A request names its own address only from LOAD_FROM with the load key; every other is set to its peer's.
+# Caddy reads the key from its own environment, so the key is never in the Caddyfile.
+LOAD_ENV=$BETA/secrets/load.env
+OWN_ADDRESS="request_header X-DFO-Load-Ip {remote_host}"
+if [ -n "$LOAD_FROM" ]; then
+  [ -f "$LOAD_ENV" ] || (umask 077 && printf 'DFO_LOAD_KEY=%s\n' "$(openssl rand -hex 32)" > "$LOAD_ENV")
+  mkdir -p /etc/systemd/system/caddy.service.d
+  printf '[Service]\nEnvironmentFile=-%s\n' "$LOAD_ENV" > /etc/systemd/system/caddy.service.d/dfo-load.conf
+  systemctl daemon-reload
+  OWN_ADDRESS=$(printf '@notload not {\n\t\tremote_ip %s\n\t\theader X-DFO-Load-Key {$DFO_LOAD_KEY}\n\t}\n\trequest_header @notload X-DFO-Load-Ip {remote_host}' "$LOAD_FROM")
+fi
 # The account service keys its sign-in line and address limits on CF-Connecting-IP, which only Caddy can set.
 # The 127.0.0.1:8787 site is how the relay and the game server reach the account service's workers.
 cat > /etc/caddy/Caddyfile <<EOF
@@ -186,13 +199,16 @@ cat > /etc/caddy/Caddyfile <<EOF
 
 beta-accounts.daggerfalljs.dev {
 	import runtime_closed
+	$OWN_ADDRESS
 	reverse_proxy$ACCOUNTS {
 		lb_policy least_conn
 		lb_try_duration 5s
 		fail_duration 10s
 		health_uri /v1/health
 		health_interval 5s
-		header_up CF-Connecting-IP {remote_host}
+		header_up CF-Connecting-IP {http.request.header.X-DFO-Load-Ip}
+		header_up -X-DFO-Load-Ip
+		header_up -X-DFO-Load-Key
 	}
 }
 
@@ -219,7 +235,7 @@ beta-gs.daggerfalljs.dev {
 	reverse_proxy 127.0.0.1:8790
 }
 EOF
-caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile 2>&1 | tail -1
+(set -a && { [ ! -f "$LOAD_ENV" ] || . "$LOAD_ENV"; } && caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile 2>&1 | tail -1)
 systemctl reload caddy
 
 echo "== waiting for the services"

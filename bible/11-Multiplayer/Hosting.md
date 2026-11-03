@@ -84,7 +84,9 @@ port and needs a key made at each start. `run.mjs fire "<cron>"` fires one by ha
 worker; `run.mjs metrics` sums them by route.
 
 **The client's address.** The sign-in line and the address buckets key on `CF-Connecting-IP`. Nothing on the box
-sets it but Caddy, so Caddy must set it to the client's address on every request.
+sets it but Caddy, so Caddy must set it to the client's address on every request. Only the load bots' box, `LOAD_FROM`
+in `beta-stack.sh`, may name others: its requests that carry the key in `secrets/load.env` give their own address in
+`X-DFO-Load-Ip`. Caddy reads the key from its environment, so it is never in the Caddyfile.
 
 **What it holds.** `infra/accounts/bench.mjs` measures each layout. On the dedicated box the store is one thread and
 holds about 900 heartbeats a second (about 5,000 statements). A sign-in hashes a password, 11 to 21 ms of a worker's
@@ -141,13 +143,15 @@ With no addresses the fleet stands a stack on this box: both Workers under `wran
 game server beside them on loopback only, trusting the stack's identity key. `--port` and `--inspect-port` keep a
 shared box's ports apart. Against a stack already running, the fleet keeps its guests in
 `~/.dfo-load/guests-<host>.jsonl`, and the next run signs them in again. `--make-only 1` makes them and stops. With
-`DFO_LOAD_KEY` set, each bot names its own address in `X-DFO-Load-Ip` beside the key, for a front that checks it.
+`DFO_LOAD_KEY` set, each bot names its own address in `X-DFO-Load-Ip` beside the key, which the beta believes from
+the VPS alone.
 
 The bots run on the VPS and the stack on the dedicated box, so they never share a core. From a checkout on the VPS,
 with `npm ci` run in it and in `server/`:
 
 ```sh
 export ARENA2_PATH=/root/bench/dfdata/arena2
+set -a; . /root/bench/load.env; set +a
 B='--accounts https://beta-accounts.daggerfalljs.dev --relay wss://beta-relay.daggerfalljs.dev --gs wss://beta-gs.daggerfalljs.dev'
 node tools/loadFleet.mjs $B --steps 2000 --make-only 1
 node tools/loadFleet.mjs $B --steps 100,500,1000,2000 --hold 300 --json fleet.json
@@ -158,6 +162,3 @@ node tools/loadFleet.mjs $B --steps 100,500,1000,2000 --hold 300 --json fleet.js
 - There are no backups: a lost box loses every beta character.
 - The account store is one thread. Past about 900 heartbeats a second, it is the ceiling.
 - A new relay process count means a stop: the room files move before the processes start again.
-- Bots run from the VPS share its one address, which Caddy sets as `CF-Connecting-IP`. So they share one address's
-  bounds: 60 sign-ups and sign-ins each 15 minutes, 240 yard reads a minute and one place in the sign-in line. 2,000
-  guests then take eight hours to make, and most yard reads are refused. Nothing on the box reads `X-DFO-Load-Ip` yet.
