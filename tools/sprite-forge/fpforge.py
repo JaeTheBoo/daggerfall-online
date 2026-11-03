@@ -20,17 +20,19 @@ import numpy as np  # noqa: E402
 import fpmodel  # noqa: E402
 import fpstage  # noqa: E402
 
-# a material's class in the reference (reference.mjs): 5 the metal band, else 1
-CLASSES = {'blade': 5, 'head': 5, 'spike': 5}
+# a material's class in the reference (reference.mjs): 5 the band the metal dye recolours, else 1
+CLASSES = {'blade': 5, 'sleeve': 5}
 FIT = {}     # '<record>:<frame>' -> the frame's pose (fpstage.pose_matrix's)
-GRADE = {}   # material -> {'lum': [its brightness at GRADE_AT shares, the reference's]} (fpcolour.py)
+# material -> its grade (fpcolour.py): {'lum': [brightness at its shares, the reference's]} for a material drawn grey,
+# {'rgb': [[a channel at its shares, the reference's], ...]} for any other
+GRADE = {}
 
 
 def load(spec_path):
     """The spec and every table beside it laid on: shape, poses, grade, lights."""
     spec = json.load(open(spec_path))
     base = spec_path[:-len('.json')]
-    fpmodel.load_shape(base + '-shape.json')
+    fpmodel.load_shape(base + '-shape.json', spec['weapon'])
     FIT.clear()
     if os.path.exists(base + '-fit.json'):
         FIT.update(json.load(open(base + '-fit.json')))
@@ -43,6 +45,11 @@ def load(spec_path):
 
 def rect(rec):
     return [*rec['screen'], *rec['canvas']]
+
+
+def part_of(spec, rec):
+    """The part of the weapon a record shows (a punch's fist, a kick's boot): the record's, else the weapon's first."""
+    return rec.get('part') or fpmodel.parts(spec['weapon'])[0]
 
 
 def write_table(path, table):
@@ -68,34 +75,35 @@ class Eye:
         fpstage.setup(fpmodel.SHAPE, samples)
         self.weapon = spec['weapon']
         self.M = fpmodel.palette()
-        self.ob = fpmodel.build(self.weapon, self.M)
-        self.names = list(fpmodel.WEAPONS[self.weapon][1])
-        self.ids = fpmodel.triangles(self.weapon, {n: k + 1 for k, n in enumerate(self.names)})
+        self.obs = fpmodel.build(self.weapon, self.M)
+        self.names = list(fpmodel.WEAPONS[self.weapon]['mats'])
+        ids = {n: k + 1 for k, n in enumerate(self.names)}
+        self.ids = {part: fpmodel.triangles(self.weapon, ids, part=part) for part in self.obs}
         self.tmp = os.path.join(tempfile.mkdtemp(), 'f.png')
 
-    def matrix(self, pose):
+    def matrix(self, pose, part):
         S = fpmodel.SHAPE
-        M, _ = fpstage.pose_matrix(pose, S, fpmodel.length(self.weapon))
+        M, _ = fpstage.pose_matrix(pose, S, fpmodel.length(self.weapon, S, part))
         return np.diag([1.0, 1.0, S['aspect'], 1.0]) @ M   # the screen's pixel aspect, laid on the scene
 
-    def id_map(self, pose):
+    def id_map(self, pose, part):
         """Each pixel's material (its index in `names`, from 1; 0 none), by the fitter's raster."""
-        v, t, c = self.ids
-        M, _ = fpstage.pose_matrix(pose, fpmodel.SHAPE, fpmodel.length(self.weapon))
+        v, t, c = self.ids[part]
+        M, _ = fpstage.pose_matrix(pose, fpmodel.SHAPE, fpmodel.length(self.weapon, fpmodel.SHAPE, part))
         P = v @ M[:3, :3].T + M[:3, 3]
         tri = fpstage.raster(*fpstage.project(P, fpmodel.SHAPE), t)
         return np.where(tri >= 0, c[np.maximum(tri, 0)], 0)
 
-    def screen(self, pose, raw=False):
-        """The whole screen with the weapon at `pose`, graded (or `raw`, as rendered): (h, w, 4) uint8."""
+    def screen(self, pose, part, raw=False):
+        """The whole screen with `part` at `pose`, graded (or `raw`, as rendered): (h, w, 4) uint8."""
         from mathutils import Matrix
         import stage
-        self.ob.matrix_world = Matrix(self.matrix(pose).tolist())
+        for name, ob in self.obs.items():
+            ob.hide_render = name != part
+        self.obs[part].matrix_world = Matrix(self.matrix(pose, part).tolist())
         work = stage.render_rgba(self.tmp)
-        return work if raw else finish(work, self.id_map(pose), self.names)
+        return work if raw else finish(work, self.id_map(pose, part), self.names)
 
-
-GRADE_AT = (1, 10, 25, 50, 75, 90, 99)
 
 
 def finish(work, ids, names):
@@ -118,7 +126,10 @@ def finish(work, ids, names):
             want = np.interp(lum[m], *g['lum']) if g else lum[m]
             out[m, :3] = np.clip(np.round(want), 0, 255).astype(np.uint8)[:, None]
             continue
-        if g:
+        if g and 'rgb' in g:   # each channel mapped share for share onto the reference's under it
+            for c, (src, dst) in enumerate(g['rgb']):
+                out[m, c] = np.clip(np.round(np.interp(rgb[m][:, c], src, dst)), 0, 255).astype(np.uint8)
+        elif g:
             want = np.interp(lum[m], *g['lum'])
             out[m, :3] = np.clip(np.round(rgb[m] * (want / np.maximum(lum[m], 1.0))[:, None]), 0, 255).astype(np.uint8)
         px = out[m, :3].astype(np.int16)
@@ -139,7 +150,7 @@ def screens(eye, spec, records=None):
         if 'mirror' in rec:
             out[r] = [s[:, ::-1].copy() for s in of(rec['mirror'])]
         else:
-            out[r] = [eye.screen(FIT[f'{r}:{f}']) for f in range(rec['frames'])]
+            out[r] = [eye.screen(FIT[f'{r}:{f}'], part_of(spec, rec)) for f in range(rec['frames'])]
         return out[r]
     for r in range(len(spec['records'])):
         if records is None or r in records:

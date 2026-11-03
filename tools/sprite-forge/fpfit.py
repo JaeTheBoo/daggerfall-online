@@ -33,11 +33,14 @@ SHORT_PULL = 2.0   # score lost a metre the far end falls short of its screen po
 # arm's reach
 ROOT_PULL, REACH, REACH_PULL = 0.02, (0.12, 0.9), 2.0
 EDGE = 3   # texels of outline on a canvas's edge that say Daggerfall's canvas cut the weapon there
-SHAPE_KEYS = ('focal', 'blade_w', 'blade_t', 'narrow', 'tip', 'tip_k', 'curve')   # the length is the depths' to set
+# what --shape fits, by weapon: a blade's length is the depths' to set, as an arm's and a leg's are
+SHAPE_KEYS = {'longblade': ('focal', 'blade_w', 'blade_t', 'narrow', 'tip', 'tip_k', 'curve'),
+              'fists': ('focal', 'arm_r', 'fist', 'boot_r', 'foot', 'ankle')}
 SHAPE_STEP = {'focal': 20.0, 'blade_w': 0.004, 'blade_t': 0.04, 'narrow': 0.05, 'tip': 0.04, 'tip_k': 0.2,
-              'curve': 0.01}
+              'curve': 0.01, 'arm_r': 0.05, 'fist': 0.05, 'boot_r': 0.05, 'foot': 0.05, 'ankle': 5.0}
 BOUNDS = {'focal': (120.0, 900.0), 'blade_w': (0.01, 0.2), 'blade_t': (0.05, 0.8), 'narrow': (0.3, 1.2),
-          'tip': (0.05, 0.9), 'tip_k': (0.5, 4.0), 'curve': (-0.15, 0.15)}
+          'tip': (0.05, 0.9), 'tip_k': (0.5, 4.0), 'curve': (-0.15, 0.15), 'arm_r': (0.6, 1.6), 'fist': (0.6, 1.6),
+          'boot_r': (0.6, 1.6), 'foot': (0.6, 1.6), 'ankle': (70.0, 150.0)}
 
 
 def pose_of(x):
@@ -87,15 +90,20 @@ def ranks(a):
 
 
 def light_match(light, fr, inside):
-    """How the weapon's light over the metal both draw ranks against the reference's: 0 opposed, 1 in step."""
-    both = (inside == 5) & (fr.ref == 5)
-    if both.sum() < 30:
-        return None
-    a, b = ranks(light[both]), ranks(fr.lum[both])
-    sa, sb = a.std(), b.std()
-    if sa < 1e-9 or sb < 1e-9:
-        return None
-    return 0.5 + 0.5 * float(((a - a.mean()) * (b - b.mean())).mean() / (sa * sb))
+    """How the weapon's light ranks against the reference's where both draw the same class (each class apart, so a
+    material's own shade is never read as light), weighed by their texels: 0 opposed, 1 in step."""
+    total, n = 0.0, 0
+    for cls in (5, 1):
+        both = (inside == cls) & (fr.ref == cls)
+        if both.sum() < 30:
+            continue
+        a, b = ranks(light[both]), ranks(fr.lum[both])
+        sa, sb = a.std(), b.std()
+        if sa < 1e-9 or sb < 1e-9:
+            continue
+        total += both.sum() * (0.5 + 0.5 * float(((a - a.mean()) * (b - b.mean())).mean() / (sa * sb)))
+        n += both.sum()
+    return total / n if n else None
 
 
 def score(img, fr, light=None):
@@ -121,26 +129,29 @@ def score(img, fr, light=None):
 
 
 class Weapon:
-    """The fitter's weapon: its triangles in the current shape."""
+    """The fitter's weapon: each part's triangles in the current shape."""
 
-    def __init__(self, weapon):
+    def __init__(self, weapon, S=None):
         self.weapon = weapon
-        self.set_shape(fpmodel.SHAPE)
+        self.set_shape(S or fpmodel.SHAPE)
 
     def set_shape(self, S):
         self.S = dict(S)
-        self.v, self.t, self.c = fpmodel.triangles(self.weapon, fpforge.CLASSES, self.S)
-        self.length = fpmodel.length(self.weapon, self.S)
+        self.geo = {}
+        for part in fpmodel.parts(self.weapon):
+            v, t, c = fpmodel.triangles(self.weapon, fpforge.CLASSES, self.S, part)
+            self.geo[part] = (v, t, c, fpmodel.length(self.weapon, self.S, part))
 
-    def image(self, pose):
-        """The screen at `pose`: (classes, light, metres the far end falls short)."""
-        M, short = fpstage.pose_matrix(pose, self.S, self.length)
-        P = self.v @ M[:3, :3].T + M[:3, 3]
-        tri = fpstage.raster(*fpstage.project(P, self.S), self.t)
+    def image(self, pose, part, light=None):
+        """The screen with `part` at `pose`: (classes, light, metres the far end falls short)."""
+        v, t, c, length = self.geo[part]
+        M, short = fpstage.pose_matrix(pose, self.S, length)
+        P = v @ M[:3, :3].T + M[:3, 3]
+        tri = fpstage.raster(*fpstage.project(P, self.S), t)
         on = tri >= 0
-        cls = np.where(on, self.c[np.maximum(tri, 0)], 0).astype(np.int8)
-        light = np.where(on, fpstage.shade(P, self.t)[np.maximum(tri, 0)], 0.0)
-        return cls, light, short
+        cls = np.where(on, c[np.maximum(tri, 0)], 0).astype(np.int8)
+        lit = np.where(on, fpstage.shade(P, t, light)[np.maximum(tri, 0)], 0.0)
+        return cls, lit, short
 
 
 def off_screen(u, v):
@@ -153,7 +164,7 @@ def evaluate(wpn, fr, x):
     pose = pose_of(x)
     if pose['depth'] <= fpstage.NEAR * 2:
         return -1.0
-    img, light, short = wpn.image(pose)
+    img, light, short = wpn.image(pose, fr.part)
     lo, hi = REACH
     reach = max(0.0, lo - pose['depth'], pose['depth'] - hi)
     return (score(img, fr, light) - SHORT_PULL * short - ROOT_PULL * off_screen(*pose['base'])
@@ -199,11 +210,11 @@ def seed(fr, S, weapon):
     edge = base[0] <= x + 2 or base[0] >= x + cw - 2 or base[1] <= y + 2 or base[1] >= y + ch - 2
     if edge:   # the outline runs on past the canvas: the root lies further along
         base = base + axis * sign * 0.35 * span
-    depth = float(np.clip(S['focal'] * S['blade_w'] * (0.6 + 0.4 * S['narrow']) / width, 0.12, 2.5))
+    depth = float(np.clip(S['focal'] * fpmodel.girth(weapon, S, fr.part) / width, 0.12, 2.5))
     return {'base': [float(base[0]), float(base[1])], 'depth': depth, 'tip': [float(tip[0]), float(tip[1])], 'roll': 0.0}
 
 
-def edge_seeds(fr, S):
+def edge_seeds(fr, S, weapon):
     """First poses for an outline that runs off its canvas: the root past each edge it runs into, the far end at the
     outline's texel farthest from that edge."""
     xs, ys = outline(fr)
@@ -222,7 +233,7 @@ def edge_seeds(fr, S):
         k = int(np.argmax(dist))
         edge = dist <= 1
         base = root(edge)
-        depth = float(np.clip(S['focal'] * S['blade_w'] / max(edge.sum(), 2.0), 0.12, 0.9))
+        depth = float(np.clip(S['focal'] * fpmodel.girth(weapon, S, fr.part) / max(edge.sum(), 2.0), 0.12, 0.9))
         out.append({'base': [float(base[0]), float(base[1])], 'depth': depth,
                     'tip': [float(xs[k]) + 0.5, float(ys[k]) + 0.5], 'roll': 0.0})
     return out
@@ -235,7 +246,7 @@ def fit_frame(wpn, fr, iters, restarts, rng, init=None, seed_pose=None, near=())
     import cma
     starts = [(vector_of(init), 0.5)] if init else []
     starts += [(vector_of(p), 0.8) for p in near]
-    starts += [(vector_of(p), 0.8) for p in edge_seeds(fr, wpn.S)]
+    starts += [(vector_of(p), 0.8) for p in edge_seeds(fr, wpn.S, wpn.weapon)]
     if seed_pose:
         starts += [(vector_of(dict(seed_pose, roll=a)), 1.0) for a in (0.0, 70.0, -70.0)]
     best_x = starts[0][0]
@@ -277,9 +288,7 @@ def _shape_value(x):
     for k, v in zip(_JOB['keys'], x):
         lo, hi = BOUNDS[k]
         S[k] = float(np.clip(v, lo, hi))
-    wpn = Weapon.__new__(Weapon)
-    wpn.weapon = _JOB['wpn'].weapon
-    wpn.set_shape(S)
+    wpn = Weapon(_JOB['wpn'].weapon, S)
     return float(np.mean([evaluate(wpn, fr, vector_of(fpforge.FIT[f'{r}:{f}'])) for (r, f), fr in _JOB['frames'].items()]))
 
 
@@ -317,12 +326,7 @@ def _light_value(x):
     light = dict(fpstage.LIGHT, lamp=lamp)
     wpn, vals = _JOB['wpn'], []
     for (r, f), fr in _JOB['frames'].items():
-        M, _ = fpstage.pose_matrix(fpforge.FIT[f'{r}:{f}'], wpn.S, wpn.length)
-        P = wpn.v @ M[:3, :3].T + M[:3, 3]
-        tri = fpstage.raster(*fpstage.project(P, wpn.S), wpn.t)
-        on = tri >= 0
-        cls = np.where(on, wpn.c[np.maximum(tri, 0)], 0).astype(np.int8)
-        lit = np.where(on, fpstage.shade(P, wpn.t, light)[np.maximum(tri, 0)], 0.0)
+        cls, lit, _ = wpn.image(fpforge.FIT[f'{r}:{f}'], fr.part, light)
         v = light_match(lit, fr, cls * fr.canvas)
         if v is not None:
             vals.append(v)
@@ -365,6 +369,7 @@ def reference_frames(spec, ref):
             cls = np.array([int(c) for c in ref['records'][r]['frames'][f]], dtype=np.int8).reshape(ch, cw)
             rgb = np.frombuffer(bytes.fromhex(ref['records'][r]['rgb'][f]), dtype=np.uint8).reshape(ch, cw, 3)
             out[(r, f)] = Frame(rec, cls, rgb.astype(np.float64).mean(axis=2))
+            out[(r, f)].part = fpforge.part_of(spec, rec)
     return out
 
 
@@ -403,7 +408,7 @@ def main():
             fh.write(json.dumps(fit_light(wpn, frames, args.iters, np.random.default_rng(5)), indent=1) + '\n')
         return
     if args.shape:
-        keys = [k for k in args.keys.split(',') if k] or list(SHAPE_KEYS)
+        keys = [k for k in args.keys.split(',') if k] or list(SHAPE_KEYS[spec['weapon']])
         fpmodel.write_shape(base + '-shape.json', fit_shape(wpn, frames, keys, args.iters, np.random.default_rng(3)))
         return
     _JOB.update(wpn=wpn, frames=frames, iters=args.iters, restarts=args.restarts)
