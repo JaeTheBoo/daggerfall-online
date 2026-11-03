@@ -2,13 +2,15 @@
 // page, every update the motor takes is sent to the game server, which replays it on its own walls
 // and says when this client got ahead of it. Only a server whose welcome says it enforces moves the
 // player: its `fix` puts the body where the server last believed it, through the motor's own spawn,
-// and its `state` stands a door it refused as the room has it.
+// and its `state` stands a door it refused as the room has it. A server that runs a dungeon's foes
+// streams them here, and this client's blows on them go back (gsFoesHost.js).
 import { encodeFrame, placeOfCollider, placeFileName, readFix, IN_FRAMES_MAX, ACT_RECORDS_MAX, CLOSE_NO_WALLS } from '../net/gsWire.js';
 import { isWorldRoom } from '../net/wire.js';
 import { registerCommand } from '../systems/consoleCommands.js';
 import { timeScale } from '../systems/timeScale.js';
 import { JUMP_SPELL_MULTIPLIER } from '../systems/skills.js';
 import { runSpeedMult, footSpeedMult, flySpeedMult } from '../player/motor.js';
+import { createGsFoesHost } from './gsFoesHost.js';
 
 export const SEND_MS = 50;
 export const RETRY_MS = 3000;
@@ -85,6 +87,14 @@ export function createGsShadowHost(motor, session, modes = null, { mint = (room)
   let fixN = 0;
   let fix = null;
   const mirrored = new WeakSet();
+  const foes = createGsFoesHost(session, modes, {
+    send: (f) => {
+      if (!open) return false;
+      ws.send(JSON.stringify(f));
+      return true;
+    },
+    log,
+  });
   log(`[gs] on: dungeons and buildings shadow on ${playUrl}`);
 
   /** Door and platform records up to the server, as many frames as they need. */
@@ -110,6 +120,7 @@ export function createGsShadowHost(motor, session, modes = null, { mint = (room)
     open = false;
     enforce = false;
     fix = null;
+    foes.stop();
     wsRoom = room;
     if (!room) return;
     if (!isWorldRoom(room)) return log(`[gs] ${room} is not a dungeon or a building: nothing to shadow`);
@@ -119,7 +130,9 @@ export function createGsShadowHost(motor, session, modes = null, { mint = (room)
       const sock = new WebSocketImpl(playUrl);
       ws = sock;
       const stats = motor.stats;
-      sock.onopen = () => sock.send(JSON.stringify({ t: 'hello', tok, room, stats: { speed: stats.speed, running: stats.running, swimming: stats.swimming, jump: jumpBase(motor) } }));
+      // The relay id names this player in the server's foes stream, so a foe hunting it is known as its own.
+      const id = session()?.id;
+      sock.onopen = () => sock.send(JSON.stringify({ t: 'hello', tok, room, ...(typeof id === 'string' ? { id } : {}), stats: { speed: stats.speed, running: stats.running, swimming: stats.swimming, jump: jumpBase(motor) } }));
       sock.onmessage = (e) => {
         if (ws !== sock) return;
         const frame = JSON.parse(String(e.data));
@@ -133,12 +146,15 @@ export function createGsShadowHost(motor, session, modes = null, { mint = (room)
           fix = null;
           sendActs(liveActions(modes)?.collectSaveData());
           log(`[gs] shadowing ${room}${enforce ? ': the server corrects movement' : ''}`);
-        } else if (frame.t === 'flag') log(`[gs] flagged: ${frame.why} ${frame.metres} m at ${frame.at.join(', ')}`);
+          foes.welcome(frame.foes === true);
+        } else if (frame.t === 'foes') foes.apply(frame.data);
+        else if (frame.t === 'flag') log(`[gs] flagged: ${frame.why} ${frame.metres} m at ${frame.at.join(', ')}`);
         else if (frame.t === 'fix' && enforce) fix = readFix(frame) ?? fix;
         else if (frame.t === 'state' && enforce && Array.isArray(frame.a)) liveActions(modes)?.applyRemote(frame.a);
       };
       sock.onclose = (e) => {
         if (ws !== sock) return;
+        foes.stop();
         if (e?.code === CLOSE_NO_WALLS) {
           log(`[gs] the server has no walls for ${room}: run gs_place`);
           ws = null;
@@ -158,6 +174,7 @@ export function createGsShadowHost(motor, session, modes = null, { mint = (room)
 
   const pump = () => {
     mirrorActs(session());
+    foes.route(session());
     const room = session()?.room ?? null;
     if (room !== wsRoom && now() >= retryAt) connect(room);
     const frame = open ? roomFrame(modes) : null;
@@ -230,5 +247,5 @@ export function createGsShadowHost(motor, session, modes = null, { mint = (room)
     return `Saved ${name}. Put it in game-server/places and restart the game server.`;
   });
 
-  return { url: playUrl, get room() { return wsRoom; }, get open() { return open; }, get enforce() { return enforce; }, get fixN() { return fixN; } };
+  return { url: playUrl, get room() { return wsRoom; }, get open() { return open; }, get enforce() { return enforce; }, get fixN() { return fixN; }, get foes() { return foes.live; } };
 }

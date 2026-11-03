@@ -111,6 +111,9 @@ export function alternateRandomEnemyType(table, playerLevel, rng, variance = RAN
   return table[rng(min, max + 1)];
 }
 
+/** The facing a layout foe stands at, in degrees: a pick from its kind and place, so every machine stands it alike. */
+export const layoutFoeYawDeg = (e) => ((e.mobileType * 73 + Math.round(e.x + e.z)) % 8) * 45;
+
 /** DEX3: the dungeon as a mod's transition event sees it - its LocationId (the fill's seed) and the place a table is
  *  picked for (`dungeon`: DFLocation.Dungeon.RecordElement.Header.Unknown2 and the region, the seed Daggerfall Enemy
  *  Expansion's SelectDungeonTable draws its pick from, BestiaryMod.cs:1740-1743). A host spreads it into the options. */

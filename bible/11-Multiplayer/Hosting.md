@@ -103,6 +103,10 @@ seat reads and 20 Hz tick. It builds a level only in the gap after a tick, since
 of ms to build. A worker that dies closes its seats with 1012, which the client retries, and starts again.
 `GS_WORKERS=0` holds every room on the main thread.
 
+**`GS_FOES=1` runs each dungeon's foes on the server** (`Server-Combat.md`). A worker stands a dungeon's layout
+foes when its first seat is welcomed, steps them in the room's tick and judges each melee blow a seat claims. The
+castle's 103 foes cost about 0.25 ms a tick on the dev machine. Without the flag the clients run the foes.
+
 Every 10 s each worker logs its rooms, seats, tick p50 and p99, how late its ticks began, how busy it was and its
 heap. The main thread logs its seats, its loop's delay and how busy it is. A worker logs at most 50 other lines a
 second, such as flags, and counts the lines past that in its report. The main thread writes every line, so a flood

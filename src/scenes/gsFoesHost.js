@@ -1,0 +1,76 @@
+// The client's half of the server's dungeon foes (game-server/src/foes.js). A game server whose welcome
+// says it runs the foes streams them as a room host streams its own, so this client stands every layout
+// foe as a puppet. While it does, the dungeon takes no foes frame from the relay and never steps its own
+// foes, and a blow on a layout foe goes to the game server, not to the relay's host.
+import { GS_FOE_OWNER, GS_HIT_KINDS, GS_HIT_DMG_MAX } from '../net/gsWire.js';
+import { applyingOwnerTm } from '../net/ownerClock.js';
+
+/** A blow on a layout foe by its index: not a shared encounter's, an owned foe's, a ship's or a companion's. */
+export const layoutBlow = (d) =>
+  !!d && typeof d === 'object' && Number.isInteger(d.i) && d.i >= 0 && d.own !== 1 && d.xs !== 1 && d.nv == null && d.al == null && d.fb == null && d.cs == null;
+
+/** The server's `hit` frame for a client's blow, or null for a kind the server takes none of. */
+export function gsHitOf(d) {
+  const kind = d.kind ?? 'melee';
+  if (!GS_HIT_KINDS.includes(kind)) return null;
+  if (kind === 'melee') return { t: 'hit', i: d.i, kind };
+  return { t: 'hit', i: d.i, kind, dmg: Number.isFinite(d.dmg) && d.dmg > 0 ? Math.min(GS_HIT_DMG_MAX, d.dmg) : 0 };
+}
+
+/**
+ * `session` is the online session, read each call; `modes` the world's mode machine, whose dungeon
+ * authority and foes door are wrapped here. `send` puts a frame on the game server's socket and
+ * answers whether it went.
+ * @param {() => any} session @param {any} modes
+ * @param {{ send: (frame: object) => boolean, log?: (line: string) => void }} io
+ */
+export function createGsFoesHost(session, modes, { send, log = console.info }) {
+  let live = false;
+  const routed = new WeakSet();
+  const inDungeon = () => modes?.mode === 'dungeon';
+
+  if (typeof modes?.setDungeonAuthority === 'function') {
+    const own = modes.setDungeonAuthority.bind(modes);
+    modes.setDungeonAuthority = (on) => own(live ? false : on);
+  }
+  if (typeof modes?.applyDungeonFoes === 'function') {
+    const own = modes.applyDungeonFoes.bind(modes);
+    modes.applyDungeonFoes = (id, data) => (live && id !== GS_FOE_OWNER ? false : own(id, data));
+  }
+
+  /** A blow the session would send the relay's host goes to the game server while it runs the foes. */
+  const route = (s) => {
+    if (!s || routed.has(s) || typeof s.sendHit !== 'function') return;
+    routed.add(s);
+    const own = s.sendHit.bind(s);
+    s.sendHit = (data) => {
+      if (!live || !inDungeon() || !layoutBlow(data)) return own(data);
+      const hit = gsHitOf(data);
+      return hit ? send(hit) : false;
+    };
+  };
+
+  return {
+    route,
+    /** The welcome's word: the server runs this room's foes, or it does not. */
+    welcome(on) {
+      live = on === true;
+      if (live) {
+        modes?.setDungeonAuthority?.(false);
+        log('[gs] the server runs this dungeon\'s foes');
+      }
+    },
+    /** One `foes` frame from the server, stood as a room host's stream is. */
+    apply(data) {
+      if (!live || !inDungeon() || !data || typeof data !== 'object') return false;
+      return applyingOwnerTm(data, () => !!modes.applyDungeonFoes(GS_FOE_OWNER, data));
+    },
+    /** The socket closed or left the room: the dungeon steps its own foes again from where they stand. */
+    stop() {
+      live = false;
+    },
+    get live() {
+      return live;
+    },
+  };
+}
