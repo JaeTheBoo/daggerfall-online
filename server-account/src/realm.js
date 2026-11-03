@@ -234,7 +234,9 @@ export async function realmMintFacts({ db }, /** @type {string} */ playerId, /**
     )
     .bind(id, playerId)
     .first();
-  if (!row || row.dead_at != null || row.lease == null) return none;
+  if (!row || row.dead_at != null) return none;
+  // alive but in no play: a home may check it out (the mint's `ri`), the world may not seat it
+  if (row.lease == null) return { ...none, idle: true };
   let summary = null;
   try {
     summary = row.summary ? JSON.parse(row.summary) : null;

@@ -74,8 +74,8 @@
   {
     "name": "LEGACY7-dead-held-at-the-door",
     "file": "server-account/src/realm.js",
-    "old": "  if (!row || row.dead_at != null || row.lease == null) return none;",
-    "new": "  if (!row || row.lease == null) return none;",
+    "old": "  if (!row || row.dead_at != null) return none;\n  // alive but in no play",
+    "new": "  if (!row) return none;\n  // alive but in no play",
     "tests": [
       "test/server/legacy7_service.test.js",
       "test/server/scale4f.test.js"

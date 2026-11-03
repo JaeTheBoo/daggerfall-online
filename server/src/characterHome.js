@@ -10,6 +10,7 @@ import {
   VAULT_COMMIT_PATH,
   VAULT_RELEASE_PATH,
   VAULT_PEEK_PATH,
+  homeCharacterOf,
   VAULT_FENCED,
   VAULT_TRANSIENT,
   VAULT_GROUP_MAX,
@@ -304,7 +305,7 @@ export class Character {
   async _hello(ws, m) {
     const at = ws.deserializeAttachment() ?? {};
     const claims = await this._claims(m.tok);
-    if (!claims || claims.rc !== 1 || claims.ci !== at.id) return this._close(ws, HOME_CLOSE.refused, 'token');
+    if (!claims || homeCharacterOf(claims) !== at.id) return this._close(ws, HOME_CLOSE.refused, 'token');
     if (this.held && this.held.player !== claims.s) return this._close(ws, HOME_CLOSE.refused, 'token');
     // while the lease is lent the act may not have landed, so a new socket waits for the record to come back
     if (this.held?.lent) return this._close(ws, CLOSE_TRY_AGAIN, 'lent');

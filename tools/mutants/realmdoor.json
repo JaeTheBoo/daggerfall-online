@@ -2,7 +2,7 @@
   {
     "name": "REALM-DOOR-rc-any-realm-shaped-id",
     "file": "server-account/src/realm.js",
-    "old": "  if (!row || row.dead_at != null || row.lease == null) return none;",
+    "old": "  if (!row || row.dead_at != null) return none;\n  // alive but in no play: a home may check it out (the mint's `ri`), the world may not seat it\n  if (row.lease == null) return { ...none, idle: true };",
     "new": "  if (!row) return { ...none, rc: 1 };",
     "tests": [
       "test/net/realmdoor.test.js"
@@ -22,8 +22,8 @@
   {
     "name": "REALM-DOOR-rc-left-off-the-mint",
     "file": "server-account/src/index.js",
-    "old": "...wardrobe, mu, lv, ...(guild ?? {}), rc, ...(rc ? { ci: body.character } : {}), ...(ar",
-    "new": "...wardrobe, mu, lv, ...(guild ?? {}), ...(rc ? { ci: body.character } : {}), ...(ar",
+    "old": "...(guild ?? {}), rc, ...(rc ? { ci: body.character } : {}), ...(!rc",
+    "new": "...(guild ?? {}), ...(rc ? { ci: body.character } : {}), ...(!rc",
     "tests": [
       "test/net/realmdoor.test.js"
     ]

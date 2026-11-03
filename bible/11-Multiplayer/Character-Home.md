@@ -36,7 +36,10 @@ and its parts, the yards and the board each minute, Renown each minute for a fig
 The vault's routes (`server-account/src/vault.js`, wire in `src/net/realm/vaultWire.js`) answer only a request that
 carries `VAULT_KEY`. A service without the key answers 404 on all four.
 
-- **Checkout** `{ tok, id }`: the player's identity token must name that very realm character (`rc` 1, `ci` the id).
+- **Checkout** `{ tok, id, force? }`: the player's identity token must name that very realm character: `rc` 1 and `ci`
+  for one in play, or `ri` for one at rest (`homeCharacterOf`). The mint signs `ri`, beside an `rc` of 0, when the page
+  asks `{ character, home: true }` for a living character with no lease. So a character boots again after a `bye`, and
+  the world never seats a character the token only lets a home take.
   The vault takes the character as a join takes it (`realm.js` `joinRealm`): a new lease, the next **epoch**, the
   account's other characters let go. It answers `{ id, player, lease, epoch, seq, save, summary }`. An account may
   check out 30 times a minute. While another of the account's characters is in its home, it answers 409 `others`
@@ -165,6 +168,8 @@ rows.
   for the lease before each gold act.
 - A commit carries no session. Signing out everywhere or a new password stops a tab's saves, but a home keeps
   committing until a join takes the character. A ban or a freeze still stops it.
+- A tab's join, from a page without homes, still lets the account's other characters go without asking their homes.
+  What those homes had not sent is lost. With the switch on, a page never joins as a tab.
 - A home's storage is one more copy of the save. A box lost before a commit loses up to 2 seconds of gold and items,
   and up to 3 minutes of the rest.
 - The address rate limit on main counts every route from one address. On a merge, the vault's routes must be left out

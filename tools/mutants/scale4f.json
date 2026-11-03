@@ -2,8 +2,8 @@
   {
     "name": "SCALE4f-lease-unread",
     "file": "server-account/src/realm.js",
-    "old": "  if (!row || row.dead_at != null || row.lease == null) return none;",
-    "new": "  if (!row || row.dead_at != null) return none;",
+    "old": "  if (row.lease == null) return { ...none, idle: true };\n",
+    "new": "",
     "tests": [
       "test/server/scale4f.test.js"
     ],

@@ -12,6 +12,16 @@ export const VAULT_RELEASE_PATH = '/v1/vault/release';
 export const VAULT_PEEK_PATH = '/v1/vault/peek';
 export const VAULT_PATHS = Object.freeze([VAULT_CHECKOUT_PATH, VAULT_COMMIT_PATH, VAULT_RELEASE_PATH, VAULT_PEEK_PATH]);
 
+/**
+ * The realm character a token lets a home check out, or null. One in play is `rc` 1 with `ci`. One at rest, after a
+ * bye or a leave, is `ri`: the mint signs it with `rc` 0 when asked `home: true`, so the world never seats it.
+ * @param {any} claims
+ */
+export const homeCharacterOf = (claims) => {
+  const id = claims?.rc === 1 ? claims.ci : claims?.ri;
+  return typeof id === 'string' ? id : null;
+};
+
 /** The most characters one commit carries. */
 export const VAULT_GROUP_MAX = 64;
 /** The most save bytes one commit carries: one save at its largest, so a full group fits one Worker invocation as a

@@ -28,6 +28,7 @@ import {
   VAULT_GROUP_BYTES_MAX,
 } from '../../src/net/realm/vaultWire.js';
 import { REALM_TEXT_MAX_BYTES } from '../../src/net/realm/realmSaveCodec.js';
+import { verifyToken, claimsValid } from '../../src/net/identityToken.js';
 import { standService } from '../accountDb.mjs';
 import { freshSave, realmJoinAt, recordOf, seatRealm } from '../realmSeat.mjs';
 
@@ -161,19 +162,19 @@ async function stood() {
   };
   const player = async (handle, save = null) => {
     const who = await S.seated(handle, { save });
-    const tok = async () => {
+    const tok = async (ask = {}) => {
       later(1000);   // a token's claims differ only by their second, and the home takes each token once
-      return (await S.call('/v1/auth/token', { character: who.character }, who.secret)).body.token;
+      return (await S.call('/v1/auth/token', { character: who.character, ...ask }, who.secret)).body.token;
     };
     return { ...who, tok };
   };
   const row = (id) => S.env.DB._raw.prepare('SELECT seq, lease, lease_epoch FROM realm_characters WHERE id = ?').get(id);
   /** A home for `p`, its socket said hello. */
-  const seat = async (p, state = fakeState()) => {
+  const seat = async (p, state = fakeState(), tok = null) => {
     const home = new Character(state, env);
     homes.set(p.character, home);
     const ws = fakeSocket(state, p.character);
-    await home.webSocketMessage(ws, JSON.stringify({ t: 'hello', tok: await p.tok() }));
+    await home.webSocketMessage(ws, JSON.stringify({ t: 'hello', tok: tok ?? (await p.tok()) }));
     return { home, ws, state };
   };
   const ck = (home, ws, n, save, summary = null) =>
@@ -340,6 +341,32 @@ test('home: a bye commits and gives the character back at once', async () => {
   assert.deepEqual([row(a.character).seq, row(a.character).lease], [2, null]);
   assert.ok(ws.last('bye'));
   assert.equal(ws.closed.code, 1000);
+});
+
+test('home: a character at rest boots again - after a bye, a mint asked for a home signs ri, and the world is never handed it (mutants: ri unsigned; ri signed unasked; ri for the dead; ri refused at the hello)', async () => {
+  const { S, player, seat, ring, row } = await stood();
+  const claimsOf = async (tok) => (await verifyToken(tok, S.identityPublic, { subtle, nowS: Math.floor(Date.now() / 1000) })).claims;
+  const a = await player('Aldric', freshSave({ name: 'Aldric', goldPieces: 70 }));
+  const one = await seat(a);
+  await one.home.webSocketMessage(one.ws, JSON.stringify({ t: 'bye' }));
+  await ring(one.home);
+  assert.equal(row(a.character).lease, null, 'at rest');
+  const world = await claimsOf(await a.tok());
+  assert.deepEqual([world.rc, 'ci' in world, 'ri' in world], [0, false, false], 'a mint for the world: no character');
+  const tok = await a.tok({ home: true });
+  const asked = await claimsOf(tok);
+  assert.deepEqual([asked.rc, 'ci' in asked, asked.ri], [0, false, a.character], 'rc 0, so the world refuses it');
+  assert.equal(claimsValid(asked), true);
+  assert.equal(claimsValid({ ...asked, rc: 1, ci: a.character }), false, 'never beside the realm\'s yes');
+  assert.equal(claimsValid({ ...asked, ri: 'Aldric' }), false, 'a realm id alone');
+  const two = await seat(a, undefined, tok);
+  assert.ok(two.ws.last('ready'), 'the home checked it out');
+  assert.equal(two.home.held.id, a.character);
+  assert.ok(row(a.character).lease, 'in play again, under the home');
+  const inPlay = await claimsOf(await a.tok({ home: true }));
+  assert.deepEqual([inPlay.rc, inPlay.ci, 'ri' in inPlay], [1, a.character, false], 'in play: the token as ever');
+  S.env.DB._raw.prepare('UPDATE realm_characters SET lease = NULL, dead_at = 1 WHERE id = ?').run(a.character);
+  assert.equal('ri' in (await claimsOf(await a.tok({ home: true }))), false, 'the dead: none');
 });
 
 test('home: a save longer than a frame comes in parts both ways, and a part out of order starts again', async () => {

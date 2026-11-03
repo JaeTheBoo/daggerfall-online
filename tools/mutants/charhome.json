@@ -320,5 +320,59 @@
     "tests": [
       "test/server/charhome_actor.test.js"
     ]
+  },
+  {
+    "name": "HOME-RI-unsigned",
+    "file": "server-account/src/index.js",
+    "old": "...(!rc && facts.idle && body.home === true ? { ri: body.character } : {})",
+    "new": "...({})",
+    "tests": [
+      "test/server/charhome_actor.test.js"
+    ]
+  },
+  {
+    "name": "HOME-RI-signed-unasked",
+    "file": "server-account/src/index.js",
+    "old": "...(!rc && facts.idle && body.home === true ? { ri: body.character } : {})",
+    "new": "...(!rc && facts.idle ? { ri: body.character } : {})",
+    "tests": [
+      "test/server/charhome_actor.test.js"
+    ]
+  },
+  {
+    "name": "HOME-RI-for-the-dead",
+    "file": "server-account/src/realm.js",
+    "old": "  if (!row || row.dead_at != null) return none;\n  // alive but in no play: a home may check it out (the mint's `ri`), the world may not seat it\n  if (row.lease == null) return { ...none, idle: true };",
+    "new": "  if (!row) return none;\n  if (row.lease == null) return { ...none, idle: true };\n  if (row.dead_at != null) return none;",
+    "tests": [
+      "test/server/charhome_actor.test.js"
+    ]
+  },
+  {
+    "name": "HOME-RI-refused-at-the-hello",
+    "file": "src/net/realm/vaultWire.js",
+    "old": "  const id = claims?.rc === 1 ? claims.ci : claims?.ri;",
+    "new": "  const id = claims?.rc === 1 ? claims.ci : null;",
+    "tests": [
+      "test/server/charhome_actor.test.js"
+    ]
+  },
+  {
+    "name": "HOME-RI-beside-the-realms-yes",
+    "file": "src/net/identityToken.js",
+    "old": "  if (c.ri !== undefined && !(c.rc === 0 && typeof c.ri === 'string' && REALM_CHARACTER_RE.test(c.ri))) return false;",
+    "new": "  if (c.ri !== undefined && !(typeof c.ri === 'string' && REALM_CHARACTER_RE.test(c.ri))) return false;",
+    "tests": [
+      "test/server/charhome_actor.test.js"
+    ]
+  },
+  {
+    "name": "HOME-RI-not-copied",
+    "file": "src/net/identityToken.js",
+    "old": "  if (who?.ri !== undefined) claims.ri = who.ri;\n",
+    "new": "",
+    "tests": [
+      "test/server/charhome_actor.test.js"
+    ]
   }
 ]

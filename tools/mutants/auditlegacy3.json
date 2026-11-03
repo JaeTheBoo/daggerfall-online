@@ -1348,8 +1348,8 @@
   {
     "name": "AUDIT-LEGACY-III-O1-the-token-takes-any-ci",
     "file": "src/net/identityToken.js",
-    "old": "  if (c.ci !== undefined && !(c.rc === 1 && typeof c.ci === 'string' && REALM_CHARACTER_RE.test(c.ci))) return false;\n  // ARENA4: the account's arena rating this season (net/arena/arenaLaw.js - the hall queues by it): absent from a service before",
-    "new": "  // ARENA4: the account's arena rating this season (net/arena/arenaLaw.js - the hall queues by it): absent from a service before",
+    "old": "  if (c.ci !== undefined && !(c.rc === 1 && typeof c.ci === 'string' && REALM_CHARACTER_RE.test(c.ci))) return false;\n  // a character at rest, for its home alone: never beside the realm's yes, so the world never seats it",
+    "new": "  // a character at rest, for its home alone: never beside the realm's yes, so the world never seats it",
     "tests": [
       "test/systems/legacy/auditlegacy3.test.js"
     ]

@@ -506,7 +506,7 @@ export function nameIsIssuable(name) {
 /**
  * The claims, as they ride. Short keys because this travels in a hello
  * on every connection and the payload is base64 on top.
- * @typedef {{s: string, n: string, k: 'guest'|'linked', i: number, e: number, t?: string, g?: string[], mu?: number, fz?: number, lv?: number, gi?: string, gt?: string, gm?: string, rc?: 0|1, ci?: string, au?: string, ak?: string, fx?: string, sc?: 1, ar?: number, cl?: number, wa?: [number, 0|1], mg?: number, vl?: number, hn?: string, hc?: string, hb?: 1, hg?: number, hd?: 1, fo?: string}} Claims
+ * @typedef {{s: string, n: string, k: 'guest'|'linked', i: number, e: number, t?: string, g?: string[], mu?: number, fz?: number, lv?: number, gi?: string, gt?: string, gm?: string, rc?: 0|1, ci?: string, ri?: string, au?: string, ak?: string, fx?: string, sc?: 1, ar?: number, cl?: number, wa?: [number, 0|1], mg?: number, vl?: number, hn?: string, hc?: string, hb?: 1, hg?: number, hd?: 1, fo?: string}} Claims
  *   s  the account id          n  the display name
  *   k  guest or linked         i  issued at, epoch seconds
  *   e  expires at, epoch seconds
@@ -527,6 +527,9 @@ export function nameIsIssuable(name) {
  *      1 alone (AUDIT LEGACY III O1): the relay stamps it on a wedding's
  *      frames beside `sub`, so each half names the CHARACTER its player
  *      saw - never the other client's word about which one it is
+ *   ri a realm character of the account at rest (no lease), beside an
+ *      `rc` of 0 alone, minted when asked for a home: its home may
+ *      check it out, and the relay's door refuses the 0 as ever
  *   au the aura WORN, absent for none (WB9g); ak the Aura Armory's kit (ARMORY); fx the effects kit (STOREFRONT)
  *   gx the glyphs the player has TAKEN OFF - each one in `g`, absent for
  *      none (GLYPH-WEAR). Paint alone: `g` stays what is true and what
@@ -677,6 +680,8 @@ export function claimsValid(c, { maxTtlS = MAX_TTL_S } = {}) {
   if (c.rc !== undefined && c.rc !== 0 && c.rc !== 1) return false;
   // AUDIT LEGACY III O1: the realm character itself - beside the realm's yes alone, and of the realm's own id's shape
   if (c.ci !== undefined && !(c.rc === 1 && typeof c.ci === 'string' && REALM_CHARACTER_RE.test(c.ci))) return false;
+  // a character at rest, for its home alone: never beside the realm's yes, so the world never seats it
+  if (c.ri !== undefined && !(c.rc === 0 && typeof c.ri === 'string' && REALM_CHARACTER_RE.test(c.ri))) return false;
   // ARENA4: the account's arena rating this season (net/arena/arenaLaw.js - the hall queues by it): absent from a service before
   // it and from a guest's token; present, a whole number on the rating's scale
   if (c.ar !== undefined && !(Number.isSafeInteger(c.ar) && c.ar >= ARENA_RATING_MIN && c.ar <= ARENA_RATING_MAX))
@@ -718,7 +723,7 @@ export const tokenBodyOf = (/** @type {string} */ token) => String(token ?? '').
  * MINT. The account service's half - it holds the private key and
  * nothing else does.
  *
- * @param {{s:string, n:string, k:'guest'|'linked', t?:string, ts?:number[], g?:string[], mu?:number, fz?:number, lv?:number, gi?:string, gt?:string, gm?:string, rc?:0|1, ci?:string, au?:string, ak?:string, fx?:string, sc?:1, pi?:string, rb?:number[], gx?:string[], ar?:number, cl?:number, wa?:[number, 0|1], mg?:number, vl?:number, hn?:string, hc?:string, hb?:1, hg?:number, hd?:1, fo?:string}} who
+ * @param {{s:string, n:string, k:'guest'|'linked', t?:string, ts?:number[], g?:string[], mu?:number, fz?:number, lv?:number, gi?:string, gt?:string, gm?:string, rc?:0|1, ci?:string, ri?:string, au?:string, ak?:string, fx?:string, sc?:1, pi?:string, rb?:number[], gx?:string[], ar?:number, cl?:number, wa?:[number, 0|1], mg?:number, vl?:number, hn?:string, hc?:string, hb?:1, hg?:number, hd?:1, fo?:string}} who
  * @param {CryptoKey} privateKey  an Ed25519 private key
  * @param {{subtle: SubtleCrypto, nowS: number, ttlS?: number}} env
  * @returns {Promise<string>}
@@ -739,6 +744,7 @@ export async function mintToken(who, privateKey, { subtle, nowS, ttlS = MAX_TTL_
   if (who?.gi !== undefined || who?.gt !== undefined || who?.gm !== undefined)
     Object.assign(claims, { gi: who.gi, gt: who.gt, gm: who.gm });
   if (who?.rc !== undefined) claims.rc = who.rc; // REALM-DOOR: a 0 is said, never dropped as falsy - it is the relay's refusal
+  if (who?.ri !== undefined) claims.ri = who.ri;
   if (who?.ci !== undefined) claims.ci = who.ci; // AUDIT LEGACY III O1: only with the realm's yes - a 0, or none named, the bytes as before
   if (who?.au !== undefined) claims.au = who.au; // WB9g: only while an aura is worn - a player wearing none mints the bytes they always did
   if (who?.ak !== undefined) claims.ak = who.ak;

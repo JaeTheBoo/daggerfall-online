@@ -11,6 +11,7 @@ import {
   VAULT_COMMIT_PATH,
   VAULT_RELEASE_PATH,
   VAULT_PEEK_PATH,
+  homeCharacterOf,
   VAULT_GROUP_MAX,
   VAULT_GROUP_BYTES_MAX,
 } from '../../src/net/realm/vaultWire.js';
@@ -124,9 +125,10 @@ export async function vaultCheckout(ctx, env, body) {
   if (!keyFor.key || typeof body.tok !== 'string' || typeof body.id !== 'string') return { error: 'body' };
   const r = await verifyToken(body.tok, keyFor.key, { subtle: ctx.subtle, nowS: ctx.nowS, maxTtlS: MAX_TTL_S });
   if (!r.ok) return { error: 'token' };
-  const { s, rc, ci } = r.claims;
+  const { s } = r.claims;
+  const ci = homeCharacterOf(r.claims);
   // the token must name the very character the home is for: a home never checks out another
-  if (rc !== 1 || ci !== body.id || !REALM_ID_RE.test(ci)) return { error: 'no-realm-character' };
+  if (ci == null || ci !== body.id || !REALM_ID_RE.test(ci)) return { error: 'no-realm-character' };
   if (await overRate(ctx, `vault:${s}`, VAULT_CHECKOUTS_MAX, 60)) return { error: 'rate' };
   if (body.force !== true) {
     const held = await ctx.db
