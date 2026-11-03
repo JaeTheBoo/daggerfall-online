@@ -175,6 +175,8 @@ def _palette():
         'greenboot': plain('greenboot', (0.05, 0.16, 0.02), rough=0.45, spec=0.45),
         'plate': plain('plate', (0.06, 0.06, 0.065), metal=0.85, rough=0.3),
         'horn': plain('horn', (0.45, 0.30, 0.14), rough=0.4, spec=0.5),
+        'armplate': lamellar('armplate', (0.05, 0.05, 0.055), (0.34, 0.34, 0.37), bands=40.0),
+        'leatherboot': plain('leatherboot', (0.20, 0.09, 0.035), rough=0.55, spec=0.3),
         'bracer': plain('bracer', (0.42, 0.42, 0.45), metal=1.0, rough=0.3),
         'blade': plain('blade', (0.32, 0.32, 0.34), metal=1.0, rough=0.3),
         'edge': plain('edge', (0.75, 0.75, 0.78), metal=1.0, rough=0.2),

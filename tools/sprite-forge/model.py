@@ -2,7 +2,8 @@
 pauldrons over a mail coif, a muscled cuirass, mail legs, a loincloth, cuffed boots and bracers. The woman
 ('medium_f') wears a horned helm, the silver pauldrons, a dark bodice open at the bust, teal leggings with dark plates
 over the thighs, green boots, bracers and a plate at the small of her back; she wears no hood, only mail at her neck.
-Both carry a double-bit war axe and a long bow.
+The guard ('guard') is the man in plate sleeves from shoulder to wrist, mail to the boots with no loincloth or belt,
+and brown leather boots. All carry a double-bit war axe; the fighters a long bow too.
 
 `build_body` answers the rigid parts as (object, joint), the skinned parts (body.Skinned), and each hand's open and
 closed meshes. Weapons are built in their own frame: the grip at the origin, the haft (or the bow's riser) along +Z."""
@@ -77,7 +78,8 @@ FACE_Z = 1.55   # the head's skin above this is the face's material, shadowed un
 CUIRASS_Z, COIF_Z, MAIL_Z, CUFF_Z = (1.09, 1.475), 1.465, 1.105, (0.39, 0.40, 0.41)
 
 
-OUTFITS = ('medium', 'medium_f', 'naked')
+OUTFITS = ('medium', 'medium_f', 'guard', 'naked')
+ARM_PLATE = 0.009   # the guard's sleeves of plate
 # the woman's layers: the bodice from the crotch to the collar, over the legs' tops to TIGHTS_Z[1]; the leggings from
 # the boots' cuff to TIGHTS_Z[0]; the plates over the thighs' fronts between THIGH_PLATE_Z
 BODICE, TIGHTS, THIGH_PLATE = 0.012, 0.006, 0.016
@@ -90,6 +92,9 @@ def build_body(M, outfit='medium'):
     cuts = (*CUIRASS_Z, COIF_Z, MAIL_Z, *CUFF_Z, *BRACER, BRACER[0] + 0.01, BRACER[1] - 0.01)
     if outfit == 'medium_f':
         cuts = (CUIRASS_Z[1], COIF_Z, *TIGHTS_Z, *THIGH_PLATE_Z, *CUFF_Z, *BRACER, BRACER[0] + 0.01, BRACER[1] - 0.01)
+    guard = outfit == 'guard'
+    if guard:
+        cuts = (*CUIRASS_Z, COIF_Z, MAIL_Z, *CUFF_Z, BRACER[0], BRACER[0] + 0.01)
     body, parts, hands = anatomy.build(M, _hand, _rigid, _hang, () if outfit == 'naked' else cuts)
     if outfit == 'naked':
         return parts, [body], hands
@@ -115,14 +120,18 @@ def build_body(M, outfit='medium'):
     layer('cuirass', M['cuirass'], torso & band(*CUIRASS_Z), CUIRASS)
     layer('coif_neck', M['coif'], torso & band(COIF_Z, 9), COIF)
     layer('mail', M['mail'], (torso & band(0, MAIL_Z)) | (leg & band(CUFF_Z[1], 9)), np.where(leg, MAIL_LEGS, MAIL_HIPS))
-    layer('bracers', M['bracer'], arm & band(*BRACER), BRACER_PUSH)
     # the skin under the layers and the boots goes; a margin of it stays under each layer's edge
     under = torso | (leg & ~band(*CUFF_Z[::2])) | np.char.startswith(piece, 'barefoot_')
-    under |= arm & band(BRACER[0] + 0.01, BRACER[1] - 0.01) & ~band(BRACER[0] + 0.01, BRACER[0] + 0.01) \
-        & ~band(BRACER[1] - 0.01, BRACER[1] - 0.01)
+    if guard:   # plate from the wrist to the shoulder, under the pauldron
+        layer('arm_plate', M['armplate'], arm & band(BRACER[0], 9), ARM_PLATE)
+        under |= arm & band(BRACER[0] + 0.01, 9) & ~band(BRACER[0] + 0.01, BRACER[0] + 0.01)
+    else:
+        layer('bracers', M['bracer'], arm & band(*BRACER), BRACER_PUSH)
+        under |= arm & band(BRACER[0] + 0.01, BRACER[1] - 0.01) & ~band(BRACER[0] + 0.01, BRACER[0] + 0.01) \
+            & ~band(BRACER[1] - 0.01, BRACER[1] - 0.01)
     body.cut(~under)
 
-    _boots(M, parts, M['boot'])
+    _boots(M, parts, M['leatherboot' if guard else 'boot'])
 
     # head: the mail coif over the body's own head, the silver helm with its nasal and cheek guards over both
     _hang(parts, loft('coif', (0, -0.025, 1.72), (0, -0.02, 1.47), [
@@ -145,6 +154,8 @@ def build_body(M, outfit='medium'):
                                                             (1, 0.212, 0.128, 0, -0.004)],
                       M['silver'], subsurf=1, cap=(False, False)), 'chest')
     _pauldrons(M, parts)
+    if guard:
+        return parts, skins, hands
     _hang(parts, loft('belt', (0, 0, 1.10), (0, 0, 1.15), [(0, 0.182, 0.125, 0, 0.0), (1, 0.18, 0.124, 0, 0.0)],
                       M['leather'], subsurf=1, cap=(False, False)), 'pelvis')
     # the loincloth wraps the hips: each row an arc, its edges drawn in toward the body
