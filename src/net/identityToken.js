@@ -527,9 +527,6 @@ export function nameIsIssuable(name) {
  *      1 alone (AUDIT LEGACY III O1): the relay stamps it on a wedding's
  *      frames beside `sub`, so each half names the CHARACTER its player
  *      saw - never the other client's word about which one it is
- *   ri a realm character of the account at rest (no lease), beside an
- *      `rc` of 0 alone, minted when asked for a home: its home may
- *      check it out, and the relay's door refuses the 0 as ever
  *   au the aura WORN, absent for none (WB9g); ak the Aura Armory's kit (ARMORY); fx the effects kit (STOREFRONT)
  *   gx the glyphs the player has TAKEN OFF - each one in `g`, absent for
  *      none (GLYPH-WEAR). Paint alone: `g` stays what is true and what
