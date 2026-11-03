@@ -206,14 +206,18 @@ test('FP7: the studio serves a forge frame by its weapon file once its listing l
   assert.equal(await forgeWeaponPicture('WEAPON04.CIF', 0, 0), null, 'no listing asked: no frame, and no wait');
 });
 
-test('FP8: the poses - one a fitted frame, the hand off the screen and below its middle, within an arm\'s reach', () => {
+test('FP8: the poses - one a fitted frame, the hand off the screen and below its middle, within an arm\'s reach; only a kick bends', () => {
   for (const spec of specs) {
     const fit = table(spec, 'fit');
     const want = spec.records.flatMap((rec, r) => ('mirror' in rec ? [] : Array.from({ length: rec.frames }, (_, f) => `${r}:${f}`)));
     assert.deepEqual(Object.keys(fit).sort(), want.sort(), spec.archive);
     for (const [key, p] of Object.entries(fit)) {
       const at = `${spec.archive} ${key}`;
-      assert.deepEqual(Object.keys(p).sort(), ['base', 'depth', 'roll', 'tip'], at);
+      const part = spec.records[Number(key.split(':')[0])].part;
+      // a kick's ankle flexes through its swing: a boot's pose may bend its joint, within reason
+      const keys = part === 'boot' && 'bend' in p ? ['base', 'bend', 'depth', 'roll', 'tip'] : ['base', 'depth', 'roll', 'tip'];
+      assert.deepEqual(Object.keys(p).sort(), keys, at);
+      if ('bend' in p) assert.ok(Math.abs(p.bend) <= 60, `${at}: bend ${p.bend}`);
       const [u, v] = p.base;
       assert.ok(u <= 0 || u >= NATIVE_W || v >= NATIVE_H, `${at}: the hand at ${u}, ${v} is on the screen`);
       assert.ok(v >= NATIVE_H / 2, `${at}: the hand over the eye`);

@@ -268,7 +268,7 @@ def _creases(i, th, z, near):
     """The boot's creases: folds running slantwise round the shaft at odd angles, sharp-bottomed as soft leather's
     are, deepest by the ankle (`near`, 0 to 1 there) and slack up the shaft."""
     wave = sum(a * (1.0 - 2.0 * np.abs(np.sin(k * z + m * th + p))) for k, m, p, a in _CREASES) / len(_CREASES)
-    return (0.06 + 0.12 * near) * wave
+    return (0.035 + 0.07 * near) * wave
 
 
 def _boot(S):
@@ -332,6 +332,32 @@ def root_radius(weapon, S=None, part=None):
     return WEAPONS[weapon]['root_r'](S, part or parts(weapon)[0])
 
 
+def joint(weapon, part=None, S=None):
+    """A part's joint, or None: (the first of the vertices that turn at it, its pivot, its axis). The boot's foot turns
+    at the ankle, about the leg's X: a pose's `bend` (degrees) opens the ankle past the shape's `ankle`."""
+    if weapon == 'fists' and (part or parts(weapon)[0]) == 'boot':
+        v, _, _, _ = arrays(weapon, S, 'boot')
+        return len(v) - len(_blob_mesh('foot', _foot_blobs, 0.003)[0]), np.array([0.0, 0.0, SHIN]), np.array([1.0, 0, 0])
+    return None
+
+
+def posed(weapon, part, v, bend, S=None):
+    """A part's vertices `v` with its joint bent `bend` degrees (fpstage.pose_matrix places the part; this bends it)."""
+    j = joint(weapon, part, S) if bend else None
+    if j is None:
+        return v
+    start, pivot, axis = j
+    a = math.radians(bend)
+    c, s = math.cos(a), math.sin(a)
+    x, y, z = axis
+    R = np.array([[c + x * x * (1 - c), x * y * (1 - c) - z * s, x * z * (1 - c) + y * s],
+                  [y * x * (1 - c) + z * s, c + y * y * (1 - c), y * z * (1 - c) - x * s],
+                  [z * x * (1 - c) - y * s, z * y * (1 - c) + x * s, c + z * z * (1 - c)]])
+    out = v.copy()
+    out[start:] = pivot + (v[start:] - pivot) @ R.T
+    return out
+
+
 def arrays(weapon, S=None, part=None):
     """A part's (vertices, faces, material index a face) and the weapon's material names."""
     W = WEAPONS[weapon]
@@ -379,9 +405,10 @@ def palette():
                                             rough=0.9, metal=0.0)),
         'sleeve': _diffuse(materials.speckle('sleeve', (0.47, 0.47, 0.47), (0.56, 0.56, 0.56), scale=220.0, at=0.45,
                                              rough=0.95, metal=0.0)),
-        'glove': _leather('glove', (0.28, 0.19, 0.07), (0.35, 0.24, 0.1), scale=40.0, wrinkles=0.08, rough=0.38,
-                          crack=0.9, crack_scale=0.5),
-        'boot': _leather('boot', (0.17, 0.05, 0.025), (0.32, 0.14, 0.06), scale=45.0, wrinkles=0.4, rough=0.5),
+        'glove': _leather('glove', (0.28, 0.19, 0.07), (0.35, 0.24, 0.1), scale=40.0, rough=0.38, crease=0.72,
+                          period=0.04, width=0.1, bump=0.25, ridge_lift=0.05),
+        'boot': _leather('boot', (0.17, 0.05, 0.025), (0.32, 0.14, 0.06), scale=45.0, rough=0.5, crease=0.35,
+                         period=0.035, width=0.18, bump=0.7, ridge_lift=0.1),
         'legging': _laced('legging', (0.5, 0.4, 0.22), (0.08, 0.055, 0.03)),
     }
 
@@ -393,9 +420,13 @@ def _rest_vector(nt):
     return at.outputs['Vector']
 
 
-def _leather(name, dark, light, scale, wrinkles, rough, crack=0.55, crack_scale=1.0):
-    """Worn leather: its colour mottled between `dark` and `light`, creased by cracks that ring the part (Voronoi edges
-    on a field stretched along the part's axis), each crease sunk in the bump and darkened in the colour."""
+def _leather(name, dark, light, scale, rough, crease=0.6, period=0.016, width=0.08, bump=0.5, ridge_lift=0.1,
+             patches=0.08):
+    """Worn leather: its colour mottled between `dark` and `light`, crumpled by creases. A crease is a dark stroke a few
+    pixels wide where one of two sets of wavy bands bottoms out: one set rings the part (about its own axis), the other
+    runs slantwise, both bent about by noise as soft leather folds. `period` is the bands' spacing (metres), `width` the
+    share of it a stroke takes, `crease` how dark a stroke falls (0 black, 1 none); each stroke is sunk in the bump, and
+    `ridge_lift` lightens the fold's ridge beside it. The folds bunch in patches about `patches` metres across."""
     import bpy
     m = bpy.data.materials.new(name)
     m.use_nodes = True
@@ -415,34 +446,67 @@ def _leather(name, dark, light, scale, wrinkles, rough, crack=0.55, crack_scale=
     ramp.color_ramp.elements[0].position, ramp.color_ramp.elements[0].color = 0.3, (*dark, 1)
     ramp.color_ramp.elements[1].position, ramp.color_ramp.elements[1].color = 0.7, (*light, 1)
     L.new(blotch.outputs['Fac'], ramp.inputs['Fac'])
-    stretch = nt.nodes.new('ShaderNodeMapping')   # the cracks ring the part: the field stretched along its axis
-    stretch.inputs['Scale'].default_value = (scale * 0.12 * crack_scale, scale * 0.12 * crack_scale,
-                                             scale * 0.7 * crack_scale)   # creases a few pixels wide
-    L.new(_rest_vector(nt), stretch.inputs['Vector'])
-    vor = nt.nodes.new('ShaderNodeTexVoronoi')
-    vor.feature = 'DISTANCE_TO_EDGE'
-    vor.inputs['Scale'].default_value = 1.0
-    L.new(stretch.outputs['Vector'], vor.inputs['Vector'])
-    crease = nt.nodes.new('ShaderNodeMapRange')   # 0 on a crack's line, 1 a little off it
-    crease.inputs['From Min'].default_value = 0.0
-    crease.inputs['From Max'].default_value = 0.22
-    L.new(vor.outputs['Distance'], crease.inputs['Value'])
+
+    def strokes(direction, at, distortion, ridge=False):
+        """One set of creases: 1 on a stroke (on its fold's ridge, with `ridge`), falling to 0 off it."""
+        wave = nt.nodes.new('ShaderNodeTexWave')
+        wave.wave_type = 'BANDS'
+        wave.bands_direction = direction
+        wave.wave_profile = 'SIN'
+        wave.inputs['Scale'].default_value = 2 * math.pi / 20.0 / (period * at)   # one band each `period` metres
+        wave.inputs['Distortion'].default_value = distortion
+        wave.inputs['Detail'].default_value = 3.0
+        wave.inputs['Detail Scale'].default_value = 1.0
+        L.new(_rest_vector(nt), wave.inputs['Vector'])
+        line = nt.nodes.new('ShaderNodeMapRange')   # a band's trough is the stroke, its edges soft
+        line.interpolation_type = 'SMOOTHSTEP'
+        line.inputs['From Min'].default_value = 1.0 - width if ridge else width
+        line.inputs['From Max'].default_value = 1.0 if ridge else 0.0
+        L.new(wave.outputs['Fac'], line.inputs['Value'])
+        return line.outputs['Result']
+    # the folds run slantwise, bent about by noise; a faint second set rings the part
+    slants, rings = strokes('DIAGONAL', 1.0, 9.0), strokes('Z', 1.5, 8.0)
+    faint = nt.nodes.new('ShaderNodeMath')
+    faint.operation = 'MULTIPLY'
+    faint.inputs[1].default_value = 0.35
+    L.new(rings, faint.inputs[0])
+    both = nt.nodes.new('ShaderNodeMath')
+    both.operation = 'MAXIMUM'
+    L.new(slants, both.inputs[0])
+    L.new(faint.outputs[0], both.inputs[1])
+    # the folds bunch in patches, as crumpled leather's do, with plain stretches of hide between
+    patch = nt.nodes.new('ShaderNodeTexNoise')
+    patch.inputs['Scale'].default_value = 1.0 / patches
+    patch.inputs['Detail'].default_value = 1.0
+    L.new(_rest_vector(nt), patch.inputs['Vector'])
+    bunch = nt.nodes.new('ShaderNodeMapRange')
+    bunch.interpolation_type = 'SMOOTHSTEP'
+    bunch.inputs['From Min'].default_value = 0.45
+    bunch.inputs['From Max'].default_value = 0.6
+    L.new(patch.outputs['Fac'], bunch.inputs['Value'])
+    folds = nt.nodes.new('ShaderNodeMath')
+    folds.operation = 'MULTIPLY'
+    L.new(both.outputs[0], folds.inputs[0])
+    L.new(bunch.outputs['Result'], folds.inputs[1])
     shade = nt.nodes.new('ShaderNodeMix')
     shade.data_type = 'RGBA'
     shade.blend_type = 'MULTIPLY'
-    shade.inputs['B'].default_value = (crack, crack * 0.91, crack * 0.85, 1)
-    inv = nt.nodes.new('ShaderNodeMath')
-    inv.operation = 'SUBTRACT'
-    inv.inputs[0].default_value = 1.0
-    L.new(crease.outputs['Result'], inv.inputs[1])
-    L.new(inv.outputs[0], shade.inputs['Factor'])
+    shade.inputs['B'].default_value = (crease, crease * 0.9, crease * 0.82, 1)
+    L.new(folds.outputs[0], shade.inputs['Factor'])
     L.new(ramp.outputs['Color'], shade.inputs['A'])
-    L.new(shade.outputs['Result'], b.inputs['Base Color'])
-    bump = nt.nodes.new('ShaderNodeBump')
-    bump.inputs['Strength'].default_value = wrinkles
-    bump.inputs['Distance'].default_value = 0.006
-    L.new(crease.outputs['Result'], bump.inputs['Height'])
-    L.new(bump.outputs['Normal'], b.inputs['Normal'])
+    lift = nt.nodes.new('ShaderNodeMix')   # each fold's ridge catches the light beside its dark valley
+    lift.data_type = 'RGBA'
+    lift.blend_type = 'SCREEN'
+    lift.inputs['B'].default_value = (ridge_lift * 1.0, ridge_lift * 0.8, ridge_lift * 0.55, 1)
+    L.new(strokes('DIAGONAL', 1.0, 9.0, ridge=True), lift.inputs['Factor'])
+    L.new(shade.outputs['Result'], lift.inputs['A'])
+    L.new(lift.outputs['Result'], b.inputs['Base Color'])
+    sunk = nt.nodes.new('ShaderNodeBump')
+    sunk.invert = True
+    sunk.inputs['Strength'].default_value = bump
+    sunk.inputs['Distance'].default_value = 0.004
+    L.new(folds.outputs[0], sunk.inputs['Height'])
+    L.new(sunk.outputs['Normal'], b.inputs['Normal'])
     return m
 
 

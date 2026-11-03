@@ -37,10 +37,14 @@ the first-person view.
   Daggerfall's is.
 - **The kick.** A right leg: a slouched boot creased slantwise, deepest by the ankle, its cuff turned down over
   leggings laced up the front with bright eyelets. Its ankle and foot are one rounded mass, bent `ankle` degrees from
-  the shin. The root is the knee.
+  the shin. The root is the knee. The ankle flexes through the swing: a pose's `bend` turns the foot about it
+  (`fpmodel.py` `joint`, `posed`), in the fitter and the render alike.
+- **Leather.** The glove's and the boot's leather is crumpled: dark slanted folds, each with a lit ridge beside it, bent
+  about by noise and bunched in patches with plain stretches of hide between (`fpmodel.py` `_leather`). A fold is a few
+  pixels wide, so it stays a stroke at the frames' size.
 - **A pose.** A frame's pose is where the weapon's root and far end show on the screen, how deep its root sits, and how
-  it is turned about its own axis (`fpstage.py` `pose_matrix`). The far end is put on its screen point, the weapon's
-  length from the root, on the far side from the eye.
+  it is turned about its own axis (`fpstage.py` `pose_matrix`), and for a jointed part how far its joint bends. The far
+  end is put on its screen point, the weapon's length from the root, on the far side from the eye.
 - **The hand.** The hand holding the weapon is never on the screen and never over the eye. So a pose's root lies past
   the screen's left, right or foot by half its own width there, below the screen's middle, within an arm's reach
   (0.12 to 0.9 m). The fit pays for each pixel and metre a pose strays from that.
@@ -135,12 +139,11 @@ DFU has no art of its own between the mods' frames and the classic ones.
 
 - WEAPON04.CIF and WEAPON10.CIF are forged. The staff, dagger, mace, flail, warhammer, battleaxe, bow and claws
   (WEAPON01, 02, 05 to 09 and 11) need weapons and specs of their own.
-- The outlines overlap Daggerfall's by 0.969 a frame for the long blade and 0.904 for the fists. Each frame's
+- The outlines overlap Daggerfall's by 0.969 a frame for the long blade and 0.915 for the fists. Each frame's
   brightness is off by 19 of 255 a texel where both draw, for both. The lowest are the blade's strike up (0.87 at its
-  last frame) and the kicks' strike down (0.80 at its first).
-- The fists' light ranks with Daggerfall's at 0.47, the blade's at 0.87: Daggerfall's leather carries more of its own
+  last frame) and the kicks' strike up and the punches' strike down-right (0.85 and 0.86 at a frame).
+- The fists' light ranks with Daggerfall's at 0.48, the blade's at 0.87: Daggerfall's leather carries more of its own
   shading than any lamp gives.
-- Daggerfall's glove and boot leather is creased in finer, darker lines than the forge's.
 - The blade's fuller shows in fewer frames than Daggerfall's does.
 - The enchanted files (WEAPO1xx.CIF) are not forged.
 - An artist's drawn first-person frame has no studio door.

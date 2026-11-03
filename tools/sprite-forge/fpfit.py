@@ -28,6 +28,8 @@ import fpstage  # noqa: E402
 # and its near end from its far one, where the outline alone reads either way.
 WEIGHTS = {'sil': 0.6, 5: 0.3, 6: 0.2, 7: 0.2, 1: 0.05, 'light': 0.25}
 STEPS = np.array([6.0, 6.0, 0.04, 3.0, 3.0, 15.0])   # base u, v (px), depth (m), far end u, v (px), roll (degrees)
+BEND_STEP = 8.0   # a jointed part's bend (degrees): a kick's ankle flexes through the swing
+BEND_MAX, BEND_PULL = 45.0, 0.01   # past this a bend costs the fit this much a degree
 SHORT_PULL = 2.0   # score lost a metre the far end falls short of its screen point
 # the hand holding the weapon is never on the screen and never over the eye: its root lies past the screen's left,
 # right or foot, below its middle. Score lost a pixel the root stands inside that, and a metre its depth leaves an
@@ -49,12 +51,22 @@ BOUNDS = {'focal': (120.0, 900.0), 'blade_w': (0.01, 0.2), 'blade_t': (0.05, 0.8
 
 
 def pose_of(x):
-    return {'base': [float(x[0]), float(x[1])], 'depth': float(x[2]), 'tip': [float(x[3]), float(x[4])],
-            'roll': float(x[5])}
+    p = {'base': [float(x[0]), float(x[1])], 'depth': float(x[2]), 'tip': [float(x[3]), float(x[4])],
+         'roll': float(x[5])}
+    if len(x) > 6:
+        p['bend'] = float(x[6])
+    return p
 
 
-def vector_of(p):
-    return np.array([*p['base'], p['depth'], *p['tip'], p.get('roll', 0.0)], dtype=np.float64)
+def vector_of(p, n=None):
+    """A pose as the fit's vector of `n` (by default as long as the pose): six numbers, and a seventh, the bend, for a
+    jointed part."""
+    n = n or (7 if 'bend' in p else 6)
+    return np.array([*p['base'], p['depth'], *p['tip'], p.get('roll', 0.0), p.get('bend', 0.0)][:n], dtype=np.float64)
+
+
+def steps_for(wpn, part):
+    return np.append(STEPS, BEND_STEP) if fpmodel.joint(wpn.weapon, part, wpn.S) else STEPS
 
 
 class Frame:
@@ -177,6 +189,7 @@ class Weapon:
     def image(self, pose, part, light=None):
         """The screen with `part` at `pose`: (classes, light, metres the far end falls short, materials)."""
         v, t, c, m, length, ao = self.geo[part]
+        v = fpmodel.posed(self.weapon, part, v, pose.get('bend', 0.0), self.S)
         M, short = fpstage.pose_matrix(pose, self.S, length)
         P = v @ M[:3, :3].T + M[:3, 3]
         tri = fpstage.raster(*fpstage.project(P, self.S), t)
@@ -201,8 +214,9 @@ def evaluate(wpn, fr, x):
     lo, hi = REACH
     reach = max(0.0, lo - pose['depth'], pose['depth'] - hi)
     margin = wpn.S['focal'] * fpmodel.root_radius(wpn.weapon, wpn.S, fr.part) / pose['depth']
+    bend = max(0.0, abs(pose.get('bend', 0.0)) - BEND_MAX)
     return (score(img, fr, light, mat, wpn.names) - SHORT_PULL * short
-            - ROOT_PULL * off_screen(*pose['base'], margin) - REACH_PULL * reach)
+            - ROOT_PULL * off_screen(*pose['base'], margin) - REACH_PULL * reach - BEND_PULL * bend)
 
 
 def outline(fr):
@@ -278,25 +292,27 @@ def fit_frame(wpn, fr, iters, restarts, rng, init=None, seed_pose=None, near=())
     quarters about its axis, from its neighbours' in the swing (`near`), from its seed turned three ways (a blade flat to
     the eye, or edge on either way), and (with `restarts`) again from the best so far; the best is kept."""
     import cma
-    starts = [(vector_of(init), 0.5)] if init else []
+    steps = steps_for(wpn, fr.part)
+    n = len(steps)
+    starts = [(vector_of(init, n), 0.5)] if init else []
     if init:   # the same place turned about its axis: a fist's sides look alike in outline, not in light
-        starts += [(vector_of(dict(init, roll=init.get('roll', 0.0) + a)), 0.5) for a in (90.0, 180.0, 270.0)]
-    starts += [(vector_of(p), 0.8) for p in near]
-    starts += [(vector_of(p), 0.8) for p in edge_seeds(fr, wpn.S, wpn.weapon)]
+        starts += [(vector_of(dict(init, roll=init.get('roll', 0.0) + a), n), 0.5) for a in (90.0, 180.0, 270.0)]
+    starts += [(vector_of(p, n), 0.8) for p in near]
+    starts += [(vector_of(p, n), 0.8) for p in edge_seeds(fr, wpn.S, wpn.weapon)]
     if seed_pose:
-        starts += [(vector_of(dict(seed_pose, roll=a)), 1.0) for a in (0.0, 70.0, -70.0)]
+        starts += [(vector_of(dict(seed_pose, roll=a), n), 1.0) for a in (0.0, 70.0, -70.0)]
     best_x = starts[0][0]
     best = first = evaluate(wpn, fr, best_x)
     for x0, sigma in starts + [(None, 0.4)] * max(0, restarts - 1):
         x0 = best_x.copy() if x0 is None else x0
-        es = cma.CMAEvolutionStrategy(np.zeros(len(STEPS)), sigma, {
+        es = cma.CMAEvolutionStrategy(np.zeros(n), sigma, {
             'popsize': 12, 'maxfevals': iters * 12, 'verbose': -9, 'seed': int(rng.integers(1, 2 ** 31)),
             'tolfun': 1e-5})
         while not es.stop():
             zs = es.ask()
             vals = []
             for z in zs:
-                x = x0 + np.asarray(z) * STEPS
+                x = x0 + np.asarray(z) * steps
                 v = evaluate(wpn, fr, x)
                 vals.append(-v)
                 if v > best:

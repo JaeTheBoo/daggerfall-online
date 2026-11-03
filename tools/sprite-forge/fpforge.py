@@ -86,6 +86,7 @@ class Eye:
         self.names = list(fpmodel.WEAPONS[self.weapon]['mats'])
         ids = {n: k + 1 for k, n in enumerate(self.names)}
         self.ids = {part: fpmodel.triangles(self.weapon, ids, part=part) for part in self.obs}
+        self.rest = {part: v for part, (v, _, _) in self.ids.items()}   # each part's mesh before a joint bends it
         self.tmp = os.path.join(tempfile.mkdtemp(), 'f.png')
 
     def matrix(self, pose, part):
@@ -96,6 +97,7 @@ class Eye:
     def id_map(self, pose, part):
         """Each pixel's material (its index in `names`, from 1; 0 none), by the fitter's raster."""
         v, t, c = self.ids[part]
+        v = fpmodel.posed(self.weapon, part, v, pose.get('bend', 0.0))
         M, _ = fpstage.pose_matrix(pose, fpmodel.SHAPE, fpmodel.length(self.weapon, fpmodel.SHAPE, part))
         P = v @ M[:3, :3].T + M[:3, 3]
         tri = fpstage.raster(*fpstage.project(P, fpmodel.SHAPE), t)
@@ -107,7 +109,12 @@ class Eye:
         import stage
         for name, ob in self.obs.items():
             ob.hide_render = name != part
-        self.obs[part].matrix_world = Matrix(self.matrix(pose, part).tolist())
+        ob = self.obs[part]
+        if fpmodel.joint(self.weapon, part):   # the joint bent as the pose bends it
+            ob.data.vertices.foreach_set('co', fpmodel.posed(self.weapon, part, self.rest[part],
+                                                             pose.get('bend', 0.0)).ravel())
+            ob.data.update()
+        ob.matrix_world = Matrix(self.matrix(pose, part).tolist())
         work = stage.render_rgba(self.tmp)
         return work if raw else finish(work, self.id_map(pose, part), self.names)
 
