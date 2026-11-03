@@ -143,7 +143,7 @@ which a pad narrower than one is not): its floor is never under it, and no later
 `settlementGen.js` makes a town in stages A to G; `settlementValidate.js` must answer nothing before it is saved.
 
 A town's type names its plan (`data/settlementTypes.json` `plan`). A ring grows round its plaza. A spine runs along the
-land's contour, 1.3 of its radius along its axis and 0.55 across (`SPINE`), with its ways in at its ends. A waterfront
+land's contour, 1.3 of its radius along its axis and 0.55 across (`SPINE_PLAN`), with its ways in at its ends. A waterfront
 is a spine along its nearest shore, or a spine where no shore is near. No way in leaves by a ray the water stopped.
 
 A wall rounds what is built: the convex hull of the town's buildings, its streets inside the footprint and its plaza,

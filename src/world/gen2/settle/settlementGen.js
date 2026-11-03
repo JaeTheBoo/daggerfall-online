@@ -48,7 +48,7 @@ export function inHull(hull, x, y) {
  *  piece (so a wall on a slope steps with it), and a path's width and least length, metres. */
 export const YARD = Object.freeze({ room: 1.5, height: 1.1, gap: 3, piece: 4, path: 1.4, least: 1 });
 /** A spine's footprint: its reach along its axis and across it, of the type's radius. */
-export const SPINE = Object.freeze({ long: 1.3, wide: 0.55 });
+export const SPINE_PLAN = Object.freeze({ long: 1.3, wide: 0.55 });
 /** The rays a footprint is cast along: 48 unit vectors, made by turning one by 7.5 degrees (its cosine and sine as
  *  literals: exact). */
 export const RAYS = (() => {
@@ -121,7 +121,7 @@ export function generateBakedTown(S, spec) {
   const shapeOf = (ray) => {
     if (!axis) return 1;
     const along = ray[0] * axis[0] + ray[1] * axis[1], along2 = along * along;
-    return 1 / Math.sqrt(along2 / (SPINE.long * SPINE.long) + (1 - along2) / (SPINE.wide * SPINE.wide));
+    return 1 / Math.sqrt(along2 / (SPINE_PLAN.long * SPINE_PLAN.long) + (1 - along2) / (SPINE_PLAN.wide * SPINE_PLAN.wide));
   };
 
   // ── A: THE FOOTPRINT - each ray out until water (a raised style's boardwalks go on over it), too steep, or its reach
