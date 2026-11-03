@@ -86,7 +86,7 @@ function kneeClear(col, a, b) {
  */
 export function createPartyPingHost(deps) {
   /**
-   * @typedef {{ id: string, at: number[], wire?: { x: number, y: number, z: number }, born: number, lifeUntil: number, markUntil: number, pathUntil: number, color: readonly number[], k: string, space: string, hold: boolean, mine: boolean, acct: string|null, name: string, elite: boolean }} PingMark
+   * @typedef {{ id: string, at: number[], wire?: { x: number, y: number, z: number }, born: number, lifeUntil: number, markUntil: number, pathUntil: number, color: readonly number[], k: string, space: string, hold: boolean, mine: boolean, acct: string|null, name: string, elite: boolean, sticky?: string, arriveM?: number }} PingMark
    */
   /** @type {PingMark[]} */
   const marks = [];
@@ -154,9 +154,9 @@ export function createPartyPingHost(deps) {
     }
   };
 
-  /** My own showing ping gives way. A mate's mark, and the one I follow, stay. */
+  /** My own showing ping gives way. A mate's mark, a sticky pin, and the one I follow, stay. */
   const retireMine = (now) => {
-    for (const m of marks) if (m.mine && m.hold) fadeMark(m, now);
+    for (const m of marks) if (m.mine && m.hold && !m.sticky) fadeMark(m, now);
   };
 
   const shown = (m, place) => !!place && !!m && (m.k === place.k || (place.space === 'world' && m.space === 'world'));
@@ -233,7 +233,8 @@ export function createPartyPingHost(deps) {
       if (ribbon) present(null, pathColor, now, now, null);
       return;
     }
-    if (dist2(feet, goal.at) <= PING_ARRIVE_M * PING_ARRIVE_M) {
+    const arrive = goal.arriveM ?? PING_ARRIVE_M;
+    if (dist2(feet, goal.at) <= arrive * arrive) {
       path = null;
       pathGoal = null;
       if (ribbon) present(null, pathColor, now, now, null);
@@ -366,7 +367,66 @@ export function createPartyPingHost(deps) {
     return true;
   };
 
+  const clearVendor = (now = deps.now()) => {
+    const m = marks.find((x) => x.sticky === 'vendor');
+    if (m) fadeMark(m, now);
+  };
+
+  /** HOME-VENDOR: a sticky door pin (MMB mark look). `path` follows it for the floor ribbon. */
+  const pinVendor = ({ at, name = '', path = true, arriveM = 10 } = {}) => {
+    const now = deps.now();
+    const place = deps.place();
+    if (!place || place.space === 'interior' || !at || !at.every?.(Number.isFinite)) {
+      clearVendor(now);
+      return false;
+    }
+    const wire = deps.toWire([at[0], at[1], at[2]], place.space);
+    let m = marks.find((x) => x.sticky === 'vendor');
+    if (!m) {
+      m = {
+        id: `vendor${lid++}`,
+        at: [at[0], at[1], at[2]],
+        wire,
+        born: now,
+        lifeUntil: now + PING_MARK_MS,
+        markUntil: now + PING_MARK_MS,
+        pathUntil: now + PING_PATH_MS,
+        color: PING_COLOR_MINE,
+        k: place.k,
+        space: place.space,
+        hold: true,
+        mine: true,
+        acct: null,
+        name: String(name || ''),
+        elite: false,
+        sticky: 'vendor',
+        arriveM,
+      };
+      marks.push(m);
+    } else {
+      m.at = [at[0], at[1], at[2]];
+      m.wire = wire;
+      m.k = place.k;
+      m.space = place.space;
+      m.name = String(name || m.name || '');
+      m.arriveM = arriveM;
+      m.hold = true;
+      m.born = Math.min(m.born, now);
+      m.lifeUntil = now + PING_MARK_MS;
+      m.markUntil = now + PING_MARK_MS;
+      m.pathUntil = now + PING_PATH_MS;
+    }
+    if (path) follow = m;
+    else if (follow === m) {
+      follow = null;
+      if (ribbon) present(null, pathColor, now, now, null);
+    }
+    return true;
+  };
+
   return {
+    pinVendor,
+    clearVendor: () => clearVendor(),
     /** One frame. `eye` and `dir` are the look the picture is drawn along. */
     frame({ eye, dir }) {
       const now = deps.now();
