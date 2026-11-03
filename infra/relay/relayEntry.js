@@ -3,7 +3,7 @@
 // the /__dfo/ door; the config's public socket strips the key, so nothing from outside opens it.
 // Only named exports a Worker may have live here: workerd reads each one as an entrypoint.
 import relay, { Room as RelayRoom, Character as RelayCharacter, VaultLine as RelayVaultLine } from '../../server/src/index.js';
-import { boxOf, crossRooms, roomDoor, sameKey, PointLog, DOOR_PATH, METRICS_PATH, HEALTH_PATH, KEY_HEADER, NS_HEADER, DOOR_NAMESPACES } from './relayRooms.js';
+import { boxOf, crossRooms, roomDoor, doorNamespace, sameKey, PointLog, DOOR_PATH, METRICS_PATH, HEALTH_PATH, KEY_HEADER, DOOR_NAMESPACES } from './relayRooms.js';
 
 /** One log a process: every room in it writes here. */
 const points = new PointLog();
@@ -40,9 +40,8 @@ function doorAnswer(request, env, url) {
   const box = boxOf(env);
   if (!sameKey(request.headers.get(KEY_HEADER) ?? '', box.key)) return json({ error: 'not found' }, 404);
   if (url.pathname === DOOR_PATH) {
-    const binding = request.headers.get(NS_HEADER) ?? 'ROOMS';
-    if (!DOOR_NAMESPACES.includes(binding) || !env[binding]) return json({ error: 'no such namespace' }, 404);
-    return roomDoor(request, env[binding], box);
+    const ns = doorNamespace(request, env);
+    return ns ? roomDoor(request, ns, box) : json({ error: 'no such namespace' }, 404);
   }
   if (url.pathname === METRICS_PATH) return json({ proc: box.self, seq: points.seq, points: points.after(Number(url.searchParams.get('after')) || 0) });
   if (url.pathname === HEALTH_PATH) return json({ ok: true, proc: box.self, procs: box.procs });

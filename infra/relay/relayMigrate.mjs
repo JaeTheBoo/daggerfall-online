@@ -1,7 +1,8 @@
 #!/usr/bin/env node
-// Lays the relay's stored rooms out for a count of processes: each room's files go to the directory
-// of the process that owns it, and each process's alarm file holds only its own rooms' alarms (a
-// process wakes every room its alarm file names). Run it with every relay process stopped.
+// Lays the relay's stored objects (rooms and characters' homes) out for a count of processes: each
+// object's files go to the directory of the process that owns it, and each process's alarm file holds
+// only its own objects' alarms (a process wakes every object its alarm file names). Run it with every
+// relay process stopped.
 //
 //   once, from wrangler dev's layout (copies; the old directory stays as it was):
 //     node infra/relay/relayMigrate.mjs --from /srv/dfo/beta/state/v3/do/daggerfall-online-Room \
@@ -17,7 +18,7 @@ import { DatabaseSync } from 'node:sqlite';
 
 import { isMain } from '../../tools/lib/isMain.mjs';
 import { ownerOf } from './relayRooms.js';
-import { readLayout, writeLayout, PUBLIC_PORT, DOOR_PORT, ROOM_CLASS, ROOM_FILE } from './relayConfig.mjs';
+import { readLayout, writeLayout, PUBLIC_PORT, DOOR_PORT, ROOM_CLASS, ROOM_FILE, DO_CLASSES } from './relayConfig.mjs';
 
 /** The alarm file workerd keeps beside a namespace's rooms. */
 export const ALARMS_FILE = 'metadata.sqlite';
@@ -107,20 +108,43 @@ function layAlarms(/** @type {string} */ dir, /** @type {any[]} */ rows, /** @ty
   }
 }
 
+/** The namespaces laid out under `to`: each relay class's directory any process holds. @param {string} to */
+export function laidKeys(to) {
+  if (!existsSync(to)) return [];
+  const ends = Object.values(DO_CLASSES).map((cls) => `-${cls}`);
+  const keys = new Set();
+  for (const p of readdirSync(to).filter((name) => /^p\d+$/.test(name)))
+    for (const d of readdirSync(join(to, p), { withFileTypes: true }))
+      if (d.isDirectory() && ends.some((e) => d.name.endsWith(e))) keys.add(d.name);
+  return [...keys].sort();
+}
+
 /**
- * Lays the rooms out. Copies from `from` (wrangler dev's directory); moves when re-laying `to`'s own.
+ * Lays the stored objects out. Copies from `from` (wrangler dev's directory); moves when re-laying `to`'s own. A count
+ * change with no `uniqueKey` re-lays every namespace under `to`, rooms and characters' homes alike, so no object
+ * stays with a process that no longer owns it. Answers each namespace's plan by its key.
  * @param {{ from?: string, to: string, procs: number, uniqueKey?: string, move?: boolean, dryRun?: boolean, log?: (s: string) => void }} o
  */
 export function migrate({ from, to, procs, uniqueKey, move = false, dryRun = false, log = () => {} }) {
   if (!(Number.isSafeInteger(procs) && procs >= 1)) throw new Error(`--procs must be a whole number from 1, not ${procs}`);
-  const key = uniqueKey ?? (from ? basename(from) : `daggerfall-online-${ROOM_CLASS}`);
+  const room = `daggerfall-online-${ROOM_CLASS}`;
+  const keys = uniqueKey ? [uniqueKey] : from ? [basename(from)] : laidKeys(to).length ? laidKeys(to) : [room];
+  /** @type {Record<string, ReturnType<typeof planLayout>>} */
+  const plans = {};
+  for (const key of keys) plans[key] = layNamespace({ from, to, procs, key, move, dryRun, log });
+  if (!dryRun) writeLayout(to, procs);
+  return plans;
+}
+
+/** One namespace's objects laid out for `procs`. @param {{ from?: string, to: string, procs: number, key: string, move: boolean, dryRun: boolean, log: (s: string) => void }} o */
+function layNamespace({ from, to, procs, key, move, dryRun, log }) {
   const laid = laidDirs(to, key);
   const sources = from ? [from, ...laid] : laid;
   for (const dir of sources) if (!statSync(dir).isDirectory()) throw new Error(`${dir} is not a directory`);
   const copy = Boolean(from) && !move;
   const plan = planLayout({ sources, to, procs, uniqueKey: key, copy });
   const was = readLayout(to);
-  log(`${plan.rooms} rooms in ${sources.length} directories; ${plan.moves.length} to ${copy ? 'copy' : 'move'}; laid out for ${was?.procs ?? 'no count'} processes, now ${procs}`);
+  log(`${key}: ${plan.rooms} objects in ${sources.length} directories; ${plan.moves.length} to ${copy ? 'copy' : 'move'}; laid out for ${was?.procs ?? 'no count'} processes, now ${procs}`);
   for (let n = 0; n < procs; n++)
     log(`  p${n}: ${plan.moves.filter((m) => m.to === procDir(to, n, key)).length} rooms in, ${plan.alarms[n].length} alarms`);
   if (dryRun) return plan;
@@ -135,7 +159,6 @@ export function migrate({ from, to, procs, uniqueKey, move = false, dryRun = fal
   for (let n = 0; n < procs; n++) layAlarms(procDir(to, n, key), plan.alarms[n], base);
   // a directory past the new count keeps no alarm, so nothing wakes there if it is ever started again
   for (const dir of laid) if (!Array.from({ length: procs }, (_, n) => procDir(to, n, key)).includes(dir)) layAlarms(dir, [], null);
-  writeLayout(to, procs);
   return plan;
 }
 

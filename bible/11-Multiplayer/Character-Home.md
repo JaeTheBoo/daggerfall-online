@@ -33,7 +33,7 @@ and its parts, the yards and the board each minute, Renown each minute for a fig
 ### The vault
 
 The vault's routes (`server-account/src/vault.js`, wire in `src/net/realm/vaultWire.js`) answer only a request that
-carries `VAULT_KEY`. A service without the key answers 404 on all three.
+carries `VAULT_KEY`. A service without the key answers 404 on all four.
 
 - **Checkout** `{ tok, id }`: the player's identity token must name that very realm character (`rc` 1, `ci` the id).
   The vault takes the character as a join takes it (`realm.js` `joinRealm`): a new lease, the next **epoch**, the
@@ -43,6 +43,8 @@ carries `VAULT_KEY`. A service without the key answers 404 on all three.
   save, summary }`, at the vault's sequence plus one. Each answer is `{ id, ok, seq, tradeHeld, locked }` or `{ id,
   error }`.
 - **Release** `{ player, id, lease, epoch }`: the lease given up, if that checkout still holds it.
+- **Peek** `{ player, id, lease, epoch }`: the record under that checkout, `{ id, seq, save, summary }`. A death held
+  for a Resurrect answers `{ id, seq, dead: true }`.
 
 **The epoch is the fence.** Every join counts `lease_epoch` up (migration 0211), whether a tab's join or a home's
 checkout. A commit lands only while its lease and its epoch both still stand. So a tab that joins, a staff rollback,
@@ -112,8 +114,9 @@ joined between the read and the write, each entry lands alone and only that one 
 ### On our boxes
 
 The relay has three namespaces: `ROOMS`, `CHARACTERS` and `VAULT_LINES` (`infra/relay/relayConfig.mjs`). A process
-owns the objects of each whose id hashes to it, and a peer's door names the namespace (`x-dfo-room-ns`). The
-migration lays out one namespace a run: `relayMigrate.mjs --unique-key daggerfall-online-Character`.
+owns the objects of each whose id hashes to it, and a peer's door names the namespace (`x-dfo-room-ns`). A change of
+the count re-lays every namespace the state holds, rooms and homes alike (`relayMigrate.mjs --to <state> --procs <n>`).
+A home left at its old process would wake there under a checkout the new owner replaced, and lose what it kept.
 
 ### The switches
 
