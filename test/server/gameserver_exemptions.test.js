@@ -147,7 +147,7 @@ test('exempt: on a home\'s loose floor a body may stand on a piece the server la
   assert.ok(aboveBy([0, 1, 0], [0, 0.5, 0], [0, 1, 0], false) > 0.4, 'a fixed floor: the server falling is the signal');
 });
 
-test('exempt: a home's floor takes a body standing above the server, and a fixed floor does not', () => {
+test('exempt: the floor of a home takes a body standing above the server, and a fixed floor does not', () => {
   const hang = (looseFloor) => {
     let at = null;
     return fly((c) => { at ??= c.pos[1] + 1; c.pos[1] = at; c.velY = 0; c.grounded = false; }, { level: { collider: room(), looseFloor }, input: { forward: 0, strafe: 0 } }).flags;
