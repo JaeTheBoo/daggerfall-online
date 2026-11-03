@@ -1,5 +1,5 @@
 // @ts-check
-// A WORLD 2.0 TOWN'S FEATURES - its wall and gates,
+// A WORLD 2.0 TOWN'S FEATURES - its wall and gates, its yards' low walls and its doors' paths,
 // its terraces' retaining walls and stairs, its well and stalls, its docks, bridges and stilt platforms - as models of the
 // shells' lane (settle2Shell.js): kind 1 to 6 in the id's top bits, the shape in the rest, so a model is a pure function of
 // its shape. Each kind's fields are the generator's (gen2/settle/settlementGen.js, stage G), read and never changed. A
@@ -14,16 +14,16 @@ import { PAD_MARGIN_M, STAIR_M } from '../gen2/padLaw.js';
 const PX = TERRAIN_SIZE, S = SHELL_STEP_M, KIND = 1 << SETTLE2_CODE_BITS;
 /** The feature kinds' places in the lane. */
 export const FEATURE_KIND = Object.freeze({ wall: 1, gate: 2, retaining: 3, stairs: 4, prop: 5, deck: 6 });
-const PROP = Object.freeze({ well: 0, stall: 1 }), DECK = Object.freeze({ dock: 0, bridge: 1, platform: 2 });
+const PROP = Object.freeze({ well: 0, stall: 1 }), DECK = Object.freeze({ dock: 0, bridge: 1, platform: 2, path: 3 }), LOW = 1 << 15;
 const STONE = Object.freeze([117, 0]), SLIT = Object.freeze([117, 1]), DARK = Object.freeze([117, 2]), PLANK = Object.freeze([171, 3]), CLOTH = Object.freeze([0, 36]), WATER = Object.freeze([0, 79]);
 /** A wall's thickness, a gate's opening and its towers' side, a stair's tread and width, metres. */
-export const FEATURE_M = Object.freeze({ wall: 1.2, opening: 4.5, tower: 3, tread: STAIR_M.tread, rise: STAIR_M.rise, stair: 1.6, foot: 1, clear: 4.2 });
+export const FEATURE_M = Object.freeze({ wall: 1.2, yard: 0.5, path: 1.4, opening: 4.5, tower: 3, tread: STAIR_M.tread, rise: STAIR_M.rise, stair: 1.6, foot: 1, clear: 4.2 });
 
 const q = (m, max) => Math.max(0, Math.min(max, Math.round(m / S)));
 const signed = (m, step, half) => Math.max(-half + 1, Math.min(half - 1, Math.round(m / step))) + half;
 const idOf = (kind, code) => SETTLE2_SHELL_MODEL + kind * KIND + code;
-/** A wall's length and height. */
-export const wallId = (len, tall) => idOf(FEATURE_KIND.wall, q(len, 255) | (q(tall, 127) << 8));
+/** A wall's length and height; `low`, a yard's wall: no merlons, half as thick. */
+export const wallId = (len, tall, low = false) => idOf(FEATURE_KIND.wall, q(len, 255) | (q(tall, 127) << 8) | (low ? LOW : 0));
 /** A gate's height and the clear height under its lintel. */
 export const gateId = (tall, clear) => idOf(FEATURE_KIND.gate, q(tall, 127) | (q(clear, 63) << 7));
 /** A terrace's retaining ring: its pad's width and depth and the drop it holds. */
@@ -40,12 +40,12 @@ export const isSettle2ModelId = (id) => id >= SETTLE2_SHELL_MODEL && id < SETTLE
 export function featureShapeOf(id) {
   if (!isSettle2ModelId(id) || isShellId(id)) return null;
   const k = Math.floor((id - SETTLE2_SHELL_MODEL) / KIND), c = id - SETTLE2_SHELL_MODEL - k * KIND;
-  if (k === FEATURE_KIND.wall) return { kind: 'wall', len: (c & 255) * S, tall: ((c >> 8) & 127) * S };
+  if (k === FEATURE_KIND.wall) return { kind: c & LOW ? 'yard' : 'wall', len: (c & 255) * S, tall: ((c >> 8) & 127) * S };
   if (k === FEATURE_KIND.gate) return { kind: 'gate', tall: (c & 127) * S, clear: ((c >> 7) & 63) * S };
   if (k === FEATURE_KIND.retaining) return { kind: 'retaining', w: (c & 127) * S, d: ((c >> 7) & 127) * S, drop: ((c >> 14) & 63) * S };
   if (k === FEATURE_KIND.stairs) return { kind: 'stairs', rise: ((c & 255) - 128) * 0.25 };
   if (k === FEATURE_KIND.prop) return { kind: (c & 3) === PROP.well ? 'well' : 'stall', roofRec: (c >> 2) & 3 };
-  const sub = ['dock', 'bridge', 'platform'][c & 3];
+  const sub = ['dock', 'bridge', 'platform', 'path'][c & 3];
   return { kind: sub, len: ((c >> 2) & 255) * S, wide: ((c >> 10) & 63) * S, rise: (((c >> 16) & 127) - 64) * 0.25, piles: ((c >> 23) & 31) * S };
 }
 
@@ -94,6 +94,13 @@ export function featureModel(id) {
     const h = f.len / 2, t = F.wall / 2;
     slab(mb, STONE, -h, 0, -t, h, f.tall, t, DARK);
     for (let x = -h + 0.5; x + 1 <= h; x += 2) slab(mb, STONE, x, f.tall, -t, x + 1, f.tall + 0.8, t, DARK);
+  } else if (f.kind === 'yard') {   // a yard's low wall: a length along x, its base at y 0, a dark coping
+    slab(mb, STONE, -f.len / 2, 0, -F.yard / 2, f.len / 2, f.tall, F.yard / 2, DARK);
+  } else if (f.kind === 'path') {   // a door's path: flags from z 0 at y 0 out to z -len at y rise, its skirt to `piles` down
+    const half = f.wide / 2, slope = Math.sqrt(f.len * f.len + f.rise * f.rise), up = [0, f.len / slope, f.rise / slope], low = Math.min(0, f.rise) - f.piles;
+    mb.quad(STONE, [-half, 0, 0], [half, 0, 0], [half, f.rise, -f.len], [-half, f.rise, -f.len], up, [[0, 0], [f.wide / 1.6, 0], [f.wide / 1.6, f.len / 1.6], [0, f.len / 1.6]]);
+    for (const x of [-half, half]) mb.quad(DARK, [x, low, 0], [x, low, -f.len], [x, f.rise, -f.len], [x, 0, 0], [Math.sign(x), 0, 0], [[0, 0], [f.len / 1.6, 0], [f.len / 1.6, 1], [0, 1]]);
+    mb.quad(DARK, [half, low, -f.len], [-half, low, -f.len], [-half, f.rise, -f.len], [half, f.rise, -f.len], [0, 0, -1], [[0, 0], [f.wide / 1.6, 0], [f.wide / 1.6, 1], [0, 1]]);
   } else if (f.kind === 'gate') {   // two towers either side of an opening along z, a lintel over it
     const o = F.opening / 2, w = F.tower, d = w / 2;
     for (const s of [-1, 1]) slab(mb, SLIT, s > 0 ? o : -o - w, 0, -d, s > 0 ? o + w : -o, f.tall + 1.5, d, DARK);
@@ -171,6 +178,14 @@ export function settle2Features(town, ground, water) {
           from = Math.max(from, c1);
         }
       }
+    } else if (f.kind === 'yard') {
+      for (let i = 0; i + 1 < f.pts.length; i++) {
+        const a = f.pts[i], b = f.pts[i + 1];
+        out.push(wallPiece(a, unit([b[0] - a[0], b[1] - a[1]]), 0, M(a, b), f.height, ground, true));
+      }
+    } else if (f.kind === 'path') {
+      const span = [0, 0.5, 1].map((k) => ground(f.at[0] + (f.dir[0] * f.length * k) / PX, f.at[1] + (f.dir[1] * f.length * k) / PX));
+      out.push({ kind: 'path', id: deckId(DECK.path, f.length, FEATURE_M.path, f.rise, f.level - Math.min(...span) + 0.3), at: f.at, z: f.level, dir: f.dir });
     } else if (f.kind === 'gate') {
       const across = [-f.dir[1], f.dir[0]], o = (FEATURE_M.opening / 2 + FEATURE_M.tower) / PX, gs = [-1, 0, 1].map((k) => ground(f.at[0] + across[0] * o * k, f.at[1] + across[1] * o * k));
       const base = Math.min(...gs) - FEATURE_M.foot, wall = town.features.find((w) => w.kind === 'wall')?.height ?? 6;
@@ -206,8 +221,8 @@ export function settle2Features(town, ground, water) {
 }
 /** A piece of a wall's run from `t0` to `t1` metres along it: a box on its middle, its base a stride under its lower end's
  *  ground and its top `height` over its higher end's (its pieces step with the land), a hand longer either end. */
-function wallPiece(a, s, t0, t1, height, ground) {
+function wallPiece(a, s, t0, t1, height, ground, low = false) {
   const p0 = [a[0] + (s[0] * t0) / PX, a[1] + (s[1] * t0) / PX], p1 = [a[0] + (s[0] * t1) / PX, a[1] + (s[1] * t1) / PX];
-  const g0 = ground(...p0), g1 = ground(...p1), base = Math.min(g0, g1) - FEATURE_M.foot;
-  return { kind: 'wall', id: wallId(t1 - t0 + 0.6, Math.max(g0, g1) + height - base), at: [(p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2], z: base, dir: [-s[1], s[0]] };
+  const g0 = ground(...p0), g1 = ground(...p1), base = Math.min(g0, g1) - FEATURE_M.foot * (low ? 0.4 : 1);
+  return { kind: low ? 'yard' : 'wall', id: wallId(t1 - t0 + (low ? FEATURE_M.yard : 0.6), Math.max(g0, g1) + height - base, low), at: [(p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2], z: base, dir: [-s[1], s[0]] };
 }

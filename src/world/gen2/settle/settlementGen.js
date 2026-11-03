@@ -44,6 +44,9 @@ export function inHull(hull, x, y) {
   }
   return true;
 }
+/** A house's yard: the least room its plot leaves round it for one, its wall's height, the gap at its door, its longest
+ *  piece (so a wall on a slope steps with it), and a path's width and least length, metres. */
+export const YARD = Object.freeze({ room: 1.5, height: 1.1, gap: 3, piece: 4, path: 1.4, least: 1 });
 /** A spine's footprint: its reach along its axis and across it, of the type's radius. */
 export const SPINE = Object.freeze({ long: 1.3, wide: 0.55 });
 /** The rays a footprint is cast along: 48 unit vectors, made by turning one by 7.5 degrees (its cosine and sine as
@@ -329,7 +332,7 @@ export function generateBakedTown(S, spec) {
     if (best) roleOf.set(best, role);
   }
   const byDistrict = { residential: 'house', commercial: 'shop', industrial: 'smith', agricultural: 'barn', religious: 'house', military: 'barracks' };
-  const buildings = [...placed.map(({ rect, ...b }) => b)], doorsOut = [];
+  const buildings = [...placed.map(({ rect, ...b }) => b)], doorsOut = [], yards = [];
   made.forEach((m, i) => {
     let role = roleOf.get(m) ?? byDistrict[m.district.kind] ?? 'house';
     if (!roleOf.has(m) && role !== 'house' && rand01(draw, 21, i) < 0.55) role = 'house';
@@ -364,7 +367,8 @@ export function generateBakedTown(S, spec) {
       if (level - m.stand.lo > PLINTH_M) features.push({ kind: 'retaining', district: m.district.key, at: [x, y], dir: m.dir, height: level - m.stand.lo });
     }
     if (m.stand.kind === 'stilts') features.push({ kind: 'platform', district: m.district.key, at: [x, y], size: fp, level, stilts: level - m.stand.lo });
-    if (m.stand.kind !== 'stilts' && pts.length) doorsOut.push({ district: m.district.key, at: [fx, fy], dir: m.dir, front, level });
+    if (m.stand.kind !== 'stilts' && pts.length) doorsOut.push({ district: m.district.key, at: [fx, fy], dir: m.dir, front, level, street: (m.d - fp[1]) / 2 + style.setback, padded: m.stand.kind === 'terrace' });
+    if (role === 'house' && prefab.role === 'house' && m.stand.kind !== 'stilts' && pts.length && (m.w - fp[0]) / 2 >= YARD.room && (m.d - fp[1]) / 2 >= YARD.room) yards.push(m);
   });
   // a door meets its ground, every pad laid: a stair from its sill wherever the ground where the stair would land - past
   // the pad's margin, a tread a step - stands more than a step off, so no door opens onto a drop and no ring gapes
@@ -374,7 +378,28 @@ export function generateBakedTown(S, spec) {
     for (let k = 0; k < 2 && Math.abs(rise) > STAIR_M.rise; k++) rise = door.level - landing(PAD_MARGIN_M + Math.ceil(Math.abs(rise) / STAIR_M.rise) * STAIR_M.tread);
     const sill = door.level - landing(STAIR_M.tread);   // a plinth's own face: the ground at the sill's foot
     if (Math.abs(sill) > Math.abs(rise)) rise = sill;
-    if (Math.abs(rise) > STAIR_M.rise) features.push({ kind: 'stairs', district: door.district, at: door.at, dir: door.dir, rise });
+    const stair = Math.abs(rise) > STAIR_M.rise;
+    if (stair) features.push({ kind: 'stairs', district: door.district, at: door.at, dir: door.dir, rise });
+    // its path on out from the stair's foot (else its sill) to its street's edge, from its level there to the street's
+    const from = stair ? PAD_MARGIN_M + Math.ceil(Math.abs(rise) / STAIR_M.rise) * STAIR_M.tread : door.padded ? PAD_MARGIN_M : 0, to = door.street + 0.3;
+    if (to - from >= YARD.least) {
+      const start = door.front.map((at, k) => at + door.dir[k] * from), level = stair ? door.level - rise : door.level;
+      features.push({ kind: 'path', district: door.district, at: W(...start), dir: door.dir, length: to - from, level, rise: landing(to) - level });
+    }
+  }
+  // a house's yard: its plot walled low on its sides and back and along its front but for a gap at its door, in short
+  // pieces that step with the land, none on the water
+  for (const plot of yards) {
+    const n = plot.dir, across = [-n[1], n[0]], halfW = plot.w / 2, halfD = plot.d / 2;
+    const corner = (a, e) => [plot.c[0] + across[0] * a + n[0] * e, plot.c[1] + across[1] * a + n[1] * e];
+    const turns = [corner(-YARD.gap / 2, halfD), corner(-halfW, halfD), corner(-halfW, -halfD), corner(halfW, -halfD), corner(halfW, halfD), corner(YARD.gap / 2, halfD)], pts = [turns[0]];
+    for (let i = 1; i < turns.length; i++) {
+      const a = turns[i - 1], b = turns[i], parts = Math.ceil(Math.sqrt(sq(b[0] - a[0]) + sq(b[1] - a[1])) / YARD.piece);
+      for (let j = 1; j <= parts; j++) pts.push([a[0] + ((b[0] - a[0]) * j) / parts, a[1] + ((b[1] - a[1]) * j) / parts]);
+    }
+    const along = pts.slice(1).flatMap((b, i) => { const a = pts[i]; return [0.125, 0.25, 0.375, 0.5, 0.625, 0.75, 0.875, 1].map((k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k]); });
+    if ([pts[0], ...along].some(([x, y]) => shoreAt(x, y) || allRoads().some((way) => polyDist(way.pts, x, y) < way.width / 2 + 0.3))) continue;
+    features.push({ kind: 'yard', district: plot.district.key, pts: pts.map((point) => W(...point)), height: YARD.height, closed: false });
   }
 
   // ── G: THE PLAZA'S WELL AND MARKET, THE WALLS AND GATES, THE DOCKS, THE FIELDS, THE BRIDGES

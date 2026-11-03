@@ -1,13 +1,14 @@
 // WG2 TOWN PLANS: the laws that lay a town to its land. A ring rounds its plaza; a spine and a waterfront run long, a
 // waterfront along its nearest shore; no way in leaves off the shore. A wall rounds what is built and stays open at the
-// water; each gate stands on its road. A door more than a step off its ground has a stair. The kernel wears a town's
-// ways into the tile corners, never over water. Pins mutation-checked (tools/mutants/wg2.json, wg2towns.json).
+// water; each gate stands on its road. A door more than a step off its ground has a stair, and a path on to its street;
+// a house with room has a yard walled round it. The kernel wears a town's ways into the tile corners, never over water.
+// Pins mutation-checked (tools/mutants/wg2.json, wg2towns.json).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readBake, BAKE_DIR } from '../../../tools/wg2Bake.mjs';
 import { decodeBake } from '../../../src/world/gen2/bakeCodec.js';
 import { regionSampler } from '../../../src/world/gen2/regionSampler.js';
-import { generateBakedTown, typeOf, SETTLEMENT_KINDS, STYLES, wallHull, inHull, RAYS, RAY_STEP, WALL_MARGIN } from '../../../src/world/gen2/settle/settlementGen.js';
+import { generateBakedTown, typeOf, SETTLEMENT_KINDS, STYLES, wallHull, inHull, RAYS, RAY_STEP, WALL_MARGIN, YARD } from '../../../src/world/gen2/settle/settlementGen.js';
 import { TEST_SETTLEMENTS } from '../../../src/world/gen2/settle/testSettlements.js';
 import { drawnAt, groundOnPad, PAD_MARGIN_M, STAIR_M } from '../../../src/world/gen2/padLaw.js';
 import { TERRAIN_SIZE as P } from '../../../src/world/terrain/terrainSampler.js';
@@ -129,6 +130,42 @@ test('WG2 STAIRS: every door whose drawn ground where its stair lands, or at its
     }
   }
   assert.ok(need > 40, `${need} doors climb to their ground`);
+});
+
+test('WG2 YARDS AND PATHS: a house its plot leaves room round has a yard - a low wall round it with that room, in short pieces, open at its door, on no water, way or building; a door\'s path runs from its stair\'s foot (else its sill) to its street and meets the ground there (mutants: the room, the piece, the shore, the path\'s start, its end, its reach)', () => {
+  let yards = 0, paths = 0;
+  for (const spec of TEST_SETTLEMENTS) {
+    const { t, s, h, L } = shipped(spec), roads = t.roads.map((r) => ({ w: r.width, pts: r.pts.map(L) }));
+    const corners = (b) => { const c = L([b.at.x, b.at.y]), n = b.at.dir, [w, d] = b.footprint; return [[1, 1], [1, -1], [-1, -1], [-1, 1]].map(([a, e]) => [c[0] - n[1] * a * w / 2 + n[0] * e * d / 2, c[1] + n[0] * a * w / 2 + n[1] * e * d / 2]); };
+    const inBox = (b, p, m) => { const c = L([b.at.x, b.at.y]), n = b.at.dir, dx = p[0] - c[0], dy = p[1] - c[1]; return Math.abs(dx * -n[1] + dy * n[0]) < b.footprint[0] / 2 + m && Math.abs(dx * n[0] + dy * n[1]) < b.footprint[1] / 2 + m; };
+    for (const f of t.features.filter((x) => x.kind === 'yard')) {
+      yards++;
+      const pts = f.pts.map(L), segs = pts.slice(1).map((q, i) => [pts[i], q]);
+      assert.ok(segs.every(([a, b]) => Math.hypot(b[0] - a[0], b[1] - a[1]) <= YARD.piece + 1e-9), `${t.name}: a yard's pieces short`);
+      assert.ok(Math.abs(Math.hypot(pts[0][0] - pts.at(-1)[0], pts[0][1] - pts.at(-1)[1]) - YARD.gap) < 1e-9, `${t.name}: its gap`);
+      const home = t.buildings.find((b) => corners(b).every((c) => segs.every(([a, q]) => segDist(c, a, q) >= YARD.room - 1e-9)) && inBox(b, [(pts[0][0] + pts.at(-1)[0]) / 2, (pts[0][1] + pts.at(-1)[1]) / 2], YARD.room + 6) && b.role === 'house');
+      assert.ok(home, `${t.name}: a yard rounds its house with room`);
+      for (const p of f.pts) assert.ok(!s.waterAt(...p), `${t.name}: a yard on no water`);
+      for (const p of pts) {
+        assert.ok(t.buildings.every((b) => !inBox(b, p, 0.3)), `${t.name}: a yard through no building`);
+        assert.ok(roads.every((r) => r.pts.every((q, i) => i === 0 || segDist(p, r.pts[i - 1], q) > r.w / 2)), `${t.name}: a yard across no way`);
+      }
+    }
+    const stairs = new Map(t.features.filter((x) => x.kind === 'stairs').map((x) => [`${x.at[0]},${x.at[1]}`, x]));
+    for (const f of t.features.filter((x) => x.kind === 'path')) {
+      paths++;
+      const end = [f.at[0] + (f.dir[0] * f.length) / P, f.at[1] + (f.dir[1] * f.length) / P];
+      assert.ok(Math.abs(f.level + f.rise - drawnAt(h, ...end)) < 1e-9, `${t.name}: a path meets its street's ground`);
+      const b = t.buildings.find((x) => x.doors[0] && Math.abs((f.at[0] - x.doors[0].x) * -f.dir[1] + (f.at[1] - x.doors[0].y) * f.dir[0]) * P < 1e-6 && x.at.dir[0] === f.dir[0] && x.at.dir[1] === f.dir[1] && Math.hypot(f.at[0] - x.doors[0].x, f.at[1] - x.doors[0].y) * P < 6);
+      assert.ok(b, `${t.name}: a path from a door`);
+      const d = b.doors[0], st = stairs.get(`${d.x},${d.y}`), from = Math.hypot(f.at[0] - d.x, f.at[1] - d.y) * P;
+      const foot = st ? PAD_MARGIN_M + Math.ceil(Math.abs(st.rise) / STAIR_M.rise) * STAIR_M.tread : b.ground.kind === 'terrace' ? PAD_MARGIN_M : 0;
+      assert.ok(Math.abs(from - foot) < 1e-6 && Math.abs(f.level - (st ? d.z - st.rise : d.z)) < 1e-9, `${t.name}: a path from its stair's foot, else its sill`);
+      const e = L(end);
+      assert.ok(roads.some((r) => r.pts.some((q, i) => i > 0 && segDist(e, r.pts[i - 1], q) <= r.w / 2)), `${t.name}: a path on to its street`);
+    }
+  }
+  assert.ok(yards >= 10 && paths >= 40, `${yards} yards, ${paths} paths`);
 });
 
 test('WG2 WAYS: a town\'s ways are worn into the tile corners - a street and a lane to dirt at least their least half width out, a square in stone, a field ploughed - water keeps its corners, and a tile two of whose corners a way wore is a path, a field\'s no path (mutants: the least width, the water, the square, the path\'s count, the field\'s path)', () => {

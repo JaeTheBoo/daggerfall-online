@@ -158,6 +158,10 @@ stair (`STAIR_M`: 0.3 m a step, 0.32 m a tread). A track leaves by each way in, 
 and 8 m more, and stops at water, the region's edge or a slope over 1 in 4. Its fields are strips beside it of seeded
 size, on dry ground no steeper than 0.08, fertile or near water, outside the town and clear of one another.
 
+A door's path runs from its stair's foot, else its sill, to its street's edge, from its level there to the drawn ground
+at its end. A home whose plot leaves 1.5 m round it has a yard (`YARD`): a wall 1.1 m high round its plot, in pieces of
+at most 4 m that step with the land, open 3 m at its door. A yard whose line meets the water or a way is not walled.
+
 A district made again (the editor's click on one of its buildings) keeps the town's seed. Its shape, plaza, main roads
 and districts stay the seed's, so the streets kept round it still meet it. Its plots and buildings are drawn again by
 the spec's `variant`, which each click moves on by one. A service a kept building holds stays there, so no remade
@@ -165,8 +169,8 @@ district stands a second tavern. A drawing the validator refuses is not baked; t
 
 In the streamed world (`world/settle2/`, `scenes/settle2Host.js`) a baked town is a location on its pixel: an 8 x 8 grid
 of its own blocks (a port block family), each building a shell model (ids from 10,000,000, past the settlements' runs,
-one a shape) with a door, and an interior made from a donor of its role's pool. Its wall, gates, retaining walls,
-stairs, wells, stalls, docks, bridges and platforms are models of the same lane (`settle2Features.js`), each a pure
+one a shape) with a door, and an interior from a donor of its role's pool. Its wall, gates, yards, paths, retaining
+walls, stairs, wells, stalls, docks, bridges and platforms are models of the same lane (`settle2Features.js`), each a pure
 function of its shape. Its location index is -(42,000,000 + ordinal). It stands on the region's ground, nothing blended,
 its models laid from its plaza's plane. A place listed before it on its pixel keeps the pixel (the published settlements
 are listed before it: a pixel both claim stays the settlement's, whose homes players own), and a town stands only where
@@ -175,7 +179,9 @@ the near grid streams its region's ground (Landforms on).
 Its blocks lay no ground (`CAPITAL_NO_GROUND`). The kernel wears its ways into the tile corners before the marching
 squares run (`world/road/townWays.js`), so each edge is the squares' own blend. A street is worn to dirt at least 0.9 of
 a tile from its line and a lane 0.75, a field to ploughed earth and the plaza to stone; water keeps its corners. The
-location's rect is its outline, ways and fields grown by two tiles, and no road's curve paves over it.
+location's rect is its outline, ways and fields grown by two tiles, and no road's curve paves over it. A path is a
+model, not a way: a tile's corners are 6.4 m apart, so a way worn for it would take the whole yard. A yard's wall shuts
+the walkers' grid along its line.
 
 A departure from DFU: an arrival at a town lands at its nearest way in, as a city's does - its grid is its whole pixel,
 so a village's edge landing would be the next pixel.

@@ -664,8 +664,100 @@
   {
     "name": "WG2-STAIRS-step",
     "file": "src/world/gen2/settle/settlementGen.js",
-    "old": "    if (Math.abs(rise) > STAIR_M.rise) features.push({ kind: 'stairs'",
-    "new": "    if (Math.abs(rise) > STAIR_M.rise * 2) features.push({ kind: 'stairs'",
+    "old": "    const stair = Math.abs(rise) > STAIR_M.rise;",
+    "new": "    const stair = Math.abs(rise) > STAIR_M.rise * 2;",
+    "tests": [
+      "test/world/gen2/wg2_townplans.test.js"
+    ]
+  },
+  {
+    "name": "WG2-YARD-room",
+    "file": "src/world/gen2/settle/settlementGen.js",
+    "old": "(m.w - fp[0]) / 2 >= YARD.room && (m.d - fp[1]) / 2 >= YARD.room) yards.push(m);",
+    "new": "(m.w - fp[0]) / 2 >= 0 && (m.d - fp[1]) / 2 >= 0) yards.push(m);",
+    "tests": [
+      "test/world/gen2/wg2_townplans.test.js"
+    ]
+  },
+  {
+    "name": "WG2-YARD-piece",
+    "file": "src/world/gen2/settle/settlementGen.js",
+    "old": "parts = Math.ceil(Math.sqrt(sq(b[0] - a[0]) + sq(b[1] - a[1])) / YARD.piece);",
+    "new": "parts = Math.ceil(Math.sqrt(sq(b[0] - a[0]) + sq(b[1] - a[1])) / 1000);",
+    "tests": [
+      "test/world/gen2/wg2_townplans.test.js"
+    ]
+  },
+  {
+    "name": "WG2-YARD-way",
+    "file": "src/world/gen2/settle/settlementGen.js",
+    "old": "shoreAt(x, y) || allRoads().some((way) => polyDist(way.pts, x, y) < way.width / 2 + 0.3))) continue;",
+    "new": "shoreAt(x, y))) continue;",
+    "tests": [
+      "test/world/gen2/wg2_townplans.test.js"
+    ]
+  },
+  {
+    "name": "WG2-YARD-shore",
+    "file": "src/world/gen2/settle/settlementGen.js",
+    "old": "if ([pts[0], ...along].some(([x, y]) => shoreAt(x, y) || allRoads()",
+    "new": "if ([pts[0], ...along].some(([x, y]) => allRoads()",
+    "tests": [
+      "test/world/gen2/wg2_townplans.test.js"
+    ],
+    "equivalent": true,
+    "why": "A yard walls a plot that stood on dry ground (standOn), so no shipped yard meets the shore; kept for a plot edge within a river channel's margin, which shoreAt reads and the plot's dry test does not."
+  },
+  {
+    "name": "WG2-YARD-gap",
+    "file": "src/world/gen2/settle/settlementGen.js",
+    "old": "const turns = [corner(-YARD.gap / 2, halfD),",
+    "new": "const turns = [corner(-YARD.gap, halfD),",
+    "tests": [
+      "test/world/gen2/wg2_townplans.test.js"
+    ]
+  },
+  {
+    "name": "WG2-PATH-start",
+    "file": "src/world/gen2/settle/settlementGen.js",
+    "old": "level = stair ? door.level - rise : door.level;",
+    "new": "level = door.level;",
+    "tests": [
+      "test/world/gen2/wg2_townplans.test.js"
+    ]
+  },
+  {
+    "name": "WG2-PATH-end",
+    "file": "src/world/gen2/settle/settlementGen.js",
+    "old": "rise: landing(to) - level });",
+    "new": "rise: 0 });",
+    "tests": [
+      "test/world/gen2/wg2_townplans.test.js"
+    ]
+  },
+  {
+    "name": "WG2-PATH-reach",
+    "file": "src/world/gen2/settle/settlementGen.js",
+    "old": ": door.padded ? PAD_MARGIN_M : 0, to = door.street + 0.3;",
+    "new": ": door.padded ? PAD_MARGIN_M : 0, to = door.street - 1.5;",
+    "tests": [
+      "test/world/gen2/wg2_townplans.test.js"
+    ]
+  },
+  {
+    "name": "WG2-PATH-foot",
+    "file": "src/world/gen2/settle/settlementGen.js",
+    "old": "const from = stair ? PAD_MARGIN_M + Math.ceil(Math.abs(rise) / STAIR_M.rise) * STAIR_M.tread :",
+    "new": "const from = stair ? PAD_MARGIN_M :",
+    "tests": [
+      "test/world/gen2/wg2_townplans.test.js"
+    ]
+  },
+  {
+    "name": "WG2-PATH-sill",
+    "file": "src/world/gen2/settle/settlementGen.js",
+    "old": ": door.padded ? PAD_MARGIN_M : 0, to =",
+    "new": ": 0, to =",
     "tests": [
       "test/world/gen2/wg2_townplans.test.js"
     ]

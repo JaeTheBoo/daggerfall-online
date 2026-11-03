@@ -19,7 +19,7 @@ import * as Bk from '../../../src/world/settle2/settle2Blocks.js';
 import { isShellId, shellShapeOf } from '../../../src/world/settle2/settle2Shell.js';
 import { featureShapeOf, featureModel, isSettle2ModelId, settle2Features, FEATURE_M, wallId, gateId, retainingId, stairsId, propId, deckId } from '../../../src/world/settle2/settle2Features.js';
 import { createSettle2Places, SETTLE2_SOURCE } from '../../../src/scenes/settle2Host.js';
-import { WALL_PIECE } from '../../../src/world/gen2/settle/settlementGen.js';
+import { WALL_PIECE, YARD } from '../../../src/world/gen2/settle/settlementGen.js';
 
 const bakes = ['hammerfell-test', 'blackmarsh-test'].map((id) => readBake(`${BAKE_DIR}/${id}.wg2.gz`)), fit = decodeBake(bakes[0]).header.fit;
 gen2Install(bakes, fit); W.installWorldDataReplacement(); Bk.installSettle2();
@@ -41,27 +41,31 @@ function standing(at) {
 const local = (at, p) => [(p[0] - at.px) * P, (at.py + 1 - p[1]) * P];
 const near = (a, b, m) => Math.hypot(a[0] - b[0], a[1] - b[1]) < m;
 
-test('WG2-TOWNS FEATURES: every baked feature but a field stands as one model of the lane (a wall as its run\'s pieces) at its place, facing its way, at its level; each id its shape read back, never a shell\'s (mutants: a kind\'s anchor, a feature\'s turn, its level)', () => {
+test('WG2-TOWNS FEATURES: every baked feature but a field stands as one model of the lane (a wall and a yard as their runs\' pieces) at its place, facing its way, at its level; each id its shape read back, never a shell\'s (mutants: a kind\'s anchor, a feature\'s turn, its level, the yard\'s mark, the path\'s sub)', () => {
   let n = 0;
   for (const at of TOWNS) {
     const got = standing(at), base = T.settle2Base(at.town), count = (k) => got.filter((g) => g.shape.kind === k).length;
-    for (const kind of ['well', 'stall', 'stairs', 'retaining', 'gate', 'dock', 'bridge', 'platform']) assert.equal(count(kind), at.town.features.filter((f) => f.kind === kind).length, `${at.town.id}: its ${kind}s`);
+    for (const kind of ['well', 'stall', 'stairs', 'retaining', 'gate', 'dock', 'bridge', 'platform', 'path']) assert.equal(count(kind), at.town.features.filter((f) => f.kind === kind).length, `${at.town.id}: its ${kind}s`);
     const walls = at.town.features.filter((f) => f.kind === 'wall'), segs = walls.reduce((m, f) => m + f.pts.length - (f.closed === false ? 1 : 0), 0);
     if (walls.length) assert.ok(count('wall') >= segs - 2 * count('gate') && segs >= 12 && got.filter((g) => g.shape.kind === 'wall').every((g) => g.shape.len <= WALL_PIECE + 1), `${at.town.id}: its wall's pieces, each a short run that steps with the land`);
     else assert.equal(count('wall'), 0);
+    const yards = at.town.features.filter((f) => f.kind === 'yard');
+    assert.equal(count('yard'), yards.reduce((m, f) => m + f.pts.length - 1, 0), `${at.town.id}: a yard's pieces, one a turn`);
+    assert.ok(got.filter((g) => g.shape.kind === 'yard').every((g) => g.shape.len <= YARD.piece + 1 && g.shape.tall < YARD.height + 3), `${at.town.id}: a yard's pieces short and low`);
     for (const g of got) {
       assert.ok(!isShellId(g.id) && g.id < 2 ** 31, 'a feature, not a shell');
-      const s = g.shape, re = { wall: () => wallId(s.len, s.tall), gate: () => gateId(s.tall, s.clear), retaining: () => retainingId(s.w, s.d, s.drop), stairs: () => stairsId(s.rise), well: () => propId(0, s.roofRec), stall: () => propId(1, s.roofRec), dock: () => deckId(0, s.len, s.wide, s.rise, s.piles), bridge: () => deckId(1, s.len, s.wide, s.rise, s.piles), platform: () => deckId(2, s.len, s.wide, s.rise, s.piles) };
+      const s = g.shape, re = { wall: () => wallId(s.len, s.tall), gate: () => gateId(s.tall, s.clear), retaining: () => retainingId(s.w, s.d, s.drop), stairs: () => stairsId(s.rise), well: () => propId(0, s.roofRec), stall: () => propId(1, s.roofRec), dock: () => deckId(0, s.len, s.wide, s.rise, s.piles), bridge: () => deckId(1, s.len, s.wide, s.rise, s.piles), platform: () => deckId(2, s.len, s.wide, s.rise, s.piles), path: () => deckId(3, s.len, s.wide, s.rise, s.piles), yard: () => wallId(s.len, s.tall, true) };
       assert.equal(re[s.kind](), g.id, `${s.kind} read back`);
     }
     // the single-place kinds at their feature's place, facing its way; a terrace's and a stilt house's at its building's level
-    for (const f of at.town.features.filter((x) => ['gate', 'retaining', 'stairs', 'platform', 'dock', 'stall'].includes(x.kind))) {
+    for (const f of at.town.features.filter((x) => ['gate', 'retaining', 'stairs', 'platform', 'dock', 'stall', 'path'].includes(x.kind))) {
       const c = local(at, f.at), g = got.find((x) => x.shape.kind === f.kind && near([x.x, x.z], c, 0.05));
       assert.ok(g, `${at.town.id} ${f.kind} at ${c}`);
       const dir = f.dir ?? at.town.buildings.find((b) => b.at.x === f.at[0] && b.at.y === f.at[1]).at.dir;
       assert.ok(g.fwd[0] * dir[0] - g.fwd[1] * dir[1] > 0.9999, `${at.town.id} ${f.kind} faces its way`);
       const b = at.town.buildings.find((x) => (x.at.x === f.at[0] && x.at.y === f.at[1]) || (x.doors[0]?.x === f.at[0] && x.doors[0]?.y === f.at[1]));
       if (['retaining', 'stairs', 'platform'].includes(f.kind)) assert.ok(Math.abs(base + g.y - T.sceneOf(b.ground.level)) < 0.013, `${at.town.id} ${f.kind} at its building's level`);
+      if (f.kind === 'path') assert.ok(Math.abs(base + g.y - T.sceneOf(f.level)) < 0.013, `${at.town.id} a path at its stair's foot`);
       n++;
     }
   }
@@ -169,6 +173,8 @@ test('WG2-TOWNS FIELDS AND WALKERS: Tava Wells\' fields lie in strips along the 
   }
   const well = hold.town.features.find((x) => x.kind === 'well');
   assert.equal(auto(hold, local(hold, well.at)), 0xfe, 'the well shut');
+  const yard = hold.town.features.find((x) => x.kind === 'yard'), mid = Math.floor(yard.pts.length / 2), [ya, yb] = [yard.pts[mid - 1], yard.pts[mid]].map((p) => local(hold, p));
+  for (let k = 0.2; k <= 0.8; k += 0.1) assert.equal(auto(hold, [ya[0] + (yb[0] - ya[0]) * k, ya[1] + (yb[1] - ya[1]) * k]), 0xfe, 'a yard\'s wall shut where its line runs');
 });
 
 test('WG2-TOWNS LANDFORMS GATE: with the Landforms row off no town stands and none is listed - the world\'s own places take the pixel; the host reads the row as the world host does (mutants: the gate, its read)', () => {

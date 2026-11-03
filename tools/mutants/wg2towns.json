@@ -317,8 +317,8 @@
   {
     "name": "WG2TOWNS-tread",
     "file": "src/world/settle2/settle2Features.js",
-    "old": "export const FEATURE_M = Object.freeze({ wall: 1.2, opening: 4.5, tower: 3, tread: STAIR_M.tread, rise: STAIR_M.rise, stair: 1.6, foot: 1, clear: 4.2 });",
-    "new": "export const FEATURE_M = Object.freeze({ wall: 1.2, opening: 4.5, tower: 3, tread: STAIR_M.tread, rise: STAIR_M.rise * 2, stair: 1.6, foot: 1, clear: 4.2 });",
+    "old": "export const FEATURE_M = Object.freeze({ wall: 1.2, yard: 0.5, path: 1.4, opening: 4.5, tower: 3, tread: STAIR_M.tread, rise: STAIR_M.rise, stair: 1.6, foot: 1, clear: 4.2 });",
+    "new": "export const FEATURE_M = Object.freeze({ wall: 1.2, yard: 0.5, path: 1.4, opening: 4.5, tower: 3, tread: STAIR_M.tread, rise: STAIR_M.rise * 2, stair: 1.6, foot: 1, clear: 4.2 });",
     "tests": [
       "test/world/settle2/wg2towns_features.test.js"
     ]
@@ -502,6 +502,51 @@
     "new": "if (false && hasLocation && flattenAt?.own && flattenAt.ways) paintTownWays(",
     "tests": [
       "test/world/settle2/wg2towns.test.js",
+      "test/world/settle2/wg2towns_features.test.js"
+    ]
+  },
+  {
+    "name": "WG2TOWNS-yard-mark",
+    "file": "src/world/settle2/settle2Features.js",
+    "old": "(low ? LOW : 0)",
+    "new": "0",
+    "tests": [
+      "test/world/settle2/wg2towns_features.test.js"
+    ]
+  },
+  {
+    "name": "WG2TOWNS-path-sub",
+    "file": "src/world/settle2/settle2Features.js",
+    "old": "['dock', 'bridge', 'platform', 'path'][c & 3]",
+    "new": "['dock', 'bridge', 'platform', 'dock'][c & 3]",
+    "tests": [
+      "test/world/settle2/wg2towns_features.test.js"
+    ]
+  },
+  {
+    "name": "WG2TOWNS-yard-shut",
+    "file": "src/world/settle2/settle2Blocks.js",
+    "old": "  if (f.kind === 'yard') return [r(f.c,",
+    "new": "  if (false) return [r(f.c,",
+    "tests": [
+      "test/world/settle2/wg2towns_features.test.js"
+    ]
+  },
+  {
+    "name": "WG2TOWNS-path-level",
+    "file": "src/world/settle2/settle2Features.js",
+    "old": "f.level - Math.min(...span) + 0.3), at: f.at, z: f.level,",
+    "new": "f.level - Math.min(...span) + 0.3), at: f.at, z: f.level + 1,",
+    "tests": [
+      "test/world/settle2/wg2towns_features.test.js"
+    ]
+  },
+  {
+    "name": "WG2TOWNS-yard-pieces",
+    "file": "src/world/settle2/settle2Features.js",
+    "old": "      for (let i = 0; i + 1 < f.pts.length; i++) {",
+    "new": "      for (let i = 0; i + 2 < f.pts.length; i++) {",
+    "tests": [
       "test/world/settle2/wg2towns_features.test.js"
     ]
   }
