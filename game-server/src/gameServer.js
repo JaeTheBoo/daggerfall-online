@@ -66,10 +66,18 @@ export async function createGameServer({ port = DEFAULT_PORT, host = undefined, 
     let helloHeard = false;
     const close = (code, why) => ws.close(code, why);
     const deadline = setTimeout(() => close(CLOSE_BAD_HELLO, 'no hello'), HELLO_DEADLINE_MS);
+    const believe = async (m) => {
+      const r = await verifyToken(m.tok, publicKey, { subtle, nowS: Math.floor(nowMs() / 1000), maxTtlS: MAX_TTL_S });
+      if (!r.ok) return close(CLOSE_BAD_HELLO, `token ${r.why}`);
+      if (!roomAccepted(m.room)) return close(CLOSE_BAD_ROOM, 'room not served here');
+      if (ws.readyState !== ws.OPEN) return undefined;
+      seat = holder.join({ ws, room: m.room, who: r.claims, hello: m });
+      return undefined;
+    };
 
-    ws.on('message', async (data, isBinary) => {
+    ws.on('message', (data, isBinary) => {
       if (isBinary) return close(CLOSE_BAD_HELLO, 'not a frame');
-      // After the hello this thread reads nothing: the seat's own thread does.
+      // After the hello this thread reads nothing, and makes no promise a frame: the seat's own thread reads it.
       if (helloHeard) return seat?.frame(String(data));
       let m = null;
       try {
@@ -81,11 +89,7 @@ export async function createGameServer({ port = DEFAULT_PORT, host = undefined, 
       if (m.t !== 'hello' || typeof m.tok !== 'string' || typeof m.room !== 'string') return close(CLOSE_BAD_HELLO, 'hello first');
       helloHeard = true;
       clearTimeout(deadline);
-      const r = await verifyToken(m.tok, publicKey, { subtle, nowS: Math.floor(nowMs() / 1000), maxTtlS: MAX_TTL_S });
-      if (!r.ok) return close(CLOSE_BAD_HELLO, `token ${r.why}`);
-      if (!roomAccepted(m.room)) return close(CLOSE_BAD_ROOM, 'room not served here');
-      if (ws.readyState !== ws.OPEN) return;
-      seat = holder.join({ ws, room: m.room, who: r.claims, hello: m });
+      return believe(m);
     });
 
     ws.on('close', () => {
