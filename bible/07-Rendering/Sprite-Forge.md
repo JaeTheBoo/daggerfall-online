@@ -14,6 +14,12 @@ and Ranger enemies wear, and TEXTURE.399, the City Watch.
   and the mesh is thinned where it is flat. Each vertex keeps its share of each piece (`alpha`) and takes its joint
   weights from them, so the body bends at elbow, knee, hip and waist by the forge's own linear-blend skinning
   (`Skinned`). The hands, open or closed round a grip, are rigid on the hand joints (`tools/sprite-forge/rig.py`).
+- **Hands and feet.** Each finger is three bones (`model.py` `FINGERS`, `PHALANX`), each bone's blob run on into the
+  next so the finger is smooth (`body.py` `bone`). Open, the fingers curl a little toward the palm, the little finger
+  most. Closed, each wraps the haft at the grip, its tip pressed into the palm, and the thumb crosses them. A bare
+  foot (`anatomy.py` `foot`) has a heel, an instep falling to the ball, an outer edge flat on the ground and five toes.
+- **The hips.** The thigh's top lies inside the torso, so the leg comes out of the hip at the groin's crease. The
+  torso's front swells over each hip joint, and the buttocks rise out of the lower back and fold into the thighs.
 - **The two bodies.** A spec names its `body`, and `anatomy.use` lays that body's tables in. The woman stands on the
   man's skeleton, as tall as he is, as Daggerfall's are. So every key, grip and fitted adjustment fits either body.
   Her waist is narrower and her hips wider, a bust takes the place of the pectorals, her limbs are slimmer and their

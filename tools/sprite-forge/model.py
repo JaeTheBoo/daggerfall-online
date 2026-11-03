@@ -11,11 +11,13 @@ closed round the back of her head.
 
 `build_body` answers the rigid parts as (object, joint), the skinned parts (body.Skinned), and each hand's open and
 closed meshes. Weapons are built in their own frame: the grip at the origin, the haft (or the bow's riser) along +Z."""
+import math
+
 import numpy as np
 from mathutils import Matrix, Vector
 
 import anatomy
-from body import blob, face_materials, rest_attr, seg
+from body import blob, bone, face_materials, rest_attr
 from rig import arm_z, rest
 from shapes import ellipsoid, loft, plate, sheet, tube_path
 
@@ -42,32 +44,54 @@ def _rigid(name, me, mat):
 BRACER = (arm_z(0.972), arm_z(1.163))   # the arm's faces between these heights are its bracer
 
 
-HAND_DESIGN = 0.965   # the hand joint's height the hands below were designed at
+# the four fingers, index first: across the palm (toward the thumb +), each knuckle's depth below the wrist joint,
+# the finger's length and radius; each finger's three bones as shares of its length
+FINGERS = [(0.03, 0.093, 0.074, 0.0106), (0.0105, 0.096, 0.082, 0.0109), (-0.009, 0.093, 0.077, 0.0102),
+           (-0.0265, 0.086, 0.060, 0.0092)]
+PHALANX = (0.46, 0.30, 0.24)
+GRIP_AT = 0.075   # wrist joint to the held haft's centre (poses.py FIST)
+
 
 def _hand(x, closed):
-    """A hand's blobs, designed round a hand joint at (0.26x, -0.005, HAND_DESIGN), moved to where the joint is. The
-    palm faces the thigh (its thickness across X, its width front to back); four fingers lie front to back, the index
-    foremost, and the thumb comes off the palm's front."""
-    d = rest('hand_L' if x > 0 else 'hand_R') - Vector((0.26 * x, -0.005, HAND_DESIGN))
-    inward = -x   # toward the body
+    """A hand's blobs about its wrist joint: the palm faces the thigh, the thumb comes off its front, the four fingers
+    lie front to back, the index foremost. Open, each finger's three bones curl a little toward the palm, the little
+    finger most. Closed, each wraps the haft's circle at the grip, its tip pressed back into the palm, and the thumb
+    crosses them outside."""
+    s = 1.0 if x > 0 else -1.0
+    J = rest('hand_L' if x > 0 else 'hand_R')
 
-    def at(px, py, pz):
-        return tuple(Vector((0.262 * x + px * inward, py, pz)) + d)
-    rows = (-0.034, -0.012, 0.01, 0.03)   # each finger's place, front to back
-    # the wrist runs up past the joint into the forearm, so however the hand turns no gap opens between them
-    wrist = blob(at(0.0, -0.004, 0.955), (0.022, 0.028, 0.032))
-    if closed:   # the fist: knuckles in a row, the fingers curled under against the palm, the thumb over them
-        parts = [wrist, blob(at(0.0, -0.004, 0.912), (0.03, 0.05, 0.038))]
-        for i, fy in enumerate(rows):
-            parts.append(blob(at(-0.012, fy, 0.874), (0.014, 0.012, 0.014)))
-            parts.append(seg(at(-0.008, fy, 0.874), at(0.02, fy, 0.872), 0.011 - 0.001 * i))
-        parts.append(seg(at(0.012, -0.05, 0.93), at(0.022, -0.045, 0.88), 0.013))
-        return parts
-    parts = [wrist, blob(at(0.0, -0.004, 0.918), (0.02, 0.048, 0.046))]
-    for i, fy in enumerate(rows):
-        length = (0.072, 0.08, 0.076, 0.062)[i]
-        parts.append(seg(at(-0.002, fy, 0.882), at(0.012, fy * 1.05, 0.882 - length), 0.0105 - 0.0008 * i))
-    parts.append(seg(at(0.008, -0.048, 0.932), at(0.02, -0.066, 0.872), 0.013))
+    def P(o, f, d):   # o out of the hand's back, f toward the thumb, d down the hand, from the wrist joint
+        return tuple(J + Vector((o * s, -f, -d)))
+    parts = [blob(P(0.0, 0.001, 0.004), (0.02, 0.027, 0.033)),        # the wrist, run up into the forearm
+             blob(P(0.003, 0.003, 0.042), (0.016, 0.034, 0.028)),     # the palm's heel
+             blob(P(-0.007, -0.025, 0.054), (0.01, 0.012, 0.028)),    # its outer pad
+             blob(P(-0.006, 0.025, 0.046), (0.013, 0.015, 0.023))]    # the thumb's pad
+    if not closed:
+        parts += [blob(P(0.002, 0.002, 0.08), (0.0135, 0.041, 0.022)),    # the knuckles' row
+                  blob(P(-0.001, 0.002, 0.096), (0.0105, 0.036, 0.01))]   # the web between the fingers
+        for i, (f, d, length, r) in enumerate(FINGERS):
+            splay, flex = (1.5 - i) * 0.05, (12 + 4 * i, 22 + 4 * i, 14)
+            o, ang = 0.002, 0.0
+            for k, share in enumerate(PHALANX):
+                ang += math.radians(flex[k])
+                n = length * share
+                o2, d2, f2 = o - n * math.sin(ang), d + n * math.cos(ang), f + n * splay * math.cos(ang)
+                parts.append(bone(P(o, f, d), P(o2, f2, d2), r * (1 - 0.08 * k), 0.35, 0.3 if k < 2 else 0.05))
+                o, d, f = o2, d2, f2
+        thumb = [P(-0.004, 0.022, 0.03), P(-0.014, 0.046, 0.058), P(-0.02, 0.058, 0.084), P(-0.024, 0.063, 0.104)]
+    else:
+        parts.append(blob(P(0.022, 0.002, 0.07), (0.013, 0.041, 0.024)))   # the palm against the haft
+        wrap = 0.0275
+        for f, d, length, r in FINGERS:
+            pts = [(0.019, GRIP_AT + 0.019 + (d - 0.093) * 0.4)]
+            pts += [(wrap * math.cos(math.radians(a)), GRIP_AT + wrap * math.sin(math.radians(a))) for a in (118, 192, 250)]
+            parts.append(blob(P(0.024, f, pts[0][1] - 0.002), (0.012, r * 1.05, 0.012)))   # the knuckle
+            for k in range(3):
+                (o1, d1), (o2, d2) = pts[k], pts[k + 1]
+                parts.append(bone(P(o1, f, d1), P(o2, f, d2), r * (1 - 0.08 * k), 0.3, 0.3 if k < 2 else 0.05))
+        thumb = [P(-0.002, 0.024, 0.03), P(-0.016, 0.044, 0.054), P(-0.036, 0.036, 0.072), P(-0.04, 0.015, 0.083)]
+    for k, r in enumerate((0.0128, 0.0112, 0.0102)):
+        parts.append(bone(thumb[k], thumb[k + 1], r, 0.3, 0.3 if k < 2 else 0.05))
     return parts
 
 
