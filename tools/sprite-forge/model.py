@@ -3,7 +3,9 @@ pauldrons over a mail coif, a muscled cuirass, mail legs, a loincloth, cuffed bo
 ('medium_f') wears a horned helm, the silver pauldrons, a dark bodice open at the bust, teal leggings with dark plates
 over the thighs, green boots, bracers and a plate at the small of her back; she wears no hood, only mail at her neck.
 The guard ('guard') is the man in plate sleeves from shoulder to wrist, mail to the boots with no loincloth or belt,
-and brown leather boots. All carry a double-bit war axe; the fighters a long bow too.
+and brown leather boots. The archer ('archer') is the man bare to the waist and the knee: a dark helm, bracers, the
+belt and loincloth and the cuffed boots. The fighters and the guard carry a double-bit war axe, the archer a long
+sword (build_weapon); all but the guard a long bow too.
 
 `build_body` answers the rigid parts as (object, joint), the skinned parts (body.Skinned), and each hand's open and
 closed meshes. Weapons are built in their own frame: the grip at the origin, the haft (or the bow's riser) along +Z."""
@@ -78,7 +80,7 @@ FACE_Z = 1.55   # the head's skin above this is the face's material, shadowed un
 CUIRASS_Z, COIF_Z, MAIL_Z, CUFF_Z = (1.09, 1.475), 1.465, 1.105, (0.39, 0.40, 0.41)
 
 
-OUTFITS = ('medium', 'medium_f', 'guard', 'naked')
+OUTFITS = ('medium', 'medium_f', 'guard', 'archer', 'naked')
 ARM_PLATE = 0.009   # the guard's sleeves of plate
 # the woman's layers: the bodice from the crotch to the collar, over the legs' tops to TIGHTS_Z[1]; the leggings from
 # the boots' cuff to TIGHTS_Z[0]; the plates over the thighs' fronts between THIGH_PLATE_Z
@@ -92,9 +94,11 @@ def build_body(M, outfit='medium'):
     cuts = (*CUIRASS_Z, COIF_Z, MAIL_Z, *CUFF_Z, *BRACER, BRACER[0] + 0.01, BRACER[1] - 0.01)
     if outfit == 'medium_f':
         cuts = (CUIRASS_Z[1], COIF_Z, *TIGHTS_Z, *THIGH_PLATE_Z, *CUFF_Z, *BRACER, BRACER[0] + 0.01, BRACER[1] - 0.01)
-    guard = outfit == 'guard'
+    guard, bare = outfit == 'guard', outfit == 'archer'
     if guard:
         cuts = (*CUIRASS_Z, COIF_Z, MAIL_Z, *CUFF_Z, BRACER[0], BRACER[0] + 0.01)
+    if bare:
+        cuts = (*CUFF_Z, *BRACER, BRACER[0] + 0.01, BRACER[1] - 0.01)
     body, parts, hands = anatomy.build(M, _hand, _rigid, _hang, () if outfit == 'naked' else cuts)
     if outfit == 'naked':
         return parts, [body], hands
@@ -117,11 +121,15 @@ def build_body(M, outfit='medium'):
     # the layers overlap a ring where they meet, so no skin shows between them
     def band(lo, hi):   # the vertices on the cuts count as inside
         return (z > lo - 1e-5) & (z < hi + 1e-5)
-    layer('cuirass', M['cuirass'], torso & band(*CUIRASS_Z), CUIRASS)
-    layer('coif_neck', M['coif'], torso & band(COIF_Z, 9), COIF)
-    layer('mail', M['mail'], (torso & band(0, MAIL_Z)) | (leg & band(CUFF_Z[1], 9)), np.where(leg, MAIL_LEGS, MAIL_HIPS))
+    if not bare:
+        layer('cuirass', M['cuirass'], torso & band(*CUIRASS_Z), CUIRASS)
+        layer('coif_neck', M['coif'], torso & band(COIF_Z, 9), COIF)
+        layer('mail', M['mail'], (torso & band(0, MAIL_Z)) | (leg & band(CUFF_Z[1], 9)),
+              np.where(leg, MAIL_LEGS, MAIL_HIPS))
     # the skin under the layers and the boots goes; a margin of it stays under each layer's edge
     under = torso | (leg & ~band(*CUFF_Z[::2])) | np.char.startswith(piece, 'barefoot_')
+    if bare:   # only the boots hide him
+        under = (leg & band(0, CUFF_Z[0])) | np.char.startswith(piece, 'barefoot_')
     if guard:   # plate from the wrist to the shoulder, under the pauldron
         layer('arm_plate', M['armplate'], arm & band(BRACER[0], 9), ARM_PLATE)
         under |= arm & band(BRACER[0] + 0.01, 9) & ~band(BRACER[0] + 0.01, BRACER[0] + 0.01)
@@ -133,27 +141,30 @@ def build_body(M, outfit='medium'):
 
     _boots(M, parts, M['leatherboot' if guard else 'boot'])
 
-    # head: the mail coif over the body's own head, the silver helm with its nasal and cheek guards over both
-    _hang(parts, loft('coif', (0, -0.025, 1.72), (0, -0.02, 1.47), [
-        (0.0, 0.10, 0.10, 0, 0.018), (0.25, 0.108, 0.112, 0, 0.022), (0.55, 0.10, 0.10, 0, 0.03),
-        (0.8, 0.088, 0.088, 0, 0.026), (1.0, 0.075, 0.075, 0, 0.02)],
-        M['coif'], cap=(True, False)), 'head')
+    # head: the mail coif over the body's own head (none on the archer), the helm with its nasal and cheek guards
+    if not bare:
+        _hang(parts, loft('coif', (0, -0.025, 1.72), (0, -0.02, 1.47), [
+            (0.0, 0.10, 0.10, 0, 0.018), (0.25, 0.108, 0.112, 0, 0.022), (0.55, 0.10, 0.10, 0, 0.03),
+            (0.8, 0.088, 0.088, 0, 0.026), (1.0, 0.075, 0.075, 0, 0.02)],
+            M['coif'], cap=(True, False)), 'head')
+    metal = M['plate'] if bare else M['silver']   # the archer's helm is dark
     # the helm's dome draws in toward its crown, the classic fighter's pointed cap
-    _hang(parts, ellipsoid('helm', (0, -0.04, 1.645), (0.108, 0.13, 0.188), M['silver'], z_cut=1.66,
+    _hang(parts, ellipsoid('helm', (0, -0.04, 1.645), (0.108, 0.13, 0.188), metal, z_cut=1.66,
                            subsurf=2, tilt_x=-14, squash=lambda v: Vector((v.x * (1 - 0.32 * max(v.z, 0) ** 2),
                                                                           v.y * (1 - 0.32 * max(v.z, 0) ** 2), v.z))),
           'head')
     _hang(parts, plate('nasal', [(-0.013, 1.71), (0.013, 1.71), (0.009, 1.625), (-0.009, 1.625)], 0.01,
-                       M['silver'], 'XZ', (0, -0.165, 0)), 'head')
+                       metal, 'XZ', (0, -0.165, 0)), 'head')
     _mirror(lambda s, x: _hang(parts, plate(f'cheek_{s}', [(-0.108, 1.668), (-0.04, 1.668), (-0.045, 1.608),
                                                           (-0.078, 1.59), (-0.1, 1.615)], 0.008,
-                                            M['silver'], 'YZ', (0.094 * x, 0, 0)), 'head'))
+                                            metal, 'YZ', (0.094 * x, 0, 0)), 'head'))
 
     # shoulders and waist: the pauldrons hugging the shoulder, a silver rim under the collar, belt and loincloth
-    _hang(parts, loft('collar', (0, 0, 1.415), (0, 0, 1.44), [(0, 0.215, 0.13, 0, -0.002),
-                                                            (1, 0.212, 0.128, 0, -0.004)],
-                      M['silver'], subsurf=1, cap=(False, False)), 'chest')
-    _pauldrons(M, parts)
+    if not bare:
+        _hang(parts, loft('collar', (0, 0, 1.415), (0, 0, 1.44), [(0, 0.215, 0.13, 0, -0.002),
+                                                                (1, 0.212, 0.128, 0, -0.004)],
+                          M['silver'], subsurf=1, cap=(False, False)), 'chest')
+        _pauldrons(M, parts)
     if guard:
         return parts, skins, hands
     _hang(parts, loft('belt', (0, 0, 1.10), (0, 0, 1.15), [(0, 0.182, 0.125, 0, 0.0), (1, 0.18, 0.124, 0, 0.0)],
@@ -226,6 +237,26 @@ def _medium_f(M, body, parts, hands):
     _hang(parts, plate('back_plate', [(-0.07, 1.10), (0.07, 1.10), (0.05, 0.92), (-0.05, 0.92)], 0.01,
                        M['silver'], 'XZ', (0, 0.135, 0)), 'pelvis')
     return parts, skins, hands
+
+
+def build_weapon(M, kind):
+    """The weapon a spec names ('axe', 'sword'), in the axe's frame: grip at the origin, the business end up +Z."""
+    return {'axe': build_axe, 'sword': build_sword}[kind](M)
+
+
+SWORD_TIP = 1.02   # grip to the blade's point
+
+
+def build_sword(M):
+    """The long sword in the axe's frame: the right fist's grip at the origin under the guard, the blade up +Z and
+    flat in the XZ plane, the hilt long enough below for the left fist."""
+    obs = [tube_path('sword_hilt', [(0, 0, -0.17), (0, 0, 0.02)], 0.016, M['haft'])]
+    obs.append(loft('sword_pommel', (0, 0, -0.205), (0, 0, -0.165), [(0, 0.022, 0.022), (0.5, 0.03, 0.03),
+                                                                    (1, 0.022, 0.022)], M['blade'], subsurf=1))
+    obs.append(plate('sword_guard', [(-0.1, 0.02), (0.1, 0.02), (0.1, 0.045), (-0.1, 0.045)], 0.022, M['blade'], 'XZ'))
+    obs.append(plate('sword_blade', [(-0.026, 0.045), (0.026, 0.045), (0.02, 0.88), (0.0, SWORD_TIP), (-0.02, 0.88)],
+                     0.008, M['blade'], 'XZ'))
+    return obs
 
 
 def build_axe(M):

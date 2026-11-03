@@ -138,7 +138,7 @@ def transform(name, p, S=None, alpha=None, draw=0.0):
         out = p.copy()
         out[:, 0] *= S['loin_w']
         return out
-    if base.startswith('axe_'):
+    if base.startswith(('axe_', 'sword_')):   # the weapon's size, whatever it is
         return p * S['axe']
     if base == 'bow':
         return _bow(p, S, draw)

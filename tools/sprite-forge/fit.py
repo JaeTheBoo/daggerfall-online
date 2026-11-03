@@ -337,7 +337,7 @@ def fit_frame(cloud, rec, frame, ref, start_place, dx_free, iters, rng, init=Non
     low = int(np.nonzero(ref.any(axis=1))[0].max())
 
     planted = rec['anim'] in ('idle', 'attack', 'bow') or (rec['anim'] == 'walk' and frame % 2 == 0)
-    head_at = axe_head(ref_weapon) if rec['anim'] != 'bow' else None
+    head_at = axe_head(ref_weapon) if rec['anim'] != 'bow' and poses.WEAPON[0] == 'axe' else None
 
     def evaluate(x):
         adj = adj_of(params, x[:len(params)])

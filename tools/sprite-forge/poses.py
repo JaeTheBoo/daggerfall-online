@@ -10,7 +10,7 @@ import os
 
 from mathutils import Matrix, Vector
 
-from model import bow_tips
+from model import SWORD_TIP, bow_tips
 from rig import Pose, reach, solve_arm
 
 # A frame's fitted adjustment (fit.py): joint rotations added to its keys ('rot'), the body's turn ('turn'), the axe
@@ -18,6 +18,7 @@ from rig import Pose, reach, solve_arm
 # roll about its haft in degrees ('roll'), the fist's place along it ('slide', metres), and each solved elbow's
 # swivel ('elbow_L', 'elbow_R', degrees), and the bow's draw ('draw', metres). Keyed '<anim>:<view>:<frame>'.
 FIT = {}
+WEAPON = ['axe']   # the weapon the spec names (load_spec): an axe or a long sword, both held in two hands to strike
 # a record whose frames run in another order than the keys': (anim, view) -> the keyed frame each of its frames takes
 KEYS = {}
 _adj = {}
@@ -34,6 +35,7 @@ def load_spec(spec):
     """Each record's `keys`: Daggerfall's woman steps off on another foot in some views, so her frame takes another
     keyed frame there. A record without them takes its own frames' keys."""
     KEYS.clear()
+    WEAPON[0] = spec.get('weapon', 'axe')
     for rec in spec['records']:
         if rec.get('keys'):
             KEYS[(rec['anim'], rec['view'])] = list(rec['keys'])
@@ -220,8 +222,45 @@ ATTACK = {
 }
 
 
+# The long sword's attack, keyed as the axe's: (turn, fist, the blade's point, depth, crouch, lean, blades). Measured from
+# where Daggerfall's archers show the hilt and the point on screen.
+SWORD_ATTACK = {
+    0: [(0, (-0.506, 0.953), (-1.227, 1.273), 0, 0.04, 4, 'face'),
+        (0, (-0.406, 0.809), (-1.303, 0.857), 0, 0.04, 4, 'face'),
+        (0, (-0.409, 1.161), (-1.29, 1.161), 0, 0.04, 4, 'face'),
+        (0, (-0.208, 1.626), (-0.448, 1.706), 1, 0.04, 4, 'face'),
+        (0, (0.466, 1.546), (0.562, 1.866), -1, 0.04, 4, 'edge'),
+        (0, (0.256, 1.065), (0.785, 1.241), 0, 0.04, 4, 'face')],
+    1: [(0, (-0.306, 1.033), (-0.53, 1.273), 0, 0.04, 4, 'face'),
+        (0, (-0.401, 0.889), (-0.689, 0.889), -1, 0.04, 4, 'face'),
+        (0, (-0.485, 1.177), (-0.886, 1.161), -1, 0.04, 4, 'face'),
+        (0, (-0.496, 1.546), (-0.977, 1.658), -1, 0.04, 4, 'face'),
+        (0, (0.812, 1.786), (1.004, 1.898), 0, 0.04, 4, 'face'),
+        (0, (0.812, 1.786), (1.004, 1.898), 0, 0.04, 4, 'edge')],
+    2: [(0, (-0.096, 0.921), (-0.128, 0.761), 1, 0.04, 4, 'edge'),
+        (0, (-0.096, 0.921), (-0.128, 0.761), -1, 0.04, 4, 'face'),
+        (0, (0.424, 0.809), (0.424, 0.649), 0, 0.04, 4, 'edge'),
+        (0, (-0.537, 1.434), (-1.018, 1.594), -1, 0.04, 4, 'face'),
+        (0, (0.472, 1.754), (0.905, 1.962), 0, 0.04, 4, 'face'),
+        (0, (0.416, 0.745), (0.448, 0.601), 0, 0.04, 4, 'face')],
+    3: [(0, (0.57, 0.921), (1.163, 1.225), 0, 0.04, 4, 'face'),
+        (0, (0.419, 0.857), (1.076, 0.857), -1, 0.04, 4, 'face'),
+        (0, (0.415, 1.113), (0.719, 1.113), -1, 0.04, 4, 'face'),
+        (0, (0.415, 1.113), (0.719, 1.113), 1, 0.04, 4, 'edge'),
+        (0, (-0.275, 1.578), (-0.019, 1.834), 0, 0.04, 4, 'face'),
+        (0, (0.001, 0.937), (-0.704, 1.193), -1, 0.04, 4, 'face')],
+    4: [(0, (0.505, 0.921), (1.258, 1.241), -1, 0.04, 4, 'face'),
+        (0, (0.432, 0.841), (1.297, 0.841), -1, 0.04, 4, 'edge'),
+        (0, (0.378, 1.097), (1.115, 1.097), -1, 0.04, 4, 'face'),
+        (0, (0.378, 1.097), (1.115, 1.097), -1, 0.04, 4, 'edge'),
+        (0, (-0.444, 1.466), (-0.556, 1.947), 1, 0.04, 4, 'edge'),
+        (0, (-0.258, 1.033), (-0.691, 1.161), -1, 0.04, 4, 'face')],
+}
+
+
 def attack(frame, view, yaw):
-    turn, fist, head, depth, crouch, lean, blades = ATTACK[view][frame]
+    sword = WEAPON[0] == 'sword'
+    turn, fist, head, depth, crouch, lean, blades = (SWORD_ATTACK if sword else ATTACK)[view][frame]
     fist, head = tuple(_plus(fist, 'fist')), tuple(_plus(head, 'head'))
     bend = crouch * 220
     p = stance({
@@ -236,7 +275,8 @@ def attack(frame, view, yaw):
     fwd = R.to_3x3() @ Vector((0, -1, 0))
     fist_w = Vector((fist[0], 0, fist[1])) + Vector((fwd.x, fwd.y, 0)) * 0.28
     span = Vector((head[0] - fist[0], 0, head[1] - fist[1]))
-    lift = max(AXE_REACH ** 2 - span.length_squared, 0.0) ** 0.5
+    reach = SWORD_TIP if sword else AXE_REACH
+    lift = max(reach ** 2 - span.length_squared, 0.0) ** 0.5
     haft_w = (span + Vector((0, lift * depth, 0))).normalized()
     if blades == 'face':
         blade_w = haft_w.cross(Vector((0, 1, 0)))
@@ -244,7 +284,8 @@ def attack(frame, view, yaw):
             blade_w = Vector((1, 0, 0))
     else:
         blade_w = Vector((0, 1, 0))
-    axe = axe_at(p, R.inverted() @ fist_w, to_body @ haft_w, to_body @ blade_w, left_at=0.20)
+    # two hands: up the axe's haft, or under the sword's guard toward its pommel
+    axe = axe_at(p, R.inverted() @ fist_w, to_body @ haft_w, to_body @ blade_w, left_at=-0.09 if sword else 0.20)
     return p, {'axe': axe}
 
 

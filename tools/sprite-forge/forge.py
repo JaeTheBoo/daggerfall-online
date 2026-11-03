@@ -31,16 +31,17 @@ VIEW_YAW = [0.0, -45.0, -90.0, -135.0, -180.0]   # record k of an animation: the
 
 
 def dress(spec):
-    """The outfit and the body a spec's archive wears: (outfit, body). The man's medium armour by default."""
-    return spec.get('outfit', 'medium'), spec.get('body', 'male')
+    """The outfit, the body and the weapon a spec's archive wears: (outfit, body, weapon). The man's medium armour
+    and the axe by default."""
+    return spec.get('outfit', 'medium'), spec.get('body', 'male'), spec.get('weapon', 'axe')
 
 
 class Fighter:
-    def __init__(self, outfit='medium', body='male'):
+    def __init__(self, outfit='medium', body='male', weapon='axe'):
         anatomy.use(body)
         self.M = palette()
         self.parts, self.skins, self.hands = model.build_body(self.M, outfit)
-        self.axe = model.build_axe(self.M)
+        self.axe = model.build_weapon(self.M, weapon)   # the weapon in the right hand, whatever it is
         self.bow = model.build_bow(self.M)
         self.extra = []
         self.shaped()
@@ -200,8 +201,8 @@ def main():
     stage.PX_PER_M *= shape.SHAPE['scale']
     bpy.ops.wm.read_factory_settings(use_empty=True)
     stage.setup(args.samples)
-    outfit, body = dress(spec)
-    fighter = Fighter(args.outfit or outfit, body)
+    outfit, body, weapon = dress(spec)
+    fighter = Fighter(args.outfit or outfit, body, weapon)
     if GRADE:   # the exact material map the grade reads (fit.py's raster: the render's pixels)
         import fit
         fighter.id_names = sorted(fighter.M)
