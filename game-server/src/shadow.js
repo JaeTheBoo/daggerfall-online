@@ -7,7 +7,8 @@
 // so it is held to a speed no honest body passes, to the walls, and to a few long jumps. That
 // word is never an exemption.
 import { PlayerMotor, GROUNDED_JUMP_GATE_S, FIXED_DT } from '../../src/player/motor.js';
-import { inputOf } from '../../src/net/gsWire.js';
+import { inputOf, IN_FRAMES_MAX } from '../../src/net/gsWire.js';
+import { SIM_TICK_MS } from '../../src/sim/index.js';
 import { ActGate, stateOf } from './acts.js';
 
 // With `enforce` the server is the authority on where a body stands: a flag that says the body
@@ -20,8 +21,10 @@ export const AHEAD_WINDOW_MS = 1000;
 /** Seconds of frames a client may claim before its clock has passed them, and the most it may bank. */
 export const TIME_SLACK_S = 0.25;
 export const TIME_BANK_MAX_S = 0.5;
-/** Batches held between ticks; past this the oldest go. */
+/** Batches held between ticks; past this the two oldest become one. */
 export const QUEUE_MAX = 40;
+/** Frames held between ticks; past this the client is flooding, not the server behind, and the oldest batch goes. */
+export const QUEUE_FRAMES_MAX = QUEUE_MAX * IN_FRAMES_MAX;
 /** How close to a moving door or platform a player's batch goes unjudged. */
 export const MOVER_NEAR_M = 2;
 /** Ground a batch may cover past the server's before it counts: the two motors' rounding. */
@@ -78,6 +81,12 @@ function place(motor, p) {
   for (let i = 0; i < 3; i++) motor.pos[i] = motor._prevPos[i] = p[i];
 }
 
+/** Two batches in a row as one: every frame of both, ending where the later one ended. */
+export function joined(a, b) {
+  const jumps = a.jumps || b.jumps ? [...(a.jumps ?? []), ...(b.jumps ?? []).map((i) => i + a.frames.length)] : null;
+  return { ...b, frames: a.frames.concat(b.frames), free: a.free || b.free, anchor: a.anchor || b.anchor, turn: b.turn ?? a.turn, jumps };
+}
+
 export class MovementShadow {
   /**
    * `enforce` makes the shadow correct as well as report; `send` takes the frames it corrects with.
@@ -128,9 +137,18 @@ export class MovementShadow {
     return `${this.judged} batches judged, ${this.free} free, ${this.anchors} anchored, ${this.flags} flags${fixes}${turn}`;
   }
 
+  /**
+   * Holds a batch for the next step. A queue past QUEUE_MAX means the server fell behind, so the two
+   * oldest become one and no frame the client ran is lost: a lost frame would leave the server's body
+   * short of an honest client, and its step clock out of phase. Only a flood past QUEUE_FRAMES_MAX,
+   * or a batch from before a fix, is let go.
+   */
   push(batch) {
     this.queue.push(batch);
-    if (this.queue.length > QUEUE_MAX) this.queue.shift();
+    if (this.queue.length <= QUEUE_MAX) return;
+    const [a, b] = this.queue;
+    const fits = a.fix === b.fix && a.frames.length + b.frames.length <= QUEUE_FRAMES_MAX;
+    this.queue.splice(0, 2, fits ? joined(a, b) : b);
   }
 
   /** Door and platform records this seat sent: `sole` when no other seat shares the room. */
@@ -144,11 +162,16 @@ export class MovementShadow {
   }
 
   step(nowMs) {
-    if (this.lastMs !== null) this.bank = Math.min(TIME_BANK_MAX_S, this.bank + (nowMs - this.lastMs) / 1000);
+    if (this.lastMs !== null) {
+      // A step the server ran late finds batches that carry the time it was away; the cap takes none of it from them.
+      const gap = (nowMs - this.lastMs) / 1000;
+      this.bank = Math.min(TIME_BANK_MAX_S + Math.max(0, gap - SIM_TICK_MS / 1000), this.bank + gap);
+    }
     this.lastMs = this.nowMs = nowMs;
     const batches = this.queue;
     this.queue = [];
     for (const b of batches) this._batch(b, nowMs);
+    this.bank = Math.min(TIME_BANK_MAX_S, this.bank);
     this._fixDue(nowMs);
   }
 

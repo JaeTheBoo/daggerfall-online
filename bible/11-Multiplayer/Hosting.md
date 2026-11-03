@@ -104,6 +104,11 @@ and falls behind past 400. With 2,000 bots, 16 workers tick within 27 ms at p99 
 thread takes about 11 µs a frame, so it holds about 4,500 seats. The VPS's cores are about three times slower:
 there a worker holds about 100 seats.
 
+**A worker that falls behind judges nobody for it** (`shadow.js`). A step it runs late gives each seat the time it
+was away, so the frames held meanwhile are all replayed. A seat's queue past `QUEUE_MAX` batches joins its two
+oldest into one, so no frame is lost. Only a flood past `QUEUE_FRAMES_MAX` frames loses its oldest batch. Without
+this, an overloaded worker would flag honest players ahead of it and, when enforcing, put them back.
+
 ### Load tests
 
 `tools/loadHarness.mjs` runs a local bot fleet against the relay. `--relay-procs N` runs the relay as N workerd
