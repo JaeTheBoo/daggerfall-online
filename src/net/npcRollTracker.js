@@ -183,7 +183,8 @@ const membersOf = (/** @type {any} */ list) =>
 export const rollVampireOf = (/** @type {any} */ entity) =>
   !!(entity?.racialOverride && !entity.racialOverride.ended && entity.racialOverride.racial === 'vampirism');
 
-/** The Roll's door with its two calls that name the lease run under the one `borrow` lends. The rest go as they are.
+/** The Roll's door over a character home's session (systems/realmHome.js), which holds no lease of its own: the two
+ *  calls that name the lease run under the one `borrow` lends. The rest go as they are.
  *  @param {any} io @param {(call: (at: { lease: string }) => Promise<any>) => Promise<any>} borrow */
 export const rollDoorLent = (io, borrow) => ({
   ...io,
@@ -210,10 +211,7 @@ export const rollDoorLent = (io, borrow) => ({
  *   kept?: () => unknown, keep?: (k: RollKept) => void, now?: () => number,
  *   rid?: () => string, onCeiling?: (factions: number[]) => void, onFull?: (factions: number[]) => void, onStop?: (error: string) => void, cap?: () => number[],
  *   onCapped?: (factions: number[]) => void, onSeats?: (seats: { f: number, region: number, seat: string }[], before: { f: number, region: number, seat: string }[] | null) => void,
- *   onStanding?: (changes: { f: number, delta?: number, paid?: number, now: number, owed: number }[], first: boolean) => void,
- *   borrow?: ((call: (at: { lease: string }) => Promise<any>) => Promise<any>) | null }} o
- * `borrow(call)`: a character home's session (systems/realmHome.js), which holds no lease of its own. Each read and
- * claim then runs under the lease the home lends, and `lease()` only names the session.
+ *   onStanding?: (changes: { f: number, delta?: number, paid?: number, now: number, owed: number }[], first: boolean) => void }} o
  */
 export function createRollTracker({
   io,
@@ -233,9 +231,7 @@ export function createRollTracker({
   onCapped = () => {},
   onSeats = () => {},
   onStanding = () => {},
-  borrow = null,
 }) {
-  if (borrow) io = rollDoorLent(io, borrow);
   /** @type {Record<number, number> | null} the Roll's last word, as adopted */
   let base = null;
   /** @type {Record<number, number> | null} the standing as this page first saw it - what moved since is this page's */

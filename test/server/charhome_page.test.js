@@ -24,7 +24,9 @@ Date.now = () => realNow() + skew;
 const skewBy = (/** @type {number} */ ms) => { skew += ms; };
 const ticks = async (n = 30) => { for (let i = 0; i < n; i++) await new Promise((r) => setImmediate(r)); };
 /** Turns until `done`: a hello that joins first runs the token, the join and the checkout through the service. */
-const until = async (/** @type {() => boolean} */ done) => { for (let i = 0; i < 100 && !done(); i++) await ticks(); };
+const until = async (/** @type {() => boolean} */ done) => { for (let i = 0; i < 200 && !done(); i++) await ticks(); };
+/** A page socket the home said `ready` on, or closed. */
+const helloed = (/** @type {any} */ sock) => !!sock && (sock.done || sock.server.frames.some((/** @type {any} */ f) => f.t === 'ready'));
 
 function memStore() {
   const m = new Map();
@@ -242,7 +244,7 @@ test('the leave commits and gives the lease back; a rejoin joins, since no lease
   const { home, s, opened } = await boot(a);
   assert.equal((await s.checkpoint(JSON.stringify(freshSave({ name: 'Aldric', goldPieces: 60 })))).ok, true);
   const left = s.leave();
-  await ticks();
+  await until(() => home.held?.linger != null);
   await ring(home);
   assert.deepEqual(await left, { ok: true, data: { released: true } });
   assert.deepEqual([row(a.character).seq, row(a.character).lease], [2, null]);
@@ -283,6 +285,8 @@ test('a socket that drops is said hello on again inside the wait: the same check
   assert.ok(home.held.linger > Date.now(), 'the home waits for the page');
   await clk.run(HOME_AGAIN_MS);
   assert.equal(opened.length, 2);
+  await until(() => helloed(opened[1]));
+  await ticks();
   assert.equal(home.held.linger, null);
   assert.equal(row(a.character).lease_epoch, epoch, 'no new checkout');
   assert.equal((await s.checkpoint(JSON.stringify(freshSave({ name: 'Aldric', goldPieces: 140 })))).ok, true);
@@ -304,8 +308,9 @@ test('past the wait the home lets the character go, and the hello after it joins
   assert.equal(row(a.character).lease, null, 'committed and given back');
   assert.equal(row(a.character).seq, 2);
   await clk.run(HOME_AGAIN_MS);
+  await until(() => helloed(opened[1]));
+  await ticks();
   assert.equal(opened.length, 2);
-  await until(() => !!home.held?.save);
   assert.equal(row(a.character).lease, home.held.lease);
   assert.deepEqual(lost, [], "the vault's save is the one this page sent");
 });
@@ -363,14 +368,17 @@ test('an act whose page drops while the lease is out: the home takes it back whe
   await ticks();
   await clk.run(HOME_AGAIN_MS);
   assert.equal(opened.length, 2);
+  await until(() => opened[1].done);
+  await ticks();
   assert.deepEqual([opened[1].server.closed?.code, opened[1].server.closed?.why], [1013, 'lent'], 'no hello while the lease is out');
   skewBy(HOME_LEND_MS);
   await ring(home);
   assert.equal(home.held, null, 'taken back, and let go: the wait for the page ran out while the lease was lent');
   assert.deepEqual([row(a.character).seq, row(a.character).lease], [2, null]);
   await clk.run(HOME_AGAIN_MS * 2);
+  await until(() => opened.length === 3 && helloed(opened[2]));
+  await ticks();
   assert.equal(opened.length, 3);
-  await until(() => !!home.held?.save);
   assert.equal(row(a.character).lease, home.held.lease, 'checked out again');
   assert.deepEqual(await act, { ok: true, seq: 2 });
   assert.equal(s.seq, 2);

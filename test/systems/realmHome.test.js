@@ -11,7 +11,7 @@ import {
   HOME_STAMP_FIELD, HOME_ANSWER_MS, HOME_AGAIN_MS,
 } from '../../src/systems/realmHome.js';
 import { rollDoorLent } from '../../src/net/npcRollTracker.js';
-import { charHomeOn, openRealmBoot, CHAR_HOME_PARAM } from '../../src/scenes/realmHomeHost.js';
+import { charHomeOn, openRealmBoot, createRealmSession, createRollTracker, CHAR_HOME_PARAM } from '../../src/scenes/realmHomeHost.js';
 
 const ID = `r${'a'.repeat(20)}`;
 const MARK = '0123456789abcdef';
@@ -222,7 +222,7 @@ test("the boot says hello with the token and plays the save the home hands over,
   assert.equal(ws.sent[0].t, 'hello');
   assert.deepEqual(claimsOf(ws.sent[0].tok), { rc: 1, ci: ID });
   assert.equal(boot.seq, 9);
-  assert.equal(boot.lease, null);
+  assert.equal(boot.lease, `home.${MARK}`, "no lease rides the page: this names the home's boot");
   assert.equal(boot.snap.name, 'Ada');
   assert.equal(boot.snap.characterId, ID);
   assert.equal(boot.snap.notes.length, HOME_PART_CHARS + 1000);
@@ -610,6 +610,33 @@ test("the page's switch: off by default, the join; on, the hello to the home on 
   assert.equal(home.last().url, `${RELAY}${CHAR_HOME_PREFIX}${ID}`);
   assert.ok(!on.asked.some((a) => a.path === '/v1/realm/join'), 'on, with the lease standing: no join');
   assert.equal(typeof boot.home, 'function');
+  home.last().close();
+});
+
+test("the world's session and Roll: the home's for a home's boot, the realm's for a join's", async () => {
+  const home = fakeHome();
+  const boot = await openRealmBoot({ io: ioOf(fakeAccount()), id: ID }, { params: new URLSearchParams(`${CHAR_HOME_PARAM}=1&server=${RELAY}`), WS: home.WS });
+  /** @type {string[]} */
+  const lost = [];
+  const s = createRealmSession({ io: null, id: ID, lease: boot.lease, seq: boot.seq, gzip: boot.gzip, onLost: (/** @type {string} */ w) => lost.push(w) });
+  assert.equal(s.home, true);
+  assert.equal(s.lease, boot.lease);
+  const joined = createRealmSession({ io: null, id: ID, lease: 'L9', seq: 1, gzip: false, onLost: () => {} });
+  assert.equal(joined.home, undefined, "a join's lease: the realm session");
+  assert.equal(joined.lease, 'L9');
+  /** @type {any[]} */
+  const asked = [];
+  const io = { read: async (/** @type {any[]} */ ...a) => { asked.push(a); return { ok: false, error: 'server' }; }, claim: async () => ({ ok: false }) };
+  const roll = createRollTracker({ io, character: () => ID, lease: () => s.lease, read: () => ({}), members: () => [], write: () => {} });
+  roll.tick();
+  await flush();
+  assert.equal(asked[0]?.[1], 'L1', "the Roll's read goes under the home's lent lease");
+  assert.ok(home.got.some((f) => f.t === 'lend'));
+  const plain = createRollTracker({ io, character: () => ID, lease: () => 'L9', read: () => ({}), members: () => [], write: () => {} });
+  plain.tick();
+  await flush();
+  assert.equal(asked[1]?.[1], 'L9', "a join's session: the Roll's door as it is");
+  assert.deepEqual(lost, []);
   home.last().close();
 });
 

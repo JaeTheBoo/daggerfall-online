@@ -223,7 +223,7 @@ export async function openHomeBoot({ io, id, relay, WS = globalThis.WebSocket, l
   const known = stampIn(h.text);
   let made = false;
   return {
-    ok: true, snap, seq: h.seq, lease: null, gzip: false, origin, held,
+    ok: true, snap, seq: h.seq, lease: `home.${mark}`, gzip: false, origin, held,
     ...(played.restored ? { restored: true, missed: played.missed } : {}),
     ...(played.stranded ? { stranded: true } : {}),
     /** @param {any} [o] */
@@ -236,15 +236,12 @@ export async function openHomeBoot({ io, id, relay, WS = globalThis.WebSocket, l
 }
 
 /**
- * THE SESSION OVER A CHARACTER'S HOME, with the realm session's members and promises. A checkpoint goes to the home
- * in parts and is answered once the home keeps it (`ckd`). A commit's answer (`saved`) carries the judge's hold and
- * the locked pieces. An act borrows the home's lease (`lend`), runs as it runs today, and gives it back (`acted`); the
- * home reads the record again and answers the sequence it holds (`back`). A socket that drops is said hello on again.
- * The device keeps each save the home has not answered, as the realm session does.
+ * THE SESSION OVER A CHARACTER'S HOME, with the realm session's members and promises. A checkpoint goes in parts and is
+ * answered once the home keeps it (`ckd`). An act borrows the home's lease (`lend`, `acted`, `back`). A socket that
+ * drops is said hello on again. The device keeps each save the home has not answered, as the realm session does.
  * @param {{ io: any, id: string, url: string, link: any, seq: number, mark: string, known?: { mark: string, n: number } | null,
- *   token: () => Promise<any>, onLost?: (error: string) => void, WS?: any,
- *   later?: (fn: () => void, ms: number) => (() => void), hidden?: () => boolean, watchHidden?: (fn: () => void) => void,
- *   pack?: (text: string) => Promise<string | null>, now?: () => number, rand?: () => number }} at
+ *   token: () => Promise<any>, onLost?: (error: string) => void, WS?: any, later?: (fn: () => void, ms: number) => (() => void), hidden?: () => boolean,
+ *   watchHidden?: (fn: () => void) => void, pack?: (text: string) => Promise<string | null>, now?: () => number, rand?: () => number }} at
  */
 export function createHomeSession({
   io, id, url, link: first, seq, mark, known = null, token, onLost = () => {}, WS = globalThis.WebSocket,
