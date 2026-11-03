@@ -55,6 +55,7 @@ export function settingsOf(env = process.env) {
     storePort: Number(env.ACCOUNT_STORE_PORT || STORE_PORT),
     relay: env.ACCOUNTS_RELAY_URL || RELAY_URL,
     crons: env.ACCOUNT_CRONS !== 'off',
+    migrate: env.ACCOUNT_MIGRATE === 'on',
     server: at(env.ACCOUNT_SERVER_DIR, 'server'),
   };
 }
@@ -88,6 +89,21 @@ function bundle(/** @type {ReturnType<typeof toolsOf>} */ tools, /** @type {stri
   return readFileSync(join(outDir, 'index.js'), 'utf8');
 }
 
+/**
+ * Applies each D1 binding's pending migrations with wrangler, as `wrangler d1 migrations apply --local` would. It runs
+ * before the store starts, so no other process has the database open while its schema changes.
+ */
+function migrate(/** @type {ReturnType<typeof toolsOf>} */ tools, /** @type {ReturnType<typeof settingsOf>} */ s, /** @type {string[]} */ bindings) {
+  for (const binding of bindings) {
+    log(`migrations for ${binding}`);
+    execFileSync(process.execPath, [tools.wrangler, 'd1', 'migrations', 'apply', binding, '--local', '--persist-to', s.state, '--config', s.config], {
+      cwd: dirname(s.config),
+      env: { ...process.env, WRANGLER_SEND_METRICS: 'false', CI: '1' },
+      stdio: ['ignore', 'ignore', 'inherit'],
+    });
+  }
+}
+
 /** The secrets file: its names and values, or none. */
 function secretsOf(/** @type {string|null} */ envFile) {
   if (!envFile) return {};
@@ -110,6 +126,7 @@ export async function prepare(s, secrets) {
   // workerd opens each disk directory and never makes one, as miniflare does before it starts
   const kinds = { d1: plan.d1, r2: plan.r2, do: plan.objects };
   for (const [dir, bound] of Object.entries(kinds)) if (Object.keys(bound).length) mkdirSync(join(s.state, 'v3', dir), { recursive: true });
+  if (s.migrate) migrate(tools, s, Object.keys(plan.d1));
   const read = (/** @type {string} */ p) => readFileSync(p, 'utf8');
   const src = {
     entry: read(join(HERE, 'entry.js')),
