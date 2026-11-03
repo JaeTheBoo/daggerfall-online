@@ -146,5 +146,14 @@
     "tests": [
       "test/server/relaybox.test.js"
     ]
+  },
+  {
+    "name": "HOME-JUDGE-left-out-of-the-print",
+    "file": "server/src/characterHome.js",
+    "old": "  return `${urgentPrintOf(save)}|${j.count}:${j.findings.map((f) => `${f.code}@${f.list ?? ''}.${f.at ?? ''}`).join(',')}`;",
+    "new": "  return `${urgentPrintOf(save)}|${j.count < 0 ? j.count : 0}`;",
+    "tests": [
+      "test/server/charhome_actor.test.js"
+    ]
   }
 ]

@@ -381,6 +381,20 @@ test('home: a save\'s print moves with its gold, its pieces and its level, never
   assert.notEqual(urgentPrintOf({ ...base, items: [sword, { templateIndex: 7, stackCount: 3 }] }), print);
 });
 
+test('home: a piece the save\'s judge finds goes to the vault soon, though its value is the same (mutants: the judge left out of the print)', async () => {
+  const { player, seat, ck } = await stood();
+  const sword = { templateIndex: 120, uid: 'u0123456789abcdef', material: 2, quality: 2, stackCount: 1, currentCondition: 1000, maxCondition: 1000 };
+  const forged = { ...sword, enchantments: [null] };
+  assert.equal(urgentPrintOf(freshSave({ items: [forged] })), urgentPrintOf(freshSave({ items: [sword] })), 'its value is the same');
+  const a = await player('Aldric', freshSave({ name: 'Aldric', items: [sword] }));
+  const { home, ws } = await seat(a);
+  await ck(home, ws, 1, freshSave({ name: 'Aldric', items: [sword], posX: 4 }));
+  assert.ok(home.held.due - Date.now() > HOME_FLUSH_SOON_MS, 'a walk waits');
+  await ck(home, ws, 2, freshSave({ name: 'Aldric', items: [forged], posX: 4 }));
+  const soon = home.held.due - Date.now();
+  assert.ok(soon > 0 && soon <= HOME_FLUSH_SOON_MS, `a finding goes soon (${soon} ms)`);
+});
+
 /** The page asks for the lease, the home's line answered; the `lent` frame it got. */
 const lend = async (home, ws, n, sendLines) => {
   const p = home.webSocketMessage(ws, JSON.stringify({ t: 'lend', n }));

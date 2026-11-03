@@ -16,6 +16,7 @@ import {
   VAULT_GROUP_BYTES_MAX,
 } from '../../src/net/realm/vaultWire.js';
 import { REALM_TEXT_MAX_BYTES } from '../../src/net/realm/realmSaveCodec.js';
+import { judgeSave } from '../../server-account/src/judge.js';
 import {
   charHomeIdOf,
   framesOf,
@@ -53,6 +54,17 @@ const parsed = (/** @type {string | null} */ text) => {
   } catch {
     return null;
   }
+};
+
+/**
+ * What of a save the vault must hear of soon: its value (urgentPrintOf) and what the save's judge finds in it, so a
+ * piece no honest page mints is held within seconds. The finding only hastens the commit: the vault judges every commit
+ * itself, and a finding holds trade there, never refuses the save.
+ * @param {any} save @param {any} summary
+ */
+export const printOf = (save, summary) => {
+  const j = judgeSave(save, summary);
+  return `${urgentPrintOf(save)}|${j.count}:${j.findings.map((f) => `${f.code}@${f.list ?? ''}.${f.at ?? ''}`).join(',')}`;
 };
 
 /** Whether the homes are on: the switch, and the vault's key to reach it with. @param {any} env */
@@ -264,7 +276,8 @@ export class Character {
         seq: out.seq,
         save: out.save ?? null,
         summary: out.summary ?? null,
-        sent: urgentPrintOf(parsed(out.save ?? null)),
+        sent: printOf(parsed(out.save ?? null), out.summary ?? null),
+        print: null,
         dirty: false,
         due: null,
         linger: null,
@@ -300,7 +313,8 @@ export class Character {
     if (!save || typeof save !== 'object' || Array.isArray(save)) return this._tellOne(ws, { t: 'no', why: 'save', n: m.n });
     h.save = text;
     if (m.summary && typeof m.summary === 'object') h.summary = m.summary;
-    const due = Date.now() + (urgentPrintOf(save) !== h.sent ? HOME_FLUSH_SOON_MS : HOME_FLUSH_LATER_MS);
+    h.print = printOf(save, h.summary);
+    const due = Date.now() + (h.print !== h.sent ? HOME_FLUSH_SOON_MS : HOME_FLUSH_LATER_MS);
     h.due = h.dirty && h.due != null ? Math.min(h.due, due) : due;
     h.dirty = true;
     h.stuck = null;
@@ -327,8 +341,9 @@ export class Character {
     const h = this.held;
     if (!h?.dirty || h.save == null) return;
     const entry = { player: h.player, id: h.id, lease: h.lease, epoch: h.epoch, seq: h.seq + 1, save: h.save, summary: h.summary };
+    const print = h.print;
     const r = await this._line(entry);
-    await this._serial(() => this._landed(h, entry, r));
+    await this._serial(() => this._landed(h, entry, r, print));
   }
 
   /**
@@ -409,7 +424,7 @@ export class Character {
       if (!h.dead) {
         h.save = r.save ?? null;
         h.summary = r.summary ?? h.summary;
-        h.sent = urgentPrintOf(parsed(h.save));
+        h.sent = h.print = printOf(parsed(h.save), h.summary);
       }
       await this._keep(!h.dead);
       this._tell({ t: 'back', n, seq: h.seq, ...(h.dead ? { dead: true } : {}) });
@@ -436,14 +451,14 @@ export class Character {
     }
   }
 
-  /** @param {any} h the checkout the commit was sent under @param {any} entry @param {any} r */
-  async _landed(h, entry, r) {
+  /** @param {any} h the checkout the commit was sent under @param {any} entry @param {any} r @param {string | null} print the entry's */
+  async _landed(h, entry, r, print) {
     if (this.held !== h) return;
     if (r.ok) {
       this.retryMs = 0;
       h.unsure = false;
       h.seq = r.seq;
-      h.sent = urgentPrintOf(parsed(entry.save));
+      h.sent = print ?? printOf(parsed(entry.save), entry.summary);
       if (h.save === entry.save) {
         h.dirty = false;
         h.due = null;
