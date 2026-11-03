@@ -207,6 +207,12 @@ async function phase(/** @type {string} */ name, /** @type {any} */ up, /** @typ
   const cpu = (/** @type {number[]} */ ps) => ps.reduce((sum, p) => sum + (after[p] - before[p]), 0);
   const ms = results.map((r) => r.ms).sort((a, b) => a - b);
   const pick = (/** @type {number} */ q) => ms[Math.min(ms.length - 1, Math.floor(q * ms.length))] ?? 0;
+  // a phase that mixes kinds of request reports each kind's latency apart
+  const kinds = {};
+  for (const kind of new Set(results.map((r) => r.kind).filter(Boolean))) {
+    const k = results.filter((r) => r.kind === kind).map((r) => r.ms).sort((a, b) => a - b);
+    kinds[kind] = { n: k.length, p50: k[Math.floor(0.5 * k.length)], p95: k[Math.min(k.length - 1, Math.floor(0.95 * k.length))] };
+  }
   const statuses = {};
   for (const r of results) statuses[r.status] = (statuses[r.status] ?? 0) + 1;
   const server = up.metrics ? await up.metrics(true) : [];
@@ -218,6 +224,7 @@ async function phase(/** @type {string} */ name, /** @type {any} */ up, /** @typ
     p50: pick(0.5),
     p95: pick(0.95),
     statuses,
+    kinds,
     workerCpuMs: (cpu(pids.worker) * 1000) / results.length,
     storeCpuMs: (cpu(pids.store) * 1000) / results.length,
     workerCpuShare: cpu(pids.worker) / seconds,
@@ -245,6 +252,11 @@ async function runPhases(/** @type {any} */ up, /** @type {any} */ o) {
     return flows.register(u.call, u.secret, u.handle, u.password);
   }), o.conc));
   out.push(await phase('login', up, named.map((u) => () => flows.login(u.call, u.handle, u.password)), o.conc));
+  // heartbeats while players sign in: what a sign-in's hashing costs everyone else
+  const kind = (/** @type {string} */ k) => (/** @type {any} */ r) => ({ ...r, kind: k });
+  const beat = (/** @type {any} */ u) => () => flows.heartbeat(u.call, u.secret, named.includes(u)).then(kind('heartbeat'));
+  const signIn = (/** @type {any} */ u) => () => flows.login(u.call, u.handle, u.password).then(kind('login'));
+  out.push(await phase('mixed', up, users.flatMap((u, i) => [beat(u), beat(u), ...(i < named.length ? [signIn(u)] : [])]), o.conc));
   out.push(await phase('heartbeat', up, users.flatMap((u) => Array.from({ length: o.beats }, () => () => flows.heartbeat(u.call, u.secret, named.includes(u)))), o.conc));
   out.push(await phase('save', up, named.map((u) => async () => [await flows.saveCard(u.call, u.secret, `char${u.i}`, 'Bench save'), await flows.saveData(u.call, u.secret, `char${u.i}`, 'Bench save', blob)]), o.conc));
   out.push(await phase('save-read', up, named.map((u) => async () => {
@@ -260,6 +272,7 @@ function report(/** @type {string} */ layout, /** @type {any[]} */ phases) {
   console.log('| phase | n | req/s | p50 ms | p95 ms | worker CPU ms/req | store CPU ms/req | worker cores | store cores | statuses |');
   console.log('|---|---|---|---|---|---|---|---|---|---|');
   for (const p of phases) {
+    for (const [k, v] of Object.entries(p.kinds ?? {})) console.log(`| ${p.phase}: ${k} | ${v.n} | | ${v.p50.toFixed(1)} | ${v.p95.toFixed(1)} | | | | | |`);
     console.log(`| ${p.phase} | ${p.n} | ${p.rate.toFixed(0)} | ${p.p50.toFixed(1)} | ${p.p95.toFixed(1)} | ${p.workerCpuMs.toFixed(2)} | ${p.storeCpuMs.toFixed(2)} | ${p.workerCpuShare.toFixed(2)} | ${p.storeCpuShare.toFixed(2)} | ${JSON.stringify(p.statuses)} |`);
   }
   const rows = phases.flatMap((p) => p.server.map((r) => ({ ...r, phase: p.phase })));
