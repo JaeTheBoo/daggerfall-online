@@ -515,7 +515,7 @@ function stopDev(p) {
 let relayProcs = null;
 export const stopAll = () => {
   for (const p of [...started]) stopDev(p);
-  for (const p of relayProcs?.children ?? []) p?.kill();
+  for (const p of relayProcs?.children ?? []) p?.kill('SIGKILL'); // a workerd left to drain outlives the run
 };
 
 // ═══ THE SERVICES ══════════════════════════════════════════════════════════════════════════════════════════════════

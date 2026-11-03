@@ -21,6 +21,8 @@ import { HEALTH_PATH, METRICS_PATH, KEY_HEADER } from './relayRooms.js';
 
 /** How long a process may take to open its door. */
 export const START_WAIT_MS = 60_000;
+/** How long a stopped process may drain before it is killed. */
+export const STOP_WAIT_MS = 3_000;
 
 /** NAME=value pairs. @param {string} text */
 export function envValues(text) {
@@ -97,8 +99,12 @@ export async function startRelay({ procs = 1, state, out, toml, env = {}, public
     children[proc] = null;
     if (!child || child.exitCode != null) return;
     const gone = new Promise((r) => child.once('exit', r));
-    child.kill();
-    await Promise.race([gone, sleep(5000)]);
+    // workerd drains on SIGTERM, and a peer's kept-alive connection to its door keeps the drain going
+    child.kill('SIGTERM');
+    if ((await Promise.race([gone.then(() => true), sleep(STOP_WAIT_MS).then(() => false)])) === false) {
+      child.kill('SIGKILL');
+      await Promise.race([gone, sleep(STOP_WAIT_MS)]);
+    }
   };
   const handle = {
     procs,
