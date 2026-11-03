@@ -375,8 +375,8 @@ The tool stands those plans on the ground the room stands online (`tools/lib/onl
 Roads with its rivers and smoothing, both town packs, the jungle, the boot's repairs to the files, and the landforms'
 tables. The places host lays the roads past the Bay, and a town there waits for its regions as in the game. Every field
 the world host posts in a pixel's job is answered in `ONLINE_JOB_FIELDS`, so a new kernel input fails
-`onlineground.test.js` until the ground takes it. Run against the browser, the plans of a Bay village and a jungle
-village match the game's building by building.
+`onlineground.test.js` until the ground takes it. Run against the browser, the plans of a Bay village, a jungle
+village, a town past the Bay and a published settlement match the game's building by building.
 
 ## The editor's seam
 
