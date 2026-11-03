@@ -10,7 +10,7 @@ import os
 
 from mathutils import Matrix, Vector
 
-from model import SWORD_TIP, bow_tips
+from gear import SWORD_TIP, bow_tips
 from rig import Pose, reach, solve_arm
 
 # A frame's fitted adjustment (fit.py): joint rotations added to its keys ('rot'), the body's turn ('turn'), the axe

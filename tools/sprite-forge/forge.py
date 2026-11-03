@@ -20,6 +20,7 @@ from mathutils import Vector  # noqa: E402
 
 import anatomy  # noqa: E402
 import model  # noqa: E402
+from gear import arrow_mesh, bow_tips, build_bow, build_weapon, string_mesh  # noqa: E402
 import poses  # noqa: E402
 import shape  # noqa: E402
 import stage  # noqa: E402
@@ -41,8 +42,8 @@ class Fighter:
         anatomy.use(body)
         self.M = palette()
         self.parts, self.skins, self.hands = model.build_body(self.M, outfit)
-        self.axe = model.build_weapon(self.M, weapon)   # the weapon in the right hand, whatever it is
-        self.bow = model.build_bow(self.M)
+        self.axe = build_weapon(self.M, weapon)   # the weapon in the right hand, whatever it is
+        self.bow = build_bow(self.M)
         self.extra = []
         self.shaped()
 
@@ -90,13 +91,13 @@ class Fighter:
                 ob.data.vertices.foreach_set('co', shape.transform(ob.name, rest, draw=draw).ravel())
                 ob.data.update()
                 ob.matrix_world = bow_m
-            a, b = model.bow_tips(draw)
+            a, b = bow_tips(draw)
             a, b = bow_m @ a, bow_m @ b
             nock = gear.get('nock') or (a + b) / 2
-            self.extra.append(model.string_mesh(self.M, a, nock, b))
+            self.extra.append(string_mesh(self.M, a, nock, b))
             if gear.get('arrow'):
                 tip = Vector(gear['arrow'])
-                self.extra.append(model.arrow_mesh(self.M, nock, tip))
+                self.extra.append(arrow_mesh(self.M, nock, tip))
 
 
 GRADE = {}   # material -> (its brightness at GRADE_AT shares, the reference's): colour.py's grade

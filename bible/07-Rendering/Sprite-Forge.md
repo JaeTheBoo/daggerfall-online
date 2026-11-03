@@ -29,6 +29,10 @@ and Ranger enemies wear, and TEXTURE.399, the City Watch.
   they bend as the body does. The mesh is cut along each layer's edge, so the edge is a clean ring, and the skin
   under the layers and the boots is dropped: no view sees it. The helm, pauldrons, boots, belt and loincloth are rigid
   on one joint each. Another outfit is another set of layers over the same body.
+- **The gear library.** `tools/sprite-forge/gear.py` holds the weapons and the rigid pieces of armour, each built in
+  one place for whatever figure wears it. A weapon is built in its own frame, in metres: its grip (the bow's riser) at
+  the origin, its business end up +Z. A rigid piece is built where it sits on the body at rest and hung on the joint
+  that carries it (`hang`). The layers that follow the body's surface stay with the outfits (`model.py`).
 - **The woman's gear.** Her outfit (`medium_f`) is a dark bodice open in a V at the bust, teal leggings with dark
   plates over the thighs, green boots, bracers, the silver pauldrons, a plate at the small of her back and a dark
   horned helm over her face. She wears no hood, only mail at her neck. Her bodice runs over the tops of her legs, so
@@ -45,11 +49,11 @@ and Ranger enemies wear, and TEXTURE.399, the City Watch.
   back of her head to the neck, her face in its shadow. Her top and boots share the green colour class. Her helm and
   face share a class too, so the fit cannot tell them apart: the helm keeps to her head's centre and size, and
   the fit moves and sizes the two together.
-- **The weapons.** A spec names its `weapon`, and `model.py` `build_weapon` builds it in the axe's frame, the grip at
-  the origin. The fighters and the guard carry the double-bit war axe. The archers carry a long sword (`build_sword`):
-  a blade 1.02 m from grip to point (`SWORD_TIP`), a cross guard, and a hilt long enough for two fists. Its blade is
-  half metal (`steel`): all mirror, its long flat face would show the dark stage and read black, where Daggerfall's
-  is light steel.
+- **The weapons.** A spec names its `weapon`, and `gear.py` `build_weapon` builds it from `WEAPONS` in its own frame.
+  The fighters and the guard carry the double-bit war axe. The archers carry a long sword (`build_sword`): a blade
+  1.02 m from grip to point (`SWORD_TIP`), a cross guard, and a hilt long enough for two fists. Its blade is half
+  metal (`steel`): all mirror, its long flat face would show the dark stage and read black, where Daggerfall's is
+  light steel.
 - **Patterns.** Every mesh keeps its rest position as a `rest` attribute, which the patterns read
   (`tools/sprite-forge/materials.py`). The mail is a diamond lattice round each limb's own axis (`chain`). A lattice
   or a fleck stays on its texel however the body bends.
@@ -70,7 +74,7 @@ and Ranger enemies wear, and TEXTURE.399, the City Watch.
   the axe's haft further up from the right fist, or the sword's hilt below it, toward the pommel. If it cannot reach,
   the fit pays for each metre it falls short (`fit.py` `GAP_PULL`). While an arrow is nocked, the string is where the
   right fist holds it. Loosed, the fist has let it go, and the string is back at rest.
-- **The bow.** `model.py` `build_bow` makes the bow straight, and `shape.py` `_bow` bends it each frame. Each limb is
+- **The bow.** `gear.py` `build_bow` makes the bow straight, and `shape.py` `_bow` bends it each frame. Each limb is
   a circular arc that keeps its length. Braced, its tip turns a little from straight. Drawn, it turns further for
   each metre of draw (`bow_flex`), so the tips come back and in. Daggerfall's drawn bow is bent deep: its tips sit
   0.35 to 0.48 m behind the grip.
@@ -165,9 +169,9 @@ tables and sizes are read as they are.
 
 ## Code and tests
 
-- `tools/sprite-forge/` - the forge: `forge.py`, `fit.py`, `colour.py`, `shape.py`, `model.py`, `anatomy.py`,
-  `body.py`, `rig.py`, `poses.py`, `mocap.py`, `stage.py`, `shapes.py`, `materials.py`, `reference.mjs`, and the
-  fitted tables beside each spec (`specs/488.json`, `specs/487.json`, `specs/482.json`, `specs/481.json`,
+- `tools/sprite-forge/` - the forge: `forge.py`, `fit.py`, `colour.py`, `shape.py`, `model.py`, `gear.py`,
+  `anatomy.py`, `body.py`, `rig.py`, `poses.py`, `mocap.py`, `stage.py`, `shapes.py`, `materials.py`, `reference.mjs`,
+  and the fitted tables beside each spec (`specs/488.json`, `specs/487.json`, `specs/482.json`, `specs/481.json`,
   `specs/399.json`)
 - `public/art/studio/forge/<archive>/` (488, 487, 482, 481, 399) - the frames
 - `src/systems/studioArt/studioArt.js` `FORGE_FOLDER`, `isForgeRender`; `src/systems/textureReplacement.js` (an
