@@ -32,7 +32,9 @@ export const CRON_TIMEOUT_MS = 600_000;
 const PASS_ENV = ['PATH', 'SYSTEMROOT', 'SystemRoot', 'WINDIR', 'TEMP', 'TMP', 'HOME', 'LANG', 'TZ'];
 
 /**
- * The settings, from the environment. Every path resolves against the app's root.
+ * The settings, from the environment. Every path resolves against the app's root. The names: ACCOUNT_PROCS,
+ * ACCOUNT_LAYOUT (store or solo), ACCOUNT_CONFIG, ACCOUNT_STATE, ACCOUNT_RUN_DIR, ACCOUNT_ENV_FILE, ACCOUNT_PORT_BASE,
+ * ACCOUNT_CTL_BASE, ACCOUNT_STORE_PORT, ACCOUNTS_RELAY_URL, ACCOUNT_CRONS (off), ACCOUNT_MIGRATE (on), ACCOUNT_SERVER_DIR.
  * @param {NodeJS.ProcessEnv} [env]
  */
 export function settingsOf(env = process.env) {
@@ -309,19 +311,29 @@ export function readRunInfo(/** @type {string} */ run) {
   return { ...JSON.parse(readFileSync(join(run, 'procs.json'), 'utf8')), key: readFileSync(join(run, 'ctl.key'), 'utf8').trim() };
 }
 
+/**
+ * Each process's environment: a few names from the supervisor's own, and the secrets and control key for the worker
+ * processes alone. The store reads no secret, so it is handed none.
+ * @param {NodeJS.ProcessEnv} env @param {Record<string, string>} secrets @param {string} key
+ */
+export function envsOf(env, secrets, key) {
+  const base = Object.fromEntries(PASS_ENV.filter((k) => env[k] !== undefined).map((k) => [k, /** @type {string} */ (env[k])]));
+  return { store: base, worker: { ...base, ...secrets, [CTL_KEY_VAR]: key } };
+}
+
 /** Runs the service until SIGTERM or SIGINT. Answers a stop function. */
 export async function serve(s = settingsOf()) {
   const secrets = secretsOf(s.envFile);
   const { plan, tools, files } = await prepare(s, secrets);
   const key = randomBytes(32).toString('hex');
   writeRunInfo(s, key, plan);
-  const base = Object.fromEntries(PASS_ENV.filter((k) => process.env[k] !== undefined).map((k) => [k, /** @type {string} */ (process.env[k])]));
+  const envs = envsOf(process.env, secrets, key);
   /** @type {Kept[]} */
   const kept = [];
   if (s.layout === 'store') {
     const ports = storePorts(plan, s.storePort);
     const all = [...Object.values(ports.d1), ...Object.values(ports.r2), ...(Object.keys(plan.objects).length ? [ports.objects] : [])];
-    const store = new Kept('store', tools.workerd, ['serve', '--binary', '--experimental', files['store.bin']], base, async () => (await Promise.all(all.map((p) => listening(p)))).every(Boolean));
+    const store = new Kept('store', tools.workerd, ['serve', '--binary', '--experimental', files['store.bin']], envs.store, async () => (await Promise.all(all.map((p) => listening(p)))).every(Boolean));
     kept.push(store);
     store.start();
     await until(() => store.up, READY_MS, 'the store');
@@ -331,7 +343,7 @@ export async function serve(s = settingsOf()) {
     const port = s.portBase + i + 1;
     const ctlPort = s.ctlBase + i + 1;
     const args = ['serve', '--binary', ...(s.layout === 'solo' ? ['--experimental'] : []), bin, `--socket-addr=http=127.0.0.1:${port}`, `--socket-addr=ctl=127.0.0.1:${ctlPort}`];
-    const w = new Kept(`w${i + 1}`, tools.workerd, args, { ...base, ...secrets, [CTL_KEY_VAR]: key }, async () => (await ctl(ctlPort, key, '/ping', {}, 2_000)).status === 200);
+    const w = new Kept(`w${i + 1}`, tools.workerd, args, envs.worker, async () => (await ctl(ctlPort, key, '/ping', {}, 2_000)).status === 200);
     Object.assign(w, { port, ctlPort });
     return w;
   });

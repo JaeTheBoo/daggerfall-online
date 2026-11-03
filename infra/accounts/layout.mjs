@@ -26,8 +26,8 @@ export const CTL_BASE = 8900;
 /** The store's first port: each database, bucket and the objects take the next one. */
 export const STORE_PORT = 8770;
 export const RELAY_URL = 'http://127.0.0.1:8788';
-/** A worker reaches the store over one Cap'n Proto connection that workerd opens with this CONNECT host, never a pool
- *  of HTTP connections: a pooled connection the store closes as idle loses the next call sent on it. */
+/** A worker reaches the store over a Cap'n Proto connection that workerd opens with this CONNECT host, as one workerd
+ *  process talks to another, not over HTTP/1.1. A read lost on the way is asked again (storeHop.js). */
 export const STORE_CAPNP_HOST = 'dfo-accounts-store';
 const STORE_HTTP = Object.freeze({ capnpConnectHost: STORE_CAPNP_HOST });
 
@@ -169,7 +169,7 @@ function storeServices(plan, state, src) {
         })),
         durableObjectStorage: { localDisk: 'do-disk' },
         bindings: [
-          ...varBindings({ ...plan, secrets: [] }),
+          ...varBindings(plan),
           ...storageBindings(plan, (tag, b) => ({ name: `${tag}-entry-${b}` })),
           ...Object.entries(plan.objects).map(([name, { className }]) => ({ name, durableObjectNamespace: { className } })),
           { name: ROLE_VAR, text: 'objects' },
