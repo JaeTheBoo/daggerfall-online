@@ -21,6 +21,8 @@ export const AHEAD_WINDOW_MS = 1000;
 /** Seconds of frames a client may claim before its clock has passed them, and the most it may bank. */
 export const TIME_SLACK_S = 0.25;
 export const TIME_BANK_MAX_S = 0.5;
+/** Seconds a seat may wait on the network for its batches and still have all the time they carry. */
+export const TIME_WAIT_MAX_S = 2;
 /** Batches held between ticks; past this the two oldest become one. */
 export const QUEUE_MAX = 40;
 /** Frames held between ticks; past this the client is flooding, not the server behind, and the oldest batch goes. */
@@ -112,6 +114,8 @@ export class MovementShadow {
     this.queue = [];
     this.anchored = false;
     this.bank = TIME_SLACK_S;
+    /** Seconds the seat has waited with no batch, up to TIME_WAIT_MAX_S. */
+    this.waitedS = 0;
     this.lastMs = null;
     this.nowMs = 0;
     this.recent = new Map();
@@ -162,16 +166,20 @@ export class MovementShadow {
   }
 
   step(nowMs) {
+    let gap = 0;
     if (this.lastMs !== null) {
-      // A step the server ran late finds batches that carry the time it was away; the cap takes none of it from them.
-      const gap = (nowMs - this.lastMs) / 1000;
-      this.bank = Math.min(TIME_BANK_MAX_S + Math.max(0, gap - SIM_TICK_MS / 1000), this.bank + gap);
+      // A step the server ran late, or one after the network held a seat's batches, finds batches that
+      // carry the time they were away; the cap takes none of it from them.
+      gap = (nowMs - this.lastMs) / 1000;
+      this.bank = Math.min(TIME_BANK_MAX_S + this.waitedS + Math.max(0, gap - SIM_TICK_MS / 1000), this.bank + gap);
     }
     this.lastMs = this.nowMs = nowMs;
     const batches = this.queue;
     this.queue = [];
     for (const b of batches) this._batch(b, nowMs);
-    this.bank = Math.min(TIME_BANK_MAX_S, this.bank);
+    // Only a seat that sent nothing may bank past TIME_BANK_MAX_S: one that keeps sending cannot save time up.
+    this.waitedS = batches.length ? 0 : Math.min(TIME_WAIT_MAX_S, this.waitedS + gap);
+    this.bank = Math.min(TIME_BANK_MAX_S + this.waitedS, this.bank);
     this._fixDue(nowMs);
   }
 

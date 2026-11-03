@@ -118,6 +118,11 @@ was away, so the frames held meanwhile are all replayed. A seat's queue past `QU
 oldest into one, so no frame is lost. Only a flood past `QUEUE_FRAMES_MAX` frames loses its oldest batch. Without
 this, an overloaded worker would flag honest players ahead of it and, when enforcing, put them back.
 
+**Nor does a network that holds a player's batches.** A seat that sends nothing banks the time it waits, up to
+`TIME_WAIT_MAX_S` (2 s), beside the usual `TIME_BANK_MAX_S` (0.5 s). So the burst after a hiccup is replayed whole.
+A seat that keeps sending banks no more than 0.5 s, so a client cannot save time up and spend it fast. A hold past
+2 s is cut, and the player is flagged `ahead`.
+
 ### Load tests
 
 `tools/loadHarness.mjs` runs a local bot fleet against the relay. `--relay-procs N` runs the relay as N workerd
