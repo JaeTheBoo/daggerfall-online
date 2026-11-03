@@ -147,6 +147,29 @@ test('exempt: on a home\'s loose floor a body may stand on a piece the server la
   assert.ok(aboveBy([0, 1, 0], [0, 0.5, 0], [0, 1, 0], false) > 0.4, 'a fixed floor: the server falling is the signal');
 });
 
+test('exempt: a home's floor takes a body standing above the server, and a fixed floor does not', () => {
+  const hang = (looseFloor) => {
+    let at = null;
+    return fly((c) => { at ??= c.pos[1] + 1; c.pos[1] = at; c.velY = 0; c.grounded = false; }, { level: { collider: room(), looseFloor }, input: { forward: 0, strafe: 0 } }).flags;
+  };
+  assert.deepEqual(hang(true), []);
+  assert.ok(hang(false).includes('up'));
+});
+
+test('exempt: a client saying it stands a building otherwise is flagged as it starts to, and judged all the same', () => {
+  const turn = [1, 0, 0, 1];
+  const { why, send, shadow } = seated({ collider: room(), interior: { turn } });
+  assert.deepEqual(why(), ['turn'], 'an anchor with no turn at all');
+  send({ p: [0, 0, 0], anchor: true, o: turn });
+  assert.equal(shadow.turnOk, true);
+  send({ p: [0, 0, 0], anchor: true, o: [0, 1, -1, 0] });
+  send({ p: [0, 0, 0], anchor: true, o: [0, 1, -1, 0] });
+  assert.deepEqual(why(), ['turn', 'turn'], 'once as it starts');
+  assert.match(shadow.summary(), /building stood otherwise$/);
+  send({ p: [0, 0, 0] });
+  assert.equal(shadow.judged, 1, 'its word takes it out of nothing');
+});
+
 /** Three doors in a chain and a far one, as the gate reads them. */
 function doors() {
   const box = (x) => ({ min: [x - 1, 0, -1], max: [x + 1, 3, 1] });
@@ -213,6 +236,10 @@ test('exempt: a room with no walls is no room to stand in, and the client does n
     const ws = new WebSocket(`ws://localhost:${gs.port}/play`);
     ws.on('open', () => ws.send(JSON.stringify({ t: 'hello', tok, room })));
     ws.on('close', (c) => resolve(c));
+    ws.on('message', () => {
+      resolve('welcomed');
+      ws.close();
+    });
   });
   assert.equal(code, CLOSE_NO_WALLS);
   assert.equal(gs.rooms.get(room).players.size, 0);
