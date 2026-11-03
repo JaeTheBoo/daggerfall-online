@@ -56,8 +56,8 @@
   {
     "name": "RMBC3-carve-not-min",
     "file": "src/world/settlement/settlementGround.js",
-    "old": "    if (d <= PAD_REACH) low = Math.min(low, datum + pad.y - PAD_CLEAR);",
-    "new": "    if (d <= PAD_REACH) low = datum + pad.y - PAD_CLEAR;",
+    "old": "    if (d <= PAD_REACH && squareMeets(pad.poly, e, n, PAD_HOLD)) low = Math.min(low, datum + pad.y - PAD_CLEAR);",
+    "new": "    if (d <= PAD_REACH && squareMeets(pad.poly, e, n, PAD_HOLD)) low = datum + pad.y - PAD_CLEAR;",
     "tests": [
       "test/world/settlement/rmbc3_ground.test.js"
     ]
@@ -662,6 +662,33 @@
     "new": "  padsOwedFrom(extras);",
     "tests": [
       "test/world/settlement/rmbc3_owed.test.js"
+    ]
+  },
+  {
+    "name": "RMBC3-hold-circle",
+    "file": "src/world/settlement/settlementGround.js",
+    "old": "    if (d <= PAD_REACH && squareMeets(pad.poly, e, n, PAD_HOLD)) low = Math.min(low, datum + pad.y - PAD_CLEAR);",
+    "new": "    if (d <= PAD_REACH) low = Math.min(low, datum + pad.y - PAD_CLEAR);",
+    "tests": [
+      "test/world/settlement/rmbc3_ground.test.js"
+    ]
+  },
+  {
+    "name": "RMBC3-hold-half",
+    "file": "src/world/settlement/settlementGround.js",
+    "old": "export const PAD_HOLD = 6.4;",
+    "new": "export const PAD_HOLD = 3.2;",
+    "tests": [
+      "test/world/settlement/rmbc3_ground.test.js"
+    ]
+  },
+  {
+    "name": "RMBC3-hold-crossing",
+    "file": "src/world/settlement/settlementGround.js",
+    "old": "      if (side(from, to, edgeFrom) !== side(from, to, edgeTo) && side(edgeFrom, edgeTo, from) !== side(edgeFrom, edgeTo, to)) return true;",
+    "new": "      if (false) return true;",
+    "tests": [
+      "test/world/settlement/rmbc3_ground.test.js"
     ]
   }
 ]

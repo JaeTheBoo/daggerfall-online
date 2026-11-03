@@ -10,6 +10,10 @@ import { edgeDistance, pointInRing, padAt } from './settlementGeometry.js';
 export const PAD_CLEAR = 0.2;
 /** How far round a cut pad its carve reaches: one terrain cell's diagonal, so no vertex beside its rim stands over it. */
 export const PAD_REACH = 6.4 * Math.SQRT2;
+/** The square a point holds its pads in: a terrain cell either way east and north. At a vertex it is the four quads the
+ *  vertex is a corner of, so a pad any of them meets has the vertex under its paving and none of their triangles over it,
+ *  and a pad none of them meets leaves the vertex to the terrace it stands beside. */
+export const PAD_HOLD = 6.4;
 /** How far over the sea's line ground still counts as its water (a beach, the kernel's clamped sea floor), metres: the
  *  carve and the generator read water alike. */
 export const SEA_SHORE = 0.5;
@@ -35,7 +39,7 @@ export function settlementGroundAt(pads, datum, e, n, natural, sea = -Infinity, 
     if (pad.base === 'raised' || pad.legacy) continue;
     const d = pointInRing(p, pad.poly) ? 0 : edgeDistance(p, pad.poly);
     near = Math.min(near, d);
-    if (d <= PAD_REACH) low = Math.min(low, datum + pad.y - PAD_CLEAR);
+    if (d <= PAD_REACH && squareMeets(pad.poly, e, n, PAD_HOLD)) low = Math.min(low, datum + pad.y - PAD_CLEAR);
   }
   if (low < Infinity) return asked(low);
   if (near >= PAD_REACH + GROUND_EASE) return null;
@@ -48,6 +52,23 @@ export function settlementGroundAt(pads, datum, e, n, natural, sea = -Infinity, 
   }
   const carve = datum + /** @type {import('./settlementContract.js').Pad} */ (best).y - PAD_CLEAR;
   return asked(carve + (natural - carve) * smooth((bd - PAD_REACH) / GROUND_EASE));
+}
+
+/** Whether a ring meets the square of half side `half` round (e, n): a corner of either inside the other, or two edges
+ *  crossing. Products and comparisons alone. @param {readonly (readonly [number, number])[]} ring */
+function squareMeets(ring, e, n, half) {
+  const square = [[e - half, n - half], [e + half, n - half], [e + half, n + half], [e - half, n + half]];
+  if (ring.some(([east, north]) => east >= e - half && east <= e + half && north >= n - half && north <= n + half)) return true;
+  if (square.some((corner) => pointInRing(/** @type {[number, number]} */ (corner), ring))) return true;
+  const side = (from, to, at) => Math.sign((to[0] - from[0]) * (at[1] - from[1]) - (to[1] - from[1]) * (at[0] - from[0]));
+  for (let i = 0; i < ring.length; i++) {
+    const from = ring[i], to = ring[(i + 1) % ring.length];
+    for (let k = 0; k < 4; k++) {
+      const edgeFrom = square[k], edgeTo = square[(k + 1) % 4];
+      if (side(from, to, edgeFrom) !== side(from, to, edgeTo) && side(edgeFrom, edgeTo, from) !== side(edgeFrom, edgeTo, to)) return true;
+    }
+  }
+  return false;
 }
 
 /**

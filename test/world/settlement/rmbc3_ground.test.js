@@ -6,7 +6,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { settlementGroundAt, carveSettlementGround, PAD_CLEAR, PAD_REACH, GROUND_EASE, SEA_SHORE } from '../../../src/world/settlement/settlementGround.js';
+import { settlementGroundAt, carveSettlementGround, PAD_CLEAR, PAD_REACH, PAD_HOLD, GROUND_EASE, SEA_SHORE } from '../../../src/world/settlement/settlementGround.js';
 import { generateSettlement } from '../../../src/world/settlement/settlementGen.js';
 import { padAt, edgeDistance } from '../../../src/world/settlement/settlementGeometry.js';
 import { SETTLEMENT_ROWS, SETTLEMENT_LANE, SETTLEMENT_ORDINAL_LIMIT, settlementPlaceId, isSettlementPlaceId, settlementOnPixel, settlementPixel, settlementPlaceRows } from '../../../src/world/settlement/settlementPlaces.js';
@@ -31,10 +31,14 @@ import { SYNTHETIC } from '../../../tools/settlementProbe.mjs';
 const sq = (x0, z0, x1, z1) => [[x0, z0], [x1, z0], [x1, z1], [x0, z1]];
 const PADS = [{ id: 'low', poly: sq(0, 0, 40, 40), y: 0, base: 'cut' }, { id: 'high', poly: sq(40, 0, 80, 40), y: 3, base: 'cut' }, { id: 'deck', poly: sq(100, 0, 120, 20), y: 5, base: 'raised' }];
 
-test('RMBC3 the carve at a point: on a pad its paving less the clearance; beside a higher terrace the lower\'s; past the ease the land\'s; a deck the land\'s (mutants: the reach, the minimum, the ease, the deck)', () => {
+test('RMBC3 the carve at a point: on a pad its paving less the clearance; within a cell of a lower terrace the lower\'s, past it its own; past the ease the land\'s; a deck the land\'s (mutants: the reach, the hold, the minimum, the ease, the deck)', () => {
   assert.equal(settlementGroundAt(PADS, 100, 20, 20, 140), 100 - PAD_CLEAR);
   assert.equal(settlementGroundAt(PADS, 100, 60, 20, 140), 103 - PAD_CLEAR);
   assert.equal(settlementGroundAt(PADS, 100, 42, 20, 140), 100 - PAD_CLEAR, 'on the higher terrace but within a cell of the lower: the lower\'s, so no triangle stands over it');
+  assert.equal(settlementGroundAt(PADS, 100, 47, 20, 140), 103 - PAD_CLEAR, 'on the higher terrace past a cell of the lower, though within its diagonal: its own paving\'s ground, no tall face cut beside it');
+  assert.equal(PAD_HOLD * Math.SQRT2, PAD_REACH, 'the hold\'s square within the reach');
+  const strip = [{ id: 'path', poly: sq(0, 19, 100, 21), y: 0, base: 'cut' }, { id: 'up', poly: sq(0, 21, 100, 60), y: 3, base: 'cut' }];
+  assert.equal(settlementGroundAt(strip, 100, 50, 24, 140), 100 - PAD_CLEAR, 'a path thinner than the cell crosses its square, no corner of either in the other: still held under it');
   assert.equal(settlementGroundAt(PADS, 100, 110, 10, 140), null, 'under a deck the land stands as it was');
   assert.equal(settlementGroundAt(PADS, 100, 20, 40 + PAD_REACH + GROUND_EASE + 1, 140), null);
   const mid = settlementGroundAt(PADS, 100, 20, 40 + PAD_REACH + GROUND_EASE / 2, 140);

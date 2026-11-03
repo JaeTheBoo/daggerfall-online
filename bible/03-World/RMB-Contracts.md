@@ -176,7 +176,7 @@ above, on synthetic ground or, with ARENA2, on a pixel of the Bay that suits it.
 The generator reads no `Math.sin`, `cos`, `atan2` or `hypot`, which may differ in their last bit between browsers.
 `exactMath.js` builds them from `+`, `-`, `*`, `/` and `Math.sqrt`, which IEEE 754 rounds exactly, in a fixed order.
 Golden prints in `rmbc3_exact.test.js` hold three plans bit for bit; a change that moves one is a new
-`SETTLEMENT_GENERATOR_VERSION` (6).
+`SETTLEMENT_GENERATOR_VERSION` (7).
 
 ## Every town grows
 
@@ -224,9 +224,12 @@ layer's own word goes out, so the pixels that word asks of read it as laid.
 ## The ground
 
 The terrain's vertices are 6.4 m apart, coarser than a street, so a pad is drawn and walked as its own paving or deck,
-and the terrain sits under it. `settlementGround.js` `carveSettlementGround` holds the terrain under every cut pad
-within `PAD_REACH` (one cell's diagonal), so no triangle rises through, and eases back to the land over `GROUND_EASE`
-(28 m). A raised pad and a legacy pad ask nothing of the ground. Off every pad the carve never raises ground the
+and the terrain sits under it. `settlementGround.js` `carveSettlementGround` holds each vertex under every cut pad
+its four quads meet (`PAD_HOLD`, a cell either way), so no triangle rises through a terrace. A pad none of them meets
+leaves the vertex to the nearest terrace's carve, so ground beside an upper terrace is not cut down to a lower one's,
+and no tall face stands open to the land. The carve eases back to the land over `GROUND_EASE` (28 m).
+
+A raised pad and a legacy pad ask nothing of the ground. Off every pad the carve never raises ground the
 generator calls water (under the sea's line and `SEA_SHORE`, 0.5 m, over it, the kernel's clamped sea floor among it, or a
 river's channel or a lake), so a quay meets its harbour's or its river's water. A grown town's carve keeps its core and its town's own ground (`keep`): a
 sample is kept when any of the four tiles round it is the town's.
