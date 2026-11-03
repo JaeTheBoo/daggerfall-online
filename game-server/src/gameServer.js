@@ -5,7 +5,7 @@
 // cannot build reads its walls from game-server/places/, or from GS_PLACES when it is set. A realm
 // character's stats come from its record on the account service (GS_ACCOUNT_URL), not the client.
 // GS_WORKERS room workers hold the rooms (pool.js), half the machine's threads unless it is set;
-// GS_WORKERS=0 holds them all on this thread.
+// GS_WORKERS=0 holds them all on this thread. GS_HOST names the one address to listen on.
 import { createServer } from 'node:http';
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
@@ -51,10 +51,11 @@ function createLocalRooms({ placeOf, seatOf, log, clock, reportMs }) {
  * player's record and home (character.js createSeatSource); without it the hello's stats stand.
  * With `workers` above 0 the rooms live on that many room workers, each building its levels and
  * reading its seats from `setup` ({ arena2, places, accountUrl }) instead of `placeOf` and `seatOf`.
- * The tick's log line comes every `reportMs`, one a worker and one for this thread.
+ * The tick's log line comes every `reportMs`, one a worker and one for this thread. `host` is the
+ * address it listens on, every one when unset.
  */
-export async function createGameServer({ port = DEFAULT_PORT, publicKey, nowMs = Date.now, clock = () => performance.now(), placeOf = (key) => loadPlace(PLACES_DIR, key), seatOf = null, log = console.log, workers = 0, setup = {}, reportMs = REPORT_MS }) {
-  const host = workers > 0 ? createRoomPool({ count: workers, setup, log, reportMs }) : createLocalRooms({ placeOf, seatOf, log, clock, reportMs });
+export async function createGameServer({ port = DEFAULT_PORT, host = undefined, publicKey, nowMs = Date.now, clock = () => performance.now(), placeOf = (key) => loadPlace(PLACES_DIR, key), seatOf = null, log = console.log, workers = 0, setup = {}, reportMs = REPORT_MS }) {
+  const holder = workers > 0 ? createRoomPool({ count: workers, setup, log, reportMs }) : createLocalRooms({ placeOf, seatOf, log, clock, reportMs });
   const http = createServer((_req, res) => {
     res.writeHead(404).end();
   });
@@ -84,7 +85,7 @@ export async function createGameServer({ port = DEFAULT_PORT, publicKey, nowMs =
       if (!r.ok) return close(CLOSE_BAD_HELLO, `token ${r.why}`);
       if (!roomAccepted(m.room)) return close(CLOSE_BAD_ROOM, 'room not served here');
       if (ws.readyState !== ws.OPEN) return;
-      seat = host.join({ ws, room: m.room, who: r.claims, hello: m });
+      seat = holder.join({ ws, room: m.room, who: r.claims, hello: m });
     });
 
     ws.on('close', () => {
@@ -93,19 +94,19 @@ export async function createGameServer({ port = DEFAULT_PORT, publicKey, nowMs =
     });
   });
 
-  await new Promise((resolve) => http.listen(port, resolve));
+  await new Promise((resolve) => http.listen(port, host, resolve));
   return {
     port: /** @type {import('node:net').AddressInfo} */ (http.address()).port,
     /** The rooms, when they live on this thread; null when room workers hold them. */
-    rooms: host.rooms ?? null,
+    rooms: holder.rooms ?? null,
     /** The room workers, when there are any. */
-    pool: workers > 0 ? host : null,
+    pool: workers > 0 ? holder : null,
     close: async () => {
       for (const ws of wss.clients) ws.terminate();
       await new Promise((resolve) => {
         wss.close(() => http.close(() => resolve(undefined)));
       });
-      await host.close();
+      await holder.close();
     },
   };
 }
@@ -131,7 +132,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const arena2 = process.env.ARENA2_PATH || null;
   const setup = { arena2, places: process.env.GS_PLACES || null, accountUrl: process.env.GS_ACCOUNT_URL || DEFAULT_ACCOUNT_SERVICE };
   const local = workers > 0 ? {} : { placeOf: levelSourceFor(setup), seatOf: createSeatSource({ url: setup.accountUrl, log: console.log }) };
-  const gs = await createGameServer({ port: Number(process.env.GS_PORT) || DEFAULT_PORT, publicKey, ...local, workers, setup });
+  const gs = await createGameServer({ port: Number(process.env.GS_PORT) || DEFAULT_PORT, host: process.env.GS_HOST || undefined, publicKey, ...local, workers, setup });
   const held = workers > 0 ? `${workers} room workers` : 'every room on one thread';
   console.log(`game server listening on ws://localhost:${gs.port}/play, ${held}${arena2 ? '' : ' - set ARENA2_PATH to build levels from the game files'}`);
 }
