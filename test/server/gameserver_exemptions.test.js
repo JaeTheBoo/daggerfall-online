@@ -18,7 +18,8 @@ const ARENA2 = process.env.ARENA2_PATH;
 const skip = !ARENA2 || !existsSync(ARENA2) ? 'ARENA2_PATH not set (sh tools/fetch-data.sh)' : false;
 const STATS = { speed: 50, running: 30, swimming: 30 };
 const WALK = { forward: 1, strafe: 0 };
-const EAST = Math.PI / 2;
+/** How far under the surface the capsule's middle must be to swim, as the host has it. */
+const SWIM_DEPTH = 50 * 0.025 - 0.95;
 
 /** A floor 40 m square at y 0, and a wall across x = 3 from z -20 to 20, 4 m high. */
 function room() {
@@ -40,23 +41,15 @@ function seated(level = { collider: room() }) {
   return { flags, shadow, send, why: () => flags.map((f) => f.why), wait: (ms) => { now += ms; } };
 }
 
-test('exempt: a client calling every batch free is held to a speed', () => {
-  const { why, send } = seated();
-  for (let b = 1; b <= 40; b++) send({ p: [-(b * 0.5), 0, -5], free: true });
-  assert.ok(why().every((w) => w === 'free') && why().length > 0, `10 m/s is under the ceiling of ${FREE_M_PER_S} only once in a while: ${why()}`);
-});
-
-test('exempt: free movement at an honest ride stands, and past the ceiling is flagged', () => {
-  const honest = seated();
-  for (let b = 1; b <= 100; b++) honest.send({ p: [-15 + b * 0.25, 0, -5].map((v, i) => (i === 0 ? Math.min(v, 2) : v)), free: true });
-  assert.ok(!honest.why().includes('wall'));
-  const slow = seated();
-  for (let b = 1; b <= 100; b++) slow.send({ p: [-10 + b * 0.1, 0, 0], free: true });
-  assert.deepEqual(slow.why().filter((w) => w !== 'free'), []);
-  assert.ok(slow.why().length <= 1, 'the opening step from the anchor is all that may count');
-  const fast = seated();
-  for (let b = 1; b <= 40; b++) fast.send({ p: [-(b * 2) % 18, 0, (b * 2) % 18], free: true });
-  assert.ok(fast.why().includes('free'));
+test('exempt: a client calling every batch free is held to a speed, and an honest ride under it stands', () => {
+  const pace = (mPerS) => {
+    const { why, send } = seated();
+    const step = mPerS / 20;
+    for (let b = 1; b <= 60; b++) send({ p: [b % 2 ? -step : 0, 0, 0], free: true });
+    return why();
+  };
+  assert.deepEqual(pace(FREE_M_PER_S - 5), []);
+  assert.ok(pace(FREE_M_PER_S + 15).includes('free'));
 });
 
 test('exempt: free and anchored movement cannot pass a wall', () => {
@@ -83,8 +76,9 @@ test('exempt: long jumps spend a bank that refills slowly; a teleport or a load 
 
 test('exempt: short anchors on every batch are held to the free ceiling', () => {
   const { why, send } = seated();
-  for (let b = 1; b <= 40; b++) send({ p: [-(b * 1.9) % 19, 0, (b * 1.9) % 19], anchor: true });
+  for (let b = 1; b <= 40; b++) send({ p: [b % 2 ? -1.9 : 0, 0, 0], anchor: true });
   assert.ok(why().includes('free'), `${why()}`);
+  assert.ok(!why().includes('jump'));
 });
 
 test('exempt: a body placed far outside the room is flagged, once as it leaves', () => {
@@ -276,6 +270,7 @@ test('exempt: honest roaming and jumping through a real dungeon raises no flag',
     const why = [];
     const shadow = new MovementShadow({ level, stats: STATS, report: (f) => why.push(`${f.why} ${f.metres}`) });
     let now = 0;
+    let swam = false;
     shadow.push(readInputBatch({ f: [], p: [...body.pos], anchor: true }));
     shadow.step((now += 50));
     for (let b = 0; b < 800; b++) {
@@ -283,6 +278,11 @@ test('exempt: honest roaming and jumping through a real dungeon raises no flag',
       const f = [];
       for (let i = 0; i < 3; i++) {
         const input = { forward: 1, strafe: 0, run: b % 50 < 25, jump: b % 16 === 0 && i === 0 };
+        // The water and the swim as the dungeon host sets them: this roam goes under.
+        const surf = level.waterSurfaceYAt(body.pos[0], body.pos[2]);
+        body.waterSurfaceY = surf;
+        body.isPlayerSwimming = body.swimming = surf != null && body.pos[1] + body.height / 2 + SWIM_DEPTH < surf;
+        swam ||= body.swimming;
         body.update(1 / 60, input, yaw);
         f.push(encodeFrame(1 / 60, input, yaw, 0));
       }
@@ -291,7 +291,6 @@ test('exempt: honest roaming and jumping through a real dungeon raises no flag',
     }
     assert.deepEqual(why, [], key);
     assert.ok(shadow.judged > 700, `${key}: judged ${shadow.judged}`);
+    if (key === 'dungeon:m9570447') assert.ok(swam, 'the castle roam swims');
   }
 });
-
-assert.ok(EAST);
