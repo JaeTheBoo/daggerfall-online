@@ -6,7 +6,8 @@ that holds the save in memory and sends it back to the vault to keep it. Today t
 account service judges it. With homes, the page tells its home, and the home commits.
 
 The vault and the homes run behind a switch, and nothing uses them yet. Steps a and b are built: the vault's API, and
-the home that takes a checkpoint and commits in groups. The page still writes its own save.
+the home that takes a checkpoint and commits in groups. Step c's server half is built: the lent lease and the judge in
+the home. The page still writes its own save.
 
 ## The numbers it is built on
 
@@ -38,15 +39,16 @@ carries `VAULT_KEY`. A service without the key answers 404 on all four.
 - **Checkout** `{ tok, id }`: the player's identity token must name that very realm character (`rc` 1, `ci` the id).
   The vault takes the character as a join takes it (`realm.js` `joinRealm`): a new lease, the next **epoch**, the
   account's other characters let go. It answers `{ id, player, lease, epoch, seq, save, summary }`. An account may
-  check out 30 times a minute.
-- **Commit** `{ entries }`: up to 64 characters and 32 MiB of saves. Each entry is `{ player, id, lease, epoch, seq,
-  save, summary }`, at the vault's sequence plus one. Each answer is `{ id, ok, seq, tradeHeld, locked }` or `{ id,
-  error }`.
+  check out 30 times a minute. While another of the account's characters is in its home, it answers 409 `others`
+  with their ids and takes nothing, unless the body says `force: true`.
+- **Commit** `{ entries }`: up to 64 characters and 16 MiB of saves (`VAULT_GROUP_BYTES_MAX`). Each entry is `{ player,
+  id, lease, epoch, seq, save, summary }`, at the vault's sequence plus one. The answers come one an entry, in order:
+  `{ id, ok, seq, tradeHeld, locked }` or `{ id, error }`. A bad entry is refused alone, `body` or `too-large`.
 - **Release** `{ player, id, lease, epoch }`: the lease given up, if that checkout still holds it.
 - **Peek** `{ player, id, lease, epoch }`: the record under that checkout, `{ id, seq, save, summary }`. A death held
   for a Resurrect answers `{ id, seq, dead: true }`.
 
-**The epoch is the fence.** Every join counts `lease_epoch` up (migration 0211), whether a tab's join or a home's
+**The epoch is the fence.** Every join counts `lease_epoch` up (migration 0212), whether a tab's join or a home's
 checkout. A commit lands only while its lease and its epoch both still stand. So a tab that joins, a staff rollback,
 a seizure or a second checkout leaves an older home's commit refused `stale`, and that home lets the character go.
 
@@ -66,27 +68,38 @@ keyed by the realm id. The page opens a socket to `/char/<realm id>` on the rela
 | `ck { n, summary }` | page | A checkpoint, in parts. |
 | `ckd { n }` | home | That checkpoint is kept in the home's storage. |
 | `saved { seq, held, why, locked }` | home | A commit landed: the judge's hold and the locked pieces. |
-| `no { why }` | home | A frame or a save refused. |
+| `no { why, n }` | home | A frame or a save refused. `parts`: send that checkpoint again from its first part. `too-large`: past the vault's bound in bytes. `leaving`: the home is letting the character go. |
 | `lend { n }` | page | The page asks for the lease to run an act. |
 | `lent { n, lease, seq }` | home | What waited is committed. The act runs under this lease and sequence. |
 | `acted { n, seq }` | page | The act is over, at the sequence it answered. |
 | `back { n, seq }` | home | The home read the record again and holds it at `seq`. |
-| `lost { why }` | home | A newer checkout, a death or a ban took the character. Close 4410. |
+| `lost { why }` | home | A newer checkout, a death or a ban took the character, or `elsewhere`: the player took another character. Close 4410. |
 | `bye` | both | The page leaves. The home commits, gives the lease back, says `bye` and closes 1000. |
 
 **The first hello checks out.** The home asks the vault with the hello's token and keeps the lease, the epoch, the
 sequence and the save. A later hello for the same player takes the same checkout. The newest socket holds the
-character: an older one is closed 4409. A save rides in parts of 256 Ki characters, since a socket's frame is
-bounded.
+character: an older one is closed 4409, and nothing it sends counts. A save rides in parts of 256 Ki characters. A
+frame may be twice a part and a little more (`HOME_FRAME_MAX`), since a save's quotes are escaped in it. A hello the
+vault could not check out yet, or one that met another join, is closed 1013 to try again.
 
 **Each checkpoint is kept before it is answered.** The home writes the save to its own storage in parts under a new
 generation, then its record, then drops the old parts. A home that wakes from storage, after a crash or a deploy,
-commits what it kept under the lease it kept.
+commits what it kept under the lease it kept. It keeps a mark while a commit is out, so one cut off counts as a commit
+whose answer was lost. A restart closes the sockets with no word, so a home that wakes with none starts its 30-second
+wait then. It keeps the tokens it took, as digests, so none is taken twice.
 
 **When it commits.** A checkpoint that changes the level, the gold or any piece's count (`urgentPrintOf`) is due in 2
-seconds. Any other change is due in 3 minutes. A piece's wear is left out, so a fight does not make every
+seconds. So is one where the save's judge (`judge.js` `judgeSave`) finds something new, such as a piece no honest
+page mints. Any other change is due in 3 minutes. A piece's wear is left out, so a fight does not make every
 checkpoint urgent. A socket that closes leaves the character in its home for 30 seconds, for a reconnect. Past that,
-the home commits what waits, then gives the lease back. A `bye` does the same at once.
+the home commits what waits, then gives the lease back. A `bye` does the same at once. The home looks again in its
+queue before it gives the lease back, so a reconnect and a checkpoint in that moment keep the character.
+
+**Another character of the player.** A checkout lets the account's other characters go. So while another of the
+player's characters is in its home, the vault answers `others` and takes nothing. The new home asks each of those
+homes to let go, over a request only the relay can make. Each commits what waits, tells its page `lost` with
+`elsewhere`, and gives its lease back. After at most 10 seconds (`HOME_LETGO_MS`), the new home checks out with
+`force`, answered or not: the newest character wins, as with a tab.
 
 **When the vault is away**, the home tries again after 2 seconds, doubling to a minute. A commit whose answer was
 lost may have landed. If the next answer is `seq` with the vault one on, that was the home's own write: it takes the
@@ -109,7 +122,14 @@ run under it. A tab's join takes a new lease, and the mark goes with the old one
 A **vault line** (`VaultLine`) gathers commits for one second, then sends them as one request. A relay runs 16 lines,
 and a character's line is fixed by its id (`lineOf`). The vault reads every entry's rows in one batch and writes every
 entry in one more: one transaction for the group. If one entry's guard refuses the group's batch, as when a tab
-joined between the read and the write, each entry lands alone and only that one is refused.
+joined between the read and the write, each entry lands alone and only that one is refused. A group's bytes are its
+entries as JSON, the way the line sends them. A character's later commit waits for its earlier one's answer, so its
+commits land in order.
+
+**A group fits one request.** The vault plans its entries in waves of at most 8 entries and 4 MiB, and counts each
+statement as the cron counts them. Past 600 statements (`VAULT_STATEMENTS_MAX`), the entries left answer `busy` and
+go in the next group, so a group stays inside D1's bound for one request. An entry whose plan or write failed while
+its record stood answers `server`, and its object is dropped. Both are retried, never lost.
 
 ### On our boxes
 
@@ -130,21 +150,21 @@ A home left at its old process would wake there under a checkout the new owner r
 | --- | --- | --- |
 | a | The vault's API: checkout, commit, release, the lease and its epoch | built |
 | b | The home: it takes the checkpoint, keeps it and commits in groups | built |
-| c | The page sends its checkpoint to its home and stops writing its own save | next |
+| c | The page sends its checkpoint to its home and stops writing its own save | server half built |
 | d | The heartbeat, yards, board, mail and Renown clocks ride the home's socket, answered from caches on the box | later |
 | e | The vault moves to the VPS, behind WireGuard | later |
 
-**Step c** also moves the acts. An act that pays or costs gold (a trade, a deposit, a home) names the record's lease
-and sequence (`realm.js` `prepareRealmRecord`). With a home, the page has no lease. So the page asks its home for
-the act. The home commits what waits, sends the act to the vault under its own lease, and takes the record the act
-leaves as its own. Step c also moves the save's own judge (`judge.js` `judgeSave`) into the home, so the home refuses
-a piece no honest page mints before it is in memory. The ledger and the budget stay with the vault, which holds their
+**Step c** moves the page's checkpoint and its acts to the home. An act borrows the home's lease, as above, and runs
+on the route it runs on today. The home runs the save's judge only to hasten a commit. It refuses nothing: the vault
+judges every commit, and a finding holds trade there. The ledger and the budget stay with the vault, which holds their
 rows.
 
 ## Open
 
-- The page does not use the homes yet. Until step c, a gold act from a page whose character is in a home is refused
-  `lease`.
+- The page does not use the homes yet. Its half of step c opens the socket, sends its checkpoints there and asks
+  for the lease before each gold act.
+- A commit carries no session. Signing out everywhere or a new password stops a tab's saves, but a home keeps
+  committing until a join takes the character. A ban or a freeze still stops it.
 - A home's storage is one more copy of the save. A box lost before a commit loses up to 2 seconds of gold and items,
   and up to 3 minutes of the rest.
 - The address rate limit on main counts every route from one address. On a merge, the vault's routes must be left out

@@ -18,6 +18,7 @@ import {
 import { REALM_TEXT_MAX_BYTES } from '../../src/net/realm/realmSaveCodec.js';
 import { judgeSave } from '../../server-account/src/judge.js';
 import {
+  CHAR_HOME_PREFIX,
   charHomeIdOf,
   framesOf,
   partsReader,
@@ -30,7 +31,8 @@ import {
   HOME_LEND_MS,
   HOME_RETRY_MS,
   HOME_RETRY_MAX_MS,
-  HOME_PART_CHARS,
+  HOME_FRAME_MAX,
+  HOME_LETGO_MS,
   LINE_TICK_MS,
 } from '../../src/net/realm/charHome.js';
 
@@ -41,11 +43,14 @@ const partKey = (/** @type {number} */ gen, /** @type {number} */ i) => `home:s$
 const STORE_PART_CHARS = 60_000;
 /** The most keys one storage call takes. */
 const STORE_KEYS_MAX = 128;
-/** The longest frame a socket may send: a save's part and its head. */
-const FRAME_MAX = HOME_PART_CHARS + 4096;
 /** Try Again Later: the vault was away when the home went to check the character out. */
 const CLOSE_TRY_AGAIN = 1013;
+/** A checkout's refusals a later hello may clear: the vault away, or a join that came between its write and its read. */
+const CHECKOUT_AGAIN = [...VAULT_TRANSIENT, 'stale'];
+/** A group's body around its entries, as the line sends it. */
+const GROUP_WRAP = '{"entries":[]}'.length;
 
+const enc = new TextEncoder();
 const json = (/** @type {unknown} */ body, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
 const parsed = (/** @type {string | null} */ text) => {
@@ -54,6 +59,28 @@ const parsed = (/** @type {string | null} */ text) => {
   } catch {
     return null;
   }
+};
+
+/** Two keys compared in time that does not depend on where they differ. @param {string} a @param {string} b */
+const sameKey = (a, b) => {
+  if (typeof a !== 'string' || typeof b !== 'string' || !a || a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
+};
+
+/** A token as the home remembers it: a digest, so its storage holds no token that could be said again. @param {string} tok */
+const tokenKey = async (tok) => {
+  const d = new Uint8Array(await crypto.subtle.digest('SHA-256', enc.encode(tok)));
+  return Array.from(d.subarray(0, 16), (b) => b.toString(16).padStart(2, '0')).join('');
+};
+
+/** Whether a socket said hello and holds the character. @param {any} o */
+const saidHello = (o) => Boolean(o.deserializeAttachment()?.hello);
+/** Whether a socket hears the character's news: it holds the character, or it said bye and waits for the last commit. */
+const hears = (/** @type {any} */ o) => {
+  const at = o.deserializeAttachment();
+  return Boolean(at?.hello || at?.bye);
 };
 
 /**
@@ -84,13 +111,13 @@ export function charHomeDoor(request, env) {
 /**
  * A request to the vault: through the ACCOUNTS binding where the Worker has it, else to VAULT_URL. Answers the vault's
  * JSON, or `{ error }`: 'offline' for no answer, 'server' for a 5xx that said nothing.
- * @param {any} env @param {string} path @param {unknown} body
+ * @param {any} env @param {string} path @param {unknown} body an object, or the JSON text already made
  */
 export async function vaultAsk(env, path, body) {
   const init = {
     method: 'POST',
     headers: { 'content-type': 'application/json', [VAULT_KEY_HEADER]: String(env.VAULT_KEY ?? '') },
-    body: JSON.stringify(body),
+    body: typeof body === 'string' ? body : JSON.stringify(body),
   };
   try {
     const svc = env.ACCOUNTS;
@@ -120,8 +147,9 @@ export class Character {
     this.work = Promise.resolve();
     /** @type {Promise<void> | null} the commit in flight, which the alarm and a lend share */
     this.flight = null;
+    /** the backoff while the vault is away; a restart starts it again, at the try its record keeps */
     this.retryMs = 0;
-    /** @type {Map<string, number>} tokens said once, until they would have expired */
+    /** @type {Map<string, number>} tokens said once, by digest, until they would have expired; kept with the record */
     this.spent = new Map();
     /** @type {WeakMap<any, ReturnType<typeof partsReader>>} */
     this.readers = new WeakMap();
@@ -139,16 +167,27 @@ export class Character {
   async _load() {
     const meta = await this.state.storage.get(META);
     if (!meta) return;
-    const keys = Array.from({ length: meta.parts ?? 0 }, (_, i) => partKey(meta.gen, i));
+    const { spent = [], ...rec } = meta;
+    const now = Date.now();
+    for (const [k, until] of spent) if (until > now) this.spent.set(k, until);
+    const keys = Array.from({ length: rec.parts ?? 0 }, (_, i) => partKey(rec.gen, i));
     const got = new Map();
     for (let i = 0; i < keys.length; i += STORE_KEYS_MAX)
       for (const [k, v] of await this.state.storage.get(keys.slice(i, i + STORE_KEYS_MAX))) got.set(k, v);
     const parts = keys.map((k) => got.get(k));
     // a save that will not come back whole cannot be committed: the vault's own stands
     const whole = parts.every((p) => typeof p === 'string');
-    this.held = { ...meta, save: whole ? parts.join('') || null : null, dirty: whole && meta.dirty };
+    // a commit out when the home stopped may have landed: its answer is lost, as one the line dropped
+    const unsure = rec.unsure === true || rec.out === true;
+    this.held = { ...rec, save: whole ? parts.join('') || null : null, dirty: whole && rec.dirty, unsure, out: false, going: false };
     // a lend cut off before it answered: the page asks again
     if (this.held.lent?.until == null) this.held.lent = null;
+    // a restart takes the sockets with it, and no close comes: with none left that said hello, the wait starts now
+    if (this.held.linger == null && !this._live()) {
+      this.held.linger = now + HOME_LINGER_MS;
+      await this._keep();
+      await this._arm();
+    }
   }
 
   /** The record in storage, and the save too when `withSave`: its parts written first, the record pointing at them. */
@@ -156,7 +195,9 @@ export class Character {
     const st = this.state.storage;
     const h = this.held;
     if (!h) return;
-    const { save, ...meta } = h;
+    const { save, ...rest } = h;
+    // the tokens said here go with the record, so a restart takes none of them twice
+    const meta = { ...rest, spent: [...this.spent] };
     if (!withSave) return st.put(META, meta);
     const was = { gen: h.gen ?? 0, parts: h.parts ?? 0 };
     const text = save ?? '';
@@ -196,16 +237,18 @@ export class Character {
     if (!verifyFor.key) return null;
     const now = Date.now();
     for (const [t, until] of this.spent) if (until <= now) this.spent.delete(t);
-    if (this.spent.has(tok)) return null;
+    const key = await tokenKey(tok);
+    if (this.spent.has(key)) return null;
     const r = await verifyToken(tok, verifyFor.key, { subtle: crypto.subtle, nowS: Math.floor(now / 1000), maxTtlS: MAX_TTL_S });
     if (!r.ok) return null;
-    this.spent.set(tok, now + (MAX_TTL_S + SKEW_S) * 1000);
+    this.spent.set(key, now + (MAX_TTL_S + SKEW_S) * 1000);
     return r.claims;
   }
 
   async fetch(/** @type {Request} */ request) {
     const id = charHomeIdOf(new URL(request.url).pathname);
     if (!id) return json({ error: 'no such room' }, 404);
+    if (request.method === 'POST') return this._asked(request);
     if (String(request.headers.get('Upgrade') ?? '').toLowerCase() !== 'websocket')
       return json({ error: 'websocket only' }, 426);
     const pair = new WebSocketPair();
@@ -216,7 +259,7 @@ export class Character {
   }
 
   async webSocketMessage(/** @type {any} */ ws, /** @type {unknown} */ raw) {
-    if (typeof raw !== 'string' || raw.length > FRAME_MAX) return this._close(ws, HOME_CLOSE.refused, 'frame');
+    if (typeof raw !== 'string' || raw.length > HOME_FRAME_MAX) return this._close(ws, HOME_CLOSE.refused, 'frame');
     const m = parsed(raw);
     if (!m || typeof m !== 'object') return;
     if (m.t === 'lend') return this._lend(ws, m);
@@ -233,7 +276,7 @@ export class Character {
     return this._serial(async () => {
       await this._ready();
       const h = this.held;
-      if (!h || this._sockets().some((o) => o !== ws && o.deserializeAttachment()?.hello)) return;
+      if (!h || this._live(ws)) return;
       h.linger ??= Date.now() + HOME_LINGER_MS;
       await this._keep();
       await this._arm();
@@ -265,9 +308,10 @@ export class Character {
     if (this.held && this.held.player !== claims.s) return this._close(ws, HOME_CLOSE.refused, 'token');
     // while the lease is lent the act may not have landed, so a new socket waits for the record to come back
     if (this.held?.lent) return this._close(ws, CLOSE_TRY_AGAIN, 'lent');
+    if (this.held?.going) return this._close(ws, CLOSE_TRY_AGAIN, 'leaving');
     if (!this.held) {
-      const out = await vaultAsk(this.env, VAULT_CHECKOUT_PATH, { tok: m.tok, id: at.id });
-      if (out.error) return this._close(ws, VAULT_TRANSIENT.includes(out.error) ? CLOSE_TRY_AGAIN : HOME_CLOSE.refused, out.error);
+      const out = await this._checkout(m.tok, at.id, claims.s);
+      if (out.error) return this._close(ws, CHECKOUT_AGAIN.includes(out.error) ? CLOSE_TRY_AGAIN : HOME_CLOSE.refused, out.error);
       this.held = {
         player: out.player,
         id: out.id,
@@ -283,19 +327,111 @@ export class Character {
         linger: null,
         stuck: null,
         unsure: false,
+        out: false,
+        going: false,
         gen: 0,
         parts: 0,
       };
       await this._keep(true);
     }
-    // the newest socket holds the character, as the newest tab holds a lease
-    for (const other of this._sockets()) if (other !== ws) this._close(other, HOME_CLOSE.replaced, 'replaced');
-    ws.serializeAttachment({ ...at, hello: true });
+    // the newest socket holds the character, as the newest tab holds a lease; the one it replaces says nothing more
+    for (const other of this._sockets()) {
+      if (other === ws) continue;
+      other.serializeAttachment({ ...(other.deserializeAttachment() ?? {}), hello: false, bye: false });
+      this._close(other, HOME_CLOSE.replaced, 'replaced');
+    }
+    ws.serializeAttachment({ ...at, hello: true, bye: false });
     this.held.linger = null;
     await this._keep();
     const h = this.held;
     for (const f of framesOf({ t: 'ready', seq: h.seq, summary: h.summary }, h.save ?? '')) ws.send(JSON.stringify(f));
     await this._arm();
+  }
+
+  /**
+   * The checkout. While another character of the player sits in its home, the vault takes nothing, so that home is
+   * asked to commit and let go first; then the checkout is forced, answered or not, since the newest character wins.
+   * @param {string} tok @param {string} id @param {string} player
+   */
+  async _checkout(tok, id, player) {
+    const out = await vaultAsk(this.env, VAULT_CHECKOUT_PATH, { tok, id });
+    if (out.error !== 'others') return out;
+    const others = (Array.isArray(out.others) ? out.others : []).filter((o) => typeof o === 'string' && o !== id);
+    await this._askOthers(player, others);
+    return vaultAsk(this.env, VAULT_CHECKOUT_PATH, { tok, id, force: true });
+  }
+
+  /** Each other home of the player asked to let go, for at most HOME_LETGO_MS. @param {string} player @param {string[]} ids */
+  async _askOthers(player, ids) {
+    const ns = this.env.CHARACTERS;
+    if (!ns || !ids.length) return;
+    const init = {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', [VAULT_KEY_HEADER]: String(this.env.VAULT_KEY ?? '') },
+      body: JSON.stringify({ t: 'letgo', player }),
+    };
+    const ask = async (/** @type {string} */ other) => {
+      try {
+        const res = await ns.get(ns.idFromName(other)).fetch(new Request(`https://home${CHAR_HOME_PREFIX}${other}`, init));
+        return await res.json();
+      } catch {
+        return null;
+      }
+    };
+    /** @type {any} */
+    let timer = null;
+    const late = new Promise((resolve) => {
+      timer = setTimeout(resolve, HOME_LETGO_MS);
+    });
+    await Promise.race([Promise.all(ids.map(ask)), late]);
+    clearTimeout(timer);
+  }
+
+  /** A request from another home of the player. Only the relay makes one: the public door hands on sockets alone. @param {Request} request */
+  async _asked(request) {
+    const key = String(this.env.VAULT_KEY ?? '');
+    if (!charHomesOn(this.env) || !sameKey(request.headers.get(VAULT_KEY_HEADER) ?? '', key))
+      return json({ error: 'no such room' }, 404);
+    const m = await request.json().catch(() => null);
+    if (m?.t !== 'letgo' || typeof m.player !== 'string') return json({ error: 'body' }, 400);
+    return json(await this._letGo(m.player));
+  }
+
+  /**
+   * Another character of the player is being checked out: what waits is committed first, as for a lend, and only then
+   * is the page told and the lease given back. A commit that will not land, or a lent lease, keeps the character, and
+   * the newer checkout fences it. Answers `{ ok, why }`.
+   * @param {string} player
+   */
+  async _letGo(player) {
+    /** @type {any} */
+    const first = await this._serial(async () => {
+      await this._ready();
+      const h = this.held;
+      if (!h) return { ok: true };
+      if (h.player !== player) return { ok: false, why: 'player' };
+      if (h.lent) return { ok: false, why: 'lent' };
+      h.going = true;
+      if (h.dirty && !h.stuck) h.due = Date.now();
+      return { h };
+    });
+    if (!first.h) return first;
+    await this._sendWaiting(first.h);
+    const h = first.h;
+    return this._serial(async () => {
+      if (this.held !== h) return { ok: true };
+      h.going = false;
+      if (h.dirty && !h.stuck) {
+        await this._keep();
+        await this._arm();
+        return { ok: false, why: 'unsent' };
+      }
+      this._tell({ t: 'lost', why: 'elsewhere' });
+      for (const o of this._sockets()) this._close(o, HOME_CLOSE.lost, 'elsewhere');
+      await vaultAsk(this.env, VAULT_RELEASE_PATH, { player: h.player, id: h.id, lease: h.lease, epoch: h.epoch });
+      await this._empty();
+      return { ok: true };
+    });
   }
 
   /** A checkpoint from the page: kept, answered, and committed soon or later by what it changed. @param {any} ws @param {any} m */
@@ -305,10 +441,15 @@ export class Character {
     if (!Number.isSafeInteger(m.n)) return this._tellOne(ws, { t: 'no', why: 'frame' });
     // the page holds its checkpoints while an act runs, and the dead write nothing
     if (h.lent || h.dead) return this._tellOne(ws, { t: 'no', why: h.dead ? 'dead' : 'held', n: m.n });
+    if (h.going) return this._tellOne(ws, { t: 'no', why: 'leaving', n: m.n });
     let reader = this.readers.get(ws);
     if (!reader) this.readers.set(ws, (reader = partsReader(REALM_TEXT_MAX_BYTES)));
     const text = reader.take(m);
+    // a stream refused is answered, so the page sends it again from its first part
+    if (text == null && reader.why) return this._tellOne(ws, { t: 'no', why: reader.why, n: m.n });
     if (text == null) return;
+    // the reader bounds a save in characters, the vault in bytes
+    if (enc.encode(text).byteLength > REALM_TEXT_MAX_BYTES) return this._tellOne(ws, { t: 'no', why: 'too-large', n: m.n });
     const save = parsed(text);
     if (!save || typeof save !== 'object' || Array.isArray(save)) return this._tellOne(ws, { t: 'no', why: 'save', n: m.n });
     h.save = text;
@@ -325,7 +466,10 @@ export class Character {
 
   /** The player leaves: the home commits and lets the character go now, as the alarm does after a reconnect's wait. */
   async _bye(/** @type {any} */ ws) {
-    if (!this.held || !ws.deserializeAttachment()?.hello) return;
+    const at = ws.deserializeAttachment();
+    if (!this.held || !at?.hello) return;
+    // the leaving socket hears the last commit and the bye, but holds the character no more
+    ws.serializeAttachment({ ...at, hello: false, bye: true });
     this.held.linger = Date.now();
     await this._keep();
     await this.state.storage.setAlarm(Date.now());
@@ -337,13 +481,24 @@ export class Character {
       this.flight = null;
     }));
   }
+  /** The entry is made and marked out in the queue, and sent outside it, since its answer comes back through it. */
   async _commit() {
-    const h = this.held;
-    if (!h?.dirty || h.save == null) return;
-    const entry = { player: h.player, id: h.id, lease: h.lease, epoch: h.epoch, seq: h.seq + 1, save: h.save, summary: h.summary };
-    const print = h.print;
-    const r = await this._line(entry);
-    await this._serial(() => this._landed(h, entry, r, print));
+    const go = await this._serial(async () => {
+      const h = this.held;
+      if (!h?.dirty || h.save == null) return null;
+      // kept before it goes: a home that stops while it is out cannot know whether it landed
+      h.out = true;
+      await this._keep();
+      const entry = { player: h.player, id: h.id, lease: h.lease, epoch: h.epoch, seq: h.seq + 1, save: h.save, summary: h.summary };
+      return { h, entry, print: h.print };
+    });
+    if (!go) return;
+    const r = await this._line(go.entry);
+    await this._serial(() => this._landed(go.h, go.entry, r, go.print));
+  }
+  /** What waits, committed: twice at most, since the first may be one already in flight with an older save. @param {any} h */
+  async _sendWaiting(h) {
+    for (let i = 0; i < 2 && this.held === h && h.dirty && !h.stuck; i++) await this._flush();
   }
 
   /**
@@ -358,6 +513,7 @@ export class Character {
       const h = this.held;
       if (!h || !ws.deserializeAttachment()?.hello) return this._refuse(ws, 'hello');
       if (!Number.isSafeInteger(m.n)) return this._refuse(ws, 'frame');
+      if (h.going) return this._refuse(ws, 'leaving', m.n);
       if (h.lent) {
         if (h.lent.n === m.n && h.lent.until != null) return void this._lent(ws, h);
         return this._refuse(ws, 'busy', m.n);
@@ -367,7 +523,7 @@ export class Character {
       return h;
     });
     if (!h) return;
-    for (let i = 0; i < 2 && this.held === h && h.dirty && !h.stuck; i++) await this._flush();
+    await this._sendWaiting(h);
     return this._serial(async () => {
       if (this.held !== h || h.lent?.n !== m.n) return;
       if (h.dirty) {
@@ -454,6 +610,7 @@ export class Character {
   /** @param {any} h the checkout the commit was sent under @param {any} entry @param {any} r @param {string | null} print the entry's */
   async _landed(h, entry, r, print) {
     if (this.held !== h) return;
+    h.out = false;
     if (r.ok) {
       this.retryMs = 0;
       h.unsure = false;
@@ -471,6 +628,7 @@ export class Character {
       h.unsure = false;
       h.seq = r.seq;
       h.due = Date.now();
+      this.retryMs = 0;
       return this._keep();
     }
     if (r.error === 'seq' || VAULT_FENCED.includes(r.error)) return this._lose(r.error === 'seq' ? 'moved' : r.error);
@@ -483,26 +641,38 @@ export class Character {
     // a refusal no retry clears (the first save's law, a save past the bound): it waits for the page's next checkpoint
     h.stuck = String(r.error ?? 'refused');
     h.due = null;
+    this.retryMs = 0;
     await this._keep();
     this._tell({ t: 'no', why: h.stuck });
   }
 
-  /** The lease given back, and the home empty. A vault away is asked again later. @param {any} h */
+  /**
+   * The lease given back, and the home empty. It runs in the queue, since its answer does not come back through it: a
+   * hello or a checkpoint that comes meanwhile waits, then finds the home empty, and is never kept only to be thrown
+   * away. A vault away is asked again later.
+   * @param {any} h
+   */
   async _release(h) {
-    const r = await vaultAsk(this.env, VAULT_RELEASE_PATH, { player: h.player, id: h.id, lease: h.lease, epoch: h.epoch });
     return this._serial(async () => {
-      if (this.held !== h) return;
+      // looked at again in the queue: a hello, a checkpoint or a lend since the alarm looked keeps the character
+      if (this.held !== h || !this._mayGo(h)) return;
+      const r = await vaultAsk(this.env, VAULT_RELEASE_PATH, { player: h.player, id: h.id, lease: h.lease, epoch: h.epoch });
       if (VAULT_TRANSIENT.includes(r.error)) {
         this.retryMs = Math.min(HOME_RETRY_MAX_MS, this.retryMs ? this.retryMs * 2 : HOME_RETRY_MS);
         h.linger = Date.now() + this.retryMs;
         return this._keep();
       }
-      // a socket that said hello while the lease went back holds nothing now: it joins again
-      const back = this._sockets().filter((o) => o.deserializeAttachment()?.hello);
+      const leaving = this._sockets().filter((o) => o.deserializeAttachment()?.bye);
       await this._empty();
-      this._tell({ t: 'bye' });
-      for (const o of back) this._close(o, h.linger == null ? CLOSE_TRY_AGAIN : 1000, 'left');
+      for (const o of leaving) {
+        this._tellOne(o, { t: 'bye' });
+        this._close(o, 1000, 'left');
+      }
     });
+  }
+  /** Whether the character may go now: its wait over, nothing lent or leaving, nothing to commit, no socket on it. @param {any} h */
+  _mayGo(h) {
+    return h.linger != null && h.linger <= Date.now() && !h.lent && !h.going && (!h.dirty || h.stuck) && !this._live();
   }
 
   /** The character lost to a newer checkout, a death or a ban: the page is told, and nothing of it is kept. @param {string} why */
@@ -522,9 +692,13 @@ export class Character {
   _sockets() {
     return /** @type {any[]} */ (this.state.getWebSockets?.() ?? []);
   }
+  /** Whether a socket other than `except` said hello and holds the character. @param {any} [except] */
+  _live(except) {
+    return this._sockets().some((o) => o !== except && saidHello(o));
+  }
   /** @param {any} msg */
   _tell(msg) {
-    for (const o of this._sockets()) if (o.deserializeAttachment()?.hello) this._tellOne(o, msg);
+    for (const o of this._sockets()) if (hears(o)) this._tellOne(o, msg);
   }
   /** @param {any} ws @param {any} msg */
   _tellOne(ws, msg) {
@@ -546,12 +720,12 @@ export class Character {
 }
 
 /**
- * The commits waiting for one request: at most VAULT_GROUP_MAX, at most VAULT_GROUP_BYTES_MAX of saves (one save past
- * it goes alone), and one a character, the rest to the next group.
- * @template {{ entry: { id: string, save: string } }} W @param {W[]} waiting @returns {W[][]}
+ * The commits waiting for one request: at most VAULT_GROUP_MAX, at most VAULT_GROUP_BYTES_MAX of body as the line sends
+ * it, and one a character, the rest to the next group. An entry counts as its JSON, where a save full of quotes is near
+ * twice its length, and one entry past the bound goes alone.
+ * @template {{ entry: { id: string, save: string }, bytes?: number }} W @param {W[]} waiting @returns {W[][]}
  */
 export function groupsOf(waiting) {
-  const enc = new TextEncoder();
   /** @type {W[][]} */
   const groups = [];
   let rest = waiting;
@@ -561,9 +735,10 @@ export function groupsOf(waiting) {
     /** @type {W[]} */
     const later = [];
     const ids = new Set();
-    let bytes = 0;
+    let bytes = GROUP_WRAP;
     for (const w of rest) {
-      const n = enc.encode(w.entry.save).byteLength;
+      // an entry costs its JSON and the comma that joins it to the next
+      const n = (w.bytes ?? enc.encode(JSON.stringify(w.entry)).byteLength) + 1;
       const fits = group.length < VAULT_GROUP_MAX && (!group.length || bytes + n <= VAULT_GROUP_BYTES_MAX);
       if (fits && !ids.has(w.entry.id)) {
         group.push(w);
@@ -585,18 +760,22 @@ export class VaultLine {
   constructor(/** @type {any} */ state, /** @type {any} */ env) {
     this.state = state;
     this.env = env;
-    /** @type {{ entry: any, resolve: (r: any) => void }[]} */
+    /** @type {{ entry: any, json: string, bytes: number, resolve: (r: any) => void }[]} */
     this.waiting = [];
     /** @type {any} */
     this.timer = null;
+    /** @type {Map<string, Promise<void>>} the group each character's last commit went in, until it is answered */
+    this.out = new Map();
   }
 
   async fetch(/** @type {Request} */ request) {
     const entry = await request.json().catch(() => null);
     if (!entry || typeof entry !== 'object' || typeof entry.id !== 'string' || typeof entry.save !== 'string')
       return json({ error: 'body' }, 400);
+    // made JSON once: the group's body is built of these, and its bytes are counted off them
+    const text = JSON.stringify(entry);
     const answer = await new Promise((resolve) => {
-      this.waiting.push({ entry, resolve });
+      this.waiting.push({ entry, json: text, bytes: enc.encode(text).byteLength, resolve });
       this.timer ??= setTimeout(() => {
         this.timer = null;
         void this.send();
@@ -605,16 +784,39 @@ export class VaultLine {
     return json(answer);
   }
 
-  /** Every commit waiting, sent: one request a group. */
+  /**
+   * Every commit waiting, sent: one request a group. A group with a character whose earlier commit is still out goes
+   * after that one is answered, so a character's commits land in the order they came.
+   */
   async send() {
-    const groups = groupsOf(this.waiting.splice(0));
-    await Promise.all(
-      groups.map(async (group) => {
-        const r = await vaultAsk(this.env, VAULT_COMMIT_PATH, { entries: group.map((w) => w.entry) });
-        const by = new Map((Array.isArray(r.results) ? r.results : []).map((x) => [x?.id, x]));
-        for (const w of group) w.resolve(by.get(w.entry.id) ?? { id: w.entry.id, error: r.error ?? 'server' });
-      }),
-    );
+    const sent = groupsOf(this.waiting.splice(0)).map((group) => {
+      const before = [...new Set(group.map((w) => this.out.get(w.entry.id)).filter((p) => p != null))];
+      const p = Promise.all(before).then(() => this._sendGroup(group));
+      for (const w of group) this.out.set(w.entry.id, p);
+      const done = () => {
+        for (const w of group) if (this.out.get(w.entry.id) === p) this.out.delete(w.entry.id);
+      };
+      p.then(done, done);
+      return p;
+    });
+    await Promise.all(sent);
+  }
+
+  /**
+   * One group to the vault. A refusal of the whole request that no retry clears comes of one entry in it, so each entry
+   * is sent again alone and hears its own answer. The vault away is every entry's.
+   * @param {{ entry: any, json: string, resolve: (r: any) => void }[]} group
+   * @returns {Promise<void>}
+   */
+  async _sendGroup(group) {
+    const r = await vaultAsk(this.env, VAULT_COMMIT_PATH, `{"entries":[${group.map((w) => w.json).join(',')}]}`);
+    const results = Array.isArray(r.results) ? r.results : null;
+    if (!results && group.length > 1 && !VAULT_TRANSIENT.includes(r.error)) {
+      await Promise.all(group.map((w) => this._sendGroup([w])));
+      return;
+    }
+    const by = new Map((results ?? []).map((x) => [x?.id, x]));
+    for (const w of group) w.resolve(by.get(w.entry.id) ?? { id: w.entry.id, error: results ? 'server' : (r.error ?? 'server') });
   }
 }
 

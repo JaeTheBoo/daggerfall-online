@@ -33,6 +33,13 @@ export const LINE_TICK_MS = 1_000;
 export const VAULT_LINES = 16;
 /** The most characters of a save one frame carries: a longer save goes in parts. */
 export const HOME_PART_CHARS = 256 * 1024;
+/**
+ * The longest frame a socket carries: a part and its head. A save is JSON text, so a character of a part is at most two
+ * in its frame (a quote, a backslash), but a part's cut may split a pair of surrogates, and a lone one is six.
+ */
+export const HOME_FRAME_MAX = 2 * HOME_PART_CHARS + 4096;
+/** How long a checkout waits for another home of the player to commit and let its character go, before it takes its own. */
+export const HOME_LETGO_MS = 10_000;
 
 /** The vault line that commits character `id`. @param {string} id */
 export const lineOf = (id) => parseInt(id.slice(1, 9), 16) % VAULT_LINES;
@@ -63,35 +70,39 @@ export function framesOf(head, text) {
 
 /**
  * A save's parts as they come, put back together. `take(frame)` answers the whole text once its last part is in, and
- * null before; a part out of order starts again. `max` bounds the text.
+ * null before. After a null, `why` says whether the stream was refused: 'parts' for a part out of order or of another
+ * count, 'too-large' past `max` characters, null while it waits for more. A refused stream starts again at part 0.
  * @param {number} max
  */
 export function partsReader(max) {
   /** @type {string[]} */
   let parts = [];
   let size = 0;
-  return {
-    /** @param {{ i?: unknown, of?: unknown, d?: unknown }} f */
+  let count = 0;
+  const reader = {
+    /** @type {null | 'parts' | 'too-large'} */
+    why: null,
+    /** @param {{ i?: unknown, of?: unknown, d?: unknown }} f @returns {string | null} */
     take(f) {
+      const refuse = (/** @type {'parts' | 'too-large'} */ why) => {
+        parts = [];
+        size = 0;
+        reader.why = why;
+        return null;
+      };
+      reader.why = null;
       const { i, of, d } = f;
-      if (!Number.isSafeInteger(i) || !Number.isSafeInteger(of) || typeof d !== 'string') return null;
+      if (!Number.isSafeInteger(i) || !Number.isSafeInteger(of) || typeof d !== 'string') return refuse('parts');
       const n = /** @type {number} */ (i);
       const all = /** @type {number} */ (of);
       if (n === 0) {
         parts = [];
         size = 0;
+        count = all;
       }
-      if (n !== parts.length || all < 1 || n >= all) {
-        parts = [];
-        size = 0;
-        return null;
-      }
+      if (n !== parts.length || all < 1 || n >= all || all !== count) return refuse('parts');
       size += d.length;
-      if (size > max) {
-        parts = [];
-        size = 0;
-        return null;
-      }
+      if (size > max) return refuse('too-large');
       parts.push(d);
       if (parts.length < all) return null;
       const text = parts.join('');
@@ -100,6 +111,7 @@ export function partsReader(max) {
       return text;
     },
   };
+  return reader;
 }
 
 /** FNV-1a over a string, as 8 hex digits. @param {string} s */
