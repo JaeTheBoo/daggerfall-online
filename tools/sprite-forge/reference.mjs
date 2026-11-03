@@ -4,10 +4,18 @@
 // 3 boot teal, 4 cloth green; `rgb` holds each texel's colour as six hex digits. All of it is game data: it never
 // enters the repo.
 //   ARENA2_PATH=... node tools/sprite-forge/reference.mjs 488 /tmp/forge-ref-488.json
+// A first-person weapon archive (`WEAPON04.CIF`) is read the same way for fpfit.py and fpcolour.py. Its texels are 0
+// clear, 5 metal (the palette band the metal dye swaps) or 1 other.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { TextureFile, texName } from '../../src/formats/textureFile.js';
+import { CifRciFile } from '../../src/formats/cifRciFile.js';
 import { DFPalette } from '../../src/formats/dfPalette.js';
+
+/** The palette band a weapon's metal is drawn in: the band ChangeDye swaps for a metal (characters/dyes.js). */
+const METAL_BAND = [0x70, 0x7f];
+/** A first-person texel's class from its palette index. */
+const cifClass = (v) => (!v ? 0 : v >= METAL_BAND[0] && v <= METAL_BAND[1] ? 5 : 1);
 
 /** A texel's class from its colour. */
 export function colourClass(r, g, b) {
@@ -29,9 +37,10 @@ if (resolve(out).startsWith(resolve(import.meta.dirname, '../..'))) {
 }
 const pal = new DFPalette();
 pal.load(new Uint8Array(readFileSync(join(arena2, 'ART_PAL.COL'))));
-const tf = new TextureFile();
-const name = texName(Number(archive));
-tf.load(new Uint8Array(readFileSync(join(arena2, name))), name);
+const cif = /\.CIF$/i.test(archive);
+const name = cif ? archive.toUpperCase() : texName(Number(archive));
+const tf = cif ? new CifRciFile() : new TextureFile();
+tf.load(new Uint8Array(readFileSync(join(arena2, name))), name, pal);
 const records = [];
 for (let r = 0; r < tf.recordCount; r++) {
   const frames = [];
@@ -40,11 +49,12 @@ for (let r = 0; r < tf.recordCount; r++) {
   for (let f = 0; f < tf.getFrameCount(r); f++) {
     const bm = tf.getDFBitmap(r, f);
     // index 0 is a sprite's clear texel
-    frames.push(Array.from(bm.data, (v) => (v ? colourClass(pal.getRed(v), pal.getGreen(v), pal.getBlue(v)) : 0)).join(''));
+    const cls = cif ? cifClass : (v) => (v ? colourClass(pal.getRed(v), pal.getGreen(v), pal.getBlue(v)) : 0);
+    frames.push(Array.from(bm.data, cls).join(''));
     rgb.push(Array.from(bm.data, hex).join(''));
   }
   const { width, height } = tf.getSize(r);
   records.push({ canvas: [width, height], frames, rgb });
 }
-writeFileSync(out, JSON.stringify({ archive: Number(archive), records }));
+writeFileSync(out, JSON.stringify({ archive: cif ? name : Number(archive), records }));
 console.log(`${name}: ${records.length} records -> ${out}`);

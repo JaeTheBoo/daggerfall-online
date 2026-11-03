@@ -1,0 +1,11 @@
+{
+ "focal": 301.0633,
+ "aspect": 1.0,
+ "blade_len": 1.0,
+ "blade_w": 0.0599,
+ "blade_t": 0.3195,
+ "narrow": 0.8016,
+ "tip": 0.308,
+ "tip_k": 1.5558,
+ "curve": 0.0
+}
