@@ -143,17 +143,17 @@ export default [
     rules: { 'no-undef': 'error', 'no-unused-vars': ['error', { argsIgnorePattern: '^_', caughtErrors: 'none' }], 'no-dupe-keys': 'error', 'no-dupe-class-members': 'error', 'no-sequences': ['error', { allowInParentheses: false }] },
   },
   {
-    // The relay's processes on our own boxes: the Worker entry workerd runs (.js) and the Node tools that build,
-    // start and lay out those processes (.mjs).
-    files: ['infra/relay/**/*.{js,mjs}'],
+    // The relay's and the account service's processes on our own boxes: the Worker entries workerd runs (.js)
+    // and the Node tools that build, start and lay out those processes (.mjs).
+    files: ['infra/**/*.{js,mjs}'],
     languageOptions: {
       ecmaVersion: 'latest', sourceType: 'module',
-      globals: { console: 'readonly', URL: 'readonly', Request: 'readonly', Response: 'readonly', Headers: 'readonly', setTimeout: 'readonly', clearTimeout: 'readonly' },
+      globals: { console: 'readonly', URL: 'readonly', Request: 'readonly', Response: 'readonly', Headers: 'readonly', fetch: 'readonly', AbortSignal: 'readonly', TextDecoder: 'readonly', performance: 'readonly', setTimeout: 'readonly', clearTimeout: 'readonly' },
     },
     rules: { 'no-undef': 'error', 'no-unused-vars': ['error', { argsIgnorePattern: '^_', caughtErrors: 'none' }], 'no-dupe-keys': 'error', 'no-dupe-class-members': 'error', 'no-sequences': ['error', { allowInParentheses: false }] },
   },
   {
-    files: ['infra/relay/**/*.mjs'],
+    files: ['infra/**/*.mjs'],
     languageOptions: { globals: { process: 'readonly', Buffer: 'readonly' } },
   },
   {
