@@ -1,11 +1,12 @@
 // The room workers: every room lives on the one worker its key hashes to, so every seat of a room
 // meets on the same thread, and each worker's rooms tick on a core of their own. The main thread
 // keeps the sockets: it reads a seat's hello and nothing after, passing each frame on to the seat's
-// worker as it came. Both ways go batched, one message a turn of each thread's loop.
+// worker as it came. Both ways go batched: FORWARD_MS of frames to a worker, and a worker's whole
+// turn of its loop, a tick's frames, back.
 import { Worker } from 'node:worker_threads';
 import { availableParallelism } from 'node:os';
 import { monitorEventLoopDelay } from 'node:perf_hooks';
-import { setImmediate, setInterval, clearInterval } from 'node:timers';
+import { setInterval, clearInterval } from 'node:timers';
 import { REPORT_MS } from './tick.js';
 
 /** The kinds of a main-to-worker entry: a seat's join, one of its frames, and its leave. */
@@ -20,6 +21,12 @@ export const CLOSE_WORKER_LOST = 1012;
 export const RESPAWN_STEADY_MS = 10_000;
 export const RESPAWN_MS = 500;
 export const RESPAWN_MAX_MS = 30_000;
+/**
+ * How long frames gather before they go to their workers. Posted every turn of the loop, a busy
+ * main thread spends a third of its time posting messages of a frame or two; a few ms is nothing
+ * to a 50 ms tick.
+ */
+export const FORWARD_MS = 4;
 
 const WORKER = new URL('./roomWorker.js', import.meta.url);
 const DELAY_RESOLUTION_MS = 10;
@@ -60,7 +67,7 @@ export function createRoomPool({ count, setup = {}, log = console.log, reportMs 
     slot.queue.push(kind, id, payload);
     if (flushing) return;
     flushing = true;
-    setImmediate(flush);
+    setTimeout(flush, FORWARD_MS);
   };
 
   const answer = ({ q, logs }) => {
