@@ -525,7 +525,9 @@ export async function standServices(o, state) {
     relayPort = o.port + 1;
   const procs = o['relay-procs'] ?? 0;
   const relayPorts = procs > 0 ? Array.from({ length: procs }, (_, n) => relayPort + n) : [relayPort];
-  for (const port of [accountPort, ...relayPorts]) {
+  // each process's door to the others, right after the public ports
+  const doorPorts = relayPorts.slice(0, procs).map((p) => p + procs);
+  for (const port of [accountPort, ...relayPorts, ...doorPorts]) {
     if (await portHeld(port))
       throw new Error(
         `something already holds 127.0.0.1:${port} - stop it (an orphaned workerd: \`ps aux | grep workerd\`), or pass --port`,
@@ -615,7 +617,7 @@ export async function standServices(o, state) {
       out: join(state, 'relay-run'),
       env: { IDENTITY_PUBLIC_KEY: pub, GATE_SIGNING_KEY: gatePriv },
       publicPort: relayPort,
-      doorPort: relayPort + 1000,
+      doorPort: relayPort + procs,
       accounts: `127.0.0.1:${accountPort}`,
       toml: join(ROOT, 'server/wrangler.toml'),
     });
