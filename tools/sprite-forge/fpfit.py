@@ -30,6 +30,11 @@ WEIGHTS = {'sil': 0.6, 5: 0.3, 6: 0.2, 7: 0.2, 1: 0.05, 'light': 0.25}
 STEPS = np.array([6.0, 6.0, 0.04, 3.0, 3.0, 15.0])   # base u, v (px), depth (m), far end u, v (px), roll (degrees)
 BEND_STEP = 8.0   # a jointed part's bend (degrees): a kick's ankle flexes through the swing
 BEND_MAX, BEND_PULL = 45.0, 0.01   # past this a bend costs the fit this much a degree
+# A frame's priors (Frame.priors): its neighbours in the swing, so a swing moves as one motion and no frame turns off
+# on its own where its outline reads two ways, and its key (<spec>-keys.json), typed by hand where even that is not
+# enough. Each costs its pull a squared unit off it, a unit being a pose's natural step between frames (PRIOR_UNIT).
+PRIOR_UNIT = np.array([40.0, 40.0, 0.15, 30.0, 30.0, 45.0, 25.0])
+SMOOTH_PULL, KEY_PULL, PRIOR_CAP = 0.004, 0.02, 25.0
 SHORT_PULL = 2.0   # score lost a metre the far end falls short of its screen point
 # the hand holding the weapon is never on the screen and never over the eye: its root lies past the screen's left,
 # right or foot, below its middle. Score lost a pixel the root stands inside that, and a metre its depth leaves an
@@ -52,7 +57,7 @@ BOUNDS = {'focal': (120.0, 900.0), 'blade_w': (0.01, 0.2), 'blade_t': (0.05, 0.8
 
 def pose_of(x):
     p = {'base': [float(x[0]), float(x[1])], 'depth': float(x[2]), 'tip': [float(x[3]), float(x[4])],
-         'roll': float(x[5])}
+         'roll': float((x[5] + 180.0) % 360.0 - 180.0)}
     if len(x) > 6:
         p['bend'] = float(x[6])
     return p
@@ -216,7 +221,15 @@ def evaluate(wpn, fr, x):
     margin = wpn.S['focal'] * fpmodel.root_radius(wpn.weapon, wpn.S, fr.part) / pose['depth']
     bend = max(0.0, abs(pose.get('bend', 0.0)) - BEND_MAX)
     return (score(img, fr, light, mat, wpn.names) - SHORT_PULL * short
-            - ROOT_PULL * off_screen(*pose['base'], margin) - REACH_PULL * reach - BEND_PULL * bend)
+            - ROOT_PULL * off_screen(*pose['base'], margin) - REACH_PULL * reach - BEND_PULL * bend
+            - sum(w * prior_distance(x, p) for p, w in getattr(fr, 'priors', ())))
+
+
+def prior_distance(x, p):
+    """How far vector `x` is from pose `p`, in squared PRIOR_UNITs (the roll the short way round), capped."""
+    d = x - vector_of(p, len(x))
+    d[5] = (d[5] + 180.0) % 360.0 - 180.0
+    return min(float(((d / PRIOR_UNIT[:len(x)]) ** 2).sum()), PRIOR_CAP)
 
 
 def outline(fr):
@@ -331,6 +344,10 @@ def _fit_one(key):
     rng = np.random.default_rng(11 + 7 * r + f)
     init = fpforge.FIT.get(f'{r}:{f}')
     near = [fpforge.FIT[k] for k in (f'{r}:{f - 1}', f'{r}:{f + 1}') if k in fpforge.FIT]
+    hand = fpforge.KEYS.get(f'{r}:{f}')   # the frame's key, typed by hand
+    fr.priors = [(p, SMOOTH_PULL) for p in near] + ([(hand, KEY_PULL)] if hand else [])
+    if hand:
+        near = near + [hand]
     pose, first, best = fit_frame(wpn, fr, iters, restarts, rng, init, seed(fr, wpn.S, wpn.weapon), near)
     return key, pose, first, best
 

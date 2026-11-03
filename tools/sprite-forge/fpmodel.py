@@ -235,15 +235,29 @@ def _fist(S):
 
 def _foot_blobs():
     """The boot's ankle and foot, in the foot's own frame: the ankle at the origin, the toe along +Z, the instep +Y, the
-    width X. A slouched boot: the ankle round and wide, a short foot with a round toe."""
+    width X. A slouched boot's: the ankle round and wide, the foot a wedge from a broad heel to a narrow toe."""
     from body import blob
     return [
-        blob((0.0, 0.0, 0.0), (0.074, 0.066, 0.07)),         # the ankle, the shaft's foot
-        blob((0.0, -0.024, -0.04), (0.058, 0.056, 0.05)),    # the heel
-        blob((0.0, -0.006, 0.07), (0.064, 0.056, 0.08)),     # the instep
-        blob((0.0, -0.022, 0.15), (0.06, 0.044, 0.065)),     # the ball of the foot
-        blob((0.0, -0.026, 0.205), (0.05, 0.036, 0.045)),    # the toe
+        blob((0.0, 0.0, 0.0), (0.07, 0.064, 0.066)),         # the ankle, the shaft's foot
+        blob((0.0, -0.026, -0.042), (0.056, 0.05, 0.048)),   # the heel
+        blob((0.0, -0.012, 0.06), (0.062, 0.05, 0.075)),     # the instep
+        blob((0.0, -0.026, 0.14), (0.062, 0.04, 0.07)),      # the ball of the foot
+        blob((0.0, -0.03, 0.205), (0.05, 0.03, 0.05)),       # the toe
     ]
+
+
+SOLE = -0.034   # the sole's plane in the foot's frame: below it the blobs are pressed flat
+
+
+def _foot_form(v):
+    """The blended foot made a boot's: its sole pressed flat, its toe a little narrowed, thinned and turned up."""
+    v = v.copy()
+    low = v[:, 1] < SOLE
+    v[low, 1] = SOLE + (v[low, 1] - SOLE) * 0.25
+    t = np.clip((v[:, 2] - 0.11) / 0.14, 0.0, 1.0) ** 1.5
+    v[:, 0] *= 1.0 - 0.22 * t   # a round, blunt toe, not a point
+    v[:, 1] = SOLE + (v[:, 1] - SOLE) * (1.0 - 0.3 * t) + 0.015 * t
+    return v
 
 
 _SLEEVE = [(k, m, p, a) for k, m, p, a in zip(np.random.default_rng(14).uniform(18, 70, 6),
@@ -280,8 +294,6 @@ def _boot(S):
     cz = np.array([0.1, 0.108, 0.125, 0.15, 0.172, 0.18])
     ca = np.array([0.071, 0.088, 0.094, 0.093, 0.088, 0.078]) * r
     cv, ct = _axis_loft(cz, ca, ca * 0.93, n=36)
-    z = np.linspace(0.17, SHIN, 30)
-    near = np.clip((z - 0.22) / (SHIN - 0.22), 0.0, 1.0)
     z = np.linspace(0.17, SHIN, 60)
     near = np.clip((z - 0.22) / (SHIN - 0.22), 0.0, 1.0)
     bv, bt = _axis_loft(z, (0.086 - 0.012 * near) * r, (0.078 - 0.01 * near) * r, n=48,
@@ -292,6 +304,7 @@ def _boot(S):
     up /= np.linalg.norm(up)
     side = np.cross(up, f)
     fv, ft = _blob_mesh('foot', _foot_blobs, 0.003)
+    fv = _foot_form(fv)
     k = S['foot']
     ankle = np.array([0.0, 0.0, SHIN])
     fv = ankle + np.outer(fv[:, 0] * r, side) + np.outer(fv[:, 1] * r, up) + np.outer(fv[:, 2] * k, f)
@@ -407,8 +420,8 @@ def palette():
                                              rough=0.95, metal=0.0)),
         'glove': _leather('glove', (0.28, 0.19, 0.07), (0.35, 0.24, 0.1), scale=40.0, rough=0.38, crease=0.72,
                           period=0.04, width=0.1, bump=0.25, ridge_lift=0.05),
-        'boot': _leather('boot', (0.17, 0.05, 0.025), (0.32, 0.14, 0.06), scale=45.0, rough=0.5, crease=0.35,
-                         period=0.035, width=0.18, bump=0.7, ridge_lift=0.1),
+        'boot': _leather('boot', (0.17, 0.05, 0.025), (0.32, 0.14, 0.06), scale=45.0, rough=0.5, crease=0.2,
+                         period=0.03, width=0.2, bump=0.9, ridge_lift=0.16, patches=0.06),
         'legging': _laced('legging', (0.5, 0.4, 0.22), (0.08, 0.055, 0.03)),
     }
 

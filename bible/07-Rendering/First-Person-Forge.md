@@ -59,6 +59,11 @@ the first-person view.
   the root. An outline that runs off its canvas is also seeded with the root past that edge. Each frame starts from its
   neighbours' poses as well, since a swing is one motion, and from its own turned a quarter, a half and three quarters
   about its axis. Seeds read the outline's largest piece: a stray texel is no weapon.
+- **Continuity and keys.** A swing is one motion, so each frame is pulled toward its neighbours' poses, the roll the
+  short way round (`fpfit.py` `prior_distance`). Where even that leaves a frame's outline reading two ways (the fists'
+  idle: a fist near the eye, or a gauntlet with the fist far off; a kick's last frame: the foot's top, or its sole), a
+  key typed by hand pulls it to the reading Daggerfall's frame shows (`<spec>-keys.json`). A key is found by settling the frame from many starts and choosing the
+  one whose render looks like Daggerfall's frame.
 - **Canvases.** Past a canvas edge the outline runs into, Daggerfall's canvas cut the weapon off, so the weapon may go
   on there. Anywhere else, what the weapon draws on the screen past the canvas counts against the fit.
 - **Mirrors.** Daggerfall's right-hand strikes are its left-hand ones flipped: WEAPON04's records 4 and 5 are 3 and 2.
@@ -126,7 +131,8 @@ DFU has no art of its own between the mods' frames and the classic ones.
 ## Code and tests
 
 - `tools/sprite-forge/` - `fpforge.py`, `fpfit.py`, `fpcolour.py`, `fpmodel.py`, `fpstage.py`, and the tables beside
-  `specs/WEAPON04.json` and `specs/WEAPON10.json`; `reference.mjs` reads a CIF archive too
+  `specs/WEAPON04.json` and `specs/WEAPON10.json` (WEAPON10's keys among them); `reference.mjs` reads a CIF archive
+  too
 - `public/art/studio/forge/WEAPON04/`, `public/art/studio/forge/WEAPON10/` - the frames
 - `src/combat/forgeFrames.js` - the snap and the ask; `src/combat/fpsWeapon.js` `loadFpsWeaponArt`;
   `src/systems/studioArt/studioArt.js` `forgeCifFile`, `forgeWeaponPicture`; `scripts/studioArtIndex.mjs` (the listing)
@@ -139,10 +145,11 @@ DFU has no art of its own between the mods' frames and the classic ones.
 
 - WEAPON04.CIF and WEAPON10.CIF are forged. The staff, dagger, mace, flail, warhammer, battleaxe, bow and claws
   (WEAPON01, 02, 05 to 09 and 11) need weapons and specs of their own.
-- The outlines overlap Daggerfall's by 0.969 a frame for the long blade and 0.915 for the fists. Each frame's
+- The outlines overlap Daggerfall's by 0.969 a frame for the long blade and 0.920 for the fists. Each frame's
   brightness is off by 19 of 255 a texel where both draw, for both. The lowest are the blade's strike up (0.87 at its
-  last frame) and the kicks' strike up and the punches' strike down-right (0.85 and 0.86 at a frame).
-- The fists' light ranks with Daggerfall's at 0.48, the blade's at 0.87: Daggerfall's leather carries more of its own
+  last frame), the punches' strike down-right (0.86 at its last frame) and the kicks' strike left and strike up (0.87
+  at a frame).
+- The fists' light ranks with Daggerfall's at 0.47, the blade's at 0.87: Daggerfall's leather carries more of its own
   shading than any lamp gives.
 - The blade's fuller shows in fewer frames than Daggerfall's does.
 - The enchanted files (WEAPO1xx.CIF) are not forged.

@@ -227,6 +227,20 @@ test('FP8: the poses - one a fitted frame, the hand off the screen and below its
   }
 });
 
+test('FP8b: a key, typed by hand, names a fitted frame and is a pose of its kind', () => {
+  for (const spec of specs) {
+    let keys;
+    try { keys = table(spec, 'keys'); } catch { continue; }
+    const fit = table(spec, 'fit');
+    for (const [key, p] of Object.entries(keys)) {
+      const at = `${spec.archive} key ${key}`;
+      assert.ok(key in fit, `${at} names no fitted frame`);
+      assert.deepEqual(Object.keys(p).filter((k) => k !== 'bend').sort(), ['base', 'depth', 'roll', 'tip'], at);
+      for (const n of [...p.base, ...p.tip, p.depth, p.roll]) assert.ok(Number.isFinite(n), at);
+    }
+  }
+});
+
 test('FP9: the shape, the lamp and the grade - finite, in bounds, each grade curve rising within 0-255', () => {
   for (const spec of specs) {
     const S = table(spec, 'shape');

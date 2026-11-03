@@ -29,7 +29,10 @@ def pairs_with(name, ref):
     """Where a material is read against the reference: a metal on the band's texels, any other material on every drawn
     texel off the band (its shadows are drawn in darker ramps than its own)."""
     return ref == 5 if CLASSES.get(name) == 5 else (ref > 0) & (ref != 5)
+
+
 FIT = {}     # '<record>:<frame>' -> the frame's pose (fpstage.pose_matrix's)
+KEYS = {}    # '<record>:<frame>' -> a pose typed by hand that the fit is pulled toward (fpfit.py: a frame's priors)
 # material -> its grade (fpcolour.py): {'lum': [brightness at its shares, the reference's]} for a material drawn grey,
 # {'rgb': [[a channel at its shares, the reference's], ...]} for any other
 GRADE = {}
@@ -43,6 +46,9 @@ def load(spec_path):
     FIT.clear()
     if os.path.exists(base + '-fit.json'):
         FIT.update(json.load(open(base + '-fit.json')))
+    KEYS.clear()
+    if os.path.exists(base + '-keys.json'):
+        KEYS.update(json.load(open(base + '-keys.json')))
     GRADE.clear()
     if os.path.exists(base + '-grade.json'):
         GRADE.update(json.load(open(base + '-grade.json')))
