@@ -24,6 +24,9 @@ export const HOME_ANSWER_MS = 15_000;
  *  keeps the character 30 s for a reconnect, so the first tries fall inside that wait. */
 export const HOME_AGAIN_MS = 1_000;
 export const HOME_AGAIN_MAX_MS = 15_000;
+/** The WebSocket's own close for "try again later": the home's lease lent, the character leaving, a checkout that met
+ *  another join. */
+const CLOSE_TRY_AGAIN = 1013;
 /** The field a checkpoint's save carries last: `<page mark>.<count>`, the page that sent it and which of its saves.
  *  The home hands the save back as it holds it, so a later hello reads whose save the home holds. */
 export const HOME_STAMP_FIELD = 'realmCk';
@@ -36,13 +39,13 @@ export function homeWord(why) {
   const w = typeof why === 'string' && why ? why : 'server';
   if (w === 'stale' || w === 'replaced' || w === 'elsewhere') return 'lease';
   if (w === 'moved') return 'seq';
-  if (w === 'try-again' || w === 'maintenance' || w === 'overloaded' || w === 'busy' || w === 'no-storage') return 'offline';
+  if (w === 'try-again' || w === 'maintenance' || w === 'overloaded' || w === 'busy' || w === 'no-storage' || w === 'leaving') return 'offline';
   return w;
 }
 /** The words that end a session for good: the character is not this page's to play any more. */
 const FATAL = Object.freeze([...REALM_LOST, 'dead', 'banned', 'frozen', 'seq', 'no-data', 'token']);
 /** A `no` with no count that is not a commit's refusal: a frame's, a hello's, or the word before a close. */
-const NOT_STUCK = Object.freeze(['hello', 'frame', 'held', 'token', 'replaced', 'left', 'moved', 'lent', 'lend', ...VAULT_FENCED, ...VAULT_TRANSIENT]);
+const NOT_STUCK = Object.freeze(['hello', 'frame', 'held', 'token', 'replaced', 'left', 'moved', 'lent', 'lend', 'leaving', ...VAULT_FENCED, ...VAULT_TRANSIENT]);
 
 /** A fresh mark for this page's checkpoints: 16 hex digits. */
 export function newMark(rand = () => Math.random()) {
@@ -83,15 +86,15 @@ export const mintHomeToken = (io, id) => call(io, '/v1/auth/token', { character:
 
 /**
  * A token the home takes, minted fresh: the character in play (`rc` 1, `ci` its id), or, while no lease stands, the
- * home's own claim (`hc` its id). The world refuses an `hc` token at its door, so the account plays one character
- * still. Answers `{ ok, tok }` or `{ ok: false, error }`: 'token' for a token that names neither.
+ * character at rest (`rc` 0, `ri` its id). The world refuses a token at rest at its door, so the account plays one
+ * character still. Answers `{ ok, tok }` or `{ ok: false, error }`: 'token' for a token that names neither.
  * @param {any} io @param {string} id @param {{ mint?: (io: any, id: string) => Promise<any> }} [o]
  */
 export async function homeToken(io, id, { mint = mintHomeToken } = {}) {
   const r = await mint(io, id);
   if (!r?.ok) return { ok: false, error: r?.error ?? 'server' };
   const c = claimsOf(r.data?.token);
-  return (c?.rc === 1 && c.ci === id) || c?.hc === id ? { ok: true, tok: r.data.token } : { ok: false, error: 'token' };
+  return (c?.rc === 1 && c.ci === id) || (c?.rc === 0 && c.ri === id) ? { ok: true, tok: r.data.token } : { ok: false, error: 'token' };
 }
 
 const defaultLater = (/** @type {() => void} */ fn, /** @type {number} */ ms) => { const t = setTimeout(fn, ms); return () => clearTimeout(t); };
@@ -104,8 +107,8 @@ const frameOf = (/** @type {unknown} */ data) => {
 
 /**
  * One socket to the home, said hello on with `tok`. Answers once the home hands its save over: `{ ok, link, seq,
- * summary, text }`, or `{ ok: false, error }`. Frames after that wait in the link until `link.listen(onFrame,
- * onClose)`.
+ * summary, text }`, or `{ ok: false, error }`, with `again` when the home said to try again later. Frames after that
+ * wait in the link until `link.listen(onFrame, onClose)`.
  * @param {{ url: string, tok: string, WS: any, later?: (fn: () => void, ms: number) => (() => void), waitMs?: number }} at
  * @returns {Promise<any>}
  */
@@ -157,7 +160,7 @@ export function helloHome({ url, tok, WS, later = defaultLater, waitMs = HOME_AN
       const code = Number(e?.code ?? 1006);
       if (typeof e?.reason === 'string' && e.reason && why == null) why = e.reason;
       closedAs = { code, why };
-      if (!done) finish({ ok: false, error: code === HOME_CLOSE.replaced ? 'lease' : code === HOME_CLOSE.refused || code === HOME_CLOSE.lost ? homeWord(why) : 'offline' });
+      if (!done) finish({ ok: false, error: code === HOME_CLOSE.replaced ? 'lease' : code === HOME_CLOSE.refused || code === HOME_CLOSE.lost ? homeWord(why) : 'offline', ...(code === CLOSE_TRY_AGAIN ? { again: why ?? 'again' } : {}) });
       else ears?.onClose(code, why);
     };
   });
@@ -206,7 +209,14 @@ export async function openHomeBoot({ io, id, relay, WS = globalThis.WebSocket, l
     return { ok: false, error: t.error };
   }
   const url = `${relay}${CHAR_HOME_PREFIX}${id}`;
-  const h = await helloHome({ url, tok: t.tok, WS, later });
+  let h = await helloHome({ url, tok: t.tok, WS, later });
+  // a home that cannot take the hello yet is asked again a few times, each with a token of its own
+  for (let wait = HOME_AGAIN_MS; !h.ok && h.again && wait <= HOME_AGAIN_MAX_MS; wait *= 2) {
+    await new Promise((r) => { later(() => r(null), wait); });
+    const again = await token();
+    if (!again.ok) return { ok: false, error: again.error };
+    h = await helloHome({ url, tok: again.tok, WS, later });
+  }
   if (!h.ok) return { ok: false, error: h.error };
   if (!h.text) { h.link.close(1000, 'no-data'); return { ok: false, error: 'no-data' }; }
   claimUnsent(io.storage, id, mark);
@@ -398,7 +408,8 @@ export function createHomeSession({
     else if (f.t === 'back') lastBack = f;
     else if (f.t === 'lent' && dropped.has(f.n)) {
       dropped.delete(f.n);
-      link?.send({ t: 'acted', n: f.n, seq: f.seq });
+      // after a `bye` the page says nothing more on this socket, and the home takes the lend back in its own time
+      if (lost !== 'left') link?.send({ t: 'acted', n: f.n, seq: f.seq });
     } else if (f.t === 'no' && f.n == null && typeof f.why === 'string' && !NOT_STUCK.includes(f.why)) {
       stuck = f.why;
       markMissed();
@@ -515,13 +526,14 @@ export function createHomeSession({
           answer(job, last);
           break;
         }
-        if (r?.t === 'no' && r.why !== 'parts') {
+        if (r?.t === 'no' && r.why !== 'parts' && r.why !== 'leaving') {
           lose(homeWord(r.why));
           last = { ok: false, error: lost };
           answer(job, last);
           break;
         }
-        // no answer, or its parts lost twice: it waits on the device, and the next checkpoint carries it
+        // no answer, its parts lost twice, or a home letting the character go: it waits on the device, and the next
+        // checkpoint carries it
         if (!pending) pending = { ...job, waiters: [] };
         last = { ok: false, error: 'offline' };
         answer(job, last);
@@ -535,9 +547,19 @@ export function createHomeSession({
     return last;
   }
 
+  /** @type {Promise<any> | null} the act under a lent lease, until the home has the lease back: a leave waits for it */
+  let acting = null;
+  /** The home's lease for one act (lendOnce), watched while it is out. @param {any} run */
+  function lend(run) {
+    const p = lendOnce(run);
+    acting = p;
+    const clear = () => { if (acting === p) acting = null; };
+    p.then(clear, clear);
+    return p;
+  }
   /** The home's lease for one act. `run(at)` answers `{ r, seq }`: the act's answer and the sequence it left the
    *  record at. Given back however the act went; the home's `back` sets the session's sequence. */
-  async function lend(/** @type {(at: { io: any, id: string, lease: string, seq: number }) => Promise<{ r: any, seq: number }>} */ run) {
+  async function lendOnce(/** @type {(at: { io: any, id: string, lease: string, seq: number }) => Promise<{ r: any, seq: number }>} */ run) {
     if (!link) return { ok: false, error: 'offline', why: 'offline' };
     const n = ++lendN;
     link.send({ t: 'lend', n });
@@ -555,7 +577,7 @@ export function createHomeSession({
       out = await run({ io, id, lease: got.lease, seq: got.seq });
     } finally {
       giving = { n, seq: Number.isSafeInteger(out.seq) ? out.seq : got.seq };
-      link?.send({ t: 'acted', ...giving });
+      if (lost !== 'left') link?.send({ t: 'acted', ...giving });
       // a `back` before `acted`, or `no` for it: the lend ran out and the home took the lease back itself
       const took = (/** @type {any} */ f) => (f.t === 'back' && f.n === n) || (f.t === 'no' && f.n === n && f.why === 'lend') || f.t === 'lost';
       const back = lastBack?.n === n ? lastBack : await waitFor(took, HOME_LEND_MS + HOME_ANSWER_MS);
@@ -715,12 +737,15 @@ export function createHomeSession({
       }
     },
     saveAsItGoes(/** @type {() => void} */ fn) { pageSave = fn; },
-    /** The session's end: what waits is sent first (unless the page is going), the device keeps what the home never
-     *  answered, and the home is told `bye`, so it commits and gives the lease back. */
+    /** The session's end: an act under way and what waits go first (unless the page is going), the device keeps what
+     *  the home never answered, and the home is told `bye`, so it commits and gives the lease back. The home takes
+     *  nothing after a `bye` but a new hello. */
     async leave({ keepalive = false } = {}) {
       if (lost) return { ok: false, error: lost };
       if (keepalive) { try { pageSave?.(); } catch (e) { console.warn('[realm] the page\'s last checkpoint failed', e); } }
       if (!keepalive) {
+        while (acting) await acting.catch(() => null);
+        if (lost) return { ok: false, error: lost };
         if (running) await running;
         if (pending && !lost) { running = drain(); await running; }
       }

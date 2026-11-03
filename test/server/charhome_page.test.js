@@ -11,7 +11,7 @@ import { HOME_CLOSE, HOME_FLUSH_SOON_MS, HOME_LINGER_MS, HOME_LEND_MS, CHAR_HOME
 import { openHomeBoot, mintHomeToken, claimsOf, stampIn, HOME_AGAIN_MS } from '../../src/systems/realmHome.js';
 import { readUnsent } from '../../src/systems/realmSaves.js';
 import { standService } from '../accountDb.mjs';
-import { freshSave, realmJoinAt, recordOf } from '../realmSeat.mjs';
+import { freshSave, realmJoinAt, recordOf, seatRealm } from '../realmSeat.mjs';
 
 const { subtle } = globalThis.crypto;
 const KEY = 'vault-key-for-the-page-pins';
@@ -103,6 +103,8 @@ async function stood() {
   const pub = Buffer.from(new Uint8Array(await subtle.exportKey('raw', S.identityPublic))).toString('base64url');
   S.env.IDENTITY_PUBLIC_KEY = pub;
   const lines = new Map();
+  /** The homes the relay holds, by realm id: one asks another to let go through CHARACTERS, as on the relay. */
+  const homes = new Map();
   /** @type {any} */
   const env = {
     CHAR_HOME: 'on',
@@ -116,6 +118,10 @@ async function stood() {
         const line = lines.get(n);
         return { fetch: (/** @type {string} */ url, /** @type {any} */ init) => line.fetch(new Request(url, init)) };
       },
+    },
+    CHARACTERS: {
+      idFromName: (/** @type {string} */ n) => n,
+      get: (/** @type {string} */ n) => ({ fetch: (/** @type {any} */ req, /** @type {any} */ init) => homes.get(n).fetch(new Request(req, init)) }),
     },
   };
   const sendLines = async () => {
@@ -139,6 +145,7 @@ async function stood() {
   const homeFor = (/** @type {string} */ id) => {
     const state = fakeState();
     const home = new Character(state, env);
+    homes.set(id, home);
     /** @type {any[]} */
     const opened = [];
     class PageSocket {
@@ -204,26 +211,26 @@ async function stood() {
     return { ...who, io, storage };
   };
   /** The page booted through the character's home, and its session. */
-  const boot = async (/** @type {any} */ p, at = homeFor(p.character)) => {
+  const boot = async (/** @type {any} */ p, at = homeFor(p.character), /** @type {any} */ minted = null) => {
     const clk = clock();
     /** @type {string[]} */
     const lost = [];
     // a token's claims differ only by their second, and the home takes each token once
-    const mint = (/** @type {any} */ io, /** @type {string} */ id) => { skewBy(1000); return mintHomeToken(io, id); };
+    const mint = minted ?? ((/** @type {any} */ io, /** @type {string} */ id) => { skewBy(1000); return mintHomeToken(io, id); });
     const b = await openHomeBoot({ io: p.io, id: p.character, relay: RELAY, WS: at.WS, later: clk.later, mint, mark: '0123456789abcdef' });
     assert.equal(b.ok, true, JSON.stringify(b));
     const s = b.home({ onLost: (/** @type {string} */ w) => lost.push(w), hidden: () => false, watchHidden: () => {}, now: clk.now, rand: () => 0.5 });
     return { ...at, clk, b, s, lost };
   };
-  /** Whether the service signs the home's own claim (`hc`) for a character no lease holds: until it does, a hello
-   *  after the lease went back is refused. */
+  /** Whether the service names a character no lease holds at rest (`ri`): until it does, a hello after the lease
+   *  went back is refused. */
   const signsHome = async (/** @type {any} */ p) => {
     skewBy(1000);
-    return claimsOf((await mintHomeToken(p.io, p.character)).data?.token)?.hc === p.character;
+    return claimsOf((await mintHomeToken(p.io, p.character)).data?.token)?.ri === p.character;
   };
   return { S, env, sendLines, ring, row, homeFor, player, boot, signsHome };
 }
-const NO_HC = "the service signs no home claim (hc) for a character no lease holds";
+const NO_RI = "the service names no character at rest (ri) for a character no lease holds";
 
 test('the page boots through the home, its checkpoint is kept, and the vault takes it with the stamp of the page that sent it', async () => {
   const { S, ring, row, player, boot } = await stood();
@@ -244,7 +251,7 @@ test('the page boots through the home, its checkpoint is kept, and the vault tak
   assert.deepEqual(lost, []);
 });
 
-test("the leave commits and gives the lease back; a rejoin mints the home's claim and plays on through a new checkout", async (t) => {
+test("the leave commits and gives the lease back; a rejoin mints a token for the character at rest and plays on through a new checkout", async (t) => {
   const { ring, row, player, boot, signsHome } = await stood();
   const a = await player('Aldric', freshSave({ name: 'Aldric', goldPieces: 50 }));
   const { home, s, opened } = await boot(a);
@@ -255,7 +262,7 @@ test("the leave commits and gives the lease back; a rejoin mints the home's clai
   assert.deepEqual(await left, { ok: true, data: { released: true } });
   assert.deepEqual([row(a.character).seq, row(a.character).lease], [2, null]);
   assert.equal(home.held, null);
-  if (!(await signsHome(a))) return t.skip(NO_HC);
+  if (!(await signsHome(a))) return t.skip(NO_RI);
   const epoch = row(a.character).lease_epoch;
   const again = await s.rejoin();
   assert.deepEqual(again, { ok: true, seq: 2 });
@@ -303,7 +310,7 @@ test('a socket that drops is said hello on again inside the wait: the same check
   assert.deepEqual(lost, []);
 });
 
-test("past the wait the home lets the character go, and the hello after it checks it out again with the home's claim", async (t) => {
+test("past the wait the home lets the character go, and the hello after it checks it out again with a token for the character at rest", async (t) => {
   const { ring, row, player, boot, signsHome } = await stood();
   const a = await player('Aldric');
   const { home, s, clk, opened, lost } = await boot(a);
@@ -314,7 +321,7 @@ test("past the wait the home lets the character go, and the hello after it check
   await ring(home);
   assert.equal(row(a.character).lease, null, 'committed and given back');
   assert.equal(row(a.character).seq, 2);
-  if (!(await signsHome(a))) return t.skip(NO_HC);
+  if (!(await signsHome(a))) return t.skip(NO_RI);
   await clk.run(HOME_AGAIN_MS);
   await until(() => helloed(opened[1]));
   await ticks();
@@ -383,7 +390,7 @@ test('an act whose page drops while the lease is out: the home takes it back whe
   await ring(home);
   assert.equal(home.held, null, 'taken back, and let go: the wait for the page ran out while the lease was lent');
   assert.deepEqual([row(a.character).seq, row(a.character).lease], [2, null]);
-  if (!(await signsHome(a))) return t.skip(NO_HC);
+  if (!(await signsHome(a))) return t.skip(NO_RI);
   await clk.run(HOME_AGAIN_MS * 2);
   await until(() => opened.length === 3 && helloed(opened[2]));
   await ticks();
@@ -409,4 +416,27 @@ test("a fall held for a Resurrect runs on the lent lease, and the session ends d
   assert.equal(home.held, null, 'the home heard the tombstone and let the character go');
   assert.equal(last().server.closed?.code, HOME_CLOSE.lost);
   assert.deepEqual(lost, [], "the page's own fall is not a loss it is told");
+});
+
+test("the account takes another character: the home commits what waits, the page is told the character is elsewhere, and says no hello again", async () => {
+  const { S, row, player, boot, homeFor } = await stood();
+  const a = await player('Aldric', freshSave({ name: 'Aldric', goldPieces: 50 }));
+  // a token names a realm character in play only while it holds a lease: the second's is minted while it holds its first
+  const second = await seatRealm(S.env, a.secret, 'Aldwin');
+  skewBy(1000);
+  const tok2 = await mintHomeToken(a.io, second.id);
+  await realmJoinAt(S.env, a.secret, a.character);
+  const { home, s, clk, opened, lost } = await boot(a);
+  assert.equal((await s.checkpoint(JSON.stringify(freshSave({ name: 'Aldric', goldPieces: 90 })))).ok, true);
+  const two = await boot({ ...a, character: second.id }, homeFor(second.id), async () => tok2);
+  assert.equal(row(a.character).seq, 2, 'what waited landed first');
+  assert.equal(recordOf(S.env, a.character).goldPieces, 90);
+  await until(() => s.lost != null);
+  assert.deepEqual(lost, ['lease']);
+  assert.equal(opened[0].server.closed?.code, HOME_CLOSE.lost);
+  assert.equal(home.held, null);
+  assert.equal(row(second.id).lease, two.home.held.lease, 'the newest character is checked out');
+  await clk.run(HOME_AGAIN_MS * 8);
+  assert.equal(opened.length, 1, 'no hello again');
+  assert.deepEqual((await s.checkpoint(JSON.stringify(freshSave({ name: 'Aldric' })))), { ok: false, error: 'lease' });
 });
