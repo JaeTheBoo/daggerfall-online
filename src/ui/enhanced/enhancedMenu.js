@@ -172,6 +172,7 @@ import { profPagesShown, PROF_PAGE_SECTIONS, drawProfessionsPage, drawStoresPage
 import { drawCraftingPage, PROF_STATS_PAGES } from '../professions/profPages.js';   // CRAFT-HALL
 import { boundKeyName } from '../tutorialPopup.js';   // CRAFT-HALL: names the Professions key on the Crafting page
 import { vendorPageShown, VENDOR_PAGE_SECTIONS, drawVendorPage } from '../vendor/vendorPage.js';   // HOME-VENDOR: the Vendor page
+import { DEEDS_PAGE_SECTIONS, deedsPageShown, drawDeedsPage, resetDeedsPage } from '../deedsPage.js';   // DEEDS: lifetime tallies on the Stats rail
 import { REVENANT_PAGE_SECTIONS, revenantPageShown, drawRevenantsPage } from '../revenant/revenantPage.js';
 import { COMPANION_PAGE_SECTIONS, companionPageShown, drawCompanionsPage, resetCompanionRoster } from '../companionRoster.js';   // COMPANION-ROSTER: the sworn and the slots
 import { STABLE_PAGE_SECTIONS, stablePageShown, drawStablePage, resetHoldingsPages, holdingsProvider } from '../holdingsPages.js';   // HOLDINGS: the horse and the wagon - GROWTH1: and the captain's sky's deps
@@ -4924,6 +4925,7 @@ const PAUSE_TEXT = Object.freeze({
   specials: () => t('pause.stats.advantages', 'Advantages'),
   standing: () => t('pause.stats.standing', 'Standing'),
   effects: () => t('pause.stats.effects', 'Effects'),
+  deeds: () => t('pause.stats.deeds', 'Deeds'),
 });
 const pauseLabel = (id, label) => PAUSE_TEXT[id]?.() ?? label;
 // The token formattings that carry a journal line - questJournal's own
@@ -5158,7 +5160,7 @@ function profGo(at) {
   else if (PROF_HOLD_SECTIONS.some(([id]) => id === at)) { pauseTab = 'holdings'; holdSec = at; }
   render();
 }
-const statsSections = () => [...STATS_SECTIONS, ...(profPagesShown() ? PROF_STATS_SECTIONS : []), ...(vendorPageShown() ? VENDOR_PAGE_SECTIONS : [])];   // HOME-VENDOR: the Vendor page, under the Professions
+const statsSections = () => [...STATS_SECTIONS, ...(deedsPageShown() ? DEEDS_PAGE_SECTIONS : []), ...(profPagesShown() ? PROF_STATS_SECTIONS : []), ...(vendorPageShown() ? VENDOR_PAGE_SECTIONS : [])];   // DEEDS: lifetime tallies; HOME-VENDOR: the Vendor page, under the Professions
 /** HOLDINGS: the Holdings rail's pages - what the player owns (the Stable, the Fleet while ships sail, the Stores
  *  online) and who follows them (the Companions, the Revenants), each while it has a thing to show. */
 const holdingsSections = () => [...(stablePageShown() ? STABLE_PAGE_SECTIONS : []), ...(fleetPageShown() ? FLEET_PAGE_SECTIONS : []), ...(captainPageShown() ? CAPTAIN_PAGE_SECTIONS : []), ...(companionPageShown() ? COMPANION_PAGE_SECTIONS : []), ...(revenantPageShown(playerEntity) ? REVENANT_PAGE_SECTIONS : []), ...(profPagesShown() ? PROF_HOLD_SECTIONS : []), ...(collectionsPageShown(playerEntity) ? COLLECTION_PAGE_SECTIONS : [])];   // COLLECTIONS
@@ -5188,6 +5190,7 @@ function pauseStats(body) {
   const profKit = { el, divider: pxDivider, meter: pxMeter, go: profGo, keyName: (/** @type {string} */ a) => boundKeyName(a) };   // CRAFT-HALL: page links and the key's name
   ({
     character: statsCharacter, attributes: statsAttributes, skills: statsSkills, specials: statsSpecials, standing: statsStanding, effects: statsEffects, master: statsMaster,   // SOFTCAP4: `master` - the Master Skills door's page
+    deeds: (d) => drawDeedsPage(d, { el, divider: pxDivider, account: newAccountFlow, wake: render }),   // DEEDS: account Record only
     professions: (d) => drawProfessionsPage(d, render, profKit),
     crafting: (d) => drawCraftingPage(d, render, profKit),   // CRAFT-HALL
     vendor: (d) => drawVendorPage(d, render, profKit),   // HOME-VENDOR
@@ -6574,7 +6577,7 @@ export function mountEnhancedMenu(host, {
   holdSec = 'stable';   // HOLDINGS: the Holdings rail opens on its first page
   famSec = 'tree';   // LEGACY3: the Family rail opens on the tree, centred on the one played
   resetFamilyPages();
-  resetHoldingsPages(); resetFleetPage(); resetCollectionsPage();   // ...and an act's word, an open name field, an armed press never outlive the visit
+  resetHoldingsPages(); resetFleetPage(); resetCollectionsPage(); resetDeedsPage();   // ...and an act's word, an open name field, an armed press never outlive the visit
   resetGrowthTab(at);   // GROWTH1: the Growth rail on its landing's page (else the Level), the guide fresh, no face up
   statsAllSkills = false;
   sysSec = 'save';
@@ -6592,7 +6595,7 @@ export function mountEnhancedMenu(host, {
   // PROF2: a landing on a professions page - the Stats tab at it (a home forge's press opens the Stores' forge); the
   // draw falls back to the character's own page when the professions are not the account's
   // HOLDINGS: the Professions page is the Stats rail's, the Stores page the Holdings rail's
-  if (PROF_STATS_SECTIONS.some(([id]) => id === at)) { pauseTab = 'stats'; statsSec = at; }
+  if (at === 'deeds' || PROF_STATS_SECTIONS.some(([id]) => id === at)) { pauseTab = 'stats'; statsSec = at === 'deeds' ? 'deeds' : at; }   // DEEDS
   else if (PROF_HOLD_SECTIONS.some(([id]) => id === at)) { pauseTab = 'holdings'; holdSec = at; }
   else if (FAMILY_PAGE_SECTIONS.some(([id]) => id === at)) { pauseTab = 'family'; famSec = at; }   // LEGACY3: a Family page by name
   else if (growthPageAt(at)) pauseTab = 'growth';   // GROWTH1: a Growth page by name (its rail set by resetGrowthTab, above)

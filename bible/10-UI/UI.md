@@ -18,6 +18,7 @@ The pages, by subject:
   - `10-UI/Features-Arc.md` - the Features registry every switchable feature is declared in
   - `10-UI/Overhauls.md` - the Texture, Sound and UI looks, GrimoireUI and DFO Grimoire
   - `10-UI/Growth.md` - the Growth tab: level-up, specializations, Firmament, captain's stars, paid resets
+  - `10-UI/Deeds.md` - the Stats rail's account Record and time played
   - `10-UI/Collections.md` - every title, aura, icon, glyph and gathered thing, and how each is had
   - `10-UI/Menu-Order.md` - pictures before words in the decorator, the shop counter and the stations
   - `10-UI/Loading-Screens.md` - loading screens, the screenshot gallery, the graphics bar
