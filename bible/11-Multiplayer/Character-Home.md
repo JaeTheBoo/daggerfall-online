@@ -65,6 +65,10 @@ keyed by the realm id. The page opens a socket to `/char/<realm id>` on the rela
 | `ckd { n }` | home | That checkpoint is kept in the home's storage. |
 | `saved { seq, held, why, locked }` | home | A commit landed: the judge's hold and the locked pieces. |
 | `no { why }` | home | A frame or a save refused. |
+| `lend { n }` | page | The page asks for the lease to run an act. |
+| `lent { n, lease, seq }` | home | What waited is committed. The act runs under this lease and sequence. |
+| `acted { n, seq }` | page | The act is over, at the sequence it answered. |
+| `back { n, seq }` | home | The home read the record again and holds it at `seq`. |
 | `lost { why }` | home | A newer checkout, a death or a ban took the character. Close 4410. |
 | `bye` | both | The page leaves. The home commits, gives the lease back, says `bye` and closes 1000. |
 
@@ -87,6 +91,16 @@ lost may have landed. If the next answer is `seq` with the vault one on, that wa
 new sequence and sends its newest save after it. Any other `seq` means the record moved under the home, and the
 home lets the character go. A refusal no retry clears, such as the first save's law, waits for the page's next
 checkpoint.
+
+**An act borrows the lease.** An act that pays or costs gold names the record's lease and sequence (`realm.js`
+`prepareRealmRecord`). The page asks its home with `lend`. The home commits what waits, then answers `lent`. Until the
+act is over, the home refuses a `ck` with `held`, as the page holds its checkpoints while an act runs. The page runs
+the act on its route, as it does today, then says `acted`. The home reads the record again (`peek`) and holds what it
+reads, the act's change with it. A lease not given back within a minute is taken back the same way.
+
+**Only the home checkpoints.** A checkout marks its lease as a home's (`lease_home`). The account service refuses a
+plain checkpoint under that lease with `home`, so a page cannot go around its home. Acts, a death and a wedding still
+run under it. A tab's join takes a new lease, and the mark goes with the old one.
 
 ### Group commit
 

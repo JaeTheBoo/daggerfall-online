@@ -22,6 +22,8 @@ export const HOME_FLUSH_SOON_MS = 2_000;
 export const HOME_FLUSH_LATER_MS = 180_000;
 /** After its socket closes, the home keeps the character this long for a reconnect, then commits and lets it go. */
 export const HOME_LINGER_MS = 30_000;
+/** A lease lent for an act and not given back is taken back this long after the home lent it. */
+export const HOME_LEND_MS = 60_000;
 /** A commit that found the vault away is tried again after this long, doubling to HOME_RETRY_MAX_MS. */
 export const HOME_RETRY_MS = 2_000;
 export const HOME_RETRY_MAX_MS = 60_000;
