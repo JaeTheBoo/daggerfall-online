@@ -42,6 +42,7 @@ import { createLevelSource } from '../game-server/src/levels.js';
 import {
   accountClocks,
   botStorage,
+  homeSessionOf,
   localWebSocket,
   mergeFleets,
   poseAt,
@@ -116,6 +117,7 @@ export const FLEET_KNOBS = Object.freeze({
   wire: [2, 'the wire every relay socket offers: 2, or 1 for a before-and-after'],
   json: ['', 'a file for every figure, written after each step'],
   keep: [0, "1 keeps a local stack's state directory"],
+  home: [0, "1 plays each bot's realm character through its home on the relay, as a page with ?charhome=1 does"],
 });
 
 const ADDRESS = Object.freeze({
@@ -340,7 +342,9 @@ export class BotThread {
       const first = await rs.checkpoint(bot.saveText(Date.now()));
       if (!first?.ok) throw new Error(`the first save did not land (${first?.error})`);
     }
-    bot.realm = { id: seat.id, session: rs, io };
+    const session =
+      this.o.home === 1 ? await homeSessionOf({ io, id: seat.id, relayUrl: this.targets.relay, WS: this.WS }) : rs;
+    bot.realm = { id: seat.id, session, io };
     bot.minter = accountTokenMinter({ fetch: bot.fetch, storage: bot.storage, character: () => bot.realm.id });
     if (!rec || rec.realm !== seat.id) {
       const { id, secret, name } = bot.account;
@@ -541,7 +545,11 @@ export class BotThread {
       await Promise.all(
         seated
           .slice(i, i + this.o.setup)
-          .map((b) => quietly(() => realmLeave(b.realm.io, b.realm.id, b.realm.session.lease))),
+          .map((b) =>
+            quietly(() =>
+              b.realm.session.home ? b.realm.session.leave() : realmLeave(b.realm.io, b.realm.id, b.realm.session.lease),
+            ),
+          ),
       );
     return true;
   }

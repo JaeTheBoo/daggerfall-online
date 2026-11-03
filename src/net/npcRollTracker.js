@@ -183,6 +183,17 @@ const membersOf = (/** @type {any} */ list) =>
 export const rollVampireOf = (/** @type {any} */ entity) =>
   !!(entity?.racialOverride && !entity.racialOverride.ended && entity.racialOverride.racial === 'vampirism');
 
+/** The Roll's door over a character home's session (systems/realmHome.js), which holds no lease of its own: the two
+ *  calls that name the lease run under the one `borrow` lends. The rest go as they are.
+ *  @param {any} io @param {(call: (at: { lease: string }) => Promise<any>) => Promise<any>} borrow */
+export const rollDoorLent = (io, borrow) => ({
+  ...io,
+  read: (/** @type {string} */ character, /** @type {unknown} */ _lease, /** @type {any} */ seed = null) =>
+    borrow((at) => io.read(character, at.lease, seed)),
+  claim: (/** @type {string} */ character, /** @type {unknown} */ _lease, /** @type {string} */ rid, /** @type {any} */ deltas, /** @type {any} */ members) =>
+    borrow((at) => io.claim(character, at.lease, rid, deltas, members)),
+});
+
 /**
  * The tracker. `io` is accountClient.js accountRoll's door (`read`, `claim`); `character()` and `lease()` the realm
  * character this tab plays and its lease (null: not playing - nothing is asked); `read()` the twenty-two as the entity

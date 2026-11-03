@@ -1271,3 +1271,9 @@ export async function realmGoldAct({ session, checkpoint, reserve = null, apply 
   if (!r?.unknown) checkpoint();   // the outcome, at the record's next sequence
   return r;
 }
+
+/** The device copy's calls and the locked pieces' record, for the session a character's home serves
+ *  (systems/realmHome.js), which keeps the device's copy by the same law as the session above. */
+export const realmDeviceCopy = Object.freeze({
+  revise: reviseUnsent, drop: dropUnsent, settleMoved: settleMovedCopy, heldList, parseSave, lockedTold, keepLockedTold,
+});
