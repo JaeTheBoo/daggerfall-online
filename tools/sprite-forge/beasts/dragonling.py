@@ -27,7 +27,7 @@ JOINTS = {
     'neck': ('chest', (0.0, -0.22, Z + 0.1)),
     'head': ('neck', (0.0, -0.4, Z + 0.26)),
     'jaw': ('head', (0.0, -0.46, Z + 0.22)),
-    'flame': ('head', (0.0, -0.78, Z + 0.22)),
+    'flame': ('head', (0.0, -0.78, Z + 0.12)),
 }
 for k in range(TAIL):
     JOINTS[f'tail_{k}'] = ('pelvis' if k == 0 else f'tail_{k - 1}', (0.0, 0.3 + 0.14 * k, Z - 0.03 - 0.06 * k))
@@ -54,12 +54,13 @@ def palette():
                                   metal=0.0),
         'horn': materials.plain('horn', (0.45, 0.43, 0.42), rough=0.35, spec=0.6),
         'eye': materials.plain('eye', (0.4, 0.008, 0.0), rough=0.2, spec=0.7),
-        'fire': materials.plain('fire', (1.0, 0.45, 0.05), rough=0.8, spec=0.1),
+        'fire': materials.speckle('fire', (0.4, 0.07, 0.01), (1.0, 0.5, 0.08), scale=14.0, at=0.4, rough=0.8,
+                                  metal=0.0),
     }
     for name, f in materials.TINT.items():
         if name in mats:
             materials.tint(mats[name], f)
-    for name, glow, strength in (('eye', (0.5, 0.01, 0.0, 1), 0.6), ('fire', (1.0, 0.32, 0.03, 1), 1.6)):
+    for name, glow, strength in (('eye', (0.5, 0.01, 0.0, 1), 0.6), ('fire', (1.0, 0.32, 0.03, 1), 0.5)):
         b = mats[name].node_tree.nodes['Principled BSDF']
         b.inputs['Emission Color'].default_value = glow
         b.inputs['Emission Strength'].default_value = strength
@@ -126,8 +127,8 @@ def build(M):
                                    [(0.0, 0.025, 0.025, 0.025), (1.0, 0.012, 0.012, 0.012)], n=8), M['hide']),
             f'arm_{s}')
     # the breath: a ball of flame and its licks at the jaws, sized by the pose (0 when it breathes none)
-    fire = [blob((0, -0.86, Z + 0.22), (0.14, 0.18, 0.12)), blob((0.06, -0.98, Z + 0.25), (0.08, 0.1, 0.07)),
-            blob((-0.05, -1.0, Z + 0.18), (0.07, 0.09, 0.06)), blob((0, -0.74, Z + 0.22), (0.06, 0.08, 0.05))]
+    fire = [blob((0, -0.95, Z + 0.12), (0.32, 0.34, 0.28)), blob((0.12, -1.14, Z + 0.18), (0.17, 0.18, 0.15)),
+            blob((-0.11, -1.16, Z + 0.04), (0.16, 0.17, 0.14)), blob((0, -0.72, Z + 0.12), (0.12, 0.14, 0.1))]
     put(rigid('fire', blob_mesh('fire', fire, res=0.018), M['fire']), 'flame')
     return skins, parts
 
