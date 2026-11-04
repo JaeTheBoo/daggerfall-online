@@ -9,7 +9,8 @@ import { createRollTracker as rollTracker, rollDoorLent } from '../net/npcRollTr
 import { relayUrl } from '../net/wire.js';
 import { DEFAULT_SERVER } from '../net/online.js';
 import { getPref } from '../systems/uiPrefs.js';
-import { setLoadingLine } from '../ui/loadingScreen.js';
+import { setLoadingLine, loadingLineNow } from '../ui/loadingScreen.js';
+import { t } from '../systems/textManager.js';
 
 /** The page's switch: `?charhome=1` on the boot's address. The beta's page sets it beside its relay. */
 export const CHAR_HOME_PARAM = 'charhome';
@@ -28,20 +29,23 @@ const homeSessions = new Map();
 
 /** The loading screen's line while the boot's token waits in the sign-in line, with its place when the line told it. */
 export const homeLineText = (/** @type {any} */ position) => (Number.isSafeInteger(position) && position > 0
-  ? `Many players are signing in. You are number ${position} in line.`
-  : 'Many players are signing in. You are in line.');
-/** The boot's own line (scenes/world.js beginLoading), said again once the line lets the token through. */
-export const HOME_BOOT_LINE = 'Opening the world';
+  ? t('realm.home.inLinePlace', 'Many players are signing in. You are number {n} in line.', { n: position })
+  : t('realm.home.inLine', 'Many players are signing in. You are in line.'));
 
 /**
  * The realm character's boot: through its home when the switch is on, else the join. Both answer the one shape
  * (realmSaves.js openRealmBoot); the home's adds `home(o)`, the session over its open socket. While its token waits
- * in the sign-in line, the loading screen says so.
- * @param {{ io: any, id: string }} at @param {{ params?: URLSearchParams, WS?: any, line?: (text: string) => void }} [o]
+ * in the sign-in line, the loading screen says so, then gets its own line back.
+ * @param {{ io: any, id: string }} at
+ * @param {{ params?: URLSearchParams, WS?: any, line?: (text: string) => void, lineNow?: () => string }} [o]
  */
-export async function openRealmBoot({ io, id }, { params = bootParams(), WS = globalThis.WebSocket, line = setLoadingLine } = {}) {
+export async function openRealmBoot({ io, id }, { params = bootParams(), WS = globalThis.WebSocket, line = setLoadingLine, lineNow = loadingLineNow } = {}) {
   if (!charHomeOn(params)) return joinBoot({ io, id });
-  const onLine = (/** @type {any} */ r) => line(r ? homeLineText(r.position) : HOME_BOOT_LINE);
+  /** @type {string | null} */
+  let before = null;
+  const onLine = (/** @type {any} */ r) => {
+    if (r) { before ??= lineNow(); line(homeLineText(r.position)); } else if (before != null) { line(before); before = null; }
+  };
   const boot = await openHomeBoot({ io, id, relay: realmRelayOf(params), WS, onLine });
   if (boot.ok) homeBoots.set(/** @type {any} */ (boot).lease, boot);
   return boot;

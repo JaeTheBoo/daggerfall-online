@@ -213,6 +213,8 @@ export function setLoadingPlace(text) {
   place = String(text ?? '');
   if (node) paint();
 }
+/** The step line the screen says now, so a word said for a while can give the line back. */
+export const loadingLineNow = () => line;
 /** True while a screen is drawn - not merely held: a hold still inside its delay shows nothing yet. */
 export const loadingShown = () => !!node;
 export const loadingHeld = () => holds.size > 0;

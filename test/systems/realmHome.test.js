@@ -3,7 +3,6 @@
 // the drops and the hello again, the lent lease, the leave and the page's switch (src/scenes/realmHomeHost.js).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { framesOf, partsReader, HOME_CLOSE, HOME_PART_CHARS, HOME_LEND_MS, CHAR_HOME_PREFIX } from '../../src/net/realm/charHome.js';
 import { REALM_TEXT_MAX_BYTES } from '../../src/net/realm/realmSaveCodec.js';
 import { readUnsent, keepUnsent, packUnsent, REALM_UNSENT_GRACE_MS, REALM_HELD_FIELD } from '../../src/systems/realmSaves.js';
@@ -14,9 +13,7 @@ import {
 import { MINT_LINE_WAIT_MIN_MS, MINT_LINE_WAIT_MAX_MS, _resetBusyForTests } from '../../src/net/accountClient.js';
 import { BOOT_HOLD_MAX_MS } from '../../src/ui/loadingScreen.js';
 import { rollDoorLent } from '../../src/net/npcRollTracker.js';
-import {
-  charHomeOn, openRealmBoot, createRealmSession, createRollTracker, homeLineText, CHAR_HOME_PARAM, HOME_BOOT_LINE,
-} from '../../src/scenes/realmHomeHost.js';
+import { charHomeOn, openRealmBoot, createRealmSession, createRollTracker, homeLineText, CHAR_HOME_PARAM } from '../../src/scenes/realmHomeHost.js';
 
 const ID = `r${'a'.repeat(20)}`;
 const MARK = '0123456789abcdef';
@@ -777,12 +774,15 @@ test('the leave waits for an act under way, and after its bye the page says noth
 
 /** The account service with the sign-in line in front of its mint: the next `acct.queued` mints, or each mint `plan`
  *  names true, are told their place and to wait `acct.wait` ms, as the service answers them (503 `queue`). A null
- *  `acct.wait` tells no wait. */
+ *  `acct.wait` tells no wait. The next mint after `acct.gate` is set waits for it before it is answered. */
 function linedAccount({ queued = 0, wait = /** @type {number | null} */ (2500), plan = /** @type {boolean[] | null} */ (null) } = {}) {
-  const acct = Object.assign(fakeAccount(), { queued, wait });
+  const acct = Object.assign(fakeAccount(), { queued, wait, gate: /** @type {Promise<any> | null} */ (null), gated: 0 });
   const inner = acct.fetch;
   acct.fetch = async (/** @type {string} */ url, /** @type {any} */ init) => {
     if (new URL(url).pathname !== '/v1/auth/token') return inner(url, init);
+    const gate = acct.gate;
+    acct.gate = null;
+    if (gate) { acct.gated++; await gate; }
     const told = plan ? plan.shift() === true : acct.queued > 0;
     if (!told) return inner(url, init);
     if (!plan) acct.queued--;
@@ -918,21 +918,24 @@ test("the page's own boot, with homes on, stands in the sign-in line, and the lo
     const lines = [];
     const started = Date.now();
     const params = new URLSearchParams(`${CHAR_HOME_PARAM}=1&server=${RELAY}`);
-    const boot = await openRealmBoot({ io: ioOf(acct), id: ID }, { params, WS: home.WS, line: (t) => lines.push(t) });
+    const boot = await openRealmBoot({ io: ioOf(acct), id: ID }, { params, WS: home.WS, line: (t) => lines.push(t), lineNow: () => 'Opening the world' });
     assert.equal(boot.ok, true, JSON.stringify(boot));
     assert.equal(mintsOf(acct).length, 2);
     assert.ok(Date.now() - started >= 1000, "it waited the line's least wait before asking again");
-    assert.deepEqual(lines, [homeLineText(4), HOME_BOOT_LINE], 'its place in line, then the boot goes on');
+    assert.deepEqual(lines, [homeLineText(4), 'Opening the world'], 'its place in line, then the boot gets its own line back');
+    // a boot never told to wait leaves the screen's line alone
+    lines.length = 0;
+    const plain = await openRealmBoot({ io: ioOf(fakeAccount()), id: ID }, { params, WS: fakeHome().WS, line: (t) => lines.push(t), lineNow: () => 'x' });
+    assert.equal(plain.ok, true);
+    assert.deepEqual(lines, []);
   } finally {
     _resetBusyForTests();
   }
 });
 
-test("the loading screen's words for the line: the place when told, and the boot's own line after", async () => {
+test("the loading screen's words for the line: the place when told, and the boot told each place, then let in", async () => {
   assert.equal(homeLineText(4), 'Many players are signing in. You are number 4 in line.');
   for (const no of [undefined, null, 0, -1, 2.5, '4']) assert.equal(homeLineText(no), 'Many players are signing in. You are in line.');
-  const world = readFileSync(new URL('../../src/scenes/world.js', import.meta.url), 'utf8');
-  assert.ok(world.includes(`beginLoading({ delay: 0, line: '${HOME_BOOT_LINE}'`), "the line said again is the boot's own");
   try {
     const clk = clock();
     const home = fakeHome();
@@ -1049,6 +1052,96 @@ test("a rejoin while a reconnect waits in line says hello once, and the older wa
     assert.equal(mintsOf(acct).length, 6);
     assert.equal(home.sockets.length, 3);
     assert.equal(home.got.filter((f) => f.t === 'hello').length, 3);
+    assert.deepEqual(lost, []);
+    assert.equal(s.lost, null);
+  } finally {
+    _resetBusyForTests();
+  }
+});
+
+test("a reconnect asleep or still in line when a rejoin comes ends there, even while the rejoin waits", async () => {
+  try {
+    // asleep: the drop's reconnect waits out its backoff when the page leaves and comes back
+    const { clk, home, acct, s, lost } = await bootedInLine();
+    home.last().drop(1006);
+    assert.deepEqual(await s.leave({ keepalive: true }), { ok: true, data: { released: false } });
+    acct.queued = 1;
+    acct.wait = 20_000;
+    const back = s.rejoin();
+    await clk.run(5000);
+    assert.equal(mintsOf(acct).length, 2, 'only the rejoin asks');
+    assert.equal(home.sockets.length, 1);
+    await clk.run(20_000);
+    assert.deepEqual(await back, { ok: true, seq: 3 });
+    assert.equal(home.sockets.length, 2);
+    assert.equal(mintsOf(acct).length, 3);
+    assert.deepEqual(lost, []);
+  } finally {
+    _resetBusyForTests();
+  }
+  try {
+    // in line: its wait ends before the rejoin's does
+    const { clk, home, acct, s, lost } = await bootedInLine();
+    acct.queued = 2;
+    acct.wait = 5000;
+    home.last().drop(1006);
+    await clk.run(HOME_AGAIN_MS);
+    assert.deepEqual(await s.leave({ keepalive: true }), { ok: true, data: { released: false } });
+    acct.wait = 20_000;
+    const back = s.rejoin();
+    await clk.run(10_000);
+    assert.equal(mintsOf(acct).length, 3, 'the older wait asked once, the rejoin once');
+    assert.equal(home.sockets.length, 1);
+    await clk.run(20_000);
+    assert.deepEqual(await back, { ok: true, seq: 3 });
+    assert.equal(home.sockets.length, 2);
+    assert.equal(mintsOf(acct).length, 4);
+    assert.deepEqual(lost, []);
+  } finally {
+    _resetBusyForTests();
+  }
+});
+
+test("a reconnect's token that comes back after a rejoin is never said hello with", async () => {
+  try {
+    const { clk, home, acct, s, lost } = await bootedInLine();
+    /** @type {(v?: any) => void} */
+    let release = () => {};
+    acct.gate = new Promise((r) => { release = r; });
+    home.last().drop(1006);
+    await clk.run(HOME_AGAIN_MS);
+    assert.equal(acct.gated, 1, "the drop's mint is under way");
+    assert.deepEqual(await s.leave({ keepalive: true }), { ok: true, data: { released: false } });
+    assert.deepEqual(await s.rejoin(), { ok: true, seq: 3 });
+    assert.equal(home.sockets.length, 2);
+    release();
+    await clk.run(HOME_ANSWER_MS);
+    assert.equal(home.sockets.length, 2, 'the older token goes no further');
+    assert.equal(home.got.filter((f) => f.t === 'hello').length, 2);
+    assert.deepEqual(lost, []);
+    assert.equal(s.lost, null);
+  } finally {
+    _resetBusyForTests();
+  }
+});
+
+test("a second rejoin while the first still waits in line: the first gives way, and the session goes on", async () => {
+  try {
+    const { clk, home, acct, s, lost } = await bootedInLine();
+    assert.deepEqual(await s.leave({ keepalive: true }), { ok: true, data: { released: false } });
+    acct.queued = 2;
+    acct.wait = 5000;
+    const first = s.rejoin();
+    await flush();
+    assert.deepEqual(await s.leave({ keepalive: true }), { ok: true, data: { released: false } });
+    acct.wait = 10_000;
+    const second = s.rejoin();
+    await flush();
+    await clk.run(8000);
+    assert.deepEqual(await first, { ok: false, error: 'again' });
+    await clk.run(5000);
+    assert.deepEqual(await second, { ok: true, seq: 3 });
+    assert.equal(home.sockets.length, 2);
     assert.deepEqual(lost, []);
     assert.equal(s.lost, null);
   } finally {

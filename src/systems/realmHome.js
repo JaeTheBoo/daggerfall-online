@@ -104,19 +104,17 @@ export async function homeToken(io, id, { mint = mintHomeToken } = {}) {
 const defaultLater = (/** @type {() => void} */ fn, /** @type {number} */ ms) => { const t = setTimeout(fn, ms); return () => clearTimeout(t); };
 
 /**
- * A home's token through the sign-in line, which holds `/v1/auth/token` as it holds a sign-in. Told `queue`, the page
- * waits the told wait (accountClient.js lineHoldMs) and asks again, which keeps its place, until the next wait would
- * take `spent` past `maxMs`, or `stop` says the token is wanted no more, then answers the line's word. Mints that
- * share `spent` share one bound. `onLine` hears each place in line, and null once let in. Others come back at once.
- * @param {any} io @param {string} id @param {{ mint?: (io: any, id: string) => Promise<any>, maxMs?: number,
- *   later?: (fn: () => void, ms: number) => (() => void), spent?: { ms: number }, rand?: () => number,
- *   stop?: () => boolean, onLine?: (r: any) => void }} [o]
+ * A home's token through the sign-in line, which holds `/v1/auth/token` as a sign-in. Told `queue`, the page waits
+ * the told wait (accountClient.js lineHoldMs) and asks again, keeping its place, until the next wait would take
+ * `spent` past `maxMs` (mints that share `spent` share it) or `stop` says the token is not wanted. Then it answers the
+ * line's word. `onLine` hears each place, then null once let in. Any other answer comes back at once.
+ * @param {any} io @param {string} id @param {{ mint?: (io: any, id: string) => Promise<any>, maxMs?: number, spent?: { ms: number },
+ *   later?: (fn: () => void, ms: number) => (() => void), rand?: () => number, stop?: () => boolean, onLine?: (r: any) => void }} [o]
  */
 export async function mintHomeTokenInLine(io, id, { mint = mintHomeToken, later = defaultLater, maxMs = HOME_LINE_WAIT_MAX_MS, spent = { ms: 0 }, rand = Math.random, stop = () => false, onLine } = {}) {
   for (let inLine = false; ; inLine = true) {
     const r = await mint(io, id);
     if (r?.error !== 'queue') { if (inLine) onLine?.(null); return r; }
-    if (stop()) return r;
     const ms = lineHoldMs(r.wait, rand);
     if (spent.ms + ms > maxMs) return r;
     spent.ms += ms;
