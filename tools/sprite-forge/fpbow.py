@@ -169,21 +169,34 @@ def _tube(pts, r, n=6):
     return loft(pts, u, w, rr, rr, n=n)
 
 
-def nock_point(S, draw):
-    """Where the arrow's nock sits on the string: `back` behind the grip, level with the arrow's rest."""
+def nock_point(S, draw, rest):
+    """Where the arrow's nock sits on the string: `back` behind the grip, level with the arrow's `rest`."""
     _, _, back = bow_curve(S, draw)
-    return np.array([0.0, -back, rest_point(S)[2]])
+    return np.array([0.0, -back, rest[2]])
 
 
-def rest_point(S):
-    """Where the arrow lies over the bow hand: left of the stave, on the fist's top."""
-    return np.array([-(S['bow_w'] / 2 + SHAFT_R + 0.002), 0.0, S['rest_z']])
+def rest_point(S, draw, hand):
+    """Where the arrow lies on the bow hand: beside the stave on its left, and as low as it lies over every part of
+    the bow arm `hand` (its posed vertices) from its nock to its point, a glove's thickness clear: on the web of the
+    thumb and index, as an arrow lies on the hand that holds the bow."""
+    x = -(wrap_r(S) + SHAFT_R + 0.0005)
+    _, _, back = bow_curve(S, draw)
+    nock, rest = np.array([0.0, -back]), np.array([x, 0.0])
+    d = (rest - nock) / np.linalg.norm(rest - nock)
+    rel = hand[:, :2] - nock
+    along = rel @ d
+    off = np.linalg.norm(rel - np.outer(along, d), axis=1)
+    c = SHAFT_R + GLOVE
+    under = (off < c) & (along > -c) & (along < S['arrow_len'] + c)   # under the arrow's line, seen from above
+    z = S['rest_z']
+    if under.any():
+        z = max(z, float((hand[under, 2] + np.sqrt(c * c - off[under] ** 2)).max()))
+    return np.array([x, 0.0, z])
 
 
-def _arrow(S, draw):
+def _arrow(S, nock, rest):
     """The arrow from the nock over the rest: its shaft, its point and its three vanes."""
-    nock = nock_point(S, draw)
-    d = rest_point(S) - nock
+    d = rest - nock
     d /= np.linalg.norm(d)
     L = S['arrow_len']
     shaft = _tube([nock + d * s for s in np.linspace(0.0, L - 0.04, 6)], SHAFT_R)
@@ -205,11 +218,10 @@ def _arrow(S, draw):
     return _join([(shaft[0], shaft[1], SHAFT), (head, hq, HEAD)] + vanes)
 
 
-def _string(S, pts, draw):
+def _string(pts, nock):
     """The string from the upper tip through the nock to the lower tip."""
     tip = np.array([0.0, pts[-1, 0], pts[-1, 1]])
     low = tip * np.array([1.0, 1.0, -1.0])
-    nock = nock_point(S, draw)
     path = [tip + (nock - tip) * s for s in np.linspace(0.0, 1.0, 5)] + \
            [nock + (low - nock) * s for s in np.linspace(0.0, 1.0, 5)[1:]]
     return _tube(path, 0.0017, n=4)
@@ -414,7 +426,7 @@ def nock_hold(S):
     return _NOCKS[key]
 
 
-def drawing_arm(S, p, nock):
+def drawing_arm(S, p, nock, rest):
     """The drawing arm at pose `p`: the arrow's nock pinched between its thumb and index (`nock_hold`), the shaft
     along the index, its other fingers bent `r_hook` and `r_curl`, the hand turned `r_roll` about the arrow, its size
     `draw_hand` about the nock."""
@@ -431,7 +443,7 @@ def drawing_arm(S, p, nock):
                                                     *thumb), k, 'R', S.get('cuff') or k)
         vp = _HOOKS[key]
     hand = np.stack([np.cross(squeeze, way), squeeze, way])   # rows: its own axes in the arm's space
-    arrow = rest_point(S) - nock
+    arrow = rest - nock
     z = arrow / np.linalg.norm(arrow)
     y = np.array([0.0, 0.0, 1.0]) - z * z[2]   # the index above the arrow at no turn
     y = _rot(z, p['r_roll']) @ (y / np.linalg.norm(y))
@@ -444,13 +456,14 @@ def scene(S, pose=None):
     p = {**REST, **(pose or {})}
     draw = float(np.clip(p['draw'], 0.0, 1.0))
     (bv, bq, bm), pts = _limbs(S, draw)
-    sv, sq = _string(S, pts, draw)
-    av, aq, am = _arrow(S, draw)
-    if p['arrow'] < 0.5:
-        av = np.repeat(rest_point(S)[None], len(av), axis=0)
     lv, lq, lm = bow_arm(S, p)
-    nock = nock_point(S, draw)
-    rv, rq, rm = drawing_arm(S, p, nock)
+    rest = rest_point(S, draw, lv)
+    nock = nock_point(S, draw, rest)
+    sv, sq = _string(pts, nock)
+    av, aq, am = _arrow(S, nock, rest)
+    if p['arrow'] < 0.5:
+        av = np.repeat(rest[None], len(av), axis=0)
+    rv, rq, rm = drawing_arm(S, p, nock, rest)
     if p['hand_r'] < 0.5:
         rv = np.repeat(nock[None], len(rv), axis=0)
     return _join([(bv, bq, bm), (sv, sq, STRING), (av, aq, am), (lv, lq, lm), (rv, rq, rm)])

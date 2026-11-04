@@ -66,15 +66,16 @@ def marks(S):
 
 def _points(S, p, elbows, hand):
     """The landmarks' points in the bow's space at pose `p`, each arm's elbow and the drawing hand's marks."""
-    nock = fpbow.nock_point(S, p['draw'])
-    d = fpbow.rest_point(S) - nock
+    lv = fpbow.bow_arm(S, p)[0]
+    rest = fpbow.rest_point(S, p['draw'], lv)
+    nock = fpbow.nock_point(S, p['draw'], rest)
+    d = rest - nock
     top = fpbow.bow_curve(S, p['draw'])[0][-1]
     out = {'grip': np.zeros(3), 'collar': np.array([0.0, 0.0, 0.45 * S['grip_len']]), 'nock': nock,
            'head': nock + d / np.linalg.norm(d) * S['arrow_len'], 'top': np.array([0.0, top[0], top[1]])}
-    lv = fpbow.bow_arm(S, p)[0]
     out['elbow_L'] = lv[elbows['L']].mean(0)
     out['back_L'] = fpbow.bow_back(S, p)   # the way the back of the bow fist faces
-    rv = fpbow.drawing_arm(S, p, nock)[0]
+    rv = fpbow.drawing_arm(S, p, nock, rest)[0]
     out['elbow_R'] = rv[elbows['R']].mean(0)
     out.update({k: rv[i] for k, i in hand.items()})
     return out
