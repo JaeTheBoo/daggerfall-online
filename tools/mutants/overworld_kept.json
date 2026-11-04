@@ -1,0 +1,173 @@
+[
+  {
+    "name": "LANES-KEPT-seeds-never-drawn-again",
+    "file": "src/systems/naval/seaLanes.js",
+    "old": "  if (kept.voyage !== voyage || !kept.seeds) {",
+    "new": "  if (!kept.seeds) {",
+    "tests": [
+      "test/systems/naval/lanes_kept.test.js"
+    ]
+  },
+  {
+    "name": "LANES-KEPT-count-unheeded",
+    "file": "src/systems/naval/seaLanes.js",
+    "old": "  if (book.count !== count) {",
+    "new": "  if (false) {",
+    "tests": [
+      "test/systems/naval/lanes_kept.test.js"
+    ]
+  },
+  {
+    "name": "LANES-KEPT-a-way-home-unreversed",
+    "file": "src/systems/naval/seaLanes.js",
+    "old": "  if (!back) reversedWays.set(pts, (back = [...pts].reverse()));",
+    "new": "  if (!back) reversedWays.set(pts, (back = [...pts]));",
+    "tests": [
+      "test/systems/naval/lanes_kept.test.js"
+    ]
+  },
+  {
+    "name": "LANES-KEPT-legs-off-by-one",
+    "file": "src/systems/naval/seaLanes.js",
+    "old": "    const seg = legs[i];",
+    "new": "    const seg = legs[i - 1];",
+    "tests": [
+      "test/systems/naval/lanes_kept.test.js"
+    ]
+  },
+  {
+    "name": "LANES-KEPT-pools-capped-low",
+    "file": "src/systems/naval/navalShips.js",
+    "old": "  const kept = Math.min(level, POOL_LEVEL_TOP);",
+    "new": "  const kept = Math.min(level, 6);",
+    "tests": [
+      "test/systems/naval/lanes_kept.test.js"
+    ]
+  },
+  {
+    "name": "FEED-KEPT-legs-whatever-the-frame",
+    "file": "src/scenes/naval/laneShips.js",
+    "old": "    if (!kept || !sameFrame(kept.laid, laid)) {",
+    "new": "    if (!kept) {",
+    "tests": [
+      "test/systems/naval/laneships_feed.test.js"
+    ]
+  },
+  {
+    "name": "FEED-KEPT-frame-without-its-row",
+    "file": "src/scenes/naval/laneShips.js",
+    "old": "  state.mapOrigin.y,\n",
+    "new": "",
+    "tests": [
+      "test/systems/naval/laneships_feed.test.js"
+    ]
+  },
+  {
+    "name": "FEED-KEPT-frame-without-its-column",
+    "file": "src/scenes/naval/laneShips.js",
+    "old": "  state.mapOrigin.x,\n",
+    "new": "",
+    "tests": [
+      "test/systems/naval/laneships_feed.test.js"
+    ]
+  },
+  {
+    "name": "FEED-KEPT-frame-without-the-offset-down",
+    "file": "src/scenes/naval/laneShips.js",
+    "old": "  state.compensation[2],\n",
+    "new": "",
+    "tests": [
+      "test/systems/naval/laneships_feed.test.js"
+    ]
+  },
+  {
+    "name": "FEED-KEPT-frame-without-the-offset-across",
+    "file": "src/scenes/naval/laneShips.js",
+    "old": "  state.compensation[0],\n",
+    "new": "",
+    "tests": [
+      "test/systems/naval/laneships_feed.test.js"
+    ]
+  },
+  {
+    "name": "TV-MARKS-KEPT-whatever-its-fields",
+    "file": "src/scenes/travelView.js",
+    "old": "      if (kept?.fields === fields) rewriteMark(kept.record, mark, at);",
+    "new": "      if (kept) rewriteMark(kept.record, mark, at);",
+    "tests": [
+      "test/scenes/tv_marks_kept.test.js"
+    ]
+  },
+  {
+    "name": "TV-MARKS-KEPT-a-key-twice-one-record",
+    "file": "src/scenes/travelView.js",
+    "old": "      if (kept?.frame === markFrame) {",
+    "new": "      if (false) {",
+    "tests": [
+      "test/scenes/tv_marks_kept.test.js"
+    ]
+  },
+  {
+    "name": "TV-MARKS-KEPT-the-place-unwritten",
+    "file": "src/scenes/travelView.js",
+    "old": "  record.x = at?.x ?? 0;\n",
+    "new": "",
+    "tests": [
+      "test/scenes/tv_marks_kept.test.js"
+    ]
+  },
+  {
+    "name": "TV-MARKS-KEPT-the-badge-unwritten",
+    "file": "src/scenes/travelView.js",
+    "old": "  record.badge = mark.badge ?? null;\n",
+    "new": "",
+    "tests": [
+      "test/scenes/tv_marks_kept.test.js"
+    ]
+  },
+  {
+    "name": "TV-MARKS-KEPT-the-card-unwritten",
+    "file": "src/scenes/travelView.js",
+    "old": "  if (mark.tip) record.tip = mark.tip;\n",
+    "new": "",
+    "tests": [
+      "test/scenes/tv_marks_kept.test.js"
+    ]
+  },
+  {
+    "name": "TV-MARKS-KEPT-the-skull-unwritten",
+    "file": "src/scenes/travelView.js",
+    "old": "  if (mark.skull) record.skull = mark.skull;\n",
+    "new": "",
+    "tests": [
+      "test/scenes/tv_marks_kept.test.js"
+    ]
+  },
+  {
+    "name": "TV-MARKS-KEPT-the-skull-uncounted",
+    "file": "src/scenes/travelView.js",
+    "old": "  (mark.skull ? 256 : 0);",
+    "new": "  0;",
+    "tests": [
+      "test/scenes/tv_marks_kept.test.js"
+    ]
+  },
+  {
+    "name": "TV-DOTS-the-canvas-always-read",
+    "file": "src/scenes/travelView.js",
+    "old": "    route.length < 2\n",
+    "new": "    false\n",
+    "tests": [
+      "test/scenes/tv_marks_kept.test.js"
+    ]
+  },
+  {
+    "name": "TV-DOTS-the-size-handed-in-unread",
+    "file": "src/scenes/travelView.js",
+    "old": "          w: (view ? view.w : deps.canvas?.clientWidth) || Infinity,",
+    "new": "          w: deps.canvas?.clientWidth || Infinity,",
+    "tests": [
+      "test/scenes/tv_marks_kept.test.js"
+    ]
+  }
+]
