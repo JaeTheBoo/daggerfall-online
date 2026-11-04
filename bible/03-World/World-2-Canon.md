@@ -179,7 +179,8 @@ A terrace's door too near its street for a stair past the pad is drawn flush. It
 the street.
 
 A track leaves by each way in, 8 m at a time out to 0.7 of the radius and 8 m more, and stops at water, the region's edge or a slope over 1 in 4. Its fields are strips beside it of seeded
-size, on dry ground no steeper than 0.08, fertile or near water, outside the town and clear of one another.
+size, on dry ground no steeper than 0.08, fertile (0.15) or within `FIELD_WATER_M` (160 m) of water, outside the town and
+clear of one another.
 
 A door's path runs from its stair's foot, else its sill, to its street's edge, from its level there to the drawn ground
 at its end. A home whose plot leaves 1.5 m round it has a yard (`YARD`): a wall 1.1 m high round its plot, in pieces of

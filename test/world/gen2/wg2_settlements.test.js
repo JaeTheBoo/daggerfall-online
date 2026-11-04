@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { readBake, BAKE_DIR, townLedger } from '../../../tools/wg2Bake.mjs';
 import { decodeBake } from '../../../src/world/gen2/bakeCodec.js';
 import { regionSampler } from '../../../src/world/gen2/regionSampler.js';
-import { generateBakedTown, doorSillLevel, padBuriesSill } from '../../../src/world/gen2/settle/settlementGen.js';
+import { generateBakedTown, doorSillLevel, padBuriesSill, FIELD_WATER_M } from '../../../src/world/gen2/settle/settlementGen.js';
 import { settlementProblems } from '../../../src/world/gen2/settle/settlementValidate.js';
 import { siteNeeds } from '../../../src/world/gen2/settle/siteSelect.js';
 import { TEST_SETTLEMENTS } from '../../../src/world/gen2/settle/testSettlements.js';
@@ -72,6 +72,19 @@ test('WG2 SETTLEMENT: one spec makes one town, and the culture shapes it - stilt
   // a town on a pixel's edge spills into the next pixel, and the streamed world stands one pixel a location
   const spill = generateBakedTown(S['hammerfell-test'], { ...TEST_SETTLEMENTS[2], x: 1095.02, y: 420.5 });   // Sentry Hold on its pixel's west edge, dry ground
   assert.ok(settlementProblems(S['hammerfell-test'], spill).some((p) => /the town's pixel/.test(p)));
+});
+
+test('WG2 SETTLEMENT: a field stands on fertile ground or within FIELD_WATER_M of water - made again and as baked (mutant: the field\'s water unread)', () => {
+  let fields = 0;
+  for (const spec of TEST_SETTLEMENTS) for (const t of [town(spec), baked(spec)]) {
+    const ground = S[spec.region];
+    for (const f of t.features.filter((one) => one.kind === 'field')) {
+      const fertile = /** @type {any} */ (ground.env(...f.at)).fertility >= 0.15, wet = ground.waterNear(...f.at, FIELD_WATER_M) < FIELD_WATER_M;
+      assert.ok(fertile || wet, `${t.id}: a field at ${f.at} on barren ground with no water within ${FIELD_WATER_M} m`);
+      fields++;
+    }
+  }
+  assert.ok(fields > 8, `${fields} fields`);
 });
 
 test('WG2 SITES: each type finds its own ground - the mine by the ore, the fortress on its height, the stilt village at the water\'s edge (mutants: a type\'s weights, the water town\'s reach)', () => {

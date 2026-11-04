@@ -30,6 +30,8 @@ export const DOOR_STREET_M = 4.5;
 export const STAIR_TREAD_LEAST_M = 0.22;
 /** How many of a service's best plots are tried, grown to its own building, before a house stands for it. */
 export const SERVICE_TRIES = 8;
+/** How near water a field on barren ground must lie, metres. */
+export const FIELD_WATER_M = 160;
 /** How far a town's wall stands out from what it holds, and the length of each of its pieces, metres. */
 export const WALL_MARGIN = 8, WALL_PIECE = 24;
 /** The convex hull of points each grown `margin` round (eight ways out), in turn round it: cross products alone. */
@@ -562,7 +564,7 @@ export function generateBakedTown(S, spec) {
             const mid = [start[0] + dx * along + acrossX * side * off, start[1] + dy * along + acrossY * side * off];
             const corners = [[1, 1], [1, -1], [-1, -1], [-1, 1]].map(([a, b]) => [mid[0] + (dx * a * width + acrossX * b * depth) / 2, mid[1] + (dy * a * width + acrossY * b * depth) / 2]);
             if ([mid, ...corners].some((point) => inside(point[0], point[1], 6) || !S.owns(...W(...point)) || waterAt(...point) || slopeAt(...point) > 0.08)) continue;
-            if (/** @type {any} */ (S.env(...W(...mid))).fertility < 0.15 && !S.waterNear(...W(...mid), 160)) continue;
+            if (/** @type {any} */ (S.env(...W(...mid))).fertility < 0.15 && !(S.waterNear(...W(...mid), FIELD_WATER_M) < FIELD_WATER_M)) continue;   // waterNear answers Infinity past its reach
             if (sown.some((other) => sq(other[0] - mid[0]) + sq(other[1] - mid[1]) < sq((width + depth) / 2 + 4))) continue;
             sown.push(mid);
             features.push({ kind: 'field', district: 'fields', at: W(...mid), size: [width, depth], dir: [dx, dy] });

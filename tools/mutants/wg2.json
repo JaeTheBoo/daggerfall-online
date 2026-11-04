@@ -923,5 +923,14 @@
     "tests": [
       "test/world/gen2/wg2_foundation.test.js"
     ]
+  },
+  {
+    "name": "WG2-field-water-unread",
+    "file": "src/world/gen2/settle/settlementGen.js",
+    "old": "!(S.waterNear(...W(...mid), FIELD_WATER_M) < FIELD_WATER_M)",
+    "new": "!S.waterNear(...W(...mid), FIELD_WATER_M)",
+    "tests": [
+      "test/world/gen2/wg2_settlements.test.js"
+    ]
   }
 ]
