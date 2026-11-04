@@ -2153,6 +2153,13 @@ export class Renderer {
     // with the world has to be mapped through the rect the world was
     // drawn into. Normalized and bottom-left, exactly as it arrived.
     this._worldViewportFrame = null;
+    // The two rects are records kept for the renderer's life and filled in place each frame: no reader keeps one past
+    // its frame (the getter hands a copy). The client size a host read for its rect rides with it, -1 when none.
+    this._wvPending = { x: 0, y: 0, w: 1, h: 1 };
+    this._wvFrame = { x: 0, y: 0, w: 1, h: 1 };
+    this._wvClientW = -1;
+    this._wvClientH = -1;
+    this._wlEye = [0, 0, 0];   // the frame's eye for the window light's sun, kept: sunFor reads it only within the call
   }
 
   /**
@@ -2170,9 +2177,14 @@ export class Renderer {
    * world frame's shrunk rect - the EV6 law: the renderer owns GL
    * state, and state it owns must not leak between scenes.
    */
-  setWorldViewport(rect) {
-    this._worldViewportPending = rect && (rect.x !== 0 || rect.y !== 0 || rect.w !== 1 || rect.h !== 1)
-      ? { x: rect.x, y: rect.y, w: rect.w, h: rect.h } : null;
+  setWorldViewport(rect, clientW = -1, clientH = -1) {   // the client size the host read this frame, for the next beginFrame; -1 leaves it to the layout
+    const pending = this._wvPending;
+    if (rect && (rect.x !== 0 || rect.y !== 0 || rect.w !== 1 || rect.h !== 1)) {
+      pending.x = rect.x; pending.y = rect.y; pending.w = rect.w; pending.h = rect.h;
+      this._worldViewportPending = pending;
+    } else this._worldViewportPending = null;
+    this._wvClientW = clientW;
+    this._wvClientH = clientH;
   }
 
   /** The pixel rect the frame's world pass is drawing into, or null
@@ -5946,14 +5958,16 @@ void main() { vec4 t = texture(uTex, vUV); if (t.a < 0.5) discard; outColor = ve
     this._lptDrawn?.fill(null);   // NODE-OUTLINE: and the 3D trees a frame drew
     // EV6: the shadows reset with the counters - whatever ran between
     // frames (UI passes, another context's work) is not trusted. The
-    // cloud-shadow upload stamps are the same kind of claim (RS-3) and
-    // reset here too, not only behind the conditional deck bump above.
+    // cloud-shadow upload stamps are the same kind of claim (RS-3): a new
+    // stamp forgets them here too, not only behind the conditional deck bump above.
     this._lastProgram = null;
     this._lastVao = null;
-    this._csUploaded = {};
+    this._csStamp++;
     const gl = this.gl;
-    const w = this.canvas.clientWidth;
-    const h = this.canvas.clientHeight;
+    const w = this._wvClientW >= 0 ? this._wvClientW : this.canvas.clientWidth;   // the size the host read this frame, else the layout's
+    const h = this._wvClientH >= 0 ? this._wvClientH : this.canvas.clientHeight;
+    this._wvClientW = -1;
+    this._wvClientH = -1;
     if (this.canvas.width !== w || this.canvas.height !== h) {
       this.canvas.width = w;
       this.canvas.height = h;
@@ -5966,16 +5980,21 @@ void main() { vec4 t = texture(uTex, vUV); if (t.a < 0.5) discard; outColor = ve
     // clips a clear), so the strip the bar covers still clears - which
     // is what Unity does too, the bar simply paints over it.
     {
-      const r = this._worldViewportPending;
+      const r = this._worldViewportPending, kept = this._wvFrame;
       this._worldViewportPending = null;
-      this._worldViewportFrame = r ? { ...r } : null;   // FIELD-GUN19: the record, for the 2D pass
+      if (r) { kept.x = r.x; kept.y = r.y; kept.w = r.w; kept.h = r.h; }
+      this._worldViewportFrame = r ? kept : null;   // FIELD-GUN19: the record, for the 2D pass
       this._worldViewportPx = this._viewportPx(r);
       if (this._worldViewportPx) this._restoreWorldViewport();
     }
     // WL1: the frame's kind of window light, and the sun a building's glass lets in - the shadow pass draws its map for it
     this._wlKind = this._wlKindOf(opts);
     this._wlNow = performance.now();
-    this._wlSun = this._wlKind === 'inside' && this._shadows ? this._wl.sunFor([-(view[0] * view[12] + view[1] * view[13] + view[2] * view[14]), -(view[4] * view[12] + view[5] * view[13] + view[6] * view[14]), -(view[8] * view[12] + view[9] * view[13] + view[10] * view[14])], this._wlNow, this._wlGlass) : null;
+    const eye = this._wlEye;
+    eye[0] = -(view[0] * view[12] + view[1] * view[13] + view[2] * view[14]);
+    eye[1] = -(view[4] * view[12] + view[5] * view[13] + view[6] * view[14]);
+    eye[2] = -(view[8] * view[12] + view[9] * view[13] + view[10] * view[14]);
+    this._wlSun = this._wlKind === 'inside' && this._shadows ? this._wl.sunFor(eye, this._wlNow, this._wlGlass) : null;
     this._beginLane(proj, view, lightDir, opts?.world === true);   // EL2/EL3/EL4: the maps, the images and the frame, before the clear
     // LC1: the lantern grid for this frame's lights, on a WORLD frame of the lane alone (a panel bracket's frame is another view and another viewport: every light)
     this._clustersLive = !!this._lane && opts?.world === true && !this._panelSaved && this._spriteDepth === 0 && this._studioDepth === 0 && this._buildClusters(proj, view);
@@ -9065,7 +9084,7 @@ void main() { vec4 t = texture(uTex, vUV); if (t.a < 0.5) discard; outColor = ve
     gl.uniform1i(this.bbUSpectral, 0);
     gl.uniform4f(this.bbUConceal, 0, 0, 0, 0);   // ECV1: plain unless a batch says otherwise
     const opaque = this._bbOpaque ??= [];
-    opaque.length = 0;
+    let opaqueCount = 0;   // kept across frames: written from the front, read to the count, its slots let go after the draw
     // AUDIT 68 S16-bbkey-stale-shadow-reach: a batch is keyed for the
     // sort below, which reads `b._bbKey`, and no longer for anyone else.
     // AUDIT PERF-CROWD2 F1 keyed every batch BEFORE the cull because the
@@ -9079,11 +9098,11 @@ void main() { vec4 t = texture(uTex, vUV); if (t.a < 0.5) discard; outColor = ve
       if (ghostShaded(b) || b.conceal) continue;
       if (bbCull && !this._bbVisible(b)) { this.stats.bbCulled++; continue; }   // PERF-CROWD2
       billboardKey(b);
-      opaque.push(b);
+      opaque[opaqueCount++] = b;
     }
-    sortByKey(opaque);   // LA-COST2: the key order the string sort gave (a depth tie keeps its first-drawn flat), by bucket (billboardKey.js)
-    for (let batchIndex = 0, batchCount = opaque.length; batchIndex < batchCount; batchIndex++) drawOne(opaque[batchIndex]);
-    opaque.length = 0;
+    sortByKey(opaque, opaqueCount);   // LA-COST2: the key order the string sort gave (a depth tie keeps its first-drawn flat), by bucket (billboardKey.js)
+    for (let batchIndex = 0, batchCount = opaqueCount; batchIndex < batchCount; batchIndex++) drawOne(opaque[batchIndex]);
+    for (let batchIndex = 0; batchIndex < opaqueCount; batchIndex++) opaque[batchIndex] = null;
     // LPT1: THE LOW-POLY TREES, on this program with this frame's light - and the lasts forgotten, since they bind their
     // own atlases and send their own size and origin. Drawn ONCE: the frame's set is spent here, so a later call this
     // frame (a spell, the gibs) or a scene the host leaves for (an interior) draws none and gives no picture way

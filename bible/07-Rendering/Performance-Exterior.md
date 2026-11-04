@@ -89,6 +89,12 @@ cheap without changing the picture. The general laws and instruments are `Perfor
 - The town loop mints no frame's worth of garbage: people, plaques and flats update in place. A pixel without gates
   reads a frozen empty list; the pixel walk's order is sorted by a comparator that answers a sign; the billboard pass
   walks its lists by index.
+- The frame's lists and records are kept and refilled in place: the pixel walk's list, the player's light, the street's
+  two pools and the still-tracker's last position (`src/scenes/frameKept.js`). A person's record key is made once a
+  pair (`src/scenes/townScratch.js` `recordFrameKey`). The collider's query lists and the billboard pass's cutout list
+  are written from the front and read to their count, and the slots past it are let go (`src/player/collider.js`
+  `letGoPast`; `src/render/renderer.js` `drawBillboards`). The renderer's world rect and window-light eye are records
+  filled in place.
 - The collider's buckets that stand still (doors, levers, static models) are filed on a coarse grid, so a ray or a
   sphere asks only the buckets under its own box; moving and oversized buckets are asked by every query. One visited set
   is cleared per bucket, and the marks' stamp starts a new epoch on wrap (`src/player/collider.js`).
