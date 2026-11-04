@@ -18,6 +18,11 @@ LINK_SELF=${LINK_SELF:-10.66.0.1}
 # A realm character lives in its home on the relay, and the home saves it to the account service's vault.
 CHAR_HOME=${CHAR_HOME:-on}
 WORKERD=$APP/server/node_modules/@cloudflare/workerd-linux-64/bin/workerd
+# Keys made here and no account file left: the account service moved across the line, and its data with it.
+if [ -z "$VAULT_AT" ] && [ -f "$BETA/secrets/relay.env" ] && [ ! -f "$BETA/secrets/account.env" ]; then
+  echo "the account service runs across the line: set VAULT_AT=10.66.0.2:8787"
+  exit 1
+fi
 
 echo "== keys and configs"
 sudo -u dfo -H env CHAR_HOME="$CHAR_HOME" bash -euo pipefail <<'AS_DFO'
