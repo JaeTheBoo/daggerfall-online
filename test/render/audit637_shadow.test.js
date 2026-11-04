@@ -235,18 +235,23 @@ test('AUDIT 637 B2: a swaying wood whose one tree stands in a lantern\'s CORNER 
   assert.deepEqual(run(true), off, 'and with the pre-pass on, the same');
 });
 
-test('AUDIT 637 B2: UNDER THE STATIC CACHE TOO, a wood is asked of its quads once a lantern - the static faces and the dynamic ones each find it dropped from the lists, where every face walked its placements before (mutants: either cache-on ask of the quads gone)', () => {
-  const run = (prepass) => withTuning(prepass, () => {
+test('AUDIT 637 B2: UNDER THE STATIC CACHE TOO, a wood is asked of its quads once a lantern - the static faces and the dynamic ones each find it dropped from the lists, where every face walked its placements before: by walkers, by flats that sway where they stand, and by walkers with the movers\' hold off (mutants: either cache-on ask of the quads gone)', () => {
+  const run = (prepass, sway) => withTuning(prepass, () => {
     const { g, r } = night();   // the static cache on, as it ships
     // forty-one trees along x at z = 0, a still wood and a swaying one; four lanterns 60 off the line, inside both
-    // woods' spheres, their cubes (far 12) clear of every tree; a walker by each lantern, so its dynamic faces redraw
+    // woods' spheres, their cubes (far 12) clear of every tree; by each lantern a walker, or (`sway`) a flat that sways
+    // where it stands, so its dynamic faces redraw: a sway's redraw never asks the movers' hold
     const line = (z) => Array.from({ length: 41 }, (_, i) => [i * 5 - 100, 0, z]);
     const still = r.createBillboardBatch(504, 1, { w: 3, h: 7 }, line(0));
     const swaying = r.createBillboardBatch(504, 2, { w: 3, h: 7 }, line(1));
     swaying.sway = 1;
     const lights = new Float32Array([0, 2.5, 60, 12, 30, 2.5, -55, 12, -40, 3, 62, 12, 55, 2, -50, 12]);
     const walkers = [];
-    for (let i = 0; i < 4; i++) { const b = r.createBillboardBatch(504, 3, { w: 1, h: 1.8 }, [[0, 0, 0]]); walkers.push(b); }
+    for (let i = 0; i < 4; i++) {
+      const b = r.createBillboardBatch(504, 3, { w: 1, h: 1.8 }, [[0, 0, 0]]);
+      if (sway) { b.sway = 1.4; b.origin = [lights[i * 4] + 2, 0, lights[i * 4 + 2]]; }
+      walkers.push(b);
+    }
     let walks = 0, on = false;
     for (const wood of [still, swaying]) { const q = wood._place; wood._place = new Proxy(q, { get(t, k) { if (on && k === 'pts') walks++; return t[k]; } }); }
     const sp = r.shadows, render = sp.render.bind(sp);
@@ -254,7 +259,7 @@ test('AUDIT 637 B2: UNDER THE STATIC CACHE TOO, a wood is asked of its quads onc
     const out = [];
     let faces = 0;
     for (let f = 0; f < 6; f++) {
-      walkers.forEach((b, i) => { b.origin = [lights[i * 4] + Math.sin(f + i) * 2, 0, lights[i * 4 + 2] + Math.cos(f) * 2]; });
+      if (!sway) walkers.forEach((b, i) => { b.origin = [lights[i * 4] + Math.sin(f + i) * 2, 0, lights[i * 4 + 2] + Math.cos(f) * 2]; });
       out.push(frameOf(g, r, lights, () => { r.setFlatWind([6, 2, 3.7, 1]); r.drawBillboards([still, swaying, ...walkers], RIGHT, UP); }));
       faces += sp.stats.staticFaces + sp.stats.dynFaces;
     }
@@ -264,12 +269,18 @@ test('AUDIT 637 B2: UNDER THE STATIC CACHE TOO, a wood is asked of its quads onc
   // the answers kept (bounds.js placementsInVolumeOf) a still lantern's faces walk the woods once, on the frame they
   // are named, so the kept answers would hide a dead pre-pass on every frame after; this pin holds the pre-pass, perfvol the memo
   SHADOW_TUNING.volumeMemo = false;
-  let base, now;
-  try { base = run(false); now = run(true); } finally { SHADOW_TUNING.volumeMemo = true; }
-  assert.deepEqual(now.out, base.out, 'the same draws');
-  assert.ok(base.faces >= 4 * 6 * 5, `the lanterns drew their static faces and then their dynamic ones every frame (${base.faces})`);
-  assert.ok(base.walks >= 4 * 6 * 5, `the base walked the woods' placements from the faces (${base.walks})`);
-  assert.equal(now.walks, 0, `now no face walks them (${now.walks})`);
+  const hold = SHADOW_TUNING.moverHold;
+  try {
+    // the walkers' redraw asks the quads before the movers' hold; a sway's redraw, and any with the hold off, asks them itself
+    for (const [sway, held, at] of [[false, true, 'walkers'], [true, true, 'flats swaying in place'], [false, false, 'walkers, the movers\' hold off']]) {
+      SHADOW_TUNING.moverHold = held;
+      const base = run(false, sway), now = run(true, sway);
+      assert.deepEqual(now.out, base.out, `${at}: the same draws`);
+      assert.ok(base.faces >= 4 * 6 * 5, `${at}: the lanterns drew their static faces and then their dynamic ones every frame (${base.faces})`);
+      assert.ok(base.walks >= 4 * 6 * 5, `${at}: the base walked the woods' placements from the faces (${base.walks})`);
+      assert.equal(now.walks, 0, `${at}: now no face walks them (${now.walks})`);
+    }
+  } finally { SHADOW_TUNING.volumeMemo = true; SHADOW_TUNING.moverHold = hold; }
 });
 
 test('AUDIT 637 B2: the walk empties every list it opens, whatever came before it - frames whose pass never discards draw what the pass without the pre-pass draws (mutants: a list reused without emptying it)', () => {

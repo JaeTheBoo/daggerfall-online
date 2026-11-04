@@ -36,7 +36,7 @@ numbers, and the renderer is our own code. The player sees it as every frame of 
 - **Culling.** Pure plane extraction and box tests (`src/render/frustum.js`); every pixel's terrain, placement and
   billboard batch is tested. `?cull=off` is the escape hatch.
 - **Batching.** A streamed pixel's static RMB models are one mesh with one sub-mesh per texture
-  (`src/render/staticBatch.js`); a dungeon level and an interior room batch the same way. A town pixel's batch also
+  (`src/render/staticBatch.js`); a dungeon level and an interior room batch the same way. A streamed pixel's batch also
   keeps its triangles by ground column for the near shadow maps (`Performance-Exterior.md`).
 - **Depth first.** A dungeon level is one mesh drawn a texture at a time, so a pixel can be lit once for each wall
   drawn over it. Its shadow cells in the view are drawn first, with colour off and depth pushed a little back

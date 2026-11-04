@@ -608,3 +608,91 @@ test('SUN-REACH: in cascade 0\'s box but past its radius across the light, a cas
   assert.ok(gapOf(on.solids.corner) > READ_TEXELS, `the corner mesh stands past every read of cascade 0 (${gapOf(on.solids.corner)} texels)`);
   assert.ok(gapOf(on.solids.sheared) < READ_TEXELS - 30, `the sheared mesh's corner stands inside cascade 0's reads (${gapOf(on.solids.sheared)} texels)`);
 });
+
+test('SUN-REACH: WHAT THE BOUND CANNOT READ IS KEPT - each caster here stands past cascade 0\'s radius by the bound the walk would take without its keep, while what it draws reaches into the reads: a mesh whose vertices were written again after its record, a flat drawn larger than the size it was born at, a flat with a scale of its own; and, 100,000 units out, a mesh past the radius but within the float slack. Each is drawn by all three cascades, as with the reach off, and its twin past what the bound keeps is left out of cascade 0 (mutants: a rebaked mesh bounded by its recorded sphere; a single flat bounded by its stored radius; a self-scaled flat cut; the float slack dropped)', () => {
+  const sun = SUNS[0], rl = Math.hypot(sun[2], sun[0]), right = [sun[2] / rl, 0, -sun[0] / rl];   // the sun replay's flat basis
+  /** The casters `put` makes about eye `E`, recorded one frame and replayed the next, `after` run between: the
+   *  cascades that draw each in the replay, and cascade 0's matrix. */
+  const run = (E, reach, put) => {
+    const g = recordingGl();
+    const r = new Renderer(g.canvas);
+    r.setLightingLane(EL_LANE);
+    for (const key of ['504_1', '300_0']) r.textures.set(key, { id: `tex-${key}` });
+    r.setLighting(new Float32Array([0.5, 0.5, 0.5]), 0.55, new Float32Array([1, 1, 1]));
+    const { X, Y, vps } = boxAxes(E, sun);
+    const d45 = (D) => [0, 1, 2].map((i) => E[i] + (D / Math.SQRT2) * (X[i] + Y[i]));   // D across the light, on the box's diagonal
+    const { solids = {}, flats = {}, after = () => {} } = put(r, d45);
+    const frame = () => {
+      SHADOW_TUNING.override = true; SHADOW_TUNING.sunPrepass = true; SHADOW_TUNING.sunReach = reach;
+      try {
+        g.draws.length = 0;
+        r.beginFrame(I, viewAt(E), sun, WORLD_FRAME);
+        const shadow = g.draws.slice();
+        for (const o of Object.values(solids)) r.drawMesh(o.mesh, o.matrix, null);
+        if (Object.keys(flats).length) r.drawBillboards(Object.values(flats), RIGHT, UP);
+        r.drawScreenQuad({ id: 'ui' }, { x: 0, y: 0, w: 10, h: 10 });
+        return shadow;
+      } finally { SHADOW_TUNING.override = SHIPPED.override; SHADOW_TUNING.sunPrepass = SHIPPED.sunPrepass; SHADOW_TUNING.sunReach = SHIPPED.sunReach; }
+    };
+    frame();
+    after();
+    const shadow = frame(), fbs = r.shadows.sunFbos.map((o) => o.id);
+    const cascades = (hit) => SHADOW_CASCADES.map((_, c) => shadow.some((d) => d[3] === fbs[c] && hit(d)));
+    const drawn = {};
+    for (const [name, o] of Object.entries(solids)) drawn[name] = cascades((d) => d[2] === o.mesh.vao.id);
+    for (const [name, b] of Object.entries(flats)) drawn[name] = cascades((d) => d[2] === b.vao.id && d[6] === (b._ibOff | 0));
+    return { drawn, vp: vps[0], solids, flats };
+  };
+  const box = (id, d45, D) => { const s = boxMesh(id, [0, 0, 0], [0.5, 0.5, 0.5]); s.mesh.triIndices = s.tri; return { ...s, matrix: placed(ID3, d45(D)) }; };
+  /** A single flat born at size `born` and drawn at `drawn`, its card's centre D off. */
+  const flat = (r, d45, D, born, drawn, opts) => {
+    const b = r.createBillboardBatch(504, 1, born, [[0, 0, 0]], opts);
+    b.size = drawn;
+    const p = d45(D);
+    b.origin = [p[0], p[1] - drawn.h / 2, p[2]];
+    return b;
+  };
+  let moved = null;
+  const near = (r, d45) => {
+    // a sail baked again between its record and its replay: recorded 15.5 off, past the radius, then written 5.6 nearer
+    // the eye; its twin is not baked again
+    const rebaked = box('vao-rebaked', d45, 15.5), unbaked = box('vao-unbaked', d45, 15.5);
+    const to = d45(9.9), from = d45(15.5);
+    moved = rebaked.pos.map((v, i) => v + to[i % 3] - from[i % 3]);
+    return {
+      solids: { rebaked, unbaked },
+      flats: {
+        grown: flat(r, d45, 13.2, { w: 1, h: 1 }, { w: 5, h: 7 }),   // a mobile pool's: born one by one, drawn larger
+        small: flat(r, d45, 13.2, { w: 1, h: 1 }, { w: 1, h: 1 }),
+        scaled: flat(r, d45, 13.6, { w: 2, h: 2 }, { w: 2, h: 2 }, { scales: [4] }),   // its card four times the batch's size
+        unscaled: flat(r, d45, 13.6, { w: 2, h: 2 }, { w: 2, h: 2 }),
+      },
+      after: () => r.updateMeshVertices(rebaked.mesh, moved, new Float32Array(moved.length)),
+    };
+  };
+  const E = [3, 1.6, -2];
+  const on = run(E, true, near), off = run(E, false, near);
+  const WANT = { rebaked: [true, true, true], unbaked: [false, true, true], grown: [true, true, true], small: [false, true, true], scaled: [true, true, true], unscaled: [false, true, true] };
+  for (const [name, want] of Object.entries(WANT)) {
+    assert.deepEqual(off.drawn[name], [true, true, true], `the reach off: the ${name} caster in every cascade`);
+    assert.deepEqual(on.drawn[name], want, `the ${name} caster, cascade by cascade`);
+  }
+  // what each keep holds: the caster it keeps draws into cascade 0's reads
+  const eye = texelOf(on.vp, E);
+  const meshGap = (o, pos) => casterGap({ kind: 0, mesh: o.mesh, matrix: o.matrix }, null, on.vp, eye, 0, null, new Map([[o.mesh, { pos, tri: o.tri }]]));
+  const cardGap = (b, size) => { const card = { origin: b.origin, size, sway: 0 }; return casterGap({ kind: 2, flatWind: [0, 0, 0, 0] }, card, on.vp, eye, 0, right, new Map([[card, { centers: [[0, 0, 0]] }]])); };
+  assert.ok(meshGap(on.solids.rebaked, on.solids.rebaked.pos) > READ_TEXELS, 'where the sail was recorded, it draws past every read');
+  assert.ok(meshGap(on.solids.rebaked, moved) < READ_TEXELS - 30, `baked again, it draws into the reads (${meshGap(on.solids.rebaked, moved)} texels)`);
+  assert.ok(cardGap(on.flats.grown, on.flats.grown.size) < READ_TEXELS - 30, `the grown card draws into the reads (${cardGap(on.flats.grown, on.flats.grown.size)} texels)`);
+  assert.ok(cardGap(on.flats.scaled, { w: 8, h: 8 }) < READ_TEXELS - 30, `the scaled card draws into the reads (${cardGap(on.flats.scaled, { w: 8, h: 8 })} texels)`);
+  // 100,000 units out the slack is two units: a mesh within it, past the radius, is kept; one past it too is left out
+  const FAR = [1e5 + 3, 1.6, -1e5 - 2], rad = Math.sqrt(0.75);
+  const slack = 1e-5 * (Math.abs(FAR[0]) + Math.abs(FAR[1]) + Math.abs(FAR[2]) + 2 * SHADOW_SUN_DEPTH);
+  assert.ok(slack > 1.5, `the float slack out there (${slack})`);
+  const far = (r, d45) => ({ solids: { inSlack: box('vao-in-slack', d45, 12 + rad + slack / 2), pastSlack: box('vao-past-slack', d45, 12 + rad + slack + 0.3) } });
+  const farOn = run(FAR, true, far), farOff = run(FAR, false, far);
+  for (const [name, want] of Object.entries({ inSlack: [true, true, true], pastSlack: [false, true, true] })) {
+    assert.deepEqual(farOff.drawn[name], [true, true, true], `100,000 units out, the reach off: the ${name} mesh in every cascade`);
+    assert.deepEqual(farOn.drawn[name], want, `100,000 units out: the ${name} mesh, cascade by cascade`);
+  }
+});
