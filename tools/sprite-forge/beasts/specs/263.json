@@ -1,0 +1,32 @@
+{
+ "archive": 263,
+ "name": "Centaur",
+ "beast": "centaur",
+ "elevation": 10,
+ "work": [
+  340,
+  260
+ ],
+ "records": [
+  {"anim": "walk", "view": 0, "frames": 4, "canvas": [64, 109], "scale": -41, "place": [35, 105]},
+  {"anim": "walk", "view": 1, "frames": 4, "canvas": [160, 107], "scale": -41, "place": [111, 104]},
+  {"anim": "walk", "view": 2, "frames": 4, "canvas": [174, 104], "scale": -41, "place": [114, 103]},
+  {"anim": "walk", "view": 3, "frames": 4, "canvas": [111, 103], "scale": -41, "place": [60, 99]},
+  {"anim": "walk", "view": 4, "frames": 4, "canvas": [57, 103], "scale": -41, "place": [27, 99]},
+  {"anim": "attack", "view": 0, "frames": 5, "canvas": [108, 110], "scale": -41, "place": [82, 107]},
+  {"anim": "attack", "view": 1, "frames": 5, "canvas": [185, 109], "scale": -41, "place": [135, 106]},
+  {"anim": "attack", "view": 2, "frames": 5, "canvas": [209, 105], "scale": -41, "place": [147, 104]},
+  {"anim": "attack", "view": 3, "frames": 5, "canvas": [150, 102], "scale": -41, "place": [88, 98]},
+  {"anim": "attack", "view": 4, "frames": 5, "canvas": [88, 102], "scale": -41, "place": [25, 97]},
+  {"anim": "hurt", "view": 0, "frames": 1, "canvas": [81, 145], "scale": -41, "place": [59, 150]},
+  {"anim": "hurt", "view": 1, "frames": 1, "canvas": [111, 139], "scale": -41, "place": [66, 141]},
+  {"anim": "hurt", "view": 2, "frames": 1, "canvas": [133, 133], "scale": -41, "place": [67, 132]},
+  {"anim": "hurt", "view": 3, "frames": 1, "canvas": [102, 127], "scale": -41, "place": [45, 123]},
+  {"anim": "hurt", "view": 4, "frames": 1, "canvas": [75, 131], "scale": -41, "place": [22, 127]},
+  {"anim": "idle", "view": 0, "frames": 1, "canvas": [62, 109], "scale": -41, "place": [32, 106]},
+  {"anim": "idle", "view": 1, "frames": 1, "canvas": [159, 107], "scale": -41, "place": [110, 104]},
+  {"anim": "idle", "view": 2, "frames": 1, "canvas": [173, 104], "scale": -41, "place": [113, 103]},
+  {"anim": "idle", "view": 3, "frames": 1, "canvas": [107, 102], "scale": -41, "place": [58, 97]},
+  {"anim": "idle", "view": 4, "frames": 1, "canvas": [57, 103], "scale": -41, "place": [28, 98]}
+ ]
+}

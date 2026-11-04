@@ -1,0 +1,209 @@
+"""The centaur (TEXTURE.263): a chestnut horse's body a metre and a quarter at the withers, with a man's muscled torso
+rising from its chest, a long black tail of hair from his head, bracers on his forearms, and a spear over two metres
+long in his right hand. It stands on the four-legged plan (quadruped.py): the plan's neck and head joints are the man's
+waist and chest, and his torso is the plan's head piece, fused onto the horse's withers. The arms are skinned along
+their joints; the head, the hair, the bracers and the spear are rigid.
+
+Rotations are degrees about a joint's rest axes (+X left, +Y back, +Z up; the centaur faces -Y): a limb hanging down
+swings forward on -X; the horse's trunk pitches nose-down on +X; the tail rises on +X."""
+import math
+
+import numpy as np
+
+import materials
+from beastkit import Piece, Skin, chain_weights, hang, rigid, tube, weights_over
+from body import blob, blob_mesh, ramp
+from quadruped import Quadruped
+
+WAIST, CHEST_TOP = 1.28, 1.86   # the man's waist and the base of his neck
+
+
+class Centaur(Quadruped):
+    """The plan with a man's torso for its head piece: the torso goes with the waist below and the chest above."""
+
+    def head_weights(self, p):
+        up = ramp(p[:, 2], 1.5, 1.7)
+        return weights_over(self.body_joints, ['neck', 'head'], np.stack([1 - up, up], axis=1))
+
+
+PLAN = Centaur(
+    spine={'pelvis': (0.55, 1.15), 'spine': (-0.1, 1.18), 'chest': (-0.55, 1.15), 'neck': (-0.62, WAIST),
+           'head': (-0.64, CHEST_TOP - 0.05), 'jaw': (-0.68, CHEST_TOP + 0.1)},
+    legs={'shoulder': (0.17, -0.5, 0.95), 'elbow': (0.17, -0.46, 0.62), 'wrist': (0.16, -0.5, 0.33),
+          'hip': (0.18, 0.55, 0.95), 'knee': (0.18, 0.42, 0.6), 'hock': (0.17, 0.65, 0.38)},
+    tail=(5, (0.86, 1.15), (0.1, 0.12), (0.05, 0.03)), tail_from=(0, 0.76, 1.12),
+    paw=(0.0, -0.04, -0.31), toe=(0.0, -0.06, -0.36),
+    trunk=([(0, 0.86, 1.08), (0, 0.55, 1.13), (0, -0.1, 1.08), (0, -0.55, 1.08), (0, -0.7, 1.05)],
+           [(0.0, 0.08, 0.08, 0.08), (0.08, 0.22, 0.2, 0.25), (0.25, 0.26, 0.23, 0.3), (0.55, 0.25, 0.22, 0.33),
+            (0.85, 0.24, 0.24, 0.3), (1.0, 0.17, 0.18, 0.2)]),
+    # the man's torso, from the horse's chest to his neck, leaning a little back: (t, half width, back, front)
+    head=([(0, -0.6, 1.12), (0, -0.62, WAIST + 0.05), (0, -0.64, 1.58), (0, -0.65, CHEST_TOP - 0.06),
+           (0, -0.66, CHEST_TOP + 0.04)],
+          [(0.0, 0.2, 0.15, 0.16), (0.25, 0.19, 0.11, 0.12), (0.55, 0.25, 0.12, 0.15), (0.82, 0.31, 0.11, 0.12),
+           (0.93, 0.12, 0.07, 0.07), (1.0, 0.065, 0.055, 0.055)]),
+    fore=[(0.0, 0.13, 0.14, 0.14), (0.3, 0.1, 0.11, 0.11), (0.5, 0.06, 0.07, 0.07), (0.85, 0.045, 0.05, 0.05),
+          (0.93, 0.055, 0.055, 0.055), (1.0, 0.06, 0.05, 0.05)],
+    hind=[(0.0, 0.15, 0.17, 0.17), (0.3, 0.12, 0.14, 0.14), (0.45, 0.07, 0.08, 0.08), (0.7, 0.05, 0.055, 0.055),
+          (0.9, 0.05, 0.05, 0.05), (1.0, 0.06, 0.05, 0.05)],
+    nape=(-0.62, -0.6))
+SKELETON = PLAN.skel
+# the man's arm (the left; the right mirrors it): shoulder, elbow, wrist and the hand's end
+ARM = [(0.29, -0.64, 1.78), (0.36, -0.62, 1.52), (0.35, -0.7, 1.28), (0.34, -0.74, 1.2)]
+for s in 'LR':
+    _m = (lambda x: (lambda p: (p[0] * x, p[1], p[2])))(1.0 if s == 'L' else -1.0)
+    SKELETON.joints.update({f'arm_{s}': ('head', _m(ARM[0])), f'fore_{s}': (f'arm_{s}', _m(ARM[1])),
+                            f'hand_{s}': (f'fore_{s}', _m(ARM[2]))})
+    SKELETON.order += [f'arm_{s}', f'fore_{s}', f'hand_{s}']
+
+
+def rest(j):
+    return SKELETON.rest(j)
+
+
+def palette():
+    mats = {
+        'coat': materials.speckle('coat', (0.16, 0.06, 0.025), (0.34, 0.15, 0.06), scale=20.0, at=0.45, rough=0.5,
+                                  metal=0.0),
+        'skin': materials.speckle('skin', (0.38, 0.24, 0.13), (0.52, 0.34, 0.19), scale=20.0, at=0.45, rough=0.45,
+                                  metal=0.0),
+        'hoof': materials.plain('hoof', (0.3, 0.12, 0.14), rough=0.4, spec=0.5),
+        'hair': materials.speckle('hair', (0.015, 0.015, 0.017), (0.1, 0.1, 0.11), scale=70.0, at=0.5, rough=0.45,
+                                  metal=0.0),
+        'bracer': materials.plain('bracer', (0.05, 0.05, 0.055), metal=0.6, rough=0.35),
+        'shaft': materials.plain('shaft', (0.12, 0.07, 0.03), rough=0.6, spec=0.3),
+        'blade': materials.plain('blade', (0.04, 0.04, 0.045), metal=0.8, rough=0.3),
+        'eye': materials.plain('eye', (0.02, 0.02, 0.02), rough=0.2, spec=0.8),
+        'blood': materials.plain('blood', (0.35, 0.0, 0.0), rough=0.4, spec=0.5),
+    }
+    for name, f in materials.TINT.items():
+        if name in mats:
+            materials.tint(mats[name], f)
+    return mats
+
+
+# colour classes in the reference (`ref_class`): 1 shadow, 2 the man's skin, 3 the horse's chestnut, 4 the hair and
+# the black of his gear
+CLASS = {'skin': 2, 'coat': 3, 'hair': 4, 'bracer': 4, 'blade': 4}
+GRADE_RGB = ('coat', 'skin', 'hair')
+
+
+def ref_class(rgb):
+    r, g, b = (rgb[..., k].astype(int) for k in range(3))
+    lo, hi = np.minimum(np.minimum(r, g), b), np.maximum(np.maximum(r, g), b)
+    out = np.ones(rgb.shape[:-1], dtype=np.int8)
+    out[(r > g + 30) & (g > b + 10) & (r > 60) & (g < 0.62 * r)] = 3
+    out[(r > 120) & (g >= 0.62 * r) & (r > b + 40)] = 2
+    out[(hi - lo < 16) & (hi < 90)] = 4
+    return out
+
+
+def _pick(c, a):
+    """A face's slot: the man's skin on his torso, a hoof under a fetlock, the horse's coat elsewhere."""
+    if a[1] > 0.5 and c[2] > 1.2:
+        return 1
+    return 2 if c[2] < 0.07 else 0
+
+
+def build(M):
+    """The centaur's meshes: (skins, rigid parts as (object, joint))."""
+    body, tail = PLAN.build([M['coat'], M['skin'], M['hoof']], pick=_pick)
+    tail.me.materials[0] = M['hair']
+    skins, parts = [body, tail], []
+
+    def put(ob, joint, rides=None):
+        hang(parts, SKELETON, ob, joint, rides)
+    hz = CHEST_TOP + 0.16
+    head = [blob((0, -0.67, hz), (0.085, 0.1, 0.115)), blob((0, -0.73, hz - 0.07), (0.06, 0.06, 0.06)),
+            blob((0, -0.65, hz - 0.13), (0.055, 0.055, 0.06))]
+    put(rigid('head', blob_mesh('man_head', head, res=0.01), M['skin']), 'head', 'head')
+    # his hair: drawn back from the crown into one long tail falling over the horse's withers
+    hair = tube('hair', [(0, -0.64, hz + 0.08), (0, -0.55, hz + 0.02), (0, -0.4, hz - 0.18), (0, -0.25, hz - 0.45),
+                         (0, -0.15, hz - 0.7)],
+                [(0.0, 0.08, 0.07, 0.05), (0.2, 0.1, 0.07, 0.07), (0.6, 0.13, 0.05, 0.05), (1.0, 0.04, 0.02, 0.02)],
+                n=16, up=(0, -1, 0), step=0.012)
+    put(rigid('hair', hair, M['hair']), 'head', 'head')
+    for x in (1, -1):
+        put(rigid(f'eye_{x}', blob_mesh(f'eye_{x}', [blob((0.035 * x, -0.76, hz + 0.01), (0.014, 0.008, 0.009))],
+                                         res=0.004), M['eye']), 'head', 'head')
+    for s in 'LR':
+        x = 1.0 if s == 'L' else -1.0
+        pts = [(p[0] * x, p[1], p[2]) for p in ARM]
+        me = tube(f'arm_{s}', pts, [(0.0, 0.075, 0.075, 0.075), (0.3, 0.06, 0.06, 0.06), (0.55, 0.05, 0.05, 0.05),
+                                    (0.85, 0.04, 0.04, 0.04), (1.0, 0.04, 0.04, 0.04)], n=14, up=(1, 0, 0), step=0.012)
+        names = [f'arm_{s}', f'fore_{s}', f'hand_{s}']
+        arm = Skin(SKELETON, f'arm_{s}', me, M['skin'], names,
+                   weights_over(names, names, chain_weights(np.array([v.co[:] for v in me.vertices]), pts, 0.04)))
+        arm.pieces = [Piece(f'arm_{s}', None, None, pts)]
+        skins.append(arm)
+        el, wr = np.array(pts[1]), np.array(pts[2])
+        put(rigid(f'bracer_{s}', tube(f'bracer_{s}', [tuple(el + (wr - el) * 0.3), tuple(el + (wr - el) * 0.95)],
+                                      [(0.0, 0.058, 0.058, 0.058), (1.0, 0.05, 0.05, 0.05)], n=12, up=(1, 0, 0),
+                                      step=0.012), M['bracer']), f'fore_{s}')
+    # the spear, through his right fist and level, its blade ahead
+    fist = np.array(rest('hand_R')[:]) + np.array((0.0, -0.05, -0.05))
+    butt, neck = fist + np.array((0, 0.75, 0)), fist + np.array((0, -1.45, 0))
+    r = 0.016
+    put(rigid('shaft', tube('shaft', [tuple(butt), tuple(neck)], [(0.0, r, r, r), (1.0, r, r, r)], n=8, up=(0, 0, 1),
+                            step=0.02), M['shaft']), 'hand_R')
+    tip = tuple(neck + np.array((0, -0.16, 0)))
+    put(rigid('blade', blob_mesh('blade', [blob(tip, (0.06, 0.17, 0.012))], res=0.01), M['blade']), 'hand_R')
+    put(rigid('blood', blob_mesh('blood', [blob((0.03, -0.76, hz + 0.06), (0.04, 0.03, 0.03))], res=0.012),
+              M['blood']), 'head', 'head')
+    return skins, parts
+
+
+def _arms(rot, right=(-10, 0, -8), left=(-5, 0, 8), fore=(-30, -25)):
+    rot.update({'arm_R': right, 'arm_L': left, 'fore_R': (fore[0], 0, 0), 'fore_L': (fore[1], 0, 0),
+                'hand_R': (-right[0] - fore[0], 0, 0)})   # the spear kept level
+    return rot
+
+
+def walk(frame, n=4):
+    rot = PLAN.walk_legs(frame / n, fore=(22, 45, 30), hind=(20, 25, 30, 8))
+    rot.update(PLAN.tail_pose(-12, 10, 6 * math.sin(2 * math.pi * frame / n)))
+    rot.update({'neck': (-4, 0, 2 * math.sin(2 * math.pi * frame / n)), 'head': (0, 0, 0)})
+    return _arms(rot), None, 0.0
+
+
+# the thrust over its five frames: the spear drawn up and back over the shoulder, levelled overhead, driven forward
+# and down, and drawn back
+THRUST = [(-70, -60), (-160, -20), (-110, -5), (-60, -40), (-20, -30)]   # the right arm's raise, the elbow's bend
+
+
+def attack(frame, n=5):
+    rot = PLAN.walk_legs(0.0, 0.3)
+    rot.update(PLAN.tail_pose(-12, 10))
+    arm, el = THRUST[frame]
+    rot.update({'neck': (-6 + 4 * (frame >= 2), 0, -10 + 6 * frame), 'head': (0, 0, 0)})
+    return _arms(rot, right=(arm, 0, -15), fore=(el, -25)), None, 0.0
+
+
+def hurt(frame, n=1):
+    pitch = -35
+    rot = {'pelvis': (pitch, 0, 0), 'neck': (20, 0, 8), 'head': (10, 0, 6)}
+    for s in 'LR':
+        rot[f'shoulder_{s}'] = (-40, 0, 0)
+        rot[f'elbow_{s}'] = (70, 0, 0)
+        rot[f'wrist_{s}'] = (-50, 0, 0)
+        rot[f'hip_{s}'] = (-pitch * 0.85, 0, 0)
+        rot[f'hock_{s}'] = (-pitch * 0.15 + 10, 0, 0)
+    rot.update(PLAN.tail_pose(-5, 25))
+    return _arms(rot, right=(-40, 0, -30), left=(-30, 0, 30)), [f'hock_{s}' for s in 'LR'], 0.0
+
+
+def idle(frame, n=1):
+    rot = PLAN.walk_legs(0.0, 0.15)
+    rot.update(PLAN.tail_pose(-14, 8))
+    return _arms(rot), None, 0.0
+
+
+ANIMS = {'walk': walk, 'attack': attack, 'hurt': hurt, 'idle': idle}
+
+
+def pose_for(anim, frame, yaw, adj=None):
+    rot, planted, lift = ANIMS[anim](frame)
+    return PLAN.pose(rot, planted, lift, yaw, adj)
+
+
+_ARM_P = [p for s in 'LR' for p in [(f'arm_{s}', 0, 10), (f'arm_{s}', 2, 8), (f'fore_{s}', 0, 10)]]
+PARAMS = {a: [q for q in PLAN.params(tail_bones=(0, 2)) if q[0] != 'jaw'] + _ARM_P for a in ANIMS}
