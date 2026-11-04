@@ -60,6 +60,15 @@ cheap without changing the picture. The general laws and instruments are `Perfor
 - **Ground last.** The visible pixels' ground is drawn after every opaque mesh, so ground fragments under buildings and trees fail
   the depth test instead of being shaded in full.
 - Every visible pixel's water is one call.
+- The copy of the frame under that water is only the part the water can read (`src/render/waterSurface.js`
+  `waterRowsReach`). Each sheet's box goes through its matrix, the lift and the swell, is cut at the near plane and is
+  projected. The part is then widened by the push's own bound at the box's nearest distance to the eye, and by the
+  edge the look is held inside. A later list that reads past the part takes the rest of the frame as it then stands,
+  so a frame draws one list (`test/render/underwaterreach.test.js` holds the hosts to it). The one-surface door and the
+  sea copy the whole frame. With no air pass, a list asks no copy.
+- The air pass's emitter programs send a uniform only when it differs from what the program holds
+  (`src/render/airPass.js` `heldMoved`). The identity view and the sampler units go up once in a program's life; the
+  view-projection, the depth's terms and a flat record's wind go up when they change.
 - A sky told to hide its clouds skips computing them (the dome's deck at cover 0, Dynamic Skies' sheets under the
   volumetric clouds); the resolve skips images that were not drawn (`src/render/airPass.js`).
 
@@ -99,6 +108,8 @@ cheap without changing the picture. The general laws and instruments are `Perfor
 - `test/render/perfexta.test.js`, `test/render/perfextb.test.js`, `test/render/perfextd.test.js` - the shadow, flat and
   shader slices
 - `test/render/perfarena.test.js`, `test/render/perfvol.test.js`, `test/render/perfalloc1.test.js` - arenas and walks
+- `test/render/underwaterreach.test.js` - the copy under the water; `test/render/airemitonce.test.js` - the emitters'
+  uniforms
 - `test/render/fb1021b_grass.test.js` - the grass rim's deadlines
 - `test/render/towncells.test.js` - the town's shadow columns: what each map draws, the slices, the same depth
 - `test/render/shadowonce.test.js`, `test/render/grasssweep.test.js`, `test/scenes/frameneutral.test.js` - what the pass
