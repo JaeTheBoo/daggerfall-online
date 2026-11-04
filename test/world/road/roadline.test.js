@@ -244,6 +244,10 @@ test('ROAD-LINE a settlement\'s streets stamped exact: a street the paving\'s at
   const far = emptyRoadLine();
   stampStreets(far, [{ width: 6, path: [[100, 100], [200, 100]] }]);
   assert.ok(roadLineAt(far, 150 / M, 160 / M).paved === 0 && roadLineField(far, 150 / M, 160 / M).paved >= 3.5, 'far off it, as far as a byte says');
+  // a village's street (`earth`): the dirt's however wide, never the paving
+  const village = emptyRoadLine();
+  stampStreets(village, [{ width: 6, earth: true, path: [[100, 300], [300, 300]] }]);
+  assert.ok(roadLineAt(village, 200 / M, 300 / M).dirt > 0.99 && roadLineAt(village, 200 / M, 300 / M).paved === 0, 'a village\'s street earth');
 });
 
 test('ROAD-LINE the grass to the line: a blade reads the land under a painted tile and stands to the road\'s own edge; a tile the line does not draw that a painter marked (a river\'s) stays bare, and a pixel with no lines keeps the painters\' mask (mutants: the ground byte, the share, the river kept, the old mask)', () => {
@@ -298,4 +302,8 @@ test('ROAD-LINE a World 2.0 town\'s ways drawn by their own shapes: a street at 
   }
   assert.equal(roadLineAt(line, 40, 32).paved, 0, 'a street no paving');
   assert.equal(stampWays(line, ways), 0, 'stamped again, nothing moves');
+  // a village's plaza: a disc worn to earth, no paving
+  const green = emptyRoadLine();
+  stampWays(green, { squares: [[30, 30, 3, 0]] });
+  assert.ok(roadLineAt(green, 30, 30).dirt > 0.99 && roadLineAt(green, 30, 30).paved === 0, 'a village\'s plaza earth, no cobbles');
 });

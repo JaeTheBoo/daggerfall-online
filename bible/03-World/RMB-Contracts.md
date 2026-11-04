@@ -306,7 +306,9 @@ the pads' floor.
 
 Where the enhanced ground draws roads by their lines (`Roads.md`, ROAD-LINE), a settlement's streets on its dry cut
 pads are stamped into its pixel's lines (`roadLine.js` `stampStreets`): each stretch a capsule at its width, a street of
-4 m or more the paving's and a narrower lane the dirt's, drawn no narrower than 3.6 m. The terrain draws them on the
+4 m or more the paving's and a narrower lane the dirt's, drawn no narrower than 3.6 m. A village has no cobbles
+(`settlementStyles.js` `cobbledIn`: a city or a town paves; a village and smaller do not): its streets are the dirt's,
+and in the classic skin its street quads are packed earth (`CAPITAL_ART.earth`). The terrain draws them on the
 yards with their own soft edge, and the ground model lays no street quad. The classic skin keeps the quads. The pixel's
 texture takes the streets on the yards' first draw.
 

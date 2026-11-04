@@ -236,7 +236,7 @@
   {
     "name": "ROADLINE-stamp-kind",
     "file": "src/world/road/roadLine.js",
-    "old": "const channel = street.width >= ROAD_LINE.paved ? 1 : 2,",
+    "old": "const channel = !street.earth && street.width >= ROAD_LINE.paved ? 1 : 2,",
     "new": "const channel = 1,",
     "tests": [
       "test/world/road/roadline.test.js"
@@ -263,8 +263,8 @@
   {
     "name": "ROADLINE-streets-quads-kept",
     "file": "src/scenes/settlementHost.js",
-    "old": "style, dry, !lined), lined,",
-    "new": "style, dry, true), lined,",
+    "old": "style, dry, !lined, cobbled), lined,",
+    "new": "style, dry, true, cobbled), lined,",
     "tests": [
       "test/world/settlement/rmbc4_stand.test.js"
     ]
@@ -362,8 +362,8 @@
   {
     "name": "ROADLINE-ways-plaza-dirt",
     "file": "src/world/road/roadLine.js",
-    "old": "moved += stampShape(line, 1, segmentBox(midX, midY, midX, midY, radius),",
-    "new": "moved += stampShape(line, 2, segmentBox(midX, midY, midX, midY, radius),",
+    "old": "stampShape(line, paved ? 1 : 2, segmentBox(midX",
+    "new": "stampShape(line, 2, segmentBox(midX",
     "tests": [
       "test/world/road/roadline.test.js"
     ]
@@ -400,6 +400,24 @@
     "file": "src/world/terrain/terrainGen.js",
     "old": "ways: wayCells ? flattenAt.ways : null, wayCells })",
     "new": "ways: null, wayCells: null })",
+    "tests": [
+      "test/world/road/roadline.test.js"
+    ]
+  },
+  {
+    "name": "ROADLINE-ways-village-plaza-paved",
+    "file": "src/world/road/roadLine.js",
+    "old": "stampShape(line, paved ? 1 : 2, segmentBox(midX",
+    "new": "stampShape(line, 1, segmentBox(midX",
+    "tests": [
+      "test/world/road/roadline.test.js"
+    ]
+  },
+  {
+    "name": "ROADLINE-earth-street-paved",
+    "file": "src/world/road/roadLine.js",
+    "old": "const channel = !street.earth && street.width >= ROAD_LINE.paved ? 1 : 2,",
+    "new": "const channel = street.width >= ROAD_LINE.paved ? 1 : 2,",
     "tests": [
       "test/world/road/roadline.test.js"
     ]

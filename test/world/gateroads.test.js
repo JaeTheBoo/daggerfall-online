@@ -268,7 +268,7 @@ test('GATE-ROADS the wiring: the pixel\'s build hands the town\'s gates on its r
 // ── WITH ARENA2: the freeware's cities ──────────────────────────
 const ARENA2 = process.env.ARENA2_PATH;
 const HAVE = !!ARENA2 && ['BLOCKS.BSA', 'MAPS.BSA', 'WOODS.WLD'].every((f) => existsSync(join(ARENA2, f)));
-test('GATE-ROADS with ARENA2: online the Bay\'s walled cities keep Beautiful Cities\' rings - every sixth one\'s every gate joined to the painter\'s roads where a third were; walled on their outline (the packs off) their gates on streets where a sixth were; past the Bay every sixth city\'s every gate on the road; the gate model\'s floor its opening (mutants: the roads never laid; the slide unread)', { skip: HAVE ? false : 'ARENA2_PATH not set', timeout: 900_000 }, async () => {
+test('GATE-ROADS with ARENA2: online the Bay\'s walled cities keep Beautiful Cities\' rings - every sixth one\'s gates joined to the painter\'s roads, nine in ten where one in seven were; walled on their outline (the packs off) their gates on streets where a sixth were; past the Bay every sixth city\'s every gate on the road; the gate model\'s floor its opening (mutants: the roads never laid; the slide unread)', { skip: HAVE ? false : 'ARENA2_PATH not set', timeout: 900_000 }, async () => {
   // the gate model's opening (GATE_OPENING): its floor face, every point at the ground, x -8.05 to 1.68 m of its frame
   const { Arch3dFile } = await import('../../src/formats/arch3dFile.js');
   const arch = new Arch3dFile(); arch.load(new Uint8Array(readFileSync(join(ARENA2, 'ARCH3D.BSA'))));
@@ -336,7 +336,7 @@ test('GATE-ROADS with ARENA2: online the Bay\'s walled cities keep Beautiful Cit
   const bay = sw.rows.filter((l) => l.exterior?.exteriorData?.blockNames?.some((x) => /^WALLAA/.test(x))).filter((_, k) => k % 6 === 0);
   for (const loc of bay) assert.equal(wallBayCity(loc, sw.maps, sw.blocks), false, `${loc.name}: Beautiful Cities' ring kept`);
   const b = tally(bay, () => [roadsB, tracksB]);
-  assert.ok(b.gates > 250 && b.after === b.gates && b.before / b.gates < 0.4, `the Bay's gates on the road: ${b.before} of ${b.gates} before, ${b.after} now`);
+  assert.ok(b.gates > 250 && b.after > b.gates * 0.9 && b.before / b.gates < 0.2, `the Bay's gates on the road: ${b.before} of ${b.gates} before, ${b.after} now (a gate with no road in reach opens onto the land)`);
   // past the Bay: every sixth city template, walled on its outline, a road every way
   setTownWallPaths(() => ({ roads: ROADS_EVERY_WAY, tracks: 0, curved: false }));
   try {

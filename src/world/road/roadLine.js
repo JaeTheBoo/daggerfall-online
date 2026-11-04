@@ -181,7 +181,7 @@ export const WAY_HALF_LEAST = ROAD_LINE.least / 2 / 6.4;
 /**
  * A World 2.0 town's ways stamped into its pixel's lines by their own shapes (world/road/townWays.js's `ways`, tiles):
  * each street and lane a capsule at its own half width (no narrower than WAY_HALF_LEAST) and each field its quad, the
- * dirt's; the plaza its disc, the paving's. The tiles they wore are left out of the raster (roadLineBytes' `wayCells`),
+ * dirt's; the plaza its disc, a town's paved and a village's earth. The tiles they wore are left out of the raster (`wayCells`),
  * so a way is drawn as it was laid out, never as the corners it wore. Answers how many samples it moved.
  * @param {Uint32Array} line @param {{ streets?: number[][], lanes?: number[][], squares?: number[][], fields?: number[][] }} ways
  */
@@ -196,7 +196,7 @@ export function stampWays(line, ways) {
     const easts = ring.map((corner) => corner[0]), norths = ring.map((corner) => corner[1]);
     moved += stampShape(line, 2, [Math.min(...easts), Math.min(...norths), Math.max(...easts), Math.max(...norths)], (x, y) => (pointInRing([x, y], ring) ? -1 : 1) * edgeDistance([x, y], ring));
   }
-  for (const [midX, midY, radius] of ways.squares ?? []) moved += stampShape(line, 1, segmentBox(midX, midY, midX, midY, radius), (x, y) => Math.hypot(x - midX, y - midY) - radius);
+  for (const [midX, midY, radius, paved = 1] of ways.squares ?? []) moved += stampShape(line, paved ? 1 : 2, segmentBox(midX, midY, midX, midY, radius), (x, y) => Math.hypot(x - midX, y - midY) - radius);
   return moved;
 }
 
@@ -262,16 +262,16 @@ export const emptyRoadLine = () => new Uint32Array(DIM * DIM * 3);
 
 /**
  * A settlement's streets stamped into its pixel's lines, in place: each stretch a capsule down its path at its width (no
- * narrower than ROAD_LINE.least), a street the paving's and a lane the dirt's, its distance written where it is the
- * nearer - within its pad (`within`, a ring: the larger of the two distances), so it ends on the pad's rim and is never
- * drawn on the ground below it. Exact, so it needs no smoothing; its bends are round. Answers how many samples it moved.
- * @param {Uint32Array} line @param {{ path: number[][], width: number, within?: number[][] }[]} streets pixel metres
+ * narrower than ROAD_LINE.least), a street the paving's and a lane or an `earth` street (a village's) the dirt's, its
+ * distance written where it is the nearer - within its pad (`within`, a ring: the larger of the two distances), so it
+ * ends on the pad's rim, never on the ground below it. Exact, so it needs no smoothing. Answers how many samples moved.
+ * @param {Uint32Array} line @param {{ path: number[][], width: number, earth?: boolean, within?: number[][] }[]} streets pixel metres
  * @param {number} [tileM] a tile's metres
  */
 export function stampStreets(line, streets, tileM = 6.4) {
   let moved = 0;
   for (const street of streets) {
-    const channel = street.width >= ROAD_LINE.paved ? 1 : 2, half = Math.max(street.width, ROAD_LINE.least) / 2 / tileM;
+    const channel = !street.earth && street.width >= ROAD_LINE.paved ? 1 : 2, half = Math.max(street.width, ROAD_LINE.least) / 2 / tileM;
     const points = street.path.map(([e, n]) => [e / tileM, n / tileM]), ring = /** @type {any} */ (street.within);
     const pad = (/** @type {number} */ x, /** @type {number} */ y) => {
       if (!ring) return -Infinity;

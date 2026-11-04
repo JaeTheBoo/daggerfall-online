@@ -8,6 +8,11 @@ import { kernelUnits } from '../gen2/regionSampler.js';
 import { worldPixelKey } from '../worldWide/worldGrid.js';
 import { STREAMING_TERRAIN_SCALE, MAX_TERRAIN_HEIGHT } from '../terrain/terrainSampler.js';
 import { SETTLEMENT_ORDINAL_MAX } from '../gen2/settle/buildingRecord.js';
+import { LOCATION_TYPES } from '../../formats/mapsFile.js';
+
+/** A settlement type's location type: a walled or a market town a hamlet, the rest villages. */
+const TOWN_TYPES = Object.freeze({ town: LOCATION_TYPES.TownHamlet, fortifiedTown: LOCATION_TYPES.TownHamlet, riverTown: LOCATION_TYPES.TownHamlet, port: LOCATION_TYPES.TownHamlet });
+export const settle2LocationType = (/** @type {{ type: string }} */ town) => TOWN_TYPES[town.type] ?? LOCATION_TYPES.TownVillage;
 
 /** Location indices count down from here, past the capitals' (tamrielCapitals.js -41,000,000). */
 export const SETTLE2_INDEX_BASE = 42_000_000;

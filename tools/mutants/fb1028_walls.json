@@ -228,7 +228,7 @@
   {
     "name": "FB1028-yards-read-the-new-roads",
     "file": "src/world/terrain/terrainGen.js",
-    "old": "    if (hasLocation && locationRect?.gateRoads) yardPaths = yardRoads(tilemap, paths, tileData, locationRect.gateRoads);   // FB1028 YARDS: #1184's roads",
+    "old": "    if (hasLocation && locationRect?.gateRoads) yardPaths = yardRoads(yard.tilemap, yard.paths, yard.tileData, locationRect.gateRoads);   // FB1028 YARDS: #1184's roads",
     "new": "    if (hasLocation && locationRect?.gateRoads) yardPaths = null;   // FB1028 YARDS: #1184's roads",
     "tests": [
       "test/world/fb1028_walls.test.js"
@@ -440,8 +440,8 @@
   {
     "name": "FB1028-Y2-the-paths-unswapped",
     "file": "src/world/terrain/terrainGen.js",
-    "old": "    if (yardGround && locationRect?.ring) yardPaths = ringAsWas(yardPaths ?? paths, locationRect.ring, yardGround);   // FB1028 YARDS Y2",
-    "new": "    if (false) yardPaths = ringAsWas(yardPaths ?? paths, locationRect.ring, yardGround);   // FB1028 YARDS Y2",
+    "old": "    if (yardGround && locationRect?.ring) yardPaths = ringAsWas(yardPaths ?? yard.paths, locationRect.ring, yardGround);   // FB1028 YARDS Y2",
+    "new": "    if (false) yardPaths = ringAsWas(yardPaths ?? yard.paths, locationRect.ring, yardGround);   // FB1028 YARDS Y2",
     "tests": [
       "test/world/fb1028_walls.test.js",
       "test/world/fb1028_yards_past.test.js"

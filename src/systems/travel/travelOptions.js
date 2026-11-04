@@ -714,7 +714,7 @@ export function createTravelOptions(deps = {}) {
   /** OW-ROAD-TRUE (travelAutopilot.js lanePursuit): THE ROAD'S OWN LINE a leg walks - from the last leg's pixel middle to
    *  this one's, the lane a road or a track runs on (travelPaths.js: middle to middle) - for a leg walked on a road or a
    *  track; null for the rest: open ground has no line to keep, a sea leg is the helm's, a join aims at its own point
-   *  (OW-ROADSIDE), the ring's points between themselves walk its paving point to point (OW-TOWN-RING), and the route's
+   *  (OW-ROADSIDE), the ring's points between themselves walk round the town point to point (OW-TOWN-RING), and the route's
    *  first leg has no leg behind it. AUDIT OW-REVISITED L2-3: the road INTO a town's ring is laned to the ring's point
    *  (its own line, ringPassPoints), and the road out of it from the ring's last point - both lie on the road. */
   function routeLane(r, i) {

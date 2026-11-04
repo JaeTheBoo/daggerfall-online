@@ -158,9 +158,12 @@ test('RMBC4 the host: stands what a built pixel holds, draws it, files it with t
   assert.equal(customModelFor(lastIds.features), null, 'its features too');
   assert.equal(standSettlement({ px: 0, py: 0, settlement: { ordinal: 99, layout: L } }, null, 0), null, 'no row');
   assert.equal(standSettlement(P, null, -1), null, 'no run');
-  const sand = art(CAPITAL_ART.sandstone);   // the host paves in the row's style (mutant: the style unpassed)
-  const styled = standSettlement(P, null, 0);
-  assert.ok([styled.ground, styled.features].every((model) => model.subMeshes.some((m) => m.textureArchive === sand[0] && m.textureRecord === sand[1])), 'its ground and its features');
+  const sand = art(CAPITAL_ART.sandstone), earth = art(CAPITAL_ART.earth);   // the host paves in the row's style (mutant: the style unpassed)
+  const styled = standSettlement(P, null, 0), wears = (model, [archive, record]) => model.subMeshes.some((m) => m.textureArchive === archive && m.textureRecord === record);
+  assert.equal(ROW.type, 2, 'the row a village');
+  assert.ok(wears(styled.features, sand) && wears(styled.ground, earth) && !wears(styled.ground, sand), 'its features in its style, a village\'s streets packed earth, no cobbles (mutant: the size unread)');
+  const quay = standSettlement({ ...P, tilemap: new Uint8Array(128 * 128) }, null, 0);   // every pad over its pixel's water: paved whole, a quay's
+  assert.ok(wears(quay.ground, sand), 'a quay paved in its style (mutant: the style unpassed)');
 });
 
 test('RMBC4 the wiring (by source): the world builds, frames, draws, drops and asks the host; a settlement door\'s record answers the door; the pixel carries its layout (mutants: each seam)', () => {
@@ -505,6 +508,9 @@ test('RMBC4 ROAD-LINE: where the ground draws its roads by their lines, a settle
   const o = plan.origin, street = plan.streets.find((st) => { const d = plan.pads.find((x) => x.id === st.pad); return d && !d.legacy && d.base !== 'raised'; });
   const [a, b] = street.path, mid = [(a[0] + b[0]) / 2 + o.east, (a[1] + b[1]) / 2 + o.north];
   assert.ok(Math.max(roadLineAt(p.roadLine, mid[0] / 6.4, mid[1] / 6.4).paved, roadLineAt(p.roadLine, mid[0] / 6.4, mid[1] / 6.4).dirt) > 0.99, 'its street in its pixel\'s lines');
+  // a village's: earth, never the paving, however wide (mutant: the size unread)
+  const wide = plan.streets.filter((st) => st.width >= 4 && plan.pads.some((d) => d.id === st.pad && !d.legacy && d.base !== 'raised'));
+  assert.ok(wide.length > 0 && wide.every((st) => { const [s0, s1] = st.path, at = [(s0[0] + s1[0]) / 2 + o.east, (s0[1] + s1[1]) / 2 + o.north]; return roadLineAt(p.roadLine, at[0] / 6.4, at[1] / 6.4).paved < 0.01; }), 'a village\'s wide streets earth, no cobbles');
   // and within its pad: past a street's end, off every pad, no street drawn on the ground below
   let past = 0;
   for (const st of plan.streets.filter((x) => x.width >= 4)) {

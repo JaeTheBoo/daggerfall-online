@@ -12,7 +12,8 @@ on the travel map and in the Overworld.
   terrain worker takes them ready-made. If they cannot load, the port's own generator builds a network instead
   (`src/world/road/roadNetwork.js`), calibrated against the mod's data.
 - **The painter** (`src/world/road/roadPainter.js`). A port of the mod's painter: roads in whole tiles (paving record 46,
-  diagonal flanks 47 and 55), tracks in Daggerfall's dirt-to-grass tiles, an arm stopping at a town's rect. It records
+  diagonal flanks 47 and 55), tracks in Daggerfall's dirt-to-grass tiles, an arm running on to a town's own tiles. The
+  mod paves a ring round every town on a road; here no town has one (`ring`, off), only one road per way in. It records
   which tiles it wrote, so later readers know a road tile from a town's paving. Rivers and streams paint when their
   switch is on.
 - **The map** draws the network as lines on the travel map.
@@ -66,8 +67,9 @@ on the travel map and in the Overworld.
 ## Daggerfall Unity
 
 Basic Roads is a DFU mod; the painter and data are ported 1:1. Departures: clear roadsides, the network past the Bay
-(land law, curves, named roads in Cyrodiil), fords and bridges over carved rivers, the blended edge, and the road drawn
-by its line in the enhanced skin.
+(land law, curves, named roads in Cyrodiil), fords and bridges over carved rivers, the blended edge, the road drawn by
+its line in the enhanced skin, and no ring road round a town (the owner: fewer roads, one per way in). The parity test
+asks for the ring, so the mod's own painter is still checked byte for byte.
 
 ## Code and tests
 

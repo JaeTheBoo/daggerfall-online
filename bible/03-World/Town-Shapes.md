@@ -1,7 +1,7 @@
 # Town Shapes
 
 Towns away from perfect squares. Every town's ground follows an organic outline round its buildings, flattened to its
-own land and eased back into the country, with the sea kept and a paved ring road round it. Towns past the Bay take
+own land and eased back into the country, with the sea kept and each road meeting it on its own way in. Towns past the Bay take
 unique block outlines; the Bay's towns keep every building. Walled cities are walled on their outline, their gates
 where the roads come in. The Imperial City is round. The player sees it in the shape of every town, its walls and its
 approach roads.
@@ -18,8 +18,10 @@ approach roads.
   the mean of the land under it, then eased back to the land over up to 12 tiles or a grade limit, never past its share
   of the way to the pixel's edge, so a neighbour meets it. The sea is kept past the ease. The Deep Waters bake, the
   landforms' lift and the classic pass read the same outline.
-- **The ring road** (`townRoadRing`, `src/world/road/roadPainter.js`). Basic Roads' road round a location paves the dry
-  tiles just off the outline, never water.
+- **No ring road** (`src/world/road/roadPainter.js` `ring`). Basic Roads paves a ring round every town on a road. Here
+  each road's arm crosses the town's margin to its own tiles, and no more of the margin is paved. A gate's road runs on
+  to the nearest arm. The ring (`townRoadRing`: the dry tiles just off the outline) is painted on copies for the yards
+  alone, so every yard stands where it stood.
 - **Past the Bay** (TS3). Every clone town past the Bay (Arena's places, the countryside's towns; never a capital or a
   lair) lays only the blocks of a unique outline; edge blocks are left out.
 - **Walls** (`src/world/townWalls.js`, `src/world/townOutline.js`). A walled city past the Bay is walled on its outline

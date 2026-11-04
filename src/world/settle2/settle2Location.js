@@ -9,12 +9,10 @@ import { regionOfTheatre } from '../../formats/mapsTables.js';
 import { theatreAt } from '../worldWide/worldGrid.js';
 import { isNamedBuildingType } from '../buildingNames.js';
 import { locationKeyOf } from '../locationKey.js';
-import { settle2BlockName, settle2LocationIndex, settle2Base, settle2Towns, WORLD_HEIGHT } from './settle2Towns.js';
+import { settle2BlockName, settle2LocationIndex, settle2Base, settle2Towns, settle2LocationType, WORLD_HEIGHT } from './settle2Towns.js';
 import { settle2TownRecords, settle2TownGround } from './settle2Blocks.js';
 
-/** A settlement type's location type: a walled or a market town a hamlet, the rest villages. */
-const TOWN_TYPES = Object.freeze({ town: LOCATION_TYPES.TownHamlet, fortifiedTown: LOCATION_TYPES.TownHamlet, riverTown: LOCATION_TYPES.TownHamlet, port: LOCATION_TYPES.TownHamlet });
-export const settle2LocationType = (town) => TOWN_TYPES[town.type] ?? LOCATION_TYPES.TownVillage;
+export { settle2LocationType };
 
 /**
  * A TOWN'S LOCATION on its pixel: `base` the template it takes the fields a town carries from (world/tamrielCapitals.js

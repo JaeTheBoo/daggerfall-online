@@ -41,7 +41,7 @@ function inQuad(quad, x, y) {
 
 /**
  * Wear a town's ways into a pixel's tile corners: `streets` and `lanes` each [ax, ay, bx, by, half] (tiles), `squares`
- * each [cx, cy, r], `fields` each four corners in turn. Water keeps its corners. `paths` (the grass's mask) is told each
+ * each [cx, cy, r, paved] (stone, or a village's earth), `fields` each four corners in turn. Water keeps its corners. `paths` (the grass's mask) is told each
  * tile a street, a lane or a square wore two corners of; `touched`, each tile any way wore one of that no painter before
  * held (roadLine.js stampWays draws those). Answers how many corners it laid. @param {Uint8Array} tileData 129 x 129
  * @param {{ streets?: number[][], lanes?: number[][], squares?: number[][], fields?: number[][] }} ways
@@ -81,12 +81,12 @@ export function paintTownWays(tileData, ways, paths = null, tdDim = 129, touched
   };
   band(ways.lanes, WAY_HALF_MIN.lane);
   band(ways.streets, WAY_HALF_MIN.street);
-  for (const [midX, midY, radius] of ways.squares ?? []) {
+  for (const [midX, midY, radius, paved = 1] of ways.squares ?? []) {
     for (let y = lo(Math.floor(midY - radius)); y <= hi(Math.ceil(midY + radius)); y++)
       for (let x = lo(Math.floor(midX - radius)); x <= hi(Math.ceil(midX + radius)); x++) {
         const dx = x - midX,
           dy = y - midY;
-        if (dx * dx + dy * dy <= radius * radius) lay(x, y, STONE, true);
+        if (dx * dx + dy * dy <= radius * radius) lay(x, y, paved ? STONE : DIRT, true);
       }
   }
   if (paths)

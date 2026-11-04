@@ -138,7 +138,7 @@ test('WG2-TOWNS DECKS AND STAIRS: a dock\'s and a bridge\'s deck stand at their 
   }
 });
 
-test('WG2-TOWNS FIELDS AND WALKERS: Tava Wells\' fields lie in strips along the tracks out of its gates, clear of the town, and stamp no ground - the terrain ploughs them, wears its streets and lanes to dirt and lays its square in stone (road/townWays.js); a terrace\'s edge is shut to the walkers but at its stair, and so are the well and the stalls (mutants: a field off its way, the stamp kept, the ways unworn, the ring\'s gap, a closed band)', async () => {
+test('WG2-TOWNS FIELDS AND WALKERS: Tava Wells\' fields lie in strips along the tracks out of its gates, clear of the town, and stamp no ground - the terrain ploughs them, wears its streets and lanes to dirt and lays a town\'s square in stone, a village\'s in earth (road/townWays.js); a terrace\'s edge is shut to the walkers but at its stair, and so are the well and the stalls (mutants: a field off its way, the stamp kept, the ways unworn, the ring\'s gap, a closed band)', async () => {
   const { paintTownWays } = await import('../../../src/world/road/townWays.js');
   const tava = T.settle2TownAt(1046, 452), fields = tava.town.features.filter((x) => x.kind === 'field');
   const tracks = tava.town.roads.filter((r) => r.from === 'approach');
@@ -154,7 +154,11 @@ test('WG2-TOWNS FIELDS AND WALKERS: Tava Wells\' fields lie in strips along the 
   const { ways } = Bk.settle2TownGround(tava), corners = new Uint8Array(129 * 129).fill(2);
   paintTownWays(corners, ways);
   const at = (p) => { const [x, z] = local(tava, p); return corners[Math.round(x / 6.4) + Math.round(z / 6.4) * 129]; };
-  assert.equal(at([tava.town.plaza.x, tava.town.plaza.y]), 3, 'its square laid in stone');
+  assert.equal(at([tava.town.plaza.x, tava.town.plaza.y]), 1, 'a village\'s square worn to earth, no cobbles');
+  const sentry = T.settle2TownAt(1095, 420), stone = new Uint8Array(129 * 129).fill(2);
+  paintTownWays(stone, Bk.settle2TownGround(sentry).ways);
+  const [sx, sz] = local(sentry, [sentry.town.plaza.x, sentry.town.plaza.y]);
+  assert.equal(stone[Math.round(sx / 6.4) + Math.round(sz / 6.4) * 129], 3, 'a walled town\'s square laid in stone');
   const inPixel = fields.filter((f) => { const [x, z] = local(tava, f.at); return x >= 0 && z >= 0 && x < P && z < P; });
   assert.ok(inPixel.length >= 2 && inPixel.every((f) => at(f.at) === 1), 'its fields in its pixel ploughed');
   const lane = tava.town.roads.find((r) => r.kind === 'lane' && r.from !== 'approach');

@@ -120,7 +120,7 @@ test('ROADS 2/AUDIT 51: a diagonal is one tile wide on the diagonal, and a road 
   // The rect is setLocationTiles' inclusive {xMin,xMax,yMin,yMax}. The
   // first draft of this pin sent {x,y,w,h}, which the seam never does,
   // and passed against a guard that compared to undefined (ROADS 5).
-  paintRoads(tileData, tilemap, DIR.NE, 0, { xMin: 60, xMax: 67, yMin: 60, yMax: 67 });
+  paintRoads(tileData, tilemap, DIR.NE, 0, { xMin: 60, xMax: 67, yMin: 60, yMax: 67 }, 129, { ring: true });   // the mod's ring, asked
   assert.equal(tilemap[100 * 128 + 100] & 0x3f, TILE.road, 'on x==y');
   assert.equal(tilemap[100 * 128 + 101] & 0x3f, TILE.roadGrass, 'flanked');
   assert.equal(tilemap[100 * 128 + 102], 0, 'one tile wide');
@@ -291,23 +291,24 @@ test('AUDIT ROADS F3: the heuristic is scaled by the road discount, so A* still 
 // ROADS 5 added was the painter's one piece that was ours (Audit 50
 // A2); with Hazelnut's data in play, 1:1 has no room for it. This pin
 // replaces ROADS 5's: an arm reaches the rect and STOPS.
-test('ROADS 22/AUDIT 51: a road pixel paves the rect\u2019s padding, the streets stand, nothing outside', () => {
+test('ROADS 22/AUDIT 51: a road pixel\u2019s arm crosses the rect\u2019s padding to the town\u2019s own tiles and paves no more of it - a town has no ring road; asked (`ring`, the yards\u2019 copy), the padding paved as the mod paves it; the streets stand, nothing outside (mutants: the ring painted unasked)', () => {
   const tileData = new Uint8Array(129 * 129).fill(TILE.grass);
-  const tilemap = new Uint8Array(128 * 128);
   const rect = { x: 56, y: 56, w: 16, h: 16, xMin: 56, xMax: 71, yMin: 56, yMax: 71 };
-  // the location's own tiles are non-zero (seeded by setLocationTiles);
-  // here a 4x4 block of "streets" in the middle of the rect
-  for (let y = 62; y < 66; y++) for (let x = 62; x < 66; x++) tilemap[y * 128 + x] = 0xff;
+  // the location's own tiles are non-zero (seeded by setLocationTiles); here a 4x4 block of "streets" in the rect's middle
+  const town = () => { const t = new Uint8Array(128 * 128); for (let y = 62; y < 66; y++) for (let x = 62; x < 66; x++) t[y * 128 + x] = 0xff; return t; };
+  const tilemap = town(), ringed = town();
   paintRoads(tileData, tilemap, DIR.S, 0, rect);
-  assert.equal(tilemap[10 * 128 + 63] & 0x3f, TILE.road, 'the arm');
-  assert.equal(tilemap[55 * 128 + 63] & 0x3f, TILE.road, 'reaches the rect');
-  // AUDIT 51, by oracle: the mod paints THROUGH the padding and a road
-  // pixel fills what is left of it - that band is how his towns ring.
-  assert.equal(tilemap[58 * 128 + 63] & 0x3f, TILE.road, 'the arm continues through the padding');
-  assert.equal(tilemap[70 * 128 + 58] & 0x3f, TILE.road, 'and the rest of the padding is paved');
-  assert.equal(tilemap[63 * 128 + 63], 0xff, 'the streets themselves are untouched');
-  // nothing OUTSIDE the rect but the arm: no edge annulus
-  for (const [x, y] of [[54, 64], [73, 64], [64, 73], [53, 53], [74, 74]]) assert.equal(tilemap[y * 128 + x], 0, `nothing outside the rect at ${x},${y}`);
+  paintRoads(tileData, ringed, DIR.S, 0, rect, 129, { ring: true });
+  for (const t of [tilemap, ringed]) {
+    assert.equal(t[10 * 128 + 63] & 0x3f, TILE.road, 'the arm');
+    assert.equal(t[55 * 128 + 63] & 0x3f, TILE.road, 'reaches the rect');
+    assert.equal(t[58 * 128 + 63] & 0x3f, TILE.road, 'and crosses its padding to the town');
+    assert.equal(t[63 * 128 + 63], 0xff, 'the streets themselves are untouched');
+    // nothing OUTSIDE the rect but the arm: no edge annulus
+    for (const [x, y] of [[54, 64], [73, 64], [64, 73], [53, 53], [74, 74]]) assert.equal(t[y * 128 + x], 0, `nothing outside the rect at ${x},${y}`);
+  }
+  assert.equal(tilemap[70 * 128 + 58], 0, 'no ring: the rest of the padding the land\'s');
+  assert.equal(ringed[70 * 128 + 58] & 0x3f, TILE.road, 'asked, the rest of the padding paved, the mod\'s ring');
 });
 
 // ROADS 5 (2026-09-01, Mac's first real-data look: "the roads are

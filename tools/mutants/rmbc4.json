@@ -165,8 +165,8 @@
   {
     "name": "ORGANIC-paving-host-unstyled",
     "file": "src/scenes/settlementHost.js",
-    "old": "ground: groundModel(plan, L.datum, new Map(L.cells.map((c) => [c.id, c])), style, dry, !lined),",
-    "new": "ground: groundModel(plan, L.datum, new Map(L.cells.map((c) => [c.id, c])), undefined, dry, !lined),",
+    "old": "ground: groundModel(plan, L.datum, new Map(L.cells.map((c) => [c.id, c])), style, dry, !lined, cobbled),",
+    "new": "ground: groundModel(plan, L.datum, new Map(L.cells.map((c) => [c.id, c])), undefined, dry, !lined, cobbled),",
     "tests": [
       "test/world/settlement/rmbc4_stand.test.js"
     ]
@@ -1586,6 +1586,52 @@
     "new": "export const fullResGround = (entry) => false;",
     "tests": [
       "test/world/settlement/rmbc4_stand.test.js"
+    ]
+  },
+  {
+    "name": "RMBC4-village-size-unread",
+    "file": "src/scenes/settlementHost.js",
+    "old": "const cobbled = cobbledIn(held.growth ? held.job.type : row.type);",
+    "new": "const cobbled = true;",
+    "tests": [
+      "test/world/settlement/rmbc4_stand.test.js"
+    ]
+  },
+  {
+    "name": "RMBC4-village-street-stamped-paved",
+    "file": "src/scenes/settlementHost.js",
+    "old": "width: street.width, earth: !cobbled, path:",
+    "new": "width: street.width, path:",
+    "tests": [
+      "test/world/settlement/rmbc4_stand.test.js"
+    ]
+  },
+  {
+    "name": "RMBC4-village-quads-cobbled",
+    "file": "src/scenes/settlementHost.js",
+    "old": "style, dry, !lined, cobbled), lined,",
+    "new": "style, dry, !lined), lined,",
+    "tests": [
+      "test/world/settlement/rmbc4_stand.test.js"
+    ]
+  },
+  {
+    "name": "RMBC4-village-quads-art",
+    "file": "src/world/settlement/settlementModels.js",
+    "old": "  const way = cobbled ? ground : art(CAPITAL_ART.earth);",
+    "new": "  const way = ground;",
+    "tests": [
+      "test/world/settlement/rmbc4_stand.test.js"
+    ]
+  },
+  {
+    "name": "RMBC4-cobbles-every-size",
+    "file": "src/world/settlement/settlementStyles.js",
+    "old": "locationType === LOCATION_TYPES.TownCity || locationType === LOCATION_TYPES.TownHamlet;",
+    "new": "locationType >= 0;",
+    "tests": [
+      "test/world/settlement/rmbc4_stand.test.js",
+      "test/world/settle2/wg2towns_features.test.js"
     ]
   }
 ]

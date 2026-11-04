@@ -198,8 +198,9 @@ the near grid streams its region's ground (Landforms on).
 
 Its blocks lay no ground (`CAPITAL_NO_GROUND`). The kernel wears its ways into the tile corners before the marching
 squares run (`world/road/townWays.js`), so each edge is the squares' own blend. A street is worn to dirt at least 0.9 of
-a tile from its line and a lane 0.75, a field to ploughed earth and the plaza to stone; water keeps its corners. The
-enhanced skin draws each way by its own shape at its own width, the plaza as paving (`Roads.md`). The
+a tile from its line and a lane 0.75, a field to ploughed earth, and a town's plaza to stone, a village's to earth
+(`settle2LocationType`, `cobbledIn`); water keeps its corners. The enhanced skin draws each way by its own shape at its
+own width, a town's plaza as paving (`Roads.md`). The
 location's rect is its outline, ways and fields grown by two tiles, and no road's curve paves over it. A path is a
 model, not a way: a tile's corners are 6.4 m apart, so a way worn for it would take the whole yard. A yard's wall shuts
 the walkers' grid along its line.

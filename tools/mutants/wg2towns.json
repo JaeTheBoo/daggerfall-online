@@ -462,8 +462,8 @@
   {
     "name": "WG2TOWNS-ways-square",
     "file": "src/world/road/townWays.js",
-    "old": "        if (dx * dx + dy * dy <= radius * radius) lay(x, y, STONE, true);",
-    "new": "        if (dx * dx + dy * dy <= radius * radius) lay(x, y, DIRT, true);",
+    "old": "lay(x, y, paved ? STONE : DIRT, true);",
+    "new": "lay(x, y, DIRT, true);",
     "tests": [
       "test/world/gen2/wg2_townplans.test.js"
     ]
@@ -622,6 +622,33 @@
     "new": "  else if (s.roof === FORMS.court && false) courtRoof(mb, s, set, roofTex, H, top);",
     "tests": [
       "test/world/settle2/wg2towns.test.js"
+    ]
+  },
+  {
+    "name": "WG2TOWNS-village-square-stone",
+    "file": "src/world/road/townWays.js",
+    "old": "lay(x, y, paved ? STONE : DIRT, true);",
+    "new": "lay(x, y, STONE, true);",
+    "tests": [
+      "test/world/settle2/wg2towns_features.test.js"
+    ]
+  },
+  {
+    "name": "WG2TOWNS-plaza-always-paved",
+    "file": "src/world/settle2/settle2Blocks.js",
+    "old": "cobbledIn(settle2LocationType(town)) ? 1 : 0]);",
+    "new": "1]);",
+    "tests": [
+      "test/world/settle2/wg2towns_features.test.js"
+    ]
+  },
+  {
+    "name": "WG2TOWNS-plaza-never-paved",
+    "file": "src/world/settle2/settle2Blocks.js",
+    "old": "cobbledIn(settle2LocationType(town)) ? 1 : 0]);",
+    "new": "0]);",
+    "tests": [
+      "test/world/settle2/wg2towns_features.test.js"
     ]
   }
 ]

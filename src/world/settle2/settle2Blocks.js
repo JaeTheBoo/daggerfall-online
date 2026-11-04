@@ -6,7 +6,8 @@
 // record the game reads (its type, quality, faction and name seed). Its interior is made from Daggerfall's own kit to its
 // footprint and storeys, a donor's people stood in it (world/interior/fabricInterior.js). Roads and the plaza paint the
 // ground; the town map's bytes are its buildings, and outside its footprint the walkers' grid is shut.
-import { settle2TownOf, settle2BlockName, settle2BlockOf, settle2BlockIndex, settle2BlockAt, settle2Base, sceneOf } from './settle2Towns.js';
+import { settle2TownOf, settle2BlockName, settle2BlockOf, settle2BlockIndex, settle2BlockAt, settle2Base, sceneOf, settle2LocationType } from './settle2Towns.js';
+import { cobbledIn } from '../settlement/settlementStyles.js';
 import { shellModelId, SHELL_ROOFS } from './settle2Shell.js';
 import { PREFABS } from '../gen2/settle/settlementGen.js';
 import { settle2Features, installSettle2Models, featureShapeOf, FEATURE_M } from './settle2Features.js';
@@ -123,7 +124,7 @@ function townPlan(at) {
     const list = raised || r.kind === 'lane' ? ways.lanes : ways.streets, half = r.width / 2 / TILE;
     for (let i = 0; i + 1 < r.pts.length; i++) list.push([...T(r.pts[i][0], r.pts[i][1]), ...T(r.pts[i + 1][0], r.pts[i + 1][1]), half]);
   }
-  ways.squares.push([...T(town.plaza.x, town.plaza.y), town.plaza.r / TILE]);
+  ways.squares.push([...T(town.plaza.x, town.plaza.y), town.plaza.r / TILE, cobbledIn(settle2LocationType(town)) ? 1 : 0]);   // a town's plaza paved, a village's earth
   // its features (settle2Features.js) - each a misc model at its anchor - its fields' crop ground, and the walkers kept off
   // a terrace's edge (but at its stair) and off the well and the stalls
   const feats = settle2Features(town, (x, y) => at.region.heightAt(x, y), (x, y) => at.region.waterAt(x, y));

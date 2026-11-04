@@ -4,6 +4,7 @@
 // settlement - its layout family, its size, its services and its features. A designer adds a row; the engine
 // (settlementGen.js) reads rows and never names a province. The numbers are ours: DFU's towns are RMB grids.
 import { THEATRE_KEYS } from '../worldWide/worldGrid.js';
+import { LOCATION_TYPES } from '../../formats/mapsFile.js';
 
 /**
  * @typedef {{ look: string, wall: string, roofArt: string, pitch: number, storeys: readonly [number, number], roof: string, frontage: readonly [number, number],
@@ -66,3 +67,7 @@ export const SETTLEMENT_ARCHETYPES = Object.freeze({
   outskirts: archetype({ frame: 'ring', centre: 'site', size: [0, 0], bands: 3, sectors: [16, 22], plaza: 0, gates: 0, islands: false, wall: false, keep: false, docks: false, wealth: 0.35,
     services: [S('Tavern', 'plaza')], centreFeature: 'none', core: true }),
 });
+
+/** Whether a settlement lays cobbles inside it, by its Daggerfall location type: a city's and a town's streets and square
+ *  are paved; a village's, and any smaller place's, are worn to earth. @param {number} locationType */
+export const cobbledIn = (locationType) => locationType === LOCATION_TYPES.TownCity || locationType === LOCATION_TYPES.TownHamlet;

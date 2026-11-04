@@ -22,6 +22,7 @@ import { INTERIOR_SEASON } from '../world/climateSwaps.js';
 import { tileWaters } from '../world/settlement/settlementStand.js';
 import { trs } from '../world/mat4.js';
 import { stampStreets } from '../world/road/roadLine.js';   // its streets drawn by its pixel's lines
+import { cobbledIn } from '../world/settlement/settlementStyles.js';   // a village's streets earth, a town's cobbled
 import { roadEdgesOn } from '../render/roadEdgeGlsl.js';   // whether the ground draws its roads by their lines
 import { pageHas } from '../systems/pageQuery.js';
 import { isResidence } from '../world/buildingNames.js';
@@ -98,6 +99,7 @@ export function standSettlement(p, blocksFile, slot = -1, lines = roadEdgesOn())
   if (!(slot >= 0 && slot < SETTLEMENT_SLOTS) || (held.growth ? !(held.input && held.job) : !row)) return null;
   const input = held.growth ? held.input : settlementInput(row, p.px, p.py), L = held.layout;
   const name = held.growth ? held.job.name : row.name, style = held.growth ? held.job.style : row.style, run = slot;
+  const cobbled = cobbledIn(held.growth ? held.job.type : row.type);
   const { plan } = dressSettlement(input, L, { check: false });   // its plan held to the contract where it is made and published
   const town = { place: input.place, name, regionIndex: held.growth ? held.job.regionIndex : regionOfTheatre(theatreAt(p.px, p.py)), blocks: held.growth ? held.job.blocks ?? 1 : 1 };
   const floorOf = new Map(plan.pads.map((d) => [d.id, L.datum + d.y]));
@@ -111,7 +113,7 @@ export function standSettlement(p, blocksFile, slot = -1, lines = roadEdgesOn())
   if (lined) {
     const padOf = new Map(plan.pads.map((pad) => [pad.id, pad])), shift = (/** @type {readonly (readonly number[])[]} */ ring) => ring.map(([e, n]) => [e + plan.origin.east, n + plan.origin.north]);
     const onDryCut = (street) => { const pad = padOf.get(street.pad); return pad && !pad.legacy && pad.base !== 'raised' && dry(pad); };
-    stampStreets(/** @type {Uint32Array} */ (p.roadLine), plan.streets.filter(onDryCut).map((street) => ({ width: street.width, path: shift(street.path), within: shift(/** @type {any} */ (padOf.get(street.pad)).poly) })));
+    stampStreets(/** @type {Uint32Array} */ (p.roadLine), plan.streets.filter(onDryCut).map((street) => ({ width: street.width, earth: !cobbled, path: shift(street.path), within: shift(/** @type {any} */ (padOf.get(street.pad)).poly) })));
   }
   const pieces = plan.buildings.map((b, i) => {
     const piece = buildingPiece(plan, b, /** @type {number} */ (floorOf.get(b.pad)) + (b.lift ?? 0), style);
@@ -123,7 +125,7 @@ export function standSettlement(p, blocksFile, slot = -1, lines = roadEdgesOn())
   if (pieces.length >= SETTLEMENT_MODEL_RUN - 1) return null;   // its features keep the run's last id
   return {
     yard: yardMesh(plan, L.datum, dry),
-    row, name, plan, town, datum: L.datum, groundId: groundModelId(run), ground: groundModel(plan, L.datum, new Map(L.cells.map((c) => [c.id, c])), style, dry, !lined), lined,
+    row, name, plan, town, datum: L.datum, groundId: groundModelId(run), ground: groundModel(plan, L.datum, new Map(L.cells.map((c) => [c.id, c])), style, dry, !lined, cobbled), lined,
     featuresId: featuresModelId(run), features: featuresModel(plan, L.datum, style), solids: featureSolids(plan), pieces, climateBase: townLookBase(style) ?? 300,
   };
 }

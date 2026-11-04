@@ -82,10 +82,12 @@ function outward(ring, i) {
  * @param {import('./settlementContract.js').SettlementPlan} plan @param {number} datum @param {Map<string, { natural: number, low?: number }>} cells
  * @param {string} [style] its style's key: its terraces' paving (settlementStyles.js `ground`)
  * @param {(pad: import('./settlementContract.js').Pad) => boolean} [bare] a pad whose top is its yard (yardMesh): no paving
+ * @param {boolean} [streets] its streets' quads laid @param {boolean} [cobbled] its streets its style's paving, else packed earth (a village's)
  */
-export function groundModel(plan, datum, cells, style = 'IliacBay', bare = () => false, streets = true) {
+export function groundModel(plan, datum, cells, style = 'IliacBay', bare = () => false, streets = true, cobbled = true) {
   const mb = new MeshBuilder(), Y = new Map(plan.pads.map((p) => [p.id, datum + p.y]));
   const ground = art(CAPITAL_ART[SETTLEMENT_STYLES[style]?.ground] ?? CAPITAL_ART.bridgeStone);   // its style's paving
+  const way = cobbled ? ground : art(CAPITAL_ART.earth);   // its streets'
   for (const pad of plan.pads) {
     if (pad.legacy) continue;   // A core's ground is its town's own tiles
     const y = /** @type {number} */ (Y.get(pad.id)), raised = pad.base === 'raised', top = raised ? PLANK : ground;
@@ -117,7 +119,7 @@ export function groundModel(plan, datum, cells, style = 'IliacBay', bare = () =>
       const from = [a[0] - along[0] * back, a[1] - along[1] * back], to = [b[0] + along[0] * on, b[1] + along[1] * on];
       const corners = [[from[0] - side[0], from[1] - side[1]], [to[0] - side[0], to[1] - side[1]], [to[0] + side[0], to[1] + side[1]], [from[0] + side[0], from[1] + side[1]]];
       if (ringArea2(/** @type {any} */ (corners)) < 0) corners.reverse();
-      mb.quad(ground, ...corners.map(([e, n]) => [e, y, n]), [0, 1, 0], corners.map(([e, n]) => [e / TILE, n / TILE]));
+      mb.quad(way, ...corners.map(([e, n]) => [e, y, n]), [0, 1, 0], corners.map(([e, n]) => [e / TILE, n / TILE]));
     }
   }
   for (const l of plan.links) {

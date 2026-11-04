@@ -188,6 +188,7 @@ export function generatePixelTerrain({ woods, px, py, stride = 1, tilemap, locat
   // the grass placer can keep off a path it cannot name by record.
   let paths = null;
   let yardPaths = null;   // FB1028 YARDS: #1184's paths, the yards' alone
+  let was = null;   // the yards' copies of the corners, the tiles and the paths, painted with the town's ring
   let arenaPainted = false;   // TESA4: whether Arena's roads reached this pixel's paint - the host's sweep asks
   let bridges = null;   // ROAD-LOOK: the bridges this pixel owns (world/road/roadBridges.js), past the Bay with the rivers carved
   if (roads) {
@@ -209,15 +210,19 @@ export function generatePixelTerrain({ woods, px, py, stride = 1, tilemap, locat
     // ROADS 23: the mod's corners - a neighbour's diagonal brushes this
     // pixel's corner tile - and its water, off unless the network says.
     const c = (m) => (m ? pathCorners(m, px, py, MAP_W) : 0);
-    paintRoads(tileData, tilemap, road, track, hasLocation ? locationRect : null, 129, {
+    const paint = {
       river: at(roads.rivers), stream: at(roads.streams), water: !!roads.water,
       corners: { road: c(roads.roads) | arenaCorners('roads'), track: c(roads.tracks) | arenaCorners('tracks'), river: c(roads.rivers), stream: c(roads.streams) },
-      paths,   // GRASS-PATH1
       curve: arena ? { px, py, byteAt: arenaRoadByte } : null,   // VOYAGER2: past the Bay, the roads drawn as curves (world/road/roadCurves.js)
-    });
+    };
+    // a town has no ring road (roadPainter.js `ring`); its yards read the paths as they were laid, ring and all, on copies
+    was = road && hasLocation && locationRect && (locationRect.ring || locationRect.gateRoads?.yard) ? { tileData: tileData.slice(), tilemap: tilemap.slice(), paths: new Uint8Array(tilemap.length) } : null;
+    paintRoads(tileData, tilemap, road, track, hasLocation ? locationRect : null, 129, { ...paint, paths });   // GRASS-PATH1
+    if (was) paintRoads(was.tileData, was.tilemap, road, track, locationRect, 129, { ...paint, paths: was.paths, ring: true });
     // ROAD-LOOK: under a bridge the river runs - its deck's tiles over the channel laid back before the smoothing and the
     // waters' paint, which keeps a ford's (world/road/roadBridges.js); the pixel's own bridges to the host, which stands them
     if (arena && landforms) { unpaveBridges(tilemap, paths, px, py, arenaRoadByte); bridges = bridgesOf(px, py, arenaRoadByte); }
+    if (was && arena && landforms) unpaveBridges(was.tilemap, was.paths, px, py, arenaRoadByte);
     // ROADS 10: the ground under the road is smoothed - after the paint,
     // before the grid is built from the samples. The network carries the
     // switch (`smooth`, default on, the design's SmoothRoads) so the
@@ -231,9 +236,11 @@ export function generatePixelTerrain({ woods, px, py, stride = 1, tilemap, locat
     }
     // GATE-ROADS (world/road/gateRoads.js): a walled town's gates on their roads - after the painter and its smoothing, so
     // Basic Roads' tiles and the ground's heights are their own
-    if (hasLocation && locationRect?.gateRoads) yardPaths = yardRoads(tilemap, paths, tileData, locationRect.gateRoads);   // FB1028 YARDS: #1184's roads
+    const yard = was ?? { tileData, tilemap, paths };   // the yards' paths: the copies, or the town's own where no ring was
+    if (hasLocation && locationRect?.gateRoads) yardPaths = yardRoads(yard.tilemap, yard.paths, yard.tileData, locationRect.gateRoads);   // FB1028 YARDS: #1184's roads
     if (hasLocation && locationRect?.gateRoads) layGateRoads(tilemap, paths, tileData, locationRect.gateRoads, locationRect.mask);   // FB1028: on its ground
-    if (yardGround && locationRect?.ring) yardPaths = ringAsWas(yardPaths ?? paths, locationRect.ring, yardGround);   // FB1028 YARDS Y2
+    if (was && locationRect?.gateRoads) layGateRoads(was.tilemap, was.paths, was.tileData, locationRect.gateRoads, locationRect.mask);
+    if (yardGround && locationRect?.ring) yardPaths = ringAsWas(yardPaths ?? yard.paths, locationRect.ring, yardGround);   // FB1028 YARDS Y2
   }
   // CYRODIIL-WATERS: past the Bay the rivers' channels and the lakes the landforms carved are water to the squares (never
   // a location's own rect) - their shore laid by assignTiles, their sheet on the level ground (world/tamriel/tamrielWaters.js)

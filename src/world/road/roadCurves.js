@@ -298,17 +298,17 @@ function pavedTile(lie, d, ground) {
  *    nor one already set (a location's own tile); its shoulder wears the grass's corners within ROAD_SHOULDER more to dirt;
  *  - a track wears the grass's corners within TRACK_HALF of its line to dirt (the squares draw its edges, as the jungle's
  *    trails' are); a road's tile is never a track's;
- *  - a road on a location's pixel paves the rect's padding round it, Basic Roads' "paint roads around locations".
+ *  - with `ring` (the yards' copy alone), a road on a location's pixel paves its rect's padding, Basic Roads' ring.
  * `paths` (GRASS-PATH1) is told every tile a road paves and every tile a track or a shoulder wears half or more of.
  * Answers how many tiles it paved.
  * @param {Uint8Array} tileData 129 x 129 corners @param {Uint8Array} tilemap 128 x 128
  * @param {{ px: number, py: number, road: number, track: number, byteAt: (kind: 'roads'|'tracks', x: number, y: number) => number,
- *   rect?: any, paths?: ?Uint8Array, tdDim?: number }} o
+ *   rect?: any, paths?: ?Uint8Array, tdDim?: number, ring?: boolean }} o
  */
 export function paintCurvedPaths(
   tileData,
   tilemap,
-  { px, py, road, track, byteAt, rect = null, paths = null, tdDim = CURVE_DIM + 1 },
+  { px, py, road, track, byteAt, rect = null, paths = null, tdDim = CURVE_DIM + 1, ring = false },
 ) {
   const D = CURVE_DIM;
   const roads = curveField(px, py, road, (x, y) => byteAt('roads', x, y));
@@ -348,7 +348,7 @@ export function paintCurvedPaths(
   // - AUDIT BAY-LEFT F2: and TS9's half tiles at its angled edges, as Basic Roads' painter lays them on the Bay
   // (roadPainter.js paintPath): the diagonal's own edge by the ground, turned by RING_HALF, never over the sea nor over a
   // tile a road's curve paved here
-  if (road && rect && !rect.own) {
+  if (ring && road && rect && !rect.own) {
     // a town that lays its own ways (road/townWays.js) is never paved over
     for (let y = 0; y < D; y++) {
       for (let x = 0; x < D; x++) {

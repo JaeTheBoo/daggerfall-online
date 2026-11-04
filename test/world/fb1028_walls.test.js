@@ -417,8 +417,10 @@ test('FB1028 YARDS with ARENA2: every yard where #1184 stood it - placed on the 
   for (const loc of cities.filter((c) => YARDS_1184[c.name])) {
     n++;
     const gr = townGateRoads(loc, maps, blocks), job = lay(loc, gr), was = lay(loc, gr.yard);
-    // PIN MOVED (FB1028 YARDS Y2): and today's ring off the yards' ground, as #1184's ran
-    assert.deepEqual(job.yardPaths, ringAsWas(was.paths, townRoadRing(job.townGround), job.yardGround), `${loc.name}: the yards' paths #1184's`);
+    // #1184's gates' roads laid on the paths as painted with the ring (the yards' copies), today's ring off the yards' ground
+    assert.deepEqual(job.yardPaths, was.yardPaths, `${loc.name}: the yards' paths #1184's`);
+    const ringOf = townRoadRing(job.townGround);
+    assert.ok(ringOf.some((code, i) => code && !job.yardGround[i] && job.yardPaths[i] && !job.paths[i]), `${loc.name}: the ring the yards' alone`);
     const wall = wallOf(loc), yl = layoutLocation(loc, maps, blocks), { width: w, height: h } = loc.exterior.exteriorData;
     assert.ok(wall.yardPieces.every((p) => p.thick === 1), `${loc.name}: no tower grown`);
     assert.equal(wall.yardPieces.filter((p) => p.model === WALL_MODELS.gate).length, wall.pieces.filter((p) => p.model === WALL_MODELS.gate).length - wall.streetWays.length, `${loc.name}: no street's gate`);
@@ -554,7 +556,7 @@ test('AUDIT FB1028 YARDS the host: the pixel\'s build hands townPlacesFor the ya
   // PIN MOVED (FB1028 YARDS Y2): the yards' ground #1184's mask, the kernel's `yardGround`
   assert.ok(pb.includes('townWalkShut(dfLocation, yardGround ?? townGround, yardPaths ?? paths, true)'), 'the host shuts the yards\' ground as #1184 stood it');
   assert.ok(pb.includes('climate?.people, loc, yardShut,'), 'and hands the yards that');
-  assert.ok(readFileSync(new URL('../../src/world/terrain/terrainGen.js', import.meta.url), 'utf8').includes('if (hasLocation && locationRect?.gateRoads) yardPaths = yardRoads(tilemap, paths, tileData, locationRect.gateRoads);'), 'the kernel lays the yards\' paths');
+  assert.ok(readFileSync(new URL('../../src/world/terrain/terrainGen.js', import.meta.url), 'utf8').includes('if (hasLocation && locationRect?.gateRoads) yardPaths = yardRoads(yard.tilemap, yard.paths, yard.tileData, locationRect.gateRoads);'), 'the kernel lays the yards\' paths');
 });
 
 test('AUDIT FB1028 YARDS #1184\'s roads and wall: yardRoads lays the paths by #1184\'s gates on copies, no arm taken up; a wall\'s yardPieces stand no tower grown and no street\'s gate; the yards\' walk shut is shut on those pieces\' cells, not the wall\'s (mutants: the new gates\' roads; the towers grown; the street gates kept; the yards on the new wall)', () => {
@@ -649,7 +651,7 @@ test('FB1028 YARDS Y2: the yards\' ground as #1184 drew it - TS2\'s mask with no
   const pb = hostText('src/scenes/pixelBuild.js'), tg = readFileSync(new URL('../../src/world/terrain/terrainGen.js', import.meta.url), 'utf8');
   assert.ok(pb.includes('locationRect.shapeWas = shapeBefore(locationRect.shape,'), 'the host hands the outline before its crops');
   assert.ok(tg.includes('yardGround = townGroundMaskBefore(locationRect.shapeWas ?? locationRect.shape, ground, HEIGHTMAP_DIMENSION);'), 'the kernel draws the yards\' ground on it');
-  assert.ok(tg.includes('yardPaths = ringAsWas(yardPaths ?? paths, locationRect.ring, yardGround);'), 'and their paths');
+  assert.ok(tg.includes('yardPaths = ringAsWas(yardPaths ?? yard.paths, locationRect.ring, yardGround);'), 'and their paths');
 });
 
 /** The yards of a Bay city as the world host places them (townPlacesFor), on its pixel - the game's measures. */
@@ -705,7 +707,7 @@ test('FB1028 YARDS Y1 with ARENA2: the gates\' things as #1184 laid them - Knigh
   }
 });
 
-test('FB1028 YARDS Y3 with ARENA2: every street gate has a road out - Naresa\'s, Akhahanu\'s and Menakat\'s open onto the town\'s paving, and GATE-ROADS lays on from it to the ring round the ground (the audit\'s probe read the painter\'s tiles alone, 6 to 15 m out)', { skip: skipReal, timeout: 1_800_000 }, async () => {
+test('FB1028 YARDS Y3 with ARENA2: every street gate has a road out - Naresa\'s, Akhahanu\'s and Menakat\'s open onto the town\'s paving, and GATE-ROADS lays on from it to a road off the ground, an arm (there is no ring) (the audit\'s probe read the painter\'s tiles alone, 6 to 15 m out)', { skip: skipReal, timeout: 1_800_000 }, async () => {
   const f = await freeware(), isRoadTile = (v) => [46, 47, 55].includes(v & 0x3f) && v !== 0xff;
   const { getLocationTerrainTileOrigin } = await import('../../src/world/terrain/terrainTiles.js');
   for (const loc of f.cities.filter((c) => ['Naresa', 'Akhahanu', 'Menakat'].includes(c.name))) {
@@ -717,7 +719,7 @@ test('FB1028 YARDS Y3 with ARENA2: every street gate has a road out - Naresa\'s,
     assert.ok(road(start), `${loc.name}: a road just outside its gate`);
     const seen = new Set([start]), q = [start];
     let ring = false;
-    while (q.length && !ring && seen.size < 64) {
+    while (q.length && !ring && seen.size < 256) {
       const i = q.shift(), x = i % D, y = (i - x) / D;
       if (job.paths[i] && !job.townGround[i]) ring = true;
       for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) {
