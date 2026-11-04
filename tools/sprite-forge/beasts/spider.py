@@ -17,10 +17,12 @@ from body import blob, blob_mesh
 LEG_BEARING = (40.0, 75.0, 108.0, 140.0)   # each leg's bearing, degrees round from forward toward its side
 LEG_ROOT_Y = (-0.30, -0.22, -0.13, -0.04)  # where along the cephalothorax each leg is set
 THORAX_Z = 0.50
+# its legs are thick, as Daggerfall's are: a femur a quarter of a metre across at the hip
+LEG_RADII = ((0.0, 0.1256), (0.4, 0.1040), (0.43, 0.1112), (0.75, 0.0861), (0.78, 0.0753), (1.0, 0.0179))
 # Daggerfall's spider carries its knees a metre up and far out from its body, and drops each leg straight down from
 # the knee to the ground: a long femur rising gently, a short steep tibia, a foot standing under it
 LEGS = {(s, k): Leg(f'{s}{k}', s, 'thorax', (0.12 * (1 if s == 'L' else -1), LEG_ROOT_Y[k], THORAX_Z - 0.02),
-                    LEG_BEARING[k], (1.0, 0.45, 0.47), rise=0.4, fall=0.92, reach=0.03)
+                    LEG_BEARING[k], (1.0, 0.45, 0.47), rise=0.4, fall=0.92, reach=0.03, radii=LEG_RADII)
         for s in 'LR' for k in range(4)}
 
 
@@ -39,8 +41,8 @@ THORAX_PATH = [(0, 0.06, 0.50), (0, -0.15, 0.54), (0, -0.36, 0.50), (0, -0.44, 0
 THORAX = [(0.0, 0.10, 0.08, 0.06), (0.25, 0.19, 0.11, 0.09), (0.6, 0.17, 0.10, 0.08), (0.9, 0.11, 0.07, 0.06),
           (1.0, 0.04, 0.03, 0.03)]
 ABDOMEN_PATH = [(0, 0.06, 0.52), (0, 0.22, 0.58), (0, 0.47, 0.61), (0, 0.70, 0.56), (0, 0.78, 0.51)]
-ABDOMEN = [(0.0, 0.05, 0.04, 0.04), (0.15, 0.22, 0.19, 0.19), (0.45, 0.29, 0.27, 0.25), (0.8, 0.22, 0.21, 0.2),
-           (1.0, 0.04, 0.04, 0.04)]
+ABDOMEN = [(0.0, 0.0830, 0.0664, 0.0664), (0.15, 0.3653, 0.3155, 0.3155), (0.45, 0.4815, 0.4483, 0.4151),
+           (0.8, 0.3653, 0.3487, 0.3321), (1.0, 0.0664, 0.0664, 0.0664)]
 
 
 def rest(j):

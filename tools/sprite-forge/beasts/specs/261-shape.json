@@ -1,7 +1,7 @@
 {
  "scale": 0.9585,
  "elevation": 5.1036,
- "leg_g": 1.7938,
+ "leg_g": 1.0,
  "thorax_g": 1.0,
  "thorax_p": [
   1.0,
@@ -10,7 +10,7 @@
   1.0,
   1.0
  ],
- "abdomen_g": 1.6605,
+ "abdomen_g": 1.0,
  "abdomen_p": [
   1.0,
   1.0,

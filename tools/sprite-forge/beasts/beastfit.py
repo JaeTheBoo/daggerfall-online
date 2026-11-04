@@ -270,12 +270,31 @@ def _shape_of(x):
     return S
 
 
+# A girth or a size past these is the fit buying pixels a pose should earn: a thin creature's frames, its limbs keyed
+# off Daggerfall's, are covered best by a body blown up to fill them. Past them each unit costs SHAPE_PULL of score.
+SHAPE_BOUNDS = (0.75, 1.35)
+SHAPE_PULL = 1.0
+
+
+def shape_past_bounds(S):
+    """How far a shape table's factors go past SHAPE_BOUNDS, summed (the size on screen and the elevation are free)."""
+    lo, hi = SHAPE_BOUNDS
+    out = 0.0
+    for k in _JOB['keys']:
+        if k in ('scale', 'elevation'):
+            continue
+        for v in np.atleast_1d(S[k]):
+            out += max(0.0, lo - v) + max(0.0, v - hi)
+    return out
+
+
 def _shape_value(x):
     cloud = _JOB['cloud']
     S = _shape_of(x)
     cloud.set_shape(S)
     stage.ELEVATION = S.get('elevation', stage.ELEVATION)
-    return float(np.mean([frame_value(cloud, _JOB['beast'], rec, f, ref) for rec, f, ref in _JOB['frames']]))
+    mean = float(np.mean([frame_value(cloud, _JOB['beast'], rec, f, ref) for rec, f, ref in _JOB['frames']]))
+    return mean - SHAPE_PULL * shape_past_bounds(S)
 
 
 def fit_shape(cloud, beast, spec, refs, iters, keys=None, records=None):

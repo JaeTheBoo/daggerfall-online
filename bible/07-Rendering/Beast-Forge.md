@@ -26,6 +26,10 @@ studio in place of Daggerfall's. TEXTURE.255 (the rat) and TEXTURE.261 (the gian
   foot standing under it, as Daggerfall's spider stands. The cephalothorax, the abdomen and the fangs are skinned or
   rigid on their own joints; four red eyes glow on the head. It walks the alternating tetrapod: four legs swing
   forward lifted while the other four push back.
+- **Four legs.** `tools/sprite-forge/beasts/quadruped.py` is the body plan the sabertooth tiger (`tiger.py`) and the
+  grizzly bear (`bear.py`) stand on: a spine of pelvis, spine, chest, neck and head with a jaw, four legs of three
+  bones, and a tail on its own. A creature gives where its joints stand and its trunk's, head's and legs' sections; the
+  plan gives its skeleton, its fused skin, its grounding, its walk and what the fit may turn.
 - **The poses.** `rat.py` keys a scurry (8 frames, diagonal legs together), the bite (6: crouch, rear back with the
   jaw dropping, lunge, return), hurt (1) and idle (1). The root is lowered or lifted so the lowest sole touches the
   ground (`grounded`); in the bite the hind feet bear the weight.
@@ -60,7 +64,9 @@ studio in place of Daggerfall's. TEXTURE.255 (the rat) and TEXTURE.261 (the gian
 - **The proportions.** `beastfit.py --shape` fits each piece's girth about its own axis (`<piece>_g`), the trunk's
   girth row by row (`trunk_p`), the head's size (`head_s`, with everything riding it), the whole size on screen
   (`scale`) and how far the camera looks down (`elevation`). Each frame keeps its fitted pose, and its place may
-  slide `SHAPE_SLIDE` pixels, since a size grows from the ground under the creature. `beastshape.py` `move` lays the
+  slide `SHAPE_SLIDE` pixels, since a size grows from the ground under the creature. A girth past `SHAPE_BOUNDS`
+  (0.75 to 1.35) costs score, or a thin creature's body would swell to fill frames whose limbs its keyed poses miss.
+  A girth Daggerfall's creature truly has belongs in its sculpt. `beastshape.py` `move` lays the
   proportions on the rendered meshes and on the fitter's points alike (`<archive>-shape.json`).
 - **The colour.** `tools/sprite-forge/beasts/beastcolour.py` tints each material until its pixels' mean colour is
   the record's under them, then grades. The eyes and teeth map each channel onto their own class's pixels. A hide
@@ -112,8 +118,8 @@ name. The forge's frames go in by that door; the records, frame tables, sizes an
 
 - `tools/sprite-forge/beasts/` - the kit (`beastkit.py`), the driver (`beastforge.py`), the fitter (`beastfit.py`),
   the proportions (`beastshape.py`), the colour (`beastcolour.py`), the seed (`seed.mjs`), jointed legs
-  (`arthropod.py`), the creatures (`rat.py`, `spider.py`, `scorpion.py`, `tiger.py`) and their specs and fitted tables
-  (`specs/`)
+  (`arthropod.py`), the four-legged plan (`quadruped.py`), the creatures (`rat.py`, `spider.py`, `scorpion.py`,
+  `tiger.py`, `bear.py`) and their specs and fitted tables (`specs/`)
 - `public/art/studio/forge/255/`, `public/art/studio/forge/261/` - the rat's and the spider's frames
 - `test/systems/studioArt/forge_beasts.test.js` - each spec's table and facings, one picture a frame at its canvas,
   the fit, shape and colour tables, the seed, and (ARENA2) the canvases, frame counts and scales against the archive
@@ -124,17 +130,16 @@ name. The forge's frames go in by that door; the records, frame tables, sizes an
   hurt and the idle are closest (0.73-0.84); the small side views of the bite are furthest (0.50-0.61), where a
   pixel is a large share of the rat. Its colour matches Daggerfall's over all its pixels: mean (52, 41, 28) against
   (51, 41, 29).
-- The spider's 80 frames overlap Daggerfall's 0.646 a frame, every record between 0.58 and 0.76. Its colour
-  matches over all its pixels: mean (56, 62, 51) against (57, 64, 52). Its legs are fitted 1.8 times the girth they
-  were sculpted at, as Daggerfall's are thick.
+- The spider's 80 frames overlap Daggerfall's 0.642 a frame, every record between 0.58 and 0.75. Its colour
+  matches over all its pixels: mean (55, 62, 50) against (57, 64, 52).
 - The fitter's raster and Cycles' render agree pixel for pixel at both of the rat's sizes.
 - A fit of the whole size and the camera's elevation after the poses moved them less than one percent: the sculpt's
   measured proportions hold.
 
 ## Open
 
-- The scorpion (`scorpion.py`, 275) and the sabertooth tiger (`tiger.py`, 260) are built but not yet fitted. The
-  bear (259), bat (258), slaughterfish (266) and dragonling (289, 295) need their own modules.
+- The scorpion (`scorpion.py`, 275), the sabertooth tiger (`tiger.py`, 260) and the grizzly bear (`bear.py`, 259)
+  are built but not yet fitted. The bat (258), slaughterfish (266) and dragonling (289, 295) need their own modules.
 - Daggerfall's rat comes on with its face broad and its mouth wide; the forge's head is narrower, so its front views
   show less of the mouth. One rearing frame of the front bite shows more belly than Daggerfall's.
 - Daggerfall's hurt frames carry a spray of blood; the forge's do not. The game draws its own splash on a hit.
