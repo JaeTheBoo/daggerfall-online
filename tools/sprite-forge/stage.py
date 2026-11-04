@@ -61,17 +61,10 @@ def setup(samples=64):
 
     cam_data = bpy.data.cameras.new('cam')
     cam_data.type = 'ORTHO'
-    cam_data.ortho_scale = max(WORK_W, WORK_H) / PX_PER_M
     cam = bpy.data.objects.new('cam', cam_data)
     sc.collection.objects.link(cam)
-    e = math.radians(ELEVATION)
-    cam.rotation_euler = (math.pi / 2 - e, 0, 0)
-    up = Vector((0, math.sin(e), math.cos(e)))
-    fwd = Vector((0, math.cos(e), -math.sin(e)))
-    rx, ry = ROOT_PX
-    centre = Vector((0, 0, 0)) + up * ((ry - WORK_H / 2) / PX_PER_M) - Vector((1, 0, 0)) * ((rx - WORK_W / 2) / PX_PER_M)
-    cam.location = centre - fwd * 12
     sc.camera = cam
+    aim(cam)
 
     def sun(name, toward, energy, angle=0.05):
         ld = bpy.data.lights.new(name, 'SUN')
@@ -86,6 +79,29 @@ def setup(samples=64):
         sun(name, LIGHT[name][:3], LIGHT[name][3])
     set_lights()
     return cam
+
+
+def aim(cam):
+    """Lay the camera so the ground under the body lands on ROOT_PX, at PX_PER_M and looking down ELEVATION."""
+    cam.data.ortho_scale = max(WORK_W, WORK_H) / PX_PER_M
+    e = math.radians(ELEVATION)
+    cam.rotation_euler = (math.pi / 2 - e, 0, 0)
+    up = Vector((0, math.sin(e), math.cos(e)))
+    fwd = Vector((0, math.cos(e), -math.sin(e)))
+    rx, ry = ROOT_PX
+    centre = Vector((0, 0, 0)) + up * ((ry - WORK_H / 2) / PX_PER_M) - Vector((1, 0, 0)) * ((rx - WORK_W / 2) / PX_PER_M)
+    cam.location = centre - fwd * 12
+
+
+def resize(w, h):
+    """A work frame of `w` x `h` at the same scale, for records that reach further than Daggerfall's: a body fallen
+    its length along the ground, a weapon raised overhead (the forge's own animations)."""
+    global WORK_W, WORK_H, ROOT_PX
+    WORK_W, WORK_H = w, h
+    ROOT_PX = (w // 2, h - 12)
+    sc = bpy.context.scene
+    sc.render.resolution_x, sc.render.resolution_y = w, h
+    aim(sc.camera)
 
 
 def _png(path, w, h, rgba):

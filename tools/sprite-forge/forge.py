@@ -4,8 +4,10 @@
 
 Needs Blender as a Python module (`pip install bpy==5.2.3`, Python 3.13). Writes `<archive>_<record>-<frame>.png`
 for every record and frame the spec names, each at the spec's canvas size with the ground under the body on the
-spec's `place` pixel. `--register <ref.json>` (from reference.mjs) sets each record's `place` instead: the pixel that
-lays the forge's frames best over the classic record's outlines. `--work` writes the uncropped work renders."""
+spec's `place` pixel, and the forge's own animations (the spec's `own`) as `<39000 + archive>_<record>-<frame>.png`.
+`--register <ref.json>` (from reference.mjs) sets each record's `place` instead: the pixel that lays the forge's
+frames best over the classic record's outlines. `--frame` sets the own records' canvas and place. `--work` writes
+the uncropped work renders."""
 import argparse
 import json
 import os
@@ -29,6 +31,15 @@ import materials  # noqa: E402
 from materials import palette  # noqa: E402
 
 VIEW_YAW = [0.0, -45.0, -90.0, -135.0, -180.0]   # record k of an animation: the body turned to the viewer's left
+# The forge's own animations (poses.py `OWN`) are an archive of their own beside the class archive's, numbered
+# OWN_ARCHIVE + its number (src/systems/studioArt/forgeMoves.js): a record an animation and a view, in OWN's order
+OWN_ARCHIVE = 39000
+OWN_WORK = (360, 240)   # their work frame: room for a body fallen its length and a weapon raised overhead
+
+
+def own_records():
+    """The own archive's records in order: each of poses.py's `OWN` animations in the five views."""
+    return [{'anim': a, 'view': v, 'frames': n} for a, n in poses.OWN.items() for v in range(5)]
 
 
 def dress(spec):
@@ -155,10 +166,26 @@ def crop(work, canvas, place):
 
 
 def write_spec(path, spec):
-    rows = ',\n'.join('  ' + json.dumps(r) for r in spec['records'])
-    head = {k: v for k, v in spec.items() if k != 'records'}
-    text = json.dumps(head, indent=1)[:-2] + ',\n "records": [\n' + rows + '\n ]\n}\n'
-    open(path, 'w').write(text)
+    lists = [k for k in ('records', 'own') if k in spec]
+    head = {k: v for k, v in spec.items() if k not in lists}
+    text = json.dumps(head, indent=1)[:-2]
+    for k in lists:
+        text += f',\n "{k}": [\n' + ',\n'.join('  ' + json.dumps(r) for r in spec[k]) + '\n ]'
+    open(path, 'w').write(text + '\n}\n')
+
+
+def frame_own(works):
+    """A canvas and place for an own record, which has no classic record to take them from: every frame's pixels
+    inside it, the root on its middle column so the billboard stands where the body does, and the lowest pixel on
+    its last row, as every classic record's feet are."""
+    on = np.zeros(works[0].shape[:2], dtype=bool)
+    for w in works:
+        on |= w[..., 3] > 0
+    ys, xs = np.nonzero(on)
+    rx, ry = stage.ROOT_PX
+    half = int(max(rx - xs.min(), xs.max() - rx)) + 1
+    top = int(ys.min())
+    return [2 * half + 1, int(ys.max()) - top + 1], [half, ry - top]
 
 
 def best_place(works, outlines, canvas):
@@ -192,6 +219,9 @@ def main():
     ap.add_argument('--register', default='', help='reference outlines from reference.mjs')
     ap.add_argument('--samples', type=int, default=64)
     ap.add_argument('--outfit', default='', choices=('',) + model.OUTFITS, help="what the body wears (the spec's)")
+    ap.add_argument('--own', default='all', choices=('all', 'none', 'only'),
+                    help="the forge's own animations as well (all), not (none) or alone (only)")
+    ap.add_argument('--frame', action='store_true', help="set the own records' canvas and place in the spec")
     args = ap.parse_args(sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:])
     spec = json.load(open(args.spec))
     poses.load_fit(args.spec.replace('.json', '-fit.json'))
@@ -217,7 +247,7 @@ def main():
     only = {int(r) for r in args.records.split(',') if r != ''}
     report = []
     ref = json.load(open(args.register)) if args.register else None
-    for r, rec in enumerate(spec['records']):
+    for r, rec in enumerate(spec['records'] if args.own != 'only' and not args.frame else []):
         if only and r not in only:
             continue
         if ref:
@@ -238,6 +268,24 @@ def main():
     if ref:
         write_spec(args.spec, spec)
         return
+    if args.own == 'only' or (args.own == 'all' and not only) or args.frame:   # `--records` limits a run to those
+        stage.resize(*OWN_WORK)
+        if args.frame:
+            spec['own'] = own_records()
+        for r, rec in enumerate(spec.get('own', [])):
+            works = [render_frame(fighter, rec['anim'], rec['view'], f, tmp) for f in range(rec['frames'])]
+            if args.frame:
+                rec['canvas'], rec['place'] = frame_own(works)
+                print(f"own record {r} ({rec['anim']} {rec['view']}): canvas {rec['canvas']}, place {rec['place']}")
+                continue
+            for f, work in enumerate(works):
+                name = f"{OWN_ARCHIVE + spec['archive']}_{r}-{f}.png"
+                pic, clipped = crop(work, rec['canvas'], rec['place'])
+                stage.write_png(os.path.join(args.out, name), pic)
+                report.append((name, clipped))
+        if args.frame:
+            write_spec(args.spec, spec)
+            return
     for name, clipped in report:
         if clipped:
             print(f'{name}: {clipped} px fall outside the canvas')

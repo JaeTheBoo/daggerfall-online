@@ -30,6 +30,7 @@ import {
 import { LAST_CLASSIC_TEXTURE_ARCHIVE } from '../../formats/textureFile.js';
 import { DYE_COLORS, dyeToken } from '../../characters/dyes.js';
 import { APP_ROOT } from '../appRoot.js';
+import { forgeMovesScale, isForgeMovesArchive } from './forgeMoves.js';
 
 /** Where the studio is served, under the site's root (`public/art/studio/` in the tree). */
 export const STUDIO_DIR = 'art/studio';
@@ -98,10 +99,10 @@ const FORGE_METALS = ['Iron', 'Steel', 'Silver', 'Elven', 'Dwarven', 'Mithril', 
  */
 export function forgeCifFile(path) {
   const parts = String(path ?? '').split('/');
-  if (parts[0] !== FORGE_FOLDER || parts.length < 2 || parts.some((p) => !p || p === '.' || p === '..')) return null;
-  const m = FORGE_CIF.exec(parts[parts.length - 1]);
-  if (!m || (m[4] && !FORGE_METALS.includes(m[4]))) return null;
-  const file = m[1].toUpperCase(), record = Number(m[2]), frame = Number(m[3]), metal = m[4] ?? null;
+  if (parts[0] !== FORGE_FOLDER || parts.length < 2 || parts.some((part) => !part || part === '.' || part === '..')) return null;
+  const match = FORGE_CIF.exec(parts[parts.length - 1]);
+  if (!match || (match[4] && !FORGE_METALS.includes(match[4]))) return null;
+  const file = match[1].toUpperCase(), record = Number(match[2]), frame = Number(match[3]), metal = match[4] ?? null;
   return { path, file, record, frame, metal, key: `${file}_${record}-${frame}${metal ? `_${metal}` : ''}` };
 }
 
@@ -159,16 +160,20 @@ async function register({ fetch = (u) => globalThis.fetch(u), root = undefined, 
   _bytes = bytes;
   _forgeCif = new Map();
   _cifPictures = new Map();
-  for (const path of [...(Array.isArray(files) ? files : [])].filter((f) => typeof f === 'string').sort()) {
+  for (const path of [...(Array.isArray(files) ? files : [])].filter((name) => typeof name === 'string').sort()) {
     const e = forgeCifFile(path);
     if (e && !_forgeCif.has(e.key)) _forgeCif.set(e.key, e);
   }
   const n = addVendorTextures(_worn.map((e) => ({
     archive: e.archive, record: e.record, frame: e.frame, map: e.map, dye: e.dye,
     studio: true, fileName: `studio:${e.path}`, load: () => bytes(e.path), look: isForgeRender(e.path),
+    // the forge's own archives have no TEXTURE file - their pictures are the archive - and stand as big
+    // as the class records do
+    standIn: isForgeMovesArchive(e.archive), scale: forgeMovesScale(e.archive),
   })));
   if (n) _generation++;
-  const own = _worn.filter((e) => e.archive > LAST_CLASSIC_TEXTURE_ARCHIVE);
+  // the forge's own archives are decoded with their class archive (scenes/dataPipeline.js), never all at the boot
+  const own = _worn.filter((e) => e.archive > LAST_CLASSIC_TEXTURE_ARCHIVE && !isForgeMovesArchive(e.archive));
   let next = 0;
   const lane = async () => { while (next < own.length) { const e = own[next++]; await preloadTextureRecord(e.archive, e.record, e.frame, e.map, e.dye, { decode }); } };
   _decoded = Promise.all(Array.from({ length: Math.min(PRELOAD_CONCURRENCY, own.length) }, lane)).then(() => {});
@@ -193,7 +198,7 @@ export const studioGeneration = () => _generation;
 export async function forgeWeaponPicture(file, record, frame, metal = null) {
   if (_install) {
     let timer;
-    await Promise.race([_install, new Promise((r) => { timer = setTimeout(r, STUDIO_HOLD_MS); })]);
+    await Promise.race([_install, new Promise((resolve) => { timer = setTimeout(resolve, STUDIO_HOLD_MS); })]);
     clearTimeout(timer);
   }
   const key = `${String(file).toUpperCase()}_${record}-${frame}`;

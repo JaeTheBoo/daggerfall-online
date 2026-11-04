@@ -147,6 +147,42 @@ same way (`07-Rendering/First-Person-Forge.md`).
   studio registers them over their archive (`07-Rendering/Studio-Art.md`). As each is decoded it is snapped to the player's ART_PAL.COL
   with no grain (`src/systems/studioArt/studioArt.js` `isForgeRender`, `src/world/dfLook.js` `dfLook` at grain 0).
 
+## The forge's own animations
+
+Daggerfall's class archives hold a walk, an attack, a hurt, an idle and a bow. The forge keys five more on the same
+rig, with no record to fit them to (`poses.py` `OWN`). Each serves the five views, the body only turned.
+
+- **Death** (5 frames): struck, the head thrown back and the free hand to the wound. Then down on the right knee,
+  leaning on the planted weapon. The weapon slips and the body topples forward, the left hand reaching for the
+  ground. Then down on the chest, and still, the weapon flat beside the right hand. The body falls about its hips,
+  so it lies over the spot it stood on.
+- **Fallen** (1 frame): the death's last frame alone.
+- **Parry** (3): the weapon thrown up across the face, the blow taken on it and the body driven back, then thrown
+  off. A sword's blade rises edge out; an axe's haft is held level overhead in both fists.
+- **War cry** (4): the weapon raised high, the head thrown back to roar, the weapon and the free fist shaken at the
+  foe, and down again.
+- **Breathing** (4): the fitted idle, then the chest lifting and opening, the shoulders rising and the head settling
+  back, held, and out again. Its first frame is the idle's own.
+
+A body down on a knee or lying touches the ground with more than its soles. `poses.py` `grounded_body` sets the
+body on its lowest point: a knee, the chest, a hip. A fallen body's arms are laid on the ground by the arm solver
+(`lay_arm`), because no shoulder turn alone lays an arm flat. The weapon let go lies flat on the ground (`dropped`).
+
+The animations are an archive of their own beside the class archive: TEXTURE.39000 plus its number (39482 for 482),
+registered in `src/world/eliteGates/pseudoArchives.js`. No classic record moves. Its records run death, fallen,
+parry, war cry and breathing, five views each (`src/systems/studioArt/forgeMoves.js` `FORGE_MOVES`). The spec's
+`own` table gives each record its canvas and place. `forge.py --frame` sets them: every frame inside, the body's spot
+on the middle column, and the lowest pixel on the last row. The pictures stand by the class records' scale (-70),
+as the forge draws them at those records' pixels a metre.
+
+The game wears the death as a forged foe's body (`src/scenes/corpseMarker.js` `corpseFlatOf`). A foe drawn alive a
+moment ago (`MobileUnit` `drivenAt`, 1.5 seconds) falls: its death plays once, from the view the player last saw it
+in, at 6 frames a second, and its last frame stays. A body the game lays down later, from a save or a stream, lies
+fallen. A foe whose archive has no forged death lies as its classic corpse. The loot window's icon and a mod's
+corpse prefab keep the classic picture. The class archive's load warms its own (`src/scenes/dataPipeline.js`), so
+the first body falls at once. Daggerfall has no death animation: its foes become a corpse picture where they stood.
+This is the owner's departure.
+
 ## Running it
 
 Blender runs as a Python module: `pip install bpy==5.2.3` (Python 3.13). Then:
@@ -159,7 +195,13 @@ python -I tools/sprite-forge/fit.py --spec tools/sprite-forge/specs/488.json --r
 python -I tools/sprite-forge/colour.py --spec tools/sprite-forge/specs/488.json --ref /tmp/forge-ref-488.json
 python -I tools/sprite-forge/forge.py --spec tools/sprite-forge/specs/488.json --register /tmp/forge-ref-488.json --out /tmp/x
 python -I tools/sprite-forge/forge.py --spec tools/sprite-forge/specs/488.json --out public/art/studio/forge/488
+python -I tools/sprite-forge/forge.py --spec tools/sprite-forge/specs/488.json --out /tmp/x --frame --samples 4
+python -I tools/sprite-forge/forge.py --spec tools/sprite-forge/specs/488.json --out public/art/studio/forge/488 --own only
 ```
+
+A plain run renders the classic records and the forge's own. `--own none` or `--own only` renders one of them;
+`--records` renders those classic records alone. `--frame` writes the own records' canvas and place into the spec.
+The own records render on a wider work frame (`forge.py` `OWN_WORK`, `stage.py` `resize`).
 
 Fitting needs `scipy` and `cma` beside `bpy`. Fit and register again after the body or a key changes. `--records 0,5` limits a
 run; `--work` writes uncropped renders; `--outfit naked` renders the body bare, with its weapons.
@@ -179,6 +221,7 @@ is never pinned. Another archive runs the same steps on its own spec and referen
   and names each departure (the owner). The first is asymmetry: no figure's two sides move as mirrors. The second
   is cloth: a loincloth's front panel lifts as a thigh swings forward and its back panel as one swings back, about
   the belt, by 0.55 of the swing (`poses.py` `cloth`). Daggerfall's frames hold it rigid. The fit swings it the same.
+  The third is the forge's own animations (above).
 - The palette is the player's own, laid on as each picture is decoded (DF-Art).
 
 ## Daggerfall Unity
@@ -195,10 +238,15 @@ tables and sizes are read as they are.
   `specs/482.json`, `specs/481.json`, `specs/399.json`)
 - `public/art/studio/forge/<archive>/` (488, 487, 482, 481, 399) - the frames
 - `src/systems/studioArt/studioArt.js` `FORGE_FOLDER`, `isForgeRender`; `src/systems/textureReplacement.js` (an
-  entry's `look`)
-- `test/systems/studioArt/forge_sprites.test.js` - each spec's table and dress, one picture a frame at its canvas, the
-  palette snap on the forge's pictures only, grain 0, the reference kept out of the repo, and (ARENA2) the canvases
-  against each spec's archive
+  entry's `look` and `scale`)
+- `src/systems/studioArt/forgeMoves.js` - the forge's own archives, their records and views; `src/scenes/corpseMarker.js`
+  `corpseFlatOf`; `src/characters/mobile/mobileUnit.js` `drivenAt`; `src/scenes/dataPipeline.js` (the warm)
+- `test/systems/studioArt/forge_sprites.test.js` - each spec's table and dress, one picture a frame at its canvas (its
+  own archive's too), the palette snap on the forge's pictures only, grain 0, the reference kept out of the repo, and
+  (ARENA2) the canvases against each spec's archive
+- `test/systems/studioArt/forge_moves.test.js` - the own table, the archive block and views, which body a foe lies as,
+  the fall played once, the class scale through the texture door, the drive's stamp, and (ARENA2) the class records'
+  scale
 
 ## Open
 
@@ -222,6 +270,11 @@ tables and sizes are read as they are.
   Daggerfall's own frames run to the canvas's top, and the helm in the walk's back view. In 42 of the woman's, most
   are her horns at the canvas's top.
 - The arms are fitted as thick as Daggerfall's outline asks, past the naked body's own girth.
+- The game plays only the death. The parry, war cry and breathing are rendered, but no foe wears them yet: a live
+  foe's billboard would switch to its own archive for them (`batch.archive`), as a parry's zero-damage hit, a foe's
+  first sight of the player and its idle call for.
+- A body seen from one of the three mirrored sides falls as the nearest view draws it, unmirrored: the corpse's
+  billboard has no flip.
 - The keyed poses are typed by hand. `mocap.py` carries a captured walk, chop or sword cut onto the body, but no
   key is seeded from a capture yet.
 - The body has no cloth folds, and no sculpted detail finer than its muscles' swells.

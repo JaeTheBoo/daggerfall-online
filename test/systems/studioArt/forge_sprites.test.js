@@ -4,7 +4,8 @@
 //
 //   - the spec: a class sprite's table - walk, attack, hurt, idle (and a fighter's bow) in five views - and the
 //     body, outfit and weapon the forge dresses it in
-//   - the folder: one picture for each frame the spec names, at its record's canvas, its edges hard
+//   - the folder: one picture for each frame the spec names, its own animations' too, at its record's canvas, its
+//     edges hard
 //   - the install: a forge picture is snapped to the player's palette as it decodes; another artist's is worn as drawn
 //   - the snap: grain 0 snaps only - a colour goes to one palette colour wherever it sits
 //   - the reference tool writes outside the repo only: the outlines it takes are game data
@@ -75,27 +76,29 @@ test('F1: each spec is a class sprite\'s table - its animations in five views - 
   }
 });
 
-test('F2: each folder holds one picture a frame, each at its record\'s canvas, its edges hard, its feet on the last row', () => {
+test('F2: each folder holds one picture a frame - its archive\'s and the forge\'s own archive\'s - each at its record\'s canvas, its edges hard, its feet on the last row', () => {
   for (const spec of specs) {
     const a = spec.archive;
     const folder = join(root, 'public/art/studio', FORGE_FOLDER, String(a));
-    const want = spec.records.flatMap((rec, r) => Array.from({ length: rec.frames }, (_, f) => `${a}_${r}-${f}.png`));
+    // the forge's own animations are an archive of their own, 39000 plus the class archive's number (forgeMoves.js)
+    const tables = [[a, spec.records], [39000 + a, spec.own ?? []]];
+    const want = tables.flatMap(([n, recs]) => recs.flatMap((rec, r) => Array.from({ length: rec.frames }, (_, f) => `${n}_${r}-${f}.png`)));
     assert.deepEqual(readdirSync(folder).sort(), want.sort(), `${a}`);
-    spec.records.forEach((rec, r) => {
+    for (const [n, recs] of tables) recs.forEach((rec, r) => {
       let grounded = false;
       for (let f = 0; f < rec.frames; f++) {
-        const p = readPng(readFileSync(join(folder, `${a}_${r}-${f}.png`)));
-        assert.deepEqual([p.width, p.height], rec.canvas, `${a}_${r}-${f}`);
+        const p = readPng(readFileSync(join(folder, `${n}_${r}-${f}.png`)));
+        assert.deepEqual([p.width, p.height], rec.canvas, `${n}_${r}-${f}`);
         let opaque = 0;
         for (let i = 3; i < p.data.length; i += 4) {
-          assert.ok(p.data[i] === 0 || p.data[i] === 255, `${a}_${r}-${f}: alpha ${p.data[i]}`);
+          assert.ok(p.data[i] === 0 || p.data[i] === 255, `${n}_${r}-${f}: alpha ${p.data[i]}`);
           if (p.data[i]) opaque++;
         }
-        assert.ok(opaque > 500, `${a}_${r}-${f} draws the body`);
+        assert.ok(opaque > 500, `${n}_${r}-${f} draws the body`);
         const last = (p.height - 1) * p.width * 4;
         for (let x = 0; x < p.width; x++) if (p.data[last + x * 4 + 3]) grounded = true;
       }
-      assert.ok(grounded, `${a} record ${r}: a frame stands on the canvas's last row`);
+      assert.ok(grounded, `${n} record ${r}: a frame stands on the canvas's last row`);
     });
   }
 });
