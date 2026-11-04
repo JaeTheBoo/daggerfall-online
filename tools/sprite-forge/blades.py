@@ -10,49 +10,81 @@ flared point), its section (a raised ridge, the bevels' share, a fuller) and its
 apart by colour alone; here each has a shape of its own, and the colour is still the metal's dye."""
 import numpy as np
 
-ROWS = 128   # rings along the blade: fine enough for a tooth or a wave to keep its shape
+ROWS = 256   # rings along the blade: fine enough for a barb, a notch or a wave to keep its edge
 
 METALS = ('Iron', 'Steel', 'Silver', 'Elven', 'Dwarven', 'Mithril', 'Adamantium', 'Ebony', 'Orcish', 'Daedric')
 
-# the outline's and the section's features past the fitted blade's, each nothing at its default
+# the outline's and the section's features past the fitted blade's, each nothing at its default. An edge feature names
+# its edge: 1 the front (+X), -1 the back, 0 both
 EXTRA = {
     'leaf': 0.0,        # how far the edges swell, over the half-width, at `leaf_at` along the blade: a leaf blade
     'leaf_at': 0.6,
     'wave': 0.0,        # a flamberge: the edges' waves, over the half-width, `waves` of them before the point
     'waves': 0.0,
+    'wave_edge': 0.0,
     'teeth': 0.0,       # teeth `teeth_n` of them between `teeth_from` and `teeth_to`, each this deep over the half-width
     'teeth_n': 0.0,
     'teeth_from': 0.1,
     'teeth_to': 0.5,
-    'teeth_edge': 1.0,  # the edge they cut: 1 the front (+X), -1 the back, 0 both
+    'teeth_edge': 1.0,
+    'spikes': 0.0,      # barbs standing out from the edge, this far over the half-width, hooked back toward the hilt
+    'spikes_n': 0.0,
+    'spikes_from': 0.1,
+    'spikes_to': 0.6,
+    'spikes_edge': -1.0,
+    'notches': 0.0,     # square notches cut into the edge, this deep over the half-width
+    'notches_n': 0.0,
+    'notches_from': 0.5,
+    'notches_to': 0.8,
+    'notches_edge': 1.0,
     'flare': 0.0,       # the back edge's widening toward the point, over the half-width: a cleaver's or falchion's
     'clip': 0.0,        # the share of the point the back edge cuts straight across: a clipped point
     'ridge': 0.0,       # the middle raised over the flats, over the half-thickness: a diamond's ridge
+    'fuller2_at': 0.0,  # a groove either side of the middle: its centre over the half-width (0 none), its half-width,
+    'fuller2_w': 0.0,   # its depth over the half-thickness (below 0 a raised rib) and the share of the length it runs
+    'fuller2_d': 0.0,
+    'fuller2_len': 0.7,
+    'veins': 0.0,       # glowing veins inside each edge's bevel on both faces, this wide (m): a second material
 }
 
 # each metal's departures from the fitted blade (values replace the fitted ones)
 LOOK = {
     'Steel': {},
+    # common smith's work: broad and plain, a short shallow fuller, wide bevels
     'Iron': {'blade_len': 0.95, 'blade_w': 0.066, 'blade_t': 0.36, 'narrow': 0.9, 'tip': 0.2, 'tip_k': 1.2,
-             'bevel': 0.42},
-    'Silver': {'blade_w': 0.055, 'narrow': 0.76, 'tip': 0.33, 'tip_k': 1.7, 'fuller_w': 0.22, 'fuller_d': 0.55,
-               'fuller_len': 0.78},
+             'bevel': 0.42, 'fuller_w': 0.22, 'fuller_d': 0.3, 'fuller_len': 0.36},
+    # slim and ornate: a deep fuller, an engraved line either side of it
+    'Silver': {'blade_w': 0.055, 'narrow': 0.76, 'tip': 0.33, 'tip_k': 1.7, 'fuller_w': 0.22, 'fuller_d': 0.6,
+               'fuller_len': 0.78, 'fuller2_at': 0.52, 'fuller2_w': 0.035, 'fuller2_d': 0.3, 'fuller2_len': 0.7},
+    # Altmer: slender and leaf-curved, a fluted ridge
     'Elven': {'blade_len': 1.02, 'blade_w': 0.05, 'narrow': 0.72, 'tip': 0.36, 'tip_k': 2.0, 'curve': 0.03,
-              'bevel': 0.45, 'leaf': 0.34, 'leaf_at': 0.6, 'fuller_w': 0.16, 'fuller_d': 0.4, 'fuller_len': 0.5},
+              'bevel': 0.45, 'leaf': 0.34, 'leaf_at': 0.6, 'ridge': 0.3, 'fuller_w': 0.0, 'fuller_d': 0.0,
+              'fuller2_at': 0.32, 'fuller2_w': 0.09, 'fuller2_d': 0.45, 'fuller2_len': 0.75},
+    # Dwemer: broad and straight, a raised spine, square notches cut near the point, the back clipped
     'Dwarven': {'blade_len': 0.92, 'blade_w': 0.068, 'narrow': 0.96, 'tip': 0.15, 'tip_k': 1.0, 'clip': 0.6,
-                'ridge': 0.35, 'bevel': 0.22},
+                'ridge': 0.45, 'bevel': 0.22, 'fuller_w': 0.2, 'notches': 0.32, 'notches_n': 3, 'notches_from': 0.5,
+                'notches_to': 0.8, 'notches_edge': 1.0, 'fuller2_at': 0.5, 'fuller2_w': 0.06, 'fuller2_d': -0.25,
+                'fuller2_len': 0.85},
+    # long and needle-thin, a diamond's section, twin fine fullers
     'Mithril': {'blade_len': 1.06, 'blade_w': 0.046, 'narrow': 0.7, 'tip': 0.42, 'tip_k': 2.2, 'bevel': 0.6,
-                'ridge': 0.5},
+                'ridge': 0.5, 'fuller_w': 0.12, 'fuller2_at': 0.25, 'fuller2_w': 0.06, 'fuller2_d': 0.4,
+                'fuller2_len': 0.8},
+    # dense and heavy: a wedge, its ridge stepped by a raised rib either side
     'Adamantium': {'blade_w': 0.078, 'blade_t': 0.26, 'narrow': 0.5, 'tip': 0.22, 'tip_k': 1.0, 'bevel': 0.5,
-                   'ridge': 0.5},
+                   'ridge': 0.5, 'fuller_w': 0.15, 'fuller2_at': 0.3, 'fuller2_w': 0.07, 'fuller2_d': -0.3,
+                   'fuller2_len': 0.9},
+    # Dunmer volcanic glass: slightly curved, sharply faceted, the back notched near the point
     'Ebony': {'blade_w': 0.058, 'curve': 0.06, 'narrow': 0.86, 'tip': 0.25, 'tip_k': 1.8, 'clip': 0.4,
-              'ridge': 0.25, 'bevel': 0.35, 'fuller_w': 0.2, 'fuller_d': 0.35, 'fuller_len': 0.6},
+              'ridge': 0.35, 'bevel': 0.5, 'fuller_w': 0.18, 'fuller_d': 0.35, 'fuller_len': 0.6,
+              'notches': 0.3, 'notches_n': 3, 'notches_from': 0.55, 'notches_to': 0.72, 'notches_edge': -1.0},
+    # Orsimer: heavy, flaring to a clipped tip, hooked spikes on the back
     'Orcish': {'blade_len': 0.94, 'blade_t': 0.38, 'narrow': 1.0, 'tip': 0.17, 'tip_k': 1.0, 'clip': 0.8,
-               'flare': 0.35, 'bevel': 0.45, 'teeth': 0.28, 'teeth_n': 6, 'teeth_from': 0.12, 'teeth_to': 0.6,
-               'teeth_edge': 1.0},
-    'Daedric': {'blade_w': 0.062, 'narrow': 0.76, 'tip': 0.3, 'tip_k': 1.3, 'ridge': 0.3, 'bevel': 0.4,
-                'wave': 0.13, 'waves': 4.5, 'teeth': 0.4, 'teeth_n': 2, 'teeth_from': 0.02, 'teeth_to': 0.14,
-                'teeth_edge': 0.0},
+               'flare': 0.35, 'bevel': 0.45, 'spikes': 0.45, 'spikes_n': 3, 'spikes_from': 0.2, 'spikes_to': 0.62,
+               'spikes_edge': -1.0, 'fuller_w': 0.25, 'fuller_d': 0.3, 'fuller_len': 0.4},
+    # Daedric: a flame's waves on the front edge, barbs down the back, glowing veins inside both bevels
+    'Daedric': {'blade_w': 0.062, 'narrow': 0.76, 'tip': 0.3, 'tip_k': 1.3, 'ridge': 0.35, 'bevel': 0.4,
+                'wave': 0.16, 'waves': 4.5, 'wave_edge': 1.0, 'spikes': 0.55, 'spikes_n': 5, 'spikes_from': 0.06,
+                'spikes_to': 0.66, 'spikes_edge': -1.0, 'veins': 0.0026},
 }
 
 
@@ -76,20 +108,34 @@ def _edge(S, s, side):
     body = np.clip(s / max(start, 1e-6), 0.0, 1.0)
     if S['leaf']:
         hw = hw * (1 + S['leaf'] * np.exp(-((s - S['leaf_at']) / 0.2) ** 2))
-    if S['wave'] and S['waves']:
+    if S['wave'] and S['waves'] and S['wave_edge'] in (0.0, float(side)):
         hw = hw * (1 + S['wave'] * np.sin(np.pi * body) * np.sin(2 * np.pi * S['waves'] * body))
     if S['flare'] and side < 0:
         hw = hw * (1 + S['flare'] * body ** 1.5)
+
+    def run(key):   # where along the blade a run of `key`s lies, and how far into its own each point is (0 to 1)
+        a, b = S[f'{key}_from'], S[f'{key}_to']
+        t = np.clip((s - a) / max(b - a, 1e-6), 0.0, 1.0) * S[f'{key}_n']
+        return (s > a) & (s < b), t - np.floor(t)
     if S['teeth'] and S['teeth_n'] and S['teeth_edge'] in (0.0, float(side)):
-        a, b = S['teeth_from'], S['teeth_to']
-        t = np.clip((s - a) / max(b - a, 1e-6), 0.0, 1.0) * S['teeth_n']
-        inside = (s > a) & (s < b)
-        hw = hw * (1 - np.where(inside, S['teeth'] * (t - np.floor(t)), 0.0))
+        inside, f = run('teeth')
+        hw = hw * (1 - np.where(inside, S['teeth'] * f, 0.0))
+    if S['spikes'] and S['spikes_n'] and S['spikes_edge'] in (0.0, float(side)):
+        inside, f = run('spikes')   # each barb's sharp face toward the hilt, its slope toward the point
+        hw = hw * (1 + np.where(inside, S['spikes'] * (1 - f) ** 1.6, 0.0))
+    if S['notches'] and S['notches_n'] and S['notches_edge'] in (0.0, float(side)):
+        inside, f = run('notches')
+        hw = hw * (1 - np.where(inside & (f > 0.3) & (f < 0.7), S['notches'], 0.0))
     return hw
 
 
+def materials(metal='Steel'):
+    """The blade's materials, in the order its triangles name them: the metal, and its glow where it has veins."""
+    return ('blade', 'glow') if LOOK[metal].get('veins') else ('blade',)
+
+
 def long_blade(S, metal='Steel', rows=ROWS):
-    """A blade's (vertices, triangles, material index a triangle), all one material, from its fitted shape `S`."""
+    """A blade's (vertices, triangles, material index a triangle) from its fitted shape `S`: 0 the metal, 1 its glow."""
     S = shape(S, metal)
     s = np.linspace(0.0, 1.0, rows + 1)
     halves = {1: _edge(S, s, 1), -1: _edge(S, s, -1)}
@@ -97,17 +143,30 @@ def long_blade(S, metal='Steel', rows=ROWS):
     ht = mean * S['blade_t']
     z = s * S['blade_len']
     sweep = S['curve'] * S['blade_len'] * s * s
-    # the fuller runs from the guard, its groove shallowing to nothing over its last fifth
-    end = max(S['fuller_len'], 1e-3)
-    fade = np.clip((end - s) / (0.2 * end), 0.0, 1.0)
-    gd = ht * S['fuller_d'] * fade * fade * (3 - 2 * fade)
+
+    def fade(length):   # a groove runs from the guard, shallowing to nothing over its last fifth
+        end = max(length, 1e-3)
+        f = np.clip((end - s) / (0.2 * end), 0.0, 1.0)
+        return f * f * (3 - 2 * f)
+    gd = ht * S['fuller_d'] * fade(S['fuller_len'])
+    g2 = ht * S['fuller2_d'] * fade(S['fuller2_len'])
     top = ht * (1 + S['ridge'])   # the section's middle, a ridge above the flats when `ridge` raises it
 
+    def walls(hw):   # where the bevel's inner line and the middle fuller's wall stand, the wall always inside it
+        inner = hw * (1 - S['bevel'])
+        return inner, np.minimum(hw * S['fuller_w'], 0.85 * inner)
+
     def quarter(hw):   # from the edge in toward the middle, on the front (-Y)
-        fw = hw * S['fuller_w']
+        inner, fw = walls(hw)
         flat = ht + (top - ht) * (1 - S['fuller_w'])
-        return [(hw, 0 * ht), (hw * (1 - S['bevel']), ht), (fw, flat), (fw * S['fuller_floor'], top - gd),
-                (0 * hw, top - gd)]
+        pts = [(hw, 0 * ht), (inner, ht)]
+        if S['fuller2_at']:   # a groove (or a rib) on the flat between the bevel and the middle's fuller
+            c, w, fl = S['fuller2_at'], S['fuller2_w'], S['fuller_floor']
+            on = lambda x: ht + (flat - ht) * (inner - x) / np.maximum(inner - fw, 1e-9)   # noqa: E731
+            for k, sink in ((c + w, 0), (c + w * fl, 1), (c - w * fl, 1), (c - w, 0)):
+                x = np.clip(k * hw, 1.02 * fw, 0.98 * inner)   # on the flat, between the middle's fuller and the bevel
+                pts.append((x, on(x) - sink * g2))
+        return pts + [(fw, flat), (fw * S['fuller_floor'], top - gd), (0 * hw, top - gd)]
     verts, quads = [], []
     for sx, sy in ((1, -1), (-1, -1), (-1, 1), (1, 1)):
         q = quarter(halves[sx])
@@ -133,6 +192,28 @@ def long_blade(S, metal='Steel', rows=ROWS):
     verts.append(np.vstack([ring, [[sweep[0], 0.0, 0.0]]]))
     mid = base + len(ring)
     qd = np.array(quads, dtype=np.int64)
-    tris = np.concatenate([qd[:, [0, 1, 2]], qd[:, [0, 2, 3]],
-                           [(mid, base + k, base + (k + 1) % len(ring)) for k in range(len(ring))]])
-    return np.concatenate(verts), tris, np.zeros(len(tris), dtype=np.int64)
+    tris = [qd[:, [0, 1, 2]], qd[:, [0, 2, 3]], np.array([(mid, base + k, base + (k + 1) % len(ring))
+                                                          for k in range(len(ring))])]
+    mats = [np.zeros(sum(len(t) for t in tris), dtype=np.int64)]
+    if S['veins']:   # a ribbon just inside each edge's bevel, a hair off the flat, thinning to nothing at its ends
+        lift, w = 0.0005, S['veins']
+        span = (s > 0.04) & (s < 1 - 0.4 * S['tip'])
+        thin = np.where(span, np.sin(np.pi * np.clip((s - 0.04) / (0.96 - 0.4 * S['tip']), 0, 1)) ** 0.5, 0.0)
+        for sx, sy in ((1, -1), (-1, -1), (-1, 1), (1, 1)):
+            inner, fw = walls(halves[sx])
+            centre = inner - np.minimum(1.6 * w, 0.25 * inner)
+            flat = ht + (top - ht) * (1 - S['fuller_w'])
+            y = sy * (ht + (flat - ht) * (inner - centre) / np.maximum(inner - fw, 1e-9) + lift)
+            a = np.stack([sweep + sx * (centre + thin * w / 2), y, z], axis=1)
+            b = np.stack([sweep + sx * (centre - thin * w / 2), y, z], axis=1)
+            base = sum(len(x) for x in verts)
+            strip = np.empty((2 * (rows + 1), 3))
+            strip[0::2], strip[1::2] = a, b
+            verts.append(strip)
+            flip = (sx * sy) > 0
+            q = np.array([(base + 2 * i, base + 2 * i + 1, base + 2 * i + 3, base + 2 * i + 2) if flip else
+                          (base + 2 * i, base + 2 * i + 2, base + 2 * i + 3, base + 2 * i + 1)
+                          for i in range(rows) if span[i] and span[i + 1]], dtype=np.int64)
+            tris += [q[:, [0, 1, 2]], q[:, [0, 2, 3]]]
+            mats.append(np.ones(2 * len(q), dtype=np.int64))
+    return np.concatenate(verts), np.concatenate(tris), np.concatenate(mats)

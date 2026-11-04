@@ -2,8 +2,8 @@
 // metal, each with that metal's blade (tools/sprite-forge/blades.py), and the first-person weapon wears a metal's own
 // frame where there is one, else the frame every metal shares. Either way the blade is grey, and the game dyes it.
 //
-//   - the folder: each metal but steel has a frame for each of the file's frames, at its size, edges hard, all grey,
-//     and its blade's own shape; steel has none of its own
+//   - the folder: each metal but steel has a frame for each of the file's frames, at its size, edges hard, grey (but
+//     for a daedric blade's glowing veins), and its blade's own shape; steel has none of its own
 //   - the studio: a metal's own frame for that metal, the shared one for a metal without its own
 //   - the ask: the forge's frames of a file are asked with the weapon's metal
 //   - (ARENA2) the loader asks the forge for the equipped weapon's metal
@@ -35,13 +35,16 @@ const png = (name) => readPng(readFileSync(join(folder, `${name}.png`)));
 /** A picture of the test's own: `w` x `h`, every texel `rgba`. */
 const picture = (w, h, rgba) => ({ width: w, height: h, data: Uint8Array.from({ length: w * h * 4 }, (_, i) => rgba[i % 4]) });
 
-test('M1: each metal but steel has its own frame for each of the long blade\'s, at its size, hard-edged, all grey, its own shape', () => {
+/** The metals whose blade glows (tools/sprite-forge/blades.py `veins`): its veins are drawn in a colour no dye touches. */
+const GLOWS = ['Daedric'];
+
+test('M1: each metal but steel has its own frame for each of the long blade\'s, at its size, hard-edged, grey but for a glow, its own shape', () => {
   const names = readdirSync(folder);
   const own = names.filter((n) => forgeCifFile(`forge/WEAPON04/${n}`)?.metal);
   assert.equal(own.length, SHAPED.length * frames.length, 'one frame a metal for each of the file\'s');
   assert.ok(!own.some((n) => n.endsWith('_Steel.png')), 'steel wears the frames every metal shares');
   for (const metal of SHAPED) {
-    let differs = 0;
+    let differs = 0, greys = 0, glows = 0;
     for (const name of frames) {
       const at = `${name}_${metal}`, p = png(at), shared = png(name);
       assert.deepEqual([p.width, p.height], [shared.width, shared.height], at);
@@ -50,12 +53,15 @@ test('M1: each metal but steel has its own frame for each of the long blade\'s, 
         assert.ok(p.data[i + 3] === 0 || p.data[i + 3] === 255, `${at}: alpha ${p.data[i + 3]}`);
         if (!p.data[i + 3]) continue;
         opaque++;
-        assert.ok(p.data[i] === p.data[i + 1] && p.data[i + 1] === p.data[i + 2], `${at}: texel ${i / 4} is not grey`);
+        if (p.data[i] === p.data[i + 1] && p.data[i + 1] === p.data[i + 2]) greys++;
+        else glows++;
       }
-      assert.ok(opaque > 100, `${at} draws`);
+      assert.ok(opaque > 40, `${at} draws`);   // a swing's last frames show only the point, a needle's a few dozen texels
       if (p.data.some((v, i) => i % 4 === 3 && v !== shared.data[i])) differs++;
     }
     assert.ok(differs > frames.length / 2, `${metal}: its outline is its own in ${differs} of ${frames.length} frames`);
+    if (GLOWS.includes(metal)) assert.ok(glows > 500 && glows < greys / 10, `${metal}: ${glows} glowing, ${greys} grey`);
+    else assert.equal(glows, 0, `${metal}: all metal, so all grey`);
   }
 });
 

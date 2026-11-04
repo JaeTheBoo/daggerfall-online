@@ -57,9 +57,17 @@ same way (`07-Rendering/First-Person-Forge.md`).
   sword reaches from the grip to the guard and then the blade's length (`SWORD_TIP`). Its blade is half metal
   (`steel`): all mirror, its long flat faces would show the dark stage and read black, where Daggerfall's is light.
 - **A sword a metal.** Each of the ten metals has its own sword: its blade (`blades.py`, shared with the first-person
-  forge), its guard, grip and pommel (`gear.py` `HILT`) and its colour (`METAL_LOOK`). `build_sword` builds the one a
-  metal names; steel's is the fitted blade on a straight guard and a wheel pommel, and the archers carry it. Daggerfall
-  tells its metals apart by colour alone; here each has a shape of its own (the owner).
+  forge) and its hilt (`tools/sprite-forge/metals.py` `HILTS`), in its own colours (`LOOK`). `build_sword` builds the
+  one a metal names, and the archers carry steel's. Daggerfall tells its metals apart by colour alone; here each has a
+  shape of its own, drawn from its makers in the series (the owner).
+- **Each metal's language.** Iron is a smith's plain bar, wheel and peen. Steel is squared, collared and langeted.
+  Silver is scrolled and beaded. Elven is the Altmer's gold wings, leaf and spines. Dwarven is the Dwemer's stepped
+  blocks, bolts and bands. Mithril is a fine crescent, orbs and a gem. Adamantium is a broad riveted slab. Ebony is the
+  Dunmer's black spikes. Orcish is the Orsimer's horns, studs and claws. Daedric is horns, barbs and a glow.
+- **The parts.** A hilt is built of `metals.py`'s parts, so any weapon of a metal can share them. `sweep` runs a
+  section along a path (a quillon, a horn), `lathe` turns a profile (a pommel, a rivet; few sides facet it) and
+  `block` is a chamfered box. `grip` wraps a round, square or eight-sided grip in a leather strip, a cord, crossed
+  cords or ribs, and `collar` rings it.
 - **Patterns.** Every mesh keeps its rest position as a `rest` attribute, which the patterns read
   (`tools/sprite-forge/materials.py`). The mail is a diamond lattice round each limb's own axis (`chain`). A lattice
   or a fleck stays on its texel however the body bends.
@@ -176,9 +184,9 @@ tables and sizes are read as they are.
 ## Code and tests
 
 - `tools/sprite-forge/` - the forge: `forge.py`, `fit.py`, `colour.py`, `shape.py`, `model.py`, `gear.py`,
-  `blades.py`, `anatomy.py`, `body.py`, `rig.py`, `poses.py`, `mocap.py`, `stage.py`, `shapes.py`, `materials.py`,
-  `reference.mjs`, and the fitted tables beside each spec (`specs/488.json`, `specs/487.json`, `specs/482.json`,
-  `specs/481.json`, `specs/399.json`)
+  `metals.py`, `blades.py`, `anatomy.py`, `body.py`, `rig.py`, `poses.py`, `mocap.py`, `stage.py`, `shapes.py`,
+  `materials.py`, `reference.mjs`, and the fitted tables beside each spec (`specs/488.json`, `specs/487.json`,
+  `specs/482.json`, `specs/481.json`, `specs/399.json`)
 - `public/art/studio/forge/<archive>/` (488, 487, 482, 481, 399) - the frames
 - `src/systems/studioArt/studioArt.js` `FORGE_FOLDER`, `isForgeRender`; `src/systems/textureReplacement.js` (an
   entry's `look`)

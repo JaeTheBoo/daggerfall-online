@@ -36,11 +36,14 @@ view.
   closed. Each face is its own strip, flat across and smooth along, so each takes the lamp's light as Daggerfall's
   faces do. It narrows toward a long point and may sweep toward one edge. Only the blade shows: the classic frames cut
   it off at the screen's foot, below the guard.
-- **Each metal's blade.** The long blade has a shape a metal (`tools/sprite-forge/blades.py` `LOOK`): iron short and
-  thick, silver slim with a deep fuller, elven a curved leaf, dwarven broad with a clipped point, mithril a needle,
-  adamantium a wedge with a ridge, ebony a curved clip point, orcish flared and notched, daedric a barbed flamberge.
-  Steel's is the fitted blade. `tools/sprite-forge/fpmetals.py` renders WEAPON04's frames once for each other metal,
-  at the same poses, lights and grade, with that metal's blade in hand.
+- **Each metal's blade.** The long blade has a shape a metal (`tools/sprite-forge/blades.py` `LOOK`). Iron is broad
+  with a short fuller; silver slim, its deep fuller lined either side; elven a fluted, curved leaf; dwarven broad, its
+  rib raised and its edge notched square; mithril a needle with twin fullers; adamantium a ribbed wedge. Ebony curves,
+  its back notched; orcish flares, its back hooked; daedric's front edge waves, its back is barbed and veins glow
+  inside its bevels. Steel's is the fitted blade.
+- **The metals' frames.** `tools/sprite-forge/fpmetals.py` renders WEAPON04's frames once for each other metal, at the
+  same poses, lights and grade, with that metal's blade in hand. A daedric vein's glow is a material of its own, never
+  grey, so it keeps its colour.
 - **The arm.** Every picture with a hand in it wears one arm (`tools/sprite-forge/fparm.py`): the punches its right,
   the climbing hands its left (the right mirrored). The root is the elbow. Its look is its garments, one a layer: the
   arm's (a linen sleeve) and the hand's (a leather gauntlet). An outfit names a garment a layer, so armour is a garment
@@ -121,7 +124,8 @@ view.
   lists them by their weapon file (`src/systems/studioArt/studioArt.js` `forgeCifFile`, `forgeWeaponPicture`). Only
   the forge's folder carries first-person frames.
 - **A metal's own frame.** The first-person weapon asks for its metal's own frame, and takes the shared one where there
-  is none. Either is grey and dyed alike: the frame gives a metal its shape, its dye its colour.
+  is none. Either is grey and dyed alike: the frame gives a metal its shape, its dye its colour. A daedric vein's
+  colour is outside the metal band, so no dye touches it.
 - **The snap.** The first-person weapon asks for them as it loads its art (`fpsWeapon.js` `loadFpsWeaponArt`). Each
   picture is read back into palette indices, the classic frame's own form (`src/combat/forgeFrames.js`
   `snapForgeFrame`). A grey texel goes to the nearest step of the metal band, the 16 indices ChangeDye recolours. Any

@@ -4,7 +4,8 @@ poses, lights and grade, with each metal's blade (blades.py) in the hand.
     python -I tools/sprite-forge/fpmetals.py --out public/art/studio/forge/WEAPON04 [--metals Iron,Daedric]
 
 Writes `WEAPON04.CIF_<record>-<frame>_<Metal>.png` beside the forge's metal-less frames, which stay the steel's. The
-blade is still rendered grey and the game still dyes it: a metal's frames give it its own shape, its dye its colour."""
+blade is still rendered grey and the game still dyes it: a metal's frames give it its own shape, its dye its colour. A
+daedric blade's veins glow in a colour of their own, which no dye touches."""
 import argparse
 import os
 import shutil
@@ -20,18 +21,36 @@ import fpmodel  # noqa: E402
 SPEC = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'specs', 'WEAPON04.json')
 
 
+GLOW = (1.0, 0.42, 0.06)   # a daedric vein's light: past any lamp's, and never grey, so no dye touches it
+
+
+def _glow():
+    import bpy
+    m = bpy.data.materials.new('glow')
+    m.use_nodes = True
+    b = m.node_tree.nodes['Principled BSDF']
+    b.inputs['Base Color'].default_value = (*GLOW, 1)
+    b.inputs['Emission Color'].default_value = (*GLOW, 1)
+    b.inputs['Emission Strength'].default_value = 4.0
+    return m
+
+
 def wield(metal):
-    """Put `metal`'s blade in the first-person forge's hand: its mesh, its length and its girth."""
-    base = dict(fpmodel.WEAPONS['longblade'])
+    """Put `metal`'s blade in the first-person forge's hand: its mesh and materials, its length and its girth. Gives
+    back what to restore."""
+    base, palette = dict(fpmodel.WEAPONS['longblade']), fpmodel.palette
     look = lambda S: blades.shape(S, metal)   # noqa: E731
     fpmodel.WEAPONS['longblade'] = {
         **base,
         'parts': {'blade': lambda S: blades.long_blade(S, metal)},
+        'mats': blades.materials(metal),
         'length': lambda S, part: look(S)['blade_len'],
         'girth': lambda S, part: look(S)['blade_w'] * (0.6 + 0.4 * look(S)['narrow']),
         'root_r': lambda S, part: look(S)['blade_w'] / 2,
     }
-    return base
+    if 'glow' in blades.materials(metal):
+        fpmodel.palette = lambda: {**palette(), 'glow': _glow()}
+    return base, palette
 
 
 def main():
@@ -43,12 +62,12 @@ def main():
     os.makedirs(args.out, exist_ok=True)
     for metal in [m for m in args.metals.split(',') if m]:
         work = tempfile.mkdtemp(prefix=f'fpmetal-{metal}-')
-        base = wield(metal)
+        base, palette = wield(metal)
         try:
             sys.argv = ['fpforge.py', '--spec', SPEC, '--out', work, '--samples', str(args.samples)]
             fpforge.main()
         finally:
-            fpmodel.WEAPONS['longblade'] = base
+            fpmodel.WEAPONS['longblade'], fpmodel.palette = base, palette
         for name in sorted(os.listdir(work)):
             stem, ext = os.path.splitext(name)
             shutil.move(os.path.join(work, name), os.path.join(args.out, f'{stem}_{metal}{ext}'))

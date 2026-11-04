@@ -112,12 +112,12 @@ def grade_frame(work, ids, names):
     rgb = work[..., :3].astype(np.float64)
     lum = rgb.mean(axis=2)
     for k, n in enumerate(names):
-        if n not in GRADE:
+        g = GRADE.get(n) or GRADE.get(n.split('.')[0])   # a metal's own (`haft.Iron`) is graded as what it stands for
+        if not g:
             continue
         m = (ids == k + 1) & (work[..., 3] > 0)
         if not m.any():
             continue
-        g = GRADE[n]
         if 'rgb' in g:   # each channel mapped share for share onto the reference's
             for c, (src, dst) in enumerate(g['rgb']):
                 out[m, c] = np.clip(np.interp(rgb[m][:, c], src, dst), 0, 255).round().astype(np.uint8)
