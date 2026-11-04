@@ -156,7 +156,9 @@ export function featuresModel(plan, datum, styleKey = 'IliacBay') {
     if (feature.kind === 'well') well(mesh, stone, roofArt, at[0], floor, at[1]);
     else if (feature.kind === 'fountain') fountain(mesh, stone, at[0], floor, at[1]);
     else if (feature.kind === 'statue') {
-      const toward = gate ? [gate[0] - at[0], gate[1] - at[1]] : [0, -1], length = Math.hypot(toward[0], toward[1]) || 1;
+      // its own facing where it has one (a wayside shrine's, toward its road), else the way in
+      const turn = feature.yaw === undefined ? null : (feature.yaw * Math.PI) / 180;
+      const toward = turn !== null ? [Math.sin(turn), Math.cos(turn)] : gate ? [gate[0] - at[0], gate[1] - at[1]] : [0, -1], length = Math.hypot(toward[0], toward[1]) || 1;
       statue(mesh, stone, at[0], floor, at[1], [toward[0] / length, toward[1] / length], Math.floor(draw(feature.id, 3) * 4));
     } else if (feature.kind === 'market') market(mesh, at[0], floor, at[1], feature.id, feature.size);
     else if (feature.kind === 'tower') roundTower(mesh, at[0], at[1], FORT_TOWER.r, FORT_WALL.h + FORT_TOWER.over, { y: floor, wall: stone, roof: roofArt });

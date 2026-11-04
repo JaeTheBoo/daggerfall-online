@@ -681,8 +681,8 @@
   {
     "name": "FEATURES-statue-away",
     "file": "src/world/settlement/settlementFeatures.js",
-    "old": "const toward = gate ? [gate[0] - at[0], gate[1] - at[1]] : [0, -1]",
-    "new": "const toward = gate ? [at[0] - gate[0], at[1] - gate[1]] : [0, -1]",
+    "old": ": gate ? [gate[0] - at[0], gate[1] - at[1]] : [0, -1]",
+    "new": ": gate ? [at[0] - gate[0], at[1] - gate[1]] : [0, -1]",
     "tests": [
       "test/world/settlement/rmbc4_features.test.js"
     ]

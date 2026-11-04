@@ -198,7 +198,7 @@ held over its ground beside a core that never moves) loses its outer end. What t
 A city takes four bands, a town or village three, at 0.7 density with 40% of plots left open.
 
 A grown town's open plots are its gardens, but not all of them (`settlementGen.js` `openGround`). By each road in, its
-innermost open plot with the room, on either side, takes a well or a wayside shrine, by its road's draw. The largest open plot left
+innermost open plot with the room, on either side, takes a well or a wayside shrine facing its road, by its road's draw. The largest open plot left
 that fits takes a small market, its stalls on a ring of 3 to 5 m. Only an open plot is taken, so no building, key or
 street moves.
 
@@ -360,7 +360,7 @@ registered would own an id both claimed.
 
 `settlementFeatures.js` `featuresModel` stands every feature but a tree as one model in its style's stone and timber,
 each on the ground under it: a well (a kerb round water, two posts and a little roof), a fountain, a bronze statue on
-its plinth facing the way in, a market's five stalls round its heart, a fort's walls (sunk 3 m and crenellated) and
+its plinth facing its own way (`yaw`, a wayside shrine's toward its road) or else the way in, a market's five stalls round its heart, a fort's walls (sunk 3 m and crenellated) and
 round towers, a river town's docks, and a garden's fence round its plot with planted beds. An authored plan may add a
 field's rows and a fence's rails. The host draws it with the ground and files it in the same collider bucket. Its id is
 the run's last (`featuresModelId`). `settlementLimits.js` holds every feature's reach, which the generator keeps clear

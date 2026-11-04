@@ -20,7 +20,7 @@ import { dressSettlement, openGround } from '../../../src/world/settlement/settl
 import { validateSettlement, keyBandOf } from '../../../src/world/settlement/settlementContract.js';
 import { pointInRing, edgeDistance, padAt, distanceToSegment } from '../../../src/world/settlement/settlementGeometry.js';
 import { featureReach, FEATURE_CLEAR, MARKET_RING } from '../../../src/world/settlement/settlementLimits.js';
-import { stallsOf } from '../../../src/world/settlement/settlementFeatures.js';
+import { stallsOf, featuresModel } from '../../../src/world/settlement/settlementFeatures.js';
 import { PAD_REACH, GROUND_EASE, SEA_SHORE, PAD_CLEAR, padHoldsAt } from '../../../src/world/settlement/settlementGround.js';
 import { SAMPLE_M, SEA_M, settlementMovedAt } from '../../../src/world/settlement/settlementStand.js';
 import { settlementGroundAt } from '../../../src/world/settlement/settlementGround.js';
@@ -216,7 +216,7 @@ test('RMBC6 the town\'s edge ground an outskirts pad holds is the pad\'s: off th
   assert.equal(buried, 0, 'no yard under its ground');
 });
 
-test('RMBC6 a grown town\'s open ground: by each road in, a well or a wayside shrine on its innermost open plot with the room; its largest open plot that fits a small market; never a building\'s plot, so no key moves (mutants: the road unread, one a road, the room, the market\'s fit)', async () => {
+test('RMBC6 a grown town\'s open ground: by each road in, a well or a wayside shrine facing its road on its innermost open plot with the room; its largest open plot that fits a small market; never a building\'s plot, so no key moves (mutants: the road unread, one a road, the room, the market\'s fit, the shrine\'s facing, its model\'s)', async () => {
   const { grow } = await import('../../groundPrintTown.mjs');
   const roomOf = (f, poly) => Math.min(...poly.map((corner, i) => distanceToSegment(f.at, corner, poly[(i + 1) % poly.length])));
   for (const city of [false, true]) {
@@ -254,6 +254,14 @@ test('RMBC6 a grown town\'s open ground: by each road in, a well or a wayside sh
   const listed = [{ id: 'gB', kind: 'garden', pad: 'c3.0', at: [0, 0] }, { id: 'gA', kind: 'garden', pad: 'c1.0', at: [0, 0] }];
   openGround(listed, [{ id: 'A', poly: square(4) }, { id: 'B', poly: square(4) }], new Map([['c1.0', { k: 1, j: 0, road: [0] }], ['c3.0', { k: 3, j: 0, road: [0] }]]), draw);
   assert.deepEqual(listed.map((f) => f.kind), ['garden', 'well'], 'the innermost');
+  // a wayside shrine faces its road, square off its plot's front, and stands so: its model turns with it
+  const shrine = [{ id: 'gA', kind: 'garden', pad: 'c1.0', at: [0, 0] }], beside = new Map([['c1.0', { k: 1, j: 0, road: [0], frame: { out: [1, 0] } }]]);
+  openGround(shrine, [{ id: 'A', poly: square(4) }], beside, () => () => 0.75);
+  assert.deepEqual([shrine[0].kind, shrine[0].yaw], ['statue', 270], 'toward its road, to the west');
+  const statuePlan = (yaw) => ({ pads: [{ id: 'p', poly: square(6), y: 0 }], gates: [{ id: 'g', pad: 'p', at: [5, 5] }], plots: [], features: [{ id: 'gA', kind: 'statue', pad: 'p', at: [0, 0], ...(yaw === undefined ? {} : { yaw }) }] });
+  const turned = (yaw) => [...featuresModel(/** @type {any} */ (statuePlan(yaw)), 0).positions];
+  assert.notDeepEqual(turned(270), turned(0), 'its model turns with its facing');
+  assert.notDeepEqual(turned(270), turned(undefined), 'never toward the way in when it has its own');
 });
 
 test('RMBC6 one layout, every client: the same job, rect and ground lay the same plan twice, and the host dresses it in a run of its own (mutants: the slot\'s run, the growth\'s input, the free list)', () => {

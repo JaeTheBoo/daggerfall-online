@@ -711,8 +711,8 @@
   {
     "name": "OPEN-room",
     "file": "src/world/settlement/settlementGen.js",
-    "old": "    if (fits(feature, kind)) { feature.kind = kind; byRoad.add(cell.j); }",
-    "new": "    { feature.kind = kind; byRoad.add(cell.j); }",
+    "old": "    if (!fits(feature, kind)) continue;",
+    "new": "",
     "tests": [
       "test/world/settlement/rmbc6_growth.test.js"
     ]
@@ -1001,6 +1001,24 @@
     "file": "src/world/settlement/townGrowthJob.js",
     "old": "const bayDesert = (location, px, py) => inBay(px, py) && location.climate?.climateType === CLIMATE_BASE_TYPES.Desert;",
     "new": "const bayDesert = (location, px, py) => location.climate?.climateType === CLIMATE_BASE_TYPES.Desert;",
+    "tests": [
+      "test/world/settlement/rmbc6_growth.test.js"
+    ]
+  },
+  {
+    "name": "SHRINE-facing-unset",
+    "file": "src/world/settlement/settlementGen.js",
+    "old": "    if (kind === 'statue' && cell.frame) feature.yaw = degrees(datan2(-cell.frame.out[0], -cell.frame.out[1]));   // a wayside shrine faces its road",
+    "new": "",
+    "tests": [
+      "test/world/settlement/rmbc6_growth.test.js"
+    ]
+  },
+  {
+    "name": "SHRINE-model-faces-gate",
+    "file": "src/world/settlement/settlementFeatures.js",
+    "old": "      const turn = feature.yaw === undefined ? null : (feature.yaw * Math.PI) / 180;",
+    "new": "      const turn = null;",
     "tests": [
       "test/world/settlement/rmbc6_growth.test.js"
     ]
