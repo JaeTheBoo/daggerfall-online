@@ -245,29 +245,21 @@ def hand_pieces(material, thumb=1.0):
 
 
 def leather_pieces(material):
-    """A leather set's arm: its laced glove and linen sleeve as they always were, and a leather bracer over the
-    forearm, laced, its knuckles studded."""
-    s = style(material)
-
+    """A leather set's arm: its glove and linen sleeve as they always were, and a laced leather bracer over the
+    forearm."""
     def make(k, r, cuff_z):
         m = Mesh()
-        z = np.linspace(0.06, cuff_z - 0.004, 18)
+        z = np.linspace(0.1, cuff_z - 0.002, 18)
         th = np.linspace(0.0, TAU, 41)[:-1]
-        base = fparm._sleeve_r(z / WRIST, r) * 1.06
-        g = np.array([np.stack([b * np.cos(th), 0.9 * b * np.sin(th), np.full(len(th), zi)], axis=1)
+        base = fparm._sleeve_r(z / WRIST, r) * 1.36   # past the sleeve's deepest creases
+        g = np.array([np.stack([b * np.cos(th), 0.92 * b * np.sin(th), np.full(len(th), zi)], axis=1)
                       for zi, b in zip(z, base)])
         solid(m, g, 0.002, DARK, closed=True,
               inward=lambda gg: np.concatenate([-gg[..., :2], np.zeros(gg.shape[:-1] + (1,))], axis=-1))
         for j in range(2, len(z) - 1, 3):   # its lacing, crossing down its back
             p = g[j, len(th) // 4]
             dome(m, p, 0.0025, (0.0, 1.0, 0.0), DARK)
-        out = _split(m, -1)
-        m = Mesh()
-        for x in fphand.FINGER_X:
-            dome(m, (x, 0.0225, WRIST + fphand.KNUCKLES - 0.007), 0.0032, (0.0, 1.0, 0.2), PLATE)
-        wrist = np.array([0.0, 0.0, WRIST])
-        out += [(wrist + (v - wrist) * k, t, slot, fphand.PIECES.index('palm')) for v, t, slot, _ in _split(m, 0)]
-        return out
+        return [(v, t, 1, -1) for v, t, _, _ in _split(m, -1)]   # in the glove's own leather
     return make
 
 
