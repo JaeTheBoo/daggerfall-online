@@ -3,7 +3,7 @@
 // order - canon, geology, climate, erosion, hydrology, soil, biome, resources - each reading only what the stages before
 // it made. Offline: tools/wg2Bake.mjs runs it and the bake ships; a client only reads a bake (regionSampler.js).
 import { canonGrid, geology, regionGrid, infillCanon, wetHollows } from './geology.js';
-import { BYTE_METRES as BYTE_M } from './byteLaw.js';
+import { BYTE_METRES as BYTE_M } from './gen2Ground.js';
 import { climate } from './climate.js';
 import { erode } from './erosion.js';
 import { hydrology } from './hydrology.js';
@@ -24,7 +24,7 @@ export const BAKE_GENERATOR = 'wg2-3';
 /** A world pixel's WOODS byte over its ground, `metres` high: 0 is the sea's alone, so ground under the sea's level
  *  inland (a basin the canon lays below it) takes the lowest land byte. @param {number} metres @param {boolean} sea */
 export const pixelByte = (metres, sea) => (metres < 0 && sea ? 0 : byteOfMetres(metres < 0 ? 0 : metres));
-/** The land byte whose far height (byteLaw.js) is nearest `m` metres - the byte the kernel and the far rings read for a
+/** The land byte whose far height (gen2Ground.js BYTE_METRES) is nearest `m` metres - the byte the kernel and the far rings read for a
  *  pixel of a published region. 0 under the sea. @param {number} m */
 export function byteOfMetres(m) {
   if (m < 0) return 0;

@@ -76,8 +76,8 @@ and deep-water workers. A bake made on another fit is refused. With none install
 `gen2WaterAt` false and `gen2Share` 0. The kept roads past the Bay are keyed by `gen2Stamp`.
 
 A region eases into the world's ground over `REGION_BLEND_PX` (8) inside its edge, once. A pixel's byte is that ease at
-its node, the share there laid over the world's own byte in the far views' metres (`byteLaw.js`, held to `geology.js`
-`byteMetres`). The shaper eases the region in over the world's own ground: where a region's bytes reach a pixel's reads,
+its node, the share there laid over the world's own byte in the far views' metres (`gen2Ground.js` `BYTE_METRES`, held to
+`geology.js` `byteMetres`). The shaper eases the region in over the world's own ground: where a region's bytes reach a pixel's reads,
 it reads them under the regions (`gen2Beneath`, `tamrielGround.js` `groundUnderRegions`), with no region's byte or
 climate. So the near ground and the far view's byte agree across the band.
 

@@ -827,7 +827,7 @@
   },
   {
     "name": "WG2-byte-nearest-run",
-    "file": "src/world/gen2/byteLaw.js",
+    "file": "src/world/gen2/gen2Ground.js",
     "old": "  while (below > 0 && BYTE_METRES[below - 1] === BYTE_METRES[below]) below--;\n",
     "new": "",
     "tests": [

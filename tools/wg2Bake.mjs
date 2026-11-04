@@ -6,7 +6,7 @@
 // published tile's cut, bakeCodec.js RUNTIME). Reads the repository alone: no ARENA2. Each town is minted from its book in
 // the ledger (TOWN_BOOKS), so a building that stands again keeps its id, slot and home key; a bake written to the
 // game's own directory writes the books it minted back. `--byte-law` writes the far views' height of each byte
-// (BYTE_LAW_FILE) from geology.js byteMetres, and bakes nothing.
+// (gen2Ground.js BYTE_METRES) from geology.js byteMetres, and bakes nothing.
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { gzipSync, gunzipSync } from 'node:zlib';
@@ -33,40 +33,16 @@ await canonReady();   // the relief is its own chunk: loaded before any bake rea
 
 export const BAKE_DIR = 'public/worldgen2';
 
-/** The table of each byte's far height the seam reads (byteLaw.js). */
-export const BYTE_LAW_FILE = 'src/world/gen2/byteLaw.js';
-/** byteLaw.js's text: every byte's far height from byteMetres, each number as JavaScript reads it back exactly. */
-export function byteLawSource() {
+/** The module whose table of each byte's far height the seam reads (BYTE_METRES). */
+export const BYTE_LAW_FILE = 'src/world/gen2/gen2Ground.js';
+/** BYTE_METRES's rows: every byte's far height from byteMetres, each number as JavaScript reads it back exactly. */
+export function byteLawRows() {
   const rows = [];
   for (let b = 0; b < 256; b += 8) rows.push(`  ${Array.from({ length: 8 }, (_, i) => String(byteMetres(b + i))).join(', ')},`);
-  return [
-    '// @ts-check',
-    "// THE FAR VIEWS' HEIGHT OF EACH WOODS BYTE, metres over the sea: geology.js byteMetres, written out by",
-    "// `node tools/wg2Bake.mjs --byte-law`. The seam blends a region's byte in these metres on every thread, and most of",
-    '// those threads never load the landforms that make them. wg2_seam.test.js holds the table to byteMetres.',
-    '/** byte -> metres. */',
-    'export const BYTE_METRES = Object.freeze([',
-    ...rows,
-    ']);',
-    '',
-    "/** The lowest byte whose far height is nearest `metres`. The table never falls; the sea's bytes share one height.",
-    ' *  @param {number} metres */',
-    'export function byteNearest(metres) {',
-    '  let lo = 0, hi = 255;',
-    '  while (lo < hi) {',
-    '    const mid = (lo + hi) >> 1;',
-    '    if (BYTE_METRES[mid] < metres) lo = mid + 1;',
-    '    else hi = mid;',
-    '  }',
-    '  const over = BYTE_METRES[lo] >= metres;',
-    '  if (over && (lo === 0 || BYTE_METRES[lo] - metres < metres - BYTE_METRES[lo - 1])) return lo;',
-    '  let below = over ? lo - 1 : lo;',
-    '  while (below > 0 && BYTE_METRES[below - 1] === BYTE_METRES[below]) below--;',
-    '  return below;',
-    '}',
-    '',
-  ].join('\n');
+  return rows.join('\n');
 }
+/** The table's opening and closing lines in BYTE_LAW_FILE. */
+export const BYTE_LAW_OPEN = 'export const BYTE_METRES = Object.freeze([\n', BYTE_LAW_CLOSE = '\n]);';
 
 /** The ledger of the towns' books: each town's ordinal and the book its ids were minted from. */
 export const TOWN_BOOKS = 'src/world/gen2/data/townBooks.json';
@@ -104,7 +80,8 @@ export const readBake = (file) => new Uint8Array(gunzipSync(readFileSync(file)))
 if (isMain(import.meta.url)) {
   const args = process.argv.slice(2), arg = (k) => (args.includes(k) ? args[args.indexOf(k) + 1] : null);
   if (args.includes('--byte-law')) {
-    writeFileSync(BYTE_LAW_FILE, byteLawSource());
+    const src = readFileSync(BYTE_LAW_FILE, 'utf8'), from = src.indexOf(BYTE_LAW_OPEN) + BYTE_LAW_OPEN.length, to = src.indexOf(BYTE_LAW_CLOSE, from);
+    writeFileSync(BYTE_LAW_FILE, src.slice(0, from) + byteLawRows() + src.slice(to));
     console.log(`${BYTE_LAW_FILE}: 256 bytes' far heights`);
     process.exit(0);
   }

@@ -7,16 +7,15 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { readBake, BAKE_DIR } from '../../../tools/wg2Bake.mjs';
-import { gen2Install, gen2Byte, gen2Climate, gen2Units, gen2Stamp, gen2Regions, paintGen2Waters, gen2Shipped, gen2Beneath } from '../../../src/world/gen2/gen2Ground.js';
+import { gen2Install, gen2Byte, gen2Climate, gen2Units, gen2Stamp, gen2Regions, paintGen2Waters, gen2Shipped, gen2Beneath, BYTE_METRES, byteNearest } from '../../../src/world/gen2/gen2Ground.js';
 import { decodeBake } from '../../../src/world/gen2/bakeCodec.js';
 import { kernelUnits, REGION_BLEND_PX } from '../../../src/world/gen2/regionSampler.js';
 import { worldManifest } from '../../../src/world/gen2/manifest.js';
 import { tamrielHeightByte, tamrielClimateAt, dropGroundCache } from '../../../src/world/tamriel/tamrielGround.js';
 import { setTamrielFit } from '../../../src/world/tamriel/tamrielFrame.js';
 import { HEIGHTMAP_DIMENSION, MAX_TERRAIN_HEIGHT, STREAMING_TERRAIN_SCALE, SCALED_OCEAN_ELEVATION } from '../../../src/world/terrain/terrainSampler.js';
-import { BYTE_METRES, byteNearest } from '../../../src/world/gen2/byteLaw.js';
 import { byteMetres } from '../../../src/world/gen2/geology.js';
-import { byteLawSource, BYTE_LAW_FILE } from '../../../tools/wg2Bake.mjs';
+import { byteLawRows, BYTE_LAW_FILE, BYTE_LAW_OPEN, BYTE_LAW_CLOSE } from '../../../tools/wg2Bake.mjs';
 import { WoodsFile } from '../../../src/formats/woodsFile.js';
 import { syntheticWoodsBytes } from '../../landformWorld.mjs';
 import { groundWoods } from '../../../src/world/tamriel/tamrielGround.js';
@@ -69,7 +68,7 @@ test('WG2 SEAM: a region installed on its own fit stands its bytes, climate and 
 
 test('WG2 SEAM: the byte table the seam reads is the far views\' height of every byte, as the bake tool writes it, and a height reads back the lowest nearest byte (mutants: the nearest\'s lower neighbour unread)', () => {
   for (let b = 0; b < 256; b++) assert.equal(BYTE_METRES[b], byteMetres(b), `byte ${b}: write it again with node tools/wg2Bake.mjs --byte-law`);
-  assert.equal(readFileSync(BYTE_LAW_FILE, 'utf8'), byteLawSource());
+  assert.ok(readFileSync(BYTE_LAW_FILE, 'utf8').includes(`${BYTE_LAW_OPEN}${byteLawRows()}${BYTE_LAW_CLOSE}`), 'the rows the tool writes');
   for (let m = -5; m < 3400; m += 3.7) {
     let best = 0;
     for (let b = 1; b < 256; b++) if (Math.abs(BYTE_METRES[b] - m) < Math.abs(BYTE_METRES[best] - m)) best = b;
