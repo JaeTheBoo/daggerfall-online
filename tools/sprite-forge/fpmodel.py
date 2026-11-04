@@ -54,20 +54,42 @@ WRIST = fparm.WRIST             # elbow to wrist
 SHIN = 0.42                     # knee to ankle
 
 
+RECORD_SHAPE = {}   # '<record>' -> a record's own shape values over the archive's (Daggerfall's idle's long cuff)
+
+
 def load_shape(path, weapon):
     SHAPE.clear()
+    RECORD_SHAPE.clear()
     SHAPE.update(defaults(weapon))
     if os.path.exists(path):
-        SHAPE.update(json.load(open(path)))
+        table = json.load(open(path))
+        RECORD_SHAPE.update(table.pop('records', {}))
+        SHAPE.update(table)
+
+
+def shape_for(record, S=None):
+    """The shape a record is drawn in: its own values over the archive's, where it has them."""
+    own = RECORD_SHAPE.get(str(record))
+    base = SHAPE if S is None else S
+    return dict(base, **own) if own else base
 
 
 def defaults(weapon):
     return {**COMMON, **WEAPONS[weapon]['shape']}
 
 
-def write_shape(path, shape):
+def write_shape(path, shape, record=None):
+    """The archive's shape, or (`record`) a record's own values, kept beside the rest of the table."""
+    table = json.load(open(path)) if os.path.exists(path) else {}
+    own = table.pop('records', {})
+    if record is None:
+        table = {k: round(float(v), 4) for k, v in shape.items()}
+    else:
+        own[str(record)] = {k: round(float(v), 4) for k, v in shape.items()}
+    if own:
+        table['records'] = own
     with open(path, 'w') as fh:
-        fh.write(json.dumps({k: round(float(v), 4) for k, v in shape.items()}, indent=1) + '\n')
+        fh.write(json.dumps(table, indent=1) + '\n')
 
 
 def parts(weapon):
@@ -314,9 +336,10 @@ def posed(weapon, part, v, pose, S=None):
     if arm:   # the arm (fparm.py): its hand bent at its joints, a joint the pose leaves out at its rest
         side, key = arm
         k = (S or SHAPE)[key]
-        if not fparm.has_rig(k, len(v)):
+        c = (S or SHAPE).get('cuff') or k
+        if not fparm.has_rig(k, c, len(v)):
             arrays(weapon, S, part)
-        return fparm.posed(v, {**{j[0]: j[4] for j in joints(weapon, part)}, **pose}, k, side)
+        return fparm.posed(v, {**{j[0]: j[4] for j in joints(weapon, part)}, **pose}, k, side, c)
     bend = pose.get('bend', 0.0) if joints(weapon, part) else 0.0
     if not bend:
         return v

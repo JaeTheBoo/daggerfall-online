@@ -261,8 +261,12 @@ test('FP8b: a key, typed by hand, names a fitted frame and is a pose of its kind
 
 test('FP9: the shape, the lamp and the grade - finite, in bounds, each grade curve rising within 0-255; a record lit apart names a record', () => {
   for (const spec of specs) {
-    const S = table(spec, 'shape');
+    const { records: ownShapes = {}, ...S } = table(spec, 'shape');
     for (const [k, v] of Object.entries(S)) assert.ok(Number.isFinite(v), `${spec.archive} ${k}: ${v}`);
+    for (const [r, own] of Object.entries(ownShapes)) {
+      assert.ok(spec.records[Number(r)] && !('mirror' in spec.records[Number(r)]), `${spec.archive}: record ${r} shaped apart`);
+      for (const [k, v] of Object.entries(own)) assert.ok(k in S && Number.isFinite(v), `${spec.archive} record ${r} ${k}: ${v}`);
+    }
     assert.ok(S.focal > 100 && S.focal < 1000, `${spec.archive} focal ${S.focal}`);
     if (spec.weapon === 'longblade') assert.ok(S.blade_w > 0 && S.blade_w < S.blade_len, 'a blade longer than wide');
     const { records: ownLights = {}, ...L } = table(spec, 'light');
