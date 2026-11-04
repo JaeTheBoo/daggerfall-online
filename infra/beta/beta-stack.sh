@@ -9,7 +9,10 @@ BETA=/srv/dfo/beta
 RELAY_PROCS=${RELAY_PROCS:-16}
 ACCOUNT_PROCS=${ACCOUNT_PROCS:-8}
 GS_WORKERS=${GS_WORKERS:-24}
-GS_ENFORCE=${GS_ENFORCE:-0}
+# The beta judges: the shadow puts a flagged body back and the game server runs each dungeon's foes. Both are on
+# unless the caller says otherwise, so a re-run keeps them.
+GS_ENFORCE=${GS_ENFORCE:-1}
+GS_FOES=${GS_FOES:-1}
 # The load bots' box. Its requests that carry the load key name their own address (tools/loadFleet.mjs).
 LOAD_FROM=${LOAD_FROM:-}
 # The account service across the line, host:port, or empty to run it here. LINK_SELF is this box on the line.
@@ -156,6 +159,7 @@ Environment=NODE_ENV=production
 Environment=GS_WORKERS=$GS_WORKERS
 Environment=GS_HOST=127.0.0.1
 Environment=GS_ENFORCE=$GS_ENFORCE
+Environment=GS_FOES=$GS_FOES
 ExecStart=/usr/local/bin/node game-server/src/gameServer.js
 Restart=always
 RestartSec=3

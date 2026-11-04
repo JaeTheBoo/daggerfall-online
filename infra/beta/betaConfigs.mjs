@@ -9,6 +9,8 @@ const toBeta = (s) =>
     .replaceAll('https://daggerfall-accounts.mackcothran.workers.dev', 'https://beta-accounts.daggerfalljs.dev')
     .replaceAll('https://daggerfall-online.mackcothran.workers.dev', 'https://beta-relay.daggerfalljs.dev');
 const live = (s) => s.split('\n').filter((l) => !/^\s*#/.test(l) && l.includes('workers.dev')).length;
+/** The boss fights' body count with enforce on, at the first line (net/bossBody.js BODY_DEFAULT). */
+const BETA_BOSS_BODY = '{"enforce":true,"body":{"depth":1,"perS":0.05},"hull":{"depth":0.15,"perS":0.012}}';
 
 let a = toBeta(readFileSync('server-account/wrangler.toml', 'utf8'));
 a = blank(a, /^([A-Z_0-9]*(?:HANDLES|OWNER_KEYS)) = ".*"$/gm);
@@ -25,6 +27,8 @@ if (at > 0) {
   let r = toBeta(readFileSync('server/wrangler.toml', 'utf8'));
   r = blank(r, /^([A-Z_]*_DISCORD_(?:ROLE|THREAD)) = ".*"$/gm);
   r = r.replace(/^IDENTITY_PUBLIC_KEY = ".*"$/m, `IDENTITY_PUBLIC_KEY = "${pub}"`);
+  // The beta counts bodies: a boss's blow the relay lands is a fall there (the live line stays the hub's to set).
+  r = r.replace(/^BOSS_BODY = ".*"$/m, `BOSS_BODY = ${JSON.stringify(BETA_BOSS_BODY)}`);
   writeFileSync('server/wrangler.beta.toml', r);
   left += live(r);
 }
