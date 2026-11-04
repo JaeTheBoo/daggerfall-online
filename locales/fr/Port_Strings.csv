@@ -7469,6 +7469,8 @@ realm.held.open,"Les échanges, la récolte et l’artisanat de ce personnage so
 realm.held.staff,"L’équipe du royaume a gelé les échanges, la récolte et l’artisanat de ce personnage. Pour savoir pourquoi, envoyez-lui un signalement privé avec /bug, ou demandez sur le Discord du jeu."
 realm.held.until,"Ce personnage a été retenu 3 fois. Ses échanges, sa récolte et son artisanat sont gelés jusqu’au {date}, puis se rouvrent d’eux-mêmes."
 realm.held.untilPiece,"Ce personnage a été retenu 3 fois, la dernière pour « {name} » qu’il porte. Ses échanges, sa récolte et son artisanat sont gelés jusqu’au {date}, puis jusqu’à ce que « {name} » ait disparu."
+realm.home.inLine,"Beaucoup de joueurs se connectent. Vous êtes dans la file."
+realm.home.inLinePlace,"Beaucoup de joueurs se connectent. Vous êtes numéro {n} dans la file."
 realm.locked.line,"Verrouillé par le royaume. Il reste avec vous et ne peut être ni lâché, ni échangé, ni vendu, ni entreposé là où d’autres pourraient le prendre."
 realm.locked.listMore,"{names} et {n, plural, one {# autre} other {# autres}}"
 realm.locked.many,"Le royaume a verrouillé {n, number} de vos objets : il a aussi trouvé les mêmes objets ailleurs. Ils restent avec vous et ne peuvent être ni échangés, ni vendus, ni lâchés, ni entreposés là où d’autres pourraient les prendre. Vos autres objets et vos échanges ne sont pas concernés."

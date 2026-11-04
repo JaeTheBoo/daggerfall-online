@@ -7469,6 +7469,8 @@ realm.held.open,"Comerțul, culesul și meșteșugurile acestui personaj sunt di
 realm.held.staff,"Echipa regatului a înghețat comerțul, culesul și meșteșugurile acestui personaj. Ca să afli de ce, trimite-le un raport privat cu /bug sau întreabă pe Discordul jocului."
 realm.held.until,"Acest personaj a fost reținut de 3 ori. Comerțul, culesul și meșteșugurile sunt înghețate până la {date}, apoi se redeschid singure."
 realm.held.untilPiece,"Acest personaj a fost reținut de 3 ori, ultima dată pentru „{name}”, pe care îl poartă. Comerțul, culesul și meșteșugurile sunt înghețate până la {date}, iar după aceea până dispare „{name}”."
+realm.home.inLine,"Mulți jucători se conectează deodată. Ești la rând."
+realm.home.inLinePlace,"Mulți jucători se conectează deodată. Locul tău la rând: {n}."
 realm.locked.line,"Blocată de tărâm. Rămâne la tine și nu poate fi aruncată, schimbată, vândută sau depozitată unde o pot lua alții."
 realm.locked.listMore,"{names} și încă {n, number}"
 realm.locked.many,"Tărâmul ți-a blocat {n, number} dintre piese: a găsit aceleași piese și în altă parte. Rămân la tine și nu pot fi schimbate, vândute, aruncate sau depozitate unde le pot lua alții. Celelalte piese ale tale și schimburile tale nu sunt afectate."

@@ -4784,6 +4784,16 @@
   "tr": "ee77fc0b0308",
   "by": "claude-in-session"
  },
+ "realm.home.inLine": {
+  "en": "e07024776a40",
+  "tr": "91d4c4b9351b",
+  "by": "claude-in-session"
+ },
+ "realm.home.inLinePlace": {
+  "en": "3cea37ebc079",
+  "tr": "bb49c0ff5a55",
+  "by": "claude-in-session"
+ },
  "realm.private": {
   "en": "40c5934fafa7",
   "tr": "64703d055aec",

@@ -7469,6 +7469,8 @@ realm.held.open,"Il commercio, la raccolta e l’artigianato di questo personagg
 realm.held.staff,"Lo staff del regno ha congelato il commercio, la raccolta e l’artigianato di questo personaggio. Per chiedere il motivo, invia loro una segnalazione privata con /bug o chiedi sul Discord del gioco."
 realm.held.until,"Questo personaggio è stato fermato 3 volte. Il suo commercio, la raccolta e l’artigianato sono congelati fino al {date}, poi si riaprono da soli."
 realm.held.untilPiece,"Questo personaggio è stato fermato 3 volte, l’ultima per «{name}» che porta con sé. Il suo commercio, la raccolta e l’artigianato sono congelati fino al {date}, e poi finché «{name}» non sparisce."
+realm.home.inLine,"Molti giocatori stanno accedendo. Sei in coda."
+realm.home.inLinePlace,"Molti giocatori stanno accedendo. Sei il numero {n} in coda."
 realm.locked.line,"Bloccato dal reame. Resta con te e non si può gettare, scambiare, vendere né custodire dove altri possano prenderlo."
 realm.locked.listMore,"{names} e {n, plural, one {un altro} other {altri #}}"
 realm.locked.many,"Il reame ha bloccato {n, number} dei tuoi pezzi: ha trovato gli stessi pezzi anche altrove. Restano con te e non si possono scambiare, vendere, gettare né custodire dove altri possano prenderli. Gli altri tuoi pezzi e i tuoi scambi non ne risentono."

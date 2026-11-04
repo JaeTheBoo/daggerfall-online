@@ -7469,6 +7469,8 @@ realm.held.open,"O comércio, a coleta e o artesanato deste personagem estão ab
 realm.held.staff,"A equipe do reino congelou o comércio, a coleta e o artesanato deste personagem. Para perguntar por quê, envie a eles um relatório privado com /bug ou pergunte no Discord do jogo."
 realm.held.until,"Este personagem foi retido 3 vezes. O comércio, a coleta e o artesanato estão congelados até {date} e depois reabrem sozinhos."
 realm.held.untilPiece,"Este personagem foi retido 3 vezes, a última por “{name}”, que ele carrega. O comércio, a coleta e o artesanato estão congelados até {date} e, depois disso, até que “{name}” suma."
+realm.home.inLine,"Muitos jogadores estão entrando ao mesmo tempo. Você está na fila."
+realm.home.inLinePlace,"Muitos jogadores estão entrando ao mesmo tempo. Você é o número {n} na fila."
 realm.locked.line,"Bloqueada pelo reino. Ela fica com você e não pode ser largada, trocada, vendida nem guardada onde outros possam pegá-la."
 realm.locked.listMore,"{names} e mais {n, number}"
 realm.locked.many,"O reino bloqueou {n, number} das suas peças: encontrou as mesmas peças também em outro lugar. Elas ficam com você e não podem ser trocadas, vendidas, largadas nem guardadas onde outros possam pegá-las. Suas outras peças e suas trocas não são afetadas."

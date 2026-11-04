@@ -7469,6 +7469,8 @@ realm.held.open,"Handel, Sammeln und Handwerk dieses Charakters sind wieder offe
 realm.held.staff,"Das Team des Reichs hat Handel, Sammeln und Handwerk dieses Charakters eingefroren. Um nach dem Grund zu fragen, schicke ihm mit /bug eine private Meldung oder frage auf dem Discord des Spiels."
 realm.held.until,"Dieser Charakter wurde 3-mal festgehalten. Handel, Sammeln und Handwerk sind bis {date} eingefroren und öffnen sich dann von selbst wieder."
 realm.held.untilPiece,"Dieser Charakter wurde 3-mal festgehalten, zuletzt wegen „{name}“, das er bei sich trägt. Handel, Sammeln und Handwerk sind bis {date} eingefroren und danach, bis „{name}“ fort ist."
+realm.home.inLine,"Viele Spieler melden sich gerade an. Du stehst in der Warteschlange."
+realm.home.inLinePlace,"Viele Spieler melden sich gerade an. Du bist Nummer {n} in der Warteschlange."
 realm.locked.line,"Vom Reich gesperrt. Es bleibt bei dir und kann nicht fallen gelassen, gehandelt, verkauft oder dort gelagert werden, wo andere es nehmen können."
 realm.locked.listMore,"{names} und {n, plural, one {# weiteres} other {# weitere}}"
 realm.locked.many,"Das Reich hat {n, number} deiner Stücke gesperrt: Es hat dieselben Stücke auch woanders gefunden. Sie bleiben bei dir und können nicht gehandelt, verkauft, fallen gelassen oder dort gelagert werden, wo andere sie nehmen können. Deine anderen Stücke und dein Handel sind nicht betroffen."

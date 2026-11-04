@@ -7469,6 +7469,8 @@ realm.held.open,"El comercio, la recolección y la fabricación de este personaj
 realm.held.staff,"El equipo del reino ha congelado el comercio, la recolección y la fabricación de este personaje. Para saber por qué, envíales un informe privado con /bug o pregunta en el Discord del juego."
 realm.held.until,"Este personaje ha sido retenido 3 veces. Su comercio, recolección y fabricación están congelados hasta el {date} y luego se reabren solos."
 realm.held.untilPiece,"Este personaje ha sido retenido 3 veces, la última por «{name}», que lleva encima. Su comercio, recolección y fabricación están congelados hasta el {date}, y después hasta que «{name}» desaparezca."
+realm.home.inLine,"Muchos jugadores están iniciando sesión. Estás en cola."
+realm.home.inLinePlace,"Muchos jugadores están iniciando sesión. Eres el número {n} de la cola."
 realm.locked.line,"Bloqueada por el reino. Se queda contigo y no se puede tirar, intercambiar, vender ni guardar donde otros puedan cogerla."
 realm.locked.listMore,"{names} y {n, number} más"
 realm.locked.many,"El reino ha bloqueado {n, number} de tus piezas: encontró las mismas piezas también en otro lugar. Se quedan contigo y no se pueden intercambiar, vender, tirar ni guardar donde otros puedan cogerlas. Tus demás piezas y tu comercio no se ven afectados."
