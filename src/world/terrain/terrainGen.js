@@ -239,7 +239,8 @@ export function generatePixelTerrain({ woods, px, py, stride = 1, tilemap, locat
   // a location's own rect) - their shore laid by assignTiles, their sheet on the level ground (world/tamriel/tamrielWaters.js)
   if (landforms && !inBay(px, py)) paintTamrielWaters(tileData, px, py, hasLocation ? locationRect : null, undefined, paths);   // RIVER-FORDS: a road's tiles kept
   if (landforms && !inBay(px, py)) paintGen2Waters(tileData, px, py, hasLocation && !flattenAt?.own ? locationRect : null, HEIGHTMAP_DIMENSION, paths, WATER);   // A published region's rivers and lakes - a town of its own ground its water too
-  if (hasLocation && flattenAt?.own && flattenAt.ways) paintTownWays(tileData, flattenAt.ways, (paths ??= new Uint8Array(tilemap.length)));   // a World 2.0 town's streets, lanes, square and fields, the squares' own blends
+  const wayCells = hasLocation && flattenAt?.own && flattenAt.ways ? new Uint8Array(tilemap.length) : null;   // the tiles its ways wore: the road line draws those ways by their own shapes
+  if (wayCells) paintTownWays(tileData, flattenAt.ways, (paths ??= new Uint8Array(tilemap.length)), 129, wayCells);   // a World 2.0 town's streets, lanes, square and fields, the squares' own blends
   // JUNGLE-TRAILS: the jungle's own trails worn into its corners before the squares run - dirt they blend, every tile
   // they touch kept as a track's is (world/jungle/jungleTrails.js); the heights never moved
   if (jungle) paths = paintJungleTrails(tileData, tilemap, paths, { px, py, nine: jungle.nine, whole: jungleWhole(jungle.nine), rect: hasLocation ? locationRect : null });
@@ -265,7 +266,7 @@ export function generatePixelTerrain({ woods, px, py, stride = 1, tilemap, locat
   const wet = inBay(px, py) ? tileWaters(tilemap) : landforms ? pixelWaters(px, py) : null;   // the Bay's water its tiles' (its rivers the painter's); past it the rivers and lakes the landforms carved and a region's
   const settlement = hasLocation ? (growth && locationRect && roads ? standTownGrowth(px, py, samples, growth, locationRect, { paths, tilemap, camps, wet }) : null) : standSettlementGround(px, py, samples, bare, wet);
   const tilemapBytes = convertTilemap(tilemap);
-  const roadLine = roadLineBytes({ tiles: tilemapBytes, paths, natural, corners: tileData }) ?? (settlement ? emptyRoadLine() : null);   // (world/road/roadLine.js) a settlement's streets stamped in on the host
+  const roadLine = roadLineBytes({ tiles: tilemapBytes, paths, natural, corners: tileData, ways: wayCells ? flattenAt.ways : null, wayCells }) ?? (settlement ? emptyRoadLine() : null);   // (world/road/roadLine.js) a settlement's streets stamped in on the host
   // PERF-EXT26: the one grid law, the restride's too; AUDIT WATER-NEXT P1: and the bed under its water, carved here
   const grid = restrideGrid({ woods, px, py, stride, samples, landforms, bed: bed ? tilemapBytes : null, meets: meetsOf(meets, landforms) });
   // FOREST1's places - the location (hidden or not, as the caller says) and every World of Daggerfall SITE (the loader's

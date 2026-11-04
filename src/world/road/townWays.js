@@ -40,14 +40,14 @@ function inQuad(quad, x, y) {
 }
 
 /**
- * Wear a town's ways into a pixel's tile corners. `ways`: `streets` and `lanes` each [ax, ay, bx, by, half] (tiles,
- * half its half width), `squares` each [cx, cy, r], `fields` each four corners [x0, y0, ... x3, y3] in turn round it.
- * Water keeps its corners. `paths`, the mask the grass is kept off, is told each tile two or more of whose corners a
- * street, a lane or a square wore. Answers how many corners it laid.
- * @param {Uint8Array} tileData 129 x 129 corners @param {{ streets?: number[][], lanes?: number[][], squares?: number[][],
- *   fields?: number[][] }} ways @param {?Uint8Array} [paths] 128 x 128 @param {number} [tdDim]
+ * Wear a town's ways into a pixel's tile corners: `streets` and `lanes` each [ax, ay, bx, by, half] (tiles), `squares`
+ * each [cx, cy, r], `fields` each four corners in turn. Water keeps its corners. `paths` (the grass's mask) is told each
+ * tile a street, a lane or a square wore two corners of; `touched`, each tile any way wore one of that no painter before
+ * held (roadLine.js stampWays draws those). Answers how many corners it laid. @param {Uint8Array} tileData 129 x 129
+ * @param {{ streets?: number[][], lanes?: number[][], squares?: number[][], fields?: number[][] }} ways
+ * @param {?Uint8Array} [paths] 128 x 128 @param {number} [tdDim] @param {?Uint8Array} [touched] 128 x 128
  */
-export function paintTownWays(tileData, ways, paths = null, tdDim = 129) {
+export function paintTownWays(tileData, ways, paths = null, tdDim = 129, touched = null) {
   const last = tdDim - 1,
     worn = new Uint8Array(tdDim * tdDim);
   let laid = 0;
@@ -56,6 +56,9 @@ export function paintTownWays(tileData, ways, paths = null, tdDim = 129) {
     if (tileData[i] === WATER) return;
     tileData[i] = ground;
     if (way) worn[i] = 1;
+    if (touched)
+      for (const [tileX, tileY] of [[x - 1, y - 1], [x, y - 1], [x - 1, y], [x, y]])
+        if (tileX >= 0 && tileY >= 0 && tileX < last && tileY < last && !paths?.[tileY * last + tileX]) touched[tileY * last + tileX] = 1;
     laid++;
   };
   const lo = (value) => Math.max(0, value),

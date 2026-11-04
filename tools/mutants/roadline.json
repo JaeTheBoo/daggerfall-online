@@ -245,8 +245,8 @@
   {
     "name": "ROADLINE-stamp-nearer",
     "file": "src/world/road/roadLine.js",
-    "old": "        if (byte > was) {",
-    "new": "        if (byte !== was) {",
+    "old": "      if (byte > was) {",
+    "new": "      if (byte !== was) {",
     "tests": [
       "test/world/road/roadline.test.js"
     ]
@@ -254,8 +254,8 @@
   {
     "name": "ROADLINE-settled-no-lines",
     "file": "src/world/terrain/terrainGen.js",
-    "old": "corners: tileData }) ?? (settlement ? emptyRoadLine() : null);",
-    "new": "corners: tileData });",
+    "old": "wayCells }) ?? (settlement ? emptyRoadLine() : null);",
+    "new": "wayCells });",
     "tests": [
       "test/world/road/roadline.test.js"
     ]
@@ -317,8 +317,8 @@
   {
     "name": "ROADLINE-stamp-pad-unread",
     "file": "src/world/road/roadLine.js",
-    "old": "const byte = lineByte(Math.max(capsule, pad));",
-    "new": "const byte = lineByte(capsule);",
+    "old": "(x, y) => Math.max(segmentDistance(x, y, x0, y0, x1, y1) - half, pad(x, y))",
+    "new": "(x, y) => segmentDistance(x, y, x0, y0, x1, y1) - half",
     "tests": [
       "test/world/road/roadline.test.js"
     ]
@@ -330,6 +330,78 @@
     "new": " })));",
     "tests": [
       "test/world/settlement/rmbc4_stand.test.js"
+    ]
+  },
+  {
+    "name": "ROADLINE-ways-unstamped",
+    "file": "src/world/road/roadLine.js",
+    "old": "  if (ways) stampWays(out, ways);\n",
+    "new": "",
+    "tests": [
+      "test/world/road/roadline.test.js"
+    ]
+  },
+  {
+    "name": "ROADLINE-ways-rastered",
+    "file": "src/world/road/roadLine.js",
+    "old": "kinds[i] = wayCells?.[i] ? 'way' : paintedKind(tiles[i], !!paths?.[i]);",
+    "new": "kinds[i] = paintedKind(tiles[i], !!paths?.[i]);",
+    "tests": [
+      "test/world/road/roadline.test.js"
+    ]
+  },
+  {
+    "name": "ROADLINE-ways-least",
+    "file": "src/world/road/roadLine.js",
+    "old": "const width = Math.max(half, WAY_HALF_LEAST);",
+    "new": "const width = half;",
+    "tests": [
+      "test/world/road/roadline.test.js"
+    ]
+  },
+  {
+    "name": "ROADLINE-ways-plaza-dirt",
+    "file": "src/world/road/roadLine.js",
+    "old": "moved += stampShape(line, 1, segmentBox(midX, midY, midX, midY, radius),",
+    "new": "moved += stampShape(line, 2, segmentBox(midX, midY, midX, midY, radius),",
+    "tests": [
+      "test/world/road/roadline.test.js"
+    ]
+  },
+  {
+    "name": "ROADLINE-ways-field-sign",
+    "file": "src/world/road/roadLine.js",
+    "old": "(pointInRing([x, y], ring) ? -1 : 1) * edgeDistance([x, y], ring)",
+    "new": "edgeDistance([x, y], ring)",
+    "tests": [
+      "test/world/road/roadline.test.js"
+    ]
+  },
+  {
+    "name": "ROADLINE-ways-untouched",
+    "file": "src/world/road/townWays.js",
+    "old": "&& !paths?.[tileY * last + tileX]) touched[tileY * last + tileX] = 1;",
+    "new": "&& !paths?.[tileY * last + tileX]) touched[tileY * last + tileX] = 0;",
+    "tests": [
+      "test/world/road/roadline.test.js"
+    ]
+  },
+  {
+    "name": "ROADLINE-ways-over-painter",
+    "file": "src/world/road/townWays.js",
+    "old": "tileY < last && !paths?.[tileY * last + tileX]) touched",
+    "new": "tileY < last) touched",
+    "tests": [
+      "test/world/road/roadline.test.js"
+    ]
+  },
+  {
+    "name": "ROADLINE-ways-unwired",
+    "file": "src/world/terrain/terrainGen.js",
+    "old": "ways: wayCells ? flattenAt.ways : null, wayCells })",
+    "new": "ways: null, wayCells: null })",
+    "tests": [
+      "test/world/road/roadline.test.js"
     ]
   }
 ]

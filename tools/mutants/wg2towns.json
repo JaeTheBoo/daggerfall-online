@@ -498,8 +498,8 @@
   {
     "name": "WG2TOWNS-ways-worn",
     "file": "src/world/terrain/terrainGen.js",
-    "old": "if (hasLocation && flattenAt?.own && flattenAt.ways) paintTownWays(",
-    "new": "if (false && hasLocation && flattenAt?.own && flattenAt.ways) paintTownWays(",
+    "old": "if (wayCells) paintTownWays(",
+    "new": "if (false && wayCells) paintTownWays(",
     "tests": [
       "test/world/settle2/wg2towns.test.js",
       "test/world/settle2/wg2towns_features.test.js"

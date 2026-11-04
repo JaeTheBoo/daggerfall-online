@@ -152,14 +152,14 @@ function packed(field, x, y) {
  * The pixel's road lines, or null where nothing is painted: three words a tile (x east, y north, `y * 128 + x`) - the
  * ground's byte under a painted tile plus one (0: the tile is its own ground), then the paving's and the dirt's
  * distances at the tile's four half-tile samples (packed, lineByte). The ground under a painted tile is the march of the
- * corners the land had before any road wore them, its water as it stands.
- * @param {{ tiles: Uint8Array, paths?: Uint8Array|null, natural: Uint8Array, corners: Uint8Array }} pixel converted
- * bytes, the painters' mask, the corners as classified (generateTileData) and as they stand
+ * corners the land had before any road wore them, its water as it stands. A World 2.0 town's ways (`ways`, the tiles they
+ * wore `wayCells`) are stamped by their own shapes (stampWays).
+ * @param {{ tiles: Uint8Array, paths?: Uint8Array|null, natural: Uint8Array, corners: Uint8Array, ways?: any, wayCells?: Uint8Array|null }} pixel
  */
-export function roadLineBytes({ tiles, paths = null, natural, corners }) {
+export function roadLineBytes({ tiles, paths = null, natural, corners, ways = null, wayCells = null }) {
   const kinds = new Array(DIM * DIM);
   let any = false;
-  for (let i = 0; i < DIM * DIM; i++) { kinds[i] = paintedKind(tiles[i], !!paths?.[i]); any ||= kinds[i] !== null; }
+  for (let i = 0; i < DIM * DIM; i++) { kinds[i] = wayCells?.[i] ? 'way' : paintedKind(tiles[i], !!paths?.[i]); any ||= kinds[i] !== null; }
   if (!any) return null;
   const paved = new Uint8Array(SAMPLES * SAMPLES), dirt = new Uint8Array(SAMPLES * SAMPLES), out = new Uint32Array(DIM * DIM * 3);
   const isPaved = (x, y) => x >= 0 && y >= 0 && x < DIM && y < DIM && kinds[y * DIM + x] === 'paved';
@@ -179,7 +179,59 @@ export function roadLineBytes({ tiles, paths = null, natural, corners }) {
   }
   const pavedField = anyPaved ? lineField(paved, ROAD_LINE.sigma.paved) : null, dirtField = anyDirt ? lineField(dirt, ROAD_LINE.sigma.dirt) : null;
   for (let y = 0; y < DIM; y++) for (let x = 0; x < DIM; x++) { const i = y * DIM + x; out[i * 3 + 1] = packed(pavedField, x, y); out[i * 3 + 2] = packed(dirtField, x, y); }
+  if (ways) stampWays(out, ways);
   return out;
+}
+
+/** Stamp a shape's distance into a line's channel where it is the nearer: `distance(x, y)` in tiles at each half-tile
+ *  sample of its box (tiles: west, south, east, north) and ROAD_LINE.near round it. Answers how many samples it moved.
+ *  @param {Uint32Array} line @param {number} channel @param {number[]} box @param {(x: number, y: number) => number} distance */
+function stampShape(line, channel, box, distance) {
+  const reach = ROAD_LINE.near, clampSample = (/** @type {number} */ at) => Math.max(0, Math.min(SAMPLES - 1, at));
+  let moved = 0;
+  for (let row = clampSample(Math.floor((box[1] - reach) * SUB)); row <= clampSample(Math.ceil((box[3] + reach) * SUB)); row++) {
+    for (let col = clampSample(Math.floor((box[0] - reach) * SUB)); col <= clampSample(Math.ceil((box[2] + reach) * SUB)); col++) {
+      const byte = lineByte(distance((col + 0.5) / SUB, (row + 0.5) / SUB));
+      const word = ((row >> 1) * DIM + (col >> 1)) * 3 + channel, shift = 8 * ((col & 1) + 2 * (row & 1)), was = (line[word] >>> shift) & 255;
+      if (byte > was) { line[word] = ((line[word] & ~(255 << shift)) | (byte << shift)) >>> 0; moved++; }
+    }
+  }
+  return moved;
+}
+
+/** A point's distance to a segment, tiles. */
+const segmentDistance = (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ x0, /** @type {number} */ y0, /** @type {number} */ x1, /** @type {number} */ y1) => {
+  const dx = x1 - x0, dy = y1 - y0, length2 = dx * dx + dy * dy, along = length2 > 0 ? Math.max(0, Math.min(1, ((x - x0) * dx + (y - y0) * dy) / length2)) : 0;
+  return Math.hypot(x - x0 - along * dx, y - y0 - along * dy);
+};
+
+/** A segment's box grown by `half`, tiles. */
+const segmentBox = (/** @type {number} */ x0, /** @type {number} */ y0, /** @type {number} */ x1, /** @type {number} */ y1, /** @type {number} */ half) =>
+  [Math.min(x0, x1) - half, Math.min(y0, y1) - half, Math.max(x0, x1) + half, Math.max(y0, y1) + half];
+
+/** The least half width a World 2.0 town's way is drawn, tiles: ROAD_LINE.least's. */
+export const WAY_HALF_LEAST = ROAD_LINE.least / 2 / 6.4;
+
+/**
+ * A World 2.0 town's ways stamped into its pixel's lines by their own shapes (world/road/townWays.js's `ways`, tiles):
+ * each street and lane a capsule at its own half width (no narrower than WAY_HALF_LEAST) and each field its quad, the
+ * dirt's; the plaza its disc, the paving's. The tiles they wore are left out of the raster (roadLineBytes' `wayCells`),
+ * so a way is drawn as it was laid out, never as the corners it wore. Answers how many samples it moved.
+ * @param {Uint32Array} line @param {{ streets?: number[][], lanes?: number[][], squares?: number[][], fields?: number[][] }} ways
+ */
+export function stampWays(line, ways) {
+  let moved = 0;
+  for (const [x0, y0, x1, y1, half] of [...(ways.streets ?? []), ...(ways.lanes ?? [])]) {
+    const width = Math.max(half, WAY_HALF_LEAST);
+    moved += stampShape(line, 2, segmentBox(x0, y0, x1, y1, width), (x, y) => segmentDistance(x, y, x0, y0, x1, y1) - width);
+  }
+  for (const quad of ways.fields ?? []) {
+    const ring = [0, 2, 4, 6].map((k) => /** @type {[number, number]} */ ([quad[k], quad[k + 1]]));
+    const easts = ring.map((corner) => corner[0]), norths = ring.map((corner) => corner[1]);
+    moved += stampShape(line, 2, [Math.min(...easts), Math.min(...norths), Math.max(...easts), Math.max(...norths)], (x, y) => (pointInRing([x, y], ring) ? -1 : 1) * edgeDistance([x, y], ring));
+  }
+  for (const [midX, midY, radius] of ways.squares ?? []) moved += stampShape(line, 1, segmentBox(midX, midY, midX, midY, radius), (x, y) => Math.hypot(x - midX, y - midY) - radius);
+  return moved;
 }
 
 /** The line's wander at a pixel-local point (tiles): the edge moved by up to the amplitudes' sum. */
@@ -255,18 +307,14 @@ export function stampStreets(line, streets, tileM = 6.4) {
   for (const street of streets) {
     const channel = street.width >= ROAD_LINE.paved ? 1 : 2, half = Math.max(street.width, ROAD_LINE.least) / 2 / tileM;
     const points = street.path.map(([e, n]) => [e / tileM, n / tileM]), ring = /** @type {any} */ (street.within);
+    const pad = (/** @type {number} */ x, /** @type {number} */ y) => {
+      if (!ring) return -Infinity;
+      const at = /** @type {[number, number]} */ ([x * tileM, y * tileM]);
+      return ((pointInRing(at, ring) ? -1 : 1) * edgeDistance(at, ring)) / tileM;
+    };
     for (let k = 1; k < points.length; k++) {
-      const [x0, y0] = points[k - 1], [x1, y1] = points[k], dx = x1 - x0, dy = y1 - y0, length2 = dx * dx + dy * dy, reach = half + ROAD_LINE.near;
-      const west = Math.max(0, Math.floor((Math.min(x0, x1) - reach) * SUB)), eastmost = Math.min(SAMPLES - 1, Math.ceil((Math.max(x0, x1) + reach) * SUB));
-      const south = Math.max(0, Math.floor((Math.min(y0, y1) - reach) * SUB)), northmost = Math.min(SAMPLES - 1, Math.ceil((Math.max(y0, y1) + reach) * SUB));
-      for (let row = south; row <= northmost; row++) for (let col = west; col <= eastmost; col++) {
-        const x = (col + 0.5) / SUB, y = (row + 0.5) / SUB, along = length2 > 0 ? Math.max(0, Math.min(1, ((x - x0) * dx + (y - y0) * dy) / length2)) : 0;
-        const capsule = Math.hypot(x - x0 - along * dx, y - y0 - along * dy) - half, at = /** @type {[number, number]} */ ([x * tileM, y * tileM]);
-        const pad = ring ? ((pointInRing(at, ring) ? -1 : 1) * edgeDistance(at, ring)) / tileM : -Infinity;
-        const byte = lineByte(Math.max(capsule, pad));
-        const word = ((row >> 1) * DIM + (col >> 1)) * 3 + channel, shift = 8 * ((col & 1) + 2 * (row & 1)), was = (line[word] >>> shift) & 255;
-        if (byte > was) { line[word] = ((line[word] & ~(255 << shift)) | (byte << shift)) >>> 0; moved++; }
-      }
+      const [x0, y0] = points[k - 1], [x1, y1] = points[k];
+      moved += stampShape(line, channel, segmentBox(x0, y0, x1, y1, half), (x, y) => Math.max(segmentDistance(x, y, x0, y0, x1, y1) - half, pad(x, y)));
     }
   }
   return moved;

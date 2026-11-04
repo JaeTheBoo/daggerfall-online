@@ -4,7 +4,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { glslFunctions } from '../../glsl.mjs';
-import { ROAD_LINE, LINE_FAR, LINE_DIRT, LINE_PAVING, lineByte, paintedKind, roadLineBytes, roadLineField, roadLineAt, roadLineWander, emptyRoadLine, stampStreets, groundByteOf, grassOnRoad } from '../../../src/world/road/roadLine.js';
+import { ROAD_LINE, LINE_FAR, LINE_DIRT, LINE_PAVING, lineByte, paintedKind, roadLineBytes, roadLineField, roadLineAt, roadLineWander, emptyRoadLine, stampStreets, stampWays, WAY_HALF_LEAST, groundByteOf, grassOnRoad } from '../../../src/world/road/roadLine.js';
+import { paintTownWays } from '../../../src/world/road/townWays.js';
 import { roadEdgeGlsl } from '../../../src/render/roadEdgeGlsl.js';
 import { EL_TERRAIN_FS } from '../../../src/render/enhancedLighting.js';
 import { withLine, Renderer } from '../../../src/render/renderer.js';
@@ -202,7 +203,8 @@ test('ROAD-LINE the wiring (by source): the kernel keeps the corners as classifi
   const gen = read('src/world/terrain/terrainGen.js');
   assert.match(gen, /const tileData = generateTileData\([^\n]*\n\s+const natural = tileData\.slice\(\);/);
   assert.ok(gen.indexOf('const natural = tileData.slice()') < gen.indexOf('paintRoads(tileData'), 'kept before the paint');
-  assert.match(gen, /assignTiles\(tileData, tilemap, true\);[\s\S]*const tilemapBytes = convertTilemap\(tilemap\);\n\s+const roadLine = roadLineBytes\(\{ tiles: tilemapBytes, paths, natural, corners: tileData \}\) \?\? \(settlement \? emptyRoadLine\(\) : null\);/, 'a settlement\'s pixel has lines to stamp its streets into');
+  assert.match(gen, /assignTiles\(tileData, tilemap, true\);[\s\S]*const tilemapBytes = convertTilemap\(tilemap\);\n\s+const roadLine = roadLineBytes\(\{ tiles: tilemapBytes, paths, natural, corners: tileData, ways: wayCells \? flattenAt\.ways : null, wayCells \}\) \?\? \(settlement \? emptyRoadLine\(\) : null\);/, 'a settlement\'s pixel has lines to stamp its streets into');
+  assert.match(gen, /const wayCells = hasLocation && flattenAt\?\.own && flattenAt\.ways \? new Uint8Array\(tilemap\.length\) : null;[^\n]*\n\s+if \(wayCells\) paintTownWays\(tileData, flattenAt\.ways, \(paths \?\?= new Uint8Array\(tilemap\.length\)\), 129, wayCells\);/, 'a World 2.0 town\'s ways tell the line the tiles they wore');
   assert.match(gen, /return \{ samples, tilemap, positions: grid\.positions, normals: grid\.normals, bed: grid\.bed, tilemapBytes, roadLine,/);
   assert.match(read('src/world/terrain/terrainGenWorker.js'), /if \(out\.roadLine\) transfer\.push\(out\.roadLine\.buffer\);/);
   const build = read('src/scenes/pixelBuild.js');
@@ -258,4 +260,42 @@ test('ROAD-LINE the grass to the line: a blade reads the land under a painted ti
   assert.equal(grassOnRoad(pixel, 60 * D + 30, 30.5, 60.5), true, 'a tile a painter marked that no line draws stays bare');
   const old = { roadLine: null, tilemapBytes: p.tiles, paths: p.paths };
   assert.deepEqual([grassOnRoad(old, ti, 63.5, 60.5), grassOnRoad(old, 60 * D + 40, 40.5, 60.5), groundByteOf(old, ti)], [true, false, p.tiles[ti]], 'no lines: the mask and the tile');
+});
+
+test('ROAD-LINE a World 2.0 town\'s ways drawn by their own shapes: a street at its half width and a lane at the least, not as wide as the corners they wore; a field its quad; the plaza a disc of paving; the land under their tiles its own; a tile a painter held before keeps its raster; stamped again nothing moves (mutants: the stamp, the raster, the least, the plaza\'s kind, the field\'s sign, the touched mark, the painter\'s tile)', () => {
+  const natural = new Uint8Array(TD * TD).fill(GRASS), corners = natural.slice(), paths = new Uint8Array(D * D), wayCells = new Uint8Array(D * D), tilemap = new Uint8Array(D * D);
+  const ways = { streets: [[20, 20, 60, 44, 0.5]], lanes: [[60, 44, 60, 90, 0.1]], squares: [[60, 44, 4]], fields: [[80, 80, 100, 80, 100, 95, 80, 95]] };
+  paths[30 * D + 37] = 1;   // a painter's tile under the street (a ford's, a road's)
+  paintTownWays(corners, ways, paths, TD, wayCells);
+  assignTiles(corners, tilemap, true);
+  const tiles = convertTilemap(tilemap), worn = tiles.slice();
+  assert.ok(wayCells[44 * D + 60] && wayCells[32 * D + 40] && wayCells[85 * D + 60] && wayCells[87 * D + 90], 'the plaza\'s, the street\'s, the lane\'s and the field\'s tiles told');
+  assert.equal(wayCells[30 * D + 37], 0, 'a tile a painter held before is not');
+  const line = /** @type {Uint32Array} */ (roadLineBytes({ tiles, paths, natural, corners, ways, wayCells }));
+  assert.deepEqual(tiles, worn, 'the tiles never move');
+  const grass = convertTile(marchTile(GRASS, GRASS, GRASS, GRASS));
+  assert.equal(line[(32 * D + 40) * 3] - 1, grass, 'the land under a worn tile its own');
+  // the street: from its middle, square to it, its edge at its half width - not the 0.9 its corners were worn to
+  const len = Math.hypot(40, 24), across = [-24 / len, 40 / len], mid = [40, 32];
+  for (const side of [1, -1]) {
+    const edge = crossing(line, 'dirt', mid, [across[0] * side, across[1] * side], 3);
+    assert.ok(edge !== null && Math.abs(edge - 0.5) < 0.08, `the street's edge at its half width (${edge})`);
+  }
+  assert.ok(roadLineAt(line, mid[0] + across[0] * 0.8, mid[1] + across[1] * 0.8).dirt < 0.01, 'its worn corners never widen it');
+  // the lane: at the least the line carries, its middle well inside it
+  const laneEdge = crossing(line, 'dirt', [60, 70], [1, 0], 3);
+  assert.ok(laneEdge !== null && Math.abs(laneEdge - WAY_HALF_LEAST) < 0.08, `the lane drawn at the least (${laneEdge})`);
+  assert.ok(roadLineAt(line, 60, 70).dirt > 0.99, 'its middle whole');
+  // the field: dirt to its quad's edge
+  assert.ok(roadLineAt(line, 90, 87).dirt > 0.99 && roadLineAt(line, 90, 96.5).dirt < 0.01, 'the field inside, none past it');
+  const fieldEdge = crossing(line, 'dirt', [90, 87], [0, 1], 12);
+  assert.ok(fieldEdge !== null && Math.abs(fieldEdge - 8) < 0.08, `the field's edge on its quad (${fieldEdge})`);
+  // the plaza: paving, round, to its radius
+  assert.ok(roadLineAt(line, 60, 44).paved > 0.99 && roadLineAt(line, 60, 44).dirt > 0.99, 'the plaza paved over the ways that meet it');
+  for (const [dx, dy] of [[1, 0], [Math.SQRT1_2, Math.SQRT1_2], [0, -1]]) {
+    const rim = crossing(line, 'paved', [60 + dx * 2, 44 + dy * 2], [dx, dy], 4);
+    assert.ok(rim !== null && Math.abs(rim + 2 - 4) < 0.08, `the plaza's rim at its radius (${rim})`);
+  }
+  assert.equal(roadLineAt(line, 40, 32).paved, 0, 'a street no paving');
+  assert.equal(stampWays(line, ways), 0, 'stamped again, nothing moves');
 });

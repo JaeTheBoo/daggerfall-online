@@ -43,6 +43,10 @@ on the travel map and in the Overworld.
   stays inside it. They draw the road there, its edge soft and wandering, over the land under it. A diagonal is straight
   to a hundredth of a tile, a whole-tile staircase to a quarter tile, a one-tile track whole. The classic skin draws its
   tiles.
+- **A World 2.0 town's ways by their shapes** (`roadLine.js` `stampWays`). Its ways wear the corners at least 0.9 of a
+  tile wide, so their tiles would draw them twice as wide as laid out. The tiles they wore are left out of the raster,
+  and the line stamps each way's exact distance instead: a street or a lane a capsule at its half width (at least
+  `WAY_HALF_LEAST`), a field its quad, both dirt, and the plaza a disc of paving. The land under those tiles is its own.
 - **Grass to the road's edge.** Where a pixel has lines, a blade stands on the land under a painted tile and keeps off
   the road's line, not its tiles, its root the land's colour. A tile a painter marked that no line draws, a river's, stays
   bare.
@@ -73,7 +77,7 @@ by its line in the enhanced skin.
 - `test/world/road/verge1.test.js`, `lptfit.test.js`, `fb1020c_trunkfit.test.js` - clear roadsides
 - `test/world/road/voyager1_land.test.js`, `voyager2_curves.test.js`, `voyager_cyrodiil.test.js` - past the Bay
 - `test/world/road/river_fords.test.js`, `test/world/road/roadlook.test.js` - fords, bridges, the edge blend
-- `test/world/road/roadline.test.js` - the road drawn by its line, its grass, a settlement's streets
+- `test/world/road/roadline.test.js` - the road drawn by its line, its grass, a settlement's streets, a World 2.0 town's ways
 
 ## Open
 
