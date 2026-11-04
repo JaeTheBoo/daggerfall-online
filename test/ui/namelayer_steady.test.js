@@ -38,7 +38,7 @@ function fixedCalls(run) {
   return calls;
 }
 
-test('a steady frame of names builds none of their number strings, and a moved head, a new size or a fading bubble builds its own at once', () => {
+test('a steady frame of names builds none of their number strings, and a moved head, a new size or a fading bubble builds its own at once (mutants: the place kept past a move across or up; the size or the bubble\'s opacity kept)', () => {
   const doc = fakeDocument();
   const clock = { t: 1000 };
   const layer = createNameLayer({ doc, now: () => clock.t });
@@ -64,6 +64,10 @@ test('a steady frame of names builds none of their number strings, and a moved h
   clock.t += 16;
   frame();
   assert.equal(tagB.node.style.transform, `translate(901px, ${Math.round(320.6 - NAME_GAP_PX)}px) translate(-50%, -100%)`, 'a moved head is moved that frame');
+  points[1] = { ...points[1], y: 340.2 };
+  clock.t += 16;
+  frame();
+  assert.equal(tagB.node.style.transform, `translate(901px, ${Math.round(340.2 - NAME_GAP_PX)}px) translate(-50%, -100%)`, 'a head moved up or down alone is moved that frame');
   points[1] = { ...points[1], scale: 0.5 };
   clock.t += 16;
   assert.equal(fixedCalls(frame), 1, 'a new scale builds its size alone');

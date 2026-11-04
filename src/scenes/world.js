@@ -27052,7 +27052,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     // AUDIT NAME1 F2/F5: through the session's cache - one ray a peer every NAME_SIGHT_MS, and a name taken away
     // only once the ray has said "blocked" for NAME_SIGHT_HOLD_MS, so a railing crossing the line for a frame
     // does not strobe the name (and rebuild its element) on the way past.
-    const blocked = (head, id, pv) => glassCuts(projectToScreen(head, 1, 1, proj, view, null, false, pv)) || nameSight.blocked(player.collider, eye, id, head);   // GLASS-CLEAR: a player the glass's focus cut from its view, nameless in it; `pv` the name pass's product of the same two
+    const blocked = (head, id, viewProj) => glassCuts(projectToScreen(head, 1, 1, proj, view, null, false, viewProj)) || nameSight.blocked(player.collider, eye, id, head);   // GLASS-CLEAR: a player the glass's focus cut from its view, nameless in it; `viewProj` the name pass's product of the same two
     // the docked HUD's viewport rect (E5), so the name lands over the head the world pass drew (AUDIT ONLINE C6/D3)
     // SOC4 (Mac: "the players name who are in a party together should turn green"): `colorOf` is the party's colour
     // for a peer - net/social.js colorOf answers PARTY_GREEN for my party's other tabs and null for everyone else,

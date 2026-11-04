@@ -165,7 +165,7 @@
   {
     "name": "NAME1-host-sight-test-dropped",
     "file": "src/scenes/world.js",
-    "old": "    const blocked = (head, id, pv) => glassCuts(projectToScreen(head, 1, 1, proj, view, null, false, pv)) || nameSight.blocked(player.collider, eye, id, head);",
+    "old": "    const blocked = (head, id, viewProj) => glassCuts(projectToScreen(head, 1, 1, proj, view, null, false, viewProj)) || nameSight.blocked(player.collider, eye, id, head);",
     "new": "    const blocked = null;",
     "tests": [
       "test/net/name1_bubbles.test.js"

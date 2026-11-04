@@ -5,6 +5,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createPeerWalkers, createEotbArt } from '../../../src/net/peer/peerRiders.js';
+import { frameTime } from '../../../src/player/eyeOfTheBeholder/eotbBillboard.js';
 
 /** The art store over a fake renderer, every sprite answer it is asked for kept in `asked`. */
 function rig() {
@@ -49,6 +50,27 @@ test('a walker standing still keeps its sprite answer while its table, view, fra
   assert.notEqual(walking.key, chain.key, 'a step: another frame of the walk');
 });
 
+test('a set walker is asked again the frame its walk steps, and the frame it draws its weapon at a stand - its view and look the same (mutants: kept past a new frame; kept past a new table)', async () => {
+  const { art, asked } = rig();
+  const w = createPeerWalkers({ art, layeredAll: () => false });
+  const look = { eo: 0 };
+  const frame = (o, dt) => { const n = asked.length; w.sync([walker(look, o)], toScene, { eye: [4, 1, 20], dt }); return asked.slice(n); };
+  const [walk0] = frame({ mv: 1 }, 0);
+  await settle();
+  assert.equal(frame({ mv: 1 }, 0)[0], walk0, 'the fixture is real: a frame that moves nothing keeps the answer');
+  const [walk1] = frame({ mv: 1 }, frameTime(false));
+  assert.notEqual(walk1, walk0, 'a step of the walk: a new answer');
+  assert.equal(walk1.view, walk0.view, 'seen from the same side');
+  assert.deepEqual([walk0.frame, walk1.frame], [0, 1], 'the next frame of the walk');
+  assert.notEqual(walk1.key, walk0.key, 'its own picture');
+  const [idle] = frame({}, 0);
+  assert.equal(frame({}, 0)[0], idle, 'standing, sheathed: kept');
+  const [ready] = frame({ wd: 1 }, 0);
+  assert.notEqual(ready, idle, 'the weapon drawn at a stand: a new answer');
+  assert.deepEqual([ready.view, ready.frame], [idle.view, idle.frame], 'the same view, the same frame');
+  assert.notEqual(ready.record, idle.record, 'the ready stance\'s own picture');
+});
+
 test('a look\'s outfit is read from its items once a list, however many frames it stands; a new list is read again (mutants: the outfit read every frame)', async () => {
   const { art } = rig();
   const w = createPeerWalkers({ art, layeredAll: () => true });
@@ -65,6 +87,29 @@ test('a look\'s outfit is read from its items once a list, however many frames i
   await settle();
   frame({ gender: 'male', lg: 2, items: cuirass(0x0100) });
   assert.match(w.walkers.get('w').batch.record, /^lcl@0_/, 'a new list: its own outfit drawn');
+});
+
+test('a kept answer\'s keys are made once: five steady frames of a worn-armour walker split and replace no key (mutant: the keys made every frame)', async () => {
+  const renderer = {
+    textures: { has: () => true },
+    uploadTexture() {},
+    createBillboardBatch: (archive, record, size) => ({ archive, record, size, origin: null }),
+    destroyBillboardBatch() {},
+  };
+  const art = createEotbArt({ renderer, urlFor: (k) => `u:${k}`, decode: async () => ({ width: 50, height: 110, colors: new Uint32Array(50 * 110) }) });
+  const w = createPeerWalkers({ art, layeredAll: () => true });
+  const look = { gender: 'male', lg: 2, items: cuirass() };
+  const frame = () => w.sync([walker(look)], toScene, { eye: [4, 1, 20], dt: 0 });
+  frame();
+  await settle();
+  frame();
+  assert.match(w.walkers.get('w').batchKey ?? '', /:lp[0-6]l@0_/, 'the fixture is real: the walker stands in its plate, its picture up');
+  const { split, replace } = String.prototype;
+  const calls = { split: 0, replace: 0 };
+  String.prototype.split = function (...a) { calls.split++; return split.apply(this, a); };
+  String.prototype.replace = function (...a) { calls.replace++; return replace.apply(this, a); };
+  try { for (let i = 0; i < 5; i++) frame(); } finally { String.prototype.split = split; String.prototype.replace = replace; }
+  assert.deepEqual(calls, { split: 0, replace: 0 }, 'its look\'s code and its renderer key kept with its answer');
 });
 
 test('a walker with its weapon drawn asks its look\'s warm signature only when the look changes (mutants: asked every frame)', async () => {

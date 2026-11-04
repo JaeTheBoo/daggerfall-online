@@ -29,10 +29,11 @@ frame is `Performance-Exterior.md`.
   (`src/net/remotePlayers.js`).
 - A class sprite's whole archive is warmed at idle only once it has stood as its peer for some frames.
 - A decoded sprite is turned in its own bytes (`src/formats/color32Order.js`). A peer's sprite art is decoded in the
-  decode workers where the page has them, the door the player's own body takes (`src/net/peer/peerRiders.js`
-  `decodeUrl`).
+  decode workers where the page has them, the door the player's own body takes. A worn-armour sprite's strips are
+  decoded there too (`src/net/peer/peerRiders.js` `decodeUrl`).
 - An Eye of the Beholder walker keeps its sprite answer while its table, view, frame and look hold. A look's outfit is
-  read once for each list of items, and its warm signature only when the look changes (`src/net/peer/peerRiders.js`).
+  read once for each list of items, and its warm signature only when the look changes. The art store makes an answer's
+  texture key, renderer key and look code once, so a kept answer builds no key string (`src/net/peer/peerRiders.js`).
 - Names move by their transform, each value compared with what the layer last wrote; a name with nobody to label keeps
   no label. Each name's writers are made once, and a number is compared before its string is built
   (`src/ui/nameLayer.js`). The name pass hands its view-projection product to the sight test, and the host's glass test

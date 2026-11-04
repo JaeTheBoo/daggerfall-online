@@ -1356,7 +1356,7 @@ export class RemotePlayers {
    * scales with how many people are online (Mac: "the more people that are online, the worse fps becomes"), so the
    * ray is paid ONLY for a peer who is in range, in front and on the strip - the peers a player can actually read -
    * and never for the room. One ray each, against a uniform grid, after three comparisons that cost nothing.
-   * @param {((head: number[], id: string, pv?: ArrayLike<number>) => boolean)|null} [blocked]
+   * @param {((head: number[], id: string, viewProj?: ArrayLike<number>) => boolean)|null} [blocked]
    */
   namePoints(proj, view, w, h, eye, toScene = (p) => [p.x, p.y, p.z], rect = null, blocked = null, lift = null) {
     const out = [];
@@ -1411,7 +1411,7 @@ export class RemotePlayers {
    * NAME_GAP_PX above the head at every distance.
    *
    * @param {((id: string) => number[]|null)|null} colorOf peer id -> an RGBA array, or null for the plain name
-   * @param {((head: number[], id: string, pv?: ArrayLike<number>) => boolean)|null} [blocked] the sight test: a name behind a wall is not drawn
+   * @param {((head: number[], id: string, viewProj?: ArrayLike<number>) => boolean)|null} [blocked] the sight test: a name behind a wall is not drawn
    */
   drawNames(renderer, font, proj, view, w, h, eye, scale = 1, toScene = (p) => [p.x, p.y, p.z], rect = null, colorOf = null, blocked = null) {
     return this.drawNamePoints(renderer, font, this.namePoints(proj, view, w, h, eye, toScene, rect, blocked), scale, colorOf);
@@ -1506,7 +1506,7 @@ export class RemotePlayers {
    * @param {{proj?: any, view?: any, w?: number, h?: number, eye?: number[]|null,
    *          toScene?: (p: any) => number[], rect?: any, covered?: boolean,
    *          layer?: any, log?: any, colorOf?: ((id: string) => number[]|null)|null,
-   *          blocked?: ((head: number[], id: string, pv?: ArrayLike<number>) => boolean)|null,
+   *          blocked?: ((head: number[], id: string, viewProj?: ArrayLike<number>) => boolean)|null,
    *          renderer?: any, font?: any, scale?: number, hudScale?: number,
    *          mask?: ((p: any) => any)|null, lift?: ((id: string) => number)|null}} [opts]   WILD3: `mask` - each name kept, replaced (a tint rides it) or taken; `lift` its head piece's tip (auraHost.js nameTopOf)
    * @returns {number} how many names the frame drew

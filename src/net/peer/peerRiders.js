@@ -85,9 +85,11 @@ export function spriteLookOf(s) {
 }
 
 /** A peer's sprite, fetched and decoded in the decode workers where the page has them (this thread's decode where it
- *  has none) - the door my own body's art takes (eotbSprite.js decodeSprite), the same pixels. */
-async function decodeUrl(url) {
-  if (isLayeredKey(url)) return worldOrderLayered(await decodeLayered(url, decodePng, { picture: decodeServedPng }));   // WORN-ARMOUR: composed from its strip
+ *  has none) - the door my own body's art takes (eotbSprite.js decodeSprite), the same pixels. `strips` is
+ *  decodeLayered's URL doors for a worn-armour sprite, for a test with no build's strips; the art store passes none.
+ *  @param {string} url @param {Parameters<typeof decodeLayered>[2] | null} [strips] */
+export async function decodeUrl(url, strips = null) {
+  if (isLayeredKey(url)) return worldOrderLayered(await decodeLayered(url, decodePng, { ...strips, picture: decodeServedPng }));   // WORN-ARMOUR: composed from its strip
   return worldOrderColors(await decodeServedPng(url), { owned: true });   // PERF-PEERS5: the decode is this door's alone - turned in its own bytes
 }
 
@@ -110,8 +112,18 @@ export function createEotbArt({ renderer = null, urlFor = eotbSpriteUrl, decode 
   // used: clock(), frame: the sweep's count when last drawn }
   const looks = new Map();
   let frame = 0;
-  function noteLook(s, k) {
-    const code = spriteLookOf(s);
+  // a sprite answer's keys, made once an answer: nothing writes an answer, and a walker keeps its own across frames
+  const answerKeys = new WeakMap();   // spriteFor's answer -> { texKey, rendererKey, lookCode }
+  function keysOf(answer) {
+    let keys = answerKeys.get(answer);
+    if (!keys) {
+      const texKey = `${answer.archive}:${answer.rec}`;
+      keys = { texKey, rendererKey: texKey.replace(':', '_'), lookCode: spriteLookOf(answer) };   // the cache's `archive:rec` is the renderer's `archive_rec`
+      answerKeys.set(answer, keys);
+    }
+    return keys;
+  }
+  function noteLook(code, k) {
     if (!code) return;
     let l = looks.get(code);
     if (!l) { l = { keys: new Set(), used: 0, frame }; looks.set(code, l); }
@@ -136,14 +148,14 @@ export function createEotbArt({ renderer = null, urlFor = eotbSpriteUrl, decode 
     }
   }
   function ensure(s) {
-    const k = `${s.archive}:${s.rec}`;
-    noteLook(s, k);
+    const { texKey: k, rendererKey, lookCode } = keysOf(s);
+    noteLook(lookCode, k);
     let have = tex.get(k);
     // PEER-ART: a texture let go under this key by another store (my own body's looks, eotbBody.js) is uploaded again -
     // the renderer's cache is one for every store, and an outfit can be mine and a peer's at once
-    if (have && !(have instanceof Promise) && !('failedAt' in have) && renderer?.textures?.has && !renderer.textures.has(k.replace(':', '_'))) { tex.delete(k); have = undefined; }
+    if (have && !(have instanceof Promise) && !('failedAt' in have) && renderer?.textures?.has && !renderer.textures.has(rendererKey)) { tex.delete(k); have = undefined; }
     // AUDIT: a frame drawn before its weapon's picture came is decoded again (the picture is asked for again)
-    if (have && !(have instanceof Promise) && have.retryAt != null && clock() >= have.retryAt) { tex.delete(k); pixels.delete(s.key); evictHeld(renderer, k.replace(':', '_')); have = undefined; }
+    if (have && !(have instanceof Promise) && have.retryAt != null && clock() >= have.retryAt) { tex.delete(k); pixels.delete(s.key); evictHeld(renderer, rendererKey); have = undefined; }
     if (have && !(have instanceof Promise) && !('failedAt' in have)) return have;
     if (have && 'failedAt' in have && clock() - have.failedAt >= RIDER_RETRY_MS) tex.delete(k);
     else if (have !== undefined || !renderer?.uploadTexture) return null;

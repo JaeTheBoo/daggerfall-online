@@ -1,10 +1,14 @@
 // The peers' sprite art is decoded where my own body's is: in the decode workers (systems/vanillaEnhanced/
 // vanillaEnhancedPack.js decodeServedPng), this thread's decode only where the page has no worker. Driven over the
-// peers' art store (net/peer/peerRiders.js createEotbArt) with its own default decode, a fake worker and a counted fetch.
+// peers' art store (net/peer/peerRiders.js createEotbArt) with its own default decode, a fake worker and a counted fetch;
+// a worn-armour sprite through that decode (decodeUrl) with the vendored strips served by their own URLs.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createEotbArt } from '../../../src/net/peer/peerRiders.js';
-import { worldOrderColors } from '../../../src/player/eyeOfTheBeholder/eotbSprite.js';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { createEotbArt, decodeUrl } from '../../../src/net/peer/peerRiders.js';
+import { worldOrderColors, worldOrderLayered } from '../../../src/player/eyeOfTheBeholder/eotbSprite.js';
+import { decodeLayered } from '../../../src/player/eyeOfTheBeholder/layeredArmor.js';
 import { _setVePackIoForTests } from '../../../src/systems/vanillaEnhanced/vanillaEnhancedPack.js';
 
 const settle = () => new Promise((r) => setTimeout(r, 10));
@@ -60,6 +64,52 @@ test('with no worker, a peer\'s sprite is fetched and decoded on this thread by 
     assert.deepEqual(decoded, [bytes], 'decoded from the fetched bytes');
     assert.deepEqual([...uploads[0].img.colors], [...worldOrderColors(RGBA(), { owned: true }).colors], 'the same pixels');
   } finally {
+    _setVePackIoForTests();
+  }
+});
+
+/** A worn-armour sprite with a cloak and its hood fix, its strips served under STRIPS_AT from vendor/layered-armor. */
+const LAYERED = 'LA:male:chain_chain_leather:2-3:ccl~5';
+const STRIPS_AT = 'http://peers.test/la/';
+const STRIPS = { urlOf: (k) => `${STRIPS_AT}${k}.png`, cloakUrlOf: (k) => `${STRIPS_AT}cloak/${k}.png`, hoodFixUrlOf: (k) => `${STRIPS_AT}hoodfix/${k}.png` };
+const vendored = (url) => readFileSync(fileURLToPath(new URL(`../../../vendor/layered-armor/${url.slice(STRIPS_AT.length)}`, import.meta.url)));
+const bytesOf = (colors) => Buffer.from(colors.buffer, colors.byteOffset, colors.byteLength);
+
+test('a worn-armour sprite\'s strips are decoded in a decode worker - one ask a strip, nothing fetched on this thread - and composed as this thread\'s decode of the same strips is (mutant: the strips decoded on this thread)', async (t) => {
+  const { PNG } = await import('pngjs').catch(() => ({ PNG: null }));
+  if (!PNG) { t.skip('pngjs not installed'); return; }
+  const read = async (bytes) => PNG.sync.read(Buffer.from(bytes));
+  const asked = [];
+  const worker = () => {
+    const w = {
+      onmessage: null, onerror: null, terminate() {},
+      postMessage(m) {
+        asked.push([m.url, m.maxSize]);
+        const img = PNG.sync.read(vendored(m.url));
+        setTimeout(() => w.onmessage({ data: { id: m.id, width: img.width, height: img.height, data: new Uint8Array(img.data) } }), 0);
+      },
+    };
+    return w;
+  };
+  const realFetch = globalThis.fetch;
+  let fetched = 0;
+  globalThis.fetch = async () => { fetched++; return { ok: false, status: 599 }; };
+  _setVePackIoForTests({ worker });
+  try {
+    const got = await decodeUrl(LAYERED, STRIPS).catch((e) => e);
+    assert.deepEqual(asked, [
+      [`${STRIPS_AT}male/chain_chain_leather/2-3.png`, Infinity],
+      [`${STRIPS_AT}cloak/male/2-3.png`, Infinity],
+      [`${STRIPS_AT}hoodfix/male/chain_chain_leather/2-3.png`, Infinity],
+    ], 'the strip, the cloak and the hood fix, each asked of a worker whole');
+    assert.equal(fetched, 0, 'nothing fetched on this thread');
+    assert.ok(!(got instanceof Error), `composed: ${got}`);
+    const here = worldOrderLayered(await decodeLayered(LAYERED, read, { ...STRIPS, fetchUrl: async (u) => ({ ok: true, arrayBuffer: async () => vendored(u) }) }));
+    assert.ok(here.width > 0 && here.height > 0, 'the fixture is real: this thread composes a picture');
+    assert.deepEqual([got.width, got.height, got.held, got.shield, got.provisional], [here.width, here.height, here.held, here.shield, here.provisional]);
+    assert.equal(Buffer.compare(bytesOf(got.colors), bytesOf(here.colors)), 0, 'the same pixels');
+  } finally {
+    globalThis.fetch = realFetch;
     _setVePackIoForTests();
   }
 });
