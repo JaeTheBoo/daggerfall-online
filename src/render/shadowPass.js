@@ -2731,6 +2731,8 @@ export class ShadowPass {
     const gl = this.gl;
     const P = this.programs;
     const planes = spherePlanes(vp, this._planes);   // EL5: this replay's frustum - a record outside it is not drawn
+    // the far cascade keeps a batch's merged run: its box takes so many cells that their runs outnumber the sub-meshes'
+    const byCell = vp !== this.sunVP[SHADOW_CASCADES.length - 1];
     let vname = -1;   // PERF-VOL: the planes' name (bounds.js volumeName), asked at the first placed batch
     let draws = 0;
     let bound = null;
@@ -2750,7 +2752,7 @@ export class ShadowPass {
         // LA-AUDIT A1: a static batch with shadow cells replays its cells, not its sub-meshes - the same triangles in
         // the cells' own buffer (staticBatch.js shadowCells), each culled by its own sphere
         const glassCut = this._glassCut && mesh._evAnyGlass;   // WL1: a building's sun map cuts its windows' panes
-        const cells = r.bounded && !mesh._evAnyCut && !glassCut ? mesh.shadowCells : null;   // RW1: a mesh with a cutout picture replays its sub-meshes - a cell mixes pictures
+        const cells = byCell && r.bounded && !mesh._evAnyCut && !glassCut ? mesh.shadowCells : null;   // RW1: a mesh with a cutout picture replays its sub-meshes - a cell mixes pictures
         const subs = cells ?? mesh.subMeshes;
         const vao = cells ? mesh.shadowVao : mesh.vao;
         // PERF-EXT2 (2026-09-25, the players' "fps issues in the exterior

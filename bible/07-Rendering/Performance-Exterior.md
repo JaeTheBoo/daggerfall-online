@@ -21,6 +21,11 @@ cheap without changing the picture. The general laws and instruments are `Perfor
 
 - A flat batch reaches a shadow by its placements' bounds (`src/render/bounds.js`); a run of a static batch's
   sub-meshes is one depth draw.
+- **A town's columns.** Each texture's sub-mesh spans the whole town pixel, so a map that took one drew the city. The
+  pixel's static batch also keeps its triangles by 32-unit ground column in a second index buffer
+  (`src/render/staticBatch.js` `shadowColumnSteps`, made in the merge's own slices). The sun's two near cascades and
+  the lanterns' faces draw only the columns their volume touches. The far cascade draws the merged run: its box takes
+  so many columns that their draws would outnumber the sub-meshes'. Every map keeps the same depth either way.
 - Every lantern's static signature is folded in one walk; a lantern's six faces share one walk; the sun's cascades share
   one walk.
 - **The near cascades' read reach.** A surface reads cascade 0 or 1 only within nine tenths of that cascade's radius
@@ -95,6 +100,7 @@ cheap without changing the picture. The general laws and instruments are `Perfor
   shader slices
 - `test/render/perfarena.test.js`, `test/render/perfvol.test.js`, `test/render/perfalloc1.test.js` - arenas and walks
 - `test/render/fb1021b_grass.test.js` - the grass rim's deadlines
+- `test/render/towncells.test.js` - the town's shadow columns: what each map draws, the slices, the same depth
 - `test/render/shadowonce.test.js`, `test/render/grasssweep.test.js`, `test/scenes/frameneutral.test.js` - what the pass
   sends once, the grass sweep, the frame-neutral lines
 - `test/render/perfsun3.test.js`, `test/render/audit637_shadow.test.js` - the sun's walk and its read reach, the
