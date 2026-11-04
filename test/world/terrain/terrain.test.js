@@ -282,15 +282,16 @@ test('terrain: Daggerfall city on terrain - integration pins', { skip: skipReal 
     hist.set(r, (hist.get(r) || 0) + 1);
   }
   // Grass fill dominates outside the walls; roads (46) and city dirt hold.
-  // PIN MOVED (PUDDLE-DRY, world/puddleDry.js): DFU's stamp gives 8173 grass, 3142 dirt, 1706 road and 899 of record
-  // 11; the city's 61 puddle tiles (records 8: 17, 9: 33, 23: 11) are served dry, as the ground round each - 10 grass,
-  // 31 dirt, 11 road, 6 of record 11, 2 of 47, 1 of 10
-  assert.equal(hist.get(2), 8183);
-  assert.equal(hist.get(1), 3173);
-  assert.equal(hist.get(46), 1717);
-  assert.equal(hist.get(11), 905);
+  // PUDDLE-DRY (world/puddleDry.js): DFU's stamp gives 8173 grass, 3142 dirt, 1706 road and 899 of record 11; the
+  // city's puddles and ponds are served dry, each the ground its border stands on, all but Castle Daggerfall's moat
+  // (CUSTAA04 and CUSTAA05: 55 tiles of open water, 104 of shore)
+  assert.equal(hist.get(2), 8367);
+  assert.equal(hist.get(1), 3187);
+  assert.equal(hist.get(46), 1764);
+  assert.equal(hist.get(11), 899);
   assert.equal(hist.get(8) ?? 0, 0, 'no puddle art left in the city');
-  assert.equal(hist.get(23), 1, 'record 23 left only where it meets a shore');
+  assert.equal(hist.get(23) ?? 0, 0, 'nor any pond');
+  assert.deepEqual([0, 5, 6, 20, 21, 22].map((r) => hist.get(r) ?? 0), [55, 4, 28, 2, 60, 10], 'the moat whole');
 
   // Per-pixel climate: Woodlands ground archive 302.
   assert.equal(maps.getClimateIndex(207, 213), 231);

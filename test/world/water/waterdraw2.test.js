@@ -40,7 +40,7 @@ test('WATER-DRAW2 the law\'s table is not asked: DFU walks the player over every
   assert.deepEqual([...WATER_MASK_TABLE], [...buildWaterMaskTable()], 'the feet\'s table is the default build');
 });
 
-test('WATER-DRAW2 PUDDLE-DRY follows the draw: a lone island and a lone corner dry, an island in its pond keeps the pond whole, and no puddle dries into water art (mutants: the islands undrawn; the corners undrawn)', () => {
+test('WATER-DRAW2 PUDDLE-DRY follows the draw: a lone island and a lone corner dry, an island in its pond keeps the pond whole where a block keeps its ponds, and no puddle dries into water art (mutants: the islands undrawn; the corners undrawn)', () => {
   const GRASS = 2;
   const g = ground((x, y) => {
     if (x === 3 && y === 3) return 19;              // an island alone in the grass
@@ -52,7 +52,7 @@ test('WATER-DRAW2 PUDDLE-DRY follows the draw: a lone island and a lone corner d
     return GRASS;
   });
   for (const [x, y] of [[3, 3], [12, 3], [3, 12], [8, 9], [9, 9], [12, 12], [13, 12]]) assert.equal(groundTileWet(g[x][y]), true, `${x},${y} is water to the draw`);
-  dryPuddles(g);
+  dryPuddles(g, 'CASTAA25.RMB');   // a castle's block: its ponds stay, its puddles dry
   for (const [x, y] of [[3, 3], [12, 3], [3, 12]]) assert.equal(g[x][y].tileBitfield, GRASS, `${x},${y}: one tile of water - dried`);
   assert.deepEqual([g[8][9].textureRecord, g[9][9].textureRecord], [21, 4], 'the shore edge and its island: a pond, kept');
   assert.deepEqual([g[12][12].textureRecord, g[13][12].textureRecord], [23, 38], 'art meeting a shore: kept, as PUDDLE-DRY keeps it');

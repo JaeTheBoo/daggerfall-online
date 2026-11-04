@@ -87,9 +87,13 @@ town's ponds and moats by the RMB's ground tiles. The terrain pass draws it opaq
   kinds' base records at a share moved by a three-octave wander, so shores have no straight tile edges; Deep Waters' sea
   is cut on a wandering line instead of whole tiles, on the water's own line where the sheet stands.
   `?coastedges=off` restores the tile edges.
-- **Town puddles are dry** (`src/world/puddleDry.js`). A one-tile patch of water, or one made only of shallow-water art,
-  takes the ground its dry neighbours stand on. It runs where a block is served (`src/formats/blocksFile.js`
-  `getBlock`), so every reader of the ground sees one ground, on both skins. Moats, ponds and docks stay.
+- **A block's puddles and ponds are dry** (`src/world/puddleDry.js`). Each patch of a block's water (its 4-connected
+  wet tiles, a pond's shore ring with it) takes one ground: the byte most of its border stands on, whole ground before
+  an edge's art. A pond ringed by edges alone takes its shores' land. It runs where a block is served
+  (`src/formats/blocksFile.js` `getBlock`), so every reader of the ground sees one ground, on both skins.
+- **Moats and the sea stay** (`keepsWater`). A castle's block (`CAST`, `CARN`), a ruined castle's (`RUIN`), Castle
+  Daggerfall's (`CUSTAA04`, `CUSTAA05`) and a ship's (`SHIP`) keep their ponds; their puddles still dry. On
+  BLOCKS.BSA, 1,156 of 1,246 patches dry and 90 stay.
 
 ## Rules
 
@@ -98,7 +102,7 @@ town's ponds and moats by the RMB's ground tiles. The terrain pass draws it opaq
 - The new water is the enhanced skin's; the classic skin draws DFU's tile.
 - Drawn only: every reader of water as play keeps DFU's line (`WATER_MASK_TABLE`): the feet, swimming, fishing,
   climbing, the townsfolk's paths, Deep Waters' swim, the boats' `WaterLevel`.
-- Puddles are removed from town layouts, puddles only, on both skins (Mac).
+- No block ponds: a block's puddles and ponds are removed, on both skins; moats and the ships' sea stay (Mac).
 - Shores blend on both edges, the water's and the beach's (the owner).
 - A look is judged on shots of the real game (`tools/waterLookProbe.mjs`, `tools/waterLevelProbe.mjs`), not the lab.
 - Switches: **Enhanced water** (`enhancedWater`, on by default, the player's own online; `?water=off`), takes effect
@@ -108,10 +112,10 @@ town's ponds and moats by the RMB's ground tiles. The terrain pass draws it opaq
 ## Daggerfall Unity
 
 DFU draws water as an opaque terrain tile, and classic palette-cycled it. Departures, enhanced skin only: the moving
-sheet, bed, body and shore above; the coast's wandering blend (DFU's tiles have straight edges); and, on both skins,
-dry town puddles. From Iliac Puddle No More, enhanced skin only: its top is not drawn over a coastal pixel seen from
-above (the near sheet carries that sea, reading the mod's floor as its own sheet does), its Top Color tints the near
-sheet's sea, and its coast is the clip's smoothed share, not the clip's tiles.
+sheet, bed, body and shore above; the coast's wandering blend (DFU's tiles have straight edges); and, on both skins, dry
+block puddles and ponds. From Iliac Puddle No More, enhanced skin only: its top is not drawn over a coastal pixel seen
+from above (the near sheet carries that sea, reading the mod's floor as its own sheet does), its Top Color tints the
+near sheet's sea, and its coast is the clip's smoothed share, not the clip's tiles.
 
 ## Code and tests
 
@@ -122,7 +126,7 @@ sheet's sea, and its coast is the clip's smoothed share, not the clip's tiles.
 - `src/world/water/waterCorners.js` - the draw's corner table and `WATER_MASK_TABLE`
 - `src/render/horizonHaze.js`, `src/render/farRing.js` - the horizon and the ring's sea
 - `src/world/terrain/groundEdge.js`, `src/render/groundEdgeGlsl.js` - the coast
-- `src/world/puddleDry.js`, `src/world/puddleMask.js` - dry puddles, shore water colours
+- `src/world/puddleDry.js`, `src/world/puddleMask.js` - dry puddles and ponds, shore water colours
 - `test/render/waternext.test.js`, `test/world/terrain/waterbed.test.js`, `test/world/water/waterripples.test.js` - the
   surface, bed and ripples
 - `test/world/water/waterlevel.test.js` - the level, the votes and the sheet
