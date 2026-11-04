@@ -83,6 +83,24 @@ export function studioEntries(files) {
 export const FORGE_FOLDER = 'forge';
 /** Whether a studio path is one of the forge's renders. */
 export const isForgeRender = (path) => String(path).split('/')[0] === FORGE_FOLDER;
+/** A first-person frame's name: TryImportCifRci's spelling of a weapon file's frame, with no metal. */
+const FORGE_CIF = /^(WEAPON\d\d\.CIF)_(\d+)-(\d+)\.png$/i;
+
+/**
+ * A first-person frame of the forge's (tools/sprite-forge/fpforge.py), read off its path under the studio
+ * (`forge/WEAPON04/WEAPON04.CIF_1-2.png`): the weapon file, record and frame it stands in for, or null. Only the forge's
+ * folder carries them. It names no metal: the forge renders a weapon's metal grey, and the game dyes it as it dyes the
+ * classic frame (combat/forgeFrames.js).
+ * @param {string} path
+ */
+export function forgeCifFile(path) {
+  const parts = String(path ?? '').split('/');
+  if (parts[0] !== FORGE_FOLDER || parts.length < 2 || parts.some((p) => !p || p === '.' || p === '..')) return null;
+  const m = FORGE_CIF.exec(parts[parts.length - 1]);
+  if (!m) return null;
+  const file = m[1].toUpperCase(), record = Number(m[2]), frame = Number(m[3]);
+  return { path, file, record, frame, key: `${file}_${record}-${frame}` };
+}
 
 /** A studio path's served URL. */
 export const studioUrl = (path, root = APP_ROOT ?? globalThis.document?.baseURI ?? 'http://localhost/') =>
@@ -97,6 +115,12 @@ let _decode = decodePng;
 let _generation = 0;
 /** @type {ReturnType<typeof studioEntries>} */
 let _worn = [];
+/** The forge's first-person frames the listing names, by key (forgeCifFile's). @type {Map<string, NonNullable<ReturnType<typeof forgeCifFile>>>} */
+let _forgeCif = new Map();
+/** Each first-person frame's decode, asked once. @type {Map<string, Promise<any>>} */
+let _cifPictures = new Map();
+/** The listing's loader: a studio path's bytes, or null. @type {(path: string) => Promise<Uint8Array | null>} */
+let _bytes = async () => null;
 
 /**
  * Once: the studio's listing read and every picture in it on the texture door. Answers how many registered, once they
@@ -129,6 +153,13 @@ async function register({ fetch = (u) => globalThis.fetch(u), root = undefined, 
   _worn = studioEntries(files);
   _decode = decode;
   const bytes = async (path) => { const r = await fetch(studioUrl(path, root)); return r?.ok ? new Uint8Array(await r.arrayBuffer()) : null; };
+  _bytes = bytes;
+  _forgeCif = new Map();
+  _cifPictures = new Map();
+  for (const path of [...(Array.isArray(files) ? files : [])].filter((f) => typeof f === 'string').sort()) {
+    const e = forgeCifFile(path);
+    if (e && !_forgeCif.has(e.key)) _forgeCif.set(e.key, e);
+  }
   const n = addVendorTextures(_worn.map((e) => ({
     archive: e.archive, record: e.record, frame: e.frame, map: e.map, dye: e.dye,
     studio: true, fileName: `studio:${e.path}`, load: () => bytes(e.path), look: isForgeRender(e.path),
@@ -150,8 +181,34 @@ export async function studioLanded() {
 export const studioWorn = () => _worn;
 /** Moves each time the studio registers pictures - what a cache of pictures drawn before it keys on (ui/textureCanvas.js). */
 export const studioGeneration = () => _generation;
+/**
+ * The forge's picture of one first-person frame (`WEAPON04.CIF`, record, frame): decoded, rows top first, or null when
+ * the forge has none. Waits for the studio's listing a bounded while (STUDIO_HOLD_MS), as an archive's first load does,
+ * but never asks for it: the boot does (scenes/shared.js). Never throws.
+ * @param {string} file @param {number} record @param {number} frame
+ */
+export async function forgeWeaponPicture(file, record, frame) {
+  if (_install) {
+    let timer;
+    await Promise.race([_install, new Promise((r) => { timer = setTimeout(r, STUDIO_HOLD_MS); })]);
+    clearTimeout(timer);
+  }
+  const e = _forgeCif.get(`${String(file).toUpperCase()}_${record}-${frame}`);
+  if (!e) return null;
+  if (!_cifPictures.has(e.key)) {
+    _cifPictures.set(e.key, _bytes(e.path).then((b) => (b ? _decode(b) : null)).catch((err) => {
+      console.warn(`[studio] ${e.path} would not load:`, err?.message ?? err);
+      return null;
+    }));
+  }
+  return _cifPictures.get(e.key);
+}
+
 /** Test seam: not installed. */
-export function _resetStudioArt() { _install = null; _decoded = Promise.resolve(); _decode = decodePng; _worn = []; _slots.clear(); }
+export function _resetStudioArt() {
+  _install = null; _decoded = Promise.resolve(); _decode = decodePng; _worn = []; _slots.clear();
+  _forgeCif = new Map(); _cifPictures = new Map(); _bytes = async () => null;
+}
 
 /**
  * THE DOOR OF A PICTURE THE PORT PAINTS ITSELF (STUDIO1): what replaces it - the studio's picture, or a player's own

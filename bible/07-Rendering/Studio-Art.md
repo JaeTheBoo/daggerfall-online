@@ -44,6 +44,9 @@ mod.
 - A player's own loose texture pack still answers first. The spectral archives take no replacement.
 - An artist's picture is worn as drawn; the palette look laid on pictures painted from numbers is not laid on it. The
   sprite forge's renders (`forge/`) are snapped to the palette with no grain (`07-Rendering/Sprite-Forge.md`).
+- The forge's folder also carries first-person weapon frames, named by their weapon file (`WEAPON04.CIF_1-2.png`). The
+  studio lists them apart from its textures, and the first-person weapon wears them, snapped and dyed
+  (`07-Rendering/First-Person-Forge.md`).
 
 ### The painted doors
 
@@ -93,8 +96,8 @@ data, so nothing draws them as templates.
 
 ## Open
 
-- UI pictures (IMG, CIF, RCI: the HUD, windows, first-person weapons) have no general door; the studio wears TEXTURE
-  archives only.
+- UI pictures (IMG, CIF, RCI: the HUD, windows) have no general door. The studio wears TEXTURE archives, and the
+  forge's first-person frames only from its own folder.
 - Other painted archives have no slot set: the gate (38101) and its court (38111), the Abyss realm (38151) and remnant
   (38155), the blood atlas (38001). Hand-uploaded mod art (torches, waves) has no door either.
 - The horses' coats are re-tinted from one picture (`src/systems/horse/horseCoats.js`) and need slots of their own.

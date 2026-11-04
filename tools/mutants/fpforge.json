@@ -1,0 +1,83 @@
+[
+  {
+    "name": "FPFORGE-grey-not-metal",
+    "file": "src/combat/forgeFrames.js",
+    "old": "    if (r === g && g === b) {",
+    "new": "    if (false) {",
+    "tests": [
+      "test/combat/forge_firstperson.test.js"
+    ]
+  },
+  {
+    "name": "FPFORGE-colour-into-the-band",
+    "file": "src/combat/forgeFrames.js",
+    "old": "        if (inBand(i)) continue;",
+    "new": "",
+    "tests": [
+      "test/combat/forge_firstperson.test.js"
+    ]
+  },
+  {
+    "name": "FPFORGE-half-alpha-opaque",
+    "file": "src/combat/forgeFrames.js",
+    "old": "    if (pic.data[o + 3] < 128) continue;",
+    "new": "    if (pic.data[o + 3] < 1) continue;",
+    "tests": [
+      "test/combat/forge_firstperson.test.js"
+    ]
+  },
+  {
+    "name": "FPFORGE-any-size-worn",
+    "file": "src/combat/forgeFrames.js",
+    "old": "if (pic && palette && pic.width === width && pic.height === height)",
+    "new": "if (pic && palette)",
+    "tests": [
+      "test/combat/forge_firstperson.test.js"
+    ]
+  },
+  {
+    "name": "FPFORGE-classic-always",
+    "file": "src/combat/fpsWeapon.js",
+    "old": "frameToColor32(own ?? cif.getDFBitmap(r, f), palette, dye)",
+    "new": "frameToColor32(cif.getDFBitmap(r, f), palette, dye)",
+    "tests": [
+      "test/combat/forge_firstperson.test.js"
+    ]
+  },
+  {
+    "name": "FPFORGE-forge-over-the-mods",
+    "file": "src/combat/fpsWeapon.js",
+    "old": "      const c32 = custom ?? frameToColor32(own ?? cif.getDFBitmap(r, f), palette, dye);",
+    "new": "      const c32 = own ? frameToColor32(own, palette, dye) : custom ?? frameToColor32(cif.getDFBitmap(r, f), palette, dye);",
+    "tests": [
+      "test/combat/forge_firstperson.test.js"
+    ]
+  },
+  {
+    "name": "FPFORGE-any-artist",
+    "file": "src/systems/studioArt/studioArt.js",
+    "old": "  if (parts[0] !== FORGE_FOLDER || parts.length < 2 || parts.some((p) => !p || p === '.' || p === '..')) return null;",
+    "new": "  if (parts.length < 2 || parts.some((p) => !p || p === '.' || p === '..')) return null;",
+    "tests": [
+      "test/combat/forge_firstperson.test.js"
+    ]
+  },
+  {
+    "name": "FPFORGE-unlisted",
+    "file": "scripts/studioArtIndex.mjs",
+    "old": "    const e = studioFile(path) ?? forgeCifFile(path);",
+    "new": "    const e = studioFile(path);",
+    "tests": [
+      "test/combat/forge_firstperson.test.js"
+    ]
+  },
+  {
+    "name": "FPFORGE-cif-reference-anywhere",
+    "file": "tools/sprite-forge/reference.mjs",
+    "old": "if (resolve(out).startsWith(resolve(import.meta.dirname, '../..'))) {",
+    "new": "if (false) {",
+    "tests": [
+      "test/combat/forge_firstperson.test.js"
+    ]
+  }
+]

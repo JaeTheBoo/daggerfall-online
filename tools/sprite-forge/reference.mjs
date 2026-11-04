@@ -4,10 +4,27 @@
 // 3 boot teal, 4 cloth green; `rgb` holds each texel's colour as six hex digits. All of it is game data: it never
 // enters the repo.
 //   ARENA2_PATH=... node tools/sprite-forge/reference.mjs 488 /tmp/forge-ref-488.json
+// A first-person weapon archive (`WEAPON04.CIF`) is read the same way for fpfit.py and fpcolour.py. Its texels are 0
+// clear, 5 metal (the palette band the metal dye swaps), 6 tan (the palette's ramp a glove and cloth are drawn in),
+// 7 red-brown (the ramp a boot's leather is) or 1 other.
+// A forge spec whose records name a `picture` (the climbing arms, tools/sprite-forge/specs/CLIMB.json) is read from
+// those pictures, the game's own art, with no ARENA2: 0 clear, 5 grey cloth, 6 leather.
+//   node tools/sprite-forge/reference.mjs tools/sprite-forge/specs/CLIMB.json /tmp/ref-CLIMB.json
 import { readFileSync, writeFileSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
+import { readPng } from '../pngIO.mjs';
 import { TextureFile, texName } from '../../src/formats/textureFile.js';
+import { CifRciFile } from '../../src/formats/cifRciFile.js';
 import { DFPalette } from '../../src/formats/dfPalette.js';
+
+/** The palette band a weapon's metal is drawn in: the band ChangeDye swaps for a metal (characters/dyes.js). */
+const METAL_BAND = [0x70, 0x7f];
+/** The palette's ramps a first-person frame's tan cloth and leather, and its red-brown leather, are drawn in. */
+const TAN_RAMP = [0x40, 0x4f];
+const RED_RAMP = [0x20, 0x2f];
+const within = (v, [lo, hi]) => v >= lo && v <= hi;
+/** A first-person texel's class from its palette index. */
+const cifClass = (v) => (!v ? 0 : within(v, METAL_BAND) ? 5 : within(v, TAN_RAMP) ? 6 : within(v, RED_RAMP) ? 7 : 1);
 
 /** A texel's class from its colour. */
 export function colourClass(r, g, b) {
@@ -17,8 +34,50 @@ export function colourClass(r, g, b) {
   return 1;
 }
 
+/**
+ * A painting's texels: 0 clear (alpha under half), 6 leather (warmer than grey by a fifth of its red), else 5 grey
+ * cloth. A dark texel by leather is leather: a painted outline's, or a shadow's.
+ * @param {{width: number, height: number, data: Uint8Array}} img RGBA, rows top first
+ */
+export function pictureClasses(img) {
+  const { width: w, height: h, data } = img;
+  const cls = new Uint8Array(w * h);
+  for (let i = 0; i < w * h; i++) {
+    const [r, , b, a] = data.subarray(i * 4, i * 4 + 4);
+    cls[i] = a < 128 ? 0 : r - b > Math.max(0.2 * r, 8) ? 6 : 5;
+  }
+  const out = cls.slice();
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const i = y * w + x;
+      if (out[i] !== 5 || Math.max(data[i * 4], data[i * 4 + 1], data[i * 4 + 2]) >= 75) continue;
+      for (let dy = -2; dy <= 2 && out[i] === 5; dy++) {
+        for (let dx = -2; dx <= 2; dx++) {
+          const xx = x + dx, yy = y + dy;
+          if (xx >= 0 && yy >= 0 && xx < w && yy < h && cls[yy * w + xx] === 6) { out[i] = 6; break; }
+        }
+      }
+    }
+  }
+  return out;
+}
+
 const [archive, out] = process.argv.slice(2);
 const arena2 = process.env.ARENA2_PATH;
+if (archive && out && /\.json$/i.test(archive)) {
+  const spec = JSON.parse(readFileSync(archive, 'utf8'));
+  const root = resolve(dirname(archive), '../../..');
+  const hex = (d, i) => [d[i * 4], d[i * 4 + 1], d[i * 4 + 2]].map((c) => c.toString(16).padStart(2, '0')).join('');
+  const records = spec.records.map((rec) => {
+    const img = readPng(readFileSync(join(root, rec.picture)));
+    const n = img.width * img.height;
+    return { canvas: [img.width, img.height], frames: [Array.from(pictureClasses(img)).join('')],
+      rgb: [Array.from({ length: n }, (_, i) => hex(img.data, i)).join('')] };
+  });
+  writeFileSync(out, JSON.stringify({ archive: spec.archive, records }));
+  console.log(`${spec.archive}: ${records.length} pictures -> ${out}`);
+  process.exit(0);
+}
 if (!arena2 || !archive || !out) {
   console.error('usage: ARENA2_PATH=<arena2> node tools/sprite-forge/reference.mjs <archive> <out.json>');
   process.exit(2);
@@ -29,9 +88,10 @@ if (resolve(out).startsWith(resolve(import.meta.dirname, '../..'))) {
 }
 const pal = new DFPalette();
 pal.load(new Uint8Array(readFileSync(join(arena2, 'ART_PAL.COL'))));
-const tf = new TextureFile();
-const name = texName(Number(archive));
-tf.load(new Uint8Array(readFileSync(join(arena2, name))), name);
+const cif = /\.CIF$/i.test(archive);
+const name = cif ? archive.toUpperCase() : texName(Number(archive));
+const tf = cif ? new CifRciFile() : new TextureFile();
+tf.load(new Uint8Array(readFileSync(join(arena2, name))), name, pal);
 const records = [];
 for (let r = 0; r < tf.recordCount; r++) {
   const frames = [];
@@ -40,11 +100,12 @@ for (let r = 0; r < tf.recordCount; r++) {
   for (let f = 0; f < tf.getFrameCount(r); f++) {
     const bm = tf.getDFBitmap(r, f);
     // index 0 is a sprite's clear texel
-    frames.push(Array.from(bm.data, (v) => (v ? colourClass(pal.getRed(v), pal.getGreen(v), pal.getBlue(v)) : 0)).join(''));
+    const cls = cif ? cifClass : (v) => (v ? colourClass(pal.getRed(v), pal.getGreen(v), pal.getBlue(v)) : 0);
+    frames.push(Array.from(bm.data, cls).join(''));
     rgb.push(Array.from(bm.data, hex).join(''));
   }
   const { width, height } = tf.getSize(r);
   records.push({ canvas: [width, height], frames, rgb });
 }
-writeFileSync(out, JSON.stringify({ archive: Number(archive), records }));
+writeFileSync(out, JSON.stringify({ archive: cif ? name : Number(archive), records }));
 console.log(`${name}: ${records.length} records -> ${out}`);

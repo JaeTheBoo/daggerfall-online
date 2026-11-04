@@ -151,13 +151,14 @@ test('CLIMB-HANDS the draw: Mac\'s two paintings, loaded once, each box a screen
   const renderer = { uploadTexture: (kind, key, img) => { uploads.push(key); return { key, img }; }, drawScreenQuad: (tex, rect, uv) => quads.push({ tex, rect, uv }) };
   const png = (w, h) => ({ width: w, height: h, data: new Uint8Array(w * h * 4) });   // decodePng's shape
   const asked = [];
-  const hands = createClimbHands({ renderer, fetchBytes: async (f) => { asked.push(f); return f; }, decode: async (f) => (f.includes('grip') ? png(GRIP_ART.w, GRIP_ART.h) : png(REACH_ART.w, REACH_ART.h)) });
+  // the forged frames will not load here (climbforge.test.js wears them): the paintings stand in
+  const hands = createClimbHands({ renderer, fetchBytes: async (f) => { asked.push(f); if (f.startsWith('art/climb/')) throw new Error('none'); return f; }, decode: async (f) => (f.includes('grip') ? png(GRIP_ART.w, GRIP_ART.h) : png(REACH_ART.w, REACH_ART.h)) });
   const canvas = { width: 640, height: 400 };
   for (let i = 0; i < 60; i++) hands.update(1 / 60, hang(), { yaw: 85 * DEG });
   assert.equal(hands.draw(canvas), false, 'the first ask draws nothing');
   await new Promise((r) => setTimeout(r, 0));
   assert.equal(hands.draw(canvas), true);
-  assert.deepEqual(asked, ['art/climb-reach.png']);
+  assert.deepEqual(asked.filter((f) => !f.startsWith('art/climb/')), ['art/climb-reach.png']);
   assert.equal(uploads.length, 1, 'only what is drawn is asked for');
   assert.equal(quads.length, 1, 'the reach alone');
   const reach = quads.find((q) => q.tex.key.includes('reach'));

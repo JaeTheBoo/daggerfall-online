@@ -4,7 +4,8 @@ The forge makes the game's own class sprites. It renders a 3D fighter of its own
 frame of a Daggerfall class sprite archive, at each record's own size. The game wears those frames through the studio
 in place of Daggerfall's. TEXTURE.488 and 487 are forged: the male and female medium fighters that the Monk,
 Barbarian, Warrior and Knight enemies wear. So are TEXTURE.482 and 481, the male and female archers that the Archer
-and Ranger enemies wear, and TEXTURE.399, the City Watch.
+and Ranger enemies wear, and TEXTURE.399, the City Watch. The first-person forge renders the first-person weapons the
+same way (`07-Rendering/First-Person-Forge.md`).
 
 ## How it works
 

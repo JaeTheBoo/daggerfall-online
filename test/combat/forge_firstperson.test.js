@@ -1,0 +1,355 @@
+// The first-person forge's frames: the long blade (WEAPON04.CIF) and the fists (WEAPON10.CIF), rendered from the forge's
+// own weapons seen by the eye, listed by the studio and worn by the first-person weapon in place of the classic frames,
+// dyed by metal.
+//
+//   - each spec: its archive's records in the game's own table, each canvas where the game draws it on the screen
+//   - each folder: one picture a frame at its record's canvas, edges hard; grey only where the band is drawn (all the
+//     blade, a punch's sleeve, never a kick's boot); a mirrored record is its source's screen flipped
+//   - the studio: lists the forge's frames by their weapon file and refuses one anywhere else
+//   - the snap: grey into the metal band, every other colour outside it, clear below half alpha
+//   - the loader: a forge frame stands in for the classic one, dyed; a mod's frame still answers first
+//   - the tables: one pose a fitted frame, the hand off the screen and below its middle, within reach; the shape, the
+//     lamp and the grade in bounds
+//   - the reference tool writes outside the repo only
+//   - (ARENA2) each spec's canvases and frame counts are its archive's own, and the loader wears the forge's frames
+//
+// The pictures and palettes the tests make are their own (tools/pngIO.mjs): no game data.
+import '../modsOff.js';
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, readdirSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { writePng, readPng } from '../../tools/pngIO.mjs';
+import { studioListing } from '../../scripts/studioArtIndex.mjs';
+import {
+  forgeCifFile, forgeWeaponPicture, installStudioArt, studioUrl, _resetStudioArt, STUDIO_INDEX, FORGE_FOLDER,
+} from '../../src/systems/studioArt/studioArt.js';
+import { snapForgeFrame, forgeBitmaps } from '../../src/combat/forgeFrames.js';
+import {
+  WEAPON_TYPES, WEAPON_FILE, STATE_INDEX, getWeaponAnims, fpsWeaponQuad, frameToColor32, loadFpsWeaponArt, NATIVE_W,
+  NATIVE_H,
+} from '../../src/combat/fpsWeapon.js';
+import { METAL_DYE_BAND, DYE_COLORS } from '../../src/characters/dyes.js';
+import { WEAPON_MATERIALS, weaponDyeColor } from '../../src/characters/weapons.js';
+import { CifRciFile } from '../../src/formats/cifRciFile.js';
+import { DFPalette } from '../../src/formats/dfPalette.js';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
+const specDir = join(root, 'tools/sprite-forge/specs');
+const ARENA2 = process.env.ARENA2_PATH;
+/** Each forged weapon: its animation set, the parts its records may show, and whether every texel is metal. */
+const WEAPONS = {
+  longblade: { type: WEAPON_TYPES.LongBlade, parts: ['blade'], allMetal: true },
+  fists: { type: WEAPON_TYPES.Melee, parts: ['fist', 'boot'], allMetal: false },
+};
+const specs = readdirSync(specDir).filter((f) => /^WEAPON\d\d\.json$/.test(f)).sort()
+  .map((f) => JSON.parse(readFileSync(join(specDir, f), 'utf8')));
+const stem = (spec) => spec.archive.replace('.CIF', '');
+const folderOf = (spec) => join(root, 'public/art/studio', FORGE_FOLDER, stem(spec));
+const frameFile = (spec, r, f) => `${spec.archive}_${r}-${f}.png`;
+const read = (spec, r, f) => readPng(readFileSync(join(folderOf(spec), frameFile(spec, r, f))));
+const table = (spec, kind) => JSON.parse(readFileSync(join(specDir, `${stem(spec)}-${kind}.json`), 'utf8'));
+const frameCount = (spec) => spec.records.reduce((n, rec) => n + rec.frames, 0);
+const grey = (d, i) => d[i] === d[i + 1] && d[i + 1] === d[i + 2];
+
+test('FP0: the forged archives are the long blade and the fists', () => {
+  assert.deepEqual(specs.map((s) => s.archive), ['WEAPON04.CIF', 'WEAPON10.CIF']);
+});
+
+test('FP1: each spec is its archive\'s table - each record its state\'s, its canvas where the game draws it', () => {
+  for (const spec of specs) {
+    const W = WEAPONS[spec.weapon];
+    assert.ok(W, spec.archive);
+    assert.equal(spec.archive, WEAPON_FILE[W.type]);
+    const anims = getWeaponAnims(W.type);
+    assert.equal(spec.records.length, 7);
+    spec.records.forEach((rec, r) => {
+      const at = `${spec.archive} record ${r}`;
+      const anim = anims[STATE_INDEX[rec.state]];
+      assert.equal(anim.Record, r, `${at} is ${rec.state}'s`);
+      assert.equal(rec.frames, anim.NumFrames, at);
+      assert.ok(rec.part === undefined || W.parts.includes(rec.part), `${at}: part ${rec.part}`);
+      const art = { weaponType: W.type, anims, records: [] };
+      art.records[r] = { width: rec.canvas[0], height: rec.canvas[1], frames: [null] };
+      const q = fpsWeaponQuad({ width: NATIVE_W, height: NATIVE_H }, art, rec.state, 0, { flipHorizontal: false, offsetHeight: 0 });
+      // a centred record of odd width stands on a half pixel: its canvas is laid on the whole pixel left of it
+      assert.deepEqual([Math.floor(q.rect.x), q.rect.y], rec.screen, `${at}: drawn at its screen place`);
+      if ('mirror' in rec) {
+        const src = spec.records[rec.mirror];
+        assert.ok(!('mirror' in src), `${at} mirrors a record that is drawn`);
+        assert.equal(rec.screen[0], NATIVE_W - src.screen[0] - src.canvas[0], `${at}: its source's place, mirrored`);
+        assert.equal(rec.canvas[0], src.canvas[0], at);
+        assert.equal(rec.part, src.part, at);
+      }
+    });
+  }
+});
+
+test('FP2: each folder holds one picture a frame at its canvas, edges hard; grey is metal - all the blade, never a boot', () => {
+  for (const spec of specs) {
+    const want = spec.records.flatMap((rec, r) => Array.from({ length: rec.frames }, (_, f) => frameFile(spec, r, f)));
+    assert.deepEqual(readdirSync(folderOf(spec)).sort(), want.sort());
+    let greys = 0, colours = 0;
+    spec.records.forEach((rec, r) => {
+      for (let f = 0; f < rec.frames; f++) {
+        const p = read(spec, r, f), at = frameFile(spec, r, f);
+        assert.deepEqual([p.width, p.height], rec.canvas, at);
+        let opaque = 0;
+        for (let i = 0; i < p.data.length; i += 4) {
+          assert.ok(p.data[i + 3] === 0 || p.data[i + 3] === 255, `${at}: alpha ${p.data[i + 3]}`);
+          if (!p.data[i + 3]) continue;
+          opaque++;
+          if (grey(p.data, i)) greys++;
+          else colours++;
+          if (WEAPONS[spec.weapon].allMetal) assert.ok(grey(p.data, i), `${at}: texel ${i / 4} is not grey`);
+          if (rec.part === 'boot') assert.ok(!grey(p.data, i), `${at}: texel ${i / 4} of a boot is grey`);
+        }
+        assert.ok(opaque > 100, `${at} draws`);
+      }
+    });
+    if (!WEAPONS[spec.weapon].allMetal) assert.ok(greys > 1000 && colours > 1000, `${spec.archive}: ${greys} grey, ${colours} not`);
+  }
+});
+
+test('FP3: a mirrored record is its source\'s screen flipped, as Daggerfall\'s own is', () => {
+  for (const spec of specs) {
+    spec.records.forEach((rec, r) => {
+      if (!('mirror' in rec)) return;
+      const src = spec.records[rec.mirror];
+      const cut = src.canvas[1] - rec.canvas[1];   // both stand on the screen's foot: the shorter loses rows at its top
+      assert.ok(cut >= 0);
+      for (let f = 0; f < rec.frames; f++) {
+        const a = read(spec, r, f), b = read(spec, rec.mirror, f);
+        for (let y = 0; y < a.height; y++) {
+          for (let x = 0; x < a.width; x++) {
+            const i = (y * a.width + x) * 4, j = ((y + cut) * b.width + (b.width - 1 - x)) * 4;
+            assert.deepEqual([...a.data.subarray(i, i + 4)], [...b.data.subarray(j, j + 4)], `${frameFile(spec, r, f)} at ${x},${y}`);
+          }
+        }
+      }
+    });
+  }
+});
+
+test('FP4: the studio lists the forge\'s first-person frames by their weapon file, and none anywhere else', () => {
+  const { files, problems } = studioListing(root);
+  assert.deepEqual(problems, []);
+  for (const spec of specs) {
+    assert.equal(files.filter((p) => p.startsWith(`${FORGE_FOLDER}/${stem(spec)}/`)).length, frameCount(spec), spec.archive);
+  }
+  assert.deepEqual(forgeCifFile('forge/WEAPON04/WEAPON04.CIF_1-2.png'),
+    { path: 'forge/WEAPON04/WEAPON04.CIF_1-2.png', file: 'WEAPON04.CIF', record: 1, frame: 2, key: 'WEAPON04.CIF_1-2' });
+  assert.equal(forgeCifFile('forge/weapon04.cif_0-0.png').file, 'WEAPON04.CIF', 'read as the game asks it');
+  assert.equal(forgeCifFile('maya/WEAPON04.CIF_0-0.png'), null, 'an artist\'s first-person frame has no door');
+  assert.equal(forgeCifFile('forge/WEAPON04.CIF_0-0_Iron.png'), null, 'the forge names no metal: it is dyed as worn');
+  assert.equal(forgeCifFile('forge/488/488_0-0.png'), null, 'a class sprite is a texture, not a first-person frame');
+});
+
+/** A picture of the test's own: `w` x `h`, every texel `rgba`. */
+const picture = (w, h, rgba) => ({ width: w, height: h, data: Uint8Array.from({ length: w * h * 4 }, (_, i) => rgba[i % 4]) });
+/** A palette of the test's own: the metal band grey steps 10 apart from 220 down, every other index a colour. */
+const palette = {
+  getRed: (i) => (i >= METAL_DYE_BAND && i < METAL_DYE_BAND + 16 ? 220 - 10 * (i - METAL_DYE_BAND) : (i * 37) % 256),
+  getGreen: (i) => (i >= METAL_DYE_BAND && i < METAL_DYE_BAND + 16 ? 220 - 10 * (i - METAL_DYE_BAND) : (i * 91) % 256),
+  getBlue: (i) => (i >= METAL_DYE_BAND && i < METAL_DYE_BAND + 16 ? 220 - 10 * (i - METAL_DYE_BAND) : (i * 53) % 256),
+};
+
+test('FP5: the snap - grey into the metal band\'s nearest step, any other colour outside it, clear below half alpha', () => {
+  const g = snapForgeFrame(picture(2, 2, [171, 171, 171, 255]), palette);
+  assert.deepEqual([...g.data], Array(4).fill(METAL_DYE_BAND + 5), '171 is the step at 170');
+  assert.equal(snapForgeFrame(picture(1, 1, [255, 255, 255, 255]), palette).data[0], METAL_DYE_BAND, 'past the band: its end');
+  assert.equal(snapForgeFrame(picture(1, 1, [5, 5, 5, 255]), palette).data[0], METAL_DYE_BAND + 15);
+  const nearly = snapForgeFrame(picture(1, 1, [171, 170, 171, 255]), palette).data[0];
+  assert.ok(nearly && (nearly < METAL_DYE_BAND || nearly >= METAL_DYE_BAND + 16), `not grey is not metal: ${nearly}`);
+  assert.equal(snapForgeFrame(picture(1, 1, [171, 171, 171, 127]), palette).data[0], 0, 'clear');
+  assert.equal(snapForgeFrame(picture(1, 1, [171, 171, 171, 128]), palette).data[0], METAL_DYE_BAND + 5);
+});
+
+test('FP6: the forge\'s frames of a file, asked all at once; one not the classic frame\'s size is no frame', async () => {
+  const shape = { recordCount: 2, getFrameCount: (r) => (r ? 2 : 1), getSize: (r) => (r ? { width: 3, height: 2 } : { width: 2, height: 2 }) };
+  const asked = [];
+  const ask = async (file, r, f) => {
+    asked.push(`${file}:${r}:${f}`);
+    if (r === 0) return picture(2, 2, [120, 120, 120, 255]);
+    return f === 0 ? picture(2, 2, [120, 120, 120, 255]) : null;
+  };
+  const out = await forgeBitmaps('WEAPON04.CIF', shape, palette, ask);
+  assert.deepEqual(asked.sort(), ['WEAPON04.CIF:0:0', 'WEAPON04.CIF:1:0', 'WEAPON04.CIF:1:1']);
+  assert.equal(out[0][0].data[0], METAL_DYE_BAND + 10);
+  assert.equal(out[1][0], null, 'the wrong size');
+  assert.equal(out[1][1], null, 'none');
+  const failing = await forgeBitmaps('WEAPON04.CIF', shape, palette, async () => { throw new Error('gone'); });
+  assert.deepEqual(failing, [[null], [null, null]], 'a failed ask is the classic frame');
+});
+
+test('FP7: the studio serves a forge frame by its weapon file once its listing lands, and only the forge\'s', async () => {
+  _resetStudioArt();
+  try {
+    const bytes = writePng(picture(2, 2, [90, 90, 90, 255]));
+    const files = ['forge/WEAPON04/WEAPON04.CIF_0-0.png', 'maya/WEAPON04.CIF_1-0.png'];
+    const fetch = async (url) => {
+      if (url === studioUrl(STUDIO_INDEX)) return new Response(JSON.stringify({ studio: 1, files }), { status: 200 });
+      if (files.some((p) => url === studioUrl(p))) return new Response(Uint8Array.from(bytes), { status: 200 });
+      return new Response('not here', { status: 404 });
+    };
+    assert.equal(await installStudioArt({ fetch, decode: async (b) => readPng(b) }), 0, 'no texture of the studio\'s: a first-person frame is not one');
+    const pic = await forgeWeaponPicture('WEAPON04.CIF', 0, 0);
+    assert.deepEqual([pic.width, pic.height, ...pic.data.subarray(0, 4)], [2, 2, 90, 90, 90, 255]);
+    assert.equal(await forgeWeaponPicture('weapon04.cif', 0, 0), pic, 'asked once, by the name the game asks');
+    assert.equal(await forgeWeaponPicture('WEAPON04.CIF', 1, 0), null, 'an artist\'s is not the forge\'s');
+    assert.equal(await forgeWeaponPicture('WEAPON04.CIF', 2, 0), null);
+  } finally {
+    _resetStudioArt();
+  }
+  assert.equal(await forgeWeaponPicture('WEAPON04.CIF', 0, 0), null, 'no listing asked: no frame, and no wait');
+});
+
+/** The arm's hand's joints (tools/sprite-forge/fphand.py JOINTS): name -> [low, high] degrees. */
+const HAND_JOINTS = Object.fromEntries(
+  [...readFileSync(join(root, 'tools/sprite-forge/fphand.py'), 'utf8').split('JOINTS = (')[1].split('\n)')[0].matchAll(/\('(\w+)', [\d.]+, \(([-\d.]+), ([-\d.]+)\)/g)]
+    .map((m) => [m[1], [Number(m[2]), Number(m[3])]]),
+);
+
+/** How far a punch's fist may open or close (fphand.py FIST_REACH): name -> [low, high] degrees. */
+const FIST_REACH = Object.fromEntries(
+  [...readFileSync(join(root, 'tools/sprite-forge/fphand.py'), 'utf8').split('FIST_REACH = {')[1].split('}')[0].matchAll(/'(\w+)': \(([-\d.]+), ([-\d.]+)\)/g)]
+    .map((m) => [m[1], [Number(m[2]), Number(m[3])]]),
+);
+
+test('FP8: the poses - one a fitted frame, the hand off the screen and below its middle, within an arm\'s reach; a kick bends its ankle, a punch its hand to a fist', () => {
+  assert.deepEqual(Object.keys(HAND_JOINTS), ['knuckle', 'fold', 'spread', 'thumb_in', 'thumb_bend', 'wrist', 'tilt']);
+  for (const spec of specs) {
+    const fit = table(spec, 'fit');
+    const want = spec.records.flatMap((rec, r) => ('mirror' in rec ? [] : Array.from({ length: rec.frames }, (_, f) => `${r}:${f}`)));
+    assert.deepEqual(Object.keys(fit).sort(), want.sort(), spec.archive);
+    for (const [key, p] of Object.entries(fit)) {
+      const at = `${spec.archive} ${key}`;
+      const part = spec.records[Number(key.split(':')[0])].part;
+      // a kick's ankle flexes through its swing: a boot's pose may bend its joint, within reason; a punch's hand is the
+      // arm's, its joints held to a fist
+      const joints = part === 'boot' && 'bend' in p ? ['bend'] : part === 'fist' && 'knuckle' in p ? Object.keys(HAND_JOINTS) : [];
+      assert.deepEqual(Object.keys(p).sort(), ['base', 'depth', 'roll', 'tip', ...joints].sort(), at);
+      if ('bend' in p) assert.ok(Math.abs(p.bend) <= 60, `${at}: bend ${p.bend}`);
+      for (const [n, [lo, hi]] of Object.entries(HAND_JOINTS)) if (n in p) assert.ok(p[n] >= lo - 5 && p[n] <= hi + 5, `${at}: ${n} ${p[n]}`);
+      if (part === 'fist' && 'knuckle' in p) {   // a fist, from a tight one to a loose one curled round a tunnel
+        for (const n of ['knuckle', 'fold']) assert.ok(p[n] >= FIST_REACH[n][0] - 5 && p[n] <= FIST_REACH[n][1] + 5, `${at}: a fist's ${n} (${p[n]})`);
+      }
+      const [u, v] = p.base;
+      assert.ok(u <= 0 || u >= NATIVE_W || v >= NATIVE_H, `${at}: the hand at ${u}, ${v} is on the screen`);
+      assert.ok(v >= NATIVE_H / 2, `${at}: the hand over the eye`);
+      assert.ok(p.depth >= 0.12 && p.depth <= 0.9, `${at}: depth ${p.depth}`);
+      for (const n of [...p.base, ...p.tip, p.roll]) assert.ok(Number.isFinite(n), at);
+    }
+  }
+});
+
+test('FP8b: a key, typed by hand, names a fitted frame and is a pose of its kind', () => {
+  for (const spec of specs) {
+    let keys;
+    try { keys = table(spec, 'keys'); } catch { continue; }
+    const fit = table(spec, 'fit');
+    for (const [key, p] of Object.entries(keys)) {
+      const at = `${spec.archive} key ${key}`;
+      assert.ok(key in fit, `${at} names no fitted frame`);
+      assert.deepEqual(Object.keys(p).filter((k) => k !== 'bend' && !(k in HAND_JOINTS)).sort(), ['base', 'depth', 'roll', 'tip'], at);
+      for (const n of [...p.base, ...p.tip, p.depth, p.roll]) assert.ok(Number.isFinite(n), at);
+    }
+  }
+});
+
+test('FP9: the shape, the lamp and the grade - finite, in bounds, each grade curve rising within 0-255; a record lit apart names a record', () => {
+  for (const spec of specs) {
+    const S = table(spec, 'shape');
+    for (const [k, v] of Object.entries(S)) assert.ok(Number.isFinite(v), `${spec.archive} ${k}: ${v}`);
+    assert.ok(S.focal > 100 && S.focal < 1000, `${spec.archive} focal ${S.focal}`);
+    if (spec.weapon === 'longblade') assert.ok(S.blade_w > 0 && S.blade_w < S.blade_len, 'a blade longer than wide');
+    const { records: ownLights = {}, ...L } = table(spec, 'light');
+    for (const light of [L, ...Object.values(ownLights)]) {
+      assert.equal(light.lamp.length, 4);
+      assert.ok(light.lamp.every(Number.isFinite) && light.lamp[3] > 0 && light.world >= 0, spec.archive);
+    }
+    const { records: ownGrades = {}, ...base } = table(spec, 'grade');
+    for (const r of [...Object.keys(ownLights), ...Object.keys(ownGrades)]) {
+      assert.ok(spec.records[Number(r)] && !('mirror' in spec.records[Number(r)]), `${spec.archive}: record ${r} lit apart`);
+    }
+    assert.ok(Object.keys(base).length > 0, spec.archive);
+    for (const [name, g] of [...Object.entries(base), ...Object.values(ownGrades).flatMap((o) => Object.entries(o))]) {
+      // leather's ramp: its brightness share for share, and the reference's colour at each brightness (rising), each
+      // colour within 0-255
+      if (g.ramp) {
+        assert.equal(g.ramp[2].length, g.ramp[3].length, `${spec.archive} ${name}`);
+        for (const rgb of g.ramp[3]) assert.ok(rgb.length === 3 && rgb.every((c) => c >= 0 && c <= 255), `${spec.archive} ${name}`);
+      }
+      const curves = g.rgb ?? (g.ramp ? [g.ramp.slice(0, 2), [g.ramp[2], g.ramp[2]]] : [g.lum]);
+      assert.ok(g.rgb ? curves.length === 3 : !!(g.lum || g.ramp), `${spec.archive} ${name}`);
+      for (const [src, dst] of curves) {
+        assert.equal(src.length, dst.length, `${spec.archive} ${name}`);
+        for (const side of [src, dst]) {
+          side.forEach((n, i) => {
+            assert.ok(n >= 0 && n <= 255, `${spec.archive} ${name}: ${n}`);
+            if (i) assert.ok(n >= side[i - 1], `${spec.archive} ${name}: falls at ${i}`);
+          });
+        }
+      }
+    }
+  }
+});
+
+test('FP10: the reference tool will not write a first-person reference into the repo', () => {
+  let code = 0, said = '';
+  try {
+    execFileSync(process.execPath, [join(root, 'tools/sprite-forge/reference.mjs'), 'WEAPON04.CIF', join(root, 'ref.json')], {
+      env: { ...process.env, ARENA2_PATH: '/nowhere' }, stdio: 'pipe',
+    });
+  } catch (e) { code = e.status; said = String(e.stderr); }
+  assert.equal(code, 2);
+  assert.match(said, /outside the repo/);
+});
+
+const arena2Bytes = async (name) => new Uint8Array(readFileSync(join(ARENA2, name)));
+const artPalette = () => {
+  const pal = new DFPalette();
+  pal.load(new Uint8Array(readFileSync(join(ARENA2, 'ART_PAL.COL'))));
+  return pal;
+};
+
+test('FP11 (ARENA2): each spec\'s canvases and frame counts are its archive\'s own', { skip: !ARENA2 && 'ARENA2_PATH is not set' }, () => {
+  for (const spec of specs) {
+    const cif = new CifRciFile();
+    cif.load(new Uint8Array(readFileSync(join(ARENA2, spec.archive))), spec.archive, null);
+    assert.equal(cif.recordCount, spec.records.length, spec.archive);
+    spec.records.forEach((rec, r) => {
+      assert.equal(cif.getFrameCount(r), rec.frames, `${spec.archive} record ${r}`);
+      const { width, height } = cif.getSize(r);
+      assert.deepEqual([width, height], rec.canvas, `${spec.archive} record ${r}`);
+    });
+  }
+});
+
+test('FP12 (ARENA2): each forged weapon wears the forge\'s frames, dyed as the classic ones are; a mod\'s frame answers first', { skip: !ARENA2 && 'ARENA2_PATH is not set' }, async () => {
+  const pal = artPalette();
+  for (const spec of specs) {
+    const type = WEAPONS[spec.weapon].type;
+    const uploads = new Map();
+    const renderer = { uploadTexture: (kind, key, c32) => { uploads.set(key, c32); return key; } };
+    const forgeImage = async (file, r, f) => (file === spec.archive ? read(spec, r, f) : null);
+    const [w, h] = spec.records[1].canvas;
+    const modded = picture(w, h, [1, 2, 3, 255]);
+    const customImage = async (name) => (name === `${spec.archive}_1-1_Iron` ? { width: w, height: h, colors: modded.data } : null);
+    const art = await loadFpsWeaponArt(arena2Bytes, pal, renderer, type, WEAPON_MATERIALS.Iron, null, { customImage, forgeImage });
+    assert.equal(art.records.length, 7);
+    const want = frameToColor32(snapForgeFrame(read(spec, 1, 2), pal), pal, weaponDyeColor(WEAPON_MATERIALS.Iron));
+    assert.equal(art.records[1].frames[2], `fpw:forge:${spec.archive}:${WEAPON_MATERIALS.Iron}:1:2`);
+    assert.deepEqual(uploads.get(art.records[1].frames[2]).colors, want.colors, `${spec.archive}: the forge's frame, snapped and dyed iron`);
+    assert.equal(art.records[1].frames[1], `fpw:${spec.archive}_1-1_Iron`, 'the mod\'s frame');
+    assert.equal(uploads.get(art.records[1].frames[1]).colors, modded.data, 'the mod\'s pixels, over the forge\'s');
+    const steel = await loadFpsWeaponArt(arena2Bytes, pal, renderer, type, WEAPON_MATERIALS.Steel, null, { customImage: async () => null, forgeImage: async () => null });
+    assert.equal(steel.records[1].frames[2], `fpw:${spec.archive}:${WEAPON_MATERIALS.Steel}:1:2`, 'no forge frame: the classic one');
+  }
+  const blade = specs.find((s) => s.weapon === 'longblade');
+  const ebony = frameToColor32(snapForgeFrame(read(blade, 1, 2), pal), pal, DYE_COLORS.Ebony).colors;
+  const iron = frameToColor32(snapForgeFrame(read(blade, 1, 2), pal), pal, weaponDyeColor(WEAPON_MATERIALS.Iron)).colors;
+  assert.notDeepEqual(ebony, iron, 'another metal, another colour');
+});

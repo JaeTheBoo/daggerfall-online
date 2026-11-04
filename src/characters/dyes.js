@@ -128,9 +128,12 @@ export function changeDyeBitmap(bitmap, dye, target) {
   return { ...bitmap, data };
 }
 
+/** The first of the 16 palette indices ChangeDye recolours on a weapon or armour: its metal. */
+export const METAL_DYE_BAND = 0x70;
+
 /** Verbatim ChangeDye on a single palette index. */
 export function applyDyeToIndex(index, dye, target) {
-  const start = target === DYE_TARGETS.Clothing ? 0x60 : 0x70;
+  const start = target === DYE_TARGETS.Clothing ? 0x60 : METAL_DYE_BAND;
   if (index >= start && index <= start + 0x0f) {
     return getDyeColorTable(dye, target)[index - start];
   }

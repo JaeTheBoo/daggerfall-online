@@ -1,0 +1,318 @@
+"""DFO first-person forge: render a first-person weapon archive from the forge's own weapon, seen by the player's eye.
+
+    python -I tools/sprite-forge/fpforge.py --spec tools/sprite-forge/specs/WEAPON04.json --out <dir> [--records 0,6]
+
+Needs Blender as a Python module (`pip install bpy==5.2.3`, Python 3.13). Each frame is rendered over the whole
+320 x 200 screen and cut to its record's canvas where the game draws that record (the spec's `screen`). A record with
+`mirror` is another record's screen flipped, as Daggerfall's own is. Writes `<archive>_<record>-<frame>.png`; `--work`
+writes the whole screens instead. Metal comes out grey and nothing else does: the game reads grey as the metal the
+dye recolours (src/combat/forgeFrames.js)."""
+import argparse
+import json
+import os
+import sys
+import tempfile
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+import numpy as np  # noqa: E402
+
+import fparm  # noqa: E402
+import fpmodel  # noqa: E402
+import fpstage  # noqa: E402
+
+# a material's class in the reference (reference.mjs): 5 the band the metal dye recolours (a climbing painting's grey
+# cloth), 6 the tan ramp (its leather), 7 the red-brown ramp, else 1
+CLASSES = {'blade': 5, 'linen': 5, 'gauntlet': 6, 'legging': 6, 'boot': 7}
+
+
+def pairs_with(name, ref):
+    """Where a material is read against the reference: a metal on the band's texels, any other material on every drawn
+    texel off the band (its shadows are drawn in darker ramps than its own)."""
+    return ref == 5 if CLASSES.get(name) == 5 else (ref > 0) & (ref != 5)
+
+
+FIT = {}     # '<record>:<frame>' -> the frame's pose (fpstage.pose_matrix's)
+KEYS = {}    # '<record>:<frame>' -> a pose typed by hand that the fit is pulled toward (fpfit.py: a frame's priors)
+# material -> its grade (fpcolour.py): {'lum': [brightness at its shares, the reference's]} for a material drawn grey,
+# {'rgb': [[a channel at its shares, the reference's], ...]} for any other
+GRADE = {}
+RECORD_GRADE = {}   # '<record>' -> a record's own grade, by material (fpcolour.py --records): over the archive's
+
+
+def load(spec_path):
+    """The spec and every table beside it laid on: shape, poses, grade, lights."""
+    spec = json.load(open(spec_path))
+    base = spec_path[:-len('.json')]
+    fpmodel.load_shape(base + '-shape.json', spec['weapon'])
+    FIT.clear()
+    if os.path.exists(base + '-fit.json'):
+        FIT.update(json.load(open(base + '-fit.json')))
+    KEYS.clear()
+    if os.path.exists(base + '-keys.json'):
+        KEYS.update(json.load(open(base + '-keys.json')))
+    GRADE.clear()
+    RECORD_GRADE.clear()
+    if os.path.exists(base + '-grade.json'):
+        table = json.load(open(base + '-grade.json'))
+        RECORD_GRADE.update(table.pop('records', {}))
+        GRADE.update(table)
+    fpstage.load_light(base + '-light.json')
+    return spec
+
+
+def rect(rec):
+    return [*rec['screen'], *rec['canvas']]
+
+
+def part_of(spec, rec):
+    """The part of the weapon a record shows (a punch's fist, a kick's boot): the record's, else the weapon's first."""
+    return rec.get('part') or fpmodel.parts(spec['weapon'])[0]
+
+
+def write_table(path, table):
+    """A table of frames, one line a frame, numbers rounded."""
+    def rnd(v):
+        if isinstance(v, dict):
+            return {k: rnd(x) for k, x in v.items()}
+        if isinstance(v, list):
+            return [rnd(x) for x in v]
+        return round(v, 3) if isinstance(v, float) else v
+    keys = sorted(table, key=lambda k: tuple(int(n) for n in k.split(':')))
+    rows = ',\n'.join(f'  {json.dumps(k)}: {json.dumps(rnd(table[k]))}' for k in keys)
+    with open(path, 'w') as fh:
+        fh.write('{\n' + rows + '\n}\n')
+
+
+class Eye:
+    """The weapon before the eye, in Blender, and the fitter's raster of the same weapon for its material map."""
+
+    def __init__(self, spec, samples=64):
+        import bpy
+        bpy.ops.wm.read_factory_settings(use_empty=True)
+        fpstage.setup(fpmodel.SHAPE, samples)
+        self.weapon = spec['weapon']
+        self.M = fpmodel.palette()
+        self.obs = fpmodel.build(self.weapon, self.M)
+        self.names = list(fpmodel.WEAPONS[self.weapon]['mats'])
+        ids = {n: k + 1 for k, n in enumerate(self.names)}
+        self.ids = {part: fpmodel.triangles(self.weapon, ids, part=part) for part in self.obs}
+        self.rest = {part: v for part, (v, _, _) in self.ids.items()}   # each part's mesh before its joints bend it
+        self.hide = {n: _camera_switch(self.M[n]) for n in self.names}   # a material hidden from the eye (its layer's)
+        bpy.context.scene.cycles.transparent_max_bounces = 64   # a ray through a hidden hand crosses every finger
+        self.tmp = os.path.join(tempfile.mkdtemp(), 'f.png')
+
+    def matrix(self, pose, part):
+        S = fpmodel.SHAPE
+        M, _ = fpstage.pose_matrix(pose, S, fpmodel.length(self.weapon, S, part))
+        return np.diag([1.0, 1.0, S['aspect'], 1.0]) @ M   # the screen's pixel aspect, laid on the scene
+
+    def id_map(self, pose, part, only=None):
+        """Each pixel's material (its index in `names`, from 1; 0 none), by the fitter's raster: of `only` those
+        materials, when given."""
+        v, t, c = self.ids[part]
+        if only is not None:
+            keep = np.isin(c, [self.names.index(n) + 1 for n in only])
+            t, c = t[keep], c[keep]
+        v = fpmodel.posed(self.weapon, part, v, pose)
+        M, _ = fpstage.pose_matrix(pose, fpmodel.SHAPE, fpmodel.length(self.weapon, fpmodel.SHAPE, part))
+        P = v @ M[:3, :3].T + M[:3, 3]
+        tri = fpstage.raster(*fpstage.project(P, fpmodel.SHAPE), t)
+        return np.where(tri >= 0, c[np.maximum(tri, 0)], 0)
+
+    def screen(self, pose, part, raw=False, only=None, record=None):
+        """The whole screen with `part` at `pose`, graded (or `raw`, as rendered): (h, w, 4) uint8. With `only`, only
+        those materials are seen: the rest still shade them and cast their shadows (a garment's layer). A `record` is
+        drawn in its own light and grade, where it has them."""
+        from mathutils import Matrix
+        import stage
+        for n, (hide, back) in self.hide.items():
+            hide.outputs[0].default_value = 0.0 if only is None or n in only else 1.0
+            back.outputs[0].default_value = 0.0 if only is None else 1.0
+        for name, ob in self.obs.items():
+            ob.hide_render = name != part
+        ob = self.obs[part]
+        if fpmodel.joints(self.weapon, part):   # the joints bent as the pose bends them
+            ob.data.vertices.foreach_set('co', fpmodel.posed(self.weapon, part, self.rest[part], pose).ravel())
+            ob.data.update()
+        ob.matrix_world = Matrix(self.matrix(pose, part).tolist())
+        fpstage.set_lights(fpstage.light_for(record))
+        work = stage.render_rgba(self.tmp)
+        grade = dict(GRADE, **RECORD_GRADE.get(str(record), {}))
+        return work if raw else finish(work, self.id_map(pose, part, only), self.names, grade)
+
+
+def _camera_switch(m):
+    """Two switches on material `m`, each 0 off and 1 on: one hides it from the eye while it still shades and shadows
+    the rest, the other hides only its inner faces (a layer's: inside a cuff's open end is the layer under it, not a
+    hole). Each turns the surface clear to camera rays alone. Returns (hide, inner)."""
+    nt = m.node_tree
+    out = next(n for n in nt.nodes if n.type == 'OUTPUT_MATERIAL')
+    surf = out.inputs['Surface'].links[0].from_socket
+    path = nt.nodes.new('ShaderNodeLightPath')
+    switch, inner = nt.nodes.new('ShaderNodeValue'), nt.nodes.new('ShaderNodeValue')
+    switch.outputs[0].default_value = inner.outputs[0].default_value = 0.0
+    back = nt.nodes.new('ShaderNodeMath')
+    back.operation = 'MULTIPLY'
+    nt.links.new(nt.nodes.new('ShaderNodeNewGeometry').outputs['Backfacing'], back.inputs[0])
+    nt.links.new(inner.outputs[0], back.inputs[1])
+    either = nt.nodes.new('ShaderNodeMath')
+    either.operation = 'MAXIMUM'
+    nt.links.new(switch.outputs[0], either.inputs[0])
+    nt.links.new(back.outputs[0], either.inputs[1])
+    both = nt.nodes.new('ShaderNodeMath')
+    both.operation = 'MULTIPLY'
+    nt.links.new(path.outputs['Is Camera Ray'], both.inputs[0])
+    nt.links.new(either.outputs[0], both.inputs[1])
+    mix = nt.nodes.new('ShaderNodeMixShader')
+    nt.links.new(both.outputs[0], mix.inputs['Fac'])
+    nt.links.new(surf, mix.inputs[1])
+    nt.links.new(nt.nodes.new('ShaderNodeBsdfTransparent').outputs[0], mix.inputs[2])
+    nt.links.new(mix.outputs[0], out.inputs['Surface'])
+    return switch, inner
+
+
+
+def finish(work, ids, names, grade=None):
+    """Each material's pixels through its grade. A metal's come out grey, its brightness mapped onto the reference's;
+    every other material's keep their hue and are never quite grey."""
+    out = work.copy()
+    on = work[..., 3] > 0
+    if (on & (ids == 0)).any():   # a pixel the render covers and the raster misses by a hair: its nearest material's
+        from scipy import ndimage as ndi
+        _, (iy, ix) = ndi.distance_transform_edt(ids == 0, return_indices=True)
+        ids = ids[iy, ix]
+    rgb = work[..., :3].astype(np.float64)
+    lum = rgb.mean(axis=2)
+    for k, n in enumerate(names):
+        m = on & (ids == k + 1)
+        if not m.any():
+            continue
+        g = (GRADE if grade is None else grade).get(n)
+        if CLASSES.get(n) == 5:
+            want = np.interp(lum[m], *g['lum']) if g else lum[m]
+            out[m, :3] = np.clip(np.round(want), 0, 255).astype(np.uint8)[:, None]
+            continue
+        if g and 'ramp' in g:   # brightness share for share, then the reference's own colour at that brightness
+            src, dst, at, colours = g['ramp']
+            want = np.interp(lum[m], src, dst)
+            colours = np.asarray(colours, dtype=np.float64)
+            out[m, :3] = np.clip(np.round(np.stack([np.interp(want, at, colours[:, c]) for c in range(3)], axis=1)),
+                                 0, 255).astype(np.uint8)
+        elif g and 'rgb' in g:   # each channel mapped share for share onto the reference's under it
+            for c, (src, dst) in enumerate(g['rgb']):
+                out[m, c] = np.clip(np.round(np.interp(rgb[m][:, c], src, dst)), 0, 255).astype(np.uint8)
+        elif g:
+            want = np.interp(lum[m], *g['lum'])
+            out[m, :3] = np.clip(np.round(rgb[m] * (want / np.maximum(lum[m], 1.0))[:, None]), 0, 255).astype(np.uint8)
+        px = out[m, :3].astype(np.int16)
+        grey = (px[:, 0] == px[:, 1]) & (px[:, 1] == px[:, 2])
+        px[grey, 0] = np.where(px[grey, 0] < 255, px[grey, 0] + 1, 254)   # not metal: never grey
+        out[m, :3] = px.astype(np.uint8)
+    return out
+
+
+def series_poses(rec, pose, joints):
+    """A record's series (the climbing arms'): its fitted `pose` with the hand stepped through the series' keys - each
+    key a place along the run (`at`, 0 to 1) and joint values, a value a key leaves out the fitted pose's - one pose a
+    frame, the arm held where it was fitted."""
+    ser = rec['series']
+    keys = sorted(ser['keys'], key=lambda k: k['at'])
+    n = ser['frames']
+    out = []
+    for k in range(n):
+        u = k / (n - 1) if n > 1 else 0.0
+        j = max(i for i, key in enumerate(keys) if key['at'] <= u + 1e-9) if u >= keys[0]['at'] else 0
+        a, b = keys[j], keys[min(j + 1, len(keys) - 1)]
+        w = 0.0 if b['at'] <= a['at'] else (u - a['at']) / (b['at'] - a['at'])
+        p = dict(pose)
+        for name, *_ in joints:
+            va, vb = a.get(name, pose.get(name, 0.0)), b.get(name, pose.get(name, 0.0))
+            p[name] = float(va + (vb - va) * w)
+        out.append(p)
+    return out
+
+
+def outlined(pic, dark):
+    """A picture's outline drawn dark, as a painted sprite's is: each drawn texel beside the clear ground round it, its
+    colour times `dark`. Where the canvas cuts the arm off is no edge, nor is a hole inside it (the layer under shows
+    there)."""
+    from scipy import ndimage as ndi
+    on = pic[..., 3] > 0
+    lab, _ = ndi.label(~np.pad(on, 1, constant_values=False))
+    out_ = lab == lab[0, 0]   # the clear ground: what reaches the canvas's edge round the arm
+    p = np.pad(out_[1:-1, 1:-1], 1, constant_values=False)
+    edge = on & (p[:-2, 1:-1] | p[2:, 1:-1] | p[1:-1, :-2] | p[1:-1, 2:])
+    out = pic.copy()
+    out[edge, :3] = np.round(out[edge, :3] * dark).astype(np.uint8)
+    return out
+
+
+def series_rect(rec):
+    """A series frame's canvas: the record's grown by the series' pad (left, top, right, bottom)."""
+    x, y, cw, ch = rect(rec)
+    left, top, right, bottom = rec['series']['pad']
+    return [x - left, y - top, cw + left + right, ch + top + bottom]
+
+
+def screens(eye, spec, records=None):
+    """Every frame's whole screen, by record: a mirrored record is its source's flipped."""
+    out = {}
+
+    def of(r):
+        if r in out:
+            return out[r]
+        rec = spec['records'][r]
+        if 'mirror' in rec:
+            out[r] = [s[:, ::-1].copy() for s in of(rec['mirror'])]
+        else:
+            out[r] = [eye.screen(FIT[f'{r}:{f}'], part_of(spec, rec), record=r) for f in range(rec['frames'])]
+        return out[r]
+    for r in range(len(spec['records'])):
+        if records is None or r in records:
+            of(r)
+    return out
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--spec', required=True)
+    ap.add_argument('--out', required=True)
+    ap.add_argument('--records', default='')
+    ap.add_argument('--work', action='store_true', help='write the whole screens')
+    ap.add_argument('--samples', type=int, default=64)
+    args = ap.parse_args(sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:])
+    spec = load(args.spec)
+    eye = Eye(spec, args.samples)
+    only = {int(r) for r in args.records.split(',') if r != ''} or None
+    os.makedirs(args.out, exist_ok=True)
+    import stage
+    n = 0
+    for r, rec in enumerate(spec['records']):   # a series (the climbing arms): its own frames, the arm still
+        if 'series' not in rec or (only and r not in only):
+            continue
+        part = part_of(spec, rec)
+        for k, pose in enumerate(series_poses(rec, FIT[f'{r}:0'], fpmodel.joints(spec['weapon'], part))):
+            for garment in fparm.OUTFIT:   # each garment its own layer: armour swaps one without the rest
+                scr = eye.screen(pose, part, only=(fparm.GARMENTS[garment]['mat'],), record=r)
+                pic = scr if args.work else fpstage.crop(scr, series_rect(rec))
+                if rec['series'].get('outline'):
+                    pic = outlined(pic, rec['series']['outline'])
+                os.makedirs(os.path.join(args.out, garment), exist_ok=True)
+                stage.write_png(os.path.join(args.out, garment, f"{rec['series']['name']}-{k}.png"), pic)
+                n += 1
+    plain = {r for r, rec in enumerate(spec['records']) if 'series' not in rec and (not only or r in only)}
+    for r, frames in sorted(screens(eye, spec, plain).items() if plain else ()):
+        if r not in plain:
+            continue
+        rec = spec['records'][r]
+        for f, scr in enumerate(frames):
+            name = f"{spec['archive']}_{r}-{f}.png"
+            pic = scr if args.work else fpstage.crop(scr, rect(rec))
+            stage.write_png(os.path.join(args.out, name), pic)
+            n += 1
+    print(f'forged {n} frames into {args.out}')
+
+
+if __name__ == '__main__':
+    main()

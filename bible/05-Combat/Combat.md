@@ -24,6 +24,7 @@ every fight.
   at; Items' weight law replaces the port's heft.
 - **First person.** The classic hand is DFU's method with the true art: WEAPON*.CIF frames, the metal's dye and
   FPSWeapon's screen alignment (`src/combat/fpsWeapon.js`), driven by the weapon rig (`src/combat/weapon/weaponRig.js`).
+  The forge's own frames stand in for the long blade's and the fists' (`07-Rendering/First-Person-Forge.md`).
   With Morrowind's data the Morrowind arms stand instead (`src/combat/fpArm.js`); the arm fits each blow's wind-up and
   release to the machine's hit (`blowSchedule`), so a fast swing draws every blow.
 - **Player melee** (`src/combat/playerWeapon.js`): drag-to-swing, the direction buttons, the hit's reach and
