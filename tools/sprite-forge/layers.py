@@ -365,6 +365,11 @@ def render(layer, anim, frame, view, per, tmp, names):
     on = work[..., 3] > 0
     if not on.any():
         return None
+    hole = on & np.isinf(zs)
+    if hole.any() and not layer.extras:   # an edge the render softens past the raster: the depth beside it
+        from scipy import ndimage
+        dist, (iy, ix) = ndimage.distance_transform_edt(np.isinf(zs), return_indices=True)
+        zs = np.where(hole & (dist <= 3), zs[iy, ix], zs)
     zs = np.where(on & np.isinf(zs), DEPTH_BASE, zs)   # a string or an arrow the raster has not: drawn over all
     ys, xs = np.nonzero(on)
     y0, y1, x0, x1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
