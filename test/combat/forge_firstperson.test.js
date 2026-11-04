@@ -212,6 +212,12 @@ const HAND_JOINTS = Object.fromEntries(
     .map((m) => [m[1], [Number(m[2]), Number(m[3])]]),
 );
 
+/** How far a punch's fist may open or close (fphand.py FIST_REACH): name -> [low, high] degrees. */
+const FIST_REACH = Object.fromEntries(
+  [...readFileSync(join(root, 'tools/sprite-forge/fphand.py'), 'utf8').split('FIST_REACH = {')[1].split('}')[0].matchAll(/'(\w+)': \(([-\d.]+), ([-\d.]+)\)/g)]
+    .map((m) => [m[1], [Number(m[2]), Number(m[3])]]),
+);
+
 test('FP8: the poses - one a fitted frame, the hand off the screen and below its middle, within an arm\'s reach; a kick bends its ankle, a punch its hand to a fist', () => {
   assert.deepEqual(Object.keys(HAND_JOINTS), ['knuckle', 'fold', 'spread', 'thumb_in', 'thumb_bend', 'wrist', 'tilt']);
   for (const spec of specs) {
@@ -227,7 +233,9 @@ test('FP8: the poses - one a fitted frame, the hand off the screen and below its
       assert.deepEqual(Object.keys(p).sort(), ['base', 'depth', 'roll', 'tip', ...joints].sort(), at);
       if ('bend' in p) assert.ok(Math.abs(p.bend) <= 60, `${at}: bend ${p.bend}`);
       for (const [n, [lo, hi]] of Object.entries(HAND_JOINTS)) if (n in p) assert.ok(p[n] >= lo - 5 && p[n] <= hi + 5, `${at}: ${n} ${p[n]}`);
-      if (part === 'fist' && 'knuckle' in p) assert.ok(p.knuckle >= 60 && p.fold >= 70, `${at}: a fist (${p.knuckle}, ${p.fold})`);
+      if (part === 'fist' && 'knuckle' in p) {   // a fist, from a tight one to a loose one curled round a tunnel
+        for (const n of ['knuckle', 'fold']) assert.ok(p[n] >= FIST_REACH[n][0] - 5 && p[n] <= FIST_REACH[n][1] + 5, `${at}: a fist's ${n} (${p[n]})`);
+      }
       const [u, v] = p.base;
       assert.ok(u <= 0 || u >= NATIVE_W || v >= NATIVE_H, `${at}: the hand at ${u}, ${v} is on the screen`);
       assert.ok(v >= NATIVE_H / 2, `${at}: the hand over the eye`);
