@@ -9,13 +9,17 @@ off at the screen's foot, below the guard.
 
 The fists (WEAPON10.CIF): the punches are the arm (fparm.py), the right one, its hand closed in a fist, its root the
 elbow. The kicks are a right leg: a slouched leather boot with its cuff turned down, its foot bent at the ankle, over
-laced leggings, its root the knee. The climbing arms (CLIMB) are the left arm, its hand gripping and reaching."""
+laced leggings, its root the knee. The climbing arms (CLIMB) are the left arm, its hand gripping and reaching.
+
+The battleaxe (WEAPON08.CIF, axes.py): a wooden haft from the hand, an iron socket and spike, a broad bit and a notched
+back bit, its root the hand."""
 import json
 import math
 import os
 
 import numpy as np
 
+import axes
 import fparm
 import fphand
 
@@ -329,6 +333,11 @@ WEAPONS = {
                  'girth': lambda S, part: 0.1 * S['arm_r'],
                  'root_r': lambda S, part: 0.052 * S['arm_r'],
                  'joints': {'arm': fphand.JOINTS}},
+    'battleaxe': {'parts': {'axe': axes.battleaxe}, 'mats': ('axehead', 'haft'), 'shape': axes.AXE,
+                  'length': lambda S, part: axes.length(S),
+                  'girth': lambda S, part: 2.2 * S['haft_r'],
+                  'root_r': lambda S, part: S['haft_r'],
+                  'wide_far': True},   # its outline narrows to the hand, the head wide at the far end
 }
 
 
@@ -430,6 +439,10 @@ def palette():
                                             rough=0.9, metal=0.0)),
         'boot': _leather('boot', (0.17, 0.05, 0.025), (0.32, 0.14, 0.06), scale=45.0, rough=0.5, crease=0.2,
                          period=0.03, width=0.2, bump=0.9, ridge_lift=0.16, patches=0.06),
+        # the axe's iron: hammered, its mottle coarser and deeper than a blade's polish
+        'axehead': _diffuse(materials.speckle('axehead', (0.48, 0.48, 0.48), (0.62, 0.62, 0.62), scale=70.0, at=0.42,
+                                              rough=0.9, metal=0.0)),
+        'haft': axes.wood('haft', (0.2, 0.08, 0.025), (0.55, 0.26, 0.08)),
         'legging': _laced('legging', (0.5, 0.4, 0.22), (0.08, 0.055, 0.03)),
         # the arm's linen sleeve: its creases are in its shape (fparm.py), the cloth plain, faintly mottled and woven
         'linen': _linen('linen', (0.56, 0.56, 0.56), (0.66, 0.66, 0.66)),

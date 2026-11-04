@@ -3,8 +3,8 @@
 The first-person forge makes the game's own first-person weapon frames. It renders a weapon of its own in Blender, seen
 by the player's eye, into every record and frame of a Daggerfall first-person archive (`WEAPON*.CIF`), at each
 record's own size. The game wears those frames in place of Daggerfall's, dyed by metal as the classic frames are.
-WEAPON04.CIF and WEAPON10.CIF are forged: the long blade every sword swings, from the tanto to the dai-katana, and the
-bare-handed fighter's punches and kicks. So are the climbing arms, the hands the enhanced climb draws on the wall,
+WEAPON04.CIF, WEAPON08.CIF and WEAPON10.CIF are forged: the long blade every sword swings, from the tanto to the
+dai-katana, the battleaxe, and the bare-handed fighter's punches and kicks. So are the climbing arms, the hands the enhanced climb draws on the wall,
 opening and closing. It is the sprite forge's workflow (`07-Rendering/Sprite-Forge.md`) turned on the first-person
 view.
 
@@ -47,6 +47,12 @@ view.
   rib raised and its edge notched square; mithril a needle with twin fullers; adamantium a ribbed wedge. Ebony curves,
   its back notched; orcish flares, its back hooked; daedric's front edge waves, its back is barbed and veins glow
   inside its bevels. Steel's is the fitted blade.
+- **The battleaxe.** `tools/sprite-forge/axes.py` makes it: a wooden haft from the hand, an iron socket that swells
+  from it, a groove and a ring by its top, and a spike. A broad bearded bit stands on one side, its edge bowed out
+  and hanging below the socket. A smaller bit stands on the other, a notch cut in its top. Each bit is flat, its edge
+  bevelled, each face its own strip. The root is the hand, the far end the spike's point. The head is hammered metal
+  and the haft wood, which is graded as any other material is. Daggerfall drew the strike up from below with the haft
+  running at the eye, so that record has a shorter haft of its own (`WEAPON08-shape.json` `records`).
 - **The metals' frames.** `tools/sprite-forge/fpmetals.py` renders WEAPON04's frames once for each other metal, at the
   same poses, lights and grade, with that metal's blade in hand. A daedric vein's glow is a material of its own, never
   grey, so it keeps its colour.
@@ -102,7 +108,7 @@ view.
 - **The raster.** The fitter lays the weapon's triangles on the screen as Cycles samples it, the nearest surface over
   each pixel's centre. In the long blade's frames the two agree on every pixel.
 - **Seeds.** A frame with no pose is seeded from its outline: its long axis, the narrow end the far end, the wide end
-  the root. An outline that runs off its canvas is also seeded with the root past that edge. Each frame starts from its
+  the root. An axe narrows at both ends, so its root is the end nearer the screen's foot (`wide_far`). An outline that runs off its canvas is also seeded with the root past that edge. Each frame starts from its
   neighbours' poses as well, since a swing is one motion, and from its own turned a quarter, a half and three quarters
   about its axis. Seeds read the outline's largest piece: a stray texel is no weapon.
 - **Continuity and keys.** A swing is one motion, so each frame is pulled toward its neighbours' poses, the roll the
@@ -174,7 +180,7 @@ view.
 
 Blender runs as a Python module: `pip install bpy==5.2.3` (Python 3.13). Fitting needs `scipy` and `cma` beside it.
 
-The long blade's run; the fists' is the same with `WEAPON10`. The climbing arms' is the same with `CLIMB`, its
+The long blade's run; the fists' is the same with `WEAPON10`, the battleaxe's with `WEAPON08`. The climbing arms' is the same with `CLIMB`, its
 reference read from its paintings with no ARENA2 (`node tools/sprite-forge/reference.mjs
 tools/sprite-forge/specs/CLIMB.json /tmp/ref-CLIMB.json`) and its frames written with `--out public/art/climb`.
 
@@ -223,11 +229,12 @@ DFU has no art of its own between the mods' frames and the classic ones.
 ## Code and tests
 
 - `tools/sprite-forge/` - `fpforge.py`, `fpfit.py`, `fprefine.py`, `fpcolour.py`, `fpmodel.py`, `fparm.py`, `fphand.py`,
-  `fpstage.py`, `fpmetals.py` and `blades.py` (each metal's blade), `fparmour.py` (each armour set's gauntlets and
-  boots), and the tables beside `specs/WEAPON04.json`,
+  `fpstage.py`, `fpmetals.py` and `blades.py` (each metal's blade), `axes.py` (the battleaxe), `fparmour.py` (each
+  armour set's gauntlets and boots), and the tables beside `specs/WEAPON04.json`, `specs/WEAPON08.json`,
   `specs/WEAPON10.json` and `specs/CLIMB.json` (keys among them); `reference.mjs` reads a CIF archive, and a spec's
   pictures, too
-- `public/art/studio/forge/WEAPON04/`, `public/art/studio/forge/WEAPON10/` - the frames; `public/art/climb/` - the
+- `public/art/studio/forge/WEAPON04/`, `public/art/studio/forge/WEAPON08/`, `public/art/studio/forge/WEAPON10/` - the
+  frames; `public/art/climb/` - the
   climbing arms'
 - `src/combat/climbForge.js` - the climbing frames' catalogue, a frame by how open a hand is and its box;
   `src/combat/climbHands.js` - each hand's openness and the draw
@@ -247,8 +254,14 @@ DFU has no art of its own between the mods' frames and the classic ones.
 
 ## Open
 
-- WEAPON04.CIF and WEAPON10.CIF are forged. The staff, dagger, mace, flail, warhammer, battleaxe, bow and claws
-  (WEAPON01, 02, 05 to 09 and 11) need weapons and specs of their own.
+- WEAPON04.CIF, WEAPON08.CIF and WEAPON10.CIF are forged. The staff, dagger, mace, flail, warhammer, bow and claws
+  (WEAPON01, 02, 05 to 07, 09 and 11) need weapons and specs of their own.
+- The battleaxe's outlines overlap Daggerfall's by 0.836 a frame, each frame's brightness off by 22 of 255 a texel.
+  The lowest are the strike up's first and last frames (0.705, 0.717) and the idle (0.772). Its light ranks with
+  Daggerfall's at 0.61.
+- The battleaxe has one head for every metal, dyed: it has no metal's own shape yet, as the long blade has.
+- The battleaxe's strike down right (record 5) is fitted, not mirrored. Daggerfall drew it as strike down left
+  flipped, but on a canvas a pixel narrower and three taller, so the mirror's rule does not hold.
 - The outlines overlap Daggerfall's by 0.969 a frame for the long blade and 0.923 for the fists, the fists' idle by
   0.91. Each frame's brightness is off by 19 of 255 a texel where both draw for the blade, 18 for the fists, 15 for the
   idle. The lowest are the blade's strike up (0.87 at its last frame) and the kicks' strike left and strike up (0.87 at

@@ -1,0 +1,31 @@
+{
+ "focal": 309.0688,
+ "aspect": 1.0,
+ "haft_len": 0.62,
+ "haft_r": 0.0168,
+ "sock_len": 0.1532,
+ "sock_r": 0.032,
+ "spike_len": 0.0904,
+ "spike_r": 0.016,
+ "bit_h": 0.1287,
+ "bit_reach": 0.1362,
+ "edge_h": 0.2923,
+ "drop": -0.0005,
+ "arc": 0.6,
+ "neck": 0.9923,
+ "back_reach": 0.1375,
+ "back_h": 0.102,
+ "notch": 0.0,
+ "bit_t": 0.0138,
+ "bevel": 0.25,
+ "records": {
+  "6": {
+   "haft_len": 0.3,
+   "bit_reach": 0.1331,
+   "edge_h": 0.2786,
+   "bit_h": 0.1559,
+   "back_reach": 0.1524,
+   "back_h": 0.0749
+  }
+ }
+}

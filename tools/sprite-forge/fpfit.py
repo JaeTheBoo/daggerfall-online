@@ -44,16 +44,24 @@ EDGE = 3   # texels of outline on a canvas's edge that say Daggerfall's canvas c
 SHAPE_KEYS = {'longblade': ('focal', 'blade_w', 'blade_t', 'narrow', 'tip', 'tip_k', 'curve', 'bevel', 'fuller_w',
                            'fuller_d', 'fuller_len', 'fuller_floor'),
               'fists': ('focal', 'arm_r', 'fist', 'cuff', 'boot_r', 'foot', 'ankle'),
-              'climbarm': ('arm_r', 'hand', 'cuff')}
+              'climbarm': ('arm_r', 'hand', 'cuff'),
+              'battleaxe': ('focal', 'haft_r', 'sock_len', 'sock_r', 'spike_len', 'bit_h', 'bit_reach', 'edge_h', 'drop',
+                            'arc', 'neck', 'back_reach', 'back_h', 'notch', 'bit_t')}
 SHAPE_STEP = {'focal': 20.0, 'blade_w': 0.004, 'blade_t': 0.04, 'narrow': 0.05, 'tip': 0.04, 'tip_k': 0.2,
               'curve': 0.01, 'bevel': 0.04, 'fuller_w': 0.04, 'fuller_d': 0.1, 'fuller_len': 0.05, 'fuller_floor': 0.05,
               'arm_r': 0.05, 'fist': 0.05, 'boot_r': 0.05, 'foot': 0.05, 'ankle': 5.0, 'hand': 0.05, 'cuff': 0.06,
-              'thumb': 0.06}
+              'thumb': 0.06, 'haft_len': 0.04, 'haft_r': 0.002, 'sock_len': 0.015, 'sock_r': 0.003, 'spike_len': 0.01, 'bit_h': 0.01,
+              'bit_reach': 0.015, 'edge_h': 0.025, 'drop': 0.01, 'arc': 0.05, 'neck': 0.2, 'back_reach': 0.012,
+              'back_h': 0.015, 'notch': 0.05, 'bit_t': 0.002}
 BOUNDS = {'focal': (120.0, 900.0), 'blade_w': (0.01, 0.2), 'blade_t': (0.05, 0.8), 'narrow': (0.3, 1.2),
           'tip': (0.05, 0.9), 'tip_k': (0.5, 4.0), 'curve': (-0.15, 0.15), 'bevel': (0.05, 0.6), 'fuller_w': (0.05, 0.7),
           'fuller_d': (0.0, 1.2), 'fuller_len': (0.1, 0.95), 'fuller_floor': (0.3, 0.98),
           'arm_r': (0.5, 1.6), 'fist': (0.6, 1.6), 'hand': (0.6, 1.8), 'cuff': (0.3, 9.0), 'thumb': (0.55, 1.3),
-          'boot_r': (0.6, 1.6), 'foot': (0.6, 1.6), 'ankle': (70.0, 150.0)}
+          'boot_r': (0.6, 1.6), 'foot': (0.6, 1.6), 'ankle': (70.0, 150.0),
+          'haft_len': (0.2, 0.9), 'haft_r': (0.008, 0.035), 'sock_len': (0.06, 0.3), 'sock_r': (0.012, 0.05), 'spike_len': (0.02, 0.2),
+          'bit_h': (0.03, 0.2), 'bit_reach': (0.06, 0.35), 'edge_h': (0.1, 0.5), 'drop': (-0.1, 0.15), 'arc': (0.0, 1.0),
+          'neck': (0.8, 4.0), 'back_reach': (0.03, 0.25), 'back_h': (0.04, 0.35), 'notch': (0.0, 0.6),
+          'bit_t': (0.004, 0.03)}
 
 
 def pose_of(x, joints=()):
@@ -278,7 +286,10 @@ def seed(fr, S, weapon):
     span = max(hi - lo, 1.0)
     near_lo, near_hi = t < lo + 0.12 * span, t > hi - 0.12 * span
     spread = lambda m: np.ptp(n[m]) if m.sum() > 1 else 0.0   # noqa: E731
-    if spread(near_lo) < spread(near_hi):
+    if fpmodel.WEAPONS[weapon].get('wide_far'):   # an axe narrows at both ends: its root is the end nearer the foot
+        low_hi = (mean + axis * hi)[1] > (mean + axis * lo)[1]
+        far, root, sign = (lo, hi, 1.0) if low_hi else (hi, lo, -1.0)
+    elif spread(near_lo) < spread(near_hi):
         far, root, sign = lo, hi, 1.0
     else:
         far, root, sign = hi, lo, -1.0

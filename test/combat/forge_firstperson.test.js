@@ -1,4 +1,5 @@
-// The first-person forge's frames: the long blade (WEAPON04.CIF) and the fists (WEAPON10.CIF), rendered from the forge's
+// The first-person forge's frames: the long blade (WEAPON04.CIF), the battleaxe (WEAPON08.CIF) and the fists
+// (WEAPON10.CIF), rendered from the forge's
 // own weapons seen by the eye, listed by the studio and worn by the first-person weapon in place of the classic frames,
 // dyed by metal.
 //
@@ -42,6 +43,7 @@ const ARENA2 = process.env.ARENA2_PATH;
 /** Each forged weapon: its animation set, the parts its records may show, and whether every texel is metal. */
 const WEAPONS = {
   longblade: { type: WEAPON_TYPES.LongBlade, parts: ['blade'], allMetal: true },
+  battleaxe: { type: WEAPON_TYPES.Battleaxe, parts: ['axe'], allMetal: false },
   fists: { type: WEAPON_TYPES.Melee, parts: ['fist', 'boot'], allMetal: false },
 };
 const specs = readdirSync(specDir).filter((f) => /^WEAPON\d\d\.json$/.test(f)).sort()
@@ -54,8 +56,8 @@ const table = (spec, kind) => JSON.parse(readFileSync(join(specDir, `${stem(spec
 const frameCount = (spec) => spec.records.reduce((n, rec) => n + rec.frames, 0);
 const grey = (d, i) => d[i] === d[i + 1] && d[i + 1] === d[i + 2];
 
-test('FP0: the forged archives are the long blade and the fists', () => {
-  assert.deepEqual(specs.map((s) => s.archive), ['WEAPON04.CIF', 'WEAPON10.CIF']);
+test('FP0: the forged archives are the long blade, the battleaxe and the fists', () => {
+  assert.deepEqual(specs.map((s) => s.archive), ['WEAPON04.CIF', 'WEAPON08.CIF', 'WEAPON10.CIF']);
 });
 
 test('FP1: each spec is its archive\'s table - each record its state\'s, its canvas where the game draws it', () => {
@@ -294,6 +296,10 @@ test('FP9: the shape, the lamp and the grade - finite, in bounds, each grade cur
     }
     assert.ok(S.focal > 100 && S.focal < 1000, `${spec.archive} focal ${S.focal}`);
     if (spec.weapon === 'longblade') assert.ok(S.blade_w > 0 && S.blade_w < S.blade_len, 'a blade longer than wide');
+    if (spec.weapon === 'battleaxe') {   // a haft longer than the head is wide, the broad bit the taller
+      assert.ok(S.haft_len > S.bit_reach + S.back_reach, 'a haft longer than the head is wide');
+      assert.ok(S.back_h < S.edge_h, 'the back bit the shorter');
+    }
     const { records: ownLights = {}, ...L } = table(spec, 'light');
     for (const light of [L, ...Object.values(ownLights)]) {
       assert.equal(light.lamp.length, 4);
