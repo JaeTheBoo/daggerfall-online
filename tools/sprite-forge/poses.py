@@ -538,10 +538,11 @@ def warcry(frame, view, yaw):
     return p, {'axe': held(p, tuple(haft))}
 
 
-# Breathing (Idle_Loop): the weight shifting, the chest rising and falling, the weapon carried low in the right fist
+# Breathing (Idle_Loop): the weight shifting, the chest rising and falling, the weapon carried low in the right fist,
+# its blades edge on to the body so no flat of them turns up into the light
 def breathe(frame, view, yaw):
     p = captured('breathe', frame, yaw)
-    return p, {'axe': held(p, (-0.12, -0.55, -0.82))}
+    return p, {'axe': held(p, (-0.12, -0.55, -0.82), blades=(0.0, -0.83, 0.55))}
 
 
 ANIMS = {'idle': idle, 'walk': walk, 'attack': attack, 'hurt': hurt, 'bow': bow,

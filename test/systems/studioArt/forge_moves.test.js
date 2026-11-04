@@ -1,8 +1,6 @@
 // The sprite forge's own animations of a class archive (tools/sprite-forge/poses.py `OWN`) - a death, the
 // body fallen, a parry, a war cry and a breathing idle - as an archive of their own, 39000 plus the class archive's.
 //
-//   - the table: each spec's own records are poses.py's animations in five views, in the game's order, each canvas
-//     centred on the body's spot
 //   - the number: the forge's own archives are a registered block past TEXTURE.511; a view for each orientation
 //   - the body: a forged foe drawn alive a moment ago falls, once, from the view it was seen in; one laid down later
 //     lies fallen; any other lies as its classic corpse
@@ -50,21 +48,6 @@ const wornFor = (archive, records) => records.map((record) => ({ archive: FORGE_
 const foe = (ago, orientation = 0, now = 10_000) => ({
   mobileArchive: 482, mobileType: 141,
   mobile: { drivenAt: now - ago, orientation, basics: { corpseTexture: { archive: 380, record: 1 } } },
-});
-
-test('FM1: each spec\'s own records are poses.py\'s animations in five views, in the game\'s order, each canvas centred on the body', () => {
-  assert.deepEqual(OWN.map(([a]) => a), Object.keys(FORGE_MOVES), 'the forge\'s order is the game\'s');
-  assert.deepEqual(OWN.map(([a], k) => [a, k * 5]), Object.entries(FORGE_MOVES), 'five records each');
-  for (const spec of specs) {
-    const want = OWN.flatMap(([anim, frames]) => [0, 1, 2, 3, 4].map((view) => ({ anim, view, frames })));
-    assert.deepEqual(spec.own.map(({ anim, view, frames }) => ({ anim, view, frames })), want, `${spec.archive}`);
-    for (const [r, rec] of spec.own.entries()) {
-      const [w, h] = rec.canvas;
-      assert.ok(w % 2 === 1 && rec.place[0] === (w - 1) / 2, `${spec.archive} own ${r}: the body's spot is the middle column`);
-      // the lowest pixel is the last row, so the ground lies on it or, where the soles round up a pixel, just under it
-      assert.ok(rec.place[1] > h / 2 && rec.place[1] <= h + 3, `${spec.archive} own ${r}: the ground at the canvas's foot`);
-    }
-  }
 });
 
 test('FM2: the forge\'s own archives are a registered block past TEXTURE.511; each orientation is drawn from the nearest of five views', () => {

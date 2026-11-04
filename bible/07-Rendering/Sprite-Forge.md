@@ -1,11 +1,12 @@
 # Sprite Forge
 
-The forge makes the game's own class sprites. It renders a 3D fighter of its own in Blender into every record and
-frame of a Daggerfall class sprite archive, at each record's own size. The game wears those frames through the studio
-in place of Daggerfall's. TEXTURE.488 and 487 are forged: the male and female medium fighters that the Monk,
-Barbarian, Warrior and Knight enemies wear. So are TEXTURE.482 and 481, the male and female archers that the Archer
-and Ranger enemies wear, and TEXTURE.399, the City Watch. The first-person forge renders the first-person weapons the
-same way (`07-Rendering/First-Person-Forge.md`).
+The forge makes the game's own class sprites. There are two bodies, male and female, and every animation is rendered
+once on each, bare, in Blender. Each piece of gear and each weapon is rendered alone over the same frames, with each
+pixel's depth. A class archive's look names a body, its gear and its weapon. The game stacks those layers into every
+record and frame of the Daggerfall archive, at each record's own size, in place of Daggerfall's frames. TEXTURE.488
+and 487 are forged: the male and female medium fighters that the Monk, Barbarian, Warrior and Knight enemies wear. So
+are TEXTURE.482 and 481, the male and female archers that the Archer and Ranger enemies wear, and TEXTURE.399, the
+City Watch. The first-person forge renders the first-person weapons (`07-Rendering/First-Person-Forge.md`).
 
 ## How it works
 
@@ -139,9 +140,29 @@ same way (`07-Rendering/First-Person-Forge.md`).
   with the feet on the canvas's last row. It keeps only the place, and prints the overlap (intersection over union)
   as a measure. Pixels cut off past the canvas count as the forge's alone, here and in the fit, so neither can gain
   by pushing a weapon off the canvas.
-- **Wearing.** The frames go to `public/art/studio/forge/<archive>/` as `<archive>_<record>-<frame>.png`. The
-  studio registers them over their archive (`07-Rendering/Studio-Art.md`). As each is decoded it is snapped to the player's ART_PAL.COL
-  with no grain (`src/systems/studioArt/studioArt.js` `isForgeRender`, `src/world/dfLook.js` `dfLook` at grain 0).
+- **Wearing.** The game wears the looks composed from the layers (below). `forge.py` renders a spec's own records
+  into a folder outside the studio, for the fit, the place and the measure. A forge picture is snapped to the
+  player's ART_PAL.COL with no grain as it is composed or decoded (`src/world/dfLook.js` `dfLook` at grain 0).
+
+## Two bodies, gear in layers
+
+Animations are the bodies' own, never a class's (the owner). `tools/sprite-forge/layers.py` renders every animation
+once on the bare male and once on the bare female body (`BODIES`). Each body takes its proportions, poses, colours
+and lights from the archive fitted to it: 488's for the man, 487's for the woman. The sword's attack is fitted on 482
+and 481. Each gear group of each outfit is rendered alone over the same frames: helms, coif, cuirass, mail, bracers,
+boots, pauldrons, belt, loincloth, bodice, tights, plates. So is each weapon: the axe, the sword and the bow. The head's
+paint under a helm is two shells of its own, the face's shadow (`face`) and the woman archer's closed helm (`hood`).
+
+Each layer and animation is two strips in `public/art/studio/forge/layers/<body>/`: the colour, and the depth
+(`<layer>_<anim>_z.png`, 16 bits in red and green, nearer smaller). A strip holds a row a view and a cell a keyed frame,
+every cell the animation's size with the ground under the body on the cell's root pixel. A record's `keys` pick among
+the keyed frames. The fitter's raster gives the depth pixel for pixel as Cycles draws (`fit.py` `rasterize`).
+
+`src/systems/studioArt/forgeLooks.json` holds the cells, the layers each body draws, and each class archive's look:
+its body, gear and weapon, and its records' canvases, places and keys (`layers.py` `LOOKS_OF`). The studio composes a
+look's records from its strips when they are first asked (`src/systems/studioArt/forgeLayers.js`). Each pixel takes
+the nearest of the layers, the cell's root on the record's place, and the bow's frames draw the bow for the weapon.
+Daggerfall draws a class archive whole; this is the owner's departure.
 
 ## The forge's own animations
 
@@ -166,10 +187,10 @@ lowest point: a knee, a hip, a shoulder blade. The weapon let go lies flat on th
 
 The animations are an archive of their own beside the class archive: TEXTURE.39000 plus its number (39482 for 482),
 registered in `src/world/eliteGates/pseudoArchives.js`. No classic record moves. Its records run death, fallen,
-parry, war cry and breathing, five views each (`src/systems/studioArt/forgeMoves.js` `FORGE_MOVES`). The spec's
-`own` table gives each record its canvas and place. `forge.py --frame` sets them: every frame inside, the body's spot
-on the middle column, and the lowest pixel on the last row. The pictures stand by the class records' scale (-70),
-as the forge draws them at those records' pixels a metre.
+parry, war cry and breathing, five views each (`src/systems/studioArt/forgeMoves.js` `FORGE_MOVES`). Each is composed
+from the look's layers on its animation's cell. The cell holds every layer's frames, with the body's spot on its
+middle column and its lowest pixel on its last row. The pictures stand by the class records' scale (-70), as the
+forge draws them at those records' pixels a metre.
 
 The game wears the death as a forged foe's body (`src/scenes/corpseMarker.js` `corpseFlatOf`). A foe drawn alive a
 moment ago (`MobileUnit` `drivenAt`, 1.5 seconds) falls: its death plays once, from the view the player last saw it
@@ -190,14 +211,13 @@ python -I tools/sprite-forge/fit.py --spec tools/sprite-forge/specs/488.json --r
   --restarts 2 --iters 600
 python -I tools/sprite-forge/colour.py --spec tools/sprite-forge/specs/488.json --ref /tmp/forge-ref-488.json
 python -I tools/sprite-forge/forge.py --spec tools/sprite-forge/specs/488.json --register /tmp/forge-ref-488.json --out /tmp/x
-python -I tools/sprite-forge/forge.py --spec tools/sprite-forge/specs/488.json --out public/art/studio/forge/488
-python -I tools/sprite-forge/forge.py --spec tools/sprite-forge/specs/488.json --out /tmp/x --frame --samples 4
-python -I tools/sprite-forge/forge.py --spec tools/sprite-forge/specs/488.json --out public/art/studio/forge/488 --own only
+python -I tools/sprite-forge/forge.py --spec tools/sprite-forge/specs/488.json --out /tmp/forge-488
+python -I tools/sprite-forge/layers.py --body male --out public/art/studio/forge/layers
+python -I tools/sprite-forge/layers.py --body female --out public/art/studio/forge/layers
 ```
 
-A plain run renders the classic records and the forge's own. `--own none` or `--own only` renders one of them;
-`--records` renders those classic records alone. `--frame` writes the own records' canvas and place into the spec.
-The own records render on a wider work frame (`forge.py` `OWN_WORK`, `stage.py` `resize`).
+`layers.py --anims walk,death --layers body,helm` renders those again, in the cells the index already has. The layers
+render on a wider work frame (`layers.py` `WORK`, `stage.py` `resize`), with room for a body fallen its length.
 
 Fitting needs `scipy` and `cma` beside `bpy`. Fit and register again after the body or a key changes. `--records 0,5` limits a
 run; `--work` writes uncropped renders; `--outfit naked` renders the body bare, with its weapons.
@@ -232,7 +252,9 @@ tables and sizes are read as they are.
   `metals.py`, `blades.py`, `anatomy.py`, `body.py`, `rig.py`, `poses.py`, `mocap.py`, `stage.py`, `shapes.py`,
   `materials.py`, `reference.mjs`, and the fitted tables beside each spec (`specs/488.json`, `specs/487.json`,
   `specs/482.json`, `specs/481.json`, `specs/399.json`)
-- `public/art/studio/forge/<archive>/` (488, 487, 482, 481, 399) - the frames
+- `tools/sprite-forge/layers.py` - the bodies' and the gear's layers, and the looks; `public/art/studio/forge/layers/`
+  - the strips; `src/systems/studioArt/forgeLooks.json` - the index and the looks
+- `src/systems/studioArt/forgeLayers.js` - a strip's name, a look's layers, a frame composed, the looks' entries
 - `src/systems/studioArt/studioArt.js` `FORGE_FOLDER`, `isForgeRender`; `src/systems/textureReplacement.js` (an
   entry's `look` and `scale`)
 - `src/systems/studioArt/forgeMoves.js` - the forge's own archives, their records and views; `src/scenes/corpseMarker.js`
@@ -240,6 +262,8 @@ tables and sizes are read as they are.
 - `test/systems/studioArt/forge_sprites.test.js` - each spec's table and dress, one picture a frame at its canvas (its
   own archive's too), the palette snap on the forge's pictures only, grain 0, the reference kept out of the repo, and
   (ARENA2) the canvases against each spec's archive
+- `test/systems/studioArt/forge_layers.test.js` - the looks, the strips, their names, the stack by depth, the looks
+  installed, and a look composed from the real layers
 - `test/systems/studioArt/forge_moves.test.js` - the own table, the archive block and views, which body a foe lies as,
   the fall played once, the class scale through the texture door, the drive's stamp, and (ARENA2) the class records'
   scale
@@ -266,6 +290,11 @@ tables and sizes are read as they are.
   Daggerfall's own frames run to the canvas's top, and the helm in the walk's back view. In 42 of the woman's, most
   are her horns at the canvas's top.
 - The arms are fitted as thick as Daggerfall's outline asks, past the naked body's own girth.
+- The looks play the bodies' animations: every man moves as 488's fit and every woman as 487's, the sword's attack
+  as 482's and 481's. The fits of 482, 481 and 399 and their overlaps below describe the forge's own renders of those
+  archives (`forge.py`), which the game no longer wears.
+- Each layer is lit alone, so one casts no shadow on another (a helm's on the face, an arm's on the cuirass).
+- Gear is the five outfits' pieces, each fitted to one body; a piece on the other body needs its own build.
 - The game plays only the death. The parry, war cry and breathing are rendered, but no foe wears them yet: a live
   foe's billboard would switch to its own archive for them (`batch.archive`), as a parry's zero-damage hit, a foe's
   first sight of the player and its idle call for.

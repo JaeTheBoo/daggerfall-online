@@ -30,32 +30,5 @@
   {"anim": "bow", "view": 2, "frames": 4, "canvas": [91, 133], "place": [61, 128]},
   {"anim": "bow", "view": 3, "frames": 4, "canvas": [81, 129], "place": [44, 125]},
   {"anim": "bow", "view": 4, "frames": 4, "canvas": [64, 128], "place": [24, 126]}
- ],
- "own": [
-  {"anim": "death", "view": 0, "frames": 6, "canvas": [227, 108], "place": [113, 102]},
-  {"anim": "death", "view": 1, "frames": 6, "canvas": [149, 106], "place": [74, 102]},
-  {"anim": "death", "view": 2, "frames": 6, "canvas": [251, 107], "place": [125, 102]},
-  {"anim": "death", "view": 3, "frames": 6, "canvas": [323, 109], "place": [161, 101]},
-  {"anim": "death", "view": 4, "frames": 6, "canvas": [181, 113], "place": [90, 101]},
-  {"anim": "fallen", "view": 0, "frames": 1, "canvas": [221, 36], "place": [110, 34]},
-  {"anim": "fallen", "view": 1, "frames": 1, "canvas": [149, 34], "place": [74, 32]},
-  {"anim": "fallen", "view": 2, "frames": 1, "canvas": [251, 29], "place": [125, 26]},
-  {"anim": "fallen", "view": 3, "frames": 1, "canvas": [317, 26], "place": [158, 20]},
-  {"anim": "fallen", "view": 4, "frames": 1, "canvas": [153, 31], "place": [76, 19]},
-  {"anim": "parry", "view": 0, "frames": 3, "canvas": [93, 106], "place": [46, 103]},
-  {"anim": "parry", "view": 1, "frames": 3, "canvas": [99, 107], "place": [49, 103]},
-  {"anim": "parry", "view": 2, "frames": 3, "canvas": [97, 107], "place": [48, 104]},
-  {"anim": "parry", "view": 3, "frames": 3, "canvas": [99, 106], "place": [49, 105]},
-  {"anim": "parry", "view": 4, "frames": 3, "canvas": [99, 107], "place": [49, 105]},
-  {"anim": "warcry", "view": 0, "frames": 4, "canvas": [111, 137], "place": [55, 134]},
-  {"anim": "warcry", "view": 1, "frames": 4, "canvas": [173, 142], "place": [86, 140]},
-  {"anim": "warcry", "view": 2, "frames": 4, "canvas": [171, 154], "place": [85, 151]},
-  {"anim": "warcry", "view": 3, "frames": 4, "canvas": [75, 158], "place": [37, 156]},
-  {"anim": "warcry", "view": 4, "frames": 4, "canvas": [111, 156], "place": [55, 155]},
-  {"anim": "breathe", "view": 0, "frames": 4, "canvas": [63, 114], "place": [31, 108]},
-  {"anim": "breathe", "view": 1, "frames": 4, "canvas": [105, 112], "place": [52, 108]},
-  {"anim": "breathe", "view": 2, "frames": 4, "canvas": [91, 111], "place": [45, 108]},
-  {"anim": "breathe", "view": 3, "frames": 4, "canvas": [57, 110], "place": [28, 109]},
-  {"anim": "breathe", "view": 4, "frames": 4, "canvas": [61, 110], "place": [30, 109]}
  ]
 }

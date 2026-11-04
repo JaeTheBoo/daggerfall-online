@@ -1,0 +1,123 @@
+// The forge's layers (tools/sprite-forge/layers.py): every animation rendered once on the bare male body and once on
+// the bare female body, and each piece of gear and each weapon alone over the same frames, with each pixel's depth.
+// A look (forgeLooks.json `looks`) names a class archive's body, gear and weapon. Its records are composed from those
+// layers, the nearest surface at each pixel, over the class archive's own records and the forge's own archive beside
+// it (forgeMoves.js), so any outfit plays any animation. Composed once a record is asked, as a picture is decoded.
+import LOOKS from './forgeLooks.json' with { type: 'json' };
+import { dfLook } from '../../world/dfLook.js';
+import { forgeMovesArchive, FORGE_MOVES_SCALE } from './forgeMoves.js';
+
+/** Where the layers lie under the studio: `forge/layers/<body>/<layer>_<anim>.png` and its depth, `..._z.png`. */
+export const LAYER_DIR = 'forge/layers';
+/** How many decoded strips stay at hand: an archive's records draw on a few dozen, and the next archive's on others. */
+const STRIPS_KEPT = 48;
+
+/** A layer strip of the forge's, read off its studio path against the index (`looks`): its body, layer, animation and
+ *  whether it holds the depth, or null. @param {string} path @param {any} [looks] */
+export function forgeLayerFile(path, looks = LOOKS) {
+  const match = /^forge\/layers\/([a-z]+)\/([a-z0-9_]+?)(_z)?\.png$/.exec(String(path ?? ''));
+  const body = match && looks?.bodies?.[match[1]];
+  if (!body) return null;
+  const [, who, name, depth] = match;
+  const anim = Object.keys(body.anims ?? {}).find((a) => name.endsWith(`_${a}`));
+  const layer = anim && name.slice(0, -anim.length - 1);
+  if (!layer || !body.layers?.[layer]?.includes(anim)) return null;
+  return { path, body: who, layer, anim, depth: !!depth, key: `forge-layer:${who}/${layer}_${anim}${depth ?? ''}` };
+}
+
+/** A layer strip's path. */
+export const layerPath = (body, layer, anim, depth = false) => `${LAYER_DIR}/${body}/${layer}_${anim}${depth ? '_z' : ''}.png`;
+
+/** The layers a look stacks in `anim`: the bare body, its gear, and its weapon (the bow in the bow's own frames) -
+ *  those its body draws in that animation. */
+export function layersOf(look, anim, looks = LOOKS) {
+  const drawn = looks.bodies?.[look.body]?.layers ?? {};
+  return ['body', ...look.gear, anim === 'bow' ? 'bow' : look.weapon].filter((n) => drawn[n]?.includes(anim));
+}
+
+/** Every animation a look's records play. */
+const animsOf = (look) => [...new Set([...look.records, ...look.own].map((rec) => rec.anim))];
+
+/**
+ * One frame of a look composed: each layer's cell of the strip (a row a view, a column a keyed frame) laid on the
+ * record's canvas, the cell's root on the record's place, the nearest of the layers' surfaces at each pixel. Snapped
+ * to the player's palette as a forge picture is (dfLook at grain 0). Top-down RGBA, the decoder's shape.
+ * @param {(path: string) => Promise<{width: number, height: number, data: Uint8Array} | null>} strip
+ */
+export async function composeFrame(look, anim, view, key, canvas, place, strip, looks = LOOKS) {
+  const { cell, root } = looks.bodies[look.body].anims[anim];
+  const [cellW, cellH] = cell, [width, height] = canvas;
+  const dx = root[0] - place[0], dy = root[1] - place[1];   // a canvas pixel's place in the cell
+  const out = new Uint8Array(width * height * 4);
+  const best = new Uint32Array(width * height).fill(0xffffffff);
+  for (const layer of layersOf(look, anim, looks)) {
+    const [colour, depth] = await Promise.all([strip(layerPath(look.body, layer, anim)), strip(layerPath(look.body, layer, anim, true))]);
+    if (!colour || !depth) continue;
+    for (let y = 0; y < height; y++) {
+      const cellY = y + dy;
+      if (cellY < 0 || cellY >= cellH) continue;
+      const row = (view * cellH + cellY) * colour.width + key * cellW;
+      for (let x = 0; x < width; x++) {
+        const cellX = x + dx;
+        if (cellX < 0 || cellX >= cellW) continue;
+        const src = (row + cellX) * 4;
+        if (!colour.data[src + 3]) continue;
+        const near = depth.data[src] * 256 + depth.data[src + 1], at = y * width + x;
+        if (near >= best[at]) continue;
+        best[at] = near;
+        out[at * 4] = colour.data[src];
+        out[at * 4 + 1] = colour.data[src + 1];
+        out[at * 4 + 2] = colour.data[src + 2];
+        out[at * 4 + 3] = 255;
+      }
+    }
+  }
+  return /** @type {any} */ (dfLook({ width, height, data: out }, 0, 0));
+}
+
+/**
+ * The texture door's entries for every look the listing holds all the strips of: each of its class archive's
+ * records' frames, and each of its own archive's (39000 plus its number), built - composed - when first asked.
+ * `reader.bytes` reads a studio path, `reader.decode` a PNG.
+ * @param {ReadonlyArray<string>} files the studio's listing
+ * @param {{ bytes: (path: string) => Promise<Uint8Array | null>, decode: (bytes: Uint8Array) => Promise<any> }} reader
+ */
+export function forgeLookEntries(files, reader, looks = LOOKS) {
+  const listed = new Set((files ?? []).filter((file) => forgeLayerFile(file, looks)));
+  const kept = new Map();
+  const strip = (path) => {
+    if (!kept.has(path)) {
+      if (kept.size >= STRIPS_KEPT) kept.delete(kept.keys().next().value);
+      kept.set(path, reader.bytes(path).then((b) => (b ? reader.decode(b) : null)).catch(() => null));
+    }
+    return kept.get(path);
+  };
+  const out = [];
+  for (const [num, look] of Object.entries(looks.looks ?? {})) {
+    const archive = Number(num);
+    const whole = animsOf(look).every((anim) =>
+      layersOf(look, anim, looks).every((layer) => listed.has(layerPath(look.body, layer, anim)) && listed.has(layerPath(look.body, layer, anim, true))));
+    if (!whole) continue;
+    const fileName = `studio:${LAYER_DIR}/${look.body}#${archive}`;
+    look.records.forEach((rec, record) => {
+      for (let frame = 0; frame < rec.frames; frame++) {
+        const key = rec.keys?.[frame] ?? frame;
+        out.push({
+          archive, record, frame, studio: true, fileName,
+          build: () => composeFrame(look, rec.anim, rec.view, key, rec.canvas, rec.place, strip, looks),
+        });
+      }
+    });
+    const own = forgeMovesArchive(archive);
+    look.own.forEach((rec, record) => {
+      const { cell, root } = looks.bodies[look.body].anims[rec.anim];
+      for (let frame = 0; frame < rec.frames; frame++) {
+        out.push({
+          archive: own, record, frame, studio: true, standIn: true, fileName,
+          build: async () => ({ ...(await composeFrame(look, rec.anim, rec.view, frame, cell, root, strip, looks)), scale: FORGE_MOVES_SCALE }),
+        });
+      }
+    });
+  }
+  return out;
+}

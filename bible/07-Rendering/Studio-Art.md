@@ -47,6 +47,9 @@ mod.
 - The forge's folder also carries first-person weapon frames, named by their weapon file (`WEAPON04.CIF_1-2.png`). The
   studio lists them apart from its textures, and the first-person weapon wears them, snapped and dyed
   (`07-Rendering/First-Person-Forge.md`).
+- It carries the forge's layers too, named by body, layer and animation (`forge/layers/male/helm_walk.png` and its
+  depth, `helm_walk_z.png`). The studio composes the class archives' records from them, a look a class archive
+  (`src/systems/studioArt/forgeLayers.js`, `07-Rendering/Sprite-Forge.md`).
 
 ### The painted doors
 

@@ -25,7 +25,7 @@ import { dyeToken, changeDyeBitmap } from '../characters/dyes.js';   // DW3: the
 import { ROTOR, MACHINERY, MACHINERY_MODEL_ID, MACHINERY_CHILDREN, PLANK_GEAR, ROLLER } from '../world/windmillMesh.js';   // WM2b/WM2d/WM4b: the vendored mill and its machinery, uploaded like any other model
 import { skinnedBody } from '../world/windmills.js';   // WM2e: its walls and roof follow the climate
 import { flatFaceOverride } from '../characters/staticNpc.js';   // RR2: FLATS.CFG's dictionary, as a mod rewrites it
-import { hasForgeMove, forgeMovesArchive } from '../systems/studioArt/forgeMoves.js'; import { studioWorn } from '../systems/studioArt/studioArt.js';   // a forged archive's own animations
+import { hasForgeMove, forgeMovesArchive } from '../systems/studioArt/forgeMoves.js'; import { studioPaints } from '../systems/studioArt/studioArt.js';   // a forged archive's own animations
 import { createPlaceHolds } from './placeHolds.js';   // FIELD BUGS 2026-10-04d PLACE-LRU
 
 /** ROAD-H H4: `fetch` defaults to the one data seam every scene uses
@@ -137,7 +137,7 @@ export function createDataPipeline({ renderer, arch, palette, fetch = fetchBytes
         preloadedAt.set(archive, epoch);
         textureFiles.set(archive, t);
         // a forged class archive's own animations warm with it, so the first body to fall falls at once
-        if (hasForgeMove(archive, 'death', studioWorn())) getTexture(forgeMovesArchive(archive)).catch(() => {});
+        if (hasForgeMove(archive, 'death', studioPaints())) getTexture(forgeMovesArchive(archive)).catch(() => {});
         return t;
       })();
       texturePromises.set(archive, asked);
