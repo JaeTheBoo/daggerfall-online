@@ -225,7 +225,17 @@ def finish(work, ids, names, grade=None):
         g = (GRADE if grade is None else grade).get(n)
         if CLASSES.get(n) == 5:
             want = np.interp(lum[m], *g['lum']) if g else lum[m]
-            out[m, :3] = np.clip(np.round(want), 0, 255).astype(np.uint8)[:, None]
+            px = np.repeat(np.clip(np.round(want), 0, 255)[:, None], 3, axis=1)
+            if g and 'shade' in g:   # its shadow off the band, in the archive's own dark colours, never quite grey
+                cut, (src, dst, at, colours) = g['shade']
+                dark = lum[m] < cut
+                b = np.interp(lum[m][dark], src, dst)
+                colours = np.asarray(colours, dtype=np.float64)
+                shade = np.round(np.stack([np.interp(b, at, colours[:, c]) for c in range(3)], axis=1))
+                same = (shade[:, 0] == shade[:, 1]) & (shade[:, 1] == shade[:, 2])
+                shade[same, 0] = np.where(shade[same, 0] < 255, shade[same, 0] + 1, 254)
+                px[dark] = shade
+            out[m, :3] = np.clip(px, 0, 255).astype(np.uint8)
             continue
         if g and 'ramp' in g:   # brightness share for share, then the reference's own colour at that brightness
             src, dst, at, colours = g['ramp']

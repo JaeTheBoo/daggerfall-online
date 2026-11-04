@@ -3,10 +3,10 @@
 The part's space is the bow's: its root the grip's middle, its axis +Z up the upper limb, the string toward -Y (the
 archer), +X to the archer's right. The bow is braced: each limb bends back as an arc until the string, straight between
 the tips, stands `brace` from the grip. Drawn, the limbs bend further so the string keeps its length, the nock pulled
-back `draw` of `draw_len`. The arrow lies from the nock over the bow hand, left of the stave; the right hand's hooked
-fingers hold the string at the nock. Both arms are the one arm every first-person hand wears (fparm.py): the left fist
-round the grip, the right hand drawing. An arm or the arrow taken away (`hand_r`, `arrow` under a half) shrinks to a
-point, so every pose keeps the part's vertices."""
+back `draw` of `draw_len`. The arrow lies from the nock over the bow hand, left of the stave; the right hand pinches
+its nock between thumb and index, its other fingers hooked on the string. Both arms are the one arm every first-person
+hand wears (fparm.py): the left fist round the grip, the right hand drawing. An arm or the arrow taken away
+(`hand_r`, `arrow` under a half) shrinks to a point, so every pose keeps the part's vertices."""
 import math
 
 import numpy as np
@@ -49,23 +49,18 @@ AXIS = 0.8   # metres up the axis a pose aims along: every bow type's, so a shor
 MATS = fparm.mats() + ('wood', 'wrap', 'string', 'shaft', 'fletch', 'head', 'collar')
 WOOD, WRAP, STRING, SHAFT, FLETCH, HEAD, COLLAR = range(len(fparm.mats()), len(MATS))
 # (name, the fit's step, its bounds, the prior's unit, its rest): the draw, the arrow and the drawing hand there or
-# not, the drawing arm's swing from the arrow's line, the bow arm's turn about the grip, each hand's joints
+# not, the drawing hand's turn about the arrow it holds, the bow arm's turn about the grip and its forearm's lean
 JOINTS = (
     ('draw', 0.04, (0.0, 1.0), 0.3, 0.0),
     ('arrow', 0.0, (0.0, 1.0), 1.0, 1.0),
     ('hand_r', 0.0, (0.0, 1.0), 1.0, 1.0),
-    ('r_yaw', 4.0, (-70.0, 70.0), 20.0, 0.0),     # the drawing forearm out to the right (about the stave's axis)
-    ('r_pitch', 4.0, (-70.0, 70.0), 20.0, 0.0),   # and up (about the bow's width)
-    ('r_roll', 6.0, (-90.0, 90.0), 30.0, 0.0),    # turned about itself
-    ('r_knuckle', 6.0, (-20.0, 100.0), 30.0, 15.0),
-    ('r_fold', 6.0, (-10.0, 115.0), 30.0, 85.0),
-    ('r_thumb_in', 6.0, (-45.0, 95.0), 30.0, 40.0),
-    ('r_thumb_bend', 6.0, (-15.0, 85.0), 30.0, 30.0),
+    ('r_roll', 6.0, (-180.0, 180.0), 30.0, 0.0),  # the drawing hand about the arrow, its index above it at 0
+    ('r_hook', 6.0, (0.0, 100.0), 30.0, 60.0),    # its other fingers' knuckles, hooked under the arrow
+    ('r_curl', 6.0, (0.0, 115.0), 30.0, 95.0),    # and their middle joints
     ('l_turn', 4.0, (-90.0, 90.0), 20.0, 0.0),    # the bow arm about the stave
-    ('l_lean', 4.0, (-90.0, 90.0), 20.0, 0.0),    # and up or down from square to it
+    ('l_lean', 4.0, (-40.0, 40.0), 20.0, 0.0),    # its forearm swung up or down at the wrist, the fist on the grip
 )
 REST = {j[0]: j[4] for j in JOINTS}
-FIST = dict(fphand.FIST)   # the bow hand's grip
 RINGS = 24                 # rings along each limb
 SHAFT_R = 0.0055   # the arrow's shaft: as thick as Daggerfall paints it
 
@@ -136,16 +131,28 @@ def _limbs(S, draw):
     z = np.linspace(-g, g, 16)
     along = lambda zz: (np.zeros(len(zz)), np.zeros(len(zz)), zz)   # noqa: E731
     v, q = loft(np.stack(along(z), axis=1), np.tile([1.0, 0.0, 0.0], (16, 1)), np.tile([0.0, 1.0, 0.0], (16, 1)),
-                np.full(16, S['bow_w'] * 0.54), np.full(16, S['bow_t'] * 0.66), n=16, caps=(True, True))
+                np.full(16, wrap_r(S)), np.full(16, wrap_r(S)), n=16, caps=(True, True))   # round, as a grip is
     out.append((v, q, WRAP))
     for end in (-1.0, 1.0):   # a rounded collar binding each end of the wrap, as Daggerfall's dark rings are
         cz = np.linspace(-1.0, 1.0, 9)
-        bulge = np.sqrt(np.clip(1.0 - cz ** 2, 0.0, 1.0))
-        v, q = loft(np.stack(along(end * g + cz * 0.011), axis=1), np.tile([1.0, 0.0, 0.0], (9, 1)),
-                    np.tile([0.0, 1.0, 0.0], (9, 1)), S['bow_w'] * (0.54 + 0.18 * bulge),
-                    S['bow_t'] * (0.66 + 0.22 * bulge), n=16, caps=(True, True))
+        r = wrap_r(S) + (collar_r(S) - wrap_r(S)) * np.sqrt(np.clip(1.0 - cz ** 2, 0.0, 1.0))
+        v, q = loft(np.stack(along(end * g + cz * COLLAR_HALF), axis=1), np.tile([1.0, 0.0, 0.0], (9, 1)),
+                    np.tile([0.0, 1.0, 0.0], (9, 1)), r, r, n=16, caps=(True, True))
         out.append((v, q, COLLAR))
     return _join(out), pts
+
+
+COLLAR_HALF = 0.011   # half a collar's length along the stave
+
+
+def wrap_r(S):
+    """The grip's wrap's radius."""
+    return S['bow_w'] * 0.54
+
+
+def collar_r(S):
+    """A collar's radius at its widest."""
+    return S['bow_w'] * 0.72
 
 
 def _tube(pts, r, n=6):
@@ -209,7 +216,10 @@ def _string(S, pts, draw):
 
 
 _ARMS = {}
-_HOLLOWS = {}   # a hand posed and its tunnel, by its pose's joints
+_PINCH = {}     # a hand's thumb tip and its index's middle bone, as vertices, by its arm
+_NOCKS = {}     # the drawing hand holding the arrow's nock, by the arm and the shaft
+_HOOKS = {}     # the drawing hand with its other fingers bent as a frame has them
+_GRIPS = {}     # the bow fist closed on its grip, by the arm and the wrap
 
 
 def _rest_arm(S, side):
@@ -219,32 +229,28 @@ def _rest_arm(S, side):
     return _ARMS[key]
 
 
-def _normals(v, q):
-    """Each vertex's outward normal, its faces' weighed by their areas."""
-    a, b, c = v[q[:, 0]], v[q[:, 1]], v[q[:, 2]]
-    fn = np.cross(b - a, c - a)
-    n = np.zeros_like(v)
-    for k in range(3):
-        np.add.at(n, q[:, k], fn)
-    return n / (np.linalg.norm(n, axis=1, keepdims=True) + 1e-12)
+def pinch_marks(S, side):
+    """A hand's pinch as its arm's vertices: its thumb's tip, and its index finger's middle bone."""
+    v = _rest_arm(S, side)[0]
+    key = (S['hand'], S['arm_r'], S.get('cuff'), S.get('thumb'), side)
+    if key not in _PINCH:
+        k = S['hand']
+        R = fparm._RIGS[(k, S.get('cuff') or k, len(v))]
+        u = v * fparm.MIRROR if side == 'R' else v   # the rig is the left arm's
+        T, F = R['thumb'], R['f0']
+        far = np.nonzero(T['w'][2] > 0.5)[0]
+        tip = far[np.argmax((u[far] - T['cmc']) @ T['way'])]
+        s = (u - F['mcp']) @ F['way']
+        bone = np.nonzero(F['on'] & (s > (F['pip'] - F['mcp']) @ F['way']) & (s < (F['dip'] - F['mcp']) @ F['way']))[0]
+        _PINCH[key] = (tip, bone)
+    return _PINCH[key]
 
 
-def _hollow(v, n, on):
-    """The middle of a closed hand's tunnel across its width (X): in the slice through the middle fingers, the point
-    in the open air (its nearest surface faces it) farthest from the hand, inside the slice's outline."""
-    from scipy.spatial import Delaunay, cKDTree
-    x0 = np.median(v[on, 0])
-    sl = on & (np.abs(v[:, 0] - x0) < 0.004)
-    pts, nrm = v[sl][:, 1:], n[sl][:, 1:]
-    hull, tree = Delaunay(pts), cKDTree(pts)
-    lo, hi = pts.min(axis=0), pts.max(axis=0)
-    gy, gz = np.meshgrid(np.linspace(lo[0], hi[0], 60), np.linspace(lo[1], hi[1], 60))
-    cand = np.stack([gy.ravel(), gz.ravel()], axis=1)
-    cand = cand[hull.find_simplex(cand) >= 0]
-    r, i = tree.query(cand)
-    air = ((cand - pts[i]) * nrm[i]).sum(axis=1) > 0
-    k = int(np.argmax(np.where(air, r, -1.0)))
-    return np.array([x0, *cand[k]])
+def pinch(v, tip, bone):
+    """Posed vertices' pinch: the thumb's tip, the nearest point of the index's middle bone, and midway between."""
+    a = v[tip]
+    b = v[bone][np.argmin(np.linalg.norm(v[bone] - a, axis=1))]
+    return a, b, (a + b) / 2
 
 
 def _rot(axis, deg):
@@ -256,28 +262,181 @@ def _rot(axis, deg):
                      [z * x * (1 - c) - y * s, z * y * (1 - c) + x * s, c + z * z * (1 - c)]])
 
 
-# the arms' spaces to the bow's: the bow fist's index side up the stave, its forearm toward the target; the drawing
-# hand's thumb side up, its back out to the right, its forearm from behind toward the string
-TO_BOW_L = np.array([[0.0, -1.0, 0.0], [0.0, 0.0, 1.0], [-1.0, 0.0, 0.0]])   # rows: bow X, Y, Z of arm (x, y, z)
-TO_BOW_R = np.array([[0.0, 1.0, 0.0], [0.0, 0.0, 1.0], [1.0, 0.0, 0.0]])
+# the bow fist's grip: where the stave lies, in hand lengths (wrist to knuckles) up the hand from the wrist and out in
+# front of the knuckles, slanted so the index's end is higher, as a bow lies in the hand; there the closing fingers
+# wrap it furthest (270 degrees of its round). Each finger's middle joint closes this much faster than its knuckle, so
+# the fingers wrap the stave rather than stab it with their tips
+GRIP_AT, GRIP_OUT, GRIP_SLANT, GRIP_CURL = 0.955, 0.42, 20.0, 1.3
+GLOVE = 0.0015   # the leather between a closed hand and what it holds
+FINGERS = ('index', 'middle', 'ring', 'little')
 
 
-def _arm_in_bow(S, side, pose, at, turn):
-    """An arm posed (its hand's joints from `pose`) and laid in the bow's space: its hand's hollow on `at`, then turned
-    by `turn` (a rotation in the bow's space about `at`)."""
-    v, q, m = _rest_arm(S, side)
-    k, c = S['hand'], S.get('cuff') or S['hand']
-    key = (side, k, c, S['arm_r'], S.get('thumb'), len(v), tuple(sorted(pose.items())))
-    if key not in _HOLLOWS:   # the hand posed and its tunnel found once a pose of its joints
-        vp = fparm.posed(v, {**fphand.FIST, **pose}, k, side, c)
-        piece = fparm._RIGS[(k, c, len(v))]['piece']
-        fingers = np.isin(piece, [fphand.PIECES.index(f) for f in ('f1', 'f2')])   # the index and middle fingers
-        if len(_HOLLOWS) > 64:
-            _HOLLOWS.clear()
-        _HOLLOWS[key] = (vp, _hollow(vp, _normals(vp, q), fingers | (piece == fphand.PIECES.index('palm'))))
-    vp, h = _HOLLOWS[key]
-    R = TO_BOW_L if side == 'L' else TO_BOW_R
-    return ((vp - h) @ R.T) @ turn.T + at, q, m
+def _grip_pose(K, F, thumb_in, thumb_bend):
+    """A hand's joints with each finger's own knuckle `K` and fold `F`."""
+    p = {'knuckle': 0.0, 'fold': 0.0, 'spread': 0.0, 'wrist': 0.0, 'tilt': 0.0, 'thumb_in': thumb_in,
+         'thumb_bend': thumb_bend}
+    for i, n in enumerate(FINGERS):
+        p[f'{n}_curl'] = F[i]
+        p[f'{n}_knuckle'] = K[i] - fphand.CURL_KNUCKLE * F[i]
+    return p
+
+
+def _off(P, a, d):
+    """Each point's distance from the line through `a` along `d`."""
+    rel = P - a
+    return np.linalg.norm(rel - np.outer(rel @ d, d), axis=1)
+
+
+def _bisect(fits, lo, hi, n, steps=12):
+    """For `n` values at once, the largest between `lo` and `hi` each that `fits` (given them all) still allows."""
+    lo, hi = np.broadcast_to(lo, n).astype(float).copy(), np.broadcast_to(hi, n).astype(float).copy()
+    for _ in range(steps):
+        mid = (lo + hi) / 2
+        ok = fits(mid)
+        lo, hi = np.where(ok, mid, lo), np.where(ok, hi, mid)
+    return lo
+
+
+def grip(S):
+    """The bow fist closed on the grip, as a hand takes hold of a stave: the stave laid in front of the knuckles,
+    then each finger closed until it touches it (where its first bone touches, its other joints close on until they
+    do), then the thumb turned in and bent until it does. Nothing of the hand lies in the stave. Gives the hand's
+    joints, the posed hand, and the stave's line in the arm's space (a point, and its way from the index's end to the
+    little finger's)."""
+    v = _rest_arm(S, 'L')[0]
+    k = S['hand']
+    key = (k, S['arm_r'], S.get('cuff'), S.get('thumb'), S['bow_w'])
+    if key in _GRIPS:
+        return _GRIPS[key]
+    c = S.get('cuff') or k
+    R = fparm._RIGS[(k, c, len(v))]
+    piece, thumb = R['piece'], R['thumb']['w']
+    r = wrap_r(S) + GLOVE
+    pose = lambda K, F, ti=0.0, tb=0.0: fparm.posed(v, _grip_pose(K, F, ti, tb), k, 'L', c)   # noqa: E731
+    t = math.radians(GRIP_SLANT)
+    d = np.array([math.cos(t), 0.0, -math.sin(t)])
+    a = np.array([0.0, -GRIP_OUT * fphand.KNUCKLES * k, fphand.WRIST + GRIP_AT * fphand.KNUCKLES * k])
+    links = []
+    for i in range(4):
+        F = R[f'f{i}']
+        links.append([F['on'] & (F['w'][1] < 0.5), F['on'] & (F['w'][1] >= 0.5) & (F['w'][2] < 0.5),
+                      F['on'] & (F['w'][2] >= 0.5)])
+    clear = lambda vp, on: _off(vp[on], a, d).min() >= r if on.any() else True   # noqa: E731
+    KMAX, FMAX = 100.0, 115.0
+    fold = lambda s: np.minimum(KMAX * s * GRIP_CURL, FMAX)   # noqa: E731
+    s = _bisect(lambda s: (lambda vp: np.array([all(clear(vp, L) for L in links[i]) for i in range(4)]))(
+        pose(KMAX * s, fold(s))), 0.0, 1.0, 4)
+    K, F = KMAX * s, fold(s)
+    past = pose(KMAX * np.minimum(s + 1 / 4096, 1.0), fold(np.minimum(s + 1 / 4096, 1.0)))
+    first = np.array([not clear(past, links[i][0]) for i in range(4)])   # its first bone touched first
+    F = np.where(first, _bisect(lambda f: (lambda vp: np.array([all(clear(vp, L) for L in links[i][1:]) for i in
+                                                                 range(4)]))(pose(K, np.where(first, f, F))),
+                                F, FMAX, 4), F)
+    tip = [(thumb[0] > 0.5) & (thumb[1] < 0.5), (thumb[1] >= 0.5) & (thumb[2] < 0.5), thumb[2] >= 0.5]
+    held = lambda vp: all(clear(vp, L) for L in tip)   # noqa: E731
+    ti = _bisect(lambda x: np.array([held(pose(K, F, x[0]))]), -45.0, 95.0, 1)[0]
+    tb = _bisect(lambda x: np.array([held(pose(K, F, ti, x[0]))]), 0.0, 85.0, 1)[0]
+    joints = _grip_pose(K, F, ti, tb)
+    _GRIPS[key] = (joints, fparm.posed(v, joints, k, 'L', c), a, d)
+    return _GRIPS[key]
+
+
+def _grip_frame(a, d):
+    """The bow's axes in the arm's space for a grip on the line through `a` along `d`: its X out of the palm toward
+    the stave, its Z up the stave toward the index's end (rows: bow X, Y, Z)."""
+    z = -d
+    x = np.array([0.0, -1.0, 0.0])
+    x = x - z * (x @ z)
+    x /= np.linalg.norm(x)
+    return np.stack([x, np.cross(z, x), z])
+
+
+def bow_back(S, p):
+    """The way the back of the bow fist faces, in the bow's space."""
+    _, _, a, d = grip(S)
+    return _rot([0, 0, 1], p['l_turn']) @ _grip_frame(a, d) @ np.array([0.0, 1.0, 0.0])
+
+
+def bow_arm(S, p):
+    """The bow arm at pose `p`: its fist closed on the grip (`grip`), the stave's line on the bow's axis at `fist_z`,
+    turned `l_turn` about the stave, its forearm swung `l_lean` at the wrist while the hand keeps hold."""
+    v, q, m = _rest_arm(S, 'L')
+    _, vp, a, d = grip(S)
+    to = _grip_frame(a, d)
+    turn = _rot([0, 0, 1], p['l_turn'])
+    at = np.array([0.0, 0.0, S['fist_z']])
+    vb = (vp - a) @ to.T @ turn.T + at
+    wrist = turn @ (to @ (np.array([0.0, 0.0, fphand.WRIST]) - a)) + at
+    k = S['hand']
+    w = fparm._RIGS[(k, S.get('cuff') or k, len(v))]['w_wrist']
+    return fphand._turn(vb, wrist, turn @ [1.0, 0.0, 0.0], p['l_lean'], 1.0 - w), q, m
+
+
+# the drawing index's knuckle and fold: curled so the thumb meets its middle joint's side (degrees)
+PINCH_INDEX = (60.0, 90.0)
+
+
+def nock_hold(S):
+    """The drawing hand holding the arrow's nock: its index curled, its thumb turned in and bent until only the shaft
+    lies between its tip and the index's middle joint, the thumb's pad against it. Gives the posed right arm (its other
+    fingers at their rest), the pinch (midway between the thumb's tip and the index), the way from the thumb to the
+    index, the shaft's way along the index's first bone, in the arm's space, and the thumb's turn and bend."""
+    v = _rest_arm(S, 'R')[0]
+    k = S['hand']
+    key = (k, S['arm_r'], S.get('cuff'), S.get('thumb'), S['draw_hand'])
+    if key in _NOCKS:
+        return _NOCKS[key]
+    c = S.get('cuff') or k
+    R = fparm._RIGS[(k, c, len(v))]
+    tip, bone = pinch_marks(S, 'R')
+    want = 2 * SHAFT_R / S['draw_hand'] + GLOVE   # the shaft's thickness, in the hand's own size
+    K = [PINCH_INDEX[0], *[REST['r_hook']] * 3]
+    F = [PINCH_INDEX[1], *[REST['r_curl']] * 3]
+    pose = lambda ti, tb: fparm.posed(v, _grip_pose(K, F, ti, tb), k, 'R', c)   # noqa: E731
+    best = None
+    for ti in np.arange(-20.0, 96.0, 5.0):   # the thumb's turn and bend that leave the shaft's gap
+        for tb in np.arange(0.0, 61.0, 5.0):
+            a, b, _ = pinch(pose(ti, tb), tip, bone)
+            miss = abs(np.linalg.norm(a - b) - want)
+            if best is None or miss < best[0]:
+                best = (miss, ti, tb)
+    _, ti, tb = best
+    vp = pose(ti, tb)
+    a, b, mid = pinch(vp, tip, bone)
+    squeeze = (b - a) / np.linalg.norm(b - a)
+    first = R['f0']['on'] & (R['f0']['w'][1] < 0.5)   # the index's first bone, its knuckle toward its middle joint
+    pts = vp[first]
+    s = (pts - pts.mean(0)) @ np.linalg.svd(pts - pts.mean(0))[2][0]
+    way = pts[np.argmax(s)] - pts[np.argmin(s)]
+    way = way if way @ (vp[bone].mean(0) - pts.mean(0)) > 0 else -way
+    way -= squeeze * (way @ squeeze)
+    _NOCKS[key] = (vp, mid, squeeze, way / np.linalg.norm(way), (ti, tb))
+    return _NOCKS[key]
+
+
+def drawing_arm(S, p, nock):
+    """The drawing arm at pose `p`: the arrow's nock pinched between its thumb and index (`nock_hold`), the shaft
+    along the index, its other fingers bent `r_hook` and `r_curl`, the hand turned `r_roll` about the arrow, its size
+    `draw_hand` about the nock."""
+    v, q, m = _rest_arm(S, 'R')
+    vp, mid, squeeze, way, thumb = nock_hold(S)
+    hook = (round(float(p['r_hook']), 2), round(float(p['r_curl']), 2))
+    if hook != (REST['r_hook'], REST['r_curl']):   # the other fingers bent as the frame has them; the pinch is the same
+        k = S['hand']
+        key = (k, S.get('cuff'), len(v), hook, thumb)
+        if key not in _HOOKS:
+            if len(_HOOKS) > 64:
+                _HOOKS.clear()
+            _HOOKS[key] = fparm.posed(v, _grip_pose([PINCH_INDEX[0], *[hook[0]] * 3], [PINCH_INDEX[1], *[hook[1]] * 3],
+                                                    *thumb), k, 'R', S.get('cuff') or k)
+        vp = _HOOKS[key]
+    hand = np.stack([np.cross(squeeze, way), squeeze, way])   # rows: its own axes in the arm's space
+    arrow = rest_point(S) - nock
+    z = arrow / np.linalg.norm(arrow)
+    y = np.array([0.0, 0.0, 1.0]) - z * z[2]   # the index above the arrow at no turn
+    y = _rot(z, p['r_roll']) @ (y / np.linalg.norm(y))
+    bow = np.stack([np.cross(y, z), y, z])
+    return nock + ((vp - mid) @ (bow.T @ hand).T) * S['draw_hand'], q, m
 
 
 def scene(S, pose=None):
@@ -289,14 +448,9 @@ def scene(S, pose=None):
     av, aq, am = _arrow(S, draw)
     if p['arrow'] < 0.5:
         av = np.repeat(rest_point(S)[None], len(av), axis=0)
-    turn_l = _rot([0, 0, 1], p['l_turn']) @ _rot([1, 0, 0], p['l_lean'])
-    lv, lq, lm = _arm_in_bow(S, 'L', FIST, np.array([0.0, 0.0, S['fist_z']]), turn_l)
-    right = {'knuckle': p['r_knuckle'], 'fold': p['r_fold'], 'thumb_in': p['r_thumb_in'],
-             'thumb_bend': p['r_thumb_bend'], 'spread': 0.0, 'wrist': 0.0, 'tilt': 0.0}
-    turn_r = _rot([0, 0, 1], -p['r_yaw']) @ _rot([1, 0, 0], p['r_pitch']) @ _rot([0, 1, 0], p['r_roll'])
+    lv, lq, lm = bow_arm(S, p)
     nock = nock_point(S, draw)
-    rv, rq, rm = _arm_in_bow(S, 'R', right, nock, turn_r)
-    rv = nock + (rv - nock) * S['draw_hand']
+    rv, rq, rm = drawing_arm(S, p, nock)
     if p['hand_r'] < 0.5:
         rv = np.repeat(nock[None], len(rv), axis=0)
     return _join([(bv, bq, bm), (sv, sq, STRING), (av, aq, am), (lv, lq, lm), (rv, rq, rm)])
@@ -316,7 +470,7 @@ def posed(v, pose, S):
 
 # what fpfit.py --shape fits, its steps and bounds
 SHAPE_KEYS = ('focal', 'bow_w', 'bow_t', 'brace', 'draw_len', 'arrow_len', 'grip_len', 'fist_z', 'rest_z', 'draw_hand',
-              'hand')
+              'hand', 'cuff')
 SHAPE_STEP = {'bow_len': 0.04, 'bow_w': 0.003, 'bow_t': 0.003, 'brace': 0.01, 'draw_len': 0.02, 'recurve': 0.05,
               'grip_len': 0.008, 'arrow_len': 0.02, 'fist_z': 0.006, 'rest_z': 0.006, 'draw_hand': 0.04}
 BOUNDS = {'bow_len': (0.3, 1.2), 'bow_w': (0.012, 0.07), 'bow_t': (0.01, 0.06), 'brace': (0.08, 0.3),
@@ -326,9 +480,57 @@ BOUNDS = {'bow_len': (0.3, 1.2), 'bow_w': (0.012, 0.07), 'bow_t': (0.01, 0.06), 
 CLASSES = {'wrap': 5, 'head': 5, 'collar': 5, 'wood': 1, 'string': 1, 'shaft': 1, 'fletch': 1}
 
 
+def _wrapped():
+    """The grip's wrap: grey leather worked in shallow lumps, darker in the hollows between them, so its highlight
+    breaks into flecks and its shade into patches, as Daggerfall's mottled grip does; graded onto the metal band."""
+    import materials
+    m, b = materials._principled('wrap', (0.55, 0.55, 0.55), rough=0.75)
+    nt = m.node_tree
+    vec = materials._coords(m, (WRAP_LUMPS, WRAP_LUMPS, WRAP_LUMPS))
+    nz = nt.nodes.new('ShaderNodeTexNoise')
+    nz.inputs['Scale'].default_value = 1.0
+    nz.inputs['Detail'].default_value = 1.5
+    nz.inputs['Roughness'].default_value = 0.5
+    nt.links.new(vec, nz.inputs['Vector'])
+    bump = nt.nodes.new('ShaderNodeBump')
+    bump.inputs['Strength'].default_value = 0.7
+    bump.inputs['Distance'].default_value = 0.01
+    nt.links.new(nz.outputs['Fac'], bump.inputs['Height'])
+    nt.links.new(bump.outputs['Normal'], b.inputs['Normal'])
+    ramp = nt.nodes.new('ShaderNodeValToRGB')   # the hollows between the lumps darker
+    ramp.color_ramp.elements[0].position, ramp.color_ramp.elements[0].color = 0.42, (0.16, 0.16, 0.16, 1)
+    ramp.color_ramp.elements[1].position, ramp.color_ramp.elements[1].color = 0.58, (0.7, 0.7, 0.7, 1)
+    nt.links.new(nz.outputs['Fac'], ramp.inputs['Fac'])
+    nt.links.new(ramp.outputs['Color'], b.inputs['Base Color'])
+    return m
+
+
+def _feathered():
+    """The fletching: green feathers streaked across their vanes, their barbs a few pixels apart, as Daggerfall's dark
+    vanes are streaked light."""
+    import materials
+    m, b = materials._principled('fletch', (0.08, 0.3, 0.06), rough=0.9)
+    nt = m.node_tree
+    vec = materials._coords(m, (60.0, 420.0, 60.0))   # fine along the shaft, so each streak runs out across a vane
+    nz = nt.nodes.new('ShaderNodeTexNoise')
+    nz.inputs['Scale'].default_value = 1.0
+    nz.inputs['Detail'].default_value = 2.0
+    nt.links.new(vec, nz.inputs['Vector'])
+    ramp = nt.nodes.new('ShaderNodeValToRGB')
+    ramp.color_ramp.elements[0].position, ramp.color_ramp.elements[0].color = 0.4, (0.025, 0.1, 0.02, 1)
+    ramp.color_ramp.elements[1].position, ramp.color_ramp.elements[1].color = 0.62, (0.14, 0.42, 0.09, 1)
+    nt.links.new(nz.outputs['Fac'], ramp.inputs['Fac'])
+    nt.links.new(ramp.outputs['Color'], b.inputs['Base Color'])
+    return m
+
+
+WRAP_LUMPS = 45.0   # the wrap's lumps a metre: a few pixels each at the grip's depth
+
+
 def palette():
     """The bow's materials, lit as the fitter lights them: the wood grained along its limbs, the grip's wrap, its
-    collars and the arrow's point grey (the metal the dye recolours), the string, the shaft and the fletching plain."""
+    collars and the arrow's point grey (the metal the dye recolours), the fletching streaked, the string and shaft
+    plain."""
     import materials
     from fpmodel import _diffuse
     wood, b = materials._principled('wood', (0.3, 0.14, 0.05), rough=0.6)
@@ -348,12 +550,10 @@ def palette():
     nt.links.new(ramp.outputs['Color'], b.inputs['Base Color'])
     return {
         'wood': _diffuse(wood),
-        # the wrap plain, so its shading is its greys, as Daggerfall's metal is
-        'wrap': _diffuse(materials.speckle('wrap', (0.52, 0.52, 0.52), (0.58, 0.58, 0.58), scale=40.0, at=0.45,
-                                           rough=0.9, metal=0.0)),
+        'wrap': _diffuse(_wrapped()),
         'string': _diffuse(materials.plain('string', (0.55, 0.42, 0.28), rough=0.9)),
         'shaft': _diffuse(materials.plain('shaft', (0.36, 0.17, 0.07), rough=0.8)),
-        'fletch': _diffuse(materials.plain('fletch', (0.08, 0.3, 0.06), rough=0.9)),
+        'fletch': _diffuse(_feathered()),
         'head': _diffuse(materials.plain('head', (0.6, 0.6, 0.6), rough=0.7)),
         'collar': _diffuse(materials.plain('collar', (0.36, 0.36, 0.36), rough=0.7)),
     }

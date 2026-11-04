@@ -287,11 +287,12 @@ def pose(v, R, P):
         if not on.any():
             continue
         x = out[on]
-        own = get(CURLS[i][0])   # the finger's own curl, if the pose gives it one
+        own = get(CURLS[i][0])   # the finger's own curl, if the pose gives it one, and its own knuckle
+        own_k = get(CURLS[i][0].replace('_curl', '_knuckle'))
         flex = np.cross([0.0, 1.0, 0.0], F['way'])   # a finger's bend takes it toward the palm (-Y)
         x = _turn(x, F['dip'], flex, (fold + own) * DIP_SHARE, F['w'][2][on])
         x = _turn(x, F['pip'], flex, fold + own, F['w'][1][on])
-        x = _turn(x, F['mcp'], flex, knuckle + CURL_KNUCKLE * own, F['w'][0][on])
+        x = _turn(x, F['mcp'], flex, knuckle + CURL_KNUCKLE * own + own_k, F['w'][0][on])
         x = _turn(x, F['mcp'], [0.0, 1.0, 0.0], spread * SPREAD_SHARE[i], F['w'][0][on])
         out[on] = x
     T = R['thumb']
