@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import {
   VENDOR_PATH_M,
   vendorCompassXZ,
+  vendorDoorSceneXZ,
   vendorHouseLocal,
   vendorHouseSceneXZ,
   vendorPathShouldShow,
@@ -38,4 +39,9 @@ test('vendor compass prefers the house over the town centre', () => {
   assert.deepEqual(vendorCompassXZ([3, 4], { px: 1, py: 2 }, { x: 1, y: 2 }, centre), [3, 4]);
   assert.deepEqual(vendorCompassXZ(null, { px: 1, py: 2 }, { x: 0, y: 0 }, centre), [9, 9]);
   assert.equal(vendorCompassXZ(null, { px: 1, py: 2 }, { x: 1, y: 2 }, centre), null);
+});
+
+test('vendorDoorSceneXZ is null without doors and does not throw', () => {
+  assert.equal(vendorDoorSceneXZ(7, null, null, null, null, () => ({})), null);
+  assert.equal(vendorDoorSceneXZ(7, { exterior: { buildings: [] } }, {}, [0, 0, 0], [], () => ({})), null);
 });

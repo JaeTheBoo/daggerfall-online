@@ -1,14 +1,9 @@
 // @ts-check
-// ═══════════════════════════════════════════════════════════════════
-// HOME-VENDOR (net/vendorLaw.js) - THE TRADER'S WAYPOINT (Mac: "you should be able to set a waypoint where the trader is
-// you want to buy from"). One waypoint at a time: the trader's house - its town's map id, the building's key there, whose
-// it is and the town's name. Setting it puts its own gold coin on both world maps (ui/vendor/vendorMapMark.js -
-// apart from the map's one yellow mark, which stays the player's), the house is named on the town map (scenes/world.js townHomes), and the compass
-// points at the house once its town is built (else the town while approaching). Near the house a
-// PartyPing sits on the door with a floor route (10..1000 m). Cleared by hand, or on walking into the house.
-//
-// Pure state: no DOM, no network. The host reads it each frame.
-// ═══════════════════════════════════════════════════════════════════
+// The trader's waypoint: one house at a time (map id, building key, owner,
+// town name). Its gold coin sits on both world maps; the town map names the
+// house; the compass aims at the door once the town is built. Near the door a
+// party ping holds a floor route (10..1000 m). Cleared by hand, or on walking
+// into the house. Pure state: no DOM, no network.
 
 /** @type {{ map: number, buildingKey: number, owner: string, town: string }|null} */
 let _wp = null;

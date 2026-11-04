@@ -761,7 +761,7 @@ import { createBountyHost, bountyDungeonPixel } from './bountyHost.js';   // BOU
 import { standBountyDungeonPack } from './bountyDungeonPack.js';   // BOUNTY1: a bounty's pack underground, out of bootWorld (HOST-SPLIT)
 import { huntOnline } from './huntersMark.js';   // HUNTERS-MARK: the hunt's ledger, the bounty host's
 import { createWorldPartyPing } from './partyPingHost.js';   // PARTY-PING: a look's point for the party, and the floor route while one follows
-import { createWorldVendorPath } from './vendorPathHost.js';   // HOME-VENDOR: floor route to the trader waypoint's house (within 1000 m)
+import { createWorldVendorPath } from './vendorPathHost.js';   // floor route to the trader waypoint's door (within 1000 m)
 import { pingSubject, pingCrowd } from '../systems/party/partyPingCaption.js';   // PARTY-PING: the name under a look, a person and another player among them
 import { PING_TRAVEL_M } from '../systems/party/partyPing.js';   // PARTY-PING: how far the travel view's look reaches
 import { createBountyFarms, farmSpotLocal, pickFarm } from './bountyFarms.js';   // BOUNTY-FARM: a farm on a farm bounty's pixel, while it is held
@@ -18219,7 +18219,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
   let bountyHost = null;   // BOUNTY1: made below, beside the party's marks; read late by the maps, the pose and the boards
   let social = null, _partyComposedAt = -Infinity, _partyPose = null;   // PARTY8-B: the last pose composed, for the party HUD's own "where am I"
   let partyPing = null, _partyPingTry = -Infinity;   // PARTY-PING: the look's point, wired below
-  let vendorPath = null;   // HOME-VENDOR: floor route to the trader waypoint, wired beside partyPing
+  let vendorPath = null;   // floor route to the trader waypoint, wired beside partyPing
   const chatSafety = createChatSafetyHost({ log: () => chatLog, links: () => [...(chatLinks?.values?.() ?? []), online].filter(Boolean), social: () => social, minter: () => identityMinter, panel: () => chatPanel, glyphs: () => _staffGlyphs, teleport: (id) => runStaffCommand(chatLog?.active, { cmd: 'tp', player: { id } }), follow: () => staffFollow.follow });   // STAFF-PANEL5-FOLLOW: the Follow row's follow - staffFollow is made later in this same synchronous stretch, before any line can be clicked; STAFF-PANEL2: an Admin's (developer) or a Moderator's chat lines carry no Report; STAFF-PANEL2-CHATMENU: their acts instead, TP by the line's socket through /tp's own door   // SAFE1-SAFE7 (bible/11-Multiplayer/Chat-Safety-Arc.md) - AUDIT SAFE CLIENT-2: the minter a ban lets go of; CLIENT-12: the field a slowed line goes back to
   /** CONCEAL-MATE: a peer in my party - the test player/socialPick.js openPeers is handed, so a concealed mate stays
    *  open to the F key, the Nearby list, a page and a gift. A declaration: the street's pick reads it from above. */
@@ -23732,7 +23732,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
   // re-read a region (MapsFile keeps one in memory)
   // START3: a place past the Bay by its own pixel (systems/quest/place.js siteWorldPixel) - MAPS.BSA names none there
   const questPixel = (find) => find?.worldPixel ?? questPlacePixel(maps, find?.regionName ?? '', find?.locationName ?? '');
-  /** HOME-VENDOR: the trader's house on the compass (vendorPathHost), not the town centre. */
+  /** The trader's door on the compass (vendorPathHost), not the town centre. */
   const vendorCompassMark = () => vendorPath?.compassMark() ?? null;
   /** GUIDE5: the tracker's quest's place on the compass - the centre of its map pixel in THIS scene's frame (the
    *  streaming host's pixelTranslation, the gate's own sum), on the street only (buildings and dungeons steer by
@@ -25804,6 +25804,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     feet: () => player.feetAt?.() ?? player.pos,
     ground: (x, z) => surfaceAt(x, z),
     _townOfMapId, locationIndex, built, maps, state, side: RMB_SIDE,
+    buildingDoors, shiftDoor: shiftedDoor,
     ping: { pinVendor: (o) => partyPing?.pinVendor?.(o) ?? false, clearVendor: () => partyPing?.clearVendor?.() },
   });
   // MENTOR2 (bible/06-Systems/Mentor-Mode.md): mentoring beside the party members drawn in my room, steadied
@@ -30164,7 +30165,7 @@ const _pixelOrder = [];   // NEAR-FIRST: the frame's pixel walk, nearest first -
     meterFor(renderer.gl)?.markCpu('sim');   // PERF-CPU: everything between here and the next mark is the rest of the simulation
     lookGate(gamePaused());   // a window up frees the cursor; closing re-locks
     const fwd = [Math.sin(cam.yaw) * Math.cos(cam.pitch), Math.sin(cam.pitch), Math.cos(cam.yaw) * Math.cos(cam.pitch)];
-    vendorPath?.frame();   // HOME-VENDOR: door ping first so PARTY-PING's retarget lays the route this frame
+    vendorPath?.frame();   // door ping first so the party ping's retarget lays the route this frame
     partyPing?.frame({ eye: (travelView?.active && travelView.eye) || cam.pos, dir: (travelView?.active && travelView.fwd) || fwd });   // PARTY-PING: one look, every mode, before the modal return
     const right = [Math.cos(cam.yaw), 0, -Math.sin(cam.yaw)];   // HANDEDNESS (mat4's law): screen-right = (cos, 0, -sin) under the mirrored projection - Unity's own right
     noteLocalPlayer(walkMode && playerSpawned ? player.pos : cam.pos, fwd);   // TACT2: where I stand and face - a foe behind me sees my back (ai/tactics.js)

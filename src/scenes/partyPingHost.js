@@ -368,12 +368,17 @@ export function createPartyPingHost(deps) {
   };
 
   const clearVendor = (now = deps.now()) => {
-    const m = marks.find((x) => x.sticky === 'vendor');
-    if (m) fadeMark(m, now);
+    const mark = marks.find((x) => x.sticky === 'vendor');
+    if (mark) fadeMark(mark, now);
   };
 
-  /** HOME-VENDOR: a sticky door pin (MMB mark look). `path` follows it for the floor ribbon. */
-  const pinVendor = ({ at, name = '', path = true, arriveM = 10 } = {}) => {
+  /** Sticky door pin (MMB mark look). `path` follows it only when nothing else is followed. */
+  const pinVendor = (/** @type {{ at?: number[], name?: string, path?: boolean, arriveM?: number }} */ {
+    at,
+    name = '',
+    path = true,
+    arriveM = 10,
+  } = {}) => {
     const now = deps.now();
     const place = deps.place();
     if (!place || place.space === 'interior' || !at || !at.every?.(Number.isFinite)) {
@@ -381,9 +386,9 @@ export function createPartyPingHost(deps) {
       return false;
     }
     const wire = deps.toWire([at[0], at[1], at[2]], place.space);
-    let m = marks.find((x) => x.sticky === 'vendor');
-    if (!m) {
-      m = {
+    let mark = marks.find((x) => x.sticky === 'vendor');
+    if (!mark) {
+      mark = {
         id: `vendor${lid++}`,
         at: [at[0], at[1], at[2]],
         wire,
@@ -402,22 +407,23 @@ export function createPartyPingHost(deps) {
         sticky: 'vendor',
         arriveM,
       };
-      marks.push(m);
+      marks.push(mark);
     } else {
-      m.at = [at[0], at[1], at[2]];
-      m.wire = wire;
-      m.k = place.k;
-      m.space = place.space;
-      m.name = String(name || m.name || '');
-      m.arriveM = arriveM;
-      m.hold = true;
-      m.born = Math.min(m.born, now);
-      m.lifeUntil = now + PING_MARK_MS;
-      m.markUntil = now + PING_MARK_MS;
-      m.pathUntil = now + PING_PATH_MS;
+      mark.at = [at[0], at[1], at[2]];
+      mark.wire = wire;
+      mark.k = place.k;
+      mark.space = place.space;
+      mark.name = String(name || mark.name || '');
+      mark.arriveM = arriveM;
+      mark.hold = true;
+      mark.born = Math.min(mark.born, now);
+      mark.lifeUntil = now + PING_MARK_MS;
+      mark.markUntil = now + PING_MARK_MS;
+      mark.pathUntil = now + PING_PATH_MS;
     }
-    if (path) follow = m;
-    else if (follow === m) {
+    // Keep an explicit party follow; only claim the ribbon when free or already on this mark.
+    if (path && (!follow || follow === mark || follow.sticky === 'vendor')) follow = mark;
+    else if (!path && follow === mark) {
       follow = null;
       if (ribbon) present(null, pathColor, now, now, null);
     }
