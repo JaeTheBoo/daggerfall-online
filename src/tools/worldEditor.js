@@ -1,4 +1,4 @@
-// WG2 THE WORLD EDITOR ("Editing"): a designer's tool over a region's bake - the map
+// WG2 THE WORLD EDITOR: a designer's tool over a region's bake - the map
 // from above to edit on (brushes, biome paint, settlements, a district made again, a building removed), the pixel under
 // the last click in 3D through the game's own renderer, named layers, undo and redo, the checks a town and protected
 // property must pass, the road from draft to published, and packages in and out. Every change is data in the
@@ -8,10 +8,10 @@ import { regionSampler, kernelUnits } from '../world/gen2/regionSampler.js';
 const PIXEL_M = TERRAIN_SIZE;   // a world pixel's metres
 import { TEST_REGIONS } from '../world/gen2/testRegions.js';
 import { BIOME_TABLE, SOILS, ROCKS } from '../world/gen2/tables.js';
-import { newDoc, addOp, addLayer, withLayer, editedSampler, docStale, docTowns, nextOrdinal } from '../world/gen2/edit/editLayers.js';
+import { newDoc, addOp, addLayer, withLayer, editedSampler, docStale, madeTowns, nextOrdinal } from '../world/gen2/edit/editLayers.js';
 import { historyOf, commitEdit, undo, redo } from '../world/gen2/edit/editHistory.js';
-import { newHistory, saveDraft, advanceRevision, rollback, docDiff, published } from '../world/gen2/edit/revisions.js';
-import { propertyConflicts } from '../world/gen2/edit/propertyGuard.js';
+import { newHistory, saveDraft, advanceRevision, rollback, rollbackTarget, docDiff, docPrint, published } from '../world/gen2/edit/revisions.js';
+import { propertyConflicts, retiredBy } from '../world/gen2/edit/propertyGuard.js';
 import { exportPackage, importPackage } from '../world/gen2/edit/contentPackage.js';
 import { generateBakedTown, STYLES, SETTLEMENT_KINDS } from '../world/gen2/settle/settlementGen.js';
 import { settlementProblems } from '../world/gen2/settle/settlementValidate.js';
@@ -30,11 +30,17 @@ import { HEIGHTMAP_DIMENSION, MAX_TERRAIN_HEIGHT, TERRAIN_SIZE, STREAMING_TERRAI
 import { perspective, lookAt, identity, mirrorProjectionX } from '../world/mat4.js';
 
 const TOOLS = ['look', 'raise', 'lower', 'smooth', 'flatten', 'biome', 'road', 'river', 'settlement', 'district', 'remove'];
+/** The towns' books as the ledger holds them: what the bake mints every town from. */
+const LEDGER_BOOKS = new Map(Object.entries(TOWN_LEDGER.towns ?? {}).map(([id, row]) => [id, row.book]));
+/** How a town is made and minted, as the bake makes it (wg2Bake.mjs bakeBytes). */
+const TOWN_LAW = Object.freeze({ generate: generateBakedTown, mint: mintIds, mapId: settlementMapId });
+/** The documents whose towns are kept made before the keep is dropped. */
+const TOWNS_KEPT = 16;
 
 /** Boot the editor on a document (the page's own). @param {Document} doc */
 export async function bootWorldEditor(doc) {
   const $ = (id) => /** @type {any} */ (doc.getElementById(id));
-  const st = { bakes: new Map(), region: null, S: null, E: null, hist: null, revs: newHistory(), revsOf: new Map(), protected: null, staged: new Set(), layer: 0, tool: 'look', towns: new Map(), books: new Map(), pick: null, course: [] };
+  const st = { bakes: new Map(), region: null, S: null, bare: null, E: null, hist: null, revs: newHistory(), revsOf: new Map(), protected: null, staged: new Set(), layer: 0, tool: 'look', towns: new Map(), pick: null, course: [] };
   for (const r of TEST_REGIONS) $('region').append(new globalThis.Option(r.id, r.id));
   for (const b of BIOME_TABLE) $('biome').append(new globalThis.Option(b.name, String(b.id)));
   for (const t of SETTLEMENT_KINDS) $('stype').append(new globalThis.Option(t.name, t.key));
@@ -49,10 +55,10 @@ export async function bootWorldEditor(doc) {
       st.bakes.set(id, decodeBake(await gunzipped(new Uint8Array(await res.arrayBuffer()))));
     }
     const d = st.bakes.get(id);
-    st.region = d; st.S = regionSampler(d); st.hist = historyOf(newDoc(id, d.print)); st.layer = 0; st.towns.clear();
-    // a town's ids from its book in the ledger; the settlements' pixels under the region's own fit; this region's revisions
+    // the towns are made on the ground without the shipped towns' pads, as the bake makes them
+    st.region = d; st.S = regionSampler(d); st.bare = regionSampler(d, { bare: true }); st.hist = historyOf(newDoc(id, d.print)); st.layer = 0; st.towns.clear();
+    // the settlements' pixels under the region's own fit; this region's revisions
     setTamrielFit(d.header.fit);
-    st.books = new Map(Object.entries(TOWN_LEDGER.towns ?? {}).map(([tid, row]) => [tid, row.book]));
     st.revs = st.revsOf.get(id) ?? newHistory();
     $('layoutLink').href = `/play/?wg2=${id}&layout`;   // the town layout editor, in the game, over the region in hand
     refresh();
@@ -61,7 +67,6 @@ export async function bootWorldEditor(doc) {
   function change(next) { st.hist = commitEdit(st.hist, next); refresh(); }
   function refresh() {
     st.E = editedSampler(st.S, docNow());
-    st.towns.clear();
     drawLayers(); drawMap(); check();
   }
 
@@ -98,7 +103,7 @@ export async function bootWorldEditor(doc) {
       for (const c of list) { ctx.beginPath(); c.pts.forEach((p, n) => ctx[n ? 'lineTo' : 'moveTo'](...P(p[0], p[1]))); ctx.stroke(); }
     }
     if (st.course.length) { ctx.strokeStyle = '#ffffff'; ctx.setLineDash([4, 3]); ctx.beginPath(); st.course.forEach((p, n) => ctx[n ? 'lineTo' : 'moveTo'](...P(p[0], p[1]))); ctx.stroke(); ctx.setLineDash([]); }
-    for (const t of [...(st.region.header.towns ?? []), ...towns()]) {   // the towns the bake ships, then the document's
+    for (const t of towns()) {
       ctx.strokeStyle = '#e0c080'; ctx.lineWidth = 1;
       for (const r of t.roads) { ctx.beginPath(); r.pts.forEach((p, n) => ctx[n ? 'lineTo' : 'moveTo'](...P(p[0], p[1]))); ctx.stroke(); }
       ctx.fillStyle = '#d06040';
@@ -106,22 +111,20 @@ export async function bootWorldEditor(doc) {
     }
   }
 
-  // ── the settlements a document places, as the bake makes them (editLayers.js docTowns): on its edited ground, each
-  // under its own ordinal's map id, ids from its book, the buildings it removes taken out. The open document's are kept.
-  function towns(doc = docNow(), E = st.E) {
-    const { specs, removed } = docTowns(doc), out = [], keep = doc === docNow();
-    for (const spec of specs) {
-      const key = JSON.stringify([spec, [...removed]]);
-      if (!keep || !st.towns.has(key)) {
-        const t = generateBakedTown(E, spec), mapId = settlementMapId(spec.ordinal), minted = mintIds(t.id, mapId, t.buildings, st.books.get(spec.id));
-        if (keep) st.books.set(spec.id, minted.book);
-        const town = { ...t, mapId, ordinal: spec.ordinal, buildings: minted.buildings.filter((b) => !removed.has(b.id)) };
-        if (!keep) { out.push(town); continue; }
-        st.towns.set(key, town);
-      }
-      out.push(st.towns.get(key));
+  // ── the region's towns as its bake makes them for a document (editLayers.js madeTowns): its prototypes and the
+  // settlements the document places, on the document's ground, each minted from its book in the ledger. No view mints
+  // a book of its own, so the ids, slots and home keys shown are the ones the bake gives. Kept by document.
+  const prototypes = () => TEST_SETTLEMENTS.filter((t) => t.region === st.region.header.id);
+  /** The ground a document's towns are made on: no document is the bake as it ships. @param {any} doc */
+  const townGround = (doc) => (doc ? editedSampler(st.bare, doc) : st.bare);
+  /** @param {any} doc a document, or null for none */
+  function towns(doc = docNow()) {
+    const key = doc ? docPrint(doc) : '';
+    if (!st.towns.has(key)) {
+      if (st.towns.size >= TOWNS_KEPT) st.towns.clear();
+      st.towns.set(key, madeTowns(townGround(doc), prototypes(), doc, LEDGER_BOOKS, TOWN_LAW).map((made) => made.town));
     }
-    return out;
+    return st.towns.get(key);
   }
   /** Every ordinal given: the prototypes', the ledger's and every settlement the document places, shown or not. */
   const ordinalsTaken = () => [...TEST_SETTLEMENTS.map((t) => t.ordinal), ...Object.values(TOWN_LEDGER.towns ?? {}).map((row) => row.ordinal),
@@ -150,10 +153,15 @@ export async function bootWorldEditor(doc) {
     for (const t of towns()) for (const b of t.buildings) { const d = (b.at.x - x) ** 2 + (b.at.y - y) ** 2; if (d < bd) { bd = d; best = { t, b }; } }
     if (!best) return;
     if (st.tool === 'remove') { change(addOp(docNow(), st.layer, { kind: 'building', id: best.b.id, remove: true })); return; }
-    // the district made again: the settlement's op replaced by one that names it, with the next drawing of its plots
-    // (the town's own seed keeps its shape, roads and districts, so the streets kept round it still meet it)
+    // the district made again: the next drawing of its plots (the town's own seed keeps its shape, roads and districts,
+    // so the streets kept round it still meet it)
+    const remade = (spec) => ({ ...spec, variant: (spec.variant ?? 0) + 1, regenerate: [best.b.district], keep: { roads: best.t.roads, buildings: best.t.buildings, features: best.t.features, terrainOps: best.t.terrainOps } });
     const L = docNow().layers.findIndex((l) => l.ops.some((o) => o.kind === 'settlement' && o.spec.id === best.t.id));
-    const ops = docNow().layers[L].ops.map((o) => (o.kind === 'settlement' && o.spec.id === best.t.id ? { ...o, spec: { ...o.spec, variant: (o.spec.variant ?? 0) + 1, regenerate: [best.b.district], keep: { roads: best.t.roads, buildings: best.t.buildings, features: best.t.features, terrainOps: best.t.terrainOps } } } : o));
+    if (L < 0) {   // a prototype: a settlement of its id stands in its place
+      change(addOp(docNow(), st.layer, { kind: 'settlement', spec: remade(prototypes().find((t) => t.id === best.t.id)) }));
+      return;
+    }
+    const ops = docNow().layers[L].ops.map((o) => (o.kind === 'settlement' && o.spec.id === best.t.id ? { ...o, spec: remade(o.spec) } : o));
     change(withLayer(docNow(), L, { ...docNow().layers[L], ops: Object.freeze(ops) }));
   }
 
@@ -203,10 +211,10 @@ export async function bootWorldEditor(doc) {
   // ── the checks and the publishing
   /** A document's checks, written out: answers its problems (an open document's or a revision's own). */
   function check(doc = docNow()) {
-    const E = doc === docNow() ? st.E : editedSampler(st.S, doc);
+    const E = townGround(doc);   // the ground the bake judges its towns on
     const lines = [], stale = docStale(doc, st.region.header.rect, (r) => downstreamOf(st.region.header.fit, r)), problems = [];
     lines.push(`Stale for a re-bake: ${[...stale.keys()].join(', ') || 'nothing'}`);
-    for (const t of towns(doc, E)) {
+    for (const t of towns(doc)) {
       const p = settlementProblems(E, t, { minted: true });
       problems.push(...p.map((w) => `${t.name}: ${w}`));
       lines.push(`${t.name} (${t.type}, ${t.style}): ${t.buildings.length} buildings, ${p.length ? `${p.length} problems\n  ${p.slice(0, 8).join('\n  ')}` : 'sound'}`);
@@ -216,8 +224,12 @@ export async function bootWorldEditor(doc) {
     $('out').textContent = lines.join('\n');
     return problems;
   }
-  /** A document's conflicts with the protected records imported; none imported is itself a conflict, never a pass. */
-  const protectedConflicts = (doc) => (st.protected ? propertyConflicts(doc, st.protected) : [{ why: 'no protected records loaded - import the homes before publishing' }]);
+  /** The conflicts with the protected records imported of the change from `from` (the live publication; none: the bake
+   *  as it ships) to `doc`: what its operations do, and every building that stood and stands no more. None imported is
+   *  itself a conflict, never a pass. @param {any} doc @param {any} [from] */
+  const protectedConflicts = (doc, from = published(st.revs)?.doc ?? null) => (st.protected
+    ? propertyConflicts(from, doc, st.protected, { retired: retiredBy(towns(from), towns(doc)) })
+    : [{ why: 'no protected records loaded - import the homes before publishing' }]);
   const at = () => new Date().toISOString().slice(0, 10);
   const setRevs = (h) => { st.revs = h; st.revsOf.set(st.region.header.id, h); drawRevs(); };
   $('draft').onclick = () => setRevs(saveDraft(st.revs, docNow(), { author: $('who').value, note: $('note').value, at: at() }));
@@ -238,7 +250,10 @@ export async function bootWorldEditor(doc) {
     if (!Array.isArray(records)) { $('out').textContent = 'Refused: the file holds no list of protected records.'; return; }
     st.protected = records; check();
   };
-  $('rollback').onclick = () => { const got = rollback(st.revs, { by: $('who').value, at: at() }); if (got.refused) $('out').textContent = got.refused.join('\n'); else setRevs(got.history); };
+  $('rollback').onclick = () => {
+    const target = rollbackTarget(st.revs), got = rollback(st.revs, { by: $('who').value, at: at(), conflicts: target ? protectedConflicts(target.doc) : [] });
+    if (got.refused) $('out').textContent = got.refused.join('\n'); else setRevs(got.history);
+  };
   function drawRevs() {
     const live = published(st.revs);
     $('revs').textContent = st.revs.revisions.map((r) => `#${r.n} ${r.state}${st.staged.has(r.print) ? ' (staged)' : ''} ${r.print} by ${r.author}: ${r.note}`).join('\n')

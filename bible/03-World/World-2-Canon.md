@@ -219,15 +219,24 @@ gates, wells and stalls, so the arrival's ray meets the ground and never a linte
 An editor document is frozen data: layers of operations (`editLayers.js` `opProblems` names a bad one). A road eases the
 ground to its smoothed level across its width and shoulder; a hand-drawn river cuts a channel under a surface that never
 rises, and a bake with the document stands it as a river whatever it carries. Its ground changes are patches filed by
-16-pixel tile. The editor and the bake read a document's towns through one door (`docTowns`): the settlements its
-visible layers place and the buildings they remove. History is a stack of documents. Packages carry a print and the bake
-they edit.
+16-pixel tile. History is a stack of documents. Packages carry a print and the bake they edit.
+
+The editor and the bake make a region's towns through one door (`madeTowns`, over `regionTowns` and `docTowns`): its
+prototypes and the settlements a document's visible layers place, one of a prototype's id in its place, on the ground
+without the shipped towns' pads, the buildings the document removes taken out. Each is minted from its book in the
+ledger, never from one a view minted, so the ids, slots and home keys the editor shows are the ones the bake gives.
 
 A revision goes draft, review, staging, published (`revisions.js`); each gate is in `advanceRevision`. A revision
 publishes only over the publication it was drafted from, and a publication retires the last; a rollback publishes the
-one published before the live one, in the order they were published. `propertyGuard.js` refuses a change over a
-protected record. The editor checks the revision it advances, not the open document; staging passes only when it is
-recorded against the revision's print; and publishing waits on the protected records, imported from a file.
+one published before the live one, in the order they were published. The editor checks the revision it advances, not
+the open document; staging passes only when it is recorded against the revision's print; and publishing waits on the
+protected records, imported from a file.
+
+`propertyGuard.js` judges the change from the live publication (none: the bake as it ships) to the one it makes, and a
+rollback's the same way. A conflict is ground an operation lays or takes away over a protected point (a layer shown or
+hidden counts), brushes over it laid in another order, a building it names removed or moved, or a building that stood
+and stands no more (`retiredBy`). A building's records are judged by their building, so a town drawn again round one it
+keeps is none. A change never checked does not pass.
 
 ### A town laid out by hand
 

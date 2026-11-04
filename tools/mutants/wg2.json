@@ -183,8 +183,8 @@
   {
     "name": "WG2-staging-skipped",
     "file": "src/world/gen2/edit/revisions.js",
-    "old": "  if (rev.state === 'staging' && !step.staged) why.push('its staging checks have not passed');\n  if (rev.state === 'staging' && (step.conflicts ?? []).length) why.push(...(step.conflicts ?? []).map((c) => `protected: ${c.why}`));",
-    "new": "  if (rev.state === 'staging' && (step.conflicts ?? []).length) why.push(...(step.conflicts ?? []).map((c) => `protected: ${c.why}`));",
+    "old": "  if (rev.state === 'staging' && !step.staged) why.push('its staging checks have not passed');\n  if (rev.state === 'staging') why.push(...guarded(step.conflicts));",
+    "new": "  if (rev.state === 'staging') why.push(...guarded(step.conflicts));",
     "tests": [
       "test/world/gen2/wg2_editor.test.js"
     ]
@@ -192,8 +192,8 @@
   {
     "name": "WG2-home-unguarded",
     "file": "src/world/gen2/edit/propertyGuard.js",
-    "old": "  if (op.x !== undefined && op.r !== undefined) return Math.sqrt((at.x - op.x) * (at.x - op.x) + (at.y - op.y) * (at.y - op.y)) * 819.2 <= op.r + GUARD_PX * 819.2;",
-    "new": "  if (op.x !== undefined && op.r !== undefined) return Math.sqrt((at.x - op.x) * (at.x - op.x) + (at.y - op.y) * (at.y - op.y)) * 819.2 <= 0;",
+    "old": "  if (op.x !== undefined && op.r !== undefined) return Math.sqrt((at.x - op.x) * (at.x - op.x) + (at.y - /** @type {number} */ (op.y)) * (at.y - /** @type {number} */ (op.y))) * 819.2 <= op.r + GUARD_PX * 819.2;",
+    "new": "  if (op.x !== undefined && op.r !== undefined) return Math.sqrt((at.x - op.x) * (at.x - op.x) + (at.y - /** @type {number} */ (op.y)) * (at.y - /** @type {number} */ (op.y))) * 819.2 <= 0;",
     "tests": [
       "test/world/gen2/wg2_editor.test.js"
     ]
@@ -832,6 +832,60 @@
     "new": "",
     "tests": [
       "test/world/gen2/wg2_seam.test.js"
+    ]
+  },
+  {
+    "name": "WG2-guard-unchecked-passes",
+    "file": "src/world/gen2/edit/revisions.js",
+    "old": "(Array.isArray(conflicts) ? conflicts.map((c) => `protected: ${c.why}`) : ['protected: the change was not checked against the protected property'])",
+    "new": "(conflicts ?? []).map((c) => `protected: ${c.why}`)",
+    "tests": [
+      "test/world/gen2/wg2_editor.test.js"
+    ]
+  },
+  {
+    "name": "WG2-rollback-unguarded",
+    "file": "src/world/gen2/edit/revisions.js",
+    "old": "  const why = guarded(who.conflicts);\n  if (why.length) return { refused: why };\n",
+    "new": "",
+    "tests": [
+      "test/world/gen2/wg2_editor.test.js"
+    ]
+  },
+  {
+    "name": "WG2-guard-live-unread",
+    "file": "src/world/gen2/edit/propertyGuard.js",
+    "old": "before = standing(from), after = standing(to);",
+    "new": "before = standing(null), after = standing(to);",
+    "tests": [
+      "test/world/gen2/wg2_editor.test.js"
+    ]
+  },
+  {
+    "name": "WG2-guard-hidden-kept",
+    "file": "src/world/gen2/edit/propertyGuard.js",
+    "old": "(doc?.layers ?? []).filter((layer) => layer.visible).flatMap((layer) => layer.ops)",
+    "new": "(doc?.layers ?? []).flatMap((layer) => layer.ops)",
+    "tests": [
+      "test/world/gen2/wg2_editor.test.js"
+    ]
+  },
+  {
+    "name": "WG2-guard-town-over-named",
+    "file": "src/world/gen2/edit/propertyGuard.js",
+    "old": "(op.kind === 'settlement' && !named)",
+    "new": "op.kind === 'settlement'",
+    "tests": [
+      "test/world/gen2/wg2_editor.test.js"
+    ]
+  },
+  {
+    "name": "WG2-guard-order",
+    "file": "src/world/gen2/edit/propertyGuard.js",
+    "old": "    if (!laid.length && !gone.length && was.some((op, i) => canonicalJson(op) !== canonicalJson(now[i]))) out.push({ record: rec, why: `${who} stands under edits laid in another order` });\n",
+    "new": "",
+    "tests": [
+      "test/world/gen2/wg2_editor.test.js"
     ]
   }
 ]

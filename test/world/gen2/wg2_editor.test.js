@@ -9,8 +9,8 @@ import { decodeBake } from '../../../src/world/gen2/bakeCodec.js';
 import { regionSampler } from '../../../src/world/gen2/regionSampler.js';
 import { newDoc, addOp, addLayer, withLayer, editedSampler, docStale, opProblems } from '../../../src/world/gen2/edit/editLayers.js';
 import { historyOf, commitEdit, undo, redo } from '../../../src/world/gen2/edit/editHistory.js';
-import { newHistory, saveDraft, advanceRevision, published, rollback, docDiff } from '../../../src/world/gen2/edit/revisions.js';
-import { propertyConflicts } from '../../../src/world/gen2/edit/propertyGuard.js';
+import { newHistory, saveDraft, advanceRevision, published, rollback, rollbackTarget, docDiff } from '../../../src/world/gen2/edit/revisions.js';
+import { propertyConflicts, retiredBy } from '../../../src/world/gen2/edit/propertyGuard.js';
 import { exportPackage, importPackage } from '../../../src/world/gen2/edit/contentPackage.js';
 import { prefabProblems, gltfProblems } from '../../../src/world/gen2/edit/prefabCheck.js';
 import { PREFABS } from '../../../src/world/gen2/settle/settlementGen.js';
@@ -49,21 +49,26 @@ test('WG2 EDIT: undo and redo walk frozen documents; a change after an undo drop
   assert.ok(stale.has('erosion') && !paint.has('erosion') && !paint.has('hydrology') && paint.has('vegetation'));
 });
 
-test('WG2 PUBLISHING: draft, review, staging, published - each gate holds (clean, another\'s approval, staged, no protected property in the way); a publication retires the last; a rollback publishes the one before; a diff names what changed (mutants: each gate, the retire, the rollback)', () => {
+test('WG2 PUBLISHING: draft, review, staging, published - each gate holds (clean, another\'s approval, staged, no protected property in the way); a publication retires the last; a rollback publishes the one before; a diff names what changed (mutants: each gate, the retire, the rollback, the unchecked change, the rollback\'s check)', () => {
   const a = addOp(newDoc('r', 'p'), 0, { kind: 'raise', x: 1, y: 1, r: 10, strength: 1 }), b = addOp(a, 0, { kind: 'lower', x: 2, y: 2, r: 10, strength: 1 });
   let h = saveDraft(newHistory(), a, { author: 'ana', note: 'a hill', at: '2026-10-31' });
   assert.deepEqual(advanceRevision(h, 1, { by: 'ana', at: 't', problems: ['road 2 is cut off'] }).refused, ['invalid: road 2 is cut off']);
   h = advanceRevision(h, 1, { by: 'ana', at: 't', problems: [] }).history;
   assert.deepEqual(advanceRevision(h, 1, { by: 'ana', at: 't' }).refused, ['a revision is approved by someone other than its author']);
   h = advanceRevision(h, 1, { by: 'bo', at: 't' }).history;
-  assert.deepEqual(advanceRevision(h, 1, { by: 'bo', at: 't', staged: false }).refused, ['its staging checks have not passed']);
+  assert.deepEqual(advanceRevision(h, 1, { by: 'bo', at: 't', staged: false, conflicts: [] }).refused, ['its staging checks have not passed']);
   assert.deepEqual(advanceRevision(h, 1, { by: 'bo', at: 't', staged: true, conflicts: [{ why: 'home of Cy stands under a raise' }] }).refused, ['protected: home of Cy stands under a raise']);
   h = advanceRevision(h, 1, { by: 'bo', at: 't', staged: true, conflicts: [] }).history;
   assert.equal(published(h).n, 1);
   h = saveDraft(h, b, { author: 'ana', note: 'a dale', at: 't' });
-  for (const step of [{ by: 'ana', problems: [] }, { by: 'bo' }, { by: 'bo', staged: true }]) h = advanceRevision(h, 2, { at: 't', ...step }).history;
+  for (const step of [{ by: 'ana', problems: [] }, { by: 'bo' }]) h = advanceRevision(h, 2, { at: 't', ...step }).history;
+  assert.deepEqual(advanceRevision(h, 2, { by: 'bo', at: 't', staged: true }).refused, ['protected: the change was not checked against the protected property'], 'an unchecked change never passes');
+  h = advanceRevision(h, 2, { by: 'bo', at: 't', staged: true, conflicts: [] }).history;
   assert.equal(published(h).n, 2); assert.equal(h.revisions[0].state, 'retired');
-  h = rollback(h, { by: 'bo', at: 't' }).history;
+  assert.equal(rollbackTarget(h).n, 1);
+  assert.deepEqual(rollback(h, { by: 'bo', at: 't' }).refused, ['protected: the change was not checked against the protected property'], 'a rollback is checked too');
+  assert.deepEqual(rollback(h, { by: 'bo', at: 't', conflicts: [{ why: 'home of Cy stands where a lower is taken away' }] }).refused, ['protected: home of Cy stands where a lower is taken away']);
+  h = rollback(h, { by: 'bo', at: 't', conflicts: [] }).history;
   assert.equal(published(h).n, 3); assert.equal(published(h).print, h.revisions[0].print, 'the first one\'s ground again');
   assert.deepEqual(docDiff(a, b), [{ layer: 'Base edits', added: [{ kind: 'lower', x: 2, y: 2, r: 10, strength: 1 }], removed: [], layerAdded: false, layerRemoved: false }]);
 });
@@ -71,11 +76,36 @@ test('WG2 PUBLISHING: draft, review, staging, published - each gate holds (clean
 test('WG2 PROTECTED PROPERTY: a home under a brush, a protected building moved or retired is a conflict, past the Bay as on it; a brush elsewhere is none (mutants: the reach, the legacy id, the retire)', () => {
   const home = { kind: 'home', owner: 'Cy', at: { x: P[0], y: P[1] }, mapId: 1234, key: 66051, layout: 'classic' };
   const doc = addOp(newDoc('r', 'p'), 0, { kind: 'raise', x: P[0] + 0.3, y: P[1], r: 400, strength: 2 });
-  assert.equal(propertyConflicts(doc, [home]).length, 1);
-  assert.deepEqual(propertyConflicts(addOp(newDoc('r', 'p'), 0, { kind: 'raise', x: FAR[0], y: FAR[1], r: 400, strength: 2 }), [home]), []);
+  assert.equal(propertyConflicts(null, doc, [home]).length, 1);
+  assert.deepEqual(propertyConflicts(null, addOp(newDoc('r', 'p'), 0, { kind: 'raise', x: FAR[0], y: FAR[1], r: 400, strength: 2 }), [home]), []);
   const moved = addOp(newDoc('r', 'p'), 0, { kind: 'building', id: 'rmb:1234:66051@classic', at: { x: 0, y: 0 } });
-  assert.match(propertyConflicts(moved, [home])[0].why, /moved/);
-  assert.match(propertyConflicts(newDoc('r', 'p'), [{ kind: 'room', owner: 'Di', building: 'set-tava-wells/b4' }], { retired: ['set-tava-wells/b4'] })[0].why, /retires/);
+  assert.match(propertyConflicts(null, moved, [home])[0].why, /moved/);
+  assert.match(propertyConflicts(null, newDoc('r', 'p'), [{ kind: 'room', owner: 'Di', building: 'set-tava-wells/b4' }], { retired: ['set-tava-wells/b4'] })[0].why, /retires/);
+});
+
+test('WG2 PROTECTED PROPERTY: the gate judges the change from the live publication - what stood untouched is no conflict; a layer hidden takes its edits and its town away; a town drawn again round a home it keeps is none, but a bare point in it is; brushes laid in another order move the ground (mutants: the live document unread, a hidden layer\'s edits kept, the town\'s ground over a named building, the order)', () => {
+  const town = { id: 'set-ed-r-6', ordinal: 6, name: 'Six', type: 'village', style: 'redguard', x: P[0], y: P[1], seed: 1 };
+  const v1 = addOp(addLayer(newDoc('r', 'p'), 'Towns'), 1, { kind: 'settlement', spec: town });
+  const home = { kind: 'home', owner: 'Cy', building: `${town.id}/b4`, at: { x: P[0] + 0.02, y: P[1] } };
+  const anchor = { kind: 'recall', owner: 'Di', at: { x: P[0] + 0.03, y: P[1] } };
+  const brushed = addOp(v1, 0, { kind: 'raise', x: FAR[0], y: FAR[1], r: 300, strength: 5 });
+  assert.deepEqual(propertyConflicts(v1, brushed, [home, anchor]), [], 'the town stood before and stands after');
+  assert.equal(propertyConflicts(null, v1, [anchor]).length, 1, 'over the bake as it ships, the town is new ground');
+  const hidden = withLayer(v1, 1, { ...v1.layers[1], visible: false });
+  const before = [{ buildings: [{ id: `${town.id}/b4` }, { id: `${town.id}/b5` }] }];
+  assert.deepEqual(retiredBy(before, []), [`${town.id}/b4`, `${town.id}/b5`]);
+  const gone = propertyConflicts(v1, hidden, [home, anchor], { retired: retiredBy(before, []) }).map((c) => c.why);
+  assert.ok(gone.some((why) => /b4, which the change retires/.test(why)), 'the home\'s building stands no more');
+  assert.ok(gone.some((why) => /recall of Di stands where a settlement is taken away/.test(why)), 'nor the ground under the anchor');
+  const redrawn = withLayer(v1, 1, { ...v1.layers[1], ops: Object.freeze([{ kind: 'settlement', spec: { ...town, variant: 1, regenerate: ['residential-0'] } }]) });
+  assert.deepEqual(propertyConflicts(v1, redrawn, [home], { retired: retiredBy(before, before) }), [], 'its building kept: the home is judged by it');
+  assert.match(propertyConflicts(v1, redrawn, [anchor])[0].why, /recall of Di stands under a settlement/);
+  const a = { kind: 'raise', x: P[0], y: P[1], r: 300, strength: 5 }, b = { kind: 'flatten', x: P[0], y: P[1], r: 300, level: 40 };
+  const ab = addOp(addOp(newDoc('r', 'p'), 0, a), 0, b), ba = addOp(addOp(newDoc('r', 'p'), 0, b), 0, a);
+  assert.deepEqual(propertyConflicts(ab, ab, [anchor]), []);
+  assert.match(propertyConflicts(ab, ba, [anchor])[0].why, /laid in another order/);
+  const shown = withLayer(ab, 0, { ...ab.layers[0], visible: false });
+  assert.equal(propertyConflicts(ab, shown, [anchor]).length, 2, 'a hidden layer\'s brushes are taken away');
 });
 
 test('WG2 PACKAGES AND PREFABS: a package round-trips, and is refused changed on the way or against another bake; every shipped prefab is whole, and an artist\'s glTF over its budgets or without a licence is refused (mutants: the print, the base, a budget)', () => {

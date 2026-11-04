@@ -1,14 +1,13 @@
 // @ts-check
-// WG2 PUBLISHING ("Publishing"): a document's road to the world - draft (its author's
-// alone), review (a reviewer and the validators read it), staging (a multiplayer-compatible world tries it) and
-// published (a versioned world revision). Each step has its gate: a draft goes to review only clean; review to staging
-// only approved by someone else; staging to published only when its staging checks passed and no protected property
-// stands in its way (propertyGuard.js). Publication is atomic - every region's new print in one record - and a
-// rollback is a new revision that publishes the one before. History is never rewritten.
+// WG2 PUBLISHING: a document's road to the world - draft (its author's alone), review (a reviewer and the validators
+// read it), staging (a multiplayer-compatible world tries it) and published (a versioned world revision). Each step has
+// its gate: a draft goes to review only clean; review to staging only approved by someone else; staging to published
+// only when its staging checks passed and the change from the live publication was checked against the protected
+// property and meets none (propertyGuard.js). Publication is atomic - every region's new print in one record - and a
+// rollback is a new revision that publishes the one before, under the same check. History is never rewritten.
 import { canonicalJson } from '../../../formats/worldData/worldDataJson.js';
 import { fnv1a } from '../../../formats/fnv1a.js';
 
-export const REVISION_STATES = Object.freeze(['draft', 'review', 'staging', 'published', 'retired']);
 const NEXT = Object.freeze({ draft: 'review', review: 'staging', staging: 'published' });
 
 /** A document's print. @param {any} doc */
@@ -41,7 +40,7 @@ export function advanceRevision(h, n, step) {
   if (rev.state === 'draft' && (step.problems ?? []).length) why.push(...(step.problems ?? []).map((p) => `invalid: ${p}`));
   if (rev.state === 'review' && step.by === rev.author) why.push('a revision is approved by someone other than its author');
   if (rev.state === 'staging' && !step.staged) why.push('its staging checks have not passed');
-  if (rev.state === 'staging' && (step.conflicts ?? []).length) why.push(...(step.conflicts ?? []).map((c) => `protected: ${c.why}`));
+  if (rev.state === 'staging') why.push(...guarded(step.conflicts));
   // a revision is made over the publication live when it was drafted: published over another, it would undo that one
   if (to === 'published' && rev.parent !== (published(h)?.n ?? 0)) why.push(`made over #${rev.parent}, not the live #${published(h)?.n ?? 0}: draft it again from the live one`);
   if (why.length) return { refused: why };
@@ -51,16 +50,28 @@ export function advanceRevision(h, n, step) {
   return { history: { revisions } };
 }
 
+/** The gate's words on a change's protected-property conflicts: one each, or one for a change never checked.
+ *  @param {any[] | undefined} conflicts */
+const guarded = (conflicts) => (Array.isArray(conflicts) ? conflicts.map((c) => `protected: ${c.why}`) : ['protected: the change was not checked against the protected property']);
+
 /** The live published revision, or null. @param {{ revisions: any[] }} h */
 export const published = (h) => h.revisions.find((r) => r.state === 'published') ?? null;
 
-/** Roll back: a new revision publishing the document of the one published before the live one - straight to
- *  published, since it was published once. @param {{ revisions: any[] }} h @param {{ by: string, at: string }} who */
-export function rollback(h, who) {
+/** The revision a rollback publishes again: the publication before the live one, in the order they were published,
+ *  whatever their numbers; null with none. @param {{ revisions: any[] }} h */
+export function rollbackTarget(h) {
   const live = published(h), liveSeq = live ? publishedSeq(live) : 0;
-  // the publication before the live one, in the order they were published, whatever their numbers
-  const before = live ? h.revisions.filter((rev) => rev.state === 'retired' && publishedSeq(rev) > 0 && publishedSeq(rev) < liveSeq).sort((a, b) => publishedSeq(b) - publishedSeq(a))[0] : null;
+  return live ? h.revisions.filter((rev) => rev.state === 'retired' && publishedSeq(rev) > 0 && publishedSeq(rev) < liveSeq).sort((a, b) => publishedSeq(b) - publishedSeq(a))[0] ?? null : null;
+}
+
+/** Roll back: a new revision publishing the document of rollbackTarget's - straight to published, since it was
+ *  published once - when `who.conflicts`, the change's from the live document back to that one, holds none.
+ *  @param {{ revisions: any[] }} h @param {{ by: string, at: string, conflicts?: any[] }} who */
+export function rollback(h, who) {
+  const live = published(h), before = rollbackTarget(h);
   if (!live || !before) return { refused: ['nothing published before the live revision'] };
+  const why = guarded(who.conflicts);
+  if (why.length) return { refused: why };
   const n = h.revisions.length + 1;
   const rev = Object.freeze({ n, state: 'published', doc: before.doc, print: before.print, parent: live.n, author: who.by, note: `rollback to ${before.n}`, at: who.at, log: Object.freeze([{ from: 'rollback', to: 'published', by: who.by, at: who.at, seq: nextSeq(h) }]) });
   return { history: { revisions: [...h.revisions.map((r) => (r.n === live.n ? Object.freeze({ ...r, state: 'retired' }) : r)), rev] } };

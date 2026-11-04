@@ -47,17 +47,17 @@
   {
     "name": "WG2ID-book-unread",
     "file": "src/world/gen2/regionBake.js",
-    "old": "law.mint(made.id, mapId, made.buildings, books.get(spec.id))",
-    "new": "law.mint(made.id, mapId, made.buildings, undefined)",
+    "old": "madeTown(S, spec, books.get(spec.id), removed, law)",
+    "new": "madeTown(S, spec, undefined, removed, law)",
     "tests": [
       "test/world/gen2/wg2_identity.test.js"
     ]
   },
   {
     "name": "WG2ID-removed-kept",
-    "file": "src/world/gen2/regionBake.js",
-    "old": "buildings: minted.buildings.filter((b) => !removed.has(b.id)) };",
-    "new": "buildings: minted.buildings };",
+    "file": "src/world/gen2/edit/editLayers.js",
+    "old": "buildings: minted.buildings.filter((/** @type {any} */ b) => !removed.has(b.id)) }",
+    "new": "buildings: minted.buildings }",
     "tests": [
       "test/world/gen2/wg2_identity.test.js"
     ]
@@ -175,6 +175,78 @@
     "file": "src/tools/worldEditor.js",
     "old": "spec: { ...o.spec, variant: (o.spec.variant ?? 0) + 1, regenerate:",
     "new": "spec: { ...o.spec, seed: o.spec.seed + 1, regenerate:",
+    "tests": [
+      "test/world/gen2/wg2_identity.test.js"
+    ]
+  },
+  {
+    "name": "WG2ID-made-book-written",
+    "file": "src/world/gen2/edit/editLayers.js",
+    "old": "  return regionTowns(prototypes, doc).map((spec) => madeTown(S, spec, books.get(spec.id), removed, law));",
+    "new": "  return regionTowns(prototypes, doc).map((spec) => { const made = madeTown(S, spec, books.get(spec.id), removed, law); books.set(spec.id, made.book); return made; });",
+    "tests": [
+      "test/world/gen2/wg2_identity.test.js"
+    ]
+  },
+  {
+    "name": "WG2ID-made-prototypes-left-out",
+    "file": "src/world/gen2/edit/editLayers.js",
+    "old": "  return regionTowns(prototypes, doc).map((spec) => madeTown(",
+    "new": "  return regionTowns([], doc).map((spec) => madeTown(",
+    "tests": [
+      "test/world/gen2/wg2_identity.test.js"
+    ]
+  },
+  {
+    "name": "WG2ID-editor-prototypes-unseen",
+    "file": "src/tools/worldEditor.js",
+    "old": "madeTowns(townGround(doc), prototypes(), doc, LEDGER_BOOKS, TOWN_LAW)",
+    "new": "madeTowns(townGround(doc), [], doc, LEDGER_BOOKS, TOWN_LAW)",
+    "tests": [
+      "test/world/gen2/wg2_identity.test.js"
+    ]
+  },
+  {
+    "name": "WG2ID-editor-session-book",
+    "file": "src/tools/worldEditor.js",
+    "old": "LEDGER_BOOKS, TOWN_LAW).map((made) => made.town)",
+    "new": "LEDGER_BOOKS, TOWN_LAW).map((made) => (LEDGER_BOOKS.set(made.town.id, made.book), made.town))",
+    "tests": [
+      "test/world/gen2/wg2_identity.test.js"
+    ]
+  },
+  {
+    "name": "WG2ID-editor-retired-untold",
+    "file": "src/tools/worldEditor.js",
+    "old": "propertyConflicts(from, doc, st.protected, { retired: retiredBy(towns(from), towns(doc)) })",
+    "new": "propertyConflicts(from, doc, st.protected, {})",
+    "tests": [
+      "test/world/gen2/wg2_identity.test.js"
+    ]
+  },
+  {
+    "name": "WG2ID-editor-live-unread",
+    "file": "src/tools/worldEditor.js",
+    "old": "from = published(st.revs)?.doc ?? null",
+    "new": "from = null",
+    "tests": [
+      "test/world/gen2/wg2_identity.test.js"
+    ]
+  },
+  {
+    "name": "WG2ID-editor-rollback-unchecked",
+    "file": "src/tools/worldEditor.js",
+    "old": "conflicts: target ? protectedConflicts(target.doc) : []",
+    "new": "conflicts: []",
+    "tests": [
+      "test/world/gen2/wg2_identity.test.js"
+    ]
+  },
+  {
+    "name": "WG2ID-editor-pads-under",
+    "file": "src/tools/worldEditor.js",
+    "old": "st.bare = regionSampler(d, { bare: true });",
+    "new": "st.bare = regionSampler(d);",
     "tests": [
       "test/world/gen2/wg2_identity.test.js"
     ]

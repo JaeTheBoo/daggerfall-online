@@ -14,7 +14,7 @@ import { provinceProfile } from './tables.js';
 import { STAGE_GRAPH } from './stageGraph.js';
 import { canonPrint } from './canon.js';
 import { regionInflow } from './continent.js';
-import { groundPatches, authoredCourses, PATCH_TILE_PX } from './edit/editLayers.js';
+import { groundPatches, authoredCourses, madeTown, PATCH_TILE_PX } from './edit/editLayers.js';
 import { docPrint } from './edit/revisions.js';
 
 /** The generator's law (the manifest's `generatorVersion` names it). A change that moves any bake's bytes for the same
@@ -136,9 +136,8 @@ export function bakeTowns(bytes, towns, sampler, law, decode, opts = {}) {
   const baked = towns.map((spec) => {
     const holder = opts.held?.(Math.floor(spec.x), Math.floor(spec.y)) ?? null;
     if (holder) throw new Error(`wg2: ${spec.id} cannot be baked: ${holder} holds its pixel`);
-    const made = law.generate(S, spec), mapId = law.mapId(spec.ordinal), minted = law.mint(made.id, mapId, made.buildings, books.get(spec.id));
-    books.set(spec.id, minted.book);
-    const town = { ...made, mapId, ordinal: spec.ordinal, buildings: minted.buildings.filter((b) => !removed.has(b.id)) };
+    const { town, book } = madeTown(S, spec, books.get(spec.id), removed, law);
+    books.set(spec.id, book);
     const bad = law.problems(S, town, { minted: true });
     if (bad.length) throw new Error(`wg2: ${spec.id} cannot be baked: ${bad.slice(0, 4).join('; ')}`);
     const { keep, ...plain } = town;
