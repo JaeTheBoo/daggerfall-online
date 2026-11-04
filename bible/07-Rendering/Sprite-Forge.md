@@ -164,6 +164,42 @@ look's records from its strips when they are first asked (`src/systems/studioArt
 the nearest of the layers, the cell's root on the record's place, and the bow's frames draw the bow for the weapon.
 Daggerfall draws a class archive whole; this is the owner's departure.
 
+## The wardrobe and the armour sets in layers
+
+Every garment Daggerfall's players wear is a layer of its own on each body (`tools/sprite-forge/clothes.py`), and so
+is each piece of each of the twelve armour sets (`armour.py`). Daggerfall's own sprites show how a cloak hangs; every
+garment's design is the forge's own.
+
+- **What clings** is the body's own surface a few millimetres out, cut cleanly along the garment's edges and skinned
+  with the body's weights (`clothkit.py` `Shell`). Its edges are rolled, and its folds lie where the cloth bends or
+  gathers. At the armpits and the crotch its weights bridge the crease, so the cloth never follows the skin into it.
+- **What hangs** - a skirt, a robe's skirt, a tunic's, a cloak, a hood, a bell sleeve - is made again each frame
+  (`drape.py`). At each station down it, the cloth lies round the hull of what it hangs over, never narrowing faster
+  than cloth falls. A stride pushes a skirt out and a cloak back, and the cloth never cuts what it covers.
+- **Each band** lies outside the one under it: tights, then trousers, boots, shirts, tunics and vests, then belts.
+  Each garment is three layers: its shells (`<garment>`), its drapes over the body (`<garment>_drape`), and its drapes
+  over armour (`<garment>_plated`), which hang clear of every armour set at once.
+- **Each armour piece** is a layer, `<piece>_<material>`, and the set's padding is `under_<material>`.
+
+### Order and dye
+
+A layer can be drawn nearer than it lies (`forgeLooks.json` `order`, metres), so what Daggerfall draws over lies over
+where two meet. Armour lies over the clothes it covers, and what hangs lies over the armour. The order is a few
+millimetres to three centimetres, never enough to cover a sleeve or a hand well in front.
+
+A garment's cloth is drawn in a dye's grey, and every other colour of it never quite grey (`layers.py` `dyeable`).
+A look's `dyes` lays a dyeable layer's grey on that dye's clothing ramp: the palette's run for the dye, by
+brightness (`forgeLayers.js` `dyeRamp`). Leather, gilt, fur and embroidery keep their colours. A helm lays the hood
+down: a look wears the cloak without its hood under one.
+
+### What is worn
+
+`src/systems/studioArt/forgeWardrobe.js` reads a character's look from what they wear (`wornLook`). Each clothing
+template and variant is the forge's garments (`GARMENTS_OF_TEMPLATE`), each taking its item's dye. Each piece of armour
+is its set's piece. A helm lays a hood down and puts the face's shadow under it. Armour on the body hangs the drapes
+over it. Armour with no clothing over the chest has its set's padding under it. Both pauldrons are one piece, worn as
+either is.
+
 ## The forge's own animations
 
 Daggerfall's class archives hold a walk, an attack, a hurt, an idle and a bow. The forge plays five more from
@@ -216,7 +252,9 @@ python -I tools/sprite-forge/layers.py --body male --out public/art/studio/forge
 python -I tools/sprite-forge/layers.py --body female --out public/art/studio/forge/layers
 ```
 
-`layers.py --anims walk,death --layers body,helm` renders those again, in the cells the index already has. The layers
+`layers.py --anims walk,death --layers body,helm` renders those again, in the cells the index already has.
+`--set wardrobe` renders the garments' layers and `--set armour --materials Iron,Daedric` the armour sets', each in the
+cells the classic layers set. The layers
 render on a wider work frame (`layers.py` `WORK`, `stage.py` `resize`), with room for a body fallen its length.
 
 Fitting needs `scipy` and `cma` beside `bpy`. Fit and register again after the body or a key changes. `--records 0,5` limits a
@@ -252,9 +290,14 @@ tables and sizes are read as they are.
   `metals.py`, `blades.py`, `anatomy.py`, `body.py`, `rig.py`, `poses.py`, `mocap.py`, `stage.py`, `shapes.py`,
   `materials.py`, `reference.mjs`, and the fitted tables beside each spec (`specs/488.json`, `specs/487.json`,
   `specs/482.json`, `specs/481.json`, `specs/399.json`)
+- `tools/sprite-forge/clothes.py` (the wardrobe), `clothkit.py` (a shell that clings), `drape.py` (what hangs),
+  `armour.py` and `armourkit.py` (the armour sets)
 - `tools/sprite-forge/layers.py` - the bodies' and the gear's layers, and the looks; `public/art/studio/forge/layers/`
   - the strips; `src/systems/studioArt/forgeLooks.json` - the index and the looks
-- `src/systems/studioArt/forgeLayers.js` - a strip's name, a look's layers, a frame composed, the looks' entries
+- `src/systems/studioArt/forgeLayers.js` - a strip's name, a look's layers, a frame composed, the looks' entries;
+  `forgeWardrobe.js` - what is worn, as layers
+- `test/systems/studioArt/forge_wardrobe.test.js` - every clothing template's garments, the variants, the armour's
+  sets, and the worn look's rules
 - `src/systems/studioArt/studioArt.js` `FORGE_FOLDER`, `isForgeRender`; `src/systems/textureReplacement.js` (an
   entry's `look` and `scale`)
 - `src/systems/studioArt/forgeMoves.js` - the forge's own archives, their records and views; `src/scenes/corpseMarker.js`
@@ -262,13 +305,17 @@ tables and sizes are read as they are.
 - `test/systems/studioArt/forge_sprites.test.js` - each spec's table and dress, one picture a frame at its canvas (its
   own archive's too), the palette snap on the forge's pictures only, grain 0, the reference kept out of the repo, and
   (ARENA2) the canvases against each spec's archive
-- `test/systems/studioArt/forge_layers.test.js` - the looks, the strips, their names, the stack by depth, the looks
-  installed, and a look composed from the real layers
+- `test/systems/studioArt/forge_layers.test.js` - the looks, the strips, their names, the stack by depth, the order
+  and the dye, the looks installed, and a look composed from the real layers
 - `test/systems/studioArt/forge_moves.test.js` - the own table, the archive block and views, which body a foe lies as,
   the fall played once, the class scale through the texture door, the drive's stamp, and (ARENA2) the class records'
   scale
 
 ## Open
+
+- A player's or a peer's look by what they wear (`wornLook`) is not drawn yet: their sprite is still their class's
+  archive. The layers, their order and dye, and the look stand ready.
+- A robe lying flat on its back shows the legs from the front; a gown's train spreads wide when its hem meets the floor.
 
 - The medium fighters (487, 488), the archers (481, 482) and the guard (399) are forged. The other class archives
   (475-480, 483-486, 489, 490) need their own gear and specs.

@@ -805,17 +805,17 @@ def greaves(parts, fit, mat):
                 _cop(fit, shin, region, kz, front, 0.01, 0.05, 0.008, span=1.2, slot=S_STRAP)
         else:
             span = np.linspace(front - 1.5, front + 1.5, 25)
-            g = fit.band(region, np.linspace(0.9, kz + 0.085, 6), gap, th=span, keel_h=s.get('keel', 0.006) * 0.6)
+            g = fit.band(region, np.linspace(0.9, kz + 0.07, 6), gap, th=span, keel_h=s.get('keel', 0.006) * 0.6)
             solid(thigh, g, thick, S_PLATE, closed=False)
             _rim(thigh, g, max(s.get('edge', 0.0), 0.003))
             if s.get('rivets'):
                 _rivets(thigh, g, 0, max(4, s['rivets'] // 2), inset=0.5)
             if s.get('flutes'):
                 _flutes(thigh, g, 3)
-            lg = fit.band(region, np.linspace(kz + 0.1, kz + 0.06, 3), gap + 0.002, th=span, toothed=True)
+            lg = fit.band(region, np.linspace(kz + 0.085, kz + 0.035, 3), gap + 0.002, th=span, toothed=True)
             solid(thigh, lg, thick * 0.9, S_PLATE, closed=False)
             _edge(thigh, lg, len(lg) - 1, max(s.get('edge', 0.0), 0.003) * 0.8, closed=False)
-            _cop(fit, shin, region, kz, front, gap + 0.004, 0.065, 0.015, span=1.35,
+            _cop(fit, shin, region, kz + 0.01, front, gap + 0.004, 0.085, 0.015, span=1.45,   # up over the lame
                  wing=front + 1.2 * x)
             lw = fit.band(region, np.linspace(kz - 0.055, kz - 0.1, 3), gap + 0.002, th=span)
             solid(shin, lw, thick * 0.9, S_PLATE, closed=False)

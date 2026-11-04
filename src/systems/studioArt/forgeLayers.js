@@ -4,7 +4,8 @@
 // layers, the nearest surface at each pixel, over the class archive's own records and the forge's own archive beside
 // it (forgeMoves.js), so any outfit plays any animation. Composed once a record is asked, as a picture is decoded.
 import LOOKS from './forgeLooks.json' with { type: 'json' };
-import { dfLook } from '../../world/dfLook.js';
+import { dfLook, dfLookPaletteRgb } from '../../world/dfLook.js';
+import { getDyeColorTable, DYE_TARGETS } from '../../characters/dyes.js';
 import { forgeMovesArchive, FORGE_MOVES_SCALE } from './forgeMoves.js';
 
 /** Where the layers lie under the studio: `forge/layers/<body>/<layer>_<anim>.png` and its depth, `..._z.png`. */
@@ -35,13 +36,29 @@ export function layersOf(look, anim, looks = LOOKS) {
   return ['body', ...look.gear, anim === 'bow' ? 'bow' : look.weapon].filter((n) => drawn[n]?.includes(anim));
 }
 
+/** How much nearer than it lies each layer is drawn, in depth's units: armour over the clothes it lies on, what hangs
+ *  over the armour (forgeLooks.json `order`, metres). @param {string} layer */
+const biasOf = (layer, looks = LOOKS) => Math.round((looks.order?.[layer] ?? 0) * (looks.depth?.scale ?? 10000));
+
+/**
+ * A clothing dye's ramp: its 16 palette colours (Daggerfall's clothing band for the dye) darkest first, or null with no
+ * palette laid on. @param {number} dye
+ */
+export function dyeRamp(dye, rgb = dfLookPaletteRgb()) {
+  const run = getDyeColorTable(dye, DYE_TARGETS.Clothing);
+  if (!rgb || !run) return null;
+  return run.map((i) => [rgb[i * 3], rgb[i * 3 + 1], rgb[i * 3 + 2]]).sort((a, b) => a[0] + a[1] + a[2] - (b[0] + b[1] + b[2]));
+}
+
 /** Every animation a look's records play. */
 const animsOf = (look) => [...new Set([...look.records, ...look.own].map((rec) => rec.anim))];
 
 /**
  * One frame of a look composed: each layer's cell of the strip (a row a view, a column a keyed frame) laid on the
- * record's canvas, the cell's root on the record's place, the nearest of the layers' surfaces at each pixel. Snapped
- * to the player's palette as a forge picture is (dfLook at grain 0). Top-down RGBA, the decoder's shape.
+ * record's canvas, the cell's root on the record's place, the nearest of the layers' surfaces at each pixel (each
+ * layer drawn nearer by its order, so armour lies over clothing and a cloak over armour). A dyeable layer's grey is
+ * cloth: a look's `dyes` (a layer's DYE_COLORS) lays it on that dye's ramp by its brightness. Snapped to the player's
+ * palette as a forge picture is (dfLook at grain 0). Top-down RGBA, the decoder's shape.
  * @param {(path: string) => Promise<{width: number, height: number, data: Uint8Array} | null>} strip
  */
 export async function composeFrame(look, anim, view, key, canvas, place, strip, looks = LOOKS) {
@@ -49,10 +66,13 @@ export async function composeFrame(look, anim, view, key, canvas, place, strip, 
   const [cellW, cellH] = cell, [width, height] = canvas;
   const dx = root[0] - place[0], dy = root[1] - place[1];   // a canvas pixel's place in the cell
   const out = new Uint8Array(width * height * 4);
-  const best = new Uint32Array(width * height).fill(0xffffffff);
+  const best = new Int32Array(width * height).fill(0x7fffffff);
+  const dyeable = new Set(looks.dye ?? []);
   for (const layer of layersOf(look, anim, looks)) {
     const [colour, depth] = await Promise.all([strip(layerPath(look.body, layer, anim)), strip(layerPath(look.body, layer, anim, true))]);
     if (!colour || !depth) continue;
+    const bias = biasOf(layer, looks);
+    const ramp = dyeable.has(layer) && look.dyes?.[layer] != null ? dyeRamp(look.dyes[layer]) : null;
     for (let y = 0; y < height; y++) {
       const cellY = y + dy;
       if (cellY < 0 || cellY >= cellH) continue;
@@ -62,12 +82,14 @@ export async function composeFrame(look, anim, view, key, canvas, place, strip, 
         if (cellX < 0 || cellX >= cellW) continue;
         const src = (row + cellX) * 4;
         if (!colour.data[src + 3]) continue;
-        const near = depth.data[src] * 256 + depth.data[src + 1], at = y * width + x;
+        const near = depth.data[src] * 256 + depth.data[src + 1] - bias, at = y * width + x;
         if (near >= best[at]) continue;
         best[at] = near;
-        out[at * 4] = colour.data[src];
-        out[at * 4 + 1] = colour.data[src + 1];
-        out[at * 4 + 2] = colour.data[src + 2];
+        const red = colour.data[src], green = colour.data[src + 1], blue = colour.data[src + 2];
+        const dyed = ramp && red === green && green === blue ? ramp[Math.min(15, (red * 16) >> 8)] : null;
+        out[at * 4] = dyed ? dyed[0] : red;
+        out[at * 4 + 1] = dyed ? dyed[1] : green;
+        out[at * 4 + 2] = dyed ? dyed[2] : blue;
         out[at * 4 + 3] = 255;
       }
     }

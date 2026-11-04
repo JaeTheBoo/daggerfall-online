@@ -1,0 +1,79 @@
+// What a character wears as the forge's layers (src/systems/studioArt/forgeWardrobe.js): each clothing template and
+// variant a garment of the forge's wardrobe (tools/sprite-forge/clothes.py), each piece of armour its set's piece.
+//
+//   - the table: every clothing template of Daggerfall's has its garments, each a garment the wardrobe makes
+//   - the variants: a variant picks its garments, past the list in turn
+//   - the armour: a piece's set by its material, leather and chain and each plate metal, none past them
+//   - the look: the worn layers and their dyes; a hood down under a helm; drapes over armour when armour is worn;
+//     the padding under armour with nothing over the chest; only layers the body has
+import '../../modsOff.js';
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import TEMPLATES from '../../../src/characters/itemTemplates.json' with { type: 'json' };
+import { EQUIP_SLOTS } from '../../../src/systems/equip.js';
+import { ARMOR_MATERIAL } from '../../../src/systems/armorMaterials.js';
+import { DYE_COLORS } from '../../../src/characters/dyes.js';
+import { GARMENTS_OF_TEMPLATE, ARMOUR_PIECE, garmentsOf, armourSet, wornLook } from '../../../src/systems/studioArt/forgeWardrobe.js';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
+const CLOTHES = readFileSync(join(root, 'tools/sprite-forge/clothes.py'), 'utf8');
+/** The garments the wardrobe makes: its `add('<name>', ...)` rows, its shirts by sleeve and neck, and its sash band. */
+const WARDROBE = new Set([...CLOTHES.matchAll(/\badd\('([a-z_]+)'/g)].map((m) => m[1]));
+for (const s of ['short', 'long']) {
+  for (const n of ['v', 'deep', 'round']) WARDROBE.add(`shirt_${s}_${n}`);
+  WARDROBE.add(`shirt_${s}_long_hem`);
+}
+WARDROBE.add('waist_sash');
+const items = Array.isArray(TEMPLATES) ? TEMPLATES : Object.values(TEMPLATES)[0];
+const piece = (templateIndex, extra = {}) => ({ templateIndex, ...extra });
+
+test('FW1: every clothing template of Daggerfall\'s has its garments, each one the wardrobe makes', () => {
+  const clothing = items.filter((t) => t.index >= 141 && t.index <= 216).map((t) => t.index);
+  assert.equal(clothing.length, 76);
+  assert.deepEqual(Object.keys(GARMENTS_OF_TEMPLATE).map(Number).sort((a, b) => a - b), clothing);
+  for (const [t, list] of Object.entries(GARMENTS_OF_TEMPLATE)) {
+    for (const v of list) for (const g of v.split(' ')) assert.ok(WARDROBE.has(g), `${t}: ${g} is a garment the wardrobe makes`);
+  }
+});
+
+test('FW2: a variant picks its template\'s garments, a variant past the list taking the list\'s own in turn', () => {
+  assert.deepEqual(garmentsOf(piece(163, { variant: 1 })), ['plain_robes_hooded']);
+  assert.deepEqual(garmentsOf(piece(163, { variant: 2 })), ['plain_robes']);
+  assert.deepEqual(garmentsOf(piece(166, { variant: 6 })), ['shirt_short_v', 'vest', 'waist_sash']);
+  assert.deepEqual(garmentsOf(piece(999)), []);
+  assert.deepEqual(garmentsOf(null), []);
+});
+
+test('FW3: a piece of armour is its set\'s piece, its set by its material; none past the forge\'s sets', () => {
+  assert.deepEqual(Object.values(ARMOUR_PIECE).sort(), ['boots', 'cuirass', 'gauntlets', 'greaves', 'helm', 'pauldrons', 'pauldrons']);
+  assert.equal(armourSet({ material: ARMOR_MATERIAL.Leather }), 'leather');
+  assert.equal(armourSet({ material: ARMOR_MATERIAL.Chain2 }), 'chain');
+  assert.equal(armourSet({ material: ARMOR_MATERIAL.Ebony }), 'ebony');
+  assert.equal(armourSet({ material: ARMOR_MATERIAL.Daedric + 1 }), null);
+});
+
+test('FW4: the worn look - dyed garments, a hood down under a helm, drapes over armour, the padding under bare plate, only layers the body has', () => {
+  const drawn = Object.fromEntries(['face', 'casual_pants', 'casual_cloak_drape', 'casual_cloak_plated', 'casual_cloak_hooded_drape',
+    'casual_cloak_hooded_plated', 'shirt_long_v', 'helm_steel', 'cuirass_steel', 'greaves_steel', 'under_steel', 'boots'].map((n) => [n, ['idle']]));
+  const slots = [];
+  slots[EQUIP_SLOTS.LegsClothes] = piece(151, { dye: DYE_COLORS.DarkBrown });
+  slots[EQUIP_SLOTS.Cloak1] = piece(154, { variant: 2, dye: DYE_COLORS.Green });
+  slots[EQUIP_SLOTS.Feet] = piece(149, { variant: 0, dye: DYE_COLORS.Blue });
+  const plain = wornLook(slots, drawn);
+  assert.deepEqual(plain.gear.sort(), ['boots', 'casual_cloak_hooded_drape', 'casual_pants']);
+  assert.deepEqual(plain.dyes, { casual_pants: DYE_COLORS.DarkBrown, casual_cloak_hooded_drape: DYE_COLORS.Green, boots: DYE_COLORS.Blue });
+  slots[EQUIP_SLOTS.Head] = piece(107, { material: ARMOR_MATERIAL.Steel });
+  slots[EQUIP_SLOTS.ChestArmor] = piece(102, { material: ARMOR_MATERIAL.Steel });
+  const armoured = wornLook(slots, drawn);
+  assert.ok(armoured.gear.includes('helm_steel') && armoured.gear.includes('face'), 'the helm, and the face\'s shadow under it');
+  assert.ok(armoured.gear.includes('casual_cloak_plated') && !armoured.gear.some((g) => g.includes('hooded')),
+    'the cloak over the armour, its hood down under the helm');
+  assert.ok(armoured.gear.includes('under_steel'), 'nothing over the chest: the padding under the plate');
+  slots[EQUIP_SLOTS.ChestClothes] = piece(167, { variant: 4, dye: DYE_COLORS.White });
+  const shirted = wornLook(slots, drawn);
+  assert.ok(shirted.gear.includes('shirt_long_v') && !shirted.gear.includes('under_steel'), 'a shirt under the plate instead');
+  assert.equal(wornLook([], drawn).gear.length, 0);
+});

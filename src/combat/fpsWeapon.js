@@ -426,8 +426,8 @@ export async function loadFpsWeaponArt(
   // metal dye and everything after it take them as they take the classic frame; a metal the forge shaped has its own
   // `look(record)`: a record's own set of the forge's and the dye it takes (combat/fistArmour.js: the armour the fists
   // wear). With a look, a record that has none is the plain frame: bare fists carry material 0, which names Iron.
-  const lookOf = (/** @type {number} */ r) => (look ? look(r) : null);
-  const forged = await forgeBitmaps(fileName, cif, palette, forgeImage, (r) => (look ? lookOf(r)?.set ?? null : metal));
+  const lookOf = (/** @type {number} */ record) => (look ? look(record) : null);
+  const forged = await forgeBitmaps(fileName, cif, palette, forgeImage, (record) => (look ? lookOf(record)?.set ?? null : metal));
   const records = [];
   for (let r = 0; r < cif.recordCount; r++) {
     const size = cif.getSize(r);
