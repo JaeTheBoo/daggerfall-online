@@ -1373,5 +1373,59 @@
     "tests": [
       "test/world/gen2/wg2_tiles.test.js"
     ]
+  },
+  {
+    "name": "WG2L-edit-in-place",
+    "file": "src/world/gen2/edit/layoutModel.js",
+    "old": "  return { ...layout, buildings: [...layout.buildings, one] };",
+    "new": "  layout.buildings.push(one);\n  return layout;",
+    "tests": [
+      "test/world/gen2/wg2_layouts.test.js"
+    ]
+  },
+  {
+    "name": "WG2L-turn-off-rays",
+    "file": "src/world/gen2/edit/layoutModel.js",
+    "old": "dir: [...RAYS[(((rayOf(b.dir) + steps) % 48) + 48) % 48]] }",
+    "new": "dir: RAYS[(((rayOf(b.dir) + steps) % 48) + 48) % 48].map((v) => v + 1e-9) }",
+    "tests": [
+      "test/world/gen2/wg2_layouts.test.js"
+    ]
+  },
+  {
+    "name": "WG2L-ends-dropped",
+    "file": "src/world/gen2/edit/layoutModel.js",
+    "old": "  const keep = new Set([0, pts.length - 1]), spans = [[0, pts.length - 1]];",
+    "new": "  const keep = new Set([]), spans = [[0, pts.length - 1]];",
+    "tests": [
+      "test/world/gen2/wg2_layouts.test.js"
+    ]
+  },
+  {
+    "name": "WG2L-door-street-unread",
+    "file": "src/world/gen2/settle/settlementGen.js",
+    "old": "street: streetBefore(front, b.dir), pull: 0 };",
+    "new": "street: style.setback, pull: 0 };",
+    "tests": [
+      "test/world/gen2/wg2_layouts.test.js"
+    ]
+  },
+  {
+    "name": "WG2L-new-dropped",
+    "file": "src/world/gen2/edit/editLayers.js",
+    "old": "  return [...prototypes.filter((town) => !ids.has(town.id)), ...specs];",
+    "new": "  return [...prototypes.filter((town) => !ids.has(town.id)), ...specs.filter((spec) => prototypes.some((town) => town.id === spec.id))];",
+    "tests": [
+      "test/world/gen2/wg2_layouts.test.js"
+    ]
+  },
+  {
+    "name": "WG2L-plane-shifted",
+    "file": "src/world/gen2/bakeCodec.js",
+    "old": "  out.set(text, 8); out.set(body, 8 + text.length + pad);",
+    "new": "  out.set(text, 8); out.set(body, 8 + text.length + pad + 1);",
+    "tests": [
+      "test/world/gen2/wg2_layouts.test.js"
+    ]
   }
 ]
