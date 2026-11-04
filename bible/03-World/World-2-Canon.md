@@ -81,10 +81,10 @@ filed by the 32-pixel cells their rectangles reach, so a hook asked at a point w
 the order they were installed: the same sums as a walk over them all.
 
 A region eases into the world's ground over `REGION_BLEND_PX` (8) inside its edge, once. A pixel's byte is that ease at
-its node, the share there laid over the world's own byte in the far views' metres (`gen2Ground.js` `BYTE_METRES`, held to
-`geology.js` `byteMetres`). The shaper eases the region in over the world's own ground: where a region's bytes reach a pixel's reads,
-it reads them under the regions (`gen2Beneath`, `tamrielGround.js` `groundUnderRegions`), with no region's byte or
-climate. So the near ground and the far view's byte agree across the band.
+its node, the share there laid over the world's own byte in the far views' metres (`gen2Ground.js` `BYTE_METRES`, held
+to `geology.js` `byteMetres`). The shaper eases the region in over the world's own ground: where a region's bytes reach
+a pixel's reads, it reads them under the regions (`gen2Beneath`, `tamrielGround.js` `groundUnderRegions`), with no
+region's byte or climate. So the near ground and the far view's byte agree across the band.
 
 ## The manifest
 
@@ -103,9 +103,9 @@ alone, so a client that left a published region out, or whose fit refused it, st
 Rivers carry discharge from runoff (`hydrology.js` `runoff`, Budyko's shape), lose water in a dry land, and need
 `RIVER_KM2` of drainage. A course's surface never rises; its bed is under it by `riverDepth`. A closed hollow holds
 water to where evaporation meets inflow: brimful and spilling, a terminal lake, or a salt flat. A spring's pool reaches
-`POOL_PX` from it (its radius, some 150 m). Channels are carved by the sampler from the courses. The sampler reads the ground between
-cells: a lake's shore is where the ground meets its level, and a dune field fades out - never a step or a straight
-shore at a cell's edge (`regionSampler.js` `waterAt`).
+`POOL_PX` from it (its radius, some 150 m). Channels are carved by the sampler from the courses. The sampler reads the
+ground between cells: a lake's shore is where the ground meets its level, and a dune field fades out - never a step or a
+straight shore at a cell's edge (`regionSampler.js` `waterAt`).
 
 The drawn water ends on that same line: `shoreDistance` is a point's metres from the water's edge (a channel's half
 width; a lake's or a spring's ground under its level over the slope), the nearest where a river runs into a lake, and
