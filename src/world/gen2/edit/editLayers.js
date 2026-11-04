@@ -1,4 +1,4 @@
-// WG2 THE EDITOR'S MODEL ("Editing"): a designer's changes as data, never written
+// WG2 THE EDITOR'S MODEL: a designer's changes as data, never written
 // into the bake - named layers of operations (brushes on the ground, biome paint, roads, settlements, a building moved
 // or removed), applied in order over the bake by `editedSampler`. The ground's changes are kept as patches filed by
 // 16-pixel tile, so an edit costs what it touches. Every operation says the rectangle it moves, and the stages it
@@ -55,10 +55,25 @@ export function docTowns(doc) {
   return { specs, removed };
 }
 /** A region's towns from its prototypes and a document: every town the document places, one of a prototype's id standing
- *  in that prototype's place - a prototype laid out again by hand (tools: layout.html). @param {any[]} prototypes @param {EditDoc|null} doc */
+ *  in that prototype's place - a prototype laid out again by hand (scenes/townLayoutEditor.js). @param {readonly any[]} prototypes @param {EditDoc|null} doc */
 export function regionTowns(prototypes, doc) {
   const { specs } = docTowns(doc), ids = new Set(specs.map((spec) => spec.id));
   return [...prototypes.filter((town) => !ids.has(town.id)), ...specs];
+}
+/** How a town is made and minted: settlementGen.js generateBakedTown, buildingRecord.js mintIds and settlementMapId.
+ *  @typedef {{ generate: Function, mint: Function, mapId: Function }} TownLaw */
+/** One town made on `ground` and minted under its ordinal's map id from `book`, the buildings in `removed` taken out. Answers
+ *  the town and the book it minted. @param {any} ground @param {any} spec @param {any} book @param {Set<string>} removed @param {TownLaw} law */
+export function madeTown(ground, spec, book, removed, law) {
+  const made = law.generate(ground, spec), mapId = law.mapId(spec.ordinal), minted = law.mint(made.id, mapId, made.buildings, book);
+  return { town: { ...made, mapId, ordinal: spec.ordinal, buildings: minted.buildings.filter((/** @type {any} */ b) => !removed.has(b.id)) }, book: minted.book };
+}
+/** A region's towns as its bake makes them for a document (regionTowns), each on `ground` from its book in `books`, which is
+ *  read and never written: the same document makes the same towns however often it is made.
+ *  @param {any} ground @param {readonly any[]} prototypes @param {EditDoc|null} doc @param {Map<string, any>} books @param {TownLaw} law */
+export function madeTowns(ground, prototypes, doc, books, law) {
+  const { removed } = docTowns(doc);
+  return regionTowns(prototypes, doc).map((spec) => madeTown(ground, spec, books.get(spec.id), removed, law));
 }
 /** The ordinal a newly placed town takes: one past every ordinal already given (the prototypes' and the document's).
  *  @param {Iterable<number>} taken */
@@ -159,6 +174,11 @@ export function editedSampler(S, doc) {
   };
   const paints = doc.layers.filter((L) => L.visible).flatMap((L) => L.ops.filter((o) => o.kind === 'biome'));
   const ground = (x, y) => S.heightAt(x, y) + deltaAt(x, y), ways = authoredCourses(doc, ground);
+  // the slope of the bake's land and the patches together: their gradients' sum, never the sum of their slopes
+  const gradientAt = (x, y) => {
+    const d = 0.5 / res, [gx, gy] = S.gradientAt(x, y);
+    return /** @type {[number, number]} */ ([gx + (deltaAt(x + d, y) - deltaAt(x - d, y)) / (2 * d * PIXEL_M), gy + (deltaAt(x, y + d) - deltaAt(x, y - d)) / (2 * d * PIXEL_M)]);
+  };
   return {
     ...S, patches, ways,
     heightAt: (x, y) => onCourses(ways, x, y, ground(x, y)),
@@ -171,7 +191,8 @@ export function editedSampler(S, doc) {
       for (const p of paints) if (Math.sqrt(sq(x - /** @type {number} */ (p.x)) + sq(y - /** @type {number} */ (p.y))) * PIXEL_M < /** @type {number} */ (p.r)) out.biome = p.biome;
       return out;
     },
-    slopeAt: (x, y) => { const d = 0.5 / res, gx = (deltaAt(x + d, y) - deltaAt(x - d, y)) / (2 * d * PIXEL_M), gy = (deltaAt(x, y + d) - deltaAt(x, y - d)) / (2 * d * PIXEL_M); return S.slopeAt(x, y) + Math.sqrt(gx * gx + gy * gy); },
+    gradientAt,
+    slopeAt: (x, y) => { const [east, south] = gradientAt(x, y); return Math.sqrt(east * east + south * south); },
   };
 }
 

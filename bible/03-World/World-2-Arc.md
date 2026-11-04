@@ -33,8 +33,9 @@ each river's cells and the client carves the channel from the course.
 
 ### Settlements (`src/world/gen2/settle/`, `src/world/settle2/`)
 
-The building record and the RMB adapter; site selection by type; the generator's stages; terrain adaptation (plinths,
-terraces with pads and retaining walls, stilts and platforms); a validator. Towns are made offline on the bake's own
+The building record; the generator's stages; terrain adaptation (plinths, terraces with pads and retaining walls,
+stilts and platforms); a validator. The RMB adapter and site selection by type are built and pinned, but wired into
+nothing yet (Open). Towns are made offline on the bake's own
 ground and ship in their region's bake, refused whole on any problem. In the streamed world they stand with doors,
 interiors, walls, gates, yards, paths, terraces, stairs, wells, stalls, docks, bridges and stilt platforms, their ways
 worn into the ground. A door is judged on the ground the stream draws (`padLaw.js` `drawnAt`). A town's plan is a ring, a spine or a
@@ -67,7 +68,7 @@ static door and its interior as the subrecord's. `scenes/dungeonContext.js` has 
 - A layer under the world's own readers, not a second pipeline: the kernel, its workers, the rings and the collision
   stay. A region is bounded by what those reads carry; the classic skin sees its bytes, not its grain.
 - Exact arithmetic for every gameplay field: no sine, exponent, `**`, `Math.hypot`, random or clock. A sweep holds
-  `src/world/gen2/`.
+  `src/world/gen2/` and `src/world/settle2/`, `Math` read only by its exact members' names.
 - The canon is the repository's own: the authored geography, the owner's relief and the tables, never the player's
   traced picture. So a published region stays inland.
 - The published set's print is recorded under the online `GROUND_LAW`. Publishing is the owner's call; the Bay's
@@ -110,7 +111,32 @@ settlements without RMB and the editor are ours.
 - Crops standing on the towns' fields.
 - A wall round a bent town: the convex hull leaves an empty corner inside it.
 - Publishing a region (the owner's call).
+- A province's memory. One lean tile installed holds 1.91 MB on each thread that installs it (0.52 MB of bytes kept,
+  0.65 MB of planes, 0.74 MB of the sampler's grain and dune fields). The 628 tiles of all nine provinces would hold
+  1.2 GB a thread, 4.8 GB across the main thread and the terrain, roads and deep-water workers. Installing only the
+  tiles about the player is not built.
 - Two tiles' rivers may not meet exactly in a province's overlap; the canon and the continent's inflow keep them close.
 - A terrace's floor may stand over its pad's middle, so its door is never under the drawn ground.
-- In a region's edge band, where the regions hold half its ground or more but not all of it, neither the region's water
-  nor the landforms' is drawn, so a river's channel there runs dry.
+- The water in a region's edge band. A region's own water is drawn only where the regions hold the whole ground (a share
+  of 0.999: `gen2WaterAt`, `gen2ShoreAt` and `world/water/streamLevels.js` `paintedLevel`), and the landforms' waters
+  stand down where they hold half or more. So across the whole band a region's channels, carved into the eased ground,
+  run dry, and its lakes' cells there are dry ground: Hammerfell's 65.3 km of channel, Black Marsh's 152.2 km and 399
+  lake cells of 56 lakes (lake 176's own ground 1.7 m under its level at a share of 0.93). Drawing it needs a level for
+  water over ground that is partly the world's own: the region's surface stands over the eased banks wherever the
+  world's ground lies lower, as Hammerfell's does by some 1,100 m.
+- Two provinces' tiles together. Each province is cut on the one lattice, but its tiles are a tiling of its own, and
+  only one tiling's tiles may overlap (`gen2Ground.js` `gen2Install`, `manifest.js` `manifestProblems`). 72 lattice
+  cells hold land of two provinces and are a tile of each, and 758 pairs of two provinces' tiles overlap, so no two
+  neighbouring provinces can be published together. Across a border their shares would need to sum to one, as one
+  tiling's do.
+- The roads to a World 2.0 town past the Bay. The roads past the Bay run between Arena's places alone
+  (`world/arenaLocations.js` `arenaRoadTowns`, `scenes/tamrielPlacesHost.js`), so none is laid to a region's town; its
+  tracks end 0.7 of its radius and 8 m out. The sites that pull the ground past the Bay are Arena's places and the
+  capitals (`scenes/landformSitesHost.js`), and a town's pixel takes the shaped ground as it stands: an Arena site within
+  a site's reach would pull the region's ground under the pads its town was baked on. How many stand that near the
+  prototypes is not measured: it needs the player's Arena files.
+- Modules built and pinned but wired into nothing (`tools/unreachedBaseline.json`). `edit/prefabCheck.js`, an artist's
+  prefab and glTF checked, waits for the World Editor's checks panel to call it; `settle/rmbAdapter.js`, a Daggerfall
+  block's buildings read as records, for a town that mixes RMB blocks with generated ones; `settle/siteSelect.js`, a
+  site's worth by type, for towns placed by it (the prototypes' centres are written by hand); `vegetation.js`, the
+  plants, for a bake that ships plant planes (a lean bake carries none).

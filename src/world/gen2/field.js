@@ -2,7 +2,6 @@
 // A RASTER FIELD over world pixels - elevation, rainfall, soil and the
 // rest. A grid of `w` x `h` cells, `res` cells to a world pixel, its cell (0, 0) at world pixel (x0, y0); cell (i, j)
 // covers [x0 + i / res, x0 + (i + 1) / res). Coordinates are the world's (Bay pixels, negative west and north of it).
-import { fnv1a } from '../../formats/fnv1a.js';
 
 /** @typedef {{ x0: number, y0: number, res: number }} FieldFrame */
 
@@ -76,8 +75,3 @@ export function catmull(p0, p1, p2, p3, t) {
 export const D8X = Int8Array.of(1, 1, 0, -1, -1, -1, 0, 1);
 export const D8Y = Int8Array.of(0, 1, 1, 1, 0, -1, -1, -1);
 export const D8L = Float64Array.of(1, Math.SQRT2, 1, Math.SQRT2, 1, Math.SQRT2, 1, Math.SQRT2);
-
-/** FNV-1a over a field's bytes: its print, for the stage's key and the pins. @param {Field} f */
-export function fieldPrint(f) {
-  return fnv1a(new Uint8Array(f.data.buffer, f.data.byteOffset, f.data.byteLength)).toString(16).padStart(8, '0');
-}

@@ -7,7 +7,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { settlementMapId, isTownOrdinal, SETTLEMENT_ORDINAL_MAX, WG2_ORDINAL_BASE, mintIds } from '../../../src/world/gen2/settle/buildingRecord.js';
-import { opProblems, docTowns, nextOrdinal, newDoc, addOp, addLayer, withLayer } from '../../../src/world/gen2/edit/editLayers.js';
+import { opProblems, docTowns, nextOrdinal, newDoc, addOp, addLayer, withLayer, madeTowns } from '../../../src/world/gen2/edit/editLayers.js';
 import { bakeTowns } from '../../../src/world/gen2/regionBake.js';
 import { decodeBake, bakePrint } from '../../../src/world/gen2/bakeCodec.js';
 import { regionSampler } from '../../../src/world/gen2/regionSampler.js';
@@ -20,16 +20,25 @@ import { newHistory, saveDraft, advanceRevision, rollback, published } from '../
 import { SETTLEMENT_LANE, SETTLEMENT_ORDINAL_LIMIT } from '../../../src/world/settlement/settlementPlaces.js';
 import { readBake, BAKE_DIR, bakeBytes, townLedger } from '../../../tools/wg2Bake.mjs';
 import { testRegion } from '../../../src/world/gen2/testRegions.js';
+import { settle2BlockOf, settle2BlockName } from '../../../src/world/settle2/settle2Towns.js';
 
 const read = (p) => readFileSync(new URL(`../../../${p}`, import.meta.url), 'utf8');
 const bytesOf = (id) => readBake(`${BAKE_DIR}/${id}.wg2.gz`);
 const TAVA = TEST_SETTLEMENTS[0];
+/** A town as its region's bake ships it. @param {string} region @param {string} id */
+const bakedTown = (region, id) => decodeBake(bytesOf(region)).header.towns.find((t) => t.id === id);
 
-test('WG2 IDENTITY: a town\'s ordinal is a whole number the lane\'s upper half holds; anything else is refused, never minted into the published settlements\' half (mutant: the guard)', () => {
+test('WG2 IDENTITY: a town\'s ordinal is a whole number from 1 the lane\'s upper half holds; anything else is refused, never minted into the published settlements\' half, and a town of ordinal 0 - whose streamed blocks would stand empty - is refused by the editor\'s check and the validator (mutants: the guard, ordinal 0 let in)', () => {
   for (const bad of [undefined, null, Number.NaN, -1, 1.5, '3', SETTLEMENT_ORDINAL_MAX + 1]) {
     assert.equal(isTownOrdinal(bad), false, `${bad}`);
     assert.throws(() => settlementMapId(/** @type {any} */ (bad)), RangeError, `${bad} refused`);
   }
+  assert.equal(isTownOrdinal(0), false, 'no town holds 0: its blocks count from 1');
+  assert.equal(settle2BlockOf(settle2BlockName(0, 3, 4)), null);
+  assert.deepEqual(opProblems({ kind: 'settlement', spec: { id: 'set-zero', ordinal: 0 } }), ['ordinal']);
+  const tava = bakedTown('hammerfell-test', TAVA.id), S = regionSampler(decodeBake(bytesOf('hammerfell-test')), { bare: true });
+  assert.ok(settlementProblems(S, { ...tava, ordinal: 0 }, { minted: true }).some((p) => /^ordinal 0$/.test(p)), 'the validator names it, so the bake refuses it');
+  assert.ok(!settlementProblems(S, tava, { minted: true }).some((p) => /^ordinal/.test(p)));
   for (const n of [0, 1, 5, SETTLEMENT_ORDINAL_MAX]) {
     const id = settlementMapId(n);
     assert.equal(id >>> 20, SETTLEMENT_LANE);
@@ -139,17 +148,40 @@ test('WG2 IDENTITY: a revision drafted over a publication no longer live is refu
   const seq = (r, k) => Object.freeze({ ...r, state: 'retired', log: Object.freeze([{ from: 'staging', to: 'published', by: 'bo', at: 't', seq: k }]) });
   const live = Object.freeze({ ...h.revisions[2], state: 'published', log: Object.freeze([{ from: 'staging', to: 'published', by: 'bo', at: 't', seq: 4 }]) });
   const mixed = { revisions: [seq(h.revisions[0], 1), seq(h.revisions[1], 3), seq(h.revisions[2], 2), Object.freeze({ ...live, n: 4 })] };
-  assert.equal(rollback(mixed, { by: 'bo', at: 't' }).history.revisions[4].note, 'rollback to 2', 'the one published before the live one, not the highest number');
+  assert.equal(rollback(mixed, { by: 'bo', at: 't', conflicts: [] }).history.revisions[4].note, 'rollback to 2', 'the one published before the live one, not the highest number');
 });
 
-test('WG2 IDENTITY: the editor reads a document through docTowns, mints under each town\'s own ordinal, and its publishing gates are the revision\'s own - staging recorded, protected records imported, never assumed (mutants: the editor\'s gates)', () => {
+test('WG2 IDENTITY: a region\'s towns made as the editor makes them - its prototypes on the bake\'s own ground, from the ledger\'s books - stand as its bake ships them; a district drawn again is the same town however often it is made, its kept buildings their ids, and no book is written (mutants: the book written back, the prototypes left out)', () => {
+  const d = decodeBake(bytesOf('blackmarsh-test')), S = regionSampler(d, { bare: true });
+  const books = new Map(Object.entries(townLedger()).map(([id, row]) => [id, row.book])), was = JSON.stringify([...books]);
+  const law = { generate: generateBakedTown, mint: mintIds, mapId: settlementMapId }, protos = TEST_SETTLEMENTS.filter((t) => t.region === 'blackmarsh-test');
+  const shape = (towns) => towns.map((t) => [t.id, t.mapId, t.buildings.map((b) => [b.id, b.slot.join(','), b.home?.key ?? null, b.at.x, b.at.y])]);
+  const shipped = madeTowns(S, protos, null, books, law).map((made) => made.town);
+  assert.deepEqual(shape(shipped), shape(d.header.towns), 'the prototypes as the bake ships them');
+  const [hist] = shipped, district = hist.buildings.find((b) => b.role === 'house').district;
+  const spec = { ...protos[0], variant: 1, regenerate: [district], keep: { roads: hist.roads, buildings: hist.buildings, features: hist.features, terrainOps: hist.terrainOps } };
+  const doc = addOp(newDoc('blackmarsh-test', d.print), 0, { kind: 'settlement', spec });
+  const once = madeTowns(S, protos, doc, books, law).map((made) => made.town), twice = madeTowns(S, protos, doc, books, law).map((made) => made.town);
+  assert.equal(once.length, 1, 'the document\'s town of the prototype\'s id stands in its place');
+  assert.deepEqual(shape(twice), shape(once));
+  const kept = new Set(hist.buildings.filter((b) => b.district !== district).map((b) => b.id));
+  assert.ok(once[0].buildings.filter((b) => kept.has(b.id)).length === kept.size, 'every building outside the district keeps its id');
+  assert.equal(JSON.stringify([...books]), was, 'the ledger\'s books unwritten');
+});
+
+test('WG2 IDENTITY: the editor makes a region\'s towns as the bake does - its prototypes and the document\'s, minted from the ledger\'s books, never a book of its own - and its publishing gates are the revision\'s own: staging recorded, protected records imported and judged against the change from the live publication, the rollback\'s too (mutants: the editor\'s gates, the prototypes unseen, the session\'s book, the retired ids untold)', () => {
   const ed = read('src/tools/worldEditor.js');
-  assert.match(ed, /const \{ specs, removed \} = docTowns\(doc\)/);
-  assert.match(ed, /settlementMapId\(spec\.ordinal\)/);
+  assert.match(ed, /madeTowns\(townGround\(doc\), prototypes\(\), doc, LEDGER_BOOKS, TOWN_LAW\)/);
+  assert.match(ed, /const prototypes = \(\) => TEST_SETTLEMENTS\.filter\(\(t\) => t\.region === st\.region\.header\.id\)/);
+  assert.doesNotMatch(ed, /books\.set\(|st\.books/i, 'no view mints a book of its own');
+  assert.match(ed, /st\.bare = regionSampler\(d, \{ bare: true \}\)/, 'the ground the bake makes its towns on');
   assert.doesNotMatch(ed, /staged: true/);
   assert.doesNotMatch(ed, /propertyConflicts\([^)]*, \[\]\)/);
   assert.match(ed, /problems: check\(last\.doc\), staged: st\.staged\.has\(last\.print\), conflicts: protectedConflicts\(last\.doc\)/);
+  assert.match(ed, /propertyConflicts\(from, doc, st\.protected, \{ retired: retiredBy\(towns\(from\), towns\(doc\)\) \}\)/);
+  assert.match(ed, /from = published\(st\.revs\)\?\.doc \?\? null/);
+  assert.match(ed, /rollback\(st\.revs, \{ by: \$\('who'\)\.value, at: at\(\), conflicts: target \? protectedConflicts\(target\.doc\) : \[\] \}\)/);
   assert.match(read('tools/wg2Bake.mjs'), /const \{ removed \} = docTowns\(doc\), towns = regionTowns\(/, 'the bake reads its towns through the same door (editLayers.js regionTowns reads docTowns)');
-  assert.match(ed, /spec: \{ \.\.\.o\.spec, variant: \(o\.spec\.variant \?\? 0\) \+ 1, regenerate: \[best\.b\.district\],/, 'a district made again: the next drawing, the town\'s seed its own');
+  assert.match(ed, /const remade = \(spec\) => \(\{ \.\.\.spec, variant: \(spec\.variant \?\? 0\) \+ 1, regenerate: \[best\.b\.district\],/, 'a district made again: the next drawing, the town\'s seed its own');
   assert.doesNotMatch(ed, /seed: o\.spec\.seed \+ 1/);
 });

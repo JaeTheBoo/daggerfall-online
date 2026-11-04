@@ -8,10 +8,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readBake, BAKE_DIR, townLedger } from '../../../tools/wg2Bake.mjs';
 import { decodeBake } from '../../../src/world/gen2/bakeCodec.js';
-import { regionSampler } from '../../../src/world/gen2/regionSampler.js';
-import { generateBakedTown, doorSillLevel, padBuriesSill } from '../../../src/world/gen2/settle/settlementGen.js';
+import { regionSampler, REGION_BLEND_PX } from '../../../src/world/gen2/regionSampler.js';
+import { generateBakedTown, doorSillLevel, padBuriesSill, FIELD_WATER_M, STALL_FOOT, STALL_BACK, townRectOf, wayGap, PREFABS, SETTLEMENT_KINDS } from '../../../src/world/gen2/settle/settlementGen.js';
 import { settlementProblems } from '../../../src/world/gen2/settle/settlementValidate.js';
-import { siteNeeds } from '../../../src/world/gen2/settle/siteSelect.js';
+import { siteNeeds, siteScore, townSites } from '../../../src/world/gen2/settle/siteSelect.js';
 import { TEST_SETTLEMENTS } from '../../../src/world/gen2/settle/testSettlements.js';
 import { mintIds, buildingProblems, settlementMapId, parseBuildingId, legacyBuildingId, WG2_SETTLEMENT_LANE, WG2_ORDINAL_BASE, SETTLEMENT_ORDINAL_MAX } from '../../../src/world/gen2/settle/buildingRecord.js';
 import { legacyBuildings } from '../../../src/world/gen2/settle/rmbAdapter.js';
@@ -74,11 +74,65 @@ test('WG2 SETTLEMENT: one spec makes one town, and the culture shapes it - stilt
   assert.ok(settlementProblems(S['hammerfell-test'], spill).some((p) => /the town's pixel/.test(p)));
 });
 
-test('WG2 SITES: each type finds its own ground - the mine by the ore, the fortress on its height, the stilt village at the water\'s edge (mutants: a type\'s weights, the water town\'s reach)', () => {
+test('WG2 SETTLEMENT: a field stands on fertile ground or within FIELD_WATER_M of water - made again and as baked (mutant: the field\'s water unread)', () => {
+  let fields = 0;
+  for (const spec of TEST_SETTLEMENTS) for (const t of [town(spec), baked(spec)]) {
+    const ground = S[spec.region];
+    for (const f of t.features.filter((one) => one.kind === 'field')) {
+      const fertile = /** @type {any} */ (ground.env(...f.at)).fertility >= 0.15, wet = ground.waterNear(...f.at, FIELD_WATER_M) < FIELD_WATER_M;
+      assert.ok(fertile || wet, `${t.id}: a field at ${f.at} on barren ground with no water within ${FIELD_WATER_M} m`);
+      fields++;
+    }
+  }
+  assert.ok(fields > 8, `${fields} fields`);
+});
+
+test('WG2 SETTLEMENT: a stall stands clear of every way by its half-width and 0.2 m, as a plot does - made again and as baked (mutant: a stall in a way)', () => {
+  let stalls = 0;
+  for (const spec of TEST_SETTLEMENTS) for (const t of [town(spec), baked(spec)]) {
+    const L = ([x, y]) => [(x - t.centre.x) * TERRAIN_SIZE, (y - t.centre.y) * TERRAIN_SIZE];
+    for (const stall of t.features.filter((one) => one.kind === 'stall')) {
+      const c = L(stall.at), ground = townRectOf([c[0] - stall.dir[0] * STALL_BACK, c[1] - stall.dir[1] * STALL_BACK], stall.dir, STALL_FOOT, 0);
+      for (const way of t.roads) assert.ok(wayGap(way.pts.map(L), ground) >= way.width / 2 + 0.2 - 1e-9, `${t.id}: a stall at ${c.map((v) => v.toFixed(1))} in a ${way.kind} way`);
+      stalls++;
+    }
+  }
+  assert.ok(stalls > 10, `${stalls} stalls`);
+});
+
+test('WG2 SETTLEMENT: a district\'s own trade stands in its own building alone, so a house stands for no more than one of each service the town needs - made again and as baked (mutant: a district\'s trade in a house)', () => {
+  const houses = new Set(PREFABS.filter((p) => p.role === 'house').map((p) => p.id));
+  for (const spec of TEST_SETTLEMENTS) for (const t of [town(spec), baked(spec)]) {
+    const standIns = t.buildings.filter((b) => b.role !== 'house' && houses.has(b.prefab)), wanted = new Set(t.services.map((svc) => (svc === 'store' ? 'shop' : svc)));
+    for (const b of standIns) assert.ok(wanted.has(b.role), `${t.id}: a house stands for a ${b.role} the town does not need`);
+    for (const role of wanted) assert.ok(standIns.filter((b) => b.role === role).length <= 1, `${t.id}: more than one house stands for its ${role}`);
+  }
+});
+
+test('WG2 SITES: each type finds its own ground - the mine by the ore, the fortress on its height, the stilt village at the water\'s edge; a type\'s best sites are its best scores, best first, each its spacing from the others and none in the edge band (mutants: a type\'s weights, the water town\'s reach, the sites\' spacing, their order)', () => {
   const [, mine, hold, , hist] = TEST_SETTLEMENTS.map(town), H = S['hammerfell-test'];
   assert.ok(siteNeeds(H, mine.centre.x, mine.centre.y).ore > 0.5);
   assert.ok(siteNeeds(H, hold.centre.x, hold.centre.y).defense > 0.2);
   assert.ok(siteNeeds(S['blackmarsh-test'], hist.centre.x, hist.centre.y).water > 0.8);
+  // a type's best site is its own ground - a mine's by the ore - and a water town stands on its water or nowhere
+  const [mineSite] = townSites(H, 'miningTown', { step: 4, count: 1 });
+  assert.ok(siteNeeds(H, mineSite.x, mineSite.y).ore > 0.5, 'a mining town\'s best site by the ore');
+  const reedford = TEST_SETTLEMENTS.find((spec) => spec.type === 'riverTown');
+  assert.ok(siteScore(H, 'riverTown', reedford.x, reedford.y) > -Infinity, 'Reedford\'s own site');
+  assert.equal(siteScore(H, 'riverTown', mineSite.x, mineSite.y), -Infinity, `no river town ${H.waterNear(mineSite.x, mineSite.y, 1000)} m from water`);
+  // a hamlet's best ground is broad, so its next-best lattice points stand within its spacing of one another
+  const step = 2, sites = townSites(H, 'hamlet', { step, count: 4 }), gap = SETTLEMENT_KINDS.find((kind) => kind.key === 'hamlet').spacing / 819.2;
+  assert.equal(sites.length, 4);
+  let best = -Infinity;
+  const R = H.rect;
+  for (let y = R.y + REGION_BLEND_PX + 1; y < R.y + R.h - REGION_BLEND_PX - 1; y += step) for (let x = R.x + REGION_BLEND_PX + 1; x < R.x + R.w - REGION_BLEND_PX - 1; x += step) best = Math.max(best, siteScore(H, 'hamlet', x + 0.5, y + 0.5));
+  assert.equal(sites[0].v, best, 'the first the lattice\'s best');
+  sites.forEach((site, i) => {
+    assert.equal(site.v, siteScore(H, 'hamlet', site.x, site.y));
+    assert.ok(H.weight(site.x, site.y) >= 1, 'past the edge band');
+    if (i) assert.ok(site.v <= sites[i - 1].v, 'best first');
+    for (const other of sites.slice(0, i)) assert.ok((other.x - site.x) * (other.x - site.x) + (other.y - site.y) * (other.y - site.y) >= gap * gap, 'its spacing from each');
+  });
 });
 
 test('WG2 REGENERATE: one district made again leaves every other district\'s buildings where they stood with their ids, the town\'s shape and roads its own, sound under the validator, no service twice; a retired id is never given again (mutants: the kept districts, the id book, the structure by the variant, the services kept)', () => {

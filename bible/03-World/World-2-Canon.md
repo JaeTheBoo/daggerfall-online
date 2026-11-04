@@ -26,8 +26,10 @@ at `res` cells a pixel covers [x0 + i / res, x0 + (i + 1) / res). A facing is a 
 ## Determinism
 
 Every gameplay field - a bake, the sampler, a town, a plant, an edit - is built from `+ - * /`, `Math.sqrt`, `floor`,
-`round`, `abs`, `min`, `max`, `imul` and bit operations. `exact.js` `INEXACT_CALLS` lists what is barred, and
-`wg2_foundation.test.js` sweeps `src/world/gen2/` and the streamed towns' `src/world/settle2/` for it and for `**`.
+`ceil`, `round`, `abs`, `sign`, `min`, `max`, `imul` and bit operations. `exact.js` `INEXACT_CALLS` lists what is
+barred, and `EXACT_MATH` the members of `Math` a field may read. `wg2_foundation.test.js` sweeps `src/world/gen2/` and
+the streamed towns' `src/world/settle2/` for a barred call, for `**` in any form, and for `Math` reached any other way
+(by a string, destructured or handed on).
 An angle a gameplay field needs comes from `atan2Exact`, the arctangent built of those operations alone. Sorting breaks
 every tie by index. The priority
 queue (`gridOps.js` `CellHeap`) pops equal keys lowest index first.
@@ -64,17 +66,25 @@ Bay's corner) into the tiles that hold its land, each baked over its core grown 
 the seam crossfades them: `regionSampler.js` `weight` is a product of the axes' eases, a partition of unity, and
 `gen2Ground.js` lays every region's share over the world's ground. Tiles of one tiling stand over each other's bands;
 anything else overlapping is refused, at install and in the manifest. All nine provinces make 628 tiles: about 11 s
-and 0.59 MB gzipped each, a third of that lean.
+and 0.59 MB gzipped each, a third of that lean. Each province's tiles are a tiling of its own, so two provinces' tiles
+that overlap along their border are refused together: no two neighbouring provinces stand at once (Arc, Open).
 
 ## The seam
 
 `gen2Ground.js` holds the installed bakes, fetched under the app's root (`scenes/gen2Host.js` `bakeUrl`).
 `tamrielHeightByte` asks `gen2Byte` before the land rows, `tamrielClimateAt` asks `gen2Climate` after them, the shaper's
 `landAt` takes `gen2Units`, and `terrainGen.js` paints `paintGen2Waters` by `gen2WaterAt`, the water a settlement keeps
-off as well (`settlement/settlementStand.js` `pixelWaters`). A region eases into the world's ground over
-`REGION_BLEND_PX` (8) inside its edge. The bakes ride the `tamriel` message to the terrain, roads and deep-water
-workers. A bake made on another fit is refused. With none installed every hook answers nothing: undefined, `gen2WaterAt`
-false and `gen2Share` 0. The kept roads past the Bay are keyed by `gen2Stamp`.
+off as well (`settlement/settlementStand.js` `pixelWaters`). The bakes ride the `tamriel` message to the terrain, roads
+and deep-water workers. A bake made on another fit is refused. With none installed every hook answers nothing: undefined,
+`gen2WaterAt` false and `gen2Share` 0. The kept roads past the Bay are keyed by `gen2Stamp`. The installed regions are
+filed by the 32-pixel cells their rectangles reach, so a hook asked at a point walks only the regions filed there, in
+the order they were installed: the same sums as a walk over them all.
+
+A region eases into the world's ground over `REGION_BLEND_PX` (8) inside its edge, once. A pixel's byte is that ease at
+its node, the share there laid over the world's own byte in the far views' metres (`gen2Ground.js` `BYTE_METRES`, held
+to `geology.js` `byteMetres`). The shaper eases the region in over the world's own ground: where a region's bytes reach
+a pixel's reads, it reads them under the regions (`gen2Beneath`, `tamrielGround.js` `groundUnderRegions`), with no
+region's byte or climate. So the near ground and the far view's byte agree across the band.
 
 ## The manifest
 
@@ -92,10 +102,10 @@ alone, so a client that left a published region out, or whose fit refused it, st
 
 Rivers carry discharge from runoff (`hydrology.js` `runoff`, Budyko's shape), lose water in a dry land, and need
 `RIVER_KM2` of drainage. A course's surface never rises; its bed is under it by `riverDepth`. A closed hollow holds
-water to where evaporation meets inflow: brimful and spilling, a terminal lake, or a salt flat. A spring's pool is
-`POOL_PX` across. Channels are carved by the sampler from the courses. The sampler reads the ground between
-cells: a lake's shore is where the ground meets its level, and a dune field fades out - never a step or a straight
-shore at a cell's edge (`regionSampler.js` `waterAt`).
+water to where evaporation meets inflow: brimful and spilling, a terminal lake, or a salt flat. A spring's pool reaches
+`POOL_PX` from it (its radius, some 150 m). Channels are carved by the sampler from the courses. The sampler reads the
+ground between cells: a lake's shore is where the ground meets its level, and a dune field fades out - never a step or a
+straight shore at a cell's edge (`regionSampler.js` `waterAt`).
 
 The drawn water ends on that same line: `shoreDistance` is a point's metres from the water's edge (a channel's half
 width; a lake's or a spring's ground under its level over the slope), the nearest where a river runs into a lake, and
@@ -113,12 +123,13 @@ never upstream.
 The landforms' own rivers and lakes (`tamrielWaters.js`) are the world's ground's: where the regions hold half of it or
 more (`gen2Share`, `REGION_HOLDS`), the region's ground stands instead and those waters stand down - unpainted, and none
 to `waterAt`, `carvedWaterAt` or the shore - so no lake of Cyrodiil's lies on a region's hills. A region's own water is
-drawn where the regions hold the whole ground.
+drawn where the regions hold the whole ground, so none is drawn across its edge band (Arc, Open).
 
 ## Plants
 
 `vegetation.js` `plantsIn` grows each species of the biomes present on its own jittered lattice, thinned by its grove
-field, never past a need (`speciesProblems`); trees keep their spacing. The same box grows the same plants.
+field, never past a need (`speciesProblems`); trees keep their spacing. The same box grows the same plants. Nothing
+ships it yet: a lean bake carries no plant planes.
 
 ## Buildings and settlements
 
@@ -127,8 +138,9 @@ place, a footprint, doors on the street side, an interior and, for a house, a ho
 `rmb:<mapId>:<key>@<layout>` from `rmbAdapter.js`, nothing moved. New: `<settlement>/b<seq>`; `mintIds` keeps an id
 across a regeneration when the same plot stands on the same ground, and never gives a retired one again. Each building
 keeps a block slot [bx, by, record] in its pixel's location, and a house's home key is the game's building key for it
-(`talkTopics.js` `makeBuildingKey`). A settlement's map id lane is 0x342, its ordinals from `WG2_ORDINAL_BASE`
-(0x40000): the lane's lower half is RMB-CONTRACTS' published settlements', so no two share an id.
+(`talkTopics.js` `makeBuildingKey`). A settlement's map id lane is 0x342, its ordinals counted from `WG2_ORDINAL_BASE`
+(0x40000): the lane's lower half is the published settlements', so no two share an id. A town's ordinal is 1 or more
+(`isTownOrdinal`): a streamed town's blocks count from 1, so the editor's check and the validator refuse 0.
 
 Each town's book is kept in the ledger (`data/townBooks.json`, its ordinal beside it): the bake mints from it and writes
 back what it minted, so a re-bake keeps every id, slot and home key. A town takes its ordinal when it is placed, the
@@ -149,9 +161,16 @@ is a spine along its nearest shore, or a spine where no shore is near. No way in
 A plot is refused where any way comes within its half-width and 0.2 m of the plot, measured exactly (`wayGap`: two convex
 shapes meet nearest at a corner of one), and the validator names a building a way runs through. A building stands
 forward in its plot until its door is within 4.5 m of its street (`DOOR_STREET_M`), never past the plot's front; the
-ground it leaves behind is its yard. A service takes the best plot its own building fits; else the best of the next
-eight (`SERVICE_TRIES`) is grown to that building, its front kept on its street, and the plots behind it give way. A
-house stands for a service only where no plot can be grown.
+ground it leaves behind is its yard.
+
+A service takes the best plot its own building fits; else the best of the next eight (`SERVICE_TRIES`) is grown to that
+building, its front kept on its street, and the plots behind it give way. A house stands for a service only where no
+plot can be grown. A district's own trade past the town's services (a commercial district's shops, an industrial one's
+smithies) stands only in its own building: where none fits its plot, the plot is a house.
+
+A market stall stands on the plaza's ring at 0.7 of its radius, facing the well, an eighth of a turn from the next. None
+stands where a way comes within its half-width and 0.2 m of the stall's ground (`STALL_FOOT`, the cells the streamed
+town shuts under it).
 
 A wall rounds what is built: the convex hull of the town's buildings, their yards, its streets inside the footprint and
 its plaza, grown 8 m round (`wallHull`, `WALL_MARGIN`). It is laid in pieces of at most 24 m (`WALL_PIECE`), each at its
@@ -171,7 +190,8 @@ A terrace's door too near its street for a stair past the pad is drawn flush. It
 the street.
 
 A track leaves by each way in, 8 m at a time out to 0.7 of the radius and 8 m more, and stops at water, the region's edge or a slope over 1 in 4. Its fields are strips beside it of seeded
-size, on dry ground no steeper than 0.08, fertile or near water, outside the town and clear of one another.
+size, on dry ground no steeper than 0.08, fertile (0.15) or within `FIELD_WATER_M` (160 m) of water, outside the town and
+clear of one another.
 
 A door's path runs from its stair's foot, else its sill, to its street's edge, from its level there to the drawn ground
 at its end. A home whose plot leaves 1.5 m round it has a yard (`YARD`): a wall 1.1 m high round its plot, in pieces of
@@ -214,15 +234,24 @@ gates, wells and stalls, so the arrival's ray meets the ground and never a linte
 An editor document is frozen data: layers of operations (`editLayers.js` `opProblems` names a bad one). A road eases the
 ground to its smoothed level across its width and shoulder; a hand-drawn river cuts a channel under a surface that never
 rises, and a bake with the document stands it as a river whatever it carries. Its ground changes are patches filed by
-16-pixel tile. The editor and the bake read a document's towns through one door (`docTowns`): the settlements its
-visible layers place and the buildings they remove. History is a stack of documents. Packages carry a print and the bake
-they edit.
+16-pixel tile. History is a stack of documents. Packages carry a print and the bake they edit.
+
+The editor and the bake make a region's towns through one door (`madeTowns`, over `regionTowns` and `docTowns`): its
+prototypes and the settlements a document's visible layers place, one of a prototype's id in its place, on the ground
+without the shipped towns' pads, the buildings the document removes taken out. Each is minted from its book in the
+ledger, never from one a view minted, so the ids, slots and home keys the editor shows are the ones the bake gives.
 
 A revision goes draft, review, staging, published (`revisions.js`); each gate is in `advanceRevision`. A revision
 publishes only over the publication it was drafted from, and a publication retires the last; a rollback publishes the
-one published before the live one, in the order they were published. `propertyGuard.js` refuses a change over a
-protected record. The editor checks the revision it advances, not the open document; staging passes only when it is
-recorded against the revision's print; and publishing waits on the protected records, imported from a file.
+one published before the live one, in the order they were published. The editor checks the revision it advances, not
+the open document; staging passes only when it is recorded against the revision's print; and publishing waits on the
+protected records, imported from a file.
+
+`propertyGuard.js` judges the change from the live publication (none: the bake as it ships) to the one it makes, and a
+rollback's the same way. A conflict is ground an operation lays or takes away over a protected point (a layer shown or
+hidden counts), brushes over it laid in another order, a building it names removed or moved, or a building that stood
+and stands no more (`retiredBy`). A building's records are judged by their building, so a town drawn again round one it
+keeps is none. A change never checked does not pass.
 
 ### A town laid out by hand
 

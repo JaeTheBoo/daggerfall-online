@@ -1,5 +1,5 @@
 // @ts-check
-// WG2 THE SAMPLER ("Reading a bake"): what a client reads of a decoded bake - the
+// WG2 THE SAMPLER: what a client reads of a decoded bake - the
 // ground's height anywhere in it, its water, its byte and climate a pixel, and the environment a plant or a town asks
 // for. Runtime and worker-safe: exact arithmetic over the bake's planes, nothing worked out that the bake did
 // not already hold except the surface's grain and the rivers' channels, both pure in the point.
@@ -16,7 +16,7 @@ export const REGION_BLEND_PX = 8;
 const GRAIN_M = [0, 1.5, 4, 2.5, 2, 3, 4, 3, 3, 0.5, 0.6, 9, 6, 5, 1.5, 1, 1.2, 0.2, 3];
 const GRAIN_SLOPE_M = 14;
 const DUNES = 1;
-/** A spring's pool's radius, world pixels (some 150 m). */
+/** A spring's pool's radius, world pixels (some 150 m: the pool is about 300 m across). */
 export const POOL_PX = 0.18;
 /** How far a plant or a town may ask after water, metres (the rivers are filed this far out). */
 export const WATER_REACH_M = 160;
@@ -77,7 +77,7 @@ export function regionSampler(bake, o = {}) {
     return { d, half, bank, surface: sg.as + (sg.bs - sg.as) * t, depth: sg.ad + (sg.bd - sg.ad) * t, river: sg.river, q: sg.q };
   };
   const inside = (x, y) => x >= rect.x && y >= rect.y && x < rect.x + rect.w && y < rect.y + rect.h;
-  // a spring's pool: a bowl POOL_PX across, its water a little over the ground the bake stood at the spring
+  // a spring's pool: a bowl of POOL_PX's radius, its water a little over the ground the bake stood at the spring
   const pools = (header.springs ?? []).map((sp) => ({ x: sp.x, y: sp.y, level: elev.cubicAt(sp.x, sp.y) + 0.3, name: sp.name }));
   const poolAt = (x, y) => {
     for (const p of pools) { const d2 = (x - p.x) * (x - p.x) + (y - p.y) * (y - p.y); if (d2 < POOL_PX * POOL_PX) return { p, u: Math.sqrt(d2) / POOL_PX }; }
@@ -158,7 +158,9 @@ export function regionSampler(bake, o = {}) {
      *  banks or a lake's four cells, else NaN: a lake's by its ground's height under the level over the slope. */
     shoreDistance(x, y) {
       // the water about it is a channel's, a pool's and a lake's together (waterAt): its shore the nearest of their
-      // edges, so a river's bank never calls the lake it runs into dry
+      // edges, so a river's bank never calls the lake it runs into dry. `api` here is the point's own ground and slope,
+      // each read of the sampler once however many of its waters ask (pointReads)
+      const api = pointReads(x, y);
       let best = NaN;
       const take = (/** @type {number} */ edge) => { if (!(edge >= best)) best = edge; };
       const course = channel(x, y);
@@ -200,11 +202,24 @@ export function regionSampler(bake, o = {}) {
       }
       return best < reach ? best : Infinity;
     },
+    /** The gradient (rise over run, east and south) at a world point, from the bake's land. @param {number} x @param {number} y
+     *  @returns {[number, number]} */
+    gradientAt(x, y) {
+      const e = 0.5 / header.res, gx = (elev.cubicAt(x + e, y) - elev.cubicAt(x - e, y)) / (2 * e * PIXEL_M), gy = (elev.cubicAt(x, y + e) - elev.cubicAt(x, y - e)) / (2 * e * PIXEL_M);
+      return [gx, gy];
+    },
     /** The slope (rise over run) at a world point, from the bake's land. @param {number} x @param {number} y */
     slopeAt(x, y) {
-      const e = 0.5 / header.res, gx = (elev.cubicAt(x + e, y) - elev.cubicAt(x - e, y)) / (2 * e * PIXEL_M), gy = (elev.cubicAt(x, y + e) - elev.cubicAt(x, y - e)) / (2 * e * PIXEL_M);
-      return Math.sqrt(gx * gx + gy * gy);
+      const [east, south] = api.gradientAt(x, y);
+      return Math.sqrt(east * east + south * south);
     },
+  };
+  /** One point's ground and slope, each read of the sampler once however often it is asked; the point is the reads' own.
+   *  @param {number} x @param {number} y */
+  const pointReads = (x, y) => {
+    /** @type {number | undefined} */
+    let ground, slope;
+    return { heightAt: (/** @type {any[]} */ ..._point) => (ground ??= api.heightAt(x, y)), slopeAt: (/** @type {any[]} */ ..._point) => (slope ??= api.slopeAt(x, y)) };
   };
   return api;
 }

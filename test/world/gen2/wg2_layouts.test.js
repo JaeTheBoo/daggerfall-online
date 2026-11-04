@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { decodeBake, bakeHeader, bakePrint, withTowns } from '../../../src/world/gen2/bakeCodec.js';
 import { regionSampler } from '../../../src/world/gen2/regionSampler.js';
-import { generateBakedTown, PREFABS, RAYS } from '../../../src/world/gen2/settle/settlementGen.js';
+import { generateBakedTown, PREFABS, RAYS, polyDist } from '../../../src/world/gen2/settle/settlementGen.js';
 import { settlementProblems } from '../../../src/world/gen2/settle/settlementValidate.js';
 import { TEST_SETTLEMENTS } from '../../../src/world/gen2/settle/testSettlements.js';
 import { regionTowns, docTowns, newDoc, addOp } from '../../../src/world/gen2/edit/editLayers.js';
@@ -89,6 +89,13 @@ test('LAYOUT AUTHORED every prototype laid out again as its own layout stands ev
       assert.equal(stood.role, b.role, `${spec.name}: ${b.key} keeps its role`);
     });
     assert.deepEqual(settlementProblems(S[spec.region], again), [], spec.name);
+    // each door's path runs to its street's edge, measured from its own door
+    const local = (point) => [(point[0] - again.centre.x) * P, (point[1] - again.centre.y) * P], ways = again.roads.map((way) => ({ ...way, pts: way.pts.map(local) }));
+    for (const f of again.features.filter((one) => one.kind === 'path')) {
+      const from = local(f.at), end = [from[0] + f.dir[0] * f.length, from[1] + f.dir[1] * f.length];
+      const gap = Math.min(...ways.map((way) => polyDist(way.pts, end[0], end[1]) - way.width / 2));
+      assert.ok(Math.abs(gap) < 1, `${spec.name}: a path ends ${gap.toFixed(2)} m from its street's edge`);
+    }
   }
 });
 

@@ -137,14 +137,14 @@ import { DIR_DELTA, MAP_W, MAP_H } from './road/roadNetwork.js';
 import { perlinNoise } from './perlin.js';
 import { CLIMATES } from '../formats/mapsTables.js';
 import { inEtherLaw, etherClimateAt } from './ethericSea.js';   // AUDIT CAPTAIN'S SEA G3: the Eltheric Ocean's climates past the table (worker-safe)
-import { tamrielClimateAt, bayEdgeDistance, SEAM_PX, largeOfByte, groundBefore } from './tamriel/tamrielGround.js';   // AUDIT TESA II Z8: the continent's zones past the Bay's seam (worker-safe); RELIEF-PEAKS: the large map's law
+import { tamrielClimateAt, bayEdgeDistance, SEAM_PX, largeOfByte, groundBefore, groundUnderRegions } from './tamriel/tamrielGround.js';   // AUDIT TESA II Z8: the continent's zones past the Bay's seam (worker-safe); RELIEF-PEAKS: the large map's law
 import { tamrielBiomeAt } from './tamriel/tamrielBiomes.js';   // BREATHTAKER3: a zone's own landforms
 import { landformLattice, tamrielLandformAt, continentShare, TAMRIEL_TOP, TAMRIEL_LANDFORM_DIALS } from './tamriel/tamrielLandforms.js';   // BREATHTAKER3: the land past the Bay below the heightmap's grain
 import { tamrielWatersShaper } from './tamriel/tamrielWaters.js';   // CYRODIIL-WATERS: the rivers and lakes past the Bay, carved
 import { redMountainReaches, redMountainLand, redMountainTopNear, redMountainSmooth, redMountainGround } from './tamriel/redMountain.js';   // RED-MOUNTAIN: the volcano stood on the land past the Bay
 import { worldPixelKey, inWorldGrid } from './worldWide/worldGrid.js';   // BAY-LEFT-GROUND: the sites past the Bay, by the world's key (worker-safe)
 import { tamrielRangeAt, rangeBound, rangeShaper } from './tamriel/tamrielRanges.js';   // RELIEF-PEAKS: the ranges past the Bay under the heightmap's grain, and Red Mountain (worker-safe)
-import { gen2Regions, gen2Units } from './gen2/gen2Ground.js';   // The published regions' ground
+import { gen2Regions, gen2Units, gen2Reaches, gen2Beneath } from './gen2/gen2Ground.js';   // The published regions' ground
 
 
 /** At or under this, a height is DFU's: the beach line with its jitter, the highest height the tile classifier can
@@ -1376,6 +1376,9 @@ function continentGround(woods, climates) {
   };
 }
 
+/** The continent's ground `cont` read under the published regions: its heights and climates the world's own. */
+const continentUnder = (cont) => ({ ...cont, height: (x, y) => gen2Beneath(() => cont.height(x, y)), climateAt: (x, y) => gen2Beneath(() => cont.climateAt(x, y)) });
+
 /** AUDIT LANDFORMS III C1, LANDFORM7: one network layer's arms from the pixels within `around` of (px, py), each a
  *  segment from its pixel's centre to its edge, in world samples (x east, y north). */
 function armsAbout(net, px, py, around, span, half) {
@@ -1412,6 +1415,14 @@ function nearestD2(segs, gx, gy, r2) {
   return d2;
 }
 
+/** The kernel's height from its terms as sampleKernel hands it to a shaper: the small term `low` (scaled already), the
+ *  large `noise`, the ground noise `grain`, held to the sea's floor and DFU's ceiling - the same sums in the same order. */
+function kernelHeight(low, noise, grain) {
+  const height = low + noise * NOISE_MAP_SCALE + grain;
+  if (height < SCALED_OCEAN_ELEVATION) return SCALED_OCEAN_ELEVATION;
+  return height < MAX_TERRAIN_HEIGHT ? height : MAX_TERRAIN_HEIGHT;
+}
+
 /** One pixel's shaper: its paths' segments gathered from the 3x3 pixels round it, the sites about it, and the closure
  *  the kernel calls. */
 function pixelShaper(woods, nets, hill, ground, sites, beyond, px, py, span, half, hDim, cont = null) {
@@ -1425,11 +1436,16 @@ function pixelShaper(woods, nets, hill, ground, sites, beyond, px, py, span, hal
   const around = sitesAbout(woods, sites, beyond, px, py, span, hDim, ground);
   const near = around.filter((s) => s.x1 + s.reach > ox && s.x0 - s.reach < ox + span && s.y1 + s.reach > oy && s.y0 - s.reach < oy + span);
   const kept = new Float64Array(1), owned = !!cont && gen2Regions().length > 0;   // A published region may reach this pixel
+  // The ground a region's share eases in over is the world's own: a region's bytes and climate hold its ease already, so
+  // a pixel whose reads (the kernel's windows, the landforms' nodes) come within 5 of a region reads under the regions
+  const under = owned ? groundUnderRegions(woods) : null;
+  const lawOf = (pixelX, pixelY) => (under && gen2Reaches(pixelX - 5, pixelY - 5, 11, 11) ? under : woods);
+  const ownTerms = lawOf(px, py) === woods ? null : kernelTerms(under, px, py, hDim);
   // BREATHTAKER3: past the Bay's seam the continent's own landforms (world/tamriel/tamrielLandforms.js) - their lattice over
   // this pixel; `whole` where every sample of it is the continent's (the Bay's hills never asked); CYRODIIL-WATERS: the
   // rivers and lakes that reach it (world/tamriel/tamrielWaters.js), carved into the land
   const past = bayEdgeDistance(px, py), continent = !!cont && continentPixel(px, py);
-  const tl = continent ? landformLattice(cont, ox, oy, span, span) : null;
+  const tl = continent ? landformLattice(ownTerms ? continentUnder(cont) : cont, ox, oy, span, span) : null;
   const whole = !!tl && past >= SEAM_PX + 1 + TAMRIEL_LANDFORM_DIALS.ramp;
   const waters = continent ? tamrielWatersShaper(px, py, span) : null;
   // RED-MOUNTAIN: the volcano stood on the land where it reaches this pixel (and a road's profile one pixel on)
@@ -1522,7 +1538,7 @@ function pixelShaper(woods, nets, hill, ground, sites, beyond, px, py, span, hal
   const termsOf = (qx, qy) => {
     const k = qy * MAP_W + qx;
     let t = terms.get(k);
-    if (!t) terms.set(k, t = { ...kernelTerms(woods, qx, qy, hDim), cliff: cliffFade(woods, qx, qy, hDim) });   // AUDIT LANDFORMS II I1
+    if (!t) terms.set(k, t = { ...kernelTerms(lawOf(qx, qy), qx, qy, hDim), cliff: cliffFade(woods, qx, qy, hDim) });   // AUDIT LANDFORMS II I1
     return t;
   };
   // Each layer's segments within its reach of this pixel's box, in ONE global order - by pixel row, column, then the
@@ -1602,6 +1618,10 @@ function pixelShaper(woods, nets, hill, ground, sites, beyond, px, py, span, hal
     // held over it as a cut is - never under the smaller of the unpulled land and LANDFORM_FLOOR
     const raw = h + (cliff ? reliefLift(low) * cliff(x, y) : reliefLift(low));
     const least = raw < LANDFORM_FLOOR ? raw : LANDFORM_FLOOR;
+    if (ownTerms) {   // the world's own ground here, as the kernel stands it from its own bytes
+      low = ownTerms.base(x, y) * BASE_HEIGHT_SCALE;
+      h = kernelHeight(low, ownTerms.noise(x, y), g);
+    }
     let land = landAt(gx, gy, h, h - g, low, cliff ? cliff(x, y) : 1, near);
     if (land < least) land = least;
     const keep = kept[0];

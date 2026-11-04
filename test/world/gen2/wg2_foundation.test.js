@@ -6,7 +6,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { INEXACT_CALLS, noise2, fbmExact, ridgedExact, rand01, seedOf, atan2Exact } from '../../../src/world/gen2/exact.js';
+import { INEXACT_CALLS, EXACT_MATH, noise2, fbmExact, ridgedExact, rand01, seedOf, atan2Exact } from '../../../src/world/gen2/exact.js';
 import { tableProblems, PROFILES, BIOME_TABLE, provinceProfile } from '../../../src/world/gen2/tables.js';
 import { worldManifest, manifestProblems, groundPrint, manifestPrint, manifestRefuses, touchesBay, GENERATORS } from '../../../src/world/gen2/manifest.js';
 import { STAGE_GRAPH, STAGE_ORDER, staleAfter } from '../../../src/world/gen2/stageGraph.js';
@@ -16,18 +16,23 @@ import { THEATRE_COUNT } from '../../../src/world/worldWide/worldGrid.js';
 import { CLIMATES } from '../../../src/formats/mapsTables.js';
 
 const files = (dir) => readdirSync(dir).flatMap((f) => (statSync(join(dir, f)).isDirectory() ? files(join(dir, f)) : f.endsWith('.js') ? [join(dir, f)] : []));
-const code = (src) => src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '').replace(/'(?:[^'\\\n]|\\.)*'|`(?:[^`\\]|\\.)*`/g, "''");
+const code = (src) => src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '').replace(/'(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*"|`(?:[^`\\]|\\.)*`/g, "''");
+/** The barred uses in code (comments and strings taken out): a barred call, the `**` operator in any form, and Math read
+ *  any way but by one of its exact members' names - by a string, destructured, handed on. */
+const MATH_USE = new RegExp(`\\bMath\\b(?!\\.(?:${EXACT_MATH.join('|')})\\b)`);
+const inexact = (c) => [...INEXACT_CALLS.filter((call) => c.includes(call)), ...(/\*\*/.test(c) ? ['**'] : []), ...(MATH_USE.test(c) ? ['Math beyond its exact members'] : [])];
 
-test('WG2 EXACT: no module of world/gen2 or world/settle2 calls an approximated function, a clock or the `**` operator - two machines on one revision make the same ground and the same towns to the bit (mutants: a Math.pow let in, the list emptied, the towns unswept)', () => {
+test('WG2 EXACT: no module of world/gen2 or world/settle2 calls an approximated function, a clock or the `**` operator - two machines on one revision make the same ground and the same towns to the bit (mutants: a Math.pow let in, the list emptied, a `**=` let in, Math read by name, Math destructured, the towns unswept)', () => {
   assert.ok(INEXACT_CALLS.includes('Math.pow') && INEXACT_CALLS.includes('Math.random') && INEXACT_CALLS.includes('Math.hypot') && INEXACT_CALLS.includes('Date.now'));
+  assert.deepEqual([...EXACT_MATH].sort(), ['PI', 'SQRT1_2', 'SQRT2', 'abs', 'ceil', 'floor', 'imul', 'max', 'min', 'round', 'sign', 'sqrt'], 'Math\'s exact members alone');
+  for (const sample of ['a **= 2;', "Math['pow'](2, 3);", 'Math["exp"](1);', 'const { pow } = Math;', 'const M = Math;', 'Math?.exp(1);', 'Reflect.get(Math, "pow");', 'x = a ** b;'])
+    assert.ok(inexact(code(sample)).length, `the sweep sees ${sample}`);
+  for (const sample of ['Math.sqrt(2) * Math.max(a, b);', '/** a ** b, Math.pow */ x = a * b;', "const s = 'Math.pow';", 'x = Math.PI / 2;'])
+    assert.deepEqual(inexact(code(sample)), [], `and not ${sample}`);
   const bad = [];
   const swept = [...files('src/world/gen2'), ...files('src/world/settle2')];
   assert.ok(swept.some((f) => f.endsWith('regionBake.js')) && swept.some((f) => f.endsWith('settle2Blocks.js')), 'the ground and the towns both read');
-  for (const f of swept) {
-    const c = code(readFileSync(f, 'utf8'));
-    for (const call of INEXACT_CALLS) if (c.includes(call)) bad.push(`${f}: ${call}`);
-    if (/[^*/]\*\*[^*/=]/.test(c)) bad.push(`${f}: **`);
-  }
+  for (const f of swept) for (const use of inexact(code(readFileSync(f, 'utf8')))) bad.push(`${f}: ${use}`);
   assert.deepEqual(bad, []);
 });
 

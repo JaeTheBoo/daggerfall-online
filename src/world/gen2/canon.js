@@ -80,10 +80,9 @@ export function canonRelief(px, py) {
   return top + (bot - top) * ty;
 }
 
-/** The ranges' spines and the rivers' courses as segments, picture units. */
+/** The ranges' spines as segments, picture units. */
 const segsOf = (polys) => polys.flatMap((p, k) => p.pts.slice(1).map((b, i) => ({ k, ax: p.pts[i][0], ay: p.pts[i][1], bx: b[0], by: b[1] })));
 const RANGE_SEGS = segsOf(MOUNTAIN_RANGES);
-const RIVER_SEGS = segsOf(RIVERS);
 
 /** The strongest range at a picture point: its index, its lift (gain at the spine to 0 at the band's edge, the
  *  authored tent of tamrielGeography.js rangeLift) and the distance to its spine in units.
@@ -98,14 +97,6 @@ export function canonRange(px, py) {
   }
   return { range, lift, d };
 }
-/** The distance to the nearest authored great river's course, picture units (Infinity past `reach`).
- *  @param {number} px @param {number} py @param {number} reach */
-export function canonRiverDistance(px, py, reach) {
-  let best = reach * reach;
-  for (const s of RIVER_SEGS) { const d2 = segmentD2(px, py, s.ax, s.ay, s.bx, s.by); if (d2 < best) best = d2; }
-  return best < reach * reach ? Math.sqrt(best) : Infinity;
-}
-
 /** The canon's print: what a bake read, so a change to the authored geography or the relief moves every key. */
 export function canonPrint() {
   const s = JSON.stringify([PROVINCES.map((p) => [p.key, p.rings]), MOUNTAIN_RANGES, RIVERS, reliefData().scale, reliefData().cells]);

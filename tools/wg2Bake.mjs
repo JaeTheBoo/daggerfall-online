@@ -5,7 +5,8 @@
 // (tiling.js; `--tile`, `--overlap`) and prints their manifest rows; `--lean` writes the runtime planes alone (a
 // published tile's cut, bakeCodec.js RUNTIME). Reads the repository alone: no ARENA2. Each town is minted from its book in
 // the ledger (TOWN_BOOKS), so a building that stands again keeps its id, slot and home key; a bake written to the
-// game's own directory writes the books it minted back.
+// game's own directory writes the books it minted back. `--byte-law` writes the far views' height of each byte
+// (gen2Ground.js BYTE_METRES) from geology.js byteMetres, and bakes nothing.
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { gzipSync, gunzipSync } from 'node:zlib';
@@ -26,10 +27,22 @@ import { docTowns, regionTowns } from '../src/world/gen2/edit/editLayers.js';
 import { settlementOnPixel } from '../src/world/settlement/settlementPlaces.js';
 import { setTamrielFit, tamrielFit } from '../src/world/tamriel/tamrielFrame.js';
 import { canonReady } from '../src/world/gen2/canon.js';
+import { byteMetres } from '../src/world/gen2/geology.js';
 
 await canonReady();   // the relief is its own chunk: loaded before any bake reads the canon
 
 export const BAKE_DIR = 'public/worldgen2';
+
+/** The module whose table of each byte's far height the seam reads (BYTE_METRES). */
+export const BYTE_LAW_FILE = 'src/world/gen2/gen2Ground.js';
+/** BYTE_METRES's rows: every byte's far height from byteMetres, each number as JavaScript reads it back exactly. */
+export function byteLawRows() {
+  const rows = [];
+  for (let b = 0; b < 256; b += 8) rows.push(`  ${Array.from({ length: 8 }, (_, i) => String(byteMetres(b + i))).join(', ')},`);
+  return rows.join('\n');
+}
+/** The table's opening and closing lines in BYTE_LAW_FILE. */
+export const BYTE_LAW_OPEN = 'export const BYTE_METRES = Object.freeze([\n', BYTE_LAW_CLOSE = '\n]);';
 
 /** The ledger of the towns' books: each town's ordinal and the book its ids were minted from. */
 export const TOWN_BOOKS = 'src/world/gen2/data/townBooks.json';
@@ -66,6 +79,12 @@ export const readBake = (file) => new Uint8Array(gunzipSync(readFileSync(file)))
 
 if (isMain(import.meta.url)) {
   const args = process.argv.slice(2), arg = (k) => (args.includes(k) ? args[args.indexOf(k) + 1] : null);
+  if (args.includes('--byte-law')) {
+    const src = readFileSync(BYTE_LAW_FILE, 'utf8'), from = src.indexOf(BYTE_LAW_OPEN) + BYTE_LAW_OPEN.length, to = src.indexOf(BYTE_LAW_CLOSE, from);
+    writeFileSync(BYTE_LAW_FILE, src.slice(0, from) + byteLawRows() + src.slice(to));
+    console.log(`${BYTE_LAW_FILE}: 256 bytes' far heights`);
+    process.exit(0);
+  }
   const which = args.find((a) => !a.startsWith('--') && ![arg('--out'), arg('--doc'), arg('--province'), arg('--tile'), arg('--overlap')].includes(a)) ?? 'all', out = arg('--out') ?? BAKE_DIR, check = args.includes('--check');
   const province = arg('--province'), m = worldManifest();
   const theatre = province ? Number(Object.keys(PROVINCE_OF_ID).find((t) => PROVINCE_OF_ID[t] === province)) : 0;

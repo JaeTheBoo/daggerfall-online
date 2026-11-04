@@ -1,5 +1,5 @@
 // @ts-check
-// WG2 A TOWN'S LAYOUT BY HAND (src/tools/layoutBuilder.js, layout.html): a designer's square, roads, buildings, walls,
+// WG2 A TOWN'S LAYOUT BY HAND (scenes/townLayoutEditor.js lays one out): a designer's square, roads, buildings, walls,
 // docks and fields as data - a settlement spec's `layout`, which the generator lays by its own laws (settle/settlementGen.js
 // authoredLayout) and a World Editor document carries as any town (`settlement` op). Pure: every edit answers a new
 // layout and leaves the old one as it was, so a history is a list of layouts. Points are the world's (map pixels), a

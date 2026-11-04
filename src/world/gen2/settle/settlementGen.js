@@ -1,4 +1,4 @@
-// WG2 SETTLEMENT 2.0 ("Settlements"): A TOWN MADE FROM ITS GROUND, in the stages the
+// WG2 SETTLEMENT 2.0: A TOWN MADE FROM ITS GROUND, in the stages the
 // specification names - A the site and its footprint, B its entrances, plaza and main roads, C its districts, D its
 // streets, E its plots, F its buildings, G the wells, markets, walls, docks, fields and gardens - each reading the
 // land through a region's sampler (regionSampler.js). The culture's style (data/styles.json) changes the geometry, not
@@ -30,6 +30,11 @@ export const DOOR_STREET_M = 4.5;
 export const STAIR_TREAD_LEAST_M = 0.22;
 /** How many of a service's best plots are tried, grown to its own building, before a house stands for it. */
 export const SERVICE_TRIES = 8;
+/** How near water a field on barren ground must lie, metres. */
+export const FIELD_WATER_M = 160;
+/** A market stall's ground, [across, along its facing] metres, its middle STALL_BACK behind its anchor: the counter, its
+ *  posts and its awning (settle2Features.js), shut to the walkers in the streamed town (settle2Blocks.js featureClosed). */
+export const STALL_FOOT = Object.freeze([2.8, 2.4]), STALL_BACK = 0.4;
 /** How far a town's wall stands out from what it holds, and the length of each of its pieces, metres. */
 export const WALL_MARGIN = 8, WALL_PIECE = 24;
 /** The convex hull of points each grown `margin` round (eight ways out), in turn round it: cross products alone. */
@@ -122,7 +127,7 @@ export function generateBakedTown(S, spec) {
   const maxSlope = style.layout === 'terraced' ? TERRACED_SLOPE : STREET_SLOPE;
   const overWater = style.raised;
   const R = type.radius * (0.85 + 0.3 * rand01(seed, 1));
-  // A DESIGNER'S LAYOUT (spec.layout, src/tools/layoutBuilder.js): its square, its roads, its buildings, its walls, docks
+  // A DESIGNER'S LAYOUT (spec.layout, scenes/townLayoutEditor.js): its square, its roads, its buildings, its walls, docks
   // and fields placed by hand, every other law the generator's own - the footing, the terraces, the sills, the stairs,
   // the yards, the paths, the wall's hull and its gates. Its pieces in the world's frame, its square at the town's centre.
   const authored = spec.layout ?? null;
@@ -381,6 +386,8 @@ export function generateBakedTown(S, spec) {
     if (m.gone) return;   // its ground a service's
     let role = m.role ?? roleOf.get(m) ?? byDistrict[m.district.kind] ?? 'house';
     if (!m.role && !roleOf.has(m) && role !== 'house' && rand01(draw, 21, i) < 0.55) role = 'house';
+    // a district's own trade, which the town does not need, stands in its own building alone: where none fits, a house
+    if (!m.role && !roleOf.has(m) && role !== 'house' && !fitsOwn(m, role)) role = 'house';
     const prefab = m.prefab ?? choosePrefab(role, style.key, m.w, m.d, rand01(draw, 22, i)) ?? choosePrefab('house', style.key, m.w, m.d, rand01(draw, 22, i));
     if (!prefab) return;
     const fp = /** @type {[number, number]} */ ([prefab.footprint[0], prefab.footprint[1]]);
@@ -470,7 +477,13 @@ export function generateBakedTown(S, spec) {
   const [px, py] = W(0, 0), approaches = [], gateways = [];
   if (!keep) {
     if (!built || (plaza.r > 0 && authored.well !== false)) features.push({ kind: 'well', district: 'plaza', at: [px, py], level: plaza.level });
-    if (built ? authored.stalls && plaza.r > 0 : type.districts.commercial) for (let k = 0; k < 48; k += 6) features.push({ kind: 'stall', district: 'plaza', at: W(RAYS[k][0] * plaza.r * 0.7, RAYS[k][1] * plaza.r * 0.7), dir: [-RAYS[k][0], -RAYS[k][1]] });
+    if (built ? authored.stalls && plaza.r > 0 : type.districts.commercial) for (let k = 0; k < 48; k += 6) {
+      // a stall on the ring, facing the well - never in a way: its ground kept clear of each as a plot's is
+      const at = [RAYS[k][0] * plaza.r * 0.7, RAYS[k][1] * plaza.r * 0.7], dir = [-RAYS[k][0], -RAYS[k][1]];
+      const ground = townRectOf([at[0] - dir[0] * STALL_BACK, at[1] - dir[1] * STALL_BACK], dir, STALL_FOOT, 0);
+      if (allRoads().some((way) => wayGap(way.pts, ground) < way.width / 2 + 0.2)) continue;
+      features.push({ kind: 'stall', district: 'plaza', at: W(...at), dir });
+    }
     if (built ? authored.walls : type.walls || (style.walls && ['town', 'port', 'riverTown'].includes(type.key))) {
       // the wall round what is built - its houses, their yards, its streets and its plaza, WALL_MARGIN out - never round empty ground;
       // open where it would stand on the water or its shore; a gate where each way in crosses it
@@ -562,7 +575,7 @@ export function generateBakedTown(S, spec) {
             const mid = [start[0] + dx * along + acrossX * side * off, start[1] + dy * along + acrossY * side * off];
             const corners = [[1, 1], [1, -1], [-1, -1], [-1, 1]].map(([a, b]) => [mid[0] + (dx * a * width + acrossX * b * depth) / 2, mid[1] + (dy * a * width + acrossY * b * depth) / 2]);
             if ([mid, ...corners].some((point) => inside(point[0], point[1], 6) || !S.owns(...W(...point)) || waterAt(...point) || slopeAt(...point) > 0.08)) continue;
-            if (/** @type {any} */ (S.env(...W(...mid))).fertility < 0.15 && !S.waterNear(...W(...mid), 160)) continue;
+            if (/** @type {any} */ (S.env(...W(...mid))).fertility < 0.15 && !(S.waterNear(...W(...mid), FIELD_WATER_M) < FIELD_WATER_M)) continue;   // waterNear answers Infinity past its reach
             if (sown.some((other) => sq(other[0] - mid[0]) + sq(other[1] - mid[1]) < sq((width + depth) / 2 + 4))) continue;
             sown.push(mid);
             features.push({ kind: 'field', district: 'fields', at: W(...mid), size: [width, depth], dir: [dx, dy] });

@@ -1,8 +1,9 @@
 // @ts-check
-// WG2 THE BAKE ("The bake"): a region made whole, stage by stage in stageGraph.js's
+// WG2 THE BAKE: a region made whole, stage by stage in stageGraph.js's
 // order - canon, geology, climate, erosion, hydrology, soil, biome, resources - each reading only what the stages before
 // it made. Offline: tools/wg2Bake.mjs runs it and the bake ships; a client only reads a bake (regionSampler.js).
-import { canonGrid, geology, regionGrid, byteMetres, infillCanon, wetHollows } from './geology.js';
+import { canonGrid, geology, regionGrid, infillCanon, wetHollows } from './geology.js';
+import { BYTE_METRES as BYTE_M } from './gen2Ground.js';
 import { climate } from './climate.js';
 import { erode } from './erosion.js';
 import { hydrology } from './hydrology.js';
@@ -13,19 +14,18 @@ import { provinceProfile } from './tables.js';
 import { STAGE_GRAPH } from './stageGraph.js';
 import { canonPrint } from './canon.js';
 import { regionInflow } from './continent.js';
-import { groundPatches, authoredCourses, PATCH_TILE_PX } from './edit/editLayers.js';
+import { groundPatches, authoredCourses, madeTown, PATCH_TILE_PX } from './edit/editLayers.js';
 import { docPrint } from './edit/revisions.js';
 
 /** The generator's law (the manifest's `generatorVersion` names it). A change that moves any bake's bytes for the same
  *  spec raises it, and the old law is kept beside the new one while a published region was baked by it. */
 export const BAKE_GENERATOR = 'wg2-3';
 
-/** The WOODS byte whose far-view height (landforms.js nodeGround) is nearest `m` metres - the byte the kernel and the
- *  far rings read for a pixel of a published region. 0 under the sea. */
-const BYTE_M = Array.from({ length: 256 }, (_, b) => byteMetres(b));
 /** A world pixel's WOODS byte over its ground, `metres` high: 0 is the sea's alone, so ground under the sea's level
  *  inland (a basin the canon lays below it) takes the lowest land byte. @param {number} metres @param {boolean} sea */
 export const pixelByte = (metres, sea) => (metres < 0 && sea ? 0 : byteOfMetres(metres < 0 ? 0 : metres));
+/** The land byte whose far height (gen2Ground.js BYTE_METRES) is nearest `m` metres - the byte the kernel and the far rings read for a
+ *  pixel of a published region. 0 under the sea. @param {number} m */
 export function byteOfMetres(m) {
   if (m < 0) return 0;
   let lo = 6, hi = 255;
@@ -136,9 +136,8 @@ export function bakeTowns(bytes, towns, sampler, law, decode, opts = {}) {
   const baked = towns.map((spec) => {
     const holder = opts.held?.(Math.floor(spec.x), Math.floor(spec.y)) ?? null;
     if (holder) throw new Error(`wg2: ${spec.id} cannot be baked: ${holder} holds its pixel`);
-    const made = law.generate(S, spec), mapId = law.mapId(spec.ordinal), minted = law.mint(made.id, mapId, made.buildings, books.get(spec.id));
-    books.set(spec.id, minted.book);
-    const town = { ...made, mapId, ordinal: spec.ordinal, buildings: minted.buildings.filter((b) => !removed.has(b.id)) };
+    const { town, book } = madeTown(S, spec, books.get(spec.id), removed, law);
+    books.set(spec.id, book);
     const bad = law.problems(S, town, { minted: true });
     if (bad.length) throw new Error(`wg2: ${spec.id} cannot be baked: ${bad.slice(0, 4).join('; ')}`);
     const { keep, ...plain } = town;

@@ -1,5 +1,5 @@
 // @ts-check
-// WG2 THE WORLD MANIFEST ("The manifest"): which world this is - its seed,
+// WG2 THE WORLD MANIFEST: which world this is - its seed,
 // the versions of the geography, the generator, the environment's tables, the authored edits and the settlements, the
 // fit the bakes were made on - and which regions are published. Every gameplay ground a published region changes is
 // bound to the online ground law: `groundPrints` holds the published set's print under each GROUND_LAW, and a pin
