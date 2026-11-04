@@ -233,6 +233,10 @@ into its front yard, its house stands back past them, its wall 0.25 m clear (`RI
 a road tile. Its door faces the road, and a yard tree stands behind about half the houses. A town no road reaches (35
 villages and hamlets of the Bay) keeps a thin, broken belt of sectors round its core (`coreEdge`, `roadReach`).
 
+A house's prestige (its type, its storeys and its quality) is its own plot's: its slot against its town's planned slots
+a side (`RIBBON.perBand` a band), so a plot dropped changes no other house. The first plot by the core on each side of a
+road, and a plot on a corner where another road runs beside it, stand a larger house (House2), a storey taller.
+
 A town grows only on a pixel built with its roads (`terrainGen.js`): one built before the network lands stands its core
 alone, and the rebuild the network's landing makes stands its outskirts, so no plan laid without its roads ever stands
 houses under keys its roads' plan gives others. Online, a grown town's house is sold only where this client's roads are

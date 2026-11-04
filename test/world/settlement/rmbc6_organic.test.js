@@ -13,6 +13,8 @@ import { distanceToSegment as distance, inOrOn } from '../../../src/world/settle
 import { STEP_MAX } from '../../../src/world/settlement/settlementLimits.js';
 import { PAD_CLEAR } from '../../../src/world/settlement/settlementGround.js';
 import { RIBBON, traceRoad } from '../../../src/world/settlement/settlementRibbon.js';
+import { SETTLEMENT_STYLES } from '../../../src/world/settlement/settlementStyles.js';
+import { BUILDING_TYPES } from '../../../src/world/buildingNames.js';
 import { SAMPLE_M, sampleEnv } from '../../../src/world/settlement/settlementStand.js';
 import { MAX_TERRAIN_HEIGHT, STREAMING_TERRAIN_SCALE } from '../../../src/world/terrain/terrainSampler.js';
 
@@ -218,6 +220,40 @@ test('ORGANIC a road read at its own width: one running along the town\'s edge b
     assert.ok(gap <= RIBBON.verge + 0.8, `${c.id}: its gate ${gap.toFixed(1)} m off its road`);
   }
   assert.ok(read >= 4, `${read} plots read`);
+});
+
+test('ORGANIC a house is its own plot\'s: a plot a camp drops changes no other house\'s type, storeys or quality; the first plot by the core and one on a corner where another road meets stand a larger house, a storey taller (mutants: the town\'s slots, the core\'s plot, the corner)', () => {
+  const rect = { xMin: 56, xMax: 72, yMin: 56, yMax: 72 }, paths = new Uint8Array(T * T);
+  for (let i = 0; i < T; i++) { paths[64 * T + i] = 1; paths[i * T + 64] = 1; paths[80 * T + i] = 1; }
+  for (let x = rect.xMin; x < rect.xMax; x++) for (let y = rect.yMin; y < rect.yMax; y++) paths[y * T + x] = 0;
+  const grow = (id, camps = []) => {
+    const job = townGrowthJob({ mapTableData: { mapId: 9000 + id * 7919, locationType: 1 }, name: 'Ownplot' }, 'IliacBay', 17), g = standTownGrowth(300, 200, new Float32Array(D * D).fill(80 / M), job, rect, { paths, camps });
+    return { g, plan: dressSettlement(g.input, g.layout).plan };
+  };
+  let dropped = 0, firsts = 0, corners = 0;
+  for (let id = 1; id <= 12; id++) {
+    const whole = grow(id), cells = whole.g.layout.cells.filter((c) => c.frame), deepest = Math.max(...cells.map((c) => c.k)), far = cells.filter((c) => c.k === deepest);
+    for (const b of whole.plan.buildings) {
+      const cell = cells.find((c) => c.id === b.pad), style = SETTLEMENT_STYLES.IliacBay;
+      if (b.type !== BUILDING_TYPES.House1 && b.type !== BUILDING_TYPES.House2) continue;   // a service's plot
+      if (cell.k === 1 || cell.frame.corner) {
+        if (cell.k === 1) firsts++; else corners++;
+        assert.equal(b.type, BUILDING_TYPES.House2, `${b.anchor} by the core or on a corner`);
+        assert.ok(b.storeys >= style.storeys[0] + 1, `${b.anchor} a storey taller`);
+      }
+    }
+    if (far.length !== 1) continue;   // a plot alone the farthest, so dropping it moves the town's deepest
+    const xs = far[0].poly.map((p) => p[0] / SAMPLE_M), ys = far[0].poly.map((p) => p[1] / SAMPLE_M);
+    const less = grow(id, [{ xMin: Math.floor(Math.min(...xs)), xMax: Math.ceil(Math.max(...xs)), yMin: Math.floor(Math.min(...ys)), yMax: Math.ceil(Math.max(...ys)) }]);
+    if (less.g.layout.cells.some((c) => c.id === far[0].id)) continue;
+    dropped++;
+    const before = new Map(whole.plan.buildings.map((b) => [b.anchor, b]));
+    for (const b of less.plan.buildings.filter((x) => before.has(x.anchor))) {
+      const was = /** @type {any} */ (before.get(b.anchor));
+      assert.deepEqual([b.type, b.storeys, b.quality], [was.type, was.storeys, was.quality], `${b.anchor} as it was`);
+    }
+  }
+  assert.ok(dropped >= 2 && firsts >= 10 && corners >= 1, `${dropped} towns with a plot dropped, ${firsts} first plots, ${corners} corners`);
 });
 
 test('ORGANIC a yard is one terrace: on ground falling a fifth across its road, no corner of a plot stands further off its pad than its style\'s terrace step, and the gentler plots still stand (mutant: the cut\'s limit)', () => {

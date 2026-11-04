@@ -864,8 +864,8 @@
   {
     "name": "RIBBON-pad-own-height",
     "file": "src/world/settlement/settlementRibbon.js",
-    "old": "    return highest > gate + STEP_MAX ? null : { gate, top: Math.min(gate + STEP_MAX, Math.max(natural, highest)) };",
-    "new": "    return highest > gate + STEP_MAX ? null : { gate, top: natural };",
+    "old": "    return highest > gate + STEP_MAX ? null : { gate, top: Math.min(gate + STEP_MAX, Math.max(natural, highest)), corner: beside.corner };",
+    "new": "    return highest > gate + STEP_MAX ? null : { gate, top: natural, corner: beside.corner };",
     "tests": [
       "test/world/settlement/rmbc6_organic.test.js"
     ]
@@ -873,8 +873,8 @@
   {
     "name": "RIBBON-roads-beside-unread",
     "file": "src/world/settlement/settlementRibbon.js",
-    "old": "    const gate = edgeAt(0), highest = Math.max(edgeAt(-halfFront), gate, edgeAt(halfFront), ...roadBeside(poly));",
-    "new": "    const gate = edgeAt(0), highest = Math.max(edgeAt(-halfFront), gate, edgeAt(halfFront));",
+    "old": "    const beside = roadBeside(poly), gate = edgeAt(0), highest = Math.max(edgeAt(-halfFront), gate, edgeAt(halfFront), ...beside.heights);",
+    "new": "    const beside = roadBeside(poly), gate = edgeAt(0), highest = Math.max(edgeAt(-halfFront), gate, edgeAt(halfFront));",
     "tests": [
       "test/world/settlement/rmbc6_organic.test.js"
     ]
@@ -1021,6 +1021,42 @@
     "new": "      const turn = null;",
     "tests": [
       "test/world/settlement/rmbc6_growth.test.js"
+    ]
+  },
+  {
+    "name": "PRESTIGE-town-deepest",
+    "file": "src/world/settlement/settlementRibbon.js",
+    "old": "  const cells = layout.cells.filter((cell) => !cell.core), slots = Math.max(1, layout.bands * RIBBON.perBand);",
+    "new": "  const cells = layout.cells.filter((cell) => !cell.core), slots = Math.max(1, ...cells.map((cell) => cell.k));",
+    "tests": [
+      "test/world/settlement/rmbc6_organic.test.js"
+    ]
+  },
+  {
+    "name": "PRESTIGE-core-plot-plain",
+    "file": "src/world/settlement/settlementRibbon.js",
+    "old": "    const prestige = (cell.k === 1 || cell.frame.corner ? 0.85 : Math.max(0, 1 - (cell.k - 1) / slots) * 0.6) + draw(11, cell.k, side) * 0.1;",
+    "new": "    const prestige = (cell.frame.corner ? 0.85 : Math.max(0, 1 - (cell.k - 1) / slots) * 0.6) + draw(11, cell.k, side) * 0.1;",
+    "tests": [
+      "test/world/settlement/rmbc6_organic.test.js"
+    ]
+  },
+  {
+    "name": "PRESTIGE-corner-plain",
+    "file": "src/world/settlement/settlementRibbon.js",
+    "old": "    const prestige = (cell.k === 1 || cell.frame.corner ? 0.85 : Math.max(0, 1 - (cell.k - 1) / slots) * 0.6) + draw(11, cell.k, side) * 0.1;",
+    "new": "    const prestige = (cell.k === 1 ? 0.85 : Math.max(0, 1 - (cell.k - 1) / slots) * 0.6) + draw(11, cell.k, side) * 0.1;",
+    "tests": [
+      "test/world/settlement/rmbc6_organic.test.js"
+    ]
+  },
+  {
+    "name": "CORNER-unread",
+    "file": "src/world/settlement/settlementRibbon.js",
+    "old": "          corner ||= i > 0 && pastFront;",
+    "new": "          corner ||= false;",
+    "tests": [
+      "test/world/settlement/rmbc6_organic.test.js"
     ]
   }
 ]

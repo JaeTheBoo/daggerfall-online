@@ -134,22 +134,30 @@ export function layoutRibbon(input, env, { core, A: archetype, st: style, pick, 
   // of the road straight out from its gate. Null where those roads climb more than a step past it: no flat pad meets them
   const roadTop = (/** @type {{ at: number[], way: number[], half: number }} */ here, /** @type {number[]} */ out, /** @type {number} */ halfFront, /** @type {Pt[]} */ poly, /** @type {number} */ natural) => {
     const edgeAt = (/** @type {number} */ lengthwise) => height([here.at[0] + here.way[0] * lengthwise + out[0] * here.half, here.at[1] + here.way[1] * lengthwise + out[1] * here.half]);
-    const gate = edgeAt(0), highest = Math.max(edgeAt(-halfFront), gate, edgeAt(halfFront), ...roadBeside(poly));
-    return highest > gate + STEP_MAX ? null : { gate, top: Math.min(gate + STEP_MAX, Math.max(natural, highest)) };
+    const beside = roadBeside(poly), gate = edgeAt(0), highest = Math.max(edgeAt(-halfFront), gate, edgeAt(halfFront), ...beside.heights);
+    return highest > gate + STEP_MAX ? null : { gate, top: Math.min(gate + STEP_MAX, Math.max(natural, highest)), corner: beside.corner };
   };
-  // the road's ground round a plot, out to a terrain cell past its rim, a step and a half apart
+  // the road's ground round a plot, out to a terrain cell past its rim, a step and a half apart; and whether a road
+  // runs beside its sides or back past its front yard, a plot on a corner where another road meets
   const roadBeside = (/** @type {Pt[]} */ poly) => {
-    const found = [], centre = ringCentroid(poly);
-    if (!env.roadAt) return found;
+    const heights = [], centre = ringCentroid(poly), [front, frontEnd] = poly, frontLength = dhypot(frontEnd[0] - front[0], frontEnd[1] - front[1]) || 1;
+    let corner = false;
+    if (!env.roadAt) return { heights, corner };
     for (const [i, from] of poly.entries()) {
       const to = poly[(i + 1) % poly.length], length = dhypot(to[0] - from[0], to[1] - from[1]), steps = Math.max(1, Math.ceil(length / 1.5));
       const away = unit([to[1] - from[1], -(to[0] - from[0])]), outward = away[0] * (from[0] - centre[0]) + away[1] * (from[1] - centre[1]) > 0 ? away : [-away[0], -away[1]];
-      for (let step = 0; step <= steps; step++) for (const offset of [0.75, 2.25, 3.75, 5.25]) {
-        const point = /** @type {Pt} */ ([from[0] + ((to[0] - from[0]) * step) / steps + outward[0] * offset, from[1] + ((to[1] - from[1]) * step) / steps + outward[1] * offset]);
-        if (env.roadAt(point[0], point[1])) found.push(height(point));
+      for (let step = 0; step <= steps; step++) {
+        const base = [from[0] + ((to[0] - from[0]) * step) / steps, from[1] + ((to[1] - from[1]) * step) / steps];
+        const pastFront = Math.abs((frontEnd[0] - front[0]) * (base[1] - front[1]) - (frontEnd[1] - front[1]) * (base[0] - front[0])) / frontLength > RIBBON.frontYard;
+        for (const offset of [0.75, 2.25, 3.75, 5.25]) {
+          const point = /** @type {Pt} */ ([base[0] + outward[0] * offset, base[1] + outward[1] * offset]);
+          if (!env.roadAt(point[0], point[1])) continue;
+          heights.push(height(point));
+          corner ||= i > 0 && pastFront;
+        }
       }
     }
-    return found;
+    return { heights, corner };
   };
   // a bar under any point of a plot's rim, a step and a half apart: the cells' sweep reads its inside alone
   const rimBarred = (/** @type {Pt[]} */ poly) => !!env.blockedAt && poly.some((from, i) => {
@@ -198,7 +206,7 @@ export function layoutRibbon(input, env, { core, A: archetype, st: style, pick, 
           continue;
         }
         cells.push({ id: `r${j}${side > 0 ? 'e' : 'w'}${slot}`, k: slot + 1, j, a: edge, b: edge + depth, poly, natural, low: Math.min(...heights), h: top.top, raised: false, road: [cm(bearing)],
-          frame: { side, at: here.at.map(cm), way: here.way, out, front: cm(front), edge: cm(edge), depth: cm(depth), ground: cm(top.gate), set: cm(set), house: cm(house.deep) } });
+          frame: { side, at: here.at.map(cm), way: here.way, out, front: cm(front), edge: cm(edge), depth: cm(depth), ground: cm(top.gate), set: cm(set), house: cm(house.deep), ...(top.corner ? { corner: true } : {}) } });
         kept++;
         missed = 0;
       }
@@ -223,7 +231,8 @@ export function layoutRibbon(input, env, { core, A: archetype, st: style, pick, 
 export function dressRibbon(input, layout, { openShare }) {
   const style = SETTLEMENT_STYLES[input.style], drawOf = districtDraw(input);
   const plots = [], features = [], proposed = [], districts = [], gates = [];
-  const cells = layout.cells.filter((cell) => !cell.core), deepest = Math.max(1, ...cells.map((cell) => cell.k));
+  // a house's prestige its own slot's and its town's, never what other plots stood: its town's planned slots a side
+  const cells = layout.cells.filter((cell) => !cell.core), slots = Math.max(1, layout.bands * RIBBON.perBand);
   for (const cell of cells) {
     const { side, edge } = cell.frame, draw = drawOf(cell.j), measures = ribbonPlot(cell, style, draw), { point, plot, deep, w, wall, footprint } = measures;
     const id = `${cell.id}.p0`, choose = (/** @type {readonly number[]} */ range, /** @type {number[]} */ ...salt) => range[0] + (range[1] - range[0]) * draw(...salt);
@@ -234,7 +243,8 @@ export function dressRibbon(input, layout, { openShare }) {
       continue;
     }
     const door = point(0, wall), facing = degrees(datan2(-cell.frame.out[0], -cell.frame.out[1]));   // toward its road
-    const prestige = (1 - (cell.k - 1) / deepest) * 0.6 + draw(11, cell.k, side) * 0.1;
+    // the first plot by the core and one on a corner where another road meets stand larger and taller (House2, a storey)
+    const prestige = (cell.k === 1 || cell.frame.corner ? 0.85 : Math.max(0, 1 - (cell.k - 1) / slots) * 0.6) + draw(11, cell.k, side) * 0.1;
     proposed.push({ id, c: cell, fp: footprint, door, facing, prestige, area: 2 * w * deep, tall: choose(style.storeys, 12, cell.k, side) });
   }
   const roads = [...new Set(cells.map((cell) => cell.j))];
