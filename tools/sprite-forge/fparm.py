@@ -55,9 +55,10 @@ def _creases(z, th, bunch):
     return (0.15 + 0.1 * bunch) * wave / total + lopsided
 
 
-def _gauntlet(k, r, cuff_z, c):
+def _gauntlet(k, r, cuff_z, c, still=False):
     """The glove's cuff, as Daggerfall draws it: a short band hugging the sleeve's end at the wrist, its edge a small
-    roll, widening only as far as the wrist inside it. The hand above it is fphand's, gloved."""
+    roll, widening only as far as the wrist inside it. The hand above it is fphand's, gloved. `still`: a gauntlet's
+    cuff, plate or mail, which does not wrinkle or slouch."""
     from fpmodel import loft
     lip = _sleeve_r(cuff_z / WRIST, r)
     top = WRIST - 0.002 * k
@@ -80,6 +81,9 @@ def _gauntlet(k, r, cuff_z, c):
     # a cuff far longer than the wrist's band cannot hold its shape: it slouches in deep folds down its length, faded at
     # its rim (still tucked under) and at the wrist (still inside the hand)
     slouch = long * np.clip(gz / 0.01, 0.0, 1.0) * np.clip((top - cuff_z - gz) / 0.03, 0.0, 1.0)
+    if still:
+        return loft(centre, np.tile([1.0, 0.0, 0.0], (len(z), 1)), np.tile([0.0, 1.0, 0.0], (len(z), 1)),
+                    across * 1.06, deep * 1.06, n=40)
     return loft(centre, np.tile([1.0, 0.0, 0.0], (len(z), 1)), np.tile([0.0, 1.0, 0.0], (len(z), 1)), across, deep, n=40,
                 swell=lambda i, th: 0.25 * rise[i] * _wrinkles(z[i], th) + slouch[i] * _slouch(z[i], th))
 
@@ -99,11 +103,38 @@ def _slouch(z, th):
     return 0.07 * ring * (0.6 + 0.4 * np.sin(th + z * 63.0))
 
 
-# each garment: the layer it covers and the material it is drawn in
+def _vambrace(k, r, cuff_z):
+    """A vambrace: a plate tube over the forearm from below the elbow to past the wrist, flared at its top, a raised
+    band round it near the wrist. Plate holds its shape: no creases."""
+    from fpmodel import _axis_loft
+    z = np.linspace(0.01, cuff_z + 0.02 * k, 48)
+    t = z / WRIST
+    rad = _sleeve_r(t, r) * 1.12 + 0.012 * np.clip((0.06 - z) / 0.05, 0.0, 1.0) ** 2
+    band = 0.004 * np.exp(-((z - (cuff_z - 0.03)) / 0.006) ** 2)
+    return _axis_loft(z, rad + band, (rad + band) * 0.9, caps=(True, False), n=40)
+
+
+def _mail_sleeve(k, r, cuff_z):
+    """A mail sleeve: the sleeve's girth and length, its rings lying flat (the material draws them), no creases."""
+    from fpmodel import _axis_loft
+    z = np.linspace(0.0, cuff_z + 0.012 * k, 48)
+    rad = _sleeve_r(z / WRIST, r) * 1.04
+    return _axis_loft(z, rad, rad * 0.9, caps=(True, False), n=40)
+
+
+# each garment: the layer it covers, the material it is drawn in, and how it is made: a sleeve's creased linen, a
+# vambrace's or a mail sleeve's plain tube; a glove's wrinkled cuff, or a gauntlet's or a mail glove's still one
 GARMENTS = {
-    'linen': {'layer': 'arm', 'mat': 'linen'},
-    'gauntlet': {'layer': 'hand', 'mat': 'gauntlet'},
+    'linen': {'layer': 'arm', 'mat': 'linen', 'make': 'sleeve'},
+    'gauntlet': {'layer': 'hand', 'mat': 'gauntlet', 'make': 'glove'},
+    'vambrace': {'layer': 'arm', 'mat': 'plate', 'make': 'vambrace'},
+    'mail_sleeve': {'layer': 'arm', 'mat': 'mail', 'make': 'mail_sleeve'},
+    'plate': {'layer': 'hand', 'mat': 'plate', 'make': 'plate'},
+    'mail_glove': {'layer': 'hand', 'mat': 'mail', 'make': 'plate'},
 }
+# what the arm wears for each armour material (tools/sprite-forge/armour.py `MATERIALS`): leather the glove and sleeve
+# it always had, chain mail, plate a vambrace and a gauntlet
+ARMOUR = {'Leather': ('linen', 'gauntlet'), 'Chain': ('mail_sleeve', 'mail_glove')}
 
 
 def mats(outfit=OUTFIT):
@@ -124,13 +155,13 @@ def arm(k, r, side='L', outfit=OUTFIT, cuff=None, thumb=None):
     wrist = np.array([0.0, 0.0, WRIST])
     out, piece = [], []
     for g in outfit:
-        layer, m = GARMENTS[g]['layer'], outfit.index(g)
+        layer, m, make = GARMENTS[g]['layer'], outfit.index(g), GARMENTS[g]['make']
         if layer == 'arm':
-            v, t = _sleeve(k, r, cuff_z)
+            v, t = {'sleeve': _sleeve, 'vambrace': _vambrace, 'mail_sleeve': _mail_sleeve}[make](k, r, cuff_z)
             out.append((v, t, m))
             piece.append(np.full(len(v), -1))
         else:
-            v, t = _gauntlet(k, r, cuff_z, c)
+            v, t = _gauntlet(k, r, cuff_z, c, still=make != 'glove')
             out.append((v, t, m))
             piece.append(np.full(len(v), -1))
             for i, (name, (hv, ht)) in enumerate(fphand.meshes(1.0 if thumb is None else thumb).items()):

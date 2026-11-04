@@ -248,6 +248,30 @@ def _creases(i, th, z, near):
     return (0.035 + 0.07 * near) * wave
 
 
+def _sabaton(S):
+    """The kick in plate: the leggings, a flared cuff, a shaft held smooth (plate does not crease), and the foot, all
+    in the plate (materials 3, 2): the boot's own shape, armoured."""
+    r = S['boot_r']
+    z = np.linspace(0.0, 0.14, 12)
+    lv, lt = _axis_loft(z, 0.07 * r * np.ones(len(z)), 0.064 * r * np.ones(len(z)), caps=(True, False), n=36)
+    cz = np.array([0.1, 0.108, 0.125, 0.15, 0.172, 0.18])
+    ca = np.array([0.08, 0.1, 0.104, 0.1, 0.094, 0.084]) * r
+    cv, ct = _axis_loft(cz, ca, ca * 0.93, n=36)
+    z = np.linspace(0.17, SHIN, 60)
+    near = np.clip((z - 0.22) / (SHIN - 0.22), 0.0, 1.0)
+    bv, bt = _axis_loft(z, (0.09 - 0.014 * near) * r, (0.082 - 0.012 * near) * r, n=48)
+    a = math.radians(S['ankle'])
+    f = np.array([0.0, -math.sin(a), math.cos(a)])
+    up = np.array([0.0, 0.0, -1.0]) - f * (-f[2])
+    up /= np.linalg.norm(up)
+    side = np.cross(up, f)
+    fv, ft = _blob_mesh('foot', _foot_blobs, 0.003)
+    fv = _foot_form(fv)
+    ankle = np.array([0.0, 0.0, SHIN])
+    fv = ankle + np.outer(fv[:, 0] * r * 1.08, side) + np.outer(fv[:, 1] * r * 1.08, up) + np.outer(fv[:, 2] * S['foot'], f)
+    return _join([(lv, lt, 3), (cv, ct, 2), (bv, bt, 2), (fv, ft, 2)])
+
+
 def _boot(S):
     """The kick: the laced leggings, the boot's turned-down cuff and its slouched, creased shaft, and the ankle and foot
     bent `ankle` degrees from the shin (materials 3, 2). The leg's front is -Y: the laces' side and the toe's."""
