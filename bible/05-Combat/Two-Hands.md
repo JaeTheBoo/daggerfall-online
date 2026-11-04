@@ -36,7 +36,8 @@ weapon and a spell.
 - **The spell hand** (`spellHandOf`, `src/combat/twoHands/spellHand.js`, `spellHandArm.js`). A one-handed weapon in
   the fighting hand and nothing in the other: a readied spell goes in the free hand and the weapon stays up. The
   swing button is the weapon's; the spell leaves on its own press (`CAST_PRESS`). Otherwise it is DFU's two-handed
-  cast.
+  cast. Either way the hands are the forge's casting hands where they are in, a layer a garment and the element's light
+  over them (`07-Rendering/First-Person-Forge.md`), and the classic archive's where not.
 - **Peers** see both hands: the look carries the pair and the lead, and each strike plays with the hand that made it.
 
 ## Rules

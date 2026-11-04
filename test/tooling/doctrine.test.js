@@ -25,6 +25,7 @@ import { studioListing, STUDIO_TREE } from '../../scripts/studioArtIndex.mjs';  
 import { writePng } from '../../tools/pngIO.mjs';   // AUDIT STUDIO1 C12: the studio arm's own pictures
 import { dwarvenDragonSpriteEntries, DWARVEN_DRAGON_ART } from '../../src/characters/dwarvenDragon.js';   // DWARVEN-DRAGON: its sprites' rows
 import { climbForgeFiles } from '../../src/combat/climbForge.js';   // the climbing hands' forged frames' rows
+import { castForgeFiles } from '../../src/combat/castForge.js';   // the casting hands' forged frames' rows
 import { SADDLE_PICTURES } from '../../src/systems/staffDragon.js';   // DRAGON-RIDE: its saddle's two
 import { SKYRIM_FLORA_PATHS } from '../../src/world/tamriel/skyrimFlora.js';   // Skyrim's plant PNGs
 
@@ -81,6 +82,10 @@ const PUBLIC_ALLOWLIST = new Map([
   // The climbing hands' forged frames (src/combat/climbForge.js): the first-person forge's own arm, fitted to the two
   // paintings above and rendered with its hand opening in steps.
   ...climbForgeFiles().map((f) => [`public/${f}`, 'OURS - rendered by the first-person forge (tools/sprite-forge/specs/CLIMB.json) from its own climbing arm, fitted to the two climbing paintings; no ARENA2 pixel in it']),
+  // The casting hands' forged frames (src/combat/castForge.js): the forge's own arm fitted to the classic casting hand's
+  // outline, and each element's light drawn from numbers (tools/sprite-forge/fpspell.py), only its colours read from
+  // the classic light
+  ...castForgeFiles().map((f) => [`public/${f}`, 'OURS - rendered by the first-person forge (tools/sprite-forge/specs/CAST.json) from its own casting arm and drawn light; only numbers (poses, colour ramps) taken from the classic casting archives; no ARENA2 pixel in it']),
   ['public/art/held-map.png', "OURS - Mac's own painting of the held parchment (MAP0, 2026-09-18; the fourth painting, MAP-FIELD8, 2026-09-22); no ARENA2 pixel in it"],
   // DISC22-C (2026-09-24): THE GRIMOIRE LOOT SHEET. Mac's own parchment for the classic skins' quick-loot panel under
   // the GrimoireUI pack ("The screenshot of the parchment is a spritesheet to be used for the loot menu (grimoire

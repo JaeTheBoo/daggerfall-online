@@ -32,6 +32,20 @@ view.
   own light and shape, each try rendered quickly and scored on its outline and its brightness mapped onto Daggerfall's.
   Boxes the spec marks (`weigh`) are what the eye reads first, so their brightness counts more: the idle's ring and
   hollow. The result is written as the record's key, its joints held, so the archive's fits keep it.
+- **The casting hands.** `specs/CAST.json` forges the six records of Daggerfall's casting hand (`FIRE00C6.CIF` and
+  its kin, one hand drawn alike in all five). The arm is the climbing arms' (`castarm`), in tables of its own. Its
+  reference keeps only the glove's texels (`reference.mjs` `castClasses`: the leather's palette ramps and the outline
+  beside them), so the element's light round the hand is fitted without. A record stands where the game draws it on
+  the 300-wide casting screen: bottom-aligned, the small records 0 and 5 pushed 40 in.
+- **The elements' light.** `tools/sprite-forge/fpspell.py` draws each element's light round the fitted hand, from
+  numbers: strands reach in from the sight's top and near edge (record 1), run down onto the fingers (2), net round the
+  hand (3), draw into a ball before the fingers (4) and are flung to the sight's middle (5), where two hands' meet
+  as one; a lone spell hand's is whole. Frost, poison, shock and magic are strands
+  with a bright core and a dark rim; fire is ragged sheets licking upward. Frost and magic sparkle; each leaves the hand
+  in its own shape. A strand lies in front of the hand or behind it, and the hand cuts what is behind.
+- **The light's colours.** Each element's ramp is read from its own archive's light (`fpspell.py --grade`,
+  `<spec>-elements.json`): the light's brightness is mapped share for share onto the archive's, and each brightness
+  takes the colour the archive draws at it. Light is never exactly grey, so the snap never reads it as metal.
 - **The weapon.** `tools/sprite-forge/fpmodel.py` makes each weapon from numbers in its own space: its root at the
   origin, its axis up. Tubes are lofts of rings; a hand and a foot are blended blobs, made once in Blender. The same
   mesh goes to the renderer (`build`) and to the fitter (`triangles`), so what is fitted is what is drawn. Its sizes are
@@ -155,6 +169,12 @@ view.
   whole series is loaded, and for good if one will not load. They are not palette frames: no snap, no dye. The hands
   wear an outfit, a garment a layer (`climbForge.js` `CLIMB_OUTFIT`), and `wear` swaps one: the door armour comes
   through.
+- **The casting hands' frames.** Each record goes to `public/art/cast/<garment>/cast-<r>.png`, a layer a garment, and
+  each element's light to `public/art/cast/<element>/cast-<r>.png`. The game loads an element's records all at once or
+  not at all (`fpsSpellCasting.js` `loadCastForgeArt`, `src/combat/castForge.js`): each layer is snapped to the
+  player's palette and baked as the classic art is. Both hands of a cast draw the layers in order, the right mirrored;
+  the spell hand beside a weapon draws them on its own side. The records are one size for every element, so the classic
+  fire's small fourth record does not apply. The classic archive stands in while a frame is not in.
 - **Over and under.** A frame a mod answers (Diverse Weapons, Weapon Widget's, an attached texture mod) is worn first.
   The forge's frame stands under them and over the classic one. A forge picture that is not the classic frame's size is
   not worn.
@@ -166,6 +186,14 @@ Blender runs as a Python module: `pip install bpy==5.2.3` (Python 3.13). Fitting
 The long blade's run; the fists' is the same with `WEAPON10`. The climbing arms' is the same with `CLIMB`, its
 reference read from its paintings with no ARENA2 (`node tools/sprite-forge/reference.mjs
 tools/sprite-forge/specs/CLIMB.json /tmp/ref-CLIMB.json`) and its frames written with `--out public/art/climb`.
+The casting hands' is the same with `CAST`, its reference read from the casting archives (`ARENA2_PATH=...
+node tools/sprite-forge/reference.mjs tools/sprite-forge/specs/CAST.json /tmp/ref-CAST.json`) and its frames written
+with `--out public/art/cast`; then the light:
+
+```
+python -I tools/sprite-forge/fpspell.py --spec tools/sprite-forge/specs/CAST.json --ref /tmp/ref-CAST.json --grade
+python -I tools/sprite-forge/fpspell.py --spec tools/sprite-forge/specs/CAST.json --out public/art/cast
+```
 
 ```
 ARENA2_PATH=... node tools/sprite-forge/reference.mjs WEAPON04.CIF /tmp/ref-W04.json
@@ -210,14 +238,16 @@ DFU has no art of its own between the mods' frames and the classic ones.
 
 ## Code and tests
 
-- `tools/sprite-forge/` - `fpforge.py`, `fpfit.py`, `fprefine.py`, `fpcolour.py`, `fpmodel.py`, `fparm.py`, `fphand.py`,
-  `fpstage.py`, `fpmetals.py` and `blades.py` (each metal's blade), and the tables beside `specs/WEAPON04.json`,
-  `specs/WEAPON10.json` and `specs/CLIMB.json` (keys among them); `reference.mjs` reads a CIF archive, and a spec's
-  pictures, too
+- `tools/sprite-forge/` - `fpforge.py`, `fpfit.py`, `fprefine.py`, `fpcolour.py`, `fpspell.py`, `fpmodel.py`, `fparm.py`,
+  `fphand.py`, `fpstage.py`, `fpmetals.py` and `blades.py` (each metal's blade), and the tables beside
+  `specs/WEAPON04.json`, `specs/WEAPON10.json`, `specs/CLIMB.json` and `specs/CAST.json` (keys among them);
+  `reference.mjs` reads a CIF archive, a spec's pictures, and a casting spec's archives
 - `public/art/studio/forge/WEAPON04/`, `public/art/studio/forge/WEAPON10/` - the frames; `public/art/climb/` - the
   climbing arms'
 - `src/combat/climbForge.js` - the climbing frames' catalogue, a frame by how open a hand is and its box;
   `src/combat/climbHands.js` - each hand's openness and the draw
+- `src/combat/castForge.js` - the casting frames' catalogue, a record's layers; `src/combat/fpsSpellCasting.js`
+  `loadCastForgeArt`, `drawSpellCastHands`; `src/combat/twoHands/spellHand.js` `drawSpellHand`
 - `src/combat/forgeFrames.js` - the snap and the ask; `src/combat/fpsWeapon.js` `loadFpsWeaponArt`;
   `src/systems/studioArt/studioArt.js` `forgeCifFile`, `forgeWeaponPicture`; `scripts/studioArtIndex.mjs` (the listing)
 - `test/combat/forge_firstperson.test.js` - each spec against the game's table and screen places, each folder (grey
@@ -228,6 +258,8 @@ DFU has no art of its own between the mods' frames and the classic ones.
   (ARENA2) the first-person weapon asking for its metal
 - `test/combat/climbforge.test.js` - the climbing frames against their catalogue and spec, each hand's openness through
   holds and moves, and the draw wearing them with the paintings standing in
+- `test/combat/castforge.test.js` - the casting frames against their catalogue and spec, the loader taking them all or
+  none, and both draws wearing their layers
 
 ## Open
 
@@ -245,6 +277,12 @@ DFU has no art of its own between the mods' frames and the classic ones.
 - The climbing arms' outlines overlap their paintings by 0.93 (the grip holding the stone) and 0.85 (the reach's
   nearest frame). The reach's hand comes out smaller than the painting's: the two share one shape.
 - The climb's other moves (the press over a top, the vault's planted hands) wear the grip's open frames.
+- The casting hands overlap the classic hand's outline by 0.74 a record, 0.67 at the deepest claw (record 3). Left to
+  itself the fitter closes the hand to a mitten, which fills the outline's mass, so each record's key holds the open,
+  fanned claw (`CAST-keys.json` `hold`). The glove's cuff is set long, not fitted: the outline cannot tell a sleeve from
+  a glove, and Daggerfall's glove runs to the screen's foot.
+- The elements' light follows Daggerfall's run by eye; only its colours are read from the archives. Armour is a garment
+  more for the casting hands too (`loadCastForgeArt` takes an outfit), but nothing worn passes one yet.
 - One outfit is forged: the linen sleeve and the leather glove (`gauntlet`). Armour is a garment more (`fparm.py`
   `GARMENTS`), and the climbing hands' `wear` takes it, but nothing worn calls it yet. The punches' frames are whole
   pictures, so armour there is a render of its own.

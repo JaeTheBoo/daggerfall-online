@@ -35,7 +35,7 @@ WRIST_BLEND = 0.014
 JOINTS = (
     ('knuckle', 12.0, (-20.0, 100.0), 30.0, 0.0),     # the fingers' knuckles, bent toward the palm
     ('fold', 12.0, (-10.0, 115.0), 30.0, 0.0),        # their middle joints (the last joints follow, DIP_SHARE)
-    ('spread', 3.0, (-6.0, 16.0), 10.0, 0.0),         # the fingers fanned apart
+    ('spread', 3.0, (-6.0, 30.0), 10.0, 0.0),         # the fingers fanned apart (a casting claw's widest)
     ('thumb_in', 10.0, (-30.0, 95.0), 30.0, 0.0),     # the thumb turned from beside the palm to under it
     ('thumb_bend', 10.0, (-15.0, 85.0), 30.0, 0.0),   # its two joints bent
     ('wrist', 8.0, (-70.0, 70.0), 25.0, 0.0),         # the wrist bent toward the palm

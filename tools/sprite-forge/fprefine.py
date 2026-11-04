@@ -30,7 +30,8 @@ ERR_UNIT = 120.0    # brightness off (of 255, a texel) that costs as much as the
 ROLL_FREE = 45.0    # degrees the roll may leave its start before each costs JOINT_PULL: a side never turns into another
 POSE_STEP = (3.0, 3.0, 0.02, 2.0, 2.0, 8.0)   # base u, v (px), depth (m), far end u, v (px), roll (degrees)
 LIGHT_STEP = (0.08, 0.08, 0.08, 2.0, 20.0, 12.0, 12.0)   # the lamp's place and strength, the sun's bearing, height, strength
-KEYS = {'fists': ('fist', 'cuff', 'arm_r', 'thumb'), 'climbarm': ('hand', 'cuff', 'arm_r', 'thumb')}
+KEYS = {'fists': ('fist', 'cuff', 'arm_r', 'thumb'), 'climbarm': ('hand', 'cuff', 'arm_r', 'thumb'),
+        'castarm': ('hand', 'arm_r', 'thumb')}
 
 
 def light_vector(L):

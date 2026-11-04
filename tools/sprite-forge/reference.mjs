@@ -62,12 +62,78 @@ export function pictureClasses(img) {
   return out;
 }
 
+/** The palette's ramps a casting hand's glove is drawn in: its red-brown and tan leather, its mauve shadows and its
+ *  brown-greys. The element's light round it is drawn in every other ramp. */
+const HAND_RAMPS = [[0x20, 0x2f], [0x38, 0x4f], [0xf0, 0xff]];
+/** The dark greys a painted outline is drawn in: the hand's where they touch it, the element's elsewhere. */
+const DARK_RAMP = [0xd8, 0xdf];
+
+/**
+ * A casting record's texels (FIRE00C6.CIF and its kin): 6 the hand's glove, 0 the rest - clear, or the element's light,
+ * which the hand is fitted without. A dark texel within two of the glove is the glove's outline.
+ * @param {{width: number, height: number, data: Uint8Array}} bm palette indices, rows top first
+ */
+export function castClasses(bm) {
+  const { width: w, height: h, data } = bm;
+  const hand = Uint8Array.from(data, (v) => (HAND_RAMPS.some((r) => within(v, r)) ? 6 : 0));
+  const out = hand.slice();
+  for (let i = 0; i < w * h; i++) {
+    if (!within(data[i], DARK_RAMP)) continue;
+    const x = i % w, y = (i - x) / w;
+    for (let dy = -2; dy <= 2 && !out[i]; dy++) {
+      for (let dx = -2; dx <= 2; dx++) {
+        const xx = x + dx, yy = y + dy;
+        if (xx >= 0 && yy >= 0 && xx < w && yy < h && hand[yy * w + xx]) { out[i] = 6; break; }
+      }
+    }
+  }
+  return out;
+}
+
 const [archive, out] = process.argv.slice(2);
 const arena2 = process.env.ARENA2_PATH;
 if (archive && out && /\.json$/i.test(archive)) {
   const spec = JSON.parse(readFileSync(archive, 'utf8'));
   const root = resolve(dirname(archive), '../../..');
   const hex = (d, i) => [d[i * 4], d[i * 4 + 1], d[i * 4 + 2]].map((c) => c.toString(16).padStart(2, '0')).join('');
+  if (spec.records.some((rec) => rec.cif)) {   // a casting hand: its records read from the player's own archive
+    if (!arena2 || resolve(out).startsWith(resolve(import.meta.dirname, '../..'))) {
+      console.error('a casting spec reads ARENA2_PATH and writes its reference outside the repo: it holds game data');
+      process.exit(2);
+    }
+    const pal = new DFPalette();
+    pal.load(new Uint8Array(readFileSync(join(arena2, 'ART_PAL.COL'))));
+    const pix = (v) => [pal.getRed(v), pal.getGreen(v), pal.getBlue(v)].map((c) => c.toString(16).padStart(2, '0')).join('');
+    const archives = new Map();
+    const read = (name) => {
+      if (!archives.has(name)) {
+        const cif = new CifRciFile();
+        cif.load(new Uint8Array(readFileSync(join(arena2, name))), name, pal);
+        archives.set(name, cif);
+      }
+      return archives.get(name);
+    };
+    const records = spec.records.map((rec) => {
+      const cif = read(rec.cif);
+      const bm = cif.getDFBitmap(rec.record, 0);
+      const { width, height } = cif.getSize(rec.record);
+      return { canvas: [width, height], frames: [Array.from(castClasses(bm)).join('')], rgb: [Array.from(bm.data, pix).join('')] };
+    });
+    // each element's light (`elements`: name -> archive): its texels, 1 where it is drawn and the hand is not
+    const elements = Object.fromEntries(Object.entries(spec.elements ?? {}).map(([name, file]) => {
+      const cif = read(file);
+      return [name, Array.from({ length: cif.recordCount }, (_, r) => {
+        const bm = cif.getDFBitmap(r, 0);
+        const hand = castClasses(bm);
+        const { width, height } = cif.getSize(r);
+        return { canvas: [width, height], light: Array.from(bm.data, (v, i) => (v && !hand[i] ? 1 : 0)).join(''),
+          rgb: Array.from(bm.data, pix).join('') };
+      })];
+    }));
+    writeFileSync(out, JSON.stringify({ archive: spec.archive, records, elements }));
+    console.log(`${spec.archive}: ${records.length} casting records, ${Object.keys(elements).length} elements -> ${out}`);
+    process.exit(0);
+  }
   const records = spec.records.map((rec) => {
     const img = readPng(readFileSync(join(root, rec.picture)));
     const n = img.width * img.height;

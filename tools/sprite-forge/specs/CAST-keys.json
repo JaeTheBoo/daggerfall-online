@@ -1,0 +1,8 @@
+{
+  "0:0": {"base": [103.223, 275.978], "depth": 0.9, "tip": [58.661, 174.083], "roll": 5.0, "knuckle": 8.0, "fold": 18.0, "spread": 14.0, "thumb_in": -24.0, "thumb_bend": 4.0, "wrist": 0.597, "tilt": -2.573, "hold": ["knuckle", "fold", "spread", "thumb_in", "thumb_bend"]},
+  "1:0": {"base": [58.379, 295.812], "depth": 0.751, "tip": [81.959, 156.461], "roll": 5.0, "knuckle": 6.0, "fold": 16.0, "spread": 17.0, "thumb_in": -30.0, "thumb_bend": 0.0, "wrist": -9.203, "tilt": -14.58, "hold": ["knuckle", "fold", "spread", "thumb_in", "thumb_bend"]},
+  "2:0": {"base": [64.122, 312.871], "depth": 0.649, "tip": [82.691, 151.804], "roll": 5.0, "knuckle": 8.0, "fold": 22.0, "spread": 18.0, "thumb_in": -30.0, "thumb_bend": 0.0, "wrist": -13.252, "tilt": -7.204, "hold": ["knuckle", "fold", "spread", "thumb_in", "thumb_bend"]},
+  "3:0": {"base": [65.341, 308.059], "depth": 0.666, "tip": [82.865, 151.45], "roll": 5.0, "knuckle": 14.0, "fold": 38.0, "spread": 17.0, "thumb_in": -28.0, "thumb_bend": 6.0, "wrist": -13.256, "tilt": -6.355, "hold": ["knuckle", "fold", "spread", "thumb_in", "thumb_bend"]},
+  "4:0": {"base": [63.475, 307.639], "depth": 0.667, "tip": [83.384, 150.795], "roll": 5.0, "knuckle": 16.0, "fold": 42.0, "spread": 16.0, "thumb_in": -26.0, "thumb_bend": 8.0, "wrist": -13.629, "tilt": -4.691, "hold": ["knuckle", "fold", "spread", "thumb_in", "thumb_bend"]},
+  "5:0": {"base": [51.48, 311.364], "depth": 0.655, "tip": [73.98, 151.584], "roll": 5.0, "knuckle": 14.0, "fold": 40.0, "spread": 17.0, "thumb_in": -28.0, "thumb_bend": 6.0, "wrist": -13.279, "tilt": -6.862, "hold": ["knuckle", "fold", "spread", "thumb_in", "thumb_bend"]}
+}

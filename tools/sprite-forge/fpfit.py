@@ -44,7 +44,7 @@ EDGE = 3   # texels of outline on a canvas's edge that say Daggerfall's canvas c
 SHAPE_KEYS = {'longblade': ('focal', 'blade_w', 'blade_t', 'narrow', 'tip', 'tip_k', 'curve', 'bevel', 'fuller_w',
                            'fuller_d', 'fuller_len', 'fuller_floor'),
               'fists': ('focal', 'arm_r', 'fist', 'cuff', 'boot_r', 'foot', 'ankle'),
-              'climbarm': ('arm_r', 'hand', 'cuff')}
+              'climbarm': ('arm_r', 'hand', 'cuff'), 'castarm': ('arm_r', 'hand')}
 SHAPE_STEP = {'focal': 20.0, 'blade_w': 0.004, 'blade_t': 0.04, 'narrow': 0.05, 'tip': 0.04, 'tip_k': 0.2,
               'curve': 0.01, 'bevel': 0.04, 'fuller_w': 0.04, 'fuller_d': 0.1, 'fuller_len': 0.05, 'fuller_floor': 0.05,
               'arm_r': 0.05, 'fist': 0.05, 'boot_r': 0.05, 'foot': 0.05, 'ankle': 5.0, 'hand': 0.05, 'cuff': 0.06,

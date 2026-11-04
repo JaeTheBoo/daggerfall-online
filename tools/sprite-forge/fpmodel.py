@@ -306,6 +306,8 @@ WEAPONS = {
                  'root_r': lambda S, part: 0.052 * S['arm_r'],
                  'joints': {'arm': fphand.JOINTS}},
 }
+# the casting hands' arm is the climbing arms': the same left arm, open hand and garments, in tables of its own
+WEAPONS['castarm'] = dict(WEAPONS['climbarm'])
 
 
 def girth(weapon, S=None, part=None):

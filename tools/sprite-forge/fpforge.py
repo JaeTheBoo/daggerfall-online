@@ -250,7 +250,7 @@ def series_poses(rec, pose, joints):
     key a place along the run (`at`, 0 to 1) and joint values, a value a key leaves out the fitted pose's - one pose a
     frame, the arm held where it was fitted."""
     ser = rec['series']
-    keys = sorted(ser['keys'], key=lambda k: k['at'])
+    keys = sorted(ser.get('keys', [{'at': 0.0}]), key=lambda k: k['at'])   # no keys: every frame the fitted pose
     n = ser['frames']
     out = []
     for k in range(n):
@@ -277,7 +277,12 @@ def outlined(pic, dark):
     p = np.pad(out_[1:-1, 1:-1], 1, constant_values=False)
     edge = on & (p[:-2, 1:-1] | p[2:, 1:-1] | p[1:-1, :-2] | p[1:-1, 2:])
     out = pic.copy()
-    out[edge, :3] = np.round(out[edge, :3] * dark).astype(np.uint8)
+    was = pic[edge, :3].astype(np.int16)
+    px = np.round(was * dark).astype(np.int16)
+    # darkening rounds a colour to grey now and then: a texel that was not grey stays off it (grey is metal)
+    grey = (px[:, 0] == px[:, 1]) & (px[:, 1] == px[:, 2]) & ~((was[:, 0] == was[:, 1]) & (was[:, 1] == was[:, 2]))
+    px[grey, 0] = np.where(px[grey, 0] < 255, px[grey, 0] + 1, 254)
+    out[edge, :3] = px.astype(np.uint8)
     return out
 
 
@@ -333,7 +338,8 @@ def main():
                 if rec['series'].get('outline'):
                     pic = outlined(pic, rec['series']['outline'])
                 os.makedirs(os.path.join(args.out, garment), exist_ok=True)
-                stage.write_png(os.path.join(args.out, garment, f"{rec['series']['name']}-{k}.png"), pic)
+                name = rec['series']['name'] + (f'-{k}' if rec['series']['frames'] > 1 else '')   # one frame: its name
+                stage.write_png(os.path.join(args.out, garment, f'{name}.png'), pic)
                 n += 1
     plain = {r for r, rec in enumerate(spec['records']) if 'series' not in rec and (not only or r in only)}
     for r, frames in sorted(screens(eye, spec, plain).items() if plain else ()):
