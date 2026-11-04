@@ -6,7 +6,7 @@
 // with its own gate on the road. Deterministic: the settlements' exact sums, products and trigonometry alone.
 import { dsin, dcos, datan2, dhypot } from './exactMath.js';
 import { ringsOverlap, ringWithin } from './settlementGeometry.js';
-import { districtDraw, rectEdge, cellBarred, cm, clampWithin, KEEP_HALF, SETTLEMENT_GENERATOR_VERSION, CUT_STEPS_MAX, ringCentroid } from './settlementLayout.js';
+import { districtDraw, rectEdge, cellBarred, cm, clampWithin, KEEP_HALF, SETTLEMENT_GENERATOR_VERSION, ringCentroid } from './settlementLayout.js';
 import { SETTLEMENT_STYLES } from './settlementStyles.js';
 import { TREE_CLEAR, FEATURE_CLEAR, STEP_MAX } from './settlementLimits.js';
 import { hull } from './settlementTree.js';
@@ -100,7 +100,8 @@ export function layoutRibbon(input, env, { core, A: archetype, st: style, pick, 
   const [midE, midN] = core.centre, [east, north] = core.half;
   const plazaPoly = [[midE - east, midN - north], [midE + east, midN - north], [midE + east, midN + north], [midE - east, midN + north]].map(([e, n]) => /** @type {Pt} */ ([cm(e), cm(n)]));
   /** @type {any[]} */ const cells = [{ id: 'plaza', k: 0, j: -1, a: 0, b: Math.max(east, north), poly: plazaPoly, core: true, natural: core.y, low: core.y, h: core.y, raised: false }];
-  const limit = CUT_STEPS_MAX * style.terrace, height = (/** @type {Pt} */ point) => env.heightAt(point[0], point[1]);
+  // no corner of a plot further off its pad than a terrace step: a yard is one terrace, never a cliff of fill
+  const limit = style.terrace, height = (/** @type {Pt} */ point) => env.heightAt(point[0], point[1]);
   // the deepest a road's tiles reach across a house's span, metres past its plot's front, between two depths read a
   // `step` apart; -Infinity where none does
   const roadUnder = (/** @type {{ at: number[], way: number[] }} */ here, /** @type {number[]} */ out, /** @type {number} */ edge, /** @type {number} */ span, /** @type {number[]} */ [from, to], /** @type {number} */ step) => {

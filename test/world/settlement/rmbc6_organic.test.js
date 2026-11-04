@@ -186,6 +186,18 @@ test('ORGANIC a grown town keeps its road\'s own grade: on a hillside across its
   assert.ok(beside > 100 && branched.layout.pads.length > 8, `${beside} road points beside ${branched.layout.pads.length} pads`);
 });
 
+test('ORGANIC a yard is one terrace: on ground falling a fifth across its road, no corner of a plot stands further off its pad than its style\'s terrace step, and the gentler plots still stand (mutant: the cut\'s limit)', () => {
+  const s = new Float32Array(D * D), rect = { xMin: 56, xMax: 72, yMin: 56, yMax: 72 }, paths = new Uint8Array(T * T);
+  for (let x = 0; x < D; x++) for (let y = 0; y < D; y++) s[x * D + y] = (60 + 0.2 * x * SAMPLE_M) / M;
+  for (let x = rect.xMin; x <= rect.xMax; x++) for (let y = rect.yMin; y <= rect.yMax; y++) s[x * D + y] = s[64 * D + 64];
+  for (let y = 0; y < T; y++) paths[y * T + 60] = 1;
+  const natural = sampleEnv(Float32Array.from(s)), job = townGrowthJob({ mapTableData: { mapId: 7413, locationType: 2 }, name: 'Steepside' }, 'IliacBay', 17);
+  const g = standTownGrowth(200, 200, s, job, rect, { paths }), terrace = 3;
+  const plots = g.layout.pads.filter((pad) => !pad.legacy);
+  assert.ok(plots.length >= 4, `${plots.length} plots stand`);
+  for (const pad of plots) for (const [e, n] of pad.poly) assert.ok(Math.abs(natural.heightAt(e, n) - (g.layout.datum + pad.y)) <= terrace + 1e-6, `${pad.id}: a corner ${(natural.heightAt(e, n) - g.layout.datum - pad.y).toFixed(2)} m off its pad`);
+});
+
 test('ORGANIC a plot is sized from its house: in every theatre\'s style a grown town stands houses on most plots it does not leave open, Valenwood\'s and Black Marsh\'s narrow ones and Skyrim\'s shallow ones too, and a yard tree behind about half of them (mutants: the frontage, the depth, the tree\'s room, a tree on a garden)', () => {
   const rect = { xMin: 56, xMax: 72, yMin: 56, yMax: 72 }, paths = new Uint8Array(T * T);
   for (let i = 0; i < T; i++) { paths[64 * T + i] = 1; paths[i * T + 64] = 1; }

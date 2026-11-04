@@ -215,7 +215,7 @@ under any point of it, read every 1.5 m, within the pixel) and it overlaps no pa
 Its pad meets its road (`roadTop`). It stands no lower than the road's edge along its front, nor than any road within a
 terrain cell of its rim, so no road rises over its yard. It stands within a step (`STEP_MAX`) of the road straight out
 from its gate, and the gate names that ground (`y`). A plot is not laid where those roads climb more than a step past
-its gate, nor where its pad would cut or fill its ground past the cut's limit.
+its gate, nor where any corner of it stands further off its pad than its style's terrace step: a yard is one terrace.
 
 A side looks up to 120 m along its road for its first open ground, takes about two plots a band (fewer by its draw),
 and ends two slots past its last. A plot is sized from its house (`plotFromHouse`), so every style's houses fit: its

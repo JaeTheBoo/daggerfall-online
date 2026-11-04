@@ -941,5 +941,14 @@
     "tests": [
       "test/world/settlement/rmbc6_organic.test.js"
     ]
+  },
+  {
+    "name": "RIBBON-cut-past-a-terrace",
+    "file": "src/world/settlement/settlementRibbon.js",
+    "old": "  const limit = style.terrace, height = (/** @type {Pt} */ point) => env.heightAt(point[0], point[1]);",
+    "new": "  const limit = 2.5 * style.terrace, height = (/** @type {Pt} */ point) => env.heightAt(point[0], point[1]);",
+    "tests": [
+      "test/world/settlement/rmbc6_organic.test.js"
+    ]
   }
 ]
