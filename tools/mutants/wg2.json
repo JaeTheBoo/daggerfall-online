@@ -1076,5 +1076,113 @@
     "tests": [
       "test/world/gen2/wg2_terrain.test.js"
     ]
+  },
+  {
+    "name": "WG2F-list-emptied",
+    "file": "src/world/gen2/exact.js",
+    "old": "export const INEXACT_CALLS = Object.freeze(['Math.random',",
+    "new": "export const INEXACT_CALLS = Object.freeze([] || ['Math.random',",
+    "tests": [
+      "test/world/gen2/wg2_foundation.test.js"
+    ]
+  },
+  {
+    "name": "WG2F-gradient-table",
+    "file": "src/world/gen2/exact.js",
+    "old": "const GX = Float64Array.of(1, -1, 0, 0, D, -D, D, -D, 1, -1, 0, 0);",
+    "new": "const GX = Float64Array.of(-1, 1, 0, 0, D, -D, D, -D, 1, -1, 0, 0);",
+    "tests": [
+      "test/world/gen2/wg2_foundation.test.js"
+    ]
+  },
+  {
+    "name": "WG2F-octave-seed",
+    "file": "src/world/gen2/exact.js",
+    "old": "    sum += amp * noise2(seed + o * 7919, x * f, y * f);",
+    "new": "    sum += amp * noise2(seed, x * f, y * f);",
+    "tests": [
+      "test/world/gen2/wg2_foundation.test.js"
+    ]
+  },
+  {
+    "name": "WG2F-biome-climate",
+    "file": "src/world/gen2/data/biomes.json",
+    "old": "\"key\": \"dunes\", \"name\": \"Sand desert\", \"climate\": 225,",
+    "new": "\"key\": \"dunes\", \"name\": \"Sand desert\", \"climate\": 2250,",
+    "tests": [
+      "test/world/gen2/wg2_foundation.test.js"
+    ]
+  },
+  {
+    "name": "WG2F-species-soil",
+    "file": "src/world/gen2/data/species.json",
+    "old": "\"soils\": [\"sand\", \"alluvium\", \"aridisol\", \"loam\"], \"slope\": 0.2, \"elev\": 1400",
+    "new": "\"soils\": [\"sands\", \"alluvium\", \"aridisol\", \"loam\"], \"slope\": 0.2, \"elev\": 1400",
+    "tests": [
+      "test/world/gen2/wg2_foundation.test.js"
+    ]
+  },
+  {
+    "name": "WG2F-profile-dropped",
+    "file": "src/world/gen2/data/provinces.json",
+    "old": "    { \"theatre\": 1, \"key\": \"HighRock\", \"temp\": 11, \"precip\": 1100, \"wind\": [1, 0], \"southWet\": 0, \"season\": 13, \"rugged\": 1.1, \"range\": 1100, \"wet\": 0.3, \"style\": \"breton\",\n      \"rocks\": { \"lowland\": { \"limestone\": 3, \"slate\": 2, \"shale\": 2 }, \"upland\": { \"slate\": 3, \"granite\": 2 }, \"range\": { \"granite\": 3, \"schist\": 2, \"slate\": 1 } } },\n",
+    "new": "",
+    "tests": [
+      "test/world/gen2/wg2_foundation.test.js"
+    ]
+  },
+  {
+    "name": "WG2F-law-print",
+    "file": "src/world/gen2/manifest.js",
+    "old": "  if (!m.published.length) return '';",
+    "new": "  if (!m.published.length) return print('');",
+    "tests": [
+      "test/world/gen2/wg2_foundation.test.js"
+    ]
+  },
+  {
+    "name": "WG2F-published-set",
+    "file": "src/world/gen2/worldManifest.json",
+    "old": "\"published\": [],",
+    "new": "\"published\": [{ \"id\": \"r\", \"rect\": { \"x\": 1100, \"y\": 600, \"w\": 32, \"h\": 32 }, \"bake\": \"r.wg2\", \"print\": \"abcdef01\", \"generator\": \"wg2-3\", \"revision\": 1 }],",
+    "tests": [
+      "test/world/gen2/wg2_foundation.test.js"
+    ]
+  },
+  {
+    "name": "WG2F-bay-test",
+    "file": "src/world/gen2/manifest.js",
+    "old": "    else if (touchesBay(R) && !migrationOk(r.migration)) out.push(`${at}: bay`);",
+    "new": "    else if (false && touchesBay(R) && !migrationOk(r.migration)) out.push(`${at}: bay`);",
+    "tests": [
+      "test/world/gen2/wg2_foundation.test.js"
+    ]
+  },
+  {
+    "name": "WG2F-overlap",
+    "file": "src/world/gen2/manifest.js",
+    "old": "if (o?.rect && R && overlap(o.rect, R) && !(o.tiling",
+    "new": "if (o?.rect && R && false && !(o.tiling",
+    "tests": [
+      "test/world/gen2/wg2_foundation.test.js"
+    ]
+  },
+  {
+    "name": "WG2F-ground-in-refusal",
+    "file": "src/world/gen2/manifest.js",
+    "old": "  if (groundPrint(local) !== groundPrint(remote)) out.push('ground');\n",
+    "new": "",
+    "tests": [
+      "test/world/gen2/wg2_foundation.test.js"
+    ]
+  },
+  {
+    "name": "WG2F-stage-order",
+    "file": "src/world/gen2/stageGraph.js",
+    "old": "  for (const s of STAGE_ORDER) {\n    if (s === stage) continue;",
+    "new": "  for (const s of [...STAGE_ORDER].reverse()) {\n    if (s === stage) continue;",
+    "tests": [
+      "test/world/gen2/wg2_foundation.test.js"
+    ]
   }
 ]
