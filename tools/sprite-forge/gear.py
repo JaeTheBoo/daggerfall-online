@@ -5,10 +5,12 @@ view that holds it places that frame in the hand. A rigid piece of armour is bui
 and hung on the joint that carries it (`hang`), so it moves with that joint. The layers that follow the body's surface
 (a cuirass, mail, a bodice) are the body's own shells and stay with the outfits (model.py)."""
 import json
+import math
 import os
 
 from mathutils import Matrix, Vector
 
+import blades
 import fpmodel
 from body import rest_attr
 from rig import rest
@@ -86,8 +88,8 @@ def build_weapon(M, kind):
 
 
 GUARD_TOP = 0.045   # grip to the cross guard's top, where the blade's root sits
-# the long blade is the first-person forge's (fpmodel.py `longblade`) in the size it was fitted at there, so one blade
-# is seen from either view
+# the long blade is blades.py's, from the shape the first-person forge fitted it to (fpmodel.py `longblade`), so one
+# blade is seen from either view
 BLADE_SHAPE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'specs', 'WEAPON04-shape.json')
 
 
@@ -98,24 +100,144 @@ def blade_shape():
     return S
 
 
-SWORD_TIP = GUARD_TOP + blade_shape()['blade_len']   # grip to the blade's point
+# each metal's hilt: its guard and pommel (the builders below), its grip's girth, the guard's top where the blade sits
+HILT = {
+    'Steel': ('bar', 'wheel', 0.016, 0.045),
+    'Iron': ('stub', 'disc', 0.017, 0.045),
+    'Silver': ('balls', 'ball', 0.0155, 0.042),
+    'Elven': ('crescent', 'drop', 0.014, 0.045),
+    'Dwarven': ('block', 'hex', 0.019, 0.05),
+    'Mithril': ('swept', 'ball', 0.0145, 0.045),
+    'Adamantium': ('square', 'cube', 0.018, 0.05),
+    'Ebony': ('spikes', 'diamond', 0.016, 0.045),
+    'Orcish': ('crude', 'spike', 0.018, 0.047),
+    'Daedric': ('horns', 'spike', 0.016, 0.045),
+}
+# each metal but steel's colour (sRGB), how metallic and how rough it is, and its grip's colour; steel wears the
+# palette's own `steel`, `blade` and `haft`
+METAL_LOOK = {
+    'Iron': ((112, 112, 122), 0.5, 0.55, (72, 46, 26)),
+    'Silver': ((214, 214, 230), 0.55, 0.25, (40, 32, 62)),
+    'Elven': ((212, 212, 226), 0.5, 0.25, (204, 192, 150)),
+    'Dwarven': ((196, 164, 52), 0.6, 0.35, (62, 36, 20)),
+    'Mithril': ((70, 110, 165), 0.55, 0.3, (30, 40, 70)),
+    'Adamantium': ((78, 78, 84), 0.55, 0.35, (40, 40, 42)),
+    'Ebony': ((60, 60, 64), 0.4, 0.15, (20, 20, 22)),
+    'Orcish': ((84, 112, 52), 0.45, 0.5, (70, 50, 30)),
+    'Daedric': ((170, 60, 24), 0.5, 0.3, (26, 10, 10)),
+}
 
 
-def build_sword(M):
-    """The long sword in its own frame: the right fist's grip at the origin under the guard, the blade up +Z and
-    flat in the XZ plane, the hilt long enough below for the left fist."""
+def sword_tip(metal='Steel'):
+    """Grip to the point of `metal`'s sword: the guard, then its blade's length."""
+    return HILT[metal][3] + blades.shape(blade_shape(), metal)['blade_len']
+
+
+SWORD_TIP = sword_tip()   # the steel sword's reach
+
+
+def _linear(c):
+    return tuple(((v / 255) / 12.92 if v / 255 <= 0.04045 else ((v / 255 + 0.055) / 1.055) ** 2.4) for v in c)
+
+
+def metal_materials(M, metal='Steel'):
+    """The blade's, the guard's and the grip's materials for `metal`. Each is named for the palette's own (`steel.Iron`
+    is a steel, `blade.Iron` a blade) so the fitter reads it in the class of the material it stands for."""
+    if metal == 'Steel':
+        return M['steel'], M['blade'], M['haft']
+    import materials
+    rgb, metallic, rough, grip = METAL_LOOK[metal]
+    blade = materials.plain(f'steel.{metal}', _linear(rgb), metal=metallic, rough=rough, spec=0.6)
+    guard = materials.plain(f'blade.{metal}', _linear(tuple(v * 0.7 for v in rgb)), metal=min(metallic + 0.3, 1.0),
+                            rough=rough)
+    return blade, guard, materials.plain(f'haft.{metal}', _linear(grip), rough=0.6)
+
+
+def _guard(kind, top, mat):
+    """The cross guard: the blade's root sits on its top (`top`) at the middle."""
+    if kind == 'bar':
+        return [plate('sword_guard', [(-0.1, 0.02), (0.1, 0.02), (0.1, top), (-0.1, top)], 0.022, mat, 'XZ')]
+    if kind == 'stub':
+        return [plate('sword_guard', [(-0.085, 0.017), (0.085, 0.017), (0.085, top), (-0.085, top)], 0.034, mat, 'XZ')]
+    if kind == 'balls':
+        obs = [plate('sword_guard', [(-0.088, 0.026), (0.088, 0.026), (0.088, top), (-0.088, top)], 0.018, mat, 'XZ')]
+        return obs + [ellipsoid(f'sword_guard_{s}', (0.097 * x, 0, (0.026 + top) / 2), (0.014, 0.014, 0.014), mat)
+                      for s, x in (('L', 1), ('R', -1))]
+    if kind == 'crescent':   # its arms sweep up beside the blade
+        out = [(0.0, 0.022), (0.06, 0.028), (0.1, 0.05), (0.112, 0.078), (0.1, 0.08), (0.088, 0.06), (0.05, top)]
+        pts = [(x, z) for x, z in out] + [(-x, z) for x, z in reversed(out)]
+        return [plate('sword_guard', pts, 0.016, mat, 'XZ')]
+    if kind == 'block':
+        return [plate('sword_guard', [(-0.075, 0.012), (0.075, 0.012), (0.075, top), (-0.075, top)], 0.04, mat, 'XZ')]
+    if kind == 'swept':
+        out = [(0.0, 0.026), (0.04, 0.026), (0.1, 0.068), (0.085, 0.072), (0.03, top)]
+        pts = [(x, z) for x, z in out] + [(-x, z) for x, z in reversed(out)]
+        return [plate('sword_guard', pts, 0.014, mat, 'XZ')]
+    if kind == 'square':
+        return [plate('sword_guard', [(-0.11, 0.015), (0.11, 0.015), (0.11, top), (-0.11, top)], 0.04, mat, 'XZ')]
+    if kind == 'spikes':   # two spikes up beside the blade, a point down onto the grip
+        out = [(0.0, 0.016), (0.03, 0.03), (0.075, 0.022), (0.13, 0.085), (0.07, top)]
+        pts = [(x, z) for x, z in out] + [(-x, z) for x, z in reversed(out)]
+        return [plate('sword_guard', pts, 0.02, mat, 'XZ')]
+    if kind == 'crude':   # a thick bar, its ends hammered down
+        out = [(0.0, 0.024), (0.07, 0.024), (0.085, 0.0), (0.1, 0.0), (0.092, top)]
+        pts = [(x, z) for x, z in out] + [(-x, z) for x, z in reversed(out)]
+        return [plate('sword_guard', pts, 0.03, mat, 'XZ')]
+    if kind == 'horns':   # a short plate, and a horn each side curling up beside the blade
+        obs = [plate('sword_guard', [(-0.042, 0.02), (0.042, 0.02), (0.042, top), (-0.042, top)], 0.026, mat, 'XZ')]
+        for s, x in (('L', 1), ('R', -1)):
+            obs.append(tube_path(f'sword_guard_{s}', [(0.035 * x, 0, 0.033), (0.08 * x, 0, 0.04), (0.112 * x, 0, 0.07),
+                                                      (0.118 * x, 0, 0.105), (0.106 * x, 0, 0.135)],
+                                 lambda t: 0.012 * (1 - t) + 0.003, mat, n=8))
+        return obs
+    raise KeyError(kind)
+
+
+def _pommel(kind, mat):
+    """The pommel, under the grip's foot (-0.175)."""
+    if kind == 'wheel':
+        return [loft('sword_pommel', (0, 0, -0.205), (0, 0, -0.165), [(0, 0.022, 0.022), (0.5, 0.03, 0.03),
+                                                                    (1, 0.022, 0.022)], mat, subsurf=1)]
+    if kind == 'disc':   # a wheel turned edge-on to the grip
+        return [loft('sword_pommel', (0, -0.018, -0.196), (0, 0.018, -0.196), [(0, 0.03, 0.03), (0.5, 0.033, 0.033),
+                                                                             (1, 0.03, 0.03)], mat, subsurf=1)]
+    if kind == 'ball':
+        return [ellipsoid('sword_pommel', (0, 0, -0.192), (0.021, 0.021, 0.021), mat)]
+    if kind == 'drop':
+        return [ellipsoid('sword_pommel', (0, 0, -0.202), (0.016, 0.016, 0.03), mat)]
+    if kind == 'hex':
+        return [plate('sword_pommel', [(0.028 * math.cos(a), -0.197 + 0.028 * math.sin(a))
+                                       for a in (math.pi / 6 + k * math.pi / 3 for k in range(6))], 0.04, mat, 'XZ')]
+    if kind == 'cube':
+        return [plate('sword_pommel', [(-0.025, -0.22), (0.025, -0.22), (0.025, -0.172), (-0.025, -0.172)], 0.04, mat,
+                      'XZ')]
+    if kind == 'diamond':
+        return [plate('sword_pommel', [(0, -0.168), (0.026, -0.195), (0, -0.238), (-0.026, -0.195)], 0.034, mat, 'XZ')]
+    if kind == 'spike':
+        return [ellipsoid('sword_pommel', (0, 0, -0.186), (0.019, 0.019, 0.016), mat),
+                plate('sword_spike', [(-0.011, -0.19), (0.011, -0.19), (0, -0.25)], 0.016, mat, 'XZ')]
+    raise KeyError(kind)
+
+
+def build_sword(M, metal='Steel'):
+    """The long sword of `metal` in its own frame: the right fist's grip at the origin under the guard, the blade up
+    +Z and flat in the XZ plane, the hilt long enough below for the left fist."""
     import bpy
-    # the grip a straight loft from the pommel into the guard: a two-point tube rounds off to a spindle at its ends
-    obs = [loft('sword_hilt', (0, 0, -0.175), (0, 0, 0.025), [(0, 0.016, 0.016), (0.5, 0.0175, 0.0175),
-                                                            (1, 0.016, 0.016)], M['haft'], subsurf=1)]
-    obs.append(loft('sword_pommel', (0, 0, -0.205), (0, 0, -0.165), [(0, 0.022, 0.022), (0.5, 0.03, 0.03),
-                                                                    (1, 0.022, 0.022)], M['blade'], subsurf=1))
-    obs.append(plate('sword_guard', [(-0.1, 0.02), (0.1, 0.02), (0.1, GUARD_TOP), (-0.1, GUARD_TOP)], 0.022,
-                     M['blade'], 'XZ'))
-    v, faces, _, _ = fpmodel.arrays('longblade', blade_shape())
+    guard_kind, pommel_kind, grip_r, top = HILT[metal]
+    steel, metal_mat, grip = metal_materials(M, metal)
+    # the grip a loft from the pommel to the guard, run on into both: smoothing rounds a loft's ends to points, and
+    # inside them the points never show
+    swell = grip_r * 1.094
+    obs = [loft('sword_hilt', (0, 0, -0.175), (0, 0, 0.025), [(-0.06, grip_r, grip_r), (0.0, grip_r, grip_r),
+                                                            (0.5, swell, swell), (1.0, grip_r, grip_r),
+                                                            (1.03, grip_r, grip_r)], grip, subsurf=1)]
+    obs += _pommel(pommel_kind, metal_mat)
+    obs += _guard(guard_kind, top, metal_mat)
+    # steel at the first-person forge's own rows, so its blade is that forge's to the vertex
+    v, faces, _ = blades.long_blade(blade_shape(), metal, rows=fpmodel.ROWS if metal == 'Steel' else blades.ROWS)
     me = bpy.data.meshes.new('sword_blade')
-    me.from_pydata((v + (0.0, 0.0, GUARD_TOP)).tolist(), [], faces.tolist())
-    me.materials.append(M['steel'])
+    me.from_pydata((v + (0.0, 0.0, top)).tolist(), [], faces.tolist())
+    me.materials.append(steel)
     me.update()
     me.shade_smooth()
     rest_attr(me)

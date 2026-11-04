@@ -83,23 +83,26 @@ export function studioEntries(files) {
 export const FORGE_FOLDER = 'forge';
 /** Whether a studio path is one of the forge's renders. */
 export const isForgeRender = (path) => String(path).split('/')[0] === FORGE_FOLDER;
-/** A first-person frame's name: TryImportCifRci's spelling of a weapon file's frame, with no metal. */
-const FORGE_CIF = /^(WEAPON\d\d\.CIF)_(\d+)-(\d+)\.png$/i;
+/** A first-person frame's name: TryImportCifRci's spelling of a weapon file's frame, with a metal after it or none. */
+const FORGE_CIF = /^(WEAPON\d\d\.CIF)_(\d+)-(\d+)(?:_([a-z]+))?\.png$/i;
+/** The metals a first-person frame may be its own for, spelled as the game asks (`_Daedric`, never `_daedric`). */
+const FORGE_METALS = ['Iron', 'Steel', 'Silver', 'Elven', 'Dwarven', 'Mithril', 'Adamantium', 'Ebony', 'Orcish', 'Daedric'];
 
 /**
  * A first-person frame of the forge's (tools/sprite-forge/fpforge.py), read off its path under the studio
- * (`forge/WEAPON04/WEAPON04.CIF_1-2.png`): the weapon file, record and frame it stands in for, or null. Only the forge's
- * folder carries them. It names no metal: the forge renders a weapon's metal grey, and the game dyes it as it dyes the
- * classic frame (combat/forgeFrames.js).
+ * (`forge/WEAPON04/WEAPON04.CIF_1-2.png`): the weapon file, record and frame it stands in for, and the metal it is
+ * that metal's own frame for (`_Daedric`, tools/sprite-forge/fpmetals.py), or null. Only the forge's folder carries
+ * them. Either way the forge renders the metal grey, and the game dyes it as it dyes the classic frame
+ * (combat/forgeFrames.js): a metal's own frame gives it its own shape, its dye its colour.
  * @param {string} path
  */
 export function forgeCifFile(path) {
   const parts = String(path ?? '').split('/');
   if (parts[0] !== FORGE_FOLDER || parts.length < 2 || parts.some((p) => !p || p === '.' || p === '..')) return null;
   const m = FORGE_CIF.exec(parts[parts.length - 1]);
-  if (!m) return null;
-  const file = m[1].toUpperCase(), record = Number(m[2]), frame = Number(m[3]);
-  return { path, file, record, frame, key: `${file}_${record}-${frame}` };
+  if (!m || (m[4] && !FORGE_METALS.includes(m[4]))) return null;
+  const file = m[1].toUpperCase(), record = Number(m[2]), frame = Number(m[3]), metal = m[4] ?? null;
+  return { path, file, record, frame, metal, key: `${file}_${record}-${frame}${metal ? `_${metal}` : ''}` };
 }
 
 /** A studio path's served URL. */
@@ -182,18 +185,19 @@ export const studioWorn = () => _worn;
 /** Moves each time the studio registers pictures - what a cache of pictures drawn before it keys on (ui/textureCanvas.js). */
 export const studioGeneration = () => _generation;
 /**
- * The forge's picture of one first-person frame (`WEAPON04.CIF`, record, frame): decoded, rows top first, or null when
- * the forge has none. Waits for the studio's listing a bounded while (STUDIO_HOLD_MS), as an archive's first load does,
+ * The forge's picture of one first-person frame (`WEAPON04.CIF`, record, frame): `metal`'s own if the forge made one for
+ * it, else the frame every metal shares; decoded, rows top first, or null when the forge has none. Waits for the studio's listing a bounded while (STUDIO_HOLD_MS), as an archive's first load does,
  * but never asks for it: the boot does (scenes/shared.js). Never throws.
- * @param {string} file @param {number} record @param {number} frame
+ * @param {string} file @param {number} record @param {number} frame @param {string | null} [metal]
  */
-export async function forgeWeaponPicture(file, record, frame) {
+export async function forgeWeaponPicture(file, record, frame, metal = null) {
   if (_install) {
     let timer;
     await Promise.race([_install, new Promise((r) => { timer = setTimeout(r, STUDIO_HOLD_MS); })]);
     clearTimeout(timer);
   }
-  const e = _forgeCif.get(`${String(file).toUpperCase()}_${record}-${frame}`);
+  const key = `${String(file).toUpperCase()}_${record}-${frame}`;
+  const e = (metal && _forgeCif.get(`${key}_${metal}`)) || _forgeCif.get(key);
   if (!e) return null;
   if (!_cifPictures.has(e.key)) {
     _cifPictures.set(e.key, _bytes(e.path).then((b) => (b ? _decode(b) : null)).catch((err) => {

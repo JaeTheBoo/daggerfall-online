@@ -36,6 +36,11 @@ view.
   closed. Each face is its own strip, flat across and smooth along, so each takes the lamp's light as Daggerfall's
   faces do. It narrows toward a long point and may sweep toward one edge. Only the blade shows: the classic frames cut
   it off at the screen's foot, below the guard.
+- **Each metal's blade.** The long blade has a shape a metal (`tools/sprite-forge/blades.py` `LOOK`): iron short and
+  thick, silver slim with a deep fuller, elven a curved leaf, dwarven broad with a clipped point, mithril a needle,
+  adamantium a wedge with a ridge, ebony a curved clip point, orcish flared and notched, daedric a barbed flamberge.
+  Steel's is the fitted blade. `tools/sprite-forge/fpmetals.py` renders WEAPON04's frames once for each other metal,
+  at the same poses, lights and grade, with that metal's blade in hand.
 - **The arm.** Every picture with a hand in it wears one arm (`tools/sprite-forge/fparm.py`): the punches its right,
   the climbing hands its left (the right mirrored). The root is the elbow. Its look is its garments, one a layer: the
   arm's (a linen sleeve) and the hand's (a leather gauntlet). An outfit names a garment a layer, so armour is a garment
@@ -112,8 +117,11 @@ view.
 ## Wearing
 
 - **The frames.** They go to `public/art/studio/forge/<FILE>/` as `<FILE>.CIF_<record>-<frame>.png`: TryImportCifRci's
-  spelling, with no metal. The studio lists them by their weapon file (`src/systems/studioArt/studioArt.js`
-  `forgeCifFile`, `forgeWeaponPicture`). Only the forge's folder carries first-person frames.
+  spelling, with no metal for the frames every metal shares, or with one (`_Daedric`) for a metal's own. The studio
+  lists them by their weapon file (`src/systems/studioArt/studioArt.js` `forgeCifFile`, `forgeWeaponPicture`). Only
+  the forge's folder carries first-person frames.
+- **A metal's own frame.** The first-person weapon asks for its metal's own frame, and takes the shared one where there
+  is none. Either is grey and dyed alike: the frame gives a metal its shape, its dye its colour.
 - **The snap.** The first-person weapon asks for them as it loads its art (`fpsWeapon.js` `loadFpsWeaponArt`). Each
   picture is read back into palette indices, the classic frame's own form (`src/combat/forgeFrames.js`
   `snapForgeFrame`). A grey texel goes to the nearest step of the metal band, the 16 indices ChangeDye recolours. Any
@@ -149,6 +157,7 @@ python -I tools/sprite-forge/fpfit.py --spec tools/sprite-forge/specs/WEAPON04.j
 python -I tools/sprite-forge/fpcolour.py --spec tools/sprite-forge/specs/WEAPON04.json --ref /tmp/ref-W04.json
 python -I tools/sprite-forge/fpforge.py --spec tools/sprite-forge/specs/WEAPON04.json \
   --out public/art/studio/forge/WEAPON04
+python -I tools/sprite-forge/fpmetals.py --out public/art/studio/forge/WEAPON04
 ```
 
 `fpfit.py --report` prints each frame's score. `--records 2` limits a run; `fpforge.py --work` writes whole screens and
@@ -161,21 +170,24 @@ lights move, and the lights again after the poses.
   record or a painting. The reference outlines and colours that fit them never enter the repo; only poses, sizes, a
   lamp's place and grade curves do (Port-Doctrine).
 - They match Daggerfall's first-person frames as closely as the forge can: the same records, frames, canvases, places
-  on the screen, swings and metals.
+  on the screen, swings and metals. Daggerfall's metals differ in colour alone; the long blade's differ in shape too
+  (the owner), and each keeps its dye.
 - The palette is the player's own, laid on as each picture is decoded (DF-Art).
 
 ## Daggerfall Unity
 
 DFU draws the classic weapon from WEAPON*.CIF (`FPSWeapon`), and a mod replaces a frame through
 `TextureReplacement.TryImportCifRci` by `<FILE>_<record>-<frame>_<Metal>`. The forge's frames go in under that door, by
-the file's own name with no metal, and `ImageProcessing.ChangeDye` dyes them as it dyes the classic frames. Departure:
+the file's own name, with no metal or with one, and `ImageProcessing.ChangeDye` dyes them as it dyes the classic
+frames. Departure:
 DFU has no art of its own between the mods' frames and the classic ones.
 
 ## Code and tests
 
-- `tools/sprite-forge/` - `fpforge.py`, `fpfit.py`, `fpcolour.py`, `fpmodel.py`, `fparm.py`, `fphand.py`, `fpstage.py`,
-  and the tables beside `specs/WEAPON04.json`, `specs/WEAPON10.json` and `specs/CLIMB.json` (keys among them);
-  `reference.mjs` reads a CIF archive, and a spec's pictures, too
+- `tools/sprite-forge/` - `fpforge.py`, `fpfit.py`, `fpcolour.py`, `fpmodel.py`, `fparm.py`, `fphand.py`,
+  `fpstage.py`, `fpmetals.py` and `blades.py` (each metal's blade), and the tables beside `specs/WEAPON04.json`,
+  `specs/WEAPON10.json` and `specs/CLIMB.json` (keys among them); `reference.mjs` reads a CIF archive, and a spec's
+  pictures, too
 - `public/art/studio/forge/WEAPON04/`, `public/art/studio/forge/WEAPON10/` - the frames; `public/art/climb/` - the
   climbing arms'
 - `src/combat/climbForge.js` - the climbing frames' catalogue, a frame by how open a hand is and its box;
@@ -186,6 +198,8 @@ DFU has no art of its own between the mods' frames and the classic ones.
   only where metal is drawn), the mirrors, the listing, the snap, the ask, the poses and tables in bounds, the
   reference kept out of the repo, and (ARENA2) the canvases against each archive and each weapon worn and dyed;
   `tools/mutants/fpforge.json`
+- `test/combat/forge_metals.test.js` - each metal's own frames, the studio serving a metal its own or the shared one, and
+  (ARENA2) the first-person weapon asking for its metal
 - `test/combat/climbforge.test.js` - the climbing frames against their catalogue and spec, each hand's openness through
   holds and moves, and the draw wearing them with the paintings standing in
 

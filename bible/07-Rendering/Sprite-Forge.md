@@ -56,6 +56,10 @@ same way (`07-Rendering/First-Person-Forge.md`).
   from the shape it was fitted to there (`specs/WEAPON04-shape.json`). So one blade is seen from either view, and the
   sword reaches from the grip to the guard and then the blade's length (`SWORD_TIP`). Its blade is half metal
   (`steel`): all mirror, its long flat faces would show the dark stage and read black, where Daggerfall's is light.
+- **A sword a metal.** Each of the ten metals has its own sword: its blade (`blades.py`, shared with the first-person
+  forge), its guard, grip and pommel (`gear.py` `HILT`) and its colour (`METAL_LOOK`). `build_sword` builds the one a
+  metal names; steel's is the fitted blade on a straight guard and a wheel pommel, and the archers carry it. Daggerfall
+  tells its metals apart by colour alone; here each has a shape of its own (the owner).
 - **Patterns.** Every mesh keeps its rest position as a `rest` attribute, which the patterns read
   (`tools/sprite-forge/materials.py`). The mail is a diamond lattice round each limb's own axis (`chain`). A lattice
   or a fleck stays on its texel however the body bends.
@@ -172,9 +176,9 @@ tables and sizes are read as they are.
 ## Code and tests
 
 - `tools/sprite-forge/` - the forge: `forge.py`, `fit.py`, `colour.py`, `shape.py`, `model.py`, `gear.py`,
-  `anatomy.py`, `body.py`, `rig.py`, `poses.py`, `mocap.py`, `stage.py`, `shapes.py`, `materials.py`, `reference.mjs`,
-  and the fitted tables beside each spec (`specs/488.json`, `specs/487.json`, `specs/482.json`, `specs/481.json`,
-  `specs/399.json`)
+  `blades.py`, `anatomy.py`, `body.py`, `rig.py`, `poses.py`, `mocap.py`, `stage.py`, `shapes.py`, `materials.py`,
+  `reference.mjs`, and the fitted tables beside each spec (`specs/488.json`, `specs/487.json`, `specs/482.json`,
+  `specs/481.json`, `specs/399.json`)
 - `public/art/studio/forge/<archive>/` (488, 487, 482, 481, 399) - the frames
 - `src/systems/studioArt/studioArt.js` `FORGE_FOLDER`, `isForgeRender`; `src/systems/textureReplacement.js` (an
   entry's `look`)
