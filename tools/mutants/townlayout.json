@@ -272,8 +272,8 @@
   {
     "name": "TLE-stranger-taken",
     "file": "src/scenes/townLayoutEditor.js",
-    "old": "spec?.layout && typeof spec.id === 'string' && installed(spec.region)",
-    "new": "spec?.layout && typeof spec.id === 'string'",
+    "old": "layoutShapeOk(spec?.layout) && typeof spec.id === 'string' && installed(spec.region)",
+    "new": "layoutShapeOk(spec?.layout) && typeof spec.id === 'string'",
     "tests": [
       "test/scenes/townlayout_editor.test.js"
     ]
@@ -283,6 +283,33 @@
     "file": "src/scenes/townLayoutMount.js",
     "old": "if (params?.has?.('layout') && !params.has('editor')) mountTownLayout",
     "new": "if (params?.has?.('layout')) mountTownLayout",
+    "tests": [
+      "test/scenes/townlayout_editor.test.js"
+    ]
+  },
+  {
+    "name": "LAYOUT-file-stored-unread",
+    "file": "src/scenes/townLayoutEditor.js",
+    "old": "      const laid = specs.filter((spec) => layoutShapeOk(spec?.layout) && typeof spec.id === 'string' && installed(spec.region));",
+    "new": "      const laid = specs.filter((spec) => spec?.layout && typeof spec.id === 'string' && installed(spec.region));",
+    "tests": [
+      "test/scenes/townlayout_editor.test.js"
+    ]
+  },
+  {
+    "name": "LAYOUT-stored-trusted",
+    "file": "src/scenes/townLayoutEditor.js",
+    "old": "saved = layoutShapeOk(kept?.layout) ? kept : null,",
+    "new": "saved = kept,",
+    "tests": [
+      "test/scenes/townlayout_editor.test.js"
+    ]
+  },
+  {
+    "name": "LAYOUT-building-point-unread",
+    "file": "src/scenes/townLayoutEditor.js",
+    "old": "layout.buildings.every((b) => pointOk(b?.at) && (b.dir === undefined || pointOk(b.dir)))",
+    "new": "layout.buildings.every(() => true)",
     "tests": [
       "test/scenes/townlayout_editor.test.js"
     ]
