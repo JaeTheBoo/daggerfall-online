@@ -65,8 +65,9 @@ class Quadruped:
         neck = ramp(p[:, 1], *self.nape)
         return weights_over(self.body_joints, ['neck', 'head'], np.stack([neck, 1 - neck], axis=1))
 
-    def build(self, mats, extra=()):
-        """The fused skin of trunk, head and legs (and any `extra` pieces), and the tail skinned on its bones."""
+    def build(self, mats, extra=(), pick=None):
+        """The fused skin of trunk, head and legs (and any `extra` pieces), and the tail skinned on its bones. `pick`
+        gives a face its slot among `mats` from its centre and its shares of the pieces (trunk, head, then the legs)."""
         j = self.body_joints
         bones = [self.rest(n)[:] for n in SPINE]
         (tpath, trows), (hpath, hrows) = self.trunk, self.head
@@ -84,7 +85,7 @@ class Quadruped:
                                     lambda p, pts=pts, bj=bj, top=top: weights_over(
                                         j, [top] + bj, chain_weights(p, pts, 0.05)), pts))
         pieces += list(extra)
-        body = fuse(self.skel, 'body', pieces, j, mats)
+        body = fuse(self.skel, 'body', pieces, j, mats, pick=pick)
         last = self.rest(f'tail_{self.n_tail - 1}')
         pts = [self.tail_from] + [self.rest(f'tail_{k}')[:] for k in range(self.n_tail)] + [
             (0.0, last.y + self.step, last.z - self.drop)]

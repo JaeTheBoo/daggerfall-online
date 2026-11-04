@@ -1,5 +1,5 @@
 // The beast forge's creatures: each forged archive (a spec in tools/sprite-forge/beasts/specs: TEXTURE.255 the rat,
-// 261 the giant spider)
+// 260 the sabertooth tiger, 261 the giant spider)
 // rendered from the forge's own 3D beast, worn through the studio and snapped to the player's palette as the class
 // sprites are (forge_sprites.test.js holds the door).
 //
@@ -41,7 +41,7 @@ const enemyOf = (spec) => Number(Object.keys(VANILLA_ENEMY_BASICS)
 const keyOf = (rec, f) => `${rec.anim}:${rec.view}${rec.mirror ? 'm' : ''}:${f}`;
 
 test('B1: each spec is a creature\'s table - its animations five views a block - and names a beast the forge builds', () => {
-  assert.deepEqual(worn.map((s) => s.archive), [255, 261], 'the rat and the spider are worn');
+  assert.deepEqual(worn.map((s) => s.archive), [255, 260, 261], 'the rat, the tiger and the spider are worn');
   for (const spec of specs) {
     assert.ok(existsSync(join(BEASTS, `${spec.beast}.py`)), `${spec.archive}: no beast ${spec.beast}`);
     assert.ok(enemyOf(spec) >= 0, `${spec.archive}: no enemy wears it`);
@@ -123,8 +123,8 @@ test('B5: the shape and colour tables - proportions finite and positive, tints p
   for (const spec of worn) {
     const shape = table(spec, 'shape');
     for (const [k, v] of Object.entries(shape)) {
-      if (k === 'elevation') {
-        assert.ok(v > 0 && v < 45, `${spec.archive} elevation ${v}`);
+      if (k === 'elevation') {   // a camera a little below the creature's middle looks up at it (the tiger's)
+        assert.ok(v > -10 && v < 45, `${spec.archive} elevation ${v}`);
         continue;
       }
       for (const x of [v].flat()) assert.ok(Number.isFinite(x) && x > 0.3 && x < 3, `${spec.archive} ${k}: ${x}`);

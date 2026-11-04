@@ -9,7 +9,7 @@ import math
 import numpy as np
 
 import materials
-from beastkit import hang, rigid, tube
+from beastkit import Piece, hang, rigid, tube
 from body import blob, blob_mesh
 from quadruped import Quadruped
 from shapes import loft
@@ -39,21 +39,22 @@ def rest(j):
     return SKELETON.rest(j)
 
 
-def stripes(name, coat, stripe, bands=12.0):
-    """A cat's coat: black bands across the body (the rest place's Y), wavering and broken by noise."""
+def stripes(name, coat, stripe, bands=8.0, along='Y', width=(0.2, 0.3)):
+    """A cat's coat: black bands across the body (square to the rest place's `along`), wavering and broken by noise,
+    each band as wide as `width` (the wave's shares from black to coat)."""
     m, b = materials._principled(name, coat, rough=0.7, spec=0.3)
     nt, L = m.node_tree, m.node_tree.links
     at = nt.nodes.new('ShaderNodeAttribute')
     at.attribute_type, at.attribute_name = 'GEOMETRY', 'rest'
     wave = nt.nodes.new('ShaderNodeTexWave')
-    wave.wave_type, wave.bands_direction, wave.wave_profile = 'BANDS', 'Y', 'SIN'
+    wave.wave_type, wave.bands_direction, wave.wave_profile = 'BANDS', along, 'SIN'
     wave.inputs['Scale'].default_value = bands / 6.0
-    wave.inputs['Distortion'].default_value = 6.0
-    wave.inputs['Detail'].default_value = 2.0
+    wave.inputs['Distortion'].default_value = 9.0
+    wave.inputs['Detail'].default_value = 3.0
     L.new(at.outputs['Vector'], wave.inputs['Vector'])
     ramp_ = nt.nodes.new('ShaderNodeValToRGB')
-    ramp_.color_ramp.elements[0].position, ramp_.color_ramp.elements[0].color = 0.2, (*stripe, 1)
-    ramp_.color_ramp.elements[1].position, ramp_.color_ramp.elements[1].color = 0.3, (*coat, 1)
+    ramp_.color_ramp.elements[0].position, ramp_.color_ramp.elements[0].color = width[0], (*stripe, 1)
+    ramp_.color_ramp.elements[1].position, ramp_.color_ramp.elements[1].color = width[1], (*coat, 1)
     L.new(wave.outputs['Fac'], ramp_.inputs['Fac'])
     L.new(ramp_.outputs['Color'], b.inputs['Base Color'])
     return m
@@ -63,6 +64,8 @@ def palette():
     plain = materials.plain
     mats = {
         'coat': stripes('coat', (0.42, 0.14, 0.02), (0.012, 0.008, 0.006)),
+        # the face's stripes run across it, thin: bands along the body would ring it seen head on
+        'face': stripes('face', (0.42, 0.14, 0.02), (0.012, 0.008, 0.006), bands=14.0, along='X', width=(0.1, 0.18)),
         'saber': plain('saber', (0.62, 0.58, 0.48), rough=0.3, spec=0.6),
         'eye': plain('eye', (0.35, 0.3, 0.02), rough=0.2, spec=0.7),
         'nose': plain('nose', (0.05, 0.02, 0.02), rough=0.4, spec=0.5),
@@ -74,8 +77,8 @@ def palette():
 
 
 # colour classes in the reference (`ref_class`): 1 the stripes and shadow, 2 the coat's orange, 3 the sabers' ivory
-CLASS = {'coat': 2, 'saber': 3}
-GRADE_RGB = ('coat',)
+CLASS = {'coat': 2, 'face': 2, 'saber': 3}
+GRADE_RGB = ('coat', 'face')
 
 
 def ref_class(rgb):
@@ -88,13 +91,19 @@ def ref_class(rgb):
 
 def build(M):
     """The tiger's meshes: (skins, rigid parts as (object, joint))."""
-    body, tail = PLAN.build([M['coat']])
+    # a cat's face: the ruffs of its cheeks, its brow over the eyes, the pad of its muzzle
+    face = [blob((0.16 * x, -1.12, 1.2), (0.1, 0.11, 0.09)) for x in (1, -1)] + [
+        blob((0, -1.19, 1.38), (0.12, 0.08, 0.05)), blob((0, -1.37, 1.18), (0.1, 0.08, 0.07))]
+    cheeks = Piece('cheeks', blob_mesh('cheeks', face, res=0.008), PLAN.head_weights, [rest('head')[:]],
+                   size=('head_s', rest('head')[:]))
+    body, tail = PLAN.build([M['coat'], M['face']], extra=[cheeks],
+                            pick=lambda c, a: 1 if a[1] + a[6] > 0.5 else 0)
     parts = []
 
     def put(ob, joint, rides=None):
         hang(parts, SKELETON, ob, joint, rides)
     put(rigid('jaw', loft('jaw', (0, -1.0, 1.17), (0, -1.36, 1.12), [(0, 0.1, 0.05), (0.6, 0.08, 0.04), (1, 0.04, 0.02)],
-                          M['coat'], n=12)), 'jaw', 'head')
+                          M['face'], n=12)), 'jaw', 'head')
     for x in (1, -1):
         # the sabers: long, curved a little back, from the upper jaw to below the chin
         put(rigid(f'saber_{x}', tube(f'saber_{x}', [(0.07 * x, -1.33, 1.18), (0.075 * x, -1.36, 1.05),
@@ -102,7 +111,7 @@ def build(M):
                                      [(0.0, 0.028, 0.02, 0.02), (0.6, 0.02, 0.015, 0.015), (1.0, 0.004, 0.004, 0.004)],
                                      n=10, up=(0, -1, 0)), M['saber']), 'head', 'head')
         put(rigid(f'ear_{x}', blob_mesh(f'ear_{x}', [blob((0.13 * x, -0.97, 1.46), (0.05, 0.02, 0.05),
-                                                           along=(0.3 * x, -0.4, 1.0))], res=0.006), M['coat']),
+                                                           along=(0.3 * x, -0.4, 1.0))], res=0.006), M['face']),
             'head', 'head')
         put(rigid(f'eye_{x}', blob_mesh(f'eye_{x}', [blob((0.1 * x, -1.2, 1.36), (0.025, 0.03, 0.018))], res=0.004),
                   M['eye']), 'head', 'head')
