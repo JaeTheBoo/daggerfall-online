@@ -58,19 +58,30 @@ def _creases(z, th, bunch):
 def _gauntlet(k, r, cuff_z, c):
     """The glove's cuff, as Daggerfall draws it: a short band hugging the sleeve's end at the wrist, its edge a small
     roll, widening only as far as the wrist inside it. The hand above it is fphand's, gloved."""
-    from fpmodel import _axis_loft
+    from fpmodel import loft
     lip = _sleeve_r(cuff_z / WRIST, r)
     top = WRIST - 0.002 * k
+    # how far the cuff runs past the wrist's band: a long one is a gauntlet's, wide to the heel of the hand
+    long = np.clip((top - cuff_z - 0.06) / 0.08, 0.0, 1.0)
     # (height over the rim, across, deep): the rim rolled onto the sleeve, then hugging it up to the wrist's own girth
     # rings enough for its wrinkles at any length (a record's own cuff keeps the part's vertices: fpforge.Eye.drawn)
     gz = np.linspace(-0.002, top - cuff_z, 120)
     rise = np.clip(gz / max(top - cuff_z, 1e-6), 0.0, 1.0)
-    # its mouth turned in to the sleeve and under it, so no gap shows into the cuff from any side
-    across = np.interp(gz, [-0.002, 0.0, 0.003], [lip * 0.96, lip * 1.07, lip * 1.06], right=lip * 1.06)
-    across = np.maximum(across, (lip * 1.06 + (0.03 * k - lip * 1.06) * rise ** 2) * (gz >= 0.0))
-    deep = across * np.interp(rise, [0.0, 1.0], [0.88, 0.72])
     z = cuff_z + gz
-    return _axis_loft(z, across, deep, n=40, swell=lambda i, th: 0.25 * rise[i] * _wrinkles(z[i], th))
+    # what it hugs: the sleeve's end, or for a long cuff the forearm as it narrows to the wrist
+    hug = 1.06 * (lip + (_sleeve_r(z / WRIST, r) - lip) * long * 0.5)
+    # its mouth turned in to the sleeve and under it, so no gap shows into the cuff from any side
+    across = np.where(gz > 0.003, hug, np.interp(gz, [-0.002, 0.0, 0.003], [lip * 0.96, lip * 1.07, lip * 1.06]))
+    wrist = (0.03 + 0.005 * long) * k
+    across = np.maximum(across, (hug + (wrist - hug) * rise ** 2) * (gz >= 0.0))
+    deep = across * np.interp(rise, [0.0, 1.0], [0.88, 0.72])
+    # a long cuff meets the heel flush, as wide and where it sits (a little toward the thumb and the palm): no ledge
+    centre = np.stack([-0.004 * k * long * rise ** 3, -0.003 * k * long * rise ** 3, z], axis=1)
+    # a cuff far longer than the wrist's band cannot hold its shape: it slouches in deep folds down its length, faded at
+    # its rim (still tucked under) and at the wrist (still inside the hand)
+    slouch = long * np.clip(gz / 0.01, 0.0, 1.0) * np.clip((top - cuff_z - gz) / 0.03, 0.0, 1.0)
+    return loft(centre, np.tile([1.0, 0.0, 0.0], (len(z), 1)), np.tile([0.0, 1.0, 0.0], (len(z), 1)), across, deep, n=40,
+                swell=lambda i, th: 0.25 * rise[i] * _wrinkles(z[i], th) + slouch[i] * _slouch(z[i], th))
 
 
 def _wrinkles(z, th):
@@ -78,6 +89,14 @@ def _wrinkles(z, th):
     leather bunches at a bent wrist."""
     ring = 2.0 * np.abs(np.sin(z * 200.0 + 0.6 * np.cos(th) + 0.4 * np.sin(2 * th))) ** 0.6 - 1.0
     return 0.035 * ring + 0.012 * np.sin(z * 520.0 + th)
+
+
+def _slouch(z, th):
+    """A long cuff's folds: broad rings slanting round the arm and wandering as they go, sharp in their valleys, each
+    deep on one side and fading round the other, so no two read alike."""
+    way = 1.1 * np.cos(th - 0.4) + 0.8 * np.sin(2.0 * th + z * 30.0) + 0.5 * np.sin(z * 41.0 + th)
+    ring = 2.0 * np.abs(np.sin(z * 105.0 + way)) ** 0.7 - 1.0
+    return 0.07 * ring * (0.6 + 0.4 * np.sin(th + z * 63.0))
 
 
 # each garment: the layer it covers and the material it is drawn in
@@ -95,7 +114,7 @@ def mats(outfit=OUTFIT):
 _RIGS = {}   # (hand size, cuff, vertices) -> the arm's rig, made with its mesh
 
 
-def arm(k, r, side='L', outfit=OUTFIT, cuff=None):
+def arm(k, r, side='L', outfit=OUTFIT, cuff=None, thumb=None):
     """The arm in `outfit`, its hand grown `k`, its sleeve `r`, its glove's cuff `cuff` long (by default as the hand):
     (vertices, triangles, material index a triangle), its fingers straight (`posed` bends them). A right arm is the
     left mirrored, its faces turned to keep facing out."""
@@ -114,7 +133,7 @@ def arm(k, r, side='L', outfit=OUTFIT, cuff=None):
             v, t = _gauntlet(k, r, cuff_z, c)
             out.append((v, t, m))
             piece.append(np.full(len(v), -1))
-            for i, (name, (hv, ht)) in enumerate(fphand.meshes().items()):
+            for i, (name, (hv, ht)) in enumerate(fphand.meshes(1.0 if thumb is None else thumb).items()):
                 assert fphand.PIECES[i] == name
                 out.append((wrist + (hv - wrist) * k, ht, m))
                 piece.append(np.full(len(hv), i))

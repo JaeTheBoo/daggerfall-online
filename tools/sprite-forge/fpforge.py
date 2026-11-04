@@ -117,6 +117,10 @@ class Eye:
             self._own[key] = (S, tri[0], tri)
         return self._own[key]
 
+    def reshape(self, part, record):
+        """Forget a part's mesh in a record's own shape, so the next draw makes it in the shape as it now is."""
+        self._own.pop((part, str(record)), None)
+
     def matrix(self, pose, part, S=None):
         S = S or fpmodel.SHAPE
         M, _ = fpstage.pose_matrix(pose, S, fpmodel.length(self.weapon, S, part))

@@ -40,6 +40,7 @@ BLADE = {
 FISTS = {
     'arm_r': 1.0,        # the sleeve's girth
     'fist': 1.0,         # the gloved fist's size, cuff and all
+    'thumb': 1.0,        # the thumb's girth against the hand's
     'boot_r': 1.0,       # the boot's and the leggings' girth
     'foot': 1.0,         # the foot's length
     'ankle': 100.0,      # degrees between the shin and the foot
@@ -47,6 +48,7 @@ FISTS = {
 CLIMB = {
     'arm_r': 1.0,        # the sleeve's girth
     'hand': 1.0,         # the gloved hand's size, cuff and all
+    'thumb': 1.0,        # the thumb's girth against the hand's
 }
 SHAPE = {}
 ROWS = 64   # rings along the blade
@@ -287,14 +289,16 @@ WEAPONS = {
                   'length': lambda S, part: S['blade_len'],
                   'girth': lambda S, part: S['blade_w'] * (0.6 + 0.4 * S['narrow']),
                   'root_r': lambda S, part: S['blade_w'] / 2},
-    'fists': {'parts': {'fist': lambda S: fparm.arm(S['fist'], S['arm_r'], 'R', cuff=S.get('cuff')), 'boot': _boot},
+    'fists': {'parts': {'fist': lambda S: fparm.arm(S['fist'], S['arm_r'], 'R', cuff=S.get('cuff'), thumb=S.get('thumb')),
+                        'boot': _boot},
               'mats': fparm.mats() + ('boot', 'legging'), 'shape': FISTS,
               'arms': {'fist': ('R', 'fist')},
               'length': lambda S, part: WRIST + fphand.KNUCKLES * S['fist'] if part == 'fist' else SHIN,
               'girth': lambda S, part: 0.1 * S['arm_r'] if part == 'fist' else 0.17 * S['boot_r'],
               'root_r': lambda S, part: 0.052 * S['arm_r'] if part == 'fist' else 0.075 * S['boot_r'],
               'joints': {'boot': (('bend', 8.0, (-45.0, 45.0), 25.0, 0.0),), 'fist': fphand.FIST_JOINTS}},
-    'climbarm': {'parts': {'arm': lambda S: fparm.arm(S['hand'], S['arm_r'], 'L', cuff=S.get('cuff'))},
+    'climbarm': {'parts': {'arm': lambda S: fparm.arm(S['hand'], S['arm_r'], 'L', cuff=S.get('cuff'),
+                                                      thumb=S.get('thumb'))},
                  'mats': fparm.mats(),
                  'shape': CLIMB, 'arms': {'arm': ('L', 'hand')},
                  'length': lambda S, part: WRIST + fphand.KNUCKLES * S['hand'],

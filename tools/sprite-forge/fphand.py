@@ -200,10 +200,24 @@ def _palm_thumb(res=0.002):
 PIECES = ('palm', 'f0', 'f1', 'f2', 'f3')
 
 
-def meshes():
+def _thumb_girth(v, girth):
+    """The palm's piece with its thumb made `girth` times as thick about its own line, as far as each vertex is the
+    thumb's (as `rig` weighs it), so the web still blends."""
+    if girth == 1.0:
+        return v
+    a = np.array([THUMB_ROOT[0], THUMB_ROOT[1], WRIST + THUMB_ROOT[2]])
+    d = _unit(THUMB_WAY)
+    s = (v - a) @ d
+    on = a + np.outer(s, d)
+    w = _smooth((s - 0.002) / 0.018) * _smooth((0.03 - np.linalg.norm(v - on, axis=1)) / 0.012)
+    return on + (v - on) * (1.0 + (girth - 1.0) * w)[:, None]
+
+
+def meshes(thumb=1.0):
     """Each piece's mesh, straight, by name: (vertices, triangles). The palm's piece holds the thumb, grown from it
-    with no seam; each finger is its own, so a groove stays between fingers."""
-    return {'palm': _palm_thumb(), **{f'f{i}': _finger(i) for i in range(4)}}
+    with no seam, `thumb` times as thick; each finger is its own, so a groove stays between fingers."""
+    v, t = _palm_thumb()
+    return {'palm': (_thumb_girth(v, thumb), t), **{f'f{i}': _finger(i) for i in range(4)}}
 
 
 def rig(v, piece, hand_k):

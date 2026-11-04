@@ -27,6 +27,11 @@ view.
   `records`, `fpfit.py --light --records 0`), its own grade (`fpcolour.py --records 0`) and its own shape values
   (`<spec>-shape.json` `records`, `fpfit.py --shape --records 0 --keys cuff`). The fitter scores its frames in them, the
   renderer draws them so, and the archive's fits leave the record out.
+- **Refined by its renders.** The fitter's raster cannot see shadow, so a hollow going dark is lost to it. A record of
+  one frame drawn apart is refined last by real renders (`tools/sprite-forge/fprefine.py`): its pose, its joints, its
+  own light and shape, each try rendered quickly and scored on its outline and its brightness mapped onto Daggerfall's.
+  Boxes the spec marks (`weigh`) are what the eye reads first, so their brightness counts more: the idle's ring and
+  hollow. The result is written as the record's key, its joints held, so the archive's fits keep it.
 - **The weapon.** `tools/sprite-forge/fpmodel.py` makes each weapon from numbers in its own space: its root at the
   origin, its axis up. Tubes are lofts of rings; a hand and a foot are blended blobs, made once in Blender. The same
   mesh goes to the renderer (`build`) and to the fitter (`triangles`), so what is fitted is what is drawn. Its sizes are
@@ -43,8 +48,8 @@ view.
   garment more, swapped without the rest.
 - **The punch.** The arm's hand closed in a fist, the thumb across the fingers' middle joints: its joints are fitted as
   the climbing hand's are, held between a tight fist and a loose one curled round a tunnel (`fphand.FIST_JOINTS`). The
-  idle is the loose one, raised the right way up: the thumb and the index finger on top, looking into the tunnel from
-  the thumb's side, as Daggerfall's is. The sleeve is drawn in Daggerfall's metal band, so it is grey, and dyed as
+  idle is the loose one, raised the right way up and seen down its knuckle line from the thumb's side: the index
+  finger's curl and the thumb close an O round the fist's dark hollow, as Daggerfall's do. The sleeve is drawn in Daggerfall's metal band, so it is grey, and dyed as
   Daggerfall's is.
 - **The kick.** A right leg: a slouched boot creased slantwise, deepest by the ankle, its cuff turned down over
   leggings laced up the front with bright eyelets. Its ankle and foot are one rounded mass, bent `ankle` degrees from
@@ -54,7 +59,9 @@ view.
   the arm, climbing steeper on one side than the other, each set at its own wavering spacing and dying out on one side.
   They run deeper where the sleeve bunches toward the wrist. The sleeve hangs fuller on one side, and each crease's
   valley falls dark in its own shadow, as a painted fold does. The glove's cuff is Daggerfall's: a short band hugging
-  the sleeve's end at the wrist, its edge a small roll. Its length is its own (`cuff`, a shape's).
+  the sleeve's end at the wrist, its edge a small roll. Its length is its own (`cuff`, a shape's). A cuff far longer
+  than that band, as the idle's gauntlet is, hugs the forearm as it narrows, meets the heel of the hand flush and
+  slouches in deep slanted folds down its length (`fparm.py` `_slouch`).
 - **The jointed hand.** The hand is jointed (`tools/sprite-forge/fphand.py`): each finger bends at its three knuckles,
   the thumb bends at two and turns under the palm, the fingers fan, and the wrist bends two ways. Each finger is its own
   tube shaped by numbers, so a groove stays between fingers: a little squarer than round, a proud knuckle, each joint a
@@ -162,6 +169,13 @@ python -I tools/sprite-forge/fpforge.py --spec tools/sprite-forge/specs/WEAPON04
 `--samples` sets Cycles' samples a pixel (128 keeps a hollow's shadow clean). Fit the poses again after the shape or the
 lights move, and the lights again after the poses.
 
+A record of one frame drawn apart is refined last by its renders, then graded again (`fpcolour.py --records 0`):
+
+```
+python -I tools/sprite-forge/fprefine.py --spec tools/sprite-forge/specs/WEAPON10.json --ref /tmp/ref-W10.json \
+  --record 0
+```
+
 ## Rules
 
 - The forge's frames are the game's own. They are rendered from the forge's weapons, never traced or repainted from a
@@ -180,9 +194,9 @@ DFU has no art of its own between the mods' frames and the classic ones.
 
 ## Code and tests
 
-- `tools/sprite-forge/` - `fpforge.py`, `fpfit.py`, `fpcolour.py`, `fpmodel.py`, `fparm.py`, `fphand.py`, `fpstage.py`,
-  and the tables beside `specs/WEAPON04.json`, `specs/WEAPON10.json` and `specs/CLIMB.json` (keys among them);
-  `reference.mjs` reads a CIF archive, and a spec's pictures, too
+- `tools/sprite-forge/` - `fpforge.py`, `fpfit.py`, `fprefine.py`, `fpcolour.py`, `fpmodel.py`, `fparm.py`, `fphand.py`,
+  `fpstage.py`, and the tables beside `specs/WEAPON04.json`, `specs/WEAPON10.json` and `specs/CLIMB.json` (keys among
+  them); `reference.mjs` reads a CIF archive, and a spec's pictures, too
 - `public/art/studio/forge/WEAPON04/`, `public/art/studio/forge/WEAPON10/` - the frames; `public/art/climb/` - the
   climbing arms'
 - `src/combat/climbForge.js` - the climbing frames' catalogue, a frame by how open a hand is and its box;
@@ -201,11 +215,13 @@ DFU has no art of its own between the mods' frames and the classic ones.
 - WEAPON04.CIF and WEAPON10.CIF are forged. The staff, dagger, mace, flail, warhammer, battleaxe, bow and claws
   (WEAPON01, 02, 05 to 09 and 11) need weapons and specs of their own.
 - The outlines overlap Daggerfall's by 0.969 a frame for the long blade and 0.923 for the fists, the fists' idle by
-  0.90. Each frame's brightness is off by 19 of 255 a texel where both draw for the blade, 18 for the fists, 19 for the
-  idle. The lowest are the blade's strike up (0.87 at its last frame), the kicks' strike left and strike up (0.87 at a
-  frame) and the idle (0.90).
-- The fists' light ranks with Daggerfall's at 0.43 (the idle's own at 0.66), the blade's at 0.87: Daggerfall's leather
-  carries more of its own shading than any lamp gives.
+  0.91. Each frame's brightness is off by 19 of 255 a texel where both draw for the blade, 18 for the fists, 15 for the
+  idle. The lowest are the blade's strike up (0.87 at its last frame) and the kicks' strike left and strike up (0.87 at
+  a frame).
+- The idle's fist stands about 3 pixels lower than Daggerfall's, misses the knuckles below its thumb and its forearm
+  is narrower on the far side. Its leather is smoother than Daggerfall's speckled shading.
+- The fists' light ranks with Daggerfall's at 0.43, the blade's at 0.87: Daggerfall's leather carries more of its own
+  shading than any lamp gives. The idle's light is fitted by its renders instead (`fprefine.py`).
 - The blade's fuller shows in fewer frames than Daggerfall's does.
 - The climbing arms' outlines overlap their paintings by 0.93 (the grip holding the stone) and 0.85 (the reach's
   nearest frame). The reach's hand comes out smaller than the painting's: the two share one shape.
