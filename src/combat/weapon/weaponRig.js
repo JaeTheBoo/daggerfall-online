@@ -29,6 +29,7 @@ import { eotbCamera } from '../../player/eyeOfTheBeholder/eotbCamera.js';
 import { racialFpsWeapon } from '../../systems/lycanthropy.js';   // V4: the transformed rig's claws
 import { EQUIP_SLOTS, equipTableOf, fillEquipTable } from '../../systems/equip.js';   // AUDIT 17e F17; MW-D32 the worn read; MW-EARLY: a save's worn set
 import { fistArmourOf, fistArmourKey, fistRecordLook } from '../fistArmour.js';   // the armour the fists and kicks wear
+import { attachRunArt } from '../runForge.js';   // the forge's running arms, laid on the fists' art
 import { drawnEquipTable } from '../../systems/capeShown.js';   // CAPE-TOGGLE: the worn read as the body is drawn
 import { swapPace } from './swapPace.js';   // SWAP-PACE: the swap pause's drain, halved outside the open PvP zone
 import { setItemFields } from '../../systems/item/itemTemplates.js';   // MW-EARLY: a save's items as the restore reads them
@@ -994,7 +995,7 @@ export function createWeaponRig({ renderer, canvas, fetchBytes, palette, audio, 
         : thunderlock
         ? loadThunderlockArt(renderer, { magic: type === WEAPON_TYPES.Thunderlock_Magic, gilded })
         : loadFpsWeaponArt(fetchBytes, palette, renderer, type, item?.material ?? 0, item, { plain, look: fist && ((r) => fistRecordLook(fist, r)) }))
-        .then((art) => cache.set(atlas, art))
+        .then((art) => { cache.set(atlas, art); if (fist && art) return attachRunArt(art, palette, renderer, fist, { material: item?.material ?? 0 }); })   // the running arms in the fists' own armour (combat/runForge.js)
         .catch((e) => console.warn('[weaponRig] art load failed', atlas, e));
     }
     return cache.get(atlas);

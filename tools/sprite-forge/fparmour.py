@@ -2,6 +2,7 @@
 kicking leg (WEAPON10.CIF), drawn in the culture's hand as the third-person sets are (armour.py's STYLE).
 
     python -I tools/sprite-forge/fparmour.py --out public/art/studio/forge/WEAPON10 [--materials Iron,Daedric]
+    python -I tools/sprite-forge/fparmour.py --spec tools/sprite-forge/specs/RUN.json --out public/art/run
 
 A plate gauntlet is a leather glove under its plates: a lame over each bone of each finger and of the thumb, flared over
 the one before and the tips rounded (a daedra's drawn to claws), three lames over the back of the hand, a plate across
@@ -11,8 +12,8 @@ a greave keeled down the shin over a poleyn at the knee, and a sabaton fitted to
 from the ankle each over the next, a toe cap rounded, pointed, squared or clawed, on a dark sole.
 
 Writes `WEAPON10.CIF_<record>-<frame>_<Material>.png` beside the forge's material-less frames, which stay the leather
-glove's and boot's. Plate and mail are rendered grey and the game dyes them, as it dyes a weapon's metal; a daedric
-seam glows in a colour no dye touches."""
+glove's and boot's. Another spec of the fists' arm (`--spec`, the running arms') is dressed the same way. Plate and mail
+are rendered grey and the game dyes them, as it dyes a weapon's metal; a daedric seam glows in a colour no dye touches."""
 import argparse
 import math
 import os
@@ -502,6 +503,7 @@ def main():
     import armour
     ap = argparse.ArgumentParser()
     ap.add_argument('--out', required=True)
+    ap.add_argument('--spec', default=SPEC)
     ap.add_argument('--materials', default=','.join(m for m in armour.MATERIALS if m != 'Leather'))
     ap.add_argument('--records', default='')
     ap.add_argument('--samples', type=int, default=64)
@@ -512,7 +514,7 @@ def main():
         work = tempfile.mkdtemp(prefix=f'fparmour-{material}-')
         saved = wear(material)
         try:
-            sys.argv = ['fpforge.py', '--spec', SPEC, '--out', work, '--samples', str(args.samples),
+            sys.argv = ['fpforge.py', '--spec', args.spec, '--out', work, '--samples', str(args.samples),
                         '--records', args.records]
             fpforge.main()
         finally:

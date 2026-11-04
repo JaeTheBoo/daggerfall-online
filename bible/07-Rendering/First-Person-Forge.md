@@ -96,6 +96,12 @@ view.
   leggings laced up the front with bright eyelets. Its ankle and foot are one rounded mass, bent `ankle` degrees from
   the shin. The root is the knee. The ankle flexes through the swing: a pose's `bend` turns the foot about it
   (`fpmodel.py` `joint`, `posed`), in the fitter and the render alike.
+- **The running arms.** Daggerfall has no running arm, so `specs/RUN.json` forges one of its own: the punching arm
+  (`fists`, with the fists' shape, light and grade) through one stride, eight frames, the fist's back to the eye as the
+  jab's is. The stroke is a few numbers (`tools/sprite-forge/fprun.py` writes `RUN-fit.json`): the knuckles at its
+  top, their travel down and out to its bottom below the view, the elbow and the wrist following. Frame k is k eighths
+  of the stride, the top at 2. One canvas holds every frame of every armour set, its foot on the view's bottom edge,
+  so the arm only ever leaves through the foot.
 - **The garments.** The linen sleeve is creased in its shape, never two folds alike: chevrons whose points wander round
   the arm, climbing steeper on one side than the other, each set at its own wavering spacing and dying out on one side.
   They run deeper where the sleeve bunches toward the wrist. The sleeve hangs fuller on one side, and each crease's
@@ -197,6 +203,12 @@ view.
   player's palette and baked as the classic art is. Both hands of a cast draw the layers in order, the right mirrored;
   the spell hand beside a weapon draws them on its own side. The records are one size for every element, so the classic
   fire's small fourth record does not apply. The classic archive stands in while a frame is not in.
+- **The running arms' frames.** They go to `public/art/run/` as `RUN_0-<k>.png`, an armour set's own beside them
+  (`_Iron`, `fparmour.py --spec`). The rig lays them on the fists' art in the gauntlets' set (`src/combat/runForge.js`):
+  all eight of the set's or all eight of the leather glove's, never a mix, each snapped and dyed as the fists' punch is.
+  The running hands draw them (`twoHands.js` `drawRun`): a hand shows the frame for its place in the stride, at the
+  canvas's own place; the left is the right mirrored, half a stride behind, and a left-handed player's hands cross. The
+  fists' jab frame, moved by the pump, stands in until they are in.
 - **Over and under.** A frame a mod answers (Diverse Weapons, Weapon Widget's, an attached texture mod) is worn first.
   The forge's frame stands under them and over the classic one. A forge picture that is not the classic frame's size is
   not worn.
@@ -215,6 +227,15 @@ with `--out public/art/cast`; then the light:
 ```
 python -I tools/sprite-forge/fpspell.py --spec tools/sprite-forge/specs/CAST.json --ref /tmp/ref-CAST.json --grade
 python -I tools/sprite-forge/fpspell.py --spec tools/sprite-forge/specs/CAST.json --out public/art/cast
+```
+
+The running arms have no reference: their stride is written, then rendered and dressed in every armour set:
+
+```
+python -I tools/sprite-forge/fprun.py
+python -I tools/sprite-forge/fpforge.py --spec tools/sprite-forge/specs/RUN.json --out public/art/run --samples 128
+python -I tools/sprite-forge/fparmour.py --spec tools/sprite-forge/specs/RUN.json --out public/art/run --samples 128 \
+  --materials Leather,Chain,Iron,Steel,Silver,Elven,Dwarven,Mithril,Adamantium,Ebony,Orcish,Daedric
 ```
 
 ```
@@ -261,13 +282,13 @@ DFU has no art of its own between the mods' frames and the classic ones.
 
 ## Code and tests
 
-- `tools/sprite-forge/` - `fpforge.py`, `fpfit.py`, `fprefine.py`, `fpcolour.py`, `fpspell.py`, `fpmodel.py`,
-  `fparm.py`, `fphand.py`, `fpstage.py`, `fpmetals.py` and `blades.py` (each metal's blade), `fparmour.py` (each
-  armour set's gauntlets and boots), and the tables beside `specs/WEAPON04.json`, `specs/WEAPON10.json`,
-  `specs/CLIMB.json` and `specs/CAST.json` (keys among them); `reference.mjs` reads a CIF archive, a spec's pictures,
-  and a casting spec's archives
+- `tools/sprite-forge/` - `fpforge.py`, `fpfit.py`, `fprefine.py`, `fpcolour.py`, `fpspell.py`, `fprun.py`,
+  `fpmodel.py`, `fparm.py`, `fphand.py`, `fpstage.py`, `fpmetals.py` and `blades.py` (each metal's blade),
+  `fparmour.py` (each armour set's gauntlets and boots), and the tables beside `specs/WEAPON04.json`,
+  `specs/WEAPON10.json`, `specs/CLIMB.json`, `specs/CAST.json` and `specs/RUN.json` (keys among them); `reference.mjs`
+  reads a CIF archive, a spec's pictures, and a casting spec's archives
 - `public/art/studio/forge/WEAPON04/`, `public/art/studio/forge/WEAPON10/` - the frames; `public/art/climb/` - the
-  climbing arms'
+  climbing arms'; `public/art/run/` - the running arms'
 - `src/combat/climbForge.js` - the climbing frames' catalogue, a frame by how open a hand is and its box;
   `src/combat/climbHands.js` - each hand's openness and the draw
 - `src/combat/castForge.js` - the casting frames' catalogue, a record's layers; `src/combat/fpsSpellCasting.js`
@@ -287,6 +308,9 @@ DFU has no art of its own between the mods' frames and the classic ones.
   holds and moves, and the draw wearing them with the paintings standing in
 - `test/combat/castforge.test.js` - the casting frames against their catalogue and spec, the loader taking them all or
   none, and both draws wearing their layers
+- `src/combat/runForge.js` - the running arms' catalogue, a hand's frame and box in the stride, the loader;
+  `test/combat/runforge.test.js` - the stride against its spec and the fists' tables, every set's frames, the loader
+  taking a set whole or the glove's, and the running hands drawing them mirrored; `tools/mutants/runforge.json`
 
 ## Open
 
@@ -313,5 +337,7 @@ DFU has no art of its own between the mods' frames and the classic ones.
   `GARMENTS`), and their `wear` takes it, but nothing worn calls it yet.
 - The armour sets' frames are not fitted to a reference: Daggerfall's fists wear no armour. They take the fists' fitted
   poses and lights as they are. A plate gauntlet's palm is leather, which shows on its open side.
+- The running arms are posed by hand, not fitted: Daggerfall has none. Only bare hands run; a weapon in hand is held
+  as it was, and the Morrowind arms pump their own.
 - The enchanted files (WEAPO1xx.CIF) are not forged.
 - An artist's drawn first-person frame has no studio door.

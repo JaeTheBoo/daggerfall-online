@@ -27,7 +27,9 @@ weapon and a spell.
 - **The sprite lane** (`createTwoHands`, `src/combat/twoHands/twoHands.js`), wired only by the weapon rig
   (`src/combat/weapon/weaponRig.js`): one DFU swing machine, each hand a view of it, each drawn by DFU's placement or
   its own Weapon Widget clone. Bob mirrors outward; inertia lags both hands as one body; the clones share one clock.
-  The guard keeps the resting hand up while the other strikes. Running, empty hands pump in step.
+  The guard keeps the resting hand up while the other strikes. Running, empty hands pump in step: the forge's stride
+  where its frames are in, the right arm as painted and the left mirrored (`src/combat/runForge.js`,
+  `07-Rendering/First-Person-Forge.md`), else the fists' jab frame moved by the pump.
 - **The Morrowind lane** (`src/combat/twoHands/mirrorRig.js`, `src/combat/fpArm.js`). Morrowind has one weapon hand, so
   the left arm is the right arm in the mirror: each bone's counterpart is found by name, mirrored about the skeleton's
   own middle, moving from its own rest.
@@ -64,7 +66,8 @@ beside a readied spell (DFU's `Update` returns before `ToggleHand` then).
 ## Code and tests
 
 - `src/combat/twoHands/handsLaw.js` - modes, strike hand, mirror, balance, guard, run
-- `src/combat/twoHands/twoHands.js`, `mirrorRig.js`, `mixedArm.js`, `spellHand.js`, `spellHandArm.js` - the lanes
+- `src/combat/twoHands/twoHands.js`, `mirrorRig.js`, `mixedArm.js`, `spellHand.js`, `spellHandArm.js` - the lanes;
+  `src/combat/runForge.js` - the running arms' forged stride
 - `src/combat/playerWeapon.js` - the striking hand's weapon, `offStrike`
 - `test/combat/twohands.test.js`, `twohands_mw.test.js` - the law, the sprite lane, the Morrowind lane
 - `test/combat/mixedpair.test.js`, `spellhand.test.js`, `spellhand_mw.test.js`, `a12_lefthand.test.js` - mixed pairs,
