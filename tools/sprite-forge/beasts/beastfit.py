@@ -173,36 +173,48 @@ def score(img, ref, classes, outside=0):
     return total / wsum
 
 
-def placed(work, rec, ref, place_x, beast):
-    """A work frame's score cut to its record at `place_x`, its feet on the reference's lowest row; what falls past
-    the canvas counts against it."""
-    low = int(np.nonzero(ref.any(axis=1))[0].max())
-    place_y = low - fit.lowest(work) + stage.ROOT_PX[1]
+def flies(beast):
+    """Whether a creature flies (its module's FLIES): its body hovers at one place while its wings sweep, so its place
+    is fitted in both axes and never stood on the canvas's last row."""
+    return bool(getattr(beast.kind, 'FLIES', False))
+
+
+def placed(work, rec, ref, place_x, beast, place_y=None):
+    """A work frame's score cut to its record at `place_x` (and `place_y`, or with its feet on the reference's lowest
+    row); what falls past the canvas counts against it."""
+    if place_y is None:
+        low = int(np.nonzero(ref.any(axis=1))[0].max())
+        place_y = low - fit.lowest(work) + stage.ROOT_PX[1]
     img = fit.crop(work, rec['canvas'], (place_x, place_y))
     return score(img, ref, beast.kind.CLASS.values(), int((work > 0).sum() - (img > 0).sum()))
 
 
-def evaluate_at(cloud, rec, f, ref, place_x, adj, beast):
+def evaluate_at(cloud, rec, f, ref, place_x, adj, beast, place_y=None):
     """A frame's score under adjustment `adj`."""
-    return placed(cloud.image(beast.pose(rec, f, adj)), rec, ref, place_x, beast)
+    return placed(cloud.image(beast.pose(rec, f, adj)), rec, ref, place_x, beast, place_y)
 
 
 def fit_frame(cloud, beast, rec, f, ref, place, dx_free, iters, rng, init=None):
+    """A frame's adjustment, and its place: (adjustment, (column, row or None), first score, best). With `dx_free`
+    the place moves across (and for a flyer up and down too); a flyer's other frames keep its row."""
     import cma
     params = params_of(beast, rec['anim'])
-    steps = np.array([p[3] for p in params] + ([2.0] if dx_free else []))
+    hover = flies(beast)
+    free = (1 + hover) if dx_free else 0
+    steps = np.array([p[3] for p in params] + [2.0] * free)
     n = len(params)
 
     def value(x):
         adj = adj_of(params, x[:n])
-        px = place[0] + (int(round(x[-1])) if dx_free else 0)
+        px = place[0] + (int(round(x[n])) if free else 0)
+        py = (place[1] + (int(round(x[n + 1])) if free > 1 else 0)) if hover else None
         reg = REG * float(((x[:n] / steps[:n]) ** 2).sum()) + 2.0 * past_bounds(adj)
-        return evaluate_at(cloud, rec, f, ref, px, adj, beast) - reg, px
+        return evaluate_at(cloud, rec, f, ref, px, adj, beast, py) - reg, (px, py)
 
     x0 = np.zeros(len(steps))
     if init:
         x0[:n] = vector_of(params, init)
-    best, best_px = value(x0)
+    best, best_at = value(x0)
     first, xbest = best, x0.copy()
     starts = [(x0.copy(), 0.6)] + ([(np.zeros(len(steps)), 0.8)] if init else [])
     starts += [(None, 0.5)] * max(0, RESTARTS - len(starts))
@@ -216,12 +228,12 @@ def fit_frame(cloud, beast, rec, f, ref, place, dx_free, iters, rng, init=None):
             vals = []
             for z in zs:
                 x = start + np.asarray(z) * steps
-                v, px = value(x)
+                v, at = value(x)
                 vals.append(-v)
                 if v > best:
-                    best, best_px, xbest = v, px, x
+                    best, best_at, xbest = v, at, x
             es.tell(zs, vals)
-    return adj_of(params, xbest[:n]), best_px, first, best
+    return adj_of(params, xbest[:n]), best_at, first, best
 
 
 _JOB = {}
@@ -235,13 +247,16 @@ def _fit_record(r):
     place, adjs, lines = list(rec['place']), {}, []
     for f in range(rec['frames']):
         key = beastforge.key_of(rec, f)
-        adj, px, first, best = fit_frame(cloud, beast, rec, f, refs[r][f], place, f == 0, iters, rng,
-                                         beastforge.FIT.get(key))
+        adj, (px, py), first, best = fit_frame(cloud, beast, rec, f, refs[r][f], place, f == 0, iters, rng,
+                                               beastforge.FIT.get(key))
         if f == 0:
             place[0] = px
+            if py is not None:
+                place[1] = py
         adjs[key] = adj
         lines.append(f'record {r} frame {f}: {first:.3f} -> {best:.3f}')
-    place[1] = settled(cloud, beast, rec, adjs)
+    if not flies(beast):
+        place[1] = settled(cloud, beast, rec, adjs)
     return r, adjs, place, lines
 
 
@@ -262,7 +277,11 @@ def frame_value(cloud, beast, rec, f, ref):
     grows from the ground under the creature, so its place moves with it."""
     stage.PX_PER_M = beastforge.density(rec)
     work = cloud.image(beast.pose(rec, f))
-    return max(placed(work, rec, ref, rec['place'][0] + d, beast) for d in range(-SHAPE_SLIDE, SHAPE_SLIDE + 1))
+    slide = range(-SHAPE_SLIDE, SHAPE_SLIDE + 1)
+    x, y = rec['place']
+    if flies(beast):   # it hovers: its place slides both ways
+        return max(placed(work, rec, ref, x + dx, beast, y + dy) for dx in slide for dy in slide)
+    return max(placed(work, rec, ref, x + d, beast) for d in slide)
 
 
 def _shape_of(x):
@@ -379,6 +398,8 @@ def main():
     if args.settle:
         import forge
         for r, rec in enumerate(spec['records']):
+            if flies(beast):
+                break
             stage.PX_PER_M = beastforge.density(rec)
             rec['place'][1] = settled(cloud, beast, rec)
         forge.write_spec(args.spec, spec)

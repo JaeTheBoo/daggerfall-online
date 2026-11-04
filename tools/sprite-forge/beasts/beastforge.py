@@ -111,6 +111,29 @@ class Beast:
             ob.matrix_world = W[j]
 
 
+def best_place_free(works, outlines, canvas):
+    """A flyer's place: the canvas pixel for its root, across and up and down, where its frames overlap the classic
+    outlines most (mean IoU over the record's frames; what falls past the canvas is the forge's alone), searched every
+    4 pixels and then every pixel about the best."""
+    import fit
+    cw, ch = canvas
+    refs = [np.array([c != '0' for c in o], dtype=bool).reshape(ch, cw) for o in outlines]
+    masks = [w[..., 3] > 0 for w in works]
+
+    def overlap(at):
+        total = 0.0
+        for m, ref in zip(masks, refs):
+            pic = fit.crop(m, canvas, at)
+            union = (pic | ref).sum() + (m.sum() - pic.sum())
+            total += (pic & ref).sum() / union if union else 0.0
+        return total / len(refs)
+    coarse = [(x, y) for x in range(-cw // 2, cw + cw // 2, 4) for y in range(-ch // 2, ch + ch // 2, 4)]
+    bx, by = max(coarse, key=overlap)
+    fine = [(x, y) for x in range(bx - 4, bx + 5) for y in range(by - 4, by + 5)]
+    at = max(fine, key=overlap)
+    return overlap(at), at
+
+
 def render_frame(beast, rec, f, tmp, ids=None):
     pose = beast.pose(rec, f)
     beast.place(pose)
@@ -157,7 +180,8 @@ def main():
             ids.scale = 1.0
         if ref:
             works = [render_frame(beast, rec, f, tmp) for f in range(rec['frames'])]
-            score, place = forge.best_place(works, ref['records'][r]['frames'], rec['canvas'])
+            find = best_place_free if getattr(beast.kind, 'FLIES', False) else forge.best_place
+            score, place = find(works, ref['records'][r]['frames'], rec['canvas'])
             rec['place'] = list(place)
             print(f'record {r}: place {place}, overlap {score:.3f}', flush=True)
             continue

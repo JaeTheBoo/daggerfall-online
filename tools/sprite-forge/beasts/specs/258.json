@@ -1,0 +1,27 @@
+{
+ "archive": 258,
+ "name": "Giant Bat",
+ "beast": "bat",
+ "elevation": 10,
+ "work": [
+  340,
+  260
+ ],
+ "records": [
+  {"anim": "walk", "view": 0, "frames": 4, "canvas": [217, 167], "scale": -128, "place": [105, 174]},
+  {"anim": "walk", "view": 1, "frames": 4, "canvas": [90, 111], "scale": -67, "place": [32, 120]},
+  {"anim": "walk", "view": 2, "frames": 4, "canvas": [42, 90], "scale": -26, "place": [14, 98]},
+  {"anim": "walk", "view": 3, "frames": 4, "canvas": [75, 68], "scale": 64, "place": [41, 69]},
+  {"anim": "walk", "view": 4, "frames": 4, "canvas": [72, 50], "scale": 171, "place": [36, 51]},
+  {"anim": "attack", "view": 0, "frames": 4, "canvas": [217, 167], "scale": -128, "place": [104, 175]},
+  {"anim": "attack", "view": 1, "frames": 4, "canvas": [90, 111], "scale": -67, "place": [33, 121]},
+  {"anim": "attack", "view": 2, "frames": 4, "canvas": [42, 90], "scale": -26, "place": [13, 99]},
+  {"anim": "attack", "view": 3, "frames": 4, "canvas": [75, 68], "scale": 64, "place": [41, 70]},
+  {"anim": "attack", "view": 4, "frames": 4, "canvas": [72, 50], "scale": 171, "place": [36, 52]},
+  {"anim": "hurt", "view": 0, "frames": 1, "canvas": [163, 83], "scale": -128, "place": [121, 114]},
+  {"anim": "hurt", "view": 1, "frames": 1, "canvas": [63, 66], "scale": -67, "place": [31, 77]},
+  {"anim": "hurt", "view": 2, "frames": 1, "canvas": [29, 55], "scale": -26, "place": [11, 84]},
+  {"anim": "hurt", "view": 3, "frames": 1, "canvas": [46, 43], "scale": 64, "place": [10, 48]},
+  {"anim": "hurt", "view": 4, "frames": 1, "canvas": [49, 33], "scale": 171, "place": [13, 35]}
+ ]
+}

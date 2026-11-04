@@ -66,7 +66,9 @@ tiger), TEXTURE.261 (the giant spider) and TEXTURE.275 (the giant scorpion) are 
 - **Placing.** `beastforge.py --register` sets each record's `place` where the forge's frames overlap the classic
   outlines most, the feet on the canvas's last row (the sprite forge's `best_place`). The pose fit moves the place
   across with its first frame, then stands the record's lowest frame on the last row again (`beastfit.py`
-  `settled`; `--settle` does only that).
+  `settled`; `--settle` does only that). A creature that flies or swims (its module's `FLIES`: the bat, the
+  slaughterfish) hovers at one place while its wings or its body sweep: its place is searched and fitted across and
+  up and down alike (`beastforge.py` `best_place_free`, `beastfit.py` `flies`), and never stood on the last row.
 - **The poses.** `tools/sprite-forge/beasts/beastfit.py` adjusts each frame's keyed pose until the creature covers
   the record's outline and its colour classes best: for the rat, its red eyes and its white teeth
   (`rat.py` `ref_class`). It turns the joints `PARAMS` names, the body, and the root's height, searching by CMA-ES.
