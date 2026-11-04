@@ -666,8 +666,8 @@
   {
     "name": "RMBC6-hold-unread",
     "file": "src/world/settlement/townGrowth.js",
-    "old": "    return town && !padHoldsAt(layout.pads, e, n);",
-    "new": "    return town;",
+    "old": "    return cornerOf(mask, e, n) && !padHoldsAt(layout.pads, e, n);",
+    "new": "    return cornerOf(mask, e, n);",
     "tests": [
       "test/world/settlement/rmbc6_growth.test.js"
     ]
@@ -711,8 +711,8 @@
   {
     "name": "OPEN-room",
     "file": "src/world/settlement/settlementGen.js",
-    "old": "    if (fits(feature, kind)) { feature.kind = kind; byRoad.add(cell.j); }",
-    "new": "    { feature.kind = kind; byRoad.add(cell.j); }",
+    "old": "    if (!fits(feature, kind)) continue;",
+    "new": "",
     "tests": [
       "test/world/settlement/rmbc6_growth.test.js"
     ]
@@ -783,7 +783,7 @@
   {
     "name": "RIBBON-gateless",
     "file": "src/world/settlement/settlementRibbon.js",
-    "old": "    gates.push({ id: `gate-${cell.id}`, pad: cell.id, at: point(0, edge + 0.4) });",
+    "old": "    gates.push({ id: `gate-${cell.id}`, pad: cell.id, at: point(0, edge + 0.4), y: cm(cell.frame.ground - layout.datum) });   // the road's ground it meets",
     "new": "",
     "tests": [
       "test/world/settlement/rmbc6_organic.test.js"
@@ -850,6 +850,249 @@
     "new": "if (host.homeTownsMissing?.()) return",
     "tests": [
       "test/world/settlement/rmbc6_growth.test.js"
+    ]
+  },
+  {
+    "name": "RIBBON-road-carved",
+    "file": "src/world/settlement/townGrowth.js",
+    "old": "    if (cornerOf(roads, e, n)) return !built.some((pad) => pad.base !== 'raised' && inOrOn([e, n], pad.poly));",
+    "new": "",
+    "tests": [
+      "test/world/settlement/rmbc6_organic.test.js"
+    ]
+  },
+  {
+    "name": "RIBBON-pad-own-height",
+    "file": "src/world/settlement/settlementRibbon.js",
+    "old": "    return highest > gate + STEP_MAX ? null : { gate, top: Math.min(gate + STEP_MAX, Math.max(natural, highest)), corner: beside.corner };",
+    "new": "    return highest > gate + STEP_MAX ? null : { gate, top: natural, corner: beside.corner };",
+    "tests": [
+      "test/world/settlement/rmbc6_organic.test.js"
+    ]
+  },
+  {
+    "name": "RIBBON-roads-beside-unread",
+    "file": "src/world/settlement/settlementRibbon.js",
+    "old": "    const beside = roadBeside(poly), gate = edgeAt(0), highest = Math.max(edgeAt(-halfFront), gate, edgeAt(halfFront), ...beside.heights);",
+    "new": "    const beside = roadBeside(poly), gate = edgeAt(0), highest = Math.max(edgeAt(-halfFront), gate, edgeAt(halfFront));",
+    "tests": [
+      "test/world/settlement/rmbc6_organic.test.js"
+    ]
+  },
+  {
+    "name": "RIBBON-gate-ground-unread",
+    "file": "src/world/settlement/settlementContract.js",
+    "old": "    if (!gatePad || !ptOk(g.at) || padOf(g.at) !== gatePad || !(rise <= STEP_MAX + 0.02)) { bad('gate', at, `does not stand on pad '${g.pad}' within a step of the ground it meets`); continue; }",
+    "new": "    if (!gatePad || !ptOk(g.at) || padOf(g.at) !== gatePad) { bad('gate', at, `does not stand on pad '${g.pad}' within a step of the ground it meets`); continue; }",
+    "tests": [
+      "test/world/settlement/rmbc6_organic.test.js"
+    ]
+  },
+  {
+    "name": "RIBBON-gate-ground-unnamed",
+    "file": "src/world/settlement/settlementRibbon.js",
+    "old": "    gates.push({ id: `gate-${cell.id}`, pad: cell.id, at: point(0, edge + 0.4), y: cm(cell.frame.ground - layout.datum) });   // the road's ground it meets",
+    "new": "    gates.push({ id: `gate-${cell.id}`, pad: cell.id, at: point(0, edge + 0.4) });",
+    "tests": [
+      "test/world/settlement/rmbc6_organic.test.js"
+    ]
+  },
+  {
+    "name": "RIBBON-front-drawn-alone",
+    "file": "src/world/settlement/settlementRibbon.js",
+    "old": "  const front = Math.max(frontage, HOUSE_LEAST + RIBBON.padGap + 0.1 + 2 * sideGap(style) + 0.01);",
+    "new": "  const front = frontage;",
+    "tests": [
+      "test/world/settlement/rmbc6_organic.test.js"
+    ]
+  },
+  {
+    "name": "RIBBON-depth-no-set",
+    "file": "src/world/settlement/settlementRibbon.js",
+    "old": "        const set = Math.max(house.set, deepestRoad + RIBBON.wallClear + 0.05), depth = set + house.deep + house.behind + 0.05;",
+    "new": "        const set = Math.max(house.set, deepestRoad + RIBBON.wallClear + 0.05), depth = house.deep + house.behind + 0.05;",
+    "tests": [
+      "test/world/settlement/rmbc6_organic.test.js"
+    ]
+  },
+  {
+    "name": "RIBBON-tree-no-room",
+    "file": "src/world/settlement/settlementRibbon.js",
+    "old": "  const behind = Math.max(1, style.back * 0.75, treeDrawn(draw, k, side) ? 2 * (TREE_CLEAR + FEATURE_CLEAR) : 0);",
+    "new": "  const behind = Math.max(1, style.back * 0.75);",
+    "tests": [
+      "test/world/settlement/rmbc6_organic.test.js"
+    ]
+  },
+  {
+    "name": "RIBBON-tree-on-garden",
+    "file": "src/world/settlement/settlementRibbon.js",
+    "old": "    if (!treeDrawn(draw, cell.k, side) || yard < 2 * (TREE_CLEAR + FEATURE_CLEAR) || halfFront < 3 || !standsHouse(cell, measures, draw, openShare)) continue;",
+    "new": "    if (!treeDrawn(draw, cell.k, side) || yard < 2 * (TREE_CLEAR + FEATURE_CLEAR) || halfFront < 3) continue;",
+    "tests": [
+      "test/world/settlement/rmbc6_organic.test.js"
+    ]
+  },
+  {
+    "name": "RIBBON-house-on-road-tiles",
+    "file": "src/world/settlement/settlementRibbon.js",
+    "old": "        const set = Math.max(house.set, deepestRoad + RIBBON.wallClear + 0.05), depth = set + house.deep + house.behind + 0.05;",
+    "new": "        const set = house.set, depth = set + house.deep + house.behind + 0.05;",
+    "tests": [
+      "test/world/settlement/rmbc6_organic.test.js"
+    ]
+  },
+  {
+    "name": "RIBBON-cut-past-a-terrace",
+    "file": "src/world/settlement/settlementRibbon.js",
+    "old": "  const limit = style.terrace, height = (/** @type {Pt} */ point) => env.heightAt(point[0], point[1]);",
+    "new": "  const limit = 2.5 * style.terrace, height = (/** @type {Pt} */ point) => env.heightAt(point[0], point[1]);",
+    "tests": [
+      "test/world/settlement/rmbc6_organic.test.js"
+    ]
+  },
+  {
+    "name": "RIBBON-half-read-along-walk",
+    "file": "src/world/settlement/settlementRibbon.js",
+    "old": "    return run ? runHalf(run) : halves[i];",
+    "new": "    return halves[i];",
+    "tests": [
+      "test/world/settlement/rmbc6_organic.test.js"
+    ]
+  },
+  {
+    "name": "RIBBON-half-uncapped",
+    "file": "src/world/settlement/settlementRibbon.js",
+    "old": "const runHalf = (/** @type {number[]} */ run) => Math.min(RIBBON.halfMost, Math.max(3.2, (run[1] - run[0]) / 2 + 0.4));",
+    "new": "const runHalf = (/** @type {number[]} */ run) => Math.max(3.2, (run[1] - run[0]) / 2 + 0.4);",
+    "tests": [
+      "test/world/settlement/rmbc6_organic.test.js"
+    ]
+  },
+  {
+    "name": "CLEARING-shape-given-up",
+    "file": "src/world/settlement/townGrowth.js",
+    "old": "yMax: Math.max(locationRect.yMax, grown.yMax), shape: grownShape(locationRect, settlement) };",
+    "new": "yMax: Math.max(locationRect.yMax, grown.yMax) };",
+    "tests": [
+      "test/world/settlement/rmbc6_growth.test.js"
+    ]
+  },
+  {
+    "name": "CLEARING-pads-unmarked",
+    "file": "src/world/settlement/townGrowth.js",
+    "old": "  for (const pad of settlement.layout?.pads ?? []) if (!pad.legacy) for (const [e, n] of pad.poly) mark(e, n);",
+    "new": "",
+    "tests": [
+      "test/world/settlement/rmbc6_growth.test.js"
+    ]
+  },
+  {
+    "name": "BAY-DESERT-unread",
+    "file": "src/world/settlement/townGrowthJob.js",
+    "old": "  const style = bayDesert(location, px, py) ? 'Hammerfell' : THEATRE_KEYS[theatre] ?? 'IliacBay';",
+    "new": "  const style = THEATRE_KEYS[theatre] ?? 'IliacBay';",
+    "tests": [
+      "test/world/settlement/rmbc6_growth.test.js"
+    ]
+  },
+  {
+    "name": "BAY-DESERT-past-the-bay",
+    "file": "src/world/settlement/townGrowthJob.js",
+    "old": "const bayDesert = (location, px, py) => inBay(px, py) && location.climate?.climateType === CLIMATE_BASE_TYPES.Desert;",
+    "new": "const bayDesert = (location, px, py) => location.climate?.climateType === CLIMATE_BASE_TYPES.Desert;",
+    "tests": [
+      "test/world/settlement/rmbc6_growth.test.js"
+    ]
+  },
+  {
+    "name": "SHRINE-facing-unset",
+    "file": "src/world/settlement/settlementGen.js",
+    "old": "    if (kind === 'statue' && cell.frame) feature.yaw = degrees(datan2(-cell.frame.out[0], -cell.frame.out[1]));   // a wayside shrine faces its road",
+    "new": "",
+    "tests": [
+      "test/world/settlement/rmbc6_growth.test.js"
+    ]
+  },
+  {
+    "name": "SHRINE-model-faces-gate",
+    "file": "src/world/settlement/settlementFeatures.js",
+    "old": "      const turn = feature.yaw === undefined ? null : (feature.yaw * Math.PI) / 180;",
+    "new": "      const turn = null;",
+    "tests": [
+      "test/world/settlement/rmbc6_growth.test.js"
+    ]
+  },
+  {
+    "name": "PRESTIGE-town-deepest",
+    "file": "src/world/settlement/settlementRibbon.js",
+    "old": "  const cells = layout.cells.filter((cell) => !cell.core), slots = Math.max(1, layout.bands * RIBBON.perBand);",
+    "new": "  const cells = layout.cells.filter((cell) => !cell.core), slots = Math.max(1, ...cells.map((cell) => cell.k));",
+    "tests": [
+      "test/world/settlement/rmbc6_organic.test.js"
+    ]
+  },
+  {
+    "name": "PRESTIGE-core-plot-plain",
+    "file": "src/world/settlement/settlementRibbon.js",
+    "old": "    const prestige = (cell.k === 1 || cell.frame.corner ? 0.85 : Math.max(0, 1 - (cell.k - 1) / slots) * 0.6) + draw(11, cell.k, side) * 0.1;",
+    "new": "    const prestige = (cell.frame.corner ? 0.85 : Math.max(0, 1 - (cell.k - 1) / slots) * 0.6) + draw(11, cell.k, side) * 0.1;",
+    "tests": [
+      "test/world/settlement/rmbc6_organic.test.js"
+    ]
+  },
+  {
+    "name": "PRESTIGE-corner-plain",
+    "file": "src/world/settlement/settlementRibbon.js",
+    "old": "    const prestige = (cell.k === 1 || cell.frame.corner ? 0.85 : Math.max(0, 1 - (cell.k - 1) / slots) * 0.6) + draw(11, cell.k, side) * 0.1;",
+    "new": "    const prestige = (cell.k === 1 ? 0.85 : Math.max(0, 1 - (cell.k - 1) / slots) * 0.6) + draw(11, cell.k, side) * 0.1;",
+    "tests": [
+      "test/world/settlement/rmbc6_organic.test.js"
+    ]
+  },
+  {
+    "name": "CORNER-unread",
+    "file": "src/world/settlement/settlementRibbon.js",
+    "old": "          corner ||= i > 0 && pastFront;",
+    "new": "          corner ||= false;",
+    "tests": [
+      "test/world/settlement/rmbc6_organic.test.js"
+    ]
+  },
+  {
+    "name": "RIBBON-chord-wider-end",
+    "file": "src/world/settlement/settlementRibbon.js",
+    "old": "way: unit([b.at[0] - a.at[0], b.at[1] - a.at[1]]), half: middle.half } : null;",
+    "new": "way: unit([b.at[0] - a.at[0], b.at[1] - a.at[1]]), half: Math.max(a.half, b.half) } : null;",
+    "tests": [
+      "test/world/settlement/rmbc6_organic.test.js"
+    ]
+  },
+  {
+    "name": "RIBBON-front-corners-read",
+    "file": "src/world/settlement/settlementRibbon.js",
+    "old": "    if ([poly[2], poly[3], ringCentroid(poly)].some((point) => env.roadAt?.(point[0], point[1]))) return true;",
+    "new": "    if ([...poly, ringCentroid(poly)].some((point) => env.roadAt?.(point[0], point[1]))) return true;",
+    "tests": [
+      "test/world/settlement/rmbc6_organic.test.js"
+    ]
+  },
+  {
+    "name": "RIBBON-front-yard-read-short",
+    "file": "src/world/settlement/settlementRibbon.js",
+    "old": "deepestRoad = roadUnder(here, out, edge, span + RIBBON.wallClear, [0, RIBBON.frontYard + 1.5], RIBBON.wallClear);",
+    "new": "deepestRoad = roadUnder(here, out, edge, span + RIBBON.wallClear, [0, RIBBON.frontYard], RIBBON.wallClear);",
+    "tests": [
+      "test/world/settlement/rmbc6_organic.test.js"
+    ]
+  },
+  {
+    "name": "RIBBON-road-past-yard-unbarred",
+    "file": "src/world/settlement/settlementRibbon.js",
+    "old": "        const open = top !== null && deepestRoad <= RIBBON.frontYard && poly.every(inPixel)",
+    "new": "        const open = top !== null && poly.every(inPixel)",
+    "tests": [
+      "test/world/settlement/rmbc6_organic.test.js"
     ]
   }
 ]

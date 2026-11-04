@@ -3,7 +3,7 @@
 A settlement is a plan in metres, not a grid of RMB blocks. Its ground is flat pads at their own heights joined by
 grade steps, stairs, ramps and bridges, and its buildings stand on those pads. A plan may mix sources: DFU's own
 buildings from their RMB records, buildings the generator makes, and authored ones. Every city, town and village grows
-outskirts out from its legacy core, along the roads that reach it, and ten settlements of the generator's own stand past
+outskirts out from its legacy core where its pixel leaves room, along the roads that reach it, and ten settlements of the generator's own stand past
 the Bay, one in each province and a tenth in Skyrim.
 
 The owner set the aim: settlements made procedurally, with heights, not block layouts, and free to hold new buildings.
@@ -78,7 +78,7 @@ at once, each with a code, what it names and a plain reason. A plan of another c
 The frame and rings: `source`, `place`, `origin`, `poly`. Ids: `id-dup`. The ground: `pad` (an unknown
 base), `pad-missing` (a link, plot or building on a pad the plan lacks), `pad-overlap`, `outside` (past the footprint),
 `link`, `link-end` and `link-steep` (a grade step rises at most `STEP_MAX`, 0.4 m; stairs 0.75 and ramps and bridges
-0.25 of their run), `gate` (a gate off its pad). Streets: `street`, `street-off-pad`. Links also: `link-blocked` (its body over a building or a third pad).
+0.25 of their run), `gate` (a gate off its pad, or more than a step off the ground it names, its `y`: no way in). Streets: `street`, `street-off-pad`. Links also: `link-blocked` (its body over a building or a third pad).
 Features: `feature`, and `feature-blocks`
 (a feature's body over a building, a way between pads, its pad's rim or another pad; a tree's trunk; a wall's or a
 dock's run, though a dock may leave a street).
@@ -175,15 +175,18 @@ above, on synthetic ground or, with ARENA2, on a pixel of the Bay that suits it.
 
 The generator reads no `Math.sin`, `cos`, `atan2` or `hypot`, which may differ in their last bit between browsers.
 `exactMath.js` builds them from `+`, `-`, `*`, `/` and `Math.sqrt`, which IEEE 754 rounds exactly, in a fixed order.
-Golden prints in `rmbc3_exact.test.js` hold three plans bit for bit; a change that moves one is a new
-`SETTLEMENT_GENERATOR_VERSION` (8).
+Golden prints in `rmbc3_exact.test.js` hold four plans bit for bit (a fort, a river town, a wetland and a street
+tree); a change that moves one is a new `SETTLEMENT_GENERATOR_VERSION` (9).
 
 ## Every town grows
 
 `townGrowth.js` `townGrowthJob` takes a city, town or village (MAPS types 0 to 2), on the Bay and past it, never a
 capital over several pixels, nor a town made without RMB blocks (map id lane 0x342: a published settlement, or World
 2.0's), which is whole on its own ground. `pixelBuild.js` hands it to the terrain worker as `growth`, with its theatre's style and
-region (`townGrowthJob.js` `growthJobAt`). The town's core keeps every block, building and key at its own height: it is
+region (`townGrowthJob.js` `growthJobAt`); a Bay town in a desert climate takes Hammerfell's style, the Alik'r's
+sandstone and flat roofs, not the Bay's thatch and timber.
+
+The town's core keeps every block, building and key at its own height: it is
 the layout's plaza, `legacy`, fixed at the town's ground, and the terrace solve never moves it. The core is the town's
 own rectangle with a street round it (`coreHalf`, `CORE_CLEAR` 6 m), so a long town grows hard by its long sides. Each
 link from the core starts a metre inside the town's edge that way, on its level ground.
@@ -192,10 +195,11 @@ The outskirts take the land the pixel leaves. A plot or a cell is dropped on bar
 ground mask, a water tile, a World of Daggerfall camp) or within `GROWTH_MARGIN` (40 m) of the pixel's edge, so the
 carve meets no neighbour. A cell whose cut would pass `CUT_STEPS_MAX` terraces is dropped. A link the solve leaves too steep (a deck
 held over its ground beside a core that never moves) loses its outer end. What then no longer reaches the core goes.
-A city takes four bands, a town or village three, at 0.7 density with 40% of plots left open.
+A city takes four bands, a town or village three, at 0.7 density with 40% of plots left open. A town whose own
+ground fills its pixel, or leaves no open plot beside its roads, grows none: about one in a hundred of the Bay's.
 
 A grown town's open plots are its gardens, but not all of them (`settlementGen.js` `openGround`). By each road in, its
-innermost open plot with the room, on either side, takes a well or a wayside shrine, by its road's draw. The largest open plot left
+innermost open plot with the room, on either side, takes a well or a wayside shrine facing its road, by its road's draw. The largest open plot left
 that fits takes a small market, its stalls on a ring of 3 to 5 m. Only an open plot is taken, so no building, key or
 street moves.
 
@@ -204,19 +208,40 @@ street moves.
 A town grows along its roads, never round itself (`settlementRibbon.js` `layoutRibbon`). `roadsOut` reads the bearings
 the town's roads leave by: each run of path tiles met past the core's edge all round is one road, at its middle. It
 reads the roads as painted (`led`), so a way laid on into the town is never one more road.
-`traceRoad` follows each road's own tiles out from the core's edge, a step at a time, to where it ends or leaves the
-pixel. Houses then stand along both its sides in slots, each slot's frontage its own draw, so a slot a barrier drops
-renames none after it.
 
-Each plot fronts its road across a 1.5 m verge, its pad at its own ground's height with its own gate on the road, and
-the road is its street: a grown town lays no street of its own to end in a field. A plot is kept where its ground is
-open (no town ground, water, camp or road under any point of it, read every 1.5 m, within the pixel), it overlaps no pad and its ground falls no
-further than the cut allows.
+`traceRoad` follows each road's own tiles out from the core's edge, a step at a time, to where it ends, leaves the
+pixel or runs 300 m (`RIBBON.length`). Its line is smoothed, and each point's half width is its run of tiles read
+square to that line: a lane's 3.2 m at least and a tile and a half, 9.6 m, at most (`RIBBON.halfMost`; most of the Bay's
+roads are two tiles wide), so a run read along the town's edge or across a fork is never taken for the road. Houses
+then stand along both its sides in slots, each slot's frontage its own draw, so a slot a barrier drops renames none
+after it. A plot is laid by the road's half at its gate, so its gate meets the road and a wider stretch at one end lies
+in its front yard.
+
+Each plot fronts its road, its front a 1.5 m verge past the road's half width (its run's half and 0.4 m), with its own
+gate on the road, and the road is its street: a grown town lays no street of its own to end in a field. A plot is kept
+where it stands within the pixel, overlaps no pad, and its ground is open: no town ground, water or camp under its rim
+(read every 1.5 m) or inside it (every 3 m), and no road under its back corners, its middle or its face past its
+first 3 m (read every 1.5 m, and across its house's width every 0.25 m out to 4.5 m, the face's first row). That front
+yard, its front corners in it, is where its own road's tile steps reach.
+
+Its pad meets its road (`roadTop`). It stands no lower than the road's edge along its front, nor than any road within a
+terrain cell of its rim, so no road rises over its yard. It stands within a step (`STEP_MAX`) of the road straight out
+from its gate, and the gate names that ground (`y`). A plot is not laid where those roads climb more than a step past
+its gate, nor where any corner of it stands further off its pad than its style's terrace step: a yard is one terrace.
 
 A side looks up to 120 m along its road for its first open ground, takes about two plots a band (fewer by its draw),
-and ends two slots past its last. Its house stands 1.6 to 3.4 m back, its door to the road; a yard tree stands behind
-about half the houses. A town no road reaches (35 villages and hamlets of the Bay) keeps a thin, broken belt of
-sectors round its core (`coreEdge`, `roadReach`).
+and ends two slots past its last.
+
+A plot is sized from its house (`plotFromHouse`), so every style's houses fit: its frontage the style's draw, never
+less than a 5 m house and the gaps either side; its depth the house's set back (1.6 to 3.4 m), the house's depth (the
+style's) and behind it the style's reserve, or room for a yard tree where one is drawn. Where its own road's tiles step
+into its front yard, its house stands back past them, its wall 0.25 m clear (`RIBBON.wallClear`), so no wall stands on
+a road tile. Its door faces the road, and a yard tree stands behind about half the houses. A town no road reaches (35
+villages and hamlets of the Bay) keeps a thin, broken belt of sectors round its core (`coreEdge`, `roadReach`).
+
+A house's prestige (its type, its storeys and its quality) is its own plot's: its slot against its town's planned slots
+a side (`RIBBON.perBand` a band), so a plot dropped changes no other house. The first plot by the core on each side of a
+road, and a plot on a corner where another road runs beside it, stand a larger house (House2), a storey taller.
 
 A town grows only on a pixel built with its roads (`terrainGen.js`): one built before the network lands stands its core
 alone, and the rebuild the network's landing makes stands its outskirts, so no plan laid without its roads ever stands
@@ -245,7 +270,8 @@ river's channel or a lake), so a quay meets its harbour's or its river's water.
 
 A grown town's carve keeps its core and its town's own ground (`townGrowth.js` `keep`): a sample is kept when any of
 the four tiles round it is the town's. Past the core, a town sample an outskirts pad holds under its paving
-(`padHoldsAt`) is carved to that pad like any other, so no town tile rises through a yard. A first band's apron meets
+(`padHoldsAt`) is carved to that pad like any other, so no town tile rises through a yard. A road's sample is kept
+wherever no outskirts pad stands over it: its plots meet the road, so the carve never terraces it. A first band's apron meets
 the core's edge, so the town's drop to it falls on the street inside that edge. The ground print reads every sample
 one past the town's rect (`GrownRim`), so a change there moves `GROUND_LAW`.
 
@@ -253,7 +279,10 @@ The terrain worker lays the settlement out and the main thread dresses it. On a 
 settlement does, `settlementStand.js` `standSettlementGround` lays it out on the pixel's land with no road cut into it
 (`bare`), so no network setting moves its plan, and carves it into the ground as it is. On a town's pixel
 `standTownGrowth` does the same with the town's rect, its roads' tiles, camps and water. Each hands back its layout, its
-trees' clearing and `moved`, what the carve moved each sample. `pixelBuild.js` puts it on the built entry.
+trees' clearing and `moved`, what the carve moved each sample. `pixelBuild.js` puts it on the built entry. A grown
+town's clearing (`townGrowth.js` `growthClearing`) is its rect and its outskirts' as one box, its shape the town's own
+tiles and its pads' corners, so the woods, the herbs and the ore keep `NATURE_CLEARANCE` off what stands and grow in
+between its roads.
 
 Past the Bay, with the Landforms row on, the landforms carve Cyrodiil's rivers and lakes into the land
 (`tamrielWaters.js`). The kernel hands a settlement its pixel's share of them (`settlementStand.js` `pixelWaters`, from
@@ -341,7 +370,7 @@ registered would own an id both claimed.
 
 `settlementFeatures.js` `featuresModel` stands every feature but a tree as one model in its style's stone and timber,
 each on the ground under it: a well (a kerb round water, two posts and a little roof), a fountain, a bronze statue on
-its plinth facing the way in, a market's five stalls round its heart, a fort's walls (sunk 3 m and crenellated) and
+its plinth facing its own way (`yaw`, a wayside shrine's toward its road) or else the way in, a market's five stalls round its heart, a fort's walls (sunk 3 m and crenellated) and
 round towers, a river town's docks, and a garden's fence round its plot with planted beds. An authored plan may add a
 field's rows and a fence's rails. The host draws it with the ground and files it in the same collider bucket. Its id is
 the run's last (`featuresModelId`). `settlementLimits.js` holds every feature's reach, which the generator keeps clear
@@ -357,11 +386,17 @@ around it.
 asks the pipeline for the meshes through a place hold, draws them at the pixel's translation, files the ground, the
 features and the buildings in one collider bucket, and hands each door to the modes with its
 record and its rooms (a `dfBlock` of its own, never a BLOCKS.BSA record). A pixel built again in place swaps its entry
-with no frame between: the same plan files its yards on the new entry, and another plan is taken down and stood again.
+with no frame between: the same plan files its yards on the new entry and stamps its streets into the new entry's road
+lines, its texture written again on its next draw; another plan is taken down and stood again.
 Taking a settlement down lets go of its models, the model family's kept copies too (`forgetFamilyModel`), so a run's
 ids come back built from the new plan.
 
-The host stands at most one settlement a frame (`STANDS_PER_FRAME`). It files a collider once, riding the floating
+The host stands at most one settlement a frame (`STANDS_PER_FRAME`). The limit counts towns, not their size: a stand
+(the dressing and every building's mesh) is one frame's work on the main thread, about 40 ms for a grown town of 30
+houses and over 100 ms for one of 50 (synthetic towns in Node, `standSettlement`). So a big town's arrival can hitch a
+frame. Its collider and its doors need every piece the frame it stands, so its meshes are not yet spread over frames.
+
+It files a collider once, riding the floating
 frame as a pixel's own buckets do, and holds it back while feet stand inside a building or a solid feature
 (`featureSolids`). Each piece is culled on its own box by the street's view test. It moves its doors' generation
 (`doorsGen`) as a settlement stands or goes, so the street's door picks see it at once; a plan whose stand throws
@@ -431,8 +466,8 @@ browser's, building by building.
 ## The editor's seam
 
 `settlementEditor.js` is what the world editor asks. `editSettlementRow` changes a row's controls within `PARAM_BOUNDS`
-(size, density, bands, sectors and the share left open) and fixes its structure (`ring` or `row`, a centre, a shore), or
-refuses the patch whole. `regenerateDistrict` dresses one district from a seed of its own, and every other district keeps
+(size, density, bands, sectors and the share left open) and fixes its structure (`ring` or `row`, a centre, a shore, or
+`tree` on its trunk's bearing, degrees in [0, 360)), or refuses the patch whole. `regenerateDistrict` dresses one district from a seed of its own, and every other district keeps
 its buildings, keys, kinds, access and heights. A service keeps the plot it was published on while that plot stands;
 one whose plot is gone takes a plot drawn afresh (a new anchor, or one in a district drawn again) before another
 district's house. `planDiff` names what was added, removed, moved and retyped.
@@ -448,7 +483,7 @@ building to the gate. `scenes/exterior.js` FLAGGED: the fixed-city bench streams
 ## The whole of Tamriel
 
 A plan is keyed by its place's map id from the registry, and its origin is bounded by `worldPixelOk`. A grown town
-reads its own location's MAPS row (`townGrowthJob`); a published settlement reads none. The generator has a style for every theatre. Every city, town and village grows, the Bay's and every
+reads its own location's MAPS row (`townGrowthJob`); a published settlement reads none. The generator has a style for every theatre. Every city, town and village grows where its pixel leaves it room, the Bay's and every
 province's alike. The published settlements stand one in each province; the Bay's ground is left to DFU's places.
 The pins hold cases past the Bay: Hammerfell's in the contract, the stand, the ledger, the publication and the editor;
 Hammerfell and Valenwood towns on a pixel past the Bay in the growth, and towns in High Rock's and Skyrim's styles

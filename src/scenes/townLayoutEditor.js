@@ -47,6 +47,19 @@ const COLOR = Object.freeze({
  * }} TownLayoutWorld the frame the world last drew, its ground, the relay that stands a town and the browser's store */
 const clamp = (value, lo, hi) => Math.min(hi, Math.max(lo, value));
 
+/** A point a layout holds: two finite numbers. @param {any} point */
+const pointOk = (point) => Array.isArray(point) && point.length >= 2 && Number.isFinite(point[0]) && Number.isFinite(point[1]);
+/**
+ * Whether a layout holds what the editor reads of one (layoutModel.js emptyLayout's shape): its square, and its ways,
+ * buildings, docks and fields, each with its points. @param {any} layout
+ */
+export function layoutShapeOk(layout) {
+  if (!layout || typeof layout !== 'object' || !(Number.isFinite(layout.plaza?.r) && layout.plaza.r > 0)) return false;
+  if (!['roads', 'buildings', 'docks', 'fields'].every((list) => Array.isArray(layout[list]))) return false;
+  return layout.roads.every((way) => Array.isArray(way?.pts) && way.pts.every(pointOk)) && layout.buildings.every((b) => pointOk(b?.at) && (b.dir === undefined || pointOk(b.dir)))
+    && layout.docks.every((dock) => pointOk(dock?.at)) && layout.fields.every((field) => pointOk(field?.at));
+}
+
 /**
  * @param {TownLayoutWorld & { towns: () => any[], held?: (px: number, py: number) => (string | null), ordinals?: () => number[],
  *   pass?: any, viewport?: () => (ArrayLike<number> | null), actionOf?: (e: any) => (string | null),
@@ -254,7 +267,7 @@ export function createTownLayoutEditor(deps) {
   function open(/** @type {string|null} */ townId) {
     const towns = townsHere(), spec = towns.find((one) => one.id === townId) ?? towns[0];
     if (!spec) { say('noTown'); return false; }
-    const saved = (store.read(spec.region) ?? {})[spec.id], served = live.served(spec.region, spec.id);
+    const kept = (store.read(spec.region) ?? {})[spec.id], saved = layoutShapeOk(kept?.layout) ? kept : null, served = live.served(spec.region, spec.id);   // a bad layout an older page stored opens its bake
     state.spec = { ...spec, layout: undefined };
     state.selected.clear(); state.preview = null; state.way = []; state.drag = null;
     const layout = saved?.layout ?? (served ? layoutOfTown(served) : layoutOfTown(generateBakedTown(live.regionOf(spec.region).bare, state.spec)));
@@ -612,7 +625,7 @@ export function createTownLayoutEditor(deps) {
     basePrint: (region) => live.basePrint(region),
     /** Layouts taken in (a layout file's spec, or a package's): kept, and the first opened. @param {any[]} specs */
     takeIn(specs) {
-      const laid = specs.filter((spec) => spec?.layout && typeof spec.id === 'string' && installed(spec.region));
+      const laid = specs.filter((spec) => layoutShapeOk(spec?.layout) && typeof spec.id === 'string' && installed(spec.region));   // checked before stored: a file the editor cannot open never reaches the store
       if (!laid.length) { say('refused'); return false; }
       for (const spec of laid) { const towns = store.read(spec.region) ?? {}; towns[spec.id] = { spec, layout: spec.layout }; store.write(spec.region, towns); }
       open(laid[0].id);

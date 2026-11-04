@@ -4,6 +4,7 @@
 import { townGrowthJob } from './townGrowth.js';
 import { theatreAt, THEATRE_KEYS } from '../worldWide/worldGrid.js';
 import { regionOfTheatre } from '../../formats/mapsTables.js';
+import { CLIMATE_BASE_TYPES } from '../../formats/mapsFile.js';
 import { inBay, BAY_W, BAY_H } from '../tamriel/tamrielFrame.js';
 import { keptArenaRoadsHost, JOIN_DEPTH } from '../arenaRoads.js';
 
@@ -11,10 +12,15 @@ import { keptArenaRoadsHost, JOIN_DEPTH } from '../arenaRoads.js';
 export function growthJobAt(location, px, py) {
   if (!location) return null;
   const theatre = theatreAt(px, py);
-  const style = THEATRE_KEYS[theatre] ?? 'IliacBay';
+  const style = bayDesert(location, px, py) ? 'Hammerfell' : THEATRE_KEYS[theatre] ?? 'IliacBay';
   const regionIndex = inBay(px, py) ? location.regionIndex ?? -1 : regionOfTheatre(theatre);
   return townGrowthJob(location, style, regionIndex);
 }
+
+/** Whether a Bay town stands in a desert: its outskirts then build as the Alik'r's do, sandstone and flat roofs, never
+ *  the Bay's thatch and timber. BAY-OWN: the climate is its MAPS row's, read from the Bay's own climate map.
+ *  @param {any} location @param {number} px @param {number} py */
+const bayDesert = (location, px, py) => inBay(px, py) && location.climate?.climateType === CLIMATE_BASE_TYPES.Desert;
 
 /**
  * Whether a pixel's roads are known whole, so a town there grows on the roads every client paints. Inside the Bay's

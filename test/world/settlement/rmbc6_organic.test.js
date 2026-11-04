@@ -9,7 +9,12 @@ import { coreEdge, rectEdge, roadReach, layoutSettlement, yardTrees, TAU } from 
 import { onRoad, dressSettlement } from '../../../src/world/settlement/settlementGen.js';
 import { townGrowthJob, standTownGrowth, roadsOut, growthInput, growthBlocked } from '../../../src/world/settlement/townGrowth.js';
 import { validateSettlement } from '../../../src/world/settlement/settlementContract.js';
-import { distanceToSegment as distance } from '../../../src/world/settlement/settlementGeometry.js';
+import { distanceToSegment as distance, inOrOn } from '../../../src/world/settlement/settlementGeometry.js';
+import { STEP_MAX } from '../../../src/world/settlement/settlementLimits.js';
+import { PAD_CLEAR } from '../../../src/world/settlement/settlementGround.js';
+import { RIBBON, traceRoad } from '../../../src/world/settlement/settlementRibbon.js';
+import { SETTLEMENT_STYLES } from '../../../src/world/settlement/settlementStyles.js';
+import { BUILDING_TYPES } from '../../../src/world/buildingNames.js';
 import { SAMPLE_M, sampleEnv } from '../../../src/world/settlement/settlementStand.js';
 import { MAX_TERRAIN_HEIGHT, STREAMING_TERRAIN_SCALE } from '../../../src/world/terrain/terrainSampler.js';
 
@@ -129,14 +134,168 @@ test('ORGANIC a town grows along its roads: its outskirts line the road north an
   assert.ok(!nicked.plots.some((x) => x.pad === victim.id), 'a bar under its rim alone drops it too (mutant: the rim unread)');
 });
 
-test('ORGANIC a house never stands across a second road: a track leaving the town by its road, at a bearing merged with the road\'s, crosses no house, while its own road\'s tile steps in a front yard bar none (mutants: the pad\'s face unread, the front yard unspared)', () => {
+test('ORGANIC a grown town keeps its road\'s own grade: on a hillside across its road the carve moves no road sample off every pad, and each plot meets its road, its gate a step off it; a pad lifted off its road is no way in (mutants: the road kept, the pad at its road, the gate\'s ground unread)', () => {
+  const s = new Float32Array(D * D), rect = { xMin: 56, xMax: 72, yMin: 56, yMax: 72 }, paths = new Uint8Array(T * T);
+  for (let x = 0; x < D; x++) for (let y = 0; y < D; y++) s[x * D + y] = (60 + 0.12 * x * SAMPLE_M) / M;
+  for (let x = rect.xMin; x <= rect.xMax; x++) for (let y = rect.yMin; y <= rect.yMax; y++) s[x * D + y] = s[64 * D + 64];
+  for (let y = 0; y < T; y++) paths[y * T + 60] = 1;
+  const before = Float32Array.from(s), job = townGrowthJob({ mapTableData: { mapId: 7412, locationType: 2 }, name: 'Hillside' }, 'IliacBay', 17);
+  const g = standTownGrowth(200, 200, s, job, rect, { paths }), { plan, report } = dressSettlement(g.input, g.layout);
+  assert.deepEqual(report.problems, [], 'the contract kept');
+  const pads = g.layout.pads.filter((pad) => !pad.legacy), { centre, half } = g.layout.core;
+  assert.ok(pads.length >= 8 && plan.buildings.length >= 3, `${pads.length} plots, ${plan.buildings.length} houses`);
+  let roadSamples = 0;
+  for (let x = 0; x < D; x++) for (let y = 0; y < D; y++) {
+    const at = [x * SAMPLE_M, y * SAMPLE_M], road = [[0, 0], [-1, 0], [0, -1], [-1, -1]].some(([dx, dy]) => x + dx >= 0 && y + dy >= 0 && x + dx < T && y + dy < T && paths[(y + dy) * T + x + dx]);
+    if (!road || (Math.abs(at[0] - centre[0]) <= half[0] && Math.abs(at[1] - centre[1]) <= half[1]) || pads.some((pad) => inOrOn(at, pad.poly))) continue;
+    roadSamples++;
+    assert.equal(s[x * D + y], before[x * D + y], `the road's sample ${x}, ${y} as it was`);
+  }
+  assert.ok(roadSamples > 20, `${roadSamples} road samples beside the plots`);
+  // the ground as it is drawn: each quad's two triangles, its diagonal (x, y)-(x + 1, y + 1)
+  const sample = (x, y) => s[x * D + y] * M;
+  const surface = ([e, n]) => {
+    const cx = e / SAMPLE_M, cy = n / SAMPLE_M, x0 = Math.floor(cx), y0 = Math.floor(cy), fx = cx - x0, fy = cy - y0;
+    return fy >= fx ? sample(x0, y0) + fy * (sample(x0, y0 + 1) - sample(x0, y0)) + fx * (sample(x0 + 1, y0 + 1) - sample(x0, y0 + 1)) : sample(x0, y0) + fx * (sample(x0 + 1, y0) - sample(x0, y0)) + fy * (sample(x0 + 1, y0 + 1) - sample(x0 + 1, y0));
+  };
+  const padOf = new Map(plan.pads.map((pad) => [pad.id, pad]));
+  for (const cell of g.layout.cells.filter((c) => c.frame)) {
+    const { at, out, edge } = cell.frame, top = g.layout.datum + /** @type {any} */ (padOf.get(cell.id)).y, step = surface([at[0] + out[0] * (edge - 0.6), at[1] + out[1] * (edge - 0.6)]) - top;
+    assert.ok(Math.abs(step) <= STEP_MAX + PAD_CLEAR, `${cell.id}: the ground before its gate ${step.toFixed(2)} m off its pad`);
+  }
+  const lifted = structuredClone(plan), house = lifted.buildings[0];
+  /** @type {any} */ (lifted.pads.find((pad) => pad.id === house.pad)).y += 1;
+  const codes = validateSettlement(lifted).map((problem) => problem.code);
+  assert.ok(codes.includes('gate') && codes.includes('unreachable'), `a pad a metre over its road: ${codes}`);
+  // a lane climbing east off the road north of the town: no plot beside it stands under it, a cell out (mutant: the roads beside)
+  const hill = new Float32Array(D * D), lane = Uint8Array.from(paths);
+  for (let x = 0; x < D; x++) for (let y = 0; y < D; y++) hill[x * D + y] = (60 + 0.12 * x * SAMPLE_M) / M;
+  for (let x = rect.xMin; x <= rect.xMax; x++) for (let y = rect.yMin; y <= rect.yMax; y++) hill[x * D + y] = hill[64 * D + 64];
+  for (let x = 61; x < T; x++) lane[84 * T + x] = 1;
+  const natural = sampleEnv(Float32Array.from(hill)), road = growthBlocked({ paths: lane }), branched = standTownGrowth(200, 200, hill, job, rect, { paths: lane });
+  let beside = 0;
+  for (const pad of branched.layout.pads.filter((one) => !one.legacy)) {
+    const top = branched.layout.datum + pad.y;
+    for (const [i, from] of pad.poly.entries()) {
+      const to = pad.poly[(i + 1) % pad.poly.length];
+      for (let t = 0; t <= 1; t += 0.1) for (let dx = -5; dx <= 5; dx += 1) for (let dy = -5; dy <= 5; dy += 1) {
+        const e = from[0] + (to[0] - from[0]) * t + dx, n = from[1] + (to[1] - from[1]) * t + dy;
+        if (!road(e, n) || inOrOn([e, n], pad.poly) || Math.hypot(dx, dy) > 5) continue;
+        beside++;
+        assert.ok(natural.heightAt(e, n) <= top + 0.05, `${pad.id}: a road ${(natural.heightAt(e, n) - top).toFixed(2)} m over its yard`);
+      }
+    }
+  }
+  assert.ok(beside > 100 && branched.layout.pads.length > 8, `${beside} road points beside ${branched.layout.pads.length} pads`);
+});
+
+test('ORGANIC a road read at its own width: one running along the town\'s edge before it leaves is read square to its line, so its first plots front it across the verge, not back by the run along the edge; no half past a tile and a half, and each plot laid by the half at its gate, so no gate stands back from its road (mutants: the half read along the walk, the cap, the chord\'s wider end)', () => {
+  const s = new Float32Array(D * D).fill(80 / M), rect = { xMin: 56, xMax: 72, yMin: 56, yMax: 72 }, paths = new Uint8Array(T * T);
+  for (let y = 73; y < T; y++) paths[y * T + 66] = 1;   // north out of the town's north-east
+  for (let x = 62; x <= 66; x++) paths[73 * T + x] = 1;   // and along its north edge a tile past its rect, first
+  const g = standTownGrowth(300, 200, s, townGrowthJob({ mapTableData: { mapId: 4111, locationType: 2 }, name: 'Edgeway' }, 'IliacBay', 17), rect, { paths });
+  const frames = g.layout.cells.filter((c) => c.frame), roadEast = 66.5 * SAMPLE_M;
+  assert.ok(frames.length >= 4, `${frames.length} plots`);
+  for (const c of frames) {
+    const front = Math.min(...c.poly.map(([e]) => Math.abs(e - roadEast))) - SAMPLE_M / 2;
+    assert.ok(front <= 2 && c.frame.edge <= RIBBON.halfMost + RIBBON.verge + 1e-9, `${c.id}: its front ${front.toFixed(2)} m off its road's tiles, ${c.frame.edge} m from its line`);
+  }
+  // a run as wide as the scan, the road's halves never past a tile
+  const wide = new Uint8Array(T * T);
+  for (let y = 73; y < T; y++) for (let x = 60; x <= 68; x++) wide[y * T + x] = 1;
+  const line = traceRoad({ roadAt: growthBlocked({ paths: wide }) }, [64 * SAMPLE_M, 64 * SAMPLE_M], [8 * SAMPLE_M + 6, 8 * SAMPLE_M + 6], 0);
+  assert.ok(line.halves.length > 10 && line.halves.every((half) => half <= RIBBON.halfMost), `halves ${Math.max(...line.halves)}`);
+  // a road that widens for a few tiles: each plot beside it fronts it at its gate, a wider stretch at one end in its yard
+  const widens = new Uint8Array(T * T);
+  for (let y = 0; y < T; y++) widens[y * T + 60] = 1;
+  for (const y of [84, 85, 98, 99, 112, 113]) widens[y * T + 59] = widens[y * T + 61] = 1;
+  const grown = standTownGrowth(300, 200, new Float32Array(D * D).fill(80 / M), townGrowthJob({ mapTableData: { mapId: 4112, locationType: 0 }, name: 'Widening' }, 'IliacBay', 17), rect, { paths: widens });
+  const onRoad = growthBlocked({ paths: widens });
+  let read = 0;
+  for (const c of grown.layout.cells.filter((cell) => cell.frame && cell.frame.side > 0 && cell.poly.some(([, n]) => n > 73 * SAMPLE_M))) {
+    const { at, out, edge } = c.frame;
+    let gap = 0;
+    while (gap < 8 && !onRoad(at[0] + out[0] * (edge - gap), at[1] + out[1] * (edge - gap))) gap += 0.1;
+    read++;
+    assert.ok(gap <= RIBBON.verge + 2, `${c.id}: its gate ${gap.toFixed(1)} m off its road`);
+  }
+  assert.ok(read >= 4, `${read} plots read`);
+});
+
+test('ORGANIC a house is its own plot\'s: a plot a camp drops changes no other house\'s type, storeys or quality; the first plot by the core and one on a corner where another road meets stand a larger house, a storey taller (mutants: the town\'s slots, the core\'s plot, the corner)', () => {
+  const rect = { xMin: 56, xMax: 72, yMin: 56, yMax: 72 }, paths = new Uint8Array(T * T);
+  for (let i = 0; i < T; i++) { paths[64 * T + i] = 1; paths[i * T + 64] = 1; paths[80 * T + i] = 1; }
+  for (let x = rect.xMin; x < rect.xMax; x++) for (let y = rect.yMin; y < rect.yMax; y++) paths[y * T + x] = 0;
+  const grow = (id, camps = []) => {
+    const job = townGrowthJob({ mapTableData: { mapId: 9000 + id * 7919, locationType: 1 }, name: 'Ownplot' }, 'IliacBay', 17), g = standTownGrowth(300, 200, new Float32Array(D * D).fill(80 / M), job, rect, { paths, camps });
+    return { g, plan: dressSettlement(g.input, g.layout).plan };
+  };
+  let dropped = 0, firsts = 0, corners = 0;
+  for (let id = 1; id <= 12; id++) {
+    const whole = grow(id), cells = whole.g.layout.cells.filter((c) => c.frame), deepest = Math.max(...cells.map((c) => c.k)), far = cells.filter((c) => c.k === deepest);
+    for (const b of whole.plan.buildings) {
+      const cell = cells.find((c) => c.id === b.pad), style = SETTLEMENT_STYLES.IliacBay;
+      if (b.type !== BUILDING_TYPES.House1 && b.type !== BUILDING_TYPES.House2) continue;   // a service's plot
+      if (cell.k === 1 || cell.frame.corner) {
+        if (cell.k === 1) firsts++; else corners++;
+        assert.equal(b.type, BUILDING_TYPES.House2, `${b.anchor} by the core or on a corner`);
+        assert.ok(b.storeys >= style.storeys[0] + 1, `${b.anchor} a storey taller`);
+      }
+    }
+    if (far.length !== 1) continue;   // a plot alone the farthest, so dropping it moves the town's deepest
+    const xs = far[0].poly.map((p) => p[0] / SAMPLE_M), ys = far[0].poly.map((p) => p[1] / SAMPLE_M);
+    const less = grow(id, [{ xMin: Math.floor(Math.min(...xs)), xMax: Math.ceil(Math.max(...xs)), yMin: Math.floor(Math.min(...ys)), yMax: Math.ceil(Math.max(...ys)) }]);
+    if (less.g.layout.cells.some((c) => c.id === far[0].id)) continue;
+    dropped++;
+    const before = new Map(whole.plan.buildings.map((b) => [b.anchor, b]));
+    for (const b of less.plan.buildings.filter((x) => before.has(x.anchor))) {
+      const was = /** @type {any} */ (before.get(b.anchor));
+      assert.deepEqual([b.type, b.storeys, b.quality], [was.type, was.storeys, was.quality], `${b.anchor} as it was`);
+    }
+  }
+  assert.ok(dropped >= 2 && firsts >= 10 && corners >= 1, `${dropped} towns with a plot dropped, ${firsts} first plots, ${corners} corners`);
+});
+
+test('ORGANIC a yard is one terrace: on ground falling a fifth across its road, no corner of a plot stands further off its pad than its style\'s terrace step, and the gentler plots still stand (mutant: the cut\'s limit)', () => {
+  const s = new Float32Array(D * D), rect = { xMin: 56, xMax: 72, yMin: 56, yMax: 72 }, paths = new Uint8Array(T * T);
+  for (let x = 0; x < D; x++) for (let y = 0; y < D; y++) s[x * D + y] = (60 + 0.2 * x * SAMPLE_M) / M;
+  for (let x = rect.xMin; x <= rect.xMax; x++) for (let y = rect.yMin; y <= rect.yMax; y++) s[x * D + y] = s[64 * D + 64];
+  for (let y = 0; y < T; y++) paths[y * T + 60] = 1;
+  const natural = sampleEnv(Float32Array.from(s)), job = townGrowthJob({ mapTableData: { mapId: 7413, locationType: 2 }, name: 'Steepside' }, 'IliacBay', 17);
+  const g = standTownGrowth(200, 200, s, job, rect, { paths }), terrace = 3;
+  const plots = g.layout.pads.filter((pad) => !pad.legacy);
+  assert.ok(plots.length >= 4, `${plots.length} plots stand`);
+  for (const pad of plots) for (const [e, n] of pad.poly) assert.ok(Math.abs(natural.heightAt(e, n) - (g.layout.datum + pad.y)) <= terrace + 1e-6, `${pad.id}: a corner ${(natural.heightAt(e, n) - g.layout.datum - pad.y).toFixed(2)} m off its pad`);
+});
+
+test('ORGANIC a plot is sized from its house: in every theatre\'s style a grown town stands houses on most plots it does not leave open, Valenwood\'s and Black Marsh\'s narrow ones and Skyrim\'s shallow ones too, and a yard tree behind about half of them (mutants: the frontage, the depth, the tree\'s room, a tree on a garden)', () => {
+  const rect = { xMin: 56, xMax: 72, yMin: 56, yMax: 72 }, paths = new Uint8Array(T * T);
+  for (let i = 0; i < T; i++) { paths[64 * T + i] = 1; paths[i * T + 64] = 1; }
+  for (let x = rect.xMin; x < rect.xMax; x++) for (let y = rect.yMin; y < rect.yMax; y++) paths[y * T + x] = 0;
+  for (const style of ['IliacBay', 'HighRock', 'Hammerfell', 'Skyrim', 'Morrowind', 'Sumurset', 'Valenwood', 'Elsweyr', 'BlackMarsh', 'Imperial']) {
+    let plots = 0, houses = 0, trees = 0;
+    for (let id = 1; id <= 6; id++) {
+      const job = townGrowthJob({ mapTableData: { mapId: 9000 + id * 7919, locationType: id % 3 }, name: 'Sized' }, style, 1);
+      const g = standTownGrowth(1500, 600, new Float32Array(D * D).fill(80 / M), job, rect, { paths }), { plan } = dressSettlement(g.input, g.layout);
+      const housed = new Set(plan.buildings.map((b) => b.pad)), treed = plan.features.filter((f) => f.kind === 'tree');
+      assert.ok(treed.every((f) => housed.has(f.pad)), `${style}: a yard tree stands behind a house`);
+      plots += plan.plots.length;
+      houses += plan.buildings.length;
+      trees += treed.length;
+    }
+    assert.ok(houses / plots > 0.5, `${style}: ${houses} houses on ${plots} plots`);
+    assert.ok(trees / houses > 0.4 && trees / houses < 0.7, `${style}: ${trees} trees behind ${houses} houses`);
+  }
+});
+
+test('ORGANIC a house never stands across a second road: a track leaving the town by its road, at a bearing merged with the road\'s, crosses no house, while its own road\'s tile steps in a front yard bar no plot and its house stands back past them, no wall on a road tile (mutants: the pad\'s face unread, the front yard unspared, the house set back past its road, a road under the house)', () => {
   const s = new Float32Array(D * D).fill(60 / M), rect = { xMin: 48, xMax: 80, yMin: 48, yMax: 80 }, paths = new Uint8Array(T * T);
   for (let y = 0; y < T; y++) paths[y * T + 56] = 1;
   for (let t = 0; t < 200; t += 0.25) { const x = Math.floor(56 + Math.sin(0.61) * t), y = Math.floor(81 + Math.cos(0.61) * t); if (x < T && y < T) paths[y * T + x] = 1; }
   const g = standTownGrowth(200, 200, s, townGrowthJob({ mapTableData: { mapId: 7351, locationType: 2 }, name: 'Oakmere' }, 'IliacBay', 17), rect, { paths });
   const { plan } = dressSettlement(g.input, g.layout);
   assert.ok(plan.buildings.length >= 15, `${plan.buildings.length} houses`);
-  for (const b of plan.buildings) {   // its area over a road's tiles: a corner on its own road's tile step at most
+  for (const b of plan.buildings) {   // its area over a road's tiles: none, its own road's tile steps in its front yard too
     const [p0, p1, p2, p3] = b.footprint, n = 40, area = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]) * Math.hypot(p3[0] - p0[0], p3[1] - p0[1]);
     let over = 0;
     for (let u = 0; u < n; u++) for (let v = 0; v < n; v++) {
@@ -144,9 +303,54 @@ test('ORGANIC a house never stands across a second road: a track leaving the tow
       const north = p0[1] + (p1[1] - p0[1]) * a + (p3[1] + (p2[1] - p3[1]) * a - p0[1] - (p1[1] - p0[1]) * a) * w;
       if (paths[Math.floor(north / SAMPLE_M) * T + Math.floor(e / SAMPLE_M)]) over += area / n / n;
     }
-    assert.ok(over < 1, `${b.anchor}: ${over.toFixed(2)} m2 over a road`);
+    assert.equal(over, 0, `${b.anchor}: ${over.toFixed(2)} m2 over a road`);
   }
   assert.ok(g.layout.cells.some((c) => c.id === 'r1e8'), 'a plot its own road\'s tile step reaches into the front yard of stands');
+  const onTile = ([e, n]) => !!paths[Math.floor(n / SAMPLE_M) * T + Math.floor(e / SAMPLE_M)];
+  assert.ok(g.layout.cells.filter((c) => c.frame && (onTile(c.poly[0]) || onTile(c.poly[1]))).length >= 2, 'and one whose tile step reaches a front corner');
+});
+
+test('ORGANIC a plot stands over no second road past its front yard: a track off its road north of the town, straight or slanting, through plots between their middles and back corners, bars them (mutant: the face unread)', () => {
+  const rect = { xMin: 48, xMax: 80, yMin: 48, yMax: 80 };
+  let read = 0;
+  for (const [track, slant] of [[59, 0], [58, 0.35], [59, 0.1]]) {
+    const paths = new Uint8Array(T * T);
+    for (let y = 0; y < T; y++) { paths[y * T + 56] = 1; const x = Math.floor(track + (y - 81) * slant); if (y > 81 && x < T) paths[y * T + x] = 1; }
+    const g = standTownGrowth(200, 200, new Float32Array(D * D).fill(60 / M), townGrowthJob({ mapTableData: { mapId: 7352 + track, locationType: 2 }, name: 'Twinlane' }, 'IliacBay', 17), rect, { paths });
+    for (const c of (g?.layout.cells ?? []).filter((cell) => cell.frame)) {
+      const { at, way, out, edge, front, depth } = c.frame;
+      for (let into = RIBBON.frontYard + 0.25; into <= depth; into += 0.5) for (let along = -front / 2 + 0.5; along <= front / 2 - 0.5; along += 0.5) {
+        read++;
+        const e = at[0] + way[0] * along + out[0] * (edge + into), n = at[1] + way[1] * along + out[1] * (edge + into);
+        assert.ok(!paths[Math.floor(n / SAMPLE_M) * T + Math.floor(e / SAMPLE_M)], `track ${track}/${slant}: ${c.id} over a road ${into.toFixed(1)} m in`);
+      }
+    }
+  }
+  assert.ok(read > 2000, `${read} points read`);
+});
+
+test('ORGANIC a house stands on no tile of a slanting road: its tile steps past the front yard, between the face\'s rows, bar the plot (mutants: the front yard read short, the road past it unbarred)', () => {
+  const rect = { xMin: 56, xMax: 72, yMin: 56, yMax: 72 }, paths = new Uint8Array(T * T), slant = (40 * Math.PI) / 180;
+  for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) if (Math.abs((x + 0.5 - 64) * Math.cos(slant) - (y + 0.5 - 64) * Math.sin(slant)) <= 0.75) paths[y * T + x] = 1;
+  const g = standTownGrowth(300, 200, new Float32Array(D * D).fill(80 / M), townGrowthJob({ mapTableData: { mapId: 4630, locationType: 0 }, name: 'Slantway' }, 'IliacBay', 17), rect, { paths });
+  const { plan } = dressSettlement(g.input, g.layout);
+  assert.ok(plan.buildings.length >= 10, `${plan.buildings.length} houses`);
+  for (const b of plan.buildings) {
+    const [p0, p1, p2, p3] = b.footprint, n = 40;
+    for (let u = 0; u < n; u++) for (let v = 0; v < n; v++) {
+      const s = (u + 0.5) / n, w = (v + 0.5) / n, e = p0[0] + (p1[0] - p0[0]) * s + (p3[0] + (p2[0] - p3[0]) * s - p0[0] - (p1[0] - p0[0]) * s) * w;
+      const north = p0[1] + (p1[1] - p0[1]) * s + (p3[1] + (p2[1] - p3[1]) * s - p0[1] - (p1[1] - p0[1]) * s) * w;
+      assert.ok(!paths[Math.floor(north / SAMPLE_M) * T + Math.floor(e / SAMPLE_M)], `${b.anchor} over a road tile`);
+    }
+  }
+  // and no road past a plot's front yard across its house's width: such a plot is not laid
+  for (const c of g.layout.cells.filter((cell) => cell.frame)) {
+    const { at, way, out, edge, front } = c.frame, span = front / 2 - 1.5;
+    for (let into = RIBBON.frontYard + 0.1; into <= RIBBON.frontYard + 1.5; into += 0.1) for (let along = -span; along <= span; along += 0.25) {
+      const e = at[0] + way[0] * along + out[0] * (edge + into), n = at[1] + way[1] * along + out[1] * (edge + into);
+      assert.ok(!paths[Math.floor(n / SAMPLE_M) * T + Math.floor(e / SAMPLE_M)], `${c.id}: a road ${into.toFixed(1)} m into it`);
+    }
+  }
 });
 
 test('ORGANIC a way laid on into the town is no road out: the roads read off the roads as painted, the houses lining them and keeping off the way (mutants: the roads out off the ways, the line off the ways)', () => {

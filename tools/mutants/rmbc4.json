@@ -681,8 +681,8 @@
   {
     "name": "FEATURES-statue-away",
     "file": "src/world/settlement/settlementFeatures.js",
-    "old": "const toward = gate ? [gate[0] - at[0], gate[1] - at[1]] : [0, -1]",
-    "new": "const toward = gate ? [at[0] - gate[0], at[1] - gate[1]] : [0, -1]",
+    "old": ": gate ? [gate[0] - at[0], gate[1] - at[1]] : [0, -1]",
+    "new": ": gate ? [at[0] - gate[0], at[1] - gate[1]] : [0, -1]",
     "tests": [
       "test/world/settlement/rmbc4_features.test.js"
     ]
@@ -1384,8 +1384,8 @@
   {
     "name": "RMBC4-yard-water",
     "file": "src/scenes/settlementHost.js",
-    "old": "  const dry = (/** @type {any} */ pad) => !wet || !padSpots(pad.poly).some(([e, n]) => wet(e, n));",
-    "new": "  const dry = (/** @type {any} */ pad) => true;",
+    "old": "  return (/** @type {any} */ pad) => !wet || !padSpots(pad.poly).some(([e, n]) => wet(e, n));",
+    "new": "  return (/** @type {any} */ pad) => true;",
     "tests": [
       "test/world/settlement/rmbc4_stand.test.js"
     ]
@@ -1632,6 +1632,24 @@
     "tests": [
       "test/world/settlement/rmbc4_stand.test.js",
       "test/world/settle2/wg2towns_features.test.js"
+    ]
+  },
+  {
+    "name": "STAND-restand-unstamped",
+    "file": "src/scenes/settlementHost.js",
+    "old": "      stampPlanStreets(town.plan, entry.roadLine, dryOn(entry.tilemap), town.cobbled);",
+    "new": "",
+    "tests": [
+      "test/world/settlement/rmbc4_stand.test.js"
+    ]
+  },
+  {
+    "name": "STAND-restand-write-kept",
+    "file": "src/scenes/settlementHost.js",
+    "old": "      [town.roadLine, town.linesWritten] = [entry.roadLine, false];",
+    "new": "      town.roadLine = entry.roadLine;",
+    "tests": [
+      "test/world/settlement/rmbc4_stand.test.js"
     ]
   }
 ]

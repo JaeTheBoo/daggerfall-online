@@ -20,7 +20,7 @@ import { dressSettlement, openGround } from '../../../src/world/settlement/settl
 import { validateSettlement, keyBandOf } from '../../../src/world/settlement/settlementContract.js';
 import { pointInRing, edgeDistance, padAt, distanceToSegment } from '../../../src/world/settlement/settlementGeometry.js';
 import { featureReach, FEATURE_CLEAR, MARKET_RING } from '../../../src/world/settlement/settlementLimits.js';
-import { stallsOf } from '../../../src/world/settlement/settlementFeatures.js';
+import { stallsOf, featuresModel } from '../../../src/world/settlement/settlementFeatures.js';
 import { PAD_REACH, GROUND_EASE, SEA_SHORE, PAD_CLEAR, padHoldsAt } from '../../../src/world/settlement/settlementGround.js';
 import { SAMPLE_M, SEA_M, settlementMovedAt } from '../../../src/world/settlement/settlementStand.js';
 import { settlementGroundAt } from '../../../src/world/settlement/settlementGround.js';
@@ -28,6 +28,8 @@ import { SETTLEMENT_ARCHETYPES } from '../../../src/world/settlement/settlementS
 import { standSettlement, takeSlot, releaseSlot, SETTLEMENT_SLOTS } from '../../../src/scenes/settlementHost.js';
 import { buildingModelId, groundModelId } from '../../../src/world/settlement/settlementModels.js';
 import { MAX_TERRAIN_HEIGHT, STREAMING_TERRAIN_SCALE } from '../../../src/world/terrain/terrainSampler.js';
+import { theatreAt, THEATRE_KEYS } from '../../../src/world/worldWide/worldGrid.js';
+import { natureCleared, NATURE_CLEARANCE } from '../../../src/world/terrain/terrainNature.js';
 
 const M = MAX_TERRAIN_HEIGHT * STREAMING_TERRAIN_SCALE, D = 129, T = 128;
 const HAMMERFELL = [1150, 380];
@@ -42,7 +44,7 @@ function ground(slope, rect) {
 const rectOf = (blocks) => ({ xMin: 64 - blocks * 8, xMax: 64 + blocks * 8, yMin: 64 - blocks * 8, yMax: 64 + blocks * 8 });
 const village = (mapId, style, region = 17) => townGrowthJob({ mapTableData: { mapId, locationType: 2 }, name: 'Testford' }, style, region);
 
-test('RMBC6 the job: a city, town or village grows; a farm, a dungeon, a capital does not; past the Bay its province\'s style and region (mutants: the types, the capital)', () => {
+test('RMBC6 the job: a city, town or village grows; a farm, a dungeon, a capital does not; past the Bay its province\'s style and region, on the Bay a desert\'s the Alik\'r\'s (mutants: the types, the capital, the Bay\'s desert)', () => {
   assert.deepEqual(GROWTH_TYPES, [0, 1, 2]);
   for (const t of [0, 1, 2]) assert.ok(townGrowthJob({ mapTableData: { mapId: 9, locationType: t }, name: 'A' }, 'IliacBay', 1));
   for (const t of [3, 4, 5, 6, 7, 8, 12]) assert.equal(townGrowthJob({ mapTableData: { mapId: 9, locationType: t }, name: 'A' }, 'IliacBay', 1), null, `type ${t}`);
@@ -51,6 +53,12 @@ test('RMBC6 the job: a city, town or village grows; a farm, a dungeon, a capital
   assert.equal(past.style, 'Hammerfell');
   assert.equal(past.regionIndex, 63, 'Hammerfell\'s region, never a Bay region');
   assert.equal(growthJobAt({ mapTableData: { mapId: 77, locationType: 2 }, name: 'Bayside', regionIndex: 17 }, 200, 200).regionIndex, 17);
+  // a Bay town in a desert builds as the Alik'r's do; the Bay's other climates keep its own look, and past the Bay the
+  // theatre's style stands whatever a row's climate says
+  const town = (/** @type {number} */ climateType) => ({ mapTableData: { mapId: 78, locationType: 2 }, name: 'Sandhold', regionIndex: 1, climate: { climateType } });
+  assert.deepEqual([0, 100, 300, 400].map((climate) => growthJobAt(town(climate), 200, 200).style), ['Hammerfell', 'IliacBay', 'IliacBay', 'IliacBay']);
+  assert.equal(growthJobAt(town(0), 1500, 0).style, THEATRE_KEYS[theatreAt(1500, 0)]);
+  assert.equal(THEATRE_KEYS[theatreAt(1500, 0)], 'Skyrim', 'a theatre of another style');
   assert.ok(!SETTLEMENT_ARCHETYPES.village.core && SETTLEMENT_ARCHETYPES.outskirts.core, 'the outskirts stand round a core alone');
 });
 
@@ -161,9 +169,10 @@ test('RMBC6 the carve: the core never moves, nor the town\'s own ground off its 
   const k = g.moved.findIndex((v) => Math.abs(v) > 0.5), kx = Math.floor(k / D), ky = k % D, cell = SAMPLE_M;
   assert.ok(Math.abs(settlementMovedAt(g, [0, 0, 0], kx * cell, ky * cell, cell) - g.moved[k] * STREAMING_TERRAIN_SCALE) < 1e-4, 'read where it moved, metres');
   assert.deepEqual([settlementMovedAt(null, [0, 0, 0], kx * cell, ky * cell, cell), settlementMovedAt(g, [0, 0, 0], -cell, ky * cell, cell)], [0, 0], 'none stood, or off its pixel');
-  const clear = growthClearing({ ...rect, shape: {} }, g);
+  const { shape, ...clear } = growthClearing(rect, g);
   const span = (a, b) => ({ xMin: Math.min(a.xMin, b.xMin), xMax: Math.max(a.xMax, b.xMax), yMin: Math.min(a.yMin, b.yMin), yMax: Math.max(a.yMax, b.yMax) });
-  assert.deepEqual(clear, span(rect, g.rect), 'the trees clear town and outskirts as one, every side');
+  assert.deepEqual(clear, span(rect, g.rect), 'the trees clear town and outskirts as one box, every side');
+  assert.ok(shape instanceof Uint8Array && shape[64 * T + 64] === 1, 'its shape the town as it stands');
   assert.ok(g.rect.yMin < rect.yMin && g.rect.yMax > rect.yMax && g.rect.xMin < rect.xMin && g.rect.xMax > rect.xMax, 'the outskirts past the town on every side');
   assert.equal(growthClearing(rect, null), rect);
 });
@@ -207,7 +216,7 @@ test('RMBC6 the town\'s edge ground an outskirts pad holds is the pad\'s: off th
   assert.equal(buried, 0, 'no yard under its ground');
 });
 
-test('RMBC6 a grown town\'s open ground: by each road in, a well or a wayside shrine on its innermost open plot with the room; its largest open plot that fits a small market; never a building\'s plot, so no key moves (mutants: the road unread, one a road, the room, the market\'s fit)', async () => {
+test('RMBC6 a grown town\'s open ground: by each road in, a well or a wayside shrine facing its road on its innermost open plot with the room; its largest open plot that fits a small market; never a building\'s plot, so no key moves (mutants: the road unread, one a road, the room, the market\'s fit, the shrine\'s facing, its model\'s)', async () => {
   const { grow } = await import('../../groundPrintTown.mjs');
   const roomOf = (f, poly) => Math.min(...poly.map((corner, i) => distanceToSegment(f.at, corner, poly[(i + 1) % poly.length])));
   for (const city of [false, true]) {
@@ -241,6 +250,18 @@ test('RMBC6 a grown town\'s open ground: by each road in, a well or a wayside sh
   openGround(tight, [{ id: 'A', poly: square(0.5) }], roadCell, draw);
   openGround(roomy, [{ id: 'A', poly: square(4) }], roadCell, draw);
   assert.deepEqual([tight[0].kind, roomy[0].kind], ['garden', 'well'], 'the room read');
+  // the innermost plot by its road takes it, whichever side of the road the dressing listed first
+  const listed = [{ id: 'gB', kind: 'garden', pad: 'c3.0', at: [0, 0] }, { id: 'gA', kind: 'garden', pad: 'c1.0', at: [0, 0] }];
+  openGround(listed, [{ id: 'A', poly: square(4) }, { id: 'B', poly: square(4) }], new Map([['c1.0', { k: 1, j: 0, road: [0] }], ['c3.0', { k: 3, j: 0, road: [0] }]]), draw);
+  assert.deepEqual(listed.map((f) => f.kind), ['garden', 'well'], 'the innermost');
+  // a wayside shrine faces its road, square off its plot's front, and stands so: its model turns with it
+  const shrine = [{ id: 'gA', kind: 'garden', pad: 'c1.0', at: [0, 0] }], beside = new Map([['c1.0', { k: 1, j: 0, road: [0], frame: { out: [1, 0] } }]]);
+  openGround(shrine, [{ id: 'A', poly: square(4) }], beside, () => () => 0.75);
+  assert.deepEqual([shrine[0].kind, shrine[0].yaw], ['statue', 270], 'toward its road, to the west');
+  const statuePlan = (yaw) => ({ pads: [{ id: 'p', poly: square(6), y: 0 }], gates: [{ id: 'g', pad: 'p', at: [5, 5] }], plots: [], features: [{ id: 'gA', kind: 'statue', pad: 'p', at: [0, 0], ...(yaw === undefined ? {} : { yaw }) }] });
+  const turned = (yaw) => [...featuresModel(/** @type {any} */ (statuePlan(yaw)), 0).positions];
+  assert.notDeepEqual(turned(270), turned(0), 'its model turns with its facing');
+  assert.notDeepEqual(turned(270), turned(undefined), 'never toward the way in when it has its own');
 });
 
 test('RMBC6 one layout, every client: the same job, rect and ground lay the same plan twice, and the host dresses it in a run of its own (mutants: the slot\'s run, the growth\'s input, the free list)', () => {
@@ -278,10 +299,32 @@ test('RMBC6 the wiring (by source): the kernel grows a location\'s pixel, the bu
   assert.match(read('scenes/settlementHost.js'), /const slot = takeSlot\(\);\n[^]*?try \{\n\s+made = standSettlement\(p, blocksFile\(\), slot, lines\(\)\);/);
 });
 
+test('RMBC6 the woods keep their clearance off a grown town as it stands, not off its box: its own ground and every outskirts pad cleared, and the box\'s ground far from both left to them (mutants: the shape given up, the pads unmarked)', () => {
+  const rect = rectOf(2), paths = new Uint8Array(T * T), own = new Uint8Array(T * T);
+  for (let y = 0; y < T; y++) paths[y * T + 60] = 1;
+  for (let y = rect.yMin; y < rect.yMax; y++) for (let x = rect.xMin; x < rect.xMax; x++) own[y * T + x] = 1;
+  const g = standTownGrowth(200, 200, ground(0, rect), village(5013, 'IliacBay'), rect, { paths }), clear = growthClearing({ ...rect, shape: own }, g);
+  const taken = [];
+  for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) {
+    const at = [(x + 0.5) * SAMPLE_M, (y + 0.5) * SAMPLE_M];
+    if (own[y * T + x] || g.layout.pads.some((pad) => !pad.legacy && pointInRing(at, pad.poly))) taken.push([x, y]);
+  }
+  for (const [x, y] of taken) assert.ok(natureCleared(clear, x, y), `${x}, ${y} cleared`);
+  let left = 0;
+  for (let y = clear.yMin; y < clear.yMax; y++) for (let x = clear.xMin; x < clear.xMax; x++) {
+    if (Math.min(...taken.map(([a, b]) => Math.hypot(a - x, b - y))) <= NATURE_CLEARANCE + 1.5) continue;
+    left++;
+    assert.ok(!natureCleared(clear, x, y), `${x}, ${y} far from the town and its pads, left to the woods`);
+  }
+  assert.ok(left > 200, `${left} tiles of its box left to the woods`);
+});
+
 test('RMBC6 a settlement\'s ground is kept by the herbs and the ore as by the trees: a grown town\'s town and outskirts as one, a published one\'s own, a plain town\'s rect (mutants: the herbs, the ore, the outskirts forgotten)', async () => {
   const { settlementClearing } = await import('../../../src/world/settlement/townGrowth.js');
   const core = { xMin: 50, xMax: 70, yMin: 50, yMax: 70 }, grown = { growth: true, rect: { xMin: 40, xMax: 80, yMin: 45, yMax: 75 } };
-  assert.deepEqual(settlementClearing({ locationRect: core, settlement: grown }), { xMin: 40, xMax: 80, yMin: 45, yMax: 75 });
+  const { shape, ...box } = settlementClearing({ locationRect: core, settlement: grown });
+  assert.deepEqual(box, { xMin: 40, xMax: 80, yMin: 45, yMax: 75 });
+  assert.ok(shape[60 * T + 60] === 1 && shape[46 * T + 41] === 0, 'its shape the town\'s own ground, its pads with it');
   assert.deepEqual(settlementClearing({ locationRect: null, settlement: { rect: core } }), core, 'a published settlement: its own');
   assert.equal(settlementClearing({ locationRect: core, settlement: null }), core, 'a town that did not grow');
   assert.equal(settlementClearing({}), null);

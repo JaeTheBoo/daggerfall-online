@@ -190,7 +190,7 @@ export function dressSettlement(input, L, { check = true } = {}) {
 
 /**
  * A grown town's open plots, dressed in place: by each road in, its innermost open plot that has the room a well or a
- * wayside shrine (its sector's draw), and the largest open plot left a small market - so the outskirts are no
+ * wayside shrine (its sector's draw) facing its road, and the largest open plot left a small market - so the outskirts are no
  * ring of gardens alone. Only an open plot is taken, so no building, no key and no street moves.
  * @param {any[]} features @param {any[]} plots @param {Map<string, any>} cells @param {(j: number) => (...salt: number[]) => number} rngOf
  */
@@ -206,7 +206,10 @@ export function openGround(features, plots, cells, rngOf) {
     const cell = cells.get(feature.pad);
     if (feature.kind !== 'garden' || !cell?.road?.length || byRoad.has(cell.j)) continue;
     const kind = rngOf(cell.j)(41, cell.j) < 0.5 ? 'well' : 'statue';
-    if (fits(feature, kind)) { feature.kind = kind; byRoad.add(cell.j); }
+    if (!fits(feature, kind)) continue;
+    feature.kind = kind;
+    byRoad.add(cell.j);
+    if (kind === 'statue' && cell.frame) feature.yaw = degrees(datan2(-cell.frame.out[0], -cell.frame.out[1]));   // a wayside shrine faces its road
   }
   const open = features.filter((feature) => feature.kind === 'garden').sort((x, y) => room(y) - room(x) || (x.id < y.id ? -1 : 1));
   for (const size of [MARKET_RING, MARKET_RING * 0.85, MARKET_RING * 0.7, MARKET_RING * 0.6]) {

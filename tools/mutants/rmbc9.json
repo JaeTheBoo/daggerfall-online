@@ -2,8 +2,8 @@
   {
     "name": "RMBC9-bound-open",
     "file": "src/world/settlement/settlementEditor.js",
-    "old": "    if (!Number.isFinite(value) || value < range[0] || value > range[1]) { problems.push(`${k} ${value} is outside ${range[0]} to ${range[1]}`); continue; }",
-    "new": "    if (!Number.isFinite(value) || value < range[0]) { problems.push(`${k} ${value} is outside ${range[0]} to ${range[1]}`); continue; }",
+    "old": "    if (!Number.isFinite(value) || value < range[0] || value > range[1]) { problems.push(outside(k, value, range)); continue; }",
+    "new": "    if (!Number.isFinite(value) || value < range[0]) { problems.push(outside(k, value, range)); continue; }",
     "tests": [
       "test/world/settlement/rmbc9_editor.test.js"
     ]
@@ -114,6 +114,24 @@
     "file": "src/world/settlement/settlementEditor.js",
     "old": "&& wanted.shore.at > 0))",
     "new": "))",
+    "tests": [
+      "test/world/settlement/rmbc9_editor.test.js"
+    ]
+  },
+  {
+    "name": "SEAM-tree-refused",
+    "file": "src/world/settlement/settlementEditor.js",
+    "old": "export const FIX_LAYOUTS = Object.freeze(['ring', 'row', 'tree']);",
+    "new": "export const FIX_LAYOUTS = Object.freeze(['ring', 'row']);",
+    "tests": [
+      "test/world/settlement/rmbc9_editor.test.js"
+    ]
+  },
+  {
+    "name": "SEAM-bearing-unread",
+    "file": "src/world/settlement/settlementEditor.js",
+    "old": "    else if (wanted.layout === 'tree' && !(Number.isFinite(wanted.bearing) && wanted.bearing >= BEARING_BOUNDS[0] && wanted.bearing < BEARING_BOUNDS[1])) problems.push(outside('bearing', wanted.bearing, BEARING_BOUNDS));   // its trunk's way kept",
+    "new": "",
     "tests": [
       "test/world/settlement/rmbc9_editor.test.js"
     ]

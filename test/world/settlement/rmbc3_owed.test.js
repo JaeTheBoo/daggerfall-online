@@ -166,7 +166,7 @@ test('OWED the wiring (by source): a save carries no debt and its load begins th
   assert.match(read('scenes/groundFrameHost.js'), /padsOwedBuilt\(\(key\) => built\.has\(key\)\);/);
 });
 
-test('OWED the row toggled: a grown village\'s doorsteps written with the Landforms row on stand on the ground the row off draws, and back - each at its own height over it (mutants: the carve left on a record, put back by the other row\'s move)', async () => {
+test('OWED the row toggled: records in a grown village\'s yards written with the Landforms row on stand on the ground the row off draws, and back - each at its own height over it (mutants: the carve left on a record, put back by the other row\'s move)', async () => {
   const { grow } = await import('../../groundPrintTown.mjs');
   const { dressSettlement } = await import('../../../src/world/settlement/settlementGen.js');
   const on = grow({ landform: true }), off = grow({ landform: false });
@@ -179,13 +179,14 @@ test('OWED the row toggled: a grown village\'s doorsteps written with the Landfo
   const plan = dressSettlement(on.settlement.input, on.settlement.layout, { check: false }).plan;
   let carved = 0;
   for (const b of plan.buildings) {
-    const e = b.entrances[0], r = e.facing * Math.PI / 180, x = e.at[0] + Math.sin(r) * 1.5, z = e.at[1] + Math.cos(r) * 1.5, i = idx(x, z);
+    // in its yard, where its pad holds the ground: a doorstep's nearest sample is its road's, which the carve keeps
+    const [x, z] = b.at, i = idx(x, z);
     if (on.settlement.moved[i] !== off.settlement.moved[i]) carved++;
     const ground = (b) => b.samples[i] * U;
     assert.ok(Math.abs(rowOff.restandHeight(rowOn.groundFrameHeight(ground(on) + 0.7, x, z), x, z, STREAMING_TERRAIN_SCALE, GROUND_FRAME_LAW) - (ground(off) + 0.7)) < 1e-3, `on to off at ${b.id}`);
     assert.ok(Math.abs(rowOn.restandHeight(rowOff.groundFrameHeight(ground(off) + 0.7, x, z), x, z, STREAMING_TERRAIN_SCALE, GROUND_FRAME_LAW) - (ground(on) + 0.7)) < 1e-3, `off to on at ${b.id}`);
   }
-  assert.ok(carved > plan.buildings.length / 3, `${carved} of ${plan.buildings.length} doorsteps on ground the two rows carve apart`);
+  assert.ok(carved > plan.buildings.length / 3, `${carved} of ${plan.buildings.length} yards on ground the two rows carve apart`);
 });
 
 test('OWED a same-dungeon load leaves the outdoors\' records as they stand, so it begins no ledger and their carve stays theirs; a load that stands the outdoors again begins it (mutants: the dungeon\'s load beginning it, the flag unread)', async () => {

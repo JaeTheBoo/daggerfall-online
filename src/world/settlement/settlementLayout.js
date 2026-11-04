@@ -15,8 +15,10 @@ import { layoutStreetTree, treeYardTrees } from './settlementTree.js';
 import { layoutRibbon, ribbonYardTrees } from './settlementRibbon.js';
 
 export const GENERATOR_ID = 'rmbc-terrace';
-/** Raised when the same inputs would lay out a different plan. A published plan keeps the version it was made by. */
-export const SETTLEMENT_GENERATOR_VERSION = 8;   // moves with any change to a plan; the golden prints (rmbc3_exact) hold it
+/** Raised when the same inputs would lay out a different plan. A published row keeps its inputs and its ledger, never
+ *  its plan, so every client lays it at this version: a raise lays every published row and grown town again, and
+ *  tools/settlementRevise.mjs (`--dump`, `--published`) names a protected building it would move. */
+export const SETTLEMENT_GENERATOR_VERSION = 9;   // moves with any change to a plan; the golden prints (rmbc3_exact) hold it
 /** Most an arc runs between two of its points, metres. */
 export const ARC_STEP = 8;
 /** The canal between two decks of an island settlement, metres. */

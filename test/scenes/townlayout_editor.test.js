@@ -11,6 +11,7 @@ import { regionSampler } from '../../src/world/gen2/regionSampler.js';
 import { sceneOf, settle2BlockName } from '../../src/world/settle2/settle2Towns.js';
 import { createTownLayoutLive } from '../../src/scenes/townLayoutLive.js';
 import { createTownLayoutEditor, LAYOUT_EYE, LAYOUT_TIMING } from '../../src/scenes/townLayoutEditor.js';
+import { emptyLayout } from '../../src/world/gen2/edit/layoutModel.js';
 import { TEST_SETTLEMENTS } from '../../src/world/gen2/settle/testSettlements.js';
 import { lookDir } from '../../src/scenes/decor/decorTool.js';
 import { registerPortBlockFamily, forgetPortBlocks, portBlockFamilyHas, getDFBlockReplacementData } from '../../src/formats/worldData/worldDataReplacement.js';
@@ -161,9 +162,23 @@ test('TOWN LAYOUT the region\'s document holds every town laid out here, on the 
   assert.equal(doc.base, decodeBake(SERVED).print);
   assert.deepEqual(doc.layers[0].ops.map((op) => op.spec.id), ['set-reedford']);
   assert.equal(doc.layers[0].ops[0].spec.layout.buildings.length, REED + 1);
-  assert.equal(editor.takeIn([{ id: 'x', region: 'nowhere', layout: {} }]), false);
+  assert.equal(editor.takeIn([{ id: 'x', region: 'nowhere', layout: emptyLayout(10) }]), false, 'a good layout of a region not in the world');
   assert.equal(editor.snapshot().note.key, 'refused');
   assert.equal(editor.layoutFile().spec.layout.buildings.length, REED + 1);
+});
+
+test('TOWN LAYOUT a layout file the editor cannot read is refused before it reaches the store, and a store an older page wrote one to opens its town from the bake (mutants: the file stored unread; the stored layout trusted)', () => {
+  const { editor, settle, mem } = rig(), reed = TEST_SETTLEMENTS.find((spec) => spec.id === 'set-reedford');
+  editor.enter('set-reedford'); settle();
+  const before = JSON.stringify(mem), broken = { id: 'set-reedford', region: reed.region, name: 'Broken', layout: { plaza: { r: 10 } } };
+  assert.equal(editor.takeIn([broken]), false, 'refused');
+  assert.equal(JSON.stringify(mem), before, 'the store as it was');
+  assert.equal(editor.takeIn([{ ...broken, layout: { ...emptyLayout(10), buildings: [{ key: '1', at: [null, 3] }] } }]), false, 'a building with no point refused');
+  editor.exit();
+  const later = rig();
+  later.mem[reed.region] = { 'set-reedford': { spec: broken, layout: broken.layout } };
+  assert.equal(later.editor.enter('set-reedford'), true, 'it opens');
+  assert.equal(later.editor.snapshot().layout.buildings.length, REED, 'as its bake serves it');
 });
 
 test('TOWN LAYOUT the made blocks of a family let go by name, the rest kept (mutants: every block dropped)', () => {

@@ -1,6 +1,6 @@
 // THE SAME PLAN ON EVERY ENGINE - the generator's sines, cosines,
 // angles and lengths are built from exactly rounded arithmetic (exactMath.js), so a plan is a function of its inputs alone.
-// The golden prints hold three plans bit for bit: a change that moves one is a new SETTLEMENT_GENERATOR_VERSION, said in its record.
+// The golden prints hold four plans bit for bit: a change that moves one is a new SETTLEMENT_GENERATOR_VERSION, said in its record.
 // In the settlements' own lane past the Bay (Hammerfell's ground). Pins mutation-checked (tools/mutants/rmbc3.json).
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -32,10 +32,10 @@ test('RMBC3 nothing that lays a plan, checks it or carves its ground reads an en
   }
 });
 
-test('RMBC3 golden prints: four plans bit for bit at generator version 8, a tree among them (mutant: any change to the layout)', () => {
-  assert.equal(SETTLEMENT_GENERATOR_VERSION, 8);
+test('RMBC3 golden prints: four plans bit for bit at generator version 9, a tree among them (mutant: any change to the layout)', () => {
+  assert.equal(SETTLEMENT_GENERATOR_VERSION, 9);
   const print = (archetype) => settlementPrint(generateSettlement({ place: PLACE, origin: { px: 1000, py: 200, east: 0, north: 0 }, seed: 7, archetype, style: 'Hammerfell', site: { east: 400, north: 400, radius: 90 }, env: SYNTHETIC[archetype] }).plan);
-  assert.deepEqual([print('fort'), print('river'), print('wetland'), print('lanes')], [492898313, 1116253914, 1829400635, 3206453263]);
+  assert.deepEqual([print('fort'), print('river'), print('wetland'), print('lanes')], [2979176818, 2497434165, 1683170916, 1526938140]);
 });
 
 test('RMBC3 one layout, two parts: the worker\'s layout dressed is the whole generator\'s plan; its dressing draws on the seed too (mutants: either part unseeded)', () => {

@@ -157,11 +157,13 @@
   {
     "name": "PRINT-rim-unprinted",
     "file": "src/world/settlement/townGrowth.js",
-    "old": "    return town && !padHoldsAt(layout.pads, e, n);",
-    "new": "    return town;",
+    "old": "    return cornerOf(mask, e, n) && !padHoldsAt(layout.pads, e, n);",
+    "new": "    return cornerOf(mask, e, n);",
     "tests": [
       "test/net/fb1017f_groundgate.test.js"
-    ]
+    ],
+    "equivalent": true,
+    "why": "the print's village meets its road at its own ground's height, so a town sample its pads hold moves less than the print's tolerance; rmbc6_growth.test.js kills the same line (RMBC6-hold-unread)"
   },
   {
     "name": "PRINT-rim-inside",
