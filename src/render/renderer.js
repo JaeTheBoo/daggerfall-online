@@ -7642,7 +7642,7 @@ void main() { vec4 t = texture(uTex, vUV); if (t.a < 0.5) discard; outColor = ve
     gl.deleteVertexArray(water.vao);
   }
 
-  /** WATER-NEXT 2: WHAT LIES UNDER THE WATER - the frame's colour and depth as they stand before the first water
+  /** WHAT LIES UNDER THE WATER - the frame's colour and depth as they stand before the first water
    *  draw, once a frame (the lane's frame image only: the classic lane's frame has no depth to copy, and its water
    *  blends over the ground it draws). null without one. `reach` the part a draw can read, [x0, y0, x1, y1] texels
    *  (_askUnderWater), null for the whole frame: the copy takes that part, and a later reach past it the rest. A
@@ -7662,16 +7662,16 @@ void main() { vec4 t = texture(uTex, vUV); if (t.a < 0.5) discard; outColor = ve
    *  that part is copied (render/waterSurface.js waterRowsReach: each row's sheet box through its matrix, pushed as far
    *  as the waves can push the look). The one-row list (the town's water, the lab's tiles) asks for the whole frame,
    *  as it always took; so does a world viewport this renderer cannot name. */
-  _askUnderWater(rows, n, u) {
+  _askUnderWater(rows, n, uniforms) {
     const air = this._air, frame = air?.frame, taken = this._underWater;
-    if (taken === undefined ? !(air && this._frameFbo && !this.waterSimple && frame) : !taken?.part) return;   // no copy to take, or the whole frame's taken
+    if (!air || !frame || (taken === undefined ? !(this._frameFbo && !this.waterSimple) : !taken?.part)) return;   // no copy to take, or the whole frame's taken
     const gl = this.gl, canvas = this.canvas, port = this._worldViewportPx;
     if (rows === this._waterOne || (!port && (canvas.width !== gl.drawingBufferWidth || canvas.height !== gl.drawingBufferHeight))) {
       this.captureUnderWater(null);
       return;
     }
     const sight = this._uwSight ??= { proj: this._proj, view: this._view, eye: this._camPos, lift: 0, swell: 0, left: 0, bottom: 0, wide: 0, high: 0, width: 0, height: 0 };
-    sight.proj = this._proj; sight.view = this._view; sight.eye = this._camPos; sight.lift = u.lift; sight.swell = u.swell;
+    sight.proj = this._proj; sight.view = this._view; sight.eye = this._camPos; sight.lift = uniforms.lift; sight.swell = uniforms.swell;
     sight.left = port ? port[0] : 0; sight.bottom = port ? port[1] : 0; sight.wide = port ? port[2] : canvas.width; sight.high = port ? port[3] : canvas.height;
     sight.width = frame.w; sight.height = frame.h;
     this.captureUnderWater(waterRowsReach(rows, n, sight, this._uwReach ??= new Int32Array(4)));

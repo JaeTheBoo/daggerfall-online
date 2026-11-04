@@ -1860,20 +1860,20 @@ export class AirPass {
   /** The rest of the frame into a copy taken of part of it, as the frame stands now: a later water draw of the same
    *  frame reads past that part. The part keeps what it copied, and the water drawn since lies inside it. */
   fillUnderWater() {
-    const F = this.frame,
-      part = F?.uwImage?.part;
-    if (!F || !part) return;
+    const frame = this.frame,
+      part = frame?.uwImage?.part;
+    if (!frame || !part) return;
     const gl = this.gl;
-    gl.bindFramebuffer(gl.READ_FRAMEBUFFER, F.fbo);
-    gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, F.uwFbo);
+    gl.bindFramebuffer(gl.READ_FRAMEBUFFER, frame.fbo);
+    gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, frame.uwFbo);
     if (part[0] < part[2] && part[1] < part[3]) {
-      this._copyUnderWater(0, 0, F.w, part[1]);
-      this._copyUnderWater(0, part[3], F.w, F.h);
+      this._copyUnderWater(0, 0, frame.w, part[1]);
+      this._copyUnderWater(0, part[3], frame.w, frame.h);
       this._copyUnderWater(0, part[1], part[0], part[3]);
-      this._copyUnderWater(part[2], part[1], F.w, part[3]);
-    } else this._copyUnderWater(0, 0, F.w, F.h);
-    gl.bindFramebuffer(gl.FRAMEBUFFER, F.fbo); // the frame's own, read and draw, as the world left it
-    F.uwImage.part = null;
+      this._copyUnderWater(part[2], part[1], frame.w, part[3]);
+    } else this._copyUnderWater(0, 0, frame.w, frame.h);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, frame.fbo); // the frame's own, read and draw, as the world left it
+    frame.uwImage.part = null;
   }
   /** One rectangle of the frame's colour and depth into the copy under the water, the far edges exclusive. */
   _copyUnderWater(x0, y0, x1, y1) {
@@ -2404,7 +2404,7 @@ export class AirPass {
   /** An emitter program's frame block at its bind: the frame's depth on unit 2 (0 and 1 are its own textures; unit 0
    *  takes the depth too, as the depth block binds it), the view-projection and the depth's terms. Each uniform goes
    *  up only when it differs from what the program holds (emitHeld). */
-  _emitDepth(prog, vp, T) {
+  _emitDepth(prog, viewProj, T) {
     const gl = this.gl,
       depth = this.frame.depth,
       held = emitHeld(prog);
@@ -2419,7 +2419,7 @@ export class AirPass {
       gl.uniform1i(prog.uEmissionTex, 1);
       held.fixed = true;
     }
-    if (heldMoved(held.proj, vp)) gl.uniformMatrix4fv(prog.uProj, false, vp);
+    if (heldMoved(held.proj, viewProj)) gl.uniformMatrix4fv(prog.uProj, false, viewProj);
     if (heldMoved(held.projInfo, this.projInfo)) gl.uniform4fv(prog.uProjInfo, this.projInfo);
     if (heldMoved(held.rect, this.rect)) gl.uniform4fv(prog.uRect, this.rect);
     if (heldMoved(held.canvas, this.canvas)) gl.uniform2fv(prog.uCanvas, this.canvas);

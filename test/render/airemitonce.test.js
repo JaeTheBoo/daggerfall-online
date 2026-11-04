@@ -155,11 +155,28 @@ function images(air, frame, shadows, vp) {
 const VP1 = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, -1, -1, 0, 0, -0.2, 0]);
 const VP2 = new Float32Array([0.875, 0, 0.125, 0, 0, 1, 0, 0, 0.125, 0, -1, -1, 0, 0, -0.2, 0]);
 
+/** A world viewport moved between frames (a docked bar, a resize): the depth's terms and the bloom image's size. */
+function moveViewport(air, rect, canvas, projInfo, size) {
+  air.rect.set(rect);
+  air.canvas.set(canvas);
+  air.projInfo.set(projInfo);
+  air.resize(size[0], size[1]);
+}
+
 test('every draw of the replay is made under the state it was made under before: the frame\'s view-projection, the identity view, the samplers on their units, the depth\'s terms, each flat under the wind its bind sent', () => {
   const { fake, air } = stand();
   const { frame, shadows } = scene();
   const depth = air.frame.depth;
-  for (const vp of [VP1, VP2, VP2]) {
+  const frames = [
+    { vp: VP1 },
+    { vp: VP2 },
+    { vp: VP2 },
+    { vp: VP2, port: [[8, 4, 300, 180], [640, 400], [0.4, 0.2, -1.004, -0.25], [640, 400]] },
+    { vp: VP2 },
+    { vp: VP1, port: [[0, 0, 320, 200], [320, 200], [0.5, 0.25, -1.002, -0.2], [320, 200]] },
+  ];
+  for (const { vp, port } of frames) {
+    if (port) moveViewport(air, ...port);
     fake.reset();
     images(air, frame, shadows, vp);
     assert.equal(fake.draws.length, 3 + 4, 'three emissive sub-meshes and four flats');
@@ -169,10 +186,10 @@ test('every draw of the replay is made under the state it was made under before:
       assert.deepEqual(held.uView, Array.from(I), `${draw.program}: the identity view`);
       assert.deepEqual(held.uEmissionTex, [1]);
       assert.deepEqual(held.uDepth, [2], 'the depth on unit 2');
-      assert.deepEqual(held.uProjInfo, Array.from(air.projInfo));
-      assert.deepEqual(held.uRect, [0, 0, 320, 200]);
-      assert.deepEqual(held.uCanvas, [320, 200]);
-      assert.deepEqual(held.uBloomSize, [air.targets.bloom.w, air.targets.bloom.h]);
+      assert.deepEqual(held.uProjInfo, Array.from(air.projInfo), `${draw.program}: this frame's depth reconstruction`);
+      assert.deepEqual(held.uRect, Array.from(air.rect), `${draw.program}: this frame's world viewport`);
+      assert.deepEqual(held.uCanvas, Array.from(air.canvas), `${draw.program}: this frame's canvas`);
+      assert.deepEqual(held.uBloomSize, [air.targets.bloom.w, air.targets.bloom.h], `${draw.program}: this frame's bloom image`);
       assert.equal(draw.units[2], depth, 'unit 2 holds the frame\'s depth');
     }
     const flatsDrawn = fake.draws.filter((draw) => draw.program === 'emitBb');
@@ -224,6 +241,20 @@ test('the replay sends a uniform only when it differs from what its program hold
   images(air, frame, shadows, VP2);
   const still = Object.fromEntries(fake.sent);
   assert.deepEqual(Object.keys(still).sort(), ['uEmissionColor', 'uFlatWind', 'uModel', 'uOrigin', 'uRight', 'uRoomsLit', 'uSize', 'uSway', 'uUp']);
+  // the world viewport moved: each of its terms once a program, the view-projection held
+  moveViewport(air, [8, 4, 300, 180], [640, 400], [0.4, 0.2, -1.004, -0.25], [640, 400]);
+  fake.reset();
+  images(air, frame, shadows, VP2);
+  const docked = Object.fromEntries(fake.sent);
+  for (const name of ['uRect', 'uCanvas', 'uProjInfo', 'uBloomSize']) assert.equal(docked[name], 2, `${name}: the moved value, once a program`);
+  assert.equal(docked.uProj, undefined, 'uProj: held');
+  // one term alone moved: that one goes up, the rest are held
+  air.rect[0] = 16;
+  fake.reset();
+  images(air, frame, shadows, VP2);
+  const shifted = Object.fromEntries(fake.sent);
+  assert.equal(shifted.uRect, 2, 'uRect: the moved rect, once a program');
+  for (const name of ['uCanvas', 'uProjInfo', 'uBloomSize', 'uProj']) assert.equal(shifted[name], undefined, `${name}: held`);
 });
 
 test('a held uniform moves on the first ask, on any float that changes as the GL keeps it, and on -0 and NaN as values of their own', () => {

@@ -4,6 +4,9 @@
 // sea and a later list that reads past the part copy all that they copied before.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readdirSync, readFileSync } from 'node:fs';
+import { join, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { Renderer, WORLD_FRAME } from '../../src/render/renderer.js';
 import { EL_LANE } from '../../src/render/enhancedLighting.js';
 import * as waterSurface from '../../src/render/waterSurface.js';
@@ -14,17 +17,19 @@ const WIDE = 1600,
 const LIGHT = new Float32Array([0.3, 0.8, 0.2]);
 const UP = [0, 1, 0];
 const PROJ = perspective(Math.PI / 3, WIDE / HIGH, 0.5, 3000);
+/** The frame the pins draw in: its drawing buffer's size and the lens. */
+const FRAME = { wide: WIDE, high: HIGH, proj: PROJ };
 const WU = waterSurface.waterUniforms({ seconds: 3, wind: [6, 2] });
 const f32 = Math.fround;
 /** Each test sheet's box over its own grid: the reads are walked over the geometry the test built, not the box under test. */
 const gridBox = new WeakMap();
 
 /** A recording GL: every call kept, the constants the blits name, a drawing buffer the canvas's size. */
-function stand() {
+function stand(size = FRAME) {
   const calls = [];
   let ids = 0;
   const named = { TEXTURE0: 1000, DEPTH_BUFFER_BIT: 256, COLOR_BUFFER_BIT: 16384, READ_FRAMEBUFFER: 36008, DRAW_FRAMEBUFFER: 36009, FRAMEBUFFER: 36160, NEAREST: 9728 };
-  const gl = new Proxy({ drawingBufferWidth: WIDE, drawingBufferHeight: HIGH }, {
+  const gl = new Proxy({ drawingBufferWidth: size.wide, drawingBufferHeight: size.high }, {
     get(own, key) {
       if (key in own) return own[key];
       if (key in named) return named[key];
@@ -38,7 +43,7 @@ function stand() {
       return (...args) => { calls.push([key, ...args]); };
     },
   });
-  const r = new Renderer({ getContext: () => gl, clientWidth: WIDE, clientHeight: HIGH, width: WIDE, height: HIGH });
+  const r = new Renderer({ getContext: () => gl, clientWidth: size.wide, clientHeight: size.high, width: size.wide, height: size.high });
   r.setLightingLane(EL_LANE);
   r.setAir(true);
   return { r, calls, blits: () => calls.filter((c) => c[0] === 'blitFramebuffer').map((c) => c.slice(1)) };
@@ -81,9 +86,9 @@ const apply32 = (m, x, y, z) => [0, 1, 2, 3].map((row) => f32(f32(f32(f32(m[row]
  * at its own texel, and the look pushed to its farthest every way - the depth there, the colour's four texels there
  * and at the straight look.
  */
-function readsOf(r, row, visit) {
-  const [sheet, model] = row, box = gridBox.get(sheet), view = r._view, eye = r._camPos;
-  const pv = viewProj32(r._proj, view), port = r._worldViewportPx ?? [0, 0, WIDE, HIGH], heave = WU.swell;
+function readsOf(r, row, visit, size = FRAME) {
+  const [sheet, model] = row, box = gridBox.get(sheet), view = r._view, eye = r._camPos, { wide, high } = size;
+  const pv = viewProj32(r._proj, view), port = r._worldViewportPx ?? [0, 0, wide, high], heave = WU.swell;
   const texel = (v, size) => Math.min(size - 1, Math.max(0, v));
   const steps = 8;
   for (let i = 0; i <= steps; i++) for (let j = 0; j <= steps; j++) for (let k = 0; k <= steps; k++) for (const lift of [-heave, 0, heave]) {
@@ -96,30 +101,30 @@ function readsOf(r, row, visit) {
     const ndcX = clip[0] / clip[3], ndcY = clip[1] / clip[3];
     if (ndcX < -1 || ndcX > 1 || ndcY < -1 || ndcY > 1) continue;   // outside the viewport: no fragment
     const px = Math.floor(port[0] + (ndcX + 1) * 0.5 * port[2]), py = Math.floor(port[1] + (ndcY + 1) * 0.5 * port[3]);
-    const uv0x = f32((px + 0.5) / WIDE), uv0y = f32((py + 0.5) / HIGH);
+    const uv0x = f32((px + 0.5) / wide), uv0y = f32((py + 0.5) / high);
     visit(px, py);
     const dist = f32(Math.hypot(f32(eye[0] - world[0]), f32(eye[1] - world[1]), f32(eye[2] - world[2])));
     const most = f32(f32(f32(0.035) * f32(4)) / f32(1 + f32(dist * f32(0.02))));
     const linear = (u, v) => {
-      const tx = Math.floor(u * WIDE - 0.5), ty = Math.floor(v * HIGH - 0.5);
-      for (const ox of [0, 1]) for (const oy of [0, 1]) visit(texel(tx + ox, WIDE), texel(ty + oy, HIGH));
+      const tx = Math.floor(u * wide - 0.5), ty = Math.floor(v * high - 0.5);
+      for (const ox of [0, 1]) for (const oy of [0, 1]) visit(texel(tx + ox, wide), texel(ty + oy, high));
     };
     linear(uv0x, uv0y);
     for (const nx of [-1.000001, 0, 1.000001]) for (const nz of [-1.000001, 0, 1.000001]) {
       const u = Math.min(Math.max(f32(uv0x + f32(nx * most)), f32(0.001)), f32(0.999));
       const v = Math.min(Math.max(f32(uv0y + f32(nz * most)), f32(0.001)), f32(0.999));
-      visit(texel(Math.floor(u * WIDE), WIDE), texel(Math.floor(v * HIGH), HIGH));
+      visit(texel(Math.floor(u * wide), wide), texel(Math.floor(v * high), high));
       linear(u, v);
     }
   }
 }
 
 /** One list drawn in a fresh world frame from `eye` toward `target`: the blits it made, and every read checked. */
-function drawList(rowsOf, eye, target, port = null) {
-  const scene = stand();
+function drawList(rowsOf, eye, target, port = null, size = FRAME) {
+  const scene = stand(size);
   const rows = rowsOf(scene.r);
   if (port) scene.r.setWorldViewport(port);
-  scene.r.beginFrame(PROJ, lookAt(eye, target, UP), LIGHT, WORLD_FRAME);
+  scene.r.beginFrame(size.proj, lookAt(eye, target, UP), LIGHT, WORLD_FRAME);
   scene.calls.length = 0;
   scene.r.drawWaterSurfaces(rows, rows.length, 6.4, WU);
   const blits = scene.blits();
@@ -128,7 +133,7 @@ function drawList(rowsOf, eye, target, port = null) {
   for (const row of rows) readsOf(scene.r, row, (x, y) => {
     reads++;
     if (!outside && !(x >= part[0] && x < part[2] && y >= part[1] && y < part[3])) outside = [x, y];
-  });
+  }, size);
   return { blits, part, reads, outside, scene, rows };
 }
 
@@ -158,6 +163,19 @@ test('the copy under a list of water rows is the part of the frame the rows can 
   // the farther the water, the less the waves push the look: the far lake's copy is a sliver of the frame
   const far = drawList(cases[1][1], cases[1][2], cases[1][3]);
   assert.ok(area(far.part) < (WIDE * HIGH) / 4, `the far lake's copy ${far.part}`);
+});
+
+test('at a 4K frame\'s edge, a sheet far past where the push fades: the look held inside the copy\'s edge lands farther from its fragment than the push can move it, and the copy holds it', () => {
+  const wide = 3840, high = 2160;
+  const size = { wide, high, proj: perspective(Math.PI / 3, wide / high, 0.5, 200000) };
+  // 50000 units off, the push moves a look half a texel; the edge clamp moves a look in the last column four
+  const turn = 0.79839;   // the eye turned so the sheet falls in the frame's last column
+  const eye = [0, 8, -50000], target = [Math.sin(turn) * 1000, 8, -50000 + Math.cos(turn) * 1000];
+  const got = drawList((r) => [[bedSheet(r, 2, 1).sheet, translate(0, 0, 0), null, null]], eye, target, null, size);
+  assert.equal(got.blits.length, 1, 'one copy');
+  assert.ok(got.reads > 0, 'the sheet is in view');
+  assert.ok(got.part[0] > wide - 16 && got.part[2] === wide, `a sliver at the frame's right edge (${got.part})`);
+  assert.equal(got.outside, null, `a read at ${got.outside} lies outside the copy ${got.part}`);
 });
 
 test('water that cannot be seen is not copied: a sheet behind the eye or beside the view adds nothing, and a list of them copies no texel', () => {
@@ -217,6 +235,56 @@ test('a later list of the same frame that reads past the part copied takes the r
   assert.ok(all.length > 1 && all.length <= 5, `the part, then the rest in at most four bands (${all.length})`);
   assert.ok(cover.every((count) => count === 1), 'every texel of the frame copied exactly once');
   assert.equal(scene.r.captureUnderWater(), scene.r._underWater, 'a frame block\'s call: the copy as taken');
+});
+
+test('a part is the copy of one frame\'s lists: the sea after them takes a whole copy of its own, and the next frame a part of its own', () => {
+  const whole = [0, 0, WIDE, HIGH, 0, 0, WIDE, HIGH, 16384 | 256, 9728];
+  const scene = stand();
+  const rows = [[bedSheet(scene.r, 4, 2.5).sheet, translate(0, 0, 0), null, null]];
+  const view = lookAt([5, 6, -30], [5, 0, 5], UP);
+  scene.r.beginFrame(PROJ, view, LIGHT, WORLD_FRAME);
+  scene.calls.length = 0;
+  scene.r.drawWaterSurfaces(rows, 1, 6.4, WU);
+  const first = scene.blits();
+  assert.equal(first.length, 1);
+  assert.ok(area(first[0]) < WIDE * HIGH, `the list: a part (${first[0].slice(0, 4)})`);
+  scene.calls.length = 0;
+  scene.r.drawSeaSurfaces([{ h: { surface: { vao: { id: 'sea' }, count: 6 } }, model: translate(0, 0, 0) }], 0, WU, [0.1, 0.2, 0.3], null);
+  assert.deepEqual(scene.blits(), [whole], 'the sea after the list: the whole frame as it stands, no band filled');
+  scene.r.beginFrame(PROJ, view, LIGHT, WORLD_FRAME);
+  scene.calls.length = 0;
+  scene.r.drawWaterSurfaces(rows, 1, 6.4, WU);
+  assert.deepEqual(scene.blits(), first, 'the next frame: a part of its own again');
+});
+
+test('with the air pass let go after a list took its part, a later list of the frame asks no copy and draws on the one that stands', () => {
+  const scene = stand();
+  const near = [[bedSheet(scene.r, 4, 2.5).sheet, translate(0, 0, 0), null, null]];
+  const wide = [[bedSheet(scene.r, 4, 2.5).sheet, translate(-30, 0, 10), null, null]];
+  scene.r.beginFrame(PROJ, lookAt([5, 6, -30], [5, 0, 5], UP), LIGHT, WORLD_FRAME);
+  scene.r.drawWaterSurfaces(near, 1, 6.4, WU);
+  const taken = scene.r._underWater;
+  assert.ok(taken?.part, 'a part taken');
+  scene.r.setAir(false);
+  scene.calls.length = 0;
+  scene.r.drawWaterSurfaces(wide, 1, 6.4, WU);
+  scene.r.drawWaterSurface(near[0][0], near[0][1], null, null, 6.4, WU);
+  assert.deepEqual(scene.blits(), [], 'no copy without the air pass');
+  assert.equal(scene.r._underWater, taken, 'the copy that stands, as the frame block took it before');
+});
+
+test('the hosts hand the renderer one water list a frame on the frame image: the world\'s water pass, and the view out\'s, which runs with no air pass', () => {
+  const root = fileURLToPath(new URL('../../src/', import.meta.url));
+  const sites = [];
+  for (const name of readdirSync(root, { recursive: true }).map(String)) {
+    const path = name.split(sep).join('/');
+    if (!path.endsWith('.js') || path === 'render/renderer.js') continue;
+    const text = readFileSync(join(root, name), 'utf8');
+    if (!text.includes('drawWaterSurfaces(')) continue;
+    for (const call of text.matchAll(/\b\w+\.drawWaterSurfaces\([^)]*\)/g)) sites.push(`${path}: ${call[0]}`);
+  }
+  // a second list after other draws on one frame image would read the rest of a part as the frame then stands
+  assert.deepEqual(sites.sort(), ['scenes/world.js: r.drawWaterSurfaces(_waterRows, n, 6.4, _waterU)', 'scenes/world.js: renderer.drawWaterSurfaces(_waterRows, n, 6.4, wu)'], 'a new water list: see what the copy under the water holds for it');
 });
 
 test('the air pass copies the part it is asked for, all of the frame for none, and the rest of it when asked to fill', () => {

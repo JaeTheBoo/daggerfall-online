@@ -40,8 +40,10 @@ cheap without changing the picture. The general laws and instruments are `Perfor
 - Every visible pixel's water is one call.
 - The copy of the frame under that water is only the part the water can read (`src/render/waterSurface.js`
   `waterRowsReach`). Each sheet's box goes through its matrix, the lift and the swell, is cut at the near plane and is
-  projected. The part is then widened by the push's own bound at the box's nearest distance to the eye. A later list
-  that reads past the part takes the rest of the frame. The one-surface door and the sea copy the whole frame.
+  projected. The part is then widened by the push's own bound at the box's nearest distance to the eye, and by the
+  edge the look is held inside. A later list that reads past the part takes the rest of the frame as it then stands,
+  so a frame draws one list (`test/render/underwaterreach.test.js` holds the hosts to it). The one-surface door and the
+  sea copy the whole frame. With no air pass, a list asks no copy.
 - The air pass's emitter programs send a uniform only when it differs from what the program holds
   (`src/render/airPass.js` `heldMoved`). The identity view and the sampler units go up once in a program's life; the
   view-projection, the depth's terms and a flat record's wind go up when they change.
