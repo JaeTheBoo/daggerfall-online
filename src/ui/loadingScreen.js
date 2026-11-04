@@ -473,7 +473,7 @@ body.ld-up .arena-hud, body.ld-up .rvncard-stack, body.ld-up #plus-pad-prompts {
 .ld-rule { display: flex; align-items: center; gap: 14px; width: min(360px, 70vw); margin: 16px 0 14px; padding-left: 4px; }
 .ld-rule::after { content: ''; flex: 1; height: 2px; background: #7d7460; opacity: 0.55; }
 .ld-line { font-size: 15px; letter-spacing: 0.24em; text-transform: uppercase; color: #9c937d;
-  text-shadow: 2px 2px 0 rgba(0,0,0,0.8); min-height: 1.4em; }
+  text-shadow: 2px 2px 0 rgba(0,0,0,0.8); min-height: 1.4em; max-width: min(360px, 70vw); }
 .ld-bar { position: relative; width: min(360px, 70vw); height: 6px; margin-top: 14px; overflow: hidden;
   background: rgba(10,12,17,0.65); box-shadow: 0 0 0 2px #3a352a; }
 .ld-run { position: absolute; top: 0; bottom: 0; left: 0; width: 28%; background: var(--brass, #c08a3e);

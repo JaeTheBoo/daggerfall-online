@@ -32,19 +32,30 @@ export const homeLineText = (/** @type {any} */ position) => (Number.isSafeInteg
   ? t('realm.home.inLinePlace', 'Many players are signing in. You are number {n} in line.', { n: position })
   : t('realm.home.inLine', 'Many players are signing in. You are in line.'));
 
+/** Where a boot says it is in line: the loading screen's line, and the window's title, which is all a page with no
+ *  loading screen shows. Each is read first, so the boot gives it back once let in. */
+export const bootWords = {
+  now: () => ({ line: loadingLineNow(), title: globalThis.document?.title }),
+  say(/** @type {string} */ text) { setLoadingLine(text); if (globalThis.document) globalThis.document.title = text; },
+  back(/** @type {any} */ was) {
+    setLoadingLine(was.line);
+    if (globalThis.document && typeof was.title === 'string') globalThis.document.title = was.title;
+  },
+};
+
 /**
  * The realm character's boot: through its home when the switch is on, else the join. Both answer the one shape
  * (realmSaves.js openRealmBoot); the home's adds `home(o)`, the session over its open socket. While its token waits
- * in the sign-in line, the loading screen says so, then gets its own line back.
+ * in the sign-in line, the boot says so (`words`), then gives the screen back.
  * @param {{ io: any, id: string }} at
- * @param {{ params?: URLSearchParams, WS?: any, line?: (text: string) => void, lineNow?: () => string }} [o]
+ * @param {{ params?: URLSearchParams, WS?: any, words?: { now: () => any, say: (text: string) => void, back: (was: any) => void } }} [o]
  */
-export async function openRealmBoot({ io, id }, { params = bootParams(), WS = globalThis.WebSocket, line = setLoadingLine, lineNow = loadingLineNow } = {}) {
+export async function openRealmBoot({ io, id }, { params = bootParams(), WS = globalThis.WebSocket, words = bootWords } = {}) {
   if (!charHomeOn(params)) return joinBoot({ io, id });
-  /** @type {string | null} */
+  /** @type {any} */
   let before = null;
   const onLine = (/** @type {any} */ r) => {
-    if (r) { before ??= lineNow(); line(homeLineText(r.position)); } else if (before != null) { line(before); before = null; }
+    if (r) { before ??= words.now(); words.say(homeLineText(r.position)); } else if (before != null) { words.back(before); before = null; }
   };
   const boot = await openHomeBoot({ io, id, relay: realmRelayOf(params), WS, onLine });
   if (boot.ok) homeBoots.set(/** @type {any} */ (boot).lease, boot);

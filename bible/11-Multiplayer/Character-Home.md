@@ -135,14 +135,15 @@ save in `ready` is read as a join's boot reads its save, the device's copy with 
 
 **The sign-in line.** The home's token is minted through the sign-in line (`mintHomeTokenInLine`), as a sign-in is.
 Told `queue`, the page waits the told wait and asks again, which keeps its place. While a boot waits, the loading
-screen says the player is in line, with their place. A boot's tokens share 5 minutes of waiting in all. With its
+screen and the window's title say the player is in line, with their place. A boot's tokens share 5 minutes of waiting in all. With its
 hellos and their retries, that fits under the loading screen's 10-minute hold. Past that, the boot says the line's
 word and goes back to the title. The load bots boot this way too.
 
 **A hello after the boot** waits up to 5 minutes in line for its own token. After a drop, a hello still in line at
 the end tries again after its backoff, so the session never ends in line. A page back from the back-forward cache
 that is still in line ends the session with the line's word. The page says hello on one socket at a time: a rejoin
-stops a hello still in line from before it. A session that left or ended stops asking the line.
+stops a hello from before it that is still in line or still opening its socket. A session that left or ended stops
+asking the line.
 
 **The session** (`createHomeSession`) answers every call of the realm session, so the world and its acts do not
 change. A checkpoint goes in parts and is answered on `ckd`. A checkpoint with no answer in 15 seconds waits on the

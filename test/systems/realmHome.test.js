@@ -13,7 +13,9 @@ import {
 import { MINT_LINE_WAIT_MIN_MS, MINT_LINE_WAIT_MAX_MS, _resetBusyForTests } from '../../src/net/accountClient.js';
 import { BOOT_HOLD_MAX_MS } from '../../src/ui/loadingScreen.js';
 import { rollDoorLent } from '../../src/net/npcRollTracker.js';
-import { charHomeOn, openRealmBoot, createRealmSession, createRollTracker, homeLineText, CHAR_HOME_PARAM } from '../../src/scenes/realmHomeHost.js';
+import {
+  charHomeOn, openRealmBoot, createRealmSession, createRollTracker, homeLineText, bootWords, CHAR_HOME_PARAM,
+} from '../../src/scenes/realmHomeHost.js';
 
 const ID = `r${'a'.repeat(20)}`;
 const MARK = '0123456789abcdef';
@@ -76,6 +78,7 @@ function fakeHome({ text = saveOf(), seq = 3, lease = 'L1' } = {}) {
     /** @type {string[]} words a checkpoint is answered with, each once */ refuseOnce: [],
     /** @type {string | null} */ refuseLend: null,
     /** @type {string[]} words a hello is closed 1013 with, each once: try again later */ again: [],
+    /** sockets opened while this is set stay opening until the test calls their `onopen` */ holdOpen: false,
     /** @type {number | null} the lend the home has out */ lent: null,
     /** @type {string[]} */ kept: [],
     last: () => home.sockets.at(-1),
@@ -92,7 +95,7 @@ function fakeHome({ text = saveOf(), seq = 3, lease = 'L1' } = {}) {
       /** @type {any} */ this.onclose = null;
       /** @type {any} */ this.onerror = null;
       home.sockets.push(this);
-      setImmediate(() => this.onopen?.());
+      if (!home.holdOpen) setImmediate(() => this.onopen?.());
     }
     send(/** @type {string} */ raw) {
       const f = JSON.parse(raw);
@@ -919,9 +922,10 @@ test("the page's own boot, with homes on, stands in the sign-in line, and the lo
     // the screen as the host reads it back: whatever was said last
     let shown = 'Opening the world';
     const said = (/** @type {string} */ t) => { lines.push(t); shown = t; };
+    const words = { now: () => shown, say: said, back: said };
     const started = Date.now();
     const params = new URLSearchParams(`${CHAR_HOME_PARAM}=1&server=${RELAY}`);
-    const boot = await openRealmBoot({ io: ioOf(acct), id: ID }, { params, WS: home.WS, line: said, lineNow: () => shown });
+    const boot = await openRealmBoot({ io: ioOf(acct), id: ID }, { params, WS: home.WS, words });
     assert.equal(boot.ok, true, JSON.stringify(boot));
     assert.equal(mintsOf(acct).length, 3);
     assert.ok(Date.now() - started >= 2000, "it waited the line's least wait before each ask again");
@@ -929,9 +933,51 @@ test("the page's own boot, with homes on, stands in the sign-in line, and the lo
     assert.equal(shown, 'Opening the world');
     // a boot never told to wait leaves the screen's line alone
     lines.length = 0;
-    const plain = await openRealmBoot({ io: ioOf(fakeAccount()), id: ID }, { params, WS: fakeHome().WS, line: (t) => lines.push(t), lineNow: () => 'x' });
+    const plain = await openRealmBoot({ io: ioOf(fakeAccount()), id: ID }, { params, WS: fakeHome().WS, words: { now: () => 'x', say: said, back: said } });
     assert.equal(plain.ok, true);
     assert.deepEqual(lines, []);
+  } finally {
+    _resetBusyForTests();
+  }
+});
+
+test("the boot's words go to the window's title too, for a page with no loading screen, and are given back", () => {
+  const had = Object.getOwnPropertyDescriptor(globalThis, 'document');
+  Object.defineProperty(globalThis, 'document', { value: { title: 'DFO Online - loading data' }, configurable: true, writable: true });
+  try {
+    const was = bootWords.now();
+    bootWords.say(homeLineText(7));
+    assert.equal(globalThis.document.title, homeLineText(7));
+    bootWords.back(was);
+    assert.equal(globalThis.document.title, 'DFO Online - loading data');
+  } finally {
+    if (had) Object.defineProperty(globalThis, 'document', had);
+    else delete (/** @type {any} */ (globalThis)).document;
+  }
+  // with no page at all, nothing throws
+  bootWords.back(bootWords.now());
+  bootWords.say('x');
+});
+
+test("a reconnect's socket still opening when a rejoin comes says nothing to the home", async () => {
+  try {
+    const { clk, home, s, lost } = await bootedInLine();
+    home.holdOpen = true;
+    home.last().drop(1006);
+    await clk.run(HOME_AGAIN_MS);
+    assert.equal(home.sockets.length, 2, "the drop's socket is opening");
+    const opening = home.last();
+    assert.deepEqual(await s.leave({ keepalive: true }), { ok: true, data: { released: false } });
+    home.holdOpen = false;
+    assert.deepEqual(await s.rejoin(), { ok: true, seq: 3 });
+    assert.equal(home.sockets.length, 3);
+    opening.onopen?.();
+    await flush();
+    assert.deepEqual(opening.sent, [], 'it said no hello');
+    assert.equal(opening.closed?.reason, 'gone');
+    assert.equal(home.got.filter((f) => f.t === 'hello').length, 2);
+    assert.deepEqual(lost, []);
+    assert.equal(s.lost, null);
   } finally {
     _resetBusyForTests();
   }

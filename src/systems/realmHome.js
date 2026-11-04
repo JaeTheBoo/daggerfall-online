@@ -133,11 +133,11 @@ const frameOf = (/** @type {unknown} */ data) => {
 /**
  * One socket to the home, said hello on with `tok`. Answers once the home hands its save over: `{ ok, link, seq,
  * summary, text }`, or `{ ok: false, error }`, with `again` when the home said to try again later. Frames after that
- * wait in the link until `link.listen(onFrame, onClose)`.
- * @param {{ url: string, tok: string, WS: any, later?: (fn: () => void, ms: number) => (() => void), waitMs?: number }} at
+ * wait in the link until `link.listen(onFrame, onClose)`. A socket that opens once `stop` says so says nothing.
+ * @param {{ url: string, tok: string, WS: any, later?: (fn: () => void, ms: number) => (() => void), waitMs?: number, stop?: () => boolean }} at
  * @returns {Promise<any>}
  */
-export function helloHome({ url, tok, WS, later = defaultLater, waitMs = HOME_ANSWER_MS }) {
+export function helloHome({ url, tok, WS, later = defaultLater, waitMs = HOME_ANSWER_MS, stop: unwanted = () => false }) {
   return new Promise((resolve) => {
     let ws;
     try { ws = new WS(url); } catch { resolve({ ok: false, error: 'offline' }); return; }
@@ -168,7 +168,11 @@ export function helloHome({ url, tok, WS, later = defaultLater, waitMs = HOME_AN
       resolve(r);
     };
     const stop = later(() => { finish({ ok: false, error: 'offline' }); link.close(1000, 'late'); }, waitMs);
-    ws.onopen = () => { link.send({ t: 'hello', tok }); };
+    ws.onopen = () => {
+      if (!unwanted()) { link.send({ t: 'hello', tok }); return; }
+      finish({ ok: false, error: 'offline' });
+      link.close(1000, 'gone');
+    };
     ws.onerror = () => {};
     ws.onmessage = (/** @type {any} */ e) => {
       const f = frameOf(e?.data);
@@ -470,14 +474,15 @@ export function createHomeSession({
   async function hello() {
     const at = life;
     const stale = { ok: false, error: 'again', stale: true };
-    const t = await token(() => !!lost || at !== life);
+    const unwanted = () => !!lost || at !== life;
+    const t = await token(unwanted);
     if (lost) return { ok: false, error: lost, fatal: true };
     if (at !== life) return stale;
     if (!t.ok) {
       if (FATAL.includes(t.error)) { lose(t.error); return { ok: false, error: t.error, fatal: true }; }
       return { ok: false, error: t.error };
     }
-    const h = await helloHome({ url, tok: t.tok, WS, later });
+    const h = await helloHome({ url, tok: t.tok, WS, later, stop: unwanted });
     if (lost || at !== life) {
       if (h.ok) h.link.close(1000, 'gone');
       return lost ? { ok: false, error: lost, fatal: true } : stale;
