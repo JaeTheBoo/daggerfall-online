@@ -986,5 +986,23 @@
     "tests": [
       "test/world/settlement/rmbc6_growth.test.js"
     ]
+  },
+  {
+    "name": "BAY-DESERT-unread",
+    "file": "src/world/settlement/townGrowthJob.js",
+    "old": "  const style = bayDesert(location, px, py) ? 'Hammerfell' : THEATRE_KEYS[theatre] ?? 'IliacBay';",
+    "new": "  const style = THEATRE_KEYS[theatre] ?? 'IliacBay';",
+    "tests": [
+      "test/world/settlement/rmbc6_growth.test.js"
+    ]
+  },
+  {
+    "name": "BAY-DESERT-past-the-bay",
+    "file": "src/world/settlement/townGrowthJob.js",
+    "old": "const bayDesert = (location, px, py) => inBay(px, py) && location.climate?.climateType === CLIMATE_BASE_TYPES.Desert;",
+    "new": "const bayDesert = (location, px, py) => location.climate?.climateType === CLIMATE_BASE_TYPES.Desert;",
+    "tests": [
+      "test/world/settlement/rmbc6_growth.test.js"
+    ]
   }
 ]

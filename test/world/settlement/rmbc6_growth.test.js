@@ -28,6 +28,7 @@ import { SETTLEMENT_ARCHETYPES } from '../../../src/world/settlement/settlementS
 import { standSettlement, takeSlot, releaseSlot, SETTLEMENT_SLOTS } from '../../../src/scenes/settlementHost.js';
 import { buildingModelId, groundModelId } from '../../../src/world/settlement/settlementModels.js';
 import { MAX_TERRAIN_HEIGHT, STREAMING_TERRAIN_SCALE } from '../../../src/world/terrain/terrainSampler.js';
+import { theatreAt, THEATRE_KEYS } from '../../../src/world/worldWide/worldGrid.js';
 import { natureCleared, NATURE_CLEARANCE } from '../../../src/world/terrain/terrainNature.js';
 
 const M = MAX_TERRAIN_HEIGHT * STREAMING_TERRAIN_SCALE, D = 129, T = 128;
@@ -43,7 +44,7 @@ function ground(slope, rect) {
 const rectOf = (blocks) => ({ xMin: 64 - blocks * 8, xMax: 64 + blocks * 8, yMin: 64 - blocks * 8, yMax: 64 + blocks * 8 });
 const village = (mapId, style, region = 17) => townGrowthJob({ mapTableData: { mapId, locationType: 2 }, name: 'Testford' }, style, region);
 
-test('RMBC6 the job: a city, town or village grows; a farm, a dungeon, a capital does not; past the Bay its province\'s style and region (mutants: the types, the capital)', () => {
+test('RMBC6 the job: a city, town or village grows; a farm, a dungeon, a capital does not; past the Bay its province\'s style and region, on the Bay a desert\'s the Alik\'r\'s (mutants: the types, the capital, the Bay\'s desert)', () => {
   assert.deepEqual(GROWTH_TYPES, [0, 1, 2]);
   for (const t of [0, 1, 2]) assert.ok(townGrowthJob({ mapTableData: { mapId: 9, locationType: t }, name: 'A' }, 'IliacBay', 1));
   for (const t of [3, 4, 5, 6, 7, 8, 12]) assert.equal(townGrowthJob({ mapTableData: { mapId: 9, locationType: t }, name: 'A' }, 'IliacBay', 1), null, `type ${t}`);
@@ -52,6 +53,12 @@ test('RMBC6 the job: a city, town or village grows; a farm, a dungeon, a capital
   assert.equal(past.style, 'Hammerfell');
   assert.equal(past.regionIndex, 63, 'Hammerfell\'s region, never a Bay region');
   assert.equal(growthJobAt({ mapTableData: { mapId: 77, locationType: 2 }, name: 'Bayside', regionIndex: 17 }, 200, 200).regionIndex, 17);
+  // a Bay town in a desert builds as the Alik'r's do; the Bay's other climates keep its own look, and past the Bay the
+  // theatre's style stands whatever a row's climate says
+  const town = (/** @type {number} */ climateType) => ({ mapTableData: { mapId: 78, locationType: 2 }, name: 'Sandhold', regionIndex: 1, climate: { climateType } });
+  assert.deepEqual([0, 100, 300, 400].map((climate) => growthJobAt(town(climate), 200, 200).style), ['Hammerfell', 'IliacBay', 'IliacBay', 'IliacBay']);
+  assert.equal(growthJobAt(town(0), 1500, 0).style, THEATRE_KEYS[theatreAt(1500, 0)]);
+  assert.equal(THEATRE_KEYS[theatreAt(1500, 0)], 'Skyrim', 'a theatre of another style');
   assert.ok(!SETTLEMENT_ARCHETYPES.village.core && SETTLEMENT_ARCHETYPES.outskirts.core, 'the outskirts stand round a core alone');
 });
 

@@ -183,7 +183,10 @@ tree); a change that moves one is a new `SETTLEMENT_GENERATOR_VERSION` (9).
 `townGrowth.js` `townGrowthJob` takes a city, town or village (MAPS types 0 to 2), on the Bay and past it, never a
 capital over several pixels, nor a town made without RMB blocks (map id lane 0x342: a published settlement, or World
 2.0's), which is whole on its own ground. `pixelBuild.js` hands it to the terrain worker as `growth`, with its theatre's style and
-region (`townGrowthJob.js` `growthJobAt`). The town's core keeps every block, building and key at its own height: it is
+region (`townGrowthJob.js` `growthJobAt`); a Bay town in a desert climate takes Hammerfell's style, the Alik'r's
+sandstone and flat roofs, not the Bay's thatch and timber.
+
+The town's core keeps every block, building and key at its own height: it is
 the layout's plaza, `legacy`, fixed at the town's ground, and the terrace solve never moves it. The core is the town's
 own rectangle with a street round it (`coreHalf`, `CORE_CLEAR` 6 m), so a long town grows hard by its long sides. Each
 link from the core starts a metre inside the town's edge that way, on its level ground.
