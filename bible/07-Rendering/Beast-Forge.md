@@ -5,7 +5,7 @@ forge's sibling (`07-Rendering/Sprite-Forge.md`): it renders a 3D creature of it
 and frame of a Daggerfall creature archive, at each record's own size, and the game wears the frames through the
 studio in place of Daggerfall's. TEXTURE.255 (the rat), TEXTURE.258 (the giant bat), TEXTURE.259 (the grizzly
 bear), TEXTURE.260 (the sabretooth tiger), TEXTURE.261 (the giant spider), TEXTURE.266 (the slaughterfish),
-TEXTURE.275 (the giant scorpion) and TEXTURE.289 and 295 (the dragonling) are forged.
+TEXTURE.275 (the giant scorpion), TEXTURE.289 and 295 (the dragonling) and TEXTURE.256 (the imp) are forged.
 
 ## How it works
 
@@ -46,6 +46,10 @@ TEXTURE.275 (the giant scorpion) and TEXTURE.289 and 295 (the dragonling) are fo
 - **The dragonling.** `dragonling.py` sets three-fingered membrane wings on a small purple dragon with horns, red
   eyes, clawed legs and a long tail curled under it. It breathes fire as it strikes: a mottled ball of flame half a
   metre across grows at its jaws through the attack, a part the pose sizes (`Pose` `scales`).
+- **The imp.** `imp.py` sets four-fingered bat wings on a lean green body six tenths of a metre tall, horned and
+  red-eyed, its legs hanging as it flies. Its torso, arms and legs are skinned along their own joints. Its flap
+  curls the hands down from the arms and sweeps the wings back (`Wing.flap`), as Daggerfall's front view shows. A
+  spark of lightning grows before its chest through its attack.
 - **Four legs.** `tools/sprite-forge/beasts/quadruped.py` is the body plan the sabretooth tiger (`tiger.py`) and the
   grizzly bear (`bear.py`) stand on: a spine of pelvis, spine, chest, neck and head with a jaw, four legs of three
   bones, and a tail on its own. A creature gives where its joints stand and its trunk's, head's and legs' sections; the
@@ -180,18 +184,20 @@ name. The forge's frames go in by that door; the records, frame tables, sizes an
   matches: mean (60, 84, 82) against (64, 85, 81).
 - The dragonling's 45 frames overlap Daggerfall's 0.687 a frame, every record between 0.64 and 0.75. Its colour
   matches: mean (130, 82, 97) against (126, 81, 100). TEXTURE.295's frames are TEXTURE.289's, byte for byte.
+- The imp's 45 frames overlap Daggerfall's 0.701 a frame, every record between 0.65 and 0.81, across five sizes (31
+  to 79 pixels a metre). Its colour runs a little dark: mean (90, 77, 44) against (95, 85, 53).
 - The fitter's raster and Cycles' render agree pixel for pixel at both of the rat's sizes.
 - A fit of the rat's whole size and camera elevation after its poses moved them less than one percent: its sculpt's
   measured proportions hold.
 
 ## Open
 
-- The imp (256), the dreugh (296), the harpy (268), the lamia (297), the
+- The dreugh (296), the harpy (268), the lamia (297), the
   centaur (263), the gargoyle (277), the spriggan (257), the werewolf (264) and the wereboar (269) are built and
   seeded but not yet worn.
 - Daggerfall's slaughterfish has a broad, flat head with long teeth; the forge's head is rounder, its teeth shorter.
 - Daggerfall's dragonling breathes a ball of fire with a bright core and smoky edges; the forge's is one mottled
-  orange.
+  orange. The imp's spark bursts smaller than Daggerfall's at its strike's height.
 - Daggerfall's rat comes on with its face broad and its mouth wide; the forge's head is narrower, so its front views
   show less of the mouth. One rearing frame of the front bite shows more belly than Daggerfall's.
 - Daggerfall's tiger seen head on shows its face in detail over its chest; the forge's face is simpler.

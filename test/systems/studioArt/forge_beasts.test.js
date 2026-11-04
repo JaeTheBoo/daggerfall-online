@@ -47,7 +47,7 @@ const enemyOf = (spec) => Number(Object.keys(VANILLA_ENEMY_BASICS)
 const keyOf = (rec, f) => `${rec.anim}:${rec.view}${rec.mirror ? 'm' : ''}:${f}`;
 
 test('B1: each spec is a creature\'s table - its animations five views a block - and names a beast the forge builds', () => {
-  assert.deepEqual(worn.map((s) => s.archive), [255, 258, 259, 260, 261, 266, 275, 289, 295],
+  assert.deepEqual(worn.map((s) => s.archive), [255, 256, 258, 259, 260, 261, 266, 275, 289, 295],
     'the forged creatures are worn');
   for (const spec of specs) {
     assert.ok(existsSync(join(BEASTS, `${spec.beast}.py`)), `${spec.archive}: no beast ${spec.beast}`);
