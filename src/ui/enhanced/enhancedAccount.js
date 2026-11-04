@@ -42,6 +42,9 @@ import { dragonRecordText } from '../../net/dragon/dragonClaims.js';   // AUDIT 
 import { sdRecordText } from '../../net/superDungeon/sdClaims.js';   // SD9b: and its Hours-broken row
 import { ketchRecordText } from '../../net/ketch/ketchClaims.js';   // KETCH: and its voyages-sailed row
 import { starRecordText } from '../../net/starfall/starClaims.js';   // STAR7: and its stars-held row
+import { playedText } from '../../systems/deeds.js';   // DEEDS: one home for the played-time words (the card and the Deeds page)
+
+export { playedText };
 
 /** RENOWN-CHAR (Mac: "Can we make renown per character again"): the card's Renown tracks as the service sends them -
  *  its characters', the most recently played first - or none: none earned yet, or a service from RENOWN-ACCOUNT's day
@@ -111,15 +114,6 @@ export function registeredText(s) {
   const d = new Date(s * 1000);
   return new Intl.DateTimeFormat(intlLocale(), { month: 'short', day: 'numeric', year: 'numeric' }).format(d);
 }
-/** Hours and minutes, and never seconds: the service counts in beats
- *  of five minutes (net/playClock.js), so a seconds figure would claim
- *  a precision nothing measured. Under an hour reads in minutes alone. */
-export function playedText(s) {
-  const m = Math.floor((Number.isFinite(s) && s > 0 ? s : 0) / 60);
-  const h = Math.floor(m / 60);
-  return h ? t('account.card.playedHours', '{h}h {m}m', { h, m: m % 60 }) : t('account.card.playedMinutes', '{m}m', { m });
-}
-
 /** The tag most stages wear - the card draws a stage's tag only where it is not this one (L10N4: compared as the player
  *  reads it, so it holds in every language). */
 const ACCOUNT_TAG = 'Account';

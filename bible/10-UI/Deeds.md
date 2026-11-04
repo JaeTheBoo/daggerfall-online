@@ -10,7 +10,8 @@ server history to show. DFU has no career sheet of this kind.
 (`src/ui/enhanced/enhancedAccount.js`). Empty until signed in.
 
 **The page** (`src/ui/deedsPage.js`). On the Stats rail after Effects. Landing: `at: 'deeds'`. It starts an account
-flow and redraws when the service answers.
+flow and redraws when the service answers. Closing the account card resets that flow so the next draw matches the
+session.
 
 ## Rules
 

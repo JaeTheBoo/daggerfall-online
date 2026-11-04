@@ -14,32 +14,34 @@ import { ketchRecordText } from '../net/ketch/ketchClaims.js';
 import { marksText } from '../net/marksLaw.js';
 
 /** Hours and minutes — same precision as the account card (five-minute beats). */
-export function playedText(s) {
-  const m = Math.floor((Number.isFinite(s) && s > 0 ? s : 0) / 60);
-  const h = Math.floor(m / 60);
-  return h ? t('account.card.playedHours', '{h}h {m}m', { h, m: m % 60 }) : t('account.card.playedMinutes', '{m}m', { m });
+export function playedText(seconds) {
+  const minutes = Math.floor((Number.isFinite(seconds) && seconds > 0 ? seconds : 0) / 60);
+  const hours = Math.floor(minutes / 60);
+  return hours
+    ? t('account.card.playedHours', '{h}h {m}m', { h: hours, m: minutes % 60 })
+    : t('account.card.playedMinutes', '{m}m', { m: minutes });
 }
 
 /**
  * Account Record + time played. Empty when no account (not signed in, not loaded).
- * Same words as the account card (`enhancedAccount.js`).
+ * Same words as the account card (`enhancedAccount.js`) — its `account.card.*` keys.
  */
 export function accountDeedRows(account) {
   if (!account || typeof account !== 'object') return [];
   /** @type {[string, string][]} */
-  const rows = [['Time played', playedText(account.playedS)]];
+  const rows = [[t('account.card.played', 'Time played'), playedText(account.playedS)]];
   const push = (label, text) => {
     if (text) rows.push([label, text]);
   };
-  push('Duels', duelRecordText(account.duels));
-  push('Breaches closed', gateRecordText(account.gates));
-  push('Towns defended', raidRecordText(account.raids));
-  push('Serpents slain', serpentRecordText(account.serpents));
-  push('Dragons slain', dragonRecordText(account.dragons));
-  push('Hours broken', sdRecordText(account.sds));
-  push('Stars held', starRecordText(account.stars));
-  push('Voyages sailed', ketchRecordText(account.ketch));
-  if (Number.isSafeInteger(account.marks)) rows.push(['Silver', marksText(account.marks)]);
+  push(t('account.card.duels', 'Duels'), duelRecordText(account.duels));
+  push(t('account.card.gates', 'Breaches closed'), gateRecordText(account.gates));
+  push(t('account.card.raids', 'Towns defended'), raidRecordText(account.raids));
+  push(t('account.card.serpents', 'Serpents slain'), serpentRecordText(account.serpents));
+  push(t('account.card.dragons', 'Dragons slain'), dragonRecordText(account.dragons));
+  push(t('account.card.hours', 'Hours broken'), sdRecordText(account.sds));
+  push(t('account.card.stars', 'Stars held'), starRecordText(account.stars));
+  push(t('account.card.voyages', 'Voyages sailed'), ketchRecordText(account.ketch));
+  if (Number.isSafeInteger(account.marks)) rows.push([t('account.card.silver', 'Silver'), marksText(account.marks)]);
   return rows;
 }
 
@@ -49,5 +51,5 @@ export function accountDeedRows(account) {
  */
 export function deedsSections(extra = {}) {
   const rows = accountDeedRows(extra.account);
-  return rows.length ? [{ title: 'Account', rows }] : [];
+  return rows.length ? [{ title: t('account.card.tag', 'Account'), rows }] : [];
 }

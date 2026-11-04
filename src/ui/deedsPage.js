@@ -32,16 +32,17 @@ function deedsAccount(kit, rerender) {
  * @param {{ el: Function, divider: Function, account?: Function, wake?: Function }} kit
  */
 export function drawDeedsPage(detail, kit) {
-  const { el, divider } = kit;
+  const makeEl = kit.el;
+  const divider = kit.divider;
   const wake = typeof kit.wake === 'function' ? kit.wake : () => {};
   const flow = deedsAccount(kit, wake);
   const account = flow?.stage === 'in' ? flow.account : null;
   const sections = deedsSections({ account });
   if (!sections.length) {
-    detail.append(divider(t('pause.deeds.title', 'Deeds')));
+    detail.append(divider(t('pause.stats.deeds', 'Deeds')));
     const waiting = flow && flow.stage !== 'in' && flow.stage !== 'out';
     detail.append(
-      el(
+      makeEl(
         'p',
         'px-note',
         waiting
@@ -54,10 +55,10 @@ export function drawDeedsPage(detail, kit) {
   for (const sec of sections) {
     detail.append(divider(sec.title));
     // one row a line (not px-statgrid's multi-column auto-fit — long Record values wrap over neighbours)
-    for (const [label, v] of sec.rows) {
-      const r = el('div', 'px-stat');
-      r.append(el('span', 'k', label), el('span', 'v', v));
-      detail.append(r);
+    for (const [label, value] of sec.rows) {
+      const row = makeEl('div', 'px-stat');
+      row.append(makeEl('span', 'k', label), makeEl('span', 'v', value));
+      detail.append(row);
     }
   }
 }

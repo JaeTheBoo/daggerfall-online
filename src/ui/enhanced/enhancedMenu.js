@@ -1196,6 +1196,7 @@ function closeAccount() {
   acctOff?.(); acctOff = null;
   acctPaint = null;
   rereadCollectionsAccount();   // AUDIT COLLECTIONS-II (lane 2): what the card did, the Collections page reads again
+  resetDeedsPage();   // DEEDS: sign-in/out through the card must not leave a stale Record flow
   render();
 }
 /** COLLECTIONS-II: THE ONE CONSTRUCTION of an account flow (Home.md, THE ONE CONSTRUCTION SEAM) - the account card's,
@@ -5190,7 +5191,7 @@ function pauseStats(body) {
   const profKit = { el, divider: pxDivider, meter: pxMeter, go: profGo, keyName: (/** @type {string} */ a) => boundKeyName(a) };   // CRAFT-HALL: page links and the key's name
   ({
     character: statsCharacter, attributes: statsAttributes, skills: statsSkills, specials: statsSpecials, standing: statsStanding, effects: statsEffects, master: statsMaster,   // SOFTCAP4: `master` - the Master Skills door's page
-    deeds: (d) => drawDeedsPage(d, { el, divider: pxDivider, account: newAccountFlow, wake: render }),   // DEEDS: account Record only
+    deeds: (detail) => drawDeedsPage(detail, { el, divider: pxDivider, account: newAccountFlow, wake: render }),   // DEEDS: account Record only
     professions: (d) => drawProfessionsPage(d, render, profKit),
     crafting: (d) => drawCraftingPage(d, render, profKit),   // CRAFT-HALL
     vendor: (d) => drawVendorPage(d, render, profKit),   // HOME-VENDOR
