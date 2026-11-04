@@ -263,7 +263,7 @@
   {
     "name": "WG2ID-ordinal-zero-unvalidated",
     "file": "src/world/gen2/settle/settlementValidate.js",
-    "old": "  if (o.minted && !isTownOrdinal(",
+    "old": "  if (/** @type {any} */ (t).ordinal !== undefined && !isTownOrdinal(",
     "new": "  if (false && !isTownOrdinal(",
     "tests": [
       "test/world/gen2/wg2_identity.test.js"

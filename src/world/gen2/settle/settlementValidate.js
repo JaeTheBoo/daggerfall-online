@@ -17,7 +17,7 @@ export const DOOR_REACH = 6;
  *  @param {{ minted?: boolean }} [o] minted: the ids given (mintIds), so each building is checked whole */
 export function settlementProblems(S, t, o = {}) {
   const out = [], cx = t.centre.x, cy = t.centre.y, pads = t.terrainOps.filter((op) => op.kind === 'pad');
-  if (o.minted && !isTownOrdinal(/** @type {any} */ (t).ordinal)) out.push(`ordinal ${/** @type {any} */ (t).ordinal}: a town holds one from 1 to ${SETTLEMENT_ORDINAL_MAX}`);
+  if (/** @type {any} */ (t).ordinal !== undefined && !isTownOrdinal(/** @type {any} */ (t).ordinal)) out.push(`ordinal ${/** @type {any} */ (t).ordinal}: a town holds one from 1 to ${SETTLEMENT_ORDINAL_MAX}`);
   const heightAt = (x, y) => { let h = S.heightAt(x, y); for (const p of pads) h = groundOnPad(p, x, y, h); return h; };
   const L = (x, y) => [(x - cx) * PIXEL_M, (y - cy) * PIXEL_M];
   const roads = t.roads.map((r) => ({ ...r, pts: r.pts.map(([x, y]) => L(x, y)) }));
