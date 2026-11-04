@@ -25,9 +25,9 @@ const standing = (doc) => (doc?.layers ?? []).filter((layer) => layer.visible).f
 /** The operations of `a` that `b` does not hold, each copy counted. @param {Op[]} a @param {Op[]} b */
 function without(a, b) {
   const left = new Map();
-  for (const op of b) left.set(canonicalJson(op), (left.get(canonicalJson(op)) ?? 0) + 1);
-  return a.filter((op) => {
-    const k = canonicalJson(op), n = left.get(k) ?? 0;
+  for (const edit of b) left.set(canonicalJson(edit), (left.get(canonicalJson(edit)) ?? 0) + 1);
+  return a.filter((edit) => {
+    const k = canonicalJson(edit), n = left.get(k) ?? 0;
     if (n > 0) left.set(k, n - 1);
     return n === 0;
   });
@@ -46,27 +46,27 @@ export function propertyConflicts(from, to, records, o = {}) {
     if (!PROTECTED_KINDS.includes(rec.kind)) { out.push({ record: rec, why: `unknown record kind ${rec.kind}` }); continue; }
     const id = protectedBuilding(rec), who = `${rec.kind} of ${rec.owner}`;
     if (id && retired.has(id)) out.push({ record: rec, why: `${who} is in ${id}, which the change retires` });
-    for (const op of added) if (op.kind === 'building' && id && op.id === id) out.push({ record: rec, op, why: `${who}: ${id} is ${op.remove ? 'removed' : 'moved'}` });
-    for (const op of takenAway) if (op.kind === 'building' && id && op.id === id && !op.remove) out.push({ record: rec, op, why: `${who}: ${id} is moved back` });
+    for (const edit of added) if (edit.kind === 'building' && id && edit.id === id) out.push({ record: rec, op: edit, why: `${who}: ${id} is ${edit.remove ? 'removed' : 'moved'}` });
+    for (const edit of takenAway) if (edit.kind === 'building' && id && edit.id === id && !edit.remove) out.push({ record: rec, op: edit, why: `${who}: ${id} is moved back` });
     const at = rec.at;
     if (!at) continue;
     // the ground over its point: a building's records are judged by their building, so a town drawn again round it is not
-    const over = (/** @type {Op} */ op) => movesGround(op, !!id) && reaches(op, at);
+    const over = (/** @type {Op} */ edit) => movesGround(edit, !!id) && reaches(edit, at);
     const was = before.filter(over), now = after.filter(over), laid = without(now, was), gone = without(was, now);
-    for (const op of laid) out.push({ record: rec, op, why: `${who} stands under a ${op.kind}` });
-    for (const op of gone) out.push({ record: rec, op, why: `${who} stands where a ${op.kind} is taken away` });
-    if (!laid.length && !gone.length && was.some((op, i) => canonicalJson(op) !== canonicalJson(now[i]))) out.push({ record: rec, why: `${who} stands under edits laid in another order` });
+    for (const edit of laid) out.push({ record: rec, op: edit, why: `${who} stands under a ${edit.kind}` });
+    for (const edit of gone) out.push({ record: rec, op: edit, why: `${who} stands where a ${edit.kind} is taken away` });
+    if (!laid.length && !gone.length && was.some((edit, i) => canonicalJson(edit) !== canonicalJson(now[i]))) out.push({ record: rec, why: `${who} stands under edits laid in another order` });
   }
   return out;
 }
 /** Does an operation move the ground under it: a brush, a river or a road, and a town's own ground for a record that names
- *  no building? @param {Op} op @param {boolean} named */
-const movesGround = (op, named) => op.kind !== 'building' && (OP_STAGE[op.kind] === 'erosion' || op.kind === 'road' || (op.kind === 'settlement' && !named));
-/** Does an operation's own shape reach a point (a brush's circle, a road's line, a settlement's ground)? @param {Op} op @param {{ x: number, y: number }} at */
-function reaches(op, at) {
-  const r = opRect(op);
-  if (!(at.x >= r.x - GUARD_PX && at.x <= r.x + r.w + GUARD_PX && at.y >= r.y - GUARD_PX && at.y <= r.y + r.h + GUARD_PX)) return false;
-  if (op.x !== undefined && op.r !== undefined) return Math.sqrt((at.x - op.x) * (at.x - op.x) + (at.y - /** @type {number} */ (op.y)) * (at.y - /** @type {number} */ (op.y))) * 819.2 <= op.r + GUARD_PX * 819.2;
+ *  no building? @param {Op} edit @param {boolean} named */
+const movesGround = (edit, named) => edit.kind !== 'building' && (OP_STAGE[edit.kind] === 'erosion' || edit.kind === 'road' || (edit.kind === 'settlement' && !named));
+/** Does an operation's own shape reach a point (a brush's circle, a road's line, a settlement's ground)? @param {Op} edit @param {{ x: number, y: number }} at */
+function reaches(edit, at) {
+  const box = opRect(edit);
+  if (!(at.x >= box.x - GUARD_PX && at.x <= box.x + box.w + GUARD_PX && at.y >= box.y - GUARD_PX && at.y <= box.y + box.h + GUARD_PX)) return false;
+  if (edit.x !== undefined && edit.r !== undefined) return Math.sqrt((at.x - edit.x) * (at.x - edit.x) + (at.y - /** @type {number} */ (edit.y)) * (at.y - /** @type {number} */ (edit.y))) * 819.2 <= edit.r + GUARD_PX * 819.2;
   return true;
 }
 

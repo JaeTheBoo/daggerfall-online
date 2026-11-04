@@ -210,8 +210,8 @@ export function regionSampler(bake, o = {}) {
     },
     /** The slope (rise over run) at a world point, from the bake's land. @param {number} x @param {number} y */
     slopeAt(x, y) {
-      const [gx, gy] = api.gradientAt(x, y);
-      return Math.sqrt(gx * gx + gy * gy);
+      const [east, south] = api.gradientAt(x, y);
+      return Math.sqrt(east * east + south * south);
     },
   };
   /** One point's ground and slope, each read of the sampler once however often it is asked; the point is the reads' own.
@@ -219,7 +219,7 @@ export function regionSampler(bake, o = {}) {
   const pointReads = (x, y) => {
     /** @type {number | undefined} */
     let ground, slope;
-    return { heightAt: (/** @type {number} */ _x, /** @type {number} */ _y) => (ground ??= api.heightAt(x, y)), slopeAt: (/** @type {number} */ _x, /** @type {number} */ _y) => (slope ??= api.slopeAt(x, y)) };
+    return { heightAt: (/** @type {any[]} */ ..._point) => (ground ??= api.heightAt(x, y)), slopeAt: (/** @type {any[]} */ ..._point) => (slope ??= api.slopeAt(x, y)) };
   };
   return api;
 }

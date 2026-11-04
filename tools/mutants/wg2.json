@@ -192,8 +192,8 @@
   {
     "name": "WG2-home-unguarded",
     "file": "src/world/gen2/edit/propertyGuard.js",
-    "old": "  if (op.x !== undefined && op.r !== undefined) return Math.sqrt((at.x - op.x) * (at.x - op.x) + (at.y - /** @type {number} */ (op.y)) * (at.y - /** @type {number} */ (op.y))) * 819.2 <= op.r + GUARD_PX * 819.2;",
-    "new": "  if (op.x !== undefined && op.r !== undefined) return Math.sqrt((at.x - op.x) * (at.x - op.x) + (at.y - /** @type {number} */ (op.y)) * (at.y - /** @type {number} */ (op.y))) * 819.2 <= 0;",
+    "old": "  if (edit.x !== undefined && edit.r !== undefined) return Math.sqrt((at.x - edit.x) * (at.x - edit.x) + (at.y - /** @type {number} */ (edit.y)) * (at.y - /** @type {number} */ (edit.y))) * 819.2 <= edit.r + GUARD_PX * 819.2;",
+    "new": "  if (edit.x !== undefined && edit.r !== undefined) return Math.sqrt((at.x - edit.x) * (at.x - edit.x) + (at.y - /** @type {number} */ (edit.y)) * (at.y - /** @type {number} */ (edit.y))) * 819.2 <= 0;",
     "tests": [
       "test/world/gen2/wg2_editor.test.js"
     ]
@@ -765,8 +765,8 @@
   {
     "name": "WG2-seam-law-under",
     "file": "src/world/landforms.js",
-    "old": "  const lawOf = (qx, qy) => (under && gen2Reaches(qx - 5, qy - 5, 11, 11) ? under : woods);",
-    "new": "  const lawOf = (qx, qy) => woods;",
+    "old": "  const lawOf = (pixelX, pixelY) => (under && gen2Reaches(pixelX - 5, pixelY - 5, 11, 11) ? under : woods);",
+    "new": "  const lawOf = (pixelX, pixelY) => woods;",
     "tests": [
       "test/world/gen2/wg2_seam.test.js"
     ]
@@ -837,8 +837,8 @@
   {
     "name": "WG2-guard-unchecked-passes",
     "file": "src/world/gen2/edit/revisions.js",
-    "old": "(Array.isArray(conflicts) ? conflicts.map((c) => `protected: ${c.why}`) : ['protected: the change was not checked against the protected property'])",
-    "new": "(conflicts ?? []).map((c) => `protected: ${c.why}`)",
+    "old": "(Array.isArray(conflicts) ? conflicts.map((conflict) => `protected: ${conflict.why}`) : ['protected: the change was not checked against the protected property'])",
+    "new": "(conflicts ?? []).map((conflict) => `protected: ${conflict.why}`)",
     "tests": [
       "test/world/gen2/wg2_editor.test.js"
     ]
@@ -873,8 +873,8 @@
   {
     "name": "WG2-guard-town-over-named",
     "file": "src/world/gen2/edit/propertyGuard.js",
-    "old": "(op.kind === 'settlement' && !named)",
-    "new": "op.kind === 'settlement'",
+    "old": "(edit.kind === 'settlement' && !named)",
+    "new": "edit.kind === 'settlement'",
     "tests": [
       "test/world/gen2/wg2_editor.test.js"
     ]
@@ -882,7 +882,7 @@
   {
     "name": "WG2-guard-order",
     "file": "src/world/gen2/edit/propertyGuard.js",
-    "old": "    if (!laid.length && !gone.length && was.some((op, i) => canonicalJson(op) !== canonicalJson(now[i]))) out.push({ record: rec, why: `${who} stands under edits laid in another order` });\n",
+    "old": "    if (!laid.length && !gone.length && was.some((edit, i) => canonicalJson(edit) !== canonicalJson(now[i]))) out.push({ record: rec, why: `${who} stands under edits laid in another order` });\n",
     "new": "",
     "tests": [
       "test/world/gen2/wg2_editor.test.js"
@@ -954,8 +954,8 @@
   {
     "name": "WG2-edit-slopes-summed",
     "file": "src/world/gen2/edit/editLayers.js",
-    "old": "    slopeAt: (x, y) => { const [gx, gy] = gradientAt(x, y); return Math.sqrt(gx * gx + gy * gy); },",
-    "new": "    slopeAt: (x, y) => { const [gx, gy] = gradientAt(x, y), [sx, sy] = S.gradientAt(x, y); return Math.sqrt(sx * sx + sy * sy) + Math.sqrt((gx - sx) * (gx - sx) + (gy - sy) * (gy - sy)); },",
+    "old": "    slopeAt: (x, y) => { const [east, south] = gradientAt(x, y); return Math.sqrt(east * east + south * south); },",
+    "new": "    slopeAt: (x, y) => { const [east, south] = gradientAt(x, y), [sx, sy] = S.gradientAt(x, y); return Math.sqrt(sx * sx + sy * sy) + Math.sqrt((east - sx) * (east - sx) + (south - sy) * (south - sy)); },",
     "tests": [
       "test/world/gen2/wg2_editor.test.js"
     ]
@@ -972,8 +972,8 @@
   {
     "name": "WG2-seam-filed-first-cell",
     "file": "src/world/gen2/gen2Ground.js",
-    "old": "cx <= Math.floor((rect.x + rect.w - 1) / FILE_PX); cx++",
-    "new": "cx <= Math.floor(rect.x / FILE_PX); cx++",
+    "old": "cellX <= Math.floor((rect.x + rect.w - 1) / FILE_PX); cellX++",
+    "new": "cellX <= Math.floor(rect.x / FILE_PX); cellX++",
     "tests": [
       "test/world/gen2/wg2_tiles.test.js"
     ]

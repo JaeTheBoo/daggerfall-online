@@ -62,18 +62,18 @@ export function regionTowns(prototypes, doc) {
 }
 /** How a town is made and minted: settlementGen.js generateBakedTown, buildingRecord.js mintIds and settlementMapId.
  *  @typedef {{ generate: Function, mint: Function, mapId: Function }} TownLaw */
-/** One town made on `S` and minted under its ordinal's map id from `book`, the buildings in `removed` taken out. Answers
- *  the town and the book it minted. @param {any} S @param {any} spec @param {any} book @param {Set<string>} removed @param {TownLaw} law */
-export function madeTown(S, spec, book, removed, law) {
-  const made = law.generate(S, spec), mapId = law.mapId(spec.ordinal), minted = law.mint(made.id, mapId, made.buildings, book);
+/** One town made on `ground` and minted under its ordinal's map id from `book`, the buildings in `removed` taken out. Answers
+ *  the town and the book it minted. @param {any} ground @param {any} spec @param {any} book @param {Set<string>} removed @param {TownLaw} law */
+export function madeTown(ground, spec, book, removed, law) {
+  const made = law.generate(ground, spec), mapId = law.mapId(spec.ordinal), minted = law.mint(made.id, mapId, made.buildings, book);
   return { town: { ...made, mapId, ordinal: spec.ordinal, buildings: minted.buildings.filter((/** @type {any} */ b) => !removed.has(b.id)) }, book: minted.book };
 }
-/** A region's towns as its bake makes them for a document (regionTowns), each on `S` from its book in `books`, which is
+/** A region's towns as its bake makes them for a document (regionTowns), each on `ground` from its book in `books`, which is
  *  read and never written: the same document makes the same towns however often it is made.
- *  @param {any} S @param {readonly any[]} prototypes @param {EditDoc|null} doc @param {Map<string, any>} books @param {TownLaw} law */
-export function madeTowns(S, prototypes, doc, books, law) {
+ *  @param {any} ground @param {readonly any[]} prototypes @param {EditDoc|null} doc @param {Map<string, any>} books @param {TownLaw} law */
+export function madeTowns(ground, prototypes, doc, books, law) {
   const { removed } = docTowns(doc);
-  return regionTowns(prototypes, doc).map((spec) => madeTown(S, spec, books.get(spec.id), removed, law));
+  return regionTowns(prototypes, doc).map((spec) => madeTown(ground, spec, books.get(spec.id), removed, law));
 }
 /** The ordinal a newly placed town takes: one past every ordinal already given (the prototypes' and the document's).
  *  @param {Iterable<number>} taken */
@@ -192,7 +192,7 @@ export function editedSampler(S, doc) {
       return out;
     },
     gradientAt,
-    slopeAt: (x, y) => { const [gx, gy] = gradientAt(x, y); return Math.sqrt(gx * gx + gy * gy); },
+    slopeAt: (x, y) => { const [east, south] = gradientAt(x, y); return Math.sqrt(east * east + south * south); },
   };
 }
 

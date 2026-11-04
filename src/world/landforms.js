@@ -1416,11 +1416,11 @@ function nearestD2(segs, gx, gy, r2) {
 }
 
 /** The kernel's height from its terms as sampleKernel hands it to a shaper: the small term `low` (scaled already), the
- *  large `noise`, the ground noise `g`, held to the sea's floor and DFU's ceiling - the same sums in the same order. */
-function kernelHeight(low, noise, g) {
-  const h = low + noise * NOISE_MAP_SCALE + g;
-  if (h < SCALED_OCEAN_ELEVATION) return SCALED_OCEAN_ELEVATION;
-  return h < MAX_TERRAIN_HEIGHT ? h : MAX_TERRAIN_HEIGHT;
+ *  large `noise`, the ground noise `grain`, held to the sea's floor and DFU's ceiling - the same sums in the same order. */
+function kernelHeight(low, noise, grain) {
+  const height = low + noise * NOISE_MAP_SCALE + grain;
+  if (height < SCALED_OCEAN_ELEVATION) return SCALED_OCEAN_ELEVATION;
+  return height < MAX_TERRAIN_HEIGHT ? height : MAX_TERRAIN_HEIGHT;
 }
 
 /** One pixel's shaper: its paths' segments gathered from the 3x3 pixels round it, the sites about it, and the closure
@@ -1439,7 +1439,7 @@ function pixelShaper(woods, nets, hill, ground, sites, beyond, px, py, span, hal
   // The ground a region's share eases in over is the world's own: a region's bytes and climate hold its ease already, so
   // a pixel whose reads (the kernel's windows, the landforms' nodes) come within 5 of a region reads under the regions
   const under = owned ? groundUnderRegions(woods) : null;
-  const lawOf = (qx, qy) => (under && gen2Reaches(qx - 5, qy - 5, 11, 11) ? under : woods);
+  const lawOf = (pixelX, pixelY) => (under && gen2Reaches(pixelX - 5, pixelY - 5, 11, 11) ? under : woods);
   const ownTerms = lawOf(px, py) === woods ? null : kernelTerms(under, px, py, hDim);
   // BREATHTAKER3: past the Bay's seam the continent's own landforms (world/tamriel/tamrielLandforms.js) - their lattice over
   // this pixel; `whole` where every sample of it is the continent's (the Bay's hills never asked); CYRODIIL-WATERS: the

@@ -71,7 +71,7 @@ const FILE_PX = 32;
 let _filed = new Map();
 /** @type {readonly number[]} */
 const NONE = Object.freeze([]);
-const fileKey = (/** @type {number} */ cx, /** @type {number} */ cy) => (cx + 4096) * 8192 + (cy + 4096);
+const fileKey = (/** @type {number} */ cellX, /** @type {number} */ cellY) => (cellX + 4096) * 8192 + (cellY + 4096);
 /** The installed regions whose rectangle may hold a world point. @param {number} x @param {number} y */
 const near = (x, y) => _filed.get(fileKey(Math.floor(x / FILE_PX), Math.floor(y / FILE_PX))) ?? NONE;
 
@@ -102,8 +102,8 @@ export function gen2Install(bakes, fit) {
   _stamp = _regions.map((r) => `${r.id}:${r.print}`).join('+');
   _filed = new Map();
   _regions.forEach(({ rect }, i) => {
-    for (let cy = Math.floor(rect.y / FILE_PX); cy <= Math.floor((rect.y + rect.h - 1) / FILE_PX); cy++) for (let cx = Math.floor(rect.x / FILE_PX); cx <= Math.floor((rect.x + rect.w - 1) / FILE_PX); cx++) {
-      const k = fileKey(cx, cy), list = _filed.get(k);
+    for (let cellY = Math.floor(rect.y / FILE_PX); cellY <= Math.floor((rect.y + rect.h - 1) / FILE_PX); cellY++) for (let cellX = Math.floor(rect.x / FILE_PX); cellX <= Math.floor((rect.x + rect.w - 1) / FILE_PX); cellX++) {
+      const k = fileKey(cellX, cellY), list = _filed.get(k);
       if (list) list.push(i); else _filed.set(k, [i]);
     }
   });

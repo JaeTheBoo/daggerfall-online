@@ -52,7 +52,7 @@ export function advanceRevision(h, n, step) {
 
 /** The gate's words on a change's protected-property conflicts: one each, or one for a change never checked.
  *  @param {any[] | undefined} conflicts */
-const guarded = (conflicts) => (Array.isArray(conflicts) ? conflicts.map((c) => `protected: ${c.why}`) : ['protected: the change was not checked against the protected property']);
+const guarded = (conflicts) => (Array.isArray(conflicts) ? conflicts.map((conflict) => `protected: ${conflict.why}`) : ['protected: the change was not checked against the protected property']);
 
 /** The live published revision, or null. @param {{ revisions: any[] }} h */
 export const published = (h) => h.revisions.find((r) => r.state === 'published') ?? null;

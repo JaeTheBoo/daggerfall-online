@@ -182,8 +182,8 @@
   {
     "name": "WG2ID-made-book-written",
     "file": "src/world/gen2/edit/editLayers.js",
-    "old": "  return regionTowns(prototypes, doc).map((spec) => madeTown(S, spec, books.get(spec.id), removed, law));",
-    "new": "  return regionTowns(prototypes, doc).map((spec) => { const made = madeTown(S, spec, books.get(spec.id), removed, law); books.set(spec.id, made.book); return made; });",
+    "old": "  return regionTowns(prototypes, doc).map((spec) => madeTown(ground, spec, books.get(spec.id), removed, law));",
+    "new": "  return regionTowns(prototypes, doc).map((spec) => { const made = madeTown(ground, spec, books.get(spec.id), removed, law); books.set(spec.id, made.book); return made; });",
     "tests": [
       "test/world/gen2/wg2_identity.test.js"
     ]
