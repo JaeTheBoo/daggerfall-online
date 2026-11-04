@@ -324,10 +324,21 @@ def burst_light(h, w, at, radius, shape, seed):
     return np.where(r < edge, 0.25 + 0.75 * np.clip(1.0 - r / np.maximum(edge, 1e-6), 0.0, 1.0) ** 0.6, 0.0)
 
 
-def frame_light(r, element, seed=7, sparks=0):
+def _within(img, at, edge):
+    """A ball's light drawn back left, its middle `at` with it, so it ends before screen texel `edge`: a canvas's
+    edge never cuts it flat."""
+    cols = np.nonzero(img.any(axis=0))[0]
+    over = int(cols.max()) + 1 - int(edge * SUPER) if cols.size else 0
+    if over <= 0:
+        return img, at
+    return np.pad(img[:, over:], ((0, 0), (0, over))), at - np.array([over / SUPER, 0.0])
+
+
+def frame_light(r, element, seed=7, sparks=0, right=fpstage.W):
     """A record's light for one element on the whole screen: its brightness 0-1 where drawn, 0 elsewhere, and 2 + k
     where a star is drawn in the element's `k`th spark colour (of `sparks`; the others in its ramp). One seed for every
-    record of an element, so its strands are the same strands frame to frame."""
+    record of an element, so its strands are the same strands frame to frame. A ball stays left of `right`, the
+    canvas's edge."""
     style, stage = STYLE[element], STAGES[r]
     cover, depth, palm, tips, tall, pips = hand_of(r)
     h, w = fpstage.H * SUPER, fpstage.W * SUPER
@@ -390,16 +401,19 @@ def frame_light(r, element, seed=7, sparks=0):
                 lay(ring(pip, tip - pip, 2.4, 0.9, before), before, 1.0, hot=True)
     ball_at = reach + np.array([0.32 * tall, 0.12 * tall])
     if stage['ball'] and style['kind'] == 'flame':
-        # fire gathers into a fireball the fingers grip: behind them, so the glove shows against it
+        # fire gathers into a fireball behind the fingers, so the glove shows against it
         size = stage['ball'] * tall * 0.95
         ball = burst_light(h, w, ball_at * SUPER, size * SUPER, style['burst'], int(rng.integers(1, 1 << 30)))
+        ball, ball_at = _within(ball, ball_at, right - 1.0)
         np.maximum(back, ball, out=back)
     elif stage['ball']:
         # the ball gathers beside the fingers, the hand's own net still clinging to it; most of it behind the fingers,
-        # so they show gripping it
+        # so they show against it
         for i, (edge, over) in enumerate(hand_net(rng, cover, 0.12 * tall, style['net'], style['jag'])):
             lay(edge, over and i % 4 == 0)
-        for i, edge in enumerate(net(rng, ball_at, stage['ball'] * tall * 0.7, style['net'] * 0.45, style['jag'])):
+        reach_ = stage['ball'] * tall * 0.7
+        ball_at = np.array([min(ball_at[0], right - 3.0 - reach_ - style['rim']), ball_at[1]])   # whole in its canvas
+        for i, edge in enumerate(net(rng, ball_at, reach_, style['net'] * 0.45, style['jag'])):
             lay(edge, i % 5 == 0)
         for k, tip in enumerate(tips[1:]):
             lay(bolt(rng, tip, ball_at, style['jag'] * 0.6, levels=4), k == 0)
@@ -408,8 +422,9 @@ def frame_light(r, element, seed=7, sparks=0):
         # spell hand's is a whole ball, never one cut in half
         size = stage['ball'] * tall * 1.6
         at = np.array([MIDDLE - 0.9 * size, reach[1] + 0.05 * tall])
-        np.maximum(front, burst_light(h, w, at * SUPER, size * SUPER, style['burst'], int(rng.integers(1, 1 << 30))),
-                   out=front)
+        burst = burst_light(h, w, at * SUPER, size * SUPER, style['burst'], int(rng.integers(1, 1 << 30)))
+        burst, at = _within(burst, at, min(MIDDLE, right) - 1.0)
+        np.maximum(front, burst, out=front)
         for tip in tips[1:]:
             lay(part(bolt(rng, tip, at, style['jag'] * 0.6, levels=4), 0.25, 0.8), True)
     for _ in range(style['stars'] if (stage['strands'] or stage['net'] or stage['ball']) else 0):
@@ -515,7 +530,8 @@ def main():
     only = [e for e in args.elements.split(',') if e] or list(ELEMENTS)
     for element in only:
         sparks = len(ramps[element].get('sparks', []))
-        frames = [frame_light(r, element, sparks=sparks) for r in range(len(spec['records']))]
+        frames = [frame_light(r, element, sparks=sparks, right=sum(fpforge.rect(rec)[::2]))
+                  for r, rec in enumerate(spec['records'])]
         ours = np.concatenate([f[(f > 0) & (f <= 1.0)] for f in frames])
         os.makedirs(os.path.join(args.out, element), exist_ok=True)
         for r, (rec, light) in enumerate(zip(spec['records'], frames)):

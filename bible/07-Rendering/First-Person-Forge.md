@@ -33,11 +33,12 @@ view.
   Boxes the spec marks (`weigh`) are what the eye reads first, so their brightness counts more: the idle's ring and
   hollow. The result is written as the record's key, its joints held, so the archive's fits keep it.
 - **The casting hands.** `specs/CAST.json` forges the six records of Daggerfall's casting hand (`FIRE00C6.CIF` and
-  its kin, one hand drawn alike in all five). The arm is the climbing arms' (`castarm`): the left hand, its back to the
-  eye, lit as the climbing hands are, its fingers longer and slimmer (`fingers`, `slim`) and each curling on its own
-  (`fphand.CURLS`). Each record is posed by hand after Daggerfall's: relaxed at rest, opening as it rises, spread, a
-  claw round the gathered light, then flicked open. Its key holds the hand; the fitter only places the arm where
-  Daggerfall's stands, bottom-aligned on the 300-wide casting screen, the small records 0 and 5 pushed 40 in.
+  its kin, one hand drawn alike in all five). The arm is the climbing arms' (`castarm`), built, lit and graded as they
+  are: the left hand, its back to the eye, in the short glove over the linen sleeve. It takes Daggerfall's place, not
+  its claw: the hand is held open and flat, the fingers a little apart, the thumb out; at rest it lies beside the hand.
+  Each key holds the hand, its turn and its elbow's screen point (`hold` takes `base` and `roll` as well as joints), so
+  the forearm reaches in from the lower left. The fitter places the rest where Daggerfall's stands, bottom-aligned on
+  the 300-wide casting screen, the small records 0 and 5 pushed 40 in.
 - **The casting reference.** It keeps only the glove's texels (`reference.mjs` `castClasses`: the leather's palette
   ramps and the outline beside them). Each element's light crosses the hand in its own places, so the other archives'
   glove fills the gaps one archive's light leaves (`union`).
@@ -48,8 +49,9 @@ view.
   cuts what is behind.
 - **Each element's drawing.** Frost, poison, shock and magic are strands in three tones (white-hot, their own colour,
   a dark rim) with short twigs along them, and the light coils round each finger's middle joint. Fire is ragged sheets
-  licking upward: it wreathes the hand's outline behind it (3) and gathers into a fireball the fingers grip (4). Frost
-  and magic sparkle; each leaves the hand in its own shape.
+  licking upward: it wreathes the hand's outline behind it (3) and gathers into a fireball behind the fingers (4).
+  Frost and magic sparkle; each leaves the hand in its own shape. A ball is drawn whole within its record's canvas,
+  never cut flat by its edge.
 - **The light's colours.** Each element's ramp is read from its own archive's light (`fpspell.py --grade`,
   `<spec>-elements.json`): the light's brightness is mapped share for share onto the archive's, and each brightness
   takes the colour the archive draws at it. The archive's sparks, the bright texels far from its ramp, are read
@@ -90,9 +92,9 @@ view.
   the arm, climbing steeper on one side than the other, each set at its own wavering spacing and dying out on one side.
   They run deeper where the sleeve bunches toward the wrist. The sleeve hangs fuller on one side, and each crease's
   valley falls dark in its own shadow, as a painted fold does. The glove's cuff is Daggerfall's: a short band hugging
-  the sleeve's end at the wrist, its edge a small roll. Its length is its own (`cuff`, a shape's). A cuff far longer
-  than that band, as the idle's gauntlet is, hugs the forearm as it narrows, meets the heel of the hand flush and
-  slouches in deep slanted folds down its length (`fparm.py` `_slouch`).
+  the sleeve's end at the wrist, its edge a small roll, its top tucked under the hand (`fparm.py` `TUCK`). Its length
+  is its own (`cuff`, a shape's). A cuff far longer than that band, as the idle's gauntlet is, hugs the forearm as it
+  narrows, meets the heel of the hand flush and slouches in deep slanted folds down its length (`fparm.py` `_slouch`).
 - **The jointed hand.** The hand is jointed (`tools/sprite-forge/fphand.py`): each finger bends at its three knuckles,
   the thumb bends at two and turns under the palm, the fingers fan, and the wrist bends two ways. Each finger is its own
   tube shaped by numbers, so a groove stays between fingers: a little squarer than round, a proud knuckle, each joint a
@@ -285,9 +287,9 @@ DFU has no art of its own between the mods' frames and the classic ones.
 - The climbing arms' outlines overlap their paintings by 0.93 (the grip holding the stone) and 0.85 (the reach's
   nearest frame). The reach's hand comes out smaller than the painting's: the two share one shape.
 - The climb's other moves (the press over a top, the vault's planted hands) wear the grip's open frames.
-- The casting hands take Daggerfall's as inspiration, not as a copy: posed by hand, they overlap its outline by 0.72 a
-  record. Left to itself the fitter closes the hand to a mitten, so the poses are held. The glove's cuff is set long,
-  not fitted: the outline cannot tell a sleeve from a glove, and Daggerfall's glove runs to the screen's foot.
+- The casting hands take Daggerfall's place, not its claw: they overlap its outline by 0.68 a record. Left to itself
+  the fitter closes the hand to a mitten and stands the forearm upright, so the hand and the elbow are held.
+  Daggerfall's glove runs to the screen's foot; ours is the climbing hands' short one, so every hand wears one arm.
 - The elements' light follows Daggerfall's run by eye; only its colours are read from the archives. Armour is a garment
   more for the casting hands too (`loadCastForgeArt` takes an outfit), but nothing worn passes one yet.
 - One outfit is forged: the linen sleeve and the leather glove (`gauntlet`). Armour is a garment more (`fparm.py`

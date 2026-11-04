@@ -55,6 +55,9 @@ def _creases(z, th, bunch):
     return (0.15 + 0.1 * bunch) * wave / total + lopsided
 
 
+TUCK = 0.004   # how far past the wrist a glove's cuff runs, turned in under the hand, a unit of hand size
+
+
 def _gauntlet(k, r, cuff_z, c):
     """The glove's cuff, as Daggerfall draws it: a short band hugging the sleeve's end at the wrist, its edge a small
     roll, widening only as far as the wrist inside it. The hand above it is fphand's, gloved."""
@@ -65,8 +68,10 @@ def _gauntlet(k, r, cuff_z, c):
     long = np.clip((top - cuff_z - 0.06) / 0.08, 0.0, 1.0)
     # (height over the rim, across, deep): the rim rolled onto the sleeve, then hugging it up to the wrist's own girth
     # rings enough for its wrinkles at any length (a record's own cuff keeps the part's vertices: fpforge.Eye.drawn)
-    gz = np.linspace(-0.002, top - cuff_z, 120)
+    # past the top its rim is turned in under the hand, so no gap shows into the cuff from above either
+    gz = np.linspace(-0.002, top - cuff_z + TUCK * k, 120)
     rise = np.clip(gz / max(top - cuff_z, 1e-6), 0.0, 1.0)
+    tuck = np.clip((gz - (top - cuff_z)) / (TUCK * k), 0.0, 1.0)
     z = cuff_z + gz
     # what it hugs: the sleeve's end, or for a long cuff the forearm as it narrows to the wrist
     hug = 1.06 * (lip + (_sleeve_r(z / WRIST, r) - lip) * long * 0.5)
@@ -74,15 +79,16 @@ def _gauntlet(k, r, cuff_z, c):
     across = np.where(gz > 0.003, hug, np.interp(gz, [-0.002, 0.0, 0.003], [lip * 0.96, lip * 1.07, lip * 1.06]))
     wrist = (0.03 + 0.005 * long) * k
     across = np.maximum(across, (hug + (wrist - hug) * rise ** 2) * (gz >= 0.0))
-    deep = across * np.interp(rise, [0.0, 1.0], [0.88, 0.72])
+    deep = across * np.interp(rise, [0.0, 1.0], [0.88, 0.72]) * (1.0 - 0.2 * tuck)
+    across = across * (1.0 - 0.16 * tuck)
     # a long cuff meets the heel flush, as wide and where it sits (a little toward the thumb and the palm): no ledge
     centre = np.stack([-0.004 * k * long * rise ** 3, -0.003 * k * long * rise ** 3, z], axis=1)
     # a cuff far longer than the wrist's band cannot hold its shape: it slouches in deep folds down its length, faded at
     # its rim (still tucked under) and at the wrist (still inside the hand)
     slouch = long * np.clip(gz / 0.01, 0.0, 1.0) * np.clip((top - cuff_z - gz) / 0.03, 0.0, 1.0)
     u, w = np.tile([1.0, 0.0, 0.0], (len(z), 1)), np.tile([0.0, 1.0, 0.0], (len(z), 1))
-    return loft(centre, u, w, across, deep, n=40,
-                swell=lambda i, th: 0.25 * rise[i] * _wrinkles(z[i], th) + slouch[i] * _slouch(z[i], th))
+    fold = lambda i, th: 0.25 * rise[i] * _wrinkles(z[i], th) + slouch[i] * _slouch(z[i], th)
+    return loft(centre, u, w, across, deep, n=40, swell=lambda i, th: (1.0 - tuck[i]) * fold(i, th))
 
 
 def _wrinkles(z, th):

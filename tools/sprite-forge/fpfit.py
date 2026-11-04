@@ -28,6 +28,7 @@ import fpstage  # noqa: E402
 # and its near end from its far one, where the outline alone reads either way.
 WEIGHTS = {'sil': 0.6, 5: 0.3, 6: 0.2, 7: 0.2, 1: 0.05, 'light': 0.25}
 STEPS = np.array([6.0, 6.0, 0.04, 3.0, 3.0, 15.0])   # base u, v (px), depth (m), far end u, v (px), roll (degrees)
+PLACES = {'base': (0, 1), 'roll': (5,)}   # what of its place a key may hold: its root's screen point, its turn
 JOINT_PULL = 0.01   # a joint past its bounds (fpmodel.joints) costs the fit this much a degree
 # A frame's priors (Frame.priors): its neighbours in the swing, so a swing moves as one motion and no frame turns off
 # on its own where its outline reads two ways, and its key (<spec>-keys.json), typed by hand where even that is not
@@ -326,11 +327,10 @@ def fit_frame(wpn, fr, iters, restarts, rng, init=None, seed_pose=None, near=(),
     import cma
     steps = steps_for(wpn, fr.part)
     n, js = len(steps), joints_of(wpn, fr.part)
-    for i, j in enumerate(js):   # a key's held joints stay where it holds them, and its turn if it holds that
-        if j[0] in held:
-            steps[6 + i] = 0.0
-    if 'roll' in held:
-        steps[5] = 0.0
+    # a key's held joints stay where it holds them, and so does what of its place it holds (PLACES)
+    place = [d for name, dims in PLACES.items() if name in held for d in dims]
+    dims = [6 + i for i, j in enumerate(js) if j[0] in held] + place
+    steps[dims] = 0.0
     starts = [(vector_of(init, js), 0.5)] if init else []
     if init and 'roll' not in held:   # the same place turned about its axis: a fist's sides look alike in outline
         starts += [(vector_of(dict(init, roll=init.get('roll', 0.0) + a), js), 0.5) for a in (90.0, 180.0, 270.0)]
@@ -340,7 +340,6 @@ def fit_frame(wpn, fr, iters, restarts, rng, init=None, seed_pose=None, near=(),
         starts += [(vector_of(dict(seed_pose, roll=a), js), 1.0) for a in (0.0, 70.0, -70.0)]
     if held and init:   # every start holds them too
         fixed = vector_of(init, js)
-        dims = [6 + i for i, j in enumerate(js) if j[0] in held] + ([5] if 'roll' in held else [])
         for x0, _ in starts:
             x0[dims] = fixed[dims]
     best_x = starts[0][0]
