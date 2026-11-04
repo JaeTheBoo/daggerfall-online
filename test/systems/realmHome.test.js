@@ -913,16 +913,20 @@ test("a boot that spent the line's whole wait still lets a later reconnect wait 
 test("the page's own boot, with homes on, stands in the sign-in line, and the loading screen says so", async () => {
   try {
     const home = fakeHome();
-    const acct = linedAccount({ queued: 1, wait: 0 });
+    const acct = linedAccount({ queued: 2, wait: 0 });
     /** @type {string[]} */
     const lines = [];
+    // the screen as the host reads it back: whatever was said last
+    let shown = 'Opening the world';
+    const said = (/** @type {string} */ t) => { lines.push(t); shown = t; };
     const started = Date.now();
     const params = new URLSearchParams(`${CHAR_HOME_PARAM}=1&server=${RELAY}`);
-    const boot = await openRealmBoot({ io: ioOf(acct), id: ID }, { params, WS: home.WS, line: (t) => lines.push(t), lineNow: () => 'Opening the world' });
+    const boot = await openRealmBoot({ io: ioOf(acct), id: ID }, { params, WS: home.WS, line: said, lineNow: () => shown });
     assert.equal(boot.ok, true, JSON.stringify(boot));
-    assert.equal(mintsOf(acct).length, 2);
-    assert.ok(Date.now() - started >= 1000, "it waited the line's least wait before asking again");
-    assert.deepEqual(lines, [homeLineText(4), 'Opening the world'], 'its place in line, then the boot gets its own line back');
+    assert.equal(mintsOf(acct).length, 3);
+    assert.ok(Date.now() - started >= 2000, "it waited the line's least wait before each ask again");
+    assert.deepEqual(lines, [homeLineText(4), homeLineText(4), 'Opening the world'], 'each place in line, then the boot gets its own line back');
+    assert.equal(shown, 'Opening the world');
     // a boot never told to wait leaves the screen's line alone
     lines.length = 0;
     const plain = await openRealmBoot({ io: ioOf(fakeAccount()), id: ID }, { params, WS: fakeHome().WS, line: (t) => lines.push(t), lineNow: () => 'x' });
