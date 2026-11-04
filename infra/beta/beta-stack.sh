@@ -203,7 +203,9 @@ if [ -n "$LOAD_FROM" ]; then
   OWN_ADDRESS=$(printf '@notload not {\n\t\tremote_ip %s\n\t\theader X-DFO-Load-Key {$DFO_LOAD_KEY}\n\t}\n\trequest_header @notload X-DFO-Load-Ip {remote_host}' "$LOAD_FROM")
 fi
 # The account service keys its sign-in line and address limits on CF-Connecting-IP, which only Caddy can set.
-# The 127.0.0.1:8787 site is how the relay and the game server reach the account service.
+# The 127.0.0.1:8787 site is how the relay and the game server reach the account service. It answers any host,
+# since the relay's binding names its own (https://vault for a home's commit), and a site named by its address
+# answers only that address.
 cat > /etc/caddy/Caddyfile <<EOF
 (runtime_closed) {
 	@runtime path /__* /cdn-cgi/*
@@ -225,7 +227,7 @@ beta-accounts.daggerfalljs.dev {
 	}
 }
 
-http://127.0.0.1:8787 {
+http://:8787 {
 	bind 127.0.0.1
 	reverse_proxy$ACCOUNTS {
 		lb_policy least_conn
