@@ -9,7 +9,7 @@
 import { settle2TownOf, settle2BlockName, settle2BlockOf, settle2BlockIndex, settle2BlockAt, settle2Base, sceneOf, settle2LocationType } from './settle2Towns.js';
 import { cobbledIn } from '../settlement/settlementStyles.js';
 import { shellModelId, SHELL_ROOFS } from './settle2Shell.js';
-import { PREFABS } from '../gen2/settle/settlementGen.js';
+import { PREFABS, STALL_FOOT, STALL_BACK } from '../gen2/settle/settlementGen.js';
 import { settle2Features, installSettle2Models, featureShapeOf, FEATURE_M } from './settle2Features.js';
 import { FABRIC_DONORS, fabricDonorOf, fabricDoorModelId, installFabricDoors, automapByteOf } from '../imperialFabricBuildings.js';
 import { fabricInteriorGrid, fabricInteriorPlan, fabricInteriorRecord } from '../interior/fabricInterior.js';
@@ -182,7 +182,7 @@ export function featureClosed(f, b) {
   const n = [f.dir[0], -f.dir[1]], t = [-n[1], n[0]], C = CAPITAL_CLOSED_BYTE, band = AUTO * Math.SQRT1_2, r = (c, hw, hd) => ({ c, n, t, hw, hd, byte: C });
   const off = (c, a, k) => [c[0] + a[0] * k, c[1] + a[1] * k];
   if (f.kind === 'well') return [r(f.c, 1.3, 1.3)];
-  if (f.kind === 'stall') return [r(off(f.c, n, -0.4), 1.4, 1.2)];
+  if (f.kind === 'stall') return [r(off(f.c, n, -STALL_BACK), STALL_FOOT[0] / 2, STALL_FOOT[1] / 2)];
   if (f.kind === 'yard') return [r(f.c, /** @type {any} */ (featureShapeOf(f.id)).len / 2, band)];
   if (f.kind !== 'retaining' || !b) return [];
   const hw = b.footprint[0] / 2 + PAD_MARGIN, hd = b.footprint[1] / 2 + PAD_MARGIN, g = 1.2, front = /** @type {any} */ (featureShapeOf(f.id))?.flush ? hd - PAD_MARGIN : hd;

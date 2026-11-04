@@ -932,5 +932,14 @@
     "tests": [
       "test/world/gen2/wg2_settlements.test.js"
     ]
+  },
+  {
+    "name": "WG2-stall-in-a-way",
+    "file": "src/world/gen2/settle/settlementGen.js",
+    "old": "      if (allRoads().some((way) => wayGap(way.pts, ground) < way.width / 2 + 0.2)) continue;\n      features.push({ kind: 'stall'",
+    "new": "      features.push({ kind: 'stall'",
+    "tests": [
+      "test/world/gen2/wg2_settlements.test.js"
+    ]
   }
 ]

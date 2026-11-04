@@ -32,6 +32,9 @@ export const STAIR_TREAD_LEAST_M = 0.22;
 export const SERVICE_TRIES = 8;
 /** How near water a field on barren ground must lie, metres. */
 export const FIELD_WATER_M = 160;
+/** A market stall's ground, [across, along its facing] metres, its middle STALL_BACK behind its anchor: the counter, its
+ *  posts and its awning (settle2Features.js), shut to the walkers in the streamed town (settle2Blocks.js featureClosed). */
+export const STALL_FOOT = Object.freeze([2.8, 2.4]), STALL_BACK = 0.4;
 /** How far a town's wall stands out from what it holds, and the length of each of its pieces, metres. */
 export const WALL_MARGIN = 8, WALL_PIECE = 24;
 /** The convex hull of points each grown `margin` round (eight ways out), in turn round it: cross products alone. */
@@ -472,7 +475,13 @@ export function generateBakedTown(S, spec) {
   const [px, py] = W(0, 0), approaches = [], gateways = [];
   if (!keep) {
     if (!built || (plaza.r > 0 && authored.well !== false)) features.push({ kind: 'well', district: 'plaza', at: [px, py], level: plaza.level });
-    if (built ? authored.stalls && plaza.r > 0 : type.districts.commercial) for (let k = 0; k < 48; k += 6) features.push({ kind: 'stall', district: 'plaza', at: W(RAYS[k][0] * plaza.r * 0.7, RAYS[k][1] * plaza.r * 0.7), dir: [-RAYS[k][0], -RAYS[k][1]] });
+    if (built ? authored.stalls && plaza.r > 0 : type.districts.commercial) for (let k = 0; k < 48; k += 6) {
+      // a stall on the ring, facing the well - never in a way: its ground kept clear of each as a plot's is
+      const at = [RAYS[k][0] * plaza.r * 0.7, RAYS[k][1] * plaza.r * 0.7], dir = [-RAYS[k][0], -RAYS[k][1]];
+      const ground = townRectOf([at[0] - dir[0] * STALL_BACK, at[1] - dir[1] * STALL_BACK], dir, STALL_FOOT, 0);
+      if (allRoads().some((way) => wayGap(way.pts, ground) < way.width / 2 + 0.2)) continue;
+      features.push({ kind: 'stall', district: 'plaza', at: W(...at), dir });
+    }
     if (built ? authored.walls : type.walls || (style.walls && ['town', 'port', 'riverTown'].includes(type.key))) {
       // the wall round what is built - its houses, their yards, its streets and its plaza, WALL_MARGIN out - never round empty ground;
       // open where it would stand on the water or its shore; a gate where each way in crosses it

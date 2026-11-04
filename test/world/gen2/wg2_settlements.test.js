@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { readBake, BAKE_DIR, townLedger } from '../../../tools/wg2Bake.mjs';
 import { decodeBake } from '../../../src/world/gen2/bakeCodec.js';
 import { regionSampler } from '../../../src/world/gen2/regionSampler.js';
-import { generateBakedTown, doorSillLevel, padBuriesSill, FIELD_WATER_M } from '../../../src/world/gen2/settle/settlementGen.js';
+import { generateBakedTown, doorSillLevel, padBuriesSill, FIELD_WATER_M, STALL_FOOT, STALL_BACK, townRectOf, wayGap } from '../../../src/world/gen2/settle/settlementGen.js';
 import { settlementProblems } from '../../../src/world/gen2/settle/settlementValidate.js';
 import { siteNeeds } from '../../../src/world/gen2/settle/siteSelect.js';
 import { TEST_SETTLEMENTS } from '../../../src/world/gen2/settle/testSettlements.js';
@@ -85,6 +85,19 @@ test('WG2 SETTLEMENT: a field stands on fertile ground or within FIELD_WATER_M o
     }
   }
   assert.ok(fields > 8, `${fields} fields`);
+});
+
+test('WG2 SETTLEMENT: a stall stands clear of every way by its half-width and 0.2 m, as a plot does - made again and as baked (mutant: a stall in a way)', () => {
+  let stalls = 0;
+  for (const spec of TEST_SETTLEMENTS) for (const t of [town(spec), baked(spec)]) {
+    const L = ([x, y]) => [(x - t.centre.x) * TERRAIN_SIZE, (y - t.centre.y) * TERRAIN_SIZE];
+    for (const stall of t.features.filter((one) => one.kind === 'stall')) {
+      const c = L(stall.at), ground = townRectOf([c[0] - stall.dir[0] * STALL_BACK, c[1] - stall.dir[1] * STALL_BACK], stall.dir, STALL_FOOT, 0);
+      for (const way of t.roads) assert.ok(wayGap(way.pts.map(L), ground) >= way.width / 2 + 0.2 - 1e-9, `${t.id}: a stall at ${c.map((v) => v.toFixed(1))} in a ${way.kind} way`);
+      stalls++;
+    }
+  }
+  assert.ok(stalls > 10, `${stalls} stalls`);
 });
 
 test('WG2 SITES: each type finds its own ground - the mine by the ore, the fortress on its height, the stilt village at the water\'s edge (mutants: a type\'s weights, the water town\'s reach)', () => {

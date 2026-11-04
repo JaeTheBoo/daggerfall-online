@@ -155,7 +155,9 @@ land's contour, 1.3 of its radius along its axis and 0.55 across (`SPINE_PLAN`),
 is a spine along its nearest shore, or a spine where no shore is near. No way in leaves by a ray the water stopped.
 
 A plot is refused where any way comes within its half-width and 0.2 m of the plot, measured exactly (`wayGap`: two convex
-shapes meet nearest at a corner of one), and the validator names a building a way runs through. A building stands
+shapes meet nearest at a corner of one), and the validator names a building a way runs through. A market stall stands
+on the plaza's ring at 0.7 of its radius, facing the well, an eighth of a turn from the next; none stands where a way
+comes so near its ground (`STALL_FOOT`, the walkers' shut cells in the streamed town). A building stands
 forward in its plot until its door is within 4.5 m of its street (`DOOR_STREET_M`), never past the plot's front; the
 ground it leaves behind is its yard. A service takes the best plot its own building fits; else the best of the next
 eight (`SERVICE_TRIES`) is grown to that building, its front kept on its street, and the plots behind it give way. A
