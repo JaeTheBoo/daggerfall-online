@@ -950,5 +950,23 @@
     "tests": [
       "test/world/settlement/rmbc6_organic.test.js"
     ]
+  },
+  {
+    "name": "RIBBON-half-read-along-walk",
+    "file": "src/world/settlement/settlementRibbon.js",
+    "old": "    return run ? runHalf(run) : halves[i];",
+    "new": "    return halves[i];",
+    "tests": [
+      "test/world/settlement/rmbc6_organic.test.js"
+    ]
+  },
+  {
+    "name": "RIBBON-half-uncapped",
+    "file": "src/world/settlement/settlementRibbon.js",
+    "old": "const runHalf = (/** @type {number[]} */ run) => Math.min(RIBBON.halfMost, Math.max(3.2, (run[1] - run[0]) / 2 + 0.4));",
+    "new": "const runHalf = (/** @type {number[]} */ run) => Math.max(3.2, (run[1] - run[0]) / 2 + 0.4);",
+    "tests": [
+      "test/world/settlement/rmbc6_organic.test.js"
+    ]
   }
 ]

@@ -12,6 +12,7 @@ import { validateSettlement } from '../../../src/world/settlement/settlementCont
 import { distanceToSegment as distance, inOrOn } from '../../../src/world/settlement/settlementGeometry.js';
 import { STEP_MAX } from '../../../src/world/settlement/settlementLimits.js';
 import { PAD_CLEAR } from '../../../src/world/settlement/settlementGround.js';
+import { RIBBON, traceRoad } from '../../../src/world/settlement/settlementRibbon.js';
 import { SAMPLE_M, sampleEnv } from '../../../src/world/settlement/settlementStand.js';
 import { MAX_TERRAIN_HEIGHT, STREAMING_TERRAIN_SCALE } from '../../../src/world/terrain/terrainSampler.js';
 
@@ -184,6 +185,39 @@ test('ORGANIC a grown town keeps its road\'s own grade: on a hillside across its
     }
   }
   assert.ok(beside > 100 && branched.layout.pads.length > 8, `${beside} road points beside ${branched.layout.pads.length} pads`);
+});
+
+test('ORGANIC a road read at its own width: one running along the town\'s edge before it leaves is read square to its line, so its first plots front it across the verge, not back by the run along the edge; no half past a tile, so no gate stands back from its road (mutants: the half read along the walk, the cap)', () => {
+  const s = new Float32Array(D * D).fill(80 / M), rect = { xMin: 56, xMax: 72, yMin: 56, yMax: 72 }, paths = new Uint8Array(T * T);
+  for (let y = 73; y < T; y++) paths[y * T + 66] = 1;   // north out of the town's north-east
+  for (let x = 62; x <= 66; x++) paths[73 * T + x] = 1;   // and along its north edge a tile past its rect, first
+  const g = standTownGrowth(300, 200, s, townGrowthJob({ mapTableData: { mapId: 4111, locationType: 2 }, name: 'Edgeway' }, 'IliacBay', 17), rect, { paths });
+  const frames = g.layout.cells.filter((c) => c.frame), roadEast = 66.5 * SAMPLE_M;
+  assert.ok(frames.length >= 4, `${frames.length} plots`);
+  for (const c of frames) {
+    const front = Math.min(...c.poly.map(([e]) => Math.abs(e - roadEast))) - SAMPLE_M / 2;
+    assert.ok(front <= 2 && c.frame.edge <= RIBBON.halfMost + RIBBON.verge + 1e-9, `${c.id}: its front ${front.toFixed(2)} m off its road's tiles, ${c.frame.edge} m from its line`);
+  }
+  // a run as wide as the scan, the road's halves never past a tile
+  const wide = new Uint8Array(T * T);
+  for (let y = 73; y < T; y++) for (let x = 60; x <= 68; x++) wide[y * T + x] = 1;
+  const line = traceRoad({ roadAt: growthBlocked({ paths: wide }) }, [64 * SAMPLE_M, 64 * SAMPLE_M], [8 * SAMPLE_M + 6, 8 * SAMPLE_M + 6], 0);
+  assert.ok(line.halves.length > 10 && line.halves.every((half) => half <= RIBBON.halfMost), `halves ${Math.max(...line.halves)}`);
+  // a road that widens for a few tiles: each plot beside it fronts it at its gate
+  const widens = new Uint8Array(T * T);
+  for (let y = 0; y < T; y++) widens[y * T + 60] = 1;
+  for (const y of [84, 85, 98, 99, 112, 113]) widens[y * T + 59] = widens[y * T + 61] = 1;
+  const grown = standTownGrowth(300, 200, new Float32Array(D * D).fill(80 / M), townGrowthJob({ mapTableData: { mapId: 4112, locationType: 0 }, name: 'Widening' }, 'IliacBay', 17), rect, { paths: widens });
+  const onRoad = growthBlocked({ paths: widens });
+  let read = 0;
+  for (const c of grown.layout.cells.filter((cell) => cell.frame && cell.frame.side > 0 && cell.poly.some(([, n]) => n > 73 * SAMPLE_M))) {
+    const { at, out, edge } = c.frame;
+    let gap = 0;
+    while (gap < 8 && !onRoad(at[0] + out[0] * (edge - gap), at[1] + out[1] * (edge - gap))) gap += 0.1;
+    read++;
+    assert.ok(gap <= RIBBON.verge + 0.8, `${c.id}: its gate ${gap.toFixed(1)} m off its road`);
+  }
+  assert.ok(read >= 4, `${read} plots read`);
 });
 
 test('ORGANIC a yard is one terrace: on ground falling a fifth across its road, no corner of a plot stands further off its pad than its style\'s terrace step, and the gentler plots still stand (mutant: the cut\'s limit)', () => {

@@ -15,9 +15,9 @@ import { hull } from './settlementTree.js';
  *  and its plot, the gap between two plots' pads, a house's set back from its plot's front, how far past the core's edge
  *  a road is first looked for, how far along it a side looks for open ground, how many slots a side may miss after its
  *  first plot before it ends, its plots a side for each band, how far out it is traced, the front yard its own road's
- *  tile steps reach into (2.4 m at most on the Bay's towns), past which a road under a plot bars it, and how far a
- *  house's front wall stands past its road's last tile there. */
-export const RIBBON = Object.freeze({ step: 3, scan: 16, verge: 1.5, padGap: 0.8, set: Object.freeze([1.6, 3.4]), look: 30, clear: 120, misses: 2, perBand: 2, length: 300, frontYard: 3, wallClear: 0.25 });
+ *  tile steps reach into (2.4 m at most on the Bay's towns), past which a road under a plot bars it, how far a
+ *  house's front wall stands past its road's last tile there, and the widest half a road is read at. */
+export const RIBBON = Object.freeze({ step: 3, scan: 16, verge: 1.5, padGap: 0.8, set: Object.freeze([1.6, 3.4]), look: 30, clear: 120, misses: 2, perBand: 2, length: 300, frontYard: 3, wallClear: 0.25, halfMost: 6.4 });
 
 /** The pixel's ground, metres a side: no plot within a step of its edge. */
 const PIXEL_M = 819.2;
@@ -26,9 +26,27 @@ const unit = (/** @type {number[]} */ vector) => { const length = dhypot(vector[
 const degrees = (/** @type {number} */ rad) => cm((((rad * 180) / Math.PI) % 360 + 360) % 360);
 const inPixel = (/** @type {number[]} */ point) => point[0] > RIBBON.step && point[1] > RIBBON.step && point[0] < PIXEL_M - RIBBON.step && point[1] < PIXEL_M - RIBBON.step;
 
+/** The run of road tiles across a point, square to `across`, nearest it: its two ends, metres along `across`; null
+ *  where none is within the scan. @param {(e: number, n: number) => boolean} roadAt */
+function nearestRun(roadAt, /** @type {number[]} */ at, /** @type {number[]} */ across) {
+  /** @type {number[][]} */ const runs = [];
+  let from = null;
+  for (let offset = -RIBBON.scan; offset <= RIBBON.scan + 1e-9; offset += 0.8) {
+    const point = [at[0] + across[0] * offset, at[1] + across[1] * offset], on = inPixel(point) && roadAt(point[0], point[1]);
+    if (on && from === null) from = offset;
+    if (!on && from !== null) { runs.push([from, offset - 0.8]); from = null; }
+  }
+  if (from !== null) runs.push([from, RIBBON.scan]);
+  return runs.sort((x, y) => Math.abs((x[0] + x[1]) / 2) - Math.abs((y[0] + y[1]) / 2))[0] ?? null;
+}
+/** A run's half width, metres: half its tiles and a margin, a lane's at least and a tile's at most, so a run read along a
+ *  town's edge or across a fork is never taken for the road's width. */
+const runHalf = (/** @type {number[]} */ run) => Math.min(RIBBON.halfMost, Math.max(3.2, (run[1] - run[0]) / 2 + 0.4));
+
 /**
  * A road's middle line out of a town, from its core's edge along a bearing: each step the middle of the run of the road's
- * tiles across it nearest the line so far, and that run's half width; it ends where the road does or leaves the pixel.
+ * tiles across it nearest the line so far; it ends where the road does, leaves the pixel or runs `RIBBON.length` out.
+ * Its line's jitter smoothed, each point's half width is its run's read square to the smoothed line.
  * The road as painted (`roadOutAt`) where the env has it, so a way laid on into the town pulls no line off its road.
  * @param {{ roadAt?: (e: number, n: number) => boolean, roadOutAt?: (e: number, n: number) => boolean }} env
  * @param {number[]} centre @param {number[]} half @param {number} bearing radians @returns {{ points: number[][], halves: number[] }}
@@ -39,16 +57,7 @@ export function traceRoad(env, centre, half, bearing) {
   let dir = [dsin(bearing), dcos(bearing)], at = [centre[0] + dir[0] * rectEdge(half, bearing), centre[1] + dir[1] * rectEdge(half, bearing)];
   let missed = 0;
   for (let walked = 0; walked <= RIBBON.length; walked += RIBBON.step) {
-    const across = [dir[1], -dir[0]];
-    /** @type {number[][]} */ const runs = [];
-    let from = null;
-    for (let offset = -RIBBON.scan; offset <= RIBBON.scan + 1e-9; offset += 0.8) {
-      const point = [at[0] + across[0] * offset, at[1] + across[1] * offset], on = inPixel(point) && roadAt(point[0], point[1]);
-      if (on && from === null) from = offset;
-      if (!on && from !== null) { runs.push([from, offset - 0.8]); from = null; }
-    }
-    if (from !== null) runs.push([from, RIBBON.scan]);
-    const run = runs.sort((x, y) => Math.abs((x[0] + x[1]) / 2) - Math.abs((y[0] + y[1]) / 2))[0];
+    const across = [dir[1], -dir[0]], run = nearestRun(roadAt, at, across);
     if (!run) {
       if (points.length || ++missed * RIBBON.step > RIBBON.look) { if (points.length) break; else return { points, halves }; }
       at = [at[0] + dir[0] * RIBBON.step, at[1] + dir[1] * RIBBON.step];
@@ -57,13 +66,19 @@ export function traceRoad(env, centre, half, bearing) {
     const mid = (run[0] + run[1]) / 2, middle = [at[0] + across[0] * mid, at[1] + across[1] * mid];
     if (points.length) { const last = points[points.length - 1]; dir = unit([dir[0] + unit([middle[0] - last[0], middle[1] - last[1]])[0], dir[1] + unit([middle[0] - last[0], middle[1] - last[1]])[1]]); }
     points.push(middle);
-    halves.push(Math.max(3.2, (run[1] - run[0]) / 2 + 0.4));
+    halves.push(runHalf(run));
     if (!inPixel(middle)) break;
     at = [middle[0] + dir[0] * RIBBON.step, middle[1] + dir[1] * RIBBON.step];
   }
-  // its jitter of a tile's step smoothed out, its ends kept
+  // its jitter of a tile's step smoothed out, its ends kept; each half read again square to the smoothed line, where the
+  // walk's own scan ran slant across it (round a bend, or along the town's edge where the road leaves it)
   const smooth = points.map((point, i) => (i === 0 || i === points.length - 1 ? point : [(points[i - 1][0] + 2 * point[0] + points[i + 1][0]) / 4, (points[i - 1][1] + 2 * point[1] + points[i + 1][1]) / 4]));
-  return { points: smooth, halves };
+  const widths = smooth.map((point, i) => {
+    const before = smooth[Math.max(0, i - 1)], after = smooth[Math.min(smooth.length - 1, i + 1)], tangent = unit([after[0] - before[0], after[1] - before[1]]);
+    const run = smooth.length > 1 ? nearestRun(roadAt, point, [tangent[1], -tangent[0]]) : null;
+    return run ? runHalf(run) : halves[i];
+  });
+  return { points: smooth, halves: widths };
 }
 
 /** A point along a traced line `distance` metres from its start, the line's way there and its half width. */
