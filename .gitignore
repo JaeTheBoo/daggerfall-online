@@ -123,3 +123,7 @@ Thumbs.db
 desktop.ini
 # the private server bundles (scripts/privateRelay.mjs)
 app/private/
+
+# the forge layers' index lock and temporary file while a render writes it (tools/sprite-forge/layers.py)
+src/systems/studioArt/forgeLooks.json.lock
+src/systems/studioArt/forgeLooks.json.tmp

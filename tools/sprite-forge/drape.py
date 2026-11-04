@@ -55,6 +55,7 @@ class Frame:
         body_up = _unit(chest[:3, 3] - pelvis[:3, 3])
         world_up = np.array([0.0, 0.0, 1.0])
         stand = np.clip((body_up @ world_up - 0.35) / 0.4, 0.0, 1.0)   # upright: cloth falls down the world
+        self.stand = float(stand)   # 1 standing, 0 lying: lying, cloth settles on the legs and the ground
         self.up = _unit(stand * world_up + (1 - stand) * body_up)
         back = chest[:3, :3] @ np.array([0.0, 1.0, 0.0])   # the chest's back, its rest +Y
         self.y = _unit(back - self.up * (back @ self.up))
@@ -236,17 +237,20 @@ class Skirt(Drape):
             if prev_c is not None:   # the cloth's centre wanders less than the legs under it
                 c = prev_c + (c - prev_c) * 0.6
             r = hull_radius(sl, c, th) if len(sl) >= 3 else (prev_r if prev_r is not None else np.full(cols, 0.15))
-            r = r + self.ease + self.flare * t ** 1.4
+            # lying, it settles: no flare, its folds shallow, its hem closing round the ankles
+            r = r + self.ease * (0.5 + 0.5 * F.stand) + self.flare * t ** 1.4 * F.stand
             if prev_r is not None:   # hangs down from the row above: never pulled in faster than cloth falls
-                r = np.maximum(r, prev_r * 0.97)
+                r = np.maximum(r, prev_r * (0.97 if F.stand > 0.5 else 0.9))
             for _ in range(3):   # eased round between neighbours, so a stride does not stair its folds
                 r = np.maximum(r, (r + np.roll(r, 1) + np.roll(r, -1)) / 3) if self.panels is None else r
             # its folds: soft, broad and uneven, deepening toward the hem, never sharp enough to star it
             w = (np.sin(th * self.fold_n + 0.8 * np.sin(th * 3 + t * 2)) * (0.75 + 0.25 * np.sin(th * 2.3 + 1.0))
                  + 0.3 * np.sin(th * (self.fold_n * 0.55) + 1.7))
-            fr = r * (1 + self.fold_depth * 0.7 * t ** 1.2 * (0.5 + 0.5 * w / 1.3))
+            fr = r * (1 + self.fold_depth * 0.7 * t ** 1.2 * (0.5 + 0.5 * w / 1.3) * (0.3 + 0.7 * F.stand))
             p2 = c + np.stack([np.cos(th), np.sin(th)], axis=1) * fr[:, None]
             grid[i] = top + np.outer(p2[:, 0], F.x) + np.outer(p2[:, 1], F.y) - F.up * d
+            if F.stand < 0.5:   # lying: the cloth under the legs lies on the ground, never through it
+                grid[i, :, 2] = np.maximum(grid[i, :, 2], 0.004)
             o = np.outer(np.cos(th), F.x) + np.outer(np.sin(th), F.y)
             outv[i] = o
             prev_r, prev_c = r, c
@@ -472,13 +476,17 @@ class Bell(Drape):
             near = pts[np.abs((pts - c) @ way) < 0.02]
             q = near - c
             arm_r = np.linalg.norm(q - np.outer(q @ way, way), axis=1)
-            base = (np.percentile(arm_r[arm_r < 0.12], 98) if (arm_r < 0.12).sum() > 8 else 0.05) + self.ease
-            r = base + self.flare * t ** 1.2
+            # the arm's own girth here: a bent forearm lying beside the upper arm is no part of it
+            own = arm_r[arm_r < 0.065]
+            base = min(np.percentile(own, 96) if len(own) > 8 else 0.045, 0.06) + self.ease
+            r = base + self.flare * t ** 1.2 * (0.35 + 0.65 * F.stand)   # lying, it settles on the arm
             fold = 1 + 0.12 * t * (0.5 + 0.5 * np.sin(th * 7 + 1.1))
             ring = c + (np.outer(np.cos(th), a) + np.outer(np.sin(th), b)) * (r * fold)[:, None]
             # it sags: the cloth below the arm falls away from it toward the ground
-            low = np.clip(-(np.cos(th)[:, None] * a + np.sin(th)[:, None] * b) @ F.up, 0, 1)
-            ring = ring - np.outer(low * 0.06 * t ** 1.5, F.up)
+            down = np.array([0.0, 0.0, 1.0])   # it sags toward the ground, whichever way the body lies
+            low = np.clip(-(np.cos(th)[:, None] * a + np.sin(th)[:, None] * b) @ down, 0, 1)
+            ring = ring - np.outer(low * 0.06 * t ** 1.5, down)
+            ring[:, 2] = np.maximum(ring[:, 2], 0.004)
             grid[i] = ring
             outv[i] = np.outer(np.cos(th), a) + np.outer(np.sin(th), b)
         self.set(grid, outv)
