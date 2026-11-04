@@ -119,13 +119,13 @@ function parapet(builder, set, halfW, z0, z1, y0, y1) {
   builder.quad([set, 1], [halfW - i, y0, z0], [halfW - i, y0, z1], [halfW - i, y1, z1], [halfW - i, y1, z0], [-1, 0, 0], uv);
   builder.quad([set, 1], [-halfW + i, y0, z1], [-halfW + i, y0, z0], [-halfW + i, y1, z0], [-halfW + i, y1, z1], [1, 0, 0], uv);
 }
+/** A dome's rings, each a share of its radius: a quarter circle's cosines at its four steps, written out (no module here
+ *  calls an approximated function). */
+const DOME_RINGS = Object.freeze([1, 0.9238795325112867, 0.7071067811865476, 0.3826834323650898]);
 /** A low dome over a flat roof: rings of a stepped bowl, each narrower, the last a cap. */
 function dome(builder, tex, at, radius) {
-  const rings = 4;
-  for (let i = 0; i < rings; i++) {
-    const radiusAt = radius * Math.cos((i / rings) * (Math.PI / 2)), rise = (radius * 0.8) / rings;
-    builder.cylinderY(tex, [at[0], at[1] + i * rise, at[2]], radiusAt, rise, 12, 0.5, i === rings - 1);
-  }
+  const rise = (radius * 0.8) / DOME_RINGS.length;
+  DOME_RINGS.forEach((share, i) => builder.cylinderY(tex, [at[0], at[1] + i * rise, at[2]], radius * share, rise, 12, 0.5, i === DOME_RINGS.length - 1));
 }
 /** A flat roof round an open court (a court house'shape 7 m, prefabs.json `courtyard`): the roof a ring, the court'shape walls
  *  facing in, its parapets on both rims. */

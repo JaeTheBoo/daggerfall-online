@@ -349,10 +349,26 @@ export function buildPlot(mb, p, party = 0, stairs = []) {
     for (const [a, b] of [g0, g1]) gable(mb, wallT, a, b, p.h, mid(a, b), p.ridge, outwardOf(q, q.indexOf(a)));
     return;
   }
-  for (const [[a, b], apex] of /** @type {Array<[number[][], number[]]>} */ ([[g0, R0], [g1, R1]])) {
-    const n = outwardOf(q, q.indexOf(a)), rise = p.ridge - p.h, flatRun = Math.hypot(apex[0] - (a[0] + b[0]) / 2, apex[1] - (a[1] + b[1]) / 2);
-    const slope = [n[0] * rise, flatRun, n[1] * rise], slopeLen = Math.hypot(...slope) || 1, along = Math.hypot(b[0] - a[0], b[1] - a[1]);
-    mb.tri(roofT, W(a[0], p.h, a[1]), W(b[0], p.h, b[1]), W(apex[0], p.ridge, apex[1]), WN(slope[0] / slopeLen, slope[1] / slopeLen, slope[2] / slopeLen), [0, 0], [along / PIC, 0], [along / (2 * PIC), -Math.hypot(flatRun, rise) / PIC]);
+  for (const [[a, b], apex] of /** @type {Array<[number[][], number[]]>} */ ([
+    [g0, R0],
+    [g1, R1],
+  ])) {
+    const n = outwardOf(q, q.indexOf(a)),
+      rise = p.ridge - p.h,
+      flatRun = Math.hypot(apex[0] - (a[0] + b[0]) / 2, apex[1] - (a[1] + b[1]) / 2);
+    const slope = [n[0] * rise, flatRun, n[1] * rise],
+      slopeLen = Math.hypot(...slope) || 1,
+      along = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    mb.tri(
+      roofT,
+      W(a[0], p.h, a[1]),
+      W(b[0], p.h, b[1]),
+      W(apex[0], p.ridge, apex[1]),
+      WN(slope[0] / slopeLen, slope[1] / slopeLen, slope[2] / slopeLen),
+      [0, 0],
+      [along / PIC, 0],
+      [along / (2 * PIC), -Math.hypot(flatRun, rise) / PIC],
+    );
   }
 }
 /** BLD: THE FLOORS A BALCONY STANDS ON - a floor line of the wall's storeys (counted from the eave down; the heights are
