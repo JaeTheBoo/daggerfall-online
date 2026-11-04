@@ -16,6 +16,8 @@ const UP = [0, 1, 0];
 const PROJ = perspective(Math.PI / 3, WIDE / HIGH, 0.5, 3000);
 const WU = waterSurface.waterUniforms({ seconds: 3, wind: [6, 2] });
 const f32 = Math.fround;
+/** Each test sheet's box over its own grid: the reads are walked over the geometry the test built, not the box under test. */
+const gridBox = new WeakMap();
 
 /** A recording GL: every call kept, the constants the blits name, a drawing buffer the canvas's size. */
 function stand() {
@@ -51,7 +53,14 @@ function bedSheet(r, cells, size) {
     const at = z * side + x;
     indices.push(at, at + side, at + 1, at + 1, at + side, at + side + 1);
   }
-  return { sheet: r.createWaterSheet(new Uint32Array(indices), { positions, depths: new Float32Array(side * side).fill(1) }), positions, indices };
+  const sheet = r.createWaterSheet(new Uint32Array(indices), { positions, depths: new Float32Array(side * side).fill(1) });
+  const box = [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity];
+  for (let at = 0; at < positions.length; at += 3) for (let axis = 0; axis < 3; axis++) {
+    box[axis] = Math.min(box[axis], positions[at + axis]);
+    box[axis + 3] = Math.max(box[axis + 3], positions[at + axis]);
+  }
+  gridBox.set(sheet, box);
+  return { sheet, positions, indices };
 }
 
 /** P * V and the vertex, in the shader's single precision: `uProj * uView * world`. */
@@ -68,12 +77,12 @@ const apply32 = (m, x, y, z) => [0, 1, 2, 3].map((row) => f32(f32(f32(f32(m[row]
 
 /**
  * Every texel the water shader can read for a sheet's fragments, each handed to `visit`: points across the sheet's
- * box, lifted, heaved by the swell either way and projected as the vertex shader does; at each one's pixel the depth
+ * grid, lifted, heaved by the swell either way and projected as the vertex shader does; at each one's pixel the depth
  * at its own texel, and the look pushed to its farthest every way - the depth there, the colour's four texels there
  * and at the straight look.
  */
 function readsOf(r, row, visit) {
-  const [sheet, model] = row, box = sheet.box, view = r._view, eye = r._camPos;
+  const [sheet, model] = row, box = gridBox.get(sheet), view = r._view, eye = r._camPos;
   const pv = viewProj32(r._proj, view), port = r._worldViewportPx ?? [0, 0, WIDE, HIGH], heave = WU.swell;
   const texel = (v, size) => Math.min(size - 1, Math.max(0, v));
   const steps = 8;
