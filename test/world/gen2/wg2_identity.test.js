@@ -37,7 +37,7 @@ test('WG2 IDENTITY: a town\'s ordinal is a whole number from 1 the lane\'s upper
   assert.equal(settle2BlockOf(settle2BlockName(0, 3, 4)), null);
   assert.deepEqual(opProblems({ kind: 'settlement', spec: { id: 'set-zero', ordinal: 0 } }), ['ordinal']);
   const tava = bakedTown('hammerfell-test', TAVA.id), S = regionSampler(decodeBake(bytesOf('hammerfell-test')), { bare: true });
-  assert.ok(settlementProblems(S, { ...tava, ordinal: 0 }, { minted: true }).some((p) => /^ordinal 0: /.test(p)), 'the validator names it, so the bake refuses it');
+  assert.ok(settlementProblems(S, { ...tava, ordinal: 0 }, { minted: true }).some((p) => /^ordinal 0$/.test(p)), 'the validator names it, so the bake refuses it');
   assert.ok(!settlementProblems(S, tava, { minted: true }).some((p) => /^ordinal/.test(p)));
   for (const n of [0, 1, 5, SETTLEMENT_ORDINAL_MAX]) {
     const id = settlementMapId(n);

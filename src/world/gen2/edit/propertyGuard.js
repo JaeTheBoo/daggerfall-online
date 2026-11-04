@@ -46,16 +46,19 @@ export function propertyConflicts(from, to, records, o = {}) {
     if (!PROTECTED_KINDS.includes(rec.kind)) { out.push({ record: rec, why: `unknown record kind ${rec.kind}` }); continue; }
     const id = protectedBuilding(rec), who = `${rec.kind} of ${rec.owner}`;
     if (id && retired.has(id)) out.push({ record: rec, why: `${who} is in ${id}, which the change retires` });
-    for (const edit of added) if (edit.kind === 'building' && id && edit.id === id) out.push({ record: rec, op: edit, why: `${who}: ${id} is ${edit.remove ? 'removed' : 'moved'}` });
-    for (const edit of takenAway) if (edit.kind === 'building' && id && edit.id === id && !edit.remove) out.push({ record: rec, op: edit, why: `${who}: ${id} is moved back` });
+    // its building removed or moved, or a move taken away (the building returned)
+    const names = (/** @type {Op} */ edit) => edit.kind === 'building' && !!id && edit.id === id;
+    const moves = [...added.filter(names).map((edit) => [edit, edit.remove ? 'removed' : 'moved']), ...takenAway.filter((edit) => names(edit) && !edit.remove).map((edit) => [edit, 'returned'])];
+    for (const [edit, act] of moves) out.push({ record: rec, op: edit, why: `${who}: ${id} is ${act}` });
     const at = rec.at;
     if (!at) continue;
     // the ground over its point: a building's records are judged by their building, so a town drawn again round it is not
     const over = (/** @type {Op} */ edit) => movesGround(edit, !!id) && reaches(edit, at);
     const was = before.filter(over), now = after.filter(over), laid = without(now, was), gone = without(was, now);
-    for (const edit of laid) out.push({ record: rec, op: edit, why: `${who} stands under a ${edit.kind}` });
-    for (const edit of gone) out.push({ record: rec, op: edit, why: `${who} stands where a ${edit.kind} is taken away` });
-    if (!laid.length && !gone.length && was.some((edit, i) => canonicalJson(edit) !== canonicalJson(now[i]))) out.push({ record: rec, why: `${who} stands under edits laid in another order` });
+    const ground = [...laid.map((edit) => [edit, 'laid']), ...gone.map((edit) => [edit, 'removed'])];
+    const moved = laid.length || gone.length ? -1 : was.findIndex((edit, i) => canonicalJson(edit) !== canonicalJson(now[i]));
+    if (moved >= 0) ground.push([was[moved], 'reordered']);   // the same edits, laid in another order
+    for (const [edit, act] of ground) out.push({ record: rec, op: edit, why: `${who} stands where a ${edit.kind} is ${act}` });
   }
   return out;
 }

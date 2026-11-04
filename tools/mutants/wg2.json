@@ -837,8 +837,8 @@
   {
     "name": "WG2-guard-unchecked-passes",
     "file": "src/world/gen2/edit/revisions.js",
-    "old": "(Array.isArray(conflicts) ? conflicts.map((conflict) => `protected: ${conflict.why}`) : ['protected: the change was not checked against the protected property'])",
-    "new": "(conflicts ?? []).map((conflict) => `protected: ${conflict.why}`)",
+    "old": "  if (!Array.isArray(conflicts)) throw new Error('wg2: a change published unchecked against the protected property');\n",
+    "new": "",
     "tests": [
       "test/world/gen2/wg2_editor.test.js"
     ]
@@ -882,8 +882,8 @@
   {
     "name": "WG2-guard-order",
     "file": "src/world/gen2/edit/propertyGuard.js",
-    "old": "    if (!laid.length && !gone.length && was.some((edit, i) => canonicalJson(edit) !== canonicalJson(now[i]))) out.push({ record: rec, why: `${who} stands under edits laid in another order` });\n",
-    "new": "",
+    "old": "    if (moved >= 0) ground.push([was[moved], 'reordered']);",
+    "new": "    if (false) ground.push([was[moved], 'reordered']);",
     "tests": [
       "test/world/gen2/wg2_editor.test.js"
     ]

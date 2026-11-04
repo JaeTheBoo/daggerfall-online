@@ -50,9 +50,12 @@ export function advanceRevision(h, n, step) {
   return { history: { revisions } };
 }
 
-/** The gate's words on a change's protected-property conflicts: one each, or one for a change never checked.
- *  @param {any[] | undefined} conflicts */
-const guarded = (conflicts) => (Array.isArray(conflicts) ? conflicts.map((conflict) => `protected: ${conflict.why}`) : ['protected: the change was not checked against the protected property']);
+/** The gate's words on a change's protected-property conflicts, one each. A change never checked is the caller's fault,
+ *  not a conflict a designer resolves: it throws. @param {any[] | undefined} conflicts */
+function guarded(conflicts) {
+  if (!Array.isArray(conflicts)) throw new Error('wg2: a change published unchecked against the protected property');
+  return conflicts.map((conflict) => `protected: ${conflict.why}`);
+}
 
 /** The live published revision, or null. @param {{ revisions: any[] }} h */
 export const published = (h) => h.revisions.find((r) => r.state === 'published') ?? null;
