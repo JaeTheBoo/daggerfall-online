@@ -158,7 +158,9 @@ export function regionSampler(bake, o = {}) {
      *  banks or a lake's four cells, else NaN: a lake's by its ground's height under the level over the slope. */
     shoreDistance(x, y) {
       // the water about it is a channel's, a pool's and a lake's together (waterAt): its shore the nearest of their
-      // edges, so a river's bank never calls the lake it runs into dry
+      // edges, so a river's bank never calls the lake it runs into dry. `api` here is the point's own ground and slope,
+      // each read of the sampler once however many of its waters ask (pointReads)
+      const api = pointReads(x, y);
       let best = NaN;
       const take = (/** @type {number} */ edge) => { if (!(edge >= best)) best = edge; };
       const course = channel(x, y);
@@ -211,6 +213,13 @@ export function regionSampler(bake, o = {}) {
       const [gx, gy] = api.gradientAt(x, y);
       return Math.sqrt(gx * gx + gy * gy);
     },
+  };
+  /** One point's ground and slope, each read of the sampler once however often it is asked; the point is the reads' own.
+   *  @param {number} x @param {number} y */
+  const pointReads = (x, y) => {
+    /** @type {number | undefined} */
+    let ground, slope;
+    return { heightAt: (/** @type {number} */ _x, /** @type {number} */ _y) => (ground ??= api.heightAt(x, y)), slopeAt: (/** @type {number} */ _x, /** @type {number} */ _y) => (slope ??= api.slopeAt(x, y)) };
   };
   return api;
 }

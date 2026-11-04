@@ -9,7 +9,7 @@ import { readFileSync } from 'node:fs';
 import { readBake, BAKE_DIR } from '../../../tools/wg2Bake.mjs';
 import { gen2Install, gen2Byte, gen2Climate, gen2Units, gen2Stamp, gen2Regions, paintGen2Waters, gen2Shipped, gen2Beneath, BYTE_METRES, byteNearest } from '../../../src/world/gen2/gen2Ground.js';
 import { decodeBake } from '../../../src/world/gen2/bakeCodec.js';
-import { kernelUnits, REGION_BLEND_PX } from '../../../src/world/gen2/regionSampler.js';
+import { kernelUnits, REGION_BLEND_PX, regionSampler } from '../../../src/world/gen2/regionSampler.js';
 import { worldManifest } from '../../../src/world/gen2/manifest.js';
 import { tamrielHeightByte, tamrielClimateAt, dropGroundCache } from '../../../src/world/tamriel/tamrielGround.js';
 import { setTamrielFit } from '../../../src/world/tamriel/tamrielFrame.js';
@@ -133,6 +133,32 @@ test('WG2 SEAM: the region\'s lakes are water to the marching squares, a locatio
   gen2Install([], fit);
   const none = new Uint8Array(D * D).fill(1);
   assert.equal(paintGen2Waters(none, px[0], px[1], null, D, null, 0), 0);
+});
+
+test('WG2 SEAM: a shore\'s distance reads its point\'s ground and slope once, however many of its waters ask - and answers what it answered (mutant: the point\'s reads not kept)', () => {
+  const r = regionSampler(decoded), lake = decoded.fields.lake;
+  let px = null;
+  for (let k = 0; k < lake.data.length && !px; k++) {
+    const x = R.x + Math.floor((k % lake.w) / decoded.header.res), y = R.y + Math.floor(((k / lake.w) | 0) / decoded.header.res);
+    if (lake.data[k] && r.weight(x, y) >= 1 && r.weight(x + 1, y + 1) >= 1) px = [x, y];
+  }
+  assert.ok(px, 'a lake\'s pixel');
+  const plain = regionSampler(decoded), was = [];
+  for (let a = 0; a <= 128; a += 4) for (let b = 0; b <= 128; b += 4) was.push(plain.shoreDistance(px[0] + a / 128, px[1] + 1 - b / 128));
+  let heights = 0, slopes = 0, most = 0, lakes = 0;
+  const H = r.heightAt, SL = r.slopeAt;
+  r.heightAt = (x, y) => { heights++; return H(x, y); };
+  r.slopeAt = (x, y) => { slopes++; return SL(x, y); };
+  const now = [];
+  for (let a = 0; a <= 128; a += 4) for (let b = 0; b <= 128; b += 4) {
+    const h0 = heights, s0 = slopes;
+    now.push(r.shoreDistance(px[0] + a / 128, px[1] + 1 - b / 128));
+    most = Math.max(most, heights - h0, slopes - s0);
+    if (heights > h0) lakes++;
+  }
+  assert.ok(lakes > 100, `${lakes} points a lake's cell reaches`);
+  assert.equal(most, 1, 'one read of each a point');
+  assert.deepEqual(now, was);
 });
 
 test('WG2 SEAM: a bake is fetched under the app\'s root, never under the page\'s /play/ (an SPA fallback answers that with a page, not a bake) (mutants: the root)', async () => {

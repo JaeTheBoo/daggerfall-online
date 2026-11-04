@@ -959,5 +959,14 @@
     "tests": [
       "test/world/gen2/wg2_editor.test.js"
     ]
+  },
+  {
+    "name": "WG2SHORE-point-reads-unkept",
+    "file": "src/world/gen2/regionSampler.js",
+    "old": "(ground ??= api.heightAt(x, y))",
+    "new": "api.heightAt(x, y)",
+    "tests": [
+      "test/world/gen2/wg2_seam.test.js"
+    ]
   }
 ]
