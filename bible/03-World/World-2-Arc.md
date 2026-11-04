@@ -110,6 +110,10 @@ settlements without RMB and the editor are ours.
 - Crops standing on the towns' fields.
 - A wall round a bent town: the convex hull leaves an empty corner inside it.
 - Publishing a region (the owner's call).
+- A province's memory. One lean tile installed holds 1.91 MB on each thread that installs it (0.52 MB of bytes kept,
+  0.65 MB of planes, 0.74 MB of the sampler's grain and dune fields). The 628 tiles of all nine provinces would hold
+  1.2 GB a thread, 4.8 GB across the main thread and the terrain, roads and deep-water workers. Installing only the
+  tiles about the player is not built.
 - Two tiles' rivers may not meet exactly in a province's overlap; the canon and the continent's inflow keep them close.
 - A terrace's floor may stand over its pad's middle, so its door is never under the drawn ground.
 - In a region's edge band, where the regions hold half its ground or more but not all of it, neither the region's water

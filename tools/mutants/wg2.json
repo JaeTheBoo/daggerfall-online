@@ -968,5 +968,14 @@
     "tests": [
       "test/world/gen2/wg2_seam.test.js"
     ]
+  },
+  {
+    "name": "WG2-seam-filed-first-cell",
+    "file": "src/world/gen2/gen2Ground.js",
+    "old": "cx <= Math.floor((rect.x + rect.w - 1) / FILE_PX); cx++",
+    "new": "cx <= Math.floor(rect.x / FILE_PX); cx++",
+    "tests": [
+      "test/world/gen2/wg2_tiles.test.js"
+    ]
   }
 ]

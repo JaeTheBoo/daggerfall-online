@@ -75,7 +75,9 @@ and 0.59 MB gzipped each, a third of that lean.
 `landAt` takes `gen2Units`, and `terrainGen.js` paints `paintGen2Waters` by `gen2WaterAt`, the water a settlement keeps
 off as well (`settlement/settlementStand.js` `pixelWaters`). The bakes ride the `tamriel` message to the terrain, roads
 and deep-water workers. A bake made on another fit is refused. With none installed every hook answers nothing: undefined,
-`gen2WaterAt` false and `gen2Share` 0. The kept roads past the Bay are keyed by `gen2Stamp`.
+`gen2WaterAt` false and `gen2Share` 0. The kept roads past the Bay are keyed by `gen2Stamp`. The installed regions are
+filed by the 32-pixel cells their rectangles reach, so a hook asked at a point walks only the regions filed there, in
+the order they were installed: the same sums as a walk over them all.
 
 A region eases into the world's ground over `REGION_BLEND_PX` (8) inside its edge, once. A pixel's byte is that ease at
 its node, the share there laid over the world's own byte in the far views' metres (`gen2Ground.js` `BYTE_METRES`, held to

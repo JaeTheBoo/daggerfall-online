@@ -64,6 +64,16 @@ let _regions = [];
 /** @type {Uint8Array[]} */
 let _bytes = [];
 let _stamp = '';
+/** The side of the cells the installed regions are filed by, world pixels. */
+const FILE_PX = 32;
+/** The installed regions' indices, filed under every cell their rectangle reaches, each cell's in the order installed -
+ *  so a hook walks only the regions near its point, and sums their shares in the same order as over them all. */
+let _filed = new Map();
+/** @type {readonly number[]} */
+const NONE = Object.freeze([]);
+const fileKey = (/** @type {number} */ cx, /** @type {number} */ cy) => (cx + 4096) * 8192 + (cy + 4096);
+/** The installed regions whose rectangle may hold a world point. @param {number} x @param {number} y */
+const near = (x, y) => _filed.get(fileKey(Math.floor(x / FILE_PX), Math.floor(y / FILE_PX))) ?? NONE;
 
 /**
  * Install the published bakes on this thread. A bake made against another fit than the live one is refused (its
@@ -90,6 +100,13 @@ export function gen2Install(bakes, fit) {
     } catch (e) { console.warn('[wg2] a bake failed to read:', /** @type {Error} */ (e)?.message ?? e); }
   }
   _stamp = _regions.map((r) => `${r.id}:${r.print}`).join('+');
+  _filed = new Map();
+  _regions.forEach(({ rect }, i) => {
+    for (let cy = Math.floor(rect.y / FILE_PX); cy <= Math.floor((rect.y + rect.h - 1) / FILE_PX); cy++) for (let cx = Math.floor(rect.x / FILE_PX); cx <= Math.floor((rect.x + rect.w - 1) / FILE_PX); cx++) {
+      const k = fileKey(cx, cy), list = _filed.get(k);
+      if (list) list.push(i); else _filed.set(k, [i]);
+    }
+  });
   return _regions;
 }
 const overlaps = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
@@ -120,7 +137,7 @@ export const gen2Stamp = () => _stamp;
 /** The region whose rectangle holds a world point and whose share there is the greatest, or null. @param {number} x @param {number} y */
 export function gen2At(x, y) {
   let best = null, bw = 0;
-  for (let i = 0; i < _regions.length; i++) { const r = _regions[i]; if (!r.owns(x, y)) continue; const w = r.weight(x, y); if (!best || w > bw) { best = r; bw = w; } }
+  for (const i of near(x, y)) { const r = _regions[i]; if (!r.owns(x, y)) continue; const w = r.weight(x, y); if (!best || w > bw) { best = r; bw = w; } }
   return best;
 }
 /** Does any region reach a world pixel (its square)? @param {number} px @param {number} py */
@@ -134,7 +151,7 @@ export function gen2Reaches(x, y, w, h) {
  *  band, tiles of one tiling crossfaded where they overlap (their shares sum to 1 there). undefined where none reaches. */
 function blended(x, y, law, of) {
   let sum = 0, share = 0;
-  for (let i = 0; i < _regions.length; i++) {
+  for (const i of near(x, y)) {
     const r = _regions[i];
     if (!r.owns(x, y)) continue;
     const w = r.weight(x, y);
@@ -154,7 +171,7 @@ export function gen2Byte(px, py, law) {
   return metres === undefined ? undefined : byteNearest(metres);
 }
 /** The regions' summed share of the ground at a world point. @param {number} x @param {number} y */
-const shareAt = (x, y) => { let s = 0; for (const r of _regions) if (r.owns(x, y)) s += r.weight(x, y); return s; };
+const shareAt = (x, y) => { let s = 0; for (const i of near(x, y)) if (_regions[i].owns(x, y)) s += _regions[i].weight(x, y); return s; };
 /** The regions' summed share of the ground at a world point, 0 with none installed: how much of it is theirs. @param {number} x @param {number} y */
 export const gen2Share = (x, y) => (_regions.length ? shareAt(x, y) : 0);
 /** A pixel's climate where the regions hold at least half of it (the greatest share's); undefined else. @param {number} px @param {number} py */

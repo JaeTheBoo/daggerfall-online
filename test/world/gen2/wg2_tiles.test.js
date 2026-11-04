@@ -8,7 +8,8 @@ import { canonReady, canonTheatre, worldToPicture, pictureToWorld } from '../../
 import { provinceTiles } from '../../../src/world/gen2/tiling.js';
 import { bakeRegion, BAKE_GENERATOR } from '../../../src/world/gen2/regionBake.js';
 import { encodeBake } from '../../../src/world/gen2/bakeCodec.js';
-import { gen2Install, gen2Units, gen2Regions } from '../../../src/world/gen2/gen2Ground.js';
+import { kernelUnits } from '../../../src/world/gen2/regionSampler.js';
+import { gen2Install, gen2Units, gen2Regions, gen2Share } from '../../../src/world/gen2/gen2Ground.js';
 import { worldManifest, manifestProblems } from '../../../src/world/gen2/manifest.js';
 import { PROVINCE_OF_ID } from '../../../src/world/tamriel/tamrielLand.js';
 
@@ -38,7 +39,7 @@ test('WG2 TILES: every province of the nine is cut on the one lattice into tiles
   }
 });
 
-test('WG2 TILES: two neighbouring tiles baked apart crossfade across their overlap - their shares sum to one and the ground runs on without a step; a lone region over a tile is refused (mutants: the partition, the tiles\' overlap allowed)', () => {
+test('WG2 TILES: two neighbouring tiles baked apart crossfade across their overlap - their shares sum to one and the ground runs on without a step; a lone region over a tile is refused (mutants: the partition, the tiles\' overlap allowed, a region filed under its first cell alone)', () => {
   const mk = (i) => ({ id: `law-tile-${i}`, rect: { x: 1060 + i * 24 - 4, y: 400 - 4, w: 32, h: 32 }, res: 1, seed: m.worldSeed, fit, springs: [], erosion: { steps: 10 }, tiling: 'law', blend: 4, core: { x: 1060 + i * 24, y: 400, w: 24, h: 24 } });
   const a = encodeBake(bakeRegion(mk(0))), b = encodeBake(bakeRegion(mk(1)));
   assert.equal(gen2Install([a, b], fit).length, 2, 'tiles of one tiling stand together');
@@ -46,6 +47,13 @@ test('WG2 TILES: two neighbouring tiles baked apart crossfade across their overl
   for (const s of [-3.5, -1.2, 0, 0.7, 2.9]) {
     const x = 1084 + s, y = 412;
     assert.ok(Math.abs(ra.weight(x, y) + rb.weight(x, y) - 1) < 1e-12, `the shares at ${s} sum to one`);
+  }
+  // each hook answers as a walk over every region does, in the order they were installed, to the bit
+  for (let x = 1052; x < 1116; x += 0.37) for (const y of [393.2, 401.5, 427.9]) {
+    const owners = gen2Regions().filter((r) => r.owns(x, y)), share = owners.reduce((sum, r) => sum + r.weight(x, y), 0);
+    const units = owners.reduce((sum, r) => sum + r.weight(x, y) * kernelUnits(r.heightAt(x, y)), 0);
+    assert.equal(gen2Share(x, y), share, `the share at ${x}, ${y}`);
+    assert.equal(gen2Units(x, y, 7), share <= 0 ? undefined : share >= 1 ? units / share : 7 * (1 - share) + units, `the ground at ${x}, ${y}`);
   }
   // across the seam the ground's steps are no larger than within either tile
   let seam = 0, inner = 0;
