@@ -105,16 +105,11 @@ export function standSettlement(p, blocksFile, slot = -1, lines = roadEdgesOn())
   const floorOf = new Map(plan.pads.map((d) => [d.id, L.datum + d.y]));
   // its yards, the terrain's own ground over each dry pad, its paving left off them; a pad on its pixel's water stays
   // paved whole (a quay's)
-  const wet = p.tilemap ? tileWaters(p.tilemap) : null;
-  const dry = (/** @type {any} */ pad) => !wet || !padSpots(pad.poly).some(([e, n]) => wet(e, n));
+  const dry = dryOn(p.tilemap);
   // where the ground draws its roads by their lines, its streets on its dry cut pads are stamped into them -
   // drawn on its yards by the terrain with their own soft edge - and its ground model lays no street quad
   const lined = !!lines && !!p.roadLine;
-  if (lined) {
-    const padOf = new Map(plan.pads.map((pad) => [pad.id, pad])), shift = (/** @type {readonly (readonly number[])[]} */ ring) => ring.map(([e, n]) => [e + plan.origin.east, n + plan.origin.north]);
-    const onDryCut = (street) => { const pad = padOf.get(street.pad); return pad && !pad.legacy && pad.base !== 'raised' && dry(pad); };
-    stampStreets(/** @type {Uint32Array} */ (p.roadLine), plan.streets.filter(onDryCut).map((street) => ({ width: street.width, earth: !cobbled, path: shift(street.path), within: shift(/** @type {any} */ (padOf.get(street.pad)).poly) })));
-  }
+  if (lined) stampPlanStreets(plan, /** @type {Uint32Array} */ (p.roadLine), dry, cobbled);
   const pieces = plan.buildings.map((b, i) => {
     const piece = buildingPiece(plan, b, /** @type {number} */ (floorOf.get(b.pad)) + (b.lift ?? 0), style);
     const record = buildingRecord(town, b, piece.area);
@@ -125,9 +120,22 @@ export function standSettlement(p, blocksFile, slot = -1, lines = roadEdgesOn())
   if (pieces.length >= SETTLEMENT_MODEL_RUN - 1) return null;   // its features keep the run's last id
   return {
     yard: yardMesh(plan, L.datum, dry),
-    row, name, plan, town, datum: L.datum, groundId: groundModelId(run), ground: groundModel(plan, L.datum, new Map(L.cells.map((c) => [c.id, c])), style, dry, !lined, cobbled), lined,
+    row, name, plan, town, datum: L.datum, groundId: groundModelId(run), ground: groundModel(plan, L.datum, new Map(L.cells.map((c) => [c.id, c])), style, dry, !lined, cobbled), lined, cobbled, roadLine: p.roadLine ?? null,
     featuresId: featuresModelId(run), features: featuresModel(plan, L.datum, style), solids: featureSolids(plan), pieces, climateBase: townLookBase(style) ?? 300,
   };
+}
+
+/** Whether a pad stands dry on its pixel's tiles (none read, every pad). @param {Uint8Array|undefined} tilemap */
+function dryOn(tilemap) {
+  const wet = tilemap ? tileWaters(tilemap) : null;
+  return (/** @type {any} */ pad) => !wet || !padSpots(pad.poly).some(([e, n]) => wet(e, n));
+}
+/** A plan's streets on its dry cut pads stamped into its pixel's road lines, each in its own pad.
+ *  @param {any} plan @param {Uint32Array} roadLine @param {(pad: any) => boolean} dry @param {boolean} cobbled */
+function stampPlanStreets(plan, roadLine, dry, cobbled) {
+  const padOf = new Map(plan.pads.map((/** @type {any} */ pad) => [pad.id, pad])), shift = (/** @type {readonly (readonly number[])[]} */ ring) => ring.map(([e, n]) => [e + plan.origin.east, n + plan.origin.north]);
+  const onDryCut = (/** @type {any} */ street) => { const pad = padOf.get(street.pad); return pad && !pad.legacy && pad.base !== 'raised' && dry(pad); };
+  stampStreets(roadLine, plan.streets.filter(onDryCut).map((/** @type {any} */ street) => ({ width: street.width, earth: !cobbled, path: shift(street.path), within: shift(padOf.get(street.pad).poly) })));
 }
 
 /**
@@ -192,6 +200,11 @@ export function createSettlementHost({ renderer = null, pipeline = null, collide
       return true;
     }
     town.src = entry.settlement;
+    // the new entry draws its roads by its own lines: its streets stamped in, its texture written again on the next draw
+    if (town.lined && entry.roadLine && entry.roadLine !== town.roadLine) {
+      stampPlanStreets(town.plan, entry.roadLine, dryOn(entry.tilemap), town.cobbled);
+      [town.roadLine, town.linesWritten] = [entry.roadLine, false];
+    }
     if (town.homeFrames === (entry.homeFrames ?? null)) return false;
     for (const k of town.homeKeys) town.homeFrames?.delete(k);
     town.homeKeys = [];

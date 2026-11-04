@@ -364,7 +364,8 @@ around it.
 asks the pipeline for the meshes through a place hold, draws them at the pixel's translation, files the ground, the
 features and the buildings in one collider bucket, and hands each door to the modes with its
 record and its rooms (a `dfBlock` of its own, never a BLOCKS.BSA record). A pixel built again in place swaps its entry
-with no frame between: the same plan files its yards on the new entry, and another plan is taken down and stood again.
+with no frame between: the same plan files its yards on the new entry and stamps its streets into the new entry's road
+lines, its texture written again on its next draw; another plan is taken down and stood again.
 Taking a settlement down lets go of its models, the model family's kept copies too (`forgetFamilyModel`), so a run's
 ids come back built from the new plan.
 

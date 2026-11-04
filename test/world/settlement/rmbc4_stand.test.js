@@ -538,6 +538,27 @@ test('RMBC4 ROAD-LINE: where the ground draws its roads by their lines, a settle
   assert.ok(slotsFree() >= free);
 });
 
+test('RMBC4 ROAD-LINE a pixel built again in place with the same plan: its streets stamped into the new entry\'s own lines, its texture written again on its next draw (mutants: the restand\'s stamp, the write left done)', () => {
+  const free = slotsFree();
+  const entry = (tex) => ({ ...P, settlement: structuredClone(P.settlement), tilemap: new Uint8Array(128 * 128).fill(2), roadLine: emptyRoadLine(), tilemapBytes: new Uint8Array(128 * 128), tilemapTex: { tex }, _pixelMatrix: new Float32Array(16) });
+  const first = entry(1), second = entry(2), writes = [];
+  const r = { drawMesh: () => {}, createTerrainDecal: () => ({}), destroyMesh: () => {}, drawTerrain: () => {}, writeTilemapTexture: (tex) => writes.push(tex) };
+  let entries = [first];
+  const host = createSettlementHost({ pipeline: { getGpuMesh: () => Promise.resolve(null) }, built: () => entries, translation: (px, py, out = [0, 0, 0]) => out, lines: () => true });
+  host.frame();
+  const stood = host.planAt(P.px, P.py), lit = (line) => line.filter((value) => value !== 0).length;
+  host.drawYards(r, first, 'set');
+  assert.ok(lit(first.roadLine) > 100, 'its streets in the first entry\'s lines');
+  entries = [second];
+  host.frame();
+  assert.equal(host.planAt(P.px, P.py), stood, 'the same plan kept standing');
+  assert.equal(lit(second.roadLine), lit(first.roadLine), 'its streets in the new entry\'s lines');
+  host.drawYards(r, second, 'set');
+  assert.deepEqual(writes, [first.tilemapTex, second.tilemapTex], 'each entry\'s texture written once');
+  host.destroyAll();
+  assert.ok(slotsFree() >= free);
+});
+
 test('RMBC4 THE PAVING AND THE LINKS NEVER STAND APART: a street\'s band reaches past a bend no further than the stretch it meets, so no end overhangs its path; a flat link stands a street\'s lift over its pads; a link between decks is planks on posts (mutants: a bend filled a half-width whatever follows; a flat link at its pads\' level; a deck link of stone)', () => {
   const pad = { id: 'p', poly: [[0, 0], [40, 0], [40, 40], [0, 40]], y: 0, base: 'cut' }, half = 1.5;
   const path = [[5, 20], [30, 20], [30.25, 20.5]], paved = groundModel({ pads: [pad], links: [], streets: [{ pad: 'p', width: 3, path }] }, 10, new Map());
