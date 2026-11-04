@@ -24,9 +24,9 @@ export const HOME_ANSWER_MS = 15_000;
  *  keeps the character 30 s for a reconnect, so the first tries fall inside that wait. */
 export const HOME_AGAIN_MS = 1_000;
 export const HOME_AGAIN_MAX_MS = 15_000;
-/** How long a boot waits in the sign-in line for all its home's tokens before it gives up, and how long each reconnect
- *  waits for its one. Well under the loading screen's ceiling (ui/loadingScreen.js BOOT_HOLD_MAX_MS), with the boot's
- *  hellos and their retries on top, so the screen never lets go of a page still in line. */
+/** How long a boot waits in the sign-in line for all its home's tokens before it gives up, and how long each later
+ *  hello waits for its one. Well under the loading screen's ceiling (ui/loadingScreen.js BOOT_HOLD_MAX_MS), with the
+ *  boot's hellos and their retries on top, so the screen never lets go of a page still in line. */
 export const HOME_LINE_WAIT_MAX_MS = 300_000;
 /** The WebSocket's own close for "try again later": the home's lease lent, the character leaving, a checkout that met
  *  another join. */
@@ -106,19 +106,23 @@ const defaultLater = (/** @type {() => void} */ fn, /** @type {number} */ ms) =>
 /**
  * A home's token through the sign-in line, which holds `/v1/auth/token` as it holds a sign-in. Told `queue`, the page
  * waits the told wait (accountClient.js lineHoldMs) and asks again, which keeps its place, until the next wait would
- * take `spent` past `maxMs`, then answers the line's word. Mints that share `spent` share one bound. Any other answer
- * comes back at once.
+ * take `spent` past `maxMs`, or `stop` says the token is wanted no more, then answers the line's word. Mints that
+ * share `spent` share one bound. `onLine` hears each place in line, and null once let in. Others come back at once.
  * @param {any} io @param {string} id @param {{ mint?: (io: any, id: string) => Promise<any>, maxMs?: number,
- *   later?: (fn: () => void, ms: number) => (() => void), spent?: { ms: number }, rand?: () => number }} [o]
+ *   later?: (fn: () => void, ms: number) => (() => void), spent?: { ms: number }, rand?: () => number,
+ *   stop?: () => boolean, onLine?: (r: any) => void }} [o]
  */
-export async function mintHomeTokenInLine(io, id, { mint = mintHomeToken, later = defaultLater, maxMs = HOME_LINE_WAIT_MAX_MS, spent = { ms: 0 }, rand = Math.random } = {}) {
-  for (;;) {
+export async function mintHomeTokenInLine(io, id, { mint = mintHomeToken, later = defaultLater, maxMs = HOME_LINE_WAIT_MAX_MS, spent = { ms: 0 }, rand = Math.random, stop = () => false, onLine } = {}) {
+  for (let inLine = false; ; inLine = true) {
     const r = await mint(io, id);
-    if (r?.error !== 'queue') return r;
+    if (r?.error !== 'queue') { if (inLine) onLine?.(null); return r; }
+    if (stop()) return r;
     const ms = lineHoldMs(r.wait, rand);
     if (spent.ms + ms > maxMs) return r;
     spent.ms += ms;
+    onLine?.(r);
     await new Promise((res) => { later(() => res(null), ms); });
+    if (stop()) return r;
   }
 }
 const frameOf = (/** @type {unknown} */ data) => {
@@ -217,20 +221,20 @@ export async function homeBootSave({ storage, id, seq, text }) {
  * THE BOOT, THROUGH THE HOME: a token, the socket's hello, and the save the home hands over, parsed as a join's boot
  * parses it (realmSaves.js openRealmBoot). Answers what that boot answers, with `home(o)` to make the session over
  * the open socket (`o`: createHomeSession's own, `onLost` among them), or `{ ok: false, error }`. Its tokens wait in
- * the sign-in line (mintHomeTokenInLine).
+ * the sign-in line (mintHomeTokenInLine), and `onLine` hears the boot's places in it.
  * @param {{ io: any, id: string, relay: string | null, WS?: any, later?: (fn: () => void, ms: number) => (() => void),
- *   mint?: (io: any, id: string) => Promise<any>, mark?: string }} at
+ *   mint?: (io: any, id: string) => Promise<any>, mark?: string, onLine?: (r: any) => void }} at
  */
-export async function openHomeBoot({ io, id, relay, WS = globalThis.WebSocket, later = defaultLater, mint, mark = newMark() }) {
+export async function openHomeBoot({ io, id, relay, WS = globalThis.WebSocket, later = defaultLater, mint, mark = newMark(), onLine }) {
   if (privateRunOn()) return { ok: false, error: 'private' };
   if (!io) return { ok: false, error: 'signed-out' };
   if (typeof id !== 'string' || !REALM_ID_SHAPE.test(id)) return { ok: false, error: 'no-realm-character' };
   if (!relay || typeof WS !== 'function') return { ok: false, error: 'offline' };
-  // The boot's tokens share one wait in the sign-in line, under the loading screen; each reconnect has its own.
+  // The boot's tokens share one wait in the sign-in line, under the loading screen; each later hello has its own.
   const inBoot = { ms: 0 };
-  const lined = (/** @type {{ ms: number } | undefined} */ spent) => mint ?? ((/** @type {any} */ i, /** @type {string} */ c) => mintHomeTokenInLine(i, c, { later, spent }));
-  const token = () => homeToken(io, id, { mint: lined(inBoot) });
-  const reconnectToken = () => homeToken(io, id, { mint: lined(undefined) });
+  const lined = (/** @type {any} */ o) => mint ?? ((/** @type {any} */ i, /** @type {string} */ c) => mintHomeTokenInLine(i, c, { later, ...o }));
+  const token = () => homeToken(io, id, { mint: lined({ spent: inBoot, onLine }) });
+  const reconnectToken = (/** @type {(() => boolean) | undefined} */ stop) => homeToken(io, id, { mint: lined({ stop }) });
   const t = await token();
   if (!t.ok) {
     if (t.error === 'no-realm-character') realmDeviceCopy.drop(io.storage, id);
@@ -275,7 +279,7 @@ export async function openHomeBoot({ io, id, relay, WS = globalThis.WebSocket, l
  * answered once the home keeps it (`ckd`). An act borrows the home's lease (`lend`, `acted`, `back`). A socket that
  * drops is said hello on again. The device keeps each save the home has not answered, as the realm session does.
  * @param {{ io: any, id: string, url: string, link: any, seq: number, mark: string, known?: { mark: string, n: number } | null,
- *   token: () => Promise<any>, onLost?: (error: string) => void, WS?: any, later?: (fn: () => void, ms: number) => (() => void), hidden?: () => boolean,
+ *   token: (stop?: () => boolean) => Promise<any>, onLost?: (error: string) => void, WS?: any, later?: (fn: () => void, ms: number) => (() => void), hidden?: () => boolean,
  *   watchHidden?: (fn: () => void) => void, pack?: (text: string) => Promise<string | null>, now?: () => number, rand?: () => number }} at
  */
 export function createHomeSession({
@@ -294,6 +298,9 @@ export function createHomeSession({
   let link = null;
   /** @type {Promise<void> | null} */
   let away = null;
+  /** Each rejoin starts a new life. A hello or a reconnect of an older one, still in line for its token, goes no
+   *  further, so the page never says hello twice and the home never closes the newer socket as replaced. */
+  let life = 0;
   let againMs = HOME_AGAIN_MS;
   let ckN = 0;
   let lendN = 0;
@@ -460,16 +467,23 @@ export function createHomeSession({
   };
 
   /** A hello on a new socket. The home's save must be this page's or the one the home held when this page last heard
-   *  it, else another page played the character since. Answers `{ ok }` or `{ ok: false, error, fatal }`. */
+   *  it, else another page played the character since. Answers `{ ok }` or `{ ok: false, error, fatal }`, or `stale`
+   *  for a hello a rejoin outlived. */
   async function hello() {
-    const t = await token();
+    const at = life;
+    const stale = { ok: false, error: 'again', stale: true };
+    const t = await token(() => !!lost || at !== life);
     if (lost) return { ok: false, error: lost, fatal: true };
+    if (at !== life) return stale;
     if (!t.ok) {
       if (FATAL.includes(t.error)) { lose(t.error); return { ok: false, error: t.error, fatal: true }; }
       return { ok: false, error: t.error };
     }
     const h = await helloHome({ url, tok: t.tok, WS, later });
-    if (lost) { if (h.ok) h.link.close(1000, 'gone'); return { ok: false, error: lost, fatal: true }; }
+    if (lost || at !== life) {
+      if (h.ok) h.link.close(1000, 'gone');
+      return lost ? { ok: false, error: lost, fatal: true } : stale;
+    }
     if (!h.ok) {
       if (FATAL.includes(h.error)) { lose(h.error); return { ok: false, error: h.error, fatal: true }; }
       return { ok: false, error: h.error };
@@ -496,15 +510,17 @@ export function createHomeSession({
   }
   function comeBack() {
     if (away || lost) return;
-    away = (async () => {
-      while (!lost && !link) {
+    const at = life;
+    const p = (async () => {
+      while (!lost && !link && at === life) {
         await new Promise((r) => { later(() => r(null), againMs * (0.5 + rand())); });
+        if (lost || link || at !== life) return;
         againMs = Math.min(HOME_AGAIN_MAX_MS, againMs * 2);
-        if (lost || link) return;
         const r = await hello();
         if (r.ok || r.fatal) return;
       }
-    })().finally(() => { away = null; });
+    })().finally(() => { if (away === p) away = null; });
+    away = p;
   }
 
   const answer = (/** @type {{ waiters: Array<(r: any) => void> }} */ job, /** @type {any} */ r) => { for (const settle of job.waiters.splice(0)) settle(r); };
@@ -796,7 +812,10 @@ export function createHomeSession({
       link = null;
       old?.close(1000, 'again');
       lost = null;
+      life++;
+      away = null;
       const r = await hello();
+      if (r.stale) return { ok: false, error: r.error };
       if (!r.ok) { lose(r.error); return { ok: false, error: lost }; }
       claimUnsent(storage, id, mark);
       return { ok: true, seq: current };

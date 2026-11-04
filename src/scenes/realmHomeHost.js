@@ -9,6 +9,7 @@ import { createRollTracker as rollTracker, rollDoorLent } from '../net/npcRollTr
 import { relayUrl } from '../net/wire.js';
 import { DEFAULT_SERVER } from '../net/online.js';
 import { getPref } from '../systems/uiPrefs.js';
+import { setLoadingLine } from '../ui/loadingScreen.js';
 
 /** The page's switch: `?charhome=1` on the boot's address. The beta's page sets it beside its relay. */
 export const CHAR_HOME_PARAM = 'charhome';
@@ -25,14 +26,23 @@ const bootParams = () => new URLSearchParams(globalThis.location?.search ?? '');
 const homeBoots = new Map();
 const homeSessions = new Map();
 
+/** The loading screen's line while the boot's token waits in the sign-in line, with its place when the line told it. */
+export const homeLineText = (/** @type {any} */ position) => (Number.isSafeInteger(position) && position > 0
+  ? `Many players are signing in. You are number ${position} in line.`
+  : 'Many players are signing in. You are in line.');
+/** The boot's own line (scenes/world.js beginLoading), said again once the line lets the token through. */
+export const HOME_BOOT_LINE = 'Opening the world';
+
 /**
  * The realm character's boot: through its home when the switch is on, else the join. Both answer the one shape
- * (realmSaves.js openRealmBoot); the home's adds `home(o)`, the session over its open socket.
- * @param {{ io: any, id: string }} at @param {{ params?: URLSearchParams, WS?: any }} [o]
+ * (realmSaves.js openRealmBoot); the home's adds `home(o)`, the session over its open socket. While its token waits
+ * in the sign-in line, the loading screen says so.
+ * @param {{ io: any, id: string }} at @param {{ params?: URLSearchParams, WS?: any, line?: (text: string) => void }} [o]
  */
-export async function openRealmBoot({ io, id }, { params = bootParams(), WS = globalThis.WebSocket } = {}) {
+export async function openRealmBoot({ io, id }, { params = bootParams(), WS = globalThis.WebSocket, line = setLoadingLine } = {}) {
   if (!charHomeOn(params)) return joinBoot({ io, id });
-  const boot = await openHomeBoot({ io, id, relay: realmRelayOf(params), WS });
+  const onLine = (/** @type {any} */ r) => line(r ? homeLineText(r.position) : HOME_BOOT_LINE);
+  const boot = await openHomeBoot({ io, id, relay: realmRelayOf(params), WS, onLine });
   if (boot.ok) homeBoots.set(/** @type {any} */ (boot).lease, boot);
   return boot;
 }

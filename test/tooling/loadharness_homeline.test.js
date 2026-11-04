@@ -37,3 +37,27 @@ test("home line: homeSessionOf's mint stands in the line before the hello", asyn
   assert.deepEqual(opened, [`wss://relay.invalid${CHAR_HOME_PREFIX}${ID}`]);
   assert.ok(Date.now() - started >= 1000, "it waited the line's least wait before asking again");
 });
+
+test("home line: a bot's token waits in line as long as the page's would", async () => {
+  // Told the line's longest wait ten times, which is the page's whole bound, then let in.
+  let asks = 0;
+  const fetch = async () => (++asks <= 10 ? json({ error: 'queue', position: 3, wait: 30_000 }, 503) : json({ token: `h.${b64url({ rc: 0, ri: ID })}.s` }));
+  /** @type {number[]} */
+  const waits = [];
+  const later = (/** @type {() => void} */ fn, /** @type {number} */ ms) => { waits.push(ms); setImmediate(fn); return () => {}; };
+  const opened = [];
+  class WS {
+    constructor(/** @type {string} */ url) {
+      opened.push(url);
+      throw new Error('no relay here');
+    }
+  }
+  try {
+    await assert.rejects(harness.homeSessionOf({ io: { fetch, base: harness.LOAD_SERVICE }, id: ID, relayUrl: 'wss://relay.invalid', WS, later }), /no home \(offline\)/);
+  } finally {
+    _resetBusyForTests();
+  }
+  assert.equal(asks, 11);
+  assert.deepEqual(waits, Array(10).fill(30_000));
+  assert.equal(opened.length, 1, 'the hello came after the line let the token through');
+});

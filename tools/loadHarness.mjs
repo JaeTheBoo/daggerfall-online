@@ -795,8 +795,8 @@ export async function guestThroughLine(fetch, { asks = LINE_ASKS_MAX, wait = (ms
 
 /** A bot's realm session over its character's home, as a page with homes on boots it: its token waits in the sign-in
  *  line, the home checks the character out of the vault, and the bot's checkpoints go to the home. */
-export async function homeSessionOf({ io, id, relayUrl, WS }) {
-  const boot = await openHomeBoot({ io, id, relay: relayUrl, WS });
+export async function homeSessionOf({ io, id, relayUrl, WS, later = undefined }) {
+  const boot = await openHomeBoot({ io, id, relay: relayUrl, WS, later });
   if (!boot.ok) throw new Error(`no home (${boot.error})`);
   return boot.home({ hidden: () => false, watchHidden: () => {} });
 }

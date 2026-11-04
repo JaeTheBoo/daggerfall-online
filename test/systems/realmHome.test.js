@@ -3,6 +3,7 @@
 // the drops and the hello again, the lent lease, the leave and the page's switch (src/scenes/realmHomeHost.js).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { framesOf, partsReader, HOME_CLOSE, HOME_PART_CHARS, HOME_LEND_MS, CHAR_HOME_PREFIX } from '../../src/net/realm/charHome.js';
 import { REALM_TEXT_MAX_BYTES } from '../../src/net/realm/realmSaveCodec.js';
 import { readUnsent, keepUnsent, packUnsent, REALM_UNSENT_GRACE_MS, REALM_HELD_FIELD } from '../../src/systems/realmSaves.js';
@@ -10,10 +11,12 @@ import {
   openHomeBoot, homeToken, homeBootSave, stampedText, stampIn, homeWord, claimsOf, newMark, mintHomeTokenInLine,
   HOME_STAMP_FIELD, HOME_ANSWER_MS, HOME_AGAIN_MS, HOME_AGAIN_MAX_MS, HOME_LINE_WAIT_MAX_MS,
 } from '../../src/systems/realmHome.js';
-import { MINT_LINE_WAIT_MAX_MS, _resetBusyForTests } from '../../src/net/accountClient.js';
+import { MINT_LINE_WAIT_MIN_MS, MINT_LINE_WAIT_MAX_MS, _resetBusyForTests } from '../../src/net/accountClient.js';
 import { BOOT_HOLD_MAX_MS } from '../../src/ui/loadingScreen.js';
 import { rollDoorLent } from '../../src/net/npcRollTracker.js';
-import { charHomeOn, openRealmBoot, createRealmSession, createRollTracker, CHAR_HOME_PARAM } from '../../src/scenes/realmHomeHost.js';
+import {
+  charHomeOn, openRealmBoot, createRealmSession, createRollTracker, homeLineText, CHAR_HOME_PARAM, HOME_BOOT_LINE,
+} from '../../src/scenes/realmHomeHost.js';
 
 const ID = `r${'a'.repeat(20)}`;
 const MARK = '0123456789abcdef';
@@ -35,7 +38,8 @@ function memStore() {
   };
 }
 
-/** A clock the test turns: `later` as the module takes it, `run(ms)` firing what falls due. */
+/** A clock the test turns: `later` as the module takes it, `run(ms)` firing what falls due. Before it stops, it lets a
+ *  fetch under way set its next timer, so a chain of waits in line runs in one turn of the clock. */
 function clock() {
   let t = 0;
   /** @type {Array<{ at: number, fn: () => void }>} */
@@ -45,11 +49,12 @@ function clock() {
     due.push(e);
     return () => { const i = due.indexOf(e); if (i >= 0) due.splice(i, 1); };
   };
+  const next = () => due.sort((a, b) => a.at - b.at)[0];
   const run = async (/** @type {number} */ ms) => {
     const end = t + ms;
     for (;;) {
-      due.sort((a, b) => a.at - b.at);
-      const e = due[0];
+      let e = next();
+      if (!e || e.at > end) { await flush(48); e = next(); }
       if (!e || e.at > end) break;
       due.shift();
       t = Math.max(t, e.at);
@@ -771,8 +776,9 @@ test('the leave waits for an act under way, and after its bye the page says noth
 });
 
 /** The account service with the sign-in line in front of its mint: the next `acct.queued` mints, or each mint `plan`
- *  names true, are told their place and to wait `acct.wait` ms, as the service answers them (503 `queue`). */
-function linedAccount({ queued = 0, wait = 2500, plan = /** @type {boolean[] | null} */ (null) } = {}) {
+ *  names true, are told their place and to wait `acct.wait` ms, as the service answers them (503 `queue`). A null
+ *  `acct.wait` tells no wait. */
+function linedAccount({ queued = 0, wait = /** @type {number | null} */ (2500), plan = /** @type {boolean[] | null} */ (null) } = {}) {
   const acct = Object.assign(fakeAccount(), { queued, wait });
   const inner = acct.fetch;
   acct.fetch = async (/** @type {string} */ url, /** @type {any} */ init) => {
@@ -781,7 +787,8 @@ function linedAccount({ queued = 0, wait = 2500, plan = /** @type {boolean[] | n
     if (!told) return inner(url, init);
     if (!plan) acct.queued--;
     acct.asked.push({ path: '/v1/auth/token', body: JSON.parse(init.body), queued: true });
-    return new Response(JSON.stringify({ error: 'queue', position: 4, wait: acct.wait }), { status: 503, headers: { 'content-type': 'application/json' } });
+    const body = { error: 'queue', position: 4, ...(acct.wait == null ? {} : { wait: acct.wait }) };
+    return new Response(JSON.stringify(body), { status: 503, headers: { 'content-type': 'application/json' } });
   };
   return acct;
 }
@@ -815,18 +822,26 @@ test("a home's token told its place in the sign-in line waits the told wait and 
 test("the line's wait is bounded: past HOME_LINE_WAIT_MAX_MS the mint answers the line's word, and any other word comes back at once", async () => {
   /** @type {number[]} */
   const waits = [];
-  const soon = (/** @type {() => void} */ fn, /** @type {number} */ ms) => { waits.push(ms); queueMicrotask(fn); return () => {}; };
+  // a turn of the event loop per wait, so a loop that never ends still lets the runner's timeout fire
+  const soon = (/** @type {() => void} */ fn, /** @type {number} */ ms) => { waits.push(ms); setImmediate(fn); return () => {}; };
+  const most = HOME_LINE_WAIT_MAX_MS / MINT_LINE_WAIT_MAX_MS + 1;
   let asks = 0;
-  const always = async () => { asks++; return { ok: false, error: 'queue', wait: MINT_LINE_WAIT_MAX_MS }; };
+  const always = async () => {
+    if (++asks > most) throw new Error('asked the line without bound');
+    return { ok: false, error: 'queue', wait: MINT_LINE_WAIT_MAX_MS };
+  };
   assert.equal((await mintHomeTokenInLine({}, ID, { mint: always, later: soon })).error, 'queue');
   const total = waits.reduce((a, b) => a + b, 0);
   assert.ok(total <= HOME_LINE_WAIT_MAX_MS && total + MINT_LINE_WAIT_MAX_MS > HOME_LINE_WAIT_MAX_MS, `waited ${total} ms of ${HOME_LINE_WAIT_MAX_MS}`);
-  assert.equal(asks, waits.length + 1, 'one ask before any wait, and one after each');
+  assert.equal(asks, most, 'one ask before any wait, and one after each');
+  assert.equal(waits.length, most - 1);
 
   // mints that share `spent` share the bound
   const spent = { ms: HOME_LINE_WAIT_MAX_MS - MINT_LINE_WAIT_MAX_MS };
   waits.length = 0;
+  asks = 0;
   assert.equal((await mintHomeTokenInLine({}, ID, { mint: always, later: soon, spent })).error, 'queue');
+  assert.equal(asks, 2);
   assert.deepEqual(waits, [MINT_LINE_WAIT_MAX_MS], 'only what is left of the bound');
   assert.equal(spent.ms, HOME_LINE_WAIT_MAX_MS);
 
@@ -895,15 +910,165 @@ test("a boot that spent the line's whole wait still lets a later reconnect wait 
   }
 });
 
-test("the page's own boot, with homes on, stands in the sign-in line", async () => {
+test("the page's own boot, with homes on, stands in the sign-in line, and the loading screen says so", async () => {
   try {
     const home = fakeHome();
     const acct = linedAccount({ queued: 1, wait: 0 });
+    /** @type {string[]} */
+    const lines = [];
     const started = Date.now();
-    const boot = await openRealmBoot({ io: ioOf(acct), id: ID }, { params: new URLSearchParams(`${CHAR_HOME_PARAM}=1&server=${RELAY}`), WS: home.WS });
+    const params = new URLSearchParams(`${CHAR_HOME_PARAM}=1&server=${RELAY}`);
+    const boot = await openRealmBoot({ io: ioOf(acct), id: ID }, { params, WS: home.WS, line: (t) => lines.push(t) });
     assert.equal(boot.ok, true, JSON.stringify(boot));
     assert.equal(mintsOf(acct).length, 2);
     assert.ok(Date.now() - started >= 1000, "it waited the line's least wait before asking again");
+    assert.deepEqual(lines, [homeLineText(4), HOME_BOOT_LINE], 'its place in line, then the boot goes on');
+  } finally {
+    _resetBusyForTests();
+  }
+});
+
+test("the loading screen's words for the line: the place when told, and the boot's own line after", async () => {
+  assert.equal(homeLineText(4), 'Many players are signing in. You are number 4 in line.');
+  for (const no of [undefined, null, 0, -1, 2.5, '4']) assert.equal(homeLineText(no), 'Many players are signing in. You are in line.');
+  const world = readFileSync(new URL('../../src/scenes/world.js', import.meta.url), 'utf8');
+  assert.ok(world.includes(`beginLoading({ delay: 0, line: '${HOME_BOOT_LINE}'`), "the line said again is the boot's own");
+  try {
+    const clk = clock();
+    const home = fakeHome();
+    const acct = linedAccount({ queued: 2, wait: 2500 });
+    /** @type {any[]} */
+    const heard = [];
+    const p = openHomeBoot({ io: ioOf(acct), id: ID, relay: RELAY, WS: home.WS, later: clk.later, mark: MARK, onLine: (r) => heard.push(r && r.position) });
+    await flush();
+    await clk.run(6000);
+    assert.equal((await p).ok, true);
+    assert.deepEqual(heard, [4, 4, null], 'each place in line, then let in');
+    // a boot never told to wait hears nothing
+    heard.length = 0;
+    const once = await openHomeBoot({ io: ioOf(fakeAccount()), id: ID, relay: RELAY, WS: fakeHome().WS, later: clk.later, mark: MARK, onLine: (r) => heard.push(r) });
+    assert.equal(once.ok, true);
+    assert.deepEqual(heard, []);
+  } finally {
+    _resetBusyForTests();
+  }
+});
+
+test("a place in line told no wait, or a wait past the line's ceiling, holds the next ask within the line's bounds", async () => {
+  /** @type {number[]} */
+  const waits = [];
+  const soon = (/** @type {() => void} */ fn, /** @type {number} */ ms) => { waits.push(ms); setImmediate(fn); return () => {}; };
+  for (const told of [undefined, 0, 120_000]) {
+    waits.length = 0;
+    let asks = 0;
+    const queue = { ok: false, error: 'queue', ...(told === undefined ? {} : { wait: told }) };
+    const r = await mintHomeTokenInLine({}, ID, { mint: async () => (++asks === 1 ? queue : { ok: true, data: {} }), later: soon });
+    assert.equal(r.ok, true);
+    assert.equal(waits.length, 1);
+    assert.ok(waits[0] >= MINT_LINE_WAIT_MIN_MS && waits[0] <= MINT_LINE_WAIT_MAX_MS, `told ${told}, held ${waits[0]}`);
+  }
+  // the service's own answer with no wait: the page still waits the line's least wait
+  try {
+    const clk = clock();
+    const home = fakeHome();
+    const acct = linedAccount({ queued: 1, wait: null });
+    const p = openHomeBoot({ io: ioOf(acct), id: ID, relay: RELAY, WS: home.WS, later: clk.later, mark: MARK });
+    await flush();
+    assert.equal(mintsOf(acct).length, 1);
+    await clk.run(MINT_LINE_WAIT_MIN_MS - 1);
+    assert.equal(mintsOf(acct).length, 1, 'never sooner than the least wait');
+    await clk.run(MINT_LINE_WAIT_MIN_MS);
+    assert.equal((await p).ok, true);
+    assert.equal(mintsOf(acct).length, 2);
+  } finally {
+    _resetBusyForTests();
+  }
+});
+
+/** A boot through the lined service, with the line open, and its session on the test's clock. */
+async function bootedInLine() {
+  const clk = clock();
+  const home = fakeHome();
+  const acct = linedAccount();
+  const boot = await openHomeBoot({ io: ioOf(acct), id: ID, relay: RELAY, WS: home.WS, later: clk.later, mark: MARK });
+  assert.equal(boot.ok, true, JSON.stringify(boot));
+  /** @type {string[]} */
+  const lost = [];
+  const s = boot.home({ onLost: (/** @type {string} */ w) => lost.push(w), hidden: () => false, watchHidden: () => {}, now: clk.now, rand: () => 0.5 });
+  return { clk, home, acct, s, lost };
+}
+
+test("each hello after a drop waits in line on its own, however long the last one waited", async () => {
+  try {
+    const { clk, home, acct, lost } = await bootedInLine();
+    acct.queued = HOME_LINE_WAIT_MAX_MS / MINT_LINE_WAIT_MAX_MS;
+    acct.wait = MINT_LINE_WAIT_MAX_MS;
+    home.last().drop(1006);
+    await clk.run(HOME_AGAIN_MS + HOME_LINE_WAIT_MAX_MS);
+    assert.equal(home.sockets.length, 2, "let in after the line's whole wait");
+    const before = mintsOf(acct).length;
+    // told a wait longer than the session's own retries, so only a wait in line asks when the line says
+    acct.queued = 1;
+    acct.wait = 20_000;
+    home.last().drop(1006);
+    await clk.run(HOME_AGAIN_MS);
+    assert.equal(mintsOf(acct).length, before + 1);
+    await clk.run(19_000);
+    assert.equal(mintsOf(acct).length, before + 1, 'no sooner than the line said');
+    assert.equal(home.sockets.length, 2);
+    await clk.run(3000);
+    assert.equal(home.sockets.length, 3);
+    assert.deepEqual(lost, []);
+  } finally {
+    _resetBusyForTests();
+  }
+});
+
+test("a rejoin while a reconnect waits in line says hello once, and the older wait stops asking", async () => {
+  try {
+    const { clk, home, acct, s, lost } = await bootedInLine();
+    acct.queued = 3;
+    acct.wait = 25_000;
+    home.last().drop(1006);
+    await clk.run(HOME_AGAIN_MS);
+    assert.equal(mintsOf(acct).length, 2, "the drop's hello is in line");
+    // the page goes into the back-forward cache and comes back while that hello still waits
+    assert.deepEqual(await s.leave({ keepalive: true }), { ok: true, data: { released: false } });
+    acct.wait = 2000;
+    const back = s.rejoin();
+    await clk.run(10_000);
+    assert.deepEqual(await back, { ok: true, seq: 3 });
+    assert.equal(mintsOf(acct).length, 5, 'the rejoin stood in line twice, then was let in');
+    assert.equal(home.sockets.length, 2);
+    // its socket drops while the older wait still sleeps: the session says hello again all the same
+    home.last().drop(1006);
+    await clk.run(HOME_AGAIN_MS);
+    assert.equal(home.sockets.length, 3);
+    // the older wait ends and goes no further: no ask of the line, no hello
+    await clk.run(60_000);
+    assert.equal(mintsOf(acct).length, 6);
+    assert.equal(home.sockets.length, 3);
+    assert.equal(home.got.filter((f) => f.t === 'hello').length, 3);
+    assert.deepEqual(lost, []);
+    assert.equal(s.lost, null);
+  } finally {
+    _resetBusyForTests();
+  }
+});
+
+test("a session that left stops asking the line for a reconnect's token", async () => {
+  try {
+    const { clk, home, acct, s, lost } = await bootedInLine();
+    acct.queued = 1;
+    acct.wait = 5000;
+    home.last().drop(1006);
+    await clk.run(HOME_AGAIN_MS);
+    assert.equal(mintsOf(acct).length, 2);
+    assert.deepEqual(await s.leave({ keepalive: true }), { ok: true, data: { released: false } });
+    await clk.run(60_000);
+    assert.equal(mintsOf(acct).length, 2, 'no token minted for a page that has gone');
+    assert.equal(home.sockets.length, 1);
+    assert.deepEqual(lost, []);
   } finally {
     _resetBusyForTests();
   }
