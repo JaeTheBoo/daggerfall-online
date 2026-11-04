@@ -270,7 +270,7 @@ test('OW-TOWN-RING: a route through a town\'s pixel walks its ring - no leg aime
   const legs = routeLegs(pixels, kinds, { ringAt });
   const ring = legs.filter((l) => l.ring);
   assert.equal(ring.length, 4, 'the ring\'s four points, west to east round the north');
-  assert.ok(ring.every((l) => l.x === 5 && l.y === 10 && l.at && l.kind === 'road'), 'each aimed at its own point in the town\'s pixel, on the road\'s kind');
+  assert.ok(ring.every((l) => l.x === 5 && l.y === 10 && l.at && l.kind === 'open'), 'each aimed at its own point in the town\'s pixel, on the open ground round it (no ring road is paved)');
   assert.ok(!legs.some((l) => l.x === 5 && !l.ring), 'no leg aimed at the town\'s middle');
   const i = legs.indexOf(ring[0]);
   assert.deepEqual([legs[i - 1].x, legs[i - 1].y], [4, 10], 'the run before it ends at the pixel before the town');

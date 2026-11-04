@@ -274,7 +274,7 @@ test('KNIGHT-HOUSE the hosts, by source: the door never prices the knight\'s own
   assert.match(m, /const price = door === 'none' \? homeOfferPrice\(bd\) : 0;/, 'and the click\'s offer');
   // the Seneschal
   const arm = m.slice(m.indexOf("if (destination === 'guildServiceReceiveHouse') {"), m.indexOf("if (destination === 'guildServiceTeleport') {"));
-  assert.match(arm, /if \(host\.homeTownsMissing\?\.\(\)\) return \{ rows: \[\{ text: accountRefusalText\('home-towns'\), center: true \}\] \};/);
+  assert.match(arm, /if \(host\.homeTownsMissing\?\.\(decision\.house\)\) return \{ rows: \[\{ text: accountRefusalText\('home-towns'\), center: true \}\] \};/);
   assert.match(arm, /if \(host\.homeLayoutsHeard\?\.\(\) === false\) \{ host\.hearHomeLayouts\?\.\(\); return \{ rows: \[\{ text: accountRefusalText\('home-layout'\), center: true \}\] \}; \}/);
   assert.ok(arm.indexOf('homeLayoutsHeard') < arm.indexOf('allocateHouseToPlayer('), 'the gates before the gift');
   // PIN MOVED (HOUSES-3): the deed given held, one of the region's three - and given back alone
