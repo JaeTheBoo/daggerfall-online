@@ -8,6 +8,7 @@ swings forward on -X; the trunk, neck or head pitches forward on +X."""
 import math
 
 import numpy as np
+from mathutils import Matrix
 
 import materials
 from beastkit import hang, rigid, tube
@@ -55,9 +56,9 @@ def rest(j):
 
 def palette():
     mats = {
-        'stone': materials.speckle('stone', (0.07, 0.07, 0.075), (0.2, 0.2, 0.21), scale=24.0, at=0.42, rough=0.75,
-                                   metal=0.0),
-        'wing': materials.speckle('wing', (0.3, 0.035, 0.01), (0.65, 0.17, 0.03), scale=12.0, at=0.45, rough=0.55,
+        'stone': materials.speckle('stone', (0.12, 0.12, 0.125), (0.17, 0.17, 0.18), scale=40.0, at=0.42,
+                                   rough=0.75, metal=0.0),   # smooth grey stone: its relief shades it
+        'wing': materials.speckle('wing', (0.42, 0.07, 0.02), (0.55, 0.12, 0.03), scale=16.0, at=0.45, rough=0.55,
                                   metal=0.0),
         'horn': materials.plain('horn', (0.6, 0.55, 0.4), rough=0.4, spec=0.5),
         'tooth': materials.plain('tooth', (0.65, 0.62, 0.55), rough=0.3, spec=0.6),
@@ -195,9 +196,24 @@ def idle(frame, n=1):
 ANIMS = {'walk': walk, 'attack': attack, 'hurt': hurt, 'idle': idle}
 
 
+def _carried(p, swing):
+    """The flail as it is carried: the handle held ahead and the chain hung down from its end, set in the world
+    however the hunched arm is turned, its chain swung `swing` degrees."""
+    def local(parent, world):
+        e = (p.world()[parent].to_3x3().inverted() @ world).to_euler('XYZ')
+        return tuple(math.degrees(a) for a in e)
+    ahead = Matrix.Rotation(math.radians(p.yaw), 3, 'Z')
+    p.rot['wrist_R'] = local('elbow_R', ahead)
+    p.rot['chain'] = local('wrist_R', ahead @ Matrix.Rotation(math.radians(swing), 3, 'X'))
+    return p
+
+
 def pose_for(anim, frame, yaw, adj=None):
     rot, planted, lift, scales = ANIMS[anim](frame)
-    return PLAN.pose(rot, planted, lift, yaw, adj, scales)
+    p = PLAN.pose(rot, planted, lift, yaw, adj, scales)
+    if anim in ('walk', 'idle'):
+        _carried(p, -15 * math.cos(2 * math.pi * frame / 4))
+    return p
 
 
 _WING_P = [p for s in 'LR' for p in [(f'wing_shoulder_{s}', 0, 8), (f'wing_shoulder_{s}', 1, 10),
