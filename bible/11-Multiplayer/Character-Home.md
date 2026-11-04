@@ -154,7 +154,9 @@ feeds the trade hold and the locked pieces.
 **The session's end.** `lost`, close 4410 and close 4409 end the session. Any other close is a drop, 1013 among
 them: the page says hello again after about a second, doubling to 15. The leave waits for an act under way, sends
 what waits, then `bye`, and nothing after it. A page back from the back-forward cache says hello again on a new
-socket, with a fresh token.
+socket, with a fresh token. If the home closes that hello 1013, the page tries again as after a drop, from about a
+second. A page that went into the cache during an act meets this: the home lets it in once the lend is back. Only
+once the home lets a hello in does the page claim the device's copy back.
 
 **The stamp.** A home's checkpoint does not move the record's sequence, so the sequence cannot say whose save the home
 holds. Each checkpoint's save carries `realmCk: "<page mark>.<count>"` as its last field. A hello again must find this

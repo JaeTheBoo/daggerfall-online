@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { framesOf, partsReader, HOME_CLOSE, HOME_PART_CHARS, HOME_LEND_MS, CHAR_HOME_PREFIX } from '../../src/net/realm/charHome.js';
 import { REALM_TEXT_MAX_BYTES } from '../../src/net/realm/realmSaveCodec.js';
-import { readUnsent, keepUnsent, packUnsent, REALM_UNSENT_GRACE_MS, REALM_HELD_FIELD } from '../../src/systems/realmSaves.js';
+import { readUnsent, keepUnsent, packUnsent, claimUnsent, ownsUnsent, REALM_UNSENT_GRACE_MS, REALM_HELD_FIELD } from '../../src/systems/realmSaves.js';
 import {
   openHomeBoot, homeToken, homeBootSave, stampedText, stampIn, homeWord, claimsOf, newMark, mintHomeTokenInLine,
   HOME_STAMP_FIELD, HOME_ANSWER_MS, HOME_AGAIN_MS, HOME_AGAIN_MAX_MS, HOME_LINE_WAIT_MAX_MS,
@@ -1303,5 +1303,129 @@ test("the page's boot says it is in line in the window's title with no words han
     if (had) Object.defineProperty(globalThis, 'document', had);
     else delete (/** @type {any} */ (globalThis)).document;
     _resetBusyForTests();
+  }
+});
+
+test("a page back from the cache that the home cannot take yet says hello again after its backoff, and the session goes on", async () => {
+  // its lease still lent, the vault away, a checkout that met another join: each closed 1013, try again later
+  for (const why of ['lent', 'maintenance', 'stale']) {
+    const { home, s, clk, lost, storage } = await booted();
+    assert.deepEqual(await s.leave({ keepalive: true }), { ok: true, data: { released: false } });
+    await flush();
+    // another tab looked at the character while this page was away, and played nothing
+    claimUnsent(storage, ID, 'other');
+    home.again = [why];
+    assert.deepEqual(await s.rejoin(), { ok: false, error: 'offline', again: true }, why);
+    assert.equal(s.lost, null, why);
+    assert.equal(home.last().closed?.code, 1013);
+    assert.equal(ownsUnsent(storage, ID, MARK), false, "the device's copy is claimed only once the home lets a hello in");
+    await clk.run(HOME_AGAIN_MS);
+    assert.equal(home.sockets.length, 3, `${why}: said hello again after its backoff`);
+    assert.deepEqual(home.last().sent.map((f) => f.t), ['hello']);
+    assert.equal(home.last().closed, null);
+    assert.equal(ownsUnsent(storage, ID, MARK), true, "the device's copy is this page's again");
+    assert.equal((await s.checkpoint(saveOf({ level: 9 }))).ok, true);
+    assert.equal(JSON.parse(home.text).level, 9);
+    assert.deepEqual(lost, [], why);
+  }
+});
+
+test("a page that went into the cache during an act says hello again until the home has the lease back, and the act ends", async () => {
+  const { home, s, clk, lost } = await booted();
+  /** @type {(v?: any) => void} */
+  let release = () => {};
+  const act = s.borrow(async (/** @type {any} */ at) => { await new Promise((r) => { release = r; }); return { ok: true, lease: at.lease }; });
+  await flush();
+  assert.equal(home.lent, 1, 'the lease is out for the act');
+  assert.deepEqual(await s.leave({ keepalive: true }), { ok: true, data: { released: false } });
+  await flush();
+  assert.deepEqual(await s.rejoin(), { ok: false, error: 'offline', again: true }, "the home lets no hello in while its lease is lent");
+  release();
+  await clk.run(HOME_AGAIN_MS + 2 * HOME_AGAIN_MS);
+  assert.equal(home.sockets.length, 4, 'each hello refused while the lease is out');
+  assert.ok(home.sockets.slice(1).every((w) => w.closed?.code === 1013));
+  assert.equal(home.got.filter((f) => f.t === 'acted').length, 0, 'the act says nothing on a socket it left');
+  // the lend runs out and the home takes the lease back
+  home.lent = null;
+  await clk.run(4 * HOME_AGAIN_MS);
+  assert.equal(home.sockets.length, 5);
+  assert.equal(home.last().closed, null);
+  assert.deepEqual(await settled(act), { ok: true, lease: 'L1' });
+  assert.equal(s.lost, null);
+  assert.deepEqual(lost, []);
+  assert.equal((await s.checkpoint(saveOf({ level: 9 }))).ok, true);
+});
+
+test("a hello again after a rejoin the home could not take yet still ends the session on another page's save", async () => {
+  const { home, s, clk, lost, storage } = await booted();
+  assert.deepEqual(await s.leave({ keepalive: true }), { ok: true, data: { released: false } });
+  await flush();
+  claimUnsent(storage, ID, 'other');
+  home.again = ['lent'];
+  assert.deepEqual(await s.rejoin(), { ok: false, error: 'offline', again: true });
+  // another page played the character before the home let this one in
+  home.text = stampedText(saveOf({ level: 5 }), OTHER, 1);
+  await clk.run(HOME_AGAIN_MS);
+  assert.deepEqual(lost, ['seq']);
+  assert.equal(s.lost, 'seq');
+  assert.equal(home.last().closed?.reason, 'moved');
+  assert.equal(ownsUnsent(storage, ID, MARK), false, "the other page's copy is not this page's to claim");
+});
+
+test("a page that goes into the cache again before its hello again says nothing, and its next rejoin is let in", async () => {
+  const { home, s, clk, lost } = await booted();
+  assert.deepEqual(await s.leave({ keepalive: true }), { ok: true, data: { released: false } });
+  await flush();
+  home.again = ['lent'];
+  assert.deepEqual(await s.rejoin(), { ok: false, error: 'offline', again: true });
+  assert.deepEqual(await s.leave({ keepalive: true }), { ok: true, data: { released: false } });
+  assert.equal(s.lost, 'left');
+  await clk.run(60_000);
+  assert.equal(home.sockets.length, 2, 'no hello while the page is away');
+  assert.deepEqual(await s.rejoin(), { ok: true, seq: 3 });
+  assert.equal(home.sockets.length, 3);
+  assert.deepEqual(lost, []);
+});
+
+test("a rejoin's hello again starts its backoff afresh, however long the drop before the leave had backed off", async () => {
+  const { home, s, clk, lost } = await booted();
+  home.again = ['lent', 'lent', 'lent', 'lent'];
+  home.last().drop(1006);
+  await clk.run(HOME_AGAIN_MS + 2 * HOME_AGAIN_MS + 4 * HOME_AGAIN_MS + 8 * HOME_AGAIN_MS);
+  assert.equal(home.sockets.length, 5, 'four hellos refused, the backoff now at its most');
+  assert.deepEqual(await s.leave({ keepalive: true }), { ok: true, data: { released: false } });
+  home.again = ['lent'];
+  assert.deepEqual(await s.rejoin(), { ok: false, error: 'offline', again: true });
+  assert.equal(home.sockets.length, 6);
+  await clk.run(HOME_AGAIN_MS);
+  assert.equal(home.sockets.length, 7, 'about a second on, as after a first drop');
+  assert.equal(home.last().closed, null);
+  assert.deepEqual(lost, []);
+  assert.equal(s.lost, null);
+});
+
+test("a rejoin the home never answers, or whose socket never opens, still ends the session", async () => {
+  {
+    const { home, s, clk, lost } = await booted();
+    assert.deepEqual(await s.leave({ keepalive: true }), { ok: true, data: { released: false } });
+    await flush();
+    home.hold.add('hello');
+    const back = s.rejoin();
+    await flush();
+    await clk.run(HOME_ANSWER_MS);
+    assert.deepEqual(await settled(back), { ok: false, error: 'offline' });
+    assert.deepEqual(lost, ['offline']);
+  }
+  {
+    const { home, s, clk, lost } = await booted();
+    assert.deepEqual(await s.leave({ keepalive: true }), { ok: true, data: { released: false } });
+    await flush();
+    home.holdOpen = true;
+    const back = s.rejoin();
+    await flush();
+    await clk.run(HOME_ANSWER_MS);
+    assert.deepEqual(await settled(back), { ok: false, error: 'offline' });
+    assert.equal(home.last().closed?.reason, 'late');
+    assert.deepEqual(lost, ['offline']);
   }
 });

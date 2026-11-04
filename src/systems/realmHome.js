@@ -303,6 +303,9 @@ export function createHomeSession({
   /** Each rejoin starts a new life. A hello or a reconnect of an older one, still in line for its token, goes no
    *  further, so the page never says hello twice and the home never closes the newer socket as replaced. */
   let life = 0;
+  /** A rejoin's page went away, and another tab may have taken the device's copy since: the first hello the home
+   *  lets in after it claims the copy back. */
+  let unclaimed = false;
   let againMs = HOME_AGAIN_MS;
   let ckN = 0;
   let lendN = 0;
@@ -489,7 +492,7 @@ export function createHomeSession({
     }
     if (!h.ok) {
       if (FATAL.includes(h.error)) { lose(h.error); return { ok: false, error: h.error, fatal: true }; }
-      return { ok: false, error: h.error };
+      return { ok: false, error: h.error, again: !!h.again };
     }
     const s = stampIn(h.text);
     const ours = !!s && s.mark === mark && s.n <= ckN;
@@ -499,6 +502,8 @@ export function createHomeSession({
       lose('seq');
       return { ok: false, error: 'seq', fatal: true };
     }
+    // the home holds this page's save, so the device's copy is this page's again
+    if (unclaimed) { unclaimed = false; claimUnsent(storage, id, mark); }
     const behind = !sameStamp(s, stamp);
     current = h.seq;
     stamp = s;
@@ -808,7 +813,8 @@ export function createHomeSession({
       return { ok: true, data: { released: !!bye } };
     },
     /** The page came back from the back-forward cache: a hello again, with a fresh token. A home that holds another
-     *  page's save since ends the session. */
+     *  page's save since ends the session. A home that cannot take the hello yet (close 1013: its lease still lent,
+     *  the vault away) is said hello again after a backoff, as after a drop, and the answer says so (`again`). */
     async rejoin() {
       if (lost !== 'left') return { ok: false, error: lost ?? 'joined' };
       const old = link;
@@ -817,10 +823,12 @@ export function createHomeSession({
       lost = null;
       life++;
       away = null;
+      againMs = HOME_AGAIN_MS;
+      unclaimed = true;
       const r = await hello();
       if (r.stale) return { ok: false, error: r.error };
+      if (r.again) { comeBack(); return { ok: false, error: r.error, again: true }; }
       if (!r.ok) { lose(r.error); return { ok: false, error: lost }; }
-      claimUnsent(storage, id, mark);
       return { ok: true, seq: current };
     },
   };
