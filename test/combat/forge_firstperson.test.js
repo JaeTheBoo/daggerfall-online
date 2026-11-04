@@ -251,20 +251,31 @@ test('FP8b: a key, typed by hand, names a fitted frame and is a pose of its kind
   }
 });
 
-test('FP9: the shape, the lamp and the grade - finite, in bounds, each grade curve rising within 0-255', () => {
+test('FP9: the shape, the lamp and the grade - finite, in bounds, each grade curve rising within 0-255; a record lit apart names a record', () => {
   for (const spec of specs) {
     const S = table(spec, 'shape');
     for (const [k, v] of Object.entries(S)) assert.ok(Number.isFinite(v), `${spec.archive} ${k}: ${v}`);
     assert.ok(S.focal > 100 && S.focal < 1000, `${spec.archive} focal ${S.focal}`);
     if (spec.weapon === 'longblade') assert.ok(S.blade_w > 0 && S.blade_w < S.blade_len, 'a blade longer than wide');
-    const L = table(spec, 'light');
-    assert.equal(L.lamp.length, 4);
-    assert.ok(L.lamp.every(Number.isFinite) && L.lamp[3] > 0 && L.world >= 0, spec.archive);
-    const grade = table(spec, 'grade');
-    assert.ok(Object.keys(grade).length > 0, spec.archive);
-    for (const [name, g] of Object.entries(grade)) {
-      const curves = g.rgb ?? [g.lum];
-      assert.ok(g.rgb ? curves.length === 3 : !!g.lum, `${spec.archive} ${name}`);
+    const { records: ownLights = {}, ...L } = table(spec, 'light');
+    for (const light of [L, ...Object.values(ownLights)]) {
+      assert.equal(light.lamp.length, 4);
+      assert.ok(light.lamp.every(Number.isFinite) && light.lamp[3] > 0 && light.world >= 0, spec.archive);
+    }
+    const { records: ownGrades = {}, ...base } = table(spec, 'grade');
+    for (const r of [...Object.keys(ownLights), ...Object.keys(ownGrades)]) {
+      assert.ok(spec.records[Number(r)] && !('mirror' in spec.records[Number(r)]), `${spec.archive}: record ${r} lit apart`);
+    }
+    assert.ok(Object.keys(base).length > 0, spec.archive);
+    for (const [name, g] of [...Object.entries(base), ...Object.values(ownGrades).flatMap((o) => Object.entries(o))]) {
+      // leather's ramp: its brightness share for share, and the reference's colour at each brightness (rising), each
+      // colour within 0-255
+      if (g.ramp) {
+        assert.equal(g.ramp[2].length, g.ramp[3].length, `${spec.archive} ${name}`);
+        for (const rgb of g.ramp[3]) assert.ok(rgb.length === 3 && rgb.every((c) => c >= 0 && c <= 255), `${spec.archive} ${name}`);
+      }
+      const curves = g.rgb ?? (g.ramp ? [g.ramp.slice(0, 2), [g.ramp[2], g.ramp[2]]] : [g.lum]);
+      assert.ok(g.rgb ? curves.length === 3 : !!(g.lum || g.ramp), `${spec.archive} ${name}`);
       for (const [src, dst] of curves) {
         assert.equal(src.length, dst.length, `${spec.archive} ${name}`);
         for (const side of [src, dst]) {

@@ -37,6 +37,7 @@ KEYS = {}    # '<record>:<frame>' -> a pose typed by hand that the fit is pulled
 # material -> its grade (fpcolour.py): {'lum': [brightness at its shares, the reference's]} for a material drawn grey,
 # {'rgb': [[a channel at its shares, the reference's], ...]} for any other
 GRADE = {}
+RECORD_GRADE = {}   # '<record>' -> a record's own grade, by material (fpcolour.py --records): over the archive's
 
 
 def load(spec_path):
@@ -51,8 +52,11 @@ def load(spec_path):
     if os.path.exists(base + '-keys.json'):
         KEYS.update(json.load(open(base + '-keys.json')))
     GRADE.clear()
+    RECORD_GRADE.clear()
     if os.path.exists(base + '-grade.json'):
-        GRADE.update(json.load(open(base + '-grade.json')))
+        table = json.load(open(base + '-grade.json'))
+        RECORD_GRADE.update(table.pop('records', {}))
+        GRADE.update(table)
     fpstage.load_light(base + '-light.json')
     return spec
 
@@ -116,9 +120,10 @@ class Eye:
         tri = fpstage.raster(*fpstage.project(P, fpmodel.SHAPE), t)
         return np.where(tri >= 0, c[np.maximum(tri, 0)], 0)
 
-    def screen(self, pose, part, raw=False, only=None):
+    def screen(self, pose, part, raw=False, only=None, record=None):
         """The whole screen with `part` at `pose`, graded (or `raw`, as rendered): (h, w, 4) uint8. With `only`, only
-        those materials are seen: the rest still shade them and cast their shadows (a garment's layer)."""
+        those materials are seen: the rest still shade them and cast their shadows (a garment's layer). A `record` is
+        drawn in its own light and grade, where it has them."""
         from mathutils import Matrix
         import stage
         for n, (hide, back) in self.hide.items():
@@ -131,8 +136,10 @@ class Eye:
             ob.data.vertices.foreach_set('co', fpmodel.posed(self.weapon, part, self.rest[part], pose).ravel())
             ob.data.update()
         ob.matrix_world = Matrix(self.matrix(pose, part).tolist())
+        fpstage.set_lights(fpstage.light_for(record))
         work = stage.render_rgba(self.tmp)
-        return work if raw else finish(work, self.id_map(pose, part, only), self.names)
+        grade = dict(GRADE, **RECORD_GRADE.get(str(record), {}))
+        return work if raw else finish(work, self.id_map(pose, part, only), self.names, grade)
 
 
 def _camera_switch(m):
@@ -166,7 +173,7 @@ def _camera_switch(m):
 
 
 
-def finish(work, ids, names):
+def finish(work, ids, names, grade=None):
     """Each material's pixels through its grade. A metal's come out grey, its brightness mapped onto the reference's;
     every other material's keep their hue and are never quite grey."""
     out = work.copy()
@@ -181,12 +188,18 @@ def finish(work, ids, names):
         m = on & (ids == k + 1)
         if not m.any():
             continue
-        g = GRADE.get(n)
+        g = (GRADE if grade is None else grade).get(n)
         if CLASSES.get(n) == 5:
             want = np.interp(lum[m], *g['lum']) if g else lum[m]
             out[m, :3] = np.clip(np.round(want), 0, 255).astype(np.uint8)[:, None]
             continue
-        if g and 'rgb' in g:   # each channel mapped share for share onto the reference's under it
+        if g and 'ramp' in g:   # brightness share for share, then the reference's own colour at that brightness
+            src, dst, at, colours = g['ramp']
+            want = np.interp(lum[m], src, dst)
+            colours = np.asarray(colours, dtype=np.float64)
+            out[m, :3] = np.clip(np.round(np.stack([np.interp(want, at, colours[:, c]) for c in range(3)], axis=1)),
+                                 0, 255).astype(np.uint8)
+        elif g and 'rgb' in g:   # each channel mapped share for share onto the reference's under it
             for c, (src, dst) in enumerate(g['rgb']):
                 out[m, c] = np.clip(np.round(np.interp(rgb[m][:, c], src, dst)), 0, 255).astype(np.uint8)
         elif g:
@@ -253,7 +266,7 @@ def screens(eye, spec, records=None):
         if 'mirror' in rec:
             out[r] = [s[:, ::-1].copy() for s in of(rec['mirror'])]
         else:
-            out[r] = [eye.screen(FIT[f'{r}:{f}'], part_of(spec, rec)) for f in range(rec['frames'])]
+            out[r] = [eye.screen(FIT[f'{r}:{f}'], part_of(spec, rec), record=r) for f in range(rec['frames'])]
         return out[r]
     for r in range(len(spec['records'])):
         if records is None or r in records:
@@ -281,7 +294,7 @@ def main():
         part = part_of(spec, rec)
         for k, pose in enumerate(series_poses(rec, FIT[f'{r}:0'], fpmodel.joints(spec['weapon'], part))):
             for garment in fparm.OUTFIT:   # each garment its own layer: armour swaps one without the rest
-                scr = eye.screen(pose, part, only=(fparm.GARMENTS[garment]['mat'],))
+                scr = eye.screen(pose, part, only=(fparm.GARMENTS[garment]['mat'],), record=r)
                 pic = scr if args.work else fpstage.crop(scr, series_rect(rec))
                 if rec['series'].get('outline'):
                     pic = outlined(pic, rec['series']['outline'])

@@ -19,13 +19,15 @@ import numpy as np  # noqa: E402
 import fpforge  # noqa: E402
 
 GRADE_AT = (0.5, 2, 5, 10, 20, 30, 40, 50, 60, 70, 80, 90, 95, 98, 99.5)   # the shares a grade maps
+RAMPED = ('gauntlet',)   # graded by brightness onto the reference's own ramp of colours
+RAMP_AT = range(12)       # the ramp's steps, each a twelfth of the reference's texels by brightness
 
 
-def reference_pixels(spec, ref, cls):
-    """Every texel of class `cls` over the fitted records' frames, its brightness (0-255)."""
+def reference_pixels(spec, ref, cls, records=None):
+    """Every texel of class `cls` over the fitted records' frames (or `records`'), its brightness (0-255)."""
     out = []
     for r, rec in enumerate(spec['records']):
-        if 'mirror' in rec:
+        if 'mirror' in rec or (records and r not in records):
             continue
         cw, ch = rec['canvas']
         for f in range(rec['frames']):
@@ -35,18 +37,18 @@ def reference_pixels(spec, ref, cls):
     return np.concatenate(out)
 
 
-def own_pixels(eye, spec, ref):
+def own_pixels(eye, spec, ref, records=None):
     """Each material's rendered pixels over the fitted frames, inside each record's canvas: {name: (all its colours,
     its colours where the reference draws its class, the reference's colours there)}. The pairs are read a texel inside
     the material's edge, where the two outlines may not line up."""
     from scipy import ndimage as ndi
     out = {n: ([], [], []) for n in eye.names}
     for r, rec in enumerate(spec['records']):
-        if 'mirror' in rec:
+        if 'mirror' in rec or (records and r not in records) or (not records and str(r) in fpforge.RECORD_GRADE):
             continue
         for f in range(rec['frames']):
             pose, part = fpforge.FIT[f'{r}:{f}'], fpforge.part_of(spec, rec)
-            work = eye.screen(pose, part, raw=True)
+            work = eye.screen(pose, part, raw=True, record=r)
             ids = eye.id_map(pose, part)
             x, y, cw, ch = fpforge.rect(rec)
             keep = np.zeros(ids.shape, dtype=bool)
@@ -78,11 +80,13 @@ def main():
     ap.add_argument('--spec', required=True)
     ap.add_argument('--ref', required=True)
     ap.add_argument('--samples', type=int, default=32)
+    ap.add_argument('--records', default='', help='one record\'s own grade, laid over the archive\'s')
     args = ap.parse_args(sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:])
     spec = fpforge.load(args.spec)
     ref = json.load(open(args.ref))
     eye = fpforge.Eye(spec, args.samples)
-    own = own_pixels(eye, spec, ref)
+    only = {int(r) for r in args.records.split(',') if r != ''} or None
+    own = own_pixels(eye, spec, ref, only)
     grade = {}
     for n in eye.names:
         if n not in own:
@@ -90,7 +94,7 @@ def main():
         mine, paired, theirs_here = own[n]
         if fpforge.CLASSES.get(n) == 5:   # drawn grey: its brightness onto the band's, over every frame
             lum = mine.mean(axis=1)
-            theirs = reference_pixels(spec, ref, 5)
+            theirs = reference_pixels(spec, ref, 5, only)
             if len(lum) < 40 or len(theirs) < 40:
                 continue
             src, dst = rising(np.percentile(lum, GRADE_AT)), np.percentile(theirs, GRADE_AT)
@@ -99,12 +103,30 @@ def main():
             continue
         if len(paired) < 40:
             continue
+        if n in RAMPED:   # leather: its brightness onto the reference's, share for share, and the colour the reference
+            # draws at that brightness (its own ramp), so a highlight is the reference's highlight, never a hue between
+            lum, ref_lum = paired.mean(axis=1), theirs_here.mean(axis=1)
+            order = np.argsort(ref_lum)
+            bins = np.array_split(order, len(RAMP_AT))
+            grade[n] = {'ramp': [rising(np.percentile(lum, GRADE_AT)).round(2).tolist(),
+                                 np.percentile(ref_lum, GRADE_AT).round(1).tolist(),
+                                 [ref_lum[b].mean().round(1) for b in bins],
+                                 [theirs_here[b].mean(axis=0).round(1).tolist() for b in bins]]}
+            grade[n]['ramp'][2] = [float(x) for x in grade[n]['ramp'][2]]
+            print(f'{n}: ours {paired.mean(axis=0).round()} reference {theirs_here.mean(axis=0).round()} ({len(paired)} texels, ramped)')
+            continue
         # any other material: each channel onto the reference's colours under it, share for share
         grade[n] = {'rgb': [[rising(np.percentile(paired[:, c], GRADE_AT)).round(2).tolist(),
                              np.percentile(theirs_here[:, c], GRADE_AT).round(1).tolist()] for c in range(3)]}
         print(f'{n}: ours {paired.mean(axis=0).round()} reference {theirs_here.mean(axis=0).round()} ({len(paired)} texels)')
-    with open(args.spec[:-len('.json')] + '-grade.json', 'w') as fh:
-        fh.write(json.dumps(grade, indent=1) + '\n')
+    path = args.spec[:-len('.json')] + '-grade.json'
+    table = json.load(open(path)) if os.path.exists(path) else {}
+    if only:   # a record's own grade, laid over the archive's
+        table.setdefault('records', {})[','.join(str(r) for r in sorted(only))] = grade
+    else:
+        table = dict(grade, **({'records': table['records']} if 'records' in table else {}))
+    with open(path, 'w') as fh:
+        fh.write(json.dumps(table, indent=1) + '\n')
 
 
 if __name__ == '__main__':

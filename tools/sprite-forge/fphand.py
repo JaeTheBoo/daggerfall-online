@@ -41,10 +41,12 @@ JOINTS = (
     ('wrist', 8.0, (-70.0, 70.0), 25.0, 0.0),         # the wrist bent toward the palm
     ('tilt', 6.0, (-35.0, 35.0), 20.0, 0.0),          # and toward the little finger
 )
-# a punch's: the same joints held to a fist (the thumb across the fingers' middle joints), the wrist free
+# a punch's: the same joints held to a fist - from a tight one to a loose one curled round a tunnel, the thumb across
+# the fingers' middle joints - the wrist free
 FIST = {'knuckle': 88.0, 'fold': 100.0, 'spread': 0.0, 'thumb_in': 55.0, 'thumb_bend': 45.0, 'wrist': 0.0, 'tilt': 0.0}
-FIST_JOINTS = tuple((n, step / 2, ((FIST[n] - 15.0, FIST[n] + 15.0) if n not in ('wrist', 'tilt') else lim), unit,
-                     FIST[n]) for n, step, lim, unit, _ in JOINTS)
+FIST_REACH = {'knuckle': (55.0, 105.0), 'fold': (55.0, 115.0), 'spread': (-6.0, 8.0), 'thumb_in': (25.0, 90.0),
+              'thumb_bend': (10.0, 75.0)}
+FIST_JOINTS = tuple((n, step / 2, FIST_REACH.get(n, lim), unit, FIST[n]) for n, step, lim, unit, _ in JOINTS)
 
 
 def _unit(v):
@@ -116,43 +118,92 @@ def _finger(i):
     return _tube(_knuckle(i), _fan(FINGER_FAN[i]), (0.0, 1.0, 0.0), s, w, 0.82 * w, lift=lift, drop=0.05 * r)
 
 
-def _thumb():
-    """The thumb, in the glove: a broad root in the heel of the hand, its two joints bumps on its back, a rounded
-    tip."""
-    a = np.array([THUMB_ROOT[0], THUMB_ROOT[1], WRIST + THUMB_ROOT[2]])
-    d = _unit(THUMB_WAY)
-    Lm, Lp, Ld = THUMB_LEN
-    end = Lm + Lp + Ld
-    s = np.concatenate([np.linspace(-0.014, end - 0.012, 40), end - 0.012 + 0.012 * np.sin(np.linspace(0.08, 1.0, 10) * np.pi / 2)])
-    g = np.interp(s, [-0.014, 0.012, Lm, Lm + Lp, end], [1.25, 1.18, 0.9, 0.82, 0.76]) + 0.05 * _gauss(s, Lm, 0.004)
-    w = THUMB_R[0] * g * _rounded(s, end, 0.012)
-    lift = THUMB_R[0] * (0.12 * _gauss(s, Lm, 0.005) + 0.1 * _gauss(s, Lm + Lp, 0.004))
-    return _tube(a, d, (-0.55, 0.8, 0.0), s, w, 0.85 * w, lift=lift)
+def _superellipse(x, y, w, wl, h, hb, power):
+    """How far outside a superellipse section a point (x, y) lies, about in metres: its radial measure less one, times
+    the section's narrowest half."""
+    W = np.where(x > 0, w, wl)
+    H = np.where(y > 0, h, hb)
+    rho = (np.abs(x / W) ** power + np.abs(y / H) ** power) ** (1.0 / power)
+    return (rho - 1.0) * np.minimum(W, H)
 
 
-def _palm():
-    """The wrist and the hand: a broad, flat slab, squarer than round, widening from the wrist to the knuckles and
-    thinning, its back gently domed, the thumb's pad full under its thumb side, rounded off where the fingers leave
-    it."""
-    z = np.linspace(-0.024, KNUCKLES - 0.01, 40)
+def _palm_field(P):
+    """The palm's distance field: a broad, flat slab, squarer than round, widening from the wrist to the knuckles and
+    thinning, its back gently domed, the thumb's pad full on its side, rounded off where the fingers leave it."""
+    z = P[:, 2] - WRIST
     u = z / KNUCKLES
     end = 1.0 - 0.01 / KNUCKLES
     roll = _rounded(u, end, 0.3)
     w = np.interp(u, [-0.3, 0.0, 0.7, 1.0], [0.033, 0.034, 0.044, 0.045]) * (0.72 + 0.28 * roll)
-    wl = w + 0.007 * _gauss(u, 0.35, 0.2)          # the thumb's pad, on its side
+    wl = w + 0.007 * _gauss(u, 0.35, 0.2)
     h = np.interp(u, [-0.3, 0.0, 0.6, 1.0], [0.023, 0.022, 0.017, 0.016]) * (0.3 + 0.7 * roll)
-    hb = h + 0.004 * _gauss(u, 0.45, 0.25)          # the palm's own pads
-    return _tube(np.array([0.0, 0.0, WRIST]), (0.0, 0.0, 1.0), (0.0, 1.0, 0.0), z, w, h, wl=wl, hb=hb,
-                 lift=0.004 * _gauss(u, 0.55, 0.3), power=3.2, n=32)
+    h = h + 0.004 * _gauss(u, 0.55, 0.3) * np.clip(1.0 - (P[:, 0] / w) ** 2, 0.0, 1.0)   # the back's dome
+    hb = h + 0.004 * _gauss(u, 0.45, 0.25)
+    d = _superellipse(P[:, 0], P[:, 1], w, wl, h, hb, 3.2)
+    return np.maximum(d, np.maximum(-0.024 - z, z - (KNUCKLES - 0.01)))
 
 
-PIECES = ('palm', 'thumb', 'f0', 'f1', 'f2', 'f3')
+def _thumb_field(P):
+    """The thumb's distance field: a tapered tube from a broad root in the heel of the hand, a rounded tip."""
+    a = np.array([THUMB_ROOT[0], THUMB_ROOT[1], WRIST + THUMB_ROOT[2]])
+    d = _unit(THUMB_WAY)
+    up = np.array([-0.55, 0.8, 0.0])
+    up = _unit(up - d * (up @ d))
+    side = np.cross(up, d)
+    Lm, Lp, Ld = THUMB_LEN
+    end = Lm + Lp + Ld
+    q = P - a
+    s = q @ d
+    sc = np.clip(s, -0.014, end)
+    g = np.interp(sc, [-0.014, 0.012, Lm, Lm + Lp, end], [1.25, 1.18, 0.9, 0.82, 0.76]) + 0.05 * _gauss(sc, Lm, 0.004)
+    w = THUMB_R[0] * g * np.maximum(_rounded(sc, end, 0.012), 0.08)
+    h = 0.85 * w + THUMB_R[0] * (0.12 * _gauss(sc, Lm, 0.005) + 0.1 * _gauss(sc, Lm + Lp, 0.004)) * (q @ up > 0)
+    dd = _superellipse(q @ side, q @ up, w, w, h, 0.85 * w, 2.2)
+    return np.maximum(dd, np.maximum(-0.014 - s, s - end))
+
+
+def _smin(a, b, k):
+    """A smooth union of two distance fields, blended within `k`: no seam where one grows from the other."""
+    h = np.clip(k - np.abs(a - b), 0.0, None) / k
+    return np.minimum(a, b) - h * h * k / 4.0
+
+
+WEB = 0.008   # how wide the thumb's root blends into the palm
+_PALM = {}
+
+
+def _palm_thumb(res=0.0016):
+    """The palm and the thumb as one surface, the thumb grown from the heel of the hand with no seam: their fields
+    smoothly joined (WEB) and meshed (marching cubes), made once a process."""
+    if 'mesh' not in _PALM:
+        from skimage.measure import marching_cubes
+        lo = np.array([-0.1, -0.07, WRIST - 0.03])
+        hi = np.array([0.058, 0.04, WRIST + KNUCKLES + 0.01])
+        n = np.ceil((hi - lo) / res).astype(int) + 1
+        axes = [lo[i] + np.arange(n[i]) * res for i in range(3)]
+        X, Y, Z = np.meshgrid(*axes, indexing='ij')
+        P = np.stack([X.ravel(), Y.ravel(), Z.ravel()], axis=1)
+        f = _smin(_palm_field(P), _thumb_field(P), WEB).reshape(n)
+        v, t, _, _ = marching_cubes(f, 0.0, spacing=(res, res, res))
+        v = v + lo
+        # its faces turned to face out: the field rises outward
+        c = v[t].mean(axis=1)
+        nrm = np.cross(v[t[:, 1]] - v[t[:, 0]], v[t[:, 2]] - v[t[:, 0]])
+        out = _smin(_palm_field(c + nrm * 1e-3 / np.maximum(np.linalg.norm(nrm, axis=1, keepdims=True), 1e-12)),
+                    _thumb_field(c + nrm * 1e-3 / np.maximum(np.linalg.norm(nrm, axis=1, keepdims=True), 1e-12)), WEB)
+        if np.mean(out > _smin(_palm_field(c), _thumb_field(c), WEB)) < 0.5:
+            t = t[:, ::-1]
+        _PALM['mesh'] = (v.astype(np.float64), t.astype(np.int64))
+    return _PALM['mesh']
+
+
+PIECES = ('palm', 'f0', 'f1', 'f2', 'f3')
 
 
 def meshes():
-    """Each piece's mesh, straight, by name: (vertices, triangles). Fingers and thumb are their own, so a groove stays
-    between them; where each leaves the palm is a glove's seam."""
-    return {'palm': _palm(), 'thumb': _thumb(), **{f'f{i}': _finger(i) for i in range(4)}}
+    """Each piece's mesh, straight, by name: (vertices, triangles). The palm's piece holds the thumb, grown from it
+    with no seam; each finger is its own, so a groove stays between fingers."""
+    return {'palm': _palm_thumb(), **{f'f{i}': _finger(i) for i in range(4)}}
 
 
 def rig(v, piece, hand_k):
@@ -173,14 +224,18 @@ def rig(v, piece, hand_k):
         out[f'f{i}'] = {'on': on, 'way': d, 'mcp': a, 'pip': a + d * L1, 'dip': a + d * (L1 + L2),
                         'w': [_smooth((s + b0) / (2 * b0)), _smooth((s - L1 + b1) / (2 * b1)),
                               _smooth((s - L1 - L2 + b2) / (2 * b2))]}
+    # the thumb is the palm piece's: a vertex is the thumb's as far as it lies past the thumb's root and near its line,
+    # so the web between it and the hand stretches as it turns
     d = _unit(THUMB_WAY)
     a = grow([THUMB_ROOT[0], THUMB_ROOT[1], WRIST + THUMB_ROOT[2]])
     s = (v - a) @ d
+    across = np.linalg.norm((v - a) - np.outer(s, d), axis=1)
+    thumb = (piece == PIECES.index('palm')) * _smooth((s + 0.004 * hand_k) / (0.02 * hand_k)) \
+        * _smooth((0.03 * hand_k - across) / (0.012 * hand_k))
     Lm, Lp, _ = (x * hand_k for x in THUMB_LEN)
     b = BLEND[1] * hand_k
-    out['thumb'] = {'on': piece == PIECES.index('thumb'), 'way': d, 'cmc': a, 'mcp': a + d * Lm, 'ip': a + d * (Lm + Lp),
-                    'w': [_smooth((s + 0.012 * hand_k) / (0.016 * hand_k)), _smooth((s - Lm + b) / (2 * b)),
-                          _smooth((s - Lm - Lp + b) / (2 * b))]}
+    out['thumb'] = {'on': thumb > 0, 'way': d, 'cmc': a, 'mcp': a + d * Lm, 'ip': a + d * (Lm + Lp),
+                    'w': [thumb, thumb * _smooth((s - Lm + b) / (2 * b)), thumb * _smooth((s - Lm - Lp + b) / (2 * b))]}
     return out
 
 

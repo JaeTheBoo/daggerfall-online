@@ -42,11 +42,12 @@ def _creases(z, th, bunch):
     return (0.12 + 0.08 * bunch) * wave + 0.03 * np.sin(z * 14.0 + 0.9 * np.cos(th))
 
 
-def _gauntlet(k, r, cuff_z, lip):
+def _gauntlet(k, r, cuff_z, lip, c):
     """A leather gauntlet's cuff: flaring from the wrist over the sleeve, wrinkled where it bunches at the wrist, its
     mouth a rolled rim drawn in onto the sleeve. The hand inside it is fphand's, gloved."""
     from fpmodel import _axis_loft
-    # its profile from the rim to the hand: (height over the rim, across, deep), at hand 1
+    # its profile from the rim to the hand: (height over the rim, across, deep), at hand 1 and cuff 1: the cuff's length
+    # is its own (`c`), the wrist and the hand's the hand's
     snug = (lip * 1.1 / k, lip * 0.97 / k)   # its mouth closes on the sleeve: no hole shows
     prof = np.array([(-0.004, lip * 1.02 / k, lip * 0.9 / k), (-0.001, *snug), (0.004, snug[0] + 0.006, snug[1] + 0.005),
                      (0.012, 0.042, 0.035), (0.03, 0.04, 0.032), (0.055, 0.037, 0.028), (0.07, 0.036, 0.027),
@@ -54,8 +55,8 @@ def _gauntlet(k, r, cuff_z, lip):
     gz = np.linspace(prof[0, 0], prof[-1, 0], 30)
     ga = np.interp(gz, prof[:, 0], prof[:, 1]) * k
     gb = np.interp(gz, prof[:, 0], prof[:, 2]) * k
-    gz = cuff_z + gz * k
-    bunch = np.clip((gz - cuff_z - 0.02 * k) / (0.06 * k), 0.0, 1.0)   # its wrinkles bunch toward the wrist
+    gz = cuff_z + np.minimum(gz, 0.08) * c + np.maximum(gz - 0.08, 0.0) * k
+    bunch = np.clip((gz - cuff_z - 0.02 * c) / (0.06 * c), 0.0, 1.0)   # its wrinkles bunch toward the wrist
     return _axis_loft(gz, ga, gb, n=40, swell=lambda i, th: bunch[i] * _wrinkles(gz[i], th))
 
 
@@ -81,11 +82,13 @@ def mats(outfit=OUTFIT):
 _RIGS = {}   # (side, hand size, vertices) -> the arm's rig, made with its mesh
 
 
-def arm(k, r, side='L', outfit=OUTFIT):
-    """The arm in `outfit`, its hand grown `k`, its sleeve `r`: (vertices, triangles, material index a triangle), its
-    fingers straight (`posed` bends them). A right arm is the left mirrored, its faces turned to keep facing out."""
+def arm(k, r, side='L', outfit=OUTFIT, cuff=None):
+    """The arm in `outfit`, its hand grown `k`, its sleeve `r`, its gauntlet's cuff `cuff` long (by default as the hand):
+    (vertices, triangles, material index a triangle), its fingers straight (`posed` bends them). A right arm is the
+    left mirrored, its faces turned to keep facing out."""
     from fpmodel import _join
-    cuff_z = WRIST - 0.08 * k   # where the hand's garment opens over the arm's
+    c = k if cuff is None else cuff
+    cuff_z = WRIST - 0.08 * c   # where the hand's garment opens over the arm's
     lip = (0.052 - 0.032 * cuff_z / WRIST) * r
     wrist = np.array([0.0, 0.0, WRIST])
     out, piece = [], []
@@ -96,7 +99,7 @@ def arm(k, r, side='L', outfit=OUTFIT):
             out.append((v, t, m))
             piece.append(np.full(len(v), -1))
         else:
-            v, t = _gauntlet(k, r, cuff_z, lip)
+            v, t = _gauntlet(k, r, cuff_z, lip, c)
             out.append((v, t, m))
             piece.append(np.full(len(v), -1))
             for i, (name, (hv, ht)) in enumerate(fphand.meshes().items()):

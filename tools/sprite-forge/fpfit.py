@@ -43,15 +43,15 @@ EDGE = 3   # texels of outline on a canvas's edge that say Daggerfall's canvas c
 # what --shape fits, by weapon: a blade's length is the depths' to set, as an arm's and a leg's are
 SHAPE_KEYS = {'longblade': ('focal', 'blade_w', 'blade_t', 'narrow', 'tip', 'tip_k', 'curve', 'bevel', 'fuller_w',
                            'fuller_d', 'fuller_len', 'fuller_floor'),
-              'fists': ('focal', 'arm_r', 'fist', 'boot_r', 'foot', 'ankle'),
-              'climbarm': ('arm_r', 'hand')}
+              'fists': ('focal', 'arm_r', 'fist', 'cuff', 'boot_r', 'foot', 'ankle'),
+              'climbarm': ('arm_r', 'hand', 'cuff')}
 SHAPE_STEP = {'focal': 20.0, 'blade_w': 0.004, 'blade_t': 0.04, 'narrow': 0.05, 'tip': 0.04, 'tip_k': 0.2,
               'curve': 0.01, 'bevel': 0.04, 'fuller_w': 0.04, 'fuller_d': 0.1, 'fuller_len': 0.05, 'fuller_floor': 0.05,
-              'arm_r': 0.05, 'fist': 0.05, 'boot_r': 0.05, 'foot': 0.05, 'ankle': 5.0, 'hand': 0.05}
+              'arm_r': 0.05, 'fist': 0.05, 'boot_r': 0.05, 'foot': 0.05, 'ankle': 5.0, 'hand': 0.05, 'cuff': 0.06}
 BOUNDS = {'focal': (120.0, 900.0), 'blade_w': (0.01, 0.2), 'blade_t': (0.05, 0.8), 'narrow': (0.3, 1.2),
           'tip': (0.05, 0.9), 'tip_k': (0.5, 4.0), 'curve': (-0.15, 0.15), 'bevel': (0.05, 0.6), 'fuller_w': (0.05, 0.7),
           'fuller_d': (0.0, 1.2), 'fuller_len': (0.1, 0.95), 'fuller_floor': (0.3, 0.98),
-          'arm_r': (0.5, 1.6), 'fist': (0.6, 1.6), 'hand': (0.6, 1.8),
+          'arm_r': (0.5, 1.6), 'fist': (0.6, 1.6), 'hand': (0.6, 1.8), 'cuff': (0.3, 1.8),
           'boot_r': (0.6, 1.6), 'foot': (0.6, 1.6), 'ankle': (70.0, 150.0)}
 
 
@@ -123,7 +123,7 @@ def light_match(light, fr, inside, mat=None, names=()):
     0 to 1. With the lamp's brightness map (fit_light), each material's light is mapped onto Daggerfall's brightness and
     weighed by how far it is off, texel for texel, so a frame is as bright or as dark as Daggerfall's. Without it, by how
     the light ranks against the reference's in each class apart."""
-    maps = fpstage.LIGHT.get('map')
+    maps = (getattr(fr, 'light', None) or fpstage.LIGHT).get('map')
     if maps and mat is not None:
         total, n = 0.0, 0
         for k, name in enumerate(names):
@@ -220,7 +220,7 @@ def evaluate(wpn, fr, x):
     pose = pose_of(x, js)
     if pose['depth'] <= fpstage.NEAR * 2:
         return -1.0
-    img, light, short, mat = wpn.image(pose, fr.part)
+    img, light, short, mat = wpn.image(pose, fr.part, getattr(fr, 'light', None))
     lo, hi = REACH
     reach = max(0.0, lo - pose['depth'], pose['depth'] - hi)
     margin = wpn.S['focal'] * fpmodel.root_radius(wpn.weapon, wpn.S, fr.part) / pose['depth']
@@ -501,6 +501,7 @@ def reference_frames(spec, ref):
             rgb = np.frombuffer(bytes.fromhex(ref['records'][r]['rgb'][f]), dtype=np.uint8).reshape(ch, cw, 3)
             out[(r, f)] = Frame(rec, cls, rgb.astype(np.float64).mean(axis=2))
             out[(r, f)].part = fpforge.part_of(spec, rec)
+            out[(r, f)].light = fpstage.light_for(r)
     return out
 
 
@@ -534,9 +535,21 @@ def main():
             print(f'record {r} frame {f}: {v:.3f}')
         print(f'mean {np.mean(vals):.3f}')
         return
-    if args.light:
+    if args.light:   # the archive's light; with --records, one record's own (its frames lit apart)
+        table = json.load(open(base + '-light.json')) if os.path.exists(base + '-light.json') else {}
+        if only:
+            assert len(only) == 1, 'a light of its own is fitted a record at a time'
+            r = next(iter(only))
+            own = dict(fpstage.light_for(r))
+            fpstage.LIGHT.clear()
+            fpstage.LIGHT.update(own)
+            table.setdefault('records', {})[str(r)] = fit_light(wpn, frames, args.iters, np.random.default_rng(5))
+        else:   # a record lit apart is left out of the archive's light
+            frames = {k: v for k, v in frames.items() if str(k[0]) not in fpstage.RECORD_LIGHT}
+            table = dict(fit_light(wpn, frames, args.iters, np.random.default_rng(5)), **(
+                {'records': table['records']} if 'records' in table else {}))
         with open(base + '-light.json', 'w') as fh:
-            fh.write(json.dumps(fit_light(wpn, frames, args.iters, np.random.default_rng(5)), indent=1) + '\n')
+            fh.write(json.dumps(table, indent=1) + '\n')
         return
     if args.shape:
         keys = [k for k in args.keys.split(',') if k] or list(SHAPE_KEYS[spec['weapon']])

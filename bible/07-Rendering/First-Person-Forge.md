@@ -22,6 +22,10 @@ view.
   brightness (`map`), and the render's exposure. The fitter's light is darkened by each face's occlusion
   (`fpstage.py` `occlusion`), as Cycles darkens a hollow. The scene's lights are set in the fitter's ratios
   (`set_lights`).
+- **A record's own light.** Daggerfall drew each record's light by hand, and the fists' idle far from the punches'. So a
+  record may have its own light (`<spec>-light.json` `records`), fitted on its frames alone (`fpfit.py --light --records
+  0`), and its own grade (`fpcolour.py --records 0`). The fitter scores its frames in that light, the renderer draws
+  them in it, and the archive's light and grade leave it out.
 - **The weapon.** `tools/sprite-forge/fpmodel.py` makes each weapon from numbers in its own space: its root at the
   origin, its axis up. Tubes are lofts of rings; a hand and a foot are blended blobs, made once in Blender. The same
   mesh goes to the renderer (`build`) and to the fitter (`triangles`), so what is fitted is what is drawn. Its sizes are
@@ -37,8 +41,9 @@ view.
   arm's (a linen sleeve) and the hand's (a leather gauntlet). An outfit names a garment a layer, so armour is a garment
   more, swapped without the rest.
 - **The punch.** The arm's hand closed in a fist, the thumb across the fingers' middle joints: its joints are fitted as
-  the climbing hand's are, held near the fist (`fphand.FIST_JOINTS`). The sleeve is drawn in Daggerfall's metal band,
-  so it is grey, and dyed as Daggerfall's is.
+  the climbing hand's are, held between a tight fist and a loose one curled round a tunnel (`fphand.FIST_JOINTS`). The
+  idle is the loose one, seen down its tunnel from the thumb's side, as Daggerfall's is. The sleeve is drawn in
+  Daggerfall's metal band, so it is grey, and dyed as Daggerfall's is.
 - **The kick.** A right leg: a slouched boot creased slantwise, deepest by the ankle, its cuff turned down over
   leggings laced up the front with bright eyelets. Its ankle and foot are one rounded mass, bent `ankle` degrees from
   the shin. The root is the knee. The ankle flexes through the swing: a pose's `bend` turns the foot about it
@@ -46,14 +51,15 @@ view.
 - **The garments.** The linen sleeve is creased in its shape: sharp-bottomed creases slanting round the arm, deeper
   where it bunches toward the cuff and drawn smooth into it. Each crease's valley falls dark in its own shadow, as a
   painted fold does. The gauntlet's cuff flares from the wrist over the sleeve, wrinkled where it bunches, and ends in a
-  rolled rim; its top is tucked inside the wrist.
+  rolled rim; its top is tucked inside the wrist. Its length is its own (`cuff`, a shape's), so the punches' short cuff
+  and the climbing paintings' longer one are one gauntlet.
 - **The jointed hand.** The hand is jointed (`tools/sprite-forge/fphand.py`): each finger bends at its three knuckles,
-  the thumb bends at two and turns under the palm, the fingers fan, and the wrist bends two ways. Each finger, the thumb
-  and the palm is a tube shaped by numbers, never a blend of blobs: a little squarer than round, a proud knuckle where a
-  finger leaves the hand, each joint a bump on its back with a slight waist past it, a rounded tip. The palm is a broad,
-  flat slab, the thumb's pad full on its side, rounded off under the knuckles. Each is its own piece, so a groove stays
-  between fingers and a seam where each leaves the palm, as a glove's. A pose turns the vertices about each joint,
-  blended across it so a knuckle bends as a tube does, in the fitter and the render alike.
+  the thumb bends at two and turns under the palm, the fingers fan, and the wrist bends two ways. Each finger is its own
+  tube shaped by numbers, so a groove stays between fingers: a little squarer than round, a proud knuckle, each joint a
+  bump with a slight waist past it, a rounded tip. The palm is a broad, flat slab rounded off under the knuckles, and
+  the thumb grows from it with no seam: both are distance fields, joined smoothly at the heel of the hand and meshed
+  once (`_palm_thumb`). A pose turns the vertices about each joint, blended across it, in the fitter and the render
+  alike.
 - **Leather.** The gauntlet's and the boot's leather is crumpled: dark slanted folds, each with a lit ridge beside it,
   bent about by noise and bunched in patches with plain stretches of hide between (`fpmodel.py` `_leather`). A fold is a
   few pixels wide, so it stays a stroke at the frames' size.
@@ -97,6 +103,9 @@ view.
   share, over every frame (`<spec>-grade.json`). Another material's channels are each mapped onto Daggerfall's colours
   where both draw it, off the metal band (its shadows are drawn in darker ramps than its own). The renderer applies the
   grade (`fpforge.py` `finish`).
+- **Leather's grade.** The gauntlet's brightness is mapped share for share onto the reference's, and each brightness
+  takes the colour the reference draws at it (`fpcolour.py` `RAMPED`). So a highlight is Daggerfall's highlight, never a
+  hue between two channels' maps.
 - **Metal is grey.** The renderer writes a metal's texels exactly grey, and nudges every other material's off grey. In
   the game a grey texel is metal, and nothing else is.
 
