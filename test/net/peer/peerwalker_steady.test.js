@@ -1,10 +1,11 @@
 // A WALKER STANDING STILL IS NOT BUILT AGAIN. The walker layer keeps each walker's sprite answer while its table, its
 // view, its frame and every value of its look hold; it reads a look's outfit from its items once a list; and it asks a
 // look's warm signature only when the look changes. Each answer is the one the layer built before, so the picture is
-// the same. Driven through the real walker layer over a fake renderer, as the layered walkers' own pins are.
+// the same. A rider's answer is new every frame, so the art store keeps nothing for it. Driven through the real walker
+// and rider layers over a fake renderer, as the layered walkers' own pins are.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createPeerWalkers, createEotbArt } from '../../../src/net/peer/peerRiders.js';
+import { createPeerWalkers, createPeerRiders, createEotbArt } from '../../../src/net/peer/peerRiders.js';
 import { frameTime } from '../../../src/player/eyeOfTheBeholder/eotbBillboard.js';
 
 /** The art store over a fake renderer, every sprite answer it is asked for kept in `asked`. */
@@ -110,6 +111,35 @@ test('a kept answer\'s keys are made once: five steady frames of a worn-armour w
   String.prototype.replace = function (...a) { calls.replace++; return replace.apply(this, a); };
   try { for (let i = 0; i < 5; i++) frame(); } finally { String.prototype.split = split; String.prototype.replace = replace; }
   assert.deepEqual(calls, { split: 0, replace: 0 }, 'its look\'s code and its renderer key kept with its answer');
+});
+
+test('a rider\'s answer is new every frame, and the art store keeps no record for it: twenty steady frames of ten riders write no WeakMap (mutant: every answer\'s keys kept)', async () => {
+  const renderer = {
+    textures: { has: () => true },
+    uploadTexture() {},
+    createBillboardBatch: (archive, record, size) => ({ archive, record, size, origin: null }),
+    destroyBillboardBatch() {},
+  };
+  const art = createEotbArt({ renderer, urlFor: (k) => `u:${k}`, decode: async () => ({ width: 50, height: 110, colors: new Uint32Array(50 * 110) }) });
+  const asked = [];
+  const ensure = art.ensure;
+  art.ensure = (s, keys) => { asked.push(s); return ensure(s, keys); };
+  const riders = createPeerRiders({ art });
+  const peers = Array.from({ length: 10 }, (_, i) => ({ id: `r${i}`, shown: pose({ x: i * 3, yaw: i * 0.7, rd: 1 }) }));
+  const frame = () => { riders.sync(peers, toScene, { eye: [4, 1, 20], dt: 0 }); riders.settle(); };
+  frame();
+  await settle();
+  frame();
+  assert.equal(peers.filter((p) => riders.isRiding(p.id)).length, 10, 'the fixture is real: ten riders in the saddle, their pictures up');
+  const n = asked.length;
+  frame();
+  assert.equal(asked.length - n, 10, 'one ask a rider');
+  assert.ok(asked[n] !== asked[n - 10] && asked[n].key === asked[n - 10].key, 'a new answer for the same picture');
+  const { set } = WeakMap.prototype;
+  let writes = 0;
+  WeakMap.prototype.set = function (...a) { writes++; return set.apply(this, a); };
+  try { for (let i = 0; i < 20; i++) frame(); } finally { WeakMap.prototype.set = set; }
+  assert.equal(writes, 0, 'nothing kept for an answer asked once');
 });
 
 test('a walker with its weapon drawn asks its look\'s warm signature only when the look changes (mutants: asked every frame)', async () => {

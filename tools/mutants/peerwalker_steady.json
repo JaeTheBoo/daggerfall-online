@@ -72,11 +72,21 @@
   {
     "name": "WALKER-STEADY-keys-made-every-frame",
     "file": "src/net/peer/peerRiders.js",
-    "old": "    let keys = answerKeys.get(answer);",
-    "new": "    let keys = null;",
+    "old": "layer.place(r, s, feet, right, { riding: false }, g, r.asked.keys);",
+    "new": "layer.place(r, s, feet, right, { riding: false }, g);",
     "tests": [
       "test/net/peer/peerwalker_steady.test.js"
     ],
     "why": "a kept answer's texture key, renderer key and look code built again every frame"
+  },
+  {
+    "name": "WALKER-STEADY-every-answer-s-keys-kept",
+    "file": "src/net/peer/peerRiders.js",
+    "old": "  function ensure(s, keys = null) {\n",
+    "new": "  const keptKeys = new WeakMap();\n  function ensure(s, keys = null) {\n    if (!keys) { keys = keptKeys.get(s); if (!keys) keptKeys.set(s, (keys = answerKeysOf(s))); }\n",
+    "tests": [
+      "test/net/peer/peerwalker_steady.test.js"
+    ],
+    "why": "every rider's answer, new each frame, given a kept record of its keys"
   }
 ]

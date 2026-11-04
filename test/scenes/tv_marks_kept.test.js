@@ -1,7 +1,8 @@
 // The travel view's readout keeps each mark's record by its key from frame to frame - made again only when the fields
-// it holds change, else written over - and reads the canvas's size only to lay a route's dots. Each frame's records
-// are held to the record the readout made afresh for every mark on every frame (written out below), field for field,
-// in the same order and with the same badge and card.
+// it holds change, else written over, and let go when its key is gone from a frame or the view comes down. It lays a
+// route's dots within the size the frame hands it, and reads the canvas's size only when handed none and a route has
+// dots to lay. Each frame's records are held to the record the readout made afresh for every mark on every frame
+// (written out below), field for field, in the same order and with the same badge and card.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createTravelView, routeGroundDots } from '../../src/scenes/travelView.js';
@@ -134,4 +135,47 @@ test('TV-MARKS KEPT the canvas\'s size is read only to lay a route\'s dots - not
   small.tv.drawHud();
   assert.deepEqual(small.seen.last.routeDots, routeGroundDots(route, project, { w: 120, h: 90, keep: { k: 0 } }), 'a smaller canvas\'s');
   assert.notDeepEqual(small.seen.last.routeDots, seen.last.routeDots, 'the size read bounds them');
+});
+
+test('TV-MARKS KEPT a key gone from a frame lets its record go, and so does the view coming down: a key back after either gets a record made again (mutants: absent keys never let go; the records kept while the view is off)', () => {
+  const party = { key: 'trav:1', at: [0, 0, 10], label: 'Bran', kind: 'party journey' };
+  const band = { key: 'band:2', at: [4, 0, 12], label: 'Rogues', kind: 'far' };
+  const giant = { key: 'giant:3', at: [-4, 0, 14], label: 'Giant', kind: 'far' };
+  let marks = [party, band, giant];
+  const { tv, seen } = viewOf({ marks: () => marks });
+  tv.drawHud();
+  const [partyRecord, bandRecord, giantRecord] = seen.last.marks;
+  marks = [party];
+  tv.drawHud();
+  assert.equal(seen.last.marks[0], partyRecord, 'a key still there keeps its record');
+  marks = [party, band, giant];
+  tv.drawHud();
+  assert.equal(seen.last.marks[0], partyRecord);
+  assert.ok(seen.last.marks[1] !== bandRecord && seen.last.marks[2] !== giantRecord, 'the keys gone for a frame: their records let go, then made again');
+  sameRecords(seen.last.marks, marks, 'made again');
+  const kept = seen.last.marks[0];
+  tv.exit('escape', true);
+  assert.equal(tv.active, false, 'the view is down');
+  tv.drawHud();
+  tv.enter();
+  tv.drawHud();
+  assert.notEqual(seen.last.marks[0], kept, 'the view down and up again: its records made again');
+  sameRecords(seen.last.marks, marks, 'after the view came down');
+});
+
+test('TV-MARKS KEPT the dots are laid within the size the frame hands in, and the canvas goes unread; a size of nothing is handed on as one read would be (mutants: the canvas read whatever is handed; a handed nothing read again)', () => {
+  const route = [[0, 0, 0], [30, 0, 60], [90, 0, 120]];
+  const { tv, seen } = viewOf({ marks: () => [], route: () => route });
+  seen.reads = 0;
+  tv.drawHud(120, 90);
+  assert.equal(seen.reads, 0, 'the frame\'s own read handed on: the canvas unread');
+  assert.deepEqual(seen.last.routeDots, routeGroundDots(route, project, { w: 120, h: 90, keep: { k: 0 } }), 'the dots the handed size lays');
+  const read = viewOf({ marks: () => [], route: () => route, size: [120, 90] });
+  read.tv.drawHud();
+  assert.deepEqual(seen.last.routeDots, read.seen.last.routeDots, 'the dots a canvas of that size lays when it is read');
+  const hidden = viewOf({ marks: () => [], route: () => route });
+  hidden.seen.reads = 0;
+  hidden.tv.drawHud(0, 0);
+  assert.equal(hidden.seen.reads, 0, 'a canvas laid out to nothing: the read handed on, not made again');
+  assert.deepEqual(hidden.seen.last.routeDots, routeGroundDots(route, project, { w: Infinity, h: Infinity, keep: { k: 0 } }), 'and its dots bounded by nothing, as a read of nothing bounds them');
 });

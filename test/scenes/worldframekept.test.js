@@ -46,7 +46,15 @@ const SRC = {
   doorways: argumentOf('clearDoorways'),
   reach: argumentOf('markFoeReach'),
   lastPos: text(one(BODY.filter((s) => s.type === 'ExpressionStatement' && s.expression.type === 'AssignmentExpression' && s.expression.left.name === '_lastPlayerPos'), 'still-tracker write')),
-  size: [statement('const dt = '), statement('const worldAspect = '), one(BODY.filter((s) => s.type === 'IfStatement' && text(s).startsWith('if (touch) {') && text(s).includes('_lockChest')), 'lock dot'), statement('renderer.setWorldViewport(')].map(text).join('\n'),
+  size: [
+    statement('const dt = '),
+    statement('if (_tapArmed > 0 && --_tapArmed === 0) {'),
+    statement('const worldAspect = '),
+    statement('travelView?.drawHud('),
+    one(BODY.filter((s) => s.type === 'IfStatement' && text(s).startsWith('if (touch) {') && text(s).includes('_lockChest')), 'lock dot'),
+    statement('renderer.setWorldViewport('),
+    one(IN_FRAME.filter((n) => n.type === 'ExpressionStatement' && text(n).startsWith('drawPeerNames(')), 'name pass'),
+  ].map(text).join('\n'),
 };
 /** Each as a function of what it reads. Names a version does not read are handed in unread. */
 const PARAMS = {
@@ -56,7 +64,7 @@ const PARAMS = {
   doorways: ['cityGuards', 'exteriorFoes', '_foesBoth', 'bothInto'],
   reach: ['cityGuards', 'exteriorFoes', '_foesBoth', 'bothInto'],
   lastPos: ['cam', 'copiedInto'],
-  size: ['canvas', 'now', 'last', 'largeHudWorldAspect', 'touch', '_lockChest', 'projectToScreen', 'proj', 'view', 'worldViewportRect', 'renderer'],
+  size: ['canvas', 'now', 'last', '_tapArmed', '_tapPoint', '_tapDir', '_tapLockOnly', '_lastProj', '_lastView', 'cam', 'rayDirFromScreen', 'largeHudWorldAspect', 'travelView', 'touch', '_lockChest', 'projectToScreen', 'proj', 'view', 'worldViewportRect', 'renderer', 'drawPeerNames', 'mwv'],
 };
 const BODIES = {
   fill: SRC.fill,
@@ -152,7 +160,7 @@ test('the still-tracker\'s last position: the camera\'s, kept in one array refil
   assert.ok(seen.every((s) => s === seen[0]), 'one array, refilled');
 });
 
-test('the canvas\'s size is read once a frame, at its start: the lens, the lock dot, the world rect and the renderer all take that read, and a frame after a resize takes the new size (mutant: a read left at a use)', () => {
+test('the canvas\'s size is read once a frame, at its start: the tap\'s ray, the lens, the travel readout, the lock dot, the world rect, the renderer and the name pass all take that read, and a frame after a resize takes the new size (mutant: a read left at a use, or a pass handed no size)', () => {
   const size = make('size');
   const reads = { w: 0, h: 0 };
   const box = { w: 1280, h: 720 };
@@ -161,16 +169,23 @@ test('the canvas\'s size is read once a frame, at its start: the lens, the lock 
   const rect = (w, h) => ({ x: 0, y: 0, w: 1, h: h > 0 ? 1 - 92 / h : 1, of: [w, h] });
   const renderer = { setWorldViewport: (r, w = -1, h = -1) => seen.push({ rect: r.of, handed: [w, h] }) };
   const touch = { setLockDot: () => {} };
-  let dot = null;
+  let dot = null, tap = null, readout = null, names = null;
   const project = (p, w, h, proj, view, r) => { dot = [w, h, ...r.of]; return { front: true, x: 1, y: 2 }; };
+  const ray = (x, y, w, h, proj, view, eye, r) => { tap = [w, h, ...r.of]; return [0, 0, 1]; };
+  const travelView = { drawHud: (...handed) => { readout = handed; } };
+  const drawPeerNames = (proj, view, eye, ...handed) => { names = handed; };
   for (const [w, h] of [[1280, 720], [1280, 720], [800, 1200]]) {
     box.w = w; box.h = h; reads.w = 0; reads.h = 0;
     let lens = null;
-    size(canvas, 1000, 984, (lensW, lensH) => { lens = [lensW, lensH]; return lensW / lensH; }, touch, [0, 1, 0], project, null, null, rect, renderer);
-    assert.deepEqual(reads, { w: 1, h: 1 }, `${w} x ${h}: one read of each a frame`);
+    tap = readout = names = null;
+    size(canvas, 1000, 984, 1, [5, 6], null, false, {}, {}, { pos: [0, 0, 0] }, ray, (lensW, lensH) => { lens = [lensW, lensH]; return lensW / lensH; }, travelView, touch, [0, 1, 0], project, null, null, rect, renderer, drawPeerNames, { eye: [0, 0, 0] });
+    assert.deepEqual(reads, { w: 1, h: 1 }, `${w} x ${h}: one read of each a frame, a tap's frame too`);
+    assert.deepEqual(tap, [w, h, w, h], 'the tap\'s ray and its rect take the frame\'s size');
     assert.deepEqual(lens, [w, h], 'the lens takes the frame\'s size');
+    assert.deepEqual(readout, [w, h], 'the travel readout is handed it');
     assert.deepEqual(dot, [w, h, w, h], 'the lock dot and its rect too');
     assert.deepEqual(seen.at(-1), { rect: [w, h], handed: [w, h] }, 'the world rect is the frame\'s, and the renderer is handed the size it was made from');
+    assert.deepEqual(names, [w, h], 'and the name pass is handed it');
   }
 });
 

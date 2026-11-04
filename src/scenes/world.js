@@ -27039,7 +27039,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     const scale = hudScale(canvas.width, canvas.height);
     drawText(renderer, townTalk.font, line, Math.round(8 * scale), Math.round(8 * scale), scale, [1, 0.85, 0.6, 1]);
   };
-  const drawPeerNames = (proj, view, eye) => {
+  const drawPeerNames = (proj, view, eye, clientW = -1, clientH = -1) => {   // the frame's canvas size, when it read one
     if (!remotePlayers) { sayNetStatus(null); return; }
     const covered = townTalk.hudCovered || (modes?.hudCovered ?? false);   // a window over the HUD covers the names too, and the status line with them
     // OVERWORLD NAMES: under the travel view the names over the heads stand down - the readout's marks name the players,
@@ -27054,7 +27054,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     // AUDIT NAME1 F2/F5: through the session's cache - one ray a peer every NAME_SIGHT_MS, and a name taken away
     // only once the ray has said "blocked" for NAME_SIGHT_HOLD_MS, so a railing crossing the line for a frame
     // does not strobe the name (and rebuild its element) on the way past.
-    const blocked = (head, id, viewProj) => glassCuts(projectToScreen(head, 1, 1, proj, view, null, false, viewProj)) || nameSight.blocked(player.collider, eye, id, head);   // GLASS-CLEAR: a player the glass's focus cut from its view, nameless in it; `viewProj` the name pass's product of the same two
+    const blocked = (head, id, viewProj) => glassCuts(projectToScreen(head, 1, 1, proj, view, null, false, viewProj)) || nameSight.blocked(player.collider, eye, id, head);   // a player the glass's focus cut from its view, nameless in it; `viewProj` the name pass's product of the same two
     // the docked HUD's viewport rect (E5), so the name lands over the head the world pass drew (AUDIT ONLINE C6/D3)
     // SOC4 (Mac: "the players name who are in a party together should turn green"): `colorOf` is the party's colour
     // for a peer - net/social.js colorOf answers PARTY_GREEN for my party's other tabs and null for everyone else,
@@ -27065,9 +27065,9 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     // measured in them), the drawing buffer's for the bitmap pass, which pays hudScale for the difference.
     remotePlayers.nameFrame({
       proj, view, eye, toScene: onlineToScene, covered: namesOff,
-      w: nameLayer ? canvas.clientWidth : canvas.width,
-      h: nameLayer ? canvas.clientHeight : canvas.height,
-      rect: worldViewportRect(canvas.clientWidth, canvas.clientHeight),
+      w: nameLayer ? (clientW >= 0 ? clientW : canvas.clientWidth) : canvas.width,
+      h: nameLayer ? (clientH >= 0 ? clientH : canvas.clientHeight) : canvas.height,
+      rect: worldViewportRect(clientW >= 0 ? clientW : canvas.clientWidth, clientH >= 0 ? clientH : canvas.clientHeight),
       layer: nameLayer, log: chatLog, colorOf: (id) => social?.colorOf(id) ?? null, blocked,
       renderer, font: townTalk.font, scale, hudScale: enhancedHudScale(),
       mask: pvpFlag.mask(wildNameMask, social),   // PVP-SKULL: each wears its skull, PVP-CONE: my party near - WILD3: in the open zone no name but my party's and my guild's - the rest are Strangers, in red
@@ -30070,7 +30070,7 @@ const _pixelOrder = [];   // NEAR-FIRST: the frame's pixel walk, nearest first -
     // the activation on that release. The frame after clears the ray.
     _tapClick = _tapArmed === 1 && !!_tapPoint && !_tapLockOnly;   // AUDIT PRE-MERGE 0928 U2: this frame lifts a finger's press (the gate's fire) - never the stick's lock-only tap (TS1) nor a quick-loot key's arm, which have no finger behind them
     if (_tapArmed > 0 && --_tapArmed === 0) {
-      _tapDir = (_tapPoint && _lastProj) ? rayDirFromScreen(_tapPoint[0], _tapPoint[1], canvas.clientWidth, canvas.clientHeight, _lastProj, _lastView, cam.pos, worldViewportRect(canvas.clientWidth, canvas.clientHeight)) : null;
+      _tapDir = (_tapPoint && _lastProj) ? rayDirFromScreen(_tapPoint[0], _tapPoint[1], clientW, clientH, _lastProj, _lastView, cam.pos, worldViewportRect(clientW, clientH)) : null;
     } else if (_tapArmed === 0 && _tapPoint) { _tapPoint = null; _tapDir = null; _tapLockOnly = false; }
     // AUDIT 28 W9: CameraRecoiler.Update - the reel from a hit, on the
     // detector's loss from the vitals rig, same paused gate (:50-51).
@@ -31465,7 +31465,7 @@ const _pixelOrder = [];   // NEAR-FIRST: the frame's pixel walk, nearest first -
     for (let i = 0; i < 3; i++) _dwEyeOffset[i] = mwv.eye[i] - cam.pos[i];   // DW-E5: the spawners' camera, as this frame placed it
     _lastProj = proj; _lastView = view;   // TI1: the tap ray unprojects through the frame the finger saw
     hcc.faceTeams(mwv.eye);   // WAGONS3: the team's billboards turned to the eye that draws them (the bench's, the third person's, the travel view's)
-    travelView?.drawHud();   // TV1: the readout over the view, through this frame's own matrices
+    travelView?.drawHud(clientW, clientH);   // the readout over the view, through this frame's own matrices and with its size
     if (touch) {   // TI1: the lock-on dot over the foe's chest, hidden behind the camera
       const _dp = _lockChest ? projectToScreen(_lockChest, clientW, clientH, proj, view, worldViewportRect(clientW, clientH)) : null;
       touch.setLockDot(_dp && _dp.front ? _dp.x : null, _dp?.y);
@@ -31809,7 +31809,7 @@ const _pixelOrder = [];   // NEAR-FIRST: the frame's pixel walk, nearest first -
     revenantAshoreTick();   // REVENANT-COMPANION: and the sworn
     renderer.setClearColor(SKY_CLEAR);   // INCIDENT 2026-09-04 / REVIEW 2026-09-05: this frame is the EXTERIOR's (the mode frames returned above and clear black in worldModes) - CameraClearManager.cs:51-57
     renderer.setFlashLight(sky.lightningLight() ?? boltFrame.flash ?? starfall?.flash() ?? null);   // STAR4: else a star's landing   // DS1: Dynamic Skies' LightningFlash, composed first on the point-light channel just stored; BOLT: else a near ground strike's own light, from where it struck
-    renderer.setWorldViewport(worldViewportRect(clientW, clientH), clientW, clientH);   // E5: ViewportChanger.Update, every frame - with the size, so the frame's beginFrame asks the layout nothing
+    renderer.setWorldViewport(worldViewportRect(clientW, clientH), clientW, clientH);   // ViewportChanger.Update, every frame - with the size, so the frame's beginFrame asks the layout nothing
     meterFor(renderer.gl)?.markCpu('begin');   // PERF-SIM1: the renderer's frame open
     renderer.beginFrame(proj, view, sunDirection(minute), WORLD_FRAME);   // AUDIT-EL F5: a WORLD frame - the lane replays its records for this one
     meterFor(renderer.gl)?.markCpu('bodies');   // PERF-ZONE2: the Morrowind bodies - the player's, every peer's - the wagon and the camps, which the renderer's own 'world' mark used to swallow
@@ -32330,7 +32330,7 @@ const _pixelOrder = [];   // NEAR-FIRST: the frame's pixel walk, nearest first -
         const batch = p.personBatches.get(person);
         batch.archive = person.archive;   // audit 2026-08-17: identity re-rolls per spawn - re-point the batch
         const pt = personTex.get(person.archive);
-        const rkey = recordFrameKey(out.record, out.frame);   // MAC4: the record CARRIES its frame - `record#frame`, made once a pair
+        const rkey = recordFrameKey(out.record, out.frame);   // the record CARRIES its frame - `record#frame`, made once a pair
         if (!renderer.textures.has(personTextureKey(person.archive, out.record, out.frame))) uploadRecordFrame(person.archive, out.record, out.frame);
         const sz = mobileBillboardSize(pt, out.record);   // AUDIT MM1: MobilePersonBillboard.cs:343 - the xml scale, on every record
         batch.record = rkey;
@@ -32421,7 +32421,7 @@ const _pixelOrder = [];   // NEAR-FIRST: the frame's pixel walk, nearest first -
       livePersonBatches.push(...exteriorFoes.batches(), ...navalCrew.batches());
       if (playerSpawned) _townWatchFrame(foeDt);   // DISC19-F: the town's answer to what the pools just did
       if (playerSpawned) raidingPartiesFrame(gamePaused() ? 0 : foeDt);   // RAID1: the raids' Update - after the pools moved (a death counts on the frame it falls) and the watch answered, its clocks held by a pause (fix 7)
-      markFoeReach(bothInto(_foesBoth, cityGuards.guards, exteriorFoes.foes), { aboard: playerAfloat() && !(walkMode && playerSpawned && player.isPlayerSwimming), seaY: tvSeaY() });   // WATER-FOES: aboard and dry, a foe in the water reaches no one - no enemy nearby (the pools, the watch and the raids done; the list refilled, as the raids may have added to it)
+      markFoeReach(bothInto(_foesBoth, cityGuards.guards, exteriorFoes.foes), { aboard: playerAfloat() && !(walkMode && playerSpawned && player.isPlayerSwimming), seaY: tvSeaY() });   // aboard and dry, a foe in the water reaches no one - no enemy nearby (the pools, the watch and the raids done; the list refilled, as the raids may have added to it)
     }
     };
     framePools();
@@ -33081,7 +33081,7 @@ const _pixelOrder = [];   // NEAR-FIRST: the frame's pixel walk, nearest first -
       // (TransportManager's own comment, and EnhancedRiding.cs:234-235's), and the rig drew first, so the horse's
       // head covered the hand and the blade's root. Drawn here, after the mount and before drawHud.
       if (!poiEditor?.active()) { if (walkMode && playerSpawned && !tvf) weaponRig.draw({ paralyzed }); }   // TV1: no hand on a camera 450 m up; POI-3: nor on the editor's eye
-      drawPeerNames(proj, view, mwv.eye);   // ONLINE1: the names over the heads
+      drawPeerNames(proj, view, mwv.eye, clientW, clientH);   // the names over the heads, with the frame's size
       navalTags(proj, view, mwv.eye);   // AUDIT NAV1 (#14): the ships' tags
       navalCrewBars(proj, view, mwv.eye);   // SHIPMATES: the crew's green bars
       navalCrewLines(proj, view, mwv.eye, dt);   // LIVING CREW: the lines over their heads

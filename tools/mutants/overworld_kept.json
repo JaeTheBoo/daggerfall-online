@@ -241,5 +241,41 @@
     "tests": [
       "test/scenes/tv_marks_kept.test.js"
     ]
+  },
+  {
+    "name": "TV-MARKS-KEPT-absent-keys-never-let-go",
+    "file": "src/scenes/travelView.js",
+    "old": "    if (markRecords.size > distinct)\n",
+    "new": "    if (false)\n",
+    "tests": [
+      "test/scenes/tv_marks_kept.test.js"
+    ]
+  },
+  {
+    "name": "TV-MARKS-KEPT-kept-while-the-view-is-off",
+    "file": "src/scenes/travelView.js",
+    "old": "      if (markRecords.size) markRecords.clear();\n",
+    "new": "",
+    "tests": [
+      "test/scenes/tv_marks_kept.test.js"
+    ]
+  },
+  {
+    "name": "TV-DOTS-the-canvas-read-whatever-is-handed",
+    "file": "src/scenes/travelView.js",
+    "old": "          w: (clientW >= 0 ? clientW : deps.canvas?.clientWidth) || Infinity,\n",
+    "new": "          w: deps.canvas?.clientWidth || Infinity,\n",
+    "tests": [
+      "test/scenes/tv_marks_kept.test.js"
+    ]
+  },
+  {
+    "name": "TV-DOTS-a-handed-nothing-read-again",
+    "file": "src/scenes/travelView.js",
+    "old": "          h: (clientH >= 0 ? clientH : deps.canvas?.clientHeight) || Infinity,\n",
+    "new": "          h: (clientH > 0 ? clientH : deps.canvas?.clientHeight) || Infinity,\n",
+    "tests": [
+      "test/scenes/tv_marks_kept.test.js"
+    ]
   }
 ]

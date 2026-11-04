@@ -32,8 +32,10 @@ frame is `Performance-Exterior.md`.
   decode workers where the page has them, the door the player's own body takes. A worn-armour sprite's strips are
   decoded there too (`src/net/peer/peerRiders.js` `decodeUrl`).
 - An Eye of the Beholder walker keeps its sprite answer while its table, view, frame and look hold. A look's outfit is
-  read once for each list of items, and its warm signature only when the look changes. The art store makes an answer's
-  texture key, renderer key and look code once, so a kept answer builds no key string (`src/net/peer/peerRiders.js`).
+  read once for each list of items, and its warm signature only when the look changes. A kept answer carries its
+  texture key, renderer key and look code, made once with it: the art store and the figure's batch take those and
+  build none again. A rider's answer is new each frame, so its keys are made as it is drawn and kept nowhere
+  (`src/net/peer/peerRiders.js`).
 - Names move by their transform, each value compared with what the layer last wrote; a name with nobody to label keeps
   no label. Each name's writers are made once, and a number is compared before its string is built
   (`src/ui/nameLayer.js`). The name pass hands its view-projection product to the sight test, and the host's glass test

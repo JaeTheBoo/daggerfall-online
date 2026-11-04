@@ -116,3 +116,27 @@ test('a kept list\'s gather, a wide-face count and a sphere query grow no list: 
   assert.ok(m.wide - m.wideNone < 16, `four wide faces handed: ${m.wide.toFixed(2)} bytes a query, ${m.wideNone.toFixed(2)} with none`);
   assert.ok(m.overlapCells - m.overlapApart < 16, `a room's cells handed: ${m.overlapCells.toFixed(2)} bytes a query, ${m.overlapApart.toFixed(2)} with none near`);
 });
+
+test('the cell lists a sphere query took are let go once a later query takes fewer, so a torn-down bucket\'s cells are not held: a weak reference to each is cleared, in a node of its own (mutant: the slots past the count kept)', () => {
+  const href = (p) => JSON.stringify(new URL(`../../${p}`, import.meta.url).href);
+  const script = `
+    const { Collider } = await import(${href('src/player/collider.js')});
+    const scene = ${scene.toString()};
+    const tick = () => new Promise((resolve) => setTimeout(resolve, 0));
+    const collider = scene(Collider, [['room', -2, -2, 2, 2, 0], ['room', -2, -2, 2, 2, 4], ['tile', 20.2, 0.2, 20.8, 0.8, 0]]);
+    collider.sphereOverlaps([0.3, 2, 0.3], 1);
+    const cells = [...collider._buckets.get('room').grid.values()].map((cell) => new WeakRef(cell));
+    collider.removeBucket('room');
+    const touched = collider.sphereOverlaps([20.5, 0.5, 0.5], 1);
+    await tick();
+    globalThis.gc(); globalThis.gc();
+    await tick();
+    console.log(JSON.stringify({ cells: cells.length, touched, held: cells.filter((ref) => ref.deref() !== undefined).length }));
+  `;
+  const run = spawnSync(process.execPath, [...ALLOC_CHILD_ARGS, '--input-type=module', '-e', script], { encoding: 'utf8' });
+  assert.equal(run.status, 0, run.stderr);
+  const m = JSON.parse(run.stdout.trim().split('\n').pop());
+  assert.equal(m.cells, 9, 'the room filed in nine cells, every one within the first query\'s reach');
+  assert.equal(m.touched, true, 'the second query reached the tile, one cell of its own');
+  assert.equal(m.held, 0, `${m.held} of the torn-down room's cell lists still held`);
+});

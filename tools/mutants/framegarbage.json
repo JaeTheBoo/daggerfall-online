@@ -112,6 +112,41 @@
     "tests": ["test/scenes/worldframekept.test.js"]
   },
   {
+    "name": "FRAME-GARBAGE-the-tap-ray-asks-the-layout-again",
+    "file": "src/scenes/world.js",
+    "old": "rayDirFromScreen(_tapPoint[0], _tapPoint[1], clientW, clientH, _lastProj, _lastView, cam.pos, worldViewportRect(clientW, clientH))",
+    "new": "rayDirFromScreen(_tapPoint[0], _tapPoint[1], canvas.clientWidth, canvas.clientHeight, _lastProj, _lastView, cam.pos, worldViewportRect(canvas.clientWidth, canvas.clientHeight))",
+    "tests": ["test/scenes/worldframekept.test.js"]
+  },
+  {
+    "name": "FRAME-GARBAGE-the-travel-readout-is-not-handed-the-size",
+    "file": "src/scenes/world.js",
+    "old": "travelView?.drawHud(clientW, clientH);",
+    "new": "travelView?.drawHud();",
+    "tests": ["test/scenes/worldframekept.test.js"]
+  },
+  {
+    "name": "FRAME-GARBAGE-the-name-pass-is-not-handed-the-size",
+    "file": "src/scenes/world.js",
+    "old": "drawPeerNames(proj, view, mwv.eye, clientW, clientH);",
+    "new": "drawPeerNames(proj, view, mwv.eye);",
+    "tests": ["test/scenes/worldframekept.test.js"]
+  },
+  {
+    "name": "FRAME-GARBAGE-the-name-pass-asks-the-layout-whatever-it-is-handed",
+    "file": "src/scenes/world.js",
+    "old": "      w: nameLayer ? (clientW >= 0 ? clientW : canvas.clientWidth) : canvas.width,\n      h: nameLayer ? (clientH >= 0 ? clientH : canvas.clientHeight) : canvas.height,\n      rect: worldViewportRect(clientW >= 0 ? clientW : canvas.clientWidth, clientH >= 0 ? clientH : canvas.clientHeight),\n",
+    "new": "      w: nameLayer ? canvas.clientWidth : canvas.width,\n      h: nameLayer ? canvas.clientHeight : canvas.height,\n      rect: worldViewportRect(canvas.clientWidth, canvas.clientHeight),\n",
+    "tests": ["test/net/name1_bubbles.test.js"]
+  },
+  {
+    "name": "FRAME-GARBAGE-the-near-cells-hold-a-torn-down-bucket-s-lists",
+    "file": "src/player/collider.js",
+    "old": "  for (let i = n; i < nearHeld; i++) NEAR[i] = null;\n  nearHeld = n;\n",
+    "new": "  nearHeld = n;\n",
+    "tests": ["test/player/keptscratch.test.js"]
+  },
+  {
     "name": "FRAME-GARBAGE-the-walk-list-emptied-and-pushed-again",
     "file": "src/scenes/world.js",
     "old": "pixelsInto(_pixelOrder, built, state.current.x, state.current.y);",
