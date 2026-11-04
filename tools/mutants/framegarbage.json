@@ -140,6 +140,62 @@
     "tests": ["test/net/name1_bubbles.test.js"]
   },
   {
+    "name": "FRAME-GARBAGE-the-ships-tags-are-not-handed-the-size",
+    "file": "src/scenes/world.js",
+    "old": "navalTags(proj, view, mwv.eye, clientW, clientH);",
+    "new": "navalTags(proj, view, mwv.eye);",
+    "tests": ["test/scenes/worldframekept.test.js"]
+  },
+  {
+    "name": "FRAME-GARBAGE-the-crew-bars-are-not-handed-the-size",
+    "file": "src/scenes/world.js",
+    "old": "navalCrewBars(proj, view, mwv.eye, clientW, clientH);",
+    "new": "navalCrewBars(proj, view, mwv.eye);",
+    "tests": ["test/scenes/worldframekept.test.js"]
+  },
+  {
+    "name": "FRAME-GARBAGE-the-crew-lines-are-not-handed-the-size",
+    "file": "src/scenes/world.js",
+    "old": "navalCrewLines(proj, view, mwv.eye, dt, clientW, clientH);",
+    "new": "navalCrewLines(proj, view, mwv.eye, dt);",
+    "tests": ["test/scenes/worldframekept.test.js"]
+  },
+  {
+    "name": "FRAME-GARBAGE-the-wild-marks-are-not-handed-the-size",
+    "file": "src/scenes/world.js",
+    "old": "wildMarksFrame(proj, view, mwv.eye, clientW, clientH);",
+    "new": "wildMarksFrame(proj, view, mwv.eye);",
+    "tests": ["test/scenes/worldframekept.test.js"]
+  },
+  {
+    "name": "FRAME-GARBAGE-the-ships-tags-ask-the-layout-whatever-they-are-handed",
+    "file": "src/scenes/world.js",
+    "old": "    const w = clientW >= 0 ? clientW : canvas.clientWidth, h = clientH >= 0 ? clientH : canvas.clientHeight, rect = worldViewportRect(w, h);   // the street frame's own read",
+    "new": "    const w = canvas.clientWidth, h = canvas.clientHeight, rect = worldViewportRect(w, h);   // the street frame's own read",
+    "tests": ["test/scenes/worldframekept.test.js"]
+  },
+  {
+    "name": "FRAME-GARBAGE-the-crew-bars-ask-the-layout-whatever-they-are-handed",
+    "file": "src/scenes/world.js",
+    "old": "      const w = clientW >= 0 ? clientW : canvas.clientWidth, h = clientH >= 0 ? clientH : canvas.clientHeight, rect = worldViewportRect(w, h);\n      // CREW-COMPANIONS: indoors and underground",
+    "new": "      const w = canvas.clientWidth, h = canvas.clientHeight, rect = worldViewportRect(w, h);\n      // CREW-COMPANIONS: indoors and underground",
+    "tests": ["test/scenes/worldframekept.test.js"]
+  },
+  {
+    "name": "FRAME-GARBAGE-the-crew-lines-ask-the-layout-whatever-they-are-handed",
+    "file": "src/scenes/world.js",
+    "old": "      const w = clientW >= 0 ? clientW : canvas.clientWidth, h = clientH >= 0 ? clientH : canvas.clientHeight, rect = worldViewportRect(w, h);\n      for (const l of navalCrew.speech()) {",
+    "new": "      const w = canvas.clientWidth, h = canvas.clientHeight, rect = worldViewportRect(w, h);\n      for (const l of navalCrew.speech()) {",
+    "tests": ["test/scenes/worldframekept.test.js"]
+  },
+  {
+    "name": "FRAME-GARBAGE-the-wild-marks-ask-the-layout-whatever-they-are-handed",
+    "file": "src/scenes/world.js",
+    "old": "const w = clientW >= 0 ? clientW : canvas.clientWidth, h = clientH >= 0 ? clientH : canvas.clientHeight, rect = worldViewportRect(w, h), t = performance.now() / 1000;",
+    "new": "const w = canvas.clientWidth, h = canvas.clientHeight, rect = worldViewportRect(w, h), t = performance.now() / 1000;",
+    "tests": ["test/scenes/worldframekept.test.js"]
+  },
+  {
     "name": "FRAME-GARBAGE-the-near-cells-hold-a-torn-down-bucket-s-lists",
     "file": "src/player/collider.js",
     "old": "  for (let i = n; i < nearHeld; i++) NEAR[i] = null;\n  nearHeld = n;\n",

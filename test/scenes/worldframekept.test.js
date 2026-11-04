@@ -37,6 +37,8 @@ const one = (list, what) => {
 const statement = (starts) => one(BODY.filter((s) => text(s).startsWith(starts)), `statement starting ${starts}`);
 const argumentOf = (name) => text(one(IN_FRAME.filter((n) => n.type === 'CallExpression' && n.callee.type === 'Identifier' && n.callee.name === name), `call of ${name}`).arguments[0]);
 
+/** The street's passes drawn after the names, each handed the frame's size. */
+const STREET_PASSES = ['navalTags', 'navalCrewBars', 'navalCrewLines', 'wildMarksFrame'];
 /** The host's lines, as world.js holds them. */
 const SRC = {
   byDist2: text(one(AST.body.filter((s) => s.type === 'VariableDeclaration' && s.declarations[0].id.name === 'byDist2'), 'comparator').declarations[0].init),
@@ -54,6 +56,7 @@ const SRC = {
     one(BODY.filter((s) => s.type === 'IfStatement' && text(s).startsWith('if (touch) {') && text(s).includes('_lockChest')), 'lock dot'),
     statement('renderer.setWorldViewport('),
     one(IN_FRAME.filter((n) => n.type === 'ExpressionStatement' && text(n).startsWith('drawPeerNames(')), 'name pass'),
+    ...STREET_PASSES.map((name) => one(IN_FRAME.filter((n) => n.type === 'ExpressionStatement' && text(n).startsWith(`${name}(`)), `call of ${name}`)),
   ].map(text).join('\n'),
 };
 /** Each as a function of what it reads. Names a version does not read are handed in unread. */
@@ -64,7 +67,7 @@ const PARAMS = {
   doorways: ['cityGuards', 'exteriorFoes', '_foesBoth', 'bothInto'],
   reach: ['cityGuards', 'exteriorFoes', '_foesBoth', 'bothInto'],
   lastPos: ['cam', 'copiedInto'],
-  size: ['canvas', 'now', 'last', '_tapArmed', '_tapPoint', '_tapDir', '_tapLockOnly', '_lastProj', '_lastView', 'cam', 'rayDirFromScreen', 'largeHudWorldAspect', 'travelView', 'touch', '_lockChest', 'projectToScreen', 'proj', 'view', 'worldViewportRect', 'renderer', 'drawPeerNames', 'mwv'],
+  size: ['canvas', 'now', 'last', '_tapArmed', '_tapPoint', '_tapDir', '_tapLockOnly', '_lastProj', '_lastView', 'cam', 'rayDirFromScreen', 'largeHudWorldAspect', 'travelView', 'touch', '_lockChest', 'projectToScreen', 'proj', 'view', 'worldViewportRect', 'renderer', 'drawPeerNames', 'mwv', ...STREET_PASSES],
 };
 const BODIES = {
   fill: SRC.fill,
@@ -160,7 +163,7 @@ test('the still-tracker\'s last position: the camera\'s, kept in one array refil
   assert.ok(seen.every((s) => s === seen[0]), 'one array, refilled');
 });
 
-test('the canvas\'s size is read once a frame, at its start: the tap\'s ray, the lens, the travel readout, the lock dot, the world rect, the renderer and the name pass all take that read, and a frame after a resize takes the new size (mutant: a read left at a use, or a pass handed no size)', () => {
+test('the canvas\'s size is read once a frame, at its start: the tap\'s ray, the lens, the travel readout, the lock dot, the world rect, the renderer, the name pass and the four passes after it all take that read, and a frame after a resize takes the new size (mutant: a read left at a use, or a pass handed no size)', () => {
   const size = make('size');
   const reads = { w: 0, h: 0 };
   const box = { w: 1280, h: 720 };
@@ -174,11 +177,19 @@ test('the canvas\'s size is read once a frame, at its start: the tap\'s ray, the
   const ray = (x, y, w, h, proj, view, eye, r) => { tap = [w, h, ...r.of]; return [0, 0, 1]; };
   const travelView = { drawHud: (...handed) => { readout = handed; } };
   const drawPeerNames = (proj, view, eye, ...handed) => { names = handed; };
+  let street = {};
+  const passes = {
+    navalTags: (proj, view, eye, ...handed) => { street.navalTags = handed; },
+    navalCrewBars: (proj, view, eye, ...handed) => { street.navalCrewBars = handed; },
+    navalCrewLines: (proj, view, eye, dt, ...handed) => { street.navalCrewLines = handed; },
+    wildMarksFrame: (proj, view, eye, ...handed) => { street.wildMarksFrame = handed; },
+  };
   for (const [w, h] of [[1280, 720], [1280, 720], [800, 1200]]) {
     box.w = w; box.h = h; reads.w = 0; reads.h = 0;
     let lens = null;
     tap = readout = names = null;
-    size(canvas, 1000, 984, 1, [5, 6], null, false, {}, {}, { pos: [0, 0, 0] }, ray, (lensW, lensH) => { lens = [lensW, lensH]; return lensW / lensH; }, travelView, touch, [0, 1, 0], project, null, null, rect, renderer, drawPeerNames, { eye: [0, 0, 0] });
+    street = {};
+    size(canvas, 1000, 984, 1, [5, 6], null, false, {}, {}, { pos: [0, 0, 0] }, ray, (lensW, lensH) => { lens = [lensW, lensH]; return lensW / lensH; }, travelView, touch, [0, 1, 0], project, null, null, rect, renderer, drawPeerNames, { eye: [0, 0, 0] }, ...STREET_PASSES.map((name) => passes[name]));
     assert.deepEqual(reads, { w: 1, h: 1 }, `${w} x ${h}: one read of each a frame, a tap's frame too`);
     assert.deepEqual(tap, [w, h, w, h], 'the tap\'s ray and its rect take the frame\'s size');
     assert.deepEqual(lens, [w, h], 'the lens takes the frame\'s size');
@@ -186,6 +197,42 @@ test('the canvas\'s size is read once a frame, at its start: the tap\'s ray, the
     assert.deepEqual(dot, [w, h, w, h], 'the lock dot and its rect too');
     assert.deepEqual(seen.at(-1), { rect: [w, h], handed: [w, h] }, 'the world rect is the frame\'s, and the renderer is handed the size it was made from');
     assert.deepEqual(names, [w, h], 'and the name pass is handed it');
+    assert.deepEqual(street, Object.fromEntries(STREET_PASSES.map((name) => [name, [w, h]])), 'and so are the four passes drawn after it');
+  }
+});
+
+test('the four passes after the names - the ships\' tags, the crew\'s bars and lines, the wild marks - lay their points out in a size they are handed and read no layout, and one handed none reads it once (mutant: a pass that reads the layout whatever it is handed)', () => {
+  const reads = { w: 0, h: 0 };
+  const canvas = { get clientWidth() { reads.w++; return 1280; }, get clientHeight() { reads.h++; return 720; } };
+  const sizes = new Set();   // each size a pass laid its points out in: its rect's, each projection's, its helpers'
+  const laid = (w, h) => { sizes.add(`${w}x${h}`); };
+  const foe = { dead: false, entity: { maxHealth: 10, health: 10 }, ai: { feet: [0, 0, 5], height: 1.8 } };
+  const scope = {
+    canvas, document: {}, travelView: null, player: { collider: null },
+    townTalk: { overlayActive: false, hudHidden: false }, gamePaused: () => false, _mode: () => 'exterior', navalOn: () => true,
+    worldViewportRect: (w, h) => { laid(w, h); return { x: 0, y: 0, w: 1, h: 1 }; },
+    projectToScreen: (p, w, h) => { laid(w, h); return { front: false, x: 0, y: 0 }; },
+    worldRectPx: (r, w, h) => { laid(w, h); return { x: 0, y: 0, w, h }; },
+    livingLinePoints: (points, w, h) => laid(w, h),
+    naval: { tags: () => [{ id: 't', point: [0, 0, 5] }] }, navalCrew: { speech: () => [{ head: [0, 2, 5], member: {}, text: 'Ho' }] },
+    exteriorFoes: { foes: [foe] }, _insidePool: () => [], isShipmate: () => true, crewBarPoint: (feet) => feet,
+    foeAlerted: () => true, _inAnyLocationRect: () => false, _wildMarkAt: new WeakMap(), _wildGate: false,
+    NAVAL_TAG_RANGE: 1e9, CREW_BAR_RANGE: 1e9, CREW_SAY_RANGE: 1e9, WILD_MARK_RANGE: 1e9, WILD_MARK_S: 5, CAPSULE_HEIGHT: 1.8,
+    enhancedHudScale: () => 1, drawNavalTags() {}, drawCrewBars() {}, drawCrewLines() {}, drawWildMarks() {},
+  };
+  const names = Object.keys(scope);
+  for (const name of STREET_PASSES) {
+    const lifted = text(one(ALL.filter((n) => n.type === 'FunctionDeclaration' && n.id?.name === name), `pass ${name}`));
+    const pass = new Function(...names, `"use strict";\n${lifted}\nreturn ${name};`)(...names.map((k) => scope[k]));
+    const run = (...handed) => {
+      reads.w = 0;
+      reads.h = 0;
+      sizes.clear();
+      pass(null, null, [0, 0, 0], ...(name === 'navalCrewLines' ? [0] : []), ...handed);
+      return { reads: { ...reads }, sizes: [...sizes] };
+    };
+    assert.deepEqual(run(800, 600), { reads: { w: 0, h: 0 }, sizes: ['800x600'] }, `${name}: handed the frame's size, it lays its points out in it and reads no layout`);
+    assert.deepEqual(run(), { reads: { w: 1, h: 1 }, sizes: ['1280x720'] }, `${name}: handed none, it reads the layout once`);
   }
 });
 

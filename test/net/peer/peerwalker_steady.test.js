@@ -90,7 +90,7 @@ test('a look\'s outfit is read from its items once a list, however many frames i
   assert.match(w.walkers.get('w').batch.record, /^lcl@0_/, 'a new list: its own outfit drawn');
 });
 
-test('a kept answer\'s keys are made once: five steady frames of a worn-armour walker split and replace no key (mutant: the keys made every frame)', async () => {
+test('a kept answer\'s keys are made once: five steady frames of a worn-armour walker split and replace no key and read no record to build one (mutants: the keys made every frame; the texture key or the batch key built again)', async () => {
   const renderer = {
     textures: { has: () => true },
     uploadTexture() {},
@@ -105,12 +105,16 @@ test('a kept answer\'s keys are made once: five steady frames of a worn-armour w
   await settle();
   frame();
   assert.match(w.walkers.get('w').batchKey ?? '', /:lp[0-6]l@0_/, 'the fixture is real: the walker stands in its plate, its picture up');
+  const kept = w.walkers.get('w').asked.sprite, rec = kept.rec;
+  let recReads = 0;
+  Object.defineProperty(kept, 'rec', { get() { recReads++; return rec; }, enumerable: true });
   const { split, replace } = String.prototype;
   const calls = { split: 0, replace: 0 };
   String.prototype.split = function (...a) { calls.split++; return split.apply(this, a); };
   String.prototype.replace = function (...a) { calls.replace++; return replace.apply(this, a); };
   try { for (let i = 0; i < 5; i++) frame(); } finally { String.prototype.split = split; String.prototype.replace = replace; }
   assert.deepEqual(calls, { split: 0, replace: 0 }, 'its look\'s code and its renderer key kept with its answer');
+  assert.equal(recReads, 0, 'its texture key and its batch key taken from its keys, never built from its record again');
 });
 
 test('a rider\'s answer is new every frame, and the art store keeps no record for it: twenty steady frames of ten riders write no WeakMap (mutant: every answer\'s keys kept)', async () => {

@@ -295,6 +295,15 @@
     ]
   },
   {
+    "name": "FB1022D-PEER-ART-kept-answer-trusted",
+    "file": "src/net/peer/peerRiders.js",
+    "old": "!renderer.textures.has(keys ? keys.rendererKey : k.replace(':', '_'))",
+    "new": "!keys && !renderer.textures.has(k.replace(':', '_'))",
+    "tests": [
+      "test/net/peer/fb1022d_peerart.test.js"
+    ]
+  },
+  {
     "name": "FB1022D-PEER-ART-my-body-trusted",
     "file": "src/player/eyeOfTheBeholder/eotbBody.js",
     "old": "&& renderer.textures?.has && !renderer.textures.has(cacheKey(s).replace(':', '_'))) { tex.delete(cacheKey(s)); have = undefined; }",

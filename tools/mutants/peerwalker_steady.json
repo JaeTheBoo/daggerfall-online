@@ -80,6 +80,26 @@
     "why": "a kept answer's texture key, renderer key and look code built again every frame"
   },
   {
+    "name": "WALKER-STEADY-batch-key-built-again",
+    "file": "src/net/peer/peerRiders.js",
+    "old": "      const key = keys ? keys.texKey : `${s.archive}:${s.rec}`;\n",
+    "new": "      const key = `${s.archive}:${s.rec}`;\n",
+    "tests": [
+      "test/net/peer/peerwalker_steady.test.js"
+    ],
+    "why": "a kept answer's batch key built again from its archive and record every frame"
+  },
+  {
+    "name": "WALKER-STEADY-texture-key-built-again",
+    "file": "src/net/peer/peerRiders.js",
+    "old": "    const k = keys ? keys.texKey : `${s.archive}:${s.rec}`;\n",
+    "new": "    const k = `${s.archive}:${s.rec}`;\n",
+    "tests": [
+      "test/net/peer/peerwalker_steady.test.js"
+    ],
+    "why": "a kept answer's texture key built again from its archive and record every frame"
+  },
+  {
     "name": "WALKER-STEADY-every-answer-s-keys-kept",
     "file": "src/net/peer/peerRiders.js",
     "old": "  function ensure(s, keys = null) {\n",

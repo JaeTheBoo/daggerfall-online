@@ -9481,10 +9481,10 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
    *  and the docked HUD's rect, hidden behind the land by a sight cache of their own (the names' law: NAME1), under
    *  every window, a pause, the HUD hidden and the travel view; the readout's tag layer wears them. */
   const shipSight = createSightCache();   // the ships' own, the session's - made once with the host (NAME1: never a frame's)
-  function navalTags(proj, view, eye) {
+  function navalTags(proj, view, eye, clientW = -1, clientH = -1) {
     if (!navalOn() || typeof document === 'undefined') return;
     const covered = townTalk.overlayActive || gamePaused() || !!townTalk.hudHidden || _mode() !== 'exterior' || !!travelView?.active;
-    const w = canvas.clientWidth, h = canvas.clientHeight, rect = worldViewportRect(w, h);
+    const w = clientW >= 0 ? clientW : canvas.clientWidth, h = clientH >= 0 ? clientH : canvas.clientHeight, rect = worldViewportRect(w, h);   // the street frame's own read, handed on: a read here, after the names' DOM writes, could force a layout
     const points = [];
     for (const t of covered ? [] : naval.tags()) {
       const at = projectToScreen(t.point, w, h, proj, view, rect);
@@ -9503,12 +9503,12 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
   const crewSight = createSightCache();   // the crew's own, the session's (NAME1: never a frame's)
   const _crewKeys = new WeakMap();
   let _crewKey = 0;
-  function navalCrewBars(proj, view, eye) {
+  function navalCrewBars(proj, view, eye, clientW = -1, clientH = -1) {
     if (typeof document === 'undefined') return;
     const covered = townTalk.overlayActive || gamePaused() || !!townTalk.hudHidden || !!travelView?.active;
     const points = [];
     if (!covered) {
-      const w = canvas.clientWidth, h = canvas.clientHeight, rect = worldViewportRect(w, h);
+      const w = clientW >= 0 ? clientW : canvas.clientWidth, h = clientH >= 0 ? clientH : canvas.clientHeight, rect = worldViewportRect(w, h);
       // CREW-COMPANIONS: indoors and underground, my companions' (the street's pool holds them outdoors, with the rest)
       for (const f of _mode() === 'exterior' ? exteriorFoes.foes : _insidePool()) {   // AUDIT CC-A10: indoors and underground the place's own list - a peer's companions too   // mine on a deck, and a room's crew its owner names (exteriorFoes.js `cw`)
         const feet = f.ai?.feet;
@@ -9622,12 +9622,12 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
    *  land by the crew's own sight cache, under the covers the bars keep. */
   const _sayKeys = new WeakMap();
   let _sayKey = 0;
-  function navalCrewLines(proj, view, eye, dt = 0) {
+  function navalCrewLines(proj, view, eye, dt = 0, clientW = -1, clientH = -1) {
     if (typeof document === 'undefined') return;
     const covered = townTalk.overlayActive || gamePaused() || !!townTalk.hudHidden || _mode() !== 'exterior' || !!travelView?.active;
     const points = [];
     if (!covered) {
-      const w = canvas.clientWidth, h = canvas.clientHeight, rect = worldViewportRect(w, h);
+      const w = clientW >= 0 ? clientW : canvas.clientWidth, h = clientH >= 0 ? clientH : canvas.clientHeight, rect = worldViewportRect(w, h);
       for (const l of navalCrew.speech()) {
         const d = Math.hypot(l.head[0] - eye[0], l.head[1] - eye[1], l.head[2] - eye[2]);
         if (d > CREW_SAY_RANGE) continue;
@@ -9742,12 +9742,12 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
   const _wildMarkKeys = new WeakMap();
   const _wildMarkAt = new WeakMap();
   let _wildMarkKey = 0;
-  function wildMarksFrame(proj, view, eye) {
+  function wildMarksFrame(proj, view, eye, clientW = -1, clientH = -1) {
     if (typeof document === 'undefined') return;
     const covered = townTalk.overlayActive || gamePaused() || !!townTalk.hudHidden || _mode() !== 'exterior' || !!travelView?.active;
     const points = [];
     if (!covered) {
-      const w = canvas.clientWidth, h = canvas.clientHeight, rect = worldViewportRect(w, h), t = performance.now() / 1000;
+      const w = clientW >= 0 ? clientW : canvas.clientWidth, h = clientH >= 0 ? clientH : canvas.clientHeight, rect = worldViewportRect(w, h), t = performance.now() / 1000;
       for (const f of exteriorFoes.foes) {
         if (f.dead || !f.ai?.feet || !foeAlerted(f)) { _wildMarkAt.delete(f); continue; }
         if (!_wildMarkAt.has(f)) _wildMarkAt.set(f, t);
@@ -33082,10 +33082,10 @@ const _pixelOrder = [];   // NEAR-FIRST: the frame's pixel walk, nearest first -
       // head covered the hand and the blade's root. Drawn here, after the mount and before drawHud.
       if (!poiEditor?.active()) { if (walkMode && playerSpawned && !tvf) weaponRig.draw({ paralyzed }); }   // TV1: no hand on a camera 450 m up; POI-3: nor on the editor's eye
       drawPeerNames(proj, view, mwv.eye, clientW, clientH);   // the names over the heads, with the frame's size
-      navalTags(proj, view, mwv.eye);   // AUDIT NAV1 (#14): the ships' tags
-      navalCrewBars(proj, view, mwv.eye);   // SHIPMATES: the crew's green bars
-      navalCrewLines(proj, view, mwv.eye, dt);   // LIVING CREW: the lines over their heads
-      wildMarksFrame(proj, view, mwv.eye);   // WILD-ALERT: the "!" over an alerted foe
+      navalTags(proj, view, mwv.eye, clientW, clientH);   // the ships' tags
+      navalCrewBars(proj, view, mwv.eye, clientW, clientH);   // the crew's green bars
+      navalCrewLines(proj, view, mwv.eye, dt, clientW, clientH);   // the lines over the crew's heads
+      wildMarksFrame(proj, view, mwv.eye, clientW, clientH);   // the "!" over an alerted foe
       // WORLD-HOVER: the plaque, where this host already draws its HUD.
       // It races EXACTLY what the press races - the same six live picks
       // against the same door/person/board set, settled by the same
