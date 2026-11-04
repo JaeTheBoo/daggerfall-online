@@ -10,18 +10,17 @@
 import { waterCorners, WATER_DRAW_MASK_TABLE, SHORE_FAMILIES } from './water/waterCorners.js';
 import { PUDDLE_RECORDS } from './puddleMask.js'; // the shallow-water art's records, one list
 import { convertTile } from './terrain/terrainSurface.js';
-import { GROUND_RECORD_LIMIT as RECORD_LIMIT } from './terrain/terrainTiles.js'; // MeshReader.cs:487's marker, one home
-import { GROUND_KIND } from './terrain/groundEdge.js';
+import { GROUND_RECORD_LIMIT as RECORD_LIMIT, DIRT, GRASS, STONE } from './terrain/terrainTiles.js'; // MeshReader.cs:487's marker, one home
 import { ROAD_PAVING } from './road/roadEdge.js';
 
 /** The shallow-water art: a patch made of these alone is a puddle, whatever its size. */
 const PUDDLE = new Set(PUDDLE_RECORDS);
 /** Whole ground, one kind to every corner: dirt, grass, stone and the paving. */
-const WHOLE = new Set([GROUND_KIND.dirt, GROUND_KIND.grass, GROUND_KIND.stone, ROAD_PAVING]);
+const WHOLE = new Set([DIRT, GRASS, STONE, ROAD_PAVING]);
 /** A shore's land by its record: the water-dirt family's dirt, the water-grass twins' grass, the water-stone's stone. */
 const SHORE_LAND = new Map(
   SHORE_FAMILIES.flatMap((family, k) =>
-    family.map((record) => [record, [GROUND_KIND.dirt, GROUND_KIND.grass, GROUND_KIND.stone][k]]),
+    family.map((record) => [record, [DIRT, GRASS, STONE][k]]),
   ),
 );
 /** An RMB block's ground is 16 tiles a side. */

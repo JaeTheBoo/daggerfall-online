@@ -450,6 +450,7 @@ on:
       - "src/world/puddleDry.js"
       - "src/world/puddleMask.js"
       - "src/world/road/pathData.js"
+      - "src/world/road/roadEdge.js"
       - "src/world/road/roadNetwork.js"
       - "src/world/spawnedDungeons.js"
       - "src/world/terrain/terrainSampler.js"

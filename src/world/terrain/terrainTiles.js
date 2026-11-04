@@ -54,8 +54,8 @@ const SEED = 417028; // Use same seed to ensure continuous tiles
  *  (world/jungle/jungleTrails.js) paints its corners dirt over the land. */
 export const WATER = 0;
 export const DIRT = 1;
-const GRASS = 2;
-const STONE = 3;
+export const GRASS = 2;
+export const STONE = 3;
 
 // Local GetNoise variant, verbatim: clamp to [-1, 1], not clamp01.
 function getNoiseClamped(x, y, frequency, amplitude, persistance, octaves, seed) {
