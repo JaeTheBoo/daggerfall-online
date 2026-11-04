@@ -6,7 +6,7 @@ and frame of a Daggerfall creature archive, at each record's own size, and the g
 studio in place of Daggerfall's. TEXTURE.255 (the rat), TEXTURE.258 (the giant bat), TEXTURE.259 (the grizzly
 bear), TEXTURE.260 (the sabretooth tiger), TEXTURE.261 (the giant spider), TEXTURE.266 (the slaughterfish),
 TEXTURE.275 (the giant scorpion), TEXTURE.289 and 295 (the dragonling), TEXTURE.256 (the imp), TEXTURE.296 (the
-dreugh) and TEXTURE.268 (the harpy) are forged.
+dreugh), TEXTURE.268 (the harpy) and TEXTURE.297 (the lamia) are forged.
 
 ## How it works
 
@@ -58,6 +58,9 @@ dreugh) and TEXTURE.268 (the harpy) are forged.
   hair and bird's legs ending in talons. Its wing's faces all face up at rest (`Wing` `faces_up`), so its feathers
   are dark above and pink-grey beneath by which side the camera meets. Daggerfall draws it upright from the front
   and back and level from every other side, so its keyed pitch follows the view.
+- **The lamia.** `lamia.py` sets a woman's torso, arms and head with long hair and a gold band over a serpent's
+  tail four metres long, skinned along a chain of eight joints. The tail is brown beneath and green along its back
+  and over its last half, with a ridge of spines and a fin at its end. It swims with the tail's undulation.
 - **Four legs.** `tools/sprite-forge/beasts/quadruped.py` is the body plan the sabretooth tiger (`tiger.py`) and the
   grizzly bear (`bear.py`) stand on: a spine of pelvis, spine, chest, neck and head with a jaw, four legs of three
   bones, and a tail on its own. A creature gives where its joints stand and its trunk's, head's and legs' sections; the
@@ -199,16 +202,18 @@ name. The forge's frames go in by that door; the records, frame tables, sizes an
   against (71, 71, 53).
 - The harpy's 45 frames overlap Daggerfall's 0.708 a frame, every record between 0.62 and 0.79. Its colour matches:
   mean (89, 78, 67) against (85, 75, 69).
+- The lamia's 85 frames overlap Daggerfall's 0.737 a frame, every record between 0.61 and 0.81. Its colour runs a
+  little dark: mean (83, 70, 40) against (89, 76, 45).
 - The fitter's raster and Cycles' render agree pixel for pixel at both of the rat's sizes.
 - A fit of the rat's whole size and camera elevation after its poses moved them less than one percent: its sculpt's
   measured proportions hold.
 
 ## Open
 
-- The lamia (297), the
-  centaur (263), the gargoyle (277), the spriggan (257), the werewolf (264) and the wereboar (269) are built and
-  seeded but not yet worn.
+- The centaur (263), the gargoyle (277), the spriggan (257), the werewolf (264) and the wereboar (269) are built
+  and seeded but not yet worn.
 - Daggerfall's dreugh has a muscled torso lit in pink and gold; the forge's is a plain mottled tube.
+- Daggerfall's lamia raises her arms high over her head to strike; the forge's raises them to her shoulders.
 - Daggerfall's harpy seen from the front shows the dark upper side of its raised wings, its head low between
   them; the forge's shows the pale under side, its head a little higher.
 - Daggerfall's slaughterfish has a broad, flat head with long teeth; the forge's head is rounder, its teeth shorter.
