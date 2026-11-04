@@ -43,7 +43,8 @@ def rest(j):
 
 def palette():
     mats = {
-        'fur': materials.speckle('fur', (0.09, 0.035, 0.01), (0.3, 0.13, 0.04), scale=30.0, at=0.42, rough=0.85,
+        # a grizzly's coat is one brown, its muscles shading it: the mottle barely there, or it reads as spots
+        'fur': materials.speckle('fur', (0.22, 0.095, 0.03), (0.3, 0.13, 0.04), scale=30.0, at=0.42, rough=0.85,
                                  metal=0.0),
         'claw': materials.plain('claw', (0.6, 0.58, 0.55), rough=0.3, spec=0.6),
         'eye': materials.plain('eye', (0.02, 0.01, 0.005), rough=0.2, spec=0.7),

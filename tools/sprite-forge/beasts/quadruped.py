@@ -1,4 +1,4 @@
-"""A four-legged beast's body plan for the beast forge (the sabertooth tiger, the grizzly bear): a spine of pelvis,
+"""A four-legged beast's body plan for the beast forge (the sabretooth tiger, the grizzly bear): a spine of pelvis,
 spine, chest, neck and head with a jaw, four legs of three bones each, and a tail on bones of its own. A creature
 gives its tables - where its joints stand, its trunk's, head's and legs' sections - and gets its skeleton, its fused
 skin and skinned tail, its grounding and its walk.

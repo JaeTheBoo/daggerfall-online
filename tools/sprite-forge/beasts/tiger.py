@@ -1,4 +1,4 @@
-"""The sabertooth tiger (TEXTURE.260): a lean striped cat three metres from nose to rump and a metre and a half at the
+"""The sabretooth tiger (TEXTURE.260): a lean striped cat three metres from nose to rump and a metre and a half at the
 shoulder, with two long ivory sabers. One fused skin covers trunk, head and legs; the tail is skinned along its own
 bones; the jaw, the sabers, the ears and the eyes are rigid. Its coat is orange banded across with black.
 
