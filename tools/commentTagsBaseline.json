@@ -8183,7 +8183,7 @@
  "tools/livingRoomProbe.mjs": 5,
  "tools/livingStirProbe.mjs": 2,
  "tools/loadAccountEntry.mjs": 4,
- "tools/loadHarness.mjs": 33,
+ "tools/loadHarness.mjs": 32,
  "tools/lockSfx.mjs": 2,
  "tools/lootBannerProbe.mjs": 1,
  "tools/lootStackProbe.mjs": 1,
