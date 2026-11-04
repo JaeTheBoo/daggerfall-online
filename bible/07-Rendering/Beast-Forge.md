@@ -213,7 +213,7 @@ name. The forge's frames go in by that door; the records, frame tables, sizes an
 - The centaur (263), the gargoyle (277), the spriggan (257), the werewolf (264) and the wereboar (269) are built
   and seeded but not yet worn.
 - Daggerfall's dreugh has a muscled torso lit in pink and gold; the forge's is a plain mottled tube.
-- Daggerfall's lamia raises her arms high over her head to strike; the forge's raises them to her shoulders.
+- Daggerfall's lamia raises its arms high over its head to strike; the forge's raises them to its shoulders.
 - Daggerfall's harpy seen from the front shows the dark upper side of its raised wings, its head low between
   them; the forge's shows the pale under side, its head a little higher.
 - Daggerfall's slaughterfish has a broad, flat head with long teeth; the forge's head is rounder, its teeth shorter.
