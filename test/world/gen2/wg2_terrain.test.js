@@ -4,7 +4,7 @@
 // byte and climate are the readers' own. Pins mutation-checked (tools/mutants/wg2.json).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { bakeRegion } from '../../../src/world/gen2/regionBake.js';
+import { bakeRegion, pixelByte } from '../../../src/world/gen2/regionBake.js';
 import { encodeBake, decodeBake, bakePrint } from '../../../src/world/gen2/bakeCodec.js';
 import { canonGrid, geology } from '../../../src/world/gen2/geology.js';
 import { worldManifest } from '../../../src/world/gen2/manifest.js';
@@ -20,10 +20,11 @@ const SKYRIM = { ...base, id: 'law-skyrim', rect: { x: 1880, y: -280, w: 40, h: 
 const baked = new Map();
 const bake = (spec) => { if (!baked.has(spec.id)) baked.set(spec.id, bakeRegion(spec)); return baked.get(spec.id); };
 
-test('WG2 DETERMINISM: one spec, one bake - the same bytes twice, a print that moves with the seed; the codec keeps every plane to its step (mutants: a seed unread, a plane\'s step)', () => {
-  const a = encodeBake(bake(HAMMERFELL)), b = encodeBake(bakeRegion(HAMMERFELL));
+test('WG2 DETERMINISM: one spec, one bake - the same bytes twice, ground that moves with the seed; the codec keeps every plane to its step (mutants: a seed unread, a plane\'s step)', () => {
+  const a = encodeBake(bake(HAMMERFELL)), b = encodeBake(bakeRegion(HAMMERFELL)), other = bakeRegion({ ...HAMMERFELL, seed: m.worldSeed + 1 });
   assert.equal(bakePrint(a), bakePrint(b));
-  assert.notEqual(bakePrint(a), bakePrint(encodeBake(bakeRegion({ ...HAMMERFELL, seed: m.worldSeed + 1 }))));
+  assert.notEqual(bakePrint(a), bakePrint(encodeBake(other)));
+  assert.notDeepEqual([...other.fields.elev.data], [...bake(HAMMERFELL).fields.elev.data], 'the ground itself, not only the header that names the seed');
   const d = decodeBake(a), src = bake(HAMMERFELL).fields;
   for (let k = 0; k < src.elev.data.length; k += 97) assert.ok(Math.abs(d.fields.elev.data[k] - src.elev.data[k]) <= 0.1 + 1e-9, 'elevation to 0.2 m');
   assert.deepEqual([...d.fields.biome.data], [...src.biome.data]);
@@ -47,6 +48,13 @@ for (const spec of [HAMMERFELL, SKYRIM]) {
 }
 
 test('WG2 GROUND\'S READERS (both regions): every pixel past the sea stands at or over the shore byte and wears a biome\'s Daggerfall climate; Skyrim\'s air is colder than the Hammerfell desert\'s and its ground no desert (mutants: the byte\'s law, the climate\'s vote, the lapse)', () => {
+  for (const metres of [-3, 0, 1, 30, 61]) assert.ok(pixelByte(metres, false) >= SHORE_BYTE, `land ${metres} m high stands at or over the shore byte`);
+  for (const spec of [HAMMERFELL, SKYRIM]) {
+    // the air is colder with height: the highest tenth of a region's cells colder than its lowest tenth
+    const f = bake(spec).fields, order = [...f.elev.data.keys()].sort((p, q) => f.elev.data[p] - f.elev.data[q]), tenth = Math.floor(order.length / 10);
+    const meanTemp = (cells) => cells.reduce((sum, k) => sum + f.temp.data[k], 0) / cells.length;
+    assert.ok(meanTemp(order.slice(-tenth)) < meanTemp(order.slice(0, tenth)), `${spec.id}: its heights colder than its lows`);
+  }
   for (const spec of [HAMMERFELL, SKYRIM]) {
     const b = bake(spec), climates = new Set(BIOME_TABLE.map((x) => x.climate));
     for (const v of b.bytes) assert.ok(v >= SHORE_BYTE, `${spec.id} byte ${v}`);

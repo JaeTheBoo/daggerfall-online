@@ -995,5 +995,86 @@
     "tests": [
       "test/world/gen2/wg2_settlements.test.js"
     ]
+  },
+  {
+    "name": "WG2T-seed-unread",
+    "file": "src/world/gen2/exact.js",
+    "old": "  let h = seed >>> 0;\n  for (let i = 0; i < salt.length; i++) h = hash32(h, salt.charCodeAt(i));",
+    "new": "  let h = 0;\n  for (let i = 0; i < salt.length; i++) h = hash32(h, salt.charCodeAt(i));",
+    "tests": [
+      "test/world/gen2/wg2_terrain.test.js"
+    ]
+  },
+  {
+    "name": "WG2T-plane-step",
+    "file": "src/world/gen2/bakeCodec.js",
+    "old": "  { name: 'elev', type: 'i16', step: 0.2 },",
+    "new": "  { name: 'elev', type: 'i16', step: 0.5 },",
+    "tests": [
+      "test/world/gen2/wg2_terrain.test.js"
+    ]
+  },
+  {
+    "name": "WG2T-surface-min",
+    "file": "src/world/gen2/hydrology.js",
+    "old": "    for (let i = 1; i < raw.length; i++) raw[i].s = Math.min(raw[i].s, raw[i - 1].s);",
+    "new": "    for (let i = 1; i < raw.length; i++) raw[i].s = Math.max(raw[i].s, raw[i - 1].s);",
+    "tests": [
+      "test/world/gen2/wg2_terrain.test.js"
+    ]
+  },
+  {
+    "name": "WG2T-course-end",
+    "file": "src/world/gen2/hydrology.js",
+    "old": "      if (taken[k] >= 0) { into = `river:${taken[k]}`; cells.push(k); break; }",
+    "new": "      if (taken[k] >= 0) { into = `river:${taken[k] + 1000}`; cells.push(k); break; }",
+    "tests": [
+      "test/world/gen2/wg2_terrain.test.js"
+    ]
+  },
+  {
+    "name": "WG2T-byte-law",
+    "file": "src/world/gen2/regionBake.js",
+    "old": "  let lo = 6, hi = 255;",
+    "new": "  let lo = 1, hi = 255;",
+    "tests": [
+      "test/world/gen2/wg2_terrain.test.js"
+    ]
+  },
+  {
+    "name": "WG2T-climate-vote",
+    "file": "src/world/gen2/biome.js",
+    "old": "if (m > best || (m === best && c < bc))",
+    "new": "if (m < best || (m === best && c < bc))",
+    "tests": [
+      "test/world/gen2/wg2_terrain.test.js"
+    ]
+  },
+  {
+    "name": "WG2T-lapse",
+    "file": "src/world/gen2/climate.js",
+    "old": "temp.data[k] = T0.data[k] - LAPSE * e + 1.5 * seaNear;",
+    "new": "temp.data[k] = T0.data[k] + LAPSE * e + 1.5 * seaNear;",
+    "tests": [
+      "test/world/gen2/wg2_terrain.test.js"
+    ]
+  },
+  {
+    "name": "WG2T-lattice-region-relative",
+    "file": "src/world/gen2/geology.js",
+    "old": "    const a0 = Math.floor(wx / TERRANE_PX), b0 = Math.floor(wy / TERRANE_PX);",
+    "new": "    const a0 = Math.floor((wx - spec.rect.x) / TERRANE_PX), b0 = Math.floor((wy - spec.rect.y) / TERRANE_PX);",
+    "tests": [
+      "test/world/gen2/wg2_terrain.test.js"
+    ]
+  },
+  {
+    "name": "WG2T-warp-region-relative",
+    "file": "src/world/gen2/geology.js",
+    "old": "fbmExact(seed + 1, x / 40, y / 40, 3)",
+    "new": "fbmExact(seed + 1, (x - spec.rect.x) / 40, y / 40, 3)",
+    "tests": [
+      "test/world/gen2/wg2_terrain.test.js"
+    ]
   }
 ]
