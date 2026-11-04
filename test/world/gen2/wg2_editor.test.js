@@ -24,6 +24,10 @@ test('WG2 EDIT: a brush is data over the bake - it raises its circle by its stre
   const E = editedSampler(S, doc);
   assert.ok(Math.abs(E.heightAt(...P) - S.heightAt(...P) - 12) < 1, 'the heart raised by its strength (to the bake\'s cell)');
   assert.equal(E.heightAt(...FAR), S.heightAt(...FAR), 'nothing past the radius');
+  for (const t of [0.25, 0.6, 0.75]) {   // a smooth falloff: 1 less the cubic step of the distance over the radius
+    const Q = [P[0] + (t * 2400) / 819.2, P[1]];
+    assert.ok(Math.abs(E.heightAt(...Q) - S.heightAt(...Q) - 12 * (1 - t * t * (3 - 2 * t))) < 0.5, `the raise at ${t} of its radius`);
+  }
   const flat = addOp(addLayer(doc, 'levels'), 1, { kind: 'flatten', x: P[0], y: P[1], r: 300, level: 50, falloff: 'flat' });
   assert.ok(Math.abs(editedSampler(S, flat).heightAt(...P) - (S.heightAt(...P) - S.fields.elev.cubicAt(...P)) - 50) < 1.5, 'levelled over the raise');
   const hidden = withLayer(flat, 0, { ...flat.layers[0], visible: false });

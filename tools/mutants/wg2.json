@@ -1184,5 +1184,104 @@
     "tests": [
       "test/world/gen2/wg2_foundation.test.js"
     ]
+  },
+  {
+    "name": "WG2E-falloff",
+    "file": "src/world/gen2/edit/editLayers.js",
+    "old": "  return 1 - smoothExact(0, 1, t);\n}",
+    "new": "  return 1;\n}",
+    "tests": [
+      "test/world/gen2/wg2_editor.test.js"
+    ]
+  },
+  {
+    "name": "WG2E-brush-order",
+    "file": "src/world/gen2/edit/editLayers.js",
+    "old": "  for (const L of doc.layers) {\n    if (!L.visible) continue;\n    for (const op of L.ops) {\n      if (!BRUSHES.has(op.kind)) continue;",
+    "new": "  for (const L of [...doc.layers].reverse()) {\n    if (!L.visible) continue;\n    for (const op of L.ops) {\n      if (!BRUSHES.has(op.kind)) continue;",
+    "tests": [
+      "test/world/gen2/wg2_editor.test.js"
+    ]
+  },
+  {
+    "name": "WG2E-stale-stages",
+    "file": "src/world/gen2/edit/editLayers.js",
+    "old": "biome: 'biome', material: 'biome',",
+    "new": "biome: 'erosion', material: 'biome',",
+    "tests": [
+      "test/world/gen2/wg2_editor.test.js"
+    ]
+  },
+  {
+    "name": "WG2E-draft-unclean",
+    "file": "src/world/gen2/edit/revisions.js",
+    "old": "  if (rev.state === 'draft' && (step.problems ?? []).length)",
+    "new": "  if (false && (step.problems ?? []).length)",
+    "tests": [
+      "test/world/gen2/wg2_editor.test.js"
+    ]
+  },
+  {
+    "name": "WG2E-publication-unretired",
+    "file": "src/world/gen2/edit/revisions.js",
+    "old": "to === 'published' && r.state === 'published' ? Object.freeze({ ...r, state: 'retired' }) : r",
+    "new": "false && r.state === 'published' ? Object.freeze({ ...r, state: 'retired' }) : r",
+    "tests": [
+      "test/world/gen2/wg2_editor.test.js"
+    ]
+  },
+  {
+    "name": "WG2E-rollback-republishes-live",
+    "file": "src/world/gen2/edit/revisions.js",
+    "old": "doc: before.doc, print: before.print,",
+    "new": "doc: live.doc, print: live.print,",
+    "tests": [
+      "test/world/gen2/wg2_editor.test.js"
+    ]
+  },
+  {
+    "name": "WG2E-legacy-id",
+    "file": "src/world/gen2/edit/propertyGuard.js",
+    "old": "legacyBuildingId(p.mapId, p.key, p.layout ?? 'classic')",
+    "new": "legacyBuildingId(p.mapId, p.key + 1, p.layout ?? 'classic')",
+    "tests": [
+      "test/world/gen2/wg2_editor.test.js"
+    ]
+  },
+  {
+    "name": "WG2E-retired-unread",
+    "file": "src/world/gen2/edit/propertyGuard.js",
+    "old": "    if (id && retired.has(id)) out.push(",
+    "new": "    if (false && retired.has(id)) out.push(",
+    "tests": [
+      "test/world/gen2/wg2_editor.test.js"
+    ]
+  },
+  {
+    "name": "WG2E-package-base",
+    "file": "src/world/gen2/edit/contentPackage.js",
+    "old": "  if (pkg.doc?.base !== basePrint) why.push('made against another bake of the region');\n",
+    "new": "",
+    "tests": [
+      "test/world/gen2/wg2_editor.test.js"
+    ]
+  },
+  {
+    "name": "WG2E-river-channel",
+    "file": "src/world/gen2/edit/editLayers.js",
+    "old": "    if (n.d < half) { const u = n.d / half; return Math.min(h, n.z - rv.depth * (1 - u * u)); }",
+    "new": "    if (n.d < half) return h;",
+    "tests": [
+      "test/world/gen2/wg2_editor.test.js"
+    ]
+  },
+  {
+    "name": "WG2E-brushes-unapplied",
+    "file": "src/world/gen2/regionBake.js",
+    "old": "    if (ci < elev.w && cj < elev.h) elev.data[cj * elev.w + ci] += p.data[j * side + i];",
+    "new": "    if (ci < elev.w && cj < elev.h) elev.data[cj * elev.w + ci] += 0;",
+    "tests": [
+      "test/world/gen2/wg2_editor.test.js"
+    ]
   }
 ]
