@@ -45,10 +45,73 @@
     ]
   },
   {
+    "name": "LANES-KEPT-legs-measured-every-call",
+    "file": "src/systems/naval/seaLanes.js",
+    "old": "    legLengths.set(pts, legs);\n",
+    "new": "",
+    "tests": [
+      "test/systems/naval/lanes_kept.test.js"
+    ]
+  },
+  {
+    "name": "LANES-KEPT-first-drawn-every-list",
+    "file": "src/systems/naval/seaLanes.js",
+    "old": "  const first = laneBook(lane).first;",
+    "new": "  const first = packetOf(lane);",
+    "tests": [
+      "test/systems/naval/lanes_kept.test.js"
+    ]
+  },
+  {
+    "name": "LANES-KEPT-packets-drawn-every-call",
+    "file": "src/systems/naval/seaLanes.js",
+    "old": "  return (book.packets[k] ??= { drawn: packetOf(lane, k, count), voyage: NaN, seeds: null, id: '' });",
+    "new": "  return { drawn: packetOf(lane, k, count), voyage: NaN, seeds: null, id: '' };",
+    "tests": [
+      "test/systems/naval/lanes_kept.test.js"
+    ]
+  },
+  {
+    "name": "LANES-KEPT-way-home-reversed-every-call",
+    "file": "src/systems/naval/seaLanes.js",
+    "old": "  if (!back) reversedWays.set(pts, (back = [...pts].reverse()));",
+    "new": "  if (!back) back = [...pts].reverse();",
+    "tests": [
+      "test/systems/naval/lanes_kept.test.js"
+    ]
+  },
+  {
+    "name": "LANES-KEPT-pools-filtered-every-draw",
+    "file": "src/systems/naval/navalShips.js",
+    "old": "  if (!pool) byLevel.set(kept, (pool = drawPool(faction, kept)));",
+    "new": "  if (!pool) pool = drawPool(faction, kept);",
+    "tests": [
+      "test/systems/naval/lanes_kept.test.js"
+    ]
+  },
+  {
     "name": "FEED-KEPT-legs-whatever-the-frame",
     "file": "src/scenes/naval/laneShips.js",
     "old": "    if (!kept || !sameFrame(kept.laid, laid)) {",
     "new": "    if (!kept) {",
+    "tests": [
+      "test/systems/naval/laneships_feed.test.js"
+    ]
+  },
+  {
+    "name": "FEED-KEPT-legs-laid-every-list",
+    "file": "src/scenes/naval/laneShips.js",
+    "old": "      sceneLegs.set(pts, (kept = { laid, out, home: [...out].reverse() }));",
+    "new": "      kept = { laid, out, home: [...out].reverse() };",
+    "tests": [
+      "test/systems/naval/laneships_feed.test.js"
+    ]
+  },
+  {
+    "name": "FEED-KEPT-ports-named-every-list",
+    "file": "src/scenes/naval/laneShips.js",
+    "old": "    if (!named) portNames.set(port, (named = { key: `port:${port.id}`, name: port.name }));",
+    "new": "    if (!named) named = { key: `port:${port.id}`, name: port.name };",
     "tests": [
       "test/systems/naval/laneships_feed.test.js"
     ]
@@ -94,6 +157,15 @@
     "file": "src/scenes/travelView.js",
     "old": "      if (kept?.fields === fields) rewriteMark(kept.record, mark, at);",
     "new": "      if (kept) rewriteMark(kept.record, mark, at);",
+    "tests": [
+      "test/scenes/tv_marks_kept.test.js"
+    ]
+  },
+  {
+    "name": "TV-MARKS-KEPT-made-every-frame",
+    "file": "src/scenes/travelView.js",
+    "old": "      if (kept?.fields === fields) rewriteMark(kept.record, mark, at);",
+    "new": "      if (false) rewriteMark(kept.record, mark, at);",
     "tests": [
       "test/scenes/tv_marks_kept.test.js"
     ]
@@ -162,10 +234,10 @@
     ]
   },
   {
-    "name": "TV-DOTS-the-size-handed-in-unread",
+    "name": "TV-DOTS-one-point-reads-the-canvas",
     "file": "src/scenes/travelView.js",
-    "old": "          w: (view ? view.w : deps.canvas?.clientWidth) || Infinity,",
-    "new": "          w: deps.canvas?.clientWidth || Infinity,",
+    "old": "    route.length < 2\n",
+    "new": "    route.length < 1\n",
     "tests": [
       "test/scenes/tv_marks_kept.test.js"
     ]

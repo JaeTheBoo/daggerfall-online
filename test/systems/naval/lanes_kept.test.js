@@ -72,6 +72,39 @@ test('SEA-LANES KEPT a packet is drawn once a voyage: her seeds the same list fr
   assert.equal(filtered, 0, 'a hundred draws, the classes unfiltered');
 });
 
+/** What `run` gives, and how many lengths it measured (Math.hypot) and hashes it drew (Math.imul) on the way. */
+function counted(run) {
+  const hypot = Math.hypot, imul = Math.imul;
+  let measured = 0, drawn = 0;
+  Math.hypot = (...args) => (measured++, hypot(...args));
+  Math.imul = (a, b) => (drawn++, imul(a, b));
+  try {
+    const value = run();
+    return { value, measured, drawn };
+  } finally {
+    Math.hypot = hypot;
+    Math.imul = imul;
+  }
+}
+
+test('SEA-LANES KEPT a lane asked again draws no packet and measures no leg - her first packet, each packet and each leg\'s length kept - in the Bay and past it; two seconds on, as the next list asks, still no leg measured', () => {
+  const lanes = someLanes();
+  for (const { lane, way } of [lanes[2], lanes[7]]) {
+    const ms = 1.7e12;
+    const first = counted(() => packetsAt(lane, way, ms));
+    assert.ok(first.value.some((p) => p.phase === 'sail'), `${lane.key}: one under way`);
+    assert.ok(first.measured > 0 && first.drawn > 0, `${lane.key}: the first list measures her legs and draws her packets`);
+    const again = counted(() => packetsAt(lane, way, ms));
+    assert.equal(again.measured, 0, `${lane.key}: no leg measured again`);
+    assert.equal(again.drawn, 0, `${lane.key}: no packet drawn again`);
+    sameList(again.value, freshPacketsAt(lane, way, ms), `${lane.key}: the same packets`);
+    const later = counted(() => packetsAt(lane, way, ms + 2000));
+    assert.ok(later.value.some((p) => p.phase === 'sail'), `${lane.key}: one under way two seconds on`);
+    assert.equal(later.measured, 0, `${lane.key}: two seconds on, no leg measured`);
+    sameList(later.value, freshPacketsAt(lane, way, ms + 2000), `${lane.key}: two seconds on`);
+  }
+});
+
 test('SEA-LANES KEPT with ARENA2: every lane of the world\'s book, the Bay\'s and past it, sails as a fresh draw has her', { skip: HAVE ? false : 'ARENA2_PATH not set' }, async () => {
   const { lanes } = await worldLanesOn(ARENA2);
   const sailed = lanes.all().filter((lane) => lanes.way(lane));

@@ -119,8 +119,8 @@ test('OW-DOTS-GROUND (Mac: "the dotted lines dont look still"): the route\'s dot
   assert.equal(hudMod.routeDotsPath([{ x: 1.26, y: 2 }, { x: 5000, y: 5 }, null], 100, 100), 'M1.3 2.0h0', 'a zero-length stroke each, off the screen none');
   assert.equal(hudMod.routeDotsPath([{ x: 1, y: 2, c: 0 }, { x: 3, y: 4, c: 2 }], 100, 100, 2), 'M3.0 4.0h0', 'one size\'s dots');
   const view = rd('src/scenes/travelView.js');
-  assert.match(view, /routeDots: routeGroundDots\(routeWorld, proj, dotsWithin\(routeWorld, view\)\), \/\/ the line's spacing kept frame to frame\n\s*routeDotSizes: ROUTE_DOT_SIZES,/);
-  assert.match(view, /w: \(view \? view\.w : deps\.canvas\?\.clientWidth\) \|\| Infinity,\n\s*h: \(view \? view\.h : deps\.canvas\?\.clientHeight\) \|\| Infinity,\n\s*keep: dotSpacing,/, 'laid within the screen, the spacing kept');
+  assert.match(view, /routeDots: routeGroundDots\(routeWorld, proj, dotsWithin\(routeWorld\)\), \/\/ the line's spacing kept frame to frame\n\s*routeDotSizes: ROUTE_DOT_SIZES,/);
+  assert.match(view, /\{ w: deps\.canvas\?\.clientWidth \|\| Infinity, h: deps\.canvas\?\.clientHeight \|\| Infinity, keep: dotSpacing \}/, 'laid within the screen, the spacing kept');
 });
 
 test('OW-DOTS-EVEN (Mac: "the dot spacing is still a bit weird make it more consistent"): ONE spacing on the ground for the whole line, picked at the feet and kept; the dots shrink with the land toward the horizon, thinned only where they would crowd (mutants: the spacing picked piece by piece; the sizes unread; the keep unread)', () => {

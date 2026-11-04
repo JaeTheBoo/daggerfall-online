@@ -829,23 +829,18 @@ export function createTravelView(deps) {
   }
 
   const dotSpacing = { k: 0 }; // OW-DOTS-EVEN: the route's ground spacing, kept between frames (routeGroundDots `keep`)
-  /** What the route's dots are laid within: the canvas, its size read only for a route's dots and never where the frame
-   *  hands it in (`view`). */
-  const dotsWithin = (route, view) =>
+  /** What the route's dots are laid within: the canvas, its size read only when a route has dots to lay (a read can
+   *  make the page lay itself out again). */
+  const dotsWithin = (route) =>
     route.length < 2
       ? { keep: dotSpacing }
-      : {
-          w: (view ? view.w : deps.canvas?.clientWidth) || Infinity,
-          h: (view ? view.h : deps.canvas?.clientHeight) || Infinity,
-          keep: dotSpacing,
-        };
+      : { w: deps.canvas?.clientWidth || Infinity, h: deps.canvas?.clientHeight || Infinity, keep: dotSpacing };
   /** Each mark's record by its key, from frame to frame: made again only when the fields it holds change, else written
    *  over with the frame's values. The readout reads a frame's records within that frame and keeps none. */
   const markRecords = new Map();
   let markFrame = 0;
-  /** The readout, after the frame's matrices exist (the host's projection). `view` is the canvas's size as the frame
-   *  read it (`{ w, h }`); without it the canvas is read here, and only when a route's dots are laid. */
-  function drawHud(view = null) {
+  /** The readout, after the frame's matrices exist (the host's projection). */
+  function drawHud() {
     if (state === 'off' || !deps.hud) {
       if (markRecords.size) markRecords.clear();
       return;
@@ -889,7 +884,7 @@ export function createTravelView(deps) {
       route: routeWorld.map(proj),
       trip: planning() ? planningLine() : (deps.trip?.() ?? ''),
       sky: deps.sky?.() ?? '', // OW-FORECAST: the weather ahead; PLAN-SLICES: the plan being made
-      routeDots: routeGroundDots(routeWorld, proj, dotsWithin(routeWorld, view)), // the line's spacing kept frame to frame
+      routeDots: routeGroundDots(routeWorld, proj, dotsWithin(routeWorld)), // the line's spacing kept frame to frame
       routeDotSizes: ROUTE_DOT_SIZES, // OW-DOTS-EVEN: the readout's path pair a size
       followDist: deps.followDist?.() ?? null, // WAYPOINTS: the followed list's distances
     });

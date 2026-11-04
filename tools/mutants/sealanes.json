@@ -250,8 +250,8 @@
   {
     "name": "CLOCK-leg-home-unreversed",
     "file": "src/systems/naval/seaLanes.js",
-    "old": "  return packetIn(lane, k, voyage, kept, 'sail', from, to, null, at, { x: here.dx, z: here.dz }, pts, null);",
-    "new": "  return packetIn(lane, k, voyage, kept, 'sail', from, to, null, at, { x: here.dx, z: here.dz }, from === lane.a ? pts : reversedOf(pts), null);",
+    "old": "    return sailingPacket(lane, k, voyage, kept, rev, (tau - leg - LANE_DWELL_S) * p.speed, lane.b, lane.a);",
+    "new": "    return { ...sailingPacket(lane, k, voyage, kept, rev, (tau - leg - LANE_DWELL_S) * p.speed, lane.b, lane.a), leg: way.pts };",
     "tests": [
       "test/systems/naval/sealanes.test.js"
     ],

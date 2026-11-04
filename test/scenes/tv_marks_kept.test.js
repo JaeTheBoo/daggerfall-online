@@ -4,7 +4,7 @@
 // in the same order and with the same badge and card.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createTravelView } from '../../src/scenes/travelView.js';
+import { createTravelView, routeGroundDots } from '../../src/scenes/travelView.js';
 import { forwardOf } from '../../src/player/travelCamera.js';
 import { mulberry32 } from '../../src/combat/blood/bloodArt.js';
 
@@ -114,24 +114,24 @@ test('TV-MARKS KEPT a mark\'s record is the same from frame to frame while its f
   sameRecords(seen.last.marks, marks, 'stood twice');
 });
 
-test('TV-MARKS KEPT the canvas\'s size is read only to lay a route\'s dots, and not at all when the frame hands it in; the dots are the ones that size lays', () => {
+test('TV-MARKS KEPT the canvas\'s size is read only to lay a route\'s dots - not for no route, nor for a route of one point - and the dots are the ones that size lays', () => {
   let route = [];
   const { tv, seen } = viewOf({ marks: () => [], route: () => route });
   seen.reads = 0;
   tv.drawHud();
   assert.equal(seen.reads, 0, 'no route: the canvas unread');
   assert.deepEqual(seen.last.routeDots, []);
+  route = [[0, 0, 0]];
+  tv.drawHud();
+  assert.equal(seen.reads, 0, 'one point: the canvas unread');
+  assert.deepEqual(seen.last.routeDots, []);
   route = [[0, 0, 0], [30, 0, 60], [90, 0, 120]];
   tv.drawHud();
   assert.equal(seen.reads, 2, 'a route: its width and height read once');
-  const read = seen.last.routeDots;
-  assert.ok(read.length > 0, 'dots laid');
-  seen.reads = 0;
-  tv.drawHud({ w: 800, h: 600 });
-  assert.equal(seen.reads, 0, 'handed in: the canvas unread');
-  assert.deepEqual(seen.last.routeDots, read, 'the same dots at the same size');
+  assert.ok(seen.last.routeDots.length > 0, 'dots laid');
+  assert.deepEqual(seen.last.routeDots, routeGroundDots(route, project, { w: 800, h: 600, keep: { k: 0 } }), 'the dots the canvas\'s size lays');
   const small = viewOf({ marks: () => [], route: () => route, size: [120, 90] });
   small.tv.drawHud();
-  tv.drawHud({ w: 120, h: 90 });
-  assert.deepEqual(seen.last.routeDots, small.seen.last.routeDots, 'the size handed in bounds them as the canvas would');
+  assert.deepEqual(small.seen.last.routeDots, routeGroundDots(route, project, { w: 120, h: 90, keep: { k: 0 } }), 'a smaller canvas\'s');
+  assert.notDeepEqual(small.seen.last.routeDots, seen.last.routeDots, 'the size read bounds them');
 });
