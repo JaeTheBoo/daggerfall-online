@@ -188,30 +188,34 @@ the layout's plaza, `legacy`, fixed at the town's ground, and the terrace solve 
 own rectangle with a street round it (`coreHalf`, `CORE_CLEAR` 6 m), so a long town grows hard by its long sides. Each
 link from the core starts a metre inside the town's edge that way, on its level ground.
 
-The outskirts take the land the pixel leaves. A cell is dropped on barred ground (`growthBlocked`: the town's ground
-mask, a water tile, a World of Daggerfall camp) or within `GROWTH_MARGIN` (40 m) of the pixel's edge, so the carve meets
-no neighbour. A cell whose cut would pass `CUT_STEPS_MAX` terraces is dropped. A link the solve leaves too steep (a deck
+The outskirts take the land the pixel leaves. A plot or a cell is dropped on barred ground (`growthBlocked`: the town's
+ground mask, a water tile, a World of Daggerfall camp) or within `GROWTH_MARGIN` (40 m) of the pixel's edge, so the
+carve meets no neighbour. A cell whose cut would pass `CUT_STEPS_MAX` terraces is dropped. A link the solve leaves too steep (a deck
 held over its ground beside a core that never moves) loses its outer end. What then no longer reaches the core goes.
 A city takes four bands, a town or village three, at 0.7 density with 40% of plots left open.
 
 A grown town's open plots are its gardens, but not all of them (`settlementGen.js` `openGround`). By each road in, its
-innermost open plot with the room takes a well or a wayside shrine, by its sector's draw. The largest open plot left
+innermost open plot with the room, on either side, takes a well or a wayside shrine, by its road's draw. The largest open plot left
 that fits takes a small market, its stalls on a ring of 3 to 5 m. Only an open plot is taken, so no building, key or
 street moves.
 
 ### Along its roads
 
-A town grows along its roads, never in even rings. `coreEdge` starts each sector at the core's own edge along its
-span, a street out and a setback of up to 6 m, and a core takes 16 to 22 narrower sectors (at most 24) so the inner
-line follows the rectangle. `roadsOut` reads the bearings the town's roads leave by: each run of path tiles met a
-street past the core's edge all round is one road, at its middle. `roadReach` gives each sector a depth by how squarely
-it faces one: a road's sector its whole depth, at least a band where it faces the road squarely; one a sixth of a turn
-off any road about none.
+A town grows along its roads, never round itself (`settlementRibbon.js` `layoutRibbon`). `roadsOut` reads the bearings
+the town's roads leave by: each run of path tiles met past the core's edge all round is one road, at its middle.
+`traceRoad` follows each road's own tiles out from the core's edge, a step at a time, to where it ends or leaves the
+pixel. Houses then stand along both its sides in slots, each slot's frontage its own draw, so a slot a barrier drops
+renames none after it.
 
-A road is a soft bar. It keeps the cells it crosses (`roadAcross` records where in each it runs, its bearings within a
-turn), and the dressing's `onRoad` leaves unbuilt the plots it would cross, widened by 3 m, so houses line it either
-side. An end is left ragged: past the first band each band may stop a sector, more often the further out. A town with
-no road grows a thin, broken belt; a steep town grows little; a city that fills its pixel grows nothing.
+Each plot fronts its road across a 1.5 m verge, its pad at its own ground's height with its own gate on the road, and
+the road is its street: a grown town lays no street of its own to end in a field. A plot is kept where its ground is
+open (no town ground, water, camp or road under it, within the pixel), it overlaps no pad and its ground falls no
+further than the cut allows.
+
+A side looks up to 120 m along its road for its first open ground, takes about two plots a band (fewer by its draw),
+and ends two slots past its last. Its house stands 1.6 to 3.4 m back, its door to the road; a yard tree stands behind
+about half the houses. A town no road reaches (35 villages and hamlets of the Bay) keeps a thin, broken belt of
+sectors round its core (`coreEdge`, `roadReach`).
 
 A town grows only on a pixel built with its roads (`terrainGen.js`): one built before the network lands stands its core
 alone, and the rebuild the network's landing makes stands its outskirts, so no plan laid without its roads ever stands

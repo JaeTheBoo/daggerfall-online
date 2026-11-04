@@ -327,5 +327,6 @@ test('TAMRIEL2-WORKER: every module the terrain worker reaches, at any depth, li
   // (world/water/waterLevel.js) and the streamed bodies' own laws (world/water/streamLevels.js), both pure
   // (world/road/townWays.js, a town's ways worn into its ground), pure
   // (world/road/roadLine.js, the road drawn by its own line, and its law world/road/roadLineLaw.js), pure
-  assert.ok(seen.size > 20 && seen.size < 105, `${seen.size} modules`);
+  // (world/road/waysIn.js, a road on into its town, and world/settlement/settlementRibbon.js, a town along its roads), pure
+  assert.ok(seen.size > 20 && seen.size < 107, `${seen.size} modules`);
 });

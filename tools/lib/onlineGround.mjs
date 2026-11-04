@@ -15,7 +15,7 @@ import { dilateCoastalClimate, smoothLocationNeighbourhood } from '../../src/wor
 import { TerrainGenClient } from '../../src/world/terrain/terrainGenClient.js';
 import { setLocationTiles } from '../../src/world/terrain/terrainTiles.js';
 import { shapeBefore } from '../../src/world/terrain/townBlendBefore.js';
-import { townGateRoads } from '../../src/world/townGates.js';
+import { townGateRoads, townWayBlocks } from '../../src/world/townGates.js';
 import { setTownWallPaths, townWallPathsReader } from '../../src/world/townWalls.js';
 import { loadModRoads, MOD_ROADS, WATER_BYTE } from '../../src/world/roadsProducer.js';
 import { landformSites, landformClimates, landformSitesBeyond } from '../../src/world/landforms.js';
@@ -209,6 +209,7 @@ export async function loadOnlineGround(arena2, { waitMs = 600000 } = {}) {
     const tilemap = new Uint8Array(128 * 128);
     const rect = loc ? setLocationTiles(loc, maps, blocks, tilemap) : null;
     if (rect) rect.gateRoads = townGateRoads(loc, maps, blocks);
+    if (rect && !rect.own) rect.wayBlocks = townWayBlocks(loc, maps, blocks);   // as the pixel's build hands the kernel
     if (rect?.shape) rect.shapeWas = shapeBefore(rect.shape, (loc.mapTableData?.mapId ?? 0) >>> 0);
     const climate = getWorldClimateSettings(maps.getClimateIndex(px, py));
     const hidden = FOREST_HIDDEN_LOCATION_TYPES.has(loc?.mapTableData?.locationType);

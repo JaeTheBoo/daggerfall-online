@@ -50,6 +50,7 @@ import { paintGen2Waters } from '../gen2/gen2Ground.js';   // A published region
 import { landsNine } from '../tamriel/tamrielLands.js';   // TESA-LANDS: the zones' own flats past the Bay
 import { bridgesOf, unpaveBridges } from '../road/roadBridges.js';   // ROAD-LOOK: a road over a river wider than a ford crosses on a bridge
 import { layGateRoads, yardRoads } from '../road/gateRoads.js';   // GATE-ROADS: a walled town's gates on their roads
+import { layWaysIn } from '../road/waysIn.js';   // a road on into its town's streets
 
 /**
  * The whole CPU side of one streamed pixel, in buildPixel's own order:
@@ -241,6 +242,9 @@ export function generatePixelTerrain({ woods, px, py, stride = 1, tilemap, locat
     if (hasLocation && locationRect?.gateRoads) layGateRoads(tilemap, paths, tileData, locationRect.gateRoads, locationRect.mask);   // FB1028: on its ground
     if (was && locationRect?.gateRoads) layGateRoads(was.tilemap, was.paths, was.tileData, locationRect.gateRoads, locationRect.mask);
     if (yardGround && locationRect?.ring) yardPaths = ringAsWas(yardPaths ?? yard.paths, locationRect.ring, yardGround);   // FB1028 YARDS Y2
+    // each road runs on into its town, round its houses, to the town's nearest street (road/waysIn.js); the yards keep the paths without them
+    const unled = hasLocation && locationRect?.wayBlocks && !yardPaths ? Uint8Array.from(paths) : null;
+    if (hasLocation && locationRect?.wayBlocks && layWaysIn(tilemap, paths, locationRect.wayBlocks, locationRect, tileData) && unled) yardPaths = unled;
   }
   // CYRODIIL-WATERS: past the Bay the rivers' channels and the lakes the landforms carved are water to the squares (never
   // a location's own rect) - their shore laid by assignTiles, their sheet on the level ground (world/tamriel/tamrielWaters.js)

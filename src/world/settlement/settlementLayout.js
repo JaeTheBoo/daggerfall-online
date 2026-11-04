@@ -12,6 +12,7 @@ import { distanceToSegment } from './settlementGeometry.js';
 import { wrapAngle } from '../mat4.js';
 import { SETTLEMENT_STYLES, SETTLEMENT_ARCHETYPES } from './settlementStyles.js';
 import { layoutStreetTree, treeYardTrees } from './settlementTree.js';
+import { layoutRibbon, ribbonYardTrees } from './settlementRibbon.js';
 
 export const GENERATOR_ID = 'rmbc-terrace';
 /** Raised when the same inputs would lay out a different plan. A published plan keeps the version it was made by. */
@@ -174,6 +175,7 @@ export function layoutSettlement(input, env) {
   const across = (A.plaza * sizeK + (bands * bandDepth) / 2) / (A.plaza + (bands * bandDepth) / 2);   // a ring's middle, as much longer as its square is wider
   const sectors = clampWithin(Math.round(params.sectors ?? (ring ? pick(A.sectors, 2) * across : size / 28)), ring ? 3 : 2, core ? 24 : 16);   // a core's narrower, to hug it
   const depthAll = bands * bandDepth;
+  if (core && roads.length && env.roadAt) return /** @type {any} */ (layoutRibbon(input, env, { core, A, st, rng, pick, sizeK, ws, wl, plotDepth, bands }));   // a grown town lines its roads (settlementRibbon.js)
 
   let frame, inner, uStart, uSpan, vOut = 0;
   if (ring) {
@@ -513,6 +515,7 @@ export const districtDraw = (input) => (/** @type {number} */ j) => {
  */
 export function yardTrees(input, layout) {
   if (layout.layout === 'tree') return treeYardTrees(input, layout);
+  if (layout.layout === 'ribbon') return ribbonYardTrees(input, layout);
   const style = SETTLEMENT_STYLES[input.style], frame = polarFrame(layout.c), rngOf = districtDraw(input), out = [];
   const walled = !!SETTLEMENT_ARCHETYPES[input.archetype]?.wall && layout.ring;
   const lane = layout.gap / 2 + layout.wl + TREE_CLEAR, side = layout.gap / 2 + TREE_CLEAR;

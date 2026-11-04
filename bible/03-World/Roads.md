@@ -16,6 +16,11 @@ on the travel map and in the Overworld.
   mod paves a ring round every town on a road; here no town has one (`ring`, off), only one road per way in. It records
   which tiles it wrote, so later readers know a road tile from a town's paving. Rivers and streams paint when their
   switch is on.
+- **A road runs on into its town** (`src/world/road/waysIn.js` `layWaysIn`). A painter stops a road at the first tile a
+  town stamped, most often a block's grass short of its streets. So each road or track that reaches a town is laid on,
+  by the cheapest way round its houses (`townWayBlocks`: a house or a wall never crossed), to the town's nearest street:
+  a road in paving two tiles wide, a track in dirt. A road through the pixel runs through the town by its streets. The
+  yards keep the paths without these ways.
 - **The map** draws the network as lines on the travel map.
 - **Cut into the land.** With Landforms on, roads and rivers are graded and cut in (`Landforms.md`).
 - **Clear roadsides** (`src/world/road/roadVerge.js`). Every placer of the wild's flats and trees asks whether the
@@ -80,6 +85,7 @@ asks for the ring, so the mod's own painter is still checked byte for byte.
 - `test/world/road/voyager1_land.test.js`, `voyager2_curves.test.js`, `voyager_cyrodiil.test.js` - past the Bay
 - `test/world/road/river_fords.test.js`, `test/world/road/roadlook.test.js` - fords, bridges, the edge blend
 - `test/world/road/roadline.test.js` - the road drawn by its line, its grass, a settlement's streets, a World 2.0 town's ways
+- `test/world/road/waysin.test.js` - a road on into its town's streets
 
 ## Open
 

@@ -724,5 +724,77 @@
     "tests": [
       "test/world/settlement/rmbc6_growth.test.js"
     ]
+  },
+  {
+    "name": "RIBBON-unrouted",
+    "file": "src/world/settlement/settlementLayout.js",
+    "old": "  if (core && roads.length && env.roadAt) return",
+    "new": "  if (false) return",
+    "tests": [
+      "test/world/settlement/rmbc6_organic.test.js"
+    ]
+  },
+  {
+    "name": "RIBBON-one-side",
+    "file": "src/world/settlement/settlementRibbon.js",
+    "old": "    for (const side of [1, -1]) {\n      // its plots in slots",
+    "new": "    for (const side of [1]) {\n      // its plots in slots",
+    "tests": [
+      "test/world/settlement/rmbc6_organic.test.js"
+    ]
+  },
+  {
+    "name": "RIBBON-facing-away",
+    "file": "src/world/settlement/settlementRibbon.js",
+    "old": "facing = degrees(datan2(-cell.frame.out[0], -cell.frame.out[1]));",
+    "new": "facing = degrees(datan2(cell.frame.out[0], cell.frame.out[1]));",
+    "tests": [
+      "test/world/settlement/rmbc6_organic.test.js"
+    ]
+  },
+  {
+    "name": "RIBBON-numbered-by-kept",
+    "file": "src/world/settlement/settlementRibbon.js",
+    "old": "id: `r${j}${side > 0 ? 'e' : 'w'}${slot}`,",
+    "new": "id: `r${j}${side > 0 ? 'e' : 'w'}${kept}`,",
+    "tests": [
+      "test/world/settlement/rmbc6_organic.test.js"
+    ]
+  },
+  {
+    "name": "RIBBON-no-verge",
+    "file": "src/world/settlement/settlementRibbon.js",
+    "old": "o1 = here.half + RIBBON.verge,",
+    "new": "o1 = here.half - 2,",
+    "tests": [
+      "test/world/settlement/rmbc6_organic.test.js"
+    ]
+  },
+  {
+    "name": "RIBBON-no-district",
+    "file": "src/world/settlement/settlementRibbon.js",
+    "old": "    if (poly.length >= 3) districts.push({ id: `d${j}`, purpose: j === roads[0] ? 'market' : 'residential', poly });",
+    "new": "",
+    "tests": [
+      "test/world/settlement/rmbc6_organic.test.js"
+    ]
+  },
+  {
+    "name": "RIBBON-gateless",
+    "file": "src/world/settlement/settlementRibbon.js",
+    "old": "    gates.push({ id: `gate-${cell.id}`, pad: cell.id, at: point(0, o1 + 0.4) });",
+    "new": "",
+    "tests": [
+      "test/world/settlement/rmbc6_organic.test.js"
+    ]
+  },
+  {
+    "name": "OPEN-innermost-either-side",
+    "file": "src/world/settlement/settlementGen.js",
+    "old": "  for (const feature of [...features].sort((one, other) => inward(one) - inward(other))) {",
+    "new": "  for (const feature of features) {",
+    "tests": [
+      "test/world/settlement/rmbc6_growth.test.js"
+    ]
   }
 ]

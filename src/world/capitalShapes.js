@@ -48,6 +48,9 @@ export const CAPITAL_ART = Object.freeze({
   planterBed: 46,
   // a village's streets, packed earth (world/settlement/settlementModels.js): its streets are never cobbled
   earth: 47,
+  // the Bay's grown houses' roofs, as its towns' own: thatch, and wooden shingles
+  thatch: 48,
+  woodShingle: 49,
 });
 /** CAPITAL-TREES: THE PICTURES A TREE HANGS AS FLATS - each cut by its alpha (a texel under half of it a hole: the
  *  renderer's cutout, render/renderer.js uploadTexture `{ cutout: true }`, asked by the picture's own registration -

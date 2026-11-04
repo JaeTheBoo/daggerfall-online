@@ -14,11 +14,17 @@ import { SAMPLE_M, sampleEnv } from '../../../src/world/settlement/settlementSta
 import { MAX_TERRAIN_HEIGHT, STREAMING_TERRAIN_SCALE } from '../../../src/world/terrain/terrainSampler.js';
 
 const M = MAX_TERRAIN_HEIGHT * STREAMING_TERRAIN_SCALE, D = 129, T = 128;
-function town(roadsFn, style = 'IliacBay', mapId = 7001, blocks = 3) {
+/** The test's land: a gentle grade east and a swell north and south, its town's rect level. */
+function groundOf(blocks = 2) {
   const s = new Float32Array(D * D);
   for (let x = 0; x < D; x++) for (let y = 0; y < D; y++) s[x * D + y] = (60 + 0.01 * x * SAMPLE_M + 3 * Math.sin(y / 11)) / M;
+  const half = blocks * 8;
+  for (let x = 64 - half; x <= 64 + half; x++) for (let y = 64 - half; y <= 64 + half; y++) s[x * D + y] = s[64 * D + 64];
+  return s;
+}
+function town(roadsFn, style = 'IliacBay', mapId = 7001, blocks = 3) {
+  const s = groundOf(blocks);
   const half = blocks * 8, rect = { xMin: 64 - half, xMax: 64 + half, yMin: 64 - half, yMax: 64 + half };
-  for (let x = rect.xMin; x <= rect.xMax; x++) for (let y = rect.yMin; y <= rect.yMax; y++) s[x * D + y] = s[64 * D + 64];
   const paths = new Uint8Array(T * T);
   roadsFn(paths);
   const job = townGrowthJob({ mapTableData: { mapId, locationType: 2 }, name: 'Oakmere' }, style, style === 'IliacBay' ? 17 : 63);
@@ -89,27 +95,39 @@ test('ORGANIC a road bars a plot, never a cell: a plot its bearing falls in, wid
   assert.equal(onRoad([TAU - 0.05], -0.1, 0.1, 0), true, 'and back');
 });
 
-test('ORGANIC a town grows along its roads: more buildings within a twelfth of a turn of a road than in as wide a span off them, houses either side, and a plot it drops renames none (a Hammerfell town; mutants: the reach, a plot numbered by those kept)', () => {
+test('ORGANIC a town grows along its roads: its outskirts line the road north and south out of it on both sides, every house fronting the road over its yard with its door toward it, none on the road or the town\'s own ground; a plot a barrier drops renames none after it (a Hammerfell town; mutants: the side, the facing, the slots, the road kept off)', () => {
   const g = town((P) => { for (let y = 0; y < T; y++) P[y * T + 56] = 1; }, 'Hammerfell', 7002, 2);
-  const { plan } = dressSettlement(g.input, g.layout), c = g.layout.core.centre, roads = g.input.roads.map((d) => (d * Math.PI) / 180);
-  assert.equal(roads.length, 2, 'the road leaves north and south');
-  const near = plan.buildings.filter((b) => roads.some((w) => apart(bearing(b.at[0], b.at[1], c), w) < TAU / 12)).length;
-  const off = plan.buildings.filter((b) => roads.every((w) => apart(bearing(b.at[0], b.at[1], c), w) > TAU / 6)).length;
-  assert.ok(near > off * 1.5, `${near} along the road, ${off} away from it`);
-  // the road takes plots: dressed with its bearings forgotten, the crossed cells hold more
-  const blind = dressSettlement(g.input, { ...g.layout, cells: g.layout.cells.map(({ road, ...c }) => c) }).plan;
-  const crossed = new Set(g.layout.cells.filter((x) => x.road?.length).map((x) => x.id));
-  assert.ok(crossed.size > 0);
-  assert.ok(plan.plots.filter((x) => crossed.has(x.pad)).length < blind.plots.filter((x) => crossed.has(x.pad)).length, 'fewer plots where the road runs');
-  // a plot the road drops renames none after it: each left keeps its number, ground, building, key and height
-  const blindPlot = new Map(blind.plots.map((x) => [x.id, x])), blindAt = new Map(blind.buildings.map((x) => [x.anchor, x]));
-  for (const x of plan.plots) assert.deepEqual(x.poly, blindPlot.get(x.id)?.poly, `${x.id} where it was`);
-  for (const b of plan.buildings) assert.deepEqual([b.key, b.footprint, b.storeys], [blindAt.get(b.anchor)?.key, blindAt.get(b.anchor)?.footprint, blindAt.get(b.anchor)?.storeys], `${b.anchor} as it was`);
-  const roadE = 56.5 * SAMPLE_M;
+  assert.equal(g.layout.layout, 'ribbon', 'a grown town with roads lines them');
+  assert.equal(g.input.roads.length, 2, 'the road leaves north and south');
+  const { plan } = dressSettlement(g.input, g.layout), roadE = 56.5 * SAMPLE_M, c = g.layout.core.centre, half = g.layout.core.half;
+  assert.ok(plan.buildings.length >= 8, `${plan.buildings.length} houses`);
   assert.ok(plan.buildings.some((b) => b.at[0] < roadE - 5) && plan.buildings.some((b) => b.at[0] > roadE + 5), 'on both sides of it');
+  assert.ok(plan.buildings.some((b) => b.at[1] > c[1] + half[1]) && plan.buildings.some((b) => b.at[1] < c[1] - half[1]), 'out along it both ways');
+  for (const b of plan.buildings) {
+    const door = b.entrances[0], toward = Math.sign(roadE - door.at[0]), r = (door.facing * Math.PI) / 180;
+    assert.ok(Math.abs(door.at[0] - roadE) < 14 && Math.sin(r) * toward > 0.95, `${b.anchor}: its door ${(door.at[0] - roadE).toFixed(1)} m off the road, facing it`);
+    assert.ok(Math.abs(b.at[1] - c[1]) > half[1] || Math.abs(b.at[0] - c[0]) > half[0], `${b.anchor} off the town's own ground`);
+  }
+  for (const pad of g.layout.pads.filter((d) => !d.legacy)) assert.ok(pad.poly.every(([e]) => Math.abs(e - roadE) > 3.2 + 1), `${pad.id} a verge clear of the road's tile`);
+  // a plot a barrier drops renames none after it: each left keeps its number, ground and building
+  const lay = (blocked) => {
+    const s = groundOf(), paths = new Uint8Array(T * T);
+    for (let y = 0; y < T; y++) paths[y * T + 56] = 1;
+    const env = { ...sampleEnv(s), blockedAt: blocked, roadAt: growthBlocked({ paths }) };
+    return dressSettlement(g.input, layoutSettlement(g.input, env)).plan;
+  };
+  const victim = g.layout.cells.find((x) => x.id === 'r0e1') ?? g.layout.cells.find((x) => !x.core);
+  const [ve, vn] = victim.poly.reduce(([e, n], [pe, pn]) => [e + pe / victim.poly.length, n + pn / victim.poly.length], [0, 0]);
+  const whole = lay(() => false), less = lay((e, n) => Math.hypot(e - ve, n - vn) < 4.5);
+  assert.ok(whole.plots.some((x) => x.pad === victim.id) && !less.plots.some((x) => x.pad === victim.id), `${victim.id} dropped`);
+  const was = new Map(whole.plots.map((x) => [x.id, x])), at = new Map(whole.buildings.map((x) => [x.anchor, x]));
+  const kept = less.plots.filter((x) => was.has(x.id));
+  assert.ok(kept.length >= whole.plots.length - 1 && less.plots.length - kept.length <= 1, 'the rest kept, one at most laid on past them');
+  for (const x of kept) assert.deepEqual(x.poly, was.get(x.id)?.poly, `${x.id} where it was`);
+  for (const b of less.buildings.filter((x) => at.has(x.anchor))) assert.deepEqual([b.key, b.footprint], [at.get(b.anchor)?.key, at.get(b.anchor)?.footprint], `${b.anchor} as it was`);
 });
 
-test('ORGANIC the details: ends ragged but never bare where roads lead; a core\'s sectors at most 24, a ring\'s 16; a road\'s bearings within a turn; a district for each built sector, from its inner edge (mutants: the ragged end, the cap, the wrap, the district skip, its inner radius)', () => {
+test('ORGANIC the details: with no road to line, ends ragged but never bare where roads lead; a core\'s sectors at most 24, a ring\'s 16; a road\'s bearings within a turn; a ribbon a district a road, the contract kept and no street of its own (mutants: the ragged end, the cap, the wrap, the district per road)', () => {
   const flat = new Float32Array(D * D).fill(60 / M), rect = { xMin: 48, xMax: 80, yMin: 48, yMax: 80 };
   let full = 0, all = 0;
   for (let id = 6000; id < 6010; id++) {
@@ -123,13 +141,10 @@ test('ORGANIC the details: ends ragged but never bare where roads lead; a core\'
   assert.equal(layoutSettlement({ place: 9, origin: { px: 200, py: 200, east: 0, north: 0 }, seed: 1, archetype: 'fort', style: 'HighRock', site: { east: 400, north: 400, radius: 90 }, params: { sectors: 40 } }, sampleEnv(flat)).sectors, 16);
   const g = town((P) => { for (let y = 0; y < T; y++) P[y * T + 56] = 1; }, 'Hammerfell', 7002, 2);
   for (const c of g.layout.cells) for (const u of c.road ?? []) assert.ok(u >= 0 && u < TAU, `${c.id}'s road at ${u}`);
-  const { plan } = dressSettlement(g.input, g.layout), L = g.layout;
-  const built = L.reachOf.map((r, j) => [r, j]).filter(([r]) => r >= 1).map(([, j]) => `d${j}`);
-  assert.deepEqual(plan.districts.map((d) => d.id).sort(), built.sort(), 'a district for each sector with a band');
-  for (const d of plan.districts) {
-    const j = Number(d.id.slice(1)), near = Math.min(...d.poly.map(([e, n]) => Math.hypot(e - L.c[0], n - L.c[1])));
-    assert.ok(Math.abs(near - L.radii[j][0]) < 1, `${d.id} from its sector's inner edge: ${near} for ${L.radii[j][0]}`);
-  }
+  const dressed = dressSettlement(g.input, g.layout), { plan } = dressed;
+  assert.deepEqual(dressed.report.problems, [], 'the contract kept');
+  assert.deepEqual(plan.districts.map((d) => d.id).sort(), ['d0', 'd1'], 'a district for each road');
+  assert.equal(plan.streets.length, 0, 'no street of its own: the road is its street');
 });
 
 test('ORGANIC the road circle and the bare town: a spur ending inside a street past the corners is no road out; a town whose land is all barred grows none (mutants: the circle\'s radius, the empty town)', () => {

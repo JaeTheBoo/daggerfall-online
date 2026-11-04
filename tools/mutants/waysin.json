@@ -1,0 +1,74 @@
+[
+  {
+    "name": "WAYS-IN-unlaid",
+    "file": "src/world/terrain/terrainGen.js",
+    "old": "&& layWaysIn(tilemap, paths, locationRect.wayBlocks, locationRect, tileData) && unled) yardPaths = unled;",
+    "new": "&& false && unled) yardPaths = unled;",
+    "tests": [
+      "test/world/road/waysin.test.js"
+    ]
+  },
+  {
+    "name": "WAYS-IN-yards-new-paths",
+    "file": "src/world/terrain/terrainGen.js",
+    "old": "locationRect, tileData) && unled) yardPaths = unled;",
+    "new": "locationRect, tileData) && false) yardPaths = unled;",
+    "tests": [
+      "test/world/road/waysin.test.js"
+    ]
+  },
+  {
+    "name": "WAYS-IN-houses-unhanded",
+    "file": "src/scenes/pixelBuild.js",
+    "old": "    if (locationRect && !locationRect.own) locationRect.wayBlocks = townWayBlocks(groundLocation, maps, blocks);",
+    "new": "    if (false) locationRect.wayBlocks = townWayBlocks(groundLocation, maps, blocks);",
+    "tests": [
+      "test/world/road/waysin.test.js"
+    ]
+  },
+  {
+    "name": "WAYS-IN-house-crossed",
+    "file": "src/world/road/waysIn.js",
+    "old": "(blocked[i] === GATE_BLOCK.hard ? Infinity : bare(i)",
+    "new": "(bare(i)",
+    "tests": [
+      "test/world/road/waysin.test.js"
+    ]
+  },
+  {
+    "name": "WAYS-IN-narrow",
+    "file": "src/world/road/waysIn.js",
+    "old": "    if (road) for (let k = 0; k + 1 < best.length - 1; k++) {",
+    "new": "    if (false) for (let k = 0; k + 1 < best.length - 1; k++) {",
+    "tests": [
+      "test/world/road/waysin.test.js"
+    ]
+  },
+  {
+    "name": "WAYS-IN-track-paved",
+    "file": "src/world/road/waysIn.js",
+    "old": "tilemap[i] = road ? TILE.road : TILE.dirt;",
+    "new": "tilemap[i] = TILE.road;",
+    "tests": [
+      "test/world/road/waysin.test.js"
+    ]
+  },
+  {
+    "name": "WAYS-IN-joined-laid-again",
+    "file": "src/world/road/waysIn.js",
+    "old": "    if (joined || !ends.length) continue;",
+    "new": "    if (!ends.length) continue;",
+    "tests": [
+      "test/world/road/waysin.test.js"
+    ]
+  },
+  {
+    "name": "WAYS-IN-street-unread",
+    "file": "src/world/road/waysIn.js",
+    "old": "  const street = (/** @type {number} */ i) => town(i) && (paving(i) || (tilemap[i] & 0x3f) === TILE.dirt);",
+    "new": "  const street = (/** @type {number} */ i) => town(i) && (tilemap[i] & 0x3f) === TILE.dirt;",
+    "tests": [
+      "test/world/road/waysin.test.js"
+    ]
+  }
+]

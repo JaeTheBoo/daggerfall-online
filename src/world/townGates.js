@@ -58,20 +58,9 @@ export function blockGates(w, h, rmbAt) {
  * setLocationTiles does.
  * @param {any} dfLocation @param {any} mapsFile @param {any} blocksFile */
 export function townGateRoads(dfLocation, mapsFile, blocksFile) {
-  const ed = dfLocation?.exterior?.exteriorData;
-  if (!ed || dfLocation.capital) return null;
-  const { width: w, height: h } = ed,
-    o = getLocationTerrainTileOrigin(dfLocation);
-  const blocks = [];
-  let carrier = null;
-  for (let by = 0; by < h; by++)
-    for (let bx = 0; bx < w; bx++) {
-      const name = blocksFile.checkName(mapsFile.getRmbBlockName(dfLocation, bx, by)),
-        i = isWallCarrier(name) ? -1 : blocksFile.getBlockIndex(name);
-      if (isWallCarrier(name) && bx === 0 && by === 0) carrier = name;
-      blocks.push(i < 0 ? null : (blocksFile.getBlock(i)?.rmbBlock ?? null));
-    }
-  const rmbAt = (bx, by) => blocks[by * w + bx];
+  const read = townBlocksRead(dfLocation, mapsFile, blocksFile);
+  if (!read) return null;
+  const { w, h, o, rmbAt, carrier } = read;
   const wall = dfLocation.outline?.walled ? townWallOf(dfLocation) : null;
   if (dfLocation.outline?.walled && !wall) return null;
   const at = wall ? wall.pieces.filter((p) => p.model === WALL_MODELS.gate).map(gateOpening) : blockGates(w, h, rmbAt);
@@ -104,6 +93,37 @@ const S_SIDE = SHAPE_AUTOMAP_SIDE;
 /** GATE-ROADS: the gates in the pixel's tiles and the tiles their roads may not cross (townGateRoads'), off openings `at`.
  *  AUDIT CAPITAL-CARRIAGES L2: `things` the gate things outside the wall - a model's tiles within its reach never crossed, a
  *  flat's at a cost - so a gate's road goes round the carriage standing beside it. */
+/** A town's blocks as setLocationTiles reads them: its size in blocks, its south-west tile, each block's RMB (null for a
+ *  wall's carrier) and the carrier's name; null for a capital or a location with no exterior. */
+function townBlocksRead(dfLocation, mapsFile, blocksFile) {
+  const ed = dfLocation?.exterior?.exteriorData;
+  if (!ed || dfLocation.capital) return null;
+  const { width: w, height: h } = ed,
+    o = getLocationTerrainTileOrigin(dfLocation);
+  const blocks = [];
+  let carrier = null;
+  for (let by = 0; by < h; by++)
+    for (let bx = 0; bx < w; bx++) {
+      const name = blocksFile.checkName(mapsFile.getRmbBlockName(dfLocation, bx, by)),
+        i = isWallCarrier(name) ? -1 : blocksFile.getBlockIndex(name);
+      if (isWallCarrier(name) && bx === 0 && by === 0) carrier = name;
+      blocks.push(i < 0 ? null : (blocksFile.getBlock(i)?.rmbBlock ?? null));
+    }
+  return { w, h, o, carrier, rmbAt: (/** @type {number} */ bx, /** @type {number} */ by) => blocks[by * w + bx] };
+}
+
+/**
+ * A town's tiles a road's way in may not cross (road/waysIn.js), per pixel tile (x + y * 128): GATE_BLOCK's hard for a
+ * house or its wall, soft for a block's model or flat - every town's, walled or not. Null for a capital.
+ * @param {any} dfLocation @param {any} mapsFile @param {any} blocksFile @returns {Uint8Array|null}
+ */
+export function townWayBlocks(dfLocation, mapsFile, blocksFile) {
+  const read = townBlocksRead(dfLocation, mapsFile, blocksFile);
+  if (!read) return null;
+  const { w, h, o, rmbAt } = read, wall = dfLocation.outline?.walled ? townWallOf(dfLocation) : null;
+  return gatesAndBlocks([], o, w, h, townHouses(w, h, rmbAt), rmbAtRecords(w, h, rmbAt), wall ? townWallCells(wall, w, h) : null).blocked;
+}
+
 function gatesAndBlocks(at, o, w, h, houses, records, walls, things = []) {
   const gates = at.map((g) => ({
     x: o.x + g.at[0] / TILE_M,

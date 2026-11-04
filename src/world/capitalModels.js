@@ -188,6 +188,13 @@ export function capitalArt() {
   const lumps = noise(0x7a01, 5), fine = noise(0x7a02, 16), seam = noise(0x7a03, 4);
   const clods = noise(0x7e01, 8), crumbs = noise(0x7e02, 32), ruts = noise(0x7e03, 4);
   out.set(CAPITAL_ART.earth, painted(ramp([[52, 38, 26], [92, 68, 46], [126, 98, 68], [158, 128, 92]]), (x, y) => 0.48 + (clods(x, y) - 0.5) * 0.55 + (crumbs(x, y) - 0.5) * 0.3 - (Math.abs(ruts(x, y) - 0.5) < 0.025 ? 0.12 : 0), { seed: 0x7e04, grain: 0.14 }));
+  // thatch in courses a picture's eighth deep: the straw's streaks down each course, its bundles, a shadow under each
+  const streaks = noise(0x7f01, 32), bundles = noise(0x7f02, 8), fineStraw = noise(0x7f03, 32);
+  out.set(CAPITAL_ART.thatch, painted(ramp([[62, 46, 24], [118, 90, 50], [164, 132, 80], [204, 174, 116]]), (x, y) => {
+    const course = y % 8;
+    return 0.5 + (streaks(x, y - course) - 0.5) * 0.5 + (fineStraw(x, y) - 0.5) * 0.2 + (bundles(x, y) - 0.5) * 0.3 + course * 0.012 - (course === 7 ? 0.22 : 0);
+  }, { seed: 0x7f04, grain: 0.1 }));
+  out.set(CAPITAL_ART.woodShingle, painted(ramp([[40, 28, 18], [82, 58, 38], [118, 86, 56], [152, 116, 78]]), shingles(0x7f11, { w: [6, 10] }), { seed: 0x7f12 }));
   out.set(CAPITAL_ART.rock, painted(ramp([[44, 40, 36], [98, 92, 82], [146, 138, 124], [190, 182, 166]]), (x, y) => (Math.abs(seam(x, y) - 0.5) < 0.022 ? 0.04 : 0.45 + (lumps(x, y) - lumps((x + 2) % 64, (y + 2) % 64)) * 2.2 + (fine(x, y) - 0.5) * 0.3), { seed: 0x7a04, grain: 0.08 }));
   out.set(CAPITAL_ART.blueSlate, painted(ramp([[18, 28, 50], [42, 68, 112], [74, 106, 152], [120, 152, 192]]), shingles(0x7b01, { w: [8, 12] }), { seed: 0x7b02 }));
   const grainT = noise(0x7c01, 4), r7 = rng(0x7c02), planks = (() => { let y0 = 0; return lengths(r7, 7, 10).map((h) => { const p = { y0, h, ends: [Math.floor(r7() * 64), Math.floor(r7() * 64)], base: 0.38 + r7() * 0.26 }; y0 += h; return p; }); })();

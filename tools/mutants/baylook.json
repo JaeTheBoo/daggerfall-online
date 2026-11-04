@@ -1,0 +1,29 @@
+[
+  {
+    "name": "BAY-LOOK-slate",
+    "file": "src/world/settlement/settlementStyles.js",
+    "old": "wall: 'facadeTimber', roofArt: 'thatch',",
+    "new": "wall: 'facadeTimber', roofArt: 'roof',",
+    "tests": [
+      "test/world/settlement/rmbc_baylook.test.js"
+    ]
+  },
+  {
+    "name": "BAY-LOOK-blue-variant",
+    "file": "src/world/settlement/settlementStyles.js",
+    "old": "walls: ['facadeStone'], roofs: ['woodShingle'],",
+    "new": "walls: ['facadeStone'], roofs: ['blueSlate'],",
+    "tests": [
+      "test/world/settlement/rmbc_baylook.test.js"
+    ]
+  },
+  {
+    "name": "BAY-LOOK-brick",
+    "file": "src/world/settlement/settlementStyles.js",
+    "old": "walls: ['facadeStone'], roofs: ['woodShingle'],",
+    "new": "walls: ['facadeStone', 'facadeBrick'], roofs: ['woodShingle'],",
+    "tests": [
+      "test/world/settlement/rmbc_baylook.test.js"
+    ]
+  }
+]

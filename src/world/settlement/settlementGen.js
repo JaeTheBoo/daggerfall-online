@@ -14,6 +14,7 @@ import { SETTLEMENT_STYLES, SETTLEMENT_ARCHETYPES } from './settlementStyles.js'
 import { FORT_WALL, FORT_TOWER, FEATURE_CLEAR, MARKET_RING, featureReach } from './settlementLimits.js';
 import { distanceToSegment, pointInRing, edgeDistance, ringWithin } from './settlementGeometry.js';
 import { dressTree } from './settlementTree.js';
+import { dressRibbon } from './settlementRibbon.js';
 import { layoutSettlement, polarFrame, along, splits, cm, clampWithin, compassBearing, ringCentroid, TAU, GENERATOR_ID, SETTLEMENT_GENERATOR_VERSION, CUT_STEPS_MAX, districtDraw, yardTrees, onRoad } from './settlementLayout.js';
 
 export { GENERATOR_ID, SETTLEMENT_GENERATOR_VERSION, ARC_STEP, ISLAND_GAP, DECK_CLEAR, ROW_RADIUS, SHORE_RADIUS, layoutSettlement, yardTrees, onRoad } from './settlementLayout.js';
@@ -51,7 +52,7 @@ export function dressSettlement(input, L, { check = true } = {}) {
   const kept = { length: L.keptCount };
 
   // D - each band's street along its inner edge, each sector's lane; districts by sector (a tree's own: settlementTree.js)
-  const tree = layout === 'tree' ? dressTree(input, L, { density, openShare, kind: A.centreFeature }) : null;
+  const tree = layout === 'tree' ? dressTree(input, L, { density, openShare, kind: A.centreFeature }) : layout === 'ribbon' ? dressRibbon(input, L, { density, openShare }) : null;   // a street tree's own, or a grown town's along its roads
   const streets = tree?.streets ?? [], plots = tree?.plots ?? [], features = tree?.features ?? [], districts = tree?.districts ?? [];
   for (let j = 0; j < (tree ? 0 : sectors); j++) {
     if (L.core && reachOf[j] < 1) continue;   // a sector its town's roads left unbuilt is no district
@@ -200,8 +201,8 @@ export function openGround(features, plots, cells, rngOf) {
     return poly ? Math.min(...poly.map((corner, i) => distanceToSegment(feature.at, corner, poly[(i + 1) % poly.length]))) : 0;
   };
   const fits = (/** @type {any} */ feature, /** @type {string} */ kind, /** @type {number|undefined} */ size = undefined) => room(feature) >= featureReach({ kind, size }) + FEATURE_CLEAR;
-  const byRoad = new Set();
-  for (const feature of features) {
+  const byRoad = new Set(), inward = (/** @type {any} */ feature) => cells.get(feature.pad)?.k ?? Infinity;
+  for (const feature of [...features].sort((one, other) => inward(one) - inward(other))) {   // the innermost first, either side of its road
     const cell = cells.get(feature.pad);
     if (feature.kind !== 'garden' || !cell?.road?.length || byRoad.has(cell.j)) continue;
     const kind = rngOf(cell.j)(41, cell.j) < 0.5 ? 'well' : 'statue';
