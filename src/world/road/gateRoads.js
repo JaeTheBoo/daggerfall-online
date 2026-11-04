@@ -82,8 +82,9 @@ function heap() {
 }
 
 /** The cheapest way from tile `from` to any tile `goal(i)` says, through tiles `open(i)` says (a cost, or Infinity), within
- *  GATE_ROAD.reach: its tiles, the goal's last - or null. A turn costs GATE_ROAD.turn, so a way runs straight where it can. */
-export function gateWay(from, open, goal) {
+ *  `reach` (GATE_ROAD.reach): its tiles, the goal's last - or null. A turn costs GATE_ROAD.turn, so a way runs straight.
+ *  @param {number} from @param {(i: number) => number} open @param {(i: number) => boolean} goal @param {number} [reach] */
+export function gateWay(from, open, goal, reach = GATE_ROAD.reach) {
   const best = new Float64Array(D * D * 9).fill(Infinity),
     back = new Int32Array(D * D * 9).fill(-1),
     q = heap();
@@ -111,7 +112,7 @@ export function gateWay(from, open, goal) {
       if (!(w < Infinity)) continue;
       if (d >= 4 && !(open(nx + y * D) < Infinity && open(x + ny * D) < Infinity)) continue; // no corner cut past a house
       const nc = c + (d >= 4 ? Math.SQRT2 : 1) * w + (dir !== 8 && dir !== d ? GATE_ROAD.turn : 0);
-      if (nc > GATE_ROAD.reach || nc >= best[j * 9 + d]) continue;
+      if (nc > reach || nc >= best[j * 9 + d]) continue;
       best[j * 9 + d] = nc;
       back[j * 9 + d] = s;
       q.push(nc, j * 9 + d);

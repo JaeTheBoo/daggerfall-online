@@ -68,6 +68,10 @@ test('WAYS-IN a road that stops at its town\'s edge runs on to the town\'s stree
   for (let y = 58; y < 66; y++) sea.tilemap[y * D + 70] = 0;
   for (let x = 69; x <= 71; x++) for (let y = 56; y <= 68; y++) sea.corners[x + y * 129] = 0;
   assert.equal(layWaysIn(sea.tilemap, sea.paths, sea.blocked, sea.rect, sea.corners), 0, 'never over water');
+  // a town's outline past its rect (TOWN-SHAPES): its ground the outline's, so a road met there is laid on all the same
+  const shaped = town(), mask = new Uint8Array(D * D);
+  for (let y = 48; y < 72; y++) for (let x = 48; x < 72; x++) mask[y * D + x] = 1;
+  assert.equal(layWaysIn(shaped.tilemap, shaped.paths, shaped.blocked, { xMin: 50, xMax: 60, yMin: 50, yMax: 69, mask }, shaped.corners), 1, 'on the outline past the rect (mutant: the rect alone)');
 });
 
 test('WAYS-IN the wiring (by source): the build hands the kernel each town\'s houses, and the kernel lays the ways after the gates\' roads, the yards keeping the paths without them (mutants: the houses unhanded; the ways unlaid; the yards on the new paths)', () => {
@@ -78,18 +82,20 @@ test('WAYS-IN the wiring (by source): the build hands the kernel each town\'s ho
   assert.match(gen, /const unled = hasLocation && locationRect\?\.wayBlocks && !yardPaths \? Uint8Array\.from\(paths\) : null;\n\s+if \(hasLocation && locationRect\?\.wayBlocks && layWaysIn\(tilemap, paths, locationRect\.wayBlocks, locationRect, tileData\) && unled\) yardPaths = unled;/);
 });
 
-test('WAYS-IN with ARENA2: on the Bay\'s towns as the game builds them, every road or track that reaches a town meets one of its streets - Deerpath\'s three, a walled city\'s and a hamlet\'s (mutants: the ways unlaid)', { skip: !process.env.ARENA2_PATH ? 'ARENA2_PATH not set - real-data validation skipped' : false, timeout: 900_000 }, async () => {
+test('WAYS-IN with ARENA2: on the Bay\'s towns as the game builds them, every road or track that reaches a town meets one of its streets - Deerpath\'s three, a walled city\'s, a hamlet\'s and three villages\' (mutants: the ways unlaid)', { skip: !process.env.ARENA2_PATH ? 'ARENA2_PATH not set - real-data validation skipped' : false, timeout: 900_000 }, async () => {
   const { loadOnlineGround } = await import('../../../tools/lib/onlineGround.mjs');
   const { longitudeLatitudeToMapPixel } = await import('../../../src/formats/mapsFile.js');
+  const { WATER_MASK_TABLE } = await import('../../../src/world/water/waterCorners.js');
+  const { convertTile } = await import('../../../src/world/terrain/terrainSurface.js');
   const g = await loadOnlineGround(process.env.ARENA2_PATH);
   const near = (i, test) => { const x = i % D, y = (i - x) / D; return [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]].some(([dx, dy]) => x + dx >= 0 && y + dy >= 0 && x + dx < D && y + dy < D && test(x + dx + (y + dy) * D)); };
   let runs = 0;
-  for (const [region, name] of [[59, 'Deerpath'], [17, 'Daggerfall'], [17, 'Ripwych']]) {
+  for (const [region, name] of [[59, 'Deerpath'], [17, 'Daggerfall'], [17, 'Ripwych'], [60, 'Longcart'], [1, 'Lezar'], [17, 'Aldtower Hill']]) {
     let loc = null;
     for (let l = 0; l < g.maps.baseLocationCount(region) && !loc; l++) if (g.maps.getLocation(region, l)?.name === name) loc = g.maps.getLocation(region, l);
     if (!loc) continue;
     const t = loc.mapTableData, p = longitudeLatitudeToMapPixel(t.longitude, t.latitude), b = await g.ground(loc, p.x, p.y);
-    const road = (i) => !!b.paths[i] && b.tilemap[i] !== 0xff, town = (i) => !!b.townGround?.[i] && !b.paths[i];
+    const road = (i) => !!b.paths[i] && b.tilemap[i] !== 0xff && !WATER_MASK_TABLE[convertTile(b.tilemap[i])], town = (i) => !!b.townGround?.[i] && !b.paths[i];   // a river's or a stream's tiles are no road's
     const street = (i) => town(i) && [46, 47, 55, 1].includes(b.tilemap[i] & 0x3f);
     const seen = new Uint8Array(D * D);
     for (let s = 0; s < D * D; s++) {

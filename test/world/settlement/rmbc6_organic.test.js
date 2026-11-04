@@ -125,6 +125,8 @@ test('ORGANIC a town grows along its roads: its outskirts line the road north an
   assert.ok(kept.length >= whole.plots.length - 1 && less.plots.length - kept.length <= 1, 'the rest kept, one at most laid on past them');
   for (const x of kept) assert.deepEqual(x.poly, was.get(x.id)?.poly, `${x.id} where it was`);
   for (const b of less.buildings.filter((x) => at.has(x.anchor))) assert.deepEqual([b.key, b.footprint], [at.get(b.anchor)?.key, at.get(b.anchor)?.footprint], `${b.anchor} as it was`);
+  const nick = victim.poly[2], nicked = lay((e, n) => Math.hypot(e - nick[0], n - nick[1]) < 0.6);
+  assert.ok(!nicked.plots.some((x) => x.pad === victim.id), 'a bar under its rim alone drops it too (mutant: the rim unread)');
 });
 
 test('ORGANIC the details: with no road to line, ends ragged but never bare where roads lead; a core\'s sectors at most 24, a ring\'s 16; a road\'s bearings within a turn; a ribbon a district a road, the contract kept and no street of its own (mutants: the ragged end, the cap, the wrap, the district per road)', () => {

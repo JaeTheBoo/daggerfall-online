@@ -11,9 +11,9 @@ import { WATER_MASK_TABLE } from '../water/waterCorners.js';
 import { convertTile } from '../terrain/terrainSurface.js';
 
 const SIDE = 128, CORNERS = 129;
-/** A step's cost on the open ground round a town, a step in it one: thrice, so a way hops a dozen tiles of the margin to
- *  an opening near its end at most, and never walks round the town to one. */
-export const WAY_IN = Object.freeze({ margin: 3 });
+/** A step's cost on the open ground round a town's outline, a step on its ground one: thrice, so a way hops a few tiles
+ *  of it to an opening near its end and never walks round the town; and how far a way reaches, past a village's trees. */
+export const WAY_IN = Object.freeze({ margin: 3, reach: 60 });
 const NEAR = Object.freeze([[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]);
 
 /** Whether a laid tile is water or a river's: never a way's (an unlaid one, a track's mark, is the land's).
@@ -25,21 +25,23 @@ const wet = (tilemap, i) => tilemap[i] !== 0 && (tilemap[i] === 0xff || !!WATER_
  * house or a wall never crossed). A painted run in the town's `rect` touching none of its streets (its stamped paving or
  * dirt) is laid on from its nearest end, over its tiles and its open margin, never water (`tileData`'s corners): a road
  * in paving two tiles wide, a track in dirt. Answers how many ways it laid. @param {Uint8Array} tilemap
- * @param {Uint8Array} paths @param {Uint8Array} blocked @param {{ xMin: number, xMax: number, yMin: number, yMax: number }} rect
+ * @param {Uint8Array} paths @param {Uint8Array} blocked @param {{ xMin: number, xMax: number, yMin: number, yMax: number, mask?: ?Uint8Array, ring?: ?Uint8Array }} rect
  * @param {Uint8Array} tileData 129 x 129 corner kinds
  */
 export function layWaysIn(tilemap, paths, blocked, rect, tileData) {
   const inRect = (/** @type {number} */ i) => { const x = i % SIDE, y = (i - x) / SIDE; return x >= rect.xMin && x <= rect.xMax && y >= rect.yMin && y <= rect.yMax; };
+  // the town's ground: its rect, its outline's ground (`mask`, which may run past the rect) and the band round it (`ring`)
+  const within = (/** @type {number} */ i) => inRect(i) || !!rect.mask?.[i] || !!rect.ring?.[i];
   const paving = (/** @type {number} */ i) => ROAD_RECORDS.includes(tilemap[i] & 0x3f) && tilemap[i] !== 0xff;
-  const town = (/** @type {number} */ i) => tilemap[i] !== 0 && !paths[i] && !wet(tilemap, i) && inRect(i);
+  const town = (/** @type {number} */ i) => tilemap[i] !== 0 && !paths[i] && !wet(tilemap, i) && within(i);
   const street = (/** @type {number} */ i) => town(i) && (paving(i) || (tilemap[i] & 0x3f) === TILE.dirt);
   const arm = (/** @type {number} */ i) => !!paths[i] && !wet(tilemap, i);
-  const bare = (/** @type {number} */ i) => { const x = i % SIDE, corner = x + ((i - x) / SIDE) * CORNERS; return tilemap[i] === 0 && !paths[i] && inRect(i) && !!tileData[corner] && !!tileData[corner + 1] && !!tileData[corner + CORNERS] && !!tileData[corner + CORNERS + 1]; };
+  const bare = (/** @type {number} */ i) => { const x = i % SIDE, corner = x + ((i - x) / SIDE) * CORNERS; return tilemap[i] === 0 && !paths[i] && within(i) && !!tileData[corner] && !!tileData[corner + 1] && !!tileData[corner + CORNERS] && !!tileData[corner + CORNERS + 1]; };
   const near = (/** @type {number} */ i, /** @type {(j: number) => boolean} */ test) => {
     const x = i % SIDE, y = (i - x) / SIDE;
     return NEAR.some(([dx, dy]) => x + dx >= 0 && y + dy >= 0 && x + dx < SIDE && y + dy < SIDE && test(x + dx + (y + dy) * SIDE));
   };
-  const open = (/** @type {number} */ i) => (blocked[i] === GATE_BLOCK.hard ? Infinity : bare(i) ? WAY_IN.margin : !town(i) ? Infinity : blocked[i] === GATE_BLOCK.soft ? GATE_ROAD.flat : paving(i) ? GATE_ROAD.paved : 1);
+  const open = (/** @type {number} */ i) => (blocked[i] === GATE_BLOCK.hard ? Infinity : bare(i) ? (rect.mask?.[i] ? 1 : WAY_IN.margin) : !town(i) ? Infinity : blocked[i] === GATE_BLOCK.soft ? GATE_ROAD.flat : paving(i) ? GATE_ROAD.paved : 1);
   const seen = new Uint8Array(SIDE * SIDE);
   let laid = 0;
   for (let start = 0; start < SIDE * SIDE; start++) {
@@ -52,7 +54,7 @@ export function layWaysIn(tilemap, paths, blocked, rect, tileData) {
       const i = run[k], x = i % SIDE, y = (i - x) / SIDE;
       if (paving(i)) roads++;
       if (near(i, street)) joined = true;
-      else if (inRect(i) && near(i, (/** @type {number} */ j) => town(j) || bare(j))) ends.push(i);   // in the town's rect, by its ground or its open margin
+      else if (within(i) && near(i, (/** @type {number} */ j) => town(j) || bare(j))) ends.push(i);   // on the town's ground, by its tiles or its open margin
       for (const [dx, dy] of NEAR) {
         const j = x + dx + (y + dy) * SIDE;
         if (x + dx >= 0 && y + dy >= 0 && x + dx < SIDE && y + dy < SIDE && !seen[j] && arm(j)) { seen[j] = 1; run.push(j); }
@@ -61,7 +63,7 @@ export function layWaysIn(tilemap, paths, blocked, rect, tileData) {
     if (joined || !ends.length) continue;
     let best = null, cost = Infinity;
     for (const from of ends) {
-      const way = gateWay(from, open, street);
+      const way = gateWay(from, open, street, WAY_IN.reach);
       if (!way) continue;
       const price = way.slice(1, -1).reduce((sum, i) => sum + open(i), 0);
       if (price < cost) { cost = price; best = way; }

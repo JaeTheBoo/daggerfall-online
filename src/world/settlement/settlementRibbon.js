@@ -99,6 +99,12 @@ export function layoutRibbon(input, env, { core, A: archetype, st: style, pick, 
   const plazaPoly = [[midE - east, midN - north], [midE + east, midN - north], [midE + east, midN + north], [midE - east, midN + north]].map(([e, n]) => /** @type {Pt} */ ([cm(e), cm(n)]));
   /** @type {any[]} */ const cells = [{ id: 'plaza', k: 0, j: -1, a: 0, b: Math.max(east, north), poly: plazaPoly, core: true, natural: core.y, low: core.y, h: core.y, raised: false }];
   const limit = CUT_STEPS_MAX * style.terrace, height = (/** @type {Pt} */ point) => env.heightAt(point[0], point[1]);
+  // a bar under any point of a plot's rim, a step and a half apart: the cells' sweep reads its inside alone
+  const rimBarred = (/** @type {Pt[]} */ poly) => !!env.blockedAt && poly.some((from, i) => {
+    const to = poly[(i + 1) % poly.length], steps = Math.max(1, Math.ceil(dhypot(to[0] - from[0], to[1] - from[1]) / 1.5));
+    for (let k = 0; k <= steps; k++) if (env.blockedAt(from[0] + ((to[0] - from[0]) * k) / steps, from[1] + ((to[1] - from[1]) * k) / steps)) return true;
+    return false;
+  });
   const roadIn = (/** @type {Pt[]} */ poly) => {
     if (!env.roadAt) return false;
     const middle = ringCentroid(poly);
@@ -121,7 +127,7 @@ export function layoutRibbon(input, env, { core, A: archetype, st: style, pick, 
         const poly = side > 0 ? [corner(-halfFront, edge), corner(halfFront, edge), corner(halfFront, edge + depth), corner(-halfFront, edge + depth)] : [corner(halfFront, edge), corner(-halfFront, edge), corner(-halfFront, edge + depth), corner(halfFront, edge + depth)];
         made++;
         const heights = [...poly, ringCentroid(poly)].map(height), dry = poly.every((point) => !env.waterAt?.(point[0], point[1]));
-        const open = poly.every(inPixel) && dry && !cellBarred(poly, env, input.bounds) && !roadIn(poly) && Math.max(...heights) - Math.min(...heights) <= limit && !cells.some((cell) => ringsOverlap(poly, cell.poly));
+        const open = poly.every(inPixel) && dry && !cellBarred(poly, env, input.bounds) && !rimBarred(poly) && !roadIn(poly) && Math.max(...heights) - Math.min(...heights) <= limit && !cells.some((cell) => ringsOverlap(poly, cell.poly));
         if (!open) {
           if (kept ? ++missed > RIBBON.misses : walked > RIBBON.clear) break;
           continue;

@@ -56,7 +56,7 @@
   {
     "name": "GATE-ROADS-the-reach-unread",
     "file": "src/world/road/gateRoads.js",
-    "old": "      if (nc > GATE_ROAD.reach || nc >= best[j * 9 + d]) continue;",
+    "old": "      if (nc > reach || nc >= best[j * 9 + d]) continue;",
     "new": "      if (nc >= best[j * 9 + d]) continue;",
     "tests": [
       "test/world/gateroads.test.js"

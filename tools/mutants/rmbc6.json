@@ -796,5 +796,14 @@
     "tests": [
       "test/world/settlement/rmbc6_growth.test.js"
     ]
+  },
+  {
+    "name": "RIBBON-rim-unread",
+    "file": "src/world/settlement/settlementRibbon.js",
+    "old": "!cellBarred(poly, env, input.bounds) && !rimBarred(poly) && !roadIn(poly)",
+    "new": "!cellBarred(poly, env, input.bounds) && !roadIn(poly)",
+    "tests": [
+      "test/world/settlement/rmbc6_organic.test.js"
+    ]
   }
 ]

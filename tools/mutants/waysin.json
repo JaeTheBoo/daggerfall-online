@@ -70,5 +70,32 @@
     "tests": [
       "test/world/road/waysin.test.js"
     ]
+  },
+  {
+    "name": "WAYS-IN-outline-priced-as-margin",
+    "file": "src/world/road/waysIn.js",
+    "old": "bare(i) ? (rect.mask?.[i] ? 1 : WAY_IN.margin) : !town(i)",
+    "new": "bare(i) ? WAY_IN.margin : !town(i)",
+    "tests": [
+      "test/world/road/waysin.test.js"
+    ]
+  },
+  {
+    "name": "WAYS-IN-rect-alone",
+    "file": "src/world/road/waysIn.js",
+    "old": "  const within = (/** @type {number} */ i) => inRect(i) || !!rect.mask?.[i] || !!rect.ring?.[i];",
+    "new": "  const within = (/** @type {number} */ i) => inRect(i);",
+    "tests": [
+      "test/world/road/waysin.test.js"
+    ]
+  },
+  {
+    "name": "WAYS-IN-gate-reach",
+    "file": "src/world/road/waysIn.js",
+    "old": "gateWay(from, open, street, WAY_IN.reach)",
+    "new": "gateWay(from, open, street)",
+    "tests": [
+      "test/world/road/waysin.test.js"
+    ]
   }
 ]
