@@ -49,7 +49,8 @@ late and quiet. The classic lane keeps DFU's weather, one word for the player's 
 - **The forecast** on the overworld is `weatherAt` asked of the way ahead (`src/systems/weather/owForecast.js`). A
   place's own next hours, standing or on its card, are read from one walk of the map over those hours (`weatherSpan`,
   read at each minute by `weatherAmong`). Each minute's answer is `weatherAt`'s, and the minute a change comes is found
-  by bisection on the same walk.
+  by bisection on the same walk. A minute the walk does not hold (before its hours, after them, or between whole
+  minutes) is read by a walk of its own, so a span never changes an answer.
 
 ### Words of our own
 
@@ -184,4 +185,5 @@ both lanes, DFU's grey eases in between the rain's density and the snow's, where
 - `test/render/fb1031_light.test.js` - the grey eased in
 - `test/systems/weather/weathermap_walk.test.js`, `test/systems/weather/weathermap_copies.test.js` - a reading against
   every system stood whole, each node's own births, what a reading copies and allocates
-- `test/systems/weather/ow_forecast_span.test.js` - a place's next hours from one walk against a walk for each reading
+- `test/systems/weather/ow_forecast_span.test.js` - a place's next hours from one walk against a walk for each reading,
+  the walks a refresh makes, the minutes a span does not hold

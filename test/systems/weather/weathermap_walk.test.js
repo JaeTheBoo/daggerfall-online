@@ -1,7 +1,7 @@
 // The weather map's walk builds a system only where its outline reaches the place, and keeps each lattice node's births
 // under one number for the node. Pinned here three ways: a walk answers what standing every living system whole and
 // then testing its reach answers; every node anywhere in Tamriel, and far past it, is served its own births; and a walk
-// allocates a fraction of what standing them all made. That a walk copies only what it answers is
+// allocates less than naming each node it asks with a string made. That a walk copies only what it answers is
 // weathermap_copies.test.js's.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -42,6 +42,55 @@ const PLACES = [
   [-4100000, 3300000],
 ];
 const MINUTES = [1000003, 2000000, 2000731, 2904512.5, 4400000];
+
+/** Bytes a call of `fn` allocates in frames of the weather map's own source, by V8's sampling heap profiler over `n`
+ *  calls: every sampled allocation, collected or not. The least of `rounds` rounds, each after a warm and a pause for
+ *  the optimiser's background work, so a round read before the optimised code landed is not the one judged. */
+async function sampledBytes(fn, n, rounds = 3) {
+  let least = Infinity;
+  for (let round = 0; round < rounds; round++) {
+    for (let k = 0; k < (round ? 300 : 1500); k++) fn(); // the JIT warm: an unoptimised frame boxes the numbers it makes
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    const session = new Session();
+    session.connect();
+    await session.post('HeapProfiler.enable');
+    await session.post('HeapProfiler.startSampling', {
+      samplingInterval: 256,
+      includeObjectsCollectedByMajorGC: true,
+      includeObjectsCollectedByMinorGC: true,
+    });
+    for (let k = 0; k < n; k++) fn();
+    const { profile } = await session.post('HeapProfiler.stopSampling');
+    await session.post('HeapProfiler.disable');
+    session.disconnect();
+    let bytes = 0;
+    const visit = (node) => {
+      if (node.callFrame.url.endsWith('systems/weather/weatherMap.js')) bytes += node.selfSize;
+      for (const child of node.children ?? []) visit(child);
+    };
+    visit(profile.head);
+    least = Math.min(least, bytes / n);
+  }
+  return least;
+}
+
+// first in the file: the walks of the pins below (other ranges, systems stood whole) leave the optimised walk heavier
+test('A WALK ALLOCATES LESS THAN NAMING ITS NODES MADE: under 56 KB a walk past the Bay and 40 KB a walk in it, in the weather map\'s own frames (a string to name each node it asks made 88 KB and 66 KB there; standing every living system whole made several times that)', async (t) => {
+  const places = [
+    { x: -409600, z: -245760, under: 56 * 1024 },
+    { x: 300000, z: 200000, under: 40 * 1024 },
+  ];
+  assert.ok(pastBay(places[0].x, places[0].z) && !pastBay(places[1].x, places[1].z), 'one place past the Bay, one in it');
+  const made = {};
+  for (const { x, z } of places) {
+    made[`${x}, ${z}`] = Math.round(await sampledBytes(() => systemsNear(x, z, 2000000, continent, 0), 300));
+  }
+  t.diagnostic(`bytes a walk: ${JSON.stringify(made)}`);
+  for (const { x, z, under } of places) {
+    const bytes = made[`${x}, ${z}`];
+    assert.ok(bytes < under, `a walk at (${x}, ${z}) allocates ${bytes} bytes in the weather map, over ${under}`);
+  }
+});
 
 /** The walk as it stood every living system whole before it tested its reach: systemAt for each birth and cell, kept
  *  where its outline reaches the disc, and a front's cells asked where they could reach it. */
@@ -136,42 +185,4 @@ test('EVERY NODE OF THE LATTICE IS SERVED ITS OWN BIRTHS, anywhere in Tamriel an
     }
   }
   assert.ok(births > 300 && farBirths > 100, `${births} births asked, ${farBirths} of them at the far nodes`);
-});
-
-/** Bytes a call of `fn` allocates in frames of the weather map's own source, by V8's sampling heap profiler over `n`
- *  calls: every sampled allocation, collected or not. */
-async function sampledBytes(fn, n) {
-  for (let k = 0; k < 1500; k++) fn(); // the JIT warm: an unoptimised frame boxes the numbers it makes
-  const session = new Session();
-  session.connect();
-  await session.post('HeapProfiler.enable');
-  await session.post('HeapProfiler.startSampling', {
-    samplingInterval: 256,
-    includeObjectsCollectedByMajorGC: true,
-    includeObjectsCollectedByMinorGC: true,
-  });
-  for (let k = 0; k < n; k++) fn();
-  const { profile } = await session.post('HeapProfiler.stopSampling');
-  await session.post('HeapProfiler.disable');
-  session.disconnect();
-  let bytes = 0;
-  const visit = (node) => {
-    if (node.callFrame.url.endsWith('systems/weather/weatherMap.js')) bytes += node.selfSize;
-    for (const child of node.children ?? []) visit(child);
-  };
-  visit(profile.head);
-  return bytes / n;
-}
-
-test('A WALK ALLOCATES A FRACTION OF WHAT STANDING EVERY SYSTEM MADE: under 96 KB a walk in the weather map\'s own frames, past the Bay and in it (standing every living system whole, with a string key a node and an iterator a list, made several times that)', async () => {
-  const made = {};
-  for (const [x, z] of [
-    [-409600, -245760],
-    [300000, 200000],
-  ]) {
-    made[`${x}, ${z}`] = Math.round(await sampledBytes(() => systemsNear(x, z, 2000000, continent, 0), 300));
-  }
-  for (const [at, bytes] of Object.entries(made)) {
-    assert.ok(bytes < 96 * 1024, `a walk at (${at}) allocates ${bytes} bytes in the weather map (${JSON.stringify(made)})`);
-  }
 });

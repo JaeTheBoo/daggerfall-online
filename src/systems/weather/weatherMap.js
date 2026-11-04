@@ -611,7 +611,7 @@ function poisson(lambda, r) {
  * them where and when it was born, `strength` how hard it falls at its
  * heart (RAIN-HEART, `systemStrength`). Pure over climateAt. */
 export function birthsIn(type, gx, gz, gt, climateAt) {
-  const memo = memoOf(climateAt), key = nodeKey(type, gx, gz, gt);
+  const memo = memoised(climateAt), key = nodeKey(type, gx, gz, gt);
   return memo.get(key) ?? kept(memo, key, drawBirths(type, gx, gz, gt, climateAt));
 }
 /** The cells a front throws over its life (WEATHER3g), each { type, id,
@@ -620,11 +620,11 @@ export function birthsIn(type, gx, gz, gt, climateAt) {
  *  cells. Pure over climateAt. */
 export function cellsOf(front, climateAt) {
   if (!CELL_OF[front.type]) return [];
-  const memo = memoOf(climateAt), key = cellsKey(front);
+  const memo = memoised(climateAt), key = cellsKey(front);
   return memo.get(key) ?? kept(memo, key, drawCells(front, climateAt));
 }
 /** The memo a climate lookup's births and cells are kept in, for the land as it stands. */
-function memoOf(climateAt) {
+function memoised(climateAt) {
   // the land past the Bay moving (its zones' climates and ash: tamrielBiomes.js biomeStamp, the trace landing after the
   // boot, a fit) drops them all, as the air's tiles drop: a node drawn over the authored rings kept their zones'
   // weather once the trace had moved the provinces
@@ -648,12 +648,12 @@ function kept(memo, key, drawn) {
  *  node within NODE_SPAN of the field's origin either way, on both axes - 160,000 km of the smallest nodes, far past the
  *  world's grid - and within GT_SPAN periods of minute 0. A node past those keeps its name, which no number equals. */
 const NODE_SPAN = 2048, NODE_SIDE = 2 * NODE_SPAN, GT_SPAN = 2 ** 23, KEY_SLOTS = 32;
-function nodeKey(type, gx, gz, gt) {
+function nodeKey(type, nodeX, nodeZ, period) {
   const sky = skyCalendarOn() ? 1 : 0, salt = TYPE_SALT[type];
-  const packs = Number.isInteger(salt) && salt >= 0 && salt * 2 < KEY_SLOTS && Number.isInteger(gx) && Number.isInteger(gz)
-    && Number.isInteger(gt) && Math.abs(gx) < NODE_SPAN && Math.abs(gz) < NODE_SPAN && Math.abs(gt) < GT_SPAN;
-  if (!packs) return `${sky ? 'sky' : 'one'}|${type}:${gx}:${gz}:${gt}`;
-  return ((gt * NODE_SIDE + gz + NODE_SPAN) * NODE_SIDE + gx + NODE_SPAN) * KEY_SLOTS + salt * 2 + sky;
+  const packs = Number.isInteger(salt) && salt >= 0 && salt * 2 < KEY_SLOTS && Number.isInteger(nodeX) && Number.isInteger(nodeZ)
+    && Number.isInteger(period) && Math.abs(nodeX) < NODE_SPAN && Math.abs(nodeZ) < NODE_SPAN && Math.abs(period) < GT_SPAN;
+  if (!packs) return `${sky ? 'sky' : 'one'}|${type}:${nodeX}:${nodeZ}:${period}`;
+  return ((period * NODE_SIDE + nodeZ + NODE_SPAN) * NODE_SIDE + nodeX + NODE_SPAN) * KEY_SLOTS + salt * 2 + sky;
 }
 /** The memo's key for a front's cells: its name and the calendar's, made once a front (a born system is one frozen
  *  object while the memo holds it). */
@@ -1106,9 +1106,11 @@ export function weatherSpan(x, z, first, last, climateAt) {
   while (!step.done) step = walk.next();
   return step.value;
 }
-/** weatherAt's answer at `minutes`, a whole minute of a span already walked (weatherSpan), at the span's place. */
+/** weatherAt's answer at `minutes` at a span's place (weatherSpan): from the span at a whole minute of [first, last], and
+ *  from a walk of its own at any other minute, where the span need not hold every system standing there. */
 export function weatherAmong(span, minutes, { ground = null, alt = null } = {}) {
-  return weatherOf(span.x, span.z, minutes, span.climateAt, span, ground, alt);
+  const held = Number.isInteger(minutes) && minutes >= span.t0 + 1 && minutes <= span.t1;
+  return weatherOf(span.x, span.z, minutes, span.climateAt, held ? span : null, ground, alt);
 }
 /** wornAmong over the systems standing at a place and minute - a span's, or a walk's of its own - through the ground
  *  law, and its air where the ground carries one. */
@@ -1182,8 +1184,8 @@ export function approachAt(systems, x, z) {
  * THE FORECAST: the weather at the place every `step` minutes for the
  * next `hours`, and the first minute it becomes something else.
  * Answers { at, now, steps: [{ at, word, intensity }], next: { at, word } | null } - `at` the
- * minute it was read from. `span`, a walk of this place over the hours (weatherSpan), has every whole minute read
- * from it, where each would be a walk of its own.
+ * minute it was read from. `span`, a walk of this place over the hours (weatherSpan), serves each minute it holds
+ * (weatherAmong), where each would be a walk of its own: the same forecast.
  */
 export function forecastAt(x, z, minutes, climateAt, { hours = 12, step = 15, ground = null, alt = null, span = null } = {}) {
   const read = (at) => (span ? weatherAmong(span, at, { ground, alt }) : weatherAt(x, z, at, climateAt, { ground, alt }));
