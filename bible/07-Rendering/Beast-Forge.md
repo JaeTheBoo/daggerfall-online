@@ -49,6 +49,8 @@ studio in place of Daggerfall's. TEXTURE.255 (the rat) and TEXTURE.261 (the gian
   canvas pixel under the creature).
 - `tools/sprite-forge/beasts/seed.mjs` writes a new spec from the player's archive and the game's animation tables
   (`src/characters/mobile/mobileUnit.js` `stateAnims`): sizes, scales and facings only, never a picture.
+- A spec is seeded before its creature is fitted. The creature is worn once its frames' folder stands in the studio;
+  the bear's, the tiger's and the scorpion's specs are seeded, their frames not yet forged.
 
 ### Fitting
 

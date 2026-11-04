@@ -4,7 +4,8 @@
 // sprites are (forge_sprites.test.js holds the door).
 //
 //   - the spec: a creature's table - its animations five views a block, each record's frames, canvas, header scale
-//     and place - and the beast module it names
+//     and place - and the beast module it names; a spec is seeded before its creature is fitted, and its frames'
+//     folder marks it worn
 //   - the facing: a record the game draws mirrored (the rat's idle, RatIdleAnims) is marked so, and no other
 //   - the folder: one picture for each frame the spec names, at its record's canvas, its edges hard, the beast on it
 //   - the fit: one adjustment a frame, of the kinds a beast's pose takes, within bounds
@@ -30,6 +31,9 @@ const SPECS = join(BEASTS, 'specs');
 const specs = readdirSync(SPECS).filter((f) => /^\d+\.json$/.test(f)).sort()
   .map((f) => JSON.parse(readFileSync(join(SPECS, f), 'utf8')));
 const table = (spec, kind) => JSON.parse(readFileSync(join(SPECS, `${spec.archive}-${kind}.json`), 'utf8'));
+const folderOf = (spec) => join(root, 'public/art/studio', FORGE_FOLDER, String(spec.archive));
+/** The specs whose creatures are fitted and worn: a frames folder in the studio. The rest are seeded, not yet fitted. */
+const worn = specs.filter((spec) => existsSync(folderOf(spec)));
 const ARENA2 = process.env.ARENA2_PATH;
 /** The enemy whose archive a spec forges. */
 const enemyOf = (spec) => Number(Object.keys(VANILLA_ENEMY_BASICS)
@@ -37,7 +41,7 @@ const enemyOf = (spec) => Number(Object.keys(VANILLA_ENEMY_BASICS)
 const keyOf = (rec, f) => `${rec.anim}:${rec.view}${rec.mirror ? 'm' : ''}:${f}`;
 
 test('B1: each spec is a creature\'s table - its animations five views a block - and names a beast the forge builds', () => {
-  assert.deepEqual(specs.map((s) => s.archive), [255, 261]);
+  assert.deepEqual(worn.map((s) => s.archive), [255, 261], 'the rat and the spider are worn');
   for (const spec of specs) {
     assert.ok(existsSync(join(BEASTS, `${spec.beast}.py`)), `${spec.archive}: no beast ${spec.beast}`);
     assert.ok(enemyOf(spec) >= 0, `${spec.archive}: no enemy wears it`);
@@ -49,7 +53,8 @@ test('B1: each spec is a creature\'s table - its animations five views a block -
       assert.ok(Number.isInteger(rec.frames) && rec.frames > 0, `${at} frames`);
       assert.ok(rec.canvas.every((n) => Number.isInteger(n) && n > 0), `${at} canvas`);
       assert.ok(rec.place.every(Number.isInteger), `${at} place`);
-      assert.ok(Number.isInteger(rec.scale) && rec.scale > -256 && rec.scale < 256, `${at} scale ${rec.scale}`);
+      // a header scale shrinks a record toward nothing at -256 and doubles it at 256 (the tiger's far views)
+      assert.ok(Number.isInteger(rec.scale) && rec.scale > -256, `${at} scale ${rec.scale}`);
     });
   }
 });
@@ -71,9 +76,9 @@ test('B2: a record is marked mirrored exactly where the game draws it facing the
 });
 
 test('B3: each folder holds one picture a frame, at its record\'s canvas, its edges hard, the beast drawn on it', () => {
-  for (const spec of specs) {
+  for (const spec of worn) {
     const a = spec.archive;
-    const folder = join(root, 'public/art/studio', FORGE_FOLDER, String(a));
+    const folder = folderOf(spec);
     const want = spec.records.flatMap((rec, r) => Array.from({ length: rec.frames }, (_, f) => `${a}_${r}-${f}.png`));
     assert.deepEqual(readdirSync(folder).sort(), want.sort(), `${a}`);
     spec.records.forEach((rec, r) => {
@@ -97,7 +102,7 @@ test('B3: each folder holds one picture a frame, at its record\'s canvas, its ed
 });
 
 test('B4: each fit holds one adjustment a frame - joint turns, the body\'s turn, its lift - none past its bounds', () => {
-  for (const spec of specs) {
+  for (const spec of worn) {
     const fit = table(spec, 'fit');
     const want = spec.records.flatMap((rec) => Array.from({ length: rec.frames }, (_, f) => keyOf(rec, f)));
     assert.deepEqual(Object.keys(fit).sort(), [...new Set(want)].sort(), `${spec.archive}`);
@@ -115,7 +120,7 @@ test('B4: each fit holds one adjustment a frame - joint turns, the body\'s turn,
 });
 
 test('B5: the shape and colour tables - proportions finite and positive, tints positive, grade curves rising in 0-255', () => {
-  for (const spec of specs) {
+  for (const spec of worn) {
     const shape = table(spec, 'shape');
     for (const [k, v] of Object.entries(shape)) {
       if (k === 'elevation') {
