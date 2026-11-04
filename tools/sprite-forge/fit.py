@@ -140,8 +140,9 @@ class Cloud:
 
         def put(pc, M):
             add(pc[4] @ M[:3, :3].T + M[:3, 3], pc[2], pc[3])
-        for pc, j in self.parts:
-            put(pc, W[j])
+        for pc, j in self.parts:   # a cloth panel swung with the thighs, as the renderer swings it
+            swing = poses.cloth(pc[0], W, poses.hinge(pc[4])) if pc[0] in poses.CLOTH else None
+            put(pc, W[j] if swing is None else W[j] @ swing)
         fists = gear.get('fist', {})
         for s, kinds in self.hands.items():
             put(kinds['fist' if fists.get(s) else 'open'], W[f'hand_{s}'])

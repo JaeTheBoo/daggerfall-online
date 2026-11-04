@@ -49,6 +49,43 @@ SOLE = [Vector((0, 0.04, -0.085)), Vector((0, -0.13, -0.08)), Vector((0, -0.19, 
 FIST = 0.075   # wrist to the middle of a closed fist
 
 
+# the cloth that swings with the legs, rigid on the pelvis: each panel toward the front (-1) or the back (1), and the
+# share of a thigh's swing it takes. A thigh swung forward lifts the front panel; one swung back pushes the back
+CLOTH = {'loin_front': -1.0, 'loin_back': 1.0}
+CLOTH_SWING = 0.55
+
+
+def hinge(co):
+    """A hanging panel's hinge: the middle of its top edge, in its own coordinates."""
+    import numpy as np
+    co = np.asarray(co)
+    top = co[:, 2].max()
+    return (0.0, float(co[co[:, 2] > top - 0.01, 1].mean()), float(top))
+
+
+def cloth(name, W, at):
+    """The turn a cloth panel takes about its hinge `at` (its own coordinates) for the thighs in `W`, the joints'
+    world matrices: a 4x4 to lay after its joint's. None for a part that does not swing."""
+    import numpy as np
+    side = CLOTH.get(name)
+    if side is None:
+        return None
+    P = np.linalg.inv(np.array(W['pelvis']))
+    swings = []
+    for s in 'LR':
+        hip = (P @ np.array(W[f'thigh_{s}']))[:3, 3]
+        knee = (P @ np.array(W[f'shin_{s}']))[:3, 3]
+        d = knee - hip
+        swings.append(math.atan2(-d[1], -d[2]))   # the thigh's swing forward from hanging straight down
+    a = max(0.0, max(swings) if side < 0 else -min(swings)) * CLOTH_SWING
+    th = a * (1.0 if side > 0 else -1.0)   # about +X: the panel's foot toward the back for the back panel
+    c, sn = math.cos(th), math.sin(th)
+    R = np.array([[1, 0, 0, 0], [0, c, -sn, 0], [0, sn, c, 0], [0, 0, 0, 1.0]])
+    T, Ti = np.eye(4), np.eye(4)
+    T[:3, 3], Ti[:3, 3] = at, [-v for v in at]
+    return T @ R @ Ti
+
+
 def frame_matrix(origin, z_dir, x_dir):
     z = Vector(z_dir).normalized()
     x = Vector(x_dir)

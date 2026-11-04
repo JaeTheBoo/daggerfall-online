@@ -176,7 +176,9 @@ is never pinned. Another archive runs the same steps on its own spec and referen
   files.
 - They follow Daggerfall's class sprites: the same records, frames, canvases, views, gear and palette (Mac).
   Daggerfall's poses are their reference and starting point. The forge improves on them where that reads better,
-  and names each departure (the owner). The first is asymmetry: no figure's two sides move as mirrors.
+  and names each departure (the owner). The first is asymmetry: no figure's two sides move as mirrors. The second
+  is cloth: a loincloth's front panel lifts as a thigh swings forward and its back panel as one swings back, about
+  the belt, by 0.55 of the swing (`poses.py` `cloth`). Daggerfall's frames hold it rigid. The fit swings it the same.
 - The palette is the player's own, laid on as each picture is decoded (DF-Art).
 
 ## Daggerfall Unity
@@ -202,16 +204,16 @@ tables and sizes are read as they are.
 
 - The medium fighters (487, 488), the archers (481, 482) and the guard (399) are forged. The other class archives
   (475-480, 483-486, 489, 490) need their own gear and specs.
-- The man's overlap with Daggerfall's outlines averages 0.816 a record, pixels cut past the canvas counted: walk
-  0.83-0.85, idle 0.82-0.86, attack 0.79-0.83, hurt 0.79-0.82, the bow 0.76-0.81. The bow is furthest.
+- The man's overlap with Daggerfall's outlines averages 0.815 a record, pixels cut past the canvas counted: walk
+  0.83-0.85, idle 0.82-0.86, attack 0.79-0.83, hurt 0.78-0.82, the bow 0.76-0.81. The bow is furthest.
 - The woman's averages 0.797: walk 0.81-0.83, idle 0.79-0.83, attack 0.79-0.80, hurt 0.76-0.82, the bow 0.75-0.79.
   Her horns are thinner than Daggerfall's and rise straighter; Daggerfall's sweep wider apart.
 - The guard's averages 0.827: walk 0.83-0.85, idle 0.83-0.86, attack 0.81-0.83, hurt 0.78-0.83. In 28 of his 55
   frames some pixels are cut at the canvas's edge.
 - The male archer's averages 0.802: idle 0.83-0.86, walk 0.83-0.85, the bow 0.76-0.81, attack 0.72-0.82, hurt
   0.75-0.79. In 35 of his 80 frames some pixels are cut, most of them the sword in the attack and the walk.
-- The woman archer's averages 0.790: walk 0.81-0.85, idle 0.79-0.86, hurt 0.70-0.82, attack 0.73-0.79, the bow
-  0.72-0.79. In 33 of her 80 frames some pixels are cut, most of them the sword in the attack.
+- The woman archer's averages 0.787: walk 0.81-0.85, idle 0.79-0.86, hurt 0.70-0.82, attack 0.73-0.79, the bow
+  0.72-0.78. In 33 of her 80 frames some pixels are cut, most of them the sword in the attack.
 - The two forges share the long blade only. Each still builds its own hands, and the first-person forge its own glove,
   sleeve and boot (`fparm.py`, `fphand.py`).
 - Drawn, Daggerfall's archer holds the drawing arm straight out behind, past where the string could reach. The

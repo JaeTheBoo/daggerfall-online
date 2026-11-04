@@ -16,7 +16,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import bpy  # noqa: E402
 import numpy as np  # noqa: E402
-from mathutils import Vector  # noqa: E402
+from mathutils import Matrix, Vector  # noqa: E402
 
 import anatomy  # noqa: E402
 import model  # noqa: E402
@@ -59,6 +59,8 @@ class Fighter:
             p = shape.transform(ob.name, coords(ob.data))
             ob.data.vertices.foreach_set('co', p.ravel())
             ob.data.update()
+        # each swinging cloth panel's hinge, on its shaped mesh (poses.py `cloth`)
+        self.hinges = {ob.name: poses.hinge(coords(ob.data)) for ob, _ in self.parts if ob.name in poses.CLOTH}
 
     def show(self, obs, on):
         for ob in obs:
@@ -67,7 +69,8 @@ class Fighter:
     def place(self, pose, gear):
         W = pose.world()
         for ob, j in self.parts:
-            ob.matrix_world = W[j]
+            swing = poses.cloth(ob.name, W, self.hinges[ob.name]) if ob.name in self.hinges else None
+            ob.matrix_world = W[j] if swing is None else W[j] @ Matrix(swing.tolist())
         for sk in self.skins:
             sk.pose(W)
         fists = gear.get('fist', {})
