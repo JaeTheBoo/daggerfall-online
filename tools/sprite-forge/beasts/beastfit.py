@@ -251,7 +251,17 @@ def _fit_record(r):
             place[0] = px
         adjs[key] = adj
         lines.append(f'record {r} frame {f}: {first:.3f} -> {best:.3f}')
+    place[1] = settled(cloud, beast, rec, adjs)
     return r, adjs, place, lines
+
+
+def settled(cloud, beast, rec, adjs=None):
+    """The place's row that stands the record's lowest frame on the canvas's last row, as every classic record's
+    feet are: its frames share one place, so the others stand as high as their poses lift them."""
+    adjs = adjs or {}
+    low = max(fit.lowest(cloud.image(beast.pose(rec, f, adjs.get(beastforge.key_of(rec, f)))))
+              for f in range(rec['frames']))
+    return rec['canvas'][1] - 1 - (low - stage.ROOT_PX[1])
 
 
 SHAPE_SLIDE = 3   # pixels a record's place may slide either way while its proportions are fitted
@@ -345,6 +355,7 @@ def main():
     ap.add_argument('--jobs', type=int, default=4)
     ap.add_argument('--restarts', type=int, default=1)
     ap.add_argument('--reg', type=float, default=REG)
+    ap.add_argument('--settle', action='store_true', help="only stand each record's lowest frame on its last row")
     args = ap.parse_args()
     REG, RESTARTS = args.reg, args.restarts
     spec = json.load(open(args.spec))
@@ -356,6 +367,13 @@ def main():
     refs = reference(json.load(open(args.ref)), beast)
     only = {int(r) for r in args.records.split(',') if r != ''}
     _JOB.update(cloud=cloud, beast=beast, spec=spec, refs=refs, iters=args.iters)
+    if args.settle:
+        import forge
+        for r, rec in enumerate(spec['records']):
+            stage.PX_PER_M = beastforge.density(rec)
+            rec['place'][1] = settled(cloud, beast, rec)
+        forge.write_spec(args.spec, spec)
+        return
     if args.shape:
         S = dict(beastshape.defaults(beast))
         S.update(beastshape.SHAPE)

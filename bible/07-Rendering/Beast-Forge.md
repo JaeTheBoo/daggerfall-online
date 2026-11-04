@@ -44,7 +44,9 @@ studio in place of Daggerfall's. TEXTURE.255, the giant rat, is forged.
 ### Fitting
 
 - **Placing.** `beastforge.py --register` sets each record's `place` where the forge's frames overlap the classic
-  outlines most, the feet on the canvas's last row (the sprite forge's `best_place`).
+  outlines most, the feet on the canvas's last row (the sprite forge's `best_place`). The pose fit moves the place
+  across with its first frame, then stands the record's lowest frame on the last row again (`beastfit.py`
+  `settled`; `--settle` does only that).
 - **The poses.** `tools/sprite-forge/beasts/beastfit.py` adjusts each frame's keyed pose until the creature covers
   the record's outline and its colour classes best: for the rat, its red eyes and its white teeth
   (`rat.py` `ref_class`). It turns the joints `PARAMS` names, the body, and the root's height, searching by CMA-ES.
@@ -111,9 +113,10 @@ name. The forge's frames go in by that door; the records, frame tables, sizes an
 
 ## Where it stands
 
-- The rat's 80 frames overlap Daggerfall's outlines 0.658 a frame (intersection over union). The front views are
-  closest (0.74-0.83); the small side views of the bite and the hurt are furthest (0.45-0.57), where a pixel is a
-  large share of the rat. Its colour matches Daggerfall's over all its pixels: mean (52, 41, 28) against (51, 41, 29).
+- The rat's 80 frames overlap Daggerfall's outlines 0.683 a frame (intersection over union). The front views, the
+  hurt and the idle are closest (0.73-0.84); the small side views of the bite are furthest (0.50-0.61), where a
+  pixel is a large share of the rat. Its colour matches Daggerfall's over all its pixels: mean (52, 41, 28) against
+  (51, 41, 29).
 - The fitter's raster and Cycles' render agree pixel for pixel at both of the rat's sizes.
 - A fit of the whole size and the camera's elevation after the poses moved them less than one percent: the sculpt's
   measured proportions hold.
