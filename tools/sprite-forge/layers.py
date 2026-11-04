@@ -168,9 +168,16 @@ class Dressed(Bare):
     def __init__(self, body, weapon='axe'):
         super().__init__(body, weapon)
         self.covers = []
+        self.active = None   # the skins a frame poses (the layer's own and the body's), or every one
 
     def place(self, pose, gear):
-        super().place(pose, gear)
+        every = self.skins
+        if self.active is not None:
+            self.skins = [sk for sk in every if sk.ob.name in self.active]
+        try:
+            super().place(pose, gear)
+        finally:
+            self.skins = every
         for name, cover in self.covers:
             ob = bpy.data.objects[name]
             cover.matrix_world = ob.matrix_world
@@ -296,6 +303,8 @@ def render(layer, anim, frame, view, per, tmp, names):
     p, gear = pose(anim, frame, view, per)
     for ob in layer.obs:
         ob.hide_render = False
+    if isinstance(layer.fighter, Dressed):   # a frame poses the layer's own skins and the body under them alone
+        layer.fighter.active = {ob.name for ob in layer.obs} | {'body'}
     layer.fighter.place(p, gear)   # its hands' fists, its weapon shown or not, the bow's string made
     if layer.drapes:   # its drapes hung again over the body as it stands, or over the armour's envelope
         over = layer.over or layer.fighter
@@ -472,10 +481,32 @@ def main():
     for d in index['bodies'].values():
         for n in d['layers']:
             d['layers'][n] = [a for a in ANIMS if a in d['layers'][n]]
-    with open(LOOKS, 'w') as f:
-        json.dump(index, f, indent=1, sort_keys=True)
-        f.write('\n')
+    write_index(index, args.body)
     print(f'{args.body}: the index -> {LOOKS}')
+
+
+def write_index(index, body):
+    """The index written with this run's body laid over the index as it stands now, under a lock, so a run on the
+    other body at the same time keeps its own: the body's cells and layers, its archives' looks, the order and dye."""
+    import fcntl
+    with open(LOOKS + '.lock', 'w') as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        now = json.load(open(LOOKS)) if os.path.exists(LOOKS) else {}
+        now.setdefault('bodies', {})[body] = index['bodies'][body]
+        now['depth'] = index['depth']
+        looks = now.setdefault('looks', {})
+        for num, look in index.get('looks', {}).items():
+            if look['body'] == body:
+                looks[num] = look
+        if index.get('order'):
+            now.setdefault('order', {}).update(index['order'])
+        if index.get('dye'):
+            now['dye'] = sorted(set(now.get('dye', [])) | set(index['dye']))
+        tmp = LOOKS + '.tmp'
+        with open(tmp, 'w') as f:
+            json.dump(now, f, indent=1, sort_keys=True)
+            f.write('\n')
+        os.replace(tmp, LOOKS)
 
 
 if __name__ == '__main__':
