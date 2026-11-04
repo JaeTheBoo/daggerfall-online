@@ -28,7 +28,8 @@ Cargo (`06-Systems/Horse-Cart-And-Cargo.md`) and the sea fight (`Naval-Combat.md
   bank. The world's harbour book (`src/systems/naval/harbourBook.js`) keeps the harbours. A harbour town whose own shore
   gives no berth is sounded out further; berths stand only where a ship can, never inside walls. A town that gave no
   harbour is asked again every 10 s. It is sounded again only if something that sounding read has changed: the ground
-  built under it, its footprint, the ships' builds or its town's keep (`groundHeld`).
+  built under it, its footprint, the ships' builds or its town's keep (`groundHeld`). A town with a harbour keeps
+  nothing of what its sounding read.
 - **Docking.** At the helm with sails struck, no oar pulling, slow and with no hostile ship near, a ship within 25 m of
   a free berth's place and lined up with it is warped in by her hands and made fast: "Made fast at Sentinel's quay." The
   Fleet records it. A sail set or an oar pulled casts her off.

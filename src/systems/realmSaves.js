@@ -284,11 +284,12 @@ export function checkpointKeyOf(/** @type {string} */ text, /** @type {any} */ s
 }
 
 /** idleKeyOf's strip, made on copies of the save's own object: the same key, with no parse. Null where the object is
- *  not as a parse of its text gives it back (an array where a record is stripped, a class, a toJSON): the text
- *  answers those. */
+ *  not as a parse of its text gives it back (an array where a record is stripped, a class, a toJSON on any value
+ *  there): the text answers those. */
 function idleKeyOfSave(/** @type {any} */ root, /** @type {any} */ summary) {
   if (!parsedAlike(root)) return null;
   const { classicMinutes, worldMinutes, ...rest } = root;
+  if ([rest.pose, rest.survival, rest.quest, rest.automap].some(hasToJSON)) return null;
   if (rest.pose && typeof rest.pose === 'object') {
     if (!parsedAlike(rest.pose)) return null;
     const { yaw, pitch, camera, ...pose } = rest.pose;
@@ -303,9 +304,11 @@ function idleKeyOfSave(/** @type {any} */ root, /** @type {any} */ summary) {
   if (rest.quest && typeof rest.quest === 'object' && !Array.isArray(rest.quest)) {
     if (!parsedAlike(rest.quest)) return null;
     const quest = { ...rest.quest };
+    if (hasToJSON(quest.machine)) return null;
     if (quest.machine && typeof quest.machine === 'object' && !Array.isArray(quest.machine)) {
       if (!parsedAlike(quest.machine)) return null;
       const machine = { ...quest.machine };
+      if (hasToJSON(machine.quests)) return null;
       if (machine.quests && typeof machine.quests === 'object') {
         machine.quests = withoutEach(machine.quests, 'ownSecondsAt');
         if (!machine.quests) return null;
@@ -321,23 +324,30 @@ function idleKeyOfSave(/** @type {any} */ root, /** @type {any} */ summary) {
   return JSON.stringify([rest, summary]);
 }
 
-/** A list or a map of records, copied with `name` taken off each record that is an object, as idleKeyOf deletes it
- *  from the parsed ones. A list record keeps its members: a parsed list has no named one. Null where the list or a
- *  record is not as a parse would give it back. */
+/** A list or a map of records with no toJSON, copied with `name` taken off each record that is an object, as
+ *  idleKeyOf deletes it from the parsed ones. A list record keeps its members: a parsed list has no named one. Null
+ *  where the list or a record is not as a parse would give it back. */
 function withoutEach(/** @type {any} */ records, /** @type {string} */ name) {
   /** @type {any} */
   let copy = null;
   if (!Array.isArray(records)) copy = parsedAlike(records) ? { ...records } : null;
-  else if (Object.getPrototypeOf(records) === Array.prototype && typeof /** @type {any} */ (records).toJSON !== 'function') copy = Array.from({ length: records.length }, (_, i) => records[i]);
+  else if (Object.getPrototypeOf(records) === Array.prototype) copy = Array.from({ length: records.length }, (_, i) => records[i]);
   if (!copy) return null;
   for (const key of Object.keys(copy)) {
     const record = copy[key];
+    if (hasToJSON(record)) return null;
     if (!record || typeof record !== 'object' || Array.isArray(record)) continue;
     if (!parsedAlike(record)) return null;
     const { [name]: _, ...kept } = record;
     copy[key] = kept;
   }
   return copy;
+}
+
+/** Whether a write of `value` calls a toJSON, its own or its prototype's: an object's, a list's or a function's. A
+ *  parse of the text gives back what the toJSON answers, not the value. */
+function hasToJSON(/** @type {any} */ value) {
+  return value !== null && (typeof value === 'object' || typeof value === 'function') && typeof value.toJSON === 'function';
 }
 
 /** An object that a parse of its own text gives back with the same members in the same order: Object's prototype or

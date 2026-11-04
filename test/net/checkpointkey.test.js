@@ -202,7 +202,32 @@ const TEXT_SHAPES = [
   ['a list of another kind for the quests', { quest: { machine: { quests: new (class Quests extends Array {})() } } }],
   ['a class for the save', Object.assign(new (class Save {})(), { pose: { yaw: 1 } })],
   ['a toJSON on the save', { toJSON: () => ({ pose: { yaw: 1 }, classicMinutes: 3 }) }],
+  // a list or a function is written as its toJSON answers: a record with members the key strips
+  ...toJSONShapes(),
 ];
+
+/** A list and a function, each with a toJSON, at every place the key strips: a parse gives back what it answers. */
+function toJSONShapes() {
+  const quests = [{ ownSecondsAt: 1, k: 1 }];
+  const places = [
+    ['the pose', (v) => ({ pose: v }), { yaw: 1, pitch: 2, camera: 3, k: 4 }],
+    ['survival', (v) => ({ survival: v }), { lastMinute: 1, rotMinutes: 2, thirst: 3, fed: 4, k: 5 }],
+    ['the quest record', (v) => ({ quest: v }), { machine: { quests } }],
+    ['the machine', (v) => ({ quest: { machine: v } }), { quests }],
+    ['the quests', (v) => ({ quest: { machine: { quests: v } } }), quests],
+    ['a quest', (v) => ({ quest: { machine: { quests: [v] } } }), { ownSecondsAt: 1, k: 1 }],
+    ['a quest in a map', (v) => ({ quest: { machine: { quests: { a: v } } } }), { ownSecondsAt: 1, k: 1 }],
+    ['the automap', (v) => ({ automap: v }), { d: { lastVisited: 1, k: 1 } }],
+    ['a dungeon', (v) => ({ automap: { d: v } }), { lastVisited: 1, k: 1 }],
+    ['a dungeon in a list', (v) => ({ automap: [v] }), { lastVisited: 1, k: 1 }],
+  ];
+  const out = [];
+  for (const [place, save, written] of places) {
+    out.push([`a list with a toJSON for ${place}`, save(Object.assign([{ lastVisited: 9 }], { toJSON: () => written }))]);
+    out.push([`a function with a toJSON for ${place}`, save(Object.assign(() => 1, { toJSON: () => written }))]);
+  }
+  return out;
+}
 
 test('the idle key of a save just written is read off its object: no parse of its text, the same key', () => {
   const text = realmSaveWithHeld(composerSave(), ['spoil.1']);

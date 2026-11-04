@@ -271,8 +271,8 @@ function groundHeld(read, near, reach) {
  */
 export function createHarbourBook(deps) {
   /** key -> { key, name, harbour (findHarbour's, or null: a port with no shore to berth at), at (when it was sounded),
-   *  far (FB1020c HARBOUR-REACH: whether the port law's ring was sounded), read (what its last near sounding read:
-   *  groundRead's) } */
+   *  far (FB1020c HARBOUR-REACH: whether the port law's ring was sounded), read (what its last near sounding read,
+   *  groundRead's, while it has no harbour) } */
   const book = new Map();
 
   /** Sound the port near the player: once its ground is built, and again HARBOUR_RETRY_S after a sounding that found
@@ -335,6 +335,7 @@ export function createHarbourBook(deps) {
       e.harbour = sound(far) ?? sound(far, true);
       e.far = true;
     } // ALDBRUGH-QUAY: and its corners where the round reach finds no shore
+    if (e?.harbour) e.read = null; // a port with a harbour is never sounded again: what it read is let go
   }
   /** The world moved (the floating origin): every harbour's berths, approaches and mouth with it, in place. */
   function offsetAll(o) {

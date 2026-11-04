@@ -408,9 +408,10 @@ export function tracedChains(trace) {
  *  the held map's open takes what the idle job made. @type {WeakMap<object, { key: string, mask: any, value: any }>} */
 const _traced = new WeakMap();
 /**
- * tracedChains as steps (AUDIT RELEASE R4-7): the law's walk a picture square a step (tamrielLines.js steps), the zone's
- * line (cyrodiilZone.js zoneLineSteps), the linking (linkSteps), a chain's thinning and a province's label a step each -
- * the same chains, kept for the trace (`_traced`), whether walked whole or a budget at a time.
+ * tracedChains as steps (AUDIT RELEASE R4-7): the zone's mask where the land moved since it was made (cyrodiilZone.js
+ * cyrodiilMaskSteps), the law's walk a picture square a step (tamrielLines.js steps), the zone's line (cyrodiilZone.js
+ * zoneLineSteps), the linking (linkSteps), a chain's thinning and a province's label a step each - the same chains,
+ * kept for the trace (`_traced`), whether walked whole or a budget at a time.
  * @param {{ w: number, h: number, land: Uint8Array, province: Uint8Array }} trace
  * @returns {Generator<undefined, { coast: Pt[][], borders: Pt[][], labels: Array<{ key: string, px: number, py: number }> }, unknown>}
  */
@@ -458,9 +459,10 @@ let _schedule = /** @type {((run: (deadline?: { timeRemaining?: () => number }) 
 export function setTracedScheduler(fn) { _schedule = fn; }
 /**
  * AUDIT RELEASE R4-7: THE HELD MAP'S LINES MADE IN IDLE TIME. When a trace lands on the page (tamrielLand.js
- * onTamrielTrace), its traced chains - the continent's walk, Cyrodiil's line, the linking and thinning - are made
- * TRACED_SLICE_STEPS steps a slice of idle time, into the one keep tracedChains reads; the map's first open then takes
- * them made. A trace that moves on stops the job (the next one starts its own). Returns the job's state for its pins.
+ * onTamrielTrace), the zone's mask and its traced chains - the continent's walk, Cyrodiil's line, the linking and
+ * thinning - are made up to TRACED_SLICE_STEPS steps a slice of idle time, fewer where the period is spent, into the
+ * one keep tracedChains reads; the map's first open then takes them made. A trace that moves on stops the job (the
+ * next one starts its own). Returns the job's state for its pins.
  * @param {{ w: number, h: number, land: Uint8Array, province: Uint8Array }} trace
  */
 export function startTracedJob(trace) {

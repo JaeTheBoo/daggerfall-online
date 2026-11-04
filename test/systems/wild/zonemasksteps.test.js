@@ -145,6 +145,46 @@ test('A LAND THAT MOVES ON THE WAY STARTS THE BUILD AGAIN: the fit moved, or ano
   }
 });
 
+test('A READER AFTER THE LAND MOVED GETS THAT LAND\'S MASK: the fit moved, or another trace landed, after any number of the steps, and a reader asks before the next one - the new land\'s whole mask, the one build\'s to the byte, never the build under way\'s; the steps then end', () => {
+  const t = install();
+  setTamrielFit(MOVED);
+  const moved = oneShot();
+  const cutPicture = picture(true);
+  install(cutPicture);
+  const cut = oneShot();
+  install(t);
+  const steps = stepsToMake();
+  for (let k = 1; k < steps; k++) {
+    for (const [change, want, label] of [
+      [() => setTamrielFit(MOVED), moved, 'the fit moved'],
+      [() => setTamrielTrace({ ...cutPicture }), cut, 'another trace'],
+    ]) {
+      install({ ...t });
+      const g = zone.cyrodiilMaskSteps();
+      for (let n = 0; n < k; n++) assert.equal(g.next().done, false);
+      change();
+      assert.equal(maskText(cyrodiilMask()), maskText(want), `${label} after ${k} steps: the reader's mask`);
+      assert.equal(g.next().done, true, `${label} after ${k} steps: the steps end`);
+    }
+  }
+});
+
+test('THE MASK KEPT IS THE LAST WHOLE ONE WHILE ANOTHER IS MADE: the land moved and some of its steps taken, then moved back - the reader gets the mask it had, the same object, and the steps end', () => {
+  const t = install();
+  setTamrielFit(MOVED);
+  const steps = stepsToMake();
+  for (let k = 1; k < steps; k++) {
+    install({ ...t });
+    const kept = cyrodiilMask();
+    setTamrielFit(MOVED);
+    const g = zone.cyrodiilMaskSteps();
+    for (let n = 0; n < k; n++) assert.equal(g.next().done, false);
+    setTamrielFit(FIT);
+    assert.ok(cyrodiilMask() === kept, `back after ${k} steps: the mask kept`);   // a boolean: the mask is too big to report
+    assert.equal(g.next().done, true, `back after ${k} steps: its land's mask whole, the steps end`);
+  }
+});
+
 test('A SPENT IDLE PERIOD ENDS A SLICE: the held map\'s idle job takes one step where the period is spent, as many as it has time for up to TRACED_SLICE_STEPS, and the next period takes the rest; the chains and the zone\'s mask are the whole walk\'s', () => {
   const t = install();   // no scheduler yet: the landing starts no job
   const queue = [];

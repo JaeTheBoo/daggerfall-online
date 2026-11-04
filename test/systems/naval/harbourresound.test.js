@@ -231,6 +231,24 @@ test('A KEEP ASKED PAST WHAT THE BOOK KEEPS: a sounding that asks its keep more 
   assert.deepEqual(book.get(KEY).harbour, fresh(world, hand.near));
 });
 
+test('A PORT WITH A HARBOUR KEEPS NO READ: only a port with none is sounded again, so only it keeps what its sounding read - a port whose own shore or the port law\'s ring gave a harbour holds nothing of it', () => {
+  assert.ok(soundedDry().book.get(KEY).read, 'a port with no harbour keeps what it read, for its retry');
+  // its own shore, its keep asked at every berth's walk ashore
+  const coast = makeWorld((x, z) => z < 200);
+  const walled = bookOn(coast, { near: portOf(coast, { keep: (x, z) => z > 300 }) });
+  walled.book.step(0);
+  assert.ok(walled.book.get(KEY).harbour?.berths?.length, 'a harbour off its own shore');
+  assert.ok(walled.asked.keep > 0, 'its keep asked');
+  assert.equal(walled.book.get(KEY).read ?? null, null, 'nothing of its sounding kept');
+  // the shore past its own reach: none there, one on the ring
+  const far = makeWorld((x, z) => z < -600);
+  const ring = bookOn(far, { near: portOf(far, { ready: () => true }) });
+  ring.book.step(0);
+  assert.equal(ring.book.get(KEY).far, true, 'sounded on the ring');
+  assert.ok(ring.book.get(KEY).harbour?.berths?.length, 'a harbour off the ring\'s shore');
+  assert.equal(ring.book.get(KEY).read ?? null, null, 'nothing of its near sounding kept');
+});
+
 test('A PORT THAT CANNOT NAME ITS GROUND is sounded at every retry, as before: a host whose port has no groundOver', () => {
   const world = makeWorld(() => false);
   const near = { key: 'port:8', name: null, rect: TOWN, ready: (reach) => reach === undefined };

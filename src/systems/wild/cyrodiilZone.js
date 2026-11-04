@@ -22,8 +22,8 @@
 // every map draws for the zone and for the province is the province's own outline on the traced picture (zoneLineOf): a
 // map pixel is the zone's exactly when its middle lies inside it.
 //
-// KEPT WHILE THE PICTURE STANDS: the mask is built at the first ask and kept while the trace and the fit stand
-// (tamrielLandVersion, tamrielFit); either moved, the next ask builds it again.
+// KEPT WHILE THE PICTURE STANDS: the mask is made in the idle job's steps (cyrodiilMaskSteps) or at the first ask, and
+// kept while the trace and the fit stand (tamrielLandVersion, tamrielFit); either moved, it is made again.
 //
 // ONLINE, THE TRACE'S ALONE (AUDIT TESA II Z8): with no trace installed the province is the authored rings' - 56% of the
 // two shapes' union theirs alone on the freeware's picture - so a client whose trace had not landed yet (the boot's first
@@ -139,7 +139,8 @@ const maskKey = () => {
 /**
  * THE ZONE'S MASK - Cyrodiil's, on the cells' lattice over its box (null where the picture holds no Imperial Province -
  * AUDIT TESA II Z8: and online, while no trace is installed). Kept while the picture stands (the trace's version and the
- * fit); built again when either moves.
+ * fit). When either moves, the next ask makes the new land's mask whole: it finishes the idle job's build where that
+ * build is for this land, and makes its own where not.
  */
 export function cyrodiilMask() {
   if (isOnlinePage() && !tamrielTrace()) return null; // AUDIT TESA II Z8: no trace, no zone - never the authored rings' online

@@ -18,7 +18,9 @@ teleport across it.
 **The mask's build.** When a trace lands, the held map's idle job makes the mask a step at a time
 (`cyrodiilMaskSteps`). The box takes a band of the picture's rows a step. Then the province's law is asked
 `CYRODIIL_MASK_STEP_ASKS` pixels a step, and the mask is made off those answers in a step of its own. The mask in use
-stays whole: a reader before the build ends finishes it at once. A land that moves on the way starts the build again.
+stays whole: a reader before the build ends finishes it at once. Online, the zone's frame reads the mask every frame,
+so the first frame after a trace lands finishes what the idle job has not made. A land that moves on the way starts
+the build again.
 
 **Rings and foes.** A pixel's depth from the edge sets its ring (`wildRingAt`): the Foothills, the Passes, the High
 Crags and the Heart, paying `WILD_RING_LOOT` (+25% to +100%). A zone foe has `WILD_FOE_HEALTH_MULT` health and
