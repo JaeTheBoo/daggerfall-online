@@ -9,6 +9,7 @@
 //   - the fall: a corpse of the forge's plays once and holds its last frame
 //   - the size: the forge's own pictures stand by the class records' scale, through the texture door
 //   - the drive: MobileUnit stamps when it was last drawn alive
+//   - the keys: each animation's captured frames, every joint turned, from a clip free to pass on
 //   - (ARENA2) every forged class archive's records carry that scale
 //
 // The pictures the tests make are their own (tools/pngIO.mjs): no game data.
@@ -160,6 +161,30 @@ test('FM6: MobileUnit stamps when it was last drawn alive', () => {
   const before = globalThis.performance.now();
   unit.update(0.016, {}, 0, [0, 0, 0], [0, 0, 5]);
   assert.ok(unit.drivenAt >= before && unit.drivenAt <= globalThis.performance.now(), `${unit.drivenAt}`);
+});
+
+test('FM8: each of the forge\'s own animations plays captured keys: a key a frame, every joint a turn, the body\'s travel, and the clip it came from, free to pass on', () => {
+  const moves = JSON.parse(readFileSync(join(root, 'tools/sprite-forge/specs/moves.json'), 'utf8'));
+  const joints = ['pelvis', 'spine', 'chest', 'neck', 'head', ...['clav', 'uarm', 'farm', 'hand', 'thigh', 'shin', 'foot']
+    .flatMap((j) => [`${j}_L`, `${j}_R`])];
+  for (const [anim, frames] of OWN) {
+    if (anim === 'fallen') { assert.ok(!moves.fallen, 'the body fallen is the death\'s last frame'); continue; }
+    const m = moves[anim];
+    assert.ok(m, `${anim} has keys`);
+    assert.equal(m.keys.length, frames, `${anim}: a key a frame`);
+    assert.equal(m.picked.length, frames, `${anim}: the frames picked`);
+    assert.match(m.source, /CC0/, `${anim}: ${m.source}`);
+    assert.ok(m.clip, anim);
+    for (const [k, key] of m.keys.entries()) {
+      for (const j of joints) {
+        const q = key[j];
+        assert.ok(Array.isArray(q) && q.length === 4, `${anim} ${k} ${j}`);
+        assert.ok(Math.abs(Math.hypot(...q) - 1) < 1e-3, `${anim} ${k} ${j}: a turn, |q| ${Math.hypot(...q)}`);
+      }
+      assert.ok(key.travel.length === 2 && key.travel.every(Number.isFinite), `${anim} ${k} travel`);
+      assert.ok(Math.hypot(...key.travel) < 1.5, `${anim} ${k}: the body stays near where it stood`);
+    }
+  }
 });
 
 test('FM7 (ARENA2): every forged class archive\'s records carry the scale the forge\'s own stand by', { skip: !ARENA2 && 'ARENA2_PATH is not set' }, () => {

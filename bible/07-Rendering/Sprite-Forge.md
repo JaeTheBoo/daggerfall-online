@@ -145,24 +145,24 @@ same way (`07-Rendering/First-Person-Forge.md`).
 
 ## The forge's own animations
 
-Daggerfall's class archives hold a walk, an attack, a hurt, an idle and a bow. The forge keys five more on the same
-rig, with no record to fit them to (`poses.py` `OWN`). Each serves the five views, the body only turned.
+Daggerfall's class archives hold a walk, an attack, a hurt, an idle and a bow. The forge plays five more from
+motion capture (`poses.py` `OWN`, `MOVES`), the same keys on either body. Each serves the five views, the body only
+turned. The clips are Quaternius's Universal Animation Library (CC0).
 
-- **Death** (5 frames): struck, the head thrown back and the free hand to the wound. Then down on the right knee,
-  leaning on the planted weapon. The weapon slips and the body topples forward, the left hand reaching for the
-  ground. Then down on the chest, and still, the weapon flat beside the right hand. The body falls about its hips,
-  so it lies over the spot it stood on.
+- **Death** (6 frames, `Death01`): struck, the knees going, down hard and over onto the back, the legs kicking up,
+  then still. The fist lets the weapon go as the body goes over, and it lies flat by the right hand.
 - **Fallen** (1 frame): the death's last frame alone.
-- **Parry** (3): the weapon thrown up across the face, the blow taken on it and the body driven back, then thrown
-  off. A sword's blade rises edge out; an axe's haft is held level overhead in both fists.
-- **War cry** (4): the weapon raised high, the head thrown back to roar, the weapon and the free fist shaken at the
-  foe, and down again.
-- **Breathing** (4): the fitted idle, then the chest lifting and opening, the shoulders rising and the head settling
-  back, held, and out again. Its first frame is the idle's own.
+- **Parry** (3, `Sword_Block`): crouched into a guard with the blade across the body, the blow taken on it, risen.
+- **War cry** (4, `Yes`, mirrored so the weapon arm makes it): the weapon thrown up and shaken at the foe, and down.
+- **Breathing** (4, `Idle_Loop`): the weight shifting, the chest rising and falling, the weapon carried low.
 
-A body down on a knee or lying touches the ground with more than its soles. `poses.py` `grounded_body` sets the
-body on its lowest point: a knee, the chest, a hip. A fallen body's arms are laid on the ground by the arm solver
-(`lay_arm`), because no shoulder turn alone lays an arm flat. The weapon let go lies flat on the ground (`dropped`).
+`mocap.py --bake` turns the frames `--pick` names into each joint's turn and the body's travel over the ground, in
+`tools/sprite-forge/specs/moves.json`. Only the turns are kept, never the clip; `--mirror` swaps a clip's sides. A
+clip that holds a sword lays the weapon in the captured fist (`in_hand`). A hand captured empty holds it on a line the
+animation sets, the arm solved again to the same fist (`held`), and a point aimed at the floor is raised to clear it.
+
+A body down or lying touches the ground with more than its soles. `poses.py` `grounded_body` sets the body on its
+lowest point: a knee, a hip, a shoulder blade. The weapon let go lies flat on the ground (`dropped_by`).
 
 The animations are an archive of their own beside the class archive: TEXTURE.39000 plus its number (39482 for 482),
 registered in `src/world/eliteGates/pseudoArchives.js`. No classic record moves. Its records run death, fallen,
@@ -211,7 +211,7 @@ is never pinned. Another archive runs the same steps on its own spec and referen
 - The forge's sprites are the game's own. They are rendered from the forge's models, never traced or repainted from
   a record. The reference outlines and colours that fit and place the body never enter the repo; only joint angles
   and places do (Port-Doctrine). Motion captures stay outside it too: CMU's and Mixamo's may not be passed on as
-  files.
+  files. The turns baked from CC0 clips go in `specs/moves.json`, each with its clip and its maker.
 - They follow Daggerfall's class sprites: the same records, frames, canvases, views, gear and palette (Mac).
   Daggerfall's poses are their reference and starting point. The forge improves on them where that reads better,
   and names each departure (the owner). The first is asymmetry: no figure's two sides move as mirrors. The second

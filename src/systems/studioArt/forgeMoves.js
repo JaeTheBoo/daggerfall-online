@@ -8,7 +8,7 @@
 export const FORGE_MOVES_ARCHIVE = 39000;
 /** Each animation's first record (its front view) in its archive, in poses.py's `OWN` order; five records each. */
 export const FORGE_MOVES = Object.freeze({ death: 0, fallen: 5, parry: 10, warcry: 15, breathe: 20 });
-/** The death's speed, frames a second: five frames, from the blow to the body on the ground. */
+/** The death's speed, frames a second: six frames, from the blow to the body still on the ground. */
 export const FORGE_DEATH_FPS = 6;
 /** The record scale the forge's own pictures stand by (TextureFile.getScale's shape): every class archive's records
  *  carry this one, and the forge draws its own at their pixels a metre, so a body falls as big as it stood. */
