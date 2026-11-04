@@ -2174,11 +2174,8 @@ export class Renderer {
    * so a menu, the video player or the travel map can never inherit a
    * world frame's shrunk rect - the EV6 law: the renderer owns GL
    * state, and state it owns must not leak between scenes.
-   *
-   * `clientW` and `clientH` are the canvas's client size as the host read it this frame, so the next beginFrame takes
-   * it instead of asking the layout again; a host that passes none leaves beginFrame to read it.
    */
-  setWorldViewport(rect, clientW = -1, clientH = -1) {
+  setWorldViewport(rect, clientW = -1, clientH = -1) {   // the client size the host read this frame, for the next beginFrame; -1 leaves it to the layout
     const pending = this._wvPending;
     if (rect && (rect.x !== 0 || rect.y !== 0 || rect.w !== 1 || rect.h !== 1)) {
       pending.x = rect.x; pending.y = rect.y; pending.w = rect.w; pending.h = rect.h;

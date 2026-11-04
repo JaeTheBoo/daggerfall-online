@@ -769,8 +769,7 @@ export class Collider {
   posesMoved() { this._poseCount++; }
 
   /** FB0930-FRAME: the buckets a query whose WORLD box is [x0, x1] x [z0, z1] (y unbounded) can reach, in the walk's
-   *  order, written into the front of `out` and counted (the answer) - those after `afterOrd` alone (_resolveSphere's
-   *  re-gather); the slots of `out` past the count are let go, never read. Every bucket that moves and every
+   *  order, into `out` - those after `afterOrd` alone (_resolveSphere's re-gather). Every bucket that moves and every
    *  one too big to file is among them; a standing bucket is among them when its box's cells meet the query's. A box
    *  too wide (or not finite) answers every bucket after `afterOrd`, the walk as it was.
    *  PERF-COL2: a bucket riding a floating frame (onFloatingFrame) is a standing one while its frame stands - filed
@@ -779,7 +778,7 @@ export class Collider {
    *  either, are asked by every query. SEA-DROPS: and a mover among those is handed to a query only where its box, as
    *  it stands now, reaches the query's (moverReaches); a posed mover where the box kept since its host last moved it
    *  does - and none of them where their union's does not. */
-  _near(x0, x1, z0, z1, out, afterOrd = -1) {
+  _near(x0, x1, z0, z1, out, afterOrd = -1) {   // the count is the answer: `out` is written from its front, its slots past the count let go
     let broad = this._broad;
     if (broad !== null && framesMoved(broad)) broad = null;   // PERF-COL2: a floating frame that moved since the filing - its buckets filed again where they stand
     if (broad === null) broad = this._broad = buildBroad(this._buckets);
