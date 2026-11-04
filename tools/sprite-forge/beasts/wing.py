@@ -7,6 +7,7 @@ import math
 import bmesh
 import bpy
 import numpy as np
+from mathutils import Matrix
 
 from beastkit import Piece, Skin, rigid, tube
 
@@ -16,14 +17,15 @@ class Wing:
     membrane's root on the body (`hip`) and on the leg (`foot`). `body` and `leg` name the joints the root rides;
     `camber` is how far the membrane sags between its bones at most (metres). `bone_r` are the radii at the shoulder,
     the elbow, the wrist, a finger's root and its tip; `step` the bones' ring spacing, about half a pixel at the
-    nearest size the creature is drawn."""
+    nearest size the creature is drawn. With `faces_up` every face of the membrane faces up at rest, so a material can
+    tell its upper side from its under side (the harpy's feathers)."""
 
     def __init__(self, shoulder, elbow, wrist, tips, hip, foot, body='body', leg='leg', camber=0.09, scallop=0.16,
-                 bone_r=(0.035, 0.025, 0.02, 0.016, 0.005), step=0.006):
+                 bone_r=(0.035, 0.025, 0.02, 0.016, 0.005), step=0.006, faces_up=False):
         self.shoulder, self.elbow, self.wrist = shoulder, elbow, wrist
         self.tips, self.hip, self.foot = list(tips), hip, foot
         self.body, self.leg, self.camber, self.scallop, self.bone_r = body, leg, camber, scallop, bone_r
-        self.step = step
+        self.step, self.faces_up = step, faces_up
 
     @staticmethod
     def mirror(p, s):
@@ -96,6 +98,10 @@ class Wing:
         bm = bmesh.new()
         bm.from_mesh(me)
         bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-6)
+        if self.faces_up:
+            bm.normal_update()
+            flip = [f for f in bm.faces if f.normal.z < 0]
+            bmesh.ops.reverse_faces(bm, faces=flip)
         bm.to_mesh(me)
         bm.free()
         co = np.array([v.co[:] for v in me.vertices])
@@ -105,6 +111,18 @@ class Wing:
         sk = Skin(skel, f'wing_{s}', me, mat, joints, W[near])
         sk.pieces = [Piece('wing', None, None, [skel.rest(f'wrist_{s}')[:]])]
         return sk
+
+    @staticmethod
+    def flap(s, beat, fold=0.0, spread=0.0, curl=0.0, sweep=0.0, fingers=4):
+        """Wing `s` beaten, folded and spread (`beat`), its hand curled `curl` degrees down from the arm and the
+        whole of it swept `sweep` degrees back: the sweep is about the body's crosswise axis, after the beat."""
+        x = 1.0 if s == 'L' else -1.0
+        rot = Wing.beat(s, beat, fold, spread, fingers)
+        r = Matrix.Rotation(math.radians(sweep), 3, 'X') @ Matrix.Rotation(math.radians(-beat * x), 3, 'Y')
+        rot[f'shoulder_{s}'] = tuple(math.degrees(a) for a in r.to_euler('XYZ'))
+        w = rot[f'wrist_{s}']
+        rot[f'wrist_{s}'] = (w[0], w[1] + curl * x, w[2])
+        return rot
 
     @staticmethod
     def beat(s, beat, fold=0.0, spread=0.0, fingers=4):

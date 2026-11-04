@@ -9,7 +9,6 @@ limb back on + and forward on -."""
 import math
 
 import numpy as np
-from mathutils import Matrix
 
 import materials
 from beastkit import Piece, Pose, Skeleton, Skin, chain_weights, hang, rigid, tube, weights_over
@@ -159,21 +158,12 @@ def build(M):
 
 # the flap, as Daggerfall's front view shows it: wings raised in a V, level, hanging down and back with their
 # hands curled in about the body, then out level with the hands hung down. Each frame's beat, fold and spread
-# (Wing.beat), curl (the hand bent down from the arm) and sweep (the whole wing swung back)
+# (Wing.flap)
 FLAP = [(45, 0, 0, -5, 0), (0, 0, 0, 8, 0), (-65, 20, -8, 35, 35), (-22, 25, -4, 70, 20)]
 
 
 def _wing(s, beat, fold, spread, curl, sweep):
-    """Wing `s` beaten, folded and spread (Wing.beat), its hand curled down and the whole of it swept back: the sweep
-    is about the body's crosswise axis, after the beat."""
-    x = 1.0 if s == 'L' else -1.0
-    rot = Wing.beat(s, beat, fold, spread, fingers=FINGERS)
-    r = Matrix.Rotation(math.radians(sweep), 3, 'X') @ Matrix.Rotation(math.radians(-beat * x), 3, 'Y')
-    r = r.to_euler('XYZ')
-    rot[f'shoulder_{s}'] = tuple(math.degrees(a) for a in r)
-    w = rot[f'wrist_{s}']
-    rot[f'wrist_{s}'] = (w[0], w[1] + curl * x, w[2])
-    return rot
+    return Wing.flap(s, beat, fold, spread, curl, sweep, fingers=FINGERS)
 
 
 def _body(frame, n):
