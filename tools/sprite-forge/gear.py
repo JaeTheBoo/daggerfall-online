@@ -4,8 +4,12 @@ A weapon is built in its own frame, in metres: its grip (the bow's riser) at the
 view that holds it places that frame in the hand. A rigid piece of armour is built where it sits on the body at rest
 and hung on the joint that carries it (`hang`), so it moves with that joint. The layers that follow the body's surface
 (a cuirass, mail, a bodice) are the body's own shells and stay with the outfits (model.py)."""
+import json
+import os
+
 from mathutils import Matrix, Vector
 
+import fpmodel
 from body import rest_attr
 from rig import rest
 from shapes import ellipsoid, loft, plate, sheet, tube_path
@@ -81,18 +85,43 @@ def build_weapon(M, kind):
     return WEAPONS[kind](M)
 
 
-SWORD_TIP = 1.02   # grip to the blade's point
+GUARD_TOP = 0.045   # grip to the cross guard's top, where the blade's root sits
+# the long blade is the first-person forge's (fpmodel.py `longblade`) in the size it was fitted at there, so one blade
+# is seen from either view
+BLADE_SHAPE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'specs', 'WEAPON04-shape.json')
+
+
+def blade_shape():
+    S = fpmodel.defaults('longblade')
+    if os.path.exists(BLADE_SHAPE):
+        S.update(json.load(open(BLADE_SHAPE)))
+    return S
+
+
+SWORD_TIP = GUARD_TOP + blade_shape()['blade_len']   # grip to the blade's point
 
 
 def build_sword(M):
-    """The long sword in the axe's frame: the right fist's grip at the origin under the guard, the blade up +Z and
+    """The long sword in its own frame: the right fist's grip at the origin under the guard, the blade up +Z and
     flat in the XZ plane, the hilt long enough below for the left fist."""
-    obs = [tube_path('sword_hilt', [(0, 0, -0.17), (0, 0, 0.02)], 0.016, M['haft'])]
+    import bpy
+    # the grip a straight loft from the pommel into the guard: a two-point tube rounds off to a spindle at its ends
+    obs = [loft('sword_hilt', (0, 0, -0.175), (0, 0, 0.025), [(0, 0.016, 0.016), (0.5, 0.0175, 0.0175),
+                                                            (1, 0.016, 0.016)], M['haft'], subsurf=1)]
     obs.append(loft('sword_pommel', (0, 0, -0.205), (0, 0, -0.165), [(0, 0.022, 0.022), (0.5, 0.03, 0.03),
                                                                     (1, 0.022, 0.022)], M['blade'], subsurf=1))
-    obs.append(plate('sword_guard', [(-0.1, 0.02), (0.1, 0.02), (0.1, 0.045), (-0.1, 0.045)], 0.022, M['blade'], 'XZ'))
-    obs.append(plate('sword_blade', [(-0.026, 0.045), (0.026, 0.045), (0.02, 0.88), (0.0, SWORD_TIP), (-0.02, 0.88)],
-                     0.008, M['steel'], 'XZ'))
+    obs.append(plate('sword_guard', [(-0.1, 0.02), (0.1, 0.02), (0.1, GUARD_TOP), (-0.1, GUARD_TOP)], 0.022,
+                     M['blade'], 'XZ'))
+    v, faces, _, _ = fpmodel.arrays('longblade', blade_shape())
+    me = bpy.data.meshes.new('sword_blade')
+    me.from_pydata((v + (0.0, 0.0, GUARD_TOP)).tolist(), [], faces.tolist())
+    me.materials.append(M['steel'])
+    me.update()
+    me.shade_smooth()
+    rest_attr(me)
+    ob = bpy.data.objects.new('sword_blade', me)
+    bpy.context.scene.collection.objects.link(ob)
+    obs.append(ob)
     return obs
 
 

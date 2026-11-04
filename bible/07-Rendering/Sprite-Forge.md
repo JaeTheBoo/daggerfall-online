@@ -51,10 +51,11 @@ same way (`07-Rendering/First-Person-Forge.md`).
   face share a class too, so the fit cannot tell them apart: the helm keeps to her head's centre and size, and
   the fit moves and sizes the two together.
 - **The weapons.** A spec names its `weapon`, and `gear.py` `build_weapon` builds it from `WEAPONS` in its own frame.
-  The fighters and the guard carry the double-bit war axe. The archers carry a long sword (`build_sword`): a blade
-  1.02 m from grip to point (`SWORD_TIP`), a cross guard, and a hilt long enough for two fists. Its blade is half
-  metal (`steel`): all mirror, its long flat face would show the dark stage and read black, where Daggerfall's is
-  light steel.
+  The fighters and the guard carry the double-bit war axe. The archers carry a long sword (`build_sword`): a cross
+  guard, a hilt long enough for two fists, and the first-person forge's long blade (`fpmodel.py` `longblade`), built
+  from the shape it was fitted to there (`specs/WEAPON04-shape.json`). So one blade is seen from either view, and the
+  sword reaches from the grip to the guard and then the blade's length (`SWORD_TIP`). Its blade is half metal
+  (`steel`): all mirror, its long flat faces would show the dark stage and read black, where Daggerfall's is light.
 - **Patterns.** Every mesh keeps its rest position as a `rest` attribute, which the patterns read
   (`tools/sprite-forge/materials.py`). The mail is a diamond lattice round each limb's own axis (`chain`). A lattice
   or a fleck stays on its texel however the body bends.
@@ -191,11 +192,12 @@ tables and sizes are read as they are.
   Her horns are thinner than Daggerfall's and rise straighter; Daggerfall's sweep wider apart.
 - The guard's averages 0.827: walk 0.83-0.85, idle 0.83-0.86, attack 0.81-0.83, hurt 0.78-0.83. In 28 of his 55
   frames some pixels are cut at the canvas's edge.
-- The male archer's averages 0.802: idle 0.83-0.86, walk 0.83-0.85, the bow 0.76-0.81, attack 0.73-0.82, hurt
-  0.75-0.79. In 36 of his 80 frames some pixels are cut, most of them the sword in the attack and the walk.
+- The male archer's averages 0.802: idle 0.83-0.86, walk 0.83-0.85, the bow 0.76-0.81, attack 0.72-0.82, hurt
+  0.75-0.79. In 35 of his 80 frames some pixels are cut, most of them the sword in the attack and the walk.
 - The woman archer's averages 0.790: walk 0.81-0.85, idle 0.79-0.86, hurt 0.70-0.82, attack 0.73-0.79, the bow
-  0.72-0.79. In 35 of her 80 frames some pixels are cut, most of them the sword in the attack.
-- The sword's blade is a flat plate, with no fuller or bevel.
+  0.72-0.79. In 33 of her 80 frames some pixels are cut, most of them the sword in the attack.
+- The two forges share the long blade only. Each still builds its own hands, and the first-person forge its own glove,
+  sleeve and boot (`fparm.py`, `fphand.py`).
 - Drawn, Daggerfall's archer holds the drawing arm straight out behind, past where the string could reach. The
   forge's fist holds the string where it is drawn to, and the fit sets how far it is drawn.
 - In 32 of the man's 80 frames some pixels fall past the canvas and are cut. Most are the hurt's raised axe, which
