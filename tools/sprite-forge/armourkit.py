@@ -129,7 +129,7 @@ def solid(mesh, grid, thickness, slot=0, closed=True, inward=None):
         d = c - g
         d[..., 2] = 0
     elif callable(inward):
-        d = inward(g)
+        d = np.array(np.broadcast_to(inward(g), g.shape), float)
     else:
         d = np.asarray(inward, float) - g
     d /= np.maximum(np.linalg.norm(d, axis=-1, keepdims=True), 1e-9)

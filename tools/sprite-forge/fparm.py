@@ -131,6 +131,7 @@ GARMENTS = {
     'mail_sleeve': {'layer': 'arm', 'mat': 'mail', 'make': 'mail_sleeve'},
     'plate': {'layer': 'hand', 'mat': 'plate', 'make': 'plate'},
     'mail_glove': {'layer': 'hand', 'mat': 'mail', 'make': 'plate'},
+    'glove_under': {'layer': 'hand', 'mat': 'gauntlet', 'make': 'plate'},   # a plate gauntlet's glove: held still
 }
 # what the arm wears for each armour material (tools/sprite-forge/armour.py `MATERIALS`): leather the glove and sleeve
 # it always had, chain mail, plate a vambrace and a gauntlet
@@ -145,13 +146,16 @@ def mats(outfit=OUTFIT):
 _RIGS = {}   # (hand size, cuff, vertices) -> the arm's rig, made with its mesh
 
 
-def arm(k, r, side='L', outfit=OUTFIT, cuff=None, thumb=None):
+def arm(k, r, side='L', outfit=OUTFIT, cuff=None, thumb=None, armour=None):
     """The arm in `outfit`, its hand grown `k`, its sleeve `r`, its glove's cuff `cuff` long (by default as the hand):
-    (vertices, triangles, material index a triangle), its fingers straight (`posed` bends them). A right arm is the
-    left mirrored, its faces turned to keep facing out."""
+    (vertices, triangles, material index a triangle), its fingers straight (`posed` bends them). `armour(k, r, cuff_z)`
+    lays plate over it (fparmour.py): (vertices, triangles, its material's index among the weapon's, the hand's piece
+    each vertex rides, -1 the forearm). A right arm is the left mirrored, its faces turned to keep facing out."""
     from fpmodel import _join
     c = k if cuff is None else cuff
     cuff_z = WRIST - 0.022 * c   # where the hand's garment opens over the arm's: a glove's short cuff at the wrist
+    if armour:   # a gauntlet's glove ends at the wrist in every record, under its plate (the rig keeps the record's cuff)
+        cuff_z = WRIST - 0.022 * k
     wrist = np.array([0.0, 0.0, WRIST])
     out, piece = [], []
     for g in outfit:
@@ -168,6 +172,9 @@ def arm(k, r, side='L', outfit=OUTFIT, cuff=None, thumb=None):
                 assert fphand.PIECES[i] == name
                 out.append((wrist + (hv - wrist) * k, ht, m))
                 piece.append(np.full(len(hv), i))
+    for v, t, m, p in (armour(k, r, cuff_z) if armour else ()):
+        out.append((v, t, m))
+        piece.append(np.asarray(p) if np.ndim(p) else np.full(len(v), p))
     v, q, m = _join(out)
     _RIGS[(k, c, len(v))] = fphand.rig(v, np.concatenate(piece), k)
     if side == 'R':
