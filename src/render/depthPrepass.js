@@ -2,9 +2,10 @@
 // The dungeon level drawn depth first. The level is one mesh drawn a texture at a time, so a pixel would be lit once
 // for each wall drawn over it in that order: two or three times, five cube taps a lamp each time. Its shadow cells (the
 // same triangles by grid cell, on the mesh's second vertex array) go first, colour off and depth pushed back by a
-// polygon offset, and the lit draw after them is unchanged: the depth test stops a hidden wall before it is shaded.
-// Each laid depth is its own lit triangle's, a little behind, so the nearest lit fragment still passes and the depth
-// left is the lit draw's own. It runs only when no lit fragment can be discarded, on the matrices the lit program holds.
+// polygon offset, and the lit draw after them is unchanged. On a GPU that tests depth before shading, a hidden wall
+// then fails the test before it is shaded. Each laid depth is its own lit triangle's, a little behind, so the nearest
+// lit fragment still passes and the depth left is the lit draw's own. It runs only when no lit fragment can be
+// discarded, on the matrices the lit program holds.
 import { buildProgram, compiledPass } from './glProgram.js';
 import { matrixScale, sphereInPlanes, spherePlanes, transformSphereScaled } from './bounds.js';
 import { multiply } from '../world/mat4.js';
@@ -108,14 +109,16 @@ function placedSpheres(mesh, modelMatrix) {
   if (!same) {
     placed.matrix.set(modelMatrix);
     const scale = matrixScale(modelMatrix);
-    for (let i = 0; i < cells.length; i++) transformSphereScaled(modelMatrix, cells[i]._bounds, scale, placed.spheres, i * 4);
+    for (let i = 0; i < cells.length; i++)
+      transformSphereScaled(modelMatrix, cells[i]._bounds, scale, placed.spheres, i * 4);
   }
   return placed.spheres;
 }
 
 /** Lay `mesh`'s depth ahead of its lit draw when depthFirstReady allows: the cells in the view, adjacent ones as one
  *  draw. `meshVs` is the renderer's mesh vertex stage. The program and the vertex array go through the renderer's
- *  bind shadows, so the lit draw binds its own again; the colour mask and the offset are put back. Answers the draws. */
+ *  bind shadows, so the lit draw binds its own again; the colour mask and the offset are put back. Answers the
+ *  draws. */
 export function drawDepthFirst(renderer, mesh, modelMatrix, texRemap, meshVs) {
   if (!depthFirstReady(renderer, mesh, modelMatrix, texRemap)) return 0;
   const frame = frameOf(renderer);

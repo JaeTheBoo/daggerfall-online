@@ -743,6 +743,7 @@
 !/src/render/cloudsArrival.js
 !/src/render/columnGlsl.js
 !/src/render/contract.js
+!/src/render/depthPrepass.js
 !/src/render/dragon/
 /src/render/dragon/*
 !/src/render/dragon/*.js
