@@ -68,6 +68,7 @@ def palette():
 
 # colour classes in the reference (`ref_class`): 1 dark, 2 the eyes' red, 3 the legs' green, 4 the abdomen's brown-red
 CLASS = {'eye': 2, 'leg': 3, 'thorax': 3, 'abdomen': 4}
+GRADE_RGB = ('leg', 'thorax', 'abdomen')   # lit green and deep shadow alike: graded onto every pixel under them
 
 
 def ref_class(rgb):

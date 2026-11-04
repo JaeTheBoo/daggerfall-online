@@ -1,9 +1,9 @@
 """Fit a beast's colours to the classic records, as colour.py fits the fighter's: tint each material until its pixels'
 mean colour (in linear light) is the record's over the same pixels, then grade it. A material with a colour class of
 its own in the reference (the rat's red eyes, its white teeth) maps each channel of its own pixels onto that class's,
-share for share. A hide that covers the creature (the creature's GRADE_RGB: the rat's fur) maps each channel onto the
-reference's pixels under it, so its shadows take Daggerfall's hue as well as its brightness; the others map their
-brightness alone.
+share for share. A hide that covers the creature (the creature's GRADE_RGB: the rat's fur, the spider's legs) maps
+each channel onto every reference pixel under it, lit or shadowed, whatever its class, so its shadows take
+Daggerfall's hue and depth as well as its brightness; the others map their brightness alone.
 
     python -I tools/sprite-forge/beasts/beastcolour.py --spec tools/sprite-forge/beasts/specs/255.json \\
         --ref /tmp/forge-ref-255.json
@@ -114,6 +114,12 @@ def main():
         mine = own.get(k + 1)
         if mine is None or len(mine) < MIN_PIXELS:
             continue
+        if n in getattr(beast.kind, 'GRADE_RGB', ()):   # a hide: each channel onto every reference pixel under it
+            sel = (m == k + 1) & (dfc > 0)
+            if sel.sum() >= MIN_PIXELS:
+                grade[n] = {'rgb': [[np.percentile(ours[sel][:, ch], GRADE_AT).round(1).tolist(),
+                                     np.percentile(theirs[sel][:, ch], GRADE_AT).round(1).tolist()] for ch in range(3)]}
+            continue
         if c != 1:   # a class of its own: each channel onto the class's pixels, share for share
             theirs_c = class_pixels(ref, refs, c)
             if len(theirs_c) < MIN_PIXELS:
@@ -123,10 +129,6 @@ def main():
             continue
         sel = (m == k + 1) & (dfc == 1)
         if sel.sum() < MIN_PIXELS:
-            continue
-        if n in getattr(beast.kind, 'GRADE_RGB', ()):   # a hide that covers the creature: its hue too, channel by channel
-            grade[n] = {'rgb': [[np.percentile(ours[sel][:, ch], GRADE_AT).round(1).tolist(),
-                                 np.percentile(theirs[sel][:, ch], GRADE_AT).round(1).tolist()] for ch in range(3)]}
             continue
         lo, lt = ours[sel].mean(axis=1), theirs[sel].mean(axis=1)   # brightness as grade_frame reads it
         grade[n] = {'lum': [np.percentile(lo, GRADE_AT).round(1).tolist(), np.percentile(lt, GRADE_AT).round(1).tolist()]}
