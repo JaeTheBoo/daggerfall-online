@@ -127,18 +127,22 @@
    "layers": {
     "anticlere_surcoat": [
      "walk",
+     "hurt",
      "idle"
     ],
     "anticlere_surcoat_drape": [
      "walk",
+     "hurt",
      "idle"
     ],
     "anticlere_surcoat_plated": [
      "walk",
+     "hurt",
      "idle"
     ],
     "armbands": [
      "walk",
+     "hurt",
      "idle"
     ],
     "axe": [
@@ -167,6 +171,7 @@
     ],
     "belt": [
      "walk",
+     "hurt",
      "idle"
     ],
     "bodice": [
@@ -210,6 +215,7 @@
     ],
     "boots_laced": [
      "walk",
+     "hurt",
      "idle"
     ],
     "bow": [
@@ -230,58 +236,72 @@
     ],
     "brassiere": [
      "walk",
+     "hurt",
      "idle"
     ],
     "breeches": [
      "walk",
+     "hurt",
      "idle"
     ],
     "casual_cloak_drape": [
      "walk",
+     "hurt",
      "idle"
     ],
     "casual_cloak_hooded_drape": [
      "walk",
+     "hurt",
      "idle"
     ],
     "casual_cloak_hooded_plated": [
      "walk",
+     "hurt",
      "idle"
     ],
     "casual_cloak_plated": [
      "walk",
+     "hurt",
      "idle"
     ],
     "casual_cloak_short_drape": [
      "walk",
+     "hurt",
      "idle"
     ],
     "casual_cloak_short_plated": [
      "walk",
+     "hurt",
      "idle"
     ],
     "casual_dress": [
      "walk",
+     "hurt",
      "idle"
     ],
     "casual_dress_drape": [
      "walk",
+     "hurt",
      "idle"
     ],
     "casual_dress_plated": [
      "walk",
+     "hurt",
      "idle"
     ],
     "casual_pants": [
      "walk",
+     "hurt",
      "idle"
     ],
     "challenger_straps": [
      "walk",
+     "hurt",
      "idle"
     ],
     "champion_straps": [
      "walk",
+     "hurt",
      "idle"
     ],
     "coif_neck": [
@@ -299,50 +319,62 @@
     ],
     "day_gown": [
      "walk",
+     "hurt",
      "idle"
     ],
     "day_gown_drape": [
      "walk",
+     "hurt",
      "idle"
     ],
     "day_gown_plated": [
      "walk",
+     "hurt",
      "idle"
     ],
     "dwynnen_surcoat": [
      "walk",
+     "hurt",
      "idle"
     ],
     "dwynnen_surcoat_drape": [
      "walk",
+     "hurt",
      "idle"
     ],
     "dwynnen_surcoat_plated": [
      "walk",
+     "hurt",
      "idle"
     ],
     "eodoric": [
      "walk",
+     "hurt",
      "idle"
     ],
     "eodoric_drape": [
      "walk",
+     "hurt",
      "idle"
     ],
     "eodoric_plated": [
      "walk",
+     "hurt",
      "idle"
     ],
     "evening_gown": [
      "walk",
+     "hurt",
      "idle"
     ],
     "evening_gown_drape": [
      "walk",
+     "hurt",
      "idle"
     ],
     "evening_gown_plated": [
      "walk",
+     "hurt",
      "idle"
     ],
     "face": [
@@ -360,50 +392,62 @@
     ],
     "fancy_armbands": [
      "walk",
+     "hurt",
      "idle"
     ],
     "formal_brassiere": [
      "walk",
+     "hurt",
      "idle"
     ],
     "formal_cloak_drape": [
      "walk",
+     "hurt",
      "idle"
     ],
     "formal_cloak_hooded_drape": [
      "walk",
+     "hurt",
      "idle"
     ],
     "formal_cloak_hooded_plated": [
      "walk",
+     "hurt",
      "idle"
     ],
     "formal_cloak_plated": [
      "walk",
+     "hurt",
      "idle"
     ],
     "formal_eodoric": [
      "walk",
+     "hurt",
      "idle"
     ],
     "formal_eodoric_drape": [
      "walk",
+     "hurt",
      "idle"
     ],
     "formal_eodoric_plated": [
      "walk",
+     "hurt",
      "idle"
     ],
     "formal_tunic": [
      "walk",
+     "hurt",
      "idle"
     ],
     "formal_tunic_drape": [
      "walk",
+     "hurt",
      "idle"
     ],
     "formal_tunic_plated": [
      "walk",
+     "hurt",
      "idle"
     ],
     "helm": [
@@ -447,18 +491,22 @@
     ],
     "khajiit_suit": [
      "walk",
+     "hurt",
      "idle"
     ],
     "kimono": [
      "walk",
+     "hurt",
      "idle"
     ],
     "kimono_drape": [
      "walk",
+     "hurt",
      "idle"
     ],
     "kimono_plated": [
      "walk",
+     "hurt",
      "idle"
     ],
     "loincloth": [
@@ -476,50 +524,62 @@
     ],
     "loincloth_drape": [
      "walk",
+     "hurt",
      "idle"
     ],
     "loincloth_long": [
      "walk",
+     "hurt",
      "idle"
     ],
     "loincloth_long_drape": [
      "walk",
+     "hurt",
      "idle"
     ],
     "loincloth_long_plated": [
      "walk",
+     "hurt",
      "idle"
     ],
     "loincloth_plated": [
      "walk",
+     "hurt",
      "idle"
     ],
     "long_skirt": [
      "walk",
+     "hurt",
      "idle"
     ],
     "long_skirt_drape": [
      "walk",
+     "hurt",
      "idle"
     ],
     "long_skirt_plated": [
      "walk",
+     "hurt",
      "idle"
     ],
     "long_skirt_slit": [
      "walk",
+     "hurt",
      "idle"
     ],
     "long_skirt_slit_drape": [
      "walk",
+     "hurt",
      "idle"
     ],
     "long_skirt_slit_plated": [
      "walk",
+     "hurt",
      "idle"
     ],
     "open_tunic": [
      "walk",
+     "hurt",
      "idle"
     ],
     "pauldrons": [
@@ -537,154 +597,192 @@
     ],
     "peasant_blouse": [
      "walk",
+     "hurt",
      "idle"
     ],
     "plain_robes": [
      "walk",
+     "hurt",
      "idle"
     ],
     "plain_robes_drape": [
      "walk",
+     "hurt",
      "idle"
     ],
     "plain_robes_hooded": [
      "walk",
+     "hurt",
      "idle"
     ],
     "plain_robes_hooded_drape": [
      "walk",
+     "hurt",
      "idle"
     ],
     "plain_robes_hooded_plated": [
      "walk",
+     "hurt",
      "idle"
     ],
     "plain_robes_plated": [
      "walk",
+     "hurt",
      "idle"
     ],
     "priest_robes": [
      "walk",
+     "hurt",
      "idle"
     ],
     "priest_robes_drape": [
      "walk",
+     "hurt",
      "idle"
     ],
     "priest_robes_plated": [
      "walk",
+     "hurt",
      "idle"
     ],
     "priestess_robes": [
      "walk",
+     "hurt",
      "idle"
     ],
     "priestess_robes_drape": [
      "walk",
+     "hurt",
      "idle"
     ],
     "priestess_robes_plated": [
      "walk",
+     "hurt",
      "idle"
     ],
     "reversible_tunic": [
      "walk",
+     "hurt",
      "idle"
     ],
     "reversible_tunic_drape": [
      "walk",
+     "hurt",
      "idle"
     ],
     "reversible_tunic_plated": [
      "walk",
+     "hurt",
      "idle"
     ],
     "sandals": [
      "walk",
+     "hurt",
      "idle"
     ],
     "sash": [
      "walk",
+     "hurt",
      "idle"
     ],
     "shirt_long_deep": [
      "walk",
+     "hurt",
      "idle"
     ],
     "shirt_long_long_hem": [
      "walk",
+     "hurt",
      "idle"
     ],
     "shirt_long_round": [
      "walk",
+     "hurt",
      "idle"
     ],
     "shirt_long_v": [
      "walk",
+     "hurt",
      "idle"
     ],
     "shirt_short_deep": [
      "walk",
+     "hurt",
      "idle"
     ],
     "shirt_short_long_hem": [
      "walk",
+     "hurt",
      "idle"
     ],
     "shirt_short_round": [
      "walk",
+     "hurt",
      "idle"
     ],
     "shirt_short_v": [
      "walk",
+     "hurt",
      "idle"
     ],
     "shoes": [
      "walk",
+     "hurt",
      "idle"
     ],
     "short_skirt_drape": [
      "walk",
+     "hurt",
      "idle"
     ],
     "short_skirt_plated": [
      "walk",
+     "hurt",
      "idle"
     ],
     "short_tunic": [
      "walk",
+     "hurt",
      "idle"
     ],
     "short_tunic_drape": [
      "walk",
+     "hurt",
      "idle"
     ],
     "short_tunic_plated": [
      "walk",
+     "hurt",
      "idle"
     ],
     "strapless_dress": [
      "walk",
+     "hurt",
      "idle"
     ],
     "strapless_dress_drape": [
      "walk",
+     "hurt",
      "idle"
     ],
     "strapless_dress_plated": [
      "walk",
+     "hurt",
      "idle"
     ],
     "straps": [
      "walk",
+     "hurt",
      "idle"
     ],
     "straps_cross": [
      "walk",
+     "hurt",
      "idle"
     ],
     "straps_disc": [
      "walk",
+     "hurt",
      "idle"
     ],
     "sword": [
@@ -700,6 +798,7 @@
     ],
     "tall_boots": [
      "walk",
+     "hurt",
      "idle"
     ],
     "thigh_plates": [
@@ -730,14 +829,17 @@
     ],
     "toga": [
      "walk",
+     "hurt",
      "idle"
     ],
     "toga_drape": [
      "walk",
+     "hurt",
      "idle"
     ],
     "toga_plated": [
      "walk",
+     "hurt",
      "idle"
     ],
     "top": [
@@ -755,18 +857,22 @@
     ],
     "vest": [
      "walk",
+     "hurt",
      "idle"
     ],
     "waist_sash": [
      "walk",
+     "hurt",
      "idle"
     ],
     "wrap_drape": [
      "walk",
+     "hurt",
      "idle"
     ],
     "wrap_plated": [
      "walk",
+     "hurt",
      "idle"
     ]
    }
