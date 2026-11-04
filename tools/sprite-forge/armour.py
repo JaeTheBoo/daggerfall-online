@@ -30,48 +30,50 @@ S_PLATE, S_TRIM, S_STRAP, S_FUR, S_GLOW, S_MAIL, S_LEATHER, S_DARK = range(len(S
 # each culture's hand: its plates' section (round, squared to a power, cut into facets), the keel down their middle,
 # their gap off the body and thickness, how many lames hang under the breastplate, their foot's teeth (depth, count),
 # rolled edges, rivets a row, raised ribs, and what it lays on - straps, fur, a gorget, a boss, trim lines, spikes,
-# glowing seams, a plackart, sculpted breasts, riveted strips, flutes, leather strips; what it wears under (mail,
-# leather, or a padded cloth of a colour); its sabatons' toes and its gauntlets' knuckles; its helm; its pauldrons
+# glowing seams, a plackart, a muscled breast, Gothic fluting, a mail skirt, riveted strips, flutes, leather strips;
+# what it wears under (mail, leather, or a padded cloth of a colour); its sabatons' toes and its gauntlets' knuckles;
+# its helm; its pauldrons. Every plate sits close, a centimetre or so off the body, as Daggerfall's own armour does
 STYLE = {
-    'Leather': {'kind': 'leather', 'under': ('cloth', (66, 50, 36)), 'gap': 0.011, 'thick': 0.006, 'lames': 2,
-                'edge': 0.003, 'rivets': 14, 'straps': True, 'fur': 'collar', 'helm': 'cap', 'toe': 'round',
-                'knuckles': 'studs', 'paul': {'make': 'round', 'size': 0.85, 'lames': 1}},
-    'Chain': {'kind': 'chain', 'under': ('cloth', (70, 56, 40)), 'gap': 0.012, 'thick': 0.005, 'lames': 0,
+    'Leather': {'kind': 'leather', 'under': ('cloth', (66, 50, 36)), 'gap': 0.006, 'thick': 0.004, 'lames': 2,
+                'edge': 0.0025, 'rivets': 14, 'straps': True, 'fur': 'collar', 'muscle': True, 'helm': 'cap',
+                'toe': 'round', 'knuckles': 'studs', 'paul': {'make': 'round', 'size': 0.9, 'lames': 1}},
+    'Chain': {'kind': 'chain', 'under': ('cloth', (70, 56, 40)), 'gap': 0.006, 'thick': 0.004, 'lames': 0,
               'edge': 0.0, 'helm': 'coif', 'toe': 'round', 'paul': {'make': 'mail', 'size': 0.9, 'lames': 0}},
-    'Iron': {'under': 'mail', 'bands': 4, 'gap': 0.022, 'thick': 0.008, 'lames': 2, 'edge': 0.005, 'rivets': 12,
+    'Iron': {'under': ('cloth', (92, 60, 34)), 'bands': 5, 'gap': 0.011, 'thick': 0.005, 'lames': 2, 'edge': 0.0035, 'rivets': 12,
              'fur': 'collar', 'pteruges': True, 'helm': 'horned', 'toe': 'round', 'knuckles': 'studs',
-             'paul': {'make': 'round', 'size': 1.0, 'lames': 2, 'fur': True}},
-    'Steel': {'under': 'mail', 'keel': 0.02, 'gap': 0.02, 'thick': 0.007, 'lames': 3, 'edge': 0.005, 'rivets': 8,
-              'straps': True, 'gorget': True, 'plackart': True, 'helm': 'winged', 'toe': 'round',
-              'paul': {'make': 'round', 'size': 1.08, 'lames': 3, 'ridge': True}},
-    'Silver': {'under': 'mail', 'keel': 0.014, 'gap': 0.02, 'thick': 0.006, 'lames': 3, 'edge': 0.007,
-               'gorget': True, 'trimlines': True, 'plackart': True, 'flutes': 5, 'helm': 'sallet', 'toe': 'point',
-               'paul': {'make': 'round', 'size': 1.05, 'lames': 3, 'ridge': True}},
-    'Elven': {'under': ('cloth', (74, 62, 40)), 'keel': 0.012, 'gap': 0.018, 'thick': 0.006, 'lames': 5,
-              'teeth': (0.022, 20), 'edge': 0.004, 'gorget': True, 'trimlines': True, 'flutes': 7, 'helm': 'elven',
-              'toe': 'point', 'paul': {'make': 'swept', 'size': 1.05, 'lames': 3, 'point': True, 'ridge': True},
-              'plate': 'fit', 'trim': 'metal'},
-    'Dwarven': {'under': 'mail', 'section': ('square', 5), 'gap': 0.026, 'thick': 0.012, 'lames': 3, 'edge': 0.008,
+             'paul': {'make': 'round', 'size': 0.95, 'lames': 2, 'fur': True}},
+    'Steel': {'under': ('cloth', (92, 60, 34)), 'keel': 0.006, 'gap': 0.01, 'thick': 0.0045, 'lames': 3, 'edge': 0.0035, 'rivets': 8,
+              'straps': True, 'muscle': True, 'gorget': True, 'plackart': True, 'mailskirt': True, 'helm': 'winged',
+              'toe': 'round', 'paul': {'make': 'round', 'size': 1.0, 'lames': 3, 'ridge': True}},
+    'Silver': {'under': ('cloth', (92, 60, 34)), 'keel': 0.005, 'gap': 0.01, 'thick': 0.004, 'lames': 3, 'edge': 0.004,
+               'gorget': True, 'trimlines': True, 'flute': 30, 'flutes': 5, 'mailskirt': True, 'helm': 'sallet',
+               'toe': 'point', 'paul': {'make': 'round', 'size': 1.0, 'lames': 3, 'ridge': True}},
+    'Elven': {'under': ('cloth', (74, 62, 40)), 'keel': 0.006, 'gap': 0.009, 'thick': 0.004, 'lames': 5,
+              'teeth': (0.016, 20), 'edge': 0.003, 'gorget': True, 'trimlines': True, 'flutes': 7, 'muscle': True,
+              'helm': 'elven', 'toe': 'point', 'paul': {'make': 'swept', 'size': 0.95, 'lames': 3, 'point': True,
+                                                       'ridge': True}, 'plate': 'fit', 'trim': 'metal'},
+    'Dwarven': {'under': 'mail', 'section': ('square', 4), 'gap': 0.013, 'thick': 0.006, 'lames': 3, 'edge': 0.005,
                 'rivets': 14, 'boss': True, 'strips': True, 'gorget': True, 'helm': 'dwarven', 'toe': 'square',
-                'knuckles': 'studs', 'paul': {'make': 'square', 'size': 1.28, 'lames': 3}},
-    'Mithril': {'under': 'mail', 'keel': 0.008, 'gap': 0.016, 'thick': 0.005, 'lames': 6, 'teeth': (0.01, 30),
-                'edge': 0.003, 'flutes': 9, 'plackart': True, 'helm': 'winged_tall', 'toe': 'point',
-                'paul': {'make': 'swept', 'size': 0.95, 'lames': 4, 'point': True, 'ridge': True}},
-    'Adamantium': {'under': ('cloth', (46, 48, 46)), 'section': ('facet', 10), 'keel': 0.022, 'gap': 0.022,
-                   'thick': 0.009, 'lames': 3, 'edge': 0.0, 'gorget': True, 'plackart': True, 'helm': 'faceted',
+                'knuckles': 'studs', 'paul': {'make': 'square', 'size': 1.08, 'lames': 3}},
+    'Mithril': {'under': 'mail', 'keel': 0.004, 'gap': 0.009, 'thick': 0.0035, 'lames': 6, 'teeth': (0.008, 30),
+                'edge': 0.0025, 'flute': 40, 'flutes': 9, 'plackart': True, 'helm': 'winged_tall', 'toe': 'point',
+                'paul': {'make': 'swept', 'size': 0.92, 'lames': 4, 'point': True, 'ridge': True}},
+    'Adamantium': {'under': ('cloth', (46, 48, 46)), 'section': ('facet', 20), 'keel': 0.012, 'gap': 0.011,
+                   'thick': 0.005, 'lames': 3, 'edge': 0.0, 'gorget': True, 'plackart': True, 'helm': 'faceted',
                    'toe': 'point', 'knuckles': 'ridge',
-                   'paul': {'make': 'facet', 'size': 1.15, 'lames': 2, 'spikes': 1, 'ridge': True}},
-    'Ebony': {'under': ('cloth', (30, 26, 32)), 'keel': 0.032, 'gap': 0.022, 'thick': 0.008, 'lames': 3,
-              'teeth': (0.02, 10), 'ribs': 2, 'edge': 0.004, 'trimlines': True, 'gorget': True, 'sculpt': True, 'plackart': True,
-              'helm': 'ebony', 'toe': 'point', 'knuckles': 'ridge',
-              'paul': {'make': 'swept', 'size': 1.22, 'lames': 3, 'point': True, 'ridge': True}},
-    'Orcish': {'under': ('cloth', (50, 38, 28)), 'section': ('facet', 14), 'gap': 0.026, 'thick': 0.011, 'lames': 2,
-               'teeth': (0.03, 12), 'edge': 0.006, 'rivets': 10, 'gorget': True, 'straps': True, 'helm': 'orcish',
-               'toe': 'square', 'knuckles': 'spikes', 'paul': {'make': 'round', 'size': 1.38, 'lames': 2, 'spikes': 3}},
-    'Daedric': {'under': ('cloth', (40, 18, 16)), 'section': ('facet', 16), 'keel': 0.032, 'gap': 0.024,
-                'thick': 0.01, 'lames': 3, 'teeth': (0.035, 14), 'ribs': 3, 'edge': 0.0, 'gorget': True, 'glow': True,
-                'spikes': True, 'sculpt': True, 'helm': 'daedric', 'toe': 'claw', 'knuckles': 'spikes', 'claws': True,
-                'paul': {'make': 'swept', 'size': 1.42, 'lames': 3, 'point': True, 'spikes': 3, 'ridge': True}},
+                   'paul': {'make': 'facet', 'size': 1.0, 'lames': 2, 'spikes': 1, 'ridge': True}},
+    'Ebony': {'under': ('cloth', (30, 26, 32)), 'keel': 0.012, 'gap': 0.011, 'thick': 0.005, 'lames': 3,
+              'teeth': (0.014, 10), 'ribs': 2, 'edge': 0.003, 'trimlines': True, 'gorget': True, 'muscle': True,
+              'plackart': True, 'helm': 'ebony', 'toe': 'point', 'knuckles': 'ridge',
+              'paul': {'make': 'swept', 'size': 1.05, 'lames': 3, 'point': True, 'ridge': True}},
+    'Orcish': {'under': ('cloth', (50, 38, 28)), 'section': ('facet', 18), 'gap': 0.013, 'thick': 0.006, 'lames': 2,
+               'teeth': (0.018, 12), 'edge': 0.004, 'rivets': 10, 'gorget': True, 'straps': True, 'helm': 'orcish',
+               'toe': 'square', 'knuckles': 'spikes', 'paul': {'make': 'round', 'size': 1.1, 'lames': 2, 'spikes': 2}},
+    'Daedric': {'under': ('cloth', (40, 18, 16)), 'section': ('facet', 20), 'keel': 0.014, 'gap': 0.012,
+                'thick': 0.006, 'lames': 3, 'teeth': (0.02, 14), 'ribs': 3, 'edge': 0.0, 'gorget': True, 'glow': True,
+                'spikes': True, 'muscle': True, 'helm': 'daedric', 'toe': 'claw', 'knuckles': 'spikes',
+                'claws': True, 'paul': {'make': 'swept', 'size': 1.12, 'lames': 3, 'point': True, 'spikes': 2,
+                                        'ridge': True}},
 }
 # where a culture's plate departs from its weapons' metal: silver picked out in gilt, dwarven bronze darker than
 # elven gold, ebony's black lit enough to hold its edges and its trim a shade paler, daedric's near black under its
@@ -84,7 +86,8 @@ FUR = (96, 78, 58)
 LEATHER = (84, 50, 28)
 STRAP = (56, 36, 22)
 DARK = (18, 16, 18)
-UNDER_PUSH = 0.0045   # the under-suit off the skin
+UNDER_PUSH = 0.0025   # the under-suit off the skin
+SKIRT_PUSH = 0.007    # the mail skirt off the under-suit at the waist, hanging looser down the thighs
 
 
 def palette(material, M):
@@ -135,6 +138,14 @@ class Fit:
         if key not in self._seen:
             self._seen[key] = self.O.at(region, z, dz, axis=axis)
         return self._seen[key]
+
+    def shoulder(self, side):
+        """The shoulder's bounds at rest: the arm's top and the torso's flank over it, (low corner, high corner)."""
+        x = 1.0 if side == 'L' else -1.0
+        p = self.body.rest
+        sel = (((self.piece == f'arm_{side}') & (p[:, 2] > 1.30)) |
+               ((self.piece == 'torso') & (p[:, 0] * x > 0.15) & (p[:, 2] > 1.34)))
+        return p[sel].min(axis=0), p[sel].max(axis=0)
 
     def shape(self, th, r, keel_h=None, facing=-math.pi / 2):
         sec = self.s.get('section', ('round',))
@@ -219,7 +230,7 @@ def _flutes(mesh, grid, count, radius=0.0022, slot=S_TRIM, rows=None):
         tube(mesh, line + o * radius * 0.5, radius, slot, n=5)
 
 
-def _lames(fit, mesh, region, top, bottom, count, gap, th=None, step=0.004, facing=-math.pi / 2):
+def _lames(fit, mesh, region, top, bottom, count, gap, th=None, step=0.002, facing=-math.pi / 2):
     """`count` lames from `top` down to `bottom`, each a little wider than the one above and over its foot, each its
     own solid, its foot rolled (or toothed)."""
     h = (top - bottom) / max(count, 1)
@@ -252,6 +263,23 @@ def _toward(t, at, width):
     return np.cos(np.clip(d / width, 0, 1) * math.pi / 2) ** 2
 
 
+def _relief(s, front):
+    """The breastplate's relief by the culture: a muscled breast, the chest's two masses over the belly's rows, and
+    Gothic fluting all round, fading out toward its top and foot. None for a plain plate."""
+    parts = []
+    if s.get('muscle'):
+        def muscle(z, t):
+            pecs = 0.008 * _bump(z, 1.37, 0.07) * (_toward(t, front - 0.42, 0.45) + _toward(t, front + 0.42, 0.45))
+            belly = sum(0.004 * _bump(z, zz, 0.03) * (_toward(t, front - 0.17, 0.16) + _toward(t, front + 0.17, 0.16))
+                        for zz in (1.26, 1.205, 1.15))
+            return pecs + belly
+        parts.append(muscle)
+    if s.get('flute'):
+        n = s['flute']
+        parts.append(lambda z, t: 0.002 * (0.5 - 0.5 * np.cos(n * np.asarray(t))) * _bump(z, 1.3, 0.17))
+    return (lambda z, t: sum(p(z, t) for p in parts)) if parts else None
+
+
 # -- under it all
 
 def undersuit(fit, mat):
@@ -264,6 +292,21 @@ def undersuit(fit, mat):
     def axis(p):   # the limb's own axis under the mail's lattice, blended where pieces meet
         return sum((sub[:, k:k + 1] * ax(p) for k, ax in enumerate(body.axes) if ax is not None), 0.0 * p)
     return body.shell('armour_under', mat['under'], mask, UNDER_PUSH, axis=axis)
+
+
+def mailskirt(fit, mat):
+    """A skirt of mail under the plate from the waist to mid-thigh, hanging looser as it falls: the body's own
+    surface over the hips and the thighs' tops, out past the under-suit, so it moves with the legs."""
+    body = fit.body
+    z = body.rest[:, 2]
+    leg = np.char.startswith(fit.piece.astype(str), 'leg_')
+    mask = ((fit.piece == 'torso') & (z < 1.06)) | (leg & (z > 0.74))
+    push = SKIRT_PUSH + 0.05 * np.clip(1.02 - z, 0.0, None)
+    sub = body.alpha[mask]
+
+    def axis(p):
+        return sum((sub[:, k:k + 1] * ax(p) for k, ax in enumerate(body.axes) if ax is not None), 0.0 * p)
+    return body.shell('armour_skirt', mat['mail'], mask, push, axis=axis)
 
 
 # -- the cuirass
@@ -291,41 +334,48 @@ def cuirass(parts, fit, mat):
         _sleeves(parts, fit, mat, S_MAIL, 0.012)
         return
     top, bottom = 1.47, 1.17
-    sculpt = None
-    if s.get('sculpt'):   # the breasts sculpted, a groove between them
-        sculpt = lambda z, t: (0.014 * _bump(z, 1.37, 0.07) * (_toward(t, front - 0.45, 0.5) +   # noqa: E731
-                                                              _toward(t, front + 0.45, 0.5)))
+    sculpt = _relief(s, front)
+    armhole = lambda t: -0.08 * np.abs(np.cos(t)) ** 4   # noqa: E731  (its top cut down toward the armpits at the sides)
     if s.get('bands'):   # iron's: the breastplate in bands, leather showing between them, rivets along each
-        solid(chest, fit.band(torso, np.linspace(top + 0.01, bottom - 0.01, 6), gap - 0.006), 0.004, S_STRAP)
+        solid(chest, fit.band(torso, np.linspace(top + 0.01, bottom - 0.01, 6), gap - 0.006, top=armhole), 0.004,
+              S_STRAP)
         zs = np.linspace(top, bottom, s['bands'] + 1)
-        for a, b in zip(zs, zs[1:]):
-            g = fit.band(torso, np.linspace(a - 0.004, b + 0.008, 3), gap)
+        for k, (a, b) in enumerate(zip(zs, zs[1:])):
+            g = fit.band(torso, np.linspace(a - 0.004, b + 0.008, 3), gap, top=armhole if k == 0 else None)
             solid(chest, g, thick, S_PLATE)
             _edge(chest, g, 0, s['edge'])
             _rivets(chest, g, 1, s.get('rivets', 10))
     else:
-        spine_ridge = lambda z, t: keel(t, 0.008, 0.3, math.pi / 2) + (sculpt(z, t) if sculpt else 0.0)   # noqa: E731
-        g = fit.band(torso, np.linspace(top, bottom, 11), gap, bulge=spine_ridge)
+        spine_ridge = lambda z, t: keel(t, 0.005, 0.3, math.pi / 2) + (sculpt(z, t) if sculpt else 0.0)   # noqa: E731
+        g = fit.band(torso, np.linspace(top, bottom, 15), gap, th=angles(s['flute'] * 6) if s.get('flute') else None,
+                     bulge=spine_ridge, top=armhole)
         solid(chest, g, thick, S_PLATE)
         if s.get('edge'):
             _edge(chest, g, 0, s['edge'] * 1.3)
             _edge(chest, g, len(g) - 1, s['edge'])
+        if s.get('flute'):   # Gothic flutes: a crisp rib in each, from under the collar to the foot
+            k = np.arange(s['flute']) * 6
+            for col in k:
+                line = g[2:-2, col]
+                o = line - np.array([0.0, 0.0, 1.0]) * line[:, 2:3]
+                o[:, 2] = 0
+                o /= np.maximum(np.linalg.norm(o, axis=1, keepdims=True), 1e-9)
+                tube(chest, line + o * 0.001, 0.0024, S_PLATE, n=5)
         if s.get('rivets'):
             _rivets(chest, g, len(g) - 2, s['rivets'])
         if s.get('ribs'):   # raised ribs across the breast, daedric's seams aglow between them
             for z in np.linspace(1.36, 1.22, s['ribs']):
-                rg = fit.band(torso, [z + 0.012, z - 0.012], gap + 0.012, th=np.linspace(-2.6, -0.54, 25),
-                              keel_h=s.get('keel', 0.0) * 1.2, bulge=sculpt)
-                solid(chest, rg, 0.006, S_TRIM, closed=False)
+                rg = fit.band(torso, [z + 0.01, z - 0.01], gap + thick + 0.001, th=np.linspace(-2.6, -0.54, 25),
+                              bulge=sculpt)
+                solid(chest, rg, 0.004, S_TRIM, closed=False)
                 if s.get('glow'):
-                    seam = fit.band(torso, [z - 0.028], gap + 0.004, th=np.linspace(-2.4, -0.74, 18),
-                                    keel_h=s.get('keel', 0.0), bulge=sculpt)
+                    seam = fit.band(torso, [z - 0.024], gap + 0.003, th=np.linspace(-2.4, -0.74, 18), bulge=sculpt)
                     tube(chest, _out(seam, 0, 0.002)[0], 0.003, S_GLOW, n=5)
         if s.get('trimlines'):   # a raised border in a V down the breastplate
             for side in (-1, 1):
-                pts = [fit.band(torso, [1.45 - 0.24 * t], gap + 0.006,
+                pts = [fit.band(torso, [1.41 - 0.2 * t], gap + 0.004,
                                 th=[front + side * (0.9 - 0.85 * t)])[0, 0] for t in np.linspace(0, 1, 10)]
-                tube(chest, pts, 0.0045, S_TRIM, n=6)
+                tube(chest, pts, 0.003, S_TRIM, n=6)
         if s.get('strips'):   # the dwarves' riveted strips down the breast
             for side in (-1, 1):
                 at = front + side * 0.62
@@ -337,7 +387,7 @@ def cuirass(parts, fit, mat):
             _boss(chest, fit.band(torso, [1.33], gap + 0.004, th=[front])[0, 0], 0.06)
     if s.get('plackart'):   # a plate over the breastplate's foot, its top drawn up to a point
         span = np.linspace(front - 1.55, front + 1.55, 33)
-        pk = fit.band(torso, np.linspace(1.25, 1.135, 6), gap + thick + 0.003, th=span, bulge=sculpt,
+        pk = fit.band(torso, np.linspace(1.25, 1.135, 6), gap + thick + 0.002, th=span, bulge=sculpt,
                       top=lambda t: 0.075 * _toward(t, front, 1.55) ** 0.8)
         solid(chest, pk, thick, S_PLATE, closed=False)
         if s.get('edge'):
@@ -358,15 +408,19 @@ def cuirass(parts, fit, mat):
         _cross_straps(chest, fit, gap + thick + 0.002)
     if s.get('fur'):   # a fur collar all round, or a mantle over the left shoulder
         th = angles(36) if s['fur'] == 'collar' else np.linspace(-0.4, 1.9, 18)
-        pts, o = _out(fit.band(torso, [1.47], gap + 0.01, th=th), 0)
-        fur(chest, pts + np.array([0, 0, 0.005]), o, 0.055, S_FUR, rows=2, seed=3)
+        pts, o = _out(fit.band(torso, [1.47], gap + 0.006, th=th), 0)
+        fur(chest, pts + np.array([0, 0, 0.004]), o, 0.036, S_FUR, rows=2, seed=3)
     if s.get('spikes'):   # spikes along the flanks
         for side in (-1, 1):
             for z in (1.40, 1.30):
                 p = fit.band(torso, [z], gap + thick, th=[front + side * 1.2])[0, 0]
-                spike(chest, p, p + np.array([side * 0.7, -0.6, 0.35]) * 0.06, 0.012, S_TRIM)
-    _lames(fit, spine, torso, 1.19, 1.03, s.get('lames', 2), gap + 0.004)
-    _lames(fit, pelvis, torso, 1.05, 0.95, 1, gap + 0.012)
+                spike(chest, p, p + np.array([side * 0.7, -0.6, 0.35]) * 0.04, 0.008, S_TRIM)
+    if s.get('mailskirt'):   # the mail skirt hangs from under one lame at the waist, belted
+        _lames(fit, spine, torso, 1.19, 1.1, 1, gap + 0.002)
+        _belt(pelvis, fit, 1.085)
+    else:
+        _lames(fit, spine, torso, 1.19, 1.03, s.get('lames', 2), gap + 0.002)
+        _lames(fit, pelvis, torso, 1.05, 0.95, 1, gap + 0.006)
     if kind == 'leather':
         _belt(pelvis, fit, 1.06)
         g = fit.band(torso, np.linspace(1.42, 1.22, 3), gap + 0.003)
@@ -380,15 +434,15 @@ def cuirass(parts, fit, mat):
         span = np.linspace(-2.7, -0.45, 19)
         if s.get('pteruges'):
             for a in np.linspace(-2.6, -0.55, 6):
-                line = fit.band([f'leg_{side}'], np.linspace(0.95, 0.74, 8), gap + 0.004, th=[a, a + 0.001])[:, 0]
+                line = fit.band([f'leg_{side}'], np.linspace(0.95, 0.74, 8), gap + 0.003, th=[a, a + 0.001])[:, 0]
                 nrm = line - np.array([rest(f'thigh_{side}')[0], rest(f'thigh_{side}')[1], 0.0])
                 nrm[:, 2] = 0
                 strap(tm, line, nrm, 0.034, 0.004, S_LEATHER)
                 dome(tm, line[-2], 0.005, nrm[-2], S_TRIM)
         _lames(fit, tm, [f'leg_{side}'], 0.94, 0.80 if s.get('pteruges') else 0.76, 2 if kind != 'leather' else 1,
-               gap + 0.01, th=span, facing=-math.pi / 2 + 0.25 * x)
+               gap + 0.006, th=span, facing=-math.pi / 2 + 0.25 * x)
         _hang_all(parts, mat, [(f'armour_cuirass.tasset_{side}', tm, f'thigh_{side}')])
-    _sleeves(parts, fit, mat, S_PLATE if kind != 'leather' else S_LEATHER, gap * 0.6)
+    _sleeves(parts, fit, mat, S_PLATE if kind != 'leather' else S_LEATHER, gap * 0.7)
 
 
 def _cop(fit, mesh, region, at, facing, gap, half, height, span=1.3, wing=None, slot=S_PLATE):
@@ -399,7 +453,7 @@ def _cop(fit, mesh, region, at, facing, gap, half, height, span=1.3, wing=None, 
     thick = s.get('thick', 0.007)
     th = np.linspace(facing - span, facing + span, 23)
     g = fit.band(region, np.linspace(at + half, at - half, 9), gap, th=th, facing=facing,
-                 keel_h=max(s.get('keel', 0.0) * 0.5, 0.005),
+                 keel_h=max(s.get('keel', 0.0) * 0.4, 0.003),
                  bulge=lambda z, t: height * _bump(z, at, half) ** 0.75 * _toward(t, facing, span) ** 0.6)
     solid(mesh, g, thick, slot, closed=False)
     _rim(mesh, g, max(s.get('edge', 0.0), 0.003) * 0.9)
@@ -427,16 +481,16 @@ def _sleeves(parts, fit, mat, slot, gap):
         upper, lower = Mesh(), Mesh()
         x = 1.0 if side == 'L' else -1.0
         ez = rest(f'farm_{side}')[2]
-        zs = np.linspace(arm_z(1.39), ez + 0.045, 4)
+        zs = np.linspace(arm_z(1.43), ez + 0.03, 4)   # from well up under the pauldron
         for k, (a, b) in enumerate(zip(zs, zs[1:])):
-            g = fit.band([f'arm_{side}'], np.linspace(a + 0.008, b, 3), gap + 0.003 * k, keel_h=0.0,
+            g = fit.band([f'arm_{side}'], np.linspace(a + 0.008, b, 3), gap + 0.0015 * k, keel_h=0.0,
                          facing=0.0 if side == 'L' else math.pi)
             solid(upper, g, fit.s.get('thick', 0.006) * 0.8, slot)
             if fit.s.get('edge') and slot == S_PLATE:
                 _edge(upper, g, len(g) - 1, fit.s['edge'] * 0.7)
         if slot == S_PLATE:
             out = 0.0 if side == 'L' else math.pi
-            _cop(fit, lower, [f'arm_{side}'], ez, math.pi / 2, gap + 0.012, 0.055, 0.016, span=1.35,
+            _cop(fit, lower, [f'arm_{side}'], ez, math.pi / 2, gap + 0.005, 0.05, 0.01, span=2.9,   # round the crook too
                  wing=out + 0.5 * x)
         elif slot == S_LEATHER:
             solid(lower, fit.band([f'arm_{side}'], np.linspace(ez + 0.04, ez - 0.04, 4), gap + 0.006,
@@ -462,8 +516,8 @@ def _cross_straps(mesh, fit, gap):
 
 
 def _belt(mesh, fit, z):
-    g = fit.band(['torso'], [z + 0.018, z - 0.018], fit.s.get('gap', 0.02) + 0.014)
-    solid(mesh, g, 0.006, S_STRAP)
+    g = fit.band(['torso'], [z + 0.015, z - 0.015], fit.s.get('gap', 0.01) + 0.008)
+    solid(mesh, g, 0.005, S_STRAP)
     p, o = _out(g, 1)
     k = int(np.argmin(p[:, 1]))
     box(mesh, (g[0, k] + g[1, k]) / 2 + o[k] * 0.004, (0.04, 0.034, 0.008), o[k], (0, 0, 1), S_TRIM)
@@ -526,10 +580,12 @@ def pauldrons(parts, fit, mat):
     for side in 'LR':
         m = Mesh()
         x = 1.0 if side == 'L' else -1.0
-        c = np.array([0.205 * x, 0.0, 1.43])
+        lo, hi = fit.shoulder(side)   # the cap fitted over the shoulder, its crown on the shoulder's top
+        body_r = np.array([(hi[0] - lo[0]) / 2, (hi[1] - lo[1]) / 2, 0.1])
+        c = np.array([(lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, hi[2] - body_r[2]])
         mid = 0.0 if side == 'L' else math.pi
-        lon = (mid - 1.95, mid + 1.95)
-        radii = np.array([0.125, 0.13, 0.115]) * size * (np.array([1.0, 1.3, 0.95]) if swept else 1)
+        lon = (mid - 2.15, mid + 2.15)
+        radii = (body_r + s.get('gap', 0.01) + 0.006) * size * (np.array([1.0, 1.12, 0.95]) if swept else 1)
         sweep = rot((1, 0, 0), 14) if swept else np.eye(3)
         point = (lambda b: 0.32 * max(0.0, math.sin(b - mid + math.pi / 2)) ** 3) if p.get('point') else None
         toothed = None
@@ -552,7 +608,7 @@ def pauldrons(parts, fit, mat):
             reach = -lat[0] + 0.05 if not swept else -0.05
             line = _crest(c, radii, R, 0.001, reach)
             if swept or make == 'facet':
-                tall = 0.026 * size * np.sin(np.linspace(0.25, math.pi - 0.1, len(line))) ** 0.6
+                tall = 0.016 * size * np.sin(np.linspace(0.25, math.pi - 0.1, len(line))) ** 0.6
                 crest = _crest(c, radii, R, 0.0, reach) + (line - c) / np.linalg.norm(line - c, axis=1)[:, None] * tall[:, None]
                 solid(m, np.stack([line + side_n * 0.003, crest + side_n * 0.003], axis=1), 0.006, S_TRIM,
                       closed=False, inward=lambda g: -np.broadcast_to(side_n, g.shape))
@@ -564,12 +620,12 @@ def pauldrons(parts, fit, mat):
         lames = p.get('lames', 0)
         for k in range(lames):   # lames down the arm, each out over the next; swept, long blades laid back
             if swept:
-                ck = c + np.array([0.03 * x * (k + 1), 0.012 * (k + 1), -0.05 * (k + 1)])
+                ck = c + np.array([0.024 * x * (k + 1), 0.01 * (k + 1), -0.042 * (k + 1)])
                 Rk = rot((1, 0, 0), 14 + 6 * (k + 1)) @ rot((0, 1, 0), -(30 + 9 * k) * x)
                 rk = radii * (1.0 - 0.06 * k)
                 lk = (-0.3, 0.42)
             else:
-                ck = c + np.array([0.035 * x * (k + 1), 0.0, -0.055 * (k + 1)])
+                ck = c + np.array([0.026 * x * (k + 1), 0.0, -0.045 * (k + 1)])
                 Rk = sweep @ rot((0, 1, 0), -(30 + 8 * k) * x)
                 rk = radii * (0.92 - 0.05 * k)
                 lk = (-0.35, 0.25)
@@ -581,12 +637,12 @@ def pauldrons(parts, fit, mat):
                 for q in g[2][::max(1, cols // 5)]:
                     dome(m, q, 0.005, q - ck, S_TRIM)
         for k in range(p.get('spikes', 0)):   # spikes off the crown of the cap, raked back
-            base = c + np.array([0.06 * x, -0.05 + 0.05 * k, 0.11 * size])
-            spike(m, base, base + np.array([0.05 * x, 0.05, 0.12 * size * (1 - 0.18 * k)]), 0.02 * size, S_TRIM,
-                  curve=(0.0, 0.03, 0.0))
+            base = c + np.array([0.45 * radii[0] * x, (-0.4 + 0.5 * k) * radii[1], 0.85 * radii[2]])
+            spike(m, base, base + np.array([0.035 * x, 0.035, 0.08 * size * (1 - 0.18 * k)]), 0.014 * size, S_TRIM,
+                  curve=(0.0, 0.02, 0.0))
         if p.get('fur'):   # iron's: fur over the cap
             pts = cap[len(cap) // 2][::2]
-            fur(m, pts, pts - c, 0.045, S_FUR, rows=2, seed=7 if side == 'L' else 9)
+            fur(m, pts, pts - c, 0.03, S_FUR, rows=2, seed=7 if side == 'L' else 9)
         _hang_all(parts, mat, [(f'armour_pauldrons.{side}', m, f'clav_{side}')])
 
 
@@ -600,19 +656,19 @@ def gauntlets(parts, fit, mat):
         m = Mesh()
         out = 0.0 if side == 'L' else math.pi
         region = [f'arm_{side}']
-        wrist, elbow = arm_z(0.972) - 0.04, rest(f'farm_{side}')[2] - 0.035
+        wrist, elbow = arm_z(0.972) - 0.04, rest(f'farm_{side}')[2] - 0.025
         slot = {'leather': S_LEATHER, 'chain': S_MAIL}.get(kind, S_PLATE)
-        g = fit.band(region, np.linspace(elbow, wrist + 0.05, 6), 0.008,
-                     keel_h=0.008 if kind == 'plate' else 0.0, facing=out)
+        g = fit.band(region, np.linspace(elbow, wrist + 0.05, 6), 0.005,
+                     keel_h=0.005 if kind == 'plate' else 0.0, facing=out)
         solid(m, g, s.get('thick', 0.006) * 0.8, slot)
         if kind == 'leather':   # laced: bands round the bracer
             for t in np.linspace(0.15, 0.85, 4):
                 z = elbow - (elbow - wrist - 0.05) * t
-                solid(m, fit.band(region, [z + 0.004, z - 0.004], 0.011, keel_h=0.0), 0.003, S_STRAP)
+                solid(m, fit.band(region, [z + 0.004, z - 0.004], 0.008, keel_h=0.0), 0.003, S_STRAP)
         else:   # the cuff: flaring from the wrist, rolled at its lip; the vambrace's top rolled
             _edge(m, g, 0, max(s.get('edge', 0.0), 0.003) * 0.8, S_TRIM if kind == 'plate' else S_LEATHER)
             cuff = fit.band(region, np.linspace(wrist + 0.07, wrist - 0.005, 4),
-                            lambda z: 0.012 + (0.32 * max(0.0, z - wrist) if kind == 'plate' else 0.0),
+                            lambda z: 0.008 + (0.16 * max(0.0, z - wrist) if kind == 'plate' else 0.0),
                             facing=out, toothed=True)
             solid(m, cuff, s.get('thick', 0.006), slot)
             tube(m, _out(cuff, 0, 0.004)[0], max(s.get('edge', 0.0), 0.003), S_TRIM if kind == 'plate' else S_LEATHER,
@@ -620,7 +676,7 @@ def gauntlets(parts, fit, mat):
             if kind == 'plate' and s.get('rivets'):
                 _rivets(m, g, 1, 6, 0.0045)
             if kind == 'plate' and s.get('flutes'):
-                ridge = fit.band(region, np.linspace(elbow - 0.01, wrist + 0.06, 6), 0.012,
+                ridge = fit.band(region, np.linspace(elbow - 0.01, wrist + 0.06, 6), 0.008,
                                  th=np.linspace(out - 0.5, out + 0.5, 7), keel_h=0.0, facing=out)
                 _flutes(m, ridge, 3, radius=0.0018)
         _hang_all(parts, mat, [(f'armour_gauntlets.{side}', m, f'farm_{side}')])
@@ -732,7 +788,7 @@ def greaves(parts, fit, mat):
     a quilted legging with a knee guard; mail chausses."""
     s, kind = fit.s, fit.kind
     thick = s.get('thick', 0.007)
-    gap = max(0.015, s.get('gap', 0.02) * 0.7)
+    gap = max(0.007, s.get('gap', 0.01) * 0.75)
     for side in 'LR':
         thigh, shin = Mesh(), Mesh()
         x = 1.0 if side == 'L' else -1.0
@@ -741,30 +797,30 @@ def greaves(parts, fit, mat):
         front = -math.pi / 2
         if kind != 'plate':
             slot = S_MAIL if kind == 'chain' else S_LEATHER
-            solid(thigh, fit.band(region, np.linspace(0.96, 0.6, 6), 0.01, keel_h=0.0), 0.005, slot)
-            solid(shin, fit.band(region, np.linspace(0.6, 0.2, 5), 0.01, keel_h=0.0), 0.005, slot)
+            solid(thigh, fit.band(region, np.linspace(0.96, 0.6, 6), 0.006, keel_h=0.0), 0.004, slot)
+            solid(shin, fit.band(region, np.linspace(0.6, 0.2, 5), 0.006, keel_h=0.0), 0.004, slot)
             if kind == 'leather':   # quilted rings down the thigh, a knee guard
                 for z in np.linspace(0.92, 0.64, 5):
-                    solid(thigh, fit.band(region, [z + 0.006, z - 0.006], 0.014, keel_h=0.0), 0.003, S_STRAP)
-                _cop(fit, shin, region, kz, front, 0.015, 0.05, 0.012, span=1.2, slot=S_STRAP)
+                    solid(thigh, fit.band(region, [z + 0.006, z - 0.006], 0.009, keel_h=0.0), 0.003, S_STRAP)
+                _cop(fit, shin, region, kz, front, 0.01, 0.05, 0.008, span=1.2, slot=S_STRAP)
         else:
             span = np.linspace(front - 1.5, front + 1.5, 25)
-            g = fit.band(region, np.linspace(0.9, kz + 0.085, 6), gap, th=span, keel_h=s.get('keel', 0.01) * 0.7)
+            g = fit.band(region, np.linspace(0.9, kz + 0.085, 6), gap, th=span, keel_h=s.get('keel', 0.006) * 0.6)
             solid(thigh, g, thick, S_PLATE, closed=False)
             _rim(thigh, g, max(s.get('edge', 0.0), 0.003))
             if s.get('rivets'):
                 _rivets(thigh, g, 0, max(4, s['rivets'] // 2), inset=0.5)
             if s.get('flutes'):
                 _flutes(thigh, g, 3)
-            lg = fit.band(region, np.linspace(kz + 0.1, kz + 0.06, 3), gap + 0.003, th=span, toothed=True)
+            lg = fit.band(region, np.linspace(kz + 0.1, kz + 0.06, 3), gap + 0.002, th=span, toothed=True)
             solid(thigh, lg, thick * 0.9, S_PLATE, closed=False)
             _edge(thigh, lg, len(lg) - 1, max(s.get('edge', 0.0), 0.003) * 0.8, closed=False)
-            _cop(fit, shin, region, kz, front, gap + 0.006, 0.07, 0.024, span=1.35,
+            _cop(fit, shin, region, kz, front, gap + 0.004, 0.065, 0.015, span=1.35,
                  wing=front + 1.2 * x)
-            lw = fit.band(region, np.linspace(kz - 0.055, kz - 0.1, 3), gap + 0.003, th=span)
+            lw = fit.band(region, np.linspace(kz - 0.055, kz - 0.1, 3), gap + 0.002, th=span)
             solid(shin, lw, thick * 0.9, S_PLATE, closed=False)
             _edge(shin, lw, len(lw) - 1, max(s.get('edge', 0.0), 0.003) * 0.8, closed=False)
-            g2 = fit.band(region, np.linspace(kz - 0.085, 0.15, 8), gap, keel_h=s.get('keel', 0.012) * 0.9 + 0.006,
+            g2 = fit.band(region, np.linspace(kz - 0.085, 0.15, 8), gap, keel_h=s.get('keel', 0.006) * 0.6 + 0.004,
                           toothed=True)
             solid(shin, g2, thick, S_PLATE)
             _edge(shin, g2, 0, max(s.get('edge', 0.0), 0.003))
@@ -773,7 +829,7 @@ def greaves(parts, fit, mat):
                 _rivets(shin, g2, 1, max(6, s['rivets'] // 2), inset=0.5)
             if s.get('trimlines'):   # a raised line down either side of the keel
                 for k in (-1, 1):
-                    line = fit.band(region, np.linspace(kz - 0.1, 0.18, 8), gap + 0.004, th=[front + 0.38 * k])[:, 0]
+                    line = fit.band(region, np.linspace(kz - 0.1, 0.18, 8), gap + 0.003, th=[front + 0.38 * k])[:, 0]
                     tube(shin, line, 0.0025, S_TRIM, n=5)
         _hang_all(parts, mat, [(f'armour_greaves.thigh_{side}', thigh, f'thigh_{side}'),
                                (f'armour_greaves.shin_{side}', shin, f'shin_{side}')])
@@ -810,18 +866,18 @@ def boots(parts, fit, mat):
         x = 1.0 if side == 'L' else -1.0
         region = [f'leg_{side}']
         slot = S_PLATE if plate else S_LEATHER
-        g = fit.band(region, np.linspace(0.36, 0.06, 8), 0.007, keel_h=s.get('keel', 0.0) * 0.4 if plate else 0.0)
+        g = fit.band(region, np.linspace(0.36, 0.06, 8), 0.005, keel_h=s.get('keel', 0.0) * 0.3 if plate else 0.0)
         solid(sh, g, thick, slot)
         if plate:
             _edge(sh, g, 0, max(s.get('edge', 0.0), 0.003))
             for z in (0.12, 0.085):   # two lames round the ankle
-                ag = fit.band(region, np.linspace(z + 0.02, z - 0.02, 3), 0.011)
+                ag = fit.band(region, np.linspace(z + 0.02, z - 0.02, 3), 0.008)
                 solid(sh, ag, thick, S_PLATE)
                 _edge(sh, ag, len(ag) - 1, max(s.get('edge', 0.0), 0.0025) * 0.8)
         else:   # a fur cuff, a strap and buckle at the ankle
             pts, o = _out(g, 0)
             fur(sh, pts[::2], o[::2], 0.04, S_FUR, rows=1, seed=11 if side == 'L' else 13)
-            sg = fit.band(region, [0.17, 0.145], 0.012, keel_h=0.0)
+            sg = fit.band(region, [0.17, 0.145], 0.008, keel_h=0.0)
             solid(sh, sg, 0.004, S_STRAP)
             p, o = _out(sg, 1)
             k = int(np.argmax(p[:, 0] * x))
@@ -832,18 +888,18 @@ def boots(parts, fit, mat):
         under = np.linspace(math.pi + 0.4, TAU - 0.4, 9)
         kh = s.get('keel', 0.0) * 0.3 if plate else 0.0
         # the heel cup, shut behind the heel
-        cup = _foot_rows(fit, side, np.linspace(0.02, heel, 5), 0.008, over, kh)
+        cup = _foot_rows(fit, side, np.linspace(0.02, heel, 5), 0.005, over, kh)
         cup = _shut(cup, [heel + 0.007, heel + 0.011], [0.65, 0.2])
         solid(ft, cup, thick, slot, closed=False, inward=lambda gg: _toward_axis(gg))
         # the sole, heel to toe
-        sole = _foot_rows(fit, side, np.linspace(heel, toe, 12), 0.004, under)
+        sole = _foot_rows(fit, side, np.linspace(heel, toe, 12), 0.003, under)
         solid(ft, sole, 0.006, S_DARK, closed=False, inward=lambda gg: _toward_axis(gg))
         toe_y = np.linspace(toe + 0.06, toe, 5)
         if plate:
             n = 4
             ys = np.linspace(0.025, toe + 0.05, n + 1)
             for k in range(n):   # the lames, from the ankle down the foot, each over the next
-                rows = _foot_rows(fit, side, np.linspace(ys[k] + 0.008, ys[k + 1], 3), 0.008 + 0.0025 * (n - k),
+                rows = _foot_rows(fit, side, np.linspace(ys[k] + 0.008, ys[k + 1], 3), 0.005 + 0.0015 * (n - k),
                                   over, kh)
                 solid(ft, rows, thick, S_PLATE, closed=False, inward=lambda gg: _toward_axis(gg))
                 tube(ft, _out(rows, len(rows) - 1, 0.001, axis=1)[0], max(s.get('edge', 0.0), 0.0025) * 0.8, S_TRIM,
@@ -851,7 +907,7 @@ def boots(parts, fit, mat):
                 if s.get('rivets'):
                     for q in rows[1][[2, len(over) - 3]]:
                         dome(ft, q, 0.004, q - np.array([q[0] - 0.01 * x, q[1], q[2] - 0.02]), S_TRIM)
-        cap = _foot_rows(fit, side, toe_y, 0.008, over, kh)
+        cap = _foot_rows(fit, side, toe_y, 0.005, over, kh)
         make = s.get('toe', 'round')
         if make == 'point' and plate:
             cap = _shut(cap, toe - np.array([0.012, 0.026, 0.042]), [0.75, 0.42, 0.06], drop=0.01)
@@ -870,7 +926,7 @@ def boots(parts, fit, mat):
                 b = cap[len(toe_y) - 1, k]
                 spike(ft, b, b + np.array([0.0, -0.045, -0.012]), 0.008, S_TRIM, n=5, curve=(0, 0, -0.01))
         if not plate:   # the seam down the instep
-            seam = _foot_rows(fit, side, np.linspace(0.02, toe + 0.01, 8), 0.009, [math.pi / 2])[:, 0]
+            seam = _foot_rows(fit, side, np.linspace(0.02, toe + 0.01, 8), 0.006, [math.pi / 2])[:, 0]
             tube(ft, seam, 0.0016, S_STRAP, n=4)
         _hang_all(parts, mat, [(f'armour_boots.shaft_{side}', sh, f'shin_{side}'),
                                (f'armour_boots.foot_{side}', ft, f'foot_{side}')])
@@ -907,9 +963,9 @@ def helm(parts, fit, mat):
     c, r = fit.O.at(['skull'], 1.66)
     full = angles(len(r))
     hc = np.array([c[0], c[1], 1.655])
-    rx = float(np.interp(0.0, full, r, period=TAU)) + 0.018
-    ry = float(np.interp(-math.pi / 2, full, r, period=TAU) + np.interp(math.pi / 2, full, r, period=TAU)) / 2 + 0.02
-    rz = 0.17
+    rx = float(np.interp(0.0, full, r, period=TAU)) + 0.01
+    ry = float(np.interp(-math.pi / 2, full, r, period=TAU) + np.interp(math.pi / 2, full, r, period=TAU)) / 2 + 0.012
+    rz = float(fit.body.rest[fit.piece == 'skull'][:, 2].max()) - hc[2] + 0.012
     thick = s.get('thick', 0.007)
     if make == 'coif':
         cap_band(m, hc + np.array([0, 0.005, 0]), np.array([rx + 0.004, ry + 0.004, rz + 0.01]), (-0.75, 1.57),
@@ -919,11 +975,17 @@ def helm(parts, fit, mat):
         _hang_all(parts, mat, [('armour_helm', m, 'head')])
         return
     closed = make in ('dwarven', 'ebony', 'orcish', 'daedric', 'faceted')
-    tall = {'elven': 1.25, 'winged_tall': 1.15, 'faceted': 1.18, 'sallet': 1.05, 'ebony': 1.08,
-            'daedric': 1.05}.get(make, 1.0)
+    tall = {'elven': 1.15, 'winged_tall': 1.08, 'faceted': 1.1, 'sallet': 1.04, 'ebony': 1.04,
+            'daedric': 1.04}.get(make, 1.0)
     cols = {'dwarven': 8, 'faceted': 10, 'orcish': 14, 'daedric': 16}.get(make, 32)
     low = -0.62 if closed else (-0.05 if make == 'cap' else -0.22)
     skull_r = np.array([rx, ry, rz * tall])
+    # grown until the cranium's back and crown lie a few millimetres inside it: the head is no ellipsoid
+    p = fit.body.rest[fit.piece == 'skull']
+    cranium = p[(p[:, 2] > hc[2] - 0.05) & ((p[:, 1] > c[1] - 0.02) | (p[:, 2] > hc[2] + 0.06))]
+    reach = np.sqrt((((cranium - hc) / (skull_r - 0.006)) ** 2).sum(axis=1)).max()
+    skull_r = skull_r * max(1.0, reach)
+    rx, ry, rz = skull_r[0], skull_r[1], skull_r[2] / tall
     tilt = rot((1, 0, 0), -8 if make == 'elven' else 0)
     sk = cap_band(m, hc, skull_r, (low, 1.5707), (0, TAU), thick, S_PLATE if kind == 'plate' else S_LEATHER,
                   tilt=tilt, rows=10, cols=cols)
@@ -941,13 +1003,13 @@ def helm(parts, fit, mat):
     back = math.pi / 2
     # the brow: a band stepped out round the skull, its foot rolled
     brow = (0.02, 0.16) if closed else (low + 0.03, low + 0.16)
-    bg = cap_band(m, hc, skull_r * 1.03, brow, (0, TAU), thick * 0.7, S_TRIM if kind == 'plate' else S_STRAP,
+    bg = cap_band(m, hc, skull_r * 1.02, brow, (0, TAU), thick * 0.7, S_TRIM if kind == 'plate' else S_STRAP,
                   tilt=tilt, rows=1, cols=cols)
     tube(m, bg[0], 0.003, S_TRIM, n=5, closed=True)
     # the neck guard: two lames flaring out behind, each over the next
     for k in range(2):
         a0 = low - 0.02 - 0.17 * k
-        cap_band(m, hc + np.array([0, 0.004 * k, 0.0]), skull_r * (1.02 + 0.03 * (k + 1)), (a0 - 0.2, a0),
+        cap_band(m, hc + np.array([0, 0.003 * k, 0.0]), skull_r * (1.015 + 0.02 * (k + 1)), (a0 - 0.2, a0),
                  (back - 1.35, back + 1.35), thick * 0.8, S_PLATE, tilt=tilt @ rot((1, 0, 0), -6 * (k + 1)),
                  rows=2, cols=max(8, cols // 2))
     # the comb down the crown, front (-Y) over the top to the back
@@ -967,35 +1029,35 @@ def helm(parts, fit, mat):
     if closed:   # the face: a mask from the brow to the chin, a visor over it slit across, a bevor under it
         face = (-math.pi / 2 - 1.15, -math.pi / 2 + 1.15)
         fc = hc + np.array([0.0, -0.01, -0.03])
-        fr = np.array([rx + 0.012, ry + 0.012, rz * 0.98])
+        fr = np.array([rx + 0.007, ry + 0.007, rz * 0.98])
         cap_band(m, fc, fr, (-0.75, 0.05), face, thick, S_PLATE, rows=6, cols=cols // 2 + 6)
-        visor = cap_band(m, fc, fr * 1.045, (-0.3, 0.12), (face[0] + 0.15, face[1] - 0.15), thick, S_PLATE, rows=3,
+        visor = cap_band(m, fc, fr * 1.03, (-0.3, 0.12), (face[0] + 0.15, face[1] - 0.15), thick, S_PLATE, rows=3,
                          cols=cols // 2 + 6)
         _rim(m, visor, 0.0028)
         ridge = [fc + np.array([0.0, -math.cos(t) * fr[1] * 1.07, math.sin(t) * fr[2]]) for t in np.linspace(0.1, -0.7, 8)]
         tube(m, ridge, 0.004, S_TRIM, n=6)   # a ridge down the face's middle
-        bevor = cap_band(m, fc + np.array([0, -0.004, 0]), fr * 1.06, (-0.78, -0.42), (face[0] + 0.3, face[1] - 0.3),
+        bevor = cap_band(m, fc + np.array([0, -0.003, 0]), fr * 1.04, (-0.78, -0.42), (face[0] + 0.3, face[1] - 0.3),
                          thick, S_PLATE, rows=2, cols=cols // 2 + 4)
         _rim(m, bevor, 0.0025)
         for row in range(2 if make == 'dwarven' else 1):   # the visor's slit; the dwarves' a grille
             sz = 0.01 - row * 0.02
-            pts = [hc + np.array([math.cos(t) * (rx + 0.024), math.sin(t) * (ry + 0.024), sz])
+            pts = [hc + np.array([math.cos(t) * (rx + 0.016), math.sin(t) * (ry + 0.016), sz])
                    for t in np.linspace(-math.pi / 2 - 0.75, -math.pi / 2 + 0.75, 12)]
             tube(m, pts, 0.0065 if make != 'dwarven' else 0.005, S_GLOW if make == 'daedric' else S_DARK, n=6)
         if make in ('dwarven', 'ebony', 'faceted'):   # breaths: slots down the cheek
             for x in (1, -1):
                 for k in range(4):
                     t = -math.pi / 2 + x * (0.55 + 0.11 * k)
-                    p = hc + np.array([math.cos(t) * (rx + 0.022), math.sin(t) * (ry + 0.022), -0.04])
+                    p = hc + np.array([math.cos(t) * (rx + 0.015), math.sin(t) * (ry + 0.015), -0.04])
                     box(m, p, (0.004, 0.022, 0.003), np.array([math.cos(t), math.sin(t), 0.0]), (0, 0, 1), S_DARK)
         if make == 'daedric':   # a snarl of teeth along the mask's foot
             for t in np.linspace(-math.pi / 2 - 0.6, -math.pi / 2 + 0.6, 7):
-                b = hc + np.array([math.cos(t) * (rx + 0.016), math.sin(t) * (ry + 0.016), -0.085])
+                b = hc + np.array([math.cos(t) * (rx + 0.011), math.sin(t) * (ry + 0.011), -0.085])
                 spike(m, b, b + np.array([0, -0.02, -0.03]), 0.007, S_TRIM)
     else:   # cheek plates, riveted, and a nasal
         for x in (1, -1):
             a0 = -math.pi / 2 + 0.55 * x
-            cg = cap_band(m, hc, skull_r + 0.006, (-0.85, -0.1), (min(a0, a0 + 0.95 * x), max(a0, a0 + 0.95 * x)),
+            cg = cap_band(m, hc, skull_r + 0.004, (-0.85, -0.1), (min(a0, a0 + 0.95 * x), max(a0, a0 + 0.95 * x)),
                           thick * 0.9, S_PLATE, rows=4, cols=8)
             _rim(m, cg, 0.0025)
             for q in (cg[1, 2], cg[3, 2], cg[2, 5]):
@@ -1037,13 +1099,16 @@ def helm(parts, fit, mat):
 
 def dress(M, body, parts, material, pieces=PIECES):
     """`material`'s pieces on the shaped body (`body` its fused Skinned), hung into `parts`, over the set's under-suit.
-    Gives the set's materials, for the hands' covers (`gauntlet_hands`), and the under-suit, a Skinned to pose."""
+    Gives the set's materials, for the hands' covers (`gauntlet_hands`), and its skinned layers to pose: the
+    under-suit, and the mail skirt where the culture wears one."""
     style = STYLE[material]
     mat = palette(material, M)
     fit = Fit(body, style)
-    under = undersuit(fit, mat)
+    skins = [undersuit(fit, mat)]
+    if style.get('mailskirt') and 'cuirass' in pieces:
+        skins.append(mailskirt(fit, mat))
     for piece, build in (('cuirass', cuirass), ('pauldrons', pauldrons), ('gauntlets', gauntlets),
                          ('greaves', greaves), ('boots', boots), ('helm', helm)):
         if piece in pieces:
             build(parts, fit, mat)
-    return mat, under
+    return mat, skins
