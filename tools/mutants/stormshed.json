@@ -270,6 +270,16 @@
     "note": "a character's harvests today read off every player's"
   },
   {
+    "name": "HARVEST-TODAY-index-unforced",
+    "file": "server-account/src/professions.js",
+    "old": "FROM node_harvests INDEXED BY idx_node_harvests_char_day WHERE player = ?1 AND char_id = ?2 AND day = ?3 GROUP BY profession",
+    "new": "FROM node_harvests WHERE player = ?1 AND char_id = ?2 AND day = ?3 GROUP BY profession",
+    "tests": [
+      "test/net/stormshed.test.js"
+    ],
+    "note": "the day's count seeks the player and character alone and reads every carried day"
+  },
+  {
     "name": "TOKEN-STRETCH-never-stretched",
     "file": "src/net/accountClient.js",
     "old": " || (stretching(secret) && t - held.sent < TOKEN_STRETCH_MS))",

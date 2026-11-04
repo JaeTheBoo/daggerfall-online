@@ -408,3 +408,11 @@ test('STORM-SHED C: a character\'s harvests today are read off its own rows - th
   const plan = d1()._raw.prepare(`EXPLAIN QUERY PLAN ${sql}`).all('p', 'c', 1).map((r) => r.detail).join(' | ');
   assert.match(plan, /USING COVERING INDEX idx_node_harvests_char_day \(player=\? AND char_id=\? AND day=\?\)/);
 });
+
+test('a character\'s count of today\'s harvests seeks the day on idx_node_harvests_char_day - never idx_node_harvests_today, which seeks the player and character alone and reads every carried day to count one (1,723 rows a read live) (mutant: the INDEXED BY dropped)', () => {
+  const sql = /'(SELECT profession, COUNT\(\*\) AS n FROM node_harvests[^']*GROUP BY profession)'/.exec(src('server-account/src/professions.js'))?.[1];
+  assert.ok(sql, 'the today count, as professions.js asks it');
+  const plan = d1()._raw.prepare(`EXPLAIN QUERY PLAN ${sql}`).all('p', 'c', 1).map((r) => r.detail).join(' | ');
+  assert.match(plan, /SEARCH node_harvests USING INDEX idx_node_harvests_char_day \(player=\? AND char_id=\? AND day=\?\)/);
+  assert.doesNotMatch(plan, /idx_node_harvests_today/);
+});

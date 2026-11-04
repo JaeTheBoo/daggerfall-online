@@ -108,6 +108,11 @@ so a read never answers from a world the clock has not caught up with. Act recei
 (`server-account/src/professions.js`), and the day's Motherlodes pick, which one read a window claims
 (`server-account/src/motherlodes.js`).
 
+**Planned on the right index.** D1 keeps no planner statistics, so a hot read whose best index is not the planner's
+first choice names it with `INDEXED BY`, and a test holds its plan. A character's count of today's harvests seeks
+`idx_node_harvests_char_day` by player, character and day (`server-account/src/professions.js` `todayStatement`).
+Left alone, the planner orders by profession and reads every carried day.
+
 **The held map's ground in tiles** (`server-account/src/witnessTiles.js`). The day's Motherlodes pick already scans
 every pixel confirmed before the day began, and its batch lays them as 64-pixel tiles keyed by the world pixel,
 dropping earlier days' (`server-account/migrations/0207_witness_tiles.sql`). A day picked before its tiles is laid by

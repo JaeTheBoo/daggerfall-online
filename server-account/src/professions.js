@@ -270,8 +270,11 @@ export function craftCapSql(p, c, profession) {
 async function todayOf(db, player, character, day) {
   return todayFrom((await todayStatement(db, player, character, day).all()).results ?? []);
 }
+// Left to itself the planner takes idx_node_harvests_today, which orders by profession for the GROUP BY but seeks on the
+// player and character alone: every carried row of the last CARRIED_ROW_DAYS is read to count one day. The char-day
+// index seeks the day too, and a temp sort of one day's rows costs far less.
 const todayStatement = (db, player, character, day) =>
-  db.prepare('SELECT profession, COUNT(*) AS n FROM node_harvests WHERE player = ?1 AND char_id = ?2 AND day = ?3 GROUP BY profession').bind(player, character, day);
+  db.prepare('SELECT profession, COUNT(*) AS n FROM node_harvests INDEXED BY idx_node_harvests_char_day WHERE player = ?1 AND char_id = ?2 AND day = ?3 GROUP BY profession').bind(player, character, day);
 const todayFrom = (/** @type {any[]} */ results) => Object.fromEntries(results.map((r) => [r.profession, Number(r.n)]));
 const writsStatement = (db, player, day) => db.prepare('SELECT COUNT(*) AS n FROM writs WHERE filled_by = ?1 AND day = ?2').bind(player, day);
 const writsToday = async (db, player, day) => Number((await writsStatement(db, player, day).first())?.n ?? 0);
