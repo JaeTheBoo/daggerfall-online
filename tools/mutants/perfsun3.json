@@ -157,8 +157,8 @@
   {
     "name": "SUN-REACH-the-reach-shipped-off",
     "file": "src/render/shadowPass.js",
-    "old": "calmForce: null, sunReach: true, facePrepass",
-    "new": "calmForce: null, sunReach: false, facePrepass",
+    "old": "calmForce: null, sunReach: true, moverHold",
+    "new": "calmForce: null, sunReach: false, moverHold",
     "tests": [
       "test/render/perfsun3.test.js"
     ]
