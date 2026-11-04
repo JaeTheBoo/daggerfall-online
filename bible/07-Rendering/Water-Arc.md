@@ -59,9 +59,10 @@ town's ponds and moats by the RMB's ground tiles. The terrain pass draws it opaq
   triangles, kinked on their diagonal. The bank's rise - how far the drawn ground stands over the plane, smoothed by
   `RISE_SIGMA` (0.35 tile) - fades the water out over `RISE_FADE` (0.025 to 0.065), short of `WATER_LIFT`, so it ends
   on that curve a fraction of a tile inside the triangles' line. Finer drawn ground would part from the walked one
-  (`heightAt`). The water also fades in over `SHORE_MEET` (0.06) of depth behind it. Foam over the shallow band (`FOAM_DEPTH` 0.22), its edge riding the swell up the bank (`FOAM_RUNUP`),
-  cut into lace by drifting noise; steep crests whiten in a strong wind. Come Sail Away's sprite breakers stand down
-  under the enhanced water.
+  (`heightAt`). The water also fades in over `SHORE_MEET` (0.06) of depth behind it.
+- **Foam and breakers.** Foam lies over the shallow band (`FOAM_DEPTH` 0.22), its edge riding the swell up the bank
+  (`FOAM_RUNUP`), cut into lace by drifting noise; steep crests whiten in a strong wind. Come Sail Away's sprite breakers
+  stand down under the enhanced water.
 - **The ripples** (`src/world/water/waterRipples.js`). A damped wave equation (`RIPPLE_DAMPING` 0.975) on a 96-cell grid
   48 units round the camera at 30 Hz, stirred by the player and every boat afloat. Uploaded only when it moved.
 - **The open sea.** A coastal pixel's sea is its near sheet's, to the coast. Over Deep Waters' clip the sheet swells

@@ -17,14 +17,14 @@
 //
 // DRAWN ONLY. `carveBed` lowers a COPY of the uploaded positions and re-lights the slopes it made; the game's ground -
 // world.js heightAt over the pixel's samples, the fixed town's flat quad - never moves: the feet swim, the foes stand
-// and the flats are seated where DFU has them. WATER-LEVEL: the sheet stands at its body's level (waterLevel.js), the
+// and the flats are seated where DFU has them. The sheet stands at its body's level (waterLevel.js), the
 // depth under each vertex beside it, so the water knows how much water lies under it at every pixel it draws.
 // ═══════════════════════════════════════════════════════════════════
 import { WATER_DRAW_MASK_TABLE } from './waterCorners.js';
 import { convertTile } from '../terrain/terrainSurface.js';
 import { tileDataAt, marchTile, sampleHeight, WATER } from '../terrain/terrainTiles.js'; // AUDIT WATER-NEXT F2: a neighbour's tiles, by its own law
 import { PUDDLE_RECORDS } from '../puddleMask.js'; // BANK-FLUSH: a puddle's water ends where its art does
-import { waterVotes, waterLevels, waterSheet } from './waterLevel.js'; // WATER-LEVEL: the water is a level, its sheet stands at it
+import { waterVotes, waterLevels, waterSheet } from './waterLevel.js'; // the water is a level, its sheet stands at it
 
 /** The bed's depth at the heart of wide water, world units (a tile is 6.4; a man stands about 1.8). */
 export const BED_DEPTH = 4.0;
@@ -171,7 +171,7 @@ export const BED_HALO_TILES = Math.ceil(BED_RAMP / TILE_UNITS) + 1;
  * @param {(x: number, z: number) => number} ghost the sample at a coordinate of this pixel's frame, past its edge too
  * @param {number} px @param {number} py the pixel
  * @param {Uint8Array|number[]} [table]
- * @param {?((x: number, y: number) => boolean)} [painted] WATER-LEVEL: a world point the kernel paints as water past the Bay
+ * @param {?((x: number, y: number) => boolean)} [painted] a world point the kernel paints as water past the Bay
  * @returns {{tp: number, dim: number, bits: Uint8Array}} each tile's water corners in a band `tp` deep round the
  *   128-tile map (`dim` a row; the map's own tiles left 0 - they are the TileMap's)
  */
@@ -353,7 +353,7 @@ export function carveBed(positions, normals, depths, gx, gz) {
 }
 
 /**
- * One grid's bed, whole (WATER-LEVEL): the levels (world/water/waterLevel.js), the ground carved to at least the bed's
+ * One grid's bed, whole: the levels (world/water/waterLevel.js), the ground carved to at least the bed's
  * profile under them and never raised (min(ground, level - carve) - Daggerfall's flat water carved as BANK-FLUSH carves
  * it, a law's deeper floor left alone), and the water's sheet at its level. `depths` is what the GROUND moved (the snow
  * and the hosts' heights read the drawn ground by it). null where no tile is water.

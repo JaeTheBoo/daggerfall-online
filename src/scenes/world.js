@@ -72,7 +72,7 @@ import { modSetting, modSettingsOf, modSettingsGeneration, MOD_SETTINGS, latchMo
 import { hasPortFor, hasPort, setSeatHarbours, PORT_LOCATION_IDS } from '../systems/travel/travelPorts.js';   // AUDIT-RR2 G22: Travel Options' port list for RR's ship gate; SEAT2b part two: a members' Harbour among them (hasPortFor)
 import { WoodsFile, MAP_WIDTH, MAP_HEIGHT } from '../formats/woodsFile.js';
 import { buildTerrainIndices, isOutdoorWaterTile, TERRAIN_TILE_DIM, surfaceHeightAt, surfaceNormalAt, terrainSampleHeightAt, walkGroundAt } from '../world/terrain/terrainSurface.js';   // GRASS-LIT2: the ground's normal under a blade; SNOWFALL1: and a pixel's that keeps none; FLORA-GROUND: the ground's one law
-import { waterUniforms, waterSwitchOn, WATER_LIFT } from '../render/waterSurface.js';   // The enhanced water surface; WATER-LEVEL: its sheet stands at its level (world/water/waterLevel.js), carved with the bed
+import { waterUniforms, waterSwitchOn, WATER_LIFT } from '../render/waterSurface.js';   // The enhanced water surface; its sheet stands at its level (world/water/waterLevel.js), carved with the bed
 import { createRipples, createRippleStir, RIPPLE_SPAN, RIPPLE_CELLS, BOAT_STIR, BOAT_WAKE_SPEED } from '../world/water/waterRipples.js';   // WATER-NEXT 4: the rings and wakes
 import { waterCorners, WATER_DRAW_MASK_TABLE } from '../world/water/waterCorners.js';   // GRASS-WET1: the one table that says which of a tile's corners stand in water - the DRAW's, because a blade in a puddle is a picture, not a physics
 import { windowEmissionRGB } from '../render/windowEmission.js';
@@ -330,7 +330,7 @@ import { createQuayPool } from './quayPool.js';   // QUAYS: a harbour's quays, s
 import { createMonuments } from './lefayMonumentHost.js';   // LEFAY1: the monuments - Julian LeFay's in Gothway Garden, Patrick Stewart's by the White-Gold Tower - and the flowers laid at them
 import { createMerchantYards } from './merchantYardsHost.js';   // MERCHANT-YARDS: every city's and town's Stable and Wagon Yard, and their trade
 import { createSettlementHost, fullResGround } from './settlementHost.js';   // the settlements past the Bay, stood off their pixels' layouts
-import { isGrownBuilding } from '../world/settlement/townGrowth.js';   // a grown town's house: the room's roads lay it
+import { grownHomeWaits } from '../world/settlement/townGrowth.js';   // a grown town's house: the room's roads lay it
 import { createWitchesHost } from './witchesHost.js';   // WITCH1: the Witches' Festival in the streets - the Hearth Offerings, the Wyrd Sister's window, the festival's doors
 import { createPortHost, PORT_TEXT, stairRefusal, stairFeetY } from './portHost.js';   // SHIPYARDS: every port town's shipyard and lighthouse, their people, their press and the lamp - and the stair's refusals
 import { createShipyardHost } from './shipyardHost.js';   // SHIPYARDS: the shipmaster's window's host half
@@ -4958,7 +4958,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
    *  the build, so every such tile was a pit four units deep, of grass or sand, with no water over it (Iliac Puddle No
    *  More is on by default: a river's mouth on a coast). When the cap's TileMap moves the bed, the ground is carved again
    *  from the grid as it stood (`_bed.grid` and `_bed.normals`); the clip and the water's sheet are re-made after it by
-   *  the caller. WATER-LEVEL: the sheet is levelled again whenever the TileMap moves (the cap's clip is its edge); the
+   *  the caller. The sheet is levelled again whenever the TileMap moves (the cap's clip is its edge); the
    *  ground is uploaded again only where the carve moved. */
   function dwRecarve(p) {
     if (!waterOn || !p._bed || !p.terrain) return;   // no tile was water: a cap only takes water away
@@ -4976,7 +4976,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     seatFlora(p, renderer);   // FLORA-GROUND, THE RINGS: its plants on the ground as carved now (scenes/floraSeat.js)
   }
   /** A pixel's bed as the host keeps it - the grid AS IT STOOD (its normals too, for a re-carve), the
-   *  depths and the water's sheet (WATER-LEVEL); the carved ground is uploaded and let go. null where no tile is water. */
+   *  depths and the water's sheet; the carved ground is uploaded and let go. null where no tile is water. */
   function hostBed(grid, bed) { return bed ? { grid: grid.positions, normals: grid.normals, depths: bed.depths, sheet: bed.sheet, halo: bed.halo ?? null } : null; }
   // DW-F: WATER1 - the port's own water, drawn over the tiles whose art is water - reads the TileMap the cap
   // leaves: a texel the mod clips (the carved sea) or repaints from the ground beside it (raised water) takes
@@ -27744,7 +27744,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     homeLayoutsHeard: () => !homeLayoutsOnline || (_homeLayoutsApplied && !worldDataPacksMissing().length),
     // AUDIT WD3 B1: online, a town mod of the room's whose pack did not load here - this client's towns are not the room's;
     // nor is a grown town's house where this client's roads are not the room's (Basic Roads failed: its outskirts are others)
-    homeTownsMissing: (building) => homeLayoutsOnline && (worldDataPacksMissing().length > 0 || (isGrownBuilding(building) && terrainGen.roads()?.source !== 'basic-roads')),
+    homeTownsMissing: (building) => homeLayoutsOnline && (worldDataPacksMissing().length > 0 || grownHomeWaits(building, terrainGen.roads()?.source)),
     hearHomeLayouts,
     holdRealmDeed: onlineHomes ? (d) => holdGrantedDeed(d) : null,   // FIELD BUGS 2026-10-04d KNIGHT-HOUSE: an order's house, held by the service
     marks: marksBook,   // MARKS1: the Bank of the Empire's Marks, online

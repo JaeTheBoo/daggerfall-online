@@ -95,7 +95,7 @@ import { layWaysIn } from '../road/waysIn.js';   // a road on into its town's st
  *   `span`): the pixel whose average every one of its pixels is flattened to - its centre's - so they meet level. AUDIT TESA II
  *   `sea` a shore capital's, flattened to the sea's floor - its harbour's water the sea's; RUMARE-WATER: its land a freeboard
  *   over it (world/terrain/capitalSea.js CAPITAL_SEA_FLAT), its water let down to it (capitalSeaGround) - the Imperial City's
- *   too, where its canal stands; `seaEdges` its sides shared with its sea slice; `relief` (SOLITUDE-RELIEF) capitalRelief.js's key; `own` (WG2-TOWNS) no blend, the plane `avg`.
+ *   too, where its canal stands; `seaEdges` its sides shared with its sea slice; `relief` (SOLITUDE-RELIEF) capitalRelief.js's key; `own` (a World 2.0 town) no blend, the plane `avg`.
  * @param {?{blend?: boolean, archive?: number, hidden?: boolean}} [job.lands] - TESA-LANDS: the lands' row (null off) - a zone's flats past the Bay, `blend` the Blended climates row, `archive` the climate's nature archive, `hidden` a place the woods close round
  * @returns {{samples: Float32Array, tilemap: Uint8Array,
  *   positions: Float32Array, normals: Float32Array,
@@ -346,9 +346,7 @@ export function generatePixelTerrain({ woods, px, py, stride = 1, tilemap, locat
 }
 
 /**
- * "fps issues in the exterior but
- * fine in the interior", "me too my friend.. don't know why. I got a
- * RX6600"): A PIXEL'S GRID AT A STRIDE, from its samples as the pixel
+ * A PIXEL'S GRID AT A STRIDE, from its samples as the pixel
  * keeps them (post-blend, post-smoothing) and the ghost rows off the woods
  * for its edge normals (EV4). The build above, the world host's ring-class
  * swap (STREAM1's restride) and the terrain worker's `grid` job all run
@@ -373,9 +371,9 @@ export function restrideGrid({ woods, px, py, stride = 1, samples, landform = fa
   return { positions: grid.positions, normals: grid.normals, bed: bed ? gridBed(grid, bed, stride, halo, { px, py }) : null };
 }
 
-/** A grid's bed as the kernel answers it - the depths, the water's sheet at its level (WATER-LEVEL:
- *  `at` the pixel, whose bodies' own laws give it) and the carved ground, the grid untouched, and the seam's halo it was
- *  carved with (F2: kept by the host for a re-carve); null where no tile is water (world/water/waterBed.js waterBedOf).
+/** A grid's bed as the kernel answers it - the depths, the water's sheet at its level (`at` the pixel, whose bodies'
+ *  own laws give it) and the carved ground, the grid untouched, and the seam's halo it was carved with (kept by the
+ *  host for a re-carve); null where no tile is water (world/water/waterBed.js waterBedOf).
  *  The host's re-carve (Deep Waters' TileMap) takes the same shape. */
 export function gridBed(grid, bytes, stride = 1, halo = null, at = null) {
   const carved = waterBedOf(grid, bytes, { stride, halo, levelAt: at ? streamLevelAt(at.px, at.py, stride) : null, shoreAt: at && stride === 1 ? streamShoreAt(at.px, at.py) : null });   // A law's water drawn to its own edge

@@ -94,7 +94,7 @@
   {
     "name": "RMBC7-file-unfiltered",
     "file": "tools/settlementRevise.mjs",
-    "old": "  else for (const [k, v] of Object.entries(json ?? {})) if (Array.isArray(v)) out.set(Number(k) >>> 0, v.filter((x) => Number.isSafeInteger(x)));",
+    "old": "  else\n    for (const [k, v] of Object.entries(json ?? {}))\n      if (Array.isArray(v))\n        out.set(\n          Number(k) >>> 0,\n          v.filter((x) => Number.isSafeInteger(x)),\n        );",
     "new": "  else for (const [k, v] of Object.entries(json ?? {})) if (Array.isArray(v)) out.set(Number(k) >>> 0, v);",
     "tests": [
       "test/world/settlement/rmbc7_publish.test.js"

@@ -7,7 +7,7 @@
 // ground (`uWaterBed`, the hosts' switch - never the classic skin, which draws the tile as DFU does), each water texel
 // of the ground - the draw's corner table's own coverage (world/water/waterCorners.js WATER_DRAW_MASK_TABLE), feathered as the
 // water's shore is - takes the climate's DIRT (the tileset's record 1, the same texel turned the same way), darkened
-// and cooled to silt - a puddle record's painted water by its art's own mask (WATER-LEVEL: no water tile art is drawn).
+// and cooled to silt - a puddle record's painted water by its art's own mask (no water tile art is drawn).
 // Both terrain programs take this text: renderer.js TERRAIN_FS and the lane's EL_TERRAIN_FS (enhancedLighting.js).
 // ═══════════════════════════════════════════════════════════════════
 import { PUDDLE_RECORDS } from '../world/puddleMask.js';

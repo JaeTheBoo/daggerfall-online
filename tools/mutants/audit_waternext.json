@@ -29,7 +29,7 @@
   {
     "name": "AUDIT-WATER-NEXT-P1-worker-copies-the-bed",
     "file": "src/world/terrain/terrainGenWorker.js",
-    "old": "    transfer.push(...bedBuffers(out.bed));   // The bed, carved here; WATER-LEVEL: and its sheet",
+    "old": "    transfer.push(...bedBuffers(out.bed));   // The bed, carved here, and its sheet",
     "new": "",
     "note": "WATER-LEVEL (PIN MOVED): re-aimed by content - the bed and its sheet one list of buffers (terrainGen.js bedBuffers).",
     "tests": [

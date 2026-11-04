@@ -115,5 +115,14 @@
     "tests": [
       "test/world/road/waysin.test.js"
     ]
+  },
+  {
+    "name": "WAYS-IN-roads-out-unled",
+    "file": "src/world/terrain/terrainGen.js",
+    "old": "{ paths, led, tilemap, camps, wet }",
+    "new": "{ paths, tilemap, camps, wet }",
+    "tests": [
+      "test/world/road/waysin.test.js"
+    ]
   }
 ]

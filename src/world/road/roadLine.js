@@ -1,6 +1,6 @@
 // @ts-check
-// A ROAD DRAWN BY ITS OWN LINE, NOT ITS TILES. Every road, track, ring, gate road and worn way is laid in whole 6.4 m
-// tiles, so its picture was a staircase: a curve stepped, a gate road a run of squares. Here the shapes its painted tiles
+// A ROAD DRAWN BY ITS OWN LINE, NOT ITS TILES. Every road, track, gate road and worn way is laid in whole 6.4 m tiles,
+// whose picture would be a staircase: a curve stepped, a gate road a run of squares. So the shapes its painted tiles
 // draw are rasterised half a tile at a time, their signed distance taken and smoothed, and kept every half tile. The
 // pixel's tilemap texture carries it beside the tile's byte, with the ground the road was laid on, and the terrain
 // programs draw the road where that distance says (render/roadEdgeGlsl.js). The tile bytes never move: the Bay's stay
@@ -21,7 +21,7 @@ const kindsOf = (byte) => groundKindsOf(STONE_TRACK.has(byte >> 2) ? (/** @type 
 
 /** What a painted tile draws: 'paved' (the paving), 'flank' (a diagonal's edge, half paving), 'dirt' (a track or a worn
  *  way: its dirt corners'), or null - water, the land's own, a tile no road painted. @param {number} byte converted
- *  @param {boolean} path the painters' mask (GRASS-PATH1) */
+ *  @param {boolean} path the painters' mask */
 export function paintedKind(byte, path) {
   const record = byte >> 2;
   if (record === LINE_PAVING) return 'paved';
@@ -244,7 +244,7 @@ export const groundByteOf = (pixel, tile) => (pixel.roadLine?.[tile * 3] ? pixel
 
 /** Whether a blade of grass at a pixel-local point (tiles) stands on a road: where the pixel has lines, the line's share
  *  past ROAD_LINE.grass - so the grass meets the road's own edge - and any painted tile the line does not draw (a river's,
- *  a stream's); else the painters' mask (GRASS-PATH1). @param {{ roadLine?: Uint32Array|null, paths?: Uint8Array|null }}
+ *  a stream's); else the painters' mask. @param {{ roadLine?: Uint32Array|null, paths?: Uint8Array|null }}
  *  pixel @param {number} tile @param {number} x @param {number} y */
 export function grassOnRoad(pixel, tile, x, y) {
   const line = pixel.roadLine;

@@ -491,9 +491,9 @@ void main() {
     // undefined in GLSL ES 3.00
     vec2 wgx = dFdx(unwrapped), wgy = dFdy(unwrapped);
     ivec2 cell = clamp(ivec2(floor(unwrapped)), ivec2(0), ivec2(uTileDim - 1));
-    uint data = texelFetch(uTilemap, cell, 0).r;   // WATER-LEVEL: the record, for a puddle's art and the ground's line - never the water's extent
+    uint data = texelFetch(uTilemap, cell, 0).r;   // the record, for a puddle's art and the ground's line - never the water's extent
     vec2 f = fract(unwrapped);
-    // WATER-LEVEL: where the plane runs on over ground no higher than it, the cut field ends it (world/water/waterLevel.js),
+    // where the plane runs on over ground no higher than it, the cut field ends it (world/water/waterLevel.js),
     // on the ground's wandering line where the ground blends (COAST-LOOK); elsewhere the ground rises through it.
     // The field smoothed, read bilinear - the shore a curve, never a tile's edge
     vec4 sh = uShoreOn == 1 ? shoreAt() : vec4(0.0);
@@ -577,7 +577,7 @@ void main() {
   float open = uOpen == 1 ? 1.0 : (uShoreOn == 1 ? shoreAt().b : vSea.x);
   float offshore = uOpen == 0 && uShoreOn == 1 && uGroundEdge > 0.0 ? smoothstep(${(COAST_CUT.share - OFFSHORE_RAMP).toFixed(3)}, ${COAST_CUT.share.toFixed(3)}, open + ${COAST_CUT_WANDER.toFixed(6)} * geWander(vLocalXZ / uTileSize)) : open;
   float bedPath = uOpen == 1 ? 0.0 : (mix(vDepth.y, ${OPEN_PATH.toFixed(1)}, uSceneOn == 1 ? 0.0 : offshore) + 0.02) / slant;   // what the bed under the sheet says
-  float meet = vDepth.x;   // WATER-LEVEL: how far over the ground the plane stands here - 0 where the ground rises through it
+  float meet = vDepth.x;   // how far over the ground the plane stands here - 0 where the ground rises through it
   float path = uOpen == 1 ? ${OPEN_PATH.toFixed(1)} : bedPath;
   vec2 uv0 = gl_FragCoord.xy / uSceneSize;
   // AUDIT WATER-NEXT G1/G3: THE COMPOSITION, PREMULTIPLIED. own is the water's own light at its share of the pixel;
@@ -610,7 +610,7 @@ void main() {
   // WATER-NEXT 3: THE FOAM - the shore's band (the water's vertical depth here, the swell's crest pushing it up the
   // bank) and, on open water in a strong wind, the steep crests
   float vdepth = uSceneOn == 1 ? path * slant : mix(vDepth.y, ${OPEN_PATH.toFixed(1)}, offshore);
-  if (uOpen == 0) edge *= smoothstep(0.0, ${SHORE_MEET.toFixed(3)}, meet);   // WATER-LEVEL: the shore where the ground meets the plane, soft
+  if (uOpen == 0) edge *= smoothstep(0.0, ${SHORE_MEET.toFixed(3)}, meet);   // the shore where the ground meets the plane, soft
   // the open sea's sheets are 6.4-unit cells, their edge a staircase over the beach: where a sheet covers no water
   // (the scene's ground at or above it) it is gone, so the shore is where the sea's plane meets the sand
   if (uOpen == 1 && uSceneOn == 1) edge *= smoothstep(0.0, 0.12, vdepth);

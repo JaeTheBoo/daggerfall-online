@@ -538,8 +538,8 @@
   },
   {
     "name": "RMBC6-roads-gate",
-    "file": "src/scenes/world.js",
-    "old": "(isGrownBuilding(building) && terrainGen.roads()?.source !== 'basic-roads')",
+    "file": "src/world/settlement/townGrowth.js",
+    "old": "isGrownBuilding(building) && roadsSource !== 'basic-roads'",
     "new": "false",
     "tests": [
       "test/world/settlement/rmbc6_growth.test.js"
@@ -841,6 +841,15 @@
     "new": "",
     "tests": [
       "test/world/settlement/rmbc6_organic.test.js"
+    ]
+  },
+  {
+    "name": "RMBC6-guild-gate-unhanded",
+    "file": "src/scenes/worldModes.js",
+    "old": "if (host.homeTownsMissing?.(decision.house)) return",
+    "new": "if (host.homeTownsMissing?.()) return",
+    "tests": [
+      "test/world/settlement/rmbc6_growth.test.js"
     ]
   }
 ]

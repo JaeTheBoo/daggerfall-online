@@ -74,6 +74,6 @@ test('BANK-FLUSH: a grid\'s bed - the ground lowered by the carve, the sheet\'s 
   for (let i = 0; i < f.carve.length; i++) assert.ok(Math.abs(bed.ground.positions[i * 3 + 1] - (10 - f.carve[i])) < 1e-5);
   assert.equal(bed.ground.positions[(3 * 17 + 3) * 3 + 1], 10, 'a cell in from the bank, the ground stands');
   const w = rd('src/scenes/world.js'), recarve = w.slice(w.indexOf('  function dwRecarve(p) {'), w.indexOf('  function hostBed(grid, bed)'));
-  assert.match(recarve, /const bed = gridBed\(grid, bedBytesOf\(p\), stride, halo, p\);/, 'PIN MOVED (WATER-LEVEL): levelled by the TileMap that stands, the pixel\'s own laws');
+  assert.match(recarve, /const bed = gridBed\(grid, bedBytesOf\(p\), stride, halo, p\);/, 'levelled by the TileMap that stands, the pixel\'s own laws');
   assert.match(recarve, /const moved = !same\(bed\?\.depths \?\? null, p\._bed\.depths\);[^\n]*\n\s*p\._bed = [^\n]*\n\s*if \(!moved\) return;/, 'the sheet kept new always, the ground uploaded where the carve moved');
 });

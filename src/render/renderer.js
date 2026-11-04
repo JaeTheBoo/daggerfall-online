@@ -7613,8 +7613,8 @@ void main() { vec4 t = texture(uTex, vUV); if (t.a < 0.5) discard; outColor = ve
   }
 
   /** A second surface over a terrain surface's OWN
-   *  vertex buffers with an index set of its own (DW-C: the clip's cull
-   *  draws the ground through it - WATER-LEVEL's sheet has its own mesh).
+   *  vertex buffers with an index set of its own (the clip's cull draws
+   *  the ground through it; the water's sheet has its own mesh).
    *  Dies with the terrain it rides: destroy it before destroyMesh frees
    *  the buffers it points at. */
   createWaterSurface(terrain, indices) {

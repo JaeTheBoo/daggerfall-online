@@ -68,7 +68,7 @@ test('WATER-NEXT 2 the carve: the ground the eye sees lowered by the bed, the in
   const before = grid.positions.slice();
   const bed = waterBedOf(grid, bytes, { stride: 1 });
   assert.deepEqual(grid.positions, before, 'the build\'s grid untouched');
-  assert.equal(bed.grid, grid.positions, 'PIN MOVED (WATER-LEVEL): the grid as it stood is kept; the sheet stands at its level');
+  assert.equal(bed.grid, grid.positions, 'the grid as it stood is kept; the sheet stands at its level');
   assert.equal(bed.sheet.positions[(60 * 129 + 60) * 3 + 1], before[(60 * 129 + 60) * 3 + 1], 'flat water\'s level is its uncarved ground');
   const i = 60 * 129 + 60;
   assert.ok(Math.abs(bed.ground.positions[i * 3 + 1] - (before[i * 3 + 1] - BED_DEPTH)) < 1e-4, 'the heart lowered the whole depth');
@@ -94,7 +94,7 @@ test('WATER-NEXT 2 the town\'s grid: DFU\'s flat ground as its tiles, the terrai
   assert.equal(g.positions.length, 4 * 3 * 3);
   assert.deepEqual([...g.positions.slice(0, 6)], [0, -0.025, 0, 6.4, -0.025, 0].map(Math.fround));
   assert.deepEqual([...g.indices.slice(0, 6)], [0, 4, 5, 0, 5, 1], 'buildTerrainIndices\' own triangles');
-  // a 4-wide town in an 8-square tilemap padded with zeros (water): only the town's quads - PIN MOVED (WATER-LEVEL): the
+  // a 4-wide town in an 8-square tilemap padded with zeros (water): only the town's quads - the
   // sheet's, the water tile and the ring its level runs on into, in the 5-wide grid
   const bytes = new Uint8Array(64).fill(0);
   for (let z = 0; z < 2; z++) for (let x = 0; x < 4; x++) bytes[z * 8 + x] = DRY;

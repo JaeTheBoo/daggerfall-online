@@ -1,10 +1,9 @@
 // @ts-check
-// A TOWN GROWS. Every city, town and
-// village keeps its legacy core whole - its blocks, its buildings and their keys - and its outskirts are laid out
-// round it along its roads on the land its pixel leaves: never on the town's own ground, a camp or water (a road crosses a cell,
-// its plots beside it), never within
-// GROWTH_MARGIN of the pixel's edge, so the carve and its ease meet no neighbour. Worker-safe (world/ alone): the terrain
-// worker lays the outskirts out and carves them; the host dresses the same layout from the same input.
+// A TOWN GROWS, a departure from DFU, whose towns are RMB grids that end at their rect. Every city, town and village
+// keeps its legacy core whole - its blocks, its buildings and their keys - and its outskirts are laid out along its
+// roads (a roadless town a thin belt round it) on the land its pixel leaves: never on the town's own ground, a camp or
+// water, never within GROWTH_MARGIN of the pixel's edge, so the carve and its ease meet no neighbour. Worker-safe
+// (world/ alone): the terrain worker lays the outskirts out and carves them; the host dresses the same layout.
 import { hash32 } from '../blockHash.js';
 import { dsin, dcos } from './exactMath.js';
 import { layoutSettlement, rectEdge } from './settlementLayout.js';
@@ -100,6 +99,9 @@ export function growthBlocked({ paths = null, mask = null, tilemap = null, camps
 /** Whether a building's record is a grown town's: laid along its town's roads, so the same house on every client only
  *  where the roads are the room's - a published settlement's plan reads no road. @param {any} record */
 export const isGrownBuilding = (record) => !!record?.settlement && !isSettlementPlaceId(record.townMapId);
+/** Whether a house must wait to be bought online: a grown town's, on a client whose roads are not the room's (Basic
+ *  Roads), would be keyed on other roads than the room's plan. @param {any} building @param {?string|undefined} roadsSource */
+export const grownHomeWaits = (building, roadsSource) => isGrownBuilding(building) && roadsSource !== 'basic-roads';
 
 /**
  * Lay a town's outskirts out on its pixel's ground and carve them in place; null where none stands (no room, no fit).

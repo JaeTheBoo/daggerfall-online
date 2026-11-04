@@ -24,6 +24,7 @@ export function growthJobAt(location, px, py) {
  */
 export function growthRoadsKnown(px, py, roads = keptArenaRoadsHost()) {
   const edge = JOIN_DEPTH + 1;
+  // BAY-OWN: inside the Bay's map short of its edge band, its own network is every road a pixel can have
   if (!roads || (px >= edge && py >= edge && px < BAY_W - edge && py < BAY_H - edge)) return true;
   return roads.build() > 0 && roads.landedIn(px - 1, py - 1, px + 2, py + 2);
 }

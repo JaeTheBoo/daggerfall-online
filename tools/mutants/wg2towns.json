@@ -200,8 +200,8 @@
   {
     "name": "WG2TOWNS-wire-flatten",
     "file": "src/scenes/pixelBuild.js",
-    "old": "      flattenAt: dfLocation?.capital?.flattenAt ?? dfLocation?.settle2?.ground ?? null,   // A capital over several pixels flattened to its centre's ground; WG2-TOWNS: a World 2.0 town on its own",
-    "new": "      flattenAt: dfLocation?.capital?.flattenAt ?? null,   // A capital over several pixels flattened to its centre's ground; WG2-TOWNS: a World 2.0 town on its own",
+    "old": "      flattenAt: dfLocation?.capital?.flattenAt ?? dfLocation?.settle2?.ground ?? null,   // A capital over several pixels flattened to its centre's ground; a World 2.0 town on its own",
+    "new": "      flattenAt: dfLocation?.capital?.flattenAt ?? null,   // A capital over several pixels flattened to its centre's ground; a World 2.0 town on its own",
     "tests": [
       "test/world/settle2/wg2towns.test.js"
     ]

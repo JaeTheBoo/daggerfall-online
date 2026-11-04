@@ -1,10 +1,9 @@
 // @ts-check
-// A GROWN TOWN ALONG ITS ROADS. A town's outskirts were laid on a ring round its core, each band's street an arc round it,
-// so a town wore a broken ring of streets that ran on into the grass. Here they line the roads that leave it: from where
-// each road clears the town's own ground, houses stand along both its sides, each fronting the road over its own yard,
-// the road their street, out to a town's size. So a town grows along its roads and never round itself, and it lays no
-// street of its own to end in a field. Each plot is a pad at its own ground's height with its own gate on the road.
-// Deterministic: the settlements' exact sums, products and trigonometry alone.
+// A GROWN TOWN ALONG ITS ROADS, a departure from DFU, whose towns end at their RMB blocks. A grown town's outskirts line
+// the roads that leave it: from where each road clears the town's own ground, houses stand along both its sides, each
+// fronting the road over its own yard, the road their street, out to a town's size. So a town grows along its roads and
+// never round itself, and lays no street of its own to end in a field. Each plot is a pad at its own ground's height
+// with its own gate on the road. Deterministic: the settlements' exact sums, products and trigonometry alone.
 import { dsin, dcos, datan2, dhypot } from './exactMath.js';
 import { ringsOverlap, ringWithin } from './settlementGeometry.js';
 import { districtDraw, rectEdge, cellBarred, cm, KEEP_HALF, SETTLEMENT_GENERATOR_VERSION, CUT_STEPS_MAX, ringCentroid } from './settlementLayout.js';

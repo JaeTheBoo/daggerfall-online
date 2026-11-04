@@ -150,7 +150,7 @@ function handle(m) {
     if (out.roadLine) transfer.push(out.roadLine.buffer);   // null where nothing is painted
     if (out.beach) transfer.push(out.beach.buffer);   // AUDIT LANDFORMS II H2: a location's DFU blend, with the row on
     if (out.landProps?.length) transfer.push(out.landProps.buffer);   // TESA-LANDS: the landmarks (a Fens pixel's 5,000 reeds)
-    transfer.push(...bedBuffers(out.bed));   // The bed, carved here; WATER-LEVEL: and its sheet
+    transfer.push(...bedBuffers(out.bed));   // The bed, carved here, and its sheet
     out.nature = packNature(out.nature);   // AUDIT BANTHA1 PERF-2: by column, its buffers transferred - never a clone of 12,000 objects
     transfer.push(...natureBuffers(out.nature));
     globalThis.postMessage({ t: 'done', ...out }, transfer);
@@ -238,7 +238,7 @@ function answerGrid(m) {
     // worker's own network - the one its jobs paint
     const { positions, normals, bed } = restrideGrid({ ...m, woods, roads, sites, beyond, climates });
     const transfer = [positions.buffer, normals.buffer];
-    transfer.push(...bedBuffers(bed));   // And its bed; WATER-LEVEL: and its sheet
+    transfer.push(...bedBuffers(bed));   // And its bed and its sheet
     globalThis.postMessage({ t: 'grid', id: m.id, positions, normals, bed }, transfer);
   } catch (e) {
     globalThis.postMessage({ t: 'gridError', id: m.id, message: e?.message ?? String(e) });

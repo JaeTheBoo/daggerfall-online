@@ -38,8 +38,8 @@
   {
     "name": "OG-revise-archive-roads",
     "file": "tools/settlementRevise.mjs",
-    "old": "import { loadOnlineGround } from './lib/onlineGround.mjs';",
-    "new": "import { loadOnlineGround } from './lib/onlineGround.mjs';\nimport { buildRoadsFromArchives } from '../src/world/roadsProducer.js';",
+    "old": "import { loadOnlineGround } from './lib/onlineGround.mjs';\nimport {",
+    "new": "import { loadOnlineGround } from './lib/onlineGround.mjs';\nimport { buildRoadsFromArchives } from '../src/world/roadsProducer.js';\nimport {",
     "tests": [
       "test/tooling/onlineground.test.js"
     ]

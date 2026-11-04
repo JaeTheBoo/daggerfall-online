@@ -448,7 +448,7 @@ function waterScene(lane) {
   const arrays = [null, arrA, arrA, arrB, arrB, arrB, arrA, arrA, arrB, arrA];
   const rows = arrays.map((arr, i) => {
     const m = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, i * 819.2, 0, 0, 1]);
-    // AUDIT WATER-NEXT m9: the sheets the hosts mint (createWaterSheet) - PIN MOVED (WATER-LEVEL): every sheet its own
+    // AUDIT WATER-NEXT m9: the sheets the hosts mint (createWaterSheet): every sheet its own
     // buffers at its level (the terrain's buffers no longer ride one), a deep one on the odd rows and a shallow on the even
     const d = i % 2 ? [0, 0, 1.5, 1.5, 2, 2, 4, 4] : [0.1, 1, 0.1, 1, 0.1, 1, 0.1, 1];
     return [r.createWaterSheet({ positions: P, depths: new Float32Array(d), cut: new Float32Array([-1, -1, 1, 0]), indices: IX }), m, arr, { id: `tilemap${i}` }];

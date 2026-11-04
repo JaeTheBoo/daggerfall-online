@@ -6,7 +6,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { townGrowthJob, growthInput, growthBlocked, standTownGrowth, growthClearing, GROWTH_MARGIN, GROWTH_TYPES, isGrownBuilding } from '../../../src/world/settlement/townGrowth.js';
+import { townGrowthJob, growthInput, growthBlocked, standTownGrowth, growthClearing, GROWTH_MARGIN, GROWTH_TYPES, isGrownBuilding, grownHomeWaits } from '../../../src/world/settlement/townGrowth.js';
 import { generatePixelTerrain } from '../../../src/world/terrain/terrainGen.js';
 import { WoodsFile } from '../../../src/formats/woodsFile.js';
 import { groundWoods } from '../../../src/world/tamriel/tamrielGround.js';
@@ -327,8 +327,15 @@ test('RMBC6 online, a grown town\'s house is bought only where this client\'s ro
   assert.equal(isGrownBuilding(undefined), false);
   const read = (f) => readFileSync(new URL(`../../../src/${f}`, import.meta.url), 'utf8');
   const world = read('scenes/world.js'), modes = read('scenes/worldModes.js');
-  assert.match(world, /homeTownsMissing: \(building\) => homeLayoutsOnline && \(worldDataPacksMissing\(\)\.length > 0 \|\| \(isGrownBuilding\(building\) && terrainGen\.roads\(\)\?\.source !== 'basic-roads'\)\),/);
+  const grown = { settlement: true, townMapId: 5003, buildingKey: 0x800001 };
+  assert.equal(grownHomeWaits(grown, 'arena'), true, 'a grown house on other roads waits');
+  assert.equal(grownHomeWaits(grown, undefined), true, 'and with none landed');
+  assert.equal(grownHomeWaits(grown, 'basic-roads'), false, 'on the room\'s roads it is sold');
+  assert.equal(grownHomeWaits({ settlement: true, townMapId: settlementPlaceId(1), buildingKey: 1 }, 'arena'), false, 'a published settlement\'s never waits');
+  assert.equal(grownHomeWaits({ townMapId: 5003, buildingKey: 12 }, undefined), false, 'nor a block\'s');
+  assert.match(world, /homeTownsMissing: \(building\) => homeLayoutsOnline && \(worldDataPacksMissing\(\)\.length > 0 \|\| grownHomeWaits\(building, terrainGen\.roads\(\)\?\.source\)\),/);
   assert.equal((modes.match(/if \(host\.homeTownsMissing\?\.\(bd\)\) \{ townTalk\?\.say\?\.\(accountRefusalText\('home-towns'\)\); return; \}/g) ?? []).length, 2, 'a home and a hall bought hand their building to the gate');
+  assert.match(modes, /if \(host\.homeTownsMissing\?\.\(decision\.house\)\) return/, 'and a guild\'s house given');
 });
 
 test('RMBC6 past the Bay a town grows only once its roads have landed: by the Bay\'s edge a crossing\'s join, past it every region a road on the pixel or a corner of it may come from - the Bay\'s own wait for its network alone, and no land past the Bay waits for none (mutants: the edge band, the build begun, the box)', () => {

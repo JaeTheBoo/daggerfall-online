@@ -1,7 +1,7 @@
 // @ts-check
-// A ROAD RUNS ON INTO ITS TOWN. The painters stop a road at the first tile a place stamped, most often a block's grass a
-// few tiles short of its streets, so a road ended in a field at its edge. Here each road or track that reaches a place
-// with stamped ground (a town, a manor, a temple, a tavern) is laid on, by the cheapest way round its houses, to its own
+// A ROAD RUNS ON INTO ITS TOWN, a departure from Basic Roads, whose PaintPath stops a road at the first tile a place
+// stamped, most often a block's grass a few tiles short of its streets. Each road or track that reaches a place with
+// stamped ground (a town, a manor, a temple, a tavern) is laid on, by the cheapest way round its houses, to its own
 // nearest street or yard, so every road in meets them and a road through the pixel runs through the town by them. Run on
 // the raw tilemap (x + y * 128, before the squares run), after the painters and the gates' roads. Pure and worker-safe.
 import { gateWay, GATE_BLOCK, GATE_ROAD } from './gateRoads.js';

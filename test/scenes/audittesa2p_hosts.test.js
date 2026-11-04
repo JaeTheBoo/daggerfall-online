@@ -67,7 +67,7 @@ test('AUDIT TESA II P1 THE BUILD PAST THE BAY: online, a pixel of the open zone 
     const MASK = { zone: true }, cyrodiilMask = () => MASK, asked = arguments[1];
     const zoneHalls = { standIn: (mask, px, py) => { asked.push(['hall', px, py]); return mask === MASK && px === 2069 && py === 700 ? { name: 'Elite Hall' } : null; } };
     const capitalLocationAt = (px, py) => (px === 2069 && py === 700 ? { name: 'A capital slice' } : null);
-    const settle2LocationAt = (px, py) => (px === 2069 && py === 701 ? { name: 'A World 2.0 town' } : null);   // PIN MOVED (WG2-TOWNS): a town of World 2.0's asked before the capitals (scenes/settle2Host.js)
+    const settle2LocationAt = (px, py) => (px === 2069 && py === 701 ? { name: 'A World 2.0 town' } : null);   // a town of World 2.0's asked before the capitals (scenes/settle2Host.js)
     const arenaLocationAt = (px) => (px === 2100 ? { name: 'Bravil' } : null), countryLocationAt = () => null, lairLocationAt = () => null;
     const locationIndex = new Map([['5,5', { name: 'Daggerfall' }]]);
     const _spawnLedger = { expired: () => false }, _spawnClock = () => 0, _insideSpawn = () => false, spawnedDungeonAt = () => null;

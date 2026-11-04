@@ -232,5 +232,59 @@
     "tests": [
       "test/world/gen2/wg2_layouts.test.js"
     ]
+  },
+  {
+    "name": "TLE-camera-unaimed",
+    "file": "src/scenes/townLayoutEditor.js",
+    "old": "eye.aim = { focus: [state.spec.x, state.spec.y],",
+    "new": "eye.aim = { focus: eye.aim.focus,",
+    "tests": [
+      "test/scenes/townlayout_editor.test.js"
+    ]
+  },
+  {
+    "name": "TLE-undo-unread",
+    "file": "src/scenes/townLayoutEditor.js",
+    "old": "if (key === 'z') step(e.shiftKey ? 1 : -1);",
+    "new": "if (false) step(e.shiftKey ? 1 : -1);",
+    "tests": [
+      "test/scenes/townlayout_editor.test.js"
+    ]
+  },
+  {
+    "name": "TLE-restore-unread",
+    "file": "src/scenes/townLayoutEditor.js",
+    "old": "        live.restore(state.spec.region, state.spec.id);\n",
+    "new": "",
+    "tests": [
+      "test/scenes/townlayout_editor.test.js"
+    ]
+  },
+  {
+    "name": "TLE-live-print-as-base",
+    "file": "src/scenes/townLayoutLive.js",
+    "old": "basePrint: (region) => regionOf(region)?.print ?? null,",
+    "new": "basePrint: (region) => { const live = shipped().find((one) => bakeHeader(one).id === region); return live ? decodeBake(live).print : null; },",
+    "tests": [
+      "test/scenes/townlayout_editor.test.js"
+    ]
+  },
+  {
+    "name": "TLE-stranger-taken",
+    "file": "src/scenes/townLayoutEditor.js",
+    "old": "spec?.layout && typeof spec.id === 'string' && installed(spec.region)",
+    "new": "spec?.layout && typeof spec.id === 'string'",
+    "tests": [
+      "test/scenes/townlayout_editor.test.js"
+    ]
+  },
+  {
+    "name": "TLE-mount-beside-poi",
+    "file": "src/scenes/townLayoutMount.js",
+    "old": "if (params?.has?.('layout') && !params.has('editor')) mountTownLayout",
+    "new": "if (params?.has?.('layout')) mountTownLayout",
+    "tests": [
+      "test/scenes/townlayout_editor.test.js"
+    ]
   }
 ]

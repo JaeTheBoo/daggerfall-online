@@ -3,8 +3,8 @@
 A settlement is a plan in metres, not a grid of RMB blocks. Its ground is flat pads at their own heights joined by
 grade steps, stairs, ramps and bridges, and its buildings stand on those pads. A plan may mix sources: DFU's own
 buildings from their RMB records, buildings the generator makes, and authored ones. Every city, town and village grows
-outskirts round its legacy core, and ten settlements of the generator's own stand past the Bay, one in each province
-and a tenth in Skyrim.
+outskirts out from its legacy core, along the roads that reach it, and ten settlements of the generator's own stand past
+the Bay, one in each province and a tenth in Skyrim.
 
 The owner set the aim: settlements made procedurally, with heights, not block layouts, and free to hold new buildings.
 The owner's rules: every town grows, and it grows along its roads, not in planned rings. Both are departures from DFU,
@@ -176,7 +176,7 @@ above, on synthetic ground or, with ARENA2, on a pixel of the Bay that suits it.
 The generator reads no `Math.sin`, `cos`, `atan2` or `hypot`, which may differ in their last bit between browsers.
 `exactMath.js` builds them from `+`, `-`, `*`, `/` and `Math.sqrt`, which IEEE 754 rounds exactly, in a fixed order.
 Golden prints in `rmbc3_exact.test.js` hold three plans bit for bit; a change that moves one is a new
-`SETTLEMENT_GENERATOR_VERSION` (7).
+`SETTLEMENT_GENERATOR_VERSION` (8).
 
 ## Every town grows
 
@@ -309,7 +309,7 @@ and snow (`settlementHost.js` `drawYards`). So a yard wears the climate, the lan
 as the land round the town does. A pad on its pixel's water keeps its paving, a quay's. The collider files the yards as
 the pads' floor.
 
-Where the enhanced ground draws roads by their lines (`Roads.md`, ROAD-LINE), a settlement's streets on its dry cut
+Where the enhanced ground draws roads by their lines (`Roads.md`), a settlement's streets on its dry cut
 pads are stamped into its pixel's lines (`roadLine.js` `stampStreets`): each stretch a capsule at its width, a street of
 4 m or more the paving's and a narrower lane the dirt's, drawn no narrower than 3.6 m. A village has no cobbles
 (`settlementStyles.js` `cobbledIn`: a city or a town paves; a village and smaller do not): its streets are the dirt's,
@@ -425,9 +425,8 @@ The tool stands those plans on the ground the room stands online (`tools/lib/onl
 Roads with its rivers and smoothing, both town packs, the jungle, the boot's repairs to the files, and the landforms'
 tables. The places host lays the roads past the Bay, and a town there waits for its regions as in the game. Every field
 the world host posts in a pixel's job is answered in `ONLINE_JOB_FIELDS`, so a new kernel input fails
-`onlineground.test.js` until the ground takes it. Run against the browser (`tools/onlineGroundProbe.mjs`), the plans
-of a Bay village, a jungle village, a town past the Bay and a published settlement match the game's building by
-building.
+`onlineground.test.js` until the ground takes it. `tools/onlineGroundProbe.mjs` compares the tool's plans with the
+browser's, building by building.
 
 ## The editor's seam
 
@@ -441,9 +440,10 @@ district's house. `planDiff` names what was added, removed, moved and retyped.
 ## THE FOUR HOSTS
 
 `scenes/world.js` WIRED: the host built, framed, drawn and dropped, its doors in `doorTargets`, its records answered by
-`buildingDataForDoor`. `scenes/worldModes.js` WIRED through those two seams, with no line of its own: a settlement's
-door opens its rooms as a block's door does. `scenes/exterior.js` FLAGGED: the fixed-city bench streams no pixel, so it
-stands no settlement. `scenes/dungeonContext.js` FLAGGED: a dungeon stands no street.
+`buildingDataForDoor`, and its purchase gate `homeTownsMissing` (`townGrowth.js` `grownHomeWaits`). `scenes/worldModes.js`
+WIRED through those seams: a settlement's door opens its rooms as a block's door does, and each home bought hands its
+building to the gate. `scenes/exterior.js` FLAGGED: the fixed-city bench streams no pixel, so it stands no settlement.
+`scenes/dungeonContext.js` FLAGGED: a dungeon stands no street (a player restored there is restored indoors).
 
 ## The whole of Tamriel
 

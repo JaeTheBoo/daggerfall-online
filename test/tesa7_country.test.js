@@ -325,7 +325,7 @@ test('TESA7 the build\'s order past the Bay: Arena\'s place where one stands, el
     const arenaLocationAt = (x) => (x === 2000 ? { name: 'Winterhold' } : null), countryLocationAt = () => country;
     const _spawnLedger = { expired: () => false }, _spawnClock = () => 0, _insideSpawn = () => false, spawnedDungeonAt = () => null;
     const params = new URLSearchParams(''), zoneHalls = { standIn: () => null }, cyrodiilMask = () => null;   // PIN MOVED (AUDIT TESA II P1): offline, no zone's hall
-    const settle2LocationAt = () => null;   // PIN MOVED (WG2-TOWNS): no World 2.0 town here (scenes/settle2Host.js)
+    const settle2LocationAt = () => null;   // no World 2.0 town here (scenes/settle2Host.js)
     const settlementOnPixel = () => null;   // no published settlement here (world/settlement/settlementPlaces.js)
     let _locIndexGen = 0;
     const host = { get _locIndexGen() { return _locIndexGen; }, set _locIndexGen(v) { _locIndexGen = v; }, _spawnClock, capitalLocationAt, arenaLocationAt, countryLocationAt, lairLocationAt: () => null };   // PIN MOVED (HOST-SPLIT, SPAWN-WORLD): scenes/spawnStandHost.js's live names

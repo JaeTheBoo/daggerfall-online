@@ -3,7 +3,7 @@
 // Stages A to C of the generator: the site and its frame, the cells, and the terraces - each cell's pad, the links between
 // them, the datum. The terrain worker runs it on its own natural ground, carves the land to its pads and hands the layout
 // on, so the ground and the buildings come from one computation; settlementGen.js dresses it. Serializable: plain
-// records, no functions. Worker-safe: it reaches world/ alone (test/world/tamriel2.test.js TAMRIEL2-WORKER).
+// records, no functions. Worker-safe: it reaches world/ alone (test/world/tamriel2.test.js holds it).
 import { hash32 } from '../blockHash.js';
 import { dsin, dcos, datan2, dhypot } from './exactMath.js';
 import { STEP_MAX, PITCH_MAX, FORT_WALL, FORT_TOWER, FEATURE_REACH, FEATURE_CLEAR, TREE_CLEAR } from './settlementLimits.js';

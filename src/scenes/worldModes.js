@@ -6577,7 +6577,7 @@ export function createWorldModes(host) {
       // FIELD BUGS 2026-10-04d KNIGHT-HOUSE: online the house is held by the account service (holdGrantedHouse), and a
       // building key names a building only in its town's layout - none is given before the room's layouts of the homes'
       // towns are heard (buyHomeAt's gates, AUDIT WD3 O1/O2/B1)
-      if (host.homeTownsMissing?.()) return { rows: [{ text: accountRefusalText('home-towns'), center: true }] };
+      if (host.homeTownsMissing?.(decision.house)) return { rows: [{ text: accountRefusalText('home-towns'), center: true }] };
       if (host.homeLayoutsHeard?.() === false) { host.hearHomeLayouts?.(); return { rows: [{ text: accountRefusalText('home-layout'), center: true }] }; }
       const given = allocateHouseToPlayer(playerEntity.houses, region, {
         buildingKey: decision.house.buildingKey,

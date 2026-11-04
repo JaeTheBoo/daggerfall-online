@@ -166,8 +166,8 @@
   {
     "name": "WL-meet-dropped",
     "file": "src/render/waterSurface.js",
-    "old": "  if (uOpen == 0) edge *= smoothstep(0.0, ${SHORE_MEET.toFixed(3)}, meet);   // WATER-LEVEL: the shore where the ground meets the plane, soft",
-    "new": "   // WATER-LEVEL: the shore where the ground meets the plane, soft",
+    "old": "  if (uOpen == 0) edge *= smoothstep(0.0, ${SHORE_MEET.toFixed(3)}, meet);   // the shore where the ground meets the plane, soft",
+    "new": "   // the shore where the ground meets the plane, soft",
     "tests": [
       "test/world/water/waterlevel.test.js"
     ]

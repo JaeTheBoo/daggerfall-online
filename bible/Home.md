@@ -56,6 +56,10 @@ owner's explicit approval, quoted in `05-Combat/Power-Ceiling.md`. `src/systems/
 
 **LOOT-GATE** (Dudey). Public text never gives the levels, factors or chances in `src/systems/loot/lootLevelGate.js`.
 
+**WG2** (the owner). Before touching `src/world/gen2/`, the ground's seam, `public/worldgen2/` or the World Editor, read
+`03-World/World-2-Canon.md`. Gameplay fields use exact arithmetic only. A law that moves a bake re-bakes with
+`node tools/wg2Bake.mjs all`. Publishing a region raises `GROUND_LAW` and is the owner's call.
+
 **ONE DFU MEMBER, ONE EXPORT.** Before porting a DFU class or method, grep the tree for its name and its constants. If
 two files need it, one exports and the other imports.
 

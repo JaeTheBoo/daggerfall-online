@@ -12,8 +12,6 @@ import { worldPixelKey } from '../worldWide/worldGrid.js';
 export const SETTLEMENT_LANE = 0x342;
 /** The registry's name for this list (world/worldWide/worldPlaces.js registerLive). */
 export const SETTLEMENTS_SOURCE = 'settlements';
-/** Raised when a row's shape changes. */
-export const SETTLEMENTS_DATA_VERSION = 1;
 /** The published settlements' ordinals stay under this: the lane's upper half is World 2.0's towns' (WG2_ORDINAL_BASE). */
 export const SETTLEMENT_ORDINAL_LIMIT = 0x40000;
 /** A settlement's map id by its ordinal: the lane, the made-place flag (its low 20 bits past every Bay pixel's), the ordinal. */

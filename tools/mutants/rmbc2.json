@@ -716,8 +716,8 @@
   {
     "name": "RMBC2-target-frame",
     "file": "tools/settlementSites.mjs",
-    "old": "name: 'Velas Rest', type: LOCATION_TYPES.TownVillage, frame: 'tree' }",
-    "new": "name: 'Velas Rest', type: LOCATION_TYPES.TownVillage }",
+    "old": "    type: LOCATION_TYPES.TownVillage,\n    frame: 'tree',\n  },\n  { province: 'Sumurset', archetype: 'river', style: 'Sumurset', name: 'Aleth Quay', type: LOCATION_TYPES.TownHamlet },",
+    "new": "    type: LOCATION_TYPES.TownVillage,\n  },\n  { province: 'Sumurset', archetype: 'river', style: 'Sumurset', name: 'Aleth Quay', type: LOCATION_TYPES.TownHamlet },",
     "tests": [
       "test/world/settlement/rmbc2_tree.test.js"
     ]

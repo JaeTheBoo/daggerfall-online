@@ -3091,6 +3091,7 @@
 !/tools/noticeFitProbe.mjs
 !/tools/oneBadBodyProbe.mjs
 !/tools/onlineFrameProbe.mjs
+!/tools/onlineGroundProbe.mjs
 !/tools/onlinePerfProbe.mjs
 !/tools/overhaulsProbe.mjs
 !/tools/owHitchProbe.mjs
@@ -3181,6 +3182,10 @@
 !/tools/sendServerPost.mjs
 !/tools/serpentFleetSim.mjs
 !/tools/setUiProbe.mjs
+!/tools/settlementProbe.mjs
+!/tools/settlementRevise.mjs
+!/tools/settlementSites.mjs
+!/tools/settlementWorldProbe.mjs
 !/tools/sfxBake.mjs
 !/tools/sfxSynth.mjs
 !/tools/shadowCacheProbe.mjs
@@ -3234,7 +3239,9 @@
 !/tools/toneProbe.mjs
 !/tools/touchProbe.mjs
 !/tools/townBoardsSweep.mjs
+!/tools/townGrowthProbe.mjs
 !/tools/townLanternProbe.mjs
+!/tools/townLayoutProbe.mjs
 !/tools/townProbe.mjs
 !/tools/townQuestMarkers.mjs
 !/tools/townSolidsSweep.mjs
@@ -3261,6 +3268,7 @@
 !/tools/volumetricCloudsProbe.mjs
 !/tools/volumetricProbe.mjs
 !/tools/walletProbe.mjs
+!/tools/waterLevelProbe.mjs
 !/tools/waterLookProbe.mjs
 !/tools/waterProbe.mjs
 !/tools/weaponGlowProbe.mjs

@@ -1,8 +1,8 @@
 // @ts-check
 // A TOWN'S WAYS WORN INTO ITS GROUND: its streets, lanes, square and fields laid on the tile corners before the marching
 // squares run, as the curves' tracks and the jungle's trails are - so every edge is the squares' own blend at any angle,
-// never a block's stamped strip. A street and a lane wear the land to dirt, a square is laid in stone, a field is
-// ploughed earth. The frame is the pixel's tiles: x east and y north, 0 to 128, a corner (x, y) the tileData index
+// never a block's stamped strip. A street and a lane wear the land to dirt, a town's square is laid in stone and a
+// village's worn to earth, a field is ploughed earth. The frame is the pixel's tiles: x east and y north, 0 to 128, a corner (x, y) the tileData index
 // x + y * 129 (world/terrain/terrainTiles.js assignTiles). Deterministic: sums, products and Math.sqrt alone.
 
 const WATER = 0,

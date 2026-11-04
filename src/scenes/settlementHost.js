@@ -286,7 +286,7 @@ export function createSettlementHost({ renderer = null, pipeline = null, collide
       }
       return n;
     },
-    /** A built pixel's settlement's yards, drawn in the ground's own pass right after its pixel (world.js GROUND-LAST) with
+    /** A built pixel's settlement's yards, drawn in the ground's own pass right after its pixel (world.js, the ground drawn last) with
      *  its pixel's tile array, tilemap, ecotone and snow - so a yard wears what the land round it wears: the climate's, the
      *  land's dress, the season's and a ground mod's. Made on its first draw by the renderer that draws it. Answers whether. */
     drawYards(drawer, pixel, arrayTex, eco = null, snow = null) {

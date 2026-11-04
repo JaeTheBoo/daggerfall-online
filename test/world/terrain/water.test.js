@@ -156,9 +156,9 @@ test('WATER1: the shader - the sheet lifted, the shore its cut, the discards, on
   assert.match(WATER_SURFACE_VS, /vec4 world = uModel \* vec4\(aPos\.x, aPos\.y \+ uLift, aPos\.z, 1\.0\);/, 'lifted in the model\'s frame');
   const fs = waterSurfaceFs('/*CS*/ float cloudShadowAt(vec3 wp) { return 1.0; }');
   assert.match(fs, /\/\*CS\*\//, 'the renderer\'s cloud-shadow block is interpolated');
-  assert.doesNotMatch(fs, /uWaterMask|waterCorners\(|coverage\(/, 'PIN MOVED (WATER-LEVEL): the sheet asks no tile where the water is - its extent is the quads that hold a level');
+  assert.doesNotMatch(fs, /uWaterMask|waterCorners\(|coverage\(/, 'the sheet asks no tile where the water is - its extent is the quads that hold a level');
   assert.match(fs, /float edge = 1\.0;/, 'PIN MOVED (WATER-NEXT 2): the open sea\'s edge is the whole sheet');
-  assert.match(fs, /\n\s*edge = smoothstep\(0\.5 - uShoreSoft, 0\.5 \+ uShoreSoft, 0\.5 - 0\.5 \* cut - \(geEntry\(data\) != 0u \? geWander\(unwrapped\) : 0\.0\)\);[^\n]*\n(?:\s*\/\/[^\n]*\n)*\s*edge \*= 1\.0 - smoothstep\([^\n]*sh\.a[^\n]*\n(?:\s*\/\/[^\n]*\n)*\s*uint rec = data >> 2u;\n\s*if \(isPuddleRecord\(rec\)\) \{\n(?:[^\n]*\n){8}\s*\}\n\s*if \(edge <= 0\.002\) discard;/, 'the feather (WATER-PUDDLE: a puddle record\'s own art multiplied in), then nothing past it');   // AUDIT PRECIP GROUND-5 (PIN MOVED): its winter art's under the snow, five lines; PIN MOVED (COAST-LOOK): the coverage less the ground's wander; PIN MOVED (WATER-LEVEL): the cut field's coverage, never a tile's; PIN MOVED (WATER-SHORE): the field smoothed where the sheet has it, and the bank's rise fading it
+  assert.match(fs, /\n\s*edge = smoothstep\(0\.5 - uShoreSoft, 0\.5 \+ uShoreSoft, 0\.5 - 0\.5 \* cut - \(geEntry\(data\) != 0u \? geWander\(unwrapped\) : 0\.0\)\);[^\n]*\n(?:\s*\/\/[^\n]*\n)*\s*edge \*= 1\.0 - smoothstep\([^\n]*sh\.a[^\n]*\n(?:\s*\/\/[^\n]*\n)*\s*uint rec = data >> 2u;\n\s*if \(isPuddleRecord\(rec\)\) \{\n(?:[^\n]*\n){8}\s*\}\n\s*if \(edge <= 0\.002\) discard;/, 'the feather (WATER-PUDDLE: a puddle record\'s own art multiplied in), then nothing past it');   // AUDIT PRECIP GROUND-5 (PIN MOVED): its winter art's under the snow, five lines; PIN MOVED (COAST-LOOK): the coverage less the ground's wander; the cut field's coverage, never a tile's; PIN MOVED (WATER-SHORE): the field smoothed where the sheet has it, and the bank's rise fading it
   assert.match(fs, /float diff = max\(dot\(n, uLightDir\), 0\.0\) \* shadow;/, 'the ground\'s sun term, shadowed by the deck');
   // PIN MOVED (WATER-NEXT 2): the body is the water's colour, lit by TERRAIN_FS's terms (the sun's softened - light
   // goes into water, it does not bounce off it like dirt); Schlick capped higher; the alpha is the shore's and, without
@@ -209,7 +209,7 @@ test('WATER1: the renderer - one program, the deck\'s shadow key, and a draw sta
   // hands it one row (the town host, the lab)
   const body = [part('  drawWaterSurfaces(rows, n, tileSize, u, tileDim = 128, sea = null) {'), part('  _waterFrameBlock(L, u, open, lift = u.lift) {'), part('  _drawWaterRows(L, rows, n) {')].join('\n');
   assert.match(r, /  drawWaterSurface\(surface, modelMatrix, arrayTex, tilemapTex, tileSize, u, tileDim = 128\) \{\n\s*const one = this\._waterOne, row = one\[0\];\n\s*row\[0\] = surface; row\[1\] = modelMatrix; row\[2\] = arrayTex; row\[3\] = tilemapTex;\n\s*this\.drawWaterSurfaces\(one, 1, tileSize, u, tileDim\);/, 'the one-surface door is the list with one row');
-  assert.doesNotMatch(body, /maskUploaded|uWaterMask/, 'PIN MOVED (WATER-LEVEL): no corner table reaches the sheet - the silt alone reads the draw\'s table (BED_MASK)');
+  assert.doesNotMatch(body, /maskUploaded|uWaterMask/, 'no corner table reaches the sheet - the silt alone reads the draw\'s table (BED_MASK)');
   assert.match(body, /this\._uploadCloudShadow\('water'\);/);
   assert.match(body, /this\._uploadFog\(this\._waterSurfaceFog\);/);
   for (const k of ['_lightDir', '_ambient', '_sunScale', '_sunColor', '_moonDir', '_moonScale', '_moonColor']) {
@@ -339,7 +339,7 @@ test('WATER-AUDIT (L4): every record the river painter can write for a water pat
   for (const fam of SHORE_FAMILIES) assert.equal(fam.length, 4, 'corner, edge, three-corner, saddle');
 });
 
-test('WATER-AUDIT (M4/L5): the water\'s own index set - PIN MOVED (WATER-LEVEL): the sheet\'s quads that hold a level, no skirt, null when dry', () => {
+test('WATER-AUDIT (M4/L5): the water\'s own index set: the sheet\'s quads that hold a level, no skirt, null when dry', () => {
   const dim = 128;
   const bytes = new Uint8Array(dim * dim).fill(4);   // dirt everywhere
   const flat = (stride) => buildTerrainGrid(new Float32Array(HEIGHTMAP_DIMENSION * HEIGHTMAP_DIMENSION).fill(0.1), stride);

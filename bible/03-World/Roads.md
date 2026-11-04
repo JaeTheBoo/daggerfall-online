@@ -39,7 +39,7 @@ on the travel map and in the Overworld.
   road's of stone with arches and a parapet, a track's of timber on trestles. Narrower rivers are fords.
 - **The edge blend** (`src/world/road/roadEdge.js`, GLSL twin `src/render/roadEdgeGlsl.js`). The paving's hard tile
   line is blended into the ground beside it.
-- **Roads drawn by their own line** (`src/world/road/roadLine.js`, ROAD-LINE). A road's tiles make a staircase: a
+- **Roads drawn by their own line** (`src/world/road/roadLine.js`). A road's tiles make a staircase: a
   curve steps, a gate road is a run of squares, a junction is a star. So the terrain worker rasterises what each painted
   tile draws, half a tile at a time: the paving, half a flank, and a track's or a worn way's dirt corners. It takes each
   shape's signed distance and smooths the paving's by 0.7 of a tile and the dirt's by a quarter. The pixel's tilemap
@@ -53,7 +53,7 @@ on the travel map and in the Overworld.
 - **A World 2.0 town's ways by their shapes** (`roadLine.js` `stampWays`). Its ways wear the corners at least 0.9 of a
   tile wide, so their tiles would draw them twice as wide as laid out. The tiles they wore are left out of the raster,
   and the line stamps each way's exact distance instead: a street or a lane a capsule at its half width (at least
-  `WAY_HALF_LEAST`), a field its quad, both dirt, and the plaza a disc of paving. The land under those tiles is its own.
+  `WAY_HALF_LEAST`), a field its quad, both dirt, and the plaza a disc of paving (a town's) or of earth (a village's). The land under those tiles is its own.
 - **Grass to the road's edge.** Where a pixel has lines, a blade stands on the land under a painted tile and keeps off
   the road's line, not its tiles, its root the land's colour. A tile a painter marked that no line draws, a river's, stays
   bare.

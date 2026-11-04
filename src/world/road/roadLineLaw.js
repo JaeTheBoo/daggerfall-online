@@ -14,7 +14,7 @@ export const ROAD_LINE = Object.freeze({
   sigma: Object.freeze({ paved: 0.7, dirt: 0.25 }),
   /** a byte's steps a tile: the distance carried 4 tiles either side of the line */
   scale: 32,
-  /** within this many tiles of a line the road is drawn by it; past it the tiles' own blend (ROAD-LOOK) stands */
+  /** within this many tiles of a line the road is drawn by it; past it the tiles' own blend stands */
   near: 2,
   /** the slack on the samples' lower bound (rlField): more than a straight edge's own gap to it, so the bound never
    *  ripples an edge, and less than a lane's middle stands inside it */

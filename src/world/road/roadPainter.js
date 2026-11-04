@@ -367,8 +367,8 @@ function paintPath(ctx, T, m, corners) {
   }
   // Basic Roads' "paint roads around locations", only where asked (`ring`): a road pixel paves the rect's padding, or
   // round a town with an outline its ring (terrainTiles.js townRoadRing), never over the sea a shore town keeps. The
-  // world's towns have none: each road meets its town on its own arm. Only the yards' paths are painted with it, so
-  // every yard stands where it stood (terrain/terrainGen.js).
+  // world's towns have none: each road meets its town on its own arm. Only the yards' paths are painted with it, as the
+  // yards are placed on them (terrain/terrainGen.js).
   if (
     m &&
     ctx.ringed &&

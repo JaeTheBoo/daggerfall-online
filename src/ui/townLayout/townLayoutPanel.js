@@ -150,9 +150,9 @@ export function createTownLayoutPanel({ editor, onExit, doc = globalThis.documen
 
   // ── the right: what the laws make, the services, the problems, the picked, saving
   const counts = tally([
-    ['buildings', 'Buildings'], ['dropped', 'Not stood'], ['stairs', 'Stairs'], ['pads', 'Terraces'],
+    ['buildings', 'Buildings'], ['dropped', 'Left out'], ['stairs', 'Stairs'], ['pads', 'Terraces'],
     ['yards', 'Yards'], ['paths', 'Paths'], ['walls', 'Wall runs'], ['gates', 'Gates'],
-    ['fields', 'Fields'], ['docks', 'Docks'], ['ms', 'Laid in ms'],
+    ['fields', 'Fields'], ['docks', 'Docks'], ['ms', 'Layout time (ms)'],
   ]);
   const services = make('div'), problems = make('ul', 'tle-problems'), picked = make('div', 'tle-none'), pickedCount = tally([['n', 'Picked']]);
   const selRole = select(Object.keys(BUILDING_ROLES).map((role) => [role, role])), selPrefab = select([]), selYard = checkbox();
@@ -191,7 +191,7 @@ export function createTownLayoutPanel({ editor, onExit, doc = globalThis.documen
     button('World Editor package', () => { const snap = editor.snapshot(); if (snap.spec) download(packageName(snap.spec), exportPackage(editor.regionDocument())); }),
   );
   exitRow.append(
-    button('Back to the body', () => onExit('back')),
+    button('Back to where you were', () => onExit('back'), 'Leave the editor and return the player to where they stood'),
     button('Walk in here', () => onExit('here'), 'Leave the editor on the ground under the camera'),
   );
   const hint = make('span'), why = make('span', 'tle-why'), busy = make('span', 'tle-busy'), note = make('span');

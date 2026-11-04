@@ -655,7 +655,7 @@ const passageTiles = (g, out = new Set()) => {
   return out;
 };
 /** AUDIT CAPITAL-CARRIAGES L2: WHERE A WALLED TOWN'S GATE THINGS STAND OUTSIDE IT (the town's metres): `(x, z, reach)` - on
- *  the town's own ground (its round and apron, locationShapeField - past it the painter's ring road) and clear of each road
+ *  the town's own ground (its round and apron, locationShapeField - past it the roads' arms) and clear of each road
  *  and track its pixel paints (`paths`, as roadGatePoints walks them) and of each gate's passage out, by the thing's reach.
  *  The carriages of 33 of 108 gates past the Bay stood on a road. Null with no paths known (no roads to read).
  *  @param {any} dfLocation @param {any} wall @param {any} paths @param {(name: string) => any} rmbOf */

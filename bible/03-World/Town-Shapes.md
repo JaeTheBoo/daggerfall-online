@@ -21,7 +21,7 @@ approach roads.
 - **No ring road** (`src/world/road/roadPainter.js` `ring`). Basic Roads paves a ring round every town on a road. Here
   each road's arm crosses the town's margin to its own tiles, and no more of the margin is paved. A gate's road runs on
   to the nearest arm. The ring (`townRoadRing`: the dry tiles just off the outline) is painted on copies for the yards
-  alone, so every yard stands where it stood.
+  alone, which are placed on the paths with it.
 - **Past the Bay** (TS3). Every clone town past the Bay (Arena's places, the countryside's towns; never a capital or a
   lair) lays only the blocks of a unique outline; edge blocks are left out.
 - **Walls** (`src/world/townWalls.js`, `src/world/townOutline.js`). A walled city past the Bay is walled on its outline
