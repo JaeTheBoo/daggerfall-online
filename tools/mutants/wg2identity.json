@@ -173,8 +173,8 @@
   {
     "name": "WG2REGEN-editor-reseeds",
     "file": "src/tools/worldEditor.js",
-    "old": "spec: { ...o.spec, variant: (o.spec.variant ?? 0) + 1, regenerate:",
-    "new": "spec: { ...o.spec, seed: o.spec.seed + 1, regenerate:",
+    "old": "({ ...spec, variant: (spec.variant ?? 0) + 1, regenerate:",
+    "new": "({ ...spec, seed: spec.seed + 1, regenerate:",
     "tests": [
       "test/world/gen2/wg2_identity.test.js"
     ]
