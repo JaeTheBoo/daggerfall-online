@@ -6,7 +6,8 @@ and frame of a Daggerfall creature archive, at each record's own size, and the g
 studio in place of Daggerfall's. TEXTURE.255 (the rat), TEXTURE.258 (the giant bat), TEXTURE.259 (the grizzly
 bear), TEXTURE.260 (the sabretooth tiger), TEXTURE.261 (the giant spider), TEXTURE.266 (the slaughterfish),
 TEXTURE.275 (the giant scorpion), TEXTURE.289 and 295 (the dragonling), TEXTURE.256 (the imp), TEXTURE.296 (the
-dreugh), TEXTURE.268 (the harpy) and TEXTURE.297 (the lamia) are forged.
+dreugh), TEXTURE.268 (the harpy), TEXTURE.297 (the lamia) and TEXTURE.263 (the centaur) are
+forged.
 
 ## How it works
 
@@ -19,7 +20,9 @@ dreugh), TEXTURE.268 (the harpy) and TEXTURE.297 (the lamia) are forged.
   pose can also size a joint's part (`Pose` `scales`), so a part grows and shrinks through an animation.
 - **The mesh's grain.** The fit's time grows with a creature's triangles. A tube's rings are 6 mm apart unless its
   creature asks for fewer (`tube` `step`, `Wing` `step`): the slaughterfish's body, the dragonling, the imp and the
-  dreugh mesh their tubes and blobs about half a pixel apart at the nearest size they are drawn.
+  dreugh mesh their tubes and blobs about half a pixel apart at the nearest size they are drawn. A fused skin keeps
+  three tenths of its remesh's faces unless its creature asks for fewer (`fuse` `decimate`): the gargoyle, the
+  spriggan and the were-creatures keep 0.08.
 - **The creature.** A creature is a module beside the kit (`tools/sprite-forge/beasts/rat.py`). It names its joints,
   builds its meshes and materials, keys its animations, and lists what the fit may turn (`PARAMS`). A rigid part (an
   ear, an eye, a tooth, a claw) hangs on one joint (`beastkit.hang`); one that sits on a piece of the body names it
@@ -65,6 +68,10 @@ dreugh), TEXTURE.268 (the harpy) and TEXTURE.297 (the lamia) are forged.
   grizzly bear (`bear.py`) stand on: a spine of pelvis, spine, chest, neck and head with a jaw, four legs of three
   bones, and a tail on its own. A creature gives where its joints stand and its trunk's, head's and legs' sections; the
   plan gives its skeleton, its fused skin, its grounding, its walk and what the fit may turn.
+- **The centaur.** `centaur.py` stands on the four-legged plan: a chestnut horse whose neck and head joints are a
+  man's waist and chest. The torso is the plan's head piece, fused onto the withers and weighted by height; the
+  arms are skinned along their own joints. It carries a spear level in its right fist as it walks, whatever the fit
+  turns its arm, as Daggerfall's centaur does.
 - **The tiger.** `tiger.py` stands on the four-legged plan with its cheeks' ruffs, brow and muzzle fused into its
   head, two ivory sabers and a coat banded across with black. The face takes its own thinner bands, running across it:
   bands along the body would ring the face seen head on. Its pounce lifts it clear of the ground in the middle frames.
@@ -204,14 +211,17 @@ name. The forge's frames go in by that door; the records, frame tables, sizes an
   mean (89, 78, 67) against (85, 75, 69).
 - The lamia's 85 frames overlap Daggerfall's 0.737 a frame, every record between 0.61 and 0.81. Its colour runs a
   little dark: mean (83, 70, 40) against (89, 76, 45).
+- The centaur's 55 frames overlap Daggerfall's 0.713 a frame, every record between 0.62 and 0.80. Its colour
+  matches: mean (80, 59, 40) against (78, 59, 43).
 - The fitter's raster and Cycles' render agree pixel for pixel at both of the rat's sizes.
 - A fit of the rat's whole size and camera elevation after its poses moved them less than one percent: its sculpt's
   measured proportions hold.
 
 ## Open
 
-- The centaur (263), the gargoyle (277), the spriggan (257), the werewolf (264) and the wereboar (269) are built
-  and seeded but not yet worn.
+- The gargoyle (277), the spriggan (257), the werewolf (264) and the wereboar (269) are built and seeded but not
+  yet worn.
+- Daggerfall's centaur carries its spear at its waist; the forge's rides at its fist, higher.
 - Daggerfall's dreugh has a muscled torso lit in pink and gold; the forge's is a plain mottled tube.
 - Daggerfall's lamia raises its arms high over its head to strike; the forge's raises them to its shoulders.
 - Daggerfall's harpy seen from the front shows the dark upper side of its raised wings, its head low between

@@ -1,7 +1,7 @@
 """The centaur (TEXTURE.263): a chestnut horse's body a metre and a quarter at the withers, with a man's muscled torso
-rising from its chest, a long black tail of hair from his head, bracers on his forearms, and a spear over two metres
-long in his right hand. It stands on the four-legged plan (quadruped.py): the plan's neck and head joints are the man's
-waist and chest, and his torso is the plan's head piece, fused onto the horse's withers. The arms are skinned along
+rising from its chest, a long black tail of hair from its head, bracers on its forearms, and a spear over two metres
+long in its right hand. It stands on the four-legged plan (quadruped.py): the plan's neck and head joints are the man's
+waist and chest, and the torso is the plan's head piece, fused onto the horse's withers. The arms are skinned along
 their joints; the head, the hair, the bracers and the spear are rigid.
 
 Rotations are degrees about a joint's rest axes (+X left, +Y back, +Z up; the centaur faces -Y): a limb hanging down
@@ -9,13 +9,14 @@ swings forward on -X; the horse's trunk pitches nose-down on +X; the tail rises 
 import math
 
 import numpy as np
+from mathutils import Matrix
 
 import materials
 from beastkit import Piece, Skin, chain_weights, hang, rigid, tube, weights_over
 from body import blob, blob_mesh, ramp
 from quadruped import Quadruped
 
-WAIST, CHEST_TOP = 1.28, 1.86   # the man's waist and the base of his neck
+WAIST, CHEST_TOP = 1.28, 1.86   # the man's waist and the base of its neck
 
 
 class Centaur(Quadruped):
@@ -36,7 +37,7 @@ PLAN = Centaur(
     trunk=([(0, 0.86, 1.08), (0, 0.55, 1.13), (0, -0.1, 1.08), (0, -0.55, 1.08), (0, -0.7, 1.05)],
            [(0.0, 0.08, 0.08, 0.08), (0.08, 0.22, 0.2, 0.25), (0.25, 0.26, 0.23, 0.3), (0.55, 0.25, 0.22, 0.33),
             (0.85, 0.24, 0.24, 0.3), (1.0, 0.17, 0.18, 0.2)]),
-    # the man's torso, from the horse's chest to his neck, leaning a little back: (t, half width, back, front)
+    # the man's torso, from the horse's chest to the neck, leaning a little back: (t, half width, back, front)
     head=([(0, -0.6, 1.12), (0, -0.62, WAIST + 0.05), (0, -0.64, 1.58), (0, -0.65, CHEST_TOP - 0.06),
            (0, -0.66, CHEST_TOP + 0.04)],
           [(0.0, 0.2, 0.15, 0.16), (0.25, 0.19, 0.11, 0.12), (0.55, 0.25, 0.12, 0.15), (0.82, 0.31, 0.11, 0.12),
@@ -54,6 +55,8 @@ for s in 'LR':
     SKELETON.joints.update({f'arm_{s}': ('head', _m(ARM[0])), f'fore_{s}': (f'arm_{s}', _m(ARM[1])),
                             f'hand_{s}': (f'fore_{s}', _m(ARM[2]))})
     SKELETON.order += [f'arm_{s}', f'fore_{s}', f'hand_{s}']
+SKELETON.joints['wound'] = ('head', (0.03, -0.76, CHEST_TOP + 0.22))   # shown only as it is struck
+SKELETON.order.append('wound')
 
 
 def rest(j):
@@ -62,8 +65,8 @@ def rest(j):
 
 def palette():
     mats = {
-        'coat': materials.speckle('coat', (0.16, 0.06, 0.025), (0.34, 0.15, 0.06), scale=20.0, at=0.45, rough=0.5,
-                                  metal=0.0),
+        'coat': materials.speckle('coat', (0.23, 0.095, 0.038), (0.3, 0.13, 0.052), scale=30.0, at=0.45, rough=0.5,
+                                  metal=0.0),   # a chestnut barely mottled: its muscles shade it
         'skin': materials.speckle('skin', (0.38, 0.24, 0.13), (0.52, 0.34, 0.19), scale=20.0, at=0.45, rough=0.45,
                                   metal=0.0),
         'hoof': materials.plain('hoof', (0.3, 0.12, 0.14), rough=0.4, spec=0.5),
@@ -82,7 +85,7 @@ def palette():
 
 
 # colour classes in the reference (`ref_class`): 1 shadow, 2 the man's skin, 3 the horse's chestnut, 4 the hair and
-# the black of his gear
+# the black of the gear
 CLASS = {'skin': 2, 'coat': 3, 'hair': 4, 'bracer': 4, 'blade': 4}
 GRADE_RGB = ('coat', 'skin', 'hair')
 
@@ -98,7 +101,7 @@ def ref_class(rgb):
 
 
 def _pick(c, a):
-    """A face's slot: the man's skin on his torso, a hoof under a fetlock, the horse's coat elsewhere."""
+    """A face's slot: the skin on the torso, a hoof under a fetlock, the horse's coat elsewhere."""
     if a[1] > 0.5 and c[2] > 1.2:
         return 1
     return 2 if c[2] < 0.07 else 0
@@ -116,7 +119,7 @@ def build(M):
     head = [blob((0, -0.67, hz), (0.085, 0.1, 0.115)), blob((0, -0.73, hz - 0.07), (0.06, 0.06, 0.06)),
             blob((0, -0.65, hz - 0.13), (0.055, 0.055, 0.06))]
     put(rigid('head', blob_mesh('man_head', head, res=0.01), M['skin']), 'head', 'head')
-    # his hair: drawn back from the crown into one long tail falling over the horse's withers
+    # the hair: drawn back from the crown into one long tail falling over the horse's withers
     hair = tube('hair', [(0, -0.64, hz + 0.08), (0, -0.55, hz + 0.02), (0, -0.4, hz - 0.18), (0, -0.25, hz - 0.45),
                          (0, -0.15, hz - 0.7)],
                 [(0.0, 0.08, 0.07, 0.05), (0.2, 0.1, 0.07, 0.07), (0.6, 0.13, 0.05, 0.05), (1.0, 0.04, 0.02, 0.02)],
@@ -139,7 +142,7 @@ def build(M):
         put(rigid(f'bracer_{s}', tube(f'bracer_{s}', [tuple(el + (wr - el) * 0.3), tuple(el + (wr - el) * 0.95)],
                                       [(0.0, 0.058, 0.058, 0.058), (1.0, 0.05, 0.05, 0.05)], n=12, up=(1, 0, 0),
                                       step=0.012), M['bracer']), f'fore_{s}')
-    # the spear, through his right fist and level, its blade ahead
+    # the spear, through the right fist and level, its blade ahead
     fist = np.array(rest('hand_R')[:]) + np.array((0.0, -0.05, -0.05))
     butt, neck = fist + np.array((0, 0.75, 0)), fist + np.array((0, -1.45, 0))
     r = 0.016
@@ -147,8 +150,8 @@ def build(M):
                             step=0.02), M['shaft']), 'hand_R')
     tip = tuple(neck + np.array((0, -0.16, 0)))
     put(rigid('blade', blob_mesh('blade', [blob(tip, (0.06, 0.17, 0.012))], res=0.01), M['blade']), 'hand_R')
-    put(rigid('blood', blob_mesh('blood', [blob((0.03, -0.76, hz + 0.06), (0.04, 0.03, 0.03))], res=0.012),
-              M['blood']), 'head', 'head')
+    put(rigid('blood', blob_mesh('blood', [blob(rest('wound')[:], (0.04, 0.03, 0.03))], res=0.012), M['blood']),
+        'wound')
     return skins, parts
 
 
@@ -202,7 +205,13 @@ ANIMS = {'walk': walk, 'attack': attack, 'hurt': hurt, 'idle': idle}
 
 def pose_for(anim, frame, yaw, adj=None):
     rot, planted, lift = ANIMS[anim](frame)
-    return PLAN.pose(rot, planted, lift, yaw, adj)
+    p = PLAN.pose(rot, planted, lift, yaw, adj)
+    p.scales = {'wound': 1.0 if anim == 'hurt' else 0.0}
+    if anim in ('walk', 'idle'):   # the spear carried level and ahead, as Daggerfall's is, however the arm is turned
+        fore = p.world()['fore_R'].to_3x3()
+        hand = fore.inverted() @ Matrix.Rotation(math.radians(p.yaw), 3, 'Z')
+        p.rot['hand_R'] = tuple(math.degrees(a) for a in hand.to_euler('XYZ'))
+    return p
 
 
 _ARM_P = [p for s in 'LR' for p in [(f'arm_{s}', 0, 10), (f'arm_{s}', 2, 8), (f'fore_{s}', 0, 10)]]
