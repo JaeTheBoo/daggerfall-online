@@ -1427,5 +1427,68 @@
     "tests": [
       "test/world/gen2/wg2_layouts.test.js"
     ]
+  },
+  {
+    "name": "WG2S-door-street",
+    "file": "src/world/gen2/settle/settlementGen.js",
+    "old": "export const DOOR_STREET_M = 4.5;",
+    "new": "export const DOOR_STREET_M = 45;",
+    "tests": [
+      "test/world/gen2/wg2_settlements.test.js"
+    ]
+  },
+  {
+    "name": "WG2S-services",
+    "file": "src/world/gen2/settle/settlementGen.js",
+    "old": "    if (chosen) roleOf.set(chosen, role);\n",
+    "new": "",
+    "tests": [
+      "test/world/gen2/wg2_settlements.test.js"
+    ]
+  },
+  {
+    "name": "WG2S-stilts",
+    "file": "src/world/gen2/settle/settlementGen.js",
+    "old": "      return { kind: 'stilts', level: top + STILTS_M, lo };",
+    "new": "      return null;",
+    "tests": [
+      "test/world/gen2/wg2_settlements.test.js"
+    ]
+  },
+  {
+    "name": "WG2S-walls",
+    "file": "src/world/gen2/settle/settlementGen.js",
+    "old": "if (built ? authored.walls : type.walls || (style.walls && ['town', 'port', 'riverTown'].includes(type.key))) {",
+    "new": "if (built ? authored.walls : false) {",
+    "tests": [
+      "test/world/gen2/wg2_settlements.test.js"
+    ]
+  },
+  {
+    "name": "WG2S-type-weights",
+    "file": "src/world/gen2/settle/siteSelect.js",
+    "old": "  for (const [k, wgt] of Object.entries(t.suit)) v += wgt * /** @type {any} */ (n)[k];",
+    "new": "  for (const [k] of Object.entries(t.suit)) v += /** @type {any} */ (n)[k];",
+    "tests": [
+      "test/world/gen2/wg2_settlements.test.js"
+    ]
+  },
+  {
+    "name": "WG2S-water-town-reach",
+    "file": "src/world/gen2/settle/siteSelect.js",
+    "old": "  if (t.docks && (waterDistM(S, x, y) > t.radius * 0.6",
+    "new": "  if (false && t.docks && (waterDistM(S, x, y) > t.radius * 0.6",
+    "tests": [
+      "test/world/gen2/wg2_settlements.test.js"
+    ]
+  },
+  {
+    "name": "WG2S-kept-districts",
+    "file": "src/world/gen2/settle/settlementGen.js",
+    "old": "  const placed = keep ? keep.buildings.filter((b) => !regen.has(b.district))",
+    "new": "  const placed = keep ? keep.buildings.filter((b) => false && !regen.has(b.district))",
+    "tests": [
+      "test/world/gen2/wg2_settlements.test.js"
+    ]
   }
 ]

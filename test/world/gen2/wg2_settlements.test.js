@@ -114,6 +114,12 @@ test('WG2 SITES: each type finds its own ground - the mine by the ore, the fortr
   assert.ok(siteNeeds(H, mine.centre.x, mine.centre.y).ore > 0.5);
   assert.ok(siteNeeds(H, hold.centre.x, hold.centre.y).defense > 0.2);
   assert.ok(siteNeeds(S['blackmarsh-test'], hist.centre.x, hist.centre.y).water > 0.8);
+  // a type's best site is its own ground - a mine's by the ore - and a water town stands on its water or nowhere
+  const [mineSite] = townSites(H, 'miningTown', { step: 4, count: 1 });
+  assert.ok(siteNeeds(H, mineSite.x, mineSite.y).ore > 0.5, 'a mining town\'s best site by the ore');
+  const reedford = TEST_SETTLEMENTS.find((spec) => spec.type === 'riverTown');
+  assert.ok(siteScore(H, 'riverTown', reedford.x, reedford.y) > -Infinity, 'Reedford\'s own site');
+  assert.equal(siteScore(H, 'riverTown', mineSite.x, mineSite.y), -Infinity, `no river town ${H.waterNear(mineSite.x, mineSite.y, 1000)} m from water`);
   // a hamlet's best ground is broad, so its next-best lattice points stand within its spacing of one another
   const step = 2, sites = townSites(H, 'hamlet', { step, count: 4 }), gap = SETTLEMENT_KINDS.find((kind) => kind.key === 'hamlet').spacing / 819.2;
   assert.equal(sites.length, 4);
