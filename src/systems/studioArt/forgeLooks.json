@@ -126,15 +126,19 @@
    },
    "layers": {
     "anticlere_surcoat": [
+     "walk",
      "idle"
     ],
     "anticlere_surcoat_drape": [
+     "walk",
      "idle"
     ],
     "anticlere_surcoat_plated": [
+     "walk",
      "idle"
     ],
     "armbands": [
+     "walk",
      "idle"
     ],
     "axe": [
@@ -162,6 +166,7 @@
      "breathe"
     ],
     "belt": [
+     "walk",
      "idle"
     ],
     "bodice": [
@@ -191,9 +196,11 @@
      "breathe"
     ],
     "boots": [
+     "walk",
      "idle"
     ],
     "boots_laced": [
+     "walk",
      "idle"
     ],
     "bow": [
@@ -213,54 +220,71 @@
      "breathe"
     ],
     "brassiere": [
+     "walk",
      "idle"
     ],
     "breeches": [
+     "walk",
      "idle"
     ],
     "casual_cloak_drape": [
+     "walk",
      "idle"
     ],
     "casual_cloak_hooded_drape": [
+     "walk",
      "idle"
     ],
     "casual_cloak_hooded_plated": [
+     "walk",
      "idle"
     ],
     "casual_cloak_hooded_skirted": [
+     "walk",
      "idle"
     ],
     "casual_cloak_plated": [
+     "walk",
      "idle"
     ],
     "casual_cloak_short_drape": [
+     "walk",
      "idle"
     ],
     "casual_cloak_short_plated": [
+     "walk",
      "idle"
     ],
     "casual_cloak_short_skirted": [
+     "walk",
      "idle"
     ],
     "casual_cloak_skirted": [
+     "walk",
      "idle"
     ],
     "casual_dress": [
+     "walk",
      "idle"
     ],
     "casual_dress_drape": [
+     "walk",
      "idle"
     ],
     "casual_dress_plated": [
+     "walk",
      "idle"
     ],
     "casual_pants": [
+     "walk",
      "idle"
     ],
     "challenger_straps": [
+     "walk",
      "idle"
     ],
     "champion_straps": [
+     "walk",
      "idle"
     ],
     "coif_neck": [
@@ -290,39 +314,51 @@
      "breathe"
     ],
     "day_gown": [
+     "walk",
      "idle"
     ],
     "day_gown_drape": [
+     "walk",
      "idle"
     ],
     "day_gown_plated": [
+     "walk",
      "idle"
     ],
     "dwynnen_surcoat": [
+     "walk",
      "idle"
     ],
     "dwynnen_surcoat_drape": [
+     "walk",
      "idle"
     ],
     "dwynnen_surcoat_plated": [
+     "walk",
      "idle"
     ],
     "eodoric": [
+     "walk",
      "idle"
     ],
     "eodoric_drape": [
+     "walk",
      "idle"
     ],
     "eodoric_plated": [
+     "walk",
      "idle"
     ],
     "evening_gown": [
+     "walk",
      "idle"
     ],
     "evening_gown_drape": [
+     "walk",
      "idle"
     ],
     "evening_gown_plated": [
+     "walk",
      "idle"
     ],
     "face": [
@@ -339,45 +375,59 @@
      "breathe"
     ],
     "fancy_armbands": [
+     "walk",
      "idle"
     ],
     "formal_brassiere": [
+     "walk",
      "idle"
     ],
     "formal_cloak_drape": [
+     "walk",
      "idle"
     ],
     "formal_cloak_hooded_drape": [
+     "walk",
      "idle"
     ],
     "formal_cloak_hooded_plated": [
+     "walk",
      "idle"
     ],
     "formal_cloak_hooded_skirted": [
+     "walk",
      "idle"
     ],
     "formal_cloak_plated": [
+     "walk",
      "idle"
     ],
     "formal_cloak_skirted": [
+     "walk",
      "idle"
     ],
     "formal_eodoric": [
+     "walk",
      "idle"
     ],
     "formal_eodoric_drape": [
+     "walk",
      "idle"
     ],
     "formal_eodoric_plated": [
+     "walk",
      "idle"
     ],
     "formal_tunic": [
+     "walk",
      "idle"
     ],
     "formal_tunic_drape": [
+     "walk",
      "idle"
     ],
     "formal_tunic_plated": [
+     "walk",
      "idle"
     ],
     "helm": [
@@ -420,15 +470,19 @@
      "breathe"
     ],
     "khajiit_suit": [
+     "walk",
      "idle"
     ],
     "kimono": [
+     "walk",
      "idle"
     ],
     "kimono_drape": [
+     "walk",
      "idle"
     ],
     "kimono_plated": [
+     "walk",
      "idle"
     ],
     "leggings": [
@@ -458,42 +512,55 @@
      "breathe"
     ],
     "loincloth": [
+     "walk",
      "idle"
     ],
     "loincloth_drape": [
+     "walk",
      "idle"
     ],
     "loincloth_long": [
+     "walk",
      "idle"
     ],
     "loincloth_long_drape": [
+     "walk",
      "idle"
     ],
     "loincloth_long_plated": [
+     "walk",
      "idle"
     ],
     "loincloth_plated": [
+     "walk",
      "idle"
     ],
     "long_skirt": [
+     "walk",
      "idle"
     ],
     "long_skirt_drape": [
+     "walk",
      "idle"
     ],
     "long_skirt_plated": [
+     "walk",
      "idle"
     ],
     "long_skirt_slit": [
+     "walk",
      "idle"
     ],
     "long_skirt_slit_drape": [
+     "walk",
      "idle"
     ],
     "long_skirt_slit_plated": [
+     "walk",
      "idle"
     ],
     "open_tunic": [
+     "walk",
      "idle"
     ],
     "pauldrons": [
@@ -510,117 +577,155 @@
      "breathe"
     ],
     "peasant_blouse": [
+     "walk",
      "idle"
     ],
     "plain_robes": [
+     "walk",
      "idle"
     ],
     "plain_robes_drape": [
+     "walk",
      "idle"
     ],
     "plain_robes_hooded": [
+     "walk",
      "idle"
     ],
     "plain_robes_hooded_drape": [
+     "walk",
      "idle"
     ],
     "plain_robes_hooded_plated": [
+     "walk",
      "idle"
     ],
     "plain_robes_plated": [
+     "walk",
      "idle"
     ],
     "priest_robes": [
+     "walk",
      "idle"
     ],
     "priest_robes_drape": [
+     "walk",
      "idle"
     ],
     "priest_robes_plated": [
+     "walk",
      "idle"
     ],
     "priestess_robes": [
+     "walk",
      "idle"
     ],
     "priestess_robes_drape": [
+     "walk",
      "idle"
     ],
     "priestess_robes_plated": [
+     "walk",
      "idle"
     ],
     "reversible_tunic": [
+     "walk",
      "idle"
     ],
     "reversible_tunic_drape": [
+     "walk",
      "idle"
     ],
     "reversible_tunic_plated": [
+     "walk",
      "idle"
     ],
     "sandals": [
+     "walk",
      "idle"
     ],
     "sash": [
+     "walk",
      "idle"
     ],
     "shirt_long_deep": [
+     "walk",
      "idle"
     ],
     "shirt_long_long_hem": [
+     "walk",
      "idle"
     ],
     "shirt_long_round": [
+     "walk",
      "idle"
     ],
     "shirt_long_v": [
+     "walk",
      "idle"
     ],
     "shirt_short_deep": [
+     "walk",
      "idle"
     ],
     "shirt_short_long_hem": [
+     "walk",
      "idle"
     ],
     "shirt_short_round": [
+     "walk",
      "idle"
     ],
     "shirt_short_v": [
+     "walk",
      "idle"
     ],
     "shoes": [
+     "walk",
      "idle"
     ],
     "short_skirt_drape": [
+     "walk",
      "idle"
     ],
     "short_skirt_plated": [
+     "walk",
      "idle"
     ],
     "short_tunic": [
+     "walk",
      "idle"
     ],
     "short_tunic_drape": [
+     "walk",
      "idle"
     ],
     "short_tunic_plated": [
+     "walk",
      "idle"
     ],
     "strapless_dress": [
+     "walk",
      "idle"
     ],
     "strapless_dress_drape": [
+     "walk",
      "idle"
     ],
     "strapless_dress_plated": [
+     "walk",
      "idle"
     ],
     "straps": [
+     "walk",
      "idle"
     ],
     "straps_cross": [
+     "walk",
      "idle"
     ],
     "straps_disc": [
+     "walk",
      "idle"
     ],
     "sword": [
@@ -635,6 +740,7 @@
      "breathe"
     ],
     "tall_boots": [
+     "walk",
      "idle"
     ],
     "thigh_plates": [
@@ -651,15 +757,19 @@
      "breathe"
     ],
     "tights": [
+     "walk",
      "idle"
     ],
     "toga": [
+     "walk",
      "idle"
     ],
     "toga_drape": [
+     "walk",
      "idle"
     ],
     "toga_plated": [
+     "walk",
      "idle"
     ],
     "top": [
@@ -676,15 +786,19 @@
      "breathe"
     ],
     "vest": [
+     "walk",
      "idle"
     ],
     "waist_sash": [
+     "walk",
      "idle"
     ],
     "wrap_drape": [
+     "walk",
      "idle"
     ],
     "wrap_plated": [
+     "walk",
      "idle"
     ]
    }
