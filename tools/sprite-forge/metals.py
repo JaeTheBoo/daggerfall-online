@@ -394,11 +394,11 @@ def _ebony(P):
     obs = [block('sword_guard', (0, 0, 0.032), (0.046, 0.032, 0.03), f, bevel=0.5)]
     obs += mirror_x(lambda x, s: _spike(f'sword_spike_{s}', [(0.018 * x, 0, 0.038), (0.05 * x, 0, 0.046),
                                                            (0.076 * x, 0, 0.068), (0.088 * x, 0, 0.1),
-                                                           (0.09 * x, 0, 0.135)], 0.0045, f, 'diamond',
-                                                          flat=3.0, up=(0, 1, 0)))
+                                                           (0.09 * x, 0, 0.135)], 0.012, f, 'diamond',
+                                                          flat=0.35, up=(0, 1, 0)))
     obs += mirror_x(lambda x, s: _spike(f'sword_hook_{s}', [(0.02 * x, 0, 0.024), (0.042 * x, 0, 0.014),
-                                                          (0.052 * x, 0, -0.008)], 0.0035, f, 'diamond',
-                                                          flat=2.6, up=(0, 1, 0)))
+                                                          (0.052 * x, 0, -0.008)], 0.008, f, 'diamond',
+                                                          flat=0.4, up=(0, 1, 0)))
     obs.append(grip('sword_hilt', GRIP_FOOT, 0.02, 0.016, P['grip'], kind='octagon', wrap='strip', pitch=0.015,
                     depth=0.0009))
     obs += [collar(f'sword_ring_{k}', z, 0.006, 0.0182, f, kind='octagon') for k, z in enumerate((-0.11, -0.05))]
