@@ -232,20 +232,11 @@ export class StaticBatchBuilder {
   }
 
   /**
-   * PERF-EXT23 (2026-09-25, the players: "fps issues in the exterior but
-   * fine in the interior", "me too my friend.. don't know why. I got a
-   * RX6600"): THE MERGE, A UNIT AT A TIME. A streamed pixel's build breathes
-   * between its models (PERF7), and then ran its whole tail in one piece:
-   * this merge, and createMesh's bounds - the whole mesh's sphere and one
-   * per texture group, two passes over every vertex each. A synthetic city
-   * pixel (3,000 models, 600k vertices, 160 groups) put 45-60 ms of that on
-   * ONE frame; a town 6-26 ms. The same merge awaits `breathe()` after each
-   * model's copy, each range of the sphere's two passes (bounds.js
-   * boundsSteps) and each group's copy and sphere, so no unit is over ~0.6
-   * ms, and it hands the spheres over (`bounds`) so createMesh does not
-   * walk the vertices again. The arrays and every sphere are the bytes
-   * finish() and createMesh make. The interior and the dungeon merge once,
-   * at their first frame, and keep finish().
+   * THE MERGE, A UNIT AT A TIME: finish()'s arrays and createMesh's spheres, byte for byte, awaiting `breathe()` after
+   * each model's copy, each range of the sphere's two passes (bounds.js boundsSteps) and each group's copy and sphere,
+   * so no unit is over ~0.6 ms; in one piece, a synthetic city pixel (3,000 models, 600k vertices) takes 45-60 ms of
+   * one frame. It hands the spheres over (`bounds`); createMesh still measures the shadow columns' spheres itself, at
+   * upload, in one piece. The interior and the dungeon merge once, at their first frame, and keep finish().
    * @param {() => Promise<void>} breathe the build's breather
    */
   async finishSliced(breathe) {
@@ -360,8 +351,8 @@ export const SHADOW_COLUMN_RANGE = 8192;
 export const SHADOW_COLUMN_GRID_MAX = 1 << 16;
 
 /**
- * A town pixel's shadow cells. Its merge is one sub-mesh a texture, each across the pixel, so a near map that took a
- * sub-mesh drew the city. The same triangles go in a second index buffer, a range a grid column of their centroids
+ * A town pixel's shadow cells. Its merge is one sub-mesh a texture, each across the pixel, so a near map that takes a
+ * sub-mesh draws the city. The same triangles go in a second index buffer, a range a grid column of their centroids
  * (z, then x), each in the merge's order. A column holds the whole height: a town is wide and low, and a floor would
  * part its walls from its roofs. Each pass yields every `range` triangles. A centroid that is not finite goes in a
  * last cell; null for no finite centroid, or a grid past SHADOW_COLUMN_GRID_MAX.

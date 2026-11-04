@@ -1,6 +1,6 @@
 // A town pixel's static batch keeps its triangles a second time, by grid column, and the near maps (the sun's first
 // two cascades and the lamps' faces) draw only the columns they can see: each picture's sub-mesh spans the whole town,
-// so a map that took a sub-mesh drew the city. The far cascade keeps the merged run. Every map keeps the same depth.
+// so a map that takes a sub-mesh draws the city. The far cascade keeps the merged run. Every map keeps the same depth.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

@@ -21,11 +21,12 @@ cheap without changing the picture. The general laws and instruments are `Perfor
 
 - A flat batch reaches a shadow by its placements' bounds (`src/render/bounds.js`); a run of a static batch's
   sub-meshes is one depth draw.
-- **A town's columns.** Each texture's sub-mesh spans the whole town pixel, so a map that took one drew the city. The
+- **A town's columns.** Each texture's sub-mesh spans the whole town pixel, so a map that takes one draws the city. The
   pixel's static batch also keeps its triangles by 32-unit ground column in a second index buffer
   (`src/render/staticBatch.js` `shadowColumnSteps`, made in the merge's own slices). The sun's two near cascades and
   the lanterns' faces draw only the columns their volume touches. The far cascade draws the merged run: its box takes
-  so many columns that their draws would outnumber the sub-meshes'. Every map keeps the same depth either way.
+  so many columns that their draws would outnumber the sub-meshes'. A batch with a cutout picture, or glass under a
+  window sun, draws its sub-meshes. Every map keeps the same depth either way.
 - Every lantern's static signature is folded in one walk; a lantern's six faces share one walk; the sun's cascades share
   one walk.
 - **The near cascades' read reach.** A surface reads cascade 0 or 1 only within nine tenths of that cascade's radius
@@ -75,7 +76,8 @@ cheap without changing the picture. The general laws and instruments are `Perfor
 ### The stream
 
 - The stream build's slices run in their own animation frame, and the build slice is what the frame left
-  (`src/systems/frameClock.js`); the FPS counter sees it. A pixel's publish tail breathes.
+  (`src/systems/frameClock.js`); the FPS counter sees it. A pixel's publish tail breathes. Only the shadow columns'
+  spheres are measured in one piece, by `createMesh` at upload.
 - Grid promotions are built on the terrain worker (`src/world/terrain/terrainGenClient.js`, `generatePixelTerrain`).
 - The grass field's slot count is swept once; the field survives the floating-origin shift; its rim is placed a slice a
   frame, each cell by a deadline set from the eye's own step, so cells are placed before the eye reaches them

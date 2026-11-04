@@ -2468,7 +2468,9 @@ export class ShadowPass {
       const rec = this.records[cand ? cand.rec[j] : j];
       if (rec.kind === REC_BB) {
         const law = windfallLawOn(rec.windfall);
-        for (const b of (cand ? cand.bb[j] : rec.batches)) {
+        const list = cand ? cand.bb[j] : rec.batches, n = cand ? cand.bn[j] : list.length;
+        for (let at = 0; at < n; at++) {
+          const b = list[at];
           if (!b?.vao || b._dead || b.conceal || frame.isSpectral(b.archive) || b.ghost || !b._shDyn) continue;
           if (b.archive === SHADOW_LIGHT_FLATS || (b.selfCard && !self)) continue;
           if (b.noShadow || b.castOnly || SHADOW_NO_CAST_ARCHIVES.has(b.archive) || (b.size && b.size.h < SHADOW_FLAT_MIN_HEIGHT)) continue;
@@ -2702,7 +2704,7 @@ export class ShadowPass {
     const sphere = b.bounds, size = b.size;
     if (!sphere || !size || b._scales) return false;
     const origin = b.origin, height = size.h;
-    const rad = (b._quads === 1 ? 0 : sphere[3]) + quadHalfDiagonal(size) + crownLean(rec, windRate, law, b, Math.abs(height));
+    const rad = (b._quads === 1 ? 0 : sphere[3]) + (b._place ? placedHalfDiagonal(b) : quadHalfDiagonal(size)) + crownLean(rec, windRate, law, b, Math.abs(height));   // a wood's half-diagonal is kept for its size: the same bits
     const x = sphere[0] + (origin ? origin[0] : 0), y = sphere[1] + (origin ? origin[1] : 0) + height * 0.5, z = sphere[2] + (origin ? origin[2] : 0);
     return this._pastReach(x, y, z, rad, limit);
   }

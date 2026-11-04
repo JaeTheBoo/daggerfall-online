@@ -1426,15 +1426,11 @@ export function createPixelBuild(host) {
     // EV6: the pixel's models sort by MESH at build - one archetype's
     // placements draw back to back and the VAO shadow skips the rebind.
     models.sort((a, b) => a._order - b._order);
-    // PERF-EXT23 (2026-09-25, the players: "fps issues in the exterior but
-    // fine in the interior", "me too my friend.. don't know why. I got a
-    // RX6600"): THE TAIL BREATHES TOO. The merge and createMesh's spheres ran
-    // after the last breath above in one piece - on a synthetic city pixel
-    // 45-60 ms of ONE frame, on a town 6-26 ms, for every town, city and WoD
-    // pixel streamed in. The merge now yields a model's copy, a range of the
-    // sphere's passes and a texture group at a time, and hands createMesh the
-    // spheres it measured, so createMesh walks nothing again. Same arrays,
-    // same spheres, byte for byte; the pixel publishes a few frames later.
+    // THE TAIL BREATHES TOO. Run in one piece after the last breath above, the merge and createMesh's spheres take
+    // 45-60 ms of one frame on a synthetic city pixel, and 6-26 ms on a town's. The merge yields a model's copy, a
+    // range of the sphere's passes and a texture group at a time, and hands createMesh the spheres it measured.
+    // createMesh still measures the shadow columns' spheres itself, in one piece, until the merge hands those over
+    // too. Same arrays, same spheres, byte for byte; the pixel publishes a few frames later.
     const staticMerged = await staticBuilder.finishSliced(() => breather.breathe());   // PERF4
     const staticBatch = staticMerged ? renderer.createMesh(staticMerged, { bounds: staticMerged.bounds }) : null;
     made.staticBatch = staticBatch;   // BUILD-FAIL1

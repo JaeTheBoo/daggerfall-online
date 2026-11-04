@@ -193,8 +193,44 @@
   {
     "name": "SUN-REACH-the-lean-left-out",
     "file": "src/render/shadowPass.js",
-    "old": " + quadHalfDiagonal(size) + crownLean(rec, windRate, law, b, Math.abs(height));",
-    "new": " + quadHalfDiagonal(size);",
+    "old": " : quadHalfDiagonal(size)) + crownLean(rec, windRate, law, b, Math.abs(height));",
+    "new": " : quadHalfDiagonal(size));",
+    "tests": [
+      "test/render/perfsun3.test.js"
+    ]
+  },
+  {
+    "name": "SUN-REACH-a-rebaked-mesh-bounded-by-its-recorded-sphere",
+    "file": "src/render/shadowPass.js",
+    "old": "    if (!own?.bounds || own._vertGen > 0) return false;",
+    "new": "    if (!own?.bounds) return false;",
+    "tests": [
+      "test/render/perfsun3.test.js"
+    ]
+  },
+  {
+    "name": "SUN-REACH-a-single-flat-bounded-by-its-stored-radius",
+    "file": "src/render/shadowPass.js",
+    "old": "const rad = (b._quads === 1 ? 0 : sphere[3]) + (b._place ? placedHalfDiagonal(b) : quadHalfDiagonal(size)) + crownLean",
+    "new": "const rad = (b._quads === 1 ? sphere[3] : sphere[3] + (b._place ? placedHalfDiagonal(b) : quadHalfDiagonal(size))) + crownLean",
+    "tests": [
+      "test/render/perfsun3.test.js"
+    ]
+  },
+  {
+    "name": "SUN-REACH-a-self-scaled-flat-cut",
+    "file": "src/render/shadowPass.js",
+    "old": "    if (!sphere || !size || b._scales) return false;",
+    "new": "    if (!sphere || !size) return false;",
+    "tests": [
+      "test/render/perfsun3.test.js"
+    ]
+  },
+  {
+    "name": "SUN-REACH-the-float-slack-dropped",
+    "file": "src/render/shadowPass.js",
+    "old": "reach[6 + cascade] = SHADOW_CASCADES[cascade] * k + slack;",
+    "new": "reach[6 + cascade] = SHADOW_CASCADES[cascade] * k;",
     "tests": [
       "test/render/perfsun3.test.js"
     ]
