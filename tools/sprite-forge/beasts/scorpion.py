@@ -14,12 +14,12 @@ import materials
 from arthropod import Leg, ground
 from beastkit import Piece, Pose, Skeleton, Skin, chain_weights, hang, rigid, tube
 
-BODY_Z = 0.95
+BODY_Z = 0.8
 LEG_BEARING = (55.0, 80.0, 102.0, 125.0)
 LEG_ROOT_Y = (-0.55, -0.22, 0.12, 0.45)
 LEG_RADII = ((0.0, 0.05), (0.4, 0.04), (0.43, 0.044), (0.75, 0.032), (0.78, 0.028), (1.0, 0.008))
 LEGS = {(s, k): Leg(f'{s}{k}', s, 'body', (0.26 * (1 if s == 'L' else -1), LEG_ROOT_Y[k], BODY_Z - 0.08),
-                    LEG_BEARING[k], (0.78, 0.95, 0.55), rise=0.45, fall=0.78, reach=0.2, radii=LEG_RADII)
+                    LEG_BEARING[k], (0.7, 0.7, 0.45), rise=0.5, fall=0.85, reach=0.12, radii=LEG_RADII)
         for s in 'LR' for k in range(4)}
 TAIL = 6   # five segments and the sting's bulb
 TAIL_STEP = 0.36
@@ -28,9 +28,9 @@ JOINTS = {
     'root': (None, (0.0, 0.0, 0.0)),
     'body': ('root', (0.0, 0.0, BODY_Z)),
 }
-for k in range(TAIL):   # the tail at rest runs straight back and up at a slope
+for k in range(TAIL):   # the tail at rest runs back low, a little rising: its keys arch it up
     JOINTS[f'tail_{k}'] = ('body' if k == 0 else f'tail_{k - 1}',
-                           (0.0, 1.25 + TAIL_STEP * 0.8 * k, BODY_Z + 0.08 + TAIL_STEP * 0.6 * k))
+                           (0.0, 1.25 + TAIL_STEP * 0.95 * k, BODY_Z + 0.08 + TAIL_STEP * 0.3 * k))
 for s in 'LR':
     x = 1.0 if s == 'L' else -1.0
     JOINTS.update({
@@ -151,7 +151,7 @@ def walk(frame, n=5):
         ph = 2 * math.pi * (frame / n + 0.5 * g)
         rot.update(LEGS[s, k].turn(swing=12 * math.cos(ph), raise_=8 * max(0.0, math.sin(ph))))
     rot['body'] = (0, 0, 2 * math.sin(2 * math.pi * frame / n))
-    rot.update(_tail(5, lift=0, sway=4 * math.sin(2 * math.pi * frame / n)))
+    rot.update(_tail(14, lift=0, sway=4 * math.sin(2 * math.pi * frame / n)))
     rot.update(_claws(spread=6, nip=8 * math.sin(2 * math.pi * frame / n)))
     return rot
 
