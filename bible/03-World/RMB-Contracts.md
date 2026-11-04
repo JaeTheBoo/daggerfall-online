@@ -221,6 +221,8 @@ A side looks up to 120 m along its road for its first open ground, takes about t
 and ends two slots past its last. A plot is sized from its house (`plotFromHouse`), so every style's houses fit: its
 frontage the style's draw, never less than a 5 m house and the gaps either side; its depth the house's set back (1.6 to
 3.4 m), the house's depth (the style's) and behind it the style's reserve, or room for a yard tree where one is drawn.
+Where its own road's tiles step into its front yard, its house stands back past them, its wall 0.25 m clear
+(`RIBBON.wallClear`), so no wall stands on a road tile.
 Its door faces the road, and a yard tree stands behind about half the houses. A town no road reaches (35 villages and
 hamlets of the Bay) keeps a thin, broken belt of sectors round its core (`coreEdge`, `roadReach`).
 

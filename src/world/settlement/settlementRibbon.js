@@ -14,9 +14,10 @@ import { hull } from './settlementTree.js';
 /** The ribbon's measures, metres: the trace's step and its reach across a road, a yard's verge between the road's edge
  *  and its plot, the gap between two plots' pads, a house's set back from its plot's front, how far past the core's edge
  *  a road is first looked for, how far along it a side looks for open ground, how many slots a side may miss after its
- *  first plot before it ends, its plots a side for each band, how far out it is traced, and the front yard its own
- *  road's tile steps reach into (2.4 m at most on the Bay's towns), past which a road under a plot bars it. */
-export const RIBBON = Object.freeze({ step: 3, scan: 16, verge: 1.5, padGap: 0.8, set: Object.freeze([1.6, 3.4]), look: 30, clear: 120, misses: 2, perBand: 2, length: 300, frontYard: 3 });
+ *  first plot before it ends, its plots a side for each band, how far out it is traced, the front yard its own road's
+ *  tile steps reach into (2.4 m at most on the Bay's towns), past which a road under a plot bars it, and how far a
+ *  house's front wall stands past its road's last tile there. */
+export const RIBBON = Object.freeze({ step: 3, scan: 16, verge: 1.5, padGap: 0.8, set: Object.freeze([1.6, 3.4]), look: 30, clear: 120, misses: 2, perBand: 2, length: 300, frontYard: 3, wallClear: 0.25 });
 
 /** The pixel's ground, metres a side: no plot within a step of its edge. */
 const PIXEL_M = 819.2;
@@ -100,6 +101,18 @@ export function layoutRibbon(input, env, { core, A: archetype, st: style, pick, 
   const plazaPoly = [[midE - east, midN - north], [midE + east, midN - north], [midE + east, midN + north], [midE - east, midN + north]].map(([e, n]) => /** @type {Pt} */ ([cm(e), cm(n)]));
   /** @type {any[]} */ const cells = [{ id: 'plaza', k: 0, j: -1, a: 0, b: Math.max(east, north), poly: plazaPoly, core: true, natural: core.y, low: core.y, h: core.y, raised: false }];
   const limit = CUT_STEPS_MAX * style.terrace, height = (/** @type {Pt} */ point) => env.heightAt(point[0], point[1]);
+  // the deepest a road's tiles reach across a house's span, metres past its plot's front, between two depths read a
+  // `step` apart; -Infinity where none does
+  const roadUnder = (/** @type {{ at: number[], way: number[] }} */ here, /** @type {number[]} */ out, /** @type {number} */ edge, /** @type {number} */ span, /** @type {number[]} */ [from, to], /** @type {number} */ step) => {
+    let deepest = -Infinity;
+    if (!env.roadAt) return deepest;
+    const rows = Math.max(1, Math.ceil((to - from) / step)), cols = Math.max(1, Math.ceil((2 * span) / step));
+    for (let row = 0; row <= rows; row++) for (let col = 0; col <= cols; col++) {
+      const into = from + ((to - from) * row) / rows, lengthwise = -span + (2 * span * col) / cols, outward = edge + into;
+      if (env.roadAt(here.at[0] + here.way[0] * lengthwise + out[0] * outward, here.at[1] + here.way[1] * lengthwise + out[1] * outward)) deepest = Math.max(deepest, into);
+    }
+    return deepest;
+  };
   // a plot's pad meets its road, whose ground the carve keeps: never under the road's edge along its front, nor under
   // any road within a terrain cell of its rim (a bend, a junction), so no road rises over its yard; and within a step
   // of the road straight out from its gate. Null where those roads climb more than a step past it: no flat pad meets them
@@ -151,11 +164,14 @@ export function layoutRibbon(input, env, { core, A: archetype, st: style, pick, 
       // its plots in slots along the road, each slot's front its own draw, so a slot a barrier drops renames none after it
       const want = Math.max(1, Math.round(bands * RIBBON.perBand * sizeK - draw(31, side) * 2));
       for (let slot = 0, walked = 0, kept = 0, missed = 0; kept < want; slot++) {
-        const house = plotFromHouse(style, draw, slot + 1, side, pick(style.frontage, 8, j, side, slot)), { front, depth } = house, here = chord(line, walked, walked + front);
+        const house = plotFromHouse(style, draw, slot + 1, side, pick(style.frontage, 8, j, side, slot)), { front } = house, here = chord(line, walked, walked + front);
         if (walked + front > total || !here) break;
         walked += front;
         const out = [here.way[1] * side, -here.way[0] * side], edge = here.half + RIBBON.verge, halfFront = front / 2 - RIBBON.padGap / 2;
         const corner = (/** @type {number} */ lengthwise, /** @type {number} */ outward) => /** @type {Pt} */ ([cm(here.at[0] + here.way[0] * lengthwise + out[0] * outward), cm(here.at[1] + here.way[1] * lengthwise + out[1] * outward)]);
+        // its house set back past its own road's tiles in its front yard, so no wall stands on them, and its plot deeper by it
+        const span = halfFront - 0.05 - sideGap(style), deepestRoad = roadUnder(here, out, edge, span + RIBBON.wallClear, [0, RIBBON.frontYard], RIBBON.wallClear);
+        const set = Math.max(house.set, deepestRoad + RIBBON.wallClear + 0.05), depth = set + house.deep + house.behind + 0.05;
         const poly = side > 0 ? [corner(-halfFront, edge), corner(halfFront, edge), corner(halfFront, edge + depth), corner(-halfFront, edge + depth)] : [corner(halfFront, edge), corner(-halfFront, edge), corner(-halfFront, edge + depth), corner(halfFront, edge + depth)];
         made++;
         const heights = [...poly, ringCentroid(poly)].map(height), dry = poly.every((point) => !env.waterAt?.(point[0], point[1]));
@@ -166,7 +182,7 @@ export function layoutRibbon(input, env, { core, A: archetype, st: style, pick, 
           continue;
         }
         cells.push({ id: `r${j}${side > 0 ? 'e' : 'w'}${slot}`, k: slot + 1, j, a: edge, b: edge + depth, poly, natural, low: Math.min(...heights), h: top.top, raised: false, road: [cm(bearing)],
-          frame: { side, at: here.at.map(cm), way: here.way, out, front: cm(front), edge: cm(edge), depth: cm(depth), ground: cm(top.gate), set: cm(house.set), house: cm(house.deep) } });
+          frame: { side, at: here.at.map(cm), way: here.way, out, front: cm(front), edge: cm(edge), depth: cm(depth), ground: cm(top.gate), set: cm(set), house: cm(house.deep) } });
         kept++;
         missed = 0;
       }
@@ -233,7 +249,7 @@ function plotFromHouse(style, draw, k, side, frontage) {
   const front = Math.max(frontage, HOUSE_LEAST + RIBBON.padGap + 0.1 + 2 * sideGap(style) + 0.01);
   const set = choose(RIBBON.set, 16, k, side), deep = choose(style.depth, 10, k, side);
   const behind = Math.max(1, style.back * 0.75, treeDrawn(draw, k, side) ? 2 * (TREE_CLEAR + FEATURE_CLEAR) : 0);
-  return { front, set, deep, depth: set + deep + behind + 0.05 };
+  return { front, set, deep, behind };
 }
 
 /** A ribbon plot's measures, from its frame: its points' law, its plot, the house's set back, depth, half width, its front

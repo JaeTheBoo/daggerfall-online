@@ -909,8 +909,8 @@
   {
     "name": "RIBBON-depth-no-set",
     "file": "src/world/settlement/settlementRibbon.js",
-    "old": "  return { front, set, deep, depth: set + deep + behind + 0.05 };",
-    "new": "  return { front, set, deep, depth: deep + behind + 0.05 };",
+    "old": "        const set = Math.max(house.set, deepestRoad + RIBBON.wallClear + 0.05), depth = set + house.deep + house.behind + 0.05;",
+    "new": "        const set = Math.max(house.set, deepestRoad + RIBBON.wallClear + 0.05), depth = house.deep + house.behind + 0.05;",
     "tests": [
       "test/world/settlement/rmbc6_organic.test.js"
     ]
@@ -929,6 +929,15 @@
     "file": "src/world/settlement/settlementRibbon.js",
     "old": "    if (!treeDrawn(draw, cell.k, side) || yard < 2 * (TREE_CLEAR + FEATURE_CLEAR) || halfFront < 3 || !standsHouse(cell, measures, draw, openShare)) continue;",
     "new": "    if (!treeDrawn(draw, cell.k, side) || yard < 2 * (TREE_CLEAR + FEATURE_CLEAR) || halfFront < 3) continue;",
+    "tests": [
+      "test/world/settlement/rmbc6_organic.test.js"
+    ]
+  },
+  {
+    "name": "RIBBON-house-on-road-tiles",
+    "file": "src/world/settlement/settlementRibbon.js",
+    "old": "        const set = Math.max(house.set, deepestRoad + RIBBON.wallClear + 0.05), depth = set + house.deep + house.behind + 0.05;",
+    "new": "        const set = house.set, depth = set + house.deep + house.behind + 0.05;",
     "tests": [
       "test/world/settlement/rmbc6_organic.test.js"
     ]

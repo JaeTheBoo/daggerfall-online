@@ -206,14 +206,14 @@ test('ORGANIC a plot is sized from its house: in every theatre\'s style a grown 
   }
 });
 
-test('ORGANIC a house never stands across a second road: a track leaving the town by its road, at a bearing merged with the road\'s, crosses no house, while its own road\'s tile steps in a front yard bar none (mutants: the pad\'s face unread, the front yard unspared)', () => {
+test('ORGANIC a house never stands across a second road: a track leaving the town by its road, at a bearing merged with the road\'s, crosses no house, while its own road\'s tile steps in a front yard bar no plot and its house stands back past them, no wall on a road tile (mutants: the pad\'s face unread, the front yard unspared, the house set back past its road, a road under the house)', () => {
   const s = new Float32Array(D * D).fill(60 / M), rect = { xMin: 48, xMax: 80, yMin: 48, yMax: 80 }, paths = new Uint8Array(T * T);
   for (let y = 0; y < T; y++) paths[y * T + 56] = 1;
   for (let t = 0; t < 200; t += 0.25) { const x = Math.floor(56 + Math.sin(0.61) * t), y = Math.floor(81 + Math.cos(0.61) * t); if (x < T && y < T) paths[y * T + x] = 1; }
   const g = standTownGrowth(200, 200, s, townGrowthJob({ mapTableData: { mapId: 7351, locationType: 2 }, name: 'Oakmere' }, 'IliacBay', 17), rect, { paths });
   const { plan } = dressSettlement(g.input, g.layout);
   assert.ok(plan.buildings.length >= 15, `${plan.buildings.length} houses`);
-  for (const b of plan.buildings) {   // its area over a road's tiles: a corner on its own road's tile step at most
+  for (const b of plan.buildings) {   // its area over a road's tiles: none, its own road's tile steps in its front yard too
     const [p0, p1, p2, p3] = b.footprint, n = 40, area = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]) * Math.hypot(p3[0] - p0[0], p3[1] - p0[1]);
     let over = 0;
     for (let u = 0; u < n; u++) for (let v = 0; v < n; v++) {
@@ -221,7 +221,7 @@ test('ORGANIC a house never stands across a second road: a track leaving the tow
       const north = p0[1] + (p1[1] - p0[1]) * a + (p3[1] + (p2[1] - p3[1]) * a - p0[1] - (p1[1] - p0[1]) * a) * w;
       if (paths[Math.floor(north / SAMPLE_M) * T + Math.floor(e / SAMPLE_M)]) over += area / n / n;
     }
-    assert.ok(over < 1, `${b.anchor}: ${over.toFixed(2)} m2 over a road`);
+    assert.equal(over, 0, `${b.anchor}: ${over.toFixed(2)} m2 over a road`);
   }
   assert.ok(g.layout.cells.some((c) => c.id === 'r1e8'), 'a plot its own road\'s tile step reaches into the front yard of stands');
 });
