@@ -101,8 +101,8 @@ alone, so a client that left a published region out, or whose fit refused it, st
 
 Rivers carry discharge from runoff (`hydrology.js` `runoff`, Budyko's shape), lose water in a dry land, and need
 `RIVER_KM2` of drainage. A course's surface never rises; its bed is under it by `riverDepth`. A closed hollow holds
-water to where evaporation meets inflow: brimful and spilling, a terminal lake, or a salt flat. A spring's pool is
-`POOL_PX` across. Channels are carved by the sampler from the courses. The sampler reads the ground between
+water to where evaporation meets inflow: brimful and spilling, a terminal lake, or a salt flat. A spring's pool reaches
+`POOL_PX` from it (its radius, some 150 m). Channels are carved by the sampler from the courses. The sampler reads the ground between
 cells: a lake's shore is where the ground meets its level, and a dune field fades out - never a step or a straight
 shore at a cell's edge (`regionSampler.js` `waterAt`).
 
