@@ -1,9 +1,9 @@
 [
   {
-    "name": "CASTFORGE-classic-first",
+    "name": "CASTFORGE-never-laid-over",
     "file": "src/combat/fpsSpellCasting.js",
-    "old": "  if (forged) return forged;\n",
-    "new": "  if (forged && false) return forged;\n",
+    "old": "    if (forged && art && art.element === element) Object.assign(art, { forged: true, records: forged.records });\n",
+    "new": "",
     "tests": [
       "test/combat/castforge.test.js"
     ]

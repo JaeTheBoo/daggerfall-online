@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 import { readPng } from '../../tools/pngIO.mjs';
 import { CAST_FORGE_DIR, CAST_LAYERS, CAST_LIGHTS, CAST_OUTFIT, CAST_RECORDS, castForgeFiles, castFrameFile, castLayerNames } from '../../src/combat/castForge.js';
 import { CLIMB_LAYERS, CLIMB_OUTFIT } from '../../src/combat/climbForge.js';
-import { ELEMENT_TYPES, NATIVE_SPELL_W, SMALL_FRAME_ADJUST, RIGHT_HAND_UV, drawSpellCastHands, loadCastForgeArt, loadSpellCastArt, spellHandRects } from '../../src/combat/fpsSpellCasting.js';
+import { ELEMENT_TYPES, NATIVE_SPELL_W, SMALL_FRAME_ADJUST, RIGHT_HAND_UV, attachCastForgeArt, drawSpellCastHands, loadCastForgeArt, loadSpellCastArt, spellHandRects } from '../../src/combat/fpsSpellCasting.js';
 import { drawSpellHand } from '../../src/combat/twoHands/spellHand.js';
 
 const root = new URL('../../', import.meta.url);
@@ -109,12 +109,41 @@ test('CAST-FORGE the loader takes every record\'s layers, garments first, or non
   assert.equal(await loadCastForgeArt(palette, d.renderer, 9, d), null, 'an element with no light');
 });
 
-test('CAST-FORGE a cast asks the forge first: with its hands in, the classic archive is never read', async () => {
+test('CAST-FORGE the classic hands stand at once; the forge\'s are laid over them once every frame is in, never half', async () => {
   const d = doors();
-  const classic = async (file) => { throw new Error(`the classic ${file} was read`); };
-  const art = await loadSpellCastArt(classic, palette, d.renderer, ELEMENT_TYPES.Poison, d);
-  assert.equal(art.forged, true);
+  // a plain casting CIF: six single-frame records of the casting records' own sizes
+  const bytes = () => {
+    const parts = CAST_RECORDS.map(({ width: w, height: h }) => {
+      const b = new Uint8Array(12 + w * h);
+      const v = new DataView(b.buffer);
+      v.setInt16(4, w, true); v.setInt16(6, h, true); v.setUint16(8, 0, true); v.setUint16(10, w * h, true);
+      b.fill(1, 12);
+      return b;
+    });
+    const out = new Uint8Array(parts.reduce((n, p) => n + p.length, 0));
+    let at = 0;
+    for (const p of parts) { out.set(p, at); at += p.length; }
+    return out;
+  };
+  const art = await loadSpellCastArt(async () => bytes(), palette, d.renderer, ELEMENT_TYPES.Poison);
+  assert.ok(!art.forged && art.records.every((rec) => rec.tex), 'the classic archive\'s hands first');
+  assert.equal(await attachCastForgeArt(art, palette, d.renderer, ELEMENT_TYPES.Poison, d), art);
+  assert.equal(art.forged, true, 'then the forge\'s, on the same art the rig holds');
   assert.equal(art.records[5].layers.length, 3);
+  const slow = await loadSpellCastArt(async () => bytes(), palette, d.renderer, ELEMENT_TYPES.Fire);
+  attachCastForgeArt(slow, palette, d.renderer, ELEMENT_TYPES.Fire, { ...d, fetchArt: () => new Promise(() => {}) });
+  await new Promise((res) => setTimeout(res, 0));
+  assert.ok(!slow.forged && slow.records[0].tex, 'a fetch that never answers leaves the classic hands drawing');
+  const warn = console.warn;
+  console.warn = () => {};
+  try {
+    const broken = doors(castFrameFile(2, 'fire'));
+    const kept = await loadSpellCastArt(async () => bytes(), palette, broken.renderer, ELEMENT_TYPES.Fire);
+    await attachCastForgeArt(kept, palette, broken.renderer, ELEMENT_TYPES.Fire, broken);
+    assert.ok(!kept.forged, 'a frame missing: the classic hands stay, whole');
+  } finally {
+    console.warn = warn;
+  }
 });
 
 test('CAST-FORGE both hands of a cast wear every layer, the right mirrored; the forged fire\'s fourth frame is no small one', () => {

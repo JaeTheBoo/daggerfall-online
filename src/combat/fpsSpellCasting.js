@@ -145,11 +145,9 @@ export function magicAnimFilename(element) {
  *
  * @returns {Promise<{element:number, records:{width:number,height:number,tex:*}[]}>}
  */
-export async function loadSpellCastArt(getBytes, palette, renderer, element, forge = {}) {
+export async function loadSpellCastArt(getBytes, palette, renderer, element) {
   const fileName = magicAnimFilename(element);
   if (!fileName) return null;
-  const forged = await loadCastForgeArt(palette, renderer, element, forge);
-  if (forged) return forged;
   const cif = new CifRciFile();
   // "Could not load spell anims file {0}" (:169) - DFU throws; the
   // caller here catches and the hands simply do not draw.
@@ -169,6 +167,18 @@ export async function loadSpellCastArt(getBytes, palette, renderer, element, for
     });
   }
   return { element, records };
+}
+
+/**
+ * The forge's casting hands laid over the classic ones (`art`, loadSpellCastArt's) once every frame of theirs is in: its
+ * records become theirs, a layer a garment and the light. The classic hands stand until then, so a slow or failing
+ * fetch never leaves a cast without hands.
+ */
+export function attachCastForgeArt(art, palette, renderer, element, doors) {
+  return loadCastForgeArt(palette, renderer, element, doors).then((forged) => {
+    if (forged && art && art.element === element) Object.assign(art, { forged: true, records: forged.records });
+    return art;
+  });
 }
 
 /** A forged frame's bytes, fetched from the build beside the page. */

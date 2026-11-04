@@ -5,10 +5,11 @@
 import '../modsOff.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { readPng } from '../../tools/pngIO.mjs';
 import {
-  RUN_CANVAS, RUN_FORGE_DIR, RUN_FRAMES, RUN_LOOK_RECORD, attachRunArt, loadRunForgeArt, runFrameAt, runFrameFile, runFrameRect,
+  RUN_CANVAS, RUN_FORGE_DIR, RUN_FRAMES, RUN_LOOK_RECORD, RUN_SETS, attachRunArt, loadRunForgeArt, runFrameAt, runFrameFile,
+  runFrameRect, runForgeFiles,
 } from '../../src/combat/runForge.js';
 import { fistRecordLook } from '../../src/combat/fistArmour.js';
 import { ARMOR_MATERIAL } from '../../src/systems/armorMaterials.js';
@@ -20,8 +21,7 @@ const root = new URL('../../', import.meta.url);
 const rd = (p) => readFileSync(new URL(p, root));
 const json = (p) => JSON.parse(rd(p).toString());
 const spec = json('tools/sprite-forge/specs/RUN.json');
-const SETS = ['Leather', 'Chain', 'Iron', 'Steel', 'Silver', 'Elven', 'Dwarven', 'Mithril', 'Adamantium', 'Ebony',
-  'Orcish', 'Daedric'];
+const SETS = RUN_SETS;
 const png = (k, set = null) => readPng(rd(`public/${runFrameFile(k, set)}`));
 const rgbAt = (i) => (i < 64 ? [i * 3, i * 2, i] : [i, i, i]);
 const palette = { getRed: (i) => rgbAt(i)[0], getGreen: (i) => rgbAt(i)[1], getBlue: (i) => rgbAt(i)[2], get: (i) => ({ r: rgbAt(i)[0], g: rgbAt(i)[1], b: rgbAt(i)[2] }) };
@@ -45,6 +45,8 @@ test('RUN-FORGE the catalogue is the spec, and the running arm is the fists\' ow
   assert.ok(fit['0:2'].tip[1] < fit['0:6'].tip[1], 'the knuckles highest at frame 2, the stroke\'s top');
   assert.equal(runFrameFile(3), `${RUN_FORGE_DIR}RUN_0-3.png`);
   assert.equal(runFrameFile(3, 'Daedric'), `${RUN_FORGE_DIR}RUN_0-3_Daedric.png`);
+  assert.equal(runForgeFiles().length, RUN_FRAMES * (1 + RUN_SETS.length), 'the leather glove\'s and every set\'s');
+  assert.deepEqual(readdirSync(new URL(`public/${RUN_FORGE_DIR}`, root)).sort(), runForgeFiles().map((f) => f.slice(RUN_FORGE_DIR.length)).sort(), 'the folder is the catalogue');
 });
 
 test('RUN-FORGE every look\'s frames: the canvas\'s size, edges hard, the arm leaving only through the foot; up at the top, gone at the bottom', () => {

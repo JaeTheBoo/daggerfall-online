@@ -198,11 +198,12 @@ view.
   wear an outfit, a garment a layer (`climbForge.js` `CLIMB_OUTFIT`), and `wear` swaps one: the door armour comes
   through.
 - **The casting hands' frames.** Each record goes to `public/art/cast/<garment>/cast-<r>.png`, a layer a garment, and
-  each element's light to `public/art/cast/<element>/cast-<r>.png`. The game loads an element's records all at once or
-  not at all (`fpsSpellCasting.js` `loadCastForgeArt`, `src/combat/castForge.js`): each layer is snapped to the
-  player's palette and baked as the classic art is. Both hands of a cast draw the layers in order, the right mirrored;
-  the spell hand beside a weapon draws them on its own side. The records are one size for every element, so the classic
-  fire's small fourth record does not apply. The classic archive stands in while a frame is not in.
+  each element's light to `public/art/cast/<element>/cast-<r>.png`. The classic archive's hands load and draw at once;
+  the forge's are laid over them once every frame of an element is in, never half (`fpsSpellCasting.js`
+  `attachCastForgeArt`, `loadCastForgeArt`, `src/combat/castForge.js`), so a slow fetch never leaves a cast without
+  hands. Each layer is snapped to the player's palette and baked as the classic art is. Both hands of a cast draw the
+  layers in order, the right mirrored; the spell hand beside a weapon draws them on its own side. The records are one
+  size for every element, so the classic fire's small fourth record does not apply.
 - **The running arms' frames.** They go to `public/art/run/` as `RUN_0-<k>.png`, an armour set's own beside them
   (`_Iron`, `fparmour.py --spec`). The rig lays them on the fists' art in the gauntlets' set (`src/combat/runForge.js`):
   all eight of the set's or all eight of the leather glove's, never a mix, each snapped and dyed as the fists' punch is.

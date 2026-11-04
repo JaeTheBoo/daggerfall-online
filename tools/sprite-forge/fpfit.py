@@ -19,6 +19,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import numpy as np  # noqa: E402
 
+import fpbow  # noqa: E402
 import fpforge  # noqa: E402
 import fpmodel  # noqa: E402
 import fpstage  # noqa: E402
@@ -37,8 +38,8 @@ PRIOR_UNIT = np.array([40.0, 40.0, 0.15, 30.0, 30.0, 45.0])   # and each joint's
 SMOOTH_PULL, KEY_PULL, PRIOR_CAP = 0.004, 0.02, 25.0
 SHORT_PULL = 2.0   # score lost a metre the far end falls short of its screen point
 # the hand holding the weapon is never on the screen and never over the eye: its root lies past the screen's left,
-# right or foot, below its middle. Score lost a pixel the root stands inside that, and a metre its depth leaves an
-# arm's reach
+# right or foot, below its middle (a weapon whose root is in sight, `root_seen`, the bow's grip, is free of it). Score
+# lost a pixel the root stands inside that, and a metre its depth leaves an arm's reach
 ROOT_PULL, REACH, REACH_PULL = 0.02, (0.12, 0.9), 2.0
 EDGE = 3   # texels of outline on a canvas's edge that say Daggerfall's canvas cut the weapon there
 # what --shape fits, by weapon: a blade's length is the depths' to set, as an arm's and a leg's are
@@ -56,6 +57,9 @@ BOUNDS = {'focal': (120.0, 900.0), 'blade_w': (0.01, 0.2), 'blade_t': (0.05, 0.8
           'arm_r': (0.5, 1.6), 'fist': (0.6, 1.6), 'hand': (0.6, 1.8), 'cuff': (0.3, 9.0), 'thumb': (0.55, 1.3),
           'fingers': (0.8, 1.5), 'slim': (0.6, 1.2),
           'boot_r': (0.6, 1.6), 'foot': (0.6, 1.6), 'ankle': (70.0, 150.0)}
+SHAPE_KEYS['bow'] = fpbow.SHAPE_KEYS   # the bow's own (fpbow.py)
+SHAPE_STEP.update(fpbow.SHAPE_STEP)
+BOUNDS.update(fpbow.BOUNDS)
 
 
 def pose_of(x, joints=()):
@@ -239,7 +243,8 @@ def evaluate(wpn, fr, x):
     margin = wpn.S['focal'] * fpmodel.root_radius(wpn.weapon, wpn.S, fr.part) / pose['depth']
     past = sum(max(0.0, lo - pose[j[0]], pose[j[0]] - hi) for j in js for lo, hi in (j[2],))
     return (score(img, fr, light, mat, wpn.names) - SHORT_PULL * short
-            - ROOT_PULL * off_screen(*pose['base'], margin) - REACH_PULL * reach - JOINT_PULL * past
+            - (0.0 if fpmodel.WEAPONS[wpn.weapon].get('root_seen') else ROOT_PULL * off_screen(*pose['base'], margin))
+            - REACH_PULL * reach - JOINT_PULL * past
             - sum(w * prior_distance(x, p, js) for p, w in getattr(fr, 'priors', ())))
 
 

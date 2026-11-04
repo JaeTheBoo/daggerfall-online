@@ -26,6 +26,13 @@ export const RUN_LOOK_RECORD = 2;
 /** Frame `k` of the stride, as served: `set` an armour set's own (`_Iron`), none the leather glove's. */
 export const runFrameFile = (k, set = null) => `${RUN_FORGE_DIR}RUN_0-${k}${set ? `_${set}` : ''}.png`;
 
+/** The armour sets the stride is rendered in (fistArmour.js armourSetOf's names). */
+export const RUN_SETS = Object.freeze(['Leather', 'Chain', 'Iron', 'Steel', 'Silver', 'Elven', 'Dwarven', 'Mithril',
+  'Adamantium', 'Ebony', 'Orcish', 'Daedric']);
+
+/** Every forged frame of the stride, the leather glove's and each set's, as served. */
+export const runForgeFiles = () => [null, ...RUN_SETS].flatMap((set) => Array.from({ length: RUN_FRAMES }, (_, k) => runFrameFile(k, set)));
+
 /** The frame a hand shows at the stride's `phase` (handsLaw.js pumpOf's): the right arm's frame k at k eighths of the
  *  stride, the left half a stride behind. */
 export function runFrameAt(phase, hand) {

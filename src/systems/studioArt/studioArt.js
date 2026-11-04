@@ -87,10 +87,10 @@ export const FORGE_FOLDER = 'forge';
 export const isForgeRender = (path) => String(path).split('/')[0] === FORGE_FOLDER;
 /** A first-person frame's name: TryImportCifRci's spelling of a weapon file's frame, with a metal after it or none. */
 const FORGE_CIF = /^(WEAPON\d\d\.CIF)_(\d+)-(\d+)(?:_([a-z]+))?\.png$/i;
-/** The metals a first-person frame may be its own for, spelled as the game asks (`_Daedric`, never `_daedric`), and the
- *  armour sets past them the fists' frames may be (combat/fistArmour.js). */
+/** The metals a first-person frame may be its own for, spelled as the game asks (`_Daedric`, never `_daedric`), the
+ *  armour sets past them the fists' frames may be (combat/fistArmour.js), and the bow types (combat/bowLook.js). */
 const FORGE_METALS = ['Iron', 'Steel', 'Silver', 'Elven', 'Dwarven', 'Mithril', 'Adamantium', 'Ebony', 'Orcish', 'Daedric',
-  'Leather', 'Chain'];
+  'Leather', 'Chain', 'Short'];
 
 /**
  * A first-person frame of the forge's (tools/sprite-forge/fpforge.py), read off its path under the studio

@@ -30,6 +30,7 @@ import { racialFpsWeapon } from '../../systems/lycanthropy.js';   // V4: the tra
 import { EQUIP_SLOTS, equipTableOf, fillEquipTable } from '../../systems/equip.js';   // AUDIT 17e F17; MW-D32 the worn read; MW-EARLY: a save's worn set
 import { fistArmourOf, fistArmourKey, fistRecordLook } from '../fistArmour.js';   // the armour the fists and kicks wear
 import { attachRunArt } from '../runForge.js';   // the forge's running arms, laid on the fists' art
+import { bowLookOf, bowLookKey } from '../bowLook.js';   // each bow type its own first-person frames
 import { drawnEquipTable } from '../../systems/capeShown.js';   // CAPE-TOGGLE: the worn read as the body is drawn
 import { swapPace } from './swapPace.js';   // SWAP-PACE: the swap pause's drain, halved outside the open PvP zone
 import { setItemFields } from '../../systems/item/itemTemplates.js';   // MW-EARLY: a save's items as the restore reads them
@@ -55,7 +56,7 @@ import { installThunderlockSounds, SFX as TL_SFX } from '../../systems/thunderlo
 // separate component in DFU and a separate module here, drawn by the
 // same rig because this is the one surface every FPS-weapon host
 // already mounts - so wiring it here wires all four at once.
-import { fpsSpellCasting, loadSpellCastArt, drawSpellCastHands, magicAnimFilename, readiedHandsFrame, castReleaseS, castEndS } from '../fpsSpellCasting.js';   // RSH1: the readied hands; RPT1026-MISC CAST-PACE: the spell's moment; MW-SHOT-PACE: the hands' end
+import { fpsSpellCasting, loadSpellCastArt, attachCastForgeArt, drawSpellCastHands, magicAnimFilename, readiedHandsFrame, castReleaseS, castEndS } from '../fpsSpellCasting.js';   // RSH1: the readied hands; RPT1026-MISC CAST-PACE: the spell's moment; MW-SHOT-PACE: the hands' end
 import { createClimbHands, climbLens } from '../climbHands.js';   // CLIMB-HANDS: the classic lane's hands on the wall; II: the lens they are pinned through
 import { fieldOfView } from '../../ui/viewSettings.js';   // CLIMB-HANDS II: the world's own field of view, the hands' lens
 // MW-D8: the classic sprite is still the DEFAULT and still the fallback,
@@ -987,14 +988,14 @@ export function createWeaponRig({ renderer, canvas, fetchBytes, palette, audio, 
     const gilded = thunderlock && item?.rarity === 'gilded';   // GILDED1: the Hourlock's frames in gold leaf (thunderlockArt.js gildFrame)
     const key = `${type}:${item?.material ?? 0}:${thunderlock ? (gilded ? 'gilded' : '') : atlasFileName(item, WEAPON_FILE[type] ?? '', undefined, plain ? false : undefined)}`;
     const fist = type === WEAPON_TYPES.Melee ? fistArmourOf(entity?.equip?.slots) : null;   // the gauntlets and boots the fists and kicks show
-    const atlas = fist ? `${key}:${fistArmourKey(fist)}` : key;
+    const atlas = fist ? `${key}:${fistArmourKey(fist)}` : `${key}${bowLookKey(item)}`;   // a bow by its type too (combat/bowLook.js)
     if (!cache.has(atlas)) {
       cache.set(atlas, null);
       (isPistoletType(type)
         ? loadPistoletArt(renderer, { magic: type === WEAPON_TYPES.Pistolet_Magic, gilded })   // PISTOLET: its own strip
         : thunderlock
         ? loadThunderlockArt(renderer, { magic: type === WEAPON_TYPES.Thunderlock_Magic, gilded })
-        : loadFpsWeaponArt(fetchBytes, palette, renderer, type, item?.material ?? 0, item, { plain, look: fist && ((record) => fistRecordLook(fist, record)) }))
+        : loadFpsWeaponArt(fetchBytes, palette, renderer, type, item?.material ?? 0, item, { plain, look: fist ? ((record) => fistRecordLook(fist, record)) : bowLookOf(item) }))
         .then((art) => { cache.set(atlas, art); if (fist && art) return attachRunArt(art, palette, renderer, fist, { material: item?.material ?? 0 }); })   // the running arms in the fists' own armour (combat/runForge.js)
         .catch((e) => console.warn('[weaponRig] art load failed', atlas, e));
     }
@@ -1017,7 +1018,7 @@ export function createWeaponRig({ renderer, canvas, fetchBytes, palette, audio, 
     if (!spellCache.has(element)) {
       spellCache.set(element, null);
       loadSpellCastArt(fetchBytes, palette, renderer, element)
-        .then((art) => spellCache.set(element, art))
+        .then((art) => { spellCache.set(element, art); if (art) return attachCastForgeArt(art, palette, renderer, element); })   // the forge's hands over the classic ones once in
         .catch((e) => console.warn('[weaponRig] spell anim load failed', element, e));
     }
     return spellCache.get(element);

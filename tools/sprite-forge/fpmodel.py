@@ -18,6 +18,7 @@ import numpy as np
 
 import fparm
 import fphand
+import fpbow  # it reads this module only once called
 
 COMMON = {
     'focal': 300.0,      # the eye's focal length, in the screen's pixels
@@ -340,6 +341,12 @@ WEAPONS['castarm'] = dict(WEAPONS['climbarm'], joints={'arm': fphand.JOINTS + fp
                                                             slim=S.get('slim'))})
 
 
+# the bow (WEAPON09): its bow, string, arrow and both arms one part, made again at each pose's joints (fpbow.py)
+WEAPONS['bow'] = {'parts': {'bow': fpbow.part}, 'mats': fpbow.MATS, 'shape': fpbow.SHAPE, 'posed': fpbow.posed,
+                  'length': lambda S, part: fpbow.AXIS, 'girth': lambda S, part: 0.05,
+                  'root_r': lambda S, part: 0.04, 'joints': {'bow': fpbow.JOINTS}, 'root_seen': True}
+
+
 def girth(weapon, S=None, part=None):
     """About how wide a part draws across its root's end, metres: what a seed reads its depth from."""
     S = S or SHAPE
@@ -368,6 +375,8 @@ def _ankle(S=None):
 def posed(weapon, part, v, pose, S=None):
     """A part's vertices `v` bent as `pose` bends its joints (fpstage.pose_matrix places the part; this bends it)."""
     part = part or parts(weapon)[0]
+    if 'posed' in WEAPONS[weapon]:   # a part that makes itself again at its joints (the bow, fpbow.py)
+        return WEAPONS[weapon]['posed'](v, pose, S or SHAPE)
     arm = WEAPONS[weapon].get('arms', {}).get(part)
     if arm:   # the arm (fparm.py): its hand bent at its joints, a joint the pose leaves out at its rest
         side, key = arm
@@ -434,6 +443,7 @@ def palette():
     is drawn in that band too, so it is grey, and dyed as Daggerfall's is."""
     import materials
     return {
+        **fpbow.palette(),
         'blade': _diffuse(materials.speckle('blade', (0.57, 0.57, 0.57), (0.6, 0.6, 0.6), scale=900.0, at=0.45,
                                             rough=0.9, metal=0.0)),
         'boot': _leather('boot', (0.17, 0.05, 0.025), (0.32, 0.14, 0.06), scale=45.0, rough=0.5, crease=0.2,
