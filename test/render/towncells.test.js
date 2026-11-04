@@ -363,6 +363,7 @@ test('a batch with cells takes its merged run in the far cascade: a level\'s cel
 
 test('every map keeps the same depth: in each replay of the lit town, a triangle the replay left out lies wholly outside one of the map\'s clip planes, so it could write no texel, and the depth its drawn triangles leave is, texel for texel, the depth the sub-meshes\' path leaves', async (t) => {
   const { merged, mesh, reps } = await townFrames();
+  assert.ok(merged.shadowIndices && mesh.shadowVao, 'the town\'s mesh carries its columns');
   const P = merged.positions, tris = merged.indices.length / 3;
   const inMerge = new Map();
   for (let k = 0; k < tris; k++) inMerge.set(`${merged.indices[k * 3]},${merged.indices[k * 3 + 1]},${merged.indices[k * 3 + 2]}`, k);
