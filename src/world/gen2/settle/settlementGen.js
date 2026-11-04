@@ -1,4 +1,4 @@
-// WG2 SETTLEMENT 2.0 ("Settlements"): A TOWN MADE FROM ITS GROUND, in the stages the
+// WG2 SETTLEMENT 2.0: A TOWN MADE FROM ITS GROUND, in the stages the
 // specification names - A the site and its footprint, B its entrances, plaza and main roads, C its districts, D its
 // streets, E its plots, F its buildings, G the wells, markets, walls, docks, fields and gardens - each reading the
 // land through a region's sampler (regionSampler.js). The culture's style (data/styles.json) changes the geometry, not
@@ -127,7 +127,7 @@ export function generateBakedTown(S, spec) {
   const maxSlope = style.layout === 'terraced' ? TERRACED_SLOPE : STREET_SLOPE;
   const overWater = style.raised;
   const R = type.radius * (0.85 + 0.3 * rand01(seed, 1));
-  // A DESIGNER'S LAYOUT (spec.layout, src/tools/layoutBuilder.js): its square, its roads, its buildings, its walls, docks
+  // A DESIGNER'S LAYOUT (spec.layout, scenes/townLayoutEditor.js): its square, its roads, its buildings, its walls, docks
   // and fields placed by hand, every other law the generator's own - the footing, the terraces, the sills, the stairs,
   // the yards, the paths, the wall's hull and its gates. Its pieces in the world's frame, its square at the town's centre.
   const authored = spec.layout ?? null;
