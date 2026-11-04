@@ -125,6 +125,18 @@
     }
    },
    "layers": {
+    "anticlere_surcoat": [
+     "idle"
+    ],
+    "anticlere_surcoat_drape": [
+     "idle"
+    ],
+    "anticlere_surcoat_plated": [
+     "idle"
+    ],
+    "armbands": [
+     "idle"
+    ],
     "axe": [
      "walk",
      "attack_axe",
@@ -148,6 +160,9 @@
      "parry",
      "warcry",
      "breathe"
+    ],
+    "belt": [
+     "idle"
     ],
     "bodice": [
      "walk",
@@ -175,6 +190,12 @@
      "warcry",
      "breathe"
     ],
+    "boots": [
+     "idle"
+    ],
+    "boots_laced": [
+     "idle"
+    ],
     "bow": [
      "bow"
     ],
@@ -190,6 +211,57 @@
      "parry",
      "warcry",
      "breathe"
+    ],
+    "brassiere": [
+     "idle"
+    ],
+    "breeches": [
+     "idle"
+    ],
+    "casual_cloak_drape": [
+     "idle"
+    ],
+    "casual_cloak_hooded_drape": [
+     "idle"
+    ],
+    "casual_cloak_hooded_plated": [
+     "idle"
+    ],
+    "casual_cloak_hooded_skirted": [
+     "idle"
+    ],
+    "casual_cloak_plated": [
+     "idle"
+    ],
+    "casual_cloak_short_drape": [
+     "idle"
+    ],
+    "casual_cloak_short_plated": [
+     "idle"
+    ],
+    "casual_cloak_short_skirted": [
+     "idle"
+    ],
+    "casual_cloak_skirted": [
+     "idle"
+    ],
+    "casual_dress": [
+     "idle"
+    ],
+    "casual_dress_drape": [
+     "idle"
+    ],
+    "casual_dress_plated": [
+     "idle"
+    ],
+    "casual_pants": [
+     "idle"
+    ],
+    "challenger_straps": [
+     "idle"
+    ],
+    "champion_straps": [
+     "idle"
     ],
     "coif_neck": [
      "walk",
@@ -217,6 +289,42 @@
      "warcry",
      "breathe"
     ],
+    "day_gown": [
+     "idle"
+    ],
+    "day_gown_drape": [
+     "idle"
+    ],
+    "day_gown_plated": [
+     "idle"
+    ],
+    "dwynnen_surcoat": [
+     "idle"
+    ],
+    "dwynnen_surcoat_drape": [
+     "idle"
+    ],
+    "dwynnen_surcoat_plated": [
+     "idle"
+    ],
+    "eodoric": [
+     "idle"
+    ],
+    "eodoric_drape": [
+     "idle"
+    ],
+    "eodoric_plated": [
+     "idle"
+    ],
+    "evening_gown": [
+     "idle"
+    ],
+    "evening_gown_drape": [
+     "idle"
+    ],
+    "evening_gown_plated": [
+     "idle"
+    ],
     "face": [
      "walk",
      "attack_axe",
@@ -229,6 +337,48 @@
      "parry",
      "warcry",
      "breathe"
+    ],
+    "fancy_armbands": [
+     "idle"
+    ],
+    "formal_brassiere": [
+     "idle"
+    ],
+    "formal_cloak_drape": [
+     "idle"
+    ],
+    "formal_cloak_hooded_drape": [
+     "idle"
+    ],
+    "formal_cloak_hooded_plated": [
+     "idle"
+    ],
+    "formal_cloak_hooded_skirted": [
+     "idle"
+    ],
+    "formal_cloak_plated": [
+     "idle"
+    ],
+    "formal_cloak_skirted": [
+     "idle"
+    ],
+    "formal_eodoric": [
+     "idle"
+    ],
+    "formal_eodoric_drape": [
+     "idle"
+    ],
+    "formal_eodoric_plated": [
+     "idle"
+    ],
+    "formal_tunic": [
+     "idle"
+    ],
+    "formal_tunic_drape": [
+     "idle"
+    ],
+    "formal_tunic_plated": [
+     "idle"
     ],
     "helm": [
      "walk",
@@ -269,6 +419,18 @@
      "warcry",
      "breathe"
     ],
+    "khajiit_suit": [
+     "idle"
+    ],
+    "kimono": [
+     "idle"
+    ],
+    "kimono_drape": [
+     "idle"
+    ],
+    "kimono_plated": [
+     "idle"
+    ],
     "leggings": [
      "walk",
      "attack_axe",
@@ -295,6 +457,45 @@
      "warcry",
      "breathe"
     ],
+    "loincloth": [
+     "idle"
+    ],
+    "loincloth_drape": [
+     "idle"
+    ],
+    "loincloth_long": [
+     "idle"
+    ],
+    "loincloth_long_drape": [
+     "idle"
+    ],
+    "loincloth_long_plated": [
+     "idle"
+    ],
+    "loincloth_plated": [
+     "idle"
+    ],
+    "long_skirt": [
+     "idle"
+    ],
+    "long_skirt_drape": [
+     "idle"
+    ],
+    "long_skirt_plated": [
+     "idle"
+    ],
+    "long_skirt_slit": [
+     "idle"
+    ],
+    "long_skirt_slit_drape": [
+     "idle"
+    ],
+    "long_skirt_slit_plated": [
+     "idle"
+    ],
+    "open_tunic": [
+     "idle"
+    ],
     "pauldrons": [
      "walk",
      "attack_axe",
@@ -308,6 +509,120 @@
      "warcry",
      "breathe"
     ],
+    "peasant_blouse": [
+     "idle"
+    ],
+    "plain_robes": [
+     "idle"
+    ],
+    "plain_robes_drape": [
+     "idle"
+    ],
+    "plain_robes_hooded": [
+     "idle"
+    ],
+    "plain_robes_hooded_drape": [
+     "idle"
+    ],
+    "plain_robes_hooded_plated": [
+     "idle"
+    ],
+    "plain_robes_plated": [
+     "idle"
+    ],
+    "priest_robes": [
+     "idle"
+    ],
+    "priest_robes_drape": [
+     "idle"
+    ],
+    "priest_robes_plated": [
+     "idle"
+    ],
+    "priestess_robes": [
+     "idle"
+    ],
+    "priestess_robes_drape": [
+     "idle"
+    ],
+    "priestess_robes_plated": [
+     "idle"
+    ],
+    "reversible_tunic": [
+     "idle"
+    ],
+    "reversible_tunic_drape": [
+     "idle"
+    ],
+    "reversible_tunic_plated": [
+     "idle"
+    ],
+    "sandals": [
+     "idle"
+    ],
+    "sash": [
+     "idle"
+    ],
+    "shirt_long_deep": [
+     "idle"
+    ],
+    "shirt_long_long_hem": [
+     "idle"
+    ],
+    "shirt_long_round": [
+     "idle"
+    ],
+    "shirt_long_v": [
+     "idle"
+    ],
+    "shirt_short_deep": [
+     "idle"
+    ],
+    "shirt_short_long_hem": [
+     "idle"
+    ],
+    "shirt_short_round": [
+     "idle"
+    ],
+    "shirt_short_v": [
+     "idle"
+    ],
+    "shoes": [
+     "idle"
+    ],
+    "short_skirt_drape": [
+     "idle"
+    ],
+    "short_skirt_plated": [
+     "idle"
+    ],
+    "short_tunic": [
+     "idle"
+    ],
+    "short_tunic_drape": [
+     "idle"
+    ],
+    "short_tunic_plated": [
+     "idle"
+    ],
+    "strapless_dress": [
+     "idle"
+    ],
+    "strapless_dress_drape": [
+     "idle"
+    ],
+    "strapless_dress_plated": [
+     "idle"
+    ],
+    "straps": [
+     "idle"
+    ],
+    "straps_cross": [
+     "idle"
+    ],
+    "straps_disc": [
+     "idle"
+    ],
     "sword": [
      "walk",
      "attack_sword",
@@ -318,6 +633,9 @@
      "parry",
      "warcry",
      "breathe"
+    ],
+    "tall_boots": [
+     "idle"
     ],
     "thigh_plates": [
      "walk",
@@ -332,6 +650,18 @@
      "warcry",
      "breathe"
     ],
+    "tights": [
+     "idle"
+    ],
+    "toga": [
+     "idle"
+    ],
+    "toga_drape": [
+     "idle"
+    ],
+    "toga_plated": [
+     "idle"
+    ],
     "top": [
      "walk",
      "attack_axe",
@@ -344,6 +674,18 @@
      "parry",
      "warcry",
      "breathe"
+    ],
+    "vest": [
+     "idle"
+    ],
+    "waist_sash": [
+     "idle"
+    ],
+    "wrap_drape": [
+     "idle"
+    ],
+    "wrap_plated": [
+     "idle"
     ]
    }
   },
@@ -1307,9 +1649,12 @@
   "casual_cloak_drape",
   "casual_cloak_hooded_drape",
   "casual_cloak_hooded_plated",
+  "casual_cloak_hooded_skirted",
   "casual_cloak_plated",
   "casual_cloak_short_drape",
   "casual_cloak_short_plated",
+  "casual_cloak_short_skirted",
+  "casual_cloak_skirted",
   "casual_dress",
   "casual_dress_drape",
   "casual_dress_plated",
@@ -1333,7 +1678,9 @@
   "formal_cloak_drape",
   "formal_cloak_hooded_drape",
   "formal_cloak_hooded_plated",
+  "formal_cloak_hooded_skirted",
   "formal_cloak_plated",
+  "formal_cloak_skirted",
   "formal_eodoric",
   "formal_eodoric_drape",
   "formal_eodoric_plated",
@@ -3732,12 +4079,15 @@
   "boots_laced": 0.003,
   "brassiere": 0.0045,
   "breeches": 0.0015,
-  "casual_cloak_drape": 0.03,
-  "casual_cloak_hooded_drape": 0.03,
-  "casual_cloak_hooded_plated": 0.03,
-  "casual_cloak_plated": 0.03,
-  "casual_cloak_short_drape": 0.03,
-  "casual_cloak_short_plated": 0.03,
+  "casual_cloak_drape": 0.05,
+  "casual_cloak_hooded_drape": 0.05,
+  "casual_cloak_hooded_plated": 0.05,
+  "casual_cloak_hooded_skirted": 0.05,
+  "casual_cloak_plated": 0.05,
+  "casual_cloak_short_drape": 0.05,
+  "casual_cloak_short_plated": 0.05,
+  "casual_cloak_short_skirted": 0.05,
+  "casual_cloak_skirted": 0.05,
   "casual_dress": 0.0045,
   "casual_dress_drape": 0.03,
   "casual_dress_plated": 0.03,
@@ -3758,10 +4108,12 @@
   "evening_gown_plated": 0.03,
   "fancy_armbands": 0.0075,
   "formal_brassiere": 0.0045,
-  "formal_cloak_drape": 0.03,
-  "formal_cloak_hooded_drape": 0.03,
-  "formal_cloak_hooded_plated": 0.03,
-  "formal_cloak_plated": 0.03,
+  "formal_cloak_drape": 0.05,
+  "formal_cloak_hooded_drape": 0.05,
+  "formal_cloak_hooded_plated": 0.05,
+  "formal_cloak_hooded_skirted": 0.05,
+  "formal_cloak_plated": 0.05,
+  "formal_cloak_skirted": 0.05,
   "formal_eodoric": 0.0075,
   "formal_eodoric_drape": 0.03,
   "formal_eodoric_plated": 0.03,
