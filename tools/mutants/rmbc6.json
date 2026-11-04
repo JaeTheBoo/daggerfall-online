@@ -896,5 +896,41 @@
     "tests": [
       "test/world/settlement/rmbc6_organic.test.js"
     ]
+  },
+  {
+    "name": "RIBBON-front-drawn-alone",
+    "file": "src/world/settlement/settlementRibbon.js",
+    "old": "  const front = Math.max(frontage, HOUSE_LEAST + RIBBON.padGap + 0.1 + 2 * sideGap(style) + 0.01);",
+    "new": "  const front = frontage;",
+    "tests": [
+      "test/world/settlement/rmbc6_organic.test.js"
+    ]
+  },
+  {
+    "name": "RIBBON-depth-no-set",
+    "file": "src/world/settlement/settlementRibbon.js",
+    "old": "  return { front, set, deep, depth: set + deep + behind + 0.05 };",
+    "new": "  return { front, set, deep, depth: deep + behind + 0.05 };",
+    "tests": [
+      "test/world/settlement/rmbc6_organic.test.js"
+    ]
+  },
+  {
+    "name": "RIBBON-tree-no-room",
+    "file": "src/world/settlement/settlementRibbon.js",
+    "old": "  const behind = Math.max(1, style.back * 0.75, treeDrawn(draw, k, side) ? 2 * (TREE_CLEAR + FEATURE_CLEAR) : 0);",
+    "new": "  const behind = Math.max(1, style.back * 0.75);",
+    "tests": [
+      "test/world/settlement/rmbc6_organic.test.js"
+    ]
+  },
+  {
+    "name": "RIBBON-tree-on-garden",
+    "file": "src/world/settlement/settlementRibbon.js",
+    "old": "    if (!treeDrawn(draw, cell.k, side) || yard < 2 * (TREE_CLEAR + FEATURE_CLEAR) || halfFront < 3 || !standsHouse(cell, measures, draw, openShare)) continue;",
+    "new": "    if (!treeDrawn(draw, cell.k, side) || yard < 2 * (TREE_CLEAR + FEATURE_CLEAR) || halfFront < 3) continue;",
+    "tests": [
+      "test/world/settlement/rmbc6_organic.test.js"
+    ]
   }
 ]

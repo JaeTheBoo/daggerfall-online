@@ -186,6 +186,26 @@ test('ORGANIC a grown town keeps its road\'s own grade: on a hillside across its
   assert.ok(beside > 100 && branched.layout.pads.length > 8, `${beside} road points beside ${branched.layout.pads.length} pads`);
 });
 
+test('ORGANIC a plot is sized from its house: in every theatre\'s style a grown town stands houses on most plots it does not leave open, Valenwood\'s and Black Marsh\'s narrow ones and Skyrim\'s shallow ones too, and a yard tree behind about half of them (mutants: the frontage, the depth, the tree\'s room, a tree on a garden)', () => {
+  const rect = { xMin: 56, xMax: 72, yMin: 56, yMax: 72 }, paths = new Uint8Array(T * T);
+  for (let i = 0; i < T; i++) { paths[64 * T + i] = 1; paths[i * T + 64] = 1; }
+  for (let x = rect.xMin; x < rect.xMax; x++) for (let y = rect.yMin; y < rect.yMax; y++) paths[y * T + x] = 0;
+  for (const style of ['IliacBay', 'HighRock', 'Hammerfell', 'Skyrim', 'Morrowind', 'Sumurset', 'Valenwood', 'Elsweyr', 'BlackMarsh', 'Imperial']) {
+    let plots = 0, houses = 0, trees = 0;
+    for (let id = 1; id <= 6; id++) {
+      const job = townGrowthJob({ mapTableData: { mapId: 9000 + id * 7919, locationType: id % 3 }, name: 'Sized' }, style, 1);
+      const g = standTownGrowth(1500, 600, new Float32Array(D * D).fill(80 / M), job, rect, { paths }), { plan } = dressSettlement(g.input, g.layout);
+      const housed = new Set(plan.buildings.map((b) => b.pad)), treed = plan.features.filter((f) => f.kind === 'tree');
+      assert.ok(treed.every((f) => housed.has(f.pad)), `${style}: a yard tree stands behind a house`);
+      plots += plan.plots.length;
+      houses += plan.buildings.length;
+      trees += treed.length;
+    }
+    assert.ok(houses / plots > 0.5, `${style}: ${houses} houses on ${plots} plots`);
+    assert.ok(trees / houses > 0.4 && trees / houses < 0.7, `${style}: ${trees} trees behind ${houses} houses`);
+  }
+});
+
 test('ORGANIC a house never stands across a second road: a track leaving the town by its road, at a bearing merged with the road\'s, crosses no house, while its own road\'s tile steps in a front yard bar none (mutants: the pad\'s face unread, the front yard unspared)', () => {
   const s = new Float32Array(D * D).fill(60 / M), rect = { xMin: 48, xMax: 80, yMin: 48, yMax: 80 }, paths = new Uint8Array(T * T);
   for (let y = 0; y < T; y++) paths[y * T + 56] = 1;

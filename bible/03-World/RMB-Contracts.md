@@ -218,9 +218,11 @@ from its gate, and the gate names that ground (`y`). A plot is not laid where th
 its gate, nor where its pad would cut or fill its ground past the cut's limit.
 
 A side looks up to 120 m along its road for its first open ground, takes about two plots a band (fewer by its draw),
-and ends two slots past its last. Its house stands 1.6 to 3.4 m back, its door to the road; a yard tree stands behind
-about half the houses. A town no road reaches (35 villages and hamlets of the Bay) keeps a thin, broken belt of
-sectors round its core (`coreEdge`, `roadReach`).
+and ends two slots past its last. A plot is sized from its house (`plotFromHouse`), so every style's houses fit: its
+frontage the style's draw, never less than a 5 m house and the gaps either side; its depth the house's set back (1.6 to
+3.4 m), the house's depth (the style's) and behind it the style's reserve, or room for a yard tree where one is drawn.
+Its door faces the road, and a yard tree stands behind about half the houses. A town no road reaches (35 villages and
+hamlets of the Bay) keeps a thin, broken belt of sectors round its core (`coreEdge`, `roadReach`).
 
 A town grows only on a pixel built with its roads (`terrainGen.js`): one built before the network lands stands its core
 alone, and the rebuild the network's landing makes stands its outskirts, so no plan laid without its roads ever stands
