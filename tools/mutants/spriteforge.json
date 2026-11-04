@@ -70,5 +70,23 @@
     "tests": [
       "test/systems/studioArt/forge_moves.test.js"
     ]
+  },
+  {
+    "name": "FORGE-layers-farthest-wins",
+    "file": "src/systems/studioArt/forgeLayers.js",
+    "old": "        if (near >= best[at]) continue;",
+    "new": "        if (near < best[at]) continue;",
+    "tests": [
+      "test/systems/studioArt/forge_layers.test.js"
+    ]
+  },
+  {
+    "name": "FORGE-layers-keys-ignored",
+    "file": "src/systems/studioArt/forgeLayers.js",
+    "old": "        const key = rec.keys?.[frame] ?? frame;",
+    "new": "        const key = frame;",
+    "tests": [
+      "test/systems/studioArt/forge_layers.test.js"
+    ]
   }
 ]

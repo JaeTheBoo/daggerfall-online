@@ -31,6 +31,7 @@ import { LAST_CLASSIC_TEXTURE_ARCHIVE } from '../../formats/textureFile.js';
 import { DYE_COLORS, dyeToken } from '../../characters/dyes.js';
 import { APP_ROOT } from '../appRoot.js';
 import { forgeMovesScale, isForgeMovesArchive } from './forgeMoves.js';
+import { forgeLookEntries } from './forgeLayers.js';
 
 /** Where the studio is served, under the site's root (`public/art/studio/` in the tree). */
 export const STUDIO_DIR = 'art/studio';
@@ -119,6 +120,8 @@ let _decode = decodePng;
 let _generation = 0;
 /** @type {ReturnType<typeof studioEntries>} */
 let _worn = [];
+/** The records the forge's looks compose (forgeLayers.js), each `{ archive, record, frame }`. */
+let _composed = [];
 /** The forge's first-person frames the listing names, by key (forgeCifFile's). @type {Map<string, NonNullable<ReturnType<typeof forgeCifFile>>>} */
 let _forgeCif = new Map();
 /** Each first-person frame's decode, asked once. @type {Map<string, Promise<any>>} */
@@ -164,13 +167,16 @@ async function register({ fetch = (u) => globalThis.fetch(u), root = undefined, 
     const e = forgeCifFile(path);
     if (e && !_forgeCif.has(e.key)) _forgeCif.set(e.key, e);
   }
-  const n = addVendorTextures(_worn.map((e) => ({
+  // the forge's looks: a class archive's records composed from the bodies' and the gear's layers (forgeLayers.js)
+  const composed = forgeLookEntries(files, { bytes, decode });
+  _composed = composed.map(({ archive, record, frame }) => ({ archive, record, frame }));
+  const n = addVendorTextures([...composed, ..._worn.map((e) => ({
     archive: e.archive, record: e.record, frame: e.frame, map: e.map, dye: e.dye,
     studio: true, fileName: `studio:${e.path}`, load: () => bytes(e.path), look: isForgeRender(e.path),
     // the forge's own archives have no TEXTURE file - their pictures are the archive - and stand as big
     // as the class records do
     standIn: isForgeMovesArchive(e.archive), scale: forgeMovesScale(e.archive),
-  })));
+  }))]);
   if (n) _generation++;
   // the forge's own archives are decoded with their class archive (scenes/dataPipeline.js), never all at the boot
   const own = _worn.filter((e) => e.archive > LAST_CLASSIC_TEXTURE_ARCHIVE && !isForgeMovesArchive(e.archive));
@@ -187,6 +193,9 @@ export async function studioLanded() {
 }
 /** The pictures the studio wears, as its listing named them (studioFile's). */
 export const studioWorn = () => _worn;
+/** Every picture the studio paints, its listing's and the ones it composes from the forge's layers: each `{ archive,
+ *  record, frame }`. */
+export const studioPaints = () => [..._worn, ..._composed];
 /** Moves each time the studio registers pictures - what a cache of pictures drawn before it keys on (ui/textureCanvas.js). */
 export const studioGeneration = () => _generation;
 /**
@@ -215,7 +224,7 @@ export async function forgeWeaponPicture(file, record, frame, metal = null) {
 
 /** Test seam: not installed. */
 export function _resetStudioArt() {
-  _install = null; _decoded = Promise.resolve(); _decode = decodePng; _worn = []; _slots.clear();
+  _install = null; _decoded = Promise.resolve(); _decode = decodePng; _worn = []; _composed = []; _slots.clear();
   _forgeCif = new Map(); _cifPictures = new Map(); _bytes = async () => null;
 }
 

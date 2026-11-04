@@ -5,8 +5,7 @@ poses, lights and grade, with each metal's blade (blades.py) in the hand.
 
 Writes `WEAPON04.CIF_<record>-<frame>_<Metal>.png` beside the forge's metal-less frames, which stay the steel's. The
 blade is still rendered grey and the game still dyes it: a metal's frames give it its own shape, its dye its colour. A
-daedric blade's veins glow in a colour of their own, which no dye touches. Each metal's surface (metals.py `SURFACE`)
-is in its blade's grey: hammer marks, panels or cracks read as light and shade, and the dye colours them alike."""
+daedric blade's veins glow in a colour of their own, which no dye touches."""
 import argparse
 import os
 import shutil
@@ -23,7 +22,6 @@ SPEC = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'specs', 'WEAPON
 
 
 GLOW = (1.0, 0.42, 0.06)   # a daedric vein's light: past any lamp's, and never grey, so no dye touches it
-GREY = 0.57   # the blade's grey, the first-person forge's own (fpmodel.py `palette`)
 
 
 def _glow():
@@ -50,15 +48,8 @@ def wield(metal):
         'girth': lambda S, part: look(S)['blade_w'] * (0.6 + 0.4 * look(S)['narrow']),
         'root_r': lambda S, part: look(S)['blade_w'] / 2,
     }
-    def own():   # the metal's surface on the blade, grey and diffuse as the first-person forge lights a metal
-        import materials
-        import metals
-        out = {**palette(), 'blade': fpmodel._diffuse(metals.surface(materials.plain('blade', (GREY,) * 3), metal,
-                                                                     grey=GREY))}
-        if 'glow' in blades.materials(metal):
-            out['glow'] = _glow()
-        return out
-    fpmodel.palette = own
+    if 'glow' in blades.materials(metal):
+        fpmodel.palette = lambda: {**palette(), 'glow': _glow()}
     return base, palette
 
 

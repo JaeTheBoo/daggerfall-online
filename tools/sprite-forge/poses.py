@@ -140,7 +140,7 @@ def lowest(pose, arms=True):
 
 def grounded_body(pose, arms=False):
     """Lower or lift the root so the body's lowest point touches the ground: a knee, a hip or a chest as readily as
-    a sole. The arms are left out, as the animation lays them after (`lay_arm`)."""
+    a sole, and an arm with `arms`."""
     pose.root_loc.z -= lowest(pose, arms)
     return pose
 
@@ -149,22 +149,6 @@ def floor_matrix(pose):
     """The ground under the body, turned as it is: the root's frame at the ground's height, however far
     `grounded_body` sank the root to bring a knee or the chest down."""
     return Matrix.Translation((pose.root_loc.x, pose.root_loc.y, 0.0)) @ Matrix.Rotation(math.radians(pose.yaw), 4, 'Z')
-
-
-def on_floor(pose, at):
-    """A point given over the ground under the body (metres right, back and up), in the root's frame."""
-    return root_matrix(pose).inverted() @ (floor_matrix(pose) @ Vector(at))
-
-
-def lay_arm(pose, side, to, pole, at=None):
-    """Arm `side` laid out: its wrist `to` (x, y) from its shoulder over the ground and `at` metres up (the
-    shoulder's height if None), the elbow toward `pole`, both turned as the body is."""
-    rot = floor_matrix(pose).to_3x3()
-    shoulder = pose.world()[f'uarm_{side}'].translation
-    wrist = shoulder + rot @ Vector((to[0], to[1], 0.0))
-    wrist.z = shoulder.z if at is None else at
-    flat = rot @ Vector((to[0], to[1], 0.0)).normalized()   # the hand laid on along the arm's line, its back up
-    solve_arm(pose, side, wrist, rot @ Vector(pole), hand_dir=flat, hand_up=(0, 0, 1))
 
 
 def grip(pose, side, at, haft, pole, knuckles=None):
@@ -439,15 +423,68 @@ def bow(frame, view, yaw):
     return p, gear
 
 
-# The forge's own animations, which Daggerfall has none of: each one's frame count. They are keyed here alone, with
-# no classic record to fit them to, so every view shows one motion turned. 'fallen' is the death's last frame alone:
+# The forge's own animations, which Daggerfall has none of: each one's frame count. Each plays captured motion
+# (MOVES), the same keys for either body, and every view shows it turned. 'fallen' is the death's last frame alone:
 # the body as it lies once it has fallen, which a body the game lays down without its fall wears
-OWN = {'death': 5, 'fallen': 1, 'parry': 3, 'warcry': 4, 'breathe': 4}
+OWN = {'death': 6, 'fallen': 1, 'parry': 3, 'warcry': 4, 'breathe': 4}
 
 
-def _weapon_reach():
-    """Grip to the weapon's far end, a little sunk in the ground: the sword's point, the axe's spike."""
-    return (SWORD_TIP if WEAPON[0] == 'sword' else 0.92) - 0.03
+# The captured keys (mocap.py --bake, tools/sprite-forge/specs/moves.json): each frame's joint turns and the body's
+# travel over the ground. Only the turns are kept, never the capture
+MOVES = {}
+MOVES_PATH = [os.path.join(os.path.dirname(os.path.abspath(__file__)), 'specs', 'moves.json')]
+
+
+def moves():
+    if not MOVES and os.path.exists(MOVES_PATH[0]):
+        MOVES.update(json.load(open(MOVES_PATH[0])))
+    return MOVES
+
+
+def captured(name, frame, yaw):
+    """Frame `frame` of the captured animation `name`: each joint turned as captured, the body moved by its travel
+    over the ground and set on its lowest point, a knee, a hip or a shoulder blade as readily as a sole."""
+    from mathutils import Quaternion
+    key = moves()[name]['keys'][frame]
+    p = Pose(yaw=yaw + _adj.get('turn', 0.0))
+    for j, q in key.items():
+        if j != 'travel':
+            p.quat[j] = Quaternion(q)
+    tx, ty = key['travel']
+    p.root_loc = Matrix.Rotation(math.radians(p.yaw), 3, 'Z') @ Vector((tx, ty, 0.0))
+    grounded_body(p, arms=True)
+    return p
+
+
+def in_hand(pose, side='R'):
+    """The weapon in `side`'s fist as the captured hand is turned, for a clip whose hand holds a sword: its grip in
+    the fist, its business end out past the thumb, its blades along the knuckles."""
+    H = pose.world()[f'hand_{side}']
+    rot = H.to_3x3()
+    knuckles = rot @ Vector((0, 0, -1))   # the hand's long axis, wrist to knuckles
+    thumb = rot @ Vector((0, -1 if side == 'R' else 1, 0))   # where mocap.retarget lays the thumb
+    return frame_matrix(H.translation + knuckles * FIST, thumb, knuckles)
+
+
+def held(pose, haft, side='R', blades=(-0.7, 0.1, 0.7)):
+    """The weapon in `side`'s fist where the captured hand is, its haft along `haft` (body space): a hand captured
+    empty and at rest has a turn no weapon would follow. The arm is solved again to the same fist, its elbow kept."""
+    W = pose.world()
+    R = root_matrix(pose)
+    H = W[f'hand_{side}']
+    fist = H.translation + H.to_3x3() @ Vector((0, 0, -FIST))
+    shoulder, elbow = W[f'uarm_{side}'].translation, W[f'farm_{side}'].translation
+    line = (fist - shoulder).normalized()
+    pole = (elbow - shoulder) - (elbow - shoulder).project(line)
+    # its far end never through the floor: a point aimed lower is raised, its heading kept, until it clears
+    h = (R.to_3x3() @ Vector(haft)).normalized()
+    reach = SWORD_TIP if WEAPON[0] == 'sword' else 0.92
+    if fist.z + h.z * reach < 0.03 and fist.z < reach:
+        z = (0.03 - fist.z) / reach
+        flat = Vector((h.x, h.y, 0.0)).normalized() * math.sqrt(max(0.0, 1 - z * z))
+        h = Vector((flat.x, flat.y, z))
+    at_w, haft_w, _ = grip(pose, side, R.inverted() @ fist, R.inverted().to_3x3() @ h, R.inverted().to_3x3() @ pole)
+    return frame_matrix(at_w, haft_w, R.to_3x3() @ Vector(blades))
 
 
 def dropped(pose, at, along, lift=0.03):
@@ -458,145 +495,54 @@ def dropped(pose, at, along, lift=0.03):
     return frame_matrix(F @ Vector((at[0], at[1], lift)), z, Vector((0, 0, 1)).cross(z))
 
 
-# Death: struck, down on the right knee leaning on the planted weapon, slipping off it, down on the chest, still.
-# The body falls about its hips (the pelvis), so the fallen body lies over the spot it stood on. A fallen body's
-# arms are laid on the ground (`DEATH_ARMS`), as no turn of the shoulder alone lays them flat
-DEATH = [
-    {'pelvis': (-4, 0, -8), 'spine': (-10, 2, -4), 'chest': (-12, 2, -6), 'neck': (-4, 0, 0), 'head': (-24, 8, -10),
-     'thigh_L': (-18, -6, -8), 'shin_L': (34, 0, 0), 'foot_L': (-14, 0, 8),
-     'thigh_R': (-8, 8, 10), 'shin_R': (24, 0, 0), 'foot_R': (-14, 0, -8),
-     'clav_L': (0, -4, 0), 'clav_R': (0, 8, 0)},
-    {'pelvis': (6, 0, 6), 'spine': (14, 0, 0), 'chest': (12, 0, -4), 'neck': (16, 0, 0), 'head': (14, -8, 8),
-     'thigh_L': (-106, -10, -10), 'shin_L': (100, 0, 0), 'foot_L': (0, 0, 10),
-     'thigh_R': (-2, 6, 6), 'shin_R': (96, 0, 0), 'foot_R': (70, 0, -6),
-     'clav_L': (0, -2, 0), 'uarm_L': (-30, -10, 10), 'farm_L': (-40, 0, 0), 'clav_R': (0, 4, 0)},
-    {'pelvis': (40, -12, 14), 'spine': (14, -4, 0), 'chest': (8, -4, -4), 'neck': (8, 0, 0), 'head': (-14, -6, 10),
-     'thigh_L': (-80, -14, -10), 'shin_L': (90, 0, 0), 'foot_L': (10, 0, 10),
-     'thigh_R': (-34, 8, 6), 'shin_R': (100, 0, 0), 'foot_R': (60, 0, -6),
-     'clav_L': (0, -10, 0), 'clav_R': (0, 6, 0)},
-    {'pelvis': (82, -6, 18), 'spine': (6, 0, 0), 'chest': (2, 0, 0), 'neck': (-16, 0, 0), 'head': (-16, 0, 30),
-     'thigh_L': (4, -10, -50), 'shin_L': (36, 0, 0), 'foot_L': (40, 0, 10),
-     'thigh_R': (2, 8, 30), 'shin_R': (20, 0, 0), 'foot_R': (45, 0, -6),
-     'clav_L': (0, -10, 0), 'clav_R': (0, 10, 0)},
-    {'pelvis': (90, -2, 24), 'spine': (2, 0, 0), 'chest': (0, 0, 0), 'neck': (-20, 0, 0), 'head': (-12, 0, 70),
-     'thigh_L': (0, -18, -75), 'shin_L': (24, 0, 0), 'foot_L': (50, 0, 10),
-     'thigh_R': (0, 6, 55), 'shin_R': (6, 0, 0), 'foot_R': (60, 0, -6),
-     'clav_L': (0, -14, 0), 'clav_R': (0, 6, 0)},
-]
-# each fallen frame's arms: side -> (wrist from the shoulder over the ground, elbow's pole, wrist's height)
-DEATH_ARMS = {
-    2: {'L': ((0.30, -0.42), (1, 0, 0.2), 0.06), 'R': ((-0.12, -0.10), (-1, 0.4, 0.3), None)},
-    3: {'L': ((0.32, -0.36), (1, 0.2, 0.3), 0.05), 'R': ((-0.22, 0.34), (-0.3, 0, 1), 0.05)},
-    4: {'L': ((0.22, -0.50), (1, 0, 0.2), 0.045), 'R': ((-0.36, 0.22), (-0.3, 0, 1), 0.045)},
-}
+def dropped_by(pose, side='R'):
+    """The weapon let go from `side`'s hand: flat on the ground under it, pointing on out from the arm."""
+    W = pose.world()
+    Fi = floor_matrix(pose).inverted()
+    hand, shoulder = Fi @ W[f'hand_{side}'].translation, Fi @ W[f'uarm_{side}'].translation
+    out = Vector((hand.x - shoulder.x, hand.y - shoulder.y))
+    out = out.normalized() if out.length > 1e-3 else Vector((-1.0, 0.0))
+    return dropped(pose, (hand.x + out.x * 0.04, hand.y + out.y * 0.04), (out.x, out.y))
+
+
+# Death (Death01): struck, the knees going, down hard and over onto the back, still. The fist lets the weapon go as
+# the body goes over, and it lies flat by the right hand
+DEATH_DROP = 3   # the first frame the weapon lies on the ground
 
 
 def death(frame, view, yaw):
-    p = stance(DEATH[frame], yaw, ground=grounded_body)
-    for side, (to, pole, at) in DEATH_ARMS.get(frame, {}).items():
-        lay_arm(p, side, to, pole, at)
-    gear = {}
-    if frame == 0:   # the free hand clutched to the wound; the weapon held loosely, out to the side and dipping
-        solve_arm(p, 'L', p.world()['spine'] @ Vector((0.05, -0.22, 0.04)),
-                  root_matrix(p).to_3x3() @ Vector((1, 0.4, -0.6)))
-        gear['axe'] = axe_at(p, (-0.38, -0.10, 0.80), (-0.3, -0.55, -0.6), (-0.7, 0.1, 0.7), pole_r=(-1, 0.6, -0.3))
-    elif frame == 1:   # planted point down before the right knee, the fist on its grip
-        gear['axe'] = axe_at(p, on_floor(p, (-0.30, -0.40, _weapon_reach())), (0.04, 0.0, -1.0), (0.0, -1.0, 0.0),
-                             pole_r=(-1, 0.2, -0.4))
-    elif frame == 2:   # let go: toppling away to the right, its point still in the ground
-        F = floor_matrix(p)
-        up = (F.to_3x3() @ Vector((-0.55, 0.05, 0.6))).normalized()   # from the point toward the grip
-        point = F @ Vector((-0.32, -0.42, 0.0))
-        gear['axe'] = frame_matrix(point + up * _weapon_reach(), -up, F.to_3x3() @ Vector((0, -1, 0)))
-    else:   # on the ground by the right hand
-        gear['axe'] = dropped(p, (-0.52, -0.28), (-0.45, -0.9))
-    gear['fist'] = {'L': False, 'R': frame < 2}
-    return p, gear
+    p = captured('death', frame, yaw)
+    if frame < DEATH_DROP:   # still in the fist, its point sagging
+        return p, {'axe': held(p, (-0.15, -0.45, -0.88)), 'fist': {'L': False, 'R': True}}
+    return p, {'axe': dropped_by(p), 'fist': {'L': False, 'R': False}}
 
 
 def fallen(frame, view, yaw):
-    return death(len(DEATH) - 1, view, yaw)
+    return death(OWN['death'] - 1, view, yaw)
 
 
-# Parry: the weapon thrown up across the body, the blow taken on it and the body driven back, then thrown off
-PARRY = [
-    {'pelvis': (0, 0, -10), 'spine': (-2, 0, -6), 'chest': (-2, 0, -6), 'neck': (4, 0, 6), 'head': (-8, 0, 8),
-     'thigh_L': (-24, -12, -12), 'shin_L': (28, 0, 0), 'foot_L': (-4, 0, 12),
-     'thigh_R': (18, 14, 12), 'shin_R': (30, 0, 0), 'foot_R': (-18, 0, -8)},
-    {'pelvis': (-6, 0, -14), 'spine': (-8, 0, -6), 'chest': (-6, 0, -6), 'neck': (0, 0, 6), 'head': (-2, 0, 10),
-     'thigh_L': (-30, -12, -12), 'shin_L': (40, 0, 0), 'foot_L': (-10, 0, 12),
-     'thigh_R': (22, 14, 12), 'shin_R': (44, 0, 0), 'foot_R': (-26, 0, -8)},
-    {'pelvis': (2, 0, 8), 'spine': (4, 0, 6), 'chest': (2, 0, 6), 'neck': (4, 0, -4), 'head': (-6, 0, -4),
-     'thigh_L': (-22, -12, -12), 'shin_L': (24, 0, 0), 'foot_L': (-2, 0, 12),
-     'thigh_R': (16, 14, 12), 'shin_R': (26, 0, 0), 'foot_R': (-14, 0, -8)},
-]
-# the weapon in each frame: (right fist, its line, its blades) in body space. The sword's blade rises across the
-# face, edge out; the axe's haft is held level overhead in both fists
-PARRY_HOLD = {
-    'sword': [((-0.24, -0.40, 1.58), (0.78, -0.10, 0.62), (0.0, -1.0, 0.0)),
-              ((-0.20, -0.32, 1.48), (0.88, -0.05, 0.46), (0.0, -1.0, 0.0)),
-              ((-0.40, -0.34, 1.34), (-0.45, -0.50, 0.74), (-0.7, 0.0, 0.7))],
-    'axe': [((-0.30, -0.30, 1.56), (1.0, 0.0, 0.12), (0.0, 0.0, 1.0)),
-            ((-0.28, -0.24, 1.48), (1.0, 0.05, 0.05), (0.0, 0.0, 1.0)),
-            ((-0.36, -0.30, 1.30), (0.4, -0.8, 0.45), (-0.7, 0.1, 0.7))],
-}
-
-
+# Parry (Sword_Block): crouched into the guard with the blade across the body, the blow taken on it, risen out of it.
+# The captured fist holds a sword, so the weapon follows it
 def parry(frame, view, yaw):
-    p = stance(PARRY[frame], yaw)
-    at, line, blades = PARRY_HOLD['sword' if WEAPON[0] == 'sword' else 'axe'][frame]
-    left = -0.09 if WEAPON[0] == 'sword' else 0.42
-    axe = axe_at(p, at, line, blades, left_at=left, pole_r=(-1, 0.3, -0.6), pole_l=(1, 0.3, -0.6))
-    return p, {'axe': axe}
+    p = captured('parry', frame, yaw)
+    return p, {'axe': in_hand(p)}
 
 
-# War cry: the weapon raised high in the right fist, the head thrown back to roar, then shaken at the foe with the
-# free fist, and down again
-WARCRY = [
-    {'pelvis': (0, 0, 6), 'spine': (-2, 0, 0), 'chest': (-4, 0, 4), 'neck': (0, 0, 0), 'head': (-10, 0, 4),
-     'thigh_L': (-20, -12, -12), 'shin_L': (14, 0, 0), 'foot_L': (2, 0, 12),
-     'thigh_R': (14, 14, 12), 'shin_R': (16, 0, 0), 'foot_R': (-2, 0, -8),
-     'clav_L': (0, -6, 0), 'uarm_L': (-20, -30, 0), 'farm_L': (-70, 0, 0), 'clav_R': (0, 10, 0)},
-    {'pelvis': (-4, 0, 8), 'spine': (-8, 0, 2), 'chest': (-10, 0, 4), 'neck': (-6, 0, 0), 'head': (-26, 0, 6),
-     'thigh_L': (-24, -14, -12), 'shin_L': (18, 0, 0), 'foot_L': (2, 0, 12),
-     'thigh_R': (16, 16, 12), 'shin_R': (20, 0, 0), 'foot_R': (-4, 0, -8),
-     'clav_L': (0, -16, 0), 'uarm_L': (-30, -70, 0), 'farm_L': (-90, 0, 0), 'clav_R': (0, 20, 0)},
-    {'pelvis': (2, 0, 2), 'spine': (2, 0, -2), 'chest': (-6, 0, -2), 'neck': (2, 0, 0), 'head': (-8, 0, -4),
-     'thigh_L': (-26, -14, -12), 'shin_L': (22, 0, 0), 'foot_L': (2, 0, 12),
-     'thigh_R': (18, 16, 12), 'shin_R': (24, 0, 0), 'foot_R': (-4, 0, -8),
-     'clav_L': (0, -12, 0), 'uarm_L': (-36, -56, 0), 'farm_L': (-124, 0, 0), 'clav_R': (0, 22, 0)},
-    {'pelvis': (0, 0, 6), 'spine': (0, 0, 0), 'chest': (-2, 0, 4), 'neck': (2, 0, 0), 'head': (-12, 0, 4),
-     'thigh_L': (-20, -12, -12), 'shin_L': (14, 0, 0), 'foot_L': (2, 0, 12),
-     'thigh_R': (14, 14, 12), 'shin_R': (16, 0, 0), 'foot_R': (-2, 0, -8),
-     'clav_L': (0, -6, 0), 'uarm_L': (-10, -24, 0), 'farm_L': (-50, 0, 0), 'clav_R': (0, 8, 0)},
-]
-# the right fist and the weapon's line: raised, high, shaken higher, lowered
-WARCRY_HOLD = [((-0.40, -0.18, 1.62), (-0.15, -0.2, 1.0)), ((-0.36, -0.08, 2.02), (-0.08, 0.05, 1.0)),
-               ((-0.30, -0.16, 2.04), (0.22, -0.25, 1.0)), ((-0.38, -0.20, 1.40), (-0.25, -0.45, 0.85))]
-
-
+# War cry (Yes): the weapon arm thrown up and shaken at the foe, and down again. The weapon rides up out of the fist
+# along the forearm
 def warcry(frame, view, yaw):
-    p = stance(WARCRY[frame], yaw)
-    at, line = WARCRY_HOLD[frame]
-    axe = axe_at(p, at, line, (-1.0, 0.0, 0.0), pole_r=(-1, 0.4, -0.2))
-    return p, {'axe': axe, 'fist': {'L': True, 'R': True}}
+    p = captured('warcry', frame, yaw)
+    W = p.world()
+    fore = (W['hand_R'].translation - W['farm_R'].translation).normalized()
+    haft = root_matrix(p).inverted().to_3x3() @ (fore + Vector((0.0, 0.0, 0.8)))
+    return p, {'axe': held(p, tuple(haft))}
 
 
-# The idle breathing: the fitted idle (a frame of Daggerfall's) as its first frame, then in, held and out again. The
-# chest lifts and opens, the shoulders rise with it, the head settles back, and the weapon rides up a little
-BREATH = [0.0, 0.6, 1.0, 0.45]
-
-
+# Breathing (Idle_Loop): the weight shifting, the chest rising and falling, the weapon carried low in the right fist,
+# its blades edge on to the body so no flat of them turns up into the light
 def breathe(frame, view, yaw):
-    global _adj
-    _adj = FIT.get(f'idle:{view}:0', {})
-    b = BREATH[frame]
-    rot = {j: tuple(v) for j, v in _adj.get('rot', {}).items()}
-    for j, d in {'spine': (-1.2, 0, 0), 'chest': (-2.4, 0, 0), 'neck': (1.2, 0, 0), 'head': (1.6, 0, 0),
-                 'clav_L': (0, -2.5, 0), 'clav_R': (0, 2.5, 0)}.items():
-        rot[j] = tuple(a + b * c for a, c in zip(rot.get(j, (0, 0, 0)), d))
-    _adj = {**_adj, 'rot': rot, 'grip': tuple(Vector(_adj.get('grip', (0, 0, 0))) + Vector((0, 0, 0.012 * b)))}
-    return idle(0, view, yaw)
+    p = captured('breathe', frame, yaw)
+    return p, {'axe': held(p, (-0.12, -0.55, -0.82), blades=(0.0, -0.83, 0.55))}
 
 
 ANIMS = {'idle': idle, 'walk': walk, 'attack': attack, 'hurt': hurt, 'bow': bow,
@@ -604,7 +550,7 @@ ANIMS = {'idle': idle, 'walk': walk, 'attack': attack, 'hurt': hurt, 'bow': bow,
 
 
 # which fists close round a grip: the axe's right hand (both hands in the attack), the bow's and the string's
-FISTS = {'idle': 'R', 'walk': 'R', 'hurt': 'R', 'attack': 'LR', 'bow': 'LR', 'parry': 'LR', 'breathe': 'R'}
+FISTS = {'idle': 'R', 'walk': 'R', 'hurt': 'R', 'attack': 'LR', 'bow': 'LR', 'parry': 'R', 'warcry': 'R', 'breathe': 'R'}
 
 
 def pose_for(anim, frame, view, yaw, adj=None):

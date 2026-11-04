@@ -1,14 +1,13 @@
 // The sprite forge's own animations of a class archive (tools/sprite-forge/poses.py `OWN`) - a death, the
 // body fallen, a parry, a war cry and a breathing idle - as an archive of their own, 39000 plus the class archive's.
 //
-//   - the table: each spec's own records are poses.py's animations in five views, in the game's order, each canvas
-//     centred on the body's spot
 //   - the number: the forge's own archives are a registered block past TEXTURE.511; a view for each orientation
 //   - the body: a forged foe drawn alive a moment ago falls, once, from the view it was seen in; one laid down later
 //     lies fallen; any other lies as its classic corpse
 //   - the fall: a corpse of the forge's plays once and holds its last frame
 //   - the size: the forge's own pictures stand by the class records' scale, through the texture door
 //   - the drive: MobileUnit stamps when it was last drawn alive
+//   - the keys: each animation's captured frames, every joint turned, from a clip free to pass on
 //   - (ARENA2) every forged class archive's records carry that scale
 //
 // The pictures the tests make are their own (tools/pngIO.mjs): no game data.
@@ -49,21 +48,6 @@ const wornFor = (archive, records) => records.map((record) => ({ archive: FORGE_
 const foe = (ago, orientation = 0, now = 10_000) => ({
   mobileArchive: 482, mobileType: 141,
   mobile: { drivenAt: now - ago, orientation, basics: { corpseTexture: { archive: 380, record: 1 } } },
-});
-
-test('FM1: each spec\'s own records are poses.py\'s animations in five views, in the game\'s order, each canvas centred on the body', () => {
-  assert.deepEqual(OWN.map(([a]) => a), Object.keys(FORGE_MOVES), 'the forge\'s order is the game\'s');
-  assert.deepEqual(OWN.map(([a], k) => [a, k * 5]), Object.entries(FORGE_MOVES), 'five records each');
-  for (const spec of specs) {
-    const want = OWN.flatMap(([anim, frames]) => [0, 1, 2, 3, 4].map((view) => ({ anim, view, frames })));
-    assert.deepEqual(spec.own.map(({ anim, view, frames }) => ({ anim, view, frames })), want, `${spec.archive}`);
-    for (const [r, rec] of spec.own.entries()) {
-      const [w, h] = rec.canvas;
-      assert.ok(w % 2 === 1 && rec.place[0] === (w - 1) / 2, `${spec.archive} own ${r}: the body's spot is the middle column`);
-      // the lowest pixel is the last row, so the ground lies on it or, where the soles round up a pixel, just under it
-      assert.ok(rec.place[1] > h / 2 && rec.place[1] <= h + 3, `${spec.archive} own ${r}: the ground at the canvas's foot`);
-    }
-  }
 });
 
 test('FM2: the forge\'s own archives are a registered block past TEXTURE.511; each orientation is drawn from the nearest of five views', () => {
@@ -160,6 +144,30 @@ test('FM6: MobileUnit stamps when it was last drawn alive', () => {
   const before = globalThis.performance.now();
   unit.update(0.016, {}, 0, [0, 0, 0], [0, 0, 5]);
   assert.ok(unit.drivenAt >= before && unit.drivenAt <= globalThis.performance.now(), `${unit.drivenAt}`);
+});
+
+test('FM8: each of the forge\'s own animations plays captured keys: a key a frame, every joint a turn, the body\'s travel, and the clip it came from, free to pass on', () => {
+  const moves = JSON.parse(readFileSync(join(root, 'tools/sprite-forge/specs/moves.json'), 'utf8'));
+  const joints = ['pelvis', 'spine', 'chest', 'neck', 'head', ...['clav', 'uarm', 'farm', 'hand', 'thigh', 'shin', 'foot']
+    .flatMap((j) => [`${j}_L`, `${j}_R`])];
+  for (const [anim, frames] of OWN) {
+    if (anim === 'fallen') { assert.ok(!moves.fallen, 'the body fallen is the death\'s last frame'); continue; }
+    const m = moves[anim];
+    assert.ok(m, `${anim} has keys`);
+    assert.equal(m.keys.length, frames, `${anim}: a key a frame`);
+    assert.equal(m.picked.length, frames, `${anim}: the frames picked`);
+    assert.match(m.source, /CC0/, `${anim}: ${m.source}`);
+    assert.ok(m.clip, anim);
+    for (const [k, key] of m.keys.entries()) {
+      for (const j of joints) {
+        const q = key[j];
+        assert.ok(Array.isArray(q) && q.length === 4, `${anim} ${k} ${j}`);
+        assert.ok(Math.abs(Math.hypot(...q) - 1) < 1e-3, `${anim} ${k} ${j}: a turn, |q| ${Math.hypot(...q)}`);
+      }
+      assert.ok(key.travel.length === 2 && key.travel.every(Number.isFinite), `${anim} ${k} travel`);
+      assert.ok(Math.hypot(...key.travel) < 1.5, `${anim} ${k}: the body stays near where it stood`);
+    }
+  }
 });
 
 test('FM7 (ARENA2): every forged class archive\'s records carry the scale the forge\'s own stand by', { skip: !ARENA2 && 'ARENA2_PATH is not set' }, () => {

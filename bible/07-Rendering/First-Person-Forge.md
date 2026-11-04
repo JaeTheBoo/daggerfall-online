@@ -62,13 +62,12 @@ view.
   its back notched; orcish flares, its back hooked; daedric's front edge waves, its back is barbed and veins glow
   inside its bevels. Steel's is the fitted blade.
 - **The metals' frames.** `tools/sprite-forge/fpmetals.py` renders WEAPON04's frames once for each other metal, at the
-  same poses, lights and grade, with that metal's blade in hand. The blade wears its metal's surface in the forge's
-  grey (`metals.py` `SURFACE`), so hammer marks, panels or cracks read as light and shade under the dye. A daedric
-  vein's glow is a material of its own, never grey, so it keeps its colour.
-- **The arm.** Every picture with a hand in it wears one arm (`tools/sprite-forge/fparm.py`): the punches its right,
-  the climbing hands its left (the right mirrored). The root is the elbow. Its look is its garments, one a layer: the
-  arm's (a linen sleeve) and the hand's (a leather gauntlet). An outfit names a garment a layer, so armour is a garment
-  more, swapped without the rest.
+  same poses, lights and grade, with that metal's blade in hand. A daedric vein's glow is a material of its own, never
+  grey, so it keeps its colour.
+- **The arm.** Every picture with a hand in it wears one arm (`tools/sprite-forge/fparm.py`): the punches its right, the
+  climbing hands its left (the right mirrored). The root is the elbow. Its look is its garments, one a layer: the arm's
+  (a linen sleeve) and the hand's (a leather glove, `gauntlet`). An outfit names a garment a layer, so armour is a
+  garment more, swapped without the rest.
 - **The punch.** The arm's hand closed in a fist, the thumb across the fingers' middle joints: its joints are fitted as
   the climbing hand's are, held between a tight fist and a loose one curled round a tunnel (`fphand.FIST_JOINTS`). The
   idle is the loose one, raised the right way up and seen down its knuckle line from the thumb's side: the index

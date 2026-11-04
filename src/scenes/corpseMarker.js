@@ -66,7 +66,7 @@ import { CORPSE_ACTIVATION_DISTANCE, RAY_DISTANCE } from '../player/activate.js'
 import { enemyDisplayName, ENEMY_BASICS } from '../characters/enemy/enemyBasics.js';
 import { FlatAnim, isAnimatedFlat } from '../render/flatAnimation.js'; // AUDIT DEX B3: a corpse of more than one frame animates, as DFU's billboard does
 import { hasForgeMove, forgeMovesArchive, forgeMoveView, FORGE_DEATH_FPS } from '../systems/studioArt/forgeMoves.js'; // a forged foe's own fall
-import { studioWorn } from '../systems/studioArt/studioArt.js';
+import { studioPaints } from '../systems/studioArt/studioArt.js';
 import { localizedText, getLocalizedEnemyName } from '../systems/textManager.js'; // L10N3d: DFU's Internal_Strings, read in the player's language; L10N3e: and the enemy's name
 import { silverFindAt } from '../systems/silverFinds.js'; // SILVER-FINDS: a body opened holds silver now and then
 
@@ -90,9 +90,10 @@ export const FRESH_FALL_MS = 1500;
  * has animated lies as its own body: one drawn alive a moment ago falls (its death, played once from the view the
  * player last saw it in), one the game lays down later (a save's, a stream's) lies fallen. Any other foe lies as its
  * classic corpse (corpseTextureOf). The loot window's icon and a mod's corpse prefab keep the classic picture.
- * @param {any} foe @param {number} [now] the clock MobileUnit stamps its drive with @param {any[]} [worn] the studio's
+ * @param {any} foe @param {number} [now] the clock MobileUnit stamps its drive with @param {any[]} [worn] what the
+ *   studio paints
  */
-export function corpseFlatOf(foe, now = globalThis.performance?.now?.() ?? Date.now(), worn = studioWorn()) {
+export function corpseFlatOf(foe, now = globalThis.performance?.now?.() ?? Date.now(), worn = studioPaints()) {
   const archive = foe?.mobileArchive ?? foe?.archive;
   const fresh = now - (foe?.mobile?.drivenAt ?? -Infinity) <= FRESH_FALL_MS;
   const move = fresh ? 'death' : 'fallen';

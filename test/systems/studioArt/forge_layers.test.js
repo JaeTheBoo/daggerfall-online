@@ -1,0 +1,200 @@
+// The forge's layers (tools/sprite-forge/layers.py, src/systems/studioArt/forgeLayers.js): every animation on the bare
+// male and female body, and each piece of gear and each weapon alone over the same frames with each pixel's depth. A
+// class archive's look names its body, its gear and its weapon, and its records are composed from the layers.
+//
+//   - the index: every look's layers drawn in every animation it plays, its records the class archive's own
+//   - the folder: a colour strip and a depth strip for each layer and animation, a row a view, a cell a keyed frame
+//   - the names: a strip's path read back to its body, layer and animation, and nothing else read as one
+//   - the stack: the nearest surface wins at each pixel; the cell's root lands on the record's place; a keyed frame
+//   - the install: a look whose strips are all listed paints its archive's records and its own archive's, which stand
+//     by the class records' scale
+//   - (the real layers) a look's frame composed on its record's canvas, standing on its last row
+//
+// The pictures the tests make are their own (tools/pngIO.mjs): no game data.
+import '../../modsOff.js';
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, existsSync, readdirSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { writePng, readPng } from '../../../tools/pngIO.mjs';
+import LOOKS from '../../../src/systems/studioArt/forgeLooks.json' with { type: 'json' };
+import { forgeLayerFile, layerPath, layersOf, composeFrame, forgeLookEntries, LAYER_DIR } from '../../../src/systems/studioArt/forgeLayers.js';
+import { FORGE_MOVES_ARCHIVE, FORGE_MOVES_SCALE, hasForgeMove } from '../../../src/systems/studioArt/forgeMoves.js';
+import { installStudioArt, studioUrl, _resetStudioArt, STUDIO_INDEX, studioPaints } from '../../../src/systems/studioArt/studioArt.js';
+import { setValue } from '../../../src/systems/settings/settings.js';
+import { clearVendorTextures, clearTextureReplacements, setBundleTextures, setTextureDeriveContext, preloadTextureArchive, vendorTextureStandIn, decodedTexture } from '../../../src/systems/textureReplacement.js';
+import { setDfLookPalette } from '../../../src/world/dfLook.js';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
+const SPECS = join(root, 'tools/sprite-forge/specs');
+const STUDIO = join(root, 'public/art/studio');
+const OWN = [...readFileSync(join(root, 'tools/sprite-forge/poses.py'), 'utf8').match(/^OWN = \{([^}]*)\}/m)[1]
+  .matchAll(/'(\w+)': (\d+)/g)].map((m) => [m[1], Number(m[2])]);
+
+/** An index of the test's own: one body with two layers in one animation of two keyed frames, cells 4 x 3. */
+const TINY = {
+  bodies: { male: { anims: { idle: { frames: 2, cell: [4, 3], root: [2, 2] } }, layers: { body: ['idle'], helm: ['idle'], axe: ['idle'] } } },
+  looks: { 488: { body: 'male', gear: ['helm'], weapon: 'axe', records: [{ anim: 'idle', view: 0, frames: 2, canvas: [3, 3], place: [1, 2], keys: [1, 0] }], own: [{ anim: 'idle', view: 1, frames: 1 }] } },
+};
+/** A strip of the test's own, 5 views x `cols` cells of 4 x 3: each texel `fill(view, col, x, y)` -> [r, g, b, a]. */
+function tinyStrip(cols, fill) {
+  const w = 4 * cols, h = 3 * 5, data = new Uint8Array(w * h * 4);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) data.set(fill(Math.floor(y / 3), Math.floor(x / 4), x % 4, y % 3), (y * w + x) * 4);
+  return { width: w, height: h, data };
+}
+const depth = (d) => [d >> 8, d & 255, 0, 255];
+const STRIPS = {
+  // the body everywhere, far; the helm only in its cell's top row, near; the axe on the cell's right column, nearer still
+  [layerPath('male', 'body', 'idle')]: tinyStrip(2, (v, f) => [10 + v, 20 + f, 30, 255]),
+  [layerPath('male', 'body', 'idle', true)]: tinyStrip(2, () => depth(30000)),
+  [layerPath('male', 'helm', 'idle')]: tinyStrip(2, (v, f, x, y) => (y === 0 ? [200, 200, 200, 255] : [0, 0, 0, 0])),
+  [layerPath('male', 'helm', 'idle', true)]: tinyStrip(2, (v, f, x, y) => (y === 0 ? depth(20000) : [0, 0, 0, 0])),
+  [layerPath('male', 'axe', 'idle')]: tinyStrip(2, (v, f, x) => (x === 3 ? [90, 90, 90, 255] : [0, 0, 0, 0])),
+  [layerPath('male', 'axe', 'idle', true)]: tinyStrip(2, (v, f, x) => (x === 3 ? depth(40000) : [0, 0, 0, 0])),
+};
+
+test('FL1: every look stacks layers its body draws in each animation it plays, and its records are its class archive\'s own', () => {
+  assert.deepEqual(Object.keys(LOOKS.looks).sort(), ['399', '481', '482', '487', '488']);
+  for (const [num, look] of Object.entries(LOOKS.looks)) {
+    const body = LOOKS.bodies[look.body];
+    assert.ok(body, `${num}: its body`);
+    const spec = JSON.parse(readFileSync(join(SPECS, `${num}.json`), 'utf8'));
+    assert.equal(look.records.length, spec.records.length, `${num}: a record each of its archive's`);
+    look.records.forEach((rec, r) => {
+      const want = spec.records[r];
+      assert.equal(rec.anim, want.anim === 'attack' ? `attack_${look.weapon}` : want.anim, `${num} ${r}`);
+      assert.deepEqual([rec.view, rec.frames, rec.canvas, rec.place], [want.view, want.frames, want.canvas, want.place], `${num} ${r}`);
+      // an animation is its keyed frames in order; a record shorter than it (the guard's attack) picks by its keys
+      const short = rec.frames < body.anims[rec.anim].frames;
+      assert.deepEqual(rec.keys, short ? want.keys : undefined, `${num} ${r}: keys ${short ? 'picked' : 'none'}`);
+      assert.ok((rec.keys ?? []).every((k) => k < body.anims[rec.anim].frames), `${num} ${r}: its keys among the animation's`);
+    });
+    assert.deepEqual(look.own.map((o) => [o.anim, o.view, o.frames]), OWN.flatMap(([a, n]) => [0, 1, 2, 3, 4].map((v) => [a, v, n])), `${num}: the forge's own`);
+    for (const anim of new Set([...look.records, ...look.own].map((r) => r.anim))) {
+      assert.ok(body.anims[anim], `${num}: ${anim} drawn`);
+      const layers = layersOf(look, anim);
+      assert.deepEqual(layers, ['body', ...look.gear, anim === 'bow' ? 'bow' : look.weapon], `${num} ${anim}: every layer drawn`);
+    }
+  }
+});
+
+test('FL2: each body\'s folder holds a colour strip and a depth strip for each layer and animation, a row a view and a cell a keyed frame, hard-edged', () => {
+  for (const [name, body] of Object.entries(LOOKS.bodies)) {
+    const folder = join(STUDIO, LAYER_DIR, name);
+    const want = Object.entries(body.layers).flatMap(([layer, anims]) => anims.flatMap((a) => [`${layer}_${a}.png`, `${layer}_${a}_z.png`]));
+    assert.deepEqual(readdirSync(folder).sort(), want.sort(), name);
+    for (const [layer, anims] of Object.entries(body.layers)) {
+      for (const anim of anims) {
+        const { frames, cell } = body.anims[anim];
+        const c = readPng(readFileSync(join(folder, `${layer}_${anim}.png`)));
+        const z = readPng(readFileSync(join(folder, `${layer}_${anim}_z.png`)));
+        assert.deepEqual([c.width, c.height], [cell[0] * frames, cell[1] * 5], `${name} ${layer} ${anim}`);
+        assert.deepEqual([z.width, z.height], [c.width, c.height], `${name} ${layer} ${anim} depth`);
+        let drawn = 0;
+        for (let i = 3; i < c.data.length; i += 4) {
+          assert.ok(c.data[i] === 0 || c.data[i] === 255, `${name} ${layer} ${anim}: alpha ${c.data[i]}`);
+          assert.equal(z.data[i], c.data[i], `${name} ${layer} ${anim}: a depth where it draws, none elsewhere`);
+          if (c.data[i]) drawn++;
+        }
+        assert.ok(drawn > 0, `${name} ${layer} ${anim} draws`);
+      }
+    }
+  }
+});
+
+test('FL3: a strip\'s path reads back to its body, layer and animation; nothing else does', () => {
+  assert.deepEqual(forgeLayerFile('forge/layers/male/coif_neck_attack_axe_z.png'),
+    { path: 'forge/layers/male/coif_neck_attack_axe_z.png', body: 'male', layer: 'coif_neck', anim: 'attack_axe', depth: true, key: 'forge-layer:male/coif_neck_attack_axe_z' });
+  assert.equal(forgeLayerFile('forge/layers/male/body_walk.png')?.layer, 'body');
+  for (const bad of ['forge/layers/male/body_dance.png', 'forge/layers/troll/body_walk.png', 'forge/layers/male/wings_walk.png',
+    'forge/488/488_0-0.png', 'maya/layers/male/body_walk.png', 'forge/layers/male/body_walk.jpg']) {
+    assert.equal(forgeLayerFile(bad), null, bad);
+  }
+  assert.equal(forgeLayerFile(layerPath('male', 'axe', 'idle'), TINY)?.anim, 'idle');
+});
+
+test('FL4: the nearest surface wins at each pixel, the cell\'s root on the record\'s place, the record\'s keys picking the column', async () => {
+  const strip = async (p) => STRIPS[p] ?? null;
+  const look = TINY.looks[488];
+  // the canvas 3 x 3 with its place (1, 2): canvas x 0..2 is cell x 1..3, the cell's root (2, 2) on it
+  const pic = await composeFrame(look, 'idle', 0, 1, [3, 3], [1, 2], strip, TINY);
+  const at = (x, y) => [...pic.data.subarray((y * 3 + x) * 4, (y * 3 + x) * 4 + 4)];
+  assert.deepEqual(at(0, 0), [200, 200, 200, 255], 'the helm over the body: it is nearer');
+  assert.deepEqual(at(0, 1), [10, 21, 30, 255], 'the body under no helm, keyed frame 1\'s');
+  assert.deepEqual(at(2, 1), [10, 21, 30, 255], 'the axe is behind the body here');
+  assert.deepEqual(at(2, 0), [200, 200, 200, 255], 'the helm over the axe');
+  const back = await composeFrame(look, 'idle', 4, 0, [3, 3], [1, 2], strip, TINY);
+  assert.deepEqual([...back.data.subarray(4 * 4, 4 * 4 + 4)], [14, 20, 30, 255], 'view 4, keyed frame 0');
+});
+
+test('FL5: a look whose strips are all listed paints its archive\'s records and its own archive\'s, which stand by the class records\' scale; a look missing one paints nothing', async () => {
+  const io = { bytes: async (p) => (STRIPS[p] ? writePng(STRIPS[p]) : null), decode: async (b) => readPng(b) };
+  const entries = forgeLookEntries(Object.keys(STRIPS), io, TINY);
+  assert.deepEqual(entries.map((e) => [e.archive, e.record, e.frame, !!e.standIn]), [[488, 0, 0, false], [488, 0, 1, false], [FORGE_MOVES_ARCHIVE + 488, 0, 0, true]]);
+  const frame0 = await entries[0].build();
+  assert.deepEqual([frame0.width, frame0.height], [3, 3], 'the record\'s canvas');
+  assert.equal(frame0.data[(1 * 3) * 4 + 1], 21, 'record frame 0 takes keyed frame 1 (its keys)');
+  const own = await entries[2].build();
+  assert.deepEqual(own.scale, FORGE_MOVES_SCALE);
+  assert.deepEqual([own.width, own.height], [4, 3], 'the own record is the animation\'s cell');
+  assert.deepEqual(forgeLookEntries(Object.keys(STRIPS).filter((p) => !p.includes('helm')), io, TINY), [], 'a strip missing: the look waits');
+});
+
+test('FL6: the studio installs the looks its listing has the strips of: their records painted, the death found', async () => {
+  const reset = () => {
+    _resetStudioArt(); clearVendorTextures(); clearTextureReplacements(); setBundleTextures([]);
+    setValue('Enhancements', 'AssetInjection', 'True');
+    setTextureDeriveContext({ classicRgba: async () => null });
+  };
+  reset();
+  setDfLookPalette(null);
+  try {
+    // the real index's 488 look, its strips the test's own stand-ins sized as its cells
+    const look = LOOKS.looks[488];
+    const files = [...new Set([...look.records, ...look.own].map((r) => r.anim))].flatMap((anim) =>
+      layersOf(look, anim).flatMap((l) => [layerPath('male', l, anim), layerPath('male', l, anim, true)]));
+    const stand = (p) => {
+      const { anim, depth: z } = forgeLayerFile(p);
+      const { frames, cell } = LOOKS.bodies.male.anims[anim];
+      return writePng(tinyStripSized(cell[0] * frames, cell[1] * 5, z ? depth(100) : [120, 60, 30, 255]));
+    };
+    const fetch = async (url) => {
+      if (url === studioUrl(STUDIO_INDEX)) return new Response(JSON.stringify({ studio: 1, files }), { status: 200 });
+      const p = files.find((f) => url === studioUrl(f));
+      return p ? new Response(Uint8Array.from(stand(p)), { status: 200 }) : new Response('not here', { status: 404 });
+    };
+    const n = await installStudioArt({ fetch, decode: async (b) => readPng(b) });
+    const frames = look.records.reduce((k, r) => k + r.frames, 0) + look.own.reduce((k, r) => k + r.frames, 0);
+    assert.equal(n, frames, 'every frame of the look registered');
+    assert.equal(hasForgeMove(488, 'death', studioPaints()), true, 'its death is painted');
+    await preloadTextureArchive(FORGE_MOVES_ARCHIVE + 488, { decode: async (b) => readPng(b) });
+    const t = vendorTextureStandIn(FORGE_MOVES_ARCHIVE + 488);
+    assert.equal(t.recordCount, look.own.length);
+    assert.deepEqual(t.getScale(0), FORGE_MOVES_SCALE);
+    const pic = decodedTexture(FORGE_MOVES_ARCHIVE + 488, 0, 0);
+    assert.deepEqual([pic.width, pic.height], LOOKS.bodies.male.anims.death.cell);
+  } finally {
+    reset();
+  }
+});
+/** A flat picture: `w` x `h`, every texel `rgba`. */
+function tinyStripSized(w, h, rgba) {
+  const data = new Uint8Array(w * h * 4);
+  for (let i = 0; i < w * h; i++) data.set(rgba, i * 4);
+  return { width: w, height: h, data };
+}
+
+test('FL7: a look\'s frame composed from the real layers fills its record\'s canvas and stands on its last row', { skip: !existsSync(join(STUDIO, LAYER_DIR, 'male')) && 'no layers rendered' }, async () => {
+  const strip = async (p) => readPng(readFileSync(join(STUDIO, p)));
+  for (const num of ['488', '482', '487']) {
+    const look = LOOKS.looks[num];
+    const rec = look.records.find((r) => r.anim === 'idle' && r.view === 0);
+    const pic = await composeFrame(look, rec.anim, rec.view, 0, rec.canvas, rec.place, strip);
+    assert.deepEqual([pic.width, pic.height], rec.canvas, num);
+    let opaque = 0, last = 0;
+    for (let i = 3; i < pic.data.length; i += 4) if (pic.data[i]) { opaque++; if (i >= (pic.height - 3) * pic.width * 4) last++; }
+    assert.ok(opaque > 1500, `${num}: the body drawn (${opaque})`);
+    assert.ok(last > 0, `${num}: its feet near the canvas's foot`);
+  }
+});
