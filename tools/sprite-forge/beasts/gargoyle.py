@@ -30,7 +30,7 @@ PLAN = Biped(
          (0.8, 0.07, 0.07, 0.07), (0.9, 0.075, 0.05, 0.05), (1.0, 0.05, 0.025, 0.025)],
     arm=[(0.0, 0.12, 0.12, 0.12), (0.25, 0.1, 0.1, 0.1), (0.5, 0.08, 0.08, 0.08), (0.72, 0.075, 0.075, 0.075),
          (0.85, 0.06, 0.06, 0.06), (1.0, 0.035, 0.025, 0.025)],
-    nape=(0.05, 0.3))
+    nape=(0.05, 0.3), decimate=0.08)
 SKELETON = PLAN.skel
 # the wing at rest as it is carried, half spread: the arm out, up and back from the shoulder blade, the membrane hung
 # from it down and back to the waist, so it shows broad from before and from the side

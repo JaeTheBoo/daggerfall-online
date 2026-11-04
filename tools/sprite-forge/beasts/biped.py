@@ -22,11 +22,12 @@ class Biped:
     {name: (x, y, z)} (the right is its mirror). `foot`, `hand`: the toes' and the fingers' tip from the ankle and
     the wrist. `trunk`, `head`: (path, section rows) as beastkit.tube takes them, the trunk's rows (t, half width,
     front, back); `leg`, `arm`: a limb's rows. `nape`: the shares of the head's path over which it hands its weight to
-    the neck."""
+    the neck. `decimate` is the share of the fused skin's remeshed faces kept (beastkit.fuse)."""
 
-    def __init__(self, spine, limbs, foot, hand, trunk, head, leg, arm, nape):
+    def __init__(self, spine, limbs, foot, hand, trunk, head, leg, arm, nape, decimate=None):
         self.foot, self.hand, self.trunk, self.head, self.leg, self.arm, self.nape = (foot, hand, trunk, head, leg,
                                                                                        arm, nape)
+        self.decimate = decimate
         joints = {'root': (None, (0.0, 0.0, 0.0))}
         parent = 'root'
         for j in SPINE:
@@ -82,7 +83,7 @@ class Biped:
                                     lambda p, pts=pts, bj=bj, top=top: weights_over(
                                         j, [top] + bj, chain_weights(p, pts, 0.05)), pts))
         pieces += list(extra)
-        return fuse(self.skel, 'body', pieces, j, mats, pick=pick)
+        return fuse(self.skel, 'body', pieces, j, mats, pick=pick, decimate=self.decimate)
 
     def grounded(self, p, joints=None):
         """Lower or lift the root so the lowest of the soles (or of `joints`' soles) touches the ground."""

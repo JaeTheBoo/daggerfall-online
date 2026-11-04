@@ -173,10 +173,11 @@ class Piece:
         self.size = size   # (key, centre): the piece sized whole about a centre, as its group's key asks
 
 
-def fuse(skel, name, pieces, joints, mats, pick=None):
+def fuse(skel, name, pieces, joints, mats, pick=None, decimate=None):
     """The pieces fused into one closed skinned mesh (anatomy's remesh, crease fill and thinning): every vertex keeps
     its share of each piece (`alpha`), its weights blended by those shares. `pick(rest point, alpha)` gives each face
-    its material slot among `mats`."""
+    its material slot among `mats`. `decimate` is the share of the remesh's faces kept (anatomy's, unless a creature
+    drawn small asks for fewer)."""
     me = anatomy._union([pc.me for pc in pieces])
     co = coords(me)
     edges = np.array([e.vertices[:] for e in me.edges], dtype=np.int64)
@@ -186,7 +187,7 @@ def fuse(skel, name, pieces, joints, mats, pick=None):
     co = anatomy._smooth(co, edges, np.full(len(co), 0.5), 6)
     me.vertices.foreach_set('co', co.ravel())
     me.update()
-    me = anatomy._decimate(me, anatomy.DECIMATE)
+    me = anatomy._decimate(me, anatomy.DECIMATE if decimate is None else decimate)
     co = coords(me)
     d = anatomy._distances(co, [pc.me for pc in pieces])
     a = np.exp(-(d - d.min(axis=1, keepdims=True)) / 0.004)

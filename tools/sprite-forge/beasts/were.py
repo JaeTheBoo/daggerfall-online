@@ -68,7 +68,7 @@ class Were:
 
     def __init__(self, head, ears, teeth):
         self.plan = Biped(spine=SPINE, limbs=LIMBS, foot=(0.0, -0.16, -0.36), hand=(0.0, -0.05, -0.14), trunk=TRUNK,
-                          head=head, leg=LEG, arm=ARM, nape=(0.05, 0.3))
+                          head=head, leg=LEG, arm=ARM, nape=(0.05, 0.3), decimate=0.08)
         self.skel = self.plan.skel
         self.skel.joints['wound'] = ('head', (0.0, -0.3, 1.82))
         self.skel.order.append('wound')
