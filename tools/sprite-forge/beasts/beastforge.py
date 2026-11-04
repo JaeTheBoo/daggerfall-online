@@ -124,6 +124,14 @@ class Beast:
             ob.matrix_world = W[j]
 
 
+def stood_short(works, rec):
+    """How many rows a grounded record's lowest frame stands above its canvas's last row, as rendered. The fit stands
+    it there by its raster, which marks a pixel whose centre a hoof's tip covers; the render's hard alpha may drop that
+    pixel."""
+    low = max(int(np.nonzero(w[..., 3].any(axis=1))[0].max()) for w in works if w[..., 3].any())
+    return max(0, rec['canvas'][1] - 1 - (low - stage.ROOT_PX[1] + rec['place'][1]))
+
+
 def best_place_free(works, outlines, canvas):
     """A flyer's place: the canvas pixel for its root, across and up and down, where its frames overlap the classic
     outlines most (mean IoU over the record's frames; what falls past the canvas is the forge's alone), searched every
@@ -184,7 +192,7 @@ def main():
     tmp = os.path.join(tempfile.mkdtemp(), 'f.png')
     only = {int(r) for r in args.records.split(',') if r != ''}
     ref = json.load(open(args.register)) if args.register else None
-    report = []
+    report, settled = [], []
     for r, rec in enumerate(spec['records']):
         if only and r not in only:
             continue
@@ -198,8 +206,12 @@ def main():
             rec['place'] = list(place)
             print(f'record {r}: place {place}, overlap {score:.3f}', flush=True)
             continue
-        for f in range(rec['frames']):
-            work = render_frame(beast, rec, f, tmp, ids)
+        works = [render_frame(beast, rec, f, tmp, ids) for f in range(rec['frames'])]
+        gap = 0 if args.work or 'as' in spec or getattr(beast.kind, 'FLIES', False) else stood_short(works, rec)
+        if gap:
+            rec['place'][1] += gap
+            settled.append((r, gap))
+        for f, work in enumerate(works):
             name = f"{spec['archive']}_{r}-{f}.png"
             if args.work:
                 stage.write_png(os.path.join(args.out, name), work)
@@ -213,6 +225,9 @@ def main():
     for name, clipped in report:
         if clipped:
             print(f'{name}: {clipped} px fall outside the canvas')
+    if settled:
+        forge.write_spec(args.spec, spec)
+        print('stood on the last row: ' + ', '.join(f'record {r} down {gap} px' for r, gap in settled))
     print(f'forged {len(report) or "work"} frames into {args.out}')
 
 

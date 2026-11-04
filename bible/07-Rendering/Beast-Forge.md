@@ -108,7 +108,9 @@ forged.
 - **Placing.** `beastforge.py --register` sets each record's `place` where the forge's frames overlap the classic
   outlines most, the feet on the canvas's last row (the sprite forge's `best_place`). The pose fit moves the place
   across with its first frame, then stands the record's lowest frame on the last row again (`beastfit.py`
-  `settled`; `--settle` does only that). A creature that flies or swims (its module's `FLIES`: the bat, the
+  `settled`; `--settle` does only that). The render settles it once more: the raster marks a pixel whose centre a
+  hoof's tip covers, and the render's hard alpha may drop it, so a record whose rendered frames all stop short of
+  the last row is lowered by the gap (`beastforge.py` `stood_short`). A creature that flies or swims (its module's `FLIES`: the bat, the
   slaughterfish) hovers at one place while its wings or its body sweep: its place is searched and fitted across and
   up and down alike (`beastforge.py` `best_place_free`, `beastfit.py` `flies`), and never stood on the last row.
 - **The poses.** `tools/sprite-forge/beasts/beastfit.py` adjusts each frame's keyed pose until the creature covers
