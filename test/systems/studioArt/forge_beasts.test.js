@@ -1,7 +1,7 @@
-// The beast forge's creatures: each forged archive (a spec in tools/sprite-forge/beasts/specs: TEXTURE.255 the rat,
-// 258 the giant bat, 259 the grizzly bear, 260 the sabretooth tiger, 261 the giant spider, 266 the slaughterfish, 275
-// the giant scorpion, 289 and 295 the dragonling) rendered from the forge's own 3D beast, worn through the studio and
-// snapped to the player's palette as the class sprites are (forge_sprites.test.js holds the door).
+// The beast forge's creatures: each forged archive (a spec in tools/sprite-forge/beasts/specs, which names its
+// creature: TEXTURE.255 the rat, 266 the slaughterfish and the rest) rendered from the forge's own 3D beast, worn
+// through the studio and snapped to the player's palette as the class sprites are (forge_sprites.test.js holds
+// the door).
 //
 //   - the spec: a creature's table - its animations five views a block, each record's frames, canvas, header scale
 //     and place - and the beast module it names; a spec is seeded before its creature is fitted, and its frames'
@@ -47,7 +47,7 @@ const enemyOf = (spec) => Number(Object.keys(VANILLA_ENEMY_BASICS)
 const keyOf = (rec, f) => `${rec.anim}:${rec.view}${rec.mirror ? 'm' : ''}:${f}`;
 
 test('B1: each spec is a creature\'s table - its animations five views a block - and names a beast the forge builds', () => {
-  assert.deepEqual(worn.map((s) => s.archive), [255, 256, 258, 259, 260, 261, 266, 275, 289, 295],
+  assert.deepEqual(worn.map((s) => s.archive), [255, 256, 258, 259, 260, 261, 266, 275, 289, 295, 296],
     'the forged creatures are worn');
   for (const spec of specs) {
     assert.ok(existsSync(join(BEASTS, `${spec.beast}.py`)), `${spec.archive}: no beast ${spec.beast}`);
