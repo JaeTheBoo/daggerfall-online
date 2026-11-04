@@ -241,6 +241,10 @@ test('RMBC6 a grown town\'s open ground: by each road in, a well or a wayside sh
   openGround(tight, [{ id: 'A', poly: square(0.5) }], roadCell, draw);
   openGround(roomy, [{ id: 'A', poly: square(4) }], roadCell, draw);
   assert.deepEqual([tight[0].kind, roomy[0].kind], ['garden', 'well'], 'the room read');
+  // the innermost plot by its road takes it, whichever side of the road the dressing listed first
+  const listed = [{ id: 'gB', kind: 'garden', pad: 'c3.0', at: [0, 0] }, { id: 'gA', kind: 'garden', pad: 'c1.0', at: [0, 0] }];
+  openGround(listed, [{ id: 'A', poly: square(4) }, { id: 'B', poly: square(4) }], new Map([['c1.0', { k: 1, j: 0, road: [0] }], ['c3.0', { k: 3, j: 0, road: [0] }]]), draw);
+  assert.deepEqual(listed.map((f) => f.kind), ['garden', 'well'], 'the innermost');
 });
 
 test('RMBC6 one layout, every client: the same job, rect and ground lay the same plan twice, and the host dresses it in a run of its own (mutants: the slot\'s run, the growth\'s input, the free list)', () => {

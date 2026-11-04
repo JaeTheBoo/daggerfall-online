@@ -19,7 +19,7 @@ export const SETTLEMENT_CONTRACT_VERSION = 1;
  * @typedef {{ id: string, kind: 'grade'|'stairs'|'ramp'|'bridge', from: string, to: string, a: Pt, b: Pt, width: number }} Link
  * @typedef {{ id: string, rank: string, width: number, pad: string, path: Pt[] }} Street
  * @typedef {{ id: string, purpose: string, poly: Pt[] }} District
- * @typedef {{ id: string, pad: string, at: Pt }} Gate
+ * @typedef {{ id: string, pad: string, at: Pt, y?: number }} Gate - y: the ground the way in meets (a road's), over the datum
  */
 export const PAD_BASES = Object.freeze(['cut', 'raised']);
 export const SETTLEMENT_SOURCES = Object.freeze(['legacy', 'procedural', 'authored']);
@@ -171,7 +171,9 @@ export function validateSettlement(plan) {
     const at = `gate:${g.id}`;
     if (gateIds.has(g.id)) { bad('id-dup', at, 'two gates share this id'); continue; }
     gateIds.add(g.id);
-    if (!pads.has(g.pad) || !ptOk(g.at) || padOf(g.at) !== pads.get(g.pad)) { bad('gate', at, `does not stand on pad '${g.pad}'`); continue; }
+    // a gate that names the ground it meets (a grown plot's road, its `y`) is a way in only within a step of it
+    const gatePad = pads.get(g.pad), rise = gatePad && g.y !== undefined ? Math.abs(g.y - gatePad.y) : 0;
+    if (!gatePad || !ptOk(g.at) || padOf(g.at) !== gatePad || !(rise <= STEP_MAX + 0.02)) { bad('gate', at, `does not stand on pad '${g.pad}' within a step of the ground it meets`); continue; }
     for (const stack = [g.pad]; stack.length;) {
       const id = /** @type {string} */ (stack.pop());
       if (reached.has(id)) continue;

@@ -16,7 +16,7 @@ import { layoutRibbon, ribbonYardTrees } from './settlementRibbon.js';
 
 export const GENERATOR_ID = 'rmbc-terrace';
 /** Raised when the same inputs would lay out a different plan. A published plan keeps the version it was made by. */
-export const SETTLEMENT_GENERATOR_VERSION = 8;   // moves with any change to a plan; the golden prints (rmbc3_exact) hold it
+export const SETTLEMENT_GENERATOR_VERSION = 9;   // moves with any change to a plan; the golden prints (rmbc3_exact) hold it
 /** Most an arc runs between two of its points, metres. */
 export const ARC_STEP = 8;
 /** The canal between two decks of an island settlement, metres. */

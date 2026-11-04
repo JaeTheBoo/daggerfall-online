@@ -9,7 +9,9 @@ import { coreEdge, rectEdge, roadReach, layoutSettlement, yardTrees, TAU } from 
 import { onRoad, dressSettlement } from '../../../src/world/settlement/settlementGen.js';
 import { townGrowthJob, standTownGrowth, roadsOut, growthInput, growthBlocked } from '../../../src/world/settlement/townGrowth.js';
 import { validateSettlement } from '../../../src/world/settlement/settlementContract.js';
-import { distanceToSegment as distance } from '../../../src/world/settlement/settlementGeometry.js';
+import { distanceToSegment as distance, inOrOn } from '../../../src/world/settlement/settlementGeometry.js';
+import { STEP_MAX } from '../../../src/world/settlement/settlementLimits.js';
+import { PAD_CLEAR } from '../../../src/world/settlement/settlementGround.js';
 import { SAMPLE_M, sampleEnv } from '../../../src/world/settlement/settlementStand.js';
 import { MAX_TERRAIN_HEIGHT, STREAMING_TERRAIN_SCALE } from '../../../src/world/terrain/terrainSampler.js';
 
@@ -127,6 +129,61 @@ test('ORGANIC a town grows along its roads: its outskirts line the road north an
   for (const b of less.buildings.filter((x) => at.has(x.anchor))) assert.deepEqual([b.key, b.footprint], [at.get(b.anchor)?.key, at.get(b.anchor)?.footprint], `${b.anchor} as it was`);
   const nick = victim.poly[2], nicked = lay((e, n) => Math.hypot(e - nick[0], n - nick[1]) < 0.6);
   assert.ok(!nicked.plots.some((x) => x.pad === victim.id), 'a bar under its rim alone drops it too (mutant: the rim unread)');
+});
+
+test('ORGANIC a grown town keeps its road\'s own grade: on a hillside across its road the carve moves no road sample off every pad, and each plot meets its road, its gate a step off it; a pad lifted off its road is no way in (mutants: the road kept, the pad at its road, the gate\'s ground unread)', () => {
+  const s = new Float32Array(D * D), rect = { xMin: 56, xMax: 72, yMin: 56, yMax: 72 }, paths = new Uint8Array(T * T);
+  for (let x = 0; x < D; x++) for (let y = 0; y < D; y++) s[x * D + y] = (60 + 0.12 * x * SAMPLE_M) / M;
+  for (let x = rect.xMin; x <= rect.xMax; x++) for (let y = rect.yMin; y <= rect.yMax; y++) s[x * D + y] = s[64 * D + 64];
+  for (let y = 0; y < T; y++) paths[y * T + 60] = 1;
+  const before = Float32Array.from(s), job = townGrowthJob({ mapTableData: { mapId: 7412, locationType: 2 }, name: 'Hillside' }, 'IliacBay', 17);
+  const g = standTownGrowth(200, 200, s, job, rect, { paths }), { plan, report } = dressSettlement(g.input, g.layout);
+  assert.deepEqual(report.problems, [], 'the contract kept');
+  const pads = g.layout.pads.filter((pad) => !pad.legacy), { centre, half } = g.layout.core;
+  assert.ok(pads.length >= 8 && plan.buildings.length >= 3, `${pads.length} plots, ${plan.buildings.length} houses`);
+  let roadSamples = 0;
+  for (let x = 0; x < D; x++) for (let y = 0; y < D; y++) {
+    const at = [x * SAMPLE_M, y * SAMPLE_M], road = [[0, 0], [-1, 0], [0, -1], [-1, -1]].some(([dx, dy]) => x + dx >= 0 && y + dy >= 0 && x + dx < T && y + dy < T && paths[(y + dy) * T + x + dx]);
+    if (!road || (Math.abs(at[0] - centre[0]) <= half[0] && Math.abs(at[1] - centre[1]) <= half[1]) || pads.some((pad) => inOrOn(at, pad.poly))) continue;
+    roadSamples++;
+    assert.equal(s[x * D + y], before[x * D + y], `the road's sample ${x}, ${y} as it was`);
+  }
+  assert.ok(roadSamples > 20, `${roadSamples} road samples beside the plots`);
+  // the ground as it is drawn: each quad's two triangles, its diagonal (x, y)-(x + 1, y + 1)
+  const sample = (x, y) => s[x * D + y] * M;
+  const surface = ([e, n]) => {
+    const cx = e / SAMPLE_M, cy = n / SAMPLE_M, x0 = Math.floor(cx), y0 = Math.floor(cy), fx = cx - x0, fy = cy - y0;
+    return fy >= fx ? sample(x0, y0) + fy * (sample(x0, y0 + 1) - sample(x0, y0)) + fx * (sample(x0 + 1, y0 + 1) - sample(x0, y0 + 1)) : sample(x0, y0) + fx * (sample(x0 + 1, y0) - sample(x0, y0)) + fy * (sample(x0 + 1, y0 + 1) - sample(x0 + 1, y0));
+  };
+  const padOf = new Map(plan.pads.map((pad) => [pad.id, pad]));
+  for (const cell of g.layout.cells.filter((c) => c.frame)) {
+    const { at, out, edge } = cell.frame, top = g.layout.datum + /** @type {any} */ (padOf.get(cell.id)).y, step = surface([at[0] + out[0] * (edge - 0.6), at[1] + out[1] * (edge - 0.6)]) - top;
+    assert.ok(Math.abs(step) <= STEP_MAX + PAD_CLEAR, `${cell.id}: the ground before its gate ${step.toFixed(2)} m off its pad`);
+  }
+  const lifted = structuredClone(plan), house = lifted.buildings[0];
+  /** @type {any} */ (lifted.pads.find((pad) => pad.id === house.pad)).y += 1;
+  const codes = validateSettlement(lifted).map((problem) => problem.code);
+  assert.ok(codes.includes('gate') && codes.includes('unreachable'), `a pad a metre over its road: ${codes}`);
+  // a lane climbing east off the road north of the town: no plot beside it stands under it, a cell out (mutant: the roads beside)
+  const hill = new Float32Array(D * D), lane = Uint8Array.from(paths);
+  for (let x = 0; x < D; x++) for (let y = 0; y < D; y++) hill[x * D + y] = (60 + 0.12 * x * SAMPLE_M) / M;
+  for (let x = rect.xMin; x <= rect.xMax; x++) for (let y = rect.yMin; y <= rect.yMax; y++) hill[x * D + y] = hill[64 * D + 64];
+  for (let x = 61; x < T; x++) lane[84 * T + x] = 1;
+  const natural = sampleEnv(Float32Array.from(hill)), road = growthBlocked({ paths: lane }), branched = standTownGrowth(200, 200, hill, job, rect, { paths: lane });
+  let beside = 0;
+  for (const pad of branched.layout.pads.filter((one) => !one.legacy)) {
+    const top = branched.layout.datum + pad.y;
+    for (const [i, from] of pad.poly.entries()) {
+      const to = pad.poly[(i + 1) % pad.poly.length];
+      for (let t = 0; t <= 1; t += 0.1) for (let dx = -5; dx <= 5; dx += 1) for (let dy = -5; dy <= 5; dy += 1) {
+        const e = from[0] + (to[0] - from[0]) * t + dx, n = from[1] + (to[1] - from[1]) * t + dy;
+        if (!road(e, n) || inOrOn([e, n], pad.poly) || Math.hypot(dx, dy) > 5) continue;
+        beside++;
+        assert.ok(natural.heightAt(e, n) <= top + 0.05, `${pad.id}: a road ${(natural.heightAt(e, n) - top).toFixed(2)} m over its yard`);
+      }
+    }
+  }
+  assert.ok(beside > 100 && branched.layout.pads.length > 8, `${beside} road points beside ${branched.layout.pads.length} pads`);
 });
 
 test('ORGANIC a house never stands across a second road: a track leaving the town by its road, at a bearing merged with the road\'s, crosses no house, while its own road\'s tile steps in a front yard bar none (mutants: the pad\'s face unread, the front yard unspared)', () => {

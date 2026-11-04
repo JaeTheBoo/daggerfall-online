@@ -78,7 +78,7 @@ at once, each with a code, what it names and a plain reason. A plan of another c
 The frame and rings: `source`, `place`, `origin`, `poly`. Ids: `id-dup`. The ground: `pad` (an unknown
 base), `pad-missing` (a link, plot or building on a pad the plan lacks), `pad-overlap`, `outside` (past the footprint),
 `link`, `link-end` and `link-steep` (a grade step rises at most `STEP_MAX`, 0.4 m; stairs 0.75 and ramps and bridges
-0.25 of their run), `gate` (a gate off its pad). Streets: `street`, `street-off-pad`. Links also: `link-blocked` (its body over a building or a third pad).
+0.25 of their run), `gate` (a gate off its pad, or more than a step off the ground it names, its `y`: no way in). Streets: `street`, `street-off-pad`. Links also: `link-blocked` (its body over a building or a third pad).
 Features: `feature`, and `feature-blocks`
 (a feature's body over a building, a way between pads, its pad's rim or another pad; a tree's trunk; a wall's or a
 dock's run, though a dock may leave a street).
@@ -175,8 +175,8 @@ above, on synthetic ground or, with ARENA2, on a pixel of the Bay that suits it.
 
 The generator reads no `Math.sin`, `cos`, `atan2` or `hypot`, which may differ in their last bit between browsers.
 `exactMath.js` builds them from `+`, `-`, `*`, `/` and `Math.sqrt`, which IEEE 754 rounds exactly, in a fixed order.
-Golden prints in `rmbc3_exact.test.js` hold three plans bit for bit; a change that moves one is a new
-`SETTLEMENT_GENERATOR_VERSION` (8).
+Golden prints in `rmbc3_exact.test.js` hold four plans bit for bit (a fort, a river town, a wetland and a street
+tree); a change that moves one is a new `SETTLEMENT_GENERATOR_VERSION` (9).
 
 ## Every town grows
 
@@ -208,10 +208,14 @@ reads the roads as painted (`led`), so a way laid on into the town is never one 
 pixel. Houses then stand along both its sides in slots, each slot's frontage its own draw, so a slot a barrier drops
 renames none after it.
 
-Each plot fronts its road across a 1.5 m verge, its pad at its own ground's height with its own gate on the road, and
-the road is its street: a grown town lays no street of its own to end in a field. A plot is kept where its ground is
-open (no town ground, water, camp or road under any point of it, read every 1.5 m, within the pixel), it overlaps no pad and its ground falls no
-further than the cut allows.
+Each plot fronts its road across a 1.5 m verge, its own gate on the road, and the road is its street: a grown town lays
+no street of its own to end in a field. A plot is kept where its ground is open (no town ground, water, camp or road
+under any point of it, read every 1.5 m, within the pixel) and it overlaps no pad.
+
+Its pad meets its road (`roadTop`). It stands no lower than the road's edge along its front, nor than any road within a
+terrain cell of its rim, so no road rises over its yard. It stands within a step (`STEP_MAX`) of the road straight out
+from its gate, and the gate names that ground (`y`). A plot is not laid where those roads climb more than a step past
+its gate, nor where its pad would cut or fill its ground past the cut's limit.
 
 A side looks up to 120 m along its road for its first open ground, takes about two plots a band (fewer by its draw),
 and ends two slots past its last. Its house stands 1.6 to 3.4 m back, its door to the road; a yard tree stands behind
@@ -245,7 +249,8 @@ river's channel or a lake), so a quay meets its harbour's or its river's water.
 
 A grown town's carve keeps its core and its town's own ground (`townGrowth.js` `keep`): a sample is kept when any of
 the four tiles round it is the town's. Past the core, a town sample an outskirts pad holds under its paving
-(`padHoldsAt`) is carved to that pad like any other, so no town tile rises through a yard. A first band's apron meets
+(`padHoldsAt`) is carved to that pad like any other, so no town tile rises through a yard. A road's sample is kept
+wherever no outskirts pad stands over it: its plots meet the road, so the carve never terraces it. A first band's apron meets
 the core's edge, so the town's drop to it falls on the street inside that edge. The ground print reads every sample
 one past the town's rect (`GrownRim`), so a change there moves `GROUND_LAW`.
 

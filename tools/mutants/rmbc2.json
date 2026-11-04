@@ -101,8 +101,8 @@
   {
     "name": "RMBC2-gate-pad-unread",
     "file": "src/world/settlement/settlementContract.js",
-    "old": "    if (!pads.has(g.pad) || !ptOk(g.at) || padOf(g.at) !== pads.get(g.pad)) { bad('gate', at, `does not stand on pad '${g.pad}'`); continue; }",
-    "new": "    if (!pads.has(g.pad) || !ptOk(g.at)) { bad('gate', at, `does not stand on pad '${g.pad}'`); continue; }",
+    "old": "    if (!gatePad || !ptOk(g.at) || padOf(g.at) !== gatePad || !(rise <= STEP_MAX + 0.02)) { bad('gate', at, `does not stand on pad '${g.pad}' within a step of the ground it meets`); continue; }",
+    "new": "    if (!gatePad || !ptOk(g.at) || !(rise <= STEP_MAX + 0.02)) { bad('gate', at, `does not stand on pad '${g.pad}' within a step of the ground it meets`); continue; }",
     "tests": [
       "test/world/settlement/rmbc2_contract.test.js"
     ]

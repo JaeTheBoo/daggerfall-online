@@ -666,8 +666,8 @@
   {
     "name": "RMBC6-hold-unread",
     "file": "src/world/settlement/townGrowth.js",
-    "old": "    return town && !padHoldsAt(layout.pads, e, n);",
-    "new": "    return town;",
+    "old": "    return cornerOf(mask, e, n) && !padHoldsAt(layout.pads, e, n);",
+    "new": "    return cornerOf(mask, e, n);",
     "tests": [
       "test/world/settlement/rmbc6_growth.test.js"
     ]
@@ -783,7 +783,7 @@
   {
     "name": "RIBBON-gateless",
     "file": "src/world/settlement/settlementRibbon.js",
-    "old": "    gates.push({ id: `gate-${cell.id}`, pad: cell.id, at: point(0, edge + 0.4) });",
+    "old": "    gates.push({ id: `gate-${cell.id}`, pad: cell.id, at: point(0, edge + 0.4), y: cm(cell.frame.ground - layout.datum) });   // the road's ground it meets",
     "new": "",
     "tests": [
       "test/world/settlement/rmbc6_organic.test.js"
@@ -850,6 +850,51 @@
     "new": "if (host.homeTownsMissing?.()) return",
     "tests": [
       "test/world/settlement/rmbc6_growth.test.js"
+    ]
+  },
+  {
+    "name": "RIBBON-road-carved",
+    "file": "src/world/settlement/townGrowth.js",
+    "old": "    if (cornerOf(roads, e, n)) return !built.some((pad) => pad.base !== 'raised' && inOrOn([e, n], pad.poly));",
+    "new": "",
+    "tests": [
+      "test/world/settlement/rmbc6_organic.test.js"
+    ]
+  },
+  {
+    "name": "RIBBON-pad-own-height",
+    "file": "src/world/settlement/settlementRibbon.js",
+    "old": "    return highest > gate + STEP_MAX ? null : { gate, top: Math.min(gate + STEP_MAX, Math.max(natural, highest)) };",
+    "new": "    return highest > gate + STEP_MAX ? null : { gate, top: natural };",
+    "tests": [
+      "test/world/settlement/rmbc6_organic.test.js"
+    ]
+  },
+  {
+    "name": "RIBBON-roads-beside-unread",
+    "file": "src/world/settlement/settlementRibbon.js",
+    "old": "    const gate = edgeAt(0), highest = Math.max(edgeAt(-halfFront), gate, edgeAt(halfFront), ...roadBeside(poly));",
+    "new": "    const gate = edgeAt(0), highest = Math.max(edgeAt(-halfFront), gate, edgeAt(halfFront));",
+    "tests": [
+      "test/world/settlement/rmbc6_organic.test.js"
+    ]
+  },
+  {
+    "name": "RIBBON-gate-ground-unread",
+    "file": "src/world/settlement/settlementContract.js",
+    "old": "    if (!gatePad || !ptOk(g.at) || padOf(g.at) !== gatePad || !(rise <= STEP_MAX + 0.02)) { bad('gate', at, `does not stand on pad '${g.pad}' within a step of the ground it meets`); continue; }",
+    "new": "    if (!gatePad || !ptOk(g.at) || padOf(g.at) !== gatePad) { bad('gate', at, `does not stand on pad '${g.pad}' within a step of the ground it meets`); continue; }",
+    "tests": [
+      "test/world/settlement/rmbc6_organic.test.js"
+    ]
+  },
+  {
+    "name": "RIBBON-gate-ground-unnamed",
+    "file": "src/world/settlement/settlementRibbon.js",
+    "old": "    gates.push({ id: `gate-${cell.id}`, pad: cell.id, at: point(0, edge + 0.4), y: cm(cell.frame.ground - layout.datum) });   // the road's ground it meets",
+    "new": "    gates.push({ id: `gate-${cell.id}`, pad: cell.id, at: point(0, edge + 0.4) });",
+    "tests": [
+      "test/world/settlement/rmbc6_organic.test.js"
     ]
   }
 ]

@@ -8,7 +8,7 @@ import { dsin, dcos, datan2, dhypot } from './exactMath.js';
 import { ringsOverlap, ringWithin } from './settlementGeometry.js';
 import { districtDraw, rectEdge, cellBarred, cm, KEEP_HALF, SETTLEMENT_GENERATOR_VERSION, CUT_STEPS_MAX, ringCentroid } from './settlementLayout.js';
 import { SETTLEMENT_STYLES } from './settlementStyles.js';
-import { TREE_CLEAR, FEATURE_CLEAR } from './settlementLimits.js';
+import { TREE_CLEAR, FEATURE_CLEAR, STEP_MAX } from './settlementLimits.js';
 import { hull } from './settlementTree.js';
 
 /** The ribbon's measures, metres: the trace's step and its reach across a road, a yard's verge between the road's edge
@@ -100,6 +100,28 @@ export function layoutRibbon(input, env, { core, A: archetype, st: style, pick, 
   const plazaPoly = [[midE - east, midN - north], [midE + east, midN - north], [midE + east, midN + north], [midE - east, midN + north]].map(([e, n]) => /** @type {Pt} */ ([cm(e), cm(n)]));
   /** @type {any[]} */ const cells = [{ id: 'plaza', k: 0, j: -1, a: 0, b: Math.max(east, north), poly: plazaPoly, core: true, natural: core.y, low: core.y, h: core.y, raised: false }];
   const limit = CUT_STEPS_MAX * style.terrace, height = (/** @type {Pt} */ point) => env.heightAt(point[0], point[1]);
+  // a plot's pad meets its road, whose ground the carve keeps: never under the road's edge along its front, nor under
+  // any road within a terrain cell of its rim (a bend, a junction), so no road rises over its yard; and within a step
+  // of the road straight out from its gate. Null where those roads climb more than a step past it: no flat pad meets them
+  const roadTop = (/** @type {{ at: number[], way: number[], half: number }} */ here, /** @type {number[]} */ out, /** @type {number} */ halfFront, /** @type {Pt[]} */ poly, /** @type {number} */ natural) => {
+    const edgeAt = (/** @type {number} */ lengthwise) => height([here.at[0] + here.way[0] * lengthwise + out[0] * here.half, here.at[1] + here.way[1] * lengthwise + out[1] * here.half]);
+    const gate = edgeAt(0), highest = Math.max(edgeAt(-halfFront), gate, edgeAt(halfFront), ...roadBeside(poly));
+    return highest > gate + STEP_MAX ? null : { gate, top: Math.min(gate + STEP_MAX, Math.max(natural, highest)) };
+  };
+  // the road's ground round a plot, out to a terrain cell past its rim, a step and a half apart
+  const roadBeside = (/** @type {Pt[]} */ poly) => {
+    const found = [], centre = ringCentroid(poly);
+    if (!env.roadAt) return found;
+    for (const [i, from] of poly.entries()) {
+      const to = poly[(i + 1) % poly.length], length = dhypot(to[0] - from[0], to[1] - from[1]), steps = Math.max(1, Math.ceil(length / 1.5));
+      const away = unit([to[1] - from[1], -(to[0] - from[0])]), outward = away[0] * (from[0] - centre[0]) + away[1] * (from[1] - centre[1]) > 0 ? away : [-away[0], -away[1]];
+      for (let step = 0; step <= steps; step++) for (const offset of [0.75, 2.25, 3.75, 5.25]) {
+        const point = /** @type {Pt} */ ([from[0] + ((to[0] - from[0]) * step) / steps + outward[0] * offset, from[1] + ((to[1] - from[1]) * step) / steps + outward[1] * offset]);
+        if (env.roadAt(point[0], point[1])) found.push(height(point));
+      }
+    }
+    return found;
+  };
   // a bar under any point of a plot's rim, a step and a half apart: the cells' sweep reads its inside alone
   const rimBarred = (/** @type {Pt[]} */ poly) => !!env.blockedAt && poly.some((from, i) => {
     const to = poly[(i + 1) % poly.length], steps = Math.max(1, Math.ceil(dhypot(to[0] - from[0], to[1] - from[1]) / 1.5));
@@ -137,14 +159,14 @@ export function layoutRibbon(input, env, { core, A: archetype, st: style, pick, 
         const poly = side > 0 ? [corner(-halfFront, edge), corner(halfFront, edge), corner(halfFront, edge + depth), corner(-halfFront, edge + depth)] : [corner(halfFront, edge), corner(-halfFront, edge), corner(-halfFront, edge + depth), corner(halfFront, edge + depth)];
         made++;
         const heights = [...poly, ringCentroid(poly)].map(height), dry = poly.every((point) => !env.waterAt?.(point[0], point[1]));
-        const open = poly.every(inPixel) && dry && !cellBarred(poly, env, input.bounds) && !rimBarred(poly) && !roadIn(poly) && Math.max(...heights) - Math.min(...heights) <= limit && !cells.some((cell) => ringsOverlap(poly, cell.poly));
+        const natural = heights.reduce((sum, value) => sum + value, 0) / heights.length, top = roadTop(here, out, halfFront, poly, natural);
+        const open = top !== null && poly.every(inPixel) && dry && !cellBarred(poly, env, input.bounds) && !rimBarred(poly) && !roadIn(poly) && heights.every((value) => Math.abs(value - top.top) <= limit) && !cells.some((cell) => ringsOverlap(poly, cell.poly));
         if (!open) {
           if (kept ? ++missed > RIBBON.misses : walked > RIBBON.clear) break;
           continue;
         }
-        const natural = heights.reduce((sum, value) => sum + value, 0) / heights.length;
-        cells.push({ id: `r${j}${side > 0 ? 'e' : 'w'}${slot}`, k: slot + 1, j, a: edge, b: edge + depth, poly, natural, low: Math.min(...heights), h: natural, raised: false, road: [cm(bearing)],
-          frame: { side, at: here.at.map(cm), way: here.way, out, front: cm(front), edge: cm(edge), depth: cm(depth) } });
+        cells.push({ id: `r${j}${side > 0 ? 'e' : 'w'}${slot}`, k: slot + 1, j, a: edge, b: edge + depth, poly, natural, low: Math.min(...heights), h: top.top, raised: false, road: [cm(bearing)],
+          frame: { side, at: here.at.map(cm), way: here.way, out, front: cm(front), edge: cm(edge), depth: cm(depth), ground: cm(top.gate) } });
         kept++;
         missed = 0;
       }
@@ -174,7 +196,7 @@ export function dressRibbon(input, layout, { openShare }) {
     const { side, edge } = cell.frame, draw = drawOf(cell.j), { point, plot, deep, w, wall, back } = ribbonPlot(cell, style, draw);
     const id = `${cell.id}.p0`, choose = (/** @type {readonly number[]} */ range, /** @type {number[]} */ ...salt) => range[0] + (range[1] - range[0]) * draw(...salt);
     plots.push({ id, pad: cell.id, poly: plot, district: `d${cell.j}` });
-    gates.push({ id: `gate-${cell.id}`, pad: cell.id, at: point(0, edge + 0.4) });
+    gates.push({ id: `gate-${cell.id}`, pad: cell.id, at: point(0, edge + 0.4), y: cm(cell.frame.ground - layout.datum) });   // the road's ground it meets
     const footprint = side > 0 ? [point(-w, wall), point(w, wall), point(w, back), point(-w, back)] : [point(w, wall), point(-w, wall), point(-w, back), point(w, back)];
     if (2 * w < 5 || deep < 5 || draw(17, cell.k, side) < openShare || !ringWithin(footprint, plot)) {
       features.push({ id: `g${id}`, kind: 'garden', pad: cell.id, at: ringCentroid(plot) });
