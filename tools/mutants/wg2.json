@@ -1355,5 +1355,23 @@
     "tests": [
       "test/world/gen2/wg2_bakes.test.js"
     ]
+  },
+  {
+    "name": "WG2TI-lattice-anchor",
+    "file": "src/world/gen2/tiling.js",
+    "old": "    const core = { x: i * tile, y: j * tile, w: tile, h: tile };",
+    "new": "    const core = { x: i * tile + 7, y: j * tile, w: tile, h: tile };",
+    "tests": [
+      "test/world/gen2/wg2_tiles.test.js"
+    ]
+  },
+  {
+    "name": "WG2TI-core-test",
+    "file": "src/world/gen2/manifest.js",
+    "old": "!(o.tiling && o.tiling === r.tiling && !overlap(o.core, r.core))",
+    "new": "!(o.tiling && o.tiling === r.tiling)",
+    "tests": [
+      "test/world/gen2/wg2_tiles.test.js"
+    ]
   }
 ]
