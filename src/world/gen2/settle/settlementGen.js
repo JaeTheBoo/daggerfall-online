@@ -386,6 +386,8 @@ export function generateBakedTown(S, spec) {
     if (m.gone) return;   // its ground a service's
     let role = m.role ?? roleOf.get(m) ?? byDistrict[m.district.kind] ?? 'house';
     if (!m.role && !roleOf.has(m) && role !== 'house' && rand01(draw, 21, i) < 0.55) role = 'house';
+    // a district's own trade, which the town does not need, stands in its own building alone: where none fits, a house
+    if (!m.role && !roleOf.has(m) && role !== 'house' && !fitsOwn(m, role)) role = 'house';
     const prefab = m.prefab ?? choosePrefab(role, style.key, m.w, m.d, rand01(draw, 22, i)) ?? choosePrefab('house', style.key, m.w, m.d, rand01(draw, 22, i));
     if (!prefab) return;
     const fp = /** @type {[number, number]} */ ([prefab.footprint[0], prefab.footprint[1]]);

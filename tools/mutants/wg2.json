@@ -941,5 +941,14 @@
     "tests": [
       "test/world/gen2/wg2_settlements.test.js"
     ]
+  },
+  {
+    "name": "WG2-district-trade-in-a-house",
+    "file": "src/world/gen2/settle/settlementGen.js",
+    "old": "    if (!m.role && !roleOf.has(m) && role !== 'house' && !fitsOwn(m, role)) role = 'house';\n",
+    "new": "",
+    "tests": [
+      "test/world/gen2/wg2_settlements.test.js"
+    ]
   }
 ]

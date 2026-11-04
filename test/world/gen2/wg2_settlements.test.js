@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { readBake, BAKE_DIR, townLedger } from '../../../tools/wg2Bake.mjs';
 import { decodeBake } from '../../../src/world/gen2/bakeCodec.js';
 import { regionSampler } from '../../../src/world/gen2/regionSampler.js';
-import { generateBakedTown, doorSillLevel, padBuriesSill, FIELD_WATER_M, STALL_FOOT, STALL_BACK, townRectOf, wayGap } from '../../../src/world/gen2/settle/settlementGen.js';
+import { generateBakedTown, doorSillLevel, padBuriesSill, FIELD_WATER_M, STALL_FOOT, STALL_BACK, townRectOf, wayGap, PREFABS } from '../../../src/world/gen2/settle/settlementGen.js';
 import { settlementProblems } from '../../../src/world/gen2/settle/settlementValidate.js';
 import { siteNeeds } from '../../../src/world/gen2/settle/siteSelect.js';
 import { TEST_SETTLEMENTS } from '../../../src/world/gen2/settle/testSettlements.js';
@@ -98,6 +98,15 @@ test('WG2 SETTLEMENT: a stall stands clear of every way by its half-width and 0.
     }
   }
   assert.ok(stalls > 10, `${stalls} stalls`);
+});
+
+test('WG2 SETTLEMENT: a district\'s own trade stands in its own building alone, so a house stands for no more than one of each service the town needs - made again and as baked (mutant: a district\'s trade in a house)', () => {
+  const houses = new Set(PREFABS.filter((p) => p.role === 'house').map((p) => p.id));
+  for (const spec of TEST_SETTLEMENTS) for (const t of [town(spec), baked(spec)]) {
+    const standIns = t.buildings.filter((b) => b.role !== 'house' && houses.has(b.prefab)), wanted = new Set(t.services.map((svc) => (svc === 'store' ? 'shop' : svc)));
+    for (const b of standIns) assert.ok(wanted.has(b.role), `${t.id}: a house stands for a ${b.role} the town does not need`);
+    for (const role of wanted) assert.ok(standIns.filter((b) => b.role === role).length <= 1, `${t.id}: more than one house stands for its ${role}`);
+  }
 });
 
 test('WG2 SITES: each type finds its own ground - the mine by the ore, the fortress on its height, the stilt village at the water\'s edge (mutants: a type\'s weights, the water town\'s reach)', () => {

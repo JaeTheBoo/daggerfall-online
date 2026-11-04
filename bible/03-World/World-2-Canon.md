@@ -161,7 +161,9 @@ comes so near its ground (`STALL_FOOT`, the walkers' shut cells in the streamed 
 forward in its plot until its door is within 4.5 m of its street (`DOOR_STREET_M`), never past the plot's front; the
 ground it leaves behind is its yard. A service takes the best plot its own building fits; else the best of the next
 eight (`SERVICE_TRIES`) is grown to that building, its front kept on its street, and the plots behind it give way. A
-house stands for a service only where no plot can be grown.
+house stands for a service only where no plot can be grown. A district's own trade past the town's services (a
+commercial district's shops, an industrial one's smithies) stands only in its own building: where none fits its plot,
+the plot is a house.
 
 A wall rounds what is built: the convex hull of the town's buildings, their yards, its streets inside the footprint and
 its plaza, grown 8 m round (`wallHull`, `WALL_MARGIN`). It is laid in pieces of at most 24 m (`WALL_PIECE`), each at its
