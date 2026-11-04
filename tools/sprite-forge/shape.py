@@ -57,7 +57,7 @@ def _chain_xy(points, z):
 def _bow(p, S, draw=0.0):
     """The straight bow bent. Each limb is a circular arc that keeps its length: braced, its tip turns `bow_bend`
     times BOW_ARC from straight, and `bow_flex` more a metre of `draw`. So a drawn bow's tips come back and in."""
-    from model import BOW_ARC, BOW_HALF
+    from gear import BOW_ARC, BOW_HALF
     n, w = S.get('bow_len', 1.0), S.get('bow_w', 1.0)
     k = max(BOW_ARC * S.get('bow_bend', 1.0) + S.get('bow_flex', 0.0) * draw, 1e-6) / (BOW_HALF * n)
     a = k * p[:, 2] * n   # the turn at each point's length along its limb
@@ -138,7 +138,7 @@ def transform(name, p, S=None, alpha=None, draw=0.0):
         out = p.copy()
         out[:, 0] *= S['loin_w']
         return out
-    if base.startswith('axe_'):
+    if base.startswith(('axe_', 'sword_')):   # the weapon's size, whatever it is
         return p * S['axe']
     if base == 'bow':
         return _bow(p, S, draw)

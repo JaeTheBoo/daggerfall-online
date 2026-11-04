@@ -25,10 +25,10 @@ import poses  # noqa: E402
 import shape  # noqa: E402
 import stage  # noqa: E402
 
-# a material's colour class in the reference (reference.mjs): skin, teal (a man's boots, a woman's leggings), green (his
-# loincloth, her boots), the weapons; else 1
-CLASS = {'skin': 2, 'boot': 3, 'tights': 3, 'cloth': 4, 'greenboot': 4, 'haft': 5, 'blade': 5, 'edge': 5, 'wood': 5,
-         'string': 5}
+# a material's colour class in the reference (reference.mjs): skin (and the guard's brown boots, which read as skin),
+# teal (a man's boots, a woman's leggings), green (his loincloth, her boots), the weapons; else 1
+CLASS = {'skin': 2, 'leatherboot': 2, 'boot': 3, 'tights': 3, 'cloth': 4, 'greenboot': 4, 'haft': 5, 'blade': 5,
+         'steel': 5, 'edge': 5, 'wood': 5, 'string': 5}
 WEIGHTS = {'sil': 0.6, 2: 0.2, 3: 0.2, 4: 0.1, 'axe': 0.25}
 
 # what a frame may adjust, by animation: (key, joint, axis, step)
@@ -140,8 +140,9 @@ class Cloud:
 
         def put(pc, M):
             add(pc[4] @ M[:3, :3].T + M[:3, 3], pc[2], pc[3])
-        for pc, j in self.parts:
-            put(pc, W[j])
+        for pc, j in self.parts:   # a cloth panel swung with the thighs, as the renderer swings it
+            swing = poses.cloth(pc[0], W, poses.hinge(pc[4])) if pc[0] in poses.CLOTH else None
+            put(pc, W[j] if swing is None else W[j] @ swing)
         fists = gear.get('fist', {})
         for s, kinds in self.hands.items():
             put(kinds['fist' if fists.get(s) else 'open'], W[f'hand_{s}'])
@@ -337,7 +338,7 @@ def fit_frame(cloud, rec, frame, ref, start_place, dx_free, iters, rng, init=Non
     low = int(np.nonzero(ref.any(axis=1))[0].max())
 
     planted = rec['anim'] in ('idle', 'attack', 'bow') or (rec['anim'] == 'walk' and frame % 2 == 0)
-    head_at = axe_head(ref_weapon) if rec['anim'] != 'bow' else None
+    head_at = axe_head(ref_weapon) if rec['anim'] != 'bow' and poses.WEAPON[0] == 'axe' else None
 
     def evaluate(x):
         adj = adj_of(params, x[:len(params)])

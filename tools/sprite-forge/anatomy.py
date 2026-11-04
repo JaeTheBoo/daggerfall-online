@@ -10,28 +10,32 @@ she has a bust for pectorals, slimmer limbs with softer muscles, and a finer fac
 import numpy as np
 from mathutils import Vector
 
-from body import Skinned, blob, blob_mesh, chain_centre, coords, ramp, vloft
+from body import Skinned, blob, blob_mesh, bone, chain_centre, coords, ramp, vloft
 from rig import arm_z, rest
-from shapes import loft
 
 TORSO = [
-    (0.82, 0.06, 0.05, 0.06), (0.86, 0.12, 0.075, 0.095), (0.92, 0.172, 0.092, 0.115), (0.99, 0.182, 0.098, 0.112),
-    (1.06, 0.15, 0.10, 0.096), (1.14, 0.152, 0.105, 0.092), (1.22, 0.166, 0.11, 0.10), (1.30, 0.182, 0.112, 0.106),
-    (1.38, 0.196, 0.106, 0.106), (1.42, 0.2, 0.096, 0.1), (1.455, 0.18, 0.08, 0.09), (1.49, 0.13, 0.066, 0.076),
-    (1.525, 0.074, 0.057, 0.063), (1.56, 0.058, 0.052, 0.056), (1.62, 0.052, 0.048, 0.05),
+    (0.82, 0.09, 0.048, 0.04), (0.86, 0.142, 0.074, 0.08), (0.92, 0.18, 0.09, 0.104), (0.99, 0.178, 0.096, 0.097),
+    (1.06, 0.156, 0.096, 0.09), (1.14, 0.156, 0.102, 0.088), (1.22, 0.168, 0.11, 0.098), (1.30, 0.184, 0.118, 0.108),
+    (1.38, 0.198, 0.114, 0.11), (1.42, 0.205, 0.102, 0.104), (1.455, 0.192, 0.084, 0.093), (1.49, 0.142, 0.068, 0.078),
+    (1.525, 0.076, 0.057, 0.063), (1.56, 0.058, 0.052, 0.056), (1.62, 0.052, 0.048, 0.05),
 ]
 TORSO_LEAN = ([1.40, 1.62], [0.0, -0.035])   # the neck's centre comes forward of the chest's
 TORSO_MUSCLES = [
-    (305, 26, 1.43, 1.28, 0.026), (235, 26, 1.43, 1.28, 0.026),                                   # pectorals
-    (281, 8, 1.255, 1.18, 0.007), (259, 8, 1.255, 1.18, 0.007), (281, 8, 1.19, 1.115, 0.007),     # the abdomen's
-    (259, 8, 1.19, 1.115, 0.007), (281, 8, 1.125, 1.04, 0.006), (259, 8, 1.125, 1.04, 0.006),     # six blocks
-    (335, 22, 1.17, 0.99, 0.012), (205, 22, 1.17, 0.99, 0.012),                                   # obliques
+    (303, 30, 1.44, 1.27, 0.026), (237, 30, 1.44, 1.27, 0.026),                                   # pectorals
+    (333, 14, 1.44, 1.36, 0.010), (207, 14, 1.44, 1.36, 0.010),                                   # their insertions
+    (300, 24, 1.475, 1.445, 0.004), (240, 24, 1.475, 1.445, 0.004),                               # collarbones
+    (280, 10, 1.255, 1.18, 0.005), (260, 10, 1.255, 1.18, 0.005), (280, 10, 1.19, 1.115, 0.005),  # the abdomen's
+    (260, 10, 1.19, 1.115, 0.005), (280, 10, 1.125, 1.045, 0.004), (260, 10, 1.125, 1.045, 0.004),   # six blocks
+    (270, 26, 1.07, 0.93, 0.005),                                                                 # the low belly
+    (302, 24, 1.01, 0.84, 0.013), (238, 24, 1.01, 0.84, 0.013),                                   # over the hips' joints
+    (333, 22, 1.17, 0.99, 0.011), (207, 22, 1.17, 0.99, 0.011),                                   # obliques
     (322, 10, 1.33, 1.22, 0.006), (218, 10, 1.33, 1.22, 0.006),                                   # serratus
     (35, 28, 1.40, 1.16, 0.018), (145, 28, 1.40, 1.16, 0.018),                                    # lats
     (90, 60, 1.56, 1.42, 0.012), (90, 22, 1.45, 1.16, 0.005),                                     # trapezius
     (58, 18, 1.45, 1.27, 0.007), (122, 18, 1.45, 1.27, 0.007),                                    # shoulder blades
-    (80, 9, 1.26, 0.98, 0.010), (100, 9, 1.26, 0.98, 0.010),                                      # spinal erectors
-    (58, 24, 1.0, 0.82, 0.028), (122, 24, 1.0, 0.82, 0.028), (90, 5, 0.97, 0.80, -0.012),         # glutes, cleft
+    (80, 11, 1.26, 0.98, 0.007), (100, 11, 1.26, 0.98, 0.007),                                    # spinal erectors
+    (60, 27, 1.0, 0.81, 0.03), (120, 27, 1.0, 0.81, 0.03), (90, 5, 0.97, 0.82, -0.01),           # glutes, cleft
+    (285, 9, 1.60, 1.49, 0.006), (255, 9, 1.60, 1.49, 0.006),                                     # the neck's cords
 ]
 ARM_DESIGN = [
     (1.485, 0.012, 0.012, 0.012), (1.475, 0.036, 0.036, 0.036), (1.458, 0.05, 0.049, 0.049), (1.435, 0.055, 0.053, 0.053),
@@ -41,7 +45,8 @@ ARM_DESIGN = [
 ]
 ARM = [(arm_z(z), a, f, b) for z, a, f, b in ARM_DESIGN]
 LEG = [
-    (1.00, 0.03, 0.03, 0.03), (0.98, 0.055, 0.06, 0.06), (0.94, 0.08, 0.085, 0.088), (0.90, 0.09, 0.094, 0.094), (0.80, 0.085, 0.085, 0.085), (0.70, 0.075, 0.075, 0.074),
+    (1.00, 0.03, 0.03, 0.03), (0.98, 0.05, 0.044, 0.058), (0.94, 0.074, 0.062, 0.086), (0.90, 0.088, 0.08, 0.092),
+    (0.80, 0.085, 0.085, 0.085), (0.70, 0.075, 0.075, 0.074),
     (0.62, 0.064, 0.064, 0.064), (0.56, 0.058, 0.062, 0.058), (0.50, 0.056, 0.055, 0.064), (0.42, 0.056, 0.05, 0.068),
     (0.34, 0.05, 0.045, 0.058), (0.24, 0.042, 0.04, 0.045), (0.14, 0.035, 0.035, 0.038), (0.09, 0.034, 0.036, 0.036), (0.05, 0.03, 0.03, 0.03),
 ]
@@ -70,18 +75,41 @@ def arm_muscles(x):
 def leg_muscles(x):
     out, inward = (0.0, 180.0) if x > 0 else (180.0, 0.0)
     fo, fi = (315.0, 225.0) if x > 0 else (225.0, 315.0)   # front-outward, front-inward
+    side = 1 if x > 0 else -1   # a bearing past the back (90) turns inward by this sign
     k = SWELL['leg']
     return [(b, w, top, bottom, h * k) for b, w, top, bottom, h in [
         (fo, 35, 0.90, 0.62, 0.015),       # vastus lateralis
         (fi, 25, 0.72, 0.57, 0.016),       # vastus medialis, the teardrop over the knee
-        (270, 22, 0.95, 0.64, 0.010),      # rectus femoris
+        (270, 22, 0.95, 0.64, 0.013),      # rectus femoris, bowing the thigh's front
         (inward, 35, 0.96, 0.74, 0.012),   # adductors
         (90, 45, 0.92, 0.62, 0.012),       # hamstrings
         (270, 16, 0.59, 0.53, 0.006),      # kneecap
-        (70, 22, 0.52, 0.30, 0.018), (110, 22, 0.52, 0.30, 0.018),   # the calf's two heads
+        (90 - 20 * side, 20, 0.52, 0.33, 0.017), (90 + 22 * side, 22, 0.51, 0.27, 0.022),   # the calf, its inner
+        # head the lower
         (fo, 16, 0.50, 0.22, 0.006),       # tibialis
         (out, 14, 0.13, 0.07, 0.006), (inward, 14, 0.13, 0.07, 0.006),   # the ankle's bones
     ]]
+
+
+# the toes, the big toe first: across the foot (outward +), where each starts and ends forward, its radius
+TOES = [(0.089, -0.128, -0.193, 0.0135), (0.104, -0.134, -0.185, 0.0094), (0.116, -0.128, -0.174, 0.009),
+        (0.127, -0.12, -0.16, 0.0084), (0.137, -0.11, -0.144, 0.0078)]
+
+
+def foot(x):
+    """A bare foot's blobs: the heel, the instep falling from the ankle to the ball, the outer edge flat on the
+    ground, and five toes off the ball."""
+    s = 1.0 if x > 0 else -1.0
+    parts = [blob((0.11 * s, 0.034, 0.033), (0.028, 0.032, 0.033))]                 # heel
+    for k in range(10):
+        t = k / 9
+        parts.append(blob(((0.109 + 0.003 * t) * s, 0.012 - 0.122 * t, 0.042 - 0.024 * t),
+                          (0.03 + 0.012 * t, 0.02, 0.036 - 0.018 * t), stiffness=1.6))
+    parts.append(blob((0.128 * s, -0.05, 0.014), (0.016, 0.06, 0.014)))             # the outer edge
+    for i, (tx, y0, y1, r) in enumerate(TOES):
+        parts.append(bone((tx * s, y0, 0.019 - 0.0012 * i), ((tx - 0.0015 * (2 - i)) * s, y1, 0.012 - 0.0005 * i),
+                          r, 0.45, 0.05, 0.9))
+    return parts
 
 
 def torso_centre(z):
@@ -124,7 +152,7 @@ JOINTS = ['pelvis', 'spine', 'chest', 'neck', 'head'] + [f'{j}_{s}' for s in 'LR
 PIECES = ['torso', 'arm_L', 'arm_R', 'leg_L', 'leg_R', 'skull', 'barefoot_L', 'barefoot_R']
 VOXEL = 0.006    # the remesh's cell: under half a pixel at the sprites' scale
 DECIMATE = 0.3   # the share of the remesh's faces kept: where the surface is flat they are many more than it needs
-FILLET = 0.025   # how far from where two pieces meet the crease is rounded
+FILLET = 0.035   # how far from where two pieces meet the crease is rounded
 
 
 def _weights(joints, w):
@@ -137,7 +165,6 @@ def _weights(joints, w):
 
 def _pieces(M):
     """Each piece: (name, mesh in rest space, weights of points over JOINTS, axis of points or None)."""
-    import bpy
     out = [('torso', vloft('torso', TORSO, torso_centre, n=48, muscles=TORSO_MUSCLES),
             lambda p: _weights(['pelvis', 'spine', 'chest', 'neck'], torso_weights(p)), None)]
     for s, x in (('L', 1.0), ('R', -1.0)):
@@ -148,13 +175,8 @@ def _pieces(M):
         out.append((f'leg_{s}', vloft(f'leg_{s}', LEG, chain_centre(pts), n=40, muscles=leg_muscles(x)),
                     lambda p, s=s: _weights(['pelvis', f'thigh_{s}', f'shin_{s}', f'foot_{s}'], leg_weights(p)),
                     limb_axis(0.105 * x)))
-        # the bare foot: heel, arch, the ball and the toes
-        ob = loft(f'barefoot_{s}', (0.11 * x, 0.045, 0.045), (0.117 * x, -0.175, 0.016), [
-            (0.0, 0.034, 0.04), (0.25, 0.04, 0.042), (0.6, 0.048, 0.03), (0.85, 0.046, 0.02), (1.0, 0.034, 0.012)],
-            M['skin'])
-        me = bpy.data.meshes.new_from_object(ob.evaluated_get(bpy.context.evaluated_depsgraph_get()))
-        bpy.data.objects.remove(ob)
-        out.append((f'barefoot_{s}', me, lambda p, s=s: _weights([f'foot_{s}'], np.ones((len(p), 1))), None))
+        out.append((f'barefoot_{s}', blob_mesh(f'barefoot_{s}', foot(x), res=0.0025),
+                    lambda p, s=s: _weights([f'foot_{s}'], np.ones((len(p), 1))), None))
     ears = [blob((0.074 * x, -0.025, 1.645), (0.01, 0.018, 0.026)) for x in (1.0, -1.0)]
     out.append(('skull', blob_mesh('skull', HEAD + ears, res=0.004),
                 lambda p: _weights(['head'], np.ones((len(p), 1))), None))
@@ -249,7 +271,7 @@ def build(M, hand_blobs, rigid, hang, cuts=()):
     d = _distances(co, [m for _, m, _, _ in pieces])
     two = np.sort(d, axis=1)[:, 1]
     # fill the creases where pieces meet (a plain Laplacian fills a concave crease), then ease the voxels everywhere
-    co = _smooth(co, edges, 1 - ramp(two, 0.0, FILLET), 20, mu=0.0)
+    co = _smooth(co, edges, 1 - ramp(two, 0.0, FILLET), 30, mu=0.0)
     co = _smooth(co, edges, np.full(len(co), 0.5), 6)
     me.vertices.foreach_set('co', co.ravel())
     me.update()
@@ -290,19 +312,23 @@ HEAD = [
 
 # The woman's body: each table row for row the man's, so the fitted proportions (shape.py) lay on either.
 TORSO_F = [
-    (0.82, 0.065, 0.05, 0.066), (0.86, 0.13, 0.08, 0.104), (0.92, 0.186, 0.094, 0.128), (0.99, 0.19, 0.094, 0.12),
-    (1.06, 0.14, 0.09, 0.086), (1.14, 0.128, 0.086, 0.08), (1.22, 0.14, 0.092, 0.085), (1.30, 0.158, 0.098, 0.092),
-    (1.38, 0.174, 0.094, 0.092), (1.42, 0.182, 0.087, 0.09), (1.455, 0.165, 0.074, 0.082), (1.49, 0.12, 0.06, 0.068),
-    (1.525, 0.064, 0.05, 0.055), (1.56, 0.05, 0.046, 0.05), (1.62, 0.046, 0.042, 0.045),
+    (0.82, 0.09, 0.05, 0.04), (0.86, 0.15, 0.078, 0.08), (0.92, 0.19, 0.094, 0.11), (0.99, 0.184, 0.094, 0.104),
+    (1.06, 0.146, 0.09, 0.088), (1.14, 0.13, 0.086, 0.08), (1.22, 0.14, 0.092, 0.085), (1.30, 0.158, 0.098, 0.092),
+    (1.38, 0.174, 0.094, 0.092), (1.42, 0.182, 0.087, 0.09), (1.455, 0.17, 0.074, 0.082), (1.49, 0.126, 0.06, 0.068),
+    (1.525, 0.066, 0.05, 0.055), (1.56, 0.05, 0.046, 0.05), (1.62, 0.046, 0.042, 0.045),
 ]
 TORSO_MUSCLES_F = [
-    (300, 22, 1.40, 1.20, 0.042), (240, 22, 1.40, 1.20, 0.042),                                   # the bust
+    (300, 24, 1.41, 1.24, 0.024), (240, 24, 1.41, 1.24, 0.024),                                   # the bust: its upper
+    (300, 19, 1.36, 1.205, 0.026), (240, 19, 1.36, 1.205, 0.026),                                 # slope, its fuller foot
+    (302, 18, 1.475, 1.45, 0.002), (238, 18, 1.475, 1.45, 0.002),                                 # collarbones
     (270, 14, 1.24, 1.02, 0.004),                                                                 # the belly's line
+    (302, 24, 1.01, 0.84, 0.012), (238, 24, 1.01, 0.84, 0.012),                                   # over the hips' joints
     (335, 22, 1.15, 0.99, 0.006), (205, 22, 1.15, 0.99, 0.006),                                   # obliques
     (35, 26, 1.38, 1.18, 0.008), (145, 26, 1.38, 1.18, 0.008),                                    # lats
     (90, 50, 1.55, 1.42, 0.007), (58, 18, 1.44, 1.28, 0.004), (122, 18, 1.44, 1.28, 0.004),       # trapezius, blades
-    (80, 9, 1.24, 0.98, 0.006), (100, 9, 1.24, 0.98, 0.006),                                      # spinal erectors
-    (58, 26, 1.0, 0.80, 0.036), (122, 26, 1.0, 0.80, 0.036), (90, 5, 0.97, 0.80, -0.014),         # glutes, cleft
+    (80, 10, 1.24, 0.98, 0.005), (100, 10, 1.24, 0.98, 0.005),                                    # spinal erectors
+    (62, 24, 1.0, 0.8, 0.037), (118, 24, 1.0, 0.8, 0.037), (90, 5, 0.97, 0.82, -0.012),           # glutes, cleft
+    (285, 9, 1.60, 1.49, 0.004), (255, 9, 1.60, 1.49, 0.004),                                     # the neck's cords
 ]
 ARM_F = [(z, a * 0.86, f * 0.86, b * 0.86) for z, a, f, b in ARM_DESIGN]
 

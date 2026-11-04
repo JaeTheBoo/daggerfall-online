@@ -29,6 +29,14 @@ def seg(a, b, r_side, r_depth=None, stiffness=2.0):
     return blob((a + b) / 2, (r_side, r_depth or r_side, (b - a).length / 2), along=b - a, stiffness=stiffness)
 
 
+def bone(a, b, r, back=0.3, on=0.3, flat=0.92):
+    """A finger's or a toe's bone from a to b, its blob run on past both ends into the next one's, so a finger is one
+    smooth length with its joints swelling a little, never a string of beads."""
+    a, b = Vector(a), Vector(b)
+    d = b - a
+    return seg(a - d * back, b + d * on, r, r * flat)
+
+
 def blob_mesh(name, blobs, res=0.007):
     mb = bpy.data.metaballs.new(name)
     mb.resolution = res

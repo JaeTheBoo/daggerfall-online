@@ -423,8 +423,8 @@ export async function loadFpsWeaponArt(
   // each, so they go out as one batch.
   const customs = await customFrames(askName, metal, cif, customImage);
   // the forge's frames stand in for the classic file's own (forgeFrames.js): read back to palette indices, so the
-  // metal dye and everything after it take them as they take the classic frame
-  const forged = await forgeBitmaps(fileName, cif, palette, forgeImage);
+  // metal dye and everything after it take them as they take the classic frame; a metal the forge shaped has its own
+  const forged = await forgeBitmaps(fileName, cif, palette, forgeImage, metal);
   const records = [];
   for (let r = 0; r < cif.recordCount; r++) {
     const size = cif.getSize(r);

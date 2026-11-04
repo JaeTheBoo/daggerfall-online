@@ -61,13 +61,13 @@ export function snapForgeFrame(pic, palette) {
 
 /**
  * The forge's frames of a weapon file, asked at once (`forged[record][frame]`): each snapped to palette indices, or null
- * where the forge has none or its picture is not the size of `shape`'s frame (the classic file). `ask` is the door.
- * @param {string} file
+ * where the forge has none or its picture is not the size of `shape`'s frame (the classic file). `ask` is the door: it
+ * gives `metal`'s own frame where the forge made one, else the frame every metal shares.
+ * @param {string} file @param {any} palette @param {string | null} [metal]
  * @param {{ recordCount: number, getFrameCount(r: number): number, getSize(r: number): { width: number, height: number } }} shape
- * @param {any} palette
- * @param {(file: string, record: number, frame: number) => Promise<any>} [ask]
+ * @param {(file: string, record: number, frame: number, metal?: string | null) => Promise<any>} [ask]
  */
-export async function forgeBitmaps(file, shape, palette, ask = forgeWeaponPicture) {
+export async function forgeBitmaps(file, shape, palette, ask = forgeWeaponPicture, metal = null) {
   /** @type {Array<Array<{ width: number, height: number, data: Uint8Array } | null>>} */
   const out = [];
   const asks = [];
@@ -77,7 +77,7 @@ export async function forgeBitmaps(file, shape, palette, ask = forgeWeaponPictur
     const row = Array.from({ length: shape.getFrameCount(r) }, () => null);
     out.push(row);
     for (let f = 0; f < row.length; f++) {
-      asks.push(Promise.resolve(ask(file, r, f)).then(
+      asks.push(Promise.resolve(ask(file, r, f, metal)).then(
         (pic) => { if (pic && palette && pic.width === width && pic.height === height) row[f] = snapForgeFrame(pic, palette); },
         () => {},
       ));

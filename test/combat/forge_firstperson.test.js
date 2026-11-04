@@ -96,7 +96,9 @@ test('FP1: each spec is its archive\'s table - each record its state\'s, its can
 test('FP2: each folder holds one picture a frame at its canvas, edges hard; grey is metal - all the blade, never a boot', () => {
   for (const spec of specs) {
     const want = spec.records.flatMap((rec, r) => Array.from({ length: rec.frames }, (_, f) => frameFile(spec, r, f)));
-    assert.deepEqual(readdirSync(folderOf(spec)).sort(), want.sort());
+    // a metal's own frames (forge_metals.test.js) stand beside the frames every metal shares
+    const shared = readdirSync(folderOf(spec)).filter((n) => !forgeCifFile(`${FORGE_FOLDER}/${stem(spec)}/${n}`)?.metal);
+    assert.deepEqual(shared.sort(), want.sort());
     let greys = 0, colours = 0;
     spec.records.forEach((rec, r) => {
       for (let f = 0; f < rec.frames; f++) {
@@ -143,13 +145,15 @@ test('FP4: the studio lists the forge\'s first-person frames by their weapon fil
   const { files, problems } = studioListing(root);
   assert.deepEqual(problems, []);
   for (const spec of specs) {
-    assert.equal(files.filter((p) => p.startsWith(`${FORGE_FOLDER}/${stem(spec)}/`)).length, frameCount(spec), spec.archive);
+    const shared = files.filter((p) => p.startsWith(`${FORGE_FOLDER}/${stem(spec)}/`) && !forgeCifFile(p)?.metal);
+    assert.equal(shared.length, frameCount(spec), spec.archive);
   }
   assert.deepEqual(forgeCifFile('forge/WEAPON04/WEAPON04.CIF_1-2.png'),
-    { path: 'forge/WEAPON04/WEAPON04.CIF_1-2.png', file: 'WEAPON04.CIF', record: 1, frame: 2, key: 'WEAPON04.CIF_1-2' });
+    { path: 'forge/WEAPON04/WEAPON04.CIF_1-2.png', file: 'WEAPON04.CIF', record: 1, frame: 2, metal: null, key: 'WEAPON04.CIF_1-2' });
   assert.equal(forgeCifFile('forge/weapon04.cif_0-0.png').file, 'WEAPON04.CIF', 'read as the game asks it');
   assert.equal(forgeCifFile('maya/WEAPON04.CIF_0-0.png'), null, 'an artist\'s first-person frame has no door');
-  assert.equal(forgeCifFile('forge/WEAPON04.CIF_0-0_Iron.png'), null, 'the forge names no metal: it is dyed as worn');
+  assert.equal(forgeCifFile('forge/WEAPON04.CIF_0-0_Iron.png').metal, 'Iron', 'a metal shaped apart has its own frame');
+  assert.equal(forgeCifFile('forge/WEAPON04.CIF_0-0_iron.png'), null, 'a metal as the game spells it, never another way');
   assert.equal(forgeCifFile('forge/488/488_0-0.png'), null, 'a class sprite is a texture, not a first-person frame');
 });
 

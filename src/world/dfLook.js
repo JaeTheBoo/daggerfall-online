@@ -118,7 +118,8 @@ export const lookSeed = (archive, record) => (Math.imul(archive | 0, 1000003) + 
  * @param {number} seed - lookSeed(archive, record)
  * @returns {P}
  */
-export function dfLook(pic, seed, grain = DF_GRAIN) { // grain 0 snaps only: a render (the sprite forge's) is shaded already
+export function dfLook(pic, seed, grain = DF_GRAIN) {
+  // grain 0 snaps only: a render (the sprite forge's) is shaded already
   /** @type {{ width: number, height: number, data?: Uint8Array, colors?: Uint8Array }} */
   const p = /** @type {any} */ (pic);
   if (!_rgb || !_lut || !_lab || !p) return pic;

@@ -56,8 +56,8 @@
   {
     "name": "FPFORGE-any-artist",
     "file": "src/systems/studioArt/studioArt.js",
-    "old": "  if (parts[0] !== FORGE_FOLDER || parts.length < 2 || parts.some((p) => !p || p === '.' || p === '..')) return null;",
-    "new": "  if (parts.length < 2 || parts.some((p) => !p || p === '.' || p === '..')) return null;",
+    "old": "  if (parts[0] !== FORGE_FOLDER || parts.length < 2 || parts.some((part) => !part || part === '.' || part === '..')) return null;",
+    "new": "  if (parts.length < 2 || parts.some((part) => !part || part === '.' || part === '..')) return null;",
     "tests": [
       "test/combat/forge_firstperson.test.js"
     ]
@@ -65,8 +65,8 @@
   {
     "name": "FPFORGE-unlisted",
     "file": "scripts/studioArtIndex.mjs",
-    "old": "    const e = studioFile(path) ?? forgeCifFile(path);",
-    "new": "    const e = studioFile(path);",
+    "old": "    const e = studioFile(path) ?? forgeCifFile(path); // the forge's first-person frames are named by their weapon file",
+    "new": "    const e = studioFile(path); // the forge's first-person frames are named by their weapon file",
     "tests": [
       "test/combat/forge_firstperson.test.js"
     ]
