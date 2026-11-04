@@ -34,6 +34,8 @@ const table = (spec, kind) => JSON.parse(readFileSync(join(SPECS, `${spec.archiv
 const folderOf = (spec) => join(root, 'public/art/studio', FORGE_FOLDER, String(spec.archive));
 /** The specs whose creatures are fitted and worn: a frames folder in the studio. The rest are seeded, not yet fitted. */
 const worn = specs.filter((spec) => existsSync(folderOf(spec)));
+/** Whether a spec's beast flies or swims (its module's FLIES): it hovers, so no frame need stand on the last row. */
+const hovers = (spec) => /^FLIES = True/m.test(readFileSync(join(BEASTS, `${spec.beast}.py`), 'utf8'));
 const ARENA2 = process.env.ARENA2_PATH;
 /** The enemy whose archive a spec forges. */
 const enemyOf = (spec) => Number(Object.keys(VANILLA_ENEMY_BASICS)
@@ -91,12 +93,13 @@ test('B3: each folder holds one picture a frame, at its record\'s canvas, its ed
           assert.ok(p.data[i] === 0 || p.data[i] === 255, `${a}_${r}-${f}: alpha ${p.data[i]}`);
           if (p.data[i]) opaque++;
         }
-        // a small creature's canvas is small: the beast covers a share of it, not a count of texels
-        assert.ok(opaque > 0.15 * p.width * p.height, `${a}_${r}-${f} draws the beast (${opaque} texels)`);
+        // a small creature's canvas is small: the beast covers a share of it, not a count of texels; a bat's thin
+        // wings raised in a V cover a twentieth of theirs
+        assert.ok(opaque > 0.03 * p.width * p.height, `${a}_${r}-${f} draws the beast (${opaque} texels)`);
         const last = (p.height - 1) * p.width * 4;
         for (let x = 0; x < p.width; x++) if (p.data[last + x * 4 + 3]) grounded = true;
       }
-      assert.ok(grounded, `${a} record ${r}: a frame stands on the canvas's last row`);
+      assert.ok(grounded || hovers(spec), `${a} record ${r}: a frame stands on the canvas's last row`);
     });
   }
 });
