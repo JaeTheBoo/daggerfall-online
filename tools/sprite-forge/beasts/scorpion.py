@@ -66,6 +66,7 @@ def palette():
 
 # colour classes in the reference (`ref_class`): 1 dark, 2 the shell's orange
 CLASS = {'shell': 2}
+GRADE_RGB = ('shell',)   # lit orange and deep shadow alike: graded onto every pixel under it
 
 
 def ref_class(rgb):

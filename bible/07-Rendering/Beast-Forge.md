@@ -4,7 +4,7 @@ The beast forge makes the game's own creature sprites, the enemies that are not 
 forge's sibling (`07-Rendering/Sprite-Forge.md`): it renders a 3D creature of its own in Blender into every record
 and frame of a Daggerfall creature archive, at each record's own size, and the game wears the frames through the
 studio in place of Daggerfall's. TEXTURE.255 (the rat), TEXTURE.259 (the grizzly bear), TEXTURE.260 (the sabretooth
-tiger) and TEXTURE.261 (the giant spider) are forged.
+tiger), TEXTURE.261 (the giant spider) and TEXTURE.275 (the giant scorpion) are forged.
 
 ## How it works
 
@@ -27,6 +27,9 @@ tiger) and TEXTURE.261 (the giant spider) are forged.
   foot standing under it, as Daggerfall's spider stands. The cephalothorax, the abdomen and the fangs are skinned or
   rigid on their own joints; four red eyes glow on the head. It walks the alternating tetrapod: four legs swing
   forward lifted while the other four push back.
+- **The scorpion.** `scorpion.py` sets eight thin legs on the same jointed `Leg`, a long flat body a metre off the
+  ground, two pincers on arms of their own and a tail of five beaded segments and a sting, skinned along its bones.
+  Its shell is graded onto every reference pixel under it, deep shadow and lit orange alike.
 - **Four legs.** `tools/sprite-forge/beasts/quadruped.py` is the body plan the sabretooth tiger (`tiger.py`) and the
   grizzly bear (`bear.py`) stand on: a spine of pelvis, spine, chest, neck and head with a jaw, four legs of three
   bones, and a tail on its own. A creature gives where its joints stand and its trunk's, head's and legs' sections; the
@@ -56,8 +59,7 @@ tiger) and TEXTURE.261 (the giant spider) are forged.
   canvas pixel under the creature).
 - `tools/sprite-forge/beasts/seed.mjs` writes a new spec from the player's archive and the game's animation tables
   (`src/characters/mobile/mobileUnit.js` `stateAnims`): sizes, scales and facings only, never a picture.
-- A spec is seeded before its creature is fitted. The creature is worn once its frames' folder stands in the studio;
-  the scorpion's spec is seeded, its frames not yet forged.
+- A spec is seeded before its creature is fitted. The creature is worn once its frames' folder stands in the studio.
 
 ### Fitting
 
@@ -129,7 +131,8 @@ name. The forge's frames go in by that door; the records, frame tables, sizes an
   the proportions (`beastshape.py`), the colour (`beastcolour.py`), the seed (`seed.mjs`), jointed legs
   (`arthropod.py`), the four-legged plan (`quadruped.py`), the creatures (`rat.py`, `spider.py`, `scorpion.py`,
   `tiger.py`, `bear.py`) and their specs and fitted tables (`specs/`)
-- `public/art/studio/forge/255/`, `259/`, `260/`, `261/` - the rat's, the bear's, the tiger's and the spider's frames
+- `public/art/studio/forge/255/`, `259/`, `260/`, `261/`, `275/` - the rat's, the bear's, the tiger's, the spider's and
+  the scorpion's frames
 - `test/systems/studioArt/forge_beasts.test.js` - each spec's table and facings, one picture a frame at its canvas,
   the fit, shape and colour tables, the seed, and (ARENA2) the canvases, frame counts and scales against the archive
 
@@ -145,14 +148,18 @@ name. The forge's frames go in by that door; the records, frame tables, sizes an
   wide) to 0.87. Its colour matches: mean (143, 110, 76) against (138, 108, 76). Its camera looks up 3 degrees.
 - The bear's 50 frames overlap Daggerfall's 0.770 a frame, every record between 0.65 and 0.90. Its colour matches:
   mean (100, 61, 28) against (96, 60, 29).
+- The scorpion's 50 frames overlap Daggerfall's 0.528 a frame, its records between 0.37 and 0.68: its thin legs and
+  tail make every pixel of a miss count. Its colour matches: mean (74, 46, 27) against (72, 46, 26).
 - The fitter's raster and Cycles' render agree pixel for pixel at both of the rat's sizes.
 - A fit of the whole size and the camera's elevation after the poses moved them less than one percent: the sculpt's
   measured proportions hold.
 
 ## Open
 
-- The scorpion (`scorpion.py`, 275) is built but not yet worn. The bat (258), slaughterfish (266) and dragonling (289, 295) need their own modules.
+- The bat (258), slaughterfish (266) and dragonling (289, 295) need their own modules.
 - Daggerfall's rat comes on with its face broad and its mouth wide; the forge's head is narrower, so its front views
   show less of the mouth. One rearing frame of the front bite shows more belly than Daggerfall's.
 - Daggerfall's tiger seen head on shows its face in detail over its chest; the forge's face is simpler.
+- Daggerfall's scorpion curls its tail up over its back to strike; the forge's raises it behind, so its bite is its
+  weakest record.
 - Daggerfall's hurt frames carry a spray of blood; the forge's do not. The game draws its own splash on a hit.
