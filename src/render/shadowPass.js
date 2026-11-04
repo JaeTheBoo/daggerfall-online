@@ -57,7 +57,7 @@
 //     the culling above is what makes 24 face replays cheap.
 
 import { lookAt, multiply, ortho, perspective } from '../world/mat4.js';
-import { spherePlanes, transformSphere, matrixScale, transformSphereScaled, recordVisible, subMeshVisible, batchVisible, sphereInPlanes, batchSphere, ZERO_ORIGIN, placementRadius, placedHalfDiagonal, placementsInCube, placementsInCubeOf, placementsInVolume, placementsInVolumeOf, volumeName } from './bounds.js';   // EL5: the cull; PERF-EXT1: and a batch's placements; PERF-VOL: their answers kept by the planes' name
+import { spherePlanes, transformSphere, matrixScale, transformSphereScaled, recordVisible, subMeshVisible, batchVisible, sphereInPlanes, batchSphere, ZERO_ORIGIN, placementRadius, placedHalfDiagonal, quadHalfDiagonal, placementsInCube, placementsInCubeOf, placementsInVolume, placementsInVolumeOf, volumeName } from './bounds.js';   // EL5: the cull; PERF-EXT1: and a batch's placements; PERF-VOL: their answers kept by the planes' name
 import { billboardKey } from './billboardKey.js';   // AUDIT 68 S16-bbkey-stale-shadow-reach: re-keyed here, however the batch reached the records
 import { aabbOutside } from './frustum.js';   // SHADOW-REACH: a host's box against the cascades
 import { getPref } from '../systems/uiPrefs.js';
@@ -349,7 +349,7 @@ export const SHADOW_SWAY_EVERY = 4;
  *  shadow map (with dynamic shadows) for the lo map (static only) from one frame to the next, and (b) lifts the lo
  *  tier's rebuild budget. Costs GPU time; turn off Settings > Features > Steady shadows (or from the console,
  *  window.__DF_SHADOW_TUNING.override = false; null hands it back to the row) to get EL8's schedule back. */
-export const SHADOW_TUNING = { steady: true, override: null, debug: false, debugForce: null, selfLamps: null, calmForce: null, facePrepass: true, sunPrepass: true, volumeMemo: true, moverDirect: true, loUnread: true };
+export const SHADOW_TUNING = { steady: true, override: null, debug: false, debugForce: null, selfLamps: null, calmForce: null, sunReach: true, facePrepass: true, sunPrepass: true, volumeMemo: true, moverDirect: true, loUnread: true };
 // LIGHT-ID: `moverDirect` false draws a light that moved through its static cache, as before (every slot the cached
 // path), and `loUnread` false draws the lo map of a light that holds a 512 slot, as DISC15 first did - the pins' oracles
 // and an A/B's off arms (window.__DF_SHADOW_TUNING.moverDirect = false). Neither changes a map: the same casters reach the
@@ -384,6 +384,42 @@ export const swayLean = (wl, sway, h) => wl * 1.3 * 0.0015 * sway * h;
  *  stands (`law`, render/windfallSway.js), its law's most at the batch's mask. */
 const crownLean = (r, wl, law, b, h) => { const share = swayShare(b, law); return share > 0 ? (law ? windfallLeanMax(r.windfall, share, h) : swayLean(wl, share, h)) : 0; };
 const quadRadius = (r, wl, law, b) => { const h = b.size.h; return placementRadius(placedHalfDiagonal(b), crownLean(r, wl, law, b, h < 0 ? -h : h)); };
+/** How far an affine matrix (column-major) can carry a point from another, per unit apart: its 3 x 3 part's largest
+ *  singular value is at most this (Gershgorin's discs on its columns' Gram matrix). The longest column (matrixScale)
+ *  is that value only while the columns stand square to each other, and a scale applied after a turn shears them. */
+export function stretchBound(matrix) {
+  const squareX = matrix[0] * matrix[0] + matrix[1] * matrix[1] + matrix[2] * matrix[2];
+  const squareY = matrix[4] * matrix[4] + matrix[5] * matrix[5] + matrix[6] * matrix[6];
+  const squareZ = matrix[8] * matrix[8] + matrix[9] * matrix[9] + matrix[10] * matrix[10];
+  const dotXY = Math.abs(matrix[0] * matrix[4] + matrix[1] * matrix[5] + matrix[2] * matrix[6]);
+  const dotXZ = Math.abs(matrix[0] * matrix[8] + matrix[1] * matrix[9] + matrix[2] * matrix[10]);
+  const dotYZ = Math.abs(matrix[4] * matrix[8] + matrix[5] * matrix[9] + matrix[6] * matrix[10]);
+  return Math.sqrt(Math.max(squareX + dotXY + dotXZ, squareY + dotXY + dotYZ, squareZ + dotXZ + dotYZ));
+}
+/** The near cascades' read reach takes this share of the coordinates' size as its float slack: float32 puts a caster's
+ *  vertex and a receiver's read point within a few millionths of their size of where they are, and this is ten. */
+export const SUN_REACH_SLACK = 1e-5;
+/** Slot `slot` of candidate lists `lists` opened for a record's flats. The slot keeps its array from frame to frame and
+ *  only its count goes back to none: `length = 0` would hand V8 the array's store back, and the next frame's flats
+ *  would grow a new one, push by push. A slot still counting flats from a frame that never reached discard() lets
+ *  them go first. */
+function openList(lists, slot) {
+  const flats = lists.bb[slot];
+  if (!flats) lists.bb[slot] = [];
+  else for (let at = lists.bn[slot] - 1; at >= 0; at--) flats[at] = null;
+  lists.bn[slot] = 0;
+}
+/** Candidate lists `lists` emptied for the next frame: every flat a slot counts set to null, so no batch is kept alive
+ *  past the frame, and every count back to none, as far as any slot was filled (`hw`). The arrays stay. */
+function emptyLists(lists) {
+  for (let j = 0; j < lists.hw; j++) {
+    const flats = lists.bb[j];
+    if (flats) for (let at = lists.bn[j] - 1; at >= 0; at--) flats[at] = null;
+    lists.bn[j] = 0;
+  }
+  lists.n = 0;
+  lists.hw = 0;
+}
 /** AUDIT SC1: a remembered placement matches to this - a floating-origin rebase adds the offset in a different order
  *  than the host did, and the last bit of a float is no motion. */
 export const SHADOW_STILL_EPS = 1e-3;
@@ -1198,7 +1234,7 @@ export class ShadowPass {
     // cube (indices, in record order) and, of a billboard list, the flats that can (`bb`, a list a candidate) - with the
     // lanterns' (x, y, z, far, slack), per lantern the slot the record in hand holds in its list (-1: none yet), and
     // per lantern 1 while its lists hold a placed batch its quads have not been asked of (_candidateQuads)
-    this._cands = Array.from({ length: SHADOW_POINT_CASTERS }, () => ({ n: 0, hw: 0, rec: new Int32Array(64), bb: [] }));   // AUDIT 637 B4: `hw` the most slots filled since discard
+    this._cands = Array.from({ length: SHADOW_POINT_CASTERS }, () => ({ n: 0, hw: 0, rec: new Int32Array(64), bn: new Int32Array(64), bb: [] }));   // AUDIT 637 B4: `hw` the most slots filled since discard
     this._candOf = new Array(SHADOW_POINT_CASTERS).fill(null);
     this._candLim = new Float64Array(5 * SHADOW_POINT_CASTERS);
     this._candOpen = new Int32Array(SHADOW_POINT_CASTERS);
@@ -1206,7 +1242,10 @@ export class ShadowPass {
     this._candWalked = false;   // AUDIT 637 B3: this frame's walk made (render clears it; _candFor makes it on the first ask)
     // PERF-SUN3: each sun cascade's candidates this frame (_sunCandidates) - the lanterns' shape - with the planes they
     // were found by, one set a cascade
-    this._sunCands = SHADOW_CASCADES.map(() => ({ n: 0, hw: 0, rec: new Int32Array(64), bb: [] }));
+    this._sunCands = SHADOW_CASCADES.map(() => ({ n: 0, hw: 0, rec: new Int32Array(64), bn: new Int32Array(64), bb: [] }));
+    // a slot's flats are its `bb` array up to its count in `bn`: the arrays are kept, only the counts reset
+    this._reach = new Float64Array(6 + SHADOW_CASCADES.length);   // the read reach: the eye, the light's unit direction, each cascade's radius
+    this._sunReachOn = false;
     this._sunCandPlanes = SHADOW_CASCADES.map(() => new Float32Array(24));
     this._sunPlanes = SHADOW_CASCADES.map(() => new Float32Array(24));   // SHADOW-REACH: the cascades' frusta, for the hosts' reach test
     this._sunPlanesFrame = -1;
@@ -1791,8 +1830,8 @@ export class ShadowPass {
     this._selfCard = null;
     // AUDIT 637 B4: and the lanterns' candidate lists, as far as they were ever filled - a list holds batches, and one
     // kept past the frame kept a destroyed batch's placement grid (or a dungeon's, into the daylight) with it
-    for (const c of this._cands) { for (let j = 0; j < c.hw; j++) { const l = c.bb[j]; if (l) l.length = 0; } c.n = 0; c.hw = 0; }
-    for (const c of this._sunCands) { for (let j = 0; j < c.hw; j++) { const l = c.bb[j]; if (l) l.length = 0; } c.n = 0; c.hw = 0; }   // PERF-SUN3: the cascades' too
+    for (const c of this._cands) emptyLists(c);
+    for (const c of this._sunCands) emptyLists(c);   // the cascades' too
   }
 
 
@@ -1848,6 +1887,7 @@ export class ShadowPass {
       const rl = Math.hypot(ld[2], ld[0]) || 1;
       this._right[0] = ld[2] / rl; this._right[1] = 0; this._right[2] = -ld[0] / rl;
       const last = SHADOW_CASCADES.length - 1;
+      this._sunReachOn = this._sunReachFor(f.eye, sunDir, k);   // the near cascades' read reach, for the walk below
       const sunCand = SHADOW_TUNING.sunPrepass !== false ? this._sunCandidates(this._sunVPNew) : null;   // PERF-SUN3
       for (let c = 0; c < SHADOW_CASCADES.length; c++) {
         // EL8: the far cascade every other frame (its map keeps its matrix until it is drawn again); a cascade never drawn is drawn now
@@ -2217,6 +2257,7 @@ export class ShadowPass {
     const add = (k, i) => {
       const c = out[k];
       if (c.n === c.rec.length) { const g = new Int32Array(c.rec.length * 2); g.set(c.rec); c.rec = g; }
+      if (c.bn.length < c.rec.length) { const grown = new Int32Array(c.rec.length); grown.set(c.bn); c.bn = grown; }
       c.rec[c.n] = i;
       return c.n++;
     };
@@ -2236,8 +2277,8 @@ export class ShadowPass {
           if (!out[k] || (c && !cubeKeeps(lim, k, c[0], c[1], c[2], c[3]))) continue;
           if (b._place) quads[k] = 1;   // its quads asked if this lantern draws (_candidateQuads)
           let j = open[k];
-          if (j < 0) { j = add(k, i); open[k] = j; const bb = out[k].bb; if (bb[j]) bb[j].length = 0; else bb[j] = []; }
-          out[k].bb[j].push(b);
+          if (j < 0) { j = add(k, i); open[k] = j; openList(out[k], j); }
+          const into = out[k]; into.bb[j][into.bn[j]++] = b;
         }
       }
     }
@@ -2265,15 +2306,15 @@ export class ShadowPass {
     if (!cand || !this._candQuads[rank]) return;
     this._candQuads[rank] = 0;
     const lim = this._candLim, o = rank * 5, sp = this._bSphere, cube = this._cubeArgs;
-    const rec = cand.rec, bb = cand.bb;
+    const rec = cand.rec, bb = cand.bb, counts = cand.bn;
     let w = 0;
     for (let j = 0; j < cand.n; j++) {
       const r = this.records[rec[j]];
       if (r.kind === REC_BB) {
-        const list = bb[j];
+        const list = bb[j], n = counts[j];
         const wl = Math.hypot(r.flatWind[0], r.flatWind[1]), law = windfallLawOn(r.windfall);   // the record's wind, for its quads' lean (quadRadius)
         let m = 0;
-        for (let t = 0; t < list.length; t++) {
+        for (let t = 0; t < n; t++) {
           const b = list[t];
           if (b._place) {
             const c = batchSphere(b, sp);
@@ -2287,10 +2328,11 @@ export class ShadowPass {
           }
           list[m++] = b;
         }
-        list.length = m;
+        for (let left = m; left < n; left++) list[left] = null;   // the flats left out let go now: discard() empties only what a count holds
+        counts[j] = m;
         if (m === 0) continue;
       }
-      if (w !== j) { rec[w] = rec[j]; const t = bb[w]; bb[w] = bb[j]; bb[j] = t; }   // a swap: every slot keeps a list of its own
+      if (w !== j) { rec[w] = rec[j]; const t = bb[w]; bb[w] = bb[j]; bb[j] = t; const count = counts[w]; counts[w] = counts[j]; counts[j] = count; }   // a swap: every slot keeps a list of its own
       w++;
     }
     cand.n = w;
@@ -2313,7 +2355,9 @@ export class ShadowPass {
       if (r.kind === REC_BB) {
         if (!r.dynamic) continue;
         const wl = Math.hypot(r.flatWind[0], r.flatWind[1]), law = windfallLawOn(r.windfall);
-        for (const b of (cand ? cand.bb[j] : r.batches)) {
+        const list = cand ? cand.bb[j] : r.batches, n = cand ? cand.bn[j] : list.length;
+        for (let at = 0; at < n; at++) {
+          const b = list[at];
           if (!b?._shDyn || !b.vao || b._dead || b.noShadow || b.castOnly || b.conceal) continue;   // MWNPC16: its body is the mover, its own record
           if (b.selfCard && !self) continue;   // DISC24-C: the player's own card is no reason to redraw a map it will not be drawn into
           if (b.archive === SHADOW_LIGHT_FLATS || SHADOW_NO_CAST_ARCHIVES.has(b.archive) || (b.size && b.size.h < SHADOW_FLAT_MIN_HEIGHT) || isSpectral(b.archive) || b.ghost) continue;
@@ -2409,12 +2453,12 @@ export class ShadowPass {
    * makes of the same matrix); each nearer cascade's list is then found from the next one out's, by its own planes. A
    * sphere outside a cascade is outside every cascade within it - the depth planes are one plane, the sides are tens of
    * units in, and float32 rounds a plane by far less at the game's coordinates (a ten-thousandth by the floating
-   * origin, under a hundredth 120 km out) - so each list holds exactly what its cascade's sphere test takes. The
-   * replay walks its list in the records' own order and still asks every question it asked (the planes again, F5's
-   * radius, WEEDS1's height, the placements), so a cascade draws exactly what it drew.
+   * origin, under a hundredth 120 km out) - so each list holds exactly what its cascade's sphere test takes, less, in
+   * the two near cascades, what lies past their read reach (_sunReachFor). The replay walks its list in the records'
+   * own order and still asks every question it asked (the planes again, F5's radius, WEEDS1's height, the placements).
    *
    * Every list is filled as the lanterns' are (_casterCandidates' shape: record indices and, of a billboard list, the
-   * flats); discard() empties them. Answers this._sunCands, one list a cascade.
+   * flats, counted in `bn`); discard() empties them. Answers this._sunCands, one list a cascade.
    * @param {ArrayLike<Float32Array>} vps  this frame's cascade matrices (the far cascade's even on a frame it is held)
    */
   _sunCandidates(vps) {
@@ -2423,9 +2467,10 @@ export class ShadowPass {
     const add = (c, i) => {
       const L = out[c];
       if (L.n === L.rec.length) { const g = new Int32Array(L.rec.length * 2); g.set(L.rec); L.rec = g; }
+      if (L.bn.length < L.rec.length) { const grown = new Int32Array(L.rec.length); grown.set(L.bn); L.bn = grown; }
       L.rec[L.n] = i;
       const j = L.n++;
-      if (L.bb[j]) L.bb[j].length = 0; else L.bb[j] = [];
+      openList(L, j);
       return j;
     };
     // the far cascade: every record, every flat
@@ -2437,27 +2482,77 @@ export class ShadowPass {
       for (const b of r.batches) {
         if (!b || !batchVisible(P, b)) continue;   // the replay's first question drops a null one too
         if (j < 0) j = add(last, i);
-        out[last].bb[j].push(b);
+        const farList = out[last]; farList.bb[j][farList.bn[j]++] = b;
       }
     }
-    // each nearer cascade: the next one out's list, by its own planes
+    // each nearer cascade: the next one out's list, by its own planes, and by its read reach
+    const reach = this._sunReachOn;
     for (let c = last - 1; c >= 0; c--) {
       const from = out[c + 1], Q = planes[c];
+      const radius = this._reach[6 + c];
       for (let t = 0; t < from.n; t++) {
         const i = from.rec[t], r = this.records[i];
-        if (r.kind !== REC_BB) { if (recordVisible(Q, r)) add(c, i); continue; }
-        const list = from.bb[t];
+        if (r.kind !== REC_BB) { if (recordVisible(Q, r) && !(reach && this._solidPastReach(r, radius))) add(c, i); continue; }
+        const list = from.bb[t], n = from.bn[t];
+        const windRate = reach ? Math.hypot(r.flatWind[0], r.flatWind[1]) : 0, law = reach && windfallLawOn(r.windfall);
         let j = -1;
-        for (let u = 0; u < list.length; u++) {
+        for (let u = 0; u < n; u++) {
           const b = list[u];
           if (!batchVisible(Q, b)) continue;
+          if (reach && this._flatPastReach(r, windRate, law, b, radius)) continue;
           if (j < 0) j = add(c, i);
-          out[c].bb[j].push(b);
+          const nearList = out[c]; nearList.bb[j][nearList.bn[j]++] = b;
         }
       }
     }
     for (let c = 0; c <= last; c++) if (out[c].n > out[c].hw) out[c].hw = out[c].n;   // AUDIT 637 B4's law: as far as discard() must empty
     return out;
+  }
+  /** The near cascades' read reach, readied for this frame's walk. A receiver reads cascade 0 or 1 only within 0.9 of
+   *  its radius of the eye set here (sunOrigin; SHADOW_GLSL's pick), a normal offset off the surface, through a kernel
+   *  two texels either way: within 0.905 of the radius across the light. So a caster bounded wholly past the radius
+   *  itself across the light writes no texel any read takes. Both maps are drawn afresh whenever they are read about
+   *  another eye. The far map is not: the cadence holds it a frame and reads it about the next eye, so it keeps all
+   *  its box takes. False, and every caster the boxes take is kept, when a value is not finite or `sunReach` is off
+   *  (window.__DF_SHADOW_TUNING.sunReach = false: the pins' oracle and an A/B's off arm). */
+  _sunReachFor(eye, dir, k) {
+    if (SHADOW_TUNING.sunReach === false || !eye || !dir) return false;
+    const reach = this._reach, length = Math.hypot(dir[0], dir[1], dir[2]);
+    reach[0] = eye[0]; reach[1] = eye[1]; reach[2] = eye[2];
+    reach[3] = dir[0] / length; reach[4] = dir[1] / length; reach[5] = dir[2] / length;
+    const slack = SUN_REACH_SLACK * (Math.abs(reach[0]) + Math.abs(reach[1]) + Math.abs(reach[2]) + 2 * SHADOW_SUN_DEPTH * k);
+    for (let cascade = 0; cascade < SHADOW_CASCADES.length; cascade++) reach[6 + cascade] = SHADOW_CASCADES[cascade] * k + slack;
+    for (const value of reach) if (!Number.isFinite(value)) return false;
+    return true;
+  }
+  /** Is the sphere wholly past `limit` from the eye's line along the light? A NaN, an infinity or a radius below zero
+   *  answers no: that caster stays. */
+  _pastReach(x, y, z, rad, limit) {
+    const reach = this._reach;
+    const dx = x - reach[0], dy = y - reach[1], dz = z - reach[2], along = dx * reach[3] + dy * reach[4] + dz * reach[5];
+    const acrossX = dx - along * reach[3], acrossY = dy - along * reach[4], acrossZ = dz - along * reach[5];
+    const across2 = acrossX * acrossX + acrossY * acrossY + acrossZ * acrossZ, far = limit + rad;
+    return rad >= 0 && across2 > far * far && across2 < Infinity;
+  }
+  /** A mesh or a terrain piece past the reach, on a bound of every vertex it draws: its own sphere's radius through the
+   *  record's matrix by stretchBound. A rig stays (it can pose between its record and its replay), and so does a mesh
+   *  whose vertices were ever written again (a sail's bake can outrun the sphere it was recorded with). */
+  _solidPastReach(rec, limit) {
+    if (!rec.bounded || rec.kind === REC_CHAR) return false;
+    const own = rec.kind === REC_MESH ? rec.mesh : rec.surface;
+    if (!own?.bounds || own._vertGen > 0) return false;
+    return this._pastReach(rec.sphere[0], rec.sphere[1], rec.sphere[2], own.bounds[3] * stretchBound(rec.matrix), limit);
+  }
+  /** A flat batch past the reach, on a bound of every corner the sun's replay draws: its placements' spread (none for
+   *  one flat, which stands at the sphere's centre), the quad's half-diagonal at its size now and the wind's lean at
+   *  the crown. A batch whose flats carry their own scale stays (a corner can reach past the batch's size). */
+  _flatPastReach(rec, windRate, law, b, limit) {
+    const sphere = b.bounds, size = b.size;
+    if (!sphere || !size || b._scales) return false;
+    const origin = b.origin, height = size.h;
+    const rad = (b._quads === 1 ? 0 : sphere[3]) + quadHalfDiagonal(size) + crownLean(rec, windRate, law, b, Math.abs(height));
+    const x = sphere[0] + (origin ? origin[0] : 0), y = sphere[1] + (origin ? origin[1] : 0) + height * 0.5, z = sphere[2] + (origin ? origin[2] : 0);
+    return this._pastReach(x, y, z, rad, limit);
   }
   /**
    * DISC24-C (icebreyker on Discord, 2026-09-24, "Lights/shadows are still bugged": "i am still getting this problem
@@ -2634,7 +2729,9 @@ export class ShadowPass {
         let lastW = NaN, lastH = NaN, lastOx = NaN, lastOy = NaN, lastOz = NaN;
         let rightOx = NaN, rightOz = NaN;   // the origin the lantern-facing right was last made for (a pixel's still flats share one)
         const wl = Math.hypot(r.flatWind[0], r.flatWind[1]), law = windfallLawOn(r.windfall);   // PERF-EXT1: the record's wind, for its quads' lean; WINDFALL1: and whose law
-        for (const b of (cand ? cand.bb[j] : r.batches)) {
+        const bbList = cand ? cand.bb[j] : r.batches, bbN = cand ? cand.bn[j] : bbList.length;
+        for (let at = 0; at < bbN; at++) {
+          const b = bbList[at];
           if (!b?.vao || b._dead || b.conceal || f.isSpectral(b.archive) || b.ghost) continue;   // a concealed foe and a ghost cast nothing (DEX2: a Spectral row's, foeLook.js)
           if (filter === REPLAY_LO ? (b._shDyn && !b._shAnim) : (filter !== REPLAY_ALL && (filter === REPLAY_STATIC) === !!b._shDyn)) continue;   // SC1: by the batch's own word; DISC29-E: the lo tier takes a flat that animates in place
           if (lightPos && b.archive === SHADOW_LIGHT_FLATS) continue;   // EL6: a flame is the lantern, not its occluder

@@ -23,6 +23,14 @@ cheap without changing the picture. The general laws and instruments are `Perfor
   sub-meshes is one depth draw.
 - Every lantern's static signature is folded in one walk; a lantern's six faces share one walk; the sun's cascades share
   one walk.
+- **The near cascades' read reach.** A surface reads cascade 0 or 1 only within nine tenths of that cascade's radius
+  of the eye. So the walk leaves out of those two cascades a caster whose bound lies wholly past the radius across the
+  light (`_sunReachFor`). A mesh's bound is its sphere through its matrix's largest stretch (`stretchBound`). A flat's
+  bound takes its quad and the wind's lean. A rig, a mesh whose vertices were written again and a flat with its own
+  scale are always kept. The far cascade keeps every caster its box takes: with Steady shadows off, its map is held a
+  frame and read about the next frame's eye.
+- A candidate list keeps its arrays from frame to frame. A slot counts its flats, and `discard()` sets them to null and
+  the counts to zero.
 - A recorded mesh's matrix scale is computed once; the lanterns' face matrices and cube walk are made in place.
 - The placed batches' volume answers are kept, and the cheapest skip runs first.
 - A live face that holds the cache is left alone: only the faces a mover touches are copied.
@@ -80,5 +88,7 @@ cheap without changing the picture. The general laws and instruments are `Perfor
 - `test/render/fb1021b_grass.test.js` - the grass rim's deadlines
 - `test/render/shadowonce.test.js`, `test/render/grasssweep.test.js`, `test/scenes/frameneutral.test.js` - what the pass
   sends once, the grass sweep, the frame-neutral lines
+- `test/render/perfsun3.test.js`, `test/render/audit637_shadow.test.js` - the sun's walk and its read reach, the
+  candidate lists kept
 - `test/player/fb0930_frame.test.js` - the ray marks' epoch
 - `tools/grassMoveProbe.mjs` - the grass field under a moving eye
