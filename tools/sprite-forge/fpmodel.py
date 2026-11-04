@@ -382,10 +382,10 @@ def palette():
         'legging': _laced('legging', (0.5, 0.4, 0.22), (0.08, 0.055, 0.03)),
         # the arm's linen sleeve: its creases are in its shape (fparm.py), the cloth plain, faintly mottled and woven
         'linen': _linen('linen', (0.56, 0.56, 0.56), (0.66, 0.66, 0.66)),
-        # the arm's leather gauntlet: mottled, finely creased, a soft satin sheen on its knuckles (a hard one snaps to a
-        # palette's pinks)
-        'gauntlet': _leather('gauntlet', (0.22, 0.14, 0.055), (0.4, 0.27, 0.12), scale=70.0, rough=0.62, crease=0.72,
-                             period=0.022, width=0.09, bump=0.3, ridge_lift=0.08, patches=0.05, rings=0.0),
+        # the arm's leather gauntlet: mottled, its creases faint (its form does the shading, as Daggerfall's), a soft
+        # satin sheen on its knuckles (a hard one snaps to a palette's pinks)
+        'gauntlet': _leather('gauntlet', (0.22, 0.14, 0.055), (0.4, 0.27, 0.12), scale=70.0, rough=0.62, crease=0.86,
+                             period=0.022, width=0.08, bump=0.15, ridge_lift=0.03, patches=0.05, rings=0.0),
     }
 
 

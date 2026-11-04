@@ -193,11 +193,11 @@ DFU has no art of its own between the mods' frames and the classic ones.
 
 - WEAPON04.CIF and WEAPON10.CIF are forged. The staff, dagger, mace, flail, warhammer, battleaxe, bow and claws
   (WEAPON01, 02, 05 to 09 and 11) need weapons and specs of their own.
-- The outlines overlap Daggerfall's by 0.969 a frame for the long blade and 0.920 for the fists. Each frame's
-  brightness is off by 19 of 255 a texel where both draw for the blade, 21 for the fists. The lowest are the blade's
+- The outlines overlap Daggerfall's by 0.969 a frame for the long blade and 0.919 for the fists. Each frame's
+  brightness is off by 19 of 255 a texel where both draw for the blade, 20 for the fists, 13 for the fists' idle. The lowest are the blade's
   strike up (0.87 at its last frame), the kicks' strike left and strike up (0.87 at a frame) and the punches' strike
   down-right (0.89 at a frame).
-- The fists' light ranks with Daggerfall's at 0.38, the blade's at 0.87: Daggerfall's leather carries more of its own
+- The fists' light ranks with Daggerfall's at 0.39 (the idle's own at 0.66), the blade's at 0.87: Daggerfall's leather carries more of its own
   shading than any lamp gives, and the idle fist comes out flatter than Daggerfall's.
 - The blade's fuller shows in fewer frames than Daggerfall's does.
 - The climbing arms' outlines overlap their paintings by 0.93 (the grip holding the stone) and 0.82 (the reach's

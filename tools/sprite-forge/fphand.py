@@ -172,7 +172,7 @@ WEB = 0.008   # how wide the thumb's root blends into the palm
 _PALM = {}
 
 
-def _palm_thumb(res=0.0016):
+def _palm_thumb(res=0.002):
     """The palm and the thumb as one surface, the thumb grown from the heel of the hand with no seam: their fields
     smoothly joined (WEB) and meshed (marching cubes), made once a process."""
     if 'mesh' not in _PALM:
