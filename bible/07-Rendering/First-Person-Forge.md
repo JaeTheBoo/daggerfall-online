@@ -43,8 +43,9 @@ view.
   garment more, swapped without the rest.
 - **The punch.** The arm's hand closed in a fist, the thumb across the fingers' middle joints: its joints are fitted as
   the climbing hand's are, held between a tight fist and a loose one curled round a tunnel (`fphand.FIST_JOINTS`). The
-  idle is the loose one, seen down its tunnel from the thumb's side, as Daggerfall's is. The sleeve is drawn in
-  Daggerfall's metal band, so it is grey, and dyed as Daggerfall's is.
+  idle is the loose one, raised the right way up: the thumb and the index finger on top, looking into the tunnel from
+  the thumb's side, as Daggerfall's is. The sleeve is drawn in Daggerfall's metal band, so it is grey, and dyed as
+  Daggerfall's is.
 - **The kick.** A right leg: a slouched boot creased slantwise, deepest by the ankle, its cuff turned down over
   leggings laced up the front with bright eyelets. Its ankle and foot are one rounded mass, bent `ankle` degrees from
   the shin. The root is the knee. The ankle flexes through the swing: a pose's `bend` turns the foot about it
@@ -84,8 +85,10 @@ view.
 - **Continuity and keys.** A swing is one motion, so each frame is pulled toward its neighbours' poses, the roll the
   short way round (`fpfit.py` `prior_distance`). Where even that leaves a frame's outline reading two ways (the fists'
   idle: a fist near the eye, or a gauntlet with the fist far off; a kick's last frame: the foot's top, or its sole), a
-  key typed by hand pulls it to the reading Daggerfall's frame shows (`<spec>-keys.json`). A key is found by settling the frame from many starts and choosing the
-  one whose render looks like Daggerfall's frame.
+  key typed by hand pulls it to the reading Daggerfall's frame shows (`<spec>-keys.json`). A key is found by settling
+  the frame from many starts and choosing the one whose render looks like Daggerfall's frame. A key may hold some of its
+  joints where it puts them (`hold`): the outline cannot tell a tight fist from a loose one, nor a fist from itself
+  turned half round, so the idle's key holds Daggerfall's loose grip.
 - **Canvases.** Past a canvas edge the outline runs into, Daggerfall's canvas cut the weapon off, so the weapon may go
   on there. Anywhere else, what the weapon draws on the screen past the canvas counts against the fit.
 - **Pictures.** A spec record may name a `picture` in place of a classic record: the climbing arms are fitted to the
@@ -197,10 +200,10 @@ DFU has no art of its own between the mods' frames and the classic ones.
 
 - WEAPON04.CIF and WEAPON10.CIF are forged. The staff, dagger, mace, flail, warhammer, battleaxe, bow and claws
   (WEAPON01, 02, 05 to 09 and 11) need weapons and specs of their own.
-- The outlines overlap Daggerfall's by 0.969 a frame for the long blade and 0.925 for the fists, the fists' idle by
-  0.97. Each frame's brightness is off by 19 of 255 a texel where both draw for the blade, 18 for the fists, 15 for the
+- The outlines overlap Daggerfall's by 0.969 a frame for the long blade and 0.923 for the fists, the fists' idle by
+  0.90. Each frame's brightness is off by 19 of 255 a texel where both draw for the blade, 18 for the fists, 19 for the
   idle. The lowest are the blade's strike up (0.87 at its last frame), the kicks' strike left and strike up (0.87 at a
-  frame) and the punches' strike down-right (0.90 at a frame).
+  frame) and the idle (0.90).
 - The fists' light ranks with Daggerfall's at 0.43 (the idle's own at 0.66), the blade's at 0.87: Daggerfall's leather
   carries more of its own shading than any lamp gives.
 - The blade's fuller shows in fewer frames than Daggerfall's does.

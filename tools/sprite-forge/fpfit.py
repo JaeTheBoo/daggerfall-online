@@ -51,7 +51,7 @@ SHAPE_STEP = {'focal': 20.0, 'blade_w': 0.004, 'blade_t': 0.04, 'narrow': 0.05, 
 BOUNDS = {'focal': (120.0, 900.0), 'blade_w': (0.01, 0.2), 'blade_t': (0.05, 0.8), 'narrow': (0.3, 1.2),
           'tip': (0.05, 0.9), 'tip_k': (0.5, 4.0), 'curve': (-0.15, 0.15), 'bevel': (0.05, 0.6), 'fuller_w': (0.05, 0.7),
           'fuller_d': (0.0, 1.2), 'fuller_len': (0.1, 0.95), 'fuller_floor': (0.3, 0.98),
-          'arm_r': (0.5, 1.6), 'fist': (0.6, 1.6), 'hand': (0.6, 1.8), 'cuff': (0.3, 5.0),
+          'arm_r': (0.5, 1.6), 'fist': (0.6, 1.6), 'hand': (0.6, 1.8), 'cuff': (0.3, 9.0),
           'boot_r': (0.6, 1.6), 'foot': (0.6, 1.6), 'ankle': (70.0, 150.0)}
 
 
@@ -317,13 +317,16 @@ def edge_seeds(fr, S, weapon):
     return out
 
 
-def fit_frame(wpn, fr, iters, restarts, rng, init=None, seed_pose=None, near=()):
+def fit_frame(wpn, fr, iters, restarts, rng, init=None, seed_pose=None, near=(), held=()):
     """CMA-ES in units of each parameter's step, from the frame's last pose and from it turned a quarter, a half and three
     quarters about its axis, from its neighbours' in the swing (`near`), from its seed turned three ways (a blade flat to
     the eye, or edge on either way), and (with `restarts`) again from the best so far; the best is kept."""
     import cma
     steps = steps_for(wpn, fr.part)
     n, js = len(steps), joints_of(wpn, fr.part)
+    for i, j in enumerate(js):   # a key's held joints stay where it holds them
+        if j[0] in held:
+            steps[6 + i] = 0.0
     starts = [(vector_of(init, js), 0.5)] if init else []
     if init:   # the same place turned about its axis: a fist's sides look alike in outline, not in light
         starts += [(vector_of(dict(init, roll=init.get('roll', 0.0) + a), js), 0.5) for a in (90.0, 180.0, 270.0)]
@@ -331,6 +334,11 @@ def fit_frame(wpn, fr, iters, restarts, rng, init=None, seed_pose=None, near=())
     starts += [(vector_of(p, js), 0.8) for p in edge_seeds(fr, wpn.S, wpn.weapon)]
     if seed_pose:
         starts += [(vector_of(dict(seed_pose, roll=a), js), 1.0) for a in (0.0, 70.0, -70.0)]
+    if held and init:   # every start holds them too
+        fixed = vector_of(init, js)
+        dims = [6 + i for i, j in enumerate(js) if j[0] in held]
+        for x0, _ in starts:
+            x0[dims] = fixed[dims]
     best_x = starts[0][0]
     best = first = evaluate(wpn, fr, best_x)
     for x0, sigma in starts + [(None, 0.4)] * max(0, restarts - 1):
@@ -362,10 +370,14 @@ def _fit_one(key):
     init = fpforge.FIT.get(f'{r}:{f}')
     near = [fpforge.FIT[k] for k in (f'{r}:{f - 1}', f'{r}:{f + 1}') if k in fpforge.FIT]
     hand = fpforge.KEYS.get(f'{r}:{f}')   # the frame's key, typed by hand
+    held = tuple(hand.get('hold', ())) if hand else ()
+    if hand:
+        hand = {k: v for k, v in hand.items() if k != 'hold'}
+        init = dict(init or hand, **{n: hand[n] for n in held})   # held joints start, and stay, at the key's
     fr.priors = [(p, SMOOTH_PULL) for p in near] + ([(hand, KEY_PULL)] if hand else [])
     if hand:
         near = near + [hand]
-    pose, first, best = fit_frame(wpn, fr, iters, restarts, rng, init, seed(fr, wpn.S, wpn.weapon), near)
+    pose, first, best = fit_frame(wpn, fr, iters, restarts, rng, init, seed(fr, wpn.S, wpn.weapon), near, held)
     return key, pose, first, best
 
 

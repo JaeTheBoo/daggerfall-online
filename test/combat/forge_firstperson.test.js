@@ -253,9 +253,19 @@ test('FP8b: a key, typed by hand, names a fitted frame and is a pose of its kind
     for (const [key, p] of Object.entries(keys)) {
       const at = `${spec.archive} key ${key}`;
       assert.ok(key in fit, `${at} names no fitted frame`);
-      assert.deepEqual(Object.keys(p).filter((k) => k !== 'bend' && !(k in HAND_JOINTS)).sort(), ['base', 'depth', 'roll', 'tip'], at);
+      assert.deepEqual(Object.keys(p).filter((k) => k !== 'bend' && k !== 'hold' && !(k in HAND_JOINTS)).sort(), ['base', 'depth', 'roll', 'tip'], at);
+      for (const n of p.hold ?? []) assert.ok(n in HAND_JOINTS && n in p, `${at}: holds ${n}`);   // a held joint is the key's
       for (const n of [...p.base, ...p.tip, p.depth, p.roll]) assert.ok(Number.isFinite(n), at);
     }
+  }
+});
+
+test('FP8c: the fists\' idle is Daggerfall\'s raised fist the right way up - the thumb and the index finger on top', () => {
+  // turned half round about the forearm, the fist fills the same outline with its little finger on top: the outline
+  // cannot tell them apart, so the key holds the turn (fpstage.pose_matrix's roll: 40-130 puts the thumb's side up)
+  const spec = specs.find((s) => s.archive === 'WEAPON10.CIF');
+  for (const p of [table(spec, 'keys')['0:0'], table(spec, 'fit')['0:0']]) {
+    assert.ok(p.roll >= 40 && p.roll <= 130, `the idle's roll ${p.roll}: its little finger on top`);
   }
 });
 

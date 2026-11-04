@@ -62,7 +62,8 @@ def _gauntlet(k, r, cuff_z, c):
     lip = _sleeve_r(cuff_z / WRIST, r)
     top = WRIST - 0.002 * k
     # (height over the rim, across, deep): the rim rolled onto the sleeve, then hugging it up to the wrist's own girth
-    gz = np.linspace(-0.002, top - cuff_z, 16)
+    # rings enough for its wrinkles at any length (a record's own cuff keeps the part's vertices: fpforge.Eye.drawn)
+    gz = np.linspace(-0.002, top - cuff_z, 120)
     rise = np.clip(gz / max(top - cuff_z, 1e-6), 0.0, 1.0)
     # its mouth turned in to the sleeve and under it, so no gap shows into the cuff from any side
     across = np.interp(gz, [-0.002, 0.0, 0.003], [lip * 0.96, lip * 1.07, lip * 1.06], right=lip * 1.06)

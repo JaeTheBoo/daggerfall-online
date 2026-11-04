@@ -1,4 +1,4 @@
 {
-  "0:0": {"base": [305.779, 263.551], "depth": 0.695, "tip": [223.769, 162.979], "roll": -94.994, "knuckle": 72.044, "fold": 63.38, "spread": 0.34, "thumb_in": 62.255, "thumb_bend": 35.164, "wrist": -16.207, "tilt": 5.737},
+  "0:0": {"base": [305.709, 266.395], "depth": 0.757, "tip": [223.539, 159.828], "roll": 82.844, "knuckle": 72.044, "fold": 63.38, "spread": 0.34, "thumb_in": 62.255, "thumb_bend": 35.164, "wrist": -21.538, "tilt": 5.311, "hold": ["knuckle", "fold", "spread", "thumb_in", "thumb_bend"]},
   "1:4": {"base": [159.505, 266.337], "depth": 0.899, "tip": [226.969, 173.335], "roll": 30.675, "bend": -25.627}
 }
