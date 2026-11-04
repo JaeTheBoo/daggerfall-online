@@ -679,5 +679,50 @@
     "tests": [
       "test/world/settlement/rmbc6_growth.test.js"
     ]
+  },
+  {
+    "name": "OPEN-off",
+    "file": "src/world/settlement/settlementGen.js",
+    "old": "  if (input.archetype === 'outskirts' && L.core) openGround(features, plots, cells, rngOf);\n",
+    "new": "",
+    "tests": [
+      "test/world/settlement/rmbc6_growth.test.js"
+    ]
+  },
+  {
+    "name": "OPEN-road-unread",
+    "file": "src/world/settlement/settlementGen.js",
+    "old": "if (feature.kind !== 'garden' || !cell?.road?.length || byRoad.has(cell.j)) continue;",
+    "new": "if (feature.kind !== 'garden' || !cell || byRoad.has(cell.j)) continue;",
+    "tests": [
+      "test/world/settlement/rmbc6_growth.test.js"
+    ]
+  },
+  {
+    "name": "OPEN-one-a-road",
+    "file": "src/world/settlement/settlementGen.js",
+    "old": "if (feature.kind !== 'garden' || !cell?.road?.length || byRoad.has(cell.j)) continue;",
+    "new": "if (feature.kind !== 'garden' || !cell?.road?.length) continue;",
+    "tests": [
+      "test/world/settlement/rmbc6_growth.test.js"
+    ]
+  },
+  {
+    "name": "OPEN-room",
+    "file": "src/world/settlement/settlementGen.js",
+    "old": "    if (fits(feature, kind)) { feature.kind = kind; byRoad.add(cell.j); }",
+    "new": "    { feature.kind = kind; byRoad.add(cell.j); }",
+    "tests": [
+      "test/world/settlement/rmbc6_growth.test.js"
+    ]
+  },
+  {
+    "name": "OPEN-market-fit",
+    "file": "src/world/settlement/settlementGen.js",
+    "old": "    const spot = open.find((feature) => fits(feature, 'market', size));",
+    "new": "    const spot = open[open.length - 1];",
+    "tests": [
+      "test/world/settlement/rmbc6_growth.test.js"
+    ]
   }
 ]

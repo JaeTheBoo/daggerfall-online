@@ -16,9 +16,11 @@ import { syntheticWoodsBytes } from '../../landformWorld.mjs';
 import { growthJobAt, growthRoadsKnown, growthJobKnown, growthReadyAt } from '../../../src/world/settlement/townGrowthJob.js';
 import { keepArenaRoadsHost } from '../../../src/world/arenaRoads.js';
 import { createTamrielRoadsHost } from '../../../src/scenes/tamrielRoadsHost.js';
-import { dressSettlement } from '../../../src/world/settlement/settlementGen.js';
+import { dressSettlement, openGround } from '../../../src/world/settlement/settlementGen.js';
 import { validateSettlement, keyBandOf } from '../../../src/world/settlement/settlementContract.js';
-import { pointInRing, edgeDistance, padAt } from '../../../src/world/settlement/settlementGeometry.js';
+import { pointInRing, edgeDistance, padAt, distanceToSegment } from '../../../src/world/settlement/settlementGeometry.js';
+import { featureReach, FEATURE_CLEAR, MARKET_RING } from '../../../src/world/settlement/settlementLimits.js';
+import { stallsOf } from '../../../src/world/settlement/settlementFeatures.js';
 import { PAD_REACH, GROUND_EASE, SEA_SHORE, PAD_CLEAR, padHoldsAt } from '../../../src/world/settlement/settlementGround.js';
 import { SAMPLE_M, SEA_M, settlementMovedAt } from '../../../src/world/settlement/settlementStand.js';
 import { settlementGroundAt } from '../../../src/world/settlement/settlementGround.js';
@@ -203,6 +205,42 @@ test('RMBC6 the town\'s edge ground an outskirts pad holds is the pad\'s: off th
   }
   assert.ok(read > 1000, 'yards read');
   assert.equal(buried, 0, 'no yard under its ground');
+});
+
+test('RMBC6 a grown town\'s open ground: by each road in, a well or a wayside shrine on its innermost open plot with the room; its largest open plot that fits a small market; never a building\'s plot, so no key moves (mutants: the road unread, one a road, the room, the market\'s fit)', async () => {
+  const { grow } = await import('../../groundPrintTown.mjs');
+  const roomOf = (f, poly) => Math.min(...poly.map((corner, i) => distanceToSegment(f.at, corner, poly[(i + 1) % poly.length])));
+  for (const city of [false, true]) {
+    const g = grow({ city }).settlement, L = g.layout, plan = dressSettlement(g.input, L).plan, cells = new Map(L.cells.map((c) => [c.id, c]));
+    const plots = new Map(plan.plots.map((plot) => [plot.id, plot])), built = new Set(plan.buildings.map((b) => b.anchor));
+    const byRoad = plan.features.filter((f) => f.kind === 'well' || f.kind === 'statue'), sectors = byRoad.map((f) => cells.get(f.pad).j);
+    assert.ok(byRoad.length > 0, `${city ? 'a city' : 'a village'}: a well or a shrine by a road in`);
+    for (const f of byRoad) {
+      const cell = cells.get(f.pad), plot = plots.get(f.id.slice(1));
+      assert.ok(f.id.startsWith('g') && plot && !built.has(plot.id), `${f.id} an open plot`);
+      assert.ok(cell.road?.length, `${f.id} by a road in`);
+      assert.ok(roomOf(f, plot.poly) >= featureReach({ kind: f.kind }) + FEATURE_CLEAR, `${f.id} has its room`);
+      const nearer = plan.features.filter((x) => x.kind === 'garden' && cells.get(x.pad)?.j === cell.j && cells.get(x.pad)?.road?.length && cells.get(x.pad).k < cell.k);
+      assert.ok(nearer.every((x) => roomOf(x, plots.get(x.id.slice(1)).poly) < featureReach({ kind: 'statue' }) + FEATURE_CLEAR), `${f.id} the innermost by its road`);
+    }
+    assert.equal(new Set(sectors).size, sectors.length, 'one a road');
+    const markets = plan.features.filter((f) => f.kind === 'market');
+    assert.ok(markets.length <= 1);
+    for (const m of markets) {
+      const plot = plots.get(m.id.slice(1));
+      assert.ok(m.id.startsWith('g') && plot && !built.has(plot.id) && [1, 0.85, 0.7, 0.6].some((k) => Math.abs(m.size - MARKET_RING * k) < 1e-9));
+      for (const stall of stallsOf(m.at, m.id, m.size)) assert.ok(pointInRing(stall, plot.poly), `${m.id}'s stalls on its plot`);
+    }
+    assert.ok(plan.features.some((f) => f.kind === 'garden'), 'gardens still');
+    assert.deepEqual(validateSettlement(plan), [], 'the contract kept');
+  }
+  // a plot with too little room is left a garden; one with room takes its well or shrine
+  const square = (half) => [[-half, -half], [half, -half], [half, half], [-half, half]];
+  const tight = [{ id: 'gA', kind: 'garden', pad: 'c1.0', at: [0, 0] }], roomy = [{ id: 'gA', kind: 'garden', pad: 'c1.0', at: [0, 0] }];
+  const roadCell = new Map([['c1.0', { k: 1, j: 0, road: [0] }]]), draw = () => () => 0.25;
+  openGround(tight, [{ id: 'A', poly: square(0.5) }], roadCell, draw);
+  openGround(roomy, [{ id: 'A', poly: square(4) }], roadCell, draw);
+  assert.deepEqual([tight[0].kind, roomy[0].kind], ['garden', 'well'], 'the room read');
 });
 
 test('RMBC6 one layout, every client: the same job, rect and ground lay the same plan twice, and the host dresses it in a run of its own (mutants: the slot\'s run, the growth\'s input, the free list)', () => {

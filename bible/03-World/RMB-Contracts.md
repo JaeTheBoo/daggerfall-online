@@ -194,6 +194,11 @@ no neighbour. A cell whose cut would pass `CUT_STEPS_MAX` terraces is dropped. A
 held over its ground beside a core that never moves) loses its outer end. What then no longer reaches the core goes.
 A city takes four bands, a town or village three, at 0.7 density with 40% of plots left open.
 
+A grown town's open plots are its gardens, but not all of them (`settlementGen.js` `openGround`). By each road in, its
+innermost open plot with the room takes a well or a wayside shrine, by its sector's draw. The largest open plot left
+that fits takes a small market, its stalls on a ring of 3 to 5 m. Only an open plot is taken, so no building, key or
+street moves.
+
 ### Along its roads
 
 A town grows along its roads, never in even rings. `coreEdge` starts each sector at the core's own edge along its

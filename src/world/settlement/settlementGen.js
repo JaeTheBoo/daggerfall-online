@@ -101,6 +101,7 @@ export function dressSettlement(input, L, { check = true } = {}) {
       proposed.push({ id, c, fp, door, facing, prestige, area: width * bd, tall: choose(st.storeys, 12, c.k, c.j, local) });
     }
   }
+  if (input.archetype === 'outskirts' && L.core) openGround(features, plots, cells, rngOf);
   const mound = cells.get('mound');
   if (mound) {
     const gb = mound.gb, fp = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([dx, dz]) => frame.toW(gb + datan2(dx, dz), keepHalf * Math.SQRT2));
@@ -185,6 +186,33 @@ export function dressSettlement(input, L, { check = true } = {}) {
   };
 }
 
+
+/**
+ * A grown town's open plots, dressed in place: by each road in, its innermost open plot that has the room a well or a
+ * wayside shrine (its sector's draw), and the largest open plot left a small market - so the outskirts are no
+ * ring of gardens alone. Only an open plot is taken, so no building, no key and no street moves.
+ * @param {any[]} features @param {any[]} plots @param {Map<string, any>} cells @param {(j: number) => (...salt: number[]) => number} rngOf
+ */
+export function openGround(features, plots, cells, rngOf) {
+  const plotOf = new Map(plots.map((plot) => [plot.id, plot]));
+  const room = (/** @type {any} */ feature) => {
+    const poly = plotOf.get(feature.id.slice(1))?.poly;
+    return poly ? Math.min(...poly.map((corner, i) => distanceToSegment(feature.at, corner, poly[(i + 1) % poly.length]))) : 0;
+  };
+  const fits = (/** @type {any} */ feature, /** @type {string} */ kind, /** @type {number|undefined} */ size = undefined) => room(feature) >= featureReach({ kind, size }) + FEATURE_CLEAR;
+  const byRoad = new Set();
+  for (const feature of features) {
+    const cell = cells.get(feature.pad);
+    if (feature.kind !== 'garden' || !cell?.road?.length || byRoad.has(cell.j)) continue;
+    const kind = rngOf(cell.j)(41, cell.j) < 0.5 ? 'well' : 'statue';
+    if (fits(feature, kind)) { feature.kind = kind; byRoad.add(cell.j); }
+  }
+  const open = features.filter((feature) => feature.kind === 'garden').sort((x, y) => room(y) - room(x) || (x.id < y.id ? -1 : 1));
+  for (const size of [MARKET_RING, MARKET_RING * 0.85, MARKET_RING * 0.7, MARKET_RING * 0.6]) {
+    const spot = open.find((feature) => fits(feature, 'market', size));
+    if (spot) { spot.kind = 'market'; spot.size = size; return; }
+  }
+}
 
 /**
  * The square's feature: at its preferred bearing and distance from the middle, else the nearest that keeps its body on
