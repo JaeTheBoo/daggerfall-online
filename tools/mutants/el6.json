@@ -163,6 +163,15 @@
     ]
   },
   {
+    "name": "emit-own-rect-unsent",
+    "file": "src/render/airPass.js",
+    "old": "    if (heldMoved(held.rect, this.rect)) gl.uniform4fv(prog.uRect, this.rect);\n",
+    "new": "",
+    "tests": [
+      "test/render/el6_field.test.js"
+    ]
+  },
+  {
     "name": "shaft-mask-old-depth",
     "file": "src/render/airPass.js",
     "old": "  float sky = depthAt(uv) >= 0.99999 ? 1.0 : 0.0;",

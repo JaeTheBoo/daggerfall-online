@@ -147,8 +147,9 @@ function level() {
   return builder.finish();
 }
 
-/** A renderer, its context and the level's mesh - asked to be drawn depth first, or not (the twin). */
-function rig({ ask = true, lane = null, parallel = null } = {}) {
+/** A renderer, its context and the level's mesh - asked to be drawn depth first, or not (the twin) - drawn under the
+ *  texture remap `remap`. */
+function rig({ ask = true, lane = null, parallel = null, remap = null } = {}) {
   const gl = drivenGl({ parallel });
   const canvas = { getContext: () => gl, clientWidth: WIDTH, clientHeight: HEIGHT, width: WIDTH, height: HEIGHT };
   const r = new Renderer(canvas);
@@ -156,15 +157,16 @@ function rig({ ask = true, lane = null, parallel = null } = {}) {
   for (const key of ['0_0', '1_0', '2_0']) r.textures.set(key, { id: `picture ${key}` });
   const model = level();
   const mesh = r.createMesh(model, ask ? { prepass: true } : {});
-  return { r, gl, st: gl.state, model, mesh };
+  return { r, gl, st: gl.state, model, mesh, remap };
 }
 
-/** One frame: its begin, `between` (the host's other work), then the level's draw. Answers what the draw did. */
+/** One frame: its begin, `between` (the host's other work), then the level's draw under `t.remap`. Answers what the
+ *  draw did. */
 function frame(t, between = null, { proj = PROJ, view = VIEW } = {}) {
   t.r.beginFrame(proj, view, SUN, WORLD_FRAME);
   between?.(t);
   const from = t.st.events.length;
-  t.r.drawMesh(t.mesh, IDENTITY, null);
+  t.r.drawMesh(t.mesh, IDENTITY, t.remap);
   return t.st.events.slice(from);
 }
 
@@ -363,7 +365,8 @@ test('the depth-first program is the lit program\'s own vertex stage, beside a s
   }
 });
 
-test('the level is not drawn depth first where its lit draw could discard, skip a picture or be placed by other matrices - unasked, the first frame, a dissolve, the automap\'s slice or mode, a cutout, glass cut to the view out, the view out and its pane, a picture let go, ?prepass=off, a lane put in after the frame began, a mesh let go - and each frame draws as its twin (mutants: each check dropped)', () => {
+test('the level is not drawn depth first where its lit draw could discard, skip a picture or be placed by other matrices - unasked, the first frame, a dissolve, the automap\'s slice or mode, a cutout, glass cut to the view out, the view out and its pane, a picture let go, a remap of its own, ?prepass=off, a lane put in after the frame began, a mesh let go - and each frame draws as its twin (mutants: each check dropped)', () => {
+  const own = new Map([['0_0', '0_0']]);   // a remap under which every picture stays its own
   const cases = [
     ['unasked', { ask: false }, [null]],
     ['a dissolve', {}, [(t) => t.r.setDissolve(0.5), (t) => t.r.setDissolve(0.5)], [(t) => t.r.setDissolve(1)]],
@@ -374,6 +377,8 @@ test('the level is not drawn depth first where its lit draw could discard, skip 
     ['the view out', {}, [(t) => { t.r._rwOutside = {}; }, (t) => { t.r._rwOutside = {}; }], [(t) => { t.r._rwOutside = null; }]],
     ['the view out\'s pane', {}, [(t) => { t.r._rwPaneOn = true; }], [(t) => { t.r._rwPaneOn = false; }]],
     ['a picture let go', {}, [(t) => t.r.evictTexture('1_0'), null], [(t) => t.r.uploadTexture(1, 0, pixel()), null]],
+    // stamped under one remap and drawn under another, which sends a picture to one not kept: the lit draw skips it
+    ['a remap of its own', { remap: own }, [(t) => { t.remap = new Map([['1_0', 'not kept']]); }], [(t) => { t.remap = own; }]],
     ['?prepass=off', {}, [(t) => { globalThis.location = { search: '?prepass=off' }; }], [(t) => { delete globalThis.location; }]],
     ['a lane put in after the frame began', {}, [(t) => t.r.setLightingLane(EL_LANE)], [null]],
     ['a mesh let go', {}, [(t) => t.r.destroyMesh(t.mesh)]],
@@ -410,23 +415,30 @@ test('glass that cannot be cut keeps the level drawn depth first: an interior\'s
   assert.deepEqual(litView(t, got), litView(twin, want));
 });
 
-test('the depth draw is placed by what the lit program was given: a host array changed after the frame began, and a panel frame between, place both draws alike and keep the picture (mutants: the matrices read from the host\'s arrays, or from the frame\'s own after a panel)', () => {
-  const scratch = Float32Array.from(PROJ);
-  const changed = (t) => { scratch[0] *= 1.5; scratch[5] *= 1.5; };   // the host reuses its array once it is sent
+test('the depth draw is placed by what the lit program was given: host arrays changed after the frame began, and a panel frame between with a view of its own, place both draws alike, lay the cells the lit program sees and keep the picture (mutants: the matrices or the cull read from the host\'s arrays, or from the frame\'s own after a panel)', () => {
+  const scratch = Float32Array.from(PROJ), scratchView = Float32Array.from(VIEW);
+  const changed = (t) => { scratch[0] *= 1.5; scratch[5] *= 1.5; scratchView[12] += 3; };   // the host reuses its arrays once they are sent
+  const panelView = lookAt([1, 2, 1], [0, 1.5, -1], [0, 1, 0]);
   const panel = (t) => {
-    t.r.beginPanelFrame(times(PROJ, IDENTITY).map((v, i) => (i === 0 ? v * 2 : v)), VIEW, SUN, { x: 0, y: 0, w: WIDTH, h: HEIGHT });
+    t.r.beginPanelFrame(times(PROJ, IDENTITY).map((v, i) => (i === 0 ? v * 2 : v)), panelView, SUN, { x: 0, y: 0, w: WIDTH, h: HEIGHT });
     t.r.endPanelFrame();
   };
-  for (const [name, between, proj] of [['a host array changed', changed, scratch], ['a panel frame between', panel, PROJ]]) {
+  const reset = () => { scratch.set(PROJ); scratchView.set(VIEW); };
+  const runs = (cells) => cells.map((d) => [d.offset, d.count]);
+  const still = rig();
+  frame(still);
+  const plain = runs(laid(still, frame(still)));
+  for (const [name, between, proj, view] of [['host arrays changed', changed, scratch, scratchView], ['a panel frame between', panel, PROJ, VIEW]]) {
     const t = rig(), twin = rig({ ask: false });
-    scratch.set(PROJ); frame(t, between, { proj });
-    scratch.set(PROJ); frame(twin, between, { proj });
-    scratch.set(PROJ); const got = frame(t, between, { proj });
-    scratch.set(PROJ); const want = frame(twin, between, { proj });
+    reset(); frame(t, between, { proj, view });
+    reset(); frame(twin, between, { proj, view });
+    reset(); const got = frame(t, between, { proj, view });
+    reset(); const want = frame(twin, between, { proj, view });
     const cells = laid(t, got), litDraw = lit(t, got)[0];
     assert.ok(cells.length > 0, `${name}: laid`);
     for (const uniform of ['uProj', 'uView']) assert.deepEqual([...cells[0].uniforms.get(uniform)], [...litDraw.uniforms.get(uniform)], `${name}: ${uniform} as the lit program holds it`);
     assert.deepEqual(rasterize(t, got).picture, rasterize(twin, want).picture, `${name}: the twin's picture`);
+    if (between === changed) assert.deepEqual(runs(cells), plain, `${name}: the cells the frame's own matrices see, as with the arrays left alone`);
   }
 });
 

@@ -5822,9 +5822,10 @@ void main() { vec4 t = texture(uTex, vUV); if (t.a < 0.5) discard; outColor = ve
     // while the collider, which reads numbers and not bytes, stood the floor exactly where it should. Widened once,
     // here, at upload; `triIndices` stays the model's own array (the wireframe reads its values, not its bytes).
     buf(gl.ELEMENT_ARRAY_BUFFER, model.indices instanceof Uint32Array ? model.indices : Uint32Array.from(model.indices));
-    // LA-AUDIT A1: a static batch's shadow cells (staticBatch.js shadowCells) - the same triangles by grid cell, in their
-    // own index buffer on a second VAO over the same three vertex buffers (_ensureWireMesh's shape). Only the shadow
-    // replays bind it; each cell's sphere is measured here, as the sub-meshes' are below.
+    // A static batch's shadow cells (staticBatch.js shadowCells for a dungeon level, shadowColumnSteps for a streamed
+    // pixel): the same triangles by cell, each in its own winding, in their own index buffer on a second VAO over the
+    // same three vertex buffers (_ensureWireMesh's shape). The shadow replays and the level's depth-first draw
+    // (depthPrepass.js) bind it; each cell's sphere is measured here, as the sub-meshes' are below.
     let shadowVao = null, shadowCells = null;
     if (model.shadowIndices) {
       shadowVao = gl.createVertexArray();
@@ -5956,10 +5957,9 @@ void main() { vec4 t = texture(uTex, vUV); if (t.a < 0.5) discard; outColor = ve
     this._focusArmed = false;
     this._dwColumn = null;   // DW-F: and the water column's share over the flats
     this._lptDrawn?.fill(null);   // NODE-OUTLINE: and the 3D trees a frame drew
-    // EV6: the shadows reset with the counters - whatever ran between
-    // frames (UI passes, another context's work) is not trusted. The
-    // cloud-shadow upload stamps are the same kind of claim (RS-3): a new
-    // stamp forgets them here too, not only behind the conditional deck bump above.
+    // The bind shadows reset with the counters: whatever ran between frames (UI passes, another context's work) is not
+    // trusted. The cloud-shadow upload stamps are the same kind of claim, so a new stamp forgets them here too, and not
+    // only behind the conditional deck bump above.
     this._lastProgram = null;
     this._lastVao = null;
     this._csStamp++;

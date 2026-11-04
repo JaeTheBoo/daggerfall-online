@@ -24,12 +24,13 @@ const f32 = Math.fround;
 /** Each test sheet's box over its own grid: the reads are walked over the geometry the test built, not the box under test. */
 const gridBox = new WeakMap();
 
-/** A recording GL: every call kept, the constants the blits name, a drawing buffer the canvas's size. */
-function stand(size = FRAME) {
+/** A recording GL: every call kept, the constants the blits name, a drawing buffer the canvas's size unless `buffer`
+ *  names a smaller one (a browser that caps it). */
+function stand(size = FRAME, buffer = size) {
   const calls = [];
   let ids = 0;
   const named = { TEXTURE0: 1000, DEPTH_BUFFER_BIT: 256, COLOR_BUFFER_BIT: 16384, READ_FRAMEBUFFER: 36008, DRAW_FRAMEBUFFER: 36009, FRAMEBUFFER: 36160, NEAREST: 9728 };
-  const gl = new Proxy({ drawingBufferWidth: size.wide, drawingBufferHeight: size.high }, {
+  const gl = new Proxy({ drawingBufferWidth: buffer.wide, drawingBufferHeight: buffer.high }, {
     get(own, key) {
       if (key in own) return own[key];
       if (key in named) return named[key];
@@ -178,6 +179,17 @@ test('at a 4K frame\'s edge, a sheet far past where the push fades: the look hel
   assert.equal(got.outside, null, `a read at ${got.outside} lies outside the copy ${got.part}`);
 });
 
+test('on a small frame image, a retro world\'s or a render scale\'s under one, the far lake\'s reads lie in its copy: the edge term is under a texel there, and the margin holds the colour\'s second texel and the snap', () => {
+  for (const [wide, high] of [[320, 200], [640, 400]]) {
+    const size = { wide, high, proj: perspective(Math.PI / 3, wide / high, 0.5, 3000) };
+    const got = drawList((r) => [[bedSheet(r, 8, 6.4).sheet, translate(-25, 0, 600), null, null]], [5, 12, -30], [5, 0, 600], null, size);
+    assert.equal(got.blits.length, 1, `${wide} x ${high}: one copy`);
+    assert.ok(got.reads > 0, `${wide} x ${high}: the lake is in view`);
+    assert.equal(got.outside, null, `${wide} x ${high}: a read at ${got.outside} lies outside the copy ${got.part}`);
+    assert.ok(area(got.part) < (wide * high) / 4, `${wide} x ${high}: a part of the frame (${got.part})`);
+  }
+});
+
 test('water that cannot be seen is not copied: a sheet behind the eye or beside the view adds nothing, and a list of them copies no texel', () => {
   const behind = drawList((r) => [[bedSheet(r, 4, 2.5).sheet, translate(0, 0, -80), null, null]], [5, 6, -30], [5, 0, 5]);
   assert.equal(behind.reads, 0, 'nothing of it is in view');
@@ -207,6 +219,12 @@ test('where the rows cannot be bounded, or the list is the one-row door, the who
   lens.calls.length = 0;
   lens.r.drawWaterSurfaces([[lensSheet, new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0.01, 0, 0, 0, 1]), null, null]], 1, 6.4, WU);
   assert.deepEqual(lens.blits(), [whole], 'a matrix that is not affine: the whole frame');
+  const capped = stand(FRAME, { wide: WIDE / 2, high: HIGH / 2 });
+  const { sheet: cappedSheet } = bedSheet(capped.r, 4, 2.5);
+  capped.r.beginFrame(PROJ, lookAt([5, 6, -30], [5, 0, 5], UP), LIGHT, WORLD_FRAME);
+  capped.calls.length = 0;
+  capped.r.drawWaterSurfaces([[cappedSheet, translate(0, 0, 0), null, null]], 1, 6.4, WU);
+  assert.deepEqual(capped.blits(), [whole], 'a drawing buffer under the canvas and no world rect, so the draws\' viewport is not known: the whole frame');
   const sea = stand();
   sea.r.beginFrame(PROJ, lookAt([5, 6, -30], [5, 0, 5], UP), LIGHT, WORLD_FRAME);
   sea.calls.length = 0;
@@ -281,7 +299,7 @@ test('the hosts hand the renderer one water list a frame on the frame image: the
     if (!path.endsWith('.js') || path === 'render/renderer.js') continue;
     const text = readFileSync(join(root, name), 'utf8');
     if (!text.includes('drawWaterSurfaces(')) continue;
-    for (const call of text.matchAll(/\b\w+\.drawWaterSurfaces\([^)]*\)/g)) sites.push(`${path}: ${call[0]}`);
+    for (const call of text.matchAll(/\b\w+\??\.drawWaterSurfaces\([^)]*\)/g)) sites.push(`${path}: ${call[0]}`);
   }
   // a second list after other draws on one frame image would read the rest of a part as the frame then stands
   assert.deepEqual(sites.sort(), ['scenes/world.js: r.drawWaterSurfaces(_waterRows, n, 6.4, _waterU)', 'scenes/world.js: renderer.drawWaterSurfaces(_waterRows, n, 6.4, wu)'], 'a new water list: see what the copy under the water holds for it');
