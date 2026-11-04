@@ -33,8 +33,9 @@ each river's cells and the client carves the channel from the course.
 
 ### Settlements (`src/world/gen2/settle/`, `src/world/settle2/`)
 
-The building record and the RMB adapter; site selection by type; the generator's stages; terrain adaptation (plinths,
-terraces with pads and retaining walls, stilts and platforms); a validator. Towns are made offline on the bake's own
+The building record; the generator's stages; terrain adaptation (plinths, terraces with pads and retaining walls,
+stilts and platforms); a validator. The RMB adapter and site selection by type are built and pinned, but wired into
+nothing yet (Open). Towns are made offline on the bake's own
 ground and ship in their region's bake, refused whole on any problem. In the streamed world they stand with doors,
 interiors, walls, gates, yards, paths, terraces, stairs, wells, stalls, docks, bridges and stilt platforms, their ways
 worn into the ground. A door is judged on the ground the stream draws (`padLaw.js` `drawnAt`). A town's plan is a ring, a spine or a
@@ -116,5 +117,26 @@ settlements without RMB and the editor are ours.
   tiles about the player is not built.
 - Two tiles' rivers may not meet exactly in a province's overlap; the canon and the continent's inflow keep them close.
 - A terrace's floor may stand over its pad's middle, so its door is never under the drawn ground.
-- In a region's edge band, where the regions hold half its ground or more but not all of it, neither the region's water
-  nor the landforms' is drawn, so a river's channel there runs dry.
+- The water in a region's edge band. A region's own water is drawn only where the regions hold the whole ground (a share
+  of 0.999: `gen2WaterAt`, `gen2ShoreAt` and `world/water/streamLevels.js` `paintedLevel`), and the landforms' waters
+  stand down where they hold half or more. So across the whole band a region's channels, carved into the eased ground,
+  run dry, and its lakes' cells there are dry ground: Hammerfell's 65.3 km of channel, Black Marsh's 152.2 km and 399
+  lake cells of 56 lakes (lake 176's own ground 1.7 m under its level at a share of 0.93). Drawing it needs a level for
+  water over ground that is partly the world's own: the region's surface stands over the eased banks wherever the
+  world's ground lies lower, as Hammerfell's does by some 1,100 m.
+- Two provinces' tiles together. Each province is cut on the one lattice, but its tiles are a tiling of its own, and
+  only one tiling's tiles may overlap (`gen2Ground.js` `gen2Install`, `manifest.js` `manifestProblems`). 72 lattice
+  cells hold land of two provinces and are a tile of each, and 758 pairs of two provinces' tiles overlap, so no two
+  neighbouring provinces can be published together. Across a border their shares would need to sum to one, as one
+  tiling's do.
+- The roads to a World 2.0 town past the Bay. The roads past the Bay run between Arena's places alone
+  (`world/arenaLocations.js` `arenaRoadTowns`, `scenes/tamrielPlacesHost.js`), so none is laid to a region's town; its
+  tracks end 0.7 of its radius and 8 m out. The sites that pull the ground past the Bay are Arena's places and the
+  capitals (`scenes/landformSitesHost.js`), and a town's pixel takes the shaped ground as it stands: an Arena site within
+  a site's reach would pull the region's ground under the pads its town was baked on. How many stand that near the
+  prototypes is not measured: it needs the player's Arena files.
+- Modules built and pinned but wired into nothing (`tools/unreachedBaseline.json`). `edit/prefabCheck.js`, an artist's
+  prefab and glTF checked, waits for the World Editor's checks panel to call it; `settle/rmbAdapter.js`, a Daggerfall
+  block's buildings read as records, for a town that mixes RMB blocks with generated ones; `settle/siteSelect.js`, a
+  site's worth by type, for towns placed by it (the prototypes' centres are written by hand); `vegetation.js`, the
+  plants, for a bake that ships plant planes (a lean bake carries none).

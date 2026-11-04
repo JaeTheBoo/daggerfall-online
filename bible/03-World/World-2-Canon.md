@@ -66,7 +66,8 @@ Bay's corner) into the tiles that hold its land, each baked over its core grown 
 the seam crossfades them: `regionSampler.js` `weight` is a product of the axes' eases, a partition of unity, and
 `gen2Ground.js` lays every region's share over the world's ground. Tiles of one tiling stand over each other's bands;
 anything else overlapping is refused, at install and in the manifest. All nine provinces make 628 tiles: about 11 s
-and 0.59 MB gzipped each, a third of that lean.
+and 0.59 MB gzipped each, a third of that lean. Each province's tiles are a tiling of its own, so two provinces' tiles
+that overlap along their border are refused together: no two neighbouring provinces stand at once (Arc, Open).
 
 ## The seam
 
@@ -122,12 +123,13 @@ never upstream.
 The landforms' own rivers and lakes (`tamrielWaters.js`) are the world's ground's: where the regions hold half of it or
 more (`gen2Share`, `REGION_HOLDS`), the region's ground stands instead and those waters stand down - unpainted, and none
 to `waterAt`, `carvedWaterAt` or the shore - so no lake of Cyrodiil's lies on a region's hills. A region's own water is
-drawn where the regions hold the whole ground.
+drawn where the regions hold the whole ground, so none is drawn across its edge band (Arc, Open).
 
 ## Plants
 
 `vegetation.js` `plantsIn` grows each species of the biomes present on its own jittered lattice, thinned by its grove
-field, never past a need (`speciesProblems`); trees keep their spacing. The same box grows the same plants.
+field, never past a need (`speciesProblems`); trees keep their spacing. The same box grows the same plants. Nothing
+ships it yet: a lean bake carries no plant planes.
 
 ## Buildings and settlements
 
@@ -157,15 +159,18 @@ land's contour, 1.3 of its radius along its axis and 0.55 across (`SPINE_PLAN`),
 is a spine along its nearest shore, or a spine where no shore is near. No way in leaves by a ray the water stopped.
 
 A plot is refused where any way comes within its half-width and 0.2 m of the plot, measured exactly (`wayGap`: two convex
-shapes meet nearest at a corner of one), and the validator names a building a way runs through. A market stall stands
-on the plaza's ring at 0.7 of its radius, facing the well, an eighth of a turn from the next; none stands where a way
-comes so near its ground (`STALL_FOOT`, the walkers' shut cells in the streamed town). A building stands
+shapes meet nearest at a corner of one), and the validator names a building a way runs through. A building stands
 forward in its plot until its door is within 4.5 m of its street (`DOOR_STREET_M`), never past the plot's front; the
-ground it leaves behind is its yard. A service takes the best plot its own building fits; else the best of the next
-eight (`SERVICE_TRIES`) is grown to that building, its front kept on its street, and the plots behind it give way. A
-house stands for a service only where no plot can be grown. A district's own trade past the town's services (a
-commercial district's shops, an industrial one's smithies) stands only in its own building: where none fits its plot,
-the plot is a house.
+ground it leaves behind is its yard.
+
+A service takes the best plot its own building fits; else the best of the next eight (`SERVICE_TRIES`) is grown to that
+building, its front kept on its street, and the plots behind it give way. A house stands for a service only where no
+plot can be grown. A district's own trade past the town's services (a commercial district's shops, an industrial one's
+smithies) stands only in its own building: where none fits its plot, the plot is a house.
+
+A market stall stands on the plaza's ring at 0.7 of its radius, facing the well, an eighth of a turn from the next. None
+stands where a way comes within its half-width and 0.2 m of the stall's ground (`STALL_FOOT`, the cells the streamed
+town shuts under it).
 
 A wall rounds what is built: the convex hull of the town's buildings, their yards, its streets inside the footprint and
 its plaza, grown 8 m round (`wallHull`, `WALL_MARGIN`). It is laid in pieces of at most 24 m (`WALL_PIECE`), each at its
