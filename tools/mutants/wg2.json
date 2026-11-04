@@ -761,5 +761,77 @@
     "tests": [
       "test/world/gen2/wg2_townplans.test.js"
     ]
+  },
+  {
+    "name": "WG2-seam-law-under",
+    "file": "src/world/landforms.js",
+    "old": "  const lawOf = (qx, qy) => (under && gen2Reaches(qx - 5, qy - 5, 11, 11) ? under : woods);",
+    "new": "  const lawOf = (qx, qy) => woods;",
+    "tests": [
+      "test/world/gen2/wg2_seam.test.js"
+    ]
+  },
+  {
+    "name": "WG2-seam-landforms-under",
+    "file": "src/world/landforms.js",
+    "old": "landformLattice(ownTerms ? continentUnder(cont) : cont, ox, oy, span, span)",
+    "new": "landformLattice(cont, ox, oy, span, span)",
+    "tests": [
+      "test/world/gen2/wg2_seam.test.js"
+    ]
+  },
+  {
+    "name": "WG2-seam-climate-under",
+    "file": "src/world/gen2/gen2Ground.js",
+    "old": "export function gen2Climate(px, py) {\n  if (!_regions.length || _beneath) return undefined;",
+    "new": "export function gen2Climate(px, py) {\n  if (!_regions.length) return undefined;",
+    "tests": [
+      "test/world/gen2/wg2_seam.test.js"
+    ]
+  },
+  {
+    "name": "WG2-seam-byte-node",
+    "file": "src/world/gen2/gen2Ground.js",
+    "old": "blended(px + 1, py + 1, BYTE_METRES[law]",
+    "new": "blended(px + 0.5, py + 0.5, BYTE_METRES[law]",
+    "tests": [
+      "test/world/gen2/wg2_seam.test.js"
+    ]
+  },
+  {
+    "name": "WG2-seam-byte-metres",
+    "file": "src/world/gen2/gen2Ground.js",
+    "old": "  const metres = blended(px + 1, py + 1, BYTE_METRES[law], (r) => BYTE_METRES[/** @type {number} */ (r.byteAt(px, py))]);\n  return metres === undefined ? undefined : byteNearest(metres);",
+    "new": "  const metres = blended(px + 1, py + 1, law, (r) => /** @type {number} */ (r.byteAt(px, py)));\n  return metres === undefined ? undefined : Math.round(metres);",
+    "tests": [
+      "test/world/gen2/wg2_seam.test.js"
+    ]
+  },
+  {
+    "name": "WG2-seam-under-bytes-apart",
+    "file": "src/world/tamriel/tamrielGround.js",
+    "old": "  if (gen2Hidden()) return underByte(x, y);\n",
+    "new": "",
+    "tests": [
+      "test/world/gen2/wg2_seam.test.js"
+    ]
+  },
+  {
+    "name": "WG2-seam-under-large-apart",
+    "file": "src/world/tamriel/tamrielGround.js",
+    "old": "  const k = gen2Hidden() ? underKey(x, y) : cacheKey(x, y), hit = _large.get(k);",
+    "new": "  const k = cacheKey(x, y), hit = _large.get(k);",
+    "tests": [
+      "test/world/gen2/wg2_seam.test.js"
+    ]
+  },
+  {
+    "name": "WG2-byte-nearest-run",
+    "file": "src/world/gen2/byteLaw.js",
+    "old": "  while (below > 0 && BYTE_METRES[below - 1] === BYTE_METRES[below]) below--;\n",
+    "new": "",
+    "tests": [
+      "test/world/gen2/wg2_seam.test.js"
+    ]
   }
 ]

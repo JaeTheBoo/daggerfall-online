@@ -7,13 +7,21 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { readBake, BAKE_DIR } from '../../../tools/wg2Bake.mjs';
-import { gen2Install, gen2Byte, gen2Climate, gen2Units, gen2Stamp, gen2Regions, paintGen2Waters, gen2Shipped } from '../../../src/world/gen2/gen2Ground.js';
+import { gen2Install, gen2Byte, gen2Climate, gen2Units, gen2Stamp, gen2Regions, paintGen2Waters, gen2Shipped, gen2Beneath } from '../../../src/world/gen2/gen2Ground.js';
 import { decodeBake } from '../../../src/world/gen2/bakeCodec.js';
 import { kernelUnits, REGION_BLEND_PX } from '../../../src/world/gen2/regionSampler.js';
 import { worldManifest } from '../../../src/world/gen2/manifest.js';
 import { tamrielHeightByte, tamrielClimateAt, dropGroundCache } from '../../../src/world/tamriel/tamrielGround.js';
 import { setTamrielFit } from '../../../src/world/tamriel/tamrielFrame.js';
-import { HEIGHTMAP_DIMENSION } from '../../../src/world/terrain/terrainSampler.js';
+import { HEIGHTMAP_DIMENSION, MAX_TERRAIN_HEIGHT, STREAMING_TERRAIN_SCALE, SCALED_OCEAN_ELEVATION } from '../../../src/world/terrain/terrainSampler.js';
+import { BYTE_METRES, byteNearest } from '../../../src/world/gen2/byteLaw.js';
+import { byteMetres } from '../../../src/world/gen2/geology.js';
+import { byteLawSource, BYTE_LAW_FILE } from '../../../tools/wg2Bake.mjs';
+import { WoodsFile } from '../../../src/formats/woodsFile.js';
+import { syntheticWoodsBytes } from '../../landformWorld.mjs';
+import { groundWoods } from '../../../src/world/tamriel/tamrielGround.js';
+import { generatePixelTerrain } from '../../../src/world/terrain/terrainGen.js';
+import { CLIMATES } from '../../../src/formats/mapsTables.js';
 
 const bytes = readBake(`${BAKE_DIR}/blackmarsh-test.wg2.gz`), decoded = decodeBake(bytes), R = decoded.header.rect, fit = worldManifest().fit;
 const lawAt = (x, y) => { gen2Install([], fit); dropGroundCache(); return [tamrielHeightByte(x, y), tamrielClimateAt(x, y)]; };
@@ -27,7 +35,7 @@ test('WG2 SEAM: with no region installed every hook answers nothing and the grou
   }
 });
 
-test('WG2 SEAM: a region installed on its own fit stands its bytes, climate and ground inside, eases across its edge band and leaves the world outside; on another fit it is refused (mutants: the fit check, the blend, the climate\'s half, the units)', () => {
+test('WG2 SEAM: a region installed on its own fit stands its bytes, climate and ground inside, eases across its edge band and leaves the world outside; on another fit it is refused (mutants: the fit check, the blend, the climate\'s half, the units, the climate under the regions)', () => {
   setTamrielFit(fit);
   const inner = [R.x + 40, R.y + 40], edge = [R.x, R.y + 40], out = [R.x - 3, R.y + 40];
   const [lawIn] = lawAt(...inner), [lawEdge] = lawAt(...edge), [lawOut, climOut] = lawAt(...out);
@@ -35,6 +43,7 @@ test('WG2 SEAM: a region installed on its own fit stands its bytes, climate and 
   let other = null;
   for (let y = R.y + 10; y < R.y + R.h - 10 && !other; y += 3) for (let x = R.x + 10; x < R.x + R.w - 10 && !other; x += 3) if (lawAt(x, y)[1] !== decoded.climates[(y - R.y) * R.w + x - R.x]) other = [x, y];
   assert.ok(other, 'the bake moves some pixel\'s climate');
+  const [, climOther] = lawAt(...other);
   assert.equal(gen2Install([bytes], { ...fit, ox: fit.ox + 1 }).length, 0, 'another fit: refused');
   assert.equal(gen2Install([bytes], fit).length, 1);
   dropGroundCache();
@@ -43,8 +52,12 @@ test('WG2 SEAM: a region installed on its own fit stands its bytes, climate and 
   assert.notEqual(own, lawIn, 'and not the law\'s');
   assert.equal(tamrielClimateAt(...inner), decoded.climates[(inner[1] - R.y) * R.w + inner[0] - R.x]);
   assert.equal(tamrielClimateAt(...other), decoded.climates[(other[1] - R.y) * R.w + other[0] - R.x], 'the bake\'s climate, not the zone\'s');
-  const ease = (t) => t * t * (3 - 2 * t), ownEdge = decoded.bytes[(edge[1] - R.y) * R.w], w = ease(0.5 / REGION_BLEND_PX);
-  assert.equal(tamrielHeightByte(...edge), Math.round(lawEdge + (ownEdge - lawEdge) * w), 'the edge pixel eased from the world\'s');
+  assert.equal(gen2Beneath(() => tamrielClimateAt(...other)), climOther, 'under the region: the zone\'s');
+  assert.equal(gen2Beneath(() => tamrielHeightByte(...inner)), lawIn, 'under the region: the law\'s byte');
+  assert.equal(tamrielHeightByte(...inner), own, 'and the bake\'s again after');
+  // eased by the share at the byte's node (the pixel's south-east corner, one pixel in from the edge) in the far views' metres
+  const ease = (t) => t * t * (3 - 2 * t), ownEdge = decoded.bytes[(edge[1] - R.y) * R.w], w = ease(1 / REGION_BLEND_PX);
+  assert.equal(tamrielHeightByte(...edge), byteNearest(BYTE_METRES[lawEdge] + (BYTE_METRES[ownEdge] - BYTE_METRES[lawEdge]) * w), 'the edge pixel eased from the world\'s');
   assert.equal(tamrielHeightByte(...out), lawOut, 'outside: the world\'s own');
   assert.equal(tamrielClimateAt(...out), climOut);
   const r = gen2Regions()[0], p = [R.x + 30.3, R.y + 50.7];
@@ -52,6 +65,55 @@ test('WG2 SEAM: a region installed on its own fit stands its bytes, climate and 
   assert.equal(gen2Units(R.x - 0.1, R.y + 10, 77), undefined);
   assert.match(gen2Stamp(), /^blackmarsh-test:[0-9a-f]{8}$/);
   gen2Install([], fit); dropGroundCache();
+});
+
+test('WG2 SEAM: the byte table the seam reads is the far views\' height of every byte, as the bake tool writes it, and a height reads back the lowest nearest byte (mutants: the nearest\'s lower neighbour unread)', () => {
+  for (let b = 0; b < 256; b++) assert.equal(BYTE_METRES[b], byteMetres(b), `byte ${b}: write it again with node tools/wg2Bake.mjs --byte-law`);
+  assert.equal(readFileSync(BYTE_LAW_FILE, 'utf8'), byteLawSource());
+  for (let m = -5; m < 3400; m += 3.7) {
+    let best = 0;
+    for (let b = 1; b < 256; b++) if (Math.abs(BYTE_METRES[b] - m) < Math.abs(BYTE_METRES[best] - m)) best = b;
+    assert.equal(byteNearest(m), best, `${m} m`);
+  }
+});
+
+test('WG2 SEAM: across a region\'s band the near ground is the world\'s own eased to the region\'s once, and at each byte\'s node it stands where the far view stands that byte (mutants: the law read over the regions\' bytes, the landforms read over them, the climate under them, the byte eased at the pixel\'s centre, the byte eased in bytes)', () => {
+  setTamrielFit(fit);
+  const hammerfell = readBake(`${BAKE_DIR}/hammerfell-test.wg2.gz`), H = decodeBake(hammerfell).header.rect;
+  const wf = new WoodsFile();
+  wf.load(syntheticWoodsBytes());
+  const woods = groundWoods(wf), D = HEIGHTMAP_DIMENSION, M = MAX_TERRAIN_HEIGHT * STREAMING_TERRAIN_SCALE, SEA = SCALED_OCEAN_ELEVATION * STREAMING_TERRAIN_SCALE;
+  const py = H.y + 30, pixels = [H.x - 1, H.x + 1, H.x + 3, H.x + 5, H.x + H.w - 7, H.x + H.w - 4, H.x + H.w - 2, H.x + H.w];
+  const build = (px) => generatePixelTerrain({ woods, px, py, stride: 1, climateType: CLIMATES.Desert, landform: true, tilemap: new Uint8Array(128 * 128) }).samples;
+  const metres = (samples, x, y) => samples[x * D + y] * M - SEA;
+  gen2Install([], fit);
+  dropGroundCache();
+  const world = new Map(pixels.map((px) => [px, build(px)])), law = new Map(pixels.map((px) => [px, tamrielHeightByte(px, py)]));
+  gen2Install([hammerfell], fit);
+  dropGroundCache();
+  const r = gen2Regions()[0];
+  let eased = 0;
+  try {
+    for (const px of pixels) {
+      const near = build(px), was = /** @type {Float32Array} */ (world.get(px));
+      for (let x = 0; x <= 128; x += 16) for (let y = 0; y <= 128; y += 16) {
+        const gx = px + x / 128, gy = py + 1 - y / 128, w = r.weight(gx, gy);
+        const want = (1 - w) * metres(was, x, y) + w * r.heightAt(gx, gy);
+        assert.ok(Math.abs(metres(near, x, y) - want) < 0.01, `(${gx}, ${gy}) at share ${w.toFixed(3)}: ${metres(near, x, y).toFixed(2)} m, the ease ${want.toFixed(2)} m`);
+        if (w > 0 && w < 1) eased++;
+      }
+      // the byte's node, sample (128, 0): the near ground there is the ease of the world's own and the region's, the far
+      // view's the ease of their bytes' far heights - apart by no more than the two ends are, and half a byte's step
+      const wn = r.weight(px + 1, py + 1), byte = tamrielHeightByte(px, py), nodeNear = metres(near, 128, 0);
+      const ends = (1 - wn) * Math.abs(metres(was, 128, 0) - BYTE_METRES[/** @type {number} */ (law.get(px))]) + (wn > 0 ? wn * Math.abs(r.heightAt(px + 1, py + 1) - BYTE_METRES[/** @type {number} */ (r.byteAt(px, py))]) : 0);
+      const halfStep = Math.max(BYTE_METRES[byte + 1] - BYTE_METRES[byte], BYTE_METRES[byte] - BYTE_METRES[byte - 1]) / 2;
+      assert.ok(Math.abs(nodeNear - BYTE_METRES[byte]) <= ends + halfStep + 0.01, `pixel ${px} at share ${wn.toFixed(3)}: near ${nodeNear.toFixed(1)} m, far ${BYTE_METRES[byte].toFixed(1)} m (byte ${byte}), the ends ${ends.toFixed(1)} m apart`);
+    }
+  } finally {
+    gen2Install([], fit);
+    dropGroundCache();
+  }
+  assert.ok(eased > 40, `${eased} samples in the band`);
 });
 
 test('WG2 SEAM: the region\'s lakes are water to the marching squares, a location\'s rect keeps its ground, and none is painted with no region (mutants: the paint\'s water test, the rect)', () => {

@@ -5,6 +5,7 @@
 // built anywhere is one ground. With none installed every answer is undefined and the world is as it was.
 import { decodeBake } from './bakeCodec.js';
 import { regionSampler, kernelUnits } from './regionSampler.js';
+import { BYTE_METRES, byteNearest } from './byteLaw.js';
 
 /** @type {import('./regionSampler.js').RegionSampler[]} */
 let _regions = [];
@@ -42,6 +43,23 @@ export function gen2Install(bakes, fit) {
 const overlaps = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 /** The installed regions. */
 export const gen2Regions = () => _regions;
+
+/** While set, gen2Climate answers nothing and the bytes are read without gen2Byte (tamrielGround.js): the ground's readers
+ *  answer the world's own ground. */
+let _beneath = false;
+/** A read of the world's own ground under the regions, with no region's byte or climate in it. Such a read keeps its
+ *  answers apart from the ground's own (gen2Hidden). @template T @param {() => T} read @returns {T} */
+export function gen2Beneath(read) {
+  const was = _beneath;
+  _beneath = true;
+  try {
+    return read();
+  } finally {
+    _beneath = was;
+  }
+}
+/** Is a read under the regions running? */
+export const gen2Hidden = () => _beneath;
 /** The installed bakes' bytes, to post to a worker (copies: a post must not detach this thread's). */
 export const gen2Shipped = () => _bytes.map((b) => b.slice());
 /** What the installed regions are, for a cache's key: '' for none. */
@@ -54,8 +72,10 @@ export function gen2At(x, y) {
   return best;
 }
 /** Does any region reach a world pixel (its square)? @param {number} px @param {number} py */
-export function gen2Touches(px, py) {
-  for (const r of _regions) if (overlaps(r.rect, { x: px, y: py, w: 1, h: 1 })) return true;
+export const gen2Touches = (px, py) => gen2Reaches(px, py, 1, 1);
+/** Does any region reach the box of world pixels [x, x + w) x [y, y + h)? @param {number} x @param {number} y @param {number} w @param {number} h */
+export function gen2Reaches(x, y, w, h) {
+  for (const r of _regions) if (overlaps(r.rect, { x, y, w, h })) return true;
   return false;
 }
 /** The world's own `law` with every region's value `of(r)` laid over it by its share - a lone region eased in across its
@@ -72,12 +92,14 @@ function blended(x, y, law, of) {
   return share >= 1 ? sum / share : law * (1 - share) + sum;
 }
 
-/** A pixel's WOODS byte: the regions', eased from the world's own (`law`) across their bands; undefined outside.
+/** A pixel's WOODS byte: the regions' eased over the world's own (`law`) across their bands, by the shares at the byte's
+ *  node (its south-east corner, where the kernel stands it) and in the far views' metres (byteLaw.js), so the far ground
+ *  eases in as the near ground does. undefined where no region holds a share of the node.
  *  @param {number} px @param {number} py @param {number} law */
 export function gen2Byte(px, py, law) {
   if (!_regions.length) return undefined;
-  const v = blended(px + 0.5, py + 0.5, law, (r) => /** @type {number} */ (r.byteAt(px, py)));
-  return v === undefined ? undefined : Math.round(v);
+  const metres = blended(px + 1, py + 1, BYTE_METRES[law], (r) => BYTE_METRES[/** @type {number} */ (r.byteAt(px, py))]);
+  return metres === undefined ? undefined : byteNearest(metres);
 }
 /** The regions' summed share of the ground at a world point. @param {number} x @param {number} y */
 const shareAt = (x, y) => { let s = 0; for (const r of _regions) if (r.owns(x, y)) s += r.weight(x, y); return s; };
@@ -85,7 +107,7 @@ const shareAt = (x, y) => { let s = 0; for (const r of _regions) if (r.owns(x, y
 export const gen2Share = (x, y) => (_regions.length ? shareAt(x, y) : 0);
 /** A pixel's climate where the regions hold at least half of it (the greatest share's); undefined else. @param {number} px @param {number} py */
 export function gen2Climate(px, py) {
-  if (!_regions.length) return undefined;
+  if (!_regions.length || _beneath) return undefined;
   const r = gen2At(px + 0.5, py + 0.5);
   return r && shareAt(px + 0.5, py + 0.5) >= 0.5 ? r.climateAt(px, py) : undefined;
 }
