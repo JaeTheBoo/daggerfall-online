@@ -166,7 +166,8 @@ def pairs(T, S, body):
         if slot_of.get(g) == 'Cloak':
             for b in hangs:
                 if slot_of.get(b) != 'Cloak' and f'{b}_plated' in has:
-                    out.add((f'{b}_plated', f'{g}_plated'))
+                    over = f'{g}_plated_skirted' if b in full and f'{g}_plated_skirted' in has else f'{g}_plated'
+                    out.add((f'{b}_plated', over))
     return sorted(out)
 
 

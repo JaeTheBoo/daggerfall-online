@@ -236,15 +236,17 @@ def class_names():
 def wardrobe_layers(body, classify, want=None):
     """The wardrobe's layers over `body`, each garment in a dye's grey: its shells (`<garment>`), its drapes over the
     body (`<garment>_drape`) and over armour (`<garment>_plated`), and a cloak's clear of a full skirt
-    (`<garment>_skirted`)."""
-    clash = {v for n in clothes.LAYERS for v in (n, f'{n}_drape', f'{n}_plated', f'{n}_skirted')} & class_names()
+    (`<garment>_skirted`) and of a full skirt over armour (`<garment>_plated_skirted`)."""
+    clash = {v for n in clothes.LAYERS for v in (n, f'{n}_drape', f'{n}_plated', f'{n}_skirted', f'{n}_plated_skirted')}
+    clash &= class_names()
     if clash:
         raise ValueError(f'wardrobe layers named as class layers: {sorted(clash)}')
     W = Dressed(body)
     E = None
     out = []
     for name in clothes.LAYERS:
-        if want and not any(w in (name, f'{name}_drape', f'{name}_plated', f'{name}_skirted') for w in want):
+        if want and not any(w in (name, f'{name}_drape', f'{name}_plated', f'{name}_skirted', f'{name}_plated_skirted')
+                            for w in want):
             continue
         made = clothes.wear(name, W.skins[0], grey=True)
         shells = [m for m in made if not isinstance(m, drape.Drape)]
@@ -260,7 +262,7 @@ def wardrobe_layers(body, classify, want=None):
             plated = [m for m in clothes.wear(name, W.skins[0], grey=True)]
             W.skins += [m for m in plated if not isinstance(m, drape.Drape)]   # posed for its drapes, never drawn
             plated = [m for m in plated if isinstance(m, drape.Drape)]
-            hang_over(E, name, plated)
+            over_e = hang_over(E, name, plated)
             out.append(Layer(f'{name}_plated', W, [], classify, plated, over=E, dye=True,
                              order=clothes.drape_order(name)))
             if 'cloak' in name:   # and a cloak hung clear of a full skirt (a gown's, a robe's)
@@ -273,6 +275,18 @@ def wardrobe_layers(body, classify, want=None):
                     if isinstance(d, drape.Cloak):
                         d.clear = clear
                 out.append(Layer(f'{name}_skirted', W, [], classify, skirted, dye=True,
+                                 order=clothes.drape_order(name)))
+                # and over armour and a full skirt at once: clear of a gown's skirt hung over the armour
+                both = [m for m in clothes.wear(name, W.skins[0], grey=True) if isinstance(m, drape.Drape)]
+                clear_e = drape.Skirt(f'{name}_clear_plated', [mat for mat in W.M.values()][:1],
+                                      clothes.WAIST_Z - 0.02, 0.1, ease=0.016, flare=0.13, folds=18, fold_depth=0.2,
+                                      rows=22, cols=48)
+                clear_e.ob.hide_render = True
+                hang_over(E, name, both + [clear_e], over_e)
+                for d in both:
+                    if isinstance(d, drape.Cloak):
+                        d.clear = clear_e
+                out.append(Layer(f'{name}_plated_skirted', W, [], classify, both, over=E, dye=True,
                                  order=clothes.drape_order(name)))
     return out
 

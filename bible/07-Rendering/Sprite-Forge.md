@@ -192,8 +192,9 @@ garment's design is the forge's own.
   skirt is drawn in at the waist by its cord.
 - **Each band** lies outside the one under it: tights, then trousers, boots, shirts, tunics and vests, then belts.
   Each garment is three layers: its shells (`<garment>`), its drapes over the body (`<garment>_drape`), and its drapes
-  over armour (`<garment>_plated`), which hang clear of every armour set at once. A cloak has a fourth,
-  `<cloak>_skirted`, hung clear of a skirt that falls to the ankles.
+  over armour (`<garment>_plated`), which hang clear of every armour set at once. A cloak has two more:
+  `<cloak>_skirted`, hung clear of a skirt that falls to the ankles, and `<cloak>_plated_skirted`, clear of such a
+  skirt over armour.
 - **Each armour piece** is a layer, `<piece>_<material>`, and the set's padding is `under_<material>`.
 
 ### Order and dye
@@ -215,7 +216,7 @@ down: a look wears the cloak without its hood under one.
 `src/systems/studioArt/forgeWardrobe.js` reads a character's look from what they wear (`wornLook`). Each clothing
 template and variant is the forge's garments (`GARMENTS_OF_TEMPLATE`), each taking its item's dye. Each piece of armour
 is its set's piece. A helm lays a hood down and puts the face's shadow under it. Armour on the body hangs the drapes
-over it. Otherwise a cloak worn with a gown, a robe or a long skirt (`FULL_SKIRT`) hangs clear of that skirt. Armour
+over it. A cloak worn with a gown, a robe or a long skirt (`FULL_SKIRT`) hangs clear of that skirt, over armour too. Armour
 with no clothing over the chest has its set's padding under it. Both pauldrons are one piece, worn as
 either is.
 

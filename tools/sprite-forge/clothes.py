@@ -333,7 +333,8 @@ def shirt(body, mats, name, sleeve='long', neck='v', hem=HIP_Z + 0.02, opening=0
         e = base + 0.0045 * np.clip((CHEST_Z - p[:, 2]) / 0.25, 0, 1) * (1 - 0.6 * _bump(p[:, 2], WAIST_Z, 0.07))
         if puff:   # full in the sleeves, gathered above the elbow and at the cuff
             arm = (np.abs(p[:, 0]) > 0.17) & (p[:, 2] < 1.44)
-            e = e + arm * puff * (_bump(p[:, 2], 1.31, 0.11) + 0.9 * _bump(p[:, 2], 1.03, 0.1))
+            # full over the upper arm, a little fuller again above the cuff: never so full a vambrace cannot cover it
+            e = e + arm * puff * (_bump(p[:, 2], 1.31, 0.11) + 0.35 * _bump(p[:, 2], 1.03, 0.1))
         return e
 
     def folds(p, n):

@@ -81,7 +81,7 @@ test('FW4: the worn look - dyed garments, a hood down under a helm, drapes over 
   assert.equal(wornLook([], drawn).gear.length, 0);
 });
 
-test('FW5: a cloak over a skirt to the ankles hangs clear of it where the body has that layer, over armour still over the armour', () => {
+test('FW5: a cloak over a skirt to the ankles hangs clear of it where the body has that layer, and over armour clear of both', () => {
   const worn = new Set(Object.values(GARMENTS_OF_TEMPLATE).flat().flatMap((v) => v.split(' ')));
   for (const g of FULL_SKIRT) assert.ok(worn.has(g), `${g} is a garment a template wears`);
   const drawn = Object.fromEntries(['day_gown', 'day_gown_drape', 'casual_cloak_drape', 'casual_cloak_skirted',
@@ -96,6 +96,8 @@ test('FW5: a cloak over a skirt to the ankles hangs clear of it where the body h
   assert.ok(wornLook(slots, drawn).gear.includes('casual_cloak_drape'), 'no such layer drawn: its plain drape');
   slots[EQUIP_SLOTS.ChestArmor] = piece(102, { material: ARMOR_MATERIAL.Steel });
   assert.ok(wornLook(slots, drawn).gear.includes('casual_cloak_plated'), 'over armour: hung over the armour');
+  drawn.casual_cloak_plated_skirted = ['idle'];
+  assert.ok(wornLook(slots, drawn).gear.includes('casual_cloak_plated_skirted'), 'over armour and a gown: clear of both');
 });
 
 test('FW6: no class look\'s gear is named as a wardrobe layer, so neither set\'s strips overwrite the other\'s', () => {
