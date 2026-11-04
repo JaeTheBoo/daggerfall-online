@@ -968,5 +968,23 @@
     "tests": [
       "test/world/settlement/rmbc6_organic.test.js"
     ]
+  },
+  {
+    "name": "CLEARING-shape-given-up",
+    "file": "src/world/settlement/townGrowth.js",
+    "old": "yMax: Math.max(locationRect.yMax, grown.yMax), shape: grownShape(locationRect, settlement) };",
+    "new": "yMax: Math.max(locationRect.yMax, grown.yMax) };",
+    "tests": [
+      "test/world/settlement/rmbc6_growth.test.js"
+    ]
+  },
+  {
+    "name": "CLEARING-pads-unmarked",
+    "file": "src/world/settlement/townGrowth.js",
+    "old": "  for (const pad of settlement.layout?.pads ?? []) if (!pad.legacy) for (const [e, n] of pad.poly) mark(e, n);",
+    "new": "",
+    "tests": [
+      "test/world/settlement/rmbc6_growth.test.js"
+    ]
   }
 ]

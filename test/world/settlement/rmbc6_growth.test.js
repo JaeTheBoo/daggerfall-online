@@ -28,6 +28,7 @@ import { SETTLEMENT_ARCHETYPES } from '../../../src/world/settlement/settlementS
 import { standSettlement, takeSlot, releaseSlot, SETTLEMENT_SLOTS } from '../../../src/scenes/settlementHost.js';
 import { buildingModelId, groundModelId } from '../../../src/world/settlement/settlementModels.js';
 import { MAX_TERRAIN_HEIGHT, STREAMING_TERRAIN_SCALE } from '../../../src/world/terrain/terrainSampler.js';
+import { natureCleared, NATURE_CLEARANCE } from '../../../src/world/terrain/terrainNature.js';
 
 const M = MAX_TERRAIN_HEIGHT * STREAMING_TERRAIN_SCALE, D = 129, T = 128;
 const HAMMERFELL = [1150, 380];
@@ -161,9 +162,10 @@ test('RMBC6 the carve: the core never moves, nor the town\'s own ground off its 
   const k = g.moved.findIndex((v) => Math.abs(v) > 0.5), kx = Math.floor(k / D), ky = k % D, cell = SAMPLE_M;
   assert.ok(Math.abs(settlementMovedAt(g, [0, 0, 0], kx * cell, ky * cell, cell) - g.moved[k] * STREAMING_TERRAIN_SCALE) < 1e-4, 'read where it moved, metres');
   assert.deepEqual([settlementMovedAt(null, [0, 0, 0], kx * cell, ky * cell, cell), settlementMovedAt(g, [0, 0, 0], -cell, ky * cell, cell)], [0, 0], 'none stood, or off its pixel');
-  const clear = growthClearing({ ...rect, shape: {} }, g);
+  const { shape, ...clear } = growthClearing(rect, g);
   const span = (a, b) => ({ xMin: Math.min(a.xMin, b.xMin), xMax: Math.max(a.xMax, b.xMax), yMin: Math.min(a.yMin, b.yMin), yMax: Math.max(a.yMax, b.yMax) });
-  assert.deepEqual(clear, span(rect, g.rect), 'the trees clear town and outskirts as one, every side');
+  assert.deepEqual(clear, span(rect, g.rect), 'the trees clear town and outskirts as one box, every side');
+  assert.ok(shape instanceof Uint8Array && shape[64 * T + 64] === 1, 'its shape the town as it stands');
   assert.ok(g.rect.yMin < rect.yMin && g.rect.yMax > rect.yMax && g.rect.xMin < rect.xMin && g.rect.xMax > rect.xMax, 'the outskirts past the town on every side');
   assert.equal(growthClearing(rect, null), rect);
 });
@@ -282,10 +284,32 @@ test('RMBC6 the wiring (by source): the kernel grows a location\'s pixel, the bu
   assert.match(read('scenes/settlementHost.js'), /const slot = takeSlot\(\);\n[^]*?try \{\n\s+made = standSettlement\(p, blocksFile\(\), slot, lines\(\)\);/);
 });
 
+test('RMBC6 the woods keep their clearance off a grown town as it stands, not off its box: its own ground and every outskirts pad cleared, and the box\'s ground far from both left to them (mutants: the shape given up, the pads unmarked)', () => {
+  const rect = rectOf(2), paths = new Uint8Array(T * T), own = new Uint8Array(T * T);
+  for (let y = 0; y < T; y++) paths[y * T + 60] = 1;
+  for (let y = rect.yMin; y < rect.yMax; y++) for (let x = rect.xMin; x < rect.xMax; x++) own[y * T + x] = 1;
+  const g = standTownGrowth(200, 200, ground(0, rect), village(5013, 'IliacBay'), rect, { paths }), clear = growthClearing({ ...rect, shape: own }, g);
+  const taken = [];
+  for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) {
+    const at = [(x + 0.5) * SAMPLE_M, (y + 0.5) * SAMPLE_M];
+    if (own[y * T + x] || g.layout.pads.some((pad) => !pad.legacy && pointInRing(at, pad.poly))) taken.push([x, y]);
+  }
+  for (const [x, y] of taken) assert.ok(natureCleared(clear, x, y), `${x}, ${y} cleared`);
+  let left = 0;
+  for (let y = clear.yMin; y < clear.yMax; y++) for (let x = clear.xMin; x < clear.xMax; x++) {
+    if (Math.min(...taken.map(([a, b]) => Math.hypot(a - x, b - y))) <= NATURE_CLEARANCE + 1.5) continue;
+    left++;
+    assert.ok(!natureCleared(clear, x, y), `${x}, ${y} far from the town and its pads, left to the woods`);
+  }
+  assert.ok(left > 200, `${left} tiles of its box left to the woods`);
+});
+
 test('RMBC6 a settlement\'s ground is kept by the herbs and the ore as by the trees: a grown town\'s town and outskirts as one, a published one\'s own, a plain town\'s rect (mutants: the herbs, the ore, the outskirts forgotten)', async () => {
   const { settlementClearing } = await import('../../../src/world/settlement/townGrowth.js');
   const core = { xMin: 50, xMax: 70, yMin: 50, yMax: 70 }, grown = { growth: true, rect: { xMin: 40, xMax: 80, yMin: 45, yMax: 75 } };
-  assert.deepEqual(settlementClearing({ locationRect: core, settlement: grown }), { xMin: 40, xMax: 80, yMin: 45, yMax: 75 });
+  const { shape, ...box } = settlementClearing({ locationRect: core, settlement: grown });
+  assert.deepEqual(box, { xMin: 40, xMax: 80, yMin: 45, yMax: 75 });
+  assert.ok(shape[60 * T + 60] === 1 && shape[46 * T + 41] === 0, 'its shape the town\'s own ground, its pads with it');
   assert.deepEqual(settlementClearing({ locationRect: null, settlement: { rect: core } }), core, 'a published settlement: its own');
   assert.equal(settlementClearing({ locationRect: core, settlement: null }), core, 'a town that did not grow');
   assert.equal(settlementClearing({}), null);

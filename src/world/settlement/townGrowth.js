@@ -150,12 +150,31 @@ export function standTownGrowth(px, py, samples, job, rect, bars) {
   return { mapId: job.place, ordinal: -1, growth: true, job, input, layout, moved, rect: { xMin: tile(x0), xMax: tile(x1), yMin: tile(y0), yMax: tile(y1) } };
 }
 
-/** The trees' clearing of a grown town - its rect and its outskirts' as one, the outline's clearing given up for it;
- *  the location's own where it did not grow. @param {any} locationRect @param {any} settlement */
+/** The trees' clearing of a grown town: its rect and its outskirts' as one box, its shape the town's own tiles and every
+ *  tile an outskirts pad covers, so the woods keep their clearance off the town as it stands and close in between its
+ *  roads; the location's own where it did not grow. @param {any} locationRect @param {any} settlement */
 export function growthClearing(locationRect, settlement) {
   if (!locationRect || !settlement?.growth) return locationRect;
   const grown = settlement.rect;
-  return { xMin: Math.min(locationRect.xMin, grown.xMin), xMax: Math.max(locationRect.xMax, grown.xMax), yMin: Math.min(locationRect.yMin, grown.yMin), yMax: Math.max(locationRect.yMax, grown.yMax) };
+  return { xMin: Math.min(locationRect.xMin, grown.xMin), xMax: Math.max(locationRect.xMax, grown.xMax), yMin: Math.min(locationRect.yMin, grown.yMin), yMax: Math.max(locationRect.yMax, grown.yMax), shape: grownShape(locationRect, settlement) };
+}
+/** Each grown town's clearing shape, made once: terrainNature.js outlineDistance keeps its field by the shape. */
+const _grownShapes = new WeakMap();
+/** A grown town's tiles (x + y * 128, 1 its own): its outline's, or its rect's without one, and every pad's corners'. */
+function grownShape(locationRect, settlement) {
+  let shape = _grownShapes.get(settlement);
+  if (shape) return shape;
+  shape = new Uint8Array(TILES * TILES);
+  const mark = (/** @type {number} */ e, /** @type {number} */ n) => {
+    const x = Math.floor(e / SAMPLE_M), y = Math.floor(n / SAMPLE_M);
+    if (x >= 0 && y >= 0 && x < TILES && y < TILES) shape[y * TILES + x] = 1;
+  };
+  if (locationRect.shape) for (let i = 0; i < shape.length; i++) shape[i] = locationRect.shape[i] ? 1 : 0;
+  else for (let y = Math.max(0, locationRect.yMin); y < Math.min(TILES, locationRect.yMax); y++) for (let x = Math.max(0, locationRect.xMin); x < Math.min(TILES, locationRect.xMax); x++) shape[y * TILES + x] = 1;
+  // a pad's corners: a plot is a few tiles across, so the clearance round its corners holds all of it
+  for (const pad of settlement.layout?.pads ?? []) if (!pad.legacy) for (const [e, n] of pad.poly) mark(e, n);
+  _grownShapes.set(settlement, shape);
+  return shape;
 }
 
 /** The ground a built pixel's settlement keeps (its town and outskirts as one, or a published settlement's own), the

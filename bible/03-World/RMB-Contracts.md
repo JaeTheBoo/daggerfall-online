@@ -204,6 +204,7 @@ street moves.
 A town grows along its roads, never round itself (`settlementRibbon.js` `layoutRibbon`). `roadsOut` reads the bearings
 the town's roads leave by: each run of path tiles met past the core's edge all round is one road, at its middle. It
 reads the roads as painted (`led`), so a way laid on into the town is never one more road.
+
 `traceRoad` follows each road's own tiles out from the core's edge, a step at a time, to where it ends, leaves the
 pixel or runs 300 m (`RIBBON.length`). Its line is smoothed, and each point's half width is its run of tiles read
 square to that line: a lane's 3.2 m at least and a tile's 6.4 m at most (`RIBBON.halfMost`), so a run read along the
@@ -220,13 +221,14 @@ from its gate, and the gate names that ground (`y`). A plot is not laid where th
 its gate, nor where any corner of it stands further off its pad than its style's terrace step: a yard is one terrace.
 
 A side looks up to 120 m along its road for its first open ground, takes about two plots a band (fewer by its draw),
-and ends two slots past its last. A plot is sized from its house (`plotFromHouse`), so every style's houses fit: its
-frontage the style's draw, never less than a 5 m house and the gaps either side; its depth the house's set back (1.6 to
-3.4 m), the house's depth (the style's) and behind it the style's reserve, or room for a yard tree where one is drawn.
-Where its own road's tiles step into its front yard, its house stands back past them, its wall 0.25 m clear
-(`RIBBON.wallClear`), so no wall stands on a road tile.
-Its door faces the road, and a yard tree stands behind about half the houses. A town no road reaches (35 villages and
-hamlets of the Bay) keeps a thin, broken belt of sectors round its core (`coreEdge`, `roadReach`).
+and ends two slots past its last.
+
+A plot is sized from its house (`plotFromHouse`), so every style's houses fit: its frontage the style's draw, never
+less than a 5 m house and the gaps either side; its depth the house's set back (1.6 to 3.4 m), the house's depth (the
+style's) and behind it the style's reserve, or room for a yard tree where one is drawn. Where its own road's tiles step
+into its front yard, its house stands back past them, its wall 0.25 m clear (`RIBBON.wallClear`), so no wall stands on
+a road tile. Its door faces the road, and a yard tree stands behind about half the houses. A town no road reaches (35
+villages and hamlets of the Bay) keeps a thin, broken belt of sectors round its core (`coreEdge`, `roadReach`).
 
 A town grows only on a pixel built with its roads (`terrainGen.js`): one built before the network lands stands its core
 alone, and the rebuild the network's landing makes stands its outskirts, so no plan laid without its roads ever stands
@@ -264,7 +266,10 @@ The terrain worker lays the settlement out and the main thread dresses it. On a 
 settlement does, `settlementStand.js` `standSettlementGround` lays it out on the pixel's land with no road cut into it
 (`bare`), so no network setting moves its plan, and carves it into the ground as it is. On a town's pixel
 `standTownGrowth` does the same with the town's rect, its roads' tiles, camps and water. Each hands back its layout, its
-trees' clearing and `moved`, what the carve moved each sample. `pixelBuild.js` puts it on the built entry.
+trees' clearing and `moved`, what the carve moved each sample. `pixelBuild.js` puts it on the built entry. A grown
+town's clearing (`townGrowth.js` `growthClearing`) is its rect and its outskirts' as one box, its shape the town's own
+tiles and its pads' corners, so the woods, the herbs and the ore keep `NATURE_CLEARANCE` off what stands and grow in
+between its roads.
 
 Past the Bay, with the Landforms row on, the landforms carve Cyrodiil's rivers and lakes into the land
 (`tamrielWaters.js`). The kernel hands a settlement its pixel's share of them (`settlementStand.js` `pixelWaters`, from
