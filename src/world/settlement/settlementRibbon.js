@@ -21,9 +21,9 @@ export const RIBBON = Object.freeze({ step: 3, scan: 16, verge: 1.5, padGap: 0.8
 /** The pixel's ground, metres a side: no plot within a step of its edge. */
 const PIXEL_M = 819.2;
 /** @typedef {[number, number]} Pt */
-const unit = (/** @type {number[]} */ v) => { const l = dhypot(v[0], v[1]) || 1; return [v[0] / l, v[1] / l]; };
+const unit = (/** @type {number[]} */ vector) => { const length = dhypot(vector[0], vector[1]) || 1; return [vector[0] / length, vector[1] / length]; };
 const degrees = (/** @type {number} */ rad) => cm((((rad * 180) / Math.PI) % 360 + 360) % 360);
-const inPixel = (/** @type {number[]} */ p) => p[0] > RIBBON.step && p[1] > RIBBON.step && p[0] < PIXEL_M - RIBBON.step && p[1] < PIXEL_M - RIBBON.step;
+const inPixel = (/** @type {number[]} */ point) => point[0] > RIBBON.step && point[1] > RIBBON.step && point[0] < PIXEL_M - RIBBON.step && point[1] < PIXEL_M - RIBBON.step;
 
 /**
  * A road's middle line out of a town, from its core's edge along a bearing: each step the middle of the run of the road's
@@ -36,14 +36,14 @@ export function traceRoad(env, centre, half, bearing) {
   if (!env.roadAt) return { points, halves };
   let dir = [dsin(bearing), dcos(bearing)], at = [centre[0] + dir[0] * rectEdge(half, bearing), centre[1] + dir[1] * rectEdge(half, bearing)];
   let missed = 0;
-  for (let s = 0; s <= RIBBON.length; s += RIBBON.step) {
+  for (let walked = 0; walked <= RIBBON.length; walked += RIBBON.step) {
     const across = [dir[1], -dir[0]];
     /** @type {number[][]} */ const runs = [];
     let from = null;
-    for (let t = -RIBBON.scan; t <= RIBBON.scan + 1e-9; t += 0.8) {
-      const p = [at[0] + across[0] * t, at[1] + across[1] * t], on = inPixel(p) && env.roadAt(p[0], p[1]);
-      if (on && from === null) from = t;
-      if (!on && from !== null) { runs.push([from, t - 0.8]); from = null; }
+    for (let offset = -RIBBON.scan; offset <= RIBBON.scan + 1e-9; offset += 0.8) {
+      const point = [at[0] + across[0] * offset, at[1] + across[1] * offset], on = inPixel(point) && env.roadAt(point[0], point[1]);
+      if (on && from === null) from = offset;
+      if (!on && from !== null) { runs.push([from, offset - 0.8]); from = null; }
     }
     if (from !== null) runs.push([from, RIBBON.scan]);
     const run = runs.sort((x, y) => Math.abs((x[0] + x[1]) / 2) - Math.abs((y[0] + y[1]) / 2))[0];
@@ -60,19 +60,19 @@ export function traceRoad(env, centre, half, bearing) {
     at = [middle[0] + dir[0] * RIBBON.step, middle[1] + dir[1] * RIBBON.step];
   }
   // its jitter of a tile's step smoothed out, its ends kept
-  const smooth = points.map((p, i) => (i === 0 || i === points.length - 1 ? p : [(points[i - 1][0] + 2 * p[0] + points[i + 1][0]) / 4, (points[i - 1][1] + 2 * p[1] + points[i + 1][1]) / 4]));
+  const smooth = points.map((point, i) => (i === 0 || i === points.length - 1 ? point : [(points[i - 1][0] + 2 * point[0] + points[i + 1][0]) / 4, (points[i - 1][1] + 2 * point[1] + points[i + 1][1]) / 4]));
   return { points: smooth, halves };
 }
 
-/** A point along a traced line `s` metres from its start, the line's way there and its half width. */
-function along(line, s) {
+/** A point along a traced line `distance` metres from its start, the line's way there and its half width. */
+function along(line, distance) {
   const { points, halves } = line;
   let walked = 0;
   for (let i = 1; i < points.length; i++) {
     const a = points[i - 1], b = points[i], len = dhypot(b[0] - a[0], b[1] - a[1]);
-    if (walked + len >= s || i === points.length - 1) {
-      const f = len > 0 ? Math.min(1, Math.max(0, (s - walked) / len)) : 0, way = unit([b[0] - a[0], b[1] - a[1]]);
-      return { at: [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f], way, half: halves[i - 1] + (halves[i] - halves[i - 1]) * f };
+    if (walked + len >= distance || i === points.length - 1) {
+      const share = len > 0 ? Math.min(1, Math.max(0, (distance - walked) / len)) : 0, way = unit([b[0] - a[0], b[1] - a[1]]);
+      return { at: [a[0] + (b[0] - a[0]) * share, a[1] + (b[1] - a[1]) * share], way, half: halves[i - 1] + (halves[i] - halves[i - 1]) * share };
     }
     walked += len;
   }
@@ -84,7 +84,7 @@ function chord(line, from, to) {
   const a = along(line, from), b = along(line, to);
   return a && b ? { at: [(a.at[0] + b.at[0]) / 2, (a.at[1] + b.at[1]) / 2], way: unit([b.at[0] - a.at[0], b.at[1] - a.at[1]]), half: Math.max(a.half, b.half) } : null;
 }
-const lengthOf = (/** @type {{ points: number[][] }} */ line) => line.points.reduce((sum, p, i) => (i ? sum + dhypot(p[0] - line.points[i - 1][0], p[1] - line.points[i - 1][1]) : 0), 0);
+const lengthOf = (/** @type {{ points: number[][] }} */ line) => line.points.reduce((sum, point, i) => (i ? sum + dhypot(point[0] - line.points[i - 1][0], point[1] - line.points[i - 1][1]) : 0), 0);
 
 /**
  * A grown town's outskirts along its roads (layoutSettlement's for a core with roads): its core a legacy pad, each
@@ -93,16 +93,16 @@ const lengthOf = (/** @type {{ points: number[][] }} */ line) => line.points.red
  * @param {import('./settlementLayout.js').SettlementInput} input @param {any} env
  * @param {{ core: any, A: any, st: any, rng: (...ns: number[]) => number, pick: (range: readonly number[], ...ns: number[]) => number, sizeK: number, ws: number, wl: number, plotDepth: number, bands: number }} o
  */
-export function layoutRibbon(input, env, { core, A, st, rng, pick, sizeK, ws, wl, plotDepth, bands }) {
+export function layoutRibbon(input, env, { core, A: archetype, st: style, pick, sizeK, ws, wl: lane, plotDepth, bands }) {
   const roads = (input.roads ?? []).map((deg) => (deg * Math.PI) / 180);
   const [midE, midN] = core.centre, [east, north] = core.half;
   const plazaPoly = [[midE - east, midN - north], [midE + east, midN - north], [midE + east, midN + north], [midE - east, midN + north]].map(([e, n]) => /** @type {Pt} */ ([cm(e), cm(n)]));
   /** @type {any[]} */ const cells = [{ id: 'plaza', k: 0, j: -1, a: 0, b: Math.max(east, north), poly: plazaPoly, core: true, natural: core.y, low: core.y, h: core.y, raised: false }];
-  const limit = CUT_STEPS_MAX * st.terrace, height = (/** @type {Pt} */ p) => env.heightAt(p[0], p[1]);
+  const limit = CUT_STEPS_MAX * style.terrace, height = (/** @type {Pt} */ point) => env.heightAt(point[0], point[1]);
   const roadIn = (/** @type {Pt[]} */ poly) => {
     if (!env.roadAt) return false;
-    const c = ringCentroid(poly);
-    return [...poly, c].some((p) => env.roadAt(p[0], p[1]));
+    const middle = ringCentroid(poly);
+    return [...poly, middle].some((point) => env.roadAt(point[0], point[1]));
   };
   let made = 0;
   roads.forEach((bearing, j) => {
@@ -112,23 +112,23 @@ export function layoutRibbon(input, env, { core, A, st, rng, pick, sizeK, ws, wl
     for (const side of [1, -1]) {
       // its plots in slots along the road, each slot's front its own draw, so a slot a barrier drops renames none after it
       const want = Math.max(1, Math.round(bands * RIBBON.perBand * sizeK - draw(31, side) * 2));
-      for (let slot = 0, s = 0, kept = 0, missed = 0; kept < want; slot++) {
-        const front = pick(st.frontage, 8, j, side, slot), depth = plotDepth + (draw(32, side, slot) - 0.5) * 2, here = chord(line, s, s + front);
-        if (s + front > total || !here) break;
-        s += front;
-        const out = [here.way[1] * side, -here.way[0] * side], o1 = here.half + RIBBON.verge, f = front / 2 - RIBBON.padGap / 2;
-        const corner = (/** @type {number} */ t, /** @type {number} */ o) => /** @type {Pt} */ ([cm(here.at[0] + here.way[0] * t + out[0] * o), cm(here.at[1] + here.way[1] * t + out[1] * o)]);
-        const poly = side > 0 ? [corner(-f, o1), corner(f, o1), corner(f, o1 + depth), corner(-f, o1 + depth)] : [corner(f, o1), corner(-f, o1), corner(-f, o1 + depth), corner(f, o1 + depth)];
+      for (let slot = 0, walked = 0, kept = 0, missed = 0; kept < want; slot++) {
+        const front = pick(style.frontage, 8, j, side, slot), depth = plotDepth + (draw(32, side, slot) - 0.5) * 2, here = chord(line, walked, walked + front);
+        if (walked + front > total || !here) break;
+        walked += front;
+        const out = [here.way[1] * side, -here.way[0] * side], edge = here.half + RIBBON.verge, halfFront = front / 2 - RIBBON.padGap / 2;
+        const corner = (/** @type {number} */ lengthwise, /** @type {number} */ outward) => /** @type {Pt} */ ([cm(here.at[0] + here.way[0] * lengthwise + out[0] * outward), cm(here.at[1] + here.way[1] * lengthwise + out[1] * outward)]);
+        const poly = side > 0 ? [corner(-halfFront, edge), corner(halfFront, edge), corner(halfFront, edge + depth), corner(-halfFront, edge + depth)] : [corner(halfFront, edge), corner(-halfFront, edge), corner(-halfFront, edge + depth), corner(halfFront, edge + depth)];
         made++;
-        const heights = [...poly, ringCentroid(poly)].map(height), dry = poly.every((p) => !env.waterAt?.(p[0], p[1]));
+        const heights = [...poly, ringCentroid(poly)].map(height), dry = poly.every((point) => !env.waterAt?.(point[0], point[1]));
         const open = poly.every(inPixel) && dry && !cellBarred(poly, env, input.bounds) && !roadIn(poly) && Math.max(...heights) - Math.min(...heights) <= limit && !cells.some((cell) => ringsOverlap(poly, cell.poly));
         if (!open) {
-          if (kept ? ++missed > RIBBON.misses : s > RIBBON.clear) break;
+          if (kept ? ++missed > RIBBON.misses : walked > RIBBON.clear) break;
           continue;
         }
-        const natural = heights.reduce((sum, h) => sum + h, 0) / heights.length;
-        cells.push({ id: `r${j}${side > 0 ? 'e' : 'w'}${slot}`, k: slot + 1, j, a: o1, b: o1 + depth, poly, natural, low: Math.min(...heights), h: natural, raised: false, road: [cm(bearing)],
-          frame: { side, at: here.at.map(cm), way: here.way, out, front: cm(front), o1: cm(o1), depth: cm(depth) } });
+        const natural = heights.reduce((sum, value) => sum + value, 0) / heights.length;
+        cells.push({ id: `r${j}${side > 0 ? 'e' : 'w'}${slot}`, k: slot + 1, j, a: edge, b: edge + depth, poly, natural, low: Math.min(...heights), h: natural, raised: false, road: [cm(bearing)],
+          frame: { side, at: here.at.map(cm), way: here.way, out, front: cm(front), edge: cm(edge), depth: cm(depth) } });
         kept++;
         missed = 0;
       }
@@ -138,10 +138,10 @@ export function layoutRibbon(input, env, { core, A, st, rng, pick, sizeK, ws, wl
   const pads = cells.map((cell) => ({ id: cell.id, poly: cell.poly, y: cm(cell.h - datum), rim: Math.abs(cell.h - cell.natural) > 1 ? 'wall' : 'grade', base: 'cut', ...(cell.core ? { legacy: true } : {}) }));
   return {
     version: SETTLEMENT_GENERATOR_VERSION, layout: 'ribbon', c: core.centre, shore: null, ring: false, inner: 0, uStart: 0, uSpan: 0, vOut: 0,
-    edges: [], radii: [], reachOf: [], grids: [], gateSectors: [], gateBand: 1, islands: false, gap: 0, ws, wl, plotDepth, bands, sectors: roads.length,
+    edges: [], radii: [], reachOf: [], grids: [], gateSectors: [], gateBand: 1, islands: false, gap: 0, ws, wl: lane, plotDepth, bands, sectors: roads.length,
     size: 0, keepHalf: KEEP_HALF, made, keptCount: cells.length - 1, datum, pads, links: [], walls: [], towers: [], docks: [], core: { centre: core.centre, half: core.half },
     cells: cells.map((cell) => ({ ...(cell.road ? { road: cell.road } : {}), id: cell.id, k: cell.k, j: cell.j, a: cell.a, b: cell.b, poly: cell.poly, natural: cell.natural, low: cell.low, h: cell.h, raised: false, ...(cell.core ? { core: true } : { frame: cell.frame }) })),
-    archetype: A.frame,
+    archetype: archetype.frame,
   };
 }
 
@@ -155,10 +155,10 @@ export function dressRibbon(input, layout, { openShare }) {
   const plots = [], features = [], proposed = [], districts = [], gates = [];
   const cells = layout.cells.filter((cell) => !cell.core), deepest = Math.max(1, ...cells.map((cell) => cell.k));
   for (const cell of cells) {
-    const { side, o1 } = cell.frame, draw = drawOf(cell.j), { point, plot, deep, w, wall, back } = ribbonPlot(cell, style, draw);
+    const { side, edge } = cell.frame, draw = drawOf(cell.j), { point, plot, deep, w, wall, back } = ribbonPlot(cell, style, draw);
     const id = `${cell.id}.p0`, choose = (/** @type {readonly number[]} */ range, /** @type {number[]} */ ...salt) => range[0] + (range[1] - range[0]) * draw(...salt);
     plots.push({ id, pad: cell.id, poly: plot, district: `d${cell.j}` });
-    gates.push({ id: `gate-${cell.id}`, pad: cell.id, at: point(0, o1 + 0.4) });
+    gates.push({ id: `gate-${cell.id}`, pad: cell.id, at: point(0, edge + 0.4) });
     const footprint = side > 0 ? [point(-w, wall), point(w, wall), point(w, back), point(-w, back)] : [point(w, wall), point(-w, wall), point(-w, back), point(w, back)];
     if (2 * w < 5 || deep < 5 || draw(17, cell.k, side) < openShare || !ringWithin(footprint, plot)) {
       features.push({ id: `g${id}`, kind: 'garden', pad: cell.id, at: ringCentroid(plot) });
@@ -179,14 +179,14 @@ export function dressRibbon(input, layout, { openShare }) {
 /** A ribbon plot's measures, drawn from its road's draw: its points' law, its plot, the house's set back, depth, half
  *  width and its front and back walls (across the plot, metres from the road's middle). */
 function ribbonPlot(cell, style, draw) {
-  const { side, at, way, out, front, o1, depth } = cell.frame;
+  const { side, at, way, out, front, edge, depth } = cell.frame;
   const choose = (/** @type {readonly number[]} */ range, /** @type {number[]} */ ...salt) => range[0] + (range[1] - range[0]) * draw(...salt);
-  const point = (/** @type {number} */ t, /** @type {number} */ o) => /** @type {Pt} */ ([cm(at[0] + way[0] * t + out[0] * o), cm(at[1] + way[1] * t + out[1] * o)]);
-  const f = front / 2 - RIBBON.padGap / 2 - 0.05;
-  const plot = side > 0 ? [point(-f, o1 + 0.05), point(f, o1 + 0.05), point(f, o1 + depth - 0.05), point(-f, o1 + depth - 0.05)] : [point(f, o1 + 0.05), point(-f, o1 + 0.05), point(-f, o1 + depth - 0.05), point(f, o1 + depth - 0.05)];
+  const point = (/** @type {number} */ lengthwise, /** @type {number} */ outward) => /** @type {Pt} */ ([cm(at[0] + way[0] * lengthwise + out[0] * outward), cm(at[1] + way[1] * lengthwise + out[1] * outward)]);
+  const halfFront = front / 2 - RIBBON.padGap / 2 - 0.05, near = edge + 0.05, far = edge + depth - 0.05;
+  const plot = side > 0 ? [point(-halfFront, near), point(halfFront, near), point(halfFront, far), point(-halfFront, far)] : [point(halfFront, near), point(-halfFront, near), point(-halfFront, far), point(halfFront, far)];
   const set = choose(RIBBON.set, 16, cell.k, side), deep = Math.min(depth - set - Math.max(1, style.back * 0.75), choose(style.depth, 10, cell.k, side));
-  const w = f - Math.max(style.gap / 2, RIBBON.padGap / 2 + 0.3), wall = o1 + set;
-  return { point, plot, set, deep, w, f, wall, back: wall + deep };
+  const w = halfFront - Math.max(style.gap / 2, RIBBON.padGap / 2 + 0.3), wall = edge + set;
+  return { point, plot, set, deep, w, halfFront, wall, back: wall + deep };
 }
 
 /** A ribbon's yard trees: in about half its yards, in the middle of the ground behind the house where it is deep enough
@@ -195,9 +195,9 @@ export function ribbonYardTrees(input, layout) {
   const style = SETTLEMENT_STYLES[input.style], drawOf = districtDraw(input), out = [];
   for (const cell of layout.cells) {
     if (cell.core || !cell.frame) continue;
-    const draw = drawOf(cell.j), { side, o1, depth } = cell.frame, { point, back, f } = ribbonPlot(cell, style, draw), yard = o1 + depth - back;
-    if (draw(13, cell.k, side) >= 0.55 || yard < 2 * (TREE_CLEAR + FEATURE_CLEAR) || f < 3) continue;
-    out.push({ id: `t${cell.id}.0`, pad: cell.id, at: point((draw(14, cell.k, side) - 0.5) * (f - 2), back + yard / 2) });
+    const draw = drawOf(cell.j), { side, edge, depth } = cell.frame, { point, back, halfFront } = ribbonPlot(cell, style, draw), yard = edge + depth - back;
+    if (draw(13, cell.k, side) >= 0.55 || yard < 2 * (TREE_CLEAR + FEATURE_CLEAR) || halfFront < 3) continue;
+    out.push({ id: `t${cell.id}.0`, pad: cell.id, at: point((draw(14, cell.k, side) - 0.5) * (halfFront - 2), back + yard / 2) });
   }
   return out;
 }

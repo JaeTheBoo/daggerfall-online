@@ -2873,7 +2873,7 @@
  "src/world/terrain/townBlendBefore.js": 4,
  "src/world/terrain/townMeet.js": 32,
  "src/world/texRemap.js": 2,
- "src/world/townGates.js": 57,
+ "src/world/townGates.js": 55,
  "src/world/townOutline.js": 34,
  "src/world/townPictures.js": 74,
  "src/world/townShape.js": 76,

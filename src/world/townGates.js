@@ -98,18 +98,24 @@ const S_SIDE = SHAPE_AUTOMAP_SIDE;
 function townBlocksRead(dfLocation, mapsFile, blocksFile) {
   const ed = dfLocation?.exterior?.exteriorData;
   if (!ed || dfLocation.capital) return null;
-  const { width: w, height: h } = ed,
-    o = getLocationTerrainTileOrigin(dfLocation);
+  const { width, height } = ed,
+    origin = getLocationTerrainTileOrigin(dfLocation);
   const blocks = [];
   let carrier = null;
-  for (let by = 0; by < h; by++)
-    for (let bx = 0; bx < w; bx++) {
-      const name = blocksFile.checkName(mapsFile.getRmbBlockName(dfLocation, bx, by)),
+  for (let row = 0; row < height; row++)
+    for (let column = 0; column < width; column++) {
+      const name = blocksFile.checkName(mapsFile.getRmbBlockName(dfLocation, column, row)),
         i = isWallCarrier(name) ? -1 : blocksFile.getBlockIndex(name);
-      if (isWallCarrier(name) && bx === 0 && by === 0) carrier = name;
+      if (isWallCarrier(name) && column === 0 && row === 0) carrier = name;
       blocks.push(i < 0 ? null : (blocksFile.getBlock(i)?.rmbBlock ?? null));
     }
-  return { w, h, o, carrier, rmbAt: (/** @type {number} */ bx, /** @type {number} */ by) => blocks[by * w + bx] };
+  return {
+    w: width,
+    h: height,
+    o: origin,
+    carrier,
+    rmbAt: (/** @type {number} */ column, /** @type {number} */ row) => blocks[row * width + column],
+  };
 }
 
 /**
@@ -120,8 +126,16 @@ function townBlocksRead(dfLocation, mapsFile, blocksFile) {
 export function townWayBlocks(dfLocation, mapsFile, blocksFile) {
   const read = townBlocksRead(dfLocation, mapsFile, blocksFile);
   if (!read) return null;
-  const { w, h, o, rmbAt } = read, wall = dfLocation.outline?.walled ? townWallOf(dfLocation) : null;
-  return gatesAndBlocks([], o, w, h, townHouses(w, h, rmbAt), rmbAtRecords(w, h, rmbAt), wall ? townWallCells(wall, w, h) : null).blocked;
+  const wall = dfLocation.outline?.walled ? townWallOf(dfLocation) : null;
+  return gatesAndBlocks(
+    [],
+    read.o,
+    read.w,
+    read.h,
+    townHouses(read.w, read.h, read.rmbAt),
+    rmbAtRecords(read.w, read.h, read.rmbAt),
+    wall ? townWallCells(wall, read.w, read.h) : null,
+  ).blocked;
 }
 
 function gatesAndBlocks(at, o, w, h, houses, records, walls, things = []) {

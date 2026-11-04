@@ -764,8 +764,8 @@
   {
     "name": "RIBBON-no-verge",
     "file": "src/world/settlement/settlementRibbon.js",
-    "old": "o1 = here.half + RIBBON.verge,",
-    "new": "o1 = here.half - 2,",
+    "old": "edge = here.half + RIBBON.verge,",
+    "new": "edge = here.half - 2,",
     "tests": [
       "test/world/settlement/rmbc6_organic.test.js"
     ]
@@ -782,7 +782,7 @@
   {
     "name": "RIBBON-gateless",
     "file": "src/world/settlement/settlementRibbon.js",
-    "old": "    gates.push({ id: `gate-${cell.id}`, pad: cell.id, at: point(0, o1 + 0.4) });",
+    "old": "    gates.push({ id: `gate-${cell.id}`, pad: cell.id, at: point(0, edge + 0.4) });",
     "new": "",
     "tests": [
       "test/world/settlement/rmbc6_organic.test.js"
