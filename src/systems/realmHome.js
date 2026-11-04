@@ -106,11 +106,10 @@ const defaultLater = (/** @type {() => void} */ fn, /** @type {number} */ ms) =>
 /**
  * A home's token through the sign-in line, which holds `/v1/auth/token` as it holds a sign-in. Told `queue`, the page
  * waits the told wait (accountClient.js lineHoldMs) and asks again, which keeps its place, until the next wait would
- * take `spent` past `maxMs`. Then it answers the line's word. Any other answer comes back at once. `spent` carries
- * the wait already spent, so several mints can share one bound.
- * @param {any} io @param {string} id
- * @param {{ mint?: (io: any, id: string) => Promise<any>, later?: (fn: () => void, ms: number) => (() => void),
- *   maxMs?: number, spent?: { ms: number }, rand?: () => number }} [o]
+ * take `spent` past `maxMs`, then answers the line's word. Mints that share `spent` share one bound. Any other answer
+ * comes back at once.
+ * @param {any} io @param {string} id @param {{ mint?: (io: any, id: string) => Promise<any>, maxMs?: number,
+ *   later?: (fn: () => void, ms: number) => (() => void), spent?: { ms: number }, rand?: () => number }} [o]
  */
 export async function mintHomeTokenInLine(io, id, { mint = mintHomeToken, later = defaultLater, maxMs = HOME_LINE_WAIT_MAX_MS, spent = { ms: 0 }, rand = Math.random } = {}) {
   for (;;) {
@@ -217,9 +216,8 @@ export async function homeBootSave({ storage, id, seq, text }) {
 /**
  * THE BOOT, THROUGH THE HOME: a token, the socket's hello, and the save the home hands over, parsed as a join's boot
  * parses it (realmSaves.js openRealmBoot). Answers what that boot answers, with `home(o)` to make the session over
- * the open socket (`o`: createHomeSession's own, `onLost` among them), or `{ ok: false, error }`. Every token it and
- * the session mint waits in the sign-in line (mintHomeTokenInLine), so a sign-in rush holds the boot instead of
- * ending it.
+ * the open socket (`o`: createHomeSession's own, `onLost` among them), or `{ ok: false, error }`. Its tokens wait in
+ * the sign-in line (mintHomeTokenInLine).
  * @param {{ io: any, id: string, relay: string | null, WS?: any, later?: (fn: () => void, ms: number) => (() => void),
  *   mint?: (io: any, id: string) => Promise<any>, mark?: string }} at
  */
