@@ -2200,7 +2200,7 @@
  "src/systems/weather/snowpack.js": 37,
  "src/systems/weather/weatherField.js": 10,
  "src/systems/weather/weatherFront.js": 20,
- "src/systems/weather/weatherMap.js": 46,
+ "src/systems/weather/weatherMap.js": 41,
  "src/systems/weather/weatherSim.js": 99,
  "src/systems/weather/weatherTable.js": 1,
  "src/systems/wild/cyrodiilZone.js": 19,
