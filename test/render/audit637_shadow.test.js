@@ -367,12 +367,47 @@ test('AUDIT 637 B4: no lantern\'s list holds a batch past the frame - discard() 
   const lights = new Float32Array([0, 2, 0, 16, 8, 2, 8, 16]);
   const sp = r.shadows;
   let held = 0;
+  const flatsIn = (l) => (l ? l.filter((b) => b != null).length : 0);   // a slot's array keeps its length: what it holds is what is not null
   const render = sp.render.bind(sp);
-  sp.render = (f) => { const out = render(f); held = Math.max(held, ...sp._cands.map((c) => c.bb.reduce((n, l) => n + (l?.length ?? 0), 0))); return out; };
+  sp.render = (f) => { const out = render(f); held = Math.max(held, ...sp._cands.map((c) => c.bb.reduce((n, l) => n + flatsIn(l), 0))); return out; };
   for (let f = 0; f < 3; f++) frameOf(g, r, lights, () => r.drawBillboards(f < 2 ? flats : flats.slice(0, 2), RIGHT, UP));
   assert.ok(held > 0, `the lanterns' lists held flats while the pass ran (${held})`);
-  const left = sp._cands.reduce((n, c) => n + c.bb.reduce((m, l) => m + (l?.length ?? 0), 0), 0);
+  const left = sp._cands.reduce((n, c) => n + c.bb.reduce((m, l) => m + flatsIn(l), 0), 0);
   assert.equal(left, 0, `and none once it was done (${left})`);
+}));
+
+test('AUDIT 637 B4 (the lists kept): a lantern\'s list of a record\'s flats keeps its array from frame to frame - its count alone goes back to none, so its store is not handed back and grown again flat by flat - and lets go at discard of every flat it held, the wood its cube query dropped too (mutants: a slot left holding its flats at discard; the flats a cube dropped kept)', () => withTuning(true, () => {
+  const { g, r } = night();
+  r.setShadowCache(false);
+  const lights = new Float32Array([0, 2, 0, 12]);
+  // one record: a wood with its trees by the lantern, and a ring of trees 40 off whose sphere holds the lantern's cube
+  // while no tree of it stands in the cube - the cube query drops the ring from the list
+  const near = r.createBillboardBatch(504, 1, { w: 1, h: 2 }, Array.from({ length: 9 }, (_, i) => [Math.cos(i) * 3, 0, Math.sin(i) * 3]));
+  const ring = r.createBillboardBatch(504, 2, { w: 1, h: 2 }, Array.from({ length: 24 }, (_, i) => [Math.cos(i * Math.PI / 12) * 40, 0, Math.sin(i * Math.PI / 12) * 40]));
+  assert.ok(near._place && ring._place, 'placed batches');
+  const sp = r.shadows, render = sp.render.bind(sp);
+  let held = [], cut = 0;
+  sp.render = (f) => {
+    const out = render(f);
+    held = [];
+    for (const c of sp._cands) for (let j = 0; j < c.n; j++) {
+      const l = c.bb[j], n = l ? (c.bn ? c.bn[j] : l.length) : 0;
+      if (n > 0) held.push([l, n]);
+      if (l && n === 1 && l[0] === near) cut++;   // the ring dropped: the record's two batches, one listed
+    }
+    return out;
+  };
+  let lists = 0, kept = 0;
+  for (let f = 0; f < 4; f++) {
+    frameOf(g, r, lights, () => r.drawBillboards([near, ring], RIGHT, UP));
+    for (const [l, n] of held) {
+      lists++;
+      assert.ok(l.every((b) => b == null), `frame ${f}: a list holds no flat past the frame (${l.filter((b) => b != null).length} held)`);
+      if (l.length >= n) kept++;
+    }
+  }
+  assert.ok(lists >= 3 && cut >= 3, `the lantern's list held the wood by it, the ring dropped by its cube (${lists} lists, ${cut} cut)`);
+  assert.equal(kept, lists, `every list kept its array, as long as the flats it held (${kept} of ${lists})`);
 }));
 
 // ─── B5, B6, B8: the cube's own law at its edges ─────────────────────────────────────────────────────────────────
