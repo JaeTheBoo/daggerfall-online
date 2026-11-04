@@ -67,7 +67,3 @@ export function staleAfter(stage, rect, bounds, o = {}) {
   }
   return out;
 }
-
-/** A stage's key for one tile of a region: its law's version, the manifest's versions it reads, and the prints of its
- *  inputs - the same key, the same bytes. @param {StageId} stage @param {string} inputsPrint @param {{ generatorVersion: string, worldSeed: number }} m */
-export const stageKey = (stage, inputsPrint, m) => `${stage}.${STAGE_GRAPH[stage].version}:${m.generatorVersion}:${m.worldSeed}:${inputsPrint}`;

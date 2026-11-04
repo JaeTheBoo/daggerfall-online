@@ -977,5 +977,23 @@
     "tests": [
       "test/world/gen2/wg2_tiles.test.js"
     ]
+  },
+  {
+    "name": "WG2-sites-spacing",
+    "file": "src/world/gen2/settle/siteSelect.js",
+    "old": "    if (out.some((p) => (p.x - c.x) * (p.x - c.x) + (p.y - c.y) * (p.y - c.y) < gap * gap)) continue;\n",
+    "new": "",
+    "tests": [
+      "test/world/gen2/wg2_settlements.test.js"
+    ]
+  },
+  {
+    "name": "WG2-sites-order",
+    "file": "src/world/gen2/settle/siteSelect.js",
+    "old": "  all.sort((a, b) => b.v - a.v || a.y - b.y || a.x - b.x);",
+    "new": "  all.sort((a, b) => a.v - b.v || a.y - b.y || a.x - b.x);",
+    "tests": [
+      "test/world/gen2/wg2_settlements.test.js"
+    ]
   }
 ]

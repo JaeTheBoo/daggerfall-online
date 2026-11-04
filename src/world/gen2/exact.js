@@ -98,12 +98,4 @@ export function ridgedExact(seed, x, y, octaves) {
   return sum / norm;
 }
 
-/** A value kept to `bits` fractional bits - a field's store is exact, and a float32 field reads the same on every
- *  machine because the quantisation is. @param {number} v @param {number} bits */
-export const quantizeExact = (v, bits) => {
-  const s = 1 << bits;
-  return Math.round(v * s) / s;
-};
 
-/** A deterministic stable sort's comparator for (value, index) pairs: lower value, then lower index. */
-export const byValueThenIndex = (va, ia, vb, ib) => (va < vb ? -1 : va > vb ? 1 : ia - ib);
