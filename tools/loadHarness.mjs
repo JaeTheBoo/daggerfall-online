@@ -771,9 +771,9 @@ export function makeBot(n, o, ctx) {
   return bot;
 }
 
-/** AUDIT SCALE II L3 (2026-10-11; Mac: "Lets do an audit on everything. Ensure perfection"): how many times a bot asks
- *  for its guest at the sign-in line before its setup fails - each after the wait the line told (ADMIT-LINE,
- *  server-account/src/admit.js: never under a second), so a bot stands in the line at least half a minute. */
+/** How many times a bot asks at the sign-in line before it takes the line's word: for its guest, and for each token
+ *  its home mints. Each ask waits the wait the line told (server-account/src/admit.js: never under a second), so a
+ *  bot stands in the line at least half a minute. */
 export const LINE_ASKS_MAX = 30;
 
 /** A BOT'S GUEST, THROUGH THE SIGN-IN LINE (AUDIT SCALE II L3). ADMIT-LINE lets a quiet line's burst in at once
