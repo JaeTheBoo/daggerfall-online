@@ -36,6 +36,18 @@ test('RMBC9 a row\'s controls and structure: a patch inside the bounds applies, 
   assert.equal(editSettlementRow(ROW, { fix: { layout: 'ring', centre: [400, 'north'] } }).problems.length, 1, 'a centre is two numbers');
 });
 
+test('RMBC9 a street tree\'s row fixed again: every published tree keeps its trunk\'s bearing and lays the same town; a tree with no bearing, or one past a turn, refused (mutants: the tree refused, the bearing unread)', () => {
+  const trees = SETTLEMENT_ROWS.filter((row) => row.fix?.layout === 'tree');
+  assert.ok(trees.length >= 5, `${trees.length} published trees`);
+  for (const tree of trees) {
+    const again = editSettlementRow(tree, { fix: { ...tree.fix }, params: { density: 1.1 } });
+    assert.deepEqual([again.problems, again.row.fix], [[], tree.fix], `${tree.name} as it was fixed`);
+    const lay = (row) => layoutSettlement({ ...settlementInput(row, 1084, 241), env: SYNTHETIC.lanes }, SYNTHETIC.lanes);
+    assert.deepEqual([lay(again.row).layout, lay(again.row).bearing], ['tree', tree.fix.bearing], `${tree.name}'s trunk where it was`);
+  }
+  for (const bearing of [undefined, 360, -1, Number.NaN]) assert.equal(editSettlementRow(trees[0], { fix: { layout: 'tree', bearing } }).problems.length, 1, `a bearing of ${bearing}`);
+});
+
 test('RMBC9 one district dressed again, every district of a Bay fort and a Hammerfell oasis: it changes, and every other keeps its buildings, keys, kinds, access and heights (mutants: the district\'s draw, a plot drawn by its global number, the services kept, a displaced service on a fresh plot, a height by its global number)', () => {
   const home = (/** @type {string} */ a) => (a === 'keep' ? 'keep' : districtOf(a));
   for (const row of [SETTLEMENT_ROWS.find((r) => r.archetype === 'fort'), ROW]) {

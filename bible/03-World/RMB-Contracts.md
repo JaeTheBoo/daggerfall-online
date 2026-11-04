@@ -455,8 +455,8 @@ browser's, building by building.
 ## The editor's seam
 
 `settlementEditor.js` is what the world editor asks. `editSettlementRow` changes a row's controls within `PARAM_BOUNDS`
-(size, density, bands, sectors and the share left open) and fixes its structure (`ring` or `row`, a centre, a shore), or
-refuses the patch whole. `regenerateDistrict` dresses one district from a seed of its own, and every other district keeps
+(size, density, bands, sectors and the share left open) and fixes its structure (`ring` or `row`, a centre, a shore, or
+`tree` on its trunk's bearing, degrees in [0, 360)), or refuses the patch whole. `regenerateDistrict` dresses one district from a seed of its own, and every other district keeps
 its buildings, keys, kinds, access and heights. A service keeps the plot it was published on while that plot stands;
 one whose plot is gone takes a plot drawn afresh (a new anchor, or one in a district drawn again) before another
 district's house. `planDiff` names what was added, removed, moved and retyped.

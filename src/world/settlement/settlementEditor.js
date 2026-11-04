@@ -8,8 +8,11 @@ import { dhypot } from './exactMath.js';
 
 /** The controls a row may set, each its least and most; the layout holds a ring to three sectors at least. */
 export const PARAM_BOUNDS = Object.freeze({ size: [0.5, 2], density: [0.5, 2], bands: [1, 8], sectors: [2, 16], open: [0, 0.9] });
-/** The structures a row may fix. */
-export const FIX_LAYOUTS = Object.freeze(['ring', 'row']);
+/** The structures a row may fix: a ring, a row, or a street tree on its trunk's bearing. */
+export const FIX_LAYOUTS = Object.freeze(['ring', 'row', 'tree']);
+/** The degrees a street tree's trunk may bear, clockwise from north. */
+export const BEARING_BOUNDS = Object.freeze([0, 360]);
+const outside = (/** @type {string} */ name, /** @type {unknown} */ value, /** @type {readonly number[]} */ range) => `${name} ${value} is outside ${range[0]} to ${range[1]}`;
 
 /**
  * A row with `patch` applied - its params and fix - and what the patch got wrong; a refused patch leaves the row as it
@@ -22,7 +25,7 @@ export function editSettlementRow(row, patch) {
   for (const [k, value] of Object.entries(patch.params ?? {})) {
     const range = PARAM_BOUNDS[/** @type {keyof typeof PARAM_BOUNDS} */ (k)];
     if (!range) { problems.push(`no control '${k}'`); continue; }
-    if (!Number.isFinite(value) || value < range[0] || value > range[1]) { problems.push(`${k} ${value} is outside ${range[0]} to ${range[1]}`); continue; }
+    if (!Number.isFinite(value) || value < range[0] || value > range[1]) { problems.push(outside(k, value, range)); continue; }
     params[k] = value;
   }
   let fix = row.fix;
@@ -31,6 +34,7 @@ export function editSettlementRow(row, patch) {
     if (!FIX_LAYOUTS.includes(wanted?.layout)) problems.push(`layout '${wanted?.layout}' is not one of ${FIX_LAYOUTS.join(', ')}`);
     else if (wanted.centre && !(wanted.centre.length === 2 && wanted.centre.every(Number.isFinite))) problems.push('centre is not two numbers');
     else if (wanted.shore && !(Math.abs(dhypot(wanted.shore.dir?.[0], wanted.shore.dir?.[1]) - 1) < 1e-6 && wanted.shore.at > 0)) problems.push('shore is not a unit direction and a distance');
+    else if (wanted.layout === 'tree' && !(Number.isFinite(wanted.bearing) && wanted.bearing >= BEARING_BOUNDS[0] && wanted.bearing < BEARING_BOUNDS[1])) problems.push(outside('bearing', wanted.bearing, BEARING_BOUNDS));   // its trunk's way kept
     else fix = wanted;
   }
   return problems.length ? { row, problems } : { row: { ...row, params, fix }, problems };
