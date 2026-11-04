@@ -1111,9 +1111,9 @@ export class Collider {
     const bodies = !!filter?.bodies;   // SIGN-PASS (AUDIT FB1025i G5): a body's own ray (BODY_RAY) - it passes a ray's triangle as the body does
     // FB0930-FRAME: the buckets the ray's own world box reaches, in the walk's order - the rest would fail the box below
     const ex = origin[0] + dirW[0] * maxDist, ez = origin[2] + dirW[2] * maxDist;
-    const near = RAY_NEAR, nn = this._near(Math.min(origin[0], ex) - BOX_SKIN, Math.max(origin[0], ex) + BOX_SKIN,
+    const near = RAY_NEAR, nearCount = this._near(Math.min(origin[0], ex) - BOX_SKIN, Math.max(origin[0], ex) + BOX_SKIN,
       Math.min(origin[2], ez) - BOX_SKIN, Math.max(origin[2], ez) + BOX_SKIN, near);
-    for (let bi = 0; bi < nn; bi++) {
+    for (let bi = 0; bi < nearCount; bi++) {
       const bucket = near[bi], bkey = bucket.key;
       if (only && !only.has(bkey)) continue;
       if (skip && skip.has(bkey)) continue;
@@ -1314,8 +1314,8 @@ export class Collider {
   sphereOverlaps(center, radius) {
     const r2 = radius * radius;
     const g = radius + 2 * BOX_SKIN;   // FB0930-FRAME: the buckets the sphere's own box reaches, in the walk's order
-    const near = SPHERE_NEAR, nn = this._near(center[0] - g, center[0] + g, center[2] - g, center[2] + g, near);
-    for (let bi = 0; bi < nn; bi++) {
+    const near = SPHERE_NEAR, nearCount = this._near(center[0] - g, center[0] + g, center[2] - g, center[2] + g, near);
+    for (let bi = 0; bi < nearCount; bi++) {
       const bucket = near[bi];
       const t = bucket.t();
       const R = bucket.r ? bucket.r() : null;
@@ -1329,9 +1329,9 @@ export class Collider {
       if (!sphereTouchesBox(lx, ly, lz, radius, bucket.min, bucket.max)) continue;   // PERF-COL1: the same broad phase (the test below is `< r2`, no skin)
       const marks = rayMarks(bucket), stamp = RAY_STAMP;   // FB0930-FRAME: the walk's stamp, not a Set
       const yLoOf = bucket.yLo, yHiOf = bucket.yHi, yReach = radius + SPHERE_Y_SLACK, sightOf = bucket.sight;
-      for (let c = 0, nc = nearCells(bucket, lx, ly, lz, radius); c < nc; c++) {   // the fine 3x3, then any wide triangles
-        const cell = NEAR[c];
-        for (let ci = 0, cn = NEAR_LEN[c]; ci < cn; ci++) {
+      for (let cellIndex = 0, cellCount = nearCells(bucket, lx, ly, lz, radius); cellIndex < cellCount; cellIndex++) {   // the fine 3x3, then any wide triangles
+        const cell = NEAR[cellIndex];
+        for (let ci = 0, cellLength = NEAR_LEN[cellIndex]; ci < cellLength; ci++) {
           const ti = cell[ci];
           if (marks[ti] === stamp) continue;
           marks[ti] = stamp;
@@ -1370,8 +1370,8 @@ export class Collider {
     const only = filter?.only ? new Set(filter.only) : null;
     let best = Infinity;
     const g = lim + 2 * BOX_SKIN;   // FB0930-FRAME: the buckets the capsule's own box reaches, in the walk's order
-    const near = SPHERE_NEAR, nn = this._near(feet[0] - g, feet[0] + g, feet[2] - g, feet[2] + g, near);
-    for (let bi = 0; bi < nn; bi++) {
+    const near = SPHERE_NEAR, nearCount = this._near(feet[0] - g, feet[0] + g, feet[2] - g, feet[2] + g, near);
+    for (let bi = 0; bi < nearCount; bi++) {
       const bucket = near[bi], bkey = bucket.key;
       if (only && !only.has(bkey)) continue;
       const t = bucket.t();
@@ -1384,9 +1384,9 @@ export class Collider {
         if (!sphereTouchesBox(lx, ly, lz, lim, bucket.min, bucket.max)) continue;
         const marks = rayMarks(bucket), stamp = RAY_STAMP;   // FB0930-FRAME: the walk's stamp, not a Set
         const yLoOf = bucket.yLo, yHiOf = bucket.yHi, yReach = lim + SPHERE_Y_SLACK, sightOf = bucket.sight;
-        for (let c = 0, nc = nearCells(bucket, lx, ly, lz, lim); c < nc; c++) {
-          const cell = NEAR[c];
-          for (let ci = 0, cn = NEAR_LEN[c]; ci < cn; ci++) {
+        for (let cellIndex = 0, cellCount = nearCells(bucket, lx, ly, lz, lim); cellIndex < cellCount; cellIndex++) {
+          const cell = NEAR[cellIndex];
+          for (let ci = 0, cellLength = NEAR_LEN[cellIndex]; ci < cellLength; ci++) {
             const ti = cell[ci];
             if (marks[ti] === stamp) continue;
             marks[ti] = stamp;
@@ -1459,9 +1459,9 @@ export class Collider {
       if (sphereTouchesBox(lx, ly, lz, radius, bucket.min, bucket.max)) {
         const visited = VISITED;
         visited.clear();
-        for (let c = 0, nc = nearCells(bucket, lx, ly, lz, radius); c < nc; c++) {
-          const cell = NEAR[c];
-          for (let ci = 0, cn = NEAR_LEN[c]; ci < cn; ci++) {
+        for (let cellIndex = 0, cellCount = nearCells(bucket, lx, ly, lz, radius); cellIndex < cellCount; cellIndex++) {
+          const cell = NEAR[cellIndex];
+          for (let ci = 0, cellLength = NEAR_LEN[cellIndex]; ci < cellLength; ci++) {
             const ti = cell[ci];
             if (visited.has(ti)) continue;
             visited.add(ti);
@@ -1562,7 +1562,7 @@ export class Collider {
       }
       if (bucket.wide.length) {
         const half = maxDist / 2;
-        for (let k = 0, kn = wideNear(bucket, ox + dx * half, oy + dy * half, oz + dz * half, half + radius); k < kn; k++) test(WIDE_NEAR[k]);
+        for (let k = 0, wideCount = wideNear(bucket, ox + dx * half, oy + dy * half, oz + dz * half, half + radius); k < wideCount; k++) test(WIDE_NEAR[k]);
       }
       for (const [part, [d, cx, cy, cz]] of first) {
         const p = R ? [R[0] * cx + R[3] * cy + R[6] * cz + t[0], R[1] * cx + R[4] * cy + R[7] * cz + t[1], R[2] * cx + R[5] * cy + R[8] * cz + t[2]]
@@ -1708,16 +1708,16 @@ export class Collider {
     const reach = radius + SKIN, g = reach + BROAD_PAD + 2 * BOX_SKIN;
     let gx = center[0], gz = center[2], walkedOrd = -1;
     const near = SPHERE_NEAR;
-    let nn = this._near(gx - g, gx + g, gz - g, gz + g, near);
+    let nearCount = this._near(gx - g, gx + g, gz - g, gz + g, near);
     for (let bi = 0; ; bi++) {
       // asked BEFORE the list's end: the last candidate's pushes may carry the centre to buckets the list never held
       if (Math.abs(center[0] - gx) > BROAD_PAD || Math.abs(center[2] - gz) > BROAD_PAD) {
         gx = center[0]; gz = center[2];
-        nn = this._near(gx - g, gx + g, gz - g, gz + g, near, walkedOrd);
+        nearCount = this._near(gx - g, gx + g, gz - g, gz + g, near, walkedOrd);
         bi = -1;
         continue;
       }
-      if (bi >= nn) break;
+      if (bi >= nearCount) break;
       const bucket = near[bi], bkey = bucket.key;
       walkedOrd = bucket.ord;
       if (skip?.has(bkey)) continue;   // AUDIT DECOR-SHELL 1
@@ -1731,9 +1731,9 @@ export class Collider {
       if (!sphereTouchesBox(bx, by, bz, radius + SKIN, bucket.min, bucket.max)) continue;
       const marks = rayMarks(bucket), stamp = RAY_STAMP;   // FB0930-FRAME: the walk's stamp, not a Set
       const yLoOf = bucket.yLo, yHiOf = bucket.yHi, yReach = reach + SPHERE_Y_SLACK, sightOf = bucket.sight;
-      for (let c = 0, nc = nearCells(bucket, bx, by, bz, radius + SKIN); c < nc; c++) {   // the fine 3x3, then any wide triangles
-        const cell = NEAR[c];
-        for (let ci = 0, cn = NEAR_LEN[c]; ci < cn; ci++) {
+      for (let cellIndex = 0, cellCount = nearCells(bucket, bx, by, bz, radius + SKIN); cellIndex < cellCount; cellIndex++) {   // the fine 3x3, then any wide triangles
+        const cell = NEAR[cellIndex];
+        for (let ci = 0, cellLength = NEAR_LEN[cellIndex]; ci < cellLength; ci++) {
           const ti = cell[ci];
           if (marks[ti] === stamp) continue;
           marks[ti] = stamp;

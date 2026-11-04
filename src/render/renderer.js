@@ -2179,10 +2179,10 @@ export class Renderer {
    * it instead of asking the layout again; a host that passes none leaves beginFrame to read it.
    */
   setWorldViewport(rect, clientW = -1, clientH = -1) {
-    const p = this._wvPending;
+    const pending = this._wvPending;
     if (rect && (rect.x !== 0 || rect.y !== 0 || rect.w !== 1 || rect.h !== 1)) {
-      p.x = rect.x; p.y = rect.y; p.w = rect.w; p.h = rect.h;
-      this._worldViewportPending = p;
+      pending.x = rect.x; pending.y = rect.y; pending.w = rect.w; pending.h = rect.h;
+      this._worldViewportPending = pending;
     } else this._worldViewportPending = null;
     this._wvClientW = clientW;
     this._wvClientH = clientH;
@@ -5980,10 +5980,10 @@ void main() { vec4 t = texture(uTex, vUV); if (t.a < 0.5) discard; outColor = ve
     // clips a clear), so the strip the bar covers still clears - which
     // is what Unity does too, the bar simply paints over it.
     {
-      const r = this._worldViewportPending, f = this._wvFrame;
+      const r = this._worldViewportPending, kept = this._wvFrame;
       this._worldViewportPending = null;
-      if (r) { f.x = r.x; f.y = r.y; f.w = r.w; f.h = r.h; }
-      this._worldViewportFrame = r ? f : null;   // FIELD-GUN19: the record, for the 2D pass
+      if (r) { kept.x = r.x; kept.y = r.y; kept.w = r.w; kept.h = r.h; }
+      this._worldViewportFrame = r ? kept : null;   // FIELD-GUN19: the record, for the 2D pass
       this._worldViewportPx = this._viewportPx(r);
       if (this._worldViewportPx) this._restoreWorldViewport();
     }
