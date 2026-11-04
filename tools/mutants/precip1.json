@@ -429,8 +429,8 @@
   {
     "name": "PRECIP4-the-classic-call-dropped",
     "file": "src/render/renderer.js",
-    "old": " : snowGround(tex, ew, snowC, vec3(tuv, float(layer)), gx, gy);\n",
-    "new": " : tex;\n",
+    "old": "    vec3 white = ge ? mix(snowWhite(ew, vec3(tileUV, float(geA)), dux, duy), snowWhite(ew, vec3(tileUV, float(geB)), dux, duy), geS) : snowWhite(ew, vec3(tuv, float(layer)), gx, gy);",
+    "new": "    vec3 white = tex;",
     "tests": [
       "test/render/precip4_snowground.test.js"
     ]
@@ -438,8 +438,8 @@
   {
     "name": "PRECIP4-the-lane-call-dropped",
     "file": "src/render/enhancedLighting.js",
-    "old": "  tex = ge ? mix(snowGround(tex, ew, snowC, vec3(tileUV, float(geA)), dux, duy), snowGround(tex, ew, snowC, vec3(tileUV, float(geB)), dux, duy), geS) : snowGround(tex, ew, snowC, vec3(tuv, float(layer)), gx, gy);",
-    "new": "  tex = ge ? mix(snowGround(tex, ew, snowC, vec3(tileUV, float(geA)), dux, duy), snowGround(tex, ew, snowC, vec3(tileUV, float(geB)), dux, duy), geS) : tex;",
+    "old": "    vec3 white = ge ? mix(snowWhite(ew, vec3(tileUV, float(geA)), dux, duy), snowWhite(ew, vec3(tileUV, float(geB)), dux, duy), geS) : snowWhite(ew, vec3(tuv, float(layer)), gx, gy);",
+    "new": "    vec3 white = tex;",
     "tests": [
       "test/render/precip4_snowground.test.js"
     ]

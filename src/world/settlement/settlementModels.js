@@ -95,8 +95,9 @@ export function groundModel(plan, datum, cells, style = 'IliacBay', bare = () =>
       const p = [pad.poly[i], pad.poly[j], pad.poly[k]];
       mb.tri(top, [p[0][0], y, p[0][1]], [p[1][0], y, p[1][1]], [p[2][0], y, p[2][1]], [0, 1, 0], [p[0][0] / TILE, p[0][1] / TILE], [p[1][0] / TILE, p[1][1] / TILE], [p[2][0] / TILE, p[2][1] / TILE]);
     }
+    // a wall where the rim is one, or under a top drawn over the ground; a graded yard is the land's own, its edge none
     const low = raised ? y - DECK_RIM : y - WALL_DROP;
-    pad.poly.forEach((a, i) => wall(mb, raised ? PLANK : WALL, a, pad.poly[(i + 1) % pad.poly.length], low, y, outward(pad.poly, i)));
+    if (raised || pad.rim === 'wall' || !bare(pad)) pad.poly.forEach((a, i) => wall(mb, raised ? PLANK : WALL, a, pad.poly[(i + 1) % pad.poly.length], low, y, outward(pad.poly, i)));
     if (raised) {
       const cell = cells.get(pad.id), foot = (cell?.low ?? cell?.natural ?? y) - 0.5;   // the deck's lowest ground, metres as its heights are
       pad.poly.forEach((p, i) => { if (i % 3 === 0) mb.box(PLANK, [p[0], (foot + y) / 2, p[1]], [0.3, Math.max(0.5, y - foot), 0.3], 1); });

@@ -163,14 +163,25 @@ test('ROAD-LINE the GLSL is the JS: the field read off the texture\'s words, the
       const bytes = [...[me[2], me[3]].flatMap((w) => [w & 255, (w >>> 8) & 255, (w >>> 16) & 255, w >>> 24])];
       const near = me[1] !== 0 || Math.max(...bytes) > LINE_FAR;
       assert.equal(fns.rlNear(me), near);
-      if (!near) continue;
+      if (!near) {
+        assert.equal(fns.roadTrod(d, [x, y]), 0, 'no line: no snow shed');
+        continue;
+      }
       drawn++;
       const sh = roadLineAt(line, x, y), own = colourOf(d, [fract(x), fract(y)]);
       let want = me[1] ? colourOf(me[1] - 1, [fract(x), fract(y)]) : own;
-      if (sh.dirt > 0) want = mixv(want, [fract(x), fract(y), LINE_DIRT / 64], sh.dirt);
+      if (sh.dirt > 0) want = mixv(want, [fract(x), fract(y), LINE_DIRT / 64].map((v) => v * ROAD_LINE.packed), sh.dirt);   // packed earth
       if (sh.paved > 0) want = mixv(want, [fract(x), fract(y), LINE_PAVING / 64], sh.paved);
       const got = fns.roadEdge(own, d, [x, y], [0.01, 0], [0, 0.01], d & 3);
       assert.ok(Math.hypot(got[0] - want[0], got[1] - want[1], got[2] - want[2]) < 1e-9, `${name} drawn at ${x.toFixed(2)}, ${y.toFixed(2)}: ${got} against ${want}`);
+      // in the snow the line is drawn again in the winter set, over the winter picture, at the same shares
+      const WINTER = 56, white = [0.5, 0.5, 0.5];
+      let wantW = me[1] ? colourOf(me[1] - 1, [fract(x), fract(y)]).map((v, k) => (k === 2 ? v + WINTER / 64 : v)) : white;
+      if (sh.dirt > 0) wantW = mixv(wantW, [fract(x), fract(y), (LINE_DIRT + WINTER) / 64].map((v) => v * ROAD_LINE.packed), sh.dirt);
+      if (sh.paved > 0) wantW = mixv(wantW, [fract(x), fract(y), (LINE_PAVING + WINTER) / 64], sh.paved);
+      const gotW = fns.roadEdgeIn(white, d, [x, y], [0.01, 0], [0, 0.01], d & 3, WINTER);
+      assert.ok(Math.hypot(gotW[0] - wantW[0], gotW[1] - wantW[1], gotW[2] - wantW[2]) < 1e-9, `${name} in the snow at ${x.toFixed(2)}, ${y.toFixed(2)}`);
+      assert.ok(Math.abs(fns.roadTrod(d, [x, y]) - ROAD_LINE.trod * sh.dirt * (1 - sh.paved)) < 1e-9, 'a track\'s dirt sheds the snow, the paving keeps it');
       assert.ok(Math.abs(fns.roadAmt(d, [x, y]) - sh.paved) < 1e-9, 'the puddles\' paving the line\'s');
     }
     assert.ok(drawn > 200, `${name}: points drawn by the line (${drawn})`);
@@ -185,10 +196,26 @@ test('ROAD-LINE the GLSL is the JS: the field read off the texture\'s words, the
       assert.ok(fns.rlNear([wet, me[1], me[2], me[3]]) && me[1] === 0, 'a line near the water tile, and over it');
       assert.deepEqual(fns.roadEdge([0.2, 0.3, 0.4], wet, at, [0.01, 0], [0, 0.01], 1), [0.2, 0.3, 0.4], 'its water its own');
     }
+    // a water tile beside a track sheds no snow, however near the line: the snow on it is its water's
     if (name === 'patch') assert.ok([...Array(D * D).keys()].some((i) => line[i * 3] && ((line[i * 3] - 1) & 3) !== 0), 'a turned ground under the paving');
     fns.globals.uRoadEdge = 0;
     assert.deepEqual(fns.roadEdge([0.2, 0.3, 0.4], p.tiles[60 * D + 64], [64.02, 60.5], [0.01, 0], [0, 0.01], 0), [0.2, 0.3, 0.4], 'off: the tile alone');
+    assert.equal(fns.roadTrod(p.tiles[60 * D + 64], [64.02, 60.5]), 0, 'off: the snow as it lies');
   }
+});
+
+test('ROAD-LINE in the snow a stamped way\'s dirt sheds it, a water tile under the line none: the snow on it is its water\'s (mutants: the snow shed off the line)', () => {
+  const chunk = `uniform highp usampler2D uTilemap;\nuniform sampler2DArray uTileArr;\n${tables.src}\n${roadEdgeGlsl('')}`;
+  // a way stamped over unpainted tiles (no ground word), its dirt's distance well inside every sample about (64, 64)
+  let byte = 2 << 2;
+  const fns = glslFunctions(chunk, {
+    uRoadEdge: 1,
+    texelFetch: (_s, c) => (Math.abs(c[0] - 64) <= 2 && Math.abs(c[1] - 64) <= 2 ? [byte, 0, 0, 0xffffffff] : [2 << 2, 0, 0, 0]),
+    textureGrad: (_s, q) => [q[0], q[1], q[2] / 64, 1],
+  });
+  assert.ok(Math.abs(fns.roadTrod(byte, [64.5, 64.5]) - ROAD_LINE.trod) < 1e-9, 'grass under the way: the trodden share');
+  byte = (7 << 2) | 1;
+  assert.equal(fns.roadTrod(byte, [64.5, 64.5]), 0, 'water under it: none');
 });
 
 test('ROAD-LINE the renderer\'s texture: with a pixel\'s lines four words a texel - its byte in red, the lines in the rest - written again in place beside them; without, the byte alone, as ever (mutants: the interleave, the format, the write)', () => {

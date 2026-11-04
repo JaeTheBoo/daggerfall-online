@@ -128,7 +128,7 @@
   {
     "name": "ROADLINE-glsl-bypass",
     "file": "src/render/roadEdgeGlsl.js",
-    "old": "  if (rlNear(me)) return reTakes(data) || me.g != 0u ? roadLine(own, me, p, gx, gy, t) : own;   // its own line\n",
+    "old": "  if (rlNear(me)) return reTakes(data) || me.g != 0u ? roadLine(own, me, p, gx, gy, t, off) : own;   // its own line\n",
     "new": "",
     "tests": [
       "test/world/road/roadline.test.js"
@@ -137,8 +137,8 @@
   {
     "name": "ROADLINE-glsl-water-drawn",
     "file": "src/render/roadEdgeGlsl.js",
-    "old": "return reTakes(data) || me.g != 0u ? roadLine(own, me, p, gx, gy, t) : own;",
-    "new": "return roadLine(own, me, p, gx, gy, t);",
+    "old": "return reTakes(data) || me.g != 0u ? roadLine(own, me, p, gx, gy, t, off) : own;",
+    "new": "return roadLine(own, me, p, gx, gy, t, off);",
     "tests": [
       "test/world/road/roadline.test.js"
     ]
@@ -146,8 +146,8 @@
   {
     "name": "ROADLINE-glsl-ground-unturned",
     "file": "src/render/roadEdgeGlsl.js",
-    "old": "vec3(ROT[tg] * fract(p) + TRANS[tg], float(g >> 2u))",
-    "new": "vec3(fract(p), float(g >> 2u))",
+    "old": "vec3(ROT[tg] * fract(p) + TRANS[tg], float(g >> 2u) + off)",
+    "new": "vec3(fract(p), float(g >> 2u) + off)",
     "tests": [
       "test/world/road/roadline.test.js"
     ]
@@ -429,6 +429,114 @@
     "new": "out[y * SAMPLES + x] = acc;",
     "tests": [
       "test/world/road/roadline.test.js"
+    ]
+  },
+  {
+    "name": "ROADLINE-glsl-winter-ground-summers",
+    "file": "src/render/roadEdgeGlsl.js",
+    "old": "vec3(ROT[tg] * fract(p) + TRANS[tg], float(g >> 2u) + off)",
+    "new": "vec3(ROT[tg] * fract(p) + TRANS[tg], float(g >> 2u))",
+    "tests": [
+      "test/world/road/roadline.test.js"
+    ]
+  },
+  {
+    "name": "ROADLINE-glsl-winter-dirt-summers",
+    "file": "src/render/roadEdgeGlsl.js",
+    "old": "rlBase(${LINE_DIRT}u, p, dux, duy, off)",
+    "new": "rlBase(${LINE_DIRT}u, p, dux, duy, 0.0)",
+    "tests": [
+      "test/world/road/roadline.test.js"
+    ]
+  },
+  {
+    "name": "ROADLINE-glsl-winter-paving-summers",
+    "file": "src/render/roadEdgeGlsl.js",
+    "old": "rlBase(${LINE_PAVING}u, p, dux, duy, off)",
+    "new": "rlBase(${LINE_PAVING}u, p, dux, duy, 0.0)",
+    "tests": [
+      "test/world/road/roadline.test.js"
+    ]
+  },
+  {
+    "name": "ROADLINE-glsl-the-set-unread",
+    "file": "src/render/roadEdgeGlsl.js",
+    "old": "textureGrad(uTileArr, vec3(fract(p), float(layer) + off), dux, duy)",
+    "new": "textureGrad(uTileArr, vec3(fract(p), float(layer)), dux, duy)",
+    "tests": [
+      "test/world/road/roadline.test.js"
+    ]
+  },
+  {
+    "name": "ROADLINE-glsl-no-snow-shed",
+    "file": "src/render/roadEdgeGlsl.js",
+    "old": "  return ${f(ROAD_LINE.trod)} * sh.y * (1.0 - sh.x);",
+    "new": "  return 0.0 * sh.y;",
+    "tests": [
+      "test/world/road/roadline.test.js"
+    ]
+  },
+  {
+    "name": "ROADLINE-glsl-the-paving-sheds-too",
+    "file": "src/render/roadEdgeGlsl.js",
+    "old": "  return ${f(ROAD_LINE.trod)} * sh.y * (1.0 - sh.x);",
+    "new": "  return ${f(ROAD_LINE.trod)} * max(sh.y, sh.x);",
+    "tests": [
+      "test/world/road/roadline.test.js"
+    ]
+  },
+  {
+    "name": "ROADLINE-glsl-snow-shed-off-the-line",
+    "file": "src/render/roadEdgeGlsl.js",
+    "old": "  if (!rlNear(me) || !(reTakes(data) || me.g != 0u)) return 0.0;",
+    "new": "  if (false) return 0.0;",
+    "tests": [
+      "test/world/road/roadline.test.js"
+    ]
+  },
+  {
+    "name": "ROADLINE-glsl-the-earth-unpacked",
+    "file": "src/render/roadEdgeGlsl.js",
+    "old": "rlBase(${LINE_DIRT}u, p, dux, duy, off) * ${f(ROAD_LINE.packed)}",
+    "new": "rlBase(${LINE_DIRT}u, p, dux, duy, off)",
+    "tests": [
+      "test/world/road/roadline.test.js"
+    ]
+  },
+  {
+    "name": "ROADLINE-the-lane-snows-over-the-line",
+    "file": "src/render/enhancedLighting.js",
+    "old": "    tex = mix(tex, roadEdgeIn(white, data, unwrapped, gx, gy, t, snowHalf()), snowC);",
+    "new": "    tex = mix(tex, white, snowC);",
+    "tests": [
+      "test/render/precip4_snowground.test.js"
+    ]
+  },
+  {
+    "name": "ROADLINE-the-lane-sheds-no-snow",
+    "file": "src/render/enhancedLighting.js",
+    "old": "  snowC *= 1.0 - roadTrod(data, unwrapped);   // a track trodden through the snow, its dirt showing\n",
+    "new": "",
+    "tests": [
+      "test/render/precip4_snowground.test.js"
+    ]
+  },
+  {
+    "name": "ROADLINE-the-classic-snows-over-the-line",
+    "file": "src/render/renderer.js",
+    "old": "    tex = mix(tex, roadEdgeIn(white, data, unwrapped, gx, gy, t, snowHalf()), snowC);",
+    "new": "    tex = mix(tex, white, snowC);",
+    "tests": [
+      "test/render/precip4_snowground.test.js"
+    ]
+  },
+  {
+    "name": "ROADLINE-the-classic-sheds-no-snow",
+    "file": "src/render/renderer.js",
+    "old": "  snowC *= 1.0 - roadTrod(data, unwrapped);   // a track trodden through the snow, its dirt showing\n",
+    "new": "",
+    "tests": [
+      "test/render/precip4_snowground.test.js"
     ]
   }
 ]

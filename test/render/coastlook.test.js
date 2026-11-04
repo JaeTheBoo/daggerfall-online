@@ -439,7 +439,7 @@ test('COAST-LOOK both terrain programs draw a transition as its two kinds right 
   assert.ok(EL_TERRAIN_FS.includes(`${roadEdgeGlsl('elDecode')}\n${groundEdgeGlsl('elDecode')}`), 'the lane\'s, its kinds in its own linear light');
   assert.match(EL_TERRAIN_FS, /vec3 geBase\(highp uint k, vec2 f, vec2 dux, vec2 duy\) \{ return elDecode\(textureGrad\(uTileArr, vec3\(f, float\(k\)\), dux, duy\)\.rgb\); \}/);
   const BLOCK = String.raw`\n {2}highp uint geA, geB; float geS;\n {2}bool ge = groundMix\(data, tileUV, unwrapped, geA, geB, geS\);\n {2}vec2 dux = transpose\(ROT\[t\]\) \* gx, duy = transpose\(ROT\[t\]\) \* gy;[^\n]*\n {2}vec4 ew = ecoWeights\(vLocalXZ\);[^\n]*\n {2}if \(ge\) tex = mix\(ecotone\(geBase\(geA, tileUV, dux, duy\), ew, vec3\(tileUV, float\(geA\)\), dux, duy\), ecotone\(geBase\(geB, tileUV, dux, duy\), ew, vec3\(tileUV, float\(geB\)\), dux, duy\), geS\);\n {2}tex = roadEdge\(`;
-  const SNOW = String.raw`\n {2}tex = ge \? mix\(snowGround\(tex, ew, snowC, vec3\(tileUV, float\(geA\)\), dux, duy\), snowGround\(tex, ew, snowC, vec3\(tileUV, float\(geB\)\), dux, duy\), geS\) : snowGround\(tex, ew, snowC, vec3\(tuv, float\(layer\)\), gx, gy\);\n`;
+  const SNOW = String.raw`\n {4}vec3 white = ge \? mix\(snowWhite\(ew, vec3\(tileUV, float\(geA\)\), dux, duy\), snowWhite\(ew, vec3\(tileUV, float\(geB\)\), dux, duy\), geS\) : snowWhite\(ew, vec3\(tuv, float\(layer\)\), gx, gy\);\n`;
   for (const [name, fs] of [['classic', classic], ['lane', EL_TERRAIN_FS]]) {
     assert.match(fs, new RegExp(`\\.rgb\\)?;\\n {2}//[^\\n]*\\n {2}//[^\\n]*${BLOCK}`), `${name}: the kinds right after the tile, each with its neighbours' share`);
     assert.match(fs, new RegExp(SNOW), `${name}: each kind's winter twin`);

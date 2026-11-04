@@ -325,11 +325,13 @@ save, an anchor, a ship's deck or a cached scene carries is stood again, the row
 
 `settlementModels.js` makes a dressed settlement into models. `groundModel` paves each cut pad at its height in its
 style's ground, with a retaining wall down its rim, paves each street's band over it, and decks each raised pad on a
-post at every third corner, down past its lowest ground. A link is drawn where it is
-walked: from its higher pad's rim, where it leaves that pad, back onto its lower pad by its rise at its kind's pitch
-(`flightOf`, `flightRun`), so it tops out level with the terrace and no ledge stands at the edge. A stair is drawn as
-its steps (`flight`), each riser at most `FLIGHT_STEP` (0.18 m), well under the walker's 0.5 m step; a ramp and a grade
-are paved slopes and a bridge a planked one across its canal, each skirted down its sides.
+post at every third corner, down past its lowest ground. A yard (a pad whose top is its land) stands a wall only where
+its `rim` is `wall`, more than a metre off its land: a graded yard's edge is the land's own.
+
+A link is drawn where it is walked: from its higher pad's rim, where it leaves that pad, back onto its lower pad by its
+rise at its kind's pitch (`flightOf`, `flightRun`), so it tops out level with the terrace and no ledge stands at the
+edge. A stair is drawn as its steps (`flight`), each riser at most `FLIGHT_STEP` (0.18 m), well under the walker's 0.5 m
+step; a ramp and a grade are paved slopes and a bridge a planked one across its canal, each skirted down its sides.
 
 A cut pad's yard is the land's own ground. `yardMesh` lays each dry cut pad at its own height, and the ground model
 draws no paving under it (`bare`), so nothing lies coplanar with it. Its street is paved 6 cm over it (`STREET_LIFT`).

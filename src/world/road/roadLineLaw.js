@@ -36,6 +36,11 @@ export const ROAD_LINE = Object.freeze({
   salt: 0x7a5,
   /** the dirt's wander, a share of the paving's: a track or a lane is narrow, and its middle must never break */
   dirtWander: 0.6,
+  /** the share of the snow a track's dirt sheds, trodden: the winter set's dirt is snow, so a track would be lost */
+  trod: 0.55,
+  /** a track's dirt is packed earth, its picture this much of its own: a desert's or the south's dirt is its sand's
+   *  colour, and a track drawn in it would not show */
+  packed: 0.8,
 });
 /** The record a road's paving draws, the track's dirt. */
 export const LINE_PAVING = ROAD_PAVING, LINE_DIRT = GROUND_KIND.dirt;

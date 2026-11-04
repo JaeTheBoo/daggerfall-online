@@ -127,14 +127,13 @@ float snowLaid(vec2 local, float y, vec2 gx, vec2 gy) {
  * program's display values) and whose own tile array is uTileArr. After ecotoneGlsl (its uEcoOrigin - every lane draw
  * sends the pixel's first world tile there). The cover's chunk, then
  * `vec3 snowGround(vec3 bare, vec4 ew, float c, vec3 tl, vec2 gx, vec2 gy)`: `bare` the ground's texel as the ecotone
- * left it, `ew` the ecotone's weights there (ecoWeights, computed once by main - AUDIT PRECIP GROUND-6), `c` its cover
- * (main's snowCover - the water bed reads it too), `tl` its (tuv, layer), `gx`/`gy` its gradient.
+ * left it, `ew` the ecotone's weights there (ecoWeights, computed once by main), `c` its cover (main's snowCover - the
+ * water bed reads it too), `tl` its (tuv, layer), `gx`/`gy` its gradient; `snowWhite` its winter picture alone.
  * @param {string} decode
  */
 export function snowCoverGlsl(decode = '') {
   return `${snowCoreGlsl()}
-vec3 snowGround(vec3 bare, vec4 ew, float c, vec3 tl, vec2 gx, vec2 gy) {
-  if (c <= 0.0) return bare;
+vec3 snowWhite(vec4 ew, vec3 tl, vec2 gx, vec2 gy) {
   vec3 white = ${decode}(textureGrad(uTileArr, vec3(tl.xy, tl.z + float(uSnowArr.x)), gx, gy).rgb);
   if (ew.x < 1.0) {
     vec3 cw = white * ew.x;
@@ -143,7 +142,12 @@ vec3 snowGround(vec3 bare, vec4 ew, float c, vec3 tl, vec2 gx, vec2 gy) {
     if (ew.w > 0.0) cw += ew.w * ${decode}(textureGrad(uEcoArr3, vec3(tl.xy, tl.z + float(uSnowArr.w)), gx, gy).rgb);
     white = cw;
   }
-  return mix(bare, white, c);
+  return white;
+}
+float snowHalf() { return float(uSnowArr.x); }   // the draw's own array's winter half, as a layer offset
+vec3 snowGround(vec3 bare, vec4 ew, float c, vec3 tl, vec2 gx, vec2 gy) {
+  if (c <= 0.0) return bare;
+  return mix(bare, snowWhite(ew, tl, gx, gy), c);
 }
 `;
 }

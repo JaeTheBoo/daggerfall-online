@@ -52,6 +52,11 @@ on the travel map and in the Overworld.
   ever). The tile bytes never move: the Bay's stay Basic Roads' to the byte.
 - **A strip's end is kept.** On an end tile (one painted side of its own kind) the smoothing takes no more than
   `ROAD_LINE.keep` (0.1) of a tile, so a lane's end is rounded, never lost. A two-wide road ends in a round cap.
+- **Packed earth.** A track's dirt is drawn at `ROAD_LINE.packed` (0.8) of its picture: a desert's or the south's dirt
+  is its sand's colour, and a track would not show on it.
+- **In the snow.** The ground's winter picture has the road's line drawn on it again in the winter set
+  (`roadEdgeIn`), so a road under snow keeps its shape, never its tiles'. A track's dirt sheds `ROAD_LINE.trod` (0.55)
+  of the snow (`roadTrod`): the winter set's dirt is snow, and a trodden way shows.
 - **How the line is drawn** (`src/render/roadEdgeGlsl.js` `rlField`). The enhanced terrain programs read the distance
   off the four samples about a point: the lesser of their bilinear and their lower bound, so a narrow track's middle
   stays inside it. They draw the road there, its edge soft and wandering, over the land under it. A diagonal is straight

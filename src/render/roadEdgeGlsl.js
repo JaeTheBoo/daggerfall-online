@@ -52,7 +52,8 @@ float reNoise(vec2 p, highp int n, highp uint salt) {
  * The chunk, for a program whose texels decode through `decode` (the lane's elDecode; '' for the classic program's
  * display values). Declares `uRoadEdge` and `vec3 roadEdge(vec3 own, uint data, vec2 p, vec2 gx, vec2 gy, int t)`:
  * `own` the fragment's own decoded texel, `data` its tile byte, `p` its pixel-local tile coordinate (the program's
- * `unwrapped`), `gx`/`gy` its own gradient (ROT[t] of the coordinate's), `t` its own turn.
+ * `unwrapped`), `gx`/`gy` its own gradient (ROT[t] of the coordinate's), `t` its own turn. `roadEdgeIn` takes a set's
+ * layer offset too (the snow's winter half: the line drawn again in it), `roadTrod` the snow a track sheds.
  * @param {string} decode
  */
 export function roadEdgeGlsl(decode = '') {
@@ -68,12 +69,13 @@ ${EDGE_NOISE_GLSL}float reWander(vec2 p) {
 }
 float reNear(float d) { float w = max(0.5 - d, 0.0); return w * w / max(d * d, 1e-6); }
 highp uint reCell(highp ivec2 c) { return texelFetch(uTilemap, clamp(c, ivec2(0), ivec2(127)), 0).r; }
-// a cell's picture at p, mirrored about the cell's own square and turned by its own transform, at the fragment's gradient
-vec3 reTexel(highp uint d, highp ivec2 c, vec2 p, vec2 dux, vec2 duy) {
+// a cell's picture at p, mirrored about the cell's own square and turned by its own transform, at the fragment's gradient,
+// from the set off layers on (0 the season's own, the snow's winter half)
+vec3 reTexel(highp uint d, highp ivec2 c, vec2 p, vec2 dux, vec2 duy, float off) {
   vec2 l = p - vec2(c);
   l = vec2(l.x < 0.0 ? -l.x : (l.x > 1.0 ? 2.0 - l.x : l.x), l.y < 0.0 ? -l.y : (l.y > 1.0 ? 2.0 - l.y : l.y));
   int t = int(d & 3u);
-  return ${decode}(textureGrad(uTileArr, vec3(ROT[t] * l + TRANS[t], float(d >> 2u)), ROT[t] * dux, ROT[t] * duy).rgb);
+  return ${decode}(textureGrad(uTileArr, vec3(ROT[t] * l + TRANS[t], float(d >> 2u) + off), ROT[t] * dux, ROT[t] * duy).rgb);
 }
 // A road drawn by its own line (world/road/roadLine.js). The tilemap's other words carry the ground under a
 // painted tile (plus one) and the paving's and dirt's distances, a byte each at the tile's four half-tile samples.
@@ -105,18 +107,18 @@ bool rlNear(highp uvec4 me) {
 }
 // the paving's and the dirt's shares at p: the distance moved by the wander, across the edge
 vec2 rlShares(vec2 p) { return 1.0 - smoothstep(vec2(${f(-ROAD_LINE.soft)}), vec2(${f(ROAD_LINE.soft)}), rlField(p) + rlWander(p) * vec2(1.0, ${f(ROAD_LINE.dirtWander)})); }
-vec3 rlBase(highp uint layer, vec2 p, vec2 dux, vec2 duy) { return ${decode}(textureGrad(uTileArr, vec3(fract(p), float(layer)), dux, duy).rgb); }
-vec3 roadLine(vec3 own, highp uvec4 me, vec2 p, vec2 gx, vec2 gy, int t) {
+vec3 rlBase(highp uint layer, vec2 p, vec2 dux, vec2 duy, float off) { return ${decode}(textureGrad(uTileArr, vec3(fract(p), float(layer) + off), dux, duy).rgb); }
+vec3 roadLine(vec3 own, highp uvec4 me, vec2 p, vec2 gx, vec2 gy, int t, float off) {
   vec2 dux = transpose(ROT[t]) * gx, duy = transpose(ROT[t]) * gy;   // the coordinate's own gradient, back from the turn
   vec2 sh = rlShares(p);
   vec3 col = own;
   if (me.g != 0u) {   // a painted tile: the ground it was laid on, its own turn
     highp uint g = me.g - 1u;
     int tg = int(g & 3u);
-    col = ${decode}(textureGrad(uTileArr, vec3(ROT[tg] * fract(p) + TRANS[tg], float(g >> 2u)), ROT[tg] * dux, ROT[tg] * duy).rgb);
+    col = ${decode}(textureGrad(uTileArr, vec3(ROT[tg] * fract(p) + TRANS[tg], float(g >> 2u) + off), ROT[tg] * dux, ROT[tg] * duy).rgb);
   }
-  if (sh.y > 0.0) col = mix(col, rlBase(${LINE_DIRT}u, p, dux, duy), sh.y);
-  if (sh.x > 0.0) col = mix(col, rlBase(${LINE_PAVING}u, p, dux, duy), sh.x);
+  if (sh.y > 0.0) col = mix(col, rlBase(${LINE_DIRT}u, p, dux, duy, off) * ${f(ROAD_LINE.packed)}, sh.y);   // packed earth
+  if (sh.x > 0.0) col = mix(col, rlBase(${LINE_PAVING}u, p, dux, duy, off), sh.x);
   return col;
 }
 highp uvec4 rlCell(vec2 p) { return texelFetch(uTilemap, clamp(ivec2(floor(p)), ivec2(0), ivec2(127)), 0); }
@@ -138,10 +140,18 @@ float roadAmt(highp uint data, vec2 p) {
   float lin = (ra ? wxa * wya : 0.0) + (rb ? wxb * wya : 0.0) + (rc ? wxa * wyc : 0.0) + (rd ? wxb * wyc : 0.0);
   return smoothstep(${f(0.5 - s)}, ${f(0.5 + s)}, lin + reWander(p));
 }
-vec3 roadEdge(vec3 own, highp uint data, vec2 p, vec2 gx, vec2 gy, int t) {
+// the share of the snow a road sheds at p: a track's bare dirt, trodden (the paving keeps its own winter picture)
+float roadTrod(highp uint data, vec2 p) {
+  if (uRoadEdge <= 0.0) return 0.0;
+  highp uvec4 me = rlCell(p);
+  if (!rlNear(me) || !(reTakes(data) || me.g != 0u)) return 0.0;
+  vec2 sh = rlShares(p);
+  return ${f(ROAD_LINE.trod)} * sh.y * (1.0 - sh.x);
+}
+vec3 roadEdgeIn(vec3 own, highp uint data, vec2 p, vec2 gx, vec2 gy, int t, float off) {
   if (uRoadEdge <= 0.0) return own;
   highp uvec4 me = rlCell(p);
-  if (rlNear(me)) return reTakes(data) || me.g != 0u ? roadLine(own, me, p, gx, gy, t) : own;   // its own line
+  if (rlNear(me)) return reTakes(data) || me.g != 0u ? roadLine(own, me, p, gx, gy, t, off) : own;   // its own line
   if (!reTakes(data)) return own;
   highp ivec2 c = clamp(ivec2(floor(p)), ivec2(0), ivec2(127));
   vec2 fr = p - vec2(c);
@@ -168,10 +178,11 @@ vec3 roadEdge(vec3 own, highp uint data, vec2 p, vec2 gx, vec2 gy, int t) {
   // the coordinate's own gradient, back from the fragment's turn (ROT is orthonormal)
   vec2 dux = transpose(ROT[t]) * gx, duy = transpose(ROT[t]) * gy;
   vec3 o = vec3(0.0);
-  if (gb > 0.0) o += gb * reTexel(db, cb, p, dux, duy);
-  if (gc > 0.0) o += gc * reTexel(dc, cc, p, dux, duy);
-  if (gd > 0.0) o += gd * reTexel(dd, cd, p, dux, duy);
+  if (gb > 0.0) o += gb * reTexel(db, cb, p, dux, duy, off);
+  if (gc > 0.0) o += gc * reTexel(dc, cc, p, dux, duy, off);
+  if (gd > 0.0) o += gd * reTexel(dd, cd, p, dux, duy, off);
   return mix(o / gs, own, mine);
 }
+vec3 roadEdge(vec3 own, highp uint data, vec2 p, vec2 gx, vec2 gy, int t) { return roadEdgeIn(own, data, p, gx, gy, t, 0.0); }
 `;
 }

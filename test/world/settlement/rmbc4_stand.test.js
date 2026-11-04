@@ -413,7 +413,7 @@ test('RMBC4 a stand that makes nothing gives its slot back: a grown town with no
   assert.equal(slotsFree(), free, 'its slot back on the free list');
 });
 
-test('RMBC4 the yards: each dry cut pad a hand over its paving, facing up, for the terrain to draw with its pixel\'s own ground; a deck and a legacy core none; a pad on its pixel\'s water stays paved whole; each street paved over its yard (mutants: the lift, the facing, the deck, the water, the street)', () => {
+test('RMBC4 the yards: each dry cut pad a hand over its paving, facing up, for the terrain to draw with its pixel\'s own ground; a deck and a legacy core none; a pad on its pixel\'s water stays paved whole; each street paved over its yard (mutants: the lift, the facing, the deck, the water, the street; a graded yard walled; a walled rim unwalled)', () => {
   const y = yardMesh(plan, L.datum), cut = plan.pads.filter((pad) => pad.base !== 'raised' && !pad.legacy);
   assert.ok(cut.length > 3 && y.indices instanceof Uint32Array);
   assert.equal(y.indices.length / 3, cut.reduce((m, pad) => m + pad.poly.length - 2, 0), 'every cut pad covered, none other');
@@ -427,7 +427,13 @@ test('RMBC4 the yards: each dry cut pad a hand over its paving, facing up, for t
   assert.equal(yardMesh(plan, L.datum, () => false).indices.length, 0);
   assert.ok(YARD_LIFT === 0 && STREET_LIFT >= 0.05 && STREET_LIFT <= 0.1, 'a yard at its pad\'s own height with no paving under it, its street clear of it by more than a depth step at range');
   const cells = new Map(L.cells.map((c) => [c.id, c])), paved = groundModel(plan, L.datum, cells), yardsOnly = groundModel(plan, L.datum, cells, 'IliacBay', (pad) => cut.includes(pad));
-  assert.equal(paved.indices.length - yardsOnly.indices.length, cut.reduce((m, pad) => m + pad.poly.length - 2, 0) * 3, 'a yard\'s pad draws no paving under it - its walls, its streets and its links stand');
+  // a yard's pad draws no paving under it, and a graded yard (within a metre of its land) no wall round it: its edge is the
+  // land's own, a wall there only its grey top; a rim that is a wall, its streets and its links stand
+  const graded = cut.filter((pad) => pad.rim !== 'wall');
+  assert.ok(graded.length > 0, 'graded yards');
+  assert.equal(paved.indices.length - yardsOnly.indices.length, (cut.reduce((m, pad) => m + pad.poly.length - 2, 0) + graded.reduce((m, pad) => m + pad.poly.length * 2, 0)) * 3, 'no paving under a yard, no wall round a graded one');
+  const walled = { ...plan, pads: plan.pads.map((pad) => (pad.id === graded[0].id ? { ...pad, rim: 'wall' } : pad)) };
+  assert.equal(groundModel(walled, L.datum, cells, 'IliacBay', (pad) => cut.some((c) => c.id === pad.id)).indices.length - yardsOnly.indices.length, graded[0].poly.length * 2 * 3, 'a yard whose rim is a wall: its wall round it');
   const decked = { ...plan, pads: plan.pads.map((pad) => (pad.id === cut[0].id ? { ...pad, base: 'raised' } : pad)) };
   assert.equal(yardMesh(decked, L.datum).indices.length / 3, y.indices.length / 3 - (cut[0].poly.length - 2), 'a deck\'s planks its own, no yard');
   // a pad on water: a quay keeps its paving (tile byte 0 is the water's)

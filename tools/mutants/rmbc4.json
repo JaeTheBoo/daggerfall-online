@@ -1651,5 +1651,32 @@
     "tests": [
       "test/world/settlement/rmbc4_stand.test.js"
     ]
+  },
+  {
+    "name": "RMBC4-a-graded-yard-walled",
+    "file": "src/world/settlement/settlementModels.js",
+    "old": "    if (raised || pad.rim === 'wall' || !bare(pad)) pad.poly.forEach(",
+    "new": "    if (true) pad.poly.forEach(",
+    "tests": [
+      "test/world/settlement/rmbc4_stand.test.js"
+    ]
+  },
+  {
+    "name": "RMBC4-a-walled-rim-unwalled",
+    "file": "src/world/settlement/settlementModels.js",
+    "old": "    if (raised || pad.rim === 'wall' || !bare(pad)) pad.poly.forEach(",
+    "new": "    if (raised || !bare(pad)) pad.poly.forEach(",
+    "tests": [
+      "test/world/settlement/rmbc4_stand.test.js"
+    ]
+  },
+  {
+    "name": "RMBC4-a-paved-top-unwalled",
+    "file": "src/world/settlement/settlementModels.js",
+    "old": "    if (raised || pad.rim === 'wall' || !bare(pad)) pad.poly.forEach(",
+    "new": "    if (raised || pad.rim === 'wall') pad.poly.forEach(",
+    "tests": [
+      "test/world/settlement/rmbc4_stand.test.js"
+    ]
   }
 ]
