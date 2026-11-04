@@ -1,5 +1,5 @@
 // The beast forge's creatures: each forged archive (a spec in tools/sprite-forge/beasts/specs: TEXTURE.255 the rat,
-// 259 the grizzly bear, 260 the sabretooth tiger, 261 the giant spider, 275 the giant scorpion)
+// 258 the giant bat, 259 the grizzly bear, 260 the sabretooth tiger, 261 the giant spider, 275 the giant scorpion)
 // rendered from the forge's own 3D beast, worn through the studio and snapped to the player's palette as the class
 // sprites are (forge_sprites.test.js holds the door).
 //
@@ -41,7 +41,7 @@ const enemyOf = (spec) => Number(Object.keys(VANILLA_ENEMY_BASICS)
 const keyOf = (rec, f) => `${rec.anim}:${rec.view}${rec.mirror ? 'm' : ''}:${f}`;
 
 test('B1: each spec is a creature\'s table - its animations five views a block - and names a beast the forge builds', () => {
-  assert.deepEqual(worn.map((s) => s.archive), [255, 259, 260, 261, 275], 'the five forged creatures are worn');
+  assert.deepEqual(worn.map((s) => s.archive), [255, 258, 259, 260, 261, 275], 'the forged creatures are worn');
   for (const spec of specs) {
     assert.ok(existsSync(join(BEASTS, `${spec.beast}.py`)), `${spec.archive}: no beast ${spec.beast}`);
     assert.ok(enemyOf(spec) >= 0, `${spec.archive}: no enemy wears it`);

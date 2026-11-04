@@ -36,19 +36,23 @@ def euler(deg):
 
 
 class Pose:
-    """Local rotations (degrees, XYZ about the joint's rest axes) per joint, and the root's place and turn."""
+    """Local rotations (degrees, XYZ about the joint's rest axes) per joint, the root's place and turn, and a size for
+    any joint whose part grows or shrinks through an animation (`scales`: the dragonling's breath of fire)."""
 
-    def __init__(self, skel, rot=None, root_loc=(0, 0, 0), yaw=0.0):
+    def __init__(self, skel, rot=None, root_loc=(0, 0, 0), yaw=0.0, scales=None):
         self.skel = skel
         self.rot = dict(rot or {})
         self.root_loc = Vector(root_loc)
         self.yaw = yaw
+        self.scales = dict(scales or {})
 
     def world(self):
         m = {}
         for j in self.skel.order:
             p = self.skel.joints[j][0]
             local = euler(self.rot.get(j, (0, 0, 0))).to_matrix().to_4x4()
+            if j in self.scales:
+                local = local @ Matrix.Scale(self.scales[j], 4)
             if p is None:
                 base = Matrix.Translation(self.root_loc) @ Matrix.Rotation(math.radians(self.yaw), 4, 'Z')
                 m[j] = base @ Matrix.Translation(self.skel.rest(j)) @ local
