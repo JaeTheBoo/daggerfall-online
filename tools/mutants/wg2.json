@@ -1283,5 +1283,77 @@
     "tests": [
       "test/world/gen2/wg2_editor.test.js"
     ]
+  },
+  {
+    "name": "WG2B-range-ridges",
+    "file": "src/world/gen2/geology.js",
+    "old": "    const crest = 0.65 * ridgedExact(seed + 3, u, v, 4) + 0.35 * ridgedExact(seed + 9, x / 7, y / 7, 3);",
+    "new": "    const crest = 0.35 * ridgedExact(seed + 9, x / 7, y / 7, 3);",
+    "tests": [
+      "test/world/gen2/wg2_bakes.test.js"
+    ]
+  },
+  {
+    "name": "WG2B-pool",
+    "file": "src/world/gen2/regionSampler.js",
+    "old": "if (d2 < POOL_PX * POOL_PX) return { p, u: Math.sqrt(d2) / POOL_PX };",
+    "new": "if (d2 < 0) return { p, u: Math.sqrt(d2) / POOL_PX };",
+    "tests": [
+      "test/world/gen2/wg2_bakes.test.js"
+    ]
+  },
+  {
+    "name": "WG2B-palm-water",
+    "file": "src/world/gen2/data/species.json",
+    "old": "\"water\": \"needs\", \"reach\": 120",
+    "new": "\"water\": \"any\", \"reach\": 120",
+    "tests": [
+      "test/world/gen2/wg2_bakes.test.js"
+    ]
+  },
+  {
+    "name": "WG2B-need-unchecked",
+    "file": "src/world/gen2/vegetation.js",
+    "old": "      if (speciesProblems(sp, site).length) continue;",
+    "new": "      if (speciesProblems(sp, site).filter((need) => need !== 'slope' && need !== 'soil').length) continue;",
+    "tests": [
+      "test/world/gen2/wg2_bakes.test.js"
+    ]
+  },
+  {
+    "name": "WG2B-spacing",
+    "file": "src/world/gen2/vegetation.js",
+    "old": "        if (crowded(x, y, sp.spacing)) continue;\n",
+    "new": "",
+    "tests": [
+      "test/world/gen2/wg2_bakes.test.js"
+    ]
+  },
+  {
+    "name": "WG2B-wet-hollows",
+    "file": "src/world/gen2/geology.js",
+    "old": "    if (prof.wet < 0.5 || !canon.theatre.data[k]) continue;",
+    "new": "    if (true || !canon.theatre.data[k]) continue;",
+    "tests": [
+      "test/world/gen2/wg2_bakes.test.js"
+    ]
+  },
+  {
+    "name": "WG2B-wetland-test",
+    "file": "src/world/gen2/hydrology.js",
+    "old": "    if (soggy && p > 500) water.data[k] |= WATER_KIND.wetland;",
+    "new": "    if (false && p > 500) water.data[k] |= WATER_KIND.wetland;",
+    "tests": [
+      "test/world/gen2/wg2_bakes.test.js"
+    ]
+  },
+  {
+    "name": "WG2B-swamp",
+    "file": "src/world/gen2/biome.js",
+    "old": "    else if (wf & WATER_KIND.wetland) b = t > 16 ? 'swamp' : 'marsh';",
+    "new": "    else if (false && (wf & WATER_KIND.wetland)) b = t > 16 ? 'swamp' : 'marsh';",
+    "tests": [
+      "test/world/gen2/wg2_bakes.test.js"
+    ]
   }
 ]

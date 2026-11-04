@@ -10,7 +10,7 @@ import { regionSampler } from '../../../src/world/gen2/regionSampler.js';
 import { plantsIn, plantProblems } from '../../../src/world/gen2/vegetation.js';
 import { TEST_REGIONS, testRegion } from '../../../src/world/gen2/testRegions.js';
 import { WATER_KIND } from '../../../src/world/gen2/hydrology.js';
-import { BIOME_TABLE } from '../../../src/world/gen2/tables.js';
+import { BIOME_TABLE, SPECIES } from '../../../src/world/gen2/tables.js';
 import { slopeOf } from '../../../src/world/gen2/gridOps.js';
 
 const file = (id) => `${BAKE_DIR}/${id}.wg2.gz`;
@@ -58,6 +58,8 @@ test('WG2 OASIS: Tava Wells is a pool in the desert - water at its heart, the oa
   assert.ok(share(H.fields.biome, ['oasis']) > 0);
   const near = plantsIn(hs, { x: sp.x - 0.5, y: sp.y - 0.5, w: 1, h: 1 });
   assert.ok(near.some((p) => p.species === 'datePalm'), 'palms by the water');
+  const palm = SPECIES.find((sp) => sp.key === 'datePalm');
+  for (const p of near.filter((one) => one.species === 'datePalm')) assert.ok(hs.waterNear(p.x, p.y, palm.reach) <= palm.reach, `a palm at ${p.x},${p.y} past its water's reach`);
   const dunes = BIOME_TABLE.findIndex((b) => b.key === 'dunes');
   let at = null;
   for (let k = 0; k < H.fields.biome.data.length && !at; k++) if (H.fields.biome.data[k] === dunes && H.fields.biome.get((k % H.fields.biome.w) + 2, ((k / H.fields.biome.w) | 0) + 2) === dunes) at = [H.header.rect.x + ((k % H.fields.biome.w) + 1.5) / 2, H.header.rect.y + (((k / H.fields.biome.w) | 0) + 1.5) / 2];
@@ -66,14 +68,20 @@ test('WG2 OASIS: Tava Wells is a pool in the desert - water at its heart, the oa
   assert.notDeepEqual(new Set(near.map((p) => p.species)), new Set(sand.map((p) => p.species)), 'the oasis and the dunes grow different things');
 });
 
-test('WG2 PLANTS: every plant placed meets every need its species declares - warmth, water, soil, slope, height and sun - and the same box grows the same plants twice (mutants: a need unchecked, the spacing)', () => {
+test('WG2 PLANTS: every plant placed meets every need its species declares - warmth, water, soil, slope, height and sun - trees keep their spacing, and the same box grows the same plants twice (mutants: a need unchecked, the spacing)', () => {
+  const spacing = new Map(SPECIES.filter((sp) => sp.kind === 'tree' || sp.kind === 'fungus').map((sp) => [sp.key, sp.spacing]));
+  let trees = 0;
   for (const [s, boxes] of [[hs, [{ x: 1150, y: 420, w: 1, h: 1 }, { x: 1040, y: 445, w: 1, h: 1 }]], [ms, [{ x: 3260, y: 1300, w: 1, h: 1 }]]]) {
     for (const r of boxes) {
       const a = plantsIn(s, r), b = plantsIn(s, r);
       assert.deepEqual(a, b);
       for (const p of a) assert.deepEqual(plantProblems(s, p), [], `${p.species} at ${p.x},${p.y}`);
+      const standing = a.filter((p) => spacing.has(p.species));
+      trees += standing.length;
+      standing.forEach((p, i) => { for (const q of standing.slice(0, i)) assert.ok(Math.sqrt((p.x - q.x) * (p.x - q.x) + (p.y - q.y) * (p.y - q.y)) * 819.2 >= Math.max(spacing.get(p.species), spacing.get(q.species)) * 0.8 - 1e-9, `${p.species} and ${q.species} crowd at ${p.x},${p.y}`); });
     }
   }
+  assert.ok(trees > 20, `${trees} trees`);
 });
 
 test('WG2 BLACK MARSH: a wetland - most of its ground waterlogged, scores of pools and lakes, the land all but flat, swamp over a third of it (mutants: the wet hollows, the wetland test, the swamp)', () => {
