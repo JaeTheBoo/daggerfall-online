@@ -6,8 +6,8 @@ and frame of a Daggerfall creature archive, at each record's own size, and the g
 studio in place of Daggerfall's. TEXTURE.255 (the rat), TEXTURE.258 (the giant bat), TEXTURE.259 (the grizzly
 bear), TEXTURE.260 (the sabretooth tiger), TEXTURE.261 (the giant spider), TEXTURE.266 (the slaughterfish),
 TEXTURE.275 (the giant scorpion), TEXTURE.289 and 295 (the dragonling), TEXTURE.256 (the imp), TEXTURE.296 (the
-dreugh), TEXTURE.268 (the harpy), TEXTURE.297 (the lamia), TEXTURE.263 (the centaur) and TEXTURE.277
-(the gargoyle) are forged.
+dreugh), TEXTURE.268 (the harpy), TEXTURE.297 (the lamia), TEXTURE.263 (the centaur), TEXTURE.277
+(the gargoyle) and TEXTURE.257 (the spriggan) are forged.
 
 ## How it works
 
@@ -79,6 +79,9 @@ dreugh), TEXTURE.268 (the harpy), TEXTURE.297 (the lamia), TEXTURE.263 (the cent
   curled ivory horns and glowing eyes. Its red wings are sculpted half spread and keep their sweep in the world
   however it hunches (the wing kit's joints prefixed `wing_`, since its arms hold `shoulder_L` and the rest). As it
   walks it carries its flail's handle ahead with the chain and skull hung from its end.
+- **The spriggan.** `spriggan.py` stands stooped on the two-legged plan, pale wood two metres high, its elbows held
+  wide, with claws of twigs, a skirt of splinters, bark on its shoulders and sprigs of leaves at its crown, one
+  forearm and its knees.
 - **The tiger.** `tiger.py` stands on the four-legged plan with its cheeks' ruffs, brow and muzzle fused into its
   head, two ivory sabers and a coat banded across with black. The face takes its own thinner bands, running across it:
   bands along the body would ring the face seen head on. Its pounce lifts it clear of the ground in the middle frames.
@@ -224,14 +227,17 @@ name. The forge's frames go in by that door; the records, frame tables, sizes an
   matches: mean (80, 59, 40) against (78, 59, 43).
 - The gargoyle's 60 frames overlap Daggerfall's 0.664 a frame, its records between 0.54 and 0.78. Its colour
   matches: mean (92, 69, 60) against (90, 70, 61).
+- The spriggan's 55 frames overlap Daggerfall's 0.641 a frame, its records between 0.53 and 0.70. Its colour
+  matches: mean (95, 78, 48) against (99, 81, 53).
 - The fitter's raster and Cycles' render agree pixel for pixel at both of the rat's sizes.
 - A fit of the rat's whole size and camera elevation after its poses moved them less than one percent: its sculpt's
   measured proportions hold.
 
 ## Open
 
-- The spriggan (257), the werewolf (264) and the wereboar (269) are built and seeded but not
-  yet worn.
+- The werewolf (264) and the wereboar (269) are built and seeded but not yet worn.
+- Daggerfall's spriggan has a narrow face under a crown of points and larger leaves; the forge's head is a plain
+  round.
 - Daggerfall's gargoyle swings a thick flail with a large skull; the forge's handle and chain are thin.
 - Daggerfall's centaur carries its spear at its waist; the forge's rides at its fist, higher.
 - Daggerfall's dreugh has a muscled torso lit in pink and gold; the forge's is a plain mottled tube.

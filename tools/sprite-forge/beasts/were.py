@@ -28,7 +28,8 @@ ARM = [(0.0, 0.11, 0.11, 0.11), (0.3, 0.085, 0.085, 0.085), (0.5, 0.065, 0.065, 
 
 
 def coat(dark, light, mane_dark, mane_light):
-    """A were-creature's materials: its fur, its lighter mane, claws, red eyes and teeth."""
+    """A were-creature's materials: its fur (barely mottled: its muscles shade it), its lighter streaked mane, claws,
+    red eyes and teeth."""
     mats = {
         'fur': materials.speckle('fur', dark, light, scale=34.0, at=0.42, rough=0.8, metal=0.0),
         'mane': materials.speckle('mane', mane_dark, mane_light, scale=50.0, at=0.4, rough=0.8, metal=0.0),

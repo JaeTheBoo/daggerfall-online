@@ -39,8 +39,8 @@ def rest(j):
 
 def palette():
     mats = {
-        'wood': materials.speckle('wood', (0.22, 0.14, 0.07), (0.45, 0.32, 0.17), scale=16.0, at=0.42, rough=0.65,
-                                  metal=0.0),
+        'wood': materials.speckle('wood', (0.32, 0.22, 0.11), (0.4, 0.28, 0.14), scale=30.0, at=0.42, rough=0.65,
+                                  metal=0.0),   # pale wood barely grained: its ridges shade it
         'leaf': materials.speckle('leaf', (0.02, 0.08, 0.02), (0.08, 0.22, 0.05), scale=60.0, at=0.45, rough=0.5,
                                   metal=0.0),
         'hollow': materials.plain('hollow', (0.04, 0.025, 0.012), rough=0.8, spec=0.2),
