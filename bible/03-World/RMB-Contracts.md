@@ -211,15 +211,17 @@ reads the roads as painted (`led`), so a way laid on into the town is never one 
 
 `traceRoad` follows each road's own tiles out from the core's edge, a step at a time, to where it ends, leaves the
 pixel or runs 300 m (`RIBBON.length`). Its line is smoothed, and each point's half width is its run of tiles read
-square to that line: a lane's 3.2 m at least and a tile's 6.4 m at most (`RIBBON.halfMost`), so a run read along the
-town's edge or across a fork is never taken for the road. Houses then stand along both its sides in slots, each slot's
-frontage its own draw, so a slot a barrier drops renames none after it.
+square to that line: a lane's 3.2 m at least and a tile and a half, 9.6 m, at most (`RIBBON.halfMost`; most of the Bay's
+roads are two tiles wide), so a run read along the town's edge or across a fork is never taken for the road. Houses
+then stand along both its sides in slots, each slot's frontage its own draw, so a slot a barrier drops renames none
+after it. A plot is laid by the road's half at its gate, so its gate meets the road and a wider stretch at one end lies
+in its front yard.
 
 Each plot fronts its road, its front a 1.5 m verge past the road's half width (its run's half and 0.4 m), with its own
 gate on the road, and the road is its street: a grown town lays no street of its own to end in a field. A plot is kept
 where it stands within the pixel, overlaps no pad, and its ground is open: no town ground, water or camp under its rim
-(read every 1.5 m) or inside it (every 3 m), and no road under its corners, its middle or its face past its first 3 m
-(read every 1.5 m), where its own road's tile steps reach.
+(read every 1.5 m) or inside it (every 3 m), and no road under its back corners, its middle or its face past its
+first 3 m (read every 1.5 m). That front yard, its front corners in it, is where its own road's tile steps reach.
 
 Its pad meets its road (`roadTop`). It stands no lower than the road's edge along its front, nor than any road within a
 terrain cell of its rim, so no road rises over its yard. It stands within a step (`STEP_MAX`) of the road straight out

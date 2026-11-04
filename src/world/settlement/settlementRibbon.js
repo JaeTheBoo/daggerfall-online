@@ -17,7 +17,7 @@ import { hull } from './settlementTree.js';
  *  first plot before it ends, its plots a side for each band, how far out it is traced, the front yard its own road's
  *  tile steps reach into (2.4 m at most on the Bay's towns), past which a road under a plot bars it, how far a
  *  house's front wall stands past its road's last tile there, and the widest half a road is read at. */
-export const RIBBON = Object.freeze({ step: 3, scan: 16, verge: 1.5, padGap: 0.8, set: Object.freeze([1.6, 3.4]), look: 30, clear: 120, misses: 2, perBand: 2, length: 300, frontYard: 3, wallClear: 0.25, halfMost: 6.4 });
+export const RIBBON = Object.freeze({ step: 3, scan: 16, verge: 1.5, padGap: 0.8, set: Object.freeze([1.6, 3.4]), look: 30, clear: 120, misses: 2, perBand: 2, length: 300, frontYard: 3, wallClear: 0.25, halfMost: 9.6 });
 
 /** The pixel's ground, metres a side: no plot within a step of its edge. */
 const PIXEL_M = 819.2;
@@ -39,8 +39,8 @@ function nearestRun(roadAt, /** @type {number[]} */ at, /** @type {number[]} */ 
   if (from !== null) runs.push([from, RIBBON.scan]);
   return runs.sort((x, y) => Math.abs((x[0] + x[1]) / 2) - Math.abs((y[0] + y[1]) / 2))[0] ?? null;
 }
-/** A run's half width, metres: half its tiles and a margin, a lane's at least and a tile's at most, so a run read along a
- *  town's edge or across a fork is never taken for the road's width. */
+/** A run's half width, metres: half its tiles and a margin, a lane's at least and a tile and a half at most, so a run
+ *  read along a town's edge or across a fork is never taken for the road's width. */
 const runHalf = (/** @type {number[]} */ run) => Math.min(RIBBON.halfMost, Math.max(3.2, (run[1] - run[0]) / 2 + 0.4));
 
 /**
@@ -95,11 +95,12 @@ function along(line, distance) {
   }
   return null;
 }
-/** The chord of a traced line between two distances along it: its middle, its way and the wider half width at its ends,
- *  so a plot's front runs straight along the road its whole frontage. */
+/** The chord of a traced line between two distances along it: its middle, its way and the road's half width at its
+ *  middle, where the plot's gate stands, so a plot's front runs straight along the road its whole frontage and its gate
+ *  meets the road; a wider stretch at one end lies in its front yard. */
 function chord(line, from, to) {
-  const a = along(line, from), b = along(line, to);
-  return a && b ? { at: [(a.at[0] + b.at[0]) / 2, (a.at[1] + b.at[1]) / 2], way: unit([b.at[0] - a.at[0], b.at[1] - a.at[1]]), half: Math.max(a.half, b.half) } : null;
+  const a = along(line, from), b = along(line, to), middle = along(line, (from + to) / 2);
+  return a && b && middle ? { at: [(a.at[0] + b.at[0]) / 2, (a.at[1] + b.at[1]) / 2], way: unit([b.at[0] - a.at[0], b.at[1] - a.at[1]]), half: middle.half } : null;
 }
 const lengthOf = (/** @type {{ points: number[][] }} */ line) => line.points.reduce((sum, point, i) => (i ? sum + dhypot(point[0] - line.points[i - 1][0], point[1] - line.points[i - 1][1]) : 0), 0);
 
@@ -165,11 +166,12 @@ export function layoutRibbon(input, env, { core, A: archetype, st: style, pick, 
     for (let k = 0; k <= steps; k++) if (env.blockedAt(from[0] + ((to[0] - from[0]) * k) / steps, from[1] + ((to[1] - from[1]) * k) / steps)) return true;
     return false;
   });
-  // a road under a plot's corners or middle, or anywhere on its face past its front yard, a step and a half apart: the
-  // corners and middle alone miss a second road crossing between them
+  // a road under a plot's back corners or middle, or anywhere on its face past its front yard, a step and a half apart:
+  // the corners and middle alone miss a second road crossing between them. Its front corners stand in its front yard,
+  // where its own road's tile steps reach and its house stands back past them
   const roadIn = (/** @type {Pt[]} */ poly) => {
     if (!env.roadAt) return false;
-    if ([...poly, ringCentroid(poly)].some((point) => env.roadAt?.(point[0], point[1]))) return true;
+    if ([poly[2], poly[3], ringCentroid(poly)].some((point) => env.roadAt?.(point[0], point[1]))) return true;
     const [front, frontEnd, backEnd, back] = poly, deep = dhypot(back[0] - front[0], back[1] - front[1]), along = Math.max(1, Math.ceil(dhypot(frontEnd[0] - front[0], frontEnd[1] - front[1]) / 1.5)), across = Math.max(1, Math.ceil(deep / 1.5));
     for (let step = 0; step <= along; step++) for (let row = 0; row <= across; row++) {
       if ((row / across) * deep < RIBBON.frontYard) continue;

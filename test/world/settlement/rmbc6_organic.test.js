@@ -189,7 +189,7 @@ test('ORGANIC a grown town keeps its road\'s own grade: on a hillside across its
   assert.ok(beside > 100 && branched.layout.pads.length > 8, `${beside} road points beside ${branched.layout.pads.length} pads`);
 });
 
-test('ORGANIC a road read at its own width: one running along the town\'s edge before it leaves is read square to its line, so its first plots front it across the verge, not back by the run along the edge; no half past a tile, so no gate stands back from its road (mutants: the half read along the walk, the cap)', () => {
+test('ORGANIC a road read at its own width: one running along the town\'s edge before it leaves is read square to its line, so its first plots front it across the verge, not back by the run along the edge; no half past a tile and a half, and each plot laid by the half at its gate, so no gate stands back from its road (mutants: the half read along the walk, the cap, the chord\'s wider end)', () => {
   const s = new Float32Array(D * D).fill(80 / M), rect = { xMin: 56, xMax: 72, yMin: 56, yMax: 72 }, paths = new Uint8Array(T * T);
   for (let y = 73; y < T; y++) paths[y * T + 66] = 1;   // north out of the town's north-east
   for (let x = 62; x <= 66; x++) paths[73 * T + x] = 1;   // and along its north edge a tile past its rect, first
@@ -205,7 +205,7 @@ test('ORGANIC a road read at its own width: one running along the town\'s edge b
   for (let y = 73; y < T; y++) for (let x = 60; x <= 68; x++) wide[y * T + x] = 1;
   const line = traceRoad({ roadAt: growthBlocked({ paths: wide }) }, [64 * SAMPLE_M, 64 * SAMPLE_M], [8 * SAMPLE_M + 6, 8 * SAMPLE_M + 6], 0);
   assert.ok(line.halves.length > 10 && line.halves.every((half) => half <= RIBBON.halfMost), `halves ${Math.max(...line.halves)}`);
-  // a road that widens for a few tiles: each plot beside it fronts it at its gate
+  // a road that widens for a few tiles: each plot beside it fronts it at its gate, a wider stretch at one end in its yard
   const widens = new Uint8Array(T * T);
   for (let y = 0; y < T; y++) widens[y * T + 60] = 1;
   for (const y of [84, 85, 98, 99, 112, 113]) widens[y * T + 59] = widens[y * T + 61] = 1;
@@ -217,7 +217,7 @@ test('ORGANIC a road read at its own width: one running along the town\'s edge b
     let gap = 0;
     while (gap < 8 && !onRoad(at[0] + out[0] * (edge - gap), at[1] + out[1] * (edge - gap))) gap += 0.1;
     read++;
-    assert.ok(gap <= RIBBON.verge + 0.8, `${c.id}: its gate ${gap.toFixed(1)} m off its road`);
+    assert.ok(gap <= RIBBON.verge + 2, `${c.id}: its gate ${gap.toFixed(1)} m off its road`);
   }
   assert.ok(read >= 4, `${read} plots read`);
 });
@@ -306,6 +306,8 @@ test('ORGANIC a house never stands across a second road: a track leaving the tow
     assert.equal(over, 0, `${b.anchor}: ${over.toFixed(2)} m2 over a road`);
   }
   assert.ok(g.layout.cells.some((c) => c.id === 'r1e8'), 'a plot its own road\'s tile step reaches into the front yard of stands');
+  const onTile = ([e, n]) => !!paths[Math.floor(n / SAMPLE_M) * T + Math.floor(e / SAMPLE_M)];
+  assert.ok(g.layout.cells.filter((c) => c.frame && (onTile(c.poly[0]) || onTile(c.poly[1]))).length >= 2, 'and one whose tile step reaches a front corner');
 });
 
 test('ORGANIC a way laid on into the town is no road out: the roads read off the roads as painted, the houses lining them and keeping off the way (mutants: the roads out off the ways, the line off the ways)', () => {

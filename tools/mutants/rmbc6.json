@@ -1058,5 +1058,23 @@
     "tests": [
       "test/world/settlement/rmbc6_organic.test.js"
     ]
+  },
+  {
+    "name": "RIBBON-chord-wider-end",
+    "file": "src/world/settlement/settlementRibbon.js",
+    "old": "way: unit([b.at[0] - a.at[0], b.at[1] - a.at[1]]), half: middle.half } : null;",
+    "new": "way: unit([b.at[0] - a.at[0], b.at[1] - a.at[1]]), half: Math.max(a.half, b.half) } : null;",
+    "tests": [
+      "test/world/settlement/rmbc6_organic.test.js"
+    ]
+  },
+  {
+    "name": "RIBBON-front-corners-read",
+    "file": "src/world/settlement/settlementRibbon.js",
+    "old": "    if ([poly[2], poly[3], ringCentroid(poly)].some((point) => env.roadAt?.(point[0], point[1]))) return true;",
+    "new": "    if ([...poly, ringCentroid(poly)].some((point) => env.roadAt?.(point[0], point[1]))) return true;",
+    "tests": [
+      "test/world/settlement/rmbc6_organic.test.js"
+    ]
   }
 ]
