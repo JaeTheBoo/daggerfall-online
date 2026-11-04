@@ -38,6 +38,7 @@ import { hash32 } from '../../../src/world/spawnedDungeons.js';
 import { mulberry32 } from '../../../src/combat/blood/bloodArt.js';
 import { sea } from '../../navalSea.mjs';
 import { createWorldLanes, bayLaneWater } from '../../../src/scenes/naval/worldLanes.js';
+import { createLaneShips } from '../../../src/scenes/naval/laneShips.js';
 import { inBay } from '../../../src/world/tamriel/tamrielFrame.js';
 import { createWorldPorts } from '../../../src/world/worldWide/worldPorts.js';
 import { createWorldPlaces } from '../../../src/world/worldWide/worldPlaces.js';
@@ -401,10 +402,11 @@ function provokeMe(e) { e.ship.provoked.set('local', 1e9); }
 
 function liftFeed() {
   // PIN MOVED (AUDIT TESA II P7): a lane's reach is the lanes' book's (scenes/naval/worldLanes.js near - past the Bay its own)
-  const i = WORLD.indexOf('  const LANE_LIST_MS = 2000;');
-  const j = WORLD.indexOf('    naval.liners(list);\n  }\n', i);
+  const i = WORLD.indexOf('  const laneOpen = bayLaneWater(');
+  const end = '  function laneShips() { laneFeed.step(); }\n';
+  const j = WORLD.indexOf(end, i);
   assert.ok(i > 0 && j > i, 'the feed lifted');
-  return WORLD.slice(i, j + '    naval.liners(list);\n  }\n'.length);
+  return WORLD.slice(i, j + end.length);
 }
 const FEED_PORTS = [{ id: 199200, x: 200, y: 199, name: 'Glenpoint' }, { id: 199225, x: 225, y: 199, name: 'Wayrest' }, { id: 199900, x: 900, y: 199, name: 'Far Harbour' },
   { id: 99601, x: 601, y: 99, name: 'Lakeside' }, { id: 99608, x: 608, y: 99, name: 'Mere' }];   // two towns on the lake: water, but no sea's
@@ -428,11 +430,11 @@ function feedOn({ at = { x: 200, y: 200 }, clock = 1.7e12 } = {}) {
     // that read the water
     createWorldLanes: (o) => { const wl = createWorldLanes(o); return { ...wl, way: (l) => { const was = calls.water, w = wl.way(l); if (calls.water > was) calls.ways++; return w; } }; },
     worldPorts: createWorldPorts({ places: createWorldPlaces(), openSea: () => false }), tamrielLand: false,
-    packetsAt, LANE_PATH_PX, LANE_MAX_PX,
-    performance: { now: () => env.t }, t: 10000,
+    LANE_PATH_PX, LANE_MAX_PX,
+    createLaneShips: (deps) => createLaneShips({ ...deps, now: () => env.t }), t: 10000,
     naval: { enabled: true, liners: (list) => calls.liners.push({ list }) },
     playerTravelPixel: () => ({ ...at }), player: { feetAt: () => [NATIVE_PIXEL / 2 / S, 0, NATIVE_PIXEL / 2 / S] }, raidNowMs: () => clock,
-    state: { localFromWorld: (x, z) => [(x - origin.x) / S, (z - origin.z) / S] },
+    state: { localFromWorld: (x, z) => [(x - origin.x) / S, (z - origin.z) / S], mapOrigin: { x: at.x, y: at.y }, compensation: [0, 0, 0] },
   };
   const names = Object.keys(env).filter((k) => k !== 't');
   // eslint-disable-next-line no-new-func
