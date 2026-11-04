@@ -19,7 +19,7 @@ TAIL = 6
 WING = Wing(shoulder=(0.08, -0.06, Z + 0.08), elbow=(0.42, 0.02, Z + 0.12), wrist=(0.76, -0.04, Z + 0.1),
             tips=[(1.26, -0.06, Z + 0.12), (1.16, 0.26, Z + 0.06), (0.86, 0.44, Z + 0.02)],
             hip=(0.08, 0.22, Z - 0.04), foot=(0.13, 0.28, Z - 0.3), body='chest', leg='thigh', camber=0.07,
-            bone_r=(0.03, 0.022, 0.018, 0.014, 0.004))
+            bone_r=(0.03, 0.022, 0.018, 0.014, 0.004), step=0.012)
 JOINTS = {
     'root': (None, (0.0, 0.0, 0.0)),
     'pelvis': ('root', (0.0, 0.2, Z)),
@@ -86,7 +86,7 @@ def build(M):
 
     def put(ob, joint, rides=None):
         hang(parts, SKELETON, ob, joint, rides)
-    me = tube('body', BODY_PATH, BODY, n=24)
+    me = tube('body', BODY_PATH, BODY, n=24, step=0.012)
     bones = [rest(j)[:] for j in SPINE]
     body = Skin(SKELETON, 'body', me, M['hide'], SPINE[:3],
                 weights_over(SPINE[:3], SPINE[:3], chain_weights(np.array([v.co[:] for v in me.vertices]), bones, 0.06)))
@@ -94,14 +94,14 @@ def build(M):
     skins.append(body)
     tpts = [(0, 0.26, Z - 0.01)] + [rest(f'tail_{k}')[:] for k in range(TAIL)] + [(0, 0.3 + 0.14 * TAIL, Z - 0.03 - 0.06 * TAIL)]
     tme = tube('tail', tpts, [(t, 0.05 - 0.042 * t, 0.05 - 0.042 * t, 0.05 - 0.042 * t) for t in np.linspace(0, 1, 6)],
-               n=12)
+               n=12, step=0.012)
     tail = Skin(SKELETON, 'tail', tme, M['hide'], ['pelvis'] + [f'tail_{k}' for k in range(TAIL)],
                 chain_weights(np.array([v.co[:] for v in tme.vertices]), [rest('pelvis')[:]] + tpts[1:], 0.05))
     tail.pieces = [Piece('tail', None, None, tpts)]
     skins.append(tail)
     head = [blob((0, -0.44, Z + 0.28), (0.07, 0.09, 0.065)), blob((0, -0.55, Z + 0.25), (0.045, 0.07, 0.04))]
-    put(rigid('head', blob_mesh('head', head, res=0.005), M['hide']), 'head')
-    put(rigid('jaw', blob_mesh('jaw', [blob((0, -0.54, Z + 0.2), (0.035, 0.07, 0.02))], res=0.005), M['hide']), 'jaw')
+    put(rigid('head', blob_mesh('head', head, res=0.01), M['hide']), 'head')
+    put(rigid('jaw', blob_mesh('jaw', [blob((0, -0.54, Z + 0.2), (0.035, 0.07, 0.02))], res=0.008), M['hide']), 'jaw')
     for x in (1, -1):
         put(rigid(f'horn_{x}', tube(f'horn_{x}', [(0.04 * x, -0.4, Z + 0.33), (0.08 * x, -0.33, Z + 0.43),
                                                    (0.12 * x, -0.3, Z + 0.47)],
@@ -128,7 +128,7 @@ def build(M):
     # the breath: a ball of flame and its licks at the jaws, sized by the pose (0 when it breathes none)
     fire = [blob((0, -0.86, Z + 0.22), (0.14, 0.18, 0.12)), blob((0.06, -0.98, Z + 0.25), (0.08, 0.1, 0.07)),
             blob((-0.05, -1.0, Z + 0.18), (0.07, 0.09, 0.06)), blob((0, -0.74, Z + 0.22), (0.06, 0.08, 0.05))]
-    put(rigid('fire', blob_mesh('fire', fire, res=0.008), M['fire']), 'flame')
+    put(rigid('fire', blob_mesh('fire', fire, res=0.018), M['fire']), 'flame')
     return skins, parts
 
 

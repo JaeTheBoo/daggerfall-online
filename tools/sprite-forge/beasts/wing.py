@@ -15,13 +15,15 @@ class Wing:
     """The left wing's rest points (the right mirrors them): `shoulder`, `elbow`, `wrist`, the fingers' `tips` and the
     membrane's root on the body (`hip`) and on the leg (`foot`). `body` and `leg` name the joints the root rides;
     `camber` is how far the membrane sags between its bones at most (metres). `bone_r` are the radii at the shoulder,
-    the elbow, the wrist, a finger's root and its tip."""
+    the elbow, the wrist, a finger's root and its tip; `step` the bones' ring spacing, about half a pixel at the
+    nearest size the creature is drawn."""
 
     def __init__(self, shoulder, elbow, wrist, tips, hip, foot, body='body', leg='leg', camber=0.09, scallop=0.16,
-                 bone_r=(0.035, 0.025, 0.02, 0.016, 0.005)):
+                 bone_r=(0.035, 0.025, 0.02, 0.016, 0.005), step=0.006):
         self.shoulder, self.elbow, self.wrist = shoulder, elbow, wrist
         self.tips, self.hip, self.foot = list(tips), hip, foot
         self.body, self.leg, self.camber, self.scallop, self.bone_r = body, leg, camber, scallop, bone_r
+        self.step = step
 
     @staticmethod
     def mirror(p, s):
@@ -42,12 +44,14 @@ class Wing:
         m = lambda p: self.mirror(p, s)   # noqa: E731
         hr, fr, kr, tr, tip = self.bone_r
         put(rigid(f'humerus_{s}', tube(f'humerus_{s}', [m(self.shoulder), m(self.elbow)],
-                                       [(0.0, hr, hr, hr), (1.0, fr, fr, fr)], n=10), mat), f'shoulder_{s}')
+                                       [(0.0, hr, hr, hr), (1.0, fr, fr, fr)], n=10, step=self.step), mat),
+            f'shoulder_{s}')
         put(rigid(f'forearm_{s}', tube(f'forearm_{s}', [m(self.elbow), m(self.wrist)],
-                                       [(0.0, fr, fr, fr), (1.0, kr, kr, kr)], n=10), mat), f'elbow_{s}')
+                                       [(0.0, fr, fr, fr), (1.0, kr, kr, kr)], n=10, step=self.step), mat),
+            f'elbow_{s}')
         for k, t in enumerate(self.tips):
             put(rigid(f'finger{k}_{s}', tube(f'finger{k}_{s}', [m(self.wrist), m(t)],
-                                             [(0.0, tr, tr, tr), (1.0, tip, tip, tip)], n=8), mat),
+                                             [(0.0, tr, tr, tr), (1.0, tip, tip, tip)], n=8, step=self.step), mat),
                 f'finger{k}_{s}')
 
     def membrane(self, skel, s, mat, n=6):

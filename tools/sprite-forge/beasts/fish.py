@@ -81,7 +81,7 @@ def _owner(y):
 
 def build(M):
     """The fish's meshes: (skins, rigid parts as (object, joint))."""
-    me = tube('body', BODY_PATH, BODY, n=40)
+    me = tube('body', BODY_PATH, BODY, n=40, step=0.015)   # a ring every 1.2 pixels at the nearest view
     body = Skin(SKELETON, 'body', me, M['scale'], BODY_JOINTS, _body_weights(np.array([v.co[:] for v in me.vertices])))
     body.pieces = [Piece('body', None, None, BODY_PATH, rows=[r[0] for r in BODY])]
     parts = []

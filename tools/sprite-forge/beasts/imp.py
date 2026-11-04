@@ -24,7 +24,7 @@ FINGERS = 4
 WING = Wing(shoulder=(0.05, 0.05, WZ), elbow=(0.3, 0.1, WZ + 0.03), wrist=(0.56, 0.02, WZ + 0.05),
             tips=[(1.16, -0.02, WZ + 0.04), (1.07, 0.26, WZ + 0.02), (0.83, 0.45, WZ), (0.53, 0.5, WZ - 0.01)],
             hip=(0.04, 0.1, WZ - 0.08), foot=(0.12, 0.28, WZ - 0.06), body='chest', leg='blade', camber=0.06,
-            scallop=0.14, bone_r=(0.018, 0.014, 0.011, 0.009, 0.003))
+            scallop=0.14, bone_r=(0.018, 0.014, 0.011, 0.009, 0.003), step=0.012)
 # the limbs at rest (the left; the right mirrors them): joint by joint to the hand's and the foot's ends
 ARM = [(0.085, 0.0, Z + 0.125), (0.12, -0.01, Z + 0.02), (0.115, -0.05, Z - 0.07), (0.11, -0.07, Z - 0.1)]
 ARM_R = [(0.0, 0.022), (0.3, 0.016), (0.62, 0.011), (0.82, 0.013), (1.0, 0.004)]
@@ -128,7 +128,7 @@ def build(M):
     skins.append(torso)
     head = [blob((0, -0.015, HZ), (0.05, 0.052, 0.055)), blob((0, -0.05, HZ - 0.03), (0.035, 0.03, 0.03)),
             blob((0, -0.045, HZ + 0.013), (0.045, 0.02, 0.018)), blob((0, -0.005, HZ - 0.05), (0.03, 0.03, 0.03))]
-    put(rigid('head', blob_mesh('head', head, res=0.004), M['skin']), 'head')
+    put(rigid('head', blob_mesh('head', head, res=0.007), M['skin']), 'head')
     for x in (1, -1):
         put(rigid(f'ear_{x}', blob_mesh(f'ear_{x}', [blob((0.062 * x, -0.005, HZ + 0.007), (0.008, 0.014, 0.036),
                                                            along=(1.0 * x, 0.2, 0.45))], res=0.003), M['skin']),
@@ -147,7 +147,7 @@ def build(M):
         skins.append(_limb(f'leg_{s}', [m(p) for p in LEG], LEG_R, [f'thigh_{s}', f'shin_{s}', f'shin_{s}'],
                            M['skin']))
     # the spell: a white heart and its bolts before the chest, sized by the pose (0 when it casts none)
-    put(rigid('spark', blob_mesh('spark', [blob(rest('spark')[:], (0.045, 0.04, 0.045))], res=0.004), M['spark']),
+    put(rigid('spark', blob_mesh('spark', [blob(rest('spark')[:], (0.045, 0.04, 0.045))], res=0.007), M['spark']),
         'spark')
     for k in range(6):
         put(rigid(f'arc{k}', _arc(k), M['arc']), 'spark')
