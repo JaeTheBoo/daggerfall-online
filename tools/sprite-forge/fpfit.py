@@ -47,11 +47,12 @@ SHAPE_KEYS = {'longblade': ('focal', 'blade_w', 'blade_t', 'narrow', 'tip', 'tip
               'climbarm': ('arm_r', 'hand', 'cuff')}
 SHAPE_STEP = {'focal': 20.0, 'blade_w': 0.004, 'blade_t': 0.04, 'narrow': 0.05, 'tip': 0.04, 'tip_k': 0.2,
               'curve': 0.01, 'bevel': 0.04, 'fuller_w': 0.04, 'fuller_d': 0.1, 'fuller_len': 0.05, 'fuller_floor': 0.05,
-              'arm_r': 0.05, 'fist': 0.05, 'boot_r': 0.05, 'foot': 0.05, 'ankle': 5.0, 'hand': 0.05, 'cuff': 0.06}
+              'arm_r': 0.05, 'fist': 0.05, 'boot_r': 0.05, 'foot': 0.05, 'ankle': 5.0, 'hand': 0.05, 'cuff': 0.06,
+              'thumb': 0.06}
 BOUNDS = {'focal': (120.0, 900.0), 'blade_w': (0.01, 0.2), 'blade_t': (0.05, 0.8), 'narrow': (0.3, 1.2),
           'tip': (0.05, 0.9), 'tip_k': (0.5, 4.0), 'curve': (-0.15, 0.15), 'bevel': (0.05, 0.6), 'fuller_w': (0.05, 0.7),
           'fuller_d': (0.0, 1.2), 'fuller_len': (0.1, 0.95), 'fuller_floor': (0.3, 0.98),
-          'arm_r': (0.5, 1.6), 'fist': (0.6, 1.6), 'hand': (0.6, 1.8), 'cuff': (0.3, 1.8),
+          'arm_r': (0.5, 1.6), 'fist': (0.6, 1.6), 'hand': (0.6, 1.8), 'cuff': (0.3, 9.0), 'thumb': (0.55, 1.3),
           'boot_r': (0.6, 1.6), 'foot': (0.6, 1.6), 'ankle': (70.0, 150.0)}
 
 
@@ -180,7 +181,16 @@ class Weapon:
 
     def __init__(self, weapon, S=None):
         self.weapon = weapon
+        self.records = {}
         self.set_shape(S or fpmodel.SHAPE)
+
+    def for_record(self, record):
+        """The weapon a record is drawn as: this one, or one in the record's own shape (fpmodel.shape_for)."""
+        if str(record) not in fpmodel.RECORD_SHAPE:
+            return self
+        if record not in self.records:
+            self.records[record] = Weapon(self.weapon, fpmodel.shape_for(record, self.S))
+        return self.records[record]
 
     def set_shape(self, S):
         self.S = dict(S)
@@ -216,6 +226,7 @@ def off_screen(u, v, margin=0.0):
 
 
 def evaluate(wpn, fr, x):
+    wpn = wpn.for_record(getattr(fr, 'record', None))
     js = joints_of(wpn, fr.part)
     pose = pose_of(x, js)
     if pose['depth'] <= fpstage.NEAR * 2:
@@ -307,13 +318,16 @@ def edge_seeds(fr, S, weapon):
     return out
 
 
-def fit_frame(wpn, fr, iters, restarts, rng, init=None, seed_pose=None, near=()):
+def fit_frame(wpn, fr, iters, restarts, rng, init=None, seed_pose=None, near=(), held=()):
     """CMA-ES in units of each parameter's step, from the frame's last pose and from it turned a quarter, a half and three
     quarters about its axis, from its neighbours' in the swing (`near`), from its seed turned three ways (a blade flat to
     the eye, or edge on either way), and (with `restarts`) again from the best so far; the best is kept."""
     import cma
     steps = steps_for(wpn, fr.part)
     n, js = len(steps), joints_of(wpn, fr.part)
+    for i, j in enumerate(js):   # a key's held joints stay where it holds them
+        if j[0] in held:
+            steps[6 + i] = 0.0
     starts = [(vector_of(init, js), 0.5)] if init else []
     if init:   # the same place turned about its axis: a fist's sides look alike in outline, not in light
         starts += [(vector_of(dict(init, roll=init.get('roll', 0.0) + a), js), 0.5) for a in (90.0, 180.0, 270.0)]
@@ -321,6 +335,11 @@ def fit_frame(wpn, fr, iters, restarts, rng, init=None, seed_pose=None, near=())
     starts += [(vector_of(p, js), 0.8) for p in edge_seeds(fr, wpn.S, wpn.weapon)]
     if seed_pose:
         starts += [(vector_of(dict(seed_pose, roll=a), js), 1.0) for a in (0.0, 70.0, -70.0)]
+    if held and init:   # every start holds them too
+        fixed = vector_of(init, js)
+        dims = [6 + i for i, j in enumerate(js) if j[0] in held]
+        for x0, _ in starts:
+            x0[dims] = fixed[dims]
     best_x = starts[0][0]
     best = first = evaluate(wpn, fr, best_x)
     for x0, sigma in starts + [(None, 0.4)] * max(0, restarts - 1):
@@ -352,10 +371,14 @@ def _fit_one(key):
     init = fpforge.FIT.get(f'{r}:{f}')
     near = [fpforge.FIT[k] for k in (f'{r}:{f - 1}', f'{r}:{f + 1}') if k in fpforge.FIT]
     hand = fpforge.KEYS.get(f'{r}:{f}')   # the frame's key, typed by hand
+    held = tuple(hand.get('hold', ())) if hand else ()
+    if hand:
+        hand = {k: v for k, v in hand.items() if k != 'hold'}
+        init = dict(init or hand, **{n: hand[n] for n in held})   # held joints start, and stay, at the key's
     fr.priors = [(p, SMOOTH_PULL) for p in near] + ([(hand, KEY_PULL)] if hand else [])
     if hand:
         near = near + [hand]
-    pose, first, best = fit_frame(wpn, fr, iters, restarts, rng, init, seed(fr, wpn.S, wpn.weapon), near)
+    pose, first, best = fit_frame(wpn, fr, iters, restarts, rng, init, seed(fr, wpn.S, wpn.weapon), near, held)
     return key, pose, first, best
 
 
@@ -502,6 +525,7 @@ def reference_frames(spec, ref):
             out[(r, f)] = Frame(rec, cls, rgb.astype(np.float64).mean(axis=2))
             out[(r, f)].part = fpforge.part_of(spec, rec)
             out[(r, f)].light = fpstage.light_for(r)
+            out[(r, f)].record = r
     return out
 
 
@@ -551,9 +575,19 @@ def main():
         with open(base + '-light.json', 'w') as fh:
             fh.write(json.dumps(table, indent=1) + '\n')
         return
-    if args.shape:
+    if args.shape:   # the archive's shape; with --records, one record's own values for `keys` (its frames drawn apart)
         keys = [k for k in args.keys.split(',') if k] or list(SHAPE_KEYS[spec['weapon']])
-        fpmodel.write_shape(base + '-shape.json', fit_shape(wpn, frames, keys, args.iters, np.random.default_rng(3)))
+        if only:
+            assert len(only) == 1 and args.keys, 'a shape of its own is fitted a record at a time, for named keys'
+            r = next(iter(only))
+            wpn = Weapon(spec['weapon'], fpmodel.shape_for(r))
+            for fr in frames.values():
+                fr.record = None   # the candidate shape is the record's
+            S = fit_shape(wpn, frames, keys, args.iters, np.random.default_rng(3))
+            fpmodel.write_shape(base + '-shape.json', {k: S[k] for k in keys}, record=r)
+        else:   # a record drawn in a shape of its own is left out of the archive's
+            frames = {k: v for k, v in frames.items() if str(k[0]) not in fpmodel.RECORD_SHAPE}
+            fpmodel.write_shape(base + '-shape.json', fit_shape(wpn, frames, keys, args.iters, np.random.default_rng(3)))
         return
     _JOB.update(wpn=wpn, frames=frames, iters=args.iters, restarts=args.restarts)
     fitted = dict(fpforge.FIT)

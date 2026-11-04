@@ -40,6 +40,7 @@ BLADE = {
 FISTS = {
     'arm_r': 1.0,        # the sleeve's girth
     'fist': 1.0,         # the gloved fist's size, cuff and all
+    'thumb': 1.0,        # the thumb's girth against the hand's
     'boot_r': 1.0,       # the boot's and the leggings' girth
     'foot': 1.0,         # the foot's length
     'ankle': 100.0,      # degrees between the shin and the foot
@@ -47,6 +48,7 @@ FISTS = {
 CLIMB = {
     'arm_r': 1.0,        # the sleeve's girth
     'hand': 1.0,         # the gloved hand's size, cuff and all
+    'thumb': 1.0,        # the thumb's girth against the hand's
 }
 SHAPE = {}
 ROWS = 64   # rings along the blade
@@ -54,20 +56,42 @@ WRIST = fparm.WRIST             # elbow to wrist
 SHIN = 0.42                     # knee to ankle
 
 
+RECORD_SHAPE = {}   # '<record>' -> a record's own shape values over the archive's (Daggerfall's idle's long cuff)
+
+
 def load_shape(path, weapon):
     SHAPE.clear()
+    RECORD_SHAPE.clear()
     SHAPE.update(defaults(weapon))
     if os.path.exists(path):
-        SHAPE.update(json.load(open(path)))
+        table = json.load(open(path))
+        RECORD_SHAPE.update(table.pop('records', {}))
+        SHAPE.update(table)
+
+
+def shape_for(record, S=None):
+    """The shape a record is drawn in: its own values over the archive's, where it has them."""
+    own = RECORD_SHAPE.get(str(record))
+    base = SHAPE if S is None else S
+    return dict(base, **own) if own else base
 
 
 def defaults(weapon):
     return {**COMMON, **WEAPONS[weapon]['shape']}
 
 
-def write_shape(path, shape):
+def write_shape(path, shape, record=None):
+    """The archive's shape, or (`record`) a record's own values, kept beside the rest of the table."""
+    table = json.load(open(path)) if os.path.exists(path) else {}
+    own = table.pop('records', {})
+    if record is None:
+        table = {k: round(float(v), 4) for k, v in shape.items()}
+    else:
+        own[str(record)] = {k: round(float(v), 4) for k, v in shape.items()}
+    if own:
+        table['records'] = own
     with open(path, 'w') as fh:
-        fh.write(json.dumps({k: round(float(v), 4) for k, v in shape.items()}, indent=1) + '\n')
+        fh.write(json.dumps(table, indent=1) + '\n')
 
 
 def parts(weapon):
@@ -265,14 +289,16 @@ WEAPONS = {
                   'length': lambda S, part: S['blade_len'],
                   'girth': lambda S, part: S['blade_w'] * (0.6 + 0.4 * S['narrow']),
                   'root_r': lambda S, part: S['blade_w'] / 2},
-    'fists': {'parts': {'fist': lambda S: fparm.arm(S['fist'], S['arm_r'], 'R', cuff=S.get('cuff')), 'boot': _boot},
+    'fists': {'parts': {'fist': lambda S: fparm.arm(S['fist'], S['arm_r'], 'R', cuff=S.get('cuff'), thumb=S.get('thumb')),
+                        'boot': _boot},
               'mats': fparm.mats() + ('boot', 'legging'), 'shape': FISTS,
               'arms': {'fist': ('R', 'fist')},
               'length': lambda S, part: WRIST + fphand.KNUCKLES * S['fist'] if part == 'fist' else SHIN,
               'girth': lambda S, part: 0.1 * S['arm_r'] if part == 'fist' else 0.17 * S['boot_r'],
               'root_r': lambda S, part: 0.052 * S['arm_r'] if part == 'fist' else 0.075 * S['boot_r'],
               'joints': {'boot': (('bend', 8.0, (-45.0, 45.0), 25.0, 0.0),), 'fist': fphand.FIST_JOINTS}},
-    'climbarm': {'parts': {'arm': lambda S: fparm.arm(S['hand'], S['arm_r'], 'L', cuff=S.get('cuff'))},
+    'climbarm': {'parts': {'arm': lambda S: fparm.arm(S['hand'], S['arm_r'], 'L', cuff=S.get('cuff'),
+                                                      thumb=S.get('thumb'))},
                  'mats': fparm.mats(),
                  'shape': CLIMB, 'arms': {'arm': ('L', 'hand')},
                  'length': lambda S, part: WRIST + fphand.KNUCKLES * S['hand'],
@@ -314,9 +340,10 @@ def posed(weapon, part, v, pose, S=None):
     if arm:   # the arm (fparm.py): its hand bent at its joints, a joint the pose leaves out at its rest
         side, key = arm
         k = (S or SHAPE)[key]
-        if not fparm.has_rig(k, len(v)):
+        c = (S or SHAPE).get('cuff') or k
+        if not fparm.has_rig(k, c, len(v)):
             arrays(weapon, S, part)
-        return fparm.posed(v, {**{j[0]: j[4] for j in joints(weapon, part)}, **pose}, k, side)
+        return fparm.posed(v, {**{j[0]: j[4] for j in joints(weapon, part)}, **pose}, k, side, c)
     bend = pose.get('bend', 0.0) if joints(weapon, part) else 0.0
     if not bend:
         return v
@@ -382,10 +409,10 @@ def palette():
         'legging': _laced('legging', (0.5, 0.4, 0.22), (0.08, 0.055, 0.03)),
         # the arm's linen sleeve: its creases are in its shape (fparm.py), the cloth plain, faintly mottled and woven
         'linen': _linen('linen', (0.56, 0.56, 0.56), (0.66, 0.66, 0.66)),
-        # the arm's leather gauntlet: mottled, finely creased, a soft satin sheen on its knuckles (a hard one snaps to a
-        # palette's pinks)
-        'gauntlet': _leather('gauntlet', (0.22, 0.14, 0.055), (0.4, 0.27, 0.12), scale=70.0, rough=0.62, crease=0.72,
-                             period=0.022, width=0.09, bump=0.3, ridge_lift=0.08, patches=0.05, rings=0.0),
+        # the arm's leather gauntlet: mottled, its creases faint (its form does the shading, as Daggerfall's), a soft
+        # satin sheen on its knuckles (a hard one snaps to a palette's pinks)
+        'gauntlet': _leather('gauntlet', (0.22, 0.14, 0.055), (0.4, 0.27, 0.12), scale=70.0, rough=0.62, crease=0.86,
+                             period=0.022, width=0.08, bump=0.15, ridge_lift=0.03, patches=0.05, rings=0.0),
     }
 
 

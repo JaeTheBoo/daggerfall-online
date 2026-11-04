@@ -49,7 +49,7 @@ def own_pixels(eye, spec, ref, records=None):
         for f in range(rec['frames']):
             pose, part = fpforge.FIT[f'{r}:{f}'], fpforge.part_of(spec, rec)
             work = eye.screen(pose, part, raw=True, record=r)
-            ids = eye.id_map(pose, part)
+            ids = eye.id_map(pose, part, record=r)
             x, y, cw, ch = fpforge.rect(rec)
             keep = np.zeros(ids.shape, dtype=bool)
             keep[y:y + ch, x:x + cw] = True

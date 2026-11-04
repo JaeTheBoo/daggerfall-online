@@ -134,9 +134,9 @@ def _palm_field(P):
     u = z / KNUCKLES
     end = 1.0 - 0.01 / KNUCKLES
     roll = _rounded(u, end, 0.3)
-    w = np.interp(u, [-0.3, 0.0, 0.7, 1.0], [0.033, 0.034, 0.044, 0.045]) * (0.72 + 0.28 * roll)
+    w = np.interp(u, [-0.3, 0.0, 0.35, 0.7, 1.0], [0.029, 0.031, 0.04, 0.044, 0.045]) * (0.72 + 0.28 * roll)
     wl = w + 0.007 * _gauss(u, 0.35, 0.2)
-    h = np.interp(u, [-0.3, 0.0, 0.6, 1.0], [0.023, 0.022, 0.017, 0.016]) * (0.3 + 0.7 * roll)
+    h = np.interp(u, [-0.3, 0.0, 0.6, 1.0], [0.021, 0.021, 0.017, 0.016]) * (0.3 + 0.7 * roll)
     h = h + 0.004 * _gauss(u, 0.55, 0.3) * np.clip(1.0 - (P[:, 0] / w) ** 2, 0.0, 1.0)   # the back's dome
     hb = h + 0.004 * _gauss(u, 0.45, 0.25)
     d = _superellipse(P[:, 0], P[:, 1], w, wl, h, hb, 3.2)
@@ -172,7 +172,7 @@ WEB = 0.008   # how wide the thumb's root blends into the palm
 _PALM = {}
 
 
-def _palm_thumb(res=0.0016):
+def _palm_thumb(res=0.002):
     """The palm and the thumb as one surface, the thumb grown from the heel of the hand with no seam: their fields
     smoothly joined (WEB) and meshed (marching cubes), made once a process."""
     if 'mesh' not in _PALM:
@@ -200,10 +200,24 @@ def _palm_thumb(res=0.0016):
 PIECES = ('palm', 'f0', 'f1', 'f2', 'f3')
 
 
-def meshes():
+def _thumb_girth(v, girth):
+    """The palm's piece with its thumb made `girth` times as thick about its own line, as far as each vertex is the
+    thumb's (as `rig` weighs it), so the web still blends."""
+    if girth == 1.0:
+        return v
+    a = np.array([THUMB_ROOT[0], THUMB_ROOT[1], WRIST + THUMB_ROOT[2]])
+    d = _unit(THUMB_WAY)
+    s = (v - a) @ d
+    on = a + np.outer(s, d)
+    w = _smooth((s - 0.002) / 0.018) * _smooth((0.03 - np.linalg.norm(v - on, axis=1)) / 0.012)
+    return on + (v - on) * (1.0 + (girth - 1.0) * w)[:, None]
+
+
+def meshes(thumb=1.0):
     """Each piece's mesh, straight, by name: (vertices, triangles). The palm's piece holds the thumb, grown from it
-    with no seam; each finger is its own, so a groove stays between fingers."""
-    return {'palm': _palm_thumb(), **{f'f{i}': _finger(i) for i in range(4)}}
+    with no seam, `thumb` times as thick; each finger is its own, so a groove stays between fingers."""
+    v, t = _palm_thumb()
+    return {'palm': (_thumb_girth(v, thumb), t), **{f'f{i}': _finger(i) for i in range(4)}}
 
 
 def rig(v, piece, hand_k):

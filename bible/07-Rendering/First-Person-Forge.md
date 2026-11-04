@@ -22,10 +22,16 @@ view.
   brightness (`map`), and the render's exposure. The fitter's light is darkened by each face's occlusion
   (`fpstage.py` `occlusion`), as Cycles darkens a hollow. The scene's lights are set in the fitter's ratios
   (`set_lights`).
-- **A record's own light.** Daggerfall drew each record's light by hand, and the fists' idle far from the punches'. So a
-  record may have its own light (`<spec>-light.json` `records`), fitted on its frames alone (`fpfit.py --light --records
-  0`), and its own grade (`fpcolour.py --records 0`). The fitter scores its frames in that light, the renderer draws
-  them in it, and the archive's light and grade leave it out.
+- **A record drawn apart.** Daggerfall drew each record by hand, and the fists' idle far from the punches: its light,
+  and a long gauntlet where the strikes have a short glove. So a record may have its own light (`<spec>-light.json`
+  `records`, `fpfit.py --light --records 0`), its own grade (`fpcolour.py --records 0`) and its own shape values
+  (`<spec>-shape.json` `records`, `fpfit.py --shape --records 0 --keys cuff`). The fitter scores its frames in them, the
+  renderer draws them so, and the archive's fits leave the record out.
+- **Refined by its renders.** The fitter's raster cannot see shadow, so a hollow going dark is lost to it. A record of
+  one frame drawn apart is refined last by real renders (`tools/sprite-forge/fprefine.py`): its pose, its joints, its
+  own light and shape, each try rendered quickly and scored on its outline and its brightness mapped onto Daggerfall's.
+  Boxes the spec marks (`weigh`) are what the eye reads first, so their brightness counts more: the idle's ring and
+  hollow. The result is written as the record's key, its joints held, so the archive's fits keep it.
 - **The weapon.** `tools/sprite-forge/fpmodel.py` makes each weapon from numbers in its own space: its root at the
   origin, its axis up. Tubes are lofts of rings; a hand and a foot are blended blobs, made once in Blender. The same
   mesh goes to the renderer (`build`) and to the fitter (`triangles`), so what is fitted is what is drawn. Its sizes are
@@ -45,23 +51,26 @@ view.
   same poses, lights and grade, with that metal's blade in hand. The blade wears its metal's surface in the forge's
   grey (`metals.py` `SURFACE`), so hammer marks, panels or cracks read as light and shade under the dye. A daedric
   vein's glow is a material of its own, never grey, so it keeps its colour.
-- **The arm.** Every picture with a hand in it wears one arm (`tools/sprite-forge/fparm.py`): the punches its right,
-  the climbing hands its left (the right mirrored). The root is the elbow. Its look is its garments, one a layer: the
-  arm's (a linen sleeve) and the hand's (a leather gauntlet). An outfit names a garment a layer, so armour is a garment
-  more, swapped without the rest.
+- **The arm.** Every picture with a hand in it wears one arm (`tools/sprite-forge/fparm.py`): the punches its right, the
+  climbing hands its left (the right mirrored). The root is the elbow. Its look is its garments, one a layer: the arm's
+  (a linen sleeve) and the hand's (a leather glove, `gauntlet`). An outfit names a garment a layer, so armour is a
+  garment more, swapped without the rest.
 - **The punch.** The arm's hand closed in a fist, the thumb across the fingers' middle joints: its joints are fitted as
   the climbing hand's are, held between a tight fist and a loose one curled round a tunnel (`fphand.FIST_JOINTS`). The
-  idle is the loose one, seen down its tunnel from the thumb's side, as Daggerfall's is. The sleeve is drawn in
-  Daggerfall's metal band, so it is grey, and dyed as Daggerfall's is.
+  idle is the loose one, raised the right way up and seen down its knuckle line from the thumb's side: the index
+  finger's curl and the thumb close an O round the fist's dark hollow, as Daggerfall's do. The sleeve is drawn in Daggerfall's metal band, so it is grey, and dyed as
+  Daggerfall's is.
 - **The kick.** A right leg: a slouched boot creased slantwise, deepest by the ankle, its cuff turned down over
   leggings laced up the front with bright eyelets. Its ankle and foot are one rounded mass, bent `ankle` degrees from
   the shin. The root is the knee. The ankle flexes through the swing: a pose's `bend` turns the foot about it
   (`fpmodel.py` `joint`, `posed`), in the fitter and the render alike.
-- **The garments.** The linen sleeve is creased in its shape: sharp-bottomed creases slanting round the arm, deeper
-  where it bunches toward the cuff and drawn smooth into it. Each crease's valley falls dark in its own shadow, as a
-  painted fold does. The gauntlet's cuff flares from the wrist over the sleeve, wrinkled where it bunches, and ends in a
-  rolled rim; its top is tucked inside the wrist. Its length is its own (`cuff`, a shape's), so the punches' short cuff
-  and the climbing paintings' longer one are one gauntlet.
+- **The garments.** The linen sleeve is creased in its shape, never two folds alike: chevrons whose points wander round
+  the arm, climbing steeper on one side than the other, each set at its own wavering spacing and dying out on one side.
+  They run deeper where the sleeve bunches toward the wrist. The sleeve hangs fuller on one side, and each crease's
+  valley falls dark in its own shadow, as a painted fold does. The glove's cuff is Daggerfall's: a short band hugging
+  the sleeve's end at the wrist, its edge a small roll. Its length is its own (`cuff`, a shape's). A cuff far longer
+  than that band, as the idle's gauntlet is, hugs the forearm as it narrows, meets the heel of the hand flush and
+  slouches in deep slanted folds down its length (`fparm.py` `_slouch`).
 - **The jointed hand.** The hand is jointed (`tools/sprite-forge/fphand.py`): each finger bends at its three knuckles,
   the thumb bends at two and turns under the palm, the fingers fan, and the wrist bends two ways. Each finger is its own
   tube shaped by numbers, so a groove stays between fingers: a little squarer than round, a proud knuckle, each joint a
@@ -92,8 +101,10 @@ view.
 - **Continuity and keys.** A swing is one motion, so each frame is pulled toward its neighbours' poses, the roll the
   short way round (`fpfit.py` `prior_distance`). Where even that leaves a frame's outline reading two ways (the fists'
   idle: a fist near the eye, or a gauntlet with the fist far off; a kick's last frame: the foot's top, or its sole), a
-  key typed by hand pulls it to the reading Daggerfall's frame shows (`<spec>-keys.json`). A key is found by settling the frame from many starts and choosing the
-  one whose render looks like Daggerfall's frame.
+  key typed by hand pulls it to the reading Daggerfall's frame shows (`<spec>-keys.json`). A key is found by settling
+  the frame from many starts and choosing the one whose render looks like Daggerfall's frame. A key may hold some of its
+  joints where it puts them (`hold`): the outline cannot tell a tight fist from a loose one, nor a fist from itself
+  turned half round, so the idle's key holds Daggerfall's loose grip.
 - **Canvases.** Past a canvas edge the outline runs into, Daggerfall's canvas cut the weapon off, so the weapon may go
   on there. Anywhere else, what the weapon draws on the screen past the canvas counts against the fit.
 - **Pictures.** A spec record may name a `picture` in place of a classic record: the climbing arms are fitted to the
@@ -132,8 +143,11 @@ view.
   `snapForgeFrame`). A grey texel goes to the nearest step of the metal band, the 16 indices ChangeDye recolours. Any
   other colour goes to its nearest palette colour outside the band. The palette is the player's own.
 - **After the snap.** The metal's dye, the mirror, the widget and the glow take the frame as they take the classic one.
-- **Layers.** A series is rendered a layer a garment: the other garments are hidden from the eye but still shade it and
-  cast their shadows (`fpforge.py` `_camera_switch`). The game lays the arm's layer, then the hand's.
+- **Layers.** A series is rendered a layer a garment (`fpforge.py` `_camera_switch`). The garments over it are hidden
+  from the eye but still shade it and cast their shadows; the ones under it cut it where they lie nearer the eye, as the
+  sleeve does the far side of the cuff's mouth. So the layers laid in order draw what is in front. A layer's inner faces
+  are clear: inside a cuff is the layer under it. The game lays the arm's layer, then the hand's. A new hand's garment
+  is rendered over the arm's as it is; a new arm's garment renders the hand's layers again.
 - **The climbing hands.** The series go to `public/art/climb/<garment>/` as `grip-<k>.png` and `reach-<k>.png`. The
   enhanced climb's hands wear them (`src/combat/climbForge.js`, `src/combat/climbHands.js`): each hand shows the frame
   for how open it is, 0 holding the stone and 1 reaching for the next or pressed flat on a top, and the reaching arm's
@@ -169,6 +183,13 @@ python -I tools/sprite-forge/fpmetals.py --out public/art/studio/forge/WEAPON04
 `--samples` sets Cycles' samples a pixel (128 keeps a hollow's shadow clean). Fit the poses again after the shape or the
 lights move, and the lights again after the poses.
 
+A record of one frame drawn apart is refined last by its renders, then graded again (`fpcolour.py --records 0`):
+
+```
+python -I tools/sprite-forge/fprefine.py --spec tools/sprite-forge/specs/WEAPON10.json --ref /tmp/ref-W10.json \
+  --record 0
+```
+
 ## Rules
 
 - The forge's frames are the game's own. They are rendered from the forge's weapons, never traced or repainted from a
@@ -189,7 +210,7 @@ DFU has no art of its own between the mods' frames and the classic ones.
 
 ## Code and tests
 
-- `tools/sprite-forge/` - `fpforge.py`, `fpfit.py`, `fpcolour.py`, `fpmodel.py`, `fparm.py`, `fphand.py`,
+- `tools/sprite-forge/` - `fpforge.py`, `fpfit.py`, `fprefine.py`, `fpcolour.py`, `fpmodel.py`, `fparm.py`, `fphand.py`,
   `fpstage.py`, `fpmetals.py` and `blades.py` (each metal's blade), and the tables beside `specs/WEAPON04.json`,
   `specs/WEAPON10.json` and `specs/CLIMB.json` (keys among them); `reference.mjs` reads a CIF archive, and a spec's
   pictures, too
@@ -212,18 +233,20 @@ DFU has no art of its own between the mods' frames and the classic ones.
 
 - WEAPON04.CIF and WEAPON10.CIF are forged. The staff, dagger, mace, flail, warhammer, battleaxe, bow and claws
   (WEAPON01, 02, 05 to 09 and 11) need weapons and specs of their own.
-- The outlines overlap Daggerfall's by 0.969 a frame for the long blade and 0.920 for the fists. Each frame's
-  brightness is off by 19 of 255 a texel where both draw for the blade, 21 for the fists. The lowest are the blade's
-  strike up (0.87 at its last frame), the kicks' strike left and strike up (0.87 at a frame) and the punches' strike
-  down-right (0.89 at a frame).
-- The fists' light ranks with Daggerfall's at 0.38, the blade's at 0.87: Daggerfall's leather carries more of its own
-  shading than any lamp gives, and the idle fist comes out flatter than Daggerfall's.
+- The outlines overlap Daggerfall's by 0.969 a frame for the long blade and 0.923 for the fists, the fists' idle by
+  0.91. Each frame's brightness is off by 19 of 255 a texel where both draw for the blade, 18 for the fists, 15 for the
+  idle. The lowest are the blade's strike up (0.87 at its last frame) and the kicks' strike left and strike up (0.87 at
+  a frame).
+- The idle's fist stands about 3 pixels lower than Daggerfall's, misses the knuckles below its thumb and its forearm
+  is narrower on the far side. Its leather is smoother than Daggerfall's speckled shading.
+- The fists' light ranks with Daggerfall's at 0.43, the blade's at 0.87: Daggerfall's leather carries more of its own
+  shading than any lamp gives. The idle's light is fitted by its renders instead (`fprefine.py`).
 - The blade's fuller shows in fewer frames than Daggerfall's does.
-- The climbing arms' outlines overlap their paintings by 0.93 (the grip holding the stone) and 0.82 (the reach's
+- The climbing arms' outlines overlap their paintings by 0.93 (the grip holding the stone) and 0.85 (the reach's
   nearest frame). The reach's hand comes out smaller than the painting's: the two share one shape.
 - The climb's other moves (the press over a top, the vault's planted hands) wear the grip's open frames.
-- One outfit is forged: the linen sleeve and the leather gauntlet. Armour is a garment more (`fparm.py` `GARMENTS`),
-  and the climbing hands' `wear` takes it, but nothing worn calls it yet. The punches' frames are whole pictures, so
-  armour there is a render of its own.
+- One outfit is forged: the linen sleeve and the leather glove (`gauntlet`). Armour is a garment more (`fparm.py`
+  `GARMENTS`), and the climbing hands' `wear` takes it, but nothing worn calls it yet. The punches' frames are whole
+  pictures, so armour there is a render of its own.
 - The enchanted files (WEAPO1xx.CIF) are not forged.
 - An artist's drawn first-person frame has no studio door.

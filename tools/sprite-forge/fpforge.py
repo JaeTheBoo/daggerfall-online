@@ -99,53 +99,76 @@ class Eye:
         self.ids = {part: fpmodel.triangles(self.weapon, ids, part=part) for part in self.obs}
         self.rest = {part: v for part, (v, _, _) in self.ids.items()}   # each part's mesh before its joints bend it
         self.hide = {n: _camera_switch(self.M[n]) for n in self.names}   # a material hidden from the eye (its layer's)
+        self._own = {}   # a part in a record's own shape (`drawn`)
         bpy.context.scene.cycles.transparent_max_bounces = 64   # a ray through a hidden hand crosses every finger
         self.tmp = os.path.join(tempfile.mkdtemp(), 'f.png')
 
-    def matrix(self, pose, part):
-        S = fpmodel.SHAPE
+    def drawn(self, part, record):
+        """A part as a record draws it: (its shape, its rest vertices, its triangles and materials) - the archive's, or
+        the record's own shape's (fpmodel.shape_for), whose mesh has the same vertices moved."""
+        S = fpmodel.shape_for(record)
+        if S is fpmodel.SHAPE:
+            return S, self.rest[part], self.ids[part]
+        key = (part, str(record))
+        if key not in self._own:
+            ids = {n: k + 1 for k, n in enumerate(self.names)}
+            tri = fpmodel.triangles(self.weapon, ids, S, part)
+            assert len(tri[0]) == len(self.rest[part]), 'a record\'s own shape keeps its part\'s vertices'
+            self._own[key] = (S, tri[0], tri)
+        return self._own[key]
+
+    def reshape(self, part, record):
+        """Forget a part's mesh in a record's own shape, so the next draw makes it in the shape as it now is."""
+        self._own.pop((part, str(record)), None)
+
+    def matrix(self, pose, part, S=None):
+        S = S or fpmodel.SHAPE
         M, _ = fpstage.pose_matrix(pose, S, fpmodel.length(self.weapon, S, part))
         return np.diag([1.0, 1.0, S['aspect'], 1.0]) @ M   # the screen's pixel aspect, laid on the scene
 
-    def id_map(self, pose, part, only=None):
+    def id_map(self, pose, part, only=None, record=None):
         """Each pixel's material (its index in `names`, from 1; 0 none), by the fitter's raster: of `only` those
         materials, when given."""
-        v, t, c = self.ids[part]
+        S, _, (v, t, c) = self.drawn(part, record)
         if only is not None:
             keep = np.isin(c, [self.names.index(n) + 1 for n in only])
             t, c = t[keep], c[keep]
-        v = fpmodel.posed(self.weapon, part, v, pose)
-        M, _ = fpstage.pose_matrix(pose, fpmodel.SHAPE, fpmodel.length(self.weapon, fpmodel.SHAPE, part))
+        v = fpmodel.posed(self.weapon, part, v, pose, S)
+        M, _ = fpstage.pose_matrix(pose, S, fpmodel.length(self.weapon, S, part))
         P = v @ M[:3, :3].T + M[:3, 3]
-        tri = fpstage.raster(*fpstage.project(P, fpmodel.SHAPE), t)
+        tri = fpstage.raster(*fpstage.project(P, S), t)
         return np.where(tri >= 0, c[np.maximum(tri, 0)], 0)
 
-    def screen(self, pose, part, raw=False, only=None, record=None):
+    def screen(self, pose, part, raw=False, only=None, record=None, under=()):
         """The whole screen with `part` at `pose`, graded (or `raw`, as rendered): (h, w, 4) uint8. With `only`, only
-        those materials are seen: the rest still shade them and cast their shadows (a garment's layer). A `record` is
-        drawn in its own light and grade, where it has them."""
+        those materials are seen: the rest still shade them and cast their shadows (a garment's layer), and those
+        `under` it (the layers drawn beneath) cut it where they lie nearer the eye, so the layers laid in order draw
+        what is in front. A `record` is drawn in its own light and grade, where it has them."""
         from mathutils import Matrix
         import stage
-        for n, (hide, back) in self.hide.items():
-            hide.outputs[0].default_value = 0.0 if only is None or n in only else 1.0
-            back.outputs[0].default_value = 0.0 if only is None else 1.0
+        for n, (hide, back, cut) in self.hide.items():
+            hide.outputs[0].default_value = 0.0 if only is None or n in only or n in under else 1.0
+            back.outputs[0].default_value = 0.0 if only is None or n in under else 1.0
+            cut.outputs[0].default_value = 1.0 if n in under else 0.0
         for name, ob in self.obs.items():
             ob.hide_render = name != part
         ob = self.obs[part]
-        if fpmodel.joints(self.weapon, part):   # the joints bent as the pose bends them
-            ob.data.vertices.foreach_set('co', fpmodel.posed(self.weapon, part, self.rest[part], pose).ravel())
+        S, rest, _ = self.drawn(part, record)
+        if fpmodel.joints(self.weapon, part) or S is not fpmodel.SHAPE:   # bent as the pose bends it, in its shape
+            ob.data.vertices.foreach_set('co', fpmodel.posed(self.weapon, part, rest, pose, S).ravel())
             ob.data.update()
-        ob.matrix_world = Matrix(self.matrix(pose, part).tolist())
+        ob.matrix_world = Matrix(self.matrix(pose, part, S).tolist())
         fpstage.set_lights(fpstage.light_for(record))
         work = stage.render_rgba(self.tmp)
         grade = dict(GRADE, **RECORD_GRADE.get(str(record), {}))
-        return work if raw else finish(work, self.id_map(pose, part, only), self.names, grade)
+        return work if raw else finish(work, self.id_map(pose, part, only, record), self.names, grade)
 
 
 def _camera_switch(m):
-    """Two switches on material `m`, each 0 off and 1 on: one hides it from the eye while it still shades and shadows
-    the rest, the other hides only its inner faces (a layer's: inside a cuff's open end is the layer under it, not a
-    hole). Each turns the surface clear to camera rays alone. Returns (hide, inner)."""
+    """Three switches on material `m`, each 0 off and 1 on, each for camera rays alone: one hides it from the eye while
+    it still shades and shadows the rest, one hides only its inner faces (a layer's: inside a cuff's open end is the
+    layer under it, not a hole), and one makes it a holdout, cutting what lies behind it out of the picture (a layer
+    under the one drawn). Returns (hide, inner, cut)."""
     nt = m.node_tree
     out = next(n for n in nt.nodes if n.type == 'OUTPUT_MATERIAL')
     surf = out.inputs['Surface'].links[0].from_socket
@@ -168,8 +191,18 @@ def _camera_switch(m):
     nt.links.new(both.outputs[0], mix.inputs['Fac'])
     nt.links.new(surf, mix.inputs[1])
     nt.links.new(nt.nodes.new('ShaderNodeBsdfTransparent').outputs[0], mix.inputs[2])
-    nt.links.new(mix.outputs[0], out.inputs['Surface'])
-    return switch, inner
+    cut = nt.nodes.new('ShaderNodeValue')
+    cut.outputs[0].default_value = 0.0
+    hold = nt.nodes.new('ShaderNodeMath')
+    hold.operation = 'MULTIPLY'
+    nt.links.new(path.outputs['Is Camera Ray'], hold.inputs[0])
+    nt.links.new(cut.outputs[0], hold.inputs[1])
+    holdout = nt.nodes.new('ShaderNodeMixShader')
+    nt.links.new(hold.outputs[0], holdout.inputs['Fac'])
+    nt.links.new(mix.outputs[0], holdout.inputs[1])
+    nt.links.new(nt.nodes.new('ShaderNodeHoldout').outputs[0], holdout.inputs[2])
+    nt.links.new(holdout.outputs[0], out.inputs['Surface'])
+    return switch, inner, cut
 
 
 
@@ -293,8 +326,9 @@ def main():
             continue
         part = part_of(spec, rec)
         for k, pose in enumerate(series_poses(rec, FIT[f'{r}:0'], fpmodel.joints(spec['weapon'], part))):
-            for garment in fparm.OUTFIT:   # each garment its own layer: armour swaps one without the rest
-                scr = eye.screen(pose, part, only=(fparm.GARMENTS[garment]['mat'],), record=r)
+            for i, garment in enumerate(fparm.OUTFIT):   # each garment its own layer: armour swaps one without the rest
+                under = tuple(fparm.GARMENTS[g]['mat'] for g in fparm.OUTFIT[:i])
+                scr = eye.screen(pose, part, only=(fparm.GARMENTS[garment]['mat'],), record=r, under=under)
                 pic = scr if args.work else fpstage.crop(scr, series_rect(rec))
                 if rec['series'].get('outline'):
                     pic = outlined(pic, rec['series']['outline'])

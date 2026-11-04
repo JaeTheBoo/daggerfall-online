@@ -79,5 +79,32 @@
     "tests": [
       "test/combat/forge_firstperson.test.js"
     ]
+  },
+  {
+    "name": "FPFORGE-weigh-past-canvas",
+    "file": "tools/sprite-forge/specs/WEAPON10.json",
+    "old": "\"weigh\": [[0, 0, 33, 28, 1.0]]",
+    "new": "\"weigh\": [[0, 0, 70, 28, 1.0]]",
+    "tests": [
+      "test/combat/forge_firstperson.test.js"
+    ]
+  },
+  {
+    "name": "FPFORGE-weigh-nothing-more",
+    "file": "tools/sprite-forge/specs/WEAPON10.json",
+    "old": "\"weigh\": [[0, 0, 33, 28, 1.0]]",
+    "new": "\"weigh\": [[0, 0, 33, 28, 0]]",
+    "tests": [
+      "test/combat/forge_firstperson.test.js"
+    ]
+  },
+  {
+    "name": "FPFORGE-idle-hand-loose",
+    "file": "tools/sprite-forge/specs/WEAPON10-keys.json",
+    "old": "\"hold\": [\"knuckle\", \"fold\", \"spread\", \"thumb_in\", \"thumb_bend\", \"wrist\", \"tilt\"]",
+    "new": "\"hold\": [\"knuckle\", \"fold\"]",
+    "tests": [
+      "test/combat/forge_firstperson.test.js"
+    ]
   }
 ]

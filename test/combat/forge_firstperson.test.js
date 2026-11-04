@@ -71,6 +71,12 @@ test('FP1: each spec is its archive\'s table - each record its state\'s, its can
       assert.equal(anim.Record, r, `${at} is ${rec.state}'s`);
       assert.equal(rec.frames, anim.NumFrames, at);
       assert.ok(rec.part === undefined || W.parts.includes(rec.part), `${at}: part ${rec.part}`);
+      // the boxes the refiner weighs more (fprefine.py): inside the canvas, each counting more, a record of one frame
+      for (const [x0, y0, x1, y1, more] of rec.weigh ?? []) {
+        assert.ok(rec.frames === 1 && !('mirror' in rec), `${at}: weighed, so refined`);
+        assert.ok(x0 >= 0 && x0 < x1 && x1 <= rec.canvas[0] && y0 >= 0 && y0 < y1 && y1 <= rec.canvas[1], `${at}: box`);
+        assert.ok(Number.isFinite(more) && more > 0, `${at}: weighs ${more} more`);
+      }
       const art = { weaponType: W.type, anims, records: [] };
       art.records[r] = { width: rec.canvas[0], height: rec.canvas[1], frames: [null] };
       const q = fpsWeaponQuad({ width: NATIVE_W, height: NATIVE_H }, art, rec.state, 0, { flipHorizontal: false, offsetHeight: 0 });
@@ -257,16 +263,35 @@ test('FP8b: a key, typed by hand, names a fitted frame and is a pose of its kind
     for (const [key, p] of Object.entries(keys)) {
       const at = `${spec.archive} key ${key}`;
       assert.ok(key in fit, `${at} names no fitted frame`);
-      assert.deepEqual(Object.keys(p).filter((k) => k !== 'bend' && !(k in HAND_JOINTS)).sort(), ['base', 'depth', 'roll', 'tip'], at);
+      assert.deepEqual(Object.keys(p).filter((k) => k !== 'bend' && k !== 'hold' && !(k in HAND_JOINTS)).sort(), ['base', 'depth', 'roll', 'tip'], at);
+      for (const n of p.hold ?? []) assert.ok(n in HAND_JOINTS && n in p, `${at}: holds ${n}`);   // a held joint is the key's
       for (const n of [...p.base, ...p.tip, p.depth, p.roll]) assert.ok(Number.isFinite(n), at);
     }
   }
 });
 
+test('FP8c: the fists\' idle is Daggerfall\'s raised fist the right way up, its hand held as its renders fit it', () => {
+  // turned half round about the forearm, the fist fills the same outline with its little finger on top: the outline
+  // cannot tell them apart, so the key holds the turn (fpstage.pose_matrix's roll: 40-130 puts the thumb's side up).
+  // Its hand is refined by renders (fprefine.py), so its key holds every joint and the archive's fit keeps them.
+  const spec = specs.find((s) => s.archive === 'WEAPON10.CIF');
+  const key = table(spec, 'keys')['0:0'];
+  for (const p of [key, table(spec, 'fit')['0:0']]) {
+    assert.ok(p.roll >= 40 && p.roll <= 130, `the idle's roll ${p.roll}: its little finger on top`);
+  }
+  assert.deepEqual([...key.hold].sort(), Object.keys(HAND_JOINTS).sort(), 'the idle holds its hand');
+  for (const j of Object.keys(HAND_JOINTS)) assert.equal(table(spec, 'fit')['0:0'][j], key[j], `the fit keeps the key's ${j}`);
+  assert.ok(spec.records[0].weigh?.length, 'the idle weighs its ring');
+});
+
 test('FP9: the shape, the lamp and the grade - finite, in bounds, each grade curve rising within 0-255; a record lit apart names a record', () => {
   for (const spec of specs) {
-    const S = table(spec, 'shape');
+    const { records: ownShapes = {}, ...S } = table(spec, 'shape');
     for (const [k, v] of Object.entries(S)) assert.ok(Number.isFinite(v), `${spec.archive} ${k}: ${v}`);
+    for (const [r, own] of Object.entries(ownShapes)) {
+      assert.ok(spec.records[Number(r)] && !('mirror' in spec.records[Number(r)]), `${spec.archive}: record ${r} shaped apart`);
+      for (const [k, v] of Object.entries(own)) assert.ok(k in S && Number.isFinite(v), `${spec.archive} record ${r} ${k}: ${v}`);
+    }
     assert.ok(S.focal > 100 && S.focal < 1000, `${spec.archive} focal ${S.focal}`);
     if (spec.weapon === 'longblade') assert.ok(S.blade_w > 0 && S.blade_w < S.blade_len, 'a blade longer than wide');
     const { records: ownLights = {}, ...L } = table(spec, 'light');
