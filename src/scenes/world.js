@@ -642,7 +642,8 @@ import { hasActiveEffect } from '../systems/effects.js';   // PEERLIGHT2: my Lig
 import { combatVisualsOn, peerDraw } from '../systems/combatVisuals.js';   // INVIS-LOOK: a concealed peer, drawn as the enhanced lane draws a concealed foe
 import { isEntityWaterWalking, assignModBundle, removeBundleNamed, WATER_WALKING_SILENT_KIND } from '../systems/effects.js';   // CSA-I: the boat's water walk
 import { UNITS_PER_METRE, CAMP_ROAD_CLEAR_M } from '../world/road/roadClearance.js';   // FOREST1: and which picks are sites, and a site's footprint   // ROADS-CLEAR: WoD sites and pieces, and the camps, off the painted roads
-import { nearRoad } from '../world/road/roadBand.js';   // AUDIT TAMRIEL-WIDE C2: ROADS-CLEAR past the Bay
+import { nearRoad } from '../world/road/roadBand.js';
+import { groundByteOf, grassOnRoad } from '../world/road/roadLine.js';   // the grass to a road's own line   // AUDIT TAMRIEL-WIDE C2: ROADS-CLEAR past the Bay
 import { gateClearFor, createGateClearSweep } from '../world/gate/gateClearance.js';   // GATE-CLEAR: WoD's rock off the day's Oblivion Gate
 import { raidMapMarks } from '../ui/eventMapMarks.js';   // EVENT-TIP: the towns under attack, on the held map
 import { StreamingWorldState, TerrainSlots, worldCoordToMapPixel, locationWorldRect, isInLocationRect, mapPixelToWorldCoords, SCENE_MAP_RATIO } from '../world/streamingWorld.js';   // HCC: StreamingWorld.SceneMapRatio; AUDIT BRANCH (WoD) L1-3: DFU's terrain array; AUDIT 68 S22: the load list's one order
@@ -32664,7 +32665,7 @@ const _pixelOrder = [];   // NEAR-FIRST: the frame's pixel walk, nearest first -
         const lx = x - t[0]; const lz = z - t[2];
         const tx = Math.floor(lx / 6.4); const tz = Math.floor(lz / 6.4);
         const ti = tz * TERRAIN_TILE_DIM + tx;
-        const byte = p.tilemapBytes[ti];
+        const byte = groundByteOf(p, ti);   // a painted tile's blades on the land under it (world/road/roadLine.js)
         const rec = byte >> 2;
         // ECOTONE1: at a climate border the root stands in the climate the ground's border gives it - its grass, its puddles
         const ga = p.ecoGround ? borderGround(p, lx, lz) : p.groundArchive;
@@ -32676,7 +32677,7 @@ const _pixelOrder = [];   // NEAR-FIRST: the frame's pixel walk, nearest first -
         // marching squares write - so the record cannot tell a path from
         // a field's edge and the placer grew a lawn straight down every
         // track. The painter knows, and now says (world/road/roadPainter.js).
-        if (p.paths?.[ti]) return null;
+        if (grassOnRoad(p, ti, lx / 6.4, lz / 6.4)) return null;   // and off the road's own line, not its tiles
         // WOD2: and not across a World of Daggerfall site - DFU keeps its
         // nature off the loader's locationRect, and the grass is this
         // lane's nature underfoot; a camp's floor or a rock field's
@@ -32725,7 +32726,7 @@ const _pixelOrder = [];   // NEAR-FIRST: the frame's pixel walk, nearest first -
         const { p, t } = hit;
         const lx = x - t[0]; const lz = z - t[2];
         const tx = Math.floor(lx / 6.4); const tz = Math.floor(lz / 6.4);
-        const rec = p.tilemapBytes[tz * TERRAIN_TILE_DIM + tx] >> 2;
+        const rec = groundByteOf(p, tz * TERRAIN_TILE_DIM + tx) >> 2;   // under a painted tile, the land's
         return groundMeanColour.get(p.ecoGround ? borderGround(p, lx, lz) : p.groundArchive)?.[rec] ?? null;   // ECOTONE1: the border's
       };
       // GRASS-LIT2: the ground's normal under a blade - the drawn surface's own (the near grid's vertex normals over the

@@ -21,6 +21,8 @@ import { townLookBase } from '../world/urban/townLook.js';
 import { INTERIOR_SEASON } from '../world/climateSwaps.js';
 import { tileWaters } from '../world/settlement/settlementStand.js';
 import { trs } from '../world/mat4.js';
+import { stampStreets } from '../world/road/roadLine.js';   // its streets drawn by its pixel's lines
+import { roadEdgesOn } from '../render/roadEdgeGlsl.js';   // whether the ground draws its roads by their lines
 import { pageHas } from '../systems/pageQuery.js';
 import { isResidence } from '../world/buildingNames.js';
 
@@ -88,10 +90,10 @@ const IDENTITY = trs(0, 0, 0, 0, 0, 0);
 /**
  * A settlement on its built pixel, dressed: its plan, its pieces and its doors, pixel-local. Pure but for the model map.
  * a grown town's outskirts carry their own input and job (world/settlement/townGrowth.js); every settlement takes `slot`'s run.
- * @param {{ px: number, py: number, tilemap?: Uint8Array, settlement: { ordinal: number, layout: any, growth?: boolean, input?: any, job?: any } }} p
- * @param {any} blocksFile @param {number} [slot]
+ * @param {{ px: number, py: number, tilemap?: Uint8Array, roadLine?: Uint32Array|null, settlement: { ordinal: number, layout: any, growth?: boolean, input?: any, job?: any } }} p
+ * @param {any} blocksFile @param {number} [slot] @param {boolean} [lines] whether the ground draws its roads by their lines
  */
-export function standSettlement(p, blocksFile, slot = -1) {
+export function standSettlement(p, blocksFile, slot = -1, lines = roadEdgesOn()) {
   const held = p.settlement, row = held.growth ? null : SETTLEMENT_ROWS[held.ordinal];
   if (!(slot >= 0 && slot < SETTLEMENT_SLOTS) || (held.growth ? !(held.input && held.job) : !row)) return null;
   const input = held.growth ? held.input : settlementInput(row, p.px, p.py), L = held.layout;
@@ -103,6 +105,14 @@ export function standSettlement(p, blocksFile, slot = -1) {
   // paved whole (a quay's)
   const wet = p.tilemap ? tileWaters(p.tilemap) : null;
   const dry = (/** @type {any} */ pad) => !wet || !padSpots(pad.poly).some(([e, n]) => wet(e, n));
+  // where the ground draws its roads by their lines, its streets on its dry cut pads are stamped into them -
+  // drawn on its yards by the terrain with their own soft edge - and its ground model lays no street quad
+  const lined = !!lines && !!p.roadLine;
+  if (lined) {
+    const padOf = new Map(plan.pads.map((pad) => [pad.id, pad])), shift = (/** @type {readonly (readonly number[])[]} */ ring) => ring.map(([e, n]) => [e + plan.origin.east, n + plan.origin.north]);
+    const onDryCut = (street) => { const pad = padOf.get(street.pad); return pad && !pad.legacy && pad.base !== 'raised' && dry(pad); };
+    stampStreets(/** @type {Uint32Array} */ (p.roadLine), plan.streets.filter(onDryCut).map((street) => ({ width: street.width, path: shift(street.path), within: shift(/** @type {any} */ (padOf.get(street.pad)).poly) })));
+  }
   const pieces = plan.buildings.map((b, i) => {
     const piece = buildingPiece(plan, b, /** @type {number} */ (floorOf.get(b.pad)) + (b.lift ?? 0), style);
     const record = buildingRecord(town, b, piece.area);
@@ -113,16 +123,16 @@ export function standSettlement(p, blocksFile, slot = -1) {
   if (pieces.length >= SETTLEMENT_MODEL_RUN - 1) return null;   // its features keep the run's last id
   return {
     yard: yardMesh(plan, L.datum, dry),
-    row, name, plan, town, datum: L.datum, groundId: groundModelId(run), ground: groundModel(plan, L.datum, new Map(L.cells.map((c) => [c.id, c])), style, dry),
+    row, name, plan, town, datum: L.datum, groundId: groundModelId(run), ground: groundModel(plan, L.datum, new Map(L.cells.map((c) => [c.id, c])), style, dry, !lined), lined,
     featuresId: featuresModelId(run), features: featuresModel(plan, L.datum, style), solids: featureSolids(plan), pieces, climateBase: townLookBase(style) ?? 300,
   };
 }
 
 /**
  * @param {{ renderer?: any, pipeline?: any, collider?: () => any, built: () => Iterable<any>, translation: (px: number, py: number, out?: number[]) => number[],
- *   blocksFile?: () => any, feet?: () => (number[]|null), exterior?: () => boolean }} deps
+ *   blocksFile?: () => any, feet?: () => (number[]|null), exterior?: () => boolean, lines?: () => boolean }} deps
  */
-export function createSettlementHost({ renderer = null, pipeline = null, collider = () => null, built, translation, blocksFile = () => null, feet = () => null, exterior = () => true }) {
+export function createSettlementHost({ renderer = null, pipeline = null, collider = () => null, built, translation, blocksFile = () => null, feet = () => null, exterior = () => true, lines = roadEdgesOn }) {
   installSettlementModels();
   /** @type {Map<string, any>} */ const stood = new Map();
   const broken = new WeakSet();   // a plan whose stand threw: tried once, its run given back
@@ -140,7 +150,7 @@ export function createSettlementHost({ renderer = null, pipeline = null, collide
     /** @type {any} */ let made = null;
     /** @type {any} */ let s = null;
     try {
-      made = standSettlement(p, blocksFile(), slot);
+      made = standSettlement(p, blocksFile(), slot, lines());   // its streets the lines' where the ground draws them
       if (!made) { releaseSlot(slot); return; }
       _models.set(made.groundId, made.ground);
       _models.set(made.featuresId, made.features);
@@ -282,6 +292,7 @@ export function createSettlementHost({ renderer = null, pipeline = null, collide
       const town = stood.get(`${pixel.px},${pixel.py}`);
       if (!town?.yard?.indices.length) return false;
       if (!town.yardSurface) { town.yardOwner = drawer; town.yardSurface = drawer.createTerrainDecal(town.yard.positions, town.yard.normals, town.yard.indices); }
+      if (town.lined && !town.linesWritten && drawer.writeTilemapTexture) { drawer.writeTilemapTexture(pixel.tilemapTex, pixel._dwBytes ?? pixel.tilemapBytes, 128); town.linesWritten = true; }   // its streets into its pixel's texture
       toward(drawer.gl, YARD_DEPTH_STEPS, () => drawer.drawTerrain(town.yardSurface, pixel._pixelMatrix, arrayTex, pixel.tilemapTex, 6.4, false, eco, snow));
       yardsDrawn++;
       return true;

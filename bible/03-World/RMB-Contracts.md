@@ -299,6 +299,12 @@ and snow (`settlementHost.js` `drawYards`). So a yard wears the climate, the lan
 as the land round the town does. A pad on its pixel's water keeps its paving, a quay's. The collider files the yards as
 the pads' floor.
 
+Where the enhanced ground draws roads by their lines (`Roads.md`, ROAD-LINE), a settlement's streets on its dry cut
+pads are stamped into its pixel's lines (`roadLine.js` `stampStreets`): each stretch a capsule at its width, a street of
+4 m or more the paving's and a narrower lane the dirt's, drawn no narrower than 3.6 m. The terrain draws them on the
+yards with their own soft edge, and the ground model lays no street quad. The classic skin keeps the quads. The pixel's
+texture takes the streets on the yards' first draw.
+
 A lift parts two surfaces only while the depth buffer's step is finer than it: 6 cm holds to about 450 m, and a town is
 drawn out to the far plane. So the ground model is drawn four depth steps toward the eye and the yards two
 (`GROUND_DEPTH_STEPS`, `YARD_DEPTH_STEPS`, polygon offset), and a street wins over its yard and a yard over the carved

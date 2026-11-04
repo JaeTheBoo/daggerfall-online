@@ -7,7 +7,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { yardMesh, YARD_LIFT, STREET_LIFT, earClip, groundModel, buildingLook, buildingPiece, buildingInterior, buildingRecord, interiorPoolOf, groundModelId, buildingModelId, featuresModelId, isSettlementModelId, SETTLEMENT_MODEL_BASE, WALL_DROP, FLIGHT_STEP, interiorCacheKey } from '../../../src/world/settlement/settlementModels.js';
-import { standSettlement, createSettlementHost, slotsFree, GROUND_DEPTH_STEPS, YARD_DEPTH_STEPS, fullResGround } from '../../../src/scenes/settlementHost.js';
+import { standSettlement, createSettlementHost, slotsFree, releaseSlot, GROUND_DEPTH_STEPS, YARD_DEPTH_STEPS, fullResGround } from '../../../src/scenes/settlementHost.js';
 import { layoutSettlement } from '../../../src/world/settlement/settlementLayout.js';
 import { dressSettlement } from '../../../src/world/settlement/settlementGen.js';
 import { SETTLEMENT_ROWS, settlementInput, settlementPlaceId } from '../../../src/world/settlement/settlementPlaces.js';
@@ -26,6 +26,7 @@ import { standTownGrowth, townGrowthJob } from '../../../src/world/settlement/to
 import { generateSettlement } from '../../../src/world/settlement/settlementGen.js';
 import { MAX_TERRAIN_HEIGHT, STREAMING_TERRAIN_SCALE } from '../../../src/world/terrain/terrainSampler.js';
 import { tileWaters } from '../../../src/world/settlement/settlementStand.js';
+import { emptyRoadLine, roadLineAt } from '../../../src/world/road/roadLine.js';
 
 
 const ROW = SETTLEMENT_ROWS.find((r) => r.province === 'Hammerfell');
@@ -491,6 +492,44 @@ test('RMBC4 AT EVERY RANGE: the ground (its streets, links and decks) drawn more
     const world = readFileSync(new URL('../../../src/scenes/world.js', import.meta.url), 'utf8');
     assert.match(world, /const strideFor = \(px, py\) => \(\(lodOn\s*&& Math\.max\([^;]*>= LOD_NEAR && !fullResGround\(built\.get\(`\$\{px\},\$\{py\}`\)\)\)\s*\? LOD_STRIDE : 1\);/, 'the far ring\'s coarse grid never under a settlement');
   });
+});
+
+test('RMBC4 ROAD-LINE: where the ground draws its roads by their lines, a settlement\'s streets on its dry cut pads are stamped into its pixel\'s lines - drawn on its yards by the terrain, their edges soft - and its ground model lays no street quad; the pixel\'s texture takes them on the yards\' first draw, once, over a deep water\'s clipped bytes where it stands; the classic skin keeps its quads (mutants: the stamp, the quads kept, the write, the clip\'s bytes, the pad unread)', () => {
+  const free = slotsFree();
+  const p = { ...P, tilemap: new Uint8Array(128 * 128).fill(2), roadLine: emptyRoadLine(), tilemapBytes: new Uint8Array(128 * 128), tilemapTex: { tex: 9 } };
+  const lined = standSettlement(p, null, 0, true), plain = standSettlement({ ...P, tilemap: p.tilemap }, null, 1, true), classic = standSettlement({ ...p, roadLine: emptyRoadLine() }, null, 2, false);
+  assert.ok(lined.lined && !plain.lined && !classic.lined, 'lined only with the lines and the skin that draws them');
+  assert.ok(lined.ground.indices.length < classic.ground.indices.length, 'no street quad where the lines draw the streets');
+  const groundless = groundModel(plan, L.datum, new Map(L.cells.map((c) => [c.id, c])), ROW.style, () => false, false), paved = groundModel(plan, L.datum, new Map(L.cells.map((c) => [c.id, c])), ROW.style, () => false);
+  assert.ok(groundless.indices.length < paved.indices.length);
+  const o = plan.origin, street = plan.streets.find((st) => { const d = plan.pads.find((x) => x.id === st.pad); return d && !d.legacy && d.base !== 'raised'; });
+  const [a, b] = street.path, mid = [(a[0] + b[0]) / 2 + o.east, (a[1] + b[1]) / 2 + o.north];
+  assert.ok(Math.max(roadLineAt(p.roadLine, mid[0] / 6.4, mid[1] / 6.4).paved, roadLineAt(p.roadLine, mid[0] / 6.4, mid[1] / 6.4).dirt) > 0.99, 'its street in its pixel\'s lines');
+  // and within its pad: past a street's end, off every pad, no street drawn on the ground below
+  let past = 0;
+  for (const st of plan.streets.filter((x) => x.width >= 4)) {
+    const a0 = st.path.at(-2), b0 = st.path.at(-1), len = Math.hypot(b0[0] - a0[0], b0[1] - a0[1]);
+    if (!len) continue;
+    const q = [b0[0] + ((b0[0] - a0[0]) / len) * 1.8, b0[1] + ((b0[1] - a0[1]) / len) * 1.8];
+    if (plan.pads.some((x) => pointInRing(q, x.poly))) continue;
+    past++;
+    const sh = roadLineAt(p.roadLine, (q[0] + o.east) / 6.4, (q[1] + o.north) / 6.4);
+    assert.ok(Math.max(sh.paved, sh.dirt) < 0.5, `${st.id}: none past its pad's rim`);
+  }
+  assert.ok(past > 0, 'street ends at a rim read');
+  // the yards' first draw writes the texture, once
+  const writes = [];
+  const r = { drawMesh: () => {}, createTerrainDecal: () => ({}), destroyMesh: () => {}, drawTerrain: () => {}, writeTilemapTexture: (...args) => writes.push(args) };
+  const entries = [{ ...p, _pixelMatrix: new Float32Array(16), _dwBytes: Uint8Array.of(7) }];
+  const host = createSettlementHost({ pipeline: { getGpuMesh: () => Promise.resolve(null) }, built: () => entries, translation: (px, py, out = [0, 0, 0]) => out, lines: () => true });
+  host.frame();
+  host.drawYards(r, entries[0], 'set');
+  host.drawYards(r, entries[0], 'set');
+  assert.equal(writes.length, 1, 'once');
+  assert.deepEqual([writes[0][0], writes[0][1], writes[0][2]], [entries[0].tilemapTex, entries[0]._dwBytes, 128], 'over the clip\'s bytes');
+  host.destroyAll();
+  for (const k of [0, 1, 2]) releaseSlot(k);
+  assert.ok(slotsFree() >= free);
 });
 
 test('RMBC4 THE PAVING AND THE LINKS NEVER STAND APART: a street\'s band reaches past a bend no further than the stretch it meets, so no end overhangs its path; a flat link stands a street\'s lift over its pads; a link between decks is planks on posts (mutants: a bend filled a half-width whatever follows; a flat link at its pads\' level; a deck link of stone)', () => {

@@ -49,7 +49,7 @@
   {
     "name": "GRASS-PATH1-a-blade-stands-on-a-painted-tile-again",
     "file": "src/scenes/world.js",
-    "old": "        if (p.paths?.[ti]) return null;",
+    "old": "        if (grassOnRoad(p, ti, lx / 6.4, lz / 6.4)) return null;   // and off the road's own line, not its tiles\n",
     "new": "",
     "tests": [
       "test/world/terrain/grasspath.test.js"

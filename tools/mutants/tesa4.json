@@ -110,8 +110,8 @@
   {
     "name": "TESA4-the-epoch-read-late",
     "file": "src/scenes/pixelBuild.js",
-    "old": "    const arenaRoadsAt = terrainGen.arenaRoadsEpoch;   // TESA4: the Arena roads' layer this job is built with\n    const { yardPaths, yardGround, samples, tilemap, positions, normals, bed: carved, tilemapBytes, avg, nature, withRoads, paths, landProps, wodAverages, graht, beach, roadside, townGround, arenaRoads, bridges, meets, settlement } = await terrainGen.generate({",
-    "new": "    const { yardPaths, yardGround, samples, tilemap, positions, normals, bed: carved, tilemapBytes, avg, nature, withRoads, paths, landProps, wodAverages, graht, beach, roadside, townGround, arenaRoads, bridges, meets, settlement } = await terrainGen.generate({",
+    "old": "    const arenaRoadsAt = terrainGen.arenaRoadsEpoch;   // TESA4: the Arena roads' layer this job is built with\n    const { yardPaths, yardGround, samples, tilemap, positions, normals, bed: carved, tilemapBytes, roadLine, avg, nature, withRoads, paths, landProps, wodAverages, graht, beach, roadside, townGround, arenaRoads, bridges, meets, settlement } = await terrainGen.generate({",
+    "new": "    const { yardPaths, yardGround, samples, tilemap, positions, normals, bed: carved, tilemapBytes, roadLine, avg, nature, withRoads, paths, landProps, wodAverages, graht, beach, roadside, townGround, arenaRoads, bridges, meets, settlement } = await terrainGen.generate({",
     "tests": [
       "test/tesa4_roads.test.js"
     ]

@@ -165,8 +165,8 @@
   {
     "name": "ORGANIC-paving-host-unstyled",
     "file": "src/scenes/settlementHost.js",
-    "old": "ground: groundModel(plan, L.datum, new Map(L.cells.map((c) => [c.id, c])), style, dry),",
-    "new": "ground: groundModel(plan, L.datum, new Map(L.cells.map((c) => [c.id, c])), undefined, dry),",
+    "old": "ground: groundModel(plan, L.datum, new Map(L.cells.map((c) => [c.id, c])), style, dry, !lined),",
+    "new": "ground: groundModel(plan, L.datum, new Map(L.cells.map((c) => [c.id, c])), undefined, dry, !lined),",
     "tests": [
       "test/world/settlement/rmbc4_stand.test.js"
     ]
@@ -1393,7 +1393,7 @@
   {
     "name": "RMBC4-street-paved",
     "file": "src/world/settlement/settlementModels.js",
-    "old": "  for (const street of plan.streets ?? []) {",
+    "old": "  for (const street of streets ? plan.streets ?? [] : []) {",
     "new": "  for (const street of []) {",
     "tests": [
       "test/world/settlement/rmbc4_stand.test.js"

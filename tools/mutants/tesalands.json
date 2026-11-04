@@ -741,8 +741,8 @@
   {
     "name": "TL-kernel-clears-again",
     "file": "src/world/terrain/terrainGen.js",
-    "old": "  return { samples, tilemap, positions: grid.positions, normals: grid.normals, bed: grid.bed, tilemapBytes, avg, nature,",
-    "new": "  if (landProps.length) for (let i = nature.length - 1; i >= 0; i--) for (let j = 0; j < landProps.length; j += 8) if (Math.hypot(nature[i].x - landProps[j], nature[i].z - landProps[j + 2]) < 12) { nature.splice(i, 1); break; }\n  return { samples, tilemap, positions: grid.positions, normals: grid.normals, bed: grid.bed, tilemapBytes, avg, nature,",
+    "old": "  return { samples, tilemap, positions: grid.positions, normals: grid.normals, bed: grid.bed, tilemapBytes, roadLine, avg, nature,",
+    "new": "  if (landProps.length) for (let i = nature.length - 1; i >= 0; i--) for (let j = 0; j < landProps.length; j += 8) if (Math.hypot(nature[i].x - landProps[j], nature[i].z - landProps[j + 2]) < 12) { nature.splice(i, 1); break; }\n  return { samples, tilemap, positions: grid.positions, normals: grid.normals, bed: grid.bed, tilemapBytes, roadLine, avg, nature,",
     "tests": [
       "test/world/tesalands_flora.test.js"
     ]

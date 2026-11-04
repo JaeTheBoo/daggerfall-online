@@ -83,7 +83,7 @@ function outward(ring, i) {
  * @param {string} [style] its style's key: its terraces' paving (settlementStyles.js `ground`)
  * @param {(pad: import('./settlementContract.js').Pad) => boolean} [bare] a pad whose top is its yard (yardMesh): no paving
  */
-export function groundModel(plan, datum, cells, style = 'IliacBay', bare = () => false) {
+export function groundModel(plan, datum, cells, style = 'IliacBay', bare = () => false, streets = true) {
   const mb = new MeshBuilder(), Y = new Map(plan.pads.map((p) => [p.id, datum + p.y]));
   const ground = art(CAPITAL_ART[SETTLEMENT_STYLES[style]?.ground] ?? CAPITAL_ART.bridgeStone);   // its style's paving
   for (const pad of plan.pads) {
@@ -104,7 +104,7 @@ export function groundModel(plan, datum, cells, style = 'IliacBay', bare = () =>
   // each street's band paved over its pad's yard: a quad a stretch, overlapping at a bend (one picture, laid by the world's
   // axes, so the overlap shows no seam) by no more than the stretch it meets runs, so no end overhangs its path; never on a
   // deck, whose planks are its street
-  for (const street of plan.streets ?? []) {
+  for (const street of streets ? plan.streets ?? [] : []) {
     const pad = padById.get(street.pad);
     if (!pad || pad.legacy || pad.base === 'raised') continue;
     const y = /** @type {number} */ (Y.get(pad.id)) + STREET_LIFT, half = street.width / 2, path = street.path;

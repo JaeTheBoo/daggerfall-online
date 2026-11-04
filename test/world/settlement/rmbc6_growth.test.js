@@ -237,7 +237,7 @@ test('RMBC6 the wiring (by source): the kernel grows a location\'s pixel, the bu
   assert.match(read('scenes/pixelBuild.js'), /\n {6}growth: growthJobKnown\(groundLocation, px, py\),/);
   assert.match(read('scenes/tamrielSweepsHost.js'), /\|\| townWallReadyAt\(p\.px, p\.py\) \|\| growthReadyAt\(p\.px, p\.py\);/, 'a pixel whose growth waited, built again as its roads land');
   assert.match(read('scenes/groundFrameHost.js'), /return settlementMovedAt\(stood\.settlement, origin, x, z, heightCell\);/);
-  assert.match(read('scenes/settlementHost.js'), /const slot = takeSlot\(\);\n[^]*?try \{\n\s+made = standSettlement\(p, blocksFile\(\), slot\);/);
+  assert.match(read('scenes/settlementHost.js'), /const slot = takeSlot\(\);\n[^]*?try \{\n\s+made = standSettlement\(p, blocksFile\(\), slot, lines\(\)\);/);
 });
 
 test('RMBC6 a settlement\'s ground is kept by the herbs and the ore as by the trees: a grown town\'s town and outskirts as one, a published one\'s own, a plain town\'s rect (mutants: the herbs, the ore, the outskirts forgotten)', async () => {

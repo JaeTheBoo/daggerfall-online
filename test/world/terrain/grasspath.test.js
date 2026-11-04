@@ -91,7 +91,7 @@ test('GRASS-PATH1: the mask is null on a roadless pixel and the painter is uncha
   // the line that hands the mask to paintRoads, so a mutant that returned
   // `paths: null` - the mask built, filled, and then dropped at the door -
   // sailed straight past it.
-  assert.match(gen, /tilemapBytes, avg, nature,\n\s+paths,/, 'the mask rides the kernel’s answer OUT, not just in');
+  assert.match(gen, /tilemapBytes, roadLine, avg, nature,\n\s+paths,/, 'the mask rides the kernel’s answer OUT, not just in');
   assert.equal(typeof generatePixelTerrain, 'function');
   const worker = read('src/world/terrain/terrainGenWorker.js');
   assert.match(worker, /if \(out\.paths\) transfer\.push\(out\.paths\.buffer\);/, 'transferred when present, never when null');
@@ -99,7 +99,7 @@ test('GRASS-PATH1: the mask is null on a roadless pixel and the painter is uncha
 
 test('GRASS-PATH1 / GRASS-WET1: the host keeps no blade on a painted tile or a tile with a water corner', () => {
   const w = hostText('src/scenes/world.js');
-  assert.match(w, /if \(p\.paths\?\.\[ti\]\) return null;/, 'a painted tile grows nothing');
+  assert.match(w, /if \(grassOnRoad\(p, ti, lx \/ 6\.4, lz \/ 6\.4\)\) return null;/, 'a painted tile grows nothing off its road\'s own line - the painters\' mask where no line draws (world/road/roadLine.js grassOnRoad)');
   assert.match(w, /if \(waterCorners\(byte, WATER_DRAW_MASK_TABLE\)\) \{\n\s+const puddle = [^\n]*\n\s+if \(!puddle \|\| [^\n]*\) return null;\n\s+\}/, 'nor does a tile with any corner in water - save a puddle record\'s dry ground (WATER-PUDDLE, test/world/waterpuddle.test.js)');
   assert.match(w, /import \{ waterCorners, WATER_DRAW_MASK_TABLE \} from '\.\.\/world\/water\/waterCorners\.js';/, 'from the one table that owns the question');
   assert.match(w, /^\s+paths,\s+\/\/ GRASS-PATH1/m, 'the mask rides the built pixel');

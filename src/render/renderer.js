@@ -1513,6 +1513,13 @@ export const INTERIOR_CLEAR = Object.freeze([0, 0, 0, 1.0]);
 /** RW1: the view out's clear - nothing at all, so the background paints its sky wherever the street drew nothing. */
 export const VIEW_OUT_CLEAR = Object.freeze([0, 0, 0, 0]);
 
+/** a tilemap's bytes and its road lines as one texture's texels - the byte, then its three words. Exported for
+ *  the tests. @param {Uint8Array} bytes @param {Uint32Array} line world/road/roadLine.js roadLineBytes' */
+export function withLine(bytes, line) {
+  const out = new Uint32Array(bytes.length * 4);
+  for (let i = 0; i < bytes.length; i++) { out[i * 4] = bytes[i]; out[i * 4 + 1] = line[i * 3]; out[i * 4 + 2] = line[i * 3 + 1]; out[i * 4 + 3] = line[i * 3 + 2]; }
+  return out;
+}
 /** AUDIT 65 RS-3: the texture unit the cloud-shadow map is RESERVED on
  *  (_uploadCloudShadow). It used to be 7, which is also where the
  *  Dynamic Skies pass lands `_MoonTex`: that mod binds its nine
@@ -7778,13 +7785,16 @@ void main() { vec4 t = texture(uTex, vUV); if (t.a < 0.5) discard; outColor = ve
   }
 
   /** Upload a 128x128 tilemap byte texture (R8UI, NEAREST). */
-  uploadTilemapTexture(bytes, dim) {
+  /** With a pixel's road lines (world/road/roadLine.js), four words a texel - its byte in red as ever, its
+   *  ground and its lines' distances in the rest; without, the byte alone. */
+  uploadTilemapTexture(bytes, dim, line = null) {
     const gl = this.gl;
     const tex = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, tex);
     this._tex0Bound = null;   // PERF-TEX3: this path owns unit 0 - the shadow may not speak for it
     gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8UI, dim, dim, 0, gl.RED_INTEGER, gl.UNSIGNED_BYTE, bytes);
+    if (line) { this._lineOf.set(tex, line); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32UI, dim, dim, 0, gl.RGBA_INTEGER, gl.UNSIGNED_INT, withLine(bytes, line)); }
+    else gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8UI, dim, dim, 0, gl.RED_INTEGER, gl.UNSIGNED_BYTE, bytes);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
@@ -7800,9 +7810,13 @@ void main() { vec4 t = texture(uTex, vUV); if (t.a < 0.5) discard; outColor = ve
     gl.bindTexture(gl.TEXTURE_2D, tex);
     this._tex0Bound = null;   // PERF-TEX3: this path owns unit 0 - the shadow may not speak for it
     gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
-    gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, dim, dim, gl.RED_INTEGER, gl.UNSIGNED_BYTE, bytes);
+    const line = this._lineOf.get(tex);   // a texture with lines takes its bytes beside them
+    if (line) gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, dim, dim, gl.RGBA_INTEGER, gl.UNSIGNED_INT, withLine(bytes, line));
+    else gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, dim, dim, gl.RED_INTEGER, gl.UNSIGNED_BYTE, bytes);
     gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4);
   }
+  /** each tilemap texture's road lines, by the texture (uploadTilemapTexture's). */
+  /** @type {WeakMap<object, Uint32Array>} */ _lineOf = new WeakMap();
   /** Upload/cache a ground archive as a 64x64 TEXTURE_2D_ARRAY. */
   uploadTileArray(archive, layers) {
     const steps = this.uploadTileArraySteps(archive, layers);

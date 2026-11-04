@@ -27,6 +27,7 @@ import { reliefFlat, capitalReliefGround } from './capitalRelief.js';   // SOLIT
 import { standSettlementGround, settlementTreeFlats, pixelWaters, tileWaters } from '../settlement/settlementStand.js';   // a settlement's pads carved in, and its yard trees
 import { standTownGrowth, growthClearing } from '../settlement/townGrowth.js';   // a town's outskirts
 import { buildTerrainGrid, convertTilemap } from './terrainSurface.js';
+import { roadLineBytes, emptyRoadLine } from '../road/roadLine.js';   // a road drawn by its own line
 import { assignTiles, blendLocationTerrain, calcAvgMaxHeight, generateTileData, townGroundMask, unstampOffShape, townRoadRing, WATER } from './terrainTiles.js';
 import { townGroundMaskBefore } from './townBlendBefore.js';   // FB1028 YARDS Y2: the yards' ground as #1184 drew it
 import { layoutNature, layoutLandProps } from './terrainNature.js';
@@ -182,6 +183,7 @@ export function generatePixelTerrain({ woods, px, py, stride = 1, tilemap, locat
   // blend around it. `roads` is null in a solo build with no network
   // loaded and the pipeline is then byte-for-byte what it was.
   const tileData = generateTileData(classic ?? samples, px, py);
+  const natural = tileData.slice();   // the corners as the land had them, before any road wore them
   // GRASS-PATH1: the painter's own record of which tiles it wrote, so
   // the grass placer can keep off a path it cannot name by record.
   let paths = null;
@@ -263,6 +265,7 @@ export function generatePixelTerrain({ woods, px, py, stride = 1, tilemap, locat
   const wet = inBay(px, py) ? tileWaters(tilemap) : landforms ? pixelWaters(px, py) : null;   // the Bay's water its tiles' (its rivers the painter's); past it the rivers and lakes the landforms carved and a region's
   const settlement = hasLocation ? (growth && locationRect && roads ? standTownGrowth(px, py, samples, growth, locationRect, { paths, tilemap, camps, wet }) : null) : standSettlementGround(px, py, samples, bare, wet);
   const tilemapBytes = convertTilemap(tilemap);
+  const roadLine = roadLineBytes({ tiles: tilemapBytes, paths, natural, corners: tileData }) ?? (settlement ? emptyRoadLine() : null);   // (world/road/roadLine.js) a settlement's streets stamped in on the host
   // PERF-EXT26: the one grid law, the restride's too; AUDIT WATER-NEXT P1: and the bed under its water, carved here
   const grid = restrideGrid({ woods, px, py, stride, samples, landforms, bed: bed ? tilemapBytes : null, meets: meetsOf(meets, landforms) });
   // FOREST1's places - the location (hidden or not, as the caller says) and every World of Daggerfall SITE (the loader's
@@ -305,7 +308,7 @@ export function generatePixelTerrain({ woods, px, py, stride = 1, tilemap, locat
   // feet of those it stands (scenes/pixelBuild.js: a landmark the gate's clearing or a rock drops leaves its ground's own)
   const landProps = natureOpts.lands ? layoutLandProps(samples, tilemap, natureOpts) : new Float32Array(0);
   nature.push(...settlementTreeFlats(settlement, nature, natureArchive));   // a settlement's yard trees: the land's own live species
-  return { samples, tilemap, positions: grid.positions, normals: grid.normals, bed: grid.bed, tilemapBytes, avg, nature,
+  return { samples, tilemap, positions: grid.positions, normals: grid.normals, bed: grid.bed, tilemapBytes, roadLine, avg, nature,
     paths,   // GRASS-PATH1: null when no network was present, as `withRoads` says, and no jungle trail ran (JUNGLE-TRAILS)
     roadside,   // JUNGLE-ROADSIDE: the jungle's roadside pairs (jungleLayout's), beside the flats - [] where none stands
     graht,   // GRAHT1: Valenwood's graht-oaks (jungleLayout's), beside the flats - empty where none stands

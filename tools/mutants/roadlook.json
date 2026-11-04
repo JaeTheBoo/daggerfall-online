@@ -129,8 +129,8 @@
   {
     "name": "ROAD-LOOK-glsl-the-switch-unread",
     "file": "src/render/roadEdgeGlsl.js",
-    "old": "  if (uRoadEdge <= 0.0 || !reTakes(data)) return own;",
-    "new": "  if (!reTakes(data)) return own;",
+    "old": "vec3 roadEdge(vec3 own, highp uint data, vec2 p, vec2 gx, vec2 gy, int t) {\n  if (uRoadEdge <= 0.0) return own;",
+    "new": "vec3 roadEdge(vec3 own, highp uint data, vec2 p, vec2 gx, vec2 gy, int t) {\n",
     "tests": [
       "test/world/road/roadlook.test.js"
     ]
@@ -147,8 +147,8 @@
   {
     "name": "ROAD-LOOK-glsl-the-gradient-unturned",
     "file": "src/render/roadEdgeGlsl.js",
-    "old": "  vec2 dux = transpose(ROT[t]) * gx, duy = transpose(ROT[t]) * gy;",
-    "new": "  vec2 dux = gx, duy = gy;",
+    "old": "  // the coordinate's own gradient, back from the fragment's turn (ROT is orthonormal)\n  vec2 dux = transpose(ROT[t]) * gx, duy = transpose(ROT[t]) * gy;",
+    "new": "  // the coordinate's own gradient, back from the fragment's turn (ROT is orthonormal)\n  vec2 dux = gx, duy = gy;",
     "tests": [
       "test/world/road/roadlook.test.js"
     ]

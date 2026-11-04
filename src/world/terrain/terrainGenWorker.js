@@ -147,6 +147,7 @@ function handle(m) {
     const out = generatePixelTerrain({ ...m, woods, roads, sites, beyond, climates });
     const transfer = [out.samples.buffer, out.tilemap.buffer, out.positions.buffer, out.normals.buffer, out.tilemapBytes.buffer];
     if (out.paths) transfer.push(out.paths.buffer);   // GRASS-PATH1: null on a roadless pixel, and a null is not a buffer
+    if (out.roadLine) transfer.push(out.roadLine.buffer);   // null where nothing is painted
     if (out.beach) transfer.push(out.beach.buffer);   // AUDIT LANDFORMS II H2: a location's DFU blend, with the row on
     if (out.landProps?.length) transfer.push(out.landProps.buffer);   // TESA-LANDS: the landmarks (a Fens pixel's 5,000 reeds)
     transfer.push(...bedBuffers(out.bed));   // The bed, carved here; WATER-LEVEL: and its sheet

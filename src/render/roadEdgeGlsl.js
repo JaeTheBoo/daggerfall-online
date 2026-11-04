@@ -10,6 +10,7 @@
 // (renderer.js `roadEdges`, roadEdgesOn below): 0 draws every tile as DFU does - the classic skin, the kill door. It is
 // declared after the program's ROT and TRANS tables, which it turns a neighbour's picture by.
 import { ROAD_EDGE, ROAD_EDGE_WET, ROAD_PAVING, ROAD_RECORDS } from '../world/road/roadEdge.js';
+import { ROAD_LINE, LINE_FAR, LINE_DIRT, LINE_PAVING } from '../world/road/roadLine.js';
 import { GROUND_RECORD_LIMIT } from '../world/terrain/terrainTiles.js';
 import { pageParam } from '../systems/pageQuery.js'; // the kill door
 import { isEnhanced } from '../systems/uiSkin.js'; // the skin
@@ -74,10 +75,56 @@ vec3 reTexel(highp uint d, highp ivec2 c, vec2 p, vec2 dux, vec2 duy) {
   int t = int(d & 3u);
   return ${decode}(textureGrad(uTileArr, vec3(ROT[t] * l + TRANS[t], float(d >> 2u)), ROT[t] * dux, ROT[t] * duy).rgb);
 }
+// A road drawn by its own line (world/road/roadLine.js). The tilemap's other words carry the ground under a
+// painted tile (plus one) and the paving's and dirt's distances, a byte each at the tile's four half-tile samples.
+highp uvec4 rlTexel(highp ivec2 s) { return texelFetch(uTilemap, s >> 1, 0); }
+vec2 rlBytes(highp uvec4 w, highp ivec2 s) {
+  highp uint sh = 8u * uint((s.x & 1) + 2 * (s.y & 1));
+  return (128.0 - vec2(float((w.b >> sh) & 255u), float((w.a >> sh) & 255u))) / ${f(ROAD_LINE.scale)};
+}
+// the paving's and the dirt's distances at p (tiles): the lesser of the bilinear of the half-tile samples about it and
+// their lower bound (each sample's distance less how far off it stands) and the slack - a narrow strip's middle kept in it
+vec2 rlField(vec2 p) {
+  vec2 q = p * 2.0 - 0.5, fl = floor(q), fr = q - fl;
+  highp ivec2 s0 = clamp(ivec2(fl), ivec2(0), ivec2(255)), s1 = clamp(ivec2(fl) + 1, ivec2(0), ivec2(255));
+  highp ivec2 s10 = ivec2(s1.x, s0.y), s01 = ivec2(s0.x, s1.y);
+  vec2 a = rlBytes(rlTexel(s0), s0), b = rlBytes(rlTexel(s10), s10), c = rlBytes(rlTexel(s01), s01), d = rlBytes(rlTexel(s1), s1);
+  vec2 bilinear = mix(mix(a, b, fr.x), mix(c, d, fr.x), fr.y);
+  vec4 r = vec4(length(fr), length(vec2(1.0 - fr.x, fr.y)), length(vec2(fr.x, 1.0 - fr.y)), length(1.0 - fr)) / ${f(ROAD_LINE.sub)};   // each sample's distance, tiles
+  vec2 bound = max(max(a - r.x, b - r.y), max(c - r.z, d - r.w));
+  return min(bilinear, bound + ${f(ROAD_LINE.bound)});
+}
+float rlWander(vec2 p) {
+  return ${ROAD_LINE.wander.map((octave, k) => `${f(octave.amp)} * (2.0 * reNoise(p, ${octave.cells}, ${ROAD_LINE.salt + k}u) - 1.0)`).join(' + ')};
+}
+// whether a tile's road is its line's: it is painted, or a line's sample about it stands within the reach
+bool rlNear(highp uvec4 me) {
+  highp uvec4 w = uvec4(me.b, me.a, 0u, 0u);
+  highp uint m = max(max(max(w.x & 255u, (w.x >> 8u) & 255u), max((w.x >> 16u) & 255u, w.x >> 24u)), max(max(w.y & 255u, (w.y >> 8u) & 255u), max((w.y >> 16u) & 255u, w.y >> 24u)));
+  return me.g != 0u || m > ${LINE_FAR}u;
+}
+// the paving's and the dirt's shares at p: the distance moved by the wander, across the edge
+vec2 rlShares(vec2 p) { return 1.0 - smoothstep(vec2(${f(-ROAD_LINE.soft)}), vec2(${f(ROAD_LINE.soft)}), rlField(p) + rlWander(p) * vec2(1.0, ${f(ROAD_LINE.dirtWander)})); }
+vec3 rlBase(highp uint layer, vec2 p, vec2 dux, vec2 duy) { return ${decode}(textureGrad(uTileArr, vec3(fract(p), float(layer)), dux, duy).rgb); }
+vec3 roadLine(vec3 own, highp uvec4 me, vec2 p, vec2 gx, vec2 gy, int t) {
+  vec2 dux = transpose(ROT[t]) * gx, duy = transpose(ROT[t]) * gy;   // the coordinate's own gradient, back from the turn
+  vec2 sh = rlShares(p);
+  vec3 col = own;
+  if (me.g != 0u) {   // a painted tile: the ground it was laid on, its own turn
+    highp uint g = me.g - 1u;
+    int tg = int(g & 3u);
+    col = ${decode}(textureGrad(uTileArr, vec3(ROT[tg] * fract(p) + TRANS[tg], float(g >> 2u)), ROT[tg] * dux, ROT[tg] * duy).rgb);
+  }
+  if (sh.y > 0.0) col = mix(col, rlBase(${LINE_DIRT}u, p, dux, duy), sh.y);
+  if (sh.x > 0.0) col = mix(col, rlBase(${LINE_PAVING}u, p, dux, duy), sh.x);
+  return col;
+}
+highp uvec4 rlCell(vec2 p) { return texelFetch(uTilemap, clamp(ivec2(floor(p)), ivec2(0), ivec2(127)), 0); }
 // WET1d: the stones' share at p (0 soil .. 1 paving/edges), smeared by the same corner law the picture edge uses
 float roadAmt(highp uint data, vec2 p) {
   bool ra = reStone(data);
   if (uRoadEdge <= 0.0) return ra ? 1.0 : 0.0;
+  if (rlNear(rlCell(p))) return rlShares(p).x;   // the paving's own share
   highp ivec2 c = clamp(ivec2(floor(p)), ivec2(0), ivec2(127));
   vec2 fr = p - vec2(c);
   highp ivec2 sg = ivec2(fr.x < 0.5 ? -1 : 1, fr.y < 0.5 ? -1 : 1);
@@ -92,7 +139,10 @@ float roadAmt(highp uint data, vec2 p) {
   return smoothstep(${f(0.5 - s)}, ${f(0.5 + s)}, lin + reWander(p));
 }
 vec3 roadEdge(vec3 own, highp uint data, vec2 p, vec2 gx, vec2 gy, int t) {
-  if (uRoadEdge <= 0.0 || !reTakes(data)) return own;
+  if (uRoadEdge <= 0.0) return own;
+  highp uvec4 me = rlCell(p);
+  if (rlNear(me)) return reTakes(data) || me.g != 0u ? roadLine(own, me, p, gx, gy, t) : own;   // its own line
+  if (!reTakes(data)) return own;
   highp ivec2 c = clamp(ivec2(floor(p)), ivec2(0), ivec2(127));
   vec2 fr = p - vec2(c);
   highp ivec2 sg = ivec2(fr.x < 0.5 ? -1 : 1, fr.y < 0.5 ? -1 : 1);

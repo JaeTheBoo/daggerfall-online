@@ -32,6 +32,20 @@ on the travel map and in the Overworld.
   road's of stone with arches and a parapet, a track's of timber on trestles. Narrower rivers are fords.
 - **The edge blend** (`src/world/road/roadEdge.js`, GLSL twin `src/render/roadEdgeGlsl.js`). The paving's hard tile
   line is blended into the ground beside it.
+- **Roads drawn by their own line** (`src/world/road/roadLine.js`, ROAD-LINE). A road's tiles make a staircase: a
+  curve steps, a gate road is a run of squares, a junction is a star. So the terrain worker rasterises what each painted
+  tile draws, half a tile at a time: the paving, half a flank, and a track's or a worn way's dirt corners. It takes each
+  shape's signed distance and smooths the paving's by 0.7 of a tile and the dirt's by a quarter. The pixel's tilemap
+  texture carries it beside each tile's byte, with the ground the road was laid on (`RGBA32UI`, its red the byte as
+  ever). The tile bytes never move: the Bay's stay Basic Roads' to the byte.
+- **How the line is drawn** (`src/render/roadEdgeGlsl.js` `rlField`). The enhanced terrain programs read the distance
+  off the four samples about a point: the lesser of their bilinear and their lower bound, so a narrow track's middle
+  stays inside it. They draw the road there, its edge soft and wandering, over the land under it. A diagonal is straight
+  to a hundredth of a tile, a whole-tile staircase to a quarter tile, a one-tile track whole. The classic skin draws its
+  tiles.
+- **Grass to the road's edge.** Where a pixel has lines, a blade stands on the land under a painted tile and keeps off
+  the road's line, not its tiles, its root the land's colour. A tile a painter marked that no line draws, a river's, stays
+  bare.
 
 ## Rules
 
@@ -48,7 +62,8 @@ on the travel map and in the Overworld.
 ## Daggerfall Unity
 
 Basic Roads is a DFU mod; the painter and data are ported 1:1. Departures: clear roadsides, the network past the Bay
-(land law, curves, named roads in Cyrodiil), fords and bridges over carved rivers, and the blended edge.
+(land law, curves, named roads in Cyrodiil), fords and bridges over carved rivers, the blended edge, and the road drawn
+by its line in the enhanced skin.
 
 ## Code and tests
 
@@ -58,6 +73,7 @@ Basic Roads is a DFU mod; the painter and data are ported 1:1. Departures: clear
 - `test/world/road/verge1.test.js`, `lptfit.test.js`, `fb1020c_trunkfit.test.js` - clear roadsides
 - `test/world/road/voyager1_land.test.js`, `voyager2_curves.test.js`, `voyager_cyrodiil.test.js` - past the Bay
 - `test/world/road/river_fords.test.js`, `test/world/road/roadlook.test.js` - fords, bridges, the edge blend
+- `test/world/road/roadline.test.js` - the road drawn by its line, its grass, a settlement's streets
 
 ## Open
 
