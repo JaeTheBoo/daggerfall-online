@@ -1,0 +1,102 @@
+#!/bin/bash
+# The beta's account service on the VPS: sign-in, the database, the saves, the vault and the crons. The dedicated box
+# reaches it over the line (box-link.sh) at 10.66.0.2:8787, and it reaches the box's relay at 10.66.0.1:8400.
+# Its keys come from the dedicated box, never minted here: the relay and game server hold their public halves.
+# Safe to run again: keys and data stay.
+set -euo pipefail
+APP=/srv/dfo/app
+BETA=/srv/dfo/beta
+ACCOUNT_PROCS=${ACCOUNT_PROCS:-8}
+LINK_SELF=${LINK_SELF:-10.66.0.2}
+RELAY_AT=${RELAY_AT:-10.66.0.1:8400}
+
+[ -f "$BETA/secrets/account.env" ] || { echo "no $BETA/secrets/account.env: move it from the dedicated box first"; exit 1; }
+grep -q '^VAULT_KEY=.' "$BETA/secrets/account.env" || { echo "account.env has no VAULT_KEY: the relay's homes could not reach the vault"; exit 1; }
+
+echo "== the app and its config"
+chown -R dfo:dfo "$APP" "$BETA"
+chmod 700 "$BETA/secrets"
+chmod 600 "$BETA/secrets/"*
+sudo -u dfo -H bash -euo pipefail <<'AS_DFO'
+cd /srv/dfo/app
+mkdir -p /srv/dfo/beta/state /srv/dfo/beta/run
+# server/'s install holds the wrangler, miniflare and workerd the service runs on; the root's has nothing it needs.
+lock=$(sha256sum server/package-lock.json | cut -c1-16)
+if [ "$(cat server/node_modules/.dfo-lock 2>/dev/null)" != "$lock" ]; then
+  (cd server && npm ci --no-audit --no-fund --loglevel=error)
+  echo "$lock" > server/node_modules/.dfo-lock
+fi
+node infra/beta/betaConfigs.mjs
+AS_DFO
+
+echo "== the service"
+cat > /etc/systemd/system/dfo-beta-accounts.service <<EOF
+[Unit]
+Description=DFO beta: the account service, a store and $ACCOUNT_PROCS workers
+After=network-online.target wg-quick@wg0.service
+Wants=network-online.target wg-quick@wg0.service
+
+[Service]
+User=dfo
+WorkingDirectory=$APP
+Environment=WRANGLER_SEND_METRICS=false
+Environment=NODE_ENV=production
+Environment=ACCOUNT_PROCS=$ACCOUNT_PROCS
+Environment=ACCOUNT_CONFIG=server-account/wrangler.beta.toml
+Environment=ACCOUNT_STATE=$BETA/state
+Environment=ACCOUNT_RUN_DIR=$BETA/run/accounts
+Environment=ACCOUNT_ENV_FILE=$BETA/secrets/account.env
+Environment=ACCOUNTS_RELAY_URL=http://$RELAY_AT
+Environment=ACCOUNT_MIGRATE=on
+ExecStart=/usr/local/bin/node infra/accounts/run.mjs
+KillMode=control-group
+TimeoutStopSec=20
+Restart=always
+RestartSec=3
+LimitNOFILE=200000
+
+[Install]
+WantedBy=multi-user.target
+EOF
+systemctl daemon-reload
+systemctl enable dfo-beta-accounts >/dev/null 2>&1
+systemctl restart dfo-beta-accounts
+
+echo "== caddy"
+# Each part of the VPS writes its own site. The page's came first, as the whole Caddyfile, so it moves to its own.
+mkdir -p /etc/caddy/sites
+if ! grep -qx 'import sites/\*.caddy' /etc/caddy/Caddyfile 2>/dev/null; then
+  [ -f /etc/caddy/sites/page.caddy ] || [ ! -s /etc/caddy/Caddyfile ] || cp /etc/caddy/Caddyfile /etc/caddy/sites/page.caddy
+  echo 'import sites/*.caddy' > /etc/caddy/Caddyfile
+fi
+ACCOUNTS=""
+for i in $(seq 1 "$ACCOUNT_PROCS"); do ACCOUNTS+=" 127.0.0.1:$((8800 + i))"; done
+# The box's Caddy sets CF-Connecting-IP for every request it sends, and only the box can reach this address.
+cat > /etc/caddy/sites/vault.caddy <<EOF
+http://:8787 {
+	bind $LINK_SELF
+	reverse_proxy$ACCOUNTS {
+		lb_policy least_conn
+		lb_try_duration 5s
+		fail_duration 10s
+		health_uri /v1/health
+		health_interval 5s
+	}
+}
+EOF
+caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile 2>&1 | tail -1
+systemctl reload caddy
+
+echo "== waiting for the service"
+for i in $(seq 1 90); do
+  a=$(curl -s -o /dev/null -m 2 -w '%{http_code}' "http://$LINK_SELF:8787/v1/health" || true)
+  [ "$a" = 200 ] && break
+  sleep 2
+done
+up=0
+for i in $(seq 1 "$ACCOUNT_PROCS"); do
+  [ "$(curl -s -o /dev/null -m 2 -w '%{http_code}' "http://127.0.0.1:$((8800 + i))/v1/health" || true)" = 200 ] && up=$((up + 1))
+done
+r=$(curl -s -o /dev/null -m 3 -w '%{http_code}' "http://$RELAY_AT/health" || true)
+echo "accounts $a on the line, workers up $up of $ACCOUNT_PROCS, the box's relay $r"
+systemctl is-active dfo-beta-accounts caddy

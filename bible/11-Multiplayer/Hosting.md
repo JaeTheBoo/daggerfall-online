@@ -9,21 +9,31 @@ the services.
 
 ### The boxes
 
-**The dedicated box** runs the relay, the account service with its database and saves, and the game server. Caddy
-terminates TLS for the three service names, spreads each over its processes, and closes the runtime's own routes
-(`/__*`, `/cdn-cgi/*`). Each service is a systemd unit that restarts itself: the account service's supervisor, one
-unit a relay process under `dfo-beta-relay.target`, and the game server. **The VPS** serves the built page and runs
-the load bots.
+**The dedicated box** runs the relay, with the characters' homes, and the game server. **The VPS** runs the account
+service with its database, saves, vault and crons. It also serves the built page and runs the load bots. Caddy on the
+dedicated box terminates TLS for the three service names, spreads each over its processes, and closes the runtime's
+own routes (`/__*`, `/cdn-cgi/*`). It sends `beta-accounts` across the line to the VPS. Each service is a systemd unit
+that restarts itself: one unit a relay process under `dfo-beta-relay.target`, the game server, and on the VPS the
+account service's supervisor.
 
-**Setup** is four scripts, each safe to run again (`infra/beta/`). `box-base.sh` makes a box: packages, Node, Caddy,
+**The line** between the boxes is WireGuard (`box-link.sh`): `wg0`, with the dedicated box at `10.66.0.1` and the VPS
+at `10.66.0.2`. Its UDP port 51820 answers only the other box. Over the line each box answers one port. The VPS's
+Caddy at `10.66.0.2:8787` spreads the account service's workers. The dedicated box's Caddy at `10.66.0.1:8400` spreads
+its relay processes. The relay and the game server still reach the account service at `127.0.0.1:8787`, which the
+dedicated box's Caddy sends across the line. Caddy starts after the line, since it binds sites to it.
+
+**Setup** is six scripts, each safe to run again (`infra/beta/`). `box-base.sh` makes a box: packages, Node, Caddy,
 the `dfo` user, the firewall, fail2ban and a GitHub deploy key. `box-tune.sh` raises the kernel's limits for
-thousands of sockets and paces them with BBR. `beta-stack.sh` makes the dedicated box's services: keys, the beta's
-configs, the relay's rooms laid out for its count, the units and Caddy. `beta-page.sh` points a built page at the
-beta and serves it from the VPS.
+thousands of sockets and paces them with BBR. `box-link.sh` makes the line, run on each box. `vault-stack.sh` makes
+the VPS's account service: its config, its unit and its site on the line. `beta-stack.sh` makes the dedicated box's
+services: keys, the beta's configs, the relay's rooms laid out for its count, the units and Caddy. With
+`VAULT_AT=10.66.0.2:8787` it sends the account service across the line instead of running it. `beta-page.sh` points
+a new build at the beta, swaps it in and serves it from the VPS. Both boxes write their configs with `betaConfigs.mjs`.
 
-**The box's threads are split** by `beta-stack.sh`'s counts: 24 game server room workers, 16 relay processes and 8
-account workers. That leaves the rest to the game server's main thread, the account store, Caddy and the system.
-At 2,000 bots the game server used about 4 cores; at 800, the relay used about 3.
+**The box's threads are split** by `beta-stack.sh`'s counts: 24 game server room workers and 16 relay processes. That
+leaves the rest to the game server's main thread, Caddy and the system. At 2,000 bots the game server used about 4
+cores; at 800, the relay used about 3. The VPS's 18 cores hold the account service's store and 8 workers, the page
+and the bots.
 
 **The beta is apart from live** by generated `wrangler.beta.toml` files, kept out of git. They hold the beta's own
 identity keys and addresses. Every staff and title list is blank, and Discord and Patreon are off. A live staff list
@@ -55,7 +65,9 @@ count and splits the alarms, with every relay process stopped.
 
 **Characters' homes.** Behind a switch, the relay also runs a `Character` object a realm character and the vault
 lines that commit them (`Character-Home.md`). Each is a namespace of its own, owned and reached across the processes
-as the rooms are. A peer's door names the namespace it opens.
+as the rooms are. A peer's door names the namespace it opens. The beta runs them: `beta-stack.sh` puts `CHAR_HOME=on`
+and `VAULT_KEY` in the relay's env file, and the account service holds the same key. The beta's page adds
+`charhome=1` to its address unless a tester sets `charhome=0`.
 
 **The rest of the runtime.** `env.ACCOUNTS` is the account service at `RELAY_ACCOUNTS` (`127.0.0.1:8787` unless set).
 `env.METRICS` keeps a process's newest 20,000 points in memory, which the load tools read from its door's
@@ -87,15 +99,26 @@ up, and skips a cron that is still running. It fires through the worker's contro
 port and needs a key made at each start. `run.mjs fire "<cron>"` fires one by hand. `METRICS` points stay in each
 worker; `run.mjs metrics` sums them by route.
 
-**The client's address.** The sign-in line and the address buckets key on `CF-Connecting-IP`. Nothing on the box
-sets it but Caddy, so Caddy must set it to the client's address on every request. Only the load bots' box, `LOAD_FROM`
-in `beta-stack.sh`, may name others: its requests that carry the key in `secrets/load.env` give their own address in
-`X-DFO-Load-Ip`. Caddy reads the key from its environment, so it is never in the Caddyfile.
+**The client's address.** The sign-in line and the address buckets key on `CF-Connecting-IP`. Nothing sets it but
+the dedicated box's Caddy, so it must set it to the client's address on every request. The VPS's Caddy keeps it, and
+only the dedicated box can reach that Caddy. Only the load bots' box, `LOAD_FROM` in `beta-stack.sh`, may name
+others: its requests that carry the key in `secrets/load.env` give their own address in `X-DFO-Load-Ip`. Caddy reads
+the key from its environment, so it is never in the Caddyfile.
+
+**On the VPS.** The account service's data is in `/srv/dfo/beta/state` and its keys in `secrets/account.env`. The keys
+are made on the dedicated box, where the relay and the game server keep their public halves. `vault-stack.sh` never
+makes them. The app is a `git archive` copy with `npm ci` run in `server/`; the root's install holds nothing it needs.
+
+**Why the VPS's disk is enough.** The VPS's disk takes about 3 ms to sync a write, against 0.06 ms on the dedicated
+box. A store that synced every request would stop near a few hundred writes a second. But a character lives in its
+home on the relay, and the home writes to the vault rarely. A change to gold, items or the level goes within 2 s, in
+groups of up to 64 characters, and any other change within 3 minutes. The play beat writes once in 5 minutes, and
+the heartbeat's mail and board parts only read. At 2,000 players that is tens of writes a second.
 
 **What it holds.** `infra/accounts/bench.mjs` measures each layout. On the dedicated box the store is one thread and
 holds about 900 heartbeats a second (about 5,000 statements). A sign-in hashes a password, 11 to 21 ms of a worker's
 CPU, so sign-ins grow with the workers: about 490 a second with eight. On the light routes, production workerd
-uses about half the CPU `wrangler dev` does.
+uses about half the CPU `wrangler dev` does. The VPS is not measured yet; its cores are about three times slower.
 
 ### The game server
 
@@ -159,8 +182,8 @@ shared box's ports apart. Against a stack already running, the fleet keeps its g
 `DFO_LOAD_KEY` set, each bot names its own address in `X-DFO-Load-Ip` beside the key, which the beta believes from
 the VPS alone.
 
-The bots run on the VPS and the stack on the dedicated box, so they never share a core. From a checkout on the VPS,
-with `npm ci` run in it and in `server/`:
+The bots run on the VPS beside the account service, and the relay and game server run on the dedicated box. From a
+copy of the repository on the VPS, with `npm ci` run in it and in `server/`:
 
 ```sh
 export ARENA2_PATH=/root/bench/dfdata/arena2
@@ -172,8 +195,11 @@ node tools/loadFleet.mjs $B --steps 100,500,1000,2000 --hold 300 --json fleet.js
 
 ## Open
 
-- There are no backups: a lost box loses every beta character.
-- The account store is one thread. Past about 900 heartbeats a second, it is the ceiling.
+- There are no backups. A lost VPS loses every beta account and character at rest, and a lost dedicated box loses
+  the relay's rooms and what the homes have not committed.
+- The account store is one thread. Past about 900 heartbeats a second on the dedicated box, it is the ceiling. The
+  VPS's ceiling is not measured.
+- The bots share the VPS's cores with the account service, so a big bot run measures them together.
 - A new relay process count means a stop: the room files move before the processes start again.
 - The relay's rooms keep their storage on disk and wait for each write to sync. For 50 bots one relay process syncs
   about 400 times a second. On a disk whose sync takes milliseconds, such as the VPS's, the relay waits more than it

@@ -1,16 +1,21 @@
 #!/bin/bash
-# Runs on the VPS after the build lands in /var/www/dfo-beta: points the page at the beta, and serves it.
+# Runs on the VPS: points a new build at the beta, puts it where the page is served, and serves it.
+# Its one argument is the new build's directory. With none, it points the page already served at the beta again.
+# The page never points at live, since the build is changed before it is served.
 set -euo pipefail
 WWW=/var/www/dfo-beta
+NEW=${1:-$WWW}
 
 cat > /tmp/beta-inject.mjs <<'NODE'
 import { readFileSync, writeFileSync } from 'node:fs';
-const file = '/var/www/dfo-beta/play/index.html';
+const file = `${process.argv[2]}/play/index.html`;
+// charhome=1 keeps the character in its home on the relay. A tester turns it off with charhome=0.
 const tag = `<script data-beta>(function(){try{
 localStorage.setItem('dagger.account.service','https://beta-accounts.daggerfalljs.dev');
 var q=new URLSearchParams(location.search),c=false;
 if(q.get('server')!=='wss://beta-relay.daggerfalljs.dev'){q.set('server','wss://beta-relay.daggerfalljs.dev');c=true}
 if(!q.get('gs')){q.set('gs','wss://beta-gs.daggerfalljs.dev');c=true}
+if(!q.get('charhome')){q.set('charhome','1');c=true}
 if(c)history.replaceState(null,'',location.pathname+'?'+q+location.hash);
 }catch(e){}})();</script>`;
 let html = readFileSync(file, 'utf8');
@@ -18,18 +23,27 @@ html = html.replace(/<script data-beta>[\s\S]*?<\/script>/, '');
 if (!/<head[^>]*>/i.test(html)) throw new Error('no head in the page');
 writeFileSync(file, html.replace(/<head[^>]*>/i, (h) => `${h}\n${tag}`));
 NODE
-node /tmp/beta-inject.mjs
+node /tmp/beta-inject.mjs "$NEW"
 rm -f /tmp/beta-inject.mjs
-chown -R root:root "$WWW"
-chmod -R a+rX "$WWW"
+chown -R root:root "$NEW"
+chmod -R a+rX "$NEW"
+if [ "$NEW" != "$WWW" ]; then
+  rm -rf "$WWW.old"
+  [ ! -d "$WWW" ] || mv "$WWW" "$WWW.old"
+  mv "$NEW" "$WWW"
+  rm -rf "$WWW.old"
+fi
 
-cat > /etc/caddy/Caddyfile <<'EOF'
+# Each part of the VPS writes its own site; the Caddyfile only gathers them.
+mkdir -p /etc/caddy/sites
+cat > /etc/caddy/sites/page.caddy <<EOF
 beta.daggerfalljs.dev {
-	root * /var/www/dfo-beta
+	root * $WWW
 	encode zstd gzip
 	file_server
 }
 EOF
+grep -qx 'import sites/\*.caddy' /etc/caddy/Caddyfile 2>/dev/null || echo 'import sites/*.caddy' > /etc/caddy/Caddyfile
 caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile 2>&1 | tail -1
 systemctl reload caddy
 systemctl is-active caddy

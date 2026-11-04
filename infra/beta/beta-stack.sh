@@ -1,7 +1,8 @@
 #!/bin/bash
-# The beta's relay, account service and game server on the dedicated box. Safe to run again: keys and data stay.
-# The counts split the box's 64 threads: the game server's room workers, the relay's processes and the account
-# service's workers, with the rest left to the game server's main thread, the account store, Caddy and the OS.
+# The beta's relay and game server on the dedicated box, and its account service here too unless VAULT_AT names the
+# one across the line (vault-stack.sh on the VPS, over box-link.sh). Safe to run again: keys and data stay.
+# The counts split the box's 64 threads: the game server's room workers, the relay's processes and, when it runs
+# here, the account service's workers, with the rest left to the game server's main thread, Caddy and the OS.
 set -euo pipefail
 APP=/srv/dfo/app
 BETA=/srv/dfo/beta
@@ -11,17 +12,23 @@ GS_WORKERS=${GS_WORKERS:-24}
 GS_ENFORCE=${GS_ENFORCE:-0}
 # The load bots' box. Its requests that carry the load key name their own address (tools/loadFleet.mjs).
 LOAD_FROM=${LOAD_FROM:-}
+# The account service across the line, host:port, or empty to run it here. LINK_SELF is this box on the line.
+VAULT_AT=${VAULT_AT:-}
+LINK_SELF=${LINK_SELF:-10.66.0.1}
+# A realm character lives in its home on the relay, and the home saves it to the account service's vault.
+CHAR_HOME=${CHAR_HOME:-on}
 WORKERD=$APP/server/node_modules/@cloudflare/workerd-linux-64/bin/workerd
 
 echo "== keys and configs"
-sudo -u dfo -H bash -euo pipefail <<'AS_DFO'
+sudo -u dfo -H env CHAR_HOME="$CHAR_HOME" bash -euo pipefail <<'AS_DFO'
 APP=/srv/dfo/app
 BETA=/srv/dfo/beta
 cd "$APP"
 mkdir -p "$BETA/state" "$BETA/secrets" "$BETA/run"
 chmod 700 "$BETA/secrets"
 umask 077
-if [ ! -f "$BETA/secrets/account.env" ]; then
+# The relay's file is the one that stays on this box, so it says whether the keys were made.
+if [ ! -f "$BETA/secrets/relay.env" ]; then
   mapfile -t id < <(node tools/mintIdentityKeys.mjs --pipe)
   mapfile -t gate < <(node tools/mintGateKeys.mjs --pipe)
   printf 'IDENTITY_PRIVATE_KEY=%s\nIDENTITY_PUBLIC_KEY=%s\nGATE_PUBLIC_KEY=%s\n' "${id[0]}" "${id[1]}" "${gate[1]}" > "$BETA/secrets/account.env"
@@ -30,26 +37,15 @@ if [ ! -f "$BETA/secrets/account.env" ]; then
 fi
 # The relay's processes prove themselves to each other with this key.
 grep -q '^RELAY_PEER_KEY=' "$BETA/secrets/relay.env" || printf 'RELAY_PEER_KEY=%s\n' "$(openssl rand -hex 32)" >> "$BETA/secrets/relay.env"
-PUB=$(grep '^IDENTITY_PUBLIC_KEY=' "$BETA/secrets/relay.env" | cut -d= -f2-)
-PUB="$PUB" node --input-type=module <<'NODE'
-import { readFileSync, writeFileSync } from 'node:fs';
-const blank = (s, re) => s.replace(re, (_, name) => `${name} = ""`);
-const toBeta = (s) => s
-  .replaceAll('https://daggerfall-accounts.mackcothran.workers.dev', 'https://beta-accounts.daggerfalljs.dev')
-  .replaceAll('https://daggerfall-online.mackcothran.workers.dev', 'https://beta-relay.daggerfalljs.dev');
-let a = toBeta(readFileSync('server-account/wrangler.toml', 'utf8'));
-a = blank(a, /^([A-Z_0-9]*(?:HANDLES|OWNER_KEYS)) = ".*"$/gm);
-a = blank(a, /^(DISCORD_(?:MOD_CHANNEL|PUBLIC_KEY|MODERATORS|INVITE_URL)) = ".*"$/gm);
-a = blank(a, /^(PATREON_(?:CLIENT_ID|TIERS|CAMPAIGN_ID)) = ".*"$/gm);
-writeFileSync('server-account/wrangler.beta.toml', a);
-let r = toBeta(readFileSync('server/wrangler.toml', 'utf8'));
-r = blank(r, /^([A-Z_]*_DISCORD_(?:ROLE|THREAD)) = ".*"$/gm);
-r = r.replace(/^IDENTITY_PUBLIC_KEY = ".*"$/m, `IDENTITY_PUBLIC_KEY = "${process.env.PUB}"`);
-writeFileSync('server/wrangler.beta.toml', r);
-NODE
+# The homes prove themselves to the vault with this key. The account service needs the same one.
+grep -q '^VAULT_KEY=' "$BETA/secrets/relay.env" || printf 'VAULT_KEY=%s\n' "$(openssl rand -hex 32)" >> "$BETA/secrets/relay.env"
+if [ -f "$BETA/secrets/account.env" ] && ! grep -q '^VAULT_KEY=' "$BETA/secrets/account.env"; then
+  grep '^VAULT_KEY=' "$BETA/secrets/relay.env" >> "$BETA/secrets/account.env"
+fi
+sed -i '/^CHAR_HOME=/d' "$BETA/secrets/relay.env"
+printf 'CHAR_HOME=%s\n' "$CHAR_HOME" >> "$BETA/secrets/relay.env"
+node infra/beta/betaConfigs.mjs --relay "$(grep '^IDENTITY_PUBLIC_KEY=' "$BETA/secrets/relay.env" | cut -d= -f2-)"
 grep -qx 'wrangler.beta.toml' .git/info/exclude || echo 'wrangler.beta.toml' >> .git/info/exclude
-echo "-- live addresses left in beta configs: $(grep -hvE '^\s*#' server/wrangler.beta.toml server-account/wrangler.beta.toml | grep -c 'workers\.dev' || true)"
-echo "-- staff handles left: $(grep -hE '^(OWNER_HANDLES|OWNER_KEYS|MODERATOR_HANDLES|DEVELOPER_HANDLES|APPROVER_HANDLES|REPORT_READER_HANDLES|CLAUDE_ORDER_HANDLES|DISCORD_MODERATORS) = ' server-account/wrangler.beta.toml | grep -vc '= ""$' || true)"
 AS_DFO
 
 echo "== the development-mode units go"
@@ -74,6 +70,11 @@ printf 'RELAY_PROCS=%s\nRELAY_ACCOUNTS=127.0.0.1:8787\n' "$RELAY_PROCS" > "$BETA
 chown dfo:dfo "$BETA/relay.conf"
 
 echo "== services"
+if [ -n "$VAULT_AT" ]; then
+  # The account service runs on the VPS now, so its unit here goes and never starts again beside it.
+  systemctl disable --now dfo-beta-accounts >/dev/null 2>&1 || true
+  rm -f /etc/systemd/system/dfo-beta-accounts.service
+else
 # The account service's supervisor reads its secrets and hands them to its worker processes alone.
 cat > /etc/systemd/system/dfo-beta-accounts.service <<EOF
 [Unit]
@@ -103,6 +104,7 @@ LimitNOFILE=200000
 [Install]
 WantedBy=multi-user.target
 EOF
+fi
 
 # One unit a relay process, so each restarts alone and keeps its own log.
 cat > /etc/systemd/system/dfo-beta-relay@.service <<EOF
@@ -165,8 +167,9 @@ for u in /etc/systemd/system/dfo-beta-relay.target.wants/dfo-beta-relay@*.servic
   [ "$n" -lt "$RELAY_PROCS" ] || systemctl disable --now "dfo-beta-relay@$n.service" >/dev/null 2>&1
 done
 for n in $(seq 0 $((RELAY_PROCS - 1))); do systemctl enable "dfo-beta-relay@$n.service" >/dev/null 2>&1; done
-systemctl enable dfo-beta-relay.target dfo-beta-accounts dfo-beta-gs >/dev/null 2>&1
-systemctl restart dfo-beta-accounts dfo-beta-gs
+LOCAL_ACCOUNTS=$([ -n "$VAULT_AT" ] || echo dfo-beta-accounts)
+systemctl enable dfo-beta-relay.target $LOCAL_ACCOUNTS dfo-beta-gs >/dev/null 2>&1
+systemctl restart $LOCAL_ACCOUNTS dfo-beta-gs
 # Every relay process is PartOf the target, so this restarts them all.
 systemctl restart dfo-beta-relay.target
 
@@ -178,6 +181,16 @@ upstreams() { # first port, count
 }
 RELAYS=$(upstreams 8400 "$RELAY_PROCS")
 ACCOUNTS=$(upstreams 8801 "$ACCOUNT_PROCS")
+# One failed request takes a worker out for a while. Across the line the VPS's Caddy spreads the requests over
+# its workers, so this box sends them all to one address, which must never be taken out. The account service
+# reaches the relay over the line at this box's line address.
+ACCOUNT_FAIL="fail_duration 10s"
+RELAY_LINK=""
+if [ -n "$VAULT_AT" ]; then
+  ACCOUNTS=" $VAULT_AT"
+  ACCOUNT_FAIL=""
+  RELAY_LINK=$(printf 'http://:8400 {\n\tbind %s\n\treverse_proxy%s {\n\t\tlb_policy least_conn\n\t\tlb_try_duration 5s\n\t\thealth_uri /health\n\t\thealth_interval 5s\n\t}\n}' "$LINK_SELF" "$RELAYS")
+fi
 # A request names its own address only from LOAD_FROM with the load key; every other is set to its peer's.
 # Caddy reads the key from its own environment, so the key is never in the Caddyfile.
 LOAD_ENV=$BETA/secrets/load.env
@@ -190,7 +203,7 @@ if [ -n "$LOAD_FROM" ]; then
   OWN_ADDRESS=$(printf '@notload not {\n\t\tremote_ip %s\n\t\theader X-DFO-Load-Key {$DFO_LOAD_KEY}\n\t}\n\trequest_header @notload X-DFO-Load-Ip {remote_host}' "$LOAD_FROM")
 fi
 # The account service keys its sign-in line and address limits on CF-Connecting-IP, which only Caddy can set.
-# The 127.0.0.1:8787 site is how the relay and the game server reach the account service's workers.
+# The 127.0.0.1:8787 site is how the relay and the game server reach the account service.
 cat > /etc/caddy/Caddyfile <<EOF
 (runtime_closed) {
 	@runtime path /__* /cdn-cgi/*
@@ -203,7 +216,7 @@ beta-accounts.daggerfalljs.dev {
 	reverse_proxy$ACCOUNTS {
 		lb_policy least_conn
 		lb_try_duration 5s
-		fail_duration 10s
+		$ACCOUNT_FAIL
 		health_uri /v1/health
 		health_interval 5s
 		header_up CF-Connecting-IP {http.request.header.X-DFO-Load-Ip}
@@ -234,6 +247,8 @@ beta-relay.daggerfalljs.dev {
 beta-gs.daggerfalljs.dev {
 	reverse_proxy 127.0.0.1:8790
 }
+
+$RELAY_LINK
 EOF
 (set -a && { [ ! -f "$LOAD_ENV" ] || . "$LOAD_ENV"; } && caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile 2>&1 | tail -1)
 systemctl reload caddy
@@ -250,5 +265,5 @@ for n in $(seq 0 $((RELAY_PROCS - 1))); do
   [ "$(curl -s -o /dev/null -m 2 -w '%{http_code}' "http://127.0.0.1:$((8400 + n))/health" || true)" = 200 ] && up=$((up + 1))
 done
 echo "accounts $a, relay $r, relay processes up $up of $RELAY_PROCS"
-systemctl is-active dfo-beta-accounts dfo-beta-gs caddy
+systemctl is-active $LOCAL_ACCOUNTS dfo-beta-gs caddy
 journalctl -u dfo-beta-gs -n 3 --no-pager | cut -c1-150
