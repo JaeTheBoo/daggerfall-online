@@ -29,6 +29,10 @@ import fit  # noqa: E402
 import stage  # noqa: E402
 
 REG = 0.0004      # the pull of a frame's adjustments back toward its keys
+# the pull of a frame's adjustments toward the frame before it, so a walk does not jitter frame to frame; the body's
+# turn and lift are pulled harder, since Daggerfall's turned a record's frames as one
+SMOOTH = 0.002
+SMOOTH_WHOLE = 10.0
 BOUNDS = {'turn': 60.0, 'rot': 70.0, 'lift': 0.2}   # past these the fit pays, so a fit cannot fold a limb through itself
 SCALARS = ('turn', 'lift')
 RESTARTS = 1
@@ -122,9 +126,19 @@ class Cloud:
         return fit.rasterize(px, py, depth, t, c, stage.WORK_W, stage.WORK_H)
 
 
-def params_of(beast, anim):
-    """What a frame of `anim` may adjust: (kind, joint, axis, step)."""
-    return [('turn', None, 0, 6.0), ('lift', None, 0, 0.015)] + [('rot', j, a, st) for j, a, st in beast.kind.PARAMS[anim]]
+def params_of(beast, rec):
+    """What a frame of record `rec` may adjust: (kind, joint, axis, step). In a creature's SYMMETRIC views (the front
+    and the back, where Daggerfall drew it as a mirror image of itself) it takes its MIRRORED table, and no turn."""
+    kind = beast.kind
+    if rec.get('view') in getattr(kind, 'SYMMETRIC', ()):
+        return [('lift', None, 0, 0.015)] + [('rot', j, a, st) for j, a, st in kind.MIRRORED[rec['anim']]]
+    return [('turn', None, 0, 6.0), ('lift', None, 0, 0.015)] + [('rot', j, a, st) for j, a, st in kind.PARAMS[rec['anim']]]
+
+
+def pair(left, right):
+    """A parameter's joint name for a mirrored pair: one value turns both, the right's turns across and about the
+    upright mirrored, so a left wing and a right one beat as one and a front or back view stays symmetric."""
+    return f'{left}|{right}'
 
 
 def adj_of(params, x):
@@ -132,13 +146,18 @@ def adj_of(params, x):
     for (kind, joint, axis, _), v in zip(params, x):
         if kind in SCALARS:
             adj[kind] = float(v)
+        elif '|' in joint:
+            left, right = joint.split('|')
+            adj.setdefault('rot', {}).setdefault(left, [0.0, 0.0, 0.0])[axis] = float(v)
+            adj['rot'].setdefault(right, [0.0, 0.0, 0.0])[axis] = float(v) * (1.0 if axis == 0 else -1.0)
         else:
             adj.setdefault('rot', {}).setdefault(joint, [0.0, 0.0, 0.0])[axis] = float(v)
     return adj
 
 
 def vector_of(params, adj):
-    return np.array([adj.get(kind, 0.0) if kind in SCALARS else adj.get('rot', {}).get(joint, [0, 0, 0])[axis]
+    return np.array([adj.get(kind, 0.0) if kind in SCALARS else
+                     adj.get('rot', {}).get(joint.split('|')[0], [0, 0, 0])[axis]
                      for kind, joint, axis, _ in params], dtype=np.float64)
 
 
@@ -194,21 +213,26 @@ def evaluate_at(cloud, rec, f, ref, place_x, adj, beast, place_y=None):
     return placed(cloud.image(beast.pose(rec, f, adj)), rec, ref, place_x, beast, place_y)
 
 
-def fit_frame(cloud, beast, rec, f, ref, place, dx_free, iters, rng, init=None):
+def fit_frame(cloud, beast, rec, f, ref, place, dx_free, iters, rng, init=None, prev=None):
     """A frame's adjustment, and its place: (adjustment, (column, row or None), first score, best). With `dx_free`
-    the place moves across (and for a flyer up and down too); a flyer's other frames keep its row."""
+    the place moves across (and for a flyer up and down too); a flyer's other frames keep its row. `prev` is the frame
+    before's fitted adjustment, which this one is pulled toward (SMOOTH)."""
     import cma
-    params = params_of(beast, rec['anim'])
+    params = params_of(beast, rec)
     hover = flies(beast)
     free = (1 + hover) if dx_free else 0
     steps = np.array([p[3] for p in params] + [2.0] * free)
     n = len(params)
+    near = None if prev is None else vector_of(params, prev)
+    pull = np.array([SMOOTH_WHOLE if p[0] in SCALARS else 1.0 for p in params]) * SMOOTH
 
     def value(x):
         adj = adj_of(params, x[:n])
         px = place[0] + (int(round(x[n])) if free else 0)
         py = (place[1] + (int(round(x[n + 1])) if free > 1 else 0)) if hover else None
         reg = REG * float(((x[:n] / steps[:n]) ** 2).sum()) + 2.0 * past_bounds(adj)
+        if near is not None:
+            reg += float((pull * ((x[:n] - near) / steps[:n]) ** 2).sum())
         return evaluate_at(cloud, rec, f, ref, px, adj, beast, py) - reg, (px, py)
 
     x0 = np.zeros(len(steps))
@@ -247,8 +271,9 @@ def _fit_record(r):
     place, adjs, lines = list(rec['place']), {}, []
     for f in range(rec['frames']):
         key = beastforge.key_of(rec, f)
+        prev = adjs.get(beastforge.key_of(rec, f - 1)) if f else None
         adj, (px, py), first, best = fit_frame(cloud, beast, rec, f, refs[r][f], place, f == 0, iters, rng,
-                                               beastforge.FIT.get(key))
+                                               beastforge.FIT.get(key), prev)
         if f == 0:
             place[0] = px
             if py is not None:

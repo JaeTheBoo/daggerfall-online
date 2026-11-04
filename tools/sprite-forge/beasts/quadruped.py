@@ -10,7 +10,7 @@ import math
 import numpy as np
 from mathutils import Vector
 
-from beastkit import Piece, Pose, Skeleton, Skin, chain_weights, fuse, tube, weights_over
+from beastkit import Piece, Pose, Skeleton, Skin, buried, chain_weights, fuse, tube, weights_over
 from body import ramp
 
 SPINE = ('pelvis', 'spine', 'chest', 'neck', 'head')
@@ -24,7 +24,8 @@ class Quadruped:
     (path, section rows), as beastkit.tube takes them; `fore`, `hind`: a leg's section rows. `nape`: the shares of
     the way back over which the head hands its weight to the neck."""
 
-    def __init__(self, spine, legs, tail, paw, toe, trunk, head, fore, hind, nape, tail_from):
+    def __init__(self, spine, legs, tail, paw, toe, trunk, head, fore, hind, nape, tail_from, decimate=None):
+        self.decimate = decimate   # the share of the fused skin's remeshed faces kept (beastkit.fuse)
         self.n_tail, (ty, tz), (self.step, self.drop), self.tail_r = tail[0], tail[1], tail[2], tail[3]
         self.paw, self.toe, self.trunk, self.head, self.fore, self.hind, self.nape = paw, toe, trunk, head, fore, hind, nape
         joints = {'root': (None, (0.0, 0.0, 0.0))}
@@ -81,11 +82,11 @@ class Quadruped:
                 pts = [p[:] for p in self.leg_points(s, kind)]
                 bj = [f'{n}_{s}' for n in chain]
                 top = 'chest' if kind == 'fore' else 'pelvis'
-                pieces.append(Piece(f'{kind}_{s}', tube(f'{kind}_{s}', pts, rows, n=24, up=(0, -1, 0)),
+                pieces.append(Piece(f'{kind}_{s}', tube(f'{kind}_{s}', pts, buried(rows), n=24, up=(0, -1, 0)),
                                     lambda p, pts=pts, bj=bj, top=top: weights_over(
                                         j, [top] + bj, chain_weights(p, pts, 0.05)), pts))
         pieces += list(extra)
-        body = fuse(self.skel, 'body', pieces, j, mats, pick=pick)
+        body = fuse(self.skel, 'body', pieces, j, mats, pick=pick, decimate=self.decimate)
         last = self.rest(f'tail_{self.n_tail - 1}')
         pts = [self.tail_from] + [self.rest(f'tail_{k}')[:] for k in range(self.n_tail)] + [
             (0.0, last.y + self.step, last.z - self.drop)]

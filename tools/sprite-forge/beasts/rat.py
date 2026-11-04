@@ -9,6 +9,7 @@ import math
 import numpy as np
 from mathutils import Vector
 
+import hides
 import materials
 from beastkit import Piece, Pose, Skeleton, Skin, chain_weights, fuse, hang, rigid, tube, weights_over
 from body import blob, blob_mesh, ramp
@@ -22,9 +23,9 @@ JOINTS = {
     'pelvis': ('root', (0.0, 0.25, 0.41)),
     'spine': ('pelvis', (0.0, 0.02, 0.42)),
     'chest': ('spine', (0.0, -0.17, 0.36)),
-    'neck': ('chest', (0.0, -0.27, 0.33)),
-    'head': ('neck', (0.0, -0.36, 0.33)),
-    'jaw': ('head', (0.0, -0.40, 0.255)),
+    'neck': ('chest', (0.0, -0.27, 0.37)),
+    'head': ('neck', (0.0, -0.36, 0.39)),
+    'jaw': ('head', (0.0, -0.40, 0.30)),
 }
 for k in range(TAIL):
     JOINTS[f'tail_{k}'] = ('pelvis' if k == 0 else f'tail_{k - 1}', (0.0, 0.50 + TAIL_STEP * k, 0.35))
@@ -47,13 +48,13 @@ TAIL_JOINTS = ['pelvis'] + [f'tail_{k}' for k in range(TAIL)]
 # the trunk, rump to neck: (share of the path, half width, up, down[, lift])
 TRUNK_PATH = [(0, 0.56, 0.37), (0, 0.42, 0.41), (0, 0.24, 0.43), (0, 0.02, 0.41), (0, -0.17, 0.35), (0, -0.30, 0.33)]
 TRUNK = [(0.0, 0.03, 0.03, 0.03), (0.05, 0.13, 0.12, 0.13), (0.16, 0.25, 0.17, 0.2), (0.33, 0.30, 0.19, 0.23),
-         (0.55, 0.28, 0.17, 0.22), (0.78, 0.22, 0.14, 0.17), (0.92, 0.16, 0.12, 0.13), (1.0, 0.13, 0.11, 0.11)]
-# the head, nape to the snout's tip: a skull swelling at the cheeks, tapering to the nose
-HEAD_PATH = [(0, -0.25, 0.35), (0, -0.36, 0.35), (0, -0.47, 0.31), (0, -0.60, 0.26), (0, -0.64, 0.25)]
-HEAD = [(0.0, 0.12, 0.10, 0.10), (0.25, 0.135, 0.105, 0.10), (0.45, 0.115, 0.085, 0.085), (0.7, 0.07, 0.06, 0.06),
-        (0.9, 0.04, 0.04, 0.035), (1.0, 0.012, 0.012, 0.012)]
+         (0.55, 0.28, 0.17, 0.22), (0.78, 0.22, 0.11, 0.17), (0.92, 0.16, 0.12, 0.13), (1.0, 0.13, 0.11, 0.11)]
+# the head, nape to the snout's tip: a broad skull swelling at the cheeks, carried high, tapering to the nose
+HEAD_PATH = [(0, -0.25, 0.39), (0, -0.36, 0.39), (0, -0.47, 0.355), (0, -0.60, 0.315), (0, -0.64, 0.31)]
+HEAD = [(0.0, 0.12, 0.10, 0.10), (0.25, 0.16, 0.105, 0.10), (0.45, 0.14, 0.085, 0.085), (0.7, 0.08, 0.06, 0.06),
+        (0.9, 0.045, 0.04, 0.035), (1.0, 0.014, 0.012, 0.012)]
 FORE = [(0.0, 0.075, 0.08, 0.08), (0.3, 0.055, 0.055, 0.055), (0.45, 0.045, 0.045, 0.045), (0.8, 0.032, 0.03, 0.03),
-        (0.88, 0.03, 0.022, 0.022), (1.0, 0.03, 0.012, 0.012)]
+        (0.88, 0.04, 0.022, 0.022), (1.0, 0.04, 0.012, 0.012)]   # a palm at the end for its five toes
 HIND = [(0.0, 0.13, 0.15, 0.15), (0.22, 0.12, 0.12, 0.12), (0.35, 0.075, 0.07, 0.07), (0.6, 0.04, 0.035, 0.035),
         (0.68, 0.035, 0.025, 0.025), (0.9, 0.035, 0.018, 0.018), (1.0, 0.025, 0.01, 0.01)]
 TAIL_R = (0.045, 0.006)   # the tail's radius at its root and its tip
@@ -65,9 +66,11 @@ def rest(j):
 
 def palette():
     """The rat's materials by role, each in its fitted colour."""
-    plain, speckle = materials.plain, materials.speckle
-    mats = {
-        'fur': speckle('fur', (0.014, 0.01, 0.006), (0.075, 0.05, 0.022), scale=34.0, at=0.4, rough=0.85, metal=0.0),
+    plain = materials.plain
+    mats = {   # the fur streaks front to back, lit in broad planes
+        'fur': hides.hide('fur', (0.03, 0.02, 0.012), (0.09, 0.065, 0.035), mottle=5.0, grain=40.0, relief=0.35,
+                          relief_scale=80.0, rough=0.85, spec=0.25, stretch=(1.0, 0.35, 1.0)),
+        'ear': plain('ear', (0.22, 0.14, 0.08), rough=0.6, spec=0.3),
         'tail': plain('tail', (0.03, 0.018, 0.012), rough=0.55, spec=0.4),
         'skin': plain('skin', (0.035, 0.018, 0.013), rough=0.6, spec=0.3),
         'eye': plain('eye', (0.4, 0.008, 0.0), rough=0.25, spec=0.6),
@@ -126,10 +129,10 @@ def build(M):
               Piece('head', tube('head', HEAD_PATH, HEAD, n=36), _head_weights, HEAD_PATH,
                     size=('head_s', rest('head')[:]))]
     # cheeks, a brow over each eye and the nose's pad on the head, a shoulder over each foreleg
-    blobs = [blob((0.08 * x, -0.43, 0.28), (0.068, 0.07, 0.05)) for x in (1, -1)]
-    blobs += [blob((0.06 * x, -0.40, 0.385), (0.035, 0.05, 0.025)) for x in (1, -1)]
+    blobs = [blob((0.10 * x, -0.43, 0.32), (0.08, 0.075, 0.06)) for x in (1, -1)]
+    blobs += [blob((0.07 * x, -0.40, 0.43), (0.04, 0.05, 0.025)) for x in (1, -1)]
     pieces.append(Piece('cheeks', blob_mesh('cheeks', blobs, res=0.005),
-                        lambda p: weights_over(j, ['head'], np.ones((len(p), 1))), [(0, -0.42, 0.32)],
+                        lambda p: weights_over(j, ['head'], np.ones((len(p), 1))), [(0, -0.42, 0.36)],
                         size=('head_s', rest('head')[:])))
     for s, x in (('L', 1.0), ('R', -1.0)):
         for kind, table, names in (('fore', FORE, ('shoulder', 'elbow', 'wrist')), ('hind', HIND, ('hip', 'knee', 'hock'))):
@@ -157,37 +160,47 @@ def build(M):
     def put(ob, joint, rides=None):
         hang(parts, SKELETON, ob, joint, rides)
     # the lower jaw, its incisors, and the mouth's dark roof
-    put(rigid('jaw', loft('jaw', (0, -0.36, 0.26), (0, -0.585, 0.225),
-                           [(0, 0.075, 0.04), (0.5, 0.06, 0.03), (1, 0.025, 0.016)], M['fur'], n=12)), 'jaw', 'head')
-    put(rigid('palate', loft('palate', (0, -0.38, 0.255), (0, -0.59, 0.235),
-                              [(0, 0.07, 0.006), (1, 0.025, 0.004)], M['mouth'], n=10)), 'head', 'head')
+    # the lower jaw, broad, its incisors and its row of cheek teeth, and the mouth's dark roof
+    put(rigid('jaw', loft('jaw', (0, -0.36, 0.305), (0, -0.585, 0.27),
+                           [(0, 0.10, 0.045), (0.5, 0.085, 0.035), (1, 0.04, 0.02)], M['fur'], n=12)), 'jaw', 'head')
+    put(rigid('palate', loft('palate', (0, -0.38, 0.30), (0, -0.59, 0.28),
+                              [(0, 0.095, 0.006), (1, 0.035, 0.004)], M['mouth'], n=10)), 'head', 'head')
     for x in (1, -1):
-        put(rigid(f'incisor_up_{x}', loft(f'incisor_up_{x}', (0.02 * x, -0.605, 0.26), (0.022 * x, -0.63, 0.15),
+        put(rigid(f'incisor_up_{x}', loft(f'incisor_up_{x}', (0.02 * x, -0.605, 0.305), (0.022 * x, -0.63, 0.195),
                                            [(0, 0.021, 0.011), (0.7, 0.019, 0.01), (1, 0.006, 0.004)], M['tooth'],
                                            n=8)), 'head', 'head')
-        put(rigid(f'incisor_lo_{x}', loft(f'incisor_lo_{x}', (0.015 * x, -0.565, 0.215), (0.017 * x, -0.60, 0.285),
+        put(rigid(f'incisor_lo_{x}', loft(f'incisor_lo_{x}', (0.015 * x, -0.565, 0.26), (0.017 * x, -0.60, 0.33),
                                            [(0, 0.016, 0.009), (1, 0.005, 0.003)], M['tooth'], n=8)), 'jaw', 'head')
-        # the ears: round thin flaps on the back of the skull, cupped forward and out
-        put(rigid(f'ear_{x}', blob_mesh(f'ear_{x}', [blob((0.10 * x, -0.30, 0.44), (0.068, 0.016, 0.072),
-                                                           along=(0.5 * x, -0.6, 0.3))], res=0.004), M['skin']), 'head',
-            'head')
-        put(rigid(f'eye_{x}', blob_mesh(f'eye_{x}', [blob((0.098 * x, -0.45, 0.345), (0.03, 0.042, 0.022),
-                                                           along=(0.25 * x, -1.0, 0.05))],
+        for k in range(5):   # the cheek teeth along each rim, the gape's white ring head on
+            t = k / 4
+            cx, cy = (0.03 + 0.04 * t) * x, -0.56 + 0.12 * t
+            put(rigid(f'tooth_up{x}{k}', loft(f'tooth_up{x}{k}', (cx, cy, 0.30), (cx, cy, 0.275),
+                                              [(0, 0.01, 0.008), (1, 0.003, 0.003)], M['tooth'], n=6)), 'head', 'head')
+            put(rigid(f'tooth_lo{x}{k}', loft(f'tooth_lo{x}{k}', (cx * 0.95, cy, 0.29), (cx * 0.95, cy, 0.315),
+                                              [(0, 0.009, 0.007), (1, 0.003, 0.003)], M['tooth'], n=6)), 'jaw', 'head')
+        # the ears: big, round, thin and pale, standing up from the back of the skull, cupped forward and out
+        put(rigid(f'ear_{x}', blob_mesh(f'ear_{x}', [blob((0.11 * x, -0.31, 0.50), (0.075, 0.012, 0.09),
+                                                           along=(0.6 * x, -0.35, 0.8))], res=0.004), M['ear']),
+            'head', 'head')
+        put(rigid(f'eye_{x}', blob_mesh(f'eye_{x}', [blob((0.115 * x, -0.45, 0.39), (0.022, 0.05, 0.02),
+                                                           along=(0.35 * x, -1.0, 0.05))],
                                          res=0.003), M['eye']), 'head', 'head')
-    put(rigid('nose', blob_mesh('nose', [blob((0, -0.638, 0.255), (0.02, 0.014, 0.016))], res=0.003), M['skin']),
+    put(rigid('nose', blob_mesh('nose', [blob((0, -0.638, 0.30), (0.02, 0.014, 0.016))], res=0.003), M['skin']),
         'head', 'head')
-    for s, x in (('L', 1.0), ('R', -1.0)):   # claws: four on each paw, splayed
+    for s, x in (('L', 1.0), ('R', -1.0)):   # toes: five long ones fanned on each paw, four on each hind foot
         w = rest(f'wrist_{s}')
-        for k, spread in enumerate((-0.03, -0.01, 0.01, 0.03)):
-            a = w + Vector((PAW_TIP[0] * x + spread, PAW_TIP[1] + 0.01, PAW_TIP[2] + 0.012))
-            b = a + Vector((spread * 0.8, -0.055, -0.03))
-            put(rigid(f'claw_{s}{k}', loft(f'claw_{s}{k}', a[:], b[:], [(0, 0.007, 0.006), (1, 0.0015, 0.0015)],
+        for k in range(5):
+            a_ = math.radians(-32 + 16 * k)
+            a = w + Vector((PAW_TIP[0] * x, PAW_TIP[1] + 0.01, PAW_TIP[2] + 0.012))
+            b = a + Vector((math.sin(a_) * 0.09 * x, -math.cos(a_) * 0.09, -0.035))
+            put(rigid(f'claw_{s}{k}', loft(f'claw_{s}{k}', a[:], b[:], [(0, 0.009, 0.007), (1, 0.002, 0.002)],
                                            M['claw'], n=6, subsurf=1)), f'wrist_{s}')
         h = rest(f'hock_{s}')
-        for k, spread in enumerate((-0.03, -0.01, 0.01, 0.03)):
-            a = h + Vector((TOE_TIP[0] * x + spread, TOE_TIP[1] + 0.01, TOE_TIP[2] + 0.012))
-            b = a + Vector((spread * 0.8, -0.05, -0.012))
-            put(rigid(f'toe_{s}{k}', loft(f'toe_{s}{k}', a[:], b[:], [(0, 0.007, 0.006), (1, 0.0015, 0.0015)],
+        for k in range(4):
+            a_ = math.radians(-25 + 50 * k / 3)
+            a = h + Vector((TOE_TIP[0] * x, TOE_TIP[1] + 0.01, TOE_TIP[2] + 0.012))
+            b = a + Vector((math.sin(a_) * 0.08 * x, -math.cos(a_) * 0.08, -0.015))
+            put(rigid(f'toe_{s}{k}', loft(f'toe_{s}{k}', a[:], b[:], [(0, 0.009, 0.007), (1, 0.002, 0.002)],
                                           M['claw'], n=6, subsurf=1)), f'hock_{s}')
     return [body, tail], parts
 
@@ -238,8 +251,9 @@ def walk(frame, n=8):
     rot = _legs(frame / n)
     bob = math.sin(4 * math.pi * frame / n)
     rot.update({'pelvis': (2 * bob, 0, 0), 'chest': (-2 * bob, 0, 0), 'neck': (-8, 0, 0), 'head': (6, 0, 0),
-                'jaw': (14, 0, 0)})   # it comes on snarling, as Daggerfall's does
-    rot.update(_tail(4, lift=4, sway=6 * math.sin(2 * math.pi * frame / n)))
+                'jaw': (24, 0, 0)})   # it comes on snarling, as Daggerfall's does
+    # the tail rests along the ground, swinging behind it and to its right
+    rot.update(_tail(4, lift=-15, sway=25 * math.sin(2 * math.pi * frame / n) - 15))
     return rot, None
 
 
@@ -247,26 +261,29 @@ def walk(frame, n=8):
 ATTACK = [
     {'pelvis': (6, 0, 0), 'neck': (2, 0, 0), 'head': (4, 0, 0), 'jaw': (8, 0, 0)},
     {'pelvis': (-10, 0, 0), 'neck': (-10, 0, 0), 'head': (-4, 0, 0), 'jaw': (25, 0, 0)},
-    {'pelvis': (-28, 0, 0), 'spine': (-6, 0, 0), 'neck': (-14, 0, 0), 'head': (-6, 0, 0), 'jaw': (40, 0, 0)},
-    {'pelvis': (-30, 0, 0), 'spine': (-8, 0, 0), 'neck': (-8, 0, 0), 'head': (2, 0, 0), 'jaw': (42, 0, 0)},
+    {'pelvis': (-28, 0, 0), 'spine': (-6, 0, 0), 'neck': (-14, 0, 0), 'head': (4, 0, 0), 'jaw': (55, 0, 0)},
+    {'pelvis': (-30, 0, 0), 'spine': (-8, 0, 0), 'neck': (-8, 0, 0), 'head': (12, 0, 0), 'jaw': (55, 0, 0)},
     {'pelvis': (-10, 0, 0), 'neck': (4, 0, 0), 'head': (14, 0, 0), 'jaw': (30, 0, 0)},
     {'pelvis': (4, 0, 0), 'neck': (2, 0, 0), 'head': (6, 0, 0), 'jaw': (6, 0, 0)},
 ]
-ATTACK_FORE = [(0, 0, 0), (-25, 30, -10), (-55, 40, -20), (-60, 45, -20), (-35, 20, -10), (-5, 0, 0)]
+# the forelegs: each frame's shoulder swing, its spread out to the side, the elbow and the wrist; at the height of the
+# bite they spread wide and down, the claws splayed, as Daggerfall's do
+ATTACK_FORE = [(0, 0, 0, 0), (-25, -10, 30, -10), (-30, -25, 15, -10), (-30, -25, 15, -10), (-35, -10, 20, -10),
+               (-5, 0, 0, 0)]
 
 
 def attack(frame, n=6):
     rot = dict(ATTACK[frame])
-    sh, el, wr = ATTACK_FORE[frame]
+    sh, spread, el, wr = ATTACK_FORE[frame]
     lean = rot['pelvis'][0]
     for s, x in (('L', 1), ('R', -1)):
-        rot[f'shoulder_{s}'] = (sh, 0, 0)
+        rot[f'shoulder_{s}'] = (sh, spread * x, 0)
         rot[f'elbow_{s}'] = (el, 0, 0)
         rot[f'wrist_{s}'] = (wr, 0, 0)
         # the hind legs keep the feet down as the trunk rears back over them
         rot[f'hip_{s}'] = (-lean * 0.6, 0, 0)
         rot[f'hock_{s}'] = (-lean * 0.4, 0, 0)
-    rot.update(_tail(5, lift=-lean * 0.3))
+    rot.update(_tail(0, lift=-lean + 6))   # level along the ground behind the reared body, never through it
     return rot, [f'hock_{s}' for s in 'LR']
 
 
@@ -280,7 +297,7 @@ def hurt(frame, n=1):
 def idle(frame, n=1):
     rot = {'pelvis': (4, 0, 0), 'chest': (4, 0, 0), 'neck': (-10, 0, 0), 'head': (2, 0, 0), 'jaw': (3, 0, 0)}
     rot.update(_legs(0.0, 0.3))
-    rot.update(_tail(-10, lift=-10, sway=12))
+    rot.update(_tail(-12, lift=35, sway=12))   # the tail arcs up over its back
     return rot, None
 
 

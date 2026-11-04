@@ -78,8 +78,10 @@ class Leg:
         return [(coxa, 0, step), (coxa, 1, step), (coxa, 2, step), (knee, 0, step + 2), (knee, 1, step + 2)]
 
 
-def ground(p, legs):
-    """Lower or lift the pose's root so the lowest foot touches the ground."""
+def ground(p, legs, count=1):
+    """Lower or lift the pose's root so the lowest foot touches the ground, or the mean of the `count` lowest: a far
+    foot the fit has turned down cannot then hold the near legs up in the air."""
     W = p.world()
-    p.root_loc.z -= min(leg.sole(W).z for leg in legs)
+    soles = sorted(leg.sole(W).z for leg in legs)
+    p.root_loc.z -= sum(soles[:count]) / count
     return p

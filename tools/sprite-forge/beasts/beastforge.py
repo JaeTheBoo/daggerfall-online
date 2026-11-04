@@ -20,7 +20,7 @@ sys.path[:0] = [HERE, os.path.dirname(HERE)]
 
 import bpy  # noqa: E402
 import numpy as np  # noqa: E402
-from mathutils import Vector  # noqa: E402
+from mathutils import Matrix, Vector  # noqa: E402
 
 import beastshape  # noqa: E402
 import forge  # noqa: E402
@@ -155,9 +155,25 @@ def best_place_free(works, outlines, canvas):
     return overlap(at), at
 
 
+def lights_for(yaw):
+    """The stage's lights for a creature turned `yaw` degrees. A light table marked `model` is fixed to the creature,
+    as Daggerfall lit each model from its own side and turned the camera round it: its back views take the light
+    the creature's back takes. Otherwise the lights stay with the camera."""
+    L = stage.LIGHT
+    if not L.get('model'):
+        return L
+    q = Matrix.Rotation(math.radians(yaw), 3, 'Z')
+    out = dict(L)
+    for k in ('key', 'fill', 'top'):
+        v = q @ Vector(L[k][:3])
+        out[k] = [v.x, v.y, v.z, L[k][3]]
+    return out
+
+
 def render_frame(beast, rec, f, tmp, ids=None):
     pose = beast.pose(rec, f)
     beast.place(pose)
+    stage.set_lights(lights_for(pose.yaw))
     work = stage.render_rgba(tmp)
     if GRADE and ids is not None:
         work = forge.grade_frame(work, ids.image(pose), ids.names)

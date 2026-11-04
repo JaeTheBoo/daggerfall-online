@@ -10,7 +10,7 @@ import math
 import numpy as np
 from mathutils import Vector
 
-from beastkit import Piece, Pose, Skeleton, chain_place, chain_weights, fuse, tube, weights_over
+from beastkit import Piece, Pose, Skeleton, buried, chain_place, chain_weights, fuse, tube, weights_over
 from body import ramp
 
 SPINE = ('pelvis', 'spine', 'chest', 'neck', 'head')
@@ -79,7 +79,7 @@ class Biped:
             for kind, rows, chain, top in (('leg', self.leg, LEG, 'pelvis'), ('arm', self.arm, ARM, 'chest')):
                 pts = [p[:] for p in self.limb_points(s, kind)]
                 bj = [f'{n}_{s}' for n in chain]
-                pieces.append(Piece(f'{kind}_{s}', tube(f'{kind}_{s}', pts, rows, n=20, up=(0, -1, 0)),
+                pieces.append(Piece(f'{kind}_{s}', tube(f'{kind}_{s}', pts, buried(rows), n=20, up=(0, -1, 0)),
                                     lambda p, pts=pts, bj=bj, top=top: weights_over(
                                         j, [top] + bj, chain_weights(p, pts, 0.05)), pts))
         pieces += list(extra)

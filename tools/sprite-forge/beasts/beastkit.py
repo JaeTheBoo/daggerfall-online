@@ -112,6 +112,46 @@ def tube(name, path, sections, n=36, up=(0, 0, 1), step=0.006):
     return me
 
 
+def cone(name, a, b, r0, r1=0.002, n=6, step=0.008):
+    """A spike from `a` (radius `r0`) to `b` (`r1`): a claw, a fang, a horn's tip, a fin's ray."""
+    d = np.abs(np.subtract(b, a))
+    return tube(name, [a, b], [(0.0, r0, r0, r0), (1.0, r1, r1, r1)], n=n, up=np.eye(3)[int(np.argmin(d))], step=step)
+
+
+def web(name, pairs, sag=0.3, cols=4, rows=3):
+    """A membrane: for each two rays side by side (each a (root, tip)), a sheet between them, its free edge bowed in
+    toward the roots by `sag` between the tips."""
+    import bmesh
+    bm = bmesh.new()
+    for (ra, ta), (rb, tb) in pairs:
+        ra, ta, rb, tb = (np.asarray(q, dtype=np.float64) for q in (ra, ta, rb, tb))
+        grid = []
+        for c in range(cols + 1):
+            u = c / cols
+            root, tip = ra + (rb - ra) * u, ta + (tb - ta) * u
+            tip = tip + (root - tip) * sag * math.sin(math.pi * u)
+            grid.append([bm.verts.new(tuple(root + (tip - root) * r / rows)) for r in range(rows + 1)])
+        for a, b in zip(grid, grid[1:]):
+            for r in range(rows):
+                bm.faces.new((a[r], b[r], b[r + 1], a[r + 1]))
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-6)
+    me = bpy.data.meshes.new(name)
+    bm.to_mesh(me)
+    bm.free()
+    me.shade_smooth()
+    return me
+
+
+def buried(rows, depth=0.1, share=0.5):
+    """A limb's section rows with its end inside the trunk narrowed: `share` of its first row's girth at the path's
+    start, swelling to the full row by `depth` of the path. A limb begun at full girth inside the trunk shows its
+    flat end as a ledge where it breaks the trunk's surface."""
+    first = rows[0]
+    narrow = (0.0,) + tuple(v * share for v in first[1:4]) + tuple(first[4:])
+    rest = [r for r in rows if r[0] > depth]
+    return [narrow, (depth,) + tuple(first[1:])] + rest
+
+
 def chain_place(p, pts):
     """Each point's arc-length place along the polyline `pts`, at its nearest point: (place, that point)."""
     pts = np.asarray(pts, dtype=np.float64)

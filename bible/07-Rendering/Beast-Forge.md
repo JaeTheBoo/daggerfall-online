@@ -19,6 +19,14 @@ wereboar) are forged.
   closed skinned mesh by the sprite forge's own remesh, crease fill and thinning (`anatomy.py`). Each vertex keeps its
   share of each piece and takes its weights from them. `chain_weights` gives a piece's weights along its bones. A
   pose can also size a joint's part (`Pose` `scales`), so a part grows and shrinks through an animation.
+- **Parts.** A limb's tube starts narrowed inside the body it joins (`beastkit.buried`), so no ledge shows where
+  the fused skin meets a shoulder or a hip. `cone` makes a spike: a claw, a fang, a horn's tip, a fin's ray. `web`
+  stretches a membrane between rays, its free edge bowed in between their tips: a fin, a crest's sail.
+- **The surfaces.** `tools/sprite-forge/beasts/hides.py` holds the creatures' materials. A `hide` shades one colour
+  softly from dark to light over a broad mottle and a fine grain, with a bump relief that breaks the light a pixel at
+  a time. `two_sided` colours a membrane by which face the camera meets, with a net of veins if asked. `spotted`
+  strews round spots on a hide and blends in a pale band above a height. `grooved` cuts crooked dark grooves across
+  a hide, as bark. Every pattern reads the mesh's rest place, and every colour sits on a ramp a fitted tint reaches.
 - **The mesh's grain.** The fit's time grows with a creature's triangles. A tube's rings are 6 mm apart unless its
   creature asks for fewer (`tube` `step`, `Wing` `step`): the slaughterfish's body, the dragonling, the imp and the
   dreugh mesh their tubes and blobs about half a pixel apart at the nearest size they are drawn. A fused skin keeps
@@ -28,10 +36,11 @@ wereboar) are forged.
   builds its meshes and materials, keys its animations, and lists what the fit may turn (`PARAMS`). A rigid part (an
   ear, an eye, a tooth, a claw) hangs on one joint (`beastkit.hang`); one that sits on a piece of the body names it
   (`rides`), so it moves as that piece is shaped.
-- **The rat.** One fused skin covers the rat's trunk, head, cheeks and four legs. The tail is skinned along eight
-  bones of its own. The jaw drops on its own joint with the lower incisors; the upper incisors, the palate, the ears,
-  the red eyes, the nose and four claws a paw are rigid. The fur is a mottled brown read from each vertex's rest
-  place, so it stays put as the rat moves. The eyes glow faintly, as Daggerfall's do in a dark dungeon.
+- **The rat.** One fused skin covers the rat's trunk, broad head, cheeks and four legs. The tail is skinned along
+  eight bones of its own. The jaw drops on its own joint, wide, with the lower incisors and a row of cheek teeth. The
+  upper incisors, the palate, the round ears, the red eyes, the nose and the toes, five fanned a fore paw and four a
+  hind, are rigid. The fur is a brown `hide` streaked from front to back. The eyes glow faintly, as Daggerfall's do in
+  a dark dungeon.
 - **The spider.** `spider.py` sets eight legs on the cephalothorax, each skinned along its own bones
   (`arthropod.py` `Leg`): a long femur rising gently to a knee a metre up and far out, a short steep tibia, and the
   foot standing under it, as Daggerfall's spider stands. The cephalothorax, the abdomen and the fangs are skinned or
@@ -133,20 +142,32 @@ wereboar) are forged.
   (`rat.py` `ref_class`). It turns the joints `PARAMS` names, the body, and the root's height, searching by CMA-ES.
   It lays the creature's triangles on the work frame by the sprite forge's raster (`fit.py` `rasterize`), so its
   picture is the render's pixel for pixel. The adjustments are kept in `<archive>-fit.json`.
+- **Steady poses.** Each frame's adjustment is pulled toward the frame before it (`SMOOTH`), the body's turn and
+  lift ten times harder, so a walk does not jitter. A parameter named `left|right` (`beastfit.pair`) turns a joint
+  and its mirrored twin as one: a pair of wings beats as one. Daggerfall draws most creatures' front and back views
+  as mirror images of themselves; a module's `SYMMETRIC` views take its `MIRRORED` table, paired and with no turn,
+  in their place.
 - **The proportions.** `beastfit.py --shape` fits each piece's girth about its own axis (`<piece>_g`), the trunk's
   girth row by row (`trunk_p`), the head's size (`head_s`, with everything riding it), the whole size on screen
   (`scale`) and how far the camera looks down (`elevation`). Each frame keeps its fitted pose, and its place may
   slide `SHAPE_SLIDE` pixels, since a size grows from the ground under the creature. A girth past `SHAPE_BOUNDS`
   (0.75 to 1.35) costs score, or a thin creature's body would swell to fill frames whose limbs its keyed poses miss.
-  A girth Daggerfall's creature truly has belongs in its sculpt. `beastshape.py` `move` lays the
+  A girth Daggerfall's creature truly has belongs in its sculpt: a fitted girth well past 1 is worked back into the
+  sculpt's rows and refitted from 1. `beastshape.py` `move` lays the
   proportions on the rendered meshes and on the fitter's points alike (`<archive>-shape.json`).
 - **The colour.** `tools/sprite-forge/beasts/beastcolour.py` tints each material until its pixels' mean colour is
   the record's under them, then grades. The eyes and teeth map each channel onto their own class's pixels. A hide
   that covers the creature (`GRADE_RGB`: the rat's fur and tail, the spider's legs and body) maps each channel onto
   every reference pixel under it, lit or shadowed, so its shadows take Daggerfall's hue and depth as well as its
-  brightness. The rest map their brightness alone
+  brightness. It leaves out the reference pixels of another material's class, so a gum's red or a tooth's white
+  beside the hide does not tint it. The rest map their brightness alone
   (`<archive>-colour.json`, `<archive>-grade.json`). The renderer applies the grade through the fitter's exact
   material map (`forge.py` `grade_frame`).
+- **The light.** The stage's lights stay with the camera. A creature may have its own instead
+  (`<archive>-light.json`): a key, a fill and a top light fixed to the creature, turning with it, so each view takes
+  the light that side of it takes (`beastforge.py` `lights_for`). `beastcolour.py --light N` fits them before the
+  tints: a grid of the key's directions round and above the creature, then N tries of a (1+1) search. It matches how
+  brightness falls across each frame's shape and how bright each view is against the others (`light_gap`).
 - **Wearing.** The frames go to `public/art/studio/forge/<archive>/`, named as the sprite forge names its own. The
   studio registers them over their archive and snaps each to the player's ART_PAL.COL as it decodes
   (`07-Rendering/Studio-Art.md`).
@@ -166,6 +187,10 @@ python -I $B/beastfit.py --spec $S --ref $R --iters 110
 python -I $B/beastcolour.py --spec $S --ref $R
 python -I $B/beastforge.py --spec $S --out public/art/studio/forge/259
 ```
+
+A fitted light is kept only where the frames' shading follows Daggerfall's better than under the camera's lights:
+over the pixels both draw, the correlation of brightness, each frame's own mean taken off. Otherwise its table is
+dropped, and the colour is fitted and the frames rendered again without it.
 
 Seed a new creature only once: the seed overwrites the places; give the spec its `elevation` and `work` frame by
 hand. The size, elevation and girths are fitted on the keyed poses first, then the places, then each frame's pose.
@@ -189,22 +214,23 @@ name. The forge's frames go in by that door; the records, frame tables, sizes an
 
 ## Code and tests
 
-- `tools/sprite-forge/beasts/` - the kit (`beastkit.py`), the driver (`beastforge.py`), the fitter (`beastfit.py`),
-  the proportions (`beastshape.py`), the colour (`beastcolour.py`), the seed (`seed.mjs`), jointed legs
+- `tools/sprite-forge/beasts/` - the kit (`beastkit.py`), the surfaces (`hides.py`), the driver (`beastforge.py`), the
+  fitter (`beastfit.py`), the proportions (`beastshape.py`), the colour (`beastcolour.py`), the seed (`seed.mjs`), jointed legs
   (`arthropod.py`), the four-legged plan (`quadruped.py`), membrane wings (`wing.py`), the creatures (`rat.py`,
   `spider.py`, `scorpion.py`, `tiger.py`, `bear.py`, `bat.py`, `fish.py`, `dragonling.py`) and their specs and fitted
   tables (`specs/`)
 - `public/art/studio/forge/255/`, `258/`, `259/`, `260/`, `261/`, `275/` - the rat's, the bat's, the bear's, the tiger's,
   the spider's and the scorpion's frames
 - `test/systems/studioArt/forge_beasts.test.js` - each spec's table and facings, one picture a frame at its canvas,
-  the fit, shape and colour tables, the seed, and (ARENA2) the canvases, frame counts and scales against the archive
+  the fit, shape, colour and light tables, the seed, and (ARENA2) the canvases, frame counts and scales against the
+  archive
 
 ## Where it stands
 
-- The rat's 80 frames overlap Daggerfall's outlines 0.683 a frame (intersection over union). The front views, the
-  hurt and the idle are closest (0.73-0.84); the small side views of the bite are furthest (0.50-0.61), where a
-  pixel is a large share of the rat. Its colour matches Daggerfall's over all its pixels: mean (52, 41, 28) against
-  (51, 41, 29).
+- The rat's 80 frames overlap Daggerfall's outlines 0.696 a frame (intersection over union). The front walk, the
+  hurt and the idle are closest (0.72-0.80); the small side views of the bite are furthest (0.53-0.57), where a
+  pixel is a large share of the rat. Its colour matches Daggerfall's over all its pixels: mean (52, 42, 29) against
+  (51, 41, 29). Its shading correlates with Daggerfall's 0.27, under the camera's lights.
 - The spider's 80 frames overlap Daggerfall's 0.642 a frame, every record between 0.58 and 0.75. Its colour
   matches over all its pixels: mean (55, 62, 50) against (57, 64, 52).
 - The tiger's 60 frames overlap Daggerfall's 0.654 a frame; its records run from 0.42 (a far view a few dozen pixels
@@ -256,8 +282,6 @@ name. The forge's frames go in by that door; the records, frame tables, sizes an
 - Daggerfall's slaughterfish has a broad, flat head with long teeth; the forge's head is rounder, its teeth shorter.
 - Daggerfall's dragonling breathes a ball of fire with a bright core and smoky edges; the forge's is one mottled
   orange. The imp's spark bursts smaller than Daggerfall's at its strike's height.
-- Daggerfall's rat comes on with its face broad and its mouth wide; the forge's head is narrower, so its front views
-  show less of the mouth. One rearing frame of the front bite shows more belly than Daggerfall's.
 - Daggerfall's tiger seen head on shows its face in detail over its chest; the forge's face is simpler.
 - Daggerfall's scorpion curls its tail up over its back to strike; the forge's raises it behind, so its bite is its
   weakest record.

@@ -162,6 +162,22 @@ test('B5: the shape and colour tables - proportions finite and positive, tints p
   }
 });
 
+test('B8: a fitted light table - a key, a fill and a top light, each a direction and a strength, fixed to the creature', () => {
+  for (const spec of worn) {
+    const path = join(SPECS, `${spec.as ?? spec.archive}-light.json`);
+    if (!existsSync(path)) continue;
+    const light = JSON.parse(readFileSync(path, 'utf8'));
+    assert.equal(light.model, true, `${spec.archive}: fixed to the creature`);
+    for (const k of ['key', 'fill', 'top']) {
+      assert.equal(light[k].length, 4, `${spec.archive} ${k}`);
+      assert.ok(light[k].every(Number.isFinite), `${spec.archive} ${k}`);
+      assert.ok(Math.hypot(...light[k].slice(0, 3)) > 0.1, `${spec.archive} ${k}: a direction`);
+      assert.ok(light[k][3] >= 0 && light[k][3] < 20, `${spec.archive} ${k}: strength ${light[k][3]}`);
+    }
+    assert.ok(light.world >= 0.3 && light.world <= 1.2, `${spec.archive} world ${light.world}`);
+  }
+});
+
 test('B6: the seed writes the archive\'s layout and the game\'s tables - and nothing of its pictures', () => {
   const sizes = [[65, 67], [54, 31]];
   const tf = { recordCount: 20, getSize: (r) => ({ width: sizes[r % 2][0], height: sizes[r % 2][1] }),
