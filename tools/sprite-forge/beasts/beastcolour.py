@@ -77,7 +77,7 @@ def main():
     ap.add_argument('--rounds', type=int, default=3)
     ap.add_argument('--samples', type=int, default=32)
     args = ap.parse_args()
-    spec = json.load(open(args.spec))
+    spec = beastforge.read_spec(args.spec, fitting=True)[0]
     ref = json.load(open(args.ref))
     beastforge.load_tables(args.spec)
     beastforge.GRADE.clear()   # the tints are fitted to the ungraded render; the grade is fitted after them

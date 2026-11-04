@@ -1,11 +1,11 @@
 // The beast forge's creatures: each forged archive (a spec in tools/sprite-forge/beasts/specs: TEXTURE.255 the rat,
-// 258 the giant bat, 259 the grizzly bear, 260 the sabretooth tiger, 261 the giant spider, 275 the giant scorpion)
-// rendered from the forge's own 3D beast, worn through the studio and snapped to the player's palette as the class
-// sprites are (forge_sprites.test.js holds the door).
+// 258 the giant bat, 259 the grizzly bear, 260 the sabretooth tiger, 261 the giant spider, 266 the slaughterfish, 275
+// the giant scorpion, 289 and 295 the dragonling) rendered from the forge's own 3D beast, worn through the studio and
+// snapped to the player's palette as the class sprites are (forge_sprites.test.js holds the door).
 //
 //   - the spec: a creature's table - its animations five views a block, each record's frames, canvas, header scale
 //     and place - and the beast module it names; a spec is seeded before its creature is fitted, and its frames'
-//     folder marks it worn
+//     folder marks it worn; a spec drawn `as` another archive (the same pictures in Daggerfall) is that one's table
 //   - the facing: a record the game draws mirrored (the rat's idle, RatIdleAnims) is marked so, and no other
 //   - the folder: one picture for each frame the spec names, at its record's canvas, its edges hard, the beast on it
 //   - the fit: one adjustment a frame, of the kinds a beast's pose takes, within bounds
@@ -28,9 +28,13 @@ import { BLOCKS, flipsInverted, mirrored, seed } from '../../../tools/sprite-for
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 const BEASTS = join(root, 'tools/sprite-forge/beasts');
 const SPECS = join(BEASTS, 'specs');
-const specs = readdirSync(SPECS).filter((f) => /^\d+\.json$/.test(f)).sort()
+const own = readdirSync(SPECS).filter((f) => /^\d+\.json$/.test(f)).sort()
   .map((f) => JSON.parse(readFileSync(join(SPECS, f), 'utf8')));
-const table = (spec, kind) => JSON.parse(readFileSync(join(SPECS, `${spec.archive}-${kind}.json`), 'utf8'));
+const byArchive = new Map(own.map((spec) => [spec.archive, spec]));
+/** Every spec as the forge reads it: one drawn `as` another archive takes that one's table, its own archive kept. */
+const specs = own.map((spec) => (spec.as ? { ...byArchive.get(spec.as), archive: spec.archive, as: spec.as } : spec));
+const table = (spec, kind) =>
+  JSON.parse(readFileSync(join(SPECS, `${spec.as ?? spec.archive}-${kind}.json`), 'utf8'));
 const folderOf = (spec) => join(root, 'public/art/studio', FORGE_FOLDER, String(spec.archive));
 /** The specs whose creatures are fitted and worn: a frames folder in the studio. The rest are seeded, not yet fitted. */
 const worn = specs.filter((spec) => existsSync(folderOf(spec)));
@@ -58,6 +62,10 @@ test('B1: each spec is a creature\'s table - its animations five views a block -
       // a header scale shrinks a record toward nothing at -256 and doubles it at 256 (the tiger's far views)
       assert.ok(Number.isInteger(rec.scale) && rec.scale > -256, `${at} scale ${rec.scale}`);
     });
+  }
+  for (const spec of own.filter((s) => s.as)) {   // a twin names only itself and the archive it is drawn as
+    assert.deepEqual(Object.keys(spec).sort(), ['archive', 'as', 'name'], `${spec.archive}`);
+    assert.ok(byArchive.get(spec.as) && !byArchive.get(spec.as).as, `${spec.archive}: drawn as ${spec.as}`);
   }
 });
 
@@ -164,7 +172,7 @@ test('B6: the seed writes the archive\'s layout and the game\'s tables - and not
   assert.deepEqual(spec.records[15], { anim: 'idle', view: 0, frames: 1, canvas: [54, 31], scale: -128, place: [27, 30] });
 });
 
-test('B7 (ARENA2): each spec\'s canvases, frame counts and header scales are its archive\'s own', { skip: !ARENA2 && 'ARENA2_PATH is not set' }, () => {
+test('B7 (ARENA2): each spec\'s canvases, frame counts and header scales are its archive\'s own, a twin\'s pictures its twin\'s', { skip: !ARENA2 && 'ARENA2_PATH is not set' }, () => {
   for (const spec of specs) {
     const tf = new TextureFile();
     tf.load(new Uint8Array(readFileSync(join(ARENA2, texName(spec.archive)))), texName(spec.archive));
@@ -175,6 +183,15 @@ test('B7 (ARENA2): each spec\'s canvases, frame counts and header scales are its
       const { width, height } = tf.getSize(r);
       assert.deepEqual([width, height], rec.canvas, at);
       assert.equal(tf.getScale(r).height, rec.scale, at);
+    });
+    if (!spec.as) continue;
+    const twin = new TextureFile();
+    twin.load(new Uint8Array(readFileSync(join(ARENA2, texName(spec.as)))), texName(spec.as));
+    spec.records.forEach((rec, r) => {
+      for (let f = 0; f < rec.frames; f++) {
+        const at = `${spec.archive}_${r}-${f} is ${spec.as}'s`;
+        assert.deepEqual(tf.getDFBitmap(r, f).data, twin.getDFBitmap(r, f).data, at);
+      }
     });
   }
 });

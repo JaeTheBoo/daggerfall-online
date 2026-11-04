@@ -74,6 +74,19 @@ def load_stage(spec):
         stage.ROOT_PX = (stage.WORK_W // 2, stage.WORK_H - 12)
 
 
+def read_spec(path, fitting=False):
+    """A spec, and the path of the spec its tables sit beside. A spec that names another archive `as` its art (two
+    enemies Daggerfall draws with the same pictures) is drawn as that one: its records, view and tables are the other's,
+    only its pictures' names its own. It is never fitted itself (`fitting`): the other is."""
+    spec = json.load(open(path))
+    if 'as' not in spec:
+        return spec, path
+    if fitting:
+        sys.exit(f"{path} is drawn as {spec['as']}: fit that spec")
+    twin = os.path.join(os.path.dirname(path), f"{spec['as']}.json")
+    return {**json.load(open(twin)), 'archive': spec['archive'], 'as': spec['as']}, twin
+
+
 def load_tables(spec_path):
     """Every fitted table beside a spec: poses, proportions, tints, lights and grade."""
     FIT.clear()
@@ -160,8 +173,8 @@ def main():
     ap.add_argument('--register', default='', help='reference outlines from reference.mjs')
     ap.add_argument('--samples', type=int, default=64)
     args = ap.parse_args()
-    spec = json.load(open(args.spec))
-    load_tables(args.spec)
+    spec, tables = read_spec(args.spec, fitting=bool(args.register))
+    load_tables(tables)
     beast = setup(spec, args.samples)
     ids = None
     if GRADE:   # the exact material map the grade reads: the fitter's raster

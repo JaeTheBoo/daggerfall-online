@@ -386,7 +386,7 @@ def main():
     ap.add_argument('--settle', action='store_true', help="only stand each record's lowest frame on its last row")
     args = ap.parse_args()
     REG, RESTARTS = args.reg, args.restarts
-    spec = json.load(open(args.spec))
+    spec = beastforge.read_spec(args.spec, fitting=True)[0]
     beastforge.load_tables(args.spec)
     beast = beastforge.setup(spec, 1)
     # a triangle is split until no edge spans two pixels at the densest record the archive draws
