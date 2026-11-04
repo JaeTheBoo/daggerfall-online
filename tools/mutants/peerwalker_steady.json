@@ -1,0 +1,52 @@
+[
+  {
+    "name": "WALKER-STEADY-answer-never-kept",
+    "file": "src/net/peer/peerRiders.js",
+    "old": "  if (was && was.table === table && was.view === view && was.frame === frame && sameFlatLook(was.look, look)) return was.sprite;",
+    "new": "",
+    "tests": [
+      "test/net/peer/peerwalker_steady.test.js"
+    ],
+    "why": "every walker's sprite answer built again every frame"
+  },
+  {
+    "name": "WALKER-STEADY-kept-past-a-new-view",
+    "file": "src/net/peer/peerRiders.js",
+    "old": "was.table === table && was.view === view && was.frame",
+    "new": "was.table === table && was.frame",
+    "tests": [
+      "test/net/peer/peerwalker_steady.test.js"
+    ],
+    "why": "a walker seen from another side drawn as it was seen before"
+  },
+  {
+    "name": "WALKER-STEADY-kept-past-a-new-look",
+    "file": "src/net/peer/peerRiders.js",
+    "old": "was.frame === frame && sameFlatLook(was.look, look)) return was.sprite;",
+    "new": "was.frame === frame) return was.sprite;",
+    "tests": [
+      "test/net/peer/peerwalker_steady.test.js"
+    ],
+    "why": "a walker in new armour drawn in the old"
+  },
+  {
+    "name": "WALKER-STEADY-outfit-read-every-frame",
+    "file": "src/net/peer/peerRiders.js",
+    "old": "  if (!Array.isArray(items)) return outfitOfItems(items);",
+    "new": "  return outfitOfItems(items);",
+    "tests": [
+      "test/net/peer/peerwalker_steady.test.js"
+    ],
+    "why": "a look's outfit read from its items every frame"
+  },
+  {
+    "name": "WALKER-STEADY-warm-asked-every-frame",
+    "file": "src/net/peer/peerRiders.js",
+    "old": "    if (r.warmLook && sameFlatLook(r.warmLook, look)) return;   // the same values make the same signature, its frames asked",
+    "new": "",
+    "tests": [
+      "test/net/peer/peerwalker_steady.test.js"
+    ],
+    "why": "a look's warm signature joined every frame"
+  }
+]

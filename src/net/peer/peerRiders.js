@@ -31,6 +31,7 @@ import { EOTB_FOOT_SET_COUNT } from '../../player/classSkins.js';   // PEERFX3: 
 import { spriteMarks, spriteArmsSeen } from '../../render/armoryPose.js';   // ARMORY: where the body stands in its own picture
 import { spriteFor, eotbSpriteUrl, spriteSize, spriteOffset, spriteArtScale, flipRows, worldOrderColors, worldOrderLayered, lookedPixels, ridersReady } from '../../player/eyeOfTheBeholder/eotbSprite.js';
 import { decodePng } from '../../systems/textureReplacement.js';
+import { decodeServedPng } from '../../systems/vanillaEnhanced/vanillaEnhancedPack.js';   // the decode workers my own body's art takes
 import { isLayeredKey, decodeLayered, outfitOfItems, outfitPieces, layeredGenderOf, LAYERED_OWN } from '../../player/eyeOfTheBeholder/layeredArmor.js';   // WORN-ARMOUR: a walker in the armour it wears
 import { modSetting } from '../../systems/modSettings.js';   // LAYERED-PEERS: whether this player wears Layered Gearing
 import { POSE_RIDE } from '../wire.js';
@@ -83,11 +84,11 @@ export function spriteLookOf(s) {
   return p.length >= 5 ? `${p[0]}:${p[1]}:${p[2]}:${p[4].replace(/!\d\d?$/, '')}` : null;   // a flipped bow's picture (`:m`), a cast's (`!k`, `!ks`) the same look
 }
 
+/** A peer's sprite, fetched and decoded in the decode workers where the page has them (this thread's decode where it
+ *  has none) - the door my own body's art takes (eotbSprite.js decodeSprite), the same pixels. */
 async function decodeUrl(url) {
-  if (isLayeredKey(url)) return worldOrderLayered(await decodeLayered(url, decodePng));   // WORN-ARMOUR: composed from its strip
-  const res = await fetch(url);
-  if (!res.ok) throw new Error(`${url}: ${res.status}`);
-  return worldOrderColors(await decodePng(new Uint8Array(await res.arrayBuffer())), { owned: true });   // PERF-PEERS5: the decode is this door's alone - turned in its own bytes
+  if (isLayeredKey(url)) return worldOrderLayered(await decodeLayered(url, decodePng, { picture: decodeServedPng }));   // WORN-ARMOUR: composed from its strip
+  return worldOrderColors(await decodeServedPng(url), { owned: true });   // PERF-PEERS5: the decode is this door's alone - turned in its own bytes
 }
 
 /**
@@ -425,6 +426,36 @@ export function walkerHeld(look, pose) {
   return { ...held, cast: Number.isInteger(pose?.ce) ? pose.ce : 4, ...(h?.spellHand ? { spellHand: true } : {}), ...(pose && !pose.wd ? { sheathed: true } : {}) };   // BACK-SHIELD: its shield on its back
 }
 
+/** A look's outfit, read once a list: every look the wire sends holds a new list of items (wire.js validLook) and
+ *  nothing writes one after, so a list wears the outfit it was first read as. */
+const _outfitOfList = new WeakMap();
+function outfitOfLookItems(items) {
+  if (!Array.isArray(items)) return outfitOfItems(items);
+  let outfit = _outfitOfList.get(items);
+  if (outfit === undefined) _outfitOfList.set(items, (outfit = outfitOfItems(items)));
+  return outfit;
+}
+
+/** Whether two looks hold the same keys, each with the same plain value - a look holding an object never matches. */
+function sameFlatLook(a, b) {
+  for (const k in a) {
+    const value = a[k];
+    if ((typeof value === 'object' && value !== null) || typeof value === 'function' || !(k in b) || !Object.is(b[k], value)) return false;
+  }
+  for (const k in b) if (!(k in a)) return false;
+  return true;
+}
+
+/** A walker's sprite: spriteFor's answer, kept while the table, view, frame and every value of the look are the ones
+ *  it was asked with - the answer is theirs alone, and a crowd standing still would ask it again every frame. */
+function walkerSprite(walker, table, view, frame, look) {
+  const was = walker.asked;
+  if (was && was.table === table && was.view === view && was.frame === frame && sameFlatLook(was.look, look)) return was.sprite;
+  const sprite = spriteFor(table, view, frame, look);
+  walker.asked = { table, view, frame, look, sprite };
+  return sprite;
+}
+
 /**
  * DISC23-B (2026-09-24, Gryphoth on Discord: "a way to change our sprite in general instead of it defaulting depending
  * on the class") - ANOTHER PLAYER ON FOOT, AS THE SPRITE THEY CHOSE.
@@ -481,6 +512,8 @@ export function createPeerWalkers({ renderer = null, urlFor = eotbSpriteUrl, dec
    *  is left to play as it comes (every walker carries one), and a sheathed walker's to its drawing */
   const warmQueue = /** @type {ReturnType<typeof warmFramesOf>} */ ([]);
   const warmWalker = (r, look) => {
+    if (r.warmLook && sameFlatLook(r.warmLook, look)) return;   // the same values make the same signature, its frames asked
+    r.warmLook = look;
     const sig = look.sheathed ? null : warmSigOf(look);
     if (sig === r.warmSig) return;
     r.warmSig = sig;
@@ -559,8 +592,8 @@ export function createPeerWalkers({ renderer = null, urlFor = eotbSpriteUrl, dec
       // LAYERED-GEAR: such a walker wears what its look says it wears - the helmet, chest and legs pieces (and a cloak's
       // dye) its own client sent (net/wire.js look items) - in the body it chose (LAYERED-PEERS: or its own); leather
       // where it wears none
-      const worn = lgBody ? { wornArmour: true, outfit: outfitOfItems(peer.look?.items), gender: lgBody, ...(r.shot?.hands ?? walkerHeld(peer.look, pose)) } : null;
-      const s = spriteFor(flinch ? 'Death' : r.table, view, flinch ? 0 : r.frame, worn ? { onFoot: set ?? 0, ...worn, ...(flinch ? { armedTable: r.table } : {}) } : { onFoot: set });   // LAYERED-WEAPONS: a flinch keeps the weapon
+      const worn = lgBody ? { wornArmour: true, outfit: outfitOfLookItems(peer.look?.items), gender: lgBody, ...(r.shot?.hands ?? walkerHeld(peer.look, pose)) } : null;
+      const s = walkerSprite(r, flinch ? 'Death' : r.table, view, flinch ? 0 : r.frame, worn ? { onFoot: set ?? 0, ...worn, ...(flinch ? { armedTable: r.table } : {}) } : { onFoot: set });   // LAYERED-WEAPONS: a flinch keeps the weapon
       if (worn) warmWalker(r, { onFoot: set ?? 0, ...worn });   // ATTACK-WARM
       if (!s) continue;
       faceDrawn(r, view, yaw, feet, eye);   // SPRITE-FACE: the way it is drawn facing, for an aura on it
