@@ -128,8 +128,8 @@
   {
     "name": "WG2ID-editor-staged",
     "file": "src/tools/worldEditor.js",
-    "old": "staged: st.staged.has(last.print)",
-    "new": "staged: true",
+    "old": "    const got = advanceRevision(state.revs, last.n, { by: byId('who').value, at: at(), problems: check(last.doc), staged: state.staged.has(last.print), conflicts: protectedConflicts(last.doc) });",
+    "new": "    const got = advanceRevision(state.revs, last.n, { by: byId('who').value, at: at(), problems: check(last.doc), staged: true, conflicts: protectedConflicts(last.doc) });",
     "tests": [
       "test/world/gen2/wg2_identity.test.js"
     ]
@@ -218,8 +218,8 @@
   {
     "name": "WG2ID-editor-retired-untold",
     "file": "src/tools/worldEditor.js",
-    "old": "propertyConflicts(from, doc, st.protected, { retired: retiredBy(towns(from), towns(doc)) })",
-    "new": "propertyConflicts(from, doc, st.protected, {})",
+    "old": "    ? propertyConflicts(from, doc, state.protected, { retired: retiredBy(towns(from), towns(doc)) })",
+    "new": "    ? propertyConflicts(from, doc, state.protected, {})",
     "tests": [
       "test/world/gen2/wg2_identity.test.js"
     ]
@@ -227,8 +227,8 @@
   {
     "name": "WG2ID-editor-live-unread",
     "file": "src/tools/worldEditor.js",
-    "old": "from = published(st.revs)?.doc ?? null",
-    "new": "from = null",
+    "old": "  const protectedConflicts = (doc, from = published(state.revs)?.doc ?? null) => (state.protected",
+    "new": "  const protectedConflicts = (doc, from = null) => (state.protected",
     "tests": [
       "test/world/gen2/wg2_identity.test.js"
     ]
@@ -245,8 +245,8 @@
   {
     "name": "WG2ID-editor-pads-under",
     "file": "src/tools/worldEditor.js",
-    "old": "st.bare = regionSampler(d, { bare: true });",
-    "new": "st.bare = regionSampler(d);",
+    "old": "    state.region = decoded; state.S = regionSampler(decoded); state.bare = regionSampler(decoded, { bare: true }); state.hist = historyOf(newDoc(id, decoded.print)); state.layer = 0; state.towns.clear();",
+    "new": "    state.region = decoded; state.S = regionSampler(decoded); state.bare = regionSampler(decoded); state.hist = historyOf(newDoc(id, decoded.print)); state.layer = 0; state.towns.clear();",
     "tests": [
       "test/world/gen2/wg2_identity.test.js"
     ]

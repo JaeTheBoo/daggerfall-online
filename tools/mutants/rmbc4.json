@@ -74,8 +74,8 @@
   {
     "name": "RMBC4-stand-gone",
     "file": "src/scenes/settlementHost.js",
-    "old": "          if (!town) { if (stands > 0 && !broken.has(p.settlement)) { stands--; stand(p, key); } }",
-    "new": "          if (!town) { if (stands > 0 && !broken.has(p.settlement)) { stands--; } }",
+    "old": "          if (!town) { if (stands > 0 && !broken.has(pixel.settlement)) { stands--; stand(pixel, key); } }",
+    "new": "          if (!town) { if (stands > 0 && !broken.has(pixel.settlement)) { stands--; } }",
     "tests": [
       "test/world/settlement/rmbc4_stand.test.js"
     ]
@@ -83,8 +83,8 @@
   {
     "name": "RMBC4-takedown-gone",
     "file": "src/scenes/settlementHost.js",
-    "old": "        for (const s of [...stood.values()]) if (!live.has(s.key)) takeDown(s);\n        for (const s of stood.values()) standCollider(s);",
-    "new": "          for (const s of stood.values()) standCollider(s);",
+    "old": "        for (const town of [...stood.values()]) if (!live.has(town.key)) takeDown(town);\n        for (const town of stood.values()) standCollider(town);",
+    "new": "          for (const town of stood.values()) standCollider(town);",
     "tests": [
       "test/world/settlement/rmbc4_stand.test.js"
     ]
@@ -92,7 +92,7 @@
   {
     "name": "RMBC4-doors-gone",
     "file": "src/scenes/settlementHost.js",
-    "old": "      if (exterior()) for (const s of stood.values()) out.push(...scene(s).doors);\n      return out;",
+    "old": "      if (exterior()) for (const town of stood.values()) out.push(...scene(town).doors);\n      return out;",
     "new": "      return out;",
     "tests": [
       "test/world/settlement/rmbc4_stand.test.js"
@@ -101,8 +101,8 @@
   {
     "name": "RMBC4-feet-ignored",
     "file": "src/scenes/settlementHost.js",
-    "old": "    if (feetNow && [...s.plan.buildings.map((b) => b.footprint), ...s.solids].some((ring) => inside(ring, feetNow[0] - t[0], feetNow[2] - t[2]))) return;\n",
-    "new": "",
+    "old": "    if (feetNow && [...town.plan.buildings.map((b) => b.footprint), ...town.solids].some((ring) => inside(ring, feetNow[0] - origin[0], feetNow[2] - origin[2]))) return;\n    const bucket = `settlement:${town.key}`;",
+    "new": "    const bucket = `settlement:${town.key}`;",
     "tests": [
       "test/world/settlement/rmbc4_stand.test.js"
     ]
@@ -165,8 +165,8 @@
   {
     "name": "ORGANIC-paving-host-unstyled",
     "file": "src/scenes/settlementHost.js",
-    "old": "ground: groundModel(plan, L.datum, new Map(L.cells.map((c) => [c.id, c])), style, dry, !lined, cobbled),",
-    "new": "ground: groundModel(plan, L.datum, new Map(L.cells.map((c) => [c.id, c])), undefined, dry, !lined, cobbled),",
+    "old": "    row, name, plan, town, datum: layout.datum, groundId: groundModelId(run), ground: groundModel(plan, layout.datum, new Map(layout.cells.map((cell) => [cell.id, cell])), style, dry, !lined, cobbled), lined, cobbled, roadLine: pixel.roadLine ?? null,",
+    "new": "    row, name, plan, town, datum: layout.datum, groundId: groundModelId(run), ground: groundModel(plan, layout.datum, new Map(layout.cells.map((cell) => [cell.id, cell])), undefined, dry, !lined, cobbled), lined, cobbled, roadLine: pixel.roadLine ?? null,",
     "tests": [
       "test/world/settlement/rmbc4_stand.test.js"
     ]
@@ -183,8 +183,8 @@
   {
     "name": "AUDIT-rebuild-unread",
     "file": "src/scenes/settlementHost.js",
-    "old": "          else if ((town.src !== p.settlement || town.homeFrames !== (p.homeFrames ?? null)) && restand(town, p, stands > 0)) stands--;\n",
-    "new": "",
+    "old": "          else if ((town.src !== pixel.settlement || town.homeFrames !== (pixel.homeFrames ?? null)) && restand(town, pixel, stands > 0)) stands--;\n        }",
+    "new": "        }",
     "tests": [
       "test/world/settlement/rmbc4_stand.test.js"
     ]
@@ -210,7 +210,7 @@
   {
     "name": "AUDIT-takedown-bucket-kept",
     "file": "src/scenes/settlementHost.js",
-    "old": "    collider()?.removeBucket?.(`settlement:${s.key}`);\n    // its ids come again (a row's run, a slot round again): their kept models go with it",
+    "old": "    collider()?.removeBucket?.(`settlement:${town.key}`);\n    // its ids come again (a row's run, a slot round again): their kept models go with it",
     "new": "    // its ids come again (a row's run, a slot round again): their kept models go with it",
     "tests": [
       "test/world/settlement/rmbc4_stand.test.js"
@@ -219,8 +219,8 @@
   {
     "name": "AUDIT-kept-model-unforgotten",
     "file": "src/scenes/settlementHost.js",
-    "old": "    for (const id of [s.groundId, s.featuresId, ...s.pieces.map((x) => x.id)]) { _models.delete(id); forgetFamilyModel(id); }",
-    "new": "    for (const id of [s.groundId, s.featuresId, ...s.pieces.map((x) => x.id)]) { _models.delete(id); }",
+    "old": "    for (const id of [town.groundId, town.featuresId, ...town.pieces.map((x) => x.id)]) { _models.delete(id); forgetFamilyModel(id); }",
+    "new": "    for (const id of [town.groundId, town.featuresId, ...town.pieces.map((x) => x.id)]) { _models.delete(id); }",
     "tests": [
       "test/world/settlement/rmbc4_stand.test.js"
     ]
@@ -228,8 +228,8 @@
   {
     "name": "AUDIT-model-undeleted",
     "file": "src/scenes/settlementHost.js",
-    "old": "    for (const id of [s.groundId, s.featuresId, ...s.pieces.map((x) => x.id)]) { _models.delete(id); forgetFamilyModel(id); }",
-    "new": "    for (const id of [s.groundId, s.featuresId, ...s.pieces.map((x) => x.id)]) { forgetFamilyModel(id); }",
+    "old": "    for (const id of [town.groundId, town.featuresId, ...town.pieces.map((x) => x.id)]) { _models.delete(id); forgetFamilyModel(id); }",
+    "new": "    for (const id of [town.groundId, town.featuresId, ...town.pieces.map((x) => x.id)]) { forgetFamilyModel(id); }",
     "tests": [
       "test/world/settlement/rmbc4_stand.test.js"
     ]
@@ -336,8 +336,8 @@
   {
     "name": "FEATURES-host-undrawn",
     "file": "src/scenes/settlementHost.js",
-    "old": " + one(s.meshes.get(s.featuresId), sc.ground, sc.featuresBox)",
-    "new": "",
+    "old": "        n += toward(target.gl, GROUND_DEPTH_STEPS, () => one(town.meshes.get(town.groundId), townScene.ground, townScene.groundBox)) + one(town.meshes.get(town.featuresId), townScene.ground, townScene.featuresBox);",
+    "new": "        n += toward(target.gl, GROUND_DEPTH_STEPS, () => one(town.meshes.get(town.groundId), townScene.ground, townScene.groundBox));",
     "tests": [
       "test/world/settlement/rmbc4_stand.test.js"
     ]
@@ -345,8 +345,8 @@
   {
     "name": "FEATURES-host-uncollided",
     "file": "src/scenes/settlementHost.js",
-    "old": "    if (s.features.indices.length) col.addMesh(",
-    "new": "    if (false) col.addMesh(",
+    "old": "    if (town.features.indices.length) col.addMesh(bucket, town.features.positions, town.features.indices, IDENTITY, town.ride);",
+    "new": "    if (false) col.addMesh(bucket, town.features.positions, town.features.indices, IDENTITY, town.ride);",
     "tests": [
       "test/world/settlement/rmbc4_stand.test.js"
     ]
@@ -354,8 +354,8 @@
   {
     "name": "FEATURES-host-kept",
     "file": "src/scenes/settlementHost.js",
-    "old": "[s.groundId, s.featuresId, ...s.pieces.map((x) => x.id)]",
-    "new": "[s.groundId, ...s.pieces.map((x) => x.id)]",
+    "old": "    for (const id of [town.groundId, town.featuresId, ...town.pieces.map((x) => x.id)]) { _models.delete(id); forgetFamilyModel(id); }",
+    "new": "    for (const id of [town.groundId, ...town.pieces.map((x) => x.id)]) { _models.delete(id); forgetFamilyModel(id); }",
     "tests": [
       "test/world/settlement/rmbc4_stand.test.js"
     ]
@@ -363,8 +363,8 @@
   {
     "name": "HOST-budget-gone",
     "file": "src/scenes/settlementHost.js",
-    "old": "if (!town) { if (stands > 0 && !broken.has(p.settlement)) { stands--; stand(p, key); } }",
-    "new": "if (!town) stand(p, key);",
+    "old": "          if (!town) { if (stands > 0 && !broken.has(pixel.settlement)) { stands--; stand(pixel, key); } }",
+    "new": "          if (!town) stand(pixel, key);",
     "tests": [
       "test/world/settlement/rmbc4_stand.test.js"
     ]
@@ -372,8 +372,8 @@
   {
     "name": "HOST-ride-gone",
     "file": "src/scenes/settlementHost.js",
-    "old": "col.addMesh(bucket, s.ground.positions, s.ground.indices, IDENTITY, s.ride);",
-    "new": "col.addMesh(bucket, s.ground.positions, s.ground.indices, IDENTITY);",
+    "old": "    col.addMesh(bucket, town.ground.positions, town.ground.indices, IDENTITY, town.ride);",
+    "new": "    col.addMesh(bucket, town.ground.positions, town.ground.indices, IDENTITY);",
     "tests": [
       "test/world/settlement/rmbc4_stand.test.js"
     ]
@@ -381,7 +381,7 @@
   {
     "name": "HOST-refiled-every-shift",
     "file": "src/scenes/settlementHost.js",
-    "old": "    if (!col?.addMesh || s.colAt) return;",
+    "old": "    if (!col?.addMesh || town.colAt) return;",
     "new": "    if (!col?.addMesh) return;",
     "tests": [
       "test/world/settlement/rmbc4_stand.test.js"
@@ -399,8 +399,8 @@
   {
     "name": "HOST-shadow-drawn",
     "file": "src/scenes/settlementHost.js",
-    "old": "(verdict === DECOR_SHADOW ? castOnly(r) : r).drawMesh(mesh, matrix, null);",
-    "new": "r.drawMesh(mesh, matrix, null);",
+    "old": "        (verdict === DECOR_SHADOW ? castOnly(target) : target).drawMesh(mesh, matrix, null);",
+    "new": "        target.drawMesh(mesh, matrix, null);",
     "tests": [
       "test/world/settlement/rmbc4_stand.test.js"
     ]
@@ -408,8 +408,8 @@
   {
     "name": "HOST-solids-ignored",
     "file": "src/scenes/settlementHost.js",
-    "old": "[...s.plan.buildings.map((b) => b.footprint), ...s.solids]",
-    "new": "[...s.plan.buildings.map((b) => b.footprint)]",
+    "old": "    if (feetNow && [...town.plan.buildings.map((b) => b.footprint), ...town.solids].some((ring) => inside(ring, feetNow[0] - origin[0], feetNow[2] - origin[2]))) return;",
+    "new": "    if (feetNow && [...town.plan.buildings.map((b) => b.footprint)].some((ring) => inside(ring, feetNow[0] - origin[0], feetNow[2] - origin[2]))) return;",
     "tests": [
       "test/world/settlement/rmbc4_stand.test.js"
     ]
@@ -417,8 +417,8 @@
   {
     "name": "HOST-slot-kept",
     "file": "src/scenes/settlementHost.js",
-    "old": "    releaseSlot(s.slot);\n",
-    "new": "",
+    "old": "    releaseSlot(town.slot);\n    town.hold?.release?.();",
+    "new": "    town.hold?.release?.();",
     "tests": [
       "test/world/settlement/rmbc4_stand.test.js"
     ]
@@ -435,8 +435,8 @@
   {
     "name": "HOST-dress-checked",
     "file": "src/scenes/settlementHost.js",
-    "old": "dressSettlement(input, L, { check: false });",
-    "new": "dressSettlement(input, L);",
+    "old": "  const { plan } = dressSettlement(input, layout, { check: false });   // its plan held to the contract where it is made and published",
+    "new": "  const { plan } = dressSettlement(input, layout);   // its plan held to the contract where it is made and published",
     "tests": [
       "test/world/settlement/rmbc4_stand.test.js"
     ],
@@ -800,8 +800,8 @@
   {
     "name": "HOST-features-unstyled",
     "file": "src/scenes/settlementHost.js",
-    "old": "featuresModel(plan, L.datum, style)",
-    "new": "featuresModel(plan, L.datum)",
+    "old": "    featuresId: featuresModelId(run), features: featuresModel(plan, layout.datum, style), solids: featureSolids(plan), pieces, climateBase: townLookBase(style) ?? 300,",
+    "new": "    featuresId: featuresModelId(run), features: featuresModel(plan, layout.datum), solids: featureSolids(plan), pieces, climateBase: townLookBase(style) ?? 300,",
     "tests": [
       "test/world/settlement/rmbc4_stand.test.js",
       "test/world/settlement/rmbc6_growth.test.js"
@@ -822,8 +822,8 @@
   {
     "name": "HOST-yards-kept",
     "file": "src/scenes/settlementHost.js",
-    "old": "    for (const k of town.homeKeys) town.homeFrames?.delete(k);\n",
-    "new": "",
+    "old": "    for (const k of town.homeKeys) town.homeFrames?.delete(k);\n    town.homeKeys = [];",
+    "new": "    town.homeKeys = [];",
     "tests": [
       "test/world/settlement/rmbc4_stand.test.js",
       "test/world/settlement/rmbc6_growth.test.js"
@@ -869,8 +869,8 @@
   {
     "name": "HOST-doors-still",
     "file": "src/scenes/settlementHost.js",
-    "old": "      stood.set(key, s);\n      doorsGen++;\n",
-    "new": "      stood.set(key, s);\n",
+    "old": "      doorsGen++;\n      mesh(town, town.groundId);",
+    "new": "      mesh(town, town.groundId);",
     "tests": [
       "test/world/settlement/rmbc4_stand.test.js"
     ]
@@ -878,8 +878,8 @@
   {
     "name": "HOST-doors-takedown-still",
     "file": "src/scenes/settlementHost.js",
-    "old": "    s.yardSurface = null;\n    doorsGen++;",
-    "new": "    s.yardSurface = null;",
+    "old": "    doorsGen++;\n    releaseSlot(town.slot);",
+    "new": "    releaseSlot(town.slot);",
     "tests": [
       "test/world/settlement/rmbc4_stand.test.js"
     ]
@@ -905,8 +905,8 @@
   {
     "name": "HOST-throw-retried",
     "file": "src/scenes/settlementHost.js",
-    "old": "if (stands > 0 && !broken.has(p.settlement))",
-    "new": "if (stands > 0)",
+    "old": "          if (!town) { if (stands > 0 && !broken.has(pixel.settlement)) { stands--; stand(pixel, key); } }",
+    "new": "          if (!town) { if (stands > 0) { stands--; stand(pixel, key); } }",
     "tests": [
       "test/world/settlement/rmbc4_stand.test.js"
     ]
@@ -923,8 +923,8 @@
   {
     "name": "HOST-restand-unbudgeted",
     "file": "src/scenes/settlementHost.js",
-    "old": "restand(town, p, stands > 0)",
-    "new": "restand(town, p, true)",
+    "old": "          else if ((town.src !== pixel.settlement || town.homeFrames !== (pixel.homeFrames ?? null)) && restand(town, pixel, stands > 0)) stands--;",
+    "new": "          else if ((town.src !== pixel.settlement || town.homeFrames !== (pixel.homeFrames ?? null)) && restand(town, pixel, true)) stands--;",
     "tests": [
       "test/world/settlement/rmbc4_stand.test.js"
     ]
@@ -1348,8 +1348,8 @@
   {
     "name": "RMBC4-throw-asked-again",
     "file": "src/scenes/settlementHost.js",
-    "old": "      broken.add(p.settlement);\n      console.warn('[settlements]', e?.message ?? e);\n      if (s) takeDown(s);",
-    "new": "      console.warn('[settlements]', e?.message ?? e);\n      if (s) takeDown(s);",
+    "old": "      broken.add(pixel.settlement);\n      console.warn('[settlements]', e?.message ?? e);",
+    "new": "      console.warn('[settlements]', e?.message ?? e);",
     "tests": [
       "test/world/settlement/rmbc4_stand.test.js"
     ]
@@ -1411,8 +1411,8 @@
   {
     "name": "RMBC4-yard-free",
     "file": "src/scenes/settlementHost.js",
-    "old": "    if (s.yardSurface) s.yardOwner?.destroyMesh?.(s.yardSurface);",
-    "new": "    if (false) s.yardOwner?.destroyMesh?.(s.yardSurface);",
+    "old": "    if (town.yardSurface) town.yardOwner?.destroyMesh?.(town.yardSurface);",
+    "new": "    if (false) town.yardOwner?.destroyMesh?.(town.yardSurface);",
     "tests": [
       "test/world/settlement/rmbc4_stand.test.js"
     ]
@@ -1447,8 +1447,8 @@
   {
     "name": "RMBC4-yard-floor",
     "file": "src/scenes/settlementHost.js",
-    "old": "    if (s.yard.indices.length) col.addMesh(bucket, s.yard.positions, s.yard.indices, IDENTITY, s.ride);",
-    "new": "    void 0;",
+    "old": "    if (town.yard.indices.length) col.addMesh(bucket, town.yard.positions, town.yard.indices, IDENTITY, town.ride);   // its yards' floor: their paving is left off",
+    "new": "    void 0;   // its yards' floor: their paving is left off",
     "tests": [
       "test/world/settlement/rmbc4_stand.test.js"
     ]
@@ -1537,8 +1537,8 @@
   {
     "name": "RANGE-ground-flat",
     "file": "src/scenes/settlementHost.js",
-    "old": "toward(r.gl, GROUND_DEPTH_STEPS, () => one(s.meshes.get(s.groundId), sc.ground, sc.groundBox))",
-    "new": "one(s.meshes.get(s.groundId), sc.ground, sc.groundBox)",
+    "old": "        n += toward(target.gl, GROUND_DEPTH_STEPS, () => one(town.meshes.get(town.groundId), townScene.ground, townScene.groundBox)) + one(town.meshes.get(town.featuresId), townScene.ground, townScene.featuresBox);",
+    "new": "        n += one(town.meshes.get(town.groundId), townScene.ground, townScene.groundBox) + one(town.meshes.get(town.featuresId), townScene.ground, townScene.featuresBox);",
     "tests": [
       "test/world/settlement/rmbc4_stand.test.js"
     ]

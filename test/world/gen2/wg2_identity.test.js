@@ -172,16 +172,16 @@ test('WG2 IDENTITY: a region\'s towns made as the editor makes them - its protot
 test('WG2 IDENTITY: the editor makes a region\'s towns as the bake does - its prototypes and the document\'s, minted from the ledger\'s books, never a book of its own - and its publishing gates are the revision\'s own: staging recorded, protected records imported and judged against the change from the live publication, the rollback\'s too (mutants: the editor\'s gates, the prototypes unseen, the session\'s book, the retired ids untold)', () => {
   const ed = read('src/tools/worldEditor.js');
   assert.match(ed, /madeTowns\(townGround\(doc\), prototypes\(\), doc, LEDGER_BOOKS, TOWN_LAW\)/);
-  assert.match(ed, /const prototypes = \(\) => TEST_SETTLEMENTS\.filter\(\(t\) => t\.region === st\.region\.header\.id\)/);
-  assert.doesNotMatch(ed, /books\.set\(|st\.books/i, 'no view mints a book of its own');
-  assert.match(ed, /st\.bare = regionSampler\(d, \{ bare: true \}\)/, 'the ground the bake makes its towns on');
+  assert.match(ed, /const prototypes = \(\) => TEST_SETTLEMENTS\.filter\(\(prototype\) => prototype\.region === state\.region\.header\.id\)/);
+  assert.doesNotMatch(ed, /books\.set\(|state\.books/i, 'no view mints a book of its own');
+  assert.match(ed, /state\.bare = regionSampler\(decoded, \{ bare: true \}\)/, 'the ground the bake makes its towns on');
   assert.doesNotMatch(ed, /staged: true/);
   assert.doesNotMatch(ed, /propertyConflicts\([^)]*, \[\]\)/);
-  assert.match(ed, /problems: check\(last\.doc\), staged: st\.staged\.has\(last\.print\), conflicts: protectedConflicts\(last\.doc\)/);
-  assert.match(ed, /propertyConflicts\(from, doc, st\.protected, \{ retired: retiredBy\(towns\(from\), towns\(doc\)\) \}\)/);
-  assert.match(ed, /from = published\(st\.revs\)\?\.doc \?\? null/);
-  assert.match(ed, /rollback\(st\.revs, \{ by: \$\('who'\)\.value, at: at\(\), conflicts: target \? protectedConflicts\(target\.doc\) : \[\] \}\)/);
+  assert.match(ed, /problems: check\(last\.doc\), staged: state\.staged\.has\(last\.print\), conflicts: protectedConflicts\(last\.doc\)/);
+  assert.match(ed, /propertyConflicts\(from, doc, state\.protected, \{ retired: retiredBy\(towns\(from\), towns\(doc\)\) \}\)/);
+  assert.match(ed, /from = published\(state\.revs\)\?\.doc \?\? null/);
+  assert.match(ed, /rollback\(state\.revs, \{ by: byId\('who'\)\.value, at: at\(\), conflicts: target \? protectedConflicts\(target\.doc\) : \[\] \}\)/);
   assert.match(read('tools/wg2Bake.mjs'), /const \{ removed \} = docTowns\(doc\), towns = regionTowns\(/, 'the bake reads its towns through the same door (editLayers.js regionTowns reads docTowns)');
   assert.match(ed, /const remade = \(spec\) => \(\{ \.\.\.spec, variant: \(spec\.variant \?\? 0\) \+ 1, regenerate: \[best\.b\.district\],/, 'a district made again: the next drawing, the town\'s seed its own');
-  assert.doesNotMatch(ed, /seed: o\.spec\.seed \+ 1/);
+  assert.doesNotMatch(ed, /seed: operation\.spec\.seed \+ 1/);
 });

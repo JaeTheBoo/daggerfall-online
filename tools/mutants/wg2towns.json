@@ -191,7 +191,7 @@
   {
     "name": "WG2TOWNS-held-pixel",
     "file": "src/scenes/settle2Host.js",
-    "old": "    return p && !(p.source === SETTLE2_SOURCE && p.mapId === town.mapId >>> 0) ? p : null;",
+    "old": "    return place && !(place.source === SETTLE2_SOURCE && place.mapId === town.mapId >>> 0) ? place : null;",
     "new": "    return null;",
     "tests": [
       "test/world/settle2/wg2towns.test.js"

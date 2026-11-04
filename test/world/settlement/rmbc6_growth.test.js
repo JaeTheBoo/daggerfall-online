@@ -296,7 +296,7 @@ test('RMBC6 the wiring (by source): the kernel grows a location\'s pixel, the bu
   assert.match(read('scenes/pixelBuild.js'), /\n {6}growth: growthJobKnown\(groundLocation, px, py\),/);
   assert.match(read('scenes/tamrielSweepsHost.js'), /\|\| townWallReadyAt\(p\.px, p\.py\) \|\| growthReadyAt\(p\.px, p\.py\);/, 'a pixel whose growth waited, built again as its roads land');
   assert.match(read('scenes/groundFrameHost.js'), /return settlementMovedAt\(stood\.settlement, origin, x, z, heightCell\);/);
-  assert.match(read('scenes/settlementHost.js'), /const slot = takeSlot\(\);\n[^]*?try \{\n\s+made = standSettlement\(p, blocksFile\(\), slot, lines\(\)\);/);
+  assert.match(read('scenes/settlementHost.js'), /const slot = takeSlot\(\);\n[^]*?try \{\n\s+made = standSettlement\(pixel, blocksFile\(\), slot, lines\(\)\);/);
 });
 
 test('RMBC6 the woods keep their clearance off a grown town as it stands, not off its box: its own ground and every outskirts pad cleared, and the box\'s ground far from both left to them (mutants: the shape given up, the pads unmarked)', () => {

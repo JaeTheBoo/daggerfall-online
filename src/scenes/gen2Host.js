@@ -25,7 +25,7 @@ export function gen2Bakes(search = globalThis.location?.search ?? '') {
 
 /** The files to load: the manifest's published bakes and, off the room, the asked test regions'. @param {string} search */
 export function gen2Files(search) {
-  const files = worldManifest().published.map((r) => r.bake);
+  const files = worldManifest().published.map((region) => region.bake);
   if (isOnlinePage(search)) return files;   // a room stands the published ground alone
   for (const id of (pageParam('wg2', search) ?? '').split(',').filter(Boolean)) if (testRegion(id)) files.push(`${id}.wg2`);
   return [...new Set(files)];

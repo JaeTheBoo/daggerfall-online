@@ -193,8 +193,8 @@
   {
     "name": "RMBC6-host-no-slot",
     "file": "src/scenes/settlementHost.js",
-    "old": "      made = standSettlement(p, blocksFile(), slot, lines());",
-    "new": "      made = standSettlement(p, blocksFile(), -1, lines());",
+    "old": "      made = standSettlement(pixel, blocksFile(), slot, lines());   // its streets the lines' where the ground draws them",
+    "new": "      made = standSettlement(pixel, blocksFile(), -1, lines());   // its streets the lines' where the ground draws them",
     "tests": [
       "test/world/settlement/rmbc6_growth.test.js"
     ]

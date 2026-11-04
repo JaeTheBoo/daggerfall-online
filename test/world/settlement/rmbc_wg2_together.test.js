@@ -78,7 +78,7 @@ test('the registry lists the published settlements before World 2.0\'s towns, so
   const settlements = host.indexOf('worldPlaces.registerLive(SETTLEMENTS_SOURCE'), towns = host.indexOf('createSettle2Places({');
   assert.ok(settlements > 0 && towns > 0, 'both are wired');
   assert.ok(settlements < towns, 'the settlements register first');
-  assert.match(read('src/scenes/settle2Host.js'), /const heldBy = \(px, py, town\) => \{\n\s+const p = worldPlaces\?\.at\(px, py\) \?\? null;/, 'a town yields to the registry\'s holder');
+  assert.match(read('src/scenes/settle2Host.js'), /const heldBy = \(px, py, town\) => \{\n\s+const place = worldPlaces\?\.at\(px, py\) \?\? null;/, 'a town yields to the registry\'s holder');
   assert.match(read('src/world/terrain/terrainGen.js'), /const settlement = hasLocation \? \(growth && locationRect && roads \? standTownGrowth\(/, 'and a settlement stands only where no location does');
 });
 
