@@ -25,7 +25,7 @@ export const isSettlementPlaceId = (id) => ((Number(id) >>> 20) & 0xfff) === SET
  *   shore?: { dir: [number, number], at: number } }, params?: any, roads?: number[], ledger?: { next: number, keys: Record<string, number>, retired: number[] } }} SettlementRow
  */
 /** @type {readonly SettlementRow[]} */
-export const SETTLEMENT_ROWS = Object.freeze(/** @type {SettlementRow[]} */ (/** @type {any} */ (DATA.settlements ?? [])).map((r) => Object.freeze(r)));
+export const SETTLEMENT_ROWS = Object.freeze(/** @type {SettlementRow[]} */ (/** @type {any} */ (DATA.settlements ?? [])).map((row) => Object.freeze(row)));
 
 /** A row's pixel under the fit now: its picture point in the Bay's coordinates. @param {SettlementRow} row */
 export function settlementPixel(row) {
@@ -61,5 +61,5 @@ export function settlementPlaceRows() {
   return SETTLEMENT_ROWS.map((row) => {
     const [px, py] = settlementPixel(row);
     return { mapId: settlementPlaceId(row.ordinal), name: row.name, px, py, type: row.type, w: 1, h: 1 };
-  }).filter((r) => !inBay(r.px, r.py));
+  }).filter((row) => !inBay(row.px, row.py));
 }

@@ -2,8 +2,8 @@
   {
     "name": "RMBC4-ear-convex-gone",
     "file": "src/world/settlement/settlementModels.js",
-    "old": "      if (cross(a, b, c) <= 1e-9) continue;\n      const ear = /** @type {any} */ ([a, b, c]);",
-    "new": "      const ear = /** @type {any} */ ([a, b, c]);",
+    "old": "      if (cross(a, b, third) <= 1e-9) continue;\n      const ear = /** @type {any} */ ([a, b, third]);",
+    "new": "      const ear = /** @type {any} */ ([a, b, third]);",
     "tests": [
       "test/world/settlement/rmbc4_stand.test.js"
     ]
@@ -11,7 +11,7 @@
   {
     "name": "RMBC4-ear-test-gone",
     "file": "src/world/settlement/settlementModels.js",
-    "old": "      if (idx.some((j) => { const p = ring[j]; return p !== a && p !== b && p !== c && pointInRing(p, ear); })) continue;\n      out.push([idx[(i + idx.length - 1) % idx.length], idx[i], idx[(i + 1) % idx.length]]);",
+    "old": "      if (idx.some((j) => { const point = ring[j]; return point !== a && point !== b && point !== third && pointInRing(point, ear); })) continue;\n      out.push([idx[(i + idx.length - 1) % idx.length], idx[i], idx[(i + 1) % idx.length]]);",
     "new": "      out.push([idx[(i + idx.length - 1) % idx.length], idx[i], idx[(i + 1) % idx.length]]);",
     "tests": [
       "test/world/settlement/rmbc4_stand.test.js"
@@ -20,8 +20,8 @@
   {
     "name": "RMBC4-pad-height-flat",
     "file": "src/world/settlement/settlementModels.js",
-    "old": "  const mb = new MeshBuilder(), Y = new Map(plan.pads.map((p) => [p.id, datum + p.y]));",
-    "new": "  const mb = new MeshBuilder(), Y = new Map(plan.pads.map((p) => [p.id, datum]));",
+    "old": "  const builder = new MeshBuilder(), padLevel = new Map(plan.pads.map((pad) => [pad.id, datum + pad.y]));",
+    "new": "  const builder = new MeshBuilder(), padLevel = new Map(plan.pads.map((pad) => [pad.id, datum]));",
     "tests": [
       "test/world/settlement/rmbc4_stand.test.js"
     ]
@@ -38,8 +38,8 @@
   {
     "name": "RMBC4-door-unturned",
     "file": "src/world/settlement/settlementModels.js",
-    "old": "  const e = b.entrances[0], ry = e.facing + 180;   // the door model faces south at its origin: turned to face out",
-    "new": "  const e = b.entrances[0], ry = e.facing;   // the door model faces south at its origin: turned to face out",
+    "old": "  const e = b.entrances[0], doorYaw = e.facing + 180;   // the door model faces south at its origin: turned to face out",
+    "new": "  const e = b.entrances[0], doorYaw = e.facing;   // the door model faces south at its origin: turned to face out",
     "tests": [
       "test/world/settlement/rmbc4_stand.test.js"
     ]
@@ -47,8 +47,8 @@
   {
     "name": "RMBC4-building-grounded",
     "file": "src/world/settlement/settlementModels.js",
-    "old": "    model: mb.build(), frame: trs(cx, floor, cn, 0, 0, 0), doorId: fabricDoorModelId(donor), doorModel, doorFrame,",
-    "new": "    model: mb.build(), frame: trs(cx, 0, cn, 0, 0, 0), doorId: fabricDoorModelId(donor), doorModel, doorFrame,",
+    "old": "    model: builder.build(), frame: trs(centreEast, floor, centreNorth, 0, 0, 0), doorId: fabricDoorModelId(donor), doorModel, doorFrame,",
+    "new": "    model: builder.build(), frame: trs(centreEast, 0, centreNorth, 0, 0, 0), doorId: fabricDoorModelId(donor), doorModel, doorFrame,",
     "tests": [
       "test/world/settlement/rmbc4_stand.test.js"
     ]
@@ -635,7 +635,7 @@
   {
     "name": "OUTLINE-walls-out",
     "file": "src/world/settlement/settlementGen.js",
-    "old": "  const beyond = L.walls.length + L.towers.length ? FORT_WALL.thick + 2 * FORT_TOWER.r + 3 * FEATURE_CLEAR : 0;",
+    "old": "  const beyond = laidOut.walls.length + laidOut.towers.length ? FORT_WALL.thick + 2 * FORT_TOWER.r + 3 * FEATURE_CLEAR : 0;",
     "new": "  const beyond = 0;",
     "tests": [
       "test/world/settlement/rmbc2_gen.test.js"
@@ -644,8 +644,8 @@
   {
     "name": "OUTLINE-docks-out",
     "file": "src/world/settlement/settlementGen.js",
-    "old": "  const quay = Math.min(inner + vOut, ...L.docks.map((d) => dhypot(d.path[1][0] - L.c[0], d.path[1][1] - L.c[1]) - 1));",
-    "new": "  const quay = Math.min(inner + vOut, ...[].map((d) => dhypot(d.path[1][0] - L.c[0], d.path[1][1] - L.c[1]) - 1));",
+    "old": "  const quay = Math.min(inner + vOut, ...laidOut.docks.map((dock) => dhypot(dock.path[1][0] - laidOut.c[0], dock.path[1][1] - laidOut.c[1]) - 1));",
+    "new": "  const quay = Math.min(inner + vOut, ...[].map((dock) => dhypot(dock.path[1][0] - laidOut.c[0], dock.path[1][1] - laidOut.c[1]) - 1));",
     "tests": [
       "test/world/settlement/rmbc2_gen.test.js",
       "test/world/settlement/rmbc4_features.test.js"
@@ -762,8 +762,8 @@
   {
     "name": "ROW-unhearted",
     "file": "src/world/settlement/settlementGen.js",
-    "old": "rowSquare(A.centreFeature, frame, L, features, proposed, uStart + uSpan / 2, new Map(plots.map((plot) => [plot.id, plot])))",
-    "new": "null",
+    "old": "  const centre = archetype.centreFeature === 'none' ? null : tree ? tree.centre : cells.has('plaza') ? centreSpot(archetype.centreFeature, frame, laidOut, uStart + 0.3, Math.min(inner * 0.7, inner - 2)) : ring ? null : rowSquare(archetype.centreFeature, frame, laidOut, features, proposed, uStart + uSpan / 2, new Map(plots.map((plot) => [plot.id, plot])));",
+    "new": "  const centre = archetype.centreFeature === 'none' ? null : tree ? tree.centre : cells.has('plaza') ? centreSpot(archetype.centreFeature, frame, laidOut, uStart + 0.3, Math.min(inner * 0.7, inner - 2)) : ring ? null : null;",
     "tests": [
       "test/world/settlement/rmbc4_features.test.js"
     ]
@@ -851,8 +851,8 @@
   {
     "name": "STAIRS-slope",
     "file": "src/world/settlement/settlementModels.js",
-    "old": "    if (l.kind === 'stairs') { flight(mb, { a: start, width: l.width }, y0, y1, dx / len, dz / len, len, s); continue; }\n",
-    "new": "",
+    "old": "    if (link.kind === 'stairs') { flight(builder, { a: start, width: link.width }, y0, y1, dx / len, dz / len, len, halfSide); continue; }\n    const slab = [[start[0] - halfSide[0], y0, start[1] - halfSide[1]], [start[0] + halfSide[0], y0, start[1] + halfSide[1]], [end[0] + halfSide[0], y1, end[1] + halfSide[1]], [end[0] - halfSide[0], y1, end[1] - halfSide[1]]];",
+    "new": "    const slab = [[start[0] - halfSide[0], y0, start[1] - halfSide[1]], [start[0] + halfSide[0], y0, start[1] + halfSide[1]], [end[0] + halfSide[0], y1, end[1] + halfSide[1]], [end[0] - halfSide[0], y1, end[1] - halfSide[1]]];",
     "tests": [
       "test/world/settlement/rmbc4_stand.test.js"
     ]
@@ -959,8 +959,8 @@
   {
     "name": "FLIGHT-end-to-end",
     "file": "src/world/settlement/settlementModels.js",
-    "old": "way = from && to && Math.abs(yb - ya) > 1e-6 ? flightOf(",
-    "new": "way = false ? flightOf(",
+    "old": "    const lowFirst = fromY <= toY, way = from && to && Math.abs(toY - fromY) > 1e-6 ? flightOf(lowFirst ? link.a : link.b, lowFirst ? link.b : link.a, (lowFirst ? to : from).poly, (lowFirst ? from : to).poly) : null;",
+    "new": "    const lowFirst = fromY <= toY, way = false ? flightOf(lowFirst ? link.a : link.b, lowFirst ? link.b : link.a, (lowFirst ? to : from).poly, (lowFirst ? from : to).poly) : null;",
     "tests": [
       "test/world/settlement/rmbc4_stand.test.js"
     ]
@@ -968,8 +968,8 @@
   {
     "name": "FLIGHT-run-halved",
     "file": "src/world/settlement/settlementModels.js",
-    "old": "Math.min(flightRun(l.kind, yb - ya, way.enter), way.room - 0.05)",
-    "new": "Math.min(flightRun(l.kind, yb - ya, way.enter) / 2, way.room - 0.05)",
+    "old": "    const reach = way ? Math.min(flightRun(link.kind, toY - fromY, way.enter), way.room - 0.05) : 0;",
+    "new": "    const reach = way ? Math.min(flightRun(link.kind, toY - fromY, way.enter) / 2, way.room - 0.05) : 0;",
     "tests": [
       "test/world/settlement/rmbc4_stand.test.js"
     ]
@@ -977,8 +977,8 @@
   {
     "name": "CONTRACT-flight-room",
     "file": "src/world/settlement/settlementContract.js",
-    "old": "      if (flight && flightRun(l.kind, rise, flight.enter) > flight.room - 0.05) bad('link-steep', at, `flight ${flightRun(l.kind, rise, flight.enter).toFixed(2)}/${flight.room.toFixed(2)}`);   // the run its flight needs, and its lower pad's",
-    "new": "      if (false) bad('link-steep', at, `flight ${flightRun(l.kind, rise, flight.enter).toFixed(2)}/${flight.room.toFixed(2)}`);   // the run its flight needs, and its lower pad's",
+    "old": "      if (flight && flightRun(link.kind, rise, flight.enter) > flight.room - 0.05) bad('link-steep', at, `flight ${flightRun(link.kind, rise, flight.enter).toFixed(2)}/${flight.room.toFixed(2)}`);   // the run its flight needs, and its lower pad's",
+    "new": "      if (false) bad('link-steep', at, `flight ${flightRun(link.kind, rise, flight.enter).toFixed(2)}/${flight.room.toFixed(2)}`);   // the run its flight needs, and its lower pad's",
     "tests": [
       "test/world/settlement/rmbc2_contract.test.js"
     ]
@@ -1014,8 +1014,8 @@
   {
     "name": "ALONG-own-street",
     "file": "src/world/settlement/settlementLayout.js",
-    "old": "      const reachU = Math.max(LINK_REACH, gap / 2 + 1), along = Math.max(f.a, t.a) + shared(f, t) / 2;",
-    "new": "      const reachU = Math.max(LINK_REACH, gap / 2 + 1), along = f.a + ws / 2;",
+    "old": "      const reachU = Math.max(LINK_REACH, gap / 2 + 1), along = Math.max(fromCell.a, toCell.a) + shared(fromCell, toCell) / 2;",
+    "new": "      const reachU = Math.max(LINK_REACH, gap / 2 + 1), along = fromCell.a + streetWidth / 2;",
     "tests": [
       "test/world/settlement/rmbc2_gen.test.js",
       "test/world/settlement/rmbc6_organic.test.js"
@@ -1024,8 +1024,8 @@
   {
     "name": "ALONG-unmet-kept",
     "file": "src/world/settlement/settlementLayout.js",
-    "old": "if (jn >= 0 && (!here || !there || shared(here, there) >= ALONG_LEAST))",
-    "new": "if (jn >= 0)",
+    "old": "      if (nextJ >= 0 && (!here || !there || shared(here, there) >= ALONG_LEAST)) ways.push({ from: cellId(k, j), to: cellId(k, nextJ), kind: 'along' });   // two streets that meet",
+    "new": "      if (nextJ >= 0) ways.push({ from: cellId(k, j), to: cellId(k, nextJ), kind: 'along' });   // two streets that meet",
     "tests": [
       "test/world/settlement/rmbc2_gen.test.js",
       "test/world/settlement/rmbc6_organic.test.js"
@@ -1034,8 +1034,8 @@
   {
     "name": "ALONG-sag-kept",
     "file": "src/world/settlement/settlementLayout.js",
-    "old": "    return { ...w, a, b, run, bridge, max: (f.raised || t.raised ? pitch : Math.min(st.terrace, pitch)) * 0.95 - 0.02, width: w.kind === 'along' ? cm(Math.min(ws, shared(f, t)) - 2 * sag - 0.1) : wl };",
-    "new": "    return { ...w, a, b, run, bridge, max: (f.raised || t.raised ? pitch : Math.min(st.terrace, pitch)) * 0.95 - 0.02, width: w.kind === 'along' ? cm(Math.min(ws, shared(f, t))) : wl };",
+    "old": "    return { ...w, a, b, run, bridge, max: (fromCell.raised || toCell.raised ? pitch : Math.min(style.terrace, pitch)) * 0.95 - 0.02, width: w.kind === 'along' ? cm(Math.min(streetWidth, shared(fromCell, toCell)) - 2 * sag - 0.1) : laneWidth };",
+    "new": "    return { ...w, a, b, run, bridge, max: (fromCell.raised || toCell.raised ? pitch : Math.min(style.terrace, pitch)) * 0.95 - 0.02, width: w.kind === 'along' ? cm(Math.min(streetWidth, shared(fromCell, toCell))) : laneWidth };",
     "tests": [
       "test/world/settlement/rmbc2_gen.test.js",
       "test/world/settlement/rmbc6_organic.test.js"
@@ -1044,8 +1044,8 @@
   {
     "name": "LANE-middle-inset",
     "file": "src/world/settlement/settlementLayout.js",
-    "old": "      const lu = edges[t.j][0] + inset(beside, gap / 2 + wl / 2);",
-    "new": "      const lu = edges[t.j][0] + inset((f.b + t.a) / 2, gap / 2 + wl / 2);",
+    "old": "      const laneU = edges[toCell.j][0] + inset(beside, gap / 2 + laneWidth / 2);",
+    "new": "      const laneU = edges[toCell.j][0] + inset((fromCell.b + toCell.a) / 2, gap / 2 + laneWidth / 2);",
     "tests": [
       "test/world/settlement/rmbc2_gen.test.js",
       "test/world/settlement/rmbc6_organic.test.js"
@@ -1054,8 +1054,8 @@
   {
     "name": "APRON-gone",
     "file": "src/world/settlement/settlementLayout.js",
-    "old": "poly: core && c.k === 1 ? apron(c) : c.poly",
-    "new": "poly: c.poly",
+    "old": "  const pads = [...cells.values()].map((cell) => ({ id: cell.id, poly: core && cell.k === 1 ? apron(cell) : cell.poly, y: cm(cell.h - datum), rim: Math.abs(cell.h - cell.natural) > 1 ? 'wall' : 'grade', base: cell.raised ? 'raised' : 'cut', ...(cell.core ? { legacy: true } : {}) }));",
+    "new": "  const pads = [...cells.values()].map((cell) => ({ id: cell.id, poly: cell.poly, y: cm(cell.h - datum), rim: Math.abs(cell.h - cell.natural) > 1 ? 'wall' : 'grade', base: cell.raised ? 'raised' : 'cut', ...(cell.core ? { legacy: true } : {}) }));",
     "tests": [
       "test/world/settlement/rmbc6_organic.test.js"
     ]
@@ -1072,7 +1072,7 @@
   {
     "name": "CORE-flight-long",
     "file": "src/world/settlement/settlementLayout.js",
-    "old": "    const pitch = (bridge ? PITCH_MAX.bridge : PITCH_MAX.stairs) * (f.core ? Math.min(run, (core?.clear ?? run) - 0.5) : run);   // a core's flight stands in its own street",
+    "old": "    const pitch = (bridge ? PITCH_MAX.bridge : PITCH_MAX.stairs) * (fromCell.core ? Math.min(run, (core?.clear ?? run) - 0.5) : run);   // a core's flight stands in its own street",
     "new": "    const pitch = (bridge ? PITCH_MAX.bridge : PITCH_MAX.stairs) * run;   // a core's flight stands in its own street",
     "tests": [
       "test/world/settlement/rmbc6_organic.test.js"
@@ -1108,8 +1108,8 @@
   {
     "name": "PLOT-curve-unread",
     "file": "src/world/settlement/settlementGen.js",
-    "old": " || !ringWithin(fp, poly)) {",
-    "new": ") {",
+    "old": "      if (width < 5 || buildingDepth < 5 || draw(17, cell.k, cell.j, local) < openShare || !ringWithin(buildingRing, poly)) {   // too small, left open, or past its plot's curve",
+    "new": "      if (width < 5 || buildingDepth < 5 || draw(17, cell.k, cell.j, local) < openShare) {   // too small, left open, or past its plot's curve",
     "tests": [
       "test/world/settlement/rmbc2_gen.test.js"
     ]
@@ -1144,8 +1144,8 @@
   {
     "name": "RAMP-one-side",
     "file": "src/world/settlement/settlementModels.js",
-    "old": "([[p[0], p[3], -1], [p[1], p[2], 1]])",
-    "new": "([[p[0], p[3], -1]])",
+    "old": "    for (const [edgeStart, edgeEnd, sign] of /** @type {Array<[number[], number[], number]>} */ ([[slab[0], slab[3], -1], [slab[1], slab[2], 1]])) {",
+    "new": "    for (const [edgeStart, edgeEnd, sign] of /** @type {Array<[number[], number[], number]>} */ ([[slab[0], slab[3], -1]])) {",
     "tests": [
       "test/world/settlement/rmbc4_stand.test.js"
     ]
@@ -1162,8 +1162,8 @@
   {
     "name": "DECK-posts-one",
     "file": "src/world/settlement/settlementModels.js",
-    "old": "if (i % 3 === 0) mb.box(PLANK",
-    "new": "if (i === 0) mb.box(PLANK",
+    "old": "      pad.poly.forEach((corner, i) => { if (i % 3 === 0) builder.box(PLANK, [corner[0], (foot + y) / 2, corner[1]], [0.3, Math.max(0.5, y - foot), 0.3], 1); });",
+    "new": "      pad.poly.forEach((corner, i) => { if (i === 0) builder.box(PLANK, [corner[0], (foot + y) / 2, corner[1]], [0.3, Math.max(0.5, y - foot), 0.3], 1); });",
     "tests": [
       "test/world/settlement/rmbc4_stand.test.js"
     ]
@@ -1483,8 +1483,8 @@
   {
     "name": "RMBC4-deck-link-stone",
     "file": "src/world/settlement/settlementModels.js",
-    "old": "    const tex = l.kind === 'bridge' || decks ? PLANK : PAVING;",
-    "new": "    const tex = l.kind === 'bridge' ? PLANK : PAVING;",
+    "old": "    const tex = link.kind === 'bridge' || decks ? PLANK : PAVING;",
+    "new": "    const tex = link.kind === 'bridge' ? PLANK : PAVING;",
     "tests": [
       "test/world/settlement/rmbc4_stand.test.js"
     ]

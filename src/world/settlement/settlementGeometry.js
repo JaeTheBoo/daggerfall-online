@@ -13,52 +13,52 @@ export const GEOM_EPS = 0.02;
 export function ringArea2(ring) {
   let a = 0;
   for (let i = 0, n = ring.length; i < n; i++) {
-    const p = ring[i], q = ring[(i + 1) % n];
-    a += p[0] * q[1] - q[0] * p[1];
+    const point = ring[i], next = ring[(i + 1) % n];
+    a += point[0] * next[1] - next[0] * point[1];
   }
   return a;
 }
 
-/** @param {Pt} a @param {Pt} b @param {Pt} c */
-const cross = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+/** @param {Pt} a @param {Pt} b @param {Pt} third */
+const cross = (a, b, third) => (b[0] - a[0]) * (third[1] - a[1]) - (b[1] - a[1]) * (third[0] - a[0]);
 
-/** Distance from p to the segment a-b. @param {Pt} p @param {Pt} a @param {Pt} b */
-export function distanceToSegment(p, a, b) {
+/** Distance from p to the segment a-b. @param {Pt} point @param {Pt} a @param {Pt} b */
+export function distanceToSegment(point, a, b) {
   const dx = b[0] - a[0], dz = b[1] - a[1];
   const len2 = dx * dx + dz * dz;
-  const t = len2 ? Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dz) / len2)) : 0;
-  return dhypot(p[0] - (a[0] + t * dx), p[1] - (a[1] + t * dz));
+  const along = len2 ? Math.max(0, Math.min(1, ((point[0] - a[0]) * dx + (point[1] - a[1]) * dz) / len2)) : 0;
+  return dhypot(point[0] - (a[0] + along * dx), point[1] - (a[1] + along * dz));
 }
 
-/** Distance from p to the ring's edge. @param {Pt} p @param {readonly Pt[]} ring */
-export function edgeDistance(p, ring) {
-  let d = Infinity;
-  for (let i = 0, n = ring.length; i < n; i++) d = Math.min(d, distanceToSegment(p, ring[i], ring[(i + 1) % n]));
-  return d;
+/** Distance from p to the ring's edge. @param {Pt} point @param {readonly Pt[]} ring */
+export function edgeDistance(point, ring) {
+  let nearest = Infinity;
+  for (let i = 0, n = ring.length; i < n; i++) nearest = Math.min(nearest, distanceToSegment(point, ring[i], ring[(i + 1) % n]));
+  return nearest;
 }
 
-/** Inside by the even-odd rule; a point on the edge may answer either way. @param {Pt} p @param {readonly Pt[]} ring */
-export function pointInRing(p, ring) {
+/** Inside by the even-odd rule; a point on the edge may answer either way. @param {Pt} point @param {readonly Pt[]} ring */
+export function pointInRing(point, ring) {
   let inside = false;
   for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
     const a = ring[i], b = ring[j];
-    if ((a[1] > p[1]) !== (b[1] > p[1]) && p[0] < ((b[0] - a[0]) * (p[1] - a[1])) / (b[1] - a[1]) + a[0]) inside = !inside;
+    if ((a[1] > point[1]) !== (b[1] > point[1]) && point[0] < ((b[0] - a[0]) * (point[1] - a[1])) / (b[1] - a[1]) + a[0]) inside = !inside;
   }
   return inside;
 }
 
-/** Strictly inside: in the ring and more than eps from its edge. @param {Pt} p @param {readonly Pt[]} ring */
-export const strictlyIn = (p, ring, eps = GEOM_EPS) => pointInRing(p, ring) && edgeDistance(p, ring) > eps;
-/** Inside or on the edge. @param {Pt} p @param {readonly Pt[]} ring */
-export const inOrOn = (p, ring, eps = GEOM_EPS) => pointInRing(p, ring) || edgeDistance(p, ring) <= eps;
+/** Strictly inside: in the ring and more than eps from its edge. @param {Pt} point @param {readonly Pt[]} ring */
+export const strictlyIn = (point, ring, eps = GEOM_EPS) => pointInRing(point, ring) && edgeDistance(point, ring) > eps;
+/** Inside or on the edge. @param {Pt} point @param {readonly Pt[]} ring */
+export const inOrOn = (point, ring, eps = GEOM_EPS) => pointInRing(point, ring) || edgeDistance(point, ring) <= eps;
 
-/** Which side of the line c-d p stands, by more than eps: 1, -1, or 0 on it. @param {Pt} c @param {Pt} d @param {Pt} p */
-const side = (c, d, p) => { const s = cross(c, d, p) / (dhypot(d[0] - c[0], d[1] - c[1]) || 1); return s > GEOM_EPS ? 1 : s < -GEOM_EPS ? -1 : 0; };
+/** Which side of the line c-d p stands, by more than eps: 1, -1, or 0 on it. @param {Pt} lineStart @param {Pt} lineEnd @param {Pt} point */
+const side = (lineStart, lineEnd, point) => { const signed = cross(lineStart, lineEnd, point) / (dhypot(lineEnd[0] - lineStart[0], lineEnd[1] - lineStart[1]) || 1); return signed > GEOM_EPS ? 1 : signed < -GEOM_EPS ? -1 : 0; };
 
 /** The two segments cross at a point inside both. An end within GEOM_EPS of the other's line is on it, not across it:
- *  points rounded to the centimetre leave a shared wall a hair off true. @param {Pt} a @param {Pt} b @param {Pt} c @param {Pt} d */
-export function segmentsCross(a, b, c, d) {
-  return side(c, d, a) * side(c, d, b) < 0 && side(a, b, c) * side(a, b, d) < 0;
+ *  points rounded to the centimetre leave a shared wall a hair off true. @param {Pt} start @param {Pt} end @param {Pt} from @param {Pt} to */
+export function segmentsCross(start, end, from, to) {
+  return side(from, to, start) * side(from, to, end) < 0 && side(start, end, from) * side(start, end, to) < 0;
 }
 
 /** Distance between two segments: 0 where they cross. @param {Pt} start @param {Pt} end @param {Pt} from @param {Pt} to */
@@ -101,7 +101,7 @@ export function flightOf(lowEnd, highEnd, high, low) {
 /** A ring a plan can use: three or more finite points, an area, and no edge meeting another but its neighbours. @param {unknown} ring */
 export function ringOk(ring) {
   if (!Array.isArray(ring) || ring.length < 3) return false;
-  if (!ring.every((p) => Array.isArray(p) && p.length === 2 && Number.isFinite(p[0]) && Number.isFinite(p[1]))) return false;
+  if (!ring.every((point) => Array.isArray(point) && point.length === 2 && Number.isFinite(point[0]) && Number.isFinite(point[1]))) return false;
   if (Math.abs(ringArea2(ring)) <= GEOM_EPS) return false;
   const n = ring.length;
   for (let i = 0; i < n; i++) {
@@ -109,8 +109,8 @@ export function ringOk(ring) {
     if (dhypot(b[0] - a[0], b[1] - a[1]) <= GEOM_EPS) return false;
     for (let j = i + 2; j < n; j++) {
       if (i === 0 && j === n - 1) continue;   // neighbours across the closing edge
-      const c = ring[j], d = ring[(j + 1) % n];
-      if (segmentsCross(a, b, c, d) || distanceToSegment(c, a, b) <= GEOM_EPS || distanceToSegment(a, c, d) <= GEOM_EPS) return false;
+      const otherStart = ring[j], otherEnd = ring[(j + 1) % n];
+      if (segmentsCross(a, b, otherStart, otherEnd) || distanceToSegment(otherStart, a, b) <= GEOM_EPS || distanceToSegment(a, otherStart, otherEnd) <= GEOM_EPS) return false;
     }
   }
   return true;
@@ -122,8 +122,8 @@ function innerProbes(ring) {
   return ring.map((a, i) => {
     const b = ring[(i + 1) % ring.length];
     const len = dhypot(b[0] - a[0], b[1] - a[1]) || 1;
-    const nx = (-(b[1] - a[1]) / len) * sign, nz = ((b[0] - a[0]) / len) * sign;   // the inward normal
-    return /** @type {Pt} */ ([(a[0] + b[0]) / 2 + nx * step, (a[1] + b[1]) / 2 + nz * step]);
+    const normalEast = (-(b[1] - a[1]) / len) * sign, normalNorth = ((b[0] - a[0]) / len) * sign;   // the inward normal
+    return /** @type {Pt} */ ([(a[0] + b[0]) / 2 + normalEast * step, (a[1] + b[1]) / 2 + normalNorth * step]);
   });
 }
 
@@ -142,31 +142,31 @@ export function ringsOverlap(a, b) {
   for (let i = 0; i < a.length; i++) {
     for (let j = 0; j < b.length; j++) if (segmentsCross(a[i], a[(i + 1) % a.length], b[j], b[(j + 1) % b.length])) return true;
   }
-  return a.some((p) => strictlyIn(p, b)) || b.some((p) => strictlyIn(p, a))
-    || innerProbes(a).some((p) => strictlyIn(p, b, 0)) || innerProbes(b).some((p) => strictlyIn(p, a, 0));
+  return a.some((point) => strictlyIn(point, b)) || b.some((point) => strictlyIn(point, a))
+    || innerProbes(a).some((point) => strictlyIn(point, b, 0)) || innerProbes(b).some((point) => strictlyIn(point, a, 0));
 }
 
 /** Every part of `inner` is in `outer` or on its edge. @param {readonly Pt[]} inner @param {readonly Pt[]} outer */
 export function ringWithin(inner, outer) {
-  if (!inner.every((p) => inOrOn(p, outer))) return false;
+  if (!inner.every((point) => inOrOn(point, outer))) return false;
   for (let i = 0; i < inner.length; i++) {
     const a = inner[i], b = inner[(i + 1) % inner.length];
     for (let j = 0; j < outer.length; j++) if (segmentsCross(a, b, outer[j], outer[(j + 1) % outer.length])) return false;
     if (!inOrOn([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], outer)) return false;
   }
-  return innerProbes(inner).every((p) => pointInRing(p, outer));
+  return innerProbes(inner).every((point) => pointInRing(point, outer));
 }
 
 /**
  * The pad a point stands on: the smallest pad that holds it, since a pad may stand inside another (a raised square, a
  * keep's mound) and is then the ground there. Null off every pad.
- * @template {{ poly: readonly Pt[] }} P @param {readonly P[]} pads @param {Pt} p @returns {P|null}
+ * @template {{ poly: readonly Pt[] }} P @param {readonly P[]} pads @param {Pt} point @returns {P|null}
  */
-export function padAt(pads, p) {
+export function padAt(pads, point) {
   let best = null, bestArea = Infinity;
   for (const pad of pads) {
     const [west, south, east, north] = ringBox(pad.poly, GEOM_EPS);
-    if (p[0] < west || p[0] > east || p[1] < south || p[1] > north || !inOrOn(p, pad.poly)) continue;
+    if (point[0] < west || point[0] > east || point[1] < south || point[1] > north || !inOrOn(point, pad.poly)) continue;
     const a = Math.abs(ringArea2(pad.poly));
     if (a < bestArea) { best = pad; bestArea = a; }
   }

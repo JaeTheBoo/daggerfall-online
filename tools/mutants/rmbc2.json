@@ -29,7 +29,7 @@
   {
     "name": "RMBC2-onepad-smaller-unread",
     "file": "src/world/settlement/settlementContract.js",
-    "old": "    return ringWithin(ring, pad.poly) && !padList.some((q) => q !== pad && Math.abs(ringArea2(q.poly)) < a && ringsOverlap(ring, q.poly));",
+    "old": "    return ringWithin(ring, pad.poly) && !padList.some((other) => other !== pad && Math.abs(ringArea2(other.poly)) < a && ringsOverlap(ring, other.poly));",
     "new": "    return ringWithin(ring, pad.poly);",
     "tests": [
       "test/world/settlement/rmbc2_contract.test.js"
@@ -47,7 +47,7 @@
   {
     "name": "RMBC2-plot-overlap-gone",
     "file": "src/world/settlement/settlementContract.js",
-    "old": "    for (const other of plots.values()) if (ringsOverlap(pl.poly, other.poly)) bad('overlap', at, `overlaps plot ${other.id}`);",
+    "old": "    for (const other of plots.values()) if (ringsOverlap(plot.poly, other.poly)) bad('overlap', at, `overlaps plot ${other.id}`);",
     "new": "    for (const other of plots.values()) if (false) bad('overlap', at, `overlaps plot ${other.id}`);",
     "tests": [
       "test/world/settlement/rmbc2_contract.test.js"
@@ -56,8 +56,8 @@
   {
     "name": "RMBC2-plot-pad-gone",
     "file": "src/world/settlement/settlementContract.js",
-    "old": "    if (!onePad(pl.poly, pad)) bad('off-pad', at, `reaches past pad '${pl.pad}'`);",
-    "new": "    if (false) bad('off-pad', at, `reaches past pad '${pl.pad}'`);",
+    "old": "    if (!onePad(plot.poly, pad)) bad('off-pad', at, `reaches past pad '${plot.pad}'`);",
+    "new": "    if (false) bad('off-pad', at, `reaches past pad '${plot.pad}'`);",
     "tests": [
       "test/world/settlement/rmbc2_contract.test.js"
     ]
@@ -74,8 +74,8 @@
   {
     "name": "RMBC2-feature-kind-gone",
     "file": "src/world/settlement/settlementContract.js",
-    "old": "    if (!FEATURE_KINDS.includes(f.kind)) { bad('feature', at, `kind '${f.kind}' is not one of ${FEATURE_KINDS}`); continue; }",
-    "new": "    if (false) { bad('feature', at, `kind '${f.kind}' is not one of ${FEATURE_KINDS}`); continue; }",
+    "old": "    if (!FEATURE_KINDS.includes(feature.kind)) { bad('feature', at, `kind '${feature.kind}' is not one of ${FEATURE_KINDS}`); continue; }",
+    "new": "    if (false) { bad('feature', at, `kind '${feature.kind}' is not one of ${FEATURE_KINDS}`); continue; }",
     "tests": [
       "test/world/settlement/rmbc2_contract.test.js"
     ]
@@ -83,8 +83,8 @@
   {
     "name": "RMBC2-feature-pad-unread",
     "file": "src/world/settlement/settlementContract.js",
-    "old": "    if (f.at !== undefined && (!ptOk(f.at) || (f.pad !== undefined ? padOf(f.at) !== pads.get(f.pad) : !foot || !inOrOn(f.at, foot)))) bad('feature', at, f.pad !== undefined ? `does not stand on pad '${f.pad}'` : 'stands past the footprint');",
-    "new": "    if (f.at !== undefined && (!ptOk(f.at) || (f.pad !== undefined ? false : !foot || !inOrOn(f.at, foot)))) bad('feature', at, f.pad !== undefined ? `does not stand on pad '${f.pad}'` : 'stands past the footprint');",
+    "old": "    if (feature.at !== undefined && (!ptOk(feature.at) || (feature.pad !== undefined ? padOf(feature.at) !== pads.get(feature.pad) : !foot || !inOrOn(feature.at, foot)))) bad('feature', at, feature.pad !== undefined ? `does not stand on pad '${feature.pad}'` : 'stands past the footprint');",
+    "new": "    if (feature.at !== undefined && (!ptOk(feature.at) || (feature.pad !== undefined ? false : !foot || !inOrOn(feature.at, foot)))) bad('feature', at, feature.pad !== undefined ? `does not stand on pad '${feature.pad}'` : 'stands past the footprint');",
     "tests": [
       "test/world/settlement/rmbc2_contract.test.js"
     ]
@@ -92,8 +92,8 @@
   {
     "name": "RMBC2-feature-path-unread",
     "file": "src/world/settlement/settlementContract.js",
-    "old": "    if (f.path !== undefined && (!Array.isArray(f.path) || f.path.length < 2 || !f.path.every((p) => ptOk(p) && !!foot && inOrOn(p, foot)))) bad('feature', at, 'its path must run inside the footprint');",
-    "new": "    if (f.path !== undefined && (!Array.isArray(f.path) || f.path.length < 2 || false)) bad('feature', at, 'its path must run inside the footprint');",
+    "old": "    if (feature.path !== undefined && (!Array.isArray(feature.path) || feature.path.length < 2 || !feature.path.every((point) => ptOk(point) && !!foot && inOrOn(point, foot)))) bad('feature', at, 'its path must run inside the footprint');",
+    "new": "    if (feature.path !== undefined && (!Array.isArray(feature.path) || feature.path.length < 2 || false)) bad('feature', at, 'its path must run inside the footprint');",
     "tests": [
       "test/world/settlement/rmbc2_contract.test.js"
     ]
@@ -101,8 +101,8 @@
   {
     "name": "RMBC2-gate-pad-unread",
     "file": "src/world/settlement/settlementContract.js",
-    "old": "    if (!gatePad || !ptOk(g.at) || padOf(g.at) !== gatePad || !(rise <= STEP_MAX + 0.02)) { bad('gate', at, `does not stand on pad '${g.pad}' within a step of the ground it meets`); continue; }",
-    "new": "    if (!gatePad || !ptOk(g.at) || !(rise <= STEP_MAX + 0.02)) { bad('gate', at, `does not stand on pad '${g.pad}' within a step of the ground it meets`); continue; }",
+    "old": "    if (!gatePad || !ptOk(gate.at) || padOf(gate.at) !== gatePad || !(rise <= STEP_MAX + 0.02)) { bad('gate', at, `does not stand on pad '${gate.pad}' within a step of the ground it meets`); continue; }",
+    "new": "    if (!gatePad || !ptOk(gate.at) || !(rise <= STEP_MAX + 0.02)) { bad('gate', at, `does not stand on pad '${gate.pad}' within a step of the ground it meets`); continue; }",
     "tests": [
       "test/world/settlement/rmbc2_contract.test.js"
     ]
@@ -110,7 +110,7 @@
   {
     "name": "RMBC2-relax-gone",
     "file": "src/world/settlement/settlementLayout.js",
-    "old": "      f.h = Math.max(least(f), f.h + s * share);\n      t.h = Math.max(least(t), t.h - s * (1 - share));\n    }",
+    "old": "      fromCell.h = Math.max(least(fromCell), fromCell.h + move * share);\n      toCell.h = Math.max(least(toCell), toCell.h - move * (1 - share));\n    }",
     "new": "    }",
     "tests": [
       "test/world/settlement/rmbc2_gen.test.js"
@@ -119,8 +119,8 @@
   {
     "name": "RMBC2-deck-floor-gone",
     "file": "src/world/settlement/settlementLayout.js",
-    "old": "  const least = (c) => (c.raised ? c.top + DECK_CLEAR : -Infinity);",
-    "new": "  const least = (c) => -Infinity;",
+    "old": "  const least = (cell) => (cell.raised ? cell.top + DECK_CLEAR : -Infinity);",
+    "new": "  const least = (cell) => -Infinity;",
     "tests": [
       "test/world/settlement/rmbc2_gen.test.js"
     ]
@@ -128,8 +128,8 @@
   {
     "name": "RMBC2-terrace-cap-gone",
     "file": "src/world/settlement/settlementLayout.js",
-    "old": "(f.raised || t.raised ? pitch : Math.min(st.terrace, pitch)) * 0.95 - 0.02",
-    "new": "pitch * 0.95 - 0.02",
+    "old": "    return { ...w, a, b, run, bridge, max: (fromCell.raised || toCell.raised ? pitch : Math.min(style.terrace, pitch)) * 0.95 - 0.02, width: w.kind === 'along' ? cm(Math.min(streetWidth, shared(fromCell, toCell)) - 2 * sag - 0.1) : laneWidth };",
+    "new": "    return { ...w, a, b, run, bridge, max: pitch * 0.95 - 0.02, width: w.kind === 'along' ? cm(Math.min(streetWidth, shared(fromCell, toCell)) - 2 * sag - 0.1) : laneWidth };",
     "tests": [
       "test/world/settlement/rmbc2_gen.test.js"
     ]
@@ -137,7 +137,7 @@
   {
     "name": "RMBC2-bridge-gone",
     "file": "src/world/settlement/settlementLayout.js",
-    "old": "    const bridge = f.raised && t.raised && gap > 0;",
+    "old": "    const bridge = fromCell.raised && toCell.raised && gap > 0;",
     "new": "    const bridge = false;",
     "tests": [
       "test/world/settlement/rmbc2_gen.test.js"
@@ -146,8 +146,8 @@
   {
     "name": "RMBC2-landing-gone",
     "file": "src/world/settlement/settlementLayout.js",
-    "old": "    if (g && islands && deck > STEP_MAX && g.wet <= 0.5) { g.raised = false; g.h = g.natural; }   // a raised town's gate is a landing on its dry ground; a deck where that is under half",
-    "new": "    if (false) { g.raised = false; g.h = g.natural; }   // a raised town's gate is a landing on its dry ground; a deck where that is under half",
+    "old": "    if (gateCell && islands && deck > STEP_MAX && gateCell.wet <= 0.5) { gateCell.raised = false; gateCell.h = gateCell.natural; }   // a raised town's gate is a landing on its dry ground; a deck where that is under half",
+    "new": "    if (false) { gateCell.raised = false; gateCell.h = gateCell.natural; }   // a raised town's gate is a landing on its dry ground; a deck where that is under half",
     "tests": [
       "test/world/settlement/rmbc2_gen.test.js"
     ]
@@ -155,8 +155,8 @@
   {
     "name": "RMBC2-front-sag-gone",
     "file": "src/world/settlement/settlementGen.js",
-    "old": "      const half = (p1 - p0) / 2, sag = rf * (1 - dcos(half));",
-    "new": "      const half = (p1 - p0) / 2, sag = 0;",
+    "old": "      const half = (plotEndU - plotStartU) / 2, sag = frontR * (1 - dcos(half));",
+    "new": "      const half = (plotEndU - plotStartU) / 2, sag = 0;",
     "tests": [
       "test/world/settlement/rmbc2_gen.test.js"
     ]
@@ -164,8 +164,8 @@
   {
     "name": "RMBC2-back-sag-gone",
     "file": "src/world/settlement/settlementGen.js",
-    "old": "      const step = (c.u1 - c.u0) / Math.max(1, grids[c.j].length - 1), backSag = (rf + depth) * (1 - dcos(Math.min(half, step / 2)));",
-    "new": "      const step = (c.u1 - c.u0) / Math.max(1, grids[c.j].length - 1), backSag = 0;",
+    "old": "      const step = (cell.u1 - cell.u0) / Math.max(1, grids[cell.j].length - 1), backSag = (frontR + depth) * (1 - dcos(Math.min(half, step / 2)));",
+    "new": "      const step = (cell.u1 - cell.u0) / Math.max(1, grids[cell.j].length - 1), backSag = 0;",
     "tests": [
       "test/world/settlement/rmbc2_gen.test.js"
     ]
@@ -173,8 +173,8 @@
   {
     "name": "RMBC2-services-gone",
     "file": "src/world/settlement/settlementGen.js",
-    "old": "  for (const s of homeless) {",
-    "new": "  for (const s of []) {",
+    "old": "  for (const service of homeless) {",
+    "new": "  for (const service of []) {",
     "tests": [
       "test/world/settlement/rmbc2_gen.test.js"
     ]
@@ -182,8 +182,8 @@
   {
     "name": "RMBC2-temple-divine-gone",
     "file": "src/world/settlement/settlementGen.js",
-    "old": "  const serve = (/** @type {any} */ plot, /** @type {any} */ s) => taken.set(plot.id, { type: T[s.type], factionId: T[s.type] === T.Temple ? DIVINES[st.temple] : s.guild ? GUILD_FACTION_IDS[s.guild] : 0 });",
-    "new": "  const serve = (/** @type {any} */ plot, /** @type {any} */ s) => taken.set(plot.id, { type: T[s.type], factionId: T[s.type] === T.Temple ? 0 : s.guild ? GUILD_FACTION_IDS[s.guild] : 0 });",
+    "old": "  const serve = (/** @type {any} */ plot, /** @type {any} */ service) => taken.set(plot.id, { type: types[service.type], factionId: types[service.type] === types.Temple ? DIVINES[style.temple] : service.guild ? GUILD_FACTION_IDS[service.guild] : 0 });",
+    "new": "  const serve = (/** @type {any} */ plot, /** @type {any} */ service) => taken.set(plot.id, { type: types[service.type], factionId: types[service.type] === types.Temple ? 0 : service.guild ? GUILD_FACTION_IDS[service.guild] : 0 });",
     "tests": [
       "test/world/settlement/rmbc2_gen.test.js"
     ]
@@ -209,8 +209,8 @@
   {
     "name": "RMBC2-shore-sag-gone",
     "file": "src/world/settlement/settlementLayout.js",
-    "old": "      const sag = R0 * (1 - dcos(size / (R0 + depthAll / 2) / 2)), back = shore.at - 2 - sag;",
-    "new": "      const sag = R0 * (1 - dcos(size / (R0 + depthAll / 2) / 2)), back = shore.at - 2;",
+    "old": "      const sag = arcRadius * (1 - dcos(size / (arcRadius + depthAll / 2) / 2)), back = shore.at - 2 - sag;",
+    "new": "      const sag = arcRadius * (1 - dcos(size / (arcRadius + depthAll / 2) / 2)), back = shore.at - 2;",
     "tests": [
       "test/world/settlement/rmbc2_gen.test.js"
     ]
@@ -227,8 +227,8 @@
   {
     "name": "RMBC2-roads-unread",
     "file": "src/world/settlement/settlementLayout.js",
-    "old": "    const wants = roads.length ? roads.map((d) => (d * Math.PI) / 180) : Array.from({ length: A.gates }, (_, i) => uStart + ((i + 0.5) * TAU) / A.gates);",
-    "new": "    const wants = false ? roads.map((d) => (d * Math.PI) / 180) : Array.from({ length: A.gates }, (_, i) => uStart + ((i + 0.5) * TAU) / A.gates);",
+    "old": "    const wants = roads.length ? roads.map((degrees) => (degrees * Math.PI) / 180) : Array.from({ length: archetype.gates }, (_, i) => uStart + ((i + 0.5) * TAU) / archetype.gates);",
+    "new": "    const wants = false ? roads.map((degrees) => (degrees * Math.PI) / 180) : Array.from({ length: archetype.gates }, (_, i) => uStart + ((i + 0.5) * TAU) / archetype.gates);",
     "tests": [
       "test/world/settlement/rmbc2_gen.test.js"
     ]
@@ -254,8 +254,8 @@
   {
     "name": "RMBC2-open-gone",
     "file": "src/world/settlement/settlementGen.js",
-    "old": "      if (width < 5 || bd < 5 || draw(17, c.k, c.j, local) < openShare || !ringWithin(fp, poly)) {",
-    "new": "      if (width < 5 || bd < 5 || !ringWithin(fp, poly)) {",
+    "old": "      if (width < 5 || buildingDepth < 5 || draw(17, cell.k, cell.j, local) < openShare || !ringWithin(buildingRing, poly)) {   // too small, left open, or past its plot's curve",
+    "new": "      if (width < 5 || buildingDepth < 5 || !ringWithin(buildingRing, poly)) {   // too small, left open, or past its plot's curve",
     "tests": [
       "test/world/settlement/rmbc2_gen.test.js"
     ]
@@ -263,7 +263,7 @@
   {
     "name": "RMBC2-keep-gone",
     "file": "src/world/settlement/settlementLayout.js",
-    "old": "  if (A.keep && cells.has('plaza') && !core) {",
+    "old": "  if (archetype.keep && cells.has('plaza') && !core) {",
     "new": "  if (false) {",
     "tests": [
       "test/world/settlement/rmbc2_gen.test.js"
@@ -290,8 +290,8 @@
   {
     "name": "RMBC2-side-exact",
     "file": "src/world/settlement/settlementGeometry.js",
-    "old": "const side = (c, d, p) => { const s = cross(c, d, p) / (dhypot(d[0] - c[0], d[1] - c[1]) || 1); return s > GEOM_EPS ? 1 : s < -GEOM_EPS ? -1 : 0; };",
-    "new": "const side = (c, d, p) => { const s = cross(c, d, p) / (dhypot(d[0] - c[0], d[1] - c[1]) || 1); return s > 0 ? 1 : s < 0 ? -1 : 0; };",
+    "old": "const side = (lineStart, lineEnd, point) => { const signed = cross(lineStart, lineEnd, point) / (dhypot(lineEnd[0] - lineStart[0], lineEnd[1] - lineStart[1]) || 1); return signed > GEOM_EPS ? 1 : signed < -GEOM_EPS ? -1 : 0; };",
+    "new": "const side = (lineStart, lineEnd, point) => { const signed = cross(lineStart, lineEnd, point) / (dhypot(lineEnd[0] - lineStart[0], lineEnd[1] - lineStart[1]) || 1); return signed > 0 ? 1 : signed < 0 ? -1 : 0; };",
     "tests": [
       "test/world/settlement/rmbc2_gen.test.js"
     ]
@@ -308,8 +308,8 @@
   {
     "name": "RMBC2-layout-unseeded",
     "file": "src/world/settlement/settlementLayout.js",
-    "old": "  const rng = (...ns) => hash32(seed >>> 0, place >>> 0, ...ns) / 0x100000000;",
-    "new": "  const rng = (...ns) => hash32(place >>> 0, ...ns) / 0x100000000;",
+    "old": "  const rng = (...salts) => hash32(seed >>> 0, place >>> 0, ...salts) / 0x100000000;",
+    "new": "  const rng = (...salts) => hash32(place >>> 0, ...salts) / 0x100000000;",
     "tests": [
       "test/world/settlement/rmbc2_gen.test.js"
     ]
@@ -371,8 +371,8 @@
   {
     "name": "LANDING-pools-mean",
     "file": "src/world/settlement/settlementLayout.js",
-    "old": "    c.natural = (dry.length ? dry : hs).reduce((s, x) => s + x, 0) / (dry.length || hs.length);   // its dry ground's: a pad never under the water it meets",
-    "new": "    c.natural = hs.reduce((s, x) => s + x, 0) / (dry.length || hs.length);   // its dry ground's: a pad never under the water it meets",
+    "old": "    cell.natural = (dry.length ? dry : heights).reduce((sum, x) => sum + x, 0) / (dry.length || heights.length);   // its dry ground's: a pad never under the water it meets",
+    "new": "    cell.natural = heights.reduce((sum, x) => sum + x, 0) / (dry.length || heights.length);   // its dry ground's: a pad never under the water it meets",
     "tests": [
       "test/world/settlement/rmbc2_gen.test.js"
     ]
@@ -380,8 +380,8 @@
   {
     "name": "LANDING-any-share",
     "file": "src/world/settlement/settlementLayout.js",
-    "old": "    if (g && islands && deck > STEP_MAX && g.wet <= 0.5) { g.raised = false; g.h = g.natural; }   // a raised town's gate is a landing on its dry ground; a deck where that is under half",
-    "new": "    if (g && islands && deck > STEP_MAX && g.wet <= 1) { g.raised = false; g.h = g.natural; }   // a raised town's gate is a landing on its dry ground; a deck where that is under half",
+    "old": "    if (gateCell && islands && deck > STEP_MAX && gateCell.wet <= 0.5) { gateCell.raised = false; gateCell.h = gateCell.natural; }   // a raised town's gate is a landing on its dry ground; a deck where that is under half",
+    "new": "    if (gateCell && islands && deck > STEP_MAX && gateCell.wet <= 1) { gateCell.raised = false; gateCell.h = gateCell.natural; }   // a raised town's gate is a landing on its dry ground; a deck where that is under half",
     "tests": [
       "test/world/settlement/rmbc2_gen.test.js"
     ]
@@ -389,8 +389,8 @@
   {
     "name": "SIZE-ring-square",
     "file": "src/world/settlement/settlementLayout.js",
-    "old": "    inner = core ? dhypot(core.half[0], core.half[1]) + ws : Math.max(A.plaza * sizeK, A.keep ? KEEP_MOUND + KEEP_ROOM + gap / 2 : 0);   // a core's corners and a street round them; a keep's mound and room round it",
-    "new": "    inner = core ? dhypot(core.half[0], core.half[1]) + ws : Math.max(A.plaza, A.keep ? KEEP_MOUND + KEEP_ROOM + gap / 2 : 0);   // a core's corners and a street round them; a keep's mound and room round it",
+    "old": "    inner = core ? dhypot(core.half[0], core.half[1]) + streetWidth : Math.max(archetype.plaza * sizeK, archetype.keep ? KEEP_MOUND + KEEP_ROOM + gap / 2 : 0);   // a core's corners and a street round them; a keep's mound and room round it",
+    "new": "    inner = core ? dhypot(core.half[0], core.half[1]) + streetWidth : Math.max(archetype.plaza, archetype.keep ? KEEP_MOUND + KEEP_ROOM + gap / 2 : 0);   // a core's corners and a street round them; a keep's mound and room round it",
     "tests": [
       "test/world/settlement/rmbc2_gen.test.js"
     ]
@@ -398,8 +398,8 @@
   {
     "name": "SIZE-ring-sectors",
     "file": "src/world/settlement/settlementLayout.js",
-    "old": "  const sectors = clampWithin(Math.round(params.sectors ?? (ring ? pick(A.sectors, 2) * across : size / 28)), ring ? 3 : 2, core ? 24 : 16);   // a core's narrower, to hug it",
-    "new": "  const sectors = clampWithin(Math.round(params.sectors ?? (ring ? pick(A.sectors, 2) : size / 28)), ring ? 3 : 2, core ? 24 : 16);   // a core's narrower, to hug it",
+    "old": "  const sectors = clampWithin(Math.round(params.sectors ?? (ring ? pick(archetype.sectors, 2) * across : size / 28)), ring ? 3 : 2, core ? 24 : 16);   // a core's narrower, to hug it",
+    "new": "  const sectors = clampWithin(Math.round(params.sectors ?? (ring ? pick(archetype.sectors, 2) : size / 28)), ring ? 3 : 2, core ? 24 : 16);   // a core's narrower, to hug it",
     "tests": [
       "test/world/settlement/rmbc2_gen.test.js"
     ]
@@ -407,8 +407,8 @@
   {
     "name": "KEEP-cramped",
     "file": "src/world/settlement/settlementLayout.js",
-    "old": "    inner = core ? dhypot(core.half[0], core.half[1]) + ws : Math.max(A.plaza * sizeK, A.keep ? KEEP_MOUND + KEEP_ROOM + gap / 2 : 0);   // a core's corners and a street round them; a keep's mound and room round it",
-    "new": "    inner = core ? dhypot(core.half[0], core.half[1]) + ws : Math.max(A.plaza * sizeK, 0);   // a core's corners and a street round them; a keep's mound and room round it",
+    "old": "    inner = core ? dhypot(core.half[0], core.half[1]) + streetWidth : Math.max(archetype.plaza * sizeK, archetype.keep ? KEEP_MOUND + KEEP_ROOM + gap / 2 : 0);   // a core's corners and a street round them; a keep's mound and room round it",
+    "new": "    inner = core ? dhypot(core.half[0], core.half[1]) + streetWidth : Math.max(archetype.plaza * sizeK, 0);   // a core's corners and a street round them; a keep's mound and room round it",
     "tests": [
       "test/world/settlement/rmbc2_gen.test.js"
     ]
@@ -678,8 +678,8 @@
   {
     "name": "TREE-gate-services-inward",
     "file": "src/world/settlement/settlementGen.js",
-    "old": "(ring || tree ? p.c.k : -p.c.k)",
-    "new": "(ring ? p.c.k : -p.c.k)",
+    "old": "    const score = (plot) => (service.near === 'plaza' ? -plot.c.k : service.near === 'gate' ? (gateSectors.includes(plot.c.j) ? 10 : 0) + (ring || tree ? plot.c.k : -plot.c.k) : 0) * 10 + plot.prestige + (service.type === 'Temple' ? plot.area / 100 : 0);",
+    "new": "    const score = (plot) => (service.near === 'plaza' ? -plot.c.k : service.near === 'gate' ? (gateSectors.includes(plot.c.j) ? 10 : 0) + (ring ? plot.c.k : -plot.c.k) : 0) * 10 + plot.prestige + (service.type === 'Temple' ? plot.area / 100 : 0);",
     "tests": [
       "test/world/settlement/rmbc2_tree.test.js"
     ]
@@ -687,8 +687,8 @@
   {
     "name": "TREE-bearing-unreported",
     "file": "src/world/settlement/settlementGen.js",
-    "old": "...(tree ? { bearing: L.bearing } : {}), ",
-    "new": "",
+    "old": "      layout, centre: frame.c, shore: laidOut.shore, ...(tree ? { bearing: laidOut.bearing } : {}), datum, problems, conflicts: ids.conflicts,",
+    "new": "      layout, centre: frame.c, shore: laidOut.shore, datum, problems, conflicts: ids.conflicts,",
     "tests": [
       "test/world/settlement/rmbc2_tree.test.js"
     ]

@@ -46,15 +46,15 @@ export function earClip(ring) {
   const idx = ring.map((_, i) => i);
   if (ringArea2(ring) < 0) idx.reverse();
   const out = [];
-  const cross = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+  const cross = (a, b, third) => (b[0] - a[0]) * (third[1] - a[1]) - (b[1] - a[1]) * (third[0] - a[0]);
   let guard = idx.length * idx.length;
   while (idx.length > 3 && guard-- > 0) {
     let cut = false;
     for (let i = 0; i < idx.length; i++) {
-      const a = ring[idx[(i + idx.length - 1) % idx.length]], b = ring[idx[i]], c = ring[idx[(i + 1) % idx.length]];
-      if (cross(a, b, c) <= 1e-9) continue;
-      const ear = /** @type {any} */ ([a, b, c]);
-      if (idx.some((j) => { const p = ring[j]; return p !== a && p !== b && p !== c && pointInRing(p, ear); })) continue;
+      const a = ring[idx[(i + idx.length - 1) % idx.length]], b = ring[idx[i]], third = ring[idx[(i + 1) % idx.length]];
+      if (cross(a, b, third) <= 1e-9) continue;
+      const ear = /** @type {any} */ ([a, b, third]);
+      if (idx.some((j) => { const point = ring[j]; return point !== a && point !== b && point !== third && pointInRing(point, ear); })) continue;
       out.push([idx[(i + idx.length - 1) % idx.length], idx[i], idx[(i + 1) % idx.length]]);
       idx.splice(i, 1);
       cut = true;
@@ -67,14 +67,14 @@ export function earClip(ring) {
 }
 
 /** A wall face from a to b (plan points), from y0 up to y1, facing n. */
-function wall(mb, tex, a, b, y0, y1, n) {
+function wall(builder, tex, a, b, y0, y1, n) {
   const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
-  mb.quad(tex, [a[0], y0, a[1]], [b[0], y0, b[1]], [b[0], y1, b[1]], [a[0], y1, a[1]], [n[0], 0, n[1]], [[0, y0 / TILE], [len / TILE, y0 / TILE], [len / TILE, y1 / TILE], [0, y1 / TILE]]);
+  builder.quad(tex, [a[0], y0, a[1]], [b[0], y0, b[1]], [b[0], y1, b[1]], [a[0], y1, a[1]], [n[0], 0, n[1]], [[0, y0 / TILE], [len / TILE, y0 / TILE], [len / TILE, y1 / TILE], [0, y1 / TILE]]);
 }
 /** The outward normal of a ring's edge from i to i + 1 (plan frame). */
 function outward(ring, i) {
-  const a = ring[i], b = ring[(i + 1) % ring.length], s = Math.sign(ringArea2(ring)) || 1, len = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
-  return [((b[1] - a[1]) / len) * s, (-(b[0] - a[0]) / len) * s];
+  const a = ring[i], b = ring[(i + 1) % ring.length], turn = Math.sign(ringArea2(ring)) || 1, len = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+  return [((b[1] - a[1]) / len) * turn, (-(b[0] - a[0]) / len) * turn];
 }
 
 /**
@@ -85,21 +85,21 @@ function outward(ring, i) {
  * @param {boolean} [streets] its streets' quads laid @param {boolean} [cobbled] its streets its style's paving, else packed earth (a village's)
  */
 export function groundModel(plan, datum, cells, style = 'IliacBay', bare = () => false, streets = true, cobbled = true) {
-  const mb = new MeshBuilder(), Y = new Map(plan.pads.map((p) => [p.id, datum + p.y]));
+  const builder = new MeshBuilder(), padLevel = new Map(plan.pads.map((pad) => [pad.id, datum + pad.y]));
   const ground = art(CAPITAL_ART[SETTLEMENT_STYLES[style]?.ground] ?? CAPITAL_ART.bridgeStone);   // its style's paving
   const way = cobbled ? ground : art(CAPITAL_ART.earth);   // its streets'
   for (const pad of plan.pads) {
     if (pad.legacy) continue;   // A core's ground is its town's own tiles
-    const y = /** @type {number} */ (Y.get(pad.id)), raised = pad.base === 'raised', top = raised ? PLANK : ground;
+    const y = /** @type {number} */ (padLevel.get(pad.id)), raised = pad.base === 'raised', top = raised ? PLANK : ground;
     if (raised || !bare(pad)) for (const [i, j, k] of earClip(pad.poly)) {
-      const p = [pad.poly[i], pad.poly[j], pad.poly[k]];
-      mb.tri(top, [p[0][0], y, p[0][1]], [p[1][0], y, p[1][1]], [p[2][0], y, p[2][1]], [0, 1, 0], [p[0][0] / TILE, p[0][1] / TILE], [p[1][0] / TILE, p[1][1] / TILE], [p[2][0] / TILE, p[2][1] / TILE]);
+      const triangle = [pad.poly[i], pad.poly[j], pad.poly[k]];
+      builder.tri(top, [triangle[0][0], y, triangle[0][1]], [triangle[1][0], y, triangle[1][1]], [triangle[2][0], y, triangle[2][1]], [0, 1, 0], [triangle[0][0] / TILE, triangle[0][1] / TILE], [triangle[1][0] / TILE, triangle[1][1] / TILE], [triangle[2][0] / TILE, triangle[2][1] / TILE]);
     }
     const low = raised ? y - DECK_RIM : y - WALL_DROP;
-    pad.poly.forEach((a, i) => wall(mb, raised ? PLANK : WALL, a, pad.poly[(i + 1) % pad.poly.length], low, y, outward(pad.poly, i)));
+    pad.poly.forEach((a, i) => wall(builder, raised ? PLANK : WALL, a, pad.poly[(i + 1) % pad.poly.length], low, y, outward(pad.poly, i)));
     if (raised) {
       const cell = cells.get(pad.id), foot = (cell?.low ?? cell?.natural ?? y) - 0.5;   // the deck's lowest ground, metres as its heights are
-      pad.poly.forEach((p, i) => { if (i % 3 === 0) mb.box(PLANK, [p[0], (foot + y) / 2, p[1]], [0.3, Math.max(0.5, y - foot), 0.3], 1); });
+      pad.poly.forEach((corner, i) => { if (i % 3 === 0) builder.box(PLANK, [corner[0], (foot + y) / 2, corner[1]], [0.3, Math.max(0.5, y - foot), 0.3], 1); });
     }
   }
   const padById = new Map(plan.pads.map((pad) => [pad.id, pad]));
@@ -109,7 +109,7 @@ export function groundModel(plan, datum, cells, style = 'IliacBay', bare = () =>
   for (const street of streets ? plan.streets ?? [] : []) {
     const pad = padById.get(street.pad);
     if (!pad || pad.legacy || pad.base === 'raised') continue;
-    const y = /** @type {number} */ (Y.get(pad.id)) + STREET_LIFT, half = street.width / 2, path = street.path;
+    const y = /** @type {number} */ (padLevel.get(pad.id)) + STREET_LIFT, half = street.width / 2, path = street.path;
     for (let i = 1; i < path.length; i++) {
       const a = path[i - 1], b = path[i], len = Math.hypot(b[0] - a[0], b[1] - a[1]);
       if (len < 1e-6) continue;
@@ -119,35 +119,35 @@ export function groundModel(plan, datum, cells, style = 'IliacBay', bare = () =>
       const from = [a[0] - along[0] * back, a[1] - along[1] * back], to = [b[0] + along[0] * on, b[1] + along[1] * on];
       const corners = [[from[0] - side[0], from[1] - side[1]], [to[0] - side[0], to[1] - side[1]], [to[0] + side[0], to[1] + side[1]], [from[0] + side[0], from[1] + side[1]]];
       if (ringArea2(/** @type {any} */ (corners)) < 0) corners.reverse();
-      mb.quad(way, ...corners.map(([e, n]) => [e, y, n]), [0, 1, 0], corners.map(([e, n]) => [e / TILE, n / TILE]));
+      builder.quad(way, ...corners.map(([e, n]) => [e, y, n]), [0, 1, 0], corners.map(([e, n]) => [e / TILE, n / TILE]));
     }
   }
-  for (const l of plan.links) {
-    const ya = /** @type {number} */ (Y.get(l.from)), yb = /** @type {number} */ (Y.get(l.to)), from = padById.get(l.from), to = padById.get(l.to);
+  for (const link of plan.links) {
+    const fromY = /** @type {number} */ (padLevel.get(link.from)), toY = /** @type {number} */ (padLevel.get(link.to)), from = padById.get(link.from), to = padById.get(link.to);
     // drawn from its higher pad's rim back onto its lower (flightOf): its top meets the rim level, no ledge under it
-    const lowFirst = ya <= yb, way = from && to && Math.abs(yb - ya) > 1e-6 ? flightOf(lowFirst ? l.a : l.b, lowFirst ? l.b : l.a, (lowFirst ? to : from).poly, (lowFirst ? from : to).poly) : null;
-    const reach = way ? Math.min(flightRun(l.kind, yb - ya, way.enter), way.room - 0.05) : 0;
-    const start = way ? [way.top[0] + way.dir[0] * reach, way.top[1] + way.dir[1] * reach] : l.a, end = way ? way.top : l.b;
+    const lowFirst = fromY <= toY, way = from && to && Math.abs(toY - fromY) > 1e-6 ? flightOf(lowFirst ? link.a : link.b, lowFirst ? link.b : link.a, (lowFirst ? to : from).poly, (lowFirst ? from : to).poly) : null;
+    const reach = way ? Math.min(flightRun(link.kind, toY - fromY, way.enter), way.room - 0.05) : 0;
+    const start = way ? [way.top[0] + way.dir[0] * reach, way.top[1] + way.dir[1] * reach] : link.a, end = way ? way.top : link.b;
     // a flat link (its pads at one level) paved a street's lift over them, so it never ties with a yard in the depth
     // buffer; between two decks, planks on posts, never a stone slab in the air
     const decks = from?.base === 'raised' && to?.base === 'raised', lift = way ? 0 : STREET_LIFT;
-    const y0 = (way ? Math.min(ya, yb) : ya) + lift, y1 = (way ? Math.max(ya, yb) : yb) + lift;
-    const dx = end[0] - start[0], dz = end[1] - start[1], len = Math.hypot(dx, dz) || 1, s = [(-dz / len) * l.width / 2, (dx / len) * l.width / 2];
-    const tex = l.kind === 'bridge' || decks ? PLANK : PAVING;
+    const y0 = (way ? Math.min(fromY, toY) : fromY) + lift, y1 = (way ? Math.max(fromY, toY) : toY) + lift;
+    const dx = end[0] - start[0], dz = end[1] - start[1], len = Math.hypot(dx, dz) || 1, halfSide = [(-dz / len) * link.width / 2, (dx / len) * link.width / 2];
+    const tex = link.kind === 'bridge' || decks ? PLANK : PAVING;
     if (decks && !way && len > 2) {
-      const foot = Math.min(...[l.from, l.to].map((id) => { const cell = cells.get(id), level = /** @type {number} */ (Y.get(id)); return (cell?.low ?? cell?.natural ?? level) - 0.5; }));
-      for (const sign of [-1, 1]) mb.box(PLANK, [start[0] + dx / 2 + sign * s[0] * 0.8, (foot + y0) / 2, start[1] + dz / 2 + sign * s[1] * 0.8], [0.3, Math.max(0.5, y0 - foot), 0.3], 1);   // its posts at its middle
+      const foot = Math.min(...[link.from, link.to].map((id) => { const cell = cells.get(id), level = /** @type {number} */ (padLevel.get(id)); return (cell?.low ?? cell?.natural ?? level) - 0.5; }));
+      for (const sign of [-1, 1]) builder.box(PLANK, [start[0] + dx / 2 + sign * halfSide[0] * 0.8, (foot + y0) / 2, start[1] + dz / 2 + sign * halfSide[1] * 0.8], [0.3, Math.max(0.5, y0 - foot), 0.3], 1);   // its posts at its middle
     }
-    if (l.kind === 'stairs') { flight(mb, { a: start, width: l.width }, y0, y1, dx / len, dz / len, len, s); continue; }
-    const p = [[start[0] - s[0], y0, start[1] - s[1]], [start[0] + s[0], y0, start[1] + s[1]], [end[0] + s[0], y1, end[1] + s[1]], [end[0] - s[0], y1, end[1] - s[1]]];
-    const up = [-(dx / len) * (y1 - y0), len, -(dz / len) * (y1 - y0)], m = Math.hypot(...up);
-    mb.quad(tex, p[0], p[1], p[2], p[3], [up[0] / m, up[1] / m, up[2] / m], [[0, 0], [l.width / TILE, 0], [l.width / TILE, len / TILE], [0, len / TILE]]);
-    for (const [q0, q1, sign] of /** @type {Array<[number[], number[], number]>} */ ([[p[0], p[3], -1], [p[1], p[2], 1]])) {
-      const n = [sign * s[0], sign * s[1]], nl = Math.hypot(n[0], n[1]) || 1;
-      mb.quad(tex, q0, q1, [q1[0], q1[1] - 1, q1[2]], [q0[0], q0[1] - 1, q0[2]], [n[0] / nl, 0, n[1] / nl]);
+    if (link.kind === 'stairs') { flight(builder, { a: start, width: link.width }, y0, y1, dx / len, dz / len, len, halfSide); continue; }
+    const slab = [[start[0] - halfSide[0], y0, start[1] - halfSide[1]], [start[0] + halfSide[0], y0, start[1] + halfSide[1]], [end[0] + halfSide[0], y1, end[1] + halfSide[1]], [end[0] - halfSide[0], y1, end[1] - halfSide[1]]];
+    const up = [-(dx / len) * (y1 - y0), len, -(dz / len) * (y1 - y0)], upLength = Math.hypot(...up);
+    builder.quad(tex, slab[0], slab[1], slab[2], slab[3], [up[0] / upLength, up[1] / upLength, up[2] / upLength], [[0, 0], [link.width / TILE, 0], [link.width / TILE, len / TILE], [0, len / TILE]]);
+    for (const [edgeStart, edgeEnd, sign] of /** @type {Array<[number[], number[], number]>} */ ([[slab[0], slab[3], -1], [slab[1], slab[2], 1]])) {
+      const n = [sign * halfSide[0], sign * halfSide[1]], normalLength = Math.hypot(n[0], n[1]) || 1;
+      builder.quad(tex, edgeStart, edgeEnd, [edgeEnd[0], edgeEnd[1] - 1, edgeEnd[2]], [edgeStart[0], edgeStart[1] - 1, edgeStart[2]], [n[0] / normalLength, 0, n[1] / normalLength]);
     }
   }
-  return mb.build();
+  return builder.build();
 }
 
 /**
@@ -195,8 +195,8 @@ function flight(mesh, link, fromY, toY, dirE, dirN, len, side) {
 
 /** The fabric's pool and donor for a building's type (its rooms and its keeper): the first donor of the type, a house's else. */
 export function interiorPoolOf(type) {
-  const d = FABRIC_DONORS.find((x) => x.type === type);
-  return d ? d.pool : type === T.Palace ? 'house4' : 'house1';
+  const donor = FABRIC_DONORS.find((x) => x.type === type);
+  return donor ? donor.pool : type === T.Palace ? 'house4' : 'house1';
 }
 
 /** A BUILDING'S OWN LOOK within its style's, drawn from its key so it is the same on every machine and at every stand:
@@ -225,28 +225,28 @@ export const LOOK_OWN = 0.6;
  * @param {number} floor metres @param {any} style its name, or the style itself
  */
 export function buildingPiece(plan, b, floor, style) {
-  const st = (style && typeof style === 'object' ? style : SETTLEMENT_STYLES[style]) ?? SETTLEMENT_STYLES.IliacBay;   // a style's name, or the style itself
-  const [cx, cn] = b.at, fp = /** @type {any} */ (b.footprint);
-  const q = fp.map(([e, n]) => [e - cx, -(n - cn)]);   // buildPlot's frame: x east, z south, about its middle
-  const h = (b.storeys ?? 1) * STOREY;
-  const front = Math.hypot(fp[1][0] - fp[0][0], fp[1][1] - fp[0][1]), deep = Math.hypot(fp[3][0] - fp[0][0], fp[3][1] - fp[0][1]);
-  const flat = st.pitch <= 0, look = buildingLook(st, b);
+  const styleRow = (style && typeof style === 'object' ? style : SETTLEMENT_STYLES[style]) ?? SETTLEMENT_STYLES.IliacBay;   // a style's name, or the style itself
+  const [centreEast, centreNorth] = b.at, footprint = /** @type {any} */ (b.footprint);
+  const localRing = footprint.map(([e, n]) => [e - centreEast, -(n - centreNorth)]);   // buildPlot's frame: x east, z south, about its middle
+  const wallTop = (b.storeys ?? 1) * STOREY;
+  const front = Math.hypot(footprint[1][0] - footprint[0][0], footprint[1][1] - footprint[0][1]), deep = Math.hypot(footprint[3][0] - footprint[0][0], footprint[3][1] - footprint[0][1]);
+  const flat = styleRow.pitch <= 0, look = buildingLook(styleRow, b);
   const across = Math.min(front, deep), roof = flat ? 'flat' : front >= deep ? 'gableS' : 'gableT';
   const shop = b.type !== T.House1 && b.type !== T.House2 && b.type !== T.House3 && b.type !== T.House4;
   const plot = {
-    q, out: 1, sw: [4, 0, 0, 0], h, roof, hip: !flat && look.hip, ridge: flat ? h : h + (across / 2) * Math.tan((look.pitch * Math.PI) / 180), wall: look.wall,
+    q: localRing, out: 1, sw: [4, 0, 0, 0], h: wallTop, roof, hip: !flat && look.hip, ridge: flat ? wallTop : wallTop + (across / 2) * Math.tan((look.pitch * Math.PI) / 180), wall: look.wall,
     ground: shop ? 'groundShop' : look.wall, roofTex: look.roof, ledge: look.ledge, balcony: look.balcony, tower: false, key: b.key,
   };
-  const mb = new MeshBuilder();
-  buildPlot(mb, plot);
-  const pool = interiorPoolOf(b.type), area = Math.abs(ringArea2(fp)) / 2, donor = fabricDonorOf(pool, b.key, area);
-  const e = b.entrances[0], ry = e.facing + 180;   // the door model faces south at its origin: turned to face out
-  const doorFrame = trs(e.at[0], floor, e.at[1], 0, ry, 0);
+  const builder = new MeshBuilder();
+  buildPlot(builder, plot);
+  const pool = interiorPoolOf(b.type), area = Math.abs(ringArea2(footprint)) / 2, donor = fabricDonorOf(pool, b.key, area);
+  const e = b.entrances[0], doorYaw = e.facing + 180;   // the door model faces south at its origin: turned to face out
+  const doorFrame = trs(e.at[0], floor, e.at[1], 0, doorYaw, 0);
   const doorModel = fabricDoorModel(fabricDoorModelId(donor));
   return {
-    model: mb.build(), frame: trs(cx, floor, cn, 0, 0, 0), doorId: fabricDoorModelId(donor), doorModel, doorFrame,
+    model: builder.build(), frame: trs(centreEast, floor, centreNorth, 0, 0, 0), doorId: fabricDoorModelId(donor), doorModel, doorFrame,
     doors: doorModel ? getStaticDoors(doorModel, -1, 0, doorFrame) : null, pool, donor, area,
-    plot: { q: fp.map(([pe, pn]) => [pe, -pn]), h }, door: { at: [e.at[0], -e.at[1]], n: [Math.sin((e.facing * Math.PI) / 180), -Math.cos((e.facing * Math.PI) / 180)] },
+    plot: { q: footprint.map(([pointEast, pointNorth]) => [pointEast, -pointNorth]), h: wallTop }, door: { at: [e.at[0], -e.at[1]], n: [Math.sin((e.facing * Math.PI) / 180), -Math.cos((e.facing * Math.PI) / 180)] },
   };
 }
 

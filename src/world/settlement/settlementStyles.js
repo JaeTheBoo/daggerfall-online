@@ -14,7 +14,7 @@ import { LOCATION_TYPES } from '../../formats/mapsFile.js';
  *   street, lane, back: a band's widths; deck: a raised town's height; terrace: a step's most; temple: its divine;
  *   walls, roofs, pitches, hips: a building's own look's palette, degrees and hipped share (settlementModels.js buildingLook)
  */
-const style = (/** @type {SettlementStyle} */ s) => Object.freeze(s);
+const style = (/** @type {SettlementStyle} */ definition) => Object.freeze(definition);
 
 /** A style for every theatre (worldGrid.js THEATRE_KEYS). */
 export const SETTLEMENT_STYLES = Object.freeze({
@@ -43,29 +43,29 @@ export const styleOfTheatre = (theatre) => SETTLEMENT_STYLES[/** @type {keyof ty
  */
 const archetype = (/** @type {Archetype} */ a) => Object.freeze(a);
 /** @param {string} type @param {'plaza'|'gate'|'any'} [near] @param {string} [guild] @returns {Service} */
-const S = (type, near = 'any', guild = undefined) => Object.freeze({ type, near, ...(guild ? { guild } : {}) });
+const service = (type, near = 'any', guild = undefined) => Object.freeze({ type, near, ...(guild ? { guild } : {}) });
 
 /** The kinds of settlement the engine lays out: an oasis, a mining settlement, a fort, a river town, a wetland, a plain
  *  village, a village of lanes branching off one street, and a town's outskirts. */
 export const SETTLEMENT_ARCHETYPES = Object.freeze({
   oasis: archetype({ frame: 'ring', centre: 'low', size: [62, 80], bands: 3, sectors: [7, 9], plaza: 16, gates: 2, islands: false, wall: false, keep: false, docks: false, wealth: 0.45,
-    services: [S('Tavern', 'gate'), S('GeneralStore', 'plaza'), S('Temple', 'plaza'), S('Alchemist', 'plaza')], centreFeature: 'well' }),
+    services: [service('Tavern', 'gate'), service('GeneralStore', 'plaza'), service('Temple', 'plaza'), service('Alchemist', 'plaza')], centreFeature: 'well' }),
   mining: archetype({ frame: 'row', centre: 'contour', size: [120, 160], bands: 4, sectors: [5, 7], plaza: 0, gates: 2, islands: false, wall: false, keep: false, docks: false, wealth: 0.35,
-    services: [S('Tavern', 'gate'), S('GeneralStore', 'plaza'), S('Armorer'), S('WeaponSmith'), S('Alchemist')], centreFeature: 'well' }),
+    services: [service('Tavern', 'gate'), service('GeneralStore', 'plaza'), service('Armorer'), service('WeaponSmith'), service('Alchemist')], centreFeature: 'well' }),
   fort: archetype({ frame: 'ring', centre: 'high', size: [80, 100], bands: 4, sectors: [8, 10], plaza: 22, gates: 1, islands: false, wall: true, keep: true, docks: false, wealth: 0.6,
-    services: [S('Tavern', 'gate'), S('Temple', 'plaza'), S('Armorer', 'plaza'), S('WeaponSmith', 'plaza'), S('GeneralStore'), S('GuildHall', 'any', 'FightersGuild')], centreFeature: 'statue' }),
+    services: [service('Tavern', 'gate'), service('Temple', 'plaza'), service('Armorer', 'plaza'), service('WeaponSmith', 'plaza'), service('GeneralStore'), service('GuildHall', 'any', 'FightersGuild')], centreFeature: 'statue' }),
   river: archetype({ frame: 'row', centre: 'water', size: [150, 190], bands: 3, sectors: [6, 8], plaza: 0, gates: 2, islands: false, wall: false, keep: false, docks: true, wealth: 0.65,
-    services: [S('Tavern', 'plaza'), S('GeneralStore', 'plaza'), S('Bank', 'plaza'), S('ClothingStore'), S('Alchemist'), S('PawnShop', 'gate'), S('GuildHall', 'any', 'MagesGuild')], centreFeature: 'fountain' }),
+    services: [service('Tavern', 'plaza'), service('GeneralStore', 'plaza'), service('Bank', 'plaza'), service('ClothingStore'), service('Alchemist'), service('PawnShop', 'gate'), service('GuildHall', 'any', 'MagesGuild')], centreFeature: 'fountain' }),
   wetland: archetype({ frame: 'ring', centre: 'site', size: [55, 72], bands: 3, sectors: [6, 8], plaza: 12, gates: 1, islands: true, wall: false, keep: false, docks: false, wealth: 0.3,
-    services: [S('Tavern', 'plaza'), S('GeneralStore', 'plaza'), S('Temple')], centreFeature: 'market' }),
+    services: [service('Tavern', 'plaza'), service('GeneralStore', 'plaza'), service('Temple')], centreFeature: 'market' }),
   village: archetype({ frame: 'auto', centre: 'site', size: [48, 64], bands: 2, sectors: [6, 8], plaza: 14, gates: 2, islands: false, wall: false, keep: false, docks: false, wealth: 0.4,
-    services: [S('Tavern', 'gate'), S('GeneralStore', 'plaza')], centreFeature: 'well' }),
+    services: [service('Tavern', 'gate'), service('GeneralStore', 'plaza')], centreFeature: 'well' }),
   // A green, a trunk street through it from gate to gate, lanes off both, narrower lanes off those (settlementTree.js)
   lanes: archetype({ frame: 'tree', centre: 'site', size: [140, 180], bands: 2, sectors: [4, 6], plaza: 12, gates: 2, islands: false, wall: false, keep: false, docks: false, wealth: 0.45,
-    services: [S('Tavern', 'plaza'), S('GeneralStore', 'gate'), S('Temple', 'plaza'), S('Alchemist'), S('Armorer', 'gate')], centreFeature: 'well' }),
+    services: [service('Tavern', 'plaza'), service('GeneralStore', 'gate'), service('Temple', 'plaza'), service('Alchemist'), service('Armorer', 'gate')], centreFeature: 'well' }),
   // A town's outskirts - round its legacy core (the plaza's place, `core`), along its roads, never alone
   outskirts: archetype({ frame: 'ring', centre: 'site', size: [0, 0], bands: 3, sectors: [16, 22], plaza: 0, gates: 0, islands: false, wall: false, keep: false, docks: false, wealth: 0.35,
-    services: [S('Tavern', 'plaza')], centreFeature: 'none', core: true }),
+    services: [service('Tavern', 'plaza')], centreFeature: 'none', core: true }),
 });
 
 /** Whether a settlement lays cobbles inside it, by its Daggerfall location type: a city's and a town's streets and square

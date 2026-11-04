@@ -38,7 +38,7 @@
   {
     "name": "RMBC9-plot-by-global",
     "file": "src/world/settlement/settlementGen.js",
-    "old": "      const set = 0.5 + draw(16, c.k, c.j, local) * 1.2;",
+    "old": "      const set = 0.5 + draw(16, cell.k, cell.j, local) * 1.2;",
     "new": "      const set = 0.5 + draw(16, plots.length) * 1.2;",
     "tests": [
       "test/world/settlement/rmbc9_editor.test.js"
@@ -47,7 +47,7 @@
   {
     "name": "RMBC9-services-unkept",
     "file": "src/world/settlement/settlementGen.js",
-    "old": "    if (kept) serve(kept, s);\n    return !kept;",
+    "old": "    if (kept) serve(kept, service);\n    return !kept;",
     "new": "    return true;",
     "tests": [
       "test/world/settlement/rmbc9_editor.test.js"
@@ -85,8 +85,8 @@
   {
     "name": "AUDIT-storeys-global",
     "file": "src/world/settlement/settlementGen.js",
-    "old": "      proposed.push({ id, c, fp, door, facing, prestige, area: width * bd, tall: choose(st.storeys, 12, c.k, c.j, local) });",
-    "new": "      proposed.push({ id, c, fp, door, facing, prestige, area: width * bd, tall: choose(st.storeys, 12, proposed.length) });",
+    "old": "      proposed.push({ id, c: cell, fp: buildingRing, door, facing, prestige, area: width * buildingDepth, tall: choose(style.storeys, 12, cell.k, cell.j, local) });",
+    "new": "      proposed.push({ id, c: cell, fp: buildingRing, door, facing, prestige, area: width * buildingDepth, tall: choose(style.storeys, 12, proposed.length) });",
     "tests": [
       "test/world/settlement/rmbc9_editor.test.js"
     ]
@@ -94,8 +94,8 @@
   {
     "name": "AUDIT-displaced-anywhere",
     "file": "src/world/settlement/settlementGen.js",
-    "old": "    const free = order.filter((p) => !taken.has(p.id)), open = free.filter(fresh);",
-    "new": "    const free = order.filter((p) => !taken.has(p.id)), open = free;",
+    "old": "    const free = order.filter((plot) => !taken.has(plot.id)), open = free.filter(fresh);",
+    "new": "    const free = order.filter((plot) => !taken.has(plot.id)), open = free;",
     "tests": [
       "test/world/settlement/rmbc9_editor.test.js"
     ]

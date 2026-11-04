@@ -66,26 +66,26 @@ const windings = (/** @type {number} */ bearing) => [bearing - TAU, bearing, bea
 const unwound = (/** @type {number} */ from, /** @type {number} */ to) => (to < from ? to + TAU : to);
 
 /** The polar frame every layout is cut in: u an angle clockwise from north, v a distance from its centre. */
-export function polarFrame(c) {
-  return { c, toW: (u, v) => /** @type {Pt} */ ([cm(c[0] + v * dsin(u)), cm(c[1] + v * dcos(u))]), du: (s, v) => s / Math.max(v, 1e-6) };
+export function polarFrame(centre) {
+  return { c: centre, toW: (angle, radius) => /** @type {Pt} */ ([cm(centre[0] + radius * dsin(angle)), cm(centre[1] + radius * dcos(angle))]), du: (metres, radius) => metres / Math.max(radius, 1e-6) };
 }
 
 /** The points along u from u0 to u1 at v: both ends and every grid stop between, none nearer an end than 25 cm. */
-export function along(frame, grid, u0, u1, v) {
-  const near = frame.du(0.25, v);
-  return [u0, ...grid.filter((g) => g > u0 + near && g < u1 - near), u1].map((u) => frame.toW(u, v));
+export function along(frame, grid, startU, endU, radius) {
+  const near = frame.du(0.25, radius);
+  return [startU, ...grid.filter((stop) => stop > startU + near && stop < endU - near), endU].map((angle) => frame.toW(angle, radius));
 }
 
 /** The ground near the site: its fall (a plane's gradient) and how far its middle stands over its rim. */
 function readSite(env, site) {
   const pts = [];
   for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) pts.push([site.east + (i * site.radius) / 2, site.north + (j * site.radius) / 2]);
-  const h = pts.map(([e, n]) => env.heightAt(e, n));
-  const mean = h.reduce((a, b) => a + b, 0) / h.length;
-  let ge = 0, gn = 0, ss = 0;
-  pts.forEach(([e, n], i) => { const de = e - site.east, dn = n - site.north; ge += de * (h[i] - mean); gn += dn * (h[i] - mean); ss += de * de; });
-  const rim = h.filter((_, i) => Math.abs(pts[i][0] - site.east) === site.radius || Math.abs(pts[i][1] - site.north) === site.radius);
-  return { grad: [ge / ss, gn / ss], hill: env.heightAt(site.east, site.north) - rim.reduce((a, b) => a + b, 0) / rim.length };
+  const heights = pts.map(([e, n]) => env.heightAt(e, n));
+  const mean = heights.reduce((a, b) => a + b, 0) / heights.length;
+  let gradientEast = 0, gradientNorth = 0, sumSquares = 0;
+  pts.forEach(([e, n], i) => { const offsetEast = e - site.east, offsetNorth = n - site.north; gradientEast += offsetEast * (heights[i] - mean); gradientNorth += offsetNorth * (heights[i] - mean); sumSquares += offsetEast * offsetEast; });
+  const rim = heights.filter((_, i) => Math.abs(pts[i][0] - site.east) === site.radius || Math.abs(pts[i][1] - site.north) === site.radius);
+  return { grad: [gradientEast / sumSquares, gradientNorth / sumSquares], hill: env.heightAt(site.east, site.north) - rim.reduce((a, b) => a + b, 0) / rim.length };
 }
 
 /** The site's highest dry point, or its lowest, on a 9 x 9 search of its inner half. */
@@ -94,8 +94,8 @@ function searchCentre(env, site, want) {
   for (let i = -4; i <= 4; i++) for (let j = -4; j <= 4; j++) {
     const e = site.east + (i * site.radius) / 8, n = site.north + (j * site.radius) / 8;
     if (env.waterAt?.(e, n) && want === 'high') continue;
-    const s = (want === 'high' ? 1 : -1) * env.heightAt(e, n) - dhypot(i, j) * 0.01;
-    if (s > score) { score = s; best = [e, n]; }
+    const candidateScore = (want === 'high' ? 1 : -1) * env.heightAt(e, n) - dhypot(i, j) * 0.01;
+    if (candidateScore > score) { score = candidateScore; best = [e, n]; }
   }
   return best;
 }
@@ -104,17 +104,17 @@ function searchCentre(env, site, want) {
  *  a straight shore, into a lake's pocket) and the shore's distance that way, to the metre; null with no water near. */
 function findShore(env, site) {
   if (!env.waterAt) return null;
-  let we = 0, wn = 0;
+  let weightedEast = 0, weightedNorth = 0;
   for (let i = -8; i <= 8; i++) for (let j = -8; j <= 8; j++) {
-    const de = (i * site.radius) / 4, dn = (j * site.radius) / 4, d = dhypot(de, dn);
-    if (!d || !env.waterAt(site.east + de, site.north + dn)) continue;
-    const w = 1 / (d * (1 + d / site.radius));
-    we += de * w; wn += dn * w;
+    const offsetEast = (i * site.radius) / 4, offsetNorth = (j * site.radius) / 4, distance = dhypot(offsetEast, offsetNorth);
+    if (!distance || !env.waterAt(site.east + offsetEast, site.north + offsetNorth)) continue;
+    const w = 1 / (distance * (1 + distance / site.radius));
+    weightedEast += offsetEast * w; weightedNorth += offsetNorth * w;
   }
-  const len = dhypot(we, wn);
+  const len = dhypot(weightedEast, weightedNorth);
   if (!len) return null;
-  const dir = [we / len, wn / len];
-  for (let s = 1; s <= site.radius * 2; s++) if (env.waterAt(site.east + dir[0] * s, site.north + dir[1] * s)) return { dir, at: s };
+  const dir = [weightedEast / len, weightedNorth / len];
+  for (let metres = 1; metres <= site.radius * 2; metres++) if (env.waterAt(site.east + dir[0] * metres, site.north + dir[1] * metres)) return { dir, at: metres };
   return null;
 }
 
@@ -131,7 +131,7 @@ export function splits(rng, n, total, salt) {
   const w = Array.from({ length: n }, (_, i) => 0.6 + 0.8 * rng(salt, i));
   const sum = w.reduce((a, b) => a + b, 0);
   let acc = 0;
-  return w.map((x) => { const s = acc; acc += (x / sum) * total; return [s, acc]; });
+  return w.map((x) => { const start = acc; acc += (x / sum) * total; return [start, acc]; });
 }
 
 /**
@@ -142,11 +142,11 @@ export function splits(rng, n, total, salt) {
  */
 export function layoutSettlement(input, env) {
   const { place, seed, site, roads = [], params = {} } = input;
-  const A = SETTLEMENT_ARCHETYPES[input.archetype], st = SETTLEMENT_STYLES[input.style];
-  if (!A) throw new RangeError(`no settlement archetype '${input.archetype}' (settlementStyles.js SETTLEMENT_ARCHETYPES)`);
-  if (!st) throw new RangeError(`no settlement style '${input.style}' (settlementStyles.js SETTLEMENT_STYLES)`);
-  const rng = (...ns) => hash32(seed >>> 0, place >>> 0, ...ns) / 0x100000000;
-  const pick = (range, ...ns) => range[0] + (range[1] - range[0]) * rng(...ns);
+  const archetype = SETTLEMENT_ARCHETYPES[input.archetype], style = SETTLEMENT_STYLES[input.style];
+  if (!archetype) throw new RangeError(`no settlement archetype '${input.archetype}' (settlementStyles.js SETTLEMENT_ARCHETYPES)`);
+  if (!style) throw new RangeError(`no settlement style '${input.style}' (settlementStyles.js SETTLEMENT_STYLES)`);
+  const rng = (...salts) => hash32(seed >>> 0, place >>> 0, ...salts) / 0x100000000;
+  const pick = (range, ...salts) => range[0] + (range[1] - range[0]) * rng(...salts);
   const sizeK = clampWithin(params.size ?? 1, 0.5, 2);
 
   // A - the site and its layout: a ring round a square, or a row along an arc
@@ -154,7 +154,7 @@ export function layoutSettlement(input, env) {
   const fix = input.fix ?? {};
   const ground = readSite(env, site);
   const core = input.core ?? null;   // A legacy town's square - the ring's middle, never moved
-  let layout = fix.layout ?? A.frame, centre = A.centre;
+  let layout = fix.layout ?? archetype.frame, centre = archetype.centre;
   if (core) [layout, centre] = ['ring', 'core'];
   if (fix.layout === 'ring') centre = fix.centre ? 'fixed' : 'site';
   if (fix.layout === 'row' && centre !== 'water') centre = 'contour';
@@ -167,73 +167,73 @@ export function layoutSettlement(input, env) {
   const ring = layout === 'ring';
   const shore = centre === 'water' ? (fix.shore ? shoreAlong(env, site, fix.shore.dir) : null) ?? findShore(env, site) : null;   // A fixed shore's way, its distance the ground's
   if (centre === 'water' && !shore) centre = 'contour';
-  const islands = A.islands || st.deck > 0;
-  const deck = islands ? Math.max(st.deck, A.islands ? 1.4 : 0) : 0;
-  const ws = st.street, wl = st.lane, gap = islands ? ISLAND_GAP : 0;
-  const plotDepth = pick(st.depth, 1);
-  const bandDepth = ws + plotDepth + st.back + gap;
-  const bands = clampWithin(Math.round(params.bands ?? A.bands), 1, 8);
-  const size = pick(A.size, 3) * sizeK * (A.frame === 'auto' && !ring ? 2.2 : 1);   // an auto village's size is a radius
-  const across = (A.plaza * sizeK + (bands * bandDepth) / 2) / (A.plaza + (bands * bandDepth) / 2);   // a ring's middle, as much longer as its square is wider
-  const sectors = clampWithin(Math.round(params.sectors ?? (ring ? pick(A.sectors, 2) * across : size / 28)), ring ? 3 : 2, core ? 24 : 16);   // a core's narrower, to hug it
+  const islands = archetype.islands || style.deck > 0;
+  const deck = islands ? Math.max(style.deck, archetype.islands ? 1.4 : 0) : 0;
+  const streetWidth = style.street, laneWidth = style.lane, gap = islands ? ISLAND_GAP : 0;
+  const plotDepth = pick(style.depth, 1);
+  const bandDepth = streetWidth + plotDepth + style.back + gap;
+  const bands = clampWithin(Math.round(params.bands ?? archetype.bands), 1, 8);
+  const size = pick(archetype.size, 3) * sizeK * (archetype.frame === 'auto' && !ring ? 2.2 : 1);   // an auto village's size is a radius
+  const across = (archetype.plaza * sizeK + (bands * bandDepth) / 2) / (archetype.plaza + (bands * bandDepth) / 2);   // a ring's middle, as much longer as its square is wider
+  const sectors = clampWithin(Math.round(params.sectors ?? (ring ? pick(archetype.sectors, 2) * across : size / 28)), ring ? 3 : 2, core ? 24 : 16);   // a core's narrower, to hug it
   const depthAll = bands * bandDepth;
-  if (core && roads.length && env.roadAt) return /** @type {any} */ (layoutRibbon(input, env, { core, A, st, rng, pick, sizeK, ws, wl, plotDepth, bands }));   // a grown town lines its roads (settlementRibbon.js)
+  if (core && roads.length && env.roadAt) return /** @type {any} */ (layoutRibbon(input, env, { core, A: archetype, st: style, rng, pick, sizeK, ws: streetWidth, wl: laneWidth, plotDepth, bands }));   // a grown town lines its roads (settlementRibbon.js)
 
   let frame, inner, uStart, uSpan, vOut = 0;
   if (ring) {
-    const c = centre === 'core' ? /** @type {NonNullable<typeof core>} */ (core).centre : centre === 'fixed' ? fix.centre : centre === 'high' ? searchCentre(env, site, 'high') : centre === 'low' ? searchCentre(env, site, 'low') : [site.east, site.north];
-    frame = polarFrame(c);
-    inner = core ? dhypot(core.half[0], core.half[1]) + ws : Math.max(A.plaza * sizeK, A.keep ? KEEP_MOUND + KEEP_ROOM + gap / 2 : 0);   // a core's corners and a street round them; a keep's mound and room round it
+    const centrePoint = centre === 'core' ? /** @type {NonNullable<typeof core>} */ (core).centre : centre === 'fixed' ? fix.centre : centre === 'high' ? searchCentre(env, site, 'high') : centre === 'low' ? searchCentre(env, site, 'low') : [site.east, site.north];
+    frame = polarFrame(centrePoint);
+    inner = core ? dhypot(core.half[0], core.half[1]) + streetWidth : Math.max(archetype.plaza * sizeK, archetype.keep ? KEEP_MOUND + KEEP_ROOM + gap / 2 : 0);   // a core's corners and a street round them; a keep's mound and room round it
     uStart = rng(5) * TAU;
     uSpan = TAU;
   } else {
-    const R0 = pick(shore ? SHORE_RADIUS : ROW_RADIUS, 4);
-    let c, toward;
+    const arcRadius = pick(shore ? SHORE_RADIUS : ROW_RADIUS, 4);
+    let arcCentre, toward;
     if (shore) {
       // the arc's centre stands out over the water and its first band's inner edge is the quay; the arc's ends bend
       // toward the water by its sag, so the quay stands back that far at its middle and the docks run out further
-      const sag = R0 * (1 - dcos(size / (R0 + depthAll / 2) / 2)), back = shore.at - 2 - sag;
+      const sag = arcRadius * (1 - dcos(size / (arcRadius + depthAll / 2) / 2)), back = shore.at - 2 - sag;
       const at = [site.east + shore.dir[0] * back, site.north + shore.dir[1] * back];
-      c = [at[0] + shore.dir[0] * R0, at[1] + shore.dir[1] * R0];
+      arcCentre = [at[0] + shore.dir[0] * arcRadius, at[1] + shore.dir[1] * arcRadius];
       toward = [-shore.dir[0], -shore.dir[1]];
       vOut = -(Math.min(12, shore.at) + sag);
     } else {
-      const g = ground.grad, gl = dhypot(g[0], g[1]), side = rng(14) < 0.5 ? 1 : -1;   // the arc bends round a hollow or a spur
-      const up = gl > 1e-6 ? [g[0] / gl, g[1] / gl] : [dsin(rng(4) * TAU), dcos(rng(4) * TAU)];
+      const fall = ground.grad, fallLength = dhypot(fall[0], fall[1]), side = rng(14) < 0.5 ? 1 : -1;   // the arc bends round a hollow or a spur
+      const up = fallLength > 1e-6 ? [fall[0] / fallLength, fall[1] / fallLength] : [dsin(rng(4) * TAU), dcos(rng(4) * TAU)];
       toward = [up[0] * side, up[1] * side];
-      c = [site.east - toward[0] * (R0 + depthAll / 2), site.north - toward[1] * (R0 + depthAll / 2)];
+      arcCentre = [site.east - toward[0] * (arcRadius + depthAll / 2), site.north - toward[1] * (arcRadius + depthAll / 2)];
     }
-    frame = polarFrame(c);
-    inner = R0;
-    uSpan = size / (R0 + depthAll / 2);
+    frame = polarFrame(arcCentre);
+    inner = arcRadius;
+    uSpan = size / (arcRadius + depthAll / 2);
     uStart = compassBearing(toward[0], toward[1]) - uSpan / 2;
   }
 
   // B - the cells: sector edges, each sector's band radii, the arc grid a sector's bands share
   const edges = splits(rng, sectors, uSpan, 6).map(([a, b]) => [a + uStart, b + uStart]);
-  const innerOf = (/** @type {number} */ j) => (core ? coreEdge(core.half, edges[j][0], edges[j][1]) + ws + rng(21, j) * 6 : inner);   // a core's hugged, set back a little or more
+  const innerOf = (/** @type {number} */ j) => (core ? coreEdge(core.half, edges[j][0], edges[j][1]) + streetWidth + rng(21, j) * 6 : inner);   // a core's hugged, set back a little or more
   const radii = edges.map((_, j) => {
     const out = [innerOf(j)];
-    for (let k = 1; k <= bands; k++) out.push(out[k - 1] + bandDepth + (rng(7, j, k) - 0.5) * ws * 0.8);
+    for (let k = 1; k <= bands; k++) out.push(out[k - 1] + bandDepth + (rng(7, j, k) - 0.5) * streetWidth * 0.8);
     return out;
   });
   // a ring town leaves some outer sectors unbuilt, so its edge is ragged; never a gate's
   const reachOf = edges.map((_, j) => (ring && bands > 1 && rng(15, j) < 0.25 ? bands - 1 : bands));
   if (core) roadReach(reachOf, edges, roads, bands, rng);   // a core's outskirts reach out along its roads
-  const grids = edges.map(([u0, u1], j) => {
-    const m = Math.max(2, Math.ceil(((u1 - u0) * radii[j][bands]) / ARC_STEP));
-    return Array.from({ length: m + 1 }, (_, i) => u0 + ((u1 - u0) * i) / m);
+  const grids = edges.map(([startU, endU], j) => {
+    const stops = Math.max(2, Math.ceil(((endU - startU) * radii[j][bands]) / ARC_STEP));
+    return Array.from({ length: stops + 1 }, (_, i) => startU + ((endU - startU) * i) / stops);
   });
-  const inset = (v, s) => frame.du(s, v);
+  const inset = (radius, metres) => frame.du(metres, radius);
 
   // gates: a ring's on its outer band facing the roads (or spread round it), a row's at its two ends
   const gateSectors = [];
   const midOf = (j) => (edges[j][0] + edges[j][1]) / 2;
   if (ring) {
-    const wants = roads.length ? roads.map((d) => (d * Math.PI) / 180) : Array.from({ length: A.gates }, (_, i) => uStart + ((i + 0.5) * TAU) / A.gates);
+    const wants = roads.length ? roads.map((degrees) => (degrees * Math.PI) / 180) : Array.from({ length: archetype.gates }, (_, i) => uStart + ((i + 0.5) * TAU) / archetype.gates);
     for (const w of wants) {
-      let best = 0, bd = Infinity;
-      for (let j = 0; j < sectors; j++) { const d = Math.abs(datan2(dsin(midOf(j) - w), dcos(midOf(j) - w))); if (d < bd) { bd = d; best = j; } }
+      let best = 0, bestDelta = Infinity;
+      for (let j = 0; j < sectors; j++) { const delta = Math.abs(datan2(dsin(midOf(j) - w), dcos(midOf(j) - w))); if (delta < bestDelta) { bestDelta = delta; best = j; } }
       if (!gateSectors.includes(best)) gateSectors.push(best);
     }
     for (const j of gateSectors) reachOf[j] = bands;
@@ -243,13 +243,13 @@ export function layoutSettlement(input, env) {
   /** @type {Map<string, any>} */ const cells = new Map();
   const cellId = (k, j) => (k === 0 ? 'plaza' : `c${k}.${j}`);
   for (let j = 0; j < sectors; j++) {
-    const [u0, u1] = edges[j];
+    const [startU, endU] = edges[j];
     for (let k = 1; k <= reachOf[j]; k++) {
       if (core && k > 1 && rng(19, j, k) < 0.18 * (k - 1)) { reachOf[j] = k - 1; break; }   // an end left ragged
-      const ai = radii[j][k - 1] + gap / 2, bi = radii[j][k] - gap / 2;
-      const outer = along(frame, grids[j], u0 + inset(bi, gap / 2), u1 - inset(bi, gap / 2), bi);
-      const innerArc = along(frame, grids[j], u0 + inset(ai, gap / 2), u1 - inset(ai, gap / 2), ai).reverse();
-      cells.set(cellId(k, j), { id: cellId(k, j), k, j, a: ai, b: bi, u0, u1, poly: [...outer, ...innerArc] });
+      const innerR = radii[j][k - 1] + gap / 2, outerR = radii[j][k] - gap / 2;
+      const outer = along(frame, grids[j], startU + inset(outerR, gap / 2), endU - inset(outerR, gap / 2), outerR);
+      const innerArc = along(frame, grids[j], startU + inset(innerR, gap / 2), endU - inset(innerR, gap / 2), innerR).reverse();
+      cells.set(cellId(k, j), { id: cellId(k, j), k, j, a: innerR, b: outerR, u0: startU, u1: endU, poly: [...outer, ...innerArc] });
     }
   }
   if (core) {
@@ -257,42 +257,42 @@ export function layoutSettlement(input, env) {
     const rect = [[midE - east, midN - north], [midE + east, midN - north], [midE + east, midN + north], [midE - east, midN + north]].map(([e, n]) => /** @type {Pt} */ ([cm(e), cm(n)]));
     cells.set('plaza', { id: 'plaza', k: 0, j: -1, a: 0, b: Math.max(east, north), poly: rect, core: true });
   } else if (ring && inner > 0) {
-    const r = inner - gap / 2, us = [];
-    for (const g of grids) for (const u of g) if (!us.length || u - us[us.length - 1] > 1e-9) us.push(u);
-    cells.set('plaza', { id: 'plaza', k: 0, j: -1, a: 0, b: r, poly: us.filter((u) => u < uStart + uSpan - 1e-9).map((u) => frame.toW(u, r)) });   // a ring's span is the whole turn
+    const plazaR = inner - gap / 2, plazaStops = [];
+    for (const grid of grids) for (const stop of grid) if (!plazaStops.length || stop - plazaStops[plazaStops.length - 1] > 1e-9) plazaStops.push(stop);
+    cells.set('plaza', { id: 'plaza', k: 0, j: -1, a: 0, b: plazaR, poly: plazaStops.filter((stop) => stop < uStart + uSpan - 1e-9).map((stop) => frame.toW(stop, plazaR)) });   // a ring's span is the whole turn
   }
 
   // natural ground under each cell; a cut cell under water is dropped
   const made = cells.size;
-  for (const c of cells.values()) {
-    if (c.core) { c.natural = c.top = c.h = /** @type {NonNullable<typeof core>} */ (core).y; c.wet = 0; c.raised = false; continue; }
-    const samples = c.poly.filter((_, i) => i % 2 === 0);
-    samples.push(ringCentroid(c.poly));
-    const hs = samples.map(([e, n]) => env.heightAt(e, n)), dry = hs.filter((_, i) => !env.waterAt?.(samples[i][0], samples[i][1]));
-    c.natural = (dry.length ? dry : hs).reduce((s, x) => s + x, 0) / (dry.length || hs.length);   // its dry ground's: a pad never under the water it meets
-    c.top = Math.max(...hs);
-    c.low = Math.min(...hs);   // a deck's posts reach its lowest ground
-    c.wet = 1 - dry.length / samples.length;
-    c.raised = islands;
-    c.h = islands ? c.top + deck : c.natural;
+  for (const cell of cells.values()) {
+    if (cell.core) { cell.natural = cell.top = cell.h = /** @type {NonNullable<typeof core>} */ (core).y; cell.wet = 0; cell.raised = false; continue; }
+    const samples = cell.poly.filter((_, i) => i % 2 === 0);
+    samples.push(ringCentroid(cell.poly));
+    const heights = samples.map(([e, n]) => env.heightAt(e, n)), dry = heights.filter((_, i) => !env.waterAt?.(samples[i][0], samples[i][1]));
+    cell.natural = (dry.length ? dry : heights).reduce((sum, x) => sum + x, 0) / (dry.length || heights.length);   // its dry ground's: a pad never under the water it meets
+    cell.top = Math.max(...heights);
+    cell.low = Math.min(...heights);   // a deck's posts reach its lowest ground
+    cell.wet = 1 - dry.length / samples.length;
+    cell.raised = islands;
+    cell.h = islands ? cell.top + deck : cell.natural;
   }
-  for (const c of [...cells.values()]) if (!c.core && ((!islands && c.wet > 0.25) || cellBarred(c.poly, env, input.bounds))) cells.delete(c.id);
+  for (const cell of [...cells.values()]) if (!cell.core && ((!islands && cell.wet > 0.25) || cellBarred(cell.poly, env, input.bounds))) cells.delete(cell.id);
   // a road crossing a cell keeps it - where in the cell it runs is kept, and the dressing builds beside it
   if (env.roadAt) for (const cell of cells.values()) if (!cell.core) cell.road = roadAcross(cell.poly, env.roadAt, frame.c);
   const gateBand = ring ? bands : 1;
   for (const j of gateSectors) {
-    const g = cells.get(cellId(gateBand, j));
-    if (g && islands && deck > STEP_MAX && g.wet <= 0.5) { g.raised = false; g.h = g.natural; }   // a raised town's gate is a landing on its dry ground; a deck where that is under half
+    const gateCell = cells.get(cellId(gateBand, j));
+    if (gateCell && islands && deck > STEP_MAX && gateCell.wet <= 0.5) { gateCell.raised = false; gateCell.h = gateCell.natural; }   // a raised town's gate is a landing on its dry ground; a deck where that is under half
   }
 
   // the ways between cells; what no gate reaches is dropped
   /** @type {Array<{ from: string, to: string, kind: 'across'|'along'|'plaza' }>} */ const ways = [];
-  const shared = (/** @type {any} */ one, /** @type {any} */ other) => Math.min(one.a, other.a) + ws - Math.max(one.a, other.a);   // how far two bands' streets overlap
+  const shared = (/** @type {any} */ one, /** @type {any} */ other) => Math.min(one.a, other.a) + streetWidth - Math.max(one.a, other.a);   // how far two bands' streets overlap
   for (let j = 0; j < sectors; j++) {
     for (let k = 1; k <= bands; k++) {
       if (k > 1 || cells.has('plaza')) ways.push({ from: cellId(k - 1, j), to: cellId(k, j), kind: k === 1 ? 'plaza' : 'across' });
-      const jn = j + 1 < sectors ? j + 1 : ring ? 0 : -1, here = cells.get(cellId(k, j)), there = cells.get(cellId(k, jn));
-      if (jn >= 0 && (!here || !there || shared(here, there) >= ALONG_LEAST)) ways.push({ from: cellId(k, j), to: cellId(k, jn), kind: 'along' });   // two streets that meet
+      const nextJ = j + 1 < sectors ? j + 1 : ring ? 0 : -1, here = cells.get(cellId(k, j)), there = cells.get(cellId(k, nextJ));
+      if (nextJ >= 0 && (!here || !there || shared(here, there) >= ALONG_LEAST)) ways.push({ from: cellId(k, j), to: cellId(k, nextJ), kind: 'along' });   // two streets that meet
     }
   }
   const live = () => ways.filter((w) => cells.has(w.from) && cells.has(w.to));
@@ -307,42 +307,42 @@ export function layoutSettlement(input, env) {
 
   // C - each way's link, and the terraces: neighbours pulled together until each step is climbable
   let links = live().map((w) => {
-    const f = cells.get(w.from), t = cells.get(w.to);
+    const fromCell = cells.get(w.from), toCell = cells.get(w.to);
     let a, b;
     if (w.kind === 'along') {
       // at the radius both streets share, so it stays on them, clear of a third pad and every plot
-      const reachU = Math.max(LINK_REACH, gap / 2 + 1), along = Math.max(f.a, t.a) + shared(f, t) / 2;
-      a = frame.toW(f.u1 - inset(along, reachU), along);
-      b = frame.toW(t.u0 + inset(along, reachU), along);
+      const reachU = Math.max(LINK_REACH, gap / 2 + 1), along = Math.max(fromCell.a, toCell.a) + shared(fromCell, toCell) / 2;
+      a = frame.toW(fromCell.u1 - inset(along, reachU), along);
+      b = frame.toW(toCell.u0 + inset(along, reachU), along);
     } else {
       // a core's a metre inside its town's edge that way, on the town's own level ground
       const town = (/** @type {number} */ bearing) => rectEdge(/** @type {NonNullable<typeof core>} */ (core).half.map((side) => Math.max(0.5, side - (core?.clear ?? 0) - 1)), bearing);
-      const inner = f.core ? town(edges[t.j][0]) : f.b - (w.kind === 'plaza' ? Math.min(LINK_REACH, f.b / 2) : LINK_REACH);
+      const inner = fromCell.core ? town(edges[toCell.j][0]) : fromCell.b - (w.kind === 'plaza' ? Math.min(LINK_REACH, fromCell.b / 2) : LINK_REACH);
       // its lane's inset where the next sector's pads begin beside it (a square's, a core's edge, or its inner band's), clear all along
-      const beside = f.core ? rectEdge(/** @type {NonNullable<typeof core>} */ (core).half, edges[t.j][0]) : f.k === 0 ? t.a : Math.min(inner, t.a);
-      const lu = edges[t.j][0] + inset(beside, gap / 2 + wl / 2);
-      const start = f.core ? town(lu) : inner;
-      a = frame.toW(lu, start);
-      b = frame.toW(lu, t.a + Math.min(LINK_REACH, ws));
+      const beside = fromCell.core ? rectEdge(/** @type {NonNullable<typeof core>} */ (core).half, edges[toCell.j][0]) : fromCell.k === 0 ? toCell.a : Math.min(inner, toCell.a);
+      const laneU = edges[toCell.j][0] + inset(beside, gap / 2 + laneWidth / 2);
+      const start = fromCell.core ? town(laneU) : inner;
+      a = frame.toW(laneU, start);
+      b = frame.toW(laneU, toCell.a + Math.min(LINK_REACH, streetWidth));
     }
     const run = dhypot(b[0] - a[0], b[1] - a[1]);
     // an along link is a chord: its middle sags inward, so its width gives the sag up on both sides
-    const sag = w.kind === 'along' ? Math.max(0, Math.max(f.a, t.a) + shared(f, t) / 2 - dhypot((a[0] + b[0]) / 2 - frame.c[0], (a[1] + b[1]) / 2 - frame.c[1])) : 0;
+    const sag = w.kind === 'along' ? Math.max(0, Math.max(fromCell.a, toCell.a) + shared(fromCell, toCell) / 2 - dhypot((a[0] + b[0]) / 2 - frame.c[0], (a[1] + b[1]) / 2 - frame.c[1])) : 0;
     // a bridge between decks keeps a bridge's pitch; a step between cut terraces is a retaining wall's height at most
-    const bridge = f.raised && t.raised && gap > 0;
-    const pitch = (bridge ? PITCH_MAX.bridge : PITCH_MAX.stairs) * (f.core ? Math.min(run, (core?.clear ?? run) - 0.5) : run);   // a core's flight stands in its own street
-    return { ...w, a, b, run, bridge, max: (f.raised || t.raised ? pitch : Math.min(st.terrace, pitch)) * 0.95 - 0.02, width: w.kind === 'along' ? cm(Math.min(ws, shared(f, t)) - 2 * sag - 0.1) : wl };
+    const bridge = fromCell.raised && toCell.raised && gap > 0;
+    const pitch = (bridge ? PITCH_MAX.bridge : PITCH_MAX.stairs) * (fromCell.core ? Math.min(run, (core?.clear ?? run) - 0.5) : run);   // a core's flight stands in its own street
+    return { ...w, a, b, run, bridge, max: (fromCell.raised || toCell.raised ? pitch : Math.min(style.terrace, pitch)) * 0.95 - 0.02, width: w.kind === 'along' ? cm(Math.min(streetWidth, shared(fromCell, toCell)) - 2 * sag - 0.1) : laneWidth };
   });
   const keepHalf = KEEP_HALF;
-  if (A.keep && cells.has('plaza') && !core) {
-    const pz = cells.get('plaza'), r = KEEP_MOUND, gb = gateSectors.length ? midOf(gateSectors[0]) : uStart;
-    cells.set('mound', { id: 'mound', k: -1, j: -1, a: 0, b: r, poly: Array.from({ length: 16 }, (_, i) => frame.toW(gb + (i / 16) * TAU, r)), natural: pz.natural, top: pz.top, h: pz.h + 1.5, raised: pz.raised, gb });
-    links.push({ from: 'plaza', to: 'mound', kind: 'plaza', a: frame.toW(gb, r + 1.6), b: frame.toW(gb, r - 1.6), run: 3.2, bridge: false, max: Math.min(st.terrace, PITCH_MAX.stairs * 3.2) * 0.95 - 0.02, width: 3 });
+  if (archetype.keep && cells.has('plaza') && !core) {
+    const plaza = cells.get('plaza'), moundR = KEEP_MOUND, keepBearing = gateSectors.length ? midOf(gateSectors[0]) : uStart;
+    cells.set('mound', { id: 'mound', k: -1, j: -1, a: 0, b: moundR, poly: Array.from({ length: 16 }, (_, i) => frame.toW(keepBearing + (i / 16) * TAU, moundR)), natural: plaza.natural, top: plaza.top, h: plaza.h + 1.5, raised: plaza.raised, gb: keepBearing });
+    links.push({ from: 'plaza', to: 'mound', kind: 'plaza', a: frame.toW(keepBearing, moundR + 1.6), b: frame.toW(keepBearing, moundR - 1.6), run: 3.2, bridge: false, max: Math.min(style.terrace, PITCH_MAX.stairs * 3.2) * 0.95 - 0.02, width: 3 });
   }
   settleTerraces(cells, links);
-  if (core) links = dropDeepCuts(cells, links, CUT_STEPS_MAX * st.terrace);   // A cell its town's height would cut too deep is not built
-  const kept = [...cells.values()].filter((c) => c.k >= 0);
-  const datum = core ? cm(core.y) : kept.length ? cm(kept.reduce((s, c) => s + c.natural, 0) / kept.length) : 0;
+  if (core) links = dropDeepCuts(cells, links, CUT_STEPS_MAX * style.terrace);   // A cell its town's height would cut too deep is not built
+  const kept = [...cells.values()].filter((cell) => cell.k >= 0);
+  const datum = core ? cm(core.y) : kept.length ? cm(kept.reduce((sum, cell) => sum + cell.natural, 0) / kept.length) : 0;
   // a core's first band paved in to the core's edge: the street round the town stands at its sector's level
   const apron = (/** @type {any} */ cell) => {
     const half = /** @type {NonNullable<typeof core>} */ (core).half, outer = cell.poly.slice(0, cell.poly.length / 2), [first, last] = [compassBearing(outer[0][0] - frame.c[0], outer[0][1] - frame.c[1]), compassBearing(outer.at(-1)[0] - frame.c[0], outer.at(-1)[1] - frame.c[1])];
@@ -352,22 +352,22 @@ export function layoutSettlement(input, env) {
     return [...outer, edge(end), ...corners.sort((x, y) => y - x).map(edge), edge(first)];
   };
   /** @type {import('./settlementContract.js').Pad[]} */
-  const pads = [...cells.values()].map((c) => ({ id: c.id, poly: core && c.k === 1 ? apron(c) : c.poly, y: cm(c.h - datum), rim: Math.abs(c.h - c.natural) > 1 ? 'wall' : 'grade', base: c.raised ? 'raised' : 'cut', ...(c.core ? { legacy: true } : {}) }));
-  const padY = new Map(pads.map((p) => [p.id, p.y]));
+  const pads = [...cells.values()].map((cell) => ({ id: cell.id, poly: core && cell.k === 1 ? apron(cell) : cell.poly, y: cm(cell.h - datum), rim: Math.abs(cell.h - cell.natural) > 1 ? 'wall' : 'grade', base: cell.raised ? 'raised' : 'cut', ...(cell.core ? { legacy: true } : {}) }));
+  const padY = new Map(pads.map((pad) => [pad.id, pad.y]));
   /** @type {import('./settlementContract.js').Link[]} */
-  const planLinks = links.map((l, i) => {
-    const rise = Math.abs(padY.get(l.to) - padY.get(l.from));
-    return { id: `l${i}`, kind: l.bridge ? 'bridge' : rise <= STEP_MAX ? 'grade' : rise <= PITCH_MAX.ramp * l.run ? 'ramp' : 'stairs', from: l.from, to: l.to, a: l.a, b: l.b, width: l.width };
+  const planLinks = links.map((link, i) => {
+    const rise = Math.abs(padY.get(link.to) - padY.get(link.from));
+    return { id: `l${i}`, kind: link.bridge ? 'bridge' : rise <= STEP_MAX ? 'grade' : rise <= PITCH_MAX.ramp * link.run ? 'ramp' : 'stairs', from: link.from, to: link.to, a: link.a, b: link.b, width: link.width };
   });
 
-  const walls = A.wall && ring ? fortWalls(frame, cells, { edges, grids, sectors, gateSectors }, env, pads, datum) : { walls: [], towers: [] };
-  const docks = A.docks && !ring && vOut < 0 ? docksOut(frame, cells, { uStart, uSpan, size, inner, gap }, env) : [];
+  const walls = archetype.wall && ring ? fortWalls(frame, cells, { edges, grids, sectors, gateSectors }, env, pads, datum) : { walls: [], towers: [] };
+  const docks = archetype.docks && !ring && vOut < 0 ? docksOut(frame, cells, { uStart, uSpan, size, inner, gap }, env) : [];
 
   return {
     version: SETTLEMENT_GENERATOR_VERSION, layout, c: frame.c, shore, ring, inner, uStart, uSpan, vOut, edges, radii, reachOf, grids, gateSectors, gateBand,
-    islands, gap, ws, wl, plotDepth, bands, sectors, size, keepHalf, made, keptCount: kept.length, datum, pads, links: planLinks, ...walls, docks,
+    islands, gap, ws: streetWidth, wl: laneWidth, plotDepth, bands, sectors, size, keepHalf, made, keptCount: kept.length, datum, pads, links: planLinks, ...walls, docks,
     core: core ? { centre: core.centre, half: core.half } : null,
-    cells: [...cells.values()].map((c) => ({ ...(c.road?.length ? { road: c.road } : {}), id: c.id, k: c.k, j: c.j, a: c.a, b: c.b, u0: c.u0, u1: c.u1, poly: c.poly, natural: c.natural, low: c.low, h: c.h, raised: c.raised, gb: c.gb, ...(c.core ? { core: true } : {}) })),
+    cells: [...cells.values()].map((cell) => ({ ...(cell.road?.length ? { road: cell.road } : {}), id: cell.id, k: cell.k, j: cell.j, a: cell.a, b: cell.b, u0: cell.u0, u1: cell.u1, poly: cell.poly, natural: cell.natural, low: cell.low, h: cell.h, raised: cell.raised, gb: cell.gb, ...(cell.core ? { core: true } : {}) })),
   };
 }
 
@@ -378,17 +378,17 @@ export function layoutSettlement(input, env) {
  * @param {Array<{ from: string, to: string, max: number }>} links
  */
 export function settleTerraces(cells, links) {
-  const least = (c) => (c.raised ? c.top + DECK_CLEAR : -Infinity);
-  const give = (c) => (c.core ? 0 : c.raised ? 4 : 1);
+  const least = (cell) => (cell.raised ? cell.top + DECK_CLEAR : -Infinity);
+  const give = (cell) => (cell.core ? 0 : cell.raised ? 4 : 1);
   for (let it = 0; it < 2000; it++) {
     let worst = 0;
-    for (const l of links) {
-      const f = cells.get(l.from), t = cells.get(l.to), d = t.h - f.h, over = Math.abs(d) - l.max;
+    for (const link of links) {
+      const fromCell = cells.get(link.from), toCell = cells.get(link.to), rise = toCell.h - fromCell.h, over = Math.abs(rise) - link.max;
       if (over <= 0) continue;
       worst = Math.max(worst, over);
-      const s = Math.sign(d) * over, share = give(f) / (give(f) + give(t));
-      f.h = Math.max(least(f), f.h + s * share);
-      t.h = Math.max(least(t), t.h - s * (1 - share));
+      const move = Math.sign(rise) * over, share = give(fromCell) / (give(fromCell) + give(toCell));
+      fromCell.h = Math.max(least(fromCell), fromCell.h + move * share);
+      toCell.h = Math.max(least(toCell), toCell.h - move * (1 - share));
     }
     if (worst < 1e-4) break;
   }
@@ -605,5 +605,5 @@ function insideRing(ring, e, n) {
 
 /** @param {readonly Pt[]} ring */
 export function ringCentroid(ring) {
-  return /** @type {Pt} */ ([cm(ring.reduce((s, p) => s + p[0], 0) / ring.length), cm(ring.reduce((s, p) => s + p[1], 0) / ring.length)]);
+  return /** @type {Pt} */ ([cm(ring.reduce((sum, point) => sum + point[0], 0) / ring.length), cm(ring.reduce((sum, point) => sum + point[1], 0) / ring.length)]);
 }

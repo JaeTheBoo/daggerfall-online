@@ -2,8 +2,8 @@
   {
     "name": "RMBC3-sin-quarter",
     "file": "src/world/settlement/exactMath.js",
-    "old": "  return q === 0 ? sinCore(r) : q === 1 ? cosCore(r) : q === 2 ? -sinCore(r) : -cosCore(r);",
-    "new": "  return q === 0 ? sinCore(r) : q === 1 ? -cosCore(r) : q === 2 ? -sinCore(r) : -cosCore(r);",
+    "old": "  return quarter === 0 ? sinCore(reduced) : quarter === 1 ? cosCore(reduced) : quarter === 2 ? -sinCore(reduced) : -cosCore(reduced);",
+    "new": "  return quarter === 0 ? sinCore(reduced) : quarter === 1 ? -cosCore(reduced) : quarter === 2 ? -sinCore(reduced) : -cosCore(reduced);",
     "tests": [
       "test/world/settlement/rmbc3_exact.test.js"
     ]
@@ -11,8 +11,8 @@
   {
     "name": "RMBC3-sin-term",
     "file": "src/world/settlement/exactMath.js",
-    "old": "  for (let n = 1; n <= 8; n++) { t = (-t * x2) / ((2 * n) * (2 * n + 1)); s += t; }",
-    "new": "  for (let n = 1; n <= 6; n++) { t = (-t * x2) / ((2 * n) * (2 * n + 1)); s += t; }",
+    "old": "  for (let n = 1; n <= 8; n++) { term = (-term * squared) / ((2 * n) * (2 * n + 1)); sum += term; }",
+    "new": "  for (let n = 1; n <= 6; n++) { term = (-term * squared) / ((2 * n) * (2 * n + 1)); sum += term; }",
     "tests": [
       "test/world/settlement/rmbc3_exact.test.js"
     ]
@@ -29,8 +29,8 @@
   {
     "name": "RMBC3-engine-sin-back",
     "file": "src/world/settlement/settlementLayout.js",
-    "old": "  return { c, toW: (u, v) => /** @type {Pt} */ ([cm(c[0] + v * dsin(u)), cm(c[1] + v * dcos(u))]), du: (s, v) => s / Math.max(v, 1e-6) };",
-    "new": "  return { c, toW: (u, v) => /** @type {Pt} */ ([cm(c[0] + v * Math.sin(u)), cm(c[1] + v * dcos(u))]), du: (s, v) => s / Math.max(v, 1e-6) };",
+    "old": "  return { c: centre, toW: (angle, radius) => /** @type {Pt} */ ([cm(centre[0] + radius * dsin(angle)), cm(centre[1] + radius * dcos(angle))]), du: (metres, radius) => metres / Math.max(radius, 1e-6) };",
+    "new": "  return { c: centre, toW: (angle, radius) => /** @type {Pt} */ ([cm(centre[0] + radius * Math.sin(angle)), cm(centre[1] + radius * dcos(angle))]), du: (metres, radius) => metres / Math.max(radius, 1e-6) };",
     "tests": [
       "test/world/settlement/rmbc3_exact.test.js"
     ]
@@ -56,8 +56,8 @@
   {
     "name": "RMBC3-carve-not-min",
     "file": "src/world/settlement/settlementGround.js",
-    "old": "    if (holds(pad, d, e, n)) low = Math.min(low, datum + pad.y - PAD_CLEAR);",
-    "new": "    if (holds(pad, d, e, n)) low = datum + pad.y - PAD_CLEAR;",
+    "old": "    if (holds(pad, distance, e, n)) low = Math.min(low, datum + pad.y - PAD_CLEAR);",
+    "new": "    if (holds(pad, distance, e, n)) low = datum + pad.y - PAD_CLEAR;",
     "tests": [
       "test/world/settlement/rmbc3_ground.test.js"
     ]
@@ -74,7 +74,7 @@
   {
     "name": "RMBC3-no-ease",
     "file": "src/world/settlement/settlementGround.js",
-    "old": "  return asked(carve + (natural - carve) * smooth((bd - PAD_REACH) / GROUND_EASE));",
+    "old": "  return asked(carve + (natural - carve) * smooth((bestDistance - PAD_REACH) / GROUND_EASE));",
     "new": "  return asked(carve);",
     "tests": [
       "test/world/settlement/rmbc3_ground.test.js"
@@ -550,8 +550,8 @@
   {
     "name": "RIVERS-carve-wet-unpassed",
     "file": "src/world/settlement/settlementGround.js",
-    "old": "S[i], sea, !!wetAt?.(e, n));",
-    "new": "S[i], sea);",
+    "old": "      const i = x * dim + y, height = settlementGroundAt(near(e, n), datum, e, n, samples[i], sea, !!wetAt?.(e, n));",
+    "new": "      const i = x * dim + y, height = settlementGroundAt(near(e, n), datum, e, n, samples[i], sea);",
     "tests": [
       "test/world/settlement/rmbc3_rivers.test.js"
     ]
