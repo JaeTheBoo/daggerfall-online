@@ -119,8 +119,8 @@
   {
     "name": "STAIRS-model-from-pad",
     "file": "src/world/settle2/settle2Features.js",
-    "old": "    stair(mb, DARK, f.rise, f.sill ? 0 : -PAD_MARGIN_M, FEATURE_M.stair, f.treads, f.tread);",
-    "new": "    stair(mb, DARK, f.rise, -PAD_MARGIN_M, FEATURE_M.stair, f.treads, f.tread);",
+    "old": "    stair(builder, DARK, shape.rise, shape.sill ? 0 : -PAD_MARGIN_M, FEATURE_M.stair, shape.treads, shape.tread);",
+    "new": "    stair(builder, DARK, shape.rise, -PAD_MARGIN_M, FEATURE_M.stair, shape.treads, shape.tread);",
     "tests": [
       "test/world/settle2/wg2towns_features.test.js"
     ]
@@ -146,8 +146,8 @@
   {
     "name": "FLUSH-ring-front-kept",
     "file": "src/world/settle2/settle2Features.js",
-    "old": "front = f.flush ? -hd + PAD_MARGIN_M : -hd;",
-    "new": "front = -hd;",
+    "old": "    const halfW = shape.w / 2, halfD = shape.d / 2, thick = 0.4, gap = sizes.stair / 2 + 0.2, y0 = -shape.drop - 0.5, front = shape.flush ? -halfD + PAD_MARGIN_M : -halfD;",
+    "new": "    const halfW = shape.w / 2, halfD = shape.d / 2, thick = 0.4, gap = sizes.stair / 2 + 0.2, y0 = -shape.drop - 0.5, front = -halfD;",
     "tests": [
       "test/world/settle2/wg2towns_features.test.js"
     ]
@@ -164,8 +164,8 @@
   {
     "name": "FLUSH-walkers-front-kept",
     "file": "src/world/settle2/settle2Blocks.js",
-    "old": "(featureShapeOf(f.id))?.flush ? hd - PAD_MARGIN : hd;",
-    "new": "(featureShapeOf(f.id))?.flush ? hd : hd;",
+    "old": "  const halfWidth = b.footprint[0] / 2 + PAD_MARGIN, halfDepth = b.footprint[1] / 2 + PAD_MARGIN, stairGap = 1.2, front = /** @type {any} */ (featureShapeOf(feature.id))?.flush ? halfDepth - PAD_MARGIN : halfDepth;",
+    "new": "  const halfWidth = b.footprint[0] / 2 + PAD_MARGIN, halfDepth = b.footprint[1] / 2 + PAD_MARGIN, stairGap = 1.2, front = /** @type {any} */ (featureShapeOf(feature.id))?.flush ? halfDepth : halfDepth;",
     "tests": [
       "test/world/settle2/wg2towns_features.test.js"
     ]

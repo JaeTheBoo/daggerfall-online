@@ -24,7 +24,7 @@ import { PAD_MARGIN_M as PAD_MARGIN } from '../gen2/padLaw.js';
 import { GUILD_FACTION_IDS } from '../../systems/guild/guildFactions.js';
 import { atan2Exact } from '../gen2/exact.js';   // a gameplay field's angle: the same to the bit on every engine
 
-const SALT = 0x5e72, B = BLOCK_M, PX = TERRAIN_SIZE, TILE = B / 16, AUTO = B / 64;
+const SALT = 0x5e72, BLOCK = BLOCK_M, PIXEL_M = TERRAIN_SIZE, TILE = BLOCK / 16, AUTO = BLOCK / 64;
 /** Ground records: Daggerfall's stone, dirt and its farms' furrowed crop ground (the climate's own set). */
 /** Each style's look (styles.json `roof` read as forms): its wall set and the other a house may wear (settle2Shell.js
  *  SHELL_WALLS), the roof forms its houses wear (SHELL_ROOFS, one by each house's key), and its roof pictures
@@ -57,25 +57,25 @@ export const settle2PoolOf = (role, area) => ROLE_POOL[role] ?? /** @type {[numb
  * -YRotation / RotationDivisor, 0)): placed at the door (`x`, `y` world pixels, its block cell's) and turned so its frame's
  * -z faces `dir` (map: x east, y south). trs turns a local (x, z) by f to (x cos f + z sin f, -x sin f + z cos f), so -z
  * goes to (-sin f, -cos f) east and north: f = atan2(-dir.x, dir.y).
- * @param {{ x: number, y: number, dir: number[] }} door @param {number} px @param {number} py @param {number} bx @param {number} by
+ * @param {{ x: number, y: number, dir: number[] }} door @param {number} px @param {number} py @param {number} blockX @param {number} blockY
  */
-export function settle2SubRecordFrame(door, px, py, bx, by) {
-  const u = (door.x - px) * PX - bx * B, v = (py + 1 - door.y) * PX - by * B;
-  const f = (atan2Exact(-door.dir[0], door.dir[1]) * 180) / Math.PI;
-  return { xPos: Math.round(u / GLOBAL_SCALE), zPos: Math.round(RMB_DIMENSION - v / GLOBAL_SCALE), yRotation: Math.round(-f * ROTATION_DIVISOR) };
+export function settle2SubRecordFrame(door, px, py, blockX, blockY) {
+  const east = (door.x - px) * PIXEL_M - blockX * BLOCK, north = (py + 1 - door.y) * PIXEL_M - blockY * BLOCK;
+  const degrees = (atan2Exact(-door.dir[0], door.dir[1]) * 180) / Math.PI;
+  return { xPos: Math.round(east / GLOBAL_SCALE), zPos: Math.round(RMB_DIMENSION - north / GLOBAL_SCALE), yRotation: Math.round(-degrees * ROTATION_DIVISOR) };
 }
 
 /** A building's footing below its floor (metres): down to the lowest ground the stream draws under it - the region's at
  *  every node of its kernel's grid (128 a pixel) about its footprint, which the drawn ground runs between - so neither a
  *  plinth nor a terrace (its pad narrower than the grid can hold) shows a gap under its walls. */
 function footOf(b, groundAt, px, py) {
-  const [w, d] = b.footprint, n = b.at.dir, t = [-n[1], n[0]], xs = [], ys = [];
-  for (const [s, k] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { xs.push(b.at.x + (t[0] * s * w / 2 + n[0] * k * d / 2) / PX); ys.push(b.at.y + (t[1] * s * w / 2 + n[1] * k * d / 2) / PX); }
+  const [w, depth] = b.footprint, n = b.at.dir, across = [-n[1], n[0]], cornerXs = [], cornerYs = [];
+  for (const [side, k] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { cornerXs.push(b.at.x + (across[0] * side * w / 2 + n[0] * k * depth / 2) / PIXEL_M); cornerYs.push(b.at.y + (across[1] * side * w / 2 + n[1] * k * depth / 2) / PIXEL_M); }
   let low = Infinity;
-  for (let i = Math.floor((Math.min(...xs) - px) * 128); i <= Math.ceil((Math.max(...xs) - px) * 128); i++) {
-    for (let j = Math.floor((py + 1 - Math.max(...ys)) * 128); j <= Math.ceil((py + 1 - Math.min(...ys)) * 128); j++) {
-      const g = groundAt(px + i / 128, py + 1 - j / 128);
-      if (Number.isFinite(g) && g < low) low = g;
+  for (let i = Math.floor((Math.min(...cornerXs) - px) * 128); i <= Math.ceil((Math.max(...cornerXs) - px) * 128); i++) {
+    for (let j = Math.floor((py + 1 - Math.max(...cornerYs)) * 128); j <= Math.ceil((py + 1 - Math.min(...cornerYs)) * 128); j++) {
+      const height = groundAt(px + i / 128, py + 1 - j / 128);
+      if (Number.isFinite(height) && height < low) low = height;
     }
   }
   return Math.max(0.5, Number.isFinite(low) ? b.at.z - low + 0.3 : 0.5);
@@ -88,43 +88,43 @@ function footOf(b, groundAt, px, py) {
  * @param {{ town: any, region: any, px: number, py: number }} at @param {any} b
  */
 export function settle2Record(at, b) {
-  const { town, px, py } = at, [bx, by, rec] = b.slot, [w, d] = b.footprint, area = w * d;
-  const key = hash32(SALT, town.ordinal, bx, by, rec), pool = settle2PoolOf(b.role, area), donor = fabricDonorOf(pool, key, area);
+  const { town, px, py } = at, [blockX, blockY, rec] = b.slot, [w, depth] = b.footprint, area = w * depth;
+  const key = hash32(SALT, town.ordinal, blockX, blockY, rec), pool = settle2PoolOf(b.role, area), donor = fabricDonorOf(pool, key, area);
   const look = shellLook(town.style, b, key);
   const stilts = b.ground?.kind === 'stilts', foot = stilts ? 0 : footOf(b, (x, y) => at.region.heightAt(x, y), px, py);   // a stilt house's legs its platform's
-  const shell = shellModelId({ w, d, storeys: Math.max(1, b.storeys | 0), roof: look.roof, wall: look.wall, roofRec: look.roofRec, foot, stilts });
-  const door = b.doors[0] ?? { x: b.at.x + (b.at.dir[0] * d) / 2 / PX, y: b.at.y + (b.at.dir[1] * d) / 2 / PX, z: b.at.z, dir: b.at.dir };
+  const shell = shellModelId({ w, d: depth, storeys: Math.max(1, b.storeys | 0), roof: look.roof, wall: look.wall, roofRec: look.roofRec, foot, stilts });
+  const door = b.doors[0] ?? { x: b.at.x + (b.at.dir[0] * depth) / 2 / PIXEL_M, y: b.at.y + (b.at.dir[1] * depth) / 2 / PIXEL_M, z: b.at.z, dir: b.at.dir };
   const factionId = b.role === 'temple' ? FABRIC_DONORS[donor].faction : b.role === 'guild' ? GUILD_FACTION_IDS.FightersGuild : 0;
   return Object.freeze({
-    id: b.id, slot: b.slot, type: b.type, role: b.role, w, d, storeys: Math.max(1, b.storeys | 0), key, pool, donor, shell, factionId,
+    id: b.id, slot: b.slot, type: b.type, role: b.role, w, d: depth, storeys: Math.max(1, b.storeys | 0), key, pool, donor, shell, factionId,
     quality: 6 + (hash32(SALT, key, 2) % 9), nameSeed: (hash32(SALT, key, 3) % 65535) + 1, door,
-    frame: settle2SubRecordFrame(door, px, py, bx, by), yPos: -Math.round((sceneOf(door.z) - settle2Base(town)) / GLOBAL_SCALE),
+    frame: settle2SubRecordFrame(door, px, py, blockX, blockY), yPos: -Math.round((sceneOf(door.z) - settle2Base(town)) / GLOBAL_SCALE),
   });
 }
 
 /** A town's buildings' records (settle2Record's), in its buildings' order - made once. @param {{ town: any, region: any, px: number, py: number }} at */
 export const settle2TownRecords = (at) => townPlan(at).records;
 /** Pixel-local metres (x east, z north from the pixel's south-west) of a world point. */
-const localOf = (px, py, x, y) => [(x - px) * PX, (py + 1 - y) * PX];
+const localOf = (px, py, x, y) => [(x - px) * PIXEL_M, (py + 1 - y) * PIXEL_M];
 const _plans = new WeakMap();
 /** A town's plan, made once: its buildings' records and footprints, its roads' segments and its outline, pixel-local. */
 function townPlan(at) {
   let plan = _plans.get(at.town);
   if (plan) return plan;
-  const { town, px, py } = at, L = (x, y) => localOf(px, py, x, y), raised = town.style === 'argonian' || town.style === 'bosmer';
+  const { town, px, py } = at, toLocal = (x, y) => localOf(px, py, x, y), raised = town.style === 'argonian' || town.style === 'bosmer';
   const records = town.buildings.map((b) => settle2Record(at, b));
   const rects = town.buildings.map((b, i) => {
-    const c = L(b.at.x, b.at.y), n = [b.at.dir[0], -b.at.dir[1]];
-    return { c, n, t: [-n[1], n[0]], hw: b.footprint[0] / 2, hd: b.footprint[1] / 2, byte: automapByteOf(records[i].type) };
+    const centre = toLocal(b.at.x, b.at.y), n = [b.at.dir[0], -b.at.dir[1]];
+    return { c: centre, n, t: [-n[1], n[0]], hw: b.footprint[0] / 2, hd: b.footprint[1] / 2, byte: automapByteOf(records[i].type) };
   });
   // its ways on the pixel's tiles (road/townWays.js): a street, a lane, the plaza and a field, worn by the terrain
-  const T = (x, y) => L(x, y).map((m) => m / TILE), ways = { streets: [], lanes: [], squares: [], fields: [] };
-  for (const r of town.roads) {
-    if (r.kind === 'boardwalk') continue;   // a deck over the water, never its ground
-    const list = raised || r.kind === 'lane' ? ways.lanes : ways.streets, half = r.width / 2 / TILE;
-    for (let i = 0; i + 1 < r.pts.length; i++) list.push([...T(r.pts[i][0], r.pts[i][1]), ...T(r.pts[i + 1][0], r.pts[i + 1][1]), half]);
+  const toTiles = (x, y) => toLocal(x, y).map((metres) => metres / TILE), ways = { streets: [], lanes: [], squares: [], fields: [] };
+  for (const road of town.roads) {
+    if (road.kind === 'boardwalk') continue;   // a deck over the water, never its ground
+    const list = raised || road.kind === 'lane' ? ways.lanes : ways.streets, half = road.width / 2 / TILE;
+    for (let i = 0; i + 1 < road.pts.length; i++) list.push([...toTiles(road.pts[i][0], road.pts[i][1]), ...toTiles(road.pts[i + 1][0], road.pts[i + 1][1]), half]);
   }
-  ways.squares.push([...T(town.plaza.x, town.plaza.y), town.plaza.r / TILE, cobbledIn(settle2LocationType(town)) ? 1 : 0]);   // a town's plaza paved, a village's earth
+  ways.squares.push([...toTiles(town.plaza.x, town.plaza.y), town.plaza.r / TILE, cobbledIn(settle2LocationType(town)) ? 1 : 0]);   // a town's plaza paved, a village's earth
   // its features (settle2Features.js) - each a misc model at its anchor - its fields' crop ground, and the walkers kept off
   // a terrace's edge (but at its stair) and off the well and the stalls
   const feats = settle2Features(town, (x, y) => at.region.heightAt(x, y), (x, y) => at.region.waterAt(x, y));
@@ -132,11 +132,11 @@ function townPlan(at) {
   // stilt house's deck with it), of every wall, gate, well and stall, and of the water, at the region's ground over the
   // plane - an arrival's floor its own, never a lintel or a wall's top
   const base = settle2Base(town), ground = (x, y) => sceneOf(at.region.heightAt(x, y)) - base;
-  const markers = townArrivals(at, feats.placed).map(([x, y]) => [...L(x, y), ground(x, y)]);
-  const features = feats.placed.map((f) => ({ ...f, c: L(f.at[0], f.at[1]), h: sceneOf(f.z) - base }));
-  for (const q of feats.fields) ways.fields.push([0, 2, 4, 6].flatMap((k) => T(q[k], q[k + 1])));
-  for (const f of features) rects.push(...featureClosed(f, town.buildings.find((b) => b.at.x === f.at[0] && b.at.y === f.at[1])));
-  const outline = town.footprint.map(([x, y]) => L(x, y));
+  const markers = townArrivals(at, feats.placed).map(([x, y]) => [...toLocal(x, y), ground(x, y)]);
+  const features = feats.placed.map((feature) => ({ ...feature, c: toLocal(feature.at[0], feature.at[1]), h: sceneOf(feature.z) - base }));
+  for (const field of feats.fields) ways.fields.push([0, 2, 4, 6].flatMap((k) => toTiles(field[k], field[k + 1])));
+  for (const feature of features) rects.push(...featureClosed(feature, town.buildings.find((b) => b.at.x === feature.at[0] && b.at.y === feature.at[1])));
+  const outline = town.footprint.map(([x, y]) => toLocal(x, y));
   plan = { records, rects, ways, rect: waysRect(ways, outline), markers, features, outline, raised };
   _plans.set(at.town, plan);
   return plan;
@@ -148,15 +148,15 @@ function townPlan(at) {
  *  building, of the features `placed` (settle2Features.js) and of the water. @param {any} at @param {any[]} placed */
 export function townArrivals(at, placed) {
   const town = at.town, arrivals = [[[town.plaza.x, town.plaza.y], [1, 0], town.plaza.r / 3], ...town.entrances.map((e) => [e.at, [-e.dir[0], -e.dir[1]], 6])];
-  return arrivals.map(([p, d, m0]) => clearSpot(at, p, d, m0, placed)).filter(Boolean);
+  return arrivals.map(([from, direction, startM]) => clearSpot(at, from, direction, startM, placed)).filter(Boolean);
 }
-function clearSpot(at, p, d, m0, placed = []) {
+function clearSpot(at, from, direction, startM, placed = []) {
   const near = (x, y) => at.town.buildings.some((b) => {
-    const dx = (x - b.at.x) * PX, dy = (y - b.at.y) * PX, n = b.at.dir, deck = b.ground?.kind === 'stilts' ? 1.2 : 0;
+    const dx = (x - b.at.x) * PIXEL_M, dy = (y - b.at.y) * PIXEL_M, n = b.at.dir, deck = b.ground?.kind === 'stilts' ? 1.2 : 0;
     return Math.abs(dx * -n[1] + dy * n[0]) < b.footprint[0] / 2 + 1.5 && Math.abs(dx * n[0] + dy * n[1]) < b.footprint[1] / 2 + 1.5 + deck;
   });
-  for (let m = m0; m <= 40; m += 2) {
-    const x = p[0] + (d[0] * m) / PX, y = p[1] + (d[1] * m) / PX;
+  for (let metres = startM; metres <= 40; metres += 2) {
+    const x = from[0] + (direction[0] * metres) / PIXEL_M, y = from[1] + (direction[1] * metres) / PIXEL_M;
     if (!near(x, y) && !at.region.waterAt(x, y) && placed.every((feature) => clearOf(feature, x, y))) return [x, y];
   }
   return null;
@@ -164,7 +164,7 @@ function clearSpot(at, p, d, m0, placed = []) {
 /** Whether a spot (map) stands a stride and a half clear of a feature's model: off a wall's or a yard's line, out of a
  *  gate's towers and from under its lintel, off a well and a stall. Sums, products and Math.sqrt alone. */
 function clearOf(feature, x, y) {
-  const dx = (x - feature.at[0]) * PX, dy = (y - feature.at[1]) * PX, off = Math.sqrt(dx * dx + dy * dy);
+  const dx = (x - feature.at[0]) * PIXEL_M, dy = (y - feature.at[1]) * PIXEL_M, off = Math.sqrt(dx * dx + dy * dy);
   if (feature.kind === 'wall' || feature.kind === 'yard') {
     const along = [feature.dir[1], -feature.dir[0]], half = /** @type {any} */ (featureShapeOf(feature.id)).len / 2, reach = dx * along[0] + dy * along[1];
     const at = reach < -half ? -half : reach > half ? half : reach, offX = dx - along[0] * at, offY = dy - along[1] * at;
@@ -178,27 +178,27 @@ function clearOf(feature, x, y) {
  *  well, a stall.
  *  A ring's band is a cell's half-diagonal either side of its line, so every cell the line crosses is shut (a cell is read
  *  at its middle) and no walker slips a diagonal gap. */
-export function featureClosed(f, b) {
-  const n = [f.dir[0], -f.dir[1]], t = [-n[1], n[0]], C = CAPITAL_CLOSED_BYTE, band = AUTO * Math.SQRT1_2, r = (c, hw, hd) => ({ c, n, t, hw, hd, byte: C });
-  const off = (c, a, k) => [c[0] + a[0] * k, c[1] + a[1] * k];
-  if (f.kind === 'well') return [r(f.c, 1.3, 1.3)];
-  if (f.kind === 'stall') return [r(off(f.c, n, -STALL_BACK), STALL_FOOT[0] / 2, STALL_FOOT[1] / 2)];
-  if (f.kind === 'yard') return [r(f.c, /** @type {any} */ (featureShapeOf(f.id)).len / 2, band)];
-  if (f.kind !== 'retaining' || !b) return [];
-  const hw = b.footprint[0] / 2 + PAD_MARGIN, hd = b.footprint[1] / 2 + PAD_MARGIN, g = 1.2, front = /** @type {any} */ (featureShapeOf(f.id))?.flush ? hd - PAD_MARGIN : hd;
-  return [r(off(f.c, n, -hd), hw + band, band), r(off(off(f.c, n, (front - hd) / 2), t, hw), band, (hd + front) / 2), r(off(off(f.c, n, (front - hd) / 2), t, -hw), band, (hd + front) / 2),
-    r(off(off(f.c, n, front), t, (hw + g) / 2), (hw - g) / 2, band), r(off(off(f.c, n, front), t, -(hw + g) / 2), (hw - g) / 2, band)];
+export function featureClosed(feature, b) {
+  const n = [feature.dir[0], -feature.dir[1]], across = [-n[1], n[0]], closedByte = CAPITAL_CLOSED_BYTE, band = AUTO * Math.SQRT1_2, closedRect = (centre, halfWidth, halfDepth) => ({ c: centre, n, t: across, hw: halfWidth, hd: halfDepth, byte: closedByte });
+  const off = (point, a, k) => [point[0] + a[0] * k, point[1] + a[1] * k];
+  if (feature.kind === 'well') return [closedRect(feature.c, 1.3, 1.3)];
+  if (feature.kind === 'stall') return [closedRect(off(feature.c, n, -STALL_BACK), STALL_FOOT[0] / 2, STALL_FOOT[1] / 2)];
+  if (feature.kind === 'yard') return [closedRect(feature.c, /** @type {any} */ (featureShapeOf(feature.id)).len / 2, band)];
+  if (feature.kind !== 'retaining' || !b) return [];
+  const halfWidth = b.footprint[0] / 2 + PAD_MARGIN, halfDepth = b.footprint[1] / 2 + PAD_MARGIN, stairGap = 1.2, front = /** @type {any} */ (featureShapeOf(feature.id))?.flush ? halfDepth - PAD_MARGIN : halfDepth;
+  return [closedRect(off(feature.c, n, -halfDepth), halfWidth + band, band), closedRect(off(off(feature.c, n, (front - halfDepth) / 2), across, halfWidth), band, (halfDepth + front) / 2), closedRect(off(off(feature.c, n, (front - halfDepth) / 2), across, -halfWidth), band, (halfDepth + front) / 2),
+    closedRect(off(off(feature.c, n, front), across, (halfWidth + stairGap) / 2), (halfWidth - stairGap) / 2, band), closedRect(off(off(feature.c, n, front), across, -(halfWidth + stairGap) / 2), (halfWidth - stairGap) / 2, band)];
 }
 /** The tiles a town's ground holds (its outline, its ways and its fields, two tiles round) - the trees' clearing and the
  *  rect the roads stop at; `own`, a town that lays its ways itself. Its outline is in metres, its ways in tiles. */
 function waysRect(ways, outline) {
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
-  const take = (x, y, r = 0) => { x0 = Math.min(x0, x - r); x1 = Math.max(x1, x + r); y0 = Math.min(y0, y - r); y1 = Math.max(y1, y + r); };
+  const take = (x, y, radius = 0) => { x0 = Math.min(x0, x - radius); x1 = Math.max(x1, x + radius); y0 = Math.min(y0, y - radius); y1 = Math.max(y1, y + radius); };
   for (const [x, y] of outline) take(x / TILE, y / TILE);
-  for (const s of [...ways.streets, ...ways.lanes]) { take(s[0], s[1], s[4]); take(s[2], s[3], s[4]); }
-  for (const [x, y, r] of ways.squares) take(x, y, r);
-  for (const q of ways.fields) for (let k = 0; k < 8; k += 2) take(q[k], q[k + 1]);
-  const clamp = (v) => Math.max(0, Math.min(127, v));
+  for (const segment of [...ways.streets, ...ways.lanes]) { take(segment[0], segment[1], segment[4]); take(segment[2], segment[3], segment[4]); }
+  for (const [x, y, radius] of ways.squares) take(x, y, radius);
+  for (const field of ways.fields) for (let k = 0; k < 8; k += 2) take(field[k], field[k + 1]);
+  const clamp = (value) => Math.max(0, Math.min(127, value));
   return { xMin: clamp(Math.floor(x0) - 2), xMax: clamp(Math.ceil(x1) + 2), yMin: clamp(Math.floor(y0) - 2), yMax: clamp(Math.ceil(y1) + 2), own: true };
 }
 /** A town's ground for the terrain: its ways (road/townWays.js) and the rect it holds. @param {{ town: any, region: any, px: number, py: number }} at */
@@ -206,64 +206,64 @@ export const settle2TownGround = (at) => { const plan = townPlan(at); return { w
 /** Which of a row of `n` cells (side `side`, the first's middle at x0 + side / 2) at height z lie inside a polygon: its
  *  edges' crossings of the row, even-odd. */
 function rowInside(poly, z, x0, side, n, out, at) {
-  const xs = [];
+  const crossings = [];
   for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
     const a = poly[i], b = poly[j];
-    if ((a[1] > z) !== (b[1] > z)) xs.push(a[0] + ((b[0] - a[0]) * (z - a[1])) / (b[1] - a[1]));
+    if ((a[1] > z) !== (b[1] > z)) crossings.push(a[0] + ((b[0] - a[0]) * (z - a[1])) / (b[1] - a[1]));
   }
-  xs.sort((p, q) => p - q);
+  crossings.sort((a, b) => a - b);
   for (let k = 0; k < n; k++) {
     const x = x0 + (k + 0.5) * side;
-    let c = 0;
-    while (c < xs.length && xs[c] <= x) c++;
-    out[at + k] = c & 1;
+    let crossed = 0;
+    while (crossed < crossings.length && crossings[crossed] <= x) crossed++;
+    out[at + k] = crossed & 1;
   }
 }
-const inRect = (r, x, z) => { const dx = x - r.c[0], dz = z - r.c[1]; return Math.abs(dx * r.t[0] + dz * r.t[1]) <= r.hw && Math.abs(dx * r.n[0] + dz * r.n[1]) <= r.hd; };
+const inRect = (rect, x, z) => { const dx = x - rect.c[0], dz = z - rect.c[1]; return Math.abs(dx * rect.t[0] + dz * rect.t[1]) <= rect.hw && Math.abs(dx * rect.n[0] + dz * rect.n[1]) <= rect.hd; };
 
 const EMPTY_DATA = Object.freeze({ Header: Object.freeze({ Num3dObjectRecords: 0, NumFlatObjectRecords: 0, NumSection3Records: 0, NumPeopleRecords: 0, NumDoorRecords: 0 }), Block3dObjectRecords: [], BlockFlatObjectRecords: [], BlockSection3Records: [], BlockPeopleRecords: [], BlockDoorRecords: [] });
 const model = (id, yPos) => ({ ModelId: String(id), ModelIdNum: id, ObjectType: 0, XPos: 0, YPos: yPos, ZPos: 0, XRotation: 0, YRotation: 0, ZRotation: 0 });
 /** A feature as its block's misc model (rmbLayout.js miscModelMatrix: x, (-y + PROPS_OFFSET_Y), z + RMBDimension), turned as a
  *  subrecord is (settle2SubRecordFrame's law). */
-function miscAt(f, ox, oz) {
-  const yRotation = Math.round(((atan2Exact(-f.dir[0], f.dir[1]) * 180) / Math.PI) * -ROTATION_DIVISOR);
-  return { ModelId: String(f.id), ModelIdNum: f.id, ObjectType: 0, XPos: Math.round((f.c[0] - ox) / GLOBAL_SCALE), YPos: -Math.round(f.h / GLOBAL_SCALE) + PROPS_OFFSET_Y,
-    ZPos: Math.round((f.c[1] - oz) / GLOBAL_SCALE) - RMB_DIMENSION, XRotation: 0, YRotation: yRotation, ZRotation: 0 };
+function miscAt(feature, originX, originZ) {
+  const yRotation = Math.round(((atan2Exact(-feature.dir[0], feature.dir[1]) * 180) / Math.PI) * -ROTATION_DIVISOR);
+  return { ModelId: String(feature.id), ModelIdNum: feature.id, ObjectType: 0, XPos: Math.round((feature.c[0] - originX) / GLOBAL_SCALE), YPos: -Math.round(feature.h / GLOBAL_SCALE) + PROPS_OFFSET_Y,
+    ZPos: Math.round((feature.c[1] - originZ) / GLOBAL_SCALE) - RMB_DIMENSION, XRotation: 0, YRotation: yRotation, ZRotation: 0 };
 }
 
 /**
  * A TOWN'S BLOCK AT CELL (bx, by) as the world-data door's JSON: its ground (its roads and its plaza, the land's own
  * elsewhere), its town map (its buildings' bytes, shut outside its outline), its start markers, and a subrecord and a
  * record for each building whose slot is this cell - at its slot's record, a gap an empty one.
- * @param {{ town: any, region: any, px: number, py: number }} at @param {number} bx @param {number} by
+ * @param {{ town: any, region: any, px: number, py: number }} at @param {number} blockX @param {number} blockY
  */
-export function settle2BlockJson(at, bx, by) {
-  const plan = townPlan(at), ox = bx * B, oz = by * B, x0 = ox - 40, x1 = ox + B + 40, z0 = oz - 40, z1 = oz + B + 40;
-  const rects = plan.rects.filter((r) => r.c[0] > x0 && r.c[0] < x1 && r.c[1] > z0 && r.c[1] < z1);
+export function settle2BlockJson(at, blockX, blockY) {
+  const plan = townPlan(at), originX = blockX * BLOCK, originZ = blockY * BLOCK, x0 = originX - 40, x1 = originX + BLOCK + 40, z0 = originZ - 40, z1 = originZ + BLOCK + 40;
+  const rects = plan.rects.filter((rect) => rect.c[0] > x0 && rect.c[0] < x1 && rect.c[1] > z0 && rect.c[1] < z1);
   // no ground of its own: its ways are worn into the land's (townWays.js) - the outline an automap cell, a row at a time
   const inside = new Uint8Array(64 * 64);
-  for (let az = 0; az < 64; az++) rowInside(plan.outline, oz + (az + 0.5) * AUTO, ox, AUTO, 64, inside, az * 64);
+  for (let cellRow = 0; cellRow < 64; cellRow++) rowInside(plan.outline, originZ + (cellRow + 0.5) * AUTO, originX, AUTO, 64, inside, cellRow * 64);
   const tile = () => CAPITAL_NO_GROUND;
   const closed = (x, z) => !inside[Math.floor(z / AUTO) * 64 + Math.floor(x / AUTO)];
-  const flats = plan.markers.filter(([x, z]) => x >= ox && x < ox + B && z >= oz && z < oz + B).map(([x, z, h]) => startMarkerAt(x - ox, z - oz, h));
-  const models = plan.features.filter(({ c }) => c[0] >= ox && c[0] < ox + B && c[1] >= oz && c[1] < oz + B).map((f) => miscAt(f, ox, oz));
-  const json = portBlockJson(settle2BlockName(at.town.ordinal, bx, by), { tile, closed, flats, models });
+  const flats = plan.markers.filter(([x, z]) => x >= originX && x < originX + BLOCK && z >= originZ && z < originZ + BLOCK).map(([x, z, height]) => startMarkerAt(x - originX, z - originZ, height));
+  const models = plan.features.filter(({ c: centre }) => centre[0] >= originX && centre[0] < originX + BLOCK && centre[1] >= originZ && centre[1] < originZ + BLOCK).map((feature) => miscAt(feature, originX, originZ));
+  const json = portBlockJson(settle2BlockName(at.town.ordinal, blockX, blockY), { tile, closed, flats, models });
   const auto = json.RmbBlock.FldHeader.AutoMapData;
-  for (let ay = 0; ay < 64; ay++) for (let ax = 0; ax < 64; ax++) {
-    const X = ox + (ax + 0.5) * AUTO, Z = oz + (63 - ay + 0.5) * AUTO, r = rects.find((q) => inRect(q, X, Z));
-    if (r) auto[ay * 64 + ax] = r.byte;
+  for (let mapRow = 0; mapRow < 64; mapRow++) for (let mapColumn = 0; mapColumn < 64; mapColumn++) {
+    const cellX = originX + (mapColumn + 0.5) * AUTO, cellZ = originZ + (63 - mapRow + 0.5) * AUTO, rect = rects.find((candidate) => inRect(candidate, cellX, cellZ));
+    if (rect) auto[mapRow * 64 + mapColumn] = rect.byte;
   }
-  const here = plan.records.filter((r) => r.slot[0] === bx && r.slot[1] === by);
-  const n = here.reduce((m, r) => Math.max(m, r.slot[2] + 1), 0), list = [], subs = [];
+  const here = plan.records.filter((record) => record.slot[0] === blockX && record.slot[1] === blockY);
+  const n = here.reduce((most, record) => Math.max(most, record.slot[2] + 1), 0), list = [], subs = [];
   for (let i = 0; i < n; i++) {
-    const r = here.find((q) => q.slot[2] === i);
-    list.push({ NameSeed: r?.nameSeed ?? 0, FactionId: r?.factionId ?? 0, Sector: by * 8 + bx, LocationId: 0, BuildingType: r ? r.type : -1, Quality: r?.quality ?? 0 });
-    const exterior = r ? { ...EMPTY_DATA, Header: { ...EMPTY_DATA.Header, Num3dObjectRecords: 2 }, Block3dObjectRecords: [model(r.shell, r.yPos), model(fabricDoorModelId(r.donor), r.yPos)] } : EMPTY_DATA;
-    subs.push({ XPos: r?.frame.xPos ?? 0, ZPos: r?.frame.zPos ?? 0, YRotation: r?.frame.yRotation ?? 0, Exterior: exterior, Interior: EMPTY_DATA });
+    const record = here.find((candidate) => candidate.slot[2] === i);
+    list.push({ NameSeed: record?.nameSeed ?? 0, FactionId: record?.factionId ?? 0, Sector: blockY * 8 + blockX, LocationId: 0, BuildingType: record ? record.type : -1, Quality: record?.quality ?? 0 });
+    const exterior = record ? { ...EMPTY_DATA, Header: { ...EMPTY_DATA.Header, Num3dObjectRecords: 2 }, Block3dObjectRecords: [model(record.shell, record.yPos), model(fabricDoorModelId(record.donor), record.yPos)] } : EMPTY_DATA;
+    subs.push({ XPos: record?.frame.xPos ?? 0, ZPos: record?.frame.zPos ?? 0, YRotation: record?.frame.yRotation ?? 0, Exterior: exterior, Interior: EMPTY_DATA });
   }
   json.RmbBlock.FldHeader.BuildingDataList = list;
   json.RmbBlock.SubRecords = subs;
-  return { json, records: Array.from({ length: n }, (_, i) => here.find((q) => q.slot[2] === i) ?? null) };
+  return { json, records: Array.from({ length: n }, (_, i) => here.find((candidate) => candidate.slot[2] === i) ?? null) };
 }
 
 /** The records a made interior makes when one of them is first read (world/imperialFabricBuildings.js's). */
@@ -272,40 +272,40 @@ const NO_FILE = Object.freeze({});
 let _casts = new WeakMap(), _made = new WeakMap();
 const MADE_KEEP = 512;
 /** A donor's interior from the player's BLOCKS.BSA, read once a file: the cast a building's own interior takes. */
-function castOf(blocksFile, d) {
+function castOf(blocksFile, donor) {
   if (!blocksFile) return null;
-  let m = _casts.get(blocksFile);
-  if (!m) _casts.set(blocksFile, (m = new Map()));
-  const k = `${d.block}#${d.record}`;
-  if (!m.has(k)) m.set(k, blocksFile.getBlockByName?.(d.block)?.rmbBlock?.subRecords?.[d.record]?.interior ?? null);
-  return m.get(k);
+  let cache = _casts.get(blocksFile);
+  if (!cache) _casts.set(blocksFile, (cache = new Map()));
+  const k = `${donor.block}#${donor.record}`;
+  if (!cache.has(k)) cache.set(k, blocksFile.getBlockByName?.(donor.block)?.rmbBlock?.subRecords?.[donor.record]?.interior ?? null);
+  return cache.get(k);
 }
 /** A building's interior plan: its footprint's grid in its door's frame (the frame its subrecord stands it in), its pool,
- *  its storeys and its seed. @param {{ w: number, d: number, key: number, pool: string, storeys: number }} r */
-export function settle2InteriorPlan(r) {
-  const q = [[-r.w / 2, 0], [r.w / 2, 0], [r.w / 2, r.d], [-r.w / 2, r.d]], grid = fabricInteriorGrid(q, [0, 0], [0, -1], 0);
-  return fabricInteriorPlan({ key: r.key, pool: r.pool, cells: grid.cells, blind: grid.blind, storeys: r.storeys });
+ *  its storeys and its seed. @param {{ w: number, d: number, key: number, pool: string, storeys: number }} record */
+export function settle2InteriorPlan(record) {
+  const corners = [[-record.w / 2, 0], [record.w / 2, 0], [record.w / 2, record.d], [-record.w / 2, record.d]], grid = fabricInteriorGrid(corners, [0, 0], [0, -1], 0);
+  return fabricInteriorPlan({ key: record.key, pool: record.pool, cells: grid.cells, blind: grid.blind, storeys: record.storeys });
 }
 /**
  * A BUILDING'S OWN INTERIOR: a MADE interior (world/interior/interiorLayout.js interiorCast) whose records are made when one
  * is first read, `cast` its donor's. The same object for the same building and BLOCKS.BSA while kept (an LRU by its id -
  * the fabric's own keeps by a plot's key, which a town's building does not have).
- * @param {any} r settle2Record's @param {any} blocksFile
+ * @param {any} building settle2Record's @param {any} blocksFile
  */
-export function settle2Interior(r, blocksFile) {
+export function settle2Interior(building, blocksFile) {
   const host = blocksFile ?? NO_FILE;
   let byId = _made.get(host);
   if (!byId) _made.set(host, (byId = new Map()));
-  let out = byId.get(r.id);
-  if (out) { byId.delete(r.id); byId.set(r.id, out); return out; }
-  const cast = castOf(blocksFile, FABRIC_DONORS[r.donor]);
+  let out = byId.get(building.id);
+  if (out) { byId.delete(building.id); byId.set(building.id, out); return out; }
+  const cast = castOf(blocksFile, FABRIC_DONORS[building.donor]);
   /** @type {any} */
   let made = null;
-  const record = () => (made ??= fabricInteriorRecord(settle2InteriorPlan(r), cast));
+  const record = () => (made ??= fabricInteriorRecord(settle2InteriorPlan(building), cast));
   out = { made: true, cast };
   for (const k of MADE_RECORDS) Object.defineProperty(out, k, { get: () => record()[k], enumerable: true });
   out = Object.freeze(out);
-  byId.set(r.id, out);
+  byId.set(building.id, out);
   if (byId.size > MADE_KEEP) byId.delete(byId.keys().next().value);
   return out;
 }
@@ -313,23 +313,23 @@ export function settle2Interior(r, blocksFile) {
 /** A town's block of a name, read as the door reads every block, each building's interior its own; null for none of ours or
  *  a town not installed. @param {string} name @param {any} blocksFile */
 export function settle2Block(name, blocksFile) {
-  const c = settle2BlockOf(name), at = c ? settle2TownOf(c.ordinal) : null;
-  if (!c || !at) return null;
-  const { json, records } = settle2BlockJson(at, c.bx, c.by);
-  const block = blockFromJson(json, settle2BlockIndex(c.ordinal, c.bx, c.by));
+  const cell = settle2BlockOf(name), at = cell ? settle2TownOf(cell.ordinal) : null;
+  if (!cell || !at) return null;
+  const { json, records } = settle2BlockJson(at, cell.bx, cell.by);
+  const block = blockFromJson(json, settle2BlockIndex(cell.ordinal, cell.bx, cell.by));
   block.rmbBlock.subRecords.forEach((sub, i) => {
-    const r = records[i];
-    if (!r) return;
-    Object.defineProperty(sub, 'interior', { get: () => settle2Interior(r, blocksFile), enumerable: true, configurable: true });
-    sub.footprintM2 = r.w * r.d;   // Its ground, m2 - a house's price (net/onlineHomes.js)
+    const record = records[i];
+    if (!record) return;
+    Object.defineProperty(sub, 'interior', { get: () => settle2Interior(record, blocksFile), enumerable: true, configurable: true });
+    sub.footprintM2 = record.w * record.d;   // Its ground, m2 - a house's price (net/onlineHomes.js)
   });
   block.ownNamedBuildings = true;
   return block;
 }
 
 /** The family's laws: a name's index (an installed town's alone) and an index's name. */
-export const settle2FamilyIndexOf = (name) => { const c = settle2BlockOf(name); return c && settle2TownOf(c.ordinal) ? settle2BlockIndex(c.ordinal, c.bx, c.by) : -1; };
-export const settle2FamilyNameOf = (index) => { const c = settle2BlockAt(index); return c && settle2TownOf(c.ordinal) ? settle2BlockName(c.ordinal, c.bx, c.by) : null; };
+export const settle2FamilyIndexOf = (name) => { const cell = settle2BlockOf(name); return cell && settle2TownOf(cell.ordinal) ? settle2BlockIndex(cell.ordinal, cell.bx, cell.by) : -1; };
+export const settle2FamilyNameOf = (index) => { const cell = settle2BlockAt(index); return cell && settle2TownOf(cell.ordinal) ? settle2BlockName(cell.ordinal, cell.bx, cell.by) : null; };
 let _installed = false;
 /** The towns' blocks, shells and doors on their doors, once (before the first build reads a town). */
 export function installSettle2() {

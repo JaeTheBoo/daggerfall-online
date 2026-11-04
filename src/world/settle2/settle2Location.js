@@ -23,10 +23,10 @@ export { settle2LocationType };
  * @param {{ regionIndex?: number, regionName?: string, politic?: number, climate?: any }} [where]
  */
 export function synthesizeSettle2Location(at, base, where = {}) {
-  const { town, px, py } = at, mapId = town.mapId >>> 0, ll = mapPixelToLongitudeLatitude(px, py);
+  const { town, px, py } = at, mapId = town.mapId >>> 0, longLat = mapPixelToLongitudeLatitude(px, py);
   const blockNames = Array.from({ length: 64 }, (_, i) => settle2BlockName(town.ordinal, i % 8, Math.floor(i / 8)));
-  const buildings = settle2TownRecords(at).filter((r) => isNamedBuildingType(r.type))
-    .map((r) => ({ nameSeed: r.nameSeed, serviceTimeLimit: 0, unknown: 0, unknown2: 0, unknown3: 0, unknown4: 0, factionId: r.factionId, sector: r.slot[1] * 8 + r.slot[0], locationId: mapId, buildingType: r.type, quality: r.quality }));
+  const buildings = settle2TownRecords(at).filter((record) => isNamedBuildingType(record.type))
+    .map((record) => ({ nameSeed: record.nameSeed, serviceTimeLimit: 0, unknown: 0, unknown2: 0, unknown3: 0, unknown4: 0, factionId: record.factionId, sector: record.slot[1] * 8 + record.slot[0], locationId: mapId, buildingType: record.type, quality: record.quality }));
   const regionIndex = where.regionIndex ?? regionOfTheatre(theatreAt(px, py));
   const plane = settle2Base(town), own = settle2TownGround(at);
   return {
@@ -34,7 +34,7 @@ export function synthesizeSettle2Location(at, base, where = {}) {
     name: town.name, regionIndex, regionName: where.regionName ?? REGION_NAMES[regionIndex] ?? '', politic: where.politic ?? 128 + regionIndex,
     climate: where.climate ?? base.climate, locationIndex: settle2LocationIndex(town.ordinal),
     hasDungeon: false, dungeon: { recordElement: null, header: null, blocks: null },
-    mapTableData: { ...base.mapTableData, mapId, locationType: settle2LocationType(town), dungeonType: 0, longitude: ll.x, latitude: ll.y, key: locationKeyOf(buildings) },
+    mapTableData: { ...base.mapTableData, mapId, locationType: settle2LocationType(town), dungeonType: 0, longitude: longLat.x, latitude: longLat.y, key: locationKeyOf(buildings) },
     exterior: {
       ...base.exterior,
       buildings,
