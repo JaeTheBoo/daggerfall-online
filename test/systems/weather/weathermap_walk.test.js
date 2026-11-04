@@ -45,7 +45,9 @@ const MINUTES = [1000003, 2000000, 2000731, 2904512.5, 4400000];
 
 /** Bytes a call of `fn` allocates in frames of the weather map's own source, by V8's sampling heap profiler over `n`
  *  calls: every sampled allocation, collected or not. The least of `rounds` rounds, each after a warm and a pause for
- *  the optimiser's background work, so a round read before the optimised code landed is not the one judged. */
+ *  the optimiser's background work, so a round read before the optimised code landed is not the one judged. Where
+ *  V8 runs no Maglev (Node 22's default), only TurboFan's code reads under the bounds: a walk read unoptimised wants
+ *  a longer warm, never a higher bound. */
 async function sampledBytes(fn, n, rounds = 3) {
   let least = Infinity;
   for (let round = 0; round < rounds; round++) {

@@ -408,7 +408,7 @@ export function tracedChains(trace) {
  *  the held map's open takes what the idle job made. @type {WeakMap<object, { key: string, mask: any, value: any }>} */
 const _traced = new WeakMap();
 /**
- * tracedChains as steps (AUDIT RELEASE R4-7): the zone's mask where the land moved since it was made (cyrodiilZone.js
+ * tracedChains as steps: the zone's mask where the land moved since it was made (cyrodiilZone.js
  * cyrodiilMaskSteps), the law's walk a picture square a step (tamrielLines.js steps), the zone's line (cyrodiilZone.js
  * zoneLineSteps), the linking (linkSteps), a chain's thinning and a province's label a step each - the same chains,
  * kept for the trace (`_traced`), whether walked whole or a budget at a time.

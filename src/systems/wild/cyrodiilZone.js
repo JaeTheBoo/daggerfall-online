@@ -131,6 +131,10 @@ let _key = /** @type {string|null} */ (null);
 /** The build under way and the land it is for (`key`): the idle job's steps and an ask share it, so an ask before it
  *  is whole finishes it rather than starting another. */
 let _building = /** @type {{ key: string, steps: Generator<undefined, any, unknown> }|null} */ (null);
+/** Test seam: how many builds of the mask have begun. An ask that finishes the idle job's build begins none of its
+ *  own, so a reader on the way costs only what the build has left. */
+let _begun = 0;
+export const maskBuildsBegun = () => _begun;
 /** The land a mask is made for: the trace's version and the fit. */
 const maskKey = () => {
   const f = tamrielFit();
@@ -208,6 +212,7 @@ function madeMask(/** @type {any} */ mask) {
  * @returns {Generator<undefined, any, unknown>}
  */
 function* maskSteps() {
+  _begun++;
   const box = yield* boxSteps();
   if (!box) return null;
   yield;
