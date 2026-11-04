@@ -1,33 +1,10 @@
 // @ts-check
-// GROUND-GATE (FIELD BUGS 2026-10-17f; bible/01-Overview/bugs/Field-Bugs-2026-10-17f.md): THE GROUND'S PRINT. The relay
-// refuses a ground room's hello from a build on an older ground (net/wire.js GROUND_LAW), so the law has to move every
-// time the ground does - and a number beside a comment asking politely is forgotten (SLAM8's lesson, RELAY_VERSION's).
-// The print is the shaped ground as online stands it (world/terrain/terrainGen.js generatePixelTerrain, landforms on)
-// over the landforms' synthetic world (test/landformWorld.mjs - no game data): a pixel by the network's road and river
-// and one on the mountain's flank, in each of CLIMATE.PAK's lands, read every GROUND_PRINT_STEP samples in decimetres.
-// test/net/fb1017f_groundgate.test.js holds the ground to the print recorded under the law this tree names: a move past
-// GROUND_PRINT_TOLERANCE_M anywhere is a new ground, and the law moves with it. Inside it is a float's noise.
-//
-// BAY-LEFT-GROUND (bible/03-World/Landforms.md "BAY-LEFT-GROUND"): AND PAST THE BAY - the print read the Bay's synthetic
-// pixels alone, so a ground that moved past the Bay (its towns' sites, D1) moved under GROUND_LAW unseen. It reads two
-// pixels of the continent composed round the synthetic world too (world/tamriel/tamrielGround.js groundWoods on the
-// authored shape - no trace, no game data): a town past the Bay by its site, and its neighbour the site pulls.
-//
-// FB1028 TOWN-GROUND (bible/03-World/Town-Shapes.md "TS2 at FB1028"): AND A TOWN'S GROUND - every pixel read stood with
-// no location, so the print held the same cells under GROUND_LAW 2 and 3 while a town's blend moved its ground by up to
-// 292 m. It reads a town too: a 4 x 4 grid of blocks, its outline drawn by the game's own law (world/terrain/terrainTiles.js
-// locationShapeField), on a hillside the synthetic world's own ground is too gentle to hold (20 bytes a pixel, about 375 m
-// across it), flattened and eased as the stream lays it. TS2's 12-sample ease moves its print by 7.9 m.
-//
-// FB1029 GROUND (bible/01-Overview/bugs/Field-Bugs-2026-10-29c.md): AND THE TWO NEW LAWS. ACROSS-EDGE: a town on a
-// cliff over its sea, and the sea north of it its meet raises (the town asked of both, as the stream asks it). ROAD-DRY:
-// Basic Roads' road across a pixel of open sea, its paving lifted. The town's cell asks its own meet too.
-//
-// AND A SETTLEMENT'S GROUND. A pixel past the Bay a settlement
-// stands on, its pads carved in (world/settlement/settlementStand.js): Sahr Waters, at its published pixel under the fit.
-// and a village's outskirts, laid round it on gentler ground and carved (world/settlement/townGrowth.js).
-// and both their plans' prints (`Plans`): a dressing change moves a door's key, and a door's room is the ground's.
-//
+// THE GROUND'S PRINT. The relay refuses a ground room's hello from a build on another ground (net/wire.js GROUND_LAW),
+// so the law must move whenever the ground does. The print is the shaped ground as online stands it (terrainGen.js
+// generatePixelTerrain, landforms on) over the landforms' synthetic world: pixels by a road, a river and a mountain in
+// each land, two past the Bay, a town on a hillside, one on a cliff over its sea, a road over open sea, a settlement's
+// pads and a grown village's outskirts, and both plans' prints. fb1017f_groundgate.test.js holds the ground to it: a
+// move past GROUND_PRINT_TOLERANCE_M anywhere is a new ground, and the law moves with it.
 //   node tools/groundPrint.mjs --write    records the print under GROUND_LAW (test/fixtures/groundPrint.json)
 import { writeFileSync } from 'node:fs';
 import { isMain } from './lib/isMain.mjs';

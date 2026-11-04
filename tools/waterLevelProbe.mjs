@@ -1,14 +1,10 @@
 // THE WATER'S LEVEL, PHOTOGRAPHED IN THE REAL GAME: a look change wants a shot from the real game, not a probe number.
-// Boots the streaming world headless on SwiftShader with the player's ARENA2 (tools/waterLookProbe.mjs's way), Basic
-// Roads' rivers on, and photographs the water each body law draws: Daggerfall's moat and the Bay river beside it, Sentinel's palace
-// pool and harbour, a river and a lake of Cyrodiil, and a lake of World 2.0's hammerfell-test. Each scene finds its own
-// water in the built pixels, so the same run shoots the same places before and after a change.
-//
+// Basic Roads' rivers on, it photographs the water each body law draws (Daggerfall's moat and its river, Sentinel's pool
+// and harbour, a river and a lake of Cyrodiil, a lake of hammerfell-test), each scene finding its water in the built
+// pixels, so a run shoots the same places before and after a change. Fails on a page error or a shader that won't build.
 //  ARENA2_PATH=... node tools/waterLevelProbe.mjs /tmp/waterlevel/before [scene ...]
-//
-// Scenes: daggerfall, sentinel, harbour, cyrodiil, cyrodiillake, wg2 (all by default); each body's shore also close and
-// low. Renders of game data are game data (Port-Doctrine):
-// write them outside the tree. Fails on a page error or a shader that would not build.
+// Scenes: daggerfall, sentinel, harbour, cyrodiil, cyrodiillake, wg2 (all by default); each shore also close and low.
+// Renders of game data are game data: write them outside the tree.
 import { createServer } from 'vite';
 import { chromium } from 'playwright';
 import { mkdirSync } from 'node:fs';

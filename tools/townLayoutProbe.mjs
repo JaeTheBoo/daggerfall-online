@@ -1,13 +1,8 @@
-// THE TOWN LAYOUT EDITOR in the real game.
-// Boots the streaming world headless on SwiftShader with a prototype region behind `?wg2=` and the editor behind
-// `?layout=<town>`, waits for it to open over the town, and lays out by hand as a designer does - the palette's tavern
-// picked, the pointer moved over the world until its ghost is green, a click - then waits for the town to stand again
-// and judges what stood: the region's bake holds one more building, the panel counts it, and the rebuilt pixel has a
-// door for it. Photographs the town before and after, and with the outlines hidden. Every wait is on the frame counter
-// or the stream's idle flag, never a sleep.
-//
-//  ARENA2_PATH=/home/claude/dfdata/arena2 OUT=/tmp/townlayout node tools/townLayoutProbe.mjs
-//
+// THE TOWN LAYOUT EDITOR in the real game: a prototype region behind `?wg2=`, the editor behind `?layout=<town>`. Lays
+// a tavern by hand as a designer does (picked, its ghost moved until green, a click), waits for the town to stand again,
+// and judges it: the bake holds one more building, the panel counts it, the rebuilt pixel has its door. Photographs the
+// town before and after. Every wait is on the frame counter or the stream's idle flag, never a sleep.
+//  ARENA2_PATH=... OUT=/tmp/townlayout node tools/townLayoutProbe.mjs
 // Env: OUT the PNGs' directory (renders of game data stay outside the tree); TOWN a prototype's id (default Tava Wells);
 // PORT the dev server's; W/H the viewport; CHROMIUM a browser other than Playwright's.
 import { createServer } from 'vite';

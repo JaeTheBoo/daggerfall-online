@@ -307,26 +307,8 @@ test('TAMRIEL2-WORKER: every module the terrain worker reaches, at any depth, li
   const outside = [...seen].filter((f) => !/^src\/(world|formats)\//.test(f));
   assert.deepEqual(outside, [], `the worker reaches ${outside.join(', ')}`);
   assert.ok(seen.has('src/world/tamriel/tamrielGround.js') && seen.has('src/world/tamriel/tamrielGeography.js') && seen.has('src/world/segment.js'), 'the ground, through the pure homes');
-  // PIN MOVED (RUMARE-WATER): 62 - the Imperial City's water law where its canal stands (world/rumareWaters.js), the plan
-  // it reads (world/imperialCity.js, its mix and block a leaf of their own, world/blockHash.js) and a capital at the sea's
-  // ground (world/terrain/capitalSea.js), all pure
-  // PIN MOVED (the folds into #1184, 2026-10-28): 70 - TESA-LANDS' lands (world/tamriel/tamrielLands.js, world/lands/landProps.js,
-  // world/lands/landPropMesh.js), RED-MOUNTAIN's cone (world/tamriel/redMountain.js) and SOLITUDE-RELIEF's rock
-  // (world/solitudeRelief.js, world/terrain/capitalRelief.js), each fold under the ceiling alone and the three at it - all pure.
-  // PIN MOVED (GATE-ROADS): 72 - a gate's road (world/road/gateRoads.js) and Daggerfall's paving records' one home it reads
-  // (world/road/roadEdge.js), both pure
-  // PIN MOVED (AUDIT FB1028 A1): 73 - TS2's blend as it stood, kept for the town move (world/terrain/townBlendBefore.js), pure
-  // PIN MOVED (FB1029 GROUND): 75 - ACROSS-EDGE's meet (world/terrain/townMeet.js) and ROAD-DRY's lift (world/road/roadDry.js), both pure
-  // PIN MOVED (FOUNDATION F4): 77 - the land's rows (world/land/landLayer.js and its landEdits.json), asked by the ground, pure
-  // Skyrim's plant catalog (world/tamriel/skyrimFlora.js) sits on the Lands table; bump when that import lands.
-  // the settlements' layout, ground and outskirts on a pixel (world/settlement/) and the one angle wrap they read
-  // (world/mat4.js), all pure, sit on it too; and the street tree's layout (world/settlement/settlementTree.js)
-  // (world/gen2/gen2Ground.js and what it decodes and samples with: bakeCodec.js, regionSampler.js, riverLaw.js, field.js,
-  // exact.js, formats/fnv1a.js), all pure
-  // (world/gen2/padLaw.js), pure
-  // (world/water/waterLevel.js) and the streamed bodies' own laws (world/water/streamLevels.js), both pure
-  // (world/road/townWays.js, a town's ways worn into its ground), pure
-  // (world/road/roadLine.js, the road drawn by its own line, and its law world/road/roadLineLaw.js), pure
-  // (world/road/waysIn.js, a road on into its town, and world/settlement/settlementRibbon.js, a town along its roads), pure
+  // the worker's whole reach, every module pure: the ground and its laws (the Imperial City's water, the lands, the cone,
+  // the relief, the town's blend and meet, the road's lift), the roads (a gate's, a town's ways, the line, the ways in),
+  // the settlements' layout, ground and outskirts, World 2.0's ground and pads, and the water's levels
   assert.ok(seen.size > 20 && seen.size < 107, `${seen.size} modules`);
 });
