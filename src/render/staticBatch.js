@@ -148,12 +148,13 @@ export function shadowCells(positions, indices, size) {
 export const SHADOW_CELL_SIZE = 16;
 
 export class StaticBatchBuilder {
-  /** @param {{ shadowCell?: number, pieces?: boolean, windows?: ((archive: number, record: number) => boolean) | null }} [opts] shadowCell: LA-AUDIT A1's cell side; 0 (the default)
-   *  builds no cells. pieces: RW1 - every merged sub-mesh also carries one sphere per model that went into it
+  /** @param {{ shadowCell?: number, shadowColumns?: number, pieces?: boolean, windows?: ((archive: number, record: number) => boolean) | null }} [opts] shadowCell: LA-AUDIT A1's cell side; 0 (the default)
+   *  builds no cells. shadowColumns: a town pixel's shadow cells instead, columns of this side (shadowColumnSteps); 0
+   *  builds none. pieces: RW1 - every merged sub-mesh also carries one sphere per model that went into it
    *  (`pieces`, [cx, cy, cz, r] each), so a window's glass measured on the screen is that model's, not the whole batch's
    *  (render/realWindows.js: the view out is cropped to the glass a frame met). Off by default: a city pixel's batch
    *  never measures them. */
-  constructor({ shadowCell = 0, pieces = false, windows = null } = {}) {
+  constructor({ shadowCell = 0, shadowColumns = 0, pieces = false, windows = null } = {}) {
     this.pieces = !!pieces;
     this.windows = windows; // WL1: (archive, record) => may this picture hold glass - its group's apertures are measured in the merge
     this.chunks = []; // [{positions, normals, uvs, base}] one per model, already transformed
@@ -162,6 +163,7 @@ export class StaticBatchBuilder {
     this.triangles = 0;
     this.models = 0;
     this.shadowCell = shadowCell;
+    this.shadowColumns = shadowColumns;
   }
 
   /**
@@ -320,6 +322,12 @@ export class StaticBatchBuilder {
       const c = shadowCells(positions, indices, this.shadowCell);
       merged.shadowIndices = c.indices;
       merged.shadowCells = c.cells;
+    } else if (this.shadowColumns > 0) {
+      const columns = yield* shadowColumnSteps(positions, indices, this.shadowColumns);
+      if (columns) {
+        merged.shadowIndices = columns.indices;
+        merged.shadowCells = columns.cells;
+      }
     }
     this._spend();
     return merged;
@@ -343,3 +351,81 @@ export const keyResolver = (texRemap) => (archive, record) => {
   const key = `${archive}_${record}`;
   return texRemap && texRemap.has(key) ? texRemap.get(key) : key;
 };
+
+/** A town pixel's shadow cells, a side in world units: a street or two, so a near cascade or a lamp's face takes few. */
+export const TOWN_SHADOW_CELL = 32;
+/** How many triangles each range of shadowColumnSteps walks before it yields. */
+export const SHADOW_COLUMN_RANGE = 8192;
+/** The most columns a batch is cut into. A batch spread wider keeps no cells, and its replays take its sub-meshes. */
+export const SHADOW_COLUMN_GRID_MAX = 1 << 16;
+
+/**
+ * A town pixel's shadow cells. Its merge is one sub-mesh a texture, each across the pixel, so a near map that took a
+ * sub-mesh drew the city. The same triangles go in a second index buffer, a range a grid column of their centroids
+ * (z, then x), each in the merge's order. A column holds the whole height: a town is wide and low, and a floor would
+ * part its walls from its roofs. Each pass yields every `range` triangles. A centroid that is not finite goes in a
+ * last cell; null for no finite centroid, or a grid past SHADOW_COLUMN_GRID_MAX.
+ * @returns {Generator<void, ?{ indices: Uint32Array, cells: Array<{ startIndex: number, primitiveCount: number }> }, unknown>}
+ */
+export function* shadowColumnSteps(positions, indices, size, range = SHADOW_COLUMN_RANGE) {
+  const tris = indices.length / 3;
+  const column = new Float64Array(tris),
+    row = new Float64Array(tris);
+  let minX = Infinity,
+    minZ = Infinity,
+    maxX = -Infinity,
+    maxZ = -Infinity;
+  for (let first = 0; first < tris; first += range) {
+    for (let tri = first, end = Math.min(tris, first + range); tri < end; tri++) {
+      const at0 = indices[tri * 3] * 3,
+        at1 = indices[tri * 3 + 1] * 3,
+        at2 = indices[tri * 3 + 2] * 3;
+      const x = Math.floor((positions[at0] + positions[at1] + positions[at2]) / (3 * size));
+      const z = Math.floor((positions[at0 + 2] + positions[at1 + 2] + positions[at2 + 2]) / (3 * size));
+      column[tri] = x;
+      row[tri] = z;
+      if (!Number.isFinite(x) || !Number.isFinite(z)) continue;
+      if (x < minX) minX = x;
+      if (x > maxX) maxX = x;
+      if (z < minZ) minZ = z;
+      if (z > maxZ) maxZ = z;
+    }
+    yield;
+  }
+  const wide = maxX - minX + 1,
+    deep = maxZ - minZ + 1;
+  if (!(wide * deep <= SHADOW_COLUMN_GRID_MAX)) return null;
+  const last = wide * deep; // the cell of the centroids that are not finite
+  const count = new Int32Array(last + 1);
+  for (let first = 0; first < tris; first += range) {
+    for (let tri = first, end = Math.min(tris, first + range); tri < end; tri++) {
+      const x = column[tri],
+        z = row[tri];
+      const k = Number.isFinite(x) && Number.isFinite(z) ? (z - minZ) * wide + (x - minX) : last;
+      column[tri] = k;
+      count[k]++;
+    }
+    yield;
+  }
+  const next = new Int32Array(last + 1),
+    cells = [];
+  let start = 0;
+  for (let k = 0; k <= last; k++) {
+    next[k] = start;
+    if (!count[k]) continue;
+    cells.push({ startIndex: start * 3, primitiveCount: count[k] });
+    start += count[k];
+  }
+  const out = new Uint32Array(tris * 3);
+  yield; // the buffer's allocation is a unit of its own
+  for (let first = 0; first < tris; first += range) {
+    for (let tri = first, end = Math.min(tris, first + range); tri < end; tri++) {
+      const to = next[column[tri]]++ * 3;
+      out[to] = indices[tri * 3];
+      out[to + 1] = indices[tri * 3 + 1];
+      out[to + 2] = indices[tri * 3 + 2];
+    }
+    yield;
+  }
+  return { indices: out, cells };
+}

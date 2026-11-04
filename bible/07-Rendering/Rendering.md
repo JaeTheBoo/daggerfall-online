@@ -36,7 +36,8 @@ numbers, and the renderer is our own code. The player sees it as every frame of 
 - **Culling.** Pure plane extraction and box tests (`src/render/frustum.js`); every pixel's terrain, placement and
   billboard batch is tested. `?cull=off` is the escape hatch.
 - **Batching.** A streamed pixel's static RMB models are one mesh with one sub-mesh per texture
-  (`src/render/staticBatch.js`); a dungeon level and an interior room batch the same way.
+  (`src/render/staticBatch.js`); a dungeon level and an interior room batch the same way. A town pixel's batch also
+  keeps its triangles by ground column for the near shadow maps (`Performance-Exterior.md`).
 - **Order.** Opaque meshes first, then the ground (so hidden ground fails the depth test), then the sky passes and the
   far ring at the far plane, shading only the pixels nothing nearer claimed. Water, flats, grass and falling weather
   compose after them.
