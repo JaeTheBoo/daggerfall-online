@@ -14,7 +14,7 @@ import { LOCKED_SAID_MAX } from '../net/realm/realmTradeLaw.js';
 import {
   realmDie, realmRaise, realmWedHalf, REALM_LOST, REALM_ID_SHAPE, REALM_HELD_FIELD, LEDGER_KEY_RE,
   REALM_UNSENT_GRACE_MS, REALM_UNSENT_PACK_OVER, REALM_IDLE_CHECKPOINT_MS,
-  keepUnsent, readUnsent, forgetUnsent, claimUnsent, ownsUnsent, packUnsent, unpackUnsent, idleKeyOf, whenPageHides,
+  keepUnsent, readUnsent, forgetUnsent, claimUnsent, ownsUnsent, packUnsent, unpackUnsent, checkpointKeyOf, whenPageHides,
   realmDeviceCopy,
 } from './realmSaves.js';
 
@@ -670,7 +670,7 @@ export function createHomeSession({
     checkpoint(/** @type {string} */ text, /** @type {any} */ summary = null) {
       if (lost) return Promise.resolve({ ok: false, error: lost });
       if (holding) return Promise.resolve({ ok: false, error: 'held' });
-      const key = idleKeyOf(text, summary);
+      const key = checkpointKeyOf(text, summary);
       if (idleOk && landedKey != null && !pending && !running && !missed && !hidden() && now() - landedAt < REALM_IDLE_CHECKPOINT_MS && key === landedKey) {
         savedAt = now();
         return Promise.resolve({ ok: true, seq: current, idle: true });

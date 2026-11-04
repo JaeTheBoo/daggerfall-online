@@ -55,7 +55,7 @@ import { HUB_CAPITALS } from '../systems/region/regionHubs.js';   // REGION-LINE
 import { simplifyChain } from './overworldModel.js';   // TAMRIEL3: the coast's chain thinned as the overworld's are
 import { stampSquare, coveragePixels, clearCoverage, penRgb } from './inkRaster.js';   // MAP-WHOLE: the continent's dots rasterised by hand
 import { labelPoint } from './provinceMap.js';   // TAMRIEL3: a province's name hangs where the chargen's map hangs it
-import { cyrodiilMask, zoneLineSteps } from '../systems/wild/cyrodiilZone.js';   // ZONE-LINE: Cyrodiil's outline is the zone's law's to draw
+import { cyrodiilMask, cyrodiilMaskSteps, zoneLineSteps } from '../systems/wild/cyrodiilZone.js';   // ZONE-LINE: Cyrodiil's outline is the zone's law's to draw
 import { watersInk, watersInkVersion } from '../world/tamriel/watersInk.js';   // MAP-WATERS: stream G's rivers and lakes past the Bay (the worker's copy), inked
 import { bridgesOf, inkBridgeLaw } from '../world/road/roadBridges.js';   // ROAD-LOOK: the bridges where the roads cross those rivers, marked
 import { lawLines, linkSteps, segKey, drain } from '../world/tamriel/tamrielLines.js';   // SMOOTH-LAND: the land's own lines
@@ -415,6 +415,7 @@ const _traced = new WeakMap();
  * @returns {Generator<undefined, { coast: Pt[][], borders: Pt[][], labels: Array<{ key: string, px: number, py: number }> }, unknown>}
  */
 export function* tracedSteps(trace) {
+  yield* cyrodiilMaskSteps();   // the zone's mask in steps where the land moved since it was made, so no step makes it whole
   const f = tamrielFit(), key = `${f.ox}:${f.oy}:${f.ppu}:${tamrielLandVersion()}`, zoneMask = cyrodiilMask();
   const kept = _traced.get(trace);
   if (kept && kept.key === key && kept.mask === zoneMask) return kept.value;
@@ -448,10 +449,12 @@ export function* tracedSteps(trace) {
 
 /** AUDIT RELEASE R4-7: how many steps of tracedSteps the idle job takes in one slice of the page's idle time - each step
  *  a picture square's map squares, LINK_STEP pieces, a chain's thinning or a province's label (some milliseconds at
- *  most), so a slice stays well under a frame's worth of 100 ms. */
+ *  most), so a slice stays well under a frame's worth of 100 ms. A slice stops sooner where the idle period is spent
+ *  (its deadline's `timeRemaining`): the next one takes the rest. */
 export const TRACED_SLICE_STEPS = 24;
-/** The idle job's scheduler: `requestIdleCallback` on a page, none in node (a test sets its own; null stops it). */
-let _schedule = /** @type {((run: () => void) => void)|null} */ (typeof globalThis.requestIdleCallback === 'function' ? (run) => globalThis.requestIdleCallback(() => run()) : null);
+/** The idle job's scheduler: `requestIdleCallback` on a page, its deadline handed on; none in node (a test sets its own;
+ *  null stops it). */
+let _schedule = /** @type {((run: (deadline?: { timeRemaining?: () => number }) => void) => void)|null} */ (typeof globalThis.requestIdleCallback === 'function' ? (run) => globalThis.requestIdleCallback((deadline) => run(deadline)) : null);
 export function setTracedScheduler(fn) { _schedule = fn; }
 /**
  * AUDIT RELEASE R4-7: THE HELD MAP'S LINES MADE IN IDLE TIME. When a trace lands on the page (tamrielLand.js
@@ -465,13 +468,14 @@ export function startTracedJob(trace) {
   if (!_schedule || !trace) return job;
   /** @type {Generator<undefined, any, unknown>|null} */
   let gen = null;
-  const slice = () => {
+  const slice = (/** @type {{ timeRemaining?: () => number }|undefined} */ deadline) => {
     if (tamrielTrace() !== trace) return;   // another trace landed: its own job makes its chains
     gen ??= tracedSteps(trace);
     job.slices++;
     for (let n = 0; n < TRACED_SLICE_STEPS; n++) {
       job.steps++;
       if (gen.next().done) { job.done = true; return; }
+      if (typeof deadline?.timeRemaining === 'function' && deadline.timeRemaining() <= 0) break;
     }
     _schedule?.(slice);
   };
