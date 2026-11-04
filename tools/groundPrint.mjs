@@ -114,6 +114,19 @@ export function printTownRect(blocks = 4) {
     hi = 64 + blocks * 8 + 1;
   return { xMin: lo, xMax: hi, yMin: lo, yMax: hi, shape: locationShapeField(loc, () => rmb) };
 }
+/** The samples one past a town's rect all round, decimetres (`x * 129 + y`, the kernel's order): the town ground an
+ *  outskirts pad takes under its paving stands there, between the print's every-8th samples.
+ *  @param {ArrayLike<number>} samples @param {{ xMin: number, xMax: number, yMin: number, yMax: number }} rect */
+const rimPrinted = (samples, rect) => {
+  const out = [],
+    metres = MAX_TERRAIN_HEIGHT * STREAMING_TERRAIN_SCALE;
+  const [x0, x1, y0, y1] = [rect.xMin - 1, rect.xMax + 1, rect.yMin - 1, rect.yMax + 1];
+  for (let x = x0; x <= x1; x++)
+    for (let y = y0; y <= y1; y++)
+      if (x === x0 || x === x1 || y === y0 || y === y1)
+        out.push(Math.round(samples[x * HEIGHTMAP_DIMENSION + y] * metres * 10));
+  return out;
+};
 /** FB1029 ROAD-DRY: the sea everywhere - every byte 0, so every sample stands at the ocean's clamp. */
 const SEA_WOODS = Object.freeze({
   getHeightMapValuesRange1Dim: (x, y, d) => new Uint8Array(d * d),
@@ -229,6 +242,7 @@ export function groundPrint() {
     growth: PRINT_GROWTH_CITY,
   });
   cells[`GrownCity@${gx},${gy}`] = printed(city.samples);
+  cells.GrownRim = [...rimPrinted(grown.samples, grownRect), ...rimPrinted(city.samples, grownRect)];
   // its outskirts follow their road, so a change to how they do moves the law
   if (!grownSettlement?.input.roads.length || !grownSettlement.layout.cells.some((c) => c.road?.length))
     throw new Error('the grown village has no road through it');

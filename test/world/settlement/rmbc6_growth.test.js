@@ -18,8 +18,8 @@ import { keepArenaRoadsHost } from '../../../src/world/arenaRoads.js';
 import { createTamrielRoadsHost } from '../../../src/scenes/tamrielRoadsHost.js';
 import { dressSettlement } from '../../../src/world/settlement/settlementGen.js';
 import { validateSettlement, keyBandOf } from '../../../src/world/settlement/settlementContract.js';
-import { pointInRing, edgeDistance } from '../../../src/world/settlement/settlementGeometry.js';
-import { PAD_REACH, GROUND_EASE, SEA_SHORE } from '../../../src/world/settlement/settlementGround.js';
+import { pointInRing, edgeDistance, padAt } from '../../../src/world/settlement/settlementGeometry.js';
+import { PAD_REACH, GROUND_EASE, SEA_SHORE, PAD_CLEAR, padHoldsAt } from '../../../src/world/settlement/settlementGround.js';
 import { SAMPLE_M, SEA_M, settlementMovedAt } from '../../../src/world/settlement/settlementStand.js';
 import { settlementGroundAt } from '../../../src/world/settlement/settlementGround.js';
 import { SETTLEMENT_ARCHETYPES } from '../../../src/world/settlement/settlementStyles.js';
@@ -121,15 +121,15 @@ test('RMBC6 barred ground: no cell on the town\'s own ground, a camp or water, n
   for (const pad of w.layout.pads.filter((p) => !p.legacy)) for (const [e] of pad.poly) assert.ok(e >= GROWTH_MARGIN, `${pad.id} past the west margin`);
 });
 
-test('RMBC6 the carve: the core and the town\'s own ground never move, nor the pixel\'s edge; what moved is handed back as a record\'s frame reads it (mutants: the keep, the moved field\'s units, a legacy pad carved)', () => {
+test('RMBC6 the carve: the core never moves, nor the town\'s own ground off its outskirts\' pads, nor the pixel\'s edge; what moved is handed back as a record\'s frame reads it (mutants: the keep, the moved field\'s units, a legacy pad carved)', () => {
   const rect = rectOf(3), job = village(5004, 'Skyrim', 64);
-  // the town's own ground laid in the ease beside an outskirts pad, touching none: the carve would move it, and must not
+  // the town's own ground laid in the ease beside an outskirts pad, held by none: the carve would move it, and must not
   const first = standTownGrowth(200, 200, ground(0.05, rect), job, rect, {}), mask = new Uint8Array(T * T);
   const near = first.layout.pads.filter((p) => !p.legacy);
   for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) {
     const c = [(x + 0.5) * SAMPLE_M, (y + 0.5) * SAMPLE_M], d = Math.min(...near.map((p) => (pointInRing(c, p.poly) ? 0 : edgeDistance(c, p.poly))));
     const corners = [[x, y], [x + 1, y], [x, y + 1], [x + 1, y + 1]].map(([a, b]) => [a * SAMPLE_M, b * SAMPLE_M]);
-    if (d > PAD_REACH + 4 && d < PAD_REACH + GROUND_EASE - 4 && !corners.some((q) => near.some((p) => pointInRing(q, p.poly)))) mask[y * T + x] = 1;
+    if (d > PAD_REACH + 4 && d < PAD_REACH + GROUND_EASE - 4 && !corners.some((q) => padHoldsAt(near, q[0], q[1]))) mask[y * T + x] = 1;
   }
   assert.ok(mask.some(Boolean), 'ground in the ease to keep');
   const before = ground(0.05, rect), after = Float32Array.from(before);
@@ -164,6 +164,45 @@ test('RMBC6 the carve: the core and the town\'s own ground never move, nor the p
   assert.deepEqual(clear, span(rect, g.rect), 'the trees clear town and outskirts as one, every side');
   assert.ok(g.rect.yMin < rect.yMin && g.rect.yMax > rect.yMax && g.rect.xMin < rect.xMin && g.rect.xMax > rect.xMax, 'the outskirts past the town on every side');
   assert.equal(growthClearing(rect, null), rect);
+});
+
+test('RMBC6 the town\'s edge ground an outskirts pad holds is the pad\'s: off the core, no yard lies under the town\'s ground, and the rest of it stands (mutant: the hold unread)', () => {
+  const rect = rectOf(3), job = village(5004, 'Skyrim', 64), mask = new Uint8Array(T * T);
+  // the town's ground its rect's tiles and one more all round, flattened to its middle as a town's blend leaves it
+  for (let y = rect.yMin - 1; y <= rect.yMax; y++) for (let x = rect.xMin - 1; x <= rect.xMax; x++) mask[y * T + x] = 1;
+  const before = ground(0.05, rect), mid = before[64 * D + 64];
+  for (let x = rect.xMin - 1; x <= rect.xMax + 1; x++) for (let y = rect.yMin - 1; y <= rect.yMax + 1; y++) before[x * D + y] = mid;
+  const after = Float32Array.from(before), g = standTownGrowth(200, 200, after, job, rect, { mask });
+  assert.ok(g);
+  const half = g.layout.core.half, [ce, cn] = g.layout.core.centre, pads = g.layout.pads;
+  const inCore = (/** @type {number} */ e, /** @type {number} */ n) => Math.abs(e - ce) <= half[0] && Math.abs(n - cn) <= half[1];
+  let taken = 0, stood = 0;
+  for (let x = 0; x < D; x++) for (let y = 0; y < D; y++) {
+    const i = x * D + y, e = x * SAMPLE_M, n = y * SAMPLE_M;
+    const onMask = [[0, 0], [-1, 0], [0, -1], [-1, -1]].some(([dx, dy]) => x + dx >= 0 && y + dy >= 0 && x + dx < T && y + dy < T && mask[(y + dy) * T + x + dx]);
+    if (!onMask || inCore(e, n)) continue;
+    if (padHoldsAt(pads, e, n)) {
+      taken++;
+      assert.ok(pads.some((p) => !p.legacy && p.base === 'cut' && (pointInRing([e, n], p.poly) || edgeDistance([e, n], p.poly) <= PAD_REACH)), `an outskirts pad by ${x}, ${y}`);
+      assert.ok(Math.abs(after[i] * M - settlementGroundAt(pads, g.layout.datum, e, n, before[i] * M, SEA_M)) < 1e-3, `held at ${x}, ${y}`);
+    }
+    else { stood++; assert.equal(after[i], before[i], `kept at ${x}, ${y}`); }
+  }
+  assert.ok(taken > 10 && stood > 10, `the town's edge both taken and kept (${taken}, ${stood})`);
+  // every point of a yard's paving off the core's own cells lies over every corner of its terrain cell
+  let read = 0, buried = 0;
+  for (const pad of pads.filter((p) => !p.legacy && p.base === 'cut')) {
+    const level = g.layout.datum + pad.y, es = pad.poly.map((q) => q[0]), ns = pad.poly.map((q) => q[1]);
+    for (let e = Math.min(...es) + 0.5; e < Math.max(...es); e += 1) for (let n = Math.min(...ns) + 0.5; n < Math.max(...ns); n += 1) {
+      if (padAt(pads, [e, n])?.id !== pad.id) continue;
+      const x0 = Math.floor(e / SAMPLE_M), y0 = Math.floor(n / SAMPLE_M), corners = [[x0, y0], [x0 + 1, y0], [x0, y0 + 1], [x0 + 1, y0 + 1]];
+      if (corners.some(([x, y]) => inCore(x * SAMPLE_M, y * SAMPLE_M))) continue;
+      read++;
+      if (Math.max(...corners.map(([x, y]) => after[x * D + y] * M)) > level - PAD_CLEAR + 1e-3) buried++;
+    }
+  }
+  assert.ok(read > 1000, 'yards read');
+  assert.equal(buried, 0, 'no yard under its ground');
 });
 
 test('RMBC6 one layout, every client: the same job, rect and ground lay the same plan twice, and the host dresses it in a run of its own (mutants: the slot\'s run, the growth\'s input, the free list)', () => {

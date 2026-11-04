@@ -8,7 +8,7 @@
 import { hash32 } from '../blockHash.js';
 import { dsin, dcos } from './exactMath.js';
 import { layoutSettlement, rectEdge } from './settlementLayout.js';
-import { carveSettlementGround } from './settlementGround.js';
+import { carveSettlementGround, padHoldsAt } from './settlementGround.js';
 import { sampleEnv, SAMPLE_M, SEA_M } from './settlementStand.js';
 import { isOutdoorWaterTile } from '../terrain/terrainSurface.js';
 import { isSettlementPlaceId } from './settlementPlaces.js';
@@ -117,14 +117,16 @@ export function standTownGrowth(px, py, samples, job, rect, bars) {
   const built = layout.pads.filter((pad) => !pad.legacy);
   if (built.length < 2) return null;
   const mask = bars.mask ?? rect.mask ?? null, core = /** @type {NonNullable<typeof layout.core>} */ (layout.core);
-  // a sample is a corner of four tiles: kept when any of them is the town's, so a kept tile's whole surface stands
+  // a sample is a corner of four tiles: kept when any of them is the town's, so a kept tile's surface stands - but
+  // past the core, a sample an outskirts pad holds under its paving is the pad's, so no town tile rises through a yard
   const keep = (/** @type {number} */ e, /** @type {number} */ n) => {
     if (Math.abs(e - core.centre[0]) <= core.half[0] && Math.abs(n - core.centre[1]) <= core.half[1]) return true;
     const atX = Math.round(e / SAMPLE_M), atY = Math.round(n / SAMPLE_M);
-    return !!mask && [[0, 0], [-1, 0], [0, -1], [-1, -1]].some(([dx, dy]) => {
+    const town = !!mask && [[0, 0], [-1, 0], [0, -1], [-1, -1]].some(([dx, dy]) => {
       const x = atX + dx, y = atY + dy;
       return x >= 0 && y >= 0 && x < TILES && y < TILES && !!mask[y * TILES + x];
     });
+    return town && !padHoldsAt(layout.pads, e, n);
   };
   const metres = Float64Array.from(samples, (sample) => sample * UNIT_METRES);
   carveSettlementGround(metres, HEIGHTMAP_DIMENSION, SAMPLE_M, { pads: layout.pads, origin: input.origin }, layout.datum, keep, SEA_M, bars.wet ?? null);

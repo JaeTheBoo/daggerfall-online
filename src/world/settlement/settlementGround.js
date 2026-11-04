@@ -39,7 +39,7 @@ export function settlementGroundAt(pads, datum, e, n, natural, sea = -Infinity, 
     if (pad.base === 'raised' || pad.legacy) continue;
     const d = pointInRing(p, pad.poly) ? 0 : edgeDistance(p, pad.poly);
     near = Math.min(near, d);
-    if (d <= PAD_REACH && squareMeets(pad.poly, e, n, PAD_HOLD)) low = Math.min(low, datum + pad.y - PAD_CLEAR);
+    if (holds(pad, d, e, n)) low = Math.min(low, datum + pad.y - PAD_CLEAR);
   }
   if (low < Infinity) return asked(low);
   if (near >= PAD_REACH + GROUND_EASE) return null;
@@ -52,6 +52,16 @@ export function settlementGroundAt(pads, datum, e, n, natural, sea = -Infinity, 
   }
   const carve = datum + /** @type {import('./settlementContract.js').Pad} */ (best).y - PAD_CLEAR;
   return asked(carve + (natural - carve) * smooth((bd - PAD_REACH) / GROUND_EASE));
+}
+
+/** Whether a cut pad `off` metres away holds the ground at (e, n) under its paving. @param {import('./settlementContract.js').Pad} pad */
+const holds = (pad, /** @type {number} */ off, /** @type {number} */ e, /** @type {number} */ n) => off <= PAD_REACH && squareMeets(pad.poly, e, n, PAD_HOLD);
+
+/** Whether any cut pad holds the ground at (e, n) under its paving: the carve sets it there, never eases it.
+ *  @param {import('./settlementContract.js').Pad[]} pads @param {number} e @param {number} n */
+export function padHoldsAt(pads, e, n) {
+  /** @type {readonly [number, number]} */ const at = [e, n];
+  return pads.some((pad) => pad.base !== 'raised' && !pad.legacy && holds(pad, pointInRing(at, pad.poly) ? 0 : edgeDistance(at, pad.poly), e, n));
 }
 
 /** Whether a ring meets the square of half side `half` round (e, n): a corner of either inside the other, or two edges

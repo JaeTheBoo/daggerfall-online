@@ -153,5 +153,23 @@
     "tests": [
       "test/world/settlement/rmbc7_publish.test.js"
     ]
+  },
+  {
+    "name": "PRINT-rim-unprinted",
+    "file": "src/world/settlement/townGrowth.js",
+    "old": "    return town && !padHoldsAt(layout.pads, e, n);",
+    "new": "    return town;",
+    "tests": [
+      "test/net/fb1017f_groundgate.test.js"
+    ]
+  },
+  {
+    "name": "PRINT-rim-inside",
+    "file": "tools/groundPrint.mjs",
+    "old": "  const [x0, x1, y0, y1] = [rect.xMin - 1, rect.xMax + 1, rect.yMin - 1, rect.yMax + 1];",
+    "new": "  const [x0, x1, y0, y1] = [rect.xMin, rect.xMax, rect.yMin, rect.yMax];",
+    "tests": [
+      "test/net/fb1017f_groundgate.test.js"
+    ]
   }
 ]

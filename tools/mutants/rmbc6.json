@@ -661,5 +661,23 @@
     "tests": [
       "test/world/settlement/rmbc6_growth.test.js"
     ]
+  },
+  {
+    "name": "RMBC6-hold-unread",
+    "file": "src/world/settlement/townGrowth.js",
+    "old": "    return town && !padHoldsAt(layout.pads, e, n);",
+    "new": "    return town;",
+    "tests": [
+      "test/world/settlement/rmbc6_growth.test.js"
+    ]
+  },
+  {
+    "name": "RMBC6-hold-legacy",
+    "file": "src/world/settlement/settlementGround.js",
+    "old": "pad.base !== 'raised' && !pad.legacy && holds(",
+    "new": "pad.base !== 'raised' && holds(",
+    "tests": [
+      "test/world/settlement/rmbc6_growth.test.js"
+    ]
   }
 ]

@@ -231,8 +231,13 @@ and no tall face stands open to the land. The carve eases back to the land over 
 
 A raised pad and a legacy pad ask nothing of the ground. Off every pad the carve never raises ground the
 generator calls water (under the sea's line and `SEA_SHORE`, 0.5 m, over it, the kernel's clamped sea floor among it, or a
-river's channel or a lake), so a quay meets its harbour's or its river's water. A grown town's carve keeps its core and its town's own ground (`keep`): a
-sample is kept when any of the four tiles round it is the town's.
+river's channel or a lake), so a quay meets its harbour's or its river's water.
+
+A grown town's carve keeps its core and its town's own ground (`townGrowth.js` `keep`): a sample is kept when any of
+the four tiles round it is the town's. Past the core, a town sample an outskirts pad holds under its paving
+(`padHoldsAt`) is carved to that pad like any other, so no town tile rises through a yard. A first band's apron meets
+the core's edge, so the town's drop to it falls on the street inside that edge. The ground print reads every sample
+one past the town's rect (`GrownRim`), so a change there moves `GROUND_LAW`.
 
 The terrain worker lays the settlement out and the main thread dresses it. On a pixel no location holds and a published
 settlement does, `settlementStand.js` `standSettlementGround` lays it out on the pixel's land with no road cut into it

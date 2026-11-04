@@ -56,8 +56,8 @@
   {
     "name": "RMBC3-carve-not-min",
     "file": "src/world/settlement/settlementGround.js",
-    "old": "    if (d <= PAD_REACH && squareMeets(pad.poly, e, n, PAD_HOLD)) low = Math.min(low, datum + pad.y - PAD_CLEAR);",
-    "new": "    if (d <= PAD_REACH && squareMeets(pad.poly, e, n, PAD_HOLD)) low = datum + pad.y - PAD_CLEAR;",
+    "old": "    if (holds(pad, d, e, n)) low = Math.min(low, datum + pad.y - PAD_CLEAR);",
+    "new": "    if (holds(pad, d, e, n)) low = datum + pad.y - PAD_CLEAR;",
     "tests": [
       "test/world/settlement/rmbc3_ground.test.js"
     ]
@@ -667,8 +667,8 @@
   {
     "name": "RMBC3-hold-circle",
     "file": "src/world/settlement/settlementGround.js",
-    "old": "    if (d <= PAD_REACH && squareMeets(pad.poly, e, n, PAD_HOLD)) low = Math.min(low, datum + pad.y - PAD_CLEAR);",
-    "new": "    if (d <= PAD_REACH) low = Math.min(low, datum + pad.y - PAD_CLEAR);",
+    "old": "/** @type {number} */ n) => off <= PAD_REACH && squareMeets(pad.poly, e, n, PAD_HOLD);",
+    "new": "/** @type {number} */ n) => off <= PAD_REACH;",
     "tests": [
       "test/world/settlement/rmbc3_ground.test.js"
     ]
