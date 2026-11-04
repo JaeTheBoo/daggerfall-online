@@ -1,5 +1,5 @@
 """The slaughterfish (TEXTURE.266): a teal, dark-spotted eel of a fish three and a half metres long, a crest of spines
-along its back, and a mouth that opens into a dark red cavern ringed with teeth. Its body is one tube skinned along a
+along its back, and a mouth that opens into a dark cavern ringed with teeth. Its body is one tube skinned along a
 spine of five joints, anchored at its middle so the head and the tail each bend from it; the jaw drops on its own
 joint; the teeth, the spines, the fins and the eyes are rigid on the joints they ride. It swims: nothing grounds it.
 
@@ -42,7 +42,7 @@ def palette():
     mats = {
         'scale': materials.speckle('scale', (0.015, 0.05, 0.055), (0.12, 0.3, 0.32), scale=14.0, at=0.35, rough=0.4,
                                    metal=0.0),
-        'mouth': materials.plain('mouth', (0.08, 0.01, 0.01), rough=0.6, spec=0.3),
+        'mouth': materials.plain('mouth', (0.05, 0.03, 0.022), rough=0.9, spec=0.05),
         'tooth': materials.plain('tooth', (0.6, 0.5, 0.48), rough=0.3, spec=0.6),
         'fin': materials.plain('fin', (0.2, 0.28, 0.3), rough=0.5, spec=0.4),
         'eye': materials.plain('eye', (0.02, 0.02, 0.02), rough=0.2, spec=0.8),
@@ -53,8 +53,9 @@ def palette():
     return mats
 
 
-# colour classes in the reference (`ref_class`): 1 shadow, 2 the scales' teal, 3 the mouth's red, 4 the teeth
-CLASS = {'scale': 2, 'fin': 2, 'mouth': 3, 'tooth': 4}
+# colour classes in the reference (`ref_class`): 1 shadow, 2 the scales' teal, 3 the gums' red, 4 the teeth. The
+# cavern of the mouth is dark, not red: it is shadow's
+CLASS = {'scale': 2, 'fin': 2, 'tooth': 4}
 GRADE_RGB = ('scale',)
 
 
