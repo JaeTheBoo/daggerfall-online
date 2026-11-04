@@ -310,6 +310,30 @@ test('ORGANIC a house never stands across a second road: a track leaving the tow
   assert.ok(g.layout.cells.filter((c) => c.frame && (onTile(c.poly[0]) || onTile(c.poly[1]))).length >= 2, 'and one whose tile step reaches a front corner');
 });
 
+test('ORGANIC a house stands on no tile of a slanting road: its tile steps past the front yard, between the face\'s rows, bar the plot (mutants: the front yard read short, the road past it unbarred)', () => {
+  const rect = { xMin: 56, xMax: 72, yMin: 56, yMax: 72 }, paths = new Uint8Array(T * T), slant = (40 * Math.PI) / 180;
+  for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) if (Math.abs((x + 0.5 - 64) * Math.cos(slant) - (y + 0.5 - 64) * Math.sin(slant)) <= 0.75) paths[y * T + x] = 1;
+  const g = standTownGrowth(300, 200, new Float32Array(D * D).fill(80 / M), townGrowthJob({ mapTableData: { mapId: 4630, locationType: 0 }, name: 'Slantway' }, 'IliacBay', 17), rect, { paths });
+  const { plan } = dressSettlement(g.input, g.layout);
+  assert.ok(plan.buildings.length >= 10, `${plan.buildings.length} houses`);
+  for (const b of plan.buildings) {
+    const [p0, p1, p2, p3] = b.footprint, n = 40;
+    for (let u = 0; u < n; u++) for (let v = 0; v < n; v++) {
+      const s = (u + 0.5) / n, w = (v + 0.5) / n, e = p0[0] + (p1[0] - p0[0]) * s + (p3[0] + (p2[0] - p3[0]) * s - p0[0] - (p1[0] - p0[0]) * s) * w;
+      const north = p0[1] + (p1[1] - p0[1]) * s + (p3[1] + (p2[1] - p3[1]) * s - p0[1] - (p1[1] - p0[1]) * s) * w;
+      assert.ok(!paths[Math.floor(north / SAMPLE_M) * T + Math.floor(e / SAMPLE_M)], `${b.anchor} over a road tile`);
+    }
+  }
+  // and no road past a plot's front yard across its house's width: such a plot is not laid
+  for (const c of g.layout.cells.filter((cell) => cell.frame)) {
+    const { at, way, out, edge, front } = c.frame, span = front / 2 - 1.5;
+    for (let into = RIBBON.frontYard + 0.1; into <= RIBBON.frontYard + 1.5; into += 0.1) for (let along = -span; along <= span; along += 0.25) {
+      const e = at[0] + way[0] * along + out[0] * (edge + into), n = at[1] + way[1] * along + out[1] * (edge + into);
+      assert.ok(!paths[Math.floor(n / SAMPLE_M) * T + Math.floor(e / SAMPLE_M)], `${c.id}: a road ${into.toFixed(1)} m into it`);
+    }
+  }
+});
+
 test('ORGANIC a way laid on into the town is no road out: the roads read off the roads as painted, the houses lining them and keeping off the way (mutants: the roads out off the ways, the line off the ways)', () => {
   const s = new Float32Array(D * D).fill(60 / M), rect = { xMin: 48, xMax: 80, yMin: 48, yMax: 80 }, led = new Uint8Array(T * T);
   for (let y = 0; y < T; y++) led[y * T + 56] = led[y * T + 57] = 1;

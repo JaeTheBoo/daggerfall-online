@@ -1076,5 +1076,23 @@
     "tests": [
       "test/world/settlement/rmbc6_organic.test.js"
     ]
+  },
+  {
+    "name": "RIBBON-front-yard-read-short",
+    "file": "src/world/settlement/settlementRibbon.js",
+    "old": "deepestRoad = roadUnder(here, out, edge, span + RIBBON.wallClear, [0, RIBBON.frontYard + 1.5], RIBBON.wallClear);",
+    "new": "deepestRoad = roadUnder(here, out, edge, span + RIBBON.wallClear, [0, RIBBON.frontYard], RIBBON.wallClear);",
+    "tests": [
+      "test/world/settlement/rmbc6_organic.test.js"
+    ]
+  },
+  {
+    "name": "RIBBON-road-past-yard-unbarred",
+    "file": "src/world/settlement/settlementRibbon.js",
+    "old": "        const open = top !== null && deepestRoad <= RIBBON.frontYard && poly.every(inPixel)",
+    "new": "        const open = top !== null && poly.every(inPixel)",
+    "tests": [
+      "test/world/settlement/rmbc6_organic.test.js"
+    ]
   }
 ]

@@ -195,14 +195,15 @@ export function layoutRibbon(input, env, { core, A: archetype, st: style, pick, 
         walked += front;
         const out = [here.way[1] * side, -here.way[0] * side], edge = here.half + RIBBON.verge, halfFront = front / 2 - RIBBON.padGap / 2;
         const corner = (/** @type {number} */ lengthwise, /** @type {number} */ outward) => /** @type {Pt} */ ([cm(here.at[0] + here.way[0] * lengthwise + out[0] * outward), cm(here.at[1] + here.way[1] * lengthwise + out[1] * outward)]);
-        // its house set back past its own road's tiles in its front yard, so no wall stands on them, and its plot deeper by it
-        const span = halfFront - 0.05 - sideGap(style), deepestRoad = roadUnder(here, out, edge, span + RIBBON.wallClear, [0, RIBBON.frontYard], RIBBON.wallClear);
+        // its house set back past its own road's tiles in its front yard, so no wall stands on them, and its plot deeper by it;
+        // read out to the face check's first row past the yard, so a road reaching past the yard bars the plot
+        const span = halfFront - 0.05 - sideGap(style), deepestRoad = roadUnder(here, out, edge, span + RIBBON.wallClear, [0, RIBBON.frontYard + 1.5], RIBBON.wallClear);
         const set = Math.max(house.set, deepestRoad + RIBBON.wallClear + 0.05), depth = set + house.deep + house.behind + 0.05;
         const poly = side > 0 ? [corner(-halfFront, edge), corner(halfFront, edge), corner(halfFront, edge + depth), corner(-halfFront, edge + depth)] : [corner(halfFront, edge), corner(-halfFront, edge), corner(-halfFront, edge + depth), corner(halfFront, edge + depth)];
         made++;
         const heights = [...poly, ringCentroid(poly)].map(height), dry = poly.every((point) => !env.waterAt?.(point[0], point[1]));
         const natural = heights.reduce((sum, value) => sum + value, 0) / heights.length, top = roadTop(here, out, halfFront, poly, natural);
-        const open = top !== null && poly.every(inPixel) && dry && !cellBarred(poly, env, input.bounds) && !rimBarred(poly) && !roadIn(poly) && heights.every((value) => Math.abs(value - top.top) <= limit) && !cells.some((cell) => ringsOverlap(poly, cell.poly));
+        const open = top !== null && deepestRoad <= RIBBON.frontYard && poly.every(inPixel) && dry && !cellBarred(poly, env, input.bounds) && !rimBarred(poly) && !roadIn(poly) && heights.every((value) => Math.abs(value - top.top) <= limit) && !cells.some((cell) => ringsOverlap(poly, cell.poly));
         if (!open) {
           if (kept ? ++missed > RIBBON.misses : walked > RIBBON.clear) break;
           continue;

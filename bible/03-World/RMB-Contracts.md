@@ -221,7 +221,8 @@ Each plot fronts its road, its front a 1.5 m verge past the road's half width (i
 gate on the road, and the road is its street: a grown town lays no street of its own to end in a field. A plot is kept
 where it stands within the pixel, overlaps no pad, and its ground is open: no town ground, water or camp under its rim
 (read every 1.5 m) or inside it (every 3 m), and no road under its back corners, its middle or its face past its
-first 3 m (read every 1.5 m). That front yard, its front corners in it, is where its own road's tile steps reach.
+first 3 m (read every 1.5 m, and across its house's width every 0.25 m out to 4.5 m, the face's first row). That front
+yard, its front corners in it, is where its own road's tile steps reach.
 
 Its pad meets its road (`roadTop`). It stands no lower than the road's edge along its front, nor than any road within a
 terrain cell of its rim, so no road rises over its yard. It stands within a step (`STEP_MAX`) of the road straight out
