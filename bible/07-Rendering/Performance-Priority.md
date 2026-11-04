@@ -105,9 +105,10 @@ render frame is `Performance-Exterior.md`; the characters' bodies are `Performan
   `configure`), so the host's one object is keyed once and not every frame.
 - A key binding's answer is kept on the store until a binding changes (`src/systems/inputActions.js` `getBinding`,
   `codeForAction`; `src/ui/input.js` `swingCodes`): the HUD's key words and the swing's latch ask every frame.
-- The world frame reads the canvas's client size once, at its start, and hands it to the lens, the lock dot, the world
-  rect and the renderer (`src/render/renderer.js` `setWorldViewport`). A frame handed no size reads the layout in
-  `beginFrame`.
+- The world frame reads the canvas's client size once, at its start. The tap's ray takes that read, and outdoors so do
+  the lens, the travel readout, the lock dot, the world rect, the renderer and the name pass (`src/render/renderer.js`
+  `setWorldViewport`, `src/scenes/travelView.js` `drawHud`). A building's or a dungeon's passes read the layout again,
+  and a frame handed no size reads it in `beginFrame`.
 - The frame clock trims its window in place; the stream's nearest-first comparator answers a sign, so a sort boxes no
   number; a port's sounding asks the tile under a point from numbers alone (`tileMapIndexAtXZ`), where each ask minted
   two vectors.

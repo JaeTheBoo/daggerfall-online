@@ -89,7 +89,7 @@ export function spriteLookOf(s) {
  *  decodeLayered's URL doors for a worn-armour sprite, for a test with no build's strips; the art store passes none.
  *  @param {string} url @param {Parameters<typeof decodeLayered>[2] | null} [strips] */
 export async function decodeUrl(url, strips = null) {
-  if (isLayeredKey(url)) return worldOrderLayered(await decodeLayered(url, decodePng, { ...strips, picture: decodeServedPng }));   // WORN-ARMOUR: composed from its strip
+  if (isLayeredKey(url)) return worldOrderLayered(await decodeLayered(url, decodePng, { ...strips, picture: decodeServedPng }));   // a worn-armour sprite, composed from its strip
   return worldOrderColors(await decodeServedPng(url), { owned: true });   // PERF-PEERS5: the decode is this door's alone - turned in its own bytes
 }
 
@@ -112,17 +112,6 @@ export function createEotbArt({ renderer = null, urlFor = eotbSpriteUrl, decode 
   // used: clock(), frame: the sweep's count when last drawn }
   const looks = new Map();
   let frame = 0;
-  // a sprite answer's keys, made once an answer: nothing writes an answer, and a walker keeps its own across frames
-  const answerKeys = new WeakMap();   // spriteFor's answer -> { texKey, rendererKey, lookCode }
-  function keysOf(answer) {
-    let keys = answerKeys.get(answer);
-    if (!keys) {
-      const texKey = `${answer.archive}:${answer.rec}`;
-      keys = { texKey, rendererKey: texKey.replace(':', '_'), lookCode: spriteLookOf(answer) };   // the cache's `archive:rec` is the renderer's `archive_rec`
-      answerKeys.set(answer, keys);
-    }
-    return keys;
-  }
   function noteLook(code, k) {
     if (!code) return;
     let l = looks.get(code);
@@ -147,15 +136,17 @@ export function createEotbArt({ renderer = null, urlFor = eotbSpriteUrl, decode 
       for (const key of l.keys) { tex.delete(key); renderer?.evictTexture?.(key.replace(':', '_')); evictHeld(renderer, key.replace(':', '_')); }   // the cache's `archive:rec` is the renderer's `archive_rec`; LAYERED-GLOW: and its weapon's picture
     }
   }
-  function ensure(s) {
-    const { texKey: k, rendererKey, lookCode } = keysOf(s);
-    noteLook(lookCode, k);
+  /** `keys` the answer's own (answerKeysOf), from a layer that keeps its answers across frames. An answer made new each
+   *  frame (a rider's, the warm queue's) comes without them, and its keys are made here and kept nowhere. */
+  function ensure(s, keys = null) {
+    const k = keys ? keys.texKey : `${s.archive}:${s.rec}`;
+    noteLook(keys ? keys.lookCode : spriteLookOf(s), k);
     let have = tex.get(k);
     // PEER-ART: a texture let go under this key by another store (my own body's looks, eotbBody.js) is uploaded again -
     // the renderer's cache is one for every store, and an outfit can be mine and a peer's at once
-    if (have && !(have instanceof Promise) && !('failedAt' in have) && renderer?.textures?.has && !renderer.textures.has(rendererKey)) { tex.delete(k); have = undefined; }
+    if (have && !(have instanceof Promise) && !('failedAt' in have) && renderer?.textures?.has && !renderer.textures.has(keys ? keys.rendererKey : k.replace(':', '_'))) { tex.delete(k); have = undefined; }
     // AUDIT: a frame drawn before its weapon's picture came is decoded again (the picture is asked for again)
-    if (have && !(have instanceof Promise) && have.retryAt != null && clock() >= have.retryAt) { tex.delete(k); pixels.delete(s.key); evictHeld(renderer, rendererKey); have = undefined; }
+    if (have && !(have instanceof Promise) && have.retryAt != null && clock() >= have.retryAt) { tex.delete(k); pixels.delete(s.key); evictHeld(renderer, keys ? keys.rendererKey : k.replace(':', '_')); have = undefined; }
     if (have && !(have instanceof Promise) && !('failedAt' in have)) return have;
     if (have && 'failedAt' in have && clock() - have.failedAt >= RIDER_RETRY_MS) tex.delete(k);
     else if (have !== undefined || !renderer?.uploadTexture) return null;
@@ -199,17 +190,17 @@ function figureLayer(art) {
     figs.delete(id);
   }
   /** Stand `s` at `feet` for figure `r`: its batch (re-made when the sprite changes), its size, its offset. `mode`
-   *  is spriteSize's own: `{ riding }`, or PR-WW1's `{ transformed: true }` for a beast. OW-PEERS (FIELD BUGS
-   *  2026-10-01 #11): `grow` times its size and its offset under the Overworld, as the traveller's own (tvOwnGrow) -
-   *  a grown figure casts no giant's shadow (AUDIT OW5 R2's law). */
-  function place(r, s, feet, right, mode, grow = 1) {
-    const up = art.ensure(s);
+   *  is spriteSize's own: `{ riding }`, or `{ transformed: true }` for a beast. `grow` times its size and its offset
+   *  under the Overworld, as the traveller's own (tvOwnGrow), and a grown figure casts no giant's shadow. `keys` is
+   *  the answer's own when its layer keeps it (answerKeysOf), so a kept answer's texture key is not built again. */
+  function place(r, s, feet, right, mode, grow = 1, keys = null) {
+    const up = art.ensure(s, keys);
     const g = grow > 1 ? grow : 1;
     if (up) {
       const xml = spriteOffset(s.archive, s.record);
       const own = spriteSize(up.w, up.h, mode, xml.scale);
       const size = g > 1 ? { w: own.w * g, h: own.h * g } : own;
-      const key = `${s.archive}:${s.rec}`;
+      const key = keys ? keys.texKey : `${s.archive}:${s.rec}`;
       if (!r.batch) {
         r.batch = renderer.createBillboardBatch(s.archive, s.rec, size, [[0, 0, 0]]);
         r.batch.origin = [0, 0, 0];
@@ -458,13 +449,21 @@ function sameFlatLook(a, b) {
   return true;
 }
 
+/** A sprite answer's keys: its texture's `archive:rec`, the renderer's `archive_rec` and its look's code. Nothing writes
+ *  an answer, so an answer kept across frames keeps the keys it was made with. */
+function answerKeysOf(answer) {
+  const texKey = `${answer.archive}:${answer.rec}`;
+  return { texKey, rendererKey: texKey.replace(':', '_'), lookCode: spriteLookOf(answer) };   // the cache's `archive:rec` is the renderer's `archive_rec`
+}
+
 /** A walker's sprite: spriteFor's answer, kept while the table, view, frame and every value of the look are the ones
- *  it was asked with - the answer is theirs alone, and a crowd standing still would ask it again every frame. */
+ *  it was asked with - the answer is theirs alone, and a crowd standing still would ask it again every frame. Its keys
+ *  are made with it and kept beside it, for the art store. */
 function walkerSprite(walker, table, view, frame, look) {
   const was = walker.asked;
   if (was && was.table === table && was.view === view && was.frame === frame && sameFlatLook(was.look, look)) return was.sprite;
   const sprite = spriteFor(table, view, frame, look);
-  walker.asked = { table, view, frame, look, sprite };
+  walker.asked = { table, view, frame, look, sprite, keys: sprite ? answerKeysOf(sprite) : null };
   return sprite;
 }
 
@@ -610,7 +609,7 @@ export function createPeerWalkers({ renderer = null, urlFor = eotbSpriteUrl, dec
       if (!s) continue;
       faceDrawn(r, view, yaw, feet, eye);   // SPRITE-FACE: the way it is drawn facing, for an aura on it
       const g = grow ? grow(feet) : 1;   // OW-PEERS: grown under the Overworld, as the traveller is
-      layer.place(r, s, feet, right, { riding: false }, g);
+      layer.place(r, s, feet, right, { riding: false }, g, r.asked.keys);   // its answer's keys, kept with it
       if (g > 1) { if (r.lantern) { dropSpriteLantern(r.lantern, store.renderer); r.lantern = null; } }   // OW-PEERS: a grown walker's waist is not where the lantern hangs (eotbBody's OW-BIG rule)
       else hangLantern(r, pose, feet, view, eye, right, step, ft);
       slingHolster(r, peer, g > 1 ? null : pose, feet, view, eye, right);   // BACK-HOLSTER: OW-PEERS' rule too

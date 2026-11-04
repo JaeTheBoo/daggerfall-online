@@ -74,7 +74,9 @@ cell (`src/render/rainCurtains.js`), so two players see the same storm in the sa
 **The readout's marks** (`src/scenes/travelView.js` `drawHud`). Each frame the host hands the readout its marks. The
 readout keeps one record for each mark's key and writes the frame's place and words over it. A record is made again
 only when one of its fields comes or goes. A key that stands twice in one frame gets a second record of its own. A
-record holds good only for the frame it is handed over in. The canvas's size is read only when a route has dots to lay.
+record holds good only for the frame it is handed over in. A key gone from a frame lets its record go, and so does the
+view coming down. The host hands the readout the canvas's size as its frame read it, so the readout reads the layout
+only when it is handed none and a route has dots to lay.
 
 **The horizon** (`src/scenes/travelHorizon.js`). From the air the view reaches far past the streamed grid in layers: the
 far ring, a mid ring and a far field out to mountains some 300 km off, with far flora and trees, all on the kernel's own
