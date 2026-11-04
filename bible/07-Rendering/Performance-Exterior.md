@@ -26,6 +26,13 @@ cheap without changing the picture. The general laws and instruments are `Perfor
 - A recorded mesh's matrix scale is computed once; the lanterns' face matrices and cube walk are made in place.
 - The placed batches' volume answers are kept, and the cheapest skip runs first.
 - A live face that holds the cache is left alone: only the faces a mover touches are copied.
+- A lamp whose movers did not change keeps the faces it drew. Each slot keeps every value its dynamic faces read of each
+  mover a face takes (its place, sphere, size, picture, pose and wind, and the card's turn), with the lamp's place and far
+  and the frame's mip maps. The faces are drawn again only when one of these changed, or the cache did. A batch that
+  rewrites its own corners, a placed wood and a solid have no such values, so a lamp that one of them reaches redraws as
+  before.
+- The lo tier signs every lamp that may read a lo map in one walk a frame; each lamp's answer is the one its own walk
+  gives.
 - The sun's 3x3 shadow kernel is read in four taps.
 - A program's identity view and the flat program's sampler unit go up once in the pass's life; a flat record's wind goes
   up when it differs from the last record's; the square viewport is sent when its size changes; a flat's lantern-facing
@@ -80,5 +87,7 @@ cheap without changing the picture. The general laws and instruments are `Perfor
 - `test/render/fb1021b_grass.test.js` - the grass rim's deadlines
 - `test/render/shadowonce.test.js`, `test/render/grasssweep.test.js`, `test/scenes/frameneutral.test.js` - what the pass
   sends once, the grass sweep, the frame-neutral lines
+- `test/render/moverhold.test.js`, `test/render/lotier_walk.test.js` - the movers' kept faces, against a twin that redraws
+  them, and the lo tier's one walk
 - `test/player/fb0930_frame.test.js` - the ray marks' epoch
 - `tools/grassMoveProbe.mjs` - the grass field under a moving eye
