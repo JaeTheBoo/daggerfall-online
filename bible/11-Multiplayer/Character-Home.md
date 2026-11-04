@@ -133,6 +133,12 @@ id). While none stands, after a `bye` or a home's wait ran out, it names the cha
 id). The world refuses that token at its door, so an account still plays one character. The page never joins. The
 save in `ready` is read as a join's boot reads its save, the device's copy with it.
 
+**The sign-in line.** The home's token is minted through the sign-in line (`mintHomeTokenInLine`), as a sign-in is.
+Told `queue`, the page waits the told wait and asks again, which keeps its place. A boot's tokens share 5 minutes of
+waiting in all. With its hellos and their retries, that fits under the loading screen's 10-minute hold. Each
+reconnect has 5 minutes of its own. Past that, the boot says the line's word and goes back to the title. The load
+bots boot this way too.
+
 **The session** (`createHomeSession`) answers every call of the realm session, so the world and its acts do not
 change. A checkpoint goes in parts and is answered on `ckd`. A checkpoint with no answer in 15 seconds waits on the
 device and goes with the next. So does one whose parts the home lost twice (`parts`: the first time it goes again),

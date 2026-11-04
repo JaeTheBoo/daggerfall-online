@@ -101,7 +101,7 @@ import { inboxCall, MAIL_POLL_MS, MailBox } from '../src/net/mail.js';
 import { createNoticeBook } from '../src/net/noticeBook.js';
 import { startPlayClock } from '../src/net/playClock.js';
 import { realmIo, realmCreate, createRealmSession } from '../src/systems/realmSaves.js';
-import { openHomeBoot, mintHomeToken } from '../src/systems/realmHome.js';
+import { openHomeBoot } from '../src/systems/realmHome.js';
 import { CHAR_HOME_PREFIX } from '../src/net/realm/charHome.js';
 import { worldRoom, cellHaloFor, CHAT_WORLD_ROOM, chatRegionRoom, PIXEL_UNITS, POSE_TS_MOD } from '../src/net/wire.js';
 import { ACCEPTED } from '../src/net/legalLaw.js';
@@ -771,9 +771,9 @@ export function makeBot(n, o, ctx) {
   return bot;
 }
 
-/** How many times a bot asks at the sign-in line before it takes the line's word: for its guest, and for each token
- *  its home mints. Each ask waits the wait the line told (server-account/src/admit.js: never under a second), so a
- *  bot stands in the line at least half a minute. */
+/** How many times a bot asks for its guest at the sign-in line before it takes the line's word. Each ask waits the
+ *  wait the line told (server-account/src/admit.js: never under a second), so a bot stands in the line at least half
+ *  a minute. Its home's token waits in the line as the page's does (realmHome.js mintHomeTokenInLine). */
 export const LINE_ASKS_MAX = 30;
 
 /** A BOT'S GUEST, THROUGH THE SIGN-IN LINE (AUDIT SCALE II L3). ADMIT-LINE lets a quiet line's burst in at once
@@ -793,24 +793,10 @@ export async function guestThroughLine(fetch, { asks = LINE_ASKS_MAX, wait = (ms
   }
 }
 
-/** A home's token, through the sign-in line, which holds `/v1/auth/token` as it holds a guest. Told `queue`, a bot
- *  waits the told wait and asks again, up to LINE_ASKS_MAX times, as guestThroughLine does. The boot, its hello's
- *  retries and the session's reconnects all mint through it. Answers the service's last word.
- *  @param {{ asks?: number, wait?: (ms: number) => Promise<unknown>, mint?: (io: any, id: string) => Promise<any> }} [o] */
-export function homeMintThroughLine({ asks = LINE_ASKS_MAX, wait = (ms) => sleep(ms), mint = mintHomeToken } = {}) {
-  return async (/** @type {any} */ io, /** @type {string} */ id) => {
-    for (let n = 1; ; n++) {
-      const r = await mint(io, id);
-      if (r?.error !== 'queue' || n >= asks) return r;
-      await wait(lineHoldMs(r.wait));
-    }
-  };
-}
-
-/** A bot's realm session over its character's home, as a page with homes on boots it: the home checks the character
- *  out of the vault, and the bot's checkpoints go to the home. */
-export async function homeSessionOf({ io, id, relayUrl, WS, mint = homeMintThroughLine() }) {
-  const boot = await openHomeBoot({ io, id, relay: relayUrl, WS, mint });
+/** A bot's realm session over its character's home, as a page with homes on boots it: its token waits in the sign-in
+ *  line, the home checks the character out of the vault, and the bot's checkpoints go to the home. */
+export async function homeSessionOf({ io, id, relayUrl, WS }) {
+  const boot = await openHomeBoot({ io, id, relay: relayUrl, WS });
   if (!boot.ok) throw new Error(`no home (${boot.error})`);
   return boot.home({ hidden: () => false, watchHidden: () => {} });
 }

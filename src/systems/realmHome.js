@@ -5,7 +5,7 @@
 // session (systems/realmSaves.js createRealmSession), so the world and the acts do not change. An act that names the
 // record's lease borrows it from the home for the act's length.
 import { privateRunOn } from '../net/privateServer.js';
-import { call } from '../net/accountClient.js';
+import { call, lineHoldMs } from '../net/accountClient.js';
 import { tokenBodyOf } from '../net/identityToken.js';
 import { CHAR_HOME_PREFIX, HOME_CLOSE, HOME_LEND_MS, framesOf, partsReader } from '../net/realm/charHome.js';
 import { REALM_TEXT_MAX_BYTES } from '../net/realm/realmSaveCodec.js';
@@ -24,6 +24,10 @@ export const HOME_ANSWER_MS = 15_000;
  *  keeps the character 30 s for a reconnect, so the first tries fall inside that wait. */
 export const HOME_AGAIN_MS = 1_000;
 export const HOME_AGAIN_MAX_MS = 15_000;
+/** How long a boot waits in the sign-in line for all its home's tokens before it gives up, and how long each reconnect
+ *  waits for its one. Well under the loading screen's ceiling (ui/loadingScreen.js BOOT_HOLD_MAX_MS), with the boot's
+ *  hellos and their retries on top, so the screen never lets go of a page still in line. */
+export const HOME_LINE_WAIT_MAX_MS = 300_000;
 /** The WebSocket's own close for "try again later": the home's lease lent, the character leaving, a checkout that met
  *  another join. */
 const CLOSE_TRY_AGAIN = 1013;
@@ -98,6 +102,26 @@ export async function homeToken(io, id, { mint = mintHomeToken } = {}) {
 }
 
 const defaultLater = (/** @type {() => void} */ fn, /** @type {number} */ ms) => { const t = setTimeout(fn, ms); return () => clearTimeout(t); };
+
+/**
+ * A home's token through the sign-in line, which holds `/v1/auth/token` as it holds a sign-in. Told `queue`, the page
+ * waits the told wait (accountClient.js lineHoldMs) and asks again, which keeps its place, until the next wait would
+ * take `spent` past `maxMs`. Then it answers the line's word. Any other answer comes back at once. `spent` carries
+ * the wait already spent, so several mints can share one bound.
+ * @param {any} io @param {string} id
+ * @param {{ mint?: (io: any, id: string) => Promise<any>, later?: (fn: () => void, ms: number) => (() => void),
+ *   maxMs?: number, spent?: { ms: number }, rand?: () => number }} [o]
+ */
+export async function mintHomeTokenInLine(io, id, { mint = mintHomeToken, later = defaultLater, maxMs = HOME_LINE_WAIT_MAX_MS, spent = { ms: 0 }, rand = Math.random } = {}) {
+  for (;;) {
+    const r = await mint(io, id);
+    if (r?.error !== 'queue') return r;
+    const ms = lineHoldMs(r.wait, rand);
+    if (spent.ms + ms > maxMs) return r;
+    spent.ms += ms;
+    await new Promise((res) => { later(() => res(null), ms); });
+  }
+}
 const frameOf = (/** @type {unknown} */ data) => {
   try {
     const f = typeof data === 'string' ? JSON.parse(data) : null;
@@ -193,7 +217,9 @@ export async function homeBootSave({ storage, id, seq, text }) {
 /**
  * THE BOOT, THROUGH THE HOME: a token, the socket's hello, and the save the home hands over, parsed as a join's boot
  * parses it (realmSaves.js openRealmBoot). Answers what that boot answers, with `home(o)` to make the session over
- * the open socket (`o`: createHomeSession's own, `onLost` among them), or `{ ok: false, error }`.
+ * the open socket (`o`: createHomeSession's own, `onLost` among them), or `{ ok: false, error }`. Every token it and
+ * the session mint waits in the sign-in line (mintHomeTokenInLine), so a sign-in rush holds the boot instead of
+ * ending it.
  * @param {{ io: any, id: string, relay: string | null, WS?: any, later?: (fn: () => void, ms: number) => (() => void),
  *   mint?: (io: any, id: string) => Promise<any>, mark?: string }} at
  */
@@ -202,7 +228,11 @@ export async function openHomeBoot({ io, id, relay, WS = globalThis.WebSocket, l
   if (!io) return { ok: false, error: 'signed-out' };
   if (typeof id !== 'string' || !REALM_ID_SHAPE.test(id)) return { ok: false, error: 'no-realm-character' };
   if (!relay || typeof WS !== 'function') return { ok: false, error: 'offline' };
-  const token = () => homeToken(io, id, { mint });
+  // The boot's tokens share one wait in the sign-in line, under the loading screen; each reconnect has its own.
+  const inBoot = { ms: 0 };
+  const lined = (/** @type {{ ms: number } | undefined} */ spent) => mint ?? ((/** @type {any} */ i, /** @type {string} */ c) => mintHomeTokenInLine(i, c, { later, spent }));
+  const token = () => homeToken(io, id, { mint: lined(inBoot) });
+  const reconnectToken = () => homeToken(io, id, { mint: lined(undefined) });
   const t = await token();
   if (!t.ok) {
     if (t.error === 'no-realm-character') realmDeviceCopy.drop(io.storage, id);
@@ -237,7 +267,7 @@ export async function openHomeBoot({ io, id, relay, WS = globalThis.WebSocket, l
     home(o = {}) {
       if (made) return null;
       made = true;
-      return createHomeSession({ io, id, url, link: h.link, seq: h.seq, mark, known, token, WS, later, ...o });
+      return createHomeSession({ io, id, url, link: h.link, seq: h.seq, mark, known, token: reconnectToken, WS, later, ...o });
     },
   };
 }
