@@ -3,7 +3,7 @@
 A settlement is a plan in metres, not a grid of RMB blocks. Its ground is flat pads at their own heights joined by
 grade steps, stairs, ramps and bridges, and its buildings stand on those pads. A plan may mix sources: DFU's own
 buildings from their RMB records, buildings the generator makes, and authored ones. Every city, town and village grows
-outskirts out from its legacy core, along the roads that reach it, and ten settlements of the generator's own stand past
+outskirts out from its legacy core where its pixel leaves room, along the roads that reach it, and ten settlements of the generator's own stand past
 the Bay, one in each province and a tenth in Skyrim.
 
 The owner set the aim: settlements made procedurally, with heights, not block layouts, and free to hold new buildings.
@@ -195,7 +195,8 @@ The outskirts take the land the pixel leaves. A plot or a cell is dropped on bar
 ground mask, a water tile, a World of Daggerfall camp) or within `GROWTH_MARGIN` (40 m) of the pixel's edge, so the
 carve meets no neighbour. A cell whose cut would pass `CUT_STEPS_MAX` terraces is dropped. A link the solve leaves too steep (a deck
 held over its ground beside a core that never moves) loses its outer end. What then no longer reaches the core goes.
-A city takes four bands, a town or village three, at 0.7 density with 40% of plots left open.
+A city takes four bands, a town or village three, at 0.7 density with 40% of plots left open. A town whose own
+ground fills its pixel, or leaves no open plot beside its roads, grows none: about one in a hundred of the Bay's.
 
 A grown town's open plots are its gardens, but not all of them (`settlementGen.js` `openGround`). By each road in, its
 innermost open plot with the room, on either side, takes a well or a wayside shrine facing its road, by its road's draw. The largest open plot left
@@ -214,9 +215,11 @@ square to that line: a lane's 3.2 m at least and a tile's 6.4 m at most (`RIBBON
 town's edge or across a fork is never taken for the road. Houses then stand along both its sides in slots, each slot's
 frontage its own draw, so a slot a barrier drops renames none after it.
 
-Each plot fronts its road across a 1.5 m verge, its own gate on the road, and the road is its street: a grown town lays
-no street of its own to end in a field. A plot is kept where its ground is open (no town ground, water, camp or road
-under any point of it, read every 1.5 m, within the pixel) and it overlaps no pad.
+Each plot fronts its road, its front a 1.5 m verge past the road's half width (its run's half and 0.4 m), with its own
+gate on the road, and the road is its street: a grown town lays no street of its own to end in a field. A plot is kept
+where it stands within the pixel, overlaps no pad, and its ground is open: no town ground, water or camp under its rim
+(read every 1.5 m) or inside it (every 3 m), and no road under its corners, its middle or its face past its first 3 m
+(read every 1.5 m), where its own road's tile steps reach.
 
 Its pad meets its road (`roadTop`). It stands no lower than the road's edge along its front, nor than any road within a
 terrain cell of its rim, so no road rises over its yard. It stands within a step (`STEP_MAX`) of the road straight out
@@ -385,7 +388,12 @@ lines, its texture written again on its next draw; another plan is taken down an
 Taking a settlement down lets go of its models, the model family's kept copies too (`forgetFamilyModel`), so a run's
 ids come back built from the new plan.
 
-The host stands at most one settlement a frame (`STANDS_PER_FRAME`). It files a collider once, riding the floating
+The host stands at most one settlement a frame (`STANDS_PER_FRAME`). The limit counts towns, not their size: a stand
+(the dressing and every building's mesh) is one frame's work on the main thread, about 40 ms for a grown town of 30
+houses and over 100 ms for one of 50 (synthetic towns in Node, `standSettlement`). So a big town's arrival can hitch a
+frame. Its collider and its doors need every piece the frame it stands, so its meshes are not yet spread over frames.
+
+It files a collider once, riding the floating
 frame as a pixel's own buckets do, and holds it back while feet stand inside a building or a solid feature
 (`featureSolids`). Each piece is culled on its own box by the street's view test. It moves its doors' generation
 (`doorsGen`) as a settlement stands or goes, so the street's door picks see it at once; a plan whose stand throws
@@ -472,7 +480,7 @@ building to the gate. `scenes/exterior.js` FLAGGED: the fixed-city bench streams
 ## The whole of Tamriel
 
 A plan is keyed by its place's map id from the registry, and its origin is bounded by `worldPixelOk`. A grown town
-reads its own location's MAPS row (`townGrowthJob`); a published settlement reads none. The generator has a style for every theatre. Every city, town and village grows, the Bay's and every
+reads its own location's MAPS row (`townGrowthJob`); a published settlement reads none. The generator has a style for every theatre. Every city, town and village grows where its pixel leaves it room, the Bay's and every
 province's alike. The published settlements stand one in each province; the Bay's ground is left to DFU's places.
 The pins hold cases past the Bay: Hammerfell's in the contract, the stand, the ledger, the publication and the editor;
 Hammerfell and Valenwood towns on a pixel past the Bay in the growth, and towns in High Rock's and Skyrim's styles
