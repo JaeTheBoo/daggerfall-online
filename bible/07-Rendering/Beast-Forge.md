@@ -7,7 +7,8 @@ studio in place of Daggerfall's. TEXTURE.255 (the rat), TEXTURE.258 (the giant b
 bear), TEXTURE.260 (the sabretooth tiger), TEXTURE.261 (the giant spider), TEXTURE.266 (the slaughterfish),
 TEXTURE.275 (the giant scorpion), TEXTURE.289 and 295 (the dragonling), TEXTURE.256 (the imp), TEXTURE.296 (the
 dreugh), TEXTURE.268 (the harpy), TEXTURE.297 (the lamia), TEXTURE.263 (the centaur), TEXTURE.277
-(the gargoyle), TEXTURE.257 (the spriggan) and TEXTURE.264 (the werewolf) are forged.
+(the gargoyle), TEXTURE.257 (the spriggan), TEXTURE.264 (the werewolf) and TEXTURE.269 (the
+wereboar) are forged.
 
 ## How it works
 
@@ -235,13 +236,15 @@ name. The forge's frames go in by that door; the records, frame tables, sizes an
   matches: mean (95, 78, 48) against (99, 81, 53).
 - The werewolf's 40 frames overlap Daggerfall's 0.668 a frame, its records between 0.55 and 0.76. Its colour runs a
   little bright: mean (69, 49, 36) against (61, 46, 33).
+- The wereboar's 40 frames overlap Daggerfall's 0.692 a frame, its records between 0.62 and 0.73. Its colour runs a
+  little bright: mean (66, 54, 38) against (58, 48, 35).
 - The fitter's raster and Cycles' render agree pixel for pixel at both of the rat's sizes.
 - A fit of the rat's whole size and camera elevation after its poses moved them less than one percent: its sculpt's
   measured proportions hold.
 
 ## Open
 
-- The wereboar (269) is built and seeded but not yet worn.
+- Daggerfall's werewolf and wereboar swipe with one arm raised high; the forge's raise both, lower.
 - Daggerfall's spriggan has a narrow face under a crown of points and larger leaves; the forge's head is a plain
   round.
 - Daggerfall's gargoyle swings a thick flail with a large skull; the forge's handle and chain are thin.
@@ -258,4 +261,7 @@ name. The forge's frames go in by that door; the records, frame tables, sizes an
 - Daggerfall's tiger seen head on shows its face in detail over its chest; the forge's face is simpler.
 - Daggerfall's scorpion curls its tail up over its back to strike; the forge's raises it behind, so its bite is its
   weakest record.
-- Daggerfall's hurt frames carry a spray of blood; the forge's do not. The game draws its own splash on a hit.
+- Daggerfall's hurt frames carry a spray of blood. The newer creatures show a wound in theirs; the rat, the spider,
+  the scorpion, the tiger, the bear, the bat and the slaughterfish show none. The game draws its own splash on a hit.
+- Daggerfall's monsters built like a person - the orcs, the undead, the daedra, the atronachs, the giant and the
+  daedroth - are not forged yet. The two-legged plan is where they would start.
