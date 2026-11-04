@@ -55,7 +55,8 @@ export function propertyConflicts(from, to, records, o = {}) {
     // the ground over its point: a building's records are judged by their building, so a town drawn again round it is not
     const over = (/** @type {Op} */ edit) => movesGround(edit, !!id) && reaches(edit, at);
     const was = before.filter(over), now = after.filter(over), laid = without(now, was), gone = without(was, now);
-    const ground = [...laid.map((edit) => [edit, 'laid']), ...gone.map((edit) => [edit, 'removed'])];
+    /** @type {[Op, string][]} */
+    const ground = [...laid.map((edit) => /** @type {[Op, string]} */ ([edit, 'laid'])), ...gone.map((edit) => /** @type {[Op, string]} */ ([edit, 'removed']))];
     const moved = laid.length || gone.length ? -1 : was.findIndex((edit, i) => canonicalJson(edit) !== canonicalJson(now[i]));
     if (moved >= 0) ground.push([was[moved], 'reordered']);   // the same edits, laid in another order
     for (const [edit, act] of ground) out.push({ record: rec, op: edit, why: `${who} stands where a ${edit.kind} is ${act}` });
