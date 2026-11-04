@@ -310,6 +310,25 @@ test('ORGANIC a house never stands across a second road: a track leaving the tow
   assert.ok(g.layout.cells.filter((c) => c.frame && (onTile(c.poly[0]) || onTile(c.poly[1]))).length >= 2, 'and one whose tile step reaches a front corner');
 });
 
+test('ORGANIC a plot stands over no second road past its front yard: a track off its road north of the town, straight or slanting, through plots between their middles and back corners, bars them (mutant: the face unread)', () => {
+  const rect = { xMin: 48, xMax: 80, yMin: 48, yMax: 80 };
+  let read = 0;
+  for (const [track, slant] of [[59, 0], [58, 0.35], [59, 0.1]]) {
+    const paths = new Uint8Array(T * T);
+    for (let y = 0; y < T; y++) { paths[y * T + 56] = 1; const x = Math.floor(track + (y - 81) * slant); if (y > 81 && x < T) paths[y * T + x] = 1; }
+    const g = standTownGrowth(200, 200, new Float32Array(D * D).fill(60 / M), townGrowthJob({ mapTableData: { mapId: 7352 + track, locationType: 2 }, name: 'Twinlane' }, 'IliacBay', 17), rect, { paths });
+    for (const c of (g?.layout.cells ?? []).filter((cell) => cell.frame)) {
+      const { at, way, out, edge, front, depth } = c.frame;
+      for (let into = RIBBON.frontYard + 0.25; into <= depth; into += 0.5) for (let along = -front / 2 + 0.5; along <= front / 2 - 0.5; along += 0.5) {
+        read++;
+        const e = at[0] + way[0] * along + out[0] * (edge + into), n = at[1] + way[1] * along + out[1] * (edge + into);
+        assert.ok(!paths[Math.floor(n / SAMPLE_M) * T + Math.floor(e / SAMPLE_M)], `track ${track}/${slant}: ${c.id} over a road ${into.toFixed(1)} m in`);
+      }
+    }
+  }
+  assert.ok(read > 2000, `${read} points read`);
+});
+
 test('ORGANIC a house stands on no tile of a slanting road: its tile steps past the front yard, between the face\'s rows, bar the plot (mutants: the front yard read short, the road past it unbarred)', () => {
   const rect = { xMin: 56, xMax: 72, yMin: 56, yMax: 72 }, paths = new Uint8Array(T * T), slant = (40 * Math.PI) / 180;
   for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) if (Math.abs((x + 0.5 - 64) * Math.cos(slant) - (y + 0.5 - 64) * Math.sin(slant)) <= 0.75) paths[y * T + x] = 1;
