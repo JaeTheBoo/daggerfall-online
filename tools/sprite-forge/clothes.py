@@ -15,7 +15,7 @@ import numpy as np
 
 import materials
 import metals
-from clothkit import PIECE, Shell, around, blend, facing
+from clothkit import PIECE, TAU, Shell, around, blend, facing, ripple
 from rig import arm_z
 
 FRONT = -math.pi / 2
@@ -26,7 +26,7 @@ SHOULDER_Z, ELBOW_Z = 1.45, 1.165
 WRIST_Z = arm_z(0.985)
 # each garment's band off the skin (metres): its ease at its tightest, over which the next band lies
 BAND = {'skin': 0.0018, 'legs': 0.0045, 'feet': 0.0085, 'shirt': 0.0055, 'over': 0.011, 'belt': 0.016}
-SLOT = {'cloth': 0, 'hem': 1, 'leather': 2, 'gilt': 3, 'iron': 4, 'inside': 5, 'accent': 6, 'fur': 7}
+SLOT = {'cloth': 0, 'hem': 1, 'leather': 2, 'gilt': 3, 'iron': 4, 'inside': 5, 'accent': 6, 'fur': 7, 'sole': 8}
 
 GREY = 0.3   # the cloth's grey for the game to dye: its lit side near the top of a dye's ramp, its shade near the foot
 CLOTH = {'linen': ((0.62, 0.62, 0.62), 0.85), 'wool': ((0.55, 0.55, 0.55), 0.95), 'silk': ((0.7, 0.7, 0.7), 0.4),
@@ -52,7 +52,8 @@ PATTERN_SCALE = {'diamonds': 130.0, 'chevrons': 90.0, 'grid': 110.0, 'stripes': 
 def _pattern(name, base, accent, kind, scale=None, rough=0.8):
     """Cloth woven or printed in a pattern read from its rest position: 'stripes' down it, 'diamonds' in a lattice,
     'chevrons' across it, a 'grid' of squares; the base is the dye's, the accent its own colour."""
-    m, b = materials._principled(name, base, 0.0, rough, 0.3)
+    m, b = materials._principled(name, base, 0.0, rough, 0.0)
+    b.inputs['Sheen Weight'].default_value = 0.25
     nt = m.node_tree
     scale = scale or PATTERN_SCALE[kind]
     vec = materials._coords(m, (scale, scale, scale))
@@ -77,6 +78,26 @@ def _pattern(name, base, accent, kind, scale=None, rough=0.8):
     return m
 
 
+def cloth_material(name, rgb, cloth='linen'):
+    """Cloth as cloth is: matte, no highlight of its own, a soft sheen where it turns from the eye (wool and velvet
+    more), its weave a fine grain in its bump, faintly mottled."""
+    m, b = materials._principled(name, rgb, 0.0, 1.0, 0.0)
+    b.inputs['Sheen Weight'].default_value = {'velvet': 0.6, 'wool': 0.35, 'silk': 0.2}.get(cloth, 0.25)
+    b.inputs['Sheen Roughness'].default_value = 0.6
+    nt = m.node_tree
+    vec = materials._coords(m, (420.0, 420.0, 420.0))
+    weave = nt.nodes.new('ShaderNodeTexNoise')
+    weave.inputs['Scale'].default_value = 1.0
+    weave.inputs['Detail'].default_value = 2.0
+    nt.links.new(vec, weave.inputs['Vector'])
+    bump = nt.nodes.new('ShaderNodeBump')
+    bump.inputs['Strength'].default_value = 0.18
+    bump.inputs['Distance'].default_value = 0.0006
+    nt.links.new(weave.outputs['Fac'], bump.inputs['Height'])
+    nt.links.new(bump.outputs['Normal'], b.inputs['Normal'])
+    return m
+
+
 def palette(cloth='linen', dye=None, accent=(0.85, 0.66, 0.2), pattern=None):
     """A garment's materials by slot (SLOT): its cloth, its hem's a shade darker, leather, gilt, iron, the shadow
     inside it, an accent cloth (an embroidery, a lining's colour), fur. `dye` draws the cloth in a colour (a preview);
@@ -85,16 +106,17 @@ def palette(cloth='linen', dye=None, accent=(0.85, 0.66, 0.2), pattern=None):
     if dye is not None:
         rgb = dye
     lin = metals._linear
-    base = (_pattern(f'garb.{cloth}.{pattern}', rgb, accent, pattern, rough=rough) if pattern else
-            materials.plain(f'garb.{cloth}', rgb, rough=rough, spec=0.25 if rough > 0.6 else 0.5))
+    base = (_pattern(f'garb.{cloth}.{pattern}', rgb, accent, pattern, rough=1.0) if pattern else
+            cloth_material(f'garb.{cloth}', rgb, cloth))
     return [base,
-            materials.plain(f'garb.{cloth}.hem', tuple(c * 0.72 for c in rgb), rough=rough, spec=0.2),
+            cloth_material(f'garb.{cloth}.hem', tuple(c * 0.72 for c in rgb), cloth),
             materials.plain('leather.cloth', lin((92, 58, 32)), rough=0.6, spec=0.35),
             materials.plain('blade.gilt', lin((214, 172, 72)), metal=0.9, rough=0.28),
             materials.plain('steel.iron', lin((90, 90, 96)), metal=0.7, rough=0.45),
-            materials.plain('garb.inside', tuple(c * 0.3 for c in rgb), rough=0.95, spec=0.05),
-            materials.plain('trim.accent', accent, rough=0.7, spec=0.3),
-            materials.plain('leather.fur', lin((112, 88, 62)), rough=0.98, spec=0.04)]
+            cloth_material('garb.inside', tuple(c * 0.3 for c in rgb), cloth),
+            cloth_material('trim.accent', accent, cloth),
+            materials.plain('leather.fur', lin((112, 88, 62)), rough=0.98, spec=0.04),
+            materials.plain('leather.sole', lin((40, 28, 20)), rough=0.85, spec=0.1)]
 
 
 # -- folds and wrinkles: metres along the normal, never below the cloth's line
@@ -114,8 +136,9 @@ def wrinkles(p, bands, depth=0.0022, sharp=0.6):
     th = _limb_angle(p)
     out = np.zeros(len(p))
     for at, half, k in bands:
-        w = _bump(z, at, half)
-        out = out + depth * w * np.abs(np.sin((z - at) * k * math.pi / half + 0.7 * np.sin(th * 2 + at * 30))) ** sharp
+        w = _bump(z, at, half) * (0.55 + 0.45 * np.cos(th - 0.9 - at * 7))   # deeper on one side of the limb
+        along = (z - at) / (2 * half) * TAU + 0.8 * np.sin(th * 2 + at * 30) + 0.35 * th
+        out = out + depth * w * ripple(along, k, seed=at * 17)
     return out
 
 
@@ -123,12 +146,12 @@ def drapes(p, top, bottom, count=11, depth=0.0018):
     """Long folds falling from `top` to `bottom`, deepest at the foot, each wavering: a shirt's slack, a robe's."""
     z = p[:, 2]
     t = np.clip((top - z) / max(top - bottom, 1e-6), 0.0, 1.0)
-    return depth * t ** 1.5 * (0.5 + 0.5 * np.sin(around(p) * count + 3.0 * np.sin(z * 9.0)))
+    return depth * t ** 1.5 * ripple(around(p) + 0.35 * np.sin(z * 9.0), count, seed=top * 7)
 
 
 def gathers(p, at, half, count=16, depth=0.002):
     """Cloth gathered into a band (a cuff, a waist): short close pleats either side of it."""
-    return depth * _bump(p[:, 2], at, half) * (0.5 + 0.5 * np.sin(around(p) * count))
+    return depth * _bump(p[:, 2], at, half) * ripple(around(p) + 0.2 * np.sin(p[:, 2] * 60), count, seed=at * 5)
 
 
 # -- fields over the body (negative inside the garment)
@@ -228,6 +251,44 @@ def _stud(sh, i, size, slot, depth=None):
     sh.add(v, faces, slot, [i] * 8)
 
 
+def seam(sh, pick, radius=0.0011, slot=SLOT['hem'], order=2):
+    """A seam: a fine raised cord along the shell's vertices `pick` (a mask of them), in order along axis `order`."""
+    ids = np.nonzero(pick)[0]
+    if len(ids) < 4:
+        return
+    ids = ids[np.argsort(sh.rest[ids, order])]
+    keep = [ids[0]]
+    for i in ids[1:]:   # a vertex every few millimetres along it
+        if np.linalg.norm(sh.rest[i] - sh.rest[keep[-1]]) > 0.006:
+            keep.append(i)
+    if len(keep) > 2:
+        _cord(sh, keep, radius, slot)
+
+
+def side_seams(sh, top, bottom):
+    """The seams down a torso's sides, under each arm, from `top` to `bottom`."""
+    r, z = sh.rest, sh.rest[:, 2]
+    torso = sh.alpha[:, PIECE['torso']] > 0.8
+    for x in (1, -1):
+        th = np.mod(np.arctan2(r[:, 1], r[:, 0] * x), TAU)
+        seam(sh, torso & (np.minimum(th, TAU - th) < 0.06) & (z < top) & (z > bottom))
+
+
+def leg_seams(sh, top, bottom):
+    """The seams down each leg's outer side."""
+    r, z = sh.rest, sh.rest[:, 2]
+    for side, x in (('L', 1), ('R', -1)):
+        leg = sh.alpha[:, PIECE[f'leg_{side}']] > 0.8
+        c = r[leg, 0].mean() if leg.any() else 0.1 * x
+        th = np.mod(np.arctan2(r[:, 1], (r[:, 0] - c) * x), TAU)
+        seam(sh, leg & (np.minimum(th, TAU - th) < 0.08) & (z < top) & (z > bottom))
+
+
+def edge_band(body, mats, name, parts, push, slot=SLOT["hem"], roll=0.0016, folds=None):
+    """A band laid over a garment's edge: a cuff, a collar, a waistband, a boot's turned top."""
+    return worn(body, mats, name, parts, push, thick=0.0024, folds=folds, roll=roll, roll_slot=slot, slots=_all(slot))
+
+
 def laces(sh, low, high, crosses=4, half=0.018, slot=SLOT['leather']):
     """A lace across an opening at the front, zigzagging between eyelets either side from `high` down to `low`."""
     ids = [i for k, z in enumerate(np.linspace(high, low, crosses * 2))
@@ -269,7 +330,7 @@ def shirt(body, mats, name, sleeve='long', neck='v', hem=HIP_Z + 0.02, opening=0
     base = BAND[band]
 
     def push(p):
-        e = base + 0.007 * np.clip((CHEST_Z - p[:, 2]) / 0.25, 0, 1)
+        e = base + 0.0045 * np.clip((CHEST_Z - p[:, 2]) / 0.25, 0, 1) * (1 - 0.6 * _bump(p[:, 2], WAIST_Z, 0.07))
         if puff:   # full in the sleeves, gathered above the elbow and at the cuff
             arm = (np.abs(p[:, 0]) > 0.17) & (p[:, 2] < 1.44)
             e = e + arm * puff * (_bump(p[:, 2], 1.31, 0.11) + 0.9 * _bump(p[:, 2], 1.03, 0.1))
@@ -284,13 +345,24 @@ def shirt(body, mats, name, sleeve='long', neck='v', hem=HIP_Z + 0.02, opening=0
         if cuffs and sleeve == 'long':
             f = f + gathers(p, WRIST_Z + 0.02, 0.02, 18, 0.0018) * arm
         if puff:
-            f = f + arm * puff * 0.25 * (0.5 + 0.5 * np.sin(_limb_angle(p) * 9))
+            f = f + arm * puff * 0.25 * ripple(_limb_angle(p) + 0.4 * np.sin(p[:, 2] * 30), 9, seed=3.0)
         return f
 
     def extras(sh):
         if lace and neck in ('v', 'deep') and not opening:
             laces(sh, NECK_Z - 0.01 - depth + 0.012, NECK_Z - 0.025)
-    return [worn(body, mats, name, parts, push, folds=folds, extras=extras)]
+        side_seams(sh, 1.38, hem + 0.01)
+        if end is not None:   # the seams round the shoulders, where the sleeves are set in
+            arm = sum(sh.alpha[:, PIECE[a]] for a in ARMS)
+            seam(sh, (np.abs(arm - 0.5) < 0.12) & (sh.rest[:, 2] > 1.3), order=1)
+    out = [worn(body, mats, name, parts, push, folds=folds, extras=extras)]
+    if end is not None and sleeve in ('long', 'short') and not puff:   # its cuffs
+        out.append(edge_band(body, mats, f'{name}_cuffs', {a: (lambda p: np.abs(p[:, 2] - (end + 0.016)) - 0.016) for a in ARMS},
+                        lambda p: base + 0.0022, folds=lambda p, n: gathers(p, end + 0.016, 0.016, 16, 0.001)))
+    if neck in ('round', 'square', 'high') and not off_shoulder:   # its collar band
+        out.append(edge_band(body, mats, f'{name}_collar', {'torso': lambda p: np.abs(neckline(p, depth, 0.02, width) + 0.008) - 0.008},
+                        lambda p: base + 0.002))
+    return out
 
 
 def vest(body, mats, name='vest', laced=True, hem=WAIST_Z - 0.03):
@@ -307,11 +379,21 @@ def vest(body, mats, name='vest', laced=True, hem=WAIST_Z - 0.03):
 def belt(body, mats, name='belt', z=WAIST_Z - 0.01, width=0.035, sash=False):
     """A belt round the waist, buckled at the front; a sash is wider and of cloth, gathered round."""
     slot = SLOT['accent'] if sash else SLOT['leather']
+    def extras(sh):
+        if sash:
+            return
+        buckle(sh)
+        for x in (0.035, 0.06):   # the strap's end through its keepers, beside the buckle
+            i = _near_front(sh, z, x, 0.02)
+            if i is not None:
+                _stud(sh, i, (0.022, width * 0.7), SLOT['leather'], depth=0.004)
+        i = _near_front(sh, z, -0.05, 0.02)
+        if i is not None:
+            _stud(sh, i, (0.007, width * 1.15), SLOT['leather'], depth=0.004)   # a keeper
     return [worn(body, mats, name, {'torso': lambda p: np.abs(p[:, 2] - z) - width / 2},
                  BAND['belt'] + (0.004 if sash else 0.0), thick=0.003,
                  folds=(lambda p, n: gathers(p, z, width, 22, 0.002)) if sash else None,
-                 roll=0.0 if sash else 0.0015, roll_slot=SLOT['leather'],
-                 extras=None if sash else buckle, slots=_all(slot))]
+                 roll=0.0 if sash else 0.0015, roll_slot=SLOT['leather'], extras=extras, slots=_all(slot))]
 
 
 def strap(body, mats, name, cross=False, belt_too=False, disc=False):
@@ -344,7 +426,7 @@ def sash(body, mats, name, waist=True):
     """A sash over the left shoulder down across the chest to the right hip, and wound round the waist."""
     out = [worn(body, mats, name, {'torso': lambda p: slab(p, (0.0, 0.0, 1.2), (0.55, 0.0, 0.83), 0.11)},
                 BAND['over'] + 0.004, thick=0.003,
-                folds=lambda p, n: 0.0025 * (0.5 + 0.5 * np.sin((p[:, 0] * 0.83 - p[:, 2] * 0.55) * 260)), roll=0.0,
+                folds=lambda p, n: 0.0025 * ripple((p[:, 0] * 0.83 - p[:, 2] * 0.55) * 40, 6, seed=5.0), roll=0.0,
                 slots=_all(SLOT['accent']))]
     return out + (belt(body, mats, f'{name}_waist', width=0.07, sash=True) if waist else [])
 
@@ -363,10 +445,19 @@ def pants(body, mats, name, length='ankle', baggy=0.0):
 
     def folds(p, n):
         f = wrinkles(p, [(KNEE_Z, 0.06, 3), (foot + 0.05, 0.05, 4)], depth=0.0022)
-        if baggy:
-            f = f + baggy * 0.35 * (0.5 + 0.5 * np.sin(_limb_angle(p) * 7 + p[:, 2] * 40))
+        if baggy:   # its fullness folds over the thighs, gathered smooth into the band below the knee
+            fade = np.clip((p[:, 2] - foot - 0.04) / 0.06, 0, 1)
+            f = f + baggy * 0.35 * fade * ripple(_limb_angle(p) + p[:, 2] * 6, 7, seed=4.0)
         return f
-    return [worn(body, mats, name, parts, push, folds=folds, roll=0.0024)]
+    def extras(sh):
+        leg_seams(sh, HIP_Z - 0.02, foot + 0.01)
+    out = [worn(body, mats, name, parts, push, folds=folds, roll=0.0024, extras=extras)]
+    out.append(edge_band(body, mats, f'{name}_waistband', {'torso': lambda p: np.abs(p[:, 2] - (WAIST_Z - 0.05)) - 0.02},
+                    BAND['legs'] + 0.0025, folds=lambda p, n: gathers(p, WAIST_Z - 0.05, 0.02, 20, 0.0012)))
+    if baggy:   # breeches gathered into a band below the knee
+        out.append(edge_band(body, mats, f'{name}_garters', {leg: (lambda p: np.abs(p[:, 2] - (foot + 0.012)) - 0.012) for leg in LEGS},
+                             BAND['legs'] + 0.0045))
+    return out
 
 
 def tights(body, mats, name='tights'):
@@ -412,7 +503,7 @@ def loincloth(body, mats, name, long=False):
                                fold_depth=0.12, panels=[(-0.42, 0.42), (math.pi - 0.42, math.pi + 0.42)])]
 
 
-def skirt(body, mats, name, top=WAIST_Z - 0.02, hem=0.05, flare=0.12, folds=12, belted=False, slit=False, ease=0.012):
+def skirt(body, mats, name, top=WAIST_Z - 0.02, hem=0.1, flare=0.1, folds=12, belted=False, slit=False, ease=0.012):
     """A skirt hung from the waist (or the hips) to `hem`, flaring, folded; `belted` buckled at its top, `slit` open up
     one side."""
     import drape
@@ -421,10 +512,11 @@ def skirt(body, mats, name, top=WAIST_Z - 0.02, hem=0.05, flare=0.12, folds=12, 
     return out + (belt(body, mats, f'{name}_belt', z=top - 0.005) if belted else [])
 
 
-def hood(body, mats, name='hood'):
-    """A hood over the head, open at the face, its tail falling behind, its cowl over the shoulders."""
+def hood(body, mats, name='hood', cloak=None, neck=None):
+    """A hood over the head, open at the face, its tail falling behind, sewn to a cloak's collar (`cloak`) or a
+    garment's neckline (`neck`, a robe's top); alone its cowl falls over the shoulders."""
     import drape
-    return [drape.Hood(name, mats, body.rest[body.alpha[:, PIECE['skull']] > 0.5])]
+    return [drape.Hood(name, mats, body.rest[body.alpha[:, PIECE['skull']] > 0.5], cloak=cloak, neck=neck)]
 
 
 def cloak(body, mats, name, hem=0.42, hooded=False, fur=False, short=False):
@@ -435,15 +527,16 @@ def cloak(body, mats, name, hem=0.42, hooded=False, fur=False, short=False):
     out = [c, drape.Clasp(f'{name}_clasp', mats, c)]
     if fur:
         out.append(drape.Fur(f'{name}_fur', mats, c))
-    return out + (hood(body, mats, f'{name}_hood') if hooded else [])
+    return out + (hood(body, mats, f'{name}_hood', cloak=c) if hooded else [])
 
 
-def robe(body, mats, name, hooded=False, sleeves='bell', hem=ANKLE_Z + 0.03, belted=True, stripes=False):
+def robe(body, mats, name, hooded=False, sleeves='bell', hem=0.3, belted=True, stripes=False):
     """A robe: loose over the shoulders and chest, its sleeves belling from the elbow, its skirt hung from the belt to
     the feet; hooded, or (a priest's) with a band of stripes down its front from the collar to the hem."""
     import drape
     out = shirt(body, mats, f'{name}_top', 'long', 'round', hem=WAIST_Z - 0.08, lace=False, band='over')
-    out += [drape.Skirt(f'{name}_skirt', mats, WAIST_Z, hem, ease=0.016, flare=0.05, folds=12, fold_depth=0.13)]
+    skirt_ = drape.Skirt(f'{name}_skirt', mats, WAIST_Z, hem, ease=0.016, flare=0.05, folds=12, fold_depth=0.13)
+    out += [skirt_]
     if stripes:   # the band down the front: on the chest a strip of the shell, on the skirt a panel over its front
         out += [worn(body, mats, f'{name}_stripe', {'torso': lambda p: np.maximum(
                      np.where(p[:, 1] < 0, np.abs(p[:, 0]) - 0.035, 1.0),
@@ -454,9 +547,9 @@ def robe(body, mats, name, hooded=False, sleeves='bell', hem=ANKLE_Z + 0.03, bel
     if sleeves == 'bell':
         out += [drape.Bell(f'{name}_sleeve_{s}', mats, s, start=ELBOW_Z + 0.06, length=0.26, ease=0.012, flare=0.035)
                 for s in 'LR']
-    if belted:
-        out += belt(body, mats, f'{name}_cord', z=WAIST_Z - 0.01, width=0.02, sash=True)
-    return out + (hood(body, mats, f'{name}_hood') if hooded else [])
+    if belted:   # a rope belt round the skirt's top, knotted at the front, its ends hanging
+        out += [drape.Cord(f'{name}_cord', mats, skirt_, row=1), drape.Tails(f'{name}_tails', mats, at=(0.03, -0.15, WAIST_Z - 0.02))]
+    return out + (hood(body, mats, f'{name}_hood', neck=out[0]) if hooded else [])
 
 
 def tunic(body, mats, name, sleeve='short', neck='square', hem=0.66, belted=True, split=True, band='over'):
@@ -470,7 +563,7 @@ def tunic(body, mats, name, sleeve='short', neck='square', hem=0.66, belted=True
     return out + (belt(body, mats, f'{name}_belt') if belted else [])
 
 
-def gown(body, mats, name, sleeve='puff', neck='square', hem=0.06, flare=0.15, folds=18):
+def gown(body, mats, name, sleeve='puff', neck='square', hem=0.1, flare=0.13, folds=18):
     """A gown: a close bodice to the waist, sleeves puffed (or long, or none), its skirt falling from the waist to the
     floor in deep folds."""
     import drape
@@ -501,7 +594,7 @@ def toga(body, mats, name='toga'):
     over = lambda p: np.maximum(slab(p, (0.0, 0.0, 1.25), (0.5, 0.0, 0.87), 0.36), p[:, 2] - NECK_Z)   # noqa: E731
     top = [worn(body, mats, f'{name}_top', {'torso': lambda p: np.minimum(over(p), torso(p, 1.2, HIP_Z, 0.0)),
                                              'arm_L': lambda p: 1.36 - p[:, 2]}, BAND['over'],
-                folds=lambda p, n: 0.003 * (0.5 + 0.5 * np.sin((p[:, 0] * 0.87 - p[:, 2] * 0.5) * 150)))]
+                folds=lambda p, n: 0.003 * ripple((p[:, 0] * 0.87 - p[:, 2] * 0.5) * 24, 6, seed=6.0))]
     return (top + [drape.Skirt(f'{name}_skirt', mats, HIP_Z + 0.06, KNEE_Z - 0.02, ease=0.02, flare=0.06, folds=10,
                                fold_depth=0.14)] + belt(body, mats, f'{name}_belt', z=WAIST_Z, width=0.04, sash=True))
 
@@ -538,8 +631,24 @@ def shoes(body, mats, name, top=ANKLE_Z + 0.04, cuff=False, laced=False):
                     ids.append(cand[np.argmin(np.abs(sh.rest[cand, 0] - x0 - (0.012 if k % 2 else -0.012)))])
             if len(ids) > 2:
                 _cord(sh, ids, 0.0012, SLOT['hem'])
-    return [worn(body, mats, name, parts, BAND['feet'], thick=0.003, folds=folds, roll=0.0045 if cuff else 0.0028,
-                 roll_slot=SLOT['leather'], extras=extras, slots=_all(SLOT['leather']))]
+    def extras2(sh):
+        extras(sh)
+        r = sh.rest
+        for side, x in (('L', 1), ('R', -1)):   # a seam up the back of the shaft
+            leg = sh.alpha[:, PIECE[f'leg_{side}']] > 0.8
+            seam(sh, leg & (r[:, 1] > 0.0) & (np.abs(r[:, 0] - 0.105 * x) < 0.009) & (r[:, 2] > 0.1) & (r[:, 2] < top - 0.01),
+                 slot=SLOT['sole'])
+    out = [worn(body, mats, name, parts, BAND['feet'], thick=0.003, folds=folds, roll=0.0045 if cuff else 0.0028,
+                roll_slot=SLOT['leather'], extras=extras2, slots=_all(SLOT['leather']))]
+    # the sole and heel: thick dark leather under the foot, a heel block behind
+    out.append(worn(body, mats, f'{name}_soles', {f: (lambda p: np.minimum(p[:, 2] - 0.014, 1.0)) for f in FEET},
+                    BAND['feet'] + 0.004, thick=0.006, roll=0.0, slots=_all(SLOT['sole']),
+                    folds=lambda p, n: 0.006 * np.clip((p[:, 1] - 0.0) / 0.05, 0, 1) * (p[:, 2] < 0.02)))
+    if cuff:   # the shaft's top turned down over itself
+        out.append(edge_band(body, mats, f'{name}_cuffs', {leg: (lambda p, t=top: np.abs(p[:, 2] - (t - 0.025)) - 0.025) for leg in LEGS},
+                        BAND['feet'] + 0.004, slot=SLOT['leather'], roll=0.003,
+                        folds=lambda p, n: wrinkles(p, [(top - 0.025, 0.025, 2)], 0.002)))
+    return out
 
 
 def sandals(body, mats, name='sandals'):
@@ -585,8 +694,8 @@ def _wardrobe():
     add('casual_cloak', lambda b, m: cloak(b, m, 'casual_cloak'))
     add('casual_cloak_hooded', lambda b, m: cloak(b, m, 'casual_cloak_hooded', hooded=True))
     add('casual_cloak_short', lambda b, m: cloak(b, m, 'casual_cloak_short', short=True))
-    add('formal_cloak', lambda b, m: cloak(b, m, 'formal_cloak', hem=0.12, fur=True))
-    add('formal_cloak_hooded', lambda b, m: cloak(b, m, 'formal_cloak_hooded', hem=0.12, fur=True, hooded=True))
+    add('formal_cloak', lambda b, m: cloak(b, m, 'formal_cloak', hem=0.26, fur=True))
+    add('formal_cloak_hooded', lambda b, m: cloak(b, m, 'formal_cloak_hooded', hem=0.26, fur=True, hooded=True))
     add('khajiit_suit', suit)
     add('dwynnen_surcoat', lambda b, m: tunic(b, m, 'dwynnen_surcoat', 'none', 'v', hem=0.58))
     add('short_tunic', lambda b, m: tunic(b, m, 'short_tunic', 'short', 'square', hem=0.72, split=False))
@@ -687,13 +796,18 @@ LAYERS = [n for n in WARDROBE if n not in VARIANTS]
 # how much nearer each kind of layer is drawn than it lies (metres), so what Daggerfall draws over lies over where two
 # meet: the clothes' bands in their order, armour over clothes, and what hangs (skirts, robes, cloaks) over armour
 ORDER = {'skin': 0.0, 'legs': 0.0015, 'feet': 0.003, 'shirt': 0.0045, 'over': 0.006, 'belt': 0.0075, 'armour': 0.02,
-         'drape': 0.03}
+         'drape': 0.03, 'cloak': 0.05}
 BAND_OF = {'tights': 'skin', 'khajiit_suit': 'skin', 'casual_pants': 'legs', 'breeches': 'legs', 'loincloth': 'legs',
            'loincloth_long': 'legs', 'shoes': 'feet', 'tall_boots': 'feet', 'boots': 'feet', 'boots_laced': 'feet',
            'sandals': 'feet', 'belt': 'belt', 'waist_sash': 'belt', 'sash': 'belt', 'straps': 'belt',
            'straps_disc': 'belt', 'straps_cross': 'belt', 'challenger_straps': 'belt', 'champion_straps': 'belt',
            'armbands': 'belt', 'fancy_armbands': 'belt', 'eodoric': 'belt', 'formal_eodoric': 'belt', 'vest': 'over',
            'open_tunic': 'over', 'toga': 'over', 'kimono': 'over', 'brassiere': 'shirt', 'formal_brassiere': 'shirt'}
+
+
+def drape_order(name):
+    """A garment's drapes' bias: a cloak's over the skirts and robes it hangs against, any other's over armour."""
+    return ORDER['cloak'] if 'cloak' in name else ORDER['drape']
 
 
 def order_of(name):

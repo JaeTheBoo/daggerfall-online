@@ -244,6 +244,7 @@ class Shell:
         me.polygons.foreach_set('use_smooth', [True] * len(me.polygons))
         me.update()
         sk.alpha, sk.axes = np.concatenate(al), self.body.axes
+        sk.loops = self.loops()   # its edges' loops, by its outer vertices (the mesh's first): a hood's seam reads one
         return sk
 
 
@@ -274,3 +275,19 @@ def blend(alpha, parts, outside=1.0):
         f = f + a * field
         left = left - a
     return f + np.clip(left, 0.0, 1.0) * outside
+
+
+def ripple(x, count, seed=0.0, rise=0.72, sharp=0.55):
+    """Cloth's folds round or along a garment, as a share of their depth (0 to 1, never below the cloth's line), at
+    `x` (radians round, or a length along) with about `count` folds a turn: each fold a slow rise to its ridge and a
+    sharp fall into its crease on one side (`rise` the share of a fold the rise takes), their spacing wandering and
+    their depths uneven, so no two folds are alike and none is the mirror of another."""
+    x = np.asarray(x, float)
+    s1, s2, s3 = math.sin(seed * 12.9898) * 43758.5453 % TAU, seed * 2.17 + 0.4, seed * 3.71 + 1.3
+    phase = x * count + s1 + 0.95 * np.sin(x * count * 0.37 + s2) + 0.45 * np.sin(x * count * 0.61 + s3)
+    p = np.mod(phase / TAU, 1.0)
+    up = np.clip(p / rise, 0, 1)
+    down = np.clip((1 - p) / (1 - rise), 0, 1)
+    f = np.where(p < rise, 0.5 - 0.5 * np.cos(up * math.pi), down ** sharp)
+    depth = 0.55 + 0.45 * np.sin(x * count * 0.23 + s3 * 1.7) * np.sin(x * count * 0.11 + s2)
+    return f * np.clip(depth + 0.25, 0.15, 1.0)

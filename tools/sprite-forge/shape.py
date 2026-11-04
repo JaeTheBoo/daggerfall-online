@@ -23,6 +23,9 @@ DEFAULT = {
     'torso_pw': [1.0] * len(TORSO), 'torso_pd': [1.0] * len(TORSO), 'arm_p': [1.0] * len(ARM), 'leg_p': [1.0] * len(LEG),
 }
 SHAPE = dict(DEFAULT)
+# a shape file's `pinned` keys are set by hand and never fitted: the woman's head, which her archive's helm hides, so
+# that a fit would shrink it and grow the helm to fill the same outline
+PINNED = 'pinned'
 HEAD_PARTS = ('coif', 'helm', 'nasal', 'cheek_L', 'cheek_R', 'horn_L', 'horn_R')
 HELM_PARTS = ('helm', 'nasal', 'cheek_L', 'cheek_R', 'horn_L', 'horn_R')
 
@@ -35,10 +38,12 @@ def load_shape(path):
 
 
 def write_shape(path, shape):
-    def r(v):
+    def r(k, v):
+        if k == PINNED:
+            return list(v)
         return [round(float(x), 4) for x in v] if isinstance(v, (list, tuple, np.ndarray)) else round(float(v), 4)
     with open(path, 'w') as fh:
-        fh.write(json.dumps({k: r(v) for k, v in shape.items()}, indent=1) + '\n')
+        fh.write(json.dumps({k: r(k, v) for k, v in shape.items()}, indent=1) + '\n')
 
 
 def _radial(p, cx, cy, s):

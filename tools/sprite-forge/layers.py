@@ -225,12 +225,13 @@ class Layer:
 
 def wardrobe_layers(body, classify, want=None):
     """The wardrobe's layers over `body`, each garment in a dye's grey: its shells (`<garment>`), its drapes over the
-    body (`<garment>_drape`) and over armour (`<garment>_plated`)."""
+    body (`<garment>_drape`) and over armour (`<garment>_plated`), and a cloak's clear of a full skirt
+    (`<garment>_skirted`)."""
     W = Dressed(body)
     E = None
     out = []
     for name in clothes.LAYERS:
-        if want and not any(w in (name, f'{name}_drape', f'{name}_plated') for w in want):
+        if want and not any(w in (name, f'{name}_drape', f'{name}_plated', f'{name}_skirted') for w in want):
             continue
         made = clothes.wear(name, W.skins[0], grey=True)
         shells = [m for m in made if not isinstance(m, drape.Drape)]
@@ -241,18 +242,28 @@ def wardrobe_layers(body, classify, want=None):
         if shells:
             out.append(Layer(name, W, [s.ob for s in shells], classify, dye=True, order=clothes.order_of(name)))
         if hangs:
-            out.append(Layer(f'{name}_drape', W, [], classify, hangs, dye=True, order=clothes.ORDER['drape']))
+            out.append(Layer(f'{name}_drape', W, [], classify, hangs, dye=True, order=clothes.drape_order(name)))
             if E is None:
                 E = envelope(body)
             plated = [m for m in clothes.wear(name, W.skins[0], grey=True)]
-            for m in plated:
-                if not isinstance(m, drape.Drape):
-                    bpy.data.objects.remove(m.ob, do_unlink=True)
+            W.skins += [m for m in plated if not isinstance(m, drape.Drape)]   # posed for its drapes, never drawn
             plated = [m for m in plated if isinstance(m, drape.Drape)]
             for d in plated:
                 d.over = ('body',)
             out.append(Layer(f'{name}_plated', W, [], classify, plated, over=E, dye=True,
-                             order=clothes.ORDER['drape']))
+                             order=clothes.drape_order(name)))
+            if 'cloak' in name:   # and a cloak hung clear of a full skirt (a gown's, a robe's)
+                skirted = [m for m in clothes.wear(name, W.skins[0], grey=True) if isinstance(m, drape.Drape)]
+                clear = drape.Skirt(f'{name}_clear', [mat for mat in W.M.values()][:1], clothes.WAIST_Z - 0.02, 0.1,
+                                    ease=0.016, flare=0.13, folds=18, fold_depth=0.2, rows=22, cols=48)
+                clear.over = ('body',)
+                clear.ob.hide_render = True
+                for d in skirted:
+                    d.over = ('body',)
+                    if isinstance(d, drape.Cloak):
+                        d.clear = clear
+                out.append(Layer(f'{name}_skirted', W, [], classify, skirted, dye=True,
+                                 order=clothes.drape_order(name)))
     return out
 
 
@@ -304,7 +315,8 @@ def render(layer, anim, frame, view, per, tmp, names):
     for ob in layer.obs:
         ob.hide_render = False
     if isinstance(layer.fighter, Dressed):   # a frame poses the layer's own skins and the body under them alone
-        layer.fighter.active = {ob.name for ob in layer.obs} | {'body'}
+        layer.fighter.active = ({ob.name for ob in layer.obs} | {'body'}
+                                | {n for d in layer.drapes for n in getattr(d, 'needs', ())})
     layer.fighter.place(p, gear)   # its hands' fists, its weapon shown or not, the bow's string made
     if layer.drapes:   # its drapes hung again over the body as it stands, or over the armour's envelope
         over = layer.over or layer.fighter

@@ -5,7 +5,8 @@
 //   - the variants: a variant picks its garments, past the list in turn
 //   - the armour: a piece's set by its material, leather and chain and each plate metal, none past them
 //   - the look: the worn layers and their dyes; a hood down under a helm; drapes over armour when armour is worn;
-//     the padding under armour with nothing over the chest; only layers the body has
+//     a cloak clear of a skirt to the ankles; the padding under armour with nothing over the chest; only layers the
+//     body has
 import '../../modsOff.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -16,7 +17,7 @@ import TEMPLATES from '../../../src/characters/itemTemplates.json' with { type: 
 import { EQUIP_SLOTS } from '../../../src/systems/equip.js';
 import { ARMOR_MATERIAL } from '../../../src/systems/armorMaterials.js';
 import { DYE_COLORS } from '../../../src/characters/dyes.js';
-import { GARMENTS_OF_TEMPLATE, ARMOUR_PIECE, garmentsOf, armourSet, wornLook } from '../../../src/systems/studioArt/forgeWardrobe.js';
+import { GARMENTS_OF_TEMPLATE, ARMOUR_PIECE, FULL_SKIRT, garmentsOf, armourSet, wornLook } from '../../../src/systems/studioArt/forgeWardrobe.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 const CLOTHES = readFileSync(join(root, 'tools/sprite-forge/clothes.py'), 'utf8');
@@ -76,4 +77,21 @@ test('FW4: the worn look - dyed garments, a hood down under a helm, drapes over 
   const shirted = wornLook(slots, drawn);
   assert.ok(shirted.gear.includes('shirt_long_v') && !shirted.gear.includes('under_steel'), 'a shirt under the plate instead');
   assert.equal(wornLook([], drawn).gear.length, 0);
+});
+
+test('FW5: a cloak over a skirt to the ankles hangs clear of it where the body has that layer, over armour still over the armour', () => {
+  const worn = new Set(Object.values(GARMENTS_OF_TEMPLATE).flat().flatMap((v) => v.split(' ')));
+  for (const g of FULL_SKIRT) assert.ok(worn.has(g), `${g} is a garment a template wears`);
+  const drawn = Object.fromEntries(['day_gown', 'day_gown_drape', 'casual_cloak_drape', 'casual_cloak_skirted',
+    'casual_cloak_plated', 'cuirass_steel'].map((n) => [n, ['idle']]));
+  const slots = [];
+  slots[EQUIP_SLOTS.ChestClothes] = piece(196, { dye: DYE_COLORS.Blue });
+  slots[EQUIP_SLOTS.Cloak1] = piece(191, { variant: 0, dye: DYE_COLORS.DarkBrown });
+  const gowned = wornLook(slots, drawn);
+  assert.deepEqual(gowned.gear.sort(), ['casual_cloak_skirted', 'day_gown', 'day_gown_drape']);
+  assert.equal(gowned.dyes.casual_cloak_skirted, DYE_COLORS.DarkBrown);
+  delete drawn.casual_cloak_skirted;
+  assert.ok(wornLook(slots, drawn).gear.includes('casual_cloak_drape'), 'no such layer drawn: its plain drape');
+  slots[EQUIP_SLOTS.ChestArmor] = piece(102, { material: ARMOR_MATERIAL.Steel });
+  assert.ok(wornLook(slots, drawn).gear.includes('casual_cloak_plated'), 'over armour: hung over the armour');
 });

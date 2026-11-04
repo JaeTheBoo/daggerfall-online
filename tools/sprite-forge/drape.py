@@ -3,7 +3,9 @@ posed. At each station down the cloth it is laid round the outline of everything
 the posed body's points in that slice (and of whatever it is worn over, armour too), pushed out by its ease. So a
 stepping knee pushes a robe forward, a trailing leg pushes a cloak back, and the cloth never cuts into what it covers.
 Down the cloth the outline never narrows faster than cloth hangs, so a skirt drapes over a knee and down from it; its
-folds only ever stand out from that line.
+folds only ever stand out from that line. The middle it is laid round is smoothed down it, never jumping from one
+station to the next, and a cloak's is held below the shoulder blades, where it hangs straight. What it must clear is
+each slice's hull widened over its neighbours and smoothed, so it spans the body's hollows and never bands across.
 
 A skirt hangs round the legs from a height on the body; a cloak hangs behind the body from the shoulders, round the back
 from one side to the other. Each hangs down the world when the body stands and along the body when it lies. Each is one
@@ -11,6 +13,8 @@ grid of rows and columns, two-faced: its cloth outside, its lining inside, its e
 import math
 
 import numpy as np
+
+from clothkit import ripple
 
 TAU = 2 * math.pi
 
@@ -20,30 +24,55 @@ def _unit(v):
     return v / max(np.linalg.norm(v), 1e-12)
 
 
-def hull_radius(pts2, centre, th):
-    """The distance from `centre` to the convex hull of 2D points `pts2` along each direction `th`."""
+def _shift(a, s, axis, mode):
+    """`a` moved `s` along `axis`: its ends wrapped round ('wrap') or repeated."""
+    if mode == 'wrap':
+        return np.roll(a, s, axis=axis)
+    return np.take(a, np.clip(np.arange(a.shape[axis]) - s, 0, a.shape[axis] - 1), axis=axis)
+
+
+def blur(a, passes, axis=0, mode='edge'):
+    """`a` smoothed along `axis`, a quarter of each neighbour a pass: 'hold' keeps its first and last as they are,
+    'wrap' smooths round a closed drape, 'edge' smooths its ends against themselves."""
+    a = np.array(a, float)
+    for _ in range(passes):
+        b = 0.25 * _shift(a, 1, axis, mode) + 0.5 * a + 0.25 * _shift(a, -1, axis, mode)
+        if mode == 'hold':
+            ends = [0, a.shape[axis] - 1]
+            np.put_along_axis(b, np.array(ends).reshape([-1 if i == axis else 1 for i in range(a.ndim)]),
+                              np.take(a, ends, axis=axis), axis=axis)
+        a = b
+    return a
+
+
+def clearance(hull, reach=3, across='edge'):
+    """The least a drape lies out from its middle, rows by columns, to clear what it covers: `hull` widened `reach`
+    rows and columns round and smoothed within that widening, so it spans a body's hollows and bumps as cloth does
+    and never dips below any point it widened over. `across` is how its columns end ('wrap' round a closed drape)."""
+    c = np.array(hull, float)
+    for _ in range(reach):
+        c = np.maximum.reduce([_shift(c, 1, 0, 'edge'), c, _shift(c, -1, 0, 'edge')])
+        c = np.maximum.reduce([_shift(c, 1, 1, across), c, _shift(c, -1, 1, across)])
+    return blur(blur(c, reach, 0), reach, 1, across)
+
+
+def hull_reach(pts2, centre, th):
+    """How far from `centre` along each direction `th` a point must lie to be outside the convex hull of 2D points
+    `pts2`: where the ray leaves the hull, or 0 where it never meets it (a centre may lie outside the hull)."""
     from scipy.spatial import ConvexHull
-    if len(pts2) < 3:
-        return np.full(len(th), 0.05)
     try:
-        h = ConvexHull(pts2)
+        poly = pts2[ConvexHull(pts2).vertices]
     except Exception:   # a slice too thin to span an area
-        r = np.linalg.norm(pts2 - centre, axis=1).max()
-        return np.full(len(th), r)
-    poly = pts2[h.vertices]
-    a, b = poly, np.roll(poly, -1, axis=0)
+        return np.zeros(len(th))
+    a, e = poly, np.roll(poly, -1, axis=0) - poly
     d = np.stack([np.cos(th), np.sin(th)], axis=1)
-    e = b - a
     rel = a - centre
-    # centre + t d = a + s e: t and s from the 2x2 system for each direction and edge
     den = d[:, None, 0] * (-e[None, :, 1]) - d[:, None, 1] * (-e[None, :, 0])
     with np.errstate(divide='ignore', invalid='ignore'):
         t = (rel[None, :, 0] * (-e[None, :, 1]) - rel[None, :, 1] * (-e[None, :, 0])) / den
         s = (d[:, None, 0] * rel[None, :, 1] - d[:, None, 1] * rel[None, :, 0]) / den
-    ok = (s >= -1e-6) & (s <= 1 + 1e-6) & (t > 0)
-    t = np.where(ok, t, np.inf)
-    r = t.min(axis=1)
-    return np.where(np.isfinite(r), r, np.linalg.norm(pts2 - centre, axis=1).max())
+    t = np.where((s >= -1e-6) & (s <= 1 + 1e-6) & np.isfinite(t), t, -np.inf)
+    return np.maximum(t.max(axis=1), 0.0)
 
 
 class Frame:
@@ -136,6 +165,7 @@ class Drape:
 ARM = (1, 2)   # anatomy.PIECES' arms
 FEET = (6, 7)   # and its bare feet
 UPPER_ARM_Z = 1.2   # at rest, above the elbow
+SHOULDER_CAP_Z = 1.40   # at rest, the shoulders' caps: a cloak lies over them
 
 
 def arm_points(fighter, side, names=None, rigid=()):
@@ -172,11 +202,13 @@ def posed_points(fighter, names=None, rigid=(), arms='none'):
             arm = sk.alpha[:, list(ARM)].sum(axis=1) > 0.5
             keep = ~(sk.alpha[:, list(FEET)].sum(axis=1) > 0.5)   # a hem brushes the feet; they do not carry it
             if arms != 'all':
-                keep &= ~arm if arms == 'none' else (~arm | (sk.rest[:, 2] > UPPER_ARM_Z))
+                above = {'none': np.inf, 'caps': SHOULDER_CAP_Z, 'upper': UPPER_ARM_Z}[arms]
+                keep &= ~arm | (sk.rest[:, 2] > above)
             co = co[keep]
         pts.append(co)
     # the armour a drape hangs over: a skirt the body's own (never what the arms carry), a cloak the shoulders' too
-    carried = {'none': ('pelvis', 'spine', 'chest', 'thigh_L', 'thigh_R', 'shin_L', 'shin_R', 'foot_L', 'foot_R'),
+    body = ('pelvis', 'spine', 'chest', 'thigh_L', 'thigh_R', 'shin_L', 'shin_R', 'foot_L', 'foot_R')
+    carried = {'none': body, 'caps': body + ('clav_L', 'clav_R'),
                'upper': ('pelvis', 'spine', 'chest', 'thigh_L', 'thigh_R', 'shin_L', 'shin_R', 'foot_L', 'foot_R',
                          'clav_L', 'clav_R', 'uarm_L', 'uarm_R'),
                'all': None}[arms]
@@ -222,111 +254,152 @@ class Skirt(Drape):
         top = pelvis + F.up * (self.top - 0.97)   # the pelvis joint stands at 0.97 at rest
         pts = posed_points(fighter, self.over, self.rigid, arms='none')
         q2, h = F.to2(pts, top)
-        length = self.top - self.hem
         rows, cols = self.rows, self.cols
         grid = np.zeros((rows, cols, 3))
         outv = np.zeros((rows, cols, 3))
         th = self.th + (-math.pi / 2 if self.panels else 0.0)   # panels measured from the front
-        prev_r, prev_c = None, None
+        across = 'hold' if self.panels else 'wrap'
+        T = np.arange(rows) / (rows - 1)
+        D = (self.top - self.hem) * T
+        SL = [q2[np.abs(h + d) < 0.02 + 0.01 * t] for t, d in zip(T, D)]
+        # the middle it is laid round: each slice's, smoothed down it, so it wanders less than the legs under it and
+        # never jumps from one station to the next
+        C = np.zeros((rows, 2))
+        for i, sl in enumerate(SL):
+            C[i] = sl.mean(axis=0) if len(sl) else (C[i - 1] if i else np.zeros(2))
+        C = blur(C, 6, 0)
+        HULL = np.array([hull_reach(sl, c, th) if len(sl) >= 3 else np.zeros(cols) for sl, c in zip(SL, C)])
+        HULL = HULL + self.ease * (0.5 + 0.5 * F.stand)
+        # lying, it settles: no flare, its folds shallow, its hem closing round the ankles
+        R = HULL + self.flare * T[:, None] ** 1.4 * F.stand
+        for i in range(1, rows):   # hangs down from the row above: never pulled in faster than cloth falls
+            R[i] = np.maximum(R[i], R[i - 1] * (0.97 if F.stand > 0.5 else 0.9))
+        clear = clearance(HULL, 2, across)
+        R = np.maximum(blur(blur(np.maximum(R, clear), 3, 0, 'hold'), 3, 1, across), clear)
         for i in range(rows):
-            t = i / (rows - 1)
-            d = length * t
-            band = np.abs(h + d) < 0.02 + 0.01 * t
-            sl = q2[band]
-            c = sl.mean(axis=0) if len(sl) else (prev_c if prev_c is not None else np.zeros(2))
-            if prev_c is not None:   # the cloth's centre wanders less than the legs under it
-                c = prev_c + (c - prev_c) * 0.6
-            r = hull_radius(sl, c, th) if len(sl) >= 3 else (prev_r if prev_r is not None else np.full(cols, 0.15))
-            # lying, it settles: no flare, its folds shallow, its hem closing round the ankles
-            r = r + self.ease * (0.5 + 0.5 * F.stand) + self.flare * t ** 1.4 * F.stand
-            if prev_r is not None:   # hangs down from the row above: never pulled in faster than cloth falls
-                r = np.maximum(r, prev_r * (0.97 if F.stand > 0.5 else 0.9))
-            for _ in range(3):   # eased round between neighbours, so a stride does not stair its folds
-                r = np.maximum(r, (r + np.roll(r, 1) + np.roll(r, -1)) / 3) if self.panels is None else r
+            t, d, c, r = T[i], D[i], C[i], R[i]
             # its folds: soft, broad and uneven, deepening toward the hem, never sharp enough to star it
-            w = (np.sin(th * self.fold_n + 0.8 * np.sin(th * 3 + t * 2)) * (0.75 + 0.25 * np.sin(th * 2.3 + 1.0))
-                 + 0.3 * np.sin(th * (self.fold_n * 0.55) + 1.7))
-            fr = r * (1 + self.fold_depth * 0.7 * t ** 1.2 * (0.5 + 0.5 * w / 1.3) * (0.3 + 0.7 * F.stand))
+            w = ripple(th + 0.25 * np.sin(th * 3 + t * 2), self.fold_n, self.top * 11 + self.hem * 5)
+            fr = r * (1 + self.fold_depth * 0.85 * t ** 1.2 * w * (0.3 + 0.7 * F.stand))
             p2 = c + np.stack([np.cos(th), np.sin(th)], axis=1) * fr[:, None]
             grid[i] = top + np.outer(p2[:, 0], F.x) + np.outer(p2[:, 1], F.y) - F.up * d
             if F.stand < 0.5:   # lying: the cloth under the legs lies on the ground, never through it
                 grid[i, :, 2] = np.maximum(grid[i, :, 2], 0.004)
-            o = np.outer(np.cos(th), F.x) + np.outer(np.sin(th), F.y)
-            outv[i] = o
-            prev_r, prev_c = r, c
+            outv[i] = np.outer(np.cos(th), F.x) + np.outer(np.sin(th), F.y)
         self.set(grid, outv)
 
 
 class Cloak(Drape):
-    """A cloak hung from the shoulders: its top over the shoulders and round the back of the neck, its sheet falling
-    behind the body to `hem` (a height at rest), laid round the hull of the back, the upper arms and the legs at each
-    station, `ease` off them and flaring by `flare` toward the hem, pleated `folds` times. It covers `span` radians
-    each side of the back."""
+    """A cloak hung from the shoulders. Its top is a collar round the neck, open a hand's width at the throat where its
+    clasp closes it, lying over the shoulders' caps; below them it is thrown back off the shoulders and falls behind
+    the body to `hem` (a height at rest), between the shoulder blades, so the arms swing beside it. At each station it
+    lies round the hull of what it covers, `ease` off it and flaring by `flare` toward the hem. Its folds are its own:
+    close pleats gathered at the collar, then a few broad uneven folds falling from the shoulder blades and deepening.
+    Its edges are turned (the hem's cloth)."""
 
-    def __init__(self, name, mats, hem=0.42, ease=0.012, flare=0.035, folds=7, fold_depth=0.12, span=1.3, rows=30,
-                 cols=72, over=None, rigid=('armour_',), thick=0.004, narrow=0.3):
+    def __init__(self, name, mats, hem=0.42, ease=0.012, flare=0.035, folds=7, fold_depth=0.12, span=1.3, rows=46,
+                 cols=80, over=None, rigid=('armour_',), thick=0.004, collar=math.pi - 0.3, seed=1.1):
         self.hem, self.ease, self.flare, self.fold_n, self.fold_depth = hem, ease, flare, folds, fold_depth
-        self.span, self.over, self.rigid, self.narrow = span, over, rigid, narrow
-        self.th = math.pi / 2 + np.linspace(-span, span, cols)   # from the body's right round its back to its left
+        self.span, self.collar, self.over, self.rigid, self.seed = span, collar, over, rigid, seed
         self.corners = None
+        self.collar_ring = None   # its collar's row as it stands, and each point's way round the neck: the hood's seam
         super().__init__(name, mats, rows, cols, False, thick, border=(1, 1, 2))
 
     def update(self, W, fighter):
         F = Frame(W)
         neck = np.array(W['neck'])[:3, 3]
-        pts = posed_points(fighter, self.over, self.rigid, arms='none')   # it lies on the back and the shoulders' tops
+        pts = posed_points(fighter, self.over, self.rigid, arms='caps')   # the back, and the shoulders' caps
+        if getattr(self, 'clear', None) is not None:   # and a full skirt's widest, which it hangs clear of
+            self.clear.update(W, fighter)
+            pts = np.concatenate([pts, self.clear.verts[:self.clear.rows * self.clear.cols]])
         q2, h = F.to2(pts, neck)
-        top_h = 0.015   # the cloak's top rounds the neck, a little above its joint, and slopes to the shoulders
+        top_h = 0.02   # the collar stands round the neck a little above its joint
         length = (1.5 - self.hem) + top_h
         rows, cols = self.rows, self.cols
         grid, outv = np.zeros((rows, cols, 3)), np.zeros((rows, cols, 3))
-        prev_r, top_r = None, None
-        c0 = None
+        k = np.linspace(-1, 1, cols)
+        # how it moves: the stride's reach (the thighs' swing apart) billows it back, their difference sways it
+        P = np.linalg.inv(np.array(W['pelvis']))
+        swing = []
+        for s in 'LR':
+            hip, knee = (P @ np.array(W[f'thigh_{s}']))[:3, 3], (P @ np.array(W[f'shin_{s}']))[:3, 3]
+            dd = knee - hip
+            swing.append(math.atan2(-dd[1], -dd[2]))
+        reach, sway = abs(swing[0] - swing[1]), swing[0] - swing[1]
+        free_at = 0.3   # below here it hangs free: a curtain from the shoulder blades, clear of the legs
+        # first each row's station and the slice of the body there, and the middle the cloth is laid round: the
+        # slice's, smoothed down the cloth (a slice's middle jumps as it meets an arm or a plate's edge), and held below
+        # the shoulder blades, where the cloth hangs straight down and no longer follows the body in to the legs
+        T = np.arange(rows) / (rows - 1)
+        D = -top_h + length * T ** 1.3
+        SL = [q2[np.abs(h + d) < 0.016 + 0.016 * t] for t, d in zip(T, D)]
+        C = np.zeros((rows, 2))
+        for i, sl in enumerate(SL):
+            C[i] = sl.mean(axis=0) if len(sl) else (C[i - 1] if i else np.zeros(2))
+        C = C[0] + (C - C[0]) * 0.5   # it hangs from the shoulders: its middle follows the body only so far
+        held = int(np.searchsorted(T, free_at))
+        C[held:] = C[held]
+        C[:held + 1] = blur(C[:held + 1], 12, 0, 'hold')
+        # then each row's directions round from one front edge to the other, and how far out it must be to clear
+        TH, HULL = [], []
+        for i, (t, sl) in enumerate(zip(T, SL)):
+            # its span: a narrow collar all round but the throat, then over the tops of the shoulders (thrown back, its
+            # front edges along the collarbones), then behind the arms
+            u = np.clip((t - 0.035) / 0.08, 0.0, 1.0)
+            shoulder = 1.62
+            span = self.collar + (shoulder - self.collar) * (u * u * (3 - 2 * u))
+            u2 = np.clip((t - 0.12) / 0.14, 0.0, 1.0)
+            span = span + (self.span - shoulder) * (u2 * u2 * (3 - 2 * u2))
+            th = math.pi / 2 + k * span
+            hull = hull_reach(sl, C[i], th) if len(sl) >= 3 else np.zeros(cols)
+            TH.append(th), HULL.append(hull + self.ease * (0.5 + 0.5 * min(1.0, t * 4)))
+        HULL = np.array(HULL)
+        # then the cloth: never drawn in faster than it falls, a curtain below the shoulder blades, smooth down it and
+        # across it, and everywhere clear of what it covers
+        R = HULL.copy()
+        curtain = None
+        for i in range(1, rows):
+            R[i] = np.maximum(R[i], R[i - 1] * 0.99)
+            u = max(0.0, (T[i] - free_at) / (1 - free_at))
+            if u > 0:
+                if curtain is None:
+                    curtain = R[i].copy()
+                R[i] = np.maximum(R[i], curtain * (1 + 0.1 * u) + 0.008 * u)
+        R = R + self.flare * np.array(T)[:, None] ** 1.3   # its flare toward the hem, laid on once
+        clear = clearance(HULL)
+        w = np.clip(T / 0.14, 0.0, 1.0)[:, None]   # the collar hugs the neck, not widened to the shoulders below it
+        clear = HULL + (clear - HULL) * (w * w * (3 - 2 * w))
+        R = np.maximum(R, clear)
+        # smooth down it (a cloth falls in long lines, never in bands) and across it, and clear of all it covers
+        R = np.maximum(blur(blur(R, 8, 0, 'hold'), 4, 1, 'hold'), clear)
+        R[:, 0], R[:, -1] = R[:, 1], R[:, -2]
         for i in range(rows):
-            t = i / (rows - 1)
-            d = -top_h + length * t ** 1.45
-            band = np.abs(h + d) < 0.02 + 0.015 * t
-            sl = q2[band]
-            c = sl.mean(axis=0) if len(sl) else (c0 if c0 is not None else np.zeros(2))
-            if c0 is None:
-                c0 = c
-            c = c0 + (c - c0) * 0.5   # the cloak hangs from the shoulders: its middle follows the body only so far
-            # over the shoulders it wraps toward the front; below them it hangs behind the arms, between the shoulder
-            # blades, so an arm swings beside it
-            span = self.span * (1 - self.narrow * min(1.0, t * 3.0))
-            th = math.pi / 2 + np.linspace(-span, span, cols)
-            r = hull_radius(sl, c, th) if len(sl) >= 3 else (prev_r if prev_r is not None else np.full(cols, 0.2))
-            r = r + self.ease * (0.4 + 0.6 * min(1.0, t * 4)) + self.flare * t ** 1.3
-            if prev_r is not None:
-                r = np.maximum(r, prev_r * 0.99)
-            if top_r is None:
-                top_r = r.copy()
-            r = np.minimum(r, np.maximum(top_r, 0.1) + 0.05 + 0.12 * t)   # a stride pushes it back only so far
-            r = (r + np.roll(r, 1) + np.roll(r, -1)) / 3
-            r[0], r[-1] = r[1], r[-2]
-            # its folds: close pleats gathered at the neck, opening into deep folds down the back, never two alike
-            pleat = 0.014 * max(0.0, 1 - t * 6) * (0.5 + 0.5 * np.sin(th * 26))
-            k = np.linspace(-1, 1, cols)
-            # a few broad folds falling from the shoulder blades, uneven, deepening and wandering as they fall
-            wave = (np.sin(k * self.fold_n * 1.6 + 0.9 * t) * (0.7 + 0.3 * np.sin(k * 2.3 + 1.0))
-                    + 0.35 * np.sin(k * self.fold_n * 0.7 + 2.0 + 1.4 * t))
-            deep = self.fold_depth * t ** 1.3 * (0.5 + 0.5 * wave / 1.35)
+            t, d, c, th, r = T[i], D[i], C[i], TH[i], R[i]
+            u = max(0.0, (t - free_at) / (1 - free_at))
+            pleat = 0.016 * max(0.0, 1 - t * 7) * ripple(k * 13, 1.0, self.seed)   # gathered at the collar
+            # a few broad folds falling from the shoulder blades, unchanged down the cloth but deepening, swaying a
+            # little with the stride so no two frames fall alike
+            deep = self.fold_depth * t ** 1.25 * ripple(k * 3.2 + 0.25 * t + 0.3 * sway * u, self.fold_n / 2.0, self.seed)
             fr = r * (1 + pleat + deep)
             p2 = c + np.stack([np.cos(th), np.sin(th)], axis=1) * fr[:, None]
-            grid[i] = neck + np.outer(p2[:, 0], F.x) + np.outer(p2[:, 1], F.y) - F.up * d
+            # straight down from where it leaves the back, slanting back with the stride: it falls, it does not bend
+            p2 = p2 + np.array([0.03 * sway * u, (0.012 + 0.045 * reach) * u])
+            drop = np.broadcast_to(d + 0.008 * u ** 2 * (ripple(k * 2.1 + sway, 2.5, self.seed + 5) - 0.5), (cols,))
+            grid[i] = neck + np.outer(p2[:, 0], F.x) + np.outer(p2[:, 1], F.y) - np.outer(drop, F.up)
             outv[i] = np.outer(np.cos(th), F.x) + np.outer(np.sin(th), F.y)
-            prev_r = r
         self.corners = (grid[1, 0], grid[1, -1], F)
+        self.collar_ring = (grid[2], math.pi / 2 + k * self.collar, F, neck)
         self.set(grid, outv)
 
 
 class Hood(Drape):
     """A hood over the head, open at the face: roomy and round over the skull, its tail falling soft down the back of
-    the neck, folds running from the crown to the shoulders, its rim turned back round the face (its lining showing
-    there), its cowl falling in folds over the shoulders. It rides the head and settles on the shoulders below it.
-    `skull` is the shaped skull's rest points."""
+    the neck, folds running from the crown, uneven and deeper on one side, its rim turned back round the face. Worn
+    alone (a robe's) its cowl falls over the shoulders; on a cloak (`cloak`) its foot is sewn to the cloak's collar
+    all round, so hood and cloak are one cloth. `skull` is the shaped skull's rest points."""
 
-    def __init__(self, name, mats, skull, ease=0.026, tail=0.035, opening=0.82, rows=22, cols=48, thick=0.004):
+    def __init__(self, name, mats, skull, ease=0.026, tail=0.035, opening=0.82, rows=24, cols=56, thick=0.004,
+                 cloak=None, neck=None, seed=2.3):
         from rig import rest
         self.head = np.array(rest('head'))
         c = skull.mean(axis=0)
@@ -334,53 +407,79 @@ class Hood(Drape):
         q = skull - self.c
         self.radii = np.array([np.abs(q[:, 0]).max() + ease * 1.15, np.abs(q[:, 1]).max() + ease,
                                np.abs(q[:, 2]).max() * 0.94 + ease * 0.8])
-        self.tail, self.opening = tail, opening
+        self.tail, self.opening, self.cloak, self.seed = tail, opening, cloak, seed
+        # on a garment (a robe's top), its foot is sewn to that garment's neckline: its highest edge
+        self.neck, self.neck_loop = neck, None
+        if neck is not None:
+            loops = [lp for lp in getattr(neck, 'loops', []) if len(lp) > 8]
+            self.neck_loop = max(loops, key=lambda lp: neck.rest[lp, 2].mean()) if loops else None
+        self.needs = [neck.ob.name] if neck is not None else []   # the skins it is posed with
         # round the head from one side of the face round the back to the other: the face is -Y
         self.th = -math.pi / 2 + np.linspace(opening, TAU - opening, cols)
         super().__init__(name, mats, rows, cols, False, thick, border=(0, 0, 2))
+
+    def _head_rows(self, H, rows):
+        th = self.th
+        lats = np.linspace(1.42, -0.62, rows)
+        back = np.clip(np.sin(th), 0, 1)                 # 1 at the back of the head
+        edge = np.clip(1 - np.abs(np.linspace(-1, 1, len(th))), 0, 1)   # 0 at the rim, 1 behind
+        g, o = [], []
+        for lat in lats:
+            s = (1.42 - lat) / 2.04                         # 0 at the crown, 1 at the jaw
+            p = np.stack([np.cos(lat) * np.cos(th), np.cos(lat) * np.sin(th), np.full(len(th), math.sin(lat))], axis=1)
+            roomy = 1 + 0.07 * np.clip(-lat / 0.6, 0, 1) + 0.05 * back * np.clip((0.4 - lat) / 1.0, 0, 1)
+            p = p * self.radii * roomy[:, None]
+            fall = back ** 3 * np.clip((lat - 0.2) / 1.0, 0, 1)   # its tail, gathered behind and falling soft
+            p[:, 1] += self.tail * fall
+            p[:, 2] -= self.tail * 0.6 * fall * np.clip((1.2 - lat) / 0.6, 0, 1)
+            out = p / np.maximum(np.linalg.norm(p, axis=1, keepdims=True), 1e-9)
+            fold = 0.011 * s ** 1.2 * edge * ripple(th + 0.3 * s, 6.0, self.seed) * (0.6 + 0.4 * np.cos(th - 1.1))
+            lip = np.zeros(len(th))
+            lip[:2], lip[-2:] = 0.006, 0.006   # the rim turned back round the face
+            p = p + out * (fold + lip)[:, None]
+            g.append((self.c + p - self.head) @ H[:3, :3].T + H[:3, 3])
+            o.append(out @ H[:3, :3].T)
+        return np.array(g), np.array(o)
 
     def update(self, W, fighter):
         H = np.array(W['head'])
         neck = np.array(W['neck'])[:3, 3]
         rows, cols = self.rows, self.cols
-        grid, outv = np.zeros((rows, cols, 3)), np.zeros((rows, cols, 3))
         F = Frame(W)
-        cowl = 6
-        lats = np.linspace(1.42, -0.82, rows - cowl)
-        th = self.th
-        back = np.clip(np.sin(th), 0, 1)                 # 1 at the back of the head
-        edge = np.clip(1 - np.abs(np.linspace(-1, 1, len(th))) * 1.0, 0, 1)   # 0 at the rim, 1 behind
-        for i, lat in enumerate(lats):
-            s = (1.42 - lat) / 2.24                        # 0 at the crown, 1 at its foot
-            p = np.stack([np.cos(lat) * np.cos(th), np.cos(lat) * np.sin(th), np.full(len(th), math.sin(lat))], axis=1)
-            roomy = 1 + 0.08 * np.clip(-lat / 0.8, 0, 1) + 0.05 * back * np.clip((0.4 - lat) / 1.2, 0, 1)
-            p = p * self.radii * roomy[:, None]
-            # its tail: the crown's cloth gathered behind and falling soft down the back of the neck
-            fall = back ** 3 * np.clip((lat - 0.2) / 1.0, 0, 1)
-            p[:, 1] += self.tail * fall
-            p[:, 2] -= self.tail * 0.6 * fall * np.clip((1.2 - lat) / 0.6, 0, 1)
-            # folds running from the crown down to the shoulders, deeper as they fall, none at the rim
-            o = p / np.maximum(np.linalg.norm(p, axis=1, keepdims=True), 1e-9)
-            fold = 0.009 * s ** 1.3 * edge * (0.5 + 0.5 * np.sin(th * 7 + 1.3 * np.sin(th * 3)))
-            p = p + o * fold[:, None]
-            # its rim turned back round the face: the first columns stand proud of the rest
-            rim = np.clip(1 - np.abs(np.linspace(-1, 1, len(th))) * 0.0, 0, 1)
-            lip = np.zeros(len(th))
-            lip[:2], lip[-2:] = 0.006, 0.006
-            p = p + o * (lip * rim)[:, None]
-            local = self.c + p - self.head
-            grid[i] = local @ H[:3, :3].T + H[:3, 3]
-            outv[i] = o @ H[:3, :3].T
-        # its cowl: spread over the shoulders round the neck, hanging down the world in folds
-        last = grid[rows - cowl - 1]
-        for j in range(cowl):
-            s = (j + 1) / cowl
-            ring = last - neck
-            flat = ring - F.up * (ring @ F.up)[:, None]
-            out = flat / np.maximum(np.linalg.norm(flat, axis=1, keepdims=True), 1e-9)
-            folds = 0.012 * s * (0.5 + 0.5 * np.sin(th * 9 + 0.7))
-            grid[rows - cowl + j] = last + flat * (0.42 * s) + out * folds[:, None] - F.up * (0.05 * s)
-            outv[rows - cowl + j] = out
+        foot = 6
+        head, hout = self._head_rows(H, rows - foot)
+        grid, outv = np.zeros((rows, cols, 3)), np.zeros((rows, cols, 3))
+        grid[:rows - foot], outv[:rows - foot] = head, hout
+        last = head[-1]
+        ring = last - neck
+        flat = ring - F.up * (ring @ F.up)[:, None]
+        way = flat / np.maximum(np.linalg.norm(flat, axis=1, keepdims=True), 1e-9)
+        collar = None
+        if self.cloak is not None and self.cloak.collar_ring is not None:   # sewn to the cloak's collar
+            collar = self.cloak.collar_ring[0]
+        elif self.neck_loop is not None:   # sewn to the garment's neckline, as it stands
+            from body import coords
+            collar = coords(self.neck.me)[self.neck_loop]
+        if collar is not None:
+            # each column meets the collar where it lies round the neck
+            q = collar - neck
+            ang_c = np.arctan2(q @ F.y, q @ F.x)
+            ang_h = np.arctan2(flat @ F.y, flat @ F.x)
+            order = np.argsort(ang_c)
+            seam = np.stack([np.interp(ang_h, ang_c[order], collar[order, k], period=TAU) for k in range(3)], axis=1)
+            seam = seam + way * 0.004 - F.up * 0.004   # its foot laid over the collar's top, outside it
+            for j in range(foot):
+                s = (j + 1) / foot
+                e = s * s * (3 - 2 * s)
+                grid[rows - foot + j] = last + (seam - last) * e + way * 0.01 * math.sin(s * math.pi)
+                outv[rows - foot + j] = way
+        else:
+            # alone, its cowl spreads over the shoulders round the neck, hanging down the world in uneven folds
+            for j in range(foot):
+                s = (j + 1) / foot
+                folds = 0.012 * s * ripple(self.th + 0.5 * s, 9.0, self.seed + 1)
+                grid[rows - foot + j] = last + flat * (0.42 * s) + way * folds[:, None] - F.up * (0.05 * s)
+                outv[rows - foot + j] = way
         self.set(grid, outv)
 
 
@@ -399,9 +498,9 @@ class Clasp(Drape):
         fwd = -F.y
         for i in range(rows):
             t = i / (rows - 1)
-            c = (a + (b - a) * t + fwd * (0.012 + 0.1 * math.sin(t * math.pi))
-                 - F.up * 0.035 * math.sin(t * math.pi))   # a cord round the front of the throat, sagging
-            rad = 0.004 + 0.012 * max(0.0, 1 - min(t, 1 - t) * 10)                     # bosses at its ends
+            c = (a + (b - a) * t + fwd * (0.006 + 0.008 * math.sin(t * math.pi))
+                 - F.up * 0.012 * math.sin(t * math.pi))   # a short cord across the throat, sagging a little
+            rad = 0.003 + 0.009 * max(0.0, 1 - min(t, 1 - t) * 8)                      # a boss at each end
             u, w = F.up, fwd
             ring = np.array([c + rad * (math.cos(q) * u + math.sin(q) * w) for q in np.linspace(0, TAU, cols, endpoint=False)])
             grid[i] = ring
@@ -480,7 +579,7 @@ class Bell(Drape):
             own = arm_r[arm_r < 0.065]
             base = min(np.percentile(own, 96) if len(own) > 8 else 0.045, 0.06) + self.ease
             r = base + self.flare * t ** 1.2 * (0.35 + 0.65 * F.stand)   # lying, it settles on the arm
-            fold = 1 + 0.12 * t * (0.5 + 0.5 * np.sin(th * 7 + 1.1))
+            fold = 1 + 0.14 * t * ripple(th + 0.4 * t, 7.0, 3.3 + (self.side == 'L'))
             ring = c + (np.outer(np.cos(th), a) + np.outer(np.sin(th), b)) * (r * fold)[:, None]
             # it sags: the cloth below the arm falls away from it toward the ground
             down = np.array([0.0, 0.0, 1.0])   # it sags toward the ground, whichever way the body lies
@@ -489,4 +588,67 @@ class Bell(Drape):
             ring[:, 2] = np.maximum(ring[:, 2], 0.004)
             grid[i] = ring
             outv[i] = np.outer(np.cos(th), a) + np.outer(np.sin(th), b)
+        self.set(grid, outv)
+
+
+class Tails(Drape):
+    """A cord's knot at the waist and its two ends hanging from it (a robe's rope belt), each end down the world from
+    the knot to `length`, swinging a little with the hips, a tassel at each foot. Laid from the pelvis as it stands:
+    `at` the knot's place at rest (the belt's front), `side` how far apart the ends hang."""
+
+    def __init__(self, name, mats, at=(0.03, -0.13, 1.1), length=0.32, radius=0.006, side=0.03, rows=14, cols=8):
+        from rig import rest
+        self.at, self.length, self.radius, self.side = np.array(at), length, radius, side
+        self.pelvis = np.array(rest('pelvis'))
+        self.rows1 = rows
+        super().__init__(name, mats, rows * 2 + 2, cols, True, 0.002, slots=(6, 6))
+
+    def update(self, W, fighter):
+        P = np.array(W['pelvis'])
+        F = Frame(W)
+        knot = (self.at - self.pelvis) @ P[:3, :3].T + P[:3, 3]
+        fwd = _unit(-F.y)
+        th = np.linspace(0, TAU, self.cols, endpoint=False)
+        rows = []
+        for k, s in enumerate((-1, 1)):
+            for i in range(self.rows1):
+                t = i / (self.rows1 - 1)
+                c = (knot + F.x * s * self.side * (0.3 + 0.7 * t) + fwd * 0.01 * math.sin(t * 2.5)
+                     - np.array([0.0, 0.0, 1.0]) * self.length * (0.8 + 0.2 * k) * t)
+                c[2] = max(c[2], 0.004)
+                rad = self.radius * (1.6 if i == 0 else 1.0) * (1.8 if t > 0.92 else 1.0)   # the knot; the tassel
+                a, b = F.x, fwd
+                rows.append(c + np.outer(np.cos(th), a) * rad + np.outer(np.sin(th), b) * rad)
+            if k == 0:
+                rows.append(rows[-1])   # the two ends' seam: collapsed between them
+                rows.append(rows[0])
+        grid = np.array(rows[:self.rows])
+        outv = grid - grid.mean(axis=1, keepdims=True)
+        outv /= np.maximum(np.linalg.norm(outv, axis=2, keepdims=True), 1e-9)
+        self.set(grid, outv)
+
+
+class Cord(Drape):
+    """A cord round a drape (a robe's rope belt round its skirt's top): a thick twisted tube along that drape's row
+    `row`, a little outside it."""
+
+    def __init__(self, name, mats, under, row=1, radius=0.007, cols=8):
+        self.under, self.row, self.radius = under, row, radius
+        super().__init__(name, mats, under.cols, cols, True, 0.002, slots=(6, 6))
+
+    def update(self, W, fighter):
+        g = self.under.verts[:self.under.rows * self.under.cols].reshape(self.under.rows, self.under.cols, 3)
+        line = g[self.row]
+        c = line.mean(axis=0)
+        out = line - c
+        out[:, 2] = 0
+        out /= np.maximum(np.linalg.norm(out, axis=1, keepdims=True), 1e-9)
+        th = np.linspace(0, TAU, self.cols, endpoint=False)
+        twist = np.arange(len(line)) * 1.3   # its strands twisted round it
+        grid = np.array([p + o * self.radius * 1.2
+                         + self.radius * (np.outer(np.cos(th + tw), o) + np.outer(np.sin(th + tw), [0, 0, 1.0]))
+                         * (1 + 0.15 * np.cos(3 * (th + tw)))[:, None]
+                         for p, o, tw in zip(line, out, twist)])
+        outv = grid - grid.mean(axis=1, keepdims=True)
+        outv /= np.maximum(np.linalg.norm(outv, axis=2, keepdims=True), 1e-9)
         self.set(grid, outv)

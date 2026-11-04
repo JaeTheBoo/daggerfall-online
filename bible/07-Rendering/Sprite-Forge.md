@@ -112,7 +112,8 @@ City Watch. The first-person forge renders the first-person weapons (`07-Renderi
   axe's size, the bow's length, braced bend, flex and thickness, and the whole body's size on screen. `--keys` fits only the named
   proportions, over the frames of `--records`. `tools/sprite-forge/shape.py` `transform` lays them on the meshes
   the renderer draws and on the fitter's triangles alike (`specs/488-shape.json`). A vertex of the fused body or its
-  layers moves as each piece it lies on would move it, by its shares.
+  layers moves as each piece it lies on would move it, by its shares. A shape file's `pinned` keys are never fitted.
+  The woman's head is pinned at a woman's size, because her archive's helm hides it. Her helms keep their fitted size.
 - **Fitting the colour.** `tools/sprite-forge/colour.py` tints each material until its pixels' mean colour is the
   record's over the same pixels (`specs/488-colour.json`, `materials.py` `tint`). Then it grades: skin, boots and
   cloth have a colour class of their own in the record, so each channel of their own pixels is mapped onto the
@@ -175,10 +176,13 @@ garment's design is the forge's own.
   gathers. At the armpits and the crotch its weights bridge the crease, so the cloth never follows the skin into it.
 - **What hangs** - a skirt, a robe's skirt, a tunic's, a cloak, a hood, a bell sleeve - is made again each frame
   (`drape.py`). At each station down it, the cloth lies round the hull of what it hangs over, never narrowing faster
-  than cloth falls. A stride pushes a skirt out and a cloak back, and the cloth never cuts what it covers.
+  than cloth falls. A stride pushes a skirt out and a cloak back, and the cloth never cuts what it covers. The middle
+  it lies round is smoothed down it, and a cloak's is held below the shoulder blades, so the cloak falls straight to
+  its hem. What it clears is each hull widened over its neighbours and smoothed, so no band runs across the cloth.
 - **Each band** lies outside the one under it: tights, then trousers, boots, shirts, tunics and vests, then belts.
   Each garment is three layers: its shells (`<garment>`), its drapes over the body (`<garment>_drape`), and its drapes
-  over armour (`<garment>_plated`), which hang clear of every armour set at once.
+  over armour (`<garment>_plated`), which hang clear of every armour set at once. A cloak has a fourth,
+  `<cloak>_skirted`, hung clear of a skirt that falls to the ankles.
 - **Each armour piece** is a layer, `<piece>_<material>`, and the set's padding is `under_<material>`.
 
 ### Order and dye
@@ -197,7 +201,8 @@ down: a look wears the cloak without its hood under one.
 `src/systems/studioArt/forgeWardrobe.js` reads a character's look from what they wear (`wornLook`). Each clothing
 template and variant is the forge's garments (`GARMENTS_OF_TEMPLATE`), each taking its item's dye. Each piece of armour
 is its set's piece. A helm lays a hood down and puts the face's shadow under it. Armour on the body hangs the drapes
-over it. Armour with no clothing over the chest has its set's padding under it. Both pauldrons are one piece, worn as
+over it. Otherwise a cloak worn with a gown, a robe or a long skirt (`FULL_SKIRT`) hangs clear of that skirt. Armour
+with no clothing over the chest has its set's padding under it. Both pauldrons are one piece, worn as
 either is.
 
 ## The forge's own animations

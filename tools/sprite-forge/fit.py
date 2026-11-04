@@ -459,7 +459,7 @@ def fit_shape(cloud, spec, refs, iters, rng, keys=None, records=None):
     """Fit the proportions (`keys`, or all of them) over every frame (of `records`, or all), each frame in its fitted
     pose; candidates weighed on every core."""
     import multiprocessing
-    keys = keys or list(shape.DEFAULT)
+    keys = [k for k in keys or shape.DEFAULT if k not in shape.SHAPE.get(shape.PINNED, ())]
     steps, base = [], []
     for k in keys:
         v = shape.SHAPE.get(k, shape.DEFAULT[k])
