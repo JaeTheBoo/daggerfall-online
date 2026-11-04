@@ -67,7 +67,11 @@ same way (`07-Rendering/First-Person-Forge.md`).
 - **The parts.** A hilt is built of `metals.py`'s parts, so any weapon of a metal can share them. `sweep` runs a
   section along a path (a quillon, a horn), `lathe` turns a profile (a pommel, a rivet; few sides facet it) and
   `block` is a chamfered box. `grip` wraps a round, square or eight-sided grip in a leather strip, a cord, crossed
-  cords or ribs, and `collar` rings it.
+  cords or ribs, with cord risers under the wrap where a metal wants them, and `collar` rings it.
+- **Each metal's surface.** A metal's parts wear its surface (`metals.py` `SURFACE`), read off each part's rest
+  position so it rides the part: iron hammered under a patina, steel and mithril brushed, silver etched, elven
+  flowing, dwarven panelled, adamantium crystalline, ebony glassy, orcish pitted, daedric cracked. Most blades keep a
+  square-edged ricasso above the guard (`blades.py` `ricasso`) before their bevels begin.
 - **Patterns.** Every mesh keeps its rest position as a `rest` attribute, which the patterns read
   (`tools/sprite-forge/materials.py`). The mail is a diamond lattice round each limb's own axis (`chain`). A lattice
   or a fleck stays on its texel however the body bends.

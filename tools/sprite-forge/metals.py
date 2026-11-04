@@ -23,7 +23,7 @@ LOOK = {
     'Steel': {'metal': (176, 176, 182), 'fit': (120, 120, 126), 'grip': (64, 40, 24), 'metallic': 0.6, 'rough': 0.35},
     'Silver': {'metal': (214, 214, 230), 'fit': (200, 200, 216), 'grip': (40, 34, 70), 'metallic': 0.7, 'rough': 0.22},
     'Elven': {'metal': (222, 218, 206), 'fit': (212, 170, 70), 'grip': (204, 192, 150), 'accent': (212, 170, 70),
-              'metallic': 0.6, 'rough': 0.25},
+              'gem': (190, 214, 236), 'metallic': 0.6, 'rough': 0.25},
     'Dwarven': {'metal': (190, 150, 60), 'fit': (170, 128, 48), 'grip': (60, 36, 22), 'metallic': 0.85, 'rough': 0.35},
     'Mithril': {'metal': (120, 150, 200), 'fit': (150, 176, 214), 'grip': (30, 40, 80), 'accent': (40, 80, 200),
                 'metallic': 0.7, 'rough': 0.25},
@@ -33,6 +33,77 @@ LOOK = {
     'Daedric': {'metal': (70, 20, 16), 'fit': (52, 14, 12), 'grip': (22, 10, 10), 'glow': (255, 90, 20),
                 'metallic': 0.7, 'rough': 0.25},
 }
+
+
+# each metal's surface, read off the part's rest position so it rides the part: its pattern and how far it darkens,
+# how high it raises the surface, and the texture's scale (metres)
+SURFACE = {
+    'Iron': ('hammered', 0.78, 0.35, 70.0),     # hammer marks under a mottled patina
+    'Steel': ('brushed', 0.9, 0.06, 6.0),       # fine grain drawn along the blade
+    'Silver': ('etched', 0.88, 0.12, 30.0),     # polish over faint etched swirls
+    'Elven': ('flowing', 0.86, 0.12, 18.0),     # flowing lines, as the Altmer work their metal
+    'Dwarven': ('panels', 0.78, 0.3, 26.0),     # the Dwemer's square panels
+    'Mithril': ('brushed', 0.84, 0.05, 3.0),    # a long sheen
+    'Adamantium': ('crystal', 0.8, 0.18, 45.0),  # crystalline facets
+    'Ebony': ('glass', 0.86, 0.04, 10.0),       # volcanic glass's streaks
+    'Orcish': ('pitted', 0.68, 0.55, 110.0),    # pitted, rough-forged
+    'Daedric': ('cracked', 0.6, 0.3, 40.0),     # cracks in dark metal
+}
+
+
+def surface(m, metal, rgb=None, grey=None):
+    """Lay `metal`'s surface on material `m`: its pattern darkens the colour (`rgb`, linear, or a `grey` level) to its
+    share in the pattern's hollows, and raises the surface by its bump."""
+    kind, low, bump, scale = SURFACE[metal]
+    nt, L = m.node_tree, m.node_tree.links
+    b = nt.nodes['Principled BSDF']
+    at = nt.nodes.new('ShaderNodeAttribute')
+    at.attribute_type, at.attribute_name = 'GEOMETRY', 'rest'
+    mp = nt.nodes.new('ShaderNodeMapping')
+    stretch = {'brushed': (60.0, 60.0, 1.0), 'glass': (25.0, 25.0, 1.0)}.get(kind, (1.0, 1.0, 1.0))
+    mp.inputs['Scale'].default_value = tuple(scale * k for k in stretch)
+    L.new(at.outputs['Vector'], mp.inputs['Vector'])
+    if kind in ('hammered', 'crystal', 'cracked'):
+        tex = nt.nodes.new('ShaderNodeTexVoronoi')
+        tex.feature = 'DISTANCE_TO_EDGE' if kind == 'cracked' else 'F1'
+        out = tex.outputs['Distance']
+    elif kind == 'panels':
+        tex = nt.nodes.new('ShaderNodeTexBrick')
+        tex.inputs['Mortar Size'].default_value = 0.03
+        out = tex.outputs['Fac']
+    elif kind == 'flowing':
+        tex = nt.nodes.new('ShaderNodeTexWave')
+        tex.wave_type = 'BANDS'
+        tex.inputs['Distortion'].default_value = 10.0
+        tex.inputs['Detail'].default_value = 3.0
+        out = tex.outputs['Fac']
+    else:   # brushed, etched, glass, pitted: noise
+        tex = nt.nodes.new('ShaderNodeTexNoise')
+        tex.inputs['Detail'].default_value = 8.0 if kind == 'pitted' else 4.0
+        out = tex.outputs['Fac']
+    tex.inputs['Scale'].default_value = 1.0
+    L.new(mp.outputs['Vector'], tex.inputs['Vector'])
+    ramp = nt.nodes.new('ShaderNodeValToRGB')
+    # where the pattern reads as a hollow: a crack's edge, a panel's seam, a pit; elsewhere the bare metal
+    lo_at, hi_at = {'cracked': (0.0, 0.05), 'panels': (0.0, 1.0), 'pitted': (0.55, 0.62), 'hammered': (0.1, 0.5),
+                    'crystal': (0.0, 0.6)}.get(kind, (0.3, 0.7))
+    base = (grey,) * 3 if grey is not None else rgb
+    hollow = tuple(c * low for c in base)
+    if kind == 'panels':   # brick's Fac is 1 on the mortar: the seam the hollow
+        ramp.color_ramp.elements[0].color, ramp.color_ramp.elements[1].color = (*base, 1), (*hollow, 1)
+    else:
+        ramp.color_ramp.elements[0].color, ramp.color_ramp.elements[1].color = (*hollow, 1), (*base, 1)
+    ramp.color_ramp.elements[0].position, ramp.color_ramp.elements[1].position = lo_at, hi_at
+    L.new(out, ramp.inputs['Fac'])
+    L.new(ramp.outputs['Color'], b.inputs['Base Color'])
+    bp = nt.nodes.new('ShaderNodeBump')
+    bp.inputs['Strength'].default_value = bump
+    bp.inputs['Distance'].default_value = 0.002
+    L.new(out, bp.inputs['Height'])
+    L.new(bp.outputs['Normal'], b.inputs['Normal'])
+    if kind == 'glass':
+        b.inputs['Roughness'].default_value = 0.05
+    return m
 
 
 def _linear(c):
@@ -45,13 +116,15 @@ def palette(metal):
     the class of the material it stands for."""
     import materials
     L = LOOK[metal]
-    out = {'metal': materials.plain(f'steel.{metal}', _linear(L['metal']), metal=L['metallic'], rough=L['rough'],
-                                    spec=0.6),
-           'fit': materials.plain(f'blade.{metal}', _linear(L['fit']), metal=min(L['metallic'] + 0.2, 1.0),
-                                  rough=L['rough']),
+    out = {'metal': surface(materials.plain(f'steel.{metal}', _linear(L['metal']), metal=L['metallic'],
+                                            rough=L['rough'], spec=0.6), metal, rgb=_linear(L['metal'])),
+           'fit': surface(materials.plain(f'blade.{metal}', _linear(L['fit']), metal=min(L['metallic'] + 0.2, 1.0),
+                                          rough=L['rough']), metal, rgb=_linear(L['fit'])),
            'grip': materials.plain(f'haft.{metal}', _linear(L['grip']), rough=0.7, spec=0.3)}
     out['accent'] = (materials.plain(f'edge.{metal}', _linear(L['accent']), metal=1.0, rough=0.2)
                      if 'accent' in L else out['fit'])
+    if 'gem' in L:
+        out['gem'] = materials.plain(f'edge.{metal}.gem', _linear(L['gem']), rough=0.05, spec=1.0)
     if 'glow' in L:
         m = materials.plain(f'edge.{metal}.glow', _linear(L['glow']), rough=0.5)
         b = m.node_tree.nodes['Principled BSDF']
@@ -174,10 +247,11 @@ def block(name, centre, size, mat, bevel=0.2):
 
 
 def grip(name, z0, z1, r, mat, kind='round', wrap='strip', aspect=1.0, pitch=0.02, depth=0.0012, swell=0.07,
-         n=48, rows=110):
+         n=48, rows=110, risers=0):
     """A grip from `z0` up to `z1`: `kind`'s section, `r` across (times `aspect` along X, the blade's edges), swelling
     a little in its middle, wrapped: `strip` a leather strip spiralled on with each turn overlapping the last, `cord`
-    a cord wound close, `cross` two cords crossed, `bands` ribbed, `plain` bare."""
+    a cord wound close, `cross` two cords crossed, `bands` ribbed, `plain` bare. `risers` cords laid round the core
+    under the wrap stand up through it as rings."""
     sec = section(kind, r * aspect, r, n)
     th = np.arctan2(sec[:, 1], sec[:, 0])
     loops = []
@@ -197,6 +271,9 @@ def grip(name, z0, z1, r, mat, kind='round', wrap='strip', aspect=1.0, pitch=0.0
             d = depth * np.full(len(th), max(0.0, math.cos(2 * math.pi * (z - z0) / pitch)) ** 4)
         else:
             d = np.zeros(len(th))
+        if risers:   # each riser a soft ring, evenly spaced between the ends
+            at = (np.arange(risers) + 1) / (risers + 1)
+            d = d + 2.2 * depth * float(np.exp(-((u - at[:, None]) / 0.028) ** 2).sum())
         rad = np.hypot(sec[:, 0], sec[:, 1])
         grow = (rad * k + d * ends) / np.maximum(rad, 1e-9)
         loops.append(np.stack([sec[:, 0] * grow, sec[:, 1] * grow, np.full(len(th), z)], 1))
@@ -245,7 +322,7 @@ def _iron(P):
     obs = [_bar('sword_guard', 0.086, 0.031, P['fit'], 'square', 0.0095, 0.0125, droop=0.008, flare=0.85),
            block('sword_guard_block', (0, 0, 0.031), (0.026, 0.03, 0.026), P['fit'])]
     obs.append(grip('sword_hilt', GRIP_FOOT, 0.022, 0.0165, P['grip'], aspect=1.12, wrap='strip', pitch=0.024,
-                    depth=0.0014))
+                    depth=0.0014, risers=3))
     obs.append(collar('sword_collar', 0.016, 0.008, 0.0192, P['fit'], aspect=1.12))
     obs.append(lathe('sword_pommel', [(0.0, 0.013), (0.025, 0.013), (0.031, 0.009), (0.032, 0.0), (0.031, -0.009),
                                       (0.025, -0.013), (0.0, -0.013)], P['fit'], sides=28, axis='Y',
@@ -304,9 +381,16 @@ def _elven(P):
     def wing(x, s, k, path):
         return sweep(f'sword_wing{k}_{s}', [(px * x, 0.0, pz) for px, pz in path], section('lens', 0.011, 0.0055, 16),
                      P['fit'], up=(0, 1, 0), scale=lambda t: (1 - 0.82 * t ** 1.3, 1 - 0.6 * t), point=True)
+    upper = [(0.008, 0.032), (0.04, 0.038), (0.066, 0.056), (0.082, 0.082), (0.088, 0.11)]
     for x, s in ((1.0, 'R'), (-1.0, 'L')):   # layered wings sweeping up beside the blade, the upper the longer
-        obs.append(wing(x, s, 1, [(0.008, 0.032), (0.04, 0.038), (0.066, 0.056), (0.082, 0.082), (0.088, 0.11)]))
+        obs.append(wing(x, s, 1, upper))
         obs.append(wing(x, s, 2, [(0.006, 0.025), (0.036, 0.026), (0.056, 0.036), (0.068, 0.054)]))
+        for y, f in ((-0.0048, 'F'), (0.0048, 'B')):   # a fine raised line of filigree down each face of the wing
+            obs.append(sweep(f'sword_filigree_{s}{f}', [(px * x * 0.97, y, pz - 0.002) for px, pz in upper[:-1]],
+                             section('round', 0.0011), P['accent'], scale=lambda t: (1 - 0.6 * t,) * 2))
+    gem = [(0.0, -0.007), (0.006, -0.002), (0.0055, 0.003), (0.0, 0.0072)]
+    obs += [lathe(f'sword_moonstone_{s}', [(r, h + y) for r, h in gem], P['gem'], sides=16, axis='Y',
+                  at=(0, 0, 0.03)) for s, y in (('F', -0.0125), ('B', 0.0125))]
     obs.append(block('sword_guard', (0, 0, 0.03), (0.03, 0.026, 0.02), P['fit'], bevel=0.45))
     for y, s in ((-0.0115, 'F'), (0.0115, 'B')):   # a leaf climbing the blade from the guard on each face
         leaf = [(0.012 * math.sin(math.pi * t) * (1 - 0.3 * t), 0.036 + 0.05 * t) for t in np.linspace(0, 1, 9)]
@@ -334,6 +418,11 @@ def _dwarven(P):
     for x in (-0.015, 0.0, 0.015):   # bolts across each face of the middle block
         obs += [rivet(f'sword_bolt_{x:+.3f}_F', (x, -0.021, 0.033), f, r=0.0036, face=-1.0),
                 rivet(f'sword_bolt_{x:+.3f}_B', (x, 0.021, 0.033), f, r=0.0036, face=1.0)]
+    for y, s in ((-0.0212, 'F'), (0.0212, 'B')):   # a raised square frame round the bolts, the Dwemer's panel
+        for k, (c, size) in enumerate((((0, y, 0.045), (0.046, 0.002, 0.003)), ((0, y, 0.021), (0.046, 0.002, 0.003)),
+                                       ((0.0215, y, 0.033), (0.003, 0.002, 0.024)),
+                                       ((-0.0215, y, 0.033), (0.003, 0.002, 0.024)))):
+            obs.append(block(f'sword_frame_{s}{k}', c, size, f, bevel=0.1))
     obs.append(grip('sword_hilt', GRIP_FOOT, 0.012, 0.018, P['grip'], kind='square', wrap='strip', pitch=0.02,
                     depth=0.0008))
     obs += [collar(f'sword_band_{k}', z, 0.008, 0.0205, f, kind='square') for k, z in
@@ -342,6 +431,7 @@ def _dwarven(P):
     obs.append(lathe('sword_pommel', [(0.02, -0.17), (0.02, -0.178), (0.028, -0.18), (0.028, -0.205),
                                       (0.022, -0.208), (0.022, -0.214), (0.014, -0.216), (0.014, -0.222),
                                       (0.0, -0.224)], f, sides=6, phase=math.pi / 6, smooth=False))
+    obs.append(collar('sword_pommel_ring', -0.1925, 0.006, 0.0295, f, kind='octagon'))
     return obs, 0.052
 
 
@@ -377,6 +467,8 @@ def _adamantium(P):
                          smooth=False))
     obs.append(grip('sword_hilt', GRIP_FOOT, 0.016, 0.018, P['grip'], kind='octagon', wrap='bands', pitch=0.014,
                     depth=0.0016))
+    obs += mirror_x(lambda x, s: block(f'sword_cap_{s}', (0.112 * x, 0, 0.032), (0.014, 0.046, 0.03), f,
+                                       bevel=0.45))
     obs += [collar('sword_collar_foot', GRIP_FOOT + 0.005, 0.012, 0.0215, f, kind='octagon')]
     obs.append(lathe('sword_pommel', [(0.018, -0.17), (0.028, -0.178), (0.03, -0.183), (0.03, -0.213),
                                       (0.026, -0.22), (0.012, -0.226), (0.0, -0.228)], f, sides=4,
@@ -396,6 +488,9 @@ def _ebony(P):
                                                            (0.076 * x, 0, 0.068), (0.088 * x, 0, 0.1),
                                                            (0.09 * x, 0, 0.135)], 0.012, f, 'diamond',
                                                           flat=0.35, up=(0, 1, 0)))
+    obs += mirror_x(lambda x, s: _spike(f'sword_spur_{s}', [(0.022 * x, 0, 0.032), (0.05 * x, 0, 0.034),
+                                                          (0.072 * x, 0, 0.05), (0.08 * x, 0, 0.072)], 0.007, f,
+                                        'diamond', flat=0.35, up=(0, 1, 0)))
     obs += mirror_x(lambda x, s: _spike(f'sword_hook_{s}', [(0.02 * x, 0, 0.024), (0.042 * x, 0, 0.014),
                                                           (0.052 * x, 0, -0.008)], 0.008, f, 'diamond',
                                                           flat=0.4, up=(0, 1, 0)))
@@ -419,7 +514,10 @@ def _orcish(P):
         obs += [rivet(f'sword_stud_{x:+.3f}_F', (x, -0.0148, 0.032), f, r=0.005, face=-1.0),
                 rivet(f'sword_stud_{x:+.3f}_B', (x, 0.0148, 0.032), f, r=0.005, face=1.0)]
     obs.append(grip('sword_hilt', GRIP_FOOT, 0.022, 0.018, P['grip'], aspect=1.1, wrap='strip', pitch=0.028,
-                    depth=0.0018))
+                    depth=0.0018, risers=2))
+    obs += [lathe(f'sword_binding_{k}', [(0.0172, -0.0035), (0.0185, -0.002), (0.0185, 0.002), (0.0172, 0.0035)],
+                  P['grip'], sides=16, axis='X', at=(x, 0, 0.032), squash=1.0) for k, x in
+            enumerate((-0.022, -0.012, 0.012, 0.022))]
     obs.append(collar('sword_knot', GRIP_FOOT + 0.012, 0.012, 0.022, P['grip'], aspect=1.1, beads=1))
     obs.append(lathe('sword_pommel', [(0.01, -0.172), (0.016, -0.178), (0.019, -0.19), (0.016, -0.202),
                                       (0.01, -0.208), (0.0, -0.21)], f, sides=10))
@@ -441,6 +539,10 @@ def _daedric(P):
                                        f, scale=lambda t: (1 - 0.92 * t ** 0.75,) * 2, point=True))
     obs += mirror_x(lambda x, s: _spike(f'sword_hook_{s}', [(0.022 * x, 0, 0.022), (0.046 * x, 0, 0.01),
                                                           (0.05 * x, 0, -0.012), (0.04 * x, 0, -0.026)], 0.006, f))
+    for x, s in ((1.0, 'R'), (-1.0, 'L')):   # spines standing off the outside of each horn
+        for k, (bx, bz, tx, tz) in enumerate(((0.07, 0.04, 0.078, 0.024), (0.1, 0.056, 0.116, 0.046),
+                                              (0.117, 0.088, 0.134, 0.088))):
+            obs.append(_spike(f'sword_spine_{s}{k}', [(bx * x, 0, bz), (tx * x, 0, tz)], 0.0045, f))
     for y, s in ((-0.0162, 'F'), (0.0162, 'B')):   # a spike of a langet down each face, a glowing eye above it
         obs.append(sweep(f'sword_langet_{s}', [(0, y - 0.0015, 0.0), (0, y + 0.0015, 0.0)],
                          [(-0.013, 0.03), (0.013, 0.03), (0.0, -0.02)], f, up=(0, 0, 1), smooth=False))

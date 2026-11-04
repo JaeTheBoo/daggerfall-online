@@ -42,8 +42,9 @@ view.
   its back notched; orcish flares, its back hooked; daedric's front edge waves, its back is barbed and veins glow
   inside its bevels. Steel's is the fitted blade.
 - **The metals' frames.** `tools/sprite-forge/fpmetals.py` renders WEAPON04's frames once for each other metal, at the
-  same poses, lights and grade, with that metal's blade in hand. A daedric vein's glow is a material of its own, never
-  grey, so it keeps its colour.
+  same poses, lights and grade, with that metal's blade in hand. The blade wears its metal's surface in the forge's
+  grey (`metals.py` `SURFACE`), so hammer marks, panels or cracks read as light and shade under the dye. A daedric
+  vein's glow is a material of its own, never grey, so it keeps its colour.
 - **The arm.** Every picture with a hand in it wears one arm (`tools/sprite-forge/fparm.py`): the punches its right,
   the climbing hands its left (the right mirrored). The root is the elbow. Its look is its garments, one a layer: the
   arm's (a linen sleeve) and the hand's (a leather gauntlet). An outfit names a garment a layer, so armour is a garment

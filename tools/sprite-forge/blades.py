@@ -45,23 +45,24 @@ EXTRA = {
     'fuller2_d': 0.0,
     'fuller2_len': 0.7,
     'veins': 0.0,       # glowing veins inside each edge's bevel on both faces, this wide (m): a second material
+    'ricasso': 0.0,     # the share of the length above the guard left square-edged, unsharpened, before the bevels
 }
 
 # each metal's departures from the fitted blade (values replace the fitted ones)
 LOOK = {
     'Steel': {},
     # common smith's work: broad and plain, a short shallow fuller, wide bevels
-    'Iron': {'blade_len': 0.95, 'blade_w': 0.066, 'blade_t': 0.36, 'narrow': 0.9, 'tip': 0.2, 'tip_k': 1.2,
+    'Iron': {'ricasso': 0.06, 'blade_len': 0.95, 'blade_w': 0.066, 'blade_t': 0.36, 'narrow': 0.9, 'tip': 0.2, 'tip_k': 1.2,
              'bevel': 0.42, 'fuller_w': 0.22, 'fuller_d': 0.3, 'fuller_len': 0.36},
     # slim and ornate: a deep fuller, an engraved line either side of it
-    'Silver': {'blade_w': 0.055, 'narrow': 0.76, 'tip': 0.33, 'tip_k': 1.7, 'fuller_w': 0.22, 'fuller_d': 0.6,
+    'Silver': {'ricasso': 0.05, 'blade_w': 0.055, 'narrow': 0.76, 'tip': 0.33, 'tip_k': 1.7, 'fuller_w': 0.22, 'fuller_d': 0.6,
                'fuller_len': 0.78, 'fuller2_at': 0.52, 'fuller2_w': 0.035, 'fuller2_d': 0.3, 'fuller2_len': 0.7},
     # Altmer: slender and leaf-curved, a fluted ridge
     'Elven': {'blade_len': 1.02, 'blade_w': 0.05, 'narrow': 0.72, 'tip': 0.36, 'tip_k': 2.0, 'curve': 0.03,
               'bevel': 0.45, 'leaf': 0.34, 'leaf_at': 0.6, 'ridge': 0.3, 'fuller_w': 0.0, 'fuller_d': 0.0,
               'fuller2_at': 0.32, 'fuller2_w': 0.09, 'fuller2_d': 0.45, 'fuller2_len': 0.75},
     # Dwemer: broad and straight, a raised spine, square notches cut near the point, the back clipped
-    'Dwarven': {'blade_len': 0.92, 'blade_w': 0.068, 'narrow': 0.96, 'tip': 0.15, 'tip_k': 1.0, 'clip': 0.6,
+    'Dwarven': {'ricasso': 0.08, 'blade_len': 0.92, 'blade_w': 0.068, 'narrow': 0.96, 'tip': 0.15, 'tip_k': 1.0, 'clip': 0.6,
                 'ridge': 0.45, 'bevel': 0.22, 'fuller_w': 0.2, 'notches': 0.32, 'notches_n': 3, 'notches_from': 0.5,
                 'notches_to': 0.8, 'notches_edge': 1.0, 'fuller2_at': 0.5, 'fuller2_w': 0.06, 'fuller2_d': -0.25,
                 'fuller2_len': 0.85},
@@ -70,15 +71,15 @@ LOOK = {
                 'ridge': 0.5, 'fuller_w': 0.12, 'fuller2_at': 0.25, 'fuller2_w': 0.06, 'fuller2_d': 0.4,
                 'fuller2_len': 0.8},
     # dense and heavy: a wedge, its ridge stepped by a raised rib either side
-    'Adamantium': {'blade_w': 0.078, 'blade_t': 0.26, 'narrow': 0.5, 'tip': 0.22, 'tip_k': 1.0, 'bevel': 0.5,
+    'Adamantium': {'ricasso': 0.07, 'blade_w': 0.078, 'blade_t': 0.26, 'narrow': 0.5, 'tip': 0.22, 'tip_k': 1.0, 'bevel': 0.5,
                    'ridge': 0.5, 'fuller_w': 0.15, 'fuller2_at': 0.3, 'fuller2_w': 0.07, 'fuller2_d': -0.3,
                    'fuller2_len': 0.9},
     # Dunmer volcanic glass: slightly curved, sharply faceted, the back notched near the point
-    'Ebony': {'blade_w': 0.058, 'curve': 0.06, 'narrow': 0.86, 'tip': 0.25, 'tip_k': 1.8, 'clip': 0.4,
+    'Ebony': {'ricasso': 0.04, 'blade_w': 0.058, 'curve': 0.06, 'narrow': 0.86, 'tip': 0.25, 'tip_k': 1.8, 'clip': 0.4,
               'ridge': 0.35, 'bevel': 0.5, 'fuller_w': 0.18, 'fuller_d': 0.35, 'fuller_len': 0.6,
               'notches': 0.3, 'notches_n': 3, 'notches_from': 0.55, 'notches_to': 0.72, 'notches_edge': -1.0},
     # Orsimer: heavy, flaring to a clipped tip, hooked spikes on the back
-    'Orcish': {'blade_len': 0.94, 'blade_t': 0.38, 'narrow': 1.0, 'tip': 0.17, 'tip_k': 1.0, 'clip': 0.8,
+    'Orcish': {'ricasso': 0.05, 'blade_len': 0.94, 'blade_t': 0.38, 'narrow': 1.0, 'tip': 0.17, 'tip_k': 1.0, 'clip': 0.8,
                'flare': 0.35, 'bevel': 0.45, 'spikes': 0.45, 'spikes_n': 3, 'spikes_from': 0.2, 'spikes_to': 0.62,
                'spikes_edge': -1.0, 'fuller_w': 0.25, 'fuller_d': 0.3, 'fuller_len': 0.4},
     # Daedric: a flame's waves on the front edge, barbs down the back, glowing veins inside both bevels
@@ -152,8 +153,11 @@ def long_blade(S, metal='Steel', rows=ROWS):
     g2 = ht * S['fuller2_d'] * fade(S['fuller2_len'])
     top = ht * (1 + S['ridge'])   # the section's middle, a ridge above the flats when `ridge` raises it
 
+    # the bevel's share of the half-width along the blade: none on the ricasso, rising to its own just past it
+    bevel = S['bevel'] * (np.clip((s - S['ricasso']) / 0.02, 0.0, 1.0) if S['ricasso'] else 1.0)
+
     def walls(hw):   # where the bevel's inner line and the middle fuller's wall stand, the wall always inside it
-        inner = hw * (1 - S['bevel'])
+        inner = hw * (1 - bevel)
         return inner, np.minimum(hw * S['fuller_w'], 0.85 * inner)
 
     def quarter(hw):   # from the edge in toward the middle, on the front (-Y)
