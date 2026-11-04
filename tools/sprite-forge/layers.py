@@ -27,6 +27,7 @@ import numpy as np  # noqa: E402
 import anatomy  # noqa: E402
 import armour  # noqa: E402
 import clothes  # noqa: E402
+import clothkit  # noqa: E402
 import drape  # noqa: E402
 import fit  # noqa: E402
 import forge  # noqa: E402
@@ -177,6 +178,7 @@ class Dressed(Bare):
             self.skins = [sk for sk in every if sk.ob.name in self.active]
         try:
             super().place(pose, gear)
+            clothkit.keep_out(every[0], self.skins[1:])   # the cloth never inside the skin, however the body bends
         finally:
             self.skins = every
         for name, cover in self.covers:
@@ -213,7 +215,7 @@ class Layer:
             hands={s: k for s, k in fighter.hands.items() if any(ob.name in names for ob in k.values())},
             axe=[ob for ob in fighter.axe if ob.name in names],
             bow=[ob for ob in fighter.bow if ob.name in names])
-        self.cloud = fit.Cloud(sub, classify=classify)
+        self.cloud = fit.Cloud(sub, classify=classify, live=True)
         held = {o.name for o in [*(sk.ob for sk in sub.skins), *(ob for ob, _ in sub.parts), *sub.axe, *sub.bow,
                                  *(ob for k in sub.hands.values() for ob in k.values())]}
         self.free = [ob for ob in self.obs if ob.name not in held]
@@ -247,8 +249,7 @@ def wardrobe_layers(body, classify, want=None):
         made = clothes.wear(name, W.skins[0], grey=True)
         shells = [m for m in made if not isinstance(m, drape.Drape)]
         hangs = [m for m in made if isinstance(m, drape.Drape)]
-        for d in hangs:
-            d.over = ('body',)
+        under = hang_over(W, name, hangs) if hangs else None
         W.skins += shells
         if shells:
             out.append(Layer(name, W, [s.ob for s in shells], classify, dye=True, order=clothes.order_of(name)))
@@ -259,23 +260,35 @@ def wardrobe_layers(body, classify, want=None):
             plated = [m for m in clothes.wear(name, W.skins[0], grey=True)]
             W.skins += [m for m in plated if not isinstance(m, drape.Drape)]   # posed for its drapes, never drawn
             plated = [m for m in plated if isinstance(m, drape.Drape)]
-            for d in plated:
-                d.over = ('body',)
+            hang_over(E, name, plated)
             out.append(Layer(f'{name}_plated', W, [], classify, plated, over=E, dye=True,
                              order=clothes.drape_order(name)))
             if 'cloak' in name:   # and a cloak hung clear of a full skirt (a gown's, a robe's)
                 skirted = [m for m in clothes.wear(name, W.skins[0], grey=True) if isinstance(m, drape.Drape)]
                 clear = drape.Skirt(f'{name}_clear', [mat for mat in W.M.values()][:1], clothes.WAIST_Z - 0.02, 0.1,
                                     ease=0.016, flare=0.13, folds=18, fold_depth=0.2, rows=22, cols=48)
-                clear.over = ('body',)
                 clear.ob.hide_render = True
+                hang_over(W, name, skirted + [clear], under)
                 for d in skirted:
-                    d.over = ('body',)
                     if isinstance(d, drape.Cloak):
                         d.clear = clear
                 out.append(Layer(f'{name}_skirted', W, [], classify, skirted, dye=True,
                                  order=clothes.drape_order(name)))
     return out
+
+
+def hang_over(fighter, name, drapes, under=None):
+    """Garment `name`'s drapes hung over `fighter`'s body and what the game lets be worn under them
+    (clothes.py `envelope`, made once a fighter and garment, or `under`), each posed with them. Gives the envelope."""
+    if under is None:
+        under = clothes.envelope(name, fighter.skins[0])
+        if under is not None:
+            fighter.skins.append(under)
+    for d in drapes:
+        d.over = ('body',) + ((under.ob.name,) if under is not None else ())
+        if under is not None:
+            d.needs = list(getattr(d, 'needs', [])) + [under.ob.name]
+    return under
 
 
 def armour_layers(body, classify, materials_=None):
@@ -341,10 +354,10 @@ def render(layer, anim, frame, view, per, tmp, names):
         if ob.type == 'MESH' and not layer.shows(ob):
             ob.hide_render = True
     work = stage.render_rgba(tmp)
-    v, t, c = layer.cloud.mesh(p, gear)
+    v, t, c, pc = layer.cloud.mesh(p, gear, pieces=True)
     if layer.free:   # what the cloud does not hold, as it stands
         dg = bpy.context.evaluated_depsgraph_get()
-        vs, ts, cs = [v], [t], [c]
+        vs, ts, cs, ps = [v], [t], [c], [pc]
         base = len(v)
         for ob in layer.free:
             if ob.hide_render:
@@ -354,10 +367,12 @@ def render(layer, anim, frame, view, per, tmp, names):
             vs.append(co @ M[:3, :3].T + M[:3, 3])
             ts.append(tr + base)
             cs.append(cl)
+            ps.append(np.full(len(tr), fit.FREE_PIECE))
             base += len(co)
-        v, t, c = np.concatenate(vs), np.concatenate(ts), np.concatenate(cs)
+        v, t, c, pc = np.concatenate(vs), np.concatenate(ts), np.concatenate(cs), np.concatenate(ps)
     px, py, depth = fit.project(v, layer.cloud.scale)
     ids, zs = fit.rasterize(px, py, depth, t, c, stage.WORK_W, stage.WORK_H, with_depth=True)
+    part = fit.rasterize(px, py, depth, t, pc, stage.WORK_W, stage.WORK_H)   # the part of the body each pixel shows
     if forge.GRADE:
         work = forge.grade_frame(work, ids, names)
     if layer.dye:   # its cloth exactly grey, which the game dyes; every other colour of it never quite grey
@@ -369,11 +384,14 @@ def render(layer, anim, frame, view, per, tmp, names):
     if hole.any() and not layer.extras:   # an edge the render softens past the raster: the depth beside it
         from scipy import ndimage
         dist, (iy, ix) = ndimage.distance_transform_edt(np.isinf(zs), return_indices=True)
-        zs = np.where(hole & (dist <= 3), zs[iy, ix], zs)
+        near = hole & (dist <= 3)
+        zs, part = np.where(near, zs[iy, ix], zs), np.where(near, part[iy, ix], part)
+    part = np.where(on & np.isinf(zs), fit.WEAPON_PIECE, part)
     zs = np.where(on & np.isinf(zs), DEPTH_BASE, zs)   # a string or an arrow the raster has not: drawn over all
     ys, xs = np.nonzero(on)
     y0, y1, x0, x1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
-    return work[y0:y1, x0:x1], np.where(on, zs, np.inf)[y0:y1, x0:x1], int(x0), int(y0)
+    cut = (slice(y0, y1), slice(x0, x1))
+    return work[cut], np.where(on, zs, np.inf)[cut], int(x0), int(y0), part[cut].astype(np.uint8)
 
 
 def dyeable(work, ids, names):
@@ -396,7 +414,8 @@ def dyeable(work, ids, names):
 
 def strip(frames, cell, root):
     """Each view's frames, laid a row a view, a cell a frame: the colour (RGBA) and the depth (16 bits in R and G,
-    alpha where the layer draws)."""
+    the part of the body in B (fit.py `PIECE_OF`, which the clipping check reads and the game does not), alpha where
+    the layer draws)."""
     cw, ch = cell
     rx, ry = stage.ROOT_PX
     cols = max(len(r) for r in frames)
@@ -406,7 +425,7 @@ def strip(frames, cell, root):
         for f, got in enumerate(row):
             if got is None:
                 continue
-            work, zs, x0, y0 = got
+            work, zs, x0, y0, part = got
             cx, cy = x0 - (rx - root[0]), y0 - (ry - root[1])   # the box's corner in the cell
             h, w = work.shape[:2]
             sx0, sy0 = max(0, -cx), max(0, -cy)
@@ -421,6 +440,7 @@ def strip(frames, cell, root):
             z = zimg[at]
             z[..., 0] = np.where(mine, d >> 8, z[..., 0])
             z[..., 1] = np.where(mine, d & 255, z[..., 1])
+            z[..., 2] = np.where(mine, part[sy0:sy1, sx0:sx1], z[..., 2])
             z[..., 3] = np.where(mine, 255, z[..., 3])
     return rgba, zimg
 
@@ -468,7 +488,7 @@ def main():
         works = {ly.name: [[render(ly, anim, f, v, per, tmp, names) for f in range(ANIMS[anim])]
                            for v in range(5)] for ly in mine}
         boxes = [(x0, y0, x0 + w.shape[1], y0 + w.shape[0]) for rows in works.values() for row in rows
-                 for got in row if got for w, _, x0, y0 in [got]]
+                 for got in row if got for w, _, x0, y0, _ in [got]]
         rx, ry = stage.ROOT_PX
         half = max(max(rx - b[0], b[2] - 1 - rx) for b in boxes) + 1
         top, low = min(b[1] for b in boxes), max(b[3] for b in boxes) - 1

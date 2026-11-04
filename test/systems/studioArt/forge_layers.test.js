@@ -22,7 +22,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { writePng, readPng } from '../../../tools/pngIO.mjs';
 import LOOKS from '../../../src/systems/studioArt/forgeLooks.json' with { type: 'json' };
-import { forgeLayerFile, layerPath, layersOf, composeFrame, forgeLookEntries, dyeRamp, LAYER_DIR } from '../../../src/systems/studioArt/forgeLayers.js';
+import { forgeLayerFile, layerPath, layersOf, composeFrame, forgeLookEntries, dyeRamp, LAYER_DIR, PART, ordersMeet } from '../../../src/systems/studioArt/forgeLayers.js';
 import { DYE_COLORS, DYE_TARGETS, getDyeColorTable } from '../../../src/characters/dyes.js';
 import { FORGE_MOVES_ARCHIVE, FORGE_MOVES_SCALE, hasForgeMove } from '../../../src/systems/studioArt/forgeMoves.js';
 import { installStudioArt, studioUrl, _resetStudioArt, STUDIO_INDEX, studioPaints } from '../../../src/systems/studioArt/studioArt.js';
@@ -162,6 +162,32 @@ test('FL8: a layer is drawn nearer by its order where layers meet - armour over 
   const arm = layered([['body', 30000, [10, 10, 10]], ['shirt', 29500, [120, 0, 0]], ['cuirass', 29900, [0, 0, 200]]]);
   const pic = await composeFrame({ body: 'male', gear: ['shirt', 'cuirass'], weapon: 'none' }, 'idle', 0, 0, [3, 3], [1, 2], arm, LAYERED);
   assert.deepEqual([...pic.data.subarray(0, 4)], [120, 0, 0, 255]);
+});
+
+test('FL10: an order weighs only on one part of the body, or a drape over what it hangs over - never a cloak over an arm in front of it, nor a gauntlet under it', async () => {
+  const at = (part) => (d) => [d >> 8, d & 255, part, 255];
+  const strips = (layers) => {
+    const S = {};
+    for (const [name, d, rgb, part] of layers) {
+      S[layerPath('male', name, 'idle')] = tinyStrip(1, () => [...rgb, 255]);
+      S[layerPath('male', name, 'idle', true)] = tinyStrip(1, () => at(part)(d));
+    }
+    return async (p) => S[p] ?? null;
+  };
+  const top = async (S, gear) => [...(await composeFrame({ body: 'male', gear, weapon: 'none' }, 'idle', 0, 0, [3, 3], [1, 2], S, LAYERED)).data.subarray(0, 4)];
+  // an arm (part 2) 1 cm in front of the cloak behind it, within the cloak's 3 cm order: the arm, as it lies
+  const arm = strips([['body', 29900, [10, 10, 10], PART.armL], ['cloak', 30000, [0, 150, 0], PART.drape]]);
+  assert.deepEqual(await top(arm, ['cloak']), [10, 10, 10, 255], 'the hand stays in front of the cloak');
+  // the same depths on the leg (part 4): the robe hangs over it, its order weighs
+  const leg = strips([['body', 29900, [10, 10, 10], 4], ['cloak', 30000, [0, 150, 0], PART.drape]]);
+  assert.deepEqual(await top(leg, ['cloak']), [0, 150, 0, 255], 'what hangs lies over the leg it dips against');
+  // one part, the cuirass's order over the shirt poking 5 mm out of it; two parts, the sleeve in front stays
+  const same = strips([['body', 30000, [10, 10, 10], 1], ['shirt', 29900, [120, 0, 0], 1], ['cuirass', 29950, [0, 0, 200], 1]]);
+  assert.deepEqual(await top(same, ['shirt', 'cuirass']), [0, 0, 200, 255]);
+  const sleeve = strips([['body', 30000, [10, 10, 10], 1], ['shirt', 29900, [120, 0, 0], PART.armR], ['cuirass', 29950, [0, 0, 200], 1]]);
+  assert.deepEqual(await top(sleeve, ['shirt', 'cuirass']), [120, 0, 0, 255], 'an arm against the side is drawn as it lies');
+  assert.equal(ordersMeet(PART.weapon, 1), false);
+  assert.equal(ordersMeet(PART.none, PART.armL), true, 'a strip naming no part weighs as before');
 });
 
 test('FL9: a dyeable layer\'s grey is laid on its dye\'s clothing ramp by its brightness; its other colours, and a layer not dyeable, keep theirs', async () => {

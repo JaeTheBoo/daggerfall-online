@@ -868,8 +868,7 @@
      "death",
      "fallen",
      "parry",
-     "warcry",
-     "breathe"
+     "warcry"
     ],
     "body": [
      "walk",
@@ -894,8 +893,7 @@
      "death",
      "fallen",
      "parry",
-     "warcry",
-     "breathe"
+     "warcry"
     ],
     "boots_laced": [
      "walk",
@@ -1296,8 +1294,7 @@
      "death",
      "fallen",
      "parry",
-     "warcry",
-     "breathe"
+     "warcry"
     ],
     "loincloth_drape": [
      "walk",

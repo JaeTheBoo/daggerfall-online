@@ -440,7 +440,8 @@ def pants(body, mats, name, length='ankle', baggy=0.0):
     def push(p):
         e = BAND['legs'] + 0.0015 * np.clip((foot + 0.08 - p[:, 2]) / 0.08, 0, 1)
         if baggy:
-            e = e + baggy * _bump(p[:, 2], (HIP_Z + foot) / 2 + 0.05, (HIP_Z - foot) / 2 + 0.02) * (p[:, 2] < HIP_Z + 0.04)
+            # full over the thigh above the knee, where breeches billow, close again over the hips
+            e = e + baggy * _bump(p[:, 2], (HIP_Z + foot) / 2 - 0.02, (HIP_Z - foot) / 2 - 0.04) * (p[:, 2] < HIP_Z + 0.04)
         return e
 
     def folds(p, n):
@@ -535,7 +536,8 @@ def robe(body, mats, name, hooded=False, sleeves='bell', hem=0.3, belted=True, s
     the feet; hooded, or (a priest's) with a band of stripes down its front from the collar to the hem."""
     import drape
     out = shirt(body, mats, f'{name}_top', 'long', 'round', hem=WAIST_Z - 0.08, lace=False, band='over')
-    skirt_ = drape.Skirt(f'{name}_skirt', mats, WAIST_Z, hem, ease=0.016, flare=0.05, folds=12, fold_depth=0.13)
+    skirt_ = drape.Skirt(f'{name}_skirt', mats, WAIST_Z, hem, ease=0.016, flare=0.05, folds=12, fold_depth=0.13,
+                         cinch=0.004)   # drawn in at the waist by its cord
     out += [skirt_]
     if stripes:   # the band down the front: on the chest a strip of the shell, on the skirt a panel over its front
         out += [worn(body, mats, f'{name}_stripe', {'torso': lambda p: np.maximum(
@@ -685,7 +687,7 @@ def _wardrobe():
     add('boots_laced', lambda b, m: shoes(b, m, 'boots_laced', top=0.3, laced=True))
     add('sandals', sandals)
     add('casual_pants', lambda b, m: pants(b, m, 'casual_pants'))
-    add('breeches', lambda b, m: pants(b, m, 'breeches', 'calf', baggy=0.026))
+    add('breeches', lambda b, m: pants(b, m, 'breeches', 'calf', baggy=0.013))
     add('tights', tights)
     add('short_skirt', lambda b, m: skirt(b, m, 'short_skirt', top=HIP_Z + 0.02, hem=0.62, flare=0.04, folds=9))
     add('long_skirt', lambda b, m: skirt(b, m, 'long_skirt', belted=True))
@@ -777,12 +779,76 @@ SHIRT = {'dye': (0.55, 0.66, 0.86), 'accent': (0.6, 0.09, 0.07)}
 
 def wear(name, body, dye=None, grey=False):
     """Garment `name` over `body`, in its own cloth, weave and accent, shown in `dye` (else its preview colour); `grey`,
-    its cloth in a dye's grey for the game to dye."""
+    its cloth in a dye's grey for the game to dye. It stands clear of everything the game lets be worn under it."""
+    import clothkit
     look = LOOK.get(name, SHIRT if name.startswith(('shirt', 'open_tunic', 'short_tunic')) else {})
     cloth = look.get('cloth', 'linen')
     shown = (GREY,) * 3 if grey else (dye or look.get('dye', (0.5, 0.5, 0.52)))
     mats = palette(cloth, shown, look.get('accent', (0.85, 0.66, 0.2)), look.get('pattern'))
-    return WARDROBE[name](body, mats)
+    below = [reach_of(g, body) for g in unders(name)]
+    # a cloth's thickness over the reach of what is under it, so its inside clears it too
+    clothkit.FLOOR = clothkit.spread(np.maximum.reduce(below), _tris(body), rounds=2, margin=0.0025) if below else None
+    try:
+        return WARDROBE[name](body, mats)
+    finally:
+        clothkit.FLOOR = None
+
+
+def unders(name):
+    """The garments that can be worn under `name`: worn with it (gametables.py) and in a lower band."""
+    import gametables
+    return [g for g in LAYERS if g != name and gametables.worn_with(g, name) and order_of(g) < order_of(name)]
+
+
+_REACH = {}   # (the body, a garment) -> how far out the garment stands at each of the body's vertices
+
+
+def _tris(body):
+    import clothkit
+    if not hasattr(body, 'tris'):
+        body.tris = clothkit.triangles(body.me)
+    return body.tris
+
+
+def reach_of(name, body):
+    """How far out from `body` garment `name`'s shells stand at each of its vertices (-inf where it does not lie):
+    made once, measured and taken away again."""
+    import bpy
+    import clothkit
+    import drape
+    key = (len(body.rest), round(float(np.abs(body.rest).sum()), 3), name)   # a body as shaped: the same in every copy
+    if key not in _REACH:
+        made = wear(name, body, grey=True)
+        _REACH[key] = clothkit.reach(body, [m for m in made if not isinstance(m, drape.Drape)])
+        for m in made:
+            me = m.me
+            bpy.data.objects.remove(m.ob, do_unlink=True)
+            bpy.data.meshes.remove(me)
+    return _REACH[key]
+
+
+def envelope(name, body, garments=None):
+    """What a garment's drapes hang clear of besides the body: a shell never drawn, as far out as anything the game
+    lets be worn with it stands (its own shells too, and only `garments` if named), posed with the body each frame.
+    Over the arms and the feet alone: over the torso and the legs a drape's order lays it over what is under it
+    (forgeLayers.js `ordersMeet`), so a robe's waist stays a waist. None where nothing is worn with it."""
+    import clothkit
+    import gametables
+    names = garments if garments is not None else [g for g in LAYERS if g == name or gametables.worn_with(g, name)]
+    got = [reach_of(g, body) for g in names]
+    if not got:
+        return None
+    r = np.maximum.reduce(got)
+    part = body.alpha.argmax(axis=1)   # anatomy.PIECES: the arms 1 and 2, the bare feet 6 and 7
+    r = np.where(np.isin(part, (1, 2, 6, 7)), r, -np.inf)
+    if not np.isfinite(r).any():
+        return None
+    push = clothkit.spread(r, _tris(body), rounds=2, margin=0.003)
+    inside = np.where(push > 0, -1.0, 1.0)
+    sh = Shell(body, lambda p, a: inside, lambda p: np.maximum(push, 0.002), 0.001)
+    sk = sh.skinned(f'{name}_under', [])
+    sk.ob.hide_render = True
+    return sk
 
 
 # the layers the game stacks: a template's variants are its base garment and what is laid over it
@@ -795,10 +861,11 @@ WARDROBE['waist_sash'] = lambda b, m: belt(b, m, 'waist_sash', width=0.06, sash=
 LAYERS = [n for n in WARDROBE if n not in VARIANTS]
 # how much nearer each kind of layer is drawn than it lies (metres), so what Daggerfall draws over lies over where two
 # meet: the clothes' bands in their order, armour over clothes, and what hangs (skirts, robes, cloaks) over armour
-ORDER = {'skin': 0.0, 'legs': 0.0015, 'feet': 0.003, 'shirt': 0.0045, 'over': 0.006, 'belt': 0.0075, 'armour': 0.02,
-         'drape': 0.03, 'cloak': 0.05}
+ORDER = {'skin': 0.0008, 'legs': 0.0015, 'feet': 0.003, 'shirt': 0.0045, 'over': 0.006, 'belt': 0.0075, 'armour': 0.035,
+         'drape': 0.045, 'cloak': 0.065}
 BAND_OF = {'tights': 'skin', 'khajiit_suit': 'skin', 'casual_pants': 'legs', 'breeches': 'legs', 'loincloth': 'legs',
-           'loincloth_long': 'legs', 'shoes': 'feet', 'tall_boots': 'feet', 'boots': 'feet', 'boots_laced': 'feet',
+           'loincloth_long': 'legs', 'short_skirt': 'legs', 'wrap': 'legs', 'long_skirt': 'legs',
+           'long_skirt_slit': 'legs', 'shoes': 'feet', 'tall_boots': 'feet', 'boots': 'feet', 'boots_laced': 'feet',
            'sandals': 'feet', 'belt': 'belt', 'waist_sash': 'belt', 'sash': 'belt', 'straps': 'belt',
            'straps_disc': 'belt', 'straps_cross': 'belt', 'challenger_straps': 'belt', 'champion_straps': 'belt',
            'armbands': 'belt', 'fancy_armbands': 'belt', 'eodoric': 'belt', 'formal_eodoric': 'belt', 'vest': 'over',

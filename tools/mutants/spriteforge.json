@@ -74,8 +74,8 @@
   {
     "name": "FORGE-layers-farthest-wins",
     "file": "src/systems/studioArt/forgeLayers.js",
-    "old": "        if (near >= best[at]) continue;",
-    "new": "        if (near < best[at]) continue;",
+    "old": "          if ((meet ? lies - bias : lies) >= (meet ? best[at] - bestBias[at] : best[at])) continue;",
+    "new": "          if ((meet ? lies - bias : lies) < (meet ? best[at] - bestBias[at] : best[at])) continue;",
     "tests": [
       "test/systems/studioArt/forge_layers.test.js"
     ]

@@ -176,11 +176,20 @@ garment's design is the forge's own.
 - **What clings** is the body's own surface a few millimetres out, cut cleanly along the garment's edges and skinned
   with the body's weights (`clothkit.py` `Shell`). Its edges are rolled, and its folds lie where the cloth bends or
   gathers. At the armpits and the crotch its weights bridge the crease, so the cloth never follows the skin into it.
+  The bridging is the body's once, so every garment over one point moves alike. Posed, the cloth is set back out to
+  its rest distance wherever skin comes nearer (`keep_out`), so a bent elbow or a rising thigh never shows through.
+- **Floors.** A garment stands a cloth's thickness clear of everything the game lets be worn under it in a lower
+  band (`clothes.py` `unders`, `reach_of`; the slots are the game's own, `gametables.py`). So a shirt swells over
+  breeches and a vest over a shirt, and no lower garment shows through.
 - **What hangs** - a skirt, a robe's skirt, a tunic's, a cloak, a hood, a bell sleeve - is made again each frame
   (`drape.py`). At each station down it, the cloth lies round the hull of what it hangs over, never narrowing faster
   than cloth falls. A stride pushes a skirt out and a cloak back, and the cloth never cuts what it covers. The middle
   it lies round is smoothed down it, and a cloak's is held below the shoulder blades, so the cloak falls straight to
   its hem. What it clears is each hull widened over its neighbours and smoothed, so no band runs across the cloth.
+- **Drapes and the arms.** Over the arms and feet a drape hangs clear of the clothes worn with it (`envelope`), since
+  there no order weighs. A skirt lies just inside a hanging arm, and a bell sleeve is sewn to the sleeve under it. A
+  cloak's edges stop short of each arm, and it rides over an arm only when one swings in behind the back. A robe's
+  skirt is drawn in at the waist by its cord.
 - **Each band** lies outside the one under it: tights, then trousers, boots, shirts, tunics and vests, then belts.
   Each garment is three layers: its shells (`<garment>`), its drapes over the body (`<garment>_drape`), and its drapes
   over armour (`<garment>_plated`), which hang clear of every armour set at once. A cloak has a fourth,
@@ -190,8 +199,11 @@ garment's design is the forge's own.
 ### Order and dye
 
 A layer can be drawn nearer than it lies (`forgeLooks.json` `order`, metres), so what Daggerfall draws over lies over
-where two meet. Armour lies over the clothes it covers, and what hangs lies over the armour. The order is a few
-millimetres to three centimetres, never enough to cover a sleeve or a hand well in front.
+where two meet. Armour lies over the clothes it covers, and what hangs lies over the armour. Each depth strip's blue
+names the part of the body its pixel shows (`fit.py` `PIECE_OF`). An order weighs only on one part, or for a drape
+over what it hangs over, never over an arm, a foot or a weapon (`forgeLayers.js` `ordersMeet`). So armour may lie
+3.5 cm over the cloth under it while a hand in front of a cloak stays in front. A strip naming no part weighs as
+before.
 
 A garment's cloth is drawn in a dye's grey, and every other colour of it never quite grey (`layers.py` `dyeable`).
 A look's `dyes` lays a dyeable layer's grey on that dye's clothing ramp: the palette's run for the dye, by
