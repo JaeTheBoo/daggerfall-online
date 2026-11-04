@@ -102,21 +102,22 @@ forged.
 Blender as a Python module, `scipy` and `cma`, as the sprite forge needs. Then:
 
 ```
-ARENA2_PATH=... node tools/sprite-forge/beasts/seed.mjs 0 rat tools/sprite-forge/beasts/specs/255.json
-ARENA2_PATH=... node tools/sprite-forge/reference.mjs 255 /tmp/forge-ref-255.json
-B=tools/sprite-forge/beasts; S=$B/specs/255.json; R=/tmp/forge-ref-255.json
+ARENA2_PATH=... node tools/sprite-forge/beasts/seed.mjs 4 bear tools/sprite-forge/beasts/specs/259.json
+ARENA2_PATH=... node tools/sprite-forge/reference.mjs 259 /tmp/forge-ref-259.json
+B=tools/sprite-forge/beasts; S=$B/specs/259.json; R=/tmp/forge-ref-259.json
 python -I $B/beastforge.py --spec $S --register $R --out /tmp/x
-python -I $B/beastfit.py --spec $S --ref $R --iters 150
-python -I $B/beastfit.py --spec $S --ref $R --shape --keys scale,elevation,head_s,cheeks_g --iters 14
-python -I $B/beastfit.py --spec $S --ref $R --iters 150
+python -I $B/beastfit.py --spec $S --ref $R --shape --keys scale,elevation,head_s,trunk_g --iters 14
+python -I $B/beastforge.py --spec $S --register $R --out /tmp/x
+python -I $B/beastfit.py --spec $S --ref $R --iters 110
 python -I $B/beastcolour.py --spec $S --ref $R
-python -I $B/beastforge.py --spec $S --out public/art/studio/forge/255
+python -I $B/beastforge.py --spec $S --out public/art/studio/forge/259
 ```
 
-Seed a new creature only once: the seed overwrites the places. A second pose run starts from the first's
-adjustments. Fit the whole size and elevation before girths: a frame's fitted pose takes up a girth, so a fit of
-every girth after the poses finds next to nothing. Register and fit again after the body or a key changes.
-`--records 0,5` limits a run; `--work` writes uncropped renders.
+Seed a new creature only once: the seed overwrites the places; give the spec its `elevation` and `work` frame by
+hand. The size, elevation and girths are fitted on the keyed poses first, then the places, then each frame's pose.
+A second pose run starts from the first's adjustments. Register and fit again after the body or a key changes.
+`--records 0,5` limits a run; `--work` writes uncropped renders. The fitter runs a process a core, each with one BLAS
+thread of its own.
 
 ## Rules
 
@@ -161,7 +162,7 @@ name. The forge's frames go in by that door; the records, frame tables, sizes an
 - The bat's 45 frames overlap Daggerfall's 0.694 a frame, every record between 0.65 and 0.73, across the five sizes
   it is drawn at (24 to 80 pixels a metre). Its colour runs a little dark: mean (87, 62, 44) against (97, 70, 48).
 - The fitter's raster and Cycles' render agree pixel for pixel at both of the rat's sizes.
-- A fit of the whole size and the camera's elevation after the poses moved them less than one percent: the sculpt's
+- A fit of the rat's whole size and camera elevation after its poses moved them less than one percent: its sculpt's
   measured proportions hold.
 
 ## Open
