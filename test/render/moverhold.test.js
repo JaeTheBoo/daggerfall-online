@@ -125,8 +125,8 @@ test("a lamp whose movers did not change keeps the faces it drew, and every face
     };
     // the values the subject's memo walks write in a frame, by slot
     const putsBy = new Map();
-    const put = subject.sp._memoPut.bind(subject.sp);
-    subject.sp._memoPut = function (value) { putsBy.set(this._memoSlot, (putsBy.get(this._memoSlot) ?? 0) + 1); put(value); };
+    const put = subject.sp._memoPut?.bind(subject.sp);   // none at the base, which keeps no memo
+    if (put) subject.sp._memoPut = function (value) { putsBy.set(this._memoSlot, (putsBy.get(this._memoSlot) ?? 0) + 1); put(value); };
     const step = (one, hold, change) => {
       SHADOW_TUNING.moverHold = hold;
       one.r.setPointLights(lights, colors);
