@@ -174,6 +174,11 @@ export function editedSampler(S, doc) {
   };
   const paints = doc.layers.filter((L) => L.visible).flatMap((L) => L.ops.filter((o) => o.kind === 'biome'));
   const ground = (x, y) => S.heightAt(x, y) + deltaAt(x, y), ways = authoredCourses(doc, ground);
+  // the slope of the bake's land and the patches together: their gradients' sum, never the sum of their slopes
+  const gradientAt = (x, y) => {
+    const d = 0.5 / res, [gx, gy] = S.gradientAt(x, y);
+    return /** @type {[number, number]} */ ([gx + (deltaAt(x + d, y) - deltaAt(x - d, y)) / (2 * d * PIXEL_M), gy + (deltaAt(x, y + d) - deltaAt(x, y - d)) / (2 * d * PIXEL_M)]);
+  };
   return {
     ...S, patches, ways,
     heightAt: (x, y) => onCourses(ways, x, y, ground(x, y)),
@@ -186,7 +191,8 @@ export function editedSampler(S, doc) {
       for (const p of paints) if (Math.sqrt(sq(x - /** @type {number} */ (p.x)) + sq(y - /** @type {number} */ (p.y))) * PIXEL_M < /** @type {number} */ (p.r)) out.biome = p.biome;
       return out;
     },
-    slopeAt: (x, y) => { const d = 0.5 / res, gx = (deltaAt(x + d, y) - deltaAt(x - d, y)) / (2 * d * PIXEL_M), gy = (deltaAt(x, y + d) - deltaAt(x, y - d)) / (2 * d * PIXEL_M); return S.slopeAt(x, y) + Math.sqrt(gx * gx + gy * gy); },
+    gradientAt,
+    slopeAt: (x, y) => { const [gx, gy] = gradientAt(x, y); return Math.sqrt(gx * gx + gy * gy); },
   };
 }
 

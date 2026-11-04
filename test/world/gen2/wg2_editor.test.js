@@ -36,6 +36,24 @@ test('WG2 EDIT: a brush is data over the bake - it raises its circle by its stre
   assert.deepEqual(opProblems({ kind: 'teleport' }), ['kind']);
 });
 
+test('WG2 EDIT: the edited ground\'s slope is its own - the gradient of the bake\'s land and the patches together, so a flatten on a hillside reads flat (mutant: the slopes summed)', () => {
+  let steep = null, best = 0;
+  for (let y = R.y + 20; y < R.y + R.h - 20; y += 2) for (let x = R.x + 20; x < R.x + R.w - 20; x += 2) {
+    const s = S.slopeAt(x + 0.5, y + 0.5);
+    if (s > best) { best = s; steep = [x + 0.5, y + 0.5]; }
+  }
+  const doc = addOp(newDoc(D.header.id, D.print), 0, { kind: 'flatten', x: steep[0], y: steep[1], r: 1500, level: S.fields.elev.cubicAt(...steep), falloff: 'flat' });
+  const E = editedSampler(S, doc), e = 0.5 / D.header.res, M = 819.2;
+  const land = (x, y) => S.fields.elev.cubicAt(x, y) + E.heightAt(x, y) - S.heightAt(x, y);   // the bake's land with the patches, as slopeAt reads land
+  for (const [dx, dy] of [[0, 0], [0.3, 0], [0, 0.3], [-0.3, 0.2], [0.7, 0.7]]) {
+    const x = steep[0] + dx, y = steep[1] + dy;
+    const gx = (land(x + e, y) - land(x - e, y)) / (2 * e * M), gy = (land(x, y + e) - land(x, y - e)) / (2 * e * M);
+    assert.ok(Math.abs(E.slopeAt(x, y) - Math.sqrt(gx * gx + gy * gy)) < 1e-3, `(${x}, ${y}): ${E.slopeAt(x, y)} against ${Math.sqrt(gx * gx + gy * gy)}`);
+  }
+  assert.ok(E.slopeAt(...steep) < S.slopeAt(...steep) / 4, 'flattened, it reads flat');
+  assert.equal(editedSampler(S, newDoc(D.header.id, D.print)).slopeAt(...steep), S.slopeAt(...steep), 'no edit, the bake\'s own');
+});
+
 test('WG2 EDIT: undo and redo walk frozen documents; a change after an undo drops the steps undone; what an edit makes stale is its stages downstream - a biome\'s paint never re-erodes (mutants: the redo drop, the stale stages)', () => {
   const a = newDoc('r', 'p'), b = addOp(a, 0, { kind: 'raise', x: P[0], y: P[1], r: 100, strength: 1 }), c = addOp(b, 0, { kind: 'lower', x: P[0], y: P[1], r: 100, strength: 1 });
   let h = commitEdit(commitEdit(historyOf(a), b), c);

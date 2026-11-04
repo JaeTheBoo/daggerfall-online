@@ -950,5 +950,14 @@
     "tests": [
       "test/world/gen2/wg2_settlements.test.js"
     ]
+  },
+  {
+    "name": "WG2-edit-slopes-summed",
+    "file": "src/world/gen2/edit/editLayers.js",
+    "old": "    slopeAt: (x, y) => { const [gx, gy] = gradientAt(x, y); return Math.sqrt(gx * gx + gy * gy); },",
+    "new": "    slopeAt: (x, y) => { const [gx, gy] = gradientAt(x, y), [sx, sy] = S.gradientAt(x, y); return Math.sqrt(sx * sx + sy * sy) + Math.sqrt((gx - sx) * (gx - sx) + (gy - sy) * (gy - sy)); },",
+    "tests": [
+      "test/world/gen2/wg2_editor.test.js"
+    ]
   }
 ]

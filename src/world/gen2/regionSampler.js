@@ -200,9 +200,15 @@ export function regionSampler(bake, o = {}) {
       }
       return best < reach ? best : Infinity;
     },
+    /** The gradient (rise over run, east and south) at a world point, from the bake's land. @param {number} x @param {number} y
+     *  @returns {[number, number]} */
+    gradientAt(x, y) {
+      const e = 0.5 / header.res, gx = (elev.cubicAt(x + e, y) - elev.cubicAt(x - e, y)) / (2 * e * PIXEL_M), gy = (elev.cubicAt(x, y + e) - elev.cubicAt(x, y - e)) / (2 * e * PIXEL_M);
+      return [gx, gy];
+    },
     /** The slope (rise over run) at a world point, from the bake's land. @param {number} x @param {number} y */
     slopeAt(x, y) {
-      const e = 0.5 / header.res, gx = (elev.cubicAt(x + e, y) - elev.cubicAt(x - e, y)) / (2 * e * PIXEL_M), gy = (elev.cubicAt(x, y + e) - elev.cubicAt(x, y - e)) / (2 * e * PIXEL_M);
+      const [gx, gy] = api.gradientAt(x, y);
       return Math.sqrt(gx * gx + gy * gy);
     },
   };
