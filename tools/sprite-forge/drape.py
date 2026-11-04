@@ -190,7 +190,7 @@ def arm_points(fighter, side, names=None, rigid=()):
     return np.concatenate(pts) if pts else np.zeros((0, 3))
 
 
-def posed_points(fighter, names=None, rigid=(), arms='none'):
+def posed_points(fighter, names=None, rigid=(), arms='none', feet=True):
     """The posed points the cloth hangs over: the body's skins (those named, or every one) and the rigid parts whose
     names start with `rigid`, all in the world as they stand. `arms`: 'none' leaves the arms out (a skirt hangs from
     the hips, the hands swing outside it), 'upper' keeps them above the elbow (a cloak lies over the shoulders and the
@@ -203,7 +203,7 @@ def posed_points(fighter, names=None, rigid=(), arms='none'):
         co = coords(sk.me)
         if sk.alpha is not None and len(sk.alpha) == len(co):
             arm = sk.alpha[:, list(ARM)].sum(axis=1) > 0.5
-            keep = np.ones(len(co), bool)   # the feet too: a hem at their height lies clear of them
+            keep = np.ones(len(co), bool) if feet else ~(sk.alpha[:, [6, 7]].sum(axis=1) > 0.5)
             if arms != 'all':
                 above = {'none': np.inf, 'caps': SHOULDER_CAP_Z, 'upper': UPPER_ARM_Z}[arms]
                 keep &= ~arm | (sk.rest[:, 2] > above)
@@ -256,8 +256,11 @@ class Skirt(Drape):
         F = Frame(W)
         pelvis = np.array(W['pelvis'])[:3, 3]
         top = pelvis + F.up * (self.top - 0.97)   # the pelvis joint stands at 0.97 at rest
-        pts = posed_points(fighter, self.over, self.rigid, arms='none')
+        pts = posed_points(fighter, self.over, self.rigid, arms='none', feet=False)
         q2, h = F.to2(pts, top)
+        # the feet only where the hem hangs: a hem clears the shoe, a foot kicked up the skirt does not tent it
+        everything = posed_points(fighter, self.over, self.rigid, arms='none')
+        f2, fh = F.to2(everything, top)
         rows, cols = self.rows, self.cols
         grid = np.zeros((rows, cols, 3))
         outv = np.zeros((rows, cols, 3))
@@ -265,7 +268,7 @@ class Skirt(Drape):
         across = 'hold' if self.panels else 'wrap'
         T = np.arange(rows) / (rows - 1)
         D = (self.top - self.hem) * T
-        SL = [q2[np.abs(h + d) < 0.02 + 0.01 * t] for t, d in zip(T, D)]
+        SL = [(f2 if t > 0.82 else q2)[np.abs((fh if t > 0.82 else h) + d) < 0.02 + 0.01 * t] for t, d in zip(T, D)]
         # the middle it is laid round: each slice's, smoothed down it, so it wanders less than the legs under it and
         # never jumps from one station to the next
         C = np.zeros((rows, 2))
@@ -338,7 +341,7 @@ class Cloak(Drape):
     def update(self, W, fighter):
         F = Frame(W)
         neck = np.array(W['neck'])[:3, 3]
-        pts = posed_points(fighter, self.over, self.rigid, arms='caps')   # the back, and the shoulders' caps
+        pts = posed_points(fighter, self.over, self.rigid, arms='caps', feet=False)   # the back, the shoulders' caps
         if getattr(self, 'clear', None) is not None:   # and a full skirt's widest, which it hangs clear of
             self.clear.update(W, fighter)
             pts = np.concatenate([pts, self.clear.verts[:self.clear.rows * self.clear.cols]])
@@ -404,12 +407,8 @@ class Cloak(Drape):
         for i, (t, sl) in enumerate(zip(T, SL)):
             th = math.pi / 2 + k * np.where(k < 0, sides['L'][i], sides['R'][i])
             arm = aq[np.abs(ah + D[i]) < 0.016 + 0.016 * t] - C[i]
-            if len(arm):   # the arm's inner and outer reach along each direction: what the cloth must not lie between
-                rho, phi = np.hypot(arm[:, 0], arm[:, 1]), np.arctan2(arm[:, 1], arm[:, 0])
-                near = np.abs((phi[None, :] - th[:, None] + math.pi) % TAU - math.pi) < 0.025
-                ARM.append((np.where(near, rho[None, :], np.inf).min(axis=1), np.where(near, rho[None, :], 0.0).max(axis=1)))
-            else:
-                ARM.append((np.full(cols, np.inf), np.zeros(cols)))
+            # the arm in this slice, each point's reach and direction: read against the cloth once it is laid
+            ARM.append((np.hypot(arm[:, 0], arm[:, 1]), np.arctan2(arm[:, 1], arm[:, 0])) if len(arm) else None)
             hull = hull_reach(sl, C[i], th) if len(sl) >= 3 else np.zeros(cols)
             TH.append(th), HULL.append(hull + self.ease * (0.5 + 0.5 * min(1.0, t * 4)))
         HULL = np.array(HULL)
@@ -433,7 +432,17 @@ class Cloak(Drape):
         R = np.maximum(blur(blur(R, 8, 0, 'hold'), 4, 1, 'hold'), clear)
         # never through an arm: where there is room between the arm and the body it lies inside the arm, behind it,
         # and where the arm is pressed to the body it rides over it, there alone
-        lo, hi = np.array([a for a, _ in ARM]), np.array([b for _, b in ARM])
+        # the arm's inner and outer reach along each direction, of the arm at the cloth alone (never a raised arm's
+        # length out to the hand): what the cloth must not lie between
+        lo, hi = np.full((rows, cols), np.inf), np.zeros((rows, cols))
+        for i, got in enumerate(ARM):
+            if got is None:
+                continue
+            rho, phi = got
+            near = np.abs((phi[None, :] - TH[i][:, None] + math.pi) % TAU - math.pi) < 0.025
+            near &= np.abs(rho[None, :] - R[i][:, None]) < 0.06
+            lo[i] = np.where(near, rho[None, :], np.inf).min(axis=1)
+            hi[i] = np.where(near, rho[None, :], 0.0).max(axis=1)
         gap = 0.01
         meets = (lo < R + gap) & (hi > R - gap)
         tuck = meets & (lo - gap >= clear)
