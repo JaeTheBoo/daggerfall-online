@@ -1593,6 +1593,7 @@ export const PANEL_CLEAR_RGBA = Object.freeze([49 / 255, 77 / 255, 121 / 255, 5 
 import { WATER_MAP_COLOR } from './underwaterFog.js';
 import { WATER_SURFACE_VS, waterSurfaceFs } from './waterSurface.js';   // WATER1: the enhanced water pass over the terrain grid
 import { WATER_LAYER_UNITS, WATER_SCENE_UNIT, WATER_SCENE_DEPTH_UNIT, NO_BED_DEPTH, WATER_RIPPLE_UNIT, AURORA_SKY_UNIT } from './waterSurface.js';   // FIELD BUGS 2026-09-29 (the sea) #4: WATER1's offset is the sea's surface film's
+import { waterRowsReach, waterReachHolds, waterSheetBox } from './waterSurface.js';   // the part of the frame a list of water rows can read, the only part copied for it
 import { WATER_BED_GLSL, waterBedMix } from './waterBedGlsl.js';   // WATER-NEXT 2: the ground under the water is a bed
 import { packWaterMask, WATER_DRAW_MASK_TABLE } from '../world/water/waterCorners.js';   // MAC2: the corner table's one home; WATER-DRAW1: the PASS takes the draw's table, not the feet's
 import { pageParam } from '../systems/pageQuery.js';   // PERF-URL: the page's query, parsed once a search
@@ -7631,7 +7632,7 @@ void main() { vec4 t = texture(uTex, vUV); if (t.a < 0.5) discard; outColor = ve
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ebo);
     gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, indices, gl.STATIC_DRAW);
     this._bindVao(null);
-    return { vao, ebo, buffers: owned, indexCount: indices.length };
+    return { vao, ebo, buffers: owned, indexCount: indices.length, box: waterSheetBox(indices, positions, terrain?.bounds ?? null) };   // the box: what the copy under the water is taken for
   }
 
   destroyWaterSurface(water) {
@@ -7643,12 +7644,37 @@ void main() { vec4 t = texture(uTex, vUV); if (t.a < 0.5) discard; outColor = ve
 
   /** WATER-NEXT 2: WHAT LIES UNDER THE WATER - the frame's colour and depth as they stand before the first water
    *  draw, once a frame (the lane's frame image only: the classic lane's frame has no depth to copy, and its water
-   *  blends over the ground it draws). null without one. */
-  captureUnderWater() {
+   *  blends over the ground it draws). null without one. `reach` the part a draw can read, [x0, y0, x1, y1] texels
+   *  (_askUnderWater), null for the whole frame: the copy takes that part, and a later reach past it the rest. A
+   *  frame block's call names none and takes the copy as it was taken. */
+  captureUnderWater(reach) {
+    if (reach !== undefined && this._underWater?.part && !waterReachHolds(this._underWater.part, reach)) this._air.fillUnderWater();
     if (this._underWater !== undefined) return this._underWater;
-    this._underWater = (this._air && this._frameFbo && !this.waterSimple) ? this._air.snapshotUnderWater() : null;
+    this._underWater = (this._air && this._frameFbo && !this.waterSimple) ? this._air.snapshotUnderWater(reach ?? null) : null;
     if (this._underWater) this._forgetUnitShadows();   // AUDIT WATER-NEXT G11
     return this._underWater;
+  }
+
+  /** @type {any} */ _uwSight = null;   // the view a water list's reach is measured in, kept from frame to frame
+  _uwReach = new Int32Array(4);
+
+  /** The part of the frame a list of water rows can read, asked of the copy before their frame block takes it, so only
+   *  that part is copied (render/waterSurface.js waterRowsReach: each row's sheet box through its matrix, pushed as far
+   *  as the waves can push the look). The one-row list (the town's water, the lab's tiles) asks for the whole frame,
+   *  as it always took; so does a world viewport this renderer cannot name. */
+  _askUnderWater(rows, n, u) {
+    const air = this._air, frame = air?.frame, taken = this._underWater;
+    if (taken === undefined ? !(air && this._frameFbo && !this.waterSimple && frame) : !taken?.part) return;   // no copy to take, or the whole frame's taken
+    const gl = this.gl, canvas = this.canvas, port = this._worldViewportPx;
+    if (rows === this._waterOne || (!port && (canvas.width !== gl.drawingBufferWidth || canvas.height !== gl.drawingBufferHeight))) {
+      this.captureUnderWater(null);
+      return;
+    }
+    const sight = this._uwSight ??= { proj: this._proj, view: this._view, eye: this._camPos, lift: 0, swell: 0, left: 0, bottom: 0, wide: 0, high: 0, width: 0, height: 0 };
+    sight.proj = this._proj; sight.view = this._view; sight.eye = this._camPos; sight.lift = u.lift; sight.swell = u.swell;
+    sight.left = port ? port[0] : 0; sight.bottom = port ? port[1] : 0; sight.wide = port ? port[2] : canvas.width; sight.high = port ? port[3] : canvas.height;
+    sight.width = frame.w; sight.height = frame.h;
+    this.captureUnderWater(waterRowsReach(rows, n, sight, this._uwReach ??= new Int32Array(4)));
   }
 
   /** WATER-NEXT 4: THE RIPPLE FIELD the water reads this frame - world/water/waterRipples.js's (its `bytes`, `origin`,
@@ -8435,6 +8461,7 @@ void main() { vec4 t = texture(uTex, vUV); if (t.a < 0.5) discard; outColor = ve
     this._use(laneWater ? this.waterSurfaceProgramLane : this.waterSurfaceProgram);
     this._csLoc.water = L.cloud; this._waterSurfaceFog = L.fog;
     if (!L.maskUploaded) { gl.uniform4uiv(L.mask, packWaterMask(WATER_DRAW_MASK_TABLE)); L.maskUploaded = true; }   // WATER-DRAW1
+    this._askUnderWater(rows, n, u);   // the copy under the water, of the part these rows can read
     this._waterFrameBlock(L, u, 0);
     gl.uniform1f(L.tileSize, tileSize);
     gl.uniform1i(L.tileDim, tileDim);

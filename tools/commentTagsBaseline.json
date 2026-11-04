@@ -821,7 +821,7 @@
  "src/poi/uv/uvMesh.js": 16,
  "src/poi/uv/uvUnwrapClient.js": 1,
  "src/poi/uv/uvUnwrapWorker.js": 1,
- "src/render/airPass.js": 190,
+ "src/render/airPass.js": 188,
  "src/render/ambientLifePass.js": 3,
  "src/render/armoryPass.js": 33,
  "src/render/armoryPose.js": 12,
