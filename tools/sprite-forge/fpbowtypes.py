@@ -31,7 +31,7 @@ def main():
 
         def typed(path, kind=kind):   # the archive's tables, then the type's own sizes over its shape
             spec = load(path)
-            fpmodel.SHAPE.update(fpbow.BOW_TYPES[kind])
+            fpmodel.SHAPE.update(fpbow.typed(fpmodel.SHAPE, kind))
             return spec
         fpforge.load = typed
         try:

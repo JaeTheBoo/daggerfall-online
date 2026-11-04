@@ -23,20 +23,31 @@ SHAPE = {
     'draw_len': 0.25,    # how far back a full draw pulls the nock past the brace
     'recurve': 0.0,      # radians the last share of each limb turns forward
     'grip_len': 0.11,    # the wrap's length
+    'fist_z': 0.0,       # where the bow fist's middle sits up the wrap
+    'rest_z': 0.0,       # and where the arrow lies on it, over the fist
+    'draw_hand': 1.0,    # the drawing arm's size about the nock: Daggerfall paints the near hand as big as the far
     'arrow_len': 0.46,   # nock to point: at full draw its point reaches the bow, as Daggerfall's
     'hand': 1.0,         # the gloved hands' size (the arm's own)
     'arm_r': 1.0,        # the sleeves' girth
     'cuff': 1.8,         # the gloves' cuff
     'thumb': 1.0,
 }
-# a bow type's own sizes over the long bow's
+# a bow type's own bow over the long bow's fitted one: its limbs' length and width a share of the long bow's, and its
+# tips' recurve; the hands, the draw and the arrow stay the archive's, so every type plays the same shot
 BOW_TYPES = {
     'Long': {},
-    'Short': {'bow_len': 0.52, 'bow_w': 0.03, 'brace': 0.15, 'recurve': 0.55, 'draw_len': 0.38},
+    'Short': {'bow_len': 0.5, 'bow_w': 0.85, 'recurve': 0.7},
 }
+SCALED = ('bow_len', 'bow_w')   # a type's shares; the rest of its values stand as they are
+
+
+def typed(S, kind):
+    """Shape `S` as bow type `kind` draws it."""
+    own = BOW_TYPES[kind]
+    return {**S, **{k: S[k] * v if k in SCALED else v for k, v in own.items()}}
 AXIS = 0.8   # metres up the axis a pose aims along: every bow type's, so a short bow stands where the long bow does
-MATS = fparm.mats() + ('wood', 'wrap', 'string', 'shaft', 'fletch', 'head')
-WOOD, WRAP, STRING, SHAFT, FLETCH, HEAD = range(len(fparm.mats()), len(MATS))
+MATS = fparm.mats() + ('wood', 'wrap', 'string', 'shaft', 'fletch', 'head', 'collar')
+WOOD, WRAP, STRING, SHAFT, FLETCH, HEAD, COLLAR = range(len(fparm.mats()), len(MATS))
 # (name, the fit's step, its bounds, the prior's unit, its rest): the draw, the arrow and the drawing hand there or
 # not, the drawing arm's swing from the arrow's line, the bow arm's turn about the grip, each hand's joints
 JOINTS = (
@@ -56,7 +67,7 @@ JOINTS = (
 REST = {j[0]: j[4] for j in JOINTS}
 FIST = dict(fphand.FIST)   # the bow hand's grip
 RINGS = 24                 # rings along each limb
-SHAFT_R = 0.0042
+SHAFT_R = 0.0055   # the arrow's shaft: as thick as Daggerfall paints it
 
 
 def _join(pieces):
@@ -122,12 +133,18 @@ def _limbs(S, draw):
         v, q = loft(c, u, w, a, b, n=10, caps=(False, True))
         out.append((v, q, WOOD))
     g = S['grip_len'] / 2
-    z = np.linspace(-g, g, 10)
-    collar = np.exp(-((np.abs(z) - g * 0.9) / (g * 0.09)) ** 2)   # a raised collar at each end, as Daggerfall's
-    v, q = loft(np.stack([np.zeros(10), np.zeros(10), z], axis=1), np.tile([1.0, 0.0, 0.0], (10, 1)),
-                np.tile([0.0, 1.0, 0.0], (10, 1)), S['bow_w'] * (0.62 + 0.16 * collar),
-                S['bow_t'] * (0.66 + 0.16 * collar), n=14, caps=(True, True))
+    z = np.linspace(-g, g, 16)
+    along = lambda zz: (np.zeros(len(zz)), np.zeros(len(zz)), zz)   # noqa: E731
+    v, q = loft(np.stack(along(z), axis=1), np.tile([1.0, 0.0, 0.0], (16, 1)), np.tile([0.0, 1.0, 0.0], (16, 1)),
+                np.full(16, S['bow_w'] * 0.54), np.full(16, S['bow_t'] * 0.66), n=16, caps=(True, True))
     out.append((v, q, WRAP))
+    for end in (-1.0, 1.0):   # a rounded collar binding each end of the wrap, as Daggerfall's dark rings are
+        cz = np.linspace(-1.0, 1.0, 9)
+        bulge = np.sqrt(np.clip(1.0 - cz ** 2, 0.0, 1.0))
+        v, q = loft(np.stack(along(end * g + cz * 0.011), axis=1), np.tile([1.0, 0.0, 0.0], (9, 1)),
+                    np.tile([0.0, 1.0, 0.0], (9, 1)), S['bow_w'] * (0.54 + 0.18 * bulge),
+                    S['bow_t'] * (0.66 + 0.22 * bulge), n=16, caps=(True, True))
+        out.append((v, q, COLLAR))
     return _join(out), pts
 
 
@@ -153,7 +170,7 @@ def nock_point(S, draw):
 
 def rest_point(S):
     """Where the arrow lies over the bow hand: left of the stave, on the fist's top."""
-    return np.array([-(S['bow_w'] / 2 + SHAFT_R + 0.002), 0.0, S['grip_len'] / 2 + 0.006])
+    return np.array([-(S['bow_w'] / 2 + SHAFT_R + 0.002), 0.0, S['rest_z']])
 
 
 def _arrow(S, draw):
@@ -175,8 +192,8 @@ def _arrow(S, draw):
     for k in range(3):   # three vanes a third of a turn apart, the cock feather out to the left
         a = math.pi / 2 + k * 2 * math.pi / 3
         out = side * math.cos(a) + up * math.sin(a)
-        p0, p1 = nock + d * 0.025, nock + d * 0.13
-        vv = np.array([p0, p1, p1 + out * 0.004, p0 + d * 0.03 + out * 0.013, p0 + out * 0.003])
+        p0, p1 = nock + d * 0.02, nock + d * 0.16   # broad vanes, as Daggerfall's green fletching is
+        vv = np.array([p0, p1, p1 + out * 0.006, p0 + d * 0.035 + out * 0.024, p0 + out * 0.005])
         vanes.append((vv, np.array([[0, 1, 2], [0, 2, 3], [0, 3, 4], [0, 2, 1], [0, 3, 2], [0, 4, 3]]), FLETCH))
     return _join([(shaft[0], shaft[1], SHAFT), (head, hq, HEAD)] + vanes)
 
@@ -273,12 +290,13 @@ def scene(S, pose=None):
     if p['arrow'] < 0.5:
         av = np.repeat(rest_point(S)[None], len(av), axis=0)
     turn_l = _rot([0, 0, 1], p['l_turn']) @ _rot([1, 0, 0], p['l_lean'])
-    lv, lq, lm = _arm_in_bow(S, 'L', FIST, np.zeros(3), turn_l)
+    lv, lq, lm = _arm_in_bow(S, 'L', FIST, np.array([0.0, 0.0, S['fist_z']]), turn_l)
     right = {'knuckle': p['r_knuckle'], 'fold': p['r_fold'], 'thumb_in': p['r_thumb_in'],
              'thumb_bend': p['r_thumb_bend'], 'spread': 0.0, 'wrist': 0.0, 'tilt': 0.0}
     turn_r = _rot([0, 0, 1], -p['r_yaw']) @ _rot([1, 0, 0], p['r_pitch']) @ _rot([0, 1, 0], p['r_roll'])
     nock = nock_point(S, draw)
     rv, rq, rm = _arm_in_bow(S, 'R', right, nock, turn_r)
+    rv = nock + (rv - nock) * S['draw_hand']
     if p['hand_r'] < 0.5:
         rv = np.repeat(nock[None], len(rv), axis=0)
     return _join([(bv, bq, bm), (sv, sq, STRING), (av, aq, am), (lv, lq, lm), (rv, rq, rm)])
@@ -297,41 +315,45 @@ def posed(v, pose, S):
 
 
 # what fpfit.py --shape fits, its steps and bounds
-SHAPE_KEYS = ('focal', 'bow_w', 'bow_t', 'brace', 'draw_len', 'arrow_len', 'grip_len', 'hand')
+SHAPE_KEYS = ('focal', 'bow_w', 'bow_t', 'brace', 'draw_len', 'arrow_len', 'grip_len', 'fist_z', 'rest_z', 'draw_hand',
+              'hand')
 SHAPE_STEP = {'bow_len': 0.04, 'bow_w': 0.003, 'bow_t': 0.003, 'brace': 0.01, 'draw_len': 0.02, 'recurve': 0.05,
-              'grip_len': 0.008, 'arrow_len': 0.02}
+              'grip_len': 0.008, 'arrow_len': 0.02, 'fist_z': 0.006, 'rest_z': 0.006, 'draw_hand': 0.04}
 BOUNDS = {'bow_len': (0.3, 1.2), 'bow_w': (0.012, 0.07), 'bow_t': (0.01, 0.06), 'brace': (0.08, 0.3),
-          'draw_len': (0.05, 0.7), 'recurve': (0.0, 1.2), 'grip_len': (0.06, 0.2), 'arrow_len': (0.2, 1.0)}
+          'draw_len': (0.05, 0.7), 'recurve': (0.0, 1.2), 'grip_len': (0.06, 0.4), 'arrow_len': (0.2, 1.0),
+          'fist_z': (-0.15, 0.15), 'rest_z': (-0.15, 0.15), 'draw_hand': (0.2, 1.2)}
 # the reference's class each material is read against: the wrap and the point in the band the metal dye recolours
-CLASSES = {'wrap': 5, 'head': 5, 'wood': 1, 'string': 1, 'shaft': 1, 'fletch': 1}
+CLASSES = {'wrap': 5, 'head': 5, 'collar': 5, 'wood': 1, 'string': 1, 'shaft': 1, 'fletch': 1}
 
 
 def palette():
-    """The bow's materials, lit as the fitter lights them: the wood grained along its limbs, the grip's wrap and the
-    arrow's point grey (the metal the dye recolours), the string, the shaft and the green fletching plain."""
+    """The bow's materials, lit as the fitter lights them: the wood grained along its limbs, the grip's wrap, its
+    collars and the arrow's point grey (the metal the dye recolours), the string, the shaft and the fletching plain."""
     import materials
     from fpmodel import _diffuse
     wood, b = materials._principled('wood', (0.3, 0.14, 0.05), rough=0.6)
     nt = wood.node_tree
-    vec = materials._coords(wood, (1.0, 1.0, 1.0))
-    wave = nt.nodes.new('ShaderNodeTexWave')   # the grain: long bands along the limb, wavering
-    wave.wave_type = 'BANDS'
-    wave.bands_direction = 'Z'
-    wave.inputs['Scale'].default_value = 6.0
-    wave.inputs['Distortion'].default_value = 6.0
-    wave.inputs['Detail'].default_value = 3.0
-    nt.links.new(vec, wave.inputs['Vector'])
+    vec = materials._coords(wood, (260.0, 260.0, 9.0))   # the grain: fine streaks running the limb's length
+    grain = nt.nodes.new('ShaderNodeTexNoise')
+    grain.inputs['Scale'].default_value = 1.0
+    grain.inputs['Detail'].default_value = 4.0
+    grain.inputs['Distortion'].default_value = 0.6
+    nt.links.new(vec, grain.inputs['Vector'])
     ramp = nt.nodes.new('ShaderNodeValToRGB')
+    ramp.color_ramp.elements[0].position = 0.35
     ramp.color_ramp.elements[0].color = (0.2, 0.08, 0.025, 1)
-    ramp.color_ramp.elements[1].color = (0.46, 0.24, 0.09, 1)
-    nt.links.new(wave.outputs['Fac'], ramp.inputs['Fac'])
+    ramp.color_ramp.elements[1].position = 0.65
+    ramp.color_ramp.elements[1].color = (0.5, 0.27, 0.1, 1)
+    nt.links.new(grain.outputs['Fac'], ramp.inputs['Fac'])
     nt.links.new(ramp.outputs['Color'], b.inputs['Base Color'])
     return {
         'wood': _diffuse(wood),
-        'wrap': _diffuse(materials.speckle('wrap', (0.5, 0.5, 0.5), (0.64, 0.64, 0.64), scale=700.0, at=0.45, rough=0.9,
-                                           metal=0.0)),
+        # the wrap plain, so its shading is its greys, as Daggerfall's metal is
+        'wrap': _diffuse(materials.speckle('wrap', (0.52, 0.52, 0.52), (0.58, 0.58, 0.58), scale=40.0, at=0.45,
+                                           rough=0.9, metal=0.0)),
         'string': _diffuse(materials.plain('string', (0.55, 0.42, 0.28), rough=0.9)),
         'shaft': _diffuse(materials.plain('shaft', (0.36, 0.17, 0.07), rough=0.8)),
         'fletch': _diffuse(materials.plain('fletch', (0.08, 0.3, 0.06), rough=0.9)),
         'head': _diffuse(materials.plain('head', (0.6, 0.6, 0.6), rough=0.7)),
+        'collar': _diffuse(materials.plain('collar', (0.36, 0.36, 0.36), rough=0.7)),
     }

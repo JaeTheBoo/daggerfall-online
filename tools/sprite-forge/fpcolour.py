@@ -20,6 +20,11 @@ import fpforge  # noqa: E402
 
 GRADE_AT = (0.5, 2, 5, 10, 20, 30, 40, 50, 60, 70, 80, 90, 95, 98, 99.5)   # the shares a grade maps
 RAMPED = ('gauntlet',)   # graded by brightness onto the reference's own ramp of colours
+# metals graded as one, their brightness onto the band's together, so a collar darker than its wrap stays darker
+SHARED = {'collar': 'wrap', 'head': 'wrap'}
+# a material whose colours are the archive's own of a hue, wherever its texels lie (the bow's green fletching): too
+# small to stand on Daggerfall's where our render draws it, it would read the hand or the stave beside it
+HUES = {'fletch': lambda rgb: (rgb[:, 1] > rgb[:, 0] + 12) & (rgb[:, 1] > rgb[:, 2] + 12)}
 RAMP_AT = range(12)       # the ramp's steps, each a twelfth of the reference's texels by brightness
 
 
@@ -34,6 +39,21 @@ def reference_pixels(spec, ref, cls, records=None):
             c = np.array([int(x) for x in ref['records'][r]['frames'][f]]).reshape(ch, cw)
             rgb = np.frombuffer(bytes.fromhex(ref['records'][r]['rgb'][f]), dtype=np.uint8).reshape(ch, cw, 3)
             out.append(rgb[c == cls].astype(np.float64).mean(axis=1))
+    return np.concatenate(out)
+
+
+def reference_colours(spec, ref, keep, records=None):
+    """Every drawn texel's colour over the fitted records' frames (or `records`') that `keep` keeps."""
+    out = []
+    for r, rec in enumerate(spec['records']):
+        if 'mirror' in rec or (records and r not in records):
+            continue
+        cw, ch = rec['canvas']
+        for f in range(rec['frames']):
+            c = np.array([int(x) for x in ref['records'][r]['frames'][f]]).reshape(ch, cw)
+            rgb = np.frombuffer(bytes.fromhex(ref['records'][r]['rgb'][f]), dtype=np.uint8).reshape(ch, cw, 3)
+            drawn = rgb[c > 0].astype(np.float64)
+            out.append(drawn[keep(drawn)])
     return np.concatenate(out)
 
 
@@ -93,7 +113,8 @@ def main():
             continue
         mine, paired, theirs_here = own[n]
         if fpforge.CLASSES.get(n) == 5:   # drawn grey: its brightness onto the band's, over every frame
-            lum = mine.mean(axis=1)
+            group = [m for m in own if SHARED.get(m, m) == SHARED.get(n, n) and len(own[m][0])]
+            lum = np.concatenate([own[m][0].mean(axis=1) for m in group])
             theirs = reference_pixels(spec, ref, 5, only)
             if len(lum) < 40 or len(theirs) < 40:
                 continue
@@ -101,7 +122,9 @@ def main():
             grade[n] = {'lum': [src.round(2).tolist(), dst.round(1).tolist()]}
             print(f'{n}: ours {np.percentile(lum, (10, 50, 90)).round()} reference {np.percentile(theirs, (10, 50, 90)).round()}')
             continue
-        if len(paired) < 40:
+        if n in HUES and len(mine) >= 40:   # its hue's colours, wherever the archive draws them
+            paired, theirs_here = mine, reference_colours(spec, ref, HUES[n], only)
+        if len(paired) < 40 or len(theirs_here) < 40:
             continue
         if n in RAMPED:   # leather: its brightness onto the reference's, share for share, and the colour the reference
             # draws at that brightness (its own ramp), so a highlight is the reference's highlight, never a hue between
