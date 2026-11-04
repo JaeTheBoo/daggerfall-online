@@ -21,22 +21,22 @@ export const POOL_PX = 0.18;
 /** How far a plant or a town may ask after water, metres (the rivers are filed this far out). */
 export const WATER_REACH_M = 160;
 
-/** A metre height over the sea in the kernel's units (the sea at SCALED_OCEAN_ELEVATION, 1.25 m a unit). @param {number} m */
-export const kernelUnits = (m) => SCALED_OCEAN_ELEVATION + m / STREAMING_TERRAIN_SCALE;
+/** A metre height over the sea in the kernel's units (the sea at SCALED_OCEAN_ELEVATION, 1.25 m a unit). @param {number} metres */
+export const kernelUnits = (metres) => SCALED_OCEAN_ELEVATION + metres / STREAMING_TERRAIN_SCALE;
 
 /**
  * A sampler over a decoded bake (bakeCodec.js decodeBake). `bare`: its ground without its towns' pads (the validator
  * lays a town's own).
- * @param {import('./bakeCodec.js').DecodedBake} bake @param {{ bare?: boolean }} [o]
+ * @param {import('./bakeCodec.js').DecodedBake} bake @param {{ bare?: boolean }} [options]
  */
-export function regionSampler(bake, o = {}) {
+export function regionSampler(bake, options = {}) {
   const { header, fields } = bake, rect = header.rect, seed = seedOf(header.seed, 'grain');
   const elev = fields.elev, biome = fields.biome, lake = fields.lake;
   // the grain's height a cell, from its biome and its slope
   const grain = new Field(elev.w, elev.h, elev.frame, Float32Array), cellM = PIXEL_M / header.res;
   for (let j = 0; j < elev.h; j++) for (let i = 0; i < elev.w; i++) {
-    const gx = (elev.get(i + 1, j) - elev.get(i - 1, j)) / (2 * cellM), gy = (elev.get(i, j + 1) - elev.get(i, j - 1)) / (2 * cellM);
-    grain.data[j * elev.w + i] = (GRAIN_M[biome.data[j * elev.w + i]] ?? 2) + GRAIN_SLOPE_M * Math.min(1, Math.sqrt(gx * gx + gy * gy));
+    const slopeX = (elev.get(i + 1, j) - elev.get(i - 1, j)) / (2 * cellM), slopeY = (elev.get(i, j + 1) - elev.get(i, j - 1)) / (2 * cellM);
+    grain.data[j * elev.w + i] = (GRAIN_M[biome.data[j * elev.w + i]] ?? 2) + GRAIN_SLOPE_M * Math.min(1, Math.sqrt(slopeX * slopeX + slopeY * slopeY));
   }
   // the dunes' share, read between cell centres: a dune field fades out across a cell, never steps at its edge
   const dunes = new Field(elev.w, elev.h, elev.frame, Float32Array);
@@ -45,16 +45,16 @@ export function regionSampler(bake, o = {}) {
   const segs = [];
   /** @type {Map<number, number[]>} */
   const index = new Map();
-  for (const rv of header.rivers) {
-    for (let p = 0; p + 1 < rv.pts.length; p++) {
-      const [ax, ay, aq, as, aw, ad] = rv.pts[p], [bx, by, , bs, bw, bd] = rv.pts[p + 1];
-      const reach = Math.max(Math.max(aw, bw) / 2 + bankOf(Math.max(aw, bw)), WATER_REACH_M) / PIXEL_M;
-      const s = segs.length;
-      segs.push({ ax, ay, bx, by, as, bs, aw, bw, ad, bd, q: aq, river: rv.id });
-      for (let y = Math.floor(Math.min(ay, by) - reach); y <= Math.floor(Math.max(ay, by) + reach); y++) {
-        for (let x = Math.floor(Math.min(ax, bx) - reach); x <= Math.floor(Math.max(ax, bx) + reach); x++) {
+  for (const river of header.rivers) {
+    for (let pointIndex = 0; pointIndex + 1 < river.pts.length; pointIndex++) {
+      const [startX, startY, startDischarge, startSurface, startWidth, startDepth] = river.pts[pointIndex], [endX, endY, , endSurface, endWidth, endDepth] = river.pts[pointIndex + 1];
+      const reach = Math.max(Math.max(startWidth, endWidth) / 2 + bankOf(Math.max(startWidth, endWidth)), WATER_REACH_M) / PIXEL_M;
+      const segmentIndex = segs.length;
+      segs.push({ ax: startX, ay: startY, bx: endX, by: endY, as: startSurface, bs: endSurface, aw: startWidth, bw: endWidth, ad: startDepth, bd: endDepth, q: startDischarge, river: river.id });
+      for (let y = Math.floor(Math.min(startY, endY) - reach); y <= Math.floor(Math.max(startY, endY) + reach); y++) {
+        for (let x = Math.floor(Math.min(startX, endX) - reach); x <= Math.floor(Math.max(startX, endX) + reach); x++) {
           const k = worldPixelKey(x, y), list = index.get(k);
-          if (list) { if (list[list.length - 1] !== s) list.push(s); } else index.set(k, [s]);
+          if (list) { if (list[list.length - 1] !== segmentIndex) list.push(segmentIndex); } else index.set(k, [segmentIndex]);
         }
       }
     }
@@ -64,54 +64,54 @@ export function regionSampler(bake, o = {}) {
     const list = index.get(worldPixelKey(Math.floor(x), Math.floor(y)));
     if (!list) return null;
     let best = null, bd2 = Infinity;
-    for (const s of list) {
-      const sg = segs[s], vx = sg.bx - sg.ax, vy = sg.by - sg.ay, l2 = vx * vx + vy * vy;
-      let t = l2 > 0 ? ((x - sg.ax) * vx + (y - sg.ay) * vy) / l2 : 0;
-      if (t < 0) t = 0; else if (t > 1) t = 1;
-      const dx = x - (sg.ax + vx * t), dy = y - (sg.ay + vy * t), d2 = dx * dx + dy * dy;
-      if (d2 < bd2) { bd2 = d2; best = { sg, t }; }
+    for (const segmentIndex of list) {
+      const segment = segs[segmentIndex], spanX = segment.bx - segment.ax, spanY = segment.by - segment.ay, lengthSquared = spanX * spanX + spanY * spanY;
+      let along = lengthSquared > 0 ? ((x - segment.ax) * spanX + (y - segment.ay) * spanY) / lengthSquared : 0;
+      if (along < 0) along = 0; else if (along > 1) along = 1;
+      const dx = x - (segment.ax + spanX * along), dy = y - (segment.ay + spanY * along), distanceSquared = dx * dx + dy * dy;
+      if (distanceSquared < bd2) { bd2 = distanceSquared; best = { sg: segment, t: along }; }
     }
     if (!best) return null;
-    const { sg, t } = best, w = sg.aw + (sg.bw - sg.aw) * t, half = w / 2, bank = bankOf(w), d = Math.sqrt(bd2) * PIXEL_M;
-    if (d >= half + bank) return null;
-    return { d, half, bank, surface: sg.as + (sg.bs - sg.as) * t, depth: sg.ad + (sg.bd - sg.ad) * t, river: sg.river, q: sg.q };
+    const { sg: segment, t: along } = best, w = segment.aw + (segment.bw - segment.aw) * along, half = w / 2, bank = bankOf(w), distance = Math.sqrt(bd2) * PIXEL_M;
+    if (distance >= half + bank) return null;
+    return { d: distance, half, bank, surface: segment.as + (segment.bs - segment.as) * along, depth: segment.ad + (segment.bd - segment.ad) * along, river: segment.river, q: segment.q };
   };
   const inside = (x, y) => x >= rect.x && y >= rect.y && x < rect.x + rect.w && y < rect.y + rect.h;
   // a spring's pool: a bowl of POOL_PX's radius, its water a little over the ground the bake stood at the spring
-  const pools = (header.springs ?? []).map((sp) => ({ x: sp.x, y: sp.y, level: elev.cubicAt(sp.x, sp.y) + 0.3, name: sp.name }));
+  const pools = (header.springs ?? []).map((spring) => ({ x: spring.x, y: spring.y, level: elev.cubicAt(spring.x, spring.y) + 0.3, name: spring.name }));
   const poolAt = (x, y) => {
-    for (const p of pools) { const d2 = (x - p.x) * (x - p.x) + (y - p.y) * (y - p.y); if (d2 < POOL_PX * POOL_PX) return { p, u: Math.sqrt(d2) / POOL_PX }; }
+    for (const pool of pools) { const distanceSquared = (x - pool.x) * (x - pool.x) + (y - pool.y) * (y - pool.y); if (distanceSquared < POOL_PX * POOL_PX) return { p: pool, u: Math.sqrt(distanceSquared) / POOL_PX }; }
     return null;
   };
   /** The ground with its grain, before the channels: the bake's land (Catmull-Rom) and the surface's own roughness. */
   const land = (x, y) => {
-    let h = elev.cubicAt(x, y);
-    const g = grain.at(x, y);
-    if (g > 0.05) h += g * fbmExact(seed, x * 24, y * 24, 3);
+    let height = elev.cubicAt(x, y);
+    const grainHeight = grain.at(x, y);
+    if (grainHeight > 0.05) height += grainHeight * fbmExact(seed, x * 24, y * 24, 3);
     const dune = dunes.at(x, y);
-    if (dune > 0) h += 5 * dune * ridgedExact(seed + 1, x * 6, y * 1.5, 2);
-    return h;
+    if (dune > 0) height += 5 * dune * ridgedExact(seed + 1, x * 6, y * 1.5, 2);
+    return height;
   };
   // the towns' pads (padLaw.js), filed by every world pixel they reach
   /** @type {Map<number, any[]>} */
   const padIndex = new Map();
-  for (const t of o.bare ? [] : header.towns ?? []) for (const p of t.terrainOps ?? []) {
-    if (p.kind !== 'pad') continue;
-    const r = padReach(p);
-    for (let y = Math.floor(p.at[1] - r); y <= Math.floor(p.at[1] + r); y++) for (let x = Math.floor(p.at[0] - r); x <= Math.floor(p.at[0] + r); x++) {
+  for (const town of options.bare ? [] : header.towns ?? []) for (const pad of town.terrainOps ?? []) {
+    if (pad.kind !== 'pad') continue;
+    const reach = padReach(pad);
+    for (let y = Math.floor(pad.at[1] - reach); y <= Math.floor(pad.at[1] + reach); y++) for (let x = Math.floor(pad.at[0] - reach); x <= Math.floor(pad.at[0] + reach); x++) {
       const k = worldPixelKey(x, y), list = padIndex.get(k);
-      if (list) list.push(p); else padIndex.set(k, [p]);
+      if (list) list.push(pad); else padIndex.set(k, [pad]);
     }
   }
-  const padded = (x, y, h) => { const list = padIndex.get(worldPixelKey(Math.floor(x), Math.floor(y))); if (list) for (const p of list) h = groundOnPad(p, x, y, h); return h; };
+  const padded = (x, y, height) => { const list = padIndex.get(worldPixelKey(Math.floor(x), Math.floor(y))); if (list) for (const pad of list) height = groundOnPad(pad, x, y, height); return height; };
   // the authored roads (an editor document baked in): the ground eased to their level across width and shoulder
   const roads = header.roads ?? [];
-  const eased = (x, y, h) => {
-    for (const rd of roads) {
-      const n = nearCourse(rd.pts, x, y), half = rd.width / 2, d = n ? n.d * PIXEL_M : Infinity;
-      if (n && d < half + ROAD_SHOULDER_M) return n.z + (h - n.z) * smoothExact(half, half + ROAD_SHOULDER_M, d);
+  const eased = (x, y, height) => {
+    for (const road of roads) {
+      const n = nearCourse(road.pts, x, y), half = road.width / 2, distance = n ? n.d * PIXEL_M : Infinity;
+      if (n && distance < half + ROAD_SHOULDER_M) return n.z + (height - n.z) * smoothExact(half, half + ROAD_SHOULDER_M, distance);
     }
-    return h;
+    return height;
   };
   const api = {
     id: header.id, rect, print: bake.print, header, fields, towns: header.towns ?? [], tiling: header.tiling ?? null,
@@ -128,29 +128,29 @@ export function regionSampler(bake, o = {}) {
     heightAt(x, y) {
       const pool = poolAt(x, y);
       if (pool) return Math.min(land(x, y), pool.p.level - 1.8 * (1 - pool.u * pool.u) + 0.5 * pool.u * pool.u);
-      const h = padded(x, y, roads.length ? eased(x, y, land(x, y)) : land(x, y)), c = channel(x, y);
-      if (!c) return h;
-      if (c.d < c.half) { const u = c.d / c.half; return Math.min(h, c.surface - c.depth * (1 - u * u)); }
-      const bankTop = Math.max(h, c.surface + 0.4);
-      return c.surface + 0.4 + (bankTop - c.surface - 0.4) * smoothExact(c.half, c.half + c.bank, c.d);
+      const height = padded(x, y, roads.length ? eased(x, y, land(x, y)) : land(x, y)), course = channel(x, y);
+      if (!course) return height;
+      if (course.d < course.half) { const fromMiddle = course.d / course.half; return Math.min(height, course.surface - course.depth * (1 - fromMiddle * fromMiddle)); }
+      const bankTop = Math.max(height, course.surface + 0.4);
+      return course.surface + 0.4 + (bankTop - course.surface - 0.4) * smoothExact(course.half, course.half + course.bank, course.d);
     },
     /** The water at a world point: a river's channel or a lake, with its surface (metres), or null. */
     waterAt(x, y) {
       const pool = poolAt(x, y);
       if (pool && api.heightAt(x, y) < pool.p.level) return { kind: 'spring', surface: pool.p.level, name: pool.p.name };
-      const c = channel(x, y);
-      if (c && c.d < c.half) return { kind: 'river', surface: c.surface, river: c.river, q: c.q };
+      const course = channel(x, y);
+      if (course && course.d < course.half) return { kind: 'river', surface: course.surface, river: course.river, q: course.q };
       // a lake's water wherever the ground is under its level among the four cells the ground is read between - its
       // shore the level's own line, never a cell's edge
-      const fx = (x - lake.x0) * lake.res - 0.5, fy = (y - lake.y0) * lake.res - 0.5, i = Math.floor(fx), j = Math.floor(fy);
-      let h = null;
-      for (let c = 0; c < 4; c++) {
-        const id = lake.get(i + (c & 1), j + (c >> 1));
+      const gridX = (x - lake.x0) * lake.res - 0.5, gridY = (y - lake.y0) * lake.res - 0.5, i = Math.floor(gridX), j = Math.floor(gridY);
+      let height = null;
+      for (let corner = 0; corner < 4; corner++) {
+        const id = lake.get(i + (corner & 1), j + (corner >> 1));
         if (!id) continue;
-        const lk = header.lakes[id - 1];
-        if (lk.kind === 'playa') continue;
-        if (h === null) h = api.heightAt(x, y);
-        if (h < lk.level) return { kind: 'lake', surface: lk.level, lake: id };
+        const lakeRecord = header.lakes[id - 1];
+        if (lakeRecord.kind === 'playa') continue;
+        if (height === null) height = api.heightAt(x, y);
+        if (height < lakeRecord.level) return { kind: 'lake', surface: lakeRecord.level, lake: id };
       }
       return null;
     },
@@ -190,23 +190,23 @@ export function regionSampler(bake, o = {}) {
      *  Infinity. @param {number} x @param {number} y @param {number} reach */
     waterNear(x, y, reach) {
       if (poolAt(x, y) || lake.get(...lake.cellOf(x, y))) return 0;
-      for (const p of pools) { const d = Math.sqrt((x - p.x) * (x - p.x) + (y - p.y) * (y - p.y)) * PIXEL_M - POOL_PX * PIXEL_M; if (d < reach) return Math.max(0, d); }
+      for (const pool of pools) { const distance = Math.sqrt((x - pool.x) * (x - pool.x) + (y - pool.y) * (y - pool.y)) * PIXEL_M - POOL_PX * PIXEL_M; if (distance < reach) return Math.max(0, distance); }
       const list = index.get(worldPixelKey(Math.floor(x), Math.floor(y)));
       let best = Infinity;
-      for (const s of list ?? []) {
-        const sg = segs[s], vx = sg.bx - sg.ax, vy = sg.by - sg.ay, l2 = vx * vx + vy * vy;
-        let t = l2 > 0 ? ((x - sg.ax) * vx + (y - sg.ay) * vy) / l2 : 0;
-        if (t < 0) t = 0; else if (t > 1) t = 1;
-        const dx = x - (sg.ax + vx * t), dy = y - (sg.ay + vy * t), d = Math.sqrt(dx * dx + dy * dy) * PIXEL_M - (sg.aw + (sg.bw - sg.aw) * t) / 2;
-        if (d < best) best = Math.max(0, d);
+      for (const segmentIndex of list ?? []) {
+        const segment = segs[segmentIndex], spanX = segment.bx - segment.ax, spanY = segment.by - segment.ay, lengthSquared = spanX * spanX + spanY * spanY;
+        let along = lengthSquared > 0 ? ((x - segment.ax) * spanX + (y - segment.ay) * spanY) / lengthSquared : 0;
+        if (along < 0) along = 0; else if (along > 1) along = 1;
+        const dx = x - (segment.ax + spanX * along), dy = y - (segment.ay + spanY * along), distance = Math.sqrt(dx * dx + dy * dy) * PIXEL_M - (segment.aw + (segment.bw - segment.aw) * along) / 2;
+        if (distance < best) best = Math.max(0, distance);
       }
       return best < reach ? best : Infinity;
     },
     /** The gradient (rise over run, east and south) at a world point, from the bake's land. @param {number} x @param {number} y
      *  @returns {[number, number]} */
     gradientAt(x, y) {
-      const e = 0.5 / header.res, gx = (elev.cubicAt(x + e, y) - elev.cubicAt(x - e, y)) / (2 * e * PIXEL_M), gy = (elev.cubicAt(x, y + e) - elev.cubicAt(x, y - e)) / (2 * e * PIXEL_M);
-      return [gx, gy];
+      const e = 0.5 / header.res, slopeX = (elev.cubicAt(x + e, y) - elev.cubicAt(x - e, y)) / (2 * e * PIXEL_M), slopeY = (elev.cubicAt(x, y + e) - elev.cubicAt(x, y - e)) / (2 * e * PIXEL_M);
+      return [slopeX, slopeY];
     },
     /** The slope (rise over run) at a world point, from the bake's land. @param {number} x @param {number} y */
     slopeAt(x, y) {

@@ -33,39 +33,39 @@ export const PLANES = Object.freeze([
 ]);
 const ARRAY = { i16: Int16Array, u8: Uint8Array, u16: Uint16Array };
 const LIMIT = { i16: [-32768, 32767], u8: [0, 255], u16: [0, 65535] };
-const q = (v, d) => Math.round(v * d) / d;
+const quantise = (value, steps) => Math.round(value * steps) / steps;
 
 /** The planes a client reads to stand the ground (the sampler: height, the biome's grain, the lakes; its rivers are the
  *  header's courses); the rest are the authoring tools' (the editor, the towns' sites, the plants). A lean bake carries
  *  these alone - a published tile's cut. */
 export const RUNTIME = new Set(['elev', 'biome', 'lake']);
 /** The bake as bytes; `lean`: the runtime planes alone. @param {ReturnType<import('./regionBake.js').bakeRegion>} bake
- *  @param {{ lean?: boolean }} [o] @returns {Uint8Array} */
-export function encodeBake(bake, o = {}) {
-  const { spec } = bake, w = spec.rect.w * spec.res, h = spec.rect.h * spec.res, planes = o.lean ? PLANES.filter((p) => RUNTIME.has(p.name)) : PLANES;
+ *  @param {{ lean?: boolean }} [options] @returns {Uint8Array} */
+export function encodeBake(bake, options = {}) {
+  const { spec } = bake, w = spec.rect.w * spec.res, height = spec.rect.h * spec.res, planes = options.lean ? PLANES.filter((plane) => RUNTIME.has(plane.name)) : PLANES;
   const header = {
     format: BAKE_FORMAT, id: spec.id, rect: spec.rect, res: spec.res, seed: spec.seed, fit: spec.fit, generator: bake.generator, stages: bake.stages,
     ...(spec.tiling ? { tiling: spec.tiling, blend: spec.blend, core: spec.core } : {}),
-    canon: bake.canon ?? null, planes: planes.map((p) => p.name),
-    rivers: bake.rivers.map((r) => ({ id: r.id, order: r.order, into: r.into, raw: r.raw.map((p) => [q(p.x, 1024), q(p.y, 1024), q(p.q, 1000), q(p.s, 100)]) })),
-    lakes: bake.lakes.map((l) => ({ id: l.id, kind: l.kind, level: q(l.level, 100), cells: l.cells, x: q(l.x, 64), y: q(l.y, 64), inflow: q(l.inflow, 1000) })),
-    falls: bake.falls.map((f) => ({ x: q(f.x, 64), y: q(f.y, 64), drop: q(f.drop, 10), kind: f.kind })),
+    canon: bake.canon ?? null, planes: planes.map((plane) => plane.name),
+    rivers: bake.rivers.map((river) => ({ id: river.id, order: river.order, into: river.into, raw: river.raw.map((point) => [quantise(point.x, 1024), quantise(point.y, 1024), quantise(point.q, 1000), quantise(point.s, 100)]) })),
+    lakes: bake.lakes.map((lake) => ({ id: lake.id, kind: lake.kind, level: quantise(lake.level, 100), cells: lake.cells, x: quantise(lake.x, 64), y: quantise(lake.y, 64), inflow: quantise(lake.inflow, 1000) })),
+    falls: bake.falls.map((fall) => ({ x: quantise(fall.x, 64), y: quantise(fall.y, 64), drop: quantise(fall.drop, 10), kind: fall.kind })),
     springs: bake.springs, resources: bake.resources, edits: bake.edits ?? null, towns: bake.towns ?? [],
-    roads: (bake.roads ?? []).map((r) => ({ width: r.width, pts: r.pts.map((p) => [q(p[0], 1024), q(p[1], 1024), q(p[2], 100)]) })),
+    roads: (bake.roads ?? []).map((road) => ({ width: road.width, pts: road.pts.map((point) => [quantise(point[0], 1024), quantise(point[1], 1024), quantise(point[2], 100)]) })),
   };
   const text = new TextEncoder().encode(JSON.stringify(header)), pad = (4 - ((8 + text.length) % 4)) % 4;
-  const sizes = planes.map((p) => w * h * ARRAY[p.type].BYTES_PER_ELEMENT);
+  const sizes = planes.map((plane) => w * height * ARRAY[plane.type].BYTES_PER_ELEMENT);
   const pixels = spec.rect.w * spec.rect.h;
   const total = 8 + text.length + pad + sizes.reduce((a, b) => a + b, 0) + 2 * pixels;
   const out = new Uint8Array(total), view = new DataView(out.buffer);
   view.setUint32(0, MAGIC, true); view.setUint32(4, text.length, true);
   out.set(text, 8);
   let at = 8 + text.length + pad;
-  planes.forEach((p, i) => {
-    const src = bake.fields[p.name].data, arr = new ARRAY[p.type](w * h);
-    for (let k = 0; k < w * h; k++) {
-      const v = Math.round((p.root ? Math.sqrt(Math.max(0, src[k])) : src[k]) / p.step), [lo, hi] = LIMIT[p.type];
-      arr[k] = v < lo ? lo : v > hi ? hi : v;
+  planes.forEach((plane, i) => {
+    const src = bake.fields[plane.name].data, arr = new ARRAY[plane.type](w * height);
+    for (let k = 0; k < w * height; k++) {
+      const stored = Math.round((plane.root ? Math.sqrt(Math.max(0, src[k])) : src[k]) / plane.step), [lo, hi] = LIMIT[plane.type];
+      arr[k] = stored < lo ? lo : stored > hi ? hi : stored;
     }
     out.set(new Uint8Array(arr.buffer), at);
     at += sizes[i];
@@ -84,21 +84,21 @@ export function decodeBake(bytes) {
   if (view.getUint32(0, true) !== MAGIC) throw new Error('wg2: not a bake');
   const len = view.getUint32(4, true), header = JSON.parse(new TextDecoder().decode(bytes.subarray(8, 8 + len)));
   if (header.format !== BAKE_FORMAT) throw new Error(`wg2: bake format ${header.format}`);
-  const w = header.rect.w * header.res, h = header.rect.h * header.res, frame = { x0: header.rect.x, y0: header.rect.y, res: header.res };
+  const w = header.rect.w * header.res, height = header.rect.h * header.res, frame = { x0: header.rect.x, y0: header.rect.y, res: header.res };
   let at = 8 + len + ((4 - ((8 + len) % 4)) % 4);
   /** @type {Record<string, Field>} */
   const fields = {};
-  for (const p of PLANES.filter((q) => header.planes.includes(q.name))) {
-    const Arr = ARRAY[p.type], n = w * h, raw = new Arr(bytes.buffer.slice(bytes.byteOffset + at, bytes.byteOffset + at + n * Arr.BYTES_PER_ELEMENT));
+  for (const plane of PLANES.filter((candidate) => header.planes.includes(candidate.name))) {
+    const Arr = ARRAY[plane.type], n = w * height, raw = new Arr(bytes.buffer.slice(bytes.byteOffset + at, bytes.byteOffset + at + n * Arr.BYTES_PER_ELEMENT));
     at += n * Arr.BYTES_PER_ELEMENT;
-    if (p.step === 1) { const f = new Field(w, h, frame, /** @type {any} */ (Arr)); f.data.set(/** @type {any} */ (raw)); fields[p.name] = f; continue; }
-    const f = new Field(w, h, frame, Float32Array);
-    for (let k = 0; k < n; k++) { const v = raw[k] * p.step; f.data[k] = p.root ? v * v : v; }
-    fields[p.name] = f;
+    if (plane.step === 1) { const field = new Field(w, height, frame, /** @type {any} */ (Arr)); field.data.set(/** @type {any} */ (raw)); fields[plane.name] = field; continue; }
+    const field = new Field(w, height, frame, Float32Array);
+    for (let k = 0; k < n; k++) { const value = raw[k] * plane.step; field.data[k] = plane.root ? value * value : value; }
+    fields[plane.name] = field;
   }
   const pixels = header.rect.w * header.rect.h;
   // the rivers' courses made again from their cells (hydrology.js riverCourse): [x, y, q, s, w, d] a point
-  for (const r of header.rivers) r.pts = riverCourse(r.raw.map(([x, y, qq, s]) => ({ x, y, q: qq, s }))).map((p) => [p.x, p.y, p.q, p.s, p.w, p.d]);
+  for (const river of header.rivers) river.pts = riverCourse(river.raw.map(([x, y, discharge, surface]) => ({ x, y, q: discharge, s: surface }))).map((point) => [point.x, point.y, point.q, point.s, point.w, point.d]);
   const out = { header, fields, bytes: bytes.slice(at, at + pixels), climates: bytes.slice(at + pixels, at + 2 * pixels), print: bakePrint(bytes) };
   return out;
 }

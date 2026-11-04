@@ -24,8 +24,8 @@ export const STAGE_ORDER = Object.freeze(/** @type {StageId[]} */ (Object.keys(S
 /** @typedef {'canon'|'geology'|'climate'|'erosion'|'hydrology'|'soil'|'biome'|'vegetation'|'resources'|'suitability'|'settlements'} StageId */
 /** @typedef {{ x: number, y: number, w: number, h: number }} Rect world pixels, x and y the north-west corner */
 
-/** @param {Rect} r @param {number} m */
-export const grow = (r, m) => ({ x: r.x - m, y: r.y - m, w: r.w + 2 * m, h: r.h + 2 * m });
+/** @param {Rect} rect @param {number} margin */
+export const grow = (rect, margin) => ({ x: rect.x - margin, y: rect.y - margin, w: rect.w + 2 * margin, h: rect.h + 2 * margin });
 /** The smallest rectangle holding both. @param {Rect} a @param {Rect} b */
 export const union = (a, b) => {
   const x = Math.min(a.x, b.x), y = Math.min(a.y, b.y);
@@ -42,28 +42,28 @@ export const intersect = (a, b) => {
  * must be made again over, clipped to `bounds`. `basinOf(rect)` answers the rectangle of the drainage a change in
  * `rect` reaches (its basin and the river to its mouth); without it, hydrology goes stale over all of `bounds`.
  * @param {StageId} stage @param {Rect} rect @param {Rect} bounds
- * @param {{ self?: boolean, basinOf?: (r: Rect) => Rect }} [o]
+ * @param {{ self?: boolean, basinOf?: (r: Rect) => Rect }} [options]
  * @returns {Map<StageId, Rect>}
  */
-export function staleAfter(stage, rect, bounds, o = {}) {
+export function staleAfter(stage, rect, bounds, options = {}) {
   /** @type {Map<StageId, Rect>} */
   const out = new Map();
-  if (o.self) out.set(stage, rect);
+  if (options.self) out.set(stage, rect);
   const changed = new Map([[stage, rect]]);
-  for (const s of STAGE_ORDER) {
-    if (s === stage) continue;
-    let r = null;
-    for (const input of STAGE_GRAPH[s].reads) {
-      const c = changed.get(/** @type {StageId} */ (input));
-      if (c) r = r ? union(r, c) : c;
+  for (const downstream of STAGE_ORDER) {
+    if (downstream === stage) continue;
+    let reached = null;
+    for (const input of STAGE_GRAPH[downstream].reads) {
+      const changedRect = changed.get(/** @type {StageId} */ (input));
+      if (changedRect) reached = reached ? union(reached, changedRect) : changedRect;
     }
-    if (!r) continue;
-    const reach = STAGE_GRAPH[s].reach;
-    const grown = reach < 0 ? (o.basinOf ? union(r, o.basinOf(r)) : bounds) : grow(r, reach);
+    if (!reached) continue;
+    const reach = STAGE_GRAPH[downstream].reach;
+    const grown = reach < 0 ? (options.basinOf ? union(reached, options.basinOf(reached)) : bounds) : grow(reached, reach);
     const clipped = intersect(grown, bounds);
     if (!clipped) continue;
-    changed.set(s, clipped);
-    out.set(s, clipped);
+    changed.set(downstream, clipped);
+    out.set(downstream, clipped);
   }
   return out;
 }

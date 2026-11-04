@@ -14,15 +14,15 @@ import { legacyBuildingId, roleOfType, BUILDING_ROLES } from './buildingRecord.j
  */
 export function legacyBuildings(town, summaries) {
   const layout = town.layout || 'classic', settlement = `rmb-${town.mapId >>> 0}`;
-  return summaries.map((s) => {
-    const role = roleOfType(s.buildingType);
+  return summaries.map((summary) => {
+    const role = roleOfType(summary.buildingType);
     return /** @type {any} */ ({
-      id: legacyBuildingId(town.mapId, s.buildingKey, layout), settlement, role, type: s.buildingType, prefab: 'rmb',
-      legacy: { mapId: town.mapId >>> 0, key: s.buildingKey, layout },
-      local: { blockX: s.blockX, blockY: s.blockY, recordIndex: s.recordIndex, position: s.position, rotationY: s.rotationY },
-      doors: [], services: BUILDING_ROLES[role].services, access: s.isResidence ? 'private' : BUILDING_ROLES[role].access,
-      interior: s.hasInterior ? { kind: 'rmb', ref: { blockX: s.blockX, blockY: s.blockY, recordIndex: s.recordIndex } } : { kind: 'none' },
-      name: s.name, factionId: s.factionId, quality: s.quality,
+      id: legacyBuildingId(town.mapId, summary.buildingKey, layout), settlement, role, type: summary.buildingType, prefab: 'rmb',
+      legacy: { mapId: town.mapId >>> 0, key: summary.buildingKey, layout },
+      local: { blockX: summary.blockX, blockY: summary.blockY, recordIndex: summary.recordIndex, position: summary.position, rotationY: summary.rotationY },
+      doors: [], services: BUILDING_ROLES[role].services, access: summary.isResidence ? 'private' : BUILDING_ROLES[role].access,
+      interior: summary.hasInterior ? { kind: 'rmb', ref: { blockX: summary.blockX, blockY: summary.blockY, recordIndex: summary.recordIndex } } : { kind: 'none' },
+      name: summary.name, factionId: summary.factionId, quality: summary.quality,
     });
   });
 }

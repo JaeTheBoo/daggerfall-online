@@ -15,4 +15,4 @@ export const TEST_REGIONS = Object.freeze([
   Object.freeze({ ...base, id: 'blackmarsh-test', rect: { x: 3220, y: 1260, w: 96, h: 96 }, res: 2, springs: [], erosion: { steps: 60 } }),
 ]);
 /** A test region by id, or null. @param {string} id */
-export const testRegion = (id) => TEST_REGIONS.find((r) => r.id === id) ?? null;
+export const testRegion = (id) => TEST_REGIONS.find((region) => region.id === id) ?? null;

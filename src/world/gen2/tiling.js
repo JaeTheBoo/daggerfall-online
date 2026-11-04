@@ -16,10 +16,10 @@ export const TILE_RES = 2;
  * the overlap, `tiling` the tiling's name, `blend` the overlap, `core` the lattice cell. A tile holds land when any of
  * its core's sample points (8 a side) stands on the theatre's authored land.
  * @param {import('./canon.js').Fit} fit @param {number} theatre @param {string} key
- * @param {{ tile?: number, overlap?: number, res?: number, seed: number, steps?: number }} o
+ * @param {{ tile?: number, overlap?: number, res?: number, seed: number, steps?: number }} options
  */
-export function provinceTiles(fit, theatre, key, o) {
-  const tile = o.tile ?? TILE_SPAN, overlap = o.overlap ?? OVERLAP, res = o.res ?? TILE_RES;
+export function provinceTiles(fit, theatre, key, options) {
+  const tile = options.tile ?? TILE_SPAN, overlap = options.overlap ?? OVERLAP, res = options.res ?? TILE_RES;
   // the province's bounds: its land on the picture's grid, in world pixels
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
   for (let py = 0; py < 200; py += 0.5) for (let px = 0; px < 320; px += 0.5) {
@@ -35,7 +35,7 @@ export function provinceTiles(fit, theatre, key, o) {
     for (let b = 0; b < 8 && !land; b++) for (let a = 0; a < 8 && !land; a++) land = canonTheatre(...worldToPicture(fit, core.x + (a + 0.5) * tile / 8, core.y + (b + 0.5) * tile / 8)) === theatre;
     if (!land) continue;
     out.push({ id: `${key.toLowerCase()}-${i}-${j}`, rect: { x: core.x - overlap, y: core.y - overlap, w: tile + 2 * overlap, h: tile + 2 * overlap },
-      res, seed: o.seed, fit, springs: [], erosion: { steps: o.steps ?? 80 }, tiling: key.toLowerCase(), blend: overlap, core });
+      res, seed: options.seed, fit, springs: [], erosion: { steps: options.steps ?? 80 }, tiling: key.toLowerCase(), blend: overlap, core });
   }
   return out;
 }

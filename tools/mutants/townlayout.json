@@ -56,8 +56,8 @@
   {
     "name": "TLE-role-demoted",
     "file": "src/world/gen2/settle/settlementGen.js",
-    "old": "    if (!m.role && !roleOf.has(m) && role !== 'house' && rand01(draw, 21, i) < 0.55) role = 'house';",
-    "new": "    if (!roleOf.has(m) && role !== 'house' && rand01(draw, 21, i) < 0.55) role = 'house';",
+    "old": "    if (!plot.role && !roleOf.has(plot) && role !== 'house' && rand01(draw, 21, i) < 0.55) role = 'house';",
+    "new": "    if (!roleOf.has(plot) && role !== 'house' && rand01(draw, 21, i) < 0.55) role = 'house';",
     "tests": [
       "test/world/gen2/wg2_layouts.test.js"
     ]

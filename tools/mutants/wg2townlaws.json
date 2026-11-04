@@ -2,8 +2,8 @@
   {
     "name": "TOWNLAWS-gap-crossing-unread",
     "file": "src/world/gen2/settle/settlementGen.js",
-    "old": "  for (let i = 0; i + 1 < pts.length; i++) for (let k = 0; k < 4; k++) if (crosses(pts[i], pts[i + 1], r.corners[k], r.corners[(k + 1) % 4])) return 0;\n",
-    "new": "",
+    "old": "  for (let i = 0; i + 1 < pts.length; i++) for (let k = 0; k < 4; k++) if (crosses(pts[i], pts[i + 1], rect.corners[k], rect.corners[(k + 1) % 4])) return 0;\n  return Math.min(...pts.map(toRect), ...rect.corners.map(([x, y]) => polyDist(pts, x, y)));",
+    "new": "  return Math.min(...pts.map(toRect), ...rect.corners.map(([x, y]) => polyDist(pts, x, y)));",
     "tests": [
       "test/world/gen2/wg2_townlaws.test.js"
     ]
@@ -11,7 +11,7 @@
   {
     "name": "TOWNLAWS-gap-corners-unread",
     "file": "src/world/gen2/settle/settlementGen.js",
-    "old": "  return Math.min(...pts.map(toRect), ...r.corners.map(([x, y]) => polyDist(pts, x, y)));",
+    "old": "  return Math.min(...pts.map(toRect), ...rect.corners.map(([x, y]) => polyDist(pts, x, y)));",
     "new": "  return Math.min(...pts.map(toRect));",
     "tests": [
       "test/world/gen2/wg2_townlaws.test.js"
@@ -38,8 +38,8 @@
   {
     "name": "TOWNLAWS-no-pull",
     "file": "src/world/gen2/settle/settlementGen.js",
-    "old": "pull = m.pull ?? Math.max(0, Math.min(slack, slack + style.setback - DOOR_STREET_M));",
-    "new": "pull = m.pull ?? 0;",
+    "old": "    const slack = (plot.d - prefabFootprint[1]) / 2, pull = plot.pull ?? Math.max(0, Math.min(slack, slack + style.setback - DOOR_STREET_M));",
+    "new": "    const slack = (plot.d - prefabFootprint[1]) / 2, pull = plot.pull ?? 0;",
     "tests": [
       "test/world/gen2/wg2_townlaws.test.js"
     ]
@@ -66,7 +66,7 @@
     "name": "TOWNLAWS-gate-faces-road",
     "file": "src/world/gen2/settle/settlementGen.js",
     "old": "        const normal = [hit.run[1], -hit.run[0]], sign = normal[0] * outward[0] + normal[1] * outward[1] >= 0 ? 1 : -1, dir = [normal[0] * sign, normal[1] * sign];",
-    "new": "        const len = Math.sqrt(sq(outward[0]) + sq(outward[1])) || 1, dir = [outward[0] / len, outward[1] / len];",
+    "new": "        const len = Math.sqrt(square(outward[0]) + square(outward[1])) || 1, dir = [outward[0] / len, outward[1] / len];",
     "tests": [
       "test/world/gen2/wg2_townlaws.test.js"
     ]
@@ -92,8 +92,8 @@
   {
     "name": "TOWNLAWS-track-by-entrance",
     "file": "src/world/gen2/settle/settlementGen.js",
-    "old": "const gate = gateways.find((one) => sq(one.from[0] - e.at[0]) + sq(one.from[1] - e.at[1]) < 1), start",
-    "new": "const gate = null, start",
+    "old": "        const gate = gateways.find((one) => square(one.from[0] - e.at[0]) + square(one.from[1] - e.at[1]) < 1), start = gate ? gate.at : e.at;",
+    "new": "        const gate = null, start = gate ? gate.at : e.at;",
     "tests": [
       "test/world/gen2/wg2_townlaws.test.js"
     ]
@@ -137,8 +137,8 @@
   {
     "name": "FLUSH-pad-front-kept",
     "file": "src/world/gen2/padLaw.js",
-    "old": "(p.flush && along > 0 ? p.size[1] / 2 - PAD_MARGIN_M : p.size[1] / 2)",
-    "new": "(p.size[1] / 2)",
+    "old": "  const overAcross = Math.abs(-pad.dir[1] * dx + pad.dir[0] * dy) - pad.size[0] / 2, overAlong = Math.abs(along) - (pad.flush && along > 0 ? pad.size[1] / 2 - PAD_MARGIN_M : pad.size[1] / 2);",
+    "new": "  const overAcross = Math.abs(-pad.dir[1] * dx + pad.dir[0] * dy) - pad.size[0] / 2, overAlong = Math.abs(along) - (pad.size[1] / 2);",
     "tests": [
       "test/world/settle2/wg2towns_features.test.js"
     ]

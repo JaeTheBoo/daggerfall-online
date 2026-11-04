@@ -21,51 +21,51 @@ const VERSION = /^[a-z]+\d*-\d+$/;
 /** The game's manifest. @returns {Manifest} */
 export const worldManifest = () => /** @type {Manifest} */ (MANIFEST);
 
-/** A manifest's problems, as words; none for a good one. @param {any} m */
-export function manifestProblems(m) {
+/** A manifest's problems, as words; none for a good one. @param {any} manifest */
+export function manifestProblems(manifest) {
   const out = [];
-  if (!m || typeof m !== 'object') return ['not a manifest'];
-  if (typeof m.worldId !== 'string' || !m.worldId) out.push('worldId');
-  if (m.schemaVersion !== 2) out.push('schemaVersion');
-  for (const k of ['geographyVersion', 'generatorVersion', 'environmentVersion', 'authoredRevision', 'settlementRevision']) if (!VERSION.test(m[k] ?? '')) out.push(k);
-  if (!GENERATORS.includes(m.generatorVersion)) out.push('generatorVersion unknown');
-  if (!(Number.isSafeInteger(m.worldSeed) && m.worldSeed >= 0 && m.worldSeed < 4294967296)) out.push('worldSeed');
-  if (!(m.fit && Number.isFinite(m.fit.ox) && Number.isFinite(m.fit.oy) && m.fit.ppu > 0)) out.push('fit');
-  if (!Number.isSafeInteger(m.groundLaw)) out.push('groundLaw');
-  if (!Array.isArray(m.published)) out.push('published');
-  const pub = Array.isArray(m.published) ? m.published : [];
-  pub.forEach((r, i) => {
-    const at = `published ${r?.id ?? i}`, R = r?.rect;
-    if (!/^[a-z0-9-]+$/.test(r?.id ?? '')) out.push(`${at}: id`);
-    if (!(R && [R.x, R.y, R.w, R.h].every(Number.isSafeInteger) && R.w > 0 && R.h > 0 && Math.abs(R.x) < 8192 && Math.abs(R.y) < 8192 && Math.abs(R.x + R.w) < 8192 && Math.abs(R.y + R.h) < 8192)) out.push(`${at}: rect`);
-    else if (touchesBay(R) && !migrationOk(r.migration)) out.push(`${at}: bay`);
-    if (!/^[0-9a-f]{8}$/.test(r?.print ?? '')) out.push(`${at}: print`);
-    if (!GENERATORS.includes(r?.generator)) out.push(`${at}: generator`);
-    if (!(Number.isSafeInteger(r?.revision) && r.revision >= 1)) out.push(`${at}: revision`);
-    if (typeof r?.bake !== 'string' || !/^[a-z0-9-]+\.wg2$/.test(r.bake)) out.push(`${at}: bake`);
-    if (r?.tiling !== undefined && !(typeof r.tiling === 'string' && r.core && [r.core.x, r.core.y, r.core.w, r.core.h].every(Number.isSafeInteger))) out.push(`${at}: tiling`);
+  if (!manifest || typeof manifest !== 'object') return ['not a manifest'];
+  if (typeof manifest.worldId !== 'string' || !manifest.worldId) out.push('worldId');
+  if (manifest.schemaVersion !== 2) out.push('schemaVersion');
+  for (const k of ['geographyVersion', 'generatorVersion', 'environmentVersion', 'authoredRevision', 'settlementRevision']) if (!VERSION.test(manifest[k] ?? '')) out.push(k);
+  if (!GENERATORS.includes(manifest.generatorVersion)) out.push('generatorVersion unknown');
+  if (!(Number.isSafeInteger(manifest.worldSeed) && manifest.worldSeed >= 0 && manifest.worldSeed < 4294967296)) out.push('worldSeed');
+  if (!(manifest.fit && Number.isFinite(manifest.fit.ox) && Number.isFinite(manifest.fit.oy) && manifest.fit.ppu > 0)) out.push('fit');
+  if (!Number.isSafeInteger(manifest.groundLaw)) out.push('groundLaw');
+  if (!Array.isArray(manifest.published)) out.push('published');
+  const pub = Array.isArray(manifest.published) ? manifest.published : [];
+  pub.forEach((region, i) => {
+    const at = `published ${region?.id ?? i}`, rect = region?.rect;
+    if (!/^[a-z0-9-]+$/.test(region?.id ?? '')) out.push(`${at}: id`);
+    if (!(rect && [rect.x, rect.y, rect.w, rect.h].every(Number.isSafeInteger) && rect.w > 0 && rect.h > 0 && Math.abs(rect.x) < 8192 && Math.abs(rect.y) < 8192 && Math.abs(rect.x + rect.w) < 8192 && Math.abs(rect.y + rect.h) < 8192)) out.push(`${at}: rect`);
+    else if (touchesBay(rect) && !migrationOk(region.migration)) out.push(`${at}: bay`);
+    if (!/^[0-9a-f]{8}$/.test(region?.print ?? '')) out.push(`${at}: print`);
+    if (!GENERATORS.includes(region?.generator)) out.push(`${at}: generator`);
+    if (!(Number.isSafeInteger(region?.revision) && region.revision >= 1)) out.push(`${at}: revision`);
+    if (typeof region?.bake !== 'string' || !/^[a-z0-9-]+\.wg2$/.test(region.bake)) out.push(`${at}: bake`);
+    if (region?.tiling !== undefined && !(typeof region.tiling === 'string' && region.core && [region.core.x, region.core.y, region.core.w, region.core.h].every(Number.isSafeInteger))) out.push(`${at}: tiling`);
     // tiles of one tiling overlap in their bands alone; anything else overlapping is refused
-    pub.slice(0, i).forEach((o) => { if (o?.rect && R && overlap(o.rect, R) && !(o.tiling && o.tiling === r.tiling && !overlap(o.core, r.core))) out.push(`${at}: overlaps ${o.id}`); });
+    pub.slice(0, i).forEach((earlier) => { if (earlier?.rect && rect && overlap(earlier.rect, rect) && !(earlier.tiling && earlier.tiling === region.tiling && !overlap(earlier.core, region.core))) out.push(`${at}: overlaps ${earlier.id}`); });
   });
   return out;
 }
 /** Does a rectangle reach the Bay or the band past its edge where the ground is the Bay's? */
-export function touchesBay(R) {
+export function touchesBay(rect) {
   // BAY-OWN: the Bay's own 1000 x 500 and its seam band - the one ground World 2.0 does not replace without a migration
-  return R.x < 1000 + BAY_REACH && R.y < 500 + BAY_REACH && R.x + R.w > -BAY_REACH && R.y + R.h > -BAY_REACH;
+  return rect.x < 1000 + BAY_REACH && rect.y < 500 + BAY_REACH && rect.x + rect.w > -BAY_REACH && rect.y + rect.h > -BAY_REACH;
 }
 const overlap = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 /** A migration over the Bay's ground is the owner's word, quoted and dated (never the default). */
-const migrationOk = (g) => !!g && typeof g.by === 'string' && g.by.length > 0 && typeof g.quote === 'string' && g.quote.length > 8 && /^\d{4}-\d{2}-\d{2}$/.test(g.date ?? '');
+const migrationOk = (migration) => !!migration && typeof migration.by === 'string' && migration.by.length > 0 && typeof migration.quote === 'string' && migration.quote.length > 8 && /^\d{4}-\d{2}-\d{2}$/.test(migration.date ?? '');
 
-const print = (s) => fnv1a(new TextEncoder().encode(s)).toString(16).padStart(8, '0');
-/** The manifest's whole print. @param {Manifest} m */
-export const manifestPrint = (m) => print(canonicalJson(m));
-/** The print of what a manifest makes of the gameplay ground: '' with nothing published. @param {Manifest} m */
-export function groundPrint(m) {
-  if (!m.published.length) return '';
-  const set = m.published.map((r) => ({ id: r.id, rect: r.rect, print: r.print, generator: r.generator })).sort((a, b) => (a.id < b.id ? -1 : 1));
-  return print(canonicalJson({ seed: m.worldSeed, fit: m.fit, set }));
+const print = (text) => fnv1a(new TextEncoder().encode(text)).toString(16).padStart(8, '0');
+/** The manifest's whole print. @param {Manifest} manifest */
+export const manifestPrint = (manifest) => print(canonicalJson(manifest));
+/** The print of what a manifest makes of the gameplay ground: '' with nothing published. @param {Manifest} manifest */
+export function groundPrint(manifest) {
+  if (!manifest.published.length) return '';
+  const set = manifest.published.map((region) => ({ id: region.id, rect: region.rect, print: region.print, generator: region.generator })).sort((a, b) => (a.id < b.id ? -1 : 1));
+  return print(canonicalJson({ seed: manifest.worldSeed, fit: manifest.fit, set }));
 }
 
 /**
@@ -78,6 +78,6 @@ export function manifestRefuses(local, remote) {
   if (local.worldId !== remote.worldId) out.push('world');
   if (local.schemaVersion !== remote.schemaVersion) out.push('schema');
   if (groundPrint(local) !== groundPrint(remote)) out.push('ground');
-  for (const r of remote.published) if (!GENERATORS.includes(r.generator)) out.push(`generator ${r.generator}`);
+  for (const region of remote.published) if (!GENERATORS.includes(region.generator)) out.push(`generator ${region.generator}`);
   return out;
 }

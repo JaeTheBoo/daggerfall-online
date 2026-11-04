@@ -11,8 +11,8 @@
   {
     "name": "WG2ID-op-without-ordinal",
     "file": "src/world/gen2/edit/editLayers.js",
-    "old": "  if (op.kind === 'settlement' && !isTownOrdinal(op.spec?.ordinal)) out.push('ordinal');\n",
-    "new": "",
+    "old": "  if (operation.kind === 'settlement' && !isTownOrdinal(operation.spec?.ordinal)) out.push('ordinal');\n  if (operation.kind === 'settlement' && operation.spec?.variant !== undefined && !(Number.isSafeInteger(operation.spec.variant) && operation.spec.variant >= 0)) out.push('variant');",
+    "new": "  if (operation.kind === 'settlement' && operation.spec?.variant !== undefined && !(Number.isSafeInteger(operation.spec.variant) && operation.spec.variant >= 0)) out.push('variant');",
     "tests": [
       "test/world/gen2/wg2_identity.test.js"
     ]
@@ -47,8 +47,8 @@
   {
     "name": "WG2ID-book-unread",
     "file": "src/world/gen2/regionBake.js",
-    "old": "madeTown(S, spec, books.get(spec.id), removed, law)",
-    "new": "madeTown(S, spec, undefined, removed, law)",
+    "old": "    const { town, book } = madeTown(bakeSampler, spec, books.get(spec.id), removed, law);",
+    "new": "    const { town, book } = madeTown(bakeSampler, spec, undefined, removed, law);",
     "tests": [
       "test/world/gen2/wg2_identity.test.js"
     ]
@@ -92,8 +92,8 @@
   {
     "name": "WG2ID-band",
     "file": "src/world/gen2/settle/settlementValidate.js",
-    "old": "  if (corners.some(([x, y]) => !(S.owns(x, y) && S.weight(x, y) >= 1))) out.push(",
-    "new": "  if (false) out.push(",
+    "old": "  if (corners.some(([x, y]) => !(sampler.owns(x, y) && sampler.weight(x, y) >= 1))) out.push(\"its pixel is in the region's blend band, where the ground is not the region's alone\");",
+    "new": "  if (false) out.push(\"its pixel is in the region's blend band, where the ground is not the region's alone\");",
     "tests": [
       "test/world/gen2/wg2_identity.test.js"
     ]
@@ -110,8 +110,8 @@
   {
     "name": "WG2ID-parent",
     "file": "src/world/gen2/edit/revisions.js",
-    "old": "  if (to === 'published' && rev.parent !== (published(h)?.n ?? 0)) why.push(",
-    "new": "  if (false) why.push(",
+    "old": "  if (to === 'published' && rev.parent !== (published(history)?.n ?? 0)) why.push(`made over #${rev.parent}, not the live #${published(history)?.n ?? 0}: draft it again from the live one`);",
+    "new": "  if (false) why.push(`made over #${rev.parent}, not the live #${published(history)?.n ?? 0}: draft it again from the live one`);",
     "tests": [
       "test/world/gen2/wg2_identity.test.js"
     ]
@@ -137,8 +137,8 @@
   {
     "name": "WG2REGEN-structure-by-variant",
     "file": "src/world/gen2/settle/settlementGen.js",
-    "old": "  const seed = seedOf(spec.seed, spec.id), cx = spec.x, cy = spec.y;",
-    "new": "  const seed = seedOf(spec.seed + (spec.keep ? spec.variant ?? 0 : 0), spec.id), cx = spec.x, cy = spec.y;",
+    "old": "  const seed = seedOf(spec.seed, spec.id), centreX = spec.x, centreY = spec.y;",
+    "new": "  const seed = seedOf(spec.seed + (spec.keep ? spec.variant ?? 0 : 0), spec.id), centreX = spec.x, centreY = spec.y;",
     "tests": [
       "test/world/gen2/wg2_settlements.test.js"
     ]
@@ -164,8 +164,8 @@
   {
     "name": "WG2REGEN-variant-unchecked",
     "file": "src/world/gen2/edit/editLayers.js",
-    "old": "&& !(Number.isSafeInteger(op.spec.variant) && op.spec.variant >= 0)) out.push('variant');",
-    "new": "&& false) out.push('variant');",
+    "old": "  if (operation.kind === 'settlement' && operation.spec?.variant !== undefined && !(Number.isSafeInteger(operation.spec.variant) && operation.spec.variant >= 0)) out.push('variant');",
+    "new": "  if (operation.kind === 'settlement' && operation.spec?.variant !== undefined && false) out.push('variant');",
     "tests": [
       "test/world/gen2/wg2_identity.test.js"
     ]
@@ -263,8 +263,8 @@
   {
     "name": "WG2ID-ordinal-zero-unvalidated",
     "file": "src/world/gen2/settle/settlementValidate.js",
-    "old": "  if (/** @type {any} */ (t).ordinal !== undefined && !isTownOrdinal(",
-    "new": "  if (false && !isTownOrdinal(",
+    "old": "  if (/** @type {any} */ (town).ordinal !== undefined && !isTownOrdinal(/** @type {any} */ (town).ordinal)) out.push(`ordinal ${/** @type {any} */ (town).ordinal}`);   // a town holds one from 1",
+    "new": "  if (false && !isTownOrdinal(/** @type {any} */ (town).ordinal)) out.push(`ordinal ${/** @type {any} */ (town).ordinal}`);   // a town holds one from 1",
     "tests": [
       "test/world/gen2/wg2_identity.test.js"
     ]

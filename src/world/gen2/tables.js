@@ -20,34 +20,34 @@ export const BIOME_TABLE = /** @type {readonly Biome[]} */ (Object.freeze(BIOMES
 export const SPECIES = /** @type {readonly Species[]} */ (Object.freeze(SPECIES_JSON.species));
 export const PROFILES = /** @type {readonly Province[]} */ (Object.freeze(PROVINCES_JSON.provinces));
 
-const byKey = (rows) => new Map(rows.map((r) => [r.key, r]));
+const byKey = (rows) => new Map(rows.map((row) => [row.key, row]));
 const ROCK_BY_KEY = byKey(ROCKS), SOIL_BY_KEY = byKey(SOILS), BIOME_BY_KEY = byKey(BIOME_TABLE), SPECIES_BY_KEY = byKey(SPECIES);
 /** @param {string} k @returns {Rock} */ export const rock = (k) => /** @type {Rock} */ (ROCK_BY_KEY.get(k));
 /** @param {string} k @returns {Soil} */ export const soil = (k) => /** @type {Soil} */ (SOIL_BY_KEY.get(k));
 /** @param {string} k @returns {Biome} */ export const biome = (k) => /** @type {Biome} */ (BIOME_BY_KEY.get(k));
 /** @param {string} k @returns {Species} */ export const species = (k) => /** @type {Species} */ (SPECIES_BY_KEY.get(k));
-/** A theatre's profile; the Bay's for a theatre past the nine. @param {number} t @returns {Province} */
-export const provinceProfile = (t) => PROFILES[t] ?? PROFILES[0];
+/** A theatre's profile; the Bay's for a theatre past the nine. @param {number} theatreId @returns {Province} */
+export const provinceProfile = (theatreId) => PROFILES[theatreId] ?? PROFILES[0];
 
 /** Every broken reference among the tables, as words; none when they hold together. */
 export function tableProblems() {
   const out = [];
-  const ids = (rows, name) => rows.forEach((r, i) => { if (r.id !== i) out.push(`${name} ${r.key}: id ${r.id} at ${i}`); });
+  const ids = (rows, name) => rows.forEach((row, i) => { if (row.id !== i) out.push(`${name} ${row.key}: id ${row.id} at ${i}`); });
   ids(ROCKS, 'rock'); ids(SOILS, 'soil'); ids(BIOME_TABLE, 'biome');
   const climates = new Set(Object.values(CLIMATES));
-  for (const r of ROCKS) if (!SOIL_BY_KEY.has(r.soil)) out.push(`rock ${r.key}: soil ${r.soil}`);
+  for (const rockType of ROCKS) if (!SOIL_BY_KEY.has(rockType.soil)) out.push(`rock ${rockType.key}: soil ${rockType.soil}`);
   for (const b of BIOME_TABLE) {
     if (!climates.has(b.climate)) out.push(`biome ${b.key}: climate ${b.climate}`);
-    for (const s of b.species) if (!SPECIES_BY_KEY.has(s)) out.push(`biome ${b.key}: species ${s}`);
+    for (const speciesKey of b.species) if (!SPECIES_BY_KEY.has(speciesKey)) out.push(`biome ${b.key}: species ${speciesKey}`);
   }
-  for (const s of SPECIES) {
-    for (const k of s.soils) if (!SOIL_BY_KEY.has(k)) out.push(`species ${s.key}: soil ${k}`);
-    if (!(s.temp[0] < s.temp[1] && s.precip[0] < s.precip[1])) out.push(`species ${s.key}: ranges`);
-    if (!['needs', 'likes', 'any'].includes(s.water) || (s.water === 'needs' && !(s.reach > 0))) out.push(`species ${s.key}: water`);
+  for (const speciesRow of SPECIES) {
+    for (const k of speciesRow.soils) if (!SOIL_BY_KEY.has(k)) out.push(`species ${speciesRow.key}: soil ${k}`);
+    if (!(speciesRow.temp[0] < speciesRow.temp[1] && speciesRow.precip[0] < speciesRow.precip[1])) out.push(`species ${speciesRow.key}: ranges`);
+    if (!['needs', 'likes', 'any'].includes(speciesRow.water) || (speciesRow.water === 'needs' && !(speciesRow.reach > 0))) out.push(`species ${speciesRow.key}: water`);
   }
-  PROFILES.forEach((p, i) => {
-    if (p.theatre !== i) out.push(`province ${p.key}: theatre ${p.theatre} at ${i}`);
-    for (const set of ['lowland', 'upland', 'range']) for (const k of Object.keys(p.rocks[set] ?? {})) if (!ROCK_BY_KEY.has(k)) out.push(`province ${p.key}: rock ${k}`);
+  PROFILES.forEach((profile, i) => {
+    if (profile.theatre !== i) out.push(`province ${profile.key}: theatre ${profile.theatre} at ${i}`);
+    for (const set of ['lowland', 'upland', 'range']) for (const k of Object.keys(profile.rocks[set] ?? {})) if (!ROCK_BY_KEY.has(k)) out.push(`province ${profile.key}: rock ${k}`);
   });
   return out;
 }

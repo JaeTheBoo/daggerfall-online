@@ -11,8 +11,8 @@
   {
     "name": "WG2-noise-fade",
     "file": "src/world/gen2/exact.js",
-    "old": "const fade = (t) => t * t * t * (t * (t * 6 - 15) + 10);",
-    "new": "const fade = (t) => t * t * (3 - 2 * t);",
+    "old": "const fade = (fraction) => fraction * fraction * fraction * (fraction * (fraction * 6 - 15) + 10);",
+    "new": "const fade = (fraction) => fraction * fraction * (3 - 2 * fraction);",
     "tests": [
       "test/world/gen2/wg2_foundation.test.js"
     ]
@@ -29,8 +29,8 @@
   {
     "name": "WG2-ground-print-blind-to-rebake",
     "file": "src/world/gen2/manifest.js",
-    "old": "  const set = m.published.map((r) => ({ id: r.id, rect: r.rect, print: r.print, generator: r.generator })).sort((a, b) => (a.id < b.id ? -1 : 1));",
-    "new": "  const set = m.published.map((r) => ({ id: r.id, rect: r.rect, generator: r.generator })).sort((a, b) => (a.id < b.id ? -1 : 1));",
+    "old": "  const set = manifest.published.map((region) => ({ id: region.id, rect: region.rect, print: region.print, generator: region.generator })).sort((a, b) => (a.id < b.id ? -1 : 1));",
+    "new": "  const set = manifest.published.map((region) => ({ id: region.id, rect: region.rect, generator: region.generator })).sort((a, b) => (a.id < b.id ? -1 : 1));",
     "tests": [
       "test/world/gen2/wg2_foundation.test.js"
     ]
@@ -38,8 +38,8 @@
   {
     "name": "WG2-basin-ignored",
     "file": "src/world/gen2/stageGraph.js",
-    "old": "    const grown = reach < 0 ? (o.basinOf ? union(r, o.basinOf(r)) : bounds) : grow(r, reach);",
-    "new": "    const grown = reach < 0 ? bounds : grow(r, reach);",
+    "old": "    const grown = reach < 0 ? (options.basinOf ? union(reached, options.basinOf(reached)) : bounds) : grow(reached, reach);",
+    "new": "    const grown = reach < 0 ? bounds : grow(reached, reach);",
     "tests": [
       "test/world/gen2/wg2_foundation.test.js"
     ]
@@ -56,8 +56,8 @@
   {
     "name": "WG2-terminal-lake-spills",
     "file": "src/world/gen2/hydrology.js",
-    "old": "        Q[k] = 0;",
-    "new": "        Q[k] = inflowYr / YEAR_S;",
+    "old": "        flow[k] = 0;",
+    "new": "        flow[k] = inflowYr / YEAR_S;",
     "tests": [
       "test/world/gen2/wg2_terrain.test.js",
       "test/world/gen2/wg2_bakes.test.js"
@@ -66,8 +66,8 @@
   {
     "name": "WG2-oasis-unpainted",
     "file": "src/world/gen2/biome.js",
-    "old": "      if (d2 < reach * reach && air.precip.data[k] < 600 && out.data[k] !== B('lake')) out.data[k] = B('oasis');",
-    "new": "      if (d2 < reach * reach && air.precip.data[k] < 0 && out.data[k] !== B('lake')) out.data[k] = B('oasis');",
+    "old": "      if (distanceSquared < reach * reach && air.precip.data[k] < 600 && out.data[k] !== biomeId('lake')) out.data[k] = biomeId('oasis');",
+    "new": "      if (distanceSquared < reach * reach && air.precip.data[k] < 0 && out.data[k] !== biomeId('lake')) out.data[k] = biomeId('oasis');",
     "tests": [
       "test/world/gen2/wg2_bakes.test.js"
     ]
@@ -102,7 +102,7 @@
   {
     "name": "WG2-any-fit-taken",
     "file": "src/world/gen2/gen2Ground.js",
-    "old": "      if (!fit || f.ox !== fit.ox || f.oy !== fit.oy || f.ppu !== fit.ppu) {",
+    "old": "      if (!fit || bakedFit.ox !== fit.ox || bakedFit.oy !== fit.oy || bakedFit.ppu !== fit.ppu) {",
     "new": "      if (!fit) {",
     "tests": [
       "test/world/gen2/wg2_seam.test.js"
@@ -111,8 +111,8 @@
   {
     "name": "WG2-climate-never",
     "file": "src/world/gen2/gen2Ground.js",
-    "old": "  return r && shareAt(px + 0.5, py + 0.5) >= 0.5 ? r.climateAt(px, py) : undefined;",
-    "new": "  return r && shareAt(px + 0.5, py + 0.5) > 1 ? r.climateAt(px, py) : undefined;",
+    "old": "  return region && shareAt(px + 0.5, py + 0.5) >= 0.5 ? region.climateAt(px, py) : undefined;",
+    "new": "  return region && shareAt(px + 0.5, py + 0.5) > 1 ? region.climateAt(px, py) : undefined;",
     "tests": [
       "test/world/gen2/wg2_seam.test.js"
     ]
@@ -138,8 +138,8 @@
   {
     "name": "WG2-no-dock",
     "file": "src/world/gen2/settle/settlementGen.js",
-    "old": "    if (bk >= 0) docks.push({ k: bk, at: [RAYS[bk][0] * reach[bk].shore, RAYS[bk][1] * reach[bk].shore], dir: RAYS[bk] });",
-    "new": "    if (bk < 0) docks.push({ k: bk, at: [RAYS[bk][0] * reach[bk].shore, RAYS[bk][1] * reach[bk].shore], dir: RAYS[bk] });",
+    "old": "    if (dockRay >= 0) docks.push({ k: dockRay, at: [RAYS[dockRay][0] * reach[dockRay].shore, RAYS[dockRay][1] * reach[dockRay].shore], dir: RAYS[dockRay] });",
+    "new": "    if (dockRay < 0) docks.push({ k: dockRay, at: [RAYS[dockRay][0] * reach[dockRay].shore, RAYS[dockRay][1] * reach[dockRay].shore], dir: RAYS[dockRay] });",
     "tests": [
       "test/world/gen2/wg2_settlements.test.js"
     ]
@@ -156,8 +156,8 @@
   {
     "name": "WG2-tavern-read-as-shop",
     "file": "src/world/gen2/settle/buildingRecord.js",
-    "old": "  if (type === T.Tavern) return 'tavern';",
-    "new": "  if (type === T.Tavern) return 'shop';",
+    "old": "  if (type === types.Tavern) return 'tavern';",
+    "new": "  if (type === types.Tavern) return 'shop';",
     "tests": [
       "test/world/gen2/wg2_settlements.test.js"
     ]
@@ -201,7 +201,7 @@
   {
     "name": "WG2-package-print-unread",
     "file": "src/world/gen2/edit/contentPackage.js",
-    "old": "  if (print(body) !== p) why.push('its print does not match: changed on the way');\n  if (pkg.world !== worldManifest().worldId) why.push(`another world (${pkg.world})`);",
+    "old": "  if (print(body) !== claimed) why.push('its print does not match: changed on the way');\n  if (pkg.world !== worldManifest().worldId) why.push(`another world (${pkg.world})`);",
     "new": "  if (pkg.world !== worldManifest().worldId) why.push(`another world (${pkg.world})`);",
     "tests": [
       "test/world/gen2/wg2_editor.test.js"
@@ -219,8 +219,8 @@
   {
     "name": "WG2-hidden-layer-applied",
     "file": "src/world/gen2/edit/editLayers.js",
-    "old": "  for (const L of doc.layers) {\n    if (!L.visible) continue;\n    for (const op of L.ops) {\n      if (!BRUSHES.has(op.kind)) continue;",
-    "new": "  for (const L of doc.layers) {\n    for (const op of L.ops) {\n      if (!BRUSHES.has(op.kind)) continue;",
+    "old": "  for (const docLayer of doc.layers) {\n    if (!docLayer.visible) continue;\n    for (const operation of docLayer.ops) {\n      if (!BRUSHES.has(operation.kind)) continue;",
+    "new": "  for (const docLayer of doc.layers) {\n    for (const operation of docLayer.ops) {\n      if (!BRUSHES.has(operation.kind)) continue;",
     "tests": [
       "test/world/gen2/wg2_editor.test.js"
     ]
@@ -228,8 +228,8 @@
   {
     "name": "WG2-redo-kept-after-change",
     "file": "src/world/gen2/edit/editHistory.js",
-    "old": "export const commitEdit = (h, doc) => (doc === h.now ? h : { past: [...h.past, h.now].slice(-LIMIT), now: doc, future: [] });",
-    "new": "export const commitEdit = (h, doc) => (doc === h.now ? h : { past: [...h.past, h.now].slice(-LIMIT), now: doc, future: h.future });",
+    "old": "export const commitEdit = (history, doc) => (doc === history.now ? history : { past: [...history.past, history.now].slice(-LIMIT), now: doc, future: [] });",
+    "new": "export const commitEdit = (history, doc) => (doc === history.now ? history : { past: [...history.past, history.now].slice(-LIMIT), now: doc, future: history.future });",
     "tests": [
       "test/world/gen2/wg2_editor.test.js"
     ]
@@ -237,8 +237,8 @@
   {
     "name": "WG2-inflow-at-the-receiver",
     "file": "src/world/gen2/continent.js",
-    "old": "    const cxw = Math.min(R.x + R.w - 1.5 / spec.res, Math.max(R.x + 1.5 / spec.res, x)), cyw = Math.min(R.y + R.h - 1.5 / spec.res, Math.max(R.y + 1.5 / spec.res, y));",
-    "new": "    const cxw = Math.min(R.x + R.w - 1.5 / spec.res, Math.max(R.x + 1.5 / spec.res, rx)), cyw = Math.min(R.y + R.h - 1.5 / spec.res, Math.max(R.y + 1.5 / spec.res, y));",
+    "old": "    const cxw = Math.min(rect.x + rect.w - 1.5 / spec.res, Math.max(rect.x + 1.5 / spec.res, x)), cyw = Math.min(rect.y + rect.h - 1.5 / spec.res, Math.max(rect.y + 1.5 / spec.res, y));",
+    "new": "    const cxw = Math.min(rect.x + rect.w - 1.5 / spec.res, Math.max(rect.x + 1.5 / spec.res, receiverX)), cyw = Math.min(rect.y + rect.h - 1.5 / spec.res, Math.max(rect.y + 1.5 / spec.res, y));",
     "tests": [
       "test/world/gen2/wg2_continent.test.js"
     ]
@@ -255,8 +255,8 @@
   {
     "name": "WG2-downstream-unwalked",
     "file": "src/world/gen2/continent.js",
-    "old": "    for (let k = continentCell(c, x, y); k >= 0 && !seen.has(k); k = c.rcv[k]) {",
-    "new": "    for (let k = continentCell(c, x, y); k >= 0 && !seen.has(k); k = -1) {",
+    "old": "    for (let k = continentCell(drainage, x, y); k >= 0 && !seen.has(k); k = drainage.rcv[k]) {",
+    "new": "    for (let k = continentCell(drainage, x, y); k >= 0 && !seen.has(k); k = -1) {",
     "tests": [
       "test/world/gen2/wg2_continent.test.js"
     ]
@@ -264,8 +264,8 @@
   {
     "name": "WG2-basin-flat-kept",
     "file": "src/world/gen2/hydrology.js",
-    "old": "        if (home[nk] === i && s > best) { best = s; r = nk; rd = l; }",
-    "new": "        if (home[nk] === -2 && s > best) { best = s; r = nk; rd = l; }",
+    "old": "        if (home[neighbour] === i && slope > best) { best = slope; receiver = neighbour; receiverDistance = stepLength; }",
+    "new": "        if (home[neighbour] === -2 && slope > best) { best = slope; receiver = neighbour; receiverDistance = stepLength; }",
     "tests": [
       "test/world/gen2/wg2_continent.test.js"
     ]
@@ -293,8 +293,8 @@
   {
     "name": "WG2-tiles-refused",
     "file": "src/world/gen2/gen2Ground.js",
-    "old": "      if (_regions.some((r) => overlaps(r.rect, d.header.rect) && !(r.tiling && r.tiling === d.header.tiling && overlaps(r.header.core, d.header.core) === false))) { console.warn(`[wg2] ${d.header.id} overlaps a region; left out`); continue; }   // tiles of one tiling overlap in their bands alone",
-    "new": "      if (_regions.some((r) => overlaps(r.rect, d.header.rect) && !(r.tiling && r.tiling === d.header.tiling && false))) { console.warn(`[wg2] ${d.header.id} overlaps a region; left out`); continue; }   // tiles of one tiling overlap in their bands alone",
+    "old": "      if (_regions.some((region) => overlaps(region.rect, decoded.header.rect) && !(region.tiling && region.tiling === decoded.header.tiling && overlaps(region.header.core, decoded.header.core) === false))) { console.warn(`[wg2] ${decoded.header.id} overlaps a region; left out`); continue; }   // tiles of one tiling overlap in their bands alone",
+    "new": "      if (_regions.some((region) => overlaps(region.rect, decoded.header.rect) && !(region.tiling && region.tiling === decoded.header.tiling && false))) { console.warn(`[wg2] ${decoded.header.id} overlaps a region; left out`); continue; }   // tiles of one tiling overlap in their bands alone",
     "tests": [
       "test/world/gen2/wg2_tiles.test.js"
     ]
@@ -329,7 +329,7 @@
   {
     "name": "WG2-paint-unlaid",
     "file": "src/world/gen2/regionBake.js",
-    "old": "  if (o.doc) applyBiomePaint(o.doc, bio.biome);\n  const elev = bio.elev;",
+    "old": "  if (options.doc) applyBiomePaint(options.doc, bio.biome);\n  const elev = bio.elev;",
     "new": "  const elev = bio.elev;",
     "tests": [
       "test/world/gen2/wg2_editor.test.js"
@@ -338,8 +338,8 @@
   {
     "name": "WG2-road-uneased",
     "file": "src/world/gen2/edit/editLayers.js",
-    "old": "    return n.z + (h - n.z) * smoothExact(half, half + ROAD_SHOULDER_M, n.d);",
-    "new": "    return h;",
+    "old": "    return n.z + (ground - n.z) * smoothExact(half, half + ROAD_SHOULDER_M, n.d);",
+    "new": "    return ground;",
     "tests": [
       "test/world/gen2/wg2_editor.test.js"
     ]
@@ -347,8 +347,8 @@
   {
     "name": "WG2-drawn-river-rises",
     "file": "src/world/gen2/edit/editLayers.js",
-    "old": "        rivers.push({ width: /** @type {number} */ (op.width), depth: /** @type {number} */ (op.depth), pts: pts.map(([x, y], i) => { s = Math.min(s, zs[i] - 0.5); return [x, y, s]; }) });",
-    "new": "        rivers.push({ width: /** @type {number} */ (op.width), depth: /** @type {number} */ (op.depth), pts: pts.map(([x, y], i) => { s = zs[i] - 0.5; return [x, y, s]; }) });",
+    "old": "        rivers.push({ width: /** @type {number} */ (operation.width), depth: /** @type {number} */ (operation.depth), pts: pts.map(([x, y], i) => { surface = Math.min(surface, heights[i] - 0.5); return [x, y, surface]; }) });",
+    "new": "        rivers.push({ width: /** @type {number} */ (operation.width), depth: /** @type {number} */ (operation.depth), pts: pts.map(([x, y], i) => { surface = heights[i] - 0.5; return [x, y, surface]; }) });",
     "tests": [
       "test/world/gen2/wg2_editor.test.js"
     ]
@@ -356,8 +356,8 @@
   {
     "name": "WG2-pad-ignored",
     "file": "src/world/gen2/padLaw.js",
-    "old": "  if (u <= 0 && v <= 0) return p.level;",
-    "new": "  if (u <= 0 && v <= 0) return h;",
+    "old": "  if (overAcross <= 0 && overAlong <= 0) return pad.level;",
+    "new": "  if (overAcross <= 0 && overAlong <= 0) return landHeight;",
     "tests": [
       "test/world/gen2/wg2_settlements.test.js"
     ]
@@ -383,8 +383,8 @@
   {
     "name": "WG2-town-leaves-its-pixel",
     "file": "src/world/gen2/settle/settlementValidate.js",
-    "old": "  const px = Math.floor(cx), py = Math.floor(cy), inPixel = (x, y) => x >= px && y >= py && x < px + 1 && y < py + 1;",
-    "new": "  const px = Math.floor(cx), py = Math.floor(cy), inPixel = () => true;",
+    "old": "  const px = Math.floor(centreX), py = Math.floor(centreY), inPixel = (x, y) => x >= px && y >= py && x < px + 1 && y < py + 1;",
+    "new": "  const px = Math.floor(centreX), py = Math.floor(centreY), inPixel = () => true;",
     "tests": [
       "test/world/gen2/wg2_settlements.test.js"
     ]
@@ -410,8 +410,8 @@
   {
     "name": "WG2-lake-nearest-cell",
     "file": "src/world/gen2/regionSampler.js",
-    "old": "        const id = lake.get(i + (c & 1), j + (c >> 1));",
-    "new": "        const id = c ? 0 : lake.get(...lake.cellOf(x, y));",
+    "old": "        const id = lake.get(i + (corner & 1), j + (corner >> 1));",
+    "new": "        const id = corner ? 0 : lake.get(...lake.cellOf(x, y));",
     "tests": [
       "test/world/gen2/wg2_bakes.test.js"
     ]
@@ -419,8 +419,8 @@
   {
     "name": "WG2-sill-diagonal",
     "file": "src/world/gen2/padLaw.js",
-    "old": "  if (az >= ax) { const h01 = at(i, j + 1); return h00 + az * (h01 - h00) + ax * (h11 - h01); }",
-    "new": "  if (az < ax) { const h01 = at(i, j + 1); return h00 + az * (h01 - h00) + ax * (h11 - h01); }",
+    "old": "  if (fractionZ >= fractionX) { const h01 = at(i, j + 1); return h00 + fractionZ * (h01 - h00) + fractionX * (h11 - h01); }",
+    "new": "  if (fractionZ < fractionX) { const h01 = at(i, j + 1); return h00 + fractionZ * (h01 - h00) + fractionX * (h11 - h01); }",
     "tests": [
       "test/world/gen2/wg2_settlements.test.js"
     ]
@@ -446,8 +446,8 @@
   {
     "name": "WG2-sill-later-pad",
     "file": "src/world/gen2/settle/settlementGen.js",
-    "old": "  return sills.some((sl) => sl.pts.some(([x, y]) => Math.abs(x - pad.at[0]) <= r && Math.abs(y - pad.at[1]) <= r && drawnAt(on, x, y) > sl.level + SILL_EPS));",
-    "new": "  return sills.some((sl) => sl.pts.some(([x, y]) => Math.abs(x - pad.at[0]) <= r && Math.abs(y - pad.at[1]) <= r && drawnAt(on, x, y) > sl.level + 99));",
+    "old": "  return sills.some((sill) => sill.pts.some(([x, y]) => Math.abs(x - pad.at[0]) <= reach && Math.abs(y - pad.at[1]) <= reach && drawnAt(on, x, y) > sill.level + SILL_EPS));",
+    "new": "  return sills.some((sill) => sill.pts.some(([x, y]) => Math.abs(x - pad.at[0]) <= reach && Math.abs(y - pad.at[1]) <= reach && drawnAt(on, x, y) > sill.level + 99));",
     "tests": [
       "test/world/gen2/wg2_settlements.test.js"
     ]
@@ -673,8 +673,8 @@
   {
     "name": "WG2-YARD-room",
     "file": "src/world/gen2/settle/settlementGen.js",
-    "old": "(m.w - fp[0]) / 2 >= YARD.room && slack + pull >= YARD.room) yards.push(",
-    "new": "(m.w - fp[0]) / 2 >= 0 && slack + pull >= 0) yards.push(",
+    "old": "    if (role === 'house' && prefab.role === 'house' && plot.stand.kind !== 'stilts' && pts.length && (plot.w - prefabFootprint[0]) / 2 >= YARD.room && slack + pull >= YARD.room) yards.push({ ...plot, frontage: slack - pull >= YARD.room ? null : pull + prefabFootprint[1] / 2 });",
+    "new": "    if (role === 'house' && prefab.role === 'house' && plot.stand.kind !== 'stilts' && pts.length && (plot.w - prefabFootprint[0]) / 2 >= 0 && slack + pull >= 0) yards.push({ ...plot, frontage: slack - pull >= YARD.room ? null : pull + prefabFootprint[1] / 2 });",
     "tests": [
       "test/world/gen2/wg2_townplans.test.js"
     ]
@@ -682,8 +682,8 @@
   {
     "name": "WG2-YARD-piece",
     "file": "src/world/gen2/settle/settlementGen.js",
-    "old": "parts = Math.ceil(Math.sqrt(sq(b[0] - a[0]) + sq(b[1] - a[1])) / YARD.piece);",
-    "new": "parts = Math.ceil(Math.sqrt(sq(b[0] - a[0]) + sq(b[1] - a[1])) / 1000);",
+    "old": "      const a = turns[i - 1], b = turns[i], parts = Math.ceil(Math.sqrt(square(b[0] - a[0]) + square(b[1] - a[1])) / YARD.piece);",
+    "new": "      const a = turns[i - 1], b = turns[i], parts = Math.ceil(Math.sqrt(square(b[0] - a[0]) + square(b[1] - a[1])) / 1000);",
     "tests": [
       "test/world/gen2/wg2_townplans.test.js"
     ]
@@ -801,8 +801,8 @@
   {
     "name": "WG2-seam-byte-metres",
     "file": "src/world/gen2/gen2Ground.js",
-    "old": "  const metres = blended(px + 1, py + 1, BYTE_METRES[law], (r) => BYTE_METRES[/** @type {number} */ (r.byteAt(px, py))]);\n  return metres === undefined ? undefined : byteNearest(metres);",
-    "new": "  const metres = blended(px + 1, py + 1, law, (r) => /** @type {number} */ (r.byteAt(px, py)));\n  return metres === undefined ? undefined : Math.round(metres);",
+    "old": "  const metres = blended(px + 1, py + 1, BYTE_METRES[law], (region) => BYTE_METRES[/** @type {number} */ (region.byteAt(px, py))]);\n  return metres === undefined ? undefined : byteNearest(metres);",
+    "new": "  const metres = blended(px + 1, py + 1, law, (region) => /** @type {number} */ (region.byteAt(px, py)));\n  return metres === undefined ? undefined : Math.round(metres);",
     "tests": [
       "test/world/gen2/wg2_seam.test.js"
     ]
@@ -927,8 +927,8 @@
   {
     "name": "WG2-field-water-unread",
     "file": "src/world/gen2/settle/settlementGen.js",
-    "old": "!(S.waterNear(...W(...mid), FIELD_WATER_M) < FIELD_WATER_M)",
-    "new": "!S.waterNear(...W(...mid), FIELD_WATER_M)",
+    "old": "            if (/** @type {any} */ (sampler.env(...toWorld(...mid))).fertility < 0.15 && !(sampler.waterNear(...toWorld(...mid), FIELD_WATER_M) < FIELD_WATER_M)) continue;   // waterNear answers Infinity past its reach",
+    "new": "            if (/** @type {any} */ (sampler.env(...toWorld(...mid))).fertility < 0.15 && !sampler.waterNear(...toWorld(...mid), FIELD_WATER_M)) continue;   // waterNear answers Infinity past its reach",
     "tests": [
       "test/world/gen2/wg2_settlements.test.js"
     ]
@@ -945,8 +945,8 @@
   {
     "name": "WG2-district-trade-in-a-house",
     "file": "src/world/gen2/settle/settlementGen.js",
-    "old": "    if (!m.role && !roleOf.has(m) && role !== 'house' && !fitsOwn(m, role)) role = 'house';\n",
-    "new": "",
+    "old": "    if (!plot.role && !roleOf.has(plot) && role !== 'house' && !fitsOwn(plot, role)) role = 'house';\n    const prefab = plot.prefab ?? choosePrefab(role, style.key, plot.w, plot.d, rand01(draw, 22, i)) ?? choosePrefab('house', style.key, plot.w, plot.d, rand01(draw, 22, i));",
+    "new": "    const prefab = plot.prefab ?? choosePrefab(role, style.key, plot.w, plot.d, rand01(draw, 22, i)) ?? choosePrefab('house', style.key, plot.w, plot.d, rand01(draw, 22, i));",
     "tests": [
       "test/world/gen2/wg2_settlements.test.js"
     ]
@@ -955,7 +955,7 @@
     "name": "WG2-edit-slopes-summed",
     "file": "src/world/gen2/edit/editLayers.js",
     "old": "    slopeAt: (x, y) => { const [east, south] = gradientAt(x, y); return Math.sqrt(east * east + south * south); },",
-    "new": "    slopeAt: (x, y) => { const [east, south] = gradientAt(x, y), [sx, sy] = S.gradientAt(x, y); return Math.sqrt(sx * sx + sy * sy) + Math.sqrt((east - sx) * (east - sx) + (south - sy) * (south - sy)); },",
+    "new": "    slopeAt: (x, y) => { const [east, south] = gradientAt(x, y), [sx, sy] = sampler.gradientAt(x, y); return Math.sqrt(sx * sx + sy * sy) + Math.sqrt((east - sx) * (east - sx) + (south - sy) * (south - sy)); },",
     "tests": [
       "test/world/gen2/wg2_editor.test.js"
     ]
@@ -981,7 +981,7 @@
   {
     "name": "WG2-sites-spacing",
     "file": "src/world/gen2/settle/siteSelect.js",
-    "old": "    if (out.some((p) => (p.x - c.x) * (p.x - c.x) + (p.y - c.y) * (p.y - c.y) < gap * gap)) continue;\n",
+    "old": "    if (out.some((taken) => (taken.x - candidate.x) * (taken.x - candidate.x) + (taken.y - candidate.y) * (taken.y - candidate.y) < gap * gap)) continue;\n",
     "new": "",
     "tests": [
       "test/world/gen2/wg2_settlements.test.js"
@@ -999,8 +999,8 @@
   {
     "name": "WG2T-seed-unread",
     "file": "src/world/gen2/exact.js",
-    "old": "  let h = seed >>> 0;\n  for (let i = 0; i < salt.length; i++) h = hash32(h, salt.charCodeAt(i));",
-    "new": "  let h = 0;\n  for (let i = 0; i < salt.length; i++) h = hash32(h, salt.charCodeAt(i));",
+    "old": "  let hash = seed >>> 0;",
+    "new": "  let hash = 0;",
     "tests": [
       "test/world/gen2/wg2_terrain.test.js"
     ]
@@ -1044,8 +1044,8 @@
   {
     "name": "WG2T-climate-vote",
     "file": "src/world/gen2/biome.js",
-    "old": "if (m > best || (m === best && c < bc))",
-    "new": "if (m < best || (m === best && c < bc))",
+    "old": "    for (const [climate, votes] of count) if (votes > best || (votes === best && climate < bestClimate)) { best = votes; bestClimate = climate; }",
+    "new": "    for (const [climate, votes] of count) if (votes < best || (votes === best && climate < bestClimate)) { best = votes; bestClimate = climate; }",
     "tests": [
       "test/world/gen2/wg2_terrain.test.js"
     ]
@@ -1053,8 +1053,8 @@
   {
     "name": "WG2T-lapse",
     "file": "src/world/gen2/climate.js",
-    "old": "temp.data[k] = T0.data[k] - LAPSE * e + 1.5 * seaNear;",
-    "new": "temp.data[k] = T0.data[k] + LAPSE * e + 1.5 * seaNear;",
+    "old": "    temp.data[k] = blurredTemp.data[k] - LAPSE * e + 1.5 * seaNear;",
+    "new": "    temp.data[k] = blurredTemp.data[k] + LAPSE * e + 1.5 * seaNear;",
     "tests": [
       "test/world/gen2/wg2_terrain.test.js"
     ]
@@ -1062,8 +1062,8 @@
   {
     "name": "WG2T-lattice-region-relative",
     "file": "src/world/gen2/geology.js",
-    "old": "    const a0 = Math.floor(wx / TERRANE_PX), b0 = Math.floor(wy / TERRANE_PX);",
-    "new": "    const a0 = Math.floor((wx - spec.rect.x) / TERRANE_PX), b0 = Math.floor((wy - spec.rect.y) / TERRANE_PX);",
+    "old": "    const latticeX = Math.floor(warpedX / TERRANE_PX), latticeY = Math.floor(warpedY / TERRANE_PX);",
+    "new": "    const latticeX = Math.floor((warpedX - spec.rect.x) / TERRANE_PX), latticeY = Math.floor((warpedY - spec.rect.y) / TERRANE_PX);",
     "tests": [
       "test/world/gen2/wg2_terrain.test.js"
     ]
@@ -1089,8 +1089,8 @@
   {
     "name": "WG2F-gradient-table",
     "file": "src/world/gen2/exact.js",
-    "old": "const GX = Float64Array.of(1, -1, 0, 0, D, -D, D, -D, 1, -1, 0, 0);",
-    "new": "const GX = Float64Array.of(-1, 1, 0, 0, D, -D, D, -D, 1, -1, 0, 0);",
+    "old": "const GRADIENT_X = Float64Array.of(1, -1, 0, 0, DIAGONAL, -DIAGONAL, DIAGONAL, -DIAGONAL, 1, -1, 0, 0);",
+    "new": "const GRADIENT_X = Float64Array.of(-1, 1, 0, 0, DIAGONAL, -DIAGONAL, DIAGONAL, -DIAGONAL, 1, -1, 0, 0);",
     "tests": [
       "test/world/gen2/wg2_foundation.test.js"
     ]
@@ -1098,8 +1098,8 @@
   {
     "name": "WG2F-octave-seed",
     "file": "src/world/gen2/exact.js",
-    "old": "    sum += amp * noise2(seed + o * 7919, x * f, y * f);",
-    "new": "    sum += amp * noise2(seed, x * f, y * f);",
+    "old": "    sum += amp * noise2(seed + octave * 7919, x * frequency, y * frequency);",
+    "new": "    sum += amp * noise2(seed, x * frequency, y * frequency);",
     "tests": [
       "test/world/gen2/wg2_foundation.test.js"
     ]
@@ -1134,8 +1134,8 @@
   {
     "name": "WG2F-law-print",
     "file": "src/world/gen2/manifest.js",
-    "old": "  if (!m.published.length) return '';",
-    "new": "  if (!m.published.length) return print('');",
+    "old": "  if (!manifest.published.length) return '';",
+    "new": "  if (!manifest.published.length) return print('');",
     "tests": [
       "test/world/gen2/wg2_foundation.test.js"
     ]
@@ -1152,8 +1152,8 @@
   {
     "name": "WG2F-bay-test",
     "file": "src/world/gen2/manifest.js",
-    "old": "    else if (touchesBay(R) && !migrationOk(r.migration)) out.push(`${at}: bay`);",
-    "new": "    else if (false && touchesBay(R) && !migrationOk(r.migration)) out.push(`${at}: bay`);",
+    "old": "    else if (touchesBay(rect) && !migrationOk(region.migration)) out.push(`${at}: bay`);",
+    "new": "    else if (false && touchesBay(rect) && !migrationOk(region.migration)) out.push(`${at}: bay`);",
     "tests": [
       "test/world/gen2/wg2_foundation.test.js"
     ]
@@ -1161,8 +1161,8 @@
   {
     "name": "WG2F-overlap",
     "file": "src/world/gen2/manifest.js",
-    "old": "if (o?.rect && R && overlap(o.rect, R) && !(o.tiling",
-    "new": "if (o?.rect && R && false && !(o.tiling",
+    "old": "    pub.slice(0, i).forEach((earlier) => { if (earlier?.rect && rect && overlap(earlier.rect, rect) && !(earlier.tiling && earlier.tiling === region.tiling && !overlap(earlier.core, region.core))) out.push(`${at}: overlaps ${earlier.id}`); });",
+    "new": "    pub.slice(0, i).forEach((earlier) => { if (earlier?.rect && rect && false && !(earlier.tiling && earlier.tiling === region.tiling && !overlap(earlier.core, region.core))) out.push(`${at}: overlaps ${earlier.id}`); });",
     "tests": [
       "test/world/gen2/wg2_foundation.test.js"
     ]
@@ -1179,8 +1179,8 @@
   {
     "name": "WG2F-stage-order",
     "file": "src/world/gen2/stageGraph.js",
-    "old": "  for (const s of STAGE_ORDER) {\n    if (s === stage) continue;",
-    "new": "  for (const s of [...STAGE_ORDER].reverse()) {\n    if (s === stage) continue;",
+    "old": "  for (const downstream of STAGE_ORDER) {",
+    "new": "  for (const downstream of [...STAGE_ORDER].reverse()) {",
     "tests": [
       "test/world/gen2/wg2_foundation.test.js"
     ]
@@ -1188,8 +1188,8 @@
   {
     "name": "WG2E-falloff",
     "file": "src/world/gen2/edit/editLayers.js",
-    "old": "  return 1 - smoothExact(0, 1, t);\n}",
-    "new": "  return 1;\n}",
+    "old": "  return 1 - smoothExact(0, 1, fraction);",
+    "new": "  return 1;",
     "tests": [
       "test/world/gen2/wg2_editor.test.js"
     ]
@@ -1197,8 +1197,8 @@
   {
     "name": "WG2E-brush-order",
     "file": "src/world/gen2/edit/editLayers.js",
-    "old": "  for (const L of doc.layers) {\n    if (!L.visible) continue;\n    for (const op of L.ops) {\n      if (!BRUSHES.has(op.kind)) continue;",
-    "new": "  for (const L of [...doc.layers].reverse()) {\n    if (!L.visible) continue;\n    for (const op of L.ops) {\n      if (!BRUSHES.has(op.kind)) continue;",
+    "old": "  const delta = (i, j) => { const patch = patches.get(worldPixelKey(e.x0 + Math.floor(i / side) * PATCH_TILE_PX, e.y0 + Math.floor(j / side) * PATCH_TILE_PX)); return patch ? patch.data[(j % side) * side + (i % side)] : 0; };\n  for (const docLayer of doc.layers) {",
+    "new": "  const delta = (i, j) => { const patch = patches.get(worldPixelKey(e.x0 + Math.floor(i / side) * PATCH_TILE_PX, e.y0 + Math.floor(j / side) * PATCH_TILE_PX)); return patch ? patch.data[(j % side) * side + (i % side)] : 0; };\n  for (const docLayer of [...doc.layers].reverse()) {",
     "tests": [
       "test/world/gen2/wg2_editor.test.js"
     ]
@@ -1224,8 +1224,8 @@
   {
     "name": "WG2E-publication-unretired",
     "file": "src/world/gen2/edit/revisions.js",
-    "old": "to === 'published' && r.state === 'published' ? Object.freeze({ ...r, state: 'retired' }) : r",
-    "new": "false && r.state === 'published' ? Object.freeze({ ...r, state: 'retired' }) : r",
+    "old": "  const revisions = history.revisions.map((revision) => (revision.n === n ? moved : to === 'published' && revision.state === 'published' ? Object.freeze({ ...revision, state: 'retired' }) : revision));",
+    "new": "  const revisions = history.revisions.map((revision) => (revision.n === n ? moved : false && revision.state === 'published' ? Object.freeze({ ...revision, state: 'retired' }) : revision));",
     "tests": [
       "test/world/gen2/wg2_editor.test.js"
     ]
@@ -1242,8 +1242,8 @@
   {
     "name": "WG2E-legacy-id",
     "file": "src/world/gen2/edit/propertyGuard.js",
-    "old": "legacyBuildingId(p.mapId, p.key, p.layout ?? 'classic')",
-    "new": "legacyBuildingId(p.mapId, p.key + 1, p.layout ?? 'classic')",
+    "old": "export const protectedBuilding = (property) => property.building ?? (property.mapId !== undefined && property.key !== undefined ? legacyBuildingId(property.mapId, property.key, property.layout ?? 'classic') : null);",
+    "new": "export const protectedBuilding = (property) => property.building ?? (property.mapId !== undefined && property.key !== undefined ? legacyBuildingId(property.mapId, property.key + 1, property.layout ?? 'classic') : null);",
     "tests": [
       "test/world/gen2/wg2_editor.test.js"
     ]
@@ -1269,8 +1269,8 @@
   {
     "name": "WG2E-river-channel",
     "file": "src/world/gen2/edit/editLayers.js",
-    "old": "    if (n.d < half) { const u = n.d / half; return Math.min(h, n.z - rv.depth * (1 - u * u)); }",
-    "new": "    if (n.d < half) return h;",
+    "old": "    if (n.d < half) { const fromMiddle = n.d / half; return Math.min(ground, n.z - river.depth * (1 - fromMiddle * fromMiddle)); }",
+    "new": "    if (n.d < half) return ground;",
     "tests": [
       "test/world/gen2/wg2_editor.test.js"
     ]
@@ -1278,8 +1278,8 @@
   {
     "name": "WG2E-brushes-unapplied",
     "file": "src/world/gen2/regionBake.js",
-    "old": "    if (ci < elev.w && cj < elev.h) elev.data[cj * elev.w + ci] += p.data[j * side + i];",
-    "new": "    if (ci < elev.w && cj < elev.h) elev.data[cj * elev.w + ci] += 0;",
+    "old": "    if (cellColumn < elev.w && cellRow < elev.h) elev.data[cellRow * elev.w + cellColumn] += patch.data[j * side + i];",
+    "new": "    if (cellColumn < elev.w && cellRow < elev.h) elev.data[cellRow * elev.w + cellColumn] += 0;",
     "tests": [
       "test/world/gen2/wg2_editor.test.js"
     ]
@@ -1287,7 +1287,7 @@
   {
     "name": "WG2B-range-ridges",
     "file": "src/world/gen2/geology.js",
-    "old": "    const crest = 0.65 * ridgedExact(seed + 3, u, v, 4) + 0.35 * ridgedExact(seed + 9, x / 7, y / 7, 3);",
+    "old": "    const crest = 0.65 * ridgedExact(seed + 3, alongSpine, acrossSpine, 4) + 0.35 * ridgedExact(seed + 9, x / 7, y / 7, 3);",
     "new": "    const crest = 0.35 * ridgedExact(seed + 9, x / 7, y / 7, 3);",
     "tests": [
       "test/world/gen2/wg2_bakes.test.js"
@@ -1296,8 +1296,8 @@
   {
     "name": "WG2B-pool",
     "file": "src/world/gen2/regionSampler.js",
-    "old": "if (d2 < POOL_PX * POOL_PX) return { p, u: Math.sqrt(d2) / POOL_PX };",
-    "new": "if (d2 < 0) return { p, u: Math.sqrt(d2) / POOL_PX };",
+    "old": "    for (const pool of pools) { const distanceSquared = (x - pool.x) * (x - pool.x) + (y - pool.y) * (y - pool.y); if (distanceSquared < POOL_PX * POOL_PX) return { p: pool, u: Math.sqrt(distanceSquared) / POOL_PX }; }",
+    "new": "    for (const pool of pools) { const distanceSquared = (x - pool.x) * (x - pool.x) + (y - pool.y) * (y - pool.y); if (distanceSquared < 0) return { p: pool, u: Math.sqrt(distanceSquared) / POOL_PX }; }",
     "tests": [
       "test/world/gen2/wg2_bakes.test.js"
     ]
@@ -1314,8 +1314,8 @@
   {
     "name": "WG2B-need-unchecked",
     "file": "src/world/gen2/vegetation.js",
-    "old": "      if (speciesProblems(sp, site).length) continue;",
-    "new": "      if (speciesProblems(sp, site).filter((need) => need !== 'slope' && need !== 'soil').length) continue;",
+    "old": "      if (speciesProblems(species, site).length) continue;",
+    "new": "      if (speciesProblems(species, site).filter((need) => need !== 'slope' && need !== 'soil').length) continue;",
     "tests": [
       "test/world/gen2/wg2_bakes.test.js"
     ]
@@ -1323,8 +1323,8 @@
   {
     "name": "WG2B-spacing",
     "file": "src/world/gen2/vegetation.js",
-    "old": "        if (crowded(x, y, sp.spacing)) continue;\n",
-    "new": "",
+    "old": "        if (crowded(x, y, species.spacing)) continue;\n        const k = Math.floor(y / BUCKET) * 1048576 + Math.floor(x / BUCKET), b = trees.get(k);",
+    "new": "        const k = Math.floor(y / BUCKET) * 1048576 + Math.floor(x / BUCKET), b = trees.get(k);",
     "tests": [
       "test/world/gen2/wg2_bakes.test.js"
     ]
@@ -1341,8 +1341,8 @@
   {
     "name": "WG2B-wetland-test",
     "file": "src/world/gen2/hydrology.js",
-    "old": "    if (soggy && p > 500) water.data[k] |= WATER_KIND.wetland;",
-    "new": "    if (false && p > 500) water.data[k] |= WATER_KIND.wetland;",
+    "old": "    if (soggy && rain > 500) water.data[k] |= WATER_KIND.wetland;",
+    "new": "    if (false && rain > 500) water.data[k] |= WATER_KIND.wetland;",
     "tests": [
       "test/world/gen2/wg2_bakes.test.js"
     ]
@@ -1350,8 +1350,8 @@
   {
     "name": "WG2B-swamp",
     "file": "src/world/gen2/biome.js",
-    "old": "    else if (wf & WATER_KIND.wetland) b = t > 16 ? 'swamp' : 'marsh';",
-    "new": "    else if (false && (wf & WATER_KIND.wetland)) b = t > 16 ? 'swamp' : 'marsh';",
+    "old": "    else if (waterFlags & WATER_KIND.wetland) b = temperature > 16 ? 'swamp' : 'marsh';",
+    "new": "    else if (false && (waterFlags & WATER_KIND.wetland)) b = temperature > 16 ? 'swamp' : 'marsh';",
     "tests": [
       "test/world/gen2/wg2_bakes.test.js"
     ]
@@ -1368,8 +1368,8 @@
   {
     "name": "WG2TI-core-test",
     "file": "src/world/gen2/manifest.js",
-    "old": "!(o.tiling && o.tiling === r.tiling && !overlap(o.core, r.core))",
-    "new": "!(o.tiling && o.tiling === r.tiling)",
+    "old": "    pub.slice(0, i).forEach((earlier) => { if (earlier?.rect && rect && overlap(earlier.rect, rect) && !(earlier.tiling && earlier.tiling === region.tiling && !overlap(earlier.core, region.core))) out.push(`${at}: overlaps ${earlier.id}`); });",
+    "new": "    pub.slice(0, i).forEach((earlier) => { if (earlier?.rect && rect && overlap(earlier.rect, rect) && !(earlier.tiling && earlier.tiling === region.tiling)) out.push(`${at}: overlaps ${earlier.id}`); });",
     "tests": [
       "test/world/gen2/wg2_tiles.test.js"
     ]
@@ -1467,8 +1467,8 @@
   {
     "name": "WG2S-type-weights",
     "file": "src/world/gen2/settle/siteSelect.js",
-    "old": "  for (const [k, wgt] of Object.entries(t.suit)) v += wgt * /** @type {any} */ (n)[k];",
-    "new": "  for (const [k] of Object.entries(t.suit)) v += /** @type {any} */ (n)[k];",
+    "old": "  for (const [k, wgt] of Object.entries(settlementType.suit)) score += wgt * /** @type {any} */ (n)[k];",
+    "new": "  for (const [k] of Object.entries(settlementType.suit)) score += /** @type {any} */ (n)[k];",
     "tests": [
       "test/world/gen2/wg2_settlements.test.js"
     ]
@@ -1476,8 +1476,8 @@
   {
     "name": "WG2S-water-town-reach",
     "file": "src/world/gen2/settle/siteSelect.js",
-    "old": "  if (t.docks && (waterDistM(S, x, y) > t.radius * 0.6",
-    "new": "  if (false && t.docks && (waterDistM(S, x, y) > t.radius * 0.6",
+    "old": "  if (settlementType.docks && (waterDistM(sampler, x, y) > settlementType.radius * 0.6 || !waterWithin(sampler, x, y, settlementType.radius * 0.6))) return -Infinity;   // a water town stands on its water",
+    "new": "  if (false && settlementType.docks && (waterDistM(sampler, x, y) > settlementType.radius * 0.6 || !waterWithin(sampler, x, y, settlementType.radius * 0.6))) return -Infinity;   // a water town stands on its water",
     "tests": [
       "test/world/gen2/wg2_settlements.test.js"
     ]

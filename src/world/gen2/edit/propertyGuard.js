@@ -16,8 +16,8 @@ export const GUARD_PX = 0.15;
 /** @typedef {import('./editLayers.js').EditDoc} EditDoc */
 /** @typedef {import('./editLayers.js').Op} Op */
 
-/** The building id a protected record names: its own, or its legacy town, key and layout's. @param {Protected} p */
-export const protectedBuilding = (p) => p.building ?? (p.mapId !== undefined && p.key !== undefined ? legacyBuildingId(p.mapId, p.key, p.layout ?? 'classic') : null);
+/** The building id a protected record names: its own, or its legacy town, key and layout's. @param {Protected} property */
+export const protectedBuilding = (property) => property.building ?? (property.mapId !== undefined && property.key !== undefined ? legacyBuildingId(property.mapId, property.key, property.layout ?? 'classic') : null);
 
 /** A document's operations as the world stands them: its visible layers', in order. None for no document (the bake as
  *  it ships). @param {?EditDoc} doc @returns {Op[]} */
@@ -37,10 +37,10 @@ function without(a, b) {
  * The conflicts between a change - from the live document `from` (null: the bake as it ships) to `to` - and the
  * protected records. An operation a layer shown or hidden adds or takes away counts as one the change makes.
  * `retired`: the building ids that stand before the change and not after it (retiredBy). Answers `{ record, op?, why }`.
- * @param {?EditDoc} from @param {EditDoc} to @param {Protected[]} records @param {{ retired?: string[] }} [o]
+ * @param {?EditDoc} from @param {EditDoc} to @param {Protected[]} records @param {{ retired?: string[] }} [options]
  */
-export function propertyConflicts(from, to, records, o = {}) {
-  const out = [], retired = new Set(o.retired ?? []), before = standing(from), after = standing(to);
+export function propertyConflicts(from, to, records, options = {}) {
+  const out = [], retired = new Set(options.retired ?? []), before = standing(from), after = standing(to);
   const added = without(after, before), takenAway = without(before, after);
   for (const rec of records) {
     if (!PROTECTED_KINDS.includes(rec.kind)) { out.push({ record: rec, why: `unknown record kind ${rec.kind}` }); continue; }
