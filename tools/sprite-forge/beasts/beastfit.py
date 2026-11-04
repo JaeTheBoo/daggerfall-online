@@ -220,20 +220,6 @@ def fit_frame(cloud, beast, rec, f, ref, place, dx_free, iters, rng, init=None):
     return adj_of(params, xbest[:n]), best_px, first, best
 
 
-def _round(v):
-    if isinstance(v, dict):
-        return {k: _round(x) for k, x in sorted(v.items())}
-    if isinstance(v, list):
-        return [_round(x) for x in v]
-    return round(v, 3) if isinstance(v, float) else v
-
-
-def write_fit(path, fitted):
-    rows = ',\n'.join(f'  {json.dumps(k)}: {json.dumps(_round(v))}' for k, v in sorted(fitted.items()))
-    with open(path, 'w') as fh:
-        fh.write('{\n' + rows + '\n}\n')
-
-
 _JOB = {}
 
 
@@ -388,7 +374,7 @@ def main():
             spec['records'][r]['place'] = place
             fitted.update(adjs)
             print('\n'.join(lines), flush=True)
-            write_fit(out_path, fitted)
+            fit.write_fit(out_path, fitted)
     import forge
     forge.write_spec(args.spec, spec)
 

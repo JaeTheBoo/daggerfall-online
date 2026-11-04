@@ -17,8 +17,10 @@ from body import blob, blob_mesh
 LEG_BEARING = (40.0, 75.0, 108.0, 140.0)   # each leg's bearing, degrees round from forward toward its side
 LEG_ROOT_Y = (-0.30, -0.22, -0.13, -0.04)  # where along the cephalothorax each leg is set
 THORAX_Z = 0.50
+# Daggerfall's spider carries its knees a metre up and far out from its body, and drops each leg straight down from
+# the knee to the ground: a long femur rising gently, a short steep tibia, a foot standing under it
 LEGS = {(s, k): Leg(f'{s}{k}', s, 'thorax', (0.12 * (1 if s == 'L' else -1), LEG_ROOT_Y[k], THORAX_Z - 0.02),
-                    LEG_BEARING[k], (0.60, 0.68, 0.42), rise=0.5, fall=0.6)
+                    LEG_BEARING[k], (1.0, 0.45, 0.47), rise=0.4, fall=0.92, reach=0.03)
         for s in 'LR' for k in range(4)}
 
 
