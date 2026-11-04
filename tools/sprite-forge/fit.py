@@ -152,6 +152,8 @@ class Cloud:
                     if key == 'bow':   # made straight, bent as far as the string is drawn
                         pc = pc[:4] + [shape.transform(pc[0], pc[1], self.S, draw=gear.get('draw', 0.0))]
                     put(pc, np.array(gear[key]))
+        if not verts:   # a layer of free objects alone (a drape): nothing of the cloud's
+            return np.zeros((0, 3)), np.zeros((0, 3), dtype=np.int64), np.zeros(0, dtype=np.int64)
         return np.concatenate(verts), np.concatenate(tris), np.concatenate(cls)
 
     def image(self, pose, gear, W=None):

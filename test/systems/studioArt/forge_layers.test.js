@@ -8,6 +8,9 @@
 //   - the stack: the nearest surface wins at each pixel; the cell's root lands on the record's place; a keyed frame
 //   - the install: a look whose strips are all listed paints its archive's records and its own archive's, which stand
 //     by the class records' scale
+//   - the order: a layer drawn nearer by its order where layers meet (armour over the clothes it lies on, a cloak
+//     over the armour), never over what lies farther than that in front of it
+//   - the dye: a dyeable layer's grey laid on its dye's clothing ramp by brightness, its other colours kept
 //   - (the real layers) a look's frame composed on its record's canvas, standing on its last row
 //
 // The pictures the tests make are their own (tools/pngIO.mjs): no game data.
@@ -19,7 +22,8 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { writePng, readPng } from '../../../tools/pngIO.mjs';
 import LOOKS from '../../../src/systems/studioArt/forgeLooks.json' with { type: 'json' };
-import { forgeLayerFile, layerPath, layersOf, composeFrame, forgeLookEntries, LAYER_DIR } from '../../../src/systems/studioArt/forgeLayers.js';
+import { forgeLayerFile, layerPath, layersOf, composeFrame, forgeLookEntries, dyeRamp, LAYER_DIR } from '../../../src/systems/studioArt/forgeLayers.js';
+import { DYE_COLORS, DYE_TARGETS, getDyeColorTable } from '../../../src/characters/dyes.js';
 import { FORGE_MOVES_ARCHIVE, FORGE_MOVES_SCALE, hasForgeMove } from '../../../src/systems/studioArt/forgeMoves.js';
 import { installStudioArt, studioUrl, _resetStudioArt, STUDIO_INDEX, studioPaints } from '../../../src/systems/studioArt/studioArt.js';
 import { setValue } from '../../../src/systems/settings/settings.js';
@@ -126,6 +130,68 @@ test('FL4: the nearest surface wins at each pixel, the cell\'s root on the recor
   assert.deepEqual(at(2, 0), [200, 200, 200, 255], 'the helm over the axe');
   const back = await composeFrame(look, 'idle', 4, 0, [3, 3], [1, 2], strip, TINY);
   assert.deepEqual([...back.data.subarray(4 * 4, 4 * 4 + 4)], [14, 20, 30, 255], 'view 4, keyed frame 0');
+});
+
+/** An index of the test's own for the order and the dye: a body, a shirt over it, a cuirass a hair outside the shirt
+ *  and a cloak a hair inside the cuirass, each a whole cell, one keyed frame. */
+const LAYERED = {
+  bodies: { male: { anims: { idle: { frames: 1, cell: [4, 3], root: [2, 2] } },
+    layers: { body: ['idle'], shirt: ['idle'], cuirass: ['idle'], cloak: ['idle'] } } },
+  depth: { base: -3, scale: 10000 },
+  order: { shirt: 0.0045, cuirass: 0.02, cloak: 0.03 },
+  dye: ['shirt', 'cloak'],
+};
+const layered = (layers) => {
+  const S = {};
+  for (const [name, d, rgb] of layers) {
+    S[layerPath('male', name, 'idle')] = tinyStrip(1, () => [...rgb, 255]);
+    S[layerPath('male', name, 'idle', true)] = tinyStrip(1, () => depth(d));
+  }
+  return async (p) => S[p] ?? null;
+};
+
+test('FL8: a layer is drawn nearer by its order where layers meet - armour over the clothes it lies on, a cloak over the armour - never over what is well in front of it', async () => {
+  // depths in tenths of a millimetre, nearer smaller: the shirt 5 mm outside the cuirass, the cloak 5 mm inside it
+  const meet = layered([['body', 30000, [10, 10, 10]], ['shirt', 29900, [120, 0, 0]], ['cuirass', 29950, [0, 0, 200]],
+    ['cloak', 29900 + 50 + 50, [0, 150, 0]]]);
+  const at0 = async (gear) => [...(await composeFrame({ body: 'male', gear, weapon: 'none' }, 'idle', 0, 0, [3, 3], [1, 2], meet, LAYERED)).data.subarray(0, 4)];
+  assert.deepEqual(await at0(['shirt', 'cuirass']), [0, 0, 200, 255], 'the cuirass over the shirt poking 5 mm out of it');
+  assert.deepEqual(await at0(['shirt', 'cuirass', 'cloak']), [0, 150, 0, 255], 'the cloak over the cuirass it dips into');
+  assert.deepEqual(await at0(['shirt']), [120, 0, 0, 255], 'the shirt over the body under it');
+  // an arm in front: a shirt's sleeve 4 cm nearer than the cuirass behind it stays in front
+  const arm = layered([['body', 30000, [10, 10, 10]], ['shirt', 29500, [120, 0, 0]], ['cuirass', 29900, [0, 0, 200]]]);
+  const pic = await composeFrame({ body: 'male', gear: ['shirt', 'cuirass'], weapon: 'none' }, 'idle', 0, 0, [3, 3], [1, 2], arm, LAYERED);
+  assert.deepEqual([...pic.data.subarray(0, 4)], [120, 0, 0, 255]);
+});
+
+test('FL9: a dyeable layer\'s grey is laid on its dye\'s clothing ramp by its brightness; its other colours, and a layer not dyeable, keep theirs', async () => {
+  // a palette of the test's own: every index its own colour, the clothing bands' runs each a ramp of one hue
+  const pal = { getRed: (i) => (i * 37) & 255, getGreen: (i) => (i * 11) & 255, getBlue: (i) => i };
+  setDfLookPalette(pal);
+  try {
+    const ramp = dyeRamp(DYE_COLORS.Red);
+    const run = getDyeColorTable(DYE_COLORS.Red, DYE_TARGETS.Clothing);
+    assert.equal(ramp.length, 16);
+    assert.deepEqual(ramp.map((c) => c.join()).sort(), run.map((i) => [pal.getRed(i), pal.getGreen(i), pal.getBlue(i)].join()).sort());
+    const sum = (c) => c[0] + c[1] + c[2];
+    assert.ok(ramp.every((c, k) => !k || sum(c) >= sum(ramp[k - 1])), 'darkest first');
+    const look = (gear, dyes) => ({ body: 'male', gear, weapon: 'none', dyes });
+    const grey = layered([['body', 30000, [10, 10, 10]], ['shirt', 29000, [128, 128, 128]]]);
+    const want = ramp[8];   // 128 of 256: the ramp's ninth step
+    const got = await composeFrame(look(['shirt'], { shirt: DYE_COLORS.Red }), 'idle', 0, 0, [3, 3], [1, 2], grey, LAYERED);
+    const palIndex = (c) => Array.from({ length: 256 }, (_, i) => i).find((i) => pal.getRed(i) === c[0] && pal.getGreen(i) === c[1] && pal.getBlue(i) === c[2]);
+    assert.ok(run.includes(palIndex([...got.data.subarray(0, 3)])), 'a colour of the dye\'s own run');
+    assert.deepEqual([...got.data.subarray(0, 3)], want);
+    const tinted = layered([['body', 30000, [10, 10, 10]], ['shirt', 29000, [128, 90, 40]]]);
+    const kept = await composeFrame(look(['shirt'], { shirt: DYE_COLORS.Red }), 'idle', 0, 0, [3, 3], [1, 2], tinted, LAYERED);
+    const plain = await composeFrame(look(['shirt'], {}), 'idle', 0, 0, [3, 3], [1, 2], tinted, LAYERED);
+    assert.deepEqual([...kept.data.subarray(0, 4)], [...plain.data.subarray(0, 4)], 'a buckle\'s gilt is no cloth');
+    const off = { ...LAYERED, dye: [] };
+    const undyed = await composeFrame(look(['shirt'], { shirt: DYE_COLORS.Red }), 'idle', 0, 0, [3, 3], [1, 2], grey, off);
+    assert.notDeepEqual([...undyed.data.subarray(0, 3)], want, 'a layer the index does not name dyeable is never dyed');
+  } finally {
+    setDfLookPalette(null);
+  }
 });
 
 test('FL5: a look whose strips are all listed paints its archive\'s records and its own archive\'s, which stand by the class records\' scale; a look missing one paints nothing', async () => {

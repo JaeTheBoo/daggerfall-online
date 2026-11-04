@@ -993,7 +993,7 @@ export function createWeaponRig({ renderer, canvas, fetchBytes, palette, audio, 
         ? loadPistoletArt(renderer, { magic: type === WEAPON_TYPES.Pistolet_Magic, gilded })   // PISTOLET: its own strip
         : thunderlock
         ? loadThunderlockArt(renderer, { magic: type === WEAPON_TYPES.Thunderlock_Magic, gilded })
-        : loadFpsWeaponArt(fetchBytes, palette, renderer, type, item?.material ?? 0, item, { plain, look: fist && ((r) => fistRecordLook(fist, r)) }))
+        : loadFpsWeaponArt(fetchBytes, palette, renderer, type, item?.material ?? 0, item, { plain, look: fist && ((record) => fistRecordLook(fist, record)) }))
         .then((art) => cache.set(atlas, art))
         .catch((e) => console.warn('[weaponRig] art load failed', atlas, e));
     }
