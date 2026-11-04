@@ -2,8 +2,8 @@
   {
     "name": "WL-votes-every-corner-four",
     "file": "src/world/water/waterLevel.js",
-    "old": "      f[vz * gx + vx] = wet / ((sw >= 0 ? 1 : 0) + (se >= 0 ? 1 : 0) + (nw >= 0 ? 1 : 0) + (ne >= 0 ? 1 : 0));",
-    "new": "      f[vz * gx + vx] = wet / 4;",
+    "old": "      votes[vertexZ * gridColumns + vertexX] =\n        wet /\n        ((southWest >= 0 ? 1 : 0) + (southEast >= 0 ? 1 : 0) + (northWest >= 0 ? 1 : 0) + (northEast >= 0 ? 1 : 0));",
+    "new": "      votes[vertexZ * gridColumns + vertexX] = wet / 4;",
     "tests": [
       "test/world/water/waterlevel.test.js"
     ]
@@ -39,8 +39,8 @@
   {
     "name": "WL-ring-one-neighbour",
     "file": "src/world/water/waterLevel.js",
-    "old": "          sum += level[nz * gx + nx];\n          k++;",
-    "new": "          sum = level[nz * gx + nx];\n          k = 1;",
+    "old": "          sum += level[neighbourZ * gridColumns + neighbourX];\n          k++;",
+    "new": "          sum = level[neighbourZ * gridColumns + neighbourX];\n          k = 1;",
     "tests": [
       "test/world/water/waterlevel.test.js"
     ]
@@ -93,7 +93,7 @@
   {
     "name": "WL-quad-of-borrowed-corners",
     "file": "src/world/water/waterLevel.js",
-    "old": "      if (!(votes[i0] > 0 || votes[i1] > 0 || votes[i2] > 0 || votes[i3] > 0)) continue;",
+    "old": "      if (!(votes[vertex00] > 0 || votes[vertex10] > 0 || votes[vertex01] > 0 || votes[vertex11] > 0)) continue;",
     "new": "",
     "tests": [
       "test/world/water/waterlevel.test.js"
@@ -111,8 +111,8 @@
   {
     "name": "WL-centre-off-the-diagonal",
     "file": "src/world/water/waterLevel.js",
-    "old": "positions[c * 3] = (grid[i0 * 3] + grid[i3 * 3]) / 2;",
-    "new": "positions[c * 3] = grid[i0 * 3];",
+    "old": "    positions[centreVertex * 3] = (grid[vertex00 * 3] + grid[vertex11 * 3]) / 2;",
+    "new": "    positions[centreVertex * 3] = grid[vertex00 * 3];",
     "tests": [
       "test/world/water/waterlevel.test.js"
     ]
@@ -139,8 +139,8 @@
   {
     "name": "WL-gen2-metres-unframed",
     "file": "src/world/water/streamLevels.js",
-    "old": "export const gen2LevelY = (m) => SEA_LEVEL_Y + m;",
-    "new": "export const gen2LevelY = (m) => m;",
+    "old": "export const gen2LevelY = (metres) => SEA_LEVEL_Y + metres;",
+    "new": "export const gen2LevelY = (metres) => metres;",
     "tests": [
       "test/world/water/waterlevel.test.js"
     ]
@@ -148,8 +148,8 @@
   {
     "name": "WL-gen2-no-share-gate",
     "file": "src/world/water/streamLevels.js",
-    "old": "      w = r && r.weight(x, wy) >= 0.5 && gen2Share(x, wy) >= 0.999 ? r.waterAt(x, wy) : null;",
-    "new": "      w = r ? r.waterAt(x, wy) : null;",
+    "old": "      w = region && region.weight(x, worldY) >= 0.5 && gen2Share(x, worldY) >= 0.999 ? region.waterAt(x, worldY) : null;",
+    "new": "      w = region ? region.waterAt(x, worldY) : null;",
     "tests": [
       "test/world/water/waterlevel.test.js"
     ]
@@ -157,8 +157,8 @@
   {
     "name": "WL-far-vertex-at-the-near-point",
     "file": "src/world/water/streamLevels.js",
-    "old": "    const x = px + (vx * stride) / 128,\n      wy = py + 1 - (vz * stride) / 128,",
-    "new": "    const x = px + vx / 128,\n      wy = py + 1 - vz / 128,",
+    "old": "    const x = px + (vertexX * stride) / 128,\n      worldY = py + 1 - (vertexZ * stride) / 128,",
+    "new": "    const x = px + vertexX / 128,\n      worldY = py + 1 - vertexZ / 128,",
     "tests": [
       "test/world/water/waterlevel.test.js"
     ]
@@ -221,8 +221,8 @@
   {
     "name": "WL-clipped-quad-skipped",
     "file": "src/world/water/waterLevel.js",
-    "old": "      if (!(votes[i0] > 0 || votes[i1] > 0 || votes[i2] > 0 || votes[i3] > 0)) continue;\n      quads.push(i0);",
-    "new": "      if (!(votes[i0] > 0 || votes[i1] > 0 || votes[i2] > 0 || votes[i3] > 0)) continue;\n      if (bytes[z * tileDim + x] === CLIP_SENTINEL) continue;\n      quads.push(i0);",
+    "old": "      quads.push(vertex00);",
+    "new": "      if (bytes[z * tileDim + x] === CLIP_SENTINEL) continue;\n      quads.push(vertex00);",
     "tests": [
       "test/world/water/waterlevel.test.js",
       "test/world/deepWater/dwf_farsea.test.js"
