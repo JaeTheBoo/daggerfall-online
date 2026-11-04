@@ -14,7 +14,11 @@ forged.
   back, +Z up, facing -Y. A `tube` is a smooth body of rings along a chain of points, each row a share of the way
   along it with a half width, a height above and below, and a lift. `fuse` joins a creature's tubes and blobs into one
   closed skinned mesh by the sprite forge's own remesh, crease fill and thinning (`anatomy.py`). Each vertex keeps its
-  share of each piece and takes its weights from them. `chain_weights` gives a piece's weights along its bones.
+  share of each piece and takes its weights from them. `chain_weights` gives a piece's weights along its bones. A
+  pose can also size a joint's part (`Pose` `scales`), so a part grows and shrinks through an animation.
+- **The mesh's grain.** The fit's time grows with a creature's triangles. A tube's rings are 6 mm apart unless its
+  creature asks for fewer (`tube` `step`, `Wing` `step`): the slaughterfish's body, the dragonling, the imp and the
+  dreugh mesh their tubes and blobs about half a pixel apart at the nearest size they are drawn.
 - **The creature.** A creature is a module beside the kit (`tools/sprite-forge/beasts/rat.py`). It names its joints,
   builds its meshes and materials, keys its animations, and lists what the fit may turn (`PARAMS`). A rigid part (an
   ear, an eye, a tooth, a claw) hangs on one joint (`beastkit.hang`); one that sits on a piece of the body names it
@@ -65,6 +69,10 @@ forged.
 - `tools/sprite-forge/beasts/seed.mjs` writes a new spec from the player's archive and the game's animation tables
   (`src/characters/mobile/mobileUnit.js` `stateAnims`): sizes, scales and facings only, never a picture.
 - A spec is seeded before its creature is fitted. The creature is worn once its frames' folder stands in the studio.
+- Daggerfall draws some enemies with the same pictures: the dragonling's TEXTURE.289 and TEXTURE.295 are equal pixel
+  for pixel. The second's spec names only its archive, its name and the archive it is drawn `as`. The forge renders
+  it from that spec's records, places and tables and names the pictures after its own archive (`beastforge.py`
+  `read_spec`). The fitter and the colour fit refuse such a spec: the other is fitted.
 
 ### Fitting
 
