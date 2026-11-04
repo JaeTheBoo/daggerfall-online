@@ -10,7 +10,7 @@
 // (renderer.js `roadEdges`, roadEdgesOn below): 0 draws every tile as DFU does - the classic skin, the kill door. It is
 // declared after the program's ROT and TRANS tables, which it turns a neighbour's picture by.
 import { ROAD_EDGE, ROAD_EDGE_WET, ROAD_PAVING, ROAD_RECORDS } from '../world/road/roadEdge.js';
-import { ROAD_LINE, LINE_FAR, LINE_DIRT, LINE_PAVING } from '../world/road/roadLine.js';
+import { ROAD_LINE, LINE_FAR, LINE_DIRT, LINE_PAVING } from '../world/road/roadLineLaw.js';
 import { GROUND_RECORD_LIMIT } from '../world/terrain/terrainTiles.js';
 import { pageParam } from '../systems/pageQuery.js'; // the kill door
 import { isEnhanced } from '../systems/uiSkin.js'; // the skin
