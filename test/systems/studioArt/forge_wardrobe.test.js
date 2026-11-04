@@ -7,6 +7,7 @@
 //   - the look: the worn layers and their dyes; a hood down under a helm; drapes over armour when armour is worn;
 //     a cloak clear of a skirt to the ankles; the padding under armour with nothing over the chest; only layers the
 //     body has
+//   - the names: no class look's gear is named as a wardrobe layer, whose strips would overwrite its own
 import '../../modsOff.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -14,6 +15,7 @@ import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import TEMPLATES from '../../../src/characters/itemTemplates.json' with { type: 'json' };
+import LOOKS from '../../../src/systems/studioArt/forgeLooks.json' with { type: 'json' };
 import { EQUIP_SLOTS } from '../../../src/systems/equip.js';
 import { ARMOR_MATERIAL } from '../../../src/systems/armorMaterials.js';
 import { DYE_COLORS } from '../../../src/characters/dyes.js';
@@ -94,4 +96,11 @@ test('FW5: a cloak over a skirt to the ankles hangs clear of it where the body h
   assert.ok(wornLook(slots, drawn).gear.includes('casual_cloak_drape'), 'no such layer drawn: its plain drape');
   slots[EQUIP_SLOTS.ChestArmor] = piece(102, { material: ARMOR_MATERIAL.Steel });
   assert.ok(wornLook(slots, drawn).gear.includes('casual_cloak_plated'), 'over armour: hung over the armour');
+});
+
+test('FW6: no class look\'s gear is named as a wardrobe layer, so neither set\'s strips overwrite the other\'s', () => {
+  const wardrobe = new Set([...WARDROBE].flatMap((g) => [g, `${g}_drape`, `${g}_plated`, `${g}_skirted`]));
+  for (const [num, look] of Object.entries(LOOKS.looks)) {
+    for (const g of look.gear) assert.ok(!wardrobe.has(g), `${num}: ${g} is a class layer, not a garment's`);
+  }
 });

@@ -48,33 +48,34 @@ DEPTH_BASE, DEPTH_SCALE = -3.0, 10000.0   # a depth from -3 m to 3.5 m in tenths
 BODIES = {
     'male': {'spec': 488, 'sword': 482, 'gear': {
         'medium': {'cuirass': ['cuirass'], 'coif_neck': ['coif_neck'], 'mail': ['mail'], 'bracers': ['bracers'],
-                   'boots': ['boot_L', 'boot_R', 'cuff_L', 'cuff_R', 'foot_L', 'foot_R'], 'coif': ['coif'],
+                   'cuffed_boots': ['boot_L', 'boot_R', 'cuff_L', 'cuff_R', 'foot_L', 'foot_R'], 'coif': ['coif'],
                    'helm': ['helm', 'cheek_L', 'cheek_R', 'nasal'], 'collar': ['collar'],
-                   'pauldrons': ['pauldron_L', 'pauldron_R'], 'belt': ['belt'], 'loincloth': ['loin_front', 'loin_back']},
+                   'pauldrons': ['pauldron_L', 'pauldron_R'], 'war_belt': ['belt'],
+                   'loin_panels': ['loin_front', 'loin_back']},
         'guard': {'arm_plate': ['arm_plate'],
                   'boots_leather': ['boot_L', 'boot_R', 'cuff_L', 'cuff_R', 'foot_L', 'foot_R']},
         'archer': {'helm_dark': ['helm', 'cheek_L', 'cheek_R', 'nasal']},
     }},
     'female': {'spec': 487, 'sword': 481, 'gear': {
-        'medium_f': {'bodice': ['bodice'], 'coif_neck': ['coif_neck'], 'tights': ['tights'],
+        'medium_f': {'bodice': ['bodice'], 'coif_neck': ['coif_neck'], 'leggings': ['tights'],
                      'thigh_plates': ['thigh_plates'], 'bracers': ['bracers'],
-                     'boots': ['boot_L', 'boot_R', 'cuff_L', 'cuff_R', 'foot_L', 'foot_R'],
+                     'cuffed_boots': ['boot_L', 'boot_R', 'cuff_L', 'cuff_R', 'foot_L', 'foot_R'],
                      'helm_horned': ['helm', 'horn_L', 'horn_R'], 'pauldrons': ['pauldron_L', 'pauldron_R'],
                      'back_plate': ['back_plate']},
         'archer_f': {'top': ['top'], 'helm': ['helm', 'cheek_L', 'cheek_R', 'nasal'],
-                     'loincloth': ['loin_front', 'loin_back']},
+                     'loin_panels': ['loin_front', 'loin_back']},
     }},
 }
 # What each class archive wears: its body, its gear, its weapon (and, where it has the bow's records, its bow)
 LOOKS_OF = {
-    488: ('male', ['face', 'cuirass', 'coif_neck', 'mail', 'bracers', 'boots', 'coif', 'helm', 'collar', 'pauldrons',
-                   'belt', 'loincloth'], 'axe'),
+    488: ('male', ['face', 'cuirass', 'coif_neck', 'mail', 'bracers', 'cuffed_boots', 'coif', 'helm', 'collar',
+                   'pauldrons', 'war_belt', 'loin_panels'], 'axe'),
     399: ('male', ['face', 'cuirass', 'coif_neck', 'mail', 'arm_plate', 'boots_leather', 'coif', 'helm', 'collar',
                    'pauldrons'], 'axe'),
-    482: ('male', ['face', 'bracers', 'boots', 'helm_dark', 'belt', 'loincloth'], 'sword'),
-    487: ('female', ['bodice', 'coif_neck', 'tights', 'thigh_plates', 'bracers', 'boots', 'helm_horned', 'pauldrons',
-                     'back_plate'], 'axe'),
-    481: ('female', ['face', 'hood', 'top', 'thigh_plates', 'bracers', 'boots', 'helm', 'loincloth'], 'sword'),
+    482: ('male', ['face', 'bracers', 'cuffed_boots', 'helm_dark', 'war_belt', 'loin_panels'], 'sword'),
+    487: ('female', ['bodice', 'coif_neck', 'leggings', 'thigh_plates', 'bracers', 'cuffed_boots', 'helm_horned',
+                     'pauldrons', 'back_plate'], 'axe'),
+    481: ('female', ['face', 'hood', 'top', 'thigh_plates', 'bracers', 'cuffed_boots', 'helm', 'loin_panels'], 'sword'),
 }
 # the animations every body plays, each with its frame count: Daggerfall's (the attack once a weapon) and the forge's own
 ANIMS = {'walk': 4, 'attack_axe': 6, 'attack_sword': 6, 'hurt': 1, 'idle': 1, 'bow': 4, **poses.OWN}
@@ -223,10 +224,20 @@ class Layer:
         return ob in self.obs or (self.extras and ob in self.fighter.extra)
 
 
+def class_names():
+    """Every class layer's name: the bare body's shells, the weapons and each outfit's gear groups. A layer's name is
+    its strips' and its index entry's, so no wardrobe layer may take one."""
+    gear = {g for b in BODIES.values() for groups in b['gear'].values() for g in groups}
+    return {'body', 'face', 'hood', *WEAPONS} | gear
+
+
 def wardrobe_layers(body, classify, want=None):
     """The wardrobe's layers over `body`, each garment in a dye's grey: its shells (`<garment>`), its drapes over the
     body (`<garment>_drape`) and over armour (`<garment>_plated`), and a cloak's clear of a full skirt
     (`<garment>_skirted`)."""
+    clash = {v for n in clothes.LAYERS for v in (n, f'{n}_drape', f'{n}_plated', f'{n}_skirted')} & class_names()
+    if clash:
+        raise ValueError(f'wardrobe layers named as class layers: {sorted(clash)}')
     W = Dressed(body)
     E = None
     out = []

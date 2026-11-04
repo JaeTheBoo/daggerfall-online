@@ -153,6 +153,8 @@ and lights from the archive fitted to it: 488's for the man, 487's for the woman
 and 481. Each gear group of each outfit is rendered alone over the same frames: helms, coif, cuirass, mail, bracers,
 boots, pauldrons, belt, loincloth, bodice, tights, plates. So is each weapon: the axe, the sword and the bow. The head's
 paint under a helm is two shells of its own, the face's shadow (`face`) and the woman archer's closed helm (`hood`).
+A layer's name is its strips' name, so no gear group takes a wardrobe garment's: the fighters wear `cuffed_boots`,
+`war_belt`, `loin_panels` and `leggings` (`layers.py` `class_names`).
 
 Each layer and animation is two strips in `public/art/studio/forge/layers/<body>/`: the colour, and the depth
 (`<layer>_<anim>_z.png`, 16 bits in red and green, nearer smaller). A strip holds a row a view and a cell a keyed frame,
