@@ -166,6 +166,10 @@ the door has a stair (`STAIR_M`: 0.3 m a step, 0.32 m a tread). Where its street
 never under 0.22 m (`STAIR_TREAD_LEAST_M`), so its foot ends short of the way. Its model is its record's: the same count
 of treads, the same start and run, so the stair's foot is where its path begins.
 
+A terrace's door too near its street for a stair past the pad is drawn flush. Its pad's front ends at the building's face
+(`flush`, `padLaw.js` `groundOnPad`), its retaining ring is open there, and its stair runs from the sill: a stoop onto
+the street.
+
 A track leaves by each way in, 8 m at a time out to 0.7 of the radius and 8 m more, and stops at water, the region's edge or a slope over 1 in 4. Its fields are strips beside it of seeded
 size, on dry ground no steeper than 0.08, fertile or near water, outside the town and clear of one another.
 

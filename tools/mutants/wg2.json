@@ -664,8 +664,8 @@
   {
     "name": "WG2-STAIRS-step",
     "file": "src/world/gen2/settle/settlementGen.js",
-    "old": "    const stair = Math.abs(rise) > STAIR_M.rise, treads",
-    "new": "    const stair = Math.abs(rise) > STAIR_M.rise * 2, treads",
+    "old": "      return { start, rise, treads, tread: run(treads), stair: Math.abs(rise) > STAIR_M.rise };",
+    "new": "      return { start, rise, treads, tread: run(treads), stair: Math.abs(rise) > STAIR_M.rise * 2 };",
     "tests": [
       "test/world/gen2/wg2_townplans.test.js"
     ]

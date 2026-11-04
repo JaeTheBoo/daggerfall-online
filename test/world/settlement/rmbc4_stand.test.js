@@ -7,7 +7,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { yardMesh, YARD_LIFT, STREET_LIFT, earClip, groundModel, buildingLook, buildingPiece, buildingInterior, buildingRecord, interiorPoolOf, groundModelId, buildingModelId, featuresModelId, isSettlementModelId, SETTLEMENT_MODEL_BASE, WALL_DROP, FLIGHT_STEP, interiorCacheKey } from '../../../src/world/settlement/settlementModels.js';
-import { standSettlement, createSettlementHost, slotsFree } from '../../../src/scenes/settlementHost.js';
+import { standSettlement, createSettlementHost, slotsFree, GROUND_DEPTH_STEPS, YARD_DEPTH_STEPS, fullResGround } from '../../../src/scenes/settlementHost.js';
 import { layoutSettlement } from '../../../src/world/settlement/settlementLayout.js';
 import { dressSettlement } from '../../../src/world/settlement/settlementGen.js';
 import { SETTLEMENT_ROWS, settlementInput, settlementPlaceId } from '../../../src/world/settlement/settlementPlaces.js';
@@ -466,6 +466,31 @@ test('RMBC4 the host draws a pixel\'s yards with the terrain, on its own set, ti
   entries = [];
   host.frame();
   assert.deepEqual(freed, [made[0]], 'freed as it goes');
+});
+
+test('RMBC4 AT EVERY RANGE: the ground (its streets, links and decks) drawn more depth steps toward the eye than its yards, and the yards some over the carved ground, the state put back after each; its features and buildings drawn as they are; a settlement\'s pixel draws its ground at full resolution however far it stands (mutants: the ground\'s offset, the yards\', the state left on, the far ring\'s coarse grid)', () => {
+  const log = [], gl = { POLYGON_OFFSET_FILL: 0x8037, enable: (cap) => log.push(['on', cap]), disable: (cap) => log.push(['off', cap]), polygonOffset: (factor, units) => log.push(['offset', factor, units]) };
+  let offset = null;
+  const watch = (e) => { if (e[0] === 'offset') offset = e[2] === 0 ? null : e[2]; };
+  const r = { gl, drawMesh: (m) => { log.forEach(watch); log.length = 0; drawn.push([m.id, offset]); }, createTerrainDecal: () => ({ yard: true }), drawTerrain: () => { log.forEach(watch); log.length = 0; drawn.push(['yards', offset]); }, destroyMesh: () => {} };
+  const drawn = [];
+  const entries = [{ ...P, tilemap: new Uint8Array(128 * 128).fill(1) }];
+  const host = createSettlementHost({ renderer: r, pipeline: { getGpuMesh: (id) => Promise.resolve({ id }) }, collider: () => ({ addMesh() {}, removeBucket() {} }), built: () => entries, translation: (px, py, out = [0, 0, 0]) => out });
+  host.frame();
+  return new Promise((done) => setTimeout(done, 10)).then(() => {
+    host.draw(r);
+    host.drawYards(r, { ...entries[0], _pixelMatrix: new Float32Array(16), tilemapTex: { tex: 1 } }, 'set');
+    log.forEach(watch);
+    const ids = host.idsAt(1084, 241), ground = drawn.find((d) => d[0] === ids.ground), yards = drawn.find((d) => d[0] === 'yards');
+    assert.ok(GROUND_DEPTH_STEPS < YARD_DEPTH_STEPS && YARD_DEPTH_STEPS < 0, 'the street over its yard, the yard over its ground');
+    assert.deepEqual([ground[1], yards[1]], [GROUND_DEPTH_STEPS, YARD_DEPTH_STEPS]);
+    assert.ok(drawn.filter((d) => d !== ground && d !== yards).every((d) => d[1] === null) && drawn.length > 3, 'features and buildings at their own depth');
+    assert.equal(offset, null, 'the offset put back');
+  }).then(() => {
+    assert.deepEqual([fullResGround({ settlement: {} }), fullResGround({ settlement: null }), fullResGround(undefined)], [true, false, false]);
+    const world = readFileSync(new URL('../../../src/scenes/world.js', import.meta.url), 'utf8');
+    assert.match(world, /const strideFor = \(px, py\) => \(\(lodOn\s*&& Math\.max\([^;]*>= LOD_NEAR && !fullResGround\(built\.get\(`\$\{px\},\$\{py\}`\)\)\)\s*\? LOD_STRIDE : 1\);/, 'the far ring\'s coarse grid never under a settlement');
+  });
 });
 
 test('RMBC4 THE PAVING AND THE LINKS NEVER STAND APART: a street\'s band reaches past a bend no further than the stretch it meets, so no end overhangs its path; a flat link stands a street\'s lift over its pads; a link between decks is planks on posts (mutants: a bend filled a half-width whatever follows; a flat link at its pads\' level; a deck link of stone)', () => {

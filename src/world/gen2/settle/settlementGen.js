@@ -409,28 +409,38 @@ export function generateBakedTown(S, spec) {
       ground: { kind: m.stand.kind, level },
     });
     if (pts.length) sills.push({ pts, level });
-    if (m.stand.kind === 'terrace') {
-      const pad = { ...sized, level };
-      ops.push(pad);
-      pads.push(pad);
-      if (level - m.stand.lo > PLINTH_M) features.push({ kind: 'retaining', district: m.district.key, at: [x, y], dir: m.dir, height: level - m.stand.lo });
-    }
+    const pad = m.stand.kind === 'terrace' ? { ...sized, level } : null;
+    const ring = pad && level - m.stand.lo > PLINTH_M ? { kind: 'retaining', district: m.district.key, at: [x, y], dir: m.dir, height: level - m.stand.lo } : null;
+    if (pad) { ops.push(pad); pads.push(pad); }
+    if (ring) features.push(ring);
     if (m.stand.kind === 'stilts') features.push({ kind: 'platform', district: m.district.key, at: [x, y], size: fp, level, stilts: level - m.stand.lo });
-    if (m.stand.kind !== 'stilts' && pts.length) doorsOut.push({ district: m.district.key, at: [fx, fy], dir: m.dir, front, level, street: m.street ?? slack - pull + style.setback, padded: m.stand.kind === 'terrace' });
+    if (m.stand.kind !== 'stilts' && pts.length) doorsOut.push({ district: m.district.key, at: [fx, fy], dir: m.dir, front, level, street: m.street ?? slack - pull + style.setback, pad, ring });
     if (role === 'house' && prefab.role === 'house' && m.stand.kind !== 'stilts' && pts.length && (m.w - fp[0]) / 2 >= YARD.room && slack + pull >= YARD.room) yards.push({ ...m, frontage: slack - pull >= YARD.room ? null : pull + fp[1] / 2 });
   });
   // a door meets its ground, every pad laid: a stair from its sill wherever the ground where the stair would land - past
   // the pad's margin, a tread a step - stands more than a step off, so no door opens onto a drop and no ring gapes
   for (const door of doorsOut) {
+    const landing = (out) => drawnAt(groundW, ...W(...door.front.map((at, k) => at + door.dir[k] * out)));
     // a stair starts at its sill, or past its terrace's pad; its treads drawn in where its street stands near, so its foot
     // ends short of the way, never under STAIR_TREAD_LEAST_M
-    const start = door.padded ? PAD_MARGIN_M : 0, landing = (out) => drawnAt(groundW, ...W(...door.front.map((at, k) => at + door.dir[k] * out)));
-    const run = (treads) => Math.max(STAIR_TREAD_LEAST_M, Math.min(STAIR_M.tread, (door.street - 0.1 - start) / treads));
-    let rise = door.level - landing(start + STAIR_M.tread);
-    for (let k = 0; k < 2 && Math.abs(rise) > STAIR_M.rise; k++) { const treads = Math.ceil(Math.abs(rise) / STAIR_M.rise); rise = door.level - landing(start + treads * run(treads)); }
-    const sill = door.level - landing(STAIR_M.tread);   // a plinth's own face: the ground at the sill's foot
-    if (Math.abs(sill) > Math.abs(rise)) rise = sill;
-    const stair = Math.abs(rise) > STAIR_M.rise, treads = Math.ceil(Math.abs(rise) / STAIR_M.rise), tread = run(treads);
+    const stepsFrom = (/** @type {number} */ start) => {
+      const run = (treads) => Math.max(STAIR_TREAD_LEAST_M, Math.min(STAIR_M.tread, (door.street - 0.1 - start) / treads));
+      let rise = door.level - landing(start + STAIR_M.tread);
+      for (let k = 0; k < 2 && Math.abs(rise) > STAIR_M.rise; k++) { const treads = Math.ceil(Math.abs(rise) / STAIR_M.rise); rise = door.level - landing(start + treads * run(treads)); }
+      const sill = door.level - landing(STAIR_M.tread);   // a plinth's own face: the ground at the sill's foot
+      if (Math.abs(sill) > Math.abs(rise)) rise = sill;
+      const treads = Math.ceil(Math.abs(rise) / STAIR_M.rise);
+      return { start, rise, treads, tread: run(treads), stair: Math.abs(rise) > STAIR_M.rise };
+    };
+    let steps = stepsFrom(door.pad ? PAD_MARGIN_M : 0);
+    // a terrace door too near its street for a stair past its pad: the pad drawn back flush with the building's face, its
+    // ring open there, and the stair from the sill - a stoop onto the street
+    if (door.pad && steps.stair && steps.start + steps.treads * steps.tread > door.street - 0.1) {
+      door.pad.flush = true;
+      if (door.ring) door.ring.flush = true;
+      steps = stepsFrom(0);
+    }
+    const { start, rise, treads, tread, stair } = steps;
     if (stair) features.push({ kind: 'stairs', district: door.district, at: door.at, dir: door.dir, rise, treads, start, tread });
     // its path on out from the stair's foot (else its sill) to its street's edge, from its level there to the street's
     const from = stair ? start + treads * tread : start, to = door.street + 0.3;

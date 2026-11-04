@@ -110,15 +110,19 @@ test('WG2 WALL: the hull grows each point its margin round, in turn round it, an
   }
 });
 
-test('WG2 STAIRS: every door whose drawn ground where its stair lands, or at its sill\'s foot, is more than a step off has a stair, and no other door does; each stair\'s foot meets the ground it lands on within a step (mutants: the landing\'s reach, the sill\'s foot, the step)', () => {
-  let need = 0;
+/** Where a building's stair starts: past its terrace's pad, at its sill on a plinth or where its pad is drawn flush. */
+const stairStart = (t, b) => (b.ground.kind === 'terrace' && !t.terrainOps.find((op) => op.kind === 'pad' && op.at[0] === b.at.x && op.at[1] === b.at.y)?.flush ? PAD_MARGIN_M : 0);
+
+test('WG2 STAIRS: every door whose drawn ground where its stair lands, or at its sill\'s foot, is more than a step off has a stair, and no other door does; each stair\'s foot meets the ground it lands on within a step, and stands short of its street (mutants: the landing\'s reach, the sill\'s foot, the step, the flush front)', () => {
+  let need = 0, flush = 0;
   for (const spec of TEST_SETTLEMENTS) {
     const { t, h, L } = shipped(spec), stairs = new Set(t.features.filter((f) => f.kind === 'stairs').map((f) => `${f.at[0]},${f.at[1]}`));
     for (const b of t.buildings) {
       const d = b.doors[0];
       if (!d || b.ground.kind === 'stilts') continue;
       const at = (m) => drawnAt(h, d.x + (d.dir[0] * m) / P, d.y + (d.dir[1] * m) / P);
-      const start = b.ground.kind === 'terrace' ? PAD_MARGIN_M : 0;   // a stair starts past its terrace's pad, else at its sill
+      const start = stairStart(t, b);
+      if (b.ground.kind === 'terrace' && start === 0) flush++;
       const off = Math.max(Math.abs(d.z - at(start + STAIR_M.tread)), Math.abs(d.z - at(STAIR_M.tread)));
       const has = stairs.has(`${d.x},${d.y}`);
       if (off > STAIR_M.rise) need++;
@@ -133,11 +137,12 @@ test('WG2 STAIRS: every door whose drawn ground where its stair lands, or at its
       // its foot short of its street's edge, unless its treads are drawn in as far as they go
       const [fx, fy] = L([d.x + (d.dir[0] * (start + steps * f.tread)) / P, d.y + (d.dir[1] * (start + steps * f.tread)) / P]);
       const edge = Math.min(...t.roads.map((way) => polyDist(way.pts.map(L), fx, fy) - way.width / 2));
-      assert.ok(edge >= 0 || f.tread === STAIR_TREAD_LEAST_M, `${t.name} ${b.genKey}: its stair's foot ${(-edge).toFixed(2)} m into a way with treads to draw in`);
+      assert.ok(edge >= 0, `${t.name} ${b.genKey}: its stair's foot ${(-edge).toFixed(2)} m into a way`);
       assert.ok(miss < STAIR_M.rise, `${t.name} ${b.genKey}: its stair's foot ${miss.toFixed(2)} m off the ground it lands on`);
     }
   }
   assert.ok(need > 40, `${need} doors climb to their ground`);
+  assert.ok(flush > 0, 'a terrace by its street drawn flush, its stair from the sill');
 });
 
 test('WG2 YARDS AND PATHS: a house its plot leaves room round has a yard - a low wall round it with that room, in short pieces, open at its door, on no water, way or building; a door\'s path runs from its stair\'s foot (else its sill) to its street and meets the ground there (mutants: the room, the piece, the shore, the path\'s start, its end, its reach)', () => {
@@ -167,7 +172,7 @@ test('WG2 YARDS AND PATHS: a house its plot leaves room round has a yard - a low
       const b = t.buildings.find((x) => x.doors[0] && Math.abs((f.at[0] - x.doors[0].x) * -f.dir[1] + (f.at[1] - x.doors[0].y) * f.dir[0]) * P < 1e-6 && x.at.dir[0] === f.dir[0] && x.at.dir[1] === f.dir[1] && Math.hypot(f.at[0] - x.doors[0].x, f.at[1] - x.doors[0].y) * P < 6);
       assert.ok(b, `${t.name}: a path from a door`);
       const d = b.doors[0], st = stairs.get(`${d.x},${d.y}`), from = Math.hypot(f.at[0] - d.x, f.at[1] - d.y) * P;
-      const foot = (b.ground.kind === 'terrace' ? PAD_MARGIN_M : 0) + (st ? st.treads * st.tread : 0);
+      const foot = stairStart(t, b) + (st ? st.treads * st.tread : 0);
       assert.ok(Math.abs(from - foot) < 1e-6 && Math.abs(f.level - (st ? d.z - st.rise : d.z)) < 1e-9, `${t.name}: a path from its stair's foot, else its sill`);
       const e = L(end);
       assert.ok(roads.some((r) => r.pts.some((q, i) => i > 0 && segDist(e, r.pts[i - 1], q) <= r.w / 2)), `${t.name}: a path on to its street`);

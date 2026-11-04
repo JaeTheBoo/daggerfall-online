@@ -293,11 +293,18 @@ its steps (`flight`), each riser at most `FLIGHT_STEP` (0.18 m), well under the 
 are paved slopes and a bridge a planked one across its canal, each skirted down its sides.
 
 A cut pad's yard is the land's own ground. `yardMesh` lays each dry cut pad at its own height, and the ground model
-draws no paving under it (`bare`), so nothing lies coplanar with it. Its street is paved 6 cm over it (`STREET_LIFT`),
-more than the depth buffer's step at the farthest a town is seen. The host draws the yards in the ground's pass, right
-after their pixel, with that pixel's tile array, tilemap, ecotone and snow (`settlementHost.js` `drawYards`). So a yard
-wears the climate, the land's dress, the season and a ground mod as the land round the town does. A pad on its pixel's
-water keeps its paving, a quay's. The collider files the yards as the pads' floor.
+draws no paving under it (`bare`), so nothing lies coplanar with it. Its street is paved 6 cm over it (`STREET_LIFT`).
+The host draws the yards in the ground's pass, right after their pixel, with that pixel's tile array, tilemap, ecotone
+and snow (`settlementHost.js` `drawYards`). So a yard wears the climate, the land's dress, the season and a ground mod
+as the land round the town does. A pad on its pixel's water keeps its paving, a quay's. The collider files the yards as
+the pads' floor.
+
+A lift parts two surfaces only while the depth buffer's step is finer than it: 6 cm holds to about 450 m, and a town is
+drawn out to the far plane. So the ground model is drawn four depth steps toward the eye and the yards two
+(`GROUND_DEPTH_STEPS`, `YARD_DEPTH_STEPS`, polygon offset), and a street wins over its yard and a yard over the carved
+ground at every range. A settlement's pixel draws its ground at full resolution however far it stands
+(`fullResGround`, read by the world's `strideFor`): the far ring's every-fourth-sample grid would stand up to 3 m over
+its pads.
 
 A street's band reaches past a bend no further than the stretch it meets, so it ends on its pad. A link between pads of one level is paved a street's lift
 over them; between two decks it is planks on posts.

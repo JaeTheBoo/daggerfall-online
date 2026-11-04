@@ -134,7 +134,7 @@ function townPlan(at) {
   const markers = townArrivals(at, feats.placed).map(([x, y]) => [...L(x, y), ground(x, y)]);
   const features = feats.placed.map((f) => ({ ...f, c: L(f.at[0], f.at[1]), h: sceneOf(f.z) - base }));
   for (const q of feats.fields) ways.fields.push([0, 2, 4, 6].flatMap((k) => T(q[k], q[k + 1])));
-  for (const f of features) rects.push(...closedAt(f, town.buildings.find((b) => b.at.x === f.at[0] && b.at.y === f.at[1])));
+  for (const f of features) rects.push(...featureClosed(f, town.buildings.find((b) => b.at.x === f.at[0] && b.at.y === f.at[1])));
   const outline = town.footprint.map(([x, y]) => L(x, y));
   plan = { records, rects, ways, rect: waysRect(ways, outline), markers, features, outline, raised };
   _plans.set(at.town, plan);
@@ -177,16 +177,16 @@ function clearOf(feature, x, y) {
  *  well, a stall.
  *  A ring's band is a cell's half-diagonal either side of its line, so every cell the line crosses is shut (a cell is read
  *  at its middle) and no walker slips a diagonal gap. */
-function closedAt(f, b) {
+export function featureClosed(f, b) {
   const n = [f.dir[0], -f.dir[1]], t = [-n[1], n[0]], C = CAPITAL_CLOSED_BYTE, band = AUTO * Math.SQRT1_2, r = (c, hw, hd) => ({ c, n, t, hw, hd, byte: C });
   const off = (c, a, k) => [c[0] + a[0] * k, c[1] + a[1] * k];
   if (f.kind === 'well') return [r(f.c, 1.3, 1.3)];
   if (f.kind === 'stall') return [r(off(f.c, n, -0.4), 1.4, 1.2)];
   if (f.kind === 'yard') return [r(f.c, /** @type {any} */ (featureShapeOf(f.id)).len / 2, band)];
   if (f.kind !== 'retaining' || !b) return [];
-  const hw = b.footprint[0] / 2 + PAD_MARGIN, hd = b.footprint[1] / 2 + PAD_MARGIN, g = 1.2;
-  return [r(off(f.c, n, -hd), hw + band, band), r(off(f.c, t, hw), band, hd), r(off(f.c, t, -hw), band, hd),
-    r(off(off(f.c, n, hd), t, (hw + g) / 2), (hw - g) / 2, band), r(off(off(f.c, n, hd), t, -(hw + g) / 2), (hw - g) / 2, band)];
+  const hw = b.footprint[0] / 2 + PAD_MARGIN, hd = b.footprint[1] / 2 + PAD_MARGIN, g = 1.2, front = /** @type {any} */ (featureShapeOf(f.id))?.flush ? hd - PAD_MARGIN : hd;
+  return [r(off(f.c, n, -hd), hw + band, band), r(off(off(f.c, n, (front - hd) / 2), t, hw), band, (hd + front) / 2), r(off(off(f.c, n, (front - hd) / 2), t, -hw), band, (hd + front) / 2),
+    r(off(off(f.c, n, front), t, (hw + g) / 2), (hw - g) / 2, band), r(off(off(f.c, n, front), t, -(hw + g) / 2), (hw - g) / 2, band)];
 }
 /** The tiles a town's ground holds (its outline, its ways and its fields, two tiles round) - the trees' clearing and the
  *  rect the roads stop at; `own`, a town that lays its ways itself. Its outline is in metres, its ways in tiles. */

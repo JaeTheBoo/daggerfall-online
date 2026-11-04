@@ -26,8 +26,9 @@ const idOf = (kind, code) => SETTLE2_SHELL_MODEL + kind * KIND + code;
 export const wallId = (len, tall, low = false) => idOf(FEATURE_KIND.wall, q(len, 255) | (q(tall, 127) << 8) | (low ? LOW : 0));
 /** A gate's height and the clear height under its lintel. */
 export const gateId = (tall, clear) => idOf(FEATURE_KIND.gate, q(tall, 127) | (q(clear, 63) << 7));
-/** A terrace's retaining ring: its pad's width and depth and the drop it holds. */
-export const retainingId = (w, d, drop) => idOf(FEATURE_KIND.retaining, q(w, 127) | (q(d, 127) << 7) | (q(drop, 63) << 14));
+/** A terrace's retaining ring: its pad's width and depth and the drop it holds; `flush`, its front drawn back to its
+ *  building's face, where its door's stair needs the margin's room. */
+export const retainingId = (w, d, drop, flush = false) => idOf(FEATURE_KIND.retaining, q(w, 127) | (q(d, 127) << 7) | (q(drop, 63) << 14) | ((flush ? 1 : 0) << 20));
 /** A stair: its rise (signed, sixteenths of a metre - up away from the door where the street stands higher), its treads
  *  (0: as many as its rise asks), whether it starts at its sill (a plinth's door) or past a terrace's pad, and its tread
  *  (centimetres): the generator's own count and run, so the stair's foot is where its path begins. */
@@ -45,7 +46,7 @@ export function featureShapeOf(id) {
   const k = Math.floor((id - SETTLE2_SHELL_MODEL) / KIND), c = id - SETTLE2_SHELL_MODEL - k * KIND;
   if (k === FEATURE_KIND.wall) return { kind: c & LOW ? 'yard' : 'wall', len: (c & 255) * S, tall: ((c >> 8) & 127) * S };
   if (k === FEATURE_KIND.gate) return { kind: 'gate', tall: (c & 127) * S, clear: ((c >> 7) & 63) * S };
-  if (k === FEATURE_KIND.retaining) return { kind: 'retaining', w: (c & 127) * S, d: ((c >> 7) & 127) * S, drop: ((c >> 14) & 63) * S };
+  if (k === FEATURE_KIND.retaining) return { kind: 'retaining', w: (c & 127) * S, d: ((c >> 7) & 127) * S, drop: ((c >> 14) & 63) * S, flush: ((c >> 20) & 1) === 1 };
   if (k === FEATURE_KIND.stairs) return { kind: 'stairs', rise: ((c & 2047) - 1024) / 16, treads: (c >> 11) & 127, sill: ((c >> 18) & 1) === 1, tread: ((c >> 19) & 63) / 100 };
   if (k === FEATURE_KIND.prop) return { kind: (c & 3) === PROP.well ? 'well' : 'stall', roofRec: (c >> 2) & 3 };
   const sub = ['dock', 'bridge', 'platform', 'path'][c & 3];
@@ -110,12 +111,12 @@ export function featureModel(id) {
     for (const s of [-1, 1]) slab(mb, SLIT, s > 0 ? o : -o - w, 0, -d, s > 0 ? o + w : -o, f.tall + 1.5, d, DARK);
     slab(mb, STONE, -o, f.clear, -d, o, f.tall, d, DARK);
   } else if (f.kind === 'retaining') {   // a ring at the pad's edge, its top the pad's, open before the door
-    const hw = f.w / 2, hd = f.d / 2, t = 0.4, g = F.stair / 2 + 0.2, y0 = -f.drop - 0.5;
+    const hw = f.w / 2, hd = f.d / 2, t = 0.4, g = F.stair / 2 + 0.2, y0 = -f.drop - 0.5, front = f.flush ? -hd + PAD_MARGIN_M : -hd;
     slab(mb, DARK, -hw - t, y0, hd, hw + t, 0, hd + t);
-    slab(mb, DARK, hw, y0, -hd - t, hw + t, 0, hd);
-    slab(mb, DARK, -hw - t, y0, -hd - t, -hw, 0, hd);
-    slab(mb, DARK, -hw, y0, -hd - t, -g, 0, -hd);
-    slab(mb, DARK, g, y0, -hd - t, hw, 0, -hd);
+    slab(mb, DARK, hw, y0, front - t, hw + t, 0, hd);
+    slab(mb, DARK, -hw - t, y0, front - t, -hw, 0, hd);
+    slab(mb, DARK, -hw, y0, front - t, -g, 0, front);
+    slab(mb, DARK, g, y0, front - t, hw, 0, front);
   } else if (f.kind === 'stairs') {
     stair(mb, DARK, f.rise, f.sill ? 0 : -PAD_MARGIN_M, FEATURE_M.stair, f.treads, f.tread);
   } else if (f.kind === 'well') {   // a stone ring with its water, two posts and a roof
@@ -196,7 +197,7 @@ export function settle2Features(town, ground, water) {
       out.push({ kind: 'gate', id: gateId(Math.max(...gs) + wall - base, gs[1] - base + FEATURE_M.clear), at: f.at, z: base, dir: f.dir });
     } else if (f.kind === 'retaining') {
       const b = byAt.get(`${f.at[0]},${f.at[1]}`);
-      if (b) out.push({ kind: 'retaining', id: retainingId(b.footprint[0] + 2 * PAD_MARGIN_M, b.footprint[1] + 2 * PAD_MARGIN_M, f.height), at: f.at, z: b.ground.level, dir: f.dir });
+      if (b) out.push({ kind: 'retaining', id: retainingId(b.footprint[0] + 2 * PAD_MARGIN_M, b.footprint[1] + 2 * PAD_MARGIN_M, f.height, !!f.flush), at: f.at, z: b.ground.level, dir: f.dir });
     } else if (f.kind === 'stairs') {
       const b = byDoor.get(`${f.at[0]},${f.at[1]}`);
       if (b) out.push({ kind: 'stairs', id: stairsId(f.rise, f.treads ?? 0, f.start ?? PAD_MARGIN_M, f.tread ?? FEATURE_M.tread), at: f.at, z: b.ground.level, dir: f.dir });

@@ -1402,8 +1402,8 @@
   {
     "name": "RMBC4-yard-draw",
     "file": "src/scenes/settlementHost.js",
-    "old": "      drawer.drawTerrain(town.yardSurface, pixel._pixelMatrix, arrayTex, pixel.tilemapTex, 6.4, false, eco, snow);",
-    "new": "      drawer.drawTerrain(town.yardSurface, null, arrayTex, pixel.tilemapTex, 6.4, false, eco, snow);",
+    "old": "drawer.drawTerrain(town.yardSurface, pixel._pixelMatrix, arrayTex, pixel.tilemapTex, 6.4, false, eco, snow)",
+    "new": "drawer.drawTerrain(town.yardSurface, null, arrayTex, pixel.tilemapTex, 6.4, false, eco, snow)",
     "tests": [
       "test/world/settlement/rmbc4_stand.test.js"
     ]
@@ -1530,6 +1530,60 @@
     "file": "src/world/imperialFabricModels.js",
     "old": "  if (!p.hip) {\n    for (const [a, b] of [g0, g1]) gable(",
     "new": "  if (true) {\n    for (const [a, b] of [g0, g1]) gable(",
+    "tests": [
+      "test/world/settlement/rmbc4_stand.test.js"
+    ]
+  },
+  {
+    "name": "RANGE-ground-flat",
+    "file": "src/scenes/settlementHost.js",
+    "old": "toward(r.gl, GROUND_DEPTH_STEPS, () => one(s.meshes.get(s.groundId), sc.ground, sc.groundBox))",
+    "new": "one(s.meshes.get(s.groundId), sc.ground, sc.groundBox)",
+    "tests": [
+      "test/world/settlement/rmbc4_stand.test.js"
+    ]
+  },
+  {
+    "name": "RANGE-yards-flat",
+    "file": "src/scenes/settlementHost.js",
+    "old": "      toward(drawer.gl, YARD_DEPTH_STEPS, () => drawer.drawTerrain(",
+    "new": "      ((_gl, _s, draw) => draw())(drawer.gl, YARD_DEPTH_STEPS, () => drawer.drawTerrain(",
+    "tests": [
+      "test/world/settlement/rmbc4_stand.test.js"
+    ]
+  },
+  {
+    "name": "RANGE-left-on",
+    "file": "src/scenes/settlementHost.js",
+    "old": "  try { return draw(); } finally { gl.disable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(0, 0); }",
+    "new": "  return draw();",
+    "tests": [
+      "test/world/settlement/rmbc4_stand.test.js"
+    ]
+  },
+  {
+    "name": "RANGE-yard-over-street",
+    "file": "src/scenes/settlementHost.js",
+    "old": "export const GROUND_DEPTH_STEPS = -4, YARD_DEPTH_STEPS = -2;",
+    "new": "export const GROUND_DEPTH_STEPS = -2, YARD_DEPTH_STEPS = -2;",
+    "tests": [
+      "test/world/settlement/rmbc4_stand.test.js"
+    ]
+  },
+  {
+    "name": "RANGE-far-coarse",
+    "file": "src/scenes/world.js",
+    "old": " >= LOD_NEAR && !fullResGround(built.get(`${px},${py}`)))",
+    "new": " >= LOD_NEAR)",
+    "tests": [
+      "test/world/settlement/rmbc4_stand.test.js"
+    ]
+  },
+  {
+    "name": "RANGE-fullres-none",
+    "file": "src/scenes/settlementHost.js",
+    "old": "export const fullResGround = (entry) => !!entry?.settlement;",
+    "new": "export const fullResGround = (entry) => false;",
     "tests": [
       "test/world/settlement/rmbc4_stand.test.js"
     ]

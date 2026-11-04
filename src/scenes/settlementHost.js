@@ -51,6 +51,23 @@ export function fileHomeFrames(town, frames) {
 }
 /** How high a house's yard box reaches over its floor, metres - two storeys and a roof. */
 export const HOUSE_HEIGHT = 9;
+/** The settlement's ground (its streets' paving, its links, its decks) and its yards drawn toward the eye by this many
+ *  depth steps (polygonOffset's units): a fixed lift parts two surfaces only while the depth buffer's step is finer than
+ *  it, about 450 m for the streets' 6 cm, and a town is drawn out to the far plane. So a street wins over its yard and a
+ *  yard over the carved ground under it at every range, by two steps each. */
+export const GROUND_DEPTH_STEPS = -4, YARD_DEPTH_STEPS = -2;
+/** Whether a built pixel draws its ground at full resolution at any range: a settlement's does. The far ring's
+ *  every-fourth-sample chords stand up to 3 m over its pads, whose yards and paving are drawn at their own heights.
+ *  @param {any} entry a built pixel's */
+export const fullResGround = (entry) => !!entry?.settlement;
+/** A draw made `steps` depth steps toward the eye, the state put back. @param {WebGL2RenderingContext|null|undefined} gl
+ *  @param {number} steps @param {() => any} draw */
+function toward(gl, steps, draw) {
+  if (!gl) return draw();
+  gl.enable(gl.POLYGON_OFFSET_FILL);
+  gl.polygonOffset(0, steps);
+  try { return draw(); } finally { gl.disable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(0, 0); }
+}
 
 /** The model runs a settlement takes, published or grown, from a free list oldest-let-go first: a run comes round again
  *  only after every other was let go, its meshes long settled, and never while a settlement stands on it. */
@@ -252,7 +269,7 @@ export function createSettlementHost({ renderer = null, pipeline = null, collide
       };
       for (const s of stood.values()) {
         const sc = scene(s);
-        n += one(s.meshes.get(s.groundId), sc.ground, sc.groundBox) + one(s.meshes.get(s.featuresId), sc.ground, sc.featuresBox);
+        n += toward(r.gl, GROUND_DEPTH_STEPS, () => one(s.meshes.get(s.groundId), sc.ground, sc.groundBox)) + one(s.meshes.get(s.featuresId), sc.ground, sc.featuresBox);
         for (const x of sc.pieces) n += one(s.meshes.get(x.id), x.frame, x.box) + one(s.meshes.get(x.doorId), x.doorFrame, x.box);
       }
       return n;
@@ -265,7 +282,7 @@ export function createSettlementHost({ renderer = null, pipeline = null, collide
       const town = stood.get(`${pixel.px},${pixel.py}`);
       if (!town?.yard?.indices.length) return false;
       if (!town.yardSurface) { town.yardOwner = drawer; town.yardSurface = drawer.createTerrainDecal(town.yard.positions, town.yard.normals, town.yard.indices); }
-      drawer.drawTerrain(town.yardSurface, pixel._pixelMatrix, arrayTex, pixel.tilemapTex, 6.4, false, eco, snow);
+      toward(drawer.gl, YARD_DEPTH_STEPS, () => drawer.drawTerrain(town.yardSurface, pixel._pixelMatrix, arrayTex, pixel.tilemapTex, 6.4, false, eco, snow));
       yardsDrawn++;
       return true;
     },

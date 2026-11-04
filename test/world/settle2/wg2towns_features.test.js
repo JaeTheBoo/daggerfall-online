@@ -20,7 +20,7 @@ import { isShellId, shellShapeOf } from '../../../src/world/settle2/settle2Shell
 import { featureShapeOf, featureModel, isSettle2ModelId, settle2Features, FEATURE_M, wallId, gateId, retainingId, stairsId, propId, deckId } from '../../../src/world/settle2/settle2Features.js';
 import { createSettle2Places, SETTLE2_SOURCE } from '../../../src/scenes/settle2Host.js';
 import { WALL_PIECE, YARD } from '../../../src/world/gen2/settle/settlementGen.js';
-import { PAD_MARGIN_M } from '../../../src/world/gen2/padLaw.js';
+import { PAD_MARGIN_M, groundOnPad } from '../../../src/world/gen2/padLaw.js';
 
 const bakes = ['hammerfell-test', 'blackmarsh-test'].map((id) => readBake(`${BAKE_DIR}/${id}.wg2.gz`)), fit = decodeBake(bakes[0]).header.fit;
 gen2Install(bakes, fit); W.installWorldDataReplacement(); Bk.installSettle2();
@@ -55,7 +55,7 @@ test('WG2-TOWNS FEATURES: every baked feature but a field stands as one model of
     assert.ok(got.filter((g) => g.shape.kind === 'yard').every((g) => g.shape.len <= YARD.piece + 1 && g.shape.tall < YARD.height + 3), `${at.town.id}: a yard's pieces short and low`);
     for (const g of got) {
       assert.ok(!isShellId(g.id) && g.id < 2 ** 31, 'a feature, not a shell');
-      const s = g.shape, re = { wall: () => wallId(s.len, s.tall), gate: () => gateId(s.tall, s.clear), retaining: () => retainingId(s.w, s.d, s.drop), stairs: () => stairsId(s.rise, s.treads, s.sill ? 0 : PAD_MARGIN_M, s.tread), well: () => propId(0, s.roofRec), stall: () => propId(1, s.roofRec), dock: () => deckId(0, s.len, s.wide, s.rise, s.piles), bridge: () => deckId(1, s.len, s.wide, s.rise, s.piles), platform: () => deckId(2, s.len, s.wide, s.rise, s.piles), path: () => deckId(3, s.len, s.wide, s.rise, s.piles), yard: () => wallId(s.len, s.tall, true) };
+      const s = g.shape, re = { wall: () => wallId(s.len, s.tall), gate: () => gateId(s.tall, s.clear), retaining: () => retainingId(s.w, s.d, s.drop, s.flush), stairs: () => stairsId(s.rise, s.treads, s.sill ? 0 : PAD_MARGIN_M, s.tread), well: () => propId(0, s.roofRec), stall: () => propId(1, s.roofRec), dock: () => deckId(0, s.len, s.wide, s.rise, s.piles), bridge: () => deckId(1, s.len, s.wide, s.rise, s.piles), platform: () => deckId(2, s.len, s.wide, s.rise, s.piles), path: () => deckId(3, s.len, s.wide, s.rise, s.piles), yard: () => wallId(s.len, s.tall, true) };
       assert.equal(re[s.kind](), g.id, `${s.kind} read back`);
     }
     // the single-place kinds at their feature's place, facing its way; a terrace's and a stilt house's at its building's level
@@ -221,6 +221,26 @@ test('WG2-TOWNS A STAIR AS ITS RECORD: its treads the record\'s count and run, f
   assert.deepEqual(run(stairsId(-0.5, 3, 0, 0.32)), [0, -0.96], 'the record\'s three treads, where its rise alone asks two');
   const shape = featureShapeOf(stairsId(-0.6, 3, 0, 0.22));
   assert.deepEqual([shape.rise, shape.treads, shape.sill, shape.tread], [-0.625, 3, true, 0.22]);
+});
+
+test('WG2-TOWNS A TERRACE DRAWN FLUSH: where its door\'s stair needs the margin\'s room, a terrace\'s pad and its ring end at its building\'s face in front and keep their margin behind and beside it (mutants: the pad\'s front kept, the ring\'s front kept, the flag unread, the walkers\' front band kept)', () => {
+  // a 8 x 6 m building facing north (its door's way), its pad grown by the margin all round, 5 m up on ground at 0
+  const pad = { at: [10.5, 20.5], dir: [0, 1], size: [8 + 2 * PAD_MARGIN_M, 6 + 2 * PAD_MARGIN_M], level: 5 }, flush = { ...pad, flush: true };
+  const along = (p, m) => groundOnPad(p, p.at[0], p.at[1] + m / P, 0), across = (p, m) => groundOnPad(p, p.at[0] + m / P, p.at[1], 0);
+  assert.equal(along(pad, 3.3), 5, 'a pad\'s margin before its door');
+  assert.ok(along(flush, 3.3) < 5 && along(flush, 2.9) === 5, 'a flush pad falls away from its building\'s face');
+  assert.deepEqual([along(flush, -3.3), across(flush, 4.3), across(flush, -4.3)], [5, 5, 5], 'its margin behind and beside it kept');
+  // the ring's front (its door's side, -z) drawn back by the margin; its back and sides where they were
+  const box = (id) => { const m = featureModel(id), xs = [], zs = []; for (let i = 0; i < m.positions.length; i += 3) { xs.push(m.positions[i]); zs.push(m.positions[i + 2]); } return [Math.min(...zs), Math.max(...zs), Math.min(...xs), Math.max(...xs)]; };
+  const [kept, drawn] = [box(retainingId(9, 7, 2)), box(retainingId(9, 7, 2, true))];
+  assert.ok(Math.abs(drawn[0] - kept[0] - PAD_MARGIN_M) < 1e-4 && drawn.slice(1).every((v, k) => Math.abs(v - kept[k + 1]) < 1e-4), `its front drawn back, the rest kept: ${kept} ${drawn}`);
+  assert.deepEqual([featureShapeOf(retainingId(9, 7, 2, true)).flush, featureShapeOf(retainingId(9, 7, 2)).flush], [true, false]);
+  // and the walkers' bands under it: its back where it was, its front bands drawn back, its sides ending at its front
+  const shut = (flush) => Bk.featureClosed({ kind: 'retaining', id: retainingId(9, 7, 2, flush), c: [0, 0], dir: [0, 1] }, { footprint: [8, 6] });
+  const [open, flushed] = [shut(false), shut(true)];
+  assert.deepEqual(flushed[0], open[0], 'its back band kept');
+  assert.ok([3, 4].every((k) => Math.abs(flushed[k].c[1] - open[k].c[1] - PAD_MARGIN_M) < 1e-9 && flushed[k].c[0] === open[k].c[0]), 'its front bands drawn back by the margin, its stair\'s gap between them');
+  assert.ok([1, 2].every((k) => Math.abs(flushed[k].hd - (open[k].hd - PAD_MARGIN_M / 2)) < 1e-9), 'its sides ending at its front');
 });
 
 test('WG2-TOWNS EVERY STAIR A STEP AT A TIME: every rise a stair id holds, up or down, climbs from its top to its foot by risers no taller than a body\'s step (mutant: the riser raised past the step)', () => {
