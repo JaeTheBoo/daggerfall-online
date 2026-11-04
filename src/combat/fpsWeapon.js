@@ -397,7 +397,7 @@ export async function loadFpsWeaponArt(
   weaponType,
   material = WEAPON_MATERIALS.Iron,
   item = null,
-  { customImage = customWeaponImage, plain = false, forgeImage = undefined } = {},
+  { customImage = customWeaponImage, plain = false, forgeImage = undefined, look = null } = {},
 ) {
   // WEAPON-GLOW1: `plain` - the item's element shows, and Diverse Weapons is asked its plain set too
   const fileName = WEAPON_FILE[weaponType];
@@ -424,7 +424,10 @@ export async function loadFpsWeaponArt(
   const customs = await customFrames(askName, metal, cif, customImage);
   // the forge's frames stand in for the classic file's own (forgeFrames.js): read back to palette indices, so the
   // metal dye and everything after it take them as they take the classic frame; a metal the forge shaped has its own
-  const forged = await forgeBitmaps(fileName, cif, palette, forgeImage, metal);
+  // `look(record)`: a record's own set of the forge's and the dye it takes (combat/fistArmour.js: the armour the fists
+  // wear). With a look, a record that has none is the plain frame: bare fists carry material 0, which names Iron.
+  const lookOf = (/** @type {number} */ r) => (look ? look(r) : null);
+  const forged = await forgeBitmaps(fileName, cif, palette, forgeImage, (r) => (look ? lookOf(r)?.set ?? null : metal));
   const records = [];
   for (let r = 0; r < cif.recordCount; r++) {
     const size = cif.getSize(r);
@@ -439,8 +442,9 @@ export async function loadFpsWeaponArt(
       // and that is the other lane.
       const custom = customs[r][f];
       const own = forged[r][f];
-      const c32 = custom ?? frameToColor32(own ?? cif.getDFBitmap(r, f), palette, dye);
-      const key = custom ? `fpw:${name}` : `fpw:${own ? 'forge:' : ''}${fileName}:${material}:${r}:${f}`;
+      const seen = own ? lookOf(r) : null;
+      const c32 = custom ?? frameToColor32(own ?? cif.getDFBitmap(r, f), palette, seen ? seen.dye : dye);
+      const key = custom ? `fpw:${name}` : `fpw:${own ? 'forge:' : ''}${fileName}:${material}:${seen ? `${seen.set}:` : ''}${r}:${f}`;
       frames.push(renderer.uploadTexture('img', key, c32));
     }
     records.push({ width: size.width, height: size.height, frames });

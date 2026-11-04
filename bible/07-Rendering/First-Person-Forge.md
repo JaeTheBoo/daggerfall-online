@@ -75,6 +75,14 @@ view.
 - **The metals' frames.** `tools/sprite-forge/fpmetals.py` renders WEAPON04's frames once for each other metal, at the
   same poses, lights and grade, with that metal's blade in hand. A daedric vein's glow is a material of its own, never
   grey, so it keeps its colour.
+- **The armour sets.** `tools/sprite-forge/fparmour.py` renders WEAPON10's frames once for each of the twelve armour
+  sets, at the same poses, lights and grade, in the third-person sets' hand (`armour.py` `STYLE`). A plate gauntlet is
+  a leather glove under plates: a lame over each finger's and the thumb's bones, three over the back of the hand, a
+  knuckle plate, a flared cuff and a vambrace. The plates ride the hand's own pieces, so they bend with the fist. A plate
+  kick is a greave over a poleyn, and a sabaton fitted to the boot's own foot, its toe the culture's. The culture shows
+  in rivets, flutes, teeth, spikes, claws and a daedric seam's glow. Chain is a mail sleeve and glove over the leather
+  boot and mail chausses; leather is the glove and sleeve with a laced bracer. Plate and mail are graded smooth onto
+  the metal band (`METAL_GRADE`).
 - **The arm.** Every picture with a hand in it wears one arm (`tools/sprite-forge/fparm.py`): the punches its right, the
   climbing hands its left (the right mirrored). The root is the elbow. Its look is its garments, one a layer: the arm's
   (a linen sleeve) and the hand's (a leather glove, `gauntlet`). An outfit names a garment a layer, so armour is a
@@ -159,6 +167,10 @@ view.
   spelling, with no metal for the frames every metal shares, or with one (`_Daedric`) for a metal's own. The studio
   lists them by their weapon file (`src/systems/studioArt/studioArt.js` `forgeCifFile`, `forgeWeaponPicture`). Only
   the forge's folder carries first-person frames.
+- **The armour's frames.** A set's frames are named for it (`_Daedric`, `_Chain`, `_Leather`). The fists wear the
+  sets of what is worn (`src/combat/fistArmour.js`): a punch the gauntlets', a kick the boots', each record its own.
+  Each is dyed as the paper doll dyes the piece; leather, chain and steel take no dye. With nothing worn, the frames are
+  the leather glove and boot they always were. The atlas is cached by the sets, so changing a piece changes the fists.
 - **A metal's own frame.** The first-person weapon asks for its metal's own frame, and takes the shared one where there
   is none. Either is grey and dyed alike: the frame gives a metal its shape, its dye its colour. A daedric vein's
   colour is outside the metal band, so no dye touches it.
@@ -215,6 +227,7 @@ python -I tools/sprite-forge/fpcolour.py --spec tools/sprite-forge/specs/WEAPON0
 python -I tools/sprite-forge/fpforge.py --spec tools/sprite-forge/specs/WEAPON04.json \
   --out public/art/studio/forge/WEAPON04
 python -I tools/sprite-forge/fpmetals.py --out public/art/studio/forge/WEAPON04
+python -I tools/sprite-forge/fparmour.py --out public/art/studio/forge/WEAPON10
 ```
 
 `fpfit.py --report` prints each frame's score. `--records 2` limits a run; `fpforge.py --work` writes whole screens and
@@ -249,9 +262,10 @@ DFU has no art of its own between the mods' frames and the classic ones.
 ## Code and tests
 
 - `tools/sprite-forge/` - `fpforge.py`, `fpfit.py`, `fprefine.py`, `fpcolour.py`, `fpspell.py`, `fpmodel.py`,
-  `fparm.py`, `fphand.py`, `fpstage.py`, `fpmetals.py` and `blades.py` (each metal's blade), and the tables beside
-  `specs/WEAPON04.json`, `specs/WEAPON10.json`, `specs/CLIMB.json` and `specs/CAST.json` (keys among them);
-  `reference.mjs` reads a CIF archive, a spec's pictures, and a casting spec's archives
+  `fparm.py`, `fphand.py`, `fpstage.py`, `fpmetals.py` and `blades.py` (each metal's blade), `fparmour.py` (each
+  armour set's gauntlets and boots), and the tables beside `specs/WEAPON04.json`, `specs/WEAPON10.json`,
+  `specs/CLIMB.json` and `specs/CAST.json` (keys among them); `reference.mjs` reads a CIF archive, a spec's pictures,
+  and a casting spec's archives
 - `public/art/studio/forge/WEAPON04/`, `public/art/studio/forge/WEAPON10/` - the frames; `public/art/climb/` - the
   climbing arms'
 - `src/combat/climbForge.js` - the climbing frames' catalogue, a frame by how open a hand is and its box;
@@ -266,6 +280,9 @@ DFU has no art of its own between the mods' frames and the classic ones.
   `tools/mutants/fpforge.json`
 - `test/combat/forge_metals.test.js` - each metal's own frames, the studio serving a metal its own or the shared one, and
   (ARENA2) the first-person weapon asking for its metal
+- `src/combat/fistArmour.js` - the sets the fists and kicks wear, a record's set and dye;
+  `test/combat/fist_armour.test.js` - each set's frames, the worn pieces read, a record's set and dye, the listing and
+  the ask, and (ARENA2) the fists asking and dyeing each record by its piece
 - `test/combat/climbforge.test.js` - the climbing frames against their catalogue and spec, each hand's openness through
   holds and moves, and the draw wearing them with the paintings standing in
 - `test/combat/castforge.test.js` - the casting frames against their catalogue and spec, the loader taking them all or
@@ -292,8 +309,9 @@ DFU has no art of its own between the mods' frames and the classic ones.
   Daggerfall's glove runs to the screen's foot; ours is the climbing hands' short one, so every hand wears one arm.
 - The elements' light follows Daggerfall's run by eye; only its colours are read from the archives. Armour is a garment
   more for the casting hands too (`loadCastForgeArt` takes an outfit), but nothing worn passes one yet.
-- One outfit is forged: the linen sleeve and the leather glove (`gauntlet`). Armour is a garment more (`fparm.py`
-  `GARMENTS`), and the climbing hands' `wear` takes it, but nothing worn calls it yet. The punches' frames are whole
-  pictures, so armour there is a render of its own.
+- The climbing hands wear one outfit, the linen sleeve and the leather glove. Armour is a garment more (`fparm.py`
+  `GARMENTS`), and their `wear` takes it, but nothing worn calls it yet.
+- The armour sets' frames are not fitted to a reference: Daggerfall's fists wear no armour. They take the fists' fitted
+  poses and lights as they are. A plate gauntlet's palm is leather, which shows on its open side.
 - The enchanted files (WEAPO1xx.CIF) are not forged.
 - An artist's drawn first-person frame has no studio door.

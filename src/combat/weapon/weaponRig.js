@@ -28,6 +28,7 @@ import { eotbBody } from '../../player/eyeOfTheBeholder/eotbBody.js';   // EOTB5
 import { eotbCamera } from '../../player/eyeOfTheBeholder/eotbCamera.js';
 import { racialFpsWeapon } from '../../systems/lycanthropy.js';   // V4: the transformed rig's claws
 import { EQUIP_SLOTS, equipTableOf, fillEquipTable } from '../../systems/equip.js';   // AUDIT 17e F17; MW-D32 the worn read; MW-EARLY: a save's worn set
+import { fistArmourOf, fistArmourKey, fistRecordLook } from '../fistArmour.js';   // the armour the fists and kicks wear
 import { drawnEquipTable } from '../../systems/capeShown.js';   // CAPE-TOGGLE: the worn read as the body is drawn
 import { swapPace } from './swapPace.js';   // SWAP-PACE: the swap pause's drain, halved outside the open PvP zone
 import { setItemFields } from '../../systems/item/itemTemplates.js';   // MW-EARLY: a save's items as the restore reads them
@@ -984,17 +985,19 @@ export function createWeaponRig({ renderer, canvas, fetchBytes, palette, audio, 
     // DFU's cache slot.
     const gilded = thunderlock && item?.rarity === 'gilded';   // GILDED1: the Hourlock's frames in gold leaf (thunderlockArt.js gildFrame)
     const key = `${type}:${item?.material ?? 0}:${thunderlock ? (gilded ? 'gilded' : '') : atlasFileName(item, WEAPON_FILE[type] ?? '', undefined, plain ? false : undefined)}`;
-    if (!cache.has(key)) {
-      cache.set(key, null);
+    const fist = type === WEAPON_TYPES.Melee ? fistArmourOf(entity?.equip?.slots) : null;   // the gauntlets and boots the fists and kicks show
+    const atlas = fist ? `${key}:${fistArmourKey(fist)}` : key;
+    if (!cache.has(atlas)) {
+      cache.set(atlas, null);
       (isPistoletType(type)
         ? loadPistoletArt(renderer, { magic: type === WEAPON_TYPES.Pistolet_Magic, gilded })   // PISTOLET: its own strip
         : thunderlock
         ? loadThunderlockArt(renderer, { magic: type === WEAPON_TYPES.Thunderlock_Magic, gilded })
-        : loadFpsWeaponArt(fetchBytes, palette, renderer, type, item?.material ?? 0, item, { plain }))
-        .then((art) => cache.set(key, art))
-        .catch((e) => console.warn('[weaponRig] art load failed', key, e));
+        : loadFpsWeaponArt(fetchBytes, palette, renderer, type, item?.material ?? 0, item, { plain, look: fist && ((r) => fistRecordLook(fist, r)) }))
+        .then((art) => cache.set(atlas, art))
+        .catch((e) => console.warn('[weaponRig] art load failed', atlas, e));
     }
-    return cache.get(key);
+    return cache.get(atlas);
   }
 
   /**

@@ -38,8 +38,8 @@
   {
     "name": "FPFORGE-classic-always",
     "file": "src/combat/fpsWeapon.js",
-    "old": "frameToColor32(own ?? cif.getDFBitmap(r, f), palette, dye)",
-    "new": "frameToColor32(cif.getDFBitmap(r, f), palette, dye)",
+    "old": "frameToColor32(own ?? cif.getDFBitmap(r, f), palette, seen ? seen.dye : dye)",
+    "new": "frameToColor32(cif.getDFBitmap(r, f), palette, seen ? seen.dye : dye)",
     "tests": [
       "test/combat/forge_firstperson.test.js"
     ]
@@ -47,8 +47,8 @@
   {
     "name": "FPFORGE-forge-over-the-mods",
     "file": "src/combat/fpsWeapon.js",
-    "old": "      const c32 = custom ?? frameToColor32(own ?? cif.getDFBitmap(r, f), palette, dye);",
-    "new": "      const c32 = own ? frameToColor32(own, palette, dye) : custom ?? frameToColor32(cif.getDFBitmap(r, f), palette, dye);",
+    "old": "      const c32 = custom ?? frameToColor32(own ?? cif.getDFBitmap(r, f), palette, seen ? seen.dye : dye);",
+    "new": "      const c32 = own ? frameToColor32(own, palette, seen ? seen.dye : dye) : custom ?? frameToColor32(cif.getDFBitmap(r, f), palette, dye);",
     "tests": [
       "test/combat/forge_firstperson.test.js"
     ]
@@ -105,6 +105,15 @@
     "new": "\"hold\": [\"knuckle\", \"fold\"]",
     "tests": [
       "test/combat/forge_firstperson.test.js"
+    ]
+  },
+  {
+    "name": "FISTARMOUR-kicks-wear-the-gauntlets",
+    "file": "src/combat/fistArmour.js",
+    "old": "  const kick = KICK_RECORDS.includes(record);",
+    "new": "  const kick = false;",
+    "tests": [
+      "test/combat/fist_armour.test.js"
     ]
   }
 ]

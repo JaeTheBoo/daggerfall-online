@@ -39,12 +39,12 @@ def _linear(c):
     return tuple(((v / 255) / 12.92 if v / 255 <= 0.04045 else ((v / 255 + 0.055) / 1.055) ** 2.4) for v in c)
 
 
-def palette(metal):
+def palette(metal, tone=None):
     """`metal`'s materials by role: its blade's metal, its fittings, its grip, its accent and its glow. Each is named
     for the palette's own (`steel.Iron` a steel, `blade.Iron` a blade, `haft.Iron` a haft) so the fitter reads it in
-    the class of the material it stands for."""
+    the class of the material it stands for. `tone` overrides its look's entries (armour.py's plate)."""
     import materials
-    L = LOOK[metal]
+    L = {**LOOK[metal], **(tone or {})}
     out = {'metal': materials.plain(f'steel.{metal}', _linear(L['metal']), metal=L['metallic'], rough=L['rough'],
                                     spec=0.6),
            'fit': materials.plain(f'blade.{metal}', _linear(L['fit']), metal=min(L['metallic'] + 0.2, 1.0),
