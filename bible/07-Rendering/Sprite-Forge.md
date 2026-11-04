@@ -192,6 +192,14 @@ A look's `dyes` lays a dyeable layer's grey on that dye's clothing ramp: the pal
 brightness (`forgeLayers.js` `dyeRamp`). Leather, gilt, fur and embroidery keep their colours. A helm lays the hood
 down: a look wears the cloak without its hood under one.
 
+### What is worn
+
+`src/systems/studioArt/forgeWardrobe.js` reads a character's look from what they wear (`wornLook`). Each clothing
+template and variant is the forge's garments (`GARMENTS_OF_TEMPLATE`), each taking its item's dye. Each piece of armour
+is its set's piece. A helm lays a hood down and puts the face's shadow under it. Armour on the body hangs the drapes
+over it. Armour with no clothing over the chest has its set's padding under it. Both pauldrons are one piece, worn as
+either is.
+
 ## The forge's own animations
 
 Daggerfall's class archives hold a walk, an attack, a hurt, an idle and a bow. The forge plays five more from
@@ -286,7 +294,10 @@ tables and sizes are read as they are.
   `armour.py` and `armourkit.py` (the armour sets)
 - `tools/sprite-forge/layers.py` - the bodies' and the gear's layers, and the looks; `public/art/studio/forge/layers/`
   - the strips; `src/systems/studioArt/forgeLooks.json` - the index and the looks
-- `src/systems/studioArt/forgeLayers.js` - a strip's name, a look's layers, a frame composed, the looks' entries
+- `src/systems/studioArt/forgeLayers.js` - a strip's name, a look's layers, a frame composed, the looks' entries;
+  `forgeWardrobe.js` - what is worn, as layers
+- `test/systems/studioArt/forge_wardrobe.test.js` - every clothing template's garments, the variants, the armour's
+  sets, and the worn look's rules
 - `src/systems/studioArt/studioArt.js` `FORGE_FOLDER`, `isForgeRender`; `src/systems/textureReplacement.js` (an
   entry's `look` and `scale`)
 - `src/systems/studioArt/forgeMoves.js` - the forge's own archives, their records and views; `src/scenes/corpseMarker.js`
@@ -302,8 +313,8 @@ tables and sizes are read as they are.
 
 ## Open
 
-- A player's or a peer's look by what they wear is not wired yet. The wardrobe's and the armour's layers stand ready,
-  with their order and dye.
+- A player's or a peer's look by what they wear (`wornLook`) is not drawn yet: their sprite is still their class's
+  archive. The layers, their order and dye, and the look stand ready.
 - A robe lying flat on its back shows the legs from the front; a gown's train spreads wide when its hem meets the floor.
 
 - The medium fighters (487, 488), the archers (481, 482) and the guard (399) are forged. The other class archives
