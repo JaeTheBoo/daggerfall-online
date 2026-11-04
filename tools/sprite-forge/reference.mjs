@@ -103,7 +103,8 @@ if (archive && out && /\.json$/i.test(archive)) {
     }
     const pal = new DFPalette();
     pal.load(new Uint8Array(readFileSync(join(arena2, 'ART_PAL.COL'))));
-    const pix = (v) => [pal.getRed(v), pal.getGreen(v), pal.getBlue(v)].map((c) => c.toString(16).padStart(2, '0')).join('');
+    const pix = (v) =>
+      [pal.getRed(v), pal.getGreen(v), pal.getBlue(v)].map((c) => c.toString(16).padStart(2, '0')).join('');
     const archives = new Map();
     const read = (name) => {
       if (!archives.has(name)) {
@@ -117,7 +118,25 @@ if (archive && out && /\.json$/i.test(archive)) {
       const cif = read(rec.cif);
       const bm = cif.getDFBitmap(rec.record, 0);
       const { width, height } = cif.getSize(rec.record);
-      return { canvas: [width, height], frames: [Array.from(castClasses(bm)).join('')], rgb: [Array.from(bm.data, pix).join('')] };
+      const cls = castClasses(bm);
+      const idx = Uint8Array.from(bm.data);
+      // the same hand in other archives (`union`), their light crossing it elsewhere: their glove's texels fill the
+      // gaps this one's light left, each archive's record laid on this one's foot and left edge, as the game lays them
+      for (const name of rec.union ?? []) {
+        const other = read(name);
+        const ob = other.getDFBitmap(rec.record, 0);
+        const { width: ow, height: oh } = other.getSize(rec.record);
+        const oc = castClasses(ob);
+        for (let y = 0; y < oh; y++) {
+          const ty = y + height - oh;
+          if (ty < 0 || ty >= height) continue;
+          for (let x = 0; x < Math.min(ow, width); x++) {
+            const i = ty * width + x;
+            if (!cls[i] && oc[y * ow + x]) { cls[i] = 6; idx[i] = ob.data[y * ow + x]; }
+          }
+        }
+      }
+      return { canvas: [width, height], frames: [Array.from(cls).join('')], rgb: [Array.from(idx, pix).join('')] };
     });
     // each element's light (`elements`: name -> archive): its texels, 1 where it is drawn and the hand is not
     const elements = Object.fromEntries(Object.entries(spec.elements ?? {}).map(([name, file]) => {
@@ -131,7 +150,8 @@ if (archive && out && /\.json$/i.test(archive)) {
       })];
     }));
     writeFileSync(out, JSON.stringify({ archive: spec.archive, records, elements }));
-    console.log(`${spec.archive}: ${records.length} casting records, ${Object.keys(elements).length} elements -> ${out}`);
+    const n = Object.keys(elements).length;
+    console.log(`${spec.archive}: ${records.length} casting records, ${n} elements -> ${out}`);
     process.exit(0);
   }
   const records = spec.records.map((rec) => {

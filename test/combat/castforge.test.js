@@ -44,7 +44,7 @@ test('CAST-FORGE a record wears its garments, then its element\'s light; no ligh
   assert.equal(new Set(files).size, files.length);
 });
 
-test('CAST-FORGE the frames: each its record\'s size, edges hard; the hand never grey, the light never grey; no light at rest', () => {
+test('CAST-FORGE the frames: each its record\'s size, edges hard; the glove and the light never grey; no light at rest', () => {
   for (const file of castForgeFiles()) {
     const r = Number(/cast-(\d)\.png$/.exec(file)[1]);
     const p = readPng(rd(`public/${file}`));
@@ -55,8 +55,9 @@ test('CAST-FORGE the frames: each its record\'s size, edges hard; the hand never
       assert.ok(a === 0 || a === 255, `${file}: texel ${i} half clear`);
       if (!a) continue;
       drawn++;
+      // the glove and the light are never grey, which the snap reads as metal (the sleeve is grey, as the fists' is)
       const [R, G, B] = p.data.subarray(i * 4, i * 4 + 3);
-      assert.ok(!(R === G && G === B), `${file}: texel ${i} grey, which the snap reads as metal`);
+      if (!file.includes(`/${CAST_OUTFIT.arm}/`)) assert.ok(!(R === G && G === B), `${file}: texel ${i} grey, which the snap reads as metal`);
     }
     // the glove is on every record (the sleeve under its long cuff barely shows); the light gathers from the second on
     const light = CAST_LIGHTS.some((l) => file.includes(`/${l}/`));

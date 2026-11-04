@@ -36,11 +36,15 @@ JOINTS = (
     ('knuckle', 12.0, (-20.0, 100.0), 30.0, 0.0),     # the fingers' knuckles, bent toward the palm
     ('fold', 12.0, (-10.0, 115.0), 30.0, 0.0),        # their middle joints (the last joints follow, DIP_SHARE)
     ('spread', 3.0, (-6.0, 30.0), 10.0, 0.0),         # the fingers fanned apart (a casting claw's widest)
-    ('thumb_in', 10.0, (-30.0, 95.0), 30.0, 0.0),     # the thumb turned from beside the palm to under it
+    ('thumb_in', 10.0, (-45.0, 95.0), 30.0, 0.0),     # the thumb turned from out beside the palm to under it
     ('thumb_bend', 10.0, (-15.0, 85.0), 30.0, 0.0),   # its two joints bent
     ('wrist', 8.0, (-70.0, 70.0), 25.0, 0.0),         # the wrist bent toward the palm
     ('tilt', 6.0, (-35.0, 35.0), 20.0, 0.0),          # and toward the little finger
 )
+# each finger's own curl beyond the hand's, index to little, for a hand whose fingers move apart (the casting claw):
+# most of it at the middle and last joints, a share at the knuckle
+CURLS = tuple((f'{n}_curl', 8.0, (-20.0, 90.0), 25.0, 0.0) for n in ('index', 'middle', 'ring', 'little'))
+CURL_KNUCKLE = 0.35   # the share of a finger's own curl its knuckle takes
 # a punch's: the same joints held to a fist - from a tight one to a loose one curled round a tunnel, the thumb across
 # the fingers' middle joints - the wrist free
 FIST = {'knuckle': 88.0, 'fold': 100.0, 'spread': 0.0, 'thumb_in': 55.0, 'thumb_bend': 45.0, 'wrist': 0.0, 'tilt': 0.0}
@@ -104,10 +108,11 @@ def _rounded(s, end, r):
     return np.sqrt(np.maximum(1.0 - t * t, 0.0)) * 0.97 + 0.03
 
 
-def _finger(i):
+def _finger(i, long=1.0, slim=1.0):
     """One finger straight along its fan, in a thick glove: a little flatter than round, a proud knuckle where it
-    leaves the hand, each joint a rounded bump on its back with a slight waist past it, tapering to a rounded tip."""
-    r, (L1, L2, L3) = FINGER_R[i], FINGER_LEN[i]
+    leaves the hand, each joint a rounded bump on its back with a slight waist past it, tapering to a rounded tip;
+    `long` times its length and `slim` times its girth."""
+    r, (L1, L2, L3) = FINGER_R[i] * slim, (x * long for x in FINGER_LEN[i])
     end = L1 + L2 + L3
     s = np.concatenate([np.linspace(-0.02, end - 0.9 * r, 44), end - 0.9 * r + 0.9 * r * np.sin(np.linspace(0.08, 1.0, 10) * np.pi / 2)])
     g = (np.interp(s, [-0.02, -0.008, 0.0, L1, L1 + L2, end], [0.9, 1.04, 1.04, 0.95, 0.89, 0.84])
@@ -213,17 +218,18 @@ def _thumb_girth(v, girth):
     return on + (v - on) * (1.0 + (girth - 1.0) * w)[:, None]
 
 
-def meshes(thumb=1.0):
+def meshes(thumb=1.0, fingers=1.0, slim=1.0):
     """Each piece's mesh, straight, by name: (vertices, triangles). The palm's piece holds the thumb, grown from it
-    with no seam, `thumb` times as thick; each finger is its own, so a groove stays between fingers."""
+    with no seam, `thumb` times as thick; each finger is its own, `fingers` times as long and `slim` times as thick,
+    so a groove stays between fingers."""
     v, t = _palm_thumb()
-    return {'palm': (_thumb_girth(v, thumb), t), **{f'f{i}': _finger(i) for i in range(4)}}
+    return {'palm': (_thumb_girth(v, thumb), t), **{f'f{i}': _finger(i, fingers, slim) for i in range(4)}}
 
 
-def rig(v, piece, hand_k):
+def rig(v, piece, hand_k, fingers=1.0):
     """Each vertex's place on its piece's bones, from the hand's rest mesh `v` (the arm's space, the hand grown
     `hand_k` about the wrist) and the piece each vertex is (`piece`, an index into PIECES, -1 the forearm): what `pose`
-    turns. Returns a dict of arrays."""
+    turns; its fingers `fingers` times as long. Returns a dict of arrays."""
     wrist = np.array([0.0, 0.0, WRIST])
     grow = lambda p: wrist + (np.asarray(p) - wrist) * hand_k   # noqa: E731
     out = {'piece': piece, 'k': hand_k, 'wrist': wrist,
@@ -232,7 +238,7 @@ def rig(v, piece, hand_k):
         d = _fan(FINGER_FAN[i])
         a = grow(_knuckle(i))
         s = (v - a) @ d
-        L1, L2, _ = (x * hand_k for x in FINGER_LEN[i])
+        L1, L2, _ = (x * hand_k * fingers for x in FINGER_LEN[i])
         b0, b1, b2 = (x * hand_k for x in BLEND)
         on = piece == PIECES.index(f'f{i}')
         out[f'f{i}'] = {'on': on, 'way': d, 'mcp': a, 'pip': a + d * L1, 'dip': a + d * (L1 + L2),
@@ -281,10 +287,11 @@ def pose(v, R, P):
         if not on.any():
             continue
         x = out[on]
+        own = get(CURLS[i][0])   # the finger's own curl, if the pose gives it one
         flex = np.cross([0.0, 1.0, 0.0], F['way'])   # a finger's bend takes it toward the palm (-Y)
-        x = _turn(x, F['dip'], flex, fold * DIP_SHARE, F['w'][2][on])
-        x = _turn(x, F['pip'], flex, fold, F['w'][1][on])
-        x = _turn(x, F['mcp'], flex, knuckle, F['w'][0][on])
+        x = _turn(x, F['dip'], flex, (fold + own) * DIP_SHARE, F['w'][2][on])
+        x = _turn(x, F['pip'], flex, fold + own, F['w'][1][on])
+        x = _turn(x, F['mcp'], flex, knuckle + CURL_KNUCKLE * own, F['w'][0][on])
         x = _turn(x, F['mcp'], [0.0, 1.0, 0.0], spread * SPREAD_SHARE[i], F['w'][0][on])
         out[on] = x
     T = R['thumb']

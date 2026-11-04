@@ -1,8 +1,10 @@
 {
  "focal": 300.447,
  "aspect": 1.0,
- "arm_r": 0.9923,
- "hand": 0.8548,
- "thumb": 1.0,
- "cuff": 6.0
+ "arm_r": 0.9961,
+ "hand": 0.95,
+ "thumb": 0.85,
+ "fingers": 1.3,
+ "cuff": 6.0,
+ "slim": 0.8
 }

@@ -49,6 +49,8 @@ CLIMB = {
     'arm_r': 1.0,        # the sleeve's girth
     'hand': 1.0,         # the gloved hand's size, cuff and all
     'thumb': 1.0,        # the thumb's girth against the hand's
+    'fingers': 1.0,      # the fingers' length against the hand's
+    'slim': 1.0,         # and their girth
 }
 SHAPE = {}
 ROWS = 64   # rings along the blade
@@ -298,7 +300,7 @@ WEAPONS = {
               'root_r': lambda S, part: 0.052 * S['arm_r'] if part == 'fist' else 0.075 * S['boot_r'],
               'joints': {'boot': (('bend', 8.0, (-45.0, 45.0), 25.0, 0.0),), 'fist': fphand.FIST_JOINTS}},
     'climbarm': {'parts': {'arm': lambda S: fparm.arm(S['hand'], S['arm_r'], 'L', cuff=S.get('cuff'),
-                                                      thumb=S.get('thumb'))},
+                                                      thumb=S.get('thumb'), fingers=S.get('fingers'))},
                  'mats': fparm.mats(),
                  'shape': CLIMB, 'arms': {'arm': ('L', 'hand')},
                  'length': lambda S, part: WRIST + fphand.KNUCKLES * S['hand'],
@@ -306,8 +308,12 @@ WEAPONS = {
                  'root_r': lambda S, part: 0.052 * S['arm_r'],
                  'joints': {'arm': fphand.JOINTS}},
 }
-# the casting hands' arm is the climbing arms': the same left arm, open hand and garments, in tables of its own
-WEAPONS['castarm'] = dict(WEAPONS['climbarm'])
+# the casting hands' arm is the climbing arms': the left hand, its back to the eye, in tables of its own; each finger
+# moves on its own, as Daggerfall's casting claw's do
+WEAPONS['castarm'] = dict(WEAPONS['climbarm'], joints={'arm': fphand.JOINTS + fphand.CURLS},
+                          parts={'arm': lambda S: fparm.arm(S['hand'], S['arm_r'], 'L', cuff=S.get('cuff'),
+                                                            thumb=S.get('thumb'), fingers=S.get('fingers'),
+                                                            slim=S.get('slim'))})
 
 
 def girth(weapon, S=None, part=None):

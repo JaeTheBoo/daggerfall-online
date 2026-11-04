@@ -80,7 +80,8 @@ def _gauntlet(k, r, cuff_z, c):
     # a cuff far longer than the wrist's band cannot hold its shape: it slouches in deep folds down its length, faded at
     # its rim (still tucked under) and at the wrist (still inside the hand)
     slouch = long * np.clip(gz / 0.01, 0.0, 1.0) * np.clip((top - cuff_z - gz) / 0.03, 0.0, 1.0)
-    return loft(centre, np.tile([1.0, 0.0, 0.0], (len(z), 1)), np.tile([0.0, 1.0, 0.0], (len(z), 1)), across, deep, n=40,
+    u, w = np.tile([1.0, 0.0, 0.0], (len(z), 1)), np.tile([0.0, 1.0, 0.0], (len(z), 1))
+    return loft(centre, u, w, across, deep, n=40,
                 swell=lambda i, th: 0.25 * rise[i] * _wrinkles(z[i], th) + slouch[i] * _slouch(z[i], th))
 
 
@@ -114,7 +115,7 @@ def mats(outfit=OUTFIT):
 _RIGS = {}   # (hand size, cuff, vertices) -> the arm's rig, made with its mesh
 
 
-def arm(k, r, side='L', outfit=OUTFIT, cuff=None, thumb=None):
+def arm(k, r, side='L', outfit=OUTFIT, cuff=None, thumb=None, fingers=None, slim=None):
     """The arm in `outfit`, its hand grown `k`, its sleeve `r`, its glove's cuff `cuff` long (by default as the hand):
     (vertices, triangles, material index a triangle), its fingers straight (`posed` bends them). A right arm is the
     left mirrored, its faces turned to keep facing out."""
@@ -133,12 +134,14 @@ def arm(k, r, side='L', outfit=OUTFIT, cuff=None, thumb=None):
             v, t = _gauntlet(k, r, cuff_z, c)
             out.append((v, t, m))
             piece.append(np.full(len(v), -1))
-            for i, (name, (hv, ht)) in enumerate(fphand.meshes(1.0 if thumb is None else thumb).items()):
+            long = 1.0 if fingers is None else fingers
+            hand = fphand.meshes(1.0 if thumb is None else thumb, long, 1.0 if slim is None else slim)
+            for i, (name, (hv, ht)) in enumerate(hand.items()):
                 assert fphand.PIECES[i] == name
                 out.append((wrist + (hv - wrist) * k, ht, m))
                 piece.append(np.full(len(hv), i))
     v, q, m = _join(out)
-    _RIGS[(k, c, len(v))] = fphand.rig(v, np.concatenate(piece), k)
+    _RIGS[(k, c, len(v))] = fphand.rig(v, np.concatenate(piece), k, 1.0 if fingers is None else fingers)
     if side == 'R':
         return v * np.array([-1.0, 1.0, 1.0]), q[:, ::-1].copy(), m
     return v, q, m

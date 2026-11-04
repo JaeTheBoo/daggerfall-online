@@ -48,11 +48,12 @@ SHAPE_KEYS = {'longblade': ('focal', 'blade_w', 'blade_t', 'narrow', 'tip', 'tip
 SHAPE_STEP = {'focal': 20.0, 'blade_w': 0.004, 'blade_t': 0.04, 'narrow': 0.05, 'tip': 0.04, 'tip_k': 0.2,
               'curve': 0.01, 'bevel': 0.04, 'fuller_w': 0.04, 'fuller_d': 0.1, 'fuller_len': 0.05, 'fuller_floor': 0.05,
               'arm_r': 0.05, 'fist': 0.05, 'boot_r': 0.05, 'foot': 0.05, 'ankle': 5.0, 'hand': 0.05, 'cuff': 0.06,
-              'thumb': 0.06}
+              'thumb': 0.06, 'fingers': 0.05, 'slim': 0.05}
 BOUNDS = {'focal': (120.0, 900.0), 'blade_w': (0.01, 0.2), 'blade_t': (0.05, 0.8), 'narrow': (0.3, 1.2),
           'tip': (0.05, 0.9), 'tip_k': (0.5, 4.0), 'curve': (-0.15, 0.15), 'bevel': (0.05, 0.6), 'fuller_w': (0.05, 0.7),
           'fuller_d': (0.0, 1.2), 'fuller_len': (0.1, 0.95), 'fuller_floor': (0.3, 0.98),
           'arm_r': (0.5, 1.6), 'fist': (0.6, 1.6), 'hand': (0.6, 1.8), 'cuff': (0.3, 9.0), 'thumb': (0.55, 1.3),
+          'fingers': (0.8, 1.5), 'slim': (0.6, 1.2),
           'boot_r': (0.6, 1.6), 'foot': (0.6, 1.6), 'ankle': (70.0, 150.0)}
 
 
@@ -325,11 +326,13 @@ def fit_frame(wpn, fr, iters, restarts, rng, init=None, seed_pose=None, near=(),
     import cma
     steps = steps_for(wpn, fr.part)
     n, js = len(steps), joints_of(wpn, fr.part)
-    for i, j in enumerate(js):   # a key's held joints stay where it holds them
+    for i, j in enumerate(js):   # a key's held joints stay where it holds them, and its turn if it holds that
         if j[0] in held:
             steps[6 + i] = 0.0
+    if 'roll' in held:
+        steps[5] = 0.0
     starts = [(vector_of(init, js), 0.5)] if init else []
-    if init:   # the same place turned about its axis: a fist's sides look alike in outline, not in light
+    if init and 'roll' not in held:   # the same place turned about its axis: a fist's sides look alike in outline
         starts += [(vector_of(dict(init, roll=init.get('roll', 0.0) + a), js), 0.5) for a in (90.0, 180.0, 270.0)]
     starts += [(vector_of(p, js), 0.8) for p in near]
     starts += [(vector_of(p, js), 0.8) for p in edge_seeds(fr, wpn.S, wpn.weapon)]
@@ -337,7 +340,7 @@ def fit_frame(wpn, fr, iters, restarts, rng, init=None, seed_pose=None, near=(),
         starts += [(vector_of(dict(seed_pose, roll=a), js), 1.0) for a in (0.0, 70.0, -70.0)]
     if held and init:   # every start holds them too
         fixed = vector_of(init, js)
-        dims = [6 + i for i, j in enumerate(js) if j[0] in held]
+        dims = [6 + i for i, j in enumerate(js) if j[0] in held] + ([5] if 'roll' in held else [])
         for x0, _ in starts:
             x0[dims] = fixed[dims]
     best_x = starts[0][0]
