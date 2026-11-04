@@ -130,6 +130,8 @@ test('ORGANIC a town grows along its roads: its outskirts line the road north an
   assert.ok(kept.length >= whole.plots.length - 1 && less.plots.length - kept.length <= 1, 'the rest kept, one at most laid on past them');
   for (const x of kept) assert.deepEqual(x.poly, was.get(x.id)?.poly, `${x.id} where it was`);
   for (const b of less.buildings.filter((x) => at.has(x.anchor))) assert.deepEqual([b.key, b.footprint], [at.get(b.anchor)?.key, at.get(b.anchor)?.footprint], `${b.anchor} as it was`);
+  const inner = lay((e, n) => Math.hypot(e - ve, n - vn) < 2.2);
+  assert.ok(!inner.plots.some((x) => x.pad === victim.id), 'a bar inside it alone, off its rim, drops it too (mutant: the inside unread)');
   const nick = victim.poly[2], nicked = lay((e, n) => Math.hypot(e - nick[0], n - nick[1]) < 0.6);
   assert.ok(!nicked.plots.some((x) => x.pad === victim.id), 'a bar under its rim alone drops it too (mutant: the rim unread)');
 });
@@ -365,6 +367,22 @@ test('ORGANIC a way laid on into the town is no road out: the roads read off the
   const tile = ([e, n]) => Math.floor(n / SAMPLE_M) * T + Math.floor(e / SAMPLE_M), frames = g.layout.cells.filter((c) => c.frame);
   assert.ok(frames.length >= 10 && frames.every((c) => [-1, 0, 1].some((d) => led[tile(c.frame.at) + d])), 'every house lines the road, not the way');
   for (const pad of g.layout.pads.filter((d) => !d.legacy)) assert.ok(pad.poly.every((p) => !paths[tile(p)]), `${pad.id} off the way`);
+});
+
+test('ORGANIC a town no road leaves keeps a thin belt: its sectors reach one band or two of three, never all; a road crossing the belt past the circle the roads are read on bars the plots across it (mutants: the reach unset, the plot on the road)', () => {
+  const bare = town(() => {});
+  assert.equal(bare.layout.layout, 'ring', 'no road out: the ring belt');
+  const reach = bare.layout.reachOf;
+  assert.ok(Math.max(...reach) <= 2 && reach.reduce((a, b) => a + b, 0) / reach.length < 1.6, `thin: ${reach.join(',')}`);
+  const half = 3 * 8, x = 64 + half + 4, road = (P) => { for (let y = 64 - half - 2; y <= 64 + half + 2; y++) P[y * T + x] = 1; };
+  const crossed = town(road), paths = new Uint8Array(T * T);
+  road(paths);
+  assert.equal(crossed.layout.layout, 'ring', 'a road past the circle is no road out');
+  const { plan } = dressSettlement(crossed.input, crossed.layout);
+  for (const plot of plan.plots) {
+    const [e, n] = plot.poly.reduce(([a, b], [pe, pn]) => [a + pe / plot.poly.length, b + pn / plot.poly.length], [0, 0]);
+    assert.ok(!paths[Math.floor(n / SAMPLE_M) * T + Math.floor(e / SAMPLE_M)], `${plot.id} off the road crossing the belt`);
+  }
 });
 
 test('ORGANIC the details: with no road to line, ends ragged but never bare where roads lead; a core\'s sectors at most 24, a ring\'s 16; a road\'s bearings within a turn; a ribbon a district a road, the contract kept and no street of its own (mutants: the ragged end, the cap, the wrap, the district per road)', () => {

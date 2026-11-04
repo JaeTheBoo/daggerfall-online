@@ -68,7 +68,8 @@
     "old": "  for (let e = west + 1.5; e < east; e += 3) for (let n = south + 1.5; n < north; n += 3) if (insideRing(poly, e, n) && env.blockedAt(e, n)) return true;",
     "new": "  for (let e = west + 1.5; e < east; e += 3) for (let n = south + 1.5; n < north; n += 3) if (false) return true;",
     "tests": [
-      "test/world/settlement/rmbc6_growth.test.js"
+      "test/world/settlement/rmbc6_growth.test.js",
+      "test/world/settlement/rmbc6_organic.test.js"
     ]
   },
   {
