@@ -17,10 +17,11 @@ on the travel map and in the Overworld.
   which tiles it wrote, so later readers know a road tile from a town's paving. Rivers and streams paint when their
   switch is on.
 - **A road runs on into its town** (`src/world/road/waysIn.js` `layWaysIn`). A painter stops a road at the first tile a
-  town stamped, most often a block's grass short of its streets. So each road or track that reaches a town is laid on,
-  by the cheapest way round its houses (`townWayBlocks`: a house or a wall never crossed), to the town's nearest street:
-  a road in paving two tiles wide, a track in dirt. A road through the pixel runs through the town by its streets. The
-  yards keep the paths without these ways.
+  place stamped, most often a block's grass short of its streets. So each road or track that reaches a place with
+  stamped ground (a town, and also a manor, temple or tavern) is laid on, by the cheapest way round its houses
+  (`townWayBlocks`: a house or a wall never crossed), to its nearest street or yard: a road in paving two tiles wide,
+  solid on a diagonal, a track in dirt. One search runs from all of a road's ends at once. A road through the pixel runs
+  through the town by its streets. The yards, and a grown town's roads out, read the paths without these ways.
 - **The map** draws the network as lines on the travel map.
 - **Cut into the land.** With Landforms on, roads and rivers are graded and cut in (`Landforms.md`).
 - **Clear roadsides** (`src/world/road/roadVerge.js`). Every placer of the wild's flats and trees asks whether the
@@ -73,8 +74,9 @@ on the travel map and in the Overworld.
 
 Basic Roads is a DFU mod; the painter and data are ported 1:1. Departures: clear roadsides, the network past the Bay
 (land law, curves, named roads in Cyrodiil), fords and bridges over carved rivers, the blended edge, the road drawn by
-its line in the enhanced skin, and no ring road round a town (the owner: fewer roads, one per way in). The parity test
-asks for the ring, so the mod's own painter is still checked byte for byte.
+its line in the enhanced skin, no ring road round a town (the owner: fewer roads, one per way in), and each road laid
+on into the place it reaches. The parity test asks for the ring, so the mod's own painter is still checked byte for
+byte.
 
 ## Code and tests
 

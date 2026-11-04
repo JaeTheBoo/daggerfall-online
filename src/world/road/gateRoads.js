@@ -81,22 +81,26 @@ function heap() {
   };
 }
 
-/** The cheapest way from tile `from` to any tile `goal(i)` says, through tiles `open(i)` says (a cost, or Infinity), within
- *  `reach` (GATE_ROAD.reach): its tiles, the goal's last - or null. A turn costs GATE_ROAD.turn, so a way runs straight.
- *  @param {number} from @param {(i: number) => number} open @param {(i: number) => boolean} goal @param {number} [reach] */
+/** The cheapest way from tile `from` (or the cheapest from any of several, one search) to any tile `goal(i)` says,
+ *  through tiles `open(i)` says (a cost, or Infinity), within `reach` (GATE_ROAD.reach): its tiles, its start's first and
+ *  the goal's last - or null. A turn costs GATE_ROAD.turn, so a way runs straight. A start is never its own goal.
+ *  @param {number | number[]} from @param {(i: number) => number} open @param {(i: number) => boolean} goal @param {number} [reach] */
 export function gateWay(from, open, goal, reach = GATE_ROAD.reach) {
   const best = new Float64Array(D * D * 9).fill(Infinity),
     back = new Int32Array(D * D * 9).fill(-1),
+    starts = new Uint8Array(D * D),
     q = heap();
-  const start = from * 9 + 8;
-  best[start] = 0;
-  q.push(0, start);
+  for (const one of typeof from === 'number' ? [from] : from) {
+    starts[one] = 1;
+    best[one * 9 + 8] = 0;
+    q.push(0, one * 9 + 8);
+  }
   while (q.size) {
     const [c, s] = q.pop();
     if (c > best[s]) continue;
     const i = (s / 9) | 0,
       dir = s % 9;
-    if (i !== from && goal(i)) {
+    if (!starts[i] && goal(i)) {
       const out = [];
       for (let k = s; k >= 0; k = back[k]) out.push((k / 9) | 0);
       return out.reverse();
@@ -229,8 +233,8 @@ const ARM_RECORDS = new Set([
  * FB1028 ROADS (the owner's staff, after #1184: "roads lead to nowhere"): A BAY WALL'S GROUND TAKES UP THE PAINTER'S ARMS.
  * GATE-ROADS slid each gate along the wall onto a street, and the arm it left ran on into blank wall. On the town's ground
  * (`ground`) every painter's tile outside the wall's inner face (`inside` 0) is taken up, and every one inside it joined
- * to those by painter's tiles (the arm's stub, between the wall and the town's blocks). The ring round the ground is off
- * it and stays. Answers the tiles taken up.
+ * to those by painter's tiles (the arm's stub, between the wall and the town's blocks). A ring round the ground (the
+ * yards' copies paint one) is off it and stays. Answers the tiles taken up.
  * @param {Uint8Array} tilemap @param {Uint8Array} paths @param {Uint8Array} inside @param {Uint8Array} ground
  */
 export function takeUpArms(tilemap, paths, inside, ground) {
@@ -276,7 +280,7 @@ export function takeUpArms(tilemap, paths, inside, ground) {
 /**
  * FB1028 ROADS: EACH ARM CUT JOINED TO A GATE - an arm's end (a painter's tile beside one taken up) that no run of road
  * tiles joins to a gate's road has its way laid to the nearest gate's (gateWay, GATE_ROAD.reach), round houses and the
- * wall, never over water: the ring round the town does it where the pixel has roads, this where it has only tracks.
+ * wall, never over water: a road's arm or a track's, as no ring round the town joins them (the yards' copies aside).
  * @param {Uint8Array} tilemap @param {Uint8Array} paths @param {Uint8Array} tileData @param {{ blocked: Uint8Array }} town
  * @param {Uint8Array} cut takeUpArms' @param {number[]} ways every gate's road's tiles
  */

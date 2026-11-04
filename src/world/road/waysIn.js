@@ -1,9 +1,9 @@
 // @ts-check
-// A ROAD RUNS ON INTO ITS TOWN. The painters stop a road at the first tile a town stamped, which is most often a block's
-// grass a few tiles short of its streets, so a road ended in a field at the town's edge. Here each road or track that
-// reaches a town is laid on, by the cheapest way round its houses, to the town's own nearest street, so every road in
-// meets the town's streets and a road through the pixel runs through the town by them. Run on the raw tilemap (x + y *
-// 128, before the squares run), after the painters and the gates' roads. Pure and worker-safe.
+// A ROAD RUNS ON INTO ITS TOWN. The painters stop a road at the first tile a place stamped, most often a block's grass a
+// few tiles short of its streets, so a road ended in a field at its edge. Here each road or track that reaches a place
+// with stamped ground (a town, a manor, a temple, a tavern) is laid on, by the cheapest way round its houses, to its own
+// nearest street or yard, so every road in meets them and a road through the pixel runs through the town by them. Run on
+// the raw tilemap (x + y * 128, before the squares run), after the painters and the gates' roads. Pure and worker-safe.
 import { gateWay, GATE_BLOCK, GATE_ROAD } from './gateRoads.js';
 import { ROAD_RECORDS } from './roadEdge.js';
 import { TILE } from './roadPainter.js';
@@ -61,22 +61,18 @@ export function layWaysIn(tilemap, paths, blocked, rect, tileData) {
       }
     }
     if (joined || !ends.length) continue;
-    let best = null, cost = Infinity;
-    for (const from of ends) {
-      const way = gateWay(from, open, street, WAY_IN.reach);
-      if (!way) continue;
-      const price = way.slice(1, -1).reduce((sum, i) => sum + open(i), 0);
-      if (price < cost) { cost = price; best = way; }
-    }
+    const best = gateWay(ends, open, street, WAY_IN.reach);   // the cheapest from any end: one search, not one an end
     if (!best) continue;
     const road = roads * 2 >= run.length, lay = (/** @type {number} */ i) => { tilemap[i] = road ? TILE.road : TILE.dirt; paths[i] = 1; };
     const steps = best.slice(1, -1);
     for (const i of steps) lay(i);
-    // a road two tiles wide, as the painter lays its arms: each step's right-hand neighbour where it is the town's to give
+    // a road two tiles wide, as the painter lays its arms: each step's right-hand neighbour, and on a diagonal step the
+    // corner it cuts on that side, so the band is whole and not two chains touching at corners; never under a flat or model
+    const widen = (/** @type {number} */ x, /** @type {number} */ y) => { const j = x + y * SIDE; if (x >= 0 && y >= 0 && x < SIDE && y < SIDE && open(j) < Infinity && blocked[j] !== GATE_BLOCK.soft && !paving(j) && !street(j)) lay(j); };
     if (road) for (let k = 0; k + 1 < best.length - 1; k++) {
-      const fromX = best[k] % SIDE, fromY = (best[k] - fromX) / SIDE, toX = best[k + 1] % SIDE, toY = (best[k + 1] - toX) / SIDE;
-      const rightX = toX + (toY - fromY), rightY = toY - (toX - fromX), j = rightX + rightY * SIDE;
-      if (rightX >= 0 && rightY >= 0 && rightX < SIDE && rightY < SIDE && open(j) < Infinity && !paving(j) && !street(j)) lay(j);
+      const fromX = best[k] % SIDE, fromY = (best[k] - fromX) / SIDE, toX = best[k + 1] % SIDE, toY = (best[k + 1] - toX) / SIDE, dx = toX - fromX, dy = toY - fromY;
+      if (dx && dy) widen(dx * dy > 0 ? fromX + dx : fromX, dx * dy > 0 ? fromY : fromY + dy);
+      widen(toX + dy, toY - dx);
     }
     laid++;
   }

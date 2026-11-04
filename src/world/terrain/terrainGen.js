@@ -189,6 +189,7 @@ export function generatePixelTerrain({ woods, px, py, stride = 1, tilemap, locat
   // the grass placer can keep off a path it cannot name by record.
   let paths = null;
   let yardPaths = null;   // FB1028 YARDS: #1184's paths, the yards' alone
+  let led = null;   // the roads as painted, before their ways in: a grown town reads its roads out off these
   let was = null;   // the yards' copies of the corners, the tiles and the paths, painted with the town's ring
   let arenaPainted = false;   // TESA4: whether Arena's roads reached this pixel's paint - the host's sweep asks
   let bridges = null;   // ROAD-LOOK: the bridges this pixel owns (world/road/roadBridges.js), past the Bay with the rivers carved
@@ -243,8 +244,10 @@ export function generatePixelTerrain({ woods, px, py, stride = 1, tilemap, locat
     if (was && locationRect?.gateRoads) layGateRoads(was.tilemap, was.paths, was.tileData, locationRect.gateRoads, locationRect.mask);
     if (yardGround && locationRect?.ring) yardPaths = ringAsWas(yardPaths ?? yard.paths, locationRect.ring, yardGround);   // FB1028 YARDS Y2
     // each road runs on into its town, round its houses, to the town's nearest street (road/waysIn.js); the yards keep the paths without them
-    const unled = hasLocation && locationRect?.wayBlocks && !yardPaths ? Uint8Array.from(paths) : null;
-    if (hasLocation && locationRect?.wayBlocks && layWaysIn(tilemap, paths, locationRect.wayBlocks, locationRect, tileData) && unled) yardPaths = unled;
+    if (hasLocation && locationRect?.wayBlocks) {
+      led = Uint8Array.from(paths);
+      if (layWaysIn(tilemap, paths, locationRect.wayBlocks, locationRect, tileData)) yardPaths ??= led;
+    }
   }
   // CYRODIIL-WATERS: past the Bay the rivers' channels and the lakes the landforms carved are water to the squares (never
   // a location's own rect) - their shore laid by assignTiles, their sheet on the level ground (world/tamriel/tamrielWaters.js)
@@ -275,7 +278,7 @@ export function generatePixelTerrain({ woods, px, py, stride = 1, tilemap, locat
   const camps = (wod?.picks ?? []).map(({ rect }) => ({ xMin: rect.x, xMax: rect.x + rect.width, yMin: rect.y, yMax: rect.y + rect.height }));
   const bare = () => generateSamples(woods, px, py, HEIGHTMAP_DIMENSION, landform ? createLandforms({ woods, roads: null, sites, beyond, climates }) : null);   // the land with no road
   const wet = inBay(px, py) ? tileWaters(tilemap) : landforms ? pixelWaters(px, py) : null;   // the Bay's water its tiles' (its rivers the painter's); past it the rivers and lakes the landforms carved and a region's
-  const settlement = hasLocation ? (growth && locationRect && roads ? standTownGrowth(px, py, samples, growth, locationRect, { paths, tilemap, camps, wet }) : null) : standSettlementGround(px, py, samples, bare, wet);
+  const settlement = hasLocation ? (growth && locationRect && roads ? standTownGrowth(px, py, samples, growth, locationRect, { paths, led, tilemap, camps, wet }) : null) : standSettlementGround(px, py, samples, bare, wet);
   const tilemapBytes = convertTilemap(tilemap);
   const roadLine = roadLineBytes({ tiles: tilemapBytes, paths, natural, corners: tileData, ways: wayCells ? flattenAt.ways : null, wayCells }) ?? (settlement ? emptyRoadLine() : null);   // (world/road/roadLine.js) a settlement's streets stamped in on the host
   // PERF-EXT26: the one grid law, the restride's too; AUDIT WATER-NEXT P1: and the bed under its water, carved here

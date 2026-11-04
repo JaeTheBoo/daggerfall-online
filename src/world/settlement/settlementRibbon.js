@@ -15,8 +15,9 @@ import { hull } from './settlementTree.js';
 /** The ribbon's measures, metres: the trace's step and its reach across a road, a yard's verge between the road's edge
  *  and its plot, the gap between two plots' pads, a house's set back from its plot's front, how far past the core's edge
  *  a road is first looked for, how far along it a side looks for open ground, how many slots a side may miss after its
- *  first plot before it ends, its plots a side for each band, and how far out it is traced. */
-export const RIBBON = Object.freeze({ step: 3, scan: 16, verge: 1.5, padGap: 0.8, set: Object.freeze([1.6, 3.4]), look: 30, clear: 120, misses: 2, perBand: 2, length: 300 });
+ *  first plot before it ends, its plots a side for each band, how far out it is traced, and the front yard its own
+ *  road's tile steps reach into (2.4 m at most on the Bay's towns), past which a road under a plot bars it. */
+export const RIBBON = Object.freeze({ step: 3, scan: 16, verge: 1.5, padGap: 0.8, set: Object.freeze([1.6, 3.4]), look: 30, clear: 120, misses: 2, perBand: 2, length: 300, frontYard: 3 });
 
 /** The pixel's ground, metres a side: no plot within a step of its edge. */
 const PIXEL_M = 819.2;
@@ -28,12 +29,13 @@ const inPixel = (/** @type {number[]} */ point) => point[0] > RIBBON.step && poi
 /**
  * A road's middle line out of a town, from its core's edge along a bearing: each step the middle of the run of the road's
  * tiles across it nearest the line so far, and that run's half width; it ends where the road does or leaves the pixel.
- * @param {{ roadAt?: (e: number, n: number) => boolean }} env @param {number[]} centre @param {number[]} half
- * @param {number} bearing radians @returns {{ points: number[][], halves: number[] }}
+ * The road as painted (`roadOutAt`) where the env has it, so a way laid on into the town pulls no line off its road.
+ * @param {{ roadAt?: (e: number, n: number) => boolean, roadOutAt?: (e: number, n: number) => boolean }} env
+ * @param {number[]} centre @param {number[]} half @param {number} bearing radians @returns {{ points: number[][], halves: number[] }}
  */
 export function traceRoad(env, centre, half, bearing) {
-  const points = [], halves = [];
-  if (!env.roadAt) return { points, halves };
+  const points = [], halves = [], roadAt = env.roadOutAt ?? env.roadAt;
+  if (!roadAt) return { points, halves };
   let dir = [dsin(bearing), dcos(bearing)], at = [centre[0] + dir[0] * rectEdge(half, bearing), centre[1] + dir[1] * rectEdge(half, bearing)];
   let missed = 0;
   for (let walked = 0; walked <= RIBBON.length; walked += RIBBON.step) {
@@ -41,7 +43,7 @@ export function traceRoad(env, centre, half, bearing) {
     /** @type {number[][]} */ const runs = [];
     let from = null;
     for (let offset = -RIBBON.scan; offset <= RIBBON.scan + 1e-9; offset += 0.8) {
-      const point = [at[0] + across[0] * offset, at[1] + across[1] * offset], on = inPixel(point) && env.roadAt(point[0], point[1]);
+      const point = [at[0] + across[0] * offset, at[1] + across[1] * offset], on = inPixel(point) && roadAt(point[0], point[1]);
       if (on && from === null) from = offset;
       if (!on && from !== null) { runs.push([from, offset - 0.8]); from = null; }
     }
@@ -105,10 +107,19 @@ export function layoutRibbon(input, env, { core, A: archetype, st: style, pick, 
     for (let k = 0; k <= steps; k++) if (env.blockedAt(from[0] + ((to[0] - from[0]) * k) / steps, from[1] + ((to[1] - from[1]) * k) / steps)) return true;
     return false;
   });
+  // a road under a plot's corners or middle, or anywhere on its face past its front yard, a step and a half apart: the
+  // corners and middle alone miss a second road crossing between them
   const roadIn = (/** @type {Pt[]} */ poly) => {
     if (!env.roadAt) return false;
-    const middle = ringCentroid(poly);
-    return [...poly, middle].some((point) => env.roadAt(point[0], point[1]));
+    if ([...poly, ringCentroid(poly)].some((point) => env.roadAt?.(point[0], point[1]))) return true;
+    const [front, frontEnd, backEnd, back] = poly, deep = dhypot(back[0] - front[0], back[1] - front[1]), along = Math.max(1, Math.ceil(dhypot(frontEnd[0] - front[0], frontEnd[1] - front[1]) / 1.5)), across = Math.max(1, Math.ceil(deep / 1.5));
+    for (let step = 0; step <= along; step++) for (let row = 0; row <= across; row++) {
+      if ((row / across) * deep < RIBBON.frontYard) continue;
+      const lengthwise = step / along, outward = row / across, nearE = front[0] + (frontEnd[0] - front[0]) * lengthwise, nearN = front[1] + (frontEnd[1] - front[1]) * lengthwise;
+      const farE = back[0] + (backEnd[0] - back[0]) * lengthwise, farN = back[1] + (backEnd[1] - back[1]) * lengthwise;
+      if (env.roadAt(nearE + (farE - nearE) * outward, nearN + (farN - nearN) * outward)) return true;
+    }
+    return false;
   };
   let made = 0;
   roads.forEach((bearing, j) => {

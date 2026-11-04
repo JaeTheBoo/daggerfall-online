@@ -305,8 +305,8 @@ export function locBorderCornerRects(locationRect, locationBorderRect) {
 
 /** OW-TOWN-RING (2026-09-29, Mac: "Pathing doesnt follow the road around cities"): A ROUTE THROUGH A TOWN'S PIXEL WALKS
  *  ITS BORDER RING. Basic Roads' bytes meet at the hub of a location's pixel - a road "through" a town is two edge bits
- *  joined at the pixel middle, inside the walls - while the painter stops those arms at the town and paves the ring
- *  round it (world/road/roadPainter.js, "paint roads around locations"). The mod never walks a road into a town either: a
+ *  joined at the pixel middle, inside the walls - while the mod's painter stops those arms at the town and paves a ring
+ *  round it (world/road/roadPainter.js, `ring`, which the world leaves off). The mod never walks a road into a town: a
  *  followed leg into a location pixel is aimed at its BORDER rect (BeginPathTravel :700) and the follow key then walks
  *  the ring corner to corner (CircumnavigateLocation :753-797). This is that walk for a planned route, which knows both
  *  roads: in on the side the route arrives from, round the ring the shorter way (a corner at a time, the mod's own

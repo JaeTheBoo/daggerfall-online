@@ -105,14 +105,15 @@ export const isGrownBuilding = (record) => !!record?.settlement && !isSettlement
  * Lay a town's outskirts out on its pixel's ground and carve them in place; null where none stands (no room, no fit).
  * The town's rect and its ground mask are never carved.
  * @param {number} px @param {number} py @param {Float32Array} samples normalized, `x * 129 + y` @param {GrowthJob} job
- * @param {TileRect} rect @param {Parameters<typeof growthBlocked>[0] & { wet?: ((e: number, n: number) => boolean)|null }} bars - `wet` its rivers and lakes
+ * @param {TileRect} rect @param {Parameters<typeof growthBlocked>[0] & { wet?: ((e: number, n: number) => boolean)|null, led?: Uint8Array|null }} bars - `wet` its rivers and lakes, `led` the roads as painted
  */
 export function standTownGrowth(px, py, samples, job, rect, bars) {
-  // a road bars a building, never a cell - the town's ground, a camp and water bar the cell
-  const roads = bars.paths ?? null;
-  const env = { ...sampleEnv(samples, bars.wet ?? null), blockedAt: growthBlocked({ ...bars, paths: null, mask: bars.mask ?? rect.mask ?? null }), roadAt: roads ? growthBlocked({ paths: roads }) : undefined };
+  // a road bars a building, never a cell - the town's ground, a camp and water bar the cell; the roads out, and the lines
+  // the houses follow, are the roads as painted (`led`), so a way laid on into the town is never read as one more road
+  const roads = bars.paths ?? null, led = bars.led ?? roads;
+  const env = { ...sampleEnv(samples, bars.wet ?? null), blockedAt: growthBlocked({ ...bars, paths: null, mask: bars.mask ?? rect.mask ?? null }), roadAt: roads ? growthBlocked({ paths: roads }) : undefined, roadOutAt: led ? growthBlocked({ paths: led }) : undefined };
   const centre = coreCentre(rect), half = coreHalf(rect);
-  const input = growthInput(job, px, py, rect, Math.round(env.heightAt(centre[0], centre[1]) * 100) / 100, roadsOut(bars.paths ?? null, centre, half));
+  const input = growthInput(job, px, py, rect, Math.round(env.heightAt(centre[0], centre[1]) * 100) / 100, roadsOut(led, centre, half));
   const layout = layoutSettlement(input, env);
   const built = layout.pads.filter((pad) => !pad.legacy);
   if (built.length < 2) return null;

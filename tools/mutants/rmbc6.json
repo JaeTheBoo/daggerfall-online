@@ -164,7 +164,7 @@
   {
     "name": "RMBC6-kernel-ungrown",
     "file": "src/world/terrain/terrainGen.js",
-    "old": "const settlement = hasLocation ? (growth && locationRect && roads ? standTownGrowth(px, py, samples, growth, locationRect, { paths, tilemap, camps, wet }) : null)",
+    "old": "const settlement = hasLocation ? (growth && locationRect && roads ? standTownGrowth(px, py, samples, growth, locationRect, { paths, led, tilemap, camps, wet }) : null)",
     "new": "const settlement = hasLocation ? null",
     "tests": [
       "test/world/settlement/rmbc6_growth.test.js",
@@ -282,10 +282,11 @@
   {
     "name": "ORGANIC-road-hard",
     "file": "src/world/settlement/townGrowth.js",
-    "old": "  const env = { ...sampleEnv(samples, bars.wet ?? null), blockedAt: growthBlocked({ ...bars, paths: null, mask: bars.mask ?? rect.mask ?? null }), roadAt: roads ? growthBlocked({ paths: roads }) : undefined };",
-    "new": "  const env = { ...sampleEnv(samples, bars.wet ?? null), blockedAt: growthBlocked({ ...bars, mask: bars.mask ?? rect.mask ?? null }), roadAt: roads ? growthBlocked({ paths: roads }) : undefined };",
+    "old": "blockedAt: growthBlocked({ ...bars, paths: null, mask: bars.mask ?? rect.mask ?? null })",
+    "new": "blockedAt: growthBlocked({ ...bars, mask: bars.mask ?? rect.mask ?? null })",
     "tests": [
-      "test/world/settlement/rmbc6_growth.test.js"
+      "test/world/settlement/rmbc6_growth.test.js",
+      "test/world/settlement/rmbc6_organic.test.js"
     ]
   },
   {
@@ -301,8 +302,8 @@
   {
     "name": "ORGANIC-roads-unread",
     "file": "src/world/settlement/townGrowth.js",
-    "old": "  const input = growthInput(job, px, py, rect, Math.round(env.heightAt(centre[0], centre[1]) * 100) / 100, roadsOut(bars.paths ?? null, centre, half));",
-    "new": "  const input = growthInput(job, px, py, rect, Math.round(env.heightAt(centre[0], centre[1]) * 100) / 100, []);",
+    "old": "Math.round(env.heightAt(centre[0], centre[1]) * 100) / 100, roadsOut(led, centre, half));",
+    "new": "Math.round(env.heightAt(centre[0], centre[1]) * 100) / 100, []);",
     "tests": [
       "test/world/settlement/rmbc6_organic.test.js"
     ]
@@ -802,6 +803,42 @@
     "file": "src/world/settlement/settlementRibbon.js",
     "old": "!cellBarred(poly, env, input.bounds) && !rimBarred(poly) && !roadIn(poly)",
     "new": "!cellBarred(poly, env, input.bounds) && !roadIn(poly)",
+    "tests": [
+      "test/world/settlement/rmbc6_organic.test.js"
+    ]
+  },
+  {
+    "name": "RIBBON-face-unread",
+    "file": "src/world/settlement/settlementRibbon.js",
+    "old": "along = Math.max(1, Math.ceil(dhypot(frontEnd[0] - front[0], frontEnd[1] - front[1]) / 1.5)), across = Math.max(1, Math.ceil(deep / 1.5));",
+    "new": "along = 1, across = 1;",
+    "tests": [
+      "test/world/settlement/rmbc6_organic.test.js"
+    ]
+  },
+  {
+    "name": "RIBBON-roads-out-off-the-ways",
+    "file": "src/world/settlement/townGrowth.js",
+    "old": "const roads = bars.paths ?? null, led = bars.led ?? roads;",
+    "new": "const roads = bars.paths ?? null, led = roads;",
+    "tests": [
+      "test/world/settlement/rmbc6_organic.test.js"
+    ]
+  },
+  {
+    "name": "RIBBON-line-off-the-ways",
+    "file": "src/world/settlement/settlementRibbon.js",
+    "old": "roadAt = env.roadOutAt ?? env.roadAt;",
+    "new": "roadAt = env.roadAt;",
+    "tests": [
+      "test/world/settlement/rmbc6_organic.test.js"
+    ]
+  },
+  {
+    "name": "RIBBON-front-yard-unspared",
+    "file": "src/world/settlement/settlementRibbon.js",
+    "old": "      if ((row / across) * deep < RIBBON.frontYard) continue;\n",
+    "new": "",
     "tests": [
       "test/world/settlement/rmbc6_organic.test.js"
     ]

@@ -202,14 +202,15 @@ street moves.
 ### Along its roads
 
 A town grows along its roads, never round itself (`settlementRibbon.js` `layoutRibbon`). `roadsOut` reads the bearings
-the town's roads leave by: each run of path tiles met past the core's edge all round is one road, at its middle.
+the town's roads leave by: each run of path tiles met past the core's edge all round is one road, at its middle. It
+reads the roads as painted (`led`), so a way laid on into the town is never one more road.
 `traceRoad` follows each road's own tiles out from the core's edge, a step at a time, to where it ends or leaves the
 pixel. Houses then stand along both its sides in slots, each slot's frontage its own draw, so a slot a barrier drops
 renames none after it.
 
 Each plot fronts its road across a 1.5 m verge, its pad at its own ground's height with its own gate on the road, and
 the road is its street: a grown town lays no street of its own to end in a field. A plot is kept where its ground is
-open (no town ground, water, camp or road under it, within the pixel), it overlaps no pad and its ground falls no
+open (no town ground, water, camp or road under any point of it, read every 1.5 m, within the pixel), it overlaps no pad and its ground falls no
 further than the cut allows.
 
 A side looks up to 120 m along its road for its first open ground, takes about two plots a band (fewer by its draw),

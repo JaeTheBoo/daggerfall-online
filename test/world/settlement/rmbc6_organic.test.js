@@ -129,6 +129,40 @@ test('ORGANIC a town grows along its roads: its outskirts line the road north an
   assert.ok(!nicked.plots.some((x) => x.pad === victim.id), 'a bar under its rim alone drops it too (mutant: the rim unread)');
 });
 
+test('ORGANIC a house never stands across a second road: a track leaving the town by its road, at a bearing merged with the road\'s, crosses no house, while its own road\'s tile steps in a front yard bar none (mutants: the pad\'s face unread, the front yard unspared)', () => {
+  const s = new Float32Array(D * D).fill(60 / M), rect = { xMin: 48, xMax: 80, yMin: 48, yMax: 80 }, paths = new Uint8Array(T * T);
+  for (let y = 0; y < T; y++) paths[y * T + 56] = 1;
+  for (let t = 0; t < 200; t += 0.25) { const x = Math.floor(56 + Math.sin(0.61) * t), y = Math.floor(81 + Math.cos(0.61) * t); if (x < T && y < T) paths[y * T + x] = 1; }
+  const g = standTownGrowth(200, 200, s, townGrowthJob({ mapTableData: { mapId: 7351, locationType: 2 }, name: 'Oakmere' }, 'IliacBay', 17), rect, { paths });
+  const { plan } = dressSettlement(g.input, g.layout);
+  assert.ok(plan.buildings.length >= 15, `${plan.buildings.length} houses`);
+  for (const b of plan.buildings) {   // its area over a road's tiles: a corner on its own road's tile step at most
+    const [p0, p1, p2, p3] = b.footprint, n = 40, area = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]) * Math.hypot(p3[0] - p0[0], p3[1] - p0[1]);
+    let over = 0;
+    for (let u = 0; u < n; u++) for (let v = 0; v < n; v++) {
+      const a = (u + 0.5) / n, w = (v + 0.5) / n, e = p0[0] + (p1[0] - p0[0]) * a + (p3[0] + (p2[0] - p3[0]) * a - p0[0] - (p1[0] - p0[0]) * a) * w;
+      const north = p0[1] + (p1[1] - p0[1]) * a + (p3[1] + (p2[1] - p3[1]) * a - p0[1] - (p1[1] - p0[1]) * a) * w;
+      if (paths[Math.floor(north / SAMPLE_M) * T + Math.floor(e / SAMPLE_M)]) over += area / n / n;
+    }
+    assert.ok(over < 1, `${b.anchor}: ${over.toFixed(2)} m2 over a road`);
+  }
+  assert.ok(g.layout.cells.some((c) => c.id === 'r1e8'), 'a plot its own road\'s tile step reaches into the front yard of stands');
+});
+
+test('ORGANIC a way laid on into the town is no road out: the roads read off the roads as painted, the houses lining them and keeping off the way (mutants: the roads out off the ways, the line off the ways)', () => {
+  const s = new Float32Array(D * D).fill(60 / M), rect = { xMin: 48, xMax: 80, yMin: 48, yMax: 80 }, led = new Uint8Array(T * T);
+  for (let y = 0; y < T; y++) led[y * T + 56] = led[y * T + 57] = 1;
+  const paths = Uint8Array.from(led);   // and a way from the north arm round the town's corner, over the circle the roads are read on
+  for (let x = 58; x <= 82; x++) paths[81 * T + x] = paths[82 * T + x] = 1;
+  for (let y = 64; y <= 82; y++) paths[y * T + 81] = paths[y * T + 82] = 1;
+  const job = townGrowthJob({ mapTableData: { mapId: 7400, locationType: 2 }, name: 'Oakmere' }, 'IliacBay', 17);
+  const g = standTownGrowth(200, 200, s, job, rect, { paths, led }), painted = standTownGrowth(200, 200, new Float32Array(D * D).fill(60 / M), job, rect, { paths: led });
+  assert.deepEqual(g.input.roads, painted.input.roads, 'the roads out as painted');
+  const tile = ([e, n]) => Math.floor(n / SAMPLE_M) * T + Math.floor(e / SAMPLE_M), frames = g.layout.cells.filter((c) => c.frame);
+  assert.ok(frames.length >= 10 && frames.every((c) => [-1, 0, 1].some((d) => led[tile(c.frame.at) + d])), 'every house lines the road, not the way');
+  for (const pad of g.layout.pads.filter((d) => !d.legacy)) assert.ok(pad.poly.every((p) => !paths[tile(p)]), `${pad.id} off the way`);
+});
+
 test('ORGANIC the details: with no road to line, ends ragged but never bare where roads lead; a core\'s sectors at most 24, a ring\'s 16; a road\'s bearings within a turn; a ribbon a district a road, the contract kept and no street of its own (mutants: the ragged end, the cap, the wrap, the district per road)', () => {
   const flat = new Float32Array(D * D).fill(60 / M), rect = { xMin: 48, xMax: 80, yMin: 48, yMax: 80 };
   let full = 0, all = 0;

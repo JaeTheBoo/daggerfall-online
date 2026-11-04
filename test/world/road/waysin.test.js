@@ -34,7 +34,7 @@ function joins(t, from, streetX) {
   return false;
 }
 
-test('WAYS-IN a road that stops at its town\'s edge runs on to the town\'s street, round a house, in paving two tiles wide; a track in dirt; a run already on a street, nothing (mutants: the way unlaid, the house crossed, the width, the kind, the joined run)', () => {
+test('WAYS-IN a road that stops at its town\'s edge runs on to the town\'s street, round a house, in paving two tiles wide; a track in dirt; a run already on a street, nothing (mutants: the way unlaid, the house crossed, the width, the diagonal, the flat, the kind, the joined run)', () => {
   const t = town();
   assert.equal(layWaysIn(t.tilemap, t.paths, t.blocked, t.rect, t.corners), 1, 'one way in');
   assert.ok(joins(t, 60 * D + 70, 52), 'the road reaches the street');
@@ -44,6 +44,12 @@ test('WAYS-IN a road that stops at its town\'s edge runs on to the town\'s stree
   assert.ok(laid.every((i) => t.tilemap[i] === TILE.road), 'in paving');
   const wide = laid.filter((i) => laid.includes(i + 1) || laid.includes(i - 1) ? laid.includes(i + D) || laid.includes(i - D) : true).length;
   assert.ok(laid.length >= 2 * 14 && wide > laid.length / 2, `two tiles wide (${laid.length} laid)`);
+  const beside = (i) => [1, -1, D, -D].some((d) => t.paths[i + d] || (i + d) % D === 52);
+  assert.ok(laid.every(beside), 'one band: no tile laid beside the way at its corner alone (mutant: the diagonal\'s corner unfilled)');
+  const flat = town();
+  flat.blocked[65 * D + 60] = GATE_BLOCK.soft;   // a flat beside the way's right-hand lane
+  layWaysIn(flat.tilemap, flat.paths, flat.blocked, flat.rect, flat.corners);
+  assert.ok(flat.paths[64 * D + 60] && !flat.paths[65 * D + 60] && flat.tilemap[65 * D + 60] === TILE.grass, 'no lane over a flat (mutant: the flat paved)');
   const track = town({ kind: 'track' });
   assert.equal(layWaysIn(track.tilemap, track.paths, track.blocked, track.rect, track.corners), 1);
   assert.ok(joins(track, 60 * D + 70, 52), 'the track reaches the street');
@@ -74,12 +80,13 @@ test('WAYS-IN a road that stops at its town\'s edge runs on to the town\'s stree
   assert.equal(layWaysIn(shaped.tilemap, shaped.paths, shaped.blocked, { xMin: 50, xMax: 60, yMin: 50, yMax: 69, mask }, shaped.corners), 1, 'on the outline past the rect (mutant: the rect alone)');
 });
 
-test('WAYS-IN the wiring (by source): the build hands the kernel each town\'s houses, and the kernel lays the ways after the gates\' roads, the yards keeping the paths without them (mutants: the houses unhanded; the ways unlaid; the yards on the new paths)', () => {
+test('WAYS-IN the wiring (by source): the build hands the kernel each town\'s houses, and the kernel lays the ways after the gates\' roads, the yards and a grown town\'s roads out keeping the paths without them (mutants: the houses unhanded; the ways unlaid; the yards on the new paths; the roads out off the ways)', () => {
   assert.match(read('src/scenes/pixelBuild.js'), /if \(locationRect && !locationRect\.own\) locationRect\.wayBlocks = townWayBlocks\(groundLocation, maps, blocks\);/);
   assert.match(read('tools/lib/onlineGround.mjs'), /if \(rect && !rect\.own\) rect\.wayBlocks = townWayBlocks\(loc, maps, blocks\);/);
   const gen = read('src/world/terrain/terrainGen.js');
   assert.ok(gen.indexOf('layWaysIn(tilemap, paths, locationRect.wayBlocks, locationRect, tileData)') > gen.indexOf('layGateRoads(tilemap, paths, tileData, locationRect.gateRoads, locationRect.mask)'), 'after the gates\' roads');
-  assert.match(gen, /const unled = hasLocation && locationRect\?\.wayBlocks && !yardPaths \? Uint8Array\.from\(paths\) : null;\n\s+if \(hasLocation && locationRect\?\.wayBlocks && layWaysIn\(tilemap, paths, locationRect\.wayBlocks, locationRect, tileData\) && unled\) yardPaths = unled;/);
+  assert.match(gen, /led = Uint8Array\.from\(paths\);\n\s+if \(layWaysIn\(tilemap, paths, locationRect\.wayBlocks, locationRect, tileData\)\) yardPaths \?\?= led;/);
+  assert.ok(gen.includes('standTownGrowth(px, py, samples, growth, locationRect, { paths, led, tilemap, camps, wet })'), 'a grown town reads its roads out off the roads as painted');
 });
 
 test('WAYS-IN with ARENA2: on the Bay\'s towns as the game builds them, every road or track that reaches a town meets one of its streets - Deerpath\'s three, a walled city\'s, a hamlet\'s and three villages\' (mutants: the ways unlaid)', { skip: !process.env.ARENA2_PATH ? 'ARENA2_PATH not set - real-data validation skipped' : false, timeout: 900_000 }, async () => {

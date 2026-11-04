@@ -2,8 +2,8 @@
   {
     "name": "WAYS-IN-unlaid",
     "file": "src/world/terrain/terrainGen.js",
-    "old": "&& layWaysIn(tilemap, paths, locationRect.wayBlocks, locationRect, tileData) && unled) yardPaths = unled;",
-    "new": "&& false && unled) yardPaths = unled;",
+    "old": "      if (layWaysIn(tilemap, paths, locationRect.wayBlocks, locationRect, tileData)) yardPaths ??= led;",
+    "new": "      if (false) yardPaths ??= led;",
     "tests": [
       "test/world/road/waysin.test.js"
     ]
@@ -11,8 +11,8 @@
   {
     "name": "WAYS-IN-yards-new-paths",
     "file": "src/world/terrain/terrainGen.js",
-    "old": "locationRect, tileData) && unled) yardPaths = unled;",
-    "new": "locationRect, tileData) && false) yardPaths = unled;",
+    "old": "locationRect, tileData)) yardPaths ??= led;",
+    "new": "locationRect, tileData)) yardPaths ??= paths;",
     "tests": [
       "test/world/road/waysin.test.js"
     ]
@@ -92,8 +92,26 @@
   {
     "name": "WAYS-IN-gate-reach",
     "file": "src/world/road/waysIn.js",
-    "old": "gateWay(from, open, street, WAY_IN.reach)",
-    "new": "gateWay(from, open, street)",
+    "old": "gateWay(ends, open, street, WAY_IN.reach)",
+    "new": "gateWay(ends, open, street)",
+    "tests": [
+      "test/world/road/waysin.test.js"
+    ]
+  },
+  {
+    "name": "WAYS-IN-diagonal-corner-unfilled",
+    "file": "src/world/road/waysIn.js",
+    "old": "if (dx && dy) widen(",
+    "new": "if (false) widen(",
+    "tests": [
+      "test/world/road/waysin.test.js"
+    ]
+  },
+  {
+    "name": "WAYS-IN-flat-paved",
+    "file": "src/world/road/waysIn.js",
+    "old": "open(j) < Infinity && blocked[j] !== GATE_BLOCK.soft && !paving(j)",
+    "new": "open(j) < Infinity && !paving(j)",
     "tests": [
       "test/world/road/waysin.test.js"
     ]
