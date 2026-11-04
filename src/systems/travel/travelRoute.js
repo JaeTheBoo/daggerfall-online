@@ -2172,13 +2172,13 @@ export function routeLegs(
     legs.push({
       x: pixels[0].x,
       y: pixels[0].y,
-      kind: kinds[0] === 'embark' ? 'open' : (kinds[0] ?? 'open'),
+      kind: 'open', // the ring is walked on the land round the town: no ring road is paved
       at: { x: at.x, z: at.z },
       ring: true,
     }); // AUDIT UPDATE T5: an embark's ring walked ashore
   // OW-TOWN-RING: a pixel the route passes THROUGH (never its last - the place itself is arrived at) that holds a town
   // is walked round its border ring - the ring's points (`ringAt`: the town's own rects, travelOptions.js
-  // ringPassPoints) each a leg of the incoming step's kind, aimed at its own point (`at`) and marked `ring`; the run
+  // ringPassPoints) each an open-ground leg (no ring road is paved), aimed at its own point (`at`) and marked `ring`; the run
   // before it ends at the pixel before, so no straight leg is aimed across the town. FIELD BUGS 2026-10-21d PASSAGE-IN: never
   // a pixel reached or left under sail - the ring's points stand on the town's land, and a sailed leg aimed at one ran
   // her at the shore (15 of 312 voyages to Wayrest, Daggerfall or Sentinel passed a town on the heightmap's water).
@@ -2205,13 +2205,14 @@ export function routeLegs(
     const kind = kinds[i - 1] ?? 'open';
     const pts = rings[i];
     if (pts && pts.length) {
-      for (const at of pts) legs.push({ x: pixels[i].x, y: pixels[i].y, kind, at: { x: at.x, z: at.z }, ring: true });
+      for (const at of pts)
+        legs.push({ x: pixels[i].x, y: pixels[i].y, kind: 'open', at: { x: at.x, z: at.z }, ring: true });
       continue;
     }
     if (i === n - 1 && ringEnd.length) {
       // OW-TOWN-ROUND: round the spot's own town, then the spot's own leg
       for (const at of ringEnd)
-        legs.push({ x: pixels[i].x, y: pixels[i].y, kind, at: { x: at.x, z: at.z }, ring: true });
+        legs.push({ x: pixels[i].x, y: pixels[i].y, kind: 'open', at: { x: at.x, z: at.z }, ring: true });
       legs.push({ x: pixels[i].x, y: pixels[i].y, kind, at: { x: end.x, z: end.z } });
       continue;
     }

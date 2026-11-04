@@ -240,7 +240,7 @@ export function generatePixelTerrain({ woods, px, py, stride = 1, tilemap, locat
     // Basic Roads' tiles and the ground's heights are their own
     const yard = was ?? { tileData, tilemap, paths };   // the yards' paths: the copies, or the town's own where no ring was
     if (hasLocation && locationRect?.gateRoads) yardPaths = yardRoads(yard.tilemap, yard.paths, yard.tileData, locationRect.gateRoads);   // FB1028 YARDS: #1184's roads
-    if (hasLocation && locationRect?.gateRoads) layGateRoads(tilemap, paths, tileData, locationRect.gateRoads, locationRect.mask);   // FB1028: on its ground
+    if (hasLocation && locationRect?.gateRoads) layGateRoads(tilemap, paths, tileData, locationRect.gateRoads, locationRect.mask, { far: true });   // on its ground, every gate on to a road
     if (was && locationRect?.gateRoads) layGateRoads(was.tilemap, was.paths, was.tileData, locationRect.gateRoads, locationRect.mask);
     if (yardGround && locationRect?.ring) yardPaths = ringAsWas(yardPaths ?? yard.paths, locationRect.ring, yardGround);   // FB1028 YARDS Y2
     // each road runs on into its town, round its houses, to the town's nearest street (road/waysIn.js); the yards keep the paths without them

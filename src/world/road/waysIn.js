@@ -1,9 +1,10 @@
 // @ts-check
 // A ROAD RUNS ON INTO ITS TOWN, a departure from Basic Roads, whose PaintPath stops a road at the first tile a place
 // stamped, most often a block's grass a few tiles short of its streets. Each road or track that reaches a place with
-// stamped ground (a town, a manor, a temple, a tavern) is laid on, by the cheapest way round its houses, to its own
-// nearest street or yard, so every road in meets them and a road through the pixel runs through the town by them. Run on
-// the raw tilemap (x + y * 128, before the squares run), after the painters and the gates' roads. Pure and worker-safe.
+// stamped ground (a town, a manor, a temple, a tavern) is laid on from its tip, by the cheapest way round its houses, to
+// a street of the place (never a lone tile of a block's dirt) or a road already joined to one; and the town's road parts
+// the roads come into are joined, so a road through the pixel runs through the town. Run on the raw tilemap (x + y * 128,
+// before the squares run), after the painters and the gates' roads. Pure and worker-safe.
 import { gateWay, GATE_BLOCK, GATE_ROAD } from './gateRoads.js';
 import { ROAD_RECORDS } from './roadEdge.js';
 import { TILE } from './roadPainter.js';
@@ -11,9 +12,11 @@ import { WATER_MASK_TABLE } from '../water/waterCorners.js';
 import { convertTile } from '../terrain/terrainSurface.js';
 
 const SIDE = 128, CORNERS = 129;
-/** A step's cost on the open ground round a town's outline, a step on its ground one: thrice, so a way hops a few tiles
- *  of it to an opening near its end and never walks round the town; and how far a way reaches, past a village's trees. */
-export const WAY_IN = Object.freeze({ margin: 3, reach: 60 });
+/** A step's cost, a step on the town's stamped ground one: on the open ground round its outline thrice, and on its
+ *  outline's unstamped ground twice, so a way crosses a few tiles of either to an opening near its end and never walks
+ *  round the town when a way runs through it; how far a way reaches, past a village's trees; the least tiles a street's
+ *  patch holds to end a way (a block's lone dirt tile is none); and how far a way joining two of the town's parts reaches. */
+export const WAY_IN = Object.freeze({ margin: 3, outline: 2, reach: 60, street: 8, join: 60 });
 const NEAR = Object.freeze([[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]);
 
 /** Whether a laid tile is water or a river's: never a way's (an unlaid one, a track's mark, is the land's).
@@ -22,11 +25,11 @@ const wet = (tilemap, i) => tilemap[i] !== 0 && (tilemap[i] === 0xff || !!WATER_
 
 /**
  * Lay each road's and track's way into its pixel's town, in place, `blocked` the town's (townGates.js townWayBlocks: a
- * house or a wall never crossed). A painted run in the town's `rect` touching none of its streets (its stamped paving or
- * dirt) is laid on from its nearest end, over its tiles and its open margin, never water (`tileData`'s corners): a road
- * in paving two tiles wide, a track in dirt. Answers how many ways it laid. @param {Uint8Array} tilemap
- * @param {Uint8Array} paths @param {Uint8Array} blocked @param {{ xMin: number, xMax: number, yMin: number, yMax: number, mask?: ?Uint8Array, ring?: ?Uint8Array }} rect
- * @param {Uint8Array} tileData 129 x 129 corner kinds
+ * house or a wall never crossed): a painted run touching none of its streets is laid on from its tip, never over water
+ * (`tileData`'s corners), to a street or a road already joined to one, else the nearest patch; then the town's road
+ * parts are joined, nearest first. A road in paving two tiles wide on its arm's side, a track in dirt. Answers the ways.
+ * @param {Uint8Array} tilemap @param {Uint8Array} paths @param {Uint8Array} blocked @param {Uint8Array} tileData 129 x 129
+ * @param {{ xMin: number, xMax: number, yMin: number, yMax: number, mask?: ?Uint8Array, ring?: ?Uint8Array }} rect
  */
 export function layWaysIn(tilemap, paths, blocked, rect, tileData) {
   const inRect = (/** @type {number} */ i) => { const x = i % SIDE, y = (i - x) / SIDE; return x >= rect.xMin && x <= rect.xMax && y >= rect.yMin && y <= rect.yMax; };
@@ -34,47 +37,116 @@ export function layWaysIn(tilemap, paths, blocked, rect, tileData) {
   const within = (/** @type {number} */ i) => inRect(i) || !!rect.mask?.[i] || !!rect.ring?.[i];
   const paving = (/** @type {number} */ i) => ROAD_RECORDS.includes(tilemap[i] & 0x3f) && tilemap[i] !== 0xff;
   const town = (/** @type {number} */ i) => tilemap[i] !== 0 && !paths[i] && !wet(tilemap, i) && within(i);
-  const street = (/** @type {number} */ i) => town(i) && (paving(i) || (tilemap[i] & 0x3f) === TILE.dirt);
   const arm = (/** @type {number} */ i) => !!paths[i] && !wet(tilemap, i);
   const bare = (/** @type {number} */ i) => { const x = i % SIDE, corner = x + ((i - x) / SIDE) * CORNERS; return tilemap[i] === 0 && !paths[i] && within(i) && !!tileData[corner] && !!tileData[corner + 1] && !!tileData[corner + CORNERS] && !!tileData[corner + CORNERS + 1]; };
-  const near = (/** @type {number} */ i, /** @type {(j: number) => boolean} */ test) => {
+  const around = (/** @type {number} */ i, /** @type {(x: number, y: number, j: number) => void} */ each) => {
     const x = i % SIDE, y = (i - x) / SIDE;
-    return NEAR.some(([dx, dy]) => x + dx >= 0 && y + dy >= 0 && x + dx < SIDE && y + dy < SIDE && test(x + dx + (y + dy) * SIDE));
+    for (const [dx, dy] of NEAR) if (x + dx >= 0 && y + dy >= 0 && x + dx < SIDE && y + dy < SIDE) each(x + dx, y + dy, x + dx + (y + dy) * SIDE);
   };
-  const open = (/** @type {number} */ i) => (blocked[i] === GATE_BLOCK.hard ? Infinity : bare(i) ? (rect.mask?.[i] ? 1 : WAY_IN.margin) : !town(i) ? Infinity : blocked[i] === GATE_BLOCK.soft ? GATE_ROAD.flat : paving(i) ? GATE_ROAD.paved : 1);
-  const seen = new Uint8Array(SIDE * SIDE);
-  let laid = 0;
+  const near = (/** @type {number} */ i, /** @type {(j: number) => boolean} */ test) => { let hit = false; around(i, (x, y, j) => { hit ||= test(j); }); return hit; };
+  // the town's streets: each 8-connected patch of its stamped paving and dirt, numbered, and each patch's size
+  const patch = new Int32Array(SIDE * SIDE).fill(-1), sizes = [];
+  const streetTile = (/** @type {number} */ i) => town(i) && (paving(i) || (tilemap[i] & 0x3f) === TILE.dirt);
+  for (let first = 0; first < SIDE * SIDE; first++) {
+    if (patch[first] >= 0 || !streetTile(first)) continue;
+    const tiles = [first];
+    patch[first] = sizes.length;
+    for (let k = 0; k < tiles.length; k++) around(tiles[k], (x, y, j) => { if (patch[j] < 0 && streetTile(j)) { patch[j] = sizes.length; tiles.push(j); } });
+    sizes.push(tiles.length);
+  }
+  const street = (/** @type {number} */ i) => patch[i] >= 0 && !paths[i] && sizes[patch[i]] >= WAY_IN.street;
+  const anyStreet = (/** @type {number} */ i) => patch[i] >= 0 && !paths[i];
+  // the roads joined to the town's streets: a way may end on one, and cross none other
+  const net = new Uint8Array(SIDE * SIDE);
+  const open = (/** @type {number} */ i) => (blocked[i] === GATE_BLOCK.hard ? Infinity : net[i] ? GATE_ROAD.paved : bare(i) ? (rect.mask?.[i] ? WAY_IN.outline : WAY_IN.margin) : !town(i) ? Infinity : blocked[i] === GATE_BLOCK.soft ? GATE_ROAD.flat : paving(i) ? GATE_ROAD.paved : 1);
+  // the painted runs: each one's tiles, whether it is a road, and its tips (its tiles beside the town's stamped tiles) and
+  // ends (beside them or the open margin), on the town's ground
+  const runs = [], seen = new Uint8Array(SIDE * SIDE);
   for (let start = 0; start < SIDE * SIDE; start++) {
     if (seen[start] || !arm(start)) continue;
-    // one painted run: its tiles, whether it is a road, and the ends of it that touch the town
-    const run = [start], ends = [];
+    const run = { tiles: [start], tips: /** @type {number[]} */ ([]), ends: /** @type {number[]} */ ([]), road: false, joined: false };
     seen[start] = 1;
-    let roads = 0, joined = false;
-    for (let k = 0; k < run.length; k++) {
-      const i = run[k], x = i % SIDE, y = (i - x) / SIDE;
+    let roads = 0;
+    for (let k = 0; k < run.tiles.length; k++) {
+      const i = run.tiles[k];
       if (paving(i)) roads++;
-      if (near(i, street)) joined = true;
-      else if (within(i) && near(i, (/** @type {number} */ j) => town(j) || bare(j))) ends.push(i);   // on the town's ground, by its tiles or its open margin
-      for (const [dx, dy] of NEAR) {
-        const j = x + dx + (y + dy) * SIDE;
-        if (x + dx >= 0 && y + dy >= 0 && x + dx < SIDE && y + dy < SIDE && !seen[j] && arm(j)) { seen[j] = 1; run.push(j); }
-      }
+      if (near(i, street)) run.joined = true;
+      else if (within(i) && near(i, (j) => town(j) || bare(j))) { run.ends.push(i); if (near(i, town)) run.tips.push(i); }
+      around(i, (x, y, j) => { if (!seen[j] && arm(j)) { seen[j] = 1; run.tiles.push(j); } });
     }
-    if (joined || !ends.length) continue;
-    const best = gateWay(ends, open, street, WAY_IN.reach);   // the cheapest from any end: one search, not one an end
-    if (!best) continue;
-    const road = roads * 2 >= run.length, lay = (/** @type {number} */ i) => { tilemap[i] = road ? TILE.road : TILE.dirt; paths[i] = 1; };
-    const steps = best.slice(1, -1);
-    for (const i of steps) lay(i);
-    // a road two tiles wide, as the painter lays its arms: each step's right-hand neighbour, and on a diagonal step the
-    // corner it cuts on that side, so the band is whole and not two chains touching at corners; never under a flat or model
-    const widen = (/** @type {number} */ x, /** @type {number} */ y) => { const j = x + y * SIDE; if (x >= 0 && y >= 0 && x < SIDE && y < SIDE && open(j) < Infinity && blocked[j] !== GATE_BLOCK.soft && !paving(j) && !street(j)) lay(j); };
-    if (road) for (let k = 0; k + 1 < best.length - 1; k++) {
-      const fromX = best[k] % SIDE, fromY = (best[k] - fromX) / SIDE, toX = best[k + 1] % SIDE, toY = (best[k + 1] - toX) / SIDE, dx = toX - fromX, dy = toY - fromY;
-      if (dx && dy) widen(dx * dy > 0 ? fromX + dx : fromX, dx * dy > 0 ? fromY : fromY + dy);
-      widen(toX + dy, toY - dx);
+    run.road = roads * 2 >= run.tiles.length;
+    if (run.joined) for (const i of run.tiles) net[i] = 1;
+    if (run.joined || run.ends.length) runs.push(run);
+  }
+  let laid = 0;
+  /** A way laid: its steps, and a road's second lane on the side its start's arm lies (so it runs on in the arm's line,
+   *  not a tile across it), a diagonal step's corner on that side too, so the band is whole; never under a flat or model. */
+  const lay = (/** @type {number[]} */ way, /** @type {boolean} */ road) => {
+    const put = (/** @type {number} */ i) => { tilemap[i] = road ? TILE.road : TILE.dirt; paths[i] = 1; net[i] = 1; };
+    // a road met by a street of dirt runs on a tile into it, so its paving's line meets the street and stops short of none
+    const end = way[way.length - 1], steps = way.slice(1, road && !net[end] && !paving(end) ? way.length : -1);
+    if (!steps.length) return false;
+    const x0 = way[0] % SIDE, y0 = (way[0] - x0) / SIDE, x1 = way[1] % SIDE, y1 = (way[1] - x1) / SIDE;
+    const left = x0 - (y1 - y0) + (y0 + (x1 - x0)) * SIDE, right = x0 + (y1 - y0) + (y0 - (x1 - x0)) * SIDE, inside = (/** @type {number} */ j) => j >= 0 && j < SIDE * SIDE && !!paths[j];
+    const side = inside(left) && !inside(right) ? -1 : 1;
+    for (const i of steps) put(i);
+    const widen = (/** @type {number} */ x, /** @type {number} */ y) => { const j = x + y * SIDE; if (x >= 0 && y >= 0 && x < SIDE && y < SIDE && open(j) < Infinity && blocked[j] !== GATE_BLOCK.soft && !net[j] && !paving(j) && !street(j)) put(j); };
+    if (road) for (let k = 0; k + 1 < way.length - 1; k++) {
+      const fromX = way[k] % SIDE, fromY = (way[k] - fromX) / SIDE, toX = way[k + 1] % SIDE, toY = (way[k + 1] - toX) / SIDE, dx = toX - fromX, dy = toY - fromY;
+      if (dx && dy) widen((dx * dy > 0) === side > 0 ? fromX + dx : fromX, (dx * dy > 0) === side > 0 ? fromY : fromY + dy);
+      widen(toX + side * dy, toY - side * dx);
     }
     laid++;
+    return true;
+  };
+  /** A run's way to a goal: from its tips, else its ends (a flat or a model crossed at its cost: round it where that is
+   *  the shorter, under it where a way round would leave the town). */
+  const wayOf = (/** @type {any} */ run, /** @type {(i: number) => boolean} */ goal) => {
+    for (const from of [run.tips, run.ends]) {
+      if (!from.length) continue;
+      const way = gateWay(from, open, goal, WAY_IN.reach);
+      if (way) return way;
+    }
+    return null;
+  };
+  const joinRun = (/** @type {any} */ run, /** @type {(i: number) => boolean} */ goal) => {
+    const way = wayOf(run, goal);
+    if (!way) return false;
+    lay(way, run.road);
+    for (const i of run.tiles) net[i] = 1;
+    run.joined = true;
+    return true;
+  };
+  // each run on to a street or a joined road, again while one more joins (so the order of the runs decides nothing);
+  // the rest to the nearest patch of the town's paving or dirt
+  for (let more = true; more; ) {
+    more = false;
+    for (const run of runs) if (!run.joined && joinRun(run, (i) => street(i) || !!net[i])) more = true;
+  }
+  for (const run of runs) if (!run.joined) joinRun(run, (i) => anyStreet(i) || !!net[i]);
+  // the town's road parts the runs came into, joined nearest first, so a road through the pixel runs through the town
+  const part = new Int32Array(SIDE * SIDE).fill(-1), parts = [];
+  const joinable = (/** @type {number} */ i) => !!net[i] || street(i);
+  for (const run of runs) {
+    if (!run.joined || part[run.tiles[0]] >= 0) continue;
+    const tiles = [run.tiles[0]], id = parts.length;
+    part[tiles[0]] = id;
+    for (let k = 0; k < tiles.length; k++) around(tiles[k], (x, y, j) => { if (part[j] < 0 && joinable(j)) { part[j] = id; tiles.push(j); } });
+    parts.push({ tiles, road: runs.some((one) => one.road && part[one.tiles[0]] === id) });
+  }
+  if (parts.length > 1) {
+    const held = new Set([0]), grown = [...parts[0].tiles];
+    let road = parts[0].road;
+    while (held.size < parts.length) {
+      const goal = (/** @type {number} */ i) => part[i] >= 0 && !held.has(part[i]);
+      const way = gateWay(grown, open, goal, WAY_IN.join);
+      if (!way) break;
+      const to = part[way[way.length - 1]];
+      lay(way, road && parts[to].road);
+      held.add(to);
+      grown.push(...way, ...parts[to].tiles);
+      road ||= parts[to].road;
+    }
   }
   return laid;
 }

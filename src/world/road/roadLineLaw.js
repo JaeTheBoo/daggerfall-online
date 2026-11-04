@@ -12,6 +12,9 @@ export const ROAD_LINE = Object.freeze({
   /** the smoothing of the line (a Gaussian's sigma): the paving's, two tiles wide or more, loses a tile's step and keeps a
    *  bend; a track's, a tile wide, is smoothed less, so its middle stays well inside it */
   sigma: Object.freeze({ paved: 0.7, dirt: 0.25 }),
+  /** the most of a tile the smoothing may take from a strip's end tile (one with a single painted side): a lane, a way's
+   *  or a street's end, rounded but never lost, where a one-wide end would otherwise draw as none of it */
+  keep: 0.1,
   /** a byte's steps a tile: the distance carried 4 tiles either side of the line */
   scale: 32,
   /** within this many tiles of a line the road is drawn by it; past it the tiles' own blend stands */

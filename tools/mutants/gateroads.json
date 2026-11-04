@@ -56,8 +56,8 @@
   {
     "name": "GATE-ROADS-the-reach-unread",
     "file": "src/world/road/gateRoads.js",
-    "old": "      if (nc > reach || nc >= best[j * 9 + d]) continue;",
-    "new": "      if (nc >= best[j * 9 + d]) continue;",
+    "old": "      if (nc > reach || nc >= best(j * 9 + d)) continue;",
+    "new": "      if (nc >= best(j * 9 + d)) continue;",
     "tests": [
       "test/world/gateroads.test.js"
     ]
@@ -245,7 +245,7 @@
   {
     "name": "GATE-ROADS-the-roads-never-laid",
     "file": "src/world/terrain/terrainGen.js",
-    "old": "    if (hasLocation && locationRect?.gateRoads) layGateRoads(tilemap, paths, tileData, locationRect.gateRoads, locationRect.mask);   // FB1028: on its ground\n",
+    "old": "    if (hasLocation && locationRect?.gateRoads) layGateRoads(tilemap, paths, tileData, locationRect.gateRoads, locationRect.mask, { far: true });   // on its ground, every gate on to a road\n",
     "new": "",
     "tests": [
       "test/world/gateroads.test.js"
@@ -346,6 +346,51 @@
     "file": "src/world/townGates.js",
     "old": "    half: GATE_OPENING.half / TILE_M,",
     "new": "    half: 0,",
+    "tests": [
+      "test/world/gateroads.test.js"
+    ]
+  },
+  {
+    "name": "GATE-ROADS-far-unread",
+    "file": "src/world/road/gateRoads.js",
+    "old": "for (let left = missed; far && left.length;)",
+    "new": "for (let left = missed; false && left.length;)",
+    "tests": [
+      "test/world/gateroads.test.js"
+    ]
+  },
+  {
+    "name": "GATE-ROADS-far-reach",
+    "file": "src/world/road/gateRoads.js",
+    "old": "layGate(gate, GATE_ROAD.far)",
+    "new": "layGate(gate, GATE_ROAD.reach)",
+    "tests": [
+      "test/world/gateroads.test.js"
+    ]
+  },
+  {
+    "name": "GATE-ROADS-next-gate-unjoined",
+    "file": "src/world/road/gateRoads.js",
+    "old": "    if (still.length === left.length) break;",
+    "new": "    break;",
+    "tests": [
+      "test/world/gateroads.test.js"
+    ]
+  },
+  {
+    "name": "GATE-ROADS-diagonal-corner",
+    "file": "src/world/road/gateRoads.js",
+    "old": "      if (dx && dy) widen(dx * dy > 0 ? ax + dx : ax, dx * dy > 0 ? ay : ay + dy);\n",
+    "new": "",
+    "tests": [
+      "test/world/gateroads.test.js"
+    ]
+  },
+  {
+    "name": "GATE-ROADS-world-not-far",
+    "file": "src/world/terrain/terrainGen.js",
+    "old": "locationRect.gateRoads, locationRect.mask, { far: true });",
+    "new": "locationRect.gateRoads, locationRect.mask);",
     "tests": [
       "test/world/gateroads.test.js"
     ]

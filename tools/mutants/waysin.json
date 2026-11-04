@@ -29,8 +29,8 @@
   {
     "name": "WAYS-IN-house-crossed",
     "file": "src/world/road/waysIn.js",
-    "old": "(blocked[i] === GATE_BLOCK.hard ? Infinity : bare(i)",
-    "new": "(bare(i)",
+    "old": "(blocked[i] === GATE_BLOCK.hard ? Infinity : net[i] ? GATE_ROAD.paved : bare(i)",
+    "new": "(net[i] ? GATE_ROAD.paved : bare(i)",
     "tests": [
       "test/world/road/waysin.test.js"
     ]
@@ -38,8 +38,8 @@
   {
     "name": "WAYS-IN-narrow",
     "file": "src/world/road/waysIn.js",
-    "old": "    if (road) for (let k = 0; k + 1 < best.length - 1; k++) {",
-    "new": "    if (false) for (let k = 0; k + 1 < best.length - 1; k++) {",
+    "old": "    if (road) for (let k = 0; k + 1 < way.length - 1; k++) {",
+    "new": "    if (false) for (let k = 0; k + 1 < way.length - 1; k++) {",
     "tests": [
       "test/world/road/waysin.test.js"
     ]
@@ -54,19 +54,10 @@
     ]
   },
   {
-    "name": "WAYS-IN-joined-laid-again",
-    "file": "src/world/road/waysIn.js",
-    "old": "    if (joined || !ends.length) continue;",
-    "new": "    if (!ends.length) continue;",
-    "tests": [
-      "test/world/road/waysin.test.js"
-    ]
-  },
-  {
     "name": "WAYS-IN-street-unread",
     "file": "src/world/road/waysIn.js",
-    "old": "  const street = (/** @type {number} */ i) => town(i) && (paving(i) || (tilemap[i] & 0x3f) === TILE.dirt);",
-    "new": "  const street = (/** @type {number} */ i) => town(i) && (tilemap[i] & 0x3f) === TILE.dirt;",
+    "old": "const streetTile = (/** @type {number} */ i) => town(i) && (paving(i) || (tilemap[i] & 0x3f) === TILE.dirt);",
+    "new": "const streetTile = (/** @type {number} */ i) => town(i) && (tilemap[i] & 0x3f) === TILE.dirt;",
     "tests": [
       "test/world/road/waysin.test.js"
     ]
@@ -74,8 +65,8 @@
   {
     "name": "WAYS-IN-outline-priced-as-margin",
     "file": "src/world/road/waysIn.js",
-    "old": "bare(i) ? (rect.mask?.[i] ? 1 : WAY_IN.margin) : !town(i)",
-    "new": "bare(i) ? WAY_IN.margin : !town(i)",
+    "old": "bare(i) ? (rect.mask?.[i] ? WAY_IN.outline : WAY_IN.margin)",
+    "new": "bare(i) ? WAY_IN.margin",
     "tests": [
       "test/world/road/waysin.test.js"
     ]
@@ -92,8 +83,8 @@
   {
     "name": "WAYS-IN-gate-reach",
     "file": "src/world/road/waysIn.js",
-    "old": "gateWay(ends, open, street, WAY_IN.reach)",
-    "new": "gateWay(ends, open, street)",
+    "old": "const way = gateWay(from, open, goal, WAY_IN.reach);",
+    "new": "const way = gateWay(from, open, goal);",
     "tests": [
       "test/world/road/waysin.test.js"
     ]
@@ -110,8 +101,8 @@
   {
     "name": "WAYS-IN-flat-paved",
     "file": "src/world/road/waysIn.js",
-    "old": "open(j) < Infinity && blocked[j] !== GATE_BLOCK.soft && !paving(j)",
-    "new": "open(j) < Infinity && !paving(j)",
+    "old": "open(j) < Infinity && blocked[j] !== GATE_BLOCK.soft && !net[j]",
+    "new": "open(j) < Infinity && !net[j]",
     "tests": [
       "test/world/road/waysin.test.js"
     ]
@@ -121,6 +112,60 @@
     "file": "src/world/terrain/terrainGen.js",
     "old": "{ paths, led, tilemap, camps, wet }",
     "new": "{ paths, tilemap, camps, wet }",
+    "tests": [
+      "test/world/road/waysin.test.js"
+    ]
+  },
+  {
+    "name": "WAYS-IN-speck-taken",
+    "file": "src/world/road/waysIn.js",
+    "old": "sizes[patch[i]] >= WAY_IN.street;",
+    "new": "sizes[patch[i]] >= 1;",
+    "tests": [
+      "test/world/road/waysin.test.js"
+    ]
+  },
+  {
+    "name": "WAYS-IN-joined-road-closed",
+    "file": "src/world/road/waysIn.js",
+    "old": "blocked[i] === GATE_BLOCK.hard ? Infinity : net[i] ? GATE_ROAD.paved : bare(i)",
+    "new": "blocked[i] === GATE_BLOCK.hard ? Infinity : bare(i)",
+    "tests": [
+      "test/world/road/waysin.test.js"
+    ]
+  },
+  {
+    "name": "WAYS-IN-parts-unjoined",
+    "file": "src/world/road/waysIn.js",
+    "old": "  if (parts.length > 1) {",
+    "new": "  if (false) {",
+    "tests": [
+      "test/world/road/waysin.test.js"
+    ]
+  },
+  {
+    "name": "WAYS-IN-flat-priced-as-ground",
+    "file": "src/world/road/waysIn.js",
+    "old": "blocked[i] === GATE_BLOCK.soft ? GATE_ROAD.flat : paving(i)",
+    "new": "blocked[i] === GATE_BLOCK.soft ? 1 : paving(i)",
+    "tests": [
+      "test/world/road/waysin.test.js"
+    ]
+  },
+  {
+    "name": "WAYS-IN-lane-side",
+    "file": "src/world/road/waysIn.js",
+    "old": "const side = inside(left) && !inside(right) ? -1 : 1;",
+    "new": "const side = 1;",
+    "tests": [
+      "test/world/road/waysin.test.js"
+    ]
+  },
+  {
+    "name": "WAYS-IN-no-step-into-street",
+    "file": "src/world/road/waysIn.js",
+    "old": "way.slice(1, road && !net[end] && !paving(end) ? way.length : -1)",
+    "new": "way.slice(1, -1)",
     "tests": [
       "test/world/road/waysin.test.js"
     ]

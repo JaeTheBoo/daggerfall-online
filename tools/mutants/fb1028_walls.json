@@ -192,8 +192,8 @@
   {
     "name": "FB1028-the-ground-unhanded",
     "file": "src/world/terrain/terrainGen.js",
-    "old": "    if (hasLocation && locationRect?.gateRoads) layGateRoads(tilemap, paths, tileData, locationRect.gateRoads, locationRect.mask);   // FB1028: on its ground",
-    "new": "    if (hasLocation && locationRect?.gateRoads) layGateRoads(tilemap, paths, tileData, locationRect.gateRoads);   // FB1028: on its ground",
+    "old": "    if (hasLocation && locationRect?.gateRoads) layGateRoads(tilemap, paths, tileData, locationRect.gateRoads, locationRect.mask, { far: true });   // on its ground, every gate on to a road",
+    "new": "    if (hasLocation && locationRect?.gateRoads) layGateRoads(tilemap, paths, tileData, locationRect.gateRoads, null, { far: true });   // on its ground, every gate on to a road",
     "tests": [
       "test/world/gateroads.test.js"
     ]

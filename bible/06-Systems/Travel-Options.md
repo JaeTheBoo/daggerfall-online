@@ -22,7 +22,8 @@ prompt.
 
 **Following a road.** Standing on a road and facing along it, the follow key walks to the next junction
 (`FollowPath`, `SelectNextPath`); at a pixel with exactly two ways out it carries straight on, anywhere else it stops
-and shows the junction map. In a town's border ring the journey walks round the town. The roads are Hazelnut's Basic
+and shows the junction map. In a town's border ring the journey walks round the town, on its land at the open ground's
+rate: no ring road is paved (`Roads.md`), so a planned route's ring legs are open ground too. The roads are Hazelnut's Basic
 Roads network when that mod is on; the game's own generated roads are never followed. Past the Bay, a road's byte is
 the roads past the Bay's own (`src/world/arenaRoads.js` `arenaRoadByte`, read through `src/world/road/pathData.js`),
 so following, the junction map and the road rate work across Tamriel.

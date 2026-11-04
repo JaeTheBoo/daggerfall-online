@@ -71,6 +71,29 @@ test('GATE-ROADS the kernel\'s law: a gate in a wall is joined to the painter\'s
   assert.deepEqual(w.tilemap, wb, '...and nothing laid');
 });
 
+test('GATE-ROADS no gate leads nowhere: a gate no road comes near is laid on round the town to the farthest arm within GATE_ROAD.far, and the next gate on to its road; the yards\' copies (no `far`) lay none; a diagonal way laid whole (mutants: the far pass unread, its reach, the next gate unjoined, the diagonal\'s corner)', () => {
+  const walled = (far) => {
+    const g = ground();
+    for (let x = 0; x < 6; x++) { g.tilemap[idx(x, 10)] = 46; g.paths[idx(x, 10)] = 1; }   // an arm far off to the south-west
+    for (let x = 0; x < D; x++) g.blocked[idx(x, 40)] = GATE_BLOCK.hard;   // the wall
+    for (const x of [64, 124]) for (let y = 46; y <= 80; y++) g.tilemap[idx(x, y)] = 46;   // the town's streets to its two gates
+    const gates = [{ x: 124.5, y: 40.5, ox: 0, oy: -1 }, { x: 64.5, y: 40.5, ox: 0, oy: -1 }];   // the far one first: past GATE_ROAD.far of the arm
+    return { g, laid: layGateRoads(g.tilemap, g.paths, g.tileData, { gates, blocked: g.blocked }, null, { far }) };
+  };
+  const near = walled(false);
+  assert.equal(near.laid, 0, 'no road within GATE_ROAD.reach, and no far pass: none');
+  const { g, laid } = walled(true);
+  assert.equal(laid, 2, 'both gates laid on');
+  const arm = (i) => i >= idx(0, 10) && i <= idx(5, 10);
+  assert.ok(joins(g, idx(64, 46), arm), 'the near gate on to the arm');
+  assert.ok(joins(g, idx(124, 46), arm), 'the far gate on to the arm, by the near gate\'s road');
+  for (let i = 0; i < D * D; i++) {
+    if (!g.paths[i] || arm(i) || g.blocked[i] === GATE_BLOCK.hard) continue;
+    const [x, y] = tileOf(i), side = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => isRoad(g, idx(x + dx, y + dy)));
+    assert.ok(side, `(${x}, ${y}) beside another of its road's tiles, not at a corner alone`);
+  }
+});
+
 test('GATE-ROADS the opening: a gate\'s passage runs across its opening\'s width - an opening on a tile\'s edge opens onto both tiles, a tower before one the way through the other - and stops at water, never laying a tile of it (mutants: the opening\'s width unread; water walked)', () => {
   // a wall along row 61, its gate's opening's middle on the edge of columns 63 and 64; a tower before column 64 outside
   const lay = (half, wetRow = -1) => {
@@ -259,9 +282,10 @@ test('GATE-ROADS a wall on its outline hands its gates\' openings as it stands t
 test('GATE-ROADS the wiring: the pixel\'s build hands the town\'s gates on its rect, and the kernel lays their roads after the painter and its smoothing - Basic Roads\' tiles and the ground\'s heights their own; the worker\'s reach under world/ (mutants: the gates never handed; the roads never laid; laid before the painter)', () => {
   assert.match(rd('src/scenes/pixelBuild.js'), /\n {4}if \(groundLocation\) locationRect = setLocationTiles\(groundLocation, maps, blocks, seedTilemap\);\n {4}if \(locationRect\) locationRect\.gateRoads = townGateRoads\(groundLocation, maps, blocks\);/);
   const gen = rd('src/world/terrain/terrainGen.js');
-  const paint = gen.indexOf('paintRoads(tileData, tilemap'), smooth = gen.indexOf('if (roads.smooth !== false && classic) smoothRoadHeights('), lay = gen.indexOf('layGateRoads(tilemap, paths, tileData, locationRect.gateRoads, locationRect.mask)');   // PIN MOVED (FB1028): and the town's ground
+  const paint = gen.indexOf('paintRoads(tileData, tilemap'), smooth = gen.indexOf('if (roads.smooth !== false && classic) smoothRoadHeights('), lay = gen.indexOf('layGateRoads(tilemap, paths, tileData, locationRect.gateRoads, locationRect.mask, { far: true })');   // on the town's ground, every gate on to a road
   assert.ok(paint > 0 && smooth > paint && lay > smooth, 'after the painter and its smoothing');
-  assert.match(gen, /\n {4}if \(hasLocation && locationRect\?\.gateRoads\) layGateRoads\(tilemap, paths, tileData, locationRect\.gateRoads, locationRect\.mask\);/);
+  assert.match(gen, /\n {4}if \(hasLocation && locationRect\?\.gateRoads\) layGateRoads\(tilemap, paths, tileData, locationRect\.gateRoads, locationRect\.mask, \{ far: true \}\);/);
+  assert.match(gen, /\n {4}if \(was && locationRect\?\.gateRoads\) layGateRoads\(was\.tilemap, was\.paths, was\.tileData, locationRect\.gateRoads, locationRect\.mask\);/, 'the yards\' copies keep the roads they had');
   assert.doesNotMatch(rd('src/world/road/gateRoads.js'), /from '\.\.\/\.\.\/(scenes|render|ui|systems)\//, 'the worker\'s: no scene, renderer or system');
 });
 

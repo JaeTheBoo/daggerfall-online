@@ -81,9 +81,10 @@ function distanceTo(on, want) {
   return out;
 }
 
-/** A mask's signed distance (tiles: in it below 0), smoothed by `sigmaTiles`, at every sample. @param {Uint8Array} on
- *  @param {number} sigmaTiles */
-function lineField(on, sigmaTiles) {
+/** A mask's signed distance (tiles: in it below 0), smoothed by `sigmaTiles`, at every sample; at the samples `ends`
+ *  marks (a strip's end tiles) never more than ROAD_LINE.keep past the distance unsmoothed. @param {Uint8Array} on
+ *  @param {number} sigmaTiles @param {?Uint8Array} [ends] */
+function lineField(on, sigmaTiles, ends = null) {
   const toIn = distanceTo(on, 0), toOut = distanceTo(on, 1), signed = new Float32Array(SAMPLES * SAMPLES);
   for (let i = 0; i < SAMPLES * SAMPLES; i++) signed[i] = (on[i] ? 0.5 - toIn[i] : toOut[i] - 0.5) / SUB;
   const sigma = sigmaTiles * SUB, reach = Math.ceil(3 * sigma), kernel = new Float32Array(2 * reach + 1);
@@ -100,7 +101,7 @@ function lineField(on, sigmaTiles) {
   for (let y = 0; y < SAMPLES; y++) for (let x = 0; x < SAMPLES; x++) {
     let acc = 0;
     for (let k = -reach; k <= reach; k++) acc += kernel[k + reach] * across[clamp(y + k) * SAMPLES + x];
-    out[y * SAMPLES + x] = acc;
+    out[y * SAMPLES + x] = ends?.[y * SAMPLES + x] ? Math.min(acc, signed[y * SAMPLES + x] + ROAD_LINE.keep) : acc;
   }
   return out;
 }
@@ -129,21 +130,26 @@ export function roadLineBytes({ tiles, paths = null, natural, corners, ways = nu
   if (!any) return null;
   const paved = new Uint8Array(SAMPLES * SAMPLES), dirt = new Uint8Array(SAMPLES * SAMPLES), out = new Uint32Array(DIM * DIM * 3);
   const isPaved = (x, y) => x >= 0 && y >= 0 && x < DIM && y < DIM && kinds[y * DIM + x] === 'paved';
+  // a strip's end tile: one painted side of its own kind alone, its samples kept from the smoothing's worst
+  const pavedEnds = new Uint8Array(SAMPLES * SAMPLES), dirtEnds = new Uint8Array(SAMPLES * SAMPLES);
+  const channel = (/** @type {any} */ kind) => (kind === 'paved' || kind === 'flank' ? 1 : kind === 'dirt' ? 2 : 0);
+  const sides = (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ want) => [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([dx, dy]) => x + dx >= 0 && y + dy >= 0 && x + dx < DIM && y + dy < DIM && channel(kinds[(y + dy) * DIM + x + dx]) === want).length;
   const corner = (/** @type {number} */ k) => (corners[k] === WATER ? WATER : natural[k]);
   let anyPaved = false, anyDirt = false;
   for (let y = 0; y < DIM; y++) for (let x = 0; x < DIM; x++) {
     const i = y * DIM + x, kind = kinds[i];
     if (!kind) continue;
-    const half = kind === 'flank' ? flankCorner(isPaved, x, y) : null;
+    const half = kind === 'flank' ? flankCorner(isPaved, x, y) : null, end = channel(kind) && sides(x, y, channel(kind)) === 1;
     for (let north = 0; north < SUB; north++) for (let east = 0; east < SUB; east++) {
       const along = (east + 0.5) / SUB, up = (north + 0.5) / SUB, at = (y * SUB + north) * SAMPLES + x * SUB + east;
+      if (end) (channel(kind) === 1 ? pavedEnds : dirtEnds)[at] = 1;
       if (kind === 'paved' || (kind === 'flank' && (!half || Math.abs(along - half[0]) + Math.abs(up - half[1]) <= 1))) { paved[at] = 1; anyPaved = true; }
       else if (kind === 'dirt' && dirtAt(tiles[i], along, up)) { dirt[at] = 1; anyDirt = true; }
     }
     const southWest = y * CORNERS + x;
     out[i * 3] = convertTile(marchTile(corner(southWest), corner(southWest + 1), corner(southWest + CORNERS), corner(southWest + CORNERS + 1))) + 1;
   }
-  const pavedField = anyPaved ? lineField(paved, ROAD_LINE.sigma.paved) : null, dirtField = anyDirt ? lineField(dirt, ROAD_LINE.sigma.dirt) : null;
+  const pavedField = anyPaved ? lineField(paved, ROAD_LINE.sigma.paved, pavedEnds) : null, dirtField = anyDirt ? lineField(dirt, ROAD_LINE.sigma.dirt, dirtEnds) : null;
   for (let y = 0; y < DIM; y++) for (let x = 0; x < DIM; x++) { const i = y * DIM + x; out[i * 3 + 1] = packed(pavedField, x, y); out[i * 3 + 2] = packed(dirtField, x, y); }
   if (ways) stampWays(out, ways);
   return out;

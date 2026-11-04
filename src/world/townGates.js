@@ -90,9 +90,6 @@ export function townGateRoads(dfLocation, mapsFile, blocksFile) {
 }
 
 const S_SIDE = SHAPE_AUTOMAP_SIDE;
-/** GATE-ROADS: the gates in the pixel's tiles and the tiles their roads may not cross (townGateRoads'), off openings `at`.
- *  AUDIT CAPITAL-CARRIAGES L2: `things` the gate things outside the wall - a model's tiles within its reach never crossed, a
- *  flat's at a cost - so a gate's road goes round the carriage standing beside it. */
 /** A town's blocks as setLocationTiles reads them: its size in blocks, its south-west tile, each block's RMB (null for a
  *  wall's carrier) and the carrier's name; null for a capital or a location with no exterior. */
 function townBlocksRead(dfLocation, mapsFile, blocksFile) {
@@ -138,6 +135,9 @@ export function townWayBlocks(dfLocation, mapsFile, blocksFile) {
   ).blocked;
 }
 
+/** The gates in the pixel's tiles and the tiles their roads may not cross (townGateRoads'), off openings `at`: `things`
+ *  the gate things outside the wall - a model's tiles within its reach never crossed, a flat's at a cost - so a gate's
+ *  road goes round the carriage standing beside it. */
 function gatesAndBlocks(at, o, w, h, houses, records, walls, things = []) {
   const gates = at.map((g) => ({
     x: o.x + g.at[0] / TILE_M,

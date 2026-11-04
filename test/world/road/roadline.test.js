@@ -99,6 +99,20 @@ test('ROAD-LINE a one-tile track is drawn whole down its middle, a dirt strip ab
   assert.equal(roadLineAt(line, 64, 60).paved, 0, 'a track is no paving');
 });
 
+test('ROAD-LINE a strip\'s end is rounded, never lost: a one-wide lane of paving drawn to its last tile, a two-wide road\'s end a cap within half a tile of its tiles\' (mutant: the end kept unread)', () => {
+  const lineOf = (tiles) => {
+    const raw = new Uint8Array(D * D).fill(GRASS), paths = new Uint8Array(D * D), corners = new Uint8Array(TD * TD).fill(GRASS);
+    for (const [x, y] of tiles) { raw[x + y * D] = LINE_PAVING; paths[x + y * D] = 1; }
+    return /** @type {Uint32Array} */ (roadLineBytes({ tiles: convertTilemap(raw), paths, natural: corners, corners }));
+  };
+  const one = [], two = [];
+  for (let x = 40; x < 60; x++) { one.push([x, 30]); two.push([x, 60], [x, 61]); }
+  const lane = lineOf(one), road = lineOf(two);
+  assert.ok(roadLineAt(lane, 40.5, 30.5).paved > 0.9 && roadLineAt(lane, 59.5, 30.5).paved > 0.9, 'a lane\'s end tiles drawn');
+  assert.ok(roadLineAt(lane, 50.5, 30.5).paved > 0.9 && roadLineAt(lane, 39.5, 30.5).paved < 0.1, 'its middle, and nothing past it');
+  assert.ok(roadLineAt(road, 40.3, 61).paved > 0.5 && roadLineAt(road, 40.6, 60.5).paved > 0.5 && roadLineAt(road, 40.6, 61.5).paved > 0.5, 'a road\'s end a round cap: down its middle to within a quarter tile of its tiles\' end');
+});
+
 test('ROAD-LINE the ground under a painted tile is the march of the corners the land had before any road wore them, its water as it stands; an unpainted tile is its own (mutants: the worn corners read, the water dropped, the plus one)', () => {
   const p = painted({ road: DIR.N | DIR.S, track: DIR.E | DIR.W });
   for (const k of [63 + 20 * TD, 64 + 20 * TD, 63 + 21 * TD, 64 + 21 * TD]) p.corners[k] = WATER;   // a tile's corners the waters took after the paint

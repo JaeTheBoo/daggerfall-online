@@ -2677,7 +2677,7 @@
   "src/world/road/roadNetwork.js": 78,
   "src/world/road/roadPainter.js": 78,
   "src/world/road/roadTeams.js": 18,
-  "src/world/road/roadVerge.js": 39,
+  "src/world/road/roadVerge.js": 38,
   "src/world/roadsCache.js": 21,
   "src/world/roadsProducer.js": 7,
   "src/world/rocketEvent.js": 28,

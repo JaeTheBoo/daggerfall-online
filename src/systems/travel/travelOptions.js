@@ -418,7 +418,7 @@ function ringWalk(L, B, sA, sB, mid, ends) {
     out.push(outB.q);
     return out;
   };
-  // the shorter way round (clockwise on a tie: the ring is paved all the way, either way is the road)
+  // the shorter way round (clockwise on a tie: either way is the same land round the town)
   const cw = (b - a + 8) % 8, step = cw <= 4 ? 1 : -1;
   if (!ends) return walk(step);
   // OW-TOWN-ROUND: with an end's own point the shorter way is measured, not counted in sides - a traveller south of a
@@ -911,7 +911,7 @@ export function createTravelOptions(deps = {}) {
   /** RATE-LAW (2026-10-04, Mac: "Roads now travel at x100 and non roads at x60"): IS THE JOURNEY ON A ROAD? A planned
    *  route's leg says by its kind - a road or a track (ROAD_LEG_KINDS) - and the walk back to the road after a stop
    *  (AUDIT OW3 J3's `join`) is the open ground's (the last stretch to a spot, and a route of no legs, the host's lanes); the follow key walks a road or a track by definition, and a town's
-   *  ring is paved (world/road/roadPainter.js); the mod's straight journeys - to a place or to bare coordinates - ask the
+   *  ring is the land round it (no ring road is paved, world/road/roadPainter.js); the mod's straight journeys - to a place or to bare coordinates - ask the
    *  host what the traveller stands on (`deps.onRoad`, the network's own lanes), so a straight line that runs along a
    *  road runs at the road's rate while it does. */
   function journeyOnRoad() {
@@ -925,7 +925,7 @@ export function createTravelOptions(deps = {}) {
       const leg = r.legs[at];
       return !!leg && (ROAD_LEG_KINDS.includes(leg.kind) || flownLeg(leg) || bridgedRoadLeg(r.legs, at));   // ROAD-BRIDGE; DRAGON6: a flown leg runs at the road's rate wherever it goes
     }
-    if (st.walk === 'path' || st.walk === 'ring') return true;
+    if (st.walk === 'path') return true; // a ring walk is the land round a town: no ring road is paved
     return !!deps.onRoad?.();
   }
   /** AUDIT OW-REVISITED L3-1: A STRETCH OF THE WAY'S OWN PACE - the forward force its leg walks at (routeLegSpeed) and the
@@ -1153,7 +1153,7 @@ export function createTravelOptions(deps = {}) {
 
     ui?.setDestinationName(format(T.MsgCircumnavigate, deps.localizedCurrentLocationName?.() ?? ''));
     st.destinationCautious = false;   // :781
-    st.walk = 'ring';   // RATE-LAW: the paved ring, under the mod's own ceiling (applyRate)
+    st.walk = 'ring';   // RATE-LAW: the land round the town, under the mod's own ceiling (applyRate)
 
     st.autopilot = new TravelAutopilot(mp, targetRect, travelSpeedMultiplier(st.destinationCautious, st.settings));
     st.autopilot.onArrival = () => circumnavigateLocation();

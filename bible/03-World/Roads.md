@@ -18,10 +18,15 @@ on the travel map and in the Overworld.
   switch is on.
 - **A road runs on into its town** (`src/world/road/waysIn.js` `layWaysIn`). A painter stops a road at the first tile a
   place stamped, most often a block's grass short of its streets. So each road or track that reaches a place with
-  stamped ground (a town, and also a manor, temple or tavern) is laid on, by the cheapest way round its houses
-  (`townWayBlocks`: a house or a wall never crossed), to its nearest street or yard: a road in paving two tiles wide,
-  solid on a diagonal, a track in dirt. One search runs from all of a road's ends at once. A road through the pixel runs
-  through the town by its streets. The yards, and a grown town's roads out, read the paths without these ways.
+  stamped ground (any but a capital or a World 2.0 town) is laid on from its tip, by the cheapest way round its houses
+  (`townWayBlocks`: a house or a wall never crossed), to a street: a patch of its stamped paving or dirt of
+  `WAY_IN.street` (8) tiles or more, or a road already joined to one. A place with no such street takes its nearest
+  patch. A step on the town's ground costs 1, on its outline's open ground 2, the margin round it 3 and under a flat or
+  a model 6, so a way runs through the town, not round it, within `WAY_IN.reach` (60).
+- **Joined through the town.** The town's road parts the roads came into are then joined, nearest first, within
+  `WAY_IN.join` (60), so a road through the pixel runs through the town. A road's way is paved two tiles wide, its second
+  lane on its arm's side and solid on a diagonal, and it runs a tile into a dirt street it meets; a track's is dirt. The
+  yards, and a grown town's roads out, read the paths without these ways.
 - **The map** draws the network as lines on the travel map.
 - **Cut into the land.** With Landforms on, roads and rivers are graded and cut in (`Landforms.md`).
 - **Clear roadsides** (`src/world/road/roadVerge.js`). Every placer of the wild's flats and trees asks whether the
@@ -45,6 +50,8 @@ on the travel map and in the Overworld.
   shape's signed distance and smooths the paving's by 0.7 of a tile and the dirt's by a quarter. The pixel's tilemap
   texture carries it beside each tile's byte, with the ground the road was laid on (`RGBA32UI`, its red the byte as
   ever). The tile bytes never move: the Bay's stay Basic Roads' to the byte.
+- **A strip's end is kept.** On an end tile (one painted side of its own kind) the smoothing takes no more than
+  `ROAD_LINE.keep` (0.1) of a tile, so a lane's end is rounded, never lost. A two-wide road ends in a round cap.
 - **How the line is drawn** (`src/render/roadEdgeGlsl.js` `rlField`). The enhanced terrain programs read the distance
   off the four samples about a point: the lesser of their bilinear and their lower bound, so a narrow track's middle
   stays inside it. They draw the road there, its edge soft and wandering, over the land under it. A diagonal is straight

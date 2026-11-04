@@ -421,5 +421,14 @@
     "tests": [
       "test/world/road/roadline.test.js"
     ]
+  },
+  {
+    "name": "ROAD-LINE-end-kept-unread",
+    "file": "src/world/road/roadLine.js",
+    "old": "out[y * SAMPLES + x] = ends?.[y * SAMPLES + x] ? Math.min(acc, signed[y * SAMPLES + x] + ROAD_LINE.keep) : acc;",
+    "new": "out[y * SAMPLES + x] = acc;",
+    "tests": [
+      "test/world/road/roadline.test.js"
+    ]
   }
 ]

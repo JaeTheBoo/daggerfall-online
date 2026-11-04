@@ -12,9 +12,10 @@ import { convertTile } from '../terrain/terrainSurface.js';
 import { WATER_MASK_TABLE } from '../water/waterCorners.js';
 
 /** The road's measures, in tiles: how far either side of a gate's middle its passage runs at the least (past the wall's
- *  half thickness - two tiles more to clear its towers), the longest link it lays, a tile's cost to cross under a model or
- *  a flat, along paving (the town's own street out of its gate is the way), and a turn's. */
-export const GATE_ROAD = Object.freeze({ through: 1.5, reach: 40, flat: 6, paved: 0.25, turn: 0.4 });
+ *  half thickness - two tiles more to clear its towers), the longest link it lays, and the longest for a gate no road
+ *  comes near (round the town's outside to the nearest road), a tile's cost to cross under a model or a flat, along
+ *  paving (the town's own street out of its gate is the way), and a turn's. */
+export const GATE_ROAD = Object.freeze({ through: 1.5, reach: 40, far: 120, flat: 6, paved: 0.25, turn: 0.4 });
 /** A gate's road's blocks (world/townGates.js): a house's or the wall's tile, never crossed; a model's or a flat's. */
 export const GATE_BLOCK = Object.freeze({ hard: 1, soft: 2 });
 
@@ -81,28 +82,44 @@ function heap() {
   };
 }
 
+/** The search's tables, kept between calls on this thread (a search's entries are its stamp's, so none is cleared):
+ *  each state's best cost and the state it came from, a tile's start mark. */
+let tables = null;
+const searchTables = () =>
+  (tables ??= {
+    best: new Float64Array(D * D * 9),
+    back: new Int32Array(D * D * 9),
+    seen: new Uint32Array(D * D * 9),
+    start: new Uint32Array(D * D),
+    stamp: 0,
+  });
+
 /** The cheapest way from tile `from` (or the cheapest from any of several, one search) to any tile `goal(i)` says,
  *  through tiles `open(i)` says (a cost, or Infinity), within `reach` (GATE_ROAD.reach): its tiles, its start's first and
  *  the goal's last - or null. A turn costs GATE_ROAD.turn, so a way runs straight. A start is never its own goal.
  *  @param {number | number[]} from @param {(i: number) => number} open @param {(i: number) => boolean} goal @param {number} [reach] */
 export function gateWay(from, open, goal, reach = GATE_ROAD.reach) {
-  const best = new Float64Array(D * D * 9).fill(Infinity),
-    back = new Int32Array(D * D * 9).fill(-1),
-    starts = new Uint8Array(D * D),
+  const table = searchTables(),
     q = heap();
+  table.stamp = (table.stamp + 1) >>> 0 || 1;
+  const stamp = table.stamp,
+    best = (state) => (table.seen[state] === stamp ? table.best[state] : Infinity);
   for (const one of typeof from === 'number' ? [from] : from) {
-    starts[one] = 1;
-    best[one * 9 + 8] = 0;
+    if (table.start[one] === stamp) continue;
+    table.start[one] = stamp;
+    table.seen[one * 9 + 8] = stamp;
+    table.best[one * 9 + 8] = 0;
+    table.back[one * 9 + 8] = -1;
     q.push(0, one * 9 + 8);
   }
   while (q.size) {
     const [c, s] = q.pop();
-    if (c > best[s]) continue;
+    if (c > best(s)) continue;
     const i = (s / 9) | 0,
       dir = s % 9;
-    if (!starts[i] && goal(i)) {
+    if (table.start[i] !== stamp && goal(i)) {
       const out = [];
-      for (let k = s; k >= 0; k = back[k]) out.push((k / 9) | 0);
+      for (let k = s; k >= 0; k = table.back[k]) out.push((k / 9) | 0);
       return out.reverse();
     }
     const x = i % D,
@@ -116,9 +133,10 @@ export function gateWay(from, open, goal, reach = GATE_ROAD.reach) {
       if (!(w < Infinity)) continue;
       if (d >= 4 && !(open(nx + y * D) < Infinity && open(x + ny * D) < Infinity)) continue; // no corner cut past a house
       const nc = c + (d >= 4 ? Math.SQRT2 : 1) * w + (dir !== 8 && dir !== d ? GATE_ROAD.turn : 0);
-      if (nc > reach || nc >= best[j * 9 + d]) continue;
-      best[j * 9 + d] = nc;
-      back[j * 9 + d] = s;
+      if (nc > reach || nc >= best(j * 9 + d)) continue;
+      table.seen[j * 9 + d] = stamp;
+      table.best[j * 9 + d] = nc;
+      table.back[j * 9 + d] = s;
       q.push(nc, j * 9 + d);
     }
   }
@@ -133,14 +151,15 @@ export function gateWay(from, open, goal, reach = GATE_ROAD.reach) {
  * reaches the town's paving, joins it. Answers the gates given a road. FB1028: with `town.inside` and `ground` (its
  * townGroundMask) the painter's arms there taken up first (takeUpArms), each cut one joined to a gate after (joinArms).
  * @param {Uint8Array} tilemap @param {Uint8Array} paths @param {Uint8Array} tileData 129 x 129 corner kinds @param {{ gates: Array<{ x: number, y: number, ox: number, oy: number, half?: number }>, blocked: Uint8Array, inside?: Uint8Array }} town @param {?Uint8Array} [ground] */
-export function layGateRoads(tilemap, paths, tileData, town, ground = null) {
+export function layGateRoads(tilemap, paths, tileData, town, ground = null, { far = false } = {}) {
   const { gates, blocked } = town;
   const tileAt = (x, y) => (x >= 0 && y >= 0 && x < D && y < D ? Math.floor(x) + Math.floor(y) * D : -1);
   const paving = (i) => ROAD_RECORDS.includes(tilemap[i] & 0x3f) && tilemap[i] !== 0xff;
   const cut = town.inside && ground ? takeUpArms(tilemap, paths, town.inside, ground) : null;
   const ways = []; // FB1028: every tile a gate's road lays or keeps, the arms' joins' goal
   let laid = 0;
-  for (const g of gates) {
+  /** A gate's road laid, out to a road within `reach` and in to the town's paving: whether it found one. */
+  const layGate = (g, reach) => {
     const len = Math.hypot(g.ox, g.oy) || 1,
       ox = g.ox / len,
       oy = g.oy / len,
@@ -174,7 +193,7 @@ export function layGateRoads(tilemap, paths, tileData, town, ground = null) {
     };
     const outer = through(1),
       inner = through(-1);
-    if (outer < 0) continue;
+    if (outer < 0) return true; // no way out of it at all: nothing to try again
     const away = (i) =>
       passage.has(i) || blocked[i] === GATE_BLOCK.hard || wet(tilemap, tileData, i)
         ? Infinity
@@ -183,20 +202,27 @@ export function layGateRoads(tilemap, paths, tileData, town, ground = null) {
           : blocked[i] === GATE_BLOCK.soft
             ? GATE_ROAD.flat
             : 1;
-    const out = gateWay(outer, away, (i) => !!paths[i] && !passage.has(i) && !wet(tilemap, tileData, i));
-    if (!out) continue;
+    const out = gateWay(outer, away, (i) => !!paths[i] && !passage.has(i) && !wet(tilemap, tileData, i), reach);
+    if (!out) return false;
     const into = inner >= 0 ? gateWay(inner, away, (i) => paving(i) && !paths[i]) : null;
-    // the way out two tiles wide where there is room, as the painter lays a road: each laid step's right-hand neighbour (a
-    // street it runs along is the town's, its width its own)
+    // the way out two tiles wide where there is room, as the painter lays a road: each laid step's right-hand neighbour,
+    // and on a diagonal step the corner it cuts on that side, so the band is whole (a street it runs along is the
+    // town's, its width its own)
     const beside = [];
+    const widen = (x, y) => {
+      const j = tileAt(x, y);
+      if (j >= 0 && away(j) === 1 && !paving(j)) beside.push(j);
+    };
     for (let k = 1; k < out.length - 1; k++) {
       if (paving(out[k])) continue;
       const ax = out[k - 1] % D,
         ay = (out[k - 1] - ax) / D,
         bx = out[k] % D,
         by = (out[k] - bx) / D,
-        j = tileAt(bx + (by - ay), by - (bx - ax));
-      if (j >= 0 && away(j) === 1 && !paving(j)) beside.push(j);
+        dx = bx - ax,
+        dy = by - ay;
+      if (dx && dy) widen(dx * dy > 0 ? ax + dx : ax, dx * dy > 0 ? ay : ay + dy);
+      widen(bx + dy, by - dx);
     }
     for (const i of [...passage, ...out.slice(0, -1), ...beside, ...(into ? into.slice(0, -1) : [])]) {
       ways.push(i);
@@ -205,6 +231,15 @@ export function layGateRoads(tilemap, paths, tileData, town, ground = null) {
       paths[i] = 1;
     }
     laid++;
+    return true;
+  };
+  const missed = gates.filter((gate) => !layGate(gate, GATE_ROAD.reach));
+  // with `far`, a gate no road comes near is laid on round the town's outside to the nearest road there is by then (an
+  // arm farther off, or another gate's road), again while one more joins, so no gate opens onto a road to nowhere
+  for (let left = missed; far && left.length;) {
+    const still = left.filter((gate) => !layGate(gate, GATE_ROAD.far));
+    if (still.length === left.length) break;
+    left = still;
   }
   if (cut) joinArms(tilemap, paths, tileData, town, cut, ways);
   return laid;

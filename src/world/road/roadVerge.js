@@ -80,8 +80,7 @@ export function natureReach(halfWidth, baseArchive, record, px, py, x, z) {
 // - THE WHOLE TREE FITS ITS ROOM. VERGE1 refuses a WILD flat whose reach touches the road band, and that was all it
 // asked: a location's own trees (a town's, a farm's, a tavern's RMB blocks - and road pixels are full of them) stand
 // where DFU's block designer set a two-metre picture beside a street, and Low Poly Trees stands a 5-15 m crown on each.
-// Nothing asked those of the road, nor of the location's own streets, nor of the paved ring Basic Roads lays round a
-// town. So every Low Poly tree is drawn no wider than the room its root has: the nearest road, track or street tile of
+// Nothing asked those of the road, nor of the location's own streets, nor of a way laid on into the town. So every Low Poly tree is drawn no wider than the room its root has: the nearest road, track or street tile of
 // its pixel (pathTileMask) and, for the band crossing a pixel's edge, the network's (roadRoom). It is a scale, never a
 // move - the trunk, its collider, Logging's tree and the room's ground stay where they stand; the mod draws the tree
 // smaller, as it draws it at all, on the player's own client.

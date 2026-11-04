@@ -20,7 +20,8 @@ approach roads.
   landforms' lift and the classic pass read the same outline.
 - **No ring road** (`src/world/road/roadPainter.js` `ring`). Basic Roads paves a ring round every town on a road. Here
   each road's arm crosses the town's margin to its own tiles, and no more of the margin is paved. A gate's road runs on
-  to the nearest arm. The ring (`townRoadRing`: the dry tiles just off the outline) is painted on copies for the yards
+  to the nearest road within `GATE_ROAD.reach` (40). A gate no road comes near is laid on round the town to the nearest
+  road within `GATE_ROAD.far` (120), another gate's road among them, so no gate leads nowhere where the pixel has a road. The ring (`townRoadRing`: the dry tiles just off the outline) is painted on copies for the yards
   alone, which are placed on the paths with it.
 - **Past the Bay** (TS3). Every clone town past the Bay (Arena's places, the countryside's towns; never a capital or a
   lair) lays only the blocks of a unique outline; edge blocks are left out.
