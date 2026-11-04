@@ -14,6 +14,10 @@ import multiprocessing
 import os
 import sys
 
+# the fit runs a process a core: a BLAS pool in each would put four threads on every core, spinning against each other
+os.environ.setdefault('OPENBLAS_NUM_THREADS', '1')
+os.environ.setdefault('OMP_NUM_THREADS', '1')
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [HERE, os.path.dirname(HERE)]
 
