@@ -350,7 +350,7 @@ export const SHADOW_SWAY_EVERY = 4;
  *  shadow map (with dynamic shadows) for the lo map (static only) from one frame to the next, and (b) lifts the lo
  *  tier's rebuild budget. Costs GPU time; turn off Settings > Features > Steady shadows (or from the console,
  *  window.__DF_SHADOW_TUNING.override = false; null hands it back to the row) to get EL8's schedule back. */
-export const SHADOW_TUNING = { steady: true, override: null, debug: false, debugForce: null, selfLamps: null, calmForce: null, facePrepass: true, sunPrepass: true, volumeMemo: true, moverDirect: true, loUnread: true };
+export const SHADOW_TUNING = { steady: true, override: null, debug: false, debugForce: null, selfLamps: null, calmForce: null, moverHold: true, facePrepass: true, sunPrepass: true, volumeMemo: true, moverDirect: true, loUnread: true };
 // LIGHT-ID: `moverDirect` false draws a light that moved through its static cache, as before (every slot the cached
 // path), and `loUnread` false draws the lo map of a light that holds a 512 slot, as DISC15 first did - the pins' oracles
 // and an A/B's off arms (window.__DF_SHADOW_TUNING.moverDirect = false). Neither changes a map: the same casters reach the
@@ -361,7 +361,7 @@ export const SHADOW_TUNING = { steady: true, override: null, debug: false, debug
 // the same oracle and off arm for the sun (window.__DF_SHADOW_TUNING.sunPrepass = false).
 // PERF-VOL: `volumeMemo` false asks every placed batch of every replay afresh, as before the planes were named (bounds.js
 // volumeName) - the pins' oracle and an A/B's off arm (window.__DF_SHADOW_TUNING.volumeMemo = false).
-// AUDIT 637 B8: declared here, where the console finds it.
+// `moverHold` false redraws every due mover face, the pins' oracle. Each switch is declared here, for the console.
 /** STEADY-BALANCE (2026-10-04, Discord: "shadows too dark and too light where they should be normal ... light of candles too
  *  bright ... it fixed the flickering tho"): THE PLAYER'S OWN CARD CASTS INTO THE TWO LAMPS NEAREST IT AGAIN, steady or not.
  *  FLICKER-FIX had cast it into EVERY lamp with a full map under Steady shadows (twelve): in first person the card
@@ -1149,6 +1149,7 @@ export class ShadowPass {
     this._moverMemoN = new Int32Array(SHADOW_POINT_CASTERS).fill(-1);
     this._memoSlot = 0; this._memoAt = 0; this._memoSame = false; this._mipsFrame = -1; this._mipsNow = 1;
     this._memoPlanes = Array.from({ length: 6 }, () => new Float32Array(24));   // the lamp's six faces, as the replay makes them
+    this._slotFreshAt = new Float64Array(SHADOW_POINT_CASTERS).fill(-1);   // per slot, the frame its walk last met a flat that moved
     this._faceDyn = new Uint8Array(6 * SHADOW_POINT_CASTERS).fill(1);   // PERF-FACE: per live face, 0 = it holds the cache and nothing else
     this._slotSelf = new Uint8Array(SHADOW_POINT_CASTERS);        // DISC24-C: the live layers carry the player's own card
     // DISC15: THE LO TIER - allocated on the first room that asks (_ensureLo), grown by SHADOW_LO_STEP. Until then a
@@ -2056,7 +2057,9 @@ export class ShadowPass {
         // redraw would write back the very texels it copied over: the faces stand as they are. (SHADOW_TUNING.moverHold
         // false: every due redraw is drawn - the schedule's pins, and the hold's oracle.)
         if (redraw && dynNear === DYN_MOVER && SHADOW_TUNING.moverHold !== false) {
-          const same = this._moversSame(k, f, pos, far, selfNear, this._candFor(rank, L, casters, farOf));
+          const cand = this._candFor(rank, L, casters, farOf);
+          if (cand) this._candidateQuads(rank);   // the lists the redraw walks: a placed wood still in them can be drawn
+          const same = this._moversSame(k, f, pos, far, selfNear, cand);
           if (same && !staticStale && this._slotLiveDyn[k] && !selfMoved) {
             redraw = false;
             this._slotBodySig[k * 2] = this._bodySig[0]; this._slotBodySig[k * 2 + 1] = -1;   // what the redraw would have written
@@ -2211,9 +2214,10 @@ export class ShadowPass {
   /** The lo tier's signatures, (hash, count) into `out` for each of the `count` lamps in `lamps` (x, y, z, far):
    *  _staticSignatures' walk by the sphere alone, because the lo tier runs only in a room drawn whole. */
   _loSignatures(lamps, count, out) {
-    this._staticSignatures(lamps, count, out, false, true);   // DISC29-E: with the flats animating in place, as REPLAY_LO draws them
+    this._staticSignatures(lamps, count, out, false, true);   // with the flats animating in place, as REPLAY_LO draws them
   }
-  /** DISC15: one light's lo tier signature, (hash, count) - the question _renderLo asks of every lamp at once. */
+  /** One lamp's lo tier signature, (hash, count), from a walk of its own - the answer _loSignatures gives that lamp
+   *  among any others. The tests ask it of one lamp. */
   _staticSignature(pos, far) {
     const cp = this._sigOne;
     cp[0] = pos[0]; cp[1] = pos[1]; cp[2] = pos[2]; cp[3] = far;
@@ -2402,8 +2406,10 @@ export class ShadowPass {
    *  faces') is written over the slot's memo in the replay's order - the lamp's place, far and card and the frame's mip
    *  maps first, then each mover's identity, arrays, picture, place, sphere, size, turn, wind and pose - and the answer
    *  is whether every one was there already. A mover whose shape no value names (a batch that rewrites its own corners,
-   *  a placed wood, a solid) answers no and leaves no memo, so the next redraw is owed. */
-  _moversSame(k, f, pos, far, self, cand) {
+   *  a placed wood, a solid) answers no and leaves no memo, so the next redraw is owed. So does a flat that moved or
+   *  changed its look in the records drawn now, when the lamp's last walk met one too: it is likely walking on, and the
+   *  rest of the walk would only write a memo the next frame cannot match. */
+  _moversSame(k, frame, pos, far, self, cand) {
     if (this._mipsFrame !== this.frameNo) { this._mipsFrame = this.frameNo; this._mipsNow = (retroFrameConfig()?.mipmaps ?? true) ? 1 : 0; }   // as the renderer applied them this frame, before its passes
     this._memoSlot = k; this._memoAt = 0; this._memoSame = this._moverMemoN[k] >= 0;
     this._memoPut(pos[0]); this._memoPut(pos[1]); this._memoPut(pos[2]); this._memoPut(far); this._memoPut(self ? 1 : 0); this._memoPut(this._mipsNow);
@@ -2412,18 +2418,23 @@ export class ShadowPass {
     const planes = this._memoPlanes;
     pointFaceMatrices(pos, far, this.faceVP);
     for (let face = 0; face < 6; face++) spherePlanes(this.faceVP[face], planes[face]);
-    const P = this.programs;
+    const programs = this.programs;
     const nRec = cand ? cand.n : this.count;
     for (let j = 0; j < nRec; j++) {
       const rec = this.records[cand ? cand.rec[j] : j];
       if (rec.kind === REC_BB) {
         const law = windfallLawOn(rec.windfall);
         for (const b of (cand ? cand.bb[j] : rec.batches)) {
-          if (!b?.vao || b._dead || b.conceal || f.isSpectral(b.archive) || b.ghost || !b._shDyn) continue;
+          if (!b?.vao || b._dead || b.conceal || frame.isSpectral(b.archive) || b.ghost || !b._shDyn) continue;
           if (b.archive === SHADOW_LIGHT_FLATS || (b.selfCard && !self)) continue;
           if (b.noShadow || b.castOnly || SHADOW_NO_CAST_ARCHIVES.has(b.archive) || (b.size && b.size.h < SHADOW_FLAT_MIN_HEIGHT)) continue;
+          if (b._shMovedAt === this.frameNo - 1) {   // moved or changed its look in the records drawn now (stamped the frame before)
+            const walking = this._slotFreshAt[k] === this.frameNo - 1;   // and the lamp's last walk met one too
+            this._slotFreshAt[k] = this.frameNo;
+            if (walking) { this._moverMemoN[k] = -1; return false; }
+          }
           if (!(batchVisible(planes[0], b) || batchVisible(planes[1], b) || batchVisible(planes[2], b) || batchVisible(planes[3], b) || batchVisible(planes[4], b) || batchVisible(planes[5], b))) continue;
-          const tex = f.textures.get(billboardKey(b));
+          const tex = frame.textures.get(billboardKey(b));
           if (!tex) continue;
           if (b._dyn === true || b._place) { this._moverMemoN[k] = -1; return false; }
           const origin = b.origin || ZERO_ORIGIN, sphere = batchSphere(b, this._bSphere), share = swayShare(b, law);
@@ -2449,14 +2460,14 @@ export class ShadowPass {
       if (!mesh?.vao || mesh._dead) continue;
       const skin = mesh.skin || null;
       if (skin && !skin.tex) continue;
-      if (!(skin ? P.body : P.char)) continue;
+      if (!(skin ? programs.body : programs.char)) continue;
       this._memoPut(identityOf(mesh)); this._memoPut(identityOf(mesh.vao)); this._memoPut(mesh._poseGen ?? 0);   // every pose, shape or palette uploaded bumps it
       this._memoPut(rec.bounded ? 1 : 0);
       if (rec.bounded) for (let i = 0; i < 4; i++) this._memoPut(rec.sphere[i]);
       for (let i = 0; i < 16; i++) this._memoPut(rec.matrix[i]);
       this._memoPut(skin ? skin.pairs : -1);
       if (skin) this._memoPut(identityOf(skin.tex));
-      this._memoPut((skin ? P.bodyCut : P.charCut) ? 1 : 0);
+      this._memoPut((skin ? programs.bodyCut : programs.charCut) ? 1 : 0);
       const ranges = mesh.ranges;
       if (ranges && ranges.length) {
         this._memoPut(ranges.length);

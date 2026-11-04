@@ -29,8 +29,10 @@ cheap without changing the picture. The general laws and instruments are `Perfor
 - A lamp whose movers did not change keeps the faces it drew. Each slot keeps every value its dynamic faces read of each
   mover a face takes (its place, sphere, size, picture, pose and wind, and the card's turn), with the lamp's place and far
   and the frame's mip maps. The faces are drawn again only when one of these changed, or the cache did. A batch that
-  rewrites its own corners, a placed wood and a solid have no such values, so a lamp that one of them reaches redraws as
-  before.
+  rewrites its own corners, a solid, and a placed wood with a tree in the lamp's cube have no such values, so a lamp that
+  one of them reaches redraws as before.
+- A lamp that meets a flat that moved or changed its look, on two frames running, stops reading the values there and
+  redraws: its movers are walking on. The first still frame reads them all again, and the frame after holds.
 - The lo tier signs every lamp that may read a lo map in one walk a frame; each lamp's answer is the one its own walk
   gives.
 - The sun's 3x3 shadow kernel is read in four taps.

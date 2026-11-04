@@ -402,6 +402,8 @@ test('MWNPC16g A LAMP WHOSE ONLY MOVERS ARE BODIES THAT DID NOT CHANGE KEEPS THE
     assert.deepEqual(run(3, (sp) => sp.recordCharacter(rig, IDENTITY, [1, 1, 0, 1])), [6, 0, 0], 'a voxel rig (EL7\'s) that did not change keeps its faces too - the movers\' memo');
     const posedRig = { vao: { voxel: 2 }, count: 36, bounds: null };
     assert.deepEqual(run(3, (sp) => { posedRig._poseGen = (posedRig._poseGen ?? 0) + 1; sp.recordCharacter(posedRig, IDENTITY, [1, 1, 0, 1]); }), [6, 6, 6], 'a voxel rig posed every frame: drawn every frame');
+    const rangedRig = { vao: { voxel: 3 }, count: 36, bounds: null, ranges: [{ first: 0, count: 12 }, { first: 12, count: 24 }] };
+    assert.deepEqual(run(4, (sp, i) => { rangedRig.ranges[1].hidden = i === 2; sp.recordCharacter(rangedRig, IDENTITY, [1, 1, 0, 1]); }), [6, 0, 6, 6], 'a voxel rig with a range hidden, and shown again: drawn');
   } finally { SHADOW_TUNING.override = undefined; }
   // the renderer's every pose upload is a new generation
   const r = rd('src/render/renderer.js');
