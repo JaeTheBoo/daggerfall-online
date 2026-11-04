@@ -1,8 +1,9 @@
 // Cyrodiil's mask is made a step at a time in the held map's idle job (systems/wild/cyrodiilZone.js cyrodiilMaskSteps,
 // ui/tamrielInk.js tracedSteps): the box a band of the picture's rows a step, the province's law asked ahead
 // CYRODIIL_MASK_STEP_ASKS pixels a step, then the mask made off those answers in a step of its own. The mask is the one
-// a build asking the law itself makes, to the byte. A reader on the way gets that whole mask, never a part, and a land
-// that moves on the way starts the build again. A slice of the job stops where its idle period is spent.
+// a build asking the law itself makes, to the byte. A reader on the way gets that whole mask, never a part: it finishes
+// the build under way and begins none of its own. A land that moves on the way starts the build again. A slice of the
+// job stops where its idle period is spent.
 import '../../modsOff.js';
 import { test, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
@@ -116,6 +117,26 @@ test('A READER ON THE WAY GETS THE WHOLE MASK: an ask after any number of the st
     assert.deepEqual([Object.keys(asked).at(-1), typeof Object.getOwnPropertyDescriptor(asked, 'line')?.get], ['line', 'function'], 'kept with its line');
     assert.equal(g.next().done, true, `the steps end once the ask after ${k} has made the mask`);
     assert.equal(cyrodiilMask(), asked);
+  }
+});
+
+test('A READER ON THE WAY FINISHES THE BUILD UNDER WAY: an ask after any number of the steps takes up the build they began and begins none of its own - one build for the land, as the steps alone make - and where the fit moved on the way, it begins the new land\'s', () => {
+  const t = install();
+  const steps = stepsToMake();
+  for (let k = 1; k < steps; k++) {
+    for (const [change, builds, label] of [
+      [() => {}, 1, 'the same land'],
+      [() => setTamrielFit(MOVED), 2, 'the fit moved'],
+    ]) {
+      install({ ...t });
+      const begun = zone.maskBuildsBegun();
+      const g = zone.cyrodiilMaskSteps();
+      for (let n = 0; n < k; n++) assert.equal(g.next().done, false);
+      change();
+      cyrodiilMask();
+      assert.equal(zone.maskBuildsBegun() - begun, builds, `${label}, the ask after ${k} steps: the builds begun`);
+      assert.equal(g.next().done, true, `${label}, the ask after ${k} steps: the steps end`);
+    }
   }
 });
 

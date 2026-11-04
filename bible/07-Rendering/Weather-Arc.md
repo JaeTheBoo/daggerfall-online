@@ -186,4 +186,6 @@ both lanes, DFU's grey eases in between the rain's density and the snow's, where
 - `test/systems/weather/weathermap_walk.test.js`, `test/systems/weather/weathermap_copies.test.js` - a reading against
   every system stood whole, each node's own births, what a reading copies and allocates
 - `test/systems/weather/ow_forecast_span.test.js` - a place's next hours from one walk against a walk for each reading,
-  the walks a refresh makes, the minutes a span does not hold
+  the span's first minute, the minutes a span does not hold
+- `test/systems/weather/ow_forecast_walks.test.js` - the walks a refresh makes, counted call by call (it stands down
+  under a coverage tool, whose counts it would drop)
