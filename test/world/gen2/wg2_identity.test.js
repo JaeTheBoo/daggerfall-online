@@ -20,16 +20,25 @@ import { newHistory, saveDraft, advanceRevision, rollback, published } from '../
 import { SETTLEMENT_LANE, SETTLEMENT_ORDINAL_LIMIT } from '../../../src/world/settlement/settlementPlaces.js';
 import { readBake, BAKE_DIR, bakeBytes, townLedger } from '../../../tools/wg2Bake.mjs';
 import { testRegion } from '../../../src/world/gen2/testRegions.js';
+import { settle2BlockOf, settle2BlockName } from '../../../src/world/settle2/settle2Towns.js';
 
 const read = (p) => readFileSync(new URL(`../../../${p}`, import.meta.url), 'utf8');
 const bytesOf = (id) => readBake(`${BAKE_DIR}/${id}.wg2.gz`);
 const TAVA = TEST_SETTLEMENTS[0];
+/** A town as its region's bake ships it. @param {string} region @param {string} id */
+const bakedTown = (region, id) => decodeBake(bytesOf(region)).header.towns.find((t) => t.id === id);
 
-test('WG2 IDENTITY: a town\'s ordinal is a whole number the lane\'s upper half holds; anything else is refused, never minted into the published settlements\' half (mutant: the guard)', () => {
+test('WG2 IDENTITY: a town\'s ordinal is a whole number from 1 the lane\'s upper half holds; anything else is refused, never minted into the published settlements\' half, and a town of ordinal 0 - whose streamed blocks would stand empty - is refused by the editor\'s check and the validator (mutants: the guard, ordinal 0 let in)', () => {
   for (const bad of [undefined, null, Number.NaN, -1, 1.5, '3', SETTLEMENT_ORDINAL_MAX + 1]) {
     assert.equal(isTownOrdinal(bad), false, `${bad}`);
     assert.throws(() => settlementMapId(/** @type {any} */ (bad)), RangeError, `${bad} refused`);
   }
+  assert.equal(isTownOrdinal(0), false, 'no town holds 0: its blocks count from 1');
+  assert.equal(settle2BlockOf(settle2BlockName(0, 3, 4)), null);
+  assert.deepEqual(opProblems({ kind: 'settlement', spec: { id: 'set-zero', ordinal: 0 } }), ['ordinal']);
+  const tava = bakedTown('hammerfell-test', TAVA.id), S = regionSampler(decodeBake(bytesOf('hammerfell-test')), { bare: true });
+  assert.ok(settlementProblems(S, { ...tava, ordinal: 0 }, { minted: true }).some((p) => /^ordinal 0: /.test(p)), 'the validator names it, so the bake refuses it');
+  assert.ok(!settlementProblems(S, tava, { minted: true }).some((p) => /^ordinal/.test(p)));
   for (const n of [0, 1, 5, SETTLEMENT_ORDINAL_MAX]) {
     const id = settlementMapId(n);
     assert.equal(id >>> 20, SETTLEMENT_LANE);

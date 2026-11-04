@@ -132,8 +132,9 @@ place, a footprint, doors on the street side, an interior and, for a house, a ho
 `rmb:<mapId>:<key>@<layout>` from `rmbAdapter.js`, nothing moved. New: `<settlement>/b<seq>`; `mintIds` keeps an id
 across a regeneration when the same plot stands on the same ground, and never gives a retired one again. Each building
 keeps a block slot [bx, by, record] in its pixel's location, and a house's home key is the game's building key for it
-(`talkTopics.js` `makeBuildingKey`). A settlement's map id lane is 0x342, its ordinals from `WG2_ORDINAL_BASE`
-(0x40000): the lane's lower half is RMB-CONTRACTS' published settlements', so no two share an id.
+(`talkTopics.js` `makeBuildingKey`). A settlement's map id lane is 0x342, its ordinals counted from `WG2_ORDINAL_BASE`
+(0x40000): the lane's lower half is the published settlements', so no two share an id. A town's ordinal is 1 or more
+(`isTownOrdinal`): a streamed town's blocks count from 1, so the editor's check and the validator refuse 0.
 
 Each town's book is kept in the ledger (`data/townBooks.json`, its ordinal beside it): the bake mints from it and writes
 back what it minted, so a re-bake keeps every id, slot and home key. A town takes its ordinal when it is placed, the

@@ -12,18 +12,21 @@ import { BLOCK_M } from '../../blockHash.js';
 
 /** The lane of World 2.0's settlements' map ids (world/capitalLane.js holds 0x341, the capitals'). */
 export const WG2_SETTLEMENT_LANE = 0x342;
-/** Where World 2.0's ordinals start in the lane: the lower half is RMB-CONTRACTS' published settlements' (their
- *  settlementPlaceId), so no two towns share a map id. */
+/** Where World 2.0's ordinals start in the lane: the lower half is the published settlements' (their settlementPlaceId),
+ *  so no two towns share a map id. */
 export const WG2_ORDINAL_BASE = 0x40000;
 /** The settlements the lane's upper half holds. */
 export const SETTLEMENT_ORDINAL_MAX = 0x3ffff;
-/** Is `n` an ordinal a town may hold: a whole number the lane's upper half has room for. @param {unknown} n */
-export const isTownOrdinal = (n) => Number.isSafeInteger(n) && /** @type {number} */ (n) >= 0 && /** @type {number} */ (n) <= SETTLEMENT_ORDINAL_MAX;
-/** A settlement's map id from its ordinal: past every Bay pixel id (placeIds.js isMadePlaceId), in the lane's upper half.
- *  An ordinal the lane cannot hold is refused: a missing one would land in the published settlements' lower half.
- *  @param {number} n */
+/** Is `n` an ordinal of the lane's upper half: a whole number from 0 it has room for. @param {unknown} n */
+const inUpperHalf = (n) => Number.isSafeInteger(n) && /** @type {number} */ (n) >= 0 && /** @type {number} */ (n) <= SETTLEMENT_ORDINAL_MAX;
+/** Is `n` an ordinal a town may hold: one of the upper half's from 1. A streamed town's blocks and their indices count
+ *  from 1 (settle2/settle2Towns.js), so a town of ordinal 0 would stand empty. @param {unknown} n */
+export const isTownOrdinal = (n) => inUpperHalf(n) && /** @type {number} */ (n) >= 1;
+/** A map id of the lane's upper half from its ordinal: past every Bay pixel id (placeIds.js isMadePlaceId); ordinal 0's is
+ *  the half's first. An ordinal the half cannot hold is refused: a missing one would land in the published settlements'
+ *  lower half. @param {number} n */
 export function settlementMapId(n) {
-  if (!isTownOrdinal(n)) throw new RangeError(`a town's ordinal is a whole number from 0 to ${SETTLEMENT_ORDINAL_MAX}, not ${n}`);
+  if (!inUpperHalf(n)) throw new RangeError(`an ordinal of the lane's upper half is a whole number from 0 to ${SETTLEMENT_ORDINAL_MAX}, not ${n}`);
   return ((WG2_SETTLEMENT_LANE << 20) | 0x80000 | (WG2_ORDINAL_BASE + n)) >>> 0;
 }
 

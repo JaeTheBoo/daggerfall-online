@@ -2,7 +2,7 @@
   {
     "name": "WG2ID-ordinal-unguarded",
     "file": "src/world/gen2/settle/buildingRecord.js",
-    "old": "  if (!isTownOrdinal(n)) throw new RangeError(",
+    "old": "  if (!inUpperHalf(n)) throw new RangeError(",
     "new": "  if (false) throw new RangeError(",
     "tests": [
       "test/world/gen2/wg2_identity.test.js"
@@ -247,6 +247,24 @@
     "file": "src/tools/worldEditor.js",
     "old": "st.bare = regionSampler(d, { bare: true });",
     "new": "st.bare = regionSampler(d);",
+    "tests": [
+      "test/world/gen2/wg2_identity.test.js"
+    ]
+  },
+  {
+    "name": "WG2ID-ordinal-zero",
+    "file": "src/world/gen2/settle/buildingRecord.js",
+    "old": "export const isTownOrdinal = (n) => inUpperHalf(n) && /** @type {number} */ (n) >= 1;",
+    "new": "export const isTownOrdinal = (n) => inUpperHalf(n) && /** @type {number} */ (n) >= 0;",
+    "tests": [
+      "test/world/gen2/wg2_identity.test.js"
+    ]
+  },
+  {
+    "name": "WG2ID-ordinal-zero-unvalidated",
+    "file": "src/world/gen2/settle/settlementValidate.js",
+    "old": "  if (o.minted && !isTownOrdinal(",
+    "new": "  if (false && !isTownOrdinal(",
     "tests": [
       "test/world/gen2/wg2_identity.test.js"
     ]
