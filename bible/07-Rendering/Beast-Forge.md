@@ -1,0 +1,128 @@
+# Beast Forge
+
+The beast forge makes the game's own creature sprites, the enemies that are not built like a person. It is the sprite
+forge's sibling (`07-Rendering/Sprite-Forge.md`): it renders a 3D creature of its own in Blender into every record
+and frame of a Daggerfall creature archive, at each record's own size, and the game wears the frames through the
+studio in place of Daggerfall's. TEXTURE.255, the giant rat, is forged.
+
+## How it works
+
+- **The kit.** `tools/sprite-forge/beasts/beastkit.py` holds what every creature is made of. A `Skeleton` is the
+  creature's own joint table, posed by forward kinematics (`Pose`), with the fighter's axes: +X its left, +Y its
+  back, +Z up, facing -Y. A `tube` is a smooth body of rings along a chain of points, each row a share of the way
+  along it with a half width, a height above and below, and a lift. `fuse` joins a creature's tubes and blobs into one
+  closed skinned mesh by the sprite forge's own remesh, crease fill and thinning (`anatomy.py`). Each vertex keeps its
+  share of each piece and takes its weights from them. `chain_weights` gives a piece's weights along its bones.
+- **The creature.** A creature is a module beside the kit (`tools/sprite-forge/beasts/rat.py`). It names its joints,
+  builds its meshes and materials, keys its animations, and lists what the fit may turn (`PARAMS`). A rigid part (an
+  ear, an eye, a tooth, a claw) hangs on one joint (`beastkit.hang`); one that sits on a piece of the body names it
+  (`rides`), so it moves as that piece is shaped.
+- **The rat.** One fused skin covers the rat's trunk, head, cheeks and four legs. The tail is skinned along eight
+  bones of its own. The jaw drops on its own joint with the lower incisors; the upper incisors, the palate, the ears,
+  the red eyes, the nose and four claws a paw are rigid. The fur is a mottled brown read from each vertex's rest
+  place, so it stays put as the rat moves. The eyes glow faintly, as Daggerfall's do in a dark dungeon.
+- **The poses.** `rat.py` keys a scurry (8 frames, diagonal legs together), the bite (6: crouch, rear back with the
+  jaw dropping, lunge, return), hurt (1) and idle (1). The root is lowered or lifted so the lowest sole touches the
+  ground (`grounded`); in the bite the hind feet bear the weight.
+- **Each record's size.** Daggerfall draws a creature's records at more than one size: the rat's front and idle
+  records hold about 79 pixels a metre, its other records 40. The game sizes each billboard by its record's header
+  scale (`src/world/rmbFlats.js` `scaledBillboardSize`), so the forge draws each record at the pixels a metre that
+  scale gives (`beastforge.py` `density`). The camera is re-aimed for each record (`aim`).
+- **Facing.** View k turns the creature k eighths to the viewer's left, as the fighter's does. Where the game shows
+  a record unflipped on the viewer's right, Daggerfall drew it facing right; its spec marks it `mirror`, and the forge
+  turns the creature the other way. The rat's idle is so (DFU `RatIdleAnims`), and every view of the giant scorpion,
+  whose flips the game turns over (`src/characters/mobile/mobileUnit.js` `MOBILE_GIANT_SCORPION`).
+
+### The spec
+
+- `tools/sprite-forge/beasts/specs/<archive>.json` names the beast module, the camera's elevation and the work
+  frame, and gives each record its animation, view, frame count, canvas, header scale, `mirror`, and `place` (the
+  canvas pixel under the creature).
+- `tools/sprite-forge/beasts/seed.mjs` writes a new spec from the player's archive and the game's animation tables
+  (`src/characters/mobile/mobileUnit.js` `stateAnims`): sizes, scales and facings only, never a picture.
+
+### Fitting
+
+- **Placing.** `beastforge.py --register` sets each record's `place` where the forge's frames overlap the classic
+  outlines most, the feet on the canvas's last row (the sprite forge's `best_place`).
+- **The poses.** `tools/sprite-forge/beasts/beastfit.py` adjusts each frame's keyed pose until the creature covers
+  the record's outline and its colour classes best: for the rat, its red eyes and its white teeth
+  (`rat.py` `ref_class`). It turns the joints `PARAMS` names, the body, and the root's height, searching by CMA-ES.
+  It lays the creature's triangles on the work frame by the sprite forge's raster (`fit.py` `rasterize`), so its
+  picture is the render's pixel for pixel. The adjustments are kept in `<archive>-fit.json`.
+- **The proportions.** `beastfit.py --shape` fits each piece's girth about its own axis (`<piece>_g`), the trunk's
+  girth row by row (`trunk_p`), the head's size (`head_s`, with everything riding it), the whole size on screen
+  (`scale`) and how far the camera looks down (`elevation`). Each frame keeps its fitted pose, and its place may
+  slide `SHAPE_SLIDE` pixels, since a size grows from the ground under the creature. `beastshape.py` `move` lays the
+  proportions on the rendered meshes and on the fitter's points alike (`<archive>-shape.json`).
+- **The colour.** `tools/sprite-forge/beasts/beastcolour.py` tints each material until its pixels' mean colour is
+  the record's under them, then grades. The eyes and teeth map each channel onto their own class's pixels. A hide
+  that covers the creature (`GRADE_RGB`: the rat's fur and tail) maps each channel onto the reference's pixels under
+  it, so its shadows take Daggerfall's warm hue as well as its brightness. The rest map their brightness alone
+  (`<archive>-colour.json`, `<archive>-grade.json`). The renderer applies the grade through the fitter's exact
+  material map (`forge.py` `grade_frame`).
+- **Wearing.** The frames go to `public/art/studio/forge/<archive>/`, named as the sprite forge names its own. The
+  studio registers them over their archive and snaps each to the player's ART_PAL.COL as it decodes
+  (`07-Rendering/Studio-Art.md`).
+
+## Running it
+
+Blender as a Python module, `scipy` and `cma`, as the sprite forge needs. Then:
+
+```
+ARENA2_PATH=... node tools/sprite-forge/beasts/seed.mjs 0 rat tools/sprite-forge/beasts/specs/255.json
+ARENA2_PATH=... node tools/sprite-forge/reference.mjs 255 /tmp/forge-ref-255.json
+B=tools/sprite-forge/beasts; S=$B/specs/255.json; R=/tmp/forge-ref-255.json
+python -I $B/beastforge.py --spec $S --register $R --out /tmp/x
+python -I $B/beastfit.py --spec $S --ref $R --iters 150
+python -I $B/beastfit.py --spec $S --ref $R --shape --keys scale,elevation,head_s,cheeks_g --iters 14
+python -I $B/beastfit.py --spec $S --ref $R --iters 150
+python -I $B/beastcolour.py --spec $S --ref $R
+python -I $B/beastforge.py --spec $S --out public/art/studio/forge/255
+```
+
+Seed a new creature only once: the seed overwrites the places. A second pose run starts from the first's
+adjustments. Fit the whole size and elevation before girths: a frame's fitted pose takes up a girth, so a fit of
+every girth after the poses finds next to nothing. Register and fit again after the body or a key changes.
+`--records 0,5` limits a run; `--work` writes uncropped renders.
+
+## Rules
+
+- The creatures are the game's own, rendered from the forge's models, never traced or repainted from a record. The
+  reference outlines and colours never enter the repo; only joint angles, proportions, places and colour curves do
+  (Port-Doctrine).
+- They match Daggerfall's creature sprites as closely as the forge can: the same records, frames, canvases, sizes,
+  facings and palette (Mac).
+
+## Daggerfall Unity
+
+DFU draws a monster from its `MobileEnemy` texture archive, records 0-4 moving, 5-9 attacking, 10-14 hurt and 15-19
+idle, five views each, mirrored for the other three (`DaggerfallMobileUnit`). A texture pack replaces a record by its
+name. The forge's frames go in by that door; the records, frame tables, sizes and flips are DFU's.
+
+## Code and tests
+
+- `tools/sprite-forge/beasts/` - the kit (`beastkit.py`), the driver (`beastforge.py`), the fitter (`beastfit.py`),
+  the proportions (`beastshape.py`), the colour (`beastcolour.py`), the seed (`seed.mjs`), jointed legs
+  (`arthropod.py`), the creatures (`rat.py`, `spider.py`, `scorpion.py`) and their specs and fitted tables (`specs/`)
+- `public/art/studio/forge/255/` - the rat's frames
+- `test/systems/studioArt/forge_beasts.test.js` - each spec's table and facings, one picture a frame at its canvas,
+  the fit, shape and colour tables, the seed, and (ARENA2) the canvases, frame counts and scales against the archive
+
+## Where it stands
+
+- The rat's 80 frames overlap Daggerfall's outlines 0.658 a frame (intersection over union). The front views are
+  closest (0.74-0.83); the small side views of the bite and the hurt are furthest (0.45-0.57), where a pixel is a
+  large share of the rat. Its colour matches Daggerfall's over all its pixels: mean (52, 41, 28) against (51, 41, 29).
+- The fitter's raster and Cycles' render agree pixel for pixel at both of the rat's sizes.
+- A fit of the whole size and the camera's elevation after the poses moved them less than one percent: the sculpt's
+  measured proportions hold.
+
+## Open
+
+- Only the rat (255) is forged. The spider (`spider.py`) and the scorpion (`scorpion.py`) are built on the shared
+  jointed legs (`arthropod.py`) but not yet fitted. The tiger (260), bear (259), bat (258), slaughterfish (266) and
+  dragonling (289, 295) need their own modules.
+- Daggerfall's rat comes on with its face broad and its mouth wide; the forge's head is narrower, so its front views
+  show less of the mouth. One rearing frame of the front bite shows more belly than Daggerfall's.
+- Daggerfall's hurt frames carry a spray of blood; the forge's do not. The game draws its own splash on a hit.

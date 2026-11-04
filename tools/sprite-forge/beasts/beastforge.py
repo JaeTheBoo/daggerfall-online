@@ -1,0 +1,183 @@
+"""DFO Beast Forge: render a creature's sprite archive from the forge's own 3D beast.
+
+    python -I tools/sprite-forge/beasts/beastforge.py --spec tools/sprite-forge/beasts/specs/255.json --out <dir>
+
+Needs Blender as a Python module, as the sprite forge does. Writes `<archive>_<record>-<frame>.png` for every record
+and frame the spec names, at the record's canvas, the ground under the beast on its `place` pixel. Unlike a class
+sprite's, a creature's records are drawn at more than one size: Daggerfall sizes a billboard by its record's header
+scale, so the forge draws each record at the pixels a metre that scale gives (`density`). `--register <ref.json>` (from
+reference.mjs) sets each record's `place` instead. `--work` writes the uncropped work renders."""
+import argparse
+import importlib
+import json
+import math
+import os
+import sys
+import tempfile
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path[:0] = [HERE, os.path.dirname(HERE)]
+
+import bpy  # noqa: E402
+import numpy as np  # noqa: E402
+from mathutils import Vector  # noqa: E402
+
+import beastshape  # noqa: E402
+import forge  # noqa: E402
+import materials  # noqa: E402
+import stage  # noqa: E402
+
+GLOBAL_SCALE = 0.025   # metres a texel of a record at header scale 0 (DFU MeshReader.GlobalScale)
+SCALE_DIVISOR = 256    # DFU DaggerfallUnity.GetScaledSize's divisor of a record's header scale
+FIT = {}               # a frame's fitted adjustment (beastfit.py), keyed '<anim>:<view>:<frame>'
+GRADE = forge.GRADE    # material -> its brightness curve onto the reference's (beastcolour.py)
+
+
+def density(rec):
+    """The pixels a metre a record is drawn at: its height over the height the game gives its billboard
+    (rmbFlats.js scaledBillboardSize), before the fitted size on screen."""
+    h = rec['canvas'][1]
+    return h / ((h + math.trunc(h * rec['scale'] / SCALE_DIVISOR)) * GLOBAL_SCALE)
+
+
+def yaw_of(rec):
+    """The beast's turn in a record: view k turns it k eighths to the viewer's left, or to the right where the
+    record is drawn mirrored (the rat's idle, DFU's RatIdleAnims)."""
+    return 45.0 * rec['view'] * (1 if rec.get('mirror') else -1)
+
+
+def key_of(rec, f):
+    return f"{rec['anim']}:{rec['view']}{'m' if rec.get('mirror') else ''}:{f}"
+
+
+def aim(ppm):
+    """Set the stage's camera to draw `ppm` pixels a metre at the stage's elevation, the root still on stage.ROOT_PX
+    (stage.setup's framing)."""
+    stage.PX_PER_M = ppm
+    cam = bpy.context.scene.camera
+    cam.data.ortho_scale = max(stage.WORK_W, stage.WORK_H) / ppm
+    e = math.radians(stage.ELEVATION)
+    cam.rotation_euler = (math.pi / 2 - e, 0, 0)
+    up = Vector((0, math.sin(e), math.cos(e)))
+    fwd = Vector((0, math.cos(e), -math.sin(e)))
+    rx, ry = stage.ROOT_PX
+    centre = up * ((ry - stage.WORK_H / 2) / ppm) - Vector((1, 0, 0)) * ((rx - stage.WORK_W / 2) / ppm)
+    cam.location = centre - fwd * 12
+
+
+def load_stage(spec):
+    """The spec's view of its beast: how far the camera looks down (its fitted elevation, else the spec's), and the
+    work frame's size."""
+    stage.ELEVATION = beastshape.SHAPE.get('elevation', spec.get('elevation', stage.ELEVATION))
+    if spec.get('work'):
+        stage.WORK_W, stage.WORK_H = spec['work']
+        stage.ROOT_PX = (stage.WORK_W // 2, stage.WORK_H - 12)
+
+
+def load_tables(spec_path):
+    """Every fitted table beside a spec: poses, proportions, tints, lights and grade."""
+    FIT.clear()
+    p = spec_path.replace('.json', '-fit.json')
+    if os.path.exists(p):
+        FIT.update(json.load(open(p)))
+    beastshape.load_shape(spec_path.replace('.json', '-shape.json'))
+    materials.load_tint(spec_path.replace('.json', '-colour.json'))
+    stage.load_light(spec_path.replace('.json', '-light.json'))
+    GRADE.clear()
+    p = spec_path.replace('.json', '-grade.json')
+    if os.path.exists(p):
+        GRADE.update(json.load(open(p)))
+
+
+class Beast:
+    """The creature a spec names (`beast`: its module here), built, shaped and posed."""
+
+    def __init__(self, kind):
+        self.kind = importlib.import_module(kind)
+        self.M = self.kind.palette()
+        self.skins, self.parts = self.kind.build(self.M)
+        self.shaper = beastshape.Shaper(self)
+        self.shaper.lay(beastshape.SHAPE)
+
+    def pose(self, rec, f, adj=None):
+        adj = FIT.get(key_of(rec, f)) if adj is None else adj
+        return self.kind.pose_for(rec['anim'], f, yaw_of(rec), adj)
+
+    def place(self, pose):
+        W = pose.world()
+        for sk in self.skins:
+            sk.pose(W)
+        for ob, j in self.parts:
+            ob.matrix_world = W[j]
+
+
+def render_frame(beast, rec, f, tmp, ids=None):
+    pose = beast.pose(rec, f)
+    beast.place(pose)
+    work = stage.render_rgba(tmp)
+    if GRADE and ids is not None:
+        work = forge.grade_frame(work, ids.image(pose), ids.names)
+    return work
+
+
+def setup(spec, samples):
+    """The stage for a spec, and its beast on it."""
+    load_stage(spec)
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    stage.setup(samples)
+    return Beast(spec['beast'])
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--spec', required=True)
+    ap.add_argument('--out', required=True)
+    ap.add_argument('--records', default='')
+    ap.add_argument('--work', action='store_true', help='write uncropped work renders')
+    ap.add_argument('--register', default='', help='reference outlines from reference.mjs')
+    ap.add_argument('--samples', type=int, default=64)
+    args = ap.parse_args()
+    spec = json.load(open(args.spec))
+    load_tables(args.spec)
+    beast = setup(spec, args.samples)
+    ids = None
+    if GRADE:   # the exact material map the grade reads: the fitter's raster
+        import beastfit
+        ids = beastfit.Cloud(beast, classify=beastfit.material_ids(beast))
+    os.makedirs(args.out, exist_ok=True)
+    tmp = os.path.join(tempfile.mkdtemp(), 'f.png')
+    only = {int(r) for r in args.records.split(',') if r != ''}
+    ref = json.load(open(args.register)) if args.register else None
+    report = []
+    for r, rec in enumerate(spec['records']):
+        if only and r not in only:
+            continue
+        aim(density(rec) * beastshape.SHAPE['scale'])
+        if ids is not None:   # the stage's pixels a metre already hold the fitted size
+            ids.scale = 1.0
+        if ref:
+            works = [render_frame(beast, rec, f, tmp) for f in range(rec['frames'])]
+            score, place = forge.best_place(works, ref['records'][r]['frames'], rec['canvas'])
+            rec['place'] = list(place)
+            print(f'record {r}: place {place}, overlap {score:.3f}', flush=True)
+            continue
+        for f in range(rec['frames']):
+            work = render_frame(beast, rec, f, tmp, ids)
+            name = f"{spec['archive']}_{r}-{f}.png"
+            if args.work:
+                stage.write_png(os.path.join(args.out, name), work)
+                continue
+            pic, clipped = forge.crop(work, rec['canvas'], rec['place'])
+            stage.write_png(os.path.join(args.out, name), pic)
+            report.append((name, clipped))
+    if ref:
+        forge.write_spec(args.spec, spec)
+        return
+    for name, clipped in report:
+        if clipped:
+            print(f'{name}: {clipped} px fall outside the canvas')
+    print(f'forged {len(report) or "work"} frames into {args.out}')
+
+
+if __name__ == '__main__':
+    main()
