@@ -2,13 +2,17 @@
 // THE EXACT KIT. Every gameplay field World 2.0 makes is built from IEEE-754's
 // correctly rounded operations alone (+ - * /, Math.sqrt, floor, round, abs, min, max, imul, bit operations), so two
 // clients on one revision agree to the bit. Math.sin, exp, pow, the `**` operator and their kin are approximations
-// each engine may round its own way; test/world/gen2/wg2_foundation.test.js sweeps world/gen2/ and world/settle2/ for them.
+// each engine may round its own way; test/world/gen2/wg2_foundation.test.js sweeps world/gen2/ and world/settle2/ for them
+// and for Math reached past EXACT_MATH.
 import { hash32 } from '../blockHash.js';
 
 /** The calls a gameplay field may not make (the sweep's list; Math.random and the clocks are not deterministic). */
 export const INEXACT_CALLS = Object.freeze(['Math.random', 'Math.sin', 'Math.cos', 'Math.tan', 'Math.asin', 'Math.acos', 'Math.atan',
   'Math.atan2', 'Math.exp', 'Math.expm1', 'Math.log', 'Math.log1p', 'Math.log2', 'Math.log10', 'Math.pow', 'Math.hypot', 'Math.cbrt',
   'Math.sinh', 'Math.cosh', 'Math.tanh', 'Date.now', 'new Date', 'performance.now']);
+/** Math's members a gameplay field may read, each exact on every engine: the correctly rounded operations and the
+ *  constants. The sweep refuses Math read any other way - by another name, by a string, destructured or handed on. */
+export const EXACT_MATH = Object.freeze(['abs', 'ceil', 'floor', 'imul', 'max', 'min', 'round', 'sign', 'sqrt', 'PI', 'SQRT2', 'SQRT1_2']);
 
 const ATAN_P = [-8.750608600031904122785e-1, -1.615753718733365076637e1, -7.500855792314704667340e1, -1.228866684490136173410e2, -6.485021904942025371773e1];
 const ATAN_Q = [2.485846490142306297962e1, 1.650270098316988542046e2, 4.328810604912902668951e2, 4.853903996359136964868e2, 1.945506571482613964425e2];

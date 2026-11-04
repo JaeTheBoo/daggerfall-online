@@ -26,8 +26,10 @@ at `res` cells a pixel covers [x0 + i / res, x0 + (i + 1) / res). A facing is a 
 ## Determinism
 
 Every gameplay field - a bake, the sampler, a town, a plant, an edit - is built from `+ - * /`, `Math.sqrt`, `floor`,
-`round`, `abs`, `min`, `max`, `imul` and bit operations. `exact.js` `INEXACT_CALLS` lists what is barred, and
-`wg2_foundation.test.js` sweeps `src/world/gen2/` and the streamed towns' `src/world/settle2/` for it and for `**`.
+`ceil`, `round`, `abs`, `sign`, `min`, `max`, `imul` and bit operations. `exact.js` `INEXACT_CALLS` lists what is
+barred, and `EXACT_MATH` the members of `Math` a field may read. `wg2_foundation.test.js` sweeps `src/world/gen2/` and
+the streamed towns' `src/world/settle2/` for a barred call, for `**` in any form, and for `Math` reached any other way
+(by a string, destructured or handed on).
 An angle a gameplay field needs comes from `atan2Exact`, the arctangent built of those operations alone. Sorting breaks
 every tie by index. The priority
 queue (`gridOps.js` `CellHeap`) pops equal keys lowest index first.

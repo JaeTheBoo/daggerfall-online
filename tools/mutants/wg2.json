@@ -887,5 +887,41 @@
     "tests": [
       "test/world/gen2/wg2_editor.test.js"
     ]
+  },
+  {
+    "name": "WG2EXACT-pow-assign-let-in",
+    "file": "src/world/gen2/tiling.js",
+    "old": "export const TILE_RES = 2;",
+    "new": "export const TILE_RES = 2;\nlet squared = TILE_RES;\nsquared **= 2;",
+    "tests": [
+      "test/world/gen2/wg2_foundation.test.js"
+    ]
+  },
+  {
+    "name": "WG2EXACT-math-by-string-let-in",
+    "file": "src/world/gen2/tiling.js",
+    "old": "export const TILE_RES = 2;",
+    "new": "export const TILE_RES = 2;\nexport const CUBE = Math['pow'](TILE_RES, 3);",
+    "tests": [
+      "test/world/gen2/wg2_foundation.test.js"
+    ]
+  },
+  {
+    "name": "WG2EXACT-math-destructured-let-in",
+    "file": "src/world/gen2/tiling.js",
+    "old": "export const TILE_RES = 2;",
+    "new": "export const TILE_RES = 2;\nconst { exp } = Math;\nexport const GROWTH = exp(TILE_RES);",
+    "tests": [
+      "test/world/gen2/wg2_foundation.test.js"
+    ]
+  },
+  {
+    "name": "WG2EXACT-exact-list-widened",
+    "file": "src/world/gen2/exact.js",
+    "old": "'sign', 'sqrt', 'PI'",
+    "new": "'sign', 'sqrt', 'exp', 'PI'",
+    "tests": [
+      "test/world/gen2/wg2_foundation.test.js"
+    ]
   }
 ]

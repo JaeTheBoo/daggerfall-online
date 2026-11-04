@@ -67,7 +67,7 @@ static door and its interior as the subrecord's. `scenes/dungeonContext.js` has 
 - A layer under the world's own readers, not a second pipeline: the kernel, its workers, the rings and the collision
   stay. A region is bounded by what those reads carry; the classic skin sees its bytes, not its grain.
 - Exact arithmetic for every gameplay field: no sine, exponent, `**`, `Math.hypot`, random or clock. A sweep holds
-  `src/world/gen2/`.
+  `src/world/gen2/` and `src/world/settle2/`, `Math` read only by its exact members' names.
 - The canon is the repository's own: the authored geography, the owner's relief and the tables, never the player's
   traced picture. So a published region stays inland.
 - The published set's print is recorded under the online `GROUND_LAW`. Publishing is the owner's call; the Bay's
