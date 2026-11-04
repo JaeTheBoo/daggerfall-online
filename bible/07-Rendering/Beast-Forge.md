@@ -99,9 +99,10 @@ wereboar) are forged.
 - **The tiger.** `tiger.py` stands on the four-legged plan with its cheeks' ruffs, brow and muzzle fused into its
   head, two ivory sabers and a coat banded across with black. The face takes its own thinner bands, running across it:
   bands along the body would ring the face seen head on. Its pounce lifts it clear of the ground in the middle frames.
-- **The bear.** `bear.py` stands on the four-legged plan, heavy and humped, its head carried low, with long pale
-  claws. Its strike crouches forward, then rears onto its hind legs with the forepaws raised; its hips turn back
-  under the reared body so its feet stay down. Its fur is one brown barely mottled, its muscles shading it.
+- **The bear.** `bear.py` stands on the four-legged plan, heavy and humped, its head carried low with a brow, a
+  muzzle and round ears, and five long pale curved claws a paw. Its strike rears onto its hind legs and swings its
+  forepaws, one high and one wide, then drops; its hips turn back under the reared body so its feet stay down. Its
+  fur is a brown `hide`, its muscles shading it. Struck, it shows a wound at its head.
 - **The poses.** `rat.py` keys a scurry (8 frames, diagonal legs together), the bite (6: crouch, rear back with the
   jaw dropping, lunge, return), hurt (1) and idle (1). The root is lowered or lifted so the lowest sole touches the
   ground (`grounded`); in the bite the hind feet bear the weight.
@@ -235,8 +236,8 @@ name. The forge's frames go in by that door; the records, frame tables, sizes an
   matches over all its pixels: mean (55, 62, 50) against (57, 64, 52).
 - The tiger's 60 frames overlap Daggerfall's 0.654 a frame; its records run from 0.42 (a far view a few dozen pixels
   wide) to 0.87. Its colour matches: mean (143, 110, 76) against (138, 108, 76). Its camera looks up 3 degrees.
-- The bear's 50 frames overlap Daggerfall's 0.770 a frame, every record between 0.65 and 0.90. Its colour matches:
-  mean (100, 61, 28) against (96, 60, 29).
+- The bear's 50 frames overlap Daggerfall's 0.771 a frame, every record between 0.63 and 0.92. Its colour matches:
+  mean (100, 61, 29) against (96, 60, 29). Its shading correlates with Daggerfall's 0.50, under its own fitted light.
 - The scorpion's 50 frames overlap Daggerfall's 0.528 a frame, its records between 0.37 and 0.68: its thin legs and
   tail make every pixel of a miss count. Its colour matches: mean (74, 46, 27) against (72, 46, 26).
 - The bat's 45 frames overlap Daggerfall's 0.694 a frame, every record between 0.65 and 0.73, across the five sizes
@@ -285,7 +286,9 @@ name. The forge's frames go in by that door; the records, frame tables, sizes an
 - Daggerfall's tiger seen head on shows its face in detail over its chest; the forge's face is simpler.
 - Daggerfall's scorpion curls its tail up over its back to strike; the forge's raises it behind, so its bite is its
   weakest record.
+- Daggerfall's bear swings its forepaws out wider as it rears; the forge's stay nearer its body, so the side view of
+  its strike is its weakest record (0.63).
 - Daggerfall's hurt frames carry a spray of blood. The newer creatures show a wound in theirs; the rat, the spider,
-  the scorpion, the tiger, the bear, the bat and the slaughterfish show none. The game draws its own splash on a hit.
+  the scorpion, the tiger, the bat and the slaughterfish show none. The game draws its own splash on a hit.
 - Daggerfall's monsters built like a person - the orcs, the undead, the daedra, the atronachs, the giant and the
   daedroth - are not forged yet. The two-legged plan is where they would start.

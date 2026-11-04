@@ -10,6 +10,7 @@ import math
 import numpy as np
 from mathutils import Vector
 
+import hides
 import materials
 from beastkit import hang, rigid, tube
 from body import blob, blob_mesh
@@ -24,17 +25,19 @@ PLAN = Quadruped(
     tail=(2, (1.15, 0.9), (0.08, 0.03), (0.06, 0.03)), tail_from=(0, 1.08, 0.9),
     paw=(0.0, -0.18, -0.08), toe=(0.0, -0.24, -0.16),
     trunk=([(0, 1.14, 0.86), (0, 0.85, 0.95), (0, 0.2, 1.0), (0, -0.45, 0.98), (0, -0.78, 0.98)],
-           [(0.0, 0.08, 0.08, 0.08), (0.08, 0.3, 0.22, 0.3), (0.2, 0.38, 0.25, 0.38), (0.5, 0.38, 0.26, 0.4),
-            (0.75, 0.4, 0.33, 0.4), (0.92, 0.3, 0.26, 0.3), (1.0, 0.22, 0.2, 0.22)]),
+           [(0.0, 0.1, 0.1, 0.1), (0.08, 0.39, 0.29, 0.39), (0.2, 0.49, 0.33, 0.49), (0.5, 0.49, 0.34, 0.52),
+            (0.75, 0.52, 0.43, 0.52), (0.92, 0.39, 0.34, 0.39), (1.0, 0.29, 0.26, 0.29)]),
     head=([(0, -0.74, 1.0), (0, -0.95, 1.0), (0, -1.15, 0.93), (0, -1.33, 0.87)],
           [(0.0, 0.2, 0.18, 0.18), (0.35, 0.23, 0.18, 0.17), (0.7, 0.12, 0.1, 0.1), (0.92, 0.08, 0.07, 0.07),
            (1.0, 0.04, 0.04, 0.04)]),
     fore=[(0.0, 0.2, 0.2, 0.2), (0.3, 0.16, 0.16, 0.16), (0.55, 0.12, 0.12, 0.12), (0.85, 0.1, 0.1, 0.1),
           (0.92, 0.11, 0.08, 0.08), (1.0, 0.09, 0.05, 0.05)],
-    hind=[(0.0, 0.22, 0.22, 0.22), (0.3, 0.18, 0.18, 0.18), (0.5, 0.12, 0.12, 0.12), (0.75, 0.09, 0.09, 0.09),
-          (0.85, 0.1, 0.07, 0.07), (1.0, 0.08, 0.04, 0.04)],
-    nape=(-0.82, -0.74))
+    hind=[(0.0, 0.245, 0.245, 0.245), (0.3, 0.2, 0.2, 0.2), (0.5, 0.135, 0.135, 0.135), (0.75, 0.1, 0.1, 0.1),
+          (0.85, 0.11, 0.08, 0.08), (1.0, 0.09, 0.045, 0.045)],
+    nape=(-0.82, -0.74), decimate=0.12)
 SKELETON = PLAN.skel
+SKELETON.joints['wound'] = ('head', (0.04, -1.1, 1.12))   # shown only as it is struck
+SKELETON.order.append('wound')
 
 
 def rest(j):
@@ -44,8 +47,10 @@ def rest(j):
 def palette():
     mats = {
         # a grizzly's coat is one brown, its muscles shading it: the mottle barely there, or it reads as spots
-        'fur': materials.speckle('fur', (0.22, 0.095, 0.03), (0.3, 0.13, 0.04), scale=30.0, at=0.42, rough=0.85,
-                                 metal=0.0),
+        'fur': hides.hide('fur', (0.17, 0.07, 0.024), (0.34, 0.16, 0.05), mottle=5.0, grain=70.0, relief=0.4,
+                          relief_scale=90.0, rough=0.85, spec=0.25),
+        'muzzle': hides.hide('muzzle', (0.26, 0.13, 0.05), (0.36, 0.19, 0.08), mottle=8.0, relief=0.2, rough=0.8),
+        'mouth': materials.plain('mouth', (0.25, 0.04, 0.02), rough=0.6, spec=0.3),
         'claw': materials.plain('claw', (0.6, 0.58, 0.55), rough=0.3, spec=0.6),
         'eye': materials.plain('eye', (0.02, 0.01, 0.005), rough=0.2, spec=0.7),
         'nose': materials.plain('nose', (0.03, 0.015, 0.01), rough=0.4, spec=0.5),
@@ -70,13 +75,13 @@ def ref_class(rgb):
 
 
 def _claws(put, M, s, joint, tip, length, spread):
-    """Four long pale claws off a paw's tip, curved down."""
+    """Five long pale hooked claws on top of a paw's toes, fanned, curving down in front of it."""
     x = 1.0 if s == 'L' else -1.0
     w = rest(joint)
-    for k, d in enumerate((-1.5, -0.5, 0.5, 1.5)):
-        a = w + Vector((tip[0] * x + d * spread, tip[1] + 0.03, tip[2] + 0.02))
-        b = a + Vector((d * spread * 0.6, -length, -length * 0.45))
-        put(rigid(f'claw_{joint}{k}', loft(f'claw_{joint}{k}', a[:], b[:], [(0, 0.014, 0.01), (1, 0.003, 0.003)],
+    for k, d in enumerate((-2, -1, 0, 1, 2)):
+        a = w + Vector((tip[0] * x + d * spread, tip[1] - 0.02, tip[2] + 0.06))
+        b = a + Vector((d * spread * 0.6, -length * 0.75, -length * 0.9))
+        put(rigid(f'claw_{joint}{k}', loft(f'claw_{joint}{k}', a[:], b[:], [(0, 0.018, 0.013), (1, 0.004, 0.004)],
                                            M['claw'], n=6, subsurf=1)), joint)
 
 
@@ -89,8 +94,17 @@ def build(M):
         hang(parts, SKELETON, ob, joint, rides)
     put(rigid('jaw', loft('jaw', (0, -0.95, 0.84), (0, -1.3, 0.8), [(0, 0.12, 0.06), (0.6, 0.09, 0.05), (1, 0.05, 0.03)],
                           M['fur'], n=12)), 'jaw', 'head')
-    for x in (1, -1):
-        put(rigid(f'ear_{x}', blob_mesh(f'ear_{x}', [blob((0.15 * x, -0.86, 1.15), (0.055, 0.03, 0.05),
+    # a brow over the eyes and a lighter muzzle, the mouth's red lining under it
+    put(rigid('brow', blob_mesh('brow', [blob((0, -1.06, 1.08), (0.16, 0.05, 0.04))], res=0.008), M['fur']),
+        'head', 'head')
+    put(rigid('muzzle', blob_mesh('muzzle', [blob((0, -1.26, 0.92), (0.11, 0.12, 0.08))], res=0.008), M['muzzle']),
+        'head', 'head')
+    put(rigid('mouth', blob_mesh('mouth', [blob((0, -1.22, 0.84), (0.09, 0.1, 0.02))], res=0.006), M['mouth']),
+        'head', 'head')
+    put(rigid('blood', blob_mesh('blood', [blob(rest('wound')[:], (0.06, 0.04, 0.04))], res=0.01), M['mouth']),
+        'wound', 'head')
+    for x in (1, -1):   # round ears at the head's top corners
+        put(rigid(f'ear_{x}', blob_mesh(f'ear_{x}', [blob((0.19 * x, -0.84, 1.17), (0.08, 0.035, 0.075),
                                                            along=(0.3 * x, -0.5, 1.0))], res=0.006), M['fur']),
             'head', 'head')
         put(rigid(f'eye_{x}', blob_mesh(f'eye_{x}', [blob((0.1 * x, -1.08, 1.04), (0.02, 0.02, 0.015))], res=0.004),
@@ -98,33 +112,36 @@ def build(M):
     put(rigid('nose', blob_mesh('nose', [blob((0, -1.36, 0.9), (0.05, 0.03, 0.04))], res=0.005), M['nose']),
         'head', 'head')
     for s in 'LR':
-        _claws(put, M, s, f'wrist_{s}', PLAN.paw, 0.12, 0.035)
-        _claws(put, M, s, f'hock_{s}', PLAN.toe, 0.08, 0.035)
+        _claws(put, M, s, f'wrist_{s}', PLAN.paw, 0.14, 0.035)
+        _claws(put, M, s, f'hock_{s}', PLAN.toe, 0.09, 0.035)
     return [body, tail], parts
 
 
 def walk(frame, n=4):
-    rot = PLAN.walk_legs(frame / n, fore=(18, 35, 25), hind=(18, 20, 25, 8))
-    rot.update({'neck': (8, 0, 0), 'head': (4, 0, 0), 'jaw': (12, 0, 0), 'spine': (0, 0, 3 * math.sin(
+    rot = PLAN.walk_legs(frame / n, fore=(34, 30, 30), hind=(36, 25, 30, 12))
+    rot.update({'neck': (0, 0, 0), 'head': (0, 0, 0), 'jaw': (20, 0, 0), 'spine': (0, 0, 3 * math.sin(
         2 * math.pi * frame / n))})
     return rot, None, 0.0
 
 
-# the strike: crouched forward on all fours, rearing up with the forepaws raised, the swipe down and out, and coming
-# down
-ATTACK = [(6, -25, 25, 25), (-75, -130, 40, 35), (-70, -80, 10, 30), (-55, -40, 20, 20)]   # pitch, shoulder, elbow, jaw
+# the strike: crouched forward on all fours, then leaning in reared, one forepaw raised over the head and one swept
+# wide, both swept forward, and coming down. Each frame's pitch, the jaw, and each arm's (shoulder swing, its spread
+# out, elbow): the left and the right swing apart, as Daggerfall's do
+ATTACK = [(6, 25, (-25, 0, 25), (-25, 0, 25)), (-55, 35, (-125, -10, 15), (-80, -40, 20)),
+          (-60, 30, (-165, 0, 10), (-95, -10, 5)), (-45, 20, (-95, 0, 10), (-85, 0, 10))]
 
 
 def attack(frame, n=4):
-    pitch, sh, el, jaw = ATTACK[frame]
-    rot = {'pelvis': (pitch, 0, 0), 'neck': (-pitch * 0.3, 0, 0), 'head': (-pitch * 0.25, 0, 0), 'jaw': (jaw, 0, 0)}
+    pitch, jaw, left, right = ATTACK[frame]
+    rot = {'pelvis': (pitch, 0, 0), 'neck': (-pitch * 0.45, 0, 0), 'head': (-pitch * 0.4, 0, 0), 'jaw': (jaw, 0, 0)}
     if pitch > 0:   # on all fours: the forelegs reach forward, the hind legs bunched under to spring
         for s in 'LR':
-            rot.update({f'shoulder_{s}': (sh, 0, 0), f'elbow_{s}': (el, 0, 0), f'hip_{s}': (-15, 0, 0),
+            rot.update({f'shoulder_{s}': (left[0], 0, 0), f'elbow_{s}': (left[2], 0, 0), f'hip_{s}': (-15, 0, 0),
                         f'knee_{s}': (-25, 0, 0), f'hock_{s}': (25, 0, 0)})
         return rot, None, 0.0
-    for s, x in (('L', 1), ('R', -1)):
-        rot[f'shoulder_{s}'] = (sh, -15 * x, 0)
+    rot['tail_0'] = (-pitch * 0.9, 0, 0)   # the tail kept level against the rump, not hanging between the legs
+    for (s, x), (sh, spread, el) in zip((('L', 1), ('R', -1)), (left, right)):
+        rot[f'shoulder_{s}'] = (sh, spread * x, 0)
         rot[f'elbow_{s}'] = (el, 0, 0)
         rot[f'wrist_{s}'] = (-20, 0, 0)
         rot[f'hip_{s}'] = (-pitch * 0.85, 0, 0)   # the hind legs turned back under the reared body, feet down
@@ -135,9 +152,11 @@ def attack(frame, n=4):
 
 def hurt(frame, n=1):
     pitch = -50
-    rot = {'pelvis': (pitch, 0, 0), 'neck': (-10, 0, 6), 'head': (-20, 0, 8), 'jaw': (35, 0, 0)}
+    # reared, the face still toward the viewer and tilted, the arms flung out
+    rot = {'pelvis': (pitch, 0, 0), 'neck': (25, 0, 6), 'head': (15, 0, 8), 'jaw': (35, 0, 0),
+           'tail_0': (-pitch * 0.9, 0, 0)}
     for s, x in (('L', 1), ('R', -1)):
-        rot[f'shoulder_{s}'] = (-50, -20 * x, 0)
+        rot[f'shoulder_{s}'] = (-50, -35 * x, 0)
         rot[f'elbow_{s}'] = (40, 0, 0)
         rot[f'hip_{s}'] = (-pitch * 0.85, 0, 0)
         rot[f'hock_{s}'] = (-pitch * 0.15 + 10, 0, 0)
@@ -145,7 +164,8 @@ def hurt(frame, n=1):
 
 
 def idle(frame, n=1):
-    rot = PLAN.walk_legs(0.0, 0.2)
+    rot = PLAN.walk_legs(0.0, 0.6)
+    rot['hip_R'] = (rot['hip_R'][0] + 20, 0, 0)   # the far hind leg stretched back
     rot.update({'neck': (12, 0, 0), 'head': (4, 0, 0), 'jaw': (6, 0, 0)})
     return rot, None, 0.0
 
@@ -155,7 +175,9 @@ ANIMS = {'walk': walk, 'attack': attack, 'hurt': hurt, 'idle': idle}
 
 def pose_for(anim, frame, yaw, adj=None):
     rot, planted, lift = ANIMS[anim](frame)
-    return PLAN.pose(rot, planted, lift, yaw, adj)
+    p = PLAN.pose(rot, planted, lift, yaw, adj)
+    p.scales = {'wound': 1.0 if anim == 'hurt' else 0.0}
+    return p
 
 
 PARAMS = {a: PLAN.params(tail_bones=(0,)) for a in ANIMS}
