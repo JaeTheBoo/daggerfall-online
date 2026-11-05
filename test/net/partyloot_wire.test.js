@@ -33,6 +33,7 @@ import { readFileSync } from 'node:fs';
 import * as acorn from 'acorn';
 import { OnlineSession, FOES_MS, FOES_FULL_MS } from '../../src/net/online.js';
 import { isWorldRoom, isCellRoom, actFrameFits, ACT_HZ_MAX, respawnDue, sharedClassicMinutes, validFoeRecord, FOE_HEALTH_MAX, FOE_LEVEL_MAX, FOES_FRAME_MAX, FOES_STALE_MS } from '../../src/net/wire.js';
+import { sweepRespawns, RESPAWN_SWEEP_S } from '../../src/systems/dungeon/dungeonRespawn.js';   // the host's respawn sweep reads them
 import { quietFoesGate } from '../../src/net/foesQuiet.js';
 import { createSeatClock } from '../../src/net/seatLive.js';   // PIN MOVED: FIELD BUGS 2026-10-18d SEAT-LIVE - onFoes tells the seat clock it heard the seat (world.js `seatClock`), where it stamped `_foesInAt`
 import { ARENA_PUPPET_OWNER } from '../../src/net/arena/arenaLaw.js';
@@ -194,7 +195,7 @@ function dungeon(id, { authority, level, luck, renown, seed, foraging, partners,
     opts: { selfId: () => id, onActions: (data) => { told.push(JSON.parse(JSON.stringify(data))); return send(data); }, onLootClaimed: () => {}, partyLevels: () => partners, roomHost: () => seat(), onFoeHit: () => assert.fail('the host applies its own blows') },
     _sharedStamp: `st${seed}`, clearSurplus: () => {},
     addItem, stacksWith, isGoldPieces, addGoldPieces, addCarryClaims, pieceKg, isEquipped, unequipItem, neverPeerHanded, notCarried,   // AUDIT AUTO-HOLD: the give asks it (no realm session here: no filter)
-    _wallNow: () => clock.t, performance: { now: () => clock.t }, respawnDue, validLootList, peerHanded, LOOT_LIST_MAX, LOOT_NEWER_TEXT, ENEMY_BASICS, corpseTextureOf,   // AUDIT DEX A1: the corpse mints read it
+    _wallNow: () => clock.t, performance: { now: () => clock.t }, respawnDue, sweepRespawns, RESPAWN_SWEEP_S, validLootList, peerHanded, LOOT_LIST_MAX, LOOT_NEWER_TEXT, ENEMY_BASICS, corpseTextureOf,   // AUDIT DEX A1: the corpse mints read it
     isClassEnemyId, enemyEntityType,
     generateLootItems: generateItems, addPileLootExtras, rollLootRarity, pileSource, dungeonRarityTier, dungeonFamily, stampWonWeapons,
     spawnEnemyLoot, wildLootAfter, grantEliteLoot, rollCorpseKit, raiseEnemyDeath, capFoeLoot, rollRoomBonus, egFindStruck, egFindKill, championTraitFor,
@@ -235,7 +236,6 @@ function dungeon(id, { authority, level, luck, renown, seed, foraging, partners,
     function grants() { return null; }   // FOE-BOUNDS: applyFoeRecord asks the grants' host - none open here (src/scenes/grantHost.js's own tests judge it)
     ${['_runsFoe', 'damageFoe', 'freeCorpse', 'setFoeDead', 'spawnCorpse', 'applyFoeRecord', 'fitMaxima', 'roomRecord', 'foesFrame', 'applyFoesFrame', 'applySharedRecords', 'applyFoes', 'rollPileItems'].map(fnSrc).join('\n')}
     let _respawnSweptAt = -Infinity;
-    const RESPAWN_BURST = 4;
     ${fnSrc('respawnSweep')}
     function openInventory(lootItems, onEmptied = null, { lootHooks = null, lootKey = null } = {}) {
       const onClose = ${ON_CLOSE};

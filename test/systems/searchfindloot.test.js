@@ -100,7 +100,6 @@ const PLAYER = `
   ${fnSrc('openInventory')}
   const api = { takeLoot: ${memberSrc('takeLoot')} };
   let _respawnSweptAt = -Infinity;
-  const RESPAWN_BURST = 4;
   ${fnSrc('respawnSweep')}
   return { api, applyActions, respawnSweep, roomClaimTick: typeof roomClaimTick === 'function' ? roomClaimTick : () => {} };
 `;

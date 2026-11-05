@@ -23,6 +23,7 @@ import { hasBowAttack, makeEnemiesHostile } from '../../src/scenes/hostCombat.js
 import { FOES_FULL_MS, FOE_HEALTH_MAX, FOE_LEVEL_MAX, HIT_HZ_MAX } from '../../src/net/wire.js';
 import { OWNER_TM_MOD } from '../../src/net/ownerClock.js';
 import { GS_FOES_MS } from '../../src/net/gsWire.js';
+import { dungeonRespawnMsAt, dungeonRespawnDue, sweepRespawns, RESPAWN_SWEEP_S } from '../../src/systems/dungeon/dungeonRespawn.js';
 import { stockSheet } from './character.js';
 
 /** A foe hunts the seat that struck it last for this long, whoever stands nearer. */
@@ -83,6 +84,9 @@ export class RoomFoes {
     /** The level the roster was drawn at: the first seat's. */
     this.playerLevel = 1;
     this.ready = null;
+    /** The dungeon's respawn time. A room the server builds is a MAPS.BSA dungeon, never one of the zone's. */
+    this.respawnMs = dungeonRespawnMsAt(level.location);
+    this.sweptAt = -Infinity;
     this.seq = 0;
     this.sentAt = -Infinity;
     this.fullAt = -Infinity;
@@ -110,7 +114,7 @@ export class RoomFoes {
     for (const e of list) {
       try {
         const foe = await this._build(e, playerLevel);
-        if (foe) built.push(foe);
+        if (foe) built.push(Object.assign(foe, { src: e }));
       } catch (err) {
         // The client skips a foe it cannot build, so the server does too and the indices stay the same.
         this.log(`foes: ${this.key} skipped a ${e.mobileType}: ${err?.message ?? err}`);
@@ -163,6 +167,39 @@ export class RoomFoes {
     return { i: -1, t: e.mobileType, gender, entity, ai, attack, dead: false, a: 0, swings: 0, target: null, by: null, byMs: -Infinity, killedBy: null, killedMs: -Infinity, sent: null, maxSent: false, trail: new Float64Array(TRAIL_TICKS * 3), trailN: 0, banks: new WeakMap() };
   }
 
+  /** Once each RESPAWN_SWEEP_S, the dead foes past the dungeon's respawn time stand again, by the client host's own sweep. */
+  _respawn(nowMs) {
+    if (nowMs - this.sweptAt < RESPAWN_SWEEP_S * 1000) return;
+    this.sweptAt = nowMs;
+    const due = (foe) => !foe.rising && dungeonRespawnDue(foe.killedMs, nowMs, this.respawnMs);
+    sweepRespawns(this.foes, this.foes.length, due, (i) => this._rise(i));
+  }
+
+  /**
+   * The dead foe at `i` built again from its layout record by the roster's own build: a new entity at full health on
+   * its marker, with its layout's hostility, the room's level and its own gender. The new foe has no killer, no trail
+   * and no record sent, so the next frame says the index is alive. A build that fails leaves the body for the next sweep.
+   */
+  _rise(i) {
+    const dead = this.foes[i];
+    dead.rising = true;
+    const fail = (why) => {
+      dead.rising = false;
+      this.log(`foes: ${this.key} did not stand the ${dead.t} at ${i} again: ${why}`);
+    };
+    this._build({ ...dead.src, gender: dead.gender }, this.playerLevel).then(
+      (foe) => {
+        if (this.foes[i] !== dead) return;
+        if (!foe) return fail('no foe for its record');
+        foe.i = i;
+        foe.src = dead.src;
+        this.foes[i] = foe;
+      },
+      (err) => fail(err?.message ?? err),
+    );
+    return true;
+  }
+
   /** The seat a foe hunts: the one that struck it last while that is fresh, else the nearest, held unless another is much nearer. */
   _targetOf(f, bodies, nowMs) {
     if (f.by && nowMs - f.byMs < STRUCK_BY_MS) {
@@ -192,6 +229,7 @@ export class RoomFoes {
     const dt = this.lastMs == null ? SIM_TICK_MS / 1000 : foeFrameDt(Math.max(0, nowMs - this.lastMs) / 1000);
     this.lastMs = this.nowMs = nowMs;
     if (!this.foes.length) return;
+    this._respawn(nowMs);
     const bodies = [];
     for (const seat of players.values()) if (seat.shadow?.anchored && seat.shadow.motor) bodies.push({ seat, feet: seat.shadow.motor.pos });
     for (const f of this.foes) {
