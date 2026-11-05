@@ -10,6 +10,7 @@ hand held.
 
 The landmarks are screen points read off WEAPON09.CIF's frames, numbers only. Each key holds the bow's turn, the arrow,
 the drawing hand and the draw (the frame's stage of the shot); the fitter is free in the rest."""
+import itertools
 import json
 import os
 import sys
@@ -27,10 +28,10 @@ SPEC = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'specs', 'WEAPON
 # line) on the 320x200 screen (None where not seen), points on the braced string (a drawn one's is the nock's: past
 # it Daggerfall's string does not run as a drawn one would), and its stage: the arrow nocked, the drawing hand there,
 # how far the string is drawn; where the hand is, its index's middle joint and knuckle and the curled middle finger's;
-# once loosed, the flying arrow's point and tail
+# once loosed, the flying arrow's point and tail; where the nock lies below the screen, a point the shaft passes
 LANDMARKS = {
-    0: dict(grip=(209, 195), collar=(254, 173), head=(191, 156), nock=None, string=((320, 188), (296, 199)), arrow=1,
-            hand=0, draw=0.0),
+    0: dict(grip=(209, 195), collar=(254, 173), head=(191, 156), nock=None, shaft=(200, 199),
+            string=((320, 188), (296, 199)), arrow=1, hand=0, draw=0.0),
     1: dict(grip=(192, 160), collar=(242, 126), head=(181, 136), nock=(229, 175), string=(), arrow=1, hand=1,
             draw=0.05, pip=(213, 169), mcp=(254, 162), curl=(236, 196)),
     2: dict(grip=(194, 138), collar=(237, 101), head=(192, 119), nock=(248, 141), string=(), arrow=1, hand=1,
@@ -92,19 +93,30 @@ def _points(S, p, elbows, hand):
     return out
 
 
+def _off_line(q, a, b):
+    """How far screen point `q` lies off the line through the projected points `a` and `b`, in pixels."""
+    a, b = np.array(a[:2]), np.array(b[:2])
+    n = np.array([b[1] - a[1], a[0] - b[0]]) / max(np.linalg.norm(b - a), 1e-9)
+    return float((np.array(q) - a) @ n)
+
+
 def eye_of(way, at):
     """How squarely a surface facing `way` at camera point `at` faces the eye: 1 straight at it, 0 edge on."""
     return -float(way @ (at / max(np.linalg.norm(at), 1e-9)))
 
 
-def _pose(x):
+def _pose(x, t):
+    """The pose at free values `x` for frame `t`: a nocked arrow is not loosed at all, since a loose however small
+    would turn it by the flight's angles."""
     p = dict(zip(FREE, x))
+    if not t.get('loose'):
+        p.update(loose=0.0, fly_yaw=0.0, fly_pitch=0.0)
     return {'base': [p['bu'], p['bv']], 'depth': p['depth'], 'tip': [p['tu'], p['tv']], **{k: p[k] for k in FREE[5:]},
             **GRIP}
 
 
 def _residuals(x, S, t, elbows, hand):
-    p = _pose(x)
+    p = _pose(x, t)
     M, short = fpstage.pose_matrix(p, S, fpbow.AXIS)
     pts = _points(S, p, elbows, hand)
     back = M[:3, :3] @ pts.pop('back_L')
@@ -116,9 +128,9 @@ def _residuals(x, S, t, elbows, hand):
         if t.get(k) is not None:
             w = HAND_WEIGHT if k in HAND else 1.0
             r += [(at[k][0] - t[k][0]) * w, (at[k][1] - t[k][1]) * w]
-    a, b = np.array(at['nock'][:2]), np.array(at['top'][:2])   # the string from the nock to the upper tip
-    n = np.array([b[1] - a[1], a[0] - b[0]]) / max(np.linalg.norm(b - a), 1e-9)
-    r += [float((np.array(q) - a) @ n) for q in t['string']]
+    r += [_off_line(q, at['nock'], at['top']) for q in t['string']]   # the string from the nock to the upper tip
+    if t.get('shaft') is not None:
+        r += [_off_line(t['shaft'], at['nock'], at['head'])]
     # the bow arm's elbow under the screen in the fist's own column and toward the eye: the forearm foreshortened
     # behind the fist, as Daggerfall's is, never laid along the stave
     u, v, d = at['elbow_L']
@@ -134,8 +146,7 @@ def _residuals(x, S, t, elbows, hand):
         if t.get('mcp') is None:   # its knuckle past the right edge
             r += [max(0.0, 322 - at['mcp'][0])]
     r += [(p[k] - fpbow.REST[k]) / 30.0 for k in ('r_hook', 'r_curl')]   # the fingers hooked as at rest unless shown
-    r += [(p['depth'] - DEPTH) * 150, 0.0 if t.get('loose') else p['loose'] * 100]
-    r += [p[k] / 10.0 * (1.0 if t.get('loose') else 10.0) for k in ('fly_yaw', 'fly_pitch')]
+    r += [(p['depth'] - DEPTH) * 150] + [p[k] / 10.0 for k in ('fly_yaw', 'fly_pitch')]
     return np.array(r + [short * 300, (p['draw'] - t['draw']) * (20 if t['hand'] else 50)], float)
 
 
@@ -150,15 +161,15 @@ def solve(S, f, t):
     best = None
     # the archer's side of the bow toward the eye; the drawing hand turned every way about the arrow it holds
     hands = (-120.0, -40.0, 40.0, 120.0) if t['hand'] else (0.0,)
-    for roll in (-170.0, -140.0, 170.0, 150.0):
-        for rr in hands:
-            x0 = [g[0], g[1], DEPTH, g[0] + axis[0] * 500, g[1] + axis[1] * 500, roll, t['draw'], rr,
-                  fpbow.REST['r_hook'], fpbow.REST['r_curl'], 3.0 if t.get('loose') else 0.0, 0.0, 0.0]
-            sol = least_squares(_residuals, x0, args=(S, t, elbows, hand), bounds=(lo, hi), diff_step=1e-3,
-                                max_nfev=400)
-            if best is None or sol.cost < best.cost:
-                best = sol
-    p = _pose(best.x)
+    # a loosed arrow from just off the bow and from far down its flight: a near one long on the screen, a far one small
+    flights = (0.05, 3.0) if t.get('loose') else (0.0,)
+    for roll, rr, flown in itertools.product((-170.0, -140.0, 170.0, 150.0), hands, flights):
+        x0 = [g[0], g[1], DEPTH, g[0] + axis[0] * 500, g[1] + axis[1] * 500, roll, t['draw'], rr,
+              fpbow.REST['r_hook'], fpbow.REST['r_curl'], flown, 0.0, 0.0]
+        sol = least_squares(_residuals, x0, args=(S, t, elbows, hand), bounds=(lo, hi), diff_step=1e-3, max_nfev=400)
+        if best is None or sol.cost < best.cost:
+            best = sol
+    p = _pose(best.x, t)
     for k in ('roll', 'r_roll'):
         p[k] = (p[k] + 180.0) % 360.0 - 180.0
     return p, float(best.cost)
