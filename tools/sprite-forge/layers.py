@@ -43,6 +43,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, '..', '..'))
 SPECS = os.path.join(HERE, 'specs')
 LOOKS = os.environ.get('FORGE_LOOKS') or os.path.join(ROOT, 'src', 'systems', 'studioArt', 'forgeLooks.json')
+# the skin of a face under a helm, drawn in its own colours and never graded: Daggerfall's helmed faces are drawn in
+# a run of browns from (47, 31, 15) to (173, 127, 78) (TEXTURE.399, 478, 487, 488), far under the bare skin's
+FACE_SKIN = (132, 98, 64)
 # an armour piece over what is worn under it on the torso: a belt or a sash stands 4 cm off the body, and under a
 # cuirass its own belt lies over it (forgeLayers.js `cover`)
 ARMOUR_COVER = 0.07
@@ -118,6 +121,7 @@ def load_body(body):
     if os.path.exists(grade):
         forge.GRADE.update(json.load(open(grade)))
     forge.GRADE.setdefault('metal', armour.METAL_GRADE)   # the armour's metal onto Daggerfall's metal band
+    forge.GRADE.setdefault('mail', armour.MAIL_GRADE)     # and its mail, on a body whose own outfit has none
     forge.GRADE.setdefault('bowmetal', BOW_METAL_GRADE)   # and a bow's, its shade kept on the band
     fits = json.load(open(path.replace('.json', '-fit.json')))
     sword_spec = json.load(open(os.path.join(SPECS, f"{b['sword']}.json")))
@@ -198,22 +202,12 @@ class Dressed(Bare):
         self.W = {j: np.array(m) for j, m in pose.world().items()}
 
 
-def swing(fighter):
-    """The hinges of the cloth panels hung on `fighter` since it was shaped (an armour set's loin panels), so they
-    swing with the thighs as the class fighters' do (poses.py `CLOTH`)."""
-    from body import coords
-    for ob, _ in fighter.parts:
-        if ob.name not in fighter.hinges and poses.swings(ob.name) is not None:
-            fighter.hinges[ob.name] = poses.hinge(coords(ob.data))
-
-
 def envelope(body):
     """A fighter wearing every armour set at once over the body: what a drape worn over armour hangs clear of."""
     E = Dressed(body)
     for m in armour.MATERIALS:
         _, skins = armour.dress(E.M, E.skins[0], E.parts, m, pieces=('cuirass', 'greaves', 'boots'),
                                 woman=body == 'female')
-        swing(E)
         for sk in skins:
             bpy.data.objects.remove(sk.ob, do_unlink=True)
     for ob in [ob for ob in bpy.data.objects if ob.type == 'MESH' and ob.name.startswith('armour_')]:
@@ -226,9 +220,10 @@ class Layer:
     `drapes` are made again each frame over `over` (its own fighter, or the armour's envelope); its free objects (the
     drapes, the gauntlets' covers) are rastered as they stand."""
 
-    def __init__(self, name, fighter, obs, classify, drapes=(), over=None, dye=False, order=0.0, cover=0.0):
+    def __init__(self, name, fighter, obs, classify, drapes=(), over=None, dye=False, order=0.0, cover=0.0, casters=()):
         self.name, self.fighter, self.obs = name, fighter, set(obs) | {d.ob for d in drapes}
         self.drapes, self.over, self.dye, self.order, self.cover = list(drapes), over, dye, order, cover
+        self.casters = list(casters)   # unseen, but casting their shadow on it (a helm's on the face under it)
         names = {ob.name for ob in obs}
         sub = SimpleNamespace(
             skins=[sk for sk in fighter.skins if sk.ob.name in names],
@@ -335,12 +330,11 @@ def armour_layers(body, classify, materials_=None):
         mat, skins = armour.dress(A.M, A.skins[0], A.parts, m, woman=body == 'female')
         A.skins += skins
         A.covers = armour.gauntlet_hands(A.hands, mat, armour.STYLE[m])
-        swing(A)
         by = {}
         for ob in [ob for ob, _ in A.parts] + [c for _, c in A.covers]:
             if ob.name.startswith('armour_'):
                 piece = ob.name.split('.')[0][len('armour_'):]
-                by.setdefault('cuirass' if piece == 'loin' else piece, []).append(ob)   # its loin panels with it
+                by.setdefault(piece, []).append(ob)
         by.setdefault('cuirass', []).extend(sk.ob for sk in skins[1:])   # its mail skirt, worn with the cuirass
         for piece in armour.PIECES:   # its metal grey, which the game lays the set's ramp on; none where the set has
             if not by.get(piece):     # no such piece (chain's pauldrons are its hauberk's)
@@ -348,7 +342,40 @@ def armour_layers(body, classify, materials_=None):
             out.append(Layer(f'{piece}_{m.lower()}', A, by.get(piece, []), classify, dye='metal',
                              order=clothes.ORDER['armour'], cover=ARMOUR_COVER))
         out.append(Layer(f'under_{m.lower()}', A, [skins[0].ob], classify, dye='metal', order=clothes.ORDER['skin']))
+        if by.get('helm'):   # the face under the helm, painted as Daggerfall paints it: the brow and eyes in its shade
+            b = A.skins[0]
+            face = b.shell(f'paint.face_{m.lower()}', painted_face(b, m, body == 'female'), b.rest[:, 2] > model.FACE_Z,
+                           0.0015)
+            attrs = face.me.attributes   # its paint read off the shaped head it was placed on, not the body as built
+            if 'rest.001' in attrs:
+                attrs.remove(attrs['rest'])
+                attrs['rest.001'].name = 'rest'
+            A.skins.append(face)
+            out.append(Layer(f'face_{m.lower()}', A, [face.ob], classify, order=clothes.ORDER['skin']))
     return out
+
+
+def painted_face(b, name, woman):
+    """The skin of a face under a helm painted as Daggerfall's faces read at a sprite's size, placed off this head's
+    own nose: the brim's shade across the brow, the eyes dark under it, the cheeks hollowed, the mouth a line below
+    the nose, the jaw's shadow under it (a man's darker, as a beard's). Painted, not cast: a cast shadow lays the
+    whole face in one flat brown at the skin grade's floor."""
+    piece = np.array(anatomy.PIECES)[np.argmax(b.alpha, axis=1)]
+    p = b.rest[piece == 'skull']
+    ridge = p[(np.abs(p[:, 0]) < 0.006) & (p[:, 2] > 1.58) & (p[:, 2] < 1.72)]
+    tip = ridge[np.argmin(ridge[:, 1])]   # the nose's tip, the face's foremost point
+    nz, ny = float(tip[2]), float(tip[1])
+    eye, mouth = nz + 0.034, nz - 0.033
+    # Daggerfall's guard's face (TEXTURE.399): its skin's red at 47 (a tenth), 79 (half) and 134 (nine tenths); eyes
+    # near black under the brim, the cheeks and the nose's tip lit, the mouth and the chin dark
+    marks = [(0.0, nz, 0.2, 0.2, 0.42),                                                  # under the helm, all of it
+             (0.0, nz - 0.004, 0.012, 0.016, -0.4),                                      # the nose's tip, lit
+             (0.0, eye + 0.016, 0.07, 0.022, 0.5),                                       # the brim's shade
+             (0.03, eye, 0.016, 0.01, 0.5), (-0.03, eye, 0.016, 0.01, 0.5),              # the eyes
+             (0.046, nz - 0.012, 0.014, 0.024, 0.15), (-0.046, nz - 0.012, 0.014, 0.024, 0.15),   # the cheeks
+             (0.0, mouth, 0.021, 0.006, 0.4),                                             # the mouth
+             (0.0, mouth - 0.03, 0.042, 0.026, 0.1 if woman else 0.35)]                   # the jaw
+    return materials.painted_face(FACE_SKIN, f'paint.face.{name.lower()}', marks, ny + 0.045)
 
 
 def build_layers(body, classify):
@@ -398,7 +425,11 @@ def render(layer, anim, frame, view, per, tmp, names):
     for ob in bpy.data.objects:
         if ob.type == 'MESH' and not layer.shows(ob):
             ob.hide_render = True
+    for ob in layer.casters:
+        ob.hide_render, ob.visible_camera = False, False
     work = stage.render_rgba(tmp)
+    for ob in layer.casters:
+        ob.hide_render, ob.visible_camera = True, True
     v, t, c, pc = layer.cloud.mesh(p, gear, pieces=True)
     if layer.free:   # what the cloud does not hold, as it stands
         dg = bpy.context.evaluated_depsgraph_get()
@@ -421,7 +452,7 @@ def render(layer, anim, frame, view, per, tmp, names):
     if forge.GRADE:
         work = forge.grade_frame(work, ids, names)
     if layer.dye:   # its cloth (or metal) exactly grey, which the game dyes; every other colour of it never quite grey
-        work = dyeable(work, ids, names, 'metal' if layer.dye == 'metal' else 'garb')
+        work = dyeable(work, ids, names, ('metal', 'mail', 'bowmetal') if layer.dye == 'metal' else ('garb',))
     on = work[..., 3] > 0
     if not on.any():
         return None
@@ -439,19 +470,18 @@ def render(layer, anim, frame, view, per, tmp, names):
     return work[cut], np.where(on, zs, np.inf)[cut], int(x0), int(y0), part[cut].astype(np.uint8)
 
 
-def dyeable(work, ids, names, cls='garb'):
-    """A garment's frame with its cloth (the `cls` materials, where unsaturated: 'garb', or an armour's 'metal') laid
-    exactly grey at its brightness, and every other texel nudged off grey: the game dyes grey and only grey
-    (forgeLayers.js)."""
+def dyeable(work, ids, names, cls=('garb',)):
+    """A garment's frame with its cloth (the `cls` materials, where unsaturated: 'garb', or an armour's 'metal' and
+    'mail') laid exactly grey at its brightness, and every other texel nudged off grey: the game dyes grey and only
+    grey (forgeLayers.js)."""
     out = work.copy()
     rgb = work[..., :3].astype(np.int16)
     on = work[..., 3] > 0
     hi, lo = rgb.max(axis=2), rgb.min(axis=2)
-    own = [names.index(c) + 1 for c in (('metal', 'bowmetal') if cls == 'metal' else (cls,)) if c in names]
-    cloth = on & np.isin(ids, own) & ((hi - lo) <= np.maximum(hi * 0.14, 6))
+    cloth = on & np.isin(ids, [names.index(c) + 1 for c in cls if c in names]) & ((hi - lo) <= np.maximum(hi * 0.14, 6))
     lum = np.round(rgb.mean(axis=2)).astype(np.uint8)
     out[cloth, 0] = out[cloth, 1] = out[cloth, 2] = lum[cloth]
-    if cls == 'metal':
+    if 'metal' in cls:
         from scipy import ndimage
         # a lone texel brighter (or darker) than all eight round it takes their nearest light: a rim's glint finer than
         # a pixel reads as a sparkle, never as an edge
@@ -532,7 +562,8 @@ def main():
     stage.setup(args.samples)
     stage.resize(*WORK)
     probe = forge.Fighter('naked', args.body, 'axe')   # the grade's material map: every palette name
-    names = sorted([*probe.M, 'garb', 'metal', 'bowmetal'])   # the cloth, the armour's metal, a bow's: the game dyes them
+    # the wardrobe's cloth, the armour's metal and a bow's, which the game dyes; a helmed face's paint, in its own colours
+    names = sorted([*probe.M, 'garb', 'metal', 'bowmetal', 'paint'])
     for ob in bpy.data.objects:
         if ob.type == 'MESH':
             bpy.data.objects.remove(ob, do_unlink=True)

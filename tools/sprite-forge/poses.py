@@ -52,9 +52,9 @@ FIST = 0.075   # wrist to the middle of a closed fist
 
 
 # the cloth that swings with the legs, rigid on the pelvis: each panel toward the front (-1) or the back (1), and the
-# share of a thigh's swing it takes. A thigh swung forward lifts the front panel; one swung back pushes the back. The
-# class fighters' panels and an armour set's (armour.py `loin`), whichever copy Blender numbers its name
-CLOTH = {'loin_front': -1.0, 'loin_back': 1.0, 'armour_loin.front': -1.0, 'armour_loin.back': 1.0}
+# share of a thigh's swing it takes. A thigh swung forward lifts the front panel; one swung back pushes the back. Each
+# outfit's panels, whichever copy Blender numbers their names (a second outfit's are `loin_front.001`)
+CLOTH = {'loin_front': -1.0, 'loin_back': 1.0}
 CLOTH_SWING = 0.55
 
 

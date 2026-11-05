@@ -1,9 +1,9 @@
 // @ts-check
 // What a character wears, as the forge's layers (tools/sprite-forge/clothes.py, armour.py): each clothing template and
 // its variant the garment it is drawn as, each piece of armour its set's piece, and the rules where they meet. A helm
-// lays a hood down, the face open under it. Armour lays a cloak, a robe or a skirt over it, not over the body. A
-// cloak over a skirt to the ankles hangs clear of it. Armour with no clothing under it has the set's padding under
-// it. A garment takes its item's dye; a set's metal takes its material's ramp.
+// lays a hood down and paints the face under it as Daggerfall paints its helmed faces. Armour lays a cloak, a robe
+// or a skirt over it, not over the body. A cloak over a skirt to the ankles hangs clear of it. Armour with no
+// clothing under it has the set's padding under it. A garment takes its item's dye; a set's metal its material's.
 
 import { EQUIP_SLOTS } from '../equip.js';
 import { isChain, isLeather, plateMetal } from '../armorMaterials.js';
@@ -101,8 +101,8 @@ export function garmentsOf(item) {
 
 /**
  * The look of what is worn: the layers its gear stacks (`drawn`: the body's) and each dyeable layer's dye, an
- * armour's its metal's (`metalDye`). A hood lies down under a helm; a drape hangs over armour, else clear of a
- * skirt to the ankles; the worn set's padding lies under armour with no clothing over the chest.
+ * armour's its metal's (`metalDye`). A hood lies down under a helm, the face painted in its shade (`face_<set>`); a
+ * drape hangs over armour, else clear of a skirt to the ankles; the set's padding lies under bare plate.
  * @param {any} slots an equip table's slots
  * @param {Record<string, string[]>} drawn the body's layers (forgeLooks.json `bodies.<body>.layers`)
  * @returns {{ gear: string[], dyes: Record<string, number> }}
@@ -111,7 +111,8 @@ export function wornLook(slots, drawn) {
   const items = WORN.map((slot) => slots?.[slot]).filter(Boolean);
   const armour = items.filter((it) => ARMOUR_PIECE[it.templateIndex] && armourSet(it));
   const clothes = items.filter((it) => GARMENTS_OF_TEMPLATE[it.templateIndex]);
-  const helmed = armour.some((it) => ARMOUR_PIECE[it.templateIndex] === 'helm');
+  const helm = armour.find((it) => ARMOUR_PIECE[it.templateIndex] === 'helm');
+  const helmed = !!helm;
   const plated = armour.some((it) => ['cuirass', 'greaves', 'boots'].includes(ARMOUR_PIECE[it.templateIndex]));
   const skirted = clothes.some((it) => garmentsOf(it).some((g) => FULL_SKIRT.has(g)));
   const hangs = plated ? (skirted ? ['plated_skirted', 'plated'] : ['plated']) : skirted ? ['skirted', 'drape'] : ['drape'];
@@ -122,6 +123,7 @@ export function wornLook(slots, drawn) {
     gear.push(layer);
     if (dye != null) dyes[layer] = dye;
   };
+  if (helm) add(`face_${armourSet(helm)}`);   // the face in the helm's shade, its eyes and mouth dark
   for (const it of armour) add(`${ARMOUR_PIECE[it.templateIndex]}_${armourSet(it)}`, metalDye(armourSet(it)));
   const body = armour.find((it) => ['cuirass', 'greaves'].includes(ARMOUR_PIECE[it.templateIndex]));
   if (body && !slots?.[EQUIP_SLOTS.ChestClothes]) add(`under_${armourSet(body)}`, metalDye(armourSet(body)));
