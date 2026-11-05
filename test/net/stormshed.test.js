@@ -408,3 +408,11 @@ test('STORM-SHED C: a character\'s harvests today are read off its own rows - th
   const plan = d1()._raw.prepare(`EXPLAIN QUERY PLAN ${sql}`).all('p', 'c', 1).map((r) => r.detail).join(' | ');
   assert.match(plan, /USING COVERING INDEX idx_node_harvests_char_day \(player=\? AND char_id=\? AND day=\?\)/);
 });
+
+test('HARVEST-DAY: a character\'s count by profession today reads today\'s rows - planned on idx_node_harvests_char_day_prof by the player, the character and the day, never idx_node_harvests_today by the player and the character (every day kept, 1,467 rows a read under load) (mutant: migration 0212 unwritten)', () => {
+  const sql = /'(SELECT profession, COUNT\(\*\) AS n FROM node_harvests WHERE player = \?1 AND char_id = \?2 AND day = \?3 GROUP BY profession)'/.exec(src('server-account/src/professions.js'))?.[1];
+  assert.ok(sql, 'the guard\'s own count, as professions.js asks it');
+  const plan = d1()._raw.prepare(`EXPLAIN QUERY PLAN ${sql}`).all('p', 'c', 1).map((r) => r.detail).join(' | ');
+  assert.match(plan, /USING COVERING INDEX idx_node_harvests_char_day_prof \(player=\? AND char_id=\? AND day=\?\)/);
+  assert.doesNotMatch(plan, /TEMP B-TREE/, 'the rows come out in the GROUP BY\'s order');
+});

@@ -1,0 +1,18 @@
+-- A character's harvests today, counted by profession, read off today's rows alone.
+--
+--   npx wrangler d1 migrations apply daggerfall-accounts --remote
+--
+-- The harvest guard counts what one character took today, by profession
+-- (professions.js, `SELECT profession, COUNT(*) ... WHERE player = ?1 AND
+-- char_id = ?2 AND day = ?3 GROUP BY profession`). SQLite planned it on
+-- idx_node_harvests_today (player, char_id, profession, day): the GROUP BY's
+-- order, with `day` past `profession`, so it searched by player and
+-- character alone and read every day the table keeps for that character -
+-- 1,467 rows a call, 9.3 million in three hours (d1 insights), the most
+-- rows of any statement while the database was overloaded. This index has
+-- the day before the profession, so the count reads today's rows and comes
+-- out in the GROUP BY's order (test/net/stormshed.test.js holds the plan).
+--
+-- It was created on the live database by hand first, the same statement;
+-- IF NOT EXISTS makes this a no-op there.
+CREATE INDEX IF NOT EXISTS idx_node_harvests_char_day_prof ON node_harvests (player, char_id, day, profession);
