@@ -137,9 +137,9 @@ export function createSeasonReskin() {
     urgent(built, at, reach = 1) {
       if (all || [...keys].some((k) => built.has(k))) return true;
       if (!reskin) return false;
-      for (const k of skins) {
-        const p = built.get(k);
-        if (p && Math.max(Math.abs(p.px - at.x), Math.abs(p.py - at.y)) <= reach) return true;
+      for (const key of skins) {
+        const pixel = built.get(key);
+        if (pixel && Math.max(Math.abs(pixel.px - at.x), Math.abs(pixel.py - at.y)) <= reach) return true;
       }
       return false;
     },

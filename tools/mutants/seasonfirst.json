@@ -38,8 +38,8 @@
   {
     "name": "SEASON-FIRST-the-reskin-unasked",
     "file": "src/world/seasonReskin.js",
-    "old": "      if (!reskin) return false;\n      for (const k of skins) {",
-    "new": "      for (const k of skins) {",
+    "old": "      if (!reskin) return false;\n      for (const key of skins) {",
+    "new": "      for (const key of skins) {",
     "tests": [
       "test/world/seasonfirst.test.js"
     ]
