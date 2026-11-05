@@ -1,4 +1,5 @@
-// The first-person forge's frames: the long blade (WEAPON04.CIF) and the fists (WEAPON10.CIF), rendered from the forge's
+// The first-person forge's frames: the long blade (WEAPON04.CIF), the battleaxe (WEAPON08.CIF) and the fists
+// (WEAPON10.CIF), rendered from the forge's
 // own weapons seen by the eye, listed by the studio and worn by the first-person weapon in place of the classic frames,
 // dyed by metal.
 //
@@ -42,6 +43,7 @@ const ARENA2 = process.env.ARENA2_PATH;
 /** Each forged weapon: its animation set, the parts its records may show, and whether every texel is metal. */
 const WEAPONS = {
   longblade: { type: WEAPON_TYPES.LongBlade, parts: ['blade'], allMetal: true },
+  battleaxe: { type: WEAPON_TYPES.Battleaxe, parts: ['axe'], allMetal: false },
   fists: { type: WEAPON_TYPES.Melee, parts: ['fist', 'boot'], allMetal: false },
 };
 const specs = readdirSync(specDir).filter((f) => /^WEAPON\d\d\.json$/.test(f)).sort()
@@ -54,8 +56,8 @@ const table = (spec, kind) => JSON.parse(readFileSync(join(specDir, `${stem(spec
 const frameCount = (spec) => spec.records.reduce((n, rec) => n + rec.frames, 0);
 const grey = (d, i) => d[i] === d[i + 1] && d[i + 1] === d[i + 2];
 
-test('FP0: the forged archives are the long blade and the fists', () => {
-  assert.deepEqual(specs.map((s) => s.archive), ['WEAPON04.CIF', 'WEAPON10.CIF']);
+test('FP0: the forged archives are the long blade, the battleaxe and the fists', () => {
+  assert.deepEqual(specs.map((s) => s.archive), ['WEAPON04.CIF', 'WEAPON08.CIF', 'WEAPON10.CIF']);
 });
 
 test('FP1: each spec is its archive\'s table - each record its state\'s, its canvas where the game draws it', () => {
@@ -294,17 +296,30 @@ test('FP9: the shape, the lamp and the grade - finite, in bounds, each grade cur
     }
     assert.ok(S.focal > 100 && S.focal < 1000, `${spec.archive} focal ${S.focal}`);
     if (spec.weapon === 'longblade') assert.ok(S.blade_w > 0 && S.blade_w < S.blade_len, 'a blade longer than wide');
+    if (spec.weapon === 'battleaxe') {   // each bit a polygon about the socket (axes.py ANGLES), the haft longer than the head
+      const corners = (p) => Array.from({ length: 11 }, (_, k) => S[`${p}_r${k}`]);
+      for (const p of ['b', 'k']) assert.ok(corners(p).every((r) => r > 0 && r < 0.5), `${p}: its corners`);
+      assert.ok(S.haft_len > Math.max(...corners('b')) + Math.max(...corners('k')), 'a haft longer than the head is wide');
+    }
     const { records: ownLights = {}, ...L } = table(spec, 'light');
     for (const light of [L, ...Object.values(ownLights)]) {
       assert.equal(light.lamp.length, 4);
       assert.ok(light.lamp.every(Number.isFinite) && light.lamp[3] > 0 && light.world >= 0, spec.archive);
     }
-    const { records: ownGrades = {}, ...base } = table(spec, 'grade');
+    const { records: ownGrades = {}, frames: frameGrades = {}, ...base } = table(spec, 'grade');
     for (const r of [...Object.keys(ownLights), ...Object.keys(ownGrades)]) {
       assert.ok(spec.records[Number(r)] && !('mirror' in spec.records[Number(r)]), `${spec.archive}: record ${r} lit apart`);
     }
+    // a frame graded apart (fpcolour.py --frames): a fitted frame of a record, its metal's brightness alone
+    for (const [key, own] of Object.entries(frameGrades)) {
+      const [r, f] = key.split(':').map(Number);
+      const rec = spec.records[r];
+      assert.ok(rec && !('mirror' in rec) && f >= 0 && f < rec.frames, `${spec.archive}: frame ${key} graded apart`);
+      for (const g of Object.values(own)) assert.ok(g.lum && !g.rgb && !g.ramp, `${spec.archive} ${key}: a metal's brightness`);
+    }
     assert.ok(Object.keys(base).length > 0, spec.archive);
-    for (const [name, g] of [...Object.entries(base), ...Object.values(ownGrades).flatMap((o) => Object.entries(o))]) {
+    for (const [name, g] of [...Object.entries(base), ...[...Object.values(ownGrades), ...Object.values(frameGrades)]
+      .flatMap((o) => Object.entries(o))]) {
       // leather's ramp: its brightness share for share, and the reference's colour at each brightness (rising), each
       // colour within 0-255
       if (g.ramp) {

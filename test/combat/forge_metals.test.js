@@ -1,4 +1,5 @@
-// Each metal's own long blade in first person: tools/sprite-forge/fpmetals.py renders WEAPON04.CIF's frames once a
+// Each metal's own long blade and battleaxe in first person: tools/sprite-forge/fpmetals.py renders WEAPON04.CIF's
+// and WEAPON08.CIF's frames once a metal (the battleaxe's: M5-M7). For the long blade it renders WEAPON04.CIF's frames once a
 // metal, each with that metal's blade (tools/sprite-forge/blades.py), and the first-person weapon wears a metal's own
 // frame where there is one, else the frame every metal shares. Either way the blade is grey, and the game dyes it.
 //
@@ -62,6 +63,75 @@ test('M1: each metal but steel has its own frame for each of the long blade\'s, 
     assert.ok(differs > frames.length / 2, `${metal}: its outline is its own in ${differs} of ${frames.length} frames`);
     if (GLOWS.includes(metal)) assert.ok(glows > 500 && glows < greys / 10, `${metal}: ${glows} glowing, ${greys} grey`);
     else assert.equal(glows, 0, `${metal}: all metal, so all grey`);
+  }
+});
+
+// The battleaxe's (tools/sprite-forge/axes.py `LOOK`, fpmetals.py --weapon battleaxe): its haft is wood, so a frame
+// is grey only where the head is; a vein's glow is full red and green (the haft's brightest is never full green).
+const axeFolder = join(root, 'public/art/studio/forge/WEAPON08');
+const axeSpec = JSON.parse(readFileSync(join(root, 'tools/sprite-forge/specs/WEAPON08.json'), 'utf8'));
+const axeFrames = axeSpec.records.flatMap((rec, r) => Array.from({ length: rec.frames }, (_, f) => `${axeSpec.archive}_${r}-${f}`));
+const axePng = (name) => readPng(readFileSync(join(axeFolder, `${name}.png`)));
+
+test('M5: each metal but steel has its own battleaxe frame for each of the file\'s, at its size, hard-edged, its own shape', () => {
+  const own = readdirSync(axeFolder).filter((n) => forgeCifFile(`forge/WEAPON08/${n}`)?.metal);
+  assert.equal(own.length, SHAPED.length * axeFrames.length, 'one frame a metal for each of the file\'s');
+  assert.ok(!own.some((n) => n.endsWith('_Steel.png')), 'steel wears the frames every metal shares');
+  for (const metal of SHAPED) {
+    let differs = 0, greys = 0, wood = 0, glows = 0;
+    for (const name of axeFrames) {
+      const at = `${name}_${metal}`, p = axePng(at), shared = axePng(name);
+      assert.deepEqual([p.width, p.height], [shared.width, shared.height], at);
+      let opaque = 0;
+      for (let i = 0; i < p.data.length; i += 4) {
+        assert.ok(p.data[i + 3] === 0 || p.data[i + 3] === 255, `${at}: alpha ${p.data[i + 3]}`);
+        if (!p.data[i + 3]) continue;
+        opaque++;
+        if (p.data[i] === p.data[i + 1] && p.data[i + 1] === p.data[i + 2]) greys++;
+        else if (p.data[i] === 255 && p.data[i + 1] === 255) glows++;
+        else wood++;
+      }
+      assert.ok(opaque > 400, `${at} draws`);
+      if (p.data.some((v, i) => i % 4 === 3 && v !== shared.data[i])) differs++;
+    }
+    assert.ok(differs > axeFrames.length / 2, `${metal}: its outline is its own in ${differs} of ${axeFrames.length} frames`);
+    assert.ok(greys > 1.5 * wood && wood > 1000, `${metal}: a grey head on a wooden haft (${greys} grey, ${wood} not)`);
+    if (GLOWS.includes(metal)) assert.ok(glows > 500, `${metal}: ${glows} glowing`);
+    else assert.ok(glows < 20, `${metal}: no glow (${glows})`);
+  }
+});
+
+test('M6: the studio serves the battleaxe a metal\'s own frame, and the shared one to steel', async () => {
+  _resetStudioArt();
+  try {
+    const shades = { 'forge/WEAPON08/WEAPON08.CIF_1-2.png': 90, 'forge/WEAPON08/WEAPON08.CIF_1-2_Orcish.png': 30 };
+    const files = Object.keys(shades);
+    const fetch = async (url) => {
+      if (url === studioUrl(STUDIO_INDEX)) return new Response(JSON.stringify({ studio: 1, files }), { status: 200 });
+      for (const [p, v] of Object.entries(shades)) {
+        if (url === studioUrl(p)) return new Response(Uint8Array.from(writePng(picture(2, 2, [v, v, v, 255]))), { status: 200 });
+      }
+      return new Response('not here', { status: 404 });
+    };
+    await installStudioArt({ fetch, decode: async (b) => readPng(b) });
+    assert.equal((await forgeWeaponPicture('WEAPON08.CIF', 1, 2, 'Orcish')).data[0], 30, 'the orcish axe\'s own');
+    assert.equal((await forgeWeaponPicture('WEAPON08.CIF', 1, 2, 'Steel')).data[0], 90, 'steel: the shared');
+  } finally {
+    _resetStudioArt();
+  }
+});
+
+test('M7 (ARENA2): the first-person battleaxe asks the forge for its metal', { skip: !ARENA2 && 'ARENA2_PATH is not set' }, async () => {
+  const pal = new DFPalette();
+  pal.load(new Uint8Array(readFileSync(join(ARENA2, 'ART_PAL.COL'))));
+  const bytes = async (name) => new Uint8Array(readFileSync(join(ARENA2, name)));
+  const renderer = { uploadTexture: (kind, key) => key };
+  for (const material of [WEAPON_MATERIALS.Ebony, WEAPON_MATERIALS.Steel]) {
+    const asked = new Set();
+    const forgeImage = async (file, r, f, metal) => { asked.add(`${file} ${metal}`); return null; };
+    await loadFpsWeaponArt(bytes, pal, renderer, WEAPON_TYPES.Battleaxe, material, null,
+      { customImage: async () => null, forgeImage });
+    assert.deepEqual([...asked], [`WEAPON08.CIF ${MATERIAL_NAMES[material]}`], `${MATERIAL_NAMES[material]}`);
   }
 });
 

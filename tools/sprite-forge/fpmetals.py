@@ -1,11 +1,13 @@
-"""The long blade's first-person frames for each metal: the first-person forge's own render of WEAPON04.CIF, its fitted
-poses, lights and grade, with each metal's blade (blades.py) in the hand.
+"""A weapon's first-person frames for each metal: the first-person forge's own render of its archive, its fitted poses,
+lights and grade, with each metal's weapon in the hand - the long blade's (blades.py, WEAPON04.CIF) or the
+battleaxe's (axes.py, WEAPON08.CIF).
 
     python -I tools/sprite-forge/fpmetals.py --out public/art/studio/forge/WEAPON04 [--metals Iron,Daedric]
+    python -I tools/sprite-forge/fpmetals.py --weapon battleaxe --out public/art/studio/forge/WEAPON08
 
-Writes `WEAPON04.CIF_<record>-<frame>_<Metal>.png` beside the forge's metal-less frames, which stay the steel's. The
-blade is still rendered grey and the game still dyes it: a metal's frames give it its own shape, its dye its colour. A
-daedric blade's veins glow in a colour of their own, which no dye touches."""
+Writes `<FILE>.CIF_<record>-<frame>_<Metal>.png` beside the forge's metal-less frames, which stay the steel's. The
+metal is still rendered grey and the game still dyes it: a metal's frames give it its own shape, its dye its colour. A
+daedric weapon's veins glow in a colour of their own, which no dye touches."""
 import argparse
 import os
 import shutil
@@ -14,41 +16,58 @@ import tempfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+import axes  # noqa: E402
 import blades  # noqa: E402
 import fpforge  # noqa: E402
 import fpmodel  # noqa: E402
 
-SPEC = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'specs', 'WEAPON04.json')
+SPECS = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'specs')
+SPEC = {'longblade': os.path.join(SPECS, 'WEAPON04.json'), 'battleaxe': os.path.join(SPECS, 'WEAPON08.json')}
 
 
 GLOW = (1.0, 0.42, 0.06)   # a daedric vein's light: past any lamp's, and never grey, so no dye touches it
+# its strength before the archive's exposure: the render's exposure lifts it with the rest, so the glow is set against
+# it and keeps one colour in every archive (4 under the long blade's exposure of -0.414)
+GLOW_STRENGTH = 4.0 * 2.0 ** -0.414
 
 
 def _glow():
     import bpy
+    import fpstage
     m = bpy.data.materials.new('glow')
     m.use_nodes = True
     b = m.node_tree.nodes['Principled BSDF']
     b.inputs['Base Color'].default_value = (*GLOW, 1)
     b.inputs['Emission Color'].default_value = (*GLOW, 1)
-    b.inputs['Emission Strength'].default_value = 4.0
+    b.inputs['Emission Strength'].default_value = GLOW_STRENGTH * 2.0 ** -fpstage.LIGHT.get('exposure', 0.0)
     return m
 
 
-def wield(metal):
-    """Put `metal`'s blade in the first-person forge's hand: its mesh and materials, its length and its girth. Gives
-    back what to restore."""
-    base, palette = dict(fpmodel.WEAPONS['longblade']), fpmodel.palette
-    look = lambda S: blades.shape(S, metal)   # noqa: E731
-    fpmodel.WEAPONS['longblade'] = {
-        **base,
-        'parts': {'blade': lambda S: blades.long_blade(S, metal)},
-        'mats': blades.materials(metal),
-        'length': lambda S, part: look(S)['blade_len'],
-        'girth': lambda S, part: look(S)['blade_w'] * (0.6 + 0.4 * look(S)['narrow']),
-        'root_r': lambda S, part: look(S)['blade_w'] / 2,
-    }
-    if 'glow' in blades.materials(metal):
+def wield(metal, weapon='longblade'):
+    """Put `metal`'s weapon in the first-person forge's hand: its mesh and materials, its length and its girth. Gives
+    back what to restore. A record drawn in a shape of its own wears the metal's look over that shape."""
+    base, palette = dict(fpmodel.WEAPONS[weapon]), fpmodel.palette
+    if weapon == 'battleaxe':
+        look = lambda S: axes.shape(S, metal)   # noqa: E731
+        mats = axes.materials(metal)
+        fpmodel.WEAPONS[weapon] = {
+            **base,
+            'parts': {'axe': lambda S: axes.battleaxe(look(S))},
+            'mats': mats,
+            'length': lambda S, part: axes.length(look(S)),
+        }
+    else:
+        look = lambda S: blades.shape(S, metal)   # noqa: E731
+        mats = blades.materials(metal)
+        fpmodel.WEAPONS[weapon] = {
+            **base,
+            'parts': {'blade': lambda S: blades.long_blade(S, metal)},
+            'mats': mats,
+            'length': lambda S, part: look(S)['blade_len'],
+            'girth': lambda S, part: look(S)['blade_w'] * (0.6 + 0.4 * look(S)['narrow']),
+            'root_r': lambda S, part: look(S)['blade_w'] / 2,
+        }
+    if 'glow' in mats:
         fpmodel.palette = lambda: {**palette(), 'glow': _glow()}
     return base, palette
 
@@ -56,18 +75,19 @@ def wield(metal):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--out', required=True)
+    ap.add_argument('--weapon', default='longblade', choices=sorted(SPEC))
     ap.add_argument('--metals', default=','.join(m for m in blades.METALS if m != 'Steel'))
     ap.add_argument('--samples', type=int, default=64)
     args = ap.parse_args()
     os.makedirs(args.out, exist_ok=True)
     for metal in [m for m in args.metals.split(',') if m]:
         work = tempfile.mkdtemp(prefix=f'fpmetal-{metal}-')
-        base, palette = wield(metal)
+        base, palette = wield(metal, args.weapon)
         try:
-            sys.argv = ['fpforge.py', '--spec', SPEC, '--out', work, '--samples', str(args.samples)]
+            sys.argv = ['fpforge.py', '--spec', SPEC[args.weapon], '--out', work, '--samples', str(args.samples)]
             fpforge.main()
         finally:
-            fpmodel.WEAPONS['longblade'], fpmodel.palette = base, palette
+            fpmodel.WEAPONS[args.weapon], fpmodel.palette = base, palette
         for name in sorted(os.listdir(work)):
             stem, ext = os.path.splitext(name)
             shutil.move(os.path.join(work, name), os.path.join(args.out, f'{stem}_{metal}{ext}'))
