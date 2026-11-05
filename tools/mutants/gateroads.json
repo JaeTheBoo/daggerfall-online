@@ -38,8 +38,8 @@
   {
     "name": "GATE-ROADS-the-paving-relaid",
     "file": "src/world/road/gateRoads.js",
-    "old": "      if (onOut ? kept(i) : paving(i)) {",
-    "new": "      if (onOut && outward && !paving(i) && townWay(i)) {",
+    "old": "      if (paving(i)) continue; // a road there already - the town's own paving, or the painter's - kept as it lies",
+    "new": "      if (false) continue; // a road there already - the town's own paving, or the painter's - kept as it lies",
     "tests": [
       "test/world/gateroads.test.js"
     ]
@@ -101,7 +101,7 @@
   {
     "name": "GATE-ROADS-a-street-widened",
     "file": "src/world/road/gateRoads.js",
-    "old": "      if (kept(out[k]) || track(out[k])) continue;\n      const ax = out[k - 1] % D,",
+    "old": "      if (paving(out[k]) || track(out[k])) continue;\n      const ax = out[k - 1] % D,",
     "new": "      if (track(out[k])) continue;\n      const ax = out[k - 1] % D,",
     "tests": [
       "test/world/gateroads.test.js"
@@ -432,25 +432,16 @@
     ]
   },
   {
-    "name": "GATE-ROADS-LANE-a-lane-repaved",
+    "name": "GATE-ROADS-LANE-the-roads-kind-unread",
     "file": "src/world/road/gateRoads.js",
-    "old": "const kept = (/** @type {number} */ i) => paving(i) || (outward && townWay(i)); // the town's own way, as it lies",
-    "new": "const kept = (/** @type {number} */ i) => paving(i); // the town's own way, as it lies",
+    "old": "const toTrack = outward && !paving(out[out.length - 1]);",
+    "new": "const toTrack = outward;",
     "tests": [
       "test/world/gateroads.test.js"
     ]
   },
   {
-    "name": "GATE-ROADS-LANE-the-lanes-not-the-roads",
-    "file": "src/world/road/gateRoads.js",
-    "old": "        if (onOut && !paving(i) && !paths[i]) paths[i] = 1;\n",
-    "new": "",
-    "tests": [
-      "test/world/gateroads.test.js"
-    ]
-  },
-  {
-    "name": "GATE-ROADS-LANE-the-crossing-paved",
+    "name": "GATE-ROADS-LANE-the-track-paved",
     "file": "src/world/road/gateRoads.js",
     "old": "tilemap[i] = farm.has(i) && !passage.has(i) ? TILE.dirt : TILE.road;",
     "new": "tilemap[i] = TILE.road;",
@@ -459,10 +450,10 @@
     ]
   },
   {
-    "name": "GATE-ROADS-LANE-the-crossing-widened",
+    "name": "GATE-ROADS-LANE-the-track-widened",
     "file": "src/world/road/gateRoads.js",
-    "old": "      if (kept(out[k]) || track(out[k])) continue;\n",
-    "new": "      if (kept(out[k])) continue;\n",
+    "old": "      if (paving(out[k]) || track(out[k])) continue;\n",
+    "new": "      if (paving(out[k])) continue;\n",
     "tests": [
       "test/world/gateroads.test.js"
     ]

@@ -206,7 +206,7 @@ export function layGateRoads(tilemap, paths, tileData, town, ground = null, { fa
   let laid = 0;
   /** A gate's road laid, out to a road within `reach` and in to the town's paving: whether it found one. */
   // a far road keeps off the town: a tile within GATE_ROAD.clear of its ground costs GATE_ROAD.hug times its own, but the
-  // town's own ways on its ground (a street, a field's border, a farm track) are walked as they lie at GATE_ROAD.lane
+  // town's own ways on its ground (a street, a field's border, a farm track) are walked at GATE_ROAD.lane
   const near = ground ? nearGround(ground, GATE_ROAD.clear) : null;
   const townWay = (/** @type {number} */ i) => !!ground?.[i] && !paths[i] && laneTile(tilemap[i]);
   const layGate = (g, reach, outward = false) => {
@@ -262,9 +262,6 @@ export function layGateRoads(tilemap, paths, tileData, town, ground = null, { fa
             return w <= 1 && townWay(i) ? GATE_ROAD.lane : w * (near[i] ? GATE_ROAD.hug : 1);
           }
         : away;
-    const kept = (/** @type {number} */ i) => paving(i) || (outward && townWay(i)); // the town's own way, as it lies
-    // where a far road must cross the town's ground it is a farm track, one dirt tile wide, as its lanes are
-    const track = (/** @type {number} */ i) => outward && !!ground?.[i];
     const out = gateWay(
       outer,
       cost,
@@ -272,6 +269,10 @@ export function layGateRoads(tilemap, paths, tileData, town, ground = null, { fa
       reach,
     );
     if (!out) return false;
+    // on the town's ground the way is laid over its lanes in the kind of the road it meets, as a way in is: a road's
+    // paved, a track's one dirt tile wide - the lane become the road, never a second one beside it
+    const toTrack = outward && !paving(out[out.length - 1]);
+    const track = (/** @type {number} */ i) => toTrack && !!ground?.[i];
     const into = inner >= 0 ? gateWay(inner, away, (i) => paving(i) && !paths[i]) : null;
     // the way out two tiles wide where there is room, as the painter lays a road: each laid step's right-hand neighbour,
     // and on a diagonal step the corner it cuts on that side, so the band is whole (a street it runs along is the
@@ -279,10 +280,10 @@ export function layGateRoads(tilemap, paths, tileData, town, ground = null, { fa
     const beside = [];
     const widen = (x, y) => {
       const j = tileAt(x, y);
-      if (j >= 0 && away(j) === 1 && !kept(j)) beside.push(j);
+      if (j >= 0 && away(j) === 1 && !paving(j)) beside.push(j);
     };
     for (let k = 1; k < out.length - 1; k++) {
-      if (kept(out[k]) || track(out[k])) continue;
+      if (paving(out[k]) || track(out[k])) continue;
       const ax = out[k - 1] % D,
         ay = (out[k - 1] - ax) / D,
         bx = out[k] % D,
@@ -292,17 +293,10 @@ export function layGateRoads(tilemap, paths, tileData, town, ground = null, { fa
       if (dx && dy) widen(dx * dy > 0 ? ax + dx : ax, dx * dy > 0 ? ay : ay + dy);
       widen(bx + dy, by - dx);
     }
-    // a road there already - the town's paving, or the painter's - kept as it lies; on the way out the town's lanes too,
-    // the road's own as they are (one run with its crossings, which the ways in read as joined)
-    const outside = new Set(out),
-      farm = new Set(out.filter(track));
+    const farm = new Set(out.filter(track));
     for (const i of [...passage, ...out.slice(0, -1), ...beside, ...(into ? into.slice(0, -1) : [])]) {
       ways.push(i);
-      const onOut = outside.has(i) && !passage.has(i);
-      if (onOut ? kept(i) : paving(i)) {
-        if (onOut && !paving(i) && !paths[i]) paths[i] = 1;
-        continue;
-      }
+      if (paving(i)) continue; // a road there already - the town's own paving, or the painter's - kept as it lies
       tilemap[i] = farm.has(i) && !passage.has(i) ? TILE.dirt : TILE.road;
       paths[i] = 1;
     }

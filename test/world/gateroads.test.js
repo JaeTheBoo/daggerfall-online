@@ -127,28 +127,38 @@ test('GATE-ROADS a far gate\'s road heads out the way it faces: a road beside it
   square(low.g);
 });
 
-test('GATE-ROADS a far gate\'s road through the town\'s farmland: its streets and lanes walked as they lie, the road\'s, its crossings one dirt tile, never paved or widened, the fields kept off (mutants: the lanes not walked; a lane repaved; the lanes not the road\'s; the crossing paved; the crossing widened)', () => {
-  const g = ground(), mask = new Uint8Array(D * D);
-  for (let x = 0; x < D; x++) g.blocked[idx(x, 40)] = GATE_BLOCK.hard;   // the wall, the town north of it
-  for (let y = 25; y < D; y++) for (let x = 0; x < D; x++) mask[idx(x, y)] = 1;   // its ground past the wall too: the farmland
-  for (let y = 25; y < 40; y++) for (let x = 40; x < 124; x++) g.blocked[idx(x, y)] = GATE_BLOCK.soft;   // its fields
-  const lane = (x, y, rec = 11) => { g.tilemap[idx(x, y)] = rec; g.blocked[idx(x, y)] = 0; };   // a dirt-to-grass edge's art
-  for (let y = 31; y < 40; y++) lane(64, y, 46);   // the gate's street out
-  for (let x = 64; x <= 100; x++) if (x !== 80) lane(x, 30);   // a field's lane east, a tile of grass across it
-  for (let y = 25; y < 40; y++) g.blocked[idx(80, y)] = 0;   // a grass baulk between two fields, the lane across it
-  for (let y = 25; y < 30; y++) lane(100, y);   // and down to the farmland's edge
-  for (let x = 96; x < D; x++) { g.tilemap[idx(x, 24)] = 46; g.paths[idx(x, 24)] = 1; }   // the road past it
-  const was = g.tilemap.slice();
-  assert.equal(layGateRoads(g.tilemap, g.paths, g.tileData, { gates: [{ x: 64.5, y: 40.5, ox: 0, oy: -1 }], blocked: g.blocked }, mask, { far: true }), 1);
-  assert.ok(joins(g, idx(64, 39), (i) => tileOf(i)[1] === 24), 'the gate on to the road');
-  for (let y = 31; y < 40; y++) assert.equal(g.tilemap[idx(64, y)], 46, `(64, ${y}) the street as it lies`);
-  for (const [x, y] of [[70, 30], [99, 30], [100, 27]]) {
-    assert.equal(g.tilemap[idx(x, y)], 11, `(${x}, ${y}) the lane as it lies`);
-    assert.equal(g.paths[idx(x, y)], 1, `(${x}, ${y}) the road's`);
+test('GATE-ROADS a far gate\'s road through the town\'s farmland: along its street and lanes, the fields kept off, laid over the lanes in the kind of the road it meets - a road\'s paved, a track\'s one dirt tile wide, never widened (mutants: the lanes not walked; the road\'s kind unread; the track paved; the track widened)', () => {
+  const farm = (goal) => {
+    const g = ground(), mask = new Uint8Array(D * D);
+    for (let x = 0; x < D; x++) g.blocked[idx(x, 40)] = GATE_BLOCK.hard;   // the wall, the town north of it
+    for (let y = 25; y < D; y++) for (let x = 0; x < D; x++) mask[idx(x, y)] = 1;   // its ground past the wall too: the farmland
+    for (let y = 25; y < 40; y++) for (let x = 40; x < 124; x++) g.blocked[idx(x, y)] = GATE_BLOCK.soft;   // its fields
+    const lane = (x, y, rec = 11) => { g.tilemap[idx(x, y)] = rec; g.blocked[idx(x, y)] = 0; };   // a dirt-to-grass edge's art
+    for (let y = 31; y < 40; y++) lane(64, y, 46);   // the gate's street out
+    for (let x = 64; x <= 100; x++) if (x !== 80) lane(x, 30);   // a field's lane east, a tile of grass across it
+    for (let y = 25; y < 40; y++) g.blocked[idx(80, y)] = 0;   // a grass baulk between two fields
+    for (let y = 25; y < 30; y++) lane(100, y);   // and down to the farmland's edge
+    for (let x = 96; x < D; x++) { g.tilemap[idx(x, 24)] = goal; g.paths[idx(x, 24)] = 1; }   // the road or the track past it
+    const was = g.tilemap.slice();
+    assert.equal(layGateRoads(g.tilemap, g.paths, g.tileData, { gates: [{ x: 64.5, y: 40.5, ox: 0, oy: -1 }], blocked: g.blocked }, mask, { far: true }), 1);
+    assert.ok(joins(g, idx(64, 39), (i) => tileOf(i)[1] === 24), 'the gate on to the road');
+    for (let y = 31; y < 40; y++) assert.equal(g.tilemap[idx(64, y)], 46, `(64, ${y}) the street as it lies`);
+    for (let y = 25; y < 40; y++) for (let x = 40; x < 124; x++) if (g.blocked[idx(x, y)] === GATE_BLOCK.soft) assert.equal(g.tilemap[idx(x, y)], was[idx(x, y)], `(${x}, ${y}) a field kept`);
+    return { g, was };
+  };
+  // a road met: the lanes and the baulk paved, the road's
+  const road = farm(46);
+  for (const [x, y] of [[70, 30], [80, 30], [99, 30], [100, 27]]) {
+    assert.equal(road.g.tilemap[idx(x, y)], 46, `(${x}, ${y}) paved`);
+    assert.equal(road.g.paths[idx(x, y)], 1, `(${x}, ${y}) the road's`);
   }
-  assert.equal(g.tilemap[idx(80, 30)], 1, 'the crossing a dirt tile');
-  for (const y of [29, 31]) assert.equal(g.tilemap[idx(80, y)], was[idx(80, y)], `(80, ${y}) the crossing one wide`);
-  for (let y = 25; y < 40; y++) for (let x = 40; x < 124; x++) if (g.blocked[idx(x, y)] === GATE_BLOCK.soft) assert.equal(g.tilemap[idx(x, y)], was[idx(x, y)], `(${x}, ${y}) a field kept`);
+  // a track met: the same way a dirt track, one tile wide across the baulk
+  const track = farm(10);
+  for (const [x, y] of [[70, 30], [80, 30], [99, 30], [100, 27]]) {
+    assert.equal(track.g.tilemap[idx(x, y)], 1, `(${x}, ${y}) a dirt tile`);
+    assert.equal(track.g.paths[idx(x, y)], 1, `(${x}, ${y}) the track's`);
+  }
+  for (const y of [29, 31]) assert.equal(track.g.tilemap[idx(80, y)], track.was[idx(80, y)], `(80, ${y}) one wide`);
 });
 
 test('GATE-ROADS the opening: a gate\'s passage runs across its opening\'s width - an opening on a tile\'s edge opens onto both tiles, a tower before one the way through the other - and stops at water, never laying a tile of it (mutants: the opening\'s width unread; water walked)', () => {

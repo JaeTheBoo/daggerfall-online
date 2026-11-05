@@ -43,9 +43,9 @@ approach roads.
   wall square and never runs round it. A gate with no road ahead keeps its passage alone. The ring (`townRoadRing`: the
   dry tiles just off the outline) is painted on copies for the yards alone, which are placed on the paths with it.
 - **Through the farmland.** A gate's road in the world walks the town's own streets and lanes on its ground (a
-  field's border, a farm track) as they lie, at `GATE_ROAD.lane` (0.5) a step, and takes them for its own; where it must
-  cross the town's ground it is a farm track, one dirt tile wide, never paved or widened. So a walled city's gates meet
-  a road along its fields' lanes, not by a second road beside them.
+  field's border, a farm track) at `GATE_ROAD.lane` (0.5) a step, and is laid over them in the kind of the road it meets,
+  as a way in is: a road's paved, a track's one dirt tile wide. So a walled city's gates meet their road along its
+  fields' lanes, the lane become the road, never a second road beside it.
 - **Past the Bay** (TS3). Every clone town past the Bay (Arena's places, the countryside's towns; never a capital or a
   lair) lays only the blocks of a unique outline; edge blocks are left out.
 - **Walls** (`src/world/townWalls.js`, `src/world/townOutline.js`). A walled city past the Bay is walled on its outline
