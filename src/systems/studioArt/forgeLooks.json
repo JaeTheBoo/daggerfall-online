@@ -815,6 +815,24 @@
      "warcry",
      "breathe"
     ],
+    "face_adamantium": [
+     "idle"
+    ],
+    "face_chain": [
+     "idle"
+    ],
+    "face_daedric": [
+     "idle"
+    ],
+    "face_dwarven": [
+     "idle"
+    ],
+    "face_ebony": [
+     "idle"
+    ],
+    "face_elven": [
+     "idle"
+    ],
     "face_hooded": [
      "walk_staff",
      "attack_staff",
@@ -826,6 +844,24 @@
      "parry",
      "warcry",
      "breathe"
+    ],
+    "face_iron": [
+     "idle"
+    ],
+    "face_leather": [
+     "idle"
+    ],
+    "face_mithril": [
+     "idle"
+    ],
+    "face_orcish": [
+     "idle"
+    ],
+    "face_silver": [
+     "idle"
+    ],
+    "face_steel": [
+     "idle"
     ],
     "fancy_armbands": [
      "walk",
@@ -2855,6 +2891,24 @@
      "warcry",
      "breathe"
     ],
+    "face_adamantium": [
+     "idle"
+    ],
+    "face_chain": [
+     "idle"
+    ],
+    "face_daedric": [
+     "idle"
+    ],
+    "face_dwarven": [
+     "idle"
+    ],
+    "face_ebony": [
+     "idle"
+    ],
+    "face_elven": [
+     "idle"
+    ],
     "face_hooded": [
      "walk_staff",
      "attack_staff",
@@ -2866,6 +2920,24 @@
      "parry",
      "warcry",
      "breathe"
+    ],
+    "face_iron": [
+     "idle"
+    ],
+    "face_leather": [
+     "idle"
+    ],
+    "face_mithril": [
+     "idle"
+    ],
+    "face_orcish": [
+     "idle"
+    ],
+    "face_silver": [
+     "idle"
+    ],
+    "face_steel": [
+     "idle"
     ],
     "fancy_armbands": [
      "walk",
@@ -7747,7 +7819,19 @@
   "evening_gown": 0.0045,
   "evening_gown_drape": 0.045,
   "evening_gown_plated": 0.045,
+  "face_adamantium": 0.0008,
+  "face_chain": 0.0008,
+  "face_daedric": 0.0008,
+  "face_dwarven": 0.0008,
+  "face_ebony": 0.0008,
+  "face_elven": 0.0008,
   "face_hooded": 0.0008,
+  "face_iron": 0.0008,
+  "face_leather": 0.0008,
+  "face_mithril": 0.0008,
+  "face_orcish": 0.0008,
+  "face_silver": 0.0008,
+  "face_steel": 0.0008,
   "fancy_armbands": 0.0075,
   "formal_brassiere": 0.0045,
   "formal_cloak_drape": 0.065,
