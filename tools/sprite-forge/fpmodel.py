@@ -2,6 +2,9 @@
 axis up +Z), built the same way for the renderer (`build`) and for the fitter (`triangles`), so what is fitted is what
 is drawn. Their sizes are the archive's fitted shape (`<spec>-shape.json`).
 
+The staff (WEAPON01.CIF): a round wooden pole tapering from below the screen to a short metal cap, grained in long
+streaks. Only the pole shows: Daggerfall draws no hand on it.
+
 The long blade (WEAPON04.CIF): a flat double-edged blade, its edges bevelled and a fuller down its middle from the guard,
 narrowing a little toward a long point and sweeping a little toward one edge. Each face is its own strip, flat across and
 smooth along, so each takes the lamp's light as Daggerfall's faces do. Only the blade shows: the classic frames cut it
@@ -37,6 +40,13 @@ BLADE = {
     'fuller_d': 0.6,     # the fuller's depth, over the blade's half-thickness
     'fuller_len': 0.62,  # the share of the length the fuller runs from the guard
     'fuller_floor': 0.8,  # the fuller's floor's half-width over its own: near 1, its walls stand steep
+}
+STAFF = {
+    'staff_len': 1.6,    # metres from the root (below the screen) to the cap's foot
+    'staff_r': 0.024,    # the pole's radius at its root
+    'taper': 0.62,       # its radius at the cap, over the root's
+    'cap_len': 0.035,    # the metal cap's length
+    'cap_r': 1.18,       # its radius over the pole's at its foot
 }
 FISTS = {
     'arm_r': 1.0,        # the sleeve's girth
@@ -301,6 +311,25 @@ def _boot(S):
     return _join([(lv, lt, 3), (cv, ct, 2), (bv, bt, 2), (fv, ft, 2)])
 
 
+STAFF_SIDES = 28   # round enough at the root's breadth on the screen
+
+
+def _staff(S):
+    """The staff: a round pole tapering from its root to a short metal cap, flat on top with its rim rounded, as
+    Daggerfall's is shod. The pole's wood is one material, the cap the metal the dye recolours."""
+    L, r0 = S['staff_len'], S['staff_r']
+    z = np.linspace(0.0, L, ROWS + 1)
+    r = r0 * (1.0 - (1.0 - S['taper']) * z / L)
+    pv, pt = _axis_loft(z, r, r, n=STAFF_SIDES, caps=(True, False))
+    rc = r[-1] * S['cap_r']
+    lip = min(0.004, S['cap_len'] * 0.2)
+    # the cap: a step out from the pole, its sides up, then its rim rounded over onto a flat top
+    cz = [L - 0.002, L, L + S['cap_len'] - lip, L + S['cap_len'] - lip * 0.35, L + S['cap_len']]
+    cr = [r[-1], rc, rc, rc - lip * 0.35, rc - lip]
+    cv, ct = _axis_loft(np.array(cz), np.array(cr), np.array(cr), n=STAFF_SIDES, caps=(False, True))
+    return _join([(pv, pt, 0), (cv, ct, 1)])
+
+
 def _join(pieces):
     vs, ts, ms, base = [], [], [], 0
     for v, t, m in pieces:
@@ -312,6 +341,10 @@ def _join(pieces):
 
 
 WEAPONS = {
+    'staff': {'parts': {'staff': _staff}, 'mats': ('staff', 'ferrule'), 'shape': STAFF,
+              'length': lambda S, part: S['staff_len'] + S['cap_len'],
+              'girth': lambda S, part: 2 * S['staff_r'] * (1 + S['taper']) / 2,
+              'root_r': lambda S, part: S['staff_r']},
     'longblade': {'parts': {'blade': _blade}, 'mats': ('blade',), 'shape': BLADE,
                   'length': lambda S, part: S['blade_len'],
                   'girth': lambda S, part: S['blade_w'] * (0.6 + 0.4 * S['narrow']),
@@ -444,6 +477,8 @@ def palette():
     import materials
     return {
         **fpbow.palette(),
+        'staff': _diffuse(_staff_wood()),
+        'ferrule': _diffuse(materials.plain('ferrule', (0.55, 0.55, 0.55), rough=0.7)),
         'blade': _diffuse(materials.speckle('blade', (0.57, 0.57, 0.57), (0.6, 0.6, 0.6), scale=900.0, at=0.45,
                                             rough=0.9, metal=0.0)),
         'boot': _leather('boot', (0.17, 0.05, 0.025), (0.32, 0.14, 0.06), scale=45.0, rough=0.5, crease=0.2,
@@ -456,6 +491,71 @@ def palette():
         'gauntlet': _leather('gauntlet', (0.22, 0.14, 0.055), (0.4, 0.27, 0.12), scale=70.0, rough=0.62, crease=0.86,
                              period=0.022, width=0.08, bump=0.15, ridge_lift=0.03, patches=0.05, rings=0.0),
     }
+
+
+def _staff_wood():
+    """The staff's wood, as Daggerfall grains it: long streaks down the pole, bright grain against dark heartwood,
+    wandering a little, and dark flecks scattered through it."""
+    import materials
+    wood, b = materials._principled('staff', (0.3, 0.13, 0.04), rough=0.7)
+    nt = wood.node_tree
+    streak = nt.nodes.new('ShaderNodeTexNoise')   # stretched along the pole: a streak runs a hand's length or more
+    streak.inputs['Scale'].default_value = 1.0
+    streak.inputs['Detail'].default_value = 4.0
+    streak.inputs['Roughness'].default_value = 0.5
+    streak.inputs['Distortion'].default_value = 0.9
+    nt.links.new(materials._coords(wood, (150.0, 150.0, 4.0)), streak.inputs['Vector'])
+    mottle = nt.nodes.new('ShaderNodeTexNoise')   # broad patches of lighter and darker wood under the streaks
+    mottle.inputs['Scale'].default_value = 1.0
+    mottle.inputs['Detail'].default_value = 1.0
+    nt.links.new(materials._coords(wood, (60.0, 60.0, 9.0)), mottle.inputs['Vector'])
+    blend = nt.nodes.new('ShaderNodeMath')
+    blend.operation = 'MULTIPLY_ADD'   # the streaks, swayed by the patches
+    blend.inputs[1].default_value = 0.8
+    nt.links.new(streak.outputs['Fac'], blend.inputs[0])
+    sway = nt.nodes.new('ShaderNodeMath')
+    sway.operation = 'MULTIPLY'
+    sway.inputs[1].default_value = 0.2
+    nt.links.new(mottle.outputs['Fac'], sway.inputs[0])
+    nt.links.new(sway.outputs[0], blend.inputs[2])
+    grain = nt.nodes.new('ShaderNodeValToRGB')
+    grain.color_ramp.elements[0].position = 0.32
+    grain.color_ramp.elements[0].color = (0.06, 0.022, 0.008, 1)
+    grain.color_ramp.elements[1].position = 0.68
+    grain.color_ramp.elements[1].color = (0.62, 0.3, 0.07, 1)
+    nt.links.new(blend.outputs[0], grain.inputs['Fac'])
+    fleck = nt.nodes.new('ShaderNodeTexNoise')   # small dark flecks, a little longer than wide
+    fleck.inputs['Scale'].default_value = 1.0
+    fleck.inputs['Detail'].default_value = 2.0
+    nt.links.new(materials._coords(wood, (700.0, 700.0, 90.0)), fleck.inputs['Vector'])
+    dots = nt.nodes.new('ShaderNodeValToRGB')
+    dots.color_ramp.elements[0].position = 0.7
+    dots.color_ramp.elements[0].color = (1, 1, 1, 1)
+    dots.color_ramp.elements[1].position = 0.76
+    dots.color_ramp.elements[1].color = (0.45, 0.4, 0.38, 1)
+    nt.links.new(fleck.outputs['Fac'], dots.inputs['Fac'])
+    redden = nt.nodes.new('ShaderNodeValToRGB')   # where the patches run deep, the wood reddens
+    redden.color_ramp.elements[0].position = 0.58
+    redden.color_ramp.elements[0].color = (0, 0, 0, 1)
+    redden.color_ramp.elements[1].position = 0.72
+    redden.color_ramp.elements[1].color = (1, 1, 1, 1)
+    nt.links.new(mottle.outputs['Fac'], redden.inputs['Fac'])
+    red = nt.nodes.new('ShaderNodeMix')
+    red.data_type = 'RGBA'
+    red.blend_type = 'MULTIPLY'
+    ra, rb = (next(i for i in red.inputs if i.name == n and i.type == 'RGBA') for n in ('A', 'B'))
+    nt.links.new(next(o for o in redden.outputs if o.name == 'Color'), red.inputs['Factor'])
+    nt.links.new(grain.outputs['Color'], ra)
+    rb.default_value = (0.92, 0.66, 0.55, 1)
+    mix = nt.nodes.new('ShaderNodeMix')
+    mix.data_type = 'RGBA'
+    mix.blend_type = 'MULTIPLY'
+    mix.inputs['Factor'].default_value = 1.0
+    a, c = (next(i for i in mix.inputs if i.name == n and i.type == 'RGBA') for n in ('A', 'B'))
+    nt.links.new(next(o for o in red.outputs if o.type == 'RGBA'), a)
+    nt.links.new(dots.outputs['Color'], c)
+    nt.links.new(next(o for o in mix.outputs if o.type == 'RGBA'), b.inputs['Base Color'])
+    return wood
 
 
 def _rest_vector(nt):

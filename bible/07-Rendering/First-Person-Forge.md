@@ -3,8 +3,8 @@
 The first-person forge makes the game's own first-person weapon frames. It renders a weapon of its own in Blender, seen
 by the player's eye, into every record and frame of a Daggerfall first-person archive (`WEAPON*.CIF`), at each
 record's own size. The game wears those frames in place of Daggerfall's, dyed by metal as the classic frames are.
-WEAPON04.CIF, WEAPON09.CIF and WEAPON10.CIF are forged: the long blade every sword swings, from the tanto to the
-dai-katana, the bow's shot, and the bare-handed fighter's punches and kicks. So are the climbing arms, the hands the enhanced climb draws on the wall,
+WEAPON01.CIF, WEAPON04.CIF, WEAPON09.CIF and WEAPON10.CIF are forged: the staff's swings, the long blade every sword
+swings, from the tanto to the dai-katana, the bow's shot, and the bare-handed fighter's punches and kicks. So are the climbing arms, the hands the enhanced climb draws on the wall,
 opening and closing. It is the sprite forge's workflow (`07-Rendering/Sprite-Forge.md`) turned on the first-person
 view.
 
@@ -63,6 +63,12 @@ view.
   `<spec>-shape.json`.
 - **Parts.** A weapon may have parts: a spec record names the `part` it shows, and each part has its own root, length
   and proportions.
+- **The staff.** WEAPON01.CIF is a round wooden pole tapering a little to a short metal cap, flat on top, its rim
+  rounded (`fpmodel.py` `_staff`). Only the pole shows: Daggerfall draws no hand on it. Its wood is grained in long
+  streaks, bright grain against dark heartwood, with dull red patches and dark flecks (`_staff_wood`); the cap is the
+  metal band, grey for the dye. The pole reaches 0.9 m from the hands to the cap. The thrust (record 6) slides it
+  through the leading hand, so that record reaches 0.6 m (its own shape): longer, the pole tapers to a point where
+  Daggerfall's stays nearly as thick to its cap. Record 4 is record 3 mirrored; record 5 is drawn apart from record 2.
 - **The long blade.** It is flat and double-edged, its edges bevelled, a fuller down its middle from the guard, its root
   closed. Each face is its own strip, flat across and smooth along, so each takes the lamp's light as Daggerfall's
   faces do. It narrows toward a long point and may sweep toward one edge. Only the blade shows: the classic frames cut
@@ -323,6 +329,9 @@ python -I tools/sprite-forge/fparmour.py --out public/art/studio/forge/WEAPON10
 `--samples` sets Cycles' samples a pixel (128 keeps a hollow's shadow clean). Fit the poses again after the shape or the
 lights move, and the lights again after the poses.
 
+The staff runs as the long blade does, with `WEAPON01`: the poses, the shape, the light, the grade and the frames
+(`--out public/art/studio/forge/WEAPON01 --samples 128`).
+
 The bow's poses are solved from landmarks, then refined on Daggerfall's frames; its short bow is rendered at the
 same poses:
 
@@ -370,7 +379,7 @@ DFU has no art of its own between the mods' frames and the classic ones.
   `fparmour.py` (each armour set's gauntlets and boots), `fpbow.py` (the bow and both arms), `fpbowkeys.py` (its
   landmarks and keys), `fpbowfit.py` (its refine), `fpbowtypes.py` (each bow type's frames), `bows.py` (each metal's
   bow), `fpbowlayers.py` (the bow and its hands apart), `bowpics.py` (the held bows), and the tables beside
-  `specs/WEAPON04.json`, `specs/WEAPON09.json`, `specs/WEAPON10.json`, `specs/CLIMB.json`, `specs/CAST.json` and `specs/RUN.json` (keys among them); `reference.mjs`
+  `specs/WEAPON01.json`, `specs/WEAPON04.json`, `specs/WEAPON09.json`, `specs/WEAPON10.json`, `specs/CLIMB.json`, `specs/CAST.json` and `specs/RUN.json` (keys among them); `reference.mjs`
   reads a CIF archive, a spec's pictures, and a casting spec's archives
 - `public/art/studio/forge/WEAPON04/`, `public/art/studio/forge/WEAPON09/`, `public/art/studio/forge/WEAPON10/` - the
   frames; `public/art/studio/forge/bows/` - the held bows; `public/art/climb/` - the

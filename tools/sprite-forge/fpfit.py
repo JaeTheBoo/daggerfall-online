@@ -58,6 +58,10 @@ BOUNDS = {'focal': (120.0, 900.0), 'blade_w': (0.01, 0.2), 'blade_t': (0.05, 0.8
           'fingers': (0.8, 1.5), 'slim': (0.6, 1.2),
           'boot_r': (0.6, 1.6), 'foot': (0.6, 1.6), 'ankle': (70.0, 150.0)}
 SHAPE_KEYS['bow'] = fpbow.SHAPE_KEYS   # the bow's own (fpbow.py)
+# the staff's girth, taper and cap; its length is the depths' to set, as a blade's is
+SHAPE_KEYS['staff'] = ('focal', 'staff_r', 'taper', 'cap_len', 'cap_r')
+SHAPE_STEP.update({'staff_r': 0.002, 'taper': 0.05, 'cap_len': 0.005, 'cap_r': 0.05})
+BOUNDS.update({'staff_r': (0.008, 0.06), 'taper': (0.4, 1.2), 'cap_len': (0.01, 0.08), 'cap_r': (0.95, 1.6)})
 SHAPE_STEP.update(fpbow.SHAPE_STEP)
 BOUNDS.update(fpbow.BOUNDS)
 

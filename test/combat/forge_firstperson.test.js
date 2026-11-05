@@ -1,6 +1,6 @@
-// The first-person forge's frames: the long blade (WEAPON04.CIF), the bow (WEAPON09.CIF) and the fists (WEAPON10.CIF),
-// rendered from the forge's own weapons seen by the eye, listed by the studio and worn by the first-person weapon in
-// place of the classic frames, dyed by metal.
+// The first-person forge's frames: the staff (WEAPON01.CIF), the long blade (WEAPON04.CIF), the bow (WEAPON09.CIF) and the
+// fists (WEAPON10.CIF), rendered from the forge's own weapons seen by the eye, listed by the studio and worn by the
+// first-person weapon in place of the classic frames, dyed by metal.
 //
 //   - each spec: its archive's records in the game's own table, each canvas where the game draws it on the screen
 //   - each folder: one picture a frame at its record's canvas, edges hard; grey only where the band is drawn (all the
@@ -41,6 +41,8 @@ const specDir = join(root, 'tools/sprite-forge/specs');
 const ARENA2 = process.env.ARENA2_PATH;
 /** Each forged weapon: its animation set, the parts its records may show, and whether every texel is metal. */
 const WEAPONS = {
+  // the staff is wood: its metal is the cap alone
+  staff: { type: WEAPON_TYPES.Staff, parts: ['staff'], allMetal: false },
   longblade: { type: WEAPON_TYPES.LongBlade, parts: ['blade'], allMetal: true },
   fists: { type: WEAPON_TYPES.Melee, parts: ['fist', 'boot'], allMetal: false },
   // the bow's one record holds its draw, every attack's (its idle shows the first frame); its root is the grip, in sight
@@ -63,8 +65,8 @@ const table = (spec, kind) => JSON.parse(readFileSync(join(specDir, `${stem(spec
 const frameCount = (spec) => spec.records.reduce((n, rec) => n + rec.frames, 0);
 const grey = (d, i) => d[i] === d[i + 1] && d[i + 1] === d[i + 2];
 
-test('FP0: the forged archives are the long blade, the bow and the fists', () => {
-  assert.deepEqual(specs.map((s) => s.archive), ['WEAPON04.CIF', 'WEAPON09.CIF', 'WEAPON10.CIF']);
+test('FP0: the forged archives are the staff, the long blade, the bow and the fists', () => {
+  assert.deepEqual(specs.map((s) => s.archive), ['WEAPON01.CIF', 'WEAPON04.CIF', 'WEAPON09.CIF', 'WEAPON10.CIF']);
 });
 
 test('FP1: each spec is its archive\'s table - each record its state\'s, its canvas where the game draws it', () => {
