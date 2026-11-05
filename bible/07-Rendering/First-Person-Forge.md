@@ -89,10 +89,20 @@ the hands the enhanced climb draws on the wall, opening and closing. It is the s
   garment more, swapped without the rest.
 - **The dagger.** `tools/sprite-forge/fpdagger.py` makes WEAPON02's dagger and the arm that holds it as one part. Its
   root is the grip's middle inside the fist and its axis runs up the blade, so a pose places the fist and the point on
-  the screen. The blade is `blades.py`'s at a dagger's size, flat down its middle with a groove either side. The
-  crossguard is a thin brass crescent across its root, along the edges, its ends sweeping up into long horns that curl
-  out, two shorter spikes standing between, three green oval stones set in each face. A small skull is the pommel. The
-  grip is wrapped in the glove's leather, so where it shows between the fingers it reads as the fist.
+  the screen. The crossguard is a brass bar across the blade's root, its ends sweeping up into broad horns that curl
+  out, two shorter spikes between, three green stones set into each face. A small skull is the pommel. The grip is
+  wrapped in the glove's leather, so where it shows it reads as the fist.
+- **The dagger's blade.** It is `blades.py`'s at a dagger's size, shaped as Daggerfall's: parallel edges swelling a
+  little before a clipped point, its back running straight on to the point and its front curving in (`drop`), a ridge
+  down its middle so each face's halves take the light apart, and two short grooves either side of the ridge. A
+  groove's channel is a darker metal (`dagger_groove`): its floor faces as the flat does and takes its light, and its
+  walls are thinner than a pixel, so they broke into dots. The skull's eye sockets and nose are lined with it too, its
+  face turned half out of the pommel's end, half toward the palm.
+- **The dagger's shading.** Its metal and brass are smooth, as Daggerfall's light runs on them in clean gradients;
+  the grooves and the skull are graded with the blade, as one (`fpcolour.py` `SHARED`). The brass is graded as the
+  glove's leather is, each brightness taking Daggerfall's gold at that brightness (`RAMPED`). The guard is set by hand:
+  fitted, it shrank to nothing. The frames are rendered at 256 samples: the grade stretches the blade's light about
+  three times, noise and all.
 - **The dagger's arm.** The hand holding the dagger is the arm every picture wears, the right one: the punches' arm in
   its garments, at the punches' sizes (`fpdagger.py` `arm_shape`) and in their grade (`ARM_FROM`), whatever the
   dagger's tables say. So it looks the same whatever the hand holds. Only the dagger is fitted and graded to the
@@ -343,9 +353,8 @@ DFU has no art of its own between the mods' frames and the classic ones.
 
 - WEAPON02.CIF, WEAPON04.CIF and WEAPON10.CIF are forged. The staff, mace, flail, warhammer, battleaxe, bow and claws
   (WEAPON01, 05 to 09 and 11) need weapons and specs of their own.
-- The dagger's outlines overlap Daggerfall's by 0.72 a frame and its blade Daggerfall's blade by 0.67, 0.74 to 0.9 in
-  the strikes left and up; the strike down's second frame (0.34) and the strike down left's first (0.47) are lowest.
-  The blade's brightness is off by 38 of 255 a texel where both draw metal. Most of the outline's gap is the arm:
+- The dagger's outlines overlap Daggerfall's by 0.73 a frame and its blade Daggerfall's blade by 0.69; the strike
+  down's second frame is lowest. The blade's brightness is off by 35 of 255 a texel where both draw metal. Most of the outline's gap is the arm:
   Daggerfall's dagger hand wears a long, bulky gauntlet, and the forge's wears the punches' arm, as every picture does.
   The fist's turn is held where Daggerfall's is, its curled fingers to the eye (`specs/WEAPON02-keys.json`): the outline
   alone turned it to its thumb's side.

@@ -23,23 +23,31 @@ import fphand
 from fpbow import _bisect, _grip_pose, _off, GLOVE, GRIP_ATS, GRIP_OUTS, GRIP_CURL, GRIP_SLANT, GRIP_THUMB
 
 SHAPE = {
-    # the blade: blades.py's long blade at a dagger's size, its middle flat and a groove either side of it
+    # the blade: blades.py's long blade at a dagger's size, as Daggerfall's: its edges parallel, swelling a little
+    # before a clipped point, a ridge down its middle so each face's halves take the light apart, and two short deep
+    # grooves either side of the ridge from the guard
     'blade_len': 0.27,   # metres from the guard to the point
-    'blade_w': 0.05,     # its width at the guard
+    'blade_w': 0.045,    # its width at the guard
     'blade_t': 0.28,     # its thickness over its width
-    'narrow': 0.8,       # its width where the point begins, over its width at the guard
-    'tip': 0.3,          # the share of its length the point takes
-    'tip_k': 1.4,        # the point's profile
+    'narrow': 1.0,       # its width where the point begins, over its width at the guard
+    'tip': 0.28,         # the share of its length the point takes
+    'tip_k': 1.8,        # the point's cut: curving in to the point, the back staying straight (`drop`)
+    'clip': 0.0,
+    'drop': 1.0,         # the point carried over to the back edge's line, over the half-width: 1 the back runs on
+                         # straight to the point and the front cuts across to it, as Daggerfall's does
+    'leaf': 0.1,         # the swell before the point, over the half-width, and where it is
+    'leaf_at': 0.75,
     'curve': 0.0,
-    'bevel': 0.3,
-    'fuller_w': 0.1,     # the middle: flat (no fuller of its own)
+    'bevel': 0.2,
+    'ridge': 0.6,        # the middle raised over the flats, over the half-thickness
+    'fuller_w': 0.1,     # the middle: the ridge (no fuller of its own)
     'fuller_d': 0.0,
     'fuller_len': 0.6,
     'fuller_floor': 0.8,
-    'fuller2_at': 0.3,   # the twin fullers: their middles over the half-width, their half-width, depth and run
-    'fuller2_w': 0.12,
-    'fuller2_d': 0.8,
-    'fuller2_len': 0.7,
+    'fuller2_at': 0.32,  # the twin fullers: their middles over the half-width, their half-width (a pixel wide at the
+    'fuller2_w': 0.22,   # sizes drawn: a narrower groove breaks into dots), depth and run
+    'fuller2_d': 1.0,
+    'fuller2_len': 0.45,
     # the hilt
     'grip_len': 0.094,   # the grip, guard to pommel, at hand 1: the fist's width, so the guard sits on the index
     'grip_r': 0.013,     # its girth
@@ -47,7 +55,7 @@ SHAPE = {
     'guard_h': 0.015,    # its height along the blade
     'guard_d': 0.02,     # its depth, face to face
     'spike': 0.05,       # the horns' length at the crossguard's ends; the spikes between shorter
-    'pommel': 0.014,     # the skull's radius
+    'pommel': 0.018,     # the skull's radius
 }
 ARM_FROM = 'WEAPON10'   # the archive whose arm every first-person picture wears: its sizes and its grade
 
@@ -68,8 +76,8 @@ JOINTS = (
     ('swing', 5.0, (-50.0, 50.0), 20.0, 0.0),
 )
 REST = {j[0]: j[4] for j in JOINTS}
-MATS = fparm.mats() + ('blade', 'hilt', 'gem', 'pommel')
-BLADE, HILT, GEM, POMMEL = range(len(fparm.mats()), len(MATS))
+MATS = fparm.mats() + ('dagger_blade', 'hilt', 'gem', 'pommel', 'dagger_groove')
+BLADE, HILT, GEM, POMMEL, GROOVE = range(len(fparm.mats()), len(MATS))
 GRIP = fparm.mats().index('gauntlet')   # the grip wrapped in the glove's leather: where it shows, it reads as the fist
 
 
@@ -151,7 +159,7 @@ def _bezier(p0, p1, p2, n=10):
     return (1 - s) ** 2 * np.asarray(p0) + 2 * (1 - s) * s * np.asarray(p1) + s * s * np.asarray(p2)
 
 
-CRESCENT = 0.012   # how far the crossguard's ends rise over its middle, metres
+CRESCENT = 0.006   # how far the crossguard's ends rise over its middle, metres
 
 
 def _guard_z(S, x):
@@ -161,8 +169,8 @@ def _guard_z(S, x):
 
 def _guard(S):
     """The crossguard, as Daggerfall's: a thin brass crescent across the blade's root, along its edges, its ends
-    sweeping on up into long horns that curl out; a shorter spike stands each side of the blade, and a third between
-    it and the horn; three green stones, oval along the bar, set in each face."""
+    sweeping on up into long horns that curl out; a tall spike stands each side of the blade, leaning out; three green
+    stones, oval along the bar, set into each face."""
     h, d, w, L = S['guard_h'], S['guard_d'], S['guard_w'], S['spike']
     x = np.linspace(-w / 2, w / 2, 21)
     bar = np.stack([x, np.zeros_like(x), _guard_z(S, x)], axis=1)
@@ -174,33 +182,33 @@ def _guard(S):
         p0 = bar[-1] if side > 0 else bar[0]
         horn = _bezier(p0, p0 + np.array([side * 0.4 * L, 0.0, 0.4 * L]),
                        p0 + np.array([side * 0.5 * L, 0.0, 1.05 * L]))
-        r = np.linspace(h * 0.75, 0.0008, len(horn))
+        r = np.linspace(h * 0.85, 0.0008, len(horn))
         v, t = _curve(horn, r, thin=d / h * 0.45, n=10)
         pieces.append((v, t, HILT))
-        for at, lean, k in ((0.2, 4.0, 0.5), (0.34, 14.0, 0.7)):   # the spikes between, upright and leaning out
+        for at, lean, k in ((0.24, 12.0, 0.85),):   # the spike between, leaning out
             xs = side * at * w
             a = np.array([xs, 0.0, float(_guard_z(S, xs)) + h * 0.3])
             tl = math.radians(lean)
             spike = _bezier(a, a + 0.5 * k * L * np.array([side * math.sin(tl), 0.0, math.cos(tl)]),
                             a + k * L * np.array([side * math.sin(tl * 1.6), 0.0, math.cos(tl * 1.6)]), n=8)
-            v, t = _curve(spike, np.linspace(h * 0.7, 0.0006, len(spike)), thin=d / h * 0.4, n=8)
+            v, t = _curve(spike, np.linspace(h * 0.85, 0.0006, len(spike)), thin=d / h * 0.4, n=8)
             pieces.append((v, t, HILT))
     for xs in (-0.26 * w, 0.0, 0.26 * w):
         for face in (1, -1):
-            v, t = _ball((xs, face * d / 2 * 0.95, float(_guard_z(S, xs))), (0.0085, 0.0035, 0.0045), n=6)
+            v, t = _ball((xs, face * d / 2 * 0.8, float(_guard_z(S, xs))), (0.0085, 0.0035, 0.005), n=6)
             pieces.append((v, t, GEM))
     return pieces
 
 
 def _skull():
-    """The pommel's skull, made once in Blender as blended blobs: a round cranium, a narrower face with two hollow eyes
-    and a nose below them, toward +X. Its own space: the cranium's middle at the origin, radius 1."""
+    """The pommel's skull, made once in Blender as blended blobs: a round cranium, a narrower face with two deep hollow
+    eyes and a nose below them, toward +X. Its own space: the cranium's middle at the origin, radius 1."""
     from body import blob
     return [blob((0.0, 0.0, 0.1), (1.0, 0.95, 0.95)), blob((0.42, 0.0, -0.45), (0.62, 0.72, 0.55)),
             blob((0.2, 0.0, -0.95), (0.55, 0.55, 0.3)),
-            blob((0.95, 0.33, -0.22), (0.28, 0.24, 0.26), negative=True),
-            blob((0.95, -0.33, -0.22), (0.28, 0.24, 0.26), negative=True),
-            blob((1.0, 0.0, -0.62), (0.16, 0.12, 0.16), negative=True)]
+            blob((0.88, 0.38, -0.2), (0.3, 0.25, 0.27), negative=True),
+            blob((0.88, -0.38, -0.2), (0.3, 0.25, 0.27), negative=True),
+            blob((0.98, 0.0, -0.62), (0.17, 0.12, 0.17), negative=True)]
 
 
 def _hilt(S):
@@ -217,14 +225,45 @@ def _hilt(S):
                           np.array([r * 1.25, r * 1.4, r * 1.25]), power=2.0, n=14)
     pieces.append((collar[0], collar[1], HILT))
     sv, st = _blob_mesh('dagger_skull', _skull, 0.08)
+    # the eye sockets and the nose lined in the darker metal, as Daggerfall's are: a hollow's floor takes the light as
+    # the bone round it does, so the hollow must be dark of its own
+    cen = sv[st].mean(axis=1)
+    hollow = np.zeros(len(st), dtype=bool)
+    for c, r in (((0.88, 0.38, -0.2), (0.3, 0.25, 0.27)), ((0.88, -0.38, -0.2), (0.3, 0.25, 0.27)),
+                 ((0.98, 0.0, -0.62), (0.17, 0.12, 0.17))):
+        hollow |= (((cen - np.array(c)) / (np.array(r) * 1.25)) ** 2).sum(axis=1) < 1.0
+    mats = np.where(hollow, GROOVE, POMMEL)
     p = S['pommel']
-    pieces.append((sv * p + np.array([0.0, 0.0, -z0 - 0.004 - p * 0.95]), st, POMMEL))
+    # its face half out of the pommel's end and half toward the palm's side, the back of its skull on the collar:
+    # Daggerfall's looks out from under the fist, end on and from the side alike
+    sv = np.stack([sv[:, 2], sv[:, 1], -sv[:, 0]], axis=1)
+    a = math.radians(45.0)
+    sv = np.stack([sv[:, 0], sv[:, 1] * math.cos(a) - sv[:, 2] * math.sin(a),
+                   sv[:, 1] * math.sin(a) + sv[:, 2] * math.cos(a)], axis=1)
+    pieces.append((sv * p + np.array([0.0, 0.0, -z0 - 0.004 - p * 0.95]), st, mats))
     return pieces + _guard(S)
 
 
 def _blade(S):
-    v, t, _ = blades.long_blade(S, 'Steel', rows=96)
-    return v + np.array([0.0, 0.0, _half(S) + S['guard_h'] * 0.6]), t, BLADE
+    """blades.py's blade, its point carried over to its back edge's line (`drop`): the back runs on straight to the
+    point and the front cuts across to it. The twin fullers' channels are a darker metal (GROOVE) along their run: a
+    floor faces as the flat does and takes its light, and the walls are too thin to draw, so Daggerfall's dark lines
+    are the channel's own."""
+    rows = 96
+    v, t, _ = blades.long_blade(S, 'Steel', rows=rows)
+    m = np.full(len(t), BLADE)
+    strips = 8   # each quarter of the section, edge to middle: bevel, flat, wall, floor, wall, flat, fuller wall, floor
+    quads = 4 * strips * rows   # long_blade's triangles: each quad's first half, then each one's second, then the root
+    q = np.arange(quads)
+    groove = np.isin((q // rows) % strips, (2, 3, 4)) & ((q % rows) < rows * S['fuller2_len'] * 0.92)
+    m[q[groove]] = GROOVE
+    m[q[groove] + quads] = GROOVE
+    start = (1.0 - S['tip']) * S['blade_len']
+    u = np.clip((v[:, 2] - start) / max(S['tip'] * S['blade_len'], 1e-6), 0.0, 1.0)
+    v = v.copy()
+    # by as much as the back edge narrows there, so the back runs on straight and the front cuts across, curving in
+    v[:, 0] -= S.get('drop', 0.0) * S['blade_w'] * S['narrow'] / 2 * u ** max(S['tip_k'], 0.2)
+    return v + np.array([0.0, 0.0, _half(S) + S['guard_h'] * 0.6]), t, m
 
 
 _ARMS, _GRIPS = {}, {}
@@ -363,16 +402,17 @@ def posed(v, pose, S):
     return out
 
 
-# what fpfit.py --shape fits, its steps and bounds: the dagger alone, its size against the arm's hand (the arm is the
-# punches', never fitted here)
-SHAPE_KEYS = ('focal', 'blade_len', 'blade_w', 'tip', 'guard_w', 'spike')
+# what fpfit.py --shape fits, its steps and bounds: the blade alone, its size against the arm's hand (the arm is the
+# punches', never fitted here). The guard is set by hand to Daggerfall's: fitted, it shrinks to nothing, its horns
+# costing the outline a few texels more than they gain
+SHAPE_KEYS = ('focal', 'blade_len', 'blade_w', 'tip')
 SHAPE_STEP = {'blade_len': 0.015, 'guard_w': 0.006, 'spike': 0.005, 'pommel': 0.002, 'grip_r': 0.001,
               'guard_h': 0.002, 'guard_d': 0.002, 'grip_len': 0.004}
 BOUNDS = {'blade_len': (0.15, 0.45), 'guard_w': (0.05, 0.16), 'spike': (0.01, 0.09), 'pommel': (0.01, 0.035),
           'grip_r': (0.008, 0.02), 'guard_h': (0.008, 0.03), 'guard_d': (0.012, 0.04), 'grip_len': (0.08, 0.13)}
 # the reference's class each material is read against: the blade and the skull in the band the metal dye recolours,
 # the brass guard in the tan a glove is drawn in, the stones' green the rest
-CLASSES = {'blade': 5, 'pommel': 5, 'hilt': 6, 'gem': 1}
+CLASSES = {'dagger_blade': 5, 'dagger_groove': 5, 'pommel': 5, 'hilt': 6, 'gem': 1}
 # what the fit weighs: the blade first. The arm is every picture's, not Daggerfall's bulkier dagger hand, so its outline
 # cannot cover Daggerfall's and must not pull the blade off Daggerfall's to try
 WEIGHTS = {'sil': 0.35, 5: 0.7, 6: 0.2, 7: 0.1, 1: 0.03, 'light': 0.25}
@@ -382,16 +422,17 @@ FIT_CLASSES = {'linen': 1}
 
 
 def palette():
-    """The dagger's own materials, lit as the fitter lights them: the guard's brass, its green stones, the skull's grey
-    (the metal the dye recolours). The blade and the arm's garments are the forge's own
-    (fpmodel.py)."""
+    """The dagger's own materials, lit as the fitter lights them: the blade's and the skull's grey (the metal the dye
+    recolours), the guard's brass and its green stones. The arm's garments are the forge's own (fpmodel.py)."""
     import materials
     from fpmodel import _diffuse
     return {
-        'hilt': _diffuse(materials.speckle('hilt', (0.42, 0.28, 0.1), (0.5, 0.35, 0.14), scale=700.0, at=0.45,
-                                           rough=0.9, metal=0.0)),
-        'gem': _diffuse(materials.plain('gem', (0.03, 0.22, 0.06), rough=0.8)),
-        'pommel': _diffuse(materials.plain('pommel', (0.55, 0.55, 0.55), rough=0.8)),
+        # smooth, as Daggerfall draws its dagger: its light runs in clean gradients, never in grain
+        'dagger_blade': _diffuse(materials.plain('dagger_blade', (0.58, 0.58, 0.58), rough=0.9)),
+        'dagger_groove': _diffuse(materials.plain('dagger_groove', (0.16, 0.16, 0.16), rough=0.9)),
+        'hilt': _diffuse(materials.plain('hilt', (0.46, 0.31, 0.12), rough=0.9)),
+        'gem': _diffuse(materials.plain('gem', (0.02, 0.13, 0.04), rough=0.8)),
+        'pommel': _diffuse(materials.plain('pommel', (0.28, 0.28, 0.28), rough=0.8)),
     }
 
 

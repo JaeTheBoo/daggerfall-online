@@ -21,9 +21,9 @@ import fpforge  # noqa: E402
 import fpmodel  # noqa: E402
 
 GRADE_AT = (0.5, 2, 5, 10, 20, 30, 40, 50, 60, 70, 80, 90, 95, 98, 99.5)   # the shares a grade maps
-RAMPED = ('gauntlet',)   # graded by brightness onto the reference's own ramp of colours
+RAMPED = ('gauntlet', 'hilt')   # leather and the dagger's brass: by brightness onto the reference's own ramp
 # metals graded as one, their brightness onto the band's together, so a collar darker than its wrap stays darker
-SHARED = {'collar': 'wrap', 'head': 'wrap'}
+SHARED = {'collar': 'wrap', 'head': 'wrap', 'dagger_groove': 'dagger_blade', 'pommel': 'dagger_blade'}
 # metals whose shadow Daggerfall draws off the band, in dark greys no dye touches (the bow's grip): their darkest share,
 # as much as the archive draws grey off the band under them, takes the archive's own colours there
 SHADED = ('wrap',)
