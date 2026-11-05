@@ -5,8 +5,9 @@ once on each, bare, in Blender. Each piece of gear and each weapon is rendered a
 pixel's depth. A class archive's look names a body, its gear and its weapon. The game stacks those layers into every
 record and frame of the Daggerfall archive, at each record's own size, in place of Daggerfall's frames. TEXTURE.488
 and 487 are forged: the male and female medium fighters that the Monk, Barbarian, Warrior and Knight enemies wear. So
-are TEXTURE.482 and 481, the male and female archers that the Archer and Ranger enemies wear, and TEXTURE.399, the
-City Watch. The first-person forge renders the first-person weapons (`07-Rendering/First-Person-Forge.md`).
+are TEXTURE.482 and 481, the male and female archers that the Archer and Ranger enemies wear, TEXTURE.399, the
+City Watch, and TEXTURE.486 and 485, the male and female mages that the Mage and Healer enemies wear. The
+first-person forge renders the first-person weapons (`07-Rendering/First-Person-Forge.md`).
 
 ## How it works
 
@@ -61,6 +62,15 @@ City Watch. The first-person forge renders the first-person weapons (`07-Renderi
   forge) and its hilt (`tools/sprite-forge/metals.py` `HILTS`), in its own colours (`LOOK`). `build_sword` builds the
   one a metal names, and the archers carry steel's. Daggerfall tells its metals apart by colour alone; here each has a
   shape of its own, drawn from its makers in the series (the owner).
+- **The staff.** The mages carry Daggerfall's staff (`gear.py` `build_staff`): a plain brown pole, a pale knob on
+  a dark collar under a dark spike, and a dark ferrule, 2.05 m from foot to spike. Walking, the right fist holds it
+  0.8 m under the spike. In the attack it slides down to 0.75 m off the foot, the left fist 0.45 m above it.
+- **A staff a metal.** Each metal's staff is the first-person forge's design (`staffs.py`), its work 1.6 times as
+  big, so a head reads on a sprite. Its metal is grey for the game to dye, graded as a bow's metal is
+  (`BOW_METAL_GRADE`). The wood staffs keep their bows' woods (`bows.py` `WOODS`).
+- **The mages' gear.** The man wears the wardrobe's hooded plain robe, dyed Daggerfall's teal (Aquamarine), with
+  its cord, and shoes. The woman wears the hooded cloak in teal, the archer's green top, and the long loincloth in
+  green, bare-legged and barefoot. Under a hood, each face is in its shadow (`face`).
 - **Each metal's language.** Iron is a smith's plain bar, wheel and peen. Steel is squared, collared and langeted.
   Silver is scrolled and beaded. Elven is the Altmer's gold wings, leaf and spines. Dwarven is the Dwemer's stepped
   blocks, bolts and bands. Mithril is a fine crescent, orbs and a gem. Adamantium is a broad riveted slab. Ebony is the
@@ -80,6 +90,14 @@ City Watch. The first-person forge renders the first-person weapons (`07-Renderi
   longest thin shape above the knees. The idle's axe is keyed per view too (`IDLE_AXE`): the front view hangs it to
   the ground. The archer stands side-on to the shot in every view (`BOW_TURN`). Drawn, the bow arm is straight
   (`BOW_KEYS`).
+- **The staff's poses.** The mage walks with the staff as a walking stick, upright in the right fist: planted ahead,
+  passed, lifted and carried on (`STAFF_WALK`). Its foot stays level with the feet on screen, never lower. It stands
+  planted in the idle and is thrown back in the hurt. The attack sweeps it in both fists, keyed per view as the
+  axe's is (`STAFF_ATTACK`), measured where Daggerfall's mage shows the knob and the foot.
+- **The spell.** The mage holds the staff out in the right fist, its foot planted wide. The open left hand winds up
+  high and behind with the spark in it, flings it out, thrusts the burst forward and points (`SPELL`). The spark is
+  a star of light with lightning threads, at three sizes (`gear.py` `SPARKS`), lit by itself. A weapon held
+  one-handed stands upright in the right fist where the staff would, so any caster can use the spell.
 - **Asymmetry.** A figure whose sides move as mirrors reads as a robot, so the keys differ side to side by a few
   degrees (`walk`, `idle`). The right step is a little shorter than the left, its foot turned out a little more, and
   the free arm swings back less than forward. The idle drops a hip over the standing leg. The axe's shoulder sits a
@@ -114,6 +132,10 @@ City Watch. The first-person forge renders the first-person weapons (`07-Renderi
   down, and the bow stays near its keyed lean. `--restarts` runs several searches a frame (its last fit, its keys,
   then the best so far), and `--reg` sets how hard each adjustment is pulled back toward its key. The adjustments are
   kept in `tools/sprite-forge/specs/488-fit.json`; `poses.py` `load_fit` lays them on.
+- **Fitting a robed body.** A robe hides the legs the fitter poses bare. So a spec may score its outline and colours
+  only above a height (`fit` `above`, metres) and weigh them its own way (`weights`); the mages' specs score above
+  the hips, the weapon over all. A spell's spark is light, not body: its yellow is cleared from the reference first
+  (`fit.py` `spark_of`).
 - **Fitting the body.** `fit.py --shape` fits the proportions over every frame in its fitted pose: the torso's width
   and depth, the limbs', the head's, the hands', the boots', the pauldrons' size and place, the loincloth's width, the
   axe's size, the bow's length, braced bend, flex and thickness, and the whole body's size on screen. `--keys` fits only the named
@@ -179,7 +201,18 @@ Each bow a metal is a layer of its own on both bodies (`bow_long_iron` .. `bow_s
 of its own: 40000, plus 512 a bow, plus the class archive's number (`src/systems/studioArt/forgeBows.js`). A foe
 draws the bow it carries: an Archer with a daedric short bow is TEXTURE.482 drawn with `bow_short_daedric`, its metal
 on its weapon table. Its billboard keeps the class archive until that archive has loaded
-(`src/characters/enemy/foeBow.js` `wieldForgedBow`). Its death and its name in a tale keep the class archive.
+(`src/characters/enemy/foeWeapon.js` `wieldForgedWeapon`). Its death and its name in a tale keep the class archive.
+
+The staff has animations of its own on both bodies: `walk_staff`, `attack_staff`, `hurt_staff`, `idle_staff` and
+`spell` (`layers.py` `STAFF_ANIMS`), fitted on 486 and 485. A mage's look plays them in its records. The class
+staff (`staff`) and each metal's (`staff_iron` .. `staff_daedric`, `STAFF_LAYERS`) are drawn in them and in the
+forge's own. The axe and the sword are drawn in the spell too. The spark (`spark`) is a layer of its own, drawn in
+the spell. Her five-frame spell holds its last pose (`keys`).
+
+A look that carries a staff is composed again with each metal's, in an archive of its own: 50240, plus 512 a staff,
+plus the class archive's number (`src/systems/studioArt/forgeStaffs.js`). A Mage or a Healer carrying an ebony staff
+is TEXTURE.486 drawn with `staff_ebony`, as an archer draws its bow. One carrying another weapon draws the class
+staff.
 
 ## The wardrobe and the armour sets in layers
 
@@ -366,7 +399,9 @@ run; `--work` writes uncropped renders; `--outfit naked` renders the body bare, 
 `mocap.py --asf <subject.asf> --amc <trial.amc> --frames 1,43 --out <sheet.png>` (or `--fbx <clip.fbx>`) shows
 captured frames on the bare body. With `--out <clip.gif>` and a run such as `--frames 1-139:6`, it plays them. `fit.py --no-head`
 leaves the axe head unpinned: records 0, 3, 4, 12, 15 and 19 fit better so, in every archive with an axe. The sword
-is never pinned. Another archive runs the same steps on its own spec and reference (`487`, `482`, `481`, `399`).
+is never pinned. Another archive runs the same steps on its own spec and reference (`487`, `482`, `481`, `399`,
+`486`, `485`). The mages wear the fighters' fitted bodies (`486-shape.json` is 488's, `485-shape.json` 487's), as
+the layers do.
 
 ## Rules
 
@@ -391,9 +426,9 @@ tables and sizes are read as they are.
 ## Code and tests
 
 - `tools/sprite-forge/` - the forge: `forge.py`, `fit.py`, `colour.py`, `shape.py`, `model.py`, `gear.py`,
-  `metals.py`, `blades.py`, `anatomy.py`, `body.py`, `rig.py`, `poses.py`, `mocap.py`, `stage.py`, `shapes.py`,
-  `materials.py`, `reference.mjs`, and the fitted tables beside each spec (`specs/488.json`, `specs/487.json`,
-  `specs/482.json`, `specs/481.json`, `specs/399.json`)
+  `metals.py`, `blades.py`, `staffs.py`, `anatomy.py`, `body.py`, `rig.py`, `poses.py`, `mocap.py`, `stage.py`,
+  `shapes.py`, `materials.py`, `reference.mjs`, and the fitted tables beside each spec (`specs/488.json`,
+  `specs/487.json`, `specs/482.json`, `specs/481.json`, `specs/399.json`, `specs/486.json`, `specs/485.json`)
 - `tools/sprite-forge/clothes.py` (the wardrobe), `clothkit.py` (a shell that clings), `drape.py` (what hangs),
   `armour.py` and `armourkit.py` (the armour sets)
 - `tools/sprite-forge/layers.py` - the bodies' and the gear's layers, and the looks; `public/art/studio/forge/layers/`
@@ -404,9 +439,10 @@ tables and sizes are read as they are.
   sets, and the worn look's rules
 - `src/systems/studioArt/studioArt.js` `FORGE_FOLDER`, `isForgeRender`; `src/systems/textureReplacement.js` (an
   entry's `look` and `scale`)
-- `src/systems/studioArt/forgeBows.js` - each bow's layer, archive and dye; `src/characters/enemy/foeBow.js` - a foe
-  drawn with its bow; `test/systems/studioArt/forge_bows.test.js` - the names and archives, the stack, both bodies'
-  strips, the looks composed with each bow, the switch once loaded, and both scenes wired
+- `src/systems/studioArt/forgeBows.js`, `forgeStaffs.js` - each bow's and staff's layer, archive and dye;
+  `src/characters/enemy/foeWeapon.js` - a foe drawn with the bow or staff it carries;
+  `test/systems/studioArt/forge_bows.test.js`, `forge_staffs.test.js` - the names and archives, the stack, both
+  bodies' strips, the looks composed with each one, the switch once loaded, and both scenes wired
 - `src/systems/studioArt/forgeMoves.js` - the forge's own archives, their records and views; `src/scenes/corpseMarker.js`
   `corpseFlatOf`; `src/characters/mobile/mobileUnit.js` `drivenAt`; `src/scenes/dataPipeline.js` (the warm)
 - `test/systems/studioArt/forge_sprites.test.js` - each spec's table and dress, one picture a frame at its canvas (its

@@ -18,16 +18,16 @@
   {
     "name": "FORGEBOWS-no-bow-archives",
     "file": "src/systems/studioArt/forgeLayers.js",
-    "old": "    for (const bow of hasBow ? FORGE_BOW_LAYERS : []) {",
-    "new": "    for (const bow of []) {",
+    "old": "      for (const layer of kind.carries(look) ? kind.layers : []) {",
+    "new": "      for (const layer of []) {",
     "tests": ["test/systems/studioArt/forge_bows.test.js"],
-    "why": "no look is composed with any bow: no foe draws the one it carries"
+    "why": "no look is composed with any bow or staff: no foe draws the one it carries"
   },
   {
     "name": "FORGEBOWS-bow-archive-not-standin",
     "file": "src/systems/studioArt/forgeLayers.js",
-    "old": "            archive: at, record, frame, studio: true, standIn: true, fileName: `${fileName}:${bow}`,",
-    "new": "            archive: at, record, frame, studio: true, fileName: `${fileName}:${bow}`,",
+    "old": "              archive: at, record, frame, studio: true, standIn: true, fileName: `${fileName}:${layer}`,",
+    "new": "              archive: at, record, frame, studio: true, fileName: `${fileName}:${layer}`,",
     "tests": ["test/systems/studioArt/forge_bows.test.js"],
     "why": "the bow's archive waits for a TEXTURE file that does not exist"
   },
@@ -49,7 +49,7 @@
   },
   {
     "name": "FORGEBOWS-switch-before-load",
-    "file": "src/characters/enemy/foeBow.js",
+    "file": "src/characters/enemy/foeWeapon.js",
     "old": "  const from = batch.archive;\n",
     "new": "  const from = batch.archive;\n  batch.archive = at;\n",
     "tests": ["test/systems/studioArt/forge_bows.test.js"],
@@ -57,7 +57,7 @@
   },
   {
     "name": "FORGEBOWS-switch-uncomposed",
-    "file": "src/characters/enemy/foeBow.js",
+    "file": "src/characters/enemy/foeWeapon.js",
     "old": "  if (at == null || !composes(at) || typeof getTexture !== 'function') return batch;",
     "new": "  if (at == null || typeof getTexture !== 'function') return batch;",
     "tests": ["test/systems/studioArt/forge_bows.test.js"],
@@ -65,7 +65,7 @@
   },
   {
     "name": "FORGEBOWS-respawn-overwritten",
-    "file": "src/characters/enemy/foeBow.js",
+    "file": "src/characters/enemy/foeWeapon.js",
     "old": "if (t && batch.archive === from) batch.archive = at;",
     "new": "if (t) batch.archive = at;",
     "tests": ["test/systems/studioArt/forge_bows.test.js"],
@@ -82,7 +82,7 @@
   {
     "name": "FORGEBOWS-exterior-unwired",
     "file": "src/scenes/exteriorFoes.js",
-    "old": "      const batch = wieldForgedBow(setupFoeLook(renderer.createBillboardBatch(archive, 0, { w: 1, h: 1 }, [[0, 0, 0]]), mobileType), entity, getTexture);",
+    "old": "      const batch = wieldForgedWeapon(setupFoeLook(renderer.createBillboardBatch(archive, 0, { w: 1, h: 1 }, [[0, 0, 0]]), mobileType), entity, getTexture);",
     "new": "      const batch = setupFoeLook(renderer.createBillboardBatch(archive, 0, { w: 1, h: 1 }, [[0, 0, 0]]), mobileType);",
     "tests": ["test/systems/studioArt/forge_bows.test.js"],
     "why": "an archer above ground draws the class bow, whatever it carries"

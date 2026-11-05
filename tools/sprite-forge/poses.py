@@ -12,7 +12,7 @@ import re
 
 from mathutils import Matrix, Vector
 
-from gear import SWORD_TIP, bow_tips
+from gear import STAFF_FIST, STAFF_HANDS, STAFF_POLE, STAFF_REACH, STAFF_TOP, SWORD_TIP, bow_tips
 from rig import Pose, reach, rest, solve_arm
 
 # A frame's fitted adjustment (fit.py): joint rotations added to its keys ('rot'), the body's turn ('turn'), the axe
@@ -20,7 +20,7 @@ from rig import Pose, reach, rest, solve_arm
 # roll about its haft in degrees ('roll'), the fist's place along it ('slide', metres), and each solved elbow's
 # swivel ('elbow_L', 'elbow_R', degrees), and the bow's draw ('draw', metres). Keyed '<anim>:<view>:<frame>'.
 FIT = {}
-WEAPON = ['axe']   # the weapon the spec names (load_spec): an axe or a long sword, both held in two hands to strike
+WEAPON = ['axe']   # the weapon the spec names (load_spec): an axe, a long sword or a staff, each held in two hands to strike
 # a record whose frames run in another order than the keys': (anim, view) -> the keyed frame each of its frames takes
 KEYS = {}
 _adj = {}
@@ -185,9 +185,10 @@ def grip(pose, side, at, haft, pole, knuckles=None):
 
 
 def axe_at(pose, grip_at, haft, blade_up, left_at=None, pole_r=(-1, 0.3, -0.5), pole_l=(1, 0.3, -0.5),
-           knuckles_r=None, knuckles_l=None):
+           knuckles_r=None, knuckles_l=None, slide=0.0):
     """The axe held by its haft at `grip_at` (right fist), the head along `haft`, blades along `blade_up`; with
-    `left_at` (a distance up the haft) the left fist holds it too."""
+    `left_at` (a distance up the haft) the left fist holds it too. `slide` is how far down the haft from its own grip
+    the right fist holds it (the staff's attack holds it lower than it is carried)."""
     grip_at, haft = _plus(grip_at, 'grip'), _plus(haft, 'haft')
     at_w, haft_w, _ = grip(pose, 'R', grip_at, haft, pole_r, knuckles_r)
     if left_at is not None:   # up the haft from where the right fist holds it
@@ -198,7 +199,13 @@ def axe_at(pose, grip_at, haft, blade_up, left_at=None, pole_r=(-1, 0.3, -0.5), 
     if _adj.get('roll'):
         blade = Matrix.Rotation(math.radians(_adj['roll']), 3, haft_w) @ blade
     # 'slide': the fist further down the haft (+) or up it, so the axe reaches further or less
-    return frame_matrix(at_w - haft_w * _adj.get('slide', 0.0), haft_w, blade)
+    return frame_matrix(at_w - haft_w * (slide + _adj.get('slide', 0.0)), haft_w, blade)
+
+
+def staff_at(pose, key, across=(1.0, -0.4, 0.0), **kw):
+    """The staff in the right fist as `key` carries it: (the fist in body space, the staff's line up from it)."""
+    grip_at, haft = key
+    return axe_at(pose, grip_at, haft, across, **kw)
 
 
 def stance(rot, yaw, ground=grounded):
@@ -220,6 +227,8 @@ def idle(frame, view, yaw):
         'clav_L': (0, -6, 0), 'uarm_L': (4, -12, 0), 'farm_L': (-12, 0, 8),
         'clav_R': (0, 3, 0),
     }, yaw)
+    if WEAPON[0] == 'staff':
+        return p, {'axe': staff_at(p, STAFF_IDLE, pole_r=(-1, 0.6, -0.3))}
     grip_at, haft = IDLE_AXE.get(view, IDLE_AXE[None])
     axe = axe_at(p, grip_at, haft, (-0.7, 0.1, 0.7), pole_r=(-1, 0.6, -0.3))
     return p, {'axe': axe}
@@ -229,6 +238,18 @@ def idle(frame, view, yaw):
 # out to the ground, which no single carry shows from every side
 IDLE_AXE = {None: ((-0.26, -0.22, 0.86), (-0.18, -1.0, 0.13)),
             0: ((-0.26, -0.16, 0.84), (-0.5, -0.45, -0.75))}
+
+
+# The staff as Daggerfall's mage carries it (TEXTURE.486, 485), in the right fist, upright. A key: the fist in body
+# space, and the staff's line up from it. Measured where the front view and the side view show the fist, the knob and
+# the foot. Walking, it is a walking stick: planted ahead, passed, lifted and carried on. Its foot stays
+# level with the feet on screen, as Daggerfall's does, never lower
+STAFF_WALK = [((-0.45, -0.36, 1.30), (0.0, 0.18, 1.0)),
+              ((-0.47, -0.42, 1.30), (0.0, -0.06, 1.0)),
+              ((-0.45, -0.30, 1.42), (0.0, 0.05, 1.0)),
+              ((-0.47, -0.30, 1.30), (-0.06, 0.10, 1.0))]
+STAFF_IDLE = ((-0.40, -0.52, 1.32), (0.0, 0.03, 1.0))   # planted before the right foot
+STAFF_HURT = ((-0.50, 0.0, 1.45), (0.46, 0.47, 0.75))   # thrown back over the right shoulder, its foot flung out
 
 
 # walk: contact, passing, contact, passing - the left leg leads on frame 0
@@ -263,6 +284,8 @@ def walk(frame, view, yaw):
         'neck': (6, 0, 0), 'head': (-8, 3, 0),
         'clav_L': (0, -6, 0), 'uarm_L': (swing, -15, 0), 'farm_L': (-16, 0, 8), 'clav_R': (0, 4, 0),
         **legs}, yaw)
+    if WEAPON[0] == 'staff':
+        return p, {'axe': staff_at(p, STAFF_WALK[frame])}
     bob = (0.0, 0.015, 0.0, 0.015)[frame]
     axe = axe_at(p, (-0.31, -0.10, 0.86 + bob), (-0.10, -1.0, 0.02), (-0.7, 0.1, 0.7))
     return p, {'axe': axe}
@@ -345,9 +368,47 @@ SWORD_ATTACK = {
 }
 
 
+# The staff's attack, keyed as the axe's: (turn, the right fist, the knob's spike, depth, crouch, lean, blades). The
+# fist holds the staff 0.75 m up from its foot, the left fist 0.45 m above it. Measured from where Daggerfall's mage
+# shows the knob and the foot on screen; seen from behind (views 3 and 4) the knob turns its dark side
+STAFF_ATTACK = {
+    0: [(0, (-0.366, 1.074), (0.394, 2.074), -1, 0.06, 6, 'face'),
+        (0, (-0.42, 1.081), (0.763, 1.842), 0, 0.06, 6, 'face'),
+        (0, (-0.306, 1.19), (1.08, 1.207), 1, 0.06, 6, 'face'),
+        (0, (-0.048, 1.278), (0.938, 0.907), 1, 0.06, 6, 'face'),
+        (0, (-0.592, 1.058), (0.561, 1.653), -1, 0.06, 6, 'face'),
+        (0, (-0.476, 1.05), (0.509, 1.871), -1, 0.06, 6, 'face')],
+    1: [(0, (-0.367, 1.089), (-0.221, 2.07), -1, 0.06, 6, 'face'),
+        (0, (-0.466, 1.085), (0.123, 1.823), -1, 0.06, 6, 'face'),
+        (0, (-0.609, 1.171), (0.787, 1.146), -1, 0.06, 6, 'face'),
+        (0, (-0.501, 1.242), (0.946, 0.83), 0, 0.06, 6, 'face'),
+        (0, (-0.559, 1.047), (-0.321, 1.605), -1, 0.06, 6, 'face'),
+        (0, (-0.468, 1.043), (-0.283, 1.831), -1, 0.06, 6, 'face')],
+    2: [(0, (-0.32, 1.198), (-0.729, 2.014), -1, 0.06, 6, 'face'),
+        (0, (-0.368, 1.16), (-0.603, 1.792), -1, 0.06, 6, 'face'),
+        (0, (-0.596, 1.185), (0.115, 1.18), -1, 0.06, 6, 'face'),
+        (0, (-0.696, 1.226), (0.264, 0.778), -1, 0.06, 6, 'face'),
+        (0, (-0.313, 1.043), (-1.011, 1.591), -1, 0.06, 6, 'face'),
+        (0, (-0.319, 1.103), (-0.858, 1.807), -1, 0.06, 6, 'face')],
+    3: [(0, (-0.234, 1.437), (-0.665, 1.938), 0, 0.06, 6, 'face'),
+        (0, (-0.369, 1.36), (-0.897, 1.698), -1, 0.06, 6, 'face'),
+        (0, (-0.381, 1.264), (-0.763, 1.176), -1, 0.06, 6, 'face'),
+        (0, (-0.24, 1.234), (-0.492, 0.841), -1, 0.06, 6, 'face'),
+        (0, (0.237, 1.062), (-0.897, 1.554), 0, 0.06, 6, 'face'),
+        (0, (0.17, 1.038), (-0.833, 1.73), 0, 0.06, 6, 'face')],
+    4: [(0, (0.386, 1.014), (-0.312, 1.922), 1, 0.06, 6, 'face'),
+        (0, (0.43, 1.035), (-0.633, 1.682), 0, 0.06, 6, 'face'),
+        (0, (0.25, 1.204), (-0.905, 1.153), -1, 0.06, 6, 'face'),
+        (0, (-0.247, 1.155), (-0.825, 0.865), -1, 0.06, 6, 'face'),
+        (0, (0.633, 1.038), (-0.392, 1.586), 1, 0.06, 6, 'face'),
+        (0, (0.514, 1.013), (-0.376, 1.762), 1, 0.06, 6, 'face')],
+}
+
+
 def attack(frame, view, yaw):
-    sword = WEAPON[0] == 'sword'
-    turn, fist, head, depth, crouch, lean, blades = (SWORD_ATTACK if sword else ATTACK)[view][frame]
+    sword, staff = WEAPON[0] == 'sword', WEAPON[0] == 'staff'
+    turn, fist, head, depth, crouch, lean, blades = (SWORD_ATTACK if sword else STAFF_ATTACK if staff
+                                                     else ATTACK)[view][frame]
     fist, head = tuple(_plus(fist, 'fist')), tuple(_plus(head, 'head'))
     bend = crouch * 220
     p = stance({
@@ -362,7 +423,7 @@ def attack(frame, view, yaw):
     fwd = R.to_3x3() @ Vector((0, -1, 0))
     fist_w = Vector((fist[0], 0, fist[1])) + Vector((fwd.x, fwd.y, 0)) * 0.28
     span = Vector((head[0] - fist[0], 0, head[1] - fist[1]))
-    reach = SWORD_TIP if sword else AXE_REACH
+    reach = SWORD_TIP if sword else STAFF_REACH if staff else AXE_REACH
     lift = max(reach ** 2 - span.length_squared, 0.0) ** 0.5
     haft_w = (span + Vector((0, lift * depth, 0))).normalized()
     if blades == 'face':
@@ -371,8 +432,9 @@ def attack(frame, view, yaw):
             blade_w = Vector((1, 0, 0))
     else:
         blade_w = Vector((0, 1, 0))
-    # two hands: up the axe's haft, or under the sword's guard toward its pommel
-    axe = axe_at(p, R.inverted() @ fist_w, to_body @ haft_w, to_body @ blade_w, left_at=-0.09 if sword else 0.20)
+    # two hands: up the axe's haft or the staff, or under the sword's guard toward its pommel
+    axe = axe_at(p, R.inverted() @ fist_w, to_body @ haft_w, to_body @ blade_w,
+                 left_at=-0.09 if sword else STAFF_HANDS if staff else 0.20, slide=STAFF_FIST if staff else 0.0)
     return p, {'axe': axe}
 
 
@@ -386,6 +448,8 @@ def hurt(frame, view, yaw):
         'clav_L': (0, -14, 0), 'uarm_L': (-12, -82, 0), 'farm_L': (-6, 0, 0),
         'clav_R': (0, 16, 0),
     }, yaw)
+    if WEAPON[0] == 'staff':
+        return p, {'axe': staff_at(p, STAFF_HURT, pole_r=(-1, 0.3, -0.5))}
     axe = axe_at(p, (-0.36, 0.04, 1.44), (-0.8, 0.22, 0.8), (1, 0, 0.8), pole_r=(-1, 0.3, -0.5))
     return p, {'axe': axe}
 
@@ -427,6 +491,42 @@ def bow(frame, view, yaw):
     gear = {'bow': bow_m, 'nock': nock, 'draw': max(0.0, (nock - string_rest).dot(back))}
     if nocked:
         gear['arrow'] = nock - back * 0.80
+    return p, gear
+
+
+# The spell, as Daggerfall's mage casts it (records 20-24): the staff held out in the right fist, its foot planted
+# wide, while the left hand winds up high and behind with the spark in it, flings it out, thrusts the burst forward and
+# points. A weapon held one-handed stands upright in the right fist where the staff would. Keys: the staff (as STAFF_WALK's), the open left hand's palm (body space), and the spark: its size (0 none,
+# 1 to 3) and how far it stands off the palm, up (+Z) and toward the foe (-Y)
+SPELL = [(((-0.56, -0.20, 1.30), (0.25, 0.23, 0.95)), (0.20, 0.35, 1.85), 1, (0.0, 0.0, 0.11)),
+         (((-0.60, -0.18, 1.40), (0.32, 0.17, 0.93)), (0.58, -0.05, 1.53), 2, (0.04, -0.06, 0.03)),
+         (((-0.60, -0.16, 1.55), (0.40, 0.16, 0.90)), (0.30, -0.55, 1.32), 3, (0.0, -0.22, 0.04)),
+         (((-0.60, -0.16, 1.55), (0.40, 0.16, 0.90)), (0.30, -0.62, 1.26), 0, (0.0, 0.0, 0.0))]
+
+
+def spell(frame, view, yaw):
+    staff_key, palm, spark, off = SPELL[frame]
+    palm = _plus(palm, 'hand')
+    p = stance({
+        'pelvis': (0, 0, -6), 'spine': (4, 0, -4), 'chest': (2, 0, -6), 'neck': (4, 0, 4), 'head': (-6, 0, 6),
+        'thigh_L': (-24, -14, -10), 'shin_L': (14, 0, 0), 'foot_L': (8, 0, 10),
+        'thigh_R': (16, 16, 12), 'shin_R': (18, 0, 0), 'foot_R': (2, 0, -10),
+        'clav_L': (0, -4 - 8 * (frame == 0), 0), 'clav_R': (0, 6, 0),
+    }, yaw)
+    # a weapon held one-handed keeps its own grip in the fist, however far the staff's fit slid the staff
+    held = 0.0 if WEAPON[0] == 'staff' else -_adj.get('slide', 0.0)
+    gear = {'axe': staff_at(p, staff_key, pole_r=(-1, 0.4, -0.5), slide=held)}
+    R = root_matrix(p)
+    rot = R.to_3x3()
+    W = p.world()
+    shoulder = W['uarm_L'].translation
+    at = R @ Vector(palm)
+    toward = (at - shoulder).normalized()   # the hand runs on out along the arm, its palm to the foe
+    solve_arm(p, 'L', at - toward * 0.08, rot @ Vector((0.6, 0.8, -0.4)), hand_dir=toward,
+              hand_up=(rot @ Vector((0, 1, 0))).cross(toward))
+    if spark:
+        gear['spark'] = (Matrix.Translation(at + rot @ Vector(off)) @ Matrix.Rotation(math.radians(yaw), 4, 'Z'), spark)
+    gear['fist'] = {'L': False, 'R': True}
     return p, gear
 
 
@@ -485,6 +585,12 @@ def held(pose, haft, side='R', blades=(-0.7, 0.1, 0.7)):
     pole = (elbow - shoulder) - (elbow - shoulder).project(line)
     # its far end never through the floor: a point aimed lower is raised, its heading kept, until it clears
     h = (R.to_3x3() @ Vector(haft)).normalized()
+    if WEAPON[0] == 'staff':   # a staff is held head up, and stands on its foot where the fist is too low for it
+        h = h if h.z > 0 else -h
+        at_w, haft_w, _ = grip(pose, side, R.inverted() @ fist, R.inverted().to_3x3() @ h, R.inverted().to_3x3() @ pole)
+        foot = at_w - haft_w * (STAFF_POLE - STAFF_TOP)
+        rise = max(0.0, (0.02 - foot.z) / max(haft_w.z, 0.2))
+        return frame_matrix(at_w + haft_w * rise, haft_w, R.to_3x3() @ Vector(blades))
     reach = SWORD_TIP if WEAPON[0] == 'sword' else 0.92
     if fist.z + h.z * reach < 0.03 and fist.z < reach:
         z = (0.03 - fist.z) / reach
@@ -552,12 +658,13 @@ def breathe(frame, view, yaw):
     return p, {'axe': held(p, (-0.12, -0.55, -0.82), blades=(0.0, -0.83, 0.55))}
 
 
-ANIMS = {'idle': idle, 'walk': walk, 'attack': attack, 'hurt': hurt, 'bow': bow,
+ANIMS = {'idle': idle, 'walk': walk, 'attack': attack, 'hurt': hurt, 'bow': bow, 'spell': spell,
          'death': death, 'fallen': fallen, 'parry': parry, 'warcry': warcry, 'breathe': breathe}
 
 
 # which fists close round a grip: the axe's right hand (both hands in the attack), the bow's and the string's
-FISTS = {'idle': 'R', 'walk': 'R', 'hurt': 'R', 'attack': 'LR', 'bow': 'LR', 'parry': 'R', 'warcry': 'R', 'breathe': 'R'}
+FISTS = {'idle': 'R', 'walk': 'R', 'hurt': 'R', 'attack': 'LR', 'bow': 'LR', 'spell': 'R', 'parry': 'R', 'warcry': 'R',
+         'breathe': 'R'}
 
 
 def pose_for(anim, frame, view, yaw, adj=None):

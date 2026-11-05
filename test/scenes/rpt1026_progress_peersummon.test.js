@@ -28,7 +28,7 @@ import { bossClockS } from '../../src/systems/bossTraits.js';
 import { partyOnlyQuestShare } from '../../src/scenes/quest/questFoeHost.js';
 import { ROOM_LOOT_OFF } from '../roomLootOff.mjs';
 import { setupFoeLook } from '../../src/characters/enemy/foeLook.js';
-import { wieldForgedBow } from '../../src/characters/enemy/foeBow.js';
+import { wieldForgedWeapon } from '../../src/characters/enemy/foeWeapon.js';
 import { appliedOwnerTm } from '../../src/net/ownerClock.js';
 import { validQuestTags, questMarkerYields, QUEST_PUPPETS_MAX, validLooseSeqs, companionNames, PEER_REVENANT_PUPPETS_MAX } from '../../src/scenes/exteriorFoes.js';
 import { spawnEnemyLoot } from '../../src/scenes/hostCombat.js';
@@ -87,7 +87,7 @@ function context(self) {
   const state = {
     ...ROOM_LOOT_OFF, foeSeed, applyWireLook, ...TRAIT_DOORS, appliedOwnerTm,
     console: { error: (...a) => assert.fail(a.join(' ')), warn: () => {}, info: () => {} },
-    ENEMY_BASICS, enemyEntityType, isClassEnemyId, setupFoeLook, wieldForgedBow, MobileUnit, enemyHierarchyOrder, validFoeRecord, FOE_HEALTH_MAX, FOE_LEVEL_MAX, FOES_FRAME_MAX, CELL_FRAME_RECORDS_MAX, CELL_LOOSE_PUPPETS,
+    ENEMY_BASICS, enemyEntityType, isClassEnemyId, setupFoeLook, wieldForgedWeapon, MobileUnit, enemyHierarchyOrder, validFoeRecord, FOE_HEALTH_MAX, FOE_LEVEL_MAX, FOES_FRAME_MAX, CELL_FRAME_RECORDS_MAX, CELL_LOOSE_PUPPETS,
     validQuestTags, questMarkerYields, QUEST_PUPPETS_MAX, validLooseSeqs, companionNames, PEER_REVENANT_PUPPETS_MAX,
     summonedWord, summonedRecord, markSummoned,   // RPT1026-PROGRESS: the free names the fix adds to the lane
     spawnEnemyLoot: (e, mt, b, p, o) => spawnEnemyLoot(e, mt, b, p, { ...o, rolls: dice }),   // the build's own loot roll, on fixed dice

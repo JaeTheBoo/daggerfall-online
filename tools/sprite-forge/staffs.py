@@ -186,13 +186,29 @@ def _horned(top, rt):
     return out
 
 
+def knob(top, rt):
+    """The head of Daggerfall's mage's staff (TEXTURE.486): a dark collar, a pale ball of the metal on it and a dark
+    spike on the ball. The collar and spike are 'cord', the ball 'metal'."""
+    collar = _ring_tube([top - 0.012, top + 0.002, top + 0.01], [rt * 1.1, rt * 1.7, rt * 1.35], SIDES)
+    r = rt * 3.4
+    mid = top + 0.006 + r * 0.95
+    spike = _ring_tube([mid + r * 0.7, mid + r * 1.05, mid + r + 0.028], [rt * 1.2, rt * 0.9, 0.0008], 8, facet=True)
+    return [(*collar, 'cord'), (*bows.ball(np.array([0.0, 0.0, mid]), r, n=18), 'metal'), (*spike, 'cord')]
+
+
+def shoe(r0, length):
+    """A ferrule on the pole's foot: a short capped ring of the metal, a little proud of the wood."""
+    return [(*_ring_tube([-0.002, length], [r0 * 1.18, r0 * 1.18], 10, cap=True), 'metal')]
+
+
 HEADS = {'Iron': _peen, 'Silver': _orb, 'Elven': _tulip, 'Dwarven': _cogcap, 'Mithril': _fork, 'Adamantium': _point,
          'Ebony': _crown, 'Orcish': _tusks, 'Daedric': _horned}
 
 
-def staff(S, metal):
+def staff(S, metal, head=None):
     """`metal`'s staff in the pole's own space: its root at the origin, up +Z to its head, sized by shape `S`
-    (fpmodel.py STAFF: its length, root radius, taper and cap). [(vertices, triangles, stuff)]."""
+    (fpmodel.py STAFF: its length, root radius, taper and cap). `head` makes the head in place of the metal's.
+    [(vertices, triangles, stuff)]."""
     L, r0 = S['staff_len'], S['staff_r']
     lk = dict(LOOK[metal or 'Steel'])
     lk.setdefault('sides', SIDES)
@@ -202,6 +218,6 @@ def staff(S, metal):
     back = np.tile([0.0, 1.0, 0.0], (len(s), 1))
     pieces = bows.limb(lk, c, back, r, r, (1.0, 0.0, 0.0), seen='side', span=bows.SEEN)
     rt = r0 * S['taper'] * lk.get('width', 1.0)
-    head = HEADS.get(metal)
+    head = head or HEADS.get(metal)
     pieces += head(L, rt) if head else _cap(L, rt, S)
     return pieces

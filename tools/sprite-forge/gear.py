@@ -220,6 +220,140 @@ def build_metal_bow(M, metal, kind):
     return [ob]
 
 
+# the staff as Daggerfall's mage carries it (TEXTURE.486, 485): 2.05 m from the ferrule to the spike, the right fist
+# 0.8 m under the spike as it walks. In the attack the right fist slides down to 0.75 m off the foot, the left 0.45 m
+# above it. Its work is the first-person forge's (staffs.py), 1.6 times as big, so a head reads on a sprite
+STAFF_POLE = 1.91       # the pole, foot to head
+STAFF_TOP = 0.66        # the carrying fist to the pole's top
+STAFF_R = 0.0165        # the pole's half-width at its foot
+STAFF_WORK = 1.6        # the first-person work's size, times
+STAFF_FIST = -0.50      # the attack's right fist up the pole from the carrying fist
+STAFF_HANDS = 0.45      # the attack's left fist up the pole from the right
+STAFF_SHOE = 0.04       # the ferrule's length
+STAFF_REACH = STAFF_TOP - STAFF_FIST + 0.14   # the attack's right fist to the knob's spike
+# Daggerfall's staff's own colours (sRGB): its brown pole, its pale knob, its dark collar, spike and ferrule
+STAFF_WOOD, STAFF_KNOB, STAFF_DARK = (96, 64, 38), (214, 212, 200), (40, 38, 36)
+
+
+def build_staff(M, metal=None):
+    """A staff in its own frame: the carrying right fist at the origin, the head up +Z, the foot 1.25 m below. With
+    no `metal` it is the class's staff, Daggerfall's: a plain pole, a pale knob and a dark spike and ferrule. A
+    metal's is the first-person forge's design (staffs.py), its metal grey for the game to dye as a bow's is."""
+    import bpy
+    import armour
+    import bows
+    import staffs
+    k = STAFF_WORK
+    S = {'staff_len': STAFF_POLE / k, 'staff_r': STAFF_R / k, 'taper': 0.8, 'cap_len': 0.035, 'cap_r': 1.18}
+    pieces = staffs.staff(S, metal or 'Steel', head=None if metal else staffs.knob)
+    pieces += staffs.shoe(S['staff_r'], STAFF_SHOE / k)
+    if metal:
+        A = armour.palette(metal, M)
+        plate, rough, _ = armour.FINISH[metal]
+        wood = metals._linear(bows.WOODS.get(metal, STAFF_WOOD))
+        stuffs = {'wood': materials.plain(f'staffwood.{metal}', wood, rough=0.5),
+                  'metal': materials.plain(f'bowmetal.{metal}', (plate, plate, plate), metal=0.15, rough=rough, spec=0.6),
+                  'cord': A['strap'], 'vein': A['glow']}
+    else:
+        stuffs = {'wood': materials.plain('staffwood', metals._linear(STAFF_WOOD), rough=0.55),
+                  'metal': materials.plain('staffknob', metals._linear(STAFF_KNOB), metal=0.5, rough=0.3, spec=0.6),
+                  'cord': materials.plain('haft', metals._linear(STAFF_DARK), rough=0.5), 'vein': M['wood']}
+    names = list(stuffs)
+    vs, fs, ms, base = [], [], [], 0
+    for v, q, stuff in pieces:
+        vs.append(np.asarray(v) * k + (0.0, 0.0, STAFF_TOP - STAFF_POLE))
+        fs.append(np.asarray(q) + base)
+        ms.append(np.full(len(q), names.index(stuff)))
+        base += len(v)
+    name = f"staff_{(metal or 'class').lower()}"
+    me = bpy.data.meshes.new(name)
+    me.from_pydata(np.concatenate(vs).tolist(), [], np.concatenate(fs).tolist())
+    for n in names:
+        me.materials.append(stuffs[n])
+    me.polygons.foreach_set('material_index', np.concatenate(ms).tolist())
+    me.update()
+    me.shade_smooth()
+    rest_attr(me)
+    ob = bpy.data.objects.new(name, me)
+    bpy.context.scene.collection.objects.link(ob)
+    return [ob]
+
+
+# the spell's spark in the casting hand, as Daggerfall's mage throws it: a star of light, and past the first frame its
+# lightning, jagged threads reaching out. Each size: the star's radius, its points, the threads' count and reach
+SPARKS = {1: (0.07, 6, 2, 0.14), 2: (0.11, 8, 5, 0.4), 3: (0.17, 9, 8, 0.6)}
+SPARK_CORE, SPARK_THREAD = (255, 236, 64), (196, 164, 28)   # sRGB: the star's yellow, the threads' dimmer gold
+
+
+def _glow(name, rgb, strength):
+    m = materials.plain(name, metals._linear(rgb), rough=0.6)
+    b = m.node_tree.nodes['Principled BSDF']
+    b.inputs['Emission Color'].default_value = (*metals._linear(rgb), 1)
+    b.inputs['Emission Strength'].default_value = strength
+    return m
+
+
+def build_sparks():
+    """The spark at each size (`SPARKS`), each one object about its own centre: a star of spikes out of a ball,
+    every spike its own length, and threads of lightning that wander out from it, forking once. Lit by itself."""
+    import bpy
+    import bows
+    core, thread = _glow('spark', SPARK_CORE, 1.0), _glow('spark.thread', SPARK_THREAD, 0.8)
+    out = []
+    for size, (r, points, threads, reach) in SPARKS.items():
+        rng = np.random.default_rng(40 + size)
+        pieces = [(*bows.ball(np.zeros(3), r * 0.55, n=12), 0)]
+        for i in range(points):
+            d = rng.normal(size=3)
+            d[1] *= 0.5   # flattened toward the eye, so every view sees its points
+            d /= np.linalg.norm(d)
+            across = np.cross(d, (0.0, 0.0, 1.0) if abs(d[2]) < 0.9 else (1.0, 0.0, 0.0))
+            across /= np.linalg.norm(across)
+            tall = r * rng.uniform(0.7, 1.15)
+            pieces.append((*bows.pyramid(d * r * 0.35, across, np.cross(d, across), d, r * 0.22, r * 0.22, tall,
+                                         0.0), 0))
+        for i in range(threads):
+            d = rng.normal(size=3)
+            d[1] *= 0.4
+            d /= np.linalg.norm(d)
+            pts = [d * r * 0.5]
+            n = 7
+            for k in range(n):
+                step = reach / n * rng.uniform(0.7, 1.3)
+                d = d + rng.normal(size=3) * 0.55
+                d[1] *= 0.4
+                d /= np.linalg.norm(d)
+                pts.append(pts[-1] + d * step)
+            path = np.array(pts)
+            u, w = bows._frames(path)
+            rad = np.full(len(path), 0.011)
+            pieces.append((*bows.tube(path, u, w, rad, rad, n=4), 1))
+            if len(path) > 4:   # a fork off its middle
+                f = path[3] + np.cumsum(rng.normal(size=(3, 3)) * reach / n * 0.8, axis=0)
+                fp = np.vstack([path[3], f])
+                u, w = bows._frames(fp)
+                pieces.append((*bows.tube(fp, u, w, rad[:4], rad[:4], n=4), 1))
+        vs, fs, ms, base = [], [], [], 0
+        for v, q, mat in pieces:
+            vs.append(np.asarray(v))
+            fs.append(np.asarray(q) + base)
+            ms.append(np.full(len(q), mat))
+            base += len(v)
+        name = f'spark_{size}'
+        me = bpy.data.meshes.new(name)
+        me.from_pydata(np.concatenate(vs).tolist(), [], np.concatenate(fs).tolist())
+        me.materials.append(core)
+        me.materials.append(thread)
+        me.polygons.foreach_set('material_index', np.concatenate(ms).tolist())
+        me.update()
+        rest_attr(me)
+        ob = bpy.data.objects.new(name, me)
+        bpy.context.scene.collection.objects.link(ob)
+        ob.hide_render = True
+        out.append(ob)
+    return out
+
+
 def bow_tips(draw=0.0, kind='long'):
     import shape
     half = BOW_HALF * BOW_KINDS[kind][0]
@@ -234,4 +368,4 @@ def arrow_mesh(M, nock, tip):
     return tube_path('arrow', [nock, tip], 0.005, M['wood'], n=4, subsurf=0)
 
 
-WEAPONS = {'axe': build_axe, 'sword': build_sword}   # each weapon a spec may name
+WEAPONS = {'axe': build_axe, 'sword': build_sword, 'staff': build_staff}   # each weapon a spec may name

@@ -28,8 +28,11 @@ import stage  # noqa: E402
 # a material's colour class in the reference (reference.mjs): skin (and the guard's brown boots, which read as skin),
 # teal (a man's boots, a woman's leggings), green (his loincloth, her boots), the weapons; else 1
 CLASS = {'skin': 2, 'leatherboot': 2, 'boot': 3, 'tights': 3, 'cloth': 4, 'greenboot': 4, 'haft': 5, 'blade': 5,
-         'steel': 5, 'edge': 5, 'wood': 5, 'string': 5}
+         'steel': 5, 'edge': 5, 'wood': 5, 'string': 5, 'staffwood': 5, 'staffknob': 5}
 WEIGHTS = {'sil': 0.6, 2: 0.2, 3: 0.2, 4: 0.1, 'axe': 0.25}
+# a spec's own (`fit`): its `weights`, and `above`, the metres over the ground below which only the weapon is scored.
+# A robe's skirt hides the legs the fitter poses bare, so the mage is fitted by its upper body and its staff
+ABOVE = [None]
 
 # what a frame may adjust, by animation: (key, joint, axis, step)
 BODY = [('turn', None, 0, 8.0)] + [('rot', j, a, st) for j, a, st in [
@@ -46,7 +49,8 @@ ROLL = [('roll', None, 0, 20.0), ('slide', None, 0, 0.04), ('elbow_R', None, 0, 
 SCALARS = ('turn', 'roll', 'slide', 'elbow_L', 'elbow_R', 'draw')   # adjustments that are one number
 PARAMS = {'idle': BODY + LEFT_ARM + GRIP + ROLL, 'walk': BODY + LEFT_ARM + GRIP + ROLL,
           'hurt': BODY + LEFT_ARM + GRIP + ROLL, 'attack': BODY + SWING + ROLL + [('elbow_L', None, 0, 15.0)],
-          'bow': BODY + GRIP + [('elbow_R', None, 0, 15.0), ('elbow_L', None, 0, 15.0), ('draw', None, 0, 0.08)]}
+          'bow': BODY + GRIP + [('elbow_R', None, 0, 15.0), ('elbow_L', None, 0, 15.0), ('draw', None, 0, 0.08)],
+          'spell': BODY + GRIP + ROLL + [('hand', None, a, 0.05) for a in range(3)]}
 
 
 def class_of(mat):
@@ -310,13 +314,19 @@ GAP_PULL = 1.0   # score lost a metre the second hand on the axe falls short of 
 
 def score(img, ref, ref_weapon=None, outside=0):
     """How well a frame (`img`, cut to the canvas) covers the record. The body's pixels cut off past the canvas count
-    against its outline, or a fit could hide a weapon there for nothing."""
+    against its outline, or a fit could hide a weapon there for nothing. With ABOVE, the outline and colours are
+    weighed over the rows above it alone, the weapon over all."""
     total, wsum = 0.0, 0.0
+    whole = img
+    if ABOVE[0] is not None:
+        cut = lowest(ref) - int(round(ABOVE[0] * stage.PX_PER_M * shape.SHAPE['scale']))
+        img, ref = img.copy(), ref.copy()
+        img[cut:], ref[cut:] = 0, 0
     for key, w in WEIGHTS.items():
         if key == 'axe':
             if ref_weapon is None:
                 continue
-            ours = weapon(img > 0, img == 5)
+            ours = weapon(whole > 0, whole == 5)
             v = iou(ours, ref_weapon) if (ours.any() or ref_weapon.any()) else None
         else:
             v = iou(img > 0, ref > 0, outside) if key == 'sil' else iou(img == key, ref == key)
@@ -324,6 +334,12 @@ def score(img, ref, ref_weapon=None, outside=0):
             total += w * v
             wsum += w
     return total / wsum
+
+
+def spark_of(rgb):
+    """A reference's texels of a spell's light: yellow, from its bright star to its dim gold threads (the mage's)."""
+    r, g, b = (rgb[..., i].astype(np.int16) for i in range(3))
+    return (r > 110) & (g > 0.75 * r) & (b < 0.45 * r)
 
 
 def past_bounds(adj):
@@ -374,7 +390,7 @@ def fit_frame(cloud, rec, frame, ref, start_place, dx_free, iters, rng, init=Non
     ch = rec['canvas'][1]
     low = int(np.nonzero(ref.any(axis=1))[0].max())
 
-    planted = rec['anim'] in ('idle', 'attack', 'bow') or (rec['anim'] == 'walk' and frame % 2 == 0)
+    planted = rec['anim'] in ('idle', 'attack', 'bow', 'spell') or (rec['anim'] == 'walk' and frame % 2 == 0)
     head_at = axe_head(ref_weapon) if rec['anim'] != 'bow' and poses.WEAPON[0] == 'axe' else None
 
     def evaluate(x):
@@ -562,6 +578,11 @@ def main():
         HEAD_PULL = 0.0
     spec = json.load(open(args.spec))
     ref = json.load(open(args.ref))
+    own = spec.get('fit', {})
+    if own.get('weights'):
+        WEIGHTS.clear()
+        WEIGHTS.update({(int(k) if k.isdigit() else k): v for k, v in own['weights'].items()})
+    ABOVE[0] = own.get('above')
     out_path = args.spec.replace('.json', '-fit.json')
     poses.load_fit(out_path)
     poses.load_spec(spec)
@@ -574,6 +595,9 @@ def main():
     cloud.set_shape(shape.SHAPE)
     refs = [[np.array([int(c) for c in fr], dtype=np.int8).reshape(r['canvas'][1], r['canvas'][0]) for fr in r['frames']]
             for r in ref['records']]
+    for imgs, r in zip(refs, ref['records'] if all('rgb' in r for r in ref['records']) else ()):
+        for img, h in zip(imgs, r['rgb']):   # a spell's spark is light, not body: the fit is of the caster alone
+            img[spark_of(np.frombuffer(bytes.fromhex(h), dtype=np.uint8).reshape(img.shape + (3,)))] = 0
     if all('rgb' in r for r in ref['records']):   # the reference's weapon: thin parts and near-black blobs
         _JOB['weapons'] = [[weapon(img > 0, np.frombuffer(bytes.fromhex(h), dtype=np.uint8).reshape(img.shape + (3,))
                                    .max(axis=2) <= 60) for img, h in zip(imgs, r['rgb'])]

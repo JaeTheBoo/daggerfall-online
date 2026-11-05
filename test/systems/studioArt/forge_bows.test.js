@@ -12,7 +12,7 @@ import {
   FORGE_BOWS_ARCHIVE, FORGE_BOWS_LAST, FORGE_BOW_LAYERS, forgeBowArchive, forgeBowDye, forgeBowLayerOf, isForgeBowArchive,
 } from '../../../src/systems/studioArt/forgeBows.js';
 import { forgeLookEntries, layerPath, layersOf, LAYER_DIR } from '../../../src/systems/studioArt/forgeLayers.js';
-import { wieldForgedBow } from '../../../src/characters/enemy/foeBow.js';
+import { wieldForgedWeapon } from '../../../src/characters/enemy/foeWeapon.js';
 import { WEAPONS, WEAPON_MATERIALS } from '../../../src/characters/weapons.js';
 import { DYE_COLORS } from '../../../src/characters/dyes.js';
 import { MATERIAL_NAMES } from '../../../src/systems/item/itemInfo.js';
@@ -99,17 +99,17 @@ test('FB5: a foe\'s billboard draws its class archive with the bow it carries on
   const loads = [];
   const getTexture = async (a) => { loads.push(a); return {}; };
   const batch = { archive: 482 };
-  assert.equal(wieldForgedBow(batch, daedric, getTexture, (a) => a === want), batch);
+  assert.equal(wieldForgedWeapon(batch, daedric, getTexture, (a) => a === want), batch);
   assert.equal(batch.archive, 482, 'the class archive until the bow\'s has loaded');
   await new Promise((r) => setTimeout(r, 0));
   assert.deepEqual([batch.archive, loads], [want, [want]]);
   const none = { archive: 482 };
-  wieldForgedBow(none, daedric, getTexture, () => false);
-  wieldForgedBow(none, { weapon: bow(WEAPONS.Longsword, 'Daedric') }, getTexture, () => true);
+  wieldForgedWeapon(none, daedric, getTexture, () => false);
+  wieldForgedWeapon(none, { weapon: bow(WEAPONS.Longsword, 'Daedric') }, getTexture, () => true);
   const failed = { archive: 482 };
-  wieldForgedBow(failed, daedric, async () => { throw new Error('no'); }, () => true);
+  wieldForgedWeapon(failed, daedric, async () => { throw new Error('no'); }, () => true);
   const moved = { archive: 482 };
-  wieldForgedBow(moved, daedric, async () => ({}), () => true);
+  wieldForgedWeapon(moved, daedric, async () => ({}), () => true);
   moved.archive = 481;   // the billboard re-pointed meanwhile (a respawn)
   await new Promise((r) => setTimeout(r, 0));
   assert.deepEqual([none.archive, failed.archive, moved.archive], [482, 482, 481]);
@@ -118,7 +118,7 @@ test('FB5: a foe\'s billboard draws its class archive with the bow it carries on
 test('FB6: both scenes wrap a foe\'s billboard so, and draw its frames from the billboard\'s archive', () => {
   for (const file of ['src/scenes/dungeonContext.js', 'src/scenes/exteriorFoes.js']) {
     const src = readFileSync(join(root, file), 'utf8');
-    assert.match(src, /wieldForgedBow\(setupFoeLook\(renderer\.createBillboardBatch\(archive, 0,[^\n]*, entity, getTexture\)/, file);
+    assert.match(src, /wieldForgedWeapon\(setupFoeLook\(renderer\.createBillboardBatch\(archive, 0,[^\n]*, entity, getTexture\)/, file);
     assert.match(src, /renderer\.textures\.has\(`\$\{f\.batch\.archive\}_\$\{rkey\}`\)\) uploadRecordFrame\(f\.batch\.archive,/, file);
   }
 });

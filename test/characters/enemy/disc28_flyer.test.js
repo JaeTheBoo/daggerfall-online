@@ -30,7 +30,7 @@ import { effectiveLevel } from '../../../src/systems/mentorMode.js';   // SOFTCA
 import { foeSeed, applyWireLook } from '../../../src/characters/foeBodies.js';   // AUDIT MW-NPC II K3: the dungeon context's look seed, in the mounted scope
 import { ROOM_LOOT_OFF } from '../../roomLootOff.mjs';   // PARTY-LOOT: the room's seams with no room
 import { setupFoeLook } from '../../../src/characters/enemy/foeLook.js';   // DEX2: the arms' free name - SetupDemoEnemy's renderer
-import { wieldForgedBow } from '../../../src/characters/enemy/foeBow.js';   // and the bow a forged foe carries
+import { wieldForgedWeapon } from '../../../src/characters/enemy/foeWeapon.js';   // and the bow or staff a forged foe carries
 
 const I = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
 function box(x0, y0, z0, x1, y1, z1) {
@@ -77,7 +77,7 @@ function context(collider, idleH) {
   const state = {
     ...ROOM_LOOT_OFF,   // PIN MOVED (PARTY-LOOT): the dungeon's room-loot seams, answering as an offline dungeon's (test/roomLootOff.mjs)
     foeSeed, applyWireLook,   // AUDIT MW-NPC II K3: the records' look seed (roomRecord, applyFoeRecord, the puppets' stands)
-    ENEMY_BASICS, enemyEntityType, isClassEnemyId, setupFoeLook, wieldForgedBow, collider, foes, flyerStandFeet, enemyControllerHeight,   // DEX1: DFU's entity type and class test, the arms' free names
+    ENEMY_BASICS, enemyEntityType, isClassEnemyId, setupFoeLook, wieldForgedWeapon, collider, foes, flyerStandFeet, enemyControllerHeight,   // DEX1: DFU's entity type and class test, the arms' free names
     freeLodgedFeet,   // FIELD BUGS 2026-10-04d CRATE-FREE: the build's stand, the real one (no flyer here stands in a model)
     MobileUnit: class { static resolveGender(g) { return g === 'female' ? 'female' : 'male'; } },
     idleSpriteHeight: () => idleH,

@@ -221,7 +221,7 @@ export const studioWorn = () => _worn;
 /** Every picture the studio paints, its listing's and the ones it composes from the forge's layers: each `{ archive,
  *  record, frame }`. */
 export const studioPaints = () => [..._worn, ..._composed];
-/** Whether the studio composes archive `archive`'s pictures from the forge's layers (a forged bow's, forgeBows.js). */
+/** Whether the studio composes archive `archive`'s pictures from the forge's layers (a forged bow's or staff's: forgeBows.js, forgeStaffs.js). */
 export const studioComposes = (archive) => _composedArchives.has(archive);
 /** Moves each time the studio registers pictures - what a cache of pictures drawn before it keys on (ui/textureCanvas.js). */
 export const studioGeneration = () => _generation;
