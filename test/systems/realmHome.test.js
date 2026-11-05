@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { framesOf, partsReader, HOME_CLOSE, HOME_PART_CHARS, HOME_LEND_MS, CHAR_HOME_PREFIX } from '../../src/net/realm/charHome.js';
 import { REALM_TEXT_MAX_BYTES } from '../../src/net/realm/realmSaveCodec.js';
-import { readUnsent, keepUnsent, packUnsent, claimUnsent, ownsUnsent, REALM_UNSENT_GRACE_MS, REALM_HELD_FIELD } from '../../src/systems/realmSaves.js';
+import { readUnsent, keepUnsent, packUnsent, claimUnsent, ownsUnsent, REALM_UNSENT_GRACE_MS, REALM_HELD_FIELD, realmSaveWithHeld } from '../../src/systems/realmSaves.js';
 import {
   openHomeBoot, homeToken, homeBootSave, stampedText, stampIn, homeWord, claimsOf, newMark, mintHomeTokenInLine,
   HOME_STAMP_FIELD, HOME_ANSWER_MS, HOME_AGAIN_MS, HOME_AGAIN_MAX_MS, HOME_LINE_WAIT_MAX_MS,
@@ -1428,4 +1428,34 @@ test("a rejoin the home never answers, or whose socket never opens, still ends t
     assert.equal(home.last().closed?.reason, 'late');
     assert.deepEqual(lost, ['offline']);
   }
+});
+
+test("a checkpoint of the save just written reads its idle key off the save, not its text, and skips as it did", async () => {
+  const { home, s } = await booted();
+  const snapOf = (/** @type {number} */ minutes, /** @type {number} */ yaw, /** @type {number} */ gold) => ({
+    name: 'Ada', level: 2, goldPieces: gold, classicMinutes: minutes, worldMinutes: minutes * 2,
+    pose: { yaw, pitch: 0.1, camera: { d: 1 }, crouching: false },
+    survival: { lastMinute: minutes, rotMinutes: 1, thirst: 0.5, fed: 0.5, hunger: 3 },
+    quest: { machine: { quests: [{ uid: 1, questName: 'Q', ownSecondsAt: minutes * 60 }] } },
+    automap: { 'dungeon:1': { revealed: ['0:0'], lastVisited: minutes } },
+  });
+  const realParse = JSON.parse;
+  let parsed = 0;
+  // the sink's own order: the save written, then handed to the checkpoint in the same turn
+  const checkpointOf = (/** @type {any} */ snap) => {
+    const text = realmSaveWithHeld(snap, ['spoil.1']);
+    JSON.parse = (/** @type {string} */ t, /** @type {any} */ r) => { if (t === text) parsed++; return realParse(t, r); };
+    try { return s.checkpoint(text, { level: 2 }); } finally { JSON.parse = realParse; }
+  };
+  const sent = () => home.got.filter((f) => f.t === 'ck').length;
+  assert.equal((await checkpointOf(snapOf(1, 0, 10))).ok, true);
+  await flush();
+  const before = sent();
+  const idle = await s.idle(() => checkpointOf(snapOf(5, 1.5, 10)));
+  assert.deepEqual([idle.ok, idle.idle], [true, true], 'the clock and the look moved, nothing else: the home keeps what it holds');
+  assert.equal(sent(), before, 'and nothing is sent');
+  assert.equal((await s.idle(() => checkpointOf(snapOf(6, 1.5, 11)))).ok, true);
+  assert.ok(sent() > before, 'a changed save goes');
+  assert.equal(JSON.parse(home.text).goldPieces, 11);
+  assert.equal(parsed, 0, "no checkpoint parsed its save's text for its idle key");
 });

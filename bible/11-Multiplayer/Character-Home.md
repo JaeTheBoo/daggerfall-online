@@ -151,6 +151,11 @@ device and goes with the next. So does one whose parts the home lost twice (`par
 one the home will never take (`too-large`), and one sent while the home lets the character go (`leaving`). `saved`
 feeds the trade hold and the locked pieces.
 
+**The idle checkpoint.** A periodic checkpoint of the save the home last kept, but for its clock and its look
+(`idleKeyOf`), is answered without a send for up to 10 minutes. Its key is read off the object the save was just
+written from, so the text is not parsed (`realmSaves.js` `checkpointKeyOf`). Where the object cannot give the text's
+key, such as a toJSON where the key strips a record, the key is read off the text.
+
 **The session's end.** `lost`, close 4410 and close 4409 end the session. Any other close is a drop, 1013 among
 them: the page says hello again after about a second, doubling to 15. The leave waits for an act under way, sends
 what waits, then `bye`, and nothing after it. A page back from the back-forward cache says hello again on a new
