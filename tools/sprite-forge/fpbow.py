@@ -53,6 +53,7 @@ WOOD, WRAP, STRING, SHAFT, FLETCH, HEAD, COLLAR = range(len(fparm.mats()), len(M
 JOINTS = (
     ('draw', 0.04, (0.0, 1.0), 0.3, 0.0),
     ('arrow', 0.0, (0.0, 1.0), 1.0, 1.0),
+    ('loose', 0.0, (0.0, 40.0), 1.0, 0.0),        # metres the loosed arrow has flown on down its line
     ('hand_r', 0.0, (0.0, 1.0), 1.0, 1.0),
     ('r_roll', 6.0, (-180.0, 180.0), 30.0, 0.0),  # the drawing hand about the arrow, its index above it at 0
     ('r_hook', 6.0, (0.0, 100.0), 30.0, 60.0),    # its other fingers' knuckles, hooked under the arrow
@@ -153,6 +154,16 @@ def _limbs(S, draw, straight=False):
 
 
 COLLAR_HALF = 0.011   # half a collar's length along the stave
+
+
+def stave_r(S, z):
+    """How far the stave reaches from its axis at height `z` up it, a glove's thickness out: its wrap, each collar's
+    bulge, then the limb's half width."""
+    g, z = S['grip_len'] / 2, np.abs(np.asarray(z, float))
+    bulge = np.sqrt(np.clip(1.0 - ((z - g) / COLLAR_HALF) ** 2, 0.0, 1.0))
+    r = np.where(z < g + COLLAR_HALF, wrap_r(S) + (collar_r(S) - wrap_r(S)) * bulge * (z > g - COLLAR_HALF),
+                 S['bow_w'] / 2)
+    return r + GLOVE
 
 
 def wrap_r(S):
@@ -359,14 +370,13 @@ def grip(S):
     finger's)."""
     v = _rest_arm(S, 'L')[0]
     k = hand_k(S, 'L')
-    key = (*_arm_key(S, 'L'), S['bow_w'])
+    key = (*_arm_key(S, 'L'), S['bow_w'], S['grip_len'], S['fist_z'])
     if key in _GRIPS:
         return _GRIPS[key]
     c = S.get('cuff') or k
     R = fparm._RIGS[(k, c, len(v))]
     piece, thumb = R['piece'], R['thumb']['w']
     hand = piece >= 0
-    r = wrap_r(S) + GLOVE
     pose = lambda K, F, ti=0.0, tb=0.0: fparm.posed(v, _grip_pose(K, F, ti, tb), k, 'L', c)   # noqa: E731
     t = math.radians(GRIP_SLANT)
     d = np.array([math.cos(t), 0.0, -math.sin(t)])
@@ -383,9 +393,11 @@ def grip(S):
     def close(a):
         """The hand closed on the stave through `a`: its joints, the posed hand, how much of the stave's round it
         covers (degrees), and whether nothing of it lies in the stave."""
-        if _off(open_hand[hand], a, d).min() < r:
+        def gap(P):   # how far clear of the stave each point lies: its wrap, its collars, its limbs past them
+            return _off(P, a, d) - stave_r(S, (P - a) @ -d + S['fist_z'])
+        if gap(open_hand[hand]).min() < 0.0:
             return None
-        clear = lambda vp, on: _off(vp[on], a, d).min() >= r if on.any() else True   # noqa: E731
+        clear = lambda vp, on: gap(vp[on]).min() >= 0.0 if on.any() else True   # noqa: E731
         s = _bisect(lambda s: (lambda vp: np.array([all(clear(vp, L) for L in links[i]) for i in range(4)]))(
             pose(KMAX * s, fold(s))), 0.0, 1.0, 4)
         K, F = KMAX * s, fold(s)
@@ -399,12 +411,12 @@ def grip(S):
         vp = fparm.posed(v, joints, k, 'L', c)
         rel = vp[hand] - a
         radial = rel - np.outer(rel @ d, d)
-        off = np.linalg.norm(radial, axis=1)
         e1 = np.array([0.0, 1.0, 0.0]) - d * d[1]
         e1 /= np.linalg.norm(e1)
         ang = np.degrees(np.arctan2(radial @ np.cross(d, e1), radial @ e1)) % 360.0
-        cover = len(np.unique((ang[off < r + 0.008] // 10).astype(int))) * 10
-        return joints, vp, cover, off.min() >= r - 0.0005
+        off = gap(vp[hand])
+        cover = len(np.unique((ang[off < 0.008] // 10).astype(int))) * 10
+        return joints, vp, cover, off.min() >= -0.0005
 
     best = None
     for at in GRIP_ATS:   # the stave's place: up the hand from the wrist, and out in front of the knuckles
@@ -527,6 +539,9 @@ def scene(S, pose=None, straight=False):
     nock = nock_point(S, draw, rest)
     sv, sq = _string(pts, nock)
     av, aq, am = _arrow(S, *((np.zeros(3), np.array([0.0, 1.0, 0.0])) if straight else (nock, rest)))
+    if p['loose'] > 0 and not straight:   # shot: flown on down its line, the hands let go
+        way = (rest - nock) / np.linalg.norm(rest - nock)
+        av = av + way * p['loose']
     if p['arrow'] < 0.5:
         av = np.repeat(rest[None], len(av), axis=0)
     rv, rq, rm = drawing_arm(S, p, nock, rest)

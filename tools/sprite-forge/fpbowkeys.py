@@ -25,9 +25,9 @@ import fpstage  # noqa: E402
 SPEC = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'specs', 'WEAPON09.json')
 # each frame: the grip's middle, the upper collar, the arrow's point and its nock (where the string crosses the arrow's
 # line) on the 320x200 screen (None where not seen), points on the braced string (a drawn one's is the nock's: past
-# it Daggerfall's string does not run as a drawn one would) and on the shaft, and its stage: the arrow nocked, the
-# drawing hand there, how far the string is drawn; where the hand is, its index's middle joint and knuckle and the
-# curled middle finger's
+# it Daggerfall's string does not run as a drawn one would), and its stage: the arrow nocked, the drawing hand there,
+# how far the string is drawn; where the hand is, its index's middle joint and knuckle and the curled middle finger's;
+# once loosed, the flying arrow's point and tail
 LANDMARKS = {
     0: dict(grip=(209, 195), collar=(254, 173), head=(191, 156), nock=None, string=((320, 188), (296, 199)), arrow=1,
             hand=0, draw=0.0),
@@ -37,14 +37,15 @@ LANDMARKS = {
             draw=0.5, pip=(231, 135), mcp=(266, 134), curl=(256, 179)),
     3: dict(grip=(193, 136), collar=(236, 99), head=(191, 117), nock=(289, 152), string=(), arrow=1, hand=1,
             draw=1.0, pip=(269, 141), mcp=None, curl=(292, 183)),
-    4: dict(grip=(191, 135), collar=(234, 99), head=None, nock=None, string=((320, 77), (243, 141)), arrow=0, hand=0,
-            draw=0.0),
-    5: dict(grip=(191, 144), collar=(233, 107), head=None, nock=None, string=((320, 98), (252, 156)), arrow=0, hand=0,
-            draw=0.0),
+    4: dict(grip=(191, 135), collar=(234, 99), head=(186, 114), tail=(197, 121), nock=None,
+            string=((320, 77), (243, 141)), arrow=1, hand=0, draw=0.0, loose=True),
+    5: dict(grip=(191, 144), collar=(233, 107), head=(180, 110), tail=(181, 111), nock=None,
+            string=((320, 98), (252, 156)), arrow=1, hand=0, draw=0.0, loose=True),
     6: dict(grip=(205, 186), collar=(251, 166), head=None, nock=None, string=((320, 177), (276, 197)), arrow=0,
             hand=0, draw=0.0),
 }
-FREE = ['bu', 'bv', 'depth', 'tu', 'tv', 'roll', 'draw', 'l_turn', 'l_lean', 'r_roll', 'r_hook', 'r_curl']
+FREE = ['bu', 'bv', 'depth', 'tu', 'tv', 'roll', 'draw', 'l_turn', 'l_lean', 'r_roll', 'r_hook', 'r_curl', 'loose']
+DEPTH = 0.56   # metres from the eye to the grip: the archer holds the bow at arm's length the whole shot
 HAND_WEIGHT = 0.5   # the hand's points read less surely than the bow's own
 HAND = ('pip', 'mcp', 'curl')
 
@@ -71,8 +72,10 @@ def _points(S, p, elbows, hand):
     nock = fpbow.nock_point(S, p['draw'], rest)
     d = rest - nock
     top = fpbow.bow_curve(S, p['draw'])[0][-1]
+    way = d / np.linalg.norm(d)
     out = {'grip': np.zeros(3), 'collar': np.array([0.0, 0.0, 0.45 * S['grip_len']]), 'nock': nock,
-           'head': nock + d / np.linalg.norm(d) * S['arrow_len'], 'top': np.array([0.0, top[0], top[1]])}
+           'head': nock + way * (S['arrow_len'] + p['loose']), 'tail': nock + way * p['loose'],
+           'top': np.array([0.0, top[0], top[1]])}
     out['elbow_L'] = lv[elbows['L']].mean(0)
     out['back_L'] = fpbow.bow_back(S, p)   # the way the back of the bow fist faces
     rv = fpbow.drawing_arm(S, p, nock, rest)[0]
@@ -100,14 +103,13 @@ def _residuals(x, S, t, elbows, hand):
     u, w, d = fpstage.project(P, S)
     at = {k: (u[i], w[i], d[i]) for i, k in enumerate(pts)}
     r = []
-    for k in ('grip', 'collar', 'head', 'nock') + (HAND if t['hand'] else ()):
+    for k in ('grip', 'collar', 'head', 'nock', 'tail') + (HAND if t['hand'] else ()):
         if t.get(k) is not None:
             w = HAND_WEIGHT if k in HAND else 1.0
             r += [(at[k][0] - t[k][0]) * w, (at[k][1] - t[k][1]) * w]
-    for (one, two), seen in ((('nock', 'top'), t['string']), (('nock', 'head'), t.get('shaft', ()))):
-        a, b = np.array(at[one][:2]), np.array(at[two][:2])   # the string to its upper tip; the arrow to its point
-        n = np.array([b[1] - a[1], a[0] - b[0]]) / max(np.linalg.norm(b - a), 1e-9)
-        r += [float((np.array(q) - a) @ n) for q in seen]
+    a, b = np.array(at['nock'][:2]), np.array(at['top'][:2])   # the string from the nock to the upper tip
+    n = np.array([b[1] - a[1], a[0] - b[0]]) / max(np.linalg.norm(b - a), 1e-9)
+    r += [float((np.array(q) - a) @ n) for q in t['string']]
     # the bow arm's elbow under the screen in the fist's own column and toward the eye: the forearm foreshortened
     # behind the fist, as Daggerfall's is, never laid along the stave
     u, v, d = at['elbow_L']
@@ -123,6 +125,7 @@ def _residuals(x, S, t, elbows, hand):
         if t.get('mcp') is None:   # its knuckle past the right edge
             r += [max(0.0, 322 - at['mcp'][0])]
     r += [(p[k] - fpbow.REST[k]) / 30.0 for k in ('r_hook', 'r_curl')]   # the fingers hooked as at rest unless shown
+    r += [(p['depth'] - DEPTH) * 300, 0.0 if t.get('loose') else p['loose'] * 100]
     return np.array(r + [short * 300, (p['draw'] - t['draw']) * (20 if t['hand'] else 50)], float)
 
 
@@ -132,16 +135,16 @@ def solve(S, f, t):
     hand = marks(S)
     g, c = np.array(t['grip'], float), np.array(t['collar'], float)
     axis = (c - g) / np.linalg.norm(c - g)
-    lo = [g[0] - 60, g[1] - 60, 0.2, -2000, -2000, -400, 0.0, -90, -40, -400, 0.0, 0.0]
-    hi = [g[0] + 60, g[1] + 60, 1.2, 2000, 2000, 400, 1.0, 90, 40, 400, 100.0, 115.0]
+    lo = [g[0] - 60, g[1] - 60, 0.2, -2000, -2000, -400, 0.0, -90, -40, -400, 0.0, 0.0, 0.0]
+    hi = [g[0] + 60, g[1] + 60, 1.2, 2000, 2000, 400, 1.0, 90, 40, 400, 100.0, 115.0, 40.0]
     best = None
     # the archer's side of the bow toward the eye; the drawing hand turned every way about the arrow it holds
     hands = (-120.0, -40.0, 40.0, 120.0) if t['hand'] else (0.0,)
     for roll in (-170.0, -140.0, 170.0, 150.0):
         for turn in (-30.0, 0.0, 30.0):
             for rr in hands:
-                x0 = [g[0], g[1], 0.62, g[0] + axis[0] * 500, g[1] + axis[1] * 500, roll, t['draw'], turn, 20.0, rr,
-                      fpbow.REST['r_hook'], fpbow.REST['r_curl']]
+                x0 = [g[0], g[1], DEPTH, g[0] + axis[0] * 500, g[1] + axis[1] * 500, roll, t['draw'], turn, 20.0,
+                      rr, fpbow.REST['r_hook'], fpbow.REST['r_curl'], 3.0 if t.get('loose') else 0.0]
                 sol = least_squares(_residuals, x0, args=(S, t, elbows, hand), bounds=(lo, hi), diff_step=1e-3,
                                     max_nfev=400)
                 if best is None or sol.cost < best.cost:
@@ -178,15 +181,15 @@ def main():
     args = ap.parse_args()
     base = SPEC[:-len('.json')]
     todo = {int(f): LANDMARKS[int(f)] for f in args.frames.split(',')} if args.frames else LANDMARKS
-    order = ['base', 'depth', 'tip', 'roll', 'draw', 'arrow', 'hand_r', 'r_roll', 'r_hook', 'r_curl', 'l_turn',
-             'l_lean']
+    order = ['base', 'depth', 'tip', 'roll', 'draw', 'arrow', 'loose', 'hand_r', 'r_roll', 'r_hook', 'r_curl',
+             'l_turn', 'l_lean']
     keys = json.load(open(base + '-keys.json')) if args.frames else {}
     with Pool(len(todo)) as pool:   # a frame a process
         solved = pool.map(_key, todo.items())
     for f, p, cost in solved:
         t = LANDMARKS[f]
         p.update(arrow=float(t['arrow']), hand_r=float(t['hand']), draw=t['draw'])
-        hold = ['roll', 'arrow', 'draw', 'hand_r', 'r_roll', 'r_hook', 'r_curl']
+        hold = ['roll', 'arrow', 'loose', 'draw', 'hand_r', 'r_roll', 'r_hook', 'r_curl']
         keys[f'0:{f}'] = {**{k: _num(p[k]) for k in order}, 'hold': sorted(hold)}
         print(f'frame {f}: {cost:.1f} off its landmarks', flush=True)
     keys = {f'0:{f}': keys[f'0:{f}'] for f in LANDMARKS}
