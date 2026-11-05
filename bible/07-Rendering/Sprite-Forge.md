@@ -211,6 +211,12 @@ nasal. Its breastplate runs to the neck, carved into pecs and three rows of abs,
 a dark groove under it; the woman's has the abs alone. A belly plate and a broad fauld run under its belt. Its arms
 and legs are smooth plates with round elbow and knee cops, and its boots are cuffed, all without rims or wings.
 
+Under a helm the face is a layer of its own (`face_<set>`), painted as Daggerfall paints its helmed faces
+(`layers.py` `painted_face`). It is drawn in their browns, from (47, 31, 15) to about (173, 127, 78), and never
+graded, since the bare skin's grade would lift its shade. The brim's shade lies across the brow, the eyes are near
+black under it, and the cheeks, the mouth and the jaw are darkened (a man's jaw more, as a beard's). The nose's tip
+is lit. Each mark is placed off that head's own nose, so it sits right on either body.
+
 Nothing is drawn finer than a sprite shows. A pixel is 1.6 cm, so a rivet, a flute or a finger's lame would only
 sparkle. A lone metal pixel brighter or darker than all round it takes their light (`SPECK`). The first-person forge,
 where a gauntlet fills the view, keeps each culture's fine detail (`CLOSE_UP`).
@@ -269,8 +275,8 @@ without its hood under one.
 `src/systems/studioArt/forgeWardrobe.js` reads a character's look from what they wear (`wornLook`). Each clothing
 template and variant is the forge's garments (`GARMENTS_OF_TEMPLATE`), each taking its item's dye. Each piece of armour
 is its set's piece, dyed on its set's metal (`metalDye`): leather's buckles and chain's mail on steel's ramp, the band
-Daggerfall draws a sprite's metal in. A helm lays a hood down, the face open under it. Armour on the body hangs the
-drapes over it. A cloak worn with a gown, a robe or a long skirt (`FULL_SKIRT`) hangs clear of that skirt, over armour too. Armour
+Daggerfall draws a sprite's metal in. A helm lays a hood down and puts the painted face under it (`face_<set>`).
+Armour on the body hangs the drapes over it. A cloak worn with a gown, a robe or a long skirt (`FULL_SKIRT`) hangs clear of that skirt, over armour too. Armour
 with no clothing over the chest has its set's padding under it. Both pauldrons are one piece, worn as
 either is.
 

@@ -42,6 +42,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, '..', '..'))
 SPECS = os.path.join(HERE, 'specs')
 LOOKS = os.environ.get('FORGE_LOOKS') or os.path.join(ROOT, 'src', 'systems', 'studioArt', 'forgeLooks.json')
+# the skin of a face under a helm, drawn in its own colours and never graded: Daggerfall's helmed faces are drawn in
+# a run of browns from (47, 31, 15) to (173, 127, 78) (TEXTURE.399, 478, 487, 488), far under the bare skin's
+FACE_SKIN = (132, 98, 64)
 # an armour piece over what is worn under it on the torso: a belt or a sash stands 4 cm off the body, and under a
 # cuirass its own belt lies over it (forgeLayers.js `cover`)
 ARMOUR_COVER = 0.07
@@ -220,9 +223,10 @@ class Layer:
     `drapes` are made again each frame over `over` (its own fighter, or the armour's envelope); its free objects (the
     drapes, the gauntlets' covers) are rastered as they stand."""
 
-    def __init__(self, name, fighter, obs, classify, drapes=(), over=None, dye=False, order=0.0, cover=0.0):
+    def __init__(self, name, fighter, obs, classify, drapes=(), over=None, dye=False, order=0.0, cover=0.0, casters=()):
         self.name, self.fighter, self.obs = name, fighter, set(obs) | {d.ob for d in drapes}
         self.drapes, self.over, self.dye, self.order, self.cover = list(drapes), over, dye, order, cover
+        self.casters = list(casters)   # unseen, but casting their shadow on it (a helm's on the face under it)
         names = {ob.name for ob in obs}
         sub = SimpleNamespace(
             skins=[sk for sk in fighter.skins if sk.ob.name in names],
@@ -342,7 +346,40 @@ def armour_layers(body, classify, materials_=None):
             out.append(Layer(f'{piece}_{m.lower()}', A, by.get(piece, []), classify, dye='metal',
                              order=clothes.ORDER['armour'], cover=ARMOUR_COVER))
         out.append(Layer(f'under_{m.lower()}', A, [skins[0].ob], classify, dye='metal', order=clothes.ORDER['skin']))
+        if by.get('helm'):   # the face under the helm, painted as Daggerfall paints it: the brow and eyes in its shade
+            b = A.skins[0]
+            face = b.shell(f'paint.face_{m.lower()}', painted_face(b, m, body == 'female'), b.rest[:, 2] > model.FACE_Z,
+                           0.0015)
+            attrs = face.me.attributes   # its paint read off the shaped head it was placed on, not the body as built
+            if 'rest.001' in attrs:
+                attrs.remove(attrs['rest'])
+                attrs['rest.001'].name = 'rest'
+            A.skins.append(face)
+            out.append(Layer(f'face_{m.lower()}', A, [face.ob], classify, order=clothes.ORDER['skin']))
     return out
+
+
+def painted_face(b, name, woman):
+    """The skin of a face under a helm painted as Daggerfall's faces read at a sprite's size, placed off this head's
+    own nose: the brim's shade across the brow, the eyes dark under it, the cheeks hollowed, the mouth a line below
+    the nose, the jaw's shadow under it (a man's darker, as a beard's). Painted, not cast: a cast shadow lays the
+    whole face in one flat brown at the skin grade's floor."""
+    piece = np.array(anatomy.PIECES)[np.argmax(b.alpha, axis=1)]
+    p = b.rest[piece == 'skull']
+    ridge = p[(np.abs(p[:, 0]) < 0.006) & (p[:, 2] > 1.58) & (p[:, 2] < 1.72)]
+    tip = ridge[np.argmin(ridge[:, 1])]   # the nose's tip, the face's foremost point
+    nz, ny = float(tip[2]), float(tip[1])
+    eye, mouth = nz + 0.034, nz - 0.033
+    # Daggerfall's guard's face (TEXTURE.399): its skin's red at 47 (a tenth), 79 (half) and 134 (nine tenths); eyes
+    # near black under the brim, the cheeks and the nose's tip lit, the mouth and the chin dark
+    marks = [(0.0, nz, 0.2, 0.2, 0.42),                                                  # under the helm, all of it
+             (0.0, nz - 0.004, 0.012, 0.016, -0.4),                                      # the nose's tip, lit
+             (0.0, eye + 0.016, 0.07, 0.022, 0.5),                                       # the brim's shade
+             (0.03, eye, 0.016, 0.01, 0.5), (-0.03, eye, 0.016, 0.01, 0.5),              # the eyes
+             (0.046, nz - 0.012, 0.014, 0.024, 0.15), (-0.046, nz - 0.012, 0.014, 0.024, 0.15),   # the cheeks
+             (0.0, mouth, 0.021, 0.006, 0.4),                                             # the mouth
+             (0.0, mouth - 0.03, 0.042, 0.026, 0.1 if woman else 0.35)]                   # the jaw
+    return materials.painted_face(FACE_SKIN, f'paint.face.{name.lower()}', marks, ny + 0.045)
 
 
 def build_layers(body, classify):
@@ -387,7 +424,11 @@ def render(layer, anim, frame, view, per, tmp, names):
     for ob in bpy.data.objects:
         if ob.type == 'MESH' and not layer.shows(ob):
             ob.hide_render = True
+    for ob in layer.casters:
+        ob.hide_render, ob.visible_camera = False, False
     work = stage.render_rgba(tmp)
+    for ob in layer.casters:
+        ob.hide_render, ob.visible_camera = True, True
     v, t, c, pc = layer.cloud.mesh(p, gear, pieces=True)
     if layer.free:   # what the cloud does not hold, as it stands
         dg = bpy.context.evaluated_depsgraph_get()
@@ -520,7 +561,8 @@ def main():
     stage.setup(args.samples)
     stage.resize(*WORK)
     probe = forge.Fighter('naked', args.body, 'axe')   # the grade's material map: every palette name
-    names = sorted([*probe.M, 'garb', 'metal'])   # the wardrobe's cloth and the armour's metal, which the game dyes
+    # the wardrobe's cloth and the armour's metal, which the game dyes; a helmed face's paint, in its own colours
+    names = sorted([*probe.M, 'garb', 'metal', 'paint'])
     for ob in bpy.data.objects:
         if ob.type == 'MESH':
             bpy.data.objects.remove(ob, do_unlink=True)

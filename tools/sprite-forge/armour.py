@@ -1018,10 +1018,10 @@ def helm(parts, fit, mat):
     reach = np.sqrt((((cranium - hc) / (skull_r - 0.006)) ** 2).sum(axis=1)).max()
     skull_r = skull_r * max(1.0, reach)
     rx, ry, rz = skull_r[0], skull_r[1], skull_r[2] / tall
-    # its brow just above the eyes, read off this head's own face (two thirds of the way up it), so the face shows
+    # its brow across the forehead, read off this head's own face (seven tenths of the way up it), so the eyes show
     # under it on either body; a leather cap sits higher
     face = p[p[:, 1] < p[:, 1].min() + 0.03]
-    brow = face[:, 2].min() + 0.64 * (face[:, 2].max() - face[:, 2].min())
+    brow = face[:, 2].min() + 0.71 * (face[:, 2].max() - face[:, 2].min())
     low = -0.05 if make == 'cap' else float(np.arcsin(np.clip((brow - hc[2]) / skull_r[2], -0.9, 0.2)))
     tilt = rot((1, 0, 0), -8 if make == 'elven' else 0)
     nape = None if make == 'cap' else (lambda b: 0.55 * float(_toward(b, math.pi / 2, 1.5)))   # down over the nape
