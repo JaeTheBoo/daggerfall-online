@@ -148,12 +148,12 @@
     "walk": {
      "cell": [
       139,
-      121
+      122
      ],
      "frames": 4,
      "root": [
       69,
-      115
+      116
      ]
     },
     "walk_staff": {
@@ -837,6 +837,7 @@
      "idle"
     ],
     "face_hooded": [
+     "walk",
      "idle",
      "walk_staff",
      "attack_staff",
