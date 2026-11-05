@@ -96,10 +96,10 @@ the hands the enhanced climb draws on the wall, opening and closing. It is the s
   fist.
 - **The dagger's blade.** It is `blades.py`'s at a dagger's size, shaped as Daggerfall's: parallel edges swelling a
   little before a clipped point, its back running straight on to the point and its front curving in (`drop`), a ridge
-  down its middle so each face's halves take the light apart, and two short grooves either side of the ridge. A
-  groove's channel is a darker metal (`dagger_groove`): its floor faces as the flat does and takes its light, and its
-  walls are thinner than a pixel, so they broke into dots. The skull's eye sockets and nose are lined with it too, its
-  face turned half out of the pommel's end, half toward the palm.
+  down its middle so each face's halves take the light apart, and two short slots through it either side of the ridge:
+  Daggerfall draws them clear, so the world shows through. Each is a groove cut to the blade's middle from both faces,
+  its floor taken away where it runs full deep; its sides are a darker metal (`dagger_groove`). The skull's eye sockets
+  and nose are lined with it too, its face turned half out of the pommel's end, half toward the palm.
 - **The dagger's shading.** Its metal and brass are smooth, as Daggerfall's light runs on them in clean gradients;
   the grooves and the skull are graded with the blade, as one (`fpcolour.py` `SHARED`). The brass is graded as the
   glove's leather is, each brightness taking Daggerfall's gold at that brightness (`RAMPED`). The guard's sizes are set by
@@ -355,8 +355,9 @@ DFU has no art of its own between the mods' frames and the classic ones.
 
 - WEAPON02.CIF, WEAPON04.CIF and WEAPON10.CIF are forged. The staff, mace, flail, warhammer, battleaxe, bow and claws
   (WEAPON01, 05 to 09 and 11) need weapons and specs of their own.
-- The dagger's blade overlaps Daggerfall's blade by 0.79 a frame, 0.8 to 1 in all but the strike down's first three
-  (0.43 to 0.66, the dagger close to the eye), and the outlines overlap by 0.75. The blade's brightness is off by 33 of
+- The dagger's blade overlaps Daggerfall's blade by 0.8 a frame, 0.8 to 1 in 15 of its 21 fitted frames; the strike
+  down's first three are lowest (0.43 to 0.66, the dagger close to the eye), the second of them worst, where the shared
+  fist cannot sit where Daggerfall's bulkier one does. The outlines overlap by 0.76. The blade's brightness is off by 33 of
   255 a texel where both draw metal. Most of the outline's gap is the arm:
   Daggerfall's dagger hand wears a long, bulky gauntlet, and the forge's wears the punches' arm, as every picture does.
   The fist's turn is keyed toward Daggerfall's, its curled fingers to the eye (`specs/WEAPON02-keys.json`), and the

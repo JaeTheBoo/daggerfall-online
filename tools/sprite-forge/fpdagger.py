@@ -46,7 +46,7 @@ SHAPE = {
     'fuller_floor': 0.8,
     'fuller2_at': 0.25,  # the twin fullers, as Daggerfall's measure: their middles over the half-width, their
     'fuller2_w': 0.1,    # half-width, depth and the share of the blade they run
-    'fuller2_d': 1.0,
+    'fuller2_d': 1.5,   # to the blade's middle, so the slot goes through
     'fuller2_len': 0.38,
     # the hilt
     'grip_len': 0.094,   # the grip, guard to pommel, at hand 1: the fist's width, so the guard sits on the index
@@ -250,18 +250,25 @@ def _hilt(S):
 
 def _blade(S):
     """blades.py's blade, its point carried over to its back edge's line (`drop`): the back runs on straight to the
-    point and the front cuts across to it. The twin fullers' channels are a darker metal (GROOVE) along their run: a
-    floor faces as the flat does and takes its light, and the walls are too thin to draw, so Daggerfall's dark lines
-    are the channel's own."""
+    point and the front cuts across to it. The twin fullers are slots through the blade, as Daggerfall's are (it draws
+    them clear): each groove is cut to the blade's middle from both faces and its floor taken away where it runs full
+    deep, so the world shows through; its walls, the slot's sides, are a darker metal (GROOVE), and where the groove
+    shallows at its end its floor closes the slot."""
     rows = 96
     v, t, _ = blades.long_blade(S, 'Steel', rows=rows)
     m = np.full(len(t), BLADE)
     strips = 8   # each quarter of the section, edge to middle: bevel, flat, wall, floor, wall, flat, fuller wall, floor
     quads = 4 * strips * rows   # long_blade's triangles: each quad's first half, then each one's second, then the root
     q = np.arange(quads)
-    groove = np.isin((q // rows) % strips, (2, 3, 4)) & ((q % rows) < rows * S['fuller2_len'] * 0.92)
+    run = q % rows
+    groove = np.isin((q // rows) % strips, (2, 3, 4)) & (run < rows * S['fuller2_len'] * 0.92)
     m[q[groove]] = GROOVE
     m[q[groove] + quads] = GROOVE
+    # the slot: the floor gone where the groove runs full deep (blades.py fades a groove over its last fifth)
+    slot = q[((q // rows) % strips == 3) & (run < rows * S['fuller2_len'] * 0.78)]
+    keep = np.ones(len(t), dtype=bool)
+    keep[slot] = keep[slot + quads] = False
+    t, m = t[keep], m[keep]
     start = (1.0 - S['tip']) * S['blade_len']
     u = np.clip((v[:, 2] - start) / max(S['tip'] * S['blade_len'], 1e-6), 0.0, 1.0)
     v = v.copy()
