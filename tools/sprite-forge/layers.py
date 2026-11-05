@@ -195,22 +195,12 @@ class Dressed(Bare):
         self.W = {j: np.array(m) for j, m in pose.world().items()}
 
 
-def swing(fighter):
-    """The hinges of the cloth panels hung on `fighter` since it was shaped (an armour set's loin panels), so they
-    swing with the thighs as the class fighters' do (poses.py `CLOTH`)."""
-    from body import coords
-    for ob, _ in fighter.parts:
-        if ob.name not in fighter.hinges and poses.swings(ob.name) is not None:
-            fighter.hinges[ob.name] = poses.hinge(coords(ob.data))
-
-
 def envelope(body):
     """A fighter wearing every armour set at once over the body: what a drape worn over armour hangs clear of."""
     E = Dressed(body)
     for m in armour.MATERIALS:
         _, skins = armour.dress(E.M, E.skins[0], E.parts, m, pieces=('cuirass', 'greaves', 'boots'),
                                 woman=body == 'female')
-        swing(E)
         for sk in skins:
             bpy.data.objects.remove(sk.ob, do_unlink=True)
     for ob in [ob for ob in bpy.data.objects if ob.type == 'MESH' and ob.name.startswith('armour_')]:
@@ -333,12 +323,11 @@ def armour_layers(body, classify, materials_=None):
         mat, skins = armour.dress(A.M, A.skins[0], A.parts, m, woman=body == 'female')
         A.skins += skins
         A.covers = armour.gauntlet_hands(A.hands, mat, armour.STYLE[m])
-        swing(A)
         by = {}
         for ob in [ob for ob, _ in A.parts] + [c for _, c in A.covers]:
             if ob.name.startswith('armour_'):
                 piece = ob.name.split('.')[0][len('armour_'):]
-                by.setdefault('cuirass' if piece == 'loin' else piece, []).append(ob)   # its loin panels with it
+                by.setdefault(piece, []).append(ob)
         by.setdefault('cuirass', []).extend(sk.ob for sk in skins[1:])   # its mail skirt, worn with the cuirass
         for piece in armour.PIECES:   # its metal grey, which the game lays the set's ramp on; none where the set has
             if not by.get(piece):     # no such piece (chain's pauldrons are its hauberk's)

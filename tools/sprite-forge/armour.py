@@ -22,7 +22,6 @@ from armourkit import (TAU, Mesh, Outline, angles, box, cap_band, dome, faceted,
                        squared, strap, teeth, tube)
 from gear import hang
 from rig import arm_z, rest
-from shapes import sheet
 
 MATERIALS = ('Leather', 'Chain', 'Iron', 'Steel', 'Silver', 'Elven', 'Dwarven', 'Mithril', 'Adamantium', 'Ebony',
              'Orcish', 'Daedric')
@@ -40,23 +39,23 @@ S_PLATE, S_TRIM, S_STRAP, S_FUR, S_GLOW, S_MAIL, S_LEATHER, S_DARK, S_HORN = ran
 # its pauldrons. The padding's and the panels' cloth is in the greens, teals and browns Daggerfall dresses them in
 STYLE = {
     'Leather': {'kind': 'leather', 'under': ('cloth', (58, 44, 30)), 'gap': 0.008, 'thick': 0.005, 'lames': 1,
-                'edge': 0.005, 'straps': True, 'fur': 'collar', 'muscle': 0.9, 'loin': (65, 98, 37), 'helm': 'cap',
+                'edge': 0.005, 'straps': True, 'fur': 'collar', 'muscle': 0.9, 'helm': 'cap',
                 'toe': 'round',
                 'paul': {'make': 'round', 'size': 0.9, 'lames': 1}},
     'Chain': {'kind': 'chain', 'under': ('cloth', (46, 103, 103)), 'gap': 0.006, 'thick': 0.004, 'lames': 0,
               'edge': 0.0, 'helm': 'coif', 'toe': 'round', 'paul': {'make': 'mail', 'size': 0.9, 'lames': 0}},
     'Iron': {'under': 'mail', 'gap': 0.012, 'thick': 0.006, 'lames': 1, 'edge': 0.0, 'plain': True, 'muscle': 1.0,
-             'fauld': False, 'loin': (100, 62, 34), 'helm': 'horned', 'toe': 'round',
+             'fauld': False, 'helm': 'horned', 'toe': 'round',
              'paul': {'make': 'round', 'size': 0.95, 'lames': 2, 'fur': True}},
     'Steel': {'under': 'mail', 'keel': 0.006, 'gap': 0.011, 'thick': 0.006, 'lames': 2,
               'edge': 0.0, 'plain': True, 'muscle': 1.0, 'helm': 'guard', 'toe': 'round',
               'paul': {'make': 'round', 'size': 1.0, 'lames': 3, 'ridge': True}},
     'Silver': {'under': ('cloth', (39, 91, 91)), 'keel': 0.01, 'gap': 0.011, 'thick': 0.006, 'lames': 2,
-               'edge': 0.007, 'muscle': 0.8, 'gorget': True, 'mailskirt': True, 'loin': (39, 91, 91), 'helm': 'sallet',
+               'edge': 0.007, 'muscle': 0.8, 'gorget': True, 'mailskirt': True, 'helm': 'sallet',
                'toe': 'point',
                'paul': {'make': 'round', 'size': 1.0, 'lames': 3, 'ridge': True}},
     'Elven': {'under': ('cloth', (52, 62, 40)), 'keel': 0.008, 'gap': 0.01, 'thick': 0.005, 'lames': 2,
-              'teeth': (0.035, 6), 'edge': 0.005, 'gorget': True, 'muscle': 0.6, 'loin': (44, 66, 128), 'helm': 'elven',
+              'teeth': (0.035, 6), 'edge': 0.005, 'gorget': True, 'muscle': 0.6, 'helm': 'elven',
               'toe': 'point',
               'paul': {'make': 'swept', 'size': 0.95, 'lames': 3, 'point': True, 'ridge': True}},
     'Dwarven': {'under': 'mail', 'section': ('square', 4), 'gap': 0.014, 'thick': 0.007, 'lames': 2, 'edge': 0.007,
@@ -73,7 +72,7 @@ STYLE = {
               'teeth': (0.04, 5), 'ribs': 2, 'edge': 0.005, 'gorget': True, 'muscle': 0.8, 'helm': 'ebony',
               'toe': 'point', 'paul': {'make': 'swept', 'size': 1.05, 'lames': 3, 'point': True, 'ridge': True}},
     'Orcish': {'under': ('cloth', (50, 38, 28)), 'section': ('facet', 8), 'gap': 0.014, 'thick': 0.008, 'lames': 2,
-               'edge': 0.007, 'studs': 5, 'straps': True, 'muscle': 0.6, 'loin': (110, 30, 24), 'helm': 'orcish',
+               'edge': 0.007, 'studs': 5, 'straps': True, 'muscle': 0.6, 'helm': 'orcish',
                'toe': 'square',
                'paul': {'make': 'round', 'size': 1.1, 'lames': 2, 'spikes': 2}},
     'Daedric': {'under': ('cloth', (40, 18, 16)), 'section': ('facet', 12), 'keel': 0.018, 'gap': 0.013,
@@ -174,8 +173,6 @@ def palette(material, M):
     under = STYLE[material].get('under', 'mail')
     out['under'] = (out[under] if isinstance(under, str) else
                     materials.plain(f'leather.{material}.under', lin(under[1]), rough=0.88, spec=0.15))
-    out['cloth'] = materials.plain(f'leather.{material}.loin', lin(STYLE[material].get('loin') or LEATHER), rough=0.9,
-                                   spec=0.12)   # the panels' own colour, set apart from the padding's
     out['facets'] = STYLE[material].get('section', ('round',))[0] == 'facet'
     return out
 
@@ -479,8 +476,6 @@ def cuirass(parts, fit, mat):
         _belt(pelvis, fit, 1.06, out=0.006 + 0.002 * s.get('lames', 2))
     _hang_all(parts, mat, [('armour_cuirass.chest', chest, 'chest'), ('armour_cuirass.spine', spine, 'spine'),
                            ('armour_cuirass.pelvis', pelvis, 'pelvis')])
-    if s.get('loin'):
-        loin(parts, fit, mat)
     for side in 'LR' if s['tassets'] else '':   # tassets: lames over each thigh's front; iron's over leather strips
         tm = Mesh()
         x = 1.0 if side == 'L' else -1.0
@@ -496,34 +491,6 @@ def cuirass(parts, fit, mat):
         _hang_all(parts, mat, [(f'armour_cuirass.tasset_{side}', tm, f'thigh_{side}')])
     if s['arms']:
         _sleeves(parts, fit, mat, S_PLATE if kind != 'leather' else S_LEATHER, gap * 0.7, upper=s['arms'] == 'full')
-
-
-def loin(parts, fit, mat):
-    """Daggerfall's loin panels: one of cloth before and one behind, hung from the belt over the thighs, the front
-    to above the knee, the back over the seat. Each one's top edge is tucked just inside the belt's face, following
-    its curve round the waist, so the belt laps over it; below, each column falls clear of the body and what is worn
-    under the belt, never drawn back in under the rows above it. They swing with the thighs as the class fighters' do
-    (poses.py `CLOTH`)."""
-    p = fit.body.rest
-    trunk = ~np.char.startswith(fit.piece.astype(str), 'arm_') & (fit.piece != 'skull')
-    ring = np.asarray(fit.belt, float).mean(axis=0)   # the belt's face round the waist, at its middle
-    zb = float(ring[:, 2].mean())
-    clear = fit.s.get('gap', 0.01) * 0.5 + 0.012   # below the belt: close over the mail, clear of the hips' plate
-    u = np.array([-1.0, -0.5, 0.0, 0.5, 1.0])
-    for side, sgn, hem, half in (('front', -1.0, 0.72, (0.08, 0.068)), ('back', 1.0, 0.8, (0.115, 0.095))):
-        face = ring[(ring[:, 1] - ring[:, 1].mean()) * sgn > 0]
-        face = face[np.argsort(face[:, 0])]
-        y = np.interp(u * half[0], face[:, 0], face[:, 1]) - sgn * 0.004   # just inside the belt's face
-        rows = [[(x, yy, zb) for x, yy in zip(u * half[0], y)]]
-        for k, z in enumerate(np.linspace(zb - 0.035, hem, 4)):
-            xs = u * float(np.interp(k + 1, [0, 4], half))
-            for j, x in enumerate(xs):
-                near = trunk & (np.abs(p[:, 2] - z) < 0.025) & (np.abs(p[:, 0] - x) < 0.03)
-                if near.any():
-                    want = (p[near, 1].min() if sgn < 0 else p[near, 1].max()) + sgn * clear
-                    y[j] = min(y[j], want) if sgn < 0 else max(y[j], want)
-            rows.append([(x, yy, z) for x, yy in zip(xs, y)])
-        hang(parts, sheet(f'armour_loin.{side}', rows, mat['cloth'], thickness=0.006), 'pelvis')
 
 
 def _cop(fit, mesh, region, at, facing, gap, half, height, span=1.3, wing=None, slot=S_PLATE):
@@ -603,10 +570,8 @@ def _cross_straps(mesh, fit, gap):
 
 
 def _belt(mesh, fit, z, out=0.008):
-    """A broad belt of dark leather round the waist `out` past the plate, its buckle big enough to read. Its face is
-    kept (`fit.belt`) for the loin panels to hang from."""
+    """A broad belt of dark leather round the waist `out` past the plate, its buckle big enough to read."""
     g = fit.band(['torso'], [z + 0.02, z - 0.02], fit.s.get('gap', 0.01) + out)
-    fit.belt = g
     solid(mesh, g, 0.006, S_STRAP)
     p, o = _out(g, 1)
     k = int(np.argmin(p[:, 1]))
