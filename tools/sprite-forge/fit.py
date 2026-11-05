@@ -58,8 +58,9 @@ REG = 0.0003   # the pull of a frame's adjustments back toward its keys (fit.py 
 MAX_EDGE = 0.03   # metres: a triangle is split until no edge is longer (under 2 px), so three centres an axis test it
 
 
-def triangles(me, classify, extra=None):
-    """A mesh's triangles, split small: (vertices, triangles, class a triangle, per-vertex `extra` interpolated)."""
+def triangles(me, classify, extra=None, splits=None):
+    """A mesh's triangles, split small: (vertices, triangles, class a triangle, per-vertex `extra` interpolated).
+    `splits`, a list, is given each round's new vertices as the pairs they lie midway between (`replay`)."""
     me.calc_loop_triangles()
     tris = np.array([t.vertices[:] for t in me.loop_triangles], dtype=np.int64).reshape(-1, 3)
     mats = np.array([t.material_index for t in me.loop_triangles], dtype=np.int64)
@@ -78,6 +79,8 @@ def triangles(me, classify, extra=None):
         k = len(big)
         mids = [(big[:, 0], big[:, 1]), (big[:, 1], big[:, 2]), (big[:, 2], big[:, 0])]
         co = np.concatenate([co] + [(co[i] + co[j]) / 2 for i, j in mids])
+        if splits is not None:
+            splits.append((np.concatenate([i for i, _ in mids]), np.concatenate([j for _, j in mids])))
         if ex is not None:
             ex = np.concatenate([ex] + [(ex[i] + ex[j]) / 2 for i, j in mids])
         m01, m12, m20 = n0 + np.arange(k), n0 + k + np.arange(k), n0 + 2 * k + np.arange(k)
@@ -88,18 +91,38 @@ def triangles(me, classify, extra=None):
     return co, tris, cls, ex
 
 
+def replay(co, splits):
+    """A mesh's vertices as they stand, with the vertices `triangles` split it into laid midway again."""
+    for i, j in splits:
+        co = np.concatenate([co, (co[i] + co[j]) / 2])
+    return co
+
+
+# each joint's part of the body, anatomy's pieces counted from 1 (0 none), for a rigid part hung on it
+_SIDE = {'L': 0, 'R': 1}
+PIECE_OF = {**{j: 1 for j in ('pelvis', 'spine', 'chest')}, 'neck': 6, 'head': 6,
+            **{f'{j}_{s}': 2 + _SIDE[s] for s in 'LR' for j in ('clav', 'uarm', 'farm', 'hand')},
+            **{f'{j}_{s}': 4 + _SIDE[s] for s in 'LR' for j in ('thigh', 'shin')},
+            **{f'foot_{s}': 7 + _SIDE[s] for s in 'LR'}}
+WEAPON_PIECE, FREE_PIECE = 9, 10   # a weapon; what hangs free (a drape), made apart from the body
+
+
 class Cloud:
     """The fighter's triangles, posed as forge.Fighter poses its meshes and laid on the work frame as Cycles samples
     it: a pixel shows the nearest surface over its centre. `set_shape` lays the proportions on."""
 
-    def __init__(self, fighter, classify=class_of):
+    def __init__(self, fighter, classify=class_of, live=False):
+        """`live`: its skins read as their meshes stand once posed (the cloth set out of the skin, layers.py), not
+        posed again here."""
         dg = bpy.context.evaluated_depsgraph_get()
-        self.skins = []
+        self.skins, self.live = [], live
         for sk in fighter.skins:
             k = sk.w.shape[1]
-            co, tris, cls, ex = triangles(sk.me, classify, sk.w if sk.alpha is None else np.hstack([sk.w, sk.alpha]))
+            splits = []
+            co, tris, cls, ex = triangles(sk.me, classify, sk.w if sk.alpha is None else np.hstack([sk.w, sk.alpha]),
+                                          splits)
             alpha = None if sk.alpha is None else ex[:, k:]
-            self.skins.append([sk.ob.name, co, tris, ex[:, :k], sk.heads, sk.joints, cls, co, alpha])
+            self.skins.append([sk.ob.name, co, tris, ex[:, :k], sk.heads, sk.joints, cls, co, alpha, sk.me, splits])
 
         def rigid(ob):
             co, tris, cls, _ = triangles(ob.evaluated_get(dg).to_mesh(), classify)
@@ -119,42 +142,50 @@ class Cloud:
         self.scale = S['scale']
         self.S = S
 
-    def mesh(self, pose, gear, W=None):
-        """Every posed vertex, triangle (indices into them) and triangle class."""
+    def mesh(self, pose, gear, W=None, pieces=False):
+        """Every posed vertex, triangle (indices into them) and triangle class; with `pieces`, each triangle's part of
+        the body too (PIECE_OF: anatomy's pieces from 1, a weapon's WEAPON_PIECE)."""
         W = W or {j: np.array(m) for j, m in pose.world().items()}
-        verts, tris, cls = [], [], []
+        verts, tris, cls, part = [], [], [], []
         base = 0
 
-        def add(v, t, c):
+        def add(v, t, c, piece):
             nonlocal base
             verts.append(v)
             tris.append(t + base)
             cls.append(c)
+            part.append(np.broadcast_to(piece, (len(t),)))
             base += len(v)
-        for _, _, t, w, heads, joints, c, co, _ in self.skins:
-            p = np.zeros_like(co)
-            for k, j in enumerate(joints):
-                M = W[j]
-                p += w[:, k:k + 1] * ((co - heads[k]) @ M[:3, :3].T + M[:3, 3])
-            add(p, t, c)
+        for _, _, t, w, heads, joints, c, co, alpha, me, splits in self.skins:
+            if self.live:
+                from body import coords
+                p = replay(coords(me), splits)
+            else:
+                p = np.zeros_like(co)
+                for k, j in enumerate(joints):
+                    M = W[j]
+                    p += w[:, k:k + 1] * ((co - heads[k]) @ M[:3, :3].T + M[:3, 3])
+            add(p, t, c, 0 if alpha is None else alpha[t].mean(axis=1).argmax(axis=1) + 1)
 
-        def put(pc, M):
-            add(pc[4] @ M[:3, :3].T + M[:3, 3], pc[2], pc[3])
+        def put(pc, M, piece):
+            add(pc[4] @ M[:3, :3].T + M[:3, 3], pc[2], pc[3], piece)
         for pc, j in self.parts:   # a cloth panel swung with the thighs, as the renderer swings it
-            swing = poses.cloth(pc[0], W, poses.hinge(pc[4])) if pc[0] in poses.CLOTH else None
-            put(pc, W[j] if swing is None else W[j] @ swing)
+            swing = poses.cloth(pc[0], W, poses.hinge(pc[4])) if poses.swings(pc[0]) is not None else None
+            put(pc, W[j] if swing is None else W[j] @ swing, PIECE_OF.get(j, 0))
         fists = gear.get('fist', {})
         for s, kinds in self.hands.items():
-            put(kinds['fist' if fists.get(s) else 'open'], W[f'hand_{s}'])
+            put(kinds['fist' if fists.get(s) else 'open'], W[f'hand_{s}'], PIECE_OF[f'hand_{s}'])
         for key, pcs in (('axe', self.axe), ('bow', self.bow)):
             if gear.get(key) is not None:
                 for pc in pcs:
                     if key == 'bow':   # made straight, bent as far as the string is drawn
                         pc = pc[:4] + [shape.transform(pc[0], pc[1], self.S, draw=gear.get('draw', 0.0))]
-                    put(pc, np.array(gear[key]))
+                    put(pc, np.array(gear[key]), WEAPON_PIECE)
         if not verts:   # a layer of free objects alone (a drape): nothing of the cloud's
-            return np.zeros((0, 3)), np.zeros((0, 3), dtype=np.int64), np.zeros(0, dtype=np.int64)
-        return np.concatenate(verts), np.concatenate(tris), np.concatenate(cls)
+            none = np.zeros((0, 3)), np.zeros((0, 3), dtype=np.int64), np.zeros(0, dtype=np.int64)
+            return none + (np.zeros(0, dtype=np.int64),) if pieces else none
+        out = np.concatenate(verts), np.concatenate(tris), np.concatenate(cls)
+        return out + (np.concatenate(part).astype(np.int64),) if pieces else out
 
     def image(self, pose, gear, W=None):
         """The work frame (stage.WORK_W x WORK_H), each pixel the class of the nearest surface over its centre."""
@@ -459,7 +490,7 @@ def fit_shape(cloud, spec, refs, iters, rng, keys=None, records=None):
     """Fit the proportions (`keys`, or all of them) over every frame (of `records`, or all), each frame in its fitted
     pose; candidates weighed on every core."""
     import multiprocessing
-    keys = keys or list(shape.DEFAULT)
+    keys = [k for k in keys or shape.DEFAULT if k not in shape.SHAPE.get(shape.PINNED, ())]
     steps, base = [], []
     for k in keys:
         v = shape.SHAPE.get(k, shape.DEFAULT[k])

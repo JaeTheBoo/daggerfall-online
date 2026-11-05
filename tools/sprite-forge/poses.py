@@ -8,6 +8,7 @@ Points given in body space are in the root's frame: the ground under the body, f
 import json
 import math
 import os
+import re
 
 from mathutils import Matrix, Vector
 
@@ -51,9 +52,15 @@ FIST = 0.075   # wrist to the middle of a closed fist
 
 
 # the cloth that swings with the legs, rigid on the pelvis: each panel toward the front (-1) or the back (1), and the
-# share of a thigh's swing it takes. A thigh swung forward lifts the front panel; one swung back pushes the back
-CLOTH = {'loin_front': -1.0, 'loin_back': 1.0}
+# share of a thigh's swing it takes. A thigh swung forward lifts the front panel; one swung back pushes the back. The
+# class fighters' panels and an armour set's (armour.py `loin`), whichever copy Blender numbers its name
+CLOTH = {'loin_front': -1.0, 'loin_back': 1.0, 'armour_loin.front': -1.0, 'armour_loin.back': 1.0}
 CLOTH_SWING = 0.55
+
+
+def swings(name):
+    """Which way a part swings as a panel of cloth (CLOTH), or None: its name without Blender's copy number."""
+    return CLOTH.get(re.sub(r'\.\d{3}$', '', name))
 
 
 def hinge(co):
@@ -68,17 +75,17 @@ def cloth(name, W, at):
     """The turn a cloth panel takes about its hinge `at` (its own coordinates) for the thighs in `W`, the joints'
     world matrices: a 4x4 to lay after its joint's. None for a part that does not swing."""
     import numpy as np
-    side = CLOTH.get(name)
+    side = swings(name)
     if side is None:
         return None
     P = np.linalg.inv(np.array(W['pelvis']))
-    swings = []
+    turns = []
     for s in 'LR':
         hip = (P @ np.array(W[f'thigh_{s}']))[:3, 3]
         knee = (P @ np.array(W[f'shin_{s}']))[:3, 3]
         d = knee - hip
-        swings.append(math.atan2(-d[1], -d[2]))   # the thigh's swing forward from hanging straight down
-    a = max(0.0, max(swings) if side < 0 else -min(swings)) * CLOTH_SWING
+        turns.append(math.atan2(-d[1], -d[2]))   # the thigh's swing forward from hanging straight down
+    a = max(0.0, max(turns) if side < 0 else -min(turns)) * CLOTH_SWING
     th = a * (1.0 if side > 0 else -1.0)   # about +X: the panel's foot toward the back for the back panel
     c, sn = math.cos(th), math.sin(th)
     R = np.array([[1, 0, 0, 0], [0, c, -sn, 0], [0, sn, c, 0], [0, 0, 0, 1.0]])

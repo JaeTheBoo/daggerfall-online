@@ -42,7 +42,7 @@ BASE = 4   # where they count from among the fists' materials: past the outfit's
 def style(material):
     import bpy  # noqa: F401  (armour.py's modules read mathutils, which Blender brings)
     import armour
-    return armour.STYLE[material]
+    return {**armour.STYLE[material], **armour.CLOSE_UP.get(material, {})}   # its close-up detail: a gauntlet fills the view
 
 
 def _tris(mesh, slot_of=None):

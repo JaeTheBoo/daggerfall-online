@@ -130,7 +130,7 @@ view.
   forearm armour sits high, by the wrist (`GUARD`); a leather set's bracer is the archer's arm guard. The drawing arm
   wears none past its gauntlet's cuff, where its forearm runs back toward the eye; a leather set's keeps the glove.
 - **The armour sets.** `tools/sprite-forge/fparmour.py` renders WEAPON10's frames once for each of the twelve armour
-  sets, at the same poses, lights and grade, in the third-person sets' hand (`armour.py` `STYLE`). A plate gauntlet is
+  sets, at the same poses, lights and grade, in the sets' close-up hand (`armour.py` `CLOSE_UP`). A plate gauntlet is
   a leather glove under plates: a lame over each finger's and the thumb's bones, three over the back of the hand, a
   knuckle plate, a flared cuff and a vambrace. The plates ride the hand's own pieces, so they bend with the fist. A plate
   kick is a greave over a poleyn, and a sabaton fitted to the boot's own foot, its toe the culture's. The culture shows

@@ -112,7 +112,8 @@ City Watch. The first-person forge renders the first-person weapons (`07-Renderi
   axe's size, the bow's length, braced bend, flex and thickness, and the whole body's size on screen. `--keys` fits only the named
   proportions, over the frames of `--records`. `tools/sprite-forge/shape.py` `transform` lays them on the meshes
   the renderer draws and on the fitter's triangles alike (`specs/488-shape.json`). A vertex of the fused body or its
-  layers moves as each piece it lies on would move it, by its shares.
+  layers moves as each piece it lies on would move it, by its shares. A shape file's `pinned` keys are never fitted.
+  The woman's head is pinned at a woman's size, because her archive's helm hides it. Her helms keep their fitted size.
 - **Fitting the colour.** `tools/sprite-forge/colour.py` tints each material until its pixels' mean colour is the
   record's over the same pixels (`specs/488-colour.json`, `materials.py` `tint`). Then it grades: skin, boots and
   cloth have a colour class of their own in the record, so each channel of their own pixels is mapped onto the
@@ -152,6 +153,8 @@ and lights from the archive fitted to it: 488's for the man, 487's for the woman
 and 481. Each gear group of each outfit is rendered alone over the same frames: helms, coif, cuirass, mail, bracers,
 boots, pauldrons, belt, loincloth, bodice, tights, plates. So is each weapon: the axe, the sword and the bow. The head's
 paint under a helm is two shells of its own, the face's shadow (`face`) and the woman archer's closed helm (`hood`).
+A layer's name is its strips' name, so no gear group takes a wardrobe garment's: the fighters wear `cuffed_boots`,
+`war_belt`, `loin_panels` and `leggings` (`layers.py` `class_names`).
 
 Each layer and animation is two strips in `public/art/studio/forge/layers/<body>/`: the colour, and the depth
 (`<layer>_<anim>_z.png`, 16 bits in red and green, nearer smaller). A strip holds a row a view and a cell a keyed frame,
@@ -173,31 +176,102 @@ garment's design is the forge's own.
 - **What clings** is the body's own surface a few millimetres out, cut cleanly along the garment's edges and skinned
   with the body's weights (`clothkit.py` `Shell`). Its edges are rolled, and its folds lie where the cloth bends or
   gathers. At the armpits and the crotch its weights bridge the crease, so the cloth never follows the skin into it.
+  The bridging is the body's once, so every garment over one point moves alike. Posed, the cloth is set back out to
+  its rest distance wherever skin comes nearer (`keep_out`), so a bent elbow or a rising thigh never shows through.
+- **Floors.** A garment stands a cloth's thickness clear of everything the game lets be worn under it in a lower
+  band (`clothes.py` `unders`, `reach_of`; the slots are the game's own, `gametables.py`). So a shirt swells over
+  breeches and a vest over a shirt, and no lower garment shows through.
 - **What hangs** - a skirt, a robe's skirt, a tunic's, a cloak, a hood, a bell sleeve - is made again each frame
   (`drape.py`). At each station down it, the cloth lies round the hull of what it hangs over, never narrowing faster
-  than cloth falls. A stride pushes a skirt out and a cloak back, and the cloth never cuts what it covers.
+  than cloth falls. A stride pushes a skirt out and a cloak back, and the cloth never cuts what it covers. The middle
+  it lies round is smoothed down it, and a cloak's is held below the shoulder blades, so the cloak falls straight to
+  its hem. What it clears is each hull widened over its neighbours and smoothed, so no band runs across the cloth.
+- **Drapes and the arms.** Over the arms and feet a drape hangs clear of the clothes worn with it (`envelope`), since
+  there no order weighs. A skirt lies just inside a hanging arm, and a bell sleeve is sewn to the sleeve under it. A
+  cloak's edges stop short of each arm, and it rides over an arm only when one swings in behind the back. A robe's
+  skirt is drawn in at the waist by its cord.
 - **Each band** lies outside the one under it: tights, then trousers, boots, shirts, tunics and vests, then belts.
   Each garment is three layers: its shells (`<garment>`), its drapes over the body (`<garment>_drape`), and its drapes
-  over armour (`<garment>_plated`), which hang clear of every armour set at once.
+  over armour (`<garment>_plated`), which hang clear of every armour set at once. A cloak has two more:
+  `<cloak>_skirted`, hung clear of a skirt that falls to the ankles, and `<cloak>_plated_skirted`, clear of such a
+  skirt over armour.
 - **Each armour piece** is a layer, `<piece>_<material>`, and the set's padding is `under_<material>`.
+
+### The armour's look
+
+Every set is cut as Daggerfall cuts its armoured folk (`armour.py` `STYLE`). Each has a muscled breastplate, broad
+lames to the hips under a dark belt, and an open helm, its brow just above the eyes and its back over the nape. The
+lighter sets (leather, iron, silver, elven, orcish) hang a cloth panel before and behind from the belt (`loin`), which
+swings with the thighs as the class fighters' panels do. A culture is told by its helm's crown, its pauldrons, its
+trim and its colour. Iron has horns and a fur collar, mithril wings, elven fans, dwarven ear-discs and a boss,
+adamantium a blade crest, ebony fins, orcish tusks, and daedric horns over a glowing seam.
+
+Steel is Daggerfall's guard (TEXTURE.399; `plain`). Its cap is drawn up to a point over narrow cheek guards and a
+nasal. Its breastplate runs to the neck, carved into pecs and three rows of abs, each block lit along its top with
+a dark groove under it; the woman's has the abs alone. A belly plate and a broad fauld run under its belt. Its arms
+and legs are smooth plates with round elbow and knee cops, and its boots are cuffed, all without rims or wings.
+
+Nothing is drawn finer than a sprite shows. A pixel is 1.6 cm, so a rivet, a flute or a finger's lame would only
+sparkle. A lone metal pixel brighter or darker than all round it takes their light (`SPECK`). The first-person forge,
+where a gauntlet fills the view, keeps each culture's fine detail (`CLOSE_UP`).
+
+Its metal (`metal.*`: plate, trim and mail) is rendered
+grey, and the game lays the set's own metal ramp on it, Daggerfall's armour dye tables (`dyes.js` `METAL_TABLES`).
+So a set's colour is its ramp's: dwarven yellow, mithril blue, orcish green, daedric red. Leather, straps, fur and a
+daedric seam's glow keep their own colours.
+
+The plate is mostly lit under a soft sheen, so a plate facing the key light takes it and a highlight blooms where it
+curves. Its light is mapped share for share onto the greys Daggerfall's guard draws his armour in (`armour.py`
+`METAL_GRADE`): half in the blacks under the metal band, a tenth past the band's middle, the brightest tops near
+white. Each texel then lands on its nearest step of the steel band (`STEEL_BAND`), the band the game dyes. Darker
+than the band's foot, where two pixels wide or more, it stays in the palette's blacks at its own light
+(`METAL_SHADOW`). Each culture has its own finish (`FINISH`): its plate's grey, its roughness, and its trim lighter
+or darker.
+
+Armour does not cover all of the body (`COVERAGE`). Daggerfall's armoured folk show bare arms and cloth thighs between
+their plates, and so do seven of the sets:
+
+| Set | Arms | Hips and thighs | Padding |
+| --- | --- | --- | --- |
+| Leather | bare | no tassets; a knee guard and shin | green, arms bare |
+| Chain | mail to above the elbow | mail from just above the knee | teal, arms bare |
+| Iron | the couters alone, strapped on | tassets on leather strips, no cuisses | brown, arms bare |
+| Silver | the couters alone | tassets and cuisses | teal |
+| Elven | none | none | green |
+| Mithril | the couters alone | none | mail |
+| Orcish | none | tassets, no cuisses | brown, arms bare |
+
+Steel, dwarven, adamantium, ebony and daedric are whole. The padding's cloth is in Daggerfall's greens, teals and
+browns.
 
 ### Order and dye
 
 A layer can be drawn nearer than it lies (`forgeLooks.json` `order`, metres), so what Daggerfall draws over lies over
-where two meet. Armour lies over the clothes it covers, and what hangs lies over the armour. The order is a few
-millimetres to three centimetres, never enough to cover a sleeve or a hand well in front.
+where two meet. Armour lies over the clothes it covers, and what hangs lies over the armour. Each depth strip's blue
+names the part of the body its pixel shows (`fit.py` `PIECE_OF`). An order weighs only on one part, or for a drape
+over what it hangs over, never over an arm, a foot or a weapon (`forgeLayers.js` `ordersMeet`). So armour may lie
+3.5 cm over the cloth under it while a hand in front of a cloak stays in front. A strip naming no part weighs as
+before.
+
+On the torso an armour piece is drawn 7 cm nearer over a layer of lower order (`cover`). A belt or a sash stands
+4 cm off the body, and the cuirass's own belt lies over it. On a limb, where a forearm can pass behind an upper
+arm, the order alone weighs.
 
 A garment's cloth is drawn in a dye's grey, and every other colour of it never quite grey (`layers.py` `dyeable`).
 A look's `dyes` lays a dyeable layer's grey on that dye's clothing ramp: the palette's run for the dye, by
-brightness (`forgeLayers.js` `dyeRamp`). Leather, gilt, fur and embroidery keep their colours. A helm lays the hood
-down: a look wears the cloak without its hood under one.
+brightness (`forgeLayers.js` `dyeRamp`). The layers the index names `metal` (each armour piece and padding) are laid
+on the dye's armour table instead. Leather, gilt, fur and embroidery keep their colours. A garment's lining is a
+shade under its cloth, so an open hem never reads as a hole. A helm lays the hood down: a look wears the cloak
+without its hood under one.
 
 ### What is worn
 
 `src/systems/studioArt/forgeWardrobe.js` reads a character's look from what they wear (`wornLook`). Each clothing
 template and variant is the forge's garments (`GARMENTS_OF_TEMPLATE`), each taking its item's dye. Each piece of armour
-is its set's piece. A helm lays a hood down and puts the face's shadow under it. Armour on the body hangs the drapes
-over it. Armour with no clothing over the chest has its set's padding under it. Both pauldrons are one piece, worn as
+is its set's piece, dyed on its set's metal (`metalDye`): leather's buckles and chain's mail on steel's ramp, the band
+Daggerfall draws a sprite's metal in. A helm lays a hood down, the face open under it. Armour on the body hangs the
+drapes over it. A cloak worn with a gown, a robe or a long skirt (`FULL_SKIRT`) hangs clear of that skirt, over armour too. Armour
+with no clothing over the chest has its set's padding under it. Both pauldrons are one piece, worn as
 either is.
 
 ## The forge's own animations

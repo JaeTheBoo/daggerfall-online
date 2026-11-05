@@ -39,13 +39,36 @@ export function layersOf(look, anim, looks = LOOKS) {
 /** How much nearer than it lies each layer is drawn, in depth's units: armour over the clothes it lies on, what hangs
  *  over the armour (forgeLooks.json `order`, metres). @param {string} layer */
 const biasOf = (layer, looks = LOOKS) => Math.round((looks.order?.[layer] ?? 0) * (looks.depth?.scale ?? 10000));
+/** How much nearer an armour piece is drawn over a layer of lower order on the torso (forgeLooks.json `cover`): a
+ *  belt or a sash stands well out from the body, and the cuirass's own belt lies over it. */
+const coverOf = (layer, looks = LOOKS) => Math.round((looks.cover?.[layer] ?? 0) * (looks.depth?.scale ?? 10000));
+
+/** The parts of the body a depth strip's blue names (the forge's fit.py `PIECE_OF`): none, the arms, the feet, a
+ *  weapon, what hangs free. Every other number is one of the body's own parts. */
+export const PART = Object.freeze({ none: 0, torso: 1, armL: 2, armR: 3, footL: 7, footR: 8, weapon: 9, drape: 10 });
+const NO_HANG = new Set([PART.armL, PART.armR, PART.footL, PART.footR, PART.weapon]);
 
 /**
- * A clothing dye's ramp: its 16 palette colours (Daggerfall's clothing band for the dye) darkest first, or null with no
- * palette laid on. @param {number} dye
+ * Whether two layers' orders weigh where their texels meet, by the parts of the body they show there: on one part (a
+ * shirt and the cuirass over it), or a drape over what it hangs over (a robe over the legs, a cloak over another
+ * drape), but never a drape over an arm, a foot or a weapon, nor anything over a weapon. A strip naming no part weighs as
+ * before. @param {number} a @param {number} b
  */
-export function dyeRamp(dye, rgb = dfLookPaletteRgb()) {
-  const run = getDyeColorTable(dye, DYE_TARGETS.Clothing);
+export function ordersMeet(a, b) {
+  if (a === PART.none || b === PART.none) return true;
+  if (a === PART.weapon || b === PART.weapon) return false;
+  if (a === b) return true;
+  if (a === PART.drape) return !NO_HANG.has(b);
+  if (b === PART.drape) return !NO_HANG.has(a);
+  return false;
+}
+
+/**
+ * A dye's ramp: its 16 palette colours darkest first (Daggerfall's clothing band for the dye, or with `target`
+ * WeaponsAndArmor its metal's table), or null with no palette laid on. @param {number} dye
+ */
+export function dyeRamp(dye, rgb = dfLookPaletteRgb(), target = DYE_TARGETS.Clothing) {
+  const run = getDyeColorTable(dye, target);
   if (!rgb || !run) return null;
   return run.map((i) => [rgb[i * 3], rgb[i * 3 + 1], rgb[i * 3 + 2]]).sort((a, b) => a[0] + a[1] + a[2] - (b[0] + b[1] + b[2]));
 }
@@ -54,11 +77,11 @@ export function dyeRamp(dye, rgb = dfLookPaletteRgb()) {
 const animsOf = (look) => [...new Set([...look.records, ...look.own].map((rec) => rec.anim))];
 
 /**
- * One frame of a look composed: each layer's cell of the strip (a row a view, a column a keyed frame) laid on the
- * record's canvas, the cell's root on the record's place, the nearest of the layers' surfaces at each pixel (each
- * layer drawn nearer by its order, so armour lies over clothing and a cloak over armour). A dyeable layer's grey is
- * cloth: a look's `dyes` (a layer's DYE_COLORS) lays it on that dye's ramp by its brightness. Snapped to the player's
- * palette as a forge picture is (dfLook at grain 0). Top-down RGBA, the decoder's shape.
+ * One frame of a look composed: each layer's cell (a row a view, a column a keyed frame) on the record's canvas, its
+ * root on the record's place, the nearest surface at each pixel, each layer drawn nearer by its order where it meets
+ * another on one part (`ordersMeet`; on the torso, armour by its `cover` over what is under it). A dyeable layer's
+ * grey is laid on its dye's ramp by brightness (`dyes`; `metal`, an armour's table). Snapped to the player's palette
+ * as a forge picture is (dfLook at grain 0). Top-down RGBA, the decoder's shape.
  * @param {(path: string) => Promise<{width: number, height: number, data: Uint8Array} | null>} strip
  */
 export async function composeFrame(look, anim, view, key, canvas, place, strip, looks = LOOKS) {
@@ -66,13 +89,16 @@ export async function composeFrame(look, anim, view, key, canvas, place, strip, 
   const [cellW, cellH] = cell, [width, height] = canvas;
   const dx = root[0] - place[0], dy = root[1] - place[1];   // a canvas pixel's place in the cell
   const out = new Uint8Array(width * height * 4);
-  const best = new Int32Array(width * height).fill(0x7fffffff);
-  const dyeable = new Set(looks.dye ?? []);
+  const best = new Int32Array(width * height).fill(0x7fffffff);   // the nearest texel's depth as it lies
+  const bestBias = new Int32Array(width * height), bestCover = new Int32Array(width * height);
+  const bestPart = new Uint8Array(width * height);
+  const dyeable = new Set(looks.dye ?? []), metal = new Set(looks.metal ?? []);
   for (const layer of layersOf(look, anim, looks)) {
     const [colour, depth] = await Promise.all([strip(layerPath(look.body, layer, anim)), strip(layerPath(look.body, layer, anim, true))]);
     if (!colour || !depth) continue;
-    const bias = biasOf(layer, looks);
-    const ramp = dyeable.has(layer) && look.dyes?.[layer] != null ? dyeRamp(look.dyes[layer]) : null;
+    const bias = biasOf(layer, looks), cover = coverOf(layer, looks);
+    const target = metal.has(layer) ? DYE_TARGETS.WeaponsAndArmor : DYE_TARGETS.Clothing;
+    const ramp = dyeable.has(layer) && look.dyes?.[layer] != null ? dyeRamp(look.dyes[layer], undefined, target) : null;
     for (let y = 0; y < height; y++) {
       const cellY = y + dy;
       if (cellY < 0 || cellY >= cellH) continue;
@@ -82,9 +108,20 @@ export async function composeFrame(look, anim, view, key, canvas, place, strip, 
         if (cellX < 0 || cellX >= cellW) continue;
         const src = (row + cellX) * 4;
         if (!colour.data[src + 3]) continue;
-        const near = depth.data[src] * 256 + depth.data[src + 1] - bias, at = y * width + x;
-        if (near >= best[at]) continue;
-        best[at] = near;
+        const at = y * width + x, lies = depth.data[src] * 256 + depth.data[src + 1], part = depth.data[src + 2];
+        if (best[at] !== 0x7fffffff) {
+          const meet = ordersMeet(part, bestPart[at]);
+          let mine = meet ? bias : 0, theirs = meet ? bestBias[at] : 0;
+          if (part === PART.torso && bestPart[at] === PART.torso) {   // armour over the clothes under it
+            if (cover && bestBias[at] < bias) mine = cover;
+            else if (bestCover[at] && bias < bestBias[at]) theirs = bestCover[at];
+          }
+          if (lies - mine >= best[at] - theirs) continue;
+        }
+        best[at] = lies;
+        bestBias[at] = bias;
+        bestCover[at] = cover;
+        bestPart[at] = part;
         const red = colour.data[src], green = colour.data[src + 1], blue = colour.data[src + 2];
         const dyed = ramp && red === green && green === blue ? ramp[Math.min(15, (red * 16) >> 8)] : null;
         out[at * 4] = dyed ? dyed[0] : red;
