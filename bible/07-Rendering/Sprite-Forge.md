@@ -201,7 +201,8 @@ garment's design is the forge's own.
 
 Every set is cut as Daggerfall cuts its armoured folk (`armour.py` `STYLE`). Each has a muscled breastplate, broad
 lames to the hips under a dark belt, and an open helm, its brow just above the eyes and its back over the nape. The
-lighter sets (leather, iron, silver, elven, orcish) hang a cloth panel before and behind from the belt (`loin`). Its
+lighter sets hang a panel before and behind from the belt (`loin`), each in its own colour: leather green, iron brown
+leather, silver teal, elven blue and orcish dark red. Its
 top edge is tucked inside the belt's face, the belt lapping over it, and it falls close over what is under the belt
 and swings with the thighs as the class fighters' panels do. A culture is told by its helm's crown, its pauldrons, its
 trim and its colour. Iron has bone horns, mithril wings, elven fans, dwarven ear-discs and a boss,
@@ -213,7 +214,7 @@ a dark groove under it; the woman's has the abs alone. A belly plate and a broad
 and legs are smooth plates with round elbow and knee cops, and its boots are cuffed, all without rims or wings.
 
 Iron is Daggerfall's horned fighter (TEXTURE.478): the guard's smooth plate and carved breast over mail, full plate
-arms, and its thighs in mail under a green panel before and behind, with no fauld or tassets. Its cap carries bone
+arms, and its thighs in mail under a brown leather panel before and behind, with no fauld or tassets. Its cap carries bone
 horns (`S_HORN`, never metal) that sweep out wide from the temples and curl up to the crown's height. Orcish tusks
 are bone too.
 
