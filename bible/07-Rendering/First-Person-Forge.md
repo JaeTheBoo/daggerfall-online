@@ -90,10 +90,10 @@ the hands the enhanced climb draws on the wall, opening and closing. It is the s
 - **The dagger.** `tools/sprite-forge/fpdagger.py` makes WEAPON02's dagger and the arm that holds it as one part. Its
   root is the grip's middle inside the fist and its axis runs up the blade, so a pose places the fist and the point on
   the screen. The crossguard is Daggerfall's as measured on its frames (`SPIKES`): a brass bar three and a half blades
-  wide, four spikes about a blade's width long standing from it, a pair beside the blade and a pair at its ends leaning
-  further out, three green stones set into each face. Its sizes are shares of the blade's width, so it grows with the
-  blade. A small skull is the pommel. The grip is wrapped in the glove's leather, so where it shows it reads as the
-  fist.
+  wide, four spikes standing from its face, a blade and a half long, a pair beside the blade and a pair at its ends
+  leaning further out, three green stones set into each face. Its sizes are shares of the blade's width, so it grows
+  with the blade. A small skull is the pommel. The grip is wrapped in the glove's leather, so where it shows it reads as
+  the fist.
 - **The dagger's blade.** It is `blades.py`'s at a dagger's size, shaped as Daggerfall's: parallel edges swelling a
   little before a clipped point, its back running straight on to the point and its front curving in (`drop`), a ridge
   down its middle so each face's halves take the light apart, and two short slots through it either side of the ridge:

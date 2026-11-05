@@ -54,7 +54,7 @@ SHAPE = {
     'guard_span': 3.45,  # the crossguard's span along the edges, over the blade's width (Daggerfall's, measured)
     'guard_h': 0.012,    # its height along the blade
     'guard_d': 0.02,     # its depth, face to face
-    'spike': 1.15,       # its spikes' length, over the blade's width
+    'spike': 1.7,        # its spikes' length, over the blade's width
     'pommel': 0.018,     # the skull's radius
 }
 ARM_FROM = 'WEAPON10'   # the archive whose arm every first-person picture wears: its sizes and its grade
@@ -191,7 +191,7 @@ def _guard(S):
     for side in (1, -1):
         for out, k, lean in SPIKES:
             xs = side * min(out * bw, w / 2 - 0.3 * bw)
-            a = np.array([xs, 0.0, float(_guard_z(S, xs)) + h * 0.25])
+            a = np.array([xs, 0.0, float(_guard_z(S, xs)) - h * 0.2])   # rooted in the bar's face
             tl = math.radians(lean)
             spike = _bezier(a, a + 0.5 * k * L * np.array([side * math.sin(tl), 0.0, math.cos(tl)]),
                             a + k * L * np.array([side * math.sin(tl * 1.4), 0.0, math.cos(tl * 1.4)]), n=8)
@@ -419,7 +419,7 @@ def posed(v, pose, S):
 SHAPE_KEYS = ('focal', 'blade_len', 'blade_w', 'tip')
 SHAPE_STEP = {'blade_len': 0.015, 'guard_span': 0.15, 'spike': 0.08, 'pommel': 0.002, 'grip_r': 0.001,
               'guard_h': 0.002, 'guard_d': 0.002, 'grip_len': 0.004}
-BOUNDS = {'blade_len': (0.15, 0.45), 'guard_span': (2.0, 5.0), 'spike': (0.4, 1.6), 'pommel': (0.01, 0.035),
+BOUNDS = {'blade_len': (0.15, 0.45), 'guard_span': (2.0, 5.0), 'spike': (0.4, 2.4), 'pommel': (0.01, 0.035),
           'grip_r': (0.008, 0.02), 'guard_h': (0.008, 0.03), 'guard_d': (0.012, 0.04), 'grip_len': (0.08, 0.13)}
 # the reference's class each material is read against: the blade and the skull in the band the metal dye recolours,
 # the brass guard in the tan a glove is drawn in, the stones' green the rest
