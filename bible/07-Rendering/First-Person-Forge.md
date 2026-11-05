@@ -54,21 +54,25 @@ enhanced climb draws on the wall, opening and closing. It is the sprite forge's 
   its back notched; orcish flares, its back hooked; daedric's front edge waves, its back is barbed and veins glow
   inside its bevels. Steel's is the fitted blade.
 - **The battleaxe.** `tools/sprite-forge/axes.py` makes it: a wooden haft from the hand and a bulbous iron socket, a
-  lip where the haft enters it. Over the socket a band of the haft's wood shows under a collar, and a long spike
-  rises from that. A broad crescent bit stands on one side, its edge bowed far out. A long back bit stands on the
-  other, flaring on its own curve to nearly a point, and a short prong stands from the socket under it. The back bit
-  may have a spur and a notch on its top; the fitted axe has neither.
+  lip where the haft enters it. Over the socket a band of the haft's wood shows under a collar, and a tall spike
+  rises from that. A prong stands from the socket's side under the back bit, at its own height and turn.
+- **The battleaxe's bits.** Each bit is a flat plate cut to a polygon, as Daggerfall's model was. Its corners stand at
+  set angles about its centre by the socket (`ANGLES`), each one's distance fitted (`b_r0`, `k_r0`...). The plate is
+  joined to the socket over a height of its own (`b_att`, `k_att`) and fans from there out to its corners. So a corner
+  by the socket above a horn far out leaves a notch: the broad bit is a crescent, its top climbing to a horn, its edge
+  sweeping to a beard, and the back bit is a beak.
 - **The battleaxe's facets.** Daggerfall's axe was a low model, shaded flat: each bit is a few flat faces, each its own
   tone with a hard step to the next. So is the forge's. A bit's face falls from a ridge to its top and foot, from a
-  thick cheek by the socket to its flat, and to its edge's bevel. Each band is cut in long flat facets fanning from the
-  socket (`facets`, `facets_w`), their corners straying a little in thickness (`facet_jitter`), so neighbours tilt
-  apart and catch the lamp differently. The fitter shades each facet by its own face, so their tilt is fitted.
+  thick cheek by the socket to its flat, and to its edge's bevel. Each band is cut in one flat facet a polygon edge
+  (`facets`), their corners straying a little in thickness (`facet_jitter`), so neighbours tilt apart and catch the
+  lamp differently. The fitter shades each facet by its own face, so their tilt is fitted.
 - **The battleaxe's iron.** Worked iron (`axes.py` `iron`): a grain of light and dark a few pixels across, hammer
   dents in its bump, and a sheen, so a facet turned to the lamp flares white and one turned away falls dark. A grain
   finer than a pixel would sparkle, since the render samples one point a pixel.
 - **The battleaxe's records.** The root is the hand, the far end the spike's point. The head is hammered metal and the
   haft wood, which is graded as any other material is. Daggerfall drew the strike up from below with the haft running
-  at the eye, so that record has a shorter haft of its own (`WEAPON08-shape.json` `records`). The idle and the
+  at the eye, so that record has a shorter haft of its own (`WEAPON08-shape.json` `records`). A record's bits may be
+  scaled apart (`b_scale`, `b_tall`, `k_scale`, `k_tall`), the idle's and the strike up's so. The idle and the
   weakest frames of the diagonal strikes and the strike up are refined last by their renders (`fprefine.py`).
 - **The metals' frames.** `tools/sprite-forge/fpmetals.py` renders WEAPON04's frames once for each other metal, at the
   same poses, lights and grade, with that metal's blade in hand, and WEAPON08's with that metal's axe
@@ -284,11 +288,11 @@ DFU has no art of its own between the mods' frames and the classic ones.
 
 - WEAPON04.CIF, WEAPON08.CIF and WEAPON10.CIF are forged. The staff, dagger, mace, flail, warhammer, bow and claws
   (WEAPON01, 02, 05 to 07, 09 and 11) need weapons and specs of their own.
-- The battleaxe's outlines overlap Daggerfall's by 0.892 a frame, each frame's brightness off by 20 of 255 a texel.
-  The lowest is the strike up's last frame (0.729). Its metal's spread of light and dark, its highlights and its
-  shadows are Daggerfall's; its fine texture and its hard steps between tones are about two thirds of Daggerfall's.
-- The battleaxe's broad bit falls dark where it turns from the lamp, plain, where Daggerfall's keeps its facets in mid
-  greys. Its back bit is a point where some of Daggerfall's frames read squared, and its spike is often in shadow.
+- The battleaxe's outlines overlap Daggerfall's by 0.906 a frame, each frame's brightness off by 18 of 255 a texel.
+  The lowest is the strike up's last frame (0.724). Its metal's spread of light and dark, its highlights and its
+  shadows are Daggerfall's; its fine texture and its hard steps between tones are half to two thirds of Daggerfall's.
+- The battleaxe's prong is small beside Daggerfall's horn, and its socket a smoother, brighter bulb. Its broad bit
+  falls dark where it turns from the lamp, plain, where Daggerfall's keeps its facets in mid greys.
 - Each metal's axe takes the steel axe's fitted poses, lights and grade as they are: Daggerfall's metals share one
   axe, so there is nothing of a metal's own to fit it to.
 - The battleaxe's strike down right (record 5) is fitted, not mirrored. Daggerfall drew it as strike down left

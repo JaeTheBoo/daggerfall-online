@@ -45,30 +45,33 @@ SHAPE_KEYS = {'longblade': ('focal', 'blade_w', 'blade_t', 'narrow', 'tip', 'tip
                            'fuller_d', 'fuller_len', 'fuller_floor'),
               'fists': ('focal', 'arm_r', 'fist', 'cuff', 'boot_r', 'foot', 'ankle'),
               'climbarm': ('arm_r', 'hand', 'cuff'),
-              'battleaxe': ('focal', 'haft_r', 'sock_len', 'sock_r', 'spike_len', 'bit_h', 'bit_reach', 'edge_h', 'drop',
-                            'arc', 'neck', 'back_reach', 'back_h', 'back_drop', 'notch', 'spur', 'spur_at', 'bit_t',
-                            'ridge', 'ridge_at', 'back_neck', 'prong', 'cheek', 'cheek_t', 'facet_jitter', 'spike_r')}
+              # the battleaxe: its socket and spike, each bit's polygon corners (axes.py ANGLES) and centre, its facets
+              'battleaxe': ('focal', 'haft_r', 'sock_len', 'sock_r', 'spike_len', 'spike_r',
+                            *(f'b_r{k}' for k in range(11)), *(f'k_r{k}' for k in range(11)), 'b_c', 'k_c', 'b_att',
+                            'k_att', 'bit_t',
+                            'ridge', 'ridge_at', 'cheek', 'cheek_t', 'facet_jitter', 'prong', 'prong_up', 'prong_at')}
 SHAPE_STEP = {'focal': 20.0, 'blade_w': 0.004, 'blade_t': 0.04, 'narrow': 0.05, 'tip': 0.04, 'tip_k': 0.2,
               'curve': 0.01, 'bevel': 0.04, 'fuller_w': 0.04, 'fuller_d': 0.1, 'fuller_len': 0.05, 'fuller_floor': 0.05,
               'arm_r': 0.05, 'fist': 0.05, 'boot_r': 0.05, 'foot': 0.05, 'ankle': 5.0, 'hand': 0.05, 'cuff': 0.06,
-              'thumb': 0.06, 'haft_len': 0.04, 'haft_r': 0.002, 'sock_len': 0.015, 'sock_r': 0.003, 'spike_len': 0.01, 'bit_h': 0.01,
-              'bit_reach': 0.015, 'edge_h': 0.025, 'drop': 0.01, 'arc': 0.05, 'neck': 0.2, 'back_reach': 0.012,
-              'back_h': 0.015, 'back_drop': 0.01, 'notch': 0.05, 'spur': 0.05, 'spur_at': 0.05,
-              'bit_t': 0.002, 'ridge': 0.08, 'ridge_at': 0.05, 'back_neck': 0.2, 'prong': 0.006, 'cheek': 0.04,
-              'cheek_t': 0.3, 'facet_jitter': 0.1, 'spike_r': 0.002}
+              'thumb': 0.06, 'haft_len': 0.04, 'haft_r': 0.002, 'sock_len': 0.015, 'sock_r': 0.003, 'spike_len': 0.01,
+              'spike_r': 0.002, **{f'{p}_r{k}': 0.012 for p in 'bk' for k in range(11)}, 'b_c': 0.01, 'k_c': 0.01,
+              'b_att': 0.01, 'k_att': 0.01,
+              'bit_t': 0.002, 'ridge': 0.08, 'ridge_at': 0.05, 'prong': 0.006, 'prong_up': 8.0, 'prong_at': 0.05,
+              'cheek': 0.04, 'cheek_t': 0.3, 'facet_jitter': 0.1, 'b_scale': 0.05, 'b_tall': 0.05, 'k_scale': 0.05,
+              'k_tall': 0.05}
 BOUNDS = {'focal': (120.0, 900.0), 'blade_w': (0.01, 0.2), 'blade_t': (0.05, 0.8), 'narrow': (0.3, 1.2),
           'tip': (0.05, 0.9), 'tip_k': (0.5, 4.0), 'curve': (-0.15, 0.15), 'bevel': (0.05, 0.6), 'fuller_w': (0.05, 0.7),
           'fuller_d': (0.0, 1.2), 'fuller_len': (0.1, 0.95), 'fuller_floor': (0.3, 0.98),
           'arm_r': (0.5, 1.6), 'fist': (0.6, 1.6), 'hand': (0.6, 1.8), 'cuff': (0.3, 9.0), 'thumb': (0.55, 1.3),
           'boot_r': (0.6, 1.6), 'foot': (0.6, 1.6), 'ankle': (70.0, 150.0),
-          'haft_len': (0.2, 0.9), 'haft_r': (0.008, 0.035), 'sock_len': (0.06, 0.3), 'sock_r': (0.012, 0.05), 'spike_len': (0.02, 0.2),
-          'bit_h': (0.03, 0.2), 'bit_reach': (0.06, 0.35), 'edge_h': (0.1, 0.5), 'drop': (-0.1, 0.15), 'arc': (0.0, 2.5),
-          'neck': (0.8, 4.0), 'back_reach': (0.03, 0.25), 'back_h': (0.005, 0.35), 'notch': (0.0, 0.6), 'spur': (0.0, 0.8),
-          'back_drop': (-0.12, 0.12), 'spur_at': (0.12, 0.85),
-          'ridge': (0.0, 0.9), 'ridge_at': (0.15, 0.85), 'back_neck': (0.6, 4.0),
-          'prong': (0.0, 0.08), 'cheek': (0.0, 0.6), 'cheek_t': (1.0, 5.0),
-          'facet_jitter': (0.0, 1.5), 'spike_r': (0.008, 0.04),
-          'bit_t': (0.004, 0.03)}
+          'haft_len': (0.2, 0.9), 'haft_r': (0.008, 0.035), 'sock_len': (0.06, 0.3), 'sock_r': (0.012, 0.05),
+          'spike_len': (0.02, 0.2), 'spike_r': (0.008, 0.04),
+          **{f'{p}_r{k}': (0.01, 0.4) for p in 'bk' for k in range(11)},
+          'b_c': (-0.1, 0.1), 'k_c': (-0.1, 0.1), 'b_att': (0.0, 0.3), 'k_att': (0.0, 0.3),
+          'bit_t': (0.004, 0.03), 'ridge': (0.0, 0.9), 'ridge_at': (0.15, 0.85),
+          'prong': (0.0, 0.08), 'prong_up': (-30.0, 75.0), 'prong_at': (0.1, 0.9), 'cheek': (0.0, 0.6),
+          'cheek_t': (1.0, 5.0), 'facet_jitter': (0.0, 1.5), 'b_scale': (0.4, 2.5), 'b_tall': (0.4, 2.5),
+          'k_scale': (0.4, 2.5), 'k_tall': (0.4, 2.5)}
 
 
 def pose_of(x, joints=()):

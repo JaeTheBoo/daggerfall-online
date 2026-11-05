@@ -296,9 +296,10 @@ test('FP9: the shape, the lamp and the grade - finite, in bounds, each grade cur
     }
     assert.ok(S.focal > 100 && S.focal < 1000, `${spec.archive} focal ${S.focal}`);
     if (spec.weapon === 'longblade') assert.ok(S.blade_w > 0 && S.blade_w < S.blade_len, 'a blade longer than wide');
-    if (spec.weapon === 'battleaxe') {   // a haft longer than the head is wide, the broad bit the taller
-      assert.ok(S.haft_len > S.bit_reach + S.back_reach, 'a haft longer than the head is wide');
-      assert.ok(S.back_h < S.edge_h, 'the back bit the shorter');
+    if (spec.weapon === 'battleaxe') {   // each bit a polygon about the socket (axes.py ANGLES), the haft longer than the head
+      const corners = (p) => Array.from({ length: 11 }, (_, k) => S[`${p}_r${k}`]);
+      for (const p of ['b', 'k']) assert.ok(corners(p).every((r) => r > 0 && r < 0.5), `${p}: its corners`);
+      assert.ok(S.haft_len > Math.max(...corners('b')) + Math.max(...corners('k')), 'a haft longer than the head is wide');
     }
     const { records: ownLights = {}, ...L } = table(spec, 'light');
     for (const light of [L, ...Object.values(ownLights)]) {
