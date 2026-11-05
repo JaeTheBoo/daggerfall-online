@@ -39,6 +39,11 @@ AXE = {
     'prong': 0.0,        # the prong standing from the socket under the back bit, its length (m): 0 none
     'ridge': 0.0,        # how far each face falls from a ridge out to its top and foot, over its thickness: 0 flat
     'ridge_at': 0.5,     # where the ridge runs across the bit, from its foot (0) to its top (1)
+    'cheek': 0.0,        # the share of a bit's reach its cheek takes by the socket: a facet of its own, 0 none
+    'cheek_t': 1.0,      # the cheek's thickness at the socket, over the bit's
+    'facets': 0.0,       # a bit's faces as flat facets, this many along each of its bands out from the socket: 0 smooth
+    'facets_w': 3.0,     # and this many up each half of it, either side of the ridge
+    'facet_jitter': 0.0,  # how far each facet's corners stray in thickness, over it: a hand-made model's irregular tilt
 }
 # the features past the fitted axe's, each nothing at its default
 EXTRA = {
@@ -161,10 +166,19 @@ def _bit(S, side):
 
     ra = float(np.clip(S.get('ridge_at', 0.5), 0.1, 0.9))
 
+    nf = int(round(S.get('facets', 0.0)))
+    toothed = S.get('teeth') and S.get('teeth_n') and S.get('teeth_side', 1.0) in (0.0, float(side))
+    nw = max(int(round(S.get('facets_w', 3.0))), int(2 * S.get('teeth_n', 0.0)) if toothed else 0)
+
     def surface(s0, s1, face, w0=0.0, w1=1.0):
-        s = np.linspace(s0, s1, S_ROWS + 1)[:, None]
-        w = np.linspace(w0, w1, W_ROWS // 2 + 1 if (w0, w1) != (0.0, 1.0) else W_ROWS + 1)[None, :]
+        s = np.linspace(s0, s1, (nf or S_ROWS) + 1)[:, None]
+        half = (w0, w1) != (0.0, 1.0)
+        w = np.linspace(w0, w1, (nw if nf else W_ROWS // 2) + 1 if half else (2 * nw if nf else W_ROWS) + 1)[None, :]
         return at(s, w, face)
+
+    def jitter(s, w):
+        """A corner's stray in thickness, -1 to 1: the same wherever a corner is shared, so the facets stay whole."""
+        return np.sin(13.7 * s + 41.3 * w + side * 2.1) * np.cos(7.9 * s * w + 23.0 * w + 1.7)
 
     def at(s, w, face):
         """The face's points at shares `s` out from the socket and `w` up the bit (arrays that broadcast)."""
@@ -181,15 +195,24 @@ def _bit(S, side):
         if not broad:   # the back bit curled up into a fluke, or down into a hook
             z = z + S.get('back_curl', 0.0) * reach * s ** 2
         t = S['bit_t'] * (1.0 - 0.45 * np.minimum(s, bev))            # thinning out toward the bevel
+        ch = S.get('cheek', 0.0)
+        if ch:   # the cheek: thicker by the socket, falling at its own steeper angle to the flat
+            t = t * (1.0 + (S.get('cheek_t', 1.0) - 1.0) * np.clip(1.0 - s / ch, 0.0, 1.0))
         t = np.where(s > bev, S['bit_t'] * (1.0 - 0.45 * bev) * (1.0 - s) / max(1.0 - bev, 1e-6), t)
         off = np.where(w < ra, (ra - w) / ra, (w - ra) / (1.0 - ra))   # 0 on the ridge, 1 at the top and foot
-        t = np.maximum(t * (1.0 - S.get('ridge', 0.0) * off), 0.0004)
+        t = t * (1.0 - S.get('ridge', 0.0) * off)
+        if S.get('facet_jitter'):   # inside the bit: its rims and its edge stay where the outline has them
+            inner = (np.clip(np.minimum(s / 0.05, (1.0 - s) / 0.05), 0.0, 1.0)
+                     * np.clip(np.minimum(w, 1.0 - w) / 0.05, 0.0, 1.0))
+            t = t * (1.0 + S['facet_jitter'] * jitter(s, w + 0.37 * (face > 0)) * inner)
+        t = np.maximum(t, 0.0004)
         return np.stack([x + 0.0 * w, face * t, z], axis=-1)
     pieces = []
     for face in (-1.0, 1.0):   # each face's flat and bevel, each split at the ridge: four planes a face
-        for s0, s1 in ((0.0, bev), (bev, 1.0)):
+        ch = S.get('cheek', 0.0)
+        for s0, s1 in (((0.0, ch), (ch, bev), (bev, 1.0)) if ch else ((0.0, bev), (bev, 1.0))):
             for w0, w1 in ((0.0, ra), (ra, 1.0)):
-                v, t = _grid(surface(s0, s1, face, w0, w1))
+                v, t = (_flat if nf else _grid)(surface(s0, s1, face, w0, w1))
                 if (face * side) > 0:
                     t = t[:, ::-1]
                 pieces.append((v, t, 0))
@@ -199,19 +222,33 @@ def _bit(S, side):
             u = np.linspace(0.0, 1.0, W_ROWS + 1)[None, :]
             thin = np.sin(np.pi * u) ** 0.5
             P = at(sv + half * np.array([-1.0, 1.0])[:, None] * thin, 0.15 + 0.7 * u, face)
-            P[..., 1] += face * 0.0006
+            P[..., 1] += face * (0.0006 + 0.6 * S.get('facet_jitter', 0.0) * S['bit_t'])   # clear of the facets
             v, t = _grid(P)
             if (face * side) > 0:
                 t = t[:, ::-1]
             pieces.append((v, t, 2))
-    # the rims along the bit's top and foot, each its own strip, joining the two faces
-    for col in (0, W_ROWS):
-        F, B = surface(0.0, 1.0, -1.0)[:, col], surface(0.0, 1.0, 1.0)[:, col]
+    # the rims along the bit's top and foot, each its own strip, joining the two faces at the faces' own corners
+    if nf:
+        bands = ((0.0, ch), (ch, bev), (bev, 1.0)) if ch else ((0.0, bev), (bev, 1.0))
+        sr = np.unique(np.concatenate([np.linspace(a, b, nf + 1) for a, b in bands]))[:, None]
+    else:
+        sr = np.linspace(0.0, 1.0, S_ROWS + 1)[:, None]
+    for col in (0.0, 1.0):
+        F, B = at(sr, col, -1.0)[:, 0], at(sr, col, 1.0)[:, 0]
         v, t = _strip(F, B)
-        if (col == 0) == (side > 0):
+        if (col == 0.0) == (side > 0):
             t = t[:, ::-1]
         pieces.append((v, t, 0))
     return pieces
+
+
+def _flat(P):
+    """A grid of points (rows, cols, 3) as flat facets: each quad its own four corners, so it shades as one plane."""
+    a, b, c, d = P[:-1, :-1], P[1:, :-1], P[1:, 1:], P[:-1, 1:]
+    v = np.stack([a, b, c, d], axis=2).reshape(-1, 3)
+    k = 4 * np.arange(len(v) // 4)[:, None]
+    t = np.concatenate([k + [0, 1, 2], k + [0, 2, 3]])
+    return v, t
 
 
 def _lathe(z, r, caps=(False, False)):
@@ -337,4 +374,42 @@ def wood(name, dark, light):
     ramp.color_ramp.elements[1].position, ramp.color_ramp.elements[1].color = 0.7, (*light, 1)
     L.new(grain.outputs['Fac'], ramp.inputs['Fac'])
     L.new(ramp.outputs['Color'], b.inputs['Base Color'])
+    return m
+
+
+def iron(name, dark=(0.55, 0.55, 0.55), light=(0.59, 0.59, 0.59), grain=150.0, dents=60.0, dent=0.07, spec=0.4,
+         rough=0.22):
+    """Worked iron, as Daggerfall's is: a grain of light and dark a few pixels across, hammer dents that catch
+    the light (a bump of cells `dents` to the metre), and a sheen, so a facet turned to the lamp flares white and one
+    turned away falls dark. Grey all through: the grade lays it on the metal band."""
+    import bpy
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    nt = m.node_tree
+    L = nt.links
+    b = nt.nodes['Principled BSDF']
+    b.inputs['Metallic'].default_value = 0.0
+    b.inputs['Roughness'].default_value = rough
+    b.inputs['Specular IOR Level'].default_value = spec
+    at = nt.nodes.new('ShaderNodeAttribute')
+    at.attribute_type = 'GEOMETRY'
+    at.attribute_name = 'rest'
+    fine = nt.nodes.new('ShaderNodeTexNoise')
+    fine.inputs['Scale'].default_value = grain
+    fine.inputs['Detail'].default_value = 2.0
+    L.new(at.outputs['Vector'], fine.inputs['Vector'])
+    ramp = nt.nodes.new('ShaderNodeValToRGB')
+    ramp.color_ramp.elements[0].position, ramp.color_ramp.elements[0].color = 0.38, (*dark, 1)
+    ramp.color_ramp.elements[1].position, ramp.color_ramp.elements[1].color = 0.62, (*light, 1)
+    L.new(fine.outputs['Fac'], ramp.inputs['Fac'])
+    L.new(ramp.outputs['Color'], b.inputs['Base Color'])
+    cells = nt.nodes.new('ShaderNodeTexVoronoi')
+    cells.feature = 'F1'
+    cells.inputs['Scale'].default_value = dents
+    L.new(at.outputs['Vector'], cells.inputs['Vector'])
+    bump = nt.nodes.new('ShaderNodeBump')
+    bump.inputs['Strength'].default_value = dent
+    bump.inputs['Distance'].default_value = 0.001
+    L.new(cells.outputs['Distance'], bump.inputs['Height'])
+    L.new(bump.outputs['Normal'], b.inputs['Normal'])
     return m

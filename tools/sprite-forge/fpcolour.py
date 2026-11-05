@@ -70,6 +70,35 @@ def own_pixels(eye, spec, ref, records=None):
     return {n: tuple(np.concatenate(a) for a in v) for n, v in out.items() if v[0]}
 
 
+def frame_grades(eye, spec, ref):
+    """Each fitted frame's own grade of its metal: its brightness at the shares, Daggerfall's frame's at the same,
+    {'<record>:<frame>': {material: {'lum': [ours, theirs]}}}. A frame with too little metal on either side has none."""
+    out = {}
+    metals = [n for n in eye.names if fpforge.CLASSES.get(n) == 5]
+    for r, rec in enumerate(spec['records']):
+        if 'mirror' in rec:
+            continue
+        x, y, cw, ch = fpforge.rect(rec)
+        for f in range(rec['frames']):
+            pose, part = fpforge.FIT[f'{r}:{f}'], fpforge.part_of(spec, rec)
+            work = eye.screen(pose, part, raw=True, record=r, frame=f)
+            ids = eye.id_map(pose, part, record=r)
+            cls = np.array([int(c) for c in ref['records'][r]['frames'][f]]).reshape(ch, cw)
+            rgb = np.frombuffer(bytes.fromhex(ref['records'][r]['rgb'][f]), dtype=np.uint8).reshape(ch, cw, 3)
+            theirs = rgb[cls == 5].astype(np.float64).mean(axis=1)
+            mine = work[y:y + ch, x:x + cw]
+            own = {}
+            for n in metals:
+                m = (mine[..., 3] > 0) & (ids[y:y + ch, x:x + cw] == eye.names.index(n) + 1)
+                lum = mine[m][:, :3].astype(np.float64).mean(axis=1)
+                if len(lum) >= 40 and len(theirs) >= 40:
+                    own[n] = {'lum': [rising(np.percentile(lum, GRADE_AT)).round(2).tolist(),
+                                      np.percentile(theirs, GRADE_AT).round(1).tolist()]}
+            if own:
+                out[f'{r}:{f}'] = own
+    return out
+
+
 def rising(src):
     """A grade's source shares, made to rise (so the map is one-to-one) and kept within 0-255."""
     return np.clip(np.maximum.accumulate(src + np.arange(len(src)) * 1e-3), 0.0, 255.0)
@@ -81,10 +110,20 @@ def main():
     ap.add_argument('--ref', required=True)
     ap.add_argument('--samples', type=int, default=32)
     ap.add_argument('--records', default='', help='one record\'s own grade, laid over the archive\'s')
+    ap.add_argument('--frames', action='store_true', help='each frame\'s own grade of its metal, over the rest')
     args = ap.parse_args(sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:])
     spec = fpforge.load(args.spec)
     ref = json.load(open(args.ref))
     eye = fpforge.Eye(spec, args.samples)
+    path = args.spec[:-len('.json')] + '-grade.json'
+    if args.frames:
+        table = json.load(open(path)) if os.path.exists(path) else {}
+        fpforge.FRAME_GRADE.clear()   # each frame's own is graded from its raw render: none of the old is needed
+        table['frames'] = frame_grades(eye, spec, ref)
+        with open(path, 'w') as fh:
+            fh.write(json.dumps(table, indent=1) + '\n')
+        print(f"{len(table['frames'])} frames graded apart")
+        return
     only = {int(r) for r in args.records.split(',') if r != ''} or None
     own = own_pixels(eye, spec, ref, only)
     grade = {}
@@ -119,12 +158,14 @@ def main():
         grade[n] = {'rgb': [[rising(np.percentile(paired[:, c], GRADE_AT)).round(2).tolist(),
                              np.percentile(theirs_here[:, c], GRADE_AT).round(1).tolist()] for c in range(3)]}
         print(f'{n}: ours {paired.mean(axis=0).round()} reference {theirs_here.mean(axis=0).round()} ({len(paired)} texels)')
-    path = args.spec[:-len('.json')] + '-grade.json'
     table = json.load(open(path)) if os.path.exists(path) else {}
+    frames = table.pop('frames', None)
     if only:   # a record's own grade, laid over the archive's
         table.setdefault('records', {})[','.join(str(r) for r in sorted(only))] = grade
     else:
         table = dict(grade, **({'records': table['records']} if 'records' in table else {}))
+    if frames is not None:
+        table['frames'] = frames
     with open(path, 'w') as fh:
         fh.write(json.dumps(table, indent=1) + '\n')
 

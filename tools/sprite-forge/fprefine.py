@@ -141,6 +141,63 @@ class Refine:
         return self.unpack(best_x)
 
 
+class ArchiveLight:
+    """The archive's light refined by its renders over a spread of frames: the lamp's place and strength, the sun, the
+    ambient and the exposure, so a facet turned to the lamp flares where Daggerfall's does and a hollow falls dark where
+    its does. Each frame is scored on its brightness mapped share for share onto Daggerfall's, texel for texel: where
+    the light and the dark lie, not how much of each there is (the grade sees to that)."""
+
+    def __init__(self, spec, ref, frames):
+        all_frames = fpfit.reference_frames(spec, ref)
+        self.frames = [all_frames[k] for k in frames]
+        self.keys = frames
+        self.eye = fpforge.Eye(spec, SAMPLES)
+        self.light0 = {k: v for k, v in fpstage.LIGHT.items()}
+        self.x0 = np.array([*light_vector(self.light0), self.light0.get('world', 0.15),
+                            self.light0.get('exposure', 0.0)])
+        self.steps = np.array([*LIGHT_STEP, 8.0, 0.3])
+
+    def unpack(self, x):
+        return dict(light_from(x[:7], self.light0), world=float(max(x[7], 0.0)), exposure=float(x[8]))
+
+    def value(self, x):
+        light = self.unpack(x)
+        fpstage.LIGHT.clear()
+        fpstage.LIGHT.update(light)
+        offs = []
+        for (r, f), fr in zip(self.keys, self.frames):
+            raw = self.eye.screen(fpforge.FIT[f'{r}:{f}'], fr.part, raw=True, record=r)
+            both = (raw[..., 3] > 0) & (fr.ref == 5)
+            if both.sum() < 50:
+                continue
+            a, b = raw[..., :3].astype(np.float64).mean(axis=2)[both], fr.lum[both]
+            mapped = np.sort(b)[np.round(fpfit.ranks(a) / max(len(a) - 1, 1) * (len(b) - 1)).astype(int)]
+            offs.append(float(np.abs(mapped - b).mean()))
+        return -float(np.mean(offs)), light
+
+    def run(self, iters, runs, sigma, log=print):
+        import cma
+        best_x = self.x0.copy()
+        best, _ = self.value(best_x)
+        log(f'start: off {-best:.2f}')
+        for run in range(runs):
+            x0 = best_x.copy()
+            es = cma.CMAEvolutionStrategy(np.zeros(len(x0)), sigma * (0.6 if run else 1.0), {
+                'popsize': 12, 'maxiter': iters, 'verbose': -9, 'seed': 5 + run})
+            while not es.stop():
+                zs = es.ask()
+                vals = []
+                for z in zs:
+                    x = x0 + np.asarray(z) * self.steps
+                    v, _ = self.value(x)
+                    vals.append(-v)
+                    if v > best:
+                        best, best_x = v, x
+                es.tell(zs, vals)
+            log(f'run {run}: off {-best:.2f}')
+        return self.unpack(best_x)
+
+
 def write(base, record, pose, light, shape, joints, frame=0, own=True):
     """The refined frame into the tables: its key holding its joints, its pose, and (`own`, a record of one frame) its
     record's own light and shape."""
@@ -165,14 +222,27 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--spec', required=True)
     ap.add_argument('--ref', required=True)
-    ap.add_argument('--record', type=int, required=True)
+    ap.add_argument('--record', type=int, default=0)
     ap.add_argument('--frame', type=int, default=0)
     ap.add_argument('--iters', type=int, default=45)
     ap.add_argument('--runs', type=int, default=3)
     ap.add_argument('--sigma', type=float, default=0.4)
     ap.add_argument('--keys', default='', help='the record\'s own shape values refined (comma-separated)')
+    ap.add_argument('--archive', default='', help='refine the archive\'s light over these frames instead (1:1,2:3,...)')
     args = ap.parse_args(sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:])
     spec = fpforge.load(args.spec)
+    if args.archive:   # the archive's light, over a spread of its frames; a record lit apart keeps its own
+        frames = [tuple(int(n) for n in k.split(':')) for k in args.archive.split(',')]
+        job = ArchiveLight(spec, json.load(open(args.ref)), frames)
+        light = job.run(args.iters, args.runs, args.sigma, log=lambda s: print(s, flush=True))
+        path = args.spec[:-len('.json')] + '-light.json'
+        table = json.load(open(path))
+        for k in ('lamp', 'sun'):
+            table[k] = [round(float(v), 3) for v in light[k]]
+        table['world'], table['exposure'] = round(light['world'], 3), round(light['exposure'], 3)
+        with open(path, 'w') as fh:
+            fh.write(json.dumps(table, indent=1) + '\n')
+        return
     keys = tuple(k for k in args.keys.split(',') if k) or KEYS.get(spec['weapon'], ())
     job = Refine(spec, json.load(open(args.ref)), args.record, keys, args.frame)
     pose, light, shape = job.run(args.iters, args.runs, args.sigma, log=lambda s: print(s, flush=True))

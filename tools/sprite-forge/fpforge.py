@@ -38,6 +38,9 @@ KEYS = {}    # '<record>:<frame>' -> a pose typed by hand that the fit is pulled
 # {'rgb': [[a channel at its shares, the reference's], ...]} for any other
 GRADE = {}
 RECORD_GRADE = {}   # '<record>' -> a record's own grade, by material (fpcolour.py --records): over the archive's
+# '<record>:<frame>' -> a frame's own grade of its metal (fpcolour.py --frames): its brightness share for share onto
+# Daggerfall's frame's, so each frame has the range of light and dark Daggerfall's has, over the record's and archive's
+FRAME_GRADE = {}
 
 
 def load(spec_path):
@@ -53,9 +56,11 @@ def load(spec_path):
         KEYS.update(json.load(open(base + '-keys.json')))
     GRADE.clear()
     RECORD_GRADE.clear()
+    FRAME_GRADE.clear()
     if os.path.exists(base + '-grade.json'):
         table = json.load(open(base + '-grade.json'))
         RECORD_GRADE.update(table.pop('records', {}))
+        FRAME_GRADE.update(table.pop('frames', {}))
         GRADE.update(table)
     fpstage.load_light(base + '-light.json')
     return spec
@@ -140,7 +145,7 @@ class Eye:
         tri = fpstage.raster(*fpstage.project(P, S), t)
         return np.where(tri >= 0, c[np.maximum(tri, 0)], 0)
 
-    def screen(self, pose, part, raw=False, only=None, record=None, under=()):
+    def screen(self, pose, part, raw=False, only=None, record=None, under=(), frame=None):
         """The whole screen with `part` at `pose`, graded (or `raw`, as rendered): (h, w, 4) uint8. With `only`, only
         those materials are seen: the rest still shade them and cast their shadows (a garment's layer), and those
         `under` it (the layers drawn beneath) cut it where they lie nearer the eye, so the layers laid in order draw
@@ -166,7 +171,7 @@ class Eye:
         ob.matrix_world = Matrix(self.matrix(pose, part, S).tolist())
         fpstage.set_lights(fpstage.light_for(record))
         work = stage.render_rgba(self.tmp)
-        grade = dict(GRADE, **RECORD_GRADE.get(str(record), {}))
+        grade = {**GRADE, **RECORD_GRADE.get(str(record), {}), **FRAME_GRADE.get(f'{record}:{frame}', {})}
         return work if raw else finish(work, self.id_map(pose, part, only, record), self.names, grade)
 
 
@@ -305,7 +310,7 @@ def screens(eye, spec, records=None):
         if 'mirror' in rec:
             out[r] = [s[:, ::-1].copy() for s in of(rec['mirror'])]
         else:
-            out[r] = [eye.screen(FIT[f'{r}:{f}'], part_of(spec, rec), record=r) for f in range(rec['frames'])]
+            out[r] = [eye.screen(FIT[f'{r}:{f}'], part_of(spec, rec), record=r, frame=f) for f in range(rec['frames'])]
         return out[r]
     for r in range(len(spec['records'])):
         if records is None or r in records:

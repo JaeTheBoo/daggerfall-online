@@ -440,8 +440,7 @@ def palette():
         'boot': _leather('boot', (0.17, 0.05, 0.025), (0.32, 0.14, 0.06), scale=45.0, rough=0.5, crease=0.2,
                          period=0.03, width=0.2, bump=0.9, ridge_lift=0.16, patches=0.06),
         # the axe's iron: hammered, its mottle coarser and deeper than a blade's polish
-        'axehead': _diffuse(materials.speckle('axehead', (0.555, 0.555, 0.555), (0.6, 0.6, 0.6), scale=70.0, at=0.42,
-                                              rough=0.9, metal=0.0)),
+        'axehead': axes.iron('axehead'),
         'haft': axes.wood('haft', (0.2, 0.08, 0.025), (0.55, 0.26, 0.08)),
         'legging': _laced('legging', (0.5, 0.4, 0.22), (0.08, 0.055, 0.03)),
         # the arm's linen sleeve: its creases are in its shape (fparm.py), the cloth plain, faintly mottled and woven

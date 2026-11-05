@@ -305,12 +305,20 @@ test('FP9: the shape, the lamp and the grade - finite, in bounds, each grade cur
       assert.equal(light.lamp.length, 4);
       assert.ok(light.lamp.every(Number.isFinite) && light.lamp[3] > 0 && light.world >= 0, spec.archive);
     }
-    const { records: ownGrades = {}, ...base } = table(spec, 'grade');
+    const { records: ownGrades = {}, frames: frameGrades = {}, ...base } = table(spec, 'grade');
     for (const r of [...Object.keys(ownLights), ...Object.keys(ownGrades)]) {
       assert.ok(spec.records[Number(r)] && !('mirror' in spec.records[Number(r)]), `${spec.archive}: record ${r} lit apart`);
     }
+    // a frame graded apart (fpcolour.py --frames): a fitted frame of a record, its metal's brightness alone
+    for (const [key, own] of Object.entries(frameGrades)) {
+      const [r, f] = key.split(':').map(Number);
+      const rec = spec.records[r];
+      assert.ok(rec && !('mirror' in rec) && f >= 0 && f < rec.frames, `${spec.archive}: frame ${key} graded apart`);
+      for (const g of Object.values(own)) assert.ok(g.lum && !g.rgb && !g.ramp, `${spec.archive} ${key}: a metal's brightness`);
+    }
     assert.ok(Object.keys(base).length > 0, spec.archive);
-    for (const [name, g] of [...Object.entries(base), ...Object.values(ownGrades).flatMap((o) => Object.entries(o))]) {
+    for (const [name, g] of [...Object.entries(base), ...[...Object.values(ownGrades), ...Object.values(frameGrades)]
+      .flatMap((o) => Object.entries(o))]) {
       // leather's ramp: its brightness share for share, and the reference's colour at each brightness (rising), each
       // colour within 0-255
       if (g.ramp) {

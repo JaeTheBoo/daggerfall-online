@@ -47,14 +47,15 @@ SHAPE_KEYS = {'longblade': ('focal', 'blade_w', 'blade_t', 'narrow', 'tip', 'tip
               'climbarm': ('arm_r', 'hand', 'cuff'),
               'battleaxe': ('focal', 'haft_r', 'sock_len', 'sock_r', 'spike_len', 'bit_h', 'bit_reach', 'edge_h', 'drop',
                             'arc', 'neck', 'back_reach', 'back_h', 'back_drop', 'notch', 'spur', 'spur_at', 'bit_t',
-                            'ridge', 'ridge_at', 'back_neck', 'prong')}
+                            'ridge', 'ridge_at', 'back_neck', 'prong', 'cheek', 'cheek_t', 'facet_jitter', 'spike_r')}
 SHAPE_STEP = {'focal': 20.0, 'blade_w': 0.004, 'blade_t': 0.04, 'narrow': 0.05, 'tip': 0.04, 'tip_k': 0.2,
               'curve': 0.01, 'bevel': 0.04, 'fuller_w': 0.04, 'fuller_d': 0.1, 'fuller_len': 0.05, 'fuller_floor': 0.05,
               'arm_r': 0.05, 'fist': 0.05, 'boot_r': 0.05, 'foot': 0.05, 'ankle': 5.0, 'hand': 0.05, 'cuff': 0.06,
               'thumb': 0.06, 'haft_len': 0.04, 'haft_r': 0.002, 'sock_len': 0.015, 'sock_r': 0.003, 'spike_len': 0.01, 'bit_h': 0.01,
               'bit_reach': 0.015, 'edge_h': 0.025, 'drop': 0.01, 'arc': 0.05, 'neck': 0.2, 'back_reach': 0.012,
               'back_h': 0.015, 'back_drop': 0.01, 'notch': 0.05, 'spur': 0.05, 'spur_at': 0.05,
-              'bit_t': 0.002, 'ridge': 0.08, 'ridge_at': 0.05, 'back_neck': 0.2, 'prong': 0.006}
+              'bit_t': 0.002, 'ridge': 0.08, 'ridge_at': 0.05, 'back_neck': 0.2, 'prong': 0.006, 'cheek': 0.04,
+              'cheek_t': 0.3, 'facet_jitter': 0.1, 'spike_r': 0.002}
 BOUNDS = {'focal': (120.0, 900.0), 'blade_w': (0.01, 0.2), 'blade_t': (0.05, 0.8), 'narrow': (0.3, 1.2),
           'tip': (0.05, 0.9), 'tip_k': (0.5, 4.0), 'curve': (-0.15, 0.15), 'bevel': (0.05, 0.6), 'fuller_w': (0.05, 0.7),
           'fuller_d': (0.0, 1.2), 'fuller_len': (0.1, 0.95), 'fuller_floor': (0.3, 0.98),
@@ -65,7 +66,8 @@ BOUNDS = {'focal': (120.0, 900.0), 'blade_w': (0.01, 0.2), 'blade_t': (0.05, 0.8
           'neck': (0.8, 4.0), 'back_reach': (0.03, 0.25), 'back_h': (0.005, 0.35), 'notch': (0.0, 0.6), 'spur': (0.0, 0.8),
           'back_drop': (-0.12, 0.12), 'spur_at': (0.12, 0.85),
           'ridge': (0.0, 0.9), 'ridge_at': (0.15, 0.85), 'back_neck': (0.6, 4.0),
-          'prong': (0.0, 0.08),
+          'prong': (0.0, 0.08), 'cheek': (0.0, 0.6), 'cheek_t': (1.0, 5.0),
+          'facet_jitter': (0.0, 1.5), 'spike_r': (0.008, 0.04),
           'bit_t': (0.004, 0.03)}
 
 

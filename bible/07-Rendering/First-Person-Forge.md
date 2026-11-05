@@ -34,6 +34,10 @@ enhanced climb draws on the wall, opening and closing. It is the sprite forge's 
   hollow. The result is written as the record's key, its joints held, so the archive's fits keep it. A frame of a
   record of several (`--frame`) has its pose alone refined so: its light and shape are its record's, shared by its
   frames.
+- **The archive's light by its renders.** The fitter's light has no sheen and no texture, so the archive's light may
+  be refined by renders too (`fprefine.py --archive 1:1,2:3,...`): the lamp, the sun, the ambient and the exposure,
+  over a spread of frames, each scored on where its light and dark fall against Daggerfall's frame. The battleaxe's
+  is so: its lamp before the eye, near the axe.
 - **The weapon.** `tools/sprite-forge/fpmodel.py` makes each weapon from numbers in its own space: its root at the
   origin, its axis up. Tubes are lofts of rings; a hand and a foot are blended blobs, made once in Blender. The same
   mesh goes to the renderer (`build`) and to the fitter (`triangles`), so what is fitted is what is drawn. Its sizes are
@@ -53,9 +57,15 @@ enhanced climb draws on the wall, opening and closing. It is the sprite forge's 
   lip where the haft enters it. Over the socket a band of the haft's wood shows under a collar, and a long spike
   rises from that. A broad crescent bit stands on one side, its edge bowed far out. A long back bit stands on the
   other, flaring on its own curve to nearly a point, and a short prong stands from the socket under it. The back bit
-  may have a spur and a notch on its top; the fitted axe has neither. Each face of a bit falls from a ridge to its top
-  and foot, so it is two planes, and each has its edge's bevel: one half catches the lamp while the other falls dark, as
-  Daggerfall's faces do.
+  may have a spur and a notch on its top; the fitted axe has neither.
+- **The battleaxe's facets.** Daggerfall's axe was a low model, shaded flat: each bit is a few flat faces, each its own
+  tone with a hard step to the next. So is the forge's. A bit's face falls from a ridge to its top and foot, from a
+  thick cheek by the socket to its flat, and to its edge's bevel. Each band is cut in long flat facets fanning from the
+  socket (`facets`, `facets_w`), their corners straying a little in thickness (`facet_jitter`), so neighbours tilt
+  apart and catch the lamp differently. The fitter shades each facet by its own face, so their tilt is fitted.
+- **The battleaxe's iron.** Worked iron (`axes.py` `iron`): a grain of light and dark a few pixels across, hammer
+  dents in its bump, and a sheen, so a facet turned to the lamp flares white and one turned away falls dark. A grain
+  finer than a pixel would sparkle, since the render samples one point a pixel.
 - **The battleaxe's records.** The root is the hand, the far end the spike's point. The head is hammered metal and the
   haft wood, which is graded as any other material is. Daggerfall drew the strike up from below with the haft running
   at the eye, so that record has a shorter haft of its own (`WEAPON08-shape.json` `records`). The idle and the
@@ -149,6 +159,10 @@ enhanced climb draws on the wall, opening and closing. It is the sprite forge's 
   share, over every frame (`<spec>-grade.json`). Another material's channels are each mapped onto Daggerfall's colours
   where both draw it, off the metal band (its shadows are drawn in darker ramps than its own). The renderer applies the
   grade (`fpforge.py` `finish`).
+- **A frame's own grade.** One curve over every frame gives each frame whatever range its light gives it. Daggerfall
+  drew bright and dark inside each frame. So a frame may have its metal graded apart (`fpcolour.py --frames`): its
+  brightness share for share onto Daggerfall's frame's. Each frame then has Daggerfall's range of light and dark, and
+  the render says only where each falls. The battleaxe is graded so.
 - **Leather's grade.** The gauntlet's brightness is mapped share for share onto the reference's, and each brightness
   takes the colour the reference draws at it (`fpcolour.py` `RAMPED`). So a highlight is Daggerfall's highlight, never a
   hue between two channels' maps.
@@ -270,9 +284,11 @@ DFU has no art of its own between the mods' frames and the classic ones.
 
 - WEAPON04.CIF, WEAPON08.CIF and WEAPON10.CIF are forged. The staff, dagger, mace, flail, warhammer, bow and claws
   (WEAPON01, 02, 05 to 07, 09 and 11) need weapons and specs of their own.
-- The battleaxe's outlines overlap Daggerfall's by 0.886 a frame, each frame's brightness off by 20 of 255 a texel.
-  The lowest are the strike up's last and first frames (0.719, 0.781). Its light ranks with Daggerfall's at 0.66. Its
-  socket is drawn whiter than Daggerfall's, and the haft's near highlight more orange.
+- The battleaxe's outlines overlap Daggerfall's by 0.892 a frame, each frame's brightness off by 20 of 255 a texel.
+  The lowest is the strike up's last frame (0.729). Its metal's spread of light and dark, its highlights and its
+  shadows are Daggerfall's; its fine texture and its hard steps between tones are about two thirds of Daggerfall's.
+- The battleaxe's broad bit falls dark where it turns from the lamp, plain, where Daggerfall's keeps its facets in mid
+  greys. Its back bit is a point where some of Daggerfall's frames read squared, and its spike is often in shadow.
 - Each metal's axe takes the steel axe's fitted poses, lights and grade as they are: Daggerfall's metals share one
   axe, so there is nothing of a metal's own to fit it to.
 - The battleaxe's strike down right (record 5) is fitted, not mirrored. Daggerfall drew it as strike down left
