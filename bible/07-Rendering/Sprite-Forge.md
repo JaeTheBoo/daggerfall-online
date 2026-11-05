@@ -199,7 +199,18 @@ garment's design is the forge's own.
 
 ### The armour's look
 
-The armour is drawn as Daggerfall draws its armoured folk. Its metal (`metal.*`: plate, trim and mail) is rendered
+Every set is cut as Daggerfall cuts its armoured folk (`armour.py` `STYLE`). Each has a muscled breastplate, broad
+lames to the hips under a dark belt, and an open helm with the face showing under it. The lighter sets (leather, iron,
+steel, silver, elven, orcish) hang a cloth panel before and behind from the belt (`loin`), which swings with the
+thighs as the class fighters' panels do. A culture is told by its helm's crown, its pauldrons, its trim and its
+colour. Iron has horns and a fur collar, steel Daggerfall's round helm, mithril wings, elven fans, dwarven ear-discs
+and a boss, adamantium a blade crest, ebony fins, orcish tusks, and daedric horns over a glowing seam.
+
+Nothing is drawn finer than a sprite shows. A pixel is 1.6 cm, so a rivet, a flute or a finger's lame would only
+sparkle. A lone metal pixel brighter or darker than all round it takes their light (`SPECK`). The first-person forge,
+where a gauntlet fills the view, keeps each culture's fine detail (`CLOSE_UP`).
+
+Its metal (`metal.*`: plate, trim and mail) is rendered
 grey, and the game lays the set's own metal ramp on it, Daggerfall's armour dye tables (`dyes.js` `METAL_TABLES`).
 So a set's colour is its ramp's: dwarven yellow, mithril blue, orcish green, daedric red. Leather, straps, fur and a
 daedric seam's glow keep their own colours.
@@ -251,8 +262,8 @@ without its hood under one.
 `src/systems/studioArt/forgeWardrobe.js` reads a character's look from what they wear (`wornLook`). Each clothing
 template and variant is the forge's garments (`GARMENTS_OF_TEMPLATE`), each taking its item's dye. Each piece of armour
 is its set's piece, dyed on its set's metal (`metalDye`): leather's buckles and chain's mail on steel's ramp, the band
-Daggerfall draws a sprite's metal in. A helm lays a hood down and puts the face's shadow under it. Armour on the body hangs the drapes
-over it. A cloak worn with a gown, a robe or a long skirt (`FULL_SKIRT`) hangs clear of that skirt, over armour too. Armour
+Daggerfall draws a sprite's metal in. A helm lays a hood down, the face open under it. Armour on the body hangs the
+drapes over it. A cloak worn with a gown, a robe or a long skirt (`FULL_SKIRT`) hangs clear of that skirt, over armour too. Armour
 with no clothing over the chest has its set's padding under it. Both pauldrons are one piece, worn as
 either is.
 

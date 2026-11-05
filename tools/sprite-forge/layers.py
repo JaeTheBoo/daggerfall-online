@@ -192,11 +192,21 @@ class Dressed(Bare):
         self.W = {j: np.array(m) for j, m in pose.world().items()}
 
 
+def swing(fighter):
+    """The hinges of the cloth panels hung on `fighter` since it was shaped (an armour set's loin panels), so they
+    swing with the thighs as the class fighters' do (poses.py `CLOTH`)."""
+    from body import coords
+    for ob, _ in fighter.parts:
+        if ob.name not in fighter.hinges and poses.swings(ob.name) is not None:
+            fighter.hinges[ob.name] = poses.hinge(coords(ob.data))
+
+
 def envelope(body):
     """A fighter wearing every armour set at once over the body: what a drape worn over armour hangs clear of."""
     E = Dressed(body)
     for m in armour.MATERIALS:
         _, skins = armour.dress(E.M, E.skins[0], E.parts, m, pieces=('cuirass', 'greaves', 'boots'))
+        swing(E)
         for sk in skins:
             bpy.data.objects.remove(sk.ob, do_unlink=True)
     for ob in [ob for ob in bpy.data.objects if ob.type == 'MESH' and ob.name.startswith('armour_')]:
@@ -318,10 +328,12 @@ def armour_layers(body, classify, materials_=None):
         mat, skins = armour.dress(A.M, A.skins[0], A.parts, m)
         A.skins += skins
         A.covers = armour.gauntlet_hands(A.hands, mat, armour.STYLE[m])
+        swing(A)
         by = {}
         for ob in [ob for ob, _ in A.parts] + [c for _, c in A.covers]:
             if ob.name.startswith('armour_'):
-                by.setdefault(ob.name.split('.')[0][len('armour_'):], []).append(ob)
+                piece = ob.name.split('.')[0][len('armour_'):]
+                by.setdefault('cuirass' if piece == 'loin' else piece, []).append(ob)   # its loin panels with it
         by.setdefault('cuirass', []).extend(sk.ob for sk in skins[1:])   # its mail skirt, worn with the cuirass
         for piece in armour.PIECES:   # its metal grey, which the game lays the set's ramp on; none where the set has
             if not by.get(piece):     # no such piece (chain's pauldrons are its hauberk's)
@@ -426,8 +438,22 @@ def dyeable(work, ids, names, cls='garb'):
     cloth = on & (ids == names.index(cls) + 1) & ((hi - lo) <= np.maximum(hi * 0.14, 6))
     lum = np.round(rgb.mean(axis=2)).astype(np.uint8)
     out[cloth, 0] = out[cloth, 1] = out[cloth, 2] = lum[cloth]
-    if cls == 'metal':   # its deepest shade below the metal's ramp, in the palette's blacks; a speck or a hairline
-        from scipy import ndimage   # of it stays on the ramp's foot, where a black dot on a bright ramp is noise
+    if cls == 'metal':
+        from scipy import ndimage
+        # a lone texel brighter (or darker) than all eight round it takes their nearest light: a rim's glint finer than
+        # a pixel reads as a sparkle, never as an edge
+        ring = np.ones((3, 3), bool)
+        ring[1, 1] = False
+        g = np.where(cloth, lum.astype(np.int16), -1)
+        hi_n = ndimage.maximum_filter(g, footprint=ring, mode='constant', cval=-1)
+        lo_n = -ndimage.maximum_filter(np.where(cloth, -lum.astype(np.int16), -999), footprint=ring, mode='constant',
+                                       cval=-999)
+        whole = ndimage.minimum_filter(cloth.astype(np.uint8), size=3, mode='constant') > 0   # metal all round
+        lum = np.where(whole & (g > hi_n + armour.SPECK), hi_n, np.where(whole & (g < lo_n - armour.SPECK), lo_n, lum))
+        lum = lum.astype(np.uint8)
+        out[cloth, 0] = out[cloth, 1] = out[cloth, 2] = lum[cloth]
+        # its deepest shade below the metal's ramp, in the palette's blacks; a speck or a hairline of it stays on the
+        # ramp's foot, where a black dot on a bright ramp is noise
         deep = ndimage.binary_opening(cloth & (lum < armour.METAL_SHADOW), np.ones((2, 2), bool))
         out[deep, :3] = armour.SHADOW
     other = on & ~cloth

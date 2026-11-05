@@ -1201,9 +1201,6 @@
     "pauldrons_adamantium": [
      "idle"
     ],
-    "pauldrons_chain": [
-     "idle"
-    ],
     "pauldrons_daedric": [
      "idle"
     ],
@@ -2889,9 +2886,6 @@
     "pauldrons_adamantium": [
      "idle"
     ],
-    "pauldrons_chain": [
-     "idle"
-    ],
     "pauldrons_daedric": [
      "idle"
     ],
@@ -3423,7 +3417,6 @@
   "helm_silver": 0.07,
   "helm_steel": 0.07,
   "pauldrons_adamantium": 0.07,
-  "pauldrons_chain": 0.07,
   "pauldrons_daedric": 0.07,
   "pauldrons_dwarven": 0.07,
   "pauldrons_ebony": 0.07,
@@ -6023,7 +6016,6 @@
   "helm_silver",
   "helm_steel",
   "pauldrons_adamantium",
-  "pauldrons_chain",
   "pauldrons_daedric",
   "pauldrons_dwarven",
   "pauldrons_ebony",
@@ -6181,7 +6173,6 @@
   "long_skirt_slit_plated": 0.045,
   "open_tunic": 0.006,
   "pauldrons_adamantium": 0.035,
-  "pauldrons_chain": 0.035,
   "pauldrons_daedric": 0.035,
   "pauldrons_dwarven": 0.035,
   "pauldrons_ebony": 0.035,

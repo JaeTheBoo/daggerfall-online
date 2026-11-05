@@ -1,9 +1,9 @@
 // @ts-check
 // What a character wears, as the forge's layers (tools/sprite-forge/clothes.py, armour.py): each clothing template and
 // its variant the garment it is drawn as, each piece of armour its set's piece, and the rules where they meet. A helm
-// lays a hood down. Armour lays a cloak, a robe or a skirt over it, not over the body. A cloak over a skirt to the
-// ankles hangs clear of it. Armour with no clothing under it has the set's padding under it. A garment takes its
-// item's dye; a set's metal takes its material's ramp.
+// lays a hood down, the face open under it. Armour lays a cloak, a robe or a skirt over it, not over the body. A
+// cloak over a skirt to the ankles hangs clear of it. Armour with no clothing under it has the set's padding under
+// it. A garment takes its item's dye; a set's metal takes its material's ramp.
 
 import { EQUIP_SLOTS } from '../equip.js';
 import { isChain, isLeather, plateMetal } from '../armorMaterials.js';
@@ -100,9 +100,9 @@ export function garmentsOf(item) {
 }
 
 /**
- * The look of what is worn: the layers its gear stacks (`drawn`, the layers the body has, names which exist) and each
- * dyeable layer's dye, an armour's its metal's (`metalDye`). A hood lies down under a helm; a drape hangs over armour on the body, else clear of a skirt to
- * the ankles; the worn set's padding lies under armour with no clothing over the chest.
+ * The look of what is worn: the layers its gear stacks (`drawn`: the body's) and each dyeable layer's dye, an
+ * armour's its metal's (`metalDye`). A hood lies down under a helm; a drape hangs over armour, else clear of a
+ * skirt to the ankles; the worn set's padding lies under armour with no clothing over the chest.
  * @param {any} slots an equip table's slots
  * @param {Record<string, string[]>} drawn the body's layers (forgeLooks.json `bodies.<body>.layers`)
  * @returns {{ gear: string[], dyes: Record<string, number> }}
@@ -122,7 +122,6 @@ export function wornLook(slots, drawn) {
     gear.push(layer);
     if (dye != null) dyes[layer] = dye;
   };
-  if (helmed) add('face');   // the face's shadow under a helm
   for (const it of armour) add(`${ARMOUR_PIECE[it.templateIndex]}_${armourSet(it)}`, metalDye(armourSet(it)));
   const body = armour.find((it) => ['cuirass', 'greaves'].includes(ARMOUR_PIECE[it.templateIndex]));
   if (body && !slots?.[EQUIP_SLOTS.ChestClothes]) add(`under_${armourSet(body)}`, metalDye(armourSet(body)));

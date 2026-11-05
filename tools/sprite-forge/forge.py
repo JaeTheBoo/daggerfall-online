@@ -61,7 +61,7 @@ class Fighter:
             ob.data.vertices.foreach_set('co', p.ravel())
             ob.data.update()
         # each swinging cloth panel's hinge, on its shaped mesh (poses.py `cloth`)
-        self.hinges = {ob.name: poses.hinge(coords(ob.data)) for ob, _ in self.parts if ob.name in poses.CLOTH}
+        self.hinges = {ob.name: poses.hinge(coords(ob.data)) for ob, _ in self.parts if poses.swings(ob.name) is not None}
 
     def show(self, obs, on):
         for ob in obs:

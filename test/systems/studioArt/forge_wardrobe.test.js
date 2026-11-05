@@ -4,7 +4,7 @@
 //   - the table: every clothing template of Daggerfall's has its garments, each a garment the wardrobe makes
 //   - the variants: a variant picks its garments, past the list in turn
 //   - the armour: a piece's set by its material, leather and chain and each plate metal, none past them
-//   - the look: the worn layers and their dyes; a hood down under a helm; drapes over armour when armour is worn;
+//   - the look: the worn layers and their dyes; a hood down under a helm, the face open under it; drapes over armour when armour is worn;
 //     a cloak clear of a skirt to the ankles; the padding under armour with nothing over the chest; only layers the
 //     body has
 //   - the names: no class look's gear is named as a wardrobe layer, whose strips would overwrite its own
@@ -72,7 +72,7 @@ test('FW4: the worn look - dyed garments, a hood down under a helm, drapes over 
   slots[EQUIP_SLOTS.Head] = piece(107, { material: ARMOR_MATERIAL.Steel });
   slots[EQUIP_SLOTS.ChestArmor] = piece(102, { material: ARMOR_MATERIAL.Steel });
   const armoured = wornLook(slots, drawn);
-  assert.ok(armoured.gear.includes('helm_steel') && armoured.gear.includes('face'), 'the helm, and the face\'s shadow under it');
+  assert.ok(armoured.gear.includes('helm_steel') && !armoured.gear.includes('face'), 'the helm, the face open under it');
   assert.ok(armoured.gear.includes('casual_cloak_plated') && !armoured.gear.some((g) => g.includes('hooded')),
     'the cloak over the armour, its hood down under the helm');
   assert.ok(armoured.gear.includes('under_steel'), 'nothing over the chest: the padding under the plate');
