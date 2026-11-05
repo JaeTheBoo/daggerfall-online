@@ -27,6 +27,6 @@
  "guard_span": 3.45,
  "guard_h": 0.012,
  "guard_d": 0.02,
- "spike": 1.7,
+ "spike": 1.3,
  "pommel": 0.018
 }

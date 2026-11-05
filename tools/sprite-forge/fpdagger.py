@@ -54,9 +54,11 @@ SHAPE = {
     'guard_span': 3.45,  # the crossguard's span along the edges, over the blade's width (Daggerfall's, measured)
     'guard_h': 0.012,    # its height along the blade
     'guard_d': 0.02,     # its depth, face to face
-    'spike': 1.7,        # its spikes' length, over the blade's width
+    'spike': 1.3,        # its spikes' length, over the blade's width
     'pommel': 0.018,     # the skull's radius
 }
+SKULL_UP = 1.0   # the edge the skull's crown is turned to (+1 or -1 along X)
+SKULL_TILT = 35.0    # degrees its face turns from the pommel's end toward the palm
 ARM_FROM = 'WEAPON10'   # the archive whose arm every first-person picture wears: its sizes and its grade
 
 
@@ -76,8 +78,8 @@ JOINTS = (
     ('swing', 5.0, (-50.0, 50.0), 20.0, 0.0),
 )
 REST = {j[0]: j[4] for j in JOINTS}
-MATS = fparm.mats() + ('dagger_blade', 'hilt', 'gem', 'pommel', 'dagger_groove')
-BLADE, HILT, GEM, POMMEL, GROOVE = range(len(fparm.mats()), len(MATS))
+MATS = fparm.mats() + ('dagger_blade', 'hilt', 'gem', 'pommel', 'dagger_groove', 'skull_dark')
+BLADE, HILT, GEM, POMMEL, GROOVE, SKULL_DARK = range(len(fparm.mats()), len(MATS))
 GRIP = fparm.mats().index('gauntlet')   # the grip wrapped in the glove's leather: where it shows, it reads as the fist
 
 
@@ -174,7 +176,9 @@ def _guard_z(S, x):
 
 # Daggerfall's crossguard's four spikes, measured on its frames in blade widths: (out from the blade's middle, length,
 # lean out from upright in degrees) - an inner pair beside the blade, an outer pair at the bar's ends leaning further
-SPIKES = ((0.95, 1.05, 8.0), (1.72, 0.9, 24.0))
+SPIKES = ((0.95, 1.1, 10.0), (1.72, 0.9, 34.0))
+SPIKE_ROOT = 0.24   # a spike's half-width at its root, over the blade's width: each is a broad flat horn
+SPIKE_FLAT = 0.75   # its thickness across the blade's faces, over its width
 
 
 def _guard(S):
@@ -194,8 +198,9 @@ def _guard(S):
             a = np.array([xs, 0.0, float(_guard_z(S, xs)) - h * 0.2])   # rooted in the bar's face
             tl = math.radians(lean)
             spike = _bezier(a, a + 0.5 * k * L * np.array([side * math.sin(tl), 0.0, math.cos(tl)]),
-                            a + k * L * np.array([side * math.sin(tl * 1.4), 0.0, math.cos(tl * 1.4)]), n=8)
-            v, t = _curve(spike, np.linspace(0.16 * bw, 0.0006, len(spike)), thin=d / (0.32 * bw) * 0.45, n=8)
+                            a + k * L * np.array([side * math.sin(tl * 1.5), 0.0, math.cos(tl * 1.5)]), n=10)
+            u = np.linspace(0.0, 1.0, len(spike))
+            v, t = _curve(spike, np.maximum(SPIKE_ROOT * bw * (1.0 - u) ** 0.85, 0.0005), thin=SPIKE_FLAT, n=10)
             pieces.append((v, t, HILT))
     for xs in (-0.26 * w, 0.0, 0.26 * w):
         for face in (1, -1):
@@ -204,15 +209,31 @@ def _guard(S):
     return pieces
 
 
+# the skull's hollows, in its own space: the eyes, the nose
+HOLLOWS = (((0.98, 0.4, -0.18), (0.36, 0.3, 0.32)), ((0.98, -0.4, -0.18), (0.36, 0.3, 0.32)),
+           ((1.12, 0.0, -0.62), (0.22, 0.14, 0.2)))
+
+
 def _skull():
     """The pommel's skull, made once in Blender as blended blobs: a round cranium, a narrower face with two deep hollow
-    eyes and a nose below them, toward +X. Its own space: the cranium's middle at the origin, radius 1."""
+    eyes and a nose below them, toward +X, the jaw under them. Its own space: the cranium's middle at the origin,
+    radius 1."""
     from body import blob
-    return [blob((0.0, 0.0, 0.1), (1.0, 0.95, 0.95)), blob((0.42, 0.0, -0.45), (0.62, 0.72, 0.55)),
-            blob((0.2, 0.0, -0.95), (0.55, 0.55, 0.3)),
-            blob((0.88, 0.38, -0.2), (0.3, 0.25, 0.27), negative=True),
-            blob((0.88, -0.38, -0.2), (0.3, 0.25, 0.27), negative=True),
-            blob((0.98, 0.0, -0.62), (0.17, 0.12, 0.17), negative=True)]
+    return [blob((-0.1, 0.0, 0.1), (1.08, 0.92, 0.92)), blob((0.55, 0.0, -0.45), (0.6, 0.72, 0.55)),
+            blob((0.58, 0.0, -1.0), (0.5, 0.52, 0.3))] + [blob(c, r, negative=True) for c, r in HOLLOWS]
+
+
+def _skull_dark(cen):
+    """Which of the skull's faces are drawn dark, as Daggerfall's are: the hollows' floors and walls, the line between
+    the teeth and the gaps between them. A hollow's floor takes the light as the bone round it does, so it must be
+    dark of its own."""
+    dark = np.zeros(len(cen), dtype=bool)
+    for c, r in HOLLOWS:
+        dark |= (((cen - np.array(c)) / (np.array(r) * 1.25)) ** 2).sum(axis=1) < 1.0
+    front = (cen[:, 0] > 0.75) & (np.abs(cen[:, 1]) < 0.5)
+    dark |= front & (np.abs(cen[:, 2] + 0.95) < 0.06)
+    dark |= front & (cen[:, 2] < -0.82) & (cen[:, 2] > -1.12) & (np.mod(cen[:, 1] + 0.07, 0.2) < 0.06)
+    return dark
 
 
 def _hilt(S):
@@ -228,20 +249,13 @@ def _hilt(S):
                           np.array([-z0 - 0.007, -z0 - 0.004, -z0 + 0.002]), np.array([r * 1.25, r * 1.4, r * 1.25]),
                           np.array([r * 1.25, r * 1.4, r * 1.25]), power=2.0, n=14)
     pieces.append((collar[0], collar[1], HILT))
-    sv, st = _blob_mesh('dagger_skull', _skull, 0.08)
-    # the eye sockets and the nose lined in the darker metal, as Daggerfall's are: a hollow's floor takes the light as
-    # the bone round it does, so the hollow must be dark of its own
-    cen = sv[st].mean(axis=1)
-    hollow = np.zeros(len(st), dtype=bool)
-    for c, r in (((0.88, 0.38, -0.2), (0.3, 0.25, 0.27)), ((0.88, -0.38, -0.2), (0.3, 0.25, 0.27)),
-                 ((0.98, 0.0, -0.62), (0.17, 0.12, 0.17))):
-        hollow |= (((cen - np.array(c)) / (np.array(r) * 1.25)) ** 2).sum(axis=1) < 1.0
-    mats = np.where(hollow, GROOVE, POMMEL)
+    sv, st = _blob_mesh('dagger_skull', _skull, 0.06)
+    mats = np.where(_skull_dark(sv[st].mean(axis=1)), SKULL_DARK, POMMEL)
     p = S['pommel']
-    # its face half out of the pommel's end and half toward the palm's side, the back of its skull on the collar:
-    # Daggerfall's looks out from under the fist, end on and from the side alike
-    sv = np.stack([sv[:, 2], sv[:, 1], -sv[:, 0]], axis=1)
-    a = math.radians(45.0)
+    # its face out of the pommel's end and a little toward the palm, the back of its skull on the collar,
+    # its crown toward an edge: Daggerfall's looks at the eye when the point is thrust away, and from the side alike
+    sv = np.stack([SKULL_UP * sv[:, 2], sv[:, 1], -sv[:, 0]], axis=1)
+    a = math.radians(SKULL_TILT)
     sv = np.stack([sv[:, 0], sv[:, 1] * math.cos(a) - sv[:, 2] * math.sin(a),
                    sv[:, 1] * math.sin(a) + sv[:, 2] * math.cos(a)], axis=1)
     pieces.append((sv * p + np.array([0.0, 0.0, -z0 - 0.004 - p * 0.95]), st, mats))
@@ -423,7 +437,7 @@ BOUNDS = {'blade_len': (0.15, 0.45), 'guard_span': (2.0, 5.0), 'spike': (0.4, 2.
           'grip_r': (0.008, 0.02), 'guard_h': (0.008, 0.03), 'guard_d': (0.012, 0.04), 'grip_len': (0.08, 0.13)}
 # the reference's class each material is read against: the blade and the skull in the band the metal dye recolours,
 # the brass guard in the tan a glove is drawn in, the stones' green the rest
-CLASSES = {'dagger_blade': 5, 'dagger_groove': 5, 'pommel': 5, 'hilt': 6, 'gem': 1}
+CLASSES = {'dagger_blade': 5, 'dagger_groove': 5, 'pommel': 5, 'skull_dark': 5, 'hilt': 6, 'gem': 1}
 # what the fit weighs: the dagger, one for one with Daggerfall's - its metal far first, the outline and the glove's tan
 # a little. The arm is every picture's, not Daggerfall's bulkier dagger hand, so its outline cannot cover Daggerfall's
 # and must not pull the dagger off Daggerfall's to try
@@ -442,10 +456,24 @@ def palette():
         # smooth, as Daggerfall draws its dagger: its light runs in clean gradients, never in grain
         'dagger_blade': _diffuse(materials.plain('dagger_blade', (0.58, 0.58, 0.58), rough=0.9)),
         'dagger_groove': _diffuse(materials.plain('dagger_groove', (0.16, 0.16, 0.16), rough=0.9)),
+        # the skull's eyes, nose and teeth: near black, so the brightest lamp leaves them dark
+        'skull_dark': _diffuse(materials.plain('skull_dark', (0.02, 0.02, 0.02), rough=0.9)),
         'hilt': _diffuse(materials.plain('hilt', (0.46, 0.31, 0.12), rough=0.9)),
         'gem': _diffuse(materials.plain('gem', (0.02, 0.13, 0.04), rough=0.8)),
-        'pommel': _diffuse(materials.plain('pommel', (0.28, 0.28, 0.28), rough=0.8)),
+        'pommel': _bone(_diffuse(materials.plain('pommel', (0.28, 0.28, 0.28), rough=0.8))),
     }
+
+
+BONE_GLOW = 0.4    # the skull's own light, under the lamp's
+
+
+def _bone(m):
+    """The skull's bone: Daggerfall draws it white in every frame, its face lit or not, so it carries a light of its
+    own; its hollows and teeth are another material and stay dark."""
+    b = m.node_tree.nodes['Principled BSDF']
+    b.inputs['Emission Color'].default_value = (1.0, 1.0, 1.0, 1.0)
+    b.inputs['Emission Strength'].default_value = BONE_GLOW
+    return m
 
 
 def seed(fr, S):

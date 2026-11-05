@@ -272,12 +272,14 @@ test('FP8b: a key, typed by hand, names a fitted frame and is a pose of its kind
     let keys;
     try { keys = table(spec, 'keys'); } catch { continue; }
     const fit = table(spec, 'fit');
+    const own = WEAPONS[spec.weapon].joints ?? {};   // a weapon's own joints (the dagger's wrist), each in its bounds
     for (const [key, p] of Object.entries(keys)) {
       const at = `${spec.archive} key ${key}`;
       assert.ok(key in fit, `${at} names no fitted frame`);
-      assert.deepEqual(Object.keys(p).filter((k) => k !== 'bend' && k !== 'hold' && !(k in HAND_JOINTS)).sort(), ['base', 'depth', 'roll', 'tip'], at);
+      assert.deepEqual(Object.keys(p).filter((k) => k !== 'bend' && k !== 'hold' && !(k in HAND_JOINTS) && !(k in own)).sort(), ['base', 'depth', 'roll', 'tip'], at);
+      for (const [n, [lo, hi]] of Object.entries(own)) if (n in p) assert.ok(p[n] >= lo && p[n] <= hi, `${at}: ${n} ${p[n]}`);
       // a held joint is the key's, and so is a held part of its place: its root's screen point or its turn (fpfit.py PLACES)
-      for (const n of p.hold ?? []) assert.ok((n in HAND_JOINTS || n === 'base' || n === 'roll') && n in p, `${at}: holds ${n}`);
+      for (const n of p.hold ?? []) assert.ok((n in HAND_JOINTS || n in own || n === 'base' || n === 'roll') && n in p, `${at}: holds ${n}`);
       for (const n of [...p.base, ...p.tip, p.depth, p.roll]) assert.ok(Number.isFinite(n), at);
     }
   }

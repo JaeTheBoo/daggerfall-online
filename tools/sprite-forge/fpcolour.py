@@ -23,7 +23,10 @@ import fpmodel  # noqa: E402
 GRADE_AT = (0.5, 2, 5, 10, 20, 30, 40, 50, 60, 70, 80, 90, 95, 98, 99.5)   # the shares a grade maps
 RAMPED = ('gauntlet', 'hilt')   # leather and the dagger's brass: by brightness onto the reference's own ramp
 # metals graded as one, their brightness onto the band's together, so a collar darker than its wrap stays darker
-SHARED = {'collar': 'wrap', 'head': 'wrap', 'dagger_groove': 'dagger_blade', 'pommel': 'dagger_blade'}
+SHARED = {'collar': 'wrap', 'head': 'wrap', 'dagger_groove': 'dagger_blade', 'skull_dark': 'pommel'}
+# metals graded onto Daggerfall's metal under them alone, never the whole band: the dagger's skull, white with dark
+# hollows whatever the blade's light (fpdagger.py BONE_GLOW); on the band's whole, it would take the blade's brightest
+UNDER = ('pommel',)
 # metals whose shadow Daggerfall draws off the band, in dark greys no dye touches (the bow's grip): their darkest share,
 # as much as the archive draws grey off the band under them, takes the archive's own colours there
 SHADED = ('wrap',)
@@ -126,6 +129,8 @@ def main():
             group = [m for m in own if SHARED.get(m, m) == SHARED.get(n, n) and len(own[m][0])]
             lum = np.concatenate([own[m][0].mean(axis=1) for m in group])
             theirs = reference_pixels(spec, ref, 5, only)
+            if SHARED.get(n, n) in UNDER:
+                theirs = np.concatenate([own[m][2] for m in group]).mean(axis=1)
             if len(lum) < 40 or len(theirs) < 40:
                 continue
             shade = None
