@@ -1198,10 +1198,12 @@
      "idle"
     ],
     "casual_cloak_hooded_plated_skirted": [
-     "walk"
+     "walk",
+     "hurt"
     ],
     "casual_cloak_hooded_skirted": [
      "walk",
+     "hurt",
      "idle"
     ],
     "casual_cloak_plated": [
@@ -1210,7 +1212,8 @@
      "idle"
     ],
     "casual_cloak_plated_skirted": [
-     "walk"
+     "walk",
+     "hurt"
     ],
     "casual_cloak_short_drape": [
      "walk",
@@ -1223,14 +1226,17 @@
      "idle"
     ],
     "casual_cloak_short_plated_skirted": [
-     "walk"
+     "walk",
+     "hurt"
     ],
     "casual_cloak_short_skirted": [
      "walk",
+     "hurt",
      "idle"
     ],
     "casual_cloak_skirted": [
      "walk",
+     "hurt",
      "idle"
     ],
     "casual_dress": [
@@ -1427,10 +1433,12 @@
      "idle"
     ],
     "formal_cloak_hooded_plated_skirted": [
-     "walk"
+     "walk",
+     "hurt"
     ],
     "formal_cloak_hooded_skirted": [
      "walk",
+     "hurt",
      "idle"
     ],
     "formal_cloak_plated": [
@@ -1439,10 +1447,12 @@
      "idle"
     ],
     "formal_cloak_plated_skirted": [
-     "walk"
+     "walk",
+     "hurt"
     ],
     "formal_cloak_skirted": [
      "walk",
+     "hurt",
      "idle"
     ],
     "formal_eodoric": [
