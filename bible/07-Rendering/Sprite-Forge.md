@@ -35,7 +35,7 @@ City Watch. The first-person forge renders the first-person weapons (`07-Renderi
 - **The bare body's fit.** Layered, each body takes its archive's proportions and colours (488, 487), then its own
   (`specs/mannequin-male.json`, `mannequin-female.json`). Those archives' fits were made with armour and clothes over
   the body, which hid its shape and most of its skin. So its own proportions are those fitted to Daggerfall's bare
-  archers (482, 481), and her head is widened (`head_w`) to the breadth of theirs. Its skin's grade maps its light
+  archers (482, 481), and her head is widened a little (`head_w`), to a man's breadth. Its skin's grade maps its light
   share for share onto the archer's own skin colour at that share (`ramp`), so every tone is one of Daggerfall's. It
   does so a view at a time (`skin@3`), as Daggerfall's skin is darker seen from behind.
 - **The gear.** `tools/sprite-forge/model.py` dresses that body. The cuirass, the mail, the coif's neck and the
