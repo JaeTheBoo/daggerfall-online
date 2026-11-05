@@ -53,8 +53,10 @@ def render(out, samples, name, kind, metal, armour, hands):
         eye = fpforge.Eye(spec, samples)
         rec = spec['records'][0]
         for f in range(rec['frames']):
+            # the hands' garments are one layer, so none hides its inner faces: every face is drawn as a whole frame
+            # draws it (the armour's are not all wound outward)
             scr = eye.screen(fpforge.FIT[f'0:{f}'], rec['part'], only=arms if hands else bow,
-                             under=bow if hands else (), record=0, sheets=fpbow.SHEETS)
+                             under=bow if hands else (), record=0, sheets=fpbow.SHEETS + (arms if hands else ()))
             pic = fpstage.crop(scr, fpforge.rect(rec))
             stage.write_png(os.path.join(out, f"{spec['archive']}_0-{f}_{name}.png"), pic)
     finally:

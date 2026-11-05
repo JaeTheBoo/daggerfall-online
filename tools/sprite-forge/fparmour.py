@@ -180,13 +180,13 @@ def _cuff(m, s, k, r, cuff_z):
             tube(m, g[1:-1, j] * np.array([1.03, 1.03, 1.0]), 0.0012, PLATE, n=4)
 
 
-def _vambrace(m, s, k, r, cuff_z):
-    """The vambrace up the forearm from below the elbow into the cuff: a plate tube in the culture's section, keeled
-    down its back, its top rolled; rivets, flutes, a glowing seam, spikes along its ridge where the culture wears
-    them."""
-    z = np.linspace(0.035, WRIST - 0.012, 30)   # on up inside the cuff, so no glove shows in the cuff's mouth
+def _vambrace(m, s, k, r, cuff_z, start=0.035):
+    """The vambrace up the forearm from `start` (below the elbow) into the cuff: a plate tube in the culture's
+    section, keeled down its back, its top rolled; rivets, flutes, a glowing seam, spikes along its ridge where the
+    culture wears them."""
+    z = np.linspace(start, WRIST - 0.012, 30)   # on up inside the cuff, so no glove shows in the cuff's mouth
     t = z / WRIST
-    base = fparm._sleeve_r(t, r) * 1.1 + 0.01 * np.clip((0.075 - z) / 0.04, 0.0, 1.0) ** 2   # flared at its top
+    base = fparm._sleeve_r(t, r) * 1.1 + 0.01 * np.clip((start + 0.04 - z) / 0.04, 0.0, 1.0) ** 2   # flared at its top
     th = np.linspace(0.0, TAU, 61)[:-1]
     sec = _section(s, th)
     kh = 0.05 + 0.5 * s.get('keel', 0.0)
@@ -220,9 +220,9 @@ def _vambrace(m, s, k, r, cuff_z):
             spike(m, p, p + np.array([0.0, 0.018, 0.008]), 0.004, PLATE, n=5)
 
 
-def hand_pieces(material, thumb=1.0):
+def hand_pieces(material, thumb=1.0, forearm=0.035):
     """The plate a set's gauntlet lays over the arm (`fparm.arm`'s `armour`): its pieces, by the hand's piece each
-    rides; `thumb` the thumb's girth, as the hand's."""
+    rides; `thumb` the thumb's girth, as the hand's; its vambrace from `forearm` up the arm, or none (None)."""
     s = style(material)
 
     def make(k, r, cuff_z):
@@ -239,18 +239,21 @@ def hand_pieces(material, thumb=1.0):
         out += [(grow(v), t, slot, fphand.PIECES.index('palm')) for v, t, slot, _ in _split(m, 0)]
         m = Mesh()
         _cuff(m, s, k, r, cuff_z)
-        _vambrace(m, s, k, r, cuff_z)
+        if forearm is not None:
+            _vambrace(m, s, k, r, cuff_z, forearm)
         out += _split(m, -1)
         return out
     return make
 
 
-def leather_pieces(material):
+def leather_pieces(material, forearm=0.1):
     """A leather set's arm: its glove and linen sleeve as they always were, and a laced leather bracer over the
-    forearm."""
+    forearm from `forearm` up, or none (None)."""
     def make(k, r, cuff_z):
+        if forearm is None:
+            return []
         m = Mesh()
-        z = np.linspace(0.1, cuff_z - 0.002, 18)
+        z = np.linspace(forearm, cuff_z - 0.002, 18)
         th = np.linspace(0.0, TAU, 41)[:-1]
         base = fparm._sleeve_r(z / WRIST, r) * 1.36   # past the sleeve's deepest creases
         g = np.array([np.stack([b * np.cos(th), 0.92 * b * np.sin(th), np.full(len(th), zi)], axis=1)

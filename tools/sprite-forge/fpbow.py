@@ -330,7 +330,7 @@ def _rest_arm(S, side):
     if key not in _ARMS:
         k, _, cuff, thumb, long, slim, _, armour = key
         _ARMS[key] = fparm.arm(k, S['arm_r'], side, cuff=cuff, thumb=thumb, fingers=long, slim=slim, fused=True,
-                               **(_dress(S, armour) if armour else {}))
+                               **(_dress(S, armour, side) if armour else {}))
     return _ARMS[key]
 
 
@@ -340,15 +340,23 @@ def bare(S):
     return {**S, 'armour': None} if S.get('armour') else S
 
 
-def _dress(S, armour):
+# where the bow arm's forearm armour begins, up from the elbow: high, by the wrist, where the light reaches it. The
+# drawing arm wears none past its gauntlet's cuff: its forearm runs back to the eye, and its sleeve carries on
+GUARD = fparm.WRIST - 0.12
+
+
+def _dress(S, armour, side):
     """What an armour set lays over a bow arm, as the fists wear it (fparmour.py): its outfit, and its plate with
-    the plate's materials counted past the bow's own (EXTRA), not the fists'."""
+    the plate's materials counted past the bow's own (EXTRA), not the fists'; the bow arm's forearm guarded from GUARD
+    up (a leather set's bracer the archer's arm guard), the drawing arm's not."""
     import fparmour
     kind = fparmour.style(armour).get('kind', 'plate')
     outfit = fparmour.OUTFITS.get(armour, fparmour.OUTFITS['plate'])
-    if kind == 'chain':
+    if kind == 'chain' or (kind == 'leather' and side != 'L'):   # leather's drawing arm: the bare arm's long glove
         return {'outfit': outfit}
-    make = fparmour.leather_pieces(armour) if kind == 'leather' else fparmour.hand_pieces(armour, S.get('thumb') or 1.0)
+    forearm = GUARD if side == 'L' else None
+    make = (fparmour.leather_pieces(armour, forearm) if kind == 'leather' else
+            fparmour.hand_pieces(armour, S.get('thumb') or 1.0, forearm))
     past = len(MATS) - fparmour.BASE
 
     def plate(k, r, cuff_z):
