@@ -1,14 +1,17 @@
-"""The giant bat (TEXTURE.258): wings near three metres across on a small furred body, a fanged face with red eyes and
-tall ears. Each wing is an arm - humerus, forearm, a hand of four long fingers - with a membrane stretched from the
-fingertips back to the body and the leg (wing.py). The body, head and ears are rigid or skinned on their joints. It
-flies: nothing grounds it.
+"""The giant bat (TEXTURE.258): wings over three metres across on a small dark body, a broad pale-gold face with red
+eyes, an open red mouth with two fangs and tall ears set wide, and two small clawed feet hanging under the chest.
+Each wing is an arm - humerus, forearm, a hand of four long fingers and a hooked thumb - with a membrane stretched
+from the fingertips back to the body and the leg (wing.py), pale cream on its top side, dark beneath, veined, the
+fingers' tips bare past its edge. The body, head and ears are rigid or skinned on their joints. It flies: nothing
+grounds it.
 
 Rotations are degrees about a joint's rest axes (+X left, +Y back, +Z up; the bat faces -Y). A wing's beat is its
-shoulder turned about the body's long axis (`Wing.beat`): up on + for either wing."""
+shoulder turned about the body's long axis (`Wing.flap`): up on + for either wing."""
 import numpy as np
 
+import hides
 import materials
-from beastkit import Piece, Pose, Skeleton, Skin, hang, rigid, tube
+from beastkit import Piece, Pose, Skeleton, Skin, apart, hang, rigid, tube
 from body import blob, blob_mesh
 from wing import Wing
 
@@ -17,16 +20,18 @@ BODY_Z = 1.2
 FINGERS = 4
 # a wing at rest, spread level (the left; the right mirrors it): the arm's joints, and each finger's tip
 SHOULDER, ELBOW, WRIST = (0.07, -0.06, BODY_Z + 0.03), (0.36, 0.02, BODY_Z + 0.05), (0.72, -0.08, BODY_Z + 0.05)
-TIPS = [(1.36, -0.14, BODY_Z + 0.04), (1.3, 0.24, BODY_Z + 0.02), (1.0, 0.46, BODY_Z), (0.62, 0.46, BODY_Z)]
-HIP, FOOT = (0.08, 0.16, BODY_Z - 0.02), (0.16, 0.34, BODY_Z - 0.04)
+TIPS = [(1.58, -0.16, BODY_Z + 0.04), (1.5, 0.28, BODY_Z + 0.02), (1.12, 0.52, BODY_Z), (0.66, 0.5, BODY_Z)]
+HIP, MEMBRANE_ROOT = (0.08, 0.16, BODY_Z - 0.02), (0.14, 0.3, BODY_Z - 0.06)
+FOOT = (0.09, 0.22, BODY_Z - 0.2)   # the feet hang under the chest, clawed
 CAMBER = 0.09   # metres the membrane sags between its bones at most: seen head on, a wing is a band, not a line
 
-WING = Wing(SHOULDER, ELBOW, WRIST, TIPS, HIP, FOOT, body='body', leg='leg', camber=CAMBER)
+WING = Wing(SHOULDER, ELBOW, WRIST, TIPS, HIP, MEMBRANE_ROOT, body='body', leg='leg', camber=CAMBER, faces_up=True)
 JOINTS = {
     'root': (None, (0.0, 0.0, 0.0)),
     'body': ('root', (0.0, 0.0, BODY_Z)),
     'head': ('body', (0.0, -0.15, BODY_Z + 0.04)),
-    'jaw': ('head', (0.0, -0.2, BODY_Z - 0.01)),
+    'jaw': ('head', (0.0, -0.22, BODY_Z)),
+    'wound': ('head', (0.03, -0.28, BODY_Z + 0.1)),
 }
 for s in 'LR':
     JOINTS.update(WING.joints(s, 'body'))
@@ -40,13 +45,20 @@ def rest(j):
 
 def palette():
     mats = {
-        'fur': materials.speckle('fur', (0.05, 0.025, 0.012), (0.14, 0.07, 0.03), scale=40.0, at=0.42, rough=0.85,
-                                 metal=0.0),
-        'wing': materials.speckle('wing', (0.13, 0.06, 0.03), (0.24, 0.11, 0.05), scale=12.0, at=0.45, rough=0.6,
-                                  metal=0.0),
+        'fur': hides.hide('fur', (0.018, 0.016, 0.013), (0.04, 0.035, 0.028), mottle=8.0, grain=60.0, relief=0.3,
+                          relief_scale=90.0, rough=0.85, spec=0.2),
+        'face': hides.hide('face', (0.3, 0.2, 0.1), (0.5, 0.36, 0.2), mottle=10.0, grain=60.0, relief=0.2,
+                           relief_scale=90.0, rough=0.6, spec=0.3),
+        'wing': hides.two_sided('wing', ((0.32, 0.22, 0.13), (0.46, 0.33, 0.21)),
+                                ((0.12, 0.06, 0.03), (0.2, 0.1, 0.05)),
+                                mottle=6.0, rough=0.9, spec=0.15, veins=0.45, vein_scale=9.0),
         'bone': materials.plain('bone', (0.2, 0.1, 0.05), rough=0.5, spec=0.4),
         'eye': materials.plain('eye', (0.4, 0.008, 0.0), rough=0.2, spec=0.7),
         'fang': materials.plain('fang', (0.6, 0.58, 0.52), rough=0.3, spec=0.6),
+        'mouth': materials.plain('mouth', (0.25, 0.01, 0.0), rough=0.6, spec=0.2),
+        'crown': materials.plain('crown', (0.35, 0.14, 0.25), rough=0.6, spec=0.2),
+        'claw': materials.plain('claw', (0.03, 0.03, 0.03), rough=0.4, spec=0.5),
+        'blood': materials.plain('blood', (0.35, 0.0, 0.0), rough=0.4, spec=0.5),
     }
     for name, f in materials.TINT.items():
         if name in mats:
@@ -57,9 +69,10 @@ def palette():
     return mats
 
 
-# colour classes in the reference (`ref_class`): 1 shadow, 2 the eyes' red, 3 the fangs' white, 4 the lit membrane
-CLASS = {'eye': 2, 'fang': 3, 'wing': 4}
-GRADE_RGB = ('wing', 'fur')
+# colour classes in the reference (`ref_class`): 1 shadow and the dark body, 2 the eyes' red, 3 the fangs' white, 4 the
+# pale gold of the face, the lit membrane and its bones
+CLASS = {'eye': 2, 'fang': 3, 'wing': 4, 'face': 4, 'bone': 4}
+GRADE_RGB = ('wing', 'fur', 'face')
 
 
 def ref_class(rgb):
@@ -71,61 +84,98 @@ def ref_class(rgb):
     return out
 
 
+def _cone(name, a, b, r0, r1=0.002):
+    return tube(name, [a, b], [(0.0, r0, r0, r0), (1.0, r1, r1, r1)], n=6, up=(1, 0, 0), step=0.008)
+
+
 def build(M):
     """The bat's meshes: (skins, rigid parts as (object, joint))."""
     skins, parts = [], []
+    Z = BODY_Z
 
     def put(ob, joint, rides=None):
         hang(parts, SKELETON, ob, joint, rides)
-    body = Skin(SKELETON, 'body', tube('body', [(0, 0.3, BODY_Z - 0.03), (0, 0.05, BODY_Z), (0, -0.12, BODY_Z + 0.03)],
+    body = Skin(SKELETON, 'body', tube('body', [(0, 0.3, Z - 0.03), (0, 0.05, Z), (0, -0.12, Z + 0.03)],
                                          [(0.0, 0.03, 0.03, 0.03), (0.3, 0.1, 0.09, 0.1), (0.7, 0.11, 0.1, 0.1),
                                           (1.0, 0.07, 0.07, 0.07)], n=24), M['fur'], ['body'], None)
-    body.pieces = [Piece('body', None, None, [(0, 0.05, BODY_Z)])]
+    body.pieces = [Piece('body', None, None, [(0, 0.05, Z)])]
     skins.append(body)
-    head = [blob((0, -0.2, BODY_Z + 0.06), (0.085, 0.08, 0.08)), blob((0, -0.28, BODY_Z + 0.03), (0.05, 0.05, 0.045))]
-    put(rigid('head', blob_mesh('head', head, res=0.006), M['fur']), 'head')
-    put(rigid('jaw', blob_mesh('jaw', [blob((0, -0.26, BODY_Z - 0.01), (0.04, 0.05, 0.02))], res=0.005), M['fur']),
-        'jaw')
+    # the face: broad, a brow ridge over the eyes, a short muzzle, the mouth's red lining behind the fangs
+    head = [blob((0, -0.2, Z + 0.06), (0.14, 0.09, 0.1)), blob((0, -0.28, Z + 0.02), (0.08, 0.06, 0.05)),
+            blob((0, -0.27, Z + 0.1), (0.11, 0.03, 0.025))]
+    put(rigid('head', blob_mesh('head', head, res=0.006), M['face']), 'head')
+    put(rigid('crown', blob_mesh('crown', [blob((0, -0.2, Z + 0.15), (0.03, 0.03, 0.02))], res=0.005), M['crown']),
+        'head')
+    put(rigid('jaw', tube('jaw', [(0, -0.22, Z), (0, -0.28, Z - 0.01)], [(0.0, 0.035, 0.012, 0.012),
+                                                                       (1.0, 0.03, 0.01, 0.01)], n=10, step=0.008),
+              M['face']), 'jaw')
+    put(rigid('mouth', blob_mesh('mouth', [blob((0, -0.3, Z + 0.0), (0.042, 0.014, 0.034))], res=0.004),
+              M['mouth']), 'head')
     for x in (1, -1):
-        put(rigid(f'ear_{x}', blob_mesh(f'ear_{x}', [blob((0.07 * x, -0.17, BODY_Z + 0.16), (0.04, 0.012, 0.08),
-                                                           along=(0.4 * x, -0.2, 1.0))], res=0.005), M['wing']), 'head')
-        put(rigid(f'eye_{x}', blob_mesh(f'eye_{x}', [blob((0.04 * x, -0.27, BODY_Z + 0.08), (0.018, 0.015, 0.015))],
+        put(rigid(f'ear_{x}', blob_mesh(f'ear_{x}', [blob((0.12 * x, -0.18, Z + 0.21), (0.05, 0.014, 0.12),
+                                                           along=(0.4 * x, -0.15, 1.0))], res=0.005), M['face']), 'head')
+        put(rigid(f'eye_{x}', blob_mesh(f'eye_{x}', [blob((0.075 * x, -0.285, Z + 0.08), (0.026, 0.016, 0.022))],
                                          res=0.003), M['eye']), 'head')
-        put(rigid(f'fang_{x}', tube(f'fang_{x}', [(0.018 * x, -0.31, BODY_Z + 0.01), (0.02 * x, -0.315, BODY_Z - 0.05)],
-                                     [(0.0, 0.009, 0.009, 0.009), (1.0, 0.002, 0.002, 0.002)], n=8, up=(0, -1, 0)),
+        put(rigid(f'fang_{x}', _cone(f'fang_{x}', (0.03 * x, -0.31, Z + 0.04), (0.03 * x, -0.315, Z - 0.01), 0.009),
                   M['fang']), 'head')
     for s in 'LR':
+        x = 1.0 if s == 'L' else -1.0
+        m = lambda p: Wing.mirror(p, s)   # noqa: E731
         WING.bones(s, put, M['bone'])
-        put(rigid(f'leg_{s}', tube(f'leg_{s}', [Wing.mirror(HIP, s), Wing.mirror(FOOT, s)],
-                                   [(0.0, 0.03, 0.03, 0.03), (1.0, 0.012, 0.012, 0.012)], n=8), M['fur']), f'leg_{s}')
         skins.append(WING.membrane(SKELETON, s, M['wing']))
+        wr = np.array(m(WRIST))
+        for k, t in enumerate(TIPS):   # each finger's tip runs bare past the membrane's edge
+            tip = np.array(m(t))
+            put(rigid(f'spike_{s}{k}', _cone(f'spike_{s}{k}', tuple(tip), tuple(tip + (tip - wr) * 0.08), 0.005),
+                      M['bone']), f'finger{k}_{s}')
+        put(rigid(f'thumb_{s}', _cone(f'thumb_{s}', tuple(wr), tuple(wr + np.array((0.0, -0.042, 0.056))), 0.012),
+                  M['claw']), f'wrist_{s}')
+        hip, foot = m(HIP), m(FOOT)
+        put(rigid(f'leg_{s}', tube(f'leg_{s}', [hip, foot], [(0.0, 0.03, 0.03, 0.03), (1.0, 0.015, 0.015, 0.015)], n=8),
+                  M['fur']), f'leg_{s}')
+        for k, d in enumerate((-0.35, 0.0, 0.35)):   # three claws a foot, splayed
+            tip = (foot[0] + np.sin(d) * 0.03, foot[1] - 0.02, foot[2] - 0.03)
+            put(rigid(f'talon_{s}{k}', _cone(f'talon_{s}{k}', foot, tip, 0.006), M['claw']), f'leg_{s}')
+    put(rigid('blood', blob_mesh('blood', [blob(rest('wound')[:], (0.04, 0.025, 0.03))], res=0.006), M['blood']),
+        'wound')
     return skins, parts
 
 
-# the flap, as Daggerfall's front view shows it: wings raised in a V, level, hanging down, coming up
-FLAP = [(35, 0, 0), (0, 0, 0), (-50, 25, -8), (-15, 10, -4)]   # beat, fold, spread
+# the flap, as Daggerfall's front view shows it: wings raised in a V, level, hanging straight down with their tips
+# curled in under the body, coming up. Each frame's beat, fold, spread and curl (Wing.flap)
+FLAP = [(35, 0, 0, 0), (0, 0, 0, 0), (-80, 8, -12, 25), (-35, 12, -6, 10)]
+
+
+def _wings(beat, fold, spread, curl):
+    rot = {}
+    for s in 'LR':
+        rot.update(Wing.flap(s, beat, fold, spread, curl, fingers=FINGERS))
+    return rot
 
 
 def walk(frame, n=4):
-    beat, fold, spread = FLAP[frame % 4]
     rot = {'body': (0, 0, 0), 'head': (-6, 0, 0), 'jaw': (15, 0, 0)}
+    rot.update(_wings(*FLAP[frame % 4]))
     for s in 'LR':
-        rot.update(Wing.beat(s, beat, fold, spread))
-        rot[f'leg_{s}'] = (20, 0, 0)
-    return rot
+        rot[f'leg_{s}'] = (-10, 0, 0)
+    return rot, 0.0
+
+
+GAPE = [15, 50, 50, 30]   # the jaw through the bite's four frames
 
 
 def attack(frame, n=4):
-    rot = walk(frame)
-    rot.update({'head': (8, 0, 0), 'jaw': (35, 0, 0), 'body': (10, 0, 0)})
-    return rot
+    rot, _ = walk(frame)
+    rot.update({'head': (8, 0, 0), 'jaw': (GAPE[frame], 0, 0), 'body': (10, 0, 0)})
+    return rot, 0.0
 
 
 def hurt(frame, n=1):
-    rot = {'body': (-10, 0, 6), 'head': (-20, 0, 8), 'jaw': (30, 0, 0)}
-    for s in 'LR':
-        rot.update(Wing.beat(s, 10, 0, 4))
-    return rot
+    # struck, it rolls to its left: the right wing held out, the left curled down
+    rot = {'body': (-10, 12, 6), 'head': (-25, 0, 15), 'jaw': (30, 0, 0), 'leg_L': (-10, 0, 0), 'leg_R': (-10, 0, 0)}
+    rot.update(Wing.flap('R', 5, 0, 6, fingers=FINGERS))
+    rot.update(Wing.flap('L', -45, 15, -6, fingers=FINGERS))
+    return rot, 1.0
 
 
 ANIMS = {'walk': walk, 'attack': attack, 'hurt': hurt}
@@ -133,14 +183,20 @@ ANIMS = {'walk': walk, 'attack': attack, 'hurt': hurt}
 
 def pose_for(anim, frame, yaw, adj=None):
     adj = adj or {}
-    rot = ANIMS[anim](frame)
+    rot, wound = ANIMS[anim](frame)
     for j, d in adj.get('rot', {}).items():
         rot[j] = tuple(a + b for a, b in zip(rot.get(j, (0, 0, 0)), d))
-    p = Pose(SKELETON, rot, yaw=yaw + adj.get('turn', 0.0))
+    p = Pose(SKELETON, rot, yaw=yaw + adj.get('turn', 0.0), scales={'wound': wound})
     p.root_loc.z += adj.get('lift', 0.0)
     return p
 
 
-_WING_P = [p for s in 'LR' for p in [(f'shoulder_{s}', 0, 8), (f'shoulder_{s}', 1, 10), (f'shoulder_{s}', 2, 8),
-                                     (f'elbow_{s}', 2, 10), (f'wrist_{s}', 1, 10), (f'wrist_{s}', 2, 10)]]
-PARAMS = {a: [('body', 0, 6), ('body', 1, 6), ('body', 2, 6), ('head', 0, 8), ('jaw', 0, 8)] + _WING_P for a in ANIMS}
+# the wings are fitted as a mirrored pair (beastfit.pair), so a front or back view stays symmetric; the body's roll
+# tilts them together
+# the wings fitted each its own way: Daggerfall's bat is not a mirror image of itself even from the front
+_WING = [('shoulder', 0, 8), ('shoulder', 1, 10), ('shoulder', 2, 8), ('elbow', 2, 10), ('wrist', 1, 10),
+         ('wrist', 2, 10)]
+_WING_PAIRED = [(f'{j}_L|{j}_R', a, st) for j, a, st in _WING]
+_WING_P = apart(_WING_PAIRED)
+_BODY = [('body', 0, 6), ('body', 1, 4), ('body', 2, 4), ('head', 0, 8), ('jaw', 0, 8)]
+PARAMS = {a: _BODY + _WING_P for a in ANIMS}

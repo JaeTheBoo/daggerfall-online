@@ -128,9 +128,10 @@ class Cloud:
 
 def params_of(beast, rec):
     """What a frame of record `rec` may adjust: (kind, joint, axis, step). In a creature's SYMMETRIC views (the front
-    and the back, where Daggerfall drew it as a mirror image of itself) it takes its MIRRORED table, and no turn."""
+    and the back, where Daggerfall drew it as a mirror image of itself), an animation its MIRRORED table holds takes
+    that table, and no turn."""
     kind = beast.kind
-    if rec.get('view') in getattr(kind, 'SYMMETRIC', ()):
+    if rec.get('view') in getattr(kind, 'SYMMETRIC', ()) and rec['anim'] in getattr(kind, 'MIRRORED', {}):
         return [('lift', None, 0, 0.015)] + [('rot', j, a, st) for j, a, st in kind.MIRRORED[rec['anim']]]
     return [('turn', None, 0, 6.0), ('lift', None, 0, 0.015)] + [('rot', j, a, st) for j, a, st in kind.PARAMS[rec['anim']]]
 

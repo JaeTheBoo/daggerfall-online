@@ -27,6 +27,15 @@ wereboar) are forged.
   a time. `two_sided` colours a membrane by which face the camera meets, with a net of veins if asked. `spotted`
   strews round spots on a hide and blends in a pale band above a height. `grooved` cuts crooked dark grooves across
   a hide, as bark. Every pattern reads the mesh's rest place, and every colour sits on a ramp a fitted tint reaches.
+- **Matte.** Daggerfall's creatures are matte: their light shades them softly and never flashes off a hide. The
+  forge holds every material to a dull sheen as it builds a creature (`beastforge.py` `MATTE`: little specular, a
+  rough surface, hardly any metal). Only the small hard bits (`GLINT`: eyes, teeth, fangs, tusks, a jewel) keep a
+  little shine.
+- **Faces.** A face reads at a sprite's size by its shadows: dark eye sockets and a dark mouth under a lit brow, a
+  nose and cheekbones catching the light. `tools/sprite-forge/beasts/faces.py` `face` builds a head of metaballs (a
+  cranium, a jaw, a chin, a brow ridge, cheekbones and a nose) with the sockets and the mouth carved into it by
+  negative balls, a dark floor to each socket and the eye set in it. A man's, a woman's and the dreugh's differ in
+  the jaw, the brow, the sockets and the nose. The lamia, the harpy, the centaur and the dreugh wear it.
 - **The mesh's grain.** The fit's time grows with a creature's triangles. A tube's rings are 6 mm apart unless its
   creature asks for fewer (`tube` `step`, `Wing` `step`): the slaughterfish's body, the dragonling, the imp and the
   dreugh mesh their tubes and blobs about half a pixel apart at the nearest size they are drawn. A fused skin keeps
@@ -145,9 +154,10 @@ wereboar) are forged.
   picture is the render's pixel for pixel. The adjustments are kept in `<archive>-fit.json`.
 - **Steady poses.** Each frame's adjustment is pulled toward the frame before it (`SMOOTH`), the body's turn and
   lift ten times harder, so a walk does not jitter. A parameter named `left|right` (`beastfit.pair`) turns a joint
-  and its mirrored twin as one: a pair of wings beats as one. Daggerfall draws most creatures' front and back views
-  as mirror images of themselves; a module's `SYMMETRIC` views take its `MIRRORED` table, paired and with no turn,
-  in their place.
+  and its mirrored twin as one: a pair of wings beats as one. Where Daggerfall draws a creature's front and back
+  views as mirror images of themselves (the dragonling's and the harpy's flight and strike), those views
+  (`SYMMETRIC`) take the animation's `MIRRORED` table, paired and with no turn. Elsewhere a pair is split
+  (`beastkit.apart`), so each side fits its own way.
 - **The proportions.** `beastfit.py --shape` fits each piece's girth about its own axis (`<piece>_g`), the trunk's
   girth row by row (`trunk_p`), the head's size (`head_s`, with everything riding it), the whole size on screen
   (`scale`) and how far the camera looks down (`elevation`). Each frame keeps its fitted pose, and its place may

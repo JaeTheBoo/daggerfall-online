@@ -102,12 +102,31 @@ def load_tables(spec_path):
         GRADE.update(json.load(open(p)))
 
 
+# Daggerfall's creatures are matte: their light shades them softly and never flashes off a hide. Every material is
+# held to a dull sheen; only a creature's small hard bits (`GLINT`) keep a little shine, as an eye or a tooth does.
+MATTE = {'spec': 0.1, 'rough': 0.75, 'metal': 0.15}
+GLINT = {'eye', 'pupil', 'glint', 'jewel', 'tooth', 'fang', 'tusk'}
+
+
+def matte(mats):
+    """Every material in `mats` held to `MATTE`'s sheen, its `GLINT` ones a little shinier."""
+    for name, m in mats.items():
+        spec, rough, metal = (0.35, 0.35, 0.3) if name in GLINT else (MATTE['spec'], MATTE['rough'], MATTE['metal'])
+        for n in m.node_tree.nodes:
+            if n.type != 'BSDF_PRINCIPLED':
+                continue
+            n.inputs['Specular IOR Level'].default_value = min(n.inputs['Specular IOR Level'].default_value, spec)
+            n.inputs['Roughness'].default_value = max(n.inputs['Roughness'].default_value, rough)
+            n.inputs['Metallic'].default_value = min(n.inputs['Metallic'].default_value, metal)
+    return mats
+
+
 class Beast:
     """The creature a spec names (`beast`: its module here), built, shaped and posed."""
 
     def __init__(self, kind):
         self.kind = importlib.import_module(kind)
-        self.M = self.kind.palette()
+        self.M = matte(self.kind.palette())
         self.skins, self.parts = self.kind.build(self.M)
         self.shaper = beastshape.Shaper(self)
         self.shaper.lay(beastshape.SHAPE)

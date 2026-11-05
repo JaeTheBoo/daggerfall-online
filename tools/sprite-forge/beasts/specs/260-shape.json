@@ -1,7 +1,7 @@
 {
- "scale": 0.9591,
- "elevation": -3.1912,
- "trunk_g": 1.2835,
+ "scale": 0.953,
+ "elevation": -4.8621,
+ "trunk_g": 1.0805,
  "trunk_p": [
   1.0,
   1.0,
@@ -12,8 +12,9 @@
   1.0
  ],
  "head_g": 1.0,
- "head_s": 1.1672,
+ "head_s": 1.0695,
  "fore_g": 0.9532,
- "hind_g": 1.2145,
+ "hind_g": 1.0,
+ "cheeks_g": 1.0,
  "tail_g": 1.0
 }

@@ -142,6 +142,33 @@ def web(name, pairs, sag=0.3, cols=4, rows=3):
     return me
 
 
+def apart(params):
+    """Fit parameters with each mirrored pair (`left|right`, beastfit.pair) split into its two joints' own: for the
+    views where a creature need not be a mirror image of itself."""
+    return [(j, a, st) for joint, a, st in params for j in joint.split('|')]
+
+
+def roughen(me, depth=0.015, scale=25.0, along=(1.0, 1.0, 1.0)):
+    """A mesh's surface pushed in and out along its normals by a noise `depth` metres deep, `scale` waves a metre
+    (squeezed along each axis by `along`): a broken, furred or weathered outline. For a rigid part, before `rigid`."""
+    from mathutils import Vector, noise
+    me.update()
+    k = np.asarray(along, dtype=np.float64) * scale
+    for v in me.vertices:
+        v.co += v.normal * depth * noise.noise(Vector(np.asarray(v.co) * k))
+    return me
+
+
+def shaggy(skin, depth=0.015, scale=25.0, along=(1.0, 1.0, 1.0)):
+    """A skin's surface pushed in and out along its normals by a noise `depth` metres deep, `scale` waves a metre
+    (squeezed along each rest axis by `along`): fur's broken outline, where a smooth tube reads as a toy. Done before
+    the skin is shaped or posed, it moves its rest place with it."""
+    me = roughen(skin.me, depth, scale, along)
+    skin.rest = coords(me)
+    me.attributes['rest'].data.foreach_set('vector', skin.rest.astype(np.float32).ravel())
+    return skin
+
+
 def buried(rows, depth=0.1, share=0.5):
     """A limb's section rows with its end inside the trunk narrowed: `share` of its first row's girth at the path's
     start, swelling to the full row by `depth` of the path. A limb begun at full girth inside the trunk shows its

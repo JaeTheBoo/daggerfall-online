@@ -11,7 +11,7 @@ from mathutils import Vector
 
 import hides
 import materials
-from beastkit import Piece, Pose, Skeleton, Skin, chain_weights, fuse, hang, rigid, tube, weights_over
+from beastkit import Piece, Pose, Skeleton, Skin, chain_weights, fuse, hang, rigid, shaggy, tube, weights_over
 from body import blob, blob_mesh, ramp
 from shapes import loft
 
@@ -68,8 +68,9 @@ def palette():
     """The rat's materials by role, each in its fitted colour."""
     plain = materials.plain
     mats = {   # the fur streaks front to back, lit in broad planes
-        'fur': hides.hide('fur', (0.03, 0.02, 0.012), (0.09, 0.065, 0.035), mottle=5.0, grain=40.0, relief=0.35,
-                          relief_scale=80.0, rough=0.85, spec=0.25, stretch=(1.0, 0.35, 1.0)),
+        # coarse fur: clumps of dark and lighter brown streaked from front to back, deep relief
+        'fur': hides.hide('fur', (0.015, 0.01, 0.006), (0.09, 0.065, 0.035), mottle=18.0, grain=55.0, grain_share=0.45,
+                          soft=0.15, relief=0.6, relief_scale=55.0, rough=0.85, spec=0.25, stretch=(1.0, 0.5, 1.0)),
         'ear': plain('ear', (0.22, 0.14, 0.08), rough=0.6, spec=0.3),
         'tail': plain('tail', (0.03, 0.018, 0.012), rough=0.55, spec=0.4),
         'skin': plain('skin', (0.035, 0.018, 0.013), rough=0.6, spec=0.3),
@@ -145,6 +146,7 @@ def build(M):
                                     j, [parent] + bj, chain_weights(p, pts, 0.025)), pts))
     body = fuse(SKELETON, 'body', pieces, j, [M['fur'], M['skin']],
                 pick=lambda c, a: 1 if (c[2] < 0.035 and abs(c[0]) > 0.1) else 0)
+    shaggy(body, 0.008, 45.0, (1.0, 0.6, 1.0))   # the fur's broken outline
     # the tail: bare, ringed, tapering, skinned along its own bones
     tail_pts = [(0, 0.47, 0.36)] + [rest(f'tail_{k}')[:] for k in range(TAIL)] + [
         (0, 0.50 + TAIL_STEP * TAIL, 0.35)]
@@ -261,9 +263,9 @@ def walk(frame, n=8):
 ATTACK = [
     {'pelvis': (6, 0, 0), 'neck': (2, 0, 0), 'head': (4, 0, 0), 'jaw': (8, 0, 0)},
     {'pelvis': (-10, 0, 0), 'neck': (-10, 0, 0), 'head': (-4, 0, 0), 'jaw': (25, 0, 0)},
-    {'pelvis': (-28, 0, 0), 'spine': (-6, 0, 0), 'neck': (-14, 0, 0), 'head': (4, 0, 0), 'jaw': (55, 0, 0)},
-    {'pelvis': (-30, 0, 0), 'spine': (-8, 0, 0), 'neck': (-8, 0, 0), 'head': (12, 0, 0), 'jaw': (55, 0, 0)},
-    {'pelvis': (-10, 0, 0), 'neck': (4, 0, 0), 'head': (14, 0, 0), 'jaw': (30, 0, 0)},
+    {'pelvis': (-28, 0, 0), 'spine': (-6, 0, 0), 'neck': (-14, 0, 0), 'head': (4, 0, 0), 'jaw': (75, 0, 0)},
+    {'pelvis': (-30, 0, 0), 'spine': (-8, 0, 0), 'neck': (-8, 0, 0), 'head': (12, 0, 0), 'jaw': (75, 0, 0)},
+    {'pelvis': (-10, 0, 0), 'neck': (4, 0, 0), 'head': (14, 0, 0), 'jaw': (40, 0, 0)},
     {'pelvis': (4, 0, 0), 'neck': (2, 0, 0), 'head': (6, 0, 0), 'jaw': (6, 0, 0)},
 ]
 # the forelegs: each frame's shoulder swing, its spread out to the side, the elbow and the wrist; at the height of the
