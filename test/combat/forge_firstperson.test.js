@@ -103,7 +103,9 @@ test('FP2: each folder holds one picture a frame at its canvas, edges hard; grey
   for (const spec of specs) {
     const want = spec.records.flatMap((rec, r) => Array.from({ length: rec.frames }, (_, f) => frameFile(spec, r, f)));
     // a metal's own frames (forge_metals.test.js) stand beside the frames every metal shares
-    const shared = readdirSync(folderOf(spec)).filter((n) => !forgeCifFile(`${FORGE_FOLDER}/${stem(spec)}/${n}`)?.metal);
+    // and a weapon drawn in layers keeps them in a folder of their own (hand_layers.test.js)
+    const shared = readdirSync(folderOf(spec), { withFileTypes: true }).filter((e) => e.isFile()).map((e) => e.name)
+      .filter((n) => !forgeCifFile(`${FORGE_FOLDER}/${stem(spec)}/${n}`)?.metal);
     assert.deepEqual(shared.sort(), want.sort());
     let greys = 0, colours = 0;
     spec.records.forEach((rec, r) => {
@@ -152,7 +154,7 @@ test('FP4: the studio lists the forge\'s first-person frames by their weapon fil
   const { files, problems } = studioListing(root);
   assert.deepEqual(problems, []);
   for (const spec of specs) {
-    const shared = files.filter((p) => p.startsWith(`${FORGE_FOLDER}/${stem(spec)}/`) && !forgeCifFile(p)?.metal);
+    const shared = files.filter((p) => p.startsWith(`${FORGE_FOLDER}/${stem(spec)}/`) && forgeCifFile(p) && !forgeCifFile(p)?.metal);
     assert.equal(shared.length, frameCount(spec), spec.archive);
   }
   assert.deepEqual(forgeCifFile('forge/WEAPON04/WEAPON04.CIF_1-2.png'),

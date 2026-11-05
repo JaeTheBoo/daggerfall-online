@@ -988,14 +988,15 @@ export function createWeaponRig({ renderer, canvas, fetchBytes, palette, audio, 
     const gilded = thunderlock && item?.rarity === 'gilded';   // GILDED1: the Hourlock's frames in gold leaf (thunderlockArt.js gildFrame)
     const key = `${type}:${item?.material ?? 0}:${thunderlock ? (gilded ? 'gilded' : '') : atlasFileName(item, WEAPON_FILE[type] ?? '', undefined, plain ? false : undefined)}`;
     const fist = type === WEAPON_TYPES.Melee ? fistArmourOf(entity?.equip?.slots) : null;   // the gauntlets and boots the fists and kicks show
-    const atlas = fist ? `${key}:${fistArmourKey(fist)}` : `${key}${bowLookKey(item)}`;   // a bow by its type too (combat/bowLook.js)
+    const hand = fist ? undefined : fistArmourOf(entity?.equip?.slots).hand;   // the gauntlets a weapon's hand wears, where the forge layers it (combat/handLayers.js)
+    const atlas = fist ? `${key}:${fistArmourKey(fist)}` : `${key}${bowLookKey(item)}:${hand ?? ''}`;   // a bow by its type too (combat/bowLook.js)
     if (!cache.has(atlas)) {
       cache.set(atlas, null);
       (isPistoletType(type)
         ? loadPistoletArt(renderer, { magic: type === WEAPON_TYPES.Pistolet_Magic, gilded })   // PISTOLET: its own strip
         : thunderlock
         ? loadThunderlockArt(renderer, { magic: type === WEAPON_TYPES.Thunderlock_Magic, gilded })
-        : loadFpsWeaponArt(fetchBytes, palette, renderer, type, item?.material ?? 0, item, { plain, look: fist ? ((record) => fistRecordLook(fist, record)) : bowLookOf(item) }))
+        : loadFpsWeaponArt(fetchBytes, palette, renderer, type, item?.material ?? 0, item, { plain, look: fist ? ((record) => fistRecordLook(fist, record)) : bowLookOf(item), hand }))
         .then((art) => { cache.set(atlas, art); if (fist && art) return attachRunArt(art, palette, renderer, fist, { material: item?.material ?? 0 }); })   // the running arms in the fists' own armour (combat/runForge.js)
         .catch((e) => console.warn('[weaponRig] art load failed', atlas, e));
     }

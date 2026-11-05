@@ -13,7 +13,8 @@ from the ankle each over the next, a toe cap rounded, pointed, squared or clawed
 
 Writes `WEAPON10.CIF_<record>-<frame>_<Material>.png` beside the forge's material-less frames, which stay the leather
 glove's and boot's. Another spec of the fists' arm (`--spec`, the running arms') is dressed the same way. Plate and mail
-are rendered grey and the game dyes them, as it dyes a weapon's metal; a daedric seam glows in a colour no dye touches."""
+are polished metal in the set's own colours, the third-person set's (metals.py, armour.py TONE): never grey, so the game
+snaps them to the palette's own colours and no dye touches them."""
 import argparse
 import math
 import os
@@ -437,24 +438,58 @@ FOOT = [0]   # how many of the kicking leg's last vertices are its foot's, which
 # over a mail sleeve
 OUTFITS = {'Leather': ('linen', 'gauntlet'), 'Chain': ('mail_sleeve', 'mail_glove'),
            'plate': ('mail_sleeve', 'glove_under')}
-# plate's and mail's light onto Daggerfall's metal band: a smooth ramp, so a gauntlet's shadowed side keeps its form in
-# the band's darker steps and its lit side climbs to the band's bright ones
-METAL_GRADE = {'plate': {'lum': [[0.0, 15.0, 40.0, 80.0, 130.0, 190.0, 255.0], [52.0, 62.0, 82.0, 112.0, 148.0, 190.0, 224.0]]},
-               'mail': {'lum': [[0.0, 20.0, 60.0, 120.0, 200.0, 255.0], [44.0, 58.0, 80.0, 108.0, 150.0, 176.0]]}}
+# plate's and mail's light, its colour kept: a steep ramp, so a gauntlet's shadowed side falls near black and its lit
+# side and its highlights climb near white, as polished metal's do
+METAL_GRADE = {'plate': {'lum': [[0.0, 10.0, 30.0, 70.0, 130.0, 200.0, 255.0], [14.0, 26.0, 52.0, 98.0, 156.0, 218.0, 248.0]]},
+               'mail': {'lum': [[0.0, 20.0, 60.0, 120.0, 200.0, 255.0], [12.0, 30.0, 70.0, 120.0, 190.0, 232.0]]}}
+PLATE_ROUGH = 0.42   # the roughest a set's plate is polished to: iron's and orcish's are rough in the third person
+MAIL_STEEL = (176, 176, 182)   # chain's own mail: steel's colour (metals.py)
+# where the first person's plate departs from the third person's: iron darker and duller than steel, so the two read
+# apart at a glance; elven's pale plate warmed toward its gold, as Daggerfall's elven is, or the palette greens it
+FP_TONE = {'Iron': {'metal': (84, 82, 88), 'rough': 0.42}, 'Elven': {'metal': (216, 200, 148)}}
 
 
-def _plate_material():
-    """Plate as the forge draws a metal: grey, the lamp's light on it with a little sheen, graded onto Daggerfall's
-    metal band and dyed in the game."""
+def _colours(material):
+    """A set's metal and its trim, sRGB, and how rough: the third-person set's (metals.py LOOK, armour.py TONE)."""
+    import armour
+    import metals
+    look = {**metals.LOOK.get(material, {'metal': MAIL_STEEL, 'fit': MAIL_STEEL, 'rough': 0.3}),
+            **armour.TONE.get(material, {}), **FP_TONE.get(material, {})}
+    return look['metal'], look['fit'], look['rough']
+
+
+def _plate_material(material):
+    """Plate as polished metal in the set's colour: its highlight the lamp's and a horizon reflected in it
+    (materials.polish), so it reads as metal, never as painted cloth."""
     import materials
-    return materials.plain('plate', (0.5, 0.5, 0.5), metal=0.1, rough=0.45, spec=0.45)
+    import metals
+    metal, _, rough = _colours(material)
+    return materials.polished('plate', metals._linear(metal), rough=min(rough, PLATE_ROUGH))
+
+
+def _mail_material(material):
+    """Mail as bright polished rings over dark gaps, in the set's trim (chain's own, steel): metal, not knitting."""
+    import materials
+    import metals
+    _, fit, rough = _colours(material if material != 'Chain' else None)
+    light = metals._linear(fit)
+    m = materials.chain('mail', tuple(0.03 * c for c in light), light, rough=min(rough, PLATE_ROUGH))
+    m.node_tree.nodes['Principled BSDF'].inputs['Metallic'].default_value = 1.0
+    return materials.polish(m)
+
+
+def materials_of(material):
+    """A set's own materials past the arm's (`EXTRA`): its plate, a daedric seam's glow, its mail and a sole's dark."""
+    import fpmetals
+    import materials
+    return {'plate': _plate_material(material), 'glow': fpmetals._glow(), 'mail': _mail_material(material),
+            'dark': materials.plain('dark', (0.03, 0.022, 0.02), rough=0.9, spec=0.1)}
 
 
 def wear(material):
-    """Put `material`'s set on the fists' arm and the kicking leg: their parts and materials, and plate and mail read
-    as metal (graded grey, dyed in the game). Gives back what to restore."""
+    """Put `material`'s set on the fists' arm and the kicking leg: their parts and materials, plate and mail polished
+    in the set's own colours. Gives back what to restore."""
     import fpforge
-    import fpmetals
     s = style(material)
     kind = s.get('kind', 'plate')
     outfit = OUTFITS.get(material, OUTFITS['plate'])
@@ -469,14 +504,9 @@ def wear(material):
         'mats': fparm.mats(outfit) + ('boot', 'legging') + EXTRA,
     }
 
-    def more():
-        import materials
-        M = palette()
-        return {**M, 'plate': _plate_material(), 'glow': fpmetals._glow(), 'mail': M.get('mail') or
-                materials.chain('mail', (0.06, 0.06, 0.06), (0.42, 0.42, 0.42)),
-                'dark': materials.plain('dark', (0.03, 0.022, 0.02), rough=0.9, spec=0.1)}
-    fpmodel.palette = more
-    fpforge.CLASSES.update({'plate': 5, 'mail': 5})
+    fpmodel.palette = lambda: {**palette(), **materials_of(material)}
+    for n in ('plate', 'mail'):   # in their own colours: graded with their hue kept, never onto the dye's band
+        fpforge.CLASSES.pop(n, None)
     ankle = fpmodel._ankle
     if kind == 'plate':   # the sabaton's vertices, not the boot's foot's, turn at the ankle
         fpmodel._ankle = lambda S=None: (len(fpmodel.arrays('fists', S, 'boot')[0]) - FOOT[0],

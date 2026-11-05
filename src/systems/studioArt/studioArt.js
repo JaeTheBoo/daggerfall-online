@@ -109,6 +109,26 @@ export function forgeCifFile(path) {
   return { path, file, record, frame, metal, key: `${file}_${record}-${frame}${metal ? `_${metal}` : ''}` };
 }
 
+/** A first-person frame's layer (tools/sprite-forge/fplayers.py): the hand or the weapon alone, an armour set's hand or
+ *  a metal's weapon or neither, and its depth (`_z`). */
+const FORGE_CIF_LAYER = /^(WEAPON\d\d\.CIF)_(\d+)-(\d+)_(hand|weapon)(?:_([A-Z][A-Za-z]*))?(_z)?\.png$/;
+
+/**
+ * A layer of a first-person frame of the forge's, read off its path under the studio
+ * (`forge/WEAPON02/layers/WEAPON02.CIF_1-2_hand_Daedric.png`): the weapon file, record, frame, layer, the set or
+ * metal it is that one's own for (or null), and whether it is the depth. Only the forge's folder carries them.
+ * @param {string} path
+ */
+export function forgeCifLayerFile(path) {
+  const parts = String(path ?? '').split('/');
+  if (!isForgeRender(path) || parts.length < 2 || parts.some((part) => !part || part === '.' || part === '..')) return null;
+  const match = FORGE_CIF_LAYER.exec(parts[parts.length - 1]);
+  if (!match || (match[5] && !FORGE_METALS.includes(match[5]))) return null;
+  const [, file, record, frame, layer, look = null, depth] = match;
+  const slot = `${file}_${record}-${frame}:${layer}${look ? `_${look}` : ''}`;   // the picture and its depth, a pair
+  return { path, file, record: Number(record), frame: Number(frame), layer, look, depth: !!depth, slot, key: `${slot}${depth ?? ''}` };
+}
+
 /** A studio path's served URL. */
 export const studioUrl = (path, root = APP_ROOT ?? globalThis.document?.baseURI ?? 'http://localhost/') =>
   new URL(`${STUDIO_DIR}/${String(path).split('/').map(encodeURIComponent).join('/')}`, root).href;
@@ -128,6 +148,9 @@ let _composed = [];
 let _forgeCif = new Map();
 /** Each first-person frame's decode, asked once. @type {Map<string, Promise<any>>} */
 let _cifPictures = new Map();
+/** The forge's first-person layers the listing names, by slot (forgeCifLayerFile's): each its picture's path and its
+ *  depth's. @type {Map<string, { colour?: string, depth?: string }>} */
+let _forgeLayers = new Map();
 /** The listing's loader: a studio path's bytes, or null. @type {(path: string) => Promise<Uint8Array | null>} */
 let _bytes = async () => null;
 
@@ -165,9 +188,16 @@ async function register({ fetch = (u) => globalThis.fetch(u), root = undefined, 
   _bytes = bytes;
   _forgeCif = new Map();
   _cifPictures = new Map();
+  _forgeLayers = new Map();
   for (const path of [...(Array.isArray(files) ? files : [])].filter((name) => typeof name === 'string').sort()) {
     const e = forgeCifFile(path);
     if (e && !_forgeCif.has(e.key)) _forgeCif.set(e.key, e);
+    const layer = forgeCifLayerFile(path);
+    if (layer) {
+      const entry = _forgeLayers.get(layer.slot) ?? {};
+      entry[layer.depth ? 'depth' : 'colour'] ??= path;
+      _forgeLayers.set(layer.slot, entry);
+    }
   }
   // the forge's looks: a class archive's records composed from the bodies' and the gear's layers (forgeLayers.js)
   const composed = forgeLookEntries(files, { bytes, decode });
@@ -224,10 +254,40 @@ export async function forgeWeaponPicture(file, record, frame, metal = null) {
   return _cifPictures.get(e.key);
 }
 
+/**
+ * One layer of a first-person frame of the forge's (fplayers.py): `look`'s own (an armour set's hand, a metal's
+ * weapon) if the forge made one, else the layer every look shares; its picture and its depth decoded, rows top first,
+ * or null where the forge has neither. Waits for the listing as forgeWeaponPicture does. Never throws.
+ * @param {string} file @param {number} record @param {number} frame @param {'hand' | 'weapon'} layer
+ * @param {string | null} [look]
+ */
+export async function forgeLayerPicture(file, record, frame, layer, look = null) {
+  if (_install) {
+    let timer;
+    await Promise.race([_install, new Promise((resolve) => { timer = setTimeout(resolve, STUDIO_HOLD_MS); })]);
+    clearTimeout(timer);
+  }
+  const key = `${String(file).toUpperCase()}_${record}-${frame}:${layer}`;
+  const whole = (/** @type {any} */ e) => e?.colour && e?.depth;
+  const e = [look && _forgeLayers.get(`${key}_${look}`), _forgeLayers.get(key)].find(whole);
+  if (!e) return null;
+  const read = (/** @type {string} */ path) => {
+    if (!_cifPictures.has(path)) {
+      _cifPictures.set(path, _bytes(path).then((b) => (b ? _decode(b) : null)).catch((err) => {
+        console.warn(`[studio] ${path} would not load:`, err?.message ?? err);
+        return null;
+      }));
+    }
+    return _cifPictures.get(path);
+  };
+  const [colour, depth] = await Promise.all([read(e.colour), read(e.depth)]);
+  return colour && depth ? { colour, depth } : null;
+}
+
 /** Test seam: not installed. */
 export function _resetStudioArt() {
   _install = null; _decoded = Promise.resolve(); _decode = decodePng; _worn = []; _composed = []; _slots.clear();
-  _forgeCif = new Map(); _cifPictures = new Map(); _bytes = async () => null;
+  _forgeCif = new Map(); _forgeLayers = new Map(); _cifPictures = new Map(); _bytes = async () => null;
 }
 
 /**

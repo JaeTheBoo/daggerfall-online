@@ -78,9 +78,19 @@ JOINTS = (
     ('swing', 5.0, (-50.0, 50.0), 20.0, 0.0),
 )
 REST = {j[0]: j[4] for j in JOINTS}
-MATS = fparm.mats() + ('dagger_blade', 'hilt', 'gem', 'pommel', 'dagger_groove', 'skull_dark')
-BLADE, HILT, GEM, POMMEL, GROOVE, SKULL_DARK = range(len(fparm.mats()), len(MATS))
-GRIP = fparm.mats().index('gauntlet')   # the grip wrapped in the glove's leather: where it shows, it reads as the fist
+# the dagger's own materials, after the arm's: Daggerfall's (blade, brass, stones, skull), the grip, and the slots a
+# metal's own design dresses in its colours (fpdaggers.py): its fittings, an accent and a daedric glow
+DAGGER_MATS = ('dagger_blade', 'hilt', 'gem', 'pommel', 'dagger_groove', 'skull_dark', 'dagger_grip', 'dagger_fit',
+               'dagger_accent', 'dagger_glow')
+MATS = fparm.mats() + DAGGER_MATS
+BLADE, HILT, GEM, POMMEL, GROOVE, SKULL_DARK, GRIP, FIT, ACCENT, GLOW = range(len(fparm.mats()), len(MATS))
+# the grip is wrapped in the glove's leather, so where it shows it reads as the fist: graded as the glove is
+GRADE_AS = {'dagger_grip': 'gauntlet'}
+# what the arm wears (fplayers.py dresses it in an armour set): its garments, and the plate laid over them as
+# fparm.arm takes it, its materials counted past the dagger's
+WEAR = {'outfit': fparm.OUTFIT, 'armour': None}
+# the dagger's own make (fpdaggers.py gives each metal its own): its blade, and its grip, guard and pommel
+DESIGN = {}
 
 
 def _half(S):
@@ -298,11 +308,23 @@ def _arm_key(S):
     return (S['hand'], S['arm_r'], S['cuff'], S['thumb'])
 
 
-def _rest_arm(S):
-    """The left arm at rest, fused, in its own space (the right is it mirrored, at the end)."""
+def _bare_arm(S):
+    """The left arm at rest in the glove and sleeve every picture wears, fused, in its own space (the right is it
+    mirrored, at the end): the hand the grip is closed by."""
     key = _arm_key(S)
     if key not in _ARMS:
         _ARMS[key] = fparm.arm(S['hand'], S['arm_r'], 'L', cuff=S['cuff'], thumb=S['thumb'], fused=True)
+    return _ARMS[key]
+
+
+def _rest_arm(S):
+    """The left arm at rest as it is dressed (`WEAR`): bare, or in an armour set's garments and plate."""
+    if WEAR['outfit'] == fparm.OUTFIT and WEAR['armour'] is None:
+        return _bare_arm(S)
+    key = (*_arm_key(S), WEAR['outfit'], id(WEAR['armour']))
+    if key not in _ARMS:
+        _ARMS[key] = fparm.arm(S['hand'], S['arm_r'], 'L', outfit=WEAR['outfit'], cuff=S['cuff'], thumb=S['thumb'],
+                               armour=WEAR['armour'], fused=True)
     return _ARMS[key]
 
 
@@ -313,8 +335,8 @@ def grip(S):
     space (a point, its way from the index's end to the little finger's), and the fist's middle along it."""
     key = (*_arm_key(S), S['grip_r'])
     if key in _GRIPS:
-        return _GRIPS[key]
-    v = _rest_arm(S)[0]
+        return _GRIPS[key][:3]
+    v = _bare_arm(S)[0]
     k, c = S['hand'], S['cuff']
     R = fparm._RIGS[(k, c, len(v))]
     piece, thumb = R['piece'], R['thumb']['w']
@@ -370,8 +392,18 @@ def grip(S):
     fingers = (piece >= 1) & (_off(vp, a, d) < radius + 0.03)
     along = (vp[fingers] - a) @ d
     mid = a + d * (along.min() + along.max()) / 2
-    _GRIPS[key] = (vp, mid, d)
-    return _GRIPS[key]
+    _GRIPS[key] = (vp, mid, d, joints)
+    return _GRIPS[key][:3]
+
+
+def _held(S):
+    """The arm as it is dressed, its hand closed on the grip by the bare hand's joints: plate rides the hand's pieces,
+    so it closes with them. Gives its rest mesh and the posed vertices."""
+    v, q, m = _rest_arm(S)
+    vp, _, _ = grip(S)
+    if len(v) != len(_bare_arm(S)[0]):
+        vp = fparm.posed(v, _GRIPS[(*_arm_key(S), S['grip_r'])][3], S['hand'], 'L', S['cuff'])
+    return v, q, m, vp
 
 
 def _frame(d):
@@ -391,15 +423,15 @@ def scene(S, pose=None):
     """The whole part at `pose`'s joints (their rest where it has none): (vertices, triangles, material a triangle),
     the right fist on the grip, the forearm turned at the wrist."""
     p = {**REST, **(pose or {})}
-    v, q, m = _rest_arm(S)
-    vp, mid, d = grip(S)
+    v, q, m, vp = _held(S)
+    _, mid, d = grip(S)
     k, c = S['hand'], S['cuff']
     R = fparm._RIGS[(k, c, len(v))]
     arm = 1.0 - R['w_wrist']
     vp = fphand._turn(vp, R['wrist'], [1.0, 0.0, 0.0], p['lean'], arm)
     vp = fphand._turn(vp, R['wrist'], [0.0, 1.0, 0.0], p['swing'], arm)
     av = (vp - mid) @ _frame(d).T
-    pieces = [(av, q, m)] + [_blade(S)] + _hilt(S)
+    pieces = [(av, q, m)] + [DESIGN.get('blade', _blade)(S)] + DESIGN.get('hilt', _hilt)(S)
     v, t, mats = _join(pieces)
     return v * MIRROR, t[:, ::-1].copy(), mats
 
@@ -408,7 +440,7 @@ def elbow(S, pose=None):
     """The elbow, the arm's root, in the part's space at `pose`'s wrist: the forearm runs from the fist to it, and on
     out of the view."""
     p = {**REST, **(pose or {})}
-    v = _rest_arm(S)[0]
+    v = _bare_arm(S)[0]
     _, mid, d = grip(S)
     R = fparm._RIGS[(S['hand'], S['cuff'], len(v))]
     e = fphand._turn(np.zeros((1, 3)), R['wrist'], [1.0, 0.0, 0.0], p['lean'], np.ones(1))
@@ -437,7 +469,7 @@ BOUNDS = {'blade_len': (0.15, 0.45), 'guard_span': (2.0, 5.0), 'spike': (0.4, 2.
           'grip_r': (0.008, 0.02), 'guard_h': (0.008, 0.03), 'guard_d': (0.012, 0.04), 'grip_len': (0.08, 0.13)}
 # the reference's class each material is read against: the blade and the skull in the band the metal dye recolours,
 # the brass guard in the tan a glove is drawn in, the stones' green the rest
-CLASSES = {'dagger_blade': 5, 'dagger_groove': 5, 'pommel': 5, 'skull_dark': 5, 'hilt': 6, 'gem': 1}
+CLASSES = {'dagger_blade': 5, 'dagger_groove': 5, 'pommel': 5, 'skull_dark': 5, 'hilt': 6, 'gem': 1, 'dagger_grip': 6}
 # what the fit weighs: the dagger, one for one with Daggerfall's - its metal far first, the outline and the glove's tan
 # a little. The arm is every picture's, not Daggerfall's bulkier dagger hand, so its outline cannot cover Daggerfall's
 # and must not pull the dagger off Daggerfall's to try
@@ -461,6 +493,10 @@ def palette():
         'hilt': _diffuse(materials.plain('hilt', (0.46, 0.31, 0.12), rough=0.9)),
         'gem': _diffuse(materials.plain('gem', (0.02, 0.13, 0.04), rough=0.8)),
         'pommel': _bone(_diffuse(materials.plain('pommel', (0.28, 0.28, 0.28), rough=0.8))),
+        # a metal's own design's fittings, accent and glow (fpdaggers.py dresses them in the metal's colours)
+        'dagger_fit': materials.polished('dagger_fit', (0.42, 0.42, 0.45), rough=0.3),
+        'dagger_accent': materials.polished('dagger_accent', (0.6, 0.46, 0.16), rough=0.25),
+        'dagger_glow': materials.plain('dagger_glow', (1.0, 0.42, 0.06), rough=0.5),
     }
 
 

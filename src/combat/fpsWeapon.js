@@ -37,6 +37,7 @@ import { THUNDERLOCK_STRIP } from './gun/thunderlockStrip.js'; // THUNDERLOCK-AR
 import { PISTOL_STRIP } from './gun/pistolStrip.js';
 import { applyDyeToIndex, DYE_TARGETS } from '../characters/dyes.js';
 import { forgeBitmaps } from './forgeFrames.js'; // the game's own frames, the forge's, under any a mod answers
+import { forgeLayerFrames, BARE_HAND_DYE } from './handLayers.js';
 
 // WeaponTypes (DaggerfallUnityEnums), the animation-set ids.
 export const WEAPON_TYPES = Object.freeze({
@@ -397,7 +398,7 @@ export async function loadFpsWeaponArt(
   weaponType,
   material = WEAPON_MATERIALS.Iron,
   item = null,
-  { customImage = customWeaponImage, plain = false, forgeImage = undefined, look = null } = {},
+  { customImage = customWeaponImage, plain = false, forgeImage = undefined, look = null, hand = undefined, forgeLayer = undefined } = {},
 ) {
   // WEAPON-GLOW1: `plain` - the item's element shows, and Diverse Weapons is asked its plain set too
   const fileName = WEAPON_FILE[weaponType];
@@ -428,6 +429,12 @@ export async function loadFpsWeaponArt(
   // wear). With a look, a record that has none is the plain frame: bare fists carry material 0, which names Iron.
   const lookOf = (/** @type {number} */ record) => (look ? look(record) : null);
   const forged = await forgeBitmaps(fileName, cif, palette, forgeImage, (record) => (look ? lookOf(record)?.set ?? null : metal));
+  // a weapon the forge draws in two layers (combat/handLayers.js): the hand in the worn gauntlets' set (`hand`; null
+  // bare), in the set's own colours or the bare hand's dye, under the weapon in its metal's make and dye
+  const layered = hand !== undefined && !look
+    ? await forgeLayerFrames(fileName, cif, palette, { hand, metal, handDye: hand ? null : BARE_HAND_DYE, weaponDye: dye,
+      toColor32: frameToColor32, ...(forgeLayer ? { ask: forgeLayer } : {}) })
+    : null;
   const records = [];
   for (let r = 0; r < cif.recordCount; r++) {
     const size = cif.getSize(r);
@@ -441,10 +448,12 @@ export async function loadFpsWeaponArt(
       // TrueTextureSize is the module that draws it at its own size,
       // and that is the other lane.
       const custom = customs[r][f];
-      const own = forged[r][f];
+      const laid = custom ? null : layered?.[r]?.[f] ?? null;
+      const own = laid ? null : forged[r][f];
       const seen = own ? lookOf(r) : null;
-      const c32 = custom ?? frameToColor32(own ?? cif.getDFBitmap(r, f), palette, seen ? seen.dye : dye);
-      const key = custom ? `fpw:${name}` : `fpw:${own ? 'forge:' : ''}${fileName}:${material}:${seen ? `${seen.set}:` : ''}${r}:${f}`;
+      const c32 = custom ?? laid ?? frameToColor32(own ?? cif.getDFBitmap(r, f), palette, seen ? seen.dye : dye);
+      const key = custom ? `fpw:${name}` : laid ? `fpw:layers:${fileName}:${material}:${hand ?? ''}:${r}:${f}`
+        : `fpw:${own ? 'forge:' : ''}${fileName}:${material}:${seen ? `${seen.set}:` : ''}${r}:${f}`;
       frames.push(renderer.uploadTexture('img', key, c32));
     }
     records.push({ width: size.width, height: size.height, frames });

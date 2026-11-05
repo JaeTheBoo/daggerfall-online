@@ -63,6 +63,13 @@ SHIN = 0.42                     # knee to ankle
 RECORD_SHAPE = {}   # '<record>' -> a record's own shape values over the archive's (Daggerfall's idle's long cuff)
 
 
+def borrowed(weapon):
+    """The materials a weapon draws in another archive's grade: the arm it borrows (`arm_from`) and what is graded as
+    the arm is (`grade_as`), never graded or lit to this archive."""
+    W = WEAPONS[weapon]
+    return (fparm.mats() + tuple(W.get('grade_as', {}))) if W.get('arm_from') else ()
+
+
 def load_shape(path, weapon):
     SHAPE.clear()
     RECORD_SHAPE.clear()
@@ -354,7 +361,8 @@ WEAPONS['dagger'] = {'parts': {'dagger': fpdagger.part}, 'mats': fpdagger.MATS, 
                      'posed': fpdagger.posed, 'length': lambda S, part: fpdagger.length(S),
                      'girth': lambda S, part: 0.1 * S['hand'], 'root_r': lambda S, part: 0.06 * S['hand'],
                      'joints': {'dagger': fpdagger.JOINTS}, 'root_seen': True, 'seed': fpdagger.seed,
-                     'arm': fpdagger.arm_shape, 'arm_from': fpdagger.ARM_FROM, 'fit_classes': fpdagger.FIT_CLASSES,
+                     'arm': fpdagger.arm_shape, 'arm_from': fpdagger.ARM_FROM, 'grade_as': fpdagger.GRADE_AS,
+                     'fit_classes': fpdagger.FIT_CLASSES,
                      'elbow': fpdagger.elbow, 'weights': fpdagger.WEIGHTS}
 
 
@@ -467,6 +475,9 @@ def palette():
         # satin sheen on its knuckles (a hard one snaps to a palette's pinks)
         'gauntlet': _leather('gauntlet', (0.22, 0.14, 0.055), (0.4, 0.27, 0.12), scale=70.0, rough=0.62, crease=0.86,
                              period=0.022, width=0.08, bump=0.15, ridge_lift=0.03, patches=0.05, rings=0.0),
+        # the dagger's grip, wrapped in the glove's leather: its own material, so it is drawn with the dagger
+        'dagger_grip': _leather('dagger_grip', (0.22, 0.14, 0.055), (0.4, 0.27, 0.12), scale=70.0, rough=0.62,
+                                crease=0.86, period=0.022, width=0.08, bump=0.15, ridge_lift=0.03, patches=0.05, rings=0.0),
     }
 
 

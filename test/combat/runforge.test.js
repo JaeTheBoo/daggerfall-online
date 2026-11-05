@@ -107,7 +107,8 @@ test('RUN-FORGE the loader takes the gauntlets\' set whole, else the leather glo
   assert.equal(art.set, 'Iron');
   assert.deepEqual([art.width, art.height, art.frames.length], [RUN_CANVAS.width, RUN_CANVAS.height, RUN_FRAMES]);
   const dye = fistRecordLook(iron, RUN_LOOK_RECORD).dye;
-  assert.deepEqual(d.uploads, Array.from({ length: RUN_FRAMES }, (_, k) => `fprun:${runFrameFile(k, 'Iron')}:${dye}`), 'dyed as the punch wears it');
+  assert.equal(dye, null, 'a set is drawn in its own colours, undyed');
+  assert.deepEqual(d.uploads, Array.from({ length: RUN_FRAMES }, (_, k) => `fprun:${runFrameFile(k, 'Iron')}:-`), 'worn as the punch wears it');
   const gap = doors((f) => f === runFrameFile(5, 'Iron'));
   const plain = await loadRunForgeArt(palette, gap.renderer, iron, gap);
   assert.equal(plain.set, null, 'one of the set\'s frames missing: the leather glove\'s, every frame');

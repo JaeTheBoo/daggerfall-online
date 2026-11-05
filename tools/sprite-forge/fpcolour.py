@@ -16,7 +16,6 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import numpy as np  # noqa: E402
 
-import fparm  # noqa: E402
 import fpforge  # noqa: E402
 import fpmodel  # noqa: E402
 
@@ -120,7 +119,7 @@ def main():
     only = {int(r) for r in args.records.split(',') if r != ''} or None
     own = own_pixels(eye, spec, ref, only)
     grade = {}
-    borrowed = fparm.mats() if fpmodel.WEAPONS[spec['weapon']].get('arm_from') else ()
+    borrowed = fpmodel.borrowed(spec['weapon'])
     for n in eye.names:
         if n not in own or n in borrowed:   # the arm's grade is its own archive's (fpforge.load)
             continue

@@ -74,6 +74,7 @@ def load(spec_path):
     if arm:   # the arm every picture wears, in its own archive's grade: it looks the same whatever the hand holds
         own = json.load(open(os.path.join(os.path.dirname(os.path.abspath(spec_path)), f'{arm}-grade.json')))
         GRADE.update({n: own[n] for n in fparm.mats() if n in own})
+        GRADE.update({n: GRADE[g] for n, g in fpmodel.WEAPONS[spec['weapon']].get('grade_as', {}).items() if g in GRADE})
     return spec
 
 
@@ -146,8 +147,8 @@ class Eye:
         """Each pixel's material (its index in `names`, from 1; 0 none), by the fitter's raster: of `only` those
         materials, when given."""
         S, _, (v, t, c) = self.drawn(part, record)
-        if only is not None:
-            keep = np.isin(c, [self.names.index(n) + 1 for n in only])
+        if only is not None:   # by the ids the triangles carry: a name twice (chain's mail) carries its last place's
+            keep = np.isin(c, [k + 1 for k, n in enumerate(self.names) if n in only])
             t, c = t[keep], c[keep]
         v = fpmodel.posed(self.weapon, part, v, pose, S)
         M, _ = fpstage.pose_matrix(pose, S, fpmodel.length(self.weapon, S, part))
@@ -155,16 +156,18 @@ class Eye:
         tri = fpstage.raster(*fpstage.project(P, S), t)
         return np.where(tri >= 0, c[np.maximum(tri, 0)], 0)
 
-    def screen(self, pose, part, raw=False, only=None, record=None, under=()):
+    def screen(self, pose, part, raw=False, only=None, record=None, under=(), solid=()):
         """The whole screen with `part` at `pose`, graded (or `raw`, as rendered): (h, w, 4) uint8. With `only`, only
         those materials are seen: the rest still shade them and cast their shadows (a garment's layer), and those
         `under` it (the layers drawn beneath) cut it where they lie nearer the eye, so the layers laid in order draw
-        what is in front. A `record` is drawn in its own light and grade, where it has them."""
+        what is in front. A layer's inner faces are hidden (inside a cuff is the layer under it), but for the closed
+        solids named `solid`, whose faces may wind either way. A `record` is drawn in its own light and grade, where it
+        has them."""
         from mathutils import Matrix
         import stage
         for n, (hide, back, cut) in self.hide.items():
             hide.outputs[0].default_value = 0.0 if only is None or n in only or n in under else 1.0
-            back.outputs[0].default_value = 0.0 if only is None or n in under else 1.0
+            back.outputs[0].default_value = 0.0 if only is None or n in under or n in solid else 1.0
             cut.outputs[0].default_value = 1.0 if n in under else 0.0
         for name, ob in self.obs.items():
             ob.hide_render = name != part

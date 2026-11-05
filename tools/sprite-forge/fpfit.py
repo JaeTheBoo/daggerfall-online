@@ -19,7 +19,6 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import numpy as np  # noqa: E402
 
-import fparm  # noqa: E402
 import fpbow  # noqa: E402
 import fpdagger  # noqa: E402
 import fpforge  # noqa: E402
@@ -459,7 +458,7 @@ def _light_pairs(light):
     brightness)}. An arm borrowed from another archive (fpmodel.WEAPONS `arm_from`) is left out: it is not this
     archive's, so its light is no reading of this archive's."""
     wpn, out = _JOB['wpn'], {}
-    borrowed = fparm.mats() if fpmodel.WEAPONS[wpn.weapon].get('arm_from') else ()
+    borrowed = fpmodel.borrowed(wpn.weapon)
     for (r, f), fr in _JOB['frames'].items():
         cls, lit, _, mat = wpn.image(fpforge.FIT[f'{r}:{f}'], fr.part, light)
         inside = cls * fr.canvas
