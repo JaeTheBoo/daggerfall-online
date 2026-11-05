@@ -489,6 +489,7 @@
      "fallen"
     ],
     "casual_cloak_hooded_plated_skirted": [
+     "walk",
      "attack_axe",
      "attack_sword",
      "hurt",
@@ -518,6 +519,7 @@
      "fallen"
     ],
     "casual_cloak_plated_skirted": [
+     "walk",
      "attack_axe",
      "attack_sword",
      "hurt",
@@ -547,6 +549,7 @@
      "fallen"
     ],
     "casual_cloak_short_plated_skirted": [
+     "walk",
      "attack_axe",
      "attack_sword",
      "hurt",
@@ -955,6 +958,7 @@
      "fallen"
     ],
     "formal_cloak_hooded_plated_skirted": [
+     "walk",
      "attack_axe",
      "attack_sword",
      "hurt",
@@ -984,6 +988,7 @@
      "fallen"
     ],
     "formal_cloak_plated_skirted": [
+     "walk",
      "attack_axe",
      "attack_sword",
      "hurt",
