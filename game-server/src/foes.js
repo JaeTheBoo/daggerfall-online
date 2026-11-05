@@ -285,7 +285,7 @@ export class RoomFoes {
     if (f.entity.health > 0) return;
     f.dead = true;
     f.ai.moving = false;
-    f.killedBy = seat.rid ?? null;
+    f.killedBy = seat;
     f.killedMs = nowMs;
   }
 
@@ -311,7 +311,7 @@ export class RoomFoes {
     };
     if (f.gender === 'female') r.x = 1;
     if (isClassEnemyId(f.t) && Number.isInteger(e.level)) r.l = Math.max(0, Math.min(FOE_LEVEL_MAX, e.level));
-    if (f.dead && f.killedBy && nowMs - f.killedMs <= KILLED_BY_MS) r.v = f.killedBy;
+    if (f.dead && f.killedBy?.rid && nowMs - f.killedMs <= KILLED_BY_MS) r.v = f.killedBy.rid;
     const key = `${r.f},${r.y},${r.h},${r.d},${r.a},${r.m},${r.g},${r.v ?? ''}`;
     if (!full && f.sent === key && f.maxSent) return null;
     if ((full || !f.maxSent) && !f.dead && Number.isFinite(e.maxHealth) && e.maxHealth >= 1) {

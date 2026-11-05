@@ -56,6 +56,18 @@ record does. The killer's client then credits the kill and stands the corpse as 
 An arrow's or a spell's blow carries the client's number in `dmg`, held to `GS_HIT_DMG_MAX`. The server does not
 judge those yet. Any other kind is refused.
 
+## The seat's relay id
+
+The hello's `id` names the seat in the foes stream: in a foe's `g` and in a kill's `v`. The identity token does
+not carry the relay id, so the id is the client's word on a socket its token proved. A room worker gets it with the
+rest of the hello (`game-server/src/pool.js`).
+
+The seat follows the online session's id. When that id is no longer the one the hello named,
+`src/scenes/gsShadowHost.js` sends an `id` frame on the same socket, with no new hello or token.
+`game-server/src/seats.js` `renewRid` takes it, so the foes go on hunting the same seat, and the next frame names
+the new id in `g`. A kill names its killer's current id in `v`, as the foe holds the seat, not its id. A malformed
+id closes the socket with 4002. An id another seat of the room answers to is refused, and the seat keeps its own.
+
 ## The wire
 
 The frames go over the game server's own socket. The relay carries none of them.
@@ -66,6 +78,7 @@ The frames go over the game server's own socket. The relay carries none of them.
 | `welcome` | down | adds `foes: true` when the server runs this room's foes. |
 | `foes` | down | the room host's foes frame (`n`, `k`, `f`, `tm`, and `lc` when full), keyed `dungeon:<locationId>`. Every `GS_FOES_MS` while something changed; a full one after a join and every `FOES_FULL_MS`. |
 | `hit` | up | `i` the layout foe, `kind` melee, arrow or spell, `dmg` for an arrow or a spell. |
+| `id` | up | `id`, the player's relay id, when it is no longer the one the hello named. The seat answers to it from then on. |
 
 Each record is one the relay's `validFoeRecord` takes. Its `g` is the relay id of the seat the foe hunts, or
 empty. A foe's maximum health rides `k` once, and again on each full frame.
@@ -120,7 +133,8 @@ module the client does (`src/systems/loot/lootLevelGate.js`), never a copy.
 ## Code and tests
 
 - `game-server/src/foes.js` - `RoomFoes`: the roster, the tick, the judgement and the stream.
-- `game-server/src/seats.js` - stands the room's foes on a welcome and hands each `hit` to them.
+- `game-server/src/seats.js` - stands the room's foes on a welcome, hands each `hit` to them, and renews the seat's
+  relay id (`renewRid`).
 - `game-server/src/levels.js` - a dungeon level carries its location and the game files for the foes.
 - `game-server/src/character.js` - `recordStats` returns the record's sheet; `stockSheet` is the blank one.
 - `src/net/gsWire.js` - `readGsHit`, `GS_FOES_MS`, `GS_FOE_OWNER`, `GS_HIT_KINDS`, `GS_HIT_DMG_MAX`.
@@ -128,6 +142,8 @@ module the client does (`src/systems/loot/lootLevelGate.js`), never a copy.
 - `test/server/gameserver_foes.test.js` - the roster against the client's collection, the hunt and the swing, each
   refusal of a melee blow, the trail, a kill and its killer, delta and full frames, the flag end to end over a
   socket, and the client's routing.
+- `test/server/gameserver_relayid.test.js` - a renewed relay id in the seat, in `g` and in `v`, over a socket and on a
+  room worker; each refused change; the client's `id` frame.
 
 ## Open
 
@@ -137,8 +153,8 @@ module the client does (`src/systems/loot/lootLevelGate.js`), never a copy.
 - **Account characters.** A character with no realm record is rolled on a blank sheet, so most of its blows miss.
 - **A mixed room.** A player without `?gs=` runs the foes alone, as a room with no live host does. Every player in
   the room should join the server.
-- **A relay id that changes.** The hello names the relay id once. A relay reconnect with a new id leaves the
-  foes hunting a name this client no longer answers to, until the server socket rejoins.
+- **A relay id the client names.** The token does not carry the relay id, so a hello can name another player's
+  id. Only a renewal is refused an id another seat of the room answers to.
 - **Shared encounters and quest foes.** Only the layout's foes run on the server. A shared rest encounter
   spawns only where the dungeon's authority is, so none spawns while the server runs the foes.
 - **Respawns.** A client that holds the authority stands a dead layout foe again once `respawnDue` says so. The
