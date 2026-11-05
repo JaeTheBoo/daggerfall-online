@@ -2214,12 +2214,12 @@
     "idle": {
      "cell": [
       139,
-      115
+      114
      ],
      "frames": 1,
      "root": [
       69,
-      112
+      111
      ]
     },
     "idle_staff": {
@@ -2910,6 +2910,7 @@
      "idle"
     ],
     "face_hooded": [
+     "idle",
      "walk_staff",
      "attack_staff",
      "hurt_staff",
