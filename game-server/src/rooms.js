@@ -2,6 +2,8 @@
 // EMPTY_KEEP_MS after its last player leaves, so a quick rejoin finds it as it was.
 import { isWorldRoom } from '../../src/net/wire.js';
 import { SIM_TICK_MS } from '../../src/sim/index.js';
+import { tickTactics } from '../../src/ai/tacticsClock.js';
+import { foeFrameDt } from '../../src/characters/enemy/enemyMotor.js';
 
 export const EMPTY_KEEP_MS = 60_000;
 /** The close code an older seat gets when its account joins the room again. */
@@ -53,6 +55,7 @@ export class RoomTable {
     /** @type {Map<string, Room>} */
     this.rooms = new Map();
     this.placeOf = placeOf;
+    this.lastMs = null;
   }
 
   get size() {
@@ -84,6 +87,10 @@ export class RoomTable {
   }
 
   step(nowMs) {
+    // The foes' brain reads one clock for the whole thread, and this table is the thread's: it ticks the clock once a
+    // tick, by the tick's own step capped as a foe's step is. Without it a foe's brain never leaves its first swing.
+    tickTactics(this.lastMs == null ? SIM_TICK_MS / 1000 : foeFrameDt(Math.max(0, nowMs - this.lastMs) / 1000));
+    this.lastMs = nowMs;
     for (const [key, room] of this.rooms) {
       if (room.emptySince !== null && nowMs - room.emptySince >= EMPTY_KEEP_MS) this.rooms.delete(key);
       else room.step(nowMs);
