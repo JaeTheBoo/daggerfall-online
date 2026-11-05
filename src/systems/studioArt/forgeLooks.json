@@ -871,6 +871,7 @@
     ],
     "face_hooded": [
      "walk",
+     "attack_axe",
      "idle",
      "walk_staff",
      "attack_staff",
