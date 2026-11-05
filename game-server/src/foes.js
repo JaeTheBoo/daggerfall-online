@@ -21,6 +21,7 @@ import { equipTableOf, EQUIP_SLOTS } from '../../src/systems/equip.js';
 import { liveStat } from '../../src/systems/statMods.js';
 import { hasBowAttack, makeEnemiesHostile, foeMeleeReaches, equipEnemy } from '../../src/scenes/hostCombat.js';
 import { blowScaled } from '../../src/ai/foeBlows.js';
+import { releaseTactics, withTacticsScope } from '../../src/ai/tactics.js';
 import { noteFighter, foeFighters, partyFoeHits } from '../../src/systems/party/partyScale.js';
 import { FOES_FULL_MS, FOE_HEALTH_MAX, FOE_LEVEL_MAX, HIT_HZ_MAX } from '../../src/net/wire.js';
 import { OWNER_TM_MOD } from '../../src/net/ownerClock.js';
@@ -169,7 +170,7 @@ export class RoomFoes {
     attack.rangedAttack = hasBowAttack(basics);
     // The sprite the client draws: its damage frame is the moment a melee blow lands, as on the client.
     const mobile = new MobileUnit(e.mobileType, basics, (rec) => tex.getFrameCount(rec), this.rolls, gender);
-    return { i: -1, t: e.mobileType, gender, entity, ai, attack, mobile, dead: false, a: 0, swings: 0, target: null, by: null, byMs: -Infinity, killedBy: null, killedMs: -Infinity, sent: null, maxSent: false, trail: new Float64Array(TRAIL_TICKS * 3), trailN: 0, banks: new WeakMap() };
+    return { i: -1, t: e.mobileType, gender, entity, ai, attack, mobile, dead: false, a: 0, swings: 0, target: null, scope: null, by: null, byMs: -Infinity, killedBy: null, killedMs: -Infinity, sent: null, maxSent: false, trail: new Float64Array(TRAIL_TICKS * 3), trailN: 0, banks: new WeakMap() };
   }
 
   /** The seat a foe hunts: the one that struck it last while that is fresh, else the nearest, held unless another is much nearer. */
@@ -211,13 +212,19 @@ export class RoomFoes {
       f.trail[j + 2] = f.ai.feet[2];
       const body = bodies.length ? this._targetOf(f, bodies, nowMs) : null;
       f.target = body?.seat ?? null;
+      if (f.scope !== f.target) this._unscope(f);
       if (!body) {
         f.ai.moving = false;
         continue;
       }
+      // Each seat rations its own tokens, as each player's board does on a client host: the foe's brain runs on the
+      // board of the seat it hunts, so the foes on one seat never hold back the foes on another.
+      f.scope = body.seat;
       const feet = [body.feet[0], body.feet[1], body.feet[2]];
-      f.ai.update(dt, feet, null);
-      f.attack.update(dt, f.ai, feet);
+      withTacticsScope(f.scope, () => {
+        f.ai.update(dt, feet, null);
+        f.attack.update(dt, f.ai, feet);
+      });
       const swung = f.attack.swingSeq !== f.swings;
       if (swung) {
         f.swings = f.attack.swingSeq;
@@ -225,6 +232,15 @@ export class RoomFoes {
       }
       this._animate(f, dt, swung, body, nowMs);
     }
+  }
+
+  /**
+   * The foe hands back its token and place on the board of the seat it hunted: it turned to another, lost it, or died.
+   * Each step keeps a holder's token fresh, so one left on the old seat's board would never go stale.
+   */
+  _unscope(f) {
+    if (f.scope) withTacticsScope(f.scope, () => releaseTactics(f.ai));
+    f.scope = null;
   }
 
   /**
@@ -339,6 +355,7 @@ export class RoomFoes {
     if (f.entity.health > 0) return;
     f.dead = true;
     f.ai.moving = false;
+    this._unscope(f);
     f.killedBy = seat.rid ?? null;
     f.killedMs = nowMs;
   }

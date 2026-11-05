@@ -38,7 +38,8 @@ the player alone, a foe's shaft the player and every foe but its shooter, the pl
 (14 m; a shooter within 51.2 m):
 - **Tokens.** One board per target: `MELEE_TOKENS` 2 and `RANGED_TOKENS` 2. A holder walks in and swings on DFU's
   clock, then hops back at most `RECOVER_HOP` (0.4 s) and holds its ground through the beat, and hands the token to
-  whoever waited longest. A foe waiting past `PATIENCE` (6 s) goes in regardless.
+  whoever waited longest. A foe waiting past `PATIENCE` (6 s) goes in regardless. On the game server a foe's
+  target always reads as the local player, so each seat has its own boards (`withTacticsScope`).
 - **The ring.** Waiting foes stand `RING_GAP` (1.5 m) outside their reach and circle slowly. A target who turns their
   back on a waiting foe, or walks up inside the ring's near edge, is open: it engages without a token.
 - **Backing off.** A quarter of its health lost inside 3 s: it holds a farther ring for 2 s, at most once in

@@ -25,10 +25,13 @@ then the foes step, then the doors. Each live foe hunts one seat: the one that s
 steps on the client's own `EnemyAI` and `EnemyAttack` with no senses object, so it finds a body by sight or by
 hearing. A room with no placed body holds its foes still.
 
-**The brain's clock.** The tactics brain reads one clock (`src/ai/tacticsClock.js`). One `RoomTable` runs a
-thread, so its `step` ticks that clock once a tick, before any room, by the tick's own step capped by
-`foeFrameDt`. The brain's boards are keyed by target, and a server foe's target reads as the local player, so the
-foes of one thread share one board (Open).
+**The brain's clock and boards.** The tactics brain reads one clock (`src/ai/tacticsClock.js`). One `RoomTable`
+runs a thread, so its `step` ticks that clock once a tick, before any room, by the tick's own step capped by
+`foeFrameDt`. A server foe's target always reads as the local player, so `RoomFoes.step` runs each foe's brain
+inside `withTacticsScope` (`src/ai/tactics.js`) for the seat it hunts. Each seat then has its own
+`TACT.MELEE_TOKENS`, as each player has on a client host, and no room shares a board with another. A foe that
+turns to another seat, loses its seat or dies gives back its place on the old seat's board at once. Its brain
+still steps, so a token left there would never go stale.
 
 **The cost.** Measured on the dev machine with one body in the room: the cemetery (`dungeon:m131233`, 16 foes)
 costs about 0.12 ms a tick at p50 and 0.7 ms at p99. The castle (`dungeon:m9570447`, 103 foes) costs about
@@ -149,6 +152,7 @@ set powers, the champions, the revenants, the Ring of Namira, and the Shield Wid
 | A foe's scale | None: DFO's elite, champion, place and hero scales set a foe's `damageScale` | **Departure.** The server's foe has no scale. The client puts its own copy's `damageScale` on the served number once, so the scaling is the client copy's. |
 | A foe's riders | `EnemyAttack.cs` `OnMonsterHit` per hit, `FormulaHelper.InflictPoison` | **Departure.** The server says which hits set off a rider and which poison its blade dosed. The client rolls each rider's own chances. |
 | A blow under a window | `GameManager.PauseGame`: an open window stops the world | **Departure.** The server's world does not pause, so a foe's blow lands while this player has a window open. |
+| Melee tokens | None in DFU: DFO's brain keeps `TACT.MELEE_TOKENS` on a board for each player a host's foes hunt | Kept for each seat: a foe takes its token on the board of the seat it hunts (`withTacticsScope`). |
 
 ## Loot on the server: the plan
 
@@ -174,6 +178,7 @@ module the client does (`src/systems/loot/lootLevelGate.js`), never a copy.
 - `game-server/src/foes.js` - `RoomFoes`: the roster, the tick, the judgement, a foe's blow and the stream.
 - `game-server/src/seats.js` - stands the room's foes on a welcome and hands each `hit` to them.
 - `game-server/src/rooms.js` - `RoomTable.step` ticks the brain's clock once a tick.
+- `src/ai/tactics.js` - `withTacticsScope`, the boards of one seat; `onTacticsBoards` for tests.
 - `game-server/src/levels.js` - a dungeon level carries its location and the game files for the foes.
 - `game-server/src/character.js` - `recordStats` returns the record's sheet; `stockSheet` is the blank one.
 - `src/net/gsWire.js` - `readGsHit`, `readGsHarm`, `GS_FOES_MS`, `GS_FOE_OWNER`, `GS_HIT_KINDS`, `GS_HIT_DMG_MAX`,
@@ -188,6 +193,8 @@ module the client does (`src/systems/loot/lootLevelGate.js`), never a copy.
   socket, and the client's routing. A foe's blow: the `harm` frame's bounds, the roll on the seat's sheet and its
   weight, a miss, one frame for each damage frame, the frame down the socket, and the client host's door. The
   room table's clock and a foe that swings again and again; a class foe's kit, its blows, its poison and the part.
+  Each seat's own tokens, two rooms on one table that share none, and a foe that turns or dies.
+- `test/characters/enemy/tact2.test.js` - two crowds in two scopes, each with its own two tokens.
 - `test/scenes/gsserved_blow.test.js` - the dungeon's player arm with the server live and without it, the client
   copy's scale, a frame while dead, and a lethal served blow through the player's door.
 
@@ -197,8 +204,6 @@ module the client does (`src/systems/loot/lootLevelGate.js`), never a copy.
   A foe's own arrows and spells are rolled by the client it hunts.
 - **Telegraphs.** The server's foes never wind up, since the server notes no player for the brain. A wind-up at
   each seat needs that note for each seat, and the foes frame must carry the wind-up so a client draws it.
-- **One board a thread.** The brain's melee tokens are kept on a board for each target. Every server foe's target
-  reads as the local player, so the foes in every room on one thread share one board's `TACT.MELEE_TOKENS`.
 - **The sheet a foe strikes.** The roll reads the record: buffs, drains and wounds since the last save, and mentor
   mode, are not in it. The armour that wears is the server's copy, and the client's own armour does not wear.
 - **The party's toughness.** The server does not stream `n` or apply `partyFoeLoses` to a player's blow, so a foe

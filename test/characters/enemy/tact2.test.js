@@ -15,7 +15,7 @@ import { EnemyAttack } from '../../../src/characters/enemy/enemyAttack.js';
 import { MOBILE_TYPES } from '../../../src/characters/mobile/mobileTypes.js';
 import {
   TACT, setTacticsClock, resetTactics, tokensOut, LOCAL_TARGET, isCoward, noteLocalPlayer, tacticsStep, releaseTactics,
-  targetKey, COWARD_CLASSES,
+  targetKey, COWARD_CLASSES, withTacticsScope,
 } from '../../../src/ai/tactics.js';
 
 const rd = (p) => readFileSync(new URL('../../../' + p, import.meta.url), 'utf8');
@@ -79,6 +79,29 @@ test('TACT2: five foes take turns - never more than two holding a melee token, t
   assert.equal(maxTokens, TACT.MELEE_TOKENS, 'two out, never three');
   assert.equal(ringBreaches, 0, 'a waiting foe keeps off the player');
   for (const f of foes) assert.ok(f.swings >= 3, `each takes its turn (${foes.map((x) => x.swings)})`);
+});
+
+test('TACT2: a scope rations its own tokens - two crowds stepped in two scopes each have two in, and the brain\'s own board, read with no scope, is untouched', () => {
+  const scopes = [{}, {}];
+  const crowds = [crowd(3), crowd(3)];
+  const out = () => [...scopes.map((scope) => withTacticsScope(scope, () => tokensOut(LOCAL_TARGET, 'melee'))), tokensOut(LOCAL_TARGET, 'melee')];
+  let most = [0, 0, 0];
+  for (let s = 0; s < Math.round(10 / DT); s++) {
+    T += DT;
+    scopes.forEach((scope, k) =>
+      withTacticsScope(scope, () => {
+        for (const f of crowds[k]) {
+          f.ai.update(DT, [0, 0, 0]);
+          f.atk.update(DT, f.ai, [0, 0, 0]);
+        }
+      }),
+    );
+    most = out().map((n, k) => Math.max(most[k], n));
+  }
+  assert.deepEqual(most, [2, 2, 0], 'two in on each scope, none on the brain\'s own board');
+  assert.equal(withTacticsScope(null, () => tokensOut(LOCAL_TARGET, 'melee')), 0, 'no scope is the brain\'s own board');
+  resetTactics();
+  assert.deepEqual(out(), [0, 0, 0], 'a reset forgets the scopes\' boards too');
 });
 
 test('TACT2: the switch off - every foe piles in to reach and swings on DFU\'s clock; the brain leaves no state', () => {

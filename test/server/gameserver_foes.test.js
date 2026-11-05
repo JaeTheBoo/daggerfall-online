@@ -15,6 +15,7 @@ import { RoomFoes, KILLED_BY_MS, SWING_BANK, SWING_FLOOR_S, TRAIL_TICKS } from '
 import { colliderOfPlace } from '../../game-server/src/places.js';
 import { RoomTable } from '../../game-server/src/rooms.js';
 import { tacticsNow } from '../../src/ai/tacticsClock.js';
+import { withTacticsScope, tokensOut, onTacticsBoards, LOCAL_TARGET, TACT } from '../../src/ai/tactics.js';
 import { createGameServer, CLOSE_BAD_FRAME } from '../../game-server/src/gameServer.js';
 import { createGsFoesHost, layoutBlow, gsHitOf, servedRoll } from '../../src/scenes/gsFoesHost.js';
 
@@ -497,4 +498,88 @@ test('foes: a class foe stands in its kit as the client stands it, and on the re
   assert.equal(dosed?.pt, 130, 'a poisoned blade\'s first wound carries its poison down');
   assert.ok(dosed.bp >= 0, 'and the body part it found');
   assert.equal(f.entity.weapon.poisonType, -1, 'the dose spent on the server');
+});
+
+/** A seat the room table holds at `pos`, its movement not replayed. */
+function tableSeat(n, pos) {
+  const seat = { ...seatAt(pos, `seat000${n}`), account: `acct-${n}`, sheet: stockSheet(), send() {} };
+  seat.shadow.step = () => {};
+  return seat;
+}
+
+/** A fresh cemetery's first hostile melee foes, one stood at each of `spots` in the walled room; the rest dead. */
+async function fightersAt(spots) {
+  const { foes } = await cemeteryFoes();
+  const fighters = foes.foes.filter((f) => f.ai.isHostile && f.attack && !f.attack.rangedAttack).slice(0, spots.length);
+  for (const f of foes.foes) f.dead = !fighters.includes(f);
+  fighters.forEach((f, k) => standIn(foes, f, spots[k]));
+  return { foes, fighters };
+}
+
+/** Melee tokens out on a seat's own board. */
+const seatTokens = (seat) => withTacticsScope(seat, () => tokensOut(LOCAL_TARGET, 'melee'));
+/** Melee tokens out on every board: the seats' own and the brain's own, the one a client reads. */
+const tokensEverywhere = (seats) => seats.reduce((n, seat) => n + seatTokens(seat), tokensOut(LOCAL_TARGET, 'melee'));
+
+test('foes: each seat rations its own melee tokens, as each player has on a client host, so two seats in one room each have two foes on a token at once', { skip }, async () => {
+  const { foes, fighters } = await fightersAt([[-12, 0, -6], [-10, 0, -6], [-12, 0, 6], [-10, 0, 6]]);
+  const seats = [tableSeat(1, [-12, 0, -12]), tableSeat(2, [-12, 0, 12])];
+  const table = new RoomTable();
+  for (const seat of seats) table.join(CEMETERY, seat).foes = foes;
+  let most = 0;
+  for (let tick = 1; tick <= 40 && most < 4; tick++) {
+    table.step(tick * 50);
+    for (const seat of seats) assert.ok(seatTokens(seat) <= TACT.MELEE_TOKENS, 'a seat\'s cap holds');
+    most = Math.max(most, tokensEverywhere(seats));
+  }
+  assert.equal(most, 4, 'four tokens out at once, where one board had two');
+  assert.deepEqual(seats.map(seatTokens), [2, 2], 'two on each seat\'s own board');
+  assert.deepEqual(seats.map((seat) => fighters.filter((f) => f.target === seat).length), [2, 2], 'each foe on the seat it hunts');
+  assert.equal(tokensOut(LOCAL_TARGET, 'melee'), 0, 'and the brain\'s own board held none');
+});
+
+test('foes: the rooms on one thread never share a board, so no foe in one room waits on the tokens of another', { skip }, async () => {
+  const spots = [[-12, 0, -6], [-10, 0, -6]];
+  const rooms = [await fightersAt(spots), await fightersAt(spots)];
+  const seats = [tableSeat(1, [-12, 0, -12]), tableSeat(2, [-12, 0, -12])];
+  const table = new RoomTable();
+  table.join(CEMETERY, seats[0]).foes = rooms[0].foes;
+  table.join(CLASS_ROOM, seats[1]).foes = rooms[1].foes;
+  const fighters = rooms.flatMap((room) => room.fighters);
+  const waited = fighters.map(() => 0);
+  let most = 0;
+  // The first two seconds: each foe waits only until it finds its seat
+  for (let tick = 1; tick <= 40; tick++) {
+    table.step(tick * 50);
+    most = Math.max(most, tokensEverywhere(seats));
+    fighters.forEach((f, k) => (waited[k] += f.ai._tac?.state === 'wait' ? 1 : 0));
+  }
+  assert.equal(most, 4, 'four tokens out at once, two in each room');
+  assert.ok(Math.max(...waited) <= 10, `the foes waited ${waited.join(', ')} ticks`);
+});
+
+test('foes: a foe that turns to another seat, or dies, gives back its place on the old seat\'s board at once', { skip }, async () => {
+  const { foes, fighters: [first, mate] } = await fightersAt([[-12, 0, -6], [-10, 0, -6]]);
+  const a = tableSeat(1, [-12, 0, -12]);
+  const table = new RoomTable();
+  table.join(CEMETERY, a).foes = foes;
+  let tick = 0;
+  const run = (n) => {
+    for (const end = tick + n; tick < end; ) table.step(++tick * 50);
+  };
+  const onA = (f) => withTacticsScope(a, () => onTacticsBoards(f.ai));
+  run(40);
+  assert.ok(onA(first) && onA(mate), 'both fight the first seat, on its board');
+  const b = tableSeat(2, [-12, 0, 0]);
+  table.join(CEMETERY, b);
+  foes.hit(b, { i: first.i, kind: 'arrow', dmg: 1 }, tick * 50);
+  run(1);
+  assert.equal(first.target, b, 'struck by the second seat, it hunts that one');
+  assert.ok(!onA(first), 'and its place on the first seat\'s board is gone, though its brain stays fresh');
+  assert.ok(onA(mate), 'its mate keeps its own');
+  foes.hit(a, { i: mate.i, kind: 'arrow', dmg: 1e6 }, tick * 50);
+  assert.ok(mate.dead, 'the mate dies');
+  assert.ok(!onA(mate), 'and its place goes with it, not a tick later');
+  run(20);
+  assert.ok(withTacticsScope(b, () => onTacticsBoards(first.ai)), 'the turned foe fights on the second seat\'s board');
 });
