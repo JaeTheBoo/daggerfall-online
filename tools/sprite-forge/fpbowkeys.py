@@ -25,12 +25,12 @@ import fpstage  # noqa: E402
 SPEC = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'specs', 'WEAPON09.json')
 # each frame: the grip's middle, the upper collar, the arrow's point and its nock (where the string crosses the arrow's
 # line) on the 320x200 screen (None where not seen), points on the braced string (a drawn one's is the nock's: past
-# it Daggerfall's string does not run as a drawn one would), and its stage: the arrow nocked, the drawing hand there,
-# how far the string is drawn; where the hand is, the end of its index's bone along the arrow, the index's knuckle and
-# the curled middle finger's
+# it Daggerfall's string does not run as a drawn one would) and on the shaft, and its stage: the arrow nocked, the
+# drawing hand there, how far the string is drawn; where the hand is, its index's middle joint and knuckle and the
+# curled middle finger's
 LANDMARKS = {
     0: dict(grip=(209, 195), collar=(254, 173), head=(191, 156), nock=None, string=((320, 188), (296, 199)), arrow=1,
-            hand=0, draw=0.0),
+            hand=0, draw=0.0, shaft=((196, 192),)),
     1: dict(grip=(192, 160), collar=(242, 126), head=(181, 136), nock=(229, 175), string=(), arrow=1, hand=1,
             draw=0.05, pip=(213, 169), mcp=(254, 162), curl=(236, 196)),
     2: dict(grip=(194, 138), collar=(237, 101), head=(192, 119), nock=(248, 141), string=(), arrow=1, hand=1,
@@ -54,7 +54,7 @@ def marks(S):
     (the end of the bone along the arrow), and of the middle finger's middle joint, a curled finger's knuckle."""
     import fparm
     v = fpbow._rest_arm(S, 'R')[0] * fparm.MIRROR   # the rig is the left arm's
-    k = S['hand']
+    k = fpbow.hand_k(S, 'R')
     R = fparm._RIGS[(k, S.get('cuff') or k, len(v))]
     index, middle = R['f0'], R['f1']
     near = lambda at, among: among[np.linalg.norm(v[among] - at, axis=1) < 0.012 * k]   # noqa: E731
@@ -104,16 +104,17 @@ def _residuals(x, S, t, elbows, hand):
         if t.get(k) is not None:
             w = HAND_WEIGHT if k in HAND else 1.0
             r += [(at[k][0] - t[k][0]) * w, (at[k][1] - t[k][1]) * w]
-    a, b = np.array(at['nock'][:2]), np.array(at['top'][:2])   # the string from the nock to the upper tip
-    n = np.array([b[1] - a[1], a[0] - b[0]]) / max(np.linalg.norm(b - a), 1e-9)
-    r += [float((np.array(q) - a) @ n) for q in t['string']]
+    for (one, two), seen in ((('nock', 'top'), t['string']), (('nock', 'head'), t.get('shaft', ()))):
+        a, b = np.array(at[one][:2]), np.array(at[two][:2])   # the string to its upper tip; the arrow to its point
+        n = np.array([b[1] - a[1], a[0] - b[0]]) / max(np.linalg.norm(b - a), 1e-9)
+        r += [float((np.array(q) - a) @ n) for q in seen]
     # the bow arm's elbow under the screen in the fist's own column and toward the eye: the forearm foreshortened
     # behind the fist, as Daggerfall's is, never laid along the stave
     u, v, d = at['elbow_L']
     girth = S['focal'] * 0.06 * S['arm_r'] / max(d, 0.05)   # the sleeve's open end, as big as it draws
     r += [max(0.0, 215 + girth - v) * 0.5, max(0.0, abs(u - t['grip'][0]) - 25) * 0.8, max(0.0, 0.18 - d) * 200,
           max(0.0, d - 0.75 * at['grip'][2]) * 150]
-    # the bow hand's back toward the eye, as Daggerfall paints it: the outline alone cannot tell a back from a palm
+    # the bow fist's back toward the eye, as Daggerfall paints it: the outline alone cannot tell a back from a palm
     r += [max(0.0, 0.5 - eye_of(back, P[list(pts).index('grip')])) * 60]
     if t['hand']:   # the drawing arm's past the right edge, level with the hand or below it; never at the eye
         u, v, d = at['elbow_R']

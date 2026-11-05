@@ -29,6 +29,7 @@ THUMB_LEN = (0.04, 0.031, 0.027)
 THUMB_R = (0.019, 0.0162, 0.0145)
 THUMB_TOWARD = (0.5, -0.8, 0.2)         # the way its bend curls it: across the palm and under it
 BLEND = (0.008, 0.006, 0.005)           # how far each side of a knuckle, middle joint and last joint the bend blends
+KNUCKLE_SKIN = 2.0                      # a fused hand's knuckle bends across this many times as wide a band
 WRIST_BLEND = 0.014
 
 # the pose's joints beyond the arm's place: (name, the fit's step, its bounds, the prior's unit, its rest), degrees
@@ -108,10 +109,9 @@ def _rounded(s, end, r):
     return np.sqrt(np.maximum(1.0 - t * t, 0.0)) * 0.97 + 0.03
 
 
-def _finger(i, long=1.0, slim=1.0):
-    """One finger straight along its fan, in a thick glove: a little flatter than round, a proud knuckle where it
-    leaves the hand, each joint a rounded bump on its back with a slight waist past it, tapering to a rounded tip;
-    `long` times its length and `slim` times its girth."""
+def _finger_profile(i, long=1.0, slim=1.0):
+    """A finger's tube by numbers: its rings' places along it `s`, their half widths, half heights and the lift of
+    their backs, and how far its middle drops below its line."""
     r, (L1, L2, L3) = FINGER_R[i] * slim, (x * long for x in FINGER_LEN[i])
     end = L1 + L2 + L3
     s = np.concatenate([np.linspace(-0.02, end - 0.9 * r, 44), end - 0.9 * r + 0.9 * r * np.sin(np.linspace(0.08, 1.0, 10) * np.pi / 2)])
@@ -120,7 +120,28 @@ def _finger(i, long=1.0, slim=1.0):
          - 0.035 * _gauss(s, L1 + 0.008, 0.003) - 0.03 * _gauss(s, L1 + L2 + 0.006, 0.0025))
     w = r * g * _rounded(s, end, 0.9 * r)
     lift = r * (0.3 * _gauss(s, 0.0, 0.005) + 0.14 * _gauss(s, L1, 0.004) + 0.1 * _gauss(s, L1 + L2, 0.0035))
-    return _tube(_knuckle(i), _fan(FINGER_FAN[i]), (0.0, 1.0, 0.0), s, w, 0.82 * w, lift=lift, drop=0.05 * r)
+    return s, w, 0.82 * w, lift, 0.05 * r
+
+
+def _finger(i, long=1.0, slim=1.0):
+    """One finger straight along its fan, in a thick glove: a little flatter than round, a proud knuckle where it
+    leaves the hand, each joint a rounded bump on its back with a slight waist past it, tapering to a rounded tip;
+    `long` times its length and `slim` times its girth."""
+    s, w, h, lift, drop = _finger_profile(i, long, slim)
+    return _tube(_knuckle(i), _fan(FINGER_FAN[i]), (0.0, 1.0, 0.0), s, w, h, lift=lift, drop=drop)
+
+
+def _finger_field(P, i, long=1.0, slim=1.0):
+    """A finger's distance field: its tube's (`_finger`) rings as a superellipse swept along its line."""
+    s, w, h, lift, drop = _finger_profile(i, long, slim)
+    a, way = _knuckle(i), _fan(FINGER_FAN[i])
+    up = _unit(np.array([0.0, 1.0, 0.0]) - way * way[1])
+    side = np.cross(up, way)
+    q = P - a
+    t = q @ way
+    W, H, Hb = np.interp(t, s, w), np.interp(t, s, h + lift), np.interp(t, s, h)
+    d = _superellipse(q @ side, q @ up + drop, W, W, H, Hb, 2.6)
+    return np.maximum(d, np.maximum(s[0] - t, t - s[-1]))
 
 
 def _superellipse(x, y, w, wl, h, hb, power):
@@ -218,6 +239,43 @@ def _thumb_girth(v, girth):
     return on + (v - on) * (1.0 + (girth - 1.0) * w)[:, None]
 
 
+JOIN = 0.005   # how wide each finger's root blends into the hand, so no seam shows at its knuckle
+_FUSED = {}
+
+
+def fused(thumb=1.0, fingers=1.0, slim=1.0, res=0.002):
+    """The whole hand as one surface: the palm, the thumb and the fingers, each finger's root blended into the hand
+    (JOIN) as the thumb's is (WEB), the fingers apart, so a groove stays between them and no seam shows at a knuckle.
+    Meshed once (marching cubes); each vertex is the piece whose own surface it lies nearest. Gives (vertices,
+    triangles, the piece of each vertex, an index into PIECES)."""
+    key = (thumb, fingers, slim, res)
+    if key not in _FUSED:
+        from skimage.measure import marching_cubes
+        reach = max(sum(FINGER_LEN[i]) for i in range(4)) * fingers
+        lo = np.array([-0.1, -0.07, WRIST - 0.03])
+        hi = np.array([0.075, 0.045, WRIST + KNUCKLES + reach + 0.012])
+        n = np.ceil((hi - lo) / res).astype(int) + 1
+        axes = [lo[i] + np.arange(n[i]) * res for i in range(3)]
+        X, Y, Z = np.meshgrid(*axes, indexing='ij')
+
+        def fields(P):
+            hand = _smin(_palm_field(P), _thumb_field(P), WEB)
+            each = np.stack([_finger_field(P, i, fingers, slim) for i in range(4)])
+            return _smin(hand, each.min(axis=0), JOIN), np.concatenate([hand[None], each])
+        f = fields(np.stack([X.ravel(), Y.ravel(), Z.ravel()], axis=1))[0].reshape(n)
+        v, t, _, _ = marching_cubes(f, 0.0, spacing=(res, res, res))
+        v = v + lo
+        c = v[t].mean(axis=1)   # its faces turned to face out: the field rises outward
+        nrm = np.cross(v[t[:, 1]] - v[t[:, 0]], v[t[:, 2]] - v[t[:, 0]])
+        nrm /= np.maximum(np.linalg.norm(nrm, axis=1, keepdims=True), 1e-12)
+        if np.mean(fields(c + nrm * 1e-3)[0] > fields(c)[0]) < 0.5:
+            t = t[:, ::-1]
+        piece = np.argmin(fields(v)[1], axis=0)
+        v = _thumb_girth(v, thumb) if thumb != 1.0 else v
+        _FUSED[key] = (v.astype(np.float64), t.astype(np.int64), piece.astype(np.int64))
+    return _FUSED[key]
+
+
 def meshes(thumb=1.0, fingers=1.0, slim=1.0):
     """Each piece's mesh, straight, by name: (vertices, triangles). The palm's piece holds the thumb, grown from it
     with no seam, `thumb` times as thick; each finger is its own, `fingers` times as long and `slim` times as thick,
@@ -226,10 +284,12 @@ def meshes(thumb=1.0, fingers=1.0, slim=1.0):
     return {'palm': (_thumb_girth(v, thumb), t), **{f'f{i}': _finger(i, fingers, slim) for i in range(4)}}
 
 
-def rig(v, piece, hand_k, fingers=1.0):
+def rig(v, piece, hand_k, fingers=1.0, fused=False):
     """Each vertex's place on its piece's bones, from the hand's rest mesh `v` (the arm's space, the hand grown
     `hand_k` about the wrist) and the piece each vertex is (`piece`, an index into PIECES, -1 the forearm): what `pose`
-    turns; its fingers `fingers` times as long. Returns a dict of arrays."""
+    turns; its fingers `fingers` times as long. A `fused` hand is one surface: each knuckle bends across a wider band,
+    and the palm's end over it follows it as skin does, so the surface bends without a crease. Returns a dict of
+    arrays."""
     wrist = np.array([0.0, 0.0, WRIST])
     grow = lambda p: wrist + (np.asarray(p) - wrist) * hand_k   # noqa: E731
     out = {'piece': piece, 'k': hand_k, 'wrist': wrist,
@@ -241,8 +301,9 @@ def rig(v, piece, hand_k, fingers=1.0):
         L1, L2, _ = (x * hand_k * fingers for x in FINGER_LEN[i])
         b0, b1, b2 = (x * hand_k for x in BLEND)
         on = piece == PIECES.index(f'f{i}')
+        k0 = KNUCKLE_SKIN * b0 if fused else b0
         out[f'f{i}'] = {'on': on, 'way': d, 'mcp': a, 'pip': a + d * L1, 'dip': a + d * (L1 + L2),
-                        'w': [_smooth((s + b0) / (2 * b0)), _smooth((s - L1 + b1) / (2 * b1)),
+                        'w': [_smooth((s + k0) / (2 * k0)), _smooth((s - L1 + b1) / (2 * b1)),
                               _smooth((s - L1 - L2 + b2) / (2 * b2))]}
     # the thumb is the palm piece's: a vertex is the thumb's as far as it lies past the thumb's root and near its line,
     # so the web between it and the hand stretches as it turns
@@ -252,6 +313,15 @@ def rig(v, piece, hand_k, fingers=1.0):
     across = np.linalg.norm((v - a) - np.outer(s, d), axis=1)
     thumb = (piece == PIECES.index('palm')) * _smooth((s + 0.004 * hand_k) / (0.02 * hand_k)) \
         * _smooth((0.03 * hand_k - across) / (0.012 * hand_k))
+    if fused:   # the palm's end over each knuckle bends with it, shared between neighbouring fingers
+        palm = (piece == PIECES.index('palm')) * (1.0 - thumb)
+        near = np.array([np.exp(-0.5 * ((v[:, 0] - out[f'f{i}']['mcp'][0]) / (0.0095 * hand_k)) ** 2)
+                         for i in range(4)])
+        share = near / np.maximum(near.sum(axis=0), 1e-9)
+        k0 = KNUCKLE_SKIN * BLEND[0] * hand_k
+        for i in range(4):
+            F = out[f'f{i}']
+            F['palm'] = palm * share[i] * _smooth(((v - F['mcp']) @ F['way'] + k0) / (2 * k0))
     Lm, Lp, _ = (x * hand_k for x in THUMB_LEN)
     b = BLEND[1] * hand_k
     out['thumb'] = {'on': thumb > 0, 'way': d, 'cmc': a, 'mcp': a + d * Lm, 'ip': a + d * (Lm + Lp),
@@ -295,6 +365,9 @@ def pose(v, R, P):
         x = _turn(x, F['mcp'], flex, knuckle + CURL_KNUCKLE * own + own_k, F['w'][0][on])
         x = _turn(x, F['mcp'], [0.0, 1.0, 0.0], spread * SPREAD_SHARE[i], F['w'][0][on])
         out[on] = x
+        if 'palm' in F:   # a fused hand's palm end over this knuckle, following it
+            skin = F['palm'] > 0
+            out[skin] = _turn(out[skin], F['mcp'], flex, knuckle + CURL_KNUCKLE * own + own_k, F['palm'][skin])
     T = R['thumb']
     on = T['on']
     if on.any():
