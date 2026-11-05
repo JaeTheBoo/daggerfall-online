@@ -2492,24 +2492,31 @@
      "warcry"
     ],
     "boots_adamantium": [
+     "walk",
      "idle"
     ],
     "boots_chain": [
+     "walk",
      "idle"
     ],
     "boots_daedric": [
+     "walk",
      "idle"
     ],
     "boots_dwarven": [
+     "walk",
      "idle"
     ],
     "boots_ebony": [
+     "walk",
      "idle"
     ],
     "boots_elven": [
+     "walk",
      "idle"
     ],
     "boots_iron": [
+     "walk",
      "idle"
     ],
     "boots_laced": [
@@ -2534,15 +2541,19 @@
      "breathe"
     ],
     "boots_mithril": [
+     "walk",
      "idle"
     ],
     "boots_orcish": [
+     "walk",
      "idle"
     ],
     "boots_silver": [
+     "walk",
      "idle"
     ],
     "boots_steel": [
+     "walk",
      "idle"
     ],
     "bow": [
@@ -2847,39 +2858,51 @@
      "breathe"
     ],
     "cuirass_adamantium": [
+     "walk",
      "idle"
     ],
     "cuirass_chain": [
+     "walk",
      "idle"
     ],
     "cuirass_daedric": [
+     "walk",
      "idle"
     ],
     "cuirass_dwarven": [
+     "walk",
      "idle"
     ],
     "cuirass_ebony": [
+     "walk",
      "idle"
     ],
     "cuirass_elven": [
+     "walk",
      "idle"
     ],
     "cuirass_iron": [
+     "walk",
      "idle"
     ],
     "cuirass_leather": [
+     "walk",
      "idle"
     ],
     "cuirass_mithril": [
+     "walk",
      "idle"
     ],
     "cuirass_orcish": [
+     "walk",
      "idle"
     ],
     "cuirass_silver": [
+     "walk",
      "idle"
     ],
     "cuirass_steel": [
+     "walk",
      "idle"
     ],
     "day_gown": [
@@ -2997,21 +3020,27 @@
      "breathe"
     ],
     "face_adamantium": [
+     "walk",
      "idle"
     ],
     "face_chain": [
+     "walk",
      "idle"
     ],
     "face_daedric": [
+     "walk",
      "idle"
     ],
     "face_dwarven": [
+     "walk",
      "idle"
     ],
     "face_ebony": [
+     "walk",
      "idle"
     ],
     "face_elven": [
+     "walk",
      "idle"
     ],
     "face_hooded": [
@@ -3029,21 +3058,27 @@
      "breathe"
     ],
     "face_iron": [
+     "walk",
      "idle"
     ],
     "face_leather": [
+     "walk",
      "idle"
     ],
     "face_mithril": [
+     "walk",
      "idle"
     ],
     "face_orcish": [
+     "walk",
      "idle"
     ],
     "face_silver": [
+     "walk",
      "idle"
     ],
     "face_steel": [
+     "walk",
      "idle"
     ],
     "fancy_armbands": [
@@ -3175,75 +3210,99 @@
      "bow"
     ],
     "gauntlets_adamantium": [
+     "walk",
      "idle"
     ],
     "gauntlets_chain": [
+     "walk",
      "idle"
     ],
     "gauntlets_daedric": [
+     "walk",
      "idle"
     ],
     "gauntlets_dwarven": [
+     "walk",
      "idle"
     ],
     "gauntlets_ebony": [
+     "walk",
      "idle"
     ],
     "gauntlets_elven": [
+     "walk",
      "idle"
     ],
     "gauntlets_iron": [
+     "walk",
      "idle"
     ],
     "gauntlets_leather": [
+     "walk",
      "idle"
     ],
     "gauntlets_mithril": [
+     "walk",
      "idle"
     ],
     "gauntlets_orcish": [
+     "walk",
      "idle"
     ],
     "gauntlets_silver": [
+     "walk",
      "idle"
     ],
     "gauntlets_steel": [
+     "walk",
      "idle"
     ],
     "greaves_adamantium": [
+     "walk",
      "idle"
     ],
     "greaves_chain": [
+     "walk",
      "idle"
     ],
     "greaves_daedric": [
+     "walk",
      "idle"
     ],
     "greaves_dwarven": [
+     "walk",
      "idle"
     ],
     "greaves_ebony": [
+     "walk",
      "idle"
     ],
     "greaves_elven": [
+     "walk",
      "idle"
     ],
     "greaves_iron": [
+     "walk",
      "idle"
     ],
     "greaves_leather": [
+     "walk",
      "idle"
     ],
     "greaves_mithril": [
+     "walk",
      "idle"
     ],
     "greaves_orcish": [
+     "walk",
      "idle"
     ],
     "greaves_silver": [
+     "walk",
      "idle"
     ],
     "greaves_steel": [
+     "walk",
      "idle"
     ],
     "helm": [
@@ -3260,12 +3319,15 @@
      "breathe"
     ],
     "helm_adamantium": [
+     "walk",
      "idle"
     ],
     "helm_chain": [
+     "walk",
      "idle"
     ],
     "helm_daedric": [
+     "walk",
      "idle"
     ],
     "helm_dark": [
@@ -3282,30 +3344,39 @@
      "breathe"
     ],
     "helm_dwarven": [
+     "walk",
      "idle"
     ],
     "helm_ebony": [
+     "walk",
      "idle"
     ],
     "helm_elven": [
+     "walk",
      "idle"
     ],
     "helm_iron": [
+     "walk",
      "idle"
     ],
     "helm_leather": [
+     "walk",
      "idle"
     ],
     "helm_mithril": [
+     "walk",
      "idle"
     ],
     "helm_orcish": [
+     "walk",
      "idle"
     ],
     "helm_silver": [
+     "walk",
      "idle"
     ],
     "helm_steel": [
+     "walk",
      "idle"
     ],
     "hood": [
@@ -3501,36 +3572,47 @@
      "breathe"
     ],
     "pauldrons_adamantium": [
+     "walk",
      "idle"
     ],
     "pauldrons_daedric": [
+     "walk",
      "idle"
     ],
     "pauldrons_dwarven": [
+     "walk",
      "idle"
     ],
     "pauldrons_ebony": [
+     "walk",
      "idle"
     ],
     "pauldrons_elven": [
+     "walk",
      "idle"
     ],
     "pauldrons_iron": [
+     "walk",
      "idle"
     ],
     "pauldrons_leather": [
+     "walk",
      "idle"
     ],
     "pauldrons_mithril": [
+     "walk",
      "idle"
     ],
     "pauldrons_orcish": [
+     "walk",
      "idle"
     ],
     "pauldrons_silver": [
+     "walk",
      "idle"
     ],
     "pauldrons_steel": [
+     "walk",
      "idle"
     ],
     "peasant_blouse": [
@@ -4055,39 +4137,51 @@
      "bow"
     ],
     "under_adamantium": [
+     "walk",
      "idle"
     ],
     "under_chain": [
+     "walk",
      "idle"
     ],
     "under_daedric": [
+     "walk",
      "idle"
     ],
     "under_dwarven": [
+     "walk",
      "idle"
     ],
     "under_ebony": [
+     "walk",
      "idle"
     ],
     "under_elven": [
+     "walk",
      "idle"
     ],
     "under_iron": [
+     "walk",
      "idle"
     ],
     "under_leather": [
+     "walk",
      "idle"
     ],
     "under_mithril": [
+     "walk",
      "idle"
     ],
     "under_orcish": [
+     "walk",
      "idle"
     ],
     "under_silver": [
+     "walk",
      "idle"
     ],
     "under_steel": [
+     "walk",
      "idle"
     ],
     "vest": [
