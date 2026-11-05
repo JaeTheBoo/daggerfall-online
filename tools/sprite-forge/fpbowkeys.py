@@ -44,8 +44,9 @@ LANDMARKS = {
     6: dict(grip=(205, 186), collar=(251, 166), head=None, nock=None, string=((320, 177), (276, 197)), arrow=0,
             hand=0, draw=0.0),
 }
-FREE = ['bu', 'bv', 'depth', 'tu', 'tv', 'roll', 'draw', 'l_turn', 'l_lean', 'r_roll', 'r_hook', 'r_curl', 'loose']
-DEPTH = 0.56   # metres from the eye to the grip: the archer holds the bow at arm's length the whole shot
+FREE = ['bu', 'bv', 'depth', 'tu', 'tv', 'roll', 'draw', 'l_turn', 'l_lean', 'r_roll', 'r_hook', 'r_curl', 'loose',
+        'fly_yaw', 'fly_pitch']
+DEPTH = 0.6   # metres from the eye to the grip: the archer holds the bow at arm's length the whole shot
 HAND_WEIGHT = 0.5   # the hand's points read less surely than the bow's own
 HAND = ('pip', 'mcp', 'curl')
 
@@ -74,8 +75,14 @@ def _points(S, p, elbows, hand):
     top = fpbow.bow_curve(S, p['draw'])[0][-1]
     way = d / np.linalg.norm(d)
     out = {'grip': np.zeros(3), 'collar': np.array([0.0, 0.0, 0.45 * S['grip_len']]), 'nock': nock,
-           'head': nock + way * (S['arrow_len'] + p['loose']), 'tail': nock + way * p['loose'],
-           'top': np.array([0.0, top[0], top[1]])}
+           'head': nock + way * S['arrow_len'], 'top': np.array([0.0, top[0], top[1]])}
+    if p['loose'] > 0:   # the loosed arrow, as `fpbow.scene` flies it
+        turn = fpbow._rot([0, 0, 1], p['fly_yaw']) @ fpbow._rot([1, 0, 0], p['fly_pitch'])
+        fly = turn @ way
+        tail = turn @ (nock - rest) + rest + fly * p['loose']
+        out['tail'], out['head'] = tail, tail + fly * S['arrow_len']
+    else:
+        out['tail'] = nock
     out['elbow_L'] = lv[elbows['L']].mean(0)
     out['back_L'] = fpbow.bow_back(S, p)   # the way the back of the bow fist faces
     rv = fpbow.drawing_arm(S, p, nock, rest)[0]
@@ -125,7 +132,8 @@ def _residuals(x, S, t, elbows, hand):
         if t.get('mcp') is None:   # its knuckle past the right edge
             r += [max(0.0, 322 - at['mcp'][0])]
     r += [(p[k] - fpbow.REST[k]) / 30.0 for k in ('r_hook', 'r_curl')]   # the fingers hooked as at rest unless shown
-    r += [(p['depth'] - DEPTH) * 300, 0.0 if t.get('loose') else p['loose'] * 100]
+    r += [(p['depth'] - DEPTH) * 150, 0.0 if t.get('loose') else p['loose'] * 100]
+    r += [p[k] / 10.0 * (1.0 if t.get('loose') else 10.0) for k in ('fly_yaw', 'fly_pitch')]
     return np.array(r + [short * 300, (p['draw'] - t['draw']) * (20 if t['hand'] else 50)], float)
 
 
@@ -135,8 +143,8 @@ def solve(S, f, t):
     hand = marks(S)
     g, c = np.array(t['grip'], float), np.array(t['collar'], float)
     axis = (c - g) / np.linalg.norm(c - g)
-    lo = [g[0] - 60, g[1] - 60, 0.2, -2000, -2000, -400, 0.0, -90, -40, -400, 0.0, 0.0, 0.0]
-    hi = [g[0] + 60, g[1] + 60, 1.2, 2000, 2000, 400, 1.0, 90, 40, 400, 100.0, 115.0, 40.0]
+    lo = [g[0] - 60, g[1] - 60, 0.2, -2000, -2000, -400, 0.0, -90, -40, -400, 0.0, 0.0, 0.0, -60, -60]
+    hi = [g[0] + 60, g[1] + 60, 1.2, 2000, 2000, 400, 1.0, 90, 40, 400, 100.0, 115.0, 40.0, 60, 60]
     best = None
     # the archer's side of the bow toward the eye; the drawing hand turned every way about the arrow it holds
     hands = (-120.0, -40.0, 40.0, 120.0) if t['hand'] else (0.0,)
@@ -144,7 +152,7 @@ def solve(S, f, t):
         for turn in (-30.0, 0.0, 30.0):
             for rr in hands:
                 x0 = [g[0], g[1], DEPTH, g[0] + axis[0] * 500, g[1] + axis[1] * 500, roll, t['draw'], turn, 20.0,
-                      rr, fpbow.REST['r_hook'], fpbow.REST['r_curl'], 3.0 if t.get('loose') else 0.0]
+                      rr, fpbow.REST['r_hook'], fpbow.REST['r_curl'], 3.0 if t.get('loose') else 0.0, 0.0, 0.0]
                 sol = least_squares(_residuals, x0, args=(S, t, elbows, hand), bounds=(lo, hi), diff_step=1e-3,
                                     max_nfev=400)
                 if best is None or sol.cost < best.cost:
@@ -181,15 +189,15 @@ def main():
     args = ap.parse_args()
     base = SPEC[:-len('.json')]
     todo = {int(f): LANDMARKS[int(f)] for f in args.frames.split(',')} if args.frames else LANDMARKS
-    order = ['base', 'depth', 'tip', 'roll', 'draw', 'arrow', 'loose', 'hand_r', 'r_roll', 'r_hook', 'r_curl',
-             'l_turn', 'l_lean']
+    order = ['base', 'depth', 'tip', 'roll', 'draw', 'arrow', 'loose', 'fly_yaw', 'fly_pitch', 'hand_r', 'r_roll',
+             'r_hook', 'r_curl', 'l_turn', 'l_lean']
     keys = json.load(open(base + '-keys.json')) if args.frames else {}
     with Pool(len(todo)) as pool:   # a frame a process
         solved = pool.map(_key, todo.items())
     for f, p, cost in solved:
         t = LANDMARKS[f]
         p.update(arrow=float(t['arrow']), hand_r=float(t['hand']), draw=t['draw'])
-        hold = ['roll', 'arrow', 'loose', 'draw', 'hand_r', 'r_roll', 'r_hook', 'r_curl']
+        hold = ['roll', 'arrow', 'loose', 'fly_yaw', 'fly_pitch', 'draw', 'hand_r', 'r_roll', 'r_hook', 'r_curl']
         keys[f'0:{f}'] = {**{k: _num(p[k]) for k in order}, 'hold': sorted(hold)}
         print(f'frame {f}: {cost:.1f} off its landmarks', flush=True)
     keys = {f'0:{f}': keys[f'0:{f}'] for f in LANDMARKS}

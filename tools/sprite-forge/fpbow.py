@@ -53,7 +53,9 @@ WOOD, WRAP, STRING, SHAFT, FLETCH, HEAD, COLLAR = range(len(fparm.mats()), len(M
 JOINTS = (
     ('draw', 0.04, (0.0, 1.0), 0.3, 0.0),
     ('arrow', 0.0, (0.0, 1.0), 1.0, 1.0),
-    ('loose', 0.0, (0.0, 40.0), 1.0, 0.0),        # metres the loosed arrow has flown on down its line
+    ('loose', 0.0, (0.0, 40.0), 1.0, 0.0),        # metres the loosed arrow has flown, leaving the rest
+    ('fly_yaw', 0.0, (-60.0, 60.0), 10.0, 0.0),   # the way it flies off its line: about the stave's axis
+    ('fly_pitch', 0.0, (-60.0, 60.0), 10.0, 0.0),   # and about the bow's width
     ('hand_r', 0.0, (0.0, 1.0), 1.0, 1.0),
     ('r_roll', 6.0, (-180.0, 180.0), 30.0, 0.0),  # the drawing hand about the arrow, its index above it at 0
     ('r_hook', 6.0, (0.0, 100.0), 30.0, 60.0),    # its other fingers' knuckles, hooked under the arrow
@@ -539,9 +541,10 @@ def scene(S, pose=None, straight=False):
     nock = nock_point(S, draw, rest)
     sv, sq = _string(pts, nock)
     av, aq, am = _arrow(S, *((np.zeros(3), np.array([0.0, 1.0, 0.0])) if straight else (nock, rest)))
-    if p['loose'] > 0 and not straight:   # shot: flown on down its line, the hands let go
-        way = (rest - nock) / np.linalg.norm(rest - nock)
-        av = av + way * p['loose']
+    if p['loose'] > 0 and not straight:   # shot: turned to its flight about the rest and flown on, the hands let go
+        turn = _rot([0, 0, 1], p['fly_yaw']) @ _rot([1, 0, 0], p['fly_pitch'])
+        way = turn @ ((rest - nock) / np.linalg.norm(rest - nock))
+        av = (av - rest) @ turn.T + rest + way * p['loose']
     if p['arrow'] < 0.5:
         av = np.repeat(rest[None], len(av), axis=0)
     rv, rq, rm = drawing_arm(S, p, nock, rest)
