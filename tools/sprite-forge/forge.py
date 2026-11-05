@@ -21,7 +21,7 @@ from mathutils import Matrix, Vector  # noqa: E402
 
 import anatomy  # noqa: E402
 import model  # noqa: E402
-from gear import arrow_mesh, bow_tips, build_bow, build_weapon, string_mesh  # noqa: E402
+from gear import arrow_mesh, bow_tips, build_bow, build_sparks, build_weapon, string_mesh  # noqa: E402
 import poses  # noqa: E402
 import shape  # noqa: E402
 import stage  # noqa: E402
@@ -45,8 +45,18 @@ class Fighter:
         self.parts, self.skins, self.hands = model.build_body(self.M, outfit)
         self.axe = build_weapon(self.M, weapon)   # the weapon in the right hand, whatever it is
         self.bow = build_bow(self.M)
+        self.bow_kind = 'long'
+        self.sparks = build_sparks()   # the spell's spark at each size, shown where a frame casts it
         self.extra = []
         self.shaped()
+
+    def arm_bows(self, obs, kind):
+        """Hold `obs` (straight bows of type `kind`, gear.py `build_metal_bow`) in place of the bow, each bent and
+        strung as it is drawn."""
+        for ob in self.bow:
+            bpy.data.objects.remove(ob, do_unlink=True)
+        self.bow, self.bow_kind = list(obs), kind
+        self.bow_rest = [coords(ob.data) for ob in self.bow]
 
     def shaped(self):
         """Lay the fitted proportions (shape.py) on every mesh. The bow stays straight: `place` bends it each frame."""
@@ -87,6 +97,11 @@ class Fighter:
         if axe_m is not None:
             for ob in self.axe:
                 ob.matrix_world = axe_m
+        spark = gear.get('spark')   # (where, its size): the one that size shown there, the others hidden
+        for size, ob in enumerate(self.sparks, 1):
+            ob.hide_render = not spark or spark[1] != size
+            if spark and spark[1] == size:
+                ob.matrix_world = spark[0]
         bow_m = gear.get('bow')
         self.show(self.bow, bow_m is not None)
         if bow_m is not None:
@@ -95,7 +110,7 @@ class Fighter:
                 ob.data.vertices.foreach_set('co', shape.transform(ob.name, rest, draw=draw).ravel())
                 ob.data.update()
                 ob.matrix_world = bow_m
-            a, b = bow_tips(draw)
+            a, b = bow_tips(draw, self.bow_kind)
             a, b = bow_m @ a, bow_m @ b
             nock = gear.get('nock') or (a + b) / 2
             self.extra.append(string_mesh(self.M, a, nock, b))
@@ -162,6 +177,28 @@ def crop(work, canvas, place):
     return out, int(clipped // 255)
 
 
+def best_place(works, outlines, canvas):
+    """The canvas pixel for the root that overlaps the classic outlines most (mean IoU over the record's frames)."""
+    cw, ch = canvas
+    refs = [np.array([c != '0' for c in o], dtype=bool).reshape(ch, cw) for o in outlines]
+    masks = [w[..., 3] > 0 for w in works]
+    # the feet rest on the canvas's last row, as every classic record's do
+    lowest = max(int(np.nonzero(m.any(axis=1))[0].max()) for m in masks)
+    best = (-1.0, None)
+    for py in [ch - 1 - (lowest - stage.ROOT_PX[1])]:
+        for px in range(-cw // 2, cw + cw // 2):
+            score = 0.0
+            for m, ref in zip(masks, refs):
+                pic, cut = crop(np.dstack([m] * 4).astype(np.uint8) * 255, canvas, (px, py))
+                ours = pic[..., 3] > 0
+                union = (ours | ref).sum() + cut   # what falls past the canvas is ours alone
+                score += (ours & ref).sum() / union if union else 0.0
+            score /= len(refs)
+            if score > best[0]:
+                best = (score, (px, py))
+    return best
+
+
 def write_spec(path, spec):
     rows = ',\n'.join('  ' + json.dumps(r) for r in spec['records'])
     head = {k: v for k, v in spec.items() if k != 'records'}
@@ -183,9 +220,11 @@ def main():
     poses.load_fit(args.spec.replace('.json', '-fit.json'))
     poses.load_spec(spec)
     shape.load_shape(args.spec.replace('.json', '-shape.json'))
-    materials.load_tint(args.spec.replace('.json', '-colour.json'))
-    stage.load_light(args.spec.replace('.json', '-light.json'))
-    grade_path = args.spec.replace('.json', '-grade.json')
+    # its colours: its own, or those of the archive whose body it wears (`colours`: the mages wear the fighters')
+    colours = os.path.join(os.path.dirname(args.spec), f"{spec.get('colours', spec['archive'])}.json")
+    materials.load_tint(colours.replace('.json', '-colour.json'))
+    stage.load_light(colours.replace('.json', '-light.json'))
+    grade_path = colours.replace('.json', '-grade.json')
     if os.path.exists(grade_path):
         GRADE.update(json.load(open(grade_path)))
     stage.PX_PER_M *= shape.SHAPE['scale']

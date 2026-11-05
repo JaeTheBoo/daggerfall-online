@@ -1,9 +1,10 @@
 """A weapon's first-person frames for each metal: the first-person forge's own render of its archive, its fitted poses,
-lights and grade, with each metal's weapon in the hand - the long blade's (blades.py, WEAPON04.CIF) or the
-battleaxe's (axes.py, WEAPON08.CIF).
+lights and grade, with each metal's weapon in the hand - the long blade's (blades.py, WEAPON04.CIF), the
+battleaxe's (axes.py, WEAPON08.CIF) or the staff's (staffs.py, WEAPON01.CIF).
 
     python -I tools/sprite-forge/fpmetals.py --out public/art/studio/forge/WEAPON04 [--metals Iron,Daedric]
     python -I tools/sprite-forge/fpmetals.py --weapon battleaxe --out public/art/studio/forge/WEAPON08
+    python -I tools/sprite-forge/fpmetals.py --weapon staff --out public/art/studio/forge/WEAPON01
 
 Writes `<FILE>.CIF_<record>-<frame>_<Metal>.png` beside the forge's metal-less frames, which stay the steel's. The
 metal is still rendered grey and the game still dyes it: a metal's frames give it its own shape, its dye its colour. A
@@ -22,7 +23,9 @@ import fpforge  # noqa: E402
 import fpmodel  # noqa: E402
 
 SPECS = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'specs')
-SPEC = {'longblade': os.path.join(SPECS, 'WEAPON04.json'), 'battleaxe': os.path.join(SPECS, 'WEAPON08.json')}
+SPEC = {'longblade': os.path.join(SPECS, 'WEAPON04.json'), 'battleaxe': os.path.join(SPECS, 'WEAPON08.json'),
+        'staff': os.path.join(SPECS, 'WEAPON01.json')}
+LASH = (0.3, 0.19, 0.1)   # an orcish staff's rawhide lashings
 
 
 GLOW = (1.0, 0.42, 0.06)   # a daedric vein's light: past any lamp's, and never grey, so no dye touches it
@@ -72,22 +75,45 @@ def wield(metal, weapon='longblade'):
     return base, palette
 
 
+def wield_staff(metal):
+    """Put `metal`'s staff in the first-person forge's hand: its mesh in the staff's materials, its cord graded as its
+    wood is. Gives back what to restore."""
+    import materials
+    base, palette, load = dict(fpmodel.WEAPONS['staff']), fpmodel.palette, fpforge.load
+    fpmodel.WEAPONS['staff'] = {**base, 'parts': {'staff': fpmodel.metal_staff(metal)}, 'mats': fpmodel.STAFF_MATS}
+    fpmodel.palette = lambda: {**palette(), 'lash': fpmodel._diffuse(materials.plain('lash', LASH, rough=0.9)),
+                               'glow': _glow()}
+
+    def graded(path):
+        spec = load(path)
+        fpforge.GRADE.setdefault('lash', fpforge.GRADE.get('staff'))
+        return spec
+    fpforge.load = graded
+    return base, palette, load
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--out', required=True)
     ap.add_argument('--weapon', default='longblade', choices=sorted(SPEC))
     ap.add_argument('--metals', default=','.join(m for m in blades.METALS if m != 'Steel'))
+    ap.add_argument('--records', default='')
     ap.add_argument('--samples', type=int, default=64)
     args = ap.parse_args()
     os.makedirs(args.out, exist_ok=True)
     for metal in [m for m in args.metals.split(',') if m]:
         work = tempfile.mkdtemp(prefix=f'fpmetal-{metal}-')
-        base, palette = wield(metal, args.weapon)
+        staff = args.weapon == 'staff'
+        held = wield_staff(metal) if staff else wield(metal, args.weapon)
         try:
-            sys.argv = ['fpforge.py', '--spec', SPEC[args.weapon], '--out', work, '--samples', str(args.samples)]
+            sys.argv = ['fpforge.py', '--spec', SPEC[args.weapon], '--out', work, '--samples', str(args.samples),
+                        '--records', args.records]
             fpforge.main()
         finally:
-            fpmodel.WEAPONS[args.weapon], fpmodel.palette = base, palette
+            if staff:
+                fpmodel.WEAPONS['staff'], fpmodel.palette, fpforge.load = held
+            else:
+                fpmodel.WEAPONS[args.weapon], fpmodel.palette = held
         for name in sorted(os.listdir(work)):
             stem, ext = os.path.splitext(name)
             shutil.move(os.path.join(work, name), os.path.join(args.out, f'{stem}_{metal}{ext}'))

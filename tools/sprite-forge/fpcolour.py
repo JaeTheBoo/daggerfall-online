@@ -20,6 +20,14 @@ import fpforge  # noqa: E402
 
 GRADE_AT = (0.5, 2, 5, 10, 20, 30, 40, 50, 60, 70, 80, 90, 95, 98, 99.5)   # the shares a grade maps
 RAMPED = ('gauntlet',)   # graded by brightness onto the reference's own ramp of colours
+# metals graded as one, their brightness onto the band's together, so a collar darker than its wrap stays darker
+SHARED = {'collar': 'wrap', 'head': 'wrap'}
+# metals whose shadow Daggerfall draws off the band, in dark greys no dye touches (the bow's grip): their darkest share,
+# as much as the archive draws grey off the band under them, takes the archive's own colours there
+SHADED = ('wrap',)
+# a material whose colours are the archive's own of a hue, wherever its texels lie (the bow's green fletching): too
+# small to stand on Daggerfall's where our render draws it, it would read the hand or the stave beside it
+HUES = {'fletch': lambda rgb: (rgb[:, 1] > rgb[:, 0] + 12) & (rgb[:, 1] > rgb[:, 2] + 12)}
 RAMP_AT = range(12)       # the ramp's steps, each a twelfth of the reference's texels by brightness
 
 
@@ -37,12 +45,28 @@ def reference_pixels(spec, ref, cls, records=None):
     return np.concatenate(out)
 
 
+def reference_colours(spec, ref, keep, records=None):
+    """Every drawn texel's colour over the fitted records' frames (or `records`') that `keep` keeps."""
+    out = []
+    for r, rec in enumerate(spec['records']):
+        if 'mirror' in rec or (records and r not in records):
+            continue
+        cw, ch = rec['canvas']
+        for f in range(rec['frames']):
+            c = np.array([int(x) for x in ref['records'][r]['frames'][f]]).reshape(ch, cw)
+            rgb = np.frombuffer(bytes.fromhex(ref['records'][r]['rgb'][f]), dtype=np.uint8).reshape(ch, cw, 3)
+            drawn = rgb[c > 0].astype(np.float64)
+            out.append(drawn[keep(drawn)])
+    return np.concatenate(out)
+
+
 def own_pixels(eye, spec, ref, records=None):
     """Each material's rendered pixels over the fitted frames, inside each record's canvas: {name: (all its colours,
     its colours where the reference draws its class, the reference's colours there)}. The pairs are read a texel inside
-    the material's edge, where the two outlines may not line up."""
+    the material's edge, where the two outlines may not line up; and every texel the reference draws under it, ours and
+    theirs side by side, and its class there."""
     from scipy import ndimage as ndi
-    out = {n: ([], [], []) for n in eye.names}
+    out = {n: ([], [], [], [], []) for n in eye.names}
     for r, rec in enumerate(spec['records']):
         if 'mirror' in rec or (records and r not in records) or (not records and str(r) in fpforge.RECORD_GRADE):
             continue
@@ -67,6 +91,9 @@ def own_pixels(eye, spec, ref, records=None):
                 out[n][0].append(work[m][:, :3].astype(np.float64))
                 out[n][1].append(work[pair][:, :3].astype(np.float64))
                 out[n][2].append(theirs[pair])
+                under = ndi.binary_erosion(m) & (cls > 0)   # every texel the reference draws under it, any class
+                out[n][3].append(np.concatenate([work[under][:, :3].astype(np.float64), theirs[under]], axis=1))
+                out[n][4].append(cls[under])
     return {n: tuple(np.concatenate(a) for a in v) for n, v in out.items() if v[0]}
 
 
@@ -130,17 +157,38 @@ def main():
     for n in eye.names:
         if n not in own:
             continue
-        mine, paired, theirs_here = own[n]
+        mine, paired, theirs_here, under, under_cls = own[n]
         if fpforge.CLASSES.get(n) == 5:   # drawn grey: its brightness onto the band's, over every frame
-            lum = mine.mean(axis=1)
+            group = [m for m in own if SHARED.get(m, m) == SHARED.get(n, n) and len(own[m][0])]
+            lum = np.concatenate([own[m][0].mean(axis=1) for m in group])
             theirs = reference_pixels(spec, ref, 5, only)
             if len(lum) < 40 or len(theirs) < 40:
                 continue
+            shade = None
+            if n in SHADED or SHARED.get(n) in SHADED:   # its shadow off the band, in the archive's own dark colours
+                both = np.concatenate([own[m][3] for m in group])
+                rgb = both[:, 3:]   # its shadow is grey: the string, the wood or a glove under it is no shadow of it
+                off = (np.concatenate([own[m][4] for m in group]) != 5) & (rgb.max(axis=1) - rgb.min(axis=1) <= 24)
+                share = off.mean() if len(off) else 0.0
+                if share > 0.05 and off.sum() >= 40:
+                    cut = float(np.percentile(lum, 100.0 * share))
+                    dark, theirs_dark = lum[lum < cut], both[off][:, 3:]
+                    tl = theirs_dark.mean(axis=1)
+                    order = np.argsort(tl)
+                    bins = np.array_split(order, len(RAMP_AT))
+                    shade = [round(cut, 2), [rising(np.percentile(dark, GRADE_AT)).round(2).tolist(),
+                                             np.percentile(tl, GRADE_AT).round(1).tolist(),
+                                             [float(tl[b].mean().round(1)) for b in bins],
+                                             [theirs_dark[b].mean(axis=0).round(1).tolist() for b in bins]]]
+                    lum = lum[lum >= cut]
             src, dst = rising(np.percentile(lum, GRADE_AT)), np.percentile(theirs, GRADE_AT)
-            grade[n] = {'lum': [src.round(2).tolist(), dst.round(1).tolist()]}
-            print(f'{n}: ours {np.percentile(lum, (10, 50, 90)).round()} reference {np.percentile(theirs, (10, 50, 90)).round()}')
+            grade[n] = {'lum': [src.round(2).tolist(), dst.round(1).tolist()], **({'shade': shade} if shade else {})}
+            print(f'{n}: ours {np.percentile(lum, (10, 50, 90)).round()} reference {np.percentile(theirs, (10, 50, 90)).round()}'
+                  + (f', its darkest {100 * share:.0f}% off the band' if shade else ''))
             continue
-        if len(paired) < 40:
+        if n in HUES and len(mine) >= 40:   # its hue's colours, wherever the archive draws them
+            paired, theirs_here = mine, reference_colours(spec, ref, HUES[n], only)
+        if len(paired) < 40 or len(theirs_here) < 40:
             continue
         if n in RAMPED:   # leather: its brightness onto the reference's, share for share, and the colour the reference
             # draws at that brightness (its own ramp), so a highlight is the reference's highlight, never a hue between

@@ -384,6 +384,17 @@ export function frameToColor32(bmp, palette, dye) {
   return { width: bmp.width, height: bmp.height, colors };
 }
 
+/** A frame with another laid over it where that one is drawn (a layer's clear texels leave the frame under them).
+ *  Pure: answers `base`, changed in place, or as it was with nothing over it. @param {any} base @param {any} [top] */
+export function layFrame(base, top) {
+  if (!top) return base;
+  const b = new Uint8Array(base.colors.buffer), t = new Uint8Array(top.colors.buffer);
+  for (let o = 0; o < t.length; o += 4) {
+    if (t[o + 3]) b.set(t.subarray(o, o + 4), o);
+  }
+  return base;
+}
+
 /**
  * Load one weapon's full FP art: every record's frames baked with the
  * material's metal dye and uploaded. Returns
@@ -428,6 +439,9 @@ export async function loadFpsWeaponArt(
   // wear). With a look, a record that has none is the plain frame: bare fists carry material 0, which names Iron.
   const lookOf = (/** @type {number} */ record) => (look ? look(record) : null);
   const forged = await forgeBitmaps(fileName, cif, palette, forgeImage, (record) => (look ? lookOf(record)?.set ?? null : metal));
+  // a look in two layers (combat/bowLook.js: a bow under the hands in the gauntlets worn): the one over it is asked as
+  // its own alone, and laid on with its own dye
+  const overs = look ? await forgeBitmaps(fileName, cif, palette, forgeImage, (record) => lookOf(record)?.over?.set ?? null, true) : null;
   const records = [];
   for (let r = 0; r < cif.recordCount; r++) {
     const size = cif.getSize(r);
@@ -443,8 +457,11 @@ export async function loadFpsWeaponArt(
       const custom = customs[r][f];
       const own = forged[r][f];
       const seen = own ? lookOf(r) : null;
-      const c32 = custom ?? frameToColor32(own ?? cif.getDFBitmap(r, f), palette, seen ? seen.dye : dye);
-      const key = custom ? `fpw:${name}` : `fpw:${own ? 'forge:' : ''}${fileName}:${material}:${seen ? `${seen.set}:` : ''}${r}:${f}`;
+      const over = seen?.over ? overs?.[r]?.[f] ?? null : null;
+      const c32 = custom ?? layFrame(frameToColor32(own ?? cif.getDFBitmap(r, f), palette, seen ? seen.dye : dye),
+        over && frameToColor32(over, palette, seen?.over?.dye ?? null));
+      const set = seen ? `${seen.set}${over ? `+${seen.over.set}` : ''}:` : '';
+      const key = custom ? `fpw:${name}` : `fpw:${own ? 'forge:' : ''}${fileName}:${material}:${set}${r}:${f}`;
       frames.push(renderer.uploadTexture('img', key, c32));
     }
     records.push({ width: size.width, height: size.height, frames });

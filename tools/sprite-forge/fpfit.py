@@ -19,6 +19,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import numpy as np  # noqa: E402
 
+import fpbow  # noqa: E402
 import fpforge  # noqa: E402
 import fpmodel  # noqa: E402
 import fpstage  # noqa: E402
@@ -28,6 +29,7 @@ import fpstage  # noqa: E402
 # and its near end from its far one, where the outline alone reads either way.
 WEIGHTS = {'sil': 0.6, 5: 0.3, 6: 0.2, 7: 0.2, 1: 0.05, 'light': 0.25}
 STEPS = np.array([6.0, 6.0, 0.04, 3.0, 3.0, 15.0])   # base u, v (px), depth (m), far end u, v (px), roll (degrees)
+PLACES = {'base': (0, 1), 'roll': (5,)}   # what of its place a key may hold: its root's screen point, its turn
 JOINT_PULL = 0.01   # a joint past its bounds (fpmodel.joints) costs the fit this much a degree
 # A frame's priors (Frame.priors): its neighbours in the swing, so a swing moves as one motion and no frame turns off
 # on its own where its outline reads two ways, and its key (<spec>-keys.json), typed by hand where even that is not
@@ -36,15 +38,15 @@ PRIOR_UNIT = np.array([40.0, 40.0, 0.15, 30.0, 30.0, 45.0])   # and each joint's
 SMOOTH_PULL, KEY_PULL, PRIOR_CAP = 0.004, 0.02, 25.0
 SHORT_PULL = 2.0   # score lost a metre the far end falls short of its screen point
 # the hand holding the weapon is never on the screen and never over the eye: its root lies past the screen's left,
-# right or foot, below its middle. Score lost a pixel the root stands inside that, and a metre its depth leaves an
-# arm's reach
+# right or foot, below its middle (a weapon whose root is in sight, `root_seen`, the bow's grip, is free of it). Score
+# lost a pixel the root stands inside that, and a metre its depth leaves an arm's reach
 ROOT_PULL, REACH, REACH_PULL = 0.02, (0.12, 0.9), 2.0
 EDGE = 3   # texels of outline on a canvas's edge that say Daggerfall's canvas cut the weapon there
 # what --shape fits, by weapon: a blade's length is the depths' to set, as an arm's and a leg's are
 SHAPE_KEYS = {'longblade': ('focal', 'blade_w', 'blade_t', 'narrow', 'tip', 'tip_k', 'curve', 'bevel', 'fuller_w',
                            'fuller_d', 'fuller_len', 'fuller_floor'),
               'fists': ('focal', 'arm_r', 'fist', 'cuff', 'boot_r', 'foot', 'ankle'),
-              'climbarm': ('arm_r', 'hand', 'cuff'),
+              'climbarm': ('arm_r', 'hand', 'cuff'), 'castarm': ('arm_r', 'hand'),
               # the battleaxe: its socket and spike, each bit's polygon corners (axes.py ANGLES) and centre, its facets
               'battleaxe': ('focal', 'haft_r', 'sock_len', 'sock_r', 'spike_len', 'spike_r',
                             *(f'b_r{k}' for k in range(11)), *(f'k_r{k}' for k in range(11)), 'b_c', 'k_c', 'b_att',
@@ -58,11 +60,12 @@ SHAPE_STEP = {'focal': 20.0, 'blade_w': 0.004, 'blade_t': 0.04, 'narrow': 0.05, 
               'b_att': 0.01, 'k_att': 0.01,
               'bit_t': 0.002, 'ridge': 0.08, 'ridge_at': 0.05, 'prong': 0.006, 'prong_up': 8.0, 'prong_at': 0.05,
               'cheek': 0.04, 'cheek_t': 0.3, 'facet_jitter': 0.1, 'b_scale': 0.05, 'b_tall': 0.05, 'k_scale': 0.05,
-              'k_tall': 0.05}
+              'k_tall': 0.05, 'fingers': 0.05, 'slim': 0.05}
 BOUNDS = {'focal': (120.0, 900.0), 'blade_w': (0.01, 0.2), 'blade_t': (0.05, 0.8), 'narrow': (0.3, 1.2),
           'tip': (0.05, 0.9), 'tip_k': (0.5, 4.0), 'curve': (-0.15, 0.15), 'bevel': (0.05, 0.6), 'fuller_w': (0.05, 0.7),
           'fuller_d': (0.0, 1.2), 'fuller_len': (0.1, 0.95), 'fuller_floor': (0.3, 0.98),
           'arm_r': (0.5, 1.6), 'fist': (0.6, 1.6), 'hand': (0.6, 1.8), 'cuff': (0.3, 9.0), 'thumb': (0.55, 1.3),
+          'fingers': (0.8, 1.5), 'slim': (0.6, 1.2),
           'boot_r': (0.6, 1.6), 'foot': (0.6, 1.6), 'ankle': (70.0, 150.0),
           'haft_len': (0.2, 0.9), 'haft_r': (0.008, 0.035), 'sock_len': (0.06, 0.3), 'sock_r': (0.012, 0.05),
           'spike_len': (0.02, 0.2), 'spike_r': (0.008, 0.04),
@@ -72,6 +75,13 @@ BOUNDS = {'focal': (120.0, 900.0), 'blade_w': (0.01, 0.2), 'blade_t': (0.05, 0.8
           'prong': (0.0, 0.08), 'prong_up': (-30.0, 75.0), 'prong_at': (0.1, 0.9), 'cheek': (0.0, 0.6),
           'cheek_t': (1.0, 5.0), 'facet_jitter': (0.0, 1.5), 'b_scale': (0.4, 2.5), 'b_tall': (0.4, 2.5),
           'k_scale': (0.4, 2.5), 'k_tall': (0.4, 2.5)}
+SHAPE_KEYS['bow'] = fpbow.SHAPE_KEYS   # the bow's own (fpbow.py)
+# the staff's girth, taper and cap; its length is the depths' to set, as a blade's is
+SHAPE_KEYS['staff'] = ('focal', 'staff_r', 'taper', 'cap_len', 'cap_r')
+SHAPE_STEP.update({'staff_r': 0.002, 'taper': 0.05, 'cap_len': 0.005, 'cap_r': 0.05})
+BOUNDS.update({'staff_r': (0.008, 0.06), 'taper': (0.4, 1.2), 'cap_len': (0.01, 0.08), 'cap_r': (0.95, 1.6)})
+SHAPE_STEP.update(fpbow.SHAPE_STEP)
+BOUNDS.update(fpbow.BOUNDS)
 
 
 def pose_of(x, joints=()):
@@ -255,7 +265,8 @@ def evaluate(wpn, fr, x):
     margin = wpn.S['focal'] * fpmodel.root_radius(wpn.weapon, wpn.S, fr.part) / pose['depth']
     past = sum(max(0.0, lo - pose[j[0]], pose[j[0]] - hi) for j in js for lo, hi in (j[2],))
     return (score(img, fr, light, mat, wpn.names) - SHORT_PULL * short
-            - ROOT_PULL * off_screen(*pose['base'], margin) - REACH_PULL * reach - JOINT_PULL * past
+            - (0.0 if fpmodel.WEAPONS[wpn.weapon].get('root_seen') else ROOT_PULL * off_screen(*pose['base'], margin))
+            - REACH_PULL * reach - JOINT_PULL * past
             - sum(w * prior_distance(x, p, js) for p, w in getattr(fr, 'priors', ())))
 
 
@@ -346,11 +357,12 @@ def fit_frame(wpn, fr, iters, restarts, rng, init=None, seed_pose=None, near=(),
     import cma
     steps = steps_for(wpn, fr.part)
     n, js = len(steps), joints_of(wpn, fr.part)
-    for i, j in enumerate(js):   # a key's held joints stay where it holds them
-        if j[0] in held:
-            steps[6 + i] = 0.0
+    # a key's held joints stay where it holds them, and so does what of its place it holds (PLACES)
+    place = [d for name, dims in PLACES.items() if name in held for d in dims]
+    dims = [6 + i for i, j in enumerate(js) if j[0] in held] + place
+    steps[dims] = 0.0
     starts = [(vector_of(init, js), 0.5)] if init else []
-    if init:   # the same place turned about its axis: a fist's sides look alike in outline, not in light
+    if init and 'roll' not in held:   # the same place turned about its axis: a fist's sides look alike in outline
         starts += [(vector_of(dict(init, roll=init.get('roll', 0.0) + a), js), 0.5) for a in (90.0, 180.0, 270.0)]
     starts += [(vector_of(p, js), 0.8) for p in near]
     starts += [(vector_of(p, js), 0.8) for p in edge_seeds(fr, wpn.S, wpn.weapon)]
@@ -358,7 +370,6 @@ def fit_frame(wpn, fr, iters, restarts, rng, init=None, seed_pose=None, near=(),
         starts += [(vector_of(dict(seed_pose, roll=a), js), 1.0) for a in (0.0, 70.0, -70.0)]
     if held and init:   # every start holds them too
         fixed = vector_of(init, js)
-        dims = [6 + i for i, j in enumerate(js) if j[0] in held]
         for x0, _ in starts:
             x0[dims] = fixed[dims]
     best_x = starts[0][0]
