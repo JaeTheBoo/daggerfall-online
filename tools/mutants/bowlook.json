@@ -1,0 +1,29 @@
+[
+  {
+    "name": "BOWLOOK-steel-dyed",
+    "file": "src/combat/bowLook.js",
+    "old": "const dye = material === WEAPON_MATERIALS.Steel ? null : weaponDyeColor(material);",
+    "new": "const dye = weaponDyeColor(material);",
+    "tests": [
+      "test/combat/bowlook.test.js"
+    ]
+  },
+  {
+    "name": "BOWLOOK-short-wears-the-long",
+    "file": "src/combat/bowLook.js",
+    "old": "export const BOW_SETS = Object.freeze({ [WEAPONS.Short_Bow]: 'Short' });",
+    "new": "export const BOW_SETS = Object.freeze({});",
+    "tests": [
+      "test/combat/bowlook.test.js"
+    ]
+  },
+  {
+    "name": "BOWLOOK-atlas-shared-by-types",
+    "file": "src/combat/bowLook.js",
+    "old": "  return set ? `:${set}` : '';",
+    "new": "  return '';",
+    "tests": [
+      "test/combat/bowlook.test.js"
+    ]
+  }
+]
