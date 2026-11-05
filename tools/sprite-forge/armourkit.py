@@ -269,9 +269,10 @@ def box(mesh, centre, size, normal, up, slot=0):
     mesh.add(v, faces, slot)
 
 
-def cap_band(mesh, centre, radii, lat, lon, thickness, slot=0, tilt=None, rows=6, cols=24, edge=None):
+def cap_band(mesh, centre, radii, lat, lon, thickness, slot=0, tilt=None, rows=6, cols=24, edge=None, point=0.0):
     """A band of an ellipsoid's shell between latitudes `lat` (radians, -pi/2..pi/2) and longitudes `lon`: a lame of
-    a pauldron, a helm's skull. `tilt` a 3x3 turn about the centre; `edge(lon)` lowers the foot row (teeth, a point)."""
+    a pauldron, a helm's skull. `tilt` a 3x3 turn about the centre; `edge(lon)` lowers the foot row (teeth, a point);
+    `point` draws its upper half in toward its top, a share of its width at the top (a helm drawn up to a point)."""
     c, rd = np.asarray(centre, float), np.asarray(radii, float)
     R = np.eye(3) if tilt is None else np.asarray(tilt, float)
     grid = []
@@ -283,6 +284,8 @@ def cap_band(mesh, centre, radii, lat, lon, thickness, slot=0, tilt=None, rows=6
             drop = edge(b) if (edge is not None and i == 0) else 0.0
             a2 = a - drop
             p = np.array([math.cos(a2) * math.cos(b), math.cos(a2) * math.sin(b), math.sin(a2)]) * rd
+            if point:
+                p[:2] *= 1 - point * max(math.sin(a2), 0.0) ** 2
             row.append(c + R @ p)
         grid.append(row)
     closed = abs((lon[1] - lon[0]) - TAU) < 1e-6

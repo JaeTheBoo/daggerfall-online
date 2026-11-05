@@ -205,7 +205,8 @@ def envelope(body):
     """A fighter wearing every armour set at once over the body: what a drape worn over armour hangs clear of."""
     E = Dressed(body)
     for m in armour.MATERIALS:
-        _, skins = armour.dress(E.M, E.skins[0], E.parts, m, pieces=('cuirass', 'greaves', 'boots'))
+        _, skins = armour.dress(E.M, E.skins[0], E.parts, m, pieces=('cuirass', 'greaves', 'boots'),
+                                woman=body == 'female')
         swing(E)
         for sk in skins:
             bpy.data.objects.remove(sk.ob, do_unlink=True)
@@ -325,7 +326,7 @@ def armour_layers(body, classify, materials_=None):
     out = []
     for m in materials_ or armour.MATERIALS:
         A = Dressed(body)
-        mat, skins = armour.dress(A.M, A.skins[0], A.parts, m)
+        mat, skins = armour.dress(A.M, A.skins[0], A.parts, m, woman=body == 'female')
         A.skins += skins
         A.covers = armour.gauntlet_hands(A.hands, mat, armour.STYLE[m])
         swing(A)
@@ -451,11 +452,16 @@ def dyeable(work, ids, names, cls='garb'):
         whole = ndimage.minimum_filter(cloth.astype(np.uint8), size=3, mode='constant') > 0   # metal all round
         lum = np.where(whole & (g > hi_n + armour.SPECK), hi_n, np.where(whole & (g < lo_n - armour.SPECK), lo_n, lum))
         lum = lum.astype(np.uint8)
-        out[cloth, 0] = out[cloth, 1] = out[cloth, 2] = lum[cloth]
-        # its deepest shade below the metal's ramp, in the palette's blacks; a speck or a hairline of it stays on the
-        # ramp's foot, where a black dot on a bright ramp is noise
+        # each texel onto its nearest step of the steel band, grey at that step for the dye; darker than the band's
+        # foot, shadow in the palette's blacks at its own light (a speck or a hairline of it stays on the band's foot,
+        # where a black dot on a bright ramp is noise)
+        band = np.asarray(armour.STEEL_BAND, float)
+        step = np.abs(lum[..., None].astype(float) - band).argmin(axis=-1)
+        g = (step * 16 + 8).astype(np.uint8)
+        out[cloth, 0] = out[cloth, 1] = out[cloth, 2] = g[cloth]
         deep = ndimage.binary_opening(cloth & (lum < armour.METAL_SHADOW), np.ones((2, 2), bool))
-        out[deep, :3] = armour.SHADOW
+        out[deep, 0] = out[deep, 1] = lum[deep]
+        out[deep, 2] = np.minimum(lum[deep].astype(np.int16) + 2, 255).astype(np.uint8)   # never quite grey: undyed
     other = on & ~cloth
     px = out[other, :3].astype(np.int16)
     grey = (px[:, 0] == px[:, 1]) & (px[:, 1] == px[:, 2])

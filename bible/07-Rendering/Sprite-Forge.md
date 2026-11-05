@@ -200,11 +200,16 @@ garment's design is the forge's own.
 ### The armour's look
 
 Every set is cut as Daggerfall cuts its armoured folk (`armour.py` `STYLE`). Each has a muscled breastplate, broad
-lames to the hips under a dark belt, and an open helm with the face showing under it. The lighter sets (leather, iron,
-steel, silver, elven, orcish) hang a cloth panel before and behind from the belt (`loin`), which swings with the
-thighs as the class fighters' panels do. A culture is told by its helm's crown, its pauldrons, its trim and its
-colour. Iron has horns and a fur collar, steel Daggerfall's round helm, mithril wings, elven fans, dwarven ear-discs
-and a boss, adamantium a blade crest, ebony fins, orcish tusks, and daedric horns over a glowing seam.
+lames to the hips under a dark belt, and an open helm, its brow just above the eyes and its back over the nape. The
+lighter sets (leather, iron, silver, elven, orcish) hang a cloth panel before and behind from the belt (`loin`), which
+swings with the thighs as the class fighters' panels do. A culture is told by its helm's crown, its pauldrons, its
+trim and its colour. Iron has horns and a fur collar, mithril wings, elven fans, dwarven ear-discs and a boss,
+adamantium a blade crest, ebony fins, orcish tusks, and daedric horns over a glowing seam.
+
+Steel is Daggerfall's guard (TEXTURE.399; `plain`). Its cap is drawn up to a point over narrow cheek guards and a
+nasal. Its breastplate runs to the neck, carved into pecs and three rows of abs, each block lit along its top with
+a dark groove under it; the woman's has the abs alone. A belly plate and a broad fauld run under its belt. Its arms
+and legs are smooth plates with round elbow and knee cops, and its boots are cuffed, all without rims or wings.
 
 Nothing is drawn finer than a sprite shows. A pixel is 1.6 cm, so a rivet, a flute or a finger's lame would only
 sparkle. A lone metal pixel brighter or darker than all round it takes their light (`SPECK`). The first-person forge,
@@ -215,11 +220,13 @@ grey, and the game lays the set's own metal ramp on it, Daggerfall's armour dye 
 So a set's colour is its ramp's: dwarven yellow, mithril blue, orcish green, daedric red. Leather, straps, fur and a
 daedric seam's glow keep their own colours.
 
-The grey's light is mapped share for share onto the steps Daggerfall's plated class sprites draw their metal at
-(`armour.py` `METAL_GRADE`). Half of a plate lies in its ramp's darkest three steps, and a tenth climbs to its top.
-Its deepest shade, where two pixels wide or more, falls past the ramp into the palette's blacks (`METAL_SHADOW`).
-Each culture has its own finish (`FINISH`): its plate's grey, its roughness, and its trim lighter or darker. The sets
-whose ramps end in blacks are lit higher up them.
+The plate is mostly lit under a soft sheen, so a plate facing the key light takes it and a highlight blooms where it
+curves. Its light is mapped share for share onto the greys Daggerfall's guard draws his armour in (`armour.py`
+`METAL_GRADE`): half in the blacks under the metal band, a tenth past the band's middle, the brightest tops near
+white. Each texel then lands on its nearest step of the steel band (`STEEL_BAND`), the band the game dyes. Darker
+than the band's foot, where two pixels wide or more, it stays in the palette's blacks at its own light
+(`METAL_SHADOW`). Each culture has its own finish (`FINISH`): its plate's grey, its roughness, and its trim lighter
+or darker.
 
 Armour does not cover all of the body (`COVERAGE`). Daggerfall's armoured folk show bare arms and cloth thighs between
 their plates, and so do seven of the sets:
