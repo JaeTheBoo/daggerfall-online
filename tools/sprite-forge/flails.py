@@ -337,10 +337,17 @@ def seeds(fr, S):
     if n and max(sizes) >= WOOD_SEEN:
         ys, xs = np.nonzero(lab == int(np.argmax(sizes)) + 1)
         pts, mean, axis = _axis(xs, ys)
-        t = (pts - mean) @ axis
-        across = (pts - mean) @ np.array([-axis[1], axis[0]])
         my, mx = np.nonzero(fr.ref == 5)
         metal = np.stack([mx + 0.5, my + 0.5], axis=1)
+        t = (pts - mean) @ axis
+        if np.ptp(t) < 1.8 * np.ptp((pts - mean) @ np.array([-axis[1], axis[0]])) and len(metal):
+            # a stub of wood at the canvas's edge, wider than long: the handle runs from the ferrule's metal through it
+            by = metal[np.linalg.norm(metal - mean, axis=1) < 40]
+            if len(by):
+                axis = mean - by.mean(axis=0)
+                axis /= max(np.linalg.norm(axis), 1e-9)
+                t = (pts - mean) @ axis
+        across = (pts - mean) @ np.array([-axis[1], axis[0]])
         ends = [mean + axis * t.min(), mean + axis * t.max()]
         near = [((np.linalg.norm(metal - e, axis=1) < 12).sum() if len(metal) else 0) for e in ends]
         k = int(np.argmax(near))
