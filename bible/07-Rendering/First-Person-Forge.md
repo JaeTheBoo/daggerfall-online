@@ -110,8 +110,8 @@ the hands the enhanced climb draws on the wall, opening and closing. It is the s
   dagger's tables say. So it looks the same whatever the hand holds. Only the dagger is fitted and graded to the
   archive. In the fit alone, the sleeve is read against Daggerfall's texels off the band, where its dagger hand's sleeve
   is drawn (`FIT_CLASSES`), and the dagger's metal weighs far most (`fpdagger.py` `WEIGHTS`): the arm cannot cover
-  Daggerfall's bulkier dagger hand, so its outline must not pull the dagger off Daggerfall's. The light is fitted to the dagger alone
-  (`fpfit.py` `_light_pairs`), each record lit and graded apart, as Daggerfall lit each by hand.
+  Daggerfall's bulkier dagger hand, so its outline must not pull the dagger off Daggerfall's. The light is fitted to
+  the dagger alone (`fpfit.py` `_light_pairs`), each record lit and graded apart, as Daggerfall lit each by hand.
 - **The dagger's grip.** The fist closes on the grip as the bow fist closes on its stave (`fpbow.py` `grip`): the grip
   laid in front of the knuckles where the closed hand wraps most of its round, each finger closed until it touches it,
   then the thumb. The flats face the palm and the back of the hand; the edges run along the forearm. The forearm turns
@@ -357,9 +357,9 @@ DFU has no art of its own between the mods' frames and the classic ones.
   (WEAPON01, 05 to 09 and 11) need weapons and specs of their own.
 - The dagger's blade overlaps Daggerfall's blade by 0.8 a frame, 0.8 to 1 in 15 of its 21 fitted frames; the strike
   down's first three are lowest (0.43 to 0.66, the dagger close to the eye), the second of them worst, where the shared
-  fist cannot sit where Daggerfall's bulkier one does. The outlines overlap by 0.76. The blade's brightness is off by 33 of
-  255 a texel where both draw metal. Most of the outline's gap is the arm:
-  Daggerfall's dagger hand wears a long, bulky gauntlet, and the forge's wears the punches' arm, as every picture does.
+  fist cannot sit where Daggerfall's bulkier one does. The outlines overlap by 0.76. The blade's brightness is off by 33
+  of 255 a texel where both draw metal. Most of the outline's gap is the arm: Daggerfall's dagger hand wears a long,
+  bulky gauntlet, and the forge's wears the punches' arm, as every picture does.
   The fist's turn is keyed toward Daggerfall's, its curled fingers to the eye (`specs/WEAPON02-keys.json`), and the
   dagger's own look settles it.
 - The dagger's sleeve is drawn in the metal band, as every arm's is, so the game dyes it with the dagger's metal. The
