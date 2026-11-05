@@ -1,0 +1,513 @@
+"""The forge's layers: every animation rendered once on the bare male body and once on the bare female body, and each
+piece of gear and each weapon alone over the same frames, with each pixel's depth. The game stacks the layers a look
+names and keeps the nearest surface at each pixel (src/systems/studioArt/forgeLayers.js), so any outfit plays any
+animation.
+
+    python -I tools/sprite-forge/layers.py --body male --out public/art/studio/forge/layers [--anims walk,death]
+                                           [--layers body,helm] [--samples 64]
+
+Writes `<out>/<body>/<layer>_<anim>.png`, the colour, and `<layer>_<anim>_z.png`, the depth, for each layer and
+animation the body has. Each is a strip: a row a view (0 the front .. 4 the back), a column a keyed frame (a class
+record shorter than its animation picks among them by its `keys`), every cell the
+animation's own size with the ground under the body on the cell's root pixel. The depth is 16 bits in red and green,
+`(depth - DEPTH_BASE) * DEPTH_SCALE` along the camera's forward, nearer smaller. The cells, the roots, the layers and
+each class archive's look go to src/systems/studioArt/forgeLooks.json."""
+import argparse
+import json
+import os
+import sys
+import tempfile
+from types import SimpleNamespace
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+import bpy  # noqa: E402
+import numpy as np  # noqa: E402
+
+import anatomy  # noqa: E402
+import armour  # noqa: E402
+import clothes  # noqa: E402
+import drape  # noqa: E402
+import fit  # noqa: E402
+import forge  # noqa: E402
+import materials  # noqa: E402
+import model  # noqa: E402
+from gear import build_bow, build_weapon  # noqa: E402
+import poses  # noqa: E402
+import shape  # noqa: E402
+import stage  # noqa: E402
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.normpath(os.path.join(HERE, '..', '..'))
+SPECS = os.path.join(HERE, 'specs')
+LOOKS = os.environ.get('FORGE_LOOKS') or os.path.join(ROOT, 'src', 'systems', 'studioArt', 'forgeLooks.json')
+DEPTH_BASE, DEPTH_SCALE = -3.0, 10000.0   # a depth from -3 m to 3.5 m in tenths of a millimetre
+
+# Each body: the archive its proportions, poses, colours and lights are fitted to, the archive its sword's attack is
+# fitted to, and the outfits its gear is built from. A gear layer is a group of an outfit's parts by their names
+BODIES = {
+    'male': {'spec': 488, 'sword': 482, 'gear': {
+        'medium': {'cuirass': ['cuirass'], 'coif_neck': ['coif_neck'], 'mail': ['mail'], 'bracers': ['bracers'],
+                   'boots': ['boot_L', 'boot_R', 'cuff_L', 'cuff_R', 'foot_L', 'foot_R'], 'coif': ['coif'],
+                   'helm': ['helm', 'cheek_L', 'cheek_R', 'nasal'], 'collar': ['collar'],
+                   'pauldrons': ['pauldron_L', 'pauldron_R'], 'belt': ['belt'], 'loincloth': ['loin_front', 'loin_back']},
+        'guard': {'arm_plate': ['arm_plate'],
+                  'boots_leather': ['boot_L', 'boot_R', 'cuff_L', 'cuff_R', 'foot_L', 'foot_R']},
+        'archer': {'helm_dark': ['helm', 'cheek_L', 'cheek_R', 'nasal']},
+    }},
+    'female': {'spec': 487, 'sword': 481, 'gear': {
+        'medium_f': {'bodice': ['bodice'], 'coif_neck': ['coif_neck'], 'tights': ['tights'],
+                     'thigh_plates': ['thigh_plates'], 'bracers': ['bracers'],
+                     'boots': ['boot_L', 'boot_R', 'cuff_L', 'cuff_R', 'foot_L', 'foot_R'],
+                     'helm_horned': ['helm', 'horn_L', 'horn_R'], 'pauldrons': ['pauldron_L', 'pauldron_R'],
+                     'back_plate': ['back_plate']},
+        'archer_f': {'top': ['top'], 'helm': ['helm', 'cheek_L', 'cheek_R', 'nasal'],
+                     'loincloth': ['loin_front', 'loin_back']},
+    }},
+}
+# What each class archive wears: its body, its gear, its weapon (and, where it has the bow's records, its bow)
+LOOKS_OF = {
+    488: ('male', ['face', 'cuirass', 'coif_neck', 'mail', 'bracers', 'boots', 'coif', 'helm', 'collar', 'pauldrons',
+                   'belt', 'loincloth'], 'axe'),
+    399: ('male', ['face', 'cuirass', 'coif_neck', 'mail', 'arm_plate', 'boots_leather', 'coif', 'helm', 'collar',
+                   'pauldrons'], 'axe'),
+    482: ('male', ['face', 'bracers', 'boots', 'helm_dark', 'belt', 'loincloth'], 'sword'),
+    487: ('female', ['bodice', 'coif_neck', 'tights', 'thigh_plates', 'bracers', 'boots', 'helm_horned', 'pauldrons',
+                     'back_plate'], 'axe'),
+    481: ('female', ['face', 'hood', 'top', 'thigh_plates', 'bracers', 'boots', 'helm', 'loincloth'], 'sword'),
+}
+# the animations every body plays, each with its frame count: Daggerfall's (the attack once a weapon) and the forge's own
+ANIMS = {'walk': 4, 'attack_axe': 6, 'attack_sword': 6, 'hurt': 1, 'idle': 1, 'bow': 4, **poses.OWN}
+WEAPONS = ('axe', 'sword', 'bow')
+WORK = (360, 240)   # the work frame: room for a body fallen its length and a weapon raised overhead
+
+
+def weapon_anims(weapon):
+    """The animations a weapon's layer is drawn in: the bow in its own, a hand weapon in all the rest but the other's
+    attack."""
+    if weapon == 'bow':
+        return ['bow']
+    return [a for a in ANIMS if a != 'bow' and a != f"attack_{'sword' if weapon == 'axe' else 'axe'}"]
+
+
+def anim_of(rec_anim, weapon):
+    """The body's animation a class record plays: its attack is its weapon's."""
+    return f'attack_{weapon}' if rec_anim == 'attack' else rec_anim
+
+
+def load_body(body):
+    """The body's fitted tables: its archive's proportions, colours, lights and grade, and its poses (the sword's
+    attack from the archive whose sword it was fitted to). Gives (spec, fit by animation, keys by animation)."""
+    b = BODIES[body]
+    path = os.path.join(SPECS, f"{b['spec']}.json")
+    spec = json.load(open(path))
+    shape.load_shape(path.replace('.json', '-shape.json'))
+    materials.load_tint(path.replace('.json', '-colour.json'))
+    stage.load_light(path.replace('.json', '-light.json'))
+    forge.GRADE.clear()
+    grade = path.replace('.json', '-grade.json')
+    if os.path.exists(grade):
+        forge.GRADE.update(json.load(open(grade)))
+    fits = json.load(open(path.replace('.json', '-fit.json')))
+    sword_spec = json.load(open(os.path.join(SPECS, f"{b['sword']}.json")))
+    sword_fit = json.load(open(os.path.join(SPECS, f"{b['sword']}-fit.json")))
+    keys = {(r['anim'], r['view']): list(r['keys']) for r in spec['records'] if r.get('keys')}
+    sword_keys = {(r['anim'], r['view']): list(r['keys']) for r in sword_spec['records'] if r.get('keys')}
+    per = {}
+    for anim in ANIMS:
+        if anim == 'attack_sword':
+            per[anim] = ({k: v for k, v in fits.items() if not k.startswith('attack:')}
+                         | {k: v for k, v in sword_fit.items() if k.startswith('attack:')},
+                         {k: v for k, v in keys.items() if k[0] != 'attack'} | {k: v for k, v in sword_keys.items()
+                                                                                if k[0] == 'attack'})
+        else:
+            per[anim] = (fits, keys)
+    return spec, per
+
+
+def pose(anim, key, view, per):
+    """The body's pose and gear for keyed frame `key` of `anim`: a body's animation is its keyed frames in order, the
+    same in every view. It takes the fit of the fitted archive's record frame `key` where that frame takes that key,
+    and is posed as keyed elsewhere: a record's `keys` matched Daggerfall's outlines, not a body's motion. The sword's
+    attack is the sword's, and the sword's reach keeps a carried point off the floor whichever weapon is carried."""
+    fits, keys = per[anim]
+    name = 'attack' if anim.startswith('attack_') else anim
+    poses.FIT.clear()
+    poses.FIT.update(fits)
+    poses.KEYS.clear()
+    poses.WEAPON[0] = 'axe' if anim == 'attack_axe' else 'sword'
+    order = keys.get((name, view))
+    fitted = order is None or (key < len(order) and order[key] == key)
+    return poses.pose_for(name, key, view, forge.VIEW_YAW[view], adj=None if fitted else {})
+
+
+class Bare(forge.Fighter):
+    """The bare body, and the shells that paint its head as an outfit paints it (model.py `face_materials`): the
+    face's shadow under a helm ('face'), and the woman archer's helm closed round the back of her head ('hood'). They
+    are cut on the body as built, before its proportions are laid on, as the paint is."""
+
+    def __init__(self, body, weapon):
+        anatomy.use(body)
+        self.M = materials.palette()
+        self.parts, self.skins, self.hands = model.build_body(self.M, 'naked')
+        b = self.skins[0]
+        y, z = b.rest[:, 1], b.rest[:, 2]
+        self.skins.append(b.shell('face', self.M['face'], z > model.FACE_Z, 0.002))
+        self.skins.append(b.shell('hood', self.M['plate'], (z > model.HOOD_Z) & (y > model.FACE_Y), 0.003))
+        self.axe = build_weapon(self.M, weapon)
+        self.bow = build_bow(self.M)
+        self.extra = []
+        self.shaped()
+
+
+class Dressed(Bare):
+    """The bare body wearing the wardrobe or an armour set: each garment's shells posed with the body, the gauntlets'
+    covers moved with the hands, and its drapes made again each frame (`hang`) over the body as posed, or over the
+    `envelope`: every armour set at once, for the drapes worn over armour."""
+
+    def __init__(self, body, weapon='axe'):
+        super().__init__(body, weapon)
+        self.covers = []
+        self.active = None   # the skins a frame poses (the layer's own and the body's), or every one
+
+    def place(self, pose, gear):
+        every = self.skins
+        if self.active is not None:
+            self.skins = [sk for sk in every if sk.ob.name in self.active]
+        try:
+            super().place(pose, gear)
+        finally:
+            self.skins = every
+        for name, cover in self.covers:
+            ob = bpy.data.objects[name]
+            cover.matrix_world = ob.matrix_world
+            cover.hide_render = ob.hide_render
+        self.W = {j: np.array(m) for j, m in pose.world().items()}
+
+
+def envelope(body):
+    """A fighter wearing every armour set at once over the body: what a drape worn over armour hangs clear of."""
+    E = Dressed(body)
+    for m in armour.MATERIALS:
+        _, skins = armour.dress(E.M, E.skins[0], E.parts, m, pieces=('cuirass', 'greaves', 'boots'))
+        for sk in skins:
+            bpy.data.objects.remove(sk.ob, do_unlink=True)
+    for ob in [ob for ob in bpy.data.objects if ob.type == 'MESH' and ob.name.startswith('armour_')]:
+        ob.hide_render = True
+    return E
+
+
+class Layer:
+    """One layer: the fighter its objects belong to and the objects it shows, and its raster of them alone. Its
+    `drapes` are made again each frame over `over` (its own fighter, or the armour's envelope); its free objects (the
+    drapes, the gauntlets' covers) are rastered as they stand."""
+
+    def __init__(self, name, fighter, obs, classify, drapes=(), over=None, dye=False, order=0.0):
+        self.name, self.fighter, self.obs = name, fighter, set(obs) | {d.ob for d in drapes}
+        self.drapes, self.over, self.dye, self.order = list(drapes), over, dye, order
+        names = {ob.name for ob in obs}
+        sub = SimpleNamespace(
+            skins=[sk for sk in fighter.skins if sk.ob.name in names],
+            parts=[(ob, j) for ob, j in fighter.parts if ob.name in names],
+            hands={s: k for s, k in fighter.hands.items() if any(ob.name in names for ob in k.values())},
+            axe=[ob for ob in fighter.axe if ob.name in names],
+            bow=[ob for ob in fighter.bow if ob.name in names])
+        self.cloud = fit.Cloud(sub, classify=classify)
+        held = {o.name for o in [*(sk.ob for sk in sub.skins), *(ob for ob, _ in sub.parts), *sub.axe, *sub.bow,
+                                 *(ob for k in sub.hands.values() for ob in k.values())]}
+        self.free = [ob for ob in self.obs if ob.name not in held]
+        self.classify = classify
+        self.extras = name == 'bow'   # the string and the arrow, made each frame
+
+    def shows(self, ob):
+        return ob in self.obs or (self.extras and ob in self.fighter.extra)
+
+
+def wardrobe_layers(body, classify, want=None):
+    """The wardrobe's layers over `body`, each garment in a dye's grey: its shells (`<garment>`), its drapes over the
+    body (`<garment>_drape`) and over armour (`<garment>_plated`)."""
+    W = Dressed(body)
+    E = None
+    out = []
+    for name in clothes.LAYERS:
+        if want and not any(w in (name, f'{name}_drape', f'{name}_plated') for w in want):
+            continue
+        made = clothes.wear(name, W.skins[0], grey=True)
+        shells = [m for m in made if not isinstance(m, drape.Drape)]
+        hangs = [m for m in made if isinstance(m, drape.Drape)]
+        for d in hangs:
+            d.over = ('body',)
+        W.skins += shells
+        if shells:
+            out.append(Layer(name, W, [s.ob for s in shells], classify, dye=True, order=clothes.order_of(name)))
+        if hangs:
+            out.append(Layer(f'{name}_drape', W, [], classify, hangs, dye=True, order=clothes.ORDER['drape']))
+            if E is None:
+                E = envelope(body)
+            plated = [m for m in clothes.wear(name, W.skins[0], grey=True)]
+            for m in plated:
+                if not isinstance(m, drape.Drape):
+                    bpy.data.objects.remove(m.ob, do_unlink=True)
+            plated = [m for m in plated if isinstance(m, drape.Drape)]
+            for d in plated:
+                d.over = ('body',)
+            out.append(Layer(f'{name}_plated', W, [], classify, plated, over=E, dye=True,
+                             order=clothes.ORDER['drape']))
+    return out
+
+
+def armour_layers(body, classify, materials_=None):
+    """Each armour set's layers over `body`: its pieces (`<piece>_<material>`) and its under-suit
+    (`under_<material>`), worn where no clothing covers the body."""
+    out = []
+    for m in materials_ or armour.MATERIALS:
+        A = Dressed(body)
+        mat, skins = armour.dress(A.M, A.skins[0], A.parts, m)
+        A.skins += skins
+        A.covers = armour.gauntlet_hands(A.hands, mat, armour.STYLE[m])
+        by = {}
+        for ob in [ob for ob, _ in A.parts] + [c for _, c in A.covers]:
+            if ob.name.startswith('armour_'):
+                by.setdefault(ob.name.split('.')[0][len('armour_'):], []).append(ob)
+        by.setdefault('cuirass', []).extend(sk.ob for sk in skins[1:])   # its mail skirt, worn with the cuirass
+        for piece in armour.PIECES:
+            out.append(Layer(f'{piece}_{m.lower()}', A, by.get(piece, []), classify, order=clothes.ORDER['armour']))
+        out.append(Layer(f'under_{m.lower()}', A, [skins[0].ob], classify, order=clothes.ORDER['skin']))
+    return out
+
+
+def build_layers(body, classify):
+    """Every layer of `body`: the bare body (its hands too), each gear group of each outfit, and the weapons."""
+    naked = {w: Bare(body, w) for w in ('axe', 'sword')}   # the sword's fighter lends its sword alone
+    skins = {sk.ob.name: sk.ob for sk in naked['axe'].skins}
+    out = [Layer('body', naked['axe'], [skins['body']]
+                 + [ob for kinds in naked['axe'].hands.values() for ob in kinds.values()], classify),
+           Layer('face', naked['axe'], [skins['face']], classify),
+           Layer('hood', naked['axe'], [skins['hood']], classify),
+           Layer('axe', naked['axe'], naked['axe'].axe, classify),
+           Layer('sword', naked['sword'], naked['sword'].axe, classify),
+           Layer('bow', naked['axe'], naked['axe'].bow, classify)]
+    for outfit, groups in BODIES[body]['gear'].items():
+        f = forge.Fighter(outfit, body, 'axe')
+        by_name = {}
+        for ob in [sk.ob for sk in f.skins] + [ob for ob, _ in f.parts]:
+            by_name.setdefault(ob.name.split('.')[0], []).append(ob)
+        for layer, names in groups.items():
+            out.append(Layer(layer, f, [ob for n in names for ob in by_name.get(n, [])], classify))
+    return out
+
+
+def render(layer, anim, frame, view, per, tmp, names):
+    """A layer's frame: its colour (graded as the forge grades) and its depth, cut to the box it fills, with that
+    box's corner on the work frame; None where the layer draws nothing."""
+    p, gear = pose(anim, frame, view, per)
+    for ob in layer.obs:
+        ob.hide_render = False
+    if isinstance(layer.fighter, Dressed):   # a frame poses the layer's own skins and the body under them alone
+        layer.fighter.active = {ob.name for ob in layer.obs} | {'body'}
+    layer.fighter.place(p, gear)   # its hands' fists, its weapon shown or not, the bow's string made
+    if layer.drapes:   # its drapes hung again over the body as it stands, or over the armour's envelope
+        over = layer.over or layer.fighter
+        if layer.over is not None:
+            over.place(p, gear)
+            for d in layer.drapes:
+                d.rigid = ('armour_',)
+        for d in layer.drapes:
+            d.update(layer.fighter.W, over)
+    for ob in bpy.data.objects:
+        if ob.type == 'MESH' and not layer.shows(ob):
+            ob.hide_render = True
+    work = stage.render_rgba(tmp)
+    v, t, c = layer.cloud.mesh(p, gear)
+    if layer.free:   # what the cloud does not hold, as it stands
+        dg = bpy.context.evaluated_depsgraph_get()
+        vs, ts, cs = [v], [t], [c]
+        base = len(v)
+        for ob in layer.free:
+            if ob.hide_render:
+                continue
+            co, tr, cl, _ = fit.triangles(ob.evaluated_get(dg).to_mesh(), layer.classify)
+            M = np.array(ob.matrix_world)
+            vs.append(co @ M[:3, :3].T + M[:3, 3])
+            ts.append(tr + base)
+            cs.append(cl)
+            base += len(co)
+        v, t, c = np.concatenate(vs), np.concatenate(ts), np.concatenate(cs)
+    px, py, depth = fit.project(v, layer.cloud.scale)
+    ids, zs = fit.rasterize(px, py, depth, t, c, stage.WORK_W, stage.WORK_H, with_depth=True)
+    if forge.GRADE:
+        work = forge.grade_frame(work, ids, names)
+    if layer.dye:   # its cloth exactly grey, which the game dyes; every other colour of it never quite grey
+        work = dyeable(work, ids, names)
+    on = work[..., 3] > 0
+    if not on.any():
+        return None
+    zs = np.where(on & np.isinf(zs), DEPTH_BASE, zs)   # a string or an arrow the raster has not: drawn over all
+    ys, xs = np.nonzero(on)
+    y0, y1, x0, x1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
+    return work[y0:y1, x0:x1], np.where(on, zs, np.inf)[y0:y1, x0:x1], int(x0), int(y0)
+
+
+def dyeable(work, ids, names):
+    """A garment's frame with its cloth (the 'cloth' materials, where unsaturated) laid exactly grey at its
+    brightness, and every other texel nudged off grey: the game dyes grey and only grey (forgeLayers.js)."""
+    out = work.copy()
+    rgb = work[..., :3].astype(np.int16)
+    on = work[..., 3] > 0
+    hi, lo = rgb.max(axis=2), rgb.min(axis=2)
+    cloth = on & (ids == names.index('garb') + 1) & ((hi - lo) <= np.maximum(hi * 0.14, 6))
+    lum = np.round(rgb.mean(axis=2)).astype(np.uint8)
+    out[cloth, 0] = out[cloth, 1] = out[cloth, 2] = lum[cloth]
+    other = on & ~cloth
+    px = out[other, :3].astype(np.int16)
+    grey = (px[:, 0] == px[:, 1]) & (px[:, 1] == px[:, 2])
+    px[grey, 0] = np.where(px[grey, 0] < 255, px[grey, 0] + 1, 254)
+    out[other, :3] = px.astype(np.uint8)
+    return out
+
+
+def strip(frames, cell, root):
+    """Each view's frames, laid a row a view, a cell a frame: the colour (RGBA) and the depth (16 bits in R and G,
+    alpha where the layer draws)."""
+    cw, ch = cell
+    rx, ry = stage.ROOT_PX
+    cols = max(len(r) for r in frames)
+    rgba = np.zeros((ch * len(frames), cw * cols, 4), np.uint8)
+    zimg = np.zeros_like(rgba)
+    for v, row in enumerate(frames):
+        for f, got in enumerate(row):
+            if got is None:
+                continue
+            work, zs, x0, y0 = got
+            cx, cy = x0 - (rx - root[0]), y0 - (ry - root[1])   # the box's corner in the cell
+            h, w = work.shape[:2]
+            sx0, sy0 = max(0, -cx), max(0, -cy)
+            sx1, sy1 = min(w, cw - cx), min(h, ch - cy)
+            if sx1 <= sx0 or sy1 <= sy0:
+                continue
+            at = (slice(v * ch + cy + sy0, v * ch + cy + sy1), slice(f * cw + cx + sx0, f * cw + cx + sx1))
+            cut, zcut = work[sy0:sy1, sx0:sx1], zs[sy0:sy1, sx0:sx1]
+            mine = cut[..., 3] > 0
+            d = np.where(mine, np.clip(np.round((zcut - DEPTH_BASE) * DEPTH_SCALE), 0, 65535), 0).astype(np.uint32)
+            rgba[at] = np.where(mine[..., None], cut, rgba[at])
+            z = zimg[at]
+            z[..., 0] = np.where(mine, d >> 8, z[..., 0])
+            z[..., 1] = np.where(mine, d & 255, z[..., 1])
+            z[..., 3] = np.where(mine, 255, z[..., 3])
+    return rgba, zimg
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--body', required=True, choices=tuple(BODIES))
+    ap.add_argument('--out', required=True)
+    ap.add_argument('--anims', default='')
+    ap.add_argument('--layers', default='')
+    ap.add_argument('--samples', type=int, default=64)
+    ap.add_argument('--set', default='classic', choices=('classic', 'wardrobe', 'armour'),
+                    help="the classic outfits' gear, the wardrobe's garments, or the armour sets")
+    ap.add_argument('--materials', default='', help='the armour sets (--set armour), all by default')
+    args = ap.parse_args()
+    spec, per = load_body(args.body)
+    stage.PX_PER_M *= shape.SHAPE['scale']
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    stage.setup(args.samples)
+    stage.resize(*WORK)
+    probe = forge.Fighter('naked', args.body, 'axe')   # the grade's material map: every palette name
+    names = sorted([*probe.M, 'garb'])   # 'garb': the wardrobe's cloth, which the game dyes
+    for ob in bpy.data.objects:
+        if ob.type == 'MESH':
+            bpy.data.objects.remove(ob, do_unlink=True)
+    ids_of = {n: i + 1 for i, n in enumerate(names)}
+    classify = lambda m: ids_of.get(m.name.split('.')[0], 0) if m else 0   # noqa: E731
+    want_layers = {n for n in args.layers.split(',') if n}
+    if args.set == 'wardrobe':
+        layers = wardrobe_layers(args.body, classify, want_layers)
+    elif args.set == 'armour':
+        layers = armour_layers(args.body, classify, [m for m in args.materials.split(',') if m] or None)
+    else:
+        layers = build_layers(args.body, classify)
+    want_anims = [a for a in (args.anims.split(',') if args.anims else ANIMS)]
+    out = os.path.join(args.out, args.body)
+    os.makedirs(out, exist_ok=True)
+    tmp = os.path.join(tempfile.mkdtemp(), 'l.png')
+    index = json.load(open(LOOKS)) if os.path.exists(LOOKS) else {}
+    cells = index.setdefault('bodies', {}).setdefault(args.body, {}).setdefault('anims', {})
+    drawn = index['bodies'][args.body].setdefault('layers', {})
+    for anim in want_anims:
+        mine = [ly for ly in layers if (ly.name not in WEAPONS or anim in weapon_anims(ly.name))
+                and (not want_layers or ly.name in want_layers)]
+        works = {ly.name: [[render(ly, anim, f, v, per, tmp, names) for f in range(ANIMS[anim])]
+                           for v in range(5)] for ly in mine}
+        boxes = [(x0, y0, x0 + w.shape[1], y0 + w.shape[0]) for rows in works.values() for row in rows
+                 for got in row if got for w, _, x0, y0 in [got]]
+        rx, ry = stage.ROOT_PX
+        half = max(max(rx - b[0], b[2] - 1 - rx) for b in boxes) + 1
+        top, low = min(b[1] for b in boxes), max(b[3] for b in boxes) - 1
+        cell, root = [2 * half + 1, low - top + 1], [half, ry - top]   # the body's spot on the middle column
+        if (want_layers or args.set != 'classic') and anim in cells:   # a layer drawn later keeps its animation's cell
+            cell, root = cells[anim]['cell'], cells[anim]['root']
+        cells[anim] = {'frames': ANIMS[anim], 'cell': cell, 'root': root}
+        for name, rows in works.items():
+            rgba, zimg = strip(rows, cell, root)
+            stage.write_png(os.path.join(out, f'{name}_{anim}.png'), rgba)
+            stage.write_png(os.path.join(out, f'{name}_{anim}_z.png'), zimg)
+            drawn.setdefault(name, [])
+            if anim not in drawn[name]:
+                drawn[name].append(anim)
+            ly = next(ly for ly in mine if ly.name == name)
+            if ly.order:   # drawn nearer than it lies by this much where layers meet (forgeLayers.js)
+                index.setdefault('order', {})[name] = ly.order
+            if ly.dye:   # its grey is cloth, which a look dyes
+                index.setdefault('dye', [])
+                if name not in index['dye']:
+                    index['dye'].append(name)
+        print(f'{args.body} {anim}: {len(works)} layers, cell {cell}, root {root}', flush=True)
+    index['depth'] = {'base': DEPTH_BASE, 'scale': DEPTH_SCALE}
+    looks = index.setdefault('looks', {})
+    for archive, (body, gear, weapon) in LOOKS_OF.items():
+        if body != args.body:
+            continue
+        s = json.load(open(os.path.join(SPECS, f'{archive}.json')))
+        looks[str(archive)] = {
+            'body': body, 'gear': gear, 'weapon': weapon,
+            # a record shorter than its animation (the guard's attack) plays the keyed frames its keys name
+            'records': [{'anim': anim_of(r['anim'], weapon), 'view': r['view'], 'frames': r['frames'],
+                         'canvas': r['canvas'], 'place': r['place'],
+                         **({'keys': r['keys']} if r.get('keys') and r['frames'] < ANIMS[anim_of(r['anim'], weapon)]
+                            else {})}
+                        for r in s['records']],
+            'own': [{'anim': a, 'view': v, 'frames': n} for a, n in poses.OWN.items() for v in range(5)]}
+    for d in index['bodies'].values():
+        for n in d['layers']:
+            d['layers'][n] = [a for a in ANIMS if a in d['layers'][n]]
+    write_index(index, args.body)
+    print(f'{args.body}: the index -> {LOOKS}')
+
+
+def write_index(index, body):
+    """The index written with this run's body laid over the index as it stands now, under a lock, so a run on the
+    other body at the same time keeps its own: the body's cells and layers, its archives' looks, the order and dye."""
+    import fcntl
+    with open(LOOKS + '.lock', 'w') as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        now = json.load(open(LOOKS)) if os.path.exists(LOOKS) else {}
+        now.setdefault('bodies', {})[body] = index['bodies'][body]
+        now['depth'] = index['depth']
+        looks = now.setdefault('looks', {})
+        for num, look in index.get('looks', {}).items():
+            if look['body'] == body:
+                looks[num] = look
+        if index.get('order'):
+            now.setdefault('order', {}).update(index['order'])
+        if index.get('dye'):
+            now['dye'] = sorted(set(now.get('dye', [])) | set(index['dye']))
+        tmp = LOOKS + '.tmp'
+        with open(tmp, 'w') as f:
+            json.dump(now, f, indent=1, sort_keys=True)
+            f.write('\n')
+        os.replace(tmp, LOOKS)
+
+
+if __name__ == '__main__':
+    main()

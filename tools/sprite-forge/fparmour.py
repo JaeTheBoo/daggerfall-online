@@ -1,0 +1,530 @@
+"""The first-person armour: each armour set's gauntlets over the punching arm and its greaves and sabatons over the
+kicking leg (WEAPON10.CIF), drawn in the culture's hand as the third-person sets are (armour.py's STYLE).
+
+    python -I tools/sprite-forge/fparmour.py --out public/art/studio/forge/WEAPON10 [--materials Iron,Daedric]
+    python -I tools/sprite-forge/fparmour.py --spec tools/sprite-forge/specs/RUN.json --out public/art/run
+
+A plate gauntlet is a leather glove under its plates: a lame over each bone of each finger and of the thumb, flared over
+the one before and the tips rounded (a daedra's drawn to claws), three lames over the back of the hand, a plate across
+the knuckles, a cuff flared over the wrist and a vambrace up the forearm, keeled, riveted, fluted, faceted or spiked as
+the culture builds. The plates ride the hand's own pieces (fphand.py), so they bend with the fingers. A kick in plate is
+a greave keeled down the shin over a poleyn at the knee, and a sabaton fitted to the boot's own foot: a heel cup, lames
+from the ankle each over the next, a toe cap rounded, pointed, squared or clawed, on a dark sole.
+
+Writes `WEAPON10.CIF_<record>-<frame>_<Material>.png` beside the forge's material-less frames, which stay the leather
+glove's and boot's. Another spec of the fists' arm (`--spec`, the running arms') is dressed the same way. Plate and mail
+are rendered grey and the game dyes them, as it dyes a weapon's metal; a daedric seam glows in a colour no dye touches."""
+import argparse
+import math
+import os
+import shutil
+import sys
+import tempfile
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+import numpy as np  # noqa: E402
+
+import fparm  # noqa: E402
+import fphand  # noqa: E402
+import fpmodel  # noqa: E402
+from armourkit import TAU, Mesh, Outline, dome, faceted, keel, sleeve, solid, spike, squared, teeth, tube  # noqa: E402
+
+SPEC = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'specs', 'WEAPON10.json')
+WRIST = fphand.WRIST
+# the slots an armour piece is made in, past the outfit's own materials: plate, a daedric seam's glow, mail, a sole's
+# or a slit's dark
+PLATE, GLOW, MAIL, DARK = range(4)
+EXTRA = ('plate', 'glow', 'mail', 'dark')
+BASE = 4   # where they count from among the fists' materials: past the outfit's two, the boot's and the leggings'
+
+
+def style(material):
+    import bpy  # noqa: F401  (armour.py's modules read mathutils, which Blender brings)
+    import armour
+    return armour.STYLE[material]
+
+
+def _tris(mesh, slot_of=None):
+    """A kit mesh (armourkit.Mesh) as (vertices, triangles, slot a triangle): each face fanned from its first corner."""
+    v = np.concatenate(mesh.v) if mesh.v else np.zeros((0, 3))
+    t, s = [], []
+    for face, slot in zip(mesh.f, mesh.m):
+        for j in range(1, len(face) - 1):
+            t.append((face[0], face[j], face[j + 1]))
+            s.append(slot if slot_of is None else slot_of(slot))
+    return v, np.array(t, dtype=np.int64).reshape(-1, 3), np.array(s, dtype=np.int64)
+
+
+def _split(mesh, piece):
+    """A kit mesh as the arm's armour pieces: one (vertices, triangles, slot, piece) a slot, so each wears its own."""
+    v, t, s = _tris(mesh)
+    return [(v, t[s == slot], BASE + int(slot), piece) for slot in np.unique(s)]
+
+
+def _section(s, th):
+    """A plate's ring by the culture's section, as a share of its radius: squared, cut into facets, or round."""
+    sec = s.get('section', ('round',))
+    one = np.ones(len(th))
+    if sec[0] == 'square':
+        return squared(th, one, max(sec[1], 3))
+    if sec[0] == 'facet':
+        return faceted(th, one, min(sec[1], 12))
+    return one
+
+
+# -- the gauntlet
+
+def _finger_lames(m, s, i):
+    """A lame over each of finger `i`'s three bones, straight (the pose bends them with the finger)."""
+    a = fphand._knuckle(i)
+    d = fphand._fan(fphand.FINGER_FAN[i])
+    r = fphand.FINGER_R[i]
+    L1, L2, L3 = fphand.FINGER_LEN[i]
+    cuts = (0.0, L1, L1 + L2, L1 + L2 + L3)
+    for j in range(3):
+        claw = s.get('claws') and j == 2
+        head, foot = cuts[j] - 0.003, cuts[j + 1] + (0.014 if claw else -0.0015 if j < 2 else 0.0)
+        g = sleeve(m, a + d * head, a + d * foot, r * (1.16 - 0.04 * j) + 0.0016, (0.0, 1.0, 0.0),
+                   1.25 if claw else 1.75, 0.0012, PLATE, rows=4 if j == 2 else 3, cols=11, flare=0.14, tip=j == 2)
+        if s.get('edge') or s.get('trimlines'):
+            tube(m, g[0], 0.0009, PLATE, n=4)
+
+
+def _thumb_w(s, girth=1.0):
+    """The thumb's half-width a distance `s` along it (fphand's thumb), `girth` times as thick."""
+    Lm, Lp, Ld = fphand.THUMB_LEN
+    g = np.interp(s, [-0.014, 0.012, Lm, Lm + Lp, Lm + Lp + Ld], [1.25, 1.18, 0.9, 0.82, 0.76])
+    return fphand.THUMB_R[0] * g * girth
+
+
+def _thumb_lames(m, s, girth=1.0):
+    """A lame over each of the thumb's bones, each as wide as the thumb where it starts, so the thick root is covered
+    too."""
+    a = np.array([fphand.THUMB_ROOT[0], fphand.THUMB_ROOT[1], WRIST + fphand.THUMB_ROOT[2]])
+    d = fphand._unit(fphand.THUMB_WAY)
+    up = np.array([-0.55, 0.8, 0.0])
+    up = up - d * (up @ d)
+    Lm, Lp, Ld = fphand.THUMB_LEN
+    cuts = (-0.004, Lm, Lm + Lp, Lm + Lp + Ld)
+    for j in range(3):
+        head, foot = _thumb_w(cuts[j], girth), _thumb_w(cuts[j + 1], girth)
+        sleeve(m, a + d * (cuts[j] - 0.003), a + d * cuts[j + 1], foot * 1.12 + 0.0022, up, 1.85, 0.0012, PLATE,
+               rows=4 if j == 2 else 3, cols=11, flare=max(0.08, head / foot - 1.0), tip=j == 2)
+
+
+def _palm_back(u):
+    """The palm's back at a share `u` of the way from the wrist to the knuckles (fphand's palm): its half-width and its
+    height."""
+    w = np.interp(u, [-0.3, 0.0, 0.35, 0.7, 1.0], [0.029, 0.031, 0.04, 0.044, 0.045])
+    h = np.interp(u, [-0.3, 0.0, 0.6, 1.0], [0.021, 0.021, 0.017, 0.016]) + 0.004 * np.exp(-0.5 * ((u - 0.55) / 0.3) ** 2)
+    return w, h
+
+
+def _back_lames(m, s):
+    """Three lames over the back of the hand, each over the next toward the knuckles, and a plate across the knuckles,
+    studded, ridged or spiked by the culture."""
+    K = fphand.KNUCKLES
+    for j, (u0, u1) in enumerate(((-0.05, 0.34), (0.3, 0.62), (0.58, 0.86))):
+        rows = []
+        for u in np.linspace(u0, u1, 4):
+            w, h = _palm_back(u)
+            xs = np.linspace(-0.97, 0.97, 15)
+            lift = 0.0032 + 0.0011 * (2 - j)
+            rows.append([(x * w, h * (1 - np.abs(x) ** 3.2) ** (1 / 3.2) + lift, WRIST + u * K) for x in xs])
+        g = np.array(rows)
+        solid(m, g, 0.0014, PLATE, closed=False, inward=lambda gg: np.broadcast_to([0.0, -1.0, 0.0], gg.shape))
+        tube(m, g[-1], 0.0011, PLATE, n=4)
+        if s.get('rivets'):
+            for q in g[1][[1, 13]]:
+                dome(m, q, 0.0022, (0.0, 1.0, 0.2), PLATE)
+    zk = WRIST + K - 0.009
+    g = sleeve(m, (-0.046, 0.003, zk), (0.043, 0.003, zk), 0.019, (0.0, 1.0, 0.25), 1.2, 0.0016, PLATE, rows=3, cols=9)
+    tube(m, g[:, 0], 0.0011, PLATE, n=4)
+    tube(m, g[:, -1], 0.0011, PLATE, n=4)
+    for x in fphand.FINGER_X:
+        q = np.array([x, 0.0235, zk + 0.002])
+        if s.get('knuckles') == 'spikes':
+            spike(m, q, q + np.array([0.0, 0.016, 0.006]), 0.0045, PLATE, n=5)
+        elif s.get('knuckles') == 'studs':
+            dome(m, q, 0.0036, (0.0, 1.0, 0.2), PLATE)
+        elif s.get('knuckles') == 'ridge':
+            spike(m, q - np.array([0.0, 0.002, 0.0]), q + np.array([0.0, 0.006, 0.004]), 0.004, PLATE, n=4)
+
+
+def _cuff(m, s, k, r, cuff_z):
+    """The gauntlet's cuff: a bell flared from the heel of the hand down over the vambrace, rolled (or toothed) at its
+    mouth, picked out where the culture draws lines or flutes."""
+    top, mouth = WRIST + 0.012, cuff_z - 0.05
+    z = np.linspace(top, mouth, 9)
+    t = (top - z) / (top - mouth)
+    th = np.linspace(0.0, TAU, 49)[:-1]
+    sec = _section(s, th)
+    rows = []
+    for zi, ti in zip(z, t):
+        a = (0.037 + 0.011 * ti ** 1.5) * k
+        b = (0.028 + 0.014 * ti ** 1.5) * k
+        rr = sec * (1 + keel(th, 0.08 * min(1.0, s.get('keel', 0.0) / 0.006), 0.4, math.pi / 2))
+        zz = np.full(len(th), zi)
+        if ti == 1.0 and s.get('teeth'):
+            zz = zz - teeth(th, 0.35 * s['teeth'][0], s['teeth'][1])
+        rows.append(np.stack([a * rr * np.cos(th), b * rr * np.sin(th), zz], axis=1))
+    g = np.array(rows)
+    solid(m, g, 0.0016, PLATE, closed=True, inward=lambda gg: np.concatenate([-gg[..., :2], np.zeros(gg.shape[:-1] + (1,))], axis=-1))
+    lip = g[-1] + np.concatenate([g[-1][:, :2] / np.linalg.norm(g[-1][:, :2], axis=1, keepdims=True) * 0.001,
+                                  np.zeros((len(th), 1))], axis=1)
+    tube(m, lip, max(s.get('edge', 0.0), 0.0018) * 0.7, PLATE, n=5, closed=True)
+    if s.get('trimlines') or s.get('flutes'):
+        for a0 in np.linspace(math.pi / 2 - 0.9, math.pi / 2 + 0.9, 5 if s.get('flutes') else 2):
+            j = int(round(a0 / TAU * len(th))) % len(th)
+            tube(m, g[1:-1, j] * np.array([1.03, 1.03, 1.0]), 0.0012, PLATE, n=4)
+
+
+def _vambrace(m, s, k, r, cuff_z):
+    """The vambrace up the forearm from below the elbow into the cuff: a plate tube in the culture's section, keeled
+    down its back, its top rolled; rivets, flutes, a glowing seam, spikes along its ridge where the culture wears
+    them."""
+    z = np.linspace(0.035, WRIST - 0.012, 30)   # on up inside the cuff, so no glove shows in the cuff's mouth
+    t = z / WRIST
+    base = fparm._sleeve_r(t, r) * 1.1 + 0.01 * np.clip((0.075 - z) / 0.04, 0.0, 1.0) ** 2   # flared at its top
+    th = np.linspace(0.0, TAU, 61)[:-1]
+    sec = _section(s, th)
+    kh = 0.05 + 0.5 * s.get('keel', 0.0)
+    rows = [np.stack([b * sec * (1 + keel(th, kh, 0.38, math.pi / 2)) * np.cos(th),
+                      0.9 * b * sec * (1 + keel(th, kh, 0.38, math.pi / 2)) * np.sin(th),
+                      np.full(len(th), zi)], axis=1) for zi, b in zip(z, base)]
+    g = np.array(rows)
+    solid(m, g, 0.002, PLATE, closed=True, inward=lambda gg: np.concatenate([-gg[..., :2], np.zeros(gg.shape[:-1] + (1,))], axis=-1))
+    out = lambda row: row + np.concatenate([row[:, :2] / np.linalg.norm(row[:, :2], axis=1, keepdims=True) * 0.0012,   # noqa: E731
+                                            np.zeros((len(row), 1))], axis=1)
+    tube(m, out(g[0]), max(s.get('edge', 0.0), 0.002) * 0.8, PLATE, n=5, closed=True)
+    seen = int(0.62 * len(z))   # how far up it shows below the cuff's mouth
+    for zi in (0.3, 0.52):   # bands round it, where its plates are joined
+        j = int(zi * (len(z) - 1))
+        tube(m, out(g[j]), 0.0011, PLATE, n=4, closed=True)
+    ridge = len(th) // 4
+    if s.get('rivets'):
+        for side in (ridge - 9, ridge + 9):
+            for j in range(3, seen, 4):
+                p = g[j, side]
+                dome(m, p, 0.0024, (p[0], p[1], 0.0), PLATE)
+    if s.get('flutes'):
+        for side in (ridge - 5, ridge - 2, ridge + 2, ridge + 5):
+            tube(m, out(g[2:seen, side]), 0.0011, PLATE, n=4)
+    if s.get('glow'):
+        for side in (ridge - 6, ridge + 6):
+            tube(m, out(g[3:seen, side]), 0.0012, GLOW, n=4)
+    if s.get('spikes') or s.get('knuckles') == 'spikes':
+        for j in (5, 10, 15):
+            p = g[j, ridge]
+            spike(m, p, p + np.array([0.0, 0.018, 0.008]), 0.004, PLATE, n=5)
+
+
+def hand_pieces(material, thumb=1.0):
+    """The plate a set's gauntlet lays over the arm (`fparm.arm`'s `armour`): its pieces, by the hand's piece each
+    rides; `thumb` the thumb's girth, as the hand's."""
+    s = style(material)
+
+    def make(k, r, cuff_z):
+        wrist = np.array([0.0, 0.0, WRIST])
+        grow = lambda v: wrist + (v - wrist) * k   # noqa: E731
+        out = []
+        for i in range(4):
+            m = Mesh()
+            _finger_lames(m, s, i)
+            out += [(grow(v), t, slot, fphand.PIECES.index(f'f{i}')) for v, t, slot, _ in _split(m, 0)]
+        m = Mesh()
+        _thumb_lames(m, s, thumb)
+        _back_lames(m, s)
+        out += [(grow(v), t, slot, fphand.PIECES.index('palm')) for v, t, slot, _ in _split(m, 0)]
+        m = Mesh()
+        _cuff(m, s, k, r, cuff_z)
+        _vambrace(m, s, k, r, cuff_z)
+        out += _split(m, -1)
+        return out
+    return make
+
+
+def leather_pieces(material):
+    """A leather set's arm: its glove and linen sleeve as they always were, and a laced leather bracer over the
+    forearm."""
+    def make(k, r, cuff_z):
+        m = Mesh()
+        z = np.linspace(0.1, cuff_z - 0.002, 18)
+        th = np.linspace(0.0, TAU, 41)[:-1]
+        base = fparm._sleeve_r(z / WRIST, r) * 1.36   # past the sleeve's deepest creases
+        g = np.array([np.stack([b * np.cos(th), 0.92 * b * np.sin(th), np.full(len(th), zi)], axis=1)
+                      for zi, b in zip(z, base)])
+        solid(m, g, 0.002, DARK, closed=True,
+              inward=lambda gg: np.concatenate([-gg[..., :2], np.zeros(gg.shape[:-1] + (1,))], axis=-1))
+        for j in range(2, len(z) - 1, 3):   # its lacing, crossing down its back
+            p = g[j, len(th) // 4]
+            dome(m, p, 0.0025, (0.0, 1.0, 0.0), DARK)
+        return [(v, t, 1, -1) for v, t, _, _ in _split(m, -1)]   # in the glove's own leather
+    return make
+
+
+# -- the kick
+
+def _foot_frame(S):
+    """The foot's frame in the leg's space, as the boot's own (fpmodel._boot): the ankle, and heel-to-toe, up (the
+    instep) and across, and the boot's girth and the foot's length."""
+    r = S['boot_r']
+    a = math.radians(S['ankle'])
+    f = np.array([0.0, -math.sin(a), math.cos(a)])
+    up = np.array([0.0, 0.0, -1.0]) - f * (-f[2])
+    up /= np.linalg.norm(up)
+    side = np.cross(up, f)
+    return np.array([0.0, 0.0, fpmodel.SHIN]), f, up, side, r, S['foot']
+
+
+def _sabaton(m, s, S):
+    """The sabaton over the boot's own foot: rings fitted to it along its length, over its top from side to side (the
+    culture's section): a heel cup, four lames from the ankle each over the next, a toe cap shaped as the culture
+    shapes it, and a dark sole under all."""
+    fv, _ = fpmodel._blob_mesh('foot', fpmodel._foot_blobs, 0.003)
+    fv = fpmodel._foot_form(fv)
+    O = Outline(fv, np.zeros(len(fv), dtype=int))
+    heel, toe = fv[:, 2].min() + 0.004, fv[:, 2].max() - 0.004
+    over = np.linspace(-0.35, math.pi + 0.35, 25)
+    under = np.linspace(math.pi + 0.35, TAU - 0.35, 11)
+    full = np.linspace(0.0, TAU, 73)[:-1]
+
+    def rows(zs, gap, th):
+        out = []
+        for z in zs:
+            c, rr = O.at([0], z, 0.006)
+            r = np.interp(np.mod(th, TAU), full, rr, period=TAU) * _section(s, th) + gap
+            r = r + keel(th, 0.25 * s.get('keel', 0.0), 0.4, math.pi / 2)
+            out.append(np.stack([c[0] + r * np.cos(th), c[1] + r * np.sin(th), np.full(len(th), z)], axis=1))
+        return np.array(out)
+
+    def inward(gg):
+        d = gg.mean(axis=1, keepdims=True) - gg
+        d[..., 2] = 0
+        return d
+
+    def shut(g, zs, scales, drop=0.0):
+        last = g[-1]
+        c = last.mean(axis=0)
+        extra = []
+        for k, (z, sc) in enumerate(zip(zs, scales)):
+            row = c + (last - c) * sc
+            row[:, 2] = z
+            row[:, 1] -= drop * (k + 1) / len(zs)
+            extra.append(row)
+        return np.concatenate([g, extra])
+
+    cup = shut(rows(np.linspace(0.03, heel, 5), 0.004, over), [heel - 0.006, heel - 0.01], [0.65, 0.2])
+    solid(m, cup, 0.0018, PLATE, closed=False, inward=inward)
+    solid(m, rows(np.linspace(heel, toe, 14), 0.003, under), 0.004, DARK, closed=False, inward=inward)
+    n = 4
+    ys = np.linspace(0.02, toe - 0.06, n + 1)
+    for j in range(n):
+        g = rows(np.linspace(ys[j] - 0.008, ys[j + 1], 3), 0.004 + 0.0014 * (n - j), over)
+        solid(m, g, 0.0018, PLATE, closed=False, inward=inward)
+        tube(m, g[-1], max(s.get('edge', 0.0), 0.0018) * 0.7, PLATE, n=4)
+        if s.get('rivets'):
+            for q in g[1][[2, len(over) - 3]]:
+                dome(m, q, 0.0026, (q[0], q[1], 0.0), PLATE)
+    cap = rows(np.linspace(toe - 0.065, toe, 5), 0.004, over)
+    make = s.get('toe', 'round')
+    if make == 'point':
+        cap = shut(cap, toe + np.array([0.01, 0.021, 0.03]), [0.8, 0.5, 0.14], drop=0.008)
+    elif make == 'square':
+        cap = shut(cap, toe + np.array([0.005, 0.009]), [0.96, 0.3])
+    else:
+        cap = shut(cap, toe + np.array([0.006, 0.011]), [0.72, 0.25])
+    solid(m, cap, 0.0018, PLATE, closed=False, inward=inward)
+    tube(m, cap[0], max(s.get('edge', 0.0), 0.0018) * 0.7, PLATE, n=4)
+    if make == 'claw':
+        for a in (math.pi / 2 - 0.7, math.pi / 2, math.pi / 2 + 0.7):
+            q = cap[4, int(np.argmin(np.abs(over - a)))]
+            spike(m, q, q + np.array([0.0, -0.006, 0.04]), 0.006, PLATE, n=5)
+
+
+def _greave(m, s, S):
+    """The greave round the shin from under the knee to over the ankle, keeled down its front (-Y), its top and foot
+    rolled, flared a little over the instep; a poleyn's cop over the knee, winged; rivets, a seam's glow, a spike on
+    the knee where the culture wears them."""
+    r = S['boot_r']
+    z = np.linspace(0.1, fpmodel.SHIN + 0.012, 28)
+    near = np.clip((z - 0.22) / (fpmodel.SHIN - 0.22), 0.0, 1.0)
+    a = (0.084 - 0.012 * near) * r + 0.012 * np.clip((z - fpmodel.SHIN + 0.04) / 0.05, 0.0, 1.0)
+    b = (0.077 - 0.01 * near) * r + 0.012 * np.clip((z - fpmodel.SHIN + 0.04) / 0.05, 0.0, 1.0)
+    th = np.linspace(0.0, TAU, 61)[:-1]
+    sec = _section(s, th)
+    kh = 0.06 + 0.6 * s.get('keel', 0.0)
+    ring = sec * (1 + keel(th, kh, 0.4, -math.pi / 2 + TAU))
+    g = np.array([np.stack([ai * ring * np.cos(th), bi * ring * np.sin(th), np.full(len(th), zi)], axis=1)
+                  for zi, ai, bi in zip(z, a, b)])
+    solid(m, g, 0.0022, PLATE, closed=True,
+          inward=lambda gg: np.concatenate([-gg[..., :2], np.zeros(gg.shape[:-1] + (1,))], axis=-1))
+    out = lambda row: row + np.concatenate([row[:, :2] / np.linalg.norm(row[:, :2], axis=1, keepdims=True) * 0.0015,   # noqa: E731
+                                            np.zeros((len(row), 1))], axis=1)
+    for j in (0, len(z) - 1):
+        tube(m, out(g[j]), max(s.get('edge', 0.0), 0.002) * 0.9, PLATE, n=5, closed=True)
+    front = 3 * len(th) // 4
+    if s.get('rivets'):
+        for side in (front - 10, front + 10):
+            for j in range(3, len(z) - 3, 5):
+                p = g[j, side]
+                dome(m, p, 0.003, (p[0], p[1], 0.0), PLATE)
+    if s.get('trimlines') or s.get('flutes'):
+        for side in (front - 5, front + 5):
+            tube(m, out(g[2:-2, side]), 0.0014, PLATE, n=4)
+    if s.get('glow'):
+        for side in (front - 7, front + 7):
+            tube(m, out(g[3:-3, side]), 0.0015, GLOW, n=4)
+    # the poleyn: a cop over the knee, its foot over the greave's top
+    cz = np.linspace(-0.02, 0.12, 9)
+    cop = []
+    for zi in cz:
+        u = (zi - 0.05) / 0.07
+        bump = 0.018 * max(0.0, 1 - u * u)
+        tc = np.linspace(-math.pi / 2 - 1.4, -math.pi / 2 + 1.4, 25)
+        rr = (0.086 * r + bump * np.cos((tc + math.pi / 2) / 1.4 * math.pi / 2) ** 2)
+        cop.append(np.stack([rr * np.cos(tc), 0.95 * rr * np.sin(tc), np.full(len(tc), zi)], axis=1))
+    cop = np.array(cop)
+    solid(m, cop, 0.0022, PLATE, closed=False,
+          inward=lambda gg: np.concatenate([-gg[..., :2], np.zeros(gg.shape[:-1] + (1,))], axis=-1))
+    tube(m, cop[-1], max(s.get('edge', 0.0), 0.002) * 0.8, PLATE, n=5)
+    if s.get('spikes'):
+        p = cop[4, 12]
+        spike(m, p, p + np.array([0.0, -0.04, 0.01]), 0.008, PLATE, n=5)
+
+
+def leg(material):
+    """A set's kicking leg (fpmodel's boot part): its leggings, the greave and poleyn, and the sabaton over the foot,
+    the foot bent at the ankle as the boot's is. Leather and chain keep the leather boot, chain over mail chausses."""
+    s = style(material)
+
+    def make(S):
+        kind = s.get('kind', 'plate')
+        if kind != 'plate':
+            v, t, mm = fpmodel._boot(S)
+            if kind == 'chain':
+                mm = np.where(mm == 3, BASE + MAIL, mm)
+            return v, t, mm
+        base = BASE
+        r = S['boot_r']
+        zl = np.linspace(0.0, 0.14, 12)
+        lv, lt = fpmodel._axis_loft(zl, 0.07 * r * np.ones(len(zl)), 0.064 * r * np.ones(len(zl)), caps=(True, False),
+                                    n=36)
+        pieces = [(lv, lt, base + MAIL if s.get('under') == 'mail' else 3)]
+        m = Mesh()
+        _greave(m, s, S)
+        v, t, sl = _tris(m)
+        for slot in np.unique(sl):
+            pieces.append((v, t[sl == slot], base + int(slot)))
+        m = Mesh()
+        _sabaton(m, s, S)
+        fv, ft, fs = _tris(m)
+        ankle, f, up, side, rr, k = _foot_frame(S)
+        fv = ankle + np.outer(fv[:, 0] * rr * 1.06, side) + np.outer(fv[:, 1] * rr * 1.06, up) + np.outer(fv[:, 2] * k, f)
+        v, t, mm = fpmodel._join(pieces)
+        FOOT[0] = len(fv)   # the foot's vertices come last: the ankle's bend turns them (fpmodel._ankle)
+        return np.concatenate([v, fv]), np.concatenate([t, ft + len(v)]), np.concatenate([mm, base + fs])
+    return make
+
+
+FOOT = [0]   # how many of the kicking leg's last vertices are its foot's, which the ankle bends
+
+
+# -- wearing a set
+
+# what each set's arm wears under its plate: leather a glove and a linen sleeve, chain mail, plate a leather glove
+# over a mail sleeve
+OUTFITS = {'Leather': ('linen', 'gauntlet'), 'Chain': ('mail_sleeve', 'mail_glove'),
+           'plate': ('mail_sleeve', 'glove_under')}
+# plate's and mail's light onto Daggerfall's metal band: a smooth ramp, so a gauntlet's shadowed side keeps its form in
+# the band's darker steps and its lit side climbs to the band's bright ones
+METAL_GRADE = {'plate': {'lum': [[0.0, 15.0, 40.0, 80.0, 130.0, 190.0, 255.0], [52.0, 62.0, 82.0, 112.0, 148.0, 190.0, 224.0]]},
+               'mail': {'lum': [[0.0, 20.0, 60.0, 120.0, 200.0, 255.0], [44.0, 58.0, 80.0, 108.0, 150.0, 176.0]]}}
+
+
+def _plate_material():
+    """Plate as the forge draws a metal: grey, the lamp's light on it with a little sheen, graded onto Daggerfall's
+    metal band and dyed in the game."""
+    import materials
+    return materials.plain('plate', (0.5, 0.5, 0.5), metal=0.1, rough=0.45, spec=0.45)
+
+
+def wear(material):
+    """Put `material`'s set on the fists' arm and the kicking leg: their parts and materials, and plate and mail read
+    as metal (graded grey, dyed in the game). Gives back what to restore."""
+    import fpforge
+    import fpmetals
+    s = style(material)
+    kind = s.get('kind', 'plate')
+    outfit = OUTFITS.get(material, OUTFITS['plate'])
+    armour = None if kind == 'chain' else (lambda S: leather_pieces(material) if kind == 'leather' else
+                                           hand_pieces(material, S.get('thumb') or 1.0))
+    base, palette, classes, load = dict(fpmodel.WEAPONS['fists']), fpmodel.palette, dict(fpforge.CLASSES), fpforge.load
+    fpmodel.WEAPONS['fists'] = {
+        **base,
+        'parts': {'fist': lambda S: fparm.arm(S['fist'], S['arm_r'], 'R', outfit=outfit, cuff=S.get('cuff'),
+                                              thumb=S.get('thumb'), armour=armour and armour(S)),
+                  'boot': leg(material)},
+        'mats': fparm.mats(outfit) + ('boot', 'legging') + EXTRA,
+    }
+
+    def more():
+        import materials
+        M = palette()
+        return {**M, 'plate': _plate_material(), 'glow': fpmetals._glow(), 'mail': M.get('mail') or
+                materials.chain('mail', (0.06, 0.06, 0.06), (0.42, 0.42, 0.42)),
+                'dark': materials.plain('dark', (0.03, 0.022, 0.02), rough=0.9, spec=0.1)}
+    fpmodel.palette = more
+    fpforge.CLASSES.update({'plate': 5, 'mail': 5})
+    ankle = fpmodel._ankle
+    if kind == 'plate':   # the sabaton's vertices, not the boot's foot's, turn at the ankle
+        fpmodel._ankle = lambda S=None: (len(fpmodel.arrays('fists', S, 'boot')[0]) - FOOT[0],
+                                         np.array([0.0, 0.0, fpmodel.SHIN]), np.array([1.0, 0.0, 0.0]))
+
+    def graded(path):
+        spec = load(path)
+        for n, g in METAL_GRADE.items():
+            fpforge.GRADE.setdefault(n, g)
+        return spec
+    fpforge.load = graded
+    return base, palette, classes, load, ankle
+
+
+def unwear(saved):
+    import fpforge
+    fpmodel.WEAPONS['fists'], fpmodel.palette, classes, fpforge.load, fpmodel._ankle = saved
+    fpforge.CLASSES.clear()
+    fpforge.CLASSES.update(classes)
+
+
+def main():
+    import bpy  # noqa: F401
+    import armour
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--out', required=True)
+    ap.add_argument('--spec', default=SPEC)
+    ap.add_argument('--materials', default=','.join(m for m in armour.MATERIALS if m != 'Leather'))
+    ap.add_argument('--records', default='')
+    ap.add_argument('--samples', type=int, default=64)
+    args = ap.parse_args()
+    os.makedirs(args.out, exist_ok=True)
+    import fpforge
+    for material in [m for m in args.materials.split(',') if m]:
+        work = tempfile.mkdtemp(prefix=f'fparmour-{material}-')
+        saved = wear(material)
+        try:
+            sys.argv = ['fpforge.py', '--spec', args.spec, '--out', work, '--samples', str(args.samples),
+                        '--records', args.records]
+            fpforge.main()
+        finally:
+            unwear(saved)
+        for name in sorted(os.listdir(work)):
+            stem, ext = os.path.splitext(name)
+            shutil.move(os.path.join(work, name), os.path.join(args.out, f'{stem}_{material}{ext}'))
+        os.rmdir(work)
+        print(f'{material}: its frames into {args.out}', flush=True)
+
+
+if __name__ == '__main__':
+    main()

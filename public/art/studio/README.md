@@ -15,7 +15,8 @@ public/art/studio/
   trashBattery/      trashBattery's pictures
   Redclaw/           Redclaw's pictures
   maya/              maya's pictures
-  forge/             the sprite forge's renders (tools/sprite-forge) - made by its tool, not by hand
+  forge/             the sprite forge's renders (tools/sprite-forge) - the bodies' and the gear's layers the
+                     class sprites are composed from, and first-person weapon frames, made by its tools, not by hand
 ```
 
 Your folder is made by your first picture. On GitHub's upload page, open `public/art/studio/`, drag in a folder named

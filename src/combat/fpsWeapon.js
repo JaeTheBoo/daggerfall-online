@@ -36,6 +36,7 @@ import { isHandWraps } from '../characters/handWrapsIds.js'; // HAND-WRAPS: the 
 import { THUNDERLOCK_STRIP } from './gun/thunderlockStrip.js'; // THUNDERLOCK-ART2: each gun's cycle its strip's own frame count - leaves both
 import { PISTOL_STRIP } from './gun/pistolStrip.js';
 import { applyDyeToIndex, DYE_TARGETS } from '../characters/dyes.js';
+import { forgeBitmaps } from './forgeFrames.js'; // the game's own frames, the forge's, under any a mod answers
 
 // WeaponTypes (DaggerfallUnityEnums), the animation-set ids.
 export const WEAPON_TYPES = Object.freeze({
@@ -396,7 +397,7 @@ export async function loadFpsWeaponArt(
   weaponType,
   material = WEAPON_MATERIALS.Iron,
   item = null,
-  { customImage = customWeaponImage, plain = false } = {},
+  { customImage = customWeaponImage, plain = false, forgeImage = undefined, look = null } = {},
 ) {
   // WEAPON-GLOW1: `plain` - the item's element shows, and Diverse Weapons is asked its plain set too
   const fileName = WEAPON_FILE[weaponType];
@@ -421,6 +422,12 @@ export async function loadFpsWeaponArt(
   // run. DFU's files are local and cost nothing; the port's are a fetch
   // each, so they go out as one batch.
   const customs = await customFrames(askName, metal, cif, customImage);
+  // the forge's frames stand in for the classic file's own (forgeFrames.js): read back to palette indices, so the
+  // metal dye and everything after it take them as they take the classic frame; a metal the forge shaped has its own
+  // `look(record)`: a record's own set of the forge's and the dye it takes (combat/fistArmour.js: the armour the fists
+  // wear). With a look, a record that has none is the plain frame: bare fists carry material 0, which names Iron.
+  const lookOf = (/** @type {number} */ record) => (look ? look(record) : null);
+  const forged = await forgeBitmaps(fileName, cif, palette, forgeImage, (record) => (look ? lookOf(record)?.set ?? null : metal));
   const records = [];
   for (let r = 0; r < cif.recordCount; r++) {
     const size = cif.getSize(r);
@@ -434,8 +441,11 @@ export async function loadFpsWeaponArt(
       // TrueTextureSize is the module that draws it at its own size,
       // and that is the other lane.
       const custom = customs[r][f];
-      const c32 = custom ?? frameToColor32(cif.getDFBitmap(r, f), palette, dye);
-      frames.push(renderer.uploadTexture('img', custom ? `fpw:${name}` : `fpw:${fileName}:${material}:${r}:${f}`, c32));
+      const own = forged[r][f];
+      const seen = own ? lookOf(r) : null;
+      const c32 = custom ?? frameToColor32(own ?? cif.getDFBitmap(r, f), palette, seen ? seen.dye : dye);
+      const key = custom ? `fpw:${name}` : `fpw:${own ? 'forge:' : ''}${fileName}:${material}:${seen ? `${seen.set}:` : ''}${r}:${f}`;
+      frames.push(renderer.uploadTexture('img', key, c32));
     }
     records.push({ width: size.width, height: size.height, frames });
   }

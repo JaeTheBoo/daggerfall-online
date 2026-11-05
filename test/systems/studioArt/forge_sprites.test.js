@@ -4,7 +4,7 @@
 //
 //   - the spec: a class sprite's table - walk, attack, hurt, idle (and a fighter's bow) in five views - and the
 //     body, outfit and weapon the forge dresses it in
-//   - the folder: one picture for each frame the spec names, at its record's canvas, its edges hard
+//   - the folder: no class archive keeps frames of its own - the game composes them from the bodies' layers
 //   - the install: a forge picture is snapped to the player's palette as it decodes; another artist's is worn as drawn
 //   - the snap: grain 0 snaps only - a colour goes to one palette colour wherever it sits
 //   - the reference tool writes outside the repo only: the outlines it takes are game data
@@ -75,29 +75,10 @@ test('F1: each spec is a class sprite\'s table - its animations in five views - 
   }
 });
 
-test('F2: each folder holds one picture a frame, each at its record\'s canvas, its edges hard, its feet on the last row', () => {
-  for (const spec of specs) {
-    const a = spec.archive;
-    const folder = join(root, 'public/art/studio', FORGE_FOLDER, String(a));
-    const want = spec.records.flatMap((rec, r) => Array.from({ length: rec.frames }, (_, f) => `${a}_${r}-${f}.png`));
-    assert.deepEqual(readdirSync(folder).sort(), want.sort(), `${a}`);
-    spec.records.forEach((rec, r) => {
-      let grounded = false;
-      for (let f = 0; f < rec.frames; f++) {
-        const p = readPng(readFileSync(join(folder, `${a}_${r}-${f}.png`)));
-        assert.deepEqual([p.width, p.height], rec.canvas, `${a}_${r}-${f}`);
-        let opaque = 0;
-        for (let i = 3; i < p.data.length; i += 4) {
-          assert.ok(p.data[i] === 0 || p.data[i] === 255, `${a}_${r}-${f}: alpha ${p.data[i]}`);
-          if (p.data[i]) opaque++;
-        }
-        assert.ok(opaque > 500, `${a}_${r}-${f} draws the body`);
-        const last = (p.height - 1) * p.width * 4;
-        for (let x = 0; x < p.width; x++) if (p.data[last + x * 4 + 3]) grounded = true;
-      }
-      assert.ok(grounded, `${a} record ${r}: a frame stands on the canvas's last row`);
-    });
-  }
+test('F2: no class archive keeps frames of its own: the game composes them from the bodies\' layers (forge_layers.test.js)', () => {
+  const forge = join(root, 'public/art/studio', FORGE_FOLDER);
+  for (const name of readdirSync(forge)) assert.ok(!/^\d+$/.test(name), `forge/${name}: a class archive's frames, baked`);
+  for (const spec of specs) assert.ok(!spec.own, `${spec.archive}: its own animations are the bodies' now`);
 });
 
 /** A picture of the test's own: `w` x `h`, every texel `rgb`. */

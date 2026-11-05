@@ -232,7 +232,7 @@
 import {
   createGuest, openSession, resolveSession, closeSession, closeAllSessions,
   devicesOf, accountView, displayName, accountKind,
-  register, login, recover, changePassword, setEmail, overRate, overAccountRate, accountRateFull,
+  register, login, recover, changePassword, setEmail, overRate, overAccountRate, accountRateFull, overAddressRate,
   newRecoveryCodes,   // RECOVERY-SET: a new set of codes from the profile
   accountWardrobe, equipTitle, equipAura, equipArmory, equipArmoryKit, equipEffect, equipIcon, equipGlyph, buyInsignia, insigniaPurse, creditPlay, isMuted, mutedUntil,
   duelRecordOf, claimDuel, gateRecordOf, claimGate, legalRefusal,
@@ -829,6 +829,9 @@ const service = {
         },
       });
     }
+
+    // Above every answer that can reach D1: the public siege read below and a junk token's session read have no bound of their own.
+    if (overAddressRate(request.headers.get('cf-connecting-ip'), nowS)) return no('rate', 429, origin);
 
     // SEAT2a part three: THE DEPLOY BLACKOUT'S QUESTION (Seats-Arc 17) - public, as the health is: whether any battle is
     // live or starts within thirty minutes, and the latest end among them. It names no guild.
@@ -2459,11 +2462,11 @@ const service = {
       }
 
       if (path === '/v1/aurum/cache') {
-        // AURUM-CACHES (bible/06-Systems/Aurum.md section 3a): AN AURUM CACHE CLAIMED - one ledger line a cache an account,
-        // under the day's bound (aurumCache.js claimCache)
+        // AN AURUM CACHE CLAIMED - one ledger line a cache an account a UTC week (aurumCache.js claimCache); a refusal
+        // carries when the week turns as `at`, the refusals' word for when an act may come again
         if (request.method !== 'POST') return no('method', 405, origin);
         const r = await claimCache(ctx, who.player, body, env);
-        if ('error' in r) return json({ error: r.error }, AURUM_CACHE_STATUS[/** @type {keyof typeof AURUM_CACHE_STATUS} */ (r.error)] ?? 400, origin);
+        if ('error' in r) return json({ error: r.error, ...('until' in r ? { at: r.until } : {}) }, AURUM_CACHE_STATUS[/** @type {keyof typeof AURUM_CACHE_STATUS} */ (r.error)] ?? 400, origin);
         return json(r, 200, origin);
       }
 

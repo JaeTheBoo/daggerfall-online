@@ -1,0 +1,3901 @@
+{
+ "bodies": {
+  "female": {
+   "anims": {
+    "attack_axe": {
+     "cell": [
+      165,
+      145
+     ],
+     "frames": 6,
+     "root": [
+      82,
+      141
+     ]
+    },
+    "attack_sword": {
+     "cell": [
+      167,
+      140
+     ],
+     "frames": 6,
+     "root": [
+      83,
+      134
+     ]
+    },
+    "bow": {
+     "cell": [
+      121,
+      139
+     ],
+     "frames": 4,
+     "root": [
+      60,
+      134
+     ]
+    },
+    "breathe": {
+     "cell": [
+      101,
+      116
+     ],
+     "frames": 4,
+     "root": [
+      50,
+      112
+     ]
+    },
+    "death": {
+     "cell": [
+      317,
+      122
+     ],
+     "frames": 6,
+     "root": [
+      158,
+      110
+     ]
+    },
+    "fallen": {
+     "cell": [
+      309,
+      49
+     ],
+     "frames": 1,
+     "root": [
+      154,
+      37
+     ]
+    },
+    "hurt": {
+     "cell": [
+      117,
+      150
+     ],
+     "frames": 1,
+     "root": [
+      58,
+      145
+     ]
+    },
+    "idle": {
+     "cell": [
+      137,
+      119
+     ],
+     "frames": 1,
+     "root": [
+      68,
+      115
+     ]
+    },
+    "parry": {
+     "cell": [
+      97,
+      110
+     ],
+     "frames": 3,
+     "root": [
+      48,
+      106
+     ]
+    },
+    "walk": {
+     "cell": [
+      139,
+      121
+     ],
+     "frames": 4,
+     "root": [
+      69,
+      115
+     ]
+    },
+    "warcry": {
+     "cell": [
+      165,
+      154
+     ],
+     "frames": 4,
+     "root": [
+      82,
+      151
+     ]
+    }
+   },
+   "layers": {
+    "anticlere_surcoat": [
+     "idle"
+    ],
+    "anticlere_surcoat_drape": [
+     "idle"
+    ],
+    "anticlere_surcoat_plated": [
+     "idle"
+    ],
+    "armbands": [
+     "idle"
+    ],
+    "axe": [
+     "walk",
+     "attack_axe",
+     "hurt",
+     "idle",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
+    "back_plate": [
+     "walk",
+     "attack_axe",
+     "attack_sword",
+     "hurt",
+     "idle",
+     "bow",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
+    "belt": [
+     "idle"
+    ],
+    "bodice": [
+     "walk",
+     "attack_axe",
+     "attack_sword",
+     "hurt",
+     "idle",
+     "bow",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
+    "body": [
+     "walk",
+     "attack_axe",
+     "attack_sword",
+     "hurt",
+     "idle",
+     "bow",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
+    "boots": [
+     "walk",
+     "attack_axe",
+     "attack_sword",
+     "hurt",
+     "idle",
+     "bow",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
+    "boots_laced": [
+     "idle"
+    ],
+    "bow": [
+     "bow"
+    ],
+    "bracers": [
+     "walk",
+     "attack_axe",
+     "attack_sword",
+     "hurt",
+     "idle",
+     "bow",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
+    "brassiere": [
+     "idle"
+    ],
+    "breeches": [
+     "idle"
+    ],
+    "casual_cloak_drape": [
+     "idle"
+    ],
+    "casual_cloak_hooded_drape": [
+     "idle"
+    ],
+    "casual_cloak_hooded_plated": [
+     "idle"
+    ],
+    "casual_cloak_plated": [
+     "idle"
+    ],
+    "casual_cloak_short_drape": [
+     "idle"
+    ],
+    "casual_cloak_short_plated": [
+     "idle"
+    ],
+    "casual_dress": [
+     "idle"
+    ],
+    "casual_dress_drape": [
+     "idle"
+    ],
+    "casual_dress_plated": [
+     "idle"
+    ],
+    "casual_pants": [
+     "idle"
+    ],
+    "challenger_straps": [
+     "idle"
+    ],
+    "champion_straps": [
+     "idle"
+    ],
+    "coif_neck": [
+     "walk",
+     "attack_axe",
+     "attack_sword",
+     "hurt",
+     "idle",
+     "bow",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
+    "day_gown": [
+     "idle"
+    ],
+    "day_gown_drape": [
+     "idle"
+    ],
+    "day_gown_plated": [
+     "idle"
+    ],
+    "dwynnen_surcoat": [
+     "idle"
+    ],
+    "dwynnen_surcoat_drape": [
+     "idle"
+    ],
+    "dwynnen_surcoat_plated": [
+     "idle"
+    ],
+    "eodoric": [
+     "idle"
+    ],
+    "eodoric_drape": [
+     "idle"
+    ],
+    "eodoric_plated": [
+     "idle"
+    ],
+    "evening_gown": [
+     "idle"
+    ],
+    "evening_gown_drape": [
+     "idle"
+    ],
+    "evening_gown_plated": [
+     "idle"
+    ],
+    "face": [
+     "walk",
+     "attack_axe",
+     "attack_sword",
+     "hurt",
+     "idle",
+     "bow",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
+    "fancy_armbands": [
+     "idle"
+    ],
+    "formal_brassiere": [
+     "idle"
+    ],
+    "formal_cloak_drape": [
+     "idle"
+    ],
+    "formal_cloak_hooded_drape": [
+     "idle"
+    ],
+    "formal_cloak_hooded_plated": [
+     "idle"
+    ],
+    "formal_cloak_plated": [
+     "idle"
+    ],
+    "formal_eodoric": [
+     "idle"
+    ],
+    "formal_eodoric_drape": [
+     "idle"
+    ],
+    "formal_eodoric_plated": [
+     "idle"
+    ],
+    "formal_tunic": [
+     "idle"
+    ],
+    "formal_tunic_drape": [
+     "idle"
+    ],
+    "formal_tunic_plated": [
+     "idle"
+    ],
+    "helm": [
+     "walk",
+     "attack_axe",
+     "attack_sword",
+     "hurt",
+     "idle",
+     "bow",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
+    "helm_horned": [
+     "walk",
+     "attack_axe",
+     "attack_sword",
+     "hurt",
+     "idle",
+     "bow",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
+    "hood": [
+     "walk",
+     "attack_axe",
+     "attack_sword",
+     "hurt",
+     "idle",
+     "bow",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
+    "khajiit_suit": [
+     "idle"
+    ],
+    "kimono": [
+     "idle"
+    ],
+    "kimono_drape": [
+     "idle"
+    ],
+    "kimono_plated": [
+     "idle"
+    ],
+    "loincloth": [
+     "walk",
+     "attack_axe",
+     "attack_sword",
+     "hurt",
+     "idle",
+     "bow",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
+    "loincloth_drape": [
+     "idle"
+    ],
+    "loincloth_long": [
+     "idle"
+    ],
+    "loincloth_long_drape": [
+     "idle"
+    ],
+    "loincloth_long_plated": [
+     "idle"
+    ],
+    "loincloth_plated": [
+     "idle"
+    ],
+    "long_skirt": [
+     "idle"
+    ],
+    "long_skirt_drape": [
+     "idle"
+    ],
+    "long_skirt_plated": [
+     "idle"
+    ],
+    "long_skirt_slit": [
+     "idle"
+    ],
+    "long_skirt_slit_drape": [
+     "idle"
+    ],
+    "long_skirt_slit_plated": [
+     "idle"
+    ],
+    "open_tunic": [
+     "idle"
+    ],
+    "pauldrons": [
+     "walk",
+     "attack_axe",
+     "attack_sword",
+     "hurt",
+     "idle",
+     "bow",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
+    "peasant_blouse": [
+     "idle"
+    ],
+    "plain_robes": [
+     "idle"
+    ],
+    "plain_robes_drape": [
+     "idle"
+    ],
+    "plain_robes_hooded": [
+     "idle"
+    ],
+    "plain_robes_hooded_drape": [
+     "idle"
+    ],
+    "plain_robes_hooded_plated": [
+     "idle"
+    ],
+    "plain_robes_plated": [
+     "idle"
+    ],
+    "priest_robes": [
+     "idle"
+    ],
+    "priest_robes_drape": [
+     "idle"
+    ],
+    "priest_robes_plated": [
+     "idle"
+    ],
+    "priestess_robes": [
+     "idle"
+    ],
+    "priestess_robes_drape": [
+     "idle"
+    ],
+    "priestess_robes_plated": [
+     "idle"
+    ],
+    "reversible_tunic": [
+     "idle"
+    ],
+    "reversible_tunic_drape": [
+     "idle"
+    ],
+    "reversible_tunic_plated": [
+     "idle"
+    ],
+    "sandals": [
+     "idle"
+    ],
+    "sash": [
+     "idle"
+    ],
+    "shirt_long_deep": [
+     "idle"
+    ],
+    "shirt_long_long_hem": [
+     "idle"
+    ],
+    "shirt_long_round": [
+     "idle"
+    ],
+    "shirt_long_v": [
+     "idle"
+    ],
+    "shirt_short_deep": [
+     "idle"
+    ],
+    "shirt_short_long_hem": [
+     "idle"
+    ],
+    "shirt_short_round": [
+     "idle"
+    ],
+    "shirt_short_v": [
+     "idle"
+    ],
+    "shoes": [
+     "idle"
+    ],
+    "short_skirt_drape": [
+     "idle"
+    ],
+    "short_skirt_plated": [
+     "idle"
+    ],
+    "short_tunic": [
+     "idle"
+    ],
+    "short_tunic_drape": [
+     "idle"
+    ],
+    "short_tunic_plated": [
+     "idle"
+    ],
+    "strapless_dress": [
+     "idle"
+    ],
+    "strapless_dress_drape": [
+     "idle"
+    ],
+    "strapless_dress_plated": [
+     "idle"
+    ],
+    "straps": [
+     "idle"
+    ],
+    "straps_cross": [
+     "idle"
+    ],
+    "straps_disc": [
+     "idle"
+    ],
+    "sword": [
+     "walk",
+     "attack_sword",
+     "hurt",
+     "idle",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
+    "tall_boots": [
+     "idle"
+    ],
+    "thigh_plates": [
+     "walk",
+     "attack_axe",
+     "attack_sword",
+     "hurt",
+     "idle",
+     "bow",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
+    "tights": [
+     "walk",
+     "attack_axe",
+     "attack_sword",
+     "hurt",
+     "idle",
+     "bow",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
+    "toga": [
+     "idle"
+    ],
+    "toga_drape": [
+     "idle"
+    ],
+    "toga_plated": [
+     "idle"
+    ],
+    "top": [
+     "walk",
+     "attack_axe",
+     "attack_sword",
+     "hurt",
+     "idle",
+     "bow",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
+    "vest": [
+     "idle"
+    ],
+    "waist_sash": [
+     "idle"
+    ],
+    "wrap_drape": [
+     "idle"
+    ],
+    "wrap_plated": [
+     "idle"
+    ]
+   }
+  },
+  "male": {
+   "anims": {
+    "attack_axe": {
+     "cell": [
+      161,
+      147
+     ],
+     "frames": 6,
+     "root": [
+      80,
+      144
+     ]
+    },
+    "attack_sword": {
+     "cell": [
+      171,
+      136
+     ],
+     "frames": 6,
+     "root": [
+      85,
+      132
+     ]
+    },
+    "bow": {
+     "cell": [
+      127,
+      136
+     ],
+     "frames": 4,
+     "root": [
+      63,
+      132
+     ]
+    },
+    "breathe": {
+     "cell": [
+      99,
+      116
+     ],
+     "frames": 4,
+     "root": [
+      49,
+      112
+     ]
+    },
+    "death": {
+     "cell": [
+      319,
+      117
+     ],
+     "frames": 6,
+     "root": [
+      159,
+      105
+     ]
+    },
+    "fallen": {
+     "cell": [
+      311,
+      45
+     ],
+     "frames": 1,
+     "root": [
+      155,
+      33
+     ]
+    },
+    "hurt": {
+     "cell": [
+      127,
+      144
+     ],
+     "frames": 1,
+     "root": [
+      63,
+      140
+     ]
+    },
+    "idle": {
+     "cell": [
+      139,
+      115
+     ],
+     "frames": 1,
+     "root": [
+      69,
+      112
+     ]
+    },
+    "parry": {
+     "cell": [
+      99,
+      112
+     ],
+     "frames": 3,
+     "root": [
+      49,
+      108
+     ]
+    },
+    "walk": {
+     "cell": [
+      141,
+      116
+     ],
+     "frames": 4,
+     "root": [
+      70,
+      113
+     ]
+    },
+    "warcry": {
+     "cell": [
+      165,
+      154
+     ],
+     "frames": 4,
+     "root": [
+      82,
+      151
+     ]
+    }
+   },
+   "layers": {
+    "anticlere_surcoat": [
+     "idle"
+    ],
+    "anticlere_surcoat_drape": [
+     "idle"
+    ],
+    "anticlere_surcoat_plated": [
+     "idle"
+    ],
+    "arm_plate": [
+     "walk",
+     "attack_axe",
+     "attack_sword",
+     "hurt",
+     "idle",
+     "bow",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
+    "armbands": [
+     "idle"
+    ],
+    "axe": [
+     "walk",
+     "attack_axe",
+     "hurt",
+     "idle",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
+    "belt": [
+     "walk",
+     "attack_axe",
+     "attack_sword",
+     "hurt",
+     "idle",
+     "bow",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
+    "body": [
+     "walk",
+     "attack_axe",
+     "attack_sword",
+     "hurt",
+     "idle",
+     "bow",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
+    "boots": [
+     "walk",
+     "attack_axe",
+     "attack_sword",
+     "hurt",
+     "idle",
+     "bow",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
+    "boots_laced": [
+     "idle"
+    ],
+    "boots_leather": [
+     "walk",
+     "attack_axe",
+     "attack_sword",
+     "hurt",
+     "idle",
+     "bow",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
+    "bow": [
+     "bow"
+    ],
+    "bracers": [
+     "walk",
+     "attack_axe",
+     "attack_sword",
+     "hurt",
+     "idle",
+     "bow",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
+    "brassiere": [
+     "idle"
+    ],
+    "breeches": [
+     "idle"
+    ],
+    "casual_cloak_drape": [
+     "idle"
+    ],
+    "casual_cloak_hooded_drape": [
+     "idle"
+    ],
+    "casual_cloak_hooded_plated": [
+     "idle"
+    ],
+    "casual_cloak_plated": [
+     "idle"
+    ],
+    "casual_cloak_short_drape": [
+     "idle"
+    ],
+    "casual_cloak_short_plated": [
+     "idle"
+    ],
+    "casual_dress": [
+     "idle"
+    ],
+    "casual_dress_drape": [
+     "idle"
+    ],
+    "casual_dress_plated": [
+     "idle"
+    ],
+    "casual_pants": [
+     "idle"
+    ],
+    "challenger_straps": [
+     "idle"
+    ],
+    "champion_straps": [
+     "idle"
+    ],
+    "coif": [
+     "walk",
+     "attack_axe",
+     "attack_sword",
+     "hurt",
+     "idle",
+     "bow",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
+    "coif_neck": [
+     "walk",
+     "attack_axe",
+     "attack_sword",
+     "hurt",
+     "idle",
+     "bow",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
+    "collar": [
+     "walk",
+     "attack_axe",
+     "attack_sword",
+     "hurt",
+     "idle",
+     "bow",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
+    "cuirass": [
+     "walk",
+     "attack_axe",
+     "attack_sword",
+     "hurt",
+     "idle",
+     "bow",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
+    "day_gown": [
+     "idle"
+    ],
+    "day_gown_drape": [
+     "idle"
+    ],
+    "day_gown_plated": [
+     "idle"
+    ],
+    "dwynnen_surcoat": [
+     "idle"
+    ],
+    "dwynnen_surcoat_drape": [
+     "idle"
+    ],
+    "dwynnen_surcoat_plated": [
+     "idle"
+    ],
+    "eodoric": [
+     "idle"
+    ],
+    "eodoric_drape": [
+     "idle"
+    ],
+    "eodoric_plated": [
+     "idle"
+    ],
+    "evening_gown": [
+     "idle"
+    ],
+    "evening_gown_drape": [
+     "idle"
+    ],
+    "evening_gown_plated": [
+     "idle"
+    ],
+    "face": [
+     "walk",
+     "attack_axe",
+     "attack_sword",
+     "hurt",
+     "idle",
+     "bow",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
+    "fancy_armbands": [
+     "idle"
+    ],
+    "formal_brassiere": [
+     "idle"
+    ],
+    "formal_cloak_drape": [
+     "idle"
+    ],
+    "formal_cloak_hooded_drape": [
+     "idle"
+    ],
+    "formal_cloak_hooded_plated": [
+     "idle"
+    ],
+    "formal_cloak_plated": [
+     "idle"
+    ],
+    "formal_eodoric": [
+     "idle"
+    ],
+    "formal_eodoric_drape": [
+     "idle"
+    ],
+    "formal_eodoric_plated": [
+     "idle"
+    ],
+    "formal_tunic": [
+     "idle"
+    ],
+    "formal_tunic_drape": [
+     "idle"
+    ],
+    "formal_tunic_plated": [
+     "idle"
+    ],
+    "helm": [
+     "walk",
+     "attack_axe",
+     "attack_sword",
+     "hurt",
+     "idle",
+     "bow",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
+    "helm_dark": [
+     "walk",
+     "attack_axe",
+     "attack_sword",
+     "hurt",
+     "idle",
+     "bow",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
+    "hood": [
+     "walk",
+     "attack_axe",
+     "attack_sword",
+     "hurt",
+     "idle",
+     "bow",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
+    "khajiit_suit": [
+     "idle"
+    ],
+    "kimono": [
+     "idle"
+    ],
+    "kimono_drape": [
+     "idle"
+    ],
+    "kimono_plated": [
+     "idle"
+    ],
+    "loincloth": [
+     "walk",
+     "attack_axe",
+     "attack_sword",
+     "hurt",
+     "idle",
+     "bow",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
+    "loincloth_drape": [
+     "idle"
+    ],
+    "loincloth_long": [
+     "idle"
+    ],
+    "loincloth_long_drape": [
+     "idle"
+    ],
+    "loincloth_long_plated": [
+     "idle"
+    ],
+    "loincloth_plated": [
+     "idle"
+    ],
+    "long_skirt": [
+     "idle"
+    ],
+    "long_skirt_drape": [
+     "idle"
+    ],
+    "long_skirt_plated": [
+     "idle"
+    ],
+    "long_skirt_slit": [
+     "idle"
+    ],
+    "long_skirt_slit_drape": [
+     "idle"
+    ],
+    "long_skirt_slit_plated": [
+     "idle"
+    ],
+    "mail": [
+     "walk",
+     "attack_axe",
+     "attack_sword",
+     "hurt",
+     "idle",
+     "bow",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
+    "open_tunic": [
+     "idle"
+    ],
+    "pauldrons": [
+     "walk",
+     "attack_axe",
+     "attack_sword",
+     "hurt",
+     "idle",
+     "bow",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
+    "peasant_blouse": [
+     "idle"
+    ],
+    "plain_robes": [
+     "idle"
+    ],
+    "plain_robes_drape": [
+     "idle"
+    ],
+    "plain_robes_hooded": [
+     "idle"
+    ],
+    "plain_robes_hooded_drape": [
+     "idle"
+    ],
+    "plain_robes_hooded_plated": [
+     "idle"
+    ],
+    "plain_robes_plated": [
+     "idle"
+    ],
+    "priest_robes": [
+     "idle"
+    ],
+    "priest_robes_drape": [
+     "idle"
+    ],
+    "priest_robes_plated": [
+     "idle"
+    ],
+    "priestess_robes": [
+     "idle"
+    ],
+    "priestess_robes_drape": [
+     "idle"
+    ],
+    "priestess_robes_plated": [
+     "idle"
+    ],
+    "reversible_tunic": [
+     "idle"
+    ],
+    "reversible_tunic_drape": [
+     "idle"
+    ],
+    "reversible_tunic_plated": [
+     "idle"
+    ],
+    "sandals": [
+     "idle"
+    ],
+    "sash": [
+     "idle"
+    ],
+    "shirt_long_deep": [
+     "idle"
+    ],
+    "shirt_long_long_hem": [
+     "idle"
+    ],
+    "shirt_long_round": [
+     "idle"
+    ],
+    "shirt_long_v": [
+     "idle"
+    ],
+    "shirt_short_deep": [
+     "idle"
+    ],
+    "shirt_short_long_hem": [
+     "idle"
+    ],
+    "shirt_short_round": [
+     "idle"
+    ],
+    "shirt_short_v": [
+     "idle"
+    ],
+    "shoes": [
+     "idle"
+    ],
+    "short_skirt_drape": [
+     "idle"
+    ],
+    "short_skirt_plated": [
+     "idle"
+    ],
+    "short_tunic": [
+     "idle"
+    ],
+    "short_tunic_drape": [
+     "idle"
+    ],
+    "short_tunic_plated": [
+     "idle"
+    ],
+    "strapless_dress": [
+     "idle"
+    ],
+    "strapless_dress_drape": [
+     "idle"
+    ],
+    "strapless_dress_plated": [
+     "idle"
+    ],
+    "straps": [
+     "idle"
+    ],
+    "straps_cross": [
+     "idle"
+    ],
+    "straps_disc": [
+     "idle"
+    ],
+    "sword": [
+     "walk",
+     "attack_sword",
+     "hurt",
+     "idle",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
+    "tall_boots": [
+     "idle"
+    ],
+    "tights": [
+     "idle"
+    ],
+    "toga": [
+     "idle"
+    ],
+    "toga_drape": [
+     "idle"
+    ],
+    "toga_plated": [
+     "idle"
+    ],
+    "vest": [
+     "idle"
+    ],
+    "waist_sash": [
+     "idle"
+    ],
+    "wrap_drape": [
+     "idle"
+    ],
+    "wrap_plated": [
+     "idle"
+    ]
+   }
+  }
+ },
+ "depth": {
+  "base": -3.0,
+  "scale": 10000.0
+ },
+ "dye": [
+  "anticlere_surcoat",
+  "anticlere_surcoat_drape",
+  "anticlere_surcoat_plated",
+  "armbands",
+  "belt",
+  "boots",
+  "boots_laced",
+  "brassiere",
+  "breeches",
+  "casual_cloak_drape",
+  "casual_cloak_hooded_drape",
+  "casual_cloak_hooded_plated",
+  "casual_cloak_plated",
+  "casual_cloak_short_drape",
+  "casual_cloak_short_plated",
+  "casual_dress",
+  "casual_dress_drape",
+  "casual_dress_plated",
+  "casual_pants",
+  "challenger_straps",
+  "champion_straps",
+  "day_gown",
+  "day_gown_drape",
+  "day_gown_plated",
+  "dwynnen_surcoat",
+  "dwynnen_surcoat_drape",
+  "dwynnen_surcoat_plated",
+  "eodoric",
+  "eodoric_drape",
+  "eodoric_plated",
+  "evening_gown",
+  "evening_gown_drape",
+  "evening_gown_plated",
+  "fancy_armbands",
+  "formal_brassiere",
+  "formal_cloak_drape",
+  "formal_cloak_hooded_drape",
+  "formal_cloak_hooded_plated",
+  "formal_cloak_plated",
+  "formal_eodoric",
+  "formal_eodoric_drape",
+  "formal_eodoric_plated",
+  "formal_tunic",
+  "formal_tunic_drape",
+  "formal_tunic_plated",
+  "khajiit_suit",
+  "kimono",
+  "kimono_drape",
+  "kimono_plated",
+  "loincloth",
+  "loincloth_drape",
+  "loincloth_long",
+  "loincloth_long_drape",
+  "loincloth_long_plated",
+  "loincloth_plated",
+  "long_skirt",
+  "long_skirt_drape",
+  "long_skirt_plated",
+  "long_skirt_slit",
+  "long_skirt_slit_drape",
+  "long_skirt_slit_plated",
+  "open_tunic",
+  "peasant_blouse",
+  "plain_robes",
+  "plain_robes_drape",
+  "plain_robes_hooded",
+  "plain_robes_hooded_drape",
+  "plain_robes_hooded_plated",
+  "plain_robes_plated",
+  "priest_robes",
+  "priest_robes_drape",
+  "priest_robes_plated",
+  "priestess_robes",
+  "priestess_robes_drape",
+  "priestess_robes_plated",
+  "reversible_tunic",
+  "reversible_tunic_drape",
+  "reversible_tunic_plated",
+  "sandals",
+  "sash",
+  "shirt_long_deep",
+  "shirt_long_long_hem",
+  "shirt_long_round",
+  "shirt_long_v",
+  "shirt_short_deep",
+  "shirt_short_long_hem",
+  "shirt_short_round",
+  "shirt_short_v",
+  "shoes",
+  "short_skirt_drape",
+  "short_skirt_plated",
+  "short_tunic",
+  "short_tunic_drape",
+  "short_tunic_plated",
+  "strapless_dress",
+  "strapless_dress_drape",
+  "strapless_dress_plated",
+  "straps",
+  "straps_cross",
+  "straps_disc",
+  "tall_boots",
+  "tights",
+  "toga",
+  "toga_drape",
+  "toga_plated",
+  "vest",
+  "waist_sash",
+  "wrap_drape",
+  "wrap_plated"
+ ],
+ "looks": {
+  "399": {
+   "body": "male",
+   "gear": [
+    "face",
+    "cuirass",
+    "coif_neck",
+    "mail",
+    "arm_plate",
+    "boots_leather",
+    "coif",
+    "helm",
+    "collar",
+    "pauldrons"
+   ],
+   "own": [
+    {
+     "anim": "death",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "death",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "death",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "death",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "death",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "fallen",
+     "frames": 1,
+     "view": 0
+    },
+    {
+     "anim": "fallen",
+     "frames": 1,
+     "view": 1
+    },
+    {
+     "anim": "fallen",
+     "frames": 1,
+     "view": 2
+    },
+    {
+     "anim": "fallen",
+     "frames": 1,
+     "view": 3
+    },
+    {
+     "anim": "fallen",
+     "frames": 1,
+     "view": 4
+    },
+    {
+     "anim": "parry",
+     "frames": 3,
+     "view": 0
+    },
+    {
+     "anim": "parry",
+     "frames": 3,
+     "view": 1
+    },
+    {
+     "anim": "parry",
+     "frames": 3,
+     "view": 2
+    },
+    {
+     "anim": "parry",
+     "frames": 3,
+     "view": 3
+    },
+    {
+     "anim": "parry",
+     "frames": 3,
+     "view": 4
+    },
+    {
+     "anim": "warcry",
+     "frames": 4,
+     "view": 0
+    },
+    {
+     "anim": "warcry",
+     "frames": 4,
+     "view": 1
+    },
+    {
+     "anim": "warcry",
+     "frames": 4,
+     "view": 2
+    },
+    {
+     "anim": "warcry",
+     "frames": 4,
+     "view": 3
+    },
+    {
+     "anim": "warcry",
+     "frames": 4,
+     "view": 4
+    },
+    {
+     "anim": "breathe",
+     "frames": 4,
+     "view": 0
+    },
+    {
+     "anim": "breathe",
+     "frames": 4,
+     "view": 1
+    },
+    {
+     "anim": "breathe",
+     "frames": 4,
+     "view": 2
+    },
+    {
+     "anim": "breathe",
+     "frames": 4,
+     "view": 3
+    },
+    {
+     "anim": "breathe",
+     "frames": 4,
+     "view": 4
+    }
+   ],
+   "records": [
+    {
+     "anim": "walk",
+     "canvas": [
+      74,
+      115
+     ],
+     "frames": 4,
+     "place": [
+      40,
+      113
+     ],
+     "view": 0
+    },
+    {
+     "anim": "walk",
+     "canvas": [
+      97,
+      116
+     ],
+     "frames": 4,
+     "place": [
+      65,
+      113
+     ],
+     "view": 1
+    },
+    {
+     "anim": "walk",
+     "canvas": [
+      94,
+      113
+     ],
+     "frames": 4,
+     "place": [
+      60,
+      113
+     ],
+     "view": 2
+    },
+    {
+     "anim": "walk",
+     "canvas": [
+      71,
+      111
+     ],
+     "frames": 4,
+     "place": [
+      37,
+      110
+     ],
+     "view": 3
+    },
+    {
+     "anim": "walk",
+     "canvas": [
+      66,
+      109
+     ],
+     "frames": 4,
+     "place": [
+      33,
+      106
+     ],
+     "view": 4
+    },
+    {
+     "anim": "attack_axe",
+     "canvas": [
+      134,
+      142
+     ],
+     "frames": 5,
+     "keys": [
+      0,
+      2,
+      3,
+      4,
+      5
+     ],
+     "place": [
+      76,
+      140
+     ],
+     "view": 0
+    },
+    {
+     "anim": "attack_axe",
+     "canvas": [
+      140,
+      142
+     ],
+     "frames": 5,
+     "keys": [
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "place": [
+      77,
+      140
+     ],
+     "view": 1
+    },
+    {
+     "anim": "attack_axe",
+     "canvas": [
+      122,
+      142
+     ],
+     "frames": 5,
+     "keys": [
+      0,
+      2,
+      3,
+      4,
+      0
+     ],
+     "place": [
+      86,
+      140
+     ],
+     "view": 2
+    },
+    {
+     "anim": "attack_axe",
+     "canvas": [
+      82,
+      142
+     ],
+     "frames": 5,
+     "keys": [
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "place": [
+      54,
+      138
+     ],
+     "view": 3
+    },
+    {
+     "anim": "attack_axe",
+     "canvas": [
+      127,
+      140
+     ],
+     "frames": 5,
+     "keys": [
+      0,
+      2,
+      3,
+      4,
+      5
+     ],
+     "place": [
+      59,
+      139
+     ],
+     "view": 4
+    },
+    {
+     "anim": "hurt",
+     "canvas": [
+      93,
+      130
+     ],
+     "frames": 1,
+     "place": [
+      45,
+      127
+     ],
+     "view": 0
+    },
+    {
+     "anim": "hurt",
+     "canvas": [
+      85,
+      130
+     ],
+     "frames": 1,
+     "place": [
+      50,
+      130
+     ],
+     "view": 1
+    },
+    {
+     "anim": "hurt",
+     "canvas": [
+      97,
+      132
+     ],
+     "frames": 1,
+     "place": [
+      54,
+      128
+     ],
+     "view": 2
+    },
+    {
+     "anim": "hurt",
+     "canvas": [
+      91,
+      134
+     ],
+     "frames": 1,
+     "place": [
+      58,
+      131
+     ],
+     "view": 3
+    },
+    {
+     "anim": "hurt",
+     "canvas": [
+      90,
+      134
+     ],
+     "frames": 1,
+     "place": [
+      47,
+      136
+     ],
+     "view": 4
+    },
+    {
+     "anim": "idle",
+     "canvas": [
+      58,
+      112
+     ],
+     "frames": 1,
+     "place": [
+      34,
+      109
+     ],
+     "view": 0
+    },
+    {
+     "anim": "idle",
+     "canvas": [
+      86,
+      112
+     ],
+     "frames": 1,
+     "place": [
+      59,
+      112
+     ],
+     "view": 1
+    },
+    {
+     "anim": "idle",
+     "canvas": [
+      98,
+      112
+     ],
+     "frames": 1,
+     "place": [
+      63,
+      112
+     ],
+     "view": 2
+    },
+    {
+     "anim": "idle",
+     "canvas": [
+      66,
+      112
+     ],
+     "frames": 1,
+     "place": [
+      39,
+      111
+     ],
+     "view": 3
+    },
+    {
+     "anim": "idle",
+     "canvas": [
+      58,
+      111
+     ],
+     "frames": 1,
+     "place": [
+      25,
+      110
+     ],
+     "view": 4
+    }
+   ],
+   "weapon": "axe"
+  },
+  "481": {
+   "body": "female",
+   "gear": [
+    "face",
+    "hood",
+    "top",
+    "thigh_plates",
+    "bracers",
+    "boots",
+    "helm",
+    "loincloth"
+   ],
+   "own": [
+    {
+     "anim": "death",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "death",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "death",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "death",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "death",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "fallen",
+     "frames": 1,
+     "view": 0
+    },
+    {
+     "anim": "fallen",
+     "frames": 1,
+     "view": 1
+    },
+    {
+     "anim": "fallen",
+     "frames": 1,
+     "view": 2
+    },
+    {
+     "anim": "fallen",
+     "frames": 1,
+     "view": 3
+    },
+    {
+     "anim": "fallen",
+     "frames": 1,
+     "view": 4
+    },
+    {
+     "anim": "parry",
+     "frames": 3,
+     "view": 0
+    },
+    {
+     "anim": "parry",
+     "frames": 3,
+     "view": 1
+    },
+    {
+     "anim": "parry",
+     "frames": 3,
+     "view": 2
+    },
+    {
+     "anim": "parry",
+     "frames": 3,
+     "view": 3
+    },
+    {
+     "anim": "parry",
+     "frames": 3,
+     "view": 4
+    },
+    {
+     "anim": "warcry",
+     "frames": 4,
+     "view": 0
+    },
+    {
+     "anim": "warcry",
+     "frames": 4,
+     "view": 1
+    },
+    {
+     "anim": "warcry",
+     "frames": 4,
+     "view": 2
+    },
+    {
+     "anim": "warcry",
+     "frames": 4,
+     "view": 3
+    },
+    {
+     "anim": "warcry",
+     "frames": 4,
+     "view": 4
+    },
+    {
+     "anim": "breathe",
+     "frames": 4,
+     "view": 0
+    },
+    {
+     "anim": "breathe",
+     "frames": 4,
+     "view": 1
+    },
+    {
+     "anim": "breathe",
+     "frames": 4,
+     "view": 2
+    },
+    {
+     "anim": "breathe",
+     "frames": 4,
+     "view": 3
+    },
+    {
+     "anim": "breathe",
+     "frames": 4,
+     "view": 4
+    }
+   ],
+   "records": [
+    {
+     "anim": "walk",
+     "canvas": [
+      60,
+      113
+     ],
+     "frames": 4,
+     "place": [
+      34,
+      111
+     ],
+     "view": 0
+    },
+    {
+     "anim": "walk",
+     "canvas": [
+      82,
+      112
+     ],
+     "frames": 4,
+     "place": [
+      65,
+      111
+     ],
+     "view": 1
+    },
+    {
+     "anim": "walk",
+     "canvas": [
+      91,
+      111
+     ],
+     "frames": 4,
+     "place": [
+      68,
+      109
+     ],
+     "view": 2
+    },
+    {
+     "anim": "walk",
+     "canvas": [
+      67,
+      111
+     ],
+     "frames": 4,
+     "place": [
+      46,
+      107
+     ],
+     "view": 3
+    },
+    {
+     "anim": "walk",
+     "canvas": [
+      52,
+      111
+     ],
+     "frames": 4,
+     "place": [
+      23,
+      107
+     ],
+     "view": 4
+    },
+    {
+     "anim": "attack_sword",
+     "canvas": [
+      122,
+      117
+     ],
+     "frames": 6,
+     "place": [
+      78,
+      115
+     ],
+     "view": 0
+    },
+    {
+     "anim": "attack_sword",
+     "canvas": [
+      122,
+      120
+     ],
+     "frames": 6,
+     "place": [
+      72,
+      117
+     ],
+     "view": 1
+    },
+    {
+     "anim": "attack_sword",
+     "canvas": [
+      115,
+      126
+     ],
+     "frames": 6,
+     "place": [
+      74,
+      121
+     ],
+     "view": 2
+    },
+    {
+     "anim": "attack_sword",
+     "canvas": [
+      113,
+      128
+     ],
+     "frames": 6,
+     "place": [
+      54,
+      124
+     ],
+     "view": 3
+    },
+    {
+     "anim": "attack_sword",
+     "canvas": [
+      120,
+      125
+     ],
+     "frames": 6,
+     "place": [
+      41,
+      122
+     ],
+     "view": 4
+    },
+    {
+     "anim": "hurt",
+     "canvas": [
+      81,
+      135
+     ],
+     "frames": 1,
+     "place": [
+      39,
+      136
+     ],
+     "view": 0
+    },
+    {
+     "anim": "hurt",
+     "canvas": [
+      75,
+      136
+     ],
+     "frames": 1,
+     "place": [
+      44,
+      133
+     ],
+     "view": 1
+    },
+    {
+     "anim": "hurt",
+     "canvas": [
+      90,
+      141
+     ],
+     "frames": 1,
+     "place": [
+      53,
+      136
+     ],
+     "view": 2
+    },
+    {
+     "anim": "hurt",
+     "canvas": [
+      74,
+      145
+     ],
+     "frames": 1,
+     "place": [
+      47,
+      144
+     ],
+     "view": 3
+    },
+    {
+     "anim": "hurt",
+     "canvas": [
+      80,
+      146
+     ],
+     "frames": 1,
+     "place": [
+      42,
+      144
+     ],
+     "view": 4
+    },
+    {
+     "anim": "idle",
+     "canvas": [
+      53,
+      110
+     ],
+     "frames": 1,
+     "place": [
+      32,
+      108
+     ],
+     "view": 0
+    },
+    {
+     "anim": "idle",
+     "canvas": [
+      73,
+      109
+     ],
+     "frames": 1,
+     "place": [
+      50,
+      110
+     ],
+     "view": 1
+    },
+    {
+     "anim": "idle",
+     "canvas": [
+      96,
+      109
+     ],
+     "frames": 1,
+     "place": [
+      66,
+      110
+     ],
+     "view": 2
+    },
+    {
+     "anim": "idle",
+     "canvas": [
+      69,
+      110
+     ],
+     "frames": 1,
+     "place": [
+      45,
+      107
+     ],
+     "view": 3
+    },
+    {
+     "anim": "idle",
+     "canvas": [
+      52,
+      110
+     ],
+     "frames": 1,
+     "place": [
+      22,
+      108
+     ],
+     "view": 4
+    },
+    {
+     "anim": "bow",
+     "canvas": [
+      60,
+      137
+     ],
+     "frames": 4,
+     "place": [
+      38,
+      133
+     ],
+     "view": 0
+    },
+    {
+     "anim": "bow",
+     "canvas": [
+      84,
+      136
+     ],
+     "frames": 4,
+     "place": [
+      60,
+      134
+     ],
+     "view": 1
+    },
+    {
+     "anim": "bow",
+     "canvas": [
+      91,
+      133
+     ],
+     "frames": 4,
+     "place": [
+      61,
+      128
+     ],
+     "view": 2
+    },
+    {
+     "anim": "bow",
+     "canvas": [
+      81,
+      129
+     ],
+     "frames": 4,
+     "place": [
+      44,
+      125
+     ],
+     "view": 3
+    },
+    {
+     "anim": "bow",
+     "canvas": [
+      64,
+      128
+     ],
+     "frames": 4,
+     "place": [
+      24,
+      126
+     ],
+     "view": 4
+    }
+   ],
+   "weapon": "sword"
+  },
+  "482": {
+   "body": "male",
+   "gear": [
+    "face",
+    "bracers",
+    "boots",
+    "helm_dark",
+    "belt",
+    "loincloth"
+   ],
+   "own": [
+    {
+     "anim": "death",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "death",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "death",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "death",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "death",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "fallen",
+     "frames": 1,
+     "view": 0
+    },
+    {
+     "anim": "fallen",
+     "frames": 1,
+     "view": 1
+    },
+    {
+     "anim": "fallen",
+     "frames": 1,
+     "view": 2
+    },
+    {
+     "anim": "fallen",
+     "frames": 1,
+     "view": 3
+    },
+    {
+     "anim": "fallen",
+     "frames": 1,
+     "view": 4
+    },
+    {
+     "anim": "parry",
+     "frames": 3,
+     "view": 0
+    },
+    {
+     "anim": "parry",
+     "frames": 3,
+     "view": 1
+    },
+    {
+     "anim": "parry",
+     "frames": 3,
+     "view": 2
+    },
+    {
+     "anim": "parry",
+     "frames": 3,
+     "view": 3
+    },
+    {
+     "anim": "parry",
+     "frames": 3,
+     "view": 4
+    },
+    {
+     "anim": "warcry",
+     "frames": 4,
+     "view": 0
+    },
+    {
+     "anim": "warcry",
+     "frames": 4,
+     "view": 1
+    },
+    {
+     "anim": "warcry",
+     "frames": 4,
+     "view": 2
+    },
+    {
+     "anim": "warcry",
+     "frames": 4,
+     "view": 3
+    },
+    {
+     "anim": "warcry",
+     "frames": 4,
+     "view": 4
+    },
+    {
+     "anim": "breathe",
+     "frames": 4,
+     "view": 0
+    },
+    {
+     "anim": "breathe",
+     "frames": 4,
+     "view": 1
+    },
+    {
+     "anim": "breathe",
+     "frames": 4,
+     "view": 2
+    },
+    {
+     "anim": "breathe",
+     "frames": 4,
+     "view": 3
+    },
+    {
+     "anim": "breathe",
+     "frames": 4,
+     "view": 4
+    }
+   ],
+   "records": [
+    {
+     "anim": "walk",
+     "canvas": [
+      71,
+      115
+     ],
+     "frames": 4,
+     "place": [
+      38,
+      113
+     ],
+     "view": 0
+    },
+    {
+     "anim": "walk",
+     "canvas": [
+      103,
+      114
+     ],
+     "frames": 4,
+     "place": [
+      72,
+      112
+     ],
+     "view": 1
+    },
+    {
+     "anim": "walk",
+     "canvas": [
+      103,
+      111
+     ],
+     "frames": 4,
+     "place": [
+      71,
+      110
+     ],
+     "view": 2
+    },
+    {
+     "anim": "walk",
+     "canvas": [
+      71,
+      110
+     ],
+     "frames": 4,
+     "place": [
+      40,
+      107
+     ],
+     "view": 3
+    },
+    {
+     "anim": "walk",
+     "canvas": [
+      64,
+      109
+     ],
+     "frames": 4,
+     "place": [
+      32,
+      108
+     ],
+     "view": 4
+    },
+    {
+     "anim": "attack_sword",
+     "canvas": [
+      132,
+      119
+     ],
+     "frames": 6,
+     "place": [
+      86,
+      117
+     ],
+     "view": 0
+    },
+    {
+     "anim": "attack_sword",
+     "canvas": [
+      131,
+      121
+     ],
+     "frames": 6,
+     "place": [
+      76,
+      119
+     ],
+     "view": 1
+    },
+    {
+     "anim": "attack_sword",
+     "canvas": [
+      124,
+      125
+     ],
+     "frames": 6,
+     "place": [
+      85,
+      122
+     ],
+     "view": 2
+    },
+    {
+     "anim": "attack_sword",
+     "canvas": [
+      120,
+      125
+     ],
+     "frames": 6,
+     "place": [
+      58,
+      124
+     ],
+     "view": 3
+    },
+    {
+     "anim": "attack_sword",
+     "canvas": [
+      128,
+      122
+     ],
+     "frames": 6,
+     "place": [
+      44,
+      121
+     ],
+     "view": 4
+    },
+    {
+     "anim": "hurt",
+     "canvas": [
+      91,
+      136
+     ],
+     "frames": 1,
+     "place": [
+      44,
+      137
+     ],
+     "view": 0
+    },
+    {
+     "anim": "hurt",
+     "canvas": [
+      81,
+      138
+     ],
+     "frames": 1,
+     "place": [
+      46,
+      138
+     ],
+     "view": 1
+    },
+    {
+     "anim": "hurt",
+     "canvas": [
+      93,
+      140
+     ],
+     "frames": 1,
+     "place": [
+      52,
+      138
+     ],
+     "view": 2
+    },
+    {
+     "anim": "hurt",
+     "canvas": [
+      85,
+      143
+     ],
+     "frames": 1,
+     "place": [
+      55,
+      140
+     ],
+     "view": 3
+    },
+    {
+     "anim": "hurt",
+     "canvas": [
+      87,
+      142
+     ],
+     "frames": 1,
+     "place": [
+      45,
+      141
+     ],
+     "view": 4
+    },
+    {
+     "anim": "idle",
+     "canvas": [
+      57,
+      112
+     ],
+     "frames": 1,
+     "place": [
+      36,
+      110
+     ],
+     "view": 0
+    },
+    {
+     "anim": "idle",
+     "canvas": [
+      80,
+      111
+     ],
+     "frames": 1,
+     "place": [
+      55,
+      111
+     ],
+     "view": 1
+    },
+    {
+     "anim": "idle",
+     "canvas": [
+      103,
+      110
+     ],
+     "frames": 1,
+     "place": [
+      71,
+      110
+     ],
+     "view": 2
+    },
+    {
+     "anim": "idle",
+     "canvas": [
+      73,
+      111
+     ],
+     "frames": 1,
+     "place": [
+      51,
+      109
+     ],
+     "view": 3
+    },
+    {
+     "anim": "idle",
+     "canvas": [
+      56,
+      110
+     ],
+     "frames": 1,
+     "place": [
+      24,
+      108
+     ],
+     "view": 4
+    },
+    {
+     "anim": "bow",
+     "canvas": [
+      64,
+      138
+     ],
+     "frames": 4,
+     "place": [
+      38,
+      135
+     ],
+     "view": 0
+    },
+    {
+     "anim": "bow",
+     "canvas": [
+      97,
+      136
+     ],
+     "frames": 4,
+     "place": [
+      67,
+      134
+     ],
+     "view": 1
+    },
+    {
+     "anim": "bow",
+     "canvas": [
+      102,
+      133
+     ],
+     "frames": 4,
+     "place": [
+      66,
+      130
+     ],
+     "view": 2
+    },
+    {
+     "anim": "bow",
+     "canvas": [
+      92,
+      129
+     ],
+     "frames": 4,
+     "place": [
+      47,
+      128
+     ],
+     "view": 3
+    },
+    {
+     "anim": "bow",
+     "canvas": [
+      66,
+      130
+     ],
+     "frames": 4,
+     "place": [
+      24,
+      128
+     ],
+     "view": 4
+    }
+   ],
+   "weapon": "sword"
+  },
+  "487": {
+   "body": "female",
+   "gear": [
+    "bodice",
+    "coif_neck",
+    "tights",
+    "thigh_plates",
+    "bracers",
+    "boots",
+    "helm_horned",
+    "pauldrons",
+    "back_plate"
+   ],
+   "own": [
+    {
+     "anim": "death",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "death",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "death",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "death",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "death",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "fallen",
+     "frames": 1,
+     "view": 0
+    },
+    {
+     "anim": "fallen",
+     "frames": 1,
+     "view": 1
+    },
+    {
+     "anim": "fallen",
+     "frames": 1,
+     "view": 2
+    },
+    {
+     "anim": "fallen",
+     "frames": 1,
+     "view": 3
+    },
+    {
+     "anim": "fallen",
+     "frames": 1,
+     "view": 4
+    },
+    {
+     "anim": "parry",
+     "frames": 3,
+     "view": 0
+    },
+    {
+     "anim": "parry",
+     "frames": 3,
+     "view": 1
+    },
+    {
+     "anim": "parry",
+     "frames": 3,
+     "view": 2
+    },
+    {
+     "anim": "parry",
+     "frames": 3,
+     "view": 3
+    },
+    {
+     "anim": "parry",
+     "frames": 3,
+     "view": 4
+    },
+    {
+     "anim": "warcry",
+     "frames": 4,
+     "view": 0
+    },
+    {
+     "anim": "warcry",
+     "frames": 4,
+     "view": 1
+    },
+    {
+     "anim": "warcry",
+     "frames": 4,
+     "view": 2
+    },
+    {
+     "anim": "warcry",
+     "frames": 4,
+     "view": 3
+    },
+    {
+     "anim": "warcry",
+     "frames": 4,
+     "view": 4
+    },
+    {
+     "anim": "breathe",
+     "frames": 4,
+     "view": 0
+    },
+    {
+     "anim": "breathe",
+     "frames": 4,
+     "view": 1
+    },
+    {
+     "anim": "breathe",
+     "frames": 4,
+     "view": 2
+    },
+    {
+     "anim": "breathe",
+     "frames": 4,
+     "view": 3
+    },
+    {
+     "anim": "breathe",
+     "frames": 4,
+     "view": 4
+    }
+   ],
+   "records": [
+    {
+     "anim": "walk",
+     "canvas": [
+      56,
+      113
+     ],
+     "frames": 4,
+     "place": [
+      30,
+      112
+     ],
+     "view": 0
+    },
+    {
+     "anim": "walk",
+     "canvas": [
+      75,
+      112
+     ],
+     "frames": 4,
+     "place": [
+      58,
+      110
+     ],
+     "view": 1
+    },
+    {
+     "anim": "walk",
+     "canvas": [
+      81,
+      111
+     ],
+     "frames": 4,
+     "place": [
+      58,
+      108
+     ],
+     "view": 2
+    },
+    {
+     "anim": "walk",
+     "canvas": [
+      62,
+      111
+     ],
+     "frames": 4,
+     "place": [
+      39,
+      107
+     ],
+     "view": 3
+    },
+    {
+     "anim": "walk",
+     "canvas": [
+      50,
+      111
+     ],
+     "frames": 4,
+     "place": [
+      22,
+      106
+     ],
+     "view": 4
+    },
+    {
+     "anim": "attack_axe",
+     "canvas": [
+      115,
+      142
+     ],
+     "frames": 6,
+     "place": [
+      70,
+      139
+     ],
+     "view": 0
+    },
+    {
+     "anim": "attack_axe",
+     "canvas": [
+      126,
+      141
+     ],
+     "frames": 6,
+     "place": [
+      72,
+      137
+     ],
+     "view": 1
+    },
+    {
+     "anim": "attack_axe",
+     "canvas": [
+      110,
+      141
+     ],
+     "frames": 6,
+     "place": [
+      76,
+      138
+     ],
+     "view": 2
+    },
+    {
+     "anim": "attack_axe",
+     "canvas": [
+      92,
+      142
+     ],
+     "frames": 6,
+     "place": [
+      63,
+      139
+     ],
+     "view": 3
+    },
+    {
+     "anim": "attack_axe",
+     "canvas": [
+      110,
+      141
+     ],
+     "frames": 6,
+     "place": [
+      47,
+      138
+     ],
+     "view": 4
+    },
+    {
+     "anim": "hurt",
+     "canvas": [
+      79,
+      131
+     ],
+     "frames": 1,
+     "place": [
+      37,
+      127
+     ],
+     "view": 0
+    },
+    {
+     "anim": "hurt",
+     "canvas": [
+      77,
+      131
+     ],
+     "frames": 1,
+     "place": [
+      44,
+      130
+     ],
+     "view": 1
+    },
+    {
+     "anim": "hurt",
+     "canvas": [
+      90,
+      134
+     ],
+     "frames": 1,
+     "place": [
+      51,
+      129
+     ],
+     "view": 2
+    },
+    {
+     "anim": "hurt",
+     "canvas": [
+      79,
+      137
+     ],
+     "frames": 1,
+     "place": [
+      49,
+      134
+     ],
+     "view": 3
+    },
+    {
+     "anim": "hurt",
+     "canvas": [
+      79,
+      139
+     ],
+     "frames": 1,
+     "place": [
+      42,
+      136
+     ],
+     "view": 4
+    },
+    {
+     "anim": "idle",
+     "canvas": [
+      50,
+      110
+     ],
+     "frames": 1,
+     "place": [
+      28,
+      109
+     ],
+     "view": 0
+    },
+    {
+     "anim": "idle",
+     "canvas": [
+      77,
+      109
+     ],
+     "frames": 1,
+     "place": [
+      53,
+      108
+     ],
+     "view": 1
+    },
+    {
+     "anim": "idle",
+     "canvas": [
+      89,
+      109
+     ],
+     "frames": 1,
+     "place": [
+      61,
+      108
+     ],
+     "view": 2
+    },
+    {
+     "anim": "idle",
+     "canvas": [
+      62,
+      110
+     ],
+     "frames": 1,
+     "place": [
+      37,
+      107
+     ],
+     "view": 3
+    },
+    {
+     "anim": "idle",
+     "canvas": [
+      50,
+      110
+     ],
+     "frames": 1,
+     "place": [
+      21,
+      106
+     ],
+     "view": 4
+    },
+    {
+     "anim": "bow",
+     "canvas": [
+      62,
+      139
+     ],
+     "frames": 4,
+     "place": [
+      36,
+      135
+     ],
+     "view": 0
+    },
+    {
+     "anim": "bow",
+     "canvas": [
+      87,
+      137
+     ],
+     "frames": 4,
+     "place": [
+      61,
+      134
+     ],
+     "view": 1
+    },
+    {
+     "anim": "bow",
+     "canvas": [
+      93,
+      133
+     ],
+     "frames": 4,
+     "place": [
+      62,
+      128
+     ],
+     "view": 2
+    },
+    {
+     "anim": "bow",
+     "canvas": [
+      83,
+      130
+     ],
+     "frames": 4,
+     "place": [
+      43,
+      127
+     ],
+     "view": 3
+    },
+    {
+     "anim": "bow",
+     "canvas": [
+      64,
+      129
+     ],
+     "frames": 4,
+     "place": [
+      25,
+      124
+     ],
+     "view": 4
+    }
+   ],
+   "weapon": "axe"
+  },
+  "488": {
+   "body": "male",
+   "gear": [
+    "face",
+    "cuirass",
+    "coif_neck",
+    "mail",
+    "bracers",
+    "boots",
+    "coif",
+    "helm",
+    "collar",
+    "pauldrons",
+    "belt",
+    "loincloth"
+   ],
+   "own": [
+    {
+     "anim": "death",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "death",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "death",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "death",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "death",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "fallen",
+     "frames": 1,
+     "view": 0
+    },
+    {
+     "anim": "fallen",
+     "frames": 1,
+     "view": 1
+    },
+    {
+     "anim": "fallen",
+     "frames": 1,
+     "view": 2
+    },
+    {
+     "anim": "fallen",
+     "frames": 1,
+     "view": 3
+    },
+    {
+     "anim": "fallen",
+     "frames": 1,
+     "view": 4
+    },
+    {
+     "anim": "parry",
+     "frames": 3,
+     "view": 0
+    },
+    {
+     "anim": "parry",
+     "frames": 3,
+     "view": 1
+    },
+    {
+     "anim": "parry",
+     "frames": 3,
+     "view": 2
+    },
+    {
+     "anim": "parry",
+     "frames": 3,
+     "view": 3
+    },
+    {
+     "anim": "parry",
+     "frames": 3,
+     "view": 4
+    },
+    {
+     "anim": "warcry",
+     "frames": 4,
+     "view": 0
+    },
+    {
+     "anim": "warcry",
+     "frames": 4,
+     "view": 1
+    },
+    {
+     "anim": "warcry",
+     "frames": 4,
+     "view": 2
+    },
+    {
+     "anim": "warcry",
+     "frames": 4,
+     "view": 3
+    },
+    {
+     "anim": "warcry",
+     "frames": 4,
+     "view": 4
+    },
+    {
+     "anim": "breathe",
+     "frames": 4,
+     "view": 0
+    },
+    {
+     "anim": "breathe",
+     "frames": 4,
+     "view": 1
+    },
+    {
+     "anim": "breathe",
+     "frames": 4,
+     "view": 2
+    },
+    {
+     "anim": "breathe",
+     "frames": 4,
+     "view": 3
+    },
+    {
+     "anim": "breathe",
+     "frames": 4,
+     "view": 4
+    }
+   ],
+   "records": [
+    {
+     "anim": "walk",
+     "canvas": [
+      71,
+      115
+     ],
+     "frames": 4,
+     "place": [
+      39,
+      113
+     ],
+     "view": 0
+    },
+    {
+     "anim": "walk",
+     "canvas": [
+      93,
+      114
+     ],
+     "frames": 4,
+     "place": [
+      61,
+      113
+     ],
+     "view": 1
+    },
+    {
+     "anim": "walk",
+     "canvas": [
+      90,
+      111
+     ],
+     "frames": 4,
+     "place": [
+      58,
+      110
+     ],
+     "view": 2
+    },
+    {
+     "anim": "walk",
+     "canvas": [
+      68,
+      110
+     ],
+     "frames": 4,
+     "place": [
+      37,
+      107
+     ],
+     "view": 3
+    },
+    {
+     "anim": "walk",
+     "canvas": [
+      63,
+      109
+     ],
+     "frames": 4,
+     "place": [
+      31,
+      108
+     ],
+     "view": 4
+    },
+    {
+     "anim": "attack_axe",
+     "canvas": [
+      126,
+      145
+     ],
+     "frames": 6,
+     "place": [
+      76,
+      143
+     ],
+     "view": 0
+    },
+    {
+     "anim": "attack_axe",
+     "canvas": [
+      140,
+      143
+     ],
+     "frames": 6,
+     "place": [
+      79,
+      141
+     ],
+     "view": 1
+    },
+    {
+     "anim": "attack_axe",
+     "canvas": [
+      118,
+      142
+     ],
+     "frames": 6,
+     "place": [
+      84,
+      140
+     ],
+     "view": 2
+    },
+    {
+     "anim": "attack_axe",
+     "canvas": [
+      98,
+      142
+     ],
+     "frames": 6,
+     "place": [
+      69,
+      140
+     ],
+     "view": 3
+    },
+    {
+     "anim": "attack_axe",
+     "canvas": [
+      120,
+      142
+     ],
+     "frames": 6,
+     "place": [
+      52,
+      141
+     ],
+     "view": 4
+    },
+    {
+     "anim": "hurt",
+     "canvas": [
+      90,
+      129
+     ],
+     "frames": 1,
+     "place": [
+      43,
+      127
+     ],
+     "view": 0
+    },
+    {
+     "anim": "hurt",
+     "canvas": [
+      81,
+      130
+     ],
+     "frames": 1,
+     "place": [
+      47,
+      130
+     ],
+     "view": 1
+    },
+    {
+     "anim": "hurt",
+     "canvas": [
+      93,
+      132
+     ],
+     "frames": 1,
+     "place": [
+      52,
+      128
+     ],
+     "view": 2
+    },
+    {
+     "anim": "hurt",
+     "canvas": [
+      86,
+      134
+     ],
+     "frames": 1,
+     "place": [
+      55,
+      132
+     ],
+     "view": 3
+    },
+    {
+     "anim": "hurt",
+     "canvas": [
+      86,
+      134
+     ],
+     "frames": 1,
+     "place": [
+      45,
+      132
+     ],
+     "view": 4
+    },
+    {
+     "anim": "idle",
+     "canvas": [
+      56,
+      112
+     ],
+     "frames": 1,
+     "place": [
+      35,
+      112
+     ],
+     "view": 0
+    },
+    {
+     "anim": "idle",
+     "canvas": [
+      83,
+      111
+     ],
+     "frames": 1,
+     "place": [
+      58,
+      112
+     ],
+     "view": 1
+    },
+    {
+     "anim": "idle",
+     "canvas": [
+      94,
+      110
+     ],
+     "frames": 1,
+     "place": [
+      62,
+      110
+     ],
+     "view": 2
+    },
+    {
+     "anim": "idle",
+     "canvas": [
+      62,
+      111
+     ],
+     "frames": 1,
+     "place": [
+      40,
+      109
+     ],
+     "view": 3
+    },
+    {
+     "anim": "idle",
+     "canvas": [
+      55,
+      110
+     ],
+     "frames": 1,
+     "place": [
+      26,
+      107
+     ],
+     "view": 4
+    },
+    {
+     "anim": "bow",
+     "canvas": [
+      64,
+      138
+     ],
+     "frames": 4,
+     "place": [
+      39,
+      134
+     ],
+     "view": 0
+    },
+    {
+     "anim": "bow",
+     "canvas": [
+      97,
+      136
+     ],
+     "frames": 4,
+     "place": [
+      68,
+      134
+     ],
+     "view": 1
+    },
+    {
+     "anim": "bow",
+     "canvas": [
+      102,
+      133
+     ],
+     "frames": 4,
+     "place": [
+      66,
+      131
+     ],
+     "view": 2
+    },
+    {
+     "anim": "bow",
+     "canvas": [
+      92,
+      129
+     ],
+     "frames": 4,
+     "place": [
+      47,
+      127
+     ],
+     "view": 3
+    },
+    {
+     "anim": "bow",
+     "canvas": [
+      66,
+      130
+     ],
+     "frames": 4,
+     "place": [
+      25,
+      127
+     ],
+     "view": 4
+    }
+   ],
+   "weapon": "axe"
+  }
+ },
+ "order": {
+  "anticlere_surcoat": 0.006,
+  "anticlere_surcoat_drape": 0.03,
+  "anticlere_surcoat_plated": 0.03,
+  "armbands": 0.0075,
+  "belt": 0.0075,
+  "boots": 0.003,
+  "boots_laced": 0.003,
+  "brassiere": 0.0045,
+  "breeches": 0.0015,
+  "casual_cloak_drape": 0.03,
+  "casual_cloak_hooded_drape": 0.03,
+  "casual_cloak_hooded_plated": 0.03,
+  "casual_cloak_plated": 0.03,
+  "casual_cloak_short_drape": 0.03,
+  "casual_cloak_short_plated": 0.03,
+  "casual_dress": 0.0045,
+  "casual_dress_drape": 0.03,
+  "casual_dress_plated": 0.03,
+  "casual_pants": 0.0015,
+  "challenger_straps": 0.0075,
+  "champion_straps": 0.0075,
+  "day_gown": 0.0045,
+  "day_gown_drape": 0.03,
+  "day_gown_plated": 0.03,
+  "dwynnen_surcoat": 0.006,
+  "dwynnen_surcoat_drape": 0.03,
+  "dwynnen_surcoat_plated": 0.03,
+  "eodoric": 0.0075,
+  "eodoric_drape": 0.03,
+  "eodoric_plated": 0.03,
+  "evening_gown": 0.0045,
+  "evening_gown_drape": 0.03,
+  "evening_gown_plated": 0.03,
+  "fancy_armbands": 0.0075,
+  "formal_brassiere": 0.0045,
+  "formal_cloak_drape": 0.03,
+  "formal_cloak_hooded_drape": 0.03,
+  "formal_cloak_hooded_plated": 0.03,
+  "formal_cloak_plated": 0.03,
+  "formal_eodoric": 0.0075,
+  "formal_eodoric_drape": 0.03,
+  "formal_eodoric_plated": 0.03,
+  "formal_tunic": 0.006,
+  "formal_tunic_drape": 0.03,
+  "formal_tunic_plated": 0.03,
+  "kimono": 0.006,
+  "kimono_drape": 0.03,
+  "kimono_plated": 0.03,
+  "loincloth": 0.0015,
+  "loincloth_drape": 0.03,
+  "loincloth_long": 0.0015,
+  "loincloth_long_drape": 0.03,
+  "loincloth_long_plated": 0.03,
+  "loincloth_plated": 0.03,
+  "long_skirt": 0.0045,
+  "long_skirt_drape": 0.03,
+  "long_skirt_plated": 0.03,
+  "long_skirt_slit": 0.0045,
+  "long_skirt_slit_drape": 0.03,
+  "long_skirt_slit_plated": 0.03,
+  "open_tunic": 0.006,
+  "peasant_blouse": 0.0045,
+  "plain_robes": 0.006,
+  "plain_robes_drape": 0.03,
+  "plain_robes_hooded": 0.006,
+  "plain_robes_hooded_drape": 0.03,
+  "plain_robes_hooded_plated": 0.03,
+  "plain_robes_plated": 0.03,
+  "priest_robes": 0.006,
+  "priest_robes_drape": 0.03,
+  "priest_robes_plated": 0.03,
+  "priestess_robes": 0.006,
+  "priestess_robes_drape": 0.03,
+  "priestess_robes_plated": 0.03,
+  "reversible_tunic": 0.006,
+  "reversible_tunic_drape": 0.03,
+  "reversible_tunic_plated": 0.03,
+  "sandals": 0.003,
+  "sash": 0.0075,
+  "shirt_long_deep": 0.0045,
+  "shirt_long_long_hem": 0.0045,
+  "shirt_long_round": 0.0045,
+  "shirt_long_v": 0.0045,
+  "shirt_short_deep": 0.0045,
+  "shirt_short_long_hem": 0.0045,
+  "shirt_short_round": 0.0045,
+  "shirt_short_v": 0.0045,
+  "shoes": 0.003,
+  "short_skirt_drape": 0.03,
+  "short_skirt_plated": 0.03,
+  "short_tunic": 0.006,
+  "short_tunic_drape": 0.03,
+  "short_tunic_plated": 0.03,
+  "strapless_dress": 0.0045,
+  "strapless_dress_drape": 0.03,
+  "strapless_dress_plated": 0.03,
+  "straps": 0.0075,
+  "straps_cross": 0.0075,
+  "straps_disc": 0.0075,
+  "tall_boots": 0.003,
+  "toga": 0.006,
+  "toga_drape": 0.03,
+  "toga_plated": 0.03,
+  "vest": 0.006,
+  "waist_sash": 0.0075,
+  "wrap_drape": 0.03,
+  "wrap_plated": 0.03
+ }
+}

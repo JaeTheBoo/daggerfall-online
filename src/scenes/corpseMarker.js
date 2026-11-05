@@ -65,6 +65,8 @@ import { lootRarityOn, bestRarity, RARITIES } from '../systems/loot/lootRarity.j
 import { CORPSE_ACTIVATION_DISTANCE, RAY_DISTANCE } from '../player/activate.js';
 import { enemyDisplayName, ENEMY_BASICS } from '../characters/enemy/enemyBasics.js';
 import { FlatAnim, isAnimatedFlat } from '../render/flatAnimation.js'; // AUDIT DEX B3: a corpse of more than one frame animates, as DFU's billboard does
+import { hasForgeMove, forgeMovesArchive, forgeMoveView, FORGE_DEATH_FPS } from '../systems/studioArt/forgeMoves.js'; // a forged foe's own fall
+import { studioPaints } from '../systems/studioArt/studioArt.js';
 import { localizedText, getLocalizedEnemyName } from '../systems/textManager.js'; // L10N3d: DFU's Internal_Strings, read in the player's language; L10N3e: and the enemy's name
 import { silverFindAt } from '../systems/silverFinds.js'; // SILVER-FINDS: a body opened holds silver now and then
 
@@ -78,6 +80,26 @@ export const ARROW_TEMPLATE_INDEX = 131;
 export function corpseTextureOf(f) {
   const row = f?.mobile?.basics ?? ENEMY_BASICS[f?.mobileType];
   return ((f?.mobile?.gender ?? f?.gender) === 'female' && row?.femaleCorpseTexture) || row?.corpseTexture;
+}
+
+/** How long after a foe was last drawn alive its body still falls (ms): a kill's corpse mints in the same frame. */
+export const FRESH_FALL_MS = 1500;
+
+/**
+ * The picture a body lies as. A foe whose class archive the forge
+ * has animated lies as its own body: one drawn alive a moment ago falls (its death, played once from the view the
+ * player last saw it in), one the game lays down later (a save's, a stream's) lies fallen. Any other foe lies as its
+ * classic corpse (corpseTextureOf). The loot window's icon and a mod's corpse prefab keep the classic picture.
+ * @param {any} foe @param {number} [now] the clock MobileUnit stamps its drive with @param {any[]} [worn] what the
+ *   studio paints
+ */
+export function corpseFlatOf(foe, now = globalThis.performance?.now?.() ?? Date.now(), worn = studioPaints()) {
+  const archive = foe?.mobileArchive ?? foe?.archive;
+  const fresh = now - (foe?.mobile?.drivenAt ?? -Infinity) <= FRESH_FALL_MS;
+  const move = fresh ? 'death' : 'fallen';
+  if (!hasForgeMove(archive, move, worn)) return corpseTextureOf(foe);
+  const { record } = forgeMoveView(move, foe?.mobile?.orientation ?? 0);
+  return { archive: forgeMovesArchive(archive), record, oneShot: true, fps: FORGE_DEATH_FPS };
 }
 
 /**
@@ -136,7 +158,7 @@ export async function mintCorpseMarker({
   let anim = null;
   if (isAnimatedFlat(frames)) {
     for (let i = 1; i < frames; i++) uploadRecordFrame(archive, record, i);
-    anim = new FlatAnim(archive, frames);
+    anim = new FlatAnim(archive, frames, corpseTexture.oneShot === true, corpseTexture.fps); // a fall plays once and stays down
     batch.frame = anim.frame;
   }
   // AUDIT 17e F23 / THE FOUR HOSTS RULE: the creation params travel

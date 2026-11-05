@@ -140,8 +140,9 @@ class Cloud:
 
         def put(pc, M):
             add(pc[4] @ M[:3, :3].T + M[:3, 3], pc[2], pc[3])
-        for pc, j in self.parts:
-            put(pc, W[j])
+        for pc, j in self.parts:   # a cloth panel swung with the thighs, as the renderer swings it
+            swing = poses.cloth(pc[0], W, poses.hinge(pc[4])) if pc[0] in poses.CLOTH else None
+            put(pc, W[j] if swing is None else W[j] @ swing)
         fists = gear.get('fist', {})
         for s, kinds in self.hands.items():
             put(kinds['fist' if fists.get(s) else 'open'], W[f'hand_{s}'])
@@ -151,6 +152,8 @@ class Cloud:
                     if key == 'bow':   # made straight, bent as far as the string is drawn
                         pc = pc[:4] + [shape.transform(pc[0], pc[1], self.S, draw=gear.get('draw', 0.0))]
                     put(pc, np.array(gear[key]))
+        if not verts:   # a layer of free objects alone (a drape): nothing of the cloud's
+            return np.zeros((0, 3)), np.zeros((0, 3), dtype=np.int64), np.zeros(0, dtype=np.int64)
         return np.concatenate(verts), np.concatenate(tris), np.concatenate(cls)
 
     def image(self, pose, gear, W=None):
@@ -169,7 +172,9 @@ def project(pts, scale=1.0):
     return rx + pts[:, 0] * k, ry - (pts @ up) * k, pts @ fwd
 
 
-def rasterize(px, py, depth, tris, cls, w, h):
+def rasterize(px, py, depth, tris, cls, w, h, with_depth=False):
+    """Each pixel's class, the nearest surface over its centre's; with `with_depth`, that surface's depth too (along
+    the camera's forward, nearer smaller, inf where nothing is), as (classes, depths)."""
     x0, x1, x2 = px[tris[:, 0]], px[tris[:, 1]], px[tris[:, 2]]
     y0, y1, y2 = py[tris[:, 0]], py[tris[:, 1]], py[tris[:, 2]]
     lox, hix = np.minimum(np.minimum(x0, x1), x2), np.maximum(np.maximum(x0, x1), x2)
@@ -200,11 +205,13 @@ def rasterize(px, py, depth, tris, cls, w, h):
             hits_z.append(z)
             hits_c.append(cls[k[inside]])
     img = np.zeros(w * h, dtype=np.int8)
+    zs = np.full(w * h, np.inf)
     if hits_i:
         i, z, c = np.concatenate(hits_i), np.concatenate(hits_z), np.concatenate(hits_c)
         order = np.argsort(-z, kind='stable')
         img[i[order]] = c[order]
-    return img.reshape(h, w)
+        zs[i[order]] = z[order]
+    return (img.reshape(h, w), zs.reshape(h, w)) if with_depth else img.reshape(h, w)
 
 
 def crop(img, canvas, place):

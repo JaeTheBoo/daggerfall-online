@@ -4,11 +4,14 @@ and render it on the bare body (the mannequin) from the sprites' views.
     python -I tools/sprite-forge/mocap.py --asf <subject.asf> --amc <trial.amc> --frames 1,40,80 --out <sheet.png>
     python -I tools/sprite-forge/mocap.py --fbx <clip.fbx> --frames 1,10 --out <sheet.png>
 
-CMU's motion capture library gives ASF/AMC; Mixamo gives FBX (download it "Without Skin"). The captures are read
-from outside the repo and never enter it. A pose is carried by the directions of the captured bones, never their
-lengths, so the forge's own proportions stay: each trunk and leg joint is turned until its bone points as the
-captured one does, and each arm is solved to the captured wrist by the forge's IK (`rig.solve_arm`)."""
+CMU's motion capture library gives ASF/AMC; Mixamo gives FBX (download it "Without Skin"); a glTF library of many
+clips plays the one `--clip` names. The captures are read from outside the repo and never enter it. A pose is
+carried by the directions of the captured bones, never their lengths, so the forge's own proportions stay: each trunk
+and leg joint is turned until its bone points as the captured one does, and each arm is solved to the captured wrist
+by the forge's IK (`rig.solve_arm`). `--bake <name> --pick 3,10` writes those frames' joint turns and the body's
+travel as the forge's keys (specs/moves.json, poses.py `MOVES`), for a clip whose licence lets them go in (CC0)."""
 import argparse
+import json
 import math
 import os
 import sys
@@ -193,18 +196,25 @@ def armature_frames(path, frames, clip=''):
     return out
 
 
+def mirrored(pts):
+    """A frame left for right: each landmark across the body's middle plane, the sides' names swapped."""
+    swap = {'_L': '_R', '_R': '_L'}
+    return {(k[:-2] + swap[k[-2:]] if k[-2:] in swap else k): p * np.array([-1.0, 1.0, 1.0]) for k, p in pts.items()}
+
+
 def heading(pts):
     """The turn about the vertical that lays a frame's hips along X, its left on +X."""
     side = pts['hip_L'] - pts['hip_R']
     return -math.atan2(side[1], side[0])
 
 
-def face_front(pts, a=None):
+def face_front(pts, a=None, o=None):
     """Turn a frame about the vertical so it faces -Y, as the forge's body does, its pelvis over the origin. By default
-    its own hips set the turn; a clip passes one turn for every frame, so the hips keep their swing."""
+    its own hips set the turn; a clip passes one turn for every frame, so the hips keep their swing. `o`, the point to
+    lay over the origin, keeps a clip's travel when it is the first frame's pelvis."""
     a = heading(pts) if a is None else a
     R = np.array([[math.cos(a), -math.sin(a), 0], [math.sin(a), math.cos(a), 0], [0, 0, 1]])
-    o = pts['pelvis'] * np.array([1, 1, 0])
+    o = pts['pelvis'] * np.array([1, 1, 0]) if o is None else o
     return {k: R @ (p - o) for k, p in pts.items()}
 
 
@@ -284,6 +294,23 @@ def retarget(pts, yaw=0.0):
     return pose
 
 
+def bake(caught):
+    """A clip's frames as keys the forge plays (poses.py `MOVES`): each joint's local turn (a quaternion, w first) and
+    the body's travel over the ground from where it stood, in the forge's metres. `caught` are face_front's frames, laid
+    over the first frame's pelvis so the travel stays."""
+    from rig import rest
+    import poses
+    tall = rest('pelvis').z / max(caught[0]['pelvis'][2], 1e-6)   # the capture's hips at the forge's height
+    out = []
+    for pts in caught:
+        pose = retarget(pts)
+        poses.grounded_body(pose, arms=True)
+        key = {j: [round(v, 5) for v in q] for j, q in sorted(pose.quat.items())}
+        key['travel'] = [round(float(pts['pelvis'][0] * tall), 4), round(float(pts['pelvis'][1] * tall), 4)]
+        out.append(key)
+    return out
+
+
 # ---- seeing it ----
 
 def stick(pts, w=120, h=150, side=False, k=None):
@@ -323,6 +350,12 @@ def main():
     ap.add_argument('--views', default='0,1,2', help="the sprites' views to render (0 front .. 4 back)")
     ap.add_argument('--out', required=True, help='a contact sheet (PNG), a row a frame; or a .gif, the frames played')
     ap.add_argument('--ms', type=int, default=50, help="with a .gif, each frame's time")
+    ap.add_argument('--bake', default='', help="write the frames as the forge's keys under this animation's name")
+    ap.add_argument('--keys', default=os.path.join(os.path.dirname(os.path.abspath(__file__)), 'specs', 'moves.json'),
+                    help="the keys file --bake writes into")
+    ap.add_argument('--source', default='', help="with --bake: the clip's maker and licence, kept beside its keys")
+    ap.add_argument('--pick', default='', help="with --bake: the frames to keep, counted from 0 over those read")
+    ap.add_argument('--mirror', action='store_true', help="the clip left for right: its other arm does what it shows")
     args = ap.parse_args(sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:])
     frames = [] if args.frames != 'all' else None
     for part in (args.frames.split(',') if frames is not None else []):
@@ -334,7 +367,20 @@ def main():
         caught = every[::2] if frames is None else [every[min(f, len(every)) - 1] for f in frames]
     else:
         caught = armature_frames(args.fbx, frames, args.clip)
+    if args.mirror:
+        caught = [mirrored(p) for p in caught]
     gif = args.out.lower().endswith('.gif')
+    if args.bake:   # one turn and one origin for the clip: its swing and its travel both stay
+        turn, origin = heading(caught[0]), caught[0]['pelvis'] * np.array([1, 1, 0])
+        keys = json.load(open(args.keys)) if os.path.exists(args.keys) else {}
+        pick = [int(i) for i in args.pick.split(',')] if args.pick else list(range(len(caught)))
+        keys[args.bake] = {'clip': args.clip or os.path.basename(args.amc or args.fbx), 'picked': pick,
+                           'source': args.source, 'keys': bake([face_front(caught[i], turn, origin) for i in pick])}
+        caught = pick
+        with open(args.keys, 'w') as f:
+            f.write('{\n' + ',\n'.join(f' {json.dumps(k)}: ' + json.dumps(v) for k, v in sorted(keys.items())) + '\n}\n')
+        print(f'{args.bake}: {len(caught)} frames -> {args.keys}')
+        return None
     turn = heading(caught[0]) if gif else None
     caught = [face_front(p, turn) for p in caught]
     if gif:

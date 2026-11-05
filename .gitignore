@@ -32,6 +32,8 @@ node_modules
 app/release/
 # DA13: the bundled game's index, written by the release workflow before electron-builder packs it.
 app/game-seed.json
+app/launcher/menuPad.js
+app/launcher/dfo-online.png
 
 # tools/parity: reproducible from prepare.sh / run.sh. cs/api holds DFU's
 # own sources (kept EXTERNAL per Port-Doctrine); out/ reaches ~2.4GB.
@@ -121,3 +123,7 @@ Thumbs.db
 desktop.ini
 # the private server bundles (scripts/privateRelay.mjs)
 app/private/
+
+# the forge layers' index lock and temporary file while a render writes it (tools/sprite-forge/layers.py)
+src/systems/studioArt/forgeLooks.json.lock
+src/systems/studioArt/forgeLooks.json.tmp

@@ -1,5 +1,6 @@
 """The medium fighter's keyed poses: walk (4), attack (6), hurt (1), idle (1) and bow (4) frames, as the classic
-class sprites' records hold them. One animation serves all five views; the view only turns the body.
+class sprites' records hold them, and the forge's own past them (`OWN`): death (5) and the body fallen (1), parry
+(3), war cry (4) and a breathing idle (4). One animation serves all five views; the view only turns the body.
 
 Rotations are degrees about the joint's rest axes (+X left, +Y back, +Z up): a thigh or arm swings forward on -X,
 a knee bends on +X, an elbow on -X, the trunk leans forward on +X; a left limb spreads out on -Y, a right on +Y.
@@ -10,8 +11,8 @@ import os
 
 from mathutils import Matrix, Vector
 
-from model import SWORD_TIP, bow_tips
-from rig import Pose, reach, solve_arm
+from gear import SWORD_TIP, bow_tips
+from rig import Pose, reach, rest, solve_arm
 
 # A frame's fitted adjustment (fit.py): joint rotations added to its keys ('rot'), the body's turn ('turn'), the axe
 # grip and haft ('grip', 'haft', body space), the attack's fist and axe head on screen ('fist', 'head'), the axe's
@@ -49,6 +50,43 @@ SOLE = [Vector((0, 0.04, -0.085)), Vector((0, -0.13, -0.08)), Vector((0, -0.19, 
 FIST = 0.075   # wrist to the middle of a closed fist
 
 
+# the cloth that swings with the legs, rigid on the pelvis: each panel toward the front (-1) or the back (1), and the
+# share of a thigh's swing it takes. A thigh swung forward lifts the front panel; one swung back pushes the back
+CLOTH = {'loin_front': -1.0, 'loin_back': 1.0}
+CLOTH_SWING = 0.55
+
+
+def hinge(co):
+    """A hanging panel's hinge: the middle of its top edge, in its own coordinates."""
+    import numpy as np
+    co = np.asarray(co)
+    top = co[:, 2].max()
+    return (0.0, float(co[co[:, 2] > top - 0.01, 1].mean()), float(top))
+
+
+def cloth(name, W, at):
+    """The turn a cloth panel takes about its hinge `at` (its own coordinates) for the thighs in `W`, the joints'
+    world matrices: a 4x4 to lay after its joint's. None for a part that does not swing."""
+    import numpy as np
+    side = CLOTH.get(name)
+    if side is None:
+        return None
+    P = np.linalg.inv(np.array(W['pelvis']))
+    swings = []
+    for s in 'LR':
+        hip = (P @ np.array(W[f'thigh_{s}']))[:3, 3]
+        knee = (P @ np.array(W[f'shin_{s}']))[:3, 3]
+        d = knee - hip
+        swings.append(math.atan2(-d[1], -d[2]))   # the thigh's swing forward from hanging straight down
+    a = max(0.0, max(swings) if side < 0 else -min(swings)) * CLOTH_SWING
+    th = a * (1.0 if side > 0 else -1.0)   # about +X: the panel's foot toward the back for the back panel
+    c, sn = math.cos(th), math.sin(th)
+    R = np.array([[1, 0, 0, 0], [0, c, -sn, 0], [0, sn, c, 0], [0, 0, 0, 1.0]])
+    T, Ti = np.eye(4), np.eye(4)
+    T[:3, 3], Ti[:3, 3] = at, [-v for v in at]
+    return T @ R @ Ti
+
+
 def frame_matrix(origin, z_dir, x_dir):
     z = Vector(z_dir).normalized()
     x = Vector(x_dir)
@@ -69,6 +107,48 @@ def grounded(pose):
     low = min((W[f'foot_{s}'] @ p).z for s in 'LR' for p in SOLE)
     pose.root_loc.z -= low
     return pose
+
+
+def _along(j, child, t, r):
+    """A probe a share `t` of the way down joint `j`'s segment toward `child`'s head, `r` metres round."""
+    return (j, (rest(child) - rest(j)) * t, r)
+
+
+# the body's bulk as spheres on its joints (joint, offset from its head at rest, radius): what touches the ground
+# when the body is down on a knee or lying, as no sole does
+BULK = [('head', Vector((0, -0.03, 0.12)), 0.12), ('neck', Vector((0, 0, 0.02)), 0.07),
+        ('chest', Vector((0, 0.01, 0.08)), 0.15), ('spine', Vector((0, 0.01, 0.06)), 0.13),
+        ('pelvis', Vector((0, 0.01, -0.03)), 0.13)]
+for _s in 'LR':
+    BULK += [_along(f'uarm_{_s}', f'farm_{_s}', 0.0, 0.08), _along(f'uarm_{_s}', f'farm_{_s}', 0.5, 0.06),
+             _along(f'farm_{_s}', f'hand_{_s}', 0.0, 0.05), _along(f'farm_{_s}', f'hand_{_s}', 0.5, 0.045),
+             (f'hand_{_s}', Vector((0, 0, -0.07)), 0.045),
+             _along(f'thigh_{_s}', f'shin_{_s}', 0.5, 0.085), _along(f'shin_{_s}', f'foot_{_s}', 0.0, 0.065),
+             _along(f'shin_{_s}', f'foot_{_s}', 0.5, 0.055)]
+
+
+ARM_JOINTS = ('uarm', 'farm', 'hand')
+
+
+def lowest(pose, arms=True):
+    """The height of the body's lowest point: its soles' or its bulk's, the arms' too unless `arms` is false."""
+    W = pose.world()
+    soles = min((W[f'foot_{s}'] @ p).z for s in 'LR' for p in SOLE)
+    bulk = [(j, c, r) for j, c, r in BULK if arms or j[:4] not in ARM_JOINTS]
+    return min(soles, min((W[j] @ c).z - r for j, c, r in bulk))
+
+
+def grounded_body(pose, arms=False):
+    """Lower or lift the root so the body's lowest point touches the ground: a knee, a hip or a chest as readily as
+    a sole, and an arm with `arms`."""
+    pose.root_loc.z -= lowest(pose, arms)
+    return pose
+
+
+def floor_matrix(pose):
+    """The ground under the body, turned as it is: the root's frame at the ground's height, however far
+    `grounded_body` sank the root to bring a knee or the chest down."""
+    return Matrix.Translation((pose.root_loc.x, pose.root_loc.y, 0.0)) @ Matrix.Rotation(math.radians(pose.yaw), 4, 'Z')
 
 
 def grip(pose, side, at, haft, pole, knuckles=None):
@@ -114,12 +194,12 @@ def axe_at(pose, grip_at, haft, blade_up, left_at=None, pole_r=(-1, 0.3, -0.5), 
     return frame_matrix(at_w - haft_w * _adj.get('slide', 0.0), haft_w, blade)
 
 
-def stance(rot, yaw):
+def stance(rot, yaw, ground=grounded):
     rot = dict(rot)
     for j, d in _adj.get('rot', {}).items():
         rot[j] = tuple(a + b for a, b in zip(rot.get(j, (0, 0, 0)), d))
     p = Pose(rot, yaw=yaw + _adj.get('turn', 0.0))
-    grounded(p)
+    ground(p)
     return p
 
 
@@ -343,11 +423,134 @@ def bow(frame, view, yaw):
     return p, gear
 
 
-ANIMS = {'idle': idle, 'walk': walk, 'attack': attack, 'hurt': hurt, 'bow': bow}
+# The forge's own animations, which Daggerfall has none of: each one's frame count. Each plays captured motion
+# (MOVES), the same keys for either body, and every view shows it turned. 'fallen' is the death's last frame alone:
+# the body as it lies once it has fallen, which a body the game lays down without its fall wears
+OWN = {'death': 6, 'fallen': 1, 'parry': 3, 'warcry': 4, 'breathe': 4}
+
+
+# The captured keys (mocap.py --bake, tools/sprite-forge/specs/moves.json): each frame's joint turns and the body's
+# travel over the ground. Only the turns are kept, never the capture
+MOVES = {}
+MOVES_PATH = [os.path.join(os.path.dirname(os.path.abspath(__file__)), 'specs', 'moves.json')]
+
+
+def moves():
+    if not MOVES and os.path.exists(MOVES_PATH[0]):
+        MOVES.update(json.load(open(MOVES_PATH[0])))
+    return MOVES
+
+
+def captured(name, frame, yaw):
+    """Frame `frame` of the captured animation `name`: each joint turned as captured, the body moved by its travel
+    over the ground and set on its lowest point, a knee, a hip or a shoulder blade as readily as a sole."""
+    from mathutils import Quaternion
+    key = moves()[name]['keys'][frame]
+    p = Pose(yaw=yaw + _adj.get('turn', 0.0))
+    for j, q in key.items():
+        if j != 'travel':
+            p.quat[j] = Quaternion(q)
+    tx, ty = key['travel']
+    p.root_loc = Matrix.Rotation(math.radians(p.yaw), 3, 'Z') @ Vector((tx, ty, 0.0))
+    grounded_body(p, arms=True)
+    return p
+
+
+def in_hand(pose, side='R'):
+    """The weapon in `side`'s fist as the captured hand is turned, for a clip whose hand holds a sword: its grip in
+    the fist, its business end out past the thumb, its blades along the knuckles."""
+    H = pose.world()[f'hand_{side}']
+    rot = H.to_3x3()
+    knuckles = rot @ Vector((0, 0, -1))   # the hand's long axis, wrist to knuckles
+    thumb = rot @ Vector((0, -1 if side == 'R' else 1, 0))   # where mocap.retarget lays the thumb
+    return frame_matrix(H.translation + knuckles * FIST, thumb, knuckles)
+
+
+def held(pose, haft, side='R', blades=(-0.7, 0.1, 0.7)):
+    """The weapon in `side`'s fist where the captured hand is, its haft along `haft` (body space): a hand captured
+    empty and at rest has a turn no weapon would follow. The arm is solved again to the same fist, its elbow kept."""
+    W = pose.world()
+    R = root_matrix(pose)
+    H = W[f'hand_{side}']
+    fist = H.translation + H.to_3x3() @ Vector((0, 0, -FIST))
+    shoulder, elbow = W[f'uarm_{side}'].translation, W[f'farm_{side}'].translation
+    line = (fist - shoulder).normalized()
+    pole = (elbow - shoulder) - (elbow - shoulder).project(line)
+    # its far end never through the floor: a point aimed lower is raised, its heading kept, until it clears
+    h = (R.to_3x3() @ Vector(haft)).normalized()
+    reach = SWORD_TIP if WEAPON[0] == 'sword' else 0.92
+    if fist.z + h.z * reach < 0.03 and fist.z < reach:
+        z = (0.03 - fist.z) / reach
+        flat = Vector((h.x, h.y, 0.0)).normalized() * math.sqrt(max(0.0, 1 - z * z))
+        h = Vector((flat.x, flat.y, z))
+    at_w, haft_w, _ = grip(pose, side, R.inverted() @ fist, R.inverted().to_3x3() @ h, R.inverted().to_3x3() @ pole)
+    return frame_matrix(at_w, haft_w, R.to_3x3() @ Vector(blades))
+
+
+def dropped(pose, at, along, lift=0.03):
+    """The weapon let go, lying flat on the ground: its grip at `at` (x, y over the ground under the body), its
+    business end along `along`, its blades or flats down. `lift` is half the weapon's thickness."""
+    F = floor_matrix(pose)
+    z = (F.to_3x3() @ Vector((along[0], along[1], 0))).normalized()
+    return frame_matrix(F @ Vector((at[0], at[1], lift)), z, Vector((0, 0, 1)).cross(z))
+
+
+def dropped_by(pose, side='R'):
+    """The weapon let go from `side`'s hand: flat on the ground under it, pointing on out from the arm."""
+    W = pose.world()
+    Fi = floor_matrix(pose).inverted()
+    hand, shoulder = Fi @ W[f'hand_{side}'].translation, Fi @ W[f'uarm_{side}'].translation
+    out = Vector((hand.x - shoulder.x, hand.y - shoulder.y))
+    out = out.normalized() if out.length > 1e-3 else Vector((-1.0, 0.0))
+    return dropped(pose, (hand.x + out.x * 0.04, hand.y + out.y * 0.04), (out.x, out.y))
+
+
+# Death (Death01): struck, the knees going, down hard and over onto the back, still. The fist lets the weapon go as
+# the body goes over, and it lies flat by the right hand
+DEATH_DROP = 3   # the first frame the weapon lies on the ground
+
+
+def death(frame, view, yaw):
+    p = captured('death', frame, yaw)
+    if frame < DEATH_DROP:   # still in the fist, its point sagging
+        return p, {'axe': held(p, (-0.15, -0.45, -0.88)), 'fist': {'L': False, 'R': True}}
+    return p, {'axe': dropped_by(p), 'fist': {'L': False, 'R': False}}
+
+
+def fallen(frame, view, yaw):
+    return death(OWN['death'] - 1, view, yaw)
+
+
+# Parry (Sword_Block): crouched into the guard with the blade across the body, the blow taken on it, risen out of it.
+# The captured fist holds a sword, so the weapon follows it
+def parry(frame, view, yaw):
+    p = captured('parry', frame, yaw)
+    return p, {'axe': in_hand(p)}
+
+
+# War cry (Yes): the weapon arm thrown up and shaken at the foe, and down again. The weapon rides up out of the fist
+# along the forearm
+def warcry(frame, view, yaw):
+    p = captured('warcry', frame, yaw)
+    W = p.world()
+    fore = (W['hand_R'].translation - W['farm_R'].translation).normalized()
+    haft = root_matrix(p).inverted().to_3x3() @ (fore + Vector((0.0, 0.0, 0.8)))
+    return p, {'axe': held(p, tuple(haft))}
+
+
+# Breathing (Idle_Loop): the weight shifting, the chest rising and falling, the weapon carried low in the right fist,
+# its blades edge on to the body so no flat of them turns up into the light
+def breathe(frame, view, yaw):
+    p = captured('breathe', frame, yaw)
+    return p, {'axe': held(p, (-0.12, -0.55, -0.82), blades=(0.0, -0.83, 0.55))}
+
+
+ANIMS = {'idle': idle, 'walk': walk, 'attack': attack, 'hurt': hurt, 'bow': bow,
+         'death': death, 'fallen': fallen, 'parry': parry, 'warcry': warcry, 'breathe': breathe}
 
 
 # which fists close round a grip: the axe's right hand (both hands in the attack), the bow's and the string's
-FISTS = {'idle': 'R', 'walk': 'R', 'hurt': 'R', 'attack': 'LR', 'bow': 'LR'}
+FISTS = {'idle': 'R', 'walk': 'R', 'hurt': 'R', 'attack': 'LR', 'bow': 'LR', 'parry': 'R', 'warcry': 'R', 'breathe': 'R'}
 
 
 def pose_for(anim, frame, view, yaw, adj=None):
@@ -357,5 +560,5 @@ def pose_for(anim, frame, view, yaw, adj=None):
     pose, gear = ANIMS[anim](KEYS.get((anim, view), range(frame + 1))[frame], view, yaw)
     _adj = {}
     gear['gap'] = _gap[0]
-    gear['fist'] = {s: s in FISTS[anim] for s in 'LR'}
+    gear.setdefault('fist', {s: s in FISTS.get(anim, '') for s in 'LR'})   # an animation may open a fist itself
     return pose, gear

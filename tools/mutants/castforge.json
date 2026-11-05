@@ -1,0 +1,74 @@
+[
+  {
+    "name": "CASTFORGE-never-laid-over",
+    "file": "src/combat/fpsSpellCasting.js",
+    "old": "    if (forged && art && art.element === element) Object.assign(art, { forged: true, records: forged.records });\n",
+    "new": "",
+    "tests": [
+      "test/combat/castforge.test.js"
+    ]
+  },
+  {
+    "name": "CASTFORGE-half-forged",
+    "file": "src/combat/fpsSpellCasting.js",
+    "old": "            if (pic?.width !== size.width || pic?.height !== size.height) throw new Error(`${file}: not its record's size`);\n",
+    "new": "",
+    "tests": [
+      "test/combat/castforge.test.js"
+    ]
+  },
+  {
+    "name": "CASTFORGE-fire-small-fourth",
+    "file": "src/combat/fpsSpellCasting.js",
+    "old": "export const handsElement = (art) => (art.forged ? null : art.element);",
+    "new": "export const handsElement = (art) => art.element;",
+    "tests": [
+      "test/combat/castforge.test.js"
+    ]
+  },
+  {
+    "name": "CASTFORGE-one-layer",
+    "file": "src/combat/fpsSpellCasting.js",
+    "old": "export const handsLayers = (rec) => rec.layers ?? [rec.tex];",
+    "new": "export const handsLayers = (rec) => [rec.layers?.[0] ?? rec.tex];",
+    "tests": [
+      "test/combat/castforge.test.js"
+    ]
+  },
+  {
+    "name": "CASTFORGE-spell-hand-first-layer",
+    "file": "src/combat/twoHands/spellHand.js",
+    "old": "  for (const tex of handsLayers(rec)) {",
+    "new": "  for (const tex of handsLayers(rec).slice(0, 1)) {",
+    "tests": [
+      "test/combat/castforge.test.js"
+    ]
+  },
+  {
+    "name": "CASTFORGE-light-under",
+    "file": "src/combat/castForge.js",
+    "old": "  return [...CAST_LAYERS.map((layer) => outfit[layer] ?? CAST_OUTFIT[layer]), light];",
+    "new": "  return [light, ...CAST_LAYERS.map((layer) => outfit[layer] ?? CAST_OUTFIT[layer])];",
+    "tests": [
+      "test/combat/castforge.test.js"
+    ]
+  },
+  {
+    "name": "CASTFORGE-outfit-ignored",
+    "file": "src/combat/castForge.js",
+    "old": "  return [...CAST_LAYERS.map((layer) => outfit[layer] ?? CAST_OUTFIT[layer]), light];",
+    "new": "  return [...CAST_LAYERS.map((layer) => CAST_OUTFIT[layer]), light];",
+    "tests": [
+      "test/combat/castforge.test.js"
+    ]
+  },
+  {
+    "name": "CASTFORGE-records-misnamed",
+    "file": "src/combat/castForge.js",
+    "old": "export const castFrameFile = (r, layer) => `${CAST_FORGE_DIR}${layer}/cast-${r}.png`;",
+    "new": "export const castFrameFile = (r, layer) => `${CAST_FORGE_DIR}${layer}/cast-${r}-0.png`;",
+    "tests": [
+      "test/combat/castforge.test.js"
+    ]
+  }
+]

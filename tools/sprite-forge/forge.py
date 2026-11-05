@@ -4,8 +4,9 @@
 
 Needs Blender as a Python module (`pip install bpy==5.2.3`, Python 3.13). Writes `<archive>_<record>-<frame>.png`
 for every record and frame the spec names, each at the spec's canvas size with the ground under the body on the
-spec's `place` pixel. `--register <ref.json>` (from reference.mjs) sets each record's `place` instead: the pixel that
-lays the forge's frames best over the classic record's outlines. `--work` writes the uncropped work renders."""
+spec's `place` pixel. `--register <ref.json>` (from reference.mjs) sets each record's `place` instead: the pixel
+that lays the forge's frames best over the classic record's outlines. `--work` writes the uncropped work renders.
+The game wears the looks composed from the bodies' layers (layers.py); these frames are the fit's and the place's."""
 import argparse
 import json
 import os
@@ -16,10 +17,11 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import bpy  # noqa: E402
 import numpy as np  # noqa: E402
-from mathutils import Vector  # noqa: E402
+from mathutils import Matrix, Vector  # noqa: E402
 
 import anatomy  # noqa: E402
 import model  # noqa: E402
+from gear import arrow_mesh, bow_tips, build_bow, build_weapon, string_mesh  # noqa: E402
 import poses  # noqa: E402
 import shape  # noqa: E402
 import stage  # noqa: E402
@@ -41,8 +43,8 @@ class Fighter:
         anatomy.use(body)
         self.M = palette()
         self.parts, self.skins, self.hands = model.build_body(self.M, outfit)
-        self.axe = model.build_weapon(self.M, weapon)   # the weapon in the right hand, whatever it is
-        self.bow = model.build_bow(self.M)
+        self.axe = build_weapon(self.M, weapon)   # the weapon in the right hand, whatever it is
+        self.bow = build_bow(self.M)
         self.extra = []
         self.shaped()
 
@@ -58,6 +60,8 @@ class Fighter:
             p = shape.transform(ob.name, coords(ob.data))
             ob.data.vertices.foreach_set('co', p.ravel())
             ob.data.update()
+        # each swinging cloth panel's hinge, on its shaped mesh (poses.py `cloth`)
+        self.hinges = {ob.name: poses.hinge(coords(ob.data)) for ob, _ in self.parts if ob.name in poses.CLOTH}
 
     def show(self, obs, on):
         for ob in obs:
@@ -66,7 +70,8 @@ class Fighter:
     def place(self, pose, gear):
         W = pose.world()
         for ob, j in self.parts:
-            ob.matrix_world = W[j]
+            swing = poses.cloth(ob.name, W, self.hinges[ob.name]) if ob.name in self.hinges else None
+            ob.matrix_world = W[j] if swing is None else W[j] @ Matrix(swing.tolist())
         for sk in self.skins:
             sk.pose(W)
         fists = gear.get('fist', {})
@@ -90,13 +95,13 @@ class Fighter:
                 ob.data.vertices.foreach_set('co', shape.transform(ob.name, rest, draw=draw).ravel())
                 ob.data.update()
                 ob.matrix_world = bow_m
-            a, b = model.bow_tips(draw)
+            a, b = bow_tips(draw)
             a, b = bow_m @ a, bow_m @ b
             nock = gear.get('nock') or (a + b) / 2
-            self.extra.append(model.string_mesh(self.M, a, nock, b))
+            self.extra.append(string_mesh(self.M, a, nock, b))
             if gear.get('arrow'):
                 tip = Vector(gear['arrow'])
-                self.extra.append(model.arrow_mesh(self.M, nock, tip))
+                self.extra.append(arrow_mesh(self.M, nock, tip))
 
 
 GRADE = {}   # material -> (its brightness at GRADE_AT shares, the reference's): colour.py's grade
@@ -111,12 +116,12 @@ def grade_frame(work, ids, names):
     rgb = work[..., :3].astype(np.float64)
     lum = rgb.mean(axis=2)
     for k, n in enumerate(names):
-        if n not in GRADE:
+        g = GRADE.get(n) or GRADE.get(n.split('.')[0])   # a metal's own (`haft.Iron`) is graded as what it stands for
+        if not g:
             continue
         m = (ids == k + 1) & (work[..., 3] > 0)
         if not m.any():
             continue
-        g = GRADE[n]
         if 'rgb' in g:   # each channel mapped share for share onto the reference's
             for c, (src, dst) in enumerate(g['rgb']):
                 out[m, c] = np.clip(np.interp(rgb[m][:, c], src, dst), 0, 255).round().astype(np.uint8)
@@ -155,28 +160,6 @@ def write_spec(path, spec):
     head = {k: v for k, v in spec.items() if k != 'records'}
     text = json.dumps(head, indent=1)[:-2] + ',\n "records": [\n' + rows + '\n ]\n}\n'
     open(path, 'w').write(text)
-
-
-def best_place(works, outlines, canvas):
-    """The canvas pixel for the root that overlaps the classic outlines most (mean IoU over the record's frames)."""
-    cw, ch = canvas
-    refs = [np.array([c != '0' for c in o], dtype=bool).reshape(ch, cw) for o in outlines]
-    masks = [w[..., 3] > 0 for w in works]
-    # the feet rest on the canvas's last row, as every classic record's do
-    lowest = max(int(np.nonzero(m.any(axis=1))[0].max()) for m in masks)
-    best = (-1.0, None)
-    for py in [ch - 1 - (lowest - stage.ROOT_PX[1])]:
-        for px in range(-cw // 2, cw + cw // 2):
-            score = 0.0
-            for m, ref in zip(masks, refs):
-                pic, cut = crop(np.dstack([m] * 4).astype(np.uint8) * 255, canvas, (px, py))
-                ours = pic[..., 3] > 0
-                union = (ours | ref).sum() + cut   # what falls past the canvas is ours alone
-                score += (ours & ref).sum() / union if union else 0.0
-            score /= len(refs)
-            if score > best[0]:
-                best = (score, (px, py))
-    return best
 
 
 def main():

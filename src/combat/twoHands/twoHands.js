@@ -28,12 +28,13 @@
 //
 // THE RUNNING HANDS (handsLaw.js RUN_PUMP): running with nothing in either hand, the two arms pump with the stride - the right
 // forward as the left foot falls, one stroke a step on the head bob's own clock (DFU's HeadBobber walks its timer by the
-// footstep interval). A running hand is the art's own arm - the bare hand's jab across, a fist's back on its forearm - drawn
-// with its foot on the view's bottom edge, never lifted (the idle fist is cut at the wrist: lifted, it floated). The fists
-// go down out of the view as the run starts and the arms come up from under it, and back when it ends; a punch thrown on
-// the run takes the fist at once.
+// footstep interval). A running hand is the forge's stride (combat/runForge.js), a frame the stroke's eighth, or until it
+// is in the art's own arm - the bare hand's jab across, moved by the pump - drawn with its foot on the view's bottom
+// edge, never lifted. The fists go down out of the view as the run starts and the arms come up from under it, and back
+// when it ends; a punch thrown on the run takes the fist at once.
 
 import { createWeaponWidget } from '../weapon/weaponWidget.js';
+import { runFrameAt, runFrameRect } from '../runForge.js';
 import { fpsWeaponQuad, getWeaponAnims, STATE_INDEX, WEAPON_TYPES, NATIVE_W, NATIVE_H } from '../fpsWeapon.js';
 import {
   HANDS_MODE,
@@ -284,10 +285,10 @@ export function createTwoHands({ audio = null, envHit = null, missEffect = null,
   /**
    * THE RUNNING HANDS, DRAWN (handsLaw.js RUN_PUMP) - every hand not throwing a punch. Below the run's SWAP weight they are
    * the fists' own rest (the idle frame, `fistArt`'s record 0, where the pair draws it - restRect), lowered out of the
-   * view by the weight (a sheathed body's fists were down: nothing to lower); above it, THE RUNNING ARM - the art's own
-   * jab across (RUN_PUMP.ARM_STATE's frame, the fist's back), placed as FPSWeapon places a frame (its foot on
-   * the view's bottom edge, so the forearm runs off the screen) at the idle's own place across the view, the pump's
-   * dx/dy on it and the rest of the weight under the view. The art changes only there, never in sight. The hand on its
+   * view by the weight; above it, THE RUNNING ARM - the forge's stride laid on the art (`fistArt.run`), the frame for
+   * the hand's place in it at its own place, mirrored on the left; else the art's own jab across (RUN_PUMP.ARM_STATE's
+   * frame, the fist's back) at the idle's place across the view, its foot on the view's bottom edge, the pump's dx/dy
+   * on it. The rest of the weight is under the view, so the art changes only there, never in sight. The hand on its
    * back stroke first, the one coming forward over it. True when it drew.
    */
   function drawRun(
@@ -325,8 +326,21 @@ export function createTwoHands({ audio = null, envHit = null, missEffect = null,
     if (!idle) return false;
     const cx = idle.rect.x + idle.rect.w / 2; // the right hand's place across the view: where its fist rests
     const drawn = [];
+    const forged = fistArt.run; // the forge's stride (combat/runForge.js): its frames carry the stroke the pump moves
     for (const hand of hands) {
       const p = pumpOf(st.run.phase, hand);
+      if (forged) {
+        const placed = runFrameRect(canvas, { left: sideOf(hand) === 'L', offsetHeight });
+        drawn.push({
+          tex: forged.frames[runFrameAt(st.run.phase, hand)],
+          uv: mirrorOf(hand, 'R') ? MIRROR_UV : undefined, // the forge paints the right arm
+          rect: { ...placed, y: placed.y + (under(placed) - placed.y) * (1 - k) },
+          s: p.s,
+          glow: glowFor(hand),
+          art: [forged.width, forged.height],
+        });
+        continue;
+      }
       const q = fpsWeaponQuad(canvas, fistArt, RUN_PUMP.ARM_STATE, p.frame, { flipHorizontal: false, offsetHeight });
       if (!q) continue;
       // placed as the right hand, then turned about for a hand on the left (the side is the hand's - the mirror of the
