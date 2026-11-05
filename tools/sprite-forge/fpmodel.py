@@ -457,7 +457,7 @@ def palette():
         'axehead': axes.iron('axehead'),
         'haft': axes.wood('haft', (0.2, 0.08, 0.025), (0.55, 0.26, 0.08)),
         # the flail's cast iron, rougher than the axe's; its handle's flat-sawn wood
-        'flailiron': axes.iron('flailiron', grain=220.0, dents=140.0, dent=0.12),
+        'flailiron': flails.iron('flailiron', {**flails.FLAIL, **SHAPE}),   # its ferrule's bands by the flail's shape
         'flailwood': flails.wood('flailwood'),
         'legging': _laced('legging', (0.5, 0.4, 0.22), (0.08, 0.055, 0.03)),
         # the arm's linen sleeve: its creases are in its shape (fparm.py), the cloth plain, faintly mottled and woven

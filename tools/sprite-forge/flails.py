@@ -30,17 +30,18 @@ FLAIL = {
     'link_t': 0.0058,    # its bar's radius
     'link_sq': 3.0,      # how square its loop: 2 an oval, more a rounded oblong
     'ball_r': 0.055,      # the ball's radius
-    'spikes': 20.0,      # the ball's spikes
+    'spikes': 24.0,      # the ball's spikes
     'spike_len': 0.02,  # a spike's length past the ball
     'spike_r': 0.0085,    # its radius at its foot
     'sockets': 6.0,      # the deep oval sockets pocking the ball
     'sock_w': 0.27,      # a socket's half-length, radians round the ball
     'sock_h': 0.15,      # its half-width
-    'sock_d': 0.35,      # its depth, over its half-width's arc
+    'sock_d': 0.9,       # its depth, over its half-width's arc
 }
 
 RING = 24                 # points round the handle and the ferrule
-LINK_PATH, LINK_SEC = 28, 8   # a link's loop and its bar's section
+LINK_PATH, LINK_SEC = 32, 12   # a link's loop and its bar's section
+BAR_SQ = 3.0              # how square a link's bar: 2 round
 BALL_U, BALL_V = 64, 32   # the ball's points round and pole to pole
 SPIKE_SIDES = 8
 CHAIN_STEPS = 240         # the chain's curve integrated in this many steps
@@ -110,9 +111,11 @@ def _link(S):
     T /= np.maximum(np.linalg.norm(T, axis=1, keepdims=True), 1e-12)
     out = np.cross(T, [0.0, 1.0, 0.0])   # in the loop's plane, away from its middle
     out *= np.sign((out * P).sum(axis=1, keepdims=True) + 1e-12)
-    ph = np.linspace(0.0, 2.0 * np.pi, LINK_SEC, endpoint=False)
-    v = (P[:, None, :] + S['link_t'] * (np.cos(ph)[None, :, None] * out[:, None, :]
-                                         + np.sin(ph)[None, :, None] * np.array([0.0, 1.0, 0.0])))
+    ph = np.linspace(0.0, 2.0 * np.pi, LINK_SEC, endpoint=False) + np.pi / LINK_SEC
+    kb = 2.0 / BAR_SQ   # the bar's section a rounded square: its faces flat, as Daggerfall's links' are
+    cs, sn = np.sign(np.cos(ph)) * np.abs(np.cos(ph)) ** kb, np.sign(np.sin(ph)) * np.abs(np.sin(ph)) ** kb
+    v = (P[:, None, :] + S['link_t'] * (cs[None, :, None] * out[:, None, :]
+                                         + sn[None, :, None] * np.array([0.0, 1.0, 0.0])))
     v = v.reshape(-1, 3)
     t = []
     for i in range(LINK_PATH):
@@ -182,8 +185,8 @@ def _ball(S):
         for c in _fibonacci(nk):
             if c[2] < -0.8:   # nor a spike where the chain hangs
                 continue
-            if len(sockets) and (sockets @ c).max() > math.cos(1.1 * S['sock_w']):
-                continue   # no spike inside a socket
+            if len(sockets) and (sockets @ c).max() > math.cos(1.6 * S['sock_w']):
+                continue   # no spike in a socket nor on its rim
             u, w = _frame(c)
             ring = np.linspace(0.0, 2.0 * np.pi, SPIKE_SIDES, endpoint=False)
             base = (R * 0.94) * c + S['spike_r'] * (np.outer(np.cos(ring), u) + np.outer(np.sin(ring), w))
@@ -391,7 +394,7 @@ JOINTS = (('swing', 10.0, (-20.0, 185.0), 40.0, 0.0),
 
 # what the shape fit adjusts (fpfit.py --shape), its steps and its bounds; the handle's length is the depths' to set
 FIT_KEYS = ('focal', 'haft_r', 'haft_end', 'fer_len', 'fer_r', 'link_len', 'link_w', 'link_t', 'ball_r', 'spike_len',
-            'spike_r', 'sock_w', 'sock_h', 'sock_d')
+            'spike_r', 'sock_w', 'sock_h')   # a socket's depth is its shadow's: the outline cannot see it
 FIT_STEP = {'haft_end': 0.04, 'fer_len': 0.006, 'fer_r': 0.002, 'eye_len': 0.003, 'eye_r': 0.05, 'link_len': 0.005,
             'link_w': 0.003, 'link_t': 0.0008, 'link_sq': 0.3, 'ball_r': 0.004, 'spike_len': 0.003, 'spike_r': 0.001,
             'sock_w': 0.03, 'sock_h': 0.02, 'sock_d': 0.05}
@@ -401,45 +404,47 @@ FIT_BOUNDS = {'haft_end': (0.6, 1.3), 'fer_len': (0.02, 0.15), 'fer_r': (0.012, 
               'sock_w': (0.08, 0.5), 'sock_h': (0.05, 0.35), 'sock_d': (0.0, 1.5)}
 
 
-def wood(name, dark=(0.16, 0.06, 0.018), light=(0.62, 0.3, 0.07)):
-    """The handle's wood, flat-sawn as Daggerfall's is: growth rings about a line beside the handle cut by its round,
-    so the grain runs in long streaks that close in arches, bent by noise, dark between bright."""
+def wood(name, dark=(0.13, 0.045, 0.012), light=(0.66, 0.33, 0.08)):
+    """The handle's wood, flat-sawn as Daggerfall's is: growth rings a few millimetres apart about a line beside the
+    handle and leaning off it, so the handle's round cuts them in long streaks closing in arches, bent by noise; dark
+    late wood between bright, flecked with pores."""
     import bpy
     m = bpy.data.materials.new(name)
     m.use_nodes = True
     nt = m.node_tree
     L = nt.links
     b = nt.nodes['Principled BSDF']
-    b.inputs['Roughness'].default_value = 0.7
-    b.inputs['Specular IOR Level'].default_value = 0.2
+    b.inputs['Roughness'].default_value = 0.6
+    b.inputs['Specular IOR Level'].default_value = 0.25
     b.inputs['Metallic'].default_value = 0.0
     at = nt.nodes.new('ShaderNodeAttribute')
     at.attribute_type = 'GEOMETRY'
     at.attribute_name = 'rest'
-    mp = nt.nodes.new('ShaderNodeMapping')   # the log's heart beside the handle and a little across it
-    mp.inputs['Location'].default_value = (0.05, 0.012, 0.0)
-    mp.inputs['Rotation'].default_value = (0.0, math.radians(3.0), 0.0)
+    mp = nt.nodes.new('ShaderNodeMapping')   # the log's heart beside the handle, leaning off it
+    mp.inputs['Location'].default_value = (0.045, 0.01, 0.0)
+    mp.inputs['Rotation'].default_value = (math.radians(1.5), math.radians(5.0), 0.0)
     L.new(at.outputs['Vector'], mp.inputs['Vector'])
     wave = nt.nodes.new('ShaderNodeTexWave')
     wave.wave_type = 'RINGS'
     wave.rings_direction = 'Z'
     wave.wave_profile = 'SAW'
-    wave.inputs['Scale'].default_value = 9.0
+    wave.inputs['Scale'].default_value = 75.0     # a ring each 4 mm or so
     wave.inputs['Distortion'].default_value = 2.5
     wave.inputs['Detail'].default_value = 2.0
-    wave.inputs['Detail Scale'].default_value = 1.5
+    wave.inputs['Detail Scale'].default_value = 1.2
+    wave.inputs['Detail Roughness'].default_value = 0.5
     L.new(mp.outputs['Vector'], wave.inputs['Vector'])
     ramp = nt.nodes.new('ShaderNodeValToRGB')
-    ramp.color_ramp.elements[0].position, ramp.color_ramp.elements[0].color = 0.15, (*dark, 1)
-    ramp.color_ramp.elements[1].position, ramp.color_ramp.elements[1].color = 0.6, (*light, 1)
+    ramp.color_ramp.elements[0].position, ramp.color_ramp.elements[0].color = 0.08, (*dark, 1)
+    ramp.color_ramp.elements[1].position, ramp.color_ramp.elements[1].color = 0.4, (*light, 1)
     L.new(wave.outputs['Fac'], ramp.inputs['Fac'])
     fleck = nt.nodes.new('ShaderNodeTexNoise')   # dark flecks of the grain's pores
-    fleck.inputs['Scale'].default_value = 400.0
+    fleck.inputs['Scale'].default_value = 450.0
     fleck.inputs['Detail'].default_value = 1.0
     L.new(at.outputs['Vector'], fleck.inputs['Vector'])
     pores = nt.nodes.new('ShaderNodeMapRange')
     pores.inputs['From Min'].default_value, pores.inputs['From Max'].default_value = 0.62, 0.7
-    pores.inputs['To Min'].default_value, pores.inputs['To Max'].default_value = 1.0, 0.45
+    pores.inputs['To Min'].default_value, pores.inputs['To Max'].default_value = 1.0, 0.5
     L.new(fleck.outputs['Fac'], pores.inputs['Value'])
     shade = nt.nodes.new('ShaderNodeMix')
     shade.data_type = 'RGBA'
@@ -448,4 +453,82 @@ def wood(name, dark=(0.16, 0.06, 0.018), light=(0.62, 0.3, 0.07)):
     L.new(ramp.outputs['Color'], shade.inputs['A'])
     L.new(pores.outputs['Result'], shade.inputs['B'])
     L.new(shade.outputs['Result'], b.inputs['Base Color'])
+    return m
+
+
+def iron(name, S):
+    """The flail's cast iron, coarser than the axe's worked iron: a granular grain of light and dark a pixel or two
+    across, the same grain raised in its bump so it catches the lamp, and a sheen. The ferrule (`S`'s, by its height
+    at rest) is wound in fine bands round its body, as Daggerfall's is. Grey all through: the grade lays it on the metal
+    band."""
+    import bpy
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    nt = m.node_tree
+    L = nt.links
+    b = nt.nodes['Principled BSDF']
+    b.inputs['Metallic'].default_value = 0.0
+    b.inputs['Roughness'].default_value = 0.32
+    b.inputs['Specular IOR Level'].default_value = 0.45
+    at = nt.nodes.new('ShaderNodeAttribute')
+    at.attribute_type = 'GEOMETRY'
+    at.attribute_name = 'rest'
+
+    def node(kind, **inputs):
+        n = nt.nodes.new(kind)
+        for k, v in inputs.items():
+            n.inputs[k].default_value = v
+        return n
+
+    def op(kind, a, c=None):
+        n = nt.nodes.new('ShaderNodeMath')
+        n.operation = kind
+        for k, v in enumerate((a, c)):
+            if v is None:
+                continue
+            if isinstance(v, float):
+                n.inputs[k].default_value = v
+            else:
+                L.new(v, n.inputs[k])
+        return n.outputs[0]
+    grain = node('ShaderNodeTexNoise', Scale=900.0, Detail=2.0, Roughness=0.55)
+    L.new(at.outputs['Vector'], grain.inputs['Vector'])
+    xyz = nt.nodes.new('ShaderNodeSeparateXYZ')
+    L.new(at.outputs['Vector'], xyz.inputs[0])
+    z0, z1 = S['haft_len'] - 0.002, S['haft_len'] + S['fer_len'] * 0.97
+    on = op('MULTIPLY', op('GREATER_THAN', xyz.outputs['Z'], z0), op('LESS_THAN', xyz.outputs['Z'], z1))
+    # the chain hangs straight up at rest, from the eye to the ball: its links are smooth, drawn iron
+    c0 = S['haft_len'] + S['fer_len'] + S['eye_len']
+    c1 = chain_curve(S)[0][-1][2] - S['ball_r'] * 0.9
+    chain = op('MULTIPLY', op('GREATER_THAN', xyz.outputs['Z'], c0), op('LESS_THAN', xyz.outputs['Z'], c1))
+    rough = op('SUBTRACT', 1.0, op('MULTIPLY', chain, 0.75))   # how much grain: 1 cast, a quarter on the chain
+    bands = node('ShaderNodeTexWave', Scale=2 * math.pi / 20.0 / 0.0016, Distortion=3.0, Detail=2.0)
+    bands.wave_type = 'BANDS'
+    bands.bands_direction = 'Z'
+    L.new(at.outputs['Vector'], bands.inputs['Vector'])
+    wound = op('MULTIPLY', on, op('SUBTRACT', bands.outputs['Fac'], 0.5))   # -0.5 to 0.5 on the ferrule, 0 off it
+    tone = op('ADD', 0.5, op('MULTIPLY', rough, op('ADD', op('SUBTRACT', grain.outputs['Fac'], 0.5),
+                                                      op('MULTIPLY', wound, 0.4))))
+    ramp = nt.nodes.new('ShaderNodeValToRGB')
+    ramp.color_ramp.elements[0].position, ramp.color_ramp.elements[0].color = 0.3, (0.44, 0.44, 0.44, 1)
+    ramp.color_ramp.elements[1].position, ramp.color_ramp.elements[1].color = 0.7, (0.66, 0.66, 0.66, 1)
+    L.new(tone, ramp.inputs['Fac'])
+    L.new(ramp.outputs['Color'], b.inputs['Base Color'])
+    bump = node('ShaderNodeBump', Strength=0.25, Distance=0.0006)
+    L.new(tone, bump.inputs['Height'])
+    L.new(bump.outputs['Normal'], b.inputs['Normal'])
+    # a spike casts no shadow on the ball, as none does in Daggerfall's frames: past the ball's round at rest, the
+    # metal is clear to a shadow's ray
+    centre = node('ShaderNodeVectorMath')
+    centre.operation = 'DISTANCE'
+    L.new(at.outputs['Vector'], centre.inputs[0])
+    centre.inputs[1].default_value = (0.0, 0.0, float(chain_curve(S)[0][-1][2]))
+    spike = op('GREATER_THAN', centre.outputs['Value'], S['ball_r'] * 1.01)
+    path = nt.nodes.new('ShaderNodeLightPath')
+    clear = nt.nodes.new('ShaderNodeMixShader')
+    L.new(op('MULTIPLY', spike, path.outputs['Is Shadow Ray']), clear.inputs['Fac'])
+    L.new(b.outputs['BSDF'], clear.inputs[1])
+    L.new(nt.nodes.new('ShaderNodeBsdfTransparent').outputs[0], clear.inputs[2])
+    out = next(n for n in nt.nodes if n.type == 'OUTPUT_MATERIAL')
+    L.new(clear.outputs[0], out.inputs['Surface'])
     return m
