@@ -215,6 +215,10 @@ arms, and its hips and thighs in mail under the belt, with no fauld or tassets. 
 horns (`S_HORN`, never metal) that sweep out wide from the temples and curl up to the crown's height. Orcish tusks
 are bone too.
 
+Silver is Daggerfall's medium fighter (TEXTURE.488): the guard's smooth plate and carved breast, bare upper arms over
+bracers, and mail from the belt down, under a cap drawn up to a sharper point. Mail on every set is the fighters' own,
+graded as his mail legs are drawn (`MAIL_GRADE`): bright rings over dark gaps, dyed with the set's metal.
+
 Under a helm the face is a layer of its own (`face_<set>`), painted as Daggerfall paints its helmed faces
 (`layers.py` `painted_face`). It is drawn in their browns, from (47, 31, 15) to about (173, 127, 78), and never
 graded, since the bare skin's grade would lift its shade. The brim's shade lies across the brow, the eyes are near
@@ -246,7 +250,7 @@ their plates, and so do seven of the sets:
 | Leather | bare | no tassets; a knee guard and shin | green, arms bare |
 | Chain | mail to above the elbow | mail from just above the knee | teal, arms bare |
 | Iron | full plate | mail thighs, no tassets or cuisses | mail |
-| Silver | the couters alone | tassets and cuisses | teal |
+| Silver | bare, bracers | mail thighs, no tassets or cuisses | mail, arms bare |
 | Elven | none | none | green |
 | Mithril | the couters alone | none | mail |
 | Orcish | none | tassets, no cuisses | brown, arms bare |

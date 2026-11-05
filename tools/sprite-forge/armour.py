@@ -50,9 +50,8 @@ STYLE = {
     'Steel': {'under': 'mail', 'keel': 0.006, 'gap': 0.011, 'thick': 0.006, 'lames': 2,
               'edge': 0.0, 'plain': True, 'muscle': 1.0, 'helm': 'guard', 'toe': 'round',
               'paul': {'make': 'round', 'size': 1.0, 'lames': 3, 'ridge': True}},
-    'Silver': {'under': ('cloth', (39, 91, 91)), 'keel': 0.01, 'gap': 0.011, 'thick': 0.006, 'lames': 2,
-               'edge': 0.007, 'muscle': 0.8, 'gorget': True, 'mailskirt': True, 'helm': 'sallet',
-               'toe': 'point',
+    'Silver': {'under': 'mail', 'gap': 0.011, 'thick': 0.006, 'lames': 2, 'edge': 0.0, 'plain': True, 'muscle': 1.0,
+               'fauld': False, 'helm': 'pointed', 'toe': 'point',
                'paul': {'make': 'round', 'size': 1.0, 'lames': 3, 'ridge': True}},
     'Elven': {'under': ('cloth', (52, 62, 40)), 'keel': 0.008, 'gap': 0.01, 'thick': 0.005, 'lames': 2,
               'teeth': (0.035, 6), 'edge': 0.005, 'gorget': True, 'muscle': 0.6, 'helm': 'elven',
@@ -104,7 +103,7 @@ FULL = {'arms': 'full', 'tassets': True, 'cuisse': True, 'bare_arms': False}
 COVERAGE = {'Leather': {'arms': None, 'tassets': False, 'cuisse': False, 'bare_arms': True},
          'Chain': {'arms': 'short', 'cuisse': False, 'bare_arms': True},
          'Iron': {'cuisse': False, 'tassets': False},
-         'Silver': {'arms': 'couter'},
+         'Silver': {'arms': None, 'tassets': False, 'cuisse': False, 'bare_arms': True},
          'Elven': {'arms': None, 'tassets': False, 'cuisse': False},
          'Mithril': {'arms': 'couter', 'tassets': False, 'cuisse': False},
          'Orcish': {'arms': None, 'cuisse': False, 'bare_arms': True}}
@@ -118,7 +117,7 @@ for _m in STYLE:
 # plate. Mithril's, adamantium's, ebony's and orcish's ramps end in a run of blacks, so their plate is lit higher up
 # its ramp, its colour showing past its shadows
 FINISH = {'Leather': (0.4, 0.4, 1.0), 'Chain': (0.4, 0.4, 1.0), 'Iron': (0.4, 0.5, 0.7),
-          'Steel': (0.4, 0.42, 1.3), 'Silver': (0.4, 0.16, 1.45), 'Elven': (0.4, 0.18, 1.4),
+          'Steel': (0.4, 0.42, 1.3), 'Silver': (0.4, 0.42, 1.45), 'Elven': (0.4, 0.18, 1.4),
           'Dwarven': (0.4, 0.26, 0.6), 'Mithril': (0.8, 0.18, 1.2), 'Adamantium': (0.8, 0.22, 0.65),
           'Ebony': (0.75, 0.12, 1.2), 'Orcish': (0.75, 0.42, 0.6), 'Daedric': (0.4, 0.22, 0.45)}
 # the plate's light, share for share (our steel's at those shares), onto the brightness Daggerfall's guard draws
@@ -130,6 +129,10 @@ METAL_GRADE = {'lum': [[37.0, 73.3, 103.3, 159.3, 188.0, 212.3, 255.0], [19.0, 1
 # band's foot it is shadow, kept at its own brightness in the palette's blacks, which no dye touches
 STEEL_BAND = (44, 51, 58, 67, 78, 87, 99, 110, 119, 132, 147, 162, 174, 185, 197, 220)
 METAL_SHADOW = 41
+# mail's light onto the greys Daggerfall's medium fighter's mail legs are drawn in (TEXTURE.488, the forge's fitted
+# grade for the fighters' own mail): its rings bright, the gaps between them dark, never half lost in shadow as the
+# plate's grade would leave it
+MAIL_GRADE = {'lum': [[8.3, 22.5, 36.3, 63.3, 99.7, 129.7, 227.3], [19.0, 19.0, 31.0, 58.0, 99.0, 147.0, 220.0]]}
 SPECK = 40   # a texel this much brighter or darker than every one round it is a speck (a band's step is about 10)
 FUR = (96, 78, 58)
 LEATHER = (84, 50, 28)
@@ -156,7 +159,7 @@ def palette(material, M):
            'fur': materials.plain(f'leather.{material}.fur', lin(FUR), rough=0.98, spec=0.05),
            'dark': materials.plain(f'leather.{material}.dark', lin(DARK), rough=0.9, spec=0.1),
            'horn': materials.plain(f'horn.{material}', lin(BONE), rough=0.45, spec=0.4),
-           'mail': materials.chain(f'metal.{material}.mail', (0.05, 0.05, 0.05), (0.36, 0.36, 0.36))}
+           'mail': M['mail']}   # the fighters' own mail, graded as Daggerfall's mail legs are (MAIL_GRADE)
     if material == 'Leather':
         out['plate'], out['trim'] = out['leather'], out['strap']
     elif material == 'Chain':
@@ -988,7 +991,7 @@ def helm(parts, fit, mat):
         _hang_all(parts, mat, [('armour_helm', m, 'head')])
         return
     tall = {'elven': 1.15, 'winged_tall': 1.08, 'faceted': 1.1, 'sallet': 1.04, 'ebony': 1.04,
-            'daedric': 1.04, 'guard': 1.12}.get(make, 1.0)
+            'daedric': 1.04, 'guard': 1.12, 'pointed': 1.16}.get(make, 1.0)
     cols = {'dwarven': 8, 'faceted': 10, 'orcish': 14, 'daedric': 16}.get(make, 32)
     skull_r = np.array([rx, ry, rz * tall])
     # grown until the cranium's back and crown lie a few millimetres inside it: the head is no ellipsoid
@@ -1005,7 +1008,7 @@ def helm(parts, fit, mat):
     tilt = rot((1, 0, 0), -8 if make == 'elven' else 0)
     nape = None if make == 'cap' else (lambda b: 0.55 * float(_toward(b, math.pi / 2, 1.5)))   # down over the nape
     sk = cap_band(m, hc, skull_r, (low, 1.5707), (0, TAU), thick, S_PLATE if kind == 'plate' else S_LEATHER,
-                  tilt=tilt, rows=10, cols=cols, edge=nape, point=0.32 if make == 'guard' else 0.0)
+                  tilt=tilt, rows=10, cols=cols, edge=nape, point={'guard': 0.32, 'pointed': 0.45}.get(make, 0.0))
     if make == 'cap':   # leather: ear flaps, fur round the brow
         for x in (1, -1):
             cap_band(m, hc, skull_r * 1.02, (-0.75, 0.0), (-0.5, 0.5) if x > 0 else (math.pi - 0.5, math.pi + 0.5),
@@ -1014,7 +1017,7 @@ def helm(parts, fit, mat):
         fur(m, pts[::2], o[::2], 0.04, S_FUR, rows=1, seed=5)
         _hang_all(parts, mat, [('armour_helm', m, 'head')])
         return
-    plain = make == 'guard' or s.get('plain')   # Daggerfall's cap: smooth, no rim, brow, neck guard or comb
+    plain = make in ('guard', 'pointed') or s.get('plain')   # Daggerfall's cap: smooth, no rim, brow, neck guard
     if not plain:
         tube(m, _out(sk, 0, 0.003)[0], max(s.get('edge', 0.0), 0.005), S_TRIM, n=6, closed=True)
         back = math.pi / 2

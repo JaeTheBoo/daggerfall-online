@@ -117,6 +117,7 @@ def load_body(body):
     if os.path.exists(grade):
         forge.GRADE.update(json.load(open(grade)))
     forge.GRADE.setdefault('metal', armour.METAL_GRADE)   # the armour's metal onto Daggerfall's metal band
+    forge.GRADE.setdefault('mail', armour.MAIL_GRADE)     # and its mail, on a body whose own outfit has none
     fits = json.load(open(path.replace('.json', '-fit.json')))
     sword_spec = json.load(open(os.path.join(SPECS, f"{b['sword']}.json")))
     sword_fit = json.load(open(os.path.join(SPECS, f"{b['sword']}-fit.json")))
@@ -440,7 +441,7 @@ def render(layer, anim, frame, view, per, tmp, names):
     if forge.GRADE:
         work = forge.grade_frame(work, ids, names)
     if layer.dye:   # its cloth (or metal) exactly grey, which the game dyes; every other colour of it never quite grey
-        work = dyeable(work, ids, names, 'metal' if layer.dye == 'metal' else 'garb')
+        work = dyeable(work, ids, names, ('metal', 'mail') if layer.dye == 'metal' else ('garb',))
     on = work[..., 3] > 0
     if not on.any():
         return None
@@ -458,18 +459,18 @@ def render(layer, anim, frame, view, per, tmp, names):
     return work[cut], np.where(on, zs, np.inf)[cut], int(x0), int(y0), part[cut].astype(np.uint8)
 
 
-def dyeable(work, ids, names, cls='garb'):
-    """A garment's frame with its cloth (the `cls` materials, where unsaturated: 'garb', or an armour's 'metal') laid
-    exactly grey at its brightness, and every other texel nudged off grey: the game dyes grey and only grey
-    (forgeLayers.js)."""
+def dyeable(work, ids, names, cls=('garb',)):
+    """A garment's frame with its cloth (the `cls` materials, where unsaturated: 'garb', or an armour's 'metal' and
+    'mail') laid exactly grey at its brightness, and every other texel nudged off grey: the game dyes grey and only
+    grey (forgeLayers.js)."""
     out = work.copy()
     rgb = work[..., :3].astype(np.int16)
     on = work[..., 3] > 0
     hi, lo = rgb.max(axis=2), rgb.min(axis=2)
-    cloth = on & (ids == names.index(cls) + 1) & ((hi - lo) <= np.maximum(hi * 0.14, 6))
+    cloth = on & np.isin(ids, [names.index(c) + 1 for c in cls]) & ((hi - lo) <= np.maximum(hi * 0.14, 6))
     lum = np.round(rgb.mean(axis=2)).astype(np.uint8)
     out[cloth, 0] = out[cloth, 1] = out[cloth, 2] = lum[cloth]
-    if cls == 'metal':
+    if 'metal' in cls:
         from scipy import ndimage
         # a lone texel brighter (or darker) than all eight round it takes their nearest light: a rim's glint finer than
         # a pixel reads as a sparkle, never as an edge
