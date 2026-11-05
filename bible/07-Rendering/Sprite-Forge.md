@@ -70,7 +70,7 @@ first-person forge renders the first-person weapons (`07-Rendering/First-Person-
   (`BOW_METAL_GRADE`). The wood staffs keep their bows' woods (`bows.py` `WOODS`).
 - **The mages' gear.** The man wears the wardrobe's hooded plain robe, dyed Daggerfall's teal (Aquamarine), with
   its cord, and shoes. The woman wears the hooded cloak in teal, the archer's green top, and the long loincloth in
-  green, bare-legged and barefoot. Under a hood, each face is in its shadow (`face`).
+  green, bare-legged and barefoot. Under a hood, each face is painted in its shade, as a helmed face is (`face_hooded`).
 - **Each metal's language.** Iron is a smith's plain bar, wheel and peen. Steel is squared, collared and langeted.
   Silver is scrolled and beaded. Elven is the Altmer's gold wings, leaf and spines. Dwarven is the Dwemer's stepped
   blocks, bolts and bands. Mithril is a fine crescent, orbs and a gem. Adamantium is a broad riveted slab. Ebony is the
@@ -389,7 +389,8 @@ python -I tools/sprite-forge/layers.py --body female --out public/art/studio/for
 
 `layers.py --anims walk,death --layers body,helm` renders those again, in the cells the index already has.
 `--anims bow --layers bow_long_iron,bow_short_daedric` renders those bows, and all twenty take about four minutes a
-body.
+body. `--anims walk_staff,attack_staff,hurt_staff,idle_staff,spell` renders the staff's animations. A new
+animation's cell is set by its first run, so that run holds the widest layers: the staff and the spark.
 `--set wardrobe` renders the garments' layers and `--set armour --materials Iron,Daedric` the armour sets', each in the
 cells the classic layers set. The layers
 render on a wider work frame (`layers.py` `WORK`, `stage.py` `resize`), with room for a body fallen its length.
@@ -401,7 +402,7 @@ captured frames on the bare body. With `--out <clip.gif>` and a run such as `--f
 leaves the axe head unpinned: records 0, 3, 4, 12, 15 and 19 fit better so, in every archive with an axe. The sword
 is never pinned. Another archive runs the same steps on its own spec and reference (`487`, `482`, `481`, `399`,
 `486`, `485`). The mages wear the fighters' fitted bodies (`486-shape.json` is 488's, `485-shape.json` 487's), as
-the layers do.
+the layers do, and their colours (the spec's `colours`).
 
 ## Rules
 

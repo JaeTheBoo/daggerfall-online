@@ -5,6 +5,10 @@
 import '../../modsOff.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import LOOKS from '../../../src/systems/studioArt/forgeLooks.json' with { type: 'json' };
 import {
   FORGE_STAFFS_ARCHIVE, FORGE_STAFFS_LAST, FORGE_STAFF_LAYERS, forgeStaffArchive, forgeStaffDye, forgeStaffLayerOf,
   isForgeStaffArchive,
@@ -17,6 +21,8 @@ import { DYE_COLORS } from '../../../src/characters/dyes.js';
 import { MATERIAL_NAMES } from '../../../src/systems/item/itemInfo.js';
 import { PSEUDO_ARCHIVES } from '../../../src/world/eliteGates/pseudoArchives.js';
 
+const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
+const STAFF_ANIMS = ['walk_staff', 'attack_staff', 'hurt_staff', 'idle_staff', 'spell'];
 const arm = (templateIndex, metal) => ({ templateIndex, material: WEAPON_MATERIALS[metal] });
 
 test('FS1: a staff names its layer by its metal, and each class archive drawn with each staff has an archive of its own, past the bows\'', () => {
@@ -50,6 +56,34 @@ test('FS2: a look stacks the staff it names where its body draws it, else the cl
   assert.deepEqual(layersOf({ ...look, staff: 'staff_iron' }, 'walk_staff', index), ['body', 'staff_iron']);
   assert.deepEqual(layersOf({ ...look, staff: 'staff_ebony' }, 'walk_staff', index), ['body', 'staff'], 'a staff the body has none of');
   assert.deepEqual(layersOf(look, 'walk_staff', index), ['body', 'staff']);
+});
+
+test('FS3: the mage is forged on both bodies: its staff animations, its robes, the class staff and each metal\'s, the spark in the spell', () => {
+  for (const [num, body] of [['486', 'male'], ['485', 'female']]) {
+    const look = LOOKS.looks[num];
+    assert.equal(look.body, body);
+    assert.equal(look.weapon, 'staff');
+    assert.deepEqual([...new Set(look.records.map((r) => r.anim))], STAFF_ANIMS, `${num}: Daggerfall's records, played with the staff`);
+    assert.equal(look.records.length, 25);
+    assert.ok(look.gear.includes('spark'), 'the spell\'s light');
+    for (const layer of Object.keys(look.dyes ?? {})) assert.ok(LOOKS.dye.includes(layer) && look.gear.includes(layer), `${num} dyes ${layer}`);
+    for (const layer of Object.keys(look.shade ?? {})) assert.ok(look.dyes?.[layer] != null, `${num} shades ${layer}, a dyed layer`);
+    const drawn = LOOKS.bodies[body].layers;
+    assert.deepEqual(drawn.spark, ['spell'], 'the spark in the spell alone');
+    for (const layer of ['staff', ...FORGE_STAFF_LAYERS]) {
+      for (const anim of STAFF_ANIMS) assert.ok(drawn[layer]?.includes(anim), `${body} ${layer} ${anim}`);
+      assert.ok(!drawn[layer].includes('walk') && !drawn[layer].includes('bow'), `${layer} only where a staff is held`);
+    }
+    for (const layer of FORGE_STAFF_LAYERS) assert.ok(LOOKS.dye.includes(layer) && LOOKS.metal.includes(layer), `${layer} dyed as metal`);
+    for (const anim of new Set(look.records.map((r) => r.anim))) {
+      for (const layer of layersOf(look, anim)) {
+        for (const depth of [false, true]) assert.ok(existsSync(join(root, 'public/art/studio', layerPath(body, layer, anim, depth))), `${body} ${layer}_${anim}`);
+      }
+    }
+  }
+  const spell = LOOKS.looks['485'].records.filter((r) => r.anim === 'spell');
+  assert.ok(spell.every((r) => r.frames === 5 && r.keys.join() === '0,1,2,3,3'), 'her five-frame spell holds its last pose');
+  assert.ok(LOOKS.looks['486'].records.filter((r) => r.anim === 'spell').every((r) => r.frames === 4 && !r.keys));
 });
 
 /** An index of the test's own: one body, a body layer, the class staff and one metal's, one record of one frame. */

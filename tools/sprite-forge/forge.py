@@ -213,9 +213,11 @@ def main():
     poses.load_fit(args.spec.replace('.json', '-fit.json'))
     poses.load_spec(spec)
     shape.load_shape(args.spec.replace('.json', '-shape.json'))
-    materials.load_tint(args.spec.replace('.json', '-colour.json'))
-    stage.load_light(args.spec.replace('.json', '-light.json'))
-    grade_path = args.spec.replace('.json', '-grade.json')
+    # its colours: its own, or those of the archive whose body it wears (`colours`: the mages wear the fighters')
+    colours = os.path.join(os.path.dirname(args.spec), f"{spec.get('colours', spec['archive'])}.json")
+    materials.load_tint(colours.replace('.json', '-colour.json'))
+    stage.load_light(colours.replace('.json', '-light.json'))
+    grade_path = colours.replace('.json', '-grade.json')
     if os.path.exists(grade_path):
         GRADE.update(json.load(open(grade_path)))
     stage.PX_PER_M *= shape.SHAPE['scale']

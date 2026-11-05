@@ -13,6 +13,17 @@
       141
      ]
     },
+    "attack_staff": {
+     "cell": [
+      159,
+      162
+     ],
+     "frames": 6,
+     "root": [
+      79,
+      157
+     ]
+    },
     "attack_sword": {
      "cell": [
       167,
@@ -79,6 +90,17 @@
       145
      ]
     },
+    "hurt_staff": {
+     "cell": [
+      155,
+      140
+     ],
+     "frames": 1,
+     "root": [
+      77,
+      137
+     ]
+    },
     "idle": {
      "cell": [
       137,
@@ -88,6 +110,17 @@
      "root": [
       68,
       115
+     ]
+    },
+    "idle_staff": {
+     "cell": [
+      79,
+      136
+     ],
+     "frames": 1,
+     "root": [
+      39,
+      131
      ]
     },
     "parry": {
@@ -101,6 +134,17 @@
       106
      ]
     },
+    "spell": {
+     "cell": [
+      171,
+      160
+     ],
+     "frames": 4,
+     "root": [
+      85,
+      156
+     ]
+    },
     "walk": {
      "cell": [
       139,
@@ -110,6 +154,17 @@
      "root": [
       69,
       115
+     ]
+    },
+    "walk_staff": {
+     "cell": [
+      109,
+      154
+     ],
+     "frames": 4,
+     "root": [
+      54,
+      148
      ]
     },
     "warcry": {
@@ -170,6 +225,7 @@
      "attack_axe",
      "hurt",
      "idle",
+     "spell",
      "death",
      "fallen",
      "parry",
@@ -219,6 +275,11 @@
      "hurt",
      "idle",
      "bow",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
      "parry",
@@ -394,8 +455,16 @@
      "hurt",
      "idle",
      "bow",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
-     "fallen"
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
     ],
     "casual_cloak_hooded_plated": [
      "walk",
@@ -740,6 +809,18 @@
      "hurt",
      "idle",
      "bow",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
+    "face_hooded": [
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
      "parry",
@@ -1142,8 +1223,16 @@
      "hurt",
      "idle",
      "bow",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
-     "fallen"
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
     ],
     "loincloth_long_drape": [
      "walk",
@@ -1152,8 +1241,16 @@
      "hurt",
      "idle",
      "bow",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
-     "fallen"
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
     ],
     "loincloth_long_plated": [
      "walk",
@@ -1611,6 +1708,141 @@
      "death",
      "fallen"
     ],
+    "spark": [
+     "spell"
+    ],
+    "staff": [
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
+    "staff_adamantium": [
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
+    "staff_daedric": [
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
+    "staff_dwarven": [
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
+    "staff_ebony": [
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
+    "staff_elven": [
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
+    "staff_iron": [
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
+    "staff_mithril": [
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
+    "staff_orcish": [
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
+    "staff_silver": [
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
+    "staff_steel": [
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
     "strapless_dress": [
      "walk",
      "attack_axe",
@@ -1676,6 +1908,7 @@
      "attack_sword",
      "hurt",
      "idle",
+     "spell",
      "death",
      "fallen",
      "parry",
@@ -1752,6 +1985,11 @@
      "hurt",
      "idle",
      "bow",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
      "parry",
@@ -1849,6 +2087,17 @@
       144
      ]
     },
+    "attack_staff": {
+     "cell": [
+      181,
+      157
+     ],
+     "frames": 6,
+     "root": [
+      90,
+      153
+     ]
+    },
     "attack_sword": {
      "cell": [
       171,
@@ -1915,6 +2164,17 @@
       140
      ]
     },
+    "hurt_staff": {
+     "cell": [
+      161,
+      135
+     ],
+     "frames": 1,
+     "root": [
+      80,
+      133
+     ]
+    },
     "idle": {
      "cell": [
       139,
@@ -1924,6 +2184,17 @@
      "root": [
       69,
       112
+     ]
+    },
+    "idle_staff": {
+     "cell": [
+      87,
+      134
+     ],
+     "frames": 1,
+     "root": [
+      43,
+      130
      ]
     },
     "parry": {
@@ -1937,6 +2208,17 @@
       108
      ]
     },
+    "spell": {
+     "cell": [
+      167,
+      157
+     ],
+     "frames": 4,
+     "root": [
+      83,
+      153
+     ]
+    },
     "walk": {
      "cell": [
       141,
@@ -1946,6 +2228,17 @@
      "root": [
       70,
       113
+     ]
+    },
+    "walk_staff": {
+     "cell": [
+      111,
+      154
+     ],
+     "frames": 4,
+     "root": [
+      55,
+      145
      ]
     },
     "warcry": {
@@ -2011,6 +2304,7 @@
      "attack_axe",
      "hurt",
      "idle",
+     "spell",
      "death",
      "fallen",
      "parry",
@@ -2036,6 +2330,11 @@
      "hurt",
      "idle",
      "bow",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
      "parry",
@@ -2545,6 +2844,23 @@
      "hurt",
      "idle",
      "bow",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
+    "face_hooded": [
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
      "death",
      "fallen",
      "parry",
@@ -3066,7 +3382,17 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
     ],
     "plain_robes_hooded_drape": [
      "walk",
@@ -3074,7 +3400,17 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
     ],
     "plain_robes_hooded_plated": [
      "walk",
@@ -3250,7 +3586,17 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
     ],
     "short_skirt_drape": [
      "walk",
@@ -3291,6 +3637,141 @@
      "hurt",
      "idle",
      "bow"
+    ],
+    "spark": [
+     "spell"
+    ],
+    "staff": [
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
+    "staff_adamantium": [
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
+    "staff_daedric": [
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
+    "staff_dwarven": [
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
+    "staff_ebony": [
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
+    "staff_elven": [
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
+    "staff_iron": [
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
+    "staff_mithril": [
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
+    "staff_orcish": [
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
+    "staff_silver": [
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
+    "staff_steel": [
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
     ],
     "strapless_dress": [
      "walk",
@@ -3345,6 +3826,7 @@
      "attack_sword",
      "hurt",
      "idle",
+     "spell",
      "death",
      "fallen",
      "parry",
@@ -3749,6 +4231,16 @@
   "short_tunic",
   "short_tunic_drape",
   "short_tunic_plated",
+  "staff_adamantium",
+  "staff_daedric",
+  "staff_dwarven",
+  "staff_ebony",
+  "staff_elven",
+  "staff_iron",
+  "staff_mithril",
+  "staff_orcish",
+  "staff_silver",
+  "staff_steel",
   "strapless_dress",
   "strapless_dress_drape",
   "strapless_dress_plated",
@@ -5152,6 +5644,988 @@
    ],
    "weapon": "sword"
   },
+  "485": {
+   "body": "female",
+   "dyes": {
+    "casual_cloak_hooded_drape": 7,
+    "loincloth_long": 9,
+    "loincloth_long_drape": 9
+   },
+   "gear": [
+    "face_hooded",
+    "casual_cloak_hooded_drape",
+    "top",
+    "loincloth_long",
+    "loincloth_long_drape",
+    "spark"
+   ],
+   "own": [
+    {
+     "anim": "death",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "death",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "death",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "death",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "death",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "fallen",
+     "frames": 1,
+     "view": 0
+    },
+    {
+     "anim": "fallen",
+     "frames": 1,
+     "view": 1
+    },
+    {
+     "anim": "fallen",
+     "frames": 1,
+     "view": 2
+    },
+    {
+     "anim": "fallen",
+     "frames": 1,
+     "view": 3
+    },
+    {
+     "anim": "fallen",
+     "frames": 1,
+     "view": 4
+    },
+    {
+     "anim": "parry",
+     "frames": 3,
+     "view": 0
+    },
+    {
+     "anim": "parry",
+     "frames": 3,
+     "view": 1
+    },
+    {
+     "anim": "parry",
+     "frames": 3,
+     "view": 2
+    },
+    {
+     "anim": "parry",
+     "frames": 3,
+     "view": 3
+    },
+    {
+     "anim": "parry",
+     "frames": 3,
+     "view": 4
+    },
+    {
+     "anim": "warcry",
+     "frames": 4,
+     "view": 0
+    },
+    {
+     "anim": "warcry",
+     "frames": 4,
+     "view": 1
+    },
+    {
+     "anim": "warcry",
+     "frames": 4,
+     "view": 2
+    },
+    {
+     "anim": "warcry",
+     "frames": 4,
+     "view": 3
+    },
+    {
+     "anim": "warcry",
+     "frames": 4,
+     "view": 4
+    },
+    {
+     "anim": "breathe",
+     "frames": 4,
+     "view": 0
+    },
+    {
+     "anim": "breathe",
+     "frames": 4,
+     "view": 1
+    },
+    {
+     "anim": "breathe",
+     "frames": 4,
+     "view": 2
+    },
+    {
+     "anim": "breathe",
+     "frames": 4,
+     "view": 3
+    },
+    {
+     "anim": "breathe",
+     "frames": 4,
+     "view": 4
+    }
+   ],
+   "records": [
+    {
+     "anim": "walk_staff",
+     "canvas": [
+      60,
+      130
+     ],
+     "frames": 4,
+     "place": [
+      29,
+      127
+     ],
+     "view": 0
+    },
+    {
+     "anim": "walk_staff",
+     "canvas": [
+      72,
+      128
+     ],
+     "frames": 4,
+     "place": [
+      53,
+      126
+     ],
+     "view": 1
+    },
+    {
+     "anim": "walk_staff",
+     "canvas": [
+      66,
+      124
+     ],
+     "frames": 4,
+     "place": [
+      38,
+      120
+     ],
+     "view": 2
+    },
+    {
+     "anim": "walk_staff",
+     "canvas": [
+      51,
+      123
+     ],
+     "frames": 4,
+     "place": [
+      27,
+      121
+     ],
+     "view": 3
+    },
+    {
+     "anim": "walk_staff",
+     "canvas": [
+      56,
+      123
+     ],
+     "frames": 4,
+     "place": [
+      29,
+      117
+     ],
+     "view": 4
+    },
+    {
+     "anim": "attack_staff",
+     "canvas": [
+      135,
+      136
+     ],
+     "frames": 6,
+     "place": [
+      64,
+      132
+     ],
+     "view": 0
+    },
+    {
+     "anim": "attack_staff",
+     "canvas": [
+      137,
+      136
+     ],
+     "frames": 6,
+     "place": [
+      77,
+      133
+     ],
+     "view": 1
+    },
+    {
+     "anim": "attack_staff",
+     "canvas": [
+      98,
+      134
+     ],
+     "frames": 6,
+     "place": [
+      71,
+      129
+     ],
+     "view": 2
+    },
+    {
+     "anim": "attack_staff",
+     "canvas": [
+      109,
+      133
+     ],
+     "frames": 6,
+     "place": [
+      68,
+      130
+     ],
+     "view": 3
+    },
+    {
+     "anim": "attack_staff",
+     "canvas": [
+      134,
+      129
+     ],
+     "frames": 6,
+     "place": [
+      71,
+      126
+     ],
+     "view": 4
+    },
+    {
+     "anim": "hurt_staff",
+     "canvas": [
+      108,
+      129
+     ],
+     "frames": 1,
+     "place": [
+      67,
+      130
+     ],
+     "view": 0
+    },
+    {
+     "anim": "hurt_staff",
+     "canvas": [
+      103,
+      130
+     ],
+     "frames": 1,
+     "place": [
+      71,
+      131
+     ],
+     "view": 1
+    },
+    {
+     "anim": "hurt_staff",
+     "canvas": [
+      88,
+      133
+     ],
+     "frames": 1,
+     "place": [
+      55,
+      132
+     ],
+     "view": 2
+    },
+    {
+     "anim": "hurt_staff",
+     "canvas": [
+      72,
+      135
+     ],
+     "frames": 1,
+     "place": [
+      52,
+      132
+     ],
+     "view": 3
+    },
+    {
+     "anim": "hurt_staff",
+     "canvas": [
+      101,
+      137
+     ],
+     "frames": 1,
+     "place": [
+      42,
+      136
+     ],
+     "view": 4
+    },
+    {
+     "anim": "idle_staff",
+     "canvas": [
+      48,
+      125
+     ],
+     "frames": 1,
+     "place": [
+      24,
+      122
+     ],
+     "view": 0
+    },
+    {
+     "anim": "idle_staff",
+     "canvas": [
+      59,
+      124
+     ],
+     "frames": 1,
+     "place": [
+      37,
+      122
+     ],
+     "view": 1
+    },
+    {
+     "anim": "idle_staff",
+     "canvas": [
+      60,
+      122
+     ],
+     "frames": 1,
+     "place": [
+      34,
+      122
+     ],
+     "view": 2
+    },
+    {
+     "anim": "idle_staff",
+     "canvas": [
+      37,
+      123
+     ],
+     "frames": 1,
+     "place": [
+      18,
+      121
+     ],
+     "view": 3
+    },
+    {
+     "anim": "idle_staff",
+     "canvas": [
+      48,
+      123
+     ],
+     "frames": 1,
+     "place": [
+      26,
+      118
+     ],
+     "view": 4
+    },
+    {
+     "anim": "spell",
+     "canvas": [
+      135,
+      144
+     ],
+     "frames": 5,
+     "keys": [
+      0,
+      1,
+      2,
+      3,
+      3
+     ],
+     "place": [
+      64,
+      142
+     ],
+     "view": 0
+    },
+    {
+     "anim": "spell",
+     "canvas": [
+      120,
+      139
+     ],
+     "frames": 5,
+     "keys": [
+      0,
+      1,
+      2,
+      3,
+      3
+     ],
+     "place": [
+      75,
+      135
+     ],
+     "view": 1
+    },
+    {
+     "anim": "spell",
+     "canvas": [
+      128,
+      141
+     ],
+     "frames": 5,
+     "keys": [
+      0,
+      1,
+      2,
+      3,
+      3
+     ],
+     "place": [
+      91,
+      138
+     ],
+     "view": 2
+    },
+    {
+     "anim": "spell",
+     "canvas": [
+      116,
+      140
+     ],
+     "frames": 5,
+     "keys": [
+      0,
+      1,
+      2,
+      3,
+      3
+     ],
+     "place": [
+      92,
+      136
+     ],
+     "view": 3
+    },
+    {
+     "anim": "spell",
+     "canvas": [
+      123,
+      141
+     ],
+     "frames": 5,
+     "keys": [
+      0,
+      1,
+      2,
+      3,
+      3
+     ],
+     "place": [
+      64,
+      138
+     ],
+     "view": 4
+    }
+   ],
+   "shade": {
+    "casual_cloak_hooded_drape": 3
+   },
+   "weapon": "staff"
+  },
+  "486": {
+   "body": "male",
+   "dyes": {
+    "plain_robes_hooded": 7,
+    "plain_robes_hooded_drape": 7
+   },
+   "gear": [
+    "face_hooded",
+    "plain_robes_hooded",
+    "plain_robes_hooded_drape",
+    "shoes",
+    "spark"
+   ],
+   "own": [
+    {
+     "anim": "death",
+     "frames": 6,
+     "view": 0
+    },
+    {
+     "anim": "death",
+     "frames": 6,
+     "view": 1
+    },
+    {
+     "anim": "death",
+     "frames": 6,
+     "view": 2
+    },
+    {
+     "anim": "death",
+     "frames": 6,
+     "view": 3
+    },
+    {
+     "anim": "death",
+     "frames": 6,
+     "view": 4
+    },
+    {
+     "anim": "fallen",
+     "frames": 1,
+     "view": 0
+    },
+    {
+     "anim": "fallen",
+     "frames": 1,
+     "view": 1
+    },
+    {
+     "anim": "fallen",
+     "frames": 1,
+     "view": 2
+    },
+    {
+     "anim": "fallen",
+     "frames": 1,
+     "view": 3
+    },
+    {
+     "anim": "fallen",
+     "frames": 1,
+     "view": 4
+    },
+    {
+     "anim": "parry",
+     "frames": 3,
+     "view": 0
+    },
+    {
+     "anim": "parry",
+     "frames": 3,
+     "view": 1
+    },
+    {
+     "anim": "parry",
+     "frames": 3,
+     "view": 2
+    },
+    {
+     "anim": "parry",
+     "frames": 3,
+     "view": 3
+    },
+    {
+     "anim": "parry",
+     "frames": 3,
+     "view": 4
+    },
+    {
+     "anim": "warcry",
+     "frames": 4,
+     "view": 0
+    },
+    {
+     "anim": "warcry",
+     "frames": 4,
+     "view": 1
+    },
+    {
+     "anim": "warcry",
+     "frames": 4,
+     "view": 2
+    },
+    {
+     "anim": "warcry",
+     "frames": 4,
+     "view": 3
+    },
+    {
+     "anim": "warcry",
+     "frames": 4,
+     "view": 4
+    },
+    {
+     "anim": "breathe",
+     "frames": 4,
+     "view": 0
+    },
+    {
+     "anim": "breathe",
+     "frames": 4,
+     "view": 1
+    },
+    {
+     "anim": "breathe",
+     "frames": 4,
+     "view": 2
+    },
+    {
+     "anim": "breathe",
+     "frames": 4,
+     "view": 3
+    },
+    {
+     "anim": "breathe",
+     "frames": 4,
+     "view": 4
+    }
+   ],
+   "records": [
+    {
+     "anim": "walk_staff",
+     "canvas": [
+      67,
+      135
+     ],
+     "frames": 4,
+     "place": [
+      36,
+      129
+     ],
+     "view": 0
+    },
+    {
+     "anim": "walk_staff",
+     "canvas": [
+      82,
+      130
+     ],
+     "frames": 4,
+     "place": [
+      55,
+      127
+     ],
+     "view": 1
+    },
+    {
+     "anim": "walk_staff",
+     "canvas": [
+      72,
+      125
+     ],
+     "frames": 4,
+     "place": [
+      39,
+      121
+     ],
+     "view": 2
+    },
+    {
+     "anim": "walk_staff",
+     "canvas": [
+      62,
+      123
+     ],
+     "frames": 4,
+     "place": [
+      32,
+      121
+     ],
+     "view": 3
+    },
+    {
+     "anim": "walk_staff",
+     "canvas": [
+      62,
+      123
+     ],
+     "frames": 4,
+     "place": [
+      31,
+      114
+     ],
+     "view": 4
+    },
+    {
+     "anim": "attack_staff",
+     "canvas": [
+      144,
+      131
+     ],
+     "frames": 6,
+     "place": [
+      75,
+      127
+     ],
+     "view": 0
+    },
+    {
+     "anim": "attack_staff",
+     "canvas": [
+      143,
+      130
+     ],
+     "frames": 6,
+     "place": [
+      89,
+      126
+     ],
+     "view": 1
+    },
+    {
+     "anim": "attack_staff",
+     "canvas": [
+      111,
+      128
+     ],
+     "frames": 6,
+     "place": [
+      80,
+      126
+     ],
+     "view": 2
+    },
+    {
+     "anim": "attack_staff",
+     "canvas": [
+      114,
+      129
+     ],
+     "frames": 6,
+     "place": [
+      65,
+      128
+     ],
+     "view": 3
+    },
+    {
+     "anim": "attack_staff",
+     "canvas": [
+      138,
+      127
+     ],
+     "frames": 6,
+     "place": [
+      64,
+      123
+     ],
+     "view": 4
+    },
+    {
+     "anim": "hurt_staff",
+     "canvas": [
+      121,
+      130
+     ],
+     "frames": 1,
+     "place": [
+      72,
+      131
+     ],
+     "view": 0
+    },
+    {
+     "anim": "hurt_staff",
+     "canvas": [
+      113,
+      131
+     ],
+     "frames": 1,
+     "place": [
+      74,
+      131
+     ],
+     "view": 1
+    },
+    {
+     "anim": "hurt_staff",
+     "canvas": [
+      93,
+      133
+     ],
+     "frames": 1,
+     "place": [
+      57,
+      131
+     ],
+     "view": 2
+    },
+    {
+     "anim": "hurt_staff",
+     "canvas": [
+      83,
+      135
+     ],
+     "frames": 1,
+     "place": [
+      54,
+      135
+     ],
+     "view": 3
+    },
+    {
+     "anim": "hurt_staff",
+     "canvas": [
+      111,
+      136
+     ],
+     "frames": 1,
+     "place": [
+      47,
+      136
+     ],
+     "view": 4
+    },
+    {
+     "anim": "idle_staff",
+     "canvas": [
+      55,
+      126
+     ],
+     "frames": 1,
+     "place": [
+      35,
+      124
+     ],
+     "view": 0
+    },
+    {
+     "anim": "idle_staff",
+     "canvas": [
+      68,
+      124
+     ],
+     "frames": 1,
+     "place": [
+      43,
+      121
+     ],
+     "view": 1
+    },
+    {
+     "anim": "idle_staff",
+     "canvas": [
+      66,
+      122
+     ],
+     "frames": 1,
+     "place": [
+      34,
+      122
+     ],
+     "view": 2
+    },
+    {
+     "anim": "idle_staff",
+     "canvas": [
+      41,
+      122
+     ],
+     "frames": 1,
+     "place": [
+      21,
+      120
+     ],
+     "view": 3
+    },
+    {
+     "anim": "idle_staff",
+     "canvas": [
+      54,
+      122
+     ],
+     "frames": 1,
+     "place": [
+      23,
+      118
+     ],
+     "view": 4
+    },
+    {
+     "anim": "spell",
+     "canvas": [
+      149,
+      145
+     ],
+     "frames": 4,
+     "place": [
+      71,
+      142
+     ],
+     "view": 0
+    },
+    {
+     "anim": "spell",
+     "canvas": [
+      128,
+      141
+     ],
+     "frames": 4,
+     "place": [
+      80,
+      137
+     ],
+     "view": 1
+    },
+    {
+     "anim": "spell",
+     "canvas": [
+      134,
+      142
+     ],
+     "frames": 4,
+     "place": [
+      97,
+      139
+     ],
+     "view": 2
+    },
+    {
+     "anim": "spell",
+     "canvas": [
+      117,
+      141
+     ],
+     "frames": 4,
+     "place": [
+      93,
+      140
+     ],
+     "view": 3
+    },
+    {
+     "anim": "spell",
+     "canvas": [
+      135,
+      141
+     ],
+     "frames": 4,
+     "place": [
+      71,
+      137
+     ],
+     "view": 4
+    }
+   ],
+   "shade": {
+    "plain_robes_hooded": 4,
+    "plain_robes_hooded_drape": 4
+   },
+   "weapon": "staff"
+  },
   "487": {
    "body": "female",
    "gear": [
@@ -6186,6 +7660,16 @@
   "pauldrons_orcish",
   "pauldrons_silver",
   "pauldrons_steel",
+  "staff_adamantium",
+  "staff_daedric",
+  "staff_dwarven",
+  "staff_ebony",
+  "staff_elven",
+  "staff_iron",
+  "staff_mithril",
+  "staff_orcish",
+  "staff_silver",
+  "staff_steel",
   "under_adamantium",
   "under_chain",
   "under_daedric",
@@ -6263,6 +7747,7 @@
   "evening_gown": 0.0045,
   "evening_gown_drape": 0.045,
   "evening_gown_plated": 0.045,
+  "face_hooded": 0.0008,
   "fancy_armbands": 0.0075,
   "formal_brassiere": 0.0045,
   "formal_cloak_drape": 0.065,

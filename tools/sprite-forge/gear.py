@@ -256,7 +256,7 @@ def build_staff(M, metal=None):
                   'cord': A['strap'], 'vein': A['glow']}
     else:
         stuffs = {'wood': materials.plain('staffwood', metals._linear(STAFF_WOOD), rough=0.55),
-                  'metal': materials.plain('staffknob', metals._linear(STAFF_KNOB), metal=0.5, rough=0.3, spec=0.6),
+                  'metal': _glow('staffknob', STAFF_KNOB, 0.35),   # pale, and a little alight, as Daggerfall's is
                   'cord': materials.plain('haft', metals._linear(STAFF_DARK), rough=0.5), 'vein': M['wood']}
     names = list(stuffs)
     vs, fs, ms, base = [], [], [], 0
@@ -302,15 +302,15 @@ def build_sparks():
     out = []
     for size, (r, points, threads, reach) in SPARKS.items():
         rng = np.random.default_rng(40 + size)
-        pieces = [(*bows.ball(np.zeros(3), r * 0.55, n=12), 0)]
+        pieces = [(*bows.ball(np.zeros(3), r * 0.7, n=14), 0)]
         for i in range(points):
             d = rng.normal(size=3)
             d[1] *= 0.5   # flattened toward the eye, so every view sees its points
             d /= np.linalg.norm(d)
             across = np.cross(d, (0.0, 0.0, 1.0) if abs(d[2]) < 0.9 else (1.0, 0.0, 0.0))
             across /= np.linalg.norm(across)
-            tall = r * rng.uniform(0.7, 1.15)
-            pieces.append((*bows.pyramid(d * r * 0.35, across, np.cross(d, across), d, r * 0.22, r * 0.22, tall,
+            tall = r * rng.uniform(0.75, 1.2)
+            pieces.append((*bows.pyramid(d * r * 0.4, across, np.cross(d, across), d, r * 0.34, r * 0.34, tall,
                                          0.0), 0))
         for i in range(threads):
             d = rng.normal(size=3)

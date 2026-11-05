@@ -97,8 +97,8 @@ const animsOf = (look) => [...new Set([...look.records, ...look.own].map((rec) =
  * One frame of a look composed: each layer's cell (a row a view, a column a keyed frame) on the record's canvas, its
  * root on the record's place, the nearest surface at each pixel, each layer drawn nearer by its order where it meets
  * another on one part (`ordersMeet`; on the torso, armour by its `cover` over what is under it). A dyeable layer's
- * grey is laid on its dye's ramp by brightness (`dyes`; `metal`, an armour's table). Snapped to the player's palette
- * as a forge picture is (dfLook at grain 0). Top-down RGBA, the decoder's shape.
+ * grey is laid on its dye's ramp by brightness (`dyes`; `metal`, an armour's table), `shade` steps darker where the
+ * look names them. Snapped to the player's palette as a forge picture is (dfLook at grain 0). Top-down RGBA.
  * @param {(path: string) => Promise<{width: number, height: number, data: Uint8Array} | null>} strip
  */
 export async function composeFrame(look, anim, view, key, canvas, place, strip, looks = LOOKS) {
@@ -116,6 +116,7 @@ export async function composeFrame(look, anim, view, key, canvas, place, strip, 
     const bias = biasOf(layer, looks), cover = coverOf(layer, looks);
     const target = metal.has(layer) ? DYE_TARGETS.WeaponsAndArmor : DYE_TARGETS.Clothing;
     const ramp = dyeable.has(layer) && look.dyes?.[layer] != null ? dyeRamp(look.dyes[layer], undefined, target) : null;
+    const shade = look.shade?.[layer] ?? 0;   // steps down its ramp: a class's robe as dark as Daggerfall draws it
     for (let y = 0; y < height; y++) {
       const cellY = y + dy;
       if (cellY < 0 || cellY >= cellH) continue;
@@ -140,7 +141,7 @@ export async function composeFrame(look, anim, view, key, canvas, place, strip, 
         bestCover[at] = cover;
         bestPart[at] = part;
         const red = colour.data[src], green = colour.data[src + 1], blue = colour.data[src + 2];
-        const dyed = ramp && red === green && green === blue ? ramp[Math.min(15, (red * 16) >> 8)] : null;
+        const dyed = ramp && red === green && green === blue ? ramp[Math.max(0, Math.min(15, ((red * 16) >> 8) - shade))] : null;
         out[at * 4] = dyed ? dyed[0] : red;
         out[at * 4 + 1] = dyed ? dyed[1] : green;
         out[at * 4 + 2] = dyed ? dyed[2] : blue;

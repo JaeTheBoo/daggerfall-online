@@ -60,7 +60,8 @@ const STRIPS = {
 };
 
 test('FL1: every look stacks layers its body draws in each animation it plays, and its records are its class archive\'s own', () => {
-  assert.deepEqual(Object.keys(LOOKS.looks).sort(), ['399', '481', '482', '487', '488']);
+  assert.deepEqual(Object.keys(LOOKS.looks).sort(), ['399', '481', '482', '485', '486', '487', '488']);
+  const STAFF = { walk: 'walk_staff', idle: 'idle_staff', hurt: 'hurt_staff', attack: 'attack_staff' };   // the mage's
   for (const [num, look] of Object.entries(LOOKS.looks)) {
     const body = LOOKS.bodies[look.body];
     assert.ok(body, `${num}: its body`);
@@ -68,18 +69,21 @@ test('FL1: every look stacks layers its body draws in each animation it plays, a
     assert.equal(look.records.length, spec.records.length, `${num}: a record each of its archive's`);
     look.records.forEach((rec, r) => {
       const want = spec.records[r];
-      assert.equal(rec.anim, want.anim === 'attack' ? `attack_${look.weapon}` : want.anim, `${num} ${r}`);
+      const anim = look.weapon === 'staff' ? STAFF[want.anim] ?? want.anim : want.anim === 'attack' ? `attack_${look.weapon}` : want.anim;
+      assert.equal(rec.anim, anim, `${num} ${r}`);
       assert.deepEqual([rec.view, rec.frames, rec.canvas, rec.place], [want.view, want.frames, want.canvas, want.place], `${num} ${r}`);
-      // an animation is its keyed frames in order; a record shorter than it (the guard's attack) picks by its keys
-      const short = rec.frames < body.anims[rec.anim].frames;
-      assert.deepEqual(rec.keys, short ? want.keys : undefined, `${num} ${r}: keys ${short ? 'picked' : 'none'}`);
+      // an animation is its keyed frames in order; a record shorter or longer than it (the guard's attack, the woman
+      // mage's spell) picks by its keys
+      const other = rec.frames !== body.anims[rec.anim].frames;
+      assert.deepEqual(rec.keys, other ? want.keys : undefined, `${num} ${r}: keys ${other ? 'picked' : 'none'}`);
       assert.ok((rec.keys ?? []).every((k) => k < body.anims[rec.anim].frames), `${num} ${r}: its keys among the animation's`);
     });
     assert.deepEqual(look.own.map((o) => [o.anim, o.view, o.frames]), OWN.flatMap(([a, n]) => [0, 1, 2, 3, 4].map((v) => [a, v, n])), `${num}: the forge's own`);
     for (const anim of new Set([...look.records, ...look.own].map((r) => r.anim))) {
       assert.ok(body.anims[anim], `${num}: ${anim} drawn`);
       const layers = layersOf(look, anim);
-      assert.deepEqual(layers, ['body', ...look.gear, anim === 'bow' ? 'bow' : look.weapon], `${num} ${anim}: every layer drawn`);
+      const gear = look.gear.filter((g) => g !== 'spark' || anim === 'spell');   // the spell's light, in the spell alone
+      assert.deepEqual(layers, ['body', ...gear, anim === 'bow' ? 'bow' : look.weapon], `${num} ${anim}: every layer drawn`);
     }
   }
 });
@@ -214,7 +218,7 @@ test('FL12: on the torso an armour piece is drawn over what is worn under it by 
   assert.deepEqual(await top(cloak, ['cuirass', 'cloak']), [0, 150, 0, 255], 'what is worn over the armour stays over it');
 });
 
-test('FL9: a dyeable layer\'s grey is laid on its dye\'s clothing ramp by its brightness; its other colours, and a layer not dyeable, keep theirs', async () => {
+test('FL9: a dyeable layer\'s grey is laid on its dye\'s clothing ramp by its brightness, a look\'s shade steps darker; its other colours, and a layer not dyeable, keep theirs', async () => {
   // a palette of the test's own: every index its own colour, the clothing bands' runs each a ramp of one hue
   const pal = { getRed: (i) => (i * 37) & 255, getGreen: (i) => (i * 11) & 255, getBlue: (i) => i };
   setDfLookPalette(pal);
@@ -232,6 +236,9 @@ test('FL9: a dyeable layer\'s grey is laid on its dye\'s clothing ramp by its br
     const palIndex = (c) => Array.from({ length: 256 }, (_, i) => i).find((i) => pal.getRed(i) === c[0] && pal.getGreen(i) === c[1] && pal.getBlue(i) === c[2]);
     assert.ok(run.includes(palIndex([...got.data.subarray(0, 3)])), 'a colour of the dye\'s own run');
     assert.deepEqual([...got.data.subarray(0, 3)], want);
+    const shaded = (shade) => composeFrame({ ...look(['shirt'], { shirt: DYE_COLORS.Red }), shade: { shirt: shade } }, 'idle', 0, 0, [3, 3], [1, 2], grey, LAYERED);
+    assert.deepEqual([...(await shaded(3)).data.subarray(0, 3)], ramp[5], 'a look\'s shade: three steps darker down the ramp');
+    assert.deepEqual([...(await shaded(12)).data.subarray(0, 3)], ramp[0], 'never past its darkest');
     const tinted = layered([['body', 30000, [10, 10, 10]], ['shirt', 29000, [128, 90, 40]]]);
     const kept = await composeFrame(look(['shirt'], { shirt: DYE_COLORS.Red }), 'idle', 0, 0, [3, 3], [1, 2], tinted, LAYERED);
     const plain = await composeFrame(look(['shirt'], {}), 'idle', 0, 0, [3, 3], [1, 2], tinted, LAYERED);

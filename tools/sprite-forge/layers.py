@@ -80,6 +80,9 @@ BODIES = {
 # the dye each of its wardrobe's layers takes (DYE_COLORS)
 MAGE_DYES = {'plain_robes_hooded': 7, 'plain_robes_hooded_drape': 7}   # Daggerfall's mage's teal robe: Aquamarine
 MAGE_F_DYES = {'casual_cloak_hooded_drape': 7, 'loincloth_long': 9, 'loincloth_long_drape': 9}   # Aquamarine, Green
+# steps down its dye's ramp a class's dyed layer is drawn (forgeLayers.js `shade`): Daggerfall shades its mage's robe
+# deep, darker than a worn robe's light gives
+SHADES_OF = {486: {'plain_robes_hooded': 4, 'plain_robes_hooded_drape': 4}, 485: {'casual_cloak_hooded_drape': 3}}
 LOOKS_OF = {
     488: ('male', ['face', 'cuirass', 'coif_neck', 'mail', 'bracers', 'cuffed_boots', 'coif', 'helm', 'collar',
                    'pauldrons', 'war_belt', 'loin_panels'], 'axe'),
@@ -89,9 +92,9 @@ LOOKS_OF = {
     487: ('female', ['bodice', 'coif_neck', 'leggings', 'thigh_plates', 'bracers', 'cuffed_boots', 'helm_horned',
                      'pauldrons', 'back_plate'], 'axe'),
     481: ('female', ['face', 'hood', 'top', 'thigh_plates', 'bracers', 'cuffed_boots', 'helm', 'loin_panels'], 'sword'),
-    486: ('male', ['face', 'plain_robes_hooded', 'plain_robes_hooded_drape', 'shoes'], 'staff', MAGE_DYES),
-    485: ('female', ['face', 'casual_cloak_hooded_drape', 'top', 'loincloth_long', 'loincloth_long_drape'], 'staff',
-          MAGE_F_DYES),
+    486: ('male', ['face_hooded', 'plain_robes_hooded', 'plain_robes_hooded_drape', 'shoes'], 'staff', MAGE_DYES),
+    485: ('female', ['face_hooded', 'casual_cloak_hooded_drape', 'top', 'loincloth_long', 'loincloth_long_drape'],
+          'staff', MAGE_F_DYES),
 }
 # the animations every body plays, each with its frame count: Daggerfall's (the attack once a weapon, and the mage's
 # own with the staff: its walk, idle, hurt, attack and spell) and the forge's own
@@ -188,8 +191,9 @@ def pose(anim, key, view, per, weapon=None):
 
 class Bare(forge.Fighter):
     """The bare body, and the shells that paint its head as an outfit paints it (model.py `face_materials`): the
-    face's shadow under a helm ('face'), and the woman archer's helm closed round the back of her head ('hood'). They
-    are cut on the body as built, before its proportions are laid on, as the paint is."""
+    face's shadow under a helm ('face'), the woman archer's helm closed round the back of her head ('hood'), and a
+    face painted in a hood's shade ('face_hooded'). They are cut on the body as built, before its proportions are laid
+    on, as the paint is."""
 
     def __init__(self, body, weapon):
         anatomy.use(body)
@@ -199,6 +203,9 @@ class Bare(forge.Fighter):
         y, z = b.rest[:, 1], b.rest[:, 2]
         self.skins.append(b.shell('face', self.M['face'], z > model.FACE_Z, 0.002))
         self.skins.append(b.shell('hood', self.M['plate'], (z > model.HOOD_Z) & (y > model.FACE_Y), 0.003))
+        # a face in a hood's shade, painted as Daggerfall paints its hooded and helmed faces (`painted_face`)
+        self.skins.append(b.shell('paint.face_hooded', painted_face(b, 'hooded', body == 'female'), z > model.FACE_Z,
+                                  0.0015))
         self.axe = build_weapon(self.M, weapon)
         self.bow = build_bow(self.M)
         self.bow_kind = 'long'
@@ -286,7 +293,7 @@ def class_names():
     """Every class layer's name: the bare body's shells, the weapons and each outfit's gear groups. A layer's name is
     its strips' and its index entry's, so no wardrobe layer may take one."""
     gear = {g for b in BODIES.values() for groups in b['gear'].values() for g in groups}
-    return {'body', 'face', 'hood', 'spark', *WEAPONS, *BOW_LAYERS, *STAFF_LAYERS} | gear
+    return {'body', 'face', 'hood', 'face_hooded', 'spark', *WEAPONS, *BOW_LAYERS, *STAFF_LAYERS} | gear
 
 
 def wardrobe_layers(body, classify, want=None):
@@ -426,6 +433,7 @@ def build_layers(body, classify):
                  + [ob for kinds in naked['axe'].hands.values() for ob in kinds.values()], classify),
            Layer('face', naked['axe'], [skins['face']], classify),
            Layer('hood', naked['axe'], [skins['hood']], classify),
+           Layer('face_hooded', naked['axe'], [skins['paint.face_hooded']], classify, order=clothes.ORDER['skin']),
            Layer('axe', naked['axe'], naked['axe'].axe, classify),
            Layer('sword', naked['sword'], naked['sword'].axe, classify),
            Layer('bow', naked['axe'], naked['axe'].bow, classify),
@@ -670,7 +678,7 @@ def main():
         s = json.load(open(os.path.join(SPECS, f'{archive}.json')))
         looks[str(archive)] = {
             'body': body, 'gear': gear + (['spark'] if weapon == 'staff' else []), 'weapon': weapon,
-            **({'dyes': dyes[0]} if dyes else {}),
+            **({'dyes': dyes[0]} if dyes else {}), **({'shade': SHADES_OF[archive]} if archive in SHADES_OF else {}),
             # a record shorter or longer than its animation (the guard's attack, the woman mage's spell) plays the keyed
             # frames its keys name
             'records': [{'anim': anim_of(r['anim'], weapon), 'view': r['view'], 'frames': r['frames'],

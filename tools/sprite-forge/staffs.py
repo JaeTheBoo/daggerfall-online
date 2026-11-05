@@ -190,7 +190,7 @@ def knob(top, rt):
     """The head of Daggerfall's mage's staff (TEXTURE.486): a dark collar, a pale ball of the metal on it and a dark
     spike on the ball. The collar and spike are 'cord', the ball 'metal'."""
     collar = _ring_tube([top - 0.012, top + 0.002, top + 0.01], [rt * 1.1, rt * 1.7, rt * 1.35], SIDES)
-    r = rt * 3.4
+    r = rt * 4.0
     mid = top + 0.006 + r * 0.95
     spike = _ring_tube([mid + r * 0.7, mid + r * 1.05, mid + r + 0.028], [rt * 1.2, rt * 0.9, 0.0008], 8, facet=True)
     return [(*collar, 'cord'), (*bows.ball(np.array([0.0, 0.0, mid]), r, n=18), 'metal'), (*spike, 'cord')]

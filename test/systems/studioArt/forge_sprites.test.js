@@ -37,7 +37,8 @@ const SPECS = join(root, 'tools/sprite-forge/specs');
 /** Every forged archive's spec: its own table, beside its fitted tables (`<archive>-fit.json` and the like). */
 const specs = readdirSync(SPECS).filter((f) => /^\d+\.json$/.test(f)).sort()
   .map((f) => JSON.parse(readFileSync(join(SPECS, f), 'utf8')));
-const table = (spec, kind) => JSON.parse(readFileSync(join(SPECS, `${spec.archive}-${kind}.json`), 'utf8'));
+/** A spec's table: its fit and shape its own, its colours (tint, grade) those of the archive whose it wears. */
+const table = (spec, kind) => JSON.parse(readFileSync(join(SPECS, `${['colour', 'grade'].includes(kind) ? spec.colours ?? spec.archive : spec.archive}-${kind}.json`), 'utf8'));
 const ARENA2 = process.env.ARENA2_PATH;
 /** A class sprite archive's layout by its record count: each animation's frames, five views a row. A fighter's (25)
  *  ends in its bow; the City Watch's (20) has none, and its attack is a frame shorter. */
@@ -45,25 +46,28 @@ const LAYOUTS = {
   25: [['walk', 4], ['attack', 6], ['hurt', 1], ['idle', 1], ['bow', 4]],
   20: [['walk', 4], ['attack', 5], ['hurt', 1], ['idle', 1]],
 };
-const KEYED = { walk: 4, attack: 6, hurt: 1, idle: 1, bow: 4 };   // the forge's keyed frames an animation (poses.py)
+const KEYED = { walk: 4, attack: 6, hurt: 1, idle: 1, bow: 4, spell: 4 };   // the forge's keyed frames an animation (poses.py)
+/** A mage's (486, 485): its attack and spell where a fighter's bow is. The woman's spell is a frame longer, its last
+ *  pose held (its `keys`), so a record's frames are its own. */
+const MAGE = [['walk', 4], ['attack', 6], ['hurt', 1], ['idle', 1], ['spell', 4]];
 /** The forge's outfits, read from model.py, so a spec cannot name one the forge would not build. */
 const OUTFITS = readFileSync(join(root, 'tools/sprite-forge/model.py'), 'utf8').match(/^OUTFITS = \(([^)]*)\)/m)[1]
   .match(/'[^']+'/g).map((q) => q.slice(1, -1));
 
-test('F1: each spec is a class sprite\'s table - its animations in five views - the fighters, archers and guard forged', () => {
-  assert.deepEqual(specs.map((s) => s.archive), [399, 481, 482, 487, 488]);
+test('F1: each spec is a class sprite\'s table - its animations in five views - the fighters, archers, guard and mages forged', () => {
+  assert.deepEqual(specs.map((s) => s.archive), [399, 481, 482, 485, 486, 487, 488]);
   for (const spec of specs) {
     assert.ok(['male', 'female'].includes(spec.body ?? 'male'), `${spec.archive} body ${spec.body}`);
     assert.ok(OUTFITS.includes(spec.outfit ?? 'medium'), `${spec.archive} outfit ${spec.outfit}`);
-    assert.ok(['axe', 'sword'].includes(spec.weapon ?? 'axe'), `${spec.archive} weapon ${spec.weapon}`);
-    const layout = LAYOUTS[spec.records.length];
+    assert.ok(['axe', 'sword', 'staff'].includes(spec.weapon ?? 'axe'), `${spec.archive} weapon ${spec.weapon}`);
+    const layout = spec.weapon === 'staff' ? MAGE : LAYOUTS[spec.records.length];
     assert.ok(layout, `${spec.archive}: ${spec.records.length} records`);
     spec.records.forEach((rec, r) => {
       const [anim, frames] = layout[Math.floor(r / 5)];
       const at = `${spec.archive} record ${r}`;
       assert.equal(rec.anim, anim, at);
       assert.equal(rec.view, r % 5, at);
-      assert.equal(rec.frames, frames, at);
+      assert.equal(rec.frames, anim === 'spell' && rec.keys ? rec.keys.length : frames, at);   // her spell, a frame longer
       assert.ok(rec.canvas.every((n) => Number.isInteger(n) && n > 0), `${at} canvas`);
       assert.ok(rec.place.every(Number.isInteger), `${at} place`);
       if (rec.keys) {   // the keyed frame each of its frames takes
@@ -71,7 +75,7 @@ test('F1: each spec is a class sprite\'s table - its animations in five views - 
         assert.ok(rec.keys.every((k) => Number.isInteger(k) && k >= 0 && k < KEYED[anim]), `${at} keys ${rec.keys}`);
       }
     });
-    assert.equal(spec.records.reduce((n, rec) => n + rec.frames, 0), layout.reduce((n, [, f]) => n + 5 * f, 0), `${spec.archive}`);
+    if (spec.weapon !== 'staff') assert.equal(spec.records.reduce((n, rec) => n + rec.frames, 0), layout.reduce((n, [, f]) => n + 5 * f, 0), `${spec.archive}`);
   }
 });
 
@@ -147,13 +151,13 @@ test('F7: each fit holds one adjustment a frame its spec names - joint turns, th
     assert.deepEqual(Object.keys(fit).sort(), [...new Set(want)].sort(), `${spec.archive}`);
     for (const [key, adj] of Object.entries(fit)) {
       const at = `${spec.archive} ${key}`;
-      for (const kind of Object.keys(adj)) assert.ok(['rot', 'turn', 'roll', 'slide', 'elbow_L', 'elbow_R', 'grip', 'haft', 'fist', 'head', 'draw'].includes(kind), `${at}: ${kind}`);
+      for (const kind of Object.keys(adj)) assert.ok(['rot', 'turn', 'roll', 'slide', 'elbow_L', 'elbow_R', 'grip', 'haft', 'fist', 'head', 'draw', 'hand'].includes(kind), `${at}: ${kind}`);
       if ('turn' in adj) assert.ok(Math.abs(adj.turn) <= 90, `${at}: turn ${adj.turn}`);
       for (const [joint, r] of Object.entries(adj.rot ?? {})) {
         assert.equal(r.length, 3, `${at} ${joint}`);
         for (const v of r) assert.ok(Math.abs(v) <= 75, `${at} ${joint}: ${v} degrees`);
       }
-      for (const kind of ['grip', 'fist', 'head']) for (const v of adj[kind] ?? []) assert.ok(Math.abs(v) <= 0.5, `${at} ${kind}: ${v} m`);
+      for (const kind of ['grip', 'fist', 'head', 'hand']) for (const v of adj[kind] ?? []) assert.ok(Math.abs(v) <= 0.5, `${at} ${kind}: ${v} m`);
       if ('draw' in adj) assert.ok(Math.abs(adj.draw) <= 1, `${at}: draw ${adj.draw} m`);
     }
   }
