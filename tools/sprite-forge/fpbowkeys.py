@@ -44,8 +44,9 @@ LANDMARKS = {
     6: dict(grip=(205, 186), collar=(251, 166), head=None, nock=None, string=((320, 177), (276, 197)), arrow=0,
             hand=0, draw=0.0),
 }
-FREE = ['bu', 'bv', 'depth', 'tu', 'tv', 'roll', 'draw', 'l_turn', 'l_lean', 'r_roll', 'r_hook', 'r_curl', 'loose',
-        'fly_yaw', 'fly_pitch']
+FREE = ['bu', 'bv', 'depth', 'tu', 'tv', 'roll', 'draw', 'r_roll', 'r_hook', 'r_curl', 'loose', 'fly_yaw', 'fly_pitch']
+# the bow fist's turn about the stave and its forearm's lean: one grip the whole shot, the hand fast on the bow
+GRIP = {'l_turn': 23.0, 'l_lean': -10.0}
 DEPTH = 0.6   # metres from the eye to the grip: the archer holds the bow at arm's length the whole shot
 HAND_WEIGHT = 0.5   # the hand's points read less surely than the bow's own
 HAND = ('pip', 'mcp', 'curl')
@@ -98,7 +99,8 @@ def eye_of(way, at):
 
 def _pose(x):
     p = dict(zip(FREE, x))
-    return {'base': [p['bu'], p['bv']], 'depth': p['depth'], 'tip': [p['tu'], p['tv']], **{k: p[k] for k in FREE[5:]}}
+    return {'base': [p['bu'], p['bv']], 'depth': p['depth'], 'tip': [p['tu'], p['tv']], **{k: p[k] for k in FREE[5:]},
+            **GRIP}
 
 
 def _residuals(x, S, t, elbows, hand):
@@ -143,20 +145,19 @@ def solve(S, f, t):
     hand = marks(S)
     g, c = np.array(t['grip'], float), np.array(t['collar'], float)
     axis = (c - g) / np.linalg.norm(c - g)
-    lo = [g[0] - 60, g[1] - 60, 0.2, -2000, -2000, -400, 0.0, -90, -40, -400, 0.0, 0.0, 0.0, -60, -60]
-    hi = [g[0] + 60, g[1] + 60, 1.2, 2000, 2000, 400, 1.0, 90, 40, 400, 100.0, 115.0, 40.0, 60, 60]
+    lo = [g[0] - 60, g[1] - 60, 0.2, -2000, -2000, -400, 0.0, -400, 0.0, 0.0, 0.0, -60, -60]
+    hi = [g[0] + 60, g[1] + 60, 1.2, 2000, 2000, 400, 1.0, 400, 100.0, 115.0, 40.0, 60, 60]
     best = None
     # the archer's side of the bow toward the eye; the drawing hand turned every way about the arrow it holds
     hands = (-120.0, -40.0, 40.0, 120.0) if t['hand'] else (0.0,)
     for roll in (-170.0, -140.0, 170.0, 150.0):
-        for turn in (-30.0, 0.0, 30.0):
-            for rr in hands:
-                x0 = [g[0], g[1], DEPTH, g[0] + axis[0] * 500, g[1] + axis[1] * 500, roll, t['draw'], turn, 20.0,
-                      rr, fpbow.REST['r_hook'], fpbow.REST['r_curl'], 3.0 if t.get('loose') else 0.0, 0.0, 0.0]
-                sol = least_squares(_residuals, x0, args=(S, t, elbows, hand), bounds=(lo, hi), diff_step=1e-3,
-                                    max_nfev=400)
-                if best is None or sol.cost < best.cost:
-                    best = sol
+        for rr in hands:
+            x0 = [g[0], g[1], DEPTH, g[0] + axis[0] * 500, g[1] + axis[1] * 500, roll, t['draw'], rr,
+                  fpbow.REST['r_hook'], fpbow.REST['r_curl'], 3.0 if t.get('loose') else 0.0, 0.0, 0.0]
+            sol = least_squares(_residuals, x0, args=(S, t, elbows, hand), bounds=(lo, hi), diff_step=1e-3,
+                                max_nfev=400)
+            if best is None or sol.cost < best.cost:
+                best = sol
     p = _pose(best.x)
     for k in ('roll', 'r_roll'):
         p[k] = (p[k] + 180.0) % 360.0 - 180.0
@@ -197,7 +198,8 @@ def main():
     for f, p, cost in solved:
         t = LANDMARKS[f]
         p.update(arrow=float(t['arrow']), hand_r=float(t['hand']), draw=t['draw'])
-        hold = ['roll', 'arrow', 'loose', 'fly_yaw', 'fly_pitch', 'draw', 'hand_r', 'r_roll', 'r_hook', 'r_curl']
+        hold = ['roll', 'arrow', 'loose', 'fly_yaw', 'fly_pitch', 'draw', 'hand_r', 'r_roll', 'r_hook', 'r_curl',
+                'l_turn', 'l_lean']
         keys[f'0:{f}'] = {**{k: _num(p[k]) for k in order}, 'hold': sorted(hold)}
         print(f'frame {f}: {cost:.1f} off its landmarks', flush=True)
     keys = {f'0:{f}': keys[f'0:{f}'] for f in LANDMARKS}
