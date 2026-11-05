@@ -5,6 +5,7 @@
 // player is rolled there too: its `harm` frame lands here, and the dungeon rolls none of its own.
 import { GS_FOE_OWNER, GS_HIT_KINDS, GS_HIT_DMG_MAX, readGsHarm } from '../net/gsWire.js';
 import { applyingOwnerTm } from '../net/ownerClock.js';
+import { foeDamageScaled, tellPlayerStruck } from '../combat/formulas.js';
 
 /** A blow on a layout foe by its index: not a shared encounter's, an owned foe's, a ship's or a companion's. */
 export const layoutBlow = (d) =>
@@ -21,14 +22,17 @@ export function gsHitOf(d) {
 /**
  * The server's roll of a foe's blow at this player, in the shape of the formula it stands in for. The dungeon hands
  * it the riders it hands the formula, and it sets off the ones the server's roll set off: each monster hit's, then
- * the blade's dose. It answers the damage the server landed, already weighed there.
+ * the blade's dose. The damage the server landed, already weighed there, takes this client's scale of the foe where
+ * the formula takes it, and the blow is told to what listens for a foe's blow, as the formula's tail tells it.
  * @param {import('../net/gsWire.js').GsHarm} harm
  */
 export const servedRoll = (harm) => ({
   calculateAttackDamage(attacker, target, { onMonsterHit = null, onInflictPoison = null } = {}) {
     for (const hit of harm.mh) onMonsterHit?.(attacker, target, hit);
     if (harm.pt != null) onInflictPoison?.(attacker, target, harm.pt);
-    return harm.dmg;
+    const damage = foeDamageScaled(attacker, harm.dmg);
+    tellPlayerStruck(attacker, target, damage, harm.bp);
+    return damage;
   },
 });
 

@@ -1,6 +1,7 @@
 // A foe's blow at this player while the game server runs the dungeon's foes: the dungeon rolls none of its own, and
 // the server's `harm` frame lands once through the same consequences as a puppet's blow. Mounted, not matched: the
-// player arm and the API's door are sliced out of the context's source and run on a stub scope.
+// player arm and the API's door are sliced out of the context's source and run on a stub scope. The served roll is
+// also run through the player's real door, as a foe's blow from the formula reaches it.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -9,6 +10,11 @@ import { GS_FOE_OWNER, readGsHarm } from '../../src/net/gsWire.js';
 import { servedRoll } from '../../src/scenes/gsFoesHost.js';
 import { foeMeleeReaches } from '../../src/scenes/hostCombat.js';
 import { blowScaled } from '../../src/ai/foeBlows.js';
+import '../../src/systems/sigil/sigilSetPowers.js';
+import { registerPlayerStruckListener, setAttackOnPlayerHook } from '../../src/combat/formulas.js';
+import { playerEntity, hurtPlayer } from '../../src/characters/playerEntity.js';
+import { ENEMY_BASICS } from '../../src/characters/enemy/enemyBasics.js';
+import { makeEnemyEntity } from '../../src/characters/enemy/enemyEntity.js';
 
 const D = readFileSync(new URL('../../src/scenes/dungeonContext.js', import.meta.url), 'utf8');
 const AST = acorn.parse(D, { ecmaVersion: 'latest', sourceType: 'module' });
@@ -52,7 +58,7 @@ const foe = (over = {}) => ({ ai: { feet: [0, 0, 0], yaw: 0, _dist: 0.2, inSight
 /** The player arm and the door on a stub scope streamed by `from`: what it rolled, dealt and set off. */
 function dungeon(from, { layout = [foe()], surplus = new Map() } = {}) {
   const seen = { rolls: 0, hurt: [], riders: [], voices: 0, misses: 0, dodges: 0 };
-  const playerEntity = { health: 100 };
+  const me = { health: 100 };
   const state = {
     _foesFrom: from,
     _layoutFoes: layout.length,
@@ -63,9 +69,9 @@ function dungeon(from, { layout = [foe()], surplus = new Map() } = {}) {
     servedRoll,
     foeMeleeReaches,
     blowScaled,
-    playerEntity,
+    playerEntity: me,
     foeDeps: {
-      playerEntity,
+      playerEntity: me,
       chooseEnemyWeapon: () => null,
       calculateAttackDamage: (attacker, target, opts) => {
         seen.rolls++;
@@ -94,7 +100,7 @@ function dungeon(from, { layout = [foe()], surplus = new Map() } = {}) {
     hudText: { add() {} },
     hurtPlayer: (dmg) => {
       seen.hurt.push(dmg);
-      playerEntity.health -= dmg;
+      me.health -= dmg;
     },
     landBlowEffect() {},
     flashPlayerDamage() {},
@@ -102,7 +108,7 @@ function dungeon(from, { layout = [foe()], surplus = new Map() } = {}) {
     playerPainVoice: () => null,
   };
   const d = mount(`${fnSrc('resolveFoeMelee')}\nconst api = { ${methodSrc('servedFoeBlow')} };\nreturn { resolveFoeMelee, servedFoeBlow: api.servedFoeBlow };`, state);
-  return { ...d, seen, state, playerEntity };
+  return { ...d, seen, state, playerEntity: me };
 }
 const harm = (frame) => readGsHarm({ t: 'harm', ...frame });
 
@@ -153,4 +159,48 @@ test('served blow: a foe the server does not stream - a shared quest\'s, on the 
   d.resolveFoeMelee(d.state.foes[0], [0, 0, 0], { vsPlayer: true });
   assert.equal(d.seen.rolls, 1);
   assert.deepEqual(d.seen.hurt, [18]);
+});
+
+test('served blow: the foe\'s own scale on this client (an elite\'s, a place\'s, a hero\'s threat) is put on the server\'s number once', () => {
+  const d = dungeon(GS_FOE_OWNER, { layout: [foe({ entity: { weapon: null, damageScale: 2.5 } })] });
+  d.servedFoeBlow(harm({ i: 0, dmg: 6 }));
+  assert.deepEqual(d.seen.hurt, [15], 'six at two and a half');
+  d.servedFoeBlow(harm({ i: 0, dmg: 0 }));
+  assert.deepEqual(d.seen.hurt, [15, 0], 'a blow that hurt nothing stays nothing');
+  assert.equal(d.seen.rolls, 0);
+});
+
+test('served blow: a frame that comes while I am dead lands nowhere', () => {
+  const d = dungeon(GS_FOE_OWNER);
+  d.playerEntity.health = 0;
+  assert.equal(d.servedFoeBlow(harm({ i: 0, dmg: 6, mh: [4], pt: 130 })), false);
+  assert.deepEqual([d.seen.hurt, d.seen.riders, d.seen.voices, d.seen.dodges, d.seen.misses], [[], [], 0, 0, 0], 'no wound, rider, cry, tally or sound');
+  d.playerEntity.health = 1;
+  assert.equal(d.servedFoeBlow(harm({ i: 0, dmg: 6 })), true, 'alive again, it lands');
+});
+
+test('served blow: through the player\'s door, a lethal served blow from full health leaves 1, told once to what listens for a foe\'s blow', () => {
+  const struck = makeEnemyEntity(0, ENEMY_BASICS[0], null, 5, () => 0.5);
+  const told = [];
+  const shield = [];
+  registerPlayerStruckListener('gsserved', (attacker, target, damage) => told.push([attacker, target, damage]));
+  setAttackOnPlayerHook((attacker, target, damage, part) => shield.push([damage, part]));
+  const was = { health: playerEntity.health, maxHealth: playerEntity.maxHealth };
+  try {
+    playerEntity.maxHealth = 100;
+    playerEntity.health = 100;
+    hurtPlayer(playerEntity, servedRoll(harm({ i: 0, dmg: 500, bp: 3 })).calculateAttackDamage(struck, playerEntity, {}));
+    assert.equal(playerEntity.health, 1, 'a foe\'s one blow never kills from full health');
+    assert.deepEqual(told, [[struck, playerEntity, 500]], 'the struck listeners told once');
+    assert.deepEqual(shield, [[500, 3]], 'and the shield\'s hook, with the part the server\'s blow found');
+    hurtPlayer(playerEntity, servedRoll(harm({ i: 0, dmg: 0, bp: 5 })).calculateAttackDamage(struck, playerEntity, {}));
+    assert.equal(told.length, 1, 'a blow that hurt nothing is no struck blow');
+    assert.deepEqual(shield.at(-1), [0, 5], 'yet the shield\'s hook hears it');
+    hurtPlayer(playerEntity, servedRoll(harm({ i: 0, dmg: 500 })).calculateAttackDamage(struck, playerEntity, {}));
+    assert.equal(playerEntity.health, 0, 'the next blow at 1 kills, as a local one does');
+  } finally {
+    registerPlayerStruckListener('gsserved', null);
+    setAttackOnPlayerHook(null);
+    Object.assign(playerEntity, was);
+  }
 });

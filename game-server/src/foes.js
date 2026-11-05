@@ -19,7 +19,7 @@ import { WEAPON_REACH } from '../../src/combat/playerWeapon.js';
 import { MELEE_NUM_FRAMES, SWING_FRAME_MIN } from '../../src/characters/weaponStates.js';
 import { equipTableOf, EQUIP_SLOTS } from '../../src/systems/equip.js';
 import { liveStat } from '../../src/systems/statMods.js';
-import { hasBowAttack, makeEnemiesHostile, foeMeleeReaches } from '../../src/scenes/hostCombat.js';
+import { hasBowAttack, makeEnemiesHostile, foeMeleeReaches, equipEnemy } from '../../src/scenes/hostCombat.js';
 import { blowScaled } from '../../src/ai/foeBlows.js';
 import { noteFighter, foeFighters, partyFoeHits } from '../../src/systems/party/partyScale.js';
 import { FOES_FULL_MS, FOE_HEALTH_MAX, FOE_LEVEL_MAX, HIT_HZ_MAX } from '../../src/net/wire.js';
@@ -149,6 +149,10 @@ export class RoomFoes {
     const pos = flies ? flyerStandFeet(collider, [e.x, e.y, e.z], idleH) : floorLanding(collider, [e.x, e.y + 0.2, e.z]);
     const career = await loadEnemyCareer(e.mobileType, this.level.bytes);
     const entity = makeEnemyEntity(e.mobileType, basics, career, playerLevel, this.rolls);
+    // Its kit, as the client's build puts it on (spawnEnemyLoot): a class foe's weapon, armour and poison are its
+    // blow and its guard. The server keeps no loot, so the kit is all it rolls.
+    entity.items = [];
+    equipEnemy(entity, e.mobileType, playerLevel, this.rolls);
     const speed = () => liveStat(entity, 'speed');
     const ai = new EnemyAI(collider, pos, (layoutFoeYawDeg(e) * Math.PI) / 180, {
       liveSpeed: speed,
@@ -256,6 +260,7 @@ export class RoomFoes {
         rolls: this.rolls,
         onMonsterHit: (_attacker, _target, hit) => hits.push(hit),
         onInflictPoison: (_attacker, _target, poison) => (harm.pt = poison),
+        onStruckPart: (part) => part >= 0 && (harm.bp = part),
       });
       harm.dmg = blowScaled(f.ai, partyFoeHits(Math.max(0, rolled), foeFighters(f, nowMs), seat));
       if (hits.length) harm.mh = hits;

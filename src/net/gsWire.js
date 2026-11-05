@@ -3,6 +3,7 @@
 // A movement frame is one call the client made to its PlayerMotor's update: the server replays the
 // same calls, so an honest client and the server land in the same place.
 import { hitPoisonOf } from './wire.js';
+import { NUMBER_BODY_PARTS } from '../systems/armorMaterials.js';
 
 /** The most frames one input batch carries; a batch goes up every 50 ms. */
 export const IN_FRAMES_MAX = 64;
@@ -110,10 +111,10 @@ export function readGsHit(/** @type {any} */ frame) {
 }
 
 /**
- * @typedef {{ i: number, dmg: number, far: boolean, mh: number[], pt: number|null }} GsHarm
+ * @typedef {{ i: number, dmg: number, far: boolean, mh: number[], pt: number|null, bp: number }} GsHarm
  * A foe's melee blow at this player, rolled on the server: the layout foe `i` and the damage `dmg` it landed (0 a
  * miss). `far` is set when the swing did not reach. `mh` holds each monster hit that set off its rider, and `pt` the
- * poison its blade dosed, or null.
+ * poison its blade dosed, or null. `bp` is the body part the blow found, or -1 when it found none.
  */
 
 /** A `harm` frame as the client takes it, or null for anything malformed. @returns {GsHarm|null} */
@@ -124,8 +125,9 @@ export function readGsHarm(/** @type {any} */ frame) {
   if (!Array.isArray(hits) || hits.length > GS_HARM_HITS_MAX || !hits.every((hit) => finite(hit) && hit > 0)) return null;
   const poison = hitPoisonOf(frame);
   if (frame.pt != null && poison == null) return null;
+  if (frame.bp != null && !(count(frame.bp) && frame.bp < NUMBER_BODY_PARTS)) return null;
   const bound = (/** @type {number} */ value) => Math.min(GS_HIT_DMG_MAX, value);
-  return { i: frame.i, dmg: bound(frame.dmg), far: frame.far === 1, mh: hits.map(bound), pt: poison };
+  return { i: frame.i, dmg: bound(frame.dmg), far: frame.far === 1, mh: hits.map(bound), pt: poison, bp: frame.bp ?? -1 };
 }
 
 /**

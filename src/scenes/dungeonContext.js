@@ -9926,10 +9926,10 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
     },
     /** A foe's blow at me that the game server rolled (gsFoesHost.js), landed as a puppet's blow at me lands: once, on
      *  a room foe the server streams (a layout foe, or a surplus puppet past my layout). False for a foe this dungeon
-     *  does not hold, or holds dead. */
+     *  does not hold, or holds dead, and for a blow at me dead: the server may still hold my body. */
     servedFoeBlow(harm) {
       const foe = _foesFrom !== GS_FOE_OWNER ? null : harm.i < _layoutFoes ? foes[harm.i] : _surplus.get(harm.i);
-      if (!foe || foe.dead) return false;
+      if (!foe || foe.dead || !(playerEntity.health > 0)) return false;
       resolveFoeMelee(foe, lastPlayerFeet, { vsPlayer: true, served: harm });
       return true;
     },
