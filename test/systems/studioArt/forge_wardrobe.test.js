@@ -8,6 +8,7 @@
 //     a cloak clear of a skirt to the ankles; the padding under armour with nothing over the chest; only layers the
 //     body has
 //   - the names: no class look's gear is named as a wardrobe layer, whose strips would overwrite its own
+//   - the metal: each armour layer and its padding dyed on its set's metal, leather and chain on steel's band
 import '../../modsOff.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -19,7 +20,7 @@ import LOOKS from '../../../src/systems/studioArt/forgeLooks.json' with { type: 
 import { EQUIP_SLOTS } from '../../../src/systems/equip.js';
 import { ARMOR_MATERIAL } from '../../../src/systems/armorMaterials.js';
 import { DYE_COLORS } from '../../../src/characters/dyes.js';
-import { GARMENTS_OF_TEMPLATE, ARMOUR_PIECE, FULL_SKIRT, garmentsOf, armourSet, wornLook } from '../../../src/systems/studioArt/forgeWardrobe.js';
+import { GARMENTS_OF_TEMPLATE, ARMOUR_PIECE, FULL_SKIRT, garmentsOf, armourSet, wornLook, metalDye } from '../../../src/systems/studioArt/forgeWardrobe.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 const CLOTHES = readFileSync(join(root, 'tools/sprite-forge/clothes.py'), 'utf8');
@@ -105,4 +106,20 @@ test('FW6: no class look\'s gear is named as a wardrobe layer, so neither set\'s
   for (const [num, look] of Object.entries(LOOKS.looks)) {
     for (const g of look.gear) assert.ok(!wardrobe.has(g), `${num}: ${g} is a class layer, not a garment's`);
   }
+});
+
+test('FW7: each armour layer and its padding take its set\'s metal dye; leather\'s and chain\'s steel\'s band', () => {
+  assert.equal(metalDye('daedric'), DYE_COLORS.Daedric);
+  assert.equal(metalDye('elven'), DYE_COLORS.Elven);
+  assert.equal(metalDye('silver'), DYE_COLORS.Silver);
+  assert.equal(metalDye('leather'), DYE_COLORS.Steel);
+  assert.equal(metalDye('chain'), DYE_COLORS.Steel);
+  const drawn = Object.fromEntries(['cuirass_ebony', 'helm_dwarven', 'under_ebony', 'greaves_chain'].map((n) => [n, ['idle']]));
+  const slots = [];
+  slots[EQUIP_SLOTS.ChestArmor] = piece(102, { material: ARMOR_MATERIAL.Ebony });
+  slots[EQUIP_SLOTS.Head] = piece(107, { material: ARMOR_MATERIAL.Dwarven });
+  slots[EQUIP_SLOTS.LegsArmor] = piece(104, { material: ARMOR_MATERIAL.Chain });
+  const { dyes } = wornLook(slots, drawn);
+  assert.deepEqual(dyes, { cuirass_ebony: DYE_COLORS.Ebony, helm_dwarven: DYE_COLORS.Dwarven, under_ebony: DYE_COLORS.Ebony,
+    greaves_chain: DYE_COLORS.Steel });
 });

@@ -113,7 +113,9 @@ def palette(cloth='linen', dye=None, accent=(0.85, 0.66, 0.2), pattern=None):
             materials.plain('leather.cloth', lin((92, 58, 32)), rough=0.6, spec=0.35),
             materials.plain('blade.gilt', lin((214, 172, 72)), metal=0.9, rough=0.28),
             materials.plain('steel.iron', lin((90, 90, 96)), metal=0.7, rough=0.45),
-            cloth_material('garb.inside', tuple(c * 0.3 for c in rgb), cloth),
+            # the inside a shade under the cloth, not black: its own shadow already darkens it, and dyed any darker
+            # it lands on the ramp's blacks and a skirt's open hem reads as a hole
+            cloth_material('garb.inside', tuple(c * 0.55 for c in rgb), cloth),
             cloth_material('trim.accent', accent, cloth),
             materials.plain('leather.fur', lin((112, 88, 62)), rough=0.98, spec=0.04),
             materials.plain('leather.sole', lin((40, 28, 20)), rough=0.85, spec=0.1)]

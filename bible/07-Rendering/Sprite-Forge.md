@@ -197,6 +197,35 @@ garment's design is the forge's own.
   skirt over armour.
 - **Each armour piece** is a layer, `<piece>_<material>`, and the set's padding is `under_<material>`.
 
+### The armour's look
+
+The armour is drawn as Daggerfall draws its armoured folk. Its metal (`metal.*`: plate, trim and mail) is rendered
+grey, and the game lays the set's own metal ramp on it, Daggerfall's armour dye tables (`dyes.js` `METAL_TABLES`).
+So a set's colour is its ramp's: dwarven yellow, mithril blue, orcish green, daedric red. Leather, straps, fur and a
+daedric seam's glow keep their own colours.
+
+The grey's light is mapped share for share onto the steps Daggerfall's plated class sprites draw their metal at
+(`armour.py` `METAL_GRADE`). Half of a plate lies in its ramp's darkest three steps, and a tenth climbs to its top.
+Its deepest shade, where two pixels wide or more, falls past the ramp into the palette's blacks (`METAL_SHADOW`).
+Each culture has its own finish (`FINISH`): its plate's grey, its roughness, and its trim lighter or darker. The sets
+whose ramps end in blacks are lit higher up them.
+
+Armour does not cover all of the body (`COVERAGE`). Daggerfall's armoured folk show bare arms and cloth thighs between
+their plates, and so do seven of the sets:
+
+| Set | Arms | Hips and thighs | Padding |
+| --- | --- | --- | --- |
+| Leather | bare | no tassets; a knee guard and shin | green, arms bare |
+| Chain | mail to above the elbow | mail from just above the knee | teal, arms bare |
+| Iron | the couters alone, strapped on | tassets on leather strips, no cuisses | brown, arms bare |
+| Silver | the couters alone | tassets and cuisses | teal |
+| Elven | none | none | green |
+| Mithril | the couters alone | none | mail |
+| Orcish | none | tassets, no cuisses | brown, arms bare |
+
+Steel, dwarven, adamantium, ebony and daedric are whole. The padding's cloth is in Daggerfall's greens, teals and
+browns.
+
 ### Order and dye
 
 A layer can be drawn nearer than it lies (`forgeLooks.json` `order`, metres), so what Daggerfall draws over lies over
@@ -206,16 +235,23 @@ over what it hangs over, never over an arm, a foot or a weapon (`forgeLayers.js`
 3.5 cm over the cloth under it while a hand in front of a cloak stays in front. A strip naming no part weighs as
 before.
 
+On the torso an armour piece is drawn 7 cm nearer over a layer of lower order (`cover`). A belt or a sash stands
+4 cm off the body, and the cuirass's own belt lies over it. On a limb, where a forearm can pass behind an upper
+arm, the order alone weighs.
+
 A garment's cloth is drawn in a dye's grey, and every other colour of it never quite grey (`layers.py` `dyeable`).
 A look's `dyes` lays a dyeable layer's grey on that dye's clothing ramp: the palette's run for the dye, by
-brightness (`forgeLayers.js` `dyeRamp`). Leather, gilt, fur and embroidery keep their colours. A helm lays the hood
-down: a look wears the cloak without its hood under one.
+brightness (`forgeLayers.js` `dyeRamp`). The layers the index names `metal` (each armour piece and padding) are laid
+on the dye's armour table instead. Leather, gilt, fur and embroidery keep their colours. A garment's lining is a
+shade under its cloth, so an open hem never reads as a hole. A helm lays the hood down: a look wears the cloak
+without its hood under one.
 
 ### What is worn
 
 `src/systems/studioArt/forgeWardrobe.js` reads a character's look from what they wear (`wornLook`). Each clothing
 template and variant is the forge's garments (`GARMENTS_OF_TEMPLATE`), each taking its item's dye. Each piece of armour
-is its set's piece. A helm lays a hood down and puts the face's shadow under it. Armour on the body hangs the drapes
+is its set's piece, dyed on its set's metal (`metalDye`): leather's buckles and chain's mail on steel's ramp, the band
+Daggerfall draws a sprite's metal in. A helm lays a hood down and puts the face's shadow under it. Armour on the body hangs the drapes
 over it. A cloak worn with a gown, a robe or a long skirt (`FULL_SKIRT`) hangs clear of that skirt, over armour too. Armour
 with no clothing over the chest has its set's padding under it. Both pauldrons are one piece, worn as
 either is.

@@ -9,8 +9,9 @@
 //   - the install: a look whose strips are all listed paints its archive's records and its own archive's, which stand
 //     by the class records' scale
 //   - the order: a layer drawn nearer by its order where layers meet (armour over the clothes it lies on, a cloak
-//     over the armour), never over what lies farther than that in front of it
-//   - the dye: a dyeable layer's grey laid on its dye's clothing ramp by brightness, its other colours kept
+//     over the armour), never over what lies farther than that in front of it; on the torso armour by its cover
+//   - the dye: a dyeable layer's grey laid on its dye's clothing ramp by brightness, its other colours kept; an
+//     armour's grey laid on its metal's ramp
 //   - (the real layers) a look's frame composed on its record's canvas, standing on its last row
 //
 // The pictures the tests make are their own (tools/pngIO.mjs): no game data.
@@ -190,6 +191,29 @@ test('FL10: an order weighs only on one part of the body, or a drape over what i
   assert.equal(ordersMeet(PART.none, PART.armL), true, 'a strip naming no part weighs as before');
 });
 
+test('FL12: on the torso an armour piece is drawn over what is worn under it by its cover; never on a limb, nor over a layer of higher order', async () => {
+  const at = (part) => (d) => [d >> 8, d & 255, part, 255];
+  const strips = (layers) => {
+    const S = {};
+    for (const [name, d, rgb, part] of layers) {
+      S[layerPath('male', name, 'idle')] = tinyStrip(1, () => [...rgb, 255]);
+      S[layerPath('male', name, 'idle', true)] = tinyStrip(1, () => at(part)(d));
+    }
+    return async (p) => S[p] ?? null;
+  };
+  const covered = { ...LAYERED, cover: { cuirass: 0.05 } };
+  const top = async (S, gear, looks = covered) => [...(await composeFrame({ body: 'male', gear, weapon: 'none' }, 'idle', 0, 0, [3, 3], [1, 2], S, looks)).data.subarray(0, 4)];
+  // a sash 4 cm out from the cuirass on the torso: past the cuirass's order, within its cover
+  const sash = strips([['body', 30500, [10, 10, 10], PART.torso], ['shirt', 29600, [120, 0, 0], PART.torso], ['cuirass', 30000, [0, 0, 200], PART.torso]]);
+  assert.deepEqual(await top(sash, ['shirt', 'cuirass']), [0, 0, 200, 255], 'the cuirass over the sash');
+  assert.deepEqual(await top(sash, ['cuirass', 'shirt']), [0, 0, 200, 255], 'whichever is laid first');
+  assert.deepEqual(await top(sash, ['shirt', 'cuirass'], LAYERED), [120, 0, 0, 255], 'no cover: the order alone');
+  const arm = strips([['body', 30500, [10, 10, 10], PART.armL], ['shirt', 29600, [120, 0, 0], PART.armL], ['cuirass', 30000, [0, 0, 200], PART.armL]]);
+  assert.deepEqual(await top(arm, ['shirt', 'cuirass']), [120, 0, 0, 255], 'a sleeve on the arm is drawn as its order says');
+  const cloak = strips([['body', 30500, [10, 10, 10], PART.torso], ['cloak', 29700, [0, 150, 0], PART.torso], ['cuirass', 30000, [0, 0, 200], PART.torso]]);
+  assert.deepEqual(await top(cloak, ['cuirass', 'cloak']), [0, 150, 0, 255], 'what is worn over the armour stays over it');
+});
+
 test('FL9: a dyeable layer\'s grey is laid on its dye\'s clothing ramp by its brightness; its other colours, and a layer not dyeable, keep theirs', async () => {
   // a palette of the test's own: every index its own colour, the clothing bands' runs each a ramp of one hue
   const pal = { getRed: (i) => (i * 37) & 255, getGreen: (i) => (i * 11) & 255, getBlue: (i) => i };
@@ -215,6 +239,27 @@ test('FL9: a dyeable layer\'s grey is laid on its dye\'s clothing ramp by its br
     const off = { ...LAYERED, dye: [] };
     const undyed = await composeFrame(look(['shirt'], { shirt: DYE_COLORS.Red }), 'idle', 0, 0, [3, 3], [1, 2], grey, off);
     assert.notDeepEqual([...undyed.data.subarray(0, 3)], want, 'a layer the index does not name dyeable is never dyed');
+  } finally {
+    setDfLookPalette(null);
+  }
+});
+
+test('FL11: an armour layer\'s grey is laid on its metal\'s ramp (the armour tables), a garment\'s on its clothing ramp', async () => {
+  const pal = { getRed: (i) => (i * 37) & 255, getGreen: (i) => (i * 11) & 255, getBlue: (i) => i };
+  setDfLookPalette(pal);
+  try {
+    const ramp = dyeRamp(DYE_COLORS.Daedric, undefined, DYE_TARGETS.WeaponsAndArmor);
+    const run = getDyeColorTable(DYE_COLORS.Daedric, DYE_TARGETS.WeaponsAndArmor);
+    assert.deepEqual(ramp.map((c) => c.join()).sort(), run.map((i) => [pal.getRed(i), pal.getGreen(i), pal.getBlue(i)].join()).sort());
+    const sum = (c) => c[0] + c[1] + c[2];
+    assert.ok(ramp.every((c, k) => !k || sum(c) >= sum(ramp[k - 1])), 'darkest first');
+    const metal = { ...LAYERED, dye: [...LAYERED.dye, 'cuirass'], metal: ['cuirass'] };
+    const grey = layered([['body', 30000, [10, 10, 10]], ['cuirass', 29000, [200, 200, 200]]]);
+    const look = { body: 'male', gear: ['cuirass'], weapon: 'none', dyes: { cuirass: DYE_COLORS.Daedric } };
+    const got = await composeFrame(look, 'idle', 0, 0, [3, 3], [1, 2], grey, metal);
+    assert.deepEqual([...got.data.subarray(0, 3)], ramp[12], '200 of 256: the metal ramp\'s thirteenth step');
+    const asCloth = await composeFrame(look, 'idle', 0, 0, [3, 3], [1, 2], grey, { ...metal, metal: [] });
+    assert.deepEqual([...asCloth.data.subarray(0, 3)], dyeRamp(DYE_COLORS.Daedric)[12], 'a layer not named metal: the clothing ramp');
   } finally {
     setDfLookPalette(null);
   }

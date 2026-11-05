@@ -28,8 +28,8 @@ import gametables
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, '..', '..'))
 WEAPON, DRAPE = 9, 10   # fit.py's WEAPON_PIECE and FREE_PIECE
-TIES = set()
-CONTACT = [0]   # where two parts of the body meet (an arm against the side): the body's own, counted apart   # garments worn together in one band, found as the pairs are made
+TIES = set()   # garments worn together in one band, found as the pairs are made
+CONTACT = [0]   # where two parts of the body meet (an arm against the side): the body's own, counted apart
 CLOSE = 200   # depth units (1e-4 m): two surfaces within 2 cm of each other where they cross
 SMOOTH = 300   # a surface moving less than 3 cm between neighbouring pixels is one surface, not an edge
 SHALLOW = 150   # what lies under, over what covers it by less than 1.5 cm
@@ -41,6 +41,7 @@ class Strips:
     def __init__(self, looks, body, dirs):
         self.looks, self.body, self.dirs = looks, body, dirs
         self.order = looks.get('order', {})
+        self.covers = looks.get('cover', {})
         self.scale = looks.get('depth', {}).get('scale', 10000)
         self.drawn = looks['bodies'][body]['layers']
         self.cache = {}
@@ -61,6 +62,9 @@ class Strips:
 
     def bias(self, layer):
         return round(self.order.get(layer, 0.0) * self.scale)
+
+    def cover(self, layer):
+        return round(self.covers.get(layer, 0.0) * self.scale)
 
 
 def orders_meet(a, b):
@@ -86,7 +90,11 @@ def faults(S, under, over, anim):
     if not both.any():
         return None
     meet = orders_meet(pu, po)   # where the two layers' orders weigh, as forgeLayers.js `ordersMeet`
-    gap = np.where(meet, (zu - S.bias(under)) - (zo - S.bias(over)), zu - zo)   # below 0: `under` drawn in front
+    bu, bo = S.bias(under), S.bias(over)
+    torso = (pu == 1) & (po == 1)   # an armour piece over what is worn under it there by its cover
+    bo = np.where(torso & (S.cover(over) > 0) & (bu < bo), S.cover(over), bo)
+    bu = np.where(torso & (S.cover(under) > 0) & (bo < bu), S.cover(under), bu)
+    gap = np.where(meet, (zu - bu) - (zo - bo), zu - zo)   # below 0: `under` drawn in front
     body = S.get('body', anim) if under != 'body' else None
     if body is not None:   # the body in front of both hides them: a garment's inside seen through its own neckline
         _, zb, on_b, _ = body

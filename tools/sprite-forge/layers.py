@@ -42,6 +42,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, '..', '..'))
 SPECS = os.path.join(HERE, 'specs')
 LOOKS = os.environ.get('FORGE_LOOKS') or os.path.join(ROOT, 'src', 'systems', 'studioArt', 'forgeLooks.json')
+# an armour piece over what is worn under it on the torso: a belt or a sash stands 4 cm off the body, and under a
+# cuirass its own belt lies over it (forgeLayers.js `cover`)
+ARMOUR_COVER = 0.07
 DEPTH_BASE, DEPTH_SCALE = -3.0, 10000.0   # a depth from -3 m to 3.5 m in tenths of a millimetre
 
 # Each body: the archive its proportions, poses, colours and lights are fitted to, the archive its sword's attack is
@@ -110,6 +113,7 @@ def load_body(body):
     grade = path.replace('.json', '-grade.json')
     if os.path.exists(grade):
         forge.GRADE.update(json.load(open(grade)))
+    forge.GRADE.setdefault('metal', armour.METAL_GRADE)   # the armour's metal onto Daggerfall's metal band
     fits = json.load(open(path.replace('.json', '-fit.json')))
     sword_spec = json.load(open(os.path.join(SPECS, f"{b['sword']}.json")))
     sword_fit = json.load(open(os.path.join(SPECS, f"{b['sword']}-fit.json")))
@@ -205,9 +209,9 @@ class Layer:
     `drapes` are made again each frame over `over` (its own fighter, or the armour's envelope); its free objects (the
     drapes, the gauntlets' covers) are rastered as they stand."""
 
-    def __init__(self, name, fighter, obs, classify, drapes=(), over=None, dye=False, order=0.0):
+    def __init__(self, name, fighter, obs, classify, drapes=(), over=None, dye=False, order=0.0, cover=0.0):
         self.name, self.fighter, self.obs = name, fighter, set(obs) | {d.ob for d in drapes}
-        self.drapes, self.over, self.dye, self.order = list(drapes), over, dye, order
+        self.drapes, self.over, self.dye, self.order, self.cover = list(drapes), over, dye, order, cover
         names = {ob.name for ob in obs}
         sub = SimpleNamespace(
             skins=[sk for sk in fighter.skins if sk.ob.name in names],
@@ -319,9 +323,10 @@ def armour_layers(body, classify, materials_=None):
             if ob.name.startswith('armour_'):
                 by.setdefault(ob.name.split('.')[0][len('armour_'):], []).append(ob)
         by.setdefault('cuirass', []).extend(sk.ob for sk in skins[1:])   # its mail skirt, worn with the cuirass
-        for piece in armour.PIECES:
-            out.append(Layer(f'{piece}_{m.lower()}', A, by.get(piece, []), classify, order=clothes.ORDER['armour']))
-        out.append(Layer(f'under_{m.lower()}', A, [skins[0].ob], classify, order=clothes.ORDER['skin']))
+        for piece in armour.PIECES:   # its metal grey, which the game lays the set's ramp on
+            out.append(Layer(f'{piece}_{m.lower()}', A, by.get(piece, []), classify, dye='metal',
+                             order=clothes.ORDER['armour'], cover=ARMOUR_COVER))
+        out.append(Layer(f'under_{m.lower()}', A, [skins[0].ob], classify, dye='metal', order=clothes.ORDER['skin']))
     return out
 
 
@@ -389,8 +394,8 @@ def render(layer, anim, frame, view, per, tmp, names):
     part = fit.rasterize(px, py, depth, t, pc, stage.WORK_W, stage.WORK_H)   # the part of the body each pixel shows
     if forge.GRADE:
         work = forge.grade_frame(work, ids, names)
-    if layer.dye:   # its cloth exactly grey, which the game dyes; every other colour of it never quite grey
-        work = dyeable(work, ids, names)
+    if layer.dye:   # its cloth (or metal) exactly grey, which the game dyes; every other colour of it never quite grey
+        work = dyeable(work, ids, names, 'metal' if layer.dye == 'metal' else 'garb')
     on = work[..., 3] > 0
     if not on.any():
         return None
@@ -408,16 +413,21 @@ def render(layer, anim, frame, view, per, tmp, names):
     return work[cut], np.where(on, zs, np.inf)[cut], int(x0), int(y0), part[cut].astype(np.uint8)
 
 
-def dyeable(work, ids, names):
-    """A garment's frame with its cloth (the 'cloth' materials, where unsaturated) laid exactly grey at its
-    brightness, and every other texel nudged off grey: the game dyes grey and only grey (forgeLayers.js)."""
+def dyeable(work, ids, names, cls='garb'):
+    """A garment's frame with its cloth (the `cls` materials, where unsaturated: 'garb', or an armour's 'metal') laid
+    exactly grey at its brightness, and every other texel nudged off grey: the game dyes grey and only grey
+    (forgeLayers.js)."""
     out = work.copy()
     rgb = work[..., :3].astype(np.int16)
     on = work[..., 3] > 0
     hi, lo = rgb.max(axis=2), rgb.min(axis=2)
-    cloth = on & (ids == names.index('garb') + 1) & ((hi - lo) <= np.maximum(hi * 0.14, 6))
+    cloth = on & (ids == names.index(cls) + 1) & ((hi - lo) <= np.maximum(hi * 0.14, 6))
     lum = np.round(rgb.mean(axis=2)).astype(np.uint8)
     out[cloth, 0] = out[cloth, 1] = out[cloth, 2] = lum[cloth]
+    if cls == 'metal':   # its deepest shade below the metal's ramp, in the palette's blacks; a speck or a hairline
+        from scipy import ndimage   # of it stays on the ramp's foot, where a black dot on a bright ramp is noise
+        deep = ndimage.binary_opening(cloth & (lum < armour.METAL_SHADOW), np.ones((2, 2), bool))
+        out[deep, :3] = armour.SHADOW
     other = on & ~cloth
     px = out[other, :3].astype(np.int16)
     grey = (px[:, 0] == px[:, 1]) & (px[:, 1] == px[:, 2])
@@ -476,7 +486,7 @@ def main():
     stage.setup(args.samples)
     stage.resize(*WORK)
     probe = forge.Fighter('naked', args.body, 'axe')   # the grade's material map: every palette name
-    names = sorted([*probe.M, 'garb'])   # 'garb': the wardrobe's cloth, which the game dyes
+    names = sorted([*probe.M, 'garb', 'metal'])   # the wardrobe's cloth and the armour's metal, which the game dyes
     for ob in bpy.data.objects:
         if ob.type == 'MESH':
             bpy.data.objects.remove(ob, do_unlink=True)
@@ -520,10 +530,13 @@ def main():
             ly = next(ly for ly in mine if ly.name == name)
             if ly.order:   # drawn nearer than it lies by this much where layers meet (forgeLayers.js)
                 index.setdefault('order', {})[name] = ly.order
-            if ly.dye:   # its grey is cloth, which a look dyes
-                index.setdefault('dye', [])
-                if name not in index['dye']:
-                    index['dye'].append(name)
+            if ly.cover:   # and over what is worn under it on the torso, by this much
+                index.setdefault('cover', {})[name] = ly.cover
+            if ly.dye:   # its grey is cloth, which a look dyes; an armour's is metal, dyed on a metal's ramp
+                for key in ('dye', 'metal') if ly.dye == 'metal' else ('dye',):
+                    index.setdefault(key, [])
+                    if name not in index[key]:
+                        index[key].append(name)
         print(f'{args.body} {anim}: {len(works)} layers, cell {cell}, root {root}', flush=True)
     index['depth'] = {'base': DEPTH_BASE, 'scale': DEPTH_SCALE}
     looks = index.setdefault('looks', {})
@@ -560,10 +573,12 @@ def write_index(index, body):
         for num, look in index.get('looks', {}).items():
             if look['body'] == body:
                 looks[num] = look
-        if index.get('order'):
-            now.setdefault('order', {}).update(index['order'])
-        if index.get('dye'):
-            now['dye'] = sorted(set(now.get('dye', [])) | set(index['dye']))
+        for key in ('order', 'cover'):
+            if index.get(key):
+                now.setdefault(key, {}).update(index[key])
+        for key in ('dye', 'metal'):
+            if index.get(key):
+                now[key] = sorted(set(now.get(key, [])) | set(index[key]))
         tmp = LOOKS + '.tmp'
         with open(tmp, 'w') as f:
             json.dump(now, f, indent=1, sort_keys=True)
