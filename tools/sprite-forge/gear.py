@@ -242,7 +242,7 @@ def build_metal_bow(M, metal, kind):
     share = BOW_KINDS[kind][0]
     half = BOW_HALF * share
     A = armour.palette(metal, M)
-    plate, rough, _ = armour.FINISH[metal]
+    plate, rough = armour.FINISH[metal][:2]
     grey = materials.plain(f'bowmetal.{metal}', (plate, plate, plate), metal=0.15, rough=rough, spec=0.6)
     wood = (materials.plain(f'wood.{metal}', metals._linear(bows.WOODS[metal]), rough=0.5) if metal in bows.WOODS
             else M['wood'])
@@ -308,7 +308,7 @@ def build_staff(M, metal=None):
     pieces += staffs.shoe(S['staff_r'], STAFF_SHOE / k)
     if metal:
         A = armour.palette(metal, M)
-        plate, rough, _ = armour.FINISH[metal]
+        plate, rough = armour.FINISH[metal][:2]
         wood = metals._linear(bows.WOODS.get(metal, STAFF_WOOD))
         stuffs = {'wood': materials.plain(f'staffwood.{metal}', wood, rough=0.5),
                   'metal': materials.plain(f'bowmetal.{metal}', (plate, plate, plate), metal=0.15, rough=rough, spec=0.6),
