@@ -30,7 +30,7 @@ SPEC = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'specs', 'WEAPON
 # curled middle finger's
 LANDMARKS = {
     0: dict(grip=(209, 195), collar=(254, 173), head=(191, 156), nock=None, string=((320, 188), (296, 199)), arrow=1,
-            hand=0, draw=0.0, shaft=((196, 192),)),
+            hand=0, draw=0.0),
     1: dict(grip=(192, 160), collar=(242, 126), head=(181, 136), nock=(229, 175), string=(), arrow=1, hand=1,
             draw=0.05, pip=(213, 169), mcp=(254, 162), curl=(236, 196)),
     2: dict(grip=(194, 138), collar=(237, 101), head=(192, 119), nock=(248, 141), string=(), arrow=1, hand=1,
