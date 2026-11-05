@@ -110,6 +110,17 @@ test('PUDDLE-DRY whole ground before an edge\'s art, and a pond ringed by edges 
   }
 });
 
+test('PUDDLE-DRY a dried pond is the land\'s own ground: grass by a path that crosses it, never a paved blob; a pond sunk in a paved square paving (mutants: a pond paved over; the paving unread)', () => {
+  const PAVING = 46;
+  // a marsh with a path across it: paving on more of its border than grass
+  const g = ground((x, y) => (x >= 4 && x <= 9 && y >= 4 && y <= 9 ? 0 : y === 3 || y === 10 || x === 3 ? PAVING : GRASS));
+  dryPuddles(g);
+  assert.equal(bits(g, 6, 6), GRASS, 'the land\'s grass, the path\'s paving the minority it is not');
+  const square = ground((x, y) => (x >= 6 && x <= 7 && y >= 6 && y <= 7 ? 0 : x >= 4 && x <= 9 && y >= 4 && y <= 9 ? PAVING : GRASS));
+  dryPuddles(square);
+  assert.equal(bits(square, 6, 6), PAVING, 'wholly in paving: the square\'s');
+});
+
 test('PUDDLE-DRY a castle\'s moat and a ship\'s sea stay, their puddles dry; every other block\'s ponds go (mutants: no block keeps its water; every block keeps it; a moat block\'s puddle kept; the shore ring not part of its pond)', () => {
   for (const name of ['CASTAA25.RMB', 'CARNAA15.RMB', 'RUINAA21.RMB', 'SHIPAA00.RMB', 'CUSTAA04.RMB', 'CUSTAA05.RMB']) assert.equal(keepsWater(name), true, name);
   for (const name of ['RESIAA01.RMB', 'GENRAM00.RMB', 'GRVEAS26.RMB', 'PALABA03.RMB', 'CUSTAA34.RMB', 'CUSTGA15.RMB', 'CUSTAA05.RDB', '', null, undefined]) assert.equal(keepsWater(name), false, String(name));

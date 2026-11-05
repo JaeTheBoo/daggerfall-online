@@ -362,8 +362,8 @@
   {
     "name": "GATE-ROADS-far-reach",
     "file": "src/world/road/gateRoads.js",
-    "old": "layGate(gate, GATE_ROAD.far)",
-    "new": "layGate(gate, GATE_ROAD.reach)",
+    "old": "layGate(gate, GATE_ROAD.far, true)",
+    "new": "layGate(gate, GATE_ROAD.reach, true)",
     "tests": [
       "test/world/gateroads.test.js"
     ]
@@ -391,6 +391,33 @@
     "file": "src/world/terrain/terrainGen.js",
     "old": "locationRect.gateRoads, locationRect.mask, { far: true });",
     "new": "locationRect.gateRoads, locationRect.mask);",
+    "tests": [
+      "test/world/gateroads.test.js"
+    ]
+  },
+  {
+    "name": "GATE-ROADS-OUT-no-road-ahead-asked",
+    "file": "src/world/road/gateRoads.js",
+    "old": "!outward ||",
+    "new": "true ||",
+    "tests": [
+      "test/world/gateroads.test.js"
+    ]
+  },
+  {
+    "name": "GATE-ROADS-OUT-the-skirts-unread",
+    "file": "src/world/road/gateRoads.js",
+    "old": "? (/** @type {number} */ i) => away(i) * (near[i] ? GATE_ROAD.hug : 1) : away",
+    "new": "? (/** @type {number} */ i) => away(i) : away",
+    "tests": [
+      "test/world/gateroads.test.js"
+    ]
+  },
+  {
+    "name": "GATE-ROADS-OUT-the-near-pass-round-the-wall",
+    "file": "src/world/road/gateRoads.js",
+    "old": "!layGate(gate, GATE_ROAD.reach, far)",
+    "new": "!layGate(gate, GATE_ROAD.reach)",
     "tests": [
       "test/world/gateroads.test.js"
     ]

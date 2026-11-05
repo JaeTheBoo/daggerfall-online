@@ -15,7 +15,17 @@ import { WATER_MASK_TABLE } from '../water/waterCorners.js';
  *  half thickness - two tiles more to clear its towers), the longest link it lays, and the longest for a gate no road
  *  comes near (round the town's outside to the nearest road), a tile's cost to cross under a model or a flat, along
  *  paving (the town's own street out of its gate is the way), and a turn's. */
-export const GATE_ROAD = Object.freeze({ through: 1.5, reach: 40, far: 120, flat: 6, paved: 0.25, turn: 0.4 });
+export const GATE_ROAD = Object.freeze({
+  through: 1.5,
+  reach: 40,
+  far: 120,
+  flat: 6,
+  paved: 0.25,
+  turn: 0.4,
+  hug: 4,
+  clear: 6,
+  ahead: 8,
+});
 /** A gate's road's blocks (world/townGates.js): a house's or the wall's tile, never crossed; a model's or a flat's. */
 export const GATE_BLOCK = Object.freeze({ hard: 1, soft: 2 });
 
@@ -143,6 +153,40 @@ export function gateWay(from, open, goal, reach = GATE_ROAD.reach) {
   return null;
 }
 
+/** Tiles within `reach` of a town's ground (4-step distance), the ground's own among them. @param {Uint8Array} ground
+ *  @param {number} reach @returns {Uint8Array} */
+function nearGround(ground, reach) {
+  const out = new Uint8Array(D * D);
+  let front = [];
+  for (let i = 0; i < D * D; i++)
+    if (ground[i]) {
+      out[i] = 1;
+      front.push(i);
+    }
+  for (let step = 0; step < reach && front.length; step++) {
+    const next = [];
+    for (const i of front) {
+      const x = i % D,
+        y = (i - x) / D;
+      for (const [dx, dy] of [
+        [1, 0],
+        [-1, 0],
+        [0, 1],
+        [0, -1],
+      ]) {
+        const nextX = x + dx,
+          nextY = y + dy,
+          j = nextX + nextY * D;
+        if (nextX < 0 || nextY < 0 || nextX >= D || nextY >= D || out[j]) continue;
+        out[j] = 1;
+        next.push(j);
+      }
+    }
+    front = next;
+  }
+  return out;
+}
+
 /**
  * GATE-ROADS: EACH GATE'S ROAD laid on a pixel's tilemap (raw bytes, x + y * 128, before the squares run) and the
  * painter's paths (GRASS-PATH1: the tiles a road holds) - `gates` each `{ x, y, ox, oy, half }` (its opening's middle in
@@ -159,7 +203,9 @@ export function layGateRoads(tilemap, paths, tileData, town, ground = null, { fa
   const ways = []; // FB1028: every tile a gate's road lays or keeps, the arms' joins' goal
   let laid = 0;
   /** A gate's road laid, out to a road within `reach` and in to the town's paving: whether it found one. */
-  const layGate = (g, reach) => {
+  // a far road keeps off the town: a tile within GATE_ROAD.clear of its ground costs GATE_ROAD.hug times its own
+  const near = ground ? nearGround(ground, GATE_ROAD.clear) : null;
+  const layGate = (g, reach, outward = false) => {
     const len = Math.hypot(g.ox, g.oy) || 1,
       ox = g.ox / len,
       oy = g.oy / len,
@@ -202,7 +248,16 @@ export function layGateRoads(tilemap, paths, tileData, town, ground = null, { fa
           : blocked[i] === GATE_BLOCK.soft
             ? GATE_ROAD.flat
             : 1;
-    const out = gateWay(outer, away, (i) => !!paths[i] && !passage.has(i) && !wet(tilemap, tileData, i), reach);
+    // a far gate's road heads out the way it faces, off the town's skirts, to a road ahead of it: never round the wall
+    const ahead = (/** @type {number} */ i) =>
+      !outward || ((i % D) - g.x) * ox + (Math.floor(i / D) - g.y) * oy >= GATE_ROAD.ahead;
+    const cost = outward && near ? (/** @type {number} */ i) => away(i) * (near[i] ? GATE_ROAD.hug : 1) : away;
+    const out = gateWay(
+      outer,
+      cost,
+      (i) => !!paths[i] && !passage.has(i) && !wet(tilemap, tileData, i) && ahead(i),
+      reach,
+    );
     if (!out) return false;
     const into = inner >= 0 ? gateWay(inner, away, (i) => paving(i) && !paths[i]) : null;
     // the way out two tiles wide where there is room, as the painter lays a road: each laid step's right-hand neighbour,
@@ -233,11 +288,11 @@ export function layGateRoads(tilemap, paths, tileData, town, ground = null, { fa
     laid++;
     return true;
   };
-  const missed = gates.filter((gate) => !layGate(gate, GATE_ROAD.reach));
-  // with `far`, a gate no road comes near is laid on round the town's outside to the nearest road there is by then (an
-  // arm farther off, or another gate's road), again while one more joins, so no gate opens onto a road to nowhere
+  const missed = gates.filter((gate) => !layGate(gate, GATE_ROAD.reach, far));
+  // with `far`, a gate no road comes near is laid on out the way it faces to the nearest road ahead of it (an arm
+  // farther off, or another gate's road out), again while one more joins - one road a side, never round the wall
   for (let left = missed; far && left.length;) {
-    const still = left.filter((gate) => !layGate(gate, GATE_ROAD.far));
+    const still = left.filter((gate) => !layGate(gate, GATE_ROAD.far, true));
     if (still.length === left.length) break;
     left = still;
   }

@@ -21,8 +21,10 @@ on the travel map and in the Overworld.
   stamped ground (any but a capital or a World 2.0 town) is laid on from its tip, by the cheapest way round its houses
   (`townWayBlocks`: a house or a wall never crossed), to a street: a patch of its stamped paving or dirt of
   `WAY_IN.street` (8) tiles or more, or a road already joined to one. A place with no such street takes its nearest
-  patch. A step on the town's ground costs 1, on its outline's open ground 2, the margin round it 3 and under a flat or
-  a model 6, so a way runs through the town, not round it, within `WAY_IN.reach` (60).
+  patch.
+- **Its cost.** A step on the town's ground costs 1, on its outline's open ground 2, the margin round it 3 and under a
+  flat, a model or a field's crops 6, so a way runs through the town by its lanes, not round it or across a field,
+  within `WAY_IN.reach` (60).
 - **Joined through the town.** The town's road parts the roads came into are then joined, nearest first, within
   `WAY_IN.join` (60), so a road through the pixel runs through the town. A road's way is paved two tiles wide, its second
   lane on its arm's side and solid on a diagonal, and it runs a tile into a dirt street it meets; a track's is dirt. The
@@ -52,6 +54,10 @@ on the travel map and in the Overworld.
   ever). The tile bytes never move: the Bay's stay Basic Roads' to the byte.
 - **A strip's end is kept.** On an end tile (one painted side of its own kind) the smoothing takes no more than
   `ROAD_LINE.keep` (0.1) of a tile, so a lane's end is rounded, never lost. A two-wide road ends in a round cap.
+- **A thin strip is one line** (`stampSkeleton`). The smoothing alone leaves a one-wide street or a diagonal track as
+  beads. So each paved tile's middle, each worn dirt tile's, and each corner a track's dirt was laid through, is joined
+  to every neighbour of its kind by a capsule (`ROAD_LINE.skeleton`: 0.5 of a tile for paving, 0.4 for a track),
+  wherever the strip is thin; a pair inside a whole 2 x 2 is left to the smoothing.
 - **Packed earth.** A track's dirt is drawn at `ROAD_LINE.packed` (0.8) of its picture: a desert's or the south's dirt
   is its sand's colour, and a track would not show on it.
 - **In the snow.** The ground's winter picture has the road's line drawn on it again in the winter set

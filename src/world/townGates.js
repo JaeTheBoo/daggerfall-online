@@ -14,7 +14,7 @@ import {
   TOWN_WALL_MODEL_BASE,
 } from './townWalls.js';
 import { getLocationTerrainTileOrigin } from './terrain/terrainTiles.js';
-import { isWallCarrier, SHAPE_AUTOMAP_SIDE } from './townShape.js';
+import { isWallCarrier, SHAPE_AUTOMAP_SIDE, SHAPE_TILES_PER_BLOCK, townFieldTiles } from './townShape.js';
 import { GATE_BLOCK } from './road/gateRoads.js';
 
 const TILE_M = 6.4,
@@ -124,7 +124,7 @@ export function townWayBlocks(dfLocation, mapsFile, blocksFile) {
   const read = townBlocksRead(dfLocation, mapsFile, blocksFile);
   if (!read) return null;
   const wall = dfLocation.outline?.walled ? townWallOf(dfLocation) : null;
-  return gatesAndBlocks(
+  const blocked = gatesAndBlocks(
     [],
     read.o,
     read.w,
@@ -133,6 +133,17 @@ export function townWayBlocks(dfLocation, mapsFile, blocksFile) {
     rmbAtRecords(read.w, read.h, read.rmbAt),
     wall ? townWallCells(wall, read.w, read.h) : null,
   ).blocked;
+  // a field's crops at a model's cost, its whole sown rectangle: a way keeps to the lanes between the fields
+  const fields = townFieldTiles(read.w, read.h, read.rmbAt),
+    side = read.w * SHAPE_TILES_PER_BLOCK;
+  if (fields)
+    for (let i = 0; i < fields.length; i++) {
+      const x = read.o.x + (i % side),
+        y = read.o.y + Math.floor(i / side);
+      if (fields[i] && x >= 0 && y >= 0 && x < D && y < D && blocked[x + y * D] !== GATE_BLOCK.hard)
+        blocked[x + y * D] = GATE_BLOCK.soft;
+    }
+  return blocked;
 }
 
 /** The gates in the pixel's tiles and the tiles their roads may not cross (townGateRoads'), off openings `at`: `things`

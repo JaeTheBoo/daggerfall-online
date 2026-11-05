@@ -99,6 +99,39 @@ test('ROAD-LINE a one-tile track is drawn whole down its middle, a dirt strip ab
   assert.equal(roadLineAt(line, 64, 60).paved, 0, 'a track is no paving');
 });
 
+test('ROAD-LINE a thin strip is one line: a diagonal track and a diagonal staircase of one-wide paving drawn continuous down their length, never beads at their corners; a lone paving tile a disc (mutants: no skeleton; the track\'s corners unjoined; a thick pair joined)', () => {
+  // the most of a channel across a short window square to the line, at each step along it: a bead's gap shows as a dip
+  const leastAlong = (line, ch, from, to, steps = 400) => {
+    let least = 1;
+    for (let k = 0; k <= steps; k++) {
+      const t = k / steps, x = from[0] + (to[0] - from[0]) * t, y = from[1] + (to[1] - from[1]) * t;
+      let most = 0;
+      for (let s = -0.6; s <= 0.6; s += 0.05) most = Math.max(most, roadLineAt(line, x + s * 0.7071, y - s * 0.7071)[ch]);
+      least = Math.min(least, most);
+    }
+    return least;
+  };
+  const track = painted({ track: DIR.NE | DIR.SW }), trackLine = /** @type {Uint32Array} */ (roadLineBytes(track));
+  // the track's own line: its dirt's middle at the pixel's centre and out along the diagonal
+  assert.ok(leastAlong(trackLine, 'dirt', [24, 24], [104, 104]) > 0.9, `the diagonal track whole (${leastAlong(trackLine, 'dirt', [24, 24], [104, 104]).toFixed(2)})`);
+  const raw = new Uint8Array(D * D).fill(GRASS), corners = new Uint8Array(TD * TD).fill(GRASS);
+  for (let k = 0; k < 20; k++) raw[(30 + k) * D + 30 + k] = LINE_PAVING;   // a staircase of single tiles, corner to corner
+  raw[90 * D + 90] = LINE_PAVING;                                          // and a tile alone
+  const stair = /** @type {Uint32Array} */ (roadLineBytes({ tiles: convertTilemap(raw), paths: null, natural: corners, corners }));
+  assert.ok(leastAlong(stair, 'paved', [30.5, 30.5], [49.5, 49.5]) > 0.9, `the paving staircase whole (${leastAlong(stair, 'paved', [30.5, 30.5], [49.5, 49.5]).toFixed(2)})`);
+  assert.ok(roadLineAt(stair, 90.5, 90.5).paved > 0.9 && roadLineAt(stair, 90.5, 91.2).paved < 0.1, 'a lone tile a disc at its middle');
+  // a worn way of whole dirt tiles corner to corner (a track's way into a town): one line too
+  const worn = new Uint8Array(D * D).fill(GRASS), wornPaths = new Uint8Array(D * D);
+  for (let k = 0; k < 20; k++) { worn[(70 + k) * D + 20 + k] = LINE_DIRT; wornPaths[(70 + k) * D + 20 + k] = 1; }
+  const way = /** @type {Uint32Array} */ (roadLineBytes({ tiles: convertTilemap(worn), paths: wornPaths, natural: corners, corners }));
+  assert.ok(leastAlong(way, 'dirt', [20.5, 70.5], [39.5, 89.5]) > 0.9, `the worn way whole (${leastAlong(way, 'dirt', [20.5, 70.5], [39.5, 89.5]).toFixed(2)})`);
+  // a wide area is the smoothing's: its edge where its tiles' are, no skeleton bulging past it
+  const square = new Uint8Array(D * D).fill(GRASS);
+  for (let y = 60; y < 70; y++) for (let x = 60; x < 70; x++) square[y * D + x] = LINE_PAVING;
+  const plaza = /** @type {Uint32Array} */ (roadLineBytes({ tiles: convertTilemap(square), paths: null, natural: corners, corners }));
+  assert.ok(roadLineAt(plaza, 65, 65).paved > 0.9 && roadLineAt(plaza, 65, 71).paved < 0.05, 'a square\'s middle paved, nothing a tile past its edge');
+});
+
 test('ROAD-LINE a strip\'s end is rounded, never lost: a one-wide lane of paving drawn to its last tile, a two-wide road\'s end a cap within half a tile of its tiles\' (mutant: the end kept unread)', () => {
   const lineOf = (tiles) => {
     const raw = new Uint8Array(D * D).fill(GRASS), paths = new Uint8Array(D * D), corners = new Uint8Array(TD * TD).fill(GRASS);
@@ -242,7 +275,8 @@ test('ROAD-LINE the renderer\'s texture: with a pixel\'s lines four words a texe
 
 test('ROAD-LINE the wiring (by source): the kernel keeps the corners as classified before any road paints, writes the lines after the march and hands them back; the worker transfers them; the build uploads them with its tilemap and keeps them on the pixel (mutants: each seam)', () => {
   const gen = read('src/world/terrain/terrainGen.js');
-  assert.match(gen, /const tileData = generateTileData\([^\n]*\n\s+const natural = tileData\.slice\(\);/);
+  // the corners as the land had them: its own, its town's edge marched into it (townEdge.js), before any road paints
+  assert.match(gen, /const tileData = generateTileData\([^\n]*\n\s+if \(hasLocation && locationRect\?\.shape\) townEdgeCorners\(tileData, tilemap, locationRect\.mask \?\? null\);[^\n]*\n\s+const natural = tileData\.slice\(\);/);
   assert.ok(gen.indexOf('const natural = tileData.slice()') < gen.indexOf('paintRoads(tileData'), 'kept before the paint');
   assert.match(gen, /assignTiles\(tileData, tilemap, true\);[\s\S]*const tilemapBytes = convertTilemap\(tilemap\);\n\s+const roadLine = roadLineBytes\(\{ tiles: tilemapBytes, paths, natural, corners: tileData, ways: wayCells \? flattenAt\.ways : null, wayCells \}\) \?\? \(settlement \? emptyRoadLine\(\) : null\);/, 'a settlement\'s pixel has lines to stamp its streets into');
   assert.match(gen, /const wayCells = hasLocation && flattenAt\?\.own && flattenAt\.ways \? new Uint8Array\(tilemap\.length\) : null;[^\n]*\n\s+if \(wayCells\) paintTownWays\(tileData, flattenAt\.ways, \(paths \?\?= new Uint8Array\(tilemap\.length\)\), 129, wayCells\);/, 'a World 2.0 town\'s ways tell the line the tiles they wore');

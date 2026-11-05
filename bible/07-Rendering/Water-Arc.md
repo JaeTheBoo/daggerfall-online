@@ -88,8 +88,9 @@ town's ponds and moats by the RMB's ground tiles. The terrain pass draws it opaq
   is cut on a wandering line instead of whole tiles, on the water's own line where the sheet stands.
   `?coastedges=off` restores the tile edges.
 - **A block's puddles and ponds are dry** (`src/world/puddleDry.js`). Each patch of a block's water (its 4-connected
-  wet tiles, a pond's shore ring with it) takes one ground: the byte most of its border stands on, whole ground before
-  an edge's art. A pond ringed by edges alone takes its shores' land. It runs where a block is served
+  wet tiles, a pond's shore ring with it) takes one ground: the byte most of its border stands on, the land's own
+  whole ground first (a path crossing a marsh never paves it), the paving with none, then an edge's art. A pond ringed
+  by edges alone takes its shores' land. It runs where a block is served
   (`src/formats/blocksFile.js` `getBlock`), so every reader of the ground sees one ground, on both skins.
 - **Moats, the sea and waterways stay.** A castle's block (`CAST`, `CARN`), a ruined castle's (`RUIN`), Castle
   Daggerfall's (`CUSTAA04`, `CUSTAA05`) and a ship's (`SHIP`) keep their ponds (`keepsWater`). In any block, water

@@ -538,5 +538,50 @@
     "tests": [
       "test/render/precip4_snowground.test.js"
     ]
+  },
+  {
+    "name": "ROADLINE-SKEL-no-paved-skeleton",
+    "file": "src/world/road/roadLine.js",
+    "old": "  if (anyPaved) stampSkeleton(out, 1, DIM, (x, y) => kinds[y * DIM + x] === 'paved', 0.5, ROAD_LINE.skeleton.paved);\n",
+    "new": "",
+    "tests": [
+      "test/world/road/roadline.test.js"
+    ]
+  },
+  {
+    "name": "ROADLINE-SKEL-the-tracks-corners-unjoined",
+    "file": "src/world/road/roadLine.js",
+    "old": "    stampSkeleton(out, 2, CORNERS, (x, y) => corners[y * CORNERS + x] === 1, 0, ROAD_LINE.skeleton.dirt);\n",
+    "new": "",
+    "tests": [
+      "test/world/road/roadline.test.js"
+    ]
+  },
+  {
+    "name": "ROADLINE-SKEL-the-worn-unjoined",
+    "file": "src/world/road/roadLine.js",
+    "old": "    stampSkeleton(out, 2, DIM, worn, 0.5, ROAD_LINE.skeleton.paved);\n",
+    "new": "",
+    "tests": [
+      "test/world/road/roadline.test.js"
+    ]
+  },
+  {
+    "name": "ROADLINE-SKEL-a-lone-tile-no-disc",
+    "file": "src/world/road/roadLine.js",
+    "old": "    if (!joined) moved += stampShape(",
+    "new": "    if (false) moved += stampShape(",
+    "tests": [
+      "test/world/road/roadline.test.js"
+    ]
+  },
+  {
+    "name": "ROADLINE-SKEL-a-dirt-corner-every-corner",
+    "file": "src/world/road/roadLine.js",
+    "old": "    for (const [east, north] of [[0, 0], [1, 0], [0, 1], [1, 1]]) if (dirtAt(tiles[y * DIM + x], east, north)) out[(y + north) * CORNERS + x + east] = 1;",
+    "new": "    for (const [east, north] of [[0, 0], [1, 0], [0, 1], [1, 1]]) out[(y + north) * CORNERS + x + east] = 1;",
+    "tests": [
+      "test/world/road/roadline.test.js"
+    ]
   }
 ]

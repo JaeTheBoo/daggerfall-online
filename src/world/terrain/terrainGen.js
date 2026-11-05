@@ -28,6 +28,7 @@ import { standSettlementGround, settlementTreeFlats, pixelWaters, tileWaters } f
 import { standTownGrowth, growthClearing } from '../settlement/townGrowth.js';   // a town's outskirts
 import { buildTerrainGrid, convertTilemap } from './terrainSurface.js';
 import { roadLineBytes, emptyRoadLine } from '../road/roadLine.js';   // a road drawn by its own line
+import { townEdgeCorners } from './townEdge.js';   // a town's ground meets the land through the land's transitions
 import { assignTiles, blendLocationTerrain, calcAvgMaxHeight, generateTileData, townGroundMask, unstampOffShape, townRoadRing, WATER } from './terrainTiles.js';
 import { townGroundMaskBefore } from './townBlendBefore.js';   // FB1028 YARDS Y2: the yards' ground as #1184 drew it
 import { layoutNature, layoutLandProps } from './terrainNature.js';
@@ -184,6 +185,7 @@ export function generatePixelTerrain({ woods, px, py, stride = 1, tilemap, locat
   // blend around it. `roads` is null in a solo build with no network
   // loaded and the pipeline is then byte-for-byte what it was.
   const tileData = generateTileData(classic ?? samples, px, py);
+  if (hasLocation && locationRect?.shape) townEdgeCorners(tileData, tilemap, locationRect.mask ?? null);   // its ground meets the land by the land's march
   const natural = tileData.slice();   // the corners as the land had them, before any road wore them
   // GRASS-PATH1: the painter's own record of which tiles it wrote, so
   // the grass placer can keep off a path it cannot name by record.

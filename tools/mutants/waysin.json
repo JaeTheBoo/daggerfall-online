@@ -169,5 +169,14 @@
     "tests": [
       "test/world/road/waysin.test.js"
     ]
+  },
+  {
+    "name": "WAYSIN-the-fields-uncosted",
+    "file": "src/world/townGates.js",
+    "old": "  if (fields)\n",
+    "new": "  if (false)\n",
+    "tests": [
+      "test/world/road/waysin_fields.test.js"
+    ]
   }
 ]

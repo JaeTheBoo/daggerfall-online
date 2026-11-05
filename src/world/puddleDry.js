@@ -1,11 +1,11 @@
 // @ts-check
 // PUDDLE-DRY: A BLOCK'S STANDING WATER IS DRY GROUND, PUDDLES AND PONDS, ON BOTH SKINS. THE PORT'S DEPARTURE.
-// A patch is a block's 4-connected wet tiles (the draw's corner table: a pond's shore ring is part of it). It dries
-// but a moat or a ship's sea (`keepsWater`, by the block) and a waterway, open water reaching its block's edge to run
-// on past it; a puddle (one tile, or shallow-water art alone) dries even so. It takes one ground: the byte most of its
-// border stands on (its dry tiles each once, turn and flip kept, a tie to the walk's first), whole ground before an
-// edge's art, which would run on as a stripe; ringed by edges alone, its shores' land. It runs where a block is
-// served (blocksFile.js getBlock): every reader sees one ground, readClassicBlock the file's.
+// A patch (a block's 4-connected wet tiles, a pond's shore ring in it) dries but a moat or a ship's sea (`keepsWater`)
+// and a waterway, open water reaching its block's edge to run on past it; a puddle (one tile, or shallow-water art
+// alone) dries even so. It takes one ground, the byte most of its border stands on (each dry tile once, turn and flip
+// kept, a tie to the walk's first): the land's own whole ground first, the paving with none, then an edge's art, which
+// would run on as a stripe; ringed by edges alone, its shores' land. It runs where a block is served (getBlock), so
+// every reader sees one ground; readClassicBlock keeps the file's.
 import { waterCorners, WATER_DRAW_MASK_TABLE, SHORE_FAMILIES } from './water/waterCorners.js';
 import { PUDDLE_RECORDS } from './puddleMask.js'; // the shallow-water art's records, one list
 import { convertTile } from './terrain/terrainSurface.js';
@@ -14,8 +14,8 @@ import { ROAD_PAVING } from './road/roadEdge.js';
 
 /** The shallow-water art: a patch made of these alone is a puddle, whatever its size. */
 const PUDDLE = new Set(PUDDLE_RECORDS);
-/** Whole ground, one kind to every corner: dirt, grass, stone and the paving. */
-const WHOLE = new Set([...WHOLE_GROUND, ROAD_PAVING]);
+/** The land's own whole ground, one kind to every corner: dirt, grass, stone. */
+const NATURAL = new Set(WHOLE_GROUND);
 /** A shore's land by its record: the water-dirt family's dirt, the water-grass twins' grass, the water-stone's stone. */
 const SHORE_LAND = new Map(SHORE_FAMILIES.flatMap((family, k) => family.map((record) => [record, WHOLE_GROUND[k]])));
 /** An RMB block's ground is 16 tiles a side. */
@@ -133,7 +133,8 @@ export function dryPuddles(groundTiles, blockName) {
       );
       if (!puddle && (keep || runsOn)) continue;
       const border = new Set(),
-        whole = new Map(),
+        natural = new Map(),
+        paving = new Map(),
         land = new Map(),
         any = new Map();
       for (const [px, py] of patch) {
@@ -145,13 +146,13 @@ export function dryPuddles(groundTiles, blockName) {
             n = at(nearX, nearY);
           if (!n || border.has(nearX * DIM + nearY) || n.textureRecord >= RECORD_LIMIT || groundTileWet(n)) continue;
           border.add(nearX * DIM + nearY);
-          const count = WHOLE.has(n.textureRecord) ? whole : any;
+          const count = NATURAL.has(n.textureRecord) ? natural : n.textureRecord === ROAD_PAVING ? paving : any;
           count.set(n.tileBitfield, (count.get(n.tileBitfield) ?? 0) + 1);
         }
       }
       let best = -1,
         most = 0;
-      for (const [bits, n] of whole.size ? whole : land.size ? land : any)
+      for (const [bits, n] of natural.size ? natural : paving.size ? paving : land.size ? land : any)
         if (n > most) {
           most = n;
           best = bits;

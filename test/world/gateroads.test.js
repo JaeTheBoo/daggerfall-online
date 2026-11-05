@@ -71,7 +71,7 @@ test('GATE-ROADS the kernel\'s law: a gate in a wall is joined to the painter\'s
   assert.deepEqual(w.tilemap, wb, '...and nothing laid');
 });
 
-test('GATE-ROADS no gate leads nowhere: a gate no road comes near is laid on round the town to the farthest arm within GATE_ROAD.far, and the next gate on to its road; the yards\' copies (no `far`) lay none; a diagonal way laid whole (mutants: the far pass unread, its reach, the next gate unjoined, the diagonal\'s corner)', () => {
+test('GATE-ROADS a gate no road comes near is laid on out the way it faces to an arm ahead within GATE_ROAD.far, and the next gate on to its road; the yards\' copies (no `far`) lay none; a diagonal way laid whole (mutants: the far pass unread, its reach, the next gate unjoined, the diagonal\'s corner)', () => {
   const walled = (far) => {
     const g = ground();
     for (let x = 0; x < 6; x++) { g.tilemap[idx(x, 10)] = 46; g.paths[idx(x, 10)] = 1; }   // an arm far off to the south-west
@@ -91,6 +91,29 @@ test('GATE-ROADS no gate leads nowhere: a gate no road comes near is laid on rou
     if (!g.paths[i] || arm(i) || g.blocked[i] === GATE_BLOCK.hard) continue;
     const [x, y] = tileOf(i), side = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => isRoad(g, idx(x + dx, y + dy)));
     assert.ok(side, `(${x}, ${y}) beside another of its road's tiles, not at a corner alone`);
+  }
+});
+
+test('GATE-ROADS a far gate\'s road heads out the way it faces: a road beside it along the wall never reached round the town, one ahead reached leaving the wall square, off the town\'s skirts (mutants: no road ahead asked; the skirts\' cost unread; the near pass not outward)', () => {
+  const town = () => {
+    const g = ground(), mask = new Uint8Array(D * D);
+    for (let x = 0; x < D; x++) g.blocked[idx(x, 40)] = GATE_BLOCK.hard;   // the wall, the town north of it
+    for (let y = 41; y < D; y++) for (let x = 0; x < D; x++) mask[idx(x, y)] = 1;
+    for (let y = 46; y <= 80; y++) g.tilemap[idx(64, y)] = 46;   // the town's street to its gate
+    return { g, mask, gates: [{ x: 64.5, y: 40.5, ox: 0, oy: -1 }] };
+  };
+  // a road beside the gate, just outside the wall to the west: behind its face, so no road round the wall to it
+  const beside = town();
+  for (let x = 28; x < 34; x++) for (const y of [36, 37]) { beside.g.tilemap[idx(x, y)] = 46; beside.g.paths[idx(x, y)] = 1; }   // within GATE_ROAD.reach
+  assert.equal(layGateRoads(beside.g.tilemap, beside.g.paths, beside.g.tileData, { gates: beside.gates, blocked: beside.g.blocked }, beside.mask, { far: true }), 0, 'no road ahead: the gate keeps its passage alone');
+  // a road ahead, off to one side: reached, and the road leaves the wall square before it turns
+  const ahead = town();
+  for (let x = 90; x < D; x++) { ahead.g.tilemap[idx(x, 8)] = 46; ahead.g.paths[idx(x, 8)] = 1; }
+  assert.equal(layGateRoads(ahead.g.tilemap, ahead.g.paths, ahead.g.tileData, { gates: ahead.gates, blocked: ahead.g.blocked }, ahead.mask, { far: true }), 1);
+  assert.ok(joins(ahead.g, idx(64, 39), (i) => tileOf(i)[1] === 8 && tileOf(i)[0] >= 90), 'the gate on to the road ahead');
+  for (let i = 0; i < D * D; i++) {
+    const [x, y] = tileOf(i);
+    if (ahead.g.paths[i] && y >= 35 && y < 40) assert.ok(Math.abs(x - 64) <= 2, `(${x}, ${y}): square off the wall, never along it`);
   }
 });
 

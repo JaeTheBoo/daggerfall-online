@@ -283,11 +283,11 @@ test('terrain: Daggerfall city on terrain - integration pins', { skip: skipReal 
   }
   // Grass fill dominates outside the walls; roads (46) and city dirt hold.
   // PUDDLE-DRY (world/puddleDry.js): DFU's stamp gives 8173 grass, 3142 dirt, 1706 road and 899 of record 11; the
-  // city's puddles and ponds are served dry, each the ground its border stands on, all but Castle Daggerfall's moat
-  // (CUSTAA04 and CUSTAA05: 55 tiles of open water, 104 of shore)
-  assert.equal(hist.get(2), 8367);
-  assert.equal(hist.get(1), 3187);
-  assert.equal(hist.get(46), 1764);
+  // city's puddles and ponds are served dry, each the land's ground its border stands on (paving only where it has
+  // none), all but Castle Daggerfall's moat (CUSTAA04 and CUSTAA05: 55 tiles of open water, 104 of shore)
+  assert.equal(hist.get(2), 8395);
+  assert.equal(hist.get(1), 3213);
+  assert.equal(hist.get(46), 1710);
   assert.equal(hist.get(11), 899);
   assert.equal(hist.get(8) ?? 0, 0, 'no puddle art left in the city');
   assert.equal(hist.get(23) ?? 0, 0, 'nor any pond');

@@ -18,11 +18,17 @@ approach roads.
   the mean of the land under it, then eased back to the land over up to 12 tiles or a grade limit, never past its share
   of the way to the pixel's edge, so a neighbour meets it. The sea is kept past the ease. The Deep Waters bake, the
   landforms' lift and the classic pass read the same outline.
+- **Its edge marches into the land** (`src/world/terrain/townEdge.js` `townEdgeCorners`). Before the land round a town
+  is marched, each corner a stamped tile beside the land owns takes the kind that tile wears there, so the land's tiles
+  beside the town march into its dirt or stone through the transitions, and the ground's edge blend rounds them: no
+  staircase of whole tiles where the outline cut a block's ground. Water is never written.
 - **No ring road** (`src/world/road/roadPainter.js` `ring`). Basic Roads paves a ring round every town on a road. Here
   each road's arm crosses the town's margin to its own tiles, and no more of the margin is paved. A gate's road runs on
-  to the nearest road within `GATE_ROAD.reach` (40). A gate no road comes near is laid on round the town to the nearest
-  road within `GATE_ROAD.far` (120), another gate's road among them, so no gate leads nowhere where the pixel has a road. The ring (`townRoadRing`: the dry tiles just off the outline) is painted on copies for the yards
-  alone, which are placed on the paths with it.
+  to the nearest road within `GATE_ROAD.reach` (40). A gate's road in the world heads out the way the gate faces, to a
+  road at least `GATE_ROAD.ahead` (8) tiles ahead of it, within `GATE_ROAD.reach` (40) or, failing that, `GATE_ROAD.far`
+  (120); a tile within `GATE_ROAD.clear` (6) of the town's ground costs it `GATE_ROAD.hug` (4) times, so it leaves the
+  wall square and never runs round it. A gate with no road ahead keeps its passage alone. The ring (`townRoadRing`: the
+  dry tiles just off the outline) is painted on copies for the yards alone, which are placed on the paths with it.
 - **Past the Bay** (TS3). Every clone town past the Bay (Arena's places, the countryside's towns; never a capital or a
   lair) lays only the blocks of a unique outline; edge blocks are left out.
 - **Walls** (`src/world/townWalls.js`, `src/world/townOutline.js`). A walled city past the Bay is walled on its outline

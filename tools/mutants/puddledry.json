@@ -11,8 +11,8 @@
   {
     "name": "PUDDLEDRY-the-least-common",
     "file": "src/world/puddleDry.js",
-    "old": "      for (const [bits, n] of whole.size ? whole : land.size ? land : any)\n        if (n > most) {\n          most = n;",
-    "new": "      let fewest = Infinity;\n      for (const [bits, n] of whole.size ? whole : land.size ? land : any)\n        if (n < fewest) {\n          fewest = n;",
+    "old": "      for (const [bits, n] of natural.size ? natural : paving.size ? paving : land.size ? land : any)\n        if (n > most) {\n          most = n;",
+    "new": "      let fewest = Infinity;\n      for (const [bits, n] of natural.size ? natural : paving.size ? paving : land.size ? land : any)\n        if (n < fewest) {\n          fewest = n;",
     "tests": [
       "test/world/puddledry.test.js"
     ]
@@ -155,7 +155,7 @@
   {
     "name": "PUDDLEDRY-an-edge-taken-over-whole-ground",
     "file": "src/world/puddleDry.js",
-    "old": "          const count = WHOLE.has(n.textureRecord) ? whole : any;",
+    "old": "          const count = NATURAL.has(n.textureRecord) ? natural : n.textureRecord === ROAD_PAVING ? paving : any;",
     "new": "          const count = any;",
     "tests": [
       "test/world/puddledry.test.js"
@@ -164,8 +164,8 @@
   {
     "name": "PUDDLEDRY-the-shores-land-unread",
     "file": "src/world/puddleDry.js",
-    "old": "      for (const [bits, n] of whole.size ? whole : land.size ? land : any)",
-    "new": "      for (const [bits, n] of whole.size ? whole : any)",
+    "old": "      for (const [bits, n] of natural.size ? natural : paving.size ? paving : land.size ? land : any)",
+    "new": "      for (const [bits, n] of natural.size ? natural : paving.size ? paving : any)",
     "tests": [
       "test/world/puddledry.test.js"
     ]
@@ -246,7 +246,25 @@
     "name": "PUDDLEDRY-the-placing-puddle-the-new-rule-s",
     "file": "src/world/puddleDry.js",
     "old": "    if (!n || n.textureRecord >= RECORD_LIMIT || groundTileWet(n)) continue;",
-    "new": "    if (!n || n.textureRecord >= RECORD_LIMIT || groundTileWet(n) || !WHOLE.has(n.textureRecord)) continue;",
+    "new": "    if (!n || n.textureRecord >= RECORD_LIMIT || groundTileWet(n) || !NATURAL.has(n.textureRecord)) continue;",
+    "tests": [
+      "test/world/puddledry.test.js"
+    ]
+  },
+  {
+    "name": "PUDDLEDRY-a-pond-paved-over",
+    "file": "src/world/puddleDry.js",
+    "old": "      for (const [bits, n] of natural.size ? natural : paving.size ? paving : land.size ? land : any)",
+    "new": "      for (const [bits, n] of paving.size ? paving : natural.size ? natural : land.size ? land : any)",
+    "tests": [
+      "test/world/puddledry.test.js"
+    ]
+  },
+  {
+    "name": "PUDDLEDRY-the-paving-unread",
+    "file": "src/world/puddleDry.js",
+    "old": "      for (const [bits, n] of natural.size ? natural : paving.size ? paving : land.size ? land : any)",
+    "new": "      for (const [bits, n] of natural.size ? natural : land.size ? land : any)",
     "tests": [
       "test/world/puddledry.test.js"
     ]

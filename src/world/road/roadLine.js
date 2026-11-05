@@ -151,8 +151,55 @@ export function roadLineBytes({ tiles, paths = null, natural, corners, ways = nu
   }
   const pavedField = anyPaved ? lineField(paved, ROAD_LINE.sigma.paved, pavedEnds) : null, dirtField = anyDirt ? lineField(dirt, ROAD_LINE.sigma.dirt, dirtEnds) : null;
   for (let y = 0; y < DIM; y++) for (let x = 0; x < DIM; x++) { const i = y * DIM + x; out[i * 3 + 1] = packed(pavedField, x, y); out[i * 3 + 2] = packed(dirtField, x, y); }
+  // the skeleton: a thin strip's points joined, so a one-wide street or a diagonal track is one line, never beads
+  if (anyPaved) stampSkeleton(out, 1, DIM, (x, y) => kinds[y * DIM + x] === 'paved', 0.5, ROAD_LINE.skeleton.paved);
+  if (anyDirt) {
+    // a track the painter laid through the tiles' corners joined there; a worn way of whole dirt tiles by its middles
+    const corners = dirtCorners(tiles, kinds);
+    stampSkeleton(out, 2, CORNERS, (x, y) => corners[y * CORNERS + x] === 1, 0, ROAD_LINE.skeleton.dirt);
+    const worn = (/** @type {number} */ x, /** @type {number} */ y) => kinds[y * DIM + x] === 'dirt' && tiles[y * DIM + x] >> 2 === LINE_DIRT;
+    stampSkeleton(out, 2, DIM, worn, 0.5, ROAD_LINE.skeleton.paved);
+  }
   if (ways) stampWays(out, ways);
   return out;
+}
+
+/** The track's dirt on the tile corners (CORNERS a side, `y * CORNERS + x`): 1 where a dirt tile wears dirt at it - the
+ *  points a painter laid the track through, and a worn tile's four, so a track runs on into a worn way.
+ *  @param {Uint8Array} tiles @param {any[]} kinds */
+function dirtCorners(tiles, kinds) {
+  const out = new Uint8Array(CORNERS * CORNERS);
+  for (let y = 0; y < DIM; y++) for (let x = 0; x < DIM; x++) {
+    if (kinds[y * DIM + x] !== 'dirt') continue;
+    for (const [east, north] of [[0, 0], [1, 0], [0, 1], [1, 1]]) if (dirtAt(tiles[y * DIM + x], east, north)) out[(y + north) * CORNERS + x + east] = 1;
+  }
+  return out;
+}
+
+/** A strip's skeleton stamped into `channel`: each point `on` (a `side`-wide lattice, its points at `offset` tiles in)
+ *  joined to each of its eight neighbours that is on by a capsule `half` tiles wide, where the strip is thin - a pair is
+ *  left to the smoothed field when both stand in a whole 2 x 2 of points; a point alone a disc. Answers the samples
+ *  it moved. @param {Uint32Array} line @param {number} channel @param {number} side
+ *  @param {(x: number, y: number) => boolean} on @param {number} offset @param {number} half */
+function stampSkeleton(line, channel, side, on, offset, half) {
+  const at = (/** @type {number} */ x, /** @type {number} */ y) => x >= 0 && y >= 0 && x < side && y < side && on(x, y);
+  const square = (/** @type {number} */ x, /** @type {number} */ y) => at(x, y) && at(x + 1, y) && at(x, y + 1) && at(x + 1, y + 1);
+  const thick = (/** @type {number} */ x, /** @type {number} */ y) => square(x, y) || square(x - 1, y) || square(x, y - 1) || square(x - 1, y - 1);
+  let moved = 0;
+  for (let y = 0; y < side; y++) for (let x = 0; x < side; x++) {
+    if (!at(x, y)) continue;
+    const x0 = x + offset, y0 = y + offset;
+    let joined = false;
+    for (const [dx, dy] of [[1, 0], [0, 1], [1, 1], [1, -1], [-1, 0], [0, -1], [-1, -1], [-1, 1]]) {
+      if (!at(x + dx, y + dy)) continue;
+      joined = true;
+      if (dx < 0 || (dx === 0 && dy < 0) || (thick(x, y) && thick(x + dx, y + dy))) continue;   // each pair once; a thick pair the field's
+      const x1 = x0 + dx, y1 = y0 + dy;
+      moved += stampShape(line, channel, segmentBox(x0, y0, x1, y1, half), (px, py) => segmentDistance(px, py, x0, y0, x1, y1) - half);
+    }
+    if (!joined) moved += stampShape(line, channel, segmentBox(x0, y0, x0, y0, half), (px, py) => Math.hypot(px - x0, py - y0) - half);
+  }
+  return moved;
 }
 
 /** Stamp a shape's distance into a line's channel where it is the nearer: `distance(x, y)` in tiles at each half-tile

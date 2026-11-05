@@ -36,6 +36,10 @@ export const ROAD_LINE = Object.freeze({
   salt: 0x7a5,
   /** the dirt's wander, a share of the paving's: a track or a lane is narrow, and its middle must never break */
   dirtWander: 0.6,
+  /** a thin strip's skeleton, its half width (tiles): a paved street's points (its tiles' middles) joined at the tile's
+   *  own half, a track's (the corners its dirt was laid through) a little narrower, so a one-wide street or a diagonal
+   *  track draws as one line where the smoothing alone would leave beads */
+  skeleton: Object.freeze({ paved: 0.5, dirt: 0.4 }),
   /** the share of the snow a track's dirt sheds, trodden: the winter set's dirt is snow, so a track would be lost */
   trod: 0.55,
   /** a track's dirt is packed earth, its picture this much of its own: a desert's or the south's dirt is its sand's
