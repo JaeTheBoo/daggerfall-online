@@ -499,20 +499,29 @@ def cuirass(parts, fit, mat):
 
 def loin(parts, fit, mat):
     """Daggerfall's loin panels: one of cloth before and one behind, hung from the belt over the thighs, the front
-    to above the knee, the back over the seat. Each is fitted to the body as it falls, never drawn back in under its
-    upper rows, its edges turned in toward the legs, and swings with the thighs as the class fighters' do (poses.py
-    `CLOTH`)."""
+    to above the knee, the back over the seat. Each one's top edge is tucked just inside the belt's face, following
+    its curve round the waist, so the belt laps over it; below, each column falls clear of the body and what is worn
+    under the belt, never drawn back in under the rows above it. They swing with the thighs as the class fighters' do
+    (poses.py `CLOTH`)."""
     p = fit.body.rest
     trunk = ~np.char.startswith(fit.piece.astype(str), 'arm_') & (fit.piece != 'skull')
-    out = fit.s.get('gap', 0.01) + 0.032   # clear of the belt, the lames over the hips and a mail skirt
+    ring = np.asarray(fit.belt, float).mean(axis=0)   # the belt's face round the waist, at its middle
+    zb = float(ring[:, 2].mean())
+    clear = fit.s.get('gap', 0.01) * 0.5 + 0.012   # below the belt: close over the mail, clear of the hips' plate
+    u = np.array([-1.0, -0.5, 0.0, 0.5, 1.0])
     for side, sgn, hem, half in (('front', -1.0, 0.72, (0.08, 0.068)), ('back', 1.0, 0.8, (0.115, 0.095))):
-        rows, y = [], None
-        for k, z in enumerate(np.linspace(1.045, hem, 5)):
-            near = trunk & (np.abs(p[:, 2] - z) < 0.025) & (np.abs(p[:, 0]) < 0.13)
-            here = (p[near, 1].min() if sgn < 0 else p[near, 1].max()) + sgn * out
-            y = here if y is None else (min(y, here) if sgn < 0 else max(y, here))
-            w = float(np.interp(k, [0, 4], half))
-            rows.append([(u * w, y - sgn * 0.02 * u * u, z) for u in (-1.0, -0.5, 0.0, 0.5, 1.0)])
+        face = ring[(ring[:, 1] - ring[:, 1].mean()) * sgn > 0]
+        face = face[np.argsort(face[:, 0])]
+        y = np.interp(u * half[0], face[:, 0], face[:, 1]) - sgn * 0.004   # just inside the belt's face
+        rows = [[(x, yy, zb) for x, yy in zip(u * half[0], y)]]
+        for k, z in enumerate(np.linspace(zb - 0.035, hem, 4)):
+            xs = u * float(np.interp(k + 1, [0, 4], half))
+            for j, x in enumerate(xs):
+                near = trunk & (np.abs(p[:, 2] - z) < 0.025) & (np.abs(p[:, 0] - x) < 0.03)
+                if near.any():
+                    want = (p[near, 1].min() if sgn < 0 else p[near, 1].max()) + sgn * clear
+                    y[j] = min(y[j], want) if sgn < 0 else max(y[j], want)
+            rows.append([(x, yy, z) for x, yy in zip(xs, y)])
         hang(parts, sheet(f'armour_loin.{side}', rows, mat['cloth'], thickness=0.006), 'pelvis')
 
 
@@ -593,8 +602,10 @@ def _cross_straps(mesh, fit, gap):
 
 
 def _belt(mesh, fit, z, out=0.008):
-    """A broad belt of dark leather round the waist `out` past the plate, its buckle big enough to read."""
+    """A broad belt of dark leather round the waist `out` past the plate, its buckle big enough to read. Its face is
+    kept (`fit.belt`) for the loin panels to hang from."""
     g = fit.band(['torso'], [z + 0.02, z - 0.02], fit.s.get('gap', 0.01) + out)
+    fit.belt = g
     solid(mesh, g, 0.006, S_STRAP)
     p, o = _out(g, 1)
     k = int(np.argmin(p[:, 1]))
