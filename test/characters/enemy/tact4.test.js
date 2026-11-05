@@ -296,8 +296,10 @@ test('TACT4: every host resolves the blow through the verdict and the weight, an
   assert.match(g, /if \(blowConnects\(g\.ai, meleeHitConnects\(g\.ai\._dist, g\.ai\.inSight, withinYaw\(g\.ai\.yaw, hdx, hdz, MELEE_HIT_YAW_DEG\)\)\)\) \{/);
   assert.match(g, /const dmg = blowScaled\(g\.ai, calculateAttackDamage\(g\.entity, playerEntity, \{/);
   const d = rd('src/scenes/dungeonContext.js');
-  assert.match(d, /if \(!blowConnects\(f\.ai, foeDeps\.meleeHitConnects\(f\.ai\._dist, f\.ai\.inSight, foeDeps\.withinYaw\(f\.ai\.yaw, hdx, hdz, foeDeps\.MELEE_HIT_YAW_DEG\)\)\)\) \{/);
-  assert.match(d, /const dmg = blowScaled\(f\.ai, _weighHit\(f, foeDeps\.calculateAttackDamage\(/);
+  assert.match(d, /if \(served \? served\.far : !foeMeleeReaches\(f\.ai, playerFeet\)\) \{/);
+  assert.match(rd('src/scenes/hostCombat.js'), /return blowConnects\(foeAi, meleeHitConnects\(foeAi\._dist, foeAi\.inSight, withinYaw\(foeAi\.yaw, dx, dz, MELEE_HIT_YAW_DEG\)\)\);/);
+  assert.match(d, /const rolled = \(served \? servedRoll\(served\) : foeDeps\)\.calculateAttackDamage\(/);
+  assert.match(d, /const dmg = served \? rolled : blowScaled\(f\.ai, _weighHit\(f, rolled\)\);/);
   const a = rd('src/characters/enemy/enemyAttack.js');
   assert.match(a, /if \(ai\._blowSwing\) \{\n\s*ai\._blowSwing = false;/, 'the forced swing');
   for (const f of ['src/scenes/world.js', 'src/scenes/exterior.js', 'src/scenes/dungeon.js']) assert.match(rd(f), /renderer\.drawFoeTelegraphs\?\.\(drawableBlows\(tacticsNow\(\), /, f);

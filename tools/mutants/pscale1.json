@@ -252,8 +252,8 @@
   {
     "name": "PSCALE1-dungeon-blow-unweighed",
     "file": "src/scenes/dungeonContext.js",
-    "old": "_weighHit(f, foeDeps.calculateAttackDamage(f.entity, foeDeps.playerEntity, {",
-    "new": "((x, d) => d)(f, foeDeps.calculateAttackDamage(f.entity, foeDeps.playerEntity, {",
+    "old": "blowScaled(f.ai, _weighHit(f, rolled))",
+    "new": "blowScaled(f.ai, ((x, d) => d)(f, rolled))",
     "tests": [
       "test/systems/party/pscale1.test.js",
       "test/systems/auditpscale1.test.js"

@@ -2,6 +2,7 @@
 // The game server's own frames, shared by the client that sends them and the server that reads them.
 // A movement frame is one call the client made to its PlayerMotor's update: the server replays the
 // same calls, so an honest client and the server land in the same place.
+import { hitPoisonOf } from './wire.js';
 
 /** The most frames one input batch carries; a batch goes up every 50 ms. */
 export const IN_FRAMES_MAX = 64;
@@ -25,6 +26,8 @@ export const GS_FOES_MAX = 4096;
 export const GS_HIT_DMG_MAX = 10000;
 /** The blows a client may claim on the server's foes: a melee blow is rolled there, the others carry the client's number. */
 export const GS_HIT_KINDS = Object.freeze(['melee', 'arrow', 'spell']);
+/** The most monster hits one foe's blow carries: a monster rolls at most three attacks a swing. */
+export const GS_HARM_HITS_MAX = 3;
 
 const BITS = Object.freeze(['run', 'autoRun', 'back', 'sneak', 'jump', 'up', 'down', 'crouch']);
 
@@ -104,6 +107,25 @@ export function readGsHit(/** @type {any} */ frame) {
   if (frame.dmg != null && !(finite(frame.dmg) && frame.dmg >= 0)) return null;
   const kind = /** @type {'melee'|'arrow'|'spell'} */ (frame.kind ?? 'melee');
   return { i: frame.i, kind, dmg: Math.min(GS_HIT_DMG_MAX, frame.dmg ?? 0) };
+}
+
+/**
+ * @typedef {{ i: number, dmg: number, far: boolean, mh: number[], pt: number|null }} GsHarm
+ * A foe's melee blow at this player, rolled on the server: the layout foe `i` and the damage `dmg` it landed (0 a
+ * miss). `far` is set when the swing did not reach. `mh` holds each monster hit that set off its rider, and `pt` the
+ * poison its blade dosed, or null.
+ */
+
+/** A `harm` frame as the client takes it, or null for anything malformed. @returns {GsHarm|null} */
+export function readGsHarm(/** @type {any} */ frame) {
+  if (!frame || !count(frame.i) || frame.i >= GS_FOES_MAX) return null;
+  if (!finite(frame.dmg) || frame.dmg < 0) return null;
+  const hits = frame.mh ?? [];
+  if (!Array.isArray(hits) || hits.length > GS_HARM_HITS_MAX || !hits.every((hit) => finite(hit) && hit > 0)) return null;
+  const poison = hitPoisonOf(frame);
+  if (frame.pt != null && poison == null) return null;
+  const bound = (/** @type {number} */ value) => Math.min(GS_HIT_DMG_MAX, value);
+  return { i: frame.i, dmg: bound(frame.dmg), far: frame.far === 1, mh: hits.map(bound), pt: poison };
 }
 
 /**

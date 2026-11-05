@@ -16,6 +16,7 @@ import { ARENA_PUPPET_OWNER } from '../../src/net/arena/arenaLaw.js';   // ARENA
 import { foeSeed, applyWireLook } from '../../src/characters/foeBodies.js';   // AUDIT MW-NPC II K3: the dungeon context's look seed, in the mounted scope
 import { isClassEnemyId, enemyEntityType } from '../../src/characters/enemy/enemyBasics.js';   // DEX1: the hosts' class test and entity type (the mount's free names)
 import { bossStrikeAt, bossTakeAt, bossClockS } from '../../src/systems/bossTraits.js';
+import { playFoeVoice } from '../../src/scenes/hostCombat.js';
 import { strikeTraits, traitWire, traitWireKey, readTraitWire, traitsAuthority, traitsFrame } from '../../src/scenes/foeTraitsHost.js';   // AUDIT WORLD-EVENTS: the dungeon host's trait doors, in the harness's scope   // BOSS-TRAITS: the damage door's two halves, in the harness's scope
 const TRAIT_DOORS = { strikeTraits, traitWire, traitWireKey, readTraitWire, traitsAuthority, traitsFrame, bossClockS };   // AUDIT WORLD-EVENTS
 
@@ -323,7 +324,7 @@ test('REST-SYNC: a joiner\'s blow at the room\'s encounter goes to the host by t
   const own = foe(), enc = foe({ _encId: 2 });
   const h = {
     _authority: true, foes: [foe(), own, enc], _layoutFoes: 1, _sharedById: new Map([[2, enc]]),
-    hitPoisonOf, hitSpellOf, audio: { play3d() {} }, hitSoundFor: () => 0, ENEMY_HIT_VOLUME: 1, hitEffects: null, enemyPainVoice: () => null,
+    hitPoisonOf, hitSpellOf, audio: { play3d() {} }, hitSoundFor: () => 0, ENEMY_HIT_VOLUME: 1, hitEffects: null, enemyPainVoice: () => null, playFoeVoice,
     damageFoe: (f, dmg, at, dir, o) => landed.push([f, dmg, o.peerId]),
   };
   const hd = mount(`${consts()}\n${fnSrc('applyHit')}\n${fnSrc('landPeerBlow')}\nreturn { applyHit };`, h);   // QUEST-PARTY phase 3c: the blow's landing is one door, landPeerBlow
