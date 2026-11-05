@@ -493,6 +493,7 @@ def bow_arm(S, p):
 
 # the drawing index's knuckle and fold: curled so the thumb meets its middle joint's side (degrees)
 PINCH_INDEX = (60.0, 90.0)
+FOREARM_TO = fparm.WRIST - 0.02   # the drawing forearm, elbow to just short of the wrist's band, at its own length
 
 
 def nock_hold(S):
@@ -549,6 +550,11 @@ def drawing_arm(S, p, nock, rest):
             _HOOKS[key] = fparm.posed(v, _grip_pose([PINCH_INDEX[0], *[hook[0]] * 3], [PINCH_INDEX[1], *[hook[1]] * 3],
                                                     *thumb), k, 'R', S.get('cuff') or k)
         vp = _HOOKS[key]
+    # drawn small about the nock, the hand keeps Daggerfall's size; its forearm keeps its own length, so the elbow
+    # still lies past the screen's edge as Daggerfall's does, not on it with the sleeve's open end in sight
+    vp = vp.copy()
+    low = vp[:, 2] < FOREARM_TO
+    vp[low, 2] = FOREARM_TO - (FOREARM_TO - vp[low, 2]) / S['draw_hand']
     hand = np.stack([np.cross(squeeze, way), squeeze, way])   # rows: its own axes in the arm's space
     arrow = rest - nock
     z = arrow / np.linalg.norm(arrow)

@@ -89,8 +89,26 @@ def _points(S, p, elbows, hand):
     out['back_L'] = fpbow.bow_back(S, p)   # the way the back of the bow fist faces
     rv = fpbow.drawing_arm(S, p, nock, rest)[0]
     out['elbow_R'] = rv[elbows['R']].mean(0)
+    out['wrist_R'] = rv[elbows['W']].mean(0)
     out.update({k: rv[i] for k, i in hand.items()})
     return out
+
+
+def arm_ends(S):
+    """Each arm's elbow ('L', 'R') and the drawing arm's wrist end of its forearm ('W'), as vertices of the arms."""
+    z = {side: fpbow._rest_arm(S, side)[0][:, 2] for side in ('L', 'R')}
+    out = {side: np.nonzero(z[side] < 0.012)[0] for side in ('L', 'R')}
+    out['W'] = np.nonzero(np.abs(z['R'] - fpbow.FOREARM_TO) < 0.01)[0]
+    return out
+
+
+def _leaves(wrist, elbow, S, near=0.05):
+    """Where the forearm from `wrist` to `elbow` (camera points) leaves the view, on the screen: its elbow's place,
+    or where it passes the eye's plane on its way to an elbow beside the head, at full draw."""
+    if elbow[1] < near:
+        elbow = wrist + (elbow - wrist) * (wrist[1] - near) / (wrist[1] - elbow[1])
+    u, v, _ = fpstage.project(elbow[None], S)
+    return float(u[0]), float(v[0])
 
 
 def _off_line(q, a, b):
@@ -139,10 +157,9 @@ def _residuals(x, S, t, elbows, hand):
           max(0.0, d - 0.75 * at['grip'][2]) * 150]
     # the bow fist's back toward the eye, as Daggerfall paints it: the outline alone cannot tell a back from a palm
     r += [max(0.0, 0.5 - eye_of(back, P[list(pts).index('grip')])) * 60]
-    if t['hand']:   # the drawing arm's past the right edge, level with the hand or below it; never at the eye
-        u, v, d = at['elbow_R']
-        r += [max(0.0, 340 - u) * 0.5, max(0.0, 130 - v) * 0.5, max(0.0, 0.12 - d) * 200,
-              max(0.0, 0.25 - at['nock'][2]) * 300]
+    if t['hand']:   # the drawing forearm leaves the view past the right edge, level with the hand or below it
+        u, v = _leaves(P[list(pts).index('wrist_R')], P[list(pts).index('elbow_R')], S)
+        r += [max(0.0, 340 - u) * 0.5, max(0.0, 130 - v) * 0.5, max(0.0, 0.25 - at['nock'][2]) * 300]
         if t.get('mcp') is None:   # its knuckle past the right edge
             r += [max(0.0, 322 - at['mcp'][0])]
     r += [(p[k] - fpbow.REST[k]) / 30.0 for k in ('r_hook', 'r_curl')]   # the fingers hooked as at rest unless shown
@@ -152,12 +169,14 @@ def _residuals(x, S, t, elbows, hand):
 
 def solve(S, f, t):
     from scipy.optimize import least_squares
-    elbows = {side: np.nonzero(fpbow._rest_arm(S, side)[0][:, 2] < 0.012)[0] for side in ('L', 'R')}
+    elbows = arm_ends(S)
     hand = marks(S)
     g, c = np.array(t['grip'], float), np.array(t['collar'], float)
     axis = (c - g) / np.linalg.norm(c - g)
     lo = [g[0] - 60, g[1] - 60, 0.2, -2000, -2000, -400, 0.0, -400, 0.0, 0.0, 0.0, -60, -60]
     hi = [g[0] + 60, g[1] + 60, 1.2, 2000, 2000, 400, 1.0, 400, 100.0, 115.0, 40.0, 60, 60]
+    if t.get('loose'):   # off the bow by a millimetre at least, as the key keeps it: none at all is still nocked
+        lo[10] = 0.001
     best = None
     # the archer's side of the bow toward the eye; the drawing hand turned every way about the arrow it holds
     hands = (-120.0, -40.0, 40.0, 120.0) if t['hand'] else (0.0,)
