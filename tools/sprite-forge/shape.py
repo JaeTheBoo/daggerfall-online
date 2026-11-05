@@ -16,6 +16,7 @@ DEFAULT = {
     'helm_s': 1.0, 'helm_dy': 0.0, 'helm_dz': 0.0, 'paul_sz': 1.0,
     'waist_w': 1.0, 'chest_w': 1.0,   # the torso's width below the ribs and across the chest, past torso_w
     'head_dy': 0.0, 'head_dz': 0.0,   # the whole head moved back (+y) or forward, up (+z) or down, on its neck
+    'head_w': 1.0,   # the head's width alone, past `head`
     'bow_len': 1.0, 'bow_bend': 1.0, 'bow_w': 1.0,   # the bow's length, its braced curve, its limbs' girth
     'bow_flex': 0.0,   # radians more each limb's tip turns a metre the string is drawn
     # a factor a cross-section of the body (anatomy.py's rows), eased between: the torso's width and depth, the arms'
@@ -87,6 +88,7 @@ def transform(name, p, S=None, alpha=None, draw=0.0):
     if base == 'skull':   # the body's own head, in rest space: sized about the head joint, then moved
         c = np.array(rest('head'))
         out = c + (p - c) * S.get('head', 1.0)
+        out[:, 0] = c[0] + (out[:, 0] - c[0]) * S.get('head_w', 1.0)
         out[:, 1] += S.get('head_dy', 0.0)
         out[:, 2] += S.get('head_dz', 0.0)
         return out
@@ -115,6 +117,7 @@ def transform(name, p, S=None, alpha=None, draw=0.0):
         return out
     if base in HEAD_PARTS:
         out = p * S.get('head', 1.0)
+        out[:, 0] *= S.get('head_w', 1.0)
         out[:, 1] += S.get('head_dy', 0.0)
         out[:, 2] += S.get('head_dz', 0.0)
         if base in HELM_PARTS:   # the helm and its guards about the head's centre, then moved

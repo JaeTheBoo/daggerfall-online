@@ -192,9 +192,10 @@ def painted_face(rgb, name, marks, front_y):
 
 def paint(m, marks):
     """Lay painted shading on material `m`, as Daggerfall paints its figures' skin: each mark (x, z, half-width,
-    half-height, depth, side) a soft patch at rest (x, z), darkened by `depth` (lit, where below 0), on the body's
-    front (`side` -1, rest Y toward the viewer) or its back (+1). Its colour goes through a one-colour ramp, so a tint
-    still reaches it. Nine tenths of it at most is taken away."""
+    half-height, depth, side[, soft]) a patch at rest (x, z), darkened by `depth` (lit, where below 0), on the body's
+    front (`side` -1, rest Y toward the viewer) or its back (+1): a line's, firm to near its edge, or with `soft` a
+    bell's, fading from its middle, for a broad shade. Its colour goes through a one-colour ramp, so a tint still
+    reaches it. Nine tenths of it at most is taken away."""
     nt = m.node_tree
     L = nt.links
     b = next(n for n in nt.nodes if n.type == 'BSDF_PRINCIPLED')
@@ -216,10 +217,13 @@ def paint(m, marks):
         return n.outputs[0]
     gates = {side: op('DIVIDE', op('MULTIPLY', xyz.outputs['Y'], float(side)), 0.03, clamp=True) for side in (-1, 1)}
     dark = 0.0
-    for x, z, hx, hz, depth, side in marks:
+    for x, z, hx, hz, depth, side, *soft in marks:
         dx = op('POWER', op('DIVIDE', op('SUBTRACT', xyz.outputs['X'], float(x)), float(hx)), 2.0)
         dz = op('POWER', op('DIVIDE', op('SUBTRACT', xyz.outputs['Z'], float(z)), float(hz)), 2.0)
-        patch = op('MULTIPLY', op('MULTIPLY', op('SUBTRACT', 1.0, op('ADD', dx, dz)), 2.0, clamp=True), gates[side])
+        inside = op('SUBTRACT', 1.0, op('ADD', dx, dz))
+        shape = (op('POWER', op('MAXIMUM', inside, 0.0), 2.0) if soft and soft[0]
+                 else op('MULTIPLY', inside, 2.0, clamp=True))
+        patch = op('MULTIPLY', shape, gates[side])
         term = op('MULTIPLY', patch, float(depth))
         dark = term if isinstance(dark, float) else op('ADD', dark, term)
     keep = op('SUBTRACT', 1.0, op('MINIMUM', dark, 0.9))

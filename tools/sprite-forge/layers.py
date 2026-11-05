@@ -439,7 +439,7 @@ def render(layer, anim, frame, view, per, tmp, names):
     ids, zs = fit.rasterize(px, py, depth, t, c, stage.WORK_W, stage.WORK_H, with_depth=True)
     part = fit.rasterize(px, py, depth, t, pc, stage.WORK_W, stage.WORK_H)   # the part of the body each pixel shows
     if forge.GRADE:
-        work = forge.grade_frame(work, ids, names)
+        work = forge.grade_frame(work, ids, names, view)
     if layer.dye:   # its cloth (or metal) exactly grey, which the game dyes; every other colour of it never quite grey
         work = dyeable(work, ids, names, ('metal', 'mail') if layer.dye == 'metal' else ('garb',))
     on = work[..., 3] > 0

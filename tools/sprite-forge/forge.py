@@ -107,20 +107,27 @@ class Fighter:
 GRADE = {}   # material -> (its brightness at GRADE_AT shares, the reference's): colour.py's grade
 
 
-def grade_frame(work, ids, names):
+def grade_frame(work, ids, names, view=None):
     """Map each material's brightness onto the reference's (`GRADE`), keeping its hue: the classic renders' shading
-    runs darker in the middle and brighter at the top than any matte light gives."""
+    runs darker in the middle and brighter at the top than any matte light gives. A material's grade for one view
+    (`skin@3`) takes that view's place: Daggerfall's skin is darker seen from behind than its light alone makes it."""
     if not GRADE:
         return work
     out = work.copy()
     rgb = work[..., :3].astype(np.float64)
     lum = rgb.mean(axis=2)
     for k, n in enumerate(names):
-        g = GRADE.get(n) or GRADE.get(n.split('.')[0])   # a metal's own (`haft.Iron`) is graded as what it stands for
+        own = GRADE.get(f'{n}@{view}') if view is not None else None
+        g = own or GRADE.get(n) or GRADE.get(n.split('.')[0])   # a metal's own (`haft.Iron`) is graded as what it stands for
         if not g:
             continue
         m = (ids == k + 1) & (work[..., 3] > 0)
         if not m.any():
+            continue
+        if 'ramp' in g:   # brightness share for share onto the reference's own colour there: its hue at each light
+            src, dst = g['ramp']
+            for c in range(3):
+                out[m, c] = np.clip(np.interp(lum[m], src, [d[c] for d in dst]), 0, 255).round().astype(np.uint8)
             continue
         if 'rgb' in g:   # each channel mapped share for share onto the reference's
             for c, (src, dst) in enumerate(g['rgb']):
@@ -137,7 +144,7 @@ def render_frame(fighter, anim, view, frame, tmp):
     fighter.place(pose, gear)
     work = stage.render_rgba(tmp)
     if GRADE and getattr(fighter, 'ids', None) is not None:
-        work = grade_frame(work, fighter.ids.image(pose, gear), fighter.id_names)
+        work = grade_frame(work, fighter.ids.image(pose, gear), fighter.id_names, view)
     return work
 
 
