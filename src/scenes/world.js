@@ -15861,7 +15861,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
   }
 
   async function pump() {
-    if (building || !state.owes(queue) || !capitalPrebuild.firstReady(queue)) return;   // QUEUE-OWED: a pixel the stream let go while it waited is never built; IC-STUTTER (scenes/capitalPrebuild.js): nor one of the Imperial City whose pieces its workers have not made - the next one ready first
+    if (building || _reskin.urgent(built, state.current) || !state.owes(queue) || !capitalPrebuild.firstReady(queue)) return;   // a season's turn on the player's own ground before the next build (world/seasonReskin.js urgent); QUEUE-OWED: a pixel the stream let go while it waited is never built; IC-STUTTER (scenes/capitalPrebuild.js): nor one of the Imperial City whose pieces its workers have not made - the next one ready first
     building = true;
     const next = queue.shift();
     _streamSince ??= performance.now();   // PERF-EXT24: a run of streamed builds begins

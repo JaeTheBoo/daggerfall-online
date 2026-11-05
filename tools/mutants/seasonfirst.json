@@ -1,0 +1,47 @@
+[
+  {
+    "name": "SEASON-FIRST-the-pump-never-yields",
+    "file": "src/scenes/world.js",
+    "old": "    if (building || _reskin.urgent(built, state.current) || !state.owes(queue)",
+    "new": "    if (building || !state.owes(queue)",
+    "tests": [
+      "test/world/seasonfirst.test.js"
+    ]
+  },
+  {
+    "name": "SEASON-FIRST-the-flip-unread",
+    "file": "src/world/seasonReskin.js",
+    "old": "      if (all || [...keys].some((k) => built.has(k))) return true;",
+    "new": "      if ([...keys].some((k) => built.has(k))) return true;",
+    "tests": [
+      "test/world/seasonfirst.test.js"
+    ]
+  },
+  {
+    "name": "SEASON-FIRST-the-refresh-unread",
+    "file": "src/world/seasonReskin.js",
+    "old": "      if (all || [...keys].some((k) => built.has(k))) return true;",
+    "new": "      if (all) return true;",
+    "tests": [
+      "test/world/seasonfirst.test.js"
+    ]
+  },
+  {
+    "name": "SEASON-FIRST-the-reach-unread",
+    "file": "src/world/seasonReskin.js",
+    "old": "<= reach) return true;",
+    "new": "<= Infinity) return true;",
+    "tests": [
+      "test/world/seasonfirst.test.js"
+    ]
+  },
+  {
+    "name": "SEASON-FIRST-the-reskin-unasked",
+    "file": "src/world/seasonReskin.js",
+    "old": "      if (!reskin) return false;\n      for (const k of skins) {",
+    "new": "      for (const k of skins) {",
+    "tests": [
+      "test/world/seasonfirst.test.js"
+    ]
+  }
+]

@@ -130,6 +130,19 @@ export function createSeasonReskin() {
     skinWith(fn) {
       reskin = fn;
     },
+    /** Whether the stream should give its next build's turn to the re-skin: a flip or a refresh not yet taken (its
+     *  rebuilds go to the queue, the player's pixel first), or a skin due on a pixel within `reach` of the player's
+     *  ({x, y}). The pump runs before the season's tick and starts a build whenever none is running, so without this a
+     *  turn waited behind the whole stream. Never for a skin with no re-skin handed in. */
+    urgent(built, at, reach = 1) {
+      if (all || [...keys].some((k) => built.has(k))) return true;
+      if (!reskin) return false;
+      for (const k of skins) {
+        const p = built.get(k);
+        if (p && Math.max(Math.abs(p.px - at.x), Math.abs(p.py - at.y)) <= reach) return true;
+      }
+      return false;
+    },
     /** AUDIT PRECIP HOST-7: the skin due next (nextSkin) re-skinned - its promise (never rejected: a re-skin that throws
      *  leaves the pixel as it stood, said), or null when none is due or no re-skin was handed in. */
     runSkin(built, at) {

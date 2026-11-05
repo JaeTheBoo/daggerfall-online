@@ -72,6 +72,9 @@ The water's bed mixes summer and winter masks by the cover.
   is re-skinned in place (`src/scenes/pixelBuild.js` `reskinPixelNow`, DFU's `ApplyClimateSettings`): climate table,
   merge, homes, mills and flat groups are rebuilt aside and traded in one step. Terrain, collider, doors, people and
   grass are never touched. A lane turn rebuilds the pixel instead.
+- **The player's ground first** (`src/world/seasonReskin.js` `urgent`). The stream's pump runs before the season's tick
+  and starts a build whenever none is running, so a turn waited behind the whole stream. Now a skin due on the player's
+  pixel or one beside it, or a calendar flip or a refresh not yet taken, holds the next build a frame and runs first.
 - Grass is not placed where the cover buries a blade. Footsteps ask `winterAt`; the Snowfall mod's `winter` is whether
   snow lies anywhere in the window (`winterNear`), and its surfaces are laid by the ground's cover.
 
@@ -107,6 +110,7 @@ is dressed by the snow there, re-skinned in place at the snow's turn rather than
 - `test/render/precip4_snowground.test.js` - the shader chunk against the law, the twin, the host
 - `test/render/fb1021_snowface.test.js` - no slope rule; lane turns rebuilt
 - `test/render/audit_precip_sky.test.js`, `test/scenes/audit_precip_host7.test.js` - the sky and the re-skin
+- `test/world/seasonfirst.test.js` - the player's ground first
 
 ## Open
 
