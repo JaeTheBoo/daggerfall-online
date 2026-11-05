@@ -2570,6 +2570,7 @@
      "attack_axe",
      "attack_sword",
      "hurt",
+     "idle",
      "bow"
     ],
     "casual_cloak_hooded_skirted": [
@@ -2593,6 +2594,7 @@
      "attack_axe",
      "attack_sword",
      "hurt",
+     "idle",
      "bow"
     ],
     "casual_cloak_short_drape": [
@@ -2616,6 +2618,7 @@
      "attack_axe",
      "attack_sword",
      "hurt",
+     "idle",
      "bow"
     ],
     "casual_cloak_short_skirted": [
@@ -2991,6 +2994,7 @@
      "attack_axe",
      "attack_sword",
      "hurt",
+     "idle",
      "bow"
     ],
     "formal_cloak_hooded_skirted": [
@@ -3014,6 +3018,7 @@
      "attack_axe",
      "attack_sword",
      "hurt",
+     "idle",
      "bow"
     ],
     "formal_cloak_skirted": [
