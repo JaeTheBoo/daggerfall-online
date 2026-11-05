@@ -111,10 +111,20 @@ test('GATE-ROADS a far gate\'s road heads out the way it faces: a road beside it
   for (let x = 90; x < D; x++) { ahead.g.tilemap[idx(x, 8)] = 46; ahead.g.paths[idx(x, 8)] = 1; }
   assert.equal(layGateRoads(ahead.g.tilemap, ahead.g.paths, ahead.g.tileData, { gates: ahead.gates, blocked: ahead.g.blocked }, ahead.mask, { far: true }), 1);
   assert.ok(joins(ahead.g, idx(64, 39), (i) => tileOf(i)[1] === 8 && tileOf(i)[0] >= 90), 'the gate on to the road ahead');
-  for (let i = 0; i < D * D; i++) {
-    const [x, y] = tileOf(i);
-    if (ahead.g.paths[i] && y >= 35 && y < 40) assert.ok(Math.abs(x - 64) <= 2, `(${x}, ${y}): square off the wall, never along it`);
-  }
+  const square = (g) => {
+    for (let i = 0; i < D * D; i++) {
+      const [x, y] = tileOf(i);
+      if (g.paths[i] && y >= 35 && y < 40) assert.ok(Math.abs(x - 64) <= 2, `(${x}, ${y}): square off the wall, never along it`);
+    }
+  };
+  square(ahead.g);
+  // a road ahead but low, just past GATE_ROAD.ahead: the cheapest way runs along the skirts or cuts off them at a slant,
+  // unless a tile within GATE_ROAD.clear of the town costs GATE_ROAD.hug times
+  const low = town();
+  for (let x = 100; x < D; x++) for (const y of [31, 32]) { low.g.tilemap[idx(x, y)] = 46; low.g.paths[idx(x, y)] = 1; }
+  assert.equal(layGateRoads(low.g.tilemap, low.g.paths, low.g.tileData, { gates: low.gates, blocked: low.g.blocked }, low.mask, { far: true }), 1);
+  assert.ok(joins(low.g, idx(64, 39), (i) => tileOf(i)[0] >= 100 && tileOf(i)[1] <= 32), 'the gate on to the low road');
+  square(low.g);
 });
 
 test('GATE-ROADS the opening: a gate\'s passage runs across its opening\'s width - an opening on a tile\'s edge opens onto both tiles, a tower before one the way through the other - and stops at water, never laying a tile of it (mutants: the opening\'s width unread; water walked)', () => {

@@ -22,6 +22,19 @@ approach roads.
   is marched, each corner a stamped tile beside the land owns takes the kind that tile wears there, so the land's tiles
   beside the town march into its dirt or stone through the transitions, and the ground's edge blend rounds them: no
   staircase of whole tiles where the outline cut a block's ground. Water is never written.
+- **A lane leads somewhere** (`src/world/terrain/townLanes.js` `takeUpLanes`). A block's lane that ran on to its
+  block's edge was left ending in the grass where the outline cut it. Before the land is marched, each lane that reaches
+  the town's edge with no water beyond is walked in from its tip and taken up while it stays one lane. Its tiles go back
+  to the land, whose march rounds the lane's new end.
+- **Where a lane stops.** A layer short of a fork; where it opens into a yard (a lane shorter than `TOWN_LANE.long`, 4
+  tiles, is the yard's corner and stays); within `TOWN_LANE.by` (2) of a house, a model, a flat or a field
+  (`townWayBlocks`), so a lane to a door, round a house or between two fields stays. A lane's side is no tip, and a take
+  that would part the lanes about it is refused, so a loop is never cut.
+- **A town stands in its meadow** (`src/world/terrain/townMeadow.js` `townMeadowField`). The land's dirt and stone are
+  patches of DFU's noise, and beside a town one read as a broken-off yard or a path to nowhere. Round a town's ground the
+  noise's spreads close (`tileDataAt`'s `meadow`): no patch within `TOWN_MEADOW.near` (8 tiles), DFU's own past
+  `TOWN_MEADOW.reach` (32), and between a patch shrinks on its own contour, never cut on a line. It fades to none over
+  `TOWN_MEADOW.edge` (8) at the pixel's edge, so a neighbour meets it. The beach's dirt and the water stay the land's.
 - **No ring road** (`src/world/road/roadPainter.js` `ring`). Basic Roads paves a ring round every town on a road. Here
   each road's arm crosses the town's margin to its own tiles, and no more of the margin is paved. A gate's road runs on
   to the nearest road within `GATE_ROAD.reach` (40). A gate's road in the world heads out the way the gate faces, to a
@@ -58,14 +71,19 @@ approach roads.
 
 DFU's `TerrainHelper.SetLocationTiles` stamps the whole grid and `BlendLocationTerrainJob` flattens a rectangle;
 `DefaultTerrainNature.LayoutNature` and `CityNavigation.SetRMBData` read the whole grid; every TownCity is walled by
-the twelve WALLAA blocks in a rectangle. Departures (TOWN-SHAPES): the outline, its ground and ease, outlines of blocks
-past the Bay, walls on the outline and gates on the roads.
+the twelve WALLAA blocks in a rectangle; `GenerateTileDataJob` lays the noise's dirt and stone up to a town's tiles.
+Departures (TOWN-SHAPES): the outline, its ground and ease, its edge marched into the land, its lanes to nowhere taken
+up, its meadow, outlines of blocks past the Bay, walls on the outline and gates on the roads.
 
 ## Code and tests
 
 - `src/world/townShape.js` - outline and field
 - `src/world/terrain/terrainTiles.js` - stamp and ease
+- `src/world/terrain/townEdge.js`, `src/world/terrain/townLanes.js`, `src/world/terrain/townMeadow.js` - its edge, its
+  lanes and its meadow
 - `src/world/townWalls.js`, `src/world/townOutline.js`, `src/world/townGates.js` - walls and gates
 - `test/world/townoutline.test.js`, `test/world/townwalls.test.js`, `test/world/townbends.test.js`,
   `test/world/townfollow.test.js`, `test/world/townpaths.test.js` - outline, walls, bends, followers, paths
 - `test/world/baywalls.test.js`, `test/world/gateroads.test.js` - the Bay's walls and gates on roads
+- `test/world/terrain/townedge.test.js`, `test/world/terrain/townlanes.test.js`, `test/world/terrain/townmeadow.test.js` -
+  its edge, its lanes and its meadow

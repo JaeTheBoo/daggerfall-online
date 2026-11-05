@@ -308,7 +308,8 @@ test('TAMRIEL2-WORKER: every module the terrain worker reaches, at any depth, li
   assert.deepEqual(outside, [], `the worker reaches ${outside.join(', ')}`);
   assert.ok(seen.has('src/world/tamriel/tamrielGround.js') && seen.has('src/world/tamriel/tamrielGeography.js') && seen.has('src/world/segment.js'), 'the ground, through the pure homes');
   // the worker's whole reach, every module pure: the ground and its laws (the Imperial City's water, the lands, the cone,
-  // the relief, the town's blend and meet, the road's lift), the roads (a gate's, a town's ways, the line, the ways in),
-  // the settlements' layout, ground and outskirts, World 2.0's ground and pads, and the water's levels
-  assert.ok(seen.size > 20 && seen.size < 107, `${seen.size} modules`);
+  // the relief, the town's blend and meet, its edge, its lanes and its meadow, the road's lift), the roads (a gate's, a
+  // town's ways, the line, the ways in), the settlements' layout, ground and outskirts, World 2.0's ground and pads, and
+  // the water's levels
+  assert.ok(seen.size > 20 && seen.size < 112, `${seen.size} modules`);
 });

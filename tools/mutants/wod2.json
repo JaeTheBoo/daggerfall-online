@@ -174,8 +174,8 @@
   {
     "name": "the-flatten-runs-before-the-tiles",
     "file": "src/world/terrain/terrainGen.js",
-    "old": "  const tileData = generateTileData(classic ?? samples, px, py);",
-    "new": "  if (wod && wod.picks.length) applyPicks(samples, wod.picks, 0);\n  const tileData = generateTileData(classic ?? samples, px, py);",
+    "old": "  const tileData = generateTileData(classic ?? samples, px, py, undefined, meadow);",
+    "new": "  if (wod && wod.picks.length) applyPicks(samples, wod.picks, 0);\n  const tileData = generateTileData(classic ?? samples, px, py, undefined, meadow);",
     "tests": [
       "test/world/terrain/wod2_loader.test.js"
     ]

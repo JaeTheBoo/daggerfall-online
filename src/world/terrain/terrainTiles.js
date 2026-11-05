@@ -74,6 +74,10 @@ function noiseWeight(worldX, worldY) {
   return getNoiseClamped(worldX, worldY, 0.05, 0.9, 0.4, 3, SEED);
 }
 
+/** Where a town's meadow is whole, the grass's spreads: the dirt's under the noise's least (0.226 over the Bay), the stone's
+ *  at its clamp, so neither is laid. */
+export const MEADOW_SPREAD = Object.freeze({ dirt: 0.2, stone: 1 });
+
 function getWeightedRecord(weight, lowerGrassSpread = 0.5, upperGrassSpread = 0.95) {
   if (weight < lowerGrassSpread) return DIRT;
   if (weight > upperGrassSpread) return STONE;
@@ -159,13 +163,12 @@ export const sampleHeight = (sample) => Math.fround(sample * MAX_TERRAIN_HEIGHT)
 export const isWaterHeight = (height) => height <= SCALED_OCEAN_ELEVATION;
 
 /**
- * GenerateTileDataJob, sequential: classify the 129x129 corner grid.
+ * GenerateTileDataJob, sequential: classify the 129x129 corner grid; `meadow` a town's at each corner (townMeadow.js).
  * @param {Float32Array} heightmapData - generateSamples output.
- * @param {number} mapPixelX
- * @param {number} mapPixelY
+ * @param {number} mapPixelX @param {number} mapPixelY @param {number} [hDim] @param {?Float32Array} [meadow]
  * @returns {Uint8Array} tileData, index = y * TILE_DATA_DIM + x.
  */
-export function generateTileData(heightmapData, mapPixelX, mapPixelY, hDim = HEIGHTMAP_DIMENSION) {
+export function generateTileData(heightmapData, mapPixelX, mapPixelY, hDim = HEIGHTMAP_DIMENSION, meadow = null) {
   const tdDim = TILE_DATA_DIM;
   const tileData = new Uint8Array(tdDim * tdDim);
   for (let index = 0; index < tileData.length; index++) {
@@ -190,7 +193,7 @@ export function generateTileData(heightmapData, mapPixelX, mapPixelY, hDim = HEI
     // rounded to float32 and compared against the reference's float32
     // thresholds (terrainSampler.js: the constants are the floats), which
     // is the arithmetic the reference does.
-    tileData[index] = tileDataAt(sampleHeight(heightmapData[hy + hx * hDim]), x, y, mapPixelX, mapPixelY);
+    tileData[index] = tileDataAt(sampleHeight(heightmapData[hy + hx * hDim]), x, y, mapPixelX, mapPixelY, meadow ? meadow[index] : 0);
   }
   return tileData;
 }
@@ -198,16 +201,19 @@ export function generateTileData(heightmapData, mapPixelX, mapPixelY, hDim = HEI
 /**
  * GenerateTileDataJob's body for one corner (x, y) of a pixel's 129x129 grid, from its sample's height (`sampleHeight`).
  * AUDIT WATER-NEXT F2: lifted out of the loop above (the loop calls it, unchanged), so a neighbour's corner is classified
- * by the same law, its own index's jitter and its own latitude (world/water/waterBed.js bedHalo).
+ * by the same law, its own index's jitter and its own latitude (world/water/waterBed.js bedHalo). `meadow` (0..1, a town's:
+ * townMeadow.js) closes the dirt's and the stone's spreads that share of the way to MEADOW_SPREAD's, the beach's dirt kept.
  */
-export function tileDataAt(height, x, y, mapPixelX, mapPixelY) {
+export function tileDataAt(height, x, y, mapPixelX, mapPixelY, meadow = 0) {
   if (isWaterHeight(height)) return WATER;
   // A little +/- randomness so the beach line isn't too regular.
   const jitter = UMRandom.createFromIndex((x + y * TILE_DATA_DIM) >>> 0).nextFloatRange(-BEACH_JITTER, BEACH_JITTER);
   if (height <= Math.fround(SCALED_BEACH_ELEVATION + jitter)) return DIRT;
   const latitude = mapPixelX * WORLD_MAP_TILE_DIM + x;
   const longitude = MAX_WORLD_TILE_COORD_Z - mapPixelY * WORLD_MAP_TILE_DIM + y;
-  return getWeightedRecord(noiseWeight(latitude, longitude));
+  if (!(meadow > 0)) return getWeightedRecord(noiseWeight(latitude, longitude));
+  const { dirt, stone } = MEADOW_SPREAD;
+  return getWeightedRecord(noiseWeight(latitude, longitude), 0.5 + (dirt - 0.5) * meadow, 0.95 + (stone - 0.95) * meadow);
 }
 
 /**

@@ -93,9 +93,9 @@ town's ponds and moats by the RMB's ground tiles. The terrain pass draws it opaq
   by edges alone takes its shores' land. It runs where a block is served
   (`src/formats/blocksFile.js` `getBlock`), so every reader of the ground sees one ground, on both skins.
 - **Moats, the sea and waterways stay.** A castle's block (`CAST`, `CARN`), a ruined castle's (`RUIN`), Castle
-  Daggerfall's (`CUSTAA04`, `CUSTAA05`) and a ship's (`SHIP`) keep their ponds (`keepsWater`). In any block, water
+  Daggerfall's (`CUSTAA05`) and a ship's (`SHIP`) keep their ponds (`keepsWater`); its garden's (`CUSTAA04`) dries. In any block, water
   whose open heart reaches the block's edge runs on past it, a canal or a harbour (Sentinel's, Wayrest's streams),
-  and stays. A puddle dries even so. On BLOCKS.BSA, 1,129 of 1,246 patches dry and 117 stay.
+  and stays. A puddle dries even so. On BLOCKS.BSA, 1,130 of 1,246 patches dry and 116 stay.
 - **Places stand where they stood** (`groundAsPlaced`). A dried block keeps the ground it was served before its ponds
   dried: its ponds there, its puddles each its dry neighbours' most common byte. The merchant yards, the ports, the
   town fabric's plan, a wall's streets, the capitals' choice of blocks and the LeFay monument read it, so a dried pond

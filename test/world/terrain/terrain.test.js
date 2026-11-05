@@ -284,14 +284,14 @@ test('terrain: Daggerfall city on terrain - integration pins', { skip: skipReal 
   // Grass fill dominates outside the walls; roads (46) and city dirt hold.
   // PUDDLE-DRY (world/puddleDry.js): DFU's stamp gives 8173 grass, 3142 dirt, 1706 road and 899 of record 11; the
   // city's puddles and ponds are served dry, each the land's ground its border stands on (paving only where it has
-  // none), all but Castle Daggerfall's moat (CUSTAA04 and CUSTAA05: 55 tiles of open water, 104 of shore)
-  assert.equal(hist.get(2), 8395);
+  // none), all but Castle Daggerfall's moat (CUSTAA05: 41 tiles of open water, 82 of shore); its garden's pond grass
+  assert.equal(hist.get(2), 8431);
   assert.equal(hist.get(1), 3213);
   assert.equal(hist.get(46), 1710);
   assert.equal(hist.get(11), 899);
   assert.equal(hist.get(8) ?? 0, 0, 'no puddle art left in the city');
   assert.equal(hist.get(23) ?? 0, 0, 'nor any pond');
-  assert.deepEqual([0, 5, 6, 20, 21, 22].map((r) => hist.get(r) ?? 0), [55, 4, 28, 2, 60, 10], 'the moat whole');
+  assert.deepEqual([0, 5, 6, 20, 21, 22].map((r) => hist.get(r) ?? 0), [41, 4, 28, 2, 42, 6], 'the moat whole');
 
   // Per-pixel climate: Woodlands ground archive 302.
   assert.equal(maps.getClimateIndex(207, 213), 231);
@@ -494,8 +494,8 @@ test('WATER1: a sea clamped to the ocean elevation is WATER through generateTile
   assert.match(src, /export const isWaterHeight = \(height\) => height <= SCALED_OCEAN_ELEVATION;/, 'against the reference\'s float threshold');
   // PIN MOVED (AUDIT WATER-NEXT F2): the job's body is tileDataAt, one corner at a time, so the water's bed can classify a
   // neighbour's corner across a seam by the same law
-  assert.match(src, /tileData\[index\] = tileDataAt\(sampleHeight\(heightmapData\[hy \+ hx \* hDim\]\), x, y, mapPixelX, mapPixelY\);/, 'the tile job\'s own');
-  assert.match(src, /export function tileDataAt\(height, x, y, mapPixelX, mapPixelY\) \{\n\s*if \(isWaterHeight\(height\)\) return WATER;/, 'the corner\'s water, first');
+  assert.match(src, /tileData\[index\] = tileDataAt\(sampleHeight\(heightmapData\[hy \+ hx \* hDim\]\), x, y, mapPixelX, mapPixelY, meadow \? meadow\[index\] : 0\);/, 'the tile job\'s own');
+  assert.match(src, /export function tileDataAt\(height, x, y, mapPixelX, mapPixelY, meadow = 0\) \{\n\s*if \(isWaterHeight\(height\)\) return WATER;/, 'the corner\'s water, first');
   // AUDIT LW-DRY: the nature scatter's three beach reads go through the one home - the product written out nowhere else
   const nature = readFileSync(new URL('../../../src/world/terrain/terrainNature.js', import.meta.url), 'utf8');
   // PIN MOVED (AUDIT LANDFORMS II H2): the beach line asked of DFU's own blend where the terrain job hands one (a location's

@@ -892,8 +892,8 @@
   {
     "name": "AUDIT-LANDFORMS-D3-tiles-off-the-shaped-blend",
     "file": "src/world/terrain/terrainGen.js",
-    "old": "  const tileData = generateTileData(classic ?? samples, px, py);",
-    "new": "  const tileData = generateTileData(samples, px, py);",
+    "old": "  const tileData = generateTileData(classic ?? samples, px, py, undefined, meadow);",
+    "new": "  const tileData = generateTileData(samples, px, py, undefined, meadow);",
     "tests": [
       "test/systems/landform.test.js",
       "test/world/terrain/auditlandforms.test.js"

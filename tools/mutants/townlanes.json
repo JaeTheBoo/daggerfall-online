@@ -1,0 +1,101 @@
+[
+  {
+    "name": "TOWN-LANES-nothing-taken",
+    "file": "src/world/terrain/townLanes.js",
+    "old": "  for (const i of taken) tilemap[i] = 0;\n",
+    "new": "",
+    "tests": [
+      "test/world/terrain/townlanes.test.js"
+    ]
+  },
+  {
+    "name": "TOWN-LANES-the-fork-walked-through",
+    "file": "src/world/terrain/townLanes.js",
+    "old": "      if (ahead.length && pieces(ahead) > 1) break;\n",
+    "new": "",
+    "tests": [
+      "test/world/terrain/townlanes.test.js"
+    ]
+  },
+  {
+    "name": "TOWN-LANES-the-end-unwalked",
+    "file": "src/world/terrain/townLanes.js",
+    "old": "      take.push(...layer);\n",
+    "new": "",
+    "tests": [
+      "test/world/terrain/townlanes.test.js"
+    ]
+  },
+  {
+    "name": "TOWN-LANES-the-house-unread",
+    "file": "src/world/terrain/townLanes.js",
+    "old": "      if (layer.some(beside) || pieces(layer) > 1) break;",
+    "new": "      if (pieces(layer) > 1) break;",
+    "tests": [
+      "test/world/terrain/townlanes.test.js"
+    ]
+  },
+  {
+    "name": "TOWN-LANES-the-fields-unread",
+    "file": "src/world/terrain/townLanes.js",
+    "old": "if (nextX >= 0 && nextY >= 0 && nextX < SIDE && nextY < SIDE && blocks[nextX + nextY * SIDE]) return true;",
+    "new": "if (nextX >= 0 && nextY >= 0 && nextX < SIDE && nextY < SIDE && blocks[nextX + nextY * SIDE] === 1) return true;",
+    "tests": [
+      "test/world/terrain/townlanes.test.js"
+    ]
+  },
+  {
+    "name": "TOWN-LANES-the-width-unread",
+    "file": "src/world/terrain/townLanes.js",
+    "old": "width = Math.min(Math.max(layer.length, second.length) + 1, TOWN_LANE.wide);",
+    "new": "width = TOWN_LANE.wide;",
+    "tests": [
+      "test/world/terrain/townlanes.test.js"
+    ]
+  },
+  {
+    "name": "TOWN-LANES-a-yards-corner-taken",
+    "file": "src/world/terrain/townLanes.js",
+    "old": "(widens && layers < TOWN_LANE.long)",
+    "new": "false",
+    "tests": [
+      "test/world/terrain/townlanes.test.js"
+    ]
+  },
+  {
+    "name": "TOWN-LANES-a-loops-corner-cut",
+    "file": "src/world/terrain/townLanes.js",
+    "old": " || splits(take)) continue;",
+    "new": ") continue;",
+    "tests": [
+      "test/world/terrain/townlanes.test.js"
+    ]
+  },
+  {
+    "name": "TOWN-LANES-the-water-unread",
+    "file": "src/world/terrain/townLanes.js",
+    "old": "tilemap[nextX + nextY * SIDE] || wet(nextX, nextY)) continue;",
+    "new": "tilemap[nextX + nextY * SIDE]) continue;",
+    "tests": [
+      "test/world/terrain/townlanes.test.js"
+    ]
+  },
+  {
+    "name": "TOWN-LANES-a-flank-unread",
+    "file": "src/world/terrain/townLanes.js",
+    "old": "return !!kinds && (kinds.a === GROUND_KIND.dirt || kinds.b === GROUND_KIND.dirt);",
+    "new": "return false;",
+    "tests": [
+      "test/world/terrain/townlanes.test.js"
+    ]
+  },
+  {
+    "name": "TOWN-LANES-the-lanes-never-taken",
+    "file": "src/world/terrain/terrainGen.js",
+    "old": "  if (hasLocation && locationRect?.shape && locationRect.wayBlocks) takeUpLanes(tilemap, tileData, locationRect.mask ?? null, locationRect.wayBlocks);   // a lane to nowhere back to the land\n",
+    "new": "",
+    "tests": [
+      "test/world/terrain/townlanes.test.js"
+    ]
+  }
+]

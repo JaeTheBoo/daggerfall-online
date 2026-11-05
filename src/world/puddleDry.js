@@ -37,9 +37,10 @@ const STEPS = Object.freeze([
   [0, -1],
 ]);
 
-/** The blocks whose ponds stay: the castles' (CAST, CARN), the ruined castles' (RUIN), Castle Daggerfall's two
- *  (CUSTAA04, CUSTAA05), whose water is a moat, and the ships' (SHIP), whose water is the sea under the hull. */
-const KEEPS_WATER = /^(?:(?:CAST|CARN|RUIN|SHIP)\w{4}|CUSTAA0[45])\.RMB$/i;
+/** The blocks whose ponds stay: the castles' (CAST, CARN), the ruined castles' (RUIN) and Castle Daggerfall's
+ *  (CUSTAA05), whose water is a moat, and the ships' (SHIP), whose water is the sea under the hull. Its garden's pond
+ *  (CUSTAA04) is a pond. */
+const KEEPS_WATER = /^(?:(?:CAST|CARN|RUIN|SHIP)\w{4}|CUSTAA05)\.RMB$/i;
 
 /** Whether a block keeps its ponds, by its name. */
 export const keepsWater = (blockName) => typeof blockName === 'string' && KEEPS_WATER.test(blockName);

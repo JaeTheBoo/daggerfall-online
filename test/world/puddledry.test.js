@@ -122,8 +122,8 @@ test('PUDDLE-DRY a dried pond is the land\'s own ground: grass by a path that cr
 });
 
 test('PUDDLE-DRY a castle\'s moat and a ship\'s sea stay, their puddles dry; every other block\'s ponds go (mutants: no block keeps its water; every block keeps it; a moat block\'s puddle kept; the shore ring not part of its pond)', () => {
-  for (const name of ['CASTAA25.RMB', 'CARNAA15.RMB', 'RUINAA21.RMB', 'SHIPAA00.RMB', 'CUSTAA04.RMB', 'CUSTAA05.RMB']) assert.equal(keepsWater(name), true, name);
-  for (const name of ['RESIAA01.RMB', 'GENRAM00.RMB', 'GRVEAS26.RMB', 'PALABA03.RMB', 'CUSTAA34.RMB', 'CUSTGA15.RMB', 'CUSTAA05.RDB', '', null, undefined]) assert.equal(keepsWater(name), false, String(name));
+  for (const name of ['CASTAA25.RMB', 'CARNAA15.RMB', 'RUINAA21.RMB', 'SHIPAA00.RMB', 'CUSTAA05.RMB']) assert.equal(keepsWater(name), true, name);
+  for (const name of ['RESIAA01.RMB', 'GENRAM00.RMB', 'GRVEAS26.RMB', 'PALABA03.RMB', 'CUSTAA04.RMB', 'CUSTAA34.RMB', 'CUSTGA15.RMB', 'CUSTAA05.RDB', '', null, undefined]) assert.equal(keepsWater(name), false, String(name));
   const moat = () => ground((x, y) => {
     if (x === 2 && y >= 2 && y <= 13) return 0;                                    // a moat's arm
     if (x === 13 && y === 7) return 0;                                             // a moat's pool, one tile of open water...
@@ -236,8 +236,8 @@ test('PUDDLE-DRY on BLOCKS.BSA: every block served with no puddle, and no pond b
   assert.equal(puddles, 0, 'no puddle served');
   assert.equal(astray, 0, 'no pond served outside a castle\'s or a ship\'s block but a waterway, its open water at its edge');
   assert.equal(waterways, 27, 'Sentinel\'s canals and Wayrest\'s streams, and their copies');
-  assert.equal(dried, 1129, 'the census: 1,129 puddles and ponds dried, of 1,246');
-  assert.equal(kept, 117, 'and 117 moats, seas and waterways kept');
+  assert.equal(dried, 1130, 'the census: 1,130 puddles and ponds dried, of 1,246');
+  assert.equal(kept, 116, 'and 116 moats, seas and waterways kept');
   const largest = (g) => Math.max(...patchesOf(g).map((p) => p.length));
   const ground = (name, classic) => (classic ? blocks.readClassicBlock(blocks.getBlockIndex(name)) : blocks.getBlock(blocks.getBlockIndex(name))).rmbBlock.fldHeader.groundData.groundTiles;
   for (const [name, size] of [['CASTAA25.RMB', 202], ['SHIPAA00.RMB', 256], ['CUSTAA05.RMB', 123]]) {
