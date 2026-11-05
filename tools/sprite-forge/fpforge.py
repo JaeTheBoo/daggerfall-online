@@ -4,7 +4,7 @@
 
 Needs Blender as a Python module (`pip install bpy==5.2.3`, Python 3.13). Each frame is rendered over the whole
 320 x 200 screen and cut to its record's canvas where the game draws that record (the spec's `screen`). A record with
-`mirror` is another record's screen flipped, as Daggerfall's own is. Writes `<archive>_<record>-<frame>.png`; `--work`
+`mirror` is another record's screen flipped, as Daggerfall's own is (`drop` pixels lower, where Daggerfall drew it so). Writes `<archive>_<record>-<frame>.png`; `--work`
 writes the whole screens instead. Metal comes out grey and nothing else does: the game reads grey as the metal the
 dye recolours (src/combat/forgeFrames.js)."""
 import argparse
@@ -24,7 +24,7 @@ import fpstage  # noqa: E402
 
 # a material's class in the reference (reference.mjs): 5 the band the metal dye recolours (a climbing painting's grey
 # cloth), 6 the tan ramp (its leather), 7 the red-brown ramp, else 1
-CLASSES = {'blade': 5, 'axehead': 5, 'ferrule': 5, 'staff': 1, 'haft': 1, 'linen': 5, 'gauntlet': 6, 'legging': 6,
+CLASSES = {'blade': 5, 'axehead': 5, 'macehead': 5, 'macecore': 5, 'ferrule': 5, 'staff': 1, 'haft': 1, 'macehaft': 1, 'linen': 5, 'gauntlet': 6, 'legging': 6,
            'boot': 7, **fpbow.CLASSES}
 
 
@@ -173,7 +173,7 @@ class Eye:
             ob.data.update()
             self._moved.discard(part)
         ob.matrix_world = Matrix(self.matrix(pose, part, S).tolist())
-        fpstage.set_lights(fpstage.light_for(record))
+        fpstage.set_lights(fpstage.light_for(record, frame))
         work = stage.render_rgba(self.tmp)
         grade = {**GRADE, **RECORD_GRADE.get(str(record), {}), **FRAME_GRADE.get(f'{record}:{frame}', {})}
         return work if raw else finish(work, self.id_map(pose, part, only, record), self.names, grade)
@@ -326,8 +326,9 @@ def screens(eye, spec, records=None):
         if r in out:
             return out[r]
         rec = spec['records'][r]
-        if 'mirror' in rec:
-            out[r] = [s[:, ::-1].copy() for s in of(rec['mirror'])]
+        if 'mirror' in rec:   # Daggerfall may have drawn the flip lower (`drop` pixels): its canvas then cut at its foot
+            d = rec.get('drop', 0)
+            out[r] = [np.pad(s[:, ::-1], ((d, 0), (0, 0), (0, 0)))[:s.shape[0]] for s in of(rec['mirror'])]
         else:
             out[r] = [eye.screen(FIT[f'{r}:{f}'], part_of(spec, rec), record=r, frame=f) for f in range(rec['frames'])]
         return out[r]

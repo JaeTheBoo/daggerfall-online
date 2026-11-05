@@ -19,7 +19,8 @@ NEAR = 0.02   # metres: nearer than this nothing is drawn
 # A sun may join it (the direction it shines toward, its strength): Daggerfall lit its gloves and boots from above as
 # well as from the eye. The strengths are the fitter's (`shade`); the scene's lights are set to give the same ratios.
 LIGHT = {'lamp': [-0.15, 0.0, 0.12, 6.0], 'sun': [0.0, 0.0, -1.0, 0.0], 'world': 0.15}
-# a record lit apart: Daggerfall drew each record's light by hand, and some (the fists' idle) far from the rest's
+# a record lit apart: Daggerfall drew each record's light by hand, and some (the fists' idle) far from the rest's. A
+# frame ('<record>:<frame>') may have its own too: a weapon swung up to the lamp would whiten in the archive's exposure
 RECORD_LIGHT = {}
 
 
@@ -31,9 +32,10 @@ def load_light(path):
         LIGHT.update(table)
 
 
-def light_for(record):
-    """The light a record is drawn in: its own, where it has one, else the archive's."""
-    own = RECORD_LIGHT.get(str(record))
+def light_for(record, frame=None):
+    """The light a record's frame is drawn in: the archive's, under the record's own and the frame's own where they
+    have them."""
+    own = {**RECORD_LIGHT.get(str(record), {}), **RECORD_LIGHT.get(f'{record}:{frame}', {})}
     return dict(LIGHT, **own) if own else LIGHT
 
 
