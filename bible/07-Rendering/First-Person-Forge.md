@@ -61,8 +61,14 @@ enhanced climb draws on the wall, opening and closing. It is the sprite forge's 
   at the eye, so that record has a shorter haft of its own (`WEAPON08-shape.json` `records`). The idle and the
   weakest frames of the diagonal strikes and the strike up are refined last by their renders (`fprefine.py`).
 - **The metals' frames.** `tools/sprite-forge/fpmetals.py` renders WEAPON04's frames once for each other metal, at the
-  same poses, lights and grade, with that metal's blade in hand. A daedric vein's glow is a material of its own, never
-  grey, so it keeps its colour.
+  same poses, lights and grade, with that metal's blade in hand, and WEAPON08's with that metal's axe
+  (`--weapon battleaxe`). A daedric vein's glow is a material of its own, never grey, so it keeps its colour. Its
+  strength is set against the archive's exposure, so it is one colour in every archive.
+- **Each metal's axe.** `axes.py` `LOOK` gives each metal an axe of its own: it multiplies the fitted axe's sizes and
+  sets its own features, so a record drawn in a shape of its own keeps its proportions. Iron is heavy and plain, its
+  poll squared. Silver is slim, spurred and beaded. Elven sweeps up, its back a curling fluke. Dwarven is squared, its
+  edge straight. Mithril is light, its back a needle. Adamantium is a thick wedge. Ebony is jagged black glass.
+  Orcish is a horned crescent, notched, its back hooked down. Daedric is horned, barbed and veined with glow.
 - **The armour sets.** `tools/sprite-forge/fparmour.py` renders WEAPON10's frames once for each of the twelve armour
   sets, at the same poses, lights and grade, in the third-person sets' hand (`armour.py` `STYLE`). A plate gauntlet is
   a leather glove under plates: a lame over each finger's and the thumb's bones, three over the back of the hand, a
@@ -201,6 +207,7 @@ python -I tools/sprite-forge/fpcolour.py --spec tools/sprite-forge/specs/WEAPON0
 python -I tools/sprite-forge/fpforge.py --spec tools/sprite-forge/specs/WEAPON04.json \
   --out public/art/studio/forge/WEAPON04
 python -I tools/sprite-forge/fpmetals.py --out public/art/studio/forge/WEAPON04
+python -I tools/sprite-forge/fpmetals.py --weapon battleaxe --out public/art/studio/forge/WEAPON08
 python -I tools/sprite-forge/fparmour.py --out public/art/studio/forge/WEAPON10
 ```
 
@@ -251,8 +258,8 @@ DFU has no art of its own between the mods' frames and the classic ones.
   only where metal is drawn), the mirrors, the listing, the snap, the ask, the poses and tables in bounds, the
   reference kept out of the repo, and (ARENA2) the canvases against each archive and each weapon worn and dyed;
   `tools/mutants/fpforge.json`
-- `test/combat/forge_metals.test.js` - each metal's own frames, the studio serving a metal its own or the shared one, and
-  (ARENA2) the first-person weapon asking for its metal
+- `test/combat/forge_metals.test.js` - each metal's own frames of the long blade and the battleaxe, the studio serving a
+  metal its own or the shared one, and (ARENA2) the first-person weapon asking for its metal
 - `src/combat/fistArmour.js` - the sets the fists and kicks wear, a record's set and dye;
   `test/combat/fist_armour.test.js` - each set's frames, the worn pieces read, a record's set and dye, the listing and
   the ask, and (ARENA2) the fists asking and dyeing each record by its piece
@@ -266,7 +273,8 @@ DFU has no art of its own between the mods' frames and the classic ones.
 - The battleaxe's outlines overlap Daggerfall's by 0.886 a frame, each frame's brightness off by 20 of 255 a texel.
   The lowest are the strike up's last and first frames (0.719, 0.781). Its light ranks with Daggerfall's at 0.66. Its
   socket is drawn whiter than Daggerfall's, and the haft's near highlight more orange.
-- The battleaxe has one head for every metal, dyed: it has no metal's own shape yet, as the long blade has.
+- Each metal's axe takes the steel axe's fitted poses, lights and grade as they are: Daggerfall's metals share one
+  axe, so there is nothing of a metal's own to fit it to.
 - The battleaxe's strike down right (record 5) is fitted, not mirrored. Daggerfall drew it as strike down left
   flipped, but on a canvas a pixel narrower and three taller, so the mirror's rule does not hold.
 - The outlines overlap Daggerfall's by 0.969 a frame for the long blade and 0.923 for the fists, the fists' idle by

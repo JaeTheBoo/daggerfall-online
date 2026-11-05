@@ -9,6 +9,7 @@ import os
 
 from mathutils import Matrix, Vector
 
+import axes
 import blades
 import fpmodel
 import metals
@@ -133,8 +134,41 @@ def build_sword(M, metal='Steel'):
     return obs
 
 
-def build_axe(M):
-    """The war axe in its own frame: grip at the origin, haft up +Z, blades in the XZ plane."""
+# the battleaxe is axes.py's, from the shape the first-person forge fitted it to (fpmodel.py `battleaxe`), so one axe
+# of each metal is seen from either view
+AXE_SHAPE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'specs', 'WEAPON08-shape.json')
+AXE_BUTT = 0.12   # the haft past the hand, to its butt
+# each metal's grip at the hand: its section's wrap (metals.grip) and its butt cap's profile (radius, height over
+# the butt's foot), in the makers' language of the metal's sword
+AXE_GRIP = {'Iron': 'strip', 'Steel': 'strip', 'Silver': 'cross', 'Elven': 'cord', 'Dwarven': 'bands',
+            'Mithril': 'cord', 'Adamantium': 'bands', 'Ebony': 'cross', 'Orcish': 'strip', 'Daedric': 'cross'}
+AXE_BUTTS = {
+    'Iron': [(1.0, 0.0), (1.15, 0.008), (1.15, 0.022), (1.0, 0.03)],
+    'Steel': [(0.9, 0.0), (1.2, 0.006), (1.2, 0.02), (1.05, 0.03), (1.0, 0.036)],
+    'Silver': [(0.2, -0.018), (0.9, -0.012), (1.25, 0.0), (1.1, 0.012), (1.25, 0.022), (1.0, 0.034)],
+    'Elven': [(0.05, -0.05), (0.5, -0.03), (1.05, -0.006), (1.1, 0.012), (1.0, 0.03)],
+    'Dwarven': [(1.45, 0.0), (1.45, 0.016), (1.2, 0.02), (1.2, 0.036), (1.0, 0.04)],
+    'Mithril': [(0.3, -0.022), (1.0, -0.012), (1.1, 0.0), (0.95, 0.024)],
+    'Adamantium': [(1.5, 0.0), (1.55, 0.012), (1.55, 0.03), (1.2, 0.04), (1.0, 0.046)],
+    'Ebony': [(0.05, -0.06), (0.6, -0.03), (1.15, -0.004), (1.0, 0.02)],
+    'Orcish': [(0.4, -0.03), (1.3, -0.012), (1.35, 0.01), (1.0, 0.028)],
+    'Daedric': [(0.05, -0.07), (0.7, -0.04), (1.3, -0.008), (1.15, 0.01), (1.0, 0.03)],
+}
+
+
+def axe_shape():
+    S = fpmodel.defaults('battleaxe')
+    if os.path.exists(AXE_SHAPE):
+        S.update({k: v for k, v in json.load(open(AXE_SHAPE)).items() if k != 'records'})
+    return S
+
+
+def build_axe(M, metal=None):
+    """The axe in its own frame: grip at the origin, haft up +Z, its bits in the XZ plane. With no `metal`, the war
+    axe the class sprites carry; with one, that metal's battleaxe (axes.py `LOOK`), the first-person forge's own,
+    in the metal's colours (metals.py `LOOK`), its grip wrapped and its butt capped in the metal's own language."""
+    if metal is not None:
+        return _battleaxe(M, metal)
     obs = [tube_path('axe_haft', [(0, 0, -0.12), (0, 0, 0.4), (0, 0, 0.80)], 0.019, M['haft'])]
     obs.append(loft('axe_socket', (0, 0, 0.48), (0, 0, 0.77), [(0, 0.03, 0.03), (1, 0.03, 0.03)],
                     M['blade'], subsurf=0))
@@ -146,6 +180,31 @@ def build_axe(M):
                                       ((0.19, 0.492), (0.222, 0.62), (0.19, 0.748), (0.205, 0.62))],
                          0.022, M['edge'], 'XZ'))
     obs.append(plate('axe_spike', [(-0.022, 0.77), (0.022, 0.77), (0.0, 0.92)], 0.02, M['blade'], 'XZ'))
+    return obs
+
+
+def _battleaxe(M, metal):
+    import bpy
+    P = metals.palette(metal)
+    S = axes.shape(axe_shape(), metal)
+    v, faces, mats = axes.battleaxe(S)
+    me = bpy.data.meshes.new('axe_head')
+    me.from_pydata(v.tolist(), [], faces.tolist())
+    steel = metal == 'Steel'
+    for m in (M['blade'] if steel else P['metal'], M['haft'] if steel else P['grip'], P.get('glow', P['accent'])):
+        me.materials.append(m)
+    me.polygons.foreach_set('material_index', mats.tolist())
+    me.update()
+    me.shade_smooth()
+    rest_attr(me)
+    ob = bpy.data.objects.new('axe_head', me)
+    bpy.context.scene.collection.objects.link(ob)
+    r = S['haft_r']
+    haft = M['haft'] if steel else P['grip']
+    obs = [ob, metals.lathe('axe_butt_haft', [(r, -AXE_BUTT + 0.02), (r, 0.002)], haft),
+           metals.grip('axe_grip', -0.09, 0.11, r * 1.08, P['grip'], wrap=AXE_GRIP[metal], depth=0.0016)]
+    obs.append(metals.lathe('axe_butt', [(k * r, -AXE_BUTT + h) for k, h in AXE_BUTTS[metal]], P['fit'],
+                            sides=8 if metal in ('Dwarven', 'Adamantium', 'Ebony') else 24))
     return obs
 
 

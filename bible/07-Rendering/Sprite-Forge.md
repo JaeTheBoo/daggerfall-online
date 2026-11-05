@@ -61,6 +61,11 @@ City Watch. The first-person forge renders the first-person weapons (`07-Renderi
   forge) and its hilt (`tools/sprite-forge/metals.py` `HILTS`), in its own colours (`LOOK`). `build_sword` builds the
   one a metal names, and the archers carry steel's. Daggerfall tells its metals apart by colour alone; here each has a
   shape of its own, drawn from its makers in the series (the owner).
+- **An axe a metal.** Each metal has its own battleaxe too: the first-person forge's axe (`axes.py` `LOOK`), built
+  from the shape it was fitted to there (`specs/WEAPON08-shape.json`), so one axe of each metal is seen from either
+  view. `build_axe` builds the one a metal names, in its colours: the head its metal, the haft its grip's colour. Its
+  grip is wrapped (`AXE_GRIP`) and its butt capped (`AXE_BUTTS`) in the metal's language. With no metal it is the
+  war axe the fighters and the guard carry, fitted to their records.
 - **Each metal's language.** Iron is a smith's plain bar, wheel and peen. Steel is squared, collared and langeted.
   Silver is scrolled and beaded. Elven is the Altmer's gold wings, leaf and spines. Dwarven is the Dwemer's stepped
   blocks, bolts and bands. Mithril is a fine crescent, orbs and a gem. Adamantium is a broad riveted slab. Ebony is the
@@ -249,8 +254,8 @@ tables and sizes are read as they are.
 ## Code and tests
 
 - `tools/sprite-forge/` - the forge: `forge.py`, `fit.py`, `colour.py`, `shape.py`, `model.py`, `gear.py`,
-  `metals.py`, `blades.py`, `anatomy.py`, `body.py`, `rig.py`, `poses.py`, `mocap.py`, `stage.py`, `shapes.py`,
-  `materials.py`, `reference.mjs`, and the fitted tables beside each spec (`specs/488.json`, `specs/487.json`,
+  `metals.py`, `blades.py`, `axes.py`, `anatomy.py`, `body.py`, `rig.py`, `poses.py`, `mocap.py`, `stage.py`,
+  `shapes.py`, `materials.py`, `reference.mjs`, and the fitted tables beside each spec (`specs/488.json`, `specs/487.json`,
   `specs/482.json`, `specs/481.json`, `specs/399.json`)
 - `tools/sprite-forge/layers.py` - the bodies' and the gear's layers, and the looks; `public/art/studio/forge/layers/`
   - the strips; `src/systems/studioArt/forgeLooks.json` - the index and the looks

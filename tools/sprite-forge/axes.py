@@ -2,6 +2,11 @@
 showing between it and a collar, a long spike over that, a broad bearded bit on one side and a smaller notched bit on
 the other, a spur rising from the back bit's top.
 
+Each metal has an axe of its own (`LOOK`), in its makers' language as its sword is (metals.py): its sizes the fitted
+axe's times its own, and its features set. Steel's is the fitted axe. The features are each nothing at their default
+(`EXTRA`): teeth cut in an edge, horns sweeping a crescent's tips out, the back bit curled up into a fluke or down
+into a hook, metal langets and bands on the haft, and glowing veins inside each bevel (a material of their own).
+
 The axe lies in its own frame, in metres: its root at the origin where the hand holds the haft, the haft up +Z, the
 bits along X (the broad one +X) and their faces toward -Y and +Y. Each face of a bit is its own strip, the flat and
 its edge's bevel apart, so each takes the lamp's light as one face, as Daggerfall's faces do. The haft is wood, the
@@ -35,6 +40,77 @@ AXE = {
     'ridge': 0.0,        # how far each face falls from a ridge out to its top and foot, over its thickness: 0 flat
     'ridge_at': 0.5,     # where the ridge runs across the bit, from its foot (0) to its top (1)
 }
+# the features past the fitted axe's, each nothing at its default
+EXTRA = {
+    'horns': 0.0,        # how far the broad bit's tips sweep out past its edge, over its reach
+    'teeth': 0.0,        # teeth cut in an edge, each this deep over the bit's reach
+    'teeth_n': 0.0,      # how many along the edge
+    'teeth_side': 1.0,   # which bit's edge: 1 the broad one, -1 the back one, 0 both
+    'back_curl': 0.0,    # how far the back bit curls up toward its edge (below 0, down), over its reach
+    'langet': 0.0,       # metal strips down the haft's faces from the socket, their length (m)
+    'bands': 0.0,        # metal bands round the haft under the socket, how many
+    'veins': 0.0,        # glowing veins inside each bit's bevel, on both faces, this wide (m)
+}
+
+# each metal's axe: `mul` times the fitted axe's sizes, `set` its own values. Sizes are multiplied, so a record drawn
+# in a shape of its own (the idle, the strike up) keeps its own proportions under a metal's look
+LOOK = {
+    'Steel': {},
+    # common smith's work: heavy and plain, a broad bit, a stubby squared poll behind, two iron bands
+    'Iron': {'mul': {'bit_reach': 1.1, 'edge_h': 0.82, 'back_reach': 0.5, 'back_h': 3.2, 'spike_len': 0.45,
+                     'bit_t': 1.6},
+             'set': {'arc': 0.8, 'back_neck': 1.0, 'ridge': 0.0, 'prong': 0.0, 'bands': 2.0}},
+    # slim and ornate: a deep crescent, a long spike, a spur on the back bit, beaded bands and short langets
+    'Silver': {'mul': {'edge_h': 1.08, 'bit_t': 0.8, 'spike_len': 1.4, 'back_reach': 0.9},
+               'set': {'spur': 0.3, 'spur_at': 0.45, 'ridge': 0.5, 'bands': 3.0, 'langet': 0.1}},
+    # Altmer: a crescent swept up, its horns long, the back bit a fluke curling up, a needle spike, long langets
+    'Elven': {'mul': {'arc': 1.1, 'bit_t': 0.7, 'spike_len': 1.7, 'spike_r': 0.8},
+              'set': {'drop': -0.035, 'horns': 0.35, 'back_curl': 0.9, 'ridge': 0.6, 'langet': 0.18, 'prong': 0.0}},
+    # Dwemer: squared and geometric - a straight-edged bit, a broad squared back, a notch, a thick socket, bands
+    'Dwarven': {'mul': {'back_reach': 0.6, 'back_h': 6.0, 'bit_t': 1.5, 'sock_r': 1.15, 'spike_len': 0.4},
+                'set': {'arc': 0.0, 'neck': 1.0, 'back_neck': 1.0, 'notch': 0.15, 'ridge': 0.0, 'bands': 3.0,
+                        'langet': 0.2}},
+    # light and fine: a narrow crescent, a long needle behind, a long spike, thin faceted bits
+    'Mithril': {'mul': {'bit_reach': 0.85, 'edge_h': 0.85, 'arc': 0.9, 'back_reach': 1.25, 'spike_len': 1.8,
+                        'spike_r': 0.7, 'bit_t': 0.6},
+                'set': {'ridge': 0.7, 'bands': 1.0}},
+    # dense and heavy: a thick wedge, a broad squared back, a wide socket, four bands and langets
+    'Adamantium': {'mul': {'bit_t': 2.2, 'bit_reach': 0.9, 'edge_h': 1.1, 'arc': 0.6, 'back_reach': 0.7,
+                           'back_h': 4.0, 'sock_r': 1.25, 'spike_len': 0.6},
+                   'set': {'neck': 1.4, 'back_neck': 1.0, 'ridge': 0.8, 'bands': 4.0, 'langet': 0.15}},
+    # Dunmer volcanic glass: both edges jagged, sharp-faceted, the back bit curled a little, a long spike
+    'Ebony': {'mul': {'arc': 0.9, 'bit_t': 1.1, 'spike_len': 1.3},
+              'set': {'teeth': 0.24, 'teeth_n': 5.0, 'teeth_side': 0.0, 'horns': 0.25, 'back_curl': 0.4, 'ridge': 0.9,
+                      'langet': 0.1}},
+    # Orsimer: brutal - a great horned crescent, crude notches in both edges, a back bit hooked down, a spur, bands
+    'Orcish': {'mul': {'arc': 1.2, 'edge_h': 1.15, 'bit_reach': 1.15, 'back_reach': 1.1, 'bit_t': 1.4,
+                       'spike_len': 0.7},
+               'set': {'horns': 0.5, 'teeth': 0.16, 'teeth_n': 3.0, 'teeth_side': 0.0, 'back_curl': -0.9, 'spur': 0.4,
+                       'spur_at': 0.35, 'bands': 2.0}},
+    # Daedric: horns on both bits, the back one a curling horn, barbs on the edge, glowing veins
+    'Daedric': {'mul': {'arc': 1.3, 'edge_h': 1.2, 'back_reach': 1.3, 'spike_len': 1.5},
+                'set': {'horns': 0.6, 'back_curl': 1.0, 'spur': 0.5, 'spur_at': 0.5, 'teeth': 0.06, 'teeth_n': 5.0,
+                        'veins': 0.004, 'ridge': 0.6, 'bands': 2.0, 'langet': 0.12}},
+}
+METALS = tuple(LOOK)
+
+
+def shape(S, metal='Steel'):
+    """`metal`'s axe over the fitted shape `S`: the features at nothing, then its sizes multiplied and its own set."""
+    look = LOOK[metal]
+    out = {**EXTRA, **S}
+    for k, v in look.get('mul', {}).items():
+        out[k] = out[k] * v
+    out.update(look.get('set', {}))
+    return out
+
+
+def materials(metal='Steel'):
+    """The axe's materials, in the order its triangles name them: the head's metal, the haft's wood, and its glow where
+    it has veins."""
+    return ('axehead', 'haft', 'glow') if LOOK[metal].get('set', {}).get('veins') else ('axehead', 'haft')
+
+
 S_ROWS, W_ROWS = 24, 32   # a bit's grid: out from the socket, and along its edge
 RING = 28                 # points round the haft and the socket
 
@@ -59,7 +135,8 @@ def _strip(A, B):
 
 
 def _bit(S, side):
-    """One bit: `side` 1 the broad one (+X), -1 the back one. Answers its pieces, each (vertices, triangles)."""
+    """One bit: `side` 1 the broad one (+X), -1 the back one. Answers its pieces, each (vertices, triangles, material):
+    0 its metal, 2 its veins' glow."""
     zc = S['haft_len'] + 0.55 * S['sock_len']
     broad = side > 0
     reach = S['bit_reach'] if broad else S['back_reach']
@@ -87,9 +164,22 @@ def _bit(S, side):
     def surface(s0, s1, face, w0=0.0, w1=1.0):
         s = np.linspace(s0, s1, S_ROWS + 1)[:, None]
         w = np.linspace(w0, w1, W_ROWS // 2 + 1 if (w0, w1) != (0.0, 1.0) else W_ROWS + 1)[None, :]
+        return at(s, w, face)
+
+    def at(s, w, face):
+        """The face's points at shares `s` out from the socket and `w` up the bit (arrays that broadcast)."""
+        s, w = np.broadcast_arrays(s, w)
         lo, hi = rows(s)
         z = lo + (hi - lo) * w
-        x = side * (start + reach * s + reach * arc * s ** 2 * np.sin(np.pi * w))
+        x = start + reach * s + reach * arc * s ** 2 * np.sin(np.pi * w)
+        if broad:   # the horns: the crescent's tips swept out past its edge
+            x = x + reach * S.get('horns', 0.0) * s ** 3 * np.abs(2 * w - 1) ** 3
+        if S.get('teeth') and S.get('teeth_n') and S.get('teeth_side', 1.0) in (0.0, float(side)):
+            saw = 1.0 - np.abs(2 * ((w * S['teeth_n']) % 1.0) - 1.0)   # 1 at each tooth's point, 0 between
+            x = x - reach * S['teeth'] * (1.0 - saw) * s ** 6
+        x = side * x
+        if not broad:   # the back bit curled up into a fluke, or down into a hook
+            z = z + S.get('back_curl', 0.0) * reach * s ** 2
         t = S['bit_t'] * (1.0 - 0.45 * np.minimum(s, bev))            # thinning out toward the bevel
         t = np.where(s > bev, S['bit_t'] * (1.0 - 0.45 * bev) * (1.0 - s) / max(1.0 - bev, 1e-6), t)
         off = np.where(w < ra, (ra - w) / ra, (w - ra) / (1.0 - ra))   # 0 on the ridge, 1 at the top and foot
@@ -102,14 +192,25 @@ def _bit(S, side):
                 v, t = _grid(surface(s0, s1, face, w0, w1))
                 if (face * side) > 0:
                     t = t[:, ::-1]
-                pieces.append((v, t))
+                pieces.append((v, t, 0))
+        if S.get('veins'):   # a ribbon a hair off the face, along the bevel's inner line, thinning to its ends
+            half = 0.5 * S['veins'] / max(reach, 1e-6)
+            sv = max(bev - 0.06, 2 * half)
+            u = np.linspace(0.0, 1.0, W_ROWS + 1)[None, :]
+            thin = np.sin(np.pi * u) ** 0.5
+            P = at(sv + half * np.array([-1.0, 1.0])[:, None] * thin, 0.15 + 0.7 * u, face)
+            P[..., 1] += face * 0.0006
+            v, t = _grid(P)
+            if (face * side) > 0:
+                t = t[:, ::-1]
+            pieces.append((v, t, 2))
     # the rims along the bit's top and foot, each its own strip, joining the two faces
     for col in (0, W_ROWS):
         F, B = surface(0.0, 1.0, -1.0)[:, col], surface(0.0, 1.0, 1.0)[:, col]
         v, t = _strip(F, B)
         if (col == 0) == (side > 0):
             t = t[:, ::-1]
-        pieces.append((v, t))
+        pieces.append((v, t, 0))
     return pieces
 
 
@@ -167,11 +268,39 @@ def _prong(S):
     return out, t[:, ::-1]
 
 
+def _box(lo, hi):
+    """A box from corner `lo` to `hi`, each face its own four vertices, so it shades flat."""
+    (x0, y0, z0), (x1, y1, z1) = lo, hi
+    faces = [[(x0, y0, z0), (x1, y0, z0), (x1, y0, z1), (x0, y0, z1)], [(x1, y1, z0), (x0, y1, z0), (x0, y1, z1),
+             (x1, y1, z1)], [(x0, y1, z0), (x0, y0, z0), (x0, y0, z1), (x0, y1, z1)], [(x1, y0, z0), (x1, y1, z0),
+             (x1, y1, z1), (x1, y0, z1)], [(x0, y0, z1), (x1, y0, z1), (x1, y1, z1), (x0, y1, z1)]]
+    v = np.array([p for f in faces for p in f], dtype=np.float64)
+    t = np.array([(4 * k + a, 4 * k + b, 4 * k + c) for k in range(len(faces)) for a, b, c in ((0, 1, 2), (0, 2, 3))])
+    return v, t
+
+
+def _fittings(S):
+    """The haft's metal: langets down its faces (+-Y) from the socket, and bands round it under the socket."""
+    out = []
+    h0, hr = S['haft_len'], S['haft_r'] * 1.12
+    if S.get('langet'):
+        w = 0.32 * hr
+        for y in (-1.0, 1.0):
+            a, b = sorted((y * hr * 0.9, y * hr * 1.22))
+            out.append((*_box((-w, a, h0 - S['langet']), (w, b, h0 + 0.01)), 0))
+    for i in range(int(round(S.get('bands', 0.0)))):
+        z = h0 - 0.035 - 0.075 * i
+        r = S['haft_r'] * (1.0 + 0.12 * z / max(h0, 1e-6))
+        out.append((*_lathe(z + np.array([-0.008, -0.006, 0.006, 0.008]), r * np.array([0.98, 1.22, 1.22, 0.98])), 0))
+    return out
+
+
 def battleaxe(S):
-    """The axe's (vertices, triangles, material a triangle): materials 0 the head's metal, 1 the haft's wood."""
-    pieces = [(*_haft(S), 1), *_socket(S), (*_prong(S), 0)]
+    """The axe's (vertices, triangles, material a triangle): materials 0 the head's metal, 1 the haft's wood, 2 a
+    vein's glow."""
+    pieces = [(*_haft(S), 1), *_socket(S), (*_prong(S), 0), *_fittings(S)]
     for side in (1, -1):
-        pieces += [(v, t, 0) for v, t in _bit(S, side)]
+        pieces += _bit(S, side)
     vs, ts, ms, base = [], [], [], 0
     for v, t, m in pieces:
         vs.append(v)
