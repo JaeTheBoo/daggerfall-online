@@ -131,7 +131,8 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death"
     ],
     "anticlere_surcoat_drape": [
      "walk",
@@ -139,7 +140,8 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death"
     ],
     "anticlere_surcoat_plated": [
      "walk",
@@ -147,7 +149,8 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death"
     ],
     "armbands": [
      "walk",
@@ -155,7 +158,8 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death"
     ],
     "axe": [
      "walk",
@@ -187,7 +191,8 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death"
     ],
     "bodice": [
      "walk",
@@ -221,7 +226,8 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death"
     ],
     "boots_laced": [
      "walk",
@@ -229,7 +235,8 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death"
     ],
     "bow": [
      "bow"
@@ -253,7 +260,8 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death"
     ],
     "breeches": [
      "walk",
@@ -261,7 +269,8 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death"
     ],
     "casual_cloak_drape": [
      "walk",
@@ -269,7 +278,8 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death"
     ],
     "casual_cloak_hooded_drape": [
      "walk",
@@ -277,7 +287,8 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death"
     ],
     "casual_cloak_hooded_plated": [
      "walk",
@@ -285,13 +296,15 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death"
     ],
     "casual_cloak_hooded_plated_skirted": [
      "attack_axe",
      "attack_sword",
      "hurt",
-     "bow"
+     "bow",
+     "death"
     ],
     "casual_cloak_hooded_skirted": [
      "walk",
@@ -299,7 +312,8 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death"
     ],
     "casual_cloak_plated": [
      "walk",
@@ -307,13 +321,15 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death"
     ],
     "casual_cloak_plated_skirted": [
      "attack_axe",
      "attack_sword",
      "hurt",
-     "bow"
+     "bow",
+     "death"
     ],
     "casual_cloak_short_drape": [
      "walk",
@@ -321,7 +337,8 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death"
     ],
     "casual_cloak_short_plated": [
      "walk",
@@ -329,13 +346,15 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death"
     ],
     "casual_cloak_short_plated_skirted": [
      "attack_axe",
      "attack_sword",
      "hurt",
-     "bow"
+     "bow",
+     "death"
     ],
     "casual_cloak_short_skirted": [
      "walk",
@@ -343,7 +362,8 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death"
     ],
     "casual_cloak_skirted": [
      "walk",
@@ -351,7 +371,8 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death"
     ],
     "casual_dress": [
      "walk",
@@ -359,7 +380,8 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death"
     ],
     "casual_dress_drape": [
      "walk",
@@ -367,7 +389,8 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death"
     ],
     "casual_dress_plated": [
      "walk",
@@ -375,7 +398,8 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death"
     ],
     "casual_pants": [
      "walk",
@@ -383,7 +407,8 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death"
     ],
     "challenger_straps": [
      "walk",
@@ -391,7 +416,8 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death"
     ],
     "champion_straps": [
      "walk",
@@ -399,7 +425,8 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death"
     ],
     "coif_neck": [
      "walk",
@@ -433,7 +460,8 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death"
     ],
     "day_gown_drape": [
      "walk",
@@ -441,7 +469,8 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death"
     ],
     "day_gown_plated": [
      "walk",
@@ -449,7 +478,8 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death"
     ],
     "dwynnen_surcoat": [
      "walk",
@@ -457,7 +487,8 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death"
     ],
     "dwynnen_surcoat_drape": [
      "walk",
@@ -465,7 +496,8 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death"
     ],
     "dwynnen_surcoat_plated": [
      "walk",
@@ -473,7 +505,8 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death"
     ],
     "eodoric": [
      "walk",
@@ -481,7 +514,8 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death"
     ],
     "eodoric_drape": [
      "walk",
@@ -489,7 +523,8 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death"
     ],
     "eodoric_plated": [
      "walk",
@@ -497,7 +532,8 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death"
     ],
     "evening_gown": [
      "walk",
@@ -505,7 +541,8 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death"
     ],
     "evening_gown_drape": [
      "walk",
@@ -513,7 +550,8 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death"
     ],
     "evening_gown_plated": [
      "walk",
@@ -521,7 +559,8 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death"
     ],
     "face": [
      "walk",
@@ -542,7 +581,8 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death"
     ],
     "formal_brassiere": [
      "walk",
@@ -550,7 +590,8 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death"
     ],
     "formal_cloak_drape": [
      "walk",
@@ -558,7 +599,8 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death"
     ],
     "formal_cloak_hooded_drape": [
      "walk",
@@ -566,7 +608,8 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death"
     ],
     "formal_cloak_hooded_plated": [
      "walk",
@@ -574,13 +617,15 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death"
     ],
     "formal_cloak_hooded_plated_skirted": [
      "attack_axe",
      "attack_sword",
      "hurt",
-     "bow"
+     "bow",
+     "death"
     ],
     "formal_cloak_hooded_skirted": [
      "walk",
@@ -588,7 +633,8 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death"
     ],
     "formal_cloak_plated": [
      "walk",
@@ -596,13 +642,15 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death"
     ],
     "formal_cloak_plated_skirted": [
      "attack_axe",
      "attack_sword",
      "hurt",
-     "bow"
+     "bow",
+     "death"
     ],
     "formal_cloak_skirted": [
      "walk",
@@ -610,7 +658,8 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death"
     ],
     "formal_eodoric": [
      "walk",
@@ -618,7 +667,8 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death"
     ],
     "formal_eodoric_drape": [
      "walk",
@@ -626,7 +676,8 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death"
     ],
     "formal_eodoric_plated": [
      "walk",
@@ -634,7 +685,8 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death"
     ],
     "formal_tunic": [
      "walk",
@@ -642,7 +694,8 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death"
     ],
     "formal_tunic_drape": [
      "walk",
@@ -650,7 +703,8 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death"
     ],
     "formal_tunic_plated": [
      "walk",
@@ -658,7 +712,8 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death"
     ],
     "helm": [
      "walk",
@@ -705,7 +760,8 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death"
     ],
     "kimono": [
      "walk",
@@ -713,7 +769,8 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death"
     ],
     "kimono_drape": [
      "walk",
@@ -721,7 +778,8 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death"
     ],
     "kimono_plated": [
      "walk",
@@ -729,7 +787,8 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death"
     ],
     "leggings": [
      "walk",
@@ -763,7 +822,8 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death"
     ],
     "loincloth_drape": [
      "walk",
@@ -771,7 +831,8 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death"
     ],
     "loincloth_long": [
      "walk",
@@ -779,7 +840,8 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death"
     ],
     "loincloth_long_drape": [
      "walk",
@@ -787,7 +849,8 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death"
     ],
     "loincloth_long_plated": [
      "walk",
@@ -795,7 +858,8 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death"
     ],
     "loincloth_plated": [
      "walk",
@@ -803,7 +867,8 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death"
     ],
     "long_skirt": [
      "walk",
@@ -811,7 +876,8 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death"
     ],
     "long_skirt_drape": [
      "walk",
@@ -819,7 +885,8 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death"
     ],
     "long_skirt_plated": [
      "walk",
@@ -827,7 +894,8 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death"
     ],
     "long_skirt_slit": [
      "walk",
@@ -835,7 +903,8 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death"
     ],
     "long_skirt_slit_drape": [
      "walk",
@@ -843,7 +912,8 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death"
     ],
     "long_skirt_slit_plated": [
      "walk",
@@ -851,7 +921,8 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death"
     ],
     "open_tunic": [
      "walk",
@@ -859,7 +930,8 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death"
     ],
     "pauldrons": [
      "walk",
@@ -880,7 +952,8 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death"
     ],
     "plain_robes": [
      "walk",
@@ -888,7 +961,8 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death"
     ],
     "plain_robes_drape": [
      "walk",
@@ -896,7 +970,8 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death"
     ],
     "plain_robes_hooded": [
      "walk",
@@ -904,7 +979,8 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death"
     ],
     "plain_robes_hooded_drape": [
      "walk",
@@ -912,7 +988,8 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death"
     ],
     "plain_robes_hooded_plated": [
      "walk",
@@ -920,7 +997,8 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death"
     ],
     "plain_robes_plated": [
      "walk",
@@ -928,7 +1006,8 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death"
     ],
     "priest_robes": [
      "walk",
@@ -936,7 +1015,8 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death"
     ],
     "priest_robes_drape": [
      "walk",
@@ -944,7 +1024,8 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death"
     ],
     "priest_robes_plated": [
      "walk",
@@ -952,7 +1033,8 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death"
     ],
     "priestess_robes": [
      "walk",
@@ -960,7 +1042,8 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death"
     ],
     "priestess_robes_drape": [
      "walk",
@@ -968,7 +1051,8 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death"
     ],
     "priestess_robes_plated": [
      "walk",
@@ -976,7 +1060,8 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death"
     ],
     "reversible_tunic": [
      "walk",
@@ -984,7 +1069,8 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death"
     ],
     "reversible_tunic_drape": [
      "walk",
@@ -992,7 +1078,8 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death"
     ],
     "reversible_tunic_plated": [
      "walk",
@@ -1000,7 +1087,8 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death"
     ],
     "sandals": [
      "walk",
@@ -1008,7 +1096,8 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death"
     ],
     "sash": [
      "walk",
@@ -1016,7 +1105,8 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death"
     ],
     "shirt_long_deep": [
      "walk",
@@ -1024,7 +1114,8 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death"
     ],
     "shirt_long_long_hem": [
      "walk",
@@ -1032,7 +1123,8 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death"
     ],
     "shirt_long_round": [
      "walk",
@@ -1040,7 +1132,8 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death"
     ],
     "shirt_long_v": [
      "walk",
@@ -1048,7 +1141,8 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death"
     ],
     "shirt_short_deep": [
      "walk",
@@ -1056,7 +1150,8 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death"
     ],
     "shirt_short_long_hem": [
      "walk",
@@ -1064,7 +1159,8 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death"
     ],
     "shirt_short_round": [
      "walk",
@@ -1072,7 +1168,8 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death"
     ],
     "shirt_short_v": [
      "walk",
@@ -1080,7 +1177,8 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death"
     ],
     "shoes": [
      "walk",
@@ -1088,7 +1186,8 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death"
     ],
     "short_skirt_drape": [
      "walk",
@@ -1096,7 +1195,8 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death"
     ],
     "short_skirt_plated": [
      "walk",
@@ -1104,7 +1204,8 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death"
     ],
     "short_tunic": [
      "walk",
@@ -1112,7 +1213,8 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death"
     ],
     "short_tunic_drape": [
      "walk",
@@ -1120,7 +1222,8 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death"
     ],
     "short_tunic_plated": [
      "walk",
@@ -1128,7 +1231,8 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death"
     ],
     "strapless_dress": [
      "walk",
@@ -1136,7 +1240,8 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death"
     ],
     "strapless_dress_drape": [
      "walk",
@@ -1144,7 +1249,8 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death"
     ],
     "strapless_dress_plated": [
      "walk",
@@ -1152,7 +1258,8 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death"
     ],
     "straps": [
      "walk",
@@ -1160,7 +1267,8 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death"
     ],
     "straps_cross": [
      "walk",
@@ -1168,7 +1276,8 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death"
     ],
     "straps_disc": [
      "walk",
@@ -1176,7 +1285,8 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death"
     ],
     "sword": [
      "walk",
@@ -1195,7 +1305,8 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death"
     ],
     "thigh_plates": [
      "walk",
@@ -1216,7 +1327,8 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death"
     ],
     "toga": [
      "walk",
@@ -1224,7 +1336,8 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death"
     ],
     "toga_drape": [
      "walk",
@@ -1232,7 +1345,8 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death"
     ],
     "toga_plated": [
      "walk",
@@ -1240,7 +1354,8 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death"
     ],
     "top": [
      "walk",
@@ -1261,7 +1376,8 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death"
     ],
     "waist_sash": [
      "walk",
@@ -1269,7 +1385,8 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death"
     ],
     "wrap_drape": [
      "walk",
@@ -1277,7 +1394,8 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death"
     ],
     "wrap_plated": [
      "walk",
@@ -1285,7 +1403,8 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death"
     ]
    }
   },
