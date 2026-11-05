@@ -1,15 +1,15 @@
 """The bow's keys (specs/WEAPON09-keys.json) from Daggerfall's landmarks: each frame's pose placed so the grip's middle,
 the wrap's upper collar, the arrow's point and its nock and the braced string stand where Daggerfall's do on the
 screen, and the drawing hand (the nock pinched between its thumb and index) turned about the arrow so its knuckles
-stand where Daggerfall's are; the bow arm's elbow below the screen and the drawing arm's past its right edge, as
-Daggerfall's leave the frame. The outline cannot place a bow's arms (the fitter crossed them over the stave) nor tell
-the back of a hand from its palm, but these few points can; the fitter refines the bow after, its turn and the drawing
-hand held.
+stand where Daggerfall's are; the bow arm's elbow below the screen and the drawing forearm leaving past its right
+edge, as Daggerfall's leave the frame. The outline cannot place a bow's arms (the fitter crossed them over the stave)
+nor tell the back of a hand from its palm, but these few points can; fpbowfit.py refines the bow after, its turn and
+the drawing hand held.
 
     python -I tools/sprite-forge/fpbowkeys.py [--frames 1,2,3]
 
 The landmarks are screen points read off WEAPON09.CIF's frames, numbers only. Each key holds the bow's turn, the arrow,
-the drawing hand and the draw (the frame's stage of the shot); the fitter is free in the rest."""
+the drawing hand and the draw (the frame's stage of the shot); the refine is free in the rest."""
 import itertools
 import json
 import os
@@ -51,6 +51,7 @@ GRIP = {'l_turn': 23.0, 'l_lean': -10.0}
 DEPTH = 0.6   # metres from the eye to the grip: the archer holds the bow at arm's length the whole shot
 HAND_WEIGHT = 0.5   # the hand's points read less surely than the bow's own
 HAND = ('pip', 'mcp', 'curl')
+ARROW = ('head', 'nock', 'tail')
 
 
 def marks(S):
@@ -109,6 +110,23 @@ def _leaves(wrist, elbow, S, near=0.05):
         elbow = wrist + (elbow - wrist) * (wrist[1] - near) / (wrist[1] - elbow[1])
     u, v, _ = fpstage.project(elbow[None], S)
     return float(u[0]), float(v[0])
+
+
+def stray(S, t, p, ends, hand, arrow=1.0):
+    """How far frame `t`'s landmarks stray at pose `p`, a mean of squared pixels: the grip, the collar, the arrow's
+    point, nock and tail (each weighing `arrow` times the rest), the string's points off its line and the shaft's."""
+    p = {**fpbow.REST, **p}
+    M, _ = fpstage.pose_matrix(p, S, fpbow.AXIS)
+    pts = _points(S, p, ends, hand)
+    pts.pop('back_L')
+    u, w, _ = fpstage.project(np.array([M[:3, :3] @ v + M[:3, 3] for v in pts.values()]), S)
+    at = {k: np.array([u[i], w[i]]) for i, k in enumerate(pts)}
+    miss = [float(((at[k] - t[k]) ** 2).sum()) * (arrow if k in ARROW else 1.0)
+            for k in ('grip', 'collar') + ARROW if t.get(k) is not None]
+    miss += [_off_line(q, at['nock'], at['top']) ** 2 for q in t['string']]
+    if t.get('shaft') is not None:
+        miss += [_off_line(t['shaft'], at['nock'], at['head']) ** 2 * arrow]
+    return float(np.mean(miss))
 
 
 def _off_line(q, a, b):
@@ -223,6 +241,7 @@ def main():
     order = ['base', 'depth', 'tip', 'roll', 'draw', 'arrow', 'loose', 'fly_yaw', 'fly_pitch', 'hand_r', 'r_roll',
              'r_hook', 'r_curl', 'l_turn', 'l_lean']
     keys = json.load(open(base + '-keys.json')) if args.frames else {}
+    fit = json.load(open(base + '-fit.json')) if args.frames else {}   # the other frames keep their fitted poses
     with Pool(len(todo)) as pool:   # a frame a process
         solved = pool.map(_key, todo.items())
     for f, p, cost in solved:
@@ -231,13 +250,14 @@ def main():
         hold = ['roll', 'arrow', 'loose', 'fly_yaw', 'fly_pitch', 'draw', 'hand_r', 'r_roll', 'r_hook', 'r_curl',
                 'l_turn', 'l_lean']
         keys[f'0:{f}'] = {**{k: _num(p[k]) for k in order}, 'hold': sorted(hold)}
+        fit[f'0:{f}'] = {k: _num(p[k]) for k in order}
         print(f'frame {f}: {cost:.1f} off its landmarks', flush=True)
     keys = {f'0:{f}': keys[f'0:{f}'] for f in LANDMARKS}
     with open(base + '-keys.json', 'w') as fh:
         fh.write('{\n' + _rows(keys, ()) + '\n}\n')
     with open(base + '-fit.json', 'w') as fh:
-        fh.write('{\n' + _rows(keys, ('hold',)) + '\n}\n')
-    print(f'{len(keys)} keys -> {base}-keys.json, and the fit started from them')
+        fh.write('{\n' + _rows({f'0:{f}': fit[f'0:{f}'] for f in LANDMARKS}, ()) + '\n}\n')
+    print(f'{len(todo)} keys -> {base}-keys.json, and their frames\' fit started from them (fpbowfit.py refines it)')
 
 
 if __name__ == '__main__':
