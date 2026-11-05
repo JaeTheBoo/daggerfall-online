@@ -104,12 +104,12 @@
     "idle": {
      "cell": [
       137,
-      119
+      121
      ],
      "frames": 1,
      "root": [
       68,
-      115
+      117
      ]
     },
     "idle_staff": {
@@ -834,6 +834,7 @@
      "idle"
     ],
     "face_hooded": [
+     "idle",
      "walk_staff",
      "attack_staff",
      "hurt_staff",
