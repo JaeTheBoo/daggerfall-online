@@ -66,8 +66,9 @@ JOINTS = (
 REST = {j[0]: j[4] for j in JOINTS}
 RINGS = 32                 # rings along each limb
 SHAFT_R = 0.0055   # the arrow's shaft: as thick as Daggerfall paints it
-VANE, VANE_TEETH = (0.015, 0.2, 0.04), 10   # a vane's start and end along the shaft from the nock, its height; barbs
+VANE, VANE_TEETH = (0.015, 0.1, 0.02), 10   # a vane's start and end along the shaft from the nock, its height; barbs
 VANE_SWEEP = 0.35   # how far back toward the nock a barb runs for each metre out
+VANE_TURN = 15.0   # degrees the first vane stands about the shaft from the archer's right, toward the upper limb
 
 
 def _join(pieces):
@@ -232,8 +233,8 @@ def _arrow(S, nock, rest):
                      base - d * 0.008])
     hq = np.array([[0, 1, 2], [0, 2, 3], [0, 3, 4], [0, 4, 1], [5, 2, 1], [5, 3, 2], [5, 4, 3], [5, 1, 4]])
     vanes = []
-    for k in range(3):   # three vanes a third of a turn apart, the cock feather out to the left
-        a = math.pi / 2 + k * 2 * math.pi / 3
+    for k in range(3):   # three vanes a third of a turn apart
+        a = math.radians(VANE_TURN) + k * 2 * math.pi / 3
         out = side * math.cos(a) + up * math.sin(a)
         vanes.append(_vane(nock, d, out))
     return _join([(shaft[0], shaft[1], SHAFT), (head, hq, HEAD)] + vanes)
