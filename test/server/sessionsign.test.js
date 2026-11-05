@@ -54,7 +54,29 @@ const HOT = (character) => [
   ['/v1/firmament/state', { character }],
   ['/v1/marks/balance', {}],
   ['/v1/hunt/state', { character }],
+  ['/v1/towns/econ', {}],
+  ['/v1/eg/keys', {}],
+  ['/v1/realm/unions', {}],
+  ['/v1/guilds/arms', { tags: ['ABC'] }],
+  ['/v1/guilds/invites', {}],
+  ['/v1/prof/ground', { character, tiles: [[10, 10]] }],
+  ['/v1/wild/policies', { character }],
+  ['/v1/homes/mine', {}],
+  ['/v1/homes/layouts', {}],
+  ['/v1/prof/state', { character }],
+  ['/v1/seats/standings', { key: 'x', character }],
+  ['/v1/market/road', { character }],
+  ['/v1/festival/mine', {}],
+  ['/v1/pass/mine', {}],
+  ['/v1/dragon/tames', {}],
 ];
+
+/** Hot routes whose answer is every caller's alike: they read nothing of the account. */
+const EVERY_CALLERS = new Set(['/v1/towns/econ', '/v1/guilds/arms', '/v1/homes/layouts']);
+/** Hot routes that read the account by its id alone, with no row of the oracle's accounts to tell apart. */
+const BY_ID_ALONE = new Set(['/v1/realm/unions']);
+/** Hot routes that differ only by the developer switch, so every account is answered alike while it is `on`. */
+const OPEN_FOR_ALL = new Set(['/v1/chapters/list', '/v1/seats/standings']);
 
 test('SESSION-SIGN the oracle: every hot route answers under a pass exactly as under the lookup - for a guest, an account, a developer, a newcomer a week can not yet witness and a muted one, with the switches on and at `dev`, in a town with a home - and asks no lookup; the first ask, the lookup\'s, hands the pass back, exposed to the page; a banned account is handed none (mutants: a field the pass leaves out; the handle; the registration; the mute; a route added; the mint before the ban)', async () => {
   assert.deepEqual(HOT('c').map(([path]) => path), [...PASS_PATHS], 'the oracle asks every hot route there is');
@@ -78,6 +100,9 @@ test('SESSION-SIGN the oracle: every hot route answers under a pass exactly as u
       t.raw.prepare('UPDATE players SET registered_at = ? WHERE id = ?').run(T0 - 3600, newcomer.id);
       t.raw.prepare('UPDATE players SET muted_until = ? WHERE id = ?').run(T0 + 86400, muted.id);
       t.raw.prepare("UPDATE players SET banned_until = ?, ban_reason = 'spam' WHERE id = ?").run(T0 + 86400, banned.id);
+      // eve holds Weir Keys and a tamed dragon, so the breach's keys and the tames answer her her own
+      t.raw.prepare('UPDATE players SET eg_keys = 3 WHERE id = ?').run(eve.id);
+      t.raw.prepare("INSERT INTO dragon_mounts (id, account, char_id, look, watch, at) VALUES ('d1', ?, ?, 1, 0, ?)").run(eve.id, eve.character, T0);
       const answers = new Map();
       for (const who of [{ secret: guest.secret, character: 'c-guest' }, eve, mac, newcomer, muted]) {
         for (const [path, body] of HOT(who.character)) {
@@ -94,7 +119,9 @@ test('SESSION-SIGN the oracle: every hot route answers under a pass exactly as u
       }
       for (const [path] of HOT('c')) {
         const seen = new Set([...answers].filter(([k]) => k.startsWith(`${path} `)).map(([, v]) => v));
-        assert.ok(path === '/v1/chapters/list' && sw === 'on' ? seen.size >= 1 : seen.size > 1, `${sw} ${path}: the accounts are answered differently - the oracle reaches what it reads`);
+        if (EVERY_CALLERS.has(path)) assert.equal(seen.size, 1, `${sw} ${path}: every caller's alike - it reads nothing of the account`);
+        else if (BY_ID_ALONE.has(path) || (OPEN_FOR_ALL.has(path) && sw === 'on')) assert.ok(seen.size >= 1);
+        else assert.ok(seen.size > 1, `${sw} ${path}: the accounts are answered differently - the oracle reaches what it reads`);
       }
       for (const [path, body] of HOT(banned.character)) {
         const r = await t.ask('POST', path, banned.secret, body);

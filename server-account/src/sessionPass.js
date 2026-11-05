@@ -59,6 +59,22 @@ export const PASS_PATHS = Object.freeze([
   '/v1/firmament/state',
   '/v1/marks/balance',
   '/v1/hunt/state',
+  // the read-only routes still asking the lookup when the database overloaded: each reads the id, handle or registration
+  '/v1/towns/econ',
+  '/v1/eg/keys',
+  '/v1/realm/unions',
+  '/v1/guilds/arms',
+  '/v1/guilds/invites',
+  '/v1/prof/ground',
+  '/v1/wild/policies',
+  '/v1/homes/mine',
+  '/v1/homes/layouts',
+  '/v1/prof/state',
+  '/v1/seats/standings',
+  '/v1/market/road',
+  '/v1/festival/mine',
+  '/v1/pass/mine',
+  '/v1/dragon/tames',
 ]); // WITCH1: and a town's Hearth Offerings, asked as its homes are
 const PASS_PATH_SET = new Set(PASS_PATHS);
 /** The realm checkpoint (service.js's realm data path), a PUT. */
