@@ -118,6 +118,11 @@ def load_body(body):
         forge.GRADE.update(json.load(open(grade)))
     forge.GRADE.setdefault('metal', armour.METAL_GRADE)   # the armour's metal onto Daggerfall's metal band
     forge.GRADE.setdefault('mail', armour.MAIL_GRADE)     # and its mail, on a body whose own outfit has none
+    # the bare body's own proportions and skin, fitted to Daggerfall's bare archers (482, 481): its archive's were
+    # fitted with its armour and clothes over it, which hid the body's own shape and most of its skin
+    own = json.load(open(os.path.join(SPECS, f'mannequin-{body}.json')))
+    shape.SHAPE.update(own['shape'])
+    forge.GRADE.update(own.get('grade', {}))
     fits = json.load(open(path.replace('.json', '-fit.json')))
     sword_spec = json.load(open(os.path.join(SPECS, f"{b['sword']}.json")))
     sword_fit = json.load(open(os.path.join(SPECS, f"{b['sword']}-fit.json")))

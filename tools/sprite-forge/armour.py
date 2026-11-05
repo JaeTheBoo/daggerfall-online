@@ -50,9 +50,14 @@ STYLE = {
     'Steel': {'under': 'mail', 'keel': 0.006, 'gap': 0.011, 'thick': 0.006, 'lames': 2,
               'edge': 0.0, 'plain': True, 'muscle': 1.0, 'helm': 'guard', 'toe': 'round',
               'paul': {'make': 'round', 'size': 1.0, 'lames': 3, 'ridge': True}},
+    # Daggerfall's medium fighter's (TEXTURE.488): a dark breastplate whose carved tops catch the light, his back left
+    # to the mail, one smooth cap a shoulder over a bare arm, a bowl of a helm; the woman's cut as hers (TEXTURE.487)
     'Silver': {'under': 'mail', 'gap': 0.011, 'thick': 0.006, 'lames': 2, 'edge': 0.0, 'plain': True, 'muscle': 1.0,
-               'fauld': False, 'helm': 'pointed', 'toe': 'point',
-               'paul': {'make': 'round', 'size': 1.0, 'lames': 3, 'ridge': True}},
+               'bevel': 0.024, 'abs_wide': 2.4, 'open_back': True, 'fauld': False, 'helm': 'bowl', 'toe': 'point',
+               'paul': {'make': 'round', 'size': 1.0, 'lames': 0, 'smooth': True},
+               'woman': {'helm': 'bowl_horned', 'neckline': (0.12, 0.75), 'cuisse': True, 'fauld': 'back',
+                         'paul': {'make': 'round', 'size': 1.0, 'lames': 0, 'smooth': True, 'stretch': (1.45, 1.0, 0.7),
+                                  'point': True}}},
     'Elven': {'under': ('cloth', (52, 62, 40)), 'keel': 0.008, 'gap': 0.01, 'thick': 0.005, 'lames': 2,
               'teeth': (0.035, 6), 'edge': 0.005, 'gorget': True, 'muscle': 0.6, 'helm': 'elven',
               'toe': 'point',
@@ -115,15 +120,16 @@ for _m in STYLE:
 # culture's finish is its plate's grey, its roughness and its trim's grey against its plate's: iron and orcish
 # matte, their trim dark; silver, elven and ebony keen, their trim bright; dwarven and daedric trim darker than their
 # plate. Mithril's, adamantium's, ebony's and orcish's ramps end in a run of blacks, so their plate is lit higher up
-# its ramp, its colour showing past its shadows
+# its ramp, its colour showing past its shadows. A fourth, where a set has one, is its shade plate's grey against its
+# plate's: silver's breastplate and cheek plates, dark as the medium fighter's under his bright crown and shoulders
 FINISH = {'Leather': (0.4, 0.4, 1.0), 'Chain': (0.4, 0.4, 1.0), 'Iron': (0.4, 0.5, 0.7),
-          'Steel': (0.4, 0.42, 1.3), 'Silver': (0.4, 0.42, 1.45), 'Elven': (0.4, 0.18, 1.4),
+          'Steel': (0.4, 0.42, 1.3), 'Silver': (0.4, 0.42, 1.45, 0.7), 'Elven': (0.4, 0.18, 1.4),
           'Dwarven': (0.4, 0.26, 0.6), 'Mithril': (0.8, 0.18, 1.2), 'Adamantium': (0.8, 0.22, 0.65),
           'Ebony': (0.75, 0.12, 1.2), 'Orcish': (0.75, 0.42, 0.6), 'Daedric': (0.4, 0.22, 0.45)}
 # the plate's light, share for share (our steel's at those shares), onto the brightness Daggerfall's guard draws
 # his armour's greys at (TEXTURE.399's walk): half of it in the blacks under the metal band, a tenth climbing past
 # the band's middle, its brightest tops near white
-METAL_GRADE = {'lum': [[37.0, 73.3, 103.3, 159.3, 188.0, 212.3, 255.0], [19.0, 19.0, 19.0, 38.0, 67.0, 119.0, 220.0]]}
+METAL_GRADE = {'lum': [[39.3, 79.7, 134.3, 170.3, 197.3, 219.3, 255.0], [19.0, 19.0, 19.0, 38.0, 67.0, 119.0, 220.0]]}
 # the steel band's sixteen steps, darkest first (ART_PAL.COL 0x7f..0x70): the band the game lays a metal's ramp on.
 # A texel lands on its nearest step, drawn grey at that step (16 of grey a step) for the dye to read; darker than the
 # band's foot it is shadow, kept at its own brightness in the palette's blacks, which no dye touches
@@ -132,7 +138,7 @@ METAL_SHADOW = 41
 # mail's light onto the greys Daggerfall's medium fighter's mail legs are drawn in (TEXTURE.488, the forge's fitted
 # grade for the fighters' own mail): its rings bright, the gaps between them dark, never half lost in shadow as the
 # plate's grade would leave it
-MAIL_GRADE = {'lum': [[8.3, 22.5, 36.3, 63.3, 99.7, 129.7, 227.3], [19.0, 19.0, 31.0, 58.0, 99.0, 147.0, 220.0]]}
+MAIL_GRADE = {'lum': [[7.5, 23.7, 37.3, 69.0, 99.0, 125.0, 218.7], [19.0, 19.0, 31.0, 53.3, 99.0, 147.0, 220.0]]}
 SPECK = 40   # a texel this much brighter or darker than every one round it is a speck (a band's step is about 10)
 FUR = (96, 78, 58)
 LEATHER = (84, 50, 28)
@@ -1019,9 +1025,12 @@ def helm(parts, fit, mat):
     tusks, daedric horns. Leather is a cap with ear flaps and fur; chain a coif open at the face."""
     s, kind, make = fit.s, fit.kind, fit.s['helm']
     m = Mesh()
-    c, r = fit.O.at(['skull'], 1.66)
+    # its centre where the head's own is: a head sized or set higher on its neck (shape.py) carries it along
+    j = rest('head')[2]
+    hz = j + (1.655 - j) * shape.SHAPE.get('head', 1.0) + shape.SHAPE.get('head_dz', 0.0)
+    c, r = fit.O.at(['skull'], hz + 0.005)
     full = angles(len(r))
-    hc = np.array([c[0], c[1], 1.655])
+    hc = np.array([c[0], c[1], hz])
     rx = float(np.interp(0.0, full, r, period=TAU)) + 0.01
     ry = float(np.interp(-math.pi / 2, full, r, period=TAU) + np.interp(math.pi / 2, full, r, period=TAU)) / 2 + 0.012
     rz = float(fit.body.rest[fit.piece == 'skull'][:, 2].max()) - hc[2] + 0.012
@@ -1115,8 +1124,9 @@ def helm(parts, fit, mat):
              for t in np.linspace(0.25, -0.38, 6)], 0.008, S_TRIM, n=6)
     if make in HORNS:
         pts, r0 = HORNS[make]
+        past = max(0.0, skull_r[0] - 0.098)   # a broader helm than the man's: its horns start as far out of its side
         for x in (1, -1):
-            P = np.array([hc + np.array([px * x, py, pz]) for px, py, pz in pts])
+            P = np.array([hc + np.array([(px + past) * x, py, pz]) for px, py, pz in pts])
             t = np.linspace(0, 1, 12)
             Q = np.array([np.interp(t, np.linspace(0, 1, len(P)), P[:, k]) for k in range(3)]).T
             rad = r0 * (1 - t) ** 0.9 + 0.003
