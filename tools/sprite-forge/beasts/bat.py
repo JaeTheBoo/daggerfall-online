@@ -1,13 +1,17 @@
 """The giant bat (TEXTURE.258): wings over three metres across on a small dark body, a broad pale-gold face with red
-eyes, an open red mouth with two fangs and tall ears set wide, and two small clawed feet hanging under the chest.
+eyes under a heavy brow, an open red mouth with four fangs and wide round ears, and two small clawed feet hanging
+under the chest.
 Each wing is an arm - humerus, forearm, a hand of four long fingers and a hooked thumb - with a membrane stretched
-from the fingertips back to the body and the leg (wing.py), pale cream on its top side, dark beneath, veined, the
+from the fingertips back to the body and the leg (wing.py), red-brown, lighter on its top side, veined, the
 fingers' tips bare past its edge. The body, head and ears are rigid or skinned on their joints. It flies: nothing
 grounds it.
 
 Rotations are degrees about a joint's rest axes (+X left, +Y back, +Z up; the bat faces -Y). A wing's beat is its
 shoulder turned about the body's long axis (`Wing.flap`): up on + for either wing."""
+import math
+
 import numpy as np
+from mathutils import Matrix
 
 import hides
 import materials
@@ -49,14 +53,14 @@ def palette():
                           relief_scale=90.0, rough=0.85, spec=0.2),
         'face': hides.hide('face', (0.3, 0.2, 0.1), (0.5, 0.36, 0.2), mottle=10.0, grain=60.0, relief=0.2,
                            relief_scale=90.0, rough=0.6, spec=0.3),
-        'wing': hides.two_sided('wing', ((0.32, 0.22, 0.13), (0.46, 0.33, 0.21)),
-                                ((0.12, 0.06, 0.03), (0.2, 0.1, 0.05)),
+        # both sides one red-brown, the top lighter: a hue of its own to each side would grade apart
+        'wing': hides.two_sided('wing', ((0.2, 0.1, 0.055), (0.32, 0.17, 0.09)),
+                                ((0.12, 0.06, 0.033), (0.2, 0.1, 0.055)),
                                 mottle=6.0, rough=0.9, spec=0.15, veins=0.45, vein_scale=9.0),
         'bone': materials.plain('bone', (0.2, 0.1, 0.05), rough=0.5, spec=0.4),
         'eye': materials.plain('eye', (0.4, 0.008, 0.0), rough=0.2, spec=0.7),
         'fang': materials.plain('fang', (0.6, 0.58, 0.52), rough=0.3, spec=0.6),
         'mouth': materials.plain('mouth', (0.25, 0.01, 0.0), rough=0.6, spec=0.2),
-        'crown': materials.plain('crown', (0.35, 0.14, 0.25), rough=0.6, spec=0.2),
         'claw': materials.plain('claw', (0.03, 0.03, 0.03), rough=0.4, spec=0.5),
         'blood': materials.plain('blood', (0.35, 0.0, 0.0), rough=0.4, spec=0.5),
     }
@@ -100,24 +104,32 @@ def build(M):
                                           (1.0, 0.07, 0.07, 0.07)], n=24), M['fur'], ['body'], None)
     body.pieces = [Piece('body', None, None, [(0, 0.05, Z)])]
     skins.append(body)
-    # the face: broad, a brow ridge over the eyes, a short muzzle, the mouth's red lining behind the fangs
-    head = [blob((0, -0.2, Z + 0.06), (0.14, 0.09, 0.1)), blob((0, -0.28, Z + 0.02), (0.08, 0.06, 0.05)),
-            blob((0, -0.27, Z + 0.1), (0.11, 0.03, 0.025))]
-    put(rigid('head', blob_mesh('head', head, res=0.006), M['face']), 'head')
-    put(rigid('crown', blob_mesh('crown', [blob((0, -0.2, Z + 0.15), (0.03, 0.03, 0.02))], res=0.005), M['crown']),
+    # the face: broad, square and snarling, a skull's - a heavy brow over red eyes in deep sockets, a nose leaf
+    # between them, cheeks, a mouth gaping at its front over a red lining with a fang at each corner, above and below
+    head = [blob((0, -0.2, Z + 0.06), (0.15, 0.1, 0.11)), blob((0, -0.28, Z + 0.03), (0.12, 0.05, 0.09)),
+            blob((0, -0.31, Z + 0.1), (0.13, 0.03, 0.03)), blob((0, -0.335, Z + 0.06), (0.035, 0.025, 0.04))]
+    head += [blob((0.09 * x, -0.29, Z + 0.02), (0.05, 0.04, 0.05)) for x in (1, -1)]
+    head += [blob((0.065 * x, -0.335, Z + 0.07), (0.035, 0.025, 0.025), negative=True) for x in (1, -1)]
+    head.append(blob((0, -0.34, Z - 0.03), (0.06, 0.045, 0.05), negative=True))
+    put(rigid('head', blob_mesh('head', head, res=0.005), M['face']), 'head')
+    put(rigid('jaw', tube('jaw', [(0, -0.22, Z - 0.06), (0, -0.315, Z - 0.085)], [(0.0, 0.07, 0.03, 0.03),
+                                                                                 (1.0, 0.06, 0.022, 0.022)],
+                          n=12, step=0.008), M['face']), 'jaw')
+    put(rigid('mouth', blob_mesh('mouth', [blob((0, -0.3, Z - 0.03), (0.06, 0.02, 0.05))], res=0.004), M['mouth']),
         'head')
-    put(rigid('jaw', tube('jaw', [(0, -0.22, Z), (0, -0.28, Z - 0.01)], [(0.0, 0.035, 0.012, 0.012),
-                                                                       (1.0, 0.03, 0.01, 0.01)], n=10, step=0.008),
-              M['face']), 'jaw')
-    put(rigid('mouth', blob_mesh('mouth', [blob((0, -0.3, Z + 0.0), (0.042, 0.014, 0.034))], res=0.004),
-              M['mouth']), 'head')
     for x in (1, -1):
-        put(rigid(f'ear_{x}', blob_mesh(f'ear_{x}', [blob((0.12 * x, -0.18, Z + 0.21), (0.05, 0.014, 0.12),
-                                                           along=(0.4 * x, -0.15, 1.0))], res=0.005), M['face']), 'head')
-        put(rigid(f'eye_{x}', blob_mesh(f'eye_{x}', [blob((0.075 * x, -0.285, Z + 0.08), (0.026, 0.016, 0.022))],
+        # wide round ears at the crown's corners, cupped forward, turned and tipped out
+        ear = blob_mesh(f'ear_{x}', [blob((0, 0, 0), (0.075, 0.02, 0.1)),
+                                     blob((0, -0.012, 0.01), (0.055, 0.013, 0.08), negative=True)], res=0.004)
+        ear.transform(Matrix.Translation((0.14 * x, -0.19, Z + 0.2)) @ Matrix.Rotation(math.radians(25 * x), 4, 'Y')
+                      @ Matrix.Rotation(math.radians(35 * x), 4, 'Z'))
+        put(rigid(f'ear_{x}', ear, M['face']), 'head')
+        put(rigid(f'eye_{x}', blob_mesh(f'eye_{x}', [blob((0.065 * x, -0.318, Z + 0.068), (0.026, 0.016, 0.02))],
                                          res=0.003), M['eye']), 'head')
-        put(rigid(f'fang_{x}', _cone(f'fang_{x}', (0.03 * x, -0.31, Z + 0.04), (0.03 * x, -0.315, Z - 0.01), 0.009),
-                  M['fang']), 'head')
+        put(rigid(f'fang_{x}', _cone(f'fang_{x}', (0.045 * x, -0.345, Z + 0.015), (0.042 * x, -0.35, Z - 0.035),
+                                     0.011), M['fang']), 'head')
+        put(rigid(f'fang_lo_{x}', _cone(f'fang_lo_{x}', (0.045 * x, -0.33, Z - 0.075), (0.043 * x, -0.34, Z - 0.035),
+                                        0.009), M['fang']), 'jaw')
     for s in 'LR':
         x = 1.0 if s == 'L' else -1.0
         m = lambda p: Wing.mirror(p, s)   # noqa: E731

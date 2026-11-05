@@ -35,7 +35,8 @@ def coat(dark, mane_dark, mane_light, extra=None):
     mats = {
         'fur': hides.hide('fur', dark, tuple(c * 1.8 for c in dark), mottle=10.0, grain=45.0, grain_share=0.35,
                           soft=0.2, relief=0.5, relief_scale=45.0, rough=0.85, spec=0.2, stretch=(1.0, 0.7, 0.6)),
-        'mane': materials.speckle('mane', mane_dark, mane_light, scale=50.0, at=0.4, rough=0.8, metal=0.0),
+        'mane': hides.hide('mane', mane_dark, mane_light, mottle=10.0, grain=55.0, grain_share=0.5, relief=0.5,
+                           relief_scale=45.0, rough=0.85, spec=0.2, stretch=(1.0, 0.4, 0.6)),   # streaked locks
         'claw': materials.plain('claw', (0.03, 0.025, 0.02), rough=0.3, spec=0.6),
         'eye': materials.plain('eye', (0.4, 0.008, 0.0), rough=0.2, spec=0.7),
         'tooth': materials.plain('tooth', (0.35, 0.34, 0.31), rough=0.3, spec=0.6),

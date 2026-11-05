@@ -436,6 +436,7 @@ def main():
         S.update(fit_shape(cloud, beast, spec, refs, args.iters, [k for k in args.keys.split(',') if k], only))
         beastshape.write_shape(args.spec.replace('.json', '-shape.json'), S)
         return
+    import forge
     out_path = args.spec.replace('.json', '-fit.json')
     fitted = dict(beastforge.FIT)
     todo = [r for r in range(len(spec['records'])) if not only or r in only]
@@ -445,8 +446,7 @@ def main():
             fitted.update(adjs)
             print('\n'.join(lines), flush=True)
             fit.write_fit(out_path, fitted)
-    import forge
-    forge.write_spec(args.spec, spec)
+            forge.write_spec(args.spec, spec)   # each record's place kept as it lands, as its poses are
 
 
 if __name__ == '__main__':

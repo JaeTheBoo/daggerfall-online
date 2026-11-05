@@ -7,7 +7,7 @@ forward on -X; a trunk, neck or head pitches nose-down on +X; the tail rises on 
 import math
 
 import numpy as np
-from mathutils import Vector
+from mathutils import Matrix, Vector
 
 import hides
 import materials
@@ -26,14 +26,15 @@ JOINTS = {
     'neck': ('chest', (0.0, -0.27, 0.37)),
     'head': ('neck', (0.0, -0.36, 0.39)),
     'jaw': ('head', (0.0, -0.40, 0.30)),
+    'wound': ('head', (0.07, -0.55, 0.33)),    # shown only as it is struck
 }
 for k in range(TAIL):
     JOINTS[f'tail_{k}'] = ('pelvis' if k == 0 else f'tail_{k - 1}', (0.0, 0.50 + TAIL_STEP * k, 0.35))
 for s, x in (('L', 1.0), ('R', -1.0)):
     JOINTS.update({
         f'shoulder_{s}': ('chest', (0.15 * x, -0.15, 0.31)),
-        f'elbow_{s}': (f'shoulder_{s}', (0.19 * x, -0.10, 0.17)),
-        f'wrist_{s}': (f'elbow_{s}', (0.19 * x, -0.20, 0.05)),
+        f'elbow_{s}': (f'shoulder_{s}', (0.21 * x, -0.10, 0.17)),
+        f'wrist_{s}': (f'elbow_{s}', (0.23 * x, -0.20, 0.05)),
         f'hip_{s}': ('pelvis', (0.20 * x, 0.24, 0.35)),
         f'knee_{s}': (f'hip_{s}', (0.25 * x, 0.07, 0.19)),
         f'hock_{s}': (f'knee_{s}', (0.22 * x, 0.30, 0.07)),
@@ -47,12 +48,12 @@ TAIL_JOINTS = ['pelvis'] + [f'tail_{k}' for k in range(TAIL)]
 
 # the trunk, rump to neck: (share of the path, half width, up, down[, lift])
 TRUNK_PATH = [(0, 0.56, 0.37), (0, 0.42, 0.41), (0, 0.24, 0.43), (0, 0.02, 0.41), (0, -0.17, 0.35), (0, -0.30, 0.33)]
-TRUNK = [(0.0, 0.03, 0.03, 0.03), (0.05, 0.13, 0.12, 0.13), (0.16, 0.25, 0.17, 0.2), (0.33, 0.30, 0.19, 0.23),
-         (0.55, 0.28, 0.17, 0.22), (0.78, 0.22, 0.11, 0.17), (0.92, 0.16, 0.12, 0.13), (1.0, 0.13, 0.11, 0.11)]
+TRUNK = [(0.0, 0.03, 0.03, 0.03), (0.05, 0.10, 0.13, 0.14), (0.16, 0.18, 0.19, 0.22), (0.33, 0.205, 0.22, 0.25),
+         (0.55, 0.195, 0.2, 0.24), (0.78, 0.16, 0.13, 0.19), (0.92, 0.135, 0.13, 0.14), (1.0, 0.115, 0.12, 0.12)]
 # the head, nape to the snout's tip: a broad skull swelling at the cheeks, carried high, tapering to the nose
 HEAD_PATH = [(0, -0.25, 0.39), (0, -0.36, 0.39), (0, -0.47, 0.355), (0, -0.60, 0.315), (0, -0.64, 0.31)]
-HEAD = [(0.0, 0.12, 0.10, 0.10), (0.25, 0.16, 0.105, 0.10), (0.45, 0.14, 0.085, 0.085), (0.7, 0.08, 0.06, 0.06),
-        (0.9, 0.045, 0.04, 0.035), (1.0, 0.014, 0.012, 0.012)]
+HEAD = [(0.0, 0.13, 0.11, 0.10), (0.25, 0.185, 0.125, 0.105), (0.45, 0.16, 0.10, 0.09), (0.7, 0.095, 0.07, 0.065),
+        (0.9, 0.05, 0.045, 0.04), (1.0, 0.016, 0.014, 0.014)]
 FORE = [(0.0, 0.075, 0.08, 0.08), (0.3, 0.055, 0.055, 0.055), (0.45, 0.045, 0.045, 0.045), (0.8, 0.032, 0.03, 0.03),
         (0.88, 0.04, 0.022, 0.022), (1.0, 0.04, 0.012, 0.012)]   # a palm at the end for its five toes
 HIND = [(0.0, 0.13, 0.15, 0.15), (0.22, 0.12, 0.12, 0.12), (0.35, 0.075, 0.07, 0.07), (0.6, 0.04, 0.035, 0.035),
@@ -78,6 +79,7 @@ def palette():
         'tooth': plain('tooth', (0.55, 0.55, 0.52), rough=0.35, spec=0.6),
         'claw': plain('claw', (0.012, 0.012, 0.012), rough=0.4, spec=0.5),
         'mouth': plain('mouth', (0.06, 0.008, 0.006), rough=0.7, spec=0.2),
+        'blood': plain('blood', (0.35, 0.0, 0.0), rough=0.4, spec=0.5),
     }
     for name, f in materials.TINT.items():
         if name in mats:
@@ -90,7 +92,7 @@ def palette():
 
 
 # a material's colour class in the reference (`ref_class`): fur 1, the eyes' red 2, teeth and claws' white 3
-CLASS = {'eye': 2, 'tooth': 3}
+CLASS = {'eye': 2, 'blood': 2, 'tooth': 3}
 GRADE_RGB = ('fur', 'tail')   # graded channel by channel onto the reference under them (beastcolour.py)
 
 
@@ -130,8 +132,8 @@ def build(M):
               Piece('head', tube('head', HEAD_PATH, HEAD, n=36), _head_weights, HEAD_PATH,
                     size=('head_s', rest('head')[:]))]
     # cheeks, a brow over each eye and the nose's pad on the head, a shoulder over each foreleg
-    blobs = [blob((0.10 * x, -0.43, 0.32), (0.08, 0.075, 0.06)) for x in (1, -1)]
-    blobs += [blob((0.07 * x, -0.40, 0.43), (0.04, 0.05, 0.025)) for x in (1, -1)]
+    blobs = [blob((0.115 * x, -0.44, 0.32), (0.09, 0.08, 0.065)) for x in (1, -1)]
+    blobs += [blob((0.085 * x, -0.42, 0.455), (0.045, 0.055, 0.028)) for x in (1, -1)]
     pieces.append(Piece('cheeks', blob_mesh('cheeks', blobs, res=0.005),
                         lambda p: weights_over(j, ['head'], np.ones((len(p), 1))), [(0, -0.42, 0.36)],
                         size=('head_s', rest('head')[:])))
@@ -167,24 +169,33 @@ def build(M):
                            [(0, 0.10, 0.045), (0.5, 0.085, 0.035), (1, 0.04, 0.02)], M['fur'], n=12)), 'jaw', 'head')
     put(rigid('palate', loft('palate', (0, -0.38, 0.30), (0, -0.59, 0.28),
                               [(0, 0.095, 0.006), (1, 0.035, 0.004)], M['mouth'], n=10)), 'head', 'head')
+    put(rigid('tongue', loft('tongue', (0, -0.38, 0.318), (0, -0.56, 0.292),
+                              [(0, 0.075, 0.014), (1, 0.03, 0.008)], M['mouth'], n=10)), 'jaw', 'head')
+    put(rigid('throat', blob_mesh('throat', [blob((0, -0.42, 0.30), (0.075, 0.05, 0.035))], res=0.004), M['mouth']),
+        'head', 'head')
     for x in (1, -1):
         put(rigid(f'incisor_up_{x}', loft(f'incisor_up_{x}', (0.02 * x, -0.605, 0.305), (0.022 * x, -0.63, 0.195),
-                                           [(0, 0.021, 0.011), (0.7, 0.019, 0.01), (1, 0.006, 0.004)], M['tooth'],
+                                           [(0, 0.025, 0.013), (0.7, 0.022, 0.012), (1, 0.007, 0.005)], M['tooth'],
                                            n=8)), 'head', 'head')
         put(rigid(f'incisor_lo_{x}', loft(f'incisor_lo_{x}', (0.015 * x, -0.565, 0.26), (0.017 * x, -0.60, 0.33),
-                                           [(0, 0.016, 0.009), (1, 0.005, 0.003)], M['tooth'], n=8)), 'jaw', 'head')
-        for k in range(5):   # the cheek teeth along each rim, the gape's white ring head on
-            t = k / 4
+                                           [(0, 0.02, 0.011), (1, 0.006, 0.004)], M['tooth'], n=8)), 'jaw', 'head')
+        for k in range(5):   # the teeth along each rim, a fang at the front: the gape's white ring head on
+            t, fang = k / 4, 1.8 if k == 0 else 1.0
             cx, cy = (0.03 + 0.04 * t) * x, -0.56 + 0.12 * t
-            put(rigid(f'tooth_up{x}{k}', loft(f'tooth_up{x}{k}', (cx, cy, 0.30), (cx, cy, 0.275),
-                                              [(0, 0.01, 0.008), (1, 0.003, 0.003)], M['tooth'], n=6)), 'head', 'head')
-            put(rigid(f'tooth_lo{x}{k}', loft(f'tooth_lo{x}{k}', (cx * 0.95, cy, 0.29), (cx * 0.95, cy, 0.315),
-                                              [(0, 0.009, 0.007), (1, 0.003, 0.003)], M['tooth'], n=6)), 'jaw', 'head')
-        # the ears: big, round, thin and pale, standing up from the back of the skull, cupped forward and out
-        put(rigid(f'ear_{x}', blob_mesh(f'ear_{x}', [blob((0.11 * x, -0.31, 0.50), (0.075, 0.012, 0.09),
-                                                           along=(0.6 * x, -0.35, 0.8))], res=0.004), M['ear']),
-            'head', 'head')
-        put(rigid(f'eye_{x}', blob_mesh(f'eye_{x}', [blob((0.115 * x, -0.45, 0.39), (0.022, 0.05, 0.02),
+            put(rigid(f'tooth_up{x}{k}', loft(f'tooth_up{x}{k}', (cx, cy, 0.30), (cx, cy, 0.30 - 0.032 * fang),
+                                              [(0, 0.014 * fang ** 0.5, 0.011), (1, 0.003, 0.003)], M['tooth'], n=6)),
+                'head', 'head')
+            lo = (cx * 0.95, cy, 0.29)
+            put(rigid(f'tooth_lo{x}{k}', loft(f'tooth_lo{x}{k}', lo, (lo[0], cy, 0.29 + 0.03 * fang),
+                                              [(0, 0.013 * fang ** 0.5, 0.01), (1, 0.003, 0.003)], M['tooth'], n=6)),
+                'jaw', 'head')
+        # the ears: big, round, thin and pale, standing up and out from the back of the skull, hollowed forward
+        ear = blob_mesh(f'ear_{x}', [blob((0, 0, 0), (0.08, 0.022, 0.095)),
+                                     blob((0, -0.014, 0.01), (0.06, 0.014, 0.075), negative=True)], res=0.004)
+        ear.transform(Matrix.Translation((0.15 * x, -0.30, 0.55)) @ Matrix.Rotation(math.radians(30 * x), 4, 'Y')
+                      @ Matrix.Rotation(math.radians(40 * x), 4, 'Z'))   # turned out and tipped out from the skull
+        put(rigid(f'ear_{x}', ear, M['ear']), 'head', 'head')
+        put(rigid(f'eye_{x}', blob_mesh(f'eye_{x}', [blob((0.135 * x, -0.46, 0.395), (0.026, 0.055, 0.024),
                                                            along=(0.35 * x, -1.0, 0.05))],
                                          res=0.003), M['eye']), 'head', 'head')
     put(rigid('nose', blob_mesh('nose', [blob((0, -0.638, 0.30), (0.02, 0.014, 0.016))], res=0.003), M['skin']),
@@ -204,6 +215,16 @@ def build(M):
             b = a + Vector((math.sin(a_) * 0.08 * x, -math.cos(a_) * 0.08, -0.015))
             put(rigid(f'toe_{s}{k}', loft(f'toe_{s}{k}', a[:], b[:], [(0, 0.009, 0.007), (1, 0.002, 0.002)],
                                           M['claw'], n=6, subsurf=1)), f'hock_{s}')
+    # the wound: a fan of droplets flung out from the snout's left, and splashes over the face
+    w, rng = np.array(rest('wound')[:]), np.random.default_rng(255)
+    drops = []
+    for t in np.linspace(0.08, 1.0, 34):
+        off = rng.normal(0, 0.05 * t + 0.01, 3) * (0.3, 1.0, 1.0)
+        drops.append(blob(tuple(w + np.array((0.34, -0.05, 0.07)) * t + off), (0.011 - 0.005 * t,) * 3))
+    for c, r in (((-0.135, -0.44, 0.43), (0.05, 0.05, 0.04)), ((-0.09, -0.36, 0.49), (0.04, 0.04, 0.03)),
+                 ((-0.1, -0.52, 0.36), (0.035, 0.04, 0.03)), ((0.08, -0.54, 0.35), (0.03, 0.035, 0.03))):
+        drops.append(blob(c, r))
+    put(rigid('blood', blob_mesh('blood', drops, res=0.004), M['blood']), 'wound')
     return [body, tail], parts
 
 
@@ -263,8 +284,8 @@ def walk(frame, n=8):
 ATTACK = [
     {'pelvis': (6, 0, 0), 'neck': (2, 0, 0), 'head': (4, 0, 0), 'jaw': (8, 0, 0)},
     {'pelvis': (-10, 0, 0), 'neck': (-10, 0, 0), 'head': (-4, 0, 0), 'jaw': (25, 0, 0)},
-    {'pelvis': (-28, 0, 0), 'spine': (-6, 0, 0), 'neck': (-14, 0, 0), 'head': (4, 0, 0), 'jaw': (75, 0, 0)},
-    {'pelvis': (-30, 0, 0), 'spine': (-8, 0, 0), 'neck': (-8, 0, 0), 'head': (12, 0, 0), 'jaw': (75, 0, 0)},
+    {'pelvis': (-28, 0, 0), 'spine': (-6, 0, 0), 'neck': (-14, 0, 0), 'head': (-16, 0, 0), 'jaw': (75, 0, 0)},
+    {'pelvis': (-30, 0, 0), 'spine': (-8, 0, 0), 'neck': (-8, 0, 0), 'head': (-10, 0, 0), 'jaw': (75, 0, 0)},
     {'pelvis': (-10, 0, 0), 'neck': (4, 0, 0), 'head': (14, 0, 0), 'jaw': (40, 0, 0)},
     {'pelvis': (4, 0, 0), 'neck': (2, 0, 0), 'head': (6, 0, 0), 'jaw': (6, 0, 0)},
 ]
@@ -313,7 +334,7 @@ def pose_for(anim, frame, yaw, adj=None):
     rot, planted = ANIMS[anim](frame)
     for j, d in adj.get('rot', {}).items():
         rot[j] = tuple(a + b for a, b in zip(rot.get(j, (0, 0, 0)), d))
-    p = Pose(SKELETON, rot, yaw=yaw + adj.get('turn', 0.0))
+    p = Pose(SKELETON, rot, yaw=yaw + adj.get('turn', 0.0), scales={'wound': 1.0 if anim == 'hurt' else 0.0})
     grounded(p, planted)
     p.root_loc.z += adj.get('lift', 0.0)
     return p

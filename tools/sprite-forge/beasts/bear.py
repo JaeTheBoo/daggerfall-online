@@ -145,8 +145,9 @@ def walk(frame, n=4):
 # the strike: crouched forward on all fours, then leaning in reared, one forepaw raised over the head and one swept
 # wide, both swept forward, and coming down. Each frame's pitch, the jaw, and each arm's (shoulder swing, its spread
 # out, elbow): the left and the right swing apart, as Daggerfall's do
-ATTACK = [(6, 25, (-25, 0, 25), (-25, 0, 25)), (-55, 35, (-125, -25, 15), (-70, -55, 20)),
-          (-60, 30, (-165, -20, 10), (-60, -70, 5)), (-45, 20, (-95, -15, 10), (-75, -30, 10))]
+# (solved for Daggerfall's paws' places: the left high and out, the right out at the shoulder's height)
+ATTACK = [(6, 25, (-25, 0, 25), (-25, 0, 25)), (-55, 35, (-15, -36, -5), (13, -40, -5)),
+          (-60, 30, (-41, -72, -5), (14, -51, -5)), (-45, 20, (-3, -17, -5), (18, -24, -5))]
 
 
 def attack(frame, n=4):
@@ -184,7 +185,7 @@ def hurt(frame, n=1):
 def idle(frame, n=1):
     rot = PLAN.walk_legs(0.0, 0.6)
     rot['hip_R'] = (rot['hip_R'][0] + 20, 0, 0)   # the far hind leg stretched back
-    rot.update({'neck': (12, 0, 0), 'head': (4, 0, 0), 'jaw': (6, 0, 0)})
+    rot.update({'neck': (12, 0, 0), 'head': (-12, 0, 0), 'jaw': (6, 0, 0)})   # the face toward the viewer
     return rot, None, 0.0
 
 

@@ -25,12 +25,12 @@ LEG_TOP = 0.05                              # the stretch of a leg inside the bo
 
 
 def _radii(femur):
-    """A leg's girth at shares of its length, keyed to its own joints: slim and even, swelling at the knee and the
-    ankle, ending blunt."""
+    """A leg's girth at shares of its length, keyed to its own joints: a thick femur tapering to the knee, swelling
+    at the knee and the ankle, ending in a slim point."""
     total = LEG_TOP + femur + sum(BONES)
     knee, ankle = (LEG_TOP + femur) / total, (LEG_TOP + femur + BONES[0]) / total
-    return ((0.0, 0.075), (knee - 0.03, 0.06), (knee, 0.072), (knee + 0.04, 0.055), (ankle - 0.02, 0.045),
-            (ankle, 0.055), (ankle + 0.03, 0.04), (1.0, 0.026))
+    return ((0.0, 0.1), (knee - 0.03, 0.075), (knee, 0.08), (knee + 0.04, 0.065), (ankle - 0.02, 0.05),
+            (ankle, 0.055), (ankle + 0.03, 0.042), (1.0, 0.02))
 
 
 # Daggerfall's spider carries its knees a metre up and far out from its body, and drops each leg straight down from
@@ -143,9 +143,9 @@ def build(M):
                for a in np.linspace(0, 2 * math.pi, 5)[:-1]]
     put(rigid('rosette', blob_mesh('rosette', rosette, res=0.006), M['mark']), 'thorax', 'thorax')
     for x in (1, -1):
-        put(rigid(f'eye_{x}', blob_mesh(f'eye_{x}', [blob((0.15 * x, -0.52, 0.8), (0.04, 0.04, 0.04))], res=0.004),
+        put(rigid(f'eye_{x}', blob_mesh(f'eye_{x}', [blob((0.15 * x, -0.52, 0.8), (0.05, 0.05, 0.05))], res=0.004),
                   M['eye']), 'thorax', 'thorax')
-        put(rigid(f'glint_{x}', blob_mesh(f'glint_{x}', [blob((0.15 * x, -0.555, 0.8), (0.013, 0.012, 0.013))],
+        put(rigid(f'glint_{x}', blob_mesh(f'glint_{x}', [blob((0.15 * x, -0.565, 0.8), (0.015, 0.012, 0.015))],
                                            res=0.003), M['glint']), 'thorax', 'thorax')
         for k, ex in enumerate((0.03, 0.07)):
             put(rigid(f'eyelet_{x}{k}', blob_mesh(f'eyelet_{x}{k}', [blob((ex * x, -0.54, 0.78), (0.018,) * 3)],
@@ -157,7 +157,7 @@ def build(M):
         x = 1.0 if s == 'L' else -1.0
         f0 = rest(f'fang_{s}')
         chel = tube(f'chel_{s}', [f0[:], (f0.x, f0.y - 0.05, f0.z - 0.15), (f0.x - 0.01 * x, f0.y - 0.08, f0.z - 0.3)],
-                    [(0.0, 0.065, 0.065, 0.065), (0.5, 0.055, 0.055, 0.055), (1.0, 0.03, 0.03, 0.03)], n=12,
+                    [(0.0, 0.085, 0.085, 0.085), (0.5, 0.08, 0.08, 0.08), (1.0, 0.04, 0.04, 0.04)], n=12,
                     up=(0, -1, 0))
         put(rigid(f'chel_{s}', chel, M['thorax']), f'fang_{s}')
         tip = (f0.x - 0.01 * x, f0.y - 0.08, f0.z - 0.3)

@@ -104,10 +104,10 @@ def ref_class(rgb):
 
 def _horn(x):
     """A horn curled in a flat ring on the side of the skull's back, seen edge on from before."""
-    c = np.array((0.27 * x, -0.18, 1.72))
+    c = np.array((0.29 * x, -0.18, 1.72))
     turns = np.linspace(math.pi * 0.9, -math.pi * 0.7, 13)
     pts = [tuple(c + np.array((0.0, 0.09 * math.sin(a), 0.09 * math.cos(a)))) for a in turns]
-    return tube(f'horn_{x}', pts, [(0.0, 0.022, 0.022, 0.022), (1.0, 0.012, 0.012, 0.012)], n=10, up=(1, 0, 0),
+    return tube(f'horn_{x}', pts, [(0.0, 0.032, 0.032, 0.032), (1.0, 0.018, 0.018, 0.018)], n=10, up=(1, 0, 0),
                 step=0.01)
 
 

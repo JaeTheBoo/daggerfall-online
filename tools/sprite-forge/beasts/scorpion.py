@@ -21,7 +21,7 @@ from body import blob, blob_mesh
 BODY_Z = 0.8
 LEG_BEARING = (55.0, 80.0, 102.0, 125.0)
 LEG_ROOT_Y = (-0.55, -0.22, 0.12, 0.45)
-LEG_RADII = ((0.0, 0.075), (0.4, 0.062), (0.43, 0.07), (0.75, 0.055), (0.78, 0.06), (0.9, 0.05), (1.0, 0.035))
+LEG_RADII = ((0.0, 0.1), (0.4, 0.08), (0.43, 0.09), (0.75, 0.07), (0.78, 0.075), (0.9, 0.06), (1.0, 0.04))
 # Daggerfall's legs are table legs: the femur out and up to a knee over a metre high, the tibia straight down, a toe
 LEGS = {(s, k): Leg(f'{s}{k}', s, 'body', (0.26 * (1 if s == 'L' else -1), LEG_ROOT_Y[k], BODY_Z - 0.08),
                     LEG_BEARING[k], (0.95, 0.85, 0.3), rise=0.55, fall=0.98, reach=0.18, radii=LEG_RADII)
