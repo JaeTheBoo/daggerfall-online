@@ -27,8 +27,8 @@ from shapes import sheet
 MATERIALS = ('Leather', 'Chain', 'Iron', 'Steel', 'Silver', 'Elven', 'Dwarven', 'Mithril', 'Adamantium', 'Ebony',
              'Orcish', 'Daedric')
 PIECES = ('helm', 'cuirass', 'pauldrons', 'gauntlets', 'greaves', 'boots')
-SLOTS = ('plate', 'trim', 'strap', 'fur', 'glow', 'mail', 'leather', 'dark')
-S_PLATE, S_TRIM, S_STRAP, S_FUR, S_GLOW, S_MAIL, S_LEATHER, S_DARK = range(len(SLOTS))
+SLOTS = ('plate', 'trim', 'strap', 'fur', 'glow', 'mail', 'leather', 'dark', 'horn')
+S_PLATE, S_TRIM, S_STRAP, S_FUR, S_GLOW, S_MAIL, S_LEATHER, S_DARK, S_HORN = range(len(SLOTS))
 
 # each culture's hand, drawn for a sprite, where a pixel is 1.6 cm and nothing finer than two of them reads. Every
 # set is cut as Daggerfall cuts its armoured folk's - a muscled breastplate (its depth), broad lames to the hips under
@@ -44,9 +44,8 @@ STYLE = {
                 'paul': {'make': 'round', 'size': 0.9, 'lames': 1}},
     'Chain': {'kind': 'chain', 'under': ('cloth', (46, 103, 103)), 'gap': 0.006, 'thick': 0.004, 'lames': 0,
               'edge': 0.0, 'helm': 'coif', 'toe': 'round', 'paul': {'make': 'mail', 'size': 0.9, 'lames': 0}},
-    'Iron': {'under': ('cloth', (92, 60, 34)), 'gap': 0.012, 'thick': 0.006, 'lames': 1, 'edge': 0.006,
-             'muscle': 0.9, 'studs': 6, 'fur': 'collar', 'pteruges': True, 'loin': (65, 98, 37), 'helm': 'horned',
-             'toe': 'round',
+    'Iron': {'under': 'mail', 'gap': 0.012, 'thick': 0.006, 'lames': 1, 'edge': 0.0, 'plain': True, 'muscle': 1.0,
+             'fauld': False, 'loin': (65, 98, 37), 'helm': 'horned', 'toe': 'round',
              'paul': {'make': 'round', 'size': 0.95, 'lames': 2, 'fur': True}},
     'Steel': {'under': 'mail', 'keel': 0.006, 'gap': 0.011, 'thick': 0.006, 'lames': 2,
               'edge': 0.0, 'plain': True, 'muscle': 1.0, 'helm': 'guard', 'toe': 'round',
@@ -104,7 +103,7 @@ CLOSE_UP = {
 FULL = {'arms': 'full', 'tassets': True, 'cuisse': True, 'bare_arms': False}
 COVERAGE = {'Leather': {'arms': None, 'tassets': False, 'cuisse': False, 'bare_arms': True},
          'Chain': {'arms': 'short', 'cuisse': False, 'bare_arms': True},
-         'Iron': {'arms': 'couter', 'cuisse': False, 'bare_arms': True},
+         'Iron': {'cuisse': False, 'tassets': False},
          'Silver': {'arms': 'couter'},
          'Elven': {'arms': None, 'tassets': False, 'cuisse': False},
          'Mithril': {'arms': 'couter', 'tassets': False, 'cuisse': False},
@@ -118,7 +117,7 @@ for _m in STYLE:
 # matte, their trim dark; silver, elven and ebony keen, their trim bright; dwarven and daedric trim darker than their
 # plate. Mithril's, adamantium's, ebony's and orcish's ramps end in a run of blacks, so their plate is lit higher up
 # its ramp, its colour showing past its shadows
-FINISH = {'Leather': (0.4, 0.4, 1.0), 'Chain': (0.4, 0.4, 1.0), 'Iron': (0.4, 0.45, 0.7),
+FINISH = {'Leather': (0.4, 0.4, 1.0), 'Chain': (0.4, 0.4, 1.0), 'Iron': (0.4, 0.5, 0.7),
           'Steel': (0.4, 0.42, 1.3), 'Silver': (0.4, 0.16, 1.45), 'Elven': (0.4, 0.18, 1.4),
           'Dwarven': (0.4, 0.26, 0.6), 'Mithril': (0.8, 0.18, 1.2), 'Adamantium': (0.8, 0.22, 0.65),
           'Ebony': (0.75, 0.12, 1.2), 'Orcish': (0.75, 0.42, 0.6), 'Daedric': (0.4, 0.22, 0.45)}
@@ -136,6 +135,7 @@ FUR = (96, 78, 58)
 LEATHER = (84, 50, 28)
 STRAP = (56, 36, 22)
 DARK = (18, 16, 18)
+BONE = (206, 182, 136)   # a horn's or a tusk's, as Daggerfall's horned helms carry them: never metal
 UNDER_PUSH = 0.0025   # the under-suit off the skin
 SKIRT_PUSH = 0.007    # the mail skirt off the under-suit at the waist, hanging looser down the thighs
 
@@ -155,6 +155,7 @@ def palette(material, M):
            'strap': materials.plain(f'leather.{material}.strap', lin(STRAP), rough=0.65, spec=0.35),
            'fur': materials.plain(f'leather.{material}.fur', lin(FUR), rough=0.98, spec=0.05),
            'dark': materials.plain(f'leather.{material}.dark', lin(DARK), rough=0.9, spec=0.1),
+           'horn': materials.plain(f'horn.{material}', lin(BONE), rough=0.45, spec=0.4),
            'mail': materials.chain(f'metal.{material}.mail', (0.05, 0.05, 0.05), (0.36, 0.36, 0.36))}
     if material == 'Leather':
         out['plate'], out['trim'] = out['leather'], out['strap']
@@ -465,7 +466,8 @@ def cuirass(parts, fit, mat):
     if s.get('plain'):   # Daggerfall's guard: the belly's plate under the breastplate, the abs carried down it, and
         g = fit.band(torso, np.linspace(1.215, 1.09, 18), gap - 0.001, th=angles(144), bulge=sculpt)   # a broad fauld
         solid(spine, g, thick, S_PLATE)
-        solid(pelvis, fit.band(torso, np.linspace(1.095, 0.95, 6), gap + 0.004), thick, S_PLATE)
+        if s.get('fauld', True):   # the hips plated; else the mail under shows below the belt (the barbarian's)
+            solid(pelvis, fit.band(torso, np.linspace(1.095, 0.95, 6), gap + 0.004), thick, S_PLATE)
         _belt(pelvis, fit, 1.085, out=0.01)
     elif s.get('mailskirt'):   # the mail skirt hangs from under one lame at the waist
         _lames(fit, spine, torso, 1.19, 1.1, 1, gap + 0.002)
@@ -977,8 +979,8 @@ def _toward_axis(g):
 # -- the helm
 
 HORNS = {   # (points from the temple, metres off the skull's centre; the root's radius)
-    'horned': ([(0.07, -0.02, 0.07), (0.15, -0.04, 0.10), (0.21, -0.06, 0.18), (0.21, -0.10, 0.27),
-                (0.18, -0.12, 0.31)], 0.03),
+    'horned': ([(0.07, -0.01, 0.035), (0.12, -0.015, 0.035), (0.165, -0.025, 0.06), (0.19, -0.035, 0.1),
+                (0.195, -0.05, 0.145), (0.18, -0.065, 0.18)], 0.034),   # out wide from the temples, then curling up
     'winged': ([(0.08, 0.0, 0.08), (0.12, 0.03, 0.13), (0.13, 0.08, 0.18)], 0.02),
     'orcish': ([(0.07, -0.10, -0.06), (0.12, -0.16, -0.02), (0.13, -0.19, 0.07), (0.10, -0.18, 0.14)], 0.03),
     'daedric': ([(0.06, 0.0, 0.11), (0.14, 0.04, 0.18), (0.21, 0.13, 0.24), (0.24, 0.25, 0.25), (0.23, 0.33, 0.21)],
@@ -1035,7 +1037,7 @@ def helm(parts, fit, mat):
         fur(m, pts[::2], o[::2], 0.04, S_FUR, rows=1, seed=5)
         _hang_all(parts, mat, [('armour_helm', m, 'head')])
         return
-    plain = make == 'guard'   # Daggerfall's guard's cap: smooth, drawn up high, no rim, brow, neck guard or comb
+    plain = make == 'guard' or s.get('plain')   # Daggerfall's cap: smooth, no rim, brow, neck guard or comb
     if not plain:
         tube(m, _out(sk, 0, 0.003)[0], max(s.get('edge', 0.0), 0.005), S_TRIM, n=6, closed=True)
         back = math.pi / 2
@@ -1080,7 +1082,7 @@ def helm(parts, fit, mat):
             t = np.linspace(0, 1, 12)
             Q = np.array([np.interp(t, np.linspace(0, 1, len(P)), P[:, k]) for k in range(3)]).T
             rad = r0 * (1 - t) ** 0.9 + 0.003
-            tube(m, Q, rad, S_TRIM, n=8)
+            tube(m, Q, rad, S_HORN if make in ('horned', 'orcish') else S_TRIM, n=8)   # bone, or a daedra's metal
     if make in ('elven', 'winged_tall'):   # two broad fans swept back off the temples
         for x in (1, -1):
             base = hc + np.array([(rx + 0.005) * x, 0.02, 0.03])

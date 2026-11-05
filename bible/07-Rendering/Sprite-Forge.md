@@ -203,13 +203,18 @@ Every set is cut as Daggerfall cuts its armoured folk (`armour.py` `STYLE`). Eac
 lames to the hips under a dark belt, and an open helm, its brow just above the eyes and its back over the nape. The
 lighter sets (leather, iron, silver, elven, orcish) hang a cloth panel before and behind from the belt (`loin`), which
 swings with the thighs as the class fighters' panels do. A culture is told by its helm's crown, its pauldrons, its
-trim and its colour. Iron has horns and a fur collar, mithril wings, elven fans, dwarven ear-discs and a boss,
+trim and its colour. Iron has bone horns, mithril wings, elven fans, dwarven ear-discs and a boss,
 adamantium a blade crest, ebony fins, orcish tusks, and daedric horns over a glowing seam.
 
 Steel is Daggerfall's guard (TEXTURE.399; `plain`). Its cap is drawn up to a point over narrow cheek guards and a
 nasal. Its breastplate runs to the neck, carved into pecs and three rows of abs, each block lit along its top with
 a dark groove under it; the woman's has the abs alone. A belly plate and a broad fauld run under its belt. Its arms
 and legs are smooth plates with round elbow and knee cops, and its boots are cuffed, all without rims or wings.
+
+Iron is Daggerfall's horned fighter (TEXTURE.478): the guard's smooth plate and carved breast over mail, full plate
+arms, and its thighs in mail under a green panel before and behind, with no fauld or tassets. Its cap carries bone
+horns (`S_HORN`, never metal) that sweep out wide from the temples and curl up to the crown's height. Orcish tusks
+are bone too.
 
 Under a helm the face is a layer of its own (`face_<set>`), painted as Daggerfall paints its helmed faces
 (`layers.py` `painted_face`). It is drawn in their browns, from (47, 31, 15) to about (173, 127, 78), and never
@@ -241,7 +246,7 @@ their plates, and so do seven of the sets:
 | --- | --- | --- | --- |
 | Leather | bare | no tassets; a knee guard and shin | green, arms bare |
 | Chain | mail to above the elbow | mail from just above the knee | teal, arms bare |
-| Iron | the couters alone, strapped on | tassets on leather strips, no cuisses | brown, arms bare |
+| Iron | full plate | mail thighs, no tassets or cuisses | mail |
 | Silver | the couters alone | tassets and cuisses | teal |
 | Elven | none | none | green |
 | Mithril | the couters alone | none | mail |
