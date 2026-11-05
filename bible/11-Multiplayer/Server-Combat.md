@@ -1,12 +1,12 @@
 # Server Combat
 
-How the game server runs a dungeon's foes and judges the blows on them. It runs only when the server starts with
-`GS_FOES=1` and the player joins with `?gs=` on the page. Without that, a dungeon's foes run as
+How the game server runs a dungeon's foes and judges the blows on them and by them. It runs only when the server
+starts with `GS_FOES=1` and the player joins with `?gs=` on the page. Without that, a dungeon's foes run as
 `Multiplayer.md` says: the room's host steps them and every other client stands them as puppets.
 
-This is the first slice. The server stands the foes, steps their AI on its own walls, and rolls each melee blow
-a player claims on them. The foes' own blows on players, arrows, spells and loot are still the clients' work
-(Open, below).
+The server stands the foes and steps their AI on its own walls. It rolls each melee blow a player claims on them,
+and each melee blow a foe swings at the seat it hunts. Arrows, spells and loot are still the clients' work (Open,
+below).
 
 ## How it works
 
@@ -26,7 +26,8 @@ hearing. A room with no placed body holds its foes still.
 
 **The cost.** Measured on the dev machine with one body in the room: the cemetery (`dungeon:m131233`, 16 foes)
 costs about 0.12 ms a tick at p50 and 0.7 ms at p99. The castle (`dungeon:m9570447`, 103 foes) costs about
-0.25 ms and 2 ms. A full foes frame for the castle is about 10 KB, and it goes every `FOES_FULL_MS`.
+0.25 ms and 2 ms. Each foe's sprite machine (A foe's blow, below) adds about a tenth to a tick. A full foes
+frame for the castle is about 10 KB, and it goes every `FOES_FULL_MS`.
 
 ## A melee blow
 
@@ -49,12 +50,33 @@ and its right hand's weapon. The sheet comes from the character's record on the 
 ## A landed blow and a kill
 
 A landed blow turns the foe on the striker (`makeEnemyHostileToAttacker`). If the foe stood passive, every foe in
-the room turns hostile with it (`makeEnemiesHostile`, `src/scenes/hostCombat.js`). Damage comes off its health.
-At zero it dies, and its record names the killer's relay id in `v` for `KILLED_BY_MS`, as the client host's
-record does. The killer's client then credits the kill and stands the corpse as it does for any room host's foe.
+the room turns hostile with it (`makeEnemiesHostile`, `src/scenes/hostCombat.js`). Damage comes off its health,
+and the striker is counted as one of the players fighting the foe (`noteFighter`). At zero it dies, and its record
+names the killer's relay id in `v` for `KILLED_BY_MS`, as the client host's record does. The killer's client then
+credits the kill and stands the corpse as it does for any room host's foe.
 
 An arrow's or a spell's blow carries the client's number in `dmg`, held to `GS_HIT_DMG_MAX`. The server does not
 judge those yet. Any other kind is refused.
+
+## A foe's blow
+
+Each foe carries the client's sprite machine, `MobileUnit` (`src/characters/mobile/mobileUnit.js`). Every tick it
+steps with the inputs the client's dungeon gives a foe's sprite: walking, the swing, a hurt and a held blow. Its
+damage frame is the moment a melee blow lands, as on the client. Its shaft frame is dropped, because arrows stay
+the clients' work.
+
+At the damage frame, `RoomFoes.blow` judges the blow against the seat the foe hunts:
+
+- **The reach.** `foeMeleeReaches` (`src/scenes/hostCombat.js`) on the body the server believes. It is the rule
+  the client's dungeon asks of its own player: in sight, and within 0.25 m, or within the melee distance and the
+  hit yaw. A telegraphed blow that just landed answers its shape's verdict instead.
+- **The roll.** `calculateAttackDamage` from the foe's entity on the seat's sheet, with the weapon
+  `chooseEnemyWeapon` picks. A seat with no sheet yet is rolled on the stock one.
+- **The weight.** `partyFoeHits` by the players fighting the foe, then `blowScaled` for a telegraphed blow's shape
+  (`src/ai/foeBlows.js`). The fighters are the seats that landed a blow on the foe in the last
+  `PARTY_FIGHT_WINDOW_MS`.
+
+The struck seat alone gets a `harm` frame. A swing that does not reach is a miss, with `far` set.
 
 ## The wire
 
@@ -66,9 +88,11 @@ The frames go over the game server's own socket. The relay carries none of them.
 | `welcome` | down | adds `foes: true` when the server runs this room's foes. |
 | `foes` | down | the room host's foes frame (`n`, `k`, `f`, `tm`, and `lc` when full), keyed `dungeon:<locationId>`. Every `GS_FOES_MS` while something changed; a full one after a join and every `FOES_FULL_MS`. |
 | `hit` | up | `i` the layout foe, `kind` melee, arrow or spell, `dmg` for an arrow or a spell. |
+| `harm` | down | to the struck seat alone: `i` the foe, `dmg` the damage it dealt (0 a miss), `far` 1 when the swing did not reach, `mh` each monster hit that set off its rider (at most `GS_HARM_HITS_MAX`), `pt` the poison its blade dosed. |
 
 Each record is one the relay's `validFoeRecord` takes. Its `g` is the relay id of the seat the foe hunts, or
-empty. A foe's maximum health rides `k` once, and again on each full frame.
+empty. A foe's maximum health rides `k` once, and again on each full frame. The client reads a `harm` frame with
+`readGsHarm`, which holds `dmg` and each hit to `GS_HIT_DMG_MAX` and `pt` to the poisons the relay's hits carry.
 
 ## How the client shows it
 
@@ -81,10 +105,16 @@ empty. A foe's maximum health rides `k` once, and again on each full frame.
 - A blow on a layout foe goes to the server as a `hit`, not to the relay's host. A blow on a shared encounter,
   an owned foe or a companion still goes to the relay. A blow the socket refuses stays in the client's blow
   queue (`src/net/hitPend.js`).
+- A puppet's blow at this player rolls nothing on this client. The server's `harm` frame lands through the
+  dungeon's `servedFoeBlow` instead, on a layout foe or a surplus puppet the server streams.
 
 The puppets are the room host's puppets (`Multiplayer.md`). A foe whose `g` is this player's relay id swings at
-this player, and this client resolves that blow on itself. When the socket closes or the room changes, the
-dungeon takes its foes back where they stand.
+this player. When the server's `harm` frame comes, the dungeon runs it through `resolveFoeMelee`, the arm a local
+blow takes: the miss or hit sound, the Dodging tally, the damage, the landing effect, the flash and the cries,
+each once. The server's number is not weighed again. `servedRoll` stands in for the formula, so the frame's `mh`
+and `pt` set off the disease, paralysis and poison riders here. A frame for a foe the dungeon does not hold, or
+holds dead, is dropped. When the socket closes or the room changes, the dungeon takes its foes back where they
+stand, and rolls their blows itself again.
 
 ## Rules
 
@@ -97,6 +127,11 @@ dungeon takes its foes back where they stand.
 | Swing rate | The weapon animation's frames | **Departure.** A bank of `SWING_BANK` swings a foe, refilled every `SWING_FLOOR_S`. |
 | Damage | `FormulaHelper.CalculateAttackDamage` | Kept, rolled on the server from the record's sheet. A character with no record is rolled on a blank sheet (`stockSheet`). |
 | Waking | `EnemyMotor.MakeEnemyHostileToAttacker` (:186-214), `GameManager.MakeEnemiesHostile` | Kept. |
+| When a foe's blow lands | `EnemyAttack.cs` `MeleeDamage`, at the sprite's damage frame | Kept on the server's own `MobileUnit`. **Departure.** The server's sprite rolls its own attack frames, and the client lands the blow when the `harm` frame comes, not at its puppet's damage frame. |
+| A foe's reach | `EnemyAttack.MeleeDamage`: in sight, within 0.25, or within `MeleeDistance` and the hit yaw | Kept, through `foeMeleeReaches`. **Departure.** It is measured to the body the server believes, not to the client's own. |
+| A foe's damage | `FormulaHelper.CalculateAttackDamage` on the player's entity | **Departure.** Rolled on the server on the seat's sheet, the record's: what changed since the last save, and mentor mode, are not in it. The armour that wears is the server's copy. |
+| A foe's weight | One player | **Departure.** `partyFoeHits` by the seats that landed a blow on the foe on the server, then the telegraph's `blowScaled`. |
+| A foe's riders | `EnemyAttack.cs` `OnMonsterHit` per hit, `FormulaHelper.InflictPoison` | **Departure.** The server says which hits set off a rider and which poison its blade dosed. The client rolls each rider's own chances. |
 
 ## Loot on the server: the plan
 
@@ -119,21 +154,33 @@ module the client does (`src/systems/loot/lootLevelGate.js`), never a copy.
 
 ## Code and tests
 
-- `game-server/src/foes.js` - `RoomFoes`: the roster, the tick, the judgement and the stream.
+- `game-server/src/foes.js` - `RoomFoes`: the roster, the tick, the judgement, a foe's blow and the stream.
 - `game-server/src/seats.js` - stands the room's foes on a welcome and hands each `hit` to them.
 - `game-server/src/levels.js` - a dungeon level carries its location and the game files for the foes.
 - `game-server/src/character.js` - `recordStats` returns the record's sheet; `stockSheet` is the blank one.
-- `src/net/gsWire.js` - `readGsHit`, `GS_FOES_MS`, `GS_FOE_OWNER`, `GS_HIT_KINDS`, `GS_HIT_DMG_MAX`.
-- `src/scenes/gsFoesHost.js` - the client's half.
+- `src/net/gsWire.js` - `readGsHit`, `readGsHarm`, `GS_FOES_MS`, `GS_FOE_OWNER`, `GS_HIT_KINDS`, `GS_HIT_DMG_MAX`,
+  `GS_HARM_HITS_MAX`.
+- `src/scenes/hostCombat.js` - `foeMeleeReaches`, the reach both sides judge a foe's blow by.
+- `src/scenes/gsFoesHost.js` - the client's half, with `servedRoll`.
+- `src/scenes/dungeonContext.js` - `servedFoeBlow`, the door a `harm` frame lands through.
 - `test/server/gameserver_foes.test.js` - the roster against the client's collection, the hunt and the swing, each
   refusal of a melee blow, the trail, a kill and its killer, delta and full frames, the flag end to end over a
-  socket, and the client's routing.
+  socket, and the client's routing. A foe's blow: the `harm` frame's bounds, the roll on the seat's sheet and its
+  weight, a miss, one frame for each damage frame, the frame down the socket, and the client host's door.
+- `test/scenes/gsserved_blow.test.js` - the dungeon's player arm with the server live and without it.
 
 ## Open
 
-- **The foes' blows on players.** The struck client still resolves a foe's blow on itself. The server should roll
-  it against the seat's sheet and send the damage.
 - **Arrows and spells.** Their damage is the client's number. A shaft's flight and a spell's reach are not judged.
+  A foe's own arrows and spells are rolled by the client it hunts.
+- **Telegraphs on the wire.** The server's foes wind up their telegraphed blows, and a blow's shape decides its
+  reach and weight there. The foes frame does not carry the wind-up, so no client draws it.
+- **The sheet a foe strikes.** The roll reads the record: buffs, drains and wounds since the last save, and mentor
+  mode, are not in it. The armour that wears is the server's copy, and the client's own armour does not wear.
+- **The party's toughness.** The server does not stream `n` or apply `partyFoeLoses` to a player's blow, so a foe
+  a party fights is no tougher on the server.
+- **The hit sound.** The client plays the hit sound for the weapon its own copy of the foe holds.
+- **A blow in flight.** A `harm` frame on a socket that closes is lost.
 - **Account characters.** A character with no realm record is rolled on a blank sheet, so most of its blows miss.
 - **A mixed room.** A player without `?gs=` runs the foes alone, as a room with no live host does. Every player in
   the room should join the server.

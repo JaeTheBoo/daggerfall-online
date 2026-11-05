@@ -1,8 +1,8 @@
 // A dungeon's foes, run by the server when it starts with GS_FOES=1. The roster is the layout's, read
-// as the client's dungeon build reads it. Each foe steps on the client's own motor and attack machine,
-// on the server's walls. A melee blow a seat claims is judged and rolled here, so no client says what
-// its sword did. What goes out is the room host's foes frame: a client stands these foes as puppets,
-// as it stands the foes of another player who hosts the room.
+// as the client's dungeon build reads it. Each foe steps on the client's own motor, attack machine and
+// sprite, on the server's walls. A melee blow a seat claims is judged and rolled here, so no client says
+// what its sword did, and so is a foe's blow at the seat it hunts. What goes out is the room host's foes
+// frame: a client stands these foes as puppets, as it stands the foes of another player who hosts the room.
 import { SIM_TICK_MS } from '../../src/sim/index.js';
 import { collectDungeonEnemies, dungeonPlace, layoutFoeYawDeg } from '../../src/characters/dungeonEnemies.js';
 import { ENEMY_BASICS, enemyEntityType, isClassEnemyId } from '../../src/characters/enemy/enemyBasics.js';
@@ -14,12 +14,14 @@ import { bumpAtkCount, PLAYER_TARGET } from '../../src/characters/enemy/enemyTar
 import { MobileUnit } from '../../src/characters/mobile/mobileUnit.js';
 import { TextureFile, texName } from '../../src/formats/textureFile.js';
 import { floorLanding } from '../../src/player/enterExit.js';
-import { calculateAttackDamage } from '../../src/combat/formulas.js';
+import { calculateAttackDamage, chooseEnemyWeapon } from '../../src/combat/formulas.js';
 import { WEAPON_REACH } from '../../src/combat/playerWeapon.js';
 import { MELEE_NUM_FRAMES, SWING_FRAME_MIN } from '../../src/characters/weaponStates.js';
 import { equipTableOf, EQUIP_SLOTS } from '../../src/systems/equip.js';
 import { liveStat } from '../../src/systems/statMods.js';
-import { hasBowAttack, makeEnemiesHostile } from '../../src/scenes/hostCombat.js';
+import { hasBowAttack, makeEnemiesHostile, foeMeleeReaches } from '../../src/scenes/hostCombat.js';
+import { blowScaled } from '../../src/ai/foeBlows.js';
+import { noteFighter, foeFighters, partyFoeHits } from '../../src/systems/party/partyScale.js';
 import { FOES_FULL_MS, FOE_HEALTH_MAX, FOE_LEVEL_MAX, HIT_HZ_MAX } from '../../src/net/wire.js';
 import { OWNER_TM_MOD } from '../../src/net/ownerClock.js';
 import { GS_FOES_MS } from '../../src/net/gsWire.js';
@@ -139,7 +141,8 @@ export class RoomFoes {
     const kind = basics ? enemyEntityType(e.mobileType) : null;
     if (!basics?.maleTexture || (kind !== 'monster' && kind !== 'class')) return null;
     const gender = MobileUnit.resolveGender(e.gender, basics, e.mobileType);
-    const idleH = idleSpriteHeight(this._texture(gender === 'female' ? basics.femaleTexture : basics.maleTexture));
+    const tex = this._texture(gender === 'female' ? basics.femaleTexture : basics.maleTexture);
+    const idleH = idleSpriteHeight(tex);
     const behaviour = basics.behaviour ?? 'General';
     const { collider, waterSurfaceYAt } = this.level;
     const flies = kind === 'monster' && behaviour === 'Flying';
@@ -160,7 +163,9 @@ export class RoomFoes {
     });
     const attack = new EnemyAttack({ liveSpeed: speed, playerLevel: () => this.playerLevel, rolls: this.rolls });
     attack.rangedAttack = hasBowAttack(basics);
-    return { i: -1, t: e.mobileType, gender, entity, ai, attack, dead: false, a: 0, swings: 0, target: null, by: null, byMs: -Infinity, killedBy: null, killedMs: -Infinity, sent: null, maxSent: false, trail: new Float64Array(TRAIL_TICKS * 3), trailN: 0, banks: new WeakMap() };
+    // The sprite the client draws: its damage frame is the moment a melee blow lands, as on the client.
+    const mobile = new MobileUnit(e.mobileType, basics, (rec) => tex.getFrameCount(rec), this.rolls, gender);
+    return { i: -1, t: e.mobileType, gender, entity, ai, attack, mobile, dead: false, a: 0, swings: 0, target: null, by: null, byMs: -Infinity, killedBy: null, killedMs: -Infinity, sent: null, maxSent: false, trail: new Float64Array(TRAIL_TICKS * 3), trailN: 0, banks: new WeakMap() };
   }
 
   /** The seat a foe hunts: the one that struck it last while that is fresh, else the nearest, held unless another is much nearer. */
@@ -209,11 +214,54 @@ export class RoomFoes {
       const feet = [body.feet[0], body.feet[1], body.feet[2]];
       f.ai.update(dt, feet, null);
       f.attack.update(dt, f.ai, feet);
-      if (f.attack.swingSeq !== f.swings) {
+      const swung = f.attack.swingSeq !== f.swings;
+      if (swung) {
         f.swings = f.attack.swingSeq;
         f.a = bumpAtkCount(f.a, f.attack.firedRanged);
       }
+      this._animate(f, dt, swung, body, nowMs);
     }
+  }
+
+  /**
+   * The foe's sprite, stepped with the inputs the client's dungeon gives it, so its damage frame comes as the client's
+   * does. At that frame the blow lands on the seat the foe hunts. A shaft's frame is dropped: arrows are the clients'.
+   */
+  _animate(f, dt, swung, body, nowMs) {
+    const ranged = !!f.attack.firedRanged;
+    const intent = { moving: f.ai.moving, striking: swung && !ranged, rangedStriking: swung && ranged, hurting: !!(f.ai.hurtKnock || f.ai.staggered), hold: f.ai._blowHold ?? false };
+    f.mobile.update(dt, intent, f.ai.yaw, f.ai.feet, body.feet);
+    f.mobile.shootArrow = false;
+    if (!f.mobile.doMeleeDamage) return;
+    f.mobile.doMeleeDamage = false;
+    this.blow(f, body.seat, nowMs);
+  }
+
+  /**
+   * A foe's melee blow at a seat, judged as the client judges a blow at its player: the client's reach rule on the body
+   * the server believes, then the roll from the seat's sheet, weighed by the players fighting the foe and by a
+   * telegraphed blow's shape. The struck seat alone is told, by a `harm` frame (dmg 0 a miss). Answers that frame.
+   */
+  blow(f, seat, nowMs = this.nowMs) {
+    const m = seat.shadow?.anchored ? seat.shadow.motor : null;
+    if (!m || f.dead) return null;
+    const harm = { t: 'harm', i: f.i, dmg: 0 };
+    if (!foeMeleeReaches(f.ai, m.pos)) harm.far = 1;
+    else {
+      const hits = [];
+      seat.sheet ??= stockSheet();
+      const weapon = chooseEnemyWeapon(f.entity.weapon, ENEMY_BASICS[f.t]);
+      const rolled = calculateAttackDamage(f.entity, seat.sheet, {
+        weapon,
+        rolls: this.rolls,
+        onMonsterHit: (_attacker, _target, hit) => hits.push(hit),
+        onInflictPoison: (_attacker, _target, poison) => (harm.pt = poison),
+      });
+      harm.dmg = blowScaled(f.ai, partyFoeHits(Math.max(0, rolled), foeFighters(f, nowMs), seat));
+      if (hits.length) harm.mh = hits;
+    }
+    seat.send?.(harm);
+    return harm;
   }
 
   _seat(seat, nowMs) {
@@ -281,6 +329,7 @@ export class RoomFoes {
     f.by = seat;
     f.byMs = nowMs;
     if (!(dmg > 0)) return;
+    noteFighter(f, seat.account ?? seat, nowMs);
     f.entity.health = Math.max(0, f.entity.health - dmg);
     if (f.entity.health > 0) return;
     f.dead = true;

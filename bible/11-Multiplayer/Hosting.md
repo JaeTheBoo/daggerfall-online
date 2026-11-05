@@ -131,8 +131,9 @@ of ms to build. A worker that dies closes its seats with 1012, which the client 
 `GS_WORKERS=0` holds every room on the main thread.
 
 **`GS_FOES=1` runs each dungeon's foes on the server** (`Server-Combat.md`). A worker stands a dungeon's layout
-foes when its first seat is welcomed, steps them in the room's tick and judges each melee blow a seat claims. The
-castle's 103 foes cost about 0.25 ms a tick on the dev machine. Without the flag the clients run the foes. The
+foes when its first seat is welcomed, steps them in the room's tick and judges each melee blow a seat claims. It
+rolls each foe's melee blow at the seat it hunts, too. The castle's 103 foes cost about 0.25 ms a tick on the dev
+machine. Without the flag the clients run the foes. The
 beta runs them: `beta-stack.sh` sets `GS_FOES=1` and `GS_ENFORCE=1` unless its caller says otherwise, and
 `betaConfigs.mjs` writes the relay's `BOSS_BODY` line with enforce on, so a boss's blow the count lands is a fall.
 

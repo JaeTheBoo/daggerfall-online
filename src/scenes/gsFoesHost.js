@@ -1,8 +1,9 @@
 // The client's half of the server's dungeon foes (game-server/src/foes.js). A game server whose welcome
 // says it runs the foes streams them as a room host streams its own, so this client stands every layout
 // foe as a puppet. While it does, the dungeon takes no foes frame from the relay and never steps its own
-// foes, and a blow on a layout foe goes to the game server, not to the relay's host.
-import { GS_FOE_OWNER, GS_HIT_KINDS, GS_HIT_DMG_MAX } from '../net/gsWire.js';
+// foes, and a blow on a layout foe goes to the game server, not to the relay's host. A foe's blow at this
+// player is rolled there too: its `harm` frame lands here, and the dungeon rolls none of its own.
+import { GS_FOE_OWNER, GS_HIT_KINDS, GS_HIT_DMG_MAX, readGsHarm } from '../net/gsWire.js';
 import { applyingOwnerTm } from '../net/ownerClock.js';
 
 /** A blow on a layout foe by its index: not a shared encounter's, an owned foe's, a ship's or a companion's. */
@@ -16,6 +17,20 @@ export function gsHitOf(d) {
   if (kind === 'melee') return { t: 'hit', i: d.i, kind };
   return { t: 'hit', i: d.i, kind, dmg: Number.isFinite(d.dmg) && d.dmg > 0 ? Math.min(GS_HIT_DMG_MAX, d.dmg) : 0 };
 }
+
+/**
+ * The server's roll of a foe's blow at this player, in the shape of the formula it stands in for. The dungeon hands
+ * it the riders it hands the formula, and it sets off the ones the server's roll set off: each monster hit's, then
+ * the blade's dose. It answers the damage the server landed, already weighed there.
+ * @param {import('../net/gsWire.js').GsHarm} harm
+ */
+export const servedRoll = (harm) => ({
+  calculateAttackDamage(attacker, target, { onMonsterHit = null, onInflictPoison = null } = {}) {
+    for (const hit of harm.mh) onMonsterHit?.(attacker, target, hit);
+    if (harm.pt != null) onInflictPoison?.(attacker, target, harm.pt);
+    return harm.dmg;
+  },
+});
 
 /**
  * `session` is the online session, read each call; `modes` the world's mode machine, whose dungeon
@@ -64,6 +79,12 @@ export function createGsFoesHost(session, modes, { send, log = console.info }) {
     apply(data) {
       if (!live || !inDungeon() || !data || typeof data !== 'object') return false;
       return applyingOwnerTm(data, () => !!modes.applyDungeonFoes(GS_FOE_OWNER, data));
+    },
+    /** One `harm` frame: a foe's blow at this player, rolled on the server, landed once in the dungeon. */
+    harm(frame) {
+      const harm = readGsHarm(frame);
+      if (!live || !inDungeon() || !harm) return false;
+      return modes.dungeonCtx?.servedFoeBlow?.(harm) === true;
     },
     /** The socket closed or left the room: the dungeon steps its own foes again from where they stand. */
     stop() {
