@@ -69,6 +69,13 @@ view.
   metal band, grey for the dye. The pole reaches 0.9 m from the hands to the cap. The thrust (record 6) slides it
   through the leading hand, so that record reaches 0.6 m (its own shape): longer, the pole tapers to a point where
   Daggerfall's stays nearly as thick to its cap. Record 4 is record 3 mirrored; record 5 is drawn apart from record 2.
+- **Each metal's staff.** `tools/sprite-forge/staffs.py` makes a staff of each metal's own make, which the sprite
+  forge's bodies carry too: its pole's stuff and section, the work set on it below its head (built as a bow's limb is,
+  from the head down), and a head of its own. Iron is shod and banded under a blunt peen; silver is wound in wire under
+  an orb; elven leaves open round its head; a Dwemer staff is a squared bar of the metal crowned with a cog; mithril's
+  two rods twist up to prongs holding an orb; adamantium's facets end in a point; ebony's glass is crowned in shards;
+  orcish wood is lashed and tusked; daedric metal is horned and veined. Steel's is Daggerfall's. `fpmetals.py --weapon
+  staff` renders WEAPON01's frames once a metal (`_Iron`); a cord takes the wood's grade.
 - **The long blade.** It is flat and double-edged, its edges bevelled, a fuller down its middle from the guard, its root
   closed. Each face is its own strip, flat across and smooth along, so each takes the lamp's light as Daggerfall's
   faces do. It narrows toward a long point and may sweep toward one edge. Only the blade shows: the classic frames cut
@@ -330,7 +337,8 @@ python -I tools/sprite-forge/fparmour.py --out public/art/studio/forge/WEAPON10
 lights move, and the lights again after the poses.
 
 The staff runs as the long blade does, with `WEAPON01`: the poses, the shape, the light, the grade and the frames
-(`--out public/art/studio/forge/WEAPON01 --samples 128`).
+(`--out public/art/studio/forge/WEAPON01 --samples 128`); then each metal's
+(`fpmetals.py --weapon staff --out public/art/studio/forge/WEAPON01 --samples 128`).
 
 The bow's poses are solved from landmarks, then refined on Daggerfall's frames; its short bow is rendered at the
 same poses:
@@ -413,8 +421,10 @@ DFU has no art of its own between the mods' frames and the classic ones.
 
 ## Open
 
-- WEAPON04.CIF, WEAPON09.CIF and WEAPON10.CIF are forged. The staff, dagger, mace, flail, warhammer, battleaxe and
-  claws (WEAPON01, 02, 05 to 08 and 11) need weapons and specs of their own.
+- WEAPON01.CIF, WEAPON04.CIF, WEAPON09.CIF and WEAPON10.CIF are forged. The dagger, mace, flail, warhammer, battleaxe
+  and claws (WEAPON02, 05 to 08 and 11) need weapons and specs of their own.
+- The staff's outline overlaps Daggerfall's by 0.90 a frame; its far frames least, the thrust's first at 0.87. Its wood
+  is a little smoother than Daggerfall's, which has more short dark dashes.
 - The bow's outline overlaps Daggerfall's by 0.67 a frame, the loosed arrow's far frame by 0.52: its keys hold the
   arrow on Daggerfall's line first. Its brightness is off by 34 of 255 a texel where both draw. Frame 0's bow stands
   about 12 pixels lower than Daggerfall's, the drawing hand is darker, and the full draw's fletching is smaller.

@@ -312,6 +312,14 @@ def _boot(S):
 
 
 STAFF_SIDES = 28   # round enough at the root's breadth on the screen
+STAFF_MATS = ('staff', 'ferrule', 'lash', 'glow')   # a metal's staff: its wood, its metal, its cord, a light of its own
+_STAFF_STUFF = {'wood': 0, 'metal': 1, 'cord': 2, 'vein': 3}
+
+
+def metal_staff(metal):
+    """`metal`'s own staff as a part (staffs.py), in STAFF_MATS."""
+    import staffs
+    return lambda S: _join([(np.asarray(v, float), np.asarray(q), _STAFF_STUFF[k]) for v, q, k in staffs.staff(S, metal)])
 
 
 def _staff(S):
