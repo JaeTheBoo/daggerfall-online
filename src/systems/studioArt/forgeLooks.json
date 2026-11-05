@@ -284,6 +284,66 @@
     "bow": [
      "bow"
     ],
+    "bow_long_adamantium": [
+     "bow"
+    ],
+    "bow_long_daedric": [
+     "bow"
+    ],
+    "bow_long_dwarven": [
+     "bow"
+    ],
+    "bow_long_ebony": [
+     "bow"
+    ],
+    "bow_long_elven": [
+     "bow"
+    ],
+    "bow_long_iron": [
+     "bow"
+    ],
+    "bow_long_mithril": [
+     "bow"
+    ],
+    "bow_long_orcish": [
+     "bow"
+    ],
+    "bow_long_silver": [
+     "bow"
+    ],
+    "bow_long_steel": [
+     "bow"
+    ],
+    "bow_short_adamantium": [
+     "bow"
+    ],
+    "bow_short_daedric": [
+     "bow"
+    ],
+    "bow_short_dwarven": [
+     "bow"
+    ],
+    "bow_short_ebony": [
+     "bow"
+    ],
+    "bow_short_elven": [
+     "bow"
+    ],
+    "bow_short_iron": [
+     "bow"
+    ],
+    "bow_short_mithril": [
+     "bow"
+    ],
+    "bow_short_orcish": [
+     "bow"
+    ],
+    "bow_short_silver": [
+     "bow"
+    ],
+    "bow_short_steel": [
+     "bow"
+    ],
     "bracers": [
      "walk",
      "attack_axe",
@@ -2051,6 +2111,66 @@
     "bow": [
      "bow"
     ],
+    "bow_long_adamantium": [
+     "bow"
+    ],
+    "bow_long_daedric": [
+     "bow"
+    ],
+    "bow_long_dwarven": [
+     "bow"
+    ],
+    "bow_long_ebony": [
+     "bow"
+    ],
+    "bow_long_elven": [
+     "bow"
+    ],
+    "bow_long_iron": [
+     "bow"
+    ],
+    "bow_long_mithril": [
+     "bow"
+    ],
+    "bow_long_orcish": [
+     "bow"
+    ],
+    "bow_long_silver": [
+     "bow"
+    ],
+    "bow_long_steel": [
+     "bow"
+    ],
+    "bow_short_adamantium": [
+     "bow"
+    ],
+    "bow_short_daedric": [
+     "bow"
+    ],
+    "bow_short_dwarven": [
+     "bow"
+    ],
+    "bow_short_ebony": [
+     "bow"
+    ],
+    "bow_short_elven": [
+     "bow"
+    ],
+    "bow_short_iron": [
+     "bow"
+    ],
+    "bow_short_mithril": [
+     "bow"
+    ],
+    "bow_short_orcish": [
+     "bow"
+    ],
+    "bow_short_silver": [
+     "bow"
+    ],
+    "bow_short_steel": [
+     "bow"
+    ],
     "bracers": [
      "walk",
      "attack_axe",
@@ -3452,6 +3572,26 @@
   "boots_orcish",
   "boots_silver",
   "boots_steel",
+  "bow_long_adamantium",
+  "bow_long_daedric",
+  "bow_long_dwarven",
+  "bow_long_ebony",
+  "bow_long_elven",
+  "bow_long_iron",
+  "bow_long_mithril",
+  "bow_long_orcish",
+  "bow_long_silver",
+  "bow_long_steel",
+  "bow_short_adamantium",
+  "bow_short_daedric",
+  "bow_short_dwarven",
+  "bow_short_ebony",
+  "bow_short_elven",
+  "bow_short_iron",
+  "bow_short_mithril",
+  "bow_short_orcish",
+  "bow_short_silver",
+  "bow_short_steel",
   "brassiere",
   "breeches",
   "casual_cloak_drape",
@@ -5967,6 +6107,26 @@
   "boots_orcish",
   "boots_silver",
   "boots_steel",
+  "bow_long_adamantium",
+  "bow_long_daedric",
+  "bow_long_dwarven",
+  "bow_long_ebony",
+  "bow_long_elven",
+  "bow_long_iron",
+  "bow_long_mithril",
+  "bow_long_orcish",
+  "bow_long_silver",
+  "bow_long_steel",
+  "bow_short_adamantium",
+  "bow_short_daedric",
+  "bow_short_dwarven",
+  "bow_short_ebony",
+  "bow_short_elven",
+  "bow_short_iron",
+  "bow_short_mithril",
+  "bow_short_orcish",
+  "bow_short_silver",
+  "bow_short_steel",
   "cuirass_adamantium",
   "cuirass_chain",
   "cuirass_daedric",

@@ -136,6 +136,8 @@ let _generation = 0;
 let _worn = [];
 /** The records the forge's looks compose (forgeLayers.js), each `{ archive, record, frame }`. */
 let _composed = [];
+/** The archives the studio composes pictures for. @type {Set<number>} */
+let _composedArchives = new Set();
 /** The forge's first-person frames the listing names, by key (forgeCifFile's). @type {Map<string, NonNullable<ReturnType<typeof forgeCifFile>>>} */
 let _forgeCif = new Map();
 /** Each first-person frame's decode, asked once. @type {Map<string, Promise<any>>} */
@@ -192,6 +194,7 @@ async function register({ fetch = (u) => globalThis.fetch(u), root = undefined, 
   // the forge's looks: a class archive's records composed from the bodies' and the gear's layers (forgeLayers.js)
   const composed = forgeLookEntries(files, { bytes, decode });
   _composed = composed.map(({ archive, record, frame }) => ({ archive, record, frame }));
+  _composedArchives = new Set(_composed.map((e) => e.archive));
   const n = addVendorTextures([...composed, ..._worn.map((e) => ({
     archive: e.archive, record: e.record, frame: e.frame, map: e.map, dye: e.dye,
     studio: true, fileName: `studio:${e.path}`, load: () => bytes(e.path), look: isForgeRender(e.path),
@@ -218,6 +221,8 @@ export const studioWorn = () => _worn;
 /** Every picture the studio paints, its listing's and the ones it composes from the forge's layers: each `{ archive,
  *  record, frame }`. */
 export const studioPaints = () => [..._worn, ..._composed];
+/** Whether the studio composes archive `archive`'s pictures from the forge's layers (a forged bow's, forgeBows.js). */
+export const studioComposes = (archive) => _composedArchives.has(archive);
 /** Moves each time the studio registers pictures - what a cache of pictures drawn before it keys on (ui/textureCanvas.js). */
 export const studioGeneration = () => _generation;
 /**
@@ -270,7 +275,7 @@ export async function forgeBowPicture(code) {
 
 /** Test seam: not installed. */
 export function _resetStudioArt() {
-  _install = null; _decoded = Promise.resolve(); _decode = decodePng; _worn = []; _composed = []; _slots.clear();
+  _install = null; _decoded = Promise.resolve(); _decode = decodePng; _worn = []; _composed = []; _composedArchives = new Set(); _slots.clear();
   _forgeCif = new Map(); _cifPictures = new Map(); _forgeBows = new Map(); _bowPictures = new Map(); _bytes = async () => null;
 }
 

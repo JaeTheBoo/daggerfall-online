@@ -81,7 +81,8 @@ def render(out, metal, shape, samples):
     parts = pieces(metal, shape)
     cord = string(parts)
     P = metals.palette(metal)
-    stuff = {'wood': materials.plain('wood', (0.35, 0.17, 0.06), rough=0.5), 'metal': P['metal'],
+    wood = metals._linear(bows.WOODS[metal]) if metal in bows.WOODS else (0.35, 0.17, 0.06)
+    stuff = {'wood': materials.plain('wood', wood, rough=0.5), 'metal': P['metal'],
              'vein': P.get('glow', P['accent']), 'cord': materials.plain('cord', (0.42, 0.33, 0.2), rough=0.9)}
     sc = bpy.context.scene
     for v, q, kind in parts:

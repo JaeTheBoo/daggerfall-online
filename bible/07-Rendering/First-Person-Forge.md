@@ -239,10 +239,11 @@ view.
 - **The held bows.** A layered body holds a bow as its picture (`src/player/eyeOfTheBeholder/layeredWeapon.js`). The
   forge draws each type in each metal so (`tools/sprite-forge/bowpics.py`): the bow seen in its plane, braced, the
   short bow recurved as first person draws it, a gap at the grip for the hand, its metal in the metal's own colours.
-  The string is a pixel wide and taut from nock to nock, round the bow's string side, so it lies along the belly of a
-  recurve's tips. They go to
-  `public/art/studio/forge/bows/` by the weapon code (`lb9`, the daedric long bow), and the body holds the forge's
-  over the doll's (`forgeBowPicture`).
+  A wood bow is its metal's own wood (`bows.py` `WOODS`), as the sprite forge's are: its metal work is smaller than a
+  pixel there. The string is a pixel wide and taut from nock to nock, round the bow's string side, so it lies along
+  the belly of a recurve's tips. They go to `public/art/studio/forge/bows/` by the weapon code (`lb9`, the daedric
+  long bow), and the body holds the forge's over the doll's (`forgeBowPicture`). A forged foe's bow is the sprite
+  forge's own (`07-Rendering/Sprite-Forge.md`).
 - **A metal's own frame.** The first-person weapon asks for its metal's own frame, and takes the shared one where there
   is none. Either is grey and dyed alike: the frame gives a metal its shape, its dye its colour. A daedric vein's
   colour is outside the metal band, so no dye touches it.

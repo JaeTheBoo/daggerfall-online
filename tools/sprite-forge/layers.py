@@ -33,7 +33,8 @@ import fit  # noqa: E402
 import forge  # noqa: E402
 import materials  # noqa: E402
 import model  # noqa: E402
-from gear import build_bow, build_weapon  # noqa: E402
+import bows  # noqa: E402
+from gear import BOW_KINDS, BOW_METAL_GRADE, build_bow, build_metal_bow, build_weapon  # noqa: E402
 import poses  # noqa: E402
 import shape  # noqa: E402
 import stage  # noqa: E402
@@ -84,13 +85,16 @@ LOOKS_OF = {
 # the animations every body plays, each with its frame count: Daggerfall's (the attack once a weapon) and the forge's own
 ANIMS = {'walk': 4, 'attack_axe': 6, 'attack_sword': 6, 'hurt': 1, 'idle': 1, 'bow': 4, **poses.OWN}
 WEAPONS = ('axe', 'sword', 'bow')
+# each bow type in each metal, a layer of its own drawn where the bow is (gear.py `build_metal_bow`): the bow a look
+# carries is the one in hand (forgeLayers.js)
+BOW_LAYERS = tuple(f'bow_{kind}_{metal.lower()}' for kind in BOW_KINDS for metal in bows.METALS)
 WORK = (360, 240)   # the work frame: room for a body fallen its length and a weapon raised overhead
 
 
 def weapon_anims(weapon):
     """The animations a weapon's layer is drawn in: the bow in its own, a hand weapon in all the rest but the other's
     attack."""
-    if weapon == 'bow':
+    if weapon == 'bow' or weapon in BOW_LAYERS:
         return ['bow']
     return [a for a in ANIMS if a != 'bow' and a != f"attack_{'sword' if weapon == 'axe' else 'axe'}"]
 
@@ -114,6 +118,7 @@ def load_body(body):
     if os.path.exists(grade):
         forge.GRADE.update(json.load(open(grade)))
     forge.GRADE.setdefault('metal', armour.METAL_GRADE)   # the armour's metal onto Daggerfall's metal band
+    forge.GRADE.setdefault('bowmetal', BOW_METAL_GRADE)   # and a bow's, its shade kept on the band
     fits = json.load(open(path.replace('.json', '-fit.json')))
     sword_spec = json.load(open(os.path.join(SPECS, f"{b['sword']}.json")))
     sword_fit = json.load(open(os.path.join(SPECS, f"{b['sword']}-fit.json")))
@@ -162,6 +167,7 @@ class Bare(forge.Fighter):
         self.skins.append(b.shell('hood', self.M['plate'], (z > model.HOOD_Z) & (y > model.FACE_Y), 0.003))
         self.axe = build_weapon(self.M, weapon)
         self.bow = build_bow(self.M)
+        self.bow_kind = 'long'
         self.extra = []
         self.shaped()
 
@@ -235,7 +241,7 @@ class Layer:
                                  *(ob for k in sub.hands.values() for ob in k.values())]}
         self.free = [ob for ob in self.obs if ob.name not in held]
         self.classify = classify
-        self.extras = name == 'bow'   # the string and the arrow, made each frame
+        self.extras = name == 'bow' or name in BOW_LAYERS   # the string and the arrow, made each frame
 
     def shows(self, ob):
         return ob in self.obs or (self.extras and ob in self.fighter.extra)
@@ -245,7 +251,7 @@ def class_names():
     """Every class layer's name: the bare body's shells, the weapons and each outfit's gear groups. A layer's name is
     its strips' and its index entry's, so no wardrobe layer may take one."""
     gear = {g for b in BODIES.values() for groups in b['gear'].values() for g in groups}
-    return {'body', 'face', 'hood', *WEAPONS} | gear
+    return {'body', 'face', 'hood', *WEAPONS, *BOW_LAYERS} | gear
 
 
 def wardrobe_layers(body, classify, want=None):
@@ -356,6 +362,11 @@ def build_layers(body, classify):
            Layer('axe', naked['axe'], naked['axe'].axe, classify),
            Layer('sword', naked['sword'], naked['sword'].axe, classify),
            Layer('bow', naked['axe'], naked['axe'].bow, classify)]
+    for kind in BOW_KINDS:   # a body holding every metal's bow of a type, each bow a layer, its metal grey
+        archer = Bare(body, 'axe')
+        made = {metal: build_metal_bow(archer.M, metal, kind) for metal in bows.METALS}
+        archer.arm_bows([ob for obs in made.values() for ob in obs], kind)
+        out += [Layer(f'bow_{kind}_{metal.lower()}', archer, obs, classify, dye='metal') for metal, obs in made.items()]
     for outfit, groups in BODIES[body]['gear'].items():
         f = forge.Fighter(outfit, body, 'axe')
         by_name = {}
@@ -436,7 +447,8 @@ def dyeable(work, ids, names, cls='garb'):
     rgb = work[..., :3].astype(np.int16)
     on = work[..., 3] > 0
     hi, lo = rgb.max(axis=2), rgb.min(axis=2)
-    cloth = on & (ids == names.index(cls) + 1) & ((hi - lo) <= np.maximum(hi * 0.14, 6))
+    own = [names.index(c) + 1 for c in (('metal', 'bowmetal') if cls == 'metal' else (cls,)) if c in names]
+    cloth = on & np.isin(ids, own) & ((hi - lo) <= np.maximum(hi * 0.14, 6))
     lum = np.round(rgb.mean(axis=2)).astype(np.uint8)
     out[cloth, 0] = out[cloth, 1] = out[cloth, 2] = lum[cloth]
     if cls == 'metal':
@@ -520,7 +532,7 @@ def main():
     stage.setup(args.samples)
     stage.resize(*WORK)
     probe = forge.Fighter('naked', args.body, 'axe')   # the grade's material map: every palette name
-    names = sorted([*probe.M, 'garb', 'metal'])   # the wardrobe's cloth and the armour's metal, which the game dyes
+    names = sorted([*probe.M, 'garb', 'metal', 'bowmetal'])   # the cloth, the armour's metal, a bow's: the game dyes them
     for ob in bpy.data.objects:
         if ob.type == 'MESH':
             bpy.data.objects.remove(ob, do_unlink=True)
@@ -541,7 +553,7 @@ def main():
     cells = index.setdefault('bodies', {}).setdefault(args.body, {}).setdefault('anims', {})
     drawn = index['bodies'][args.body].setdefault('layers', {})
     for anim in want_anims:
-        mine = [ly for ly in layers if (ly.name not in WEAPONS or anim in weapon_anims(ly.name))
+        mine = [ly for ly in layers if (ly.name not in (*WEAPONS, *BOW_LAYERS) or anim in weapon_anims(ly.name))
                 and (not want_layers or ly.name in want_layers)]
         works = {ly.name: [[render(ly, anim, f, v, per, tmp, names) for f in range(ANIMS[anim])]
                            for v in range(5)] for ly in mine}

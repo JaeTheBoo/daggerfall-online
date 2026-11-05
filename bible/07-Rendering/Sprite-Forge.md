@@ -93,6 +93,13 @@ City Watch. The first-person forge renders the first-person weapons (`07-Renderi
   a circular arc that keeps its length. Braced, its tip turns a little from straight. Drawn, it turns further for
   each metre of draw (`bow_flex`), so the tips come back and in. Daggerfall's drawn bow is bent deep: its tips sit
   0.35 to 0.48 m behind the grip.
+- **A bow a metal.** Each bow type in each metal is a bow of its own (`gear.py` `build_metal_bow`), from the designs
+  the first-person forge draws (`bows.py`): the long bow as the class bow is fitted, the short bow three quarters as
+  long, bent harder and recurved (`BOW_KINDS`). It is seen in its plane, so its work stands off its outline: dwarven
+  cogs, orcish tusks, daedric horns, ebony shards. Its metal is grey for the game to dye, graded onto the metal band
+  from its foot (`BOW_METAL_GRADE`), so a thin shaded limb keeps its colour. Each wood bow has a wood of its own
+  (`bows.py` `WOODS`), because its metal work is smaller than a pixel: iron black bog oak, silver silvered ash,
+  elven gold, orcish smoked. Steel's is yew.
 - **Motion capture.** `tools/sprite-forge/mocap.py` puts a captured motion on the forge's body. It reads CMU's ASF/AMC
   files, or an FBX, BVH or glTF armature with Mixamo's, Rigify's or the Unreal mannequin's bone names. A file of many
   clips, such as Quaternius's CC0 Universal Animation Library, plays the one `--clip` names. Each trunk and leg joint
@@ -166,6 +173,13 @@ its body, gear and weapon, and its records' canvases, places and keys (`layers.p
 look's records from its strips when they are first asked (`src/systems/studioArt/forgeLayers.js`). Each pixel takes
 the nearest of the layers, the cell's root on the record's place, and the bow's frames draw the bow for the weapon.
 Daggerfall draws a class archive whole; this is the owner's departure.
+
+Each bow a metal is a layer of its own on both bodies (`bow_long_iron` .. `bow_short_daedric`, `layers.py`
+`BOW_LAYERS`), drawn in the bow's frames. A look that draws a bow is composed again with each of them, in an archive
+of its own: 40000, plus 512 a bow, plus the class archive's number (`src/systems/studioArt/forgeBows.js`). A foe
+draws the bow it carries: an Archer with a daedric short bow is TEXTURE.482 drawn with `bow_short_daedric`, its metal
+on its weapon table. Its billboard keeps the class archive until that archive has loaded
+(`src/characters/enemy/foeBow.js` `wieldForgedBow`). Its death and its name in a tale keep the class archive.
 
 ## The wardrobe and the armour sets in layers
 
@@ -327,6 +341,8 @@ python -I tools/sprite-forge/layers.py --body female --out public/art/studio/for
 ```
 
 `layers.py --anims walk,death --layers body,helm` renders those again, in the cells the index already has.
+`--anims bow --layers bow_long_iron,bow_short_daedric` renders those bows, and all twenty take about four minutes a
+body.
 `--set wardrobe` renders the garments' layers and `--set armour --materials Iron,Daedric` the armour sets', each in the
 cells the classic layers set. The layers
 render on a wider work frame (`layers.py` `WORK`, `stage.py` `resize`), with room for a body fallen its length.
@@ -374,6 +390,9 @@ tables and sizes are read as they are.
   sets, and the worn look's rules
 - `src/systems/studioArt/studioArt.js` `FORGE_FOLDER`, `isForgeRender`; `src/systems/textureReplacement.js` (an
   entry's `look` and `scale`)
+- `src/systems/studioArt/forgeBows.js` - each bow's layer, archive and dye; `src/characters/enemy/foeBow.js` - a foe
+  drawn with its bow; `test/systems/studioArt/forge_bows.test.js` - the names and archives, the stack, both bodies'
+  strips, the looks composed with each bow, the switch once loaded, and both scenes wired
 - `src/systems/studioArt/forgeMoves.js` - the forge's own archives, their records and views; `src/scenes/corpseMarker.js`
   `corpseFlatOf`; `src/characters/mobile/mobileUnit.js` `drivenAt`; `src/scenes/dataPipeline.js` (the warm)
 - `test/systems/studioArt/forge_sprites.test.js` - each spec's table and dress, one picture a frame at its canvas (its

@@ -7,10 +7,12 @@ and hung on the joint that carries it (`hang`), so it moves with that joint. The
 import json
 import os
 
+import numpy as np
 from mathutils import Matrix, Vector
 
 import blades
 import fpmodel
+import materials
 import metals
 from body import rest_attr
 from rig import rest
@@ -160,9 +162,68 @@ def build_bow(M):
     return [tube_path('bow', pts, lambda t: 0.011 + 0.007 * (1 - abs(2 * t - 1)), M['wood'], n=6)]
 
 
-def bow_tips(draw=0.0):
+# each bow type: its limb a share of the long bow's, its braced turn a share of the long bow's fitted turn, and the
+# radians its last share turns back toward the target (the first-person forge's types, fpbow.py BOW_TYPES): the long
+# bow an even arc, the short bow shorter, bent harder and recurved
+BOW_KINDS = {'long': (1.0, 1.0, 0.0), 'short': (0.75, 1.64, 0.9)}
+BOW_GRIP = 0.045   # metres of the stave either side of the grip that are the wrapped riser, not a limb
+# a bow's metal (`bowmetal`) onto the steel band from its foot to its top, share for share as the armour's metal is
+# rendered (armour.py METAL_GRADE's): a limb is too thin to lose its shaded half to the blacks under the band, as plate
+# does, so its shade stays the metal's own colour
+BOW_METAL_GRADE = {'lum': [[37.0, 73.3, 103.3, 159.3, 188.0, 212.3, 255.0], [44.0, 52.0, 64.0, 100.0, 130.0, 160.0, 220.0]]}
+
+
+def build_metal_bow(M, metal, kind):
+    """`metal`'s own bow of type `kind` (bows.py, the first-person forge's designs) in the long bow's frame, made
+    straight as `build_bow` is: a wrapped riser and two limbs and their work, seen in the bow's plane. Its metal is
+    grey, which the game lays the bow's metal ramp on; its wood is its metal's own (bows.py `WOODS`), else the yew."""
+    import bpy
+    import armour
+    import bows
+    share = BOW_KINDS[kind][0]
+    half = BOW_HALF * share
+    A = armour.palette(metal, M)
+    plate, rough, _ = armour.FINISH[metal]
+    grey = materials.plain(f'bowmetal.{metal}', (plate, plate, plate), metal=0.15, rough=rough, spec=0.6)
+    wood = (materials.plain(f'wood.{metal}', metals._linear(bows.WOODS[metal]), rough=0.5) if metal in bows.WOODS
+            else M['wood'])
+    stuffs = {'wood': wood, 'metal': grey, 'vein': A['glow'], 'cord': A['strap']}
+    s = np.linspace(BOW_GRIP, half, 40)
+    r = 0.018 - 0.007 * s / half   # the stave's girth, thickest at the grip (build_bow's)
+    pieces = []
+    for sign in (1.0, -1.0):
+        c = np.stack([np.zeros_like(s), np.zeros_like(s), sign * s], axis=1)
+        back = np.tile([0.0, -1.0, 0.0], (len(s), 1))
+        pieces += bows.limb(bows.look(metal), c, back, r, r, (1.0, 0.0, 0.0), seen='side', span=half - BOW_GRIP)
+    grip = np.linspace(-BOW_GRIP - 0.004, BOW_GRIP + 0.004, 6)
+    ring = np.full(len(grip), 0.0195)
+    pieces.append((*bows.tube(np.stack([0 * grip, 0 * grip, grip], axis=1), [[1.0, 0.0, 0.0]] * len(grip),
+                              [[0.0, -1.0, 0.0]] * len(grip), ring, ring, n=10), 'cord'))
+    names = list(stuffs)
+    vs, fs, ms, base = [], [], [], 0
+    for v, q, stuff in pieces:
+        vs.append(v)
+        fs.append(np.asarray(q) + base)
+        ms.append(np.full(len(q), names.index(stuff)))
+        base += len(v)
+    name = f'bow_{kind}'
+    me = bpy.data.meshes.new(name)
+    me.from_pydata(np.concatenate(vs).tolist(), [], np.concatenate(fs).tolist())
+    for n in names:
+        me.materials.append(stuffs[n])
+    me.polygons.foreach_set('material_index', np.concatenate(ms).tolist())
+    me.update()
+    me.shade_smooth()
+    rest_attr(me)
+    ob = bpy.data.objects.new(name, me)
+    bpy.context.scene.collection.objects.link(ob)
+    return [ob]
+
+
+def bow_tips(draw=0.0, kind='long'):
     import shape
-    return tuple(Vector(shape.bow_point((0, 0, z), draw=draw)) for z in (BOW_HALF, -BOW_HALF))
+    half = BOW_HALF * BOW_KINDS[kind][0]
+    return tuple(Vector(shape.bow_point((0, 0, z), draw=draw, kind=kind)) for z in (half, -half))
 
 
 def string_mesh(M, a, nock, b):

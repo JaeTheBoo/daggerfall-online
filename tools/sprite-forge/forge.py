@@ -45,8 +45,17 @@ class Fighter:
         self.parts, self.skins, self.hands = model.build_body(self.M, outfit)
         self.axe = build_weapon(self.M, weapon)   # the weapon in the right hand, whatever it is
         self.bow = build_bow(self.M)
+        self.bow_kind = 'long'
         self.extra = []
         self.shaped()
+
+    def arm_bows(self, obs, kind):
+        """Hold `obs` (straight bows of type `kind`, gear.py `build_metal_bow`) in place of the bow, each bent and
+        strung as it is drawn."""
+        for ob in self.bow:
+            bpy.data.objects.remove(ob, do_unlink=True)
+        self.bow, self.bow_kind = list(obs), kind
+        self.bow_rest = [coords(ob.data) for ob in self.bow]
 
     def shaped(self):
         """Lay the fitted proportions (shape.py) on every mesh. The bow stays straight: `place` bends it each frame."""
@@ -95,7 +104,7 @@ class Fighter:
                 ob.data.vertices.foreach_set('co', shape.transform(ob.name, rest, draw=draw).ravel())
                 ob.data.update()
                 ob.matrix_world = bow_m
-            a, b = bow_tips(draw)
+            a, b = bow_tips(draw, self.bow_kind)
             a, b = bow_m @ a, bow_m @ b
             nock = gear.get('nock') or (a + b) / 2
             self.extra.append(string_mesh(self.M, a, nock, b))

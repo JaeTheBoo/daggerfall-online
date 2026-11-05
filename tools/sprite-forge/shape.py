@@ -59,20 +59,37 @@ def _chain_xy(points, z):
     return np.interp(z, zs, [p.x for p in pts]), np.interp(z, zs, [p.y for p in pts])
 
 
-def _bow(p, S, draw=0.0):
-    """The straight bow bent. Each limb is a circular arc that keeps its length: braced, its tip turns `bow_bend`
-    times BOW_ARC from straight, and `bow_flex` more a metre of `draw`. So a drawn bow's tips come back and in."""
-    from gear import BOW_ARC, BOW_HALF
+def _bow(p, S, draw=0.0, kind='long'):
+    """The straight bow bent. Each limb keeps its length: braced, its tip turns `bow_bend` times BOW_ARC from
+    straight, and `bow_flex` more a metre of `draw`, so a drawn bow's tips come back and in. The long bow's limb is a
+    circular arc; a type (gear.py BOW_KINDS) shortens it, turns it harder and recurves its last share."""
+    from gear import BOW_ARC, BOW_HALF, BOW_KINDS
+    share, turn, recurve = BOW_KINDS[kind]
     n, w = S.get('bow_len', 1.0), S.get('bow_w', 1.0)
-    k = max(BOW_ARC * S.get('bow_bend', 1.0) + S.get('bow_flex', 0.0) * draw, 1e-6) / (BOW_HALF * n)
-    a = k * p[:, 2] * n   # the turn at each point's length along its limb
+    th = max(BOW_ARC * S.get('bow_bend', 1.0) * turn + S.get('bow_flex', 0.0) * draw, 1e-6)
+    half = BOW_HALF * share
     off = p[:, 1] * w   # across the limb, toward the string (+Y)
-    return np.stack([p[:, 0] * w, (1 - np.cos(a)) / k + off * np.cos(a), np.sin(a) / k - off * np.sin(a)], axis=1)
+    if not recurve:
+        k = th / (half * n)
+        a = k * p[:, 2] * n   # the turn at each point's length along its limb
+        return np.stack([p[:, 0] * w, (1 - np.cos(a)) / k + off * np.cos(a), np.sin(a) / k - off * np.sin(a)], axis=1)
+    s = np.linspace(0.0, 1.6 * half, 2001)   # each limb's turn along it, and its line, laid out step by step
+    a = th * s / half - recurve * np.clip((s / half - RECURVE_FROM) / (1 - RECURVE_FROM), 0.0, 1.0) ** 2
+    step = (s[1] - s[0]) * n
+    run = lambda f: np.concatenate([[0.0], np.cumsum((f[1:] + f[:-1]) / 2 * step)])   # noqa: E731
+    ys, zs = run(np.sin(a)), run(np.cos(a))
+    z, side = np.abs(p[:, 2]), np.sign(p[:, 2])
+    at = side * np.interp(z, s, a)
+    return np.stack([p[:, 0] * w, np.interp(z, s, ys) + off * np.cos(at), side * np.interp(z, s, zs) - off * np.sin(at)],
+                    axis=1)
 
 
-def bow_point(p, S=None, draw=0.0):
+RECURVE_FROM = 0.72   # the share of a limb where a recurve starts (the first-person forge's, fpbow.py `_bend`)
+
+
+def bow_point(p, S=None, draw=0.0, kind='long'):
     """A point of the straight bow's frame (a tip, the grip) bent and sized as the bow is."""
-    return _bow(np.array([p], dtype=np.float64), S or SHAPE, draw)[0]
+    return _bow(np.array([p], dtype=np.float64), S or SHAPE, draw, kind)[0]
 
 
 def transform(name, p, S=None, alpha=None, draw=0.0):
@@ -147,4 +164,6 @@ def transform(name, p, S=None, alpha=None, draw=0.0):
         return p * S['axe']
     if base == 'bow':
         return _bow(p, S, draw)
+    if base.startswith('bow_'):   # a metal's own bow: its type in its name (gear.py `build_metal_bow`)
+        return _bow(p, S, draw, base[4:])
     return p

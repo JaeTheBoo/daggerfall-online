@@ -1,5 +1,5 @@
-"""The bow of every metal, made from numbers: one bow for the first-person forge (fpbow.py) and the layered bodies' held
-bow pictures (bowpics.py) alike.
+"""The bow of every metal, made from numbers: one bow for the first-person forge (fpbow.py), the sprite forge's bodies
+(gear.py `build_metal_bow`) and the layered bodies' held bow pictures (bowpics.py) alike.
 
 A limb lies along its own line from the riser to its tip: at each point its centre, its back (the way it faces, toward
 the target), its half-width across and half-thickness back to belly. The steel bow is the first-person forge's fitted
@@ -49,6 +49,11 @@ LOOK = {
                 'horns': ((0.045, 0.046, -0.036), (0.125, 0.054, -0.042), (0.205, 0.056, -0.044),
                           (0.285, 0.05, -0.04)), 'vein': (0.0, 0.3)},
 }
+
+
+# a wood bow's own stave, seen whole in third person, where its metal's work is smaller than a pixel and its wood must
+# say its metal (sRGB): iron's black bog oak, silver's silvered ash, elven gold, orcish smoked; steel's is the yew
+WOODS = {'Iron': (58, 38, 26), 'Silver': (150, 140, 128), 'Elven': (176, 136, 64), 'Orcish': (82, 58, 36)}
 
 
 def look(metal):

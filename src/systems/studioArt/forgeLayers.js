@@ -2,11 +2,13 @@
 // the bare female body, and each piece of gear and each weapon alone over the same frames, with each pixel's depth.
 // A look (forgeLooks.json `looks`) names a class archive's body, gear and weapon. Its records are composed from those
 // layers, the nearest surface at each pixel, over the class archive's own records and the forge's own archive beside
-// it (forgeMoves.js), so any outfit plays any animation. Composed once a record is asked, as a picture is decoded.
+// it (forgeMoves.js), so any outfit plays any animation. A look that draws a bow is composed again with each bow the
+// forge made, in archives of their own (forgeBows.js). Composed once a record is asked, as a picture is decoded.
 import LOOKS from './forgeLooks.json' with { type: 'json' };
 import { dfLook, dfLookPaletteRgb } from '../../world/dfLook.js';
 import { getDyeColorTable, DYE_TARGETS } from '../../characters/dyes.js';
 import { forgeMovesArchive, FORGE_MOVES_SCALE } from './forgeMoves.js';
+import { FORGE_BOW_LAYERS, forgeBowArchive, forgeBowDye } from './forgeBows.js';
 
 /** Where the layers lie under the studio: `forge/layers/<body>/<layer>_<anim>.png` and its depth, `..._z.png`. */
 export const LAYER_DIR = 'forge/layers';
@@ -29,11 +31,13 @@ export function forgeLayerFile(path, looks = LOOKS) {
 /** A layer strip's path. */
 export const layerPath = (body, layer, anim, depth = false) => `${LAYER_DIR}/${body}/${layer}_${anim}${depth ? '_z' : ''}.png`;
 
-/** The layers a look stacks in `anim`: the bare body, its gear, and its weapon (the bow in the bow's own frames) -
- *  those its body draws in that animation. */
+/** The layers a look stacks in `anim`: the bare body, its gear, and its weapon (the bow in the bow's own frames: the
+ *  look's `bow` where it names the one in hand and the body draws it, else the class's) - those its body draws in
+ *  that animation. */
 export function layersOf(look, anim, looks = LOOKS) {
   const drawn = looks.bodies?.[look.body]?.layers ?? {};
-  return ['body', ...look.gear, anim === 'bow' ? 'bow' : look.weapon].filter((n) => drawn[n]?.includes(anim));
+  const bow = look.bow && drawn[look.bow]?.includes('bow') ? look.bow : 'bow';
+  return ['body', ...look.gear, anim === 'bow' ? bow : look.weapon].filter((n) => drawn[n]?.includes(anim));
 }
 
 /** How much nearer than it lies each layer is drawn, in depth's units: armour over the clothes it lies on, what hangs
@@ -167,6 +171,22 @@ export function forgeLookEntries(files, reader, looks = LOOKS) {
         });
       }
     });
+    // each bow the body has strips of: the whole archive again, the bow in its frames that bow, its metal dyed
+    const hasBow = look.records.some((rec) => rec.anim === 'bow');
+    for (const bow of hasBow ? FORGE_BOW_LAYERS : []) {
+      const at = forgeBowArchive(archive, bow);
+      if (at == null || !listed.has(layerPath(look.body, bow, 'bow')) || !listed.has(layerPath(look.body, bow, 'bow', true))) continue;
+      const held = { ...look, bow, dyes: { ...(look.dyes ?? {}), [bow]: forgeBowDye(bow) } };
+      look.records.forEach((rec, record) => {
+        for (let frame = 0; frame < rec.frames; frame++) {
+          const keyed = rec.keys?.[frame] ?? frame;   // the class record's keyed frame, as the class archive plays it
+          out.push({
+            archive: at, record, frame, studio: true, standIn: true, fileName: `${fileName}:${bow}`,
+            build: async () => ({ ...(await composeFrame(held, rec.anim, rec.view, keyed, rec.canvas, rec.place, strip, looks)), scale: FORGE_MOVES_SCALE }),
+          });
+        }
+      });
+    }
     const own = forgeMovesArchive(archive);
     look.own.forEach((rec, record) => {
       const { cell, root } = looks.bodies[look.body].anims[rec.anim];
