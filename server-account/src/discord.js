@@ -35,7 +35,9 @@
 // ═══════════════════════════════════════════════════════════════════
 
 import { displayName, isMuted } from './accounts.js';
-import { isLogoPress, onLogoPress } from './guildLogos.js'; // GUILD-LOGO: a logo card's two buttons
+import { isLogoPress, onLogoPress, setGuildLogo, guildByWord } from './guildLogos.js'; // a logo card's two buttons, and /mod logo
+import { GUILD_LOGO_MAX_BYTES, GUILD_LOGO_SIDE_MIN, GUILD_LOGO_SIDE_MAX } from '../../src/net/guild/guildLogoLaw.js';
+import { poiImageMetaOf } from '../../src/poi/poiImage.js'; // a refused picture's side and kind, said back
 import { canModerate } from './titles.js';
 import { importPublicKey, ID_RE } from '../../src/net/identityToken.js';
 import { findAccount, strikesLook, pushLaw, strikesOf, isBanned, bannedUntil } from './sanctions.js';
@@ -402,6 +404,8 @@ const pushAfter = (io, env, order) => {
   return p;
 };
 
+/** The shape a logo's picture must have, said to a moderator whose picture has not. */
+const LOGO_SHAPE = `The picture must be a square PNG or WebP, ${GUILD_LOGO_SIDE_MIN} to ${GUILD_LOGO_SIDE_MAX} px a side and under ${GUILD_LOGO_MAX_BYTES / 1024} KiB.`;
 /** The words a refusal says to a moderator in Discord. */
 const REFUSED = Object.freeze({
   'not-moderator': 'You are not a moderator in the game.',
@@ -417,6 +421,14 @@ const REFUSED = Object.freeze({
   'case-closed': 'That case is already closed.',
   'not-developer': 'Only an Admin can act on a spawn case.',
   'admin-sanction': 'An Admin set this - only an Admin can lift or shorten it.',
+  // /mod logo
+  'no-guild': 'No guild bears that tag or name.',
+  'logo-fetch': 'Discord did not hand the picture over. Try again.',
+  'no-storage': 'The service has nowhere to keep a picture.',
+  'logo-bytes': LOGO_SHAPE,
+  'logo-type': LOGO_SHAPE,
+  'logo-square': LOGO_SHAPE,
+  'logo-side': LOGO_SHAPE,
 });
 const refusedText = (e) => REFUSED[/** @type {keyof typeof REFUSED} */ (e)] ?? `Refused: ${e}.`;
 /** A case's card as it stands, drawn in place of the pressed one. */
@@ -498,6 +510,7 @@ const optionOf = (sub, name) =>
  *  ban closes the account's open case as the moderator's act, its card redrawn (DISCORD-11). */
 async function onCommand(ctx, env, body, actor, io) {
   const sub = Array.isArray(body?.data?.options) ? body.data.options[0] : null;
+  if (sub?.name === 'logo') return onLogoCommand(ctx, env, body, sub, actor, io); // a guild's, not a player's
   const who = String(optionOf(sub, 'player') ?? '').trim();
   // AN ID FIRST: an account id is a valid handle, so a name first let a decoy named after an id take the act
   let row = ID_RE.test(who) ? await findAccount(ctx.db, { target: who }) : { error: 'no-player' };
@@ -584,6 +597,76 @@ async function onCommand(ctx, env, body, actor, io) {
     default:
       return say(usageOf('mod')); // DISCORD-CODE: the declared subcommands, named (discordCommands.js)
   }
+}
+
+/** The picture's address for the service to read: the file itself when it is already a logo's shape, else Discord's
+ *  media proxy asked for it as a WebP GUILD_LOGO_SIDE_MAX across. A phone re-encodes what it uploads and a full-size
+ *  picture is far past the law, and the Worker has no canvas of its own, so the proxy shrinks them. Pure. */
+export function logoPictureUrl(att) {
+  const small =
+    Number(att?.size) <= GUILD_LOGO_MAX_BYTES &&
+    Number(att?.width) <= GUILD_LOGO_SIDE_MAX &&
+    /^image\/(png|webp)$/.test(String(att?.content_type ?? ''));
+  if (small || typeof att?.proxy_url !== 'string') return String(att?.url ?? '');
+  const sep = att.proxy_url.includes('?') ? '&' : '?';
+  return `${att.proxy_url}${sep}format=webp&width=${GUILD_LOGO_SIDE_MAX}&height=${GUILD_LOGO_SIDE_MAX}`;
+}
+
+/** The picture's bytes, read off Discord at the address logoPictureUrl picks, with the bot's User-Agent - Discord's
+ *  CDN refuses a bare request from a server. Answers `{ bytes }`, or `{ why }` for the moderator: the status Discord
+ *  answered, an empty body, or the error the fetch threw. */
+async function logoBytesOf(att, net) {
+  try {
+    const res = await net.fetchFn(logoPictureUrl(att), {
+      headers: { 'user-agent': DISCORD_USER_AGENT },
+      signal: AbortSignal.timeout(DISCORD_POST_MS),
+    });
+    if (!res.ok) return { why: `status ${res.status}` };
+    const bytes = new Uint8Array(await res.arrayBuffer());
+    return bytes.byteLength ? { bytes } : { why: 'an empty answer' };
+  } catch (e) {
+    return { why: String(/** @type {any} */ (e)?.message ?? e).slice(0, 80) };
+  }
+}
+
+/** Why a picture was refused, in words that say what was seen: its side, its weight or its kind. */
+function logoRefusal(error, bytes) {
+  const meta = poiImageMetaOf(bytes);
+  if (error === 'logo-side' && meta?.w)
+    return `That picture is ${meta.w} px a side. A logo is ${GUILD_LOGO_SIDE_MIN} to ${GUILD_LOGO_SIDE_MAX} px.`;
+  if (error === 'logo-bytes')
+    return `That picture is ${Math.ceil(bytes.byteLength / 1024)} KiB. A logo is under ${GUILD_LOGO_MAX_BYTES / 1024} KiB.`;
+  if (error === 'logo-type') return 'That file is not a PNG or WebP picture.';
+  return refusedText(error);
+}
+
+/** /mod logo: a guild, its tag first and then its name, and a picture Discord holds. A picture that is not square is
+ *  refused on Discord's own measure of it, before any fetch. One past the law's size or side is read through Discord's
+ *  media proxy, shrunk to a logo's side (logoPictureUrl). Then the service sets it as the guild's logo, worn at once
+ *  with no fee and no review, and the answer says what the guild wears now, or what was wrong with the picture. */
+async function onLogoCommand(ctx, env, body, sub, actor, net) {
+  const guild = await guildByWord(ctx.db, String(optionOf(sub, 'guild') ?? ''));
+  if (!guild) return say(refusedText('no-guild'));
+  const att = body?.data?.resolved?.attachments?.[String(optionOf(sub, 'picture') ?? '')];
+  if (!att?.url) return say(refusedText('logo-fetch'));
+  const wide = Number(att.width),
+    tall = Number(att.height);
+  if (!(wide > 0 && tall > 0)) return say('Discord did not read that file as a picture. Send a PNG or WebP.');
+  if (wide !== tall) return say(`That picture is ${wide} by ${tall} px. A logo is square.`);
+  const got = await logoBytesOf(att, net);
+  if (!got.bytes) return say(`Discord did not hand the picture over (${got.why}). Try again.`);
+  const bytes = got.bytes;
+  const worn = await setGuildLogo(
+    { ...ctx, bucket: ctx.bucket ?? env?.SAVES, env },
+    guild.id,
+    bytes,
+    `${displayName(actor)} (Discord)`,
+    actor,
+  );
+  if ('error' in worn) return say(logoRefusal(worn.error, bytes));
+  return say(
+    `${md(guild.name)} <${md(guild.tag)}> wears the new logo.${worn.replaced ? ' The one before is retired.' : ''}`,
+  );
 }
 
 /**
