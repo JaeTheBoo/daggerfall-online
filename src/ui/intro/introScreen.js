@@ -5,10 +5,11 @@
 // holds its last frame for the whole visit and is let go when a game is chosen (runCinematicFrontDoor). Skip intro and
 // Escape land on the title, not past it. The front door owns the audio session; the overlay owns its canvas, listeners
 // and animation frame.
-import { IntroTheme, MENU_THEME_GAIN } from '../../systems/introTheme.js';
+import { IntroTheme, INTRO_THEME_GAIN, MENU_THEME_GAIN } from '../../systems/introTheme.js';
+import { menuOpen, onMenuOpen } from '../menuOpen.js';
 import { brandMark } from '../brandMark.js';
 import { createIntroLandscape } from './introLandscape.js';
-import { introFrameAt, INTRO_CREDITS, INTRO_NARRATION, TITLE_READY_TIME, MENU_FADE_SECONDS } from './introCue.js';
+import { introFrameAt, INTRO_CREDITS, TITLE_READY_TIME, MENU_FADE_SECONDS } from './introCue.js';
 import { INTRO_MAP_LABELS, pictureToFilm } from './introTamriel.js';   // INTRO4: the continent's words, where they sit
 import { holdTitle } from './titleHeld.js';   // TITLE-DOOR: the page's mark the menu reads
 import { PIXELIFY_FIVE_FACE, PIXEL_FONT_CSS } from '../pixelifyFive.js';   // FONT3: the film's words in the enhanced face
@@ -51,8 +52,6 @@ const STYLE = `${PIXELIFY_FIVE_FACE}
 .intro-title-fallback{font-size:clamp(28px,7vw,100px);text-align:center;margin:0;letter-spacing:.05em}
 .intro-light{position:absolute;inset:0;opacity:0;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,#ebd3a025,transparent 58%)}
 /* INTRO4: the narrator's line, low in the frame over a soft dark of its own; the map's words over the continent */
-.intro-narration{position:absolute;left:50%;bottom:max(11.5dvh,58px);transform:translateX(-50%);width:min(880px,88vw);padding:14px 28px;text-align:center;opacity:0;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,#02050799,transparent 72%)}
-.intro-narration p{margin:0;font-size:clamp(13px,1.4vw,19px);line-height:1.6;letter-spacing:.05em;color:#efe3c4;text-shadow:0 2px 10px #000,0 0 3px #000}
 .intro-map{position:absolute;inset:0;pointer-events:none;opacity:0}
 .intro-label{position:absolute;left:0;top:0;white-space:nowrap;transform-origin:0 0;text-transform:uppercase;color:#f1e2b8;text-shadow:0 1px 6px #000,0 0 2px #000;will-change:transform}
 .intro-label span{display:block;transform:translate(-50%,-50%)}
@@ -69,7 +68,7 @@ const STYLE = `${PIXELIFY_FIVE_FACE}
 .intro-status{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
 .intro-skip{position:absolute;right:max(20px,env(safe-area-inset-right));top:max(16px,env(safe-area-inset-top));z-index:3;min-height:44px;padding:10px 16px;background:#04060899;border:1px solid #b1a17a42;font-size:11px!important;letter-spacing:.15em;text-transform:uppercase}
 .intro-footer{position:absolute;bottom:max(18px,env(safe-area-inset-bottom));left:20px;right:20px;text-align:center;font-size:11px;line-height:1.5;letter-spacing:.18em;text-transform:uppercase;color:#898a82;pointer-events:none}
-@media(max-width:600px){.intro-narration{bottom:18dvh;padding:10px 12px}.intro-narration p{font-size:12px;letter-spacing:.03em}.intro-label[data-kind=sea]{display:none}.intro-credit img{max-width:80vw;max-height:24dvh}.intro-credit[data-credit=nexus] img{max-width:72vw}.intro-credit p{font-size:11px;letter-spacing:.18em}.intro-title{width:68.6vw}.intro-letterbox{border-width:4dvh 0}.intro-footer{font-size:11px}}
+@media(max-width:600px){.intro-label[data-kind=sea]{display:none}.intro-credit img{max-width:80vw;max-height:24dvh}.intro-credit[data-credit=nexus] img{max-width:72vw}.intro-credit p{font-size:11px;letter-spacing:.18em}.intro-title{width:68.6vw}.intro-letterbox{border-width:4dvh 0}.intro-footer{font-size:11px}}
 @media(max-height:450px){.intro-title{width:min(35.5vw,480px)}.intro-footer{bottom:6px}.intro-gate{gap:12px}}
 /* TITLE-DOOR: the landed title steps under the menu (#enhanced-menu stands at 12) and rises a little to make room for
    the doors under it. The doors' band starts at --intro-doors-top (ui/uiCalmStyle.js TITLE_DOOR_CSS reads it): the
@@ -141,11 +140,7 @@ export async function runIntro({ theme, onReveal, doc = document, freezeAt = nul
   const logo = brandMark(doc); title.append(logo);
   images.push(decodedImage(logo).then((ok) => { if (!ok) title.append(make(doc, 'h1', 'intro-title-fallback', 'DFO Online')); }));
   const light = make(doc, 'div', 'intro-light');
-  // INTRO4: the narrator - one line at a time, in the player's language (introCue.js INTRO_NARRATION)
-  const narration = make(doc, 'div', 'intro-narration'); narration.setAttribute('aria-hidden', 'true');
-  const narrationLine = make(doc, 'p'); narration.append(narrationLine);
-  film.append(narration, title, light);
-  let narrationKey = null;
+  film.append(title, light);
   const gate = make(doc, 'div', 'intro-gate');
   const begin = make(doc, 'button', 'intro-begin', t('menu.intro.begin', 'Begin')); begin.type = 'button'; begin.disabled = true;
   // MAC: the gate is the BUTTON and nothing else - no kicker, no title, no
@@ -188,10 +183,8 @@ export async function runIntro({ theme, onReveal, doc = document, freezeAt = nul
     win.removeEventListener('keydown', onKey, true);
     host.removeEventListener('click', onClick);
   };
-  // TITLE-DOOR: a title the score carried in keeps it up while the player looks; their first press on the menu takes it
-  // down to the menu's level, as the retired Tap to continue did
-  function duck() { stopDuck(); theme.setLevel(MENU_THEME_GAIN, MENU_FADE_SECONDS); }
-  const stopDuck = () => { win.removeEventListener('pointerdown', duck, true); win.removeEventListener('keydown', duck, true); };
+  // the theme follows the menu once the title stands: quiet while a menu is open, its own level on the bare title
+  let stopFollow = () => {};
 
   /** Every exit's one teardown: the release (a game chosen) and a film that broke before it landed. */
   const finish = () => {
@@ -199,7 +192,7 @@ export async function runIntro({ theme, onReveal, doc = document, freezeAt = nul
     over = true;
     win.cancelAnimationFrame(frameId); frameId = null;
     win.clearTimeout(fadeTimer);
-    stopInput(); stopDuck();
+    stopInput(); stopFollow();
     win.removeEventListener('resize', requestDraw);
     canvas.removeEventListener('webglcontextlost', onContextLost);
     landscape?.dispose(); landscape = null;
@@ -212,23 +205,23 @@ export async function runIntro({ theme, onReveal, doc = document, freezeAt = nul
 
   // TITLE-DOOR: THE LANDING. The title holds; the film steps under the menu (the intro-landed sheet) and the menu comes up
   // over it, inert while it fades in, its first door then given the focus the old Tap to continue had; every press from
-  // here is the menu's. `how` says what brought the title in: 'carried' (the score - it ducks at the first press),
-  // 'skipped' (Skip intro or Escape - the score starts at the menu's level, as the old Skip's menu did) or 'opened' (Skip
-  // start video, a score that failed to load, a film that could not be prepared - the film touches no audio).
+  // here is the menu's. `how` says what brought the title in: 'carried' (the score, kept at its level), 'skipped' (Skip
+  // intro or Escape - the score starts at the title's level) or 'opened' (Skip start video, a score that failed to load,
+  // a film that could not be prepared - the film touches no audio).
   const land = (how) => {
     if (over || phase === 'landed') return;
     if (how === 'skipped') {
       // Preserve the click's activation even if the player skips during loading.
       const unlocked = theme.unlock();
       void Promise.all([unlocked, theme.prepare()]).then(([ok, loaded]) => {
-        if (ok && loaded && !theme.disposed) { theme.setLevel(MENU_THEME_GAIN, MENU_FADE_SECONDS); theme.start(); }
+        if (ok && loaded && !theme.disposed) { theme.setLevel(frontDoorLevel(), MENU_FADE_SECONDS); theme.start(); }
       });
-      theme.setLevel(MENU_THEME_GAIN, MENU_FADE_SECONDS);
+      theme.setLevel(frontDoorLevel(), MENU_FADE_SECONDS);
     }
     phase = 'landed'; debugState.phase = phase; debugState.landedTime = freezeAt ?? theme.time?.() ?? null;
     gate.hidden = true; skip.hidden = true;
     stopInput();
-    if (how === 'carried') { win.addEventListener('pointerdown', duck, true); win.addEventListener('keydown', duck, true); }
+    stopFollow = onMenuOpen(() => theme.setLevel(frontDoorLevel(), MENU_FADE_SECONDS));
     host.classList.add('intro-landed');
     host.setAttribute('aria-hidden', 'true');   // a picture under the menu now - its words are the menu's
     holdTitle(true, doc);
@@ -337,9 +330,6 @@ export async function runIntro({ theme, onReveal, doc = document, freezeAt = nul
       cloud.style.opacity = String(reduced ? 0 : st.cloud * 0.88);
       shade.style.opacity = String(st.shade);
       for (const credit of st.credits) credits.get(credit.key).style.opacity = String(credit.opacity);
-      const line = st.narration.reduce((best, n) => (n.opacity > (best?.opacity ?? 0) ? n : best), null);
-      if (line && line.key !== narrationKey) { narrationKey = line.key; narrationLine.textContent = INTRO_NARRATION.find((n) => n.key === line.key).text; }
-      narration.style.opacity = String(line?.opacity ?? 0);
       map.style.opacity = String(mapUp ? st.labels : 0);
       if (st.labels > 0 && landscape) {
         for (const label of labels) {
@@ -376,9 +366,9 @@ export async function runIntro({ theme, onReveal, doc = document, freezeAt = nul
     try { renderFrame(stamp); }
     catch (error) {
       console.warn('[intro] stopping the film:', error.message);
-      // a film that breaks before it lands is let go, the score at the menu's level and the menu on its own sky; a landed
-      // title keeps the frame it has and draws no more
-      if (phase !== 'landed') { theme.setLevel(MENU_THEME_GAIN, MENU_FADE_SECONDS); finish(); }
+      // a film that breaks before it lands is let go, the score at the front door's level and the menu on its own sky; a
+      // landed title keeps the frame it has and draws no more
+      if (phase !== 'landed') { theme.setLevel(frontDoorLevel(), MENU_FADE_SECONDS); finish(); }
       else { broken = true; win.removeEventListener('resize', requestDraw); landscape?.dispose(); landscape = null; }
     }
   }
@@ -418,13 +408,16 @@ export async function runIntro({ theme, onReveal, doc = document, freezeAt = nul
   return done;
 }
 
+/** The front door's theme level: quiet under an open menu, the title's own level on the bare title. */
+export const frontDoorLevel = () => (menuOpen() ? MENU_THEME_GAIN : INTRO_THEME_GAIN);
+
 /** The single integration seam used by main.js. Every exit releases audio,
  * including a failed menu, classic Begin, online and the game-data picker -
  * and (TITLE-DOOR) the film the menu stood on.
  *
  * UXB1-A: `menuMusic` is the player's Skip start video (uiPrefs
  * skipStartVideo) - the film skipped, the menu's music kept. It is what the
- * film's own Skip intro button starts (land: the theme at MENU_THEME_GAIN),
+ * film's own Skip intro button starts (land: the theme at frontDoorLevel),
  * held for the first gesture on the menu because a browser plays nothing
  * before one. TITLE-DOOR: and it still lands on the title - the film's last
  * frame with no film before it, the menu standing on it. ?nointro skips both
@@ -442,7 +435,7 @@ export async function runCinematicFrontDoor(openMenu, { skip = false, menuMusic 
     if (menuThemeAsked || theme.disposed) return;
     menuThemeAsked = true;
     void Promise.all([theme.unlock(), theme.prepare()]).then(([ok, loaded]) => {
-      if (ok && loaded && !theme.disposed) { theme.setLevel(MENU_THEME_GAIN, 0); theme.start(); }
+      if (ok && loaded && !theme.disposed) { theme.setLevel(frontDoorLevel(), 0); theme.start(); }
     });
   };
   const onGesture = () => {

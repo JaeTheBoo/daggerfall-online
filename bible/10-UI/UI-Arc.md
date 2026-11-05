@@ -71,6 +71,18 @@ page and the desktop launcher from that one file. Every box that draws it keeps 
 the file's centre, so a centred mark is drawn back by `BRAND_LOGO_OPTICAL_SHIFT`. The intro film lives in
 `src/ui/intro/`.
 
+**The intro film** (`src/ui/intro/introCue.js`). It is cut to the main theme, `src/assets/intro/theme.mp3`. The credits
+play over Lake Rumare before dawn and the camera flies toward the White-Gold Tower. When the mist breaks, the camera
+climbs through the clouds to the whole continent, north up. The mark lands as the main theme comes in, just before
+17 s. There is no narration. `tools/introAudioCheck.mjs` measures both beats in the decoded track.
+
+**The continent** (`src/ui/intro/introTamriel.js`). Its coast is the lore map's, traced into `introCoast.js`, with the
+Summerset Isles south-west of Valenwood. The geography's provinces, cities, ranges and rivers are carried onto it by a
+spline through the cities both maps name. Only the film uses this coast; the world keeps Daggerfall's.
+
+**The front door's music** (`src/ui/menuOpen.js`). On the title the theme plays at `INTRO_THEME_GAIN`. While a menu
+section or a window over the title is open, it fades to `MENU_THEME_GAIN`, and it comes back up on the title.
+
 ## Rules
 
 - Enhanced is the default skin (Mac). The URL override never persists.

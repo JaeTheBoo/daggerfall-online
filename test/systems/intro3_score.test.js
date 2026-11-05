@@ -15,17 +15,20 @@ import {
 } from '../../src/systems/introScore.js';
 import { midiNote } from '../../src/systems/gate/gateScore.js';
 import { songLevel, songPress, songVoices, songKit, songTone } from '../../src/systems/song/songPlayer.js';
-import { CLOUD_REVEAL_TIME, CREST_TIME } from '../../src/ui/intro/introCue.js';   // INTRO4: the 19 s beat is the crest's now
+// The score transcribes the earlier recording, not the theme the film now plays: its two landmarks are that recording's,
+// decoded (its cloud break at 11.712 s and its beat near 19 s at sample 230016 / 12000).
+const RECORDING_CLOUD = 11.712;
+const RECORDING_IMPACT = 230016 / 12000;
 
 const song = introThemeSong();
 const notes = song.events.filter((e) => e.type === 'noteOn');
 const at = (tick, channel) => notes.filter((e) => e.tick === tick && e.channel === channel);
 const CRASH = 49;
 
-test('INTRO3: the film’s two landmarks are the score’s bar lines, to the millisecond, and the song strikes them', () => {
+test('INTRO3: the transcribed recording’s two landmarks are the score’s bar lines, to the millisecond, and the song strikes them', () => {
   assert.equal(IMPACT_BAR - CLOUD_BAR, 4, 'the cloud break and the logo’s landing are four bars apart, as in the recording');
-  assert.ok(Math.abs(introSeconds(CLOUD_BAR) - CLOUD_REVEAL_TIME) < 0.001, `cloud break at ${introSeconds(CLOUD_BAR)}`);
-  assert.ok(Math.abs(introSeconds(IMPACT_BAR) - CREST_TIME) < 0.001, `impact at ${introSeconds(IMPACT_BAR)}`);
+  assert.ok(Math.abs(introSeconds(CLOUD_BAR) - RECORDING_CLOUD) < 0.001, `cloud break at ${introSeconds(CLOUD_BAR)}`);
+  assert.ok(Math.abs(introSeconds(IMPACT_BAR) - RECORDING_IMPACT) < 0.001, `impact at ${introSeconds(IMPACT_BAR)}`);
   assert.equal(INTRO_LEAD_TICKS, 68);
   assert.ok(Math.abs(song.beatsPerMinute - 128.755) < 0.001, `${song.beatsPerMinute} BPM`);
   for (const [bar, root] of [[CLOUD_BAR, 'C3'], [IMPACT_BAR, 'G2']]) {

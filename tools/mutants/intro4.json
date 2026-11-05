@@ -2,35 +2,17 @@
   {
     "name": "INTRO4-TITLE-OFF-ITS-BAR",
     "file": "src/ui/intro/introCue.js",
-    "old": "export const TITLE_IMPACT_TIME = 592128 / 12000;",
-    "new": "export const TITLE_IMPACT_TIME = 590000 / 12000;",
+    "old": "export const TITLE_IMPACT_TIME = 203392 / 12000;",
+    "new": "export const TITLE_IMPACT_TIME = 205000 / 12000;",
     "tests": [
       "test/ui/intro4_film.test.js"
     ]
   },
   {
-    "name": "INTRO4-ASCENT-OFF-ITS-BAR",
+    "name": "INTRO4-PULL-BACK-OFF-THE-BREAK",
     "file": "src/ui/intro/introCue.js",
-    "old": "export const ASCENT_TIME = 410880 / 12000;",
-    "new": "export const ASCENT_TIME = 411880 / 12000;",
-    "tests": [
-      "test/ui/intro4_film.test.js"
-    ]
-  },
-  {
-    "name": "INTRO4-TWO-LINES-AT-ONCE",
-    "file": "src/ui/intro/introCue.js",
-    "old": "start: 27.05, up: 27.75",
-    "new": "start: 25.9, up: 27.75",
-    "tests": [
-      "test/ui/intro4_film.test.js"
-    ]
-  },
-  {
-    "name": "INTRO4-A-LINE-IN-ENGLISH-ALONE",
-    "file": "src/ui/intro/introCue.js",
-    "old": "return t('menu.intro.narration4', 'Beneath",
-    "new": "return ('menu.intro.narration4', 'Beneath",
+    "old": "export const ASCENT_TIME = CLOUD_REVEAL_TIME;",
+    "new": "export const ASCENT_TIME = CLOUD_REVEAL_TIME + 0.4;",
     "tests": [
       "test/ui/intro4_film.test.js"
     ]
@@ -38,8 +20,8 @@
   {
     "name": "INTRO4-INTO-THE-WALL",
     "file": "src/ui/intro/introCue.js",
-    "old": "[14.0, [-1985, 112, -84]",
-    "new": "[14.0, [-1985, 40, -84]",
+    "old": "[CLOUD_REVEAL_TIME, [-2330, 19, -86]",
+    "new": "[CLOUD_REVEAL_TIME, [-2330, 4, -86]",
     "tests": [
       "test/ui/intro4_film.test.js"
     ]
@@ -56,8 +38,8 @@
   {
     "name": "INTRO4-SOUTH-UP",
     "file": "src/ui/intro/introCue.js",
-    "old": "const yaw = lerp(yaw0, 0, introEase(u / 0.62));",
-    "new": "const yaw = lerp(yaw0, Math.PI, introEase(u / 0.62));",
+    "old": "q - forward(0, MAP_PITCH)[j] * mapDistance(aspect)",
+    "new": "q - forward(Math.PI, MAP_PITCH)[j] * mapDistance(aspect)",
     "tests": [
       "test/ui/intro4_film.test.js"
     ]
@@ -74,17 +56,17 @@
   {
     "name": "INTRO4-THE-WINDOWS-STAY-LIT",
     "file": "src/ui/intro/introCue.js",
-    "old": "    night: 1 - between(tt, 9.5, 22),",
-    "new": "    night: 1 - between(tt, 9.5, 32),",
+    "old": "    night: 1 - between(tt, 9.5, 14),",
+    "new": "    night: 1 - between(tt, 9.5, 99),",
     "tests": [
       "test/ui/intro4_film.test.js"
     ]
   },
   {
-    "name": "INTRO4-THE-FLARE-OFF-THE-BEAT",
+    "name": "INTRO4-A-FLARE-AT-THE-BREAK",
     "file": "src/ui/intro/introCue.js",
-    "old": "flare: Math.exp(-(((tt - CREST_TIME) / 0.45) ** 2)),",
-    "new": "flare: Math.exp(-(((tt - ASCENT_TIME) / 0.45) ** 2)),",
+    "old": "    flare: 0,",
+    "new": "    flare: between(tt, 11, 12),",
     "tests": [
       "test/ui/intro4_film.test.js"
     ]
@@ -126,10 +108,10 @@
     ]
   },
   {
-    "name": "INTRO4-NO-BAY-IN-THE-HOLE",
+    "name": "INTRO4-THE-COAST-IGNORED",
     "file": "src/ui/intro/introTamriel.js",
-    "old": "        if (k > 0)",
-    "new": "        if (k > 2)",
+    "old": "  const land = introLandMask(w, h, px),",
+    "new": "  const land = drawn.map((v) => (v ? 1 : 0)),",
     "tests": [
       "test/ui/intro4_film.test.js"
     ]
@@ -137,8 +119,8 @@
   {
     "name": "INTRO4-PROVINCES-ONE-OFF",
     "file": "src/ui/intro/introTamriel.js",
-    "old": "    for (const r of p.rings) fillRing(id, w, h, r, k + 1, px);",
-    "new": "    for (const r of p.rings) fillRing(id, w, h, r, k + 2, px);",
+    "old": "    for (const r of p.rings) fillRing(drawn, w, h, r, k + 1, px);",
+    "new": "    for (const r of p.rings) fillRing(drawn, w, h, r, k + 2, px);",
     "tests": [
       "test/ui/intro4_film.test.js"
     ]

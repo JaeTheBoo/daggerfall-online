@@ -152,6 +152,7 @@ import { replacementCount } from '../../systems/musicReplacement.js';   // M-EXT
 import { midiOutSupported, midiOutDenied, midiOutName, midiOutputs, setMidiOut, nextMidiOut, MIDI_OUT_PREF } from '../../systems/midiOut.js';   // MIDI-OUT1: the Audio tab's device row
 import { brandMark } from '../brandMark.js';   // INTRO2: Mac's supplied logo, shared with the final splash
 import { titleHeld } from '../intro/titleHeld.js';   // TITLE-DOOR: the film's held title, the boot home's ground
+import { setMenuOpen } from '../menuOpen.js';
 import { soundReplacementCount } from '../../systems/soundReplacer.js';   // SNDREP1: the sound pack's count
 import { textureReplacementCount, bundleTextureCount } from '../../systems/textureReplacement.js';   // M-TEX: and the texture half; DFMOD1: and the bundles'
 import { attachedDfmods, DFMOD_DETAIL, dfmodMaxSize, setDfmodEnabled, unregisteredDfmods } from '../../systems/dfmodTextures.js';   // VE3: a mod switched on or off; AUDIT VE R5: and one stored that did not register
@@ -6238,6 +6239,8 @@ function render() {
   // through the confirm.
   if (!app) return;
   repaintKeepingScroll(app, () => renderInto(), { focus: true });   // AUDIT 32 P3: the focus and the caret too
+  // the front door's theme is quiet under a menu and full on the bare home (after the draw: the home may open a window)
+  if (mode === 'boot') setMenuOpen(section !== 'home' || accountOpen || timersOpen || postOpen || seasonOpen || shopOpen);
 }
 
 /** The rebuild. Wrapped for the reason the wizard's is: the settings
@@ -6686,6 +6689,7 @@ export function mountEnhancedMenu(host, {
       footObs?.disconnect?.(); footObs = null;
       acctPaint = null; acctOff?.(); acctOff = null;
       unlistenKeys = null;
+      if (mode === 'boot') setMenuOpen(false);
       windowOwner = null;
       lockHandler = null;
       resizeHandler = null;

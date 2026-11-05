@@ -1,5 +1,5 @@
 // INTRO2: live browser/audio integration, independent of the rendered preview.
-// TITLE-DOOR (2026-10-27): the held title is the menu's landing - the film lands, steps under the menu and is let go when
+// TITLE-DOOR: the held title is the menu's landing - the film lands, steps under the menu and is let go when
 // a game is chosen; Skip intro, Escape and the player's Skip start video land on the title, not past it.
 // Run: node tools/introProbe.mjs [output-directory]. Starts its own Vite server.
 import assert from 'node:assert/strict';
@@ -10,14 +10,23 @@ import {
   TITLE_IMPACT_TIME,
   TITLE_ENTER_TIME,
   TITLE_READY_TIME,
-  CREST_TIME,
+  CLOUD_REVEAL_TIME,
+  LANDSCAPE_HOLD_TIME,
   MAP_TIME,
-  INTRO_NARRATION,
   introTitleAt,
 } from '../src/ui/intro/introCue.js';
-import { MENU_THEME_GAIN } from '../src/systems/introTheme.js';
+import { INTRO_THEME_GAIN, MENU_THEME_GAIN } from '../src/systems/introTheme.js';
 
 const out = process.argv[2] ?? 'test-harness/intro';
+// the front door's level now: the menu's while a menu is open (a fresh profile's sign-in window counts), else the title's
+const atDoorLevel = (page) =>
+  page.evaluate(
+    async ([title, menu]) => {
+      const { menuOpen } = await import('/src/ui/menuOpen.js');
+      return window.__intro.theme.level === (menuOpen() ? menu : title);
+    },
+    [INTRO_THEME_GAIN, MENU_THEME_GAIN],
+  );
 // BR5: the logo's own size, off its IHDR - this probe wrote BR4's 2112 x 850 in, and a new mark failed it for that alone
 const LOGO_PNG = readFileSync(new URL('../src/assets/branding/dfo-online.png', import.meta.url));
 const LOGO_W = LOGO_PNG.readUInt32BE(16),
@@ -202,23 +211,15 @@ try {
     })(),
   );
   const beforeMenuTime = live.snapshot.time;
-  check(
-    "the score keeps the title's level until the player presses",
-    await page.evaluate((gain) => window.__intro.theme.level !== gain, MENU_THEME_GAIN),
-  );
+  check("the score stands at the front door's level on the landed title", await atDoorLevel(page));
   await doorsLive(page);
   await page.mouse.click(4, 360); // bare map: a press that is no door's
   check(
-    "the first press takes the same source down to the menu's level",
-    await page.evaluate(
-      ({ time, gain }) => {
-        const t = window.__intro.theme;
-        return (
-          t.source === window.__sourceBefore && t.time() > time && t.level === gain && t.context.state === 'running'
-        );
-      },
-      { time: beforeMenuTime, gain: MENU_THEME_GAIN },
-    ),
+    "a press on the title keeps the same source playing, at the front door's level",
+    (await page.evaluate((time) => {
+      const t = window.__intro.theme;
+      return t.source === window.__sourceBefore && t.time() > time && t.context.state === 'running';
+    }, beforeMenuTime)) && (await atDoorLevel(page)),
   );
   check(
     'shared supplied logo stands in the landed title',
@@ -376,31 +377,19 @@ try {
     await p.goto(`${base}?introdebug&introat=0`);
     await ready(p);
     if (name === 'desktop') {
-      // INTRO4: the film's shots - the credits over the lake before dawn, the mist breaking, the crest on the 19 s beat,
-      // the wheel of the districts, the dive over the Arena, the ascent, and the map of Tamriel with its words
+      // the film's shots: the credits over the lake before dawn, the mist breaking, the pull-back through the clouds,
+      // and the map of Tamriel with its words
       for (const [t, label] of [
         [3, '02-interkarma'],
         [7, '03-nexus'],
-        [13.5, '04-the-reveal'],
-        [CREST_TIME, '05-the-crest'],
-        [23, '05b-the-wheel'],
-        [30, '05c-the-arena'],
-        [38, '05d-the-ascent'],
-        [47, '05e-tamriel'],
+        [CLOUD_REVEAL_TIME + 0.4, '04-the-reveal'],
+        [13.4, '05-the-pull-back'],
+        [LANDSCAPE_HOLD_TIME, '05e-tamriel'],
       ]) {
         await seek(p, t);
         await shot(p, label);
       }
-      await seek(p, (INTRO_NARRATION[1].up + INTRO_NARRATION[1].out) / 2);
-      const said = await p.evaluate(() => ({
-        text: document.querySelector('.intro-narration p')?.textContent,
-        opacity: Number(document.querySelector('.intro-narration').style.opacity),
-      }));
-      check(
-        "desktop: the narrator's line is up while its shot holds, in the catalog's words",
-        said.opacity === 1 && said.text === INTRO_NARRATION[1].text,
-        said,
-      );
+      check('desktop: no narrator on the page', (await p.locator('.intro-narration').count()) === 0);
       // the approach at its own time, frozen: the mark out in front, arriving, where the live read cannot see it
       const mid = (TITLE_ENTER_TIME + TITLE_IMPACT_TIME) / 2;
       await seek(p, mid);
@@ -520,10 +509,7 @@ try {
   );
   release(); // before the score's own 15 s load limit
   await sp.waitForFunction(() => window.__intro.theme.source !== null, null, { timeout: 30000 });
-  check(
-    'late audio joins the menu at the menu level',
-    await sp.evaluate((gain) => window.__intro.theme.level === gain, MENU_THEME_GAIN),
-  );
+  check("late audio joins the title at the front door's level", await atDoorLevel(sp));
   // TITLE-DOOR: skipped at the gate, the title stands before its map is drawn - the film's own ground, then the map in
   await sp.waitForFunction(
     () =>
@@ -560,10 +546,7 @@ try {
   );
   await pp.mouse.click(4, 360);
   await pp.waitForFunction(() => window.__intro.theme.source !== null, null, { timeout: 30000 });
-  check(
-    "and its first press starts the score at the menu's level",
-    await pp.evaluate((gain) => window.__intro.theme.level === gain, MENU_THEME_GAIN),
-  );
+  check("and its first press starts the score at the front door's level", await atDoorLevel(pp));
   await pref.close();
   check('no uncaught page errors', errors.length === 0, errors);
 } catch (error) {

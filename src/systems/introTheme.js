@@ -8,7 +8,7 @@ import { onSettingChange } from './settings/settings.js';
 
 export const THEME_URL = new URL('../assets/intro/theme.mp3', import.meta.url).href;
 export const INTRO_THEME_GAIN = 0.82;
-export const MENU_THEME_GAIN = 0.26;
+export const MENU_THEME_GAIN = 0.45;
 export const THEME_LOAD_TIMEOUT_MS = 15000;
 
 /** Audio device time corresponding to a presentation time (milliseconds).

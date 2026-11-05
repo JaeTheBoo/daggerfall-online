@@ -12,7 +12,7 @@ import { readFileSync } from 'node:fs';
 import { PREF_DEFAULTS } from '../../src/systems/uiPrefs.js';
 import { ONLINE_PLAYERS_OWN_PREFS, ONLINE_FORCED_PREFS, onlineForcedPref } from '../../src/systems/online/onlineLane.js';
 import { runCinematicFrontDoor } from '../../src/ui/intro/introScreen.js';
-import { MENU_THEME_GAIN } from '../../src/systems/introTheme.js';
+import { INTRO_THEME_GAIN } from '../../src/systems/introTheme.js';
 import { titleHeld } from '../../src/ui/intro/titleHeld.js';
 import { introPage } from '../introDom.mjs';
 
@@ -68,7 +68,7 @@ const settle = () => new Promise((r) => setImmediate(r));
 
 // TITLE-DOOR (2026-10-27): the held title is the front door now, so the player's skip lands there too - the film's last
 // frame with no film before it, the menu at once on it - and the music law is unchanged
-test('UXB1-A: a skip by the pref lands on the title with no film before it, the menu at once on it, and the first gesture starts the menu\'s music at the menu\'s level - once', async () => {
+test('UXB1-A: a skip by the pref lands on the title with no film before it, the menu at once on it, and the first gesture starts the menu\'s music at the title\'s level - once', async () => {
   const theme = fakeTheme();
   const page = introPage(), doc = page.doc;
   const warn = console.warn;
@@ -86,8 +86,8 @@ test('UXB1-A: a skip by the pref lands on the title with no film before it, the 
     assert.deepEqual(theme.calls, [], 'nothing plays before a gesture - a browser would refuse it');
     gesture('pointerdown');
     await settle();
-    assert.deepEqual(theme.calls, ['unlock', 'prepare', ['setLevel', MENU_THEME_GAIN, 0], 'start'],
-      'the Skip intro button\'s music: unlocked on the gesture, at the menu\'s gain');
+    assert.deepEqual(theme.calls, ['unlock', 'prepare', ['setLevel', INTRO_THEME_GAIN, 0], 'start'],
+      'the Skip intro button\'s music: unlocked on the gesture, at the title\'s gain (no menu open)');
     gesture('keydown');
     await settle();
     assert.equal(theme.calls.filter((c) => c === 'start').length, 1, 'a second gesture starts nothing more');

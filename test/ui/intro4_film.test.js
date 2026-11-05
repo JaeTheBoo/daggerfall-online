@@ -1,66 +1,51 @@
-// INTRO4 (2026-10-26, the owner: "Overhaul the main intro sequence to be more in line with the elder scrolls game
-// oblivion and still zoom out into the entire map of tamriel. Utilize the imperial city we have built for this. I want
-// this to be as detailed as possible"; bible/10-UI/UI-Arc.md INTRO4): the film's cut on the recording's bars, its
-// narrator, its flight clear of the city it flies over, its last frame holding the whole continent, its morning; the city
-// it draws being TESA's own (the landmarks' meshes, the plan's cells, the tile and tree laws); the continent's field; the
-// map's words; the build off the page's thread. Mutants: tools/mutants/intro4.json.
+// The intro film: its cut on the recording, its flight clear of the city it flies over, its last frame holding the
+// whole continent, its morning; the city it draws being TESA's own (the landmarks' meshes, the plan's cells, the tile
+// and tree laws); the continent's field on the traced coast; the map's words; the build off the page's thread.
+// Mutants: tools/mutants/intro4.json.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
-  CLOUD_REVEAL_TIME, CREST_TIME, DISTRICTS_TIME, ASCENT_TIME, MAP_TIME, TITLE_IMPACT_TIME, TITLE_ENTER_TIME, LANDSCAPE_HOLD_TIME,
-  INTRO_CREDITS, INTRO_NARRATION, INTRO_KEYS, introCameraAt, introFrameAt, introSunAt, introAtmosphereAt, introNarrationOpacity,
+  CLOUD_REVEAL_TIME, ASCENT_TIME, MAP_TIME, TITLE_IMPACT_TIME, TITLE_ENTER_TIME, LANDSCAPE_HOLD_TIME,
+  INTRO_KEYS, introCameraAt, introFrameAt, introSunAt, introAtmosphereAt,
 } from '../../src/ui/intro/introCue.js';
 import {
   buildIntroLandmarks, buildIntroDistricts, buildIntroTrees, buildIntroGround, buildIntroPlan, introCityTransfers, buildIntroCity,
   INTRO_LANDMARKS, BUILDING_FLOATS, TREE_FLOATS, GROUND_SPAN, GROUND_TEXELS, WOODS_REACH,
 } from '../../src/ui/intro/introCity.js';
 import {
-  buildTamrielField, fillRing, pictureToFilm, INTRO_MAP_LABELS, IMPERIAL_CITY_AT, RIVER_SEGMENTS, BAY_RECT, UNIT_M,
+  buildTamrielField, fillRing, pictureToFilm, INTRO_MAP_LABELS, IMPERIAL_CITY_AT, RIVER_SEGMENTS, CITY_POINTS, UNIT_M,
 } from '../../src/ui/intro/introTamriel.js';
+import { INTRO_COAST, introWarp } from '../../src/ui/intro/introCoast.js';
 import { startIntroBuild } from '../../src/ui/intro/introBuild.js';
 import { IMPERIAL, IMPERIAL_CELLS, IMPERIAL_CITY_PLAN, imperialTile, imperialTree } from '../../src/ui/intro/set/imperialCity.js';   // PIN MOVED (the merge of main into TESA): the film's own set, the city it was shot on
 import { BLOCK_M } from '../../src/world/spawnedDungeons.js';
-import { PROVINCES, RIVERS, SEAS, provinceRings } from '../../src/world/tamriel/tamrielGeography.js';
-import { BALFIERA } from '../../src/ui/intro/introMap.js';
+import { CITIES, PROVINCES, RIVERS, SEAS } from '../../src/world/tamriel/tamrielGeography.js';
 import { lookAt, perspective, multiply } from '../../src/world/mat4.js';
 
 const read = (p) => readFileSync(new URL('../../' + p, import.meta.url), 'utf8');
-const BAR = 1.888;
 
-test('INTRO4: the film is cut on the recording’s own downbeats - bars 4, 8, 14 and 16 after the 19 s beat, each a decoded sample', () => {
-  assert.equal(DISTRICTS_TIME, 320512 / 12000);
-  assert.equal(ASCENT_TIME, 410880 / 12000);
-  assert.equal(MAP_TIME, 546816 / 12000);
-  assert.equal(TITLE_IMPACT_TIME, 592128 / 12000);
-  for (const [at, bars] of [[DISTRICTS_TIME, 4], [ASCENT_TIME, 8], [MAP_TIME, 14], [TITLE_IMPACT_TIME, 16]]) {
-    assert.ok(Math.abs((at - CREST_TIME) / bars - BAR) < 0.012, `${at} is ${bars} bars of ${BAR} s after the 19 s beat`);
-  }
-  // the keyed shots change on those landmarks, and the camera is at rest before the mark moves (INTRO2b's law)
-  const keyTimes = INTRO_KEYS.map((k) => k[0]);
-  for (const at of [CLOUD_REVEAL_TIME, CREST_TIME, DISTRICTS_TIME, ASCENT_TIME]) assert.ok(keyTimes.includes(at), `a key on ${at}`);
-  assert.ok(LANDSCAPE_HOLD_TIME < TITLE_ENTER_TIME - 0.5);
+test('INTRO4: the film is cut on the recording - the mist breaks on its beat, the pull-back runs to the hold, the mark lands as the main theme comes in', () => {
+  assert.equal(CLOUD_REVEAL_TIME, 139904 / 12000);
+  assert.equal(TITLE_IMPACT_TIME, 203392 / 12000);
+  assert.ok(TITLE_IMPACT_TIME > 16.5 && TITLE_IMPACT_TIME < 17, 'just before 17 s');
+  assert.equal(ASCENT_TIME, CLOUD_REVEAL_TIME, 'the pull-back starts as the mist breaks');
+  assert.equal(INTRO_KEYS[INTRO_KEYS.length - 1][0], CLOUD_REVEAL_TIME, 'the keyed approach ends there');
+  assert.ok(LANDSCAPE_HOLD_TIME < TITLE_ENTER_TIME - 0.5 && MAP_TIME < LANDSCAPE_HOLD_TIME);
   assert.deepEqual(introCameraAt(TITLE_IMPACT_TIME + 5), introCameraAt(LANDSCAPE_HOLD_TIME));
+  // the pull-back only climbs: the eye never sinks between the mist break and the hold
+  let last = -Infinity;
+  for (let t = ASCENT_TIME; t <= LANDSCAPE_HOLD_TIME; t += 1 / 60) {
+    const y = introCameraAt(t).eye[1];
+    assert.ok(y >= last - 1e-6, `the eye sinks at ${t.toFixed(2)} s`);
+    last = y;
+  }
 });
 
-test('INTRO4: the narrator - five lines in the player’s language, one at a time, readable, between the cuts and clear of the credits and the mark', () => {
-  assert.equal(INTRO_NARRATION.length, 5);
-  const cue = read('src/ui/intro/introCue.js');
-  INTRO_NARRATION.forEach((line, i) => {
-    assert.equal(line.key, `narration${i + 1}`);
-    assert.match(cue, new RegExp(`t\\('menu\\.intro\\.${line.key}', '`), 'routed through the text core');
-    assert.ok(line.start < line.up && line.up < line.out && line.out < line.end);
-    assert.ok(line.out - line.up >= 4.3, `${line.key} is up long enough to read`);
-    assert.ok(line.text.length / (line.out - line.up) <= 21, `${line.key} reads at ${(line.text.length / (line.out - line.up)).toFixed(1)} characters a second`);
-    if (i > 0) assert.ok(INTRO_NARRATION[i - 1].end <= line.start, 'no two lines at once');
-    for (const cut of [CLOUD_REVEAL_TIME, CREST_TIME, DISTRICTS_TIME, ASCENT_TIME]) assert.ok(!(line.start < cut && cut < line.end), `${line.key} does not run across the cut at ${cut}`);
-    for (const credit of INTRO_CREDITS) assert.ok(line.start >= credit.end, 'never over a credit');
-    assert.ok(line.end <= TITLE_ENTER_TIME, 'gone before the mark moves');
-    const st = introFrameAt((line.up + line.out) / 2);
-    assert.deepEqual(st.narration.filter((n) => n.opacity > 0).map((n) => n.key), [line.key]);
-    assert.equal(introNarrationOpacity(line, (line.up + line.out) / 2), 1);
-  });
-  for (const t of [0, TITLE_IMPACT_TIME, 600]) assert.ok(introFrameAt(t).narration.every((n) => n.opacity === 0));
+test('INTRO4: no narrator - the frame carries no narration, and the screen draws none', () => {
+  for (const t of [0, 8, CLOUD_REVEAL_TIME + 1, TITLE_IMPACT_TIME]) assert.equal(introFrameAt(t).narration, undefined);
+  assert.doesNotMatch(read('src/ui/intro/introScreen.js'), /narration/i);
+  assert.doesNotMatch(read('src/ui/intro/introCue.js'), /menu\.intro\.narration/);
 });
 
 /** The Tower's girth at a height (world/capitalImperial.js buildImperialTower's measures). */
@@ -73,8 +58,8 @@ function towerRadius(y, T = IMPERIAL.tower) {
 
 test('INTRO4: every frame of the flight keeps clear of the city it flies over - the water, the Tower, the walls and their towers, the Colosseum', () => {
   const I = IMPERIAL, C = I.colosseum, cc = [C.r * Math.sin((C.b * Math.PI) / 180), -C.r * Math.cos((C.b * Math.PI) / 180)];
-  for (let i = 0; i <= Math.ceil(ASCENT_TIME * 60); i++) {
-    const t = Math.min(ASCENT_TIME, i / 60), [x, y, z] = introCameraAt(t).eye, r = Math.hypot(x, z);
+  for (let i = 0; i <= Math.ceil(LANDSCAPE_HOLD_TIME * 60); i++) {
+    const t = Math.min(LANDSCAPE_HOLD_TIME, i / 60), [x, y, z] = introCameraAt(t).eye, r = Math.hypot(x, z);
     assert.ok(y > 10, `above the water and the ground at ${t.toFixed(2)} s (${y.toFixed(1)} m)`);
     assert.ok(y > I.tower.spireTop + 40 || r > towerRadius(y) + 120, `clear of the Tower at ${t.toFixed(2)} s (${r.toFixed(0)} m out at ${y.toFixed(0)} m)`);
     if (Math.abs(r - I.cityWall.r) < I.cityWall.towerR + 30) assert.ok(y > I.cityWall.watchH + 20, `over the city wall and its towers at ${t.toFixed(2)} s (${y.toFixed(0)} m)`);
@@ -88,13 +73,13 @@ test('INTRO4: the last frame holds the whole of Tamriel inside the letterbox, no
     const cam = introCameraAt(LANDSCAPE_HOLD_TIME, aspect);
     const vp = multiply(perspective(cam.fov, aspect, 1000, 4e7), lookAt(cam.eye, cam.aim, [0, 1, 0]));
     let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
-    for (const p of provinceRings()) for (const ring of p.rings) for (const q of ring) {
+    for (const ring of INTRO_COAST) for (const q of ring) {
       const [wx, wz] = pictureToFilm(q.x, q.y);
       const cx = vp[0] * wx + vp[8] * wz + vp[12], cy = vp[1] * wx + vp[9] * wz + vp[13], cw = vp[3] * wx + vp[11] * wz + vp[15];
       x0 = Math.min(x0, cx / cw); x1 = Math.max(x1, cx / cw); y0 = Math.min(y0, cy / cw); y1 = Math.max(y1, cy / cw);
     }
     assert.ok(x0 > -1 && x1 < 1 && y0 > -0.89 && y1 < 0.89, `all of the land in frame at ${aspect.toFixed(2)}: x ${x0.toFixed(2)}..${x1.toFixed(2)}, y ${y0.toFixed(2)}..${y1.toFixed(2)}`);
-    assert.ok(x1 - x0 > 1.1, 'and filling it, not a speck in the middle');
+    assert.ok(x1 - x0 > 1.1 || y1 - y0 > 1.3, `and filling it across or down, not a speck in the middle (${aspect.toFixed(2)}: x ${x0.toFixed(2)}..${x1.toFixed(2)}, y ${y0.toFixed(2)}..${y1.toFixed(2)})`);
     // north up: a point north of the land's middle stands higher on the screen than one south of it
     const n = pictureToFilm(170, 40), s = pictureToFilm(170, 160);
     const sy = ([wx, wz]) => (vp[1] * wx + vp[9] * wz + vp[13]) / (vp[3] * wx + vp[11] * wz + vp[15]);
@@ -112,9 +97,10 @@ test('INTRO4: the morning - night under the credits, the sun up as the mist brea
   assert.ok(a0.mist > 0.95 && a1.mist < 0.15);
   assert.ok(Math.abs(Math.hypot(...a1.sun) - 1) < 1e-9);
   assert.ok(a0.sunCol.every((v) => v < 0.05), 'no sunlight before the sun is up');
-  assert.equal(introAtmosphereAt(MAP_TIME - 0.7).borders, 0); assert.equal(aEnd.borders, 1); assert.equal(aEnd.marker, 1);
-  assert.ok(introAtmosphereAt(CREST_TIME).flare > 0.99 && introAtmosphereAt(CREST_TIME + 2).flare < 0.01, 'the flare is the 19 s beat’s');
-  assert.ok(aEnd.clouds < a1.clouds, 'the clouds thin for the map');
+  const aMark = aEnd;
+  assert.equal(introAtmosphereAt(MAP_TIME - 0.7).borders, 0); assert.equal(aMark.borders, 1); assert.equal(aMark.marker, 1);
+  for (const t of [0, CLOUD_REVEAL_TIME, TITLE_IMPACT_TIME]) assert.equal(introAtmosphereAt(t).flare, 0, 'the mark’s impact is the one flash');
+  assert.ok(aEnd.clouds < introAtmosphereAt(CLOUD_REVEAL_TIME).clouds, 'the clouds thin for the map');
 });
 
 test('INTRO4: the city in the film is the city TESA built - every landmark’s own mesh, each vertex its own picture’s material', () => {
@@ -192,19 +178,22 @@ test('INTRO4: the ground is the city’s own tile law, and the plan’s picture 
   assert.deepEqual(city.layout.cells, IMPERIAL_CELLS);
 });
 
-test('INTRO4: the continent - the geography’s provinces on their own ground, the Imperial City on land, the seas sea, INTRO2’s bay with Balfiera inside the Bay’s hole, borders, rivers, snow on the high ranges', () => {
+test('INTRO4: the continent - the traced coast, the geography’s provinces carried onto it, the Imperial City on its island, the seas sea, borders, rivers, snow on the high ranges', () => {
   const f = buildTamrielField({ w: 640, h: 400 }), px = f.w / 320;
   const at = (ux, uy) => { const x = Math.floor(ux * px), y = Math.floor(uy * px), i = y * f.w + x; return { h: f.rgba[i * 4 + 3], p: f.province[i], rgb: [f.rgba[i * 4], f.rgba[i * 4 + 1], f.rgba[i * 4 + 2]] }; };
-  PROVINCES.forEach((p, k) => assert.equal(at(...p.label).p, k + 1, `${p.name}'s own ground under its name`));
+  PROVINCES.forEach((p, k) => assert.equal(at(...introWarp(...p.label)).p, k + 1, `${p.name}'s own ground under its name`));
   assert.ok(at(...IMPERIAL_CITY_AT).h > 0, 'the Imperial City stands on land');
-  for (const sea of SEAS) assert.equal(at(...sea.at).h, 0, `${sea.name} is sea`);
-  const B = BAY_RECT;
-  assert.ok(at(B.x0 + BALFIERA.x * (B.x1 - B.x0), B.y0 + BALFIERA.y * (B.y1 - B.y0)).h > 0, 'Balfiera, in the Bay');
-  assert.equal(at(B.x0 + 0.3 * (B.x1 - B.x0), B.y0 + 0.49 * (B.y1 - B.y0)).h, 0, 'the Bay’s own water, west of Balfiera');
+  assert.deepEqual(introWarp(...IMPERIAL_CITY_AT).map((v) => Math.round(v * 1e6) / 1e6), [...IMPERIAL_CITY_AT], 'the spline keeps the film’s city where it is');
+  assert.equal(at(IMPERIAL_CITY_AT[0] - 6, IMPERIAL_CITY_AT[1]).h, 0, 'Lake Rumare round it');
+  for (const l of INTRO_MAP_LABELS.filter((m) => m.kind === 'sea')) assert.equal(at(...l.at).h, 0, `${l.name} is sea`);
+  for (const q of CITY_POINTS) assert.ok(at(...q).p > 0, `a city on land at ${q}`);
+  const sumurset = introWarp(...PROVINCES.find((p) => p.key === 'Sumurset').label), valenwood = introWarp(...PROVINCES.find((p) => p.key === 'Valenwood').label);
+  assert.ok(sumurset[0] < valenwood[0] - 40 && sumurset[1] > valenwood[1] - 10, 'the Summerset Isles south-west of Valenwood, in their own place');
   assert.ok(f.border.some((v) => v === 255), 'the provinces’ borders are inked');
-  const throat = at(164, 42);
+  const throat = at(...introWarp(164, 42));
   assert.ok(throat.h > 120 && throat.rgb.every((c) => c > 180), `the Throat of the World stands high and white (${throat.h}, ${throat.rgb})`);
-  assert.equal(RIVER_SEGMENTS.length, RIVERS.reduce((n, r) => n + r.pts.length - 1, 0));
+  assert.equal(RIVER_SEGMENTS.length, RIVERS.filter((r) => r.name !== 'Niben').reduce((n, r) => n + r.pts.length - 1, 0), 'every river but the Niben, which is the coast’s own water');
+  assert.ok(CITIES.length - 1 === CITY_POINTS.length);
   const again = buildTamrielField({ w: 320, h: 200 }), once = buildTamrielField({ w: 320, h: 200 });
   assert.deepEqual(again.rgba, once.rgba, 'the same continent every boot');
   // the scanline fill: a square ring fills exactly its texels
@@ -213,9 +202,9 @@ test('INTRO4: the continent - the geography’s provinces on their own ground, t
   assert.deepEqual(Array.from(out), [0, 0, 0, 0, 0, 7, 7, 0, 0, 7, 7, 0, 0, 0, 0, 0]);
 });
 
-test('INTRO4: the map’s words are the geography’s own - the nine provinces at their labels, the seas, and the Imperial City where the film’s city stands', () => {
+test('INTRO4: the map’s words are the geography’s own - the nine provinces at their labels on the traced coast, the seas, and the Imperial City where the film’s city stands', () => {
   const provinces = INTRO_MAP_LABELS.filter((l) => l.kind === 'province'), seas = INTRO_MAP_LABELS.filter((l) => l.kind === 'sea');
-  assert.deepEqual(provinces.map((l) => [l.name, ...l.at]), PROVINCES.map((p) => [p.name, ...p.label]));
+  assert.deepEqual(provinces.map((l) => [l.name, ...l.at]), PROVINCES.map((p) => [p.name, ...introWarp(...p.label)]));
   assert.deepEqual(seas.map((l) => l.name), SEAS.map((s) => s.name));
   const capital = INTRO_MAP_LABELS.filter((l) => l.kind === 'capital');
   assert.deepEqual(capital.map((l) => l.name), ['Imperial City']);
@@ -223,7 +212,6 @@ test('INTRO4: the map’s words are the geography’s own - the nine provinces a
   assert.ok(Math.abs(UNIT_M - 15360) < 1e-6, 'a picture unit is 18.75 of the Bay\u2019s 819.2 m pixels');
   const screen = read('src/ui/intro/introScreen.js');
   assert.match(screen, /const map = make\(doc, 'div', 'intro-map'\); map\.setAttribute\('aria-hidden', 'true'\);/);
-  assert.match(screen, /narrationLine\.textContent = INTRO_NARRATION\.find\(\(n\) => n\.key === line\.key\)\.text;/);
 });
 
 /** A fake worker: what it posts, when asked. */

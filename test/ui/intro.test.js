@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { IntroTheme, audibleContextTime, INTRO_THEME_GAIN, MENU_THEME_GAIN } from '../../src/systems/introTheme.js';
-import { introTitleAt, introFrameAt, introCameraAt, INTRO_CREDITS, TITLE_IMPACT_TIME, TITLE_ENTER_TIME, TITLE_READY_TIME, LANDSCAPE_HOLD_TIME, TITLE_DEPTH, TITLE_BLUR, CREST_TIME } from '../../src/ui/intro/introCue.js';
+import { introTitleAt, introFrameAt, introCameraAt, INTRO_CREDITS, TITLE_IMPACT_TIME, TITLE_ENTER_TIME, TITLE_READY_TIME, LANDSCAPE_HOLD_TIME, TITLE_DEPTH, TITLE_BLUR } from '../../src/ui/intro/introCue.js';
 import { introTerrainGrid, introGroundGrid } from '../../src/ui/intro/introLandscape.js';
 import { seaDistance, BALFIERA } from '../../src/ui/intro/introMap.js';
 import { brandMark } from '../../src/ui/brandMark.js';
@@ -24,16 +24,13 @@ test('INTRO2: supplied logo and Mac\u2019s remastered recording are byte-exact; 
   // at his word (the same 56:47; 785 KB where the cut was 1.28 MB).
   assert.equal(createHash('sha256').update(read('src/assets/branding/dfo-online.png')).digest('hex'), 'bf7a6bca77b6f29f31738a85545cd7fb51c3e91dce4df985a93c7874804b57a7');
   const track = read('src/assets/intro/theme.mp3');
-  assert.equal(createHash('sha256').update(track).digest('hex'), 'c8eb0eccf3265244c0f4424d26efee835d40cccf4e11a66744ec4b284d8392e3');
+  assert.equal(createHash('sha256').update(track).digest('hex'), 'e6e6f94a6da1b3961dfd48bbe0f21a00a9ccc80642cc4f29c0babde397e49862');
 
-  // BR1 forbids the old name on any shipped surface, and the supplied master
-  // carried it in its ID3 title. ONLY that title was rewritten: the tag is
-  // reassembled frame for frame and the MPEG payload behind it is Mac's file
-  // bit for bit, which is what this second hash exists to prove. A re-encode
-  // or a trim would move it, and the cue above is measured off this recording.
-  // BR4 retitled it the same way, and BR5 again, and this hash did not move.
+  // The MPEG payload behind the ID3 tag, held apart from the tag: a title can be
+  // rewritten without moving this hash, but a re-encode or a trim moves it, and
+  // the film's cues are measured off this exact recording.
   const tag = 10 + ((track[6] & 0x7f) << 21 | (track[7] & 0x7f) << 14 | (track[8] & 0x7f) << 7 | (track[9] & 0x7f));
-  assert.equal(createHash('sha256').update(track.subarray(tag)).digest('hex'), '3a1bc066e12951a6450b04649a2ffaa0b614c0848b520d033c2448b155bf56d7');
+  assert.equal(createHash('sha256').update(track.subarray(tag)).digest('hex'), '214c8cb486317798c4f1600b263512f47f1124f192e0030cb382d31b8af419b0');
   const header = track.subarray(0, tag).toString('latin1');
   assert.ok(header.includes('DFO Online Main Theme'), 'the track titles itself by the product\u2019s name');
   // Spelled in parts, so this assertion is not itself a surface BR1 or BR4 must sweep.
@@ -43,10 +40,9 @@ test('INTRO2: supplied logo and Mac\u2019s remastered recording are byte-exact; 
   }
 });
 
-test('INTRO4: the 19 s beat (decoded sample 230016 / 12000) is the crest; the logo lands on bar 16 at sample 592128 / 12000, and one frame earlier it is still out in front', () => {
-  assert.ok(Math.abs(CREST_TIME - 230016 / 12000) < 1e-9, 'Mac\u2019s beat is the one around 19 seconds - INTRO2\u2019s landing, INTRO4\u2019s crest');
-  const measured = 592128 / 12000; // reproduced by tools/introAudioCheck.mjs, independently of the cue
-  assert.ok(measured > 49.3 && measured < 49.4, 'the third phrase\u2019s downbeat, sixteen bars after the 19 s beat');
+test('INTRO4: the logo lands as the main theme comes in, at decoded sample 203392 / 12000, and one frame earlier it is still out in front', () => {
+  const measured = 203392 / 12000; // reproduced by tools/introAudioCheck.mjs, independently of the cue
+  assert.ok(measured > 16.9 && measured < 17, 'the downbeat just before 17 s');
   assert.ok(Math.abs(TITLE_IMPACT_TIME - measured) < 1e-6);
   const before = introTitleAt(measured - 1 / 60), at = introTitleAt(measured + 1e-8);
   assert.ok(before.scale < 0.95 && before.opacity > 0.9, 'still arriving, and already legible');

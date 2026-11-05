@@ -22,11 +22,10 @@
 // The taiko-like drums are cinematic - low drums in a 3-3-2, no backbeat but the big sections' - and the low strings
 // pulse the root under all of it, which is how the recording drives.
 //
-// THE TEMPO IS THE FILM'S. The intro is cut to two landmarks of the recording (ui/intro/introCue.js): the cloud break at
-// CLOUD_REVEAL_TIME and the logo's landing at CREST_TIME (INTRO4: INTRO2's landing, now the film's crest - its logo
-// lands later, on bar 16), four bars apart and both downbeats. The song's one tempo
-// is the one that puts those two bar lines exactly there (128.76 BPM, a hair over the recording's opening), after a
-// lead of INTRO_LEAD_TICKS of quiet - so the film's cue sheet stands as it was, and the score answers to it.
+// THE TEMPO IS THE TRANSCRIBED RECORDING'S. Two of its landmarks: the cloud break at RECORDING_CLOUD_TIME and the
+// crest at RECORDING_CREST_TIME, four bars apart and both downbeats. The song's one tempo is the one that puts those
+// two bar lines exactly there (128.76 BPM, a hair over the recording's opening), after a lead of INTRO_LEAD_TICKS of
+// quiet. The boot film now plays a different recording, so these are the score's own and not the film's cues.
 //
 // INTRO3b (2026-10-23, the owner: "I want to make this music better. Currently its not really good and too flat. I
 // really need you to put work into this and make it truely amazing"). MEASURED FIRST, against the recording's first
@@ -46,7 +45,10 @@
 // Not a DFU member. Ledger A (INTRO3).
 
 import { midiNote } from './gate/gateScore.js';
-import { CLOUD_REVEAL_TIME, CREST_TIME } from '../ui/intro/introCue.js';
+
+/** The transcribed recording's landmarks (seconds, decoded): the cloud break and the crest. */
+const RECORDING_CLOUD_TIME = 11.712;
+const RECORDING_CREST_TIME = 230016 / 12000;
 
 /** The song's name - its own, beside MIDI.BSA's (no record there is called this). */
 export const INTRO_SONG = 'DFOTHEME.HMI';
@@ -57,16 +59,16 @@ const BAR = 4 * INTRO_SCORE_TPQ;
  *  opening are -4 to -1, the last bar is 80 (its G at 159 s), and two bars of ring follow it. */
 export const FIRST_BAR = -4;
 export const LAST_BAR = 82;
-/** The two bars the film is cut to (ui/intro/introCue.js): the cloud break and the logo's landing. */
+/** The two bars of the landmarks: the cloud break and the crest. */
 export const CLOUD_BAR = 2;
 export const IMPACT_BAR = 6;
 /** The last bar played: the close's G, left to ring to LAST_BAR. */
 const CLOSE_BAR = 80;
 /** One tempo, from the landmarks: four bars between them, to the tick. */
-export const INTRO_SECONDS_PER_TICK = (CREST_TIME - CLOUD_REVEAL_TIME) / ((IMPACT_BAR - CLOUD_BAR) * BAR);
-/** The quiet before the first bar - whatever puts the cloud break's bar line on CLOUD_REVEAL_TIME (68 ticks, 0.53 s:
+export const INTRO_SECONDS_PER_TICK = (RECORDING_CREST_TIME - RECORDING_CLOUD_TIME) / ((IMPACT_BAR - CLOUD_BAR) * BAR);
+/** The quiet before the first bar - whatever puts the cloud break's bar line on RECORDING_CLOUD_TIME (68 ticks, 0.53 s:
  *  the recording's first sound is at 0.59 s). */
-export const INTRO_LEAD_TICKS = Math.round(CLOUD_REVEAL_TIME / INTRO_SECONDS_PER_TICK) - (CLOUD_BAR - FIRST_BAR) * BAR;
+export const INTRO_LEAD_TICKS = Math.round(RECORDING_CLOUD_TIME / INTRO_SECONDS_PER_TICK) - (CLOUD_BAR - FIRST_BAR) * BAR;
 /** Where a bar's beat falls, in ticks from the song's start. */
 export const introTick = (bar, beat = 0) =>
   INTRO_LEAD_TICKS + Math.round(((bar - FIRST_BAR) * 4 + beat) * INTRO_SCORE_TPQ);
@@ -1410,12 +1412,12 @@ function makeTheme() {
   w.volume('pad', 0, 0, MIX.pad[0]);
   w.volume('contrabass', 0, 0, MIX.contrabass[0]);
   w.volume('harp', 0, 0, MIX.harp[0]);
-  // into the cloud break: the roll, the swell, the crescendo, the hit - on CLOUD_REVEAL_TIME
+  // into the cloud break: the roll, the swell, the crescendo, the hit - on RECORDING_CLOUD_TIME
   rollInto(w, CLOUD_BAR, 2, 'C3');
   swellInto(w, CLOUD_BAR, 2);
   crescendoInto(w, CLOUD_BAR, 0.82);
   landOn(w, CLOUD_BAR, 'C', 0.96);
-  // the C holds; it settles, then rises again into the impact - on CREST_TIME
+  // the C holds; it settles, then rises again into the impact - on RECORDING_CREST_TIME
   rollInto(w, IMPACT_BAR, 2, 'D3', 46, 116);
   swellInto(w, IMPACT_BAR, 4);
   crescendoInto(w, IMPACT_BAR, 0.76);

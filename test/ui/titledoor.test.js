@@ -12,7 +12,8 @@ import { readFileSync } from 'node:fs';
 import { runIntro, runCinematicFrontDoor, TITLE_HELD_TIME, DOORS_FADE_MS } from '../../src/ui/intro/introScreen.js';
 import { titleHeld, holdTitle, TITLE_HELD } from '../../src/ui/intro/titleHeld.js';
 import { TITLE_READY_TIME, MENU_FADE_SECONDS } from '../../src/ui/intro/introCue.js';
-import { MENU_THEME_GAIN } from '../../src/systems/introTheme.js';
+import { INTRO_THEME_GAIN, MENU_THEME_GAIN } from '../../src/systems/introTheme.js';
+import { menuOpen, setMenuOpen } from '../../src/ui/menuOpen.js';
 import { mountEnhancedMenu } from '../../src/ui/enhanced/enhancedMenu.js';
 import { ENHANCED_CSS } from '../../src/ui/enhanced/enhancedStyle.js';
 import { introPage, fakeTheme, settle } from '../introDom.mjs';
@@ -56,6 +57,7 @@ test('TITLE-DOOR: the boot home on the held title draws no sky and no masthead a
   try {
     const home = () => host.querySelector('.px-home');
     assert.ok(home().className.split(' ').includes('px-title'), 'the home on the title');
+    assert.equal(menuOpen(), !!host.querySelector('.px-acctwin'), 'the title: a menu open only while a window stands over it');
     assert.equal(host.querySelectorAll('.px-ground').length, 0, 'no sky: the map is the ground');
     assert.equal(host.querySelectorAll('.px-wordmark').length + host.querySelectorAll('.px-vignette').length, 0, 'no masthead and no second vignette: the film\'s mark and its own');
     assert.ok(host.querySelectorAll('.doorbtn').length > 0, 'the doors stand on it');
@@ -64,10 +66,12 @@ test('TITLE-DOOR: the boot home on the held title draws no sky and no masthead a
     quiet(() => host.querySelector('.door-settings').click());
     assert.equal(home(), null, 'the shell, not the home');
     assert.equal(host.dataset.overTitle, undefined, 'the host opaque again');
+    assert.equal(menuOpen(), true, 'a section is a menu open');
     assert.ok(host.querySelectorAll('.px-ground').length > 0, 'the shell keeps its sky');
     quiet(() => host.querySelector('.railhome').click());
     assert.ok(home().className.split(' ').includes('px-title'), 'home is the title');
     assert.equal(host.dataset.overTitle, '');
+    assert.equal(menuOpen(), !!host.querySelector('.px-acctwin'), 'and home again closes it, unless a window stands over it');
     // the film let go: the home draws its own sky and masthead again
     holdTitle(false);
     assert.equal(titleHeld(), false);
@@ -112,7 +116,7 @@ test('TITLE-DOOR: Skip start video opens on the held title at once - no gate, no
   assert.equal(titleHeld(page.doc), false, 'and the page\'s mark with it');
 });
 
-test('TITLE-DOOR: Skip intro and Escape land on the title - the score at the menu\'s level, as the old Skip\'s menu had it - never past it to a menu on its own sky (mutants: TITLEDOOR-skip-passes-the-title, TITLEDOOR-escape-passes-the-title)', async () => {
+test('TITLE-DOOR: Skip intro and Escape land on the title - the score at the title\'s level - never past it to a menu on its own sky (mutants: TITLEDOOR-skip-passes-the-title, TITLEDOOR-escape-passes-the-title, TITLEDOOR-always-quiet)', async () => {
   for (const how of ['skip', 'escape']) {
     const page = introPage(), theme = fakeTheme();
     let opened = 0;
@@ -123,14 +127,14 @@ test('TITLE-DOOR: Skip intro and Escape land on the title - the score at the men
     assert.equal(opened, 1, `${how}: the menu up`);
     assert.equal(titleHeld(page.doc), true, `${how}: on the title`);
     await settle();
-    const menuLevel = ['setLevel', MENU_THEME_GAIN, MENU_FADE_SECONDS];
-    assert.deepEqual(theme.calls, ['unlock', 'prepare', menuLevel, menuLevel, 'start'], `${how}: unlocked in the press, the score asked to the menu's level at once and again as it starts`);
+    const titleLevel = ['setLevel', INTRO_THEME_GAIN, MENU_FADE_SECONDS];
+    assert.deepEqual(theme.calls, ['unlock', 'prepare', titleLevel, titleLevel, 'start'], `${how}: unlocked in the press, the score asked to the title's level at once and again as it starts`);
     const release = await done;
     release();
   }
 });
 
-test('TITLE-DOOR: the title the score carried in - the menu up on the mark\'s rest, the score kept until the first press and then ducked once; the held title draws only when something changes it (mutants: TITLEDOOR-no-duck, TITLEDOOR-ducked-at-once, TITLEDOOR-draws-every-frame)', async () => {
+test('TITLE-DOOR: the title the score carried in - the menu up on the mark\'s rest, the score at the title\'s level, quiet only while a menu is open and back up on the title; the held title draws only when something changes it (mutants: TITLEDOOR-no-follow, TITLEDOOR-follows-after-release, TITLEDOOR-menu-never-says, TITLEDOOR-draws-every-frame)', async () => {
   const page = introPage(), theme = fakeTheme();
   let opened = 0;
   const done = runIntro({ theme, doc: page.doc, onReveal: () => { opened++; page.mountMenu(); } });
@@ -151,18 +155,25 @@ test('TITLE-DOOR: the title the score carried in - the menu up on the mark\'s re
   assert.equal(page.pending, 1, 'a resize draws it again');
   page.frame();
   assert.equal(page.pending, 0);
+  const levels = () => theme.calls.filter((c) => Array.isArray(c) && c[0] === 'setLevel');
   page.fire('pointerdown');
-  assert.deepEqual(theme.calls.filter((c) => Array.isArray(c) && c[0] === 'setLevel'), [['setLevel', MENU_THEME_GAIN, MENU_FADE_SECONDS]], 'the first press ducks the score to the menu\'s level');
   page.fire('keydown', { key: 'a' });
-  assert.equal(theme.calls.filter((c) => Array.isArray(c) && c[0] === 'setLevel').length, 1, 'once');
+  assert.equal(levels().length, 0, 'a press on the title leaves the score at its level');
+  setMenuOpen(true);
+  assert.deepEqual(levels(), [['setLevel', MENU_THEME_GAIN, MENU_FADE_SECONDS]], 'a menu open: quiet');
+  setMenuOpen(false);
+  assert.deepEqual(levels().at(-1), ['setLevel', INTRO_THEME_GAIN, MENU_FADE_SECONDS], 'back on the title: its own level again');
   const release = await done;
   release();
+  setMenuOpen(true);
+  assert.equal(levels().length, 2, 'a released title hears the menu no more');
+  setMenuOpen(false);
   page.fire('resize');
   assert.equal(page.pending, 0, 'a film let go draws nothing more');
   assert.ok(TITLE_HELD_TIME > TITLE_READY_TIME && DOORS_FADE_MS > 0);
 });
 
-test('TITLE-DOOR: a film that breaks before it lands is let go - the score at the menu\'s level, the page unmarked - and the front door opens the menu on its own sky (mutants: TITLEDOOR-broken-film-kept)', async () => {
+test('TITLE-DOOR: a film that breaks before it lands is let go - the score at the front door\'s level, the page unmarked - and the front door opens the menu on its own sky (mutants: TITLEDOOR-broken-film-kept)', async () => {
   const page = introPage(), theme = fakeTheme();
   let opened = 0;
   const done = runIntro({ theme, doc: page.doc, onReveal: () => { opened++; } });
@@ -174,7 +185,7 @@ test('TITLE-DOOR: a film that breaks before it lands is let go - the score at th
   assert.equal(opened, 0, 'the film never revealed the menu');
   assert.equal(page.doc.getElementById('intro'), null);
   assert.equal(titleHeld(page.doc), false);
-  assert.deepEqual(theme.calls.at(-1), ['setLevel', MENU_THEME_GAIN, MENU_FADE_SECONDS]);
+  assert.deepEqual(theme.calls.at(-1), ['setLevel', INTRO_THEME_GAIN, MENU_FADE_SECONDS]);
 });
 
 test('TITLE-DOOR: the front door lets the title go with the menu - before the scene asks for the GPU - and ?nointro (no film, no title) still opens the menu on its own sky', async () => {
