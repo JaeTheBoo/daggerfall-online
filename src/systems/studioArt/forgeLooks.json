@@ -298,30 +298,37 @@
     ],
     "boots_adamantium": [
      "walk",
+     "attack_axe",
      "idle"
     ],
     "boots_chain": [
      "walk",
+     "attack_axe",
      "idle"
     ],
     "boots_daedric": [
      "walk",
+     "attack_axe",
      "idle"
     ],
     "boots_dwarven": [
      "walk",
+     "attack_axe",
      "idle"
     ],
     "boots_ebony": [
      "walk",
+     "attack_axe",
      "idle"
     ],
     "boots_elven": [
      "walk",
+     "attack_axe",
      "idle"
     ],
     "boots_iron": [
      "walk",
+     "attack_axe",
      "idle"
     ],
     "boots_laced": [
@@ -336,22 +343,27 @@
     ],
     "boots_leather": [
      "walk",
+     "attack_axe",
      "idle"
     ],
     "boots_mithril": [
      "walk",
+     "attack_axe",
      "idle"
     ],
     "boots_orcish": [
      "walk",
+     "attack_axe",
      "idle"
     ],
     "boots_silver": [
      "walk",
+     "attack_axe",
      "idle"
     ],
     "boots_steel": [
      "walk",
+     "attack_axe",
      "idle"
     ],
     "bow": [
@@ -666,50 +678,62 @@
     ],
     "cuirass_adamantium": [
      "walk",
+     "attack_axe",
      "idle"
     ],
     "cuirass_chain": [
      "walk",
+     "attack_axe",
      "idle"
     ],
     "cuirass_daedric": [
      "walk",
+     "attack_axe",
      "idle"
     ],
     "cuirass_dwarven": [
      "walk",
+     "attack_axe",
      "idle"
     ],
     "cuirass_ebony": [
      "walk",
+     "attack_axe",
      "idle"
     ],
     "cuirass_elven": [
      "walk",
+     "attack_axe",
      "idle"
     ],
     "cuirass_iron": [
      "walk",
+     "attack_axe",
      "idle"
     ],
     "cuirass_leather": [
      "walk",
+     "attack_axe",
      "idle"
     ],
     "cuirass_mithril": [
      "walk",
+     "attack_axe",
      "idle"
     ],
     "cuirass_orcish": [
      "walk",
+     "attack_axe",
      "idle"
     ],
     "cuirass_silver": [
      "walk",
+     "attack_axe",
      "idle"
     ],
     "cuirass_steel": [
      "walk",
+     "attack_axe",
      "idle"
     ],
     "day_gown": [
@@ -847,26 +871,32 @@
     ],
     "face_adamantium": [
      "walk",
+     "attack_axe",
      "idle"
     ],
     "face_chain": [
      "walk",
+     "attack_axe",
      "idle"
     ],
     "face_daedric": [
      "walk",
+     "attack_axe",
      "idle"
     ],
     "face_dwarven": [
      "walk",
+     "attack_axe",
      "idle"
     ],
     "face_ebony": [
      "walk",
+     "attack_axe",
      "idle"
     ],
     "face_elven": [
      "walk",
+     "attack_axe",
      "idle"
     ],
     "face_hooded": [
@@ -886,26 +916,32 @@
     ],
     "face_iron": [
      "walk",
+     "attack_axe",
      "idle"
     ],
     "face_leather": [
      "walk",
+     "attack_axe",
      "idle"
     ],
     "face_mithril": [
      "walk",
+     "attack_axe",
      "idle"
     ],
     "face_orcish": [
      "walk",
+     "attack_axe",
      "idle"
     ],
     "face_silver": [
      "walk",
+     "attack_axe",
      "idle"
     ],
     "face_steel": [
      "walk",
+     "attack_axe",
      "idle"
     ],
     "fancy_armbands": [
@@ -1070,98 +1106,122 @@
     ],
     "gauntlets_adamantium": [
      "walk",
+     "attack_axe",
      "idle"
     ],
     "gauntlets_chain": [
      "walk",
+     "attack_axe",
      "idle"
     ],
     "gauntlets_daedric": [
      "walk",
+     "attack_axe",
      "idle"
     ],
     "gauntlets_dwarven": [
      "walk",
+     "attack_axe",
      "idle"
     ],
     "gauntlets_ebony": [
      "walk",
+     "attack_axe",
      "idle"
     ],
     "gauntlets_elven": [
      "walk",
+     "attack_axe",
      "idle"
     ],
     "gauntlets_iron": [
      "walk",
+     "attack_axe",
      "idle"
     ],
     "gauntlets_leather": [
      "walk",
+     "attack_axe",
      "idle"
     ],
     "gauntlets_mithril": [
      "walk",
+     "attack_axe",
      "idle"
     ],
     "gauntlets_orcish": [
      "walk",
+     "attack_axe",
      "idle"
     ],
     "gauntlets_silver": [
      "walk",
+     "attack_axe",
      "idle"
     ],
     "gauntlets_steel": [
      "walk",
+     "attack_axe",
      "idle"
     ],
     "greaves_adamantium": [
      "walk",
+     "attack_axe",
      "idle"
     ],
     "greaves_chain": [
      "walk",
+     "attack_axe",
      "idle"
     ],
     "greaves_daedric": [
      "walk",
+     "attack_axe",
      "idle"
     ],
     "greaves_dwarven": [
      "walk",
+     "attack_axe",
      "idle"
     ],
     "greaves_ebony": [
      "walk",
+     "attack_axe",
      "idle"
     ],
     "greaves_elven": [
      "walk",
+     "attack_axe",
      "idle"
     ],
     "greaves_iron": [
      "walk",
+     "attack_axe",
      "idle"
     ],
     "greaves_leather": [
      "walk",
+     "attack_axe",
      "idle"
     ],
     "greaves_mithril": [
      "walk",
+     "attack_axe",
      "idle"
     ],
     "greaves_orcish": [
      "walk",
+     "attack_axe",
      "idle"
     ],
     "greaves_silver": [
      "walk",
+     "attack_axe",
      "idle"
     ],
     "greaves_steel": [
      "walk",
+     "attack_axe",
      "idle"
     ],
     "helm": [
@@ -1179,26 +1239,32 @@
     ],
     "helm_adamantium": [
      "walk",
+     "attack_axe",
      "idle"
     ],
     "helm_chain": [
      "walk",
+     "attack_axe",
      "idle"
     ],
     "helm_daedric": [
      "walk",
+     "attack_axe",
      "idle"
     ],
     "helm_dwarven": [
      "walk",
+     "attack_axe",
      "idle"
     ],
     "helm_ebony": [
      "walk",
+     "attack_axe",
      "idle"
     ],
     "helm_elven": [
      "walk",
+     "attack_axe",
      "idle"
     ],
     "helm_horned": [
@@ -1216,26 +1282,32 @@
     ],
     "helm_iron": [
      "walk",
+     "attack_axe",
      "idle"
     ],
     "helm_leather": [
      "walk",
+     "attack_axe",
      "idle"
     ],
     "helm_mithril": [
      "walk",
+     "attack_axe",
      "idle"
     ],
     "helm_orcish": [
      "walk",
+     "attack_axe",
      "idle"
     ],
     "helm_silver": [
      "walk",
+     "attack_axe",
      "idle"
     ],
     "helm_steel": [
      "walk",
+     "attack_axe",
      "idle"
     ],
     "hood": [
@@ -1478,46 +1550,57 @@
     ],
     "pauldrons_adamantium": [
      "walk",
+     "attack_axe",
      "idle"
     ],
     "pauldrons_daedric": [
      "walk",
+     "attack_axe",
      "idle"
     ],
     "pauldrons_dwarven": [
      "walk",
+     "attack_axe",
      "idle"
     ],
     "pauldrons_ebony": [
      "walk",
+     "attack_axe",
      "idle"
     ],
     "pauldrons_elven": [
      "walk",
+     "attack_axe",
      "idle"
     ],
     "pauldrons_iron": [
      "walk",
+     "attack_axe",
      "idle"
     ],
     "pauldrons_leather": [
      "walk",
+     "attack_axe",
      "idle"
     ],
     "pauldrons_mithril": [
      "walk",
+     "attack_axe",
      "idle"
     ],
     "pauldrons_orcish": [
      "walk",
+     "attack_axe",
      "idle"
     ],
     "pauldrons_silver": [
      "walk",
+     "attack_axe",
      "idle"
     ],
     "pauldrons_steel": [
      "walk",
+     "attack_axe",
      "idle"
     ],
     "peasant_blouse": [
@@ -2130,50 +2213,62 @@
     ],
     "under_adamantium": [
      "walk",
+     "attack_axe",
      "idle"
     ],
     "under_chain": [
      "walk",
+     "attack_axe",
      "idle"
     ],
     "under_daedric": [
      "walk",
+     "attack_axe",
      "idle"
     ],
     "under_dwarven": [
      "walk",
+     "attack_axe",
      "idle"
     ],
     "under_ebony": [
      "walk",
+     "attack_axe",
      "idle"
     ],
     "under_elven": [
      "walk",
+     "attack_axe",
      "idle"
     ],
     "under_iron": [
      "walk",
+     "attack_axe",
      "idle"
     ],
     "under_leather": [
      "walk",
+     "attack_axe",
      "idle"
     ],
     "under_mithril": [
      "walk",
+     "attack_axe",
      "idle"
     ],
     "under_orcish": [
      "walk",
+     "attack_axe",
      "idle"
     ],
     "under_silver": [
      "walk",
+     "attack_axe",
      "idle"
     ],
     "under_steel": [
      "walk",
+     "attack_axe",
      "idle"
     ],
     "vest": [
