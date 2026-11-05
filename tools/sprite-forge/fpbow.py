@@ -260,9 +260,36 @@ def _string(pts, nock):
     """The string from the upper tip through the nock to the lower tip."""
     tip = np.array([0.0, pts[-1, 0], pts[-1, 1]])
     low = tip * np.array([1.0, 1.0, -1.0])
-    path = [tip + (nock - tip) * s for s in np.linspace(0.0, 1.0, 5)] + \
-           [nock + (low - nock) * s for s in np.linspace(0.0, 1.0, 5)[1:]]
-    return _tube(path, 0.0017, n=4)
+    s = np.linspace(0.0, 1.0, STRING_RINGS)
+    path = [tip + (nock - tip) * a for a in s] + [nock + (low - nock) * a for a in s[1:]]
+    return _tube(path, 0.0017, n=STRING_SIDES)
+
+
+STRING_RINGS = 65   # rings along each half of the string: close enough to set back only the stretch a hand covers
+STRING_SIDES = 4
+REACH = 8.0   # screen pixels about a hand within which the string lies behind it
+BEHIND = 0.01   # metres past the hand's farthest point there
+
+
+def behind_hands(S, p, sv, arms):
+    """The string `sv` set back along the eye's lines of sight wherever it passes within REACH of an arm in `arms`,
+    until it lies past that arm: each ring keeps its place on the screen and its width there, but the hand is drawn
+    over it. Daggerfall draws its hands over the string, where a string braced or drawn toward the eye would cross in
+    front of the bow fist; elsewhere the string keeps its own depth and its own light."""
+    import fpstage
+    from scipy.spatial import cKDTree
+    M, _ = fpstage.pose_matrix(p, S, AXIS)
+    R, t = M[:3, :3], M[:3, 3]
+    c = sv @ R.T + t
+    su, sw, sd = fpstage.project(c.reshape(-1, STRING_SIDES, 3).mean(1), S)
+    need = sd.copy()
+    for arm in arms:
+        au, aw, ad = fpstage.project(arm @ R.T + t, S)
+        near = cKDTree(np.column_stack([au, aw])).query_ball_point(np.column_stack([su, sw]), REACH)
+        for i, js in enumerate(near):
+            if js:
+                need[i] = max(need[i], float(ad[js].max()) + BEHIND)
+    return (c * np.repeat(need / sd, STRING_SIDES)[:, None] - t) @ R
 
 
 _ARMS = {}
@@ -550,6 +577,8 @@ def scene(S, pose=None, straight=False):
     rv, rq, rm = drawing_arm(S, p, nock, rest)
     if p['hand_r'] < 0.5:
         rv = np.repeat(nock[None], len(rv), axis=0)
+    if not straight and 'base' in p:   # placed before the eye
+        sv = behind_hands(S, p, sv, [lv] + ([rv] if p['hand_r'] >= 0.5 else []))
     return _join([(bv, bq, bm), (sv, sq, STRING), (av, aq, am), (lv, lq, lm), (rv, rq, rm)])
 
 
