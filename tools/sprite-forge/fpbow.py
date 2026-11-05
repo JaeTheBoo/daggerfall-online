@@ -11,6 +11,7 @@ import math
 
 import numpy as np
 
+import bows
 import fparm
 import fphand
 
@@ -46,8 +47,19 @@ def typed(S, kind):
     own = BOW_TYPES[kind]
     return {**S, **{k: S[k] * v if k in SCALED else v for k, v in own.items()}}
 AXIS = 0.8   # metres up the axis a pose aims along: every bow type's, so a short bow stands where the long bow does
-MATS = fparm.mats() + ('wood', 'wrap', 'string', 'shaft', 'fletch', 'head', 'collar')
-WOOD, WRAP, STRING, SHAFT, FLETCH, HEAD, COLLAR = range(len(fparm.mats()), len(MATS))
+BOW_MATS = ('wood', 'wrap', 'string', 'shaft', 'fletch', 'head', 'collar', 'vein')   # the bow's and the arrow's own
+MATS = fparm.mats() + BOW_MATS
+EXTRA = ('plate', 'glow', 'mail', 'dark')   # an armour set's own, past the bow's (fparmour.py EXTRA)
+SHEETS = ('fletch',)   # two-sided: a vane is a sheet, seen from either side
+
+
+def mats(armour=None):
+    """The part's materials as its triangles count them: the arms' outfit, the bow's, and an armour set's own."""
+    if not armour:
+        return MATS
+    import fparmour
+    return fparm.mats(fparmour.OUTFITS.get(armour, fparmour.OUTFITS['plate'])) + BOW_MATS + EXTRA
+WOOD, WRAP, STRING, SHAFT, FLETCH, HEAD, COLLAR, VEIN = range(len(fparm.mats()), len(MATS))
 # (name, the fit's step, its bounds, the prior's unit, its rest): the draw, the arrow and the drawing hand there or
 # not, the drawing hand's turn about the arrow it holds, the bow arm's turn about the grip and its forearm's lean
 JOINTS = (
@@ -135,12 +147,12 @@ def _limbs(S, draw, straight=False):
     t = np.linspace(0.0, 1.0, len(pts))
     a = S['bow_w'] / 2 * (1.0 - 0.6 * t)
     b = S['bow_t'] / 2 * (1.0 - 0.45 * t)
+    look = bows.look(S.get('metal'))   # each metal's own (bows.py); its metal graded and dyed as the collars are
+    stuff = {'wood': WOOD, 'metal': COLLAR, 'vein': VEIN, 'cord': STRING}   # lashings in the string's own cord
     for sign in (1.0, -1.0):   # the upper limb, then the lower mirrored through the grip
         c = np.stack([np.zeros(len(pts)), pts[:, 0], sign * pts[:, 1]], axis=1)
-        u = np.tile([1.0, 0.0, 0.0], (len(pts), 1))
         w = np.stack([np.zeros(len(pts)), np.cos(ang), sign * np.sin(ang)], axis=1)   # the limb's own back
-        v, q = loft(c, u, w, a, b, n=10, caps=(False, True))
-        out.append((v, q, WOOD))
+        out += [(v, q, stuff[k]) for v, q, k in bows.limb(look, c, w, a, b, (1.0, 0.0, 0.0))]
     g = S['grip_len'] / 2
     z = np.linspace(-g, g, 16)
     along = lambda zz: (np.zeros(len(zz)), np.zeros(len(zz)), zz)   # noqa: E731
@@ -157,7 +169,6 @@ def _limbs(S, draw, straight=False):
 
 
 COLLAR_HALF = 0.011   # half a collar's length along the stave
-
 
 def stave_r(S, z):
     """How far the stave reaches from its axis at height `z` up it, a glove's thickness out: its wrap, each collar's
@@ -231,7 +242,7 @@ def _arrow(S, nock, rest):
     base = nock + d * (L - 0.05)
     head = np.array([tip, base + side * 0.011, base + up * 0.004, base - side * 0.011, base - up * 0.004,
                      base - d * 0.008])
-    hq = np.array([[0, 1, 2], [0, 2, 3], [0, 3, 4], [0, 4, 1], [5, 2, 1], [5, 3, 2], [5, 4, 3], [5, 1, 4]])
+    hq = np.array([[0, 2, 1], [0, 3, 2], [0, 4, 3], [0, 1, 4], [5, 1, 2], [5, 2, 3], [5, 3, 4], [5, 4, 1]])   # outward
     vanes = []
     for k in range(3):   # three vanes a third of a turn apart
         a = math.radians(VANE_TURN) + k * 2 * math.pi / 3
@@ -307,18 +318,42 @@ def hand_k(S, side):
 
 
 def _arm_key(S, side):
-    """What an arm is made of: the hand's size, the sleeve's, the cuff, the thumb, the fingers' length and girth."""
+    """What an arm is made of: the hand's size, the sleeve's, the cuff, the thumb, the fingers' length and girth, and
+    the armour set it wears (`armour`, none: the leather glove over the linen sleeve)."""
     fist = side == 'L'
     return (hand_k(S, side), S['arm_r'], S.get('cuff'), S.get('thumb'), S.get('fist_long') if fist else None,
-            S.get('fist_slim') if fist else None, side)
+            S.get('fist_slim') if fist else None, side, S.get('armour'))
 
 
 def _rest_arm(S, side):
     key = _arm_key(S, side)
     if key not in _ARMS:
-        k, _, cuff, thumb, long, slim, _ = key
-        _ARMS[key] = fparm.arm(k, S['arm_r'], side, cuff=cuff, thumb=thumb, fingers=long, slim=slim, fused=True)
+        k, _, cuff, thumb, long, slim, _, armour = key
+        _ARMS[key] = fparm.arm(k, S['arm_r'], side, cuff=cuff, thumb=thumb, fingers=long, slim=slim, fused=True,
+                               **(_dress(S, armour) if armour else {}))
     return _ARMS[key]
+
+
+def bare(S):
+    """The shape with its arms bare: the hands' hold and the arrow's rest are found on the leather glove, and every
+    armour set holds the bow as it does, so one bow serves every set's hands."""
+    return {**S, 'armour': None} if S.get('armour') else S
+
+
+def _dress(S, armour):
+    """What an armour set lays over a bow arm, as the fists wear it (fparmour.py): its outfit, and its plate with
+    the plate's materials counted past the bow's own (EXTRA), not the fists'."""
+    import fparmour
+    kind = fparmour.style(armour).get('kind', 'plate')
+    outfit = fparmour.OUTFITS.get(armour, fparmour.OUTFITS['plate'])
+    if kind == 'chain':
+        return {'outfit': outfit}
+    make = fparmour.leather_pieces(armour) if kind == 'leather' else fparmour.hand_pieces(armour, S.get('thumb') or 1.0)
+    past = len(MATS) - fparmour.BASE
+
+    def plate(k, r, cuff_z):
+        return [(v, t, m + past if m >= fparmour.BASE else m, piece) for v, t, m, piece in make(k, r, cuff_z)]
+    return {'outfit': outfit, 'armour': plate}
 
 
 def pinch_marks(S, side):
@@ -398,12 +433,16 @@ def grip(S):
     round with nothing of the hand in it, found for the hand's and the wrap's own sizes. Gives the hand's joints, the
     posed hand, and the stave's line in the arm's space (a point, and its way from the index's end to the little
     finger's)."""
-    v = _rest_arm(S, 'L')[0]
-    k = hand_k(S, 'L')
     key = (*_arm_key(S, 'L'), S['bow_w'], S['grip_len'], S['fist_z'])
     if key in _GRIPS:
         return _GRIPS[key]
+    v = _rest_arm(S, 'L')[0]
+    k = hand_k(S, 'L')
     c = S.get('cuff') or k
+    if S.get('armour'):   # held as the bare hand holds it: the set's arm bent in the same joints
+        joints, _, a, d = grip(bare(S))
+        _GRIPS[key] = (joints, fparm.posed(v, joints, k, 'L', c), a, d)
+        return _GRIPS[key]
     R = fparm._RIGS[(k, c, len(v))]
     piece, thumb = R['piece'], R['thumb']['w']
     hand = piece >= 0
@@ -507,6 +546,11 @@ def nock_hold(S):
     if key in _NOCKS:
         return _NOCKS[key]
     c = S.get('cuff') or k
+    if S.get('armour'):   # pinched as the bare hand pinches it: the set's arm bent in the same joints
+        _, mid, squeeze, way, (ti, tb) = nock_hold(bare(S))
+        joints = _grip_pose([PINCH_INDEX[0], *[REST['r_hook']] * 3], [PINCH_INDEX[1], *[REST['r_curl']] * 3], ti, tb)
+        _NOCKS[key] = (fparm.posed(v, joints, k, 'R', c), mid, squeeze, way, (ti, tb))
+        return _NOCKS[key]
     R = fparm._RIGS[(k, c, len(v))]
     tip, bone = pinch_marks(S, 'R')
     want = 2 * SHAFT_R / S['draw_hand'] + GLOVE   # the shaft's thickness, in the hand's own size
@@ -571,7 +615,7 @@ def scene(S, pose=None, straight=False):
     draw = float(np.clip(p['draw'], 0.0, 1.0))
     (bv, bq, bm), pts = _limbs(S, draw, straight)
     lv, lq, lm = bow_arm(S, p)
-    rest = rest_point(S, draw, lv)
+    rest = rest_point(S, draw, bow_arm(bare(S), p)[0] if S.get('armour') else lv)
     nock = nock_point(S, draw, rest)
     sv, sq = _string(pts, nock)
     av, aq, am = _arrow(S, *((np.zeros(3), np.array([0.0, 1.0, 0.0])) if straight else (nock, rest)))
@@ -713,4 +757,18 @@ def palette():
         'fletch': _diffuse(_feathered()),
         'head': _diffuse(materials.plain('head', (0.6, 0.6, 0.6), rough=0.7)),
         'collar': _diffuse(materials.plain('collar', (0.36, 0.36, 0.36), rough=0.7)),
+        'vein': _vein(),
     }
+
+
+def _vein():
+    """A daedric bow's veins: they glow as a daedric blade's do, a light of their own that no dye touches."""
+    import bpy
+    import fpmetals
+    m = bpy.data.materials.new('vein')
+    m.use_nodes = True
+    b = m.node_tree.nodes['Principled BSDF']
+    b.inputs['Base Color'].default_value = (*fpmetals.GLOW, 1)
+    b.inputs['Emission Color'].default_value = (*fpmetals.GLOW, 1)
+    b.inputs['Emission Strength'].default_value = 4.0
+    return m

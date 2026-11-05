@@ -450,11 +450,26 @@ def _plate_material():
     return materials.plain('plate', (0.5, 0.5, 0.5), metal=0.1, rough=0.45, spec=0.45)
 
 
+ARMOUR_CLASSES = {'plate': 5, 'mail': 5}   # plate and mail read as metal: graded grey, dyed in the game
+
+
+def dressed(palette):
+    """`palette` with an armour set's own materials beside it (EXTRA): plate, a daedric seam's glow, mail and the
+    dark of a sole or a slit."""
+    def more():
+        import fpmetals
+        import materials
+        M = palette()
+        return {**M, 'plate': _plate_material(), 'glow': fpmetals._glow(), 'mail': M.get('mail') or
+                materials.chain('mail', (0.06, 0.06, 0.06), (0.42, 0.42, 0.42)),
+                'dark': materials.plain('dark', (0.03, 0.022, 0.02), rough=0.9, spec=0.1)}
+    return more
+
+
 def wear(material):
     """Put `material`'s set on the fists' arm and the kicking leg: their parts and materials, and plate and mail read
     as metal (graded grey, dyed in the game). Gives back what to restore."""
     import fpforge
-    import fpmetals
     s = style(material)
     kind = s.get('kind', 'plate')
     outfit = OUTFITS.get(material, OUTFITS['plate'])
@@ -468,15 +483,8 @@ def wear(material):
                   'boot': leg(material)},
         'mats': fparm.mats(outfit) + ('boot', 'legging') + EXTRA,
     }
-
-    def more():
-        import materials
-        M = palette()
-        return {**M, 'plate': _plate_material(), 'glow': fpmetals._glow(), 'mail': M.get('mail') or
-                materials.chain('mail', (0.06, 0.06, 0.06), (0.42, 0.42, 0.42)),
-                'dark': materials.plain('dark', (0.03, 0.022, 0.02), rough=0.9, spec=0.1)}
-    fpmodel.palette = more
-    fpforge.CLASSES.update({'plate': 5, 'mail': 5})
+    fpmodel.palette = dressed(palette)
+    fpforge.CLASSES.update(ARMOUR_CLASSES)
     ankle = fpmodel._ankle
     if kind == 'plate':   # the sabaton's vertices, not the boot's foot's, turn at the ankle
         fpmodel._ankle = lambda S=None: (len(fpmodel.arrays('fists', S, 'boot')[0]) - FOOT[0],
