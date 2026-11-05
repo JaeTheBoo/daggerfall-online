@@ -128,24 +128,28 @@
     "anticlere_surcoat": [
      "walk",
      "attack_axe",
+     "attack_sword",
      "hurt",
      "idle"
     ],
     "anticlere_surcoat_drape": [
      "walk",
      "attack_axe",
+     "attack_sword",
      "hurt",
      "idle"
     ],
     "anticlere_surcoat_plated": [
      "walk",
      "attack_axe",
+     "attack_sword",
      "hurt",
      "idle"
     ],
     "armbands": [
      "walk",
      "attack_axe",
+     "attack_sword",
      "hurt",
      "idle"
     ],
@@ -176,6 +180,7 @@
     "belt": [
      "walk",
      "attack_axe",
+     "attack_sword",
      "hurt",
      "idle"
     ],
@@ -208,12 +213,14 @@
     "boots": [
      "walk",
      "attack_axe",
+     "attack_sword",
      "hurt",
      "idle"
     ],
     "boots_laced": [
      "walk",
      "attack_axe",
+     "attack_sword",
      "hurt",
      "idle"
     ],
@@ -236,114 +243,134 @@
     "brassiere": [
      "walk",
      "attack_axe",
+     "attack_sword",
      "hurt",
      "idle"
     ],
     "breeches": [
      "walk",
      "attack_axe",
+     "attack_sword",
      "hurt",
      "idle"
     ],
     "casual_cloak_drape": [
      "walk",
      "attack_axe",
+     "attack_sword",
      "hurt",
      "idle"
     ],
     "casual_cloak_hooded_drape": [
      "walk",
      "attack_axe",
+     "attack_sword",
      "hurt",
      "idle"
     ],
     "casual_cloak_hooded_plated": [
      "walk",
      "attack_axe",
+     "attack_sword",
      "hurt",
      "idle"
     ],
     "casual_cloak_hooded_plated_skirted": [
      "attack_axe",
+     "attack_sword",
      "hurt"
     ],
     "casual_cloak_hooded_skirted": [
      "walk",
      "attack_axe",
+     "attack_sword",
      "hurt",
      "idle"
     ],
     "casual_cloak_plated": [
      "walk",
      "attack_axe",
+     "attack_sword",
      "hurt",
      "idle"
     ],
     "casual_cloak_plated_skirted": [
      "attack_axe",
+     "attack_sword",
      "hurt"
     ],
     "casual_cloak_short_drape": [
      "walk",
      "attack_axe",
+     "attack_sword",
      "hurt",
      "idle"
     ],
     "casual_cloak_short_plated": [
      "walk",
      "attack_axe",
+     "attack_sword",
      "hurt",
      "idle"
     ],
     "casual_cloak_short_plated_skirted": [
      "attack_axe",
+     "attack_sword",
      "hurt"
     ],
     "casual_cloak_short_skirted": [
      "walk",
      "attack_axe",
+     "attack_sword",
      "hurt",
      "idle"
     ],
     "casual_cloak_skirted": [
      "walk",
      "attack_axe",
+     "attack_sword",
      "hurt",
      "idle"
     ],
     "casual_dress": [
      "walk",
      "attack_axe",
+     "attack_sword",
      "hurt",
      "idle"
     ],
     "casual_dress_drape": [
      "walk",
      "attack_axe",
+     "attack_sword",
      "hurt",
      "idle"
     ],
     "casual_dress_plated": [
      "walk",
      "attack_axe",
+     "attack_sword",
      "hurt",
      "idle"
     ],
     "casual_pants": [
      "walk",
      "attack_axe",
+     "attack_sword",
      "hurt",
      "idle"
     ],
     "challenger_straps": [
      "walk",
      "attack_axe",
+     "attack_sword",
      "hurt",
      "idle"
     ],
     "champion_straps": [
      "walk",
      "attack_axe",
+     "attack_sword",
      "hurt",
      "idle"
     ],
@@ -376,72 +403,84 @@
     "day_gown": [
      "walk",
      "attack_axe",
+     "attack_sword",
      "hurt",
      "idle"
     ],
     "day_gown_drape": [
      "walk",
      "attack_axe",
+     "attack_sword",
      "hurt",
      "idle"
     ],
     "day_gown_plated": [
      "walk",
      "attack_axe",
+     "attack_sword",
      "hurt",
      "idle"
     ],
     "dwynnen_surcoat": [
      "walk",
      "attack_axe",
+     "attack_sword",
      "hurt",
      "idle"
     ],
     "dwynnen_surcoat_drape": [
      "walk",
      "attack_axe",
+     "attack_sword",
      "hurt",
      "idle"
     ],
     "dwynnen_surcoat_plated": [
      "walk",
      "attack_axe",
+     "attack_sword",
      "hurt",
      "idle"
     ],
     "eodoric": [
      "walk",
      "attack_axe",
+     "attack_sword",
      "hurt",
      "idle"
     ],
     "eodoric_drape": [
      "walk",
      "attack_axe",
+     "attack_sword",
      "hurt",
      "idle"
     ],
     "eodoric_plated": [
      "walk",
      "attack_axe",
+     "attack_sword",
      "hurt",
      "idle"
     ],
     "evening_gown": [
      "walk",
      "attack_axe",
+     "attack_sword",
      "hurt",
      "idle"
     ],
     "evening_gown_drape": [
      "walk",
      "attack_axe",
+     "attack_sword",
      "hurt",
      "idle"
     ],
     "evening_gown_plated": [
      "walk",
      "attack_axe",
+     "attack_sword",
      "hurt",
      "idle"
     ],
@@ -461,92 +500,108 @@
     "fancy_armbands": [
      "walk",
      "attack_axe",
+     "attack_sword",
      "hurt",
      "idle"
     ],
     "formal_brassiere": [
      "walk",
      "attack_axe",
+     "attack_sword",
      "hurt",
      "idle"
     ],
     "formal_cloak_drape": [
      "walk",
      "attack_axe",
+     "attack_sword",
      "hurt",
      "idle"
     ],
     "formal_cloak_hooded_drape": [
      "walk",
      "attack_axe",
+     "attack_sword",
      "hurt",
      "idle"
     ],
     "formal_cloak_hooded_plated": [
      "walk",
      "attack_axe",
+     "attack_sword",
      "hurt",
      "idle"
     ],
     "formal_cloak_hooded_plated_skirted": [
      "attack_axe",
+     "attack_sword",
      "hurt"
     ],
     "formal_cloak_hooded_skirted": [
      "walk",
      "attack_axe",
+     "attack_sword",
      "hurt",
      "idle"
     ],
     "formal_cloak_plated": [
      "walk",
      "attack_axe",
+     "attack_sword",
      "hurt",
      "idle"
     ],
     "formal_cloak_plated_skirted": [
      "attack_axe",
+     "attack_sword",
      "hurt"
     ],
     "formal_cloak_skirted": [
      "walk",
      "attack_axe",
+     "attack_sword",
      "hurt",
      "idle"
     ],
     "formal_eodoric": [
      "walk",
      "attack_axe",
+     "attack_sword",
      "hurt",
      "idle"
     ],
     "formal_eodoric_drape": [
      "walk",
      "attack_axe",
+     "attack_sword",
      "hurt",
      "idle"
     ],
     "formal_eodoric_plated": [
      "walk",
      "attack_axe",
+     "attack_sword",
      "hurt",
      "idle"
     ],
     "formal_tunic": [
      "walk",
      "attack_axe",
+     "attack_sword",
      "hurt",
      "idle"
     ],
     "formal_tunic_drape": [
      "walk",
      "attack_axe",
+     "attack_sword",
      "hurt",
      "idle"
     ],
     "formal_tunic_plated": [
      "walk",
      "attack_axe",
+     "attack_sword",
      "hurt",
      "idle"
     ],
@@ -592,24 +647,28 @@
     "khajiit_suit": [
      "walk",
      "attack_axe",
+     "attack_sword",
      "hurt",
      "idle"
     ],
     "kimono": [
      "walk",
      "attack_axe",
+     "attack_sword",
      "hurt",
      "idle"
     ],
     "kimono_drape": [
      "walk",
      "attack_axe",
+     "attack_sword",
      "hurt",
      "idle"
     ],
     "kimono_plated": [
      "walk",
      "attack_axe",
+     "attack_sword",
      "hurt",
      "idle"
     ],
@@ -642,78 +701,91 @@
     "loincloth": [
      "walk",
      "attack_axe",
+     "attack_sword",
      "hurt",
      "idle"
     ],
     "loincloth_drape": [
      "walk",
      "attack_axe",
+     "attack_sword",
      "hurt",
      "idle"
     ],
     "loincloth_long": [
      "walk",
      "attack_axe",
+     "attack_sword",
      "hurt",
      "idle"
     ],
     "loincloth_long_drape": [
      "walk",
      "attack_axe",
+     "attack_sword",
      "hurt",
      "idle"
     ],
     "loincloth_long_plated": [
      "walk",
      "attack_axe",
+     "attack_sword",
      "hurt",
      "idle"
     ],
     "loincloth_plated": [
      "walk",
      "attack_axe",
+     "attack_sword",
      "hurt",
      "idle"
     ],
     "long_skirt": [
      "walk",
      "attack_axe",
+     "attack_sword",
      "hurt",
      "idle"
     ],
     "long_skirt_drape": [
      "walk",
      "attack_axe",
+     "attack_sword",
      "hurt",
      "idle"
     ],
     "long_skirt_plated": [
      "walk",
      "attack_axe",
+     "attack_sword",
      "hurt",
      "idle"
     ],
     "long_skirt_slit": [
      "walk",
      "attack_axe",
+     "attack_sword",
      "hurt",
      "idle"
     ],
     "long_skirt_slit_drape": [
      "walk",
      "attack_axe",
+     "attack_sword",
      "hurt",
      "idle"
     ],
     "long_skirt_slit_plated": [
      "walk",
      "attack_axe",
+     "attack_sword",
      "hurt",
      "idle"
     ],
     "open_tunic": [
      "walk",
      "attack_axe",
+     "attack_sword",
      "hurt",
      "idle"
     ],
@@ -733,228 +805,266 @@
     "peasant_blouse": [
      "walk",
      "attack_axe",
+     "attack_sword",
      "hurt",
      "idle"
     ],
     "plain_robes": [
      "walk",
      "attack_axe",
+     "attack_sword",
      "hurt",
      "idle"
     ],
     "plain_robes_drape": [
      "walk",
      "attack_axe",
+     "attack_sword",
      "hurt",
      "idle"
     ],
     "plain_robes_hooded": [
      "walk",
      "attack_axe",
+     "attack_sword",
      "hurt",
      "idle"
     ],
     "plain_robes_hooded_drape": [
      "walk",
      "attack_axe",
+     "attack_sword",
      "hurt",
      "idle"
     ],
     "plain_robes_hooded_plated": [
      "walk",
      "attack_axe",
+     "attack_sword",
      "hurt",
      "idle"
     ],
     "plain_robes_plated": [
      "walk",
      "attack_axe",
+     "attack_sword",
      "hurt",
      "idle"
     ],
     "priest_robes": [
      "walk",
      "attack_axe",
+     "attack_sword",
      "hurt",
      "idle"
     ],
     "priest_robes_drape": [
      "walk",
      "attack_axe",
+     "attack_sword",
      "hurt",
      "idle"
     ],
     "priest_robes_plated": [
      "walk",
      "attack_axe",
+     "attack_sword",
      "hurt",
      "idle"
     ],
     "priestess_robes": [
      "walk",
      "attack_axe",
+     "attack_sword",
      "hurt",
      "idle"
     ],
     "priestess_robes_drape": [
      "walk",
      "attack_axe",
+     "attack_sword",
      "hurt",
      "idle"
     ],
     "priestess_robes_plated": [
      "walk",
      "attack_axe",
+     "attack_sword",
      "hurt",
      "idle"
     ],
     "reversible_tunic": [
      "walk",
      "attack_axe",
+     "attack_sword",
      "hurt",
      "idle"
     ],
     "reversible_tunic_drape": [
      "walk",
      "attack_axe",
+     "attack_sword",
      "hurt",
      "idle"
     ],
     "reversible_tunic_plated": [
      "walk",
      "attack_axe",
+     "attack_sword",
      "hurt",
      "idle"
     ],
     "sandals": [
      "walk",
      "attack_axe",
+     "attack_sword",
      "hurt",
      "idle"
     ],
     "sash": [
      "walk",
      "attack_axe",
+     "attack_sword",
      "hurt",
      "idle"
     ],
     "shirt_long_deep": [
      "walk",
      "attack_axe",
+     "attack_sword",
      "hurt",
      "idle"
     ],
     "shirt_long_long_hem": [
      "walk",
      "attack_axe",
+     "attack_sword",
      "hurt",
      "idle"
     ],
     "shirt_long_round": [
      "walk",
      "attack_axe",
+     "attack_sword",
      "hurt",
      "idle"
     ],
     "shirt_long_v": [
      "walk",
      "attack_axe",
+     "attack_sword",
      "hurt",
      "idle"
     ],
     "shirt_short_deep": [
      "walk",
      "attack_axe",
+     "attack_sword",
      "hurt",
      "idle"
     ],
     "shirt_short_long_hem": [
      "walk",
      "attack_axe",
+     "attack_sword",
      "hurt",
      "idle"
     ],
     "shirt_short_round": [
      "walk",
      "attack_axe",
+     "attack_sword",
      "hurt",
      "idle"
     ],
     "shirt_short_v": [
      "walk",
      "attack_axe",
+     "attack_sword",
      "hurt",
      "idle"
     ],
     "shoes": [
      "walk",
      "attack_axe",
+     "attack_sword",
      "hurt",
      "idle"
     ],
     "short_skirt_drape": [
      "walk",
      "attack_axe",
+     "attack_sword",
      "hurt",
      "idle"
     ],
     "short_skirt_plated": [
      "walk",
      "attack_axe",
+     "attack_sword",
      "hurt",
      "idle"
     ],
     "short_tunic": [
      "walk",
      "attack_axe",
+     "attack_sword",
      "hurt",
      "idle"
     ],
     "short_tunic_drape": [
      "walk",
      "attack_axe",
+     "attack_sword",
      "hurt",
      "idle"
     ],
     "short_tunic_plated": [
      "walk",
      "attack_axe",
+     "attack_sword",
      "hurt",
      "idle"
     ],
     "strapless_dress": [
      "walk",
      "attack_axe",
+     "attack_sword",
      "hurt",
      "idle"
     ],
     "strapless_dress_drape": [
      "walk",
      "attack_axe",
+     "attack_sword",
      "hurt",
      "idle"
     ],
     "strapless_dress_plated": [
      "walk",
      "attack_axe",
+     "attack_sword",
      "hurt",
      "idle"
     ],
     "straps": [
      "walk",
      "attack_axe",
+     "attack_sword",
      "hurt",
      "idle"
     ],
     "straps_cross": [
      "walk",
      "attack_axe",
+     "attack_sword",
      "hurt",
      "idle"
     ],
     "straps_disc": [
      "walk",
      "attack_axe",
+     "attack_sword",
      "hurt",
      "idle"
     ],
@@ -972,6 +1082,7 @@
     "tall_boots": [
      "walk",
      "attack_axe",
+     "attack_sword",
      "hurt",
      "idle"
     ],
@@ -991,24 +1102,28 @@
     "tights": [
      "walk",
      "attack_axe",
+     "attack_sword",
      "hurt",
      "idle"
     ],
     "toga": [
      "walk",
      "attack_axe",
+     "attack_sword",
      "hurt",
      "idle"
     ],
     "toga_drape": [
      "walk",
      "attack_axe",
+     "attack_sword",
      "hurt",
      "idle"
     ],
     "toga_plated": [
      "walk",
      "attack_axe",
+     "attack_sword",
      "hurt",
      "idle"
     ],
@@ -1028,24 +1143,28 @@
     "vest": [
      "walk",
      "attack_axe",
+     "attack_sword",
      "hurt",
      "idle"
     ],
     "waist_sash": [
      "walk",
      "attack_axe",
+     "attack_sword",
      "hurt",
      "idle"
     ],
     "wrap_drape": [
      "walk",
      "attack_axe",
+     "attack_sword",
      "hurt",
      "idle"
     ],
     "wrap_plated": [
      "walk",
      "attack_axe",
+     "attack_sword",
      "hurt",
      "idle"
     ]
