@@ -101,10 +101,10 @@ the hands the enhanced climb draws on the wall, opening and closing. It is the s
   its floor taken away where it runs full deep; its sides are a darker metal (`dagger_groove`). The skull's eye sockets
   and nose are lined with it too, its face turned half out of the pommel's end, half toward the palm.
 - **The dagger's shading.** Its metal and brass are smooth, as Daggerfall's light runs on them in clean gradients;
-  the grooves and the skull are graded with the blade, as one (`fpcolour.py` `SHARED`). The brass is graded as the
-  glove's leather is, each brightness taking Daggerfall's gold at that brightness (`RAMPED`). The guard's sizes are set by
-  hand from Daggerfall's frames: fitted, it shrank to nothing. The frames are rendered at 256 samples: the grade stretches the blade's light about
-  three times, noise and all.
+  the slots' sides and the skull are graded with the blade, as one (`fpcolour.py` `SHARED`). The brass is graded as
+  the glove's leather is, each brightness taking Daggerfall's gold at that brightness (`RAMPED`). The guard's sizes are
+  set by hand from Daggerfall's frames: fitted, it shrank to nothing. The frames are rendered at 256 samples: the grade
+  stretches the blade's light about three times, noise and all.
 - **The dagger's arm.** The hand holding the dagger is the arm every picture wears, the right one: the punches' arm in
   its garments, at the punches' sizes (`fpdagger.py` `arm_shape`) and in their grade (`ARM_FROM`), whatever the
   dagger's tables say. So it looks the same whatever the hand holds. Only the dagger is fitted and graded to the
