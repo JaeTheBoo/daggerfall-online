@@ -235,6 +235,27 @@
      "death",
      "fallen"
     ],
+    "boots_adamantium": [
+     "idle"
+    ],
+    "boots_chain": [
+     "idle"
+    ],
+    "boots_daedric": [
+     "idle"
+    ],
+    "boots_dwarven": [
+     "idle"
+    ],
+    "boots_ebony": [
+     "idle"
+    ],
+    "boots_elven": [
+     "idle"
+    ],
+    "boots_iron": [
+     "idle"
+    ],
     "boots_laced": [
      "walk",
      "attack_axe",
@@ -244,6 +265,21 @@
      "bow",
      "death",
      "fallen"
+    ],
+    "boots_leather": [
+     "idle"
+    ],
+    "boots_mithril": [
+     "idle"
+    ],
+    "boots_orcish": [
+     "idle"
+    ],
+    "boots_silver": [
+     "idle"
+    ],
+    "boots_steel": [
+     "idle"
     ],
     "bow": [
      "bow"
@@ -480,6 +516,42 @@
      "parry",
      "warcry",
      "breathe"
+    ],
+    "cuirass_adamantium": [
+     "idle"
+    ],
+    "cuirass_chain": [
+     "idle"
+    ],
+    "cuirass_daedric": [
+     "idle"
+    ],
+    "cuirass_dwarven": [
+     "idle"
+    ],
+    "cuirass_ebony": [
+     "idle"
+    ],
+    "cuirass_elven": [
+     "idle"
+    ],
+    "cuirass_iron": [
+     "idle"
+    ],
+    "cuirass_leather": [
+     "idle"
+    ],
+    "cuirass_mithril": [
+     "idle"
+    ],
+    "cuirass_orcish": [
+     "idle"
+    ],
+    "cuirass_silver": [
+     "idle"
+    ],
+    "cuirass_steel": [
+     "idle"
     ],
     "day_gown": [
      "walk",
@@ -770,6 +842,78 @@
      "death",
      "fallen"
     ],
+    "gauntlets_adamantium": [
+     "idle"
+    ],
+    "gauntlets_chain": [
+     "idle"
+    ],
+    "gauntlets_daedric": [
+     "idle"
+    ],
+    "gauntlets_dwarven": [
+     "idle"
+    ],
+    "gauntlets_ebony": [
+     "idle"
+    ],
+    "gauntlets_elven": [
+     "idle"
+    ],
+    "gauntlets_iron": [
+     "idle"
+    ],
+    "gauntlets_leather": [
+     "idle"
+    ],
+    "gauntlets_mithril": [
+     "idle"
+    ],
+    "gauntlets_orcish": [
+     "idle"
+    ],
+    "gauntlets_silver": [
+     "idle"
+    ],
+    "gauntlets_steel": [
+     "idle"
+    ],
+    "greaves_adamantium": [
+     "idle"
+    ],
+    "greaves_chain": [
+     "idle"
+    ],
+    "greaves_daedric": [
+     "idle"
+    ],
+    "greaves_dwarven": [
+     "idle"
+    ],
+    "greaves_ebony": [
+     "idle"
+    ],
+    "greaves_elven": [
+     "idle"
+    ],
+    "greaves_iron": [
+     "idle"
+    ],
+    "greaves_leather": [
+     "idle"
+    ],
+    "greaves_mithril": [
+     "idle"
+    ],
+    "greaves_orcish": [
+     "idle"
+    ],
+    "greaves_silver": [
+     "idle"
+    ],
+    "greaves_steel": [
+     "idle"
+    ],
     "helm": [
      "walk",
      "attack_axe",
@@ -783,6 +927,24 @@
      "warcry",
      "breathe"
     ],
+    "helm_adamantium": [
+     "idle"
+    ],
+    "helm_chain": [
+     "idle"
+    ],
+    "helm_daedric": [
+     "idle"
+    ],
+    "helm_dwarven": [
+     "idle"
+    ],
+    "helm_ebony": [
+     "idle"
+    ],
+    "helm_elven": [
+     "idle"
+    ],
     "helm_horned": [
      "walk",
      "attack_axe",
@@ -795,6 +957,24 @@
      "parry",
      "warcry",
      "breathe"
+    ],
+    "helm_iron": [
+     "idle"
+    ],
+    "helm_leather": [
+     "idle"
+    ],
+    "helm_mithril": [
+     "idle"
+    ],
+    "helm_orcish": [
+     "idle"
+    ],
+    "helm_silver": [
+     "idle"
+    ],
+    "helm_steel": [
+     "idle"
     ],
     "hood": [
      "walk",
@@ -1017,6 +1197,42 @@
      "parry",
      "warcry",
      "breathe"
+    ],
+    "pauldrons_adamantium": [
+     "idle"
+    ],
+    "pauldrons_chain": [
+     "idle"
+    ],
+    "pauldrons_daedric": [
+     "idle"
+    ],
+    "pauldrons_dwarven": [
+     "idle"
+    ],
+    "pauldrons_ebony": [
+     "idle"
+    ],
+    "pauldrons_elven": [
+     "idle"
+    ],
+    "pauldrons_iron": [
+     "idle"
+    ],
+    "pauldrons_leather": [
+     "idle"
+    ],
+    "pauldrons_mithril": [
+     "idle"
+    ],
+    "pauldrons_orcish": [
+     "idle"
+    ],
+    "pauldrons_silver": [
+     "idle"
+    ],
+    "pauldrons_steel": [
+     "idle"
     ],
     "peasant_blouse": [
      "walk",
@@ -1484,6 +1700,42 @@
      "parry",
      "warcry",
      "breathe"
+    ],
+    "under_adamantium": [
+     "idle"
+    ],
+    "under_chain": [
+     "idle"
+    ],
+    "under_daedric": [
+     "idle"
+    ],
+    "under_dwarven": [
+     "idle"
+    ],
+    "under_ebony": [
+     "idle"
+    ],
+    "under_elven": [
+     "idle"
+    ],
+    "under_iron": [
+     "idle"
+    ],
+    "under_leather": [
+     "idle"
+    ],
+    "under_mithril": [
+     "idle"
+    ],
+    "under_orcish": [
+     "idle"
+    ],
+    "under_silver": [
+     "idle"
+    ],
+    "under_steel": [
+     "idle"
     ],
     "vest": [
      "walk",
@@ -2860,6 +3112,80 @@
    }
   }
  },
+ "cover": {
+  "boots_adamantium": 0.07,
+  "boots_chain": 0.07,
+  "boots_daedric": 0.07,
+  "boots_dwarven": 0.07,
+  "boots_ebony": 0.07,
+  "boots_elven": 0.07,
+  "boots_iron": 0.07,
+  "boots_leather": 0.07,
+  "boots_mithril": 0.07,
+  "boots_orcish": 0.07,
+  "boots_silver": 0.07,
+  "boots_steel": 0.07,
+  "cuirass_adamantium": 0.07,
+  "cuirass_chain": 0.07,
+  "cuirass_daedric": 0.07,
+  "cuirass_dwarven": 0.07,
+  "cuirass_ebony": 0.07,
+  "cuirass_elven": 0.07,
+  "cuirass_iron": 0.07,
+  "cuirass_leather": 0.07,
+  "cuirass_mithril": 0.07,
+  "cuirass_orcish": 0.07,
+  "cuirass_silver": 0.07,
+  "cuirass_steel": 0.07,
+  "gauntlets_adamantium": 0.07,
+  "gauntlets_chain": 0.07,
+  "gauntlets_daedric": 0.07,
+  "gauntlets_dwarven": 0.07,
+  "gauntlets_ebony": 0.07,
+  "gauntlets_elven": 0.07,
+  "gauntlets_iron": 0.07,
+  "gauntlets_leather": 0.07,
+  "gauntlets_mithril": 0.07,
+  "gauntlets_orcish": 0.07,
+  "gauntlets_silver": 0.07,
+  "gauntlets_steel": 0.07,
+  "greaves_adamantium": 0.07,
+  "greaves_chain": 0.07,
+  "greaves_daedric": 0.07,
+  "greaves_dwarven": 0.07,
+  "greaves_ebony": 0.07,
+  "greaves_elven": 0.07,
+  "greaves_iron": 0.07,
+  "greaves_leather": 0.07,
+  "greaves_mithril": 0.07,
+  "greaves_orcish": 0.07,
+  "greaves_silver": 0.07,
+  "greaves_steel": 0.07,
+  "helm_adamantium": 0.07,
+  "helm_chain": 0.07,
+  "helm_daedric": 0.07,
+  "helm_dwarven": 0.07,
+  "helm_ebony": 0.07,
+  "helm_elven": 0.07,
+  "helm_iron": 0.07,
+  "helm_leather": 0.07,
+  "helm_mithril": 0.07,
+  "helm_orcish": 0.07,
+  "helm_silver": 0.07,
+  "helm_steel": 0.07,
+  "pauldrons_adamantium": 0.07,
+  "pauldrons_chain": 0.07,
+  "pauldrons_daedric": 0.07,
+  "pauldrons_dwarven": 0.07,
+  "pauldrons_ebony": 0.07,
+  "pauldrons_elven": 0.07,
+  "pauldrons_iron": 0.07,
+  "pauldrons_leather": 0.07,
+  "pauldrons_mithril": 0.07,
+  "pauldrons_orcish": 0.07,
+  "pauldrons_silver": 0.07,
+  "pauldrons_steel": 0.07
+ },
  "depth": {
   "base": -3.0,
   "scale": 10000.0
@@ -2871,7 +3197,19 @@
   "armbands",
   "belt",
   "boots",
+  "boots_adamantium",
+  "boots_chain",
+  "boots_daedric",
+  "boots_dwarven",
+  "boots_ebony",
+  "boots_elven",
+  "boots_iron",
   "boots_laced",
+  "boots_leather",
+  "boots_mithril",
+  "boots_orcish",
+  "boots_silver",
+  "boots_steel",
   "brassiere",
   "breeches",
   "casual_cloak_drape",
@@ -2892,6 +3230,18 @@
   "casual_pants",
   "challenger_straps",
   "champion_straps",
+  "cuirass_adamantium",
+  "cuirass_chain",
+  "cuirass_daedric",
+  "cuirass_dwarven",
+  "cuirass_ebony",
+  "cuirass_elven",
+  "cuirass_iron",
+  "cuirass_leather",
+  "cuirass_mithril",
+  "cuirass_orcish",
+  "cuirass_silver",
+  "cuirass_steel",
   "day_gown",
   "day_gown_drape",
   "day_gown_plated",
@@ -2920,6 +3270,42 @@
   "formal_tunic",
   "formal_tunic_drape",
   "formal_tunic_plated",
+  "gauntlets_adamantium",
+  "gauntlets_chain",
+  "gauntlets_daedric",
+  "gauntlets_dwarven",
+  "gauntlets_ebony",
+  "gauntlets_elven",
+  "gauntlets_iron",
+  "gauntlets_leather",
+  "gauntlets_mithril",
+  "gauntlets_orcish",
+  "gauntlets_silver",
+  "gauntlets_steel",
+  "greaves_adamantium",
+  "greaves_chain",
+  "greaves_daedric",
+  "greaves_dwarven",
+  "greaves_ebony",
+  "greaves_elven",
+  "greaves_iron",
+  "greaves_leather",
+  "greaves_mithril",
+  "greaves_orcish",
+  "greaves_silver",
+  "greaves_steel",
+  "helm_adamantium",
+  "helm_chain",
+  "helm_daedric",
+  "helm_dwarven",
+  "helm_ebony",
+  "helm_elven",
+  "helm_iron",
+  "helm_leather",
+  "helm_mithril",
+  "helm_orcish",
+  "helm_silver",
+  "helm_steel",
   "khajiit_suit",
   "kimono",
   "kimono_drape",
@@ -2937,6 +3323,18 @@
   "long_skirt_slit_drape",
   "long_skirt_slit_plated",
   "open_tunic",
+  "pauldrons_adamantium",
+  "pauldrons_chain",
+  "pauldrons_daedric",
+  "pauldrons_dwarven",
+  "pauldrons_ebony",
+  "pauldrons_elven",
+  "pauldrons_iron",
+  "pauldrons_leather",
+  "pauldrons_mithril",
+  "pauldrons_orcish",
+  "pauldrons_silver",
+  "pauldrons_steel",
   "peasant_blouse",
   "plain_robes",
   "plain_robes_drape",
@@ -2980,6 +3378,18 @@
   "toga",
   "toga_drape",
   "toga_plated",
+  "under_adamantium",
+  "under_chain",
+  "under_daedric",
+  "under_dwarven",
+  "under_ebony",
+  "under_elven",
+  "under_iron",
+  "under_leather",
+  "under_mithril",
+  "under_orcish",
+  "under_silver",
+  "under_steel",
   "vest",
   "waist_sash",
   "wrap_drape",
@@ -5302,6 +5712,92 @@
    "weapon": "axe"
   }
  },
+ "metal": [
+  "boots_adamantium",
+  "boots_chain",
+  "boots_daedric",
+  "boots_dwarven",
+  "boots_ebony",
+  "boots_elven",
+  "boots_iron",
+  "boots_leather",
+  "boots_mithril",
+  "boots_orcish",
+  "boots_silver",
+  "boots_steel",
+  "cuirass_adamantium",
+  "cuirass_chain",
+  "cuirass_daedric",
+  "cuirass_dwarven",
+  "cuirass_ebony",
+  "cuirass_elven",
+  "cuirass_iron",
+  "cuirass_leather",
+  "cuirass_mithril",
+  "cuirass_orcish",
+  "cuirass_silver",
+  "cuirass_steel",
+  "gauntlets_adamantium",
+  "gauntlets_chain",
+  "gauntlets_daedric",
+  "gauntlets_dwarven",
+  "gauntlets_ebony",
+  "gauntlets_elven",
+  "gauntlets_iron",
+  "gauntlets_leather",
+  "gauntlets_mithril",
+  "gauntlets_orcish",
+  "gauntlets_silver",
+  "gauntlets_steel",
+  "greaves_adamantium",
+  "greaves_chain",
+  "greaves_daedric",
+  "greaves_dwarven",
+  "greaves_ebony",
+  "greaves_elven",
+  "greaves_iron",
+  "greaves_leather",
+  "greaves_mithril",
+  "greaves_orcish",
+  "greaves_silver",
+  "greaves_steel",
+  "helm_adamantium",
+  "helm_chain",
+  "helm_daedric",
+  "helm_dwarven",
+  "helm_ebony",
+  "helm_elven",
+  "helm_iron",
+  "helm_leather",
+  "helm_mithril",
+  "helm_orcish",
+  "helm_silver",
+  "helm_steel",
+  "pauldrons_adamantium",
+  "pauldrons_chain",
+  "pauldrons_daedric",
+  "pauldrons_dwarven",
+  "pauldrons_ebony",
+  "pauldrons_elven",
+  "pauldrons_iron",
+  "pauldrons_leather",
+  "pauldrons_mithril",
+  "pauldrons_orcish",
+  "pauldrons_silver",
+  "pauldrons_steel",
+  "under_adamantium",
+  "under_chain",
+  "under_daedric",
+  "under_dwarven",
+  "under_ebony",
+  "under_elven",
+  "under_iron",
+  "under_leather",
+  "under_mithril",
+  "under_orcish",
+  "under_silver",
+  "under_steel"
+ ],
  "order": {
   "anticlere_surcoat": 0.006,
   "anticlere_surcoat_drape": 0.045,
@@ -5309,7 +5805,19 @@
   "armbands": 0.0075,
   "belt": 0.0075,
   "boots": 0.003,
+  "boots_adamantium": 0.035,
+  "boots_chain": 0.035,
+  "boots_daedric": 0.035,
+  "boots_dwarven": 0.035,
+  "boots_ebony": 0.035,
+  "boots_elven": 0.035,
+  "boots_iron": 0.035,
   "boots_laced": 0.003,
+  "boots_leather": 0.035,
+  "boots_mithril": 0.035,
+  "boots_orcish": 0.035,
+  "boots_silver": 0.035,
+  "boots_steel": 0.035,
   "brassiere": 0.0045,
   "breeches": 0.0015,
   "casual_cloak_drape": 0.065,
@@ -5330,6 +5838,18 @@
   "casual_pants": 0.0015,
   "challenger_straps": 0.0075,
   "champion_straps": 0.0075,
+  "cuirass_adamantium": 0.035,
+  "cuirass_chain": 0.035,
+  "cuirass_daedric": 0.035,
+  "cuirass_dwarven": 0.035,
+  "cuirass_ebony": 0.035,
+  "cuirass_elven": 0.035,
+  "cuirass_iron": 0.035,
+  "cuirass_leather": 0.035,
+  "cuirass_mithril": 0.035,
+  "cuirass_orcish": 0.035,
+  "cuirass_silver": 0.035,
+  "cuirass_steel": 0.035,
   "day_gown": 0.0045,
   "day_gown_drape": 0.045,
   "day_gown_plated": 0.045,
@@ -5358,6 +5878,42 @@
   "formal_tunic": 0.006,
   "formal_tunic_drape": 0.045,
   "formal_tunic_plated": 0.045,
+  "gauntlets_adamantium": 0.035,
+  "gauntlets_chain": 0.035,
+  "gauntlets_daedric": 0.035,
+  "gauntlets_dwarven": 0.035,
+  "gauntlets_ebony": 0.035,
+  "gauntlets_elven": 0.035,
+  "gauntlets_iron": 0.035,
+  "gauntlets_leather": 0.035,
+  "gauntlets_mithril": 0.035,
+  "gauntlets_orcish": 0.035,
+  "gauntlets_silver": 0.035,
+  "gauntlets_steel": 0.035,
+  "greaves_adamantium": 0.035,
+  "greaves_chain": 0.035,
+  "greaves_daedric": 0.035,
+  "greaves_dwarven": 0.035,
+  "greaves_ebony": 0.035,
+  "greaves_elven": 0.035,
+  "greaves_iron": 0.035,
+  "greaves_leather": 0.035,
+  "greaves_mithril": 0.035,
+  "greaves_orcish": 0.035,
+  "greaves_silver": 0.035,
+  "greaves_steel": 0.035,
+  "helm_adamantium": 0.035,
+  "helm_chain": 0.035,
+  "helm_daedric": 0.035,
+  "helm_dwarven": 0.035,
+  "helm_ebony": 0.035,
+  "helm_elven": 0.035,
+  "helm_iron": 0.035,
+  "helm_leather": 0.035,
+  "helm_mithril": 0.035,
+  "helm_orcish": 0.035,
+  "helm_silver": 0.035,
+  "helm_steel": 0.035,
   "khajiit_suit": 0.0008,
   "kimono": 0.006,
   "kimono_drape": 0.045,
@@ -5375,6 +5931,18 @@
   "long_skirt_slit_drape": 0.045,
   "long_skirt_slit_plated": 0.045,
   "open_tunic": 0.006,
+  "pauldrons_adamantium": 0.035,
+  "pauldrons_chain": 0.035,
+  "pauldrons_daedric": 0.035,
+  "pauldrons_dwarven": 0.035,
+  "pauldrons_ebony": 0.035,
+  "pauldrons_elven": 0.035,
+  "pauldrons_iron": 0.035,
+  "pauldrons_leather": 0.035,
+  "pauldrons_mithril": 0.035,
+  "pauldrons_orcish": 0.035,
+  "pauldrons_silver": 0.035,
+  "pauldrons_steel": 0.035,
   "peasant_blouse": 0.0045,
   "plain_robes": 0.006,
   "plain_robes_drape": 0.045,
@@ -5418,6 +5986,18 @@
   "toga": 0.006,
   "toga_drape": 0.045,
   "toga_plated": 0.045,
+  "under_adamantium": 0.0008,
+  "under_chain": 0.0008,
+  "under_daedric": 0.0008,
+  "under_dwarven": 0.0008,
+  "under_ebony": 0.0008,
+  "under_elven": 0.0008,
+  "under_iron": 0.0008,
+  "under_leather": 0.0008,
+  "under_mithril": 0.0008,
+  "under_orcish": 0.0008,
+  "under_silver": 0.0008,
+  "under_steel": 0.0008,
   "vest": 0.006,
   "waist_sash": 0.0075,
   "wrap_drape": 0.045,
