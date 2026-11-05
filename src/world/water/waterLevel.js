@@ -28,40 +28,42 @@ export function waterVotes(
   bytes,
   { stride = 1, tileDim = 128, width = tileDim, height = tileDim, table = WATER_DRAW_MASK_TABLE } = {},
 ) {
-  const gx = width / stride + 1,
-    gz = height / stride + 1,
-    f = new Float32Array(gx * gz);
+  const gridColumns = width / stride + 1,
+    gridRows = height / stride + 1,
+    votes = new Float32Array(gridColumns * gridRows);
   /** a tile's corner bits, or -1 for no vote */
-  const bitsAt = (tx, tz) => {
-    if (!(tx >= 0 && tz >= 0 && tx < width && tz < height)) return -1;
-    return bitsOf(bytes[tz * tileDim + tx], table);
+  const bitsAt = (tileX, tileZ) => {
+    if (!(tileX >= 0 && tileZ >= 0 && tileX < width && tileZ < height)) return -1;
+    return bitsOf(bytes[tileZ * tileDim + tileX], table);
   };
   let any = false;
-  for (let vz = 0; vz < gz; vz++) {
-    const cz = vz * stride;
-    for (let vx = 0; vx < gx; vx++) {
-      const cx = vx * stride,
-        sw = bitsAt(cx - 1, cz - 1),
-        se = bitsAt(cx, cz - 1),
-        nw = bitsAt(cx - 1, cz),
-        ne = bitsAt(cx, cz);
+  for (let vertexZ = 0; vertexZ < gridRows; vertexZ++) {
+    const cornerZ = vertexZ * stride;
+    for (let vertexX = 0; vertexX < gridColumns; vertexX++) {
+      const cornerX = vertexX * stride,
+        southWest = bitsAt(cornerX - 1, cornerZ - 1),
+        southEast = bitsAt(cornerX, cornerZ - 1),
+        northWest = bitsAt(cornerX - 1, cornerZ),
+        northEast = bitsAt(cornerX, cornerZ);
       const wet =
-        (sw >= 0 && sw & 8 ? 1 : 0) +
-        (se >= 0 && se & 4 ? 1 : 0) +
-        (nw >= 0 && nw & 2 ? 1 : 0) +
-        (ne >= 0 && ne & 1 ? 1 : 0);
+        (southWest >= 0 && southWest & 8 ? 1 : 0) +
+        (southEast >= 0 && southEast & 4 ? 1 : 0) +
+        (northWest >= 0 && northWest & 2 ? 1 : 0) +
+        (northEast >= 0 && northEast & 1 ? 1 : 0);
       if (!wet) continue;
-      f[vz * gx + vx] = wet / ((sw >= 0 ? 1 : 0) + (se >= 0 ? 1 : 0) + (nw >= 0 ? 1 : 0) + (ne >= 0 ? 1 : 0));
+      votes[vertexZ * gridColumns + vertexX] =
+        wet /
+        ((southWest >= 0 ? 1 : 0) + (southEast >= 0 ? 1 : 0) + (northWest >= 0 ? 1 : 0) + (northEast >= 0 ? 1 : 0));
       any = true;
     }
   }
-  return any ? f : null;
+  return any ? votes : null;
 }
 
 /** The ground's two triangles meet on a quad's (0,0)-(1,1) diagonal (terrainSurface.js buildTerrainIndices), so the
  *  ground under a quad's centre is that diagonal's middle. */
-const centreGround = (pos, i0, i3) => (pos[i0 * 3 + 1] + pos[i3 * 3 + 1]) / 2;
-const corners = (m) => ((m & 1) + ((m >> 1) & 1) + ((m >> 2) & 1) + ((m >> 3) & 1)) / 4;
+const centreGround = (pos, firstCorner, farCorner) => (pos[firstCorner * 3 + 1] + pos[farCorner * 3 + 1]) / 2;
+const corners = (mask) => ((mask & 1) + ((mask >> 1) & 1) + ((mask >> 2) & 1) + ((mask >> 3) & 1)) / 4;
 
 /**
  * THE LEVELS: a vertex the tiles mark takes `levelAt`'s level (vx, vz and its uncarved ground; NaN for none) or its
@@ -71,31 +73,38 @@ const corners = (m) => ((m & 1) + ((m >> 1) & 1) + ((m >> 2) & 1) + ((m >> 3) & 
  * @param {{grid: Float32Array, gx: number, gz: number, votes: Float32Array, levelAt?: ?((vx: number, vz: number, y: number) => number)}} o
  * @returns {{level: Float32Array, cut: Float32Array}}
  */
-export function waterLevels({ grid, gx, gz, votes, levelAt = null }) {
-  const n = gx * gz,
+export function waterLevels({ grid, gx: gridColumns, gz: gridRows, votes, levelAt = null }) {
+  const n = gridColumns * gridRows,
     level = new Float32Array(n).fill(NaN),
     cut = new Float32Array(n);
-  for (let vz = 0; vz < gz; vz++) {
-    for (let vx = 0; vx < gx; vx++) {
-      const i = vz * gx + vx;
+  for (let vertexZ = 0; vertexZ < gridRows; vertexZ++) {
+    for (let vertexX = 0; vertexX < gridColumns; vertexX++) {
+      const i = vertexZ * gridColumns + vertexX;
       if (!(votes[i] > 0)) continue;
-      const own = levelAt ? levelAt(vx, vz, grid[i * 3 + 1]) : NaN;
+      const own = levelAt ? levelAt(vertexX, vertexZ, grid[i * 3 + 1]) : NaN;
       level[i] = Number.isFinite(own) ? own : grid[i * 3 + 1];
       cut[i] = 1 - 2 * votes[i];
     }
   }
-  for (let z = 0; z < gz; z++) {
-    for (let x = 0; x < gx; x++) {
-      const i = z * gx + x;
+  for (let z = 0; z < gridRows; z++) {
+    for (let x = 0; x < gridColumns; x++) {
+      const i = z * gridColumns + x;
       if (votes[i] > 0) continue;
       let sum = 0,
         k = 0;
       for (let dz = -1; dz <= 1; dz++)
         for (let dx = -1; dx <= 1; dx++) {
-          const nx = x + dx,
-            nz = z + dz;
-          if (nx < 0 || nz < 0 || nx >= gx || nz >= gz || !(votes[nz * gx + nx] > 0)) continue;
-          sum += level[nz * gx + nx];
+          const neighbourX = x + dx,
+            neighbourZ = z + dz;
+          if (
+            neighbourX < 0 ||
+            neighbourZ < 0 ||
+            neighbourX >= gridColumns ||
+            neighbourZ >= gridRows ||
+            !(votes[neighbourZ * gridColumns + neighbourX] > 0)
+          )
+            continue;
+          sum += level[neighbourZ * gridColumns + neighbourX];
           k++;
         }
       if (!k) continue;
@@ -118,8 +127,8 @@ export function waterLevels({ grid, gx, gz, votes, levelAt = null }) {
 export function waterSheet({
   grid,
   ground,
-  gx,
-  gz,
+  gx: gridColumns,
+  gz: gridRows,
   votes,
   level,
   cut,
@@ -130,23 +139,23 @@ export function waterSheet({
   table = WATER_DRAW_MASK_TABLE,
   shoreAt = null,
 }) {
-  const n = gx * gz;
+  const n = gridColumns * gridRows;
   const quads = [];
-  for (let z = 0; z < gz - 1; z++) {
-    for (let x = 0; x < gx - 1; x++) {
-      const i0 = z * gx + x,
-        i1 = i0 + 1,
-        i2 = i0 + gx,
-        i3 = i2 + 1;
+  for (let z = 0; z < gridRows - 1; z++) {
+    for (let x = 0; x < gridColumns - 1; x++) {
+      const vertex00 = z * gridColumns + x,
+        vertex10 = vertex00 + 1,
+        vertex01 = vertex00 + gridColumns,
+        vertex11 = vertex01 + 1;
       if (!(
-        Number.isFinite(level[i0]) &&
-        Number.isFinite(level[i1]) &&
-        Number.isFinite(level[i2]) &&
-        Number.isFinite(level[i3])
+        Number.isFinite(level[vertex00]) &&
+        Number.isFinite(level[vertex10]) &&
+        Number.isFinite(level[vertex01]) &&
+        Number.isFinite(level[vertex11])
       ))
         continue;
-      if (!(votes[i0] > 0 || votes[i1] > 0 || votes[i2] > 0 || votes[i3] > 0)) continue;
-      quads.push(i0);
+      if (!(votes[vertex00] > 0 || votes[vertex10] > 0 || votes[vertex01] > 0 || votes[vertex11] > 0)) continue;
+      quads.push(vertex00);
     }
   }
   if (!quads.length) return null;
@@ -156,12 +165,12 @@ export function waterSheet({
     cuts = new Float32Array(total),
     sea = new Float32Array(total * 2);
   const shade = (i) => Math.max(level[i] - ground[i * 3 + 1], bedDepths ? bedDepths[i] : 0);
-  const tilesWide = (gx - 1) * stride,
-    tilesDeep = (gz - 1) * stride;
+  const tilesWide = (gridColumns - 1) * stride,
+    tilesDeep = (gridRows - 1) * stride;
   for (let i = 0; i < n; i++) {
     if (!Number.isFinite(level[i])) continue;
-    const col = i % gx,
-      row = (i - col) / gx;
+    const col = i % gridColumns,
+      row = (i - col) / gridColumns;
     positions[i * 3] = grid[i * 3];
     positions[i * 3 + 1] = level[i];
     positions[i * 3 + 2] = grid[i * 3 + 2];
@@ -181,35 +190,35 @@ export function waterSheet({
     sea[i * 2 + 1] = level[i] === SEA_LEVEL_Y ? 1 : 0;
   }
   const centre = (x, z) => {
-    const corner = z * gx + x,
+    const corner = z * gridColumns + x,
       at = (i) => (Number.isFinite(level[i]) ? cut[i] : 1);
-    const mean = (at(corner) + at(corner + 1) + at(corner + gx) + at(corner + gx + 1)) / 4;
+    const mean = (at(corner) + at(corner + 1) + at(corner + gridColumns) + at(corner + gridColumns + 1)) / 4;
     return stride === 1 ? Math.min(mean, 1 - 2 * corners(bitsOf(bytes[z * tileDim + x], table))) : mean;
   };
   const indices = new Uint32Array(quads.length * 12);
   // Water with no bed under it - no vertex deeper than its ground, none by the clip - shades at NO_BED_DEPTH: a film
   // of shallows would read as foam lace from bank to bank
-  const film = filmOf(quads, gx, n, (i) => depths[i * 2 + 1] > 0 || sea[i * 2] > 0);
+  const film = filmOf(quads, gridColumns, n, (i) => depths[i * 2 + 1] > 0 || sea[i * 2] > 0);
   for (let i = 0; i < n; i++) if (film[i]) depths[i * 2 + 1] = NO_BED_DEPTH;
-  quads.forEach((i0, q) => {
-    const i1 = i0 + 1,
-      i2 = i0 + gx,
-      i3 = i2 + 1,
-      c = n + q,
-      x = i0 % gx,
-      z = (i0 - x) / gx;
-    const lv = (level[i0] + level[i1] + level[i2] + level[i3]) / 4,
-      d = lv - centreGround(ground, i0, i3);
-    positions[c * 3] = (grid[i0 * 3] + grid[i3 * 3]) / 2;
-    positions[c * 3 + 1] = lv;
-    positions[c * 3 + 2] = (grid[i0 * 3 + 2] + grid[i3 * 3 + 2]) / 2;
-    depths[c * 2] = d;
-    depths[c * 2 + 1] = Math.max(
-      d,
-      (depths[i0 * 2 + 1] + depths[i1 * 2 + 1] + depths[i2 * 2 + 1] + depths[i3 * 2 + 1]) / 4,
+  quads.forEach((vertex00, quadIndex) => {
+    const vertex10 = vertex00 + 1,
+      vertex01 = vertex00 + gridColumns,
+      vertex11 = vertex01 + 1,
+      centreVertex = n + quadIndex,
+      x = vertex00 % gridColumns,
+      z = (vertex00 - x) / gridColumns;
+    const centreLevel = (level[vertex00] + level[vertex10] + level[vertex01] + level[vertex11]) / 4,
+      depth = centreLevel - centreGround(ground, vertex00, vertex11);
+    positions[centreVertex * 3] = (grid[vertex00 * 3] + grid[vertex11 * 3]) / 2;
+    positions[centreVertex * 3 + 1] = centreLevel;
+    positions[centreVertex * 3 + 2] = (grid[vertex00 * 3 + 2] + grid[vertex11 * 3 + 2]) / 2;
+    depths[centreVertex * 2] = depth;
+    depths[centreVertex * 2 + 1] = Math.max(
+      depth,
+      (depths[vertex00 * 2 + 1] + depths[vertex10 * 2 + 1] + depths[vertex01 * 2 + 1] + depths[vertex11 * 2 + 1]) / 4,
     );
-    cuts[c] = centre(x, z);
-    sea[c * 2] = clipShare(
+    cuts[centreVertex] = centre(x, z);
+    sea[centreVertex * 2] = clipShare(
       bytes,
       x * stride,
       z * stride,
@@ -219,24 +228,25 @@ export function waterSheet({
       tilesDeep,
       tileDim,
     );
-    sea[c * 2 + 1] = (sea[i0 * 2 + 1] + sea[i1 * 2 + 1] + sea[i2 * 2 + 1] + sea[i3 * 2 + 1]) / 4;
-    const o = q * 12;
-    indices[o] = c;
-    indices[o + 1] = i0;
-    indices[o + 2] = i2;
-    indices[o + 3] = c;
-    indices[o + 4] = i2;
-    indices[o + 5] = i3;
-    indices[o + 6] = c;
-    indices[o + 7] = i3;
-    indices[o + 8] = i1;
-    indices[o + 9] = c;
-    indices[o + 10] = i1;
-    indices[o + 11] = i0;
+    sea[centreVertex * 2 + 1] =
+      (sea[vertex00 * 2 + 1] + sea[vertex10 * 2 + 1] + sea[vertex01 * 2 + 1] + sea[vertex11 * 2 + 1]) / 4;
+    const offset = quadIndex * 12;
+    indices[offset] = centreVertex;
+    indices[offset + 1] = vertex00;
+    indices[offset + 2] = vertex01;
+    indices[offset + 3] = centreVertex;
+    indices[offset + 4] = vertex01;
+    indices[offset + 5] = vertex11;
+    indices[offset + 6] = centreVertex;
+    indices[offset + 7] = vertex11;
+    indices[offset + 8] = vertex10;
+    indices[offset + 9] = centreVertex;
+    indices[offset + 10] = vertex10;
+    indices[offset + 11] = vertex00;
   });
   let shore = null;
   if (stride === 1) {
-    const quadCount = (gx - 1) * (gz - 1),
+    const quadCount = (gridColumns - 1) * (gridRows - 1),
       cutAt = new Float32Array(n),
       wet = new Float32Array(n),
       open = new Float32Array(n),
@@ -247,10 +257,10 @@ export function waterSheet({
       openMid = new Float32Array(quadCount),
       riseMid = new Float32Array(quadCount),
       atSeaMid = new Float32Array(quadCount),
-      held = new Int8Array((2 * gx - 1) * (2 * gz - 1));
+      held = new Int8Array((2 * gridColumns - 1) * (2 * gridRows - 1));
     for (let i = 0; i < n; i++) {
-      const col = i % gx,
-        row = (i - col) / gx;
+      const col = i % gridColumns,
+        row = (i - col) / gridColumns;
       cutAt[i] = Number.isFinite(level[i]) ? cut[i] : 1;
       wet[i] = 1 - 2 * (votes[i] > 0 ? votes[i] : 0);
       open[i] = clipShare(bytes, col - 1, row - 1, col + 1, row + 1, tilesWide, tilesDeep, tileDim);
@@ -258,23 +268,24 @@ export function waterSheet({
       atSea[i] = level[i] === SEA_LEVEL_Y ? 1 : 0;
     }
     const under = (i) => ground[i * 3 + 1] <= level[i]; // the plane runs on over this corner (NaN: no)
-    const clipped = (x, z) => x < 0 || z < 0 || x >= gx - 1 || z >= gz - 1 || bytes[z * tileDim + x] === CLIP_SENTINEL,
-      cols = 2 * gx - 1;
-    for (let z = 0; z < gz - 1; z++) {
-      for (let x = 0; x < gx - 1; x++) {
-        const near = z * gx + x,
-          k = z * (gx - 1) + x,
+    const clipped = (x, z) =>
+        x < 0 || z < 0 || x >= gridColumns - 1 || z >= gridRows - 1 || bytes[z * tileDim + x] === CLIP_SENTINEL,
+      cols = 2 * gridColumns - 1;
+    for (let z = 0; z < gridRows - 1; z++) {
+      for (let x = 0; x < gridColumns - 1; x++) {
+        const near = z * gridColumns + x,
+          k = z * (gridColumns - 1) + x,
           tile = bytes[z * tileDim + x],
-          far = near + gx + 1;
+          far = near + gridColumns + 1;
         cutMid[k] = centre(x, z);
         wetMid[k] = Math.min(
-          (wet[near] + wet[near + 1] + wet[near + gx] + wet[far]) / 4,
+          (wet[near] + wet[near + 1] + wet[near + gridColumns] + wet[far]) / 4,
           1 - 2 * corners(bitsOf(tile, table)),
         );
         openMid[k] = tile === CLIP_SENTINEL ? 1 : 0;
-        const meanLevel = (level[near] + level[near + 1] + level[near + gx] + level[far]) / 4;
+        const meanLevel = (level[near] + level[near + 1] + level[near + gridColumns] + level[far]) / 4;
         riseMid[k] = Number.isFinite(meanLevel) ? Math.max(0, centreGround(ground, near, far) - meanLevel) : RISE_MAX;
-        atSeaMid[k] = (atSea[near] + atSea[near + 1] + atSea[near + gx] + atSea[far]) / 4;
+        atSeaMid[k] = (atSea[near] + atSea[near + 1] + atSea[near + gridColumns] + atSea[far]) / 4;
         const mid = (2 * z + 1) * cols + 2 * x + 1;
         if (tile === CLIP_SENTINEL) {
           // a channel the cap clipped a tile wide: kept ground either side, the clip on along it - its spine water
@@ -282,16 +293,22 @@ export function waterSheet({
             alongX = !clipped(x, z - 1) && !clipped(x, z + 1) && clipped(x - 1, z) && clipped(x + 1, z);
           if (alongZ) held[mid - cols] = held[mid] = held[mid + cols] = -1;
           if (alongX) held[mid - 1] = held[mid] = held[mid + 1] = -1;
-        } else if (bitsOf(tile, table) === 0 && under(near) && under(near + 1) && under(near + gx) && under(far))
+        } else if (
+          bitsOf(tile, table) === 0 &&
+          under(near) &&
+          under(near + 1) &&
+          under(near + gridColumns) &&
+          under(far)
+        )
           held[mid] = 1;
       }
     }
-    if (shoreAt) lawShore(shoreAt, gx, gz, votes, cutAt, wet, cutMid, wetMid);
-    const cutField = shoreMap(gx, gz, cutAt, cutMid).field,
-      wetField = shoreMap(gx, gz, wet, wetMid).field,
-      openMap = shoreMap(gx, gz, open, openMid, OPEN_SIGMA, Infinity);
-    const riseField = shoreMap(gx, gz, rise, riseMid, RISE_SIGMA, Infinity).field,
-      seaField = shoreMap(gx, gz, atSea, atSeaMid, RISE_SIGMA, Infinity).field,
+    if (shoreAt) lawShore(shoreAt, gridColumns, gridRows, votes, cutAt, wet, cutMid, wetMid);
+    const cutField = shoreMap(gridColumns, gridRows, cutAt, cutMid).field,
+      wetField = shoreMap(gridColumns, gridRows, wet, wetMid).field,
+      openMap = shoreMap(gridColumns, gridRows, open, openMid, OPEN_SIGMA, Infinity);
+    const riseField = shoreMap(gridColumns, gridRows, rise, riseMid, RISE_SIGMA, Infinity).field,
+      seaField = shoreMap(gridColumns, gridRows, atSea, atSeaMid, RISE_SIGMA, Infinity).field,
       data = new Uint8Array(openMap.field.length * 4);
     for (let k = 0; k < openMap.field.length; k++) {
       // By the cap's clip the sea ends on the clip's smoothed share, and the ground under it keeps its own art
@@ -411,26 +428,26 @@ export { RISE_MAX };
  * A SHORE IS A LINE, NOT A TILE'S EDGE. The fan's field (`corner` at the vertices of a `gx` x `gz` grid,
  * `centre` at its quads' middles) on a lattice of half tiles, blurred by SHORE_SIGMA and held within SHORE_HOLD of
  * itself. The GPU reads it bilinear (renderer.js createWaterSheet), so the zero line - the shore - is a curve.
- * @param {number} gx @param {number} gz @param {Float32Array} corner @param {Float32Array} centre
+ * @param {number} gridColumns @param {number} gridRows @param {Float32Array} corner @param {Float32Array} centre
  * @param {number} [sigma] @param {number} [hold]
  * @returns {{w: number, h: number, field: Float32Array}} (2 gx - 1) x (2 gz - 1), x fastest
  */
-export function shoreMap(gx, gz, corner, centre, sigma = SHORE_SIGMA, hold = SHORE_HOLD) {
-  const cols = 2 * gx - 1,
-    rows = 2 * gz - 1,
+export function shoreMap(gridColumns, gridRows, corner, centre, sigma = SHORE_SIGMA, hold = SHORE_HOLD) {
+  const cols = 2 * gridColumns - 1,
+    rows = 2 * gridRows - 1,
     fan = new Float32Array(cols * rows);
   for (let j = 0; j < rows; j++) {
     for (let i = 0; i < cols; i++) {
       const x = i >> 1,
         z = j >> 1,
-        at = z * gx + x;
+        at = z * gridColumns + x;
       fan[j * cols + i] =
         i & 1
           ? j & 1
-            ? centre[z * (gx - 1) + x]
+            ? centre[z * (gridColumns - 1) + x]
             : (corner[at] + corner[at + 1]) / 2
           : j & 1
-            ? (corner[at] + corner[at + gx]) / 2
+            ? (corner[at] + corner[at + gridColumns]) / 2
             : corner[at];
     }
   }
@@ -483,22 +500,22 @@ function clipShare(bytes, x0, z0, x1, z1, width, height, tileDim) {
 
 /** The cut the GPU interpolates at (fx, fy) in a sheet's quad - its four triangles about the centre (`cc`), corners
  *  `c00` (0,0), `c10` (1,0), `c01` (0,1), `c11` (1,1): the JS twin, for the pins. */
-export function fanCut(c00, c10, c01, c11, cc, fx, fy) {
-  const dx = fx - 0.5,
-    dy = fy - 0.5,
-    ax = Math.abs(dx),
-    ay = Math.abs(dy);
-  if (ax === 0 && ay === 0) return cc;
-  if (ax >= ay) {
-    const s = dy / (2 * ax) + 0.5,
+export function fanCut(c00, c10, c01, c11, centreCut, fractionX, fractionY) {
+  const dx = fractionX - 0.5,
+    dy = fractionY - 0.5,
+    absX = Math.abs(dx),
+    absY = Math.abs(dy);
+  if (absX === 0 && absY === 0) return centreCut;
+  if (absX >= absY) {
+    const along = dy / (2 * absX) + 0.5,
       a = dx < 0 ? c00 : c10,
       b = dx < 0 ? c01 : c11;
-    return cc + 2 * ax * (a + (b - a) * s - cc);
+    return centreCut + 2 * absX * (a + (b - a) * along - centreCut);
   }
-  const s = dx / (2 * ay) + 0.5,
+  const along = dx / (2 * absY) + 0.5,
     a = dy < 0 ? c00 : c01,
     b = dy < 0 ? c10 : c11;
-  return cc + 2 * ay * (a + (b - a) * s - cc);
+  return centreCut + 2 * absY * (a + (b - a) * along - centreCut);
 }
 
 /** A tile's water corners (the draw's table) - all four for a Deep Waters clip, the open sea. */

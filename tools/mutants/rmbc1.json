@@ -65,8 +65,8 @@
   {
     "name": "RMBC1-print-unordered",
     "file": "src/world/settlement/settlementContract.js",
-    "old": "    : v && typeof v === 'object' ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, canon(v[k])])) : v);",
-    "new": "    : v && typeof v === 'object' ? Object.fromEntries(Object.keys(v).map((k) => [k, canon(v[k])])) : v);",
+    "old": "    : value && typeof value === 'object' ? Object.fromEntries(Object.keys(value).sort().map((k) => [k, canon(value[k])])) : value);",
+    "new": "    : value && typeof value === 'object' ? Object.fromEntries(Object.keys(value).map((k) => [k, canon(value[k])])) : value);",
     "tests": [
       "test/world/settlement/rmbc1_contract.test.js"
     ]
@@ -101,8 +101,8 @@
   {
     "name": "RMBC1-pitch-gone",
     "file": "src/world/settlement/settlementContract.js",
-    "old": "    if (l.kind === 'grade' ? rise > STEP_MAX : rise > PITCH_MAX[l.kind] * run) {",
-    "new": "    if (l.kind === 'grade' ? rise > STEP_MAX : false) {",
+    "old": "    if (link.kind === 'grade' ? rise > STEP_MAX : rise > PITCH_MAX[link.kind] * run) {",
+    "new": "    if (link.kind === 'grade' ? rise > STEP_MAX : false) {",
     "tests": [
       "test/world/settlement/rmbc1_contract.test.js"
     ]
@@ -110,8 +110,8 @@
   {
     "name": "RMBC1-step-gone",
     "file": "src/world/settlement/settlementContract.js",
-    "old": "    if (l.kind === 'grade' ? rise > STEP_MAX : rise > PITCH_MAX[l.kind] * run) {",
-    "new": "    if (l.kind === 'grade' ? false : rise > PITCH_MAX[l.kind] * run) {",
+    "old": "    if (link.kind === 'grade' ? rise > STEP_MAX : rise > PITCH_MAX[link.kind] * run) {",
+    "new": "    if (link.kind === 'grade' ? false : rise > PITCH_MAX[link.kind] * run) {",
     "tests": [
       "test/world/settlement/rmbc1_contract.test.js"
     ]
@@ -182,8 +182,8 @@
   {
     "name": "RMBC1-street-pad-gone",
     "file": "src/world/settlement/settlementContract.js",
-    "old": "    if (!pad || ![...s.path, ...mids].every((p) => padOf(p) === pad)) bad('street-off-pad', at, `every point must stand on pad '${s.pad}'; a change of height is a link`);",
-    "new": "    if (!pad) bad('street-off-pad', at, `every point must stand on pad '${s.pad}'; a change of height is a link`);",
+    "old": "    if (!pad || ![...street.path, ...mids].every((point) => padOf(point) === pad)) bad('street-off-pad', at, `every point must stand on pad '${street.pad}'; a change of height is a link`);",
+    "new": "    if (!pad) bad('street-off-pad', at, `every point must stand on pad '${street.pad}'; a change of height is a link`);",
     "tests": [
       "test/world/settlement/rmbc1_contract.test.js"
     ]
@@ -227,8 +227,8 @@
   {
     "name": "RMBC1-origin-unbounded",
     "file": "src/world/settlement/settlementContract.js",
-    "old": "  if (!o || !worldPixelOk(o.px) || !worldPixelOk(o.py) || !fin(o.east) || !fin(o.north)) bad('origin', 'plan', 'origin is not a world pixel and metres past it');",
-    "new": "  if (!o || !worldPixelOk(o.py) || !fin(o.east) || !fin(o.north)) bad('origin', 'plan', 'origin is not a world pixel and metres past it');",
+    "old": "  if (!origin || !worldPixelOk(origin.px) || !worldPixelOk(origin.py) || !fin(origin.east) || !fin(origin.north)) bad('origin', 'plan', 'origin is not a world pixel and metres past it');",
+    "new": "  if (!origin || !worldPixelOk(origin.py) || !fin(origin.east) || !fin(origin.north)) bad('origin', 'plan', 'origin is not a world pixel and metres past it');",
     "tests": [
       "test/world/settlement/rmbc1_contract.test.js"
     ]
@@ -245,8 +245,8 @@
   {
     "name": "RMBC1-link-end-gone",
     "file": "src/world/settlement/settlementContract.js",
-    "old": "    if (padOf(l.a) !== from || padOf(l.b) !== to) bad('link-end', at, `its ends must stand on pads ${l.from} and ${l.to}`);",
-    "new": "    if (false) bad('link-end', at, `its ends must stand on pads ${l.from} and ${l.to}`);",
+    "old": "    if (padOf(link.a) !== from || padOf(link.b) !== to) bad('link-end', at, `its ends must stand on pads ${link.from} and ${link.to}`);",
+    "new": "    if (false) bad('link-end', at, `its ends must stand on pads ${link.from} and ${link.to}`);",
     "tests": [
       "test/world/settlement/rmbc1_contract.test.js"
     ]
@@ -353,8 +353,8 @@
   {
     "name": "RMBC1-ledger-next-behind",
     "file": "src/world/settlement/settlementIds.js",
-    "old": "  if (all.some((k) => !Number.isSafeInteger(k) || k < MINTED_KEY_MIN || k >= l.next)) out.push('a key is outside what the ledger minted');",
-    "new": "  if (all.some((k) => !Number.isSafeInteger(k) || k < MINTED_KEY_MIN || k > l.next)) out.push('a key is outside what the ledger minted');",
+    "old": "  if (all.some((k) => !Number.isSafeInteger(k) || k < MINTED_KEY_MIN || k >= ledger.next)) out.push('a key is outside what the ledger minted');",
+    "new": "  if (all.some((k) => !Number.isSafeInteger(k) || k < MINTED_KEY_MIN || k > ledger.next)) out.push('a key is outside what the ledger minted');",
     "tests": [
       "test/world/settlement/rmbc1_ids.test.js"
     ]
@@ -380,8 +380,8 @@
   {
     "name": "RMBC1-legacy-key-reminted",
     "file": "src/world/settlement/legacySettlement.js",
-    "old": "      key: s.buildingKey, source: 'legacy', anchor: `rmb:${s.blockX},${s.blockY}.${s.recordIndex}`, pad: LEGACY_PAD,",
-    "new": "      key: s.recordIndex + 1, source: 'legacy', anchor: `rmb:${s.blockX},${s.blockY}.${s.recordIndex}`, pad: LEGACY_PAD,",
+    "old": "      key: summary.buildingKey, source: 'legacy', anchor: `rmb:${summary.blockX},${summary.blockY}.${summary.recordIndex}`, pad: LEGACY_PAD,",
+    "new": "      key: summary.recordIndex + 1, source: 'legacy', anchor: `rmb:${summary.blockX},${summary.blockY}.${summary.recordIndex}`, pad: LEGACY_PAD,",
     "tests": [
       "test/world/settlement/rmbc1_legacy.test.js"
     ]
@@ -389,8 +389,8 @@
   {
     "name": "RMBC1-block-origin-dropped",
     "file": "src/world/settlement/legacySettlement.js",
-    "old": "      at: [s.blockX * RMB_SIDE + s.position[0], s.blockY * RMB_SIDE + s.position[2]], yaw: s.rotationY, lift: 0,",
-    "new": "      at: [s.position[0], s.position[2]], yaw: s.rotationY, lift: 0,",
+    "old": "      at: [summary.blockX * RMB_SIDE + summary.position[0], summary.blockY * RMB_SIDE + summary.position[2]], yaw: summary.rotationY, lift: 0,",
+    "new": "      at: [summary.position[0], summary.position[2]], yaw: summary.rotationY, lift: 0,",
     "tests": [
       "test/world/settlement/rmbc1_legacy.test.js"
     ]
@@ -407,7 +407,7 @@
   {
     "name": "RMBC1-room-everywhere",
     "file": "src/world/settlement/legacySettlement.js",
-    "old": "      footprint: null, storeys: null, exterior: rmb, interior: s.hasInterior ? rmb : null, entrances: [],",
+    "old": "      footprint: null, storeys: null, exterior: rmb, interior: summary.hasInterior ? rmb : null, entrances: [],",
     "new": "      footprint: null, storeys: null, exterior: rmb, interior: rmb, entrances: [],",
     "tests": [
       "test/world/settlement/rmbc1_legacy.test.js"
@@ -416,7 +416,7 @@
   {
     "name": "RMBC1-house-public",
     "file": "src/world/settlement/legacySettlement.js",
-    "old": "      access: isResidence(s.buildingType) ? 'private' : 'public',",
+    "old": "      access: isResidence(summary.buildingType) ? 'private' : 'public',",
     "new": "      access: 'public',",
     "tests": [
       "test/world/settlement/rmbc1_legacy.test.js"
@@ -434,8 +434,8 @@
   {
     "name": "RMBC1-probes-gone",
     "file": "src/world/settlement/settlementGeometry.js",
-    "old": "  return a.some((p) => strictlyIn(p, b)) || b.some((p) => strictlyIn(p, a))\n    || innerProbes(a).some((p) => strictlyIn(p, b, 0)) || innerProbes(b).some((p) => strictlyIn(p, a, 0));",
-    "new": "  return a.some((p) => strictlyIn(p, b)) || b.some((p) => strictlyIn(p, a));",
+    "old": "  return a.some((point) => strictlyIn(point, b)) || b.some((point) => strictlyIn(point, a))\n    || innerProbes(a).some((point) => strictlyIn(point, b, 0)) || innerProbes(b).some((point) => strictlyIn(point, a, 0));",
+    "new": "  return a.some((point) => strictlyIn(point, b)) || b.some((point) => strictlyIn(point, a));",
     "tests": [
       "test/world/settlement/rmbc1_contract.test.js"
     ]
@@ -443,7 +443,7 @@
   {
     "name": "RMBC1-self-cross-gone",
     "file": "src/world/settlement/settlementGeometry.js",
-    "old": "      if (segmentsCross(a, b, c, d) || distanceToSegment(c, a, b) <= GEOM_EPS || distanceToSegment(a, c, d) <= GEOM_EPS) return false;",
+    "old": "      if (segmentsCross(a, b, otherStart, otherEnd) || distanceToSegment(otherStart, a, b) <= GEOM_EPS || distanceToSegment(a, otherStart, otherEnd) <= GEOM_EPS) return false;",
     "new": "      if (false) return false;",
     "tests": [
       "test/world/settlement/rmbc1_contract.test.js"

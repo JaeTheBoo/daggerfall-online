@@ -21,41 +21,41 @@ const GAME = Object.freeze({ temperateForest: ['deer', 'boar', 'wolf'], borealFo
 
 /**
  * @param {import('./geology.js').RegionSpec} spec
- * @param {{ elev: any, rock: any, biome: any, soil: any, hyd: any, air: any }} f
+ * @param {{ elev: any, rock: any, biome: any, soil: any, hyd: any, air: any }} fields
  * @returns {Site[]}
  */
-export function resourceSites(spec, f) {
-  const { elev, rock, biome, soil, hyd } = f, seed = seedOf(spec.seed, 'resources'), sites = [];
+export function resourceSites(spec, fields) {
+  const { elev, rock, biome, soil, hyd } = fields, seed = seedOf(spec.seed, 'resources'), sites = [];
   const at = (i, j) => [elev.x0 + (i + 0.5) / elev.res, elev.y0 + (j + 0.5) / elev.res];
   const idOf = (x, y, kind, good) => `${kind}:${worldPixelKey(Math.floor(x), Math.floor(y))}:${good}`;
   const add = (x, y, kind, good, rich, note) => sites.push({ id: idOf(x, y, kind, good), kind, good, x: Math.round(x * 64) / 64, y: Math.round(y * 64) / 64, rich: Math.round(rich * 100) / 100, ...(note ? { note } : {}) });
-  const { x: rx, y: ry, w: rw, h: rh } = spec.rect;
+  const { x: rectX, y: rectY, w: rectWidth, h: rectHeight } = spec.rect;
   // ore: a terrane whose rock carries it, at its steepest exposed cell near the seed
-  for (let b = Math.floor(ry / TERRANE_PX); b <= Math.floor((ry + rh) / TERRANE_PX); b++) {
-    for (let a = Math.floor(rx / TERRANE_PX); a <= Math.floor((rx + rw) / TERRANE_PX); a++) {
-      const s = terraneSeed(spec, a, b);
-      if (!elev.covers(s.x, s.y)) continue;
-      const ores = ROCKS[s.rock].ores, keys = Object.keys(ores).sort();
+  for (let b = Math.floor(rectY / TERRANE_PX); b <= Math.floor((rectY + rectHeight) / TERRANE_PX); b++) {
+    for (let a = Math.floor(rectX / TERRANE_PX); a <= Math.floor((rectX + rectWidth) / TERRANE_PX); a++) {
+      const terrane = terraneSeed(spec, a, b);
+      if (!elev.covers(terrane.x, terrane.y)) continue;
+      const ores = ROCKS[terrane.rock].ores, keys = Object.keys(ores).sort();
       for (const good of keys) {
         if (rand01(seed, a, b, good.length * 31 + good.charCodeAt(0)) > 0.12 * ores[good]) continue;
-        const [ci, cj] = elev.cellOf(s.x, s.y), r = 3 * spec.res;
-        let best = -1, bi = ci, bj = cj;
-        for (let j = cj - r; j <= cj + r; j++) for (let i = ci - r; i <= ci + r; i++) {
-          if (i < 0 || j < 0 || i >= elev.w || j >= elev.h || rock.get(i, j) !== s.rock) continue;
-          const sl = soil.slope.get(i, j);
-          if (sl > best) { best = sl; bi = i; bj = j; }
+        const [seedColumn, seedRow] = elev.cellOf(terrane.x, terrane.y), reach = 3 * spec.res;
+        let best = -1, bestColumn = seedColumn, bestRow = seedRow;
+        for (let j = seedRow - reach; j <= seedRow + reach; j++) for (let i = seedColumn - reach; i <= seedColumn + reach; i++) {
+          if (i < 0 || j < 0 || i >= elev.w || j >= elev.h || rock.get(i, j) !== terrane.rock) continue;
+          const slope = soil.slope.get(i, j);
+          if (slope > best) { best = slope; bestColumn = i; bestRow = j; }
         }
-        const [x, y] = at(bi, bj);
-        add(x, y, 'ore', good, clampExact(0.35 + 0.65 * rand01(seed, a, b, 7) * ROCKS[s.rock].hardness, 0, 1));
+        const [x, y] = at(bestColumn, bestRow);
+        add(x, y, 'ore', good, clampExact(0.35 + 0.65 * rand01(seed, a, b, 7) * ROCKS[terrane.rock].hardness, 0, 1));
       }
     }
   }
   // blocks of the grid for the living goods
   const block = 6 * spec.res;
-  for (let bj = 0; bj < elev.h; bj += block) for (let bi = 0; bi < elev.w; bi += block) {
+  for (let blockRow = 0; blockRow < elev.h; blockRow += block) for (let blockColumn = 0; blockColumn < elev.w; blockColumn += block) {
     const tally = new Map();
     let fert = 0, level = 0, wet = 0, cells = 0, forest = 0, open = 0;
-    for (let j = bj; j < Math.min(elev.h, bj + block); j++) for (let i = bi; i < Math.min(elev.w, bi + block); i++) {
+    for (let j = blockRow; j < Math.min(elev.h, blockRow + block); j++) for (let i = blockColumn; i < Math.min(elev.w, blockColumn + block); i++) {
       const k = j * elev.w + i, key = BIOME_TABLE[biome.data[k]].key;
       tally.set(key, (tally.get(key) ?? 0) + 1);
       cells++;
@@ -66,22 +66,22 @@ export function resourceSites(spec, f) {
       if (hyd.table.data[k] < 6 || hyd.water.data[k] & (WATER_KIND.river | WATER_KIND.floodplain)) wet++;
     }
     const keys = [...tally.keys()].sort(), top = keys.reduce((a, b) => (tally.get(b) > tally.get(a) ? b : a), keys[0]);
-    const [cx, cy] = at(Math.min(elev.w - 1, bi + (block >> 1)), Math.min(elev.h - 1, bj + (block >> 1)));
-    if (forest / cells > 0.5) add(cx, cy, 'wood', biomeOf(top).species.find((s) => !['grass', 'fern', 'reed', 'heather', 'lichen'].includes(s)) ?? top, forest / cells);
+    const [centreX, centreY] = at(Math.min(elev.w - 1, blockColumn + (block >> 1)), Math.min(elev.h - 1, blockRow + (block >> 1)));
+    if (forest / cells > 0.5) add(centreX, centreY, 'wood', biomeOf(top).species.find((speciesKey) => !['grass', 'fern', 'reed', 'heather', 'lichen'].includes(speciesKey)) ?? top, forest / cells);
     const farm = (fert / cells) * (level / cells) * (0.4 + 0.6 * wet / cells);
-    if (farm > 0.22) add(cx + 0.5, cy, 'farm', 'arable', clampExact(farm * 1.6, 0, 1));
-    if (forest / cells > 0.2 && open / cells > 0.2) { const g = GAME[top] ?? GAME.temperateForest; add(cx, cy + 0.5, 'game', g[0], clampExact((forest + open) / cells, 0, 1), g.join(' ')); }
+    if (farm > 0.22) add(centreX + 0.5, centreY, 'farm', 'arable', clampExact(farm * 1.6, 0, 1));
+    if (forest / cells > 0.2 && open / cells > 0.2) { const game = GAME[top] ?? GAME.temperateForest; add(centreX, centreY + 0.5, 'game', game[0], clampExact((forest + open) / cells, 0, 1), game.join(' ')); }
   }
   // fish: the larger rivers every few pixels of their course, the lakes that hold water; salt on the dry ones
-  for (const rv of hyd.rivers) {
-    if (rv.order < 2) continue;
+  for (const river of hyd.rivers) {
+    if (river.order < 2) continue;
     const step = 6 * spec.res * 4;
-    for (let p = step >> 1; p < rv.pts.length; p += step) add(rv.pts[p].x, rv.pts[p].y, 'fish', 'river', clampExact(Math.sqrt(rv.pts[p].q) / 12, 0.1, 1));
+    for (let pointIndex = step >> 1; pointIndex < river.pts.length; pointIndex += step) add(river.pts[pointIndex].x, river.pts[pointIndex].y, 'fish', 'river', clampExact(Math.sqrt(river.pts[pointIndex].q) / 12, 0.1, 1));
   }
-  for (const lk of hyd.lakes) {
-    if (lk.kind === 'playa') add(lk.x, lk.y, 'salt', 'salt', clampExact(lk.hollow / 40, 0.2, 1));
-    else add(lk.x, lk.y, 'fish', 'lake', clampExact(lk.cells / 60, 0.1, 1));
+  for (const lake of hyd.lakes) {
+    if (lake.kind === 'playa') add(lake.x, lake.y, 'salt', 'salt', clampExact(lake.hollow / 40, 0.2, 1));
+    else add(lake.x, lake.y, 'fish', 'lake', clampExact(lake.cells / 60, 0.1, 1));
   }
   sites.sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
-  return sites.filter((s, i) => i === 0 || s.id !== sites[i - 1].id);
+  return sites.filter((site, i) => i === 0 || site.id !== sites[i - 1].id);
 }

@@ -14,7 +14,7 @@ import { gen2Touches, gen2WaterAt } from '../gen2/gen2Ground.js';
 import { MAX_TERRAIN_HEIGHT, STREAMING_TERRAIN_SCALE, HEIGHTMAP_DIMENSION, TERRAIN_SIZE, SCALED_OCEAN_ELEVATION } from '../terrain/terrainSampler.js';
 import { isOutdoorWaterTile } from '../terrain/terrainSurface.js';
 
-const M = MAX_TERRAIN_HEIGHT * STREAMING_TERRAIN_SCALE;
+const UNIT_M = MAX_TERRAIN_HEIGHT * STREAMING_TERRAIN_SCALE;
 /** The sea's height in metres, and a sample's spacing. */
 export const SEA_M = SCALED_OCEAN_ELEVATION * STREAMING_TERRAIN_SCALE;
 export const SAMPLE_M = TERRAIN_SIZE / (HEIGHTMAP_DIMENSION - 1);
@@ -23,11 +23,11 @@ export const SAMPLE_M = TERRAIN_SIZE / (HEIGHTMAP_DIMENSION - 1);
  *  and where `wet` says (a river's channel, a lake). @param {ArrayLike<number>} samples normalized, `x * 129 + y`
  *  @param {((e: number, n: number) => boolean)|null} [wet] */
 export function sampleEnv(samples, wet = null) {
-  const D = HEIGHTMAP_DIMENSION;
-  const at = (x, y) => samples[Math.max(0, Math.min(D - 1, x)) * D + Math.max(0, Math.min(D - 1, y))] * M;
+  const dimension = HEIGHTMAP_DIMENSION;
+  const at = (x, y) => samples[Math.max(0, Math.min(dimension - 1, x)) * dimension + Math.max(0, Math.min(dimension - 1, y))] * UNIT_M;
   const heightAt = (e, n) => {
-    const x = e / SAMPLE_M, y = n / SAMPLE_M, x0 = Math.floor(x), y0 = Math.floor(y), fx = x - x0, fy = y - y0;
-    return (at(x0, y0) * (1 - fx) + at(x0 + 1, y0) * fx) * (1 - fy) + (at(x0, y0 + 1) * (1 - fx) + at(x0 + 1, y0 + 1) * fx) * fy;
+    const x = e / SAMPLE_M, y = n / SAMPLE_M, x0 = Math.floor(x), y0 = Math.floor(y), fractionX = x - x0, fractionY = y - y0;
+    return (at(x0, y0) * (1 - fractionX) + at(x0 + 1, y0) * fractionX) * (1 - fractionY) + (at(x0, y0 + 1) * (1 - fractionX) + at(x0 + 1, y0 + 1) * fractionX) * fractionY;
   };
   return { heightAt, waterAt: (e, n) => heightAt(e, n) < SEA_M + SEA_SHORE || !!wet?.(e, n) };
 }
@@ -68,19 +68,19 @@ export function standSettlementGround(px, py, samples, bare = null, wet = null) 
   // Laid out on the land with no road cut into it (`bare()`, the kernel's), so its plan is its inputs' and the
   // land's whatever network a client stands; carved into the ground as it is
   const layout = layoutSettlement(input, sampleEnv(bare?.() ?? samples, wet));
-  const metres = Float64Array.from(samples, (s) => s * M);
+  const metres = Float64Array.from(samples, (sample) => sample * UNIT_M);
   carveSettlementGround(metres, HEIGHTMAP_DIMENSION, SAMPLE_M, { pads: layout.pads, origin: input.origin }, layout.datum, undefined, SEA_M, wet);
   const moved = new Float32Array(samples.length);   // what the carve moved each sample, as a grown town's: a record's move
-  for (let i = 0; i < samples.length; i++) { const now = Math.fround(metres[i] / M); if (now !== samples[i]) { moved[i] = (now - samples[i]) * MAX_TERRAIN_HEIGHT; samples[i] = now; } }
+  for (let i = 0; i < samples.length; i++) { const now = Math.fround(metres[i] / UNIT_M); if (now !== samples[i]) { moved[i] = (now - samples[i]) * MAX_TERRAIN_HEIGHT; samples[i] = now; } }
   let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
   for (const pad of layout.pads) for (const [e, n] of pad.poly) { x0 = Math.min(x0, e); x1 = Math.max(x1, e); y0 = Math.min(y0, n); y1 = Math.max(y1, n); }
-  const tile = (m) => Math.max(1, Math.min(127, Math.round(m / SAMPLE_M)));
+  const tile = (lengthM) => Math.max(1, Math.min(127, Math.round(lengthM / SAMPLE_M)));
   return { mapId: input.place, ordinal: row.ordinal, input, layout, moved, rect: { xMin: tile(x0), xMax: tile(x1), yMin: tile(y0), yMax: tile(y1) } };
 }
 
 /** A tree record every climate's nature archive holds (terrainNature.js TREE_RECORDS), for a pixel whose archive is unknown. */
 export const YARD_TREE_FALLBACK = 13;
-const isDead = (/** @type {number} */ archive, /** @type {number} */ record) => DEAD_TREES.some(([a, r]) => a === archive && r === record);
+const isDead = (/** @type {number} */ archive, /** @type {number} */ record) => DEAD_TREES.some(([deadArchive, deadRecord]) => deadArchive === archive && deadRecord === record);
 
 /**
  * The live trees a pixel already stands, as [record, archive] (archive null for the climate's own): the species its yard

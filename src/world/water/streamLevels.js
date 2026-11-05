@@ -9,22 +9,22 @@ import { inBay } from '../tamriel/tamrielFrame.js';
 import { seaLevelAt, SEA_LEVEL_Y } from './waterLevel.js';
 
 /** World 2.0's metres over the sea in the scene: regionSampler.js kernelUnits at the streamed scale, 34 + m. */
-export const gen2LevelY = (m) => SEA_LEVEL_Y + m;
+export const gen2LevelY = (metres) => SEA_LEVEL_Y + metres;
 
 /**
  * The painted waters' level at a world point - World 2.0's and Cyrodiil's, the waters the kernel paints as tiles - or
  * NaN. `g2` whether a region reaches the pixel, `law` Cyrodiil's compiled waters past the Bay (null on it).
- * @param {number} x @param {number} wy @param {boolean} g2 @param {?ReturnType<typeof tamrielWaters>} law
+ * @param {number} x @param {number} worldY @param {boolean} inRegion @param {?ReturnType<typeof tamrielWaters>} law
  */
-function paintedLevel(x, wy, g2, law) {
-  if (g2) {
-    const r = gen2At(x, wy),
-      w = r && r.weight(x, wy) >= 0.5 && gen2Share(x, wy) >= 0.999 ? r.waterAt(x, wy) : null;
+function paintedLevel(x, worldY, inRegion, law) {
+  if (inRegion) {
+    const region = gen2At(x, worldY),
+      w = region && region.weight(x, worldY) >= 0.5 && gen2Share(x, worldY) >= 0.999 ? region.waterAt(x, worldY) : null;
     if (w) return gen2LevelY(w.surface);
   }
   if (law) {
-    const k = Math.floor(x) * 65536 + Math.floor(wy);
-    const w = law.index.has(k) || law.lakeIndex.has(k) ? tamrielWaterAt(x, wy) : null;
+    const k = Math.floor(x) * 65536 + Math.floor(worldY);
+    const w = law.index.has(k) || law.lakeIndex.has(k) ? tamrielWaterAt(x, worldY) : null;
     if (w && w.kind !== 'sea') return w.level;
   }
   return NaN;
@@ -36,12 +36,12 @@ function paintedLevel(x, wy, g2, law) {
  * @param {number} px @param {number} py @param {number} [stride]
  */
 export function streamLevelAt(px, py, stride = 1) {
-  const g2 = gen2Touches(px, py),
+  const inRegion = gen2Touches(px, py),
     law = inBay(px, py) ? null : tamrielWaters();
-  return (vx, vz, y) => {
-    const x = px + (vx * stride) / 128,
-      wy = py + 1 - (vz * stride) / 128,
-      painted = paintedLevel(x, wy, g2, law);
+  return (vertexX, vertexZ, y) => {
+    const x = px + (vertexX * stride) / 128,
+      worldY = py + 1 - (vertexZ * stride) / 128,
+      painted = paintedLevel(x, worldY, inRegion, law);
     return Number.isFinite(painted) ? painted : seaLevelAt(y);
   };
 }
@@ -71,7 +71,7 @@ export function streamShoreAt(px, py, stride = 1) {
 /** The bed's halo's painted waters about a pixel (world/water/waterBed.js bedHalo): a world point is water where World
  *  2.0 or Cyrodiil paints it - the neighbour's kernel cannot see those, so a lake met its seam as a bank, a line of foam. */
 export function paintedWaterAt(px, py) {
-  const g2 = [-1, 0, 1].some((dy) => [-1, 0, 1].some((dx) => gen2Touches(px + dx, py + dy))),
+  const inRegion = [-1, 0, 1].some((dy) => [-1, 0, 1].some((dx) => gen2Touches(px + dx, py + dy))),
     law = inBay(px, py) ? null : tamrielWaters();
-  return g2 || law ? (x, wy) => Number.isFinite(paintedLevel(x, wy, g2, law)) : null;
+  return inRegion || law ? (x, worldY) => Number.isFinite(paintedLevel(x, worldY, inRegion, law)) : null;
 }

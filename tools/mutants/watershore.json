@@ -47,7 +47,7 @@
   {
     "name": "WS-centre-a-corner",
     "file": "src/world/water/waterLevel.js",
-    "old": "            ? centre[z * (gx - 1) + x]",
+    "old": "            ? centre[z * (gridColumns - 1) + x]",
     "new": "            ? corner[at]",
     "tests": [
       "test/world/water/watershore.test.js"
@@ -56,8 +56,8 @@
   {
     "name": "WS-bed-field-the-cut",
     "file": "src/world/water/waterLevel.js",
-    "old": "      wetField = shoreMap(gx, gz, wet, wetMid).field,",
-    "new": "      wetField = shoreMap(gx, gz, cutAt, cutMid).field,",
+    "old": "      wetField = shoreMap(gridColumns, gridRows, wet, wetMid).field,",
+    "new": "      wetField = shoreMap(gridColumns, gridRows, cutAt, cutMid).field,",
     "tests": [
       "test/world/water/watershore.test.js"
     ]
@@ -65,8 +65,8 @@
   {
     "name": "WS-share-unspread",
     "file": "src/world/water/waterLevel.js",
-    "old": "shoreMap(gx, gz, open, openMid, OPEN_SIGMA, Infinity)",
-    "new": "shoreMap(gx, gz, open, openMid, 1e-6, Infinity)",
+    "old": "      openMap = shoreMap(gridColumns, gridRows, open, openMid, OPEN_SIGMA, Infinity);",
+    "new": "      openMap = shoreMap(gridColumns, gridRows, open, openMid, 1e-6, Infinity);",
     "tests": [
       "test/world/water/watershore.test.js"
     ]
@@ -101,8 +101,8 @@
   {
     "name": "WS-rise-unspread",
     "file": "src/world/water/waterLevel.js",
-    "old": "shoreMap(gx, gz, rise, riseMid, RISE_SIGMA, Infinity)",
-    "new": "shoreMap(gx, gz, rise, riseMid, 1e-6, Infinity)",
+    "old": "    const riseField = shoreMap(gridColumns, gridRows, rise, riseMid, RISE_SIGMA, Infinity).field,",
+    "new": "    const riseField = shoreMap(gridColumns, gridRows, rise, riseMid, 1e-6, Infinity).field,",
     "tests": [
       "test/world/water/watershore.test.js"
     ]
@@ -344,8 +344,8 @@
   {
     "name": "WS-dry-heart-unheld",
     "file": "src/world/water/waterLevel.js",
-    "old": "        } else if (bitsOf(tile, table) === 0 && under(near)",
-    "new": "        } else if (bitsOf(tile, table) === 99 && under(near)",
+    "old": "          bitsOf(tile, table) === 0 &&",
+    "new": "          bitsOf(tile, table) === 99 &&",
     "tests": [
       "test/world/water/watershore.test.js"
     ]
@@ -362,8 +362,8 @@
   {
     "name": "WS-heart-on-a-rising-bank",
     "file": "src/world/water/waterLevel.js",
-    "old": "bitsOf(tile, table) === 0 && under(near) && under(near + 1) && under(near + gx) && under(far)",
-    "new": "bitsOf(tile, table) === 0",
+    "old": "        } else if (\n          bitsOf(tile, table) === 0 &&\n          under(near) &&\n          under(near + 1) &&\n          under(near + gridColumns) &&\n          under(far)\n        )\n          held[mid] = 1;",
+    "new": "        } else if (bitsOf(tile, table) === 0) held[mid] = 1;",
     "tests": [
       "test/world/water/watershore.test.js"
     ]

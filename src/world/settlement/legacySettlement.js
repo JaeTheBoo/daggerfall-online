@@ -26,17 +26,17 @@ export const LEGACY_PAD = 'ground';
  * @returns {SettlementPlan}
  */
 export function legacySettlementOf({ place, origin, layout, summaries }) {
-  const w = layout.width * RMB_SIDE, h = layout.height * RMB_SIDE;
-  /** @type {Array<readonly [number, number]>} */ const ring = [[0, 0], [w, 0], [w, h], [0, h]];
+  const w = layout.width * RMB_SIDE, height = layout.height * RMB_SIDE;
+  /** @type {Array<readonly [number, number]>} */ const ring = [[0, 0], [w, 0], [w, height], [0, height]];
   const blockAt = new Map(layout.blocks.map((b) => [`${b.x},${b.y}`, b.blockName]));
-  const buildings = summaries.map((s) => {
-    const rmb = { kind: 'rmb', block: blockAt.get(`${s.blockX},${s.blockY}`) ?? '', record: s.recordIndex };
+  const buildings = summaries.map((summary) => {
+    const rmb = { kind: 'rmb', block: blockAt.get(`${summary.blockX},${summary.blockY}`) ?? '', record: summary.recordIndex };
     return /** @type {Building} */ ({
-      key: s.buildingKey, source: 'legacy', anchor: `rmb:${s.blockX},${s.blockY}.${s.recordIndex}`, pad: LEGACY_PAD,
-      at: [s.blockX * RMB_SIDE + s.position[0], s.blockY * RMB_SIDE + s.position[2]], yaw: s.rotationY, lift: 0,
-      footprint: null, storeys: null, exterior: rmb, interior: s.hasInterior ? rmb : null, entrances: [],
-      type: s.buildingType, factionId: s.factionId, quality: s.quality, nameSeed: s.nameSeed,
-      access: isResidence(s.buildingType) ? 'private' : 'public',
+      key: summary.buildingKey, source: 'legacy', anchor: `rmb:${summary.blockX},${summary.blockY}.${summary.recordIndex}`, pad: LEGACY_PAD,
+      at: [summary.blockX * RMB_SIDE + summary.position[0], summary.blockY * RMB_SIDE + summary.position[2]], yaw: summary.rotationY, lift: 0,
+      footprint: null, storeys: null, exterior: rmb, interior: summary.hasInterior ? rmb : null, entrances: [],
+      type: summary.buildingType, factionId: summary.factionId, quality: summary.quality, nameSeed: summary.nameSeed,
+      access: isResidence(summary.buildingType) ? 'private' : 'public',
     });
   });
   return {

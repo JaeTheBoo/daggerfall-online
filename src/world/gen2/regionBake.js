@@ -25,12 +25,12 @@ export const BAKE_GENERATOR = 'wg2-3';
  *  inland (a basin the canon lays below it) takes the lowest land byte. @param {number} metres @param {boolean} sea */
 export const pixelByte = (metres, sea) => (metres < 0 && sea ? 0 : byteOfMetres(metres < 0 ? 0 : metres));
 /** The land byte whose far height (gen2Ground.js BYTE_METRES) is nearest `m` metres - the byte the kernel and the far rings read for a
- *  pixel of a published region. 0 under the sea. @param {number} m */
-export function byteOfMetres(m) {
-  if (m < 0) return 0;
+ *  pixel of a published region. 0 under the sea. @param {number} metres */
+export function byteOfMetres(metres) {
+  if (metres < 0) return 0;
   let lo = 6, hi = 255;
-  while (lo < hi) { const mid = (lo + hi) >> 1; if (BYTE_M[mid] < m) lo = mid + 1; else hi = mid; }
-  return lo > 6 && m - BYTE_M[lo - 1] < BYTE_M[lo] - m ? lo - 1 : lo;
+  while (lo < hi) { const mid = (lo + hi) >> 1; if (BYTE_M[mid] < metres) lo = mid + 1; else hi = mid; }
+  return lo > 6 && metres - BYTE_M[lo - 1] < BYTE_M[lo] - metres ? lo - 1 : lo;
 }
 
 /**
@@ -38,49 +38,49 @@ export function byteOfMetres(m) {
  * the byte and the climate the game's own readers take.
  * `doc`: an editor document (edit/editLayers.js) applied as the authored overrides - its brushes and hand rivers on the
  * worked land before the water is found, its biome paint after the biomes, its roads kept for the sampler to ease.
- * @param {import('./geology.js').RegionSpec} spec @param {{ doc?: any }} [o]
+ * @param {import('./geology.js').RegionSpec} spec @param {{ doc?: any }} [options]
  */
-export function bakeRegion(spec, o = {}) {
-  const g = regionGrid(spec);
+export function bakeRegion(spec, options = {}) {
+  const grid = regionGrid(spec);
   const canon = canonGrid(spec);
   const geo = geology(spec, canon);
   const isSea = (k) => canon.theatre.data[k] === 0;
   const air0 = climate(spec, canon, geo.elev);
   const inflow = regionInflow(spec);   // the rivers that enter from beyond the region's edge (continent.js)
-  const worked = erode(geo.elev, geo.rock, geo.uplift, air0.precip, g.cellM, { steps: spec.erosion?.steps, k: spec.erosion?.k, isSea, inflow });
+  const worked = erode(geo.elev, geo.rock, geo.uplift, air0.precip, grid.cellM, { steps: spec.erosion?.steps, k: spec.erosion?.k, isSea, inflow });
   // the fans and the flats the water laid close small hollows a ridge of sediment wide: filled as before the erosion
   // (a dry land's great basins kept), and the wet lowlands' pools laid after
   infillCanon(spec, canon, worked.elev);
   wetHollows(spec, canon, worked.elev);
-  const authored = o.doc ? applyGroundEdits(spec, o.doc, worked.elev) : null;
+  const authored = options.doc ? applyGroundEdits(spec, options.doc, worked.elev) : null;
   const air = climate(spec, canon, worked.elev);
   const wet = worked.elev.like();
   for (let k = 0; k < wet.data.length; k++) wet.data[k] = provinceProfile(canon.theatre.data[k]).wet;
-  const hyd = hydrology(spec, worked.elev, air, g.cellM, { isSea, wet, inflow, forced: authored?.forced });
-  const soil = soils(spec, hyd.elev, geo.rock, air, hyd, worked.deposit, g.cellM);
+  const hyd = hydrology(spec, worked.elev, air, grid.cellM, { isSea, wet, inflow, forced: authored?.forced });
+  const soil = soils(spec, hyd.elev, geo.rock, air, hyd, worked.deposit, grid.cellM);
   const bio = biomes(spec, hyd.elev, geo.rock, canon.theatre, air, soil, hyd);
-  if (o.doc) applyBiomePaint(o.doc, bio.biome);
+  if (options.doc) applyBiomePaint(options.doc, bio.biome);
   const elev = bio.elev;
   // the game's own readers' half: a byte and a climate a world pixel. A pixel's byte stands at its node, its south-east
   // corner (landforms.js byteBeyond: the kernel's (x + 1) * 128, (MAP_H - y) * 128), so it is the land there
   const bytes = new Uint8Array(spec.rect.w * spec.rect.h);
   for (let py = 0; py < spec.rect.h; py++) for (let px = 0; px < spec.rect.w; px++) {
-    const nx = spec.rect.x + px + 1, ny = spec.rect.y + py + 1;
-    const m = (elev.at(nx - 0.25, ny - 0.25) + elev.at(nx + 0.25, ny - 0.25) + elev.at(nx - 0.25, ny + 0.25) + elev.at(nx + 0.25, ny + 0.25)) / 4;
-    const [ci, cj] = elev.cellOf(nx, ny);
-    bytes[py * spec.rect.w + px] = pixelByte(m, canon.theatre.get(ci, cj) === 0);
+    const nodeX = spec.rect.x + px + 1, nodeY = spec.rect.y + py + 1;
+    const metres = (elev.at(nodeX - 0.25, nodeY - 0.25) + elev.at(nodeX + 0.25, nodeY - 0.25) + elev.at(nodeX - 0.25, nodeY + 0.25) + elev.at(nodeX + 0.25, nodeY + 0.25)) / 4;
+    const [cellColumn, cellRow] = elev.cellOf(nodeX, nodeY);
+    bytes[py * spec.rect.w + px] = pixelByte(metres, canon.theatre.get(cellColumn, cellRow) === 0);
   }
   const climates = pixelClimates(bio.biome, spec.res);
   const resources = resourceSites(spec, { elev, rock: geo.rock, biome: bio.biome, soil, hyd, air });
   return {
-    spec, generator: BAKE_GENERATOR, canon: canonPrint(), stages: Object.fromEntries(Object.entries(STAGE_GRAPH).map(([k, v]) => [k, v.version])),
+    spec, generator: BAKE_GENERATOR, canon: canonPrint(), stages: Object.fromEntries(Object.entries(STAGE_GRAPH).map(([k, stage]) => [k, stage.version])),
     fields: {
       elev, rock: geo.rock, soil: soil.soil, soilDepth: soil.depth, fertility: soil.fertility, moisture: soil.moisture, biome: bio.biome,
       water: hyd.water, lake: hyd.lakeId, discharge: hyd.discharge, table: hyd.table, temp: air.temp, precip: air.precip,
       humidity: air.humidity, exposure: air.exposure, solar: air.solar, season: air.season, theatre: canon.theatre, deposit: worked.deposit,
     },
-    rivers: hyd.rivers, lakes: hyd.lakes, falls: hyd.falls, springs: hyd.springs.map(({ cell, ...s }) => s), resources, bytes, climates,
-    edits: o.doc ? docPrint(o.doc) : null, roads: authored?.roads ?? [],
+    rivers: hyd.rivers, lakes: hyd.lakes, falls: hyd.falls, springs: hyd.springs.map(({ cell, ...spring }) => spring), resources, bytes, climates,
+    edits: options.doc ? docPrint(options.doc) : null, roads: authored?.roads ?? [],
     before: geo.elev,
   };
 }
@@ -93,27 +93,27 @@ export function bakeRegion(spec, o = {}) {
  */
 export function applyGroundEdits(spec, doc, elev) {
   const res = elev.res, side = PATCH_TILE_PX * res, patches = groundPatches(doc, /** @type {any} */ ({ fields: { elev }, header: { seed: spec.seed } }));
-  for (const p of patches.values()) for (let j = 0; j < side; j++) for (let i = 0; i < side; i++) {
-    const ci = p.tx * side + i, cj = p.ty * side + j;
-    if (ci < elev.w && cj < elev.h) elev.data[cj * elev.w + ci] += p.data[j * side + i];
+  for (const patch of patches.values()) for (let j = 0; j < side; j++) for (let i = 0; i < side; i++) {
+    const cellColumn = patch.tx * side + i, cellRow = patch.ty * side + j;
+    if (cellColumn < elev.w && cellRow < elev.h) elev.data[cellRow * elev.w + cellColumn] += patch.data[j * side + i];
   }
   const ways = authoredCourses(doc, (x, y) => elev.at(x, y)), forced = new Uint8Array(elev.data.length);
-  for (const rv of ways.rivers) for (const [x, y, s] of rv.pts) {
+  for (const river of ways.rivers) for (const [x, y, surface] of river.pts) {
     if (!elev.covers(x, y)) continue;
     const [i, j] = elev.cellOf(x, y), k = j * elev.w + i;
-    elev.data[k] = Math.min(elev.data[k], s - rv.depth);
+    elev.data[k] = Math.min(elev.data[k], surface - river.depth);
     forced[k] = 1;
   }
-  return { forced, roads: ways.roads.map((r) => ({ width: r.width, pts: r.pts })) };
+  return { forced, roads: ways.roads.map((road) => ({ width: road.width, pts: road.pts })) };
 }
 
 /** A document's biome paint on the bake's biomes (a cell whose centre a stroke reaches takes its biome). */
 export function applyBiomePaint(doc, biome) {
-  for (const L of doc.layers) if (L.visible) for (const op of L.ops) {
-    if (op.kind !== 'biome') continue;
+  for (const layer of doc.layers) if (layer.visible) for (const operation of layer.ops) {
+    if (operation.kind !== 'biome') continue;
     for (let j = 0; j < biome.h; j++) for (let i = 0; i < biome.w; i++) {
-      const x = biome.x0 + (i + 0.5) / biome.res, y = biome.y0 + (j + 0.5) / biome.res, dx = (x - op.x) * 819.2, dy = (y - op.y) * 819.2;
-      if (dx * dx + dy * dy < op.r * op.r) biome.data[j * biome.w + i] = op.biome;
+      const x = biome.x0 + (i + 0.5) / biome.res, y = biome.y0 + (j + 0.5) / biome.res, dx = (x - operation.x) * 819.2, dy = (y - operation.y) * 819.2;
+      if (dx * dx + dy * dy < operation.r * operation.r) biome.data[j * biome.w + i] = operation.biome;
     }
   }
 }
@@ -132,13 +132,13 @@ export function bakeTowns(bytes, towns, sampler, law, decode, opts = {}) {
   const ordinals = towns.map((spec) => spec.ordinal), ids = towns.map((spec) => spec.id);
   const twice = (list) => list.filter((value, i) => list.indexOf(value) !== i);
   if (twice(ordinals).length || twice(ids).length) throw new Error(`wg2: two towns share an ordinal or an id (${[...twice(ordinals), ...twice(ids)].join(', ')})`);
-  const S = sampler(decode(bytes));
+  const bakeSampler = sampler(decode(bytes));
   const baked = towns.map((spec) => {
     const holder = opts.held?.(Math.floor(spec.x), Math.floor(spec.y)) ?? null;
     if (holder) throw new Error(`wg2: ${spec.id} cannot be baked: ${holder} holds its pixel`);
-    const { town, book } = madeTown(S, spec, books.get(spec.id), removed, law);
+    const { town, book } = madeTown(bakeSampler, spec, books.get(spec.id), removed, law);
     books.set(spec.id, book);
-    const bad = law.problems(S, town, { minted: true });
+    const bad = law.problems(bakeSampler, town, { minted: true });
     if (bad.length) throw new Error(`wg2: ${spec.id} cannot be baked: ${bad.slice(0, 4).join('; ')}`);
     const { keep, ...plain } = town;
     return plain;

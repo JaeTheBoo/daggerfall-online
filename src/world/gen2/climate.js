@@ -22,13 +22,13 @@ export const RAIN_SHADOW = 1.1;
 
 /** Each province's middle row on the picture (for the latitude terms). */
 const _mid = new Map();
-function provinceMidY(fit, t) {
-  if (!_mid.has(t)) {
+function provinceMidY(fit, theatreId) {
+  if (!_mid.has(theatreId)) {
     let sum = 0, n = 0;
-    for (let py = 0; py < 200; py += 2) for (let px = 0; px < 320; px += 2) if (canonTheatre(px, py) === t) { sum += py; n++; }
-    _mid.set(t, n ? sum / n : 100);
+    for (let py = 0; py < 200; py += 2) for (let px = 0; px < 320; px += 2) if (canonTheatre(px, py) === theatreId) { sum += py; n++; }
+    _mid.set(theatreId, n ? sum / n : 100);
   }
-  return _mid.get(t);
+  return _mid.get(theatreId);
 }
 
 /**
@@ -37,64 +37,64 @@ function provinceMidY(fit, t) {
  * @param {import('./geology.js').RegionSpec} spec @param {ReturnType<import('./geology.js').canonGrid>} canon @param {Field} elev metres
  */
 export function climate(spec, canon, elev) {
-  const g = regionGrid(spec), n = g.w * g.h;
+  const grid = regionGrid(spec), n = grid.w * grid.h;
   // the provinces' own numbers, blended across their borders over some 10 km
-  const t0 = new Field(g.w, g.h, g.frame), p0 = new Field(g.w, g.h, g.frame), s0 = new Field(g.w, g.h, g.frame);
-  const wx = new Field(g.w, g.h, g.frame), wy = new Field(g.w, g.h, g.frame);
+  const baseTemp = new Field(grid.w, grid.h, grid.frame), basePrecip = new Field(grid.w, grid.h, grid.frame), baseSeason = new Field(grid.w, grid.h, grid.frame);
+  const windX = new Field(grid.w, grid.h, grid.frame), windY = new Field(grid.w, grid.h, grid.frame);
   for (let k = 0; k < n; k++) {
-    const i = k % g.w, j = (k / g.w) | 0, t = canon.theatre.data[k] || nearestLand(canon, i, j), prof = provinceProfile(t);
-    const [, py] = worldToPicture(spec.fit, ...g.centre(i, j)), dy = py - provinceMidY(spec.fit, t);
-    t0.data[k] = prof.temp + LATITUDE * dy;
-    p0.data[k] = Math.max(40, prof.precip + prof.southWet * dy);
-    s0.data[k] = prof.season;
-    wx.data[k] = prof.wind[0]; wy.data[k] = prof.wind[1];
+    const i = k % grid.w, j = (k / grid.w) | 0, theatreId = canon.theatre.data[k] || nearestLand(canon, i, j), prof = provinceProfile(theatreId);
+    const [, py] = worldToPicture(spec.fit, ...grid.centre(i, j)), dy = py - provinceMidY(spec.fit, theatreId);
+    baseTemp.data[k] = prof.temp + LATITUDE * dy;
+    basePrecip.data[k] = Math.max(40, prof.precip + prof.southWet * dy);
+    baseSeason.data[k] = prof.season;
+    windX.data[k] = prof.wind[0]; windY.data[k] = prof.wind[1];
   }
-  const r = Math.max(1, Math.round(6 * spec.res));
-  const T0 = blur(t0, r), P0 = blur(p0, r), S0 = blur(s0, r), WX = blur(wx, r), WY = blur(wy, r);
+  const radius = Math.max(1, Math.round(6 * spec.res));
+  const blurredTemp = blur(baseTemp, radius), blurredPrecip = blur(basePrecip, radius), blurredSeason = blur(baseSeason, radius), blurredWindX = blur(windX, radius), blurredWindY = blur(windY, radius);
   // the land the wind crosses: the region's own, the canon's relief past its edge
   const ground = (x, y) => (elev.covers(x, y) ? elev.at(x, y) : byteMetres(canonRelief(...worldToPicture(spec.fit, x, y))));
   const temp = elev.like(), precip = elev.like(), humidity = elev.like(), season = elev.like();
   const sea = (x, y) => canonTheatre(...worldToPicture(spec.fit, x, y)) === 0;
   for (let k = 0; k < n; k++) {
-    const i = k % g.w, j = (k / g.w) | 0, [x, y] = g.centre(i, j), e = Math.max(0, elev.data[k]);
-    let ux = WX.data[k], uy = WY.data[k];
-    const ul = Math.sqrt(ux * ux + uy * uy) || 1;
-    ux /= ul; uy /= ul;
+    const i = k % grid.w, j = (k / grid.w) | 0, [x, y] = grid.centre(i, j), e = Math.max(0, elev.data[k]);
+    let unitWindX = blurredWindX.data[k], unitWindY = blurredWindY.data[k];
+    const windLength = Math.sqrt(unitWindX * unitWindX + unitWindY * unitWindY) || 1;
+    unitWindX /= windLength; unitWindY /= windLength;
     // upwind: the rise into the wind over the last few pixels, the highest ridge the air crossed, and the sea's nearness
-    const back = ground(x - ux * 3, y - uy * 3);
+    const back = ground(x - unitWindX * 3, y - unitWindY * 3);
     const rise = Math.max(0, e - Math.max(0, back));
     let ridge = 0, seaNear = 0;
-    for (let s = 1; s <= FETCH_STEPS; s++) {
-      const qx = x - ux * s * FETCH_PX, qy = y - uy * s * FETCH_PX, q = ground(qx, qy);
-      if (q > ridge) ridge = q;
-      if (!seaNear && sea(qx, qy)) seaNear = 1 - (s - 1) / FETCH_STEPS;
+    for (let step = 1; step <= FETCH_STEPS; step++) {
+      const upwindX = x - unitWindX * step * FETCH_PX, upwindY = y - unitWindY * step * FETCH_PX, upwindGround = ground(upwindX, upwindY);
+      if (upwindGround > ridge) ridge = upwindGround;
+      if (!seaNear && sea(upwindX, upwindY)) seaNear = 1 - (step - 1) / FETCH_STEPS;
     }
     const shadow = Math.max(0, ridge - e) / 1000;
-    const p = P0.data[k] * (1 + OROGRAPHIC * rise / 1000 + 0.25 * seaNear) / (1 + RAIN_SHADOW * shadow);
-    precip.data[k] = clampExact(p, 20, 5000);
-    temp.data[k] = T0.data[k] - LAPSE * e + 1.5 * seaNear;
-    season.data[k] = S0.data[k] * (1 - 0.35 * seaNear);
+    const rain = blurredPrecip.data[k] * (1 + OROGRAPHIC * rise / 1000 + 0.25 * seaNear) / (1 + RAIN_SHADOW * shadow);
+    precip.data[k] = clampExact(rain, 20, 5000);
+    temp.data[k] = blurredTemp.data[k] - LAPSE * e + 1.5 * seaNear;
+    season.data[k] = blurredSeason.data[k] * (1 - 0.35 * seaNear);
     humidity.data[k] = clampExact(precip.data[k] / 2200 + 0.25 * seaNear, 0, 1);
   }
   // the wind on a slope: how a cell stands over its neighbourhood, and its height
   const prom = prominence(elev, Math.max(2, 3 * spec.res)), exposure = elev.like(), solar = elev.like();
-  const cell = g.cellM;
+  const cell = grid.cellM;
   for (let k = 0; k < n; k++) {
-    const i = k % g.w, j = (k / g.w) | 0;
+    const i = k % grid.w, j = (k / grid.w) | 0;
     exposure.data[k] = clampExact(0.5 + prom.data[k] / 400 + Math.max(0, elev.data[k]) / 6000, 0, 1);
     // the sun from the south, 45 degrees up (y runs south): a normal's share of it, 1 on flat ground, more facing south
-    const gx = (elev.get(i + 1, j) - elev.get(i - 1, j)) / (2 * cell), gy = (elev.get(i, j + 1) - elev.get(i, j - 1)) / (2 * cell);
-    const nl = Math.sqrt(gx * gx + gy * gy + 1);
-    solar.data[k] = clampExact((1 - gy) / nl, 0, 1.5);
+    const slopeX = (elev.get(i + 1, j) - elev.get(i - 1, j)) / (2 * cell), slopeY = (elev.get(i, j + 1) - elev.get(i, j - 1)) / (2 * cell);
+    const normalLength = Math.sqrt(slopeX * slopeX + slopeY * slopeY + 1);
+    solar.data[k] = clampExact((1 - slopeY) / normalLength, 0, 1.5);
   }
   return { temp, precip, humidity, exposure, solar, season };
 }
 
 /** The theatre of the nearest land cell in the row (a sea cell takes its coast's numbers). */
 function nearestLand(canon, i, j) {
-  const t = canon.theatre;
-  for (let d = 1; d < t.w; d++) {
-    const a = t.get(i - d, j), b = t.get(i + d, j);
+  const theatres = canon.theatre;
+  for (let offset = 1; offset < theatres.w; offset++) {
+    const a = theatres.get(i - offset, j), b = theatres.get(i + offset, j);
     if (a) return a;
     if (b) return b;
   }

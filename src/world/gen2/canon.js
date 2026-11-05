@@ -17,11 +17,11 @@ export const worldToPicture = (fit, x, y) => [(x + fit.ox) / fit.ppu, (y + fit.o
 export const pictureToWorld = (fit, px, py) => [px * fit.ppu - fit.ox, py * fit.ppu - fit.oy];
 
 /** The squared distance from a point to a segment - exact (no Math.hypot, which each engine rounds its own way). */
-export function segmentD2(px, py, ax, ay, bx, by) {
-  const vx = bx - ax, vy = by - ay, len2 = vx * vx + vy * vy;
-  let t = len2 > 0 ? ((px - ax) * vx + (py - ay) * vy) / len2 : 0;
-  if (t < 0) t = 0; else if (t > 1) t = 1;
-  const dx = px - (ax + vx * t), dy = py - (ay + vy * t);
+export function segmentD2(px, py, startX, startY, endX, endY) {
+  const spanX = endX - startX, spanY = endY - startY, len2 = spanX * spanX + spanY * spanY;
+  let along = len2 > 0 ? ((px - startX) * spanX + (py - startY) * spanY) / len2 : 0;
+  if (along < 0) along = 0; else if (along > 1) along = 1;
+  const dx = px - (startX + spanX * along), dy = py - (startY + spanY * along);
   return dx * dx + dy * dy;
 }
 
@@ -30,11 +30,11 @@ const THEATRE_OF_KEY = new Map(Object.entries(PROVINCE_OF_ID).map(([id, key]) =>
 let _rings = null;
 function rings() {
   if (_rings) return _rings;
-  _rings = PROVINCES.map((p) => {
-    const rs = p.rings.map((r) => pts(r));
+  _rings = PROVINCES.map((province) => {
+    const provinceRings = province.rings.map((ring) => pts(ring));
     let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
-    for (const r of rs) for (const q of r) { x0 = Math.min(x0, q.x); y0 = Math.min(y0, q.y); x1 = Math.max(x1, q.x); y1 = Math.max(y1, q.y); }
-    return { theatre: /** @type {number} */ (THEATRE_OF_KEY.get(p.key)), rings: rs, box: [x0, y0, x1, y1] };
+    for (const ring of provinceRings) for (const point of ring) { x0 = Math.min(x0, point.x); y0 = Math.min(y0, point.y); x1 = Math.max(x1, point.x); y1 = Math.max(y1, point.y); }
+    return { theatre: /** @type {number} */ (THEATRE_OF_KEY.get(province.key)), rings: provinceRings, box: [x0, y0, x1, y1] };
   });
   return _rings;
 }
@@ -49,9 +49,9 @@ function inRing(ring, x, y) {
 }
 /** The theatre (1..9) whose authored land holds a picture point, 0 at sea. @param {number} px @param {number} py */
 export function canonTheatre(px, py) {
-  for (const p of rings()) {
-    if (px < p.box[0] || px > p.box[2] || py < p.box[1] || py > p.box[3]) continue;
-    for (const r of p.rings) if (inRing(r, px, py)) return p.theatre;
+  for (const province of rings()) {
+    if (px < province.box[0] || px > province.box[2] || py < province.box[1] || py > province.box[3]) continue;
+    for (const ring of province.rings) if (inRing(ring, px, py)) return province.theatre;
   }
   return 0;
 }
@@ -73,32 +73,32 @@ let _relief = null;
 export const reliefCells = () => (_relief ??= decodeRelief(reliefData()));
 /** The relief at a picture point, bilinear between cell centres, WOODS bytes. @param {number} px @param {number} py */
 export function canonRelief(px, py) {
-  const c = reliefCells(), w = reliefData().w, h = reliefData().h, s = RELIEF_SCALE;
-  const fx = px * s - 0.5, fy = py * s - 0.5, i = Math.floor(fx), j = Math.floor(fy), tx = fx - i, ty = fy - j;
-  const at = (a, b) => c[(b < 0 ? 0 : b >= h ? h - 1 : b) * w + (a < 0 ? 0 : a >= w ? w - 1 : a)];
-  const top = at(i, j) + (at(i + 1, j) - at(i, j)) * tx, bot = at(i, j + 1) + (at(i + 1, j + 1) - at(i, j + 1)) * tx;
-  return top + (bot - top) * ty;
+  const cells = reliefCells(), w = reliefData().w, height = reliefData().h, scale = RELIEF_SCALE;
+  const gridX = px * scale - 0.5, gridY = py * scale - 0.5, i = Math.floor(gridX), j = Math.floor(gridY), fractionX = gridX - i, fractionY = gridY - j;
+  const at = (a, b) => cells[(b < 0 ? 0 : b >= height ? height - 1 : b) * w + (a < 0 ? 0 : a >= w ? w - 1 : a)];
+  const top = at(i, j) + (at(i + 1, j) - at(i, j)) * fractionX, bot = at(i, j + 1) + (at(i + 1, j + 1) - at(i, j + 1)) * fractionX;
+  return top + (bot - top) * fractionY;
 }
 
 /** The ranges' spines as segments, picture units. */
-const segsOf = (polys) => polys.flatMap((p, k) => p.pts.slice(1).map((b, i) => ({ k, ax: p.pts[i][0], ay: p.pts[i][1], bx: b[0], by: b[1] })));
+const segsOf = (polys) => polys.flatMap((polyline, k) => polyline.pts.slice(1).map((b, i) => ({ k, ax: polyline.pts[i][0], ay: polyline.pts[i][1], bx: b[0], by: b[1] })));
 const RANGE_SEGS = segsOf(MOUNTAIN_RANGES);
 
 /** The strongest range at a picture point: its index, its lift (gain at the spine to 0 at the band's edge, the
  *  authored tent of tamrielGeography.js rangeLift) and the distance to its spine in units.
  *  @param {number} px @param {number} py @returns {{ range: number, lift: number, d: number }} */
 export function canonRange(px, py) {
-  let range = -1, lift = 0, d = Infinity;
-  for (const s of RANGE_SEGS) {
-    const rg = MOUNTAIN_RANGES[s.k], d2 = segmentD2(px, py, s.ax, s.ay, s.bx, s.by);
-    if (d2 >= rg.w * rg.w) continue;
-    const dd = Math.sqrt(d2), l = rg.gain * (1 - dd / rg.w);
-    if (l > lift) { lift = l; range = s.k; d = dd; }
+  let range = -1, lift = 0, distance = Infinity;
+  for (const segment of RANGE_SEGS) {
+    const mountainRange = MOUNTAIN_RANGES[segment.k], distanceSquared = segmentD2(px, py, segment.ax, segment.ay, segment.bx, segment.by);
+    if (distanceSquared >= mountainRange.w * mountainRange.w) continue;
+    const spineDistance = Math.sqrt(distanceSquared), segmentLift = mountainRange.gain * (1 - spineDistance / mountainRange.w);
+    if (segmentLift > lift) { lift = segmentLift; range = segment.k; distance = spineDistance; }
   }
-  return { range, lift, d };
+  return { range, lift, d: distance };
 }
 /** The canon's print: what a bake read, so a change to the authored geography or the relief moves every key. */
 export function canonPrint() {
-  const s = JSON.stringify([PROVINCES.map((p) => [p.key, p.rings]), MOUNTAIN_RANGES, RIVERS, reliefData().scale, reliefData().cells]);
-  return fnv1a(new TextEncoder().encode(s)).toString(16).padStart(8, '0');
+  const text = JSON.stringify([PROVINCES.map((province) => [province.key, province.rings]), MOUNTAIN_RANGES, RIVERS, reliefData().scale, reliefData().cells]);
+  return fnv1a(new TextEncoder().encode(text)).toString(16).padStart(8, '0');
 }

@@ -31,8 +31,8 @@ export function createSettle2Places({ locationIndex, worldPlaces, maps, base, ho
   const told = new Set();
   /** The place the registry keeps on a town's pixel instead of it, or null. */
   const heldBy = (px, py, town) => {
-    const p = worldPlaces?.at(px, py) ?? null;
-    return p && !(p.source === SETTLE2_SOURCE && p.mapId === town.mapId >>> 0) ? p : null;
+    const place = worldPlaces?.at(px, py) ?? null;
+    return place && !(place.source === SETTLE2_SOURCE && place.mapId === town.mapId >>> 0) ? place : null;
   };
   const where = (px, py) => {
     const regionIndex = maps.getRegionIndexAt(px, py);
@@ -42,9 +42,9 @@ export function createSettle2Places({ locationIndex, worldPlaces, maps, base, ho
   function cloneAt(px, py) {
     const at = settle2TownAt(px, py);
     if (!at || !base) return null;
-    const p = heldBy(px, py, at.town);
-    if (p) {
-      if (!told.has(at.town.id)) { told.add(at.town.id); console.warn(`[wg2] ${at.town.name} (${at.town.id}) stands nowhere: ${p.name} (${p.source}) holds its pixel ${px},${py}`); }
+    const holder = heldBy(px, py, at.town);
+    if (holder) {
+      if (!told.has(at.town.id)) { told.add(at.town.id); console.warn(`[wg2] ${at.town.name} (${at.town.id}) stands nowhere: ${holder.name} (${holder.source}) holds its pixel ${px},${py}`); }
       return null;
     }
     return synthesizeSettle2Location(at, base, where(px, py));

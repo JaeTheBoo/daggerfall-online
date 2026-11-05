@@ -20,7 +20,7 @@ export const SEA_SHORE = 0.5;
 /** How far past the last pad the carve eases back to the land's own, metres. */
 export const GROUND_EASE = 28;
 
-const smooth = (/** @type {number} */ t) => { const k = t < 0 ? 0 : t > 1 ? 1 : t; return k * k * (3 - 2 * k); };
+const smooth = (/** @type {number} */ fraction) => { const k = fraction < 0 ? 0 : fraction > 1 ? 1 : fraction; return k * k * (3 - 2 * k); };
 
 /**
  * The ground a settlement asks at a point of its plan's frame: null where it leaves the land alone - off every pad, it
@@ -30,28 +30,28 @@ const smooth = (/** @type {number} */ t) => { const k = t < 0 ? 0 : t > 1 ? 1 : 
  * @param {boolean} [wet] the point stands in a river's channel or a lake (tamrielWaters.js carvedWaterAt)
  */
 export function settlementGroundAt(pads, datum, e, n, natural, sea = -Infinity, wet = false) {
-  /** @type {readonly [number, number]} */ const p = [e, n];
-  const on = padAt(pads, p);
+  /** @type {readonly [number, number]} */ const point = [e, n];
+  const on = padAt(pads, point);
   if (on && (on.base === 'raised' || on.legacy)) return null;   // A legacy core's ground is its town's own
   const asked = (/** @type {number} */ height) => (!on && (wet || natural < sea + SEA_SHORE) && height > natural ? null : height);
   let low = Infinity, near = Infinity;
   for (const pad of pads) {
     if (pad.base === 'raised' || pad.legacy) continue;
-    const d = pointInRing(p, pad.poly) ? 0 : edgeDistance(p, pad.poly);
-    near = Math.min(near, d);
-    if (holds(pad, d, e, n)) low = Math.min(low, datum + pad.y - PAD_CLEAR);
+    const distance = pointInRing(point, pad.poly) ? 0 : edgeDistance(point, pad.poly);
+    near = Math.min(near, distance);
+    if (holds(pad, distance, e, n)) low = Math.min(low, datum + pad.y - PAD_CLEAR);
   }
   if (low < Infinity) return asked(low);
   if (near >= PAD_REACH + GROUND_EASE) return null;
   // past the reach: the nearest pad's carve eased back to the land
-  let best = null, bd = Infinity;
+  let best = null, bestDistance = Infinity;
   for (const pad of pads) {
     if (pad.base === 'raised' || pad.legacy) continue;
-    const d = edgeDistance(p, pad.poly);
-    if (d < bd) { bd = d; best = pad; }
+    const distance = edgeDistance(point, pad.poly);
+    if (distance < bestDistance) { bestDistance = distance; best = pad; }
   }
   const carve = datum + /** @type {import('./settlementContract.js').Pad} */ (best).y - PAD_CLEAR;
-  return asked(carve + (natural - carve) * smooth((bd - PAD_REACH) / GROUND_EASE));
+  return asked(carve + (natural - carve) * smooth((bestDistance - PAD_REACH) / GROUND_EASE));
 }
 
 /** Whether a cut pad `off` metres away holds the ground at (e, n) under its paving. @param {import('./settlementContract.js').Pad} pad */
@@ -84,12 +84,12 @@ function squareMeets(ring, e, n, half) {
 /**
  * Carve a pixel's heights in place: `S[x * dim + y]` metres (x east from its west edge, y north from its south edge, `step`
  * metres apart); the plan's frame is the pixel's, shifted by its origin's metres. Answers how many vertices it moved.
- * @param {Float64Array|Float32Array|number[]} S @param {number} dim @param {number} step @param {{ pads: import('./settlementContract.js').Pad[], origin: { east: number, north: number } }} plan
+ * @param {Float64Array|Float32Array|number[]} samples @param {number} dim @param {number} step @param {{ pads: import('./settlementContract.js').Pad[], origin: { east: number, north: number } }} plan
  * @param {number} datum @param {((e: number, n: number) => boolean)=} keep ground the carve never moves (a town's own)
  * @param {number} [sea] @param {((e: number, n: number) => boolean)|null} [wetAt] the sea's height, metres, and a river's or
  * a lake's water: off every pad, ground under either is never raised
  */
-export function carveSettlementGround(S, dim, step, plan, datum, keep = undefined, sea = -Infinity, wetAt = null) {
+export function carveSettlementGround(samples, dim, step, plan, datum, keep = undefined, sea = -Infinity, wetAt = null) {
   let lo = [Infinity, Infinity], hi = [-Infinity, -Infinity], moved = 0;
   for (const pad of plan.pads) for (const [e, n] of pad.poly) { lo = [Math.min(lo[0], e), Math.min(lo[1], n)]; hi = [Math.max(hi[0], e), Math.max(hi[1], n)]; }
   const reach = PAD_REACH + GROUND_EASE, near = padsNear(plan.pads, reach);
@@ -99,8 +99,8 @@ export function carveSettlementGround(S, dim, step, plan, datum, keep = undefine
     for (let y = 0; y < dim; y++) {
       const n = y * step - plan.origin.north;
       if (n < lo[1] - reach || n > hi[1] + reach || keep?.(e, n)) continue;
-      const i = x * dim + y, h = settlementGroundAt(near(e, n), datum, e, n, S[i], sea, !!wetAt?.(e, n));
-      if (h !== null && h !== S[i]) { S[i] = h; moved++; }
+      const i = x * dim + y, height = settlementGroundAt(near(e, n), datum, e, n, samples[i], sea, !!wetAt?.(e, n));
+      if (height !== null && height !== samples[i]) { samples[i] = height; moved++; }
     }
   }
   return moved;

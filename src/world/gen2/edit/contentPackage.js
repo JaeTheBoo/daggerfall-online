@@ -9,11 +9,11 @@ import { opProblems } from './editLayers.js';
 import { fnv1a } from '../../../formats/fnv1a.js';
 
 export const PACKAGE_FORMAT = 1;
-const print = (o) => fnv1a(new TextEncoder().encode(canonicalJson(o))).toString(16).padStart(8, '0');
+const print = (value) => fnv1a(new TextEncoder().encode(canonicalJson(value))).toString(16).padStart(8, '0');
 
 /** The package of a document. @param {import('./editLayers.js').EditDoc} doc */
 export function exportPackage(doc) {
-  const m = worldManifest(), body = { format: PACKAGE_FORMAT, world: m.worldId, generator: m.generatorVersion, geography: m.geographyVersion, environment: m.environmentVersion, doc };
+  const manifest = worldManifest(), body = { format: PACKAGE_FORMAT, world: manifest.worldId, generator: manifest.generatorVersion, geography: manifest.geographyVersion, environment: manifest.environmentVersion, doc };
   return { ...body, print: print(body) };
 }
 
@@ -22,11 +22,11 @@ export function exportPackage(doc) {
 export function importPackage(pkg, basePrint) {
   const why = [];
   if (!pkg || pkg.format !== PACKAGE_FORMAT) return { refused: ['not a package of this format'] };
-  const { print: p, ...body } = pkg;
-  if (print(body) !== p) why.push('its print does not match: changed on the way');
+  const { print: claimed, ...body } = pkg;
+  if (print(body) !== claimed) why.push('its print does not match: changed on the way');
   if (pkg.world !== worldManifest().worldId) why.push(`another world (${pkg.world})`);
   if (!GENERATORS.includes(pkg.generator)) why.push(`a generator this build cannot read (${pkg.generator})`);
   if (pkg.doc?.base !== basePrint) why.push('made against another bake of the region');
-  (pkg.doc?.layers ?? []).forEach((L, i) => (L.ops ?? []).forEach((op, j) => { for (const b of opProblems(op)) why.push(`layer ${i} op ${j}: ${b}`); }));
+  (pkg.doc?.layers ?? []).forEach((docLayer, i) => (docLayer.ops ?? []).forEach((operation, j) => { for (const b of opProblems(operation)) why.push(`layer ${i} op ${j}: ${b}`); }));
   return why.length ? { refused: why } : { doc: pkg.doc };
 }

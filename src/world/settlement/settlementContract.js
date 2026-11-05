@@ -47,8 +47,8 @@ export const FEATURE_KINDS = Object.freeze(['well', 'fountain', 'market', 'garde
  * @typedef {{ id: string, pad: string, poly: Pt[], street?: string, district?: string }} Plot - a building's ground, or open land
  * @typedef {{ id: string, kind: string, pad?: string, at?: Pt, path?: Pt[], yaw?: number, size?: number, y?: number, ground?: number[] }} Feature
  */
-const fin = (/** @type {unknown} */ v) => typeof v === 'number' && Number.isFinite(v);
-const ptOk = (/** @type {any} */ p) => Array.isArray(p) && p.length === 2 && fin(p[0]) && fin(p[1]);
+const fin = (/** @type {unknown} */ value) => typeof value === 'number' && Number.isFinite(value);
+const ptOk = (/** @type {any} */ point) => Array.isArray(point) && point.length === 2 && fin(point[0]) && fin(point[1]);
 
 /** Every key BuildingDirectory.MakeBuildingKey packs is under this (column << 16 | row << 8 | record, a grid of eight by
  *  eight), but its key 0, written as 1 << 24 (talkTopics.js BUILDING_KEY_0, homeLaw.js HOME_KEY_MAX). */
@@ -89,14 +89,14 @@ export function groundAt(plan, east, north) {
 
 /** A building's floor over the datum: its pad's height and its own lift. @param {SettlementPlan} plan @param {Building} b */
 export function floorOf(plan, b) {
-  const pad = plan.pads.find((p) => p.id === b.pad);
+  const pad = plan.pads.find((candidate) => candidate.id === b.pad);
   return pad ? pad.y + (b.lift ?? 0) : null;
 }
 
 /** The plan's print: FNV-1a of its canonical form. Two clients on one revision compare it. @param {SettlementPlan} plan */
 export function settlementPrint(plan) {
-  const canon = (/** @type {any} */ v) => (Array.isArray(v) ? v.map(canon)
-    : v && typeof v === 'object' ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, canon(v[k])])) : v);
+  const canon = (/** @type {any} */ value) => (Array.isArray(value) ? value.map(canon)
+    : value && typeof value === 'object' ? Object.fromEntries(Object.keys(value).sort().map((k) => [k, canon(value[k])])) : value);
   return fnv1a(new TextEncoder().encode(JSON.stringify(canon(plan))));
 }
 
@@ -114,8 +114,8 @@ export function validateSettlement(plan) {
   }
   if (!SETTLEMENT_SOURCES.includes(plan.source)) bad('source', 'plan', `source '${plan.source}' is not one of ${SETTLEMENT_SOURCES}`);
   if (!Number.isSafeInteger(plan.place) || plan.place <= 0) bad('place', 'plan', 'place is not a map id');
-  const o = plan.origin;
-  if (!o || !worldPixelOk(o.px) || !worldPixelOk(o.py) || !fin(o.east) || !fin(o.north)) bad('origin', 'plan', 'origin is not a world pixel and metres past it');
+  const origin = plan.origin;
+  if (!origin || !worldPixelOk(origin.px) || !worldPixelOk(origin.py) || !fin(origin.east) || !fin(origin.north)) bad('origin', 'plan', 'origin is not a world pixel and metres past it');
   const foot = ringOk(plan.footprint) ? plan.footprint : null;
   if (!foot) bad('poly', 'plan', 'footprint is not a simple ring of three or more points');
 
@@ -139,42 +139,42 @@ export function validateSettlement(plan) {
   /** A ring on `pad` crosses no smaller pad's rim (the ground inside it would be another height). @param {Pt[]} ring @param {Pad} pad */
   const onePad = (ring, pad) => {
     const a = Math.abs(ringArea2(pad.poly));
-    return ringWithin(ring, pad.poly) && !padList.some((q) => q !== pad && Math.abs(ringArea2(q.poly)) < a && ringsOverlap(ring, q.poly));
+    return ringWithin(ring, pad.poly) && !padList.some((other) => other !== pad && Math.abs(ringArea2(other.poly)) < a && ringsOverlap(ring, other.poly));
   };
 
   // the walk: gates are the roots, links the only ways between pads
   /** @type {Map<string, string[]>} */ const ways = new Map([...pads.keys()].map((id) => [id, []]));
   const linkIds = new Set();
-  for (const l of plan.links ?? []) {
-    const at = `link:${l.id}`;
-    if (linkIds.has(l.id)) { bad('id-dup', at, 'two links share this id'); continue; }
-    linkIds.add(l.id);
-    const from = pads.get(l.from), to = pads.get(l.to);
-    if (!from || !to) { bad('pad-missing', at, `joins pad '${from ? l.to : l.from}', which the plan does not have`); continue; }
-    if (!LINK_KINDS.includes(l.kind) || !ptOk(l.a) || !ptOk(l.b) || !(l.width > 0)) { bad('link', at, 'needs a kind, two ends and a width'); continue; }
-    if (padOf(l.a) !== from || padOf(l.b) !== to) bad('link-end', at, `its ends must stand on pads ${l.from} and ${l.to}`);
-    const rise = Math.abs(to.y - from.y), run = dhypot(l.b[0] - l.a[0], l.b[1] - l.a[1]);
-    if (l.kind === 'grade' ? rise > STEP_MAX : rise > PITCH_MAX[l.kind] * run) {
-      bad('link-steep', at, `rises ${rise.toFixed(2)} m over ${run.toFixed(2)} m, past what a ${l.kind} allows`);
+  for (const link of plan.links ?? []) {
+    const at = `link:${link.id}`;
+    if (linkIds.has(link.id)) { bad('id-dup', at, 'two links share this id'); continue; }
+    linkIds.add(link.id);
+    const from = pads.get(link.from), to = pads.get(link.to);
+    if (!from || !to) { bad('pad-missing', at, `joins pad '${from ? link.to : link.from}', which the plan does not have`); continue; }
+    if (!LINK_KINDS.includes(link.kind) || !ptOk(link.a) || !ptOk(link.b) || !(link.width > 0)) { bad('link', at, 'needs a kind, two ends and a width'); continue; }
+    if (padOf(link.a) !== from || padOf(link.b) !== to) bad('link-end', at, `its ends must stand on pads ${link.from} and ${link.to}`);
+    const rise = Math.abs(to.y - from.y), run = dhypot(link.b[0] - link.a[0], link.b[1] - link.a[1]);
+    if (link.kind === 'grade' ? rise > STEP_MAX : rise > PITCH_MAX[link.kind] * run) {
+      bad('link-steep', at, `rises ${rise.toFixed(2)} m over ${run.toFixed(2)} m, past what a ${link.kind} allows`);
     } else if (rise > 1e-6) {
       // drawn from its higher pad's rim back onto its lower: that stretch must hold its flight
-      const [low, high] = from.y <= to.y ? [from, to] : [to, from], [lowEnd, highEnd] = from.y <= to.y ? [l.a, l.b] : [l.b, l.a];
+      const [low, high] = from.y <= to.y ? [from, to] : [to, from], [lowEnd, highEnd] = from.y <= to.y ? [link.a, link.b] : [link.b, link.a];
       const flight = flightOf(lowEnd, highEnd, high.poly, low.poly);
-      if (flight && flightRun(l.kind, rise, flight.enter) > flight.room - 0.05) bad('link-steep', at, `flight ${flightRun(l.kind, rise, flight.enter).toFixed(2)}/${flight.room.toFixed(2)}`);   // the run its flight needs, and its lower pad's
+      if (flight && flightRun(link.kind, rise, flight.enter) > flight.room - 0.05) bad('link-steep', at, `flight ${flightRun(link.kind, rise, flight.enter).toFixed(2)}/${flight.room.toFixed(2)}`);   // the run its flight needs, and its lower pad's
     }
-    ways.get(l.from)?.push(l.to);
-    ways.get(l.to)?.push(l.from);
+    ways.get(link.from)?.push(link.to);
+    ways.get(link.to)?.push(link.from);
   }
   const reached = new Set();
   const gateIds = new Set();
-  for (const g of plan.gates ?? []) {
-    const at = `gate:${g.id}`;
-    if (gateIds.has(g.id)) { bad('id-dup', at, 'two gates share this id'); continue; }
-    gateIds.add(g.id);
+  for (const gate of plan.gates ?? []) {
+    const at = `gate:${gate.id}`;
+    if (gateIds.has(gate.id)) { bad('id-dup', at, 'two gates share this id'); continue; }
+    gateIds.add(gate.id);
     // a gate that names the ground it meets (a grown plot's road, its `y`) is a way in only within a step of it
-    const gatePad = pads.get(g.pad), rise = gatePad && g.y !== undefined ? Math.abs(g.y - gatePad.y) : 0;
-    if (!gatePad || !ptOk(g.at) || padOf(g.at) !== gatePad || !(rise <= STEP_MAX + 0.02)) { bad('gate', at, `does not stand on pad '${g.pad}' within a step of the ground it meets`); continue; }
-    for (const stack = [g.pad]; stack.length;) {
+    const gatePad = pads.get(gate.pad), rise = gatePad && gate.y !== undefined ? Math.abs(gate.y - gatePad.y) : 0;
+    if (!gatePad || !ptOk(gate.at) || padOf(gate.at) !== gatePad || !(rise <= STEP_MAX + 0.02)) { bad('gate', at, `does not stand on pad '${gate.pad}' within a step of the ground it meets`); continue; }
+    for (const stack = [gate.pad]; stack.length;) {
       const id = /** @type {string} */ (stack.pop());
       if (reached.has(id)) continue;
       reached.add(id);
@@ -183,42 +183,42 @@ export function validateSettlement(plan) {
   }
 
   const streetIds = new Set();
-  for (const s of plan.streets ?? []) {
-    const at = `street:${s.id}`;
-    if (streetIds.has(s.id)) { bad('id-dup', at, 'two streets share this id'); continue; }
-    streetIds.add(s.id);
-    const pad = pads.get(s.pad);
-    if (!STREET_RANKS.includes(s.rank) || !(s.width > 0) || !Array.isArray(s.path) || s.path.length < 2 || !s.path.every(ptOk)) { bad('street', at, 'needs a rank, a width and a path of two or more points'); continue; }
-    const mids = s.path.slice(1).map((p, i) => /** @type {Pt} */ ([(p[0] + s.path[i][0]) / 2, (p[1] + s.path[i][1]) / 2]));
-    if (!pad || ![...s.path, ...mids].every((p) => padOf(p) === pad)) bad('street-off-pad', at, `every point must stand on pad '${s.pad}'; a change of height is a link`);
+  for (const street of plan.streets ?? []) {
+    const at = `street:${street.id}`;
+    if (streetIds.has(street.id)) { bad('id-dup', at, 'two streets share this id'); continue; }
+    streetIds.add(street.id);
+    const pad = pads.get(street.pad);
+    if (!STREET_RANKS.includes(street.rank) || !(street.width > 0) || !Array.isArray(street.path) || street.path.length < 2 || !street.path.every(ptOk)) { bad('street', at, 'needs a rank, a width and a path of two or more points'); continue; }
+    const mids = street.path.slice(1).map((point, i) => /** @type {Pt} */ ([(point[0] + street.path[i][0]) / 2, (point[1] + street.path[i][1]) / 2]));
+    if (!pad || ![...street.path, ...mids].every((point) => padOf(point) === pad)) bad('street-off-pad', at, `every point must stand on pad '${street.pad}'; a change of height is a link`);
   }
   const districtIds = new Set();
-  for (const d of plan.districts ?? []) {
-    const at = `district:${d.id}`;
-    if (districtIds.has(d.id)) bad('id-dup', at, 'two districts share this id');
-    else if (!ringOk(d.poly) || typeof d.purpose !== 'string' || !d.purpose) bad('poly', at, 'needs a purpose and a simple ring');
-    districtIds.add(d.id);
+  for (const district of plan.districts ?? []) {
+    const at = `district:${district.id}`;
+    if (districtIds.has(district.id)) bad('id-dup', at, 'two districts share this id');
+    else if (!ringOk(district.poly) || typeof district.purpose !== 'string' || !district.purpose) bad('poly', at, 'needs a purpose and a simple ring');
+    districtIds.add(district.id);
   }
 
   /** @type {Map<string, Plot>} */ const plots = new Map();
-  for (const pl of plan.plots ?? []) {
-    const at = `plot:${pl.id}`;
-    if (plots.has(pl.id)) { bad('id-dup', at, 'two plots share this id'); continue; }
-    const pad = pads.get(pl.pad);
-    if (!ringOk(pl.poly)) { bad('poly', at, 'not a simple ring'); continue; }
-    if (!pad) { bad('pad-missing', at, `lies on pad '${pl.pad}', which the plan does not have`); continue; }
-    if (!onePad(pl.poly, pad)) bad('off-pad', at, `reaches past pad '${pl.pad}'`);
-    for (const other of plots.values()) if (ringsOverlap(pl.poly, other.poly)) bad('overlap', at, `overlaps plot ${other.id}`);
-    plots.set(pl.id, pl);
+  for (const plot of plan.plots ?? []) {
+    const at = `plot:${plot.id}`;
+    if (plots.has(plot.id)) { bad('id-dup', at, 'two plots share this id'); continue; }
+    const pad = pads.get(plot.pad);
+    if (!ringOk(plot.poly)) { bad('poly', at, 'not a simple ring'); continue; }
+    if (!pad) { bad('pad-missing', at, `lies on pad '${plot.pad}', which the plan does not have`); continue; }
+    if (!onePad(plot.poly, pad)) bad('off-pad', at, `reaches past pad '${plot.pad}'`);
+    for (const other of plots.values()) if (ringsOverlap(plot.poly, other.poly)) bad('overlap', at, `overlaps plot ${other.id}`);
+    plots.set(plot.id, plot);
   }
   const featureIds = new Set();
-  for (const f of plan.features ?? []) {
-    const at = `feature:${f.id}`;
-    if (featureIds.has(f.id)) { bad('id-dup', at, 'two features share this id'); continue; }
-    featureIds.add(f.id);
-    if (!FEATURE_KINDS.includes(f.kind)) { bad('feature', at, `kind '${f.kind}' is not one of ${FEATURE_KINDS}`); continue; }
-    if (f.at !== undefined && (!ptOk(f.at) || (f.pad !== undefined ? padOf(f.at) !== pads.get(f.pad) : !foot || !inOrOn(f.at, foot)))) bad('feature', at, f.pad !== undefined ? `does not stand on pad '${f.pad}'` : 'stands past the footprint');
-    if (f.path !== undefined && (!Array.isArray(f.path) || f.path.length < 2 || !f.path.every((p) => ptOk(p) && !!foot && inOrOn(p, foot)))) bad('feature', at, 'its path must run inside the footprint');
+  for (const feature of plan.features ?? []) {
+    const at = `feature:${feature.id}`;
+    if (featureIds.has(feature.id)) { bad('id-dup', at, 'two features share this id'); continue; }
+    featureIds.add(feature.id);
+    if (!FEATURE_KINDS.includes(feature.kind)) { bad('feature', at, `kind '${feature.kind}' is not one of ${FEATURE_KINDS}`); continue; }
+    if (feature.at !== undefined && (!ptOk(feature.at) || (feature.pad !== undefined ? padOf(feature.at) !== pads.get(feature.pad) : !foot || !inOrOn(feature.at, foot)))) bad('feature', at, feature.pad !== undefined ? `does not stand on pad '${feature.pad}'` : 'stands past the footprint');
+    if (feature.path !== undefined && (!Array.isArray(feature.path) || feature.path.length < 2 || !feature.path.every((point) => ptOk(point) && !!foot && inOrOn(point, foot)))) bad('feature', at, 'its path must run inside the footprint');
   }
 
   /** @type {Map<number, Building>} */ const keys = new Map();
@@ -259,8 +259,8 @@ export function validateSettlement(plan) {
       const eat = `${at}/e${e.n}`;
       if (!ptOk(e.at) || !fin(e.facing)) { bad('entrance', eat, 'needs a point and a facing'); continue; }
       if (edgeDistance(e.at, b.footprint) > WALL_REACH) { bad('entrance-off-wall', eat, `stands more than ${WALL_REACH} m from the wall`); continue; }
-      const r = (e.facing * Math.PI) / 180;
-      /** @type {Pt} */ const out1 = [e.at[0] + dsin(r) * APPROACH, e.at[1] + dcos(r) * APPROACH];
+      const radians = (e.facing * Math.PI) / 180;
+      /** @type {Pt} */ const out1 = [e.at[0] + dsin(radians) * APPROACH, e.at[1] + dcos(radians) * APPROACH];
       const before = pointInRing(out1, b.footprint) ? null : padOf(out1);
       if (!before || Math.abs(before.y - floor) > STEP_MAX) { bad('entrance-blocked', eat, `no ground within ${STEP_MAX} m of the floor ${APPROACH} m outside it`); continue; }
       if (!reached.has(before.id)) bad('unreachable', eat, `its pad '${before.id}' has no way from a gate`);

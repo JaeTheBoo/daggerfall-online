@@ -48,20 +48,20 @@ export const BUILDING_ROLES = Object.freeze({
   well: { type: BUILDING_TYPES.None, services: ['water'], access: 'public' },
 });
 export const BUILDING_ACCESS = Object.freeze(['public', 'private', 'owned', 'guild']);
-const LEGACY_TYPES = new Set(Object.values(BUILDING_TYPES).filter((v) => v >= 0 && v < 0x100));
+const LEGACY_TYPES = new Set(Object.values(BUILDING_TYPES).filter((typeValue) => typeValue >= 0 && typeValue < 0x100));
 
 /** A Daggerfall building type's role (the legacy adapter's reading of a block's record). @param {number} type */
 export function roleOfType(type) {
-  const T = BUILDING_TYPES;
-  if (type === T.Tavern) return 'tavern';
-  if (type === T.Temple) return 'temple';
-  if (type === T.GuildHall) return 'guild';
-  if (type === T.Bank) return 'bank';
-  if (type === T.WeaponSmith || type === T.Armorer) return 'smith';
-  if (type === T.Palace) return 'barracks';
-  if (type === T.Ship) return 'harbour';
-  if (type >= T.House1 && type <= T.House6 || type === T.HouseForSale) return 'house';
-  if ([T.Alchemist, T.Bookseller, T.ClothingStore, T.FurnitureStore, T.GemStore, T.GeneralStore, T.Library, T.PawnShop].includes(type)) return 'shop';
+  const types = BUILDING_TYPES;
+  if (type === types.Tavern) return 'tavern';
+  if (type === types.Temple) return 'temple';
+  if (type === types.GuildHall) return 'guild';
+  if (type === types.Bank) return 'bank';
+  if (type === types.WeaponSmith || type === types.Armorer) return 'smith';
+  if (type === types.Palace) return 'barracks';
+  if (type === types.Ship) return 'harbour';
+  if (type >= types.House1 && type <= types.House6 || type === types.HouseForSale) return 'house';
+  if ([types.Alchemist, types.Bookseller, types.ClothingStore, types.FurnitureStore, types.GemStore, types.GeneralStore, types.Library, types.PawnShop].includes(type)) return 'shop';
   return 'warehouse';
 }
 
@@ -97,24 +97,24 @@ export function buildingProblems(b) {
   if (!BUILDING_ACCESS.includes(b.access)) out.push('access');
   // a legacy building stands where its block and record put it, its doors on its model (rmbAdapter.js `local`)
   if (parsed.legacy ? !(b.local && Number.isInteger(b.local.recordIndex)) : !placeOk(b.at)) out.push('at');
-  if (!parsed.legacy && !(Array.isArray(b.footprint) && b.footprint.length === 2 && b.footprint.every((v) => v > 0 && v <= 80))) out.push('footprint');
+  if (!parsed.legacy && !(Array.isArray(b.footprint) && b.footprint.length === 2 && b.footprint.every((side) => side > 0 && side <= 80))) out.push('footprint');
   if (!Array.isArray(b.doors) || !b.doors.every(placeOk)) out.push('doors');
   else if (!parsed.legacy && b.role !== 'well' && !b.doors.length) out.push('no door');
   if (!Array.isArray(b.services)) out.push('services');
   if (b.home && !(b.home.key >= 1 && b.home.key <= HOME_KEY_MAX && b.home.mapId >>> 20 === WG2_SETTLEMENT_LANE)) out.push('home');
   return out;
 }
-function placeOk(p) {
-  if (!p || ![p.x, p.y, p.z].every(Number.isFinite) || !Array.isArray(p.dir)) return false;
-  const l2 = p.dir[0] * p.dir[0] + p.dir[1] * p.dir[1];
-  return l2 > 0.999 && l2 < 1.001;
+function placeOk(place) {
+  if (!place || ![place.x, place.y, place.z].every(Number.isFinite) || !Array.isArray(place.dir)) return false;
+  const lengthSquared = place.dir[0] * place.dir[0] + place.dir[1] * place.dir[1];
+  return lengthSquared > 0.999 && lengthSquared < 1.001;
 }
 
 /** The block a building stands in within its pixel's location: x east, y counted from the south (the layout's rows).
  *  @param {{ x: number, y: number }} at */
 export function blockOf(at) {
-  const px = Math.floor(at.x), py = Math.floor(at.y), bx = Math.floor(((at.x - px) * 819.2) / BLOCK_M), by = Math.floor(((py + 1 - at.y) * 819.2) / BLOCK_M);
-  return [bx < 0 ? 0 : bx > 7 ? 7 : bx, by < 0 ? 0 : by > 7 ? 7 : by];
+  const px = Math.floor(at.x), py = Math.floor(at.y), blockX = Math.floor(((at.x - px) * 819.2) / BLOCK_M), blockY = Math.floor(((py + 1 - at.y) * 819.2) / BLOCK_M);
+  return [blockX < 0 ? 0 : blockX > 7 ? 7 : blockX, blockY < 0 ? 0 : blockY > 7 ? 7 : blockY];
 }
 
 /**
@@ -132,10 +132,10 @@ export function mintIds(settlement, mapId, made, book = { next: 1, byKey: {}, re
     const id = same ? was.id : buildingId(settlement, next.next++);
     let slot = same ? was.slot : null;
     if (!slot) {
-      const [bx, by] = blockOf(b.at), cell = `${bx},${by}`, rec = next.recs[cell] ?? 0;
+      const [blockX, blockY] = blockOf(b.at), cell = `${blockX},${blockY}`, rec = next.recs[cell] ?? 0;
       if (rec > 255) throw new Error(`${settlement}: block ${cell} holds more than 256 buildings`);
       next.recs[cell] = rec + 1;
-      slot = [bx, by, rec];
+      slot = [blockX, blockY, rec];
     }
     used.add(id);
     if (b.genKey) next.byKey[b.genKey] = { id, x: b.at.x, y: b.at.y, slot };

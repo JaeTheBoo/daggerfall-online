@@ -272,8 +272,8 @@
   {
     "name": "ROADLINE-streets-unstamped",
     "file": "src/scenes/settlementHost.js",
-    "old": "  if (lined) stampPlanStreets(plan, /** @type {Uint32Array} */ (p.roadLine), dry, cobbled);",
-    "new": "  if (false) stampPlanStreets(plan, /** @type {Uint32Array} */ (p.roadLine), dry, cobbled);",
+    "old": "  if (lined) stampPlanStreets(plan, /** @type {Uint32Array} */ (pixel.roadLine), dry, cobbled);",
+    "new": "  if (false) stampPlanStreets(plan, /** @type {Uint32Array} */ (pixel.roadLine), dry, cobbled);",
     "tests": [
       "test/world/settlement/rmbc4_stand.test.js"
     ]

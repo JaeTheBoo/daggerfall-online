@@ -23,21 +23,21 @@ export const settle2LocationIndex = (ordinal) => -(SETTLE2_INDEX_BASE + ordinal)
 
 const NAME = /^WG2S([0-9A-Z]{4})([0-7])([0-7])\.RMB$/;
 /** A town's block at its grid cell (bx east, by from the south): `WG2S` + its ordinal in four base-36 digits + bx + by.
- *  @param {number} ordinal @param {number} bx @param {number} by */
-export const settle2BlockName = (ordinal, bx, by) => `WG2S${ordinal.toString(36).toUpperCase().padStart(4, '0')}${bx}${by}.RMB`;
+ *  @param {number} ordinal @param {number} blockX @param {number} blockY */
+export const settle2BlockName = (ordinal, blockX, blockY) => `WG2S${ordinal.toString(36).toUpperCase().padStart(4, '0')}${blockX}${blockY}.RMB`;
 /** A name's ordinal and cell, or null for none of ours. @param {string} name */
 export function settle2BlockOf(name) {
-  const m = NAME.exec(String(name));
-  if (!m) return null;
-  const ordinal = parseInt(m[1], 36);
-  return ordinal >= 1 && ordinal <= SETTLEMENT_ORDINAL_MAX ? { ordinal, bx: Number(m[2]), by: Number(m[3]) } : null;
+  const match = NAME.exec(String(name));
+  if (!match) return null;
+  const ordinal = parseInt(match[1], 36);
+  return ordinal >= 1 && ordinal <= SETTLEMENT_ORDINAL_MAX ? { ordinal, bx: Number(match[2]), by: Number(match[3]) } : null;
 }
-/** A block's fixed index. @param {number} ordinal @param {number} bx @param {number} by */
-export const settle2BlockIndex = (ordinal, bx, by) => SETTLE2_BLOCK_INDEX + ordinal * 64 + by * 8 + bx;
+/** A block's fixed index. @param {number} ordinal @param {number} blockX @param {number} blockY */
+export const settle2BlockIndex = (ordinal, blockX, blockY) => SETTLE2_BLOCK_INDEX + ordinal * 64 + blockY * 8 + blockX;
 /** The cell a fixed index names, or null. @param {number} index */
 export function settle2BlockAt(index) {
-  const k = index - SETTLE2_BLOCK_INDEX, ordinal = Math.floor(k / 64), c = k - ordinal * 64;
-  return Number.isInteger(index) && k >= 64 && ordinal <= SETTLEMENT_ORDINAL_MAX ? { ordinal, bx: c % 8, by: Math.floor(c / 8) } : null;
+  const k = index - SETTLE2_BLOCK_INDEX, ordinal = Math.floor(k / 64), cell = k - ordinal * 64;
+  return Number.isInteger(index) && k >= 64 && ordinal <= SETTLEMENT_ORDINAL_MAX ? { ordinal, bx: cell % 8, by: Math.floor(cell / 8) } : null;
 }
 
 /** The scene's metres (a pixel's own frame) of a height over the sea: the kernel's units at the streaming scale. @param {number} z */

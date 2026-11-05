@@ -11,7 +11,7 @@ import { SETTLE2_SHELL_MODEL, SETTLE2_CODE_BITS, SETTLE2_KINDS, SHELL_STEP_M, SH
 import { TERRAIN_SIZE } from '../terrain/terrainSampler.js';
 import { PAD_MARGIN_M, STAIR_M } from '../gen2/padLaw.js';
 
-const PX = TERRAIN_SIZE, S = SHELL_STEP_M, KIND = 1 << SETTLE2_CODE_BITS;
+const PIXEL_M = TERRAIN_SIZE, STEP = SHELL_STEP_M, KIND = 1 << SETTLE2_CODE_BITS;
 /** The feature kinds' places in the lane. */
 export const FEATURE_KIND = Object.freeze({ wall: 1, gate: 2, retaining: 3, stairs: 4, prop: 5, deck: 6 });
 const PROP = Object.freeze({ well: 0, stall: 1 }), DECK = Object.freeze({ dock: 0, bridge: 1, platform: 2, path: 3 }), LOW = 1 << 15;
@@ -19,16 +19,16 @@ const STONE = Object.freeze([117, 0]), SLIT = Object.freeze([117, 1]), DARK = Ob
 /** A wall's thickness, a gate's opening and its towers' side, a stair's tread and width, metres. */
 export const FEATURE_M = Object.freeze({ wall: 1.2, yard: 0.5, path: 1.4, opening: 4.5, tower: 3, tread: STAIR_M.tread, rise: STAIR_M.rise, stair: 1.6, foot: 1, clear: 4.2 });
 
-const q = (m, max) => Math.max(0, Math.min(max, Math.round(m / S)));
-const signed = (m, step, half) => Math.max(-half + 1, Math.min(half - 1, Math.round(m / step))) + half;
+const stepsOf = (metres, max) => Math.max(0, Math.min(max, Math.round(metres / STEP)));
+const signed = (metres, step, half) => Math.max(-half + 1, Math.min(half - 1, Math.round(metres / step))) + half;
 const idOf = (kind, code) => SETTLE2_SHELL_MODEL + kind * KIND + code;
 /** A wall's length and height; `low`, a yard's wall: no merlons, half as thick. */
-export const wallId = (len, tall, low = false) => idOf(FEATURE_KIND.wall, q(len, 255) | (q(tall, 127) << 8) | (low ? LOW : 0));
+export const wallId = (len, tall, low = false) => idOf(FEATURE_KIND.wall, stepsOf(len, 255) | (stepsOf(tall, 127) << 8) | (low ? LOW : 0));
 /** A gate's height and the clear height under its lintel. */
-export const gateId = (tall, clear) => idOf(FEATURE_KIND.gate, q(tall, 127) | (q(clear, 63) << 7));
+export const gateId = (tall, clear) => idOf(FEATURE_KIND.gate, stepsOf(tall, 127) | (stepsOf(clear, 63) << 7));
 /** A terrace's retaining ring: its pad's width and depth and the drop it holds; `flush`, its front drawn back to its
  *  building's face, where its door's stair needs the margin's room. */
-export const retainingId = (w, d, drop, flush = false) => idOf(FEATURE_KIND.retaining, q(w, 127) | (q(d, 127) << 7) | (q(drop, 63) << 14) | ((flush ? 1 : 0) << 20));
+export const retainingId = (w, depth, drop, flush = false) => idOf(FEATURE_KIND.retaining, stepsOf(w, 127) | (stepsOf(depth, 127) << 7) | (stepsOf(drop, 63) << 14) | ((flush ? 1 : 0) << 20));
 /** A stair: its rise (signed, sixteenths of a metre - up away from the door where the street stands higher), its treads
  *  (0: as many as its rise asks), whether it starts at its sill (a plinth's door) or past a terrace's pad, and its tread
  *  (centimetres): the generator's own count and run, so the stair's foot is where its path begins. */
@@ -37,112 +37,112 @@ export const stairsId = (rise, treads = 0, start = PAD_MARGIN_M, tread = FEATURE
 /** A prop: a well (its roof's picture) or a stall. */
 export const propId = (sub, roofRec = 0) => idOf(FEATURE_KIND.prop, sub | ((roofRec & 3) << 2));
 /** A deck: a dock, a bridge or a platform - its length, width, rise end to end and its piles' depth. */
-export const deckId = (sub, len, wide, rise, piles) => idOf(FEATURE_KIND.deck, sub | (q(len, 255) << 2) | (q(wide, 63) << 10) | (signed(rise, 0.25, 64) << 16) | (q(piles, 31) << 23));
+export const deckId = (sub, len, wide, rise, piles) => idOf(FEATURE_KIND.deck, sub | (stepsOf(len, 255) << 2) | (stepsOf(wide, 63) << 10) | (signed(rise, 0.25, 64) << 16) | (stepsOf(piles, 31) << 23));
 /** Every model of the lane: a shell or a feature. @param {number} id */
 export const isSettle2ModelId = (id) => id >= SETTLE2_SHELL_MODEL && id < SETTLE2_SHELL_MODEL + SETTLE2_KINDS * KIND;
 /** A feature id's kind and shape, or null. @param {number} id */
 export function featureShapeOf(id) {
   if (!isSettle2ModelId(id) || isShellId(id)) return null;
-  const k = Math.floor((id - SETTLE2_SHELL_MODEL) / KIND), c = id - SETTLE2_SHELL_MODEL - k * KIND;
-  if (k === FEATURE_KIND.wall) return { kind: c & LOW ? 'yard' : 'wall', len: (c & 255) * S, tall: ((c >> 8) & 127) * S };
-  if (k === FEATURE_KIND.gate) return { kind: 'gate', tall: (c & 127) * S, clear: ((c >> 7) & 63) * S };
-  if (k === FEATURE_KIND.retaining) return { kind: 'retaining', w: (c & 127) * S, d: ((c >> 7) & 127) * S, drop: ((c >> 14) & 63) * S, flush: ((c >> 20) & 1) === 1 };
-  if (k === FEATURE_KIND.stairs) return { kind: 'stairs', rise: ((c & 2047) - 1024) / 16, treads: (c >> 11) & 127, sill: ((c >> 18) & 1) === 1, tread: ((c >> 19) & 63) / 100 };
-  if (k === FEATURE_KIND.prop) return { kind: (c & 3) === PROP.well ? 'well' : 'stall', roofRec: (c >> 2) & 3 };
-  const sub = ['dock', 'bridge', 'platform', 'path'][c & 3];
-  return { kind: sub, len: ((c >> 2) & 255) * S, wide: ((c >> 10) & 63) * S, rise: (((c >> 16) & 127) - 64) * 0.25, piles: ((c >> 23) & 31) * S };
+  const k = Math.floor((id - SETTLE2_SHELL_MODEL) / KIND), code = id - SETTLE2_SHELL_MODEL - k * KIND;
+  if (k === FEATURE_KIND.wall) return { kind: code & LOW ? 'yard' : 'wall', len: (code & 255) * STEP, tall: ((code >> 8) & 127) * STEP };
+  if (k === FEATURE_KIND.gate) return { kind: 'gate', tall: (code & 127) * STEP, clear: ((code >> 7) & 63) * STEP };
+  if (k === FEATURE_KIND.retaining) return { kind: 'retaining', w: (code & 127) * STEP, d: ((code >> 7) & 127) * STEP, drop: ((code >> 14) & 63) * STEP, flush: ((code >> 20) & 1) === 1 };
+  if (k === FEATURE_KIND.stairs) return { kind: 'stairs', rise: ((code & 2047) - 1024) / 16, treads: (code >> 11) & 127, sill: ((code >> 18) & 1) === 1, tread: ((code >> 19) & 63) / 100 };
+  if (k === FEATURE_KIND.prop) return { kind: (code & 3) === PROP.well ? 'well' : 'stall', roofRec: (code >> 2) & 3 };
+  const sub = ['dock', 'bridge', 'platform', 'path'][code & 3];
+  return { kind: sub, len: ((code >> 2) & 255) * STEP, wide: ((code >> 10) & 63) * STEP, rise: (((code >> 16) & 127) - 64) * 0.25, piles: ((code >> 23) & 31) * STEP };
 }
 
 /** A box from (x0, y0, z0) to (x1, y1, z1): its faces out, its pictures a 1.6 x 3.2 m wall's (TEXTURE's 64 x 128). */
-function slab(mb, tex, x0, y0, z0, x1, y1, z1, top = tex) {
-  const u = (a) => a / 1.6, v = (a) => a / 3.2, P = (x, y, z) => [x, y, z];
-  const uv = (w, h) => [[0, -v(h)], [u(w), -v(h)], [u(w), 0], [0, 0]];
-  mb.quad(tex, P(x1, y0, z0), P(x0, y0, z0), P(x0, y1, z0), P(x1, y1, z0), [0, 0, -1], uv(x1 - x0, y1 - y0));
-  mb.quad(tex, P(x0, y0, z1), P(x1, y0, z1), P(x1, y1, z1), P(x0, y1, z1), [0, 0, 1], uv(x1 - x0, y1 - y0));
-  mb.quad(tex, P(x1, y0, z1), P(x1, y0, z0), P(x1, y1, z0), P(x1, y1, z1), [1, 0, 0], uv(z1 - z0, y1 - y0));
-  mb.quad(tex, P(x0, y0, z0), P(x0, y0, z1), P(x0, y1, z1), P(x0, y1, z0), [-1, 0, 0], uv(z1 - z0, y1 - y0));
-  mb.quad(top, P(x0, y1, z0), P(x0, y1, z1), P(x1, y1, z1), P(x1, y1, z0), [0, 1, 0], [[0, 0], [0, u(z1 - z0)], [u(x1 - x0), u(z1 - z0)], [u(x1 - x0), 0]]);
+function slab(builder, tex, x0, y0, z0, x1, y1, z1, top = tex) {
+  const toU = (a) => a / 1.6, toV = (a) => a / 3.2, point = (x, y, z) => [x, y, z];
+  const uv = (w, height) => [[0, -toV(height)], [toU(w), -toV(height)], [toU(w), 0], [0, 0]];
+  builder.quad(tex, point(x1, y0, z0), point(x0, y0, z0), point(x0, y1, z0), point(x1, y1, z0), [0, 0, -1], uv(x1 - x0, y1 - y0));
+  builder.quad(tex, point(x0, y0, z1), point(x1, y0, z1), point(x1, y1, z1), point(x0, y1, z1), [0, 0, 1], uv(x1 - x0, y1 - y0));
+  builder.quad(tex, point(x1, y0, z1), point(x1, y0, z0), point(x1, y1, z0), point(x1, y1, z1), [1, 0, 0], uv(z1 - z0, y1 - y0));
+  builder.quad(tex, point(x0, y0, z0), point(x0, y0, z1), point(x0, y1, z1), point(x0, y1, z0), [-1, 0, 0], uv(z1 - z0, y1 - y0));
+  builder.quad(top, point(x0, y1, z0), point(x0, y1, z1), point(x1, y1, z1), point(x1, y1, z0), [0, 1, 0], [[0, 0], [0, toU(z1 - z0)], [toU(x1 - x0), toU(z1 - z0)], [toU(x1 - x0), 0]]);
 }
 /** A plank deck from z 0 at y 0 to z -len at y rise, `wide` across, a hand thick; its rails where `rails`. */
-function deck(mb, len, wide, rise, rails) {
-  const h = wide / 2, t = 0.3, n = [0, len, rise], l = Math.sqrt(len * len + rise * rise), up = [0, n[1] / l, n[2] / l];
-  mb.quad(PLANK, [-h, 0, 0], [h, 0, 0], [h, rise, -len], [-h, rise, -len], up, [[0, 0], [wide / 1.6, 0], [wide / 1.6, len / 1.6], [0, len / 1.6]]);
-  mb.quad(PLANK, [h, -t, 0], [-h, -t, 0], [-h, rise - t, -len], [h, rise - t, -len], [0, -up[1], -up[2]], [[0, 0], [wide / 1.6, 0], [wide / 1.6, len / 1.6], [0, len / 1.6]]);
-  for (const x of [-h, h]) mb.quad(PLANK, [x, -t, 0], [x, -t, -len], [x, rise, -len], [x, 0, 0], [Math.sign(x), 0, 0], [[0, 0], [len / 1.6, 0], [len / 1.6, -0.1], [0, -0.1]]);
-  if (rails) for (const x of [-h, h - 0.15]) for (let k = 0; k < Math.max(1, Math.round(len / 3)); k++) {
+function deck(builder, len, wide, rise, rails) {
+  const half = wide / 2, thick = 0.3, n = [0, len, rise], length = Math.sqrt(len * len + rise * rise), up = [0, n[1] / length, n[2] / length];
+  builder.quad(PLANK, [-half, 0, 0], [half, 0, 0], [half, rise, -len], [-half, rise, -len], up, [[0, 0], [wide / 1.6, 0], [wide / 1.6, len / 1.6], [0, len / 1.6]]);
+  builder.quad(PLANK, [half, -thick, 0], [-half, -thick, 0], [-half, rise - thick, -len], [half, rise - thick, -len], [0, -up[1], -up[2]], [[0, 0], [wide / 1.6, 0], [wide / 1.6, len / 1.6], [0, len / 1.6]]);
+  for (const x of [-half, half]) builder.quad(PLANK, [x, -thick, 0], [x, -thick, -len], [x, rise, -len], [x, 0, 0], [Math.sign(x), 0, 0], [[0, 0], [len / 1.6, 0], [len / 1.6, -0.1], [0, -0.1]]);
+  if (rails) for (const x of [-half, half - 0.15]) for (let k = 0; k < Math.max(1, Math.round(len / 3)); k++) {
     const z0 = -(len * k) / Math.max(1, Math.round(len / 3)), z1 = -(len * (k + 1)) / Math.max(1, Math.round(len / 3)), y = (rise * -z0) / len;
-    slab(mb, PLANK, x, y, z1, x + 0.15, y + 0.9, z0);
+    slab(builder, PLANK, x, y, z1, x + 0.15, y + 0.9, z0);
   }
 }
 /** Piles every few metres along a deck's sides, from under it to `deep` below its start. */
-function piles(mb, len, wide, rise, deep) {
+function piles(builder, len, wide, rise, deep) {
   const n = Math.max(1, Math.round(len / 4));
   for (let k = 0; k <= n; k++) for (const x of [-wide / 2 + 0.2, wide / 2 - 0.2]) {
     const z = -(len * k) / n, y = (rise * k) / n;
-    slab(mb, PLANK, x - 0.15, -deep - 0.5, z - 0.15, x + 0.15, y - 0.3, z + 0.15);
+    slab(builder, PLANK, x - 0.15, -deep - 0.5, z - 0.15, x + 0.15, y - 0.3, z + 0.15);
   }
 }
 /** A stair down (or up) `rise` metres from y 0 at z `from`, out along -z, every tread under a body's step.
  *  @param {any} mb @param {readonly number[]} tex @param {number} rise @param {number} from @param {number} [wide] */
-/** A stair's treads down from `from` (-z out from its door). @param {any} mb @param {any} tex @param {number} rise @param {number} from @param {number} [wide] @param {number} [treads] @param {number} [tread] */
-function stair(mb, tex, rise, from, wide = FEATURE_M.stair, treads = 0, tread = FEATURE_M.tread) {
-  const n = Math.max(1, treads, Math.ceil(Math.abs(rise) / FEATURE_M.rise)), r = rise / n, low = Math.min(0, -rise) - 0.5, run = tread > 0 ? tread : FEATURE_M.tread;
-  for (let i = 1; i <= n; i++) slab(mb, tex, -wide / 2, low, from - i * run, wide / 2, -r * i, from - (i - 1) * run);
+/** A stair's treads down from `from` (-z out from its door). @param {any} builder @param {any} tex @param {number} rise @param {number} from @param {number} [wide] @param {number} [treads] @param {number} [tread] */
+function stair(builder, tex, rise, from, wide = FEATURE_M.stair, treads = 0, tread = FEATURE_M.tread) {
+  const n = Math.max(1, treads, Math.ceil(Math.abs(rise) / FEATURE_M.rise)), riseEach = rise / n, low = Math.min(0, -rise) - 0.5, run = tread > 0 ? tread : FEATURE_M.tread;
+  for (let i = 1; i <= n; i++) slab(builder, tex, -wide / 2, low, from - i * run, wide / 2, -riseEach * i, from - (i - 1) * run);
 }
 
 /** A feature's model (dfMeshToModel's shape, metres), or null. @param {number} id */
 export function featureModel(id) {
-  const f = featureShapeOf(id);
-  if (!f) return null;
-  const mb = new MeshBuilder(), F = FEATURE_M;
-  if (f.kind === 'wall') {   // a length along x, its base at y 0, merlons on its top
-    const h = f.len / 2, t = F.wall / 2;
-    slab(mb, STONE, -h, 0, -t, h, f.tall, t, DARK);
-    for (let x = -h + 0.5; x + 1 <= h; x += 2) slab(mb, STONE, x, f.tall, -t, x + 1, f.tall + 0.8, t, DARK);
-  } else if (f.kind === 'yard') {   // a yard's low wall: a length along x, its base at y 0, a dark coping
-    slab(mb, STONE, -f.len / 2, 0, -F.yard / 2, f.len / 2, f.tall, F.yard / 2, DARK);
-  } else if (f.kind === 'path') {   // a door's path: flags from z 0 at y 0 out to z -len at y rise, its skirt to `piles` down
-    const half = f.wide / 2, slope = Math.sqrt(f.len * f.len + f.rise * f.rise), up = [0, f.len / slope, f.rise / slope], low = Math.min(0, f.rise) - f.piles;
-    mb.quad(STONE, [-half, 0, 0], [half, 0, 0], [half, f.rise, -f.len], [-half, f.rise, -f.len], up, [[0, 0], [f.wide / 1.6, 0], [f.wide / 1.6, f.len / 1.6], [0, f.len / 1.6]]);
-    for (const x of [-half, half]) mb.quad(DARK, [x, low, 0], [x, low, -f.len], [x, f.rise, -f.len], [x, 0, 0], [Math.sign(x), 0, 0], [[0, 0], [f.len / 1.6, 0], [f.len / 1.6, 1], [0, 1]]);
-    mb.quad(DARK, [half, low, -f.len], [-half, low, -f.len], [-half, f.rise, -f.len], [half, f.rise, -f.len], [0, 0, -1], [[0, 0], [f.wide / 1.6, 0], [f.wide / 1.6, 1], [0, 1]]);
-  } else if (f.kind === 'gate') {   // two towers either side of an opening along z, a lintel over it
-    const o = F.opening / 2, w = F.tower, d = w / 2;
-    for (const s of [-1, 1]) slab(mb, SLIT, s > 0 ? o : -o - w, 0, -d, s > 0 ? o + w : -o, f.tall + 1.5, d, DARK);
-    slab(mb, STONE, -o, f.clear, -d, o, f.tall, d, DARK);
-  } else if (f.kind === 'retaining') {   // a ring at the pad's edge, its top the pad's, open before the door
-    const hw = f.w / 2, hd = f.d / 2, t = 0.4, g = F.stair / 2 + 0.2, y0 = -f.drop - 0.5, front = f.flush ? -hd + PAD_MARGIN_M : -hd;
-    slab(mb, DARK, -hw - t, y0, hd, hw + t, 0, hd + t);
-    slab(mb, DARK, hw, y0, front - t, hw + t, 0, hd);
-    slab(mb, DARK, -hw - t, y0, front - t, -hw, 0, hd);
-    slab(mb, DARK, -hw, y0, front - t, -g, 0, front);
-    slab(mb, DARK, g, y0, front - t, hw, 0, front);
-  } else if (f.kind === 'stairs') {
-    stair(mb, DARK, f.rise, f.sill ? 0 : -PAD_MARGIN_M, FEATURE_M.stair, f.treads, f.tread);
-  } else if (f.kind === 'well') {   // a stone ring with its water, two posts and a roof
-    mb.cylinderY(STONE, [0, -0.3, 0], 1.1, 1.2, 8, 1.6);
-    mb.quad(WATER, [-0.7, 0.92, -0.7], [-0.7, 0.92, 0.7], [0.7, 0.92, 0.7], [0.7, 0.92, -0.7], [0, 1, 0]);
-    for (const x of [-1, 0.85]) slab(mb, PLANK, x, 0.9, -0.08, x + 0.15, 2.6, 0.08);
-    for (const s of [-1, 1]) mb.quad([SHELL_ROOF, f.roofRec], [-1.3, 2.4, s * 1.3], [1.3, 2.4, s * 1.3], [1.3, 3.1, 0], [-1.3, 3.1, 0], [0, 0.88, s * 0.47]);
-  } else if (f.kind === 'stall') {   // a counter facing -z, four posts and an awning
-    slab(mb, PLANK, -1.2, 0, -0.5, 1.2, 1, 0.4);
-    for (const [x, z] of [[-1.2, -0.6], [1.05, -0.6], [-1.2, 1.2], [1.05, 1.2]]) slab(mb, PLANK, x, 0, z, x + 0.15, 2.4, z + 0.15);
-    mb.sheet(CLOTH, [-1.4, 2.2, -0.9], [1.4, 2.2, -0.9], [1.4, 2.6, 1.5], [-1.4, 2.6, 1.5], [0, 0.99, -0.16], [[0, 0], [2, 0], [2, 1.5], [0, 1.5]]);
-  } else if (f.kind === 'platform') {   // a stilt house's deck under its footprint and out before its door, legs, a stair down
-    const hw = f.wide / 2, hd = f.len / 2, out = 1.2;
-    slab(mb, PLANK, -hw, -0.25, -hd - out, hw, 0, hd + 0.2);
-    const nx = Math.max(2, Math.round(f.wide / 3) + 1), nz = Math.max(2, Math.round(f.len / 3) + 1);
-    for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) {
-      if (i > 0 && i < nx - 1 && j > 0 && j < nz - 1) continue;
-      const x = -hw + 0.15 + ((f.wide - 0.3) * i) / (nx - 1), z = -hd + (f.len * j) / (nz - 1);
-      slab(mb, PLANK, x - 0.15, -f.piles - 0.3, z - 0.15, x + 0.15, -0.25, z + 0.15);
+  const shape = featureShapeOf(id);
+  if (!shape) return null;
+  const builder = new MeshBuilder(), sizes = FEATURE_M;
+  if (shape.kind === 'wall') {   // a length along x, its base at y 0, merlons on its top
+    const half = shape.len / 2, halfThick = sizes.wall / 2;
+    slab(builder, STONE, -half, 0, -halfThick, half, shape.tall, halfThick, DARK);
+    for (let x = -half + 0.5; x + 1 <= half; x += 2) slab(builder, STONE, x, shape.tall, -halfThick, x + 1, shape.tall + 0.8, halfThick, DARK);
+  } else if (shape.kind === 'yard') {   // a yard's low wall: a length along x, its base at y 0, a dark coping
+    slab(builder, STONE, -shape.len / 2, 0, -sizes.yard / 2, shape.len / 2, shape.tall, sizes.yard / 2, DARK);
+  } else if (shape.kind === 'path') {   // a door's path: flags from z 0 at y 0 out to z -len at y rise, its skirt to `piles` down
+    const half = shape.wide / 2, slope = Math.sqrt(shape.len * shape.len + shape.rise * shape.rise), up = [0, shape.len / slope, shape.rise / slope], low = Math.min(0, shape.rise) - shape.piles;
+    builder.quad(STONE, [-half, 0, 0], [half, 0, 0], [half, shape.rise, -shape.len], [-half, shape.rise, -shape.len], up, [[0, 0], [shape.wide / 1.6, 0], [shape.wide / 1.6, shape.len / 1.6], [0, shape.len / 1.6]]);
+    for (const x of [-half, half]) builder.quad(DARK, [x, low, 0], [x, low, -shape.len], [x, shape.rise, -shape.len], [x, 0, 0], [Math.sign(x), 0, 0], [[0, 0], [shape.len / 1.6, 0], [shape.len / 1.6, 1], [0, 1]]);
+    builder.quad(DARK, [half, low, -shape.len], [-half, low, -shape.len], [-half, shape.rise, -shape.len], [half, shape.rise, -shape.len], [0, 0, -1], [[0, 0], [shape.wide / 1.6, 0], [shape.wide / 1.6, 1], [0, 1]]);
+  } else if (shape.kind === 'gate') {   // two towers either side of an opening along z, a lintel over it
+    const halfOpening = sizes.opening / 2, w = sizes.tower, halfTower = w / 2;
+    for (const side of [-1, 1]) slab(builder, SLIT, side > 0 ? halfOpening : -halfOpening - w, 0, -halfTower, side > 0 ? halfOpening + w : -halfOpening, shape.tall + 1.5, halfTower, DARK);
+    slab(builder, STONE, -halfOpening, shape.clear, -halfTower, halfOpening, shape.tall, halfTower, DARK);
+  } else if (shape.kind === 'retaining') {   // a ring at the pad's edge, its top the pad's, open before the door
+    const halfW = shape.w / 2, halfD = shape.d / 2, thick = 0.4, gap = sizes.stair / 2 + 0.2, y0 = -shape.drop - 0.5, front = shape.flush ? -halfD + PAD_MARGIN_M : -halfD;
+    slab(builder, DARK, -halfW - thick, y0, halfD, halfW + thick, 0, halfD + thick);
+    slab(builder, DARK, halfW, y0, front - thick, halfW + thick, 0, halfD);
+    slab(builder, DARK, -halfW - thick, y0, front - thick, -halfW, 0, halfD);
+    slab(builder, DARK, -halfW, y0, front - thick, -gap, 0, front);
+    slab(builder, DARK, gap, y0, front - thick, halfW, 0, front);
+  } else if (shape.kind === 'stairs') {
+    stair(builder, DARK, shape.rise, shape.sill ? 0 : -PAD_MARGIN_M, FEATURE_M.stair, shape.treads, shape.tread);
+  } else if (shape.kind === 'well') {   // a stone ring with its water, two posts and a roof
+    builder.cylinderY(STONE, [0, -0.3, 0], 1.1, 1.2, 8, 1.6);
+    builder.quad(WATER, [-0.7, 0.92, -0.7], [-0.7, 0.92, 0.7], [0.7, 0.92, 0.7], [0.7, 0.92, -0.7], [0, 1, 0]);
+    for (const x of [-1, 0.85]) slab(builder, PLANK, x, 0.9, -0.08, x + 0.15, 2.6, 0.08);
+    for (const side of [-1, 1]) builder.quad([SHELL_ROOF, shape.roofRec], [-1.3, 2.4, side * 1.3], [1.3, 2.4, side * 1.3], [1.3, 3.1, 0], [-1.3, 3.1, 0], [0, 0.88, side * 0.47]);
+  } else if (shape.kind === 'stall') {   // a counter facing -z, four posts and an awning
+    slab(builder, PLANK, -1.2, 0, -0.5, 1.2, 1, 0.4);
+    for (const [x, z] of [[-1.2, -0.6], [1.05, -0.6], [-1.2, 1.2], [1.05, 1.2]]) slab(builder, PLANK, x, 0, z, x + 0.15, 2.4, z + 0.15);
+    builder.sheet(CLOTH, [-1.4, 2.2, -0.9], [1.4, 2.2, -0.9], [1.4, 2.6, 1.5], [-1.4, 2.6, 1.5], [0, 0.99, -0.16], [[0, 0], [2, 0], [2, 1.5], [0, 1.5]]);
+  } else if (shape.kind === 'platform') {   // a stilt house's deck under its footprint and out before its door, legs, a stair down
+    const halfW = shape.wide / 2, halfD = shape.len / 2, out = 1.2;
+    slab(builder, PLANK, -halfW, -0.25, -halfD - out, halfW, 0, halfD + 0.2);
+    const legsX = Math.max(2, Math.round(shape.wide / 3) + 1), legsZ = Math.max(2, Math.round(shape.len / 3) + 1);
+    for (let i = 0; i < legsX; i++) for (let j = 0; j < legsZ; j++) {
+      if (i > 0 && i < legsX - 1 && j > 0 && j < legsZ - 1) continue;
+      const x = -halfW + 0.15 + ((shape.wide - 0.3) * i) / (legsX - 1), z = -halfD + (shape.len * j) / (legsZ - 1);
+      slab(builder, PLANK, x - 0.15, -shape.piles - 0.3, z - 0.15, x + 0.15, -0.25, z + 0.15);
     }
-    stair(mb, PLANK, f.piles, -hd - out, 1.4);
+    stair(builder, PLANK, shape.piles, -halfD - out, 1.4);
   } else {   // a dock or a bridge: its deck from its anchor out along -z, piles under it, a bridge's rails
-    deck(mb, f.len, f.wide, f.rise, f.kind === 'bridge');
-    piles(mb, f.len, f.wide, f.rise, f.piles);
+    deck(builder, shape.len, shape.wide, shape.rise, shape.kind === 'bridge');
+    piles(builder, shape.len, shape.wide, shape.rise, shape.piles);
   }
-  return mb.build();
+  return builder.build();
 }
 /** Every model of the lane, a shell's or a feature's. @param {number} id */
 export const settle2Model = (id) => (isShellId(id) ? shellModel(id) : featureModel(id));
@@ -154,7 +154,7 @@ export function installSettle2Models() {
   registerCustomModelFamily({ owns: isSettle2ModelId, build: settle2Model, keep: 384, climateFree: false });
 }
 
-const unit = (v) => { const l = Math.sqrt(v[0] * v[0] + v[1] * v[1]) || 1; return [v[0] / l, v[1] / l]; };
+const unit = (vector) => { const length = Math.sqrt(vector[0] * vector[0] + vector[1] * vector[1]) || 1; return [vector[0] / length, vector[1] / length]; };
 const dist2 = (a, b) => (a[0] - b[0]) * (a[0] - b[0]) + (a[1] - b[1]) * (a[1] - b[1]);
 /**
  * A TOWN'S FEATURES PLACED: each `{ kind, id, at: [x, y] world pixels, z: metres over the sea, dir: map }` - the model's
@@ -166,68 +166,68 @@ const dist2 = (a, b) => (a[0] - b[0]) * (a[0] - b[0]) + (a[1] - b[1]) * (a[1] - 
 export function settle2Features(town, ground, water) {
   const out = [], fields = [], at = (b) => `${b.at.x},${b.at.y}`, byAt = new Map(town.buildings.map((b) => [at(b), b]));
   const byDoor = new Map(town.buildings.filter((b) => b.doors[0]).map((b) => [`${b.doors[0].x},${b.doors[0].y}`, b]));
-  const gates = town.features.filter((f) => f.kind === 'gate'), M = (a, b) => Math.sqrt(dist2(a, b)) * PX;
-  for (const f of town.features) {
-    if (f.kind === 'wall') {
-      for (let i = 0; i < f.pts.length - (f.closed === false ? 1 : 0); i++) {   // a run left open at the water ends there
-        const a = f.pts[i], b = f.pts[(i + 1) % f.pts.length], len = M(a, b), s = unit([b[0] - a[0], b[1] - a[1]]);
+  const gates = town.features.filter((feature) => feature.kind === 'gate'), metresBetween = (a, b) => Math.sqrt(dist2(a, b)) * PIXEL_M;
+  for (const feature of town.features) {
+    if (feature.kind === 'wall') {
+      for (let i = 0; i < feature.pts.length - (feature.closed === false ? 1 : 0); i++) {   // a run left open at the water ends there
+        const a = feature.pts[i], b = feature.pts[(i + 1) % feature.pts.length], len = metresBetween(a, b), runDirection = unit([b[0] - a[0], b[1] - a[1]]);
         // the run's pieces between the gates on it (each gate cut its towers' width, less a hand the towers overlap)
         const cut = [];
-        for (const g of gates) {
-          const t = ((g.at[0] - a[0]) * s[0] + (g.at[1] - a[1]) * s[1]) * PX, off = Math.abs((g.at[0] - a[0]) * -s[1] + (g.at[1] - a[1]) * s[0]) * PX;
-          if (off < 8 && t > -6 && t < len + 6) cut.push([t - FEATURE_M.opening / 2 - FEATURE_M.tower + 0.5, t + FEATURE_M.opening / 2 + FEATURE_M.tower - 0.5]);
+        for (const gate of gates) {
+          const along = ((gate.at[0] - a[0]) * runDirection[0] + (gate.at[1] - a[1]) * runDirection[1]) * PIXEL_M, off = Math.abs((gate.at[0] - a[0]) * -runDirection[1] + (gate.at[1] - a[1]) * runDirection[0]) * PIXEL_M;
+          if (off < 8 && along > -6 && along < len + 6) cut.push([along - FEATURE_M.opening / 2 - FEATURE_M.tower + 0.5, along + FEATURE_M.opening / 2 + FEATURE_M.tower - 0.5]);
         }
         let from = 0;
-        for (const [c0, c1] of [...cut.sort((p, r) => p[0] - r[0]), [len, len]]) {
-          if (c0 - from > 0.5) out.push(wallPiece(a, s, from, Math.min(c0, len), f.height, ground));
-          from = Math.max(from, c1);
+        for (const [cutFrom, cutTo] of [...cut.sort((cutA, cutB) => cutA[0] - cutB[0]), [len, len]]) {
+          if (cutFrom - from > 0.5) out.push(wallPiece(a, runDirection, from, Math.min(cutFrom, len), feature.height, ground));
+          from = Math.max(from, cutTo);
         }
       }
-    } else if (f.kind === 'yard') {
-      for (let i = 0; i + 1 < f.pts.length; i++) {
-        const a = f.pts[i], b = f.pts[i + 1];
-        out.push(wallPiece(a, unit([b[0] - a[0], b[1] - a[1]]), 0, M(a, b), f.height, ground, true));
+    } else if (feature.kind === 'yard') {
+      for (let i = 0; i + 1 < feature.pts.length; i++) {
+        const a = feature.pts[i], b = feature.pts[i + 1];
+        out.push(wallPiece(a, unit([b[0] - a[0], b[1] - a[1]]), 0, metresBetween(a, b), feature.height, ground, true));
       }
-    } else if (f.kind === 'path') {
-      const span = [0, 0.5, 1].map((k) => ground(f.at[0] + (f.dir[0] * f.length * k) / PX, f.at[1] + (f.dir[1] * f.length * k) / PX));
-      out.push({ kind: 'path', id: deckId(DECK.path, f.length, FEATURE_M.path, f.rise, f.level - Math.min(...span) + 0.3), at: f.at, z: f.level, dir: f.dir });
-    } else if (f.kind === 'gate') {
-      const across = [-f.dir[1], f.dir[0]], o = (FEATURE_M.opening / 2 + FEATURE_M.tower) / PX, gs = [-1, 0, 1].map((k) => ground(f.at[0] + across[0] * o * k, f.at[1] + across[1] * o * k));
-      const base = Math.min(...gs) - FEATURE_M.foot, wall = town.features.find((w) => w.kind === 'wall')?.height ?? 6;
-      out.push({ kind: 'gate', id: gateId(Math.max(...gs) + wall - base, gs[1] - base + FEATURE_M.clear), at: f.at, z: base, dir: f.dir });
-    } else if (f.kind === 'retaining') {
-      const b = byAt.get(`${f.at[0]},${f.at[1]}`);
-      if (b) out.push({ kind: 'retaining', id: retainingId(b.footprint[0] + 2 * PAD_MARGIN_M, b.footprint[1] + 2 * PAD_MARGIN_M, f.height, !!f.flush), at: f.at, z: b.ground.level, dir: f.dir });
-    } else if (f.kind === 'stairs') {
-      const b = byDoor.get(`${f.at[0]},${f.at[1]}`);
-      if (b) out.push({ kind: 'stairs', id: stairsId(f.rise, f.treads ?? 0, f.start ?? PAD_MARGIN_M, f.tread ?? FEATURE_M.tread), at: f.at, z: b.ground.level, dir: f.dir });
-    } else if (f.kind === 'platform') {
-      const b = byAt.get(`${f.at[0]},${f.at[1]}`);
-      if (b) out.push({ kind: 'platform', id: deckId(DECK.platform, f.size[1], f.size[0] + 0.4, 0, f.stilts), at: f.at, z: f.level, dir: b.at.dir });
-    } else if (f.kind === 'well') {
-      out.push({ kind: 'well', id: propId(PROP.well, 0), at: f.at, z: f.level, dir: [0, 1] });
-    } else if (f.kind === 'stall') {
-      out.push({ kind: 'stall', id: propId(PROP.stall), at: f.at, z: ground(f.at[0], f.at[1]), dir: f.dir });
-    } else if (f.kind === 'dock') {
-      const span = [0, 6, 12, 18, f.length].map((m) => [f.at[0] + (f.dir[0] * m) / PX, f.at[1] + (f.dir[1] * m) / PX]);
-      const level = Math.max(ground(f.at[0], f.at[1]), ...span.map((p) => (water(p[0], p[1])?.surface ?? -Infinity) + 0.6)), bed = Math.min(...span.map((p) => ground(p[0], p[1])));
-      out.push({ kind: 'dock', id: deckId(DECK.dock, f.length, 3, 0, level - bed + 0.5), at: f.at, z: level, dir: f.dir });
-    } else if (f.kind === 'bridge') {
-      const len = M(f.from, f.to), dir = unit([f.to[0] - f.from[0], f.to[1] - f.from[1]]), mid = [(f.from[0] + f.to[0]) / 2, (f.from[1] + f.to[1]) / 2];
-      const over = (water(mid[0], mid[1])?.surface ?? -Infinity) + 0.6, z0 = Math.max(ground(f.from[0], f.from[1]), over), z1 = Math.max(ground(f.to[0], f.to[1]), over);
-      const road = town.roads.reduce((best, r) => { const d = Math.min(...r.pts.map((p) => dist2(p, mid))); return d < best.d ? { d, r } : best; }, { d: Infinity, r: null }).r;
-      out.push({ kind: 'bridge', id: deckId(DECK.bridge, len + 1, (road?.width ?? 3) + 1, z1 - z0, Math.max(z0, z1) - ground(mid[0], mid[1]) + 0.5), at: [f.from[0] - (dir[0] * 0.5) / PX, f.from[1] - (dir[1] * 0.5) / PX], z: z0, dir });
-    } else if (f.kind === 'field') {
-      const [dx, dy] = f.dir ?? [1, 0], hw = f.size[0] / 2 / PX, hd = f.size[1] / 2 / PX;
-      fields.push([[1, 1], [1, -1], [-1, -1], [-1, 1]].flatMap(([a, b]) => [f.at[0] + dx * a * hw - dy * b * hd, f.at[1] + dy * a * hw + dx * b * hd]));
+    } else if (feature.kind === 'path') {
+      const span = [0, 0.5, 1].map((k) => ground(feature.at[0] + (feature.dir[0] * feature.length * k) / PIXEL_M, feature.at[1] + (feature.dir[1] * feature.length * k) / PIXEL_M));
+      out.push({ kind: 'path', id: deckId(DECK.path, feature.length, FEATURE_M.path, feature.rise, feature.level - Math.min(...span) + 0.3), at: feature.at, z: feature.level, dir: feature.dir });
+    } else if (feature.kind === 'gate') {
+      const across = [-feature.dir[1], feature.dir[0]], towerReach = (FEATURE_M.opening / 2 + FEATURE_M.tower) / PIXEL_M, groundHeights = [-1, 0, 1].map((k) => ground(feature.at[0] + across[0] * towerReach * k, feature.at[1] + across[1] * towerReach * k));
+      const base = Math.min(...groundHeights) - FEATURE_M.foot, wall = town.features.find((w) => w.kind === 'wall')?.height ?? 6;
+      out.push({ kind: 'gate', id: gateId(Math.max(...groundHeights) + wall - base, groundHeights[1] - base + FEATURE_M.clear), at: feature.at, z: base, dir: feature.dir });
+    } else if (feature.kind === 'retaining') {
+      const b = byAt.get(`${feature.at[0]},${feature.at[1]}`);
+      if (b) out.push({ kind: 'retaining', id: retainingId(b.footprint[0] + 2 * PAD_MARGIN_M, b.footprint[1] + 2 * PAD_MARGIN_M, feature.height, !!feature.flush), at: feature.at, z: b.ground.level, dir: feature.dir });
+    } else if (feature.kind === 'stairs') {
+      const b = byDoor.get(`${feature.at[0]},${feature.at[1]}`);
+      if (b) out.push({ kind: 'stairs', id: stairsId(feature.rise, feature.treads ?? 0, feature.start ?? PAD_MARGIN_M, feature.tread ?? FEATURE_M.tread), at: feature.at, z: b.ground.level, dir: feature.dir });
+    } else if (feature.kind === 'platform') {
+      const b = byAt.get(`${feature.at[0]},${feature.at[1]}`);
+      if (b) out.push({ kind: 'platform', id: deckId(DECK.platform, feature.size[1], feature.size[0] + 0.4, 0, feature.stilts), at: feature.at, z: feature.level, dir: b.at.dir });
+    } else if (feature.kind === 'well') {
+      out.push({ kind: 'well', id: propId(PROP.well, 0), at: feature.at, z: feature.level, dir: [0, 1] });
+    } else if (feature.kind === 'stall') {
+      out.push({ kind: 'stall', id: propId(PROP.stall), at: feature.at, z: ground(feature.at[0], feature.at[1]), dir: feature.dir });
+    } else if (feature.kind === 'dock') {
+      const span = [0, 6, 12, 18, feature.length].map((metres) => [feature.at[0] + (feature.dir[0] * metres) / PIXEL_M, feature.at[1] + (feature.dir[1] * metres) / PIXEL_M]);
+      const level = Math.max(ground(feature.at[0], feature.at[1]), ...span.map((point) => (water(point[0], point[1])?.surface ?? -Infinity) + 0.6)), bed = Math.min(...span.map((point) => ground(point[0], point[1])));
+      out.push({ kind: 'dock', id: deckId(DECK.dock, feature.length, 3, 0, level - bed + 0.5), at: feature.at, z: level, dir: feature.dir });
+    } else if (feature.kind === 'bridge') {
+      const len = metresBetween(feature.from, feature.to), dir = unit([feature.to[0] - feature.from[0], feature.to[1] - feature.from[1]]), mid = [(feature.from[0] + feature.to[0]) / 2, (feature.from[1] + feature.to[1]) / 2];
+      const over = (water(mid[0], mid[1])?.surface ?? -Infinity) + 0.6, z0 = Math.max(ground(feature.from[0], feature.from[1]), over), z1 = Math.max(ground(feature.to[0], feature.to[1]), over);
+      const road = town.roads.reduce((best, candidate) => { const nearest = Math.min(...candidate.pts.map((point) => dist2(point, mid))); return nearest < best.d ? { d: nearest, r: candidate } : best; }, { d: Infinity, r: null }).r;
+      out.push({ kind: 'bridge', id: deckId(DECK.bridge, len + 1, (road?.width ?? 3) + 1, z1 - z0, Math.max(z0, z1) - ground(mid[0], mid[1]) + 0.5), at: [feature.from[0] - (dir[0] * 0.5) / PIXEL_M, feature.from[1] - (dir[1] * 0.5) / PIXEL_M], z: z0, dir });
+    } else if (feature.kind === 'field') {
+      const [dx, dy] = feature.dir ?? [1, 0], halfW = feature.size[0] / 2 / PIXEL_M, halfD = feature.size[1] / 2 / PIXEL_M;
+      fields.push([[1, 1], [1, -1], [-1, -1], [-1, 1]].flatMap(([a, b]) => [feature.at[0] + dx * a * halfW - dy * b * halfD, feature.at[1] + dy * a * halfW + dx * b * halfD]));
     }
   }
   return { placed: out, fields };
 }
 /** A piece of a wall's run from `t0` to `t1` metres along it: a box on its middle, its base a stride under its lower end's
  *  ground and its top `height` over its higher end's (its pieces step with the land), a hand longer either end. */
-function wallPiece(a, s, t0, t1, height, ground, low = false) {
-  const p0 = [a[0] + (s[0] * t0) / PX, a[1] + (s[1] * t0) / PX], p1 = [a[0] + (s[0] * t1) / PX, a[1] + (s[1] * t1) / PX];
-  const g0 = ground(...p0), g1 = ground(...p1), base = Math.min(g0, g1) - FEATURE_M.foot * (low ? 0.4 : 1);
-  return { kind: low ? 'yard' : 'wall', id: wallId(t1 - t0 + (low ? FEATURE_M.yard : 0.6), Math.max(g0, g1) + height - base, low), at: [(p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2], z: base, dir: [-s[1], s[0]] };
+function wallPiece(a, direction, fromM, toM, height, ground, low = false) {
+  const start = [a[0] + (direction[0] * fromM) / PIXEL_M, a[1] + (direction[1] * fromM) / PIXEL_M], end = [a[0] + (direction[0] * toM) / PIXEL_M, a[1] + (direction[1] * toM) / PIXEL_M];
+  const startGround = ground(...start), endGround = ground(...end), base = Math.min(startGround, endGround) - FEATURE_M.foot * (low ? 0.4 : 1);
+  return { kind: low ? 'yard' : 'wall', id: wallId(toM - fromM + (low ? FEATURE_M.yard : 0.6), Math.max(startGround, endGround) + height - base, low), at: [(start[0] + end[0]) / 2, (start[1] + end[1]) / 2], z: base, dir: [-direction[1], direction[0]] };
 }

@@ -16,7 +16,7 @@ export const OASIS_PX = 1.6;
 export const DUNE_PX = 1.4;
 export const DUNE_M = 26;
 
-const B = (k) => biomeOf(k).id;
+const biomeId = (k) => biomeOf(k).id;
 
 /**
  * @param {import('./geology.js').RegionSpec} spec @param {import('./field.js').Field} elev @param {import('./field.js').Field} rock
@@ -27,35 +27,35 @@ export function biomes(spec, elev, rock, theatre, air, soil, hyd) {
   const n = elev.data.length, out = elev.like(Uint8Array), sand = biomeOf('dunes').id;
   const SAND = new Set(['sand', 'beach']);
   for (let k = 0; k < n; k++) {
-    const t = air.temp.data[k], p = air.precip.data[k], wf = hyd.water.data[k], e = elev.data[k], th = theatre.data[k];
-    const soilKey = SOILS[soil.soil.data[k]].key, rk = ROCKS[rock.data[k]].key;
+    const temperature = air.temp.data[k], precipitation = air.precip.data[k], waterFlags = hyd.water.data[k], e = elev.data[k], theatreId = theatre.data[k];
+    const soilKey = SOILS[soil.soil.data[k]].key, rockKey = ROCKS[rock.data[k]].key;
     let b;
-    if (th === 0) b = 'lake';
-    else if (wf & WATER_KIND.playa) b = 'saltFlat';
-    else if (wf & WATER_KIND.lake) b = 'lake';
-    else if ((rk === 'basalt' || rk === 'tuff') && th === 4 && t > 0) b = 'ashland';
-    else if (t < SNOW_C) b = 'snowfield';
-    else if (t < ALPINE_C && e > ALPINE_M) b = 'alpine';
-    else if (t < -1) b = 'tundra';
-    else if (wf & WATER_KIND.wetland) b = t > 16 ? 'swamp' : 'marsh';
-    else if ((wf & (WATER_KIND.river | WATER_KIND.floodplain)) && p < 650) b = 'riparian';
-    else if (p < 250) b = SAND.has(soilKey) ? 'dunes' : 'rockDesert';
-    else if (p < 500) b = t > 20 ? 'savanna' : 'steppe';
-    else if (p < 850 && t > 21) b = 'savanna';
-    else if (t >= 20 && p >= 1600) b = 'tropicalJungle';
-    else if (t >= 15 && p >= 1300) b = 'temperateJungle';
-    else if (wf & WATER_KIND.floodplain) b = 'riparian';
-    else if (t >= 5) b = 'temperateForest';
+    if (theatreId === 0) b = 'lake';
+    else if (waterFlags & WATER_KIND.playa) b = 'saltFlat';
+    else if (waterFlags & WATER_KIND.lake) b = 'lake';
+    else if ((rockKey === 'basalt' || rockKey === 'tuff') && theatreId === 4 && temperature > 0) b = 'ashland';
+    else if (temperature < SNOW_C) b = 'snowfield';
+    else if (temperature < ALPINE_C && e > ALPINE_M) b = 'alpine';
+    else if (temperature < -1) b = 'tundra';
+    else if (waterFlags & WATER_KIND.wetland) b = temperature > 16 ? 'swamp' : 'marsh';
+    else if ((waterFlags & (WATER_KIND.river | WATER_KIND.floodplain)) && precipitation < 650) b = 'riparian';
+    else if (precipitation < 250) b = SAND.has(soilKey) ? 'dunes' : 'rockDesert';
+    else if (precipitation < 500) b = temperature > 20 ? 'savanna' : 'steppe';
+    else if (precipitation < 850 && temperature > 21) b = 'savanna';
+    else if (temperature >= 20 && precipitation >= 1600) b = 'tropicalJungle';
+    else if (temperature >= 15 && precipitation >= 1300) b = 'temperateJungle';
+    else if (waterFlags & WATER_KIND.floodplain) b = 'riparian';
+    else if (temperature >= 5) b = 'temperateForest';
     else b = 'borealForest';
-    out.data[k] = B(b);
+    out.data[k] = biomeId(b);
   }
   // the oases: every spring in a dry land greens its reach
-  for (const s of hyd.springs) {
+  for (const spring of hyd.springs) {
     const reach = OASIS_PX;
     for (let j = 0; j < elev.h; j++) for (let i = 0; i < elev.w; i++) {
       const x = elev.x0 + (i + 0.5) / elev.res, y = elev.y0 + (j + 0.5) / elev.res, k = j * elev.w + i;
-      const d2 = (x - s.x) * (x - s.x) + (y - s.y) * (y - s.y);
-      if (d2 < reach * reach && air.precip.data[k] < 600 && out.data[k] !== B('lake')) out.data[k] = B('oasis');
+      const distanceSquared = (x - spring.x) * (x - spring.x) + (y - spring.y) * (y - spring.y);
+      if (distanceSquared < reach * reach && air.precip.data[k] < 600 && out.data[k] !== biomeId('lake')) out.data[k] = biomeId('oasis');
     }
   }
   // the dunes: across the province's wind, on the sand desert alone, eased in from its edge
@@ -63,8 +63,8 @@ export function biomes(spec, elev, rock, theatre, air, soil, hyd) {
   for (let k = 0; k < n; k++) {
     if (out.data[k] !== sand) continue;
     const i = k % elev.w, j = (k / elev.w) | 0, x = elev.x0 + (i + 0.5) / elev.res, y = elev.y0 + (j + 0.5) / elev.res;
-    const [wx, wy] = provinceProfile(theatre.data[k]).wind, wl = Math.sqrt(wx * wx + wy * wy) || 1;
-    const along = (x * wx + y * wy) / wl / DUNE_PX + 0.6 * fbmExact(seed, x / 9, y / 9, 2), across = (-x * wy + y * wx) / wl / (DUNE_PX * 5);
+    const [windX, windY] = provinceProfile(theatre.data[k]).wind, windLength = Math.sqrt(windX * windX + windY * windY) || 1;
+    const along = (x * windX + y * windY) / windLength / DUNE_PX + 0.6 * fbmExact(seed, x / 9, y / 9, 2), across = (-x * windY + y * windX) / windLength / (DUNE_PX * 5);
     const edge = smoothExact(0, 3, sandRun(out, i, j, sand));
     raised.data[k] += DUNE_M * edge * clampExact(ridgedExact(seed + 1, along, across, 2), 0, 1);
   }
@@ -72,12 +72,12 @@ export function biomes(spec, elev, rock, theatre, air, soil, hyd) {
 }
 
 /** How many cells of sand lie each way about a cell, the least of the four (its depth into the sand sea). */
-function sandRun(f, i, j, sand) {
+function sandRun(field, i, j, sand) {
   let best = 4;
   for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
-    let d = 0;
-    while (d < 4 && f.get(i + dx * (d + 1), j + dy * (d + 1)) === sand) d++;
-    best = Math.min(best, d);
+    let run = 0;
+    while (run < 4 && field.get(i + dx * (run + 1), j + dy * (run + 1)) === sand) run++;
+    best = Math.min(best, run);
   }
   return best;
 }
@@ -85,16 +85,16 @@ function sandRun(f, i, j, sand) {
 /** The Daggerfall climate a pixel's ground wears: the most common among its cells' biomes' climates (ties to the lower
  *  byte). @param {import('./field.js').Field} biome @param {number} res */
 export function pixelClimates(biome, res) {
-  const pw = biome.w / res, ph = biome.h / res, out = new Uint8Array(pw * ph);
-  for (let py = 0; py < ph; py++) for (let px = 0; px < pw; px++) {
+  const pixelsWide = biome.w / res, pixelsHigh = biome.h / res, out = new Uint8Array(pixelsWide * pixelsHigh);
+  for (let py = 0; py < pixelsHigh; py++) for (let px = 0; px < pixelsWide; px++) {
     const count = new Map();
     for (let j = 0; j < res; j++) for (let i = 0; i < res; i++) {
-      const c = BIOME_TABLE[biome.data[(py * res + j) * biome.w + px * res + i]].climate;
-      count.set(c, (count.get(c) ?? 0) + 1);
+      const climate = BIOME_TABLE[biome.data[(py * res + j) * biome.w + px * res + i]].climate;
+      count.set(climate, (count.get(climate) ?? 0) + 1);
     }
-    let best = 0, bc = 255;
-    for (const [c, m] of count) if (m > best || (m === best && c < bc)) { best = m; bc = c; }
-    out[py * pw + px] = bc;
+    let best = 0, bestClimate = 255;
+    for (const [climate, votes] of count) if (votes > best || (votes === best && climate < bestClimate)) { best = votes; bestClimate = climate; }
+    out[py * pixelsWide + px] = bestClimate;
   }
   return out;
 }

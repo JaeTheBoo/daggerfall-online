@@ -20,8 +20,8 @@
   {
     "name": "RMBC8-host-blocks-dropped",
     "file": "src/scenes/settlementHost.js",
-    "old": "  const town = { place: input.place, name, regionIndex: held.growth ? held.job.regionIndex : regionOfTheatre(theatreAt(p.px, p.py)), blocks: held.growth ? held.job.blocks ?? 1 : 1 };",
-    "new": "  const town = { place: input.place, name, regionIndex: held.growth ? held.job.regionIndex : regionOfTheatre(theatreAt(p.px, p.py)), blocks: 1 };",
+    "old": "  const town = { place: input.place, name, regionIndex: held.growth ? held.job.regionIndex : regionOfTheatre(theatreAt(pixel.px, pixel.py)), blocks: held.growth ? held.job.blocks ?? 1 : 1 };",
+    "new": "  const town = { place: input.place, name, regionIndex: held.growth ? held.job.regionIndex : regionOfTheatre(theatreAt(pixel.px, pixel.py)), blocks: 1 };",
     "tests": [
       "test/world/settlement/rmbc8_homes.test.js"
     ]
@@ -29,8 +29,8 @@
   {
     "name": "RMBC8-frames-unfiled",
     "file": "src/scenes/settlementHost.js",
-    "old": "    fileHomeFrames(s, p.homeFrames);   // Its houses' yards (scenes/homeYards.js reads a built pixel's homeFrames)",
-    "new": "    void p;   // Its houses' yards (scenes/homeYards.js reads a built pixel's homeFrames)",
+    "old": "      fileHomeFrames(town, pixel.homeFrames);   // Its houses' yards (scenes/homeYards.js reads a built pixel's homeFrames)",
+    "new": "      void pixel;   // Its houses' yards (scenes/homeYards.js reads a built pixel's homeFrames)",
     "tests": [
       "test/world/settlement/rmbc8_homes.test.js"
     ]
@@ -38,8 +38,8 @@
   {
     "name": "RMBC8-frames-kept",
     "file": "src/scenes/settlementHost.js",
-    "old": "    for (const k of s.homeKeys) s.homeFrames?.delete(k);\n    collider()?.removeBucket?.(`settlement:${s.key}`);",
-    "new": "    collider()?.removeBucket?.(`settlement:${s.key}`);",
+    "old": "    for (const k of town.homeKeys) town.homeFrames?.delete(k);\n    collider()?.removeBucket?.(`settlement:${town.key}`);",
+    "new": "    collider()?.removeBucket?.(`settlement:${town.key}`);",
     "tests": [
       "test/world/settlement/rmbc8_homes.test.js"
     ]

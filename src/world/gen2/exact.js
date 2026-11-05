@@ -31,53 +31,53 @@ export function atan2Exact(y, x) {
   return y < 0 ? -angle : angle;
 }
 
-/** A uniform number in [0, 1) from a seed and whole numbers. @param {number} seed @param {...number} ns */
-export const rand01 = (seed, ...ns) => hash32(seed, ...ns) / 4294967296;
+/** A uniform number in [0, 1) from a seed and whole numbers. @param {number} seed @param {...number} numbers */
+export const rand01 = (seed, ...numbers) => hash32(seed, ...numbers) / 4294967296;
 
 /** A child seed: the stage's or the feature's own stream off the world's. @param {number} seed @param {string} salt */
 export function seedOf(seed, salt) {
-  let h = seed >>> 0;
-  for (let i = 0; i < salt.length; i++) h = hash32(h, salt.charCodeAt(i));
-  return h;
+  let hash = seed >>> 0;
+  for (let i = 0; i < salt.length; i++) hash = hash32(hash, salt.charCodeAt(i));
+  return hash;
 }
 
-export const clampExact = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
-export const lerpExact = (a, b, t) => a + (b - a) * t;
+export const clampExact = (value, lo, hi) => (value < lo ? lo : value > hi ? hi : value);
+export const lerpExact = (a, b, fraction) => a + (b - a) * fraction;
 /** 0 below `a`, 1 above `b`, the cubic step between. */
-export function smoothExact(a, b, v) {
-  const t = clampExact((v - a) / (b - a), 0, 1);
-  return t * t * (3 - 2 * t);
+export function smoothExact(a, b, value) {
+  const fraction = clampExact((value - a) / (b - a), 0, 1);
+  return fraction * fraction * (3 - 2 * fraction);
 }
 
 // Twelve gradient directions, the octagon's and its diagonals' (exact constants: 0.7071067811865476 is a double, and
 // every engine reads the literal the same way).
-const D = 0.7071067811865476;
-const GX = Float64Array.of(1, -1, 0, 0, D, -D, D, -D, 1, -1, 0, 0);
-const GY = Float64Array.of(0, 0, 1, -1, D, D, -D, -D, 0, 0, 1, -1);
-const fade = (t) => t * t * t * (t * (t * 6 - 15) + 10);
+const DIAGONAL = 0.7071067811865476;
+const GRADIENT_X = Float64Array.of(1, -1, 0, 0, DIAGONAL, -DIAGONAL, DIAGONAL, -DIAGONAL, 1, -1, 0, 0);
+const GRADIENT_Y = Float64Array.of(0, 0, 1, -1, DIAGONAL, DIAGONAL, -DIAGONAL, -DIAGONAL, 0, 0, 1, -1);
+const fade = (fraction) => fraction * fraction * fraction * (fraction * (fraction * 6 - 15) + 10);
 
 /** Seeded gradient noise in about [-1, 1], with no period (the lattice is hashed, not tabled). @param {number} seed
  *  @param {number} x @param {number} y */
 export function noise2(seed, x, y) {
-  const ix = Math.floor(x), iy = Math.floor(y), fx = x - ix, fy = y - iy;
+  const cellX = Math.floor(x), cellY = Math.floor(y), fractionX = x - cellX, fractionY = y - cellY;
   const dot = (i, j) => {
-    const g = hash32(seed, ix + i, iy + j) % 12;
-    return GX[g] * (fx - i) + GY[g] * (fy - j);
+    const gradient = hash32(seed, cellX + i, cellY + j) % 12;
+    return GRADIENT_X[gradient] * (fractionX - i) + GRADIENT_Y[gradient] * (fractionY - j);
   };
-  const u = fade(fx), v = fade(fy);
-  const a = lerpExact(dot(0, 0), dot(1, 0), u), b = lerpExact(dot(0, 1), dot(1, 1), u);
-  return lerpExact(a, b, v) * 1.4142135623730951;
+  const easeX = fade(fractionX), easeY = fade(fractionY);
+  const a = lerpExact(dot(0, 0), dot(1, 0), easeX), b = lerpExact(dot(0, 1), dot(1, 1), easeX);
+  return lerpExact(a, b, easeY) * 1.4142135623730951;
 }
 
 /** Fractal sum of `octaves` noise layers, each twice the frequency and `gain` the weight, normalised to about [-1, 1].
  *  @param {number} seed @param {number} x @param {number} y @param {number} octaves @param {number} [gain] */
 export function fbmExact(seed, x, y, octaves, gain = 0.5) {
-  let sum = 0, amp = 1, norm = 0, f = 1;
-  for (let o = 0; o < octaves; o++) {
-    sum += amp * noise2(seed + o * 7919, x * f, y * f);
+  let sum = 0, amp = 1, norm = 0, frequency = 1;
+  for (let octave = 0; octave < octaves; octave++) {
+    sum += amp * noise2(seed + octave * 7919, x * frequency, y * frequency);
     norm += amp;
     amp *= gain;
-    f *= 2;
+    frequency *= 2;
   }
   return sum / norm;
 }
@@ -85,15 +85,15 @@ export function fbmExact(seed, x, y, octaves, gain = 0.5) {
 /** Ridged fractal noise in [0, 1]: sharp crests where the noise crosses zero, the shape of a ridge's spine.
  *  @param {number} seed @param {number} x @param {number} y @param {number} octaves */
 export function ridgedExact(seed, x, y, octaves) {
-  let sum = 0, amp = 1, norm = 0, f = 1, weight = 1;
-  for (let o = 0; o < octaves; o++) {
-    let n = 1 - Math.abs(noise2(seed + o * 104729, x * f, y * f));
+  let sum = 0, amp = 1, norm = 0, frequency = 1, weight = 1;
+  for (let octave = 0; octave < octaves; octave++) {
+    let n = 1 - Math.abs(noise2(seed + octave * 104729, x * frequency, y * frequency));
     n *= n * weight;
     weight = clampExact(n * 2, 0, 1);
     sum += amp * n;
     norm += amp;
     amp *= 0.5;
-    f *= 2;
+    frequency *= 2;
   }
   return sum / norm;
 }

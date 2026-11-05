@@ -91,25 +91,25 @@ const IDENTITY = trs(0, 0, 0, 0, 0, 0);
 /**
  * A settlement on its built pixel, dressed: its plan, its pieces and its doors, pixel-local. Pure but for the model map.
  * a grown town's outskirts carry their own input and job (world/settlement/townGrowth.js); every settlement takes `slot`'s run.
- * @param {{ px: number, py: number, tilemap?: Uint8Array, roadLine?: Uint32Array|null, settlement: { ordinal: number, layout: any, growth?: boolean, input?: any, job?: any } }} p
+ * @param {{ px: number, py: number, tilemap?: Uint8Array, roadLine?: Uint32Array|null, settlement: { ordinal: number, layout: any, growth?: boolean, input?: any, job?: any } }} pixel
  * @param {any} blocksFile @param {number} [slot] @param {boolean} [lines] whether the ground draws its roads by their lines
  */
-export function standSettlement(p, blocksFile, slot = -1, lines = roadEdgesOn()) {
-  const held = p.settlement, row = held.growth ? null : SETTLEMENT_ROWS[held.ordinal];
+export function standSettlement(pixel, blocksFile, slot = -1, lines = roadEdgesOn()) {
+  const held = pixel.settlement, row = held.growth ? null : SETTLEMENT_ROWS[held.ordinal];
   if (!(slot >= 0 && slot < SETTLEMENT_SLOTS) || (held.growth ? !(held.input && held.job) : !row)) return null;
-  const input = held.growth ? held.input : settlementInput(row, p.px, p.py), L = held.layout;
+  const input = held.growth ? held.input : settlementInput(row, pixel.px, pixel.py), layout = held.layout;
   const name = held.growth ? held.job.name : row.name, style = held.growth ? held.job.style : row.style, run = slot;
   const cobbled = cobbledIn(held.growth ? held.job.type : row.type);
-  const { plan } = dressSettlement(input, L, { check: false });   // its plan held to the contract where it is made and published
-  const town = { place: input.place, name, regionIndex: held.growth ? held.job.regionIndex : regionOfTheatre(theatreAt(p.px, p.py)), blocks: held.growth ? held.job.blocks ?? 1 : 1 };
-  const floorOf = new Map(plan.pads.map((d) => [d.id, L.datum + d.y]));
+  const { plan } = dressSettlement(input, layout, { check: false });   // its plan held to the contract where it is made and published
+  const town = { place: input.place, name, regionIndex: held.growth ? held.job.regionIndex : regionOfTheatre(theatreAt(pixel.px, pixel.py)), blocks: held.growth ? held.job.blocks ?? 1 : 1 };
+  const floorOf = new Map(plan.pads.map((pad) => [pad.id, layout.datum + pad.y]));
   // its yards, the terrain's own ground over each dry pad, its paving left off them; a pad on its pixel's water stays
   // paved whole (a quay's)
-  const dry = dryOn(p.tilemap);
+  const dry = dryOn(pixel.tilemap);
   // where the ground draws its roads by their lines, its streets on its dry cut pads are stamped into them -
   // drawn on its yards by the terrain with their own soft edge - and its ground model lays no street quad
-  const lined = !!lines && !!p.roadLine;
-  if (lined) stampPlanStreets(plan, /** @type {Uint32Array} */ (p.roadLine), dry, cobbled);
+  const lined = !!lines && !!pixel.roadLine;
+  if (lined) stampPlanStreets(plan, /** @type {Uint32Array} */ (pixel.roadLine), dry, cobbled);
   const pieces = plan.buildings.map((b, i) => {
     const piece = buildingPiece(plan, b, /** @type {number} */ (floorOf.get(b.pad)) + (b.lift ?? 0), style);
     const record = buildingRecord(town, b, piece.area);
@@ -119,9 +119,9 @@ export function standSettlement(p, blocksFile, slot = -1, lines = roadEdgesOn())
   });
   if (pieces.length >= SETTLEMENT_MODEL_RUN - 1) return null;   // its features keep the run's last id
   return {
-    yard: yardMesh(plan, L.datum, dry),
-    row, name, plan, town, datum: L.datum, groundId: groundModelId(run), ground: groundModel(plan, L.datum, new Map(L.cells.map((c) => [c.id, c])), style, dry, !lined, cobbled), lined, cobbled, roadLine: p.roadLine ?? null,
-    featuresId: featuresModelId(run), features: featuresModel(plan, L.datum, style), solids: featureSolids(plan), pieces, climateBase: townLookBase(style) ?? 300,
+    yard: yardMesh(plan, layout.datum, dry),
+    row, name, plan, town, datum: layout.datum, groundId: groundModelId(run), ground: groundModel(plan, layout.datum, new Map(layout.cells.map((cell) => [cell.id, cell])), style, dry, !lined, cobbled), lined, cobbled, roadLine: pixel.roadLine ?? null,
+    featuresId: featuresModelId(run), features: featuresModel(plan, layout.datum, style), solids: featureSolids(plan), pieces, climateBase: townLookBase(style) ?? 300,
   };
 }
 
@@ -148,40 +148,40 @@ export function createSettlementHost({ renderer = null, pipeline = null, collide
   const broken = new WeakSet();   // a plan whose stand threw: tried once, its run given back
   let doorsGen = 0;   // moved as a settlement stands or goes: the modes' door picks are cached by it
   let yardsDrawn = 0;   // a probe's count: the yards drawn since the page began
-  const t = [0, 0, 0];
-  const mesh = (s, id) => {
-    const src = s.hold ?? pipeline;
-    if (s.meshes.has(id) || !src?.getGpuMesh) return;
-    s.meshes.set(id, null);
-    Promise.resolve(src.getGpuMesh(id)).then((g) => s.meshes.set(id, g ?? null), () => {});   // one taken down meanwhile is no one's
+  const shift = [0, 0, 0];
+  const mesh = (town, id) => {
+    const src = town.hold ?? pipeline;
+    if (town.meshes.has(id) || !src?.getGpuMesh) return;
+    town.meshes.set(id, null);
+    Promise.resolve(src.getGpuMesh(id)).then((gpuMesh) => town.meshes.set(id, gpuMesh ?? null), () => {});   // one taken down meanwhile is no one's
   };
-  function stand(p, key) {
+  function stand(pixel, key) {
     const slot = takeSlot();
     /** @type {any} */ let made = null;
-    /** @type {any} */ let s = null;
+    /** @type {any} */ let town = null;
     try {
-      made = standSettlement(p, blocksFile(), slot, lines());   // its streets the lines' where the ground draws them
+      made = standSettlement(pixel, blocksFile(), slot, lines());   // its streets the lines' where the ground draws them
       if (!made) { releaseSlot(slot); return; }
       _models.set(made.groundId, made.ground);
       _models.set(made.featuresId, made.features);
       for (const x of made.pieces) _models.set(x.id, x.piece.model);
       // Its meshes held through its own hold, let go as it goes (scenes/dataPipeline.js holdPlace)
       const hold = pipeline?.holdPlace?.('settlement', key) ?? null;
-      s = { key, px: p.px, py: p.py, slot, src: p.settlement, ...made, hold, meshes: new Map(), colAt: false, scene: null, homeFrames: null, homeKeys: [], at: [0, 0, 0], ride: null,
+      town = { key, px: pixel.px, py: pixel.py, slot, src: pixel.settlement, ...made, hold, meshes: new Map(), colAt: false, scene: null, homeFrames: null, homeKeys: [], at: [0, 0, 0], ride: null,
         boxes: { ground: localAabb(made.ground.positions), features: made.features.indices.length ? localAabb(made.features.positions) : null, pieces: made.pieces.map((x) => localAabb(x.piece.model.positions)) } };
       // its collider rides the floating frame as a pixel's own buckets do: filed once, never again as the origin moves
-      s.ride = onFloatingFrame(floatingFrameOf(translation), () => translation(s.px, s.py, s.at));
-      fileHomeFrames(s, p.homeFrames);   // Its houses' yards (scenes/homeYards.js reads a built pixel's homeFrames)
-      stood.set(key, s);
+      town.ride = onFloatingFrame(floatingFrameOf(translation), () => translation(town.px, town.py, town.at));
+      fileHomeFrames(town, pixel.homeFrames);   // Its houses' yards (scenes/homeYards.js reads a built pixel's homeFrames)
+      stood.set(key, town);
       doorsGen++;
-      mesh(s, s.groundId);
-      mesh(s, s.featuresId);
-      for (const x of s.pieces) { mesh(s, x.id); mesh(s, x.piece.doorId); }
+      mesh(town, town.groundId);
+      mesh(town, town.featuresId);
+      for (const x of town.pieces) { mesh(town, x.id); mesh(town, x.piece.doorId); }
     } catch (e) {
       // a plan that cannot stand is let go whole - its slot, its hold, its models - and not asked again each frame
-      broken.add(p.settlement);
+      broken.add(pixel.settlement);
       console.warn('[settlements]', e?.message ?? e);
-      if (s) takeDown(s);
+      if (town) takeDown(town);
       else {
         if (made) for (const id of [made.groundId, made.featuresId, ...made.pieces.map((/** @type {any} */ x) => x.id)]) _models.delete(id);
         releaseSlot(slot);
@@ -211,56 +211,56 @@ export function createSettlementHost({ renderer = null, pipeline = null, collide
     fileHomeFrames(town, entry.homeFrames);
     return false;
   }
-  function takeDown(s) {
-    stood.delete(s.key);
-    if (s.yardSurface) s.yardOwner?.destroyMesh?.(s.yardSurface);
-    s.yardSurface = null;
+  function takeDown(town) {
+    stood.delete(town.key);
+    if (town.yardSurface) town.yardOwner?.destroyMesh?.(town.yardSurface);
+    town.yardSurface = null;
     doorsGen++;
-    releaseSlot(s.slot);
-    s.hold?.release?.();
-    for (const k of s.homeKeys) s.homeFrames?.delete(k);
-    collider()?.removeBucket?.(`settlement:${s.key}`);
+    releaseSlot(town.slot);
+    town.hold?.release?.();
+    for (const k of town.homeKeys) town.homeFrames?.delete(k);
+    collider()?.removeBucket?.(`settlement:${town.key}`);
     // its ids come again (a row's run, a slot round again): their kept models go with it
-    for (const id of [s.groundId, s.featuresId, ...s.pieces.map((x) => x.id)]) { _models.delete(id); forgetFamilyModel(id); }
+    for (const id of [town.groundId, town.featuresId, ...town.pieces.map((x) => x.id)]) { _models.delete(id); forgetFamilyModel(id); }
   }
   /** Its scene matrices and doors, made again when the floating origin moves. */
-  function scene(s) {
-    translation(s.px, s.py, t);
-    if (s.scene && s.scene.t[0] === t[0] && s.scene.t[1] === t[1] && s.scene.t[2] === t[2]) return s.scene;
-    const at = (m) => { const o = Float32Array.from(m); o[12] += t[0]; o[13] += t[1]; o[14] += t[2]; return o; };
-    const ground = trs(t[0], t[1], t[2], 0, 0, 0);
-    const pieces = s.pieces.map((x, i) => { const frame = at(x.piece.frame); return { id: x.id, frame, doorId: x.piece.doorId, doorFrame: at(x.piece.doorFrame), box: transformedAabb(s.boxes.pieces[i], frame) }; });
-    const doors = s.pieces.map((x, i) => x.piece.doors?.[0] && ({
+  function scene(town) {
+    translation(town.px, town.py, shift);
+    if (town.scene && town.scene.t[0] === shift[0] && town.scene.t[1] === shift[1] && town.scene.t[2] === shift[2]) return town.scene;
+    const at = (matrix) => { const moved = Float32Array.from(matrix); moved[12] += shift[0]; moved[13] += shift[1]; moved[14] += shift[2]; return moved; };
+    const ground = trs(shift[0], shift[1], shift[2], 0, 0, 0);
+    const pieces = town.pieces.map((x, i) => { const frame = at(x.piece.frame); return { id: x.id, frame, doorId: x.piece.doorId, doorFrame: at(x.piece.doorFrame), box: transformedAabb(town.boxes.pieces[i], frame) }; });
+    const doors = town.pieces.map((x, i) => x.piece.doors?.[0] && ({
       door: { ...x.piece.doors[0], matrix: pieces[i].doorFrame }, localDoor: x.piece.doors[0], dfBlock: x.dfBlock, recordIndex: 0,
-      climateBase: s.climateBase, season: INTERIOR_SEASON, settlement: x.record,
+      climateBase: town.climateBase, season: INTERIOR_SEASON, settlement: x.record,
     })).filter(Boolean);
-    const groundBox = transformedAabb(s.boxes.ground, ground), featuresBox = s.boxes.features && transformedAabb(s.boxes.features, ground);
-    return (s.scene = { t: [t[0], t[1], t[2]], ground, groundBox, featuresBox, pieces, doors });
+    const groundBox = transformedAabb(town.boxes.ground, ground), featuresBox = town.boxes.features && transformedAabb(town.boxes.features, ground);
+    return (town.scene = { t: [shift[0], shift[1], shift[2]], ground, groundBox, featuresBox, pieces, doors });
   }
   /** Its collider: the ground, its features and every building, filed once in the pixel's frame; held back while feet stand
    *  inside a wall, a building's or a feature's (a fort's wall, a tower, a well). */
-  function standCollider(s) {
+  function standCollider(town) {
     const col = collider();
-    if (!col?.addMesh || s.colAt) return;
-    const feetNow = feet(), t = translation(s.px, s.py, s.at);
-    if (feetNow && [...s.plan.buildings.map((b) => b.footprint), ...s.solids].some((ring) => inside(ring, feetNow[0] - t[0], feetNow[2] - t[2]))) return;
-    const bucket = `settlement:${s.key}`;
+    if (!col?.addMesh || town.colAt) return;
+    const feetNow = feet(), origin = translation(town.px, town.py, town.at);
+    if (feetNow && [...town.plan.buildings.map((b) => b.footprint), ...town.solids].some((ring) => inside(ring, feetNow[0] - origin[0], feetNow[2] - origin[2]))) return;
+    const bucket = `settlement:${town.key}`;
     col.removeBucket?.(bucket);
-    col.addMesh(bucket, s.ground.positions, s.ground.indices, IDENTITY, s.ride);
-    if (s.yard.indices.length) col.addMesh(bucket, s.yard.positions, s.yard.indices, IDENTITY, s.ride);   // its yards' floor: their paving is left off
-    if (s.features.indices.length) col.addMesh(bucket, s.features.positions, s.features.indices, IDENTITY, s.ride);
-    for (const x of s.pieces) col.addMesh(bucket, x.piece.model.positions, x.piece.model.indices, x.piece.frame, s.ride);
-    s.colAt = true;
+    col.addMesh(bucket, town.ground.positions, town.ground.indices, IDENTITY, town.ride);
+    if (town.yard.indices.length) col.addMesh(bucket, town.yard.positions, town.yard.indices, IDENTITY, town.ride);   // its yards' floor: their paving is left off
+    if (town.features.indices.length) col.addMesh(bucket, town.features.positions, town.features.indices, IDENTITY, town.ride);
+    for (const x of town.pieces) col.addMesh(bucket, x.piece.model.positions, x.piece.model.indices, x.piece.frame, town.ride);
+    town.colAt = true;
   }
   // a shot-mode probe's view (tools/settlementWorldProbe.mjs): each stood settlement, its middle in the scene, its doors
   if (typeof window !== 'undefined' && pageHas('shot')) {
-    /** @type {any} */ (window).__settlementView = () => [...stood.values()].map((s) => {
-      const sc = scene(s), c = s.plan.pads.find((p) => p.id === 'plaza') ?? s.plan.pads[0];
-      const mid = c.poly.reduce((a, p) => [a[0] + p[0] / c.poly.length, a[1] + p[1] / c.poly.length], [0, 0]);
-      return { key: s.key, name: s.name, buildings: s.plan.buildings.length, ready: [...s.meshes.values()].filter(Boolean).length, meshes: s.meshes.size, yards: { tris: (s.yard?.indices.length ?? 0) / 3, drawn: yardsDrawn, made: !!s.yardSurface },
-        plan: s.plan.buildings.map((b) => ({ key: b.key, anchor: b.anchor, type: b.type, access: b.access, at: b.at, yaw: b.yaw })),   // what a protected key names, for tools/settlementRevise.mjs's ground to be held to
-        mid: [sc.t[0] + mid[0], sc.t[1] + s.datum + c.y, sc.t[2] + mid[1]],
-        doors: sc.doors.slice(0, 3).map((d) => ({ at: [d.door.matrix[12], d.door.matrix[13], d.door.matrix[14]], facing: s.plan.buildings.find((b) => b.key === d.settlement.buildingKey)?.entrances[0].facing, type: d.settlement.buildingType })) };
+    /** @type {any} */ (window).__settlementView = () => [...stood.values()].map((town) => {
+      const townScene = scene(town), plaza = town.plan.pads.find((pad) => pad.id === 'plaza') ?? town.plan.pads[0];
+      const mid = plaza.poly.reduce((a, point) => [a[0] + point[0] / plaza.poly.length, a[1] + point[1] / plaza.poly.length], [0, 0]);
+      return { key: town.key, name: town.name, buildings: town.plan.buildings.length, ready: [...town.meshes.values()].filter(Boolean).length, meshes: town.meshes.size, yards: { tris: (town.yard?.indices.length ?? 0) / 3, drawn: yardsDrawn, made: !!town.yardSurface },
+        plan: town.plan.buildings.map((b) => ({ key: b.key, anchor: b.anchor, type: b.type, access: b.access, at: b.at, yaw: b.yaw })),   // what a protected key names, for tools/settlementRevise.mjs's ground to be held to
+        mid: [townScene.t[0] + mid[0], townScene.t[1] + town.datum + plaza.y, townScene.t[2] + mid[1]],
+        doors: townScene.doors.slice(0, 3).map((door) => ({ at: [door.door.matrix[12], door.door.matrix[13], door.door.matrix[14]], facing: town.plan.buildings.find((b) => b.key === door.settlement.buildingKey)?.entrances[0].facing, type: door.settlement.buildingType })) };
     });
   }
   return {
@@ -269,33 +269,33 @@ export function createSettlementHost({ renderer = null, pipeline = null, collide
       try {
         const live = new Set();
         let stands = STANDS_PER_FRAME;
-        for (const p of built()) {
-          if (!p?.settlement) continue;
-          const key = `${p.px},${p.py}`;
+        for (const pixel of built()) {
+          if (!pixel?.settlement) continue;
+          const key = `${pixel.px},${pixel.py}`;
           live.add(key);
           const town = stood.get(key);
-          if (!town) { if (stands > 0 && !broken.has(p.settlement)) { stands--; stand(p, key); } }
-          else if ((town.src !== p.settlement || town.homeFrames !== (p.homeFrames ?? null)) && restand(town, p, stands > 0)) stands--;
+          if (!town) { if (stands > 0 && !broken.has(pixel.settlement)) { stands--; stand(pixel, key); } }
+          else if ((town.src !== pixel.settlement || town.homeFrames !== (pixel.homeFrames ?? null)) && restand(town, pixel, stands > 0)) stands--;
         }
-        for (const s of [...stood.values()]) if (!live.has(s.key)) takeDown(s);
-        for (const s of stood.values()) standCollider(s);
+        for (const town of [...stood.values()]) if (!live.has(town.key)) takeDown(town);
+        for (const town of stood.values()) standCollider(town);
       } catch (e) { console.warn('[settlements]', e?.message ?? e); }
     },
     /** Each settlement's ground, features and buildings; `cull` the street's view test (world.js yardCull), asked of each
      *  piece's box: in view drawn, off screen in a shadow's reach cast alone, else neither. Answers how many it drew. */
-    draw(r = renderer, cull = null) {
-      if (!r?.drawMesh || !exterior()) return 0;
+    draw(target = renderer, cull = null) {
+      if (!target?.drawMesh || !exterior()) return 0;
       let n = 0;
       const one = (mesh, matrix, box) => {
         const verdict = cull && box ? cull(box) : DECOR_DRAW;
         if (!mesh || verdict === DECOR_SKIP) return 0;
-        (verdict === DECOR_SHADOW ? castOnly(r) : r).drawMesh(mesh, matrix, null);
+        (verdict === DECOR_SHADOW ? castOnly(target) : target).drawMesh(mesh, matrix, null);
         return verdict === DECOR_DRAW ? 1 : 0;
       };
-      for (const s of stood.values()) {
-        const sc = scene(s);
-        n += toward(r.gl, GROUND_DEPTH_STEPS, () => one(s.meshes.get(s.groundId), sc.ground, sc.groundBox)) + one(s.meshes.get(s.featuresId), sc.ground, sc.featuresBox);
-        for (const x of sc.pieces) n += one(s.meshes.get(x.id), x.frame, x.box) + one(s.meshes.get(x.doorId), x.doorFrame, x.box);
+      for (const town of stood.values()) {
+        const townScene = scene(town);
+        n += toward(target.gl, GROUND_DEPTH_STEPS, () => one(town.meshes.get(town.groundId), townScene.ground, townScene.groundBox)) + one(town.meshes.get(town.featuresId), townScene.ground, townScene.featuresBox);
+        for (const x of townScene.pieces) n += one(town.meshes.get(x.id), x.frame, x.box) + one(town.meshes.get(x.doorId), x.doorFrame, x.box);
       }
       return n;
     },
@@ -315,16 +315,16 @@ export function createSettlementHost({ renderer = null, pipeline = null, collide
     /** The modes' doors: each building's, in the scene, its record (`settlement`) and its rooms (`dfBlock`) riding along. */
     doorTargets() {
       const out = [];
-      if (exterior()) for (const s of stood.values()) out.push(...scene(s).doors);
+      if (exterior()) for (const town of stood.values()) out.push(...scene(town).doors);
       return out;
     },
     /** The plan stood on a pixel, or null (a probe's, a test's). */
     planAt: (px, py) => stood.get(`${px},${py}`)?.plan ?? null,
     /** The run and model ids a pixel's settlement stands on, or null (a probe's, a test's). */
     doorsGen: () => doorsGen,
-    idsAt: (px, py) => { const s = stood.get(`${px},${py}`); return s ? { slot: s.slot, ground: s.groundId, features: s.featuresId } : null; },
+    idsAt: (px, py) => { const town = stood.get(`${px},${py}`); return town ? { slot: town.slot, ground: town.groundId, features: town.featuresId } : null; },
     count: () => stood.size,
-    destroyAll() { for (const s of [...stood.values()]) takeDown(s); },
+    destroyAll() { for (const town of [...stood.values()]) takeDown(town); },
   };
 }
 
@@ -334,12 +334,12 @@ function padSpots(poly) {
   return [...poly, ...poly.map((point, i) => { const next = poly[(i + 1) % poly.length]; return [(point[0] + next[0]) / 2, (point[1] + next[1]) / 2]; }), mid];
 }
 
-/** Is a pixel-local point (x east, z north) inside a footprint? @param {any} fp @param {number} x @param {number} z */
-function inside(fp, x, z) {
-  let c = false;
-  for (let i = 0, j = fp.length - 1; i < fp.length; j = i++) {
-    const a = fp[i], b = fp[j];
-    if ((a[1] > z) !== (b[1] > z) && x < ((b[0] - a[0]) * (z - a[1])) / (b[1] - a[1]) + a[0]) c = !c;
+/** Is a pixel-local point (x east, z north) inside a footprint? @param {any} footprint @param {number} x @param {number} z */
+function inside(footprint, x, z) {
+  let crossed = false;
+  for (let i = 0, j = footprint.length - 1; i < footprint.length; j = i++) {
+    const a = footprint[i], b = footprint[j];
+    if ((a[1] > z) !== (b[1] > z) && x < ((b[0] - a[0]) * (z - a[1])) / (b[1] - a[1]) + a[0]) crossed = !crossed;
   }
-  return c;
+  return crossed;
 }

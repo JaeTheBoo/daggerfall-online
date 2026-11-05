@@ -11,34 +11,34 @@ const QUARTER_PI = 0.7853981633974483;
 
 /** sin on [-pi/4, pi/4], Taylor to x^17. @param {number} x */
 function sinCore(x) {
-  const x2 = x * x;
-  let t = x, s = x;
-  for (let n = 1; n <= 8; n++) { t = (-t * x2) / ((2 * n) * (2 * n + 1)); s += t; }
-  return s;
+  const squared = x * x;
+  let term = x, sum = x;
+  for (let n = 1; n <= 8; n++) { term = (-term * squared) / ((2 * n) * (2 * n + 1)); sum += term; }
+  return sum;
 }
 /** cos on [-pi/4, pi/4], Taylor to x^16. @param {number} x */
 function cosCore(x) {
-  const x2 = x * x;
-  let t = 1, s = 1;
-  for (let n = 1; n <= 8; n++) { t = (-t * x2) / ((2 * n - 1) * (2 * n)); s += t; }
-  return s;
+  const squared = x * x;
+  let term = 1, sum = 1;
+  for (let n = 1; n <= 8; n++) { term = (-term * squared) / ((2 * n - 1) * (2 * n)); sum += term; }
+  return sum;
 }
 /** x reduced to [-pi/4, pi/4] and its quarter turn. @param {number} x */
 function reduce(x) {
-  const r = x - Math.round(x / TAU) * TAU;
-  const q = Math.round(r / HALF_PI);
-  return { r: r - q * HALF_PI, q: ((q % 4) + 4) % 4 };
+  const wrapped = x - Math.round(x / TAU) * TAU;
+  const quarter = Math.round(wrapped / HALF_PI);
+  return { r: wrapped - quarter * HALF_PI, q: ((quarter % 4) + 4) % 4 };
 }
 
 /** @param {number} x */
 export function dsin(x) {
-  const { r, q } = reduce(x);
-  return q === 0 ? sinCore(r) : q === 1 ? cosCore(r) : q === 2 ? -sinCore(r) : -cosCore(r);
+  const { r: reduced, q: quarter } = reduce(x);
+  return quarter === 0 ? sinCore(reduced) : quarter === 1 ? cosCore(reduced) : quarter === 2 ? -sinCore(reduced) : -cosCore(reduced);
 }
 /** @param {number} x */
 export function dcos(x) {
-  const { r, q } = reduce(x);
-  return q === 0 ? cosCore(r) : q === 1 ? -sinCore(r) : q === 2 ? -cosCore(r) : sinCore(r);
+  const { r: reduced, q: quarter } = reduce(x);
+  return quarter === 0 ? cosCore(reduced) : quarter === 1 ? -sinCore(reduced) : quarter === 2 ? -cosCore(reduced) : sinCore(reduced);
 }
 /** sqrt(a^2 + b^2), Math.sqrt being exact. @param {number} a @param {number} b */
 export const dhypot = (a, b) => Math.sqrt(a * a + b * b);
@@ -47,16 +47,16 @@ export const dhypot = (a, b) => Math.sqrt(a * a + b * b);
 function atanCore(x) {
   let y = x, k = 1;
   for (let i = 0; i < 2; i++) { y /= 1 + Math.sqrt(1 + y * y); k *= 2; }
-  const y2 = y * y;
-  let t = y, s = y;
-  for (let n = 1; n <= 15; n++) { t *= -y2; s += t / (2 * n + 1); }
-  return k * s;
+  const squared = y * y;
+  let term = y, sum = y;
+  for (let n = 1; n <= 15; n++) { term *= -squared; sum += term / (2 * n + 1); }
+  return k * sum;
 }
 /** The angle of (x, y) from the x axis, in (-pi, pi], as Math.atan2(y, x). @param {number} y @param {number} x */
 export function datan2(y, x) {
   if (x === 0 && y === 0) return 0;
-  const ax = Math.abs(x), ay = Math.abs(y);
-  let a = ay <= ax ? atanCore(ay / ax) : HALF_PI - atanCore(ax / ay);
+  const absX = Math.abs(x), absY = Math.abs(y);
+  let a = absY <= absX ? atanCore(absY / absX) : HALF_PI - atanCore(absX / absY);
   if (x < 0) a = PI - a;
   return y < 0 ? -a : a;
 }

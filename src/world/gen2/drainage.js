@@ -12,76 +12,76 @@ export const EPSILON = 0.001;
 /**
  * Route a surface. `filled` is the ground with every hollow brimful (EPSILON-graded), `rcv` each cell's receiver
  * (-1 at an outlet: the region's edge or the sea), `dist` the metres to it, `order` the cells downstream first.
- * @param {Field} h metres @param {number} cellM @param {(k: number) => boolean} [isSea]
+ * @param {Field} ground metres @param {number} cellM @param {(k: number) => boolean} [isSea]
  */
-export function routeFlow(h, cellM, isSea = () => false) {
-  const { w, h: H } = h, n = w * H, heap = new CellHeap(n);
+export function routeFlow(ground, cellM, isSea = () => false) {
+  const { w, h: height } = ground, n = w * height, heap = new CellHeap(n);
   const filled = new Float64Array(n), seen = new Uint8Array(n), order = new Int32Array(n), rcv = new Int32Array(n).fill(-1), dist = new Float64Array(n);
   for (let k = 0; k < n; k++) {
     const i = k % w, j = (k / w) | 0;
-    if (i === 0 || j === 0 || i === w - 1 || j === H - 1 || isSea(k)) { seen[k] = 1; filled[k] = h.data[k]; heap.push(k, h.data[k]); }
+    if (i === 0 || j === 0 || i === w - 1 || j === height - 1 || isSea(k)) { seen[k] = 1; filled[k] = ground.data[k]; heap.push(k, ground.data[k]); }
   }
-  let o = 0;
+  let orderCount = 0;
   while (heap.size) {
-    const c = heap.pop(), fc = filled[c];
-    order[o++] = c;
-    const ci = c % w, cj = (c / w) | 0;
-    for (let d = 0; d < 8; d++) {
-      const i = ci + D8X[d], j = cj + D8Y[d];
-      if (i < 0 || j < 0 || i >= w || j >= H) continue;
-      const nk = j * w + i;
-      if (seen[nk]) continue;
-      seen[nk] = 1;
-      const f = h.data[nk] > fc + EPSILON ? h.data[nk] : fc + EPSILON;
-      filled[nk] = f;
-      heap.push(nk, f);
+    const cell = heap.pop(), cellFill = filled[cell];
+    order[orderCount++] = cell;
+    const cellColumn = cell % w, cellRow = (cell / w) | 0;
+    for (let direction = 0; direction < 8; direction++) {
+      const i = cellColumn + D8X[direction], j = cellRow + D8Y[direction];
+      if (i < 0 || j < 0 || i >= w || j >= height) continue;
+      const neighbour = j * w + i;
+      if (seen[neighbour]) continue;
+      seen[neighbour] = 1;
+      const fill = ground.data[neighbour] > cellFill + EPSILON ? ground.data[neighbour] : cellFill + EPSILON;
+      filled[neighbour] = fill;
+      heap.push(neighbour, fill);
     }
   }
   // the steepest way down on the filled ground (the flood's discoverer is lower, so every inner cell has one)
   for (let k = 0; k < n; k++) {
     const i = k % w, j = (k / w) | 0;
-    if (i === 0 || j === 0 || i === w - 1 || j === H - 1 || isSea(k)) continue;
-    let best = 0, r = -1, rd = 0;
-    for (let d = 0; d < 8; d++) {
-      const nk = (j + D8Y[d]) * w + i + D8X[d], l = D8L[d] * cellM, s = (filled[k] - filled[nk]) / l;
-      if (s > best) { best = s; r = nk; rd = l; }
+    if (i === 0 || j === 0 || i === w - 1 || j === height - 1 || isSea(k)) continue;
+    let best = 0, receiver = -1, receiverDistance = 0;
+    for (let direction = 0; direction < 8; direction++) {
+      const neighbour = (j + D8Y[direction]) * w + i + D8X[direction], stepLength = D8L[direction] * cellM, slope = (filled[k] - filled[neighbour]) / stepLength;
+      if (slope > best) { best = slope; receiver = neighbour; receiverDistance = stepLength; }
     }
-    rcv[k] = r; dist[k] = rd;
+    rcv[k] = receiver; dist[k] = receiverDistance;
   }
   return { filled, rcv, dist, order };
 }
 
-/** Sum `own` down the routing: each cell's total of itself and everything upstream of it. @param {{ rcv: Int32Array, order: Int32Array }} rt
+/** Sum `own` down the routing: each cell's total of itself and everything upstream of it. @param {{ rcv: Int32Array, order: Int32Array }} routing
  *  @param {Float64Array} own */
-export function accumulate(rt, own) {
+export function accumulate(routing, own) {
   const acc = Float64Array.from(own);
-  for (let o = rt.order.length - 1; o >= 0; o--) { const k = rt.order[o], r = rt.rcv[k]; if (r >= 0) acc[r] += acc[k]; }
+  for (let orderIndex = routing.order.length - 1; orderIndex >= 0; orderIndex--) { const k = routing.order[orderIndex], receiver = routing.rcv[k]; if (receiver >= 0) acc[receiver] += acc[k]; }
   return acc;
 }
 
 /**
  * The filled flats: each closed hollow the flood brimmed, whole - its cells, its spill (its most downstream cell; every
  * cell of a filled flat drains to it) and its greatest depth.
- * @param {{ filled: Float64Array, order: Int32Array }} rt @param {Field} h
+ * @param {{ filled: Float64Array, order: Int32Array }} routing @param {Field} ground
  * @returns {{ cells: number[], outlet: number, deep: number }[]}
  */
-export function hollowsOf(rt, h) {
-  const { w, h: H } = h, n = w * H, pos = new Int32Array(n), seen = new Uint8Array(n), out = [];
-  for (let o = 0; o < n; o++) pos[rt.order[o]] = o;
-  const wet = (k) => rt.filled[k] - h.data[k] > 1e-6;
+export function hollowsOf(routing, ground) {
+  const { w, h: height } = ground, n = w * height, pos = new Int32Array(n), seen = new Uint8Array(n), out = [];
+  for (let orderIndex = 0; orderIndex < n; orderIndex++) pos[routing.order[orderIndex]] = orderIndex;
+  const wet = (k) => routing.filled[k] - ground.data[k] > 1e-6;
   for (let k = 0; k < n; k++) {
     if (seen[k] || !wet(k)) continue;
     const cells = [k];
     seen[k] = 1;
     let deep = 0, outlet = k;
-    for (let c = 0; c < cells.length; c++) {
-      const ck = cells[c], ci = ck % w, cj = (ck / w) | 0;
-      deep = Math.max(deep, rt.filled[ck] - h.data[ck]);
-      if (pos[ck] < pos[outlet]) outlet = ck;
-      for (let d = 0; d < 8; d++) {
-        const i = ci + D8X[d], j = cj + D8Y[d], nk = j * w + i;
-        if (i < 0 || j < 0 || i >= w || j >= H || seen[nk] || !wet(nk)) continue;
-        seen[nk] = 1; cells.push(nk);
+    for (let queued = 0; queued < cells.length; queued++) {
+      const cell = cells[queued], cellColumn = cell % w, cellRow = (cell / w) | 0;
+      deep = Math.max(deep, routing.filled[cell] - ground.data[cell]);
+      if (pos[cell] < pos[outlet]) outlet = cell;
+      for (let direction = 0; direction < 8; direction++) {
+        const i = cellColumn + D8X[direction], j = cellRow + D8Y[direction], neighbour = j * w + i;
+        if (i < 0 || j < 0 || i >= w || j >= height || seen[neighbour] || !wet(neighbour)) continue;
+        seen[neighbour] = 1; cells.push(neighbour);
       }
     }
     out.push({ cells, outlet, deep });

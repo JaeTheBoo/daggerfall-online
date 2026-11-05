@@ -34,13 +34,13 @@ export function anchorLedger(place, anchors) {
   return Object.freeze({ place, next: top + 1, keys: Object.freeze(keys), retired: Object.freeze([]) });
 }
 
-/** What a ledger must hold: next past every key it ever minted, each anchor's key in the band, none kept and retired. @param {IdLedger} l */
-export function ledgerProblems(l) {
+/** What a ledger must hold: next past every key it ever minted, each anchor's key in the band, none kept and retired. @param {IdLedger} ledger */
+export function ledgerProblems(ledger) {
   const out = [];
-  const kept = Object.values(l?.keys ?? {});
-  const all = [...kept, ...(l?.retired ?? [])];
-  if (!Number.isSafeInteger(l?.next) || l.next < MINTED_KEY_MIN || l.next > MINTED_KEY_MAX + 1) out.push('next is outside the minted band');
-  if (all.some((k) => !Number.isSafeInteger(k) || k < MINTED_KEY_MIN || k >= l.next)) out.push('a key is outside what the ledger minted');
+  const kept = Object.values(ledger?.keys ?? {});
+  const all = [...kept, ...(ledger?.retired ?? [])];
+  if (!Number.isSafeInteger(ledger?.next) || ledger.next < MINTED_KEY_MIN || ledger.next > MINTED_KEY_MAX + 1) out.push('next is outside the minted band');
+  if (all.some((k) => !Number.isSafeInteger(k) || k < MINTED_KEY_MIN || k >= ledger.next)) out.push('a key is outside what the ledger minted');
   if (new Set(all).size !== all.length) out.push('a key is kept twice, or kept and retired');
   return out;
 }
