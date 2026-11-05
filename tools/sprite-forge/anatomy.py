@@ -53,13 +53,15 @@ LEG = [
 
 
 SWELL = {'arm': 1.0, 'leg': 1.0}   # how high the limbs' muscles rise: the body's (`use`)
+SHARP = {'torso': 2.0, 'arm': 2.0, 'leg': 2.0}   # how blocky each part's muscles are (body.py `vloft`): the body's
+PAINT = []   # the skin's painted lines (materials.py `paint`): the body's
 
 
 def arm_muscles(x):
     out, inward = (0.0, 180.0) if x > 0 else (180.0, 0.0)
     turn = 1 if x > 0 else -1
     k = SWELL['arm']
-    return [(b, w, top, bottom, h * k) for b, w, top, bottom, h in [
+    return [(b, w, top, bottom, h * k, SHARP['arm']) for b, w, top, bottom, h in [
         (out, 60, arm_z(1.47), arm_z(1.32), 0.014),                   # the deltoid's cap
         (270 + 25 * turn, 30, arm_z(1.47), arm_z(1.36), 0.008),       # its front head
         (90 - 25 * turn, 30, arm_z(1.47), arm_z(1.36), 0.007),        # its rear head
@@ -77,7 +79,7 @@ def leg_muscles(x):
     fo, fi = (315.0, 225.0) if x > 0 else (225.0, 315.0)   # front-outward, front-inward
     side = 1 if x > 0 else -1   # a bearing past the back (90) turns inward by this sign
     k = SWELL['leg']
-    return [(b, w, top, bottom, h * k) for b, w, top, bottom, h in [
+    return [(b, w, top, bottom, h * k, SHARP['leg']) for b, w, top, bottom, h in [
         (fo, 35, 0.90, 0.62, 0.015),       # vastus lateralis
         (fi, 25, 0.72, 0.57, 0.016),       # vastus medialis, the teardrop over the knee
         (270, 22, 0.95, 0.64, 0.013),      # rectus femoris, bowing the thigh's front
@@ -153,6 +155,7 @@ PIECES = ['torso', 'arm_L', 'arm_R', 'leg_L', 'leg_R', 'skull', 'barefoot_L', 'b
 VOXEL = 0.006    # the remesh's cell: under half a pixel at the sprites' scale
 DECIMATE = 0.3   # the share of the remesh's faces kept: where the surface is flat they are many more than it needs
 FILLET = 0.035   # how far from where two pieces meet the crease is rounded
+EASE = 6   # the voxels' last easing, in rounds: enough to lose their steps, few enough to keep a muscle's crease
 
 
 def _weights(joints, w):
@@ -165,7 +168,8 @@ def _weights(joints, w):
 
 def _pieces(M):
     """Each piece: (name, mesh in rest space, weights of points over JOINTS, axis of points or None)."""
-    out = [('torso', vloft('torso', TORSO, torso_centre, n=48, muscles=TORSO_MUSCLES),
+    muscles = [m if len(m) > 5 else (*m, SHARP['torso']) for m in TORSO_MUSCLES]
+    out = [('torso', vloft('torso', TORSO, torso_centre, n=48, muscles=muscles),
             lambda p: _weights(['pelvis', 'spine', 'chest', 'neck'], torso_weights(p)), None)]
     for s, x in (('L', 1.0), ('R', -1.0)):
         pts = [rest(f'uarm_{s}') + Vector((-0.03 * x, 0, 0.06)), rest(f'uarm_{s}'), rest(f'farm_{s}'), rest(f'hand_{s}')]
@@ -272,7 +276,7 @@ def build(M, hand_blobs, rigid, hang, cuts=()):
     two = np.sort(d, axis=1)[:, 1]
     # fill the creases where pieces meet (a plain Laplacian fills a concave crease), then ease the voxels everywhere
     co = _smooth(co, edges, 1 - ramp(two, 0.0, FILLET), 30, mu=0.0)
-    co = _smooth(co, edges, np.full(len(co), 0.5), 6)
+    co = _smooth(co, edges, np.full(len(co), 0.5), EASE)
     me.vertices.foreach_set('co', co.ravel())
     me.update()
     me = _bisect(_decimate(me, DECIMATE), cuts)
@@ -289,6 +293,10 @@ def build(M, hand_blobs, rigid, hang, cuts=()):
         bpy.data.meshes.remove(m)
     me.name = 'body'
     me.shade_smooth()
+    if PAINT and not M['skin'].get('painted'):   # the muscles' lines painted on, as Daggerfall's skin is
+        import materials
+        materials.paint(M['skin'], PAINT)
+        M['skin']['painted'] = True
     body = Skinned('body', me, M['skin'], JOINTS, w)
     body.alpha, body.axes = alpha, axes
     parts, hands = [], {}
@@ -362,3 +370,5 @@ def use(body):
                         (HEAD, b['head'])):
         table[:] = rows
     SWELL.update(b['swell'])
+    SHARP.update(b.get('sharp', {'torso': 2.0, 'arm': 2.0, 'leg': 2.0}))
+    PAINT[:] = b.get('paint', [])

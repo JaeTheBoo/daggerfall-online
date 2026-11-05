@@ -65,8 +65,9 @@ def vloft(name, sections, centre, n=40, cap_top=True, cap_bottom=True, muscles=(
     """A smooth body of horizontal rings. `sections` rows are (z, half width, front depth, back depth[, pecs, abs]),
     eased between rows (PCHIP, so no overshoot); `centre(z)` gives the ring's centre (x, y). Pecs swell the front
     either side of the middle, abs the middle; a ring's points run round from +X. `muscles` are swells of their own,
-    each (bearing in degrees round from +X, half-width in degrees, top, bottom, height in metres): a muscle rises and
-    falls smoothly along its length and across its width."""
+    each (bearing in degrees round from +X, half-width in degrees, top, bottom, height in metres[, sharpness]): a
+    muscle rises and falls smoothly along its length and across its width; sharper than 2, its top is flatter and its
+    sides steeper, a block with a crease round it."""
     import bmesh
     from scipy.interpolate import PchipInterpolator
     rows = np.array([list(r) + [0.0] * (6 - len(r)) for r in sections], dtype=float)
@@ -85,11 +86,12 @@ def vloft(name, sections, centre, n=40, cap_top=True, cap_bottom=True, muscles=(
                         + ab * np.exp(-(c / 0.3) ** 2), 0.0)
         cx, cy = centre(z)
         swell = np.zeros(n)
-        for bearing, half, top, bottom, height in muscles:
+        for bearing, half, top, bottom, height, *sharp in muscles:
             if bottom < z < top:
-                along = np.sin(np.pi * (z - bottom) / (top - bottom)) ** 2
+                p = sharp[0] if sharp else 2.0
+                along = np.sin(np.pi * (z - bottom) / (top - bottom)) ** (4.0 / p)
                 gap = np.angle(np.exp(1j * (th - np.radians(bearing))))
-                swell += height * along * np.exp(-(gap / np.radians(half)) ** 2)
+                swell += height * along * np.exp(-np.abs(gap / np.radians(half)) ** p)
         xs = cx + a * c + swell * c
         ys = cy + (depth + bump) * s_ + swell * s_
         loops.append([bm.verts.new((float(x), float(y), float(z))) for x, y in zip(xs, ys)])

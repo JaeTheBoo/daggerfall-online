@@ -190,6 +190,47 @@ def painted_face(rgb, name, marks, front_y):
     return m
 
 
+def paint(m, marks):
+    """Lay painted shading on material `m`, as Daggerfall paints its figures' skin: each mark (x, z, half-width,
+    half-height, depth, side) a soft patch at rest (x, z), darkened by `depth` (lit, where below 0), on the body's
+    front (`side` -1, rest Y toward the viewer) or its back (+1). Its colour goes through a one-colour ramp, so a tint
+    still reaches it. Nine tenths of it at most is taken away."""
+    nt = m.node_tree
+    L = nt.links
+    b = next(n for n in nt.nodes if n.type == 'BSDF_PRINCIPLED')
+    ramp = nt.nodes.new('ShaderNodeValToRGB')
+    for e in ramp.color_ramp.elements:
+        e.color = tuple(b.inputs['Base Color'].default_value)
+    xyz = nt.nodes.new('ShaderNodeSeparateXYZ')
+    L.new(_rest(nt), xyz.inputs[0])
+
+    def op(kind, a, b_=0.0, clamp=False):
+        n = nt.nodes.new('ShaderNodeMath')
+        n.operation = kind
+        n.use_clamp = clamp
+        for i, v in enumerate((a, b_)):
+            if isinstance(v, float):
+                n.inputs[i].default_value = v
+            else:
+                L.new(v, n.inputs[i])
+        return n.outputs[0]
+    gates = {side: op('DIVIDE', op('MULTIPLY', xyz.outputs['Y'], float(side)), 0.03, clamp=True) for side in (-1, 1)}
+    dark = 0.0
+    for x, z, hx, hz, depth, side in marks:
+        dx = op('POWER', op('DIVIDE', op('SUBTRACT', xyz.outputs['X'], float(x)), float(hx)), 2.0)
+        dz = op('POWER', op('DIVIDE', op('SUBTRACT', xyz.outputs['Z'], float(z)), float(hz)), 2.0)
+        patch = op('MULTIPLY', op('MULTIPLY', op('SUBTRACT', 1.0, op('ADD', dx, dz)), 2.0, clamp=True), gates[side])
+        term = op('MULTIPLY', patch, float(depth))
+        dark = term if isinstance(dark, float) else op('ADD', dark, term)
+    keep = op('SUBTRACT', 1.0, op('MINIMUM', dark, 0.9))
+    mul = nt.nodes.new('ShaderNodeVectorMath')
+    mul.operation = 'SCALE'
+    L.new(ramp.outputs['Color'], mul.inputs[0])
+    L.new(keep, mul.inputs['Scale'])
+    L.new(mul.outputs['Vector'], b.inputs['Base Color'])
+    return m
+
+
 def palette():
     """Every material the medium fighters wear, by role, in its fitted colour."""
     mats = _palette()
