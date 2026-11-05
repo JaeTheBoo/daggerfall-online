@@ -92,10 +92,11 @@ class Mesh:
         self.v, self.f, self.m = [], [], []
 
     def add(self, verts, faces, slot=0):
+        """`slot` one for all the faces, or one a face."""
         base = sum(len(v) for v in self.v)
         self.v.append(np.asarray(verts, float))
         self.f += [tuple(i + base for i in face) for face in faces]
-        self.m += [slot] * len(faces)
+        self.m += [int(k) for k in slot] if np.ndim(slot) else [slot] * len(faces)
         return self
 
     def __bool__(self):
@@ -119,9 +120,10 @@ class Mesh:
         return ob
 
 
-def solid(mesh, grid, thickness, slot=0, closed=True, inward=None):
+def solid(mesh, grid, thickness, slot=0, closed=True, inward=None, outer=None):
     """A plate of the outer surface `grid` (rows, columns, 3): an inner face `thickness` in (toward `inward`, a point
-    or a function of a point; else toward each row's centre), its rims closed. `closed`: the columns wrap round."""
+    or a function of a point; else toward each row's centre), its rims closed. `closed`: the columns wrap round.
+    `outer`, a slot for each of the outer surface's faces (rows - 1, columns or columns - 1), where they differ."""
     g = np.asarray(grid, float)
     rows, cols = g.shape[:2]
     if inward is None:
@@ -137,13 +139,14 @@ def solid(mesh, grid, thickness, slot=0, closed=True, inward=None):
     v = np.concatenate([g.reshape(-1, 3), inner.reshape(-1, 3)])
     n = rows * cols
     cw = cols if closed else cols - 1
-    faces = []
+    faces, slots = [], []
     at = lambda r, k: r * cols + (k % cols)   # noqa: E731
     for r in range(rows - 1):
         for k in range(cw):
             a, b, cc, dd = at(r, k), at(r, k + 1), at(r + 1, k + 1), at(r + 1, k)
             faces.append((a, dd, cc, b))
             faces.append((a + n, b + n, cc + n, dd + n))
+            slots += [slot if outer is None else outer[r][k], slot]
     for r in (0, rows - 1):   # the rims at the top and the foot
         for k in range(cw):
             a, b = at(r, k), at(r, k + 1)
@@ -153,7 +156,7 @@ def solid(mesh, grid, thickness, slot=0, closed=True, inward=None):
             for r in range(rows - 1):
                 a, b = at(r, k), at(r + 1, k)
                 faces.append((a, a + n, b + n, b) if k == 0 else (a, b, b + n, a + n))
-    mesh.add(v, faces, slot)
+    mesh.add(v, faces, slots + [slot] * (len(faces) - len(slots)))
     return g
 
 
