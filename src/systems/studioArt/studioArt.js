@@ -88,9 +88,21 @@ export const isForgeRender = (path) => String(path).split('/')[0] === FORGE_FOLD
 /** A first-person frame's name: TryImportCifRci's spelling of a weapon file's frame, with a metal after it or none. */
 const FORGE_CIF = /^(WEAPON\d\d\.CIF)_(\d+)-(\d+)(?:_([a-z]+))?\.png$/i;
 /** The metals a first-person frame may be its own for, spelled as the game asks (`_Daedric`, never `_daedric`), the
- *  armour sets past them the fists' frames may be (combat/fistArmour.js), and the bow types (combat/bowLook.js). */
-const FORGE_METALS = ['Iron', 'Steel', 'Silver', 'Elven', 'Dwarven', 'Mithril', 'Adamantium', 'Ebony', 'Orcish', 'Daedric',
-  'Leather', 'Chain', 'Short'];
+ *  armour sets past them the fists' frames may be (combat/fistArmour.js), the bow types, and the bow's layers: each
+ *  type in each metal (`_LongIron`) and the hands over it, bare or in a set (`_Hands`, `_HandsDaedric`;
+ *  combat/bowLook.js). */
+const METALS = ['Iron', 'Steel', 'Silver', 'Elven', 'Dwarven', 'Mithril', 'Adamantium', 'Ebony', 'Orcish', 'Daedric'];
+const FORGE_METALS = [...METALS, 'Leather', 'Chain', 'Short',
+  ...['Long', 'Short'].flatMap((type) => METALS.map((metal) => `${type}${metal}`)),
+  ...['', 'Leather', 'Chain', ...METALS].map((set) => `Hands${set}`)];
+/** A bow's held picture for the layered bodies (tools/sprite-forge/bowpics.py), named by its weapon code (`lb9`: the
+ *  daedric long bow; player/eyeOfTheBeholder/layeredWeapon.js). */
+const FORGE_BOW = /^forge\/bows\/((?:lb|sb)\d)\.png$/;
+/** A held bow picture of the forge's, read off its path under the studio (`forge/bows/lb9.png`), or null. */
+export function forgeBowFile(path) {
+  const match = FORGE_BOW.exec(String(path ?? ''));
+  return match ? { path, code: match[1], key: `bow:${match[1]}` } : null;
+}
 
 /**
  * A first-person frame of the forge's (tools/sprite-forge/fpforge.py), read off its path under the studio
@@ -128,6 +140,10 @@ let _composed = [];
 let _forgeCif = new Map();
 /** Each first-person frame's decode, asked once. @type {Map<string, Promise<any>>} */
 let _cifPictures = new Map();
+/** The forge's held bow pictures the listing names, by weapon code. @type {Map<string, string>} */
+let _forgeBows = new Map();
+/** @type {Map<string, Promise<any>>} */
+let _bowPictures = new Map();
 /** The listing's loader: a studio path's bytes, or null. @type {(path: string) => Promise<Uint8Array | null>} */
 let _bytes = async () => null;
 
@@ -165,9 +181,13 @@ async function register({ fetch = (u) => globalThis.fetch(u), root = undefined, 
   _bytes = bytes;
   _forgeCif = new Map();
   _cifPictures = new Map();
+  _forgeBows = new Map();
+  _bowPictures = new Map();
   for (const path of [...(Array.isArray(files) ? files : [])].filter((name) => typeof name === 'string').sort()) {
     const e = forgeCifFile(path);
     if (e && !_forgeCif.has(e.key)) _forgeCif.set(e.key, e);
+    const bow = forgeBowFile(path);
+    if (bow) _forgeBows.set(bow.code, path);
   }
   // the forge's looks: a class archive's records composed from the bodies' and the gear's layers (forgeLayers.js)
   const composed = forgeLookEntries(files, { bytes, decode });
@@ -202,18 +222,20 @@ export const studioPaints = () => [..._worn, ..._composed];
 export const studioGeneration = () => _generation;
 /**
  * The forge's picture of one first-person frame (`WEAPON04.CIF`, record, frame): `metal`'s own if the forge made one for
- * it, else the frame every metal shares; decoded, rows top first, or null when the forge has none. Waits for the studio's listing a bounded while (STUDIO_HOLD_MS), as an archive's first load does,
- * but never asks for it: the boot does (scenes/shared.js). Never throws.
+ * it, else the frame every metal shares - or, `exact`, its own alone (a layer laid over another); decoded, rows top
+ * first, or null when the forge has none. Waits for the studio's listing a bounded while (STUDIO_HOLD_MS), as an
+ * archive's first load does, but never asks for it: the boot does (scenes/shared.js). Never throws.
  * @param {string} file @param {number} record @param {number} frame @param {string | null} [metal]
+ * @param {{ exact?: boolean }} [how]
  */
-export async function forgeWeaponPicture(file, record, frame, metal = null) {
+export async function forgeWeaponPicture(file, record, frame, metal = null, { exact = false } = {}) {
   if (_install) {
     let timer;
     await Promise.race([_install, new Promise((resolve) => { timer = setTimeout(resolve, STUDIO_HOLD_MS); })]);
     clearTimeout(timer);
   }
   const key = `${String(file).toUpperCase()}_${record}-${frame}`;
-  const e = (metal && _forgeCif.get(`${key}_${metal}`)) || _forgeCif.get(key);
+  const e = (metal && _forgeCif.get(`${key}_${metal}`)) || (exact ? null : _forgeCif.get(key));
   if (!e) return null;
   if (!_cifPictures.has(e.key)) {
     _cifPictures.set(e.key, _bytes(e.path).then((b) => (b ? _decode(b) : null)).catch((err) => {
@@ -224,10 +246,32 @@ export async function forgeWeaponPicture(file, record, frame, metal = null) {
   return _cifPictures.get(e.key);
 }
 
+/**
+ * The forge's held bow picture for weapon code `code` (`lb9`), decoded, rows top first, or null when the forge made
+ * none. Waits for the studio's listing as forgeWeaponPicture does. Never throws.
+ * @param {string} code
+ */
+export async function forgeBowPicture(code) {
+  if (_install) {
+    let timer;
+    await Promise.race([_install, new Promise((resolve) => { timer = setTimeout(resolve, STUDIO_HOLD_MS); })]);
+    clearTimeout(timer);
+  }
+  const path = _forgeBows.get(String(code));
+  if (!path) return null;
+  if (!_bowPictures.has(path)) {
+    _bowPictures.set(path, _bytes(path).then((b) => (b ? _decode(b) : null)).catch((err) => {
+      console.warn(`[studio] ${path} would not load:`, err?.message ?? err);
+      return null;
+    }));
+  }
+  return _bowPictures.get(path);
+}
+
 /** Test seam: not installed. */
 export function _resetStudioArt() {
   _install = null; _decoded = Promise.resolve(); _decode = decodePng; _worn = []; _composed = []; _slots.clear();
-  _forgeCif = new Map(); _cifPictures = new Map(); _bytes = async () => null;
+  _forgeCif = new Map(); _cifPictures = new Map(); _forgeBows = new Map(); _bowPictures = new Map(); _bytes = async () => null;
 }
 
 /**

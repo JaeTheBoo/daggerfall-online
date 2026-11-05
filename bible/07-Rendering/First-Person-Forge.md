@@ -113,6 +113,22 @@ view.
 - **Bow types.** Daggerfall draws one bow for both of its bows; the forge draws each its own.
   `tools/sprite-forge/fpbowtypes.py` renders a type's frames at the archive's poses with its own bow (`fpbow.py`
   `BOW_TYPES`): the short bow shorter and recurved. Its hands, draw and arrow are the long bow's, so both play one shot.
+- **Each metal's bow.** `tools/sprite-forge/bows.py` makes a bow of each metal's own make where the eye sees a limb,
+  its first 30 cm past the riser; the tips never reach the screen. Iron is a thick stave splinted and banded, riveted;
+  silver is chased in two counter-wound wires and beaded rings; elven is slender, faced in the metal, three lance-shaped
+  leaves swept along its edge; dwarven is square and plated, railed, two cogs meshed by the riser; mithril is two
+  staves parting from the riser in fine collars; adamantium a broad six-faced slab, ridged, its flanges bevelled;
+  ebony a faceted twist of glass crested with shards; orcish a heavy stave in rawhide lashings and bands, tusked;
+  daedric is horned, its spine serrated, a vein glowing down its belly. Platings lie on the belly, which the eye
+  meets; blades, shards, tusks and horns stand off the edge its outline shows.
+- **The bow's layers.** `tools/sprite-forge/fpbowlayers.py` renders WEAPON09 apart, so any bow plays under any
+  gauntlets: each type in each metal alone (`_LongIron`), the hands unseen but still shading it, and the hands alone
+  in the bare glove (`_Hands`) or a set's gauntlets (`_HandsDaedric`), cut where the bow lies nearer the eye. Every
+  set holds the bow as the bare hands do (`fpbow.py` `bare`): its grip, its pinch and the arrow's rest are found on the
+  glove. The hands are one layer, so they draw every face as a whole frame does.
+- **The bow's gauntlets.** A set dresses the bow's arms as it dresses the fists' (`fparmour.py`). The bow arm's
+  forearm armour sits high, by the wrist (`GUARD`); a leather set's bracer is the archer's arm guard. The drawing arm
+  wears none past its gauntlet's cuff, where its forearm runs back toward the eye; a leather set's keeps the glove.
 - **The armour sets.** `tools/sprite-forge/fparmour.py` renders WEAPON10's frames once for each of the twelve armour
   sets, at the same poses, lights and grade, in the third-person sets' hand (`armour.py` `STYLE`). A plate gauntlet is
   a leather glove under plates: a lame over each finger's and the thumb's bones, three over the back of the hand, a
@@ -215,8 +231,18 @@ view.
   sets of what is worn (`src/combat/fistArmour.js`): a punch the gauntlets', a kick the boots', each record its own.
   Each is dyed as the paper doll dyes the piece; leather, chain and steel take no dye. With nothing worn, the frames are
   the leather glove and boot they always were. The atlas is cached by the sets, so changing a piece changes the fists.
-- **The bow's frames.** The long bow's are `WEAPON09.CIF_0-<frame>.png`, the short bow's `_Short`
-  (`src/combat/bowLook.js`). Either's grip is dyed by its metal.
+- **The bow's frames.** A bow wears two layers (`src/combat/bowLook.js`): its own type in its metal (`_LongIron`),
+  dyed by its metal, and over it the hands in the gauntlets worn (`_HandsIron`, `_Hands` with none), dyed as the
+  fists' gauntlets are. The loader asks the hands' layer as its own alone and lays it over the bow
+  (`fpsWeapon.js` `layFrame`). The atlas is cached by the type, the metal and the gauntlets. The whole frames
+  (`WEAPON09.CIF_0-<frame>.png`, `_Short`) are the steel bow in the bare glove.
+- **The held bows.** A layered body holds a bow as its picture (`src/player/eyeOfTheBeholder/layeredWeapon.js`). The
+  forge draws each type in each metal so (`tools/sprite-forge/bowpics.py`): the bow seen in its plane, braced, the
+  short bow recurved as first person draws it, a gap at the grip for the hand, its metal in the metal's own colours.
+  The string is a pixel wide and taut from nock to nock, round the bow's string side, so it lies along the belly of a
+  recurve's tips. They go to
+  `public/art/studio/forge/bows/` by the weapon code (`lb9`, the daedric long bow), and the body holds the forge's
+  over the doll's (`forgeBowPicture`).
 - **A metal's own frame.** The first-person weapon asks for its metal's own frame, and takes the shared one where there
   is none. Either is grey and dyed alike: the frame gives a metal its shape, its dye its colour. A daedric vein's
   colour is outside the metal band, so no dye touches it.
@@ -307,6 +333,8 @@ python -I tools/sprite-forge/fpcolour.py --spec tools/sprite-forge/specs/WEAPON0
 python -I tools/sprite-forge/fpforge.py --spec tools/sprite-forge/specs/WEAPON09.json \
   --out public/art/studio/forge/WEAPON09 --samples 128
 python -I tools/sprite-forge/fpbowtypes.py --out public/art/studio/forge/WEAPON09
+python -I tools/sprite-forge/fpbowlayers.py --out public/art/studio/forge/WEAPON09
+python -I tools/sprite-forge/bowpics.py --out public/art/studio/forge/bows --samples 64
 ```
 
 A record of one frame drawn apart is refined last by its renders, then graded again (`fpcolour.py --records 0`):
@@ -322,8 +350,8 @@ python -I tools/sprite-forge/fprefine.py --spec tools/sprite-forge/specs/WEAPON1
   record or a painting. The reference outlines and colours that fit them never enter the repo; only poses, sizes, a
   lamp's place and grade curves do (Port-Doctrine).
 - They match Daggerfall's first-person frames as closely as the forge can: the same records, frames, canvases, places
-  on the screen, swings and metals. Daggerfall's metals differ in colour alone; the long blade's differ in shape too
-  (the owner), and each keeps its dye.
+  on the screen, swings and metals. Daggerfall's metals differ in colour alone; the long blade's and the bow's differ
+  in shape too (the owner), and each keeps its dye.
 - The palette is the player's own, laid on as each picture is decoded (DF-Art).
 
 ## Daggerfall Unity
@@ -339,11 +367,12 @@ DFU has no art of its own between the mods' frames and the classic ones.
 - `tools/sprite-forge/` - `fpforge.py`, `fpfit.py`, `fprefine.py`, `fpcolour.py`, `fpspell.py`, `fprun.py`,
   `fpmodel.py`, `fparm.py`, `fphand.py`, `fpstage.py`, `fpmetals.py` and `blades.py` (each metal's blade),
   `fparmour.py` (each armour set's gauntlets and boots), `fpbow.py` (the bow and both arms), `fpbowkeys.py` (its
-  landmarks and keys), `fpbowfit.py` (its refine), `fpbowtypes.py` (each bow type's frames), and the tables beside
+  landmarks and keys), `fpbowfit.py` (its refine), `fpbowtypes.py` (each bow type's frames), `bows.py` (each metal's
+  bow), `fpbowlayers.py` (the bow and its hands apart), `bowpics.py` (the held bows), and the tables beside
   `specs/WEAPON04.json`, `specs/WEAPON09.json`, `specs/WEAPON10.json`, `specs/CLIMB.json`, `specs/CAST.json` and `specs/RUN.json` (keys among them); `reference.mjs`
   reads a CIF archive, a spec's pictures, and a casting spec's archives
 - `public/art/studio/forge/WEAPON04/`, `public/art/studio/forge/WEAPON09/`, `public/art/studio/forge/WEAPON10/` - the
-  frames; `public/art/climb/` - the
+  frames; `public/art/studio/forge/bows/` - the held bows; `public/art/climb/` - the
   climbing arms'; `public/art/run/` - the running arms'
 - `src/combat/climbForge.js` - the climbing frames' catalogue, a frame by how open a hand is and its box;
   `src/combat/climbHands.js` - each hand's openness and the draw
@@ -357,9 +386,10 @@ DFU has no art of its own between the mods' frames and the classic ones.
   `tools/mutants/fpforge.json`
 - `test/combat/forge_metals.test.js` - each metal's own frames, the studio serving a metal its own or the shared one, and
   (ARENA2) the first-person weapon asking for its metal
-- `src/combat/bowLook.js` - a bow's type's frames and its metal's dye; `test/combat/bowlook.test.js` - each type's
-  frames at the archive's canvas, the studio's listing, and (ARENA2) the loader asking and dyeing a short bow's;
-  `tools/mutants/bowlook.json`
+- `src/combat/bowLook.js` - a bow's layers and their dyes; `src/combat/fpsWeapon.js` `layFrame`;
+  `src/systems/studioArt/studioArt.js` `forgeBowPicture`; `test/combat/bowlook.test.js` - a bow's look in the
+  gauntlets worn, every layer named and at the archive's canvas, each held bow found and held, and (ARENA2) the loader
+  laying the hands over the bow; `tools/mutants/bowlook.json`
 - `src/combat/fistArmour.js` - the sets the fists and kicks wear, a record's set and dye;
   `test/combat/fist_armour.test.js` - each set's frames, the worn pieces read, a record's set and dye, the listing and
   the ask, and (ARENA2) the fists asking and dyeing each record by its piece
@@ -378,7 +408,9 @@ DFU has no art of its own between the mods' frames and the classic ones.
 - The bow's outline overlaps Daggerfall's by 0.67 a frame, the loosed arrow's far frame by 0.52: its keys hold the
   arrow on Daggerfall's line first. Its brightness is off by 34 of 255 a texel where both draw. Frame 0's bow stands
   about 12 pixels lower than Daggerfall's, the drawing hand is darker, and the full draw's fletching is smaller.
-- The bow's hands wear the leather glove in every set, and each metal's bow is the steel bow dyed.
+- A class's sprite (the archer's) holds the one bow its archive draws; only the layered bodies hold each metal's.
+- The hands' layer is cut by the steel long bow: every bow shares its grip, string and arrow, so the metals' own work
+  starts past the riser.
 - The outlines overlap Daggerfall's by 0.969 a frame for the long blade and 0.923 for the fists, the fists' idle by
   0.91. Each frame's brightness is off by 19 of 255 a texel where both draw for the blade, 18 for the fists, 15 for the
   idle. The lowest are the blade's strike up (0.87 at its last frame) and the kicks' strike left and strike up (0.87 at
