@@ -13,9 +13,10 @@ import {
   CLOUD_REVEAL_TIME,
   LANDSCAPE_HOLD_TIME,
   MAP_TIME,
+  MENU_OPEN_GAIN,
   introTitleAt,
 } from '../src/ui/intro/introCue.js';
-import { INTRO_THEME_GAIN, MENU_THEME_GAIN } from '../src/systems/introTheme.js';
+import { INTRO_THEME_GAIN } from '../src/systems/introTheme.js';
 
 const out = process.argv[2] ?? 'test-harness/intro';
 // the front door's level now: the menu's while a menu is open (a fresh profile's sign-in window counts), else the title's
@@ -25,7 +26,7 @@ const atDoorLevel = (page) =>
       const { menuOpen } = await import('/src/ui/menuOpen.js');
       return window.__intro.theme.level === (menuOpen() ? menu : title);
     },
-    [INTRO_THEME_GAIN, MENU_THEME_GAIN],
+    [INTRO_THEME_GAIN, MENU_OPEN_GAIN],
   );
 // BR5: the logo's own size, off its IHDR - this probe wrote BR4's 2112 x 850 in, and a new mark failed it for that alone
 const LOGO_PNG = readFileSync(new URL('../src/assets/branding/dfo-online.png', import.meta.url));

@@ -2,8 +2,8 @@
   {
     "name": "INTRO3-LEAD",
     "file": "src/systems/introScore.js",
-    "old": "export const INTRO_LEAD_TICKS = Math.round(RECORDING_CLOUD_TIME / INTRO_SECONDS_PER_TICK) - (CLOUD_BAR - FIRST_BAR) * BAR;",
-    "new": "export const INTRO_LEAD_TICKS =\n  Math.round(RECORDING_CLOUD_TIME / INTRO_SECONDS_PER_TICK) - (CLOUD_BAR - FIRST_BAR) * BAR + 1;",
+    "old": "  Math.round(RECORDING_CLOUD_TIME / INTRO_SECONDS_PER_TICK) - (CLOUD_BAR - FIRST_BAR) * BAR;",
+    "new": "  Math.round(RECORDING_CLOUD_TIME / INTRO_SECONDS_PER_TICK) - (CLOUD_BAR - FIRST_BAR) * BAR + 1;",
     "tests": [
       "test/systems/intro3_score.test.js"
     ]
@@ -12,7 +12,7 @@
     "name": "INTRO3-TEMPO",
     "file": "src/systems/introScore.js",
     "old": "export const INTRO_SECONDS_PER_TICK = (RECORDING_CREST_TIME - RECORDING_CLOUD_TIME) / ((IMPACT_BAR - CLOUD_BAR) * BAR);",
-    "new": "export const INTRO_SECONDS_PER_TICK = (RECORDING_CREST_TIME - RECORDING_CLOUD_TIME) / ((IMPACT_BAR - CLOUD_BAR + 1) * BAR);",
+    "new": "export const INTRO_SECONDS_PER_TICK =\n  (RECORDING_CREST_TIME - RECORDING_CLOUD_TIME) / ((IMPACT_BAR - CLOUD_BAR + 1) * BAR);",
     "tests": [
       "test/systems/intro3_score.test.js"
     ]

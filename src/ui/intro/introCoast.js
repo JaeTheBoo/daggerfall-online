@@ -305,27 +305,31 @@ export const INTRO_SEA_AT = Object.freeze({
 
 /** The coast's rings as points, for fillRing. */
 export const INTRO_COAST = Object.freeze(
-  RINGS.map((r) => Object.freeze(Array.from({ length: r.length / 2 }, (_, k) => Object.freeze({ x: r[k * 2], y: r[k * 2 + 1] })))),
+  RINGS.map((ring) =>
+    Object.freeze(
+      Array.from({ length: ring.length / 2 }, (_, k) => Object.freeze({ x: ring[k * 2], y: ring[k * 2 + 1] })),
+    ),
+  ),
 );
 
 /** The land under the coast: 1 where a texel's centre is inside an odd number of rings (`px` texels a unit). */
-export function introLandMask(w, h, px) {
-  const out = new Uint8Array(w * h),
-    xs = [];
-  for (let y = 0; y < h; y++) {
-    const cy = (y + 0.5) / px;
-    xs.length = 0;
-    for (const r of RINGS)
-      for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) {
-        const ay = r[i + 1],
-          by = r[j + 1];
-        if (ay > cy !== by > cy) xs.push(r[i] + ((cy - ay) * (r[j] - r[i])) / (by - ay));
+export function introLandMask(width, height, px) {
+  const out = new Uint8Array(width * height),
+    crossings = [];
+  for (let y = 0; y < height; y++) {
+    const rowY = (y + 0.5) / px;
+    crossings.length = 0;
+    for (const ring of RINGS)
+      for (let i = 0, j = ring.length - 2; i < ring.length; j = i, i += 2) {
+        const fromY = ring[i + 1],
+          toY = ring[j + 1];
+        if (fromY > rowY !== toY > rowY) crossings.push(ring[i] + ((rowY - fromY) * (ring[j] - ring[i])) / (toY - fromY));
       }
-    xs.sort((p, q) => p - q);
-    for (let k = 0; k + 1 < xs.length; k += 2) {
-      const x0 = Math.max(0, Math.ceil(xs[k] * px - 0.5)),
-        x1 = Math.min(w - 1, Math.floor(xs[k + 1] * px - 0.5));
-      for (let x = x0; x <= x1; x++) out[y * w + x] = 1;
+    crossings.sort((left, right) => left - right);
+    for (let k = 0; k + 1 < crossings.length; k += 2) {
+      const x0 = Math.max(0, Math.ceil(crossings[k] * px - 0.5)),
+        x1 = Math.min(width - 1, Math.floor(crossings[k + 1] * px - 0.5));
+      for (let x = x0; x <= x1; x++) out[y * width + x] = 1;
     }
   }
   return out;
@@ -337,60 +341,64 @@ export function introCoastBounds() {
     y0 = Infinity,
     x1 = -Infinity,
     y1 = -Infinity;
-  for (const r of RINGS)
-    for (let k = 0; k < r.length; k += 2) {
-      x0 = Math.min(x0, r[k]);
-      x1 = Math.max(x1, r[k]);
-      y0 = Math.min(y0, r[k + 1]);
-      y1 = Math.max(y1, r[k + 1]);
+  for (const ring of RINGS)
+    for (let k = 0; k < ring.length; k += 2) {
+      x0 = Math.min(x0, ring[k]);
+      x1 = Math.max(x1, ring[k]);
+      y0 = Math.min(y0, ring[k + 1]);
+      y1 = Math.max(y1, ring[k + 1]);
     }
   return { x0, y0, x1, y1 };
 }
 
-const kernel = (r2) => (r2 > 0 ? 0.5 * r2 * Math.log(r2) : 0);
+/** The thin-plate kernel, of a squared distance. */
+const kernel = (squared) => (squared > 0 ? 0.5 * squared * Math.log(squared) : 0);
 
 /** Solves the spline's system once: the weights that take each geography city to its traced place. */
 function solve(from, to) {
-  const n = from.length,
-    m = n + 3;
-  const A = Array.from({ length: m }, () => new Float64Array(m + 2));
-  for (let i = 0; i < n; i++) {
-    for (let j = 0; j < n; j++) A[i][j] = kernel((from[i][0] - from[j][0]) ** 2 + (from[i][1] - from[j][1]) ** 2);
-    A[i][n] = A[n][i] = 1;
-    A[i][n + 1] = A[n + 1][i] = from[i][0];
-    A[i][n + 2] = A[n + 2][i] = from[i][1];
-    A[i][m] = to[i][0];
-    A[i][m + 1] = to[i][1];
+  const count = from.length,
+    size = count + 3;
+  const matrix = Array.from({ length: size }, () => new Float64Array(size + 2));
+  for (let i = 0; i < count; i++) {
+    for (let j = 0; j < count; j++)
+      matrix[i][j] = kernel((from[i][0] - from[j][0]) ** 2 + (from[i][1] - from[j][1]) ** 2);
+    matrix[i][count] = matrix[count][i] = 1;
+    matrix[i][count + 1] = matrix[count + 1][i] = from[i][0];
+    matrix[i][count + 2] = matrix[count + 2][i] = from[i][1];
+    matrix[i][size] = to[i][0];
+    matrix[i][size + 1] = to[i][1];
   }
-  for (let c = 0; c < m; c++) {
-    let p = c;
-    for (let r = c + 1; r < m; r++) if (Math.abs(A[r][c]) > Math.abs(A[p][c])) p = r;
-    [A[c], A[p]] = [A[p], A[c]];
-    for (let r = 0; r < m; r++) {
-      if (r === c || !A[r][c]) continue;
-      const f = A[r][c] / A[c][c];
-      for (let k = c; k < m + 2; k++) A[r][k] -= f * A[c][k];
+  // Gauss-Jordan with partial pivoting
+  for (let col = 0; col < size; col++) {
+    let pivot = col;
+    for (let row = col + 1; row < size; row++)
+      if (Math.abs(matrix[row][col]) > Math.abs(matrix[pivot][col])) pivot = row;
+    [matrix[col], matrix[pivot]] = [matrix[pivot], matrix[col]];
+    for (let row = 0; row < size; row++) {
+      if (row === col || !matrix[row][col]) continue;
+      const factor = matrix[row][col] / matrix[col][col];
+      for (let k = col; k < size + 2; k++) matrix[row][k] -= factor * matrix[col][k];
     }
   }
-  return A.map((row, i) => [row[m] / A[i][i], row[m + 1] / A[i][i]]);
+  return matrix.map((row, i) => [row[size] / matrix[i][i], row[size + 1] / matrix[i][i]]);
 }
 
 let spline = null;
 /** A geography point (picture grid) carried onto the traced map's coast. */
 export function introWarp(x, y) {
   if (!spline) {
-    const pairs = CITIES.filter((c) => CITY_AT[c.name]);
-    const from = pairs.map((c) => c.at);
-    spline = { from, w: solve(from, pairs.map((c) => CITY_AT[c.name])) };
+    const pairs = CITIES.filter((city) => CITY_AT[city.name]);
+    const from = pairs.map((city) => city.at);
+    spline = { from, weights: solve(from, pairs.map((city) => CITY_AT[city.name])) };
   }
-  const { from, w } = spline,
-    n = from.length;
-  let px = w[n][0] + w[n + 1][0] * x + w[n + 2][0] * y,
-    py = w[n][1] + w[n + 1][1] * x + w[n + 2][1] * y;
-  for (let i = 0; i < n; i++) {
-    const u = kernel((x - from[i][0]) ** 2 + (y - from[i][1]) ** 2);
-    px += w[i][0] * u;
-    py += w[i][1] * u;
+  const { from, weights } = spline,
+    count = from.length;
+  let px = weights[count][0] + weights[count + 1][0] * x + weights[count + 2][0] * y,
+    py = weights[count][1] + weights[count + 1][1] * x + weights[count + 2][1] * y;
+  for (let i = 0; i < count; i++) {
+    const pull = kernel((x - from[i][0]) ** 2 + (y - from[i][1]) ** 2);
+    px += weights[i][0] * pull;
+    py += weights[i][1] * pull;
   }
   return [px, py];
 }

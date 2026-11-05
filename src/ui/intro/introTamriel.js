@@ -42,21 +42,21 @@ export const CITY_FLAT_UNITS = 2.4;
 export const pictureToFilm = (px, py) => [(px - IMPERIAL_CITY_AT[0]) * UNIT_M, (py - IMPERIAL_CITY_AT[1]) * UNIT_M];
 
 /** A geography point on the traced coast. */
-const warpPt = (q) => Object.freeze(introWarp(q[0], q[1]));
+const warpPt = (point) => Object.freeze(introWarp(point[0], point[1]));
 /** The provinces' rings on the traced coast: they choose each texel's province, never where the land is. */
 const introProvinceRings = () =>
-  provinceRings().map((p) => ({
-    key: p.key,
-    rings: p.rings.map((r) =>
-      r.map((q) => {
-        const [x, y] = introWarp(q.x, q.y);
+  provinceRings().map((province) => ({
+    key: province.key,
+    rings: province.rings.map((ring) =>
+      ring.map((point) => {
+        const [x, y] = introWarp(point.x, point.y);
         return { x, y };
       }),
     ),
   }));
 /** The ranges on the traced coast (the band's width the geography's). */
 export const INTRO_RANGES = Object.freeze(
-  MOUNTAIN_RANGES.map((rg) => Object.freeze({ ...rg, pts: Object.freeze(rg.pts.map(warpPt)) })),
+  MOUNTAIN_RANGES.map((range) => Object.freeze({ ...range, pts: Object.freeze(range.pts.map(warpPt)) })),
 );
 
 /** EACH PROVINCE'S LAND, by the lore of Daggerfall's day: its open ground, its woods, its dry country and its uplands
@@ -493,11 +493,13 @@ export function tamrielSpan() {
 /** The great rivers as segments [ax, ay, bx, by] on the picture grid - the continent's shader draws them, a stroke of
  *  water at any height, where a texel of the field would be a stair of blocks. */
 /** The geography's other cities on the picture grid - the continent's shader stands a speck of town on each. */
-export const CITY_POINTS = Object.freeze(CITIES.filter((c) => c !== IMPERIAL_SEAT).map((c) => warpPt(c.at)));
+export const CITY_POINTS = Object.freeze(
+  CITIES.filter((city) => city !== IMPERIAL_SEAT).map((city) => warpPt(city.at)),
+);
 /** The Niben is the traced coast's own water (Lake Rumare down to Topal Bay), so no stroke draws it twice. */
 export const RIVER_SEGMENTS = Object.freeze(
-  RIVERS.filter((rv) => rv.name !== 'Niben').flatMap((rv) => {
-    const pts = rv.pts.map(warpPt);
-    return pts.slice(0, -1).map((q, k) => Object.freeze([q[0], q[1], pts[k + 1][0], pts[k + 1][1]]));
+  RIVERS.filter((river) => river.name !== 'Niben').flatMap((river) => {
+    const pts = river.pts.map(warpPt);
+    return pts.slice(0, -1).map((from, k) => Object.freeze([from[0], from[1], pts[k + 1][0], pts[k + 1][1]]));
   }),
 );

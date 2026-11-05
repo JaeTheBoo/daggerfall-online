@@ -68,7 +68,8 @@ const CLOSE_BAR = 80;
 export const INTRO_SECONDS_PER_TICK = (RECORDING_CREST_TIME - RECORDING_CLOUD_TIME) / ((IMPACT_BAR - CLOUD_BAR) * BAR);
 /** The quiet before the first bar - whatever puts the cloud break's bar line on RECORDING_CLOUD_TIME (68 ticks, 0.53 s:
  *  the recording's first sound is at 0.59 s). */
-export const INTRO_LEAD_TICKS = Math.round(RECORDING_CLOUD_TIME / INTRO_SECONDS_PER_TICK) - (CLOUD_BAR - FIRST_BAR) * BAR;
+export const INTRO_LEAD_TICKS =
+  Math.round(RECORDING_CLOUD_TIME / INTRO_SECONDS_PER_TICK) - (CLOUD_BAR - FIRST_BAR) * BAR;
 /** Where a bar's beat falls, in ticks from the song's start. */
 export const introTick = (bar, beat = 0) =>
   INTRO_LEAD_TICKS + Math.round(((bar - FIRST_BAR) * 4 + beat) * INTRO_SCORE_TPQ);

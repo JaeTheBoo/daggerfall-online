@@ -81,7 +81,7 @@ Summerset Isles south-west of Valenwood. The geography's provinces, cities, rang
 spline through the cities both maps name. Only the film uses this coast; the world keeps Daggerfall's.
 
 **The front door's music** (`src/ui/menuOpen.js`). On the title the theme plays at `INTRO_THEME_GAIN`. While a menu
-section or a window over the title is open, it fades to `MENU_THEME_GAIN`, and it comes back up on the title.
+section or a window over the title is open, it fades to `MENU_OPEN_GAIN` (`introCue.js`), and it comes back up on the title.
 
 ## Rules
 

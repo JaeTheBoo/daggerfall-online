@@ -5,11 +5,11 @@
 // holds its last frame for the whole visit and is let go when a game is chosen (runCinematicFrontDoor). Skip intro and
 // Escape land on the title, not past it. The front door owns the audio session; the overlay owns its canvas, listeners
 // and animation frame.
-import { IntroTheme, INTRO_THEME_GAIN, MENU_THEME_GAIN } from '../../systems/introTheme.js';
+import { IntroTheme, INTRO_THEME_GAIN } from '../../systems/introTheme.js';
 import { menuOpen, onMenuOpen } from '../menuOpen.js';
 import { brandMark } from '../brandMark.js';
 import { createIntroLandscape } from './introLandscape.js';
-import { introFrameAt, INTRO_CREDITS, TITLE_READY_TIME, MENU_FADE_SECONDS } from './introCue.js';
+import { introFrameAt, INTRO_CREDITS, TITLE_READY_TIME, MENU_FADE_SECONDS, MENU_OPEN_GAIN } from './introCue.js';
 import { INTRO_MAP_LABELS, pictureToFilm } from './introTamriel.js';   // INTRO4: the continent's words, where they sit
 import { holdTitle } from './titleHeld.js';   // TITLE-DOOR: the page's mark the menu reads
 import { PIXELIFY_FIVE_FACE, PIXEL_FONT_CSS } from '../pixelifyFive.js';   // FONT3: the film's words in the enhanced face
@@ -409,7 +409,7 @@ export async function runIntro({ theme, onReveal, doc = document, freezeAt = nul
 }
 
 /** The front door's theme level: quiet under an open menu, the title's own level on the bare title. */
-export const frontDoorLevel = () => (menuOpen() ? MENU_THEME_GAIN : INTRO_THEME_GAIN);
+export const frontDoorLevel = () => (menuOpen() ? MENU_OPEN_GAIN : INTRO_THEME_GAIN);
 
 /** The single integration seam used by main.js. Every exit releases audio,
  * including a failed menu, classic Begin, online and the game-data picker -

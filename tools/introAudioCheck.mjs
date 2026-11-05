@@ -87,9 +87,4 @@ const report = {
 };
 console.log(JSON.stringify(report, null, 2));
 if (process.argv[2]) writeFileSync(process.argv[2], JSON.stringify(report, null, 2) + '\n');
-if (
-  ['cloudErrorMs', 'titleErrorMs'].some(
-    (k) => Math.abs(report[k]) > 1,
-  )
-)
-  process.exitCode = 1;
+if (['cloudErrorMs', 'titleErrorMs'].some((k) => Math.abs(report[k]) > 1)) process.exitCode = 1;
