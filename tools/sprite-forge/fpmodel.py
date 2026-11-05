@@ -355,7 +355,7 @@ WEAPONS['dagger'] = {'parts': {'dagger': fpdagger.part}, 'mats': fpdagger.MATS, 
                      'girth': lambda S, part: 0.1 * S['hand'], 'root_r': lambda S, part: 0.06 * S['hand'],
                      'joints': {'dagger': fpdagger.JOINTS}, 'root_seen': True, 'seed': fpdagger.seed,
                      'arm': fpdagger.arm_shape, 'arm_from': fpdagger.ARM_FROM, 'fit_classes': fpdagger.FIT_CLASSES,
-                     'elbow': fpdagger.elbow}
+                     'elbow': fpdagger.elbow, 'weights': fpdagger.WEIGHTS}
 
 
 def girth(weapon, S=None, part=None):

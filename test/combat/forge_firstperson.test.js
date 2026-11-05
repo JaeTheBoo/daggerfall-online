@@ -316,7 +316,9 @@ test('FP9: the shape, the lamp and the grade - finite, in bounds, each grade cur
     for (const r of [...Object.keys(ownLights), ...Object.keys(ownGrades)]) {
       assert.ok(spec.records[Number(r)] && !('mirror' in spec.records[Number(r)]), `${spec.archive}: record ${r} lit apart`);
     }
-    assert.ok(Object.keys(base).length > 0, spec.archive);
+    // the archive's own grade, unless every record it draws is graded apart (the dagger's, each lit by hand)
+    const allApart = spec.records.every((rec, r) => 'mirror' in rec || String(r) in ownGrades);
+    assert.ok(Object.keys(base).length > 0 || allApart, spec.archive);
     for (const [name, g] of [...Object.entries(base), ...Object.values(ownGrades).flatMap((o) => Object.entries(o))]) {
       // leather's ramp: its brightness share for share, and the reference's colour at each brightness (rising), each
       // colour within 0-255

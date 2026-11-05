@@ -19,6 +19,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import numpy as np  # noqa: E402
 
+import fparm  # noqa: E402
 import fpbow  # noqa: E402
 import fpdagger  # noqa: E402
 import fpforge  # noqa: E402
@@ -161,14 +162,15 @@ def light_match(light, fr, inside, mat=None, names=()):
     return total / n if n else None
 
 
-def score(img, fr, light=None, mat=None, names=()):
+def score(img, fr, light=None, mat=None, names=(), weights=None):
     """How well a screen (`img`, classes; `light`, its brightness; `mat`, its materials) covers a frame: inside the
-    canvas against its outline, classes and light. What the weapon draws on the screen past the canvas counts against
-    the outline, as Daggerfall's canvas holds all it draws, but past an edge the outline runs into (Frame.free)."""
+    canvas against its outline, classes and light, each by its weight (WEIGHTS, or a weapon's own). What the weapon draws
+    on the screen past the canvas counts against the outline, as Daggerfall's canvas holds all it draws, but past an edge
+    the outline runs into (Frame.free)."""
     inside = img * fr.canvas
     outside = int(((img > 0) & ~fr.canvas & ~fr.free).sum())
     total, wsum = 0.0, 0.0
-    for key, w in WEIGHTS.items():
+    for key, w in (weights or WEIGHTS).items():
         if key == 'sil':
             v = iou(inside > 0, fr.ref > 0, outside)
         elif key == 'light':
@@ -260,7 +262,7 @@ def evaluate(wpn, fr, x):
     reach = max(0.0, lo - pose['depth'], pose['depth'] - hi)
     margin = wpn.S['focal'] * fpmodel.root_radius(wpn.weapon, wpn.S, fr.part) / pose['depth']
     past = sum(max(0.0, lo - pose[j[0]], pose[j[0]] - hi) for j in js for lo, hi in (j[2],))
-    return (score(img, fr, light, mat, wpn.names) - SHORT_PULL * short
+    return (score(img, fr, light, mat, wpn.names, fpmodel.WEAPONS[wpn.weapon].get('weights')) - SHORT_PULL * short
             - (0.0 if fpmodel.WEAPONS[wpn.weapon].get('root_seen') else ROOT_PULL * off_screen(*pose['base'], margin))
             - ROOT_PULL * elbow_off(wpn, pose, fr.part)
             - REACH_PULL * reach - JOINT_PULL * past
@@ -454,12 +456,16 @@ def fit_shape(wpn, frames, keys, iters, rng):
 
 def _light_pairs(light):
     """Every texel over the frames where both draw a material's class: {material: (the weapon's light, Daggerfall's
-    brightness)}."""
+    brightness)}. An arm borrowed from another archive (fpmodel.WEAPONS `arm_from`) is left out: it is not this
+    archive's, so its light is no reading of this archive's."""
     wpn, out = _JOB['wpn'], {}
+    borrowed = fparm.mats() if fpmodel.WEAPONS[wpn.weapon].get('arm_from') else ()
     for (r, f), fr in _JOB['frames'].items():
         cls, lit, _, mat = wpn.image(fpforge.FIT[f'{r}:{f}'], fr.part, light)
         inside = cls * fr.canvas
         for k, name in enumerate(wpn.names):
+            if name in borrowed:
+                continue
             both = (mat == k + 1) & (inside > 0) & fpforge.pairs_with(name, fr.ref)
             if both.any():
                 a, b = out.setdefault(name, ([], []))
