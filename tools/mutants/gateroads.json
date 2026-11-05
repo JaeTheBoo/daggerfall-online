@@ -38,8 +38,8 @@
   {
     "name": "GATE-ROADS-the-paving-relaid",
     "file": "src/world/road/gateRoads.js",
-    "old": "      if (paving(i)) continue; // a road there already - the town's own paving, or the painter's - kept as it lies",
-    "new": "      if (false) continue; // a road there already - the town's own paving, or the painter's - kept as it lies",
+    "old": "      if (onOut ? kept(i) : paving(i)) {",
+    "new": "      if (onOut && outward && !paving(i) && townWay(i)) {",
     "tests": [
       "test/world/gateroads.test.js"
     ]
@@ -101,8 +101,8 @@
   {
     "name": "GATE-ROADS-a-street-widened",
     "file": "src/world/road/gateRoads.js",
-    "old": "      if (paving(out[k])) continue;\n      const ax = out[k - 1] % D,",
-    "new": "      const ax = out[k - 1] % D,",
+    "old": "      if (kept(out[k]) || track(out[k])) continue;\n      const ax = out[k - 1] % D,",
+    "new": "      if (track(out[k])) continue;\n      const ax = out[k - 1] % D,",
     "tests": [
       "test/world/gateroads.test.js"
     ]
@@ -407,8 +407,8 @@
   {
     "name": "GATE-ROADS-OUT-the-skirts-unread",
     "file": "src/world/road/gateRoads.js",
-    "old": "? (/** @type {number} */ i) => away(i) * (near[i] ? GATE_ROAD.hug : 1) : away",
-    "new": "? (/** @type {number} */ i) => away(i) : away",
+    "old": "return w <= 1 && townWay(i) ? GATE_ROAD.lane : w * (near[i] ? GATE_ROAD.hug : 1);",
+    "new": "return w <= 1 && townWay(i) ? GATE_ROAD.lane : w;",
     "tests": [
       "test/world/gateroads.test.js"
     ]
@@ -418,6 +418,51 @@
     "file": "src/world/road/gateRoads.js",
     "old": "!layGate(gate, GATE_ROAD.reach, far)",
     "new": "!layGate(gate, GATE_ROAD.reach)",
+    "tests": [
+      "test/world/gateroads.test.js"
+    ]
+  },
+  {
+    "name": "GATE-ROADS-LANE-the-lanes-not-walked",
+    "file": "src/world/road/gateRoads.js",
+    "old": "return w <= 1 && townWay(i) ? GATE_ROAD.lane : w * (near[i] ? GATE_ROAD.hug : 1);",
+    "new": "return w * (near[i] ? GATE_ROAD.hug : 1);",
+    "tests": [
+      "test/world/gateroads.test.js"
+    ]
+  },
+  {
+    "name": "GATE-ROADS-LANE-a-lane-repaved",
+    "file": "src/world/road/gateRoads.js",
+    "old": "const kept = (/** @type {number} */ i) => paving(i) || (outward && townWay(i)); // the town's own way, as it lies",
+    "new": "const kept = (/** @type {number} */ i) => paving(i); // the town's own way, as it lies",
+    "tests": [
+      "test/world/gateroads.test.js"
+    ]
+  },
+  {
+    "name": "GATE-ROADS-LANE-the-lanes-not-the-roads",
+    "file": "src/world/road/gateRoads.js",
+    "old": "        if (onOut && !paving(i) && !paths[i]) paths[i] = 1;\n",
+    "new": "",
+    "tests": [
+      "test/world/gateroads.test.js"
+    ]
+  },
+  {
+    "name": "GATE-ROADS-LANE-the-crossing-paved",
+    "file": "src/world/road/gateRoads.js",
+    "old": "tilemap[i] = farm.has(i) && !passage.has(i) ? TILE.dirt : TILE.road;",
+    "new": "tilemap[i] = TILE.road;",
+    "tests": [
+      "test/world/gateroads.test.js"
+    ]
+  },
+  {
+    "name": "GATE-ROADS-LANE-the-crossing-widened",
+    "file": "src/world/road/gateRoads.js",
+    "old": "      if (kept(out[k]) || track(out[k])) continue;\n",
+    "new": "      if (kept(out[k])) continue;\n",
     "tests": [
       "test/world/gateroads.test.js"
     ]

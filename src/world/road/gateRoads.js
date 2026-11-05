@@ -10,6 +10,7 @@ import { TILE, TRACK_TILES } from './roadPainter.js';
 import { ROAD_RECORDS } from './roadEdge.js';
 import { convertTile } from '../terrain/terrainSurface.js';
 import { WATER_MASK_TABLE } from '../water/waterCorners.js';
+import { laneTile } from '../terrain/townLanes.js';
 
 /** The road's measures, in tiles: how far either side of a gate's middle its passage runs at the least (past the wall's
  *  half thickness - two tiles more to clear its towers), the longest link it lays, and the longest for a gate no road
@@ -25,6 +26,7 @@ export const GATE_ROAD = Object.freeze({
   hug: 4,
   clear: 6,
   ahead: 8,
+  lane: 0.5,
 });
 /** A gate's road's blocks (world/townGates.js): a house's or the wall's tile, never crossed; a model's or a flat's. */
 export const GATE_BLOCK = Object.freeze({ hard: 1, soft: 2 });
@@ -203,8 +205,10 @@ export function layGateRoads(tilemap, paths, tileData, town, ground = null, { fa
   const ways = []; // FB1028: every tile a gate's road lays or keeps, the arms' joins' goal
   let laid = 0;
   /** A gate's road laid, out to a road within `reach` and in to the town's paving: whether it found one. */
-  // a far road keeps off the town: a tile within GATE_ROAD.clear of its ground costs GATE_ROAD.hug times its own
+  // a far road keeps off the town: a tile within GATE_ROAD.clear of its ground costs GATE_ROAD.hug times its own, but the
+  // town's own ways on its ground (a street, a field's border, a farm track) are walked as they lie at GATE_ROAD.lane
   const near = ground ? nearGround(ground, GATE_ROAD.clear) : null;
+  const townWay = (/** @type {number} */ i) => !!ground?.[i] && !paths[i] && laneTile(tilemap[i]);
   const layGate = (g, reach, outward = false) => {
     const len = Math.hypot(g.ox, g.oy) || 1,
       ox = g.ox / len,
@@ -251,7 +255,16 @@ export function layGateRoads(tilemap, paths, tileData, town, ground = null, { fa
     // a far gate's road heads out the way it faces, off the town's skirts, to a road ahead of it: never round the wall
     const ahead = (/** @type {number} */ i) =>
       !outward || ((i % D) - g.x) * ox + (Math.floor(i / D) - g.y) * oy >= GATE_ROAD.ahead;
-    const cost = outward && near ? (/** @type {number} */ i) => away(i) * (near[i] ? GATE_ROAD.hug : 1) : away;
+    const cost =
+      outward && near
+        ? (/** @type {number} */ i) => {
+            const w = away(i);
+            return w <= 1 && townWay(i) ? GATE_ROAD.lane : w * (near[i] ? GATE_ROAD.hug : 1);
+          }
+        : away;
+    const kept = (/** @type {number} */ i) => paving(i) || (outward && townWay(i)); // the town's own way, as it lies
+    // where a far road must cross the town's ground it is a farm track, one dirt tile wide, as its lanes are
+    const track = (/** @type {number} */ i) => outward && !!ground?.[i];
     const out = gateWay(
       outer,
       cost,
@@ -266,10 +279,10 @@ export function layGateRoads(tilemap, paths, tileData, town, ground = null, { fa
     const beside = [];
     const widen = (x, y) => {
       const j = tileAt(x, y);
-      if (j >= 0 && away(j) === 1 && !paving(j)) beside.push(j);
+      if (j >= 0 && away(j) === 1 && !kept(j)) beside.push(j);
     };
     for (let k = 1; k < out.length - 1; k++) {
-      if (paving(out[k])) continue;
+      if (kept(out[k]) || track(out[k])) continue;
       const ax = out[k - 1] % D,
         ay = (out[k - 1] - ax) / D,
         bx = out[k] % D,
@@ -279,10 +292,18 @@ export function layGateRoads(tilemap, paths, tileData, town, ground = null, { fa
       if (dx && dy) widen(dx * dy > 0 ? ax + dx : ax, dx * dy > 0 ? ay : ay + dy);
       widen(bx + dy, by - dx);
     }
+    // a road there already - the town's paving, or the painter's - kept as it lies; on the way out the town's lanes too,
+    // the road's own as they are (one run with its crossings, which the ways in read as joined)
+    const outside = new Set(out),
+      farm = new Set(out.filter(track));
     for (const i of [...passage, ...out.slice(0, -1), ...beside, ...(into ? into.slice(0, -1) : [])]) {
       ways.push(i);
-      if (paving(i)) continue; // a road there already - the town's own paving, or the painter's - kept as it lies
-      tilemap[i] = TILE.road;
+      const onOut = outside.has(i) && !passage.has(i);
+      if (onOut ? kept(i) : paving(i)) {
+        if (onOut && !paving(i) && !paths[i]) paths[i] = 1;
+        continue;
+      }
+      tilemap[i] = farm.has(i) && !passage.has(i) ? TILE.dirt : TILE.road;
       paths[i] = 1;
     }
     laid++;
