@@ -19,6 +19,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import numpy as np  # noqa: E402
 
+import flails  # noqa: E402
 import fpforge  # noqa: E402
 import fpmodel  # noqa: E402
 import fpstage  # noqa: E402
@@ -72,6 +73,9 @@ BOUNDS = {'focal': (120.0, 900.0), 'blade_w': (0.01, 0.2), 'blade_t': (0.05, 0.8
           'prong': (0.0, 0.08), 'prong_up': (-30.0, 75.0), 'prong_at': (0.1, 0.9), 'cheek': (0.0, 0.6),
           'cheek_t': (1.0, 5.0), 'facet_jitter': (0.0, 1.5), 'b_scale': (0.4, 2.5), 'b_tall': (0.4, 2.5),
           'k_scale': (0.4, 2.5), 'k_tall': (0.4, 2.5)}
+SHAPE_KEYS['flail'] = flails.FIT_KEYS   # the flail's handle, ferrule, links and ball
+SHAPE_STEP.update(flails.FIT_STEP)
+BOUNDS.update(flails.FIT_BOUNDS)
 
 
 def pose_of(x, joints=()):
@@ -169,14 +173,15 @@ def light_match(light, fr, inside, mat=None, names=()):
     return total / n if n else None
 
 
-def score(img, fr, light=None, mat=None, names=()):
+def score(img, fr, light=None, mat=None, names=(), weights=None):
     """How well a screen (`img`, classes; `light`, its brightness; `mat`, its materials) covers a frame: inside the
-    canvas against its outline, classes and light. What the weapon draws on the screen past the canvas counts against
-    the outline, as Daggerfall's canvas holds all it draws, but past an edge the outline runs into (Frame.free)."""
+    canvas against its outline, classes and light (`weights`, else WEIGHTS). What the weapon draws on the screen past
+    the canvas counts against the outline, as Daggerfall's canvas holds all it draws, but past an edge the outline runs
+    into (Frame.free)."""
     inside = img * fr.canvas
     outside = int(((img > 0) & ~fr.canvas & ~fr.free).sum())
     total, wsum = 0.0, 0.0
-    for key, w in WEIGHTS.items():
+    for key, w in (weights or WEIGHTS).items():
         if key == 'sil':
             v = iou(inside > 0, fr.ref > 0, outside)
         elif key == 'light':
@@ -254,7 +259,7 @@ def evaluate(wpn, fr, x):
     reach = max(0.0, lo - pose['depth'], pose['depth'] - hi)
     margin = wpn.S['focal'] * fpmodel.root_radius(wpn.weapon, wpn.S, fr.part) / pose['depth']
     past = sum(max(0.0, lo - pose[j[0]], pose[j[0]] - hi) for j in js for lo, hi in (j[2],))
-    return (score(img, fr, light, mat, wpn.names) - SHORT_PULL * short
+    return (score(img, fr, light, mat, wpn.names, fpmodel.WEAPONS[wpn.weapon].get('weights')) - SHORT_PULL * short
             - ROOT_PULL * off_screen(*pose['base'], margin) - REACH_PULL * reach - JOINT_PULL * past
             - sum(w * prior_distance(x, p, js) for p, w in getattr(fr, 'priors', ())))
 
@@ -339,6 +344,31 @@ def edge_seeds(fr, S, weapon):
     return out
 
 
+# a weapon whose joints hang a part off its root (the flail's chain) is seeded by its own read of the frame and a
+# search of its joints: each roll, swing and curl here, the best few kept
+GRID = {'roll': np.arange(0.0, 360.0, 30.0), 'swing': (0.0, 25.0, 50.0, 80.0, 110.0, 140.0, 170.0),
+        'curl': (-60.0, 0.0, 60.0)}
+GRID_KEEP = 4
+
+
+def grid_seeds(wpn, fr):
+    """The weapon's own first places for a frame (fpmodel.WEAPONS `seeds`), each tried at every roll and joint of the
+    grid; the best GRID_KEEP."""
+    hook = fpmodel.WEAPONS[wpn.weapon].get('seeds')
+    if not hook:
+        return []
+    js = joints_of(wpn, fr.part)
+    tried = []
+    for p in hook(fr, wpn.S):
+        for roll in GRID['roll']:
+            for sw in GRID['swing']:
+                for cu in GRID['curl']:
+                    x = vector_of(dict(p, roll=roll, swing=sw, curl=cu), js)
+                    tried.append((evaluate(wpn, fr, x), x))
+    tried.sort(key=lambda a: -a[0])
+    return [pose_of(x, js) for _, x in tried[:GRID_KEEP]]
+
+
 def fit_frame(wpn, fr, iters, restarts, rng, init=None, seed_pose=None, near=(), held=()):
     """CMA-ES in units of each parameter's step, from the frame's last pose and from it turned a quarter, a half and three
     quarters about its axis, from its neighbours' in the swing (`near`), from its seed turned three ways (a blade flat to
@@ -356,6 +386,8 @@ def fit_frame(wpn, fr, iters, restarts, rng, init=None, seed_pose=None, near=(),
     starts += [(vector_of(p, js), 0.8) for p in edge_seeds(fr, wpn.S, wpn.weapon)]
     if seed_pose:
         starts += [(vector_of(dict(seed_pose, roll=a), js), 1.0) for a in (0.0, 70.0, -70.0)]
+    if not init:
+        starts += [(vector_of(p, js), 0.6) for p in grid_seeds(wpn, fr)]
     if held and init:   # every start holds them too
         fixed = vector_of(init, js)
         dims = [6 + i for i, j in enumerate(js) if j[0] in held]

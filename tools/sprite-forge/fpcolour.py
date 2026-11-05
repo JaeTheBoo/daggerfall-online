@@ -19,7 +19,7 @@ import numpy as np  # noqa: E402
 import fpforge  # noqa: E402
 
 GRADE_AT = (0.5, 2, 5, 10, 20, 30, 40, 50, 60, 70, 80, 90, 95, 98, 99.5)   # the shares a grade maps
-RAMPED = ('gauntlet',)   # graded by brightness onto the reference's own ramp of colours
+RAMPED = ('gauntlet', 'flailwood')   # graded by brightness onto the reference's own ramp of colours
 RAMP_AT = range(12)       # the ramp's steps, each a twelfth of the reference's texels by brightness
 
 

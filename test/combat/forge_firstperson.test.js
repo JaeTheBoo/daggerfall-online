@@ -1,5 +1,5 @@
-// The first-person forge's frames: the long blade (WEAPON04.CIF), the battleaxe (WEAPON08.CIF) and the fists
-// (WEAPON10.CIF), rendered from the forge's
+// The first-person forge's frames: the long blade (WEAPON04.CIF), the flail (WEAPON06.CIF), the battleaxe (WEAPON08.CIF)
+// and the fists (WEAPON10.CIF), rendered from the forge's
 // own weapons seen by the eye, listed by the studio and worn by the first-person weapon in place of the classic frames,
 // dyed by metal.
 //
@@ -44,6 +44,7 @@ const ARENA2 = process.env.ARENA2_PATH;
 const WEAPONS = {
   longblade: { type: WEAPON_TYPES.LongBlade, parts: ['blade'], allMetal: true },
   battleaxe: { type: WEAPON_TYPES.Battleaxe, parts: ['axe'], allMetal: false },
+  flail: { type: WEAPON_TYPES.Flail, parts: ['flail'], allMetal: false },
   fists: { type: WEAPON_TYPES.Melee, parts: ['fist', 'boot'], allMetal: false },
 };
 const specs = readdirSync(specDir).filter((f) => /^WEAPON\d\d\.json$/.test(f)).sort()
@@ -56,8 +57,8 @@ const table = (spec, kind) => JSON.parse(readFileSync(join(specDir, `${stem(spec
 const frameCount = (spec) => spec.records.reduce((n, rec) => n + rec.frames, 0);
 const grey = (d, i) => d[i] === d[i + 1] && d[i + 1] === d[i + 2];
 
-test('FP0: the forged archives are the long blade, the battleaxe and the fists', () => {
-  assert.deepEqual(specs.map((s) => s.archive), ['WEAPON04.CIF', 'WEAPON08.CIF', 'WEAPON10.CIF']);
+test('FP0: the forged archives are the long blade, the flail, the battleaxe and the fists', () => {
+  assert.deepEqual(specs.map((s) => s.archive), ['WEAPON04.CIF', 'WEAPON06.CIF', 'WEAPON08.CIF', 'WEAPON10.CIF']);
 });
 
 test('FP1: each spec is its archive\'s table - each record its state\'s, its canvas where the game draws it', () => {
@@ -230,6 +231,12 @@ const FIST_REACH = Object.fromEntries(
     .map((m) => [m[1], [Number(m[2]), Number(m[3])]]),
 );
 
+/** The flail's chain joints (flails.py JOINTS): name -> [low, high] degrees. */
+const CHAIN_JOINTS = Object.fromEntries(
+  [...readFileSync(join(root, 'tools/sprite-forge/flails.py'), 'utf8').split('\nJOINTS = (')[1].split('))\n')[0].matchAll(/\('(\w+)', [\d.]+, \(([-\d.]+), ([-\d.]+)\)/g)]
+    .map((m) => [m[1], [Number(m[2]), Number(m[3])]]),
+);
+
 test('FP8: the poses - one a fitted frame, the hand off the screen and below its middle, within an arm\'s reach; a kick bends its ankle, a punch its hand to a fist', () => {
   assert.deepEqual(Object.keys(HAND_JOINTS), ['knuckle', 'fold', 'spread', 'thumb_in', 'thumb_bend', 'wrist', 'tilt']);
   for (const spec of specs) {
@@ -240,11 +247,13 @@ test('FP8: the poses - one a fitted frame, the hand off the screen and below its
       const at = `${spec.archive} ${key}`;
       const part = spec.records[Number(key.split(':')[0])].part;
       // a kick's ankle flexes through its swing: a boot's pose may bend its joint, within reason; a punch's hand is the
-      // arm's, its joints held to a fist
-      const joints = part === 'boot' && 'bend' in p ? ['bend'] : part === 'fist' && 'knuckle' in p ? Object.keys(HAND_JOINTS) : [];
+      // arm's, its joints held to a fist; a flail's chain hangs where its joints put it
+      const joints = part === 'boot' && 'bend' in p ? ['bend'] : part === 'fist' && 'knuckle' in p ? Object.keys(HAND_JOINTS)
+        : spec.weapon === 'flail' ? Object.keys(CHAIN_JOINTS) : [];
       assert.deepEqual(Object.keys(p).sort(), ['base', 'depth', 'roll', 'tip', ...joints].sort(), at);
       if ('bend' in p) assert.ok(Math.abs(p.bend) <= 60, `${at}: bend ${p.bend}`);
       for (const [n, [lo, hi]] of Object.entries(HAND_JOINTS)) if (n in p) assert.ok(p[n] >= lo - 5 && p[n] <= hi + 5, `${at}: ${n} ${p[n]}`);
+      if (spec.weapon === 'flail') for (const [n, [lo, hi]] of Object.entries(CHAIN_JOINTS)) assert.ok(p[n] >= lo - 5 && p[n] <= hi + 5, `${at}: ${n} ${p[n]}`);
       if (part === 'fist' && 'knuckle' in p) {   // a fist, from a tight one to a loose one curled round a tunnel
         for (const n of ['knuckle', 'fold']) assert.ok(p[n] >= FIST_REACH[n][0] - 5 && p[n] <= FIST_REACH[n][1] + 5, `${at}: a fist's ${n} (${p[n]})`);
       }
@@ -265,7 +274,8 @@ test('FP8b: a key, typed by hand, names a fitted frame and is a pose of its kind
     for (const [key, p] of Object.entries(keys)) {
       const at = `${spec.archive} key ${key}`;
       assert.ok(key in fit, `${at} names no fitted frame`);
-      assert.deepEqual(Object.keys(p).filter((k) => k !== 'bend' && k !== 'hold' && !(k in HAND_JOINTS)).sort(), ['base', 'depth', 'roll', 'tip'], at);
+      assert.deepEqual(Object.keys(p).filter((k) => k !== 'bend' && k !== 'hold' && !(k in HAND_JOINTS) && !(k in CHAIN_JOINTS)).sort(),
+        ['base', 'depth', 'roll', 'tip'], at);
       for (const n of p.hold ?? []) assert.ok(n in HAND_JOINTS && n in p, `${at}: holds ${n}`);   // a held joint is the key's
       for (const n of [...p.base, ...p.tip, p.depth, p.roll]) assert.ok(Number.isFinite(n), at);
     }

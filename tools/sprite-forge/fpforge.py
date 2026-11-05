@@ -23,7 +23,8 @@ import fpstage  # noqa: E402
 
 # a material's class in the reference (reference.mjs): 5 the band the metal dye recolours (a climbing painting's grey
 # cloth), 6 the tan ramp (its leather), 7 the red-brown ramp, else 1
-CLASSES = {'blade': 5, 'axehead': 5, 'linen': 5, 'gauntlet': 6, 'legging': 6, 'boot': 7, 'haft': 1}
+CLASSES = {'blade': 5, 'axehead': 5, 'linen': 5, 'gauntlet': 6, 'legging': 6, 'boot': 7, 'haft': 1, 'flailiron': 5,
+           'flailwood': 1}
 
 
 def pairs_with(name, ref):

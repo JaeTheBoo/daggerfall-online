@@ -12,7 +12,10 @@ elbow. The kicks are a right leg: a slouched leather boot with its cuff turned d
 laced leggings, its root the knee. The climbing arms (CLIMB) are the left arm, its hand gripping and reaching.
 
 The battleaxe (WEAPON08.CIF, axes.py): a wooden haft from the hand, an iron socket and spike, a broad bit and a notched
-back bit, its root the hand."""
+back bit, its root the hand.
+
+The flail (WEAPON06.CIF, flails.py): a wooden handle from the hand, an iron ferrule, and a chain of links to a spiked
+ball, its root the hand and its far end the ferrule's top. Its joints hang the chain off the handle."""
 import json
 import math
 import os
@@ -20,6 +23,7 @@ import os
 import numpy as np
 
 import axes
+import flails
 import fparm
 import fphand
 
@@ -338,6 +342,14 @@ WEAPONS = {
                   'girth': lambda S, part: 2.2 * S['haft_r'],
                   'root_r': lambda S, part: S['haft_r'],
                   'wide_far': True},   # its outline narrows to the hand, the head wide at the far end
+    'flail': {'parts': {'flail': flails.flail}, 'mats': ('flailiron', 'flailwood'), 'shape': flails.FLAIL,
+              'length': lambda S, part: flails.length(S),
+              'girth': lambda S, part: 2.0 * S['haft_r'],
+              'root_r': lambda S, part: S['haft_r'],
+              'joints': {'flail': flails.JOINTS}, 'posed': flails.posed,
+              'seeds': flails.seeds,   # the handle read off the wood, or past the edge the chain runs into
+              # the wood weighs as much as the metal: a handle drawn where Daggerfall drew the chain is no fit
+              'weights': {'sil': 0.6, 5: 0.4, 1: 0.35, 'light': 0.25}},
 }
 
 
@@ -369,6 +381,8 @@ def _ankle(S=None):
 def posed(weapon, part, v, pose, S=None):
     """A part's vertices `v` bent as `pose` bends its joints (fpstage.pose_matrix places the part; this bends it)."""
     part = part or parts(weapon)[0]
+    if WEAPONS[weapon].get('posed'):   # a part that is rebuilt where its joints put it (the flail's chain)
+        return WEAPONS[weapon]['posed'](S or SHAPE, v, {**{j[0]: j[4] for j in joints(weapon, part)}, **pose})
     arm = WEAPONS[weapon].get('arms', {}).get(part)
     if arm:   # the arm (fparm.py): its hand bent at its joints, a joint the pose leaves out at its rest
         side, key = arm
@@ -442,6 +456,9 @@ def palette():
         # the axe's iron: hammered, its mottle coarser and deeper than a blade's polish
         'axehead': axes.iron('axehead'),
         'haft': axes.wood('haft', (0.2, 0.08, 0.025), (0.55, 0.26, 0.08)),
+        # the flail's cast iron, rougher than the axe's; its handle's flat-sawn wood
+        'flailiron': axes.iron('flailiron', grain=220.0, dents=140.0, dent=0.12),
+        'flailwood': flails.wood('flailwood'),
         'legging': _laced('legging', (0.5, 0.4, 0.22), (0.08, 0.055, 0.03)),
         # the arm's linen sleeve: its creases are in its shape (fparm.py), the cloth plain, faintly mottled and woven
         'linen': _linen('linen', (0.56, 0.56, 0.56), (0.66, 0.66, 0.66)),
