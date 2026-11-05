@@ -30,6 +30,7 @@
 // Pure, but for the registrations (standTownWall - the host stands them).
 // ═══════════════════════════════════════════════════════════════════
 import { townTiles, townRound, isWallCarrier, shutOffGround, SHAPE_TILES_PER_BLOCK, SHAPE_AUTOMAP_SIDE, WALL_ROUND } from './townShape.js';
+import { groundAsPlaced } from './puddleDry.js'; // the ground its places were laid on
 import { composeArenaModel } from './arena/arenaModel.js';
 import { registerPortBlock, blockFromJson } from '../formats/worldData/worldDataReplacement.js';
 import { layoutRmbBlock } from './rmbLayout.js';   // FB1028 YARDS Y1: the carrier as #1184 laid it, for the yards' measures
@@ -410,7 +411,7 @@ export const GATE_WAY = Object.freeze({ reach: 3 * TOWN_WALL.piece, half: 2, dep
 export function townStreets(w, h, rmbAt) {
   const T = SHAPE_TILES_PER_BLOCK, W = w * T, out = new Uint8Array(W * h * T);
   for (let by = 0; by < h; by++) for (let bx = 0; bx < w; bx++) {
-    const gt = rmbAt(bx, by)?.fldHeader?.groundData?.groundTiles;
+    const gt = groundAsPlaced(rmbAt(bx, by)?.fldHeader?.groundData?.groundTiles);   // a dried pond's paving is no street
     if (!gt) continue;
     for (let ty = 0; ty < T; ty++) for (let tx = 0; tx < T; tx++) if (ROAD_RECORDS.includes(gt[tx]?.[T - 1 - ty]?.textureRecord)) out[(by * T + ty) * W + bx * T + tx] = 1;
   }

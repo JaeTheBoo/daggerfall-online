@@ -556,8 +556,8 @@ test('SOLITUDE-RELIEF (ARENA2): on the player\'s own files Solitude stands on it
     // the hull's line (systems/comeSailAway/comeSailAway.js: under 34 m is water): the Karth sailed, the quay not
     const hull = (ax, az) => terrainSampleHeightAt(g.samples, ax - P.x0, P.z0 + P.side - az);
     assert.ok(hull(-80, 0) < 34 && hull(200, -150) > 34);
-    // its own blocks' water tiles where the relief is the sea's, none on a cliff; a pond or a stream of one of Daggerfall's
-    // blocks (a residence's, the graveyard's) on its block's tier, never sunk to the sea
+    // its own blocks' water tiles where the relief is the sea's, none on a cliff; Daggerfall's blocks' ponds (a
+    // residence's, the graveyard's) are dry (PUDDLE-DRY), and any of their water left stands on its block's tier
     const names = loc.exterior.exteriorData.blockNames;
     let water = 0, wrong = 0, ponds = 0;
     for (let ty = 11; ty < 117; ty++) {
@@ -570,7 +570,7 @@ test('SOLITUDE-RELIEF (ARENA2): on the player\'s own files Solitude stands on it
       }
     }
     assert.ok(water > 1000 && wrong === 0, `${water} water tiles, ${wrong} on land`);
-    assert.ok(ponds > 0, 'Daggerfall\'s blocks\' own water, on their tiers');
+    assert.equal(ponds, 0, 'Daggerfall\'s blocks\' ponds dry: none left to sink');
     // the terraces' works in Daggerfall's blocks on the freeware: each stair, its landing and its walls, and the street
     // before its foot, on cells its lower block's automap holds nothing on; its head onto an upper block's edge clear too
     const T = R.SOLITUDE_TERRACES, z1 = T.line.z + 0.4, [AX, AR] = sol.anchor;

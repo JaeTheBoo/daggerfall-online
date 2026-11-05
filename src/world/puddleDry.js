@@ -1,28 +1,23 @@
 // @ts-check
-// PUDDLE-DRY: A BLOCK'S STANDING WATER IS DRY GROUND, ITS PUDDLES AND ITS PONDS, ON BOTH SKINS. THE PORT'S DEPARTURE.
-// A patch is a block's 4-connected run of wet tiles (wet as the draw's corner table reads it, so a pond's shore ring is
-// part of it). Every patch dries, except the water a castle stands in or a ship floats on (`keepsWater`): a moat or
-// the sea, not a pond. Even there a puddle dries (one tile, or shallow-water art alone, PUDDLE_RECORDS). A dried patch
-// takes one ground, the byte most of its border stands on (the dry tiles round it, each once; its turn and flip kept;
-// a tie to the first in the walk's order), whole ground before an edge's art, which would run on as a stripe: one
-// field, not a patchwork. A pond whose border is all edges takes its shores' land, the side the edges face it with.
-// It runs where a block is served (blocksFile.js getBlock): every reader sees one ground, readClassicBlock the file's.
+// PUDDLE-DRY: A BLOCK'S STANDING WATER IS DRY GROUND, PUDDLES AND PONDS, ON BOTH SKINS. THE PORT'S DEPARTURE.
+// A patch is a block's 4-connected wet tiles (the draw's corner table: a pond's shore ring is part of it). It dries
+// but a moat or a ship's sea (`keepsWater`, by the block) and a waterway, open water reaching its block's edge to run
+// on past it; a puddle (one tile, or shallow-water art alone) dries even so. It takes one ground: the byte most of its
+// border stands on (its dry tiles each once, turn and flip kept, a tie to the walk's first), whole ground before an
+// edge's art, which would run on as a stripe; ringed by edges alone, its shores' land. It runs where a block is
+// served (blocksFile.js getBlock): every reader sees one ground, readClassicBlock the file's.
 import { waterCorners, WATER_DRAW_MASK_TABLE, SHORE_FAMILIES } from './water/waterCorners.js';
 import { PUDDLE_RECORDS } from './puddleMask.js'; // the shallow-water art's records, one list
 import { convertTile } from './terrain/terrainSurface.js';
-import { GROUND_RECORD_LIMIT as RECORD_LIMIT, DIRT, GRASS, STONE } from './terrain/terrainTiles.js'; // MeshReader.cs:487's marker, one home
+import { GROUND_RECORD_LIMIT as RECORD_LIMIT, WHOLE_GROUND } from './terrain/terrainTiles.js'; // MeshReader.cs:487's marker, one home
 import { ROAD_PAVING } from './road/roadEdge.js';
 
 /** The shallow-water art: a patch made of these alone is a puddle, whatever its size. */
 const PUDDLE = new Set(PUDDLE_RECORDS);
 /** Whole ground, one kind to every corner: dirt, grass, stone and the paving. */
-const WHOLE = new Set([DIRT, GRASS, STONE, ROAD_PAVING]);
+const WHOLE = new Set([...WHOLE_GROUND, ROAD_PAVING]);
 /** A shore's land by its record: the water-dirt family's dirt, the water-grass twins' grass, the water-stone's stone. */
-const SHORE_LAND = new Map(
-  SHORE_FAMILIES.flatMap((family, k) =>
-    family.map((record) => [record, [DIRT, GRASS, STONE][k]]),
-  ),
-);
+const SHORE_LAND = new Map(SHORE_FAMILIES.flatMap((family, k) => family.map((record) => [record, WHOLE_GROUND[k]])));
 /** An RMB block's ground is 16 tiles a side. */
 const DIM = 16;
 const NEIGHBOURS = Object.freeze([
@@ -65,6 +60,33 @@ const tileOf = (bitfield) => ({
 });
 
 const _dried = new WeakSet();
+/** A dried ground's placing grid (`groundAsPlaced`). */
+const _placed = new WeakMap();
+
+/** The ground a town's places were laid on, as the block was served before its ponds dried: its puddles dried as
+ *  they always were (each tile its dry neighbours' most common byte), its ponds kept. The yards, the ports, the
+ *  fabric, the walls' streets and the capitals' blocks read it, so a dried pond moves none of them; any ground not
+ *  dried is its own. @param {any} groundTiles */
+export const groundAsPlaced = (groundTiles) => _placed.get(groundTiles) ?? groundTiles;
+
+/** A puddle's tile as the placing ground has it: the most common byte of its dry neighbours, any byte, a tie to the
+ *  first; null with none. */
+function placedByte(at, px, py) {
+  const count = new Map();
+  for (const [dx, dy] of NEIGHBOURS) {
+    const n = at(px + dx, py + dy);
+    if (!n || n.textureRecord >= RECORD_LIMIT || groundTileWet(n)) continue;
+    count.set(n.tileBitfield, (count.get(n.tileBitfield) ?? 0) + 1);
+  }
+  let best = null,
+    most = 0;
+  for (const [bits, n] of count)
+    if (n > most) {
+      most = n;
+      best = bits;
+    }
+  return best;
+}
 
 /**
  * Dry a block's water, in place, once (a ground already dried is left). `groundTiles` is the reader's [x][y] grid;
@@ -80,7 +102,8 @@ export function dryPuddles(groundTiles, blockName) {
   const wet = (x, y) => groundTileWet(at(x, y));
   const keep = keepsWater(blockName);
   const seen = new Uint8Array(DIM * DIM);
-  const plan = [];
+  const plan = [],
+    placing = [];
   for (let x = 0; x < DIM; x++) {
     for (let y = 0; y < DIM; y++) {
       if (seen[x * DIM + y] || !wet(x, y)) continue;
@@ -100,7 +123,15 @@ export function dryPuddles(groundTiles, blockName) {
         }
       }
       const puddle = patch.length === 1 || patch.every(([px, py]) => PUDDLE.has(at(px, py).textureRecord));
-      if (!puddle && keep) continue;
+      if (puddle)
+        for (const [px, py] of patch) {
+          const bits = placedByte(at, px, py);
+          if (bits !== null) placing.push([px, py, bits]);
+        }
+      const runsOn = patch.some(
+        ([px, py]) => at(px, py).textureRecord === 0 && (px === 0 || py === 0 || px === DIM - 1 || py === DIM - 1),
+      );
+      if (!puddle && (keep || runsOn)) continue;
       const border = new Set(),
         whole = new Map(),
         land = new Map(),
@@ -127,6 +158,11 @@ export function dryPuddles(groundTiles, blockName) {
         }
       if (best >= 0) for (const [px, py] of patch) plan.push([px, py, best]);
     }
+  }
+  if (plan.length) {
+    const placed = groundTiles.map((column) => column.slice());
+    for (const [x, y, bits] of placing) placed[x][y] = tileOf(bits);
+    _placed.set(groundTiles, placed);
   }
   for (const [x, y, bits] of plan) groundTiles[x][y] = tileOf(bits); // written after the walk: every choice is the art's own ground
   return plan.length;

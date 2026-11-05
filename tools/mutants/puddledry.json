@@ -47,7 +47,7 @@
   {
     "name": "PUDDLEDRY-no-pond-dried",
     "file": "src/world/puddleDry.js",
-    "old": "      if (!puddle && keep) continue;",
+    "old": "      if (!puddle && (keep || runsOn)) continue;",
     "new": "      if (!puddle) continue;",
     "tests": [
       "test/world/puddledry.test.js"
@@ -56,7 +56,7 @@
   {
     "name": "PUDDLEDRY-every-patch-dried",
     "file": "src/world/puddleDry.js",
-    "old": "      if (!puddle && keep) continue;",
+    "old": "      if (!puddle && (keep || runsOn)) continue;",
     "new": "      if (false) continue;",
     "tests": [
       "test/world/puddledry.test.js"
@@ -202,6 +202,51 @@
     "file": "src/formats/blocksFile.js",
     "old": "  dryPuddles(dfBlock?.rmbBlock?.fldHeader?.groundData?.groundTiles, dfBlock?.name);",
     "new": "  dryPuddles(dfBlock?.rmbBlock?.fldHeader?.groundData?.groundTiles);",
+    "tests": [
+      "test/world/puddledry.test.js"
+    ]
+  },
+  {
+    "name": "PUDDLEDRY-no-waterway-kept",
+    "file": "src/world/puddleDry.js",
+    "old": "      if (!puddle && (keep || runsOn)) continue;",
+    "new": "      if (!puddle && keep) continue;",
+    "tests": [
+      "test/world/puddledry.test.js"
+    ]
+  },
+  {
+    "name": "PUDDLEDRY-a-shore-at-the-edge-a-waterway",
+    "file": "src/world/puddleDry.js",
+    "old": "at(px, py).textureRecord === 0 && ",
+    "new": "",
+    "tests": [
+      "test/world/puddledry.test.js"
+    ]
+  },
+  {
+    "name": "PUDDLEDRY-no-placing-ground",
+    "file": "src/world/puddleDry.js",
+    "old": "export const groundAsPlaced = (groundTiles) => _placed.get(groundTiles) ?? groundTiles;",
+    "new": "export const groundAsPlaced = (groundTiles) => groundTiles;",
+    "tests": [
+      "test/world/puddledry.test.js"
+    ]
+  },
+  {
+    "name": "PUDDLEDRY-the-placing-ground-s-ponds-dried",
+    "file": "src/world/puddleDry.js",
+    "old": "    for (const [x, y, bits] of placing) placed[x][y] = tileOf(bits);",
+    "new": "    for (const [x, y, bits] of plan) placed[x][y] = tileOf(bits);",
+    "tests": [
+      "test/world/puddledry.test.js"
+    ]
+  },
+  {
+    "name": "PUDDLEDRY-the-placing-puddle-the-new-rule-s",
+    "file": "src/world/puddleDry.js",
+    "old": "    if (!n || n.textureRecord >= RECORD_LIMIT || groundTileWet(n)) continue;",
+    "new": "    if (!n || n.textureRecord >= RECORD_LIMIT || groundTileWet(n) || !WHOLE.has(n.textureRecord)) continue;",
     "tests": [
       "test/world/puddledry.test.js"
     ]

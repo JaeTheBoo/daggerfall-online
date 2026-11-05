@@ -7,7 +7,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { BlocksFile } from '../../src/formats/blocksFile.js';
-import { dryPuddles, groundTileWet, keepsWater } from '../../src/world/puddleDry.js';
+import { dryPuddles, groundTileWet, keepsWater, groundAsPlaced } from '../../src/world/puddleDry.js';
 import { PUDDLE_RECORDS } from '../../src/world/puddleMask.js';
 import { SHALLOW_WHOLE, SHALLOW_DRAWN } from '../../src/world/water/waterCorners.js';
 
@@ -132,6 +132,34 @@ test('PUDDLE-DRY a castle\'s moat and a ship\'s sea stay, their puddles dry; eve
   assert.equal(dryPuddles(moat()), 22, 'and a block with no name');
 });
 
+test('PUDDLE-DRY a waterway stays in any block: open water reaching its block\'s edge runs on past it, a canal or a harbour; a pond whose shore alone meets the edge dries (mutants: no waterway kept; a shore at the edge a waterway)', () => {
+  const canal = ground((x, y) => (x >= 6 && x <= 8 ? (x === 7 ? 0 : 21) : GRASS));   // open water from edge to edge, its banks
+  assert.equal(dryPuddles(canal, 'RESIAA01.RMB'), 0, 'a town block\'s canal stays');
+  const bank = ground((x, y) => (x >= 6 && x <= 8 && y <= 4 ? (x === 7 && y >= 1 && y <= 3 ? 0 : 21) : GRASS));   // its shore at the edge, its water not
+  assert.equal(dryPuddles(bank, 'RESIAA01.RMB'), 15, 'a pond at the edge, its open water inside: dried');
+});
+
+test('PUDDLE-DRY the ground a town\'s places were laid on: its ponds kept, its puddles dried as they always were - each tile its dry neighbours\' most common byte, an edge\'s art too; an undried ground its own (mutants: no placing ground; its ponds dried; its puddle the new rule\'s)', () => {
+  const EDGE = 11;
+  const g = ground((x, y) => {
+    if (x >= 3 && x <= 4 && y >= 3 && y <= 4) return 0;                             // a pond, 2x2
+    if (x === 10 && y === 10) return POOL;                                          // a puddle...
+    if (Math.abs(x - 10) <= 1 && Math.abs(y - 10) <= 1) return y === 9 ? SAND : EDGE;   // ...edges five round it, sand three
+    return GRASS;
+  });
+  assert.equal(groundAsPlaced(g), g, 'undried: its own');
+  dryPuddles(g, 'RESIAA01.RMB');
+  const placed = groundAsPlaced(g);
+  assert.notEqual(placed, g, 'a grid of its own');
+  assert.deepEqual([placed[3][3], placed[4][4]].map((t) => t.textureRecord), [0, 0], 'the pond as it was');
+  assert.equal(placed[10][10].tileBitfield, EDGE, 'the puddle its neighbours\' most, as it always was');
+  assert.equal(bits(g, 10, 10), SAND, 'served, whole ground first');
+  assert.equal(bits(g, 3, 3), GRASS, 'and the pond dry');
+  const lone = ground((x, y) => (x === 5 && y === 5 ? POOL : SAND));
+  dryPuddles(lone);
+  assert.equal(groundAsPlaced(lone)[5][5].tileBitfield, SAND, 'a lone puddle the same both ways');
+});
+
 test('PUDDLE-DRY once a ground, and never from nothing: a second call dries nothing, a puddle with no dry neighbour stays, a random marker is no water and no ground to take (mutants: the once unkept; a marker read as ground)', () => {
   const g = ground((x, y) => (x === 3 && y === 3 ? POOL : SAND));
   assert.equal(dryPuddles(g), 1);
@@ -163,7 +191,7 @@ test('PUDDLE-DRY on BLOCKS.BSA: every block served with no puddle, and no pond b
   const blocks = new BlocksFile();
   blocks.load(new Uint8Array(readFileSync(join(ARENA2, 'BLOCKS.BSA'))));
   const PUDDLE = new Set(PUDDLE_RECORDS);
-  let rmb = 0, puddles = 0, astray = 0, dried = 0, kept = 0;
+  let rmb = 0, puddles = 0, astray = 0, waterways = 0, dried = 0, kept = 0;
   const patchesOf = (g) => {
     const out = [], seen = new Set();
     for (let x = 0; x < 16; x++) for (let y = 0; y < 16; y++) {
@@ -172,7 +200,7 @@ test('PUDDLE-DRY on BLOCKS.BSA: every block served with no puddle, and no pond b
       seen.add(x * 16 + y);
       while (stack.length) {
         const [cx, cy] = stack.pop();
-        patch.push(g[cx][cy]);
+        patch.push({ textureRecord: g[cx][cy].textureRecord, edge: cx === 0 || cy === 0 || cx === 15 || cy === 15 });
         for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
           const nx = cx + dx, ny = cy + dy;
           if (nx >= 0 && ny >= 0 && nx < 16 && ny < 16 && !seen.has(nx * 16 + ny) && groundTileWet(g[nx][ny])) { seen.add(nx * 16 + ny); stack.push([nx, ny]); }
@@ -189,21 +217,23 @@ test('PUDDLE-DRY on BLOCKS.BSA: every block served with no puddle, and no pond b
     const served = patchesOf(blocks.getBlock(i).rmbBlock.fldHeader.groundData.groundTiles);
     const classic = patchesOf(blocks.readClassicBlock(i).rmbBlock.fldHeader.groundData.groundTiles);
     puddles += served.filter((p) => p.length === 1 || p.every((t) => PUDDLE.has(t.textureRecord))).length;
-    if (!keepsWater(name)) astray += served.length;
+    if (!keepsWater(name)) { waterways += served.length; astray += served.filter((p) => !p.some((t) => t.textureRecord === 0 && t.edge)).length; }
     dried += classic.length - served.length;
     kept += served.length;
   }
   assert.equal(rmb, 920);
   assert.equal(puddles, 0, 'no puddle served');
-  assert.equal(astray, 0, 'no pond served outside a castle\'s or a ship\'s block');
-  assert.equal(dried, 1156, 'the census: 1,156 puddles and ponds dried, of 1,246');
-  assert.equal(kept, 90, 'and 90 moats and seas kept');
+  assert.equal(astray, 0, 'no pond served outside a castle\'s or a ship\'s block but a waterway, its open water at its edge');
+  assert.equal(waterways, 27, 'Sentinel\'s canals and Wayrest\'s streams, and their copies');
+  assert.equal(dried, 1129, 'the census: 1,129 puddles and ponds dried, of 1,246');
+  assert.equal(kept, 117, 'and 117 moats, seas and waterways kept');
   const largest = (g) => Math.max(...patchesOf(g).map((p) => p.length));
   const ground = (name, classic) => (classic ? blocks.readClassicBlock(blocks.getBlockIndex(name)) : blocks.getBlock(blocks.getBlockIndex(name))).rmbBlock.fldHeader.groundData.groundTiles;
   for (const [name, size] of [['CASTAA25.RMB', 202], ['SHIPAA00.RMB', 256], ['CUSTAA05.RMB', 123]]) {
     assert.equal(largest(ground(name)), size, `${name}: the moat or the sea whole`);
     assert.equal(largest(ground(name, true)), size, 'as the file lays it');
   }
+  assert.equal(largest(ground('CUSTGA15.RMB')), 48, 'a canal of Sentinel\'s, run to its block\'s edge');
   // a garden pond in the grass (FILLAA00) and a graveyard's ring of water (GRVEAS26), served as the grass round them
   for (const name of ['FILLAA00.RMB', 'GRVEAS26.RMB']) {
     assert.equal(patchesOf(ground(name)).length, 0, `${name}: dry`);

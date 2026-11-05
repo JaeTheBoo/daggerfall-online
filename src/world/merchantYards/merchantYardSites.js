@@ -52,6 +52,7 @@
 // same sites. IC-PROPS x IC-STUTTER: the yards' law of a town (yardLaw - its fabric's ways, its edge land, its gardens),
 // a ground's exits' field and each yard's place by the law's steps are passes over the same grid, stepped the same way.
 import { stepsDone } from '../puddleMask.js'; // IC-STUTTER: OW-HITCH's runner, the one export
+import { groundAsPlaced } from '../puddleDry.js'; // the ground its yards were placed on: a dried pond moves no yard
 import { CityNavigation, NAV_CELL, NAV_CELLS_PER_BLOCK } from '../city/cityNavigation.js';
 import { trs, multiply } from '../mat4.js'; // AUDIT MERCHANT-YARDS R2: the blocks' measures, here where they are pinned
 import { staticBuildingBox, staticBuildingWorldAabb } from '../staticBuildings.js';
@@ -558,7 +559,7 @@ export function* townGroundSteps(loc, measures = {}, shut = null, ways = null) {
   for (const b of loc.blocks) {
     const fld = b.dfBlock?.rmbBlock?.fldHeader;
     if (!fld?.autoMapData || !fld.groundData?.groundTiles) continue;
-    const tiles = fld.groundData.groundTiles;
+    const tiles = groundAsPlaced(fld.groundData.groundTiles);
     nav.setBlockData(b.x, b.y, fld.autoMapData, (tx, ty) => tiles[tx][ty].textureRecord, { enhancedWater: true });
     yield;
   }
@@ -607,7 +608,7 @@ export function* yardLawSteps(g, loc, nav, ways = null) {
   for (const b of loc.blocks) {
     yield;
     const fld = b.dfBlock?.rmbBlock?.fldHeader,
-      tiles = fld?.groundData?.groundTiles,
+      tiles = fld?.groundData?.groundTiles && groundAsPlaced(fld.groundData.groundTiles),
       auto = fld?.autoMapData;
     const name = b.blockName ?? b.dfBlock?.name,
       port = isPortCell(name),
