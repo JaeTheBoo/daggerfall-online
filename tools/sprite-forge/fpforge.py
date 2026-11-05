@@ -19,18 +19,27 @@ import numpy as np  # noqa: E402
 
 import fparm  # noqa: E402
 import fpbow  # noqa: E402
+import fpdagger  # noqa: E402
 import fpmodel  # noqa: E402
 import fpstage  # noqa: E402
 
 # a material's class in the reference (reference.mjs): 5 the band the metal dye recolours (a climbing painting's grey
 # cloth), 6 the tan ramp (its leather), 7 the red-brown ramp, else 1
-CLASSES = {'blade': 5, 'linen': 5, 'gauntlet': 6, 'legging': 6, 'boot': 7, **fpbow.CLASSES}
+CLASSES = {'blade': 5, 'linen': 5, 'gauntlet': 6, 'legging': 6, 'boot': 7, **fpbow.CLASSES, **fpdagger.CLASSES}
+
+
+FIT_CLASSES = {}   # a weapon's own classes in the fit alone, over CLASSES (fpmodel.WEAPONS `fit_classes`)
+
+
+def fit_classes():
+    """The class each material is read against in the fit: CLASSES, with the weapon's own over them."""
+    return {**CLASSES, **FIT_CLASSES}
 
 
 def pairs_with(name, ref):
     """Where a material is read against the reference: a metal on the band's texels, any other material on every drawn
     texel off the band (its shadows are drawn in darker ramps than its own)."""
-    return ref == 5 if CLASSES.get(name) == 5 else (ref > 0) & (ref != 5)
+    return ref == 5 if fit_classes().get(name) == 5 else (ref > 0) & (ref != 5)
 
 
 FIT = {}     # '<record>:<frame>' -> the frame's pose (fpstage.pose_matrix's)
@@ -59,6 +68,12 @@ def load(spec_path):
         RECORD_GRADE.update(table.pop('records', {}))
         GRADE.update(table)
     fpstage.load_light(base + '-light.json')
+    FIT_CLASSES.clear()
+    FIT_CLASSES.update(fpmodel.WEAPONS[spec['weapon']].get('fit_classes', {}))
+    arm = fpmodel.WEAPONS[spec['weapon']].get('arm_from')
+    if arm:   # the arm every picture wears, in its own archive's grade: it looks the same whatever the hand holds
+        own = json.load(open(os.path.join(os.path.dirname(os.path.abspath(spec_path)), f'{arm}-grade.json')))
+        GRADE.update({n: own[n] for n in fparm.mats() if n in own})
     return spec
 
 

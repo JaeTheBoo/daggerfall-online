@@ -16,7 +16,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import numpy as np  # noqa: E402
 
+import fparm  # noqa: E402
 import fpforge  # noqa: E402
+import fpmodel  # noqa: E402
 
 GRADE_AT = (0.5, 2, 5, 10, 20, 30, 40, 50, 60, 70, 80, 90, 95, 98, 99.5)   # the shares a grade maps
 RAMPED = ('gauntlet',)   # graded by brightness onto the reference's own ramp of colours
@@ -115,8 +117,9 @@ def main():
     only = {int(r) for r in args.records.split(',') if r != ''} or None
     own = own_pixels(eye, spec, ref, only)
     grade = {}
+    borrowed = fparm.mats() if fpmodel.WEAPONS[spec['weapon']].get('arm_from') else ()
     for n in eye.names:
-        if n not in own:
+        if n not in own or n in borrowed:   # the arm's grade is its own archive's (fpforge.load)
             continue
         mine, paired, theirs_here, under, under_cls = own[n]
         if fpforge.CLASSES.get(n) == 5:   # drawn grey: its brightness onto the band's, over every frame

@@ -19,6 +19,7 @@ import numpy as np
 import fparm
 import fphand
 import fpbow  # it reads this module only once called
+import fpdagger
 
 COMMON = {
     'focal': 300.0,      # the eye's focal length, in the screen's pixels
@@ -70,6 +71,8 @@ def load_shape(path, weapon):
         table = json.load(open(path))
         RECORD_SHAPE.update(table.pop('records', {}))
         SHAPE.update(table)
+    if 'arm' in WEAPONS[weapon]:   # the arm every picture wears, at its own archive's sizes whatever this table says
+        SHAPE.update(WEAPONS[weapon]['arm']())
 
 
 def shape_for(record, S=None):
@@ -345,6 +348,14 @@ WEAPONS['castarm'] = dict(WEAPONS['climbarm'], joints={'arm': fphand.JOINTS + fp
 WEAPONS['bow'] = {'parts': {'bow': fpbow.part}, 'mats': fpbow.MATS, 'shape': fpbow.SHAPE, 'posed': fpbow.posed,
                   'length': lambda S, part: fpbow.AXIS, 'girth': lambda S, part: 0.05,
                   'root_r': lambda S, part: 0.04, 'joints': {'bow': fpbow.JOINTS}, 'root_seen': True}
+# the dagger (WEAPON02): the blade, its hilt and the right arm whose fist holds it, one part made again at each pose's
+# wrist (fpdagger.py); its root, the fist, is in sight
+WEAPONS['dagger'] = {'parts': {'dagger': fpdagger.part}, 'mats': fpdagger.MATS, 'shape': fpdagger.SHAPE,
+                     'posed': fpdagger.posed, 'length': lambda S, part: fpdagger.length(S),
+                     'girth': lambda S, part: 0.1 * S['hand'], 'root_r': lambda S, part: 0.06 * S['hand'],
+                     'joints': {'dagger': fpdagger.JOINTS}, 'root_seen': True, 'seed': fpdagger.seed,
+                     'arm': fpdagger.arm_shape, 'arm_from': fpdagger.ARM_FROM, 'fit_classes': fpdagger.FIT_CLASSES,
+                     'elbow': fpdagger.elbow}
 
 
 def girth(weapon, S=None, part=None):
@@ -444,6 +455,7 @@ def palette():
     import materials
     return {
         **fpbow.palette(),
+        **fpdagger.palette(),
         'blade': _diffuse(materials.speckle('blade', (0.57, 0.57, 0.57), (0.6, 0.6, 0.6), scale=900.0, at=0.45,
                                             rough=0.9, metal=0.0)),
         'boot': _leather('boot', (0.17, 0.05, 0.025), (0.32, 0.14, 0.06), scale=45.0, rough=0.5, crease=0.2,

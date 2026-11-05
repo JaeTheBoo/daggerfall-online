@@ -20,6 +20,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np  # noqa: E402
 
 import fpbow  # noqa: E402
+import fpdagger  # noqa: E402
 import fpforge  # noqa: E402
 import fpmodel  # noqa: E402
 import fpstage  # noqa: E402
@@ -60,6 +61,9 @@ BOUNDS = {'focal': (120.0, 900.0), 'blade_w': (0.01, 0.2), 'blade_t': (0.05, 0.8
 SHAPE_KEYS['bow'] = fpbow.SHAPE_KEYS   # the bow's own (fpbow.py)
 SHAPE_STEP.update(fpbow.SHAPE_STEP)
 BOUNDS.update(fpbow.BOUNDS)
+SHAPE_KEYS['dagger'] = fpdagger.SHAPE_KEYS   # the dagger's own (fpdagger.py)
+SHAPE_STEP.update(fpdagger.SHAPE_STEP)
+BOUNDS.update(fpdagger.BOUNDS)
 
 
 def pose_of(x, joints=()):
@@ -204,7 +208,7 @@ class Weapon:
         ids = {n: k + 1 for k, n in enumerate(self.names)}
         self.geo = {}
         for part in fpmodel.parts(self.weapon):
-            v, t, c = fpmodel.triangles(self.weapon, fpforge.CLASSES, self.S, part)
+            v, t, c = fpmodel.triangles(self.weapon, fpforge.fit_classes(), self.S, part)
             m = fpmodel.triangles(self.weapon, ids, self.S, part)[2]
             key = (self.weapon, part, len(t))
             if key not in _OCCLUSION:   # a part's shape scales it, never its hollows: its occlusion is made once
@@ -231,6 +235,20 @@ def off_screen(u, v, margin=0.0):
     return max(0.0, fpstage.CY - v) + max(0.0, min(u + margin, fpstage.W + margin - u, fpstage.H + margin - v))
 
 
+def elbow_off(wpn, pose, part):
+    """Pixels the elbow of a weapon whose fist is in sight (fpmodel.WEAPONS `elbow`, the dagger's) stands inside the
+    region it may lie in (off_screen): its forearm runs out of the view, as Daggerfall's always does."""
+    elbow = fpmodel.WEAPONS[wpn.weapon].get('elbow')
+    if not elbow:
+        return 0.0
+    M, _ = fpstage.pose_matrix(pose, wpn.S, fpmodel.length(wpn.weapon, wpn.S, part))
+    P = M[:3, :3] @ elbow(wpn.S, pose) + M[:3, 3]
+    if P[1] <= fpstage.NEAR:   # behind the eye: out of the view
+        return 0.0
+    u, v, _ = fpstage.project(P[None], wpn.S)
+    return off_screen(float(u[0]), float(v[0]), wpn.S['focal'] * 0.06 * wpn.S.get('arm_r', 1.0) / P[1])
+
+
 def evaluate(wpn, fr, x):
     wpn = wpn.for_record(getattr(fr, 'record', None))
     js = joints_of(wpn, fr.part)
@@ -244,6 +262,7 @@ def evaluate(wpn, fr, x):
     past = sum(max(0.0, lo - pose[j[0]], pose[j[0]] - hi) for j in js for lo, hi in (j[2],))
     return (score(img, fr, light, mat, wpn.names) - SHORT_PULL * short
             - (0.0 if fpmodel.WEAPONS[wpn.weapon].get('root_seen') else ROOT_PULL * off_screen(*pose['base'], margin))
+            - ROOT_PULL * elbow_off(wpn, pose, fr.part)
             - REACH_PULL * reach - JOINT_PULL * past
             - sum(w * prior_distance(x, p, js) for p, w in getattr(fr, 'priors', ())))
 
@@ -270,7 +289,12 @@ def outline(fr):
 
 def seed(fr, S, weapon):
     """A first pose from the outline alone: its long axis, the narrow end the far end, the wide end the root (carried on
-    past the canvas's edge when the outline runs into it), the root's width giving its depth."""
+    past the canvas's edge when the outline runs into it), the root's width giving its depth. A weapon that reads its
+    own from the frame's classes (the dagger's fist between its forearm and its blade) seeds itself."""
+    own = fpmodel.WEAPONS[weapon].get('seed')
+    got = own(fr, S) if own else None
+    if got:
+        return got
     ys, xs = np.nonzero(fr.ref > 0)
     if len(xs) < 20:   # nothing drawn: the weapon held below the screen
         return {'base': [fpstage.CX + 60, fpstage.H + 80], 'depth': 0.4, 'tip': [fpstage.CX + 50, fpstage.H + 20],
@@ -594,7 +618,10 @@ def main():
             fpmodel.write_shape(base + '-shape.json', {k: S[k] for k in keys}, record=r)
         else:   # a record drawn in a shape of its own is left out of the archive's
             frames = {k: v for k, v in frames.items() if str(k[0]) not in fpmodel.RECORD_SHAPE}
-            fpmodel.write_shape(base + '-shape.json', fit_shape(wpn, frames, keys, args.iters, np.random.default_rng(3)))
+            S = fit_shape(wpn, frames, keys, args.iters, np.random.default_rng(3))
+            for k in fpmodel.WEAPONS[spec['weapon']].get('arm', dict)():   # the arm's sizes are its own archive's
+                S.pop(k, None)
+            fpmodel.write_shape(base + '-shape.json', S)
         return
     _JOB.update(wpn=wpn, frames=frames, iters=args.iters, restarts=args.restarts)
     fitted = dict(fpforge.FIT)

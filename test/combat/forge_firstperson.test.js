@@ -1,6 +1,6 @@
-// The first-person forge's frames: the long blade (WEAPON04.CIF) and the fists (WEAPON10.CIF), rendered from the forge's
-// own weapons seen by the eye, listed by the studio and worn by the first-person weapon in place of the classic frames,
-// dyed by metal.
+// The first-person forge's frames: the dagger (WEAPON02.CIF), the long blade (WEAPON04.CIF) and the fists (WEAPON10.CIF),
+// rendered from the forge's own weapons seen by the eye, listed by the studio and worn by the first-person weapon in
+// place of the classic frames, dyed by metal.
 //
 //   - each spec: its archive's records in the game's own table, each canvas where the game draws it on the screen
 //   - each folder: one picture a frame at its record's canvas, edges hard; grey only where the band is drawn (all the
@@ -39,8 +39,13 @@ import { DFPalette } from '../../src/formats/dfPalette.js';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const specDir = join(root, 'tools/sprite-forge/specs');
 const ARENA2 = process.env.ARENA2_PATH;
-/** Each forged weapon: its animation set, the parts its records may show, and whether every texel is metal. */
+/**
+ * Each forged weapon: its animation set, the parts its records may show, and whether every texel is metal. A weapon
+ * whose fist is in sight (`rootSeen`) poses its forearm at the wrist (`joints`, each within its bounds, degrees).
+ */
 const WEAPONS = {
+  dagger: { type: WEAPON_TYPES.Dagger, parts: ['dagger'], allMetal: false, rootSeen: true,
+    joints: { lean: [-75, 75], swing: [-50, 50] } },
   longblade: { type: WEAPON_TYPES.LongBlade, parts: ['blade'], allMetal: true },
   fists: { type: WEAPON_TYPES.Melee, parts: ['fist', 'boot'], allMetal: false },
 };
@@ -54,8 +59,8 @@ const table = (spec, kind) => JSON.parse(readFileSync(join(specDir, `${stem(spec
 const frameCount = (spec) => spec.records.reduce((n, rec) => n + rec.frames, 0);
 const grey = (d, i) => d[i] === d[i + 1] && d[i + 1] === d[i + 2];
 
-test('FP0: the forged archives are the long blade and the fists', () => {
-  assert.deepEqual(specs.map((s) => s.archive), ['WEAPON04.CIF', 'WEAPON10.CIF']);
+test('FP0: the forged archives are the dagger, the long blade and the fists', () => {
+  assert.deepEqual(specs.map((s) => s.archive), ['WEAPON02.CIF', 'WEAPON04.CIF', 'WEAPON10.CIF']);
 });
 
 test('FP1: each spec is its archive\'s table - each record its state\'s, its canvas where the game draws it', () => {
@@ -86,7 +91,8 @@ test('FP1: each spec is its archive\'s table - each record its state\'s, its can
         const src = spec.records[rec.mirror];
         assert.ok(!('mirror' in src), `${at} mirrors a record that is drawn`);
         assert.equal(rec.screen[0], NATIVE_W - src.screen[0] - src.canvas[0], `${at}: its source's place, mirrored`);
-        assert.equal(rec.canvas[0], src.canvas[0], at);
+        // a narrower one (WEAPON02's strike down right) is the flip cut short on its inner side
+        assert.ok(rec.canvas[0] <= src.canvas[0], at);
         assert.equal(rec.part, src.part, at);
       }
     });
@@ -114,7 +120,8 @@ test('FP2: each folder holds one picture a frame at its canvas, edges hard; grey
           if (WEAPONS[spec.weapon].allMetal) assert.ok(grey(p.data, i), `${at}: texel ${i / 4} is not grey`);
           if (rec.part === 'boot') assert.ok(!grey(p.data, i), `${at}: texel ${i / 4} of a boot is grey`);
         }
-        assert.ok(opaque > 100, `${at} draws`);
+        // the dagger's strike down ends with only its point in sight, as Daggerfall's (44 texels)
+        assert.ok(opaque > 30, `${at} draws`);
       }
     });
     if (!WEAPONS[spec.weapon].allMetal) assert.ok(greys > 1000 && colours > 1000, `${spec.archive}: ${greys} grey, ${colours} not`);
@@ -228,7 +235,7 @@ const FIST_REACH = Object.fromEntries(
     .map((m) => [m[1], [Number(m[2]), Number(m[3])]]),
 );
 
-test('FP8: the poses - one a fitted frame, the hand off the screen and below its middle, within an arm\'s reach; a kick bends its ankle, a punch its hand to a fist', () => {
+test('FP8: the poses - one a fitted frame, the hand off the screen and below its middle (a dagger\'s fist in sight), within an arm\'s reach; a kick bends its ankle, a punch its hand to a fist, a dagger\'s forearm turns at the wrist', () => {
   assert.deepEqual(Object.keys(HAND_JOINTS), ['knuckle', 'fold', 'spread', 'thumb_in', 'thumb_bend', 'wrist', 'tilt']);
   for (const spec of specs) {
     const fit = table(spec, 'fit');
@@ -237,18 +244,23 @@ test('FP8: the poses - one a fitted frame, the hand off the screen and below its
     for (const [key, p] of Object.entries(fit)) {
       const at = `${spec.archive} ${key}`;
       const part = spec.records[Number(key.split(':')[0])].part;
+      const W = WEAPONS[spec.weapon];
       // a kick's ankle flexes through its swing: a boot's pose may bend its joint, within reason; a punch's hand is the
-      // arm's, its joints held to a fist
-      const joints = part === 'boot' && 'bend' in p ? ['bend'] : part === 'fist' && 'knuckle' in p ? Object.keys(HAND_JOINTS) : [];
+      // arm's, its joints held to a fist; a dagger's forearm turns at the wrist behind the fist that holds it
+      const joints = part === 'boot' && 'bend' in p ? ['bend'] : part === 'fist' && 'knuckle' in p ? Object.keys(HAND_JOINTS)
+        : Object.keys(W.joints ?? {});
       assert.deepEqual(Object.keys(p).sort(), ['base', 'depth', 'roll', 'tip', ...joints].sort(), at);
       if ('bend' in p) assert.ok(Math.abs(p.bend) <= 60, `${at}: bend ${p.bend}`);
       for (const [n, [lo, hi]] of Object.entries(HAND_JOINTS)) if (n in p) assert.ok(p[n] >= lo - 5 && p[n] <= hi + 5, `${at}: ${n} ${p[n]}`);
       if (part === 'fist' && 'knuckle' in p) {   // a fist, from a tight one to a loose one curled round a tunnel
         for (const n of ['knuckle', 'fold']) assert.ok(p[n] >= FIST_REACH[n][0] - 5 && p[n] <= FIST_REACH[n][1] + 5, `${at}: a fist's ${n} (${p[n]})`);
       }
+      for (const [n, [lo, hi]] of Object.entries(W.joints ?? {})) assert.ok(p[n] >= lo && p[n] <= hi, `${at}: ${n} ${p[n]}`);
       const [u, v] = p.base;
-      assert.ok(u <= 0 || u >= NATIVE_W || v >= NATIVE_H, `${at}: the hand at ${u}, ${v} is on the screen`);
-      assert.ok(v >= NATIVE_H / 2, `${at}: the hand over the eye`);
+      if (!W.rootSeen) {
+        assert.ok(u <= 0 || u >= NATIVE_W || v >= NATIVE_H, `${at}: the hand at ${u}, ${v} is on the screen`);
+        assert.ok(v >= NATIVE_H / 2, `${at}: the hand over the eye`);
+      }
       assert.ok(p.depth >= 0.12 && p.depth <= 0.9, `${at}: depth ${p.depth}`);
       for (const n of [...p.base, ...p.tip, p.roll]) assert.ok(Number.isFinite(n), at);
     }
@@ -264,7 +276,8 @@ test('FP8b: a key, typed by hand, names a fitted frame and is a pose of its kind
       const at = `${spec.archive} key ${key}`;
       assert.ok(key in fit, `${at} names no fitted frame`);
       assert.deepEqual(Object.keys(p).filter((k) => k !== 'bend' && k !== 'hold' && !(k in HAND_JOINTS)).sort(), ['base', 'depth', 'roll', 'tip'], at);
-      for (const n of p.hold ?? []) assert.ok(n in HAND_JOINTS && n in p, `${at}: holds ${n}`);   // a held joint is the key's
+      // a held joint is the key's, and so is a held part of its place: its root's screen point or its turn (fpfit.py PLACES)
+      for (const n of p.hold ?? []) assert.ok((n in HAND_JOINTS || n === 'base' || n === 'roll') && n in p, `${at}: holds ${n}`);
       for (const n of [...p.base, ...p.tip, p.depth, p.roll]) assert.ok(Number.isFinite(n), at);
     }
   }

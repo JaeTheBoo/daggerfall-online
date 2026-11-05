@@ -3,10 +3,10 @@
 The first-person forge makes the game's own first-person weapon frames. It renders a weapon of its own in Blender, seen
 by the player's eye, into every record and frame of a Daggerfall first-person archive (`WEAPON*.CIF`), at each
 record's own size. The game wears those frames in place of Daggerfall's, dyed by metal as the classic frames are.
-WEAPON04.CIF and WEAPON10.CIF are forged: the long blade every sword swings, from the tanto to the dai-katana, and the
-bare-handed fighter's punches and kicks. So are the climbing arms, the hands the enhanced climb draws on the wall,
-opening and closing. It is the sprite forge's workflow (`07-Rendering/Sprite-Forge.md`) turned on the first-person
-view.
+WEAPON02.CIF, WEAPON04.CIF and WEAPON10.CIF are forged: the dagger in its gauntleted fist, the long blade every sword
+swings, from the tanto to the dai-katana, and the bare-handed fighter's punches and kicks. So are the climbing arms,
+the hands the enhanced climb draws on the wall, opening and closing. It is the sprite forge's workflow
+(`07-Rendering/Sprite-Forge.md`) turned on the first-person view.
 
 ## How it works
 
@@ -87,6 +87,26 @@ view.
   climbing hands its left (the right mirrored). The root is the elbow. Its look is its garments, one a layer: the arm's
   (a linen sleeve) and the hand's (a leather glove, `gauntlet`). An outfit names a garment a layer, so armour is a
   garment more, swapped without the rest.
+- **The dagger.** `tools/sprite-forge/fpdagger.py` makes WEAPON02's dagger and the arm that holds it as one part. Its
+  root is the grip's middle inside the fist and its axis runs up the blade, so a pose places the fist and the point on
+  the screen. The blade is `blades.py`'s at a dagger's size, flat down its middle with a groove either side. A brass
+  crossguard spans its root along the edges, three green stones set in each face and flat horns fanning up beside the
+  blade, the outer ones longer and curling out. A small skull is the pommel.
+- **The dagger's arm.** The hand holding the dagger is the arm every picture wears, the right one: the punches' arm in
+  its garments, at the punches' sizes (`fpdagger.py` `arm_shape`) and in their grade (`ARM_FROM`), whatever the
+  dagger's tables say. So it looks the same whatever the hand holds. Only the dagger is fitted and graded to the
+  archive. In the fit alone, the sleeve is read against Daggerfall's texels off the band, where its dagger hand's sleeve
+  is drawn (`FIT_CLASSES`).
+- **The dagger's grip.** The fist closes on the grip as the bow fist closes on its stave (`fpbow.py` `grip`): the grip
+  laid in front of the knuckles where the closed hand wraps most of its round, each finger closed until it touches it,
+  then the thumb. The flats face the palm and the back of the hand; the edges run along the forearm. The forearm turns
+  at the wrist while the fist keeps hold (`lean` toward the palm, `swing` toward the little finger), fitted with the
+  pose. The fist is in sight, so the hand rule does not keep it off the screen (`root_seen`). Its elbow is kept off
+  the screen instead (`fpfit.py` `elbow_off`): the forearm always runs out of the view, as Daggerfall's does.
+- **The dagger's seeds.** Its outline runs from the forearm through the fist to the point, so its long axis finds no
+  root. A frame is seeded from its classes instead (`fpdagger.py` `seed`): the point is the metal farthest from the
+  glove, the fist the glove beside the blade's near end, and the fist's width gives its depth. Where no glove is drawn,
+  the fist is below the screen under the blade.
 - **The punch.** The arm's hand closed in a fist, the thumb across the fingers' middle joints: its joints are fitted as
   the climbing hand's are, held between a tight fist and a loose one curled round a tunnel (`fphand.FIST_JOINTS`). The
   idle is the loose one, raised the right way up and seen down its knuckle line from the thumb's side: the index
@@ -153,7 +173,9 @@ view.
   hand stepped through the series' keys (`fpforge.py` `series_poses`). The grip runs from holding the stone to an open
   hand, the reach from a closed claw to a spread hand. Each frame is the painting's canvas grown by the series' `pad`,
   so open fingers have room.
-- **Mirrors.** Daggerfall's right-hand strikes are its left-hand ones flipped: WEAPON04's records 4 and 5 are 3 and 2.
+- **Mirrors.** Daggerfall's right-hand strikes are its left-hand ones flipped: WEAPON04's and WEAPON02's records 4 and
+  5 are 3 and 2. WEAPON02's record 5 is two columns narrower than record 2: the flip is cut short on its inner side. A
+  right hand cannot be turned into its mirror, so the dagger's flipped strikes are never fitted.
   A spec record with `mirror` is its source's whole screen flipped, then cut to its own canvas. It is never fitted.
 - **Fitting the shape.** `fpfit.py --shape` fits the lens and the weapon's proportions over every frame in its fitted
   pose. The weapon's length is fixed: the depths set the scale.
@@ -218,8 +240,8 @@ view.
 
 Blender runs as a Python module: `pip install bpy==5.2.3` (Python 3.13). Fitting needs `scipy` and `cma` beside it.
 
-The long blade's run; the fists' is the same with `WEAPON10`. The climbing arms' is the same with `CLIMB`, its
-reference read from its paintings with no ARENA2 (`node tools/sprite-forge/reference.mjs
+The long blade's run; the fists' and the dagger's are the same with `WEAPON10` and `WEAPON02`. The climbing arms' is
+the same with `CLIMB`, its reference read from its paintings with no ARENA2 (`node tools/sprite-forge/reference.mjs
 tools/sprite-forge/specs/CLIMB.json /tmp/ref-CLIMB.json`) and its frames written with `--out public/art/climb`.
 The casting hands' is the same with `CAST`, its reference read from the casting archives (`ARENA2_PATH=...
 node tools/sprite-forge/reference.mjs tools/sprite-forge/specs/CAST.json /tmp/ref-CAST.json`) and its frames written
@@ -285,11 +307,12 @@ DFU has no art of its own between the mods' frames and the classic ones.
 
 - `tools/sprite-forge/` - `fpforge.py`, `fpfit.py`, `fprefine.py`, `fpcolour.py`, `fpspell.py`, `fprun.py`,
   `fpmodel.py`, `fparm.py`, `fphand.py`, `fpstage.py`, `fpmetals.py` and `blades.py` (each metal's blade),
-  `fparmour.py` (each armour set's gauntlets and boots), and the tables beside `specs/WEAPON04.json`,
-  `specs/WEAPON10.json`, `specs/CLIMB.json`, `specs/CAST.json` and `specs/RUN.json` (keys among them); `reference.mjs`
-  reads a CIF archive, a spec's pictures, and a casting spec's archives
-- `public/art/studio/forge/WEAPON04/`, `public/art/studio/forge/WEAPON10/` - the frames; `public/art/climb/` - the
-  climbing arms'; `public/art/run/` - the running arms'
+  `fparmour.py` (each armour set's gauntlets and boots), `fpdagger.py` (the dagger and the arm that holds it), and the
+  tables beside `specs/WEAPON02.json`, `specs/WEAPON04.json`, `specs/WEAPON10.json`, `specs/CLIMB.json`,
+  `specs/CAST.json` and `specs/RUN.json` (keys among them); `reference.mjs` reads a CIF archive, a spec's pictures, and
+  a casting spec's archives
+- `public/art/studio/forge/WEAPON02/`, `public/art/studio/forge/WEAPON04/`, `public/art/studio/forge/WEAPON10/` - the
+  frames; `public/art/climb/` - the climbing arms'; `public/art/run/` - the running arms'
 - `src/combat/climbForge.js` - the climbing frames' catalogue, a frame by how open a hand is and its box;
   `src/combat/climbHands.js` - each hand's openness and the draw
 - `src/combat/castForge.js` - the casting frames' catalogue, a record's layers; `src/combat/fpsSpellCasting.js`
@@ -315,8 +338,15 @@ DFU has no art of its own between the mods' frames and the classic ones.
 
 ## Open
 
-- WEAPON04.CIF and WEAPON10.CIF are forged. The staff, dagger, mace, flail, warhammer, battleaxe, bow and claws
-  (WEAPON01, 02, 05 to 09 and 11) need weapons and specs of their own.
+- WEAPON02.CIF, WEAPON04.CIF and WEAPON10.CIF are forged. The staff, mace, flail, warhammer, battleaxe, bow and claws
+  (WEAPON01, 05 to 09 and 11) need weapons and specs of their own.
+- The dagger's outlines overlap Daggerfall's by 0.75 a frame, the strike down's second frame (0.57) and the idle (0.59)
+  lowest. Most of the gap is the arm: Daggerfall's dagger hand wears a long, bulky gauntlet, and the forge's wears the
+  punches' arm, as every picture does. The fist's turn is held where Daggerfall's is, its curled fingers to the eye
+  (`specs/WEAPON02-keys.json`): the outline alone turned it to its thumb's side.
+- The dagger's sleeve is drawn in the metal band, as every arm's is, so the game dyes it with the dagger's metal. The
+  armour sets do not dress the dagger hand yet: a set's frames are named as a metal's are (`fparmour.py`), and a
+  dagger's frame already names its metal.
 - The outlines overlap Daggerfall's by 0.969 a frame for the long blade and 0.923 for the fists, the fists' idle by
   0.91. Each frame's brightness is off by 19 of 255 a texel where both draw for the blade, 18 for the fists, 15 for the
   idle. The lowest are the blade's strike up (0.87 at its last frame) and the kicks' strike left and strike up (0.87 at
