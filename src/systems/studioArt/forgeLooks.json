@@ -480,6 +480,7 @@
      "attack_axe",
      "attack_sword",
      "hurt",
+     "idle",
      "bow",
      "death",
      "fallen"
@@ -508,6 +509,7 @@
      "attack_axe",
      "attack_sword",
      "hurt",
+     "idle",
      "bow",
      "death",
      "fallen"
@@ -536,6 +538,7 @@
      "attack_axe",
      "attack_sword",
      "hurt",
+     "idle",
      "bow",
      "death",
      "fallen"
@@ -918,6 +921,7 @@
      "attack_axe",
      "attack_sword",
      "hurt",
+     "idle",
      "bow",
      "death",
      "fallen"
@@ -946,6 +950,7 @@
      "attack_axe",
      "attack_sword",
      "hurt",
+     "idle",
      "bow",
      "death",
      "fallen"
