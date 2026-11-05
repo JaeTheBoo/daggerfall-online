@@ -100,6 +100,7 @@ class Eye:
         self.rest = {part: v for part, (v, _, _) in self.ids.items()}   # each part's mesh before its joints bend it
         self.hide = {n: _camera_switch(self.M[n]) for n in self.names}   # a material hidden from the eye (its layer's)
         self._own = {}   # a part in a record's own shape (`drawn`)
+        self._moved = set()   # the parts whose mesh holds other vertices than the archive's rest
         bpy.context.scene.cycles.transparent_max_bounces = 64   # a ray through a hidden hand crosses every finger
         self.tmp = os.path.join(tempfile.mkdtemp(), 'f.png')
 
@@ -157,6 +158,11 @@ class Eye:
         if fpmodel.joints(self.weapon, part) or S is not fpmodel.SHAPE:   # bent as the pose bends it, in its shape
             ob.data.vertices.foreach_set('co', fpmodel.posed(self.weapon, part, rest, pose, S).ravel())
             ob.data.update()
+            self._moved.add(part)
+        elif part in self._moved:   # a record drawn in its own shape went before: the archive's mesh again
+            ob.data.vertices.foreach_set('co', rest.ravel())
+            ob.data.update()
+            self._moved.discard(part)
         ob.matrix_world = Matrix(self.matrix(pose, part, S).tolist())
         fpstage.set_lights(fpstage.light_for(record))
         work = stage.render_rgba(self.tmp)

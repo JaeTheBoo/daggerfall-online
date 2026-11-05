@@ -4,9 +4,9 @@ The first-person forge makes the game's own first-person weapon frames. It rende
 by the player's eye, into every record and frame of a Daggerfall first-person archive (`WEAPON*.CIF`), at each
 record's own size. The game wears those frames in place of Daggerfall's, dyed by metal as the classic frames are.
 WEAPON04.CIF, WEAPON08.CIF and WEAPON10.CIF are forged: the long blade every sword swings, from the tanto to the
-dai-katana, the battleaxe, and the bare-handed fighter's punches and kicks. So are the climbing arms, the hands the enhanced climb draws on the wall,
-opening and closing. It is the sprite forge's workflow (`07-Rendering/Sprite-Forge.md`) turned on the first-person
-view.
+dai-katana, the battleaxe, and the bare-handed fighter's punches and kicks. So are the climbing arms, the hands the
+enhanced climb draws on the wall, opening and closing. It is the sprite forge's workflow
+(`07-Rendering/Sprite-Forge.md`) turned on the first-person view.
 
 ## How it works
 
@@ -31,7 +31,9 @@ view.
   one frame drawn apart is refined last by real renders (`tools/sprite-forge/fprefine.py`): its pose, its joints, its
   own light and shape, each try rendered quickly and scored on its outline and its brightness mapped onto Daggerfall's.
   Boxes the spec marks (`weigh`) are what the eye reads first, so their brightness counts more: the idle's ring and
-  hollow. The result is written as the record's key, its joints held, so the archive's fits keep it.
+  hollow. The result is written as the record's key, its joints held, so the archive's fits keep it. A frame of a
+  record of several (`--frame`) has its pose alone refined so: its light and shape are its record's, shared by its
+  frames.
 - **The weapon.** `tools/sprite-forge/fpmodel.py` makes each weapon from numbers in its own space: its root at the
   origin, its axis up. Tubes are lofts of rings; a hand and a foot are blended blobs, made once in Blender. The same
   mesh goes to the renderer (`build`) and to the fitter (`triangles`), so what is fitted is what is drawn. Its sizes are
@@ -47,12 +49,17 @@ view.
   rib raised and its edge notched square; mithril a needle with twin fullers; adamantium a ribbed wedge. Ebony curves,
   its back notched; orcish flares, its back hooked; daedric's front edge waves, its back is barbed and veins glow
   inside its bevels. Steel's is the fitted blade.
-- **The battleaxe.** `tools/sprite-forge/axes.py` makes it: a wooden haft from the hand, an iron socket that swells
-  from it, a groove and a ring by its top, and a spike. A broad bearded bit stands on one side, its edge bowed out
-  and hanging below the socket. A smaller bit stands on the other, a notch cut in its top. Each bit is flat, its edge
-  bevelled, each face its own strip. The root is the hand, the far end the spike's point. The head is hammered metal
-  and the haft wood, which is graded as any other material is. Daggerfall drew the strike up from below with the haft
-  running at the eye, so that record has a shorter haft of its own (`WEAPON08-shape.json` `records`).
+- **The battleaxe.** `tools/sprite-forge/axes.py` makes it: a wooden haft from the hand and a bulbous iron socket, a
+  lip where the haft enters it. Over the socket a band of the haft's wood shows under a collar, and a long spike
+  rises from that. A broad crescent bit stands on one side, its edge bowed far out. A long back bit stands on the
+  other, flaring on its own curve to nearly a point, and a short prong stands from the socket under it. The back bit
+  may have a spur and a notch on its top; the fitted axe has neither. Each face of a bit falls from a ridge to its top
+  and foot, so it is two planes, and each has its edge's bevel: one half catches the lamp while the other falls dark, as
+  Daggerfall's faces do.
+- **The battleaxe's records.** The root is the hand, the far end the spike's point. The head is hammered metal and the
+  haft wood, which is graded as any other material is. Daggerfall drew the strike up from below with the haft running
+  at the eye, so that record has a shorter haft of its own (`WEAPON08-shape.json` `records`). The idle and the
+  weakest frames of the diagonal strikes and the strike up are refined last by their renders (`fprefine.py`).
 - **The metals' frames.** `tools/sprite-forge/fpmetals.py` renders WEAPON04's frames once for each other metal, at the
   same poses, lights and grade, with that metal's blade in hand. A daedric vein's glow is a material of its own, never
   grey, so it keeps its colour.
@@ -180,8 +187,8 @@ view.
 
 Blender runs as a Python module: `pip install bpy==5.2.3` (Python 3.13). Fitting needs `scipy` and `cma` beside it.
 
-The long blade's run; the fists' is the same with `WEAPON10`, the battleaxe's with `WEAPON08`. The climbing arms' is the same with `CLIMB`, its
-reference read from its paintings with no ARENA2 (`node tools/sprite-forge/reference.mjs
+The long blade's run; the fists' is the same with `WEAPON10`, the battleaxe's with `WEAPON08`. The climbing arms' is
+the same with `CLIMB`, its reference read from its paintings with no ARENA2 (`node tools/sprite-forge/reference.mjs
 tools/sprite-forge/specs/CLIMB.json /tmp/ref-CLIMB.json`) and its frames written with `--out public/art/climb`.
 
 ```
@@ -256,9 +263,9 @@ DFU has no art of its own between the mods' frames and the classic ones.
 
 - WEAPON04.CIF, WEAPON08.CIF and WEAPON10.CIF are forged. The staff, dagger, mace, flail, warhammer, bow and claws
   (WEAPON01, 02, 05 to 07, 09 and 11) need weapons and specs of their own.
-- The battleaxe's outlines overlap Daggerfall's by 0.836 a frame, each frame's brightness off by 22 of 255 a texel.
-  The lowest are the strike up's first and last frames (0.705, 0.717) and the idle (0.772). Its light ranks with
-  Daggerfall's at 0.61.
+- The battleaxe's outlines overlap Daggerfall's by 0.886 a frame, each frame's brightness off by 20 of 255 a texel.
+  The lowest are the strike up's last and first frames (0.719, 0.781). Its light ranks with Daggerfall's at 0.66. Its
+  socket is drawn whiter than Daggerfall's, and the haft's near highlight more orange.
 - The battleaxe has one head for every metal, dyed: it has no metal's own shape yet, as the long blade has.
 - The battleaxe's strike down right (record 5) is fitted, not mirrored. Daggerfall drew it as strike down left
   flipped, but on a canvas a pixel narrower and three taller, so the mirror's rule does not hold.

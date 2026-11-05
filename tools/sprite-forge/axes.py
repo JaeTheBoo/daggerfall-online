@@ -1,5 +1,6 @@
-"""The battleaxe (WEAPON08.CIF), made from numbers: a wooden haft, an iron socket with a ring under a spike, a broad
-bearded bit on one side and a smaller notched bit on the other.
+"""The battleaxe (WEAPON08.CIF), made from numbers: a wooden haft, a bulbous iron socket, a band of the haft's wood
+showing between it and a collar, a long spike over that, a broad bearded bit on one side and a smaller notched bit on
+the other, a spur rising from the back bit's top.
 
 The axe lies in its own frame, in metres: its root at the origin where the hand holds the haft, the haft up +Z, the
 bits along X (the broad one +X) and their faces toward -Y and +Y. Each face of a bit is its own strip, the flat and
@@ -10,8 +11,9 @@ import numpy as np
 AXE = {
     'haft_len': 0.62,    # metres from the hand to the socket's foot
     'haft_r': 0.017,     # the haft's radius at the hand
-    'sock_len': 0.15,    # the socket's height, from the haft to the spike's foot
+    'sock_len': 0.15,    # the socket's height, from its lip on the haft to the band
     'sock_r': 0.026,     # the socket's radius at its widest
+    'band_h': 0.012,     # the band of wood between the socket and the spike's collar
     'spike_len': 0.08,   # the spike over the socket
     'spike_r': 0.016,    # the spike's radius at its foot
     'bit_h': 0.1,        # a bit's height where it leaves the socket
@@ -22,9 +24,16 @@ AXE = {
     'neck': 1.8,         # how a bit flares from the socket to its edge: 1 straight, more a narrow neck
     'back_reach': 0.11,  # the back bit's reach
     'back_h': 0.16,      # its edge's height
+    'back_neck': 1.0,    # how the back bit flares to its edge: 1 straight, as a squared blade's
+    'back_drop': 0.0,    # how far its edge's middle hangs below the socket's (below 0, rises): where its point is
     'notch': 0.3,        # the notch in the back bit's top, over its edge's height
+    'spur': 0.15,        # the spur rising from the back bit's top, over the bit's height by the socket
+    'spur_at': 0.3,      # where along the back bit's reach it rises
     'bit_t': 0.012,      # a bit's half-thickness by the socket
     'bevel': 0.25,       # the share of a bit's reach its edge's bevel takes
+    'prong': 0.0,        # the prong standing from the socket under the back bit, its length (m): 0 none
+    'ridge': 0.0,        # how far each face falls from a ridge out to its top and foot, over its thickness: 0 flat
+    'ridge_at': 0.5,     # where the ridge runs across the bit, from its foot (0) to its top (1)
 }
 S_ROWS, W_ROWS = 24, 32   # a bit's grid: out from the socket, and along its edge
 RING = 28                 # points round the haft and the socket
@@ -32,7 +41,7 @@ RING = 28                 # points round the haft and the socket
 
 def length(S):
     """The hand to the spike's point: the length a pose aims along."""
-    return S['haft_len'] + S['sock_len'] + S['spike_len']
+    return S['haft_len'] + S['sock_len'] + S.get('band_h', 0.0) + S['spike_len']
 
 
 def _grid(P):
@@ -51,44 +60,49 @@ def _strip(A, B):
 
 def _bit(S, side):
     """One bit: `side` 1 the broad one (+X), -1 the back one. Answers its pieces, each (vertices, triangles)."""
-    zc = S['haft_len'] + 0.5 * S['sock_len']
+    zc = S['haft_len'] + 0.55 * S['sock_len']
     broad = side > 0
     reach = S['bit_reach'] if broad else S['back_reach']
     edge_h = S['edge_h'] if broad else S['back_h']
-    drop = S['drop'] if broad else 0.0
+    drop = S['drop'] if broad else S.get('back_drop', 0.0)
     arc = S['arc'] if broad else 0.08
     start = S['sock_r'] * 0.7    # the bit's root sits inside the socket
     bev = 1.0 - S['bevel']
 
     def rows(s):
         s = np.asarray(s)
-        k = s ** max(S['neck'], 0.2)
+        k = s ** max(S['neck'] if broad else S.get('back_neck', S['neck']), 0.2)
         half = 0.5 * S['bit_h'] + (0.5 * edge_h - 0.5 * S['bit_h']) * k
         mid = zc - drop * k
         lo, hi = mid - half, mid + half
-        if not broad:   # the notch: the top dips in a step between the socket and the edge
+        if not broad:
+            # the spur rises from the top, and the notch dips it in a step between the socket and the edge
+            spur = np.maximum(0.0, 1.0 - np.abs(s - S.get('spur_at', 0.3)) / 0.12) * S.get('spur', 0.0) * S['bit_h']
             dip = np.exp(-((s - 0.5) / 0.14) ** 2) * S['notch'] * edge_h
-            hi = hi - dip
+            hi = hi + spur - dip
         return lo, hi
 
-    def surface(s0, s1, face):
+    ra = float(np.clip(S.get('ridge_at', 0.5), 0.1, 0.9))
+
+    def surface(s0, s1, face, w0=0.0, w1=1.0):
         s = np.linspace(s0, s1, S_ROWS + 1)[:, None]
-        w = np.linspace(0.0, 1.0, W_ROWS + 1)[None, :]
+        w = np.linspace(w0, w1, W_ROWS // 2 + 1 if (w0, w1) != (0.0, 1.0) else W_ROWS + 1)[None, :]
         lo, hi = rows(s)
         z = lo + (hi - lo) * w
         x = side * (start + reach * s + reach * arc * s ** 2 * np.sin(np.pi * w))
         t = S['bit_t'] * (1.0 - 0.45 * np.minimum(s, bev))            # thinning out toward the bevel
         t = np.where(s > bev, S['bit_t'] * (1.0 - 0.45 * bev) * (1.0 - s) / max(1.0 - bev, 1e-6), t)
-        t = np.maximum(t, 0.0004) + 0.0 * w
+        off = np.where(w < ra, (ra - w) / ra, (w - ra) / (1.0 - ra))   # 0 on the ridge, 1 at the top and foot
+        t = np.maximum(t * (1.0 - S.get('ridge', 0.0) * off), 0.0004)
         return np.stack([x + 0.0 * w, face * t, z], axis=-1)
     pieces = []
-    for face in (-1.0, 1.0):
+    for face in (-1.0, 1.0):   # each face's flat and bevel, each split at the ridge: four planes a face
         for s0, s1 in ((0.0, bev), (bev, 1.0)):
-            P = surface(s0, s1, face)
-            v, t = _grid(P)
-            if (face * side) > 0:
-                t = t[:, ::-1]
-            pieces.append((v, t))
+            for w0, w1 in ((0.0, ra), (ra, 1.0)):
+                v, t = _grid(surface(s0, s1, face, w0, w1))
+                if (face * side) > 0:
+                    t = t[:, ::-1]
+                pieces.append((v, t))
     # the rims along the bit's top and foot, each its own strip, joining the two faces
     for col in (0, W_ROWS):
         F, B = surface(0.0, 1.0, -1.0)[:, col], surface(0.0, 1.0, 1.0)[:, col]
@@ -125,21 +139,37 @@ def _haft(S):
 
 
 def _socket(S):
-    """The socket: swelling from the haft, a groove and a ring by its top, a dome, then the spike to its point."""
+    """The head's turned pieces, each (vertices, triangles, material): the socket, a bulb from a lip on the haft, wide
+    over most of its height and narrowing to its top; the band of wood over it; the collar and the spike to its
+    point."""
     h0, L, R, hr = S['haft_len'], S['sock_len'], S['sock_r'], S['haft_r'] * 1.12
-    u = np.array([0.0, 0.04, 0.12, 0.3, 0.5, 0.66, 0.72, 0.75, 0.8, 0.83, 0.86, 0.9, 0.95, 1.0])
-    k = np.array([0.0, 0.25, 0.6, 0.9, 1.0, 0.92, 0.62, 0.55, 0.55, 0.62, 1.02, 1.02, 0.72, 0.55])
-    z = h0 - 0.01 + u * (L + 0.01)
-    r = hr * 1.05 + (R - hr * 1.05) * k
-    sz = h0 + L + S['spike_len'] * np.array([0.0, 0.2, 0.45, 0.7, 0.9, 1.0])
-    sr = S['spike_r'] * np.array([1.0, 0.9, 0.66, 0.4, 0.14, 0.0])
-    sr[0] = min(S['spike_r'], r[-1])
-    return _lathe(np.concatenate([z, sz[1:]]), np.concatenate([r, sr[1:]]), caps=(True, False))
+    u = np.array([0.0, 0.03, 0.06, 0.1, 0.2, 0.4, 0.6, 0.75, 0.86, 0.94, 1.0])
+    f = np.array([0.15, 0.25, 0.12, 0.45, 0.85, 1.0, 1.0, 0.92, 0.72, 0.55, 0.45])   # the haft's girth 0, its widest 1
+    body = _lathe(h0 + u * L, hr + (R - hr) * f, caps=(True, True))
+    top = h0 + L
+    bh = S.get('band_h', 0.012)
+    band = _lathe(np.array([top - 0.002, top + bh + 0.002]), np.full(2, 0.72 * R))
+    sz = top + bh + np.array([0.0, 0.002, 0.008, 0.012, 0.016]) * (R / 0.03)
+    sr = R * np.array([0.8, 0.86, 0.86, 0.74, 0.62])
+    tz = sz[-1] + (S['spike_len'] - (sz[-1] - top - bh)) * np.array([0.25, 0.5, 0.75, 0.92, 1.0])
+    tr = np.minimum(S['spike_r'], sr[-1]) * np.array([0.85, 0.62, 0.36, 0.13, 0.0])
+    spike = _lathe(np.concatenate([sz, tz]), np.concatenate([sr, tr]), caps=(True, False))
+    return [(*body, 0), (*band, 1), (*spike, 0)]
+
+
+def _prong(S):
+    """The prong under the back bit: a short cone out of the socket's side (-X), below the bit's root."""
+    n = max(S.get('prong', 0.0), 1e-4)
+    z = np.array([0.0, 0.3, 0.7, 1.0]) * n
+    v, t = _lathe(z, np.array([1.0, 0.8, 0.45, 0.0]) * 0.22 * S['sock_r'], caps=(True, False))
+    at = S['haft_len'] + 0.55 * S['sock_len'] - 0.5 * S['bit_h'] - 0.25 * S['sock_r']
+    out = np.stack([-(S['sock_r'] * 0.8 + v[:, 2]), v[:, 1], at + v[:, 0]], axis=1)   # turned to point out along -X
+    return out, t[:, ::-1]
 
 
 def battleaxe(S):
     """The axe's (vertices, triangles, material a triangle): materials 0 the head's metal, 1 the haft's wood."""
-    pieces = [(*_haft(S), 1), (*_socket(S), 0)]
+    pieces = [(*_haft(S), 1), *_socket(S), (*_prong(S), 0)]
     for side in (1, -1):
         pieces += [(v, t, 0) for v, t in _bit(S, side)]
     vs, ts, ms, base = [], [], [], 0
