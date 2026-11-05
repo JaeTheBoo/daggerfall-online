@@ -152,5 +152,6 @@ test('AUDIT WORLD7/8 B1/B4/C2: the stamp is the RELAY\'s millisecond - under an 
   assert.match(d, /f\._diedAt = _n == null \? sf\.died : Math\.min\(sf\.died, _n\); \}/, 'B4: the memory\'s stamp never ahead of now');
   assert.match(d, /const _t = Number\.isFinite\(rec\.t\) \? \(_now == null \? rec\.t : Math\.min\(rec\.t, _now\)\) : _now;/, 'C2: the loot record\'s stamp never ahead of now');
   assert.match(d, /f\._diedAt \?\?= _wallNow\(\);   \/\/ AUDIT WORLD7\/8 B6/, 'B6: the quest pool\'s remove door stamps too');
-  assert.match(d, /const RESPAWN_BURST = 4;/, 'B9');
+  assert.match(rd('src/systems/dungeon/dungeonRespawn.js'), /export const RESPAWN_BURST = 4;/, 'B9: the sweep the host and the game server share');
+  assert.match(d, /if \(_authority\) sweepRespawns\(foes, _layoutFoes, /, 'B9: the host sweeps its foes through it');
 });

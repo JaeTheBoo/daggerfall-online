@@ -176,7 +176,7 @@ import { tickPlayerMinutes, claimMagicRounds, runMagicRoundsFor, playerWeaponHit
 import { mintSharedStamp, hitPoisonOf, hitSpellOf, hitSpellFields, HIT_ARROWS_MAX, wallMsForClassicMinutes, validFoeRecord, validSharedFoe, FOE_HEALTH_MAX, FOES_FRAME_MAX, CELL_FRAME_RECORDS_MAX } from '../net/wire.js';   // AUDIT ONCRASH1 B4a/A3: the stream's door and the memory's, which this host had neither of   // WORLD8: the hour's respawn - DUNGEON-RESPAWN: the dungeon's own pace now (its respawnDue below), the wire's hour not imported (MAC-L1b: nothing shadowed)   // AUDIT WORLD6a B7: the memory's stamp, from the wire's one mint
 import { spendPoolLowest } from '../systems/chargen.js';
 import { doorSpellFor, consumeDoorSpell } from './shared.js';
-import { dungeonRespawnMs, dungeonRespawnDue } from '../systems/dungeon/dungeonRespawn.js';   // DUNGEON-RESPAWN: 20 minutes, an elite's 40   // PVPFIX: the armed Open spell on a crate's lock
+import { dungeonRespawnMsAt, dungeonRespawnDue, sweepRespawns, RESPAWN_SWEEP_S } from '../systems/dungeon/dungeonRespawn.js';   // DUNGEON-RESPAWN: 20 minutes, an elite's 40   // PVPFIX: the armed Open spell on a crate's lock
 import { triggerOpen, DOOR_SPELL_TEXT } from '../systems/mysticism.js';
 import { fetchBytes, ensureAudio, loadMagicRegistries, wireInfectionVideos, endRunToTitleMenu, exitToTitleMenu, sensesContext, wireDoorSpells, createDetectFeed, foeNearbyRecord, nearbyLootRecords, restFullyHealed, createRestDeps, fatigueLossMultiplierFor, realmSaveSink, playerFallDamage} from './shared.js';
 import { sayRealmSave } from '../systems/realmSaves.js';   // REALM P1.3: a save online lands in the realm; AUDIT REALM2 C2: said once it has
@@ -1448,7 +1448,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
   const _wildDungeon = isOnlinePage() && _wildRingRaw > 0;
   // DUNGEON-RESPAWN (the owner: "normal dungeons outside the zone 20mins respawn timer ... elite dungeons 40 mins"): this
   // dungeon's own respawn time - each foe and each container on its own clock from when it fell or was emptied
-  const _respawnMs = dungeonRespawnMs({ elite: !!dfLocation?.elite, wild: _wildDungeon, superTier: _superTier });
+  const _respawnMs = dungeonRespawnMsAt(dfLocation, { wild: _wildDungeon });
   // (the wire's respawnDue in its place: the hour at this dungeon's own pace for every call below - MAC-L1b: the wire's is not imported, nothing shadowed)
   const respawnDue = (stamp, now) => dungeonRespawnDue(stamp, now, _respawnMs);
   const _wildRing = _wildDungeon ? (_wildRingRaw || WILD_RINGS) : 0;
@@ -6329,16 +6329,15 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
     });
   }
   let _respawnSweptAt = -Infinity;
-  const RESPAWN_BURST = 4;   // AUDIT WORLD7/8 B9: rebuilds a sweep tick starts (each awaits its art and mints a batch)
   /** WORLD8: the sweep, once a second - the HOST rebuilds its layout's foes dead past the hour (the stream carries the
    *  rest); every client forgets the containers the room emptied past the hour and rolls its piles again. Offline the
    *  clock answers null and nothing is due (a save keeps its dead, DFU's own). */
   function respawnSweep(nowSeconds) {
-    if (nowSeconds - _respawnSweptAt < 1) return;
+    if (nowSeconds - _respawnSweptAt < RESPAWN_SWEEP_S) return;
     _respawnSweptAt = nowSeconds;
     const now = _wallNow();
     if (now == null) return;
-    if (_authority) { let n = 0; for (let i = 0; i < Math.min(_layoutFoes, foes.length) && n < RESPAWN_BURST; i++) { const f = foes[i]; if (f?.dead && respawnDue(f._diedAt, now) && respawnFoe(i)) n++; } }   // B9: a room cleared in one sitting comes back over a few seconds, not in one
+    if (_authority) sweepRespawns(foes, _layoutFoes, (foe) => respawnDue(foe._diedAt, now), respawnFoe);   // the game server stands its foes again by this same sweep (game-server/src/foes.js)
     for (const canon of [..._lootSeen]) {
       if (canon === _lootOpenKey) continue;   // a window I have open is mine until I close it (AUDIT WORLD4 C1); AUDIT WORLD7/8 C6: asked before the room's word is forgotten
       if (!respawnDue(_lootAt.get(canon), now)) continue;

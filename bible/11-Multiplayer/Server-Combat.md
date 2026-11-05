@@ -56,6 +56,21 @@ record does. The killer's client then credits the kill and stands the corpse as 
 An arrow's or a spell's blow carries the client's number in `dmg`, held to `GS_HIT_DMG_MAX`. The server does not
 judge those yet. Any other kind is refused.
 
+## A respawn
+
+Once each `RESPAWN_SWEEP_S`, the tick sweeps the room's dead foes with the sweep a client host runs
+(`src/systems/dungeon/dungeonRespawn.js` `sweepRespawns`). A foe that fell `respawnMs` ago or longer is built again
+from its layout record by the roster's own build: a new entity at full health on its marker, with its layout's
+hostility, the room's level and its own gender. One sweep starts at most `RESPAWN_BURST` rebuilds, so a room cleared
+at once comes back over a few seconds.
+
+`respawnMs` is `dungeonRespawnMsAt` of the room's location, the time a client host gives the same dungeon. The
+server's rooms are MAPS.BSA dungeons, never the zone's, so it is a regular or an elite dungeon's time. The clock is
+the tick's.
+
+The new foe has no killer, no trail and no record sent, so the next frame says its index is alive. A client
+rebuilds its puppet on that record, as it does for a room host's respawn (`applyFoeRecord`).
+
 ## The wire
 
 The frames go over the game server's own socket. The relay carries none of them.
@@ -97,6 +112,7 @@ dungeon takes its foes back where they stand.
 | Swing rate | The weapon animation's frames | **Departure.** A bank of `SWING_BANK` swings a foe, refilled every `SWING_FLOOR_S`. |
 | Damage | `FormulaHelper.CalculateAttackDamage` | Kept, rolled on the server from the record's sheet. A character with no record is rolled on a blank sheet (`stockSheet`). |
 | Waking | `EnemyMotor.MakeEnemyHostileToAttacker` (:186-214), `GameManager.MakeEnemiesHostile` | Kept. |
+| A respawn | None. A dead foe stays dead while its level stands, and a save keeps it dead. | **Departure**, the one a client host makes online: a dead layout foe stands again after the dungeon's respawn time, through `sweepRespawns`. The server rebuilds it at the room's level, where a client host rebuilds it at its own. |
 
 ## Loot on the server: the plan
 
@@ -128,6 +144,10 @@ module the client does (`src/systems/loot/lootLevelGate.js`), never a copy.
 - `test/server/gameserver_foes.test.js` - the roster against the client's collection, the hunt and the swing, each
   refusal of a melee blow, the trail, a kill and its killer, delta and full frames, the flag end to end over a
   socket, and the client's routing.
+- `src/systems/dungeon/dungeonRespawn.js` - `sweepRespawns` and `dungeonRespawnMsAt`, the respawn rule the server
+  and a client host share.
+- `test/server/gameserver_respawn.test.js` - the sweep, a respawn's time, the foe that stands again and its frame,
+  the burst, and a client that stands the server's respawn as it stands a room host's.
 
 ## Open
 
@@ -141,8 +161,8 @@ module the client does (`src/systems/loot/lootLevelGate.js`), never a copy.
   foes hunting a name this client no longer answers to, until the server socket rejoins.
 - **Shared encounters and quest foes.** Only the layout's foes run on the server. A shared rest encounter
   spawns only where the dungeon's authority is, so none spawns while the server runs the foes.
-- **Respawns.** A client that holds the authority stands a dead layout foe again once `respawnDue` says so. The
-  server does not yet, so a cleared room stays cleared until it is dropped.
+- **The room's dead.** A room the server drops `EMPTY_KEEP_MS` after its last player leaves forgets its dead, so
+  its next build stands every foe at once. A client host's dead ride the relay's room memory with their stamps.
 - **Loot**, as planned above.
 - **Past the Bay.** The server lays out only dungeons it finds by their MAPS.BSA map id, the Bay's own data
   (`bayLocationOf`). A dungeon past the Bay gets foes once the server builds it.
