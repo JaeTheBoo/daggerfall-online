@@ -77,7 +77,7 @@ STYLE = {
     'Elven': {'under': ('cloth', (88, 40, 30)), 'keel': 0.008, 'gap': 0.01, 'thick': 0.005, 'lames': 2,
               'teeth': (0.035, 6), 'edge': 0.005, 'gorget': True, 'muscle': 0.6, 'helm': 'elven',
               'toe': 'point', 'spirals': True, 'chevrons': 3, 'trimlines': True,
-              'paul': {'make': 'swept', 'size': 1.25, 'lames': 3, 'point': True, 'ridge': True, 'smooth': True}},
+              'paul': {'make': 'swept', 'size': 1.0, 'lames': 3, 'point': True, 'ridge': True, 'smooth': True}},
     'Dwarven': {'under': 'mail', 'section': ('square', 4), 'gap': 0.014, 'thick': 0.007, 'lames': 2, 'edge': 0.007,
                 'muscle': 0.7, 'boss': True, 'strips': True, 'gorget': True, 'helm': 'dwarven', 'toe': 'square',
                 'paul': {'make': 'square', 'size': 1.08, 'lames': 3}},
