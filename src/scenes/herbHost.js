@@ -23,7 +23,7 @@
 //   Sickle's steady hand draws DFU's Tanto in the hand.
 // ═══════════════════════════════════════════════════════════════════
 import { fallingWeather } from '../systems/weather/weatherSim.js'; // AUDIT GATHER F7: rain wets the herbs
-import { basketHand } from '../combat/toolForge.js';   // the Basket in the hand as it searches
+import { basketHand, sickleHandFrame } from '../combat/toolForge.js';   // the Sickle's reap and the Basket's search in the hand
 import { herbPatches, nodeKey, HERB_TABLES } from '../net/nodeLaw.js';
 import {
   tierOpen,
@@ -289,7 +289,7 @@ export function herbKind({ book }) {
         tool,
         profession: 'herbalism',
         label: plan.harvest === 'food' ? 'click the glint' : kind === 'steady' && !used ? keyLabel('Interact') : '',
-        hand: (a) => (!a.tool ? null : a.harvest === 'herbs' ? SICKLE_HAND : basketHand(a.act?.state, performance.now() / 1000)),
+        hand: (a) => (!a.tool ? null : a.harvest === 'herbs' ? { ...SICKLE_HAND, ...sickleHandFrame(a.act?.progress ?? 0) } : basketHand(a.act?.state, performance.now() / 1000)),
         heldByUse: !!used && kind === 'steady', // TOOL-USE: the Sickle's Use holds the steady hand - keep still, no E held
         // AUDIT BAG1 B4: the material the herbs are, by the region the harvest names (the service's own key) - the Basket's
         // food is the service's roll, named nowhere

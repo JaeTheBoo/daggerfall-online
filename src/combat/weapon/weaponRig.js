@@ -2372,7 +2372,8 @@ export function createWeaponRig({ renderer, canvas, fetchBytes, palette, audio, 
       const tool = c && !paralyzed && !fpArm.active() && !eotbHidesWeapon() ? actTool() ?? toolClipHand() : null;
       if (tool) {
         // the tool's own forged frames once they are in; till then a tool Daggerfall drew as a weapon is that weapon
-        if (toolHands.draw(c, tool, { tint: fpTint })) return;
+        const view = tool.line ? { cam: camera?.(), fov: fieldOfView(), viewport: renderer?.worldViewportRect ?? null, aspect: renderer?.worldProjAspect ?? null } : null;   // the rod's float, seen through the world's lens
+        if (toolHands.draw(c, tool, { tint: fpTint, view })) return;
         const toolArt = tool.templateIndex == null ? null : artFor(tool);   // an act never plays under a window (the host's own gate), so no held map is up here
         // PROF2: the act says the frame - the Pick-Axe's StrikeDown on each swing (scenes/mineHost.js pickHandFrame), else
         // the idle frame (the steady hand does not swing)

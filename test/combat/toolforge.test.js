@@ -7,8 +7,9 @@ import { readFileSync, existsSync } from 'node:fs';
 import { readPng } from '../../tools/pngIO.mjs';
 import {
   TOOL_FORGE, toolFrameFile, toolForgeFiles, toolFrameAt, rodHand, basketHand, clipFrame, playToolClip, toolClipHand,
-  TOOL_CLIP_FPS, ROD_HAUL_FPS,
+  TOOL_CLIP_FPS, ROD_HAUL_FPS, sickleHandFrame, knifeHandFrame, castPoint, floatOf, FLOAT,
 } from '../../src/combat/toolForge.js';
+import { viewPoint, tipOnCanvas, lineCells, lineSag } from '../../src/combat/fishLine.js';
 import { createToolHands } from '../../src/combat/toolArt.js';
 import { FLY_S } from '../../src/systems/fishAct.js';
 import { SICKLE_HAND } from '../../src/scenes/herbHost.js';
@@ -32,7 +33,10 @@ function online(fn) {
 
 test('TOOLS1: every tool\'s frames are served, each state\'s frames one canvas, anchored in the 320 x 200 screen', () => {
   assert.deepEqual(Object.keys(TOOL_FORGE), ['woodaxe', 'pickaxe', 'knife', 'sickle', 'spade', 'basket', 'rod']);
-  assert.equal(toolForgeFiles().length, 2 * 6 + 2 + 6 + 5 + 18);
+  assert.equal(toolForgeFiles().length, 2 * 6 + 2 * 6 + 6 + 5 + 18);
+  assert.ok(existsSync('public/art/tools/rod/tips.json'), 'the rod\'s tips');
+  const tips = JSON.parse(readFileSync('public/art/tools/rod/tips.json', 'utf8'));
+  for (const [state, n] of Object.entries(TOOL_FORGE.rod)) assert.equal(tips[state]?.length, n, `a tip a ${state} frame`);
   for (const [tool, states] of Object.entries(TOOL_FORGE)) {
     for (const [state, n] of Object.entries(states)) {
       const sizes = Array.from({ length: n }, (_, k) => {
@@ -60,14 +64,16 @@ test('TOOLS2: the acts\' hands name their tools, in states their frames have; a 
 });
 
 test('TOOLS3: the rod follows the fishing act - drawn back with the wind, snapped forward as the line flies, nodding as it waits, snatched at the tug, bowed on the haul', () => {
-  assert.deepEqual(rodHand({ phase: 'wind', wind: 0 }), { tool: 'rod', state: 'Wind', frame: 0 });
-  assert.deepEqual(rodHand({ phase: 'wind', wind: 1 }), { tool: 'rod', state: 'Wind', frame: 3 });
+  const sf = (h) => ({ tool: h.tool, state: h.state, frame: h.frame });
+  assert.deepEqual(sf(rodHand({ phase: 'wind', wind: 0 })), { tool: 'rod', state: 'Wind', frame: 0 });
+  assert.deepEqual(sf(rodHand({ phase: 'wind', wind: 1 })), { tool: 'rod', state: 'Wind', frame: 3 });
+  assert.deepEqual(rodHand({ phase: 'wind', wind: 1 }).line, { hang: true, at: null, sunk: 0 }, 'the float dangles under the tip');
   assert.deepEqual([0, 0.3, 0.59].map((t) => rodHand({ phase: 'fly', t }).frame), [0, 2, 3]);
   assert.ok(FLY_S > 0.59);
   assert.deepEqual([0, 0.5, 1.0].map((done) => rodHand({ phase: 'wait', waitS: 10, waitLeft: 10 - done }).frame), [0, 0, 1]);
   assert.deepEqual([1, 0.5, 0].map((left) => rodHand({ phase: 'tug', tugS: 1, tugLeft: left }).frame), [0, 1, 2]);
   assert.deepEqual([0, 1, 2, 3, 4].map((k) => rodHand({ phase: 'haul', haulS: k / ROD_HAUL_FPS }).frame), [0, 1, 2, 3, 0]);
-  assert.deepEqual(rodHand(null), { tool: 'rod', state: 'Idle', frame: 0 });
+  assert.deepEqual(rodHand(null), { tool: 'rod', state: 'Idle', frame: 0, line: null });
 });
 
 test('TOOLS4: the Basket takes each find in once, and the Spade\'s dig plays once and is gone', () => {
@@ -135,4 +141,51 @@ test('TOOLS6: the Fishing Rod - 604, on DFU\'s Staff\'s picture; online on the s
   assert.equal(fishingToolIn({ items: [{ ...rod, currentCondition: 0 }] }), null, 'a broken rod casts nothing');
   const r = recipeById('fishingrod:linen');
   assert.deepEqual([r.templateIndex, r.kind, r.profession, r.inputs.map((i) => `${i.n} ${i.key}`)], [604, 'tool', 'outfitting', ['1 cloth:linen', '1 plank:pine']]);
+});
+
+test('TOOLS7: the Sickle reaps and the knife cuts through their acts - at rest till each begins, then a frame for its progress', () => {
+  assert.deepEqual([0, 0.01, 0.5, 0.99, 1].map((p) => sickleHandFrame(p)), [{ state: 'Idle', frame: 0 }, { state: 'Reap', frame: 0 },
+    { state: 'Reap', frame: 2 }, { state: 'Reap', frame: 4 }, { state: 'Reap', frame: 4 }]);
+  assert.deepEqual([0, 0.3, 1].map((p) => knifeHandFrame(p)), [{ state: 'Idle', frame: 0 }, { state: 'Cut', frame: 1 }, { state: 'Cut', frame: 4 }]);
+  assert.deepEqual([TOOL_FORGE.sickle.Reap, TOOL_FORGE.knife.Cut], [5, 5]);
+});
+
+test('TOOLS8: the float lands where the cast falls, on the water, and rides the act - flying out, bobbing, snatched under at the tug, drawn in under the water on the haul', () => {
+  const eye = { pos: [10, 5, 20], dir: [0, -0.3, 2] };
+  const cast = castPoint(eye, 8, () => 2.5);
+  assert.deepEqual(cast.at, [10, 2.5, 28], 'eight metres along the look\'s bearing, at the water\'s height');
+  assert.deepEqual(castPoint(eye, 8, () => null).at[1], 5 - 1.7, 'no water read: a man\'s height under the eye');
+  assert.deepEqual(floatOf({ phase: 'wind' }, null, 0), { hang: true, at: null, sunk: 0 });
+  assert.equal(floatOf({ phase: 'wait', done: true }, cast, 0), null, 'an act done draws none');
+  const fly = (t) => floatOf({ phase: 'fly', t }, cast, 0).at;
+  assert.deepEqual(fly(0), cast.from);
+  assert.ok(fly(FLY_S / 2)[1] > (cast.from[1] + cast.at[1]) / 2 + FLOAT.arc * 0.9, 'it arcs up over the throw');
+  assert.deepEqual(fly(FLY_S).map((v) => +v.toFixed(6)), cast.at);
+  const bob = [0, 0.4, 0.8, 1.2].map((now) => floatOf({ phase: 'wait' }, cast, now).at[1]);
+  assert.ok(Math.max(...bob) - Math.min(...bob) > FLOAT.bob, 'it bobs as it waits');
+  const tug = floatOf({ phase: 'tug' }, cast, 0);
+  assert.deepEqual([tug.at[1], tug.sunk], [2.5 - FLOAT.dip, 0.75], 'snatched under at the tug');
+  const h0 = floatOf({ phase: 'haul', fill: 0, weight: 0.5 }, cast, 0), h1 = floatOf({ phase: 'haul', fill: 1, weight: 0.5 }, cast, 0);
+  assert.ok(h1.at[2] < h0.at[2] && h0.sunk === 1, 'drawn in under the water');
+  const left = floatOf({ phase: 'haul', fill: 0.5, weight: 0 }, cast, 0).at, right = floatOf({ phase: 'haul', fill: 0.5, weight: 1 }, cast, 0).at;
+  assert.ok(Math.abs(left[0] - right[0]) > FLOAT.fight, 'the fish pulls it from side to side');
+});
+
+test('TOOLS9: the line ties to the rod\'s tip in the frame and runs to the float seen through the world\'s lens, in whole texels', () => {
+  const canvas = { width: 640, height: 400 };
+  assert.deepEqual(tipOnCanvas([300, 150], canvas), { x: 600, y: 300 });
+  assert.deepEqual(tipOnCanvas([300, 150], canvas, { flip: true, offsetHeight: 10 }), { x: 40, y: 290 });
+  const cam = { pos: [0, 0, 0], yaw: 0, pitch: 0 };
+  const lens = { fov: Math.PI / 2 };
+  const ahead = viewPoint([0, 0, 5], cam, canvas, lens);
+  assert.deepEqual([ahead.x, ahead.y, ahead.depth], [320, 200, 5], 'straight ahead: the strip\'s middle');
+  assert.ok(viewPoint([1, 0, 5], cam, canvas, lens).x > 320, 'at yaw 0, +x lands screen-right');
+  assert.ok(viewPoint([0, 1, 5], cam, canvas, lens).y < 200, '+y lands up');
+  assert.equal(viewPoint([0, 0, -5], cam, canvas, lens), null, 'behind the eye: none');
+  const turned = viewPoint([5, 0, 0], { ...cam, yaw: Math.PI / 2 }, canvas, lens);
+  assert.deepEqual([Math.round(turned.x), Math.round(turned.y)], [320, 200], 'turned to face it: the middle again');
+  const cells = lineCells({ x: 0, y: 0 }, { x: 40, y: 0 }, 0, 2, 2);
+  assert.deepEqual([cells.length, cells[0], cells.at(-1)], [21, [0, 0], [40, 0]], 'a texel a step, none twice');
+  assert.ok(lineCells({ x: 0, y: 0 }, { x: 40, y: 0 }, 12, 2, 2).some(([, y]) => y >= 10), 'slack sags');
+  assert.deepEqual([lineSag({ hang: true }), lineSag({ sunk: 0.2 }), lineSag({ sunk: 0.75 }), lineSag({ sunk: 1 })], [0, 6, 1, 0]);
 });

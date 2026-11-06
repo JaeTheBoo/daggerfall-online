@@ -28,7 +28,7 @@
 //   species' own item, into the pack once.
 // ═══════════════════════════════════════════════════════════════════
 import { haulKey, parseNodeKey, schoolSpots, SCHOOLS_PER_PIXEL, SCHOOL_R, pixelKey } from '../net/nodeLaw.js';
-import { rodHand } from '../combat/toolForge.js';
+import { rodHand, castPoint } from '../combat/toolForge.js';
 import { FISH_KEY, actBand, PEARL, storesFullIn, goneIn, fullWordsIn, FISHING_ROD } from '../net/professionLaw.js';
 import { goodsWhere } from '../net/bagLaw.js'; // BAG1: where the haul went
 import { createFishAct } from '../systems/fishAct.js';
@@ -408,7 +408,14 @@ export function fishKind({ book, host }) {
         label: keyLabel('Interact'),
         ask: { climate: g.climate, region: g.region }, // the cast's own ground: a loose node names none (AUDIT 32 H9)
         material: FISH_KEY, // AUDIT BAG1 B4: a haul is fish, for the held count
-        hand: (a) => (a.tool ? rodHand(a.act?.state) : null),   // the rod in the hand through the act's phases
+        // the rod in the hand through the act's phases, its line run to a float where the cast lands - taken once, as the
+        // line leaves the rod, from the look and the water's height there
+        hand: (a) => {
+          if (!a.tool) return null;
+          const st = a.act?.state;
+          if (st && st.phase !== 'wind' && !a.cast && host.eye) a.cast = castPoint(host.eye(), st.throwM ?? 6, host.waterY ?? null);
+          return rodHand(st, a.cast ?? null);
+        },
       };
     },
     /** The account's day, as the chip says it: its hauls today (CAP-OFF: against no cap). */

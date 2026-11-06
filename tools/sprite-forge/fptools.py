@@ -37,8 +37,8 @@ TOOLS = {
     'pickaxe': {'spec': 'PICKAXE.json', 'records': (0, 1),
                 'swap': {'weapon': 'pickfit', 'parts': {'pick': lambda S: lifetools.pick_axe(lifetools.pick_from_hammer(S))},
                          'mats': ('axehead', 'haft')}},
-    'knife': {'spec': 'KNIFE.json', 'records': (0,), 'light': ('WEAPON04', True), 'grade': ('WEAPON04', True, ('blade',))},
-    'sickle': {'spec': 'SICKLE.json', 'records': (0,), 'light': ('WEAPON04', True), 'grade': ('WEAPON04', True, ('blade',))},
+    'knife': {'spec': 'KNIFE.json', 'records': None, 'light': ('WEAPON04', False)},
+    'sickle': {'spec': 'SICKLE.json', 'records': None, 'light': ('WEAPON04', False)},
     'spade': {'spec': 'SPADE.json', 'records': None, 'light': ('WEAPON08', False)},
     'basket': {'spec': 'BASKET.json', 'records': None, 'light': ('WEAPON08', False)},
     'rod': {'spec': 'ROD.json', 'records': None, 'light': ('WEAPON08', False), 'grade': ('WEAPON08', False, ('axehead',))},
@@ -51,7 +51,7 @@ W, H = 320, 200
 TONES = {
     'woodaxe': {'axehead': ('WEAPON08', 'axehead'), 'haft': ('WEAPON08', 'haft')},
     'pickaxe': {'axehead': ('PICKAXE', 'axehead'), 'haft': ('PICKAXE', 'haft')},
-    'knife': {'blade': ('WEAPON04', 'blade'), 'staff': ('WEAPON01', 'staff')},
+    'knife': {'blade': ('WEAPON04', 'blade'), 'staff': ('WEAPON08', 'haft')},
     'sickle': {'blade': ('WEAPON04', 'blade'), 'haft': ('WEAPON08', 'haft')},
     'spade': {'axehead': ('WEAPON08', 'axehead'), 'rodwood': ('PICKAXE', 'haft')},
     'basket': {'wicker': ('PICKAXE', 'haft')},
@@ -146,7 +146,8 @@ def screens(tool, samples, keyed_only=False):
             whole, each = tones(eye, spec, tool, [x for _, fs in drawn.values() for x in fs], t['spec'][:-len('.json')])
             fpforge.GRADE.update(whole)
             fpforge.FRAME_GRADE.update(each)
-        return {r: (state, [eye.screen(pose, part, record=r, frame=f) for r, f, pose, part in fs])
+        return {r: (state, [eye.screen(pose, part, record=r, frame=f) for r, f, pose, part in fs],
+                    [tip(spec, pose) for _, _, pose, _ in fs] if tool == 'rod' else None)
                 for r, (state, fs) in drawn.items()}
     finally:
         if held:
@@ -160,6 +161,16 @@ def posed(pose, spec):
     S = fpmodel.SHAPE
     M, _ = fpstage.pose_matrix(pose, S, fpmodel.length(spec['weapon'], S))
     return {**{k: v for k, v in pose.items() if k != 'line_cam'}, **lifetools.line_in_rod(pose, S, M)}
+
+
+def tip(spec, pose):
+    """Where a rod's tip lands on the screen at `pose` (its bend's own), [u, v] in the screen's texels: where the game
+    ties the line it runs to the float."""
+    S = {**fpmodel.SHAPE, **{j[0]: pose.get(j[0], j[4]) for j in lifetools.ROD_JOINTS}}
+    M, _ = fpstage.pose_matrix(pose, fpmodel.SHAPE, fpmodel.length(spec['weapon'], fpmodel.SHAPE))
+    end = lifetools.rod_spine(S)[0][-1]
+    u, v, _ = fpstage.project((M[:3, :3] @ end + M[:3, 3])[None, :], fpmodel.SHAPE)
+    return [round(float(u[0]), 1), round(float(v[0]), 1)]
 
 
 def canvas(frames):
@@ -185,7 +196,10 @@ def main():
     for tool in [x for x in args.tools.split(',') if x]:
         recs = screens(tool, args.samples, keyed_only=bool(args.preview))
         table[tool] = {}
-        for r, (state, frames) in recs.items():
+        tips = {}
+        for r, (state, frames, at) in recs.items():
+            if at is not None:
+                tips[state] = at
             if args.preview:
                 os.makedirs(args.preview, exist_ok=True)
                 for f, scr in enumerate(frames):
@@ -198,6 +212,9 @@ def main():
             for f, scr in enumerate(frames):
                 stage.write_png(os.path.join(args.out, tool, f'{state}-{f}.png'), fpstage.crop(scr, rect))
             table[tool][state] = {'frames': len(frames), 'size': rect[2:]}
+        if tips and not args.preview:   # the rod's tip a frame, for the line the game runs to the float
+            with open(os.path.join(args.out, tool, 'tips.json'), 'w') as fh:
+                fh.write(json.dumps(tips, separators=(',', ':')) + '\n')
         print(f'{tool}: {json.dumps(table[tool])}', flush=True)
 
 

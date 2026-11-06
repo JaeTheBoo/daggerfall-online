@@ -93,6 +93,7 @@ const PUBLIC_ALLOWLIST = new Map([
   ...runForgeFiles().map((f) => [`public/${f}`, 'OURS - rendered by the first-person forge (tools/sprite-forge/specs/RUN.json) from the fists\' own arm, posed from numbers in every armour set; no ARENA2 pixel in it']),
   // The life skills' tools' forged frames (src/combat/toolForge.js): the forge's own tools, the Wood-Axe and the
   // Pick-Axe in poses fitted to the battleaxe's and the warhammer's frames, the rest keyed by hand
+  ['public/art/tools/rod/tips.json', 'OURS - the forge\'s own numbers: where the rendered rod\'s tip lands on the screen a frame (tools/sprite-forge/fptools.py `tip`); no ARENA2 data in it'],
   ...toolForgeFiles().map((f) => [`public/${f}`, 'OURS - rendered by the first-person forge (tools/sprite-forge/fptools.py) from its own tools, modelled from numbers (lifetools.py); only poses read from Daggerfall\'s frames; no ARENA2 pixel in it']),
   ['public/art/held-map.png', "OURS - Mac's own painting of the held parchment (MAP0, 2026-09-18; the fourth painting, MAP-FIELD8, 2026-09-22); no ARENA2 pixel in it"],
   // the held map's forged pictures (src/ui/heldMapForge.js): our own hands holding the sheet, fitted to Mac's painting

@@ -85,6 +85,7 @@ ROD = {
     'tip_r': 0.0018,
     'rings': 4.0,
     'line_r': 0.011,     # drawn thick, as Daggerfall would: wide enough to stay a whole texel out to the water
+    'line': 0.0,         # the line drawn in the picture (1) or left to the game, which runs it to the float (0)
 }
 # a rod's pose of its own, each frame's: how far it bends toward its working side (+X) and where its line runs
 ROD_POSE = {'bend': 0.0, 'line_x': 0.0, 'line_y': 0.0, 'line_z': -1.0, 'line_len': 1.5, 'line_out': 1.0}
@@ -418,26 +419,26 @@ def basket(S):
     base's middle."""
     z = np.linspace(0.0, S['depth'], 7)
     r = S['base_r'] + (S['rim_r'] - S['base_r']) * (z / S['depth']) ** 0.8
-    outer = _lathe(z, r, caps=(True, False), ring=28)
+    outer = _lathe(z, r, caps=(True, False), ring=14)
     inner = _lathe(z[::-1] + S['wall'] * np.r_[np.zeros(len(z) - 1), 1.0][::-1], r[::-1] - S['wall'],
-                   caps=(False, True), ring=28)
-    a = np.linspace(0.0, 2 * np.pi, 97)
+                   caps=(False, True), ring=14)
+    a = np.linspace(0.0, 2 * np.pi, 29)
     rim = np.stack([np.cos(a) * (S['rim_r'] - S['wall'] / 2), np.sin(a) * (S['rim_r'] - S['wall'] / 2),
                     np.full_like(a, S['depth'])], 1)
-    b = np.linspace(0.0, np.pi, 61)
+    b = np.linspace(0.0, np.pi, 17)
     arch = np.stack([np.cos(b) * (S['rim_r'] - S['wall']), np.zeros_like(b), S['depth'] + S['handle_h'] * np.sin(b)], 1)
     bound = lambda n, k: 1.0 + 0.22 * np.abs(np.sin(np.linspace(0.0, k * np.pi, n)))   # noqa: E731 - the withies' turns
-    pieces = [(*outer, 0), (*inner, 0), (*_tube(rim, S['wall'] * 0.8 * bound(len(a), 48)), 0),
-              (*_tube(arch, S['handle_r'] * bound(len(b), 30)), 0)]
+    pieces = [(*outer, 0), (*inner, 0), (*_tube(rim, S['wall'] * 0.8 * bound(len(a), 14), ring=6), 0),
+              (*_tube(arch, S['handle_r'] * bound(len(b), 8), ring=6), 0)]
     fill = S['depth'] - 0.012   # the finds lie a little under the rim
     for x, y, rr in ((0.035, 0.03, 0.03), (-0.04, 0.018, 0.028), (0.006, -0.05, 0.029)):
-        pieces.append((*_ball((x, y, fill), rr), 1))
+        pieces.append((*_ball((x, y, fill), rr, ring=8), 1))
     mx, my = -0.005, -0.01   # the mushroom: its stem, and its cap over it
     sv, st = _lathe(fill + np.array([-0.012, 0.012]), np.array([0.008, 0.007]), ring=10)
     cap = np.linspace(0.0, 0.5 * np.pi, 5)
     cv, ct = _lathe(fill + 0.012 + 0.018 * np.sin(cap), np.maximum(0.03 * np.cos(cap), 1e-4), caps=(True, False), ring=14)
     pieces += [(sv + np.array([mx, my, 0.0]), st, 2), (cv + np.array([mx, my, 0.0]), ct, 2)]
-    for ang, (x, y) in ((0.4, (0.055, -0.01)), (2.2, (-0.06, -0.035)), (4.0, (-0.01, 0.06))):   # a few leaves
+    for ang, (x, y) in ((0.4, (0.055, -0.01)), (2.2, (-0.06, -0.035))):   # a few leaves
         c, sn = math.cos(ang), math.sin(ang)
         L, Wd = 0.05, 0.018
         q = np.array([[0, 0], [L * 0.4, Wd], [L, 0], [L * 0.4, -Wd]])
@@ -496,8 +497,9 @@ def rod(S):
     d /= max(np.linalg.norm(d), 1e-9)
     s_ = np.linspace(0.0, 1.0, 12)[:, None]
     sag = np.array([0.0, 0.0, -1.0]) * 0.06 * S.get('line_out', 1.0) * np.sin(np.pi * s_)
-    line = tip + d * S.get('line_len', 1.5) * s_ + sag
-    pieces.append((*_tube(line, S['line_r'], ring=5), 3))
+    if S.get('line', 0.0) > 0:   # the game draws the line itself, from the tip to where the float lies
+        line = tip + d * S.get('line_len', 1.5) * s_ + sag
+        pieces.append((*_tube(line, S['line_r'], ring=5), 3))
     return _join(pieces)
 
 
@@ -524,7 +526,7 @@ def wicker(name='wicker'):
     rows = nt.nodes.new('ShaderNodeTexWave')   # the weavers round the bowl
     rows.wave_type = 'BANDS'
     rows.bands_direction = 'Z'
-    rows.inputs['Scale'].default_value = 30.0
+    rows.inputs['Scale'].default_value = 13.0
     rows.inputs['Distortion'].default_value = 1.5
     L.new(at.outputs['Vector'], rows.inputs['Vector'])
     sep = nt.nodes.new('ShaderNodeSeparateXYZ')
@@ -537,7 +539,7 @@ def wicker(name='wicker'):
     stakes.operation = 'SINE'
     scale = nt.nodes.new('ShaderNodeMath')
     scale.operation = 'MULTIPLY'
-    scale.inputs[1].default_value = 22.0
+    scale.inputs[1].default_value = 10.0
     L.new(ang.outputs[0], scale.inputs[0])
     L.new(scale.outputs[0], stakes.inputs[0])
     mix = nt.nodes.new('ShaderNodeMath')
@@ -553,7 +555,7 @@ def wicker(name='wicker'):
     L.new(mix.outputs[0], ramp.inputs['Fac'])
     L.new(ramp.outputs['Color'], b.inputs['Base Color'])
     bump = nt.nodes.new('ShaderNodeBump')
-    bump.inputs['Strength'].default_value = 0.35
+    bump.inputs['Strength'].default_value = 0.2
     bump.inputs['Distance'].default_value = 0.003
     L.new(mix.outputs[0], bump.inputs['Height'])
     L.new(bump.outputs['Normal'], b.inputs['Normal'])

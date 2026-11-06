@@ -32,6 +32,7 @@
 //   drawn with no key held (a phone's swipe, a pad's right stick).
 // ═══════════════════════════════════════════════════════════════════
 import { bodyKey, utcDayOfMs } from '../net/nodeLaw.js';
+import { knifeHandFrame } from '../combat/toolForge.js';
 import {
   hideOfFoe, tierOpen, TIER_RANKS, knifeBand, SKINNING_KNIFE, KNIFE_CHECKS, KNIFE_REFUSALS, HIGH_HIDES_PER_DAY,
   HIGH_HIDE_TIER, TRACKER_M, KNIFE_WHERE, KNIFE_WHERE_WORDS, TRACE_ACT, storesFullIn, goneIn, fullWordsIn, HIDES,
@@ -241,7 +242,7 @@ export function huntKind({ book, bodies, openLoot = null, trophy = null }) {
         heldByUse: !!used,
         ask: (skinned.set(b.key, b.foe), { foe: b.foe }),   // the harvest names the foe the body is (PROF0 6: the tier is the client's claim)
         material: b.hide,   // AUDIT BAG1 B4: the hide the foe gives, for the held count
-        hand: (a) => (a.tool ? KNIFE_HAND : null),
+        hand: (a) => (a.tool ? { ...KNIFE_HAND, ...knifeHandFrame(a.act?.progress ?? 0) } : null),   // the knife slid along the cut as the trace goes
       };
     },
     /** The account's day, as the chip says it: its hides today (CAP-OFF: against no cap). */

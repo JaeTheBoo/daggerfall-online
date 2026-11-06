@@ -144,7 +144,7 @@ test('PROF7 DONE WHEN: a bear felled by the player\'s own blow, skinned online w
       assert.deepEqual(h.host.hoverName(`prof:${h.host.target.node.key}`), { title: 'Grizzly Bear', subs: ['Hunting 50'], actions: [{ id: 'hide', label: 'Skin the Grizzly Bear' }, { id: 'search', label: 'Search the Grizzly Bear' }] });
       assert.deepEqual([h.said.prompt.verb, h.said.prompt.rest], ['Choose', 'Skin the Grizzly Bear / Search the Grizzly Bear']);
       assert.equal(h.host.press(), true);
-      assert.deepEqual(h.host.handTool(), KNIFE_HAND, 'DFU\'s Dagger');
+      assert.deepEqual(h.host.handTool(), { ...KNIFE_HAND, state: 'Idle', frame: 0 }, 'the knife at rest till the cut begins, DFU\'s Dagger its stand-in');
       h.trace(bear);
       await answered(book);
       assert.equal(h.host.acting(), false);

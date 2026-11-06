@@ -231,7 +231,7 @@ test('PROF4 trees: a pixel\'s trees stand at the forest\'s own tree flats, the n
   assert.deepEqual(plan({}), { harvest: 'logs', verb: 'Chop Oak', rest: `Logging 10 - ${chopsFor(2)} chops`, ready: true });
   // PIN MOVED (CAP-OFF, 2026-10-07 - Mac: "Remove the cap on life skills"): sixty today said 'Logging done for today (60)'
   assert.deepEqual([plan({ rank: 9 }).rest, plan({ axe: false }).rest, plan({ taken: true }).rest, plan({ today: 600, cap: 60 }).ready], ['needs Logging 10', 'needs a Wood-Axe', 'felled today', true]);
-  assert.deepEqual({ ...AXE_HAND }, { group: 'Weapons', templateIndex: 128, material: 0 });
+  assert.deepEqual({ ...AXE_HAND }, { group: 'Weapons', templateIndex: 128, material: 0, tool: 'woodaxe' });   // the Wood-Axe's own frames, the War Axe till they are in
   assert.deepEqual([axeHandFrame(0), axeHandFrame(1), axeHandFrame(0.01)], [{ state: 'Idle', frame: 0 }, { state: 'StrikeDownRight', frame: 0 }, { state: 'StrikeDownRight', frame: 4 }]);
 });
 
