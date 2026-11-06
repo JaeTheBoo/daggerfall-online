@@ -247,7 +247,7 @@ class Skirt(Drape):
     all round) leaves it open: a tabard's panels, a split skirt."""
 
     def __init__(self, name, mats, top, hem, ease=0.012, flare=0.12, folds=12, fold_depth=0.18, rows=18, cols=72,
-                 over=None, rigid=('armour_',), panels=None, thick=0.003, cinch=None, fall=0.97):
+                 over=None, rigid=('armour_',), panels=None, thick=0.003, cinch=None, fall=0.95):
         """`cinch`: its ease at the top, drawn in by a belt or a cord, opening to `ease` a little below. `fall`: how
         far each row may draw in under the row above, below whatever pushed it out (a heavy cloth falls in sooner)."""
         self.top, self.hem, self.ease, self.flare, self.cinch, self.fall = top, hem, ease, flare, cinch, fall
