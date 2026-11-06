@@ -293,7 +293,7 @@ test('PACK-PICK the stall: a trader\'s "Put up a piece from your pack" is the sa
   const press = () => [...b.querySelectorAll('button')].find((x) => x.textContent === 'Put up for sale');
   assert.equal(press().disabled, true, 'nothing chosen');
   assert.ok([...byClass(byClass(b, 'packpick-refused')[0], 'packpick-tile')].some((n) => word(n, 'packpick-name') === goods.goodName(quest) && word(n, 'packpick-why') === 'a quest\'s'));
-  const armour = gear.find((it) => it.group === 'Armor');
+  const armour = gear.find((it) => it.group === 'Armor' && it.name);   // one the market knows: the seeded drop holds Roleplay & Realism pieces it does not
   tilesOf(b).find((x) => word(x, 'packpick-name') === goods.goodName(armour)).onclick();
   b = tab.body();
   assert.deepEqual([...byClass(b, 'packpick-stat')].map((n) => n.textContent), itemLookRows(armour).rows, 'the stall\'s own look');
@@ -468,7 +468,7 @@ test('AUDIT PACK-PICK the List form\'s kinds, lines and presses: the four kinds 
 test('AUDIT PACK-PICK the stall\'s own words and presses: what stays folded under "Stays in your pack"; a piece\'s line its tier and wear; a press again lets it go; a pack of nothing it may take still shows what stays, and why (mutants: C32 the fold named as the market\'s; C33 the line unsaid; C24 a press that never lets go; C34 a refused pack said empty)', async () => {
   setPref(LOOT_RARITY_KEY, true);
   const { gear, goods, gold, quest } = pack();
-  const armour = gear.find((it) => it.group === 'Armor');
+  const armour = gear.find((it) => it.group === 'Armor' && it.name);   // one the market knows: the seeded drop holds Roleplay & Realism pieces it does not
   applyRarity(armour, 'rare', seededRng(4));
   armour.currentCondition = wearCondition(armour.maxCondition, 500);
   const stallOf = (g) => createVendorTab({ mode: 'stall', own: true, read: async () => ({ ok: true, data: { rows: [] } }), nameOf: (it) => g.goodName(it), purse: () => 100,

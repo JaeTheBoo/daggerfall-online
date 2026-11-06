@@ -18,7 +18,7 @@ import {
   leatherMaterialArmorValue, chainmailMaterialArmorValue, customItemClass, rriCustomItemsForGroup, rriVariantFields, rriSpriteEntries, rriEnabled, rriModule,
 } from '../../src/systems/roleplayRealismItems/rriItems.js';
 import { installRoleplayRealismItems, _resetRoleplayRealismItems, rriSpriteUrl } from '../../src/systems/roleplayRealismItems/rriInstall.js';
-import { templateByIndex, templateOverrideCount, registerTemplateOverrides, inventoryItemImage, setItemFields, ITEM_TEMPLATES } from '../../src/systems/item/itemTemplates.js';
+import { templateByIndex, templateOverrideCount, registerTemplateOverrides, inventoryItemImage, setItemFields, ITEM_TEMPLATES, customItemsForGroup } from '../../src/systems/item/itemTemplates.js';
 import { paperdollItemImage } from '../../src/ui/paperDoll.js';
 import { ARMOR_MATERIAL, armorArchive, itemArmorValue, registerCustomArmorValue } from '../../src/systems/armorMaterials.js';
 import { weaponMinDamage, weaponMaxDamage, weaponSkillUsed, equipSoundFor, WEAPON_MATERIALS } from '../../src/characters/weapons.js';
@@ -291,10 +291,13 @@ test('RRI1 the random makers: CreateRandomWeapon rolls over 19 + the registered 
   try {
     fresh();
     const at = (k, n) => () => (k + 0.5) / n;   // a roll that lands on slot k of n
-    assert.equal(createRandomWeapon(1, at(19, 21)).templateIndex, 513, 'slot 19 of 21: the Archer\'s Axe');
-    assert.equal(createRandomWeapon(1, at(20, 21)).templateIndex, 514);
-    assert.equal(createRandomWeapon(1, at(0, 21)).templateIndex, 113, 'slot 0: the dagger, as before');
-    assert.equal(createRandomWeapon(1, at(18, 21)).templateIndex, 131, 'slot 18: arrows, as before');
+    // the custom weapons registered beside RRI's (the crossbow and its bolts) take slots of their own
+    const customs = customItemsForGroup('Weapons'), n = 19 + customs.length;
+    assert.ok(customs.includes(513) && customs.includes(514));
+    assert.equal(createRandomWeapon(1, at(19 + customs.indexOf(513), n)).templateIndex, 513, 'its slot past the 19: the Archer\'s Axe');
+    assert.equal(createRandomWeapon(1, at(19 + customs.indexOf(514), n)).templateIndex, 514);
+    assert.equal(createRandomWeapon(1, at(0, n)).templateIndex, 113, 'slot 0: the dagger, as before');
+    assert.equal(createRandomWeapon(1, at(18, n)).templateIndex, 131, 'slot 18: arrows, as before');
     const hauberk = createRandomArmor(1, at(11, 23));
     assert.equal(hauberk.templateIndex, 515, 'slot 11 of 23: the Hauberk');
     if (hauberk.material >= M.Iron) assert.equal(hauberk.name, 'Mail Hauberk'); else assert.equal(hauberk.name, 'Hauberk');   // AUDIT-RR F6: the ctor's template name, then the class's prefix
@@ -302,7 +305,8 @@ test('RRI1 the random makers: CreateRandomWeapon rolls over 19 + the registered 
     assert.equal(createRandomArmor(1, at(22, 23)).templateIndex, 526);
     assert.equal(createRandomArmor(1, at(10, 23)).templateIndex, 112, 'slot 10: the tower shield, as before');
     setModSetting(RRI_VENDOR, 'Enabled', false);
-    assert.equal(createRandomWeapon(1, at(18, 19)).templateIndex, 131, 'off: 19 slots');
+    assert.ok(!customItemsForGroup('Weapons').includes(513), 'off: RRI\'s two leave the roll');
+    assert.equal(createRandomWeapon(1, at(18, 19 + customItemsForGroup('Weapons').length)).templateIndex, 131, 'off: the arrows\' slot, as before');
     assert.equal(createRandomArmor(1, at(10, 11)).templateIndex, 112, 'off: 11 slots');
   } finally { done(); }
 });

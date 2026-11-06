@@ -120,8 +120,8 @@
   {
     "name": "HACKED-GOLD-the-price-uncapped",
     "file": "src/systems/loot/loot.js",
-    "old": "    it.value = Math.min(it.value, Math.max(_priceCeiling(it), wireFloorOf(it)));",
-    "new": "",
+    "old": "    it.value = Math.min(it.value, Math.max(_priceCeiling(it), wireFloorOf(it)));\n  }",
+    "new": "  }",
     "tests": [
       "test/systems/hackedgold.test.js"
     ]
@@ -129,8 +129,8 @@
   {
     "name": "HACKED-GOLD-the-list-uncapped",
     "file": "src/systems/loot/loot.js",
-    "old": "    if (!lawRefuses(it)) out.push(lawPriced(it));",
-    "new": "    if (!lawRefuses(it)) out.push(it);",
+    "old": "    if (!lawRefuses(it)) out.push(lawPriced(it)); // HACKED-GOLD: at no price past the law's ceiling",
+    "new": "    if (!lawRefuses(it)) out.push(it); // HACKED-GOLD: at no price past the law's ceiling",
     "tests": [
       "test/systems/hackedgold.test.js"
     ]
@@ -195,7 +195,7 @@
   {
     "name": "HACKED-GOLD-the-law-version-unmoved",
     "file": "src/systems/item/itemLaw.js",
-    "old": "export const ITEM_LAW_VERSION = 16;",
+    "old": "export const ITEM_LAW_VERSION = 17;",
     "new": "export const ITEM_LAW_VERSION = 3;",
     "tests": [
       "test/systems/item/int1_itemlaw.test.js",
@@ -206,7 +206,7 @@
   {
     "name": "HACKED-GOLD-account-version-unmoved",
     "file": "server-account/src/service.js",
-    "old": "export const ACCOUNT_VERSION = 'acct246';",
+    "old": "export const ACCOUNT_VERSION = 'acct247';",
     "new": "export const ACCOUNT_VERSION = 'acct123';",
     "tests": [
       "test/systems/tech1_roster.test.js",

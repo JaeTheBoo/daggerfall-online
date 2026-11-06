@@ -69,6 +69,7 @@ import { ENCHANTMENT_TYPES } from '../formats/magicDef.js'; // RPT1026-PROGRESS:
 import { isPower } from './enchantmentCatalogue.js'; // AUDIT RPT1026 F2: a power beside Cast When Used, never a side effect's cost
 import { shownSpellName } from './loot/loot.js'; // L10N3e: a slotted spell's name as the book shows it - the stored name stays the canonical one
 import { isAmmunition } from './item/itemTemplates.js'; // THUNDERLOCK-ART: a stack of shot shows its count, never a wear bar (the pack's rule)
+import { instrumentHoldsKeys } from './instruments/instrumentPlay.js'; // INSTRUMENTS: the diamond's keys are its notes while one is up
 
 import { expandRowValues } from './quest/questMacros.js'; // MACROS1: a used item's record through its own context (%map)
 import { racialSuppressInventory, LYCANTHROPY_SPELL_TAG } from './lycanthropy.js'; // DISC10-E L3: the pack's refusal, at the two doors that reach into it; HB-LYCFREE: the curse's free spell
@@ -1004,6 +1005,7 @@ export function tickQuickslotHold(
   const at = Date.now();
   const gap = lastTickAt ? at - lastTickAt : 0;
   lastTickAt = at;
+  if (instrumentHoldsKeys()) blocked = true;   // INSTRUMENTS: the note keys are the instrument's while one is up
   if (blocked || gap > QUICK_GAP_MS || typeof isHeld !== 'function' || hotbarInForce()) {
     // AUDIT CONTRIB H1: the diamond put away
     for (const slot of CYCLE_SLOTS) holds.set(slot, disarm());

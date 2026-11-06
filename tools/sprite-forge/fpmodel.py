@@ -17,6 +17,8 @@ laced leggings, its root the knee. The climbing arms (CLIMB) are the left arm, i
 The battleaxe (WEAPON08.CIF, axes.py): a wooden haft from the hand, an iron socket and spike, a broad bit and a notched
 back bit, its root the hand.
 
+The flail (WEAPON06.CIF, flails.py): a wooden handle from the hand, an iron ferrule, and a chain of links to a spiked
+ball, its root the hand and its far end the ferrule's top. Its joints hang the chain off the handle.
 The mace (WEAPON05.CIF, maces.py): a wooden haft from the hand, a metal collar, a cast core with flat flanges round it
 and a short spike on top, its root the hand."""
 import json
@@ -26,6 +28,7 @@ import os
 import numpy as np
 
 import axes
+import flails
 import fparm
 import maces
 import fphand
@@ -399,6 +402,15 @@ WEAPONS = {
                   'girth': lambda S, part: 2.2 * S['haft_r'],
                   'root_r': lambda S, part: S['haft_r'],
                   'wide_far': True},   # its outline narrows to the hand, the head wide at the far end
+    'flail': {'parts': {'flail': flails.flail}, 'mats': ('flailiron', 'flailwood'), 'shape': flails.FLAIL,
+              'length': lambda S, part: flails.length(S),
+              'girth': lambda S, part: 2.0 * S['haft_r'],
+              'root_r': lambda S, part: S['haft_r'],
+              'joints': {'flail': flails.JOINTS}, 'posed_joints': flails.posed,
+              'seeds': flails.seeds,   # the handle read off the wood, or past the edge the chain runs into
+              'sway': flails.sway_joints,   # the idle's chain swung through an arc, for the walk (combat/forgeSway.js)
+              # the wood weighs as much as the metal: a handle drawn where Daggerfall drew the chain is no fit
+              'weights': {'sil': 0.6, 5: 0.4, 1: 0.35, 'light': 0.25}},
     'mace': {'parts': {'mace': maces.mace}, 'mats': maces.MATS, 'shape': maces.MACE,
              'length': lambda S, part: maces.length(S),
              'girth': lambda S, part: 2.2 * S['haft_r'],
@@ -456,6 +468,12 @@ WEAPONS['shield'] = {'parts': {kind: fpshield.part_for(kind) for kind in fpshiel
                      'girth': lambda S, part: 0.4, 'root_r': lambda S, part: 0.2, 'root_seen': True}
 
 
+# the bard's instruments in both hands: the Lute, the Flute, the Recorder and the Tambourine, each with our two arms one
+# part made again at each pose's numbers (instruments.py)
+import instruments  # noqa: E402
+WEAPONS.update(instruments.weapons())
+
+
 def girth(weapon, S=None, part=None):
     """About how wide a part draws across its root's end, metres: what a seed reads its depth from."""
     S = S or SHAPE
@@ -484,6 +502,8 @@ def _ankle(S=None):
 def posed(weapon, part, v, pose, S=None):
     """A part's vertices `v` bent as `pose` bends its joints (fpstage.pose_matrix places the part; this bends it)."""
     part = part or parts(weapon)[0]
+    if WEAPONS[weapon].get('posed_joints'):   # a part rebuilt where its joints put it, every joint's rest laid under (the flail's chain)
+        return WEAPONS[weapon]['posed_joints'](S or SHAPE, v, {**{j[0]: j[4] for j in joints(weapon, part)}, **pose})
     if 'posed' in WEAPONS[weapon]:   # a part that makes itself again at its joints (the bow, fpbow.py)
         return WEAPONS[weapon]['posed'](v, pose, S or SHAPE)
     arm = WEAPONS[weapon].get('arms', {}).get(part)
@@ -554,6 +574,7 @@ def palette():
     return {
         **fpbow.palette(),
         **lifetools.palette(),
+        **instruments.palette(),
         'staff': _diffuse(_staff_wood()),
         'ferrule': _diffuse(materials.plain('ferrule', (0.55, 0.55, 0.55), rough=0.7)),
         **fpdagger.palette(),
@@ -565,6 +586,9 @@ def palette():
         # the axe's iron: hammered, its mottle coarser and deeper than a blade's polish
         'axehead': axes.iron('axehead'),
         'haft': axes.wood('haft', (0.2, 0.08, 0.025), (0.55, 0.26, 0.08)),
+        # the flail's cast iron, rougher than the axe's; its handle's flat-sawn wood
+        'flailiron': flails.iron('flailiron', {**flails.FLAIL, **SHAPE}),   # its ferrule's bands by the flail's shape
+        'flailwood': flails.wood('flailwood'),
         # the mace's: its flanges, collar and spike smooth iron, faintly grained (a frame's grade spreads a flat face's
         # light wide: a coarse grain would break into noise); its core cast, a grain finer than a pixel, so it sparkles
         # as Daggerfall's does; its haft a darker wood, its grain finer and harder, streaked as Daggerfall's

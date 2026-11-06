@@ -27,8 +27,8 @@ from rig import arm_z, rest
 MATERIALS = ('Leather', 'Chain', 'Iron', 'Steel', 'Silver', 'Elven', 'Dwarven', 'Mithril', 'Adamantium', 'Ebony',
              'Orcish', 'Daedric')
 PIECES = ('helm', 'cuirass', 'pauldrons', 'gauntlets', 'greaves', 'boots')
-SLOTS = ('plate', 'trim', 'strap', 'fur', 'glow', 'mail', 'leather', 'dark', 'horn', 'shade')
-S_PLATE, S_TRIM, S_STRAP, S_FUR, S_GLOW, S_MAIL, S_LEATHER, S_DARK, S_HORN, S_SHADE = range(len(SLOTS))
+SLOTS = ('plate', 'trim', 'strap', 'fur', 'glow', 'mail', 'leather', 'dark', 'horn', 'shade', 'sash')
+S_PLATE, S_TRIM, S_STRAP, S_FUR, S_GLOW, S_MAIL, S_LEATHER, S_DARK, S_HORN, S_SHADE, S_SASH = range(len(SLOTS))
 
 # each culture's hand, drawn for a sprite, where a pixel is 1.6 cm and nothing finer than two of them reads. Every
 # set is cut as Daggerfall cuts its armoured folk's - a muscled breastplate (its depth), broad lames to the hips under
@@ -77,10 +77,15 @@ STYLE = {
     'Elven': {'under': ('cloth', (88, 40, 30)), 'keel': 0.008, 'gap': 0.01, 'thick': 0.005, 'lames': 2,
               'teeth': (0.035, 6), 'edge': 0.005, 'gorget': True, 'muscle': 0.6, 'helm': 'elven',
               'toe': 'point', 'spirals': True, 'chevrons': 3, 'trimlines': True,
-              'paul': {'make': 'swept', 'size': 1.25, 'lames': 3, 'point': True, 'ridge': True, 'smooth': True}},
-    'Dwarven': {'under': 'mail', 'section': ('square', 4), 'gap': 0.014, 'thick': 0.007, 'lames': 2, 'edge': 0.007,
-                'muscle': 0.7, 'boss': True, 'strips': True, 'gorget': True, 'helm': 'dwarven', 'toe': 'square',
-                'paul': {'make': 'square', 'size': 1.08, 'lames': 3}},
+              'paul': {'make': 'swept', 'size': 1.0, 'lames': 3, 'point': True, 'ridge': True, 'smooth': True}},
+    # the dwarves' bronze (its own colours, `SET_GRADE`): heavy rounded plate, studs across the breast between raised
+    # bands, the belly in lames, a helm with a tall crest and a face mask over a thick collar, angular pauldrons
+    # sloped from the neck with a fin standing by it, banded greaves, square toes, a dark violet sash over a violet
+    # under-cloth
+    'Dwarven': {'under': ('cloth', (44, 30, 58)), 'sash': (64, 38, 84), 'gap': 0.014, 'thick': 0.007, 'lames': 3,
+                'edge': 0.007, 'muscle': 0.7, 'gorget': True, 'collar': True, 'helm': 'dwarven', 'mask': True,
+                'toe': 'square', 'stud_rows': 3, 'bands': (1.435, 1.255), 'greave_bands': True,
+                'paul': {'make': 'wedge', 'drop': 0.1, 'drape': 0.08, 'reach': 0.03, 'fin': 0.11}},
     'Mithril': {'under': 'mail', 'keel': 0.006, 'gap': 0.01, 'thick': 0.005, 'lames': 2, 'edge': 0.005,
                 'muscle': 0.6, 'helm': 'winged_tall', 'toe': 'point',
                 'paul': {'make': 'swept', 'size': 0.92, 'lames': 4, 'point': True, 'ridge': True}},
@@ -109,6 +114,12 @@ ELVEN_GOLD = [[40.0, 90.0, 130.0, 160.0, 185.0, 205.0, 220.0, 232.0, 242.0, 248.
 ELVEN_COPPER = [[10.0, 25.0, 40.0, 55.0, 70.0, 85.0, 100.0, 115.0, 130.0, 150.0, 175.0],
                 [[35, 23, 11], [59, 39, 19], [75, 47, 23], [87, 55, 27], [99, 63, 31], [115, 67, 35], [127, 75, 39],
                  [139, 83, 43], [155, 91, 47], [205, 107, 35], [219, 131, 43]]]
+# dwarven bronze, brightness onto the palette's own bronzes (ART_PAL.COL 191, 189, 188, 44, 73, 71, 69, 67, 66, 11):
+# browner than elven's gold, its shade a deep brown, most of it bronze, only its tops a pale brass, apart from
+# Daggerfall's lemon dwarven ramp. Its plate renders in a narrow band of light, so the steps are close together
+DWARVEN_BRONZE = [[50.0, 95.0, 125.0, 150.0, 170.0, 188.0, 203.0, 218.0, 235.0, 252.0],
+                  [[35, 23, 11], [59, 39, 19], [75, 47, 23], [91, 67, 38], [123, 92, 60], [151, 110, 69],
+                   [173, 127, 78], [196, 154, 105], [213, 174, 128], [231, 198, 122]]]
 # the close-up hand the first-person forge draws a gauntlet and a boot in (fparmour.py), where a rivet is many pixels
 # wide: each culture's fine detail, laid over its sprite hand - rivets a row, flutes, trim lines, toothed lames, its
 # gauntlets' knuckles
@@ -197,7 +208,9 @@ SET_GRADE = {'Silver': {
     'Elven': {'metal': {'ramp': ELVEN_GOLD},
               # its belt and tunic on the palette's copper (ELVEN_COPPER), which its leather's own hue, lifted by
               # the leather grade, washed to salmon
-              'leather': {'ramp': ELVEN_COPPER}}}
+              'leather': {'ramp': ELVEN_COPPER}},
+    # dwarven bronze in its own colours (DWARVEN_BRONZE), not the dye's lemon: never grey, so no dye touches it
+    'Dwarven': {'metal': {'ramp': DWARVEN_BRONZE}}}
 # the armour's leather onto Daggerfall's, share for share: its boots run from the ramp's darkest to a lit tan, where
 # a matte render's leather sits in a narrow middle (raw brightness at each share, then Daggerfall's at the same share)
 LEATHER_GRADE = {'lum': [[0.0, 5.0, 31.0, 48.0, 60.0, 70.0, 85.0, 103.0, 255.0],
@@ -260,6 +273,8 @@ def palette(material, M):
     under = STYLE[material].get('under', 'mail')
     out['under'] = (out[under] if isinstance(under, str) else
                     fabric.cloth(f'leather.{material}.under', lin(under[1]), rough=0.88, spec=0.15))
+    sash = STYLE[material].get('sash')   # the belt in cloth (dwarven's violet), else the straps' leather
+    out['sash'] = fabric.cloth(f'leather.{material}.sash', lin(sash), rough=0.85, spec=0.15) if sash else out['strap']
     out['facets'] = STYLE[material].get('section', ('round',))[0] == 'facet'
     return out
 
@@ -368,9 +383,11 @@ def _rivets(mesh, grid, row, count, radius=0.0055, slot=S_TRIM, inset=0.6):
         dome(mesh, pts[k] * inset + nxt[k] * (1 - inset), radius, o[k], slot)
 
 
-def _lames(fit, mesh, region, top, bottom, count, gap, th=None, step=0.002, facing=-math.pi / 2, rows=3, hem=None):
+def _lames(fit, mesh, region, top, bottom, count, gap, th=None, step=0.002, facing=-math.pi / 2, rows=3, hem=None,
+           studs=0):
     """`count` lames from `top` down to `bottom`, each a little wider than the one above and over its foot, each its
-    own solid, its foot rolled (or toothed), the last's foot lowered by `hem(th)`. More `rows` follow the body closer."""
+    own solid, its foot rolled (or toothed), the last's foot lowered by `hem(th)`, `studs` round each. More `rows`
+    follow the body closer."""
     h = (top - bottom) / max(count, 1)
     for k in range(count):
         g = fit.band(region, np.linspace(top - k * h + 0.012, top - (k + 1) * h, rows), gap + step * (k + 1), th=th,
@@ -378,6 +395,8 @@ def _lames(fit, mesh, region, top, bottom, count, gap, th=None, step=0.002, faci
         solid(mesh, g, fit.s.get('thick', 0.007), S_PLATE, closed=th is None)
         if fit.s.get('edge'):
             _edge(mesh, g, len(g) - 1, fit.s['edge'] * 0.8, closed=th is None)
+        if studs:
+            _rivets(mesh, g, len(g) // 2, studs * 2, 0.0085, S_PLATE)   # half of them behind, round the lame
     return h
 
 
@@ -552,6 +571,17 @@ def cuirass(parts, fit, mat):
         if s.get('glow'):
             seam = fit.band(torso, [1.29], gap + 0.004, th=np.linspace(-2.4, -0.74, 18), bulge=sculpt)
             tube(chest, _out(seam, 0, 0.003)[0], 0.007, S_GLOW, n=6)
+    for zb in s.get('bands', ()):   # raised bands round the breast, the dwarves' key-cut borders at a sprite's size
+        bg = fit.band(torso, [zb + 0.013, zb - 0.013], gap + thick + 0.001, th=wrap if s.get('open_back') else None,
+                      bulge=sculpt)
+        solid(chest, bg, 0.006, S_TRIM, closed=closed)
+    for k in range(s.get('stud_rows', 0)):   # rows of studs across the breast, each narrower: a wedge to the sternum,
+        zk = 1.40 - 0.04 * k   # each stud raised in the plate's own metal, so its top catches the light
+        for t in np.linspace(front - 0.8 + 0.3 * k, front + 0.8 - 0.3 * k, 5 - 2 * k):
+            q = fit.band(torso, [zk], gap + thick, th=[t], bulge=sculpt)[0, 0]
+            out = q - np.array([*fit.outline(torso, zk)[0], zk])
+            out[2] = 0.0
+            dome(chest, q, 0.012, out, S_PLATE, height=0.008)
     if s.get('strips'):   # the dwarves' broad strips down the breast
         for side in (-1, 1):
             at = front + side * 0.62
@@ -585,6 +615,8 @@ def cuirass(parts, fit, mat):
                 _edge(chest, g, 0, s['edge'])
             else:
                 _edge(chest, g, len(g) - 1, 0.003)
+            if k == 0 and s.get('collar'):   # a thick roll round the gorget's top, a collar
+                tube(chest, _out(g, 0, 0.006)[0], 0.012, S_TRIM, n=8, closed=True)
     if s.get('straps'):
         _cross_straps(chest, fit, gap + thick + 0.002)
     if s.get('fur'):   # a fur collar all round, or a mantle over the left shoulder
@@ -610,7 +642,7 @@ def cuirass(parts, fit, mat):
         _lames(fit, spine, torso, 1.19, 1.1, 1, gap + 0.002)
         _belt(pelvis, fit, 1.085)
     else:   # broad lames down to the hips, belted over: Daggerfall's dark band at the waist
-        _lames(fit, spine, torso, 1.19, 1.03, s.get('lames', 2), gap + 0.002)
+        _lames(fit, spine, torso, 1.19, 1.03, s.get('lames', 2), gap + 0.002, studs=s.get('lame_studs', 0))
         # hers follows her body and is cut up over her seat behind: a straight lame would stand out from it in a lip
         _lames(fit, pelvis, torso, 1.05, 0.95, 1, gap + 0.006, rows=8 if fit.woman else 3,
                hem=(lambda t: -0.045 * _toward(t, math.pi / 2, 1.3)) if fit.woman else None)
@@ -711,9 +743,10 @@ def _cross_straps(mesh, fit, gap):
 
 
 def _belt(mesh, fit, z, out=0.008):
-    """A broad belt of dark leather round the waist `out` past the plate, its buckle big enough to read."""
+    """A broad belt of dark leather (or a set's `sash`) round the waist `out` past the plate, its buckle big enough
+    to read."""
     g = fit.band(['torso'], [z + 0.02, z - 0.02], fit.s.get('gap', 0.01) + out)
-    solid(mesh, g, 0.006, S_STRAP)
+    solid(mesh, g, 0.006, S_SASH)
     p, o = _out(g, 1)
     k = int(np.argmin(p[:, 1]))
     box(mesh, (g[0, k] + g[1, k]) / 2 + o[k] * 0.005, (0.055, 0.05, 0.01), o[k], (0, 0, 1), S_TRIM)
@@ -786,6 +819,56 @@ def _crest(c, radii, R, out=0.0, reach=0.22, n=17):
     return c + (p * radii + nrm * out) @ np.asarray(R).T
 
 
+def _wedge(m, fit, s, p, side, rim):
+    """A dwarven pauldron, angular where the others are round: a plate sloped like a roof from the neck down over the
+    shoulder, kept clear of it, its front a face to a point over the arm, a bold ridge along its foot, its outer edge a
+    squared ledge jutting past the arm; a tall rounded fin standing up off it by the neck, turned so its face shows
+    from the front, and a big stud at the fin's foot."""
+    x = 1.0 if side == 'L' else -1.0
+    lo, hi = fit.shoulder(side)
+    thick, gap = s.get('thick', 0.007), s.get('gap', 0.01)
+    xin, xout = (lo[0], hi[0]) if x > 0 else (hi[0], lo[0])   # the flank's side, the arm's
+    cy, half = (lo[1] + hi[1]) / 2, (hi[1] - lo[1]) / 2
+    u = np.linspace(0.0, 1.0, 9)[:, None]   # across, neck to arm
+    v = np.linspace(-1.0, 1.0, 13)[None, :]   # front to back
+    X = xin + (xout + x * p.get('reach', 0.02) - xin) * u + 0 * v
+    Y = cy + v * half * (1.05 + 0.15 * u)
+    Z = hi[2] + 0.012 - p.get('drop', 0.07) * u ** 1.8 - p.get('drape', 0.07) * v ** 2 * (0.5 + 0.5 * u)   # draped
+    # down at the front and back, so its front shows a face as well as its slope
+    near = fit.body.rest[fit.body.rest[:, 2] > hi[2] - 0.2]
+    for i in range(X.shape[0]):   # never through the shoulder under it
+        for j in range(X.shape[1]):
+            d = (near[:, 0] - X[i, j]) ** 2 + (near[:, 1] - Y[i, j]) ** 2
+            under = near[d < 0.016 ** 2]
+            if len(under):
+                Z[i, j] = max(Z[i, j], under[:, 2].max() + gap + 0.009)   # off it, so a shadow shows under it
+    g = np.stack([X, Y, Z], axis=-1)
+    down = lambda gg: np.broadcast_to([0.0, 0.0, -1.0], gg.shape)   # noqa: E731
+    solid(m, g, thick, S_PLATE, closed=False, inward=down)
+    _rim(m, g, max(rim, 0.006))   # a bold rolled rim all round, so it reads apart from the arm's plate under it
+    for edge in (g[:, 0], g[:, -1]):   # its foot at the front and back a bold ridge out to the point
+        tube(m, edge + np.array([0.0, 0.0, -0.002]), 0.008, S_TRIM, n=6)
+    ledge = np.stack([g[-1], g[-1] + np.array([x * 0.025, 0.0, -0.014])])   # its outer edge squared and jutting
+    solid(m, ledge, thick * 1.3, S_TRIM, closed=False, inward=down)
+    tube(m, ledge[-1], max(rim, 0.005), S_TRIM, n=6)
+    if p.get('fin'):   # the fin: a blade standing up off the slope by the neck, run from its inner front corner back
+        k = np.arange(7)   # and out, so seen from the front its face shows; its top rounded, leaning out, rolled
+        base = g[np.round(k * 3 / 6).astype(int), 3 + k]
+        rise = p['fin'] * np.sin(np.linspace(0.3, math.pi - 0.3, len(base))) ** 0.2   # steep sides, a round top
+        up = np.outer(rise, [0.0, 0.0, 1.0])
+        mid = base + up * 0.55 + np.outer(0.05 * rise, [x, 0.0, 0.0])
+        top = base + up + np.outer(0.28 * rise, [x, 0.0, 0.0])   # its top curled out
+        across = np.cross(base[-1] - base[0], [0.0, 0.0, 1.0])
+        across = across / np.linalg.norm(across) * (1.0 if across[0] * x > 0 else -1.0)
+        solid(m, np.array([base, mid, top]), thick * 1.2, S_PLATE, closed=False,
+              inward=lambda gg: np.broadcast_to(across, gg.shape))
+        tube(m, top, max(rim, 0.006), S_TRIM, n=6)
+    q = g[2, 4]   # the stud, big, at the fin's foot
+    n = np.cross(g[3, 4] - g[1, 4], g[2, 5] - g[2, 3])
+    n = n * np.sign(n[2]) / np.linalg.norm(n)
+    dome(m, q + n * 0.002, 0.02, n, S_PLATE, height=0.012)
+
+
 def pauldrons(parts, fit, mat):
     """The pauldrons: a cap over the shoulder and lames stacked down the arm under it, each a solid stepped at its
     foot and rolled there; a crest from front to back over the cap, low on the rounded, a fin on the swept and the
@@ -796,7 +879,7 @@ def pauldrons(parts, fit, mat):
     if p['make'] == 'mail':
         return
     s = fit.s if p.get('smooth') else fit.close   # drawn as they were, rivets, flutes and border lines with them
-    size, make = p['size'], p['make']
+    size, make = p.get('size', 1.0), p['make']
     swept = make == 'swept'
     thick = s.get('thick', 0.007)
     facets = s.get('section', ('round',))[0] == 'facet'
@@ -804,6 +887,10 @@ def pauldrons(parts, fit, mat):
     rim = max(s.get('edge', 0.0), 0.0035)
     for side in 'LR':
         m = Mesh()
+        if make == 'wedge':   # the dwarves': angular, sloped, finned
+            _wedge(m, fit, s, p, side, rim)
+            _hang_all(parts, mat, [(f'armour_pauldrons.{side}', m, f'clav_{side}')])
+            continue
         x = 1.0 if side == 'L' else -1.0
         lo, hi = fit.shoulder(side)   # the cap fitted over the shoulder, its crown on the shoulder's top
         body_r = np.array([(hi[0] - lo[0]) / 2, (hi[1] - lo[1]) / 2, 0.1])
@@ -1034,6 +1121,9 @@ def greaves(parts, fit, mat):
                 _spiral(shin, q, o, 0.032)
             g2 = fit.band(region, np.linspace(kz - 0.07, 0.15, 8), gap, keel_h=s.get('keel', 0.006) * 0.6 + 0.004)
             solid(shin, g2, thick, S_PLATE)
+            for zb in ((kz - 0.1, 0.2) if s.get('greave_bands') else ()):   # raised bands round it, under the knee
+                solid(shin, fit.band(region, [zb + 0.012, zb - 0.012], gap + thick + 0.001,   # and over the ankle
+                                     keel_h=s.get('keel', 0.006) * 0.6 + 0.004), 0.005, S_TRIM)
             if not plain:
                 _edge(shin, g2, 0, max(s.get('edge', 0.0), 0.005))
                 _edge(shin, g2, len(g2) - 1, max(s.get('edge', 0.0), 0.005))
@@ -1169,9 +1259,10 @@ HELM_POINT = {'guard': 0.32, 'pointed': 0.45, 'bowl': 0.12, 'bowl_horned': 0.12,
 def helm(parts, fit, mat):
     """The helm, by its make, fitted to the head: its skull with a comb down the crown, its brow rolled, cheek plates
     (unless the style has no `cheeks`), the face showing under it as Daggerfall's armoured folk show theirs. What
-    crowns it tells the culture: iron's horns, mithril's wings, elven fans, dwarven ear-discs, adamantium's blade,
+    crowns it tells the culture: iron's horns, mithril's wings, elven fans, a dwarven crest, adamantium's blade,
     ebony fins, orcish tusks, daedric horns. Leather is a cap with ear flaps and fur; chain a coif open at the face; a
-    kettle hat a cap over a broad brim. A style may add a `nasal` and an `aventail` of mail."""
+    kettle hat a cap over a broad brim. A style may add a `nasal`, an `aventail` of mail, or a `mask` closing the
+    face."""
     s, kind, make = fit.s, fit.kind, fit.s['helm']
     m = Mesh()
     # its centre where the head's own is: a head sized or set higher on its neck (shape.py) carries it along
@@ -1193,7 +1284,7 @@ def helm(parts, fit, mat):
                  (0, TAU), 0.004, S_STRAP, rows=1, cols=32)
         _hang_all(parts, mat, [('armour_helm', m, 'head')])
         return
-    tall = {'elven': 1.15, 'winged_tall': 1.08, 'faceted': 1.1, 'sallet': 1.04, 'ebony': 1.04, 'kettle': 1.02,
+    tall = {'elven': 1.15, 'dwarven': 1.04, 'winged_tall': 1.08, 'faceted': 1.1, 'sallet': 1.04, 'ebony': 1.04, 'kettle': 1.02,
             'daedric': 1.04, 'guard': 1.12, 'pointed': 1.16, 'bowl': 1.06, 'bowl_horned': 1.06}.get(make, 1.0)
     tall = s.get('helm_tall', tall)
     bowl = make.startswith('bowl')   # the medium fighter's: broad and round, cheek plates down to the jaw
@@ -1254,13 +1345,14 @@ def helm(parts, fit, mat):
                      (back - 1.35, back + 1.35), thick * 0.8, S_PLATE, tilt=tilt @ rot((1, 0, 0), -6 * (k + 1)),
                      rows=2, cols=max(8, cols // 2))
         # the comb down the crown, front (-Y) over the top to the back
-        comb = {'sallet': 0.05, 'elven': 0.07, 'faceted': 0.06, 'ebony': 0.05, 'dwarven': 0.03, 'winged': 0.02,
+        comb = {'sallet': 0.05, 'elven': 0.07, 'faceted': 0.06, 'ebony': 0.05, 'dwarven': 0.075, 'winged': 0.02,
                 'winged_tall': 0.035, 'orcish': 0.03, 'daedric': 0.03, 'horned': 0.012}.get(make, 0.02)
         a = np.linspace(-1.2, 1.2, 15)
         line = hc + (tilt @ np.stack([np.zeros_like(a), -np.sin(a) * skull_r[1], np.cos(a) * skull_r[2]])).T
         up = line - hc
         up /= np.linalg.norm(up, axis=1, keepdims=True)
-        h = comb * np.cos(a * 0.9) ** 0.5 * (np.linspace(0.6, 1.5, 15) if make in ('elven', 'ebony', 'daedric') else 1)
+        h = comb * np.cos(a * 0.9) ** 0.5 * (np.linspace(0.6, 1.5, 15) if make in ('elven', 'ebony', 'daedric')
+                                             else np.linspace(0.4, 1.6, 15) if make == 'dwarven' else 1)   # rising back
         crown = line + up * h[:, None]
         solid(m, np.stack([line + [0.005, 0, 0], crown + [0.003, 0, 0]], axis=1), 0.01, S_TRIM, closed=False,
               inward=lambda g: g - np.array([0.02, 0, 0]))
@@ -1283,6 +1375,15 @@ def helm(parts, fit, mat):
                       rows=5 if bowl else 4, cols=10 if bowl else 8, edge=point)
         if not plain:
             _rim(m, cg, 0.005)
+    if s.get('mask'):   # a mask closing the face under the brow, out past the nose: a dark slit across the eyes, a
+        front = -math.pi / 2   # ridge down the nose
+        fr = np.array([skull_r[0] + 0.006, max(skull_r[1], hc[1] - p[:, 1].min()) + 0.01, skull_r[2]])
+        mk = cap_band(m, hc, fr, (-0.95, low + 0.06), (front - 0.95, front + 0.95), thick, S_PLATE, rows=7, cols=12)
+        _rim(m, mk, 0.004)
+        cap_band(m, hc, fr + 0.0025, (low - 0.24, low - 0.1), (front - 0.62, front + 0.62), 0.002, S_DARK, rows=1,
+                 cols=10)
+        tube(m, [hc + np.array([0.0, -(fr[1] + 0.004) * math.cos(t), fr[2] * math.sin(t)])
+                 for t in np.linspace(low - 0.1, -0.55, 5)], 0.006, S_TRIM, n=6)
     if bowl:   # a dark guard flaring from the bowl's rim behind, down the neck to the shoulders
         back = math.pi / 2
         th = np.linspace(back - 1.75, back + 1.75, 21)
@@ -1321,11 +1422,6 @@ def helm(parts, fit, mat):
             for k in range(2):
                 spike(m, base + np.array([0, 0.012 * k, -0.014 * k]),
                       base + np.array([0.045 * x, 0.11 + 0.05 * k, 0.1 + 0.06 * k]), 0.022, S_TRIM)
-    if make == 'dwarven':   # ear discs, bossed
-        for x in (1, -1):
-            p = hc + np.array([(rx + 0.012) * x, 0.0, -0.02])
-            dome(m, p, 0.035, np.array([x, 0, 0.0]), S_TRIM, height=0.012)
-            dome(m, p + np.array([0.012 * x, 0, 0]), 0.012, np.array([x, 0, 0.0]), S_PLATE)
     if make == 'faceted':   # a blade crest jutting forward
         spike(m, hc + np.array([0, -ry * 0.5, rz * tall * 0.95]), hc + np.array([0, -ry - 0.06, rz * tall * 0.6]),
               0.02, S_TRIM)

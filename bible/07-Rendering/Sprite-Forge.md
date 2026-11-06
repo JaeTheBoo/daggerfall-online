@@ -91,6 +91,9 @@ first-person forge renders the first-person weapons (`07-Rendering/First-Person-
 - **A staff a metal.** Each metal's staff is the first-person forge's design (`staffs.py`), its work 1.6 times as
   big, so a head reads on a sprite. Its metal is grey for the game to dye, graded as a bow's metal is
   (`BOW_METAL_GRADE`). The wood staffs keep their bows' woods (`bows.py` `WOODS`).
+- **The crossbow.** Each of the six crossbows is the owner's own model (`models/crossbows.blend`, `xbow_<metal>.*`),
+  in its own colours, so no dye touches it (`gear.py` `build_crossbow`). It is 0.70 m long. The left fist holds it
+  near the stock's end, aimed along the left forearm, so it rises and falls with the arm (`crossbow_at`).
 - **The mages' gear.** The man wears the wardrobe's hooded plain robe, dyed Daggerfall's teal (Aquamarine), with
   its cord, and shoes. The woman wears the hooded cloak in teal, the archer's green top, and the long loincloth in
   green, bare-legged and barefoot. Under a hood, each face is painted in its shade, as a helmed face is (`face_hooded`).
@@ -238,6 +241,11 @@ plus the class archive's number (`src/systems/studioArt/forgeStaffs.js`). A Mage
 is TEXTURE.486 drawn with `staff_ebony`, as an archer draws its bow. One carrying another weapon draws the class
 staff.
 
+Each crossbow (`crossbow_iron` .. `crossbow_mithril`, `layers.py` `CROSSBOW_LAYERS`) is drawn in the bow's frames on
+both bodies, in the bow's place. A look that draws a bow is composed again with each crossbow, in an archive of its
+own: 57344, plus 512 a crossbow, plus the class archive's number (`src/systems/studioArt/forgeCrossbows.js`). A foe
+carrying a dwarven crossbow is its class archive drawn with `crossbow_dwarven`, in the crossbow's own colours.
+
 ## The wardrobe and the armour sets in layers
 
 Every garment Daggerfall's players wear is a layer of its own on each body (`tools/sprite-forge/clothes.py`), and so
@@ -295,7 +303,7 @@ lames to the hips under a dark belt, and an open helm, its brow just above the e
 centred on the head's own centre. On the woman the hip lame follows her body row by row and is cut up behind over
 her seat, so it never stands out from it in a lip. No set hangs a loin cloth from its belt (the owner's). A culture
 is told by its helm's crown, its pauldrons, its trim and its colour. Iron has bone horns, mithril wings, an elven crest,
-dwarven ear-discs and a boss, adamantium a blade crest, ebony fins, orcish tusks, and daedric horns over a glowing
+a dwarven crest over a face mask, adamantium a blade crest, ebony fins, orcish tusks, and daedric horns over a glowing
 seam.
 
 Leather is a red-brown jerkin crossed by two dark straps, belted over its lames, with a fur collar and round
@@ -345,10 +353,23 @@ dwarven's yellow; never grey, so the game lays no dye on it. Its trim is darker 
 draws a line between the plates.
 
 Elven's helm is drawn up to a peak under a crest, with two plates swept back along each
-side and broad cheek guards drawn forward to a point. Long leaf blades are layered down each shoulder, three ridges
+side and broad cheek guards drawn forward to a point. Leaf blades are layered down each shoulder, kept to the shoulder's own breadth, three ridges
 run in a V down the breast (`chevrons`), and a spiral boss on a dark disc marks each shoulder, forearm and knee
 (`spirals`). Its arms are full plate. Its dark red tunic shows on the thighs between the cuirass and the knee, with no
 tassets or cuisses. The tunic and the belt are graded onto the palette's copper (`SET_GRADE`), never salmon.
+
+Dwarven is bronze, our own departure from Daggerfall's lemon dwarven ramp. Its metal is graded straight onto the
+palette's bronzes (`DWARVEN_BRONZE`): a deep brown in its shade, bronze across most of it, pale brass on its tops.
+Its plate renders in a narrow band of light, so the ramp's steps lie close together. Never grey, it takes no dye.
+
+Dwarven's helm closes the face with a mask (`mask`): a dark slit across the eyes and a ridge down the nose, under a
+tall crest rising toward the back. A thick roll circles its gorget (`collar`). Rows of studs narrow down the breast
+between two raised bands (`stud_rows`, `bands`), and the belly is three lames. Its pauldrons are angular, not round
+(`wedge`): a plate sloped like a roof from the neck to a point over the arm, draped front and back, held clear of
+the shoulder, a bold ridge on its foot. A ledge juts past the arm. A tall fin stands by the neck, its top
+round and curled out, its face turned to the front, a big stud at its foot. Raised bands circle its
+greaves (`greave_bands`). A dark violet sash is its belt
+(`sash`), over a violet under-cloth that shows behind the thighs. It wears no skirt.
 
 Mail on every set is the armour's own (`armourmail`): a fine lattice, its rings a little brighter than its gaps, so
 the light on the form leads as it does on Daggerfall's mail. It is graded share for share onto the greys of the
@@ -377,8 +398,8 @@ where a gauntlet fills the view, keeps each culture's fine detail (`CLOSE_UP`).
 
 Its metal (`metal.*`: plate, trim and mail) is rendered
 grey, and the game lays the set's own metal ramp on it, Daggerfall's armour dye tables (`dyes.js` `METAL_TABLES`).
-So a set's colour is its ramp's: dwarven yellow, mithril blue, orcish green, daedric red. Elven's is its own gold
-(below). Leather, straps, fur and a daedric seam's glow keep their own colours.
+So a set's colour is its ramp's: mithril blue, orcish green, daedric red. Elven's is its own gold and dwarven's
+its own bronze (below). Leather, straps, fur and a daedric seam's glow keep their own colours.
 
 The plate is mostly lit under a soft sheen, so a plate facing the key light takes it and a highlight blooms where it
 curves. Its light is mapped share for share onto the greys Daggerfall's guard draws his armour in (`armour.py`
@@ -489,7 +510,8 @@ python -I tools/sprite-forge/layers.py --body female --out public/art/studio/for
 
 `layers.py --anims walk,death --layers body,helm` renders those again, in the cells the index already has.
 `--anims bow --layers bow_long_iron,bow_short_daedric` renders those bows, and all twenty take about four minutes a
-body. `--anims walk_staff,attack_staff,hurt_staff,idle_staff,spell` renders the staff's animations. A new
+body. `--anims bow --layers crossbow_iron,crossbow_mithril` renders those crossbows.
+`--anims walk_staff,attack_staff,hurt_staff,idle_staff,spell` renders the staff's animations. A new
 animation's cell is set by its first run, so that run holds the widest layers: the staff and the spark.
 `--set wardrobe` renders the garments' layers and `--set armour --materials Iron,Daedric` the armour sets', each in the
 cells the classic layers set. The layers
@@ -540,9 +562,11 @@ tables and sizes are read as they are.
   sets, and the worn look's rules
 - `src/systems/studioArt/studioArt.js` `FORGE_FOLDER`, `isForgeRender`; `src/systems/textureReplacement.js` (an
   entry's `look` and `scale`)
-- `src/systems/studioArt/forgeBows.js`, `forgeStaffs.js` - each bow's and staff's layer, archive and dye;
-  `src/characters/enemy/foeWeapon.js` - a foe drawn with the bow or staff it carries;
-  `test/systems/studioArt/forge_bows.test.js`, `forge_staffs.test.js` - the names and archives, the stack, both
+- `src/systems/studioArt/forgeBows.js`, `forgeStaffs.js`, `forgeCrossbows.js` - each bow's, staff's and crossbow's
+  layer, archive and dye; `src/characters/enemy/foeWeapon.js` - a foe drawn with the bow, crossbow or staff it carries;
+  `tools/sprite-forge/models/crossbows.blend` - the six crossbows' model;
+  `test/systems/studioArt/forge_bows.test.js`, `forge_staffs.test.js`, `forge_crossbows.test.js` - the names and
+  archives, the stack, both
   bodies' strips, the looks composed with each one, the switch once loaded, and both scenes wired
 - `src/systems/studioArt/forgeMoves.js` - the forge's own archives, their records and views; `src/scenes/corpseMarker.js`
   `corpseFlatOf`; `src/characters/mobile/mobileUnit.js` `drivenAt`; `src/scenes/dataPipeline.js` (the warm)

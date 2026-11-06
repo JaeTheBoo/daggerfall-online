@@ -7,6 +7,7 @@
 import rig from '../../../vendor/layered-armor/weapon/manifest.json' with { type: 'json' };
 import { WEAPONS } from '../../characters/weapons.js';
 import { THUNDERLOCK_TEMPLATE, PISTOLET_TEMPLATE } from '../../characters/thunderlockIds.js';
+import { CROSSBOW_TEMPLATE } from '../../characters/crossbowIds.js';
 import { customItemClass } from '../../systems/roleplayRealismItems/rriItems.js';
 import { drawnPiece } from '../../net/appearanceLaw.js';   // APPEARANCES: a weapon wearing a look is drawn as the look
 import { weaponPictureAxis } from './eotbHolster.js';   // the paper doll's picture, as BACK-HOLSTER stands it on the back
@@ -21,7 +22,7 @@ export const WEAPON_SHAPES = Object.freeze({
   [WEAPONS.Katana]: 'kt', [WEAPONS.Claymore]: 'cm', [WEAPONS.Dai_Katana]: 'dk', [WEAPONS.Mace]: 'mc',
   [WEAPONS.Flail]: 'fl', [WEAPONS.Warhammer]: 'wh', [WEAPONS.Battle_Axe]: 'ba', [WEAPONS.War_Axe]: 'wa',
   [WEAPONS.Short_Bow]: 'sb', [WEAPONS.Long_Bow]: 'lb', 513: 'ha', 514: 'lf',   // RRI: the Archer's Axe, the Light Flail
-  [THUNDERLOCK_TEMPLATE]: 'tl', [PISTOLET_TEMPLATE]: 'pt',
+  [THUNDERLOCK_TEMPLATE]: 'tl', [PISTOLET_TEMPLATE]: 'pt', [CROSSBOW_TEMPLATE]: 'xb',
 });
 /** A custom weapon class with no shape of its own is drawn as its animation set's (fpsWeapon.js WEAPON_TYPES names). */
 const TYPE_SHAPES = Object.freeze({ LongBlade: 'ls', Staff: 'sf', Dagger: 'dg', Mace: 'mc', Flail: 'fl', Warhammer: 'wh', Battleaxe: 'ba', Bow: 'sb' });
@@ -117,7 +118,8 @@ export const BARE_TWINS = Object.freeze({ male: TWIN, female: TWIN });
 export const ARMED_TWINS = Object.freeze({ male: NEXT, female: NEXT });
 /** A gun fires from the swing's arms-forward frame, held - never the hammer's overhead chop. */
 export const GUN_FIRE_FRAME = 3;
-export const isGunCode = (code) => typeof code === 'string' && (code.startsWith('tl') || code.startsWith('pt'));
+/** A shooter fired from the hip: either gun, or the one-handed crossbow (it is held and loosed as the Pistolet is). */
+export const isGunCode = (code) => typeof code === 'string' && (code.startsWith('tl') || code.startsWith('pt') || code.startsWith('xb'));
 
 /** One frame's rig in the family the chest piece is ('l', 'c' or 'p'), or null where the art holds no hammer. */
 export function weaponRigOf(body, rf, top = 'l') {
@@ -232,7 +234,7 @@ function mirrorHole(d, w, h, mask, copy) {
 // A weapon is drawn as its own paper-doll picture - the pack's, dyed by its metal, the one BACK-HOLSTER hangs on the back
 // (eotbHolster.js) - laid along the frame's line. The doll's hand leaves a gap in the handle: that gap is the grip.
 const TEMPLATE_OF = Object.freeze(Object.fromEntries(Object.entries(WEAPON_SHAPES).map(([t, sh]) => [sh, Number(t)])));
-const PICTURED = (shape) => shape !== 'tl' && shape !== 'pt' && shape !== 'wh';   // the guns keep their drawn shape
+const PICTURED = (shape) => shape !== 'tl' && shape !== 'pt' && shape !== 'xb' && shape !== 'wh';   // the guns and the crossbow keep their drawn shape
 
 /** A weapon code's picture as the pack draws it for this body (color32, row 0 the bottom), or null: a gun, the art's own
  *  hammer, no picture, not in a browser. */
@@ -497,6 +499,8 @@ const SHAPES = Object.freeze({
   sf: [P(-50, -46, 2.4, 2.4, 'metal', 'rod'), P(-46, 86, 2.4, 2.4, 'wood', 'rod'), P(86, 95, 4, 4, 'metal', 'ball')],
   tl: [P(-26, -2, 3.8, 2.8, 'wood', 'block'), P(-2, 9, 3.2, 3.2, 'metal', 'block'), P(9, 66, 1.9, 1.9, 'metal', 'rod'), P(63, 68, 2.5, 2.5, 'metal', 'rod')],
   pt: [P(-10, 0, 3.2, 2.6, 'wood', 'block'), P(0, 6, 3, 3, 'metal', 'block'), P(6, 28, 1.7, 1.7, 'metal', 'rod'), P(25, 29, 2.2, 2.2, 'metal', 'rod')],
+  // the crossbow: its stock past the hand, the lock, the tiller and the prod across its head, in its metal
+  xb: [P(-12, 6, 3, 2.6, 'wood', 'block'), P(6, 11, 3, 3, 'metal', 'block'), P(11, 40, 2.2, 1.8, 'wood', 'block'), P(38, 41.5, 15, 15, 'metal', 'block'), P(40, 44, 1.8, 1.4, 'metal', 'rod')],
 });
 /** The warhammer's grip-to-head length, in cm - the rig's `len` is the art's own, so one px is len/70 cm. */
 const HAMMER_CM = 70;

@@ -7,6 +7,7 @@
 // is drawn as that weapon still. The gathering hand is the Basket's free hand, reaching for each find.
 import { FLY_S } from '../systems/fishAct.js';
 import { BASKET_REACH_S } from '../systems/herbAct.js';
+import { INSTRUMENT_FRAMES } from '../systems/instruments/instrumentIds.js';
 
 /** Where the frames are served from: a folder a tool, `<state>-<frame>.png` in it. */
 export const TOOL_FORGE_DIR = 'art/tools/';
@@ -21,6 +22,7 @@ export const TOOL_FORGE = Object.freeze({
   basket: Object.freeze({ Idle: 1, Take: 4 }),
   rod: Object.freeze({ Idle: 1, Wind: 4, Fly: 4, Wait: 2, Tug: 3, Haul: 4 }),
   gather: Object.freeze({ Reach: 5 }),
+  ...INSTRUMENT_FRAMES,   // the bard's instruments in both hands (systems/instruments/instrumentPlay.js)
 });
 
 /** A tool's frame `k` of `state`, as served. */

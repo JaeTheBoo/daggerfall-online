@@ -29,6 +29,7 @@ import { offHandToHit, OFF_HAND_BLOW } from './twoHands/handsLaw.js';   // AUDIT
 import { liveStat } from '../systems/statMods.js';
 import { segmentBoxEntry } from '../systems/naval/navalBallistics.js';   // SERPENT4: a shaft's step through a box - the guns' own test
 import { bowDamageArrow } from './enemyEquipment.js';   // MAC-N1: the recovered shaft is CreateWeapon's arrow, value and all
+import { createBolts, BOLT_TEMPLATE } from '../systems/crossbow.js';   // a crossbow's shot leaves its bolt
 import { backstabChanceOf, enemyPainVoice } from '../scenes/hostCombat.js';
 import { isBackFacing } from '../characters/enemy/enemyMotor.js';
 import { hitSoundFor, ENEMY_HIT_VOLUME } from '../systems/soundClips.js';
@@ -37,7 +38,7 @@ import { noteShotRecoverable, shotTallyOpen } from '../systems/shotTally.js';   
 import { RANDOM_TREASURE_ARCHIVE, RANDOM_TREASURE_ICONS } from '../systems/loot/loot.js';   // STUCK-ARROWS: the stuck shaft's container picture (seedPile's icon)
 import { bowShotAim } from '../ui/bowBloomRing.js';   // BOW-BLOOM
 import { bowShotStamp, bowFastDamage, whileShaftLands } from './bowBloom.js';   // BOW-FAST, BOW-KINDS
-import { orbArchiveFor, ORB_RECORD, noteOrbColour, ORB_SCALE } from '../characters/thunderlockIds.js';   // FIELD-GUN14: what this weapon's shot LOOKS like - the leaf, so no cycle   // FIELD-GUN17: ...and what colour it is, sampled the one moment the texture is in hand   // FIELD-GUN18: ...and how big it is drawn
+import { ammoTemplateFor, orbArchiveFor, ORB_RECORD, noteOrbColour, ORB_SCALE } from '../characters/thunderlockIds.js';   // FIELD-GUN14: what this weapon's shot LOOKS like - the leaf, so no cycle   // FIELD-GUN17: ...and what colour it is, sampled the one moment the texture is in hand   // FIELD-GUN18: ...and how big it is drawn
 import { playerWeaponHitEntity } from '../systems/worldTick.js';   // DISC10-D H1: OnWeaponHitEntity's one dispatcher (worldTick never reaches this module - no cycle)
 import { sparedByPlayer } from './friendlyFire.js';   // SHIPMATES: the player's shaft passes their own crew by
 import { coverDistance, coverStep } from '../ai/cover.js';   // TACT1: billboards are cover; AUDIT TACT B5: met by touch
@@ -69,6 +70,11 @@ export const STUCK_ARROW_EMBED = 0.25;
 /** The shaft's plaque word (droppedLoot labelFor) and its pile's refusal of a stored item (droppedLootHooks capacity). */
 export const STUCK_ARROW_LABEL = 'Arrow';
 export const STUCK_ARROW_NO_STORE = Object.freeze({ kg: 0, name: 'The arrow' });
+/** A crossbow's stuck bolt: its plaque word and its refusal. */
+export const STUCK_BOLT_LABEL = 'Bolt';
+export const STUCK_BOLT_NO_STORE = Object.freeze({ kg: 0, name: 'The bolt' });
+/** Did this weapon loose a bolt? A crossbow's shot survives as a Crossbow Bolt, a bow's as an Arrow. */
+export const boltShot = (weapon) => ammoTemplateFor(weapon) === BOLT_TEMPLATE;
 const STUCK_ARROW_ICON = Object.freeze({ archive: RANDOM_TREASURE_ARCHIVE, record: RANDOM_TREASURE_ICONS[0] });
 
 /** Does this shaft stay where it struck? The player's own (never a peer's drawn echo), a real arrow (a conjured one
@@ -84,15 +90,17 @@ const _struck = [];   // TRUNK-FOES: a step's struck points
 /** The shafts still standing - the ones drawn and pressed. */
 export const liveStuckArrows = (loot) => stuckPilesOf(loot).filter((p) => !p.inactive && p.items.length > 0);
 
-/** A shaft sticks at `at` (the point it struck), along `dir`: a pile of one Arrow (bowDamageArrow, the one minter) in
- *  `loot`, on `pixelKey` (the world host's - it dies with its pixel). The pool keeps STUCK_ARROWS_MAX; the oldest goes. */
-export function stickArrow(loot, at, dir, { pixelKey = null } = {}) {
+/** A shaft sticks at `at` (the point it struck), along `dir`: a pile of one Arrow (bowDamageArrow, the one minter), or
+ *  one Crossbow Bolt when `weapon` is a crossbow, in `loot`, on `pixelKey` (the world host's - it dies with its pixel).
+ *  The pool keeps STUCK_ARROWS_MAX; the oldest goes. */
+export function stickArrow(loot, at, dir, { pixelKey = null, weapon = null } = {}) {
   if (!loot?.seedPile || !Array.isArray(at)) return null;
   const l = Math.hypot(dir[0], dir[1], dir[2]) || 1;   // a crouch-dipped shaft carries |dir| > 1 (missileReach)
-  const pile = loot.seedPile([bowDamageArrow()], [at[0], at[1] - STUCK_ARROW_LIFT, at[2]], STUCK_ARROW_ICON, null, pixelKey,
+  const bolt = boltShot(weapon);
+  const pile = loot.seedPile([bolt ? createBolts(1) : bowDamageArrow()], [at[0], at[1] - STUCK_ARROW_LIFT, at[2]], STUCK_ARROW_ICON, null, pixelKey,
     { unsaved: true, drawn: false, owner: STUCK_ARROW_OWNER });
-  pile.label = STUCK_ARROW_LABEL;
-  pile.noStore = STUCK_ARROW_NO_STORE;
+  pile.label = bolt ? STUCK_BOLT_LABEL : STUCK_ARROW_LABEL;
+  pile.noStore = bolt ? STUCK_BOLT_NO_STORE : STUCK_ARROW_NO_STORE;
   pile.stuckDir = [dir[0] / l, dir[1] / l, dir[2] / l];
   const all = stuckPilesOf(loot);
   for (let i = 0; i < all.length - STUCK_ARROWS_MAX; i++) loot.removePile(all[i]);
@@ -379,7 +387,7 @@ export class ArrowFlight {
 
   /** STUCK-ARROWS: a shaft that met the world stays there when it is the player's real arrow and the host has a pool. */
   _stick(m, at, dir) {
-    if (this._loot && stickable(m)) stickArrow(this._loot, at, dir, { pixelKey: this._pixelKeyAt?.() ?? null });
+    if (this._loot && stickable(m)) stickArrow(this._loot, at, dir, { pixelKey: this._pixelKeyAt?.() ?? null, weapon: m.weapon });
   }
 
   /** STUCK-ARROWS: the 99800 mesh, fetched once the first shaft stands (the host's pipeline caches it). */
@@ -546,8 +554,9 @@ export function playerArrowHitFoe(m, foe, {
   // isArrowSummoned - it vanishes), and a real one survives the strike ARROW_LODGE_CHANCE of the time - the roll last, on
   // the blow's own stream, so every roll above is drawn as it was
   if (foe.entity?.items && !orbArchiveFor(m.weapon) && !m.summoned && rolls() < ARROW_LODGE_CHANCE) {
-    addItem(foe.entity.items, bowDamageArrow());   // MAC-N1: one minter, not a bare literal with no value
-    if (!foe.entity.bout && foe.rival == null) noteShotRecoverable(ARROW_TEMPLATE);   // ARENA-ARROWS: lodged in a pack that can be looted - not the bout's to pay (a bout fighter's goes with it, and a relay opponent's stand-in is no corpse)
+    if (boltShot(m.weapon)) addItem(foe.entity.items, createBolts(1));   // a crossbow's shot: its bolt, the same chance
+    else addItem(foe.entity.items, bowDamageArrow());   // MAC-N1: one minter, not a bare literal with no value
+    if (!foe.entity.bout && foe.rival == null) noteShotRecoverable(boltShot(m.weapon) ? BOLT_TEMPLATE : ARROW_TEMPLATE);   // ARENA-ARROWS: lodged in a pack that can be looted - not the bout's to pay (a bout fighter's goes with it, and a relay opponent's stand-in is no corpse)
   }
   // DISC10-D H1: the shaft is a WeaponDamage like the swing
   // (DaggerfallMissile.cs:680-687 -> WeaponManager.cs:627-635), so its last

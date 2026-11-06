@@ -21,7 +21,8 @@ import fpforge  # noqa: E402
 import fpmodel  # noqa: E402
 
 GRADE_AT = (0.5, 2, 5, 10, 20, 30, 40, 50, 60, 70, 80, 90, 95, 98, 99.5)   # the shares a grade maps
-RAMPED = ('gauntlet', 'parchment', 'hilt')   # leather, the map's paper, the dagger's brass: onto the reference's own ramp
+# leather, the flail's wood, the map's paper, the dagger's brass: graded by brightness onto the reference's own ramp
+RAMPED = ('gauntlet', 'flailwood', 'parchment', 'hilt')
 # metals graded as one, their brightness onto the band's together, so a collar darker than its wrap stays darker
 SHARED = {'collar': 'wrap', 'head': 'wrap', 'macecore': 'macehead', 'dagger_groove': 'dagger_blade',
           'skull_dark': 'pommel', 'hammer_collar': 'hammer_head'}

@@ -1,0 +1,50 @@
+[
+  {
+    "name": "FORGECROSSBOWS-archives-on-the-staffs",
+    "file": "src/systems/studioArt/forgeCrossbows.js",
+    "old": "export const FORGE_CROSSBOWS_ARCHIVE = 57344;",
+    "new": "export const FORGE_CROSSBOWS_ARCHIVE = 55000;",
+    "tests": ["test/systems/studioArt/forge_crossbows.test.js"],
+    "why": "the crossbows' archives fall on the staffs': a crossbowman is drawn with a staff"
+  },
+  {
+    "name": "FORGECROSSBOWS-one-metal",
+    "file": "src/systems/studioArt/forgeCrossbows.js",
+    "old": "FORGE_CROSSBOW_LAYERS[crossbowMetal(item.material ?? 0)]",
+    "new": "FORGE_CROSSBOW_LAYERS[0]",
+    "tests": ["test/systems/studioArt/forge_crossbows.test.js"],
+    "why": "every crossbow drawn iron: a dwarven crossbow is drawn black"
+  },
+  {
+    "name": "FORGECROSSBOWS-any-weapon-a-crossbow",
+    "file": "src/systems/studioArt/forgeCrossbows.js",
+    "old": "  return item && isCrossbowTemplate(item.templateIndex) ? FORGE_CROSSBOW_LAYERS",
+    "new": "  return item ? FORGE_CROSSBOW_LAYERS",
+    "tests": ["test/systems/studioArt/forge_crossbows.test.js"],
+    "why": "a foe with a sword is drawn with a crossbow of the sword's metal"
+  },
+  {
+    "name": "FORGECROSSBOWS-archives-meet",
+    "file": "src/systems/studioArt/forgeCrossbows.js",
+    "old": "FORGE_CROSSBOWS_ARCHIVE + i * 512 + archive : null;",
+    "new": "FORGE_CROSSBOWS_ARCHIVE + i * 511 + archive : null;",
+    "tests": ["test/systems/studioArt/forge_crossbows.test.js"],
+    "why": "two crossbows share an archive: one class drawn with the other's crossbow"
+  },
+  {
+    "name": "FORGECROSSBOWS-no-crossbow-archives",
+    "file": "src/systems/studioArt/forgeLayers.js",
+    "old": "    dye: forgeCrossbowDye, carries: drawsBow },",
+    "new": "    dye: forgeCrossbowDye, carries: () => false },",
+    "tests": ["test/systems/studioArt/forge_crossbows.test.js"],
+    "why": "no look is composed with any crossbow: every crossbowman draws the class bow"
+  },
+  {
+    "name": "FORGECROSSBOWS-foe-crossbow-lost",
+    "file": "src/characters/enemy/foeWeapon.js",
+    "old": "  if (crossbow) return forgeCrossbowArchive(archive, crossbow);",
+    "new": "  if (crossbow) return null;",
+    "tests": ["test/systems/studioArt/forge_crossbows.test.js"],
+    "why": "a foe draws the class bow, whatever crossbow it carries"
+  }
+]
