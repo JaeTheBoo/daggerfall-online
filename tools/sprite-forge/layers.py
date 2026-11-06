@@ -511,7 +511,8 @@ def render(layer, anim, frame, view, per, tmp, names):
     if forge.GRADE:
         work = forge.grade_frame(work, ids, names, view)
     if layer.dye:   # its cloth (or metal) exactly grey, which the game dyes; every other colour of it never quite grey
-        work = dyeable(work, ids, names, ('metal', 'mail', 'bowmetal') if layer.dye == 'metal' else ('garb',))
+        dyed = ('metal', 'mail', 'armourmail', 'bowmetal') if layer.dye == 'metal' else ('garb',)
+        work = dyeable(work, ids, names, dyed)
     on = work[..., 3] > 0
     if not on.any():
         return None
@@ -622,7 +623,7 @@ def main():
     stage.resize(*WORK)
     probe = forge.Fighter('naked', args.body, 'axe')   # the grade's material map: every palette name
     # the wardrobe's cloth, the armour's metal and a bow's, which the game dyes; a helmed face's paint, in its own colours
-    names = sorted([*probe.M, 'garb', 'metal', 'bowmetal', 'paint', 'spark', 'staffwood', 'staffknob'])
+    names = sorted([*probe.M, 'garb', 'metal', 'armourmail', 'bowmetal', 'paint', 'spark', 'staffwood', 'staffknob'])
     for ob in bpy.data.objects:
         if ob.type == 'MESH':
             bpy.data.objects.remove(ob, do_unlink=True)
@@ -634,6 +635,7 @@ def main():
     elif args.set == 'armour':
         layers = armour_layers(args.body, classify, [m for m in args.materials.split(',') if m] or None)
         forge.GRADE.setdefault('leather', armour.LEATHER_GRADE)   # the armour's own leather, not the outfits'
+        forge.GRADE.setdefault('armourmail', armour.MAIL_GRADE)   # its mail on either body, not the outfit's own
     else:
         layers = build_layers(args.body, classify)
     want_anims = [a for a in (args.anims.split(',') if args.anims else ANIMS)]

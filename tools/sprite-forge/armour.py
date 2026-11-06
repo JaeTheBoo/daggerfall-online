@@ -43,7 +43,8 @@ STYLE = {
                 'toe': 'round',
                 'paul': {'make': 'round', 'size': 0.9, 'lames': 1}},
     'Chain': {'kind': 'chain', 'under': ('cloth', (46, 103, 103)), 'gap': 0.006, 'thick': 0.004, 'lames': 0,
-              'edge': 0.0, 'helm': 'coif', 'toe': 'round', 'paul': {'make': 'mail', 'size': 0.9, 'lames': 0}},
+              'edge': 0.0, 'helm': 'coif', 'fleece': True, 'toe': 'round',
+              'paul': {'make': 'mail', 'size': 0.9, 'lames': 0}},
     'Iron': {'under': 'mail', 'gap': 0.012, 'thick': 0.006, 'lames': 1, 'edge': 0.0, 'plain': True, 'muscle': 1.0,
              'fauld': False, 'helm': 'horned', 'toe': 'round',
              'paul': {'make': 'round', 'size': 0.95, 'lames': 2, 'fur': True}},
@@ -135,14 +136,22 @@ METAL_GRADE = {'lum': [[39.3, 79.7, 134.3, 170.3, 197.3, 219.3, 255.0], [19.0, 1
 # band's foot it is shadow, kept at its own brightness in the palette's blacks, which no dye touches
 STEEL_BAND = (44, 51, 58, 67, 78, 87, 99, 110, 119, 132, 147, 162, 174, 185, 197, 220)
 METAL_SHADOW = 41
-# mail's light onto the greys Daggerfall's medium fighter's mail legs are drawn in (TEXTURE.488, the forge's fitted
-# grade for the fighters' own mail): its rings bright, the gaps between them dark, never half lost in shadow as the
-# plate's grade would leave it
-MAIL_GRADE = {'lum': [[7.5, 23.7, 37.3, 69.0, 99.0, 125.0, 218.7], [19.0, 19.0, 31.0, 53.3, 99.0, 147.0, 220.0]]}
+# the armour's mail's light (`armourmail`) share for share onto the greys Daggerfall's medium fighter's mail legs are
+# drawn in (TEXTURE.488): its rings bright, the gaps between them dark, never half lost in shadow as the plate's grade
+# would leave it
+MAIL_GRADE = {'lum': [[19.0, 62.0, 81.3, 105.7, 135.3, 173.7, 255.0], [19.0, 19.0, 31.0, 53.3, 99.0, 147.0, 220.0]]}
 # the armour's leather onto Daggerfall's, share for share: its boots run from the ramp's darkest to a lit tan, where
 # a matte render's leather sits in a narrow middle (raw brightness at each share, then Daggerfall's at the same share)
 LEATHER_GRADE = {'lum': [[0.0, 5.0, 31.0, 48.0, 60.0, 70.0, 85.0, 103.0, 255.0],
                          [0.0, 16.0, 24.0, 38.0, 64.0, 90.0, 115.0, 140.0, 220.0]]}
+# the armour's mail (`armourmail`, its own grade): a fine lattice, as Daggerfall dithers its mail, its rings only a
+# little brighter than its gaps, so the light on the form leads and the rings break it up, where black gaps under
+# white rings read as a chessboard in any light. Its cells are counted round each part's own axis, so a limb, under
+# half the torso's girth, takes under half as many round it, else its rings fall under a pixel
+MAIL_TONES = ((0.11, 0.11, 0.12), (0.30, 0.30, 0.33))
+MAIL_ROUND = {'body': 11.0, 'limb': 5.0}
+MAIL_ROWS = 95.0
+LIMBS = ('uarm_', 'farm_', 'thigh_', 'shin_', 'foot_')
 SPECK = 40   # a texel this much brighter or darker than every one round it is a speck (a band's step is about 10)
 FUR = (96, 78, 58)
 LEATHER = (84, 50, 28)
@@ -169,7 +178,9 @@ def palette(material, M):
            'fur': materials.plain(f'leather.{material}.fur', lin(FUR), rough=0.98, spec=0.05),
            'dark': materials.plain(f'leather.{material}.dark', lin(DARK), rough=0.9, spec=0.1),
            'horn': materials.plain(f'horn.{material}', lin(BONE), rough=0.45, spec=0.4),
-           'mail': M['mail']}   # the fighters' own mail, graded as Daggerfall's mail legs are (MAIL_GRADE)
+           'mail': materials.chain(f'armourmail.{material}', *MAIL_TONES, around=MAIL_ROUND['body'], rows=MAIL_ROWS),
+           'mail_limb': materials.chain(f'armourmail.{material}.limb', *MAIL_TONES, around=MAIL_ROUND['limb'],
+                                        rows=MAIL_ROWS)}   # graded as Daggerfall's mail legs are (MAIL_GRADE)
     if material == 'Leather':
         out['plate'], out['trim'] = out['leather'], out['strap']
     elif material == 'Chain':
@@ -314,9 +325,10 @@ def _hang_all(parts, mat, items):
     """Each (name, mesh, joint) one object hung on its joint, its edges split sharp where the culture's plate turns:
     the faceted cultures' at every facet."""
     split = 0.3 if mat.get('facets') else 0.55
+    limb = {**mat, 'mail': mat.get('mail_limb', mat['mail'])}
     for name, mesh, joint in items:
         if mesh:
-            hang(parts, mesh.object(name, _mats(mat), split), joint)
+            hang(parts, mesh.object(name, _mats(limb if joint.startswith(LIMBS) else mat), split), joint)
 
 
 def _bump(z, z0, half):
@@ -438,11 +450,11 @@ def cuirass(parts, fit, mat):
     if kind == 'chain':
         g = fit.band(torso, np.linspace(1.48, 1.18, 8), gap)
         solid(chest, g, thick, S_MAIL)
-        _edge(chest, g, 0, 0.006, S_LEATHER)
+        _edge(chest, g, 0, 0.006, S_STRAP)
         solid(spine, fit.band(torso, np.linspace(1.20, 0.98, 6), gap + 0.002), thick, S_MAIL)
         hem = fit.band(torso, np.linspace(1.0, 0.86, 4), lambda z: gap + 0.004 + 0.25 * (1.0 - z))
         solid(pelvis, hem, thick, S_MAIL)
-        _edge(pelvis, hem, len(hem) - 1, 0.005, S_LEATHER)
+        _edge(pelvis, hem, len(hem) - 1, 0.005, S_STRAP)
         _belt(pelvis, fit, 1.06)
         _hang_all(parts, mat, [('armour_cuirass.chest', chest, 'chest'), ('armour_cuirass.spine', spine, 'spine'),
                                ('armour_cuirass.pelvis', pelvis, 'pelvis')])
@@ -1057,11 +1069,13 @@ def helm(parts, fit, mat):
     ry = float(np.interp(-math.pi / 2, full, r, period=TAU) + np.interp(math.pi / 2, full, r, period=TAU)) / 2 + 0.012
     rz = float(fit.body.rest[fit.piece == 'skull'][:, 2].max()) - hc[2] + 0.012
     thick = s.get('thick', 0.007)
-    if make == 'coif':
-        cap_band(m, hc + np.array([0, 0.005, 0]), np.array([rx + 0.004, ry + 0.004, rz + 0.01]), (-0.75, 1.57),
-                 (-math.pi / 2 + 0.75, 3 * math.pi / 2 - 0.75), 0.005, S_MAIL, rows=10, cols=28)
+    if make == 'coif':   # open at the face alone, closed over the brow and crown, a dark band round the brow
+        radii = np.array([rx + 0.004, ry + 0.004, rz + 0.01])
+        cap_band(m, hc + np.array([0, 0.005, 0]), radii, (-0.75, 0.37),
+                 (-math.pi / 2 + 0.75, 3 * math.pi / 2 - 0.75), 0.005, S_MAIL, rows=8, cols=28)
+        cap_band(m, hc + np.array([0, 0.005, 0]), radii, (0.33, 1.57), (0, TAU), 0.005, S_MAIL, rows=6, cols=32)
         cap_band(m, hc + np.array([0, 0.005, 0]), np.array([rx + 0.01, ry + 0.01, rz + 0.016]), (0.32, 0.42),
-                 (0, TAU), 0.004, S_LEATHER, rows=1, cols=32)
+                 (0, TAU), 0.004, S_STRAP, rows=1, cols=32)
         _hang_all(parts, mat, [('armour_helm', m, 'head')])
         return
     tall = {'elven': 1.15, 'winged_tall': 1.08, 'faceted': 1.1, 'sallet': 1.04, 'ebony': 1.04,

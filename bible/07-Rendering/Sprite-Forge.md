@@ -300,8 +300,10 @@ a dark guard down the neck. The woman's is cut as Daggerfall's woman fighter wea
 `woman`): a V to her breast through the mail too, broad flat shoulder plates drawn to a point, plates on her thighs
 and over her seat, and long bone horns swept out from the bowl.
 
-Mail on every set is the fighters' own, graded as his mail legs are drawn (`MAIL_GRADE`): bright rings over dark
-gaps, dyed with the set's metal. Leather on every set is graded share for share onto Daggerfall's leather boots
+Mail on every set is the armour's own (`armourmail`): a fine lattice, its rings a little brighter than its gaps, so
+the light on the form leads as it does on Daggerfall's mail. It is graded share for share onto the greys of the
+medium fighter's mail legs (`MAIL_GRADE`) and dyed with the set's metal. A limb's lattice has fewer cells round it, so
+its rings never fall under a pixel. Chain's coif is open at the face alone, closed over the brow and crown. Leather on every set is graded share for share onto Daggerfall's leather boots
 (`LEATHER_GRADE`), from the ramp's darkest brown in its creases to a lit tan on its tops.
 
 Under a helm the face is a layer of its own (`face_<set>`), painted as Daggerfall paints its helmed faces
