@@ -32969,6 +32969,11 @@
   "tr": "761eae2da1b2",
   "by": "claude-in-session"
  },
+ "prof.master.walled": {
+  "en": "b4f58d206c07",
+  "tr": "35e0e95be779",
+  "by": "claude-in-session"
+ },
  "prof.page.act.strike": {
   "en": "f9ae58aa354c",
   "tr": "385c7711cab0",
@@ -37309,6 +37314,16 @@
   "tr": "036609451ec2",
   "by": "claude-in-session"
  },
+ "realm.bootBusy": {
+  "en": "3890957cd099",
+  "tr": "cebde8f42f7f",
+  "by": "claude-in-session"
+ },
+ "realm.contacting": {
+  "en": "d41500b73ee4",
+  "tr": "1ea4579e943a",
+  "by": "claude-in-session"
+ },
  "realm.held.budget": {
   "en": "7cef71666585",
   "tr": "4307c9773fa1",
@@ -37342,6 +37357,11 @@
  "realm.held.untilPiece": {
   "en": "c2ed5feff881",
   "tr": "76f0e1a0d4c1",
+  "by": "claude-in-session"
+ },
+ "realm.issues": {
+  "en": "ae2b9645f5ed",
+  "tr": "b6a8a2ca8103",
   "by": "claude-in-session"
  },
  "realm.locked.line": {
@@ -37382,6 +37402,21 @@
  "realm.locked.trade": {
   "en": "96456d744023",
   "tr": "1ecddb2496cb",
+  "by": "claude-in-session"
+ },
+ "realm.missing": {
+  "en": "d3c1063e8157",
+  "tr": "567647146dfa",
+  "by": "claude-in-session"
+ },
+ "realm.notYours": {
+  "en": "1d9705e64702",
+  "tr": "97f163b36382",
+  "by": "claude-in-session"
+ },
+ "realm.ok": {
+  "en": "9ce3bd4224c8",
+  "tr": "8f9f7399afa0",
   "by": "claude-in-session"
  },
  "realm.private": {
