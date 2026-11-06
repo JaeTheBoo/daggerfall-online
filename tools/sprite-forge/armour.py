@@ -79,13 +79,13 @@ STYLE = {
               'toe': 'point', 'spirals': True, 'chevrons': 3, 'trimlines': True,
               'paul': {'make': 'swept', 'size': 1.0, 'lames': 3, 'point': True, 'ridge': True, 'smooth': True}},
     # the dwarves' bronze (its own colours, `SET_GRADE`): heavy rounded plate, studs across the breast between raised
-    # bands, the belly in lames, a helm with a tall crest and a face mask over a thick collar, broad round pauldrons
-    # bossed and crested, banded greaves, square toes, a dark violet sash over a violet under-cloth
+    # bands, the belly in lames, a helm with a tall crest and a face mask over a thick collar, angular pauldrons
+    # sloped from the neck with a fin standing by it, banded greaves, square toes, a dark violet sash over a violet
+    # under-cloth
     'Dwarven': {'under': ('cloth', (44, 30, 58)), 'sash': (64, 38, 84), 'gap': 0.014, 'thick': 0.007, 'lames': 3,
                 'edge': 0.007, 'muscle': 0.7, 'gorget': True, 'collar': True, 'helm': 'dwarven', 'mask': True,
                 'toe': 'square', 'stud_rows': 3, 'bands': (1.435, 1.255), 'greave_bands': True,
-                'paul': {'make': 'round', 'size': 1.3, 'lames': 3, 'ridge': True, 'boss': True, 'haute': 0.05,
-                         'stretch': (1.3, 1.2, 0.8), 'mantle': 0.03}},
+                'paul': {'make': 'wedge', 'drop': 0.085, 'drape': 0.075, 'reach': 0.02, 'fin': 0.08}},
     'Mithril': {'under': 'mail', 'keel': 0.006, 'gap': 0.01, 'thick': 0.005, 'lames': 2, 'edge': 0.005,
                 'muscle': 0.6, 'helm': 'winged_tall', 'toe': 'point',
                 'paul': {'make': 'swept', 'size': 0.92, 'lames': 4, 'point': True, 'ridge': True}},
@@ -819,6 +819,48 @@ def _crest(c, radii, R, out=0.0, reach=0.22, n=17):
     return c + (p * radii + nrm * out) @ np.asarray(R).T
 
 
+def _wedge(m, fit, s, p, side, rim):
+    """A dwarven pauldron, angular where the others are round: a plate sloped like a roof from the neck down over the
+    shoulder, kept clear of it, its outer edge a squared ledge jutting a little past the arm; a tall rounded fin
+    standing up at its inner end by the neck, and a stud high on the slope."""
+    x = 1.0 if side == 'L' else -1.0
+    lo, hi = fit.shoulder(side)
+    thick, gap = s.get('thick', 0.007), s.get('gap', 0.01)
+    xin, xout = (lo[0], hi[0]) if x > 0 else (hi[0], lo[0])   # the flank's side, the arm's
+    cy, half = (lo[1] + hi[1]) / 2, (hi[1] - lo[1]) / 2
+    u = np.linspace(0.0, 1.0, 9)[:, None]   # across, neck to arm
+    v = np.linspace(-1.0, 1.0, 13)[None, :]   # front to back
+    X = xin + (xout + x * p.get('reach', 0.02) - xin) * u + 0 * v
+    Y = cy + v * half * (1.05 + 0.15 * u)
+    Z = hi[2] + 0.012 - p.get('drop', 0.07) * u ** 1.8 - p.get('drape', 0.07) * v ** 2 * (0.5 + 0.5 * u)   # draped
+    # down at the front and back, so its front shows a face as well as its slope
+    near = fit.body.rest[fit.body.rest[:, 2] > hi[2] - 0.2]
+    for i in range(X.shape[0]):   # never through the shoulder under it
+        for j in range(X.shape[1]):
+            d = (near[:, 0] - X[i, j]) ** 2 + (near[:, 1] - Y[i, j]) ** 2
+            under = near[d < 0.016 ** 2]
+            if len(under):
+                Z[i, j] = max(Z[i, j], under[:, 2].max() + gap + 0.009)   # off it, so a shadow shows under it
+    g = np.stack([X, Y, Z], axis=-1)
+    down = lambda gg: np.broadcast_to([0.0, 0.0, -1.0], gg.shape)   # noqa: E731
+    solid(m, g, thick, S_PLATE, closed=False, inward=down)
+    _rim(m, g, max(rim, 0.006))   # a bold rolled rim all round, so it reads apart from the arm's plate under it
+    ledge = np.stack([g[-1], g[-1] + np.array([x * 0.02, 0.0, -0.012])])   # its outer edge squared and jutting
+    solid(m, ledge, thick * 1.3, S_TRIM, closed=False, inward=down)
+    tube(m, ledge[-1], max(rim, 0.005), S_TRIM, n=6)
+    if p.get('fin'):   # the fin: a blade standing up along the inner end, its top rounded and rolled
+        base = g[0, 3:10] - np.outer(0.025 * np.linspace(-1.0, 1.0, 7) ** 2, [x, 0.0, 0.0])   # curved round the neck
+        rise = p['fin'] * np.sin(np.linspace(0.1, math.pi - 0.1, len(base))) ** 0.5
+        top = base + np.outer(rise, [0.0, 0.0, 1.0]) + np.outer(0.12 * rise, [x, 0.0, 0.0])
+        solid(m, np.array([base, (base + top) / 2, top]), thick, S_PLATE, closed=False,
+              inward=lambda gg: np.broadcast_to([x, 0.0, 0.0], gg.shape))
+        tube(m, top, max(rim, 0.005), S_TRIM, n=6)
+    q = g[3, 6]   # the stud, high on the slope
+    n = np.cross(g[4, 6] - g[2, 6], g[3, 7] - g[3, 5])
+    n = n * np.sign(n[2]) / np.linalg.norm(n)
+    dome(m, q + n * 0.002, 0.016, n, S_PLATE, height=0.01)
+
+
 def pauldrons(parts, fit, mat):
     """The pauldrons: a cap over the shoulder and lames stacked down the arm under it, each a solid stepped at its
     foot and rolled there; a crest from front to back over the cap, low on the rounded, a fin on the swept and the
@@ -829,7 +871,7 @@ def pauldrons(parts, fit, mat):
     if p['make'] == 'mail':
         return
     s = fit.s if p.get('smooth') else fit.close   # drawn as they were, rivets, flutes and border lines with them
-    size, make = p['size'], p['make']
+    size, make = p.get('size', 1.0), p['make']
     swept = make == 'swept'
     thick = s.get('thick', 0.007)
     facets = s.get('section', ('round',))[0] == 'facet'
@@ -837,6 +879,10 @@ def pauldrons(parts, fit, mat):
     rim = max(s.get('edge', 0.0), 0.0035)
     for side in 'LR':
         m = Mesh()
+        if make == 'wedge':   # the dwarves': angular, sloped, finned
+            _wedge(m, fit, s, p, side, rim)
+            _hang_all(parts, mat, [(f'armour_pauldrons.{side}', m, f'clav_{side}')])
+            continue
         x = 1.0 if side == 'L' else -1.0
         lo, hi = fit.shoulder(side)   # the cap fitted over the shoulder, its crown on the shoulder's top
         body_r = np.array([(hi[0] - lo[0]) / 2, (hi[1] - lo[1]) / 2, 0.1])
@@ -863,10 +909,6 @@ def pauldrons(parts, fit, mat):
         if s.get('spirals'):   # a spiral boss on its outer face
             q = _on_shell(c, radii, R, [lat[0] + 0.45], mid, thick * 1.1)[0]
             _spiral(m, q, q - c, 0.055 * size)
-        if p.get('boss'):   # a round boss on its outer face, a stud at its heart
-            q = _on_shell(c, radii, R, [lat[0] + 0.55], mid, thick * 1.1)[0]
-            dome(m, q, 0.026 * size, q - c, S_TRIM, height=0.008)
-            dome(m, q + (q - c) / np.linalg.norm(q - c) * 0.007, 0.01 * size, q - c, S_PLATE)
         step = cap_band(m, c, radii * 1.022, (lat[0], lat[0] + 0.2), lon, thick * 0.6, S_PLATE, tilt=R, rows=2,
                         cols=cols, edge=edge)   # a flange stepped out over the foot
         if s.get('trimlines'):   # its border picked out, broad enough to read at a sprite's size
@@ -885,17 +927,6 @@ def pauldrons(parts, fit, mat):
                       closed=False, inward=lambda g: -np.broadcast_to(side_n, g.shape))
             else:
                 tube(m, _crest(c, radii, R, 0.004, reach), 0.0055, S_TRIM, n=6)
-        if p.get('haute'):   # a haute-piece: a lip standing up along the crown's inner side, front to back by the neck,
-            out_dir = x * (R @ np.array([1.0, 0.0, 0.0]))   # its top flared out and rolled (the dwarves')
-            th = np.linspace(mid + math.pi - 1.3, mid + math.pi + 1.3, 17)
-            la = 1.05
-            on = np.stack([math.cos(la) * np.cos(th), math.cos(la) * np.sin(th), np.full(len(th), math.sin(la))], axis=1)
-            base = c + (on * radii) @ np.asarray(R).T
-            rise = p['haute'] * np.sin(np.linspace(0.12, math.pi - 0.12, len(th))) ** 0.35
-            top = base + np.outer(rise, [0.0, 0.0, 1.0]) + np.outer(0.5 * rise, out_dir)
-            solid(m, np.stack([base, (base + top) / 2 + np.outer(0.05 * rise, -out_dir), top], axis=1), thick,
-                  S_PLATE, closed=False, inward=lambda g: np.broadcast_to(out_dir, g.shape))
-            tube(m, top, max(rim, 0.006), S_TRIM, n=6)
         if s.get('flutes'):   # flutes fanning down from the crown
             for lo in np.linspace(lon[0] + 0.45, lon[1] - 0.45, s['flutes']):
                 tube(m, _on_shell(c, radii, R, np.linspace(lat[0] + 0.15, 1.15, 9), lo, 0.0025), 0.0025, S_TRIM, n=5)
