@@ -39,7 +39,7 @@
 // DOCK_ANGLE of the berth's line either way, is WARPED IN by her hands - eased onto it at DOCK_EASE a second. Within
 // FAST_M and FAST_DEG of it she lies MADE FAST: a gangway runs from the quay's face to her rail (`gangwayOf`).
 
-import { alongside, berthSize, BERTH_HULL, JETTY_BEACH, JETTY_MAX } from './shipLife.js';
+import { alongside, berthSize, BERTH_HULL, JETTY_BEACH, JETTY_MAX, RAMP_MAX } from './shipLife.js';
 import { hullBuild, MOD_BUILDS } from './navalShips.js'; // GALLEON-HOLDINGS: hull 2's gangway follows the build that stands (SHIPS-2: hull 4's too)
 import { hash32 } from '../../world/spawnedDungeons.js';
 import { mulberry32 } from '../../combat/blood/bloodArt.js';
@@ -66,9 +66,9 @@ export const JETTY_LAND = 2;
 /** Ground this far over the sea's top is dry land; within STEP_M of the deck it meets the deck (m). */
 export const DRY_M = 0.1;
 export const STEP_M = 0.35;
-/** A ramp down to a beach: its fall a metre, and its longest run (m). */
+/** A ramp down to a beach: its fall a metre, and its longest run (shipLife.js RAMP_MAX, m). */
 export const RAMP_SLOPE = 0.45;
-export const RAMP_MAX = 10;
+export { RAMP_MAX };
 /** A bollard's radius and height, a lantern's head over the deck (m). */
 export const BOLLARD_R = 0.18;
 export const BOLLARD_H = 0.55;
