@@ -80,7 +80,8 @@ import { yardToScene, yardBoxToScene, KEEPER_HALF, KEEPER_HEIGHT } from './merch
 import { boxTriangles } from './horseCartPool.js';
 import { localAabb, transformedAabb } from '../render/frustum.js';
 import { DECOR_DRAW, DECOR_SHADOW, DECOR_SKIP, castOnly } from './decor/decorRoom.js';
-import { noteFirstUse } from '../systems/tutorials.js';   // TUT1: the lighthouse's page, at the first climb
+import { noteFirstUse } from '../systems/tutorials.js';
+import { t } from '../systems/textManager.js';   // the harbour's words in the player's language   // TUT1: the lighthouse's page, at the first climb
 
 /** The ground under a place is read again every this many frames. */
 export const PORT_GROUND_EVERY = 30;
@@ -149,14 +150,16 @@ export const PORT_TEXT = Object.freeze({
   shutStair: 'The lightkeeper keeps the stair shut just now.',
   riding: 'No horse climbs a lighthouse stair. Go up on foot.',
   foes: 'The lightkeeper bars the door while enemies are about.',
-  harbourSteal: 'The harbour folk watch their catch too closely.',
 });
-/** What the harbour quarter's folk are, and say. */
-export const HARBOUR_TEXT = Object.freeze({
-  fishmonger: Object.freeze(['Fishmonger', 'Fresh from the boats this morning.']),
-  fisher: Object.freeze(['Fisher', 'Mending the nets before the tide turns.']),
-  porter: Object.freeze(['Porter', 'Cargo for the warehouse, and none of it mine.']),
-});
+/** The harbour quarter's folk. */
+export const HARBOUR_ROLES = Object.freeze(['fishmonger', 'fisher', 'porter']);
+/** What one of the harbour's folk is and says, [title, line], in the player's language; null for no such role. */
+export function harbourFolk(/** @type {string} */ role) {
+  if (role === 'fishmonger') return [t('harbour.fishmonger', 'Fishmonger'), t('harbour.fishmonger.line', 'Fresh from the boats this morning.')];
+  if (role === 'fisher') return [t('harbour.fisher', 'Fisher'), t('harbour.fisher.line', 'Mending the nets before the tide turns.')];
+  if (role === 'porter') return [t('harbour.porter', 'Porter'), t('harbour.porter.line', 'Cargo for the warehouse, and none of it mine.')];
+  return null;
+}
 /** A harbour lamp's light and its lanterns', their reach (m). */
 export const HARBOUR_LAMP_RANGE = 8;
 /** A harbour quarter's building's kind, its variant's number taken off (`cottage1` is a cottage). */
@@ -164,7 +167,7 @@ export const harbourKindOf = (/** @type {string} */ kind) => String(kind).replac
 /** Whether a place is a harbour quarter's (world/harbourModels.js HARBOUR_FOOT). */
 export const isHarbourKind = (/** @type {string} */ kind) => Object.hasOwn(HARBOUR_FOOT, harbourKindOf(kind));
 /** The quarter's name: its town's harbour. @param {any} site */
-const harbourName = (site) => (site?.townName ? `${site.townName} Harbour` : 'The harbour');
+const harbourName = (site) => (site?.townName ? t('harbour.name', '{town} Harbour', { town: site.townName }) : t('harbour.nameless', 'The harbour'));
 
 const NONE = Object.freeze([]);
 const _pixelT = [0, 0, 0];
@@ -248,7 +251,7 @@ export function peopleOf(site) {
     // a harbour building's own: the fishmonger at the market, a fisher at a net shed, a porter at the warehouse
     const spots = /** @type {Record<string, any>} */ (HARBOUR_POINTS)[harbourKindOf(site.kind)] ?? {};
     return Object.entries(spots)
-      .filter(([role]) => role in HARBOUR_TEXT)
+      .filter(([role]) => HARBOUR_ROLES.includes(role))
       .map(([role, spot]) => ({ role, i: 0, at: [spot[0], 0, spot[1]], ...folkOf(site.key ?? '', role, 0) }));
   }
   if (site?.kind === 'lighthouse') {
@@ -628,7 +631,7 @@ export function createPortHost({
       if (!p) return null;
       const s = p.pl.site;
       if (isHarbourKind(s.kind)) {
-        const [title, line] = HARBOUR_TEXT[/** @type {keyof typeof HARBOUR_TEXT} */ (p.what)] ?? ['', ''];
+        const [title, line] = harbourFolk(p.what) ?? ['', ''];
         return { title, subs: [line, harbourName(s)], actions: [] };
       }
       if (s.kind === 'lighthouse') {
@@ -650,9 +653,9 @@ export function createPortHost({
       if (!p) return false;
       const s = p.pl.site;
       if (isHarbourKind(s.kind)) {
-        const [title, line] = HARBOUR_TEXT[/** @type {keyof typeof HARBOUR_TEXT} */ (p.what)] ?? ['', ''];
-        if (mode === 'steal') midText(PORT_TEXT.harbourSteal);
-        else say(mode === 'info' ? presentNpcInfoText(`a ${title.toLowerCase()} of ${harbourName(s)}`) : line);
+        const [title, line] = harbourFolk(p.what) ?? ['', ''];
+        if (mode === 'steal') midText(t('harbour.steal', 'The harbour folk watch their catch too closely.'));
+        else say(mode === 'info' ? presentNpcInfoText(t('harbour.info', 'a {role} of {harbour}', { role: title.toLowerCase(), harbour: harbourName(s) })) : line);
         return true;
       }
       if (verb == null && mode === 'info') {

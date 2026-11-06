@@ -267,8 +267,8 @@
   {
     "name": "HARBOUR-HOST-its-folk-unnamed",
     "file": "src/scenes/portHost.js",
-    "old": "const harbourName = (site) => (site?.townName ? `${site.townName} Harbour` : 'The harbour');",
-    "new": "const harbourName = (site) => 'The harbour';",
+    "old": "const harbourName = (site) => (site?.townName ? t('harbour.name', '{town} Harbour', { town: site.townName }) : t('harbour.nameless', 'The harbour'));",
+    "new": "const harbourName = (site) => t('harbour.nameless', 'The harbour');",
     "tests": [
       "test/world/portshore.test.js"
     ]

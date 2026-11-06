@@ -9,7 +9,7 @@ import { KEEPER_WORK, LIGHTHOUSE, OIL_CASKS, WATER_BUTT, LIGHTHOUSE_POINTS, STEP
 import { PORT_FOOT, siteToLocation } from '../../src/world/portSites.js';
 import { standPortsOnShore, PORT_LANE } from '../../src/scenes/portShoreStand.js';
 import { harbourKeep, registerPortKeep } from '../../src/systems/naval/harbourKeep.js';
-import { scenePortSites, portTable, createPortHost, HARBOUR_LAMP_RANGE, HARBOUR_TEXT } from '../../src/scenes/portHost.js';
+import { scenePortSites, portTable, createPortHost, HARBOUR_LAMP_RANGE, harbourFolk } from '../../src/scenes/portHost.js';
 import { PORT_ARCHIVE, PORT_WINTER_ARCHIVE, PORT_REC } from '../../src/world/portRecords.js';
 import { SEASON } from '../../src/world/climateSwaps.js';
 import { HEIGHTMAP_DIMENSION, MAX_TERRAIN_HEIGHT, STREAMING_TERRAIN_SCALE } from '../../src/world/terrain/terrainSampler.js';
@@ -271,7 +271,7 @@ test('THE QUARTER IN THE HOST: its places walked after the port\'s; each buildin
   assert.ok(draws.some(([model, table]) => model === square && table === winter), 'the square\'s cobbles in winter\'s pictures');
   assert.ok(draws.some(([model, table]) => model.subMeshes?.some((sm) => sm.textureRecord === PORT_REC.signTavern) && table === winter), 'the tavern in winter\'s');
   assert.equal(draws.length, 4, 'each place drawn once');
-  assert.deepEqual(host.hoverName('port:9:harbour:market:1|fishmonger.0'), { title: HARBOUR_TEXT.fishmonger[0], subs: [HARBOUR_TEXT.fishmonger[1], 'Longham Harbour'], actions: [] });
+  assert.deepEqual(host.hoverName('port:9:harbour:market:1|fishmonger.0'), { title: harbourFolk('fishmonger')[0], subs: [harbourFolk('fishmonger')[1], 'Longham Harbour'], actions: [] });
   assert.deepEqual(host.lights(), [], 'by day, dark');
   lit = true;
   const lights = host.lights();
