@@ -30,7 +30,7 @@ AXIS = 0.25   # metres up the handle's axis a pose aims along
 SHAPE = {
     'focal': 300.0, 'aspect': 1.0,
     'hand': 1.4, 'fist': 1.0, 'arm_r': 1.1, 'cuff': 1.8, 'thumb': 1.0,
-    'handle_r': 0.016, 'tier': 0,
+    'handle_r': 0.016, 'tier': 0, 'strap_at': 0.5,
     # each kind: its size (a radius, or a width and a height), how far its boards bow, where its middle lies from the
     # fist (along the forearm `cf`, along the handle `cz`), its turn in its own plane, and the forearm's lean at the wrist
     'buckler_r': 0.17, 'buckler_bulge': 0.025, 'buckler_boss_r': 0.08, 'buckler_boss_d': 0.075, 'buckler_lean': -20.0,
@@ -41,11 +41,11 @@ SHAPE = {
     'tower_w': 0.55, 'tower_h': 0.9, 'tower_bulge': 0.05, 'tower_cf': 0.1, 'tower_cz': -0.15, 'tower_tilt': 45.0,
     'tower_lean': -20.0,
 }
-SHAPE_STEP = {**fpheld.SHAPE_STEP, 'buckler_r': 0.01, 'buckler_boss_r': 0.005, 'round_r': 0.01, 'kite_w': 0.015,
+SHAPE_STEP = {**fpheld.SHAPE_STEP, 'strap_at': 0.04, 'buckler_r': 0.01, 'buckler_boss_r': 0.005, 'round_r': 0.01, 'kite_w': 0.015,
               'kite_h': 0.02, 'tower_w': 0.015, 'tower_h': 0.02, **{f'{k}_cf': 0.01 for k in KINDS},
               **{f'{k}_cz': 0.01 for k in KINDS}, **{f'{k}_tilt': 4.0 for k in KINDS},
               **{f'{k}_lean': 4.0 for k in KINDS}, **{f'{k}_bulge': 0.005 for k in KINDS}}
-BOUNDS = {**fpheld.BOUNDS, 'buckler_r': (0.12, 0.3), 'buckler_boss_r': (0.05, 0.11), 'round_r': (0.2, 0.45),
+BOUNDS = {**fpheld.BOUNDS, 'strap_at': (0.15, 0.8), 'buckler_r': (0.12, 0.3), 'buckler_boss_r': (0.05, 0.11), 'round_r': (0.2, 0.45),
           'kite_w': (0.35, 0.75), 'kite_h': (0.5, 1.0), 'tower_w': (0.45, 0.85), 'tower_h': (0.75, 1.4),
           **{f'{k}_cf': (-0.1, 0.3) for k in KINDS}, **{f'{k}_cz': (-0.4, 0.2) for k in KINDS},
           **{f'{k}_tilt': (-90.0, 90.0) for k in KINDS}, **{f'{k}_lean': (-35.0, 20.0) for k in KINDS},
@@ -300,7 +300,7 @@ def scene(S, kind):
             v, t = _dome(np.zeros(3), 0.006, 0.005)
             pieces.append((at + v @ np.stack([np.cross(zax, n), zax, n]), t, base + V))
     if kind != 'buckler':   # the strap over the forearm near the elbow, riveted to the face either side
-        at = elbow + (wrist - elbow) * STRAP_AT
+        at = elbow + (wrist - elbow) * S.get('strap_at', STRAP_AT)
         way = (wrist - elbow) / np.linalg.norm(wrist - elbow)
         out = n - way * (n @ way)
         out /= np.linalg.norm(out)
@@ -328,6 +328,28 @@ def scene(S, kind):
 
 S_STRAP = OWN.index('strap')
 STRAP_AT = 0.5   # the strap's place up the forearm from the elbow, a share of its length
+
+
+def marks(S, kind=None):
+    """Where the shield's fittings stand in the part's space: the handle's two mount feet (the +Z end's first), and
+    for an arm shield the strap's two rivets. The fit pulls them onto the mod's bolts (fpheldfit.py `handle`, `strap`)."""
+    kind = kind or _KIND[0]
+    origin, axes, elbow, wrist, p = frame_of(kind, S)
+    n = axes[2]
+    level = float(origin @ n)
+    on_face = lambda q: q - n * (q @ n - level)   # noqa: E731
+    hl = 0.07 if kind != 'buckler' else S['buckler_boss_r'] * 0.95
+    out = {'handle': [on_face(np.array([0.0, 0.0, hl])), on_face(np.array([0.0, 0.0, -hl]))]}
+    if kind != 'buckler':
+        at = elbow + (wrist - elbow) * S.get('strap_at', STRAP_AT)
+        way = (wrist - elbow) / np.linalg.norm(wrist - elbow)
+        out_ = n - way * (n @ way)
+        out_ /= np.linalg.norm(out_)
+        side = np.cross(way, out_)
+        rad = 0.052 * S['arm_r'] + 0.006
+        ends = [at + rad * (math.cos(a) * out_ + math.sin(a) * side) for a in (-math.pi * 0.62, math.pi * 0.62)]
+        out['strap'] = [on_face(e) for e in ends]
+    return out
 
 
 def part_for(kind):

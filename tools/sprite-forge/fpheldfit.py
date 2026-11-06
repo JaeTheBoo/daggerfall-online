@@ -209,6 +209,7 @@ def arm_cost(ras, pose):
 KEY_PULL = 0.004   # score lost a pixel a key's screen point is off
 BACK_PULL = 0.3    # and for the back of the hand turned from the key's way (1 - the cosine)
 AXIS_PULL = 1.5    # and for the held thing's axis and the forearm turned from theirs
+MARK_PULL = 0.01   # and a pixel a shield's fitting stands off the mod's bolt
 
 
 def key_cost(ras, pose, keys):
@@ -240,6 +241,18 @@ def key_cost(ras, pose, keys):
         up = M[:3, :3] @ ras.held.shield_up(S)
         want = np.asarray(keys['up'], float)
         cost += AXIS_PULL * (1.0 - float(up @ want / np.linalg.norm(want)))
+    if hasattr(ras.held, 'marks') and ('handle' in keys or 'strap' in keys):   # a shield's fittings onto the mod's bolts
+        got = ras.held.marks(S, ras.part)
+        for name in ('handle', 'strap'):
+            if name not in keys or name not in got:
+                continue
+            pts = np.array([M[:3, :3] @ q + M[:3, 3] for q in got[name]])
+            u, v, _ = fpstage.project(pts, S)
+            ours, want = np.stack([u, v], axis=1), np.asarray(keys[name], float)
+            d = np.linalg.norm(ours - want, axis=1).mean()
+            if name == 'strap':   # its two rivets either way round
+                d = min(d, np.linalg.norm(ours[::-1] - want, axis=1).mean())
+            cost += MARK_PULL * float(d)
     if 'back' in keys:
         back = M[:3, :3] @ ras.held.back_of_hand(S, pose, ras.held.held_radius(S))
         want = np.asarray(keys['back'], float)
