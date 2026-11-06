@@ -278,7 +278,9 @@ async function joined(foes, t) {
   const { privateKey, publicKey } = await keys();
   const gs = await createGameServer({ port: 0, publicKey, placeOf: () => dungeonLevel(files, CEMETERY), log: () => {}, foes });
   t.after(() => gs.close());
-  const tok = await mintToken({ s: 'acct-one', n: 'Tester', k: 'linked', lv: 5 }, privateKey, { subtle, nowS: Math.floor(Date.now() / 1000) });
+  // A level the judge signed (`cl` beside `wa`); a Renown (`lv`) alone would stand level 1.
+  const signed = { rc: 1, ci: 'r0123456789abcdef0123', cl: 5, wa: [0, 0], lv: 30 };
+  const tok = await mintToken({ s: 'acct-one', n: 'Tester', k: 'linked', ...signed }, privateKey, { subtle, nowS: Math.floor(Date.now() / 1000) });
   // A busy machine can open the socket before an await returns, so every listener goes on
   // before the next await, and a close before the welcome fails the test instead of hanging it.
   const ws = new WebSocket(`ws://localhost:${gs.port}/play`);
@@ -313,7 +315,7 @@ test('game server: a rest frame stands the encounter, the foes stream carries it
   assert.ok(validFoeRecord(r));
   assert.equal(r.i, 1);
   assert.equal(room.foes.rest.get(1).t, r.t);
-  assert.equal(seat.level, 5, 'the token\'s level, which rolled it');
+  assert.equal(seat.level, 5, 'the level the token signs, not its Renown, rolled it');
   ws.send(JSON.stringify({ t: 'rest', rs: { t: 0, lo: ARM.minDistance, hi: 999, v: 0, f: body, y: 0 } }));
   const open = new Promise((resolve) => setTimeout(() => resolve('still open'), 3000));
   assert.equal(await Promise.race([closed, open]), CLOSE_BAD_FRAME);

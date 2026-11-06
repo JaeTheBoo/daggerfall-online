@@ -167,7 +167,7 @@ from `src/systems/dungeon/roomEncounters.js`, the one module both sides import:
 - **The gap.** One ask a `REST_ASK_GAP_MS` for each account (`restAskDue`). A refused ask spends no gap.
 
 The server does not stand the species the client sent. It rolls its own with `chooseRandomEnemy`
-(`src/systems/encounters.js`) on the dungeon's table, at the seat's level: the record's, else the token's. That is
+(`src/systems/encounters.js`) on the dungeon's table, at the seat's level: the record's, else `sheetLevel`'s. That is
 the roll the player's own rest makes. The client's `t` only has to be a species the table could give.
 
 The spot is the one the asker's placement found, where it holds on the server's walls (`askedSpotStands`). Else
