@@ -5,8 +5,9 @@
 Needs Blender as a Python module (`pip install bpy==5.2.3`, Python 3.13). Each frame is rendered over the whole
 320 x 200 screen and cut to its record's canvas where the game draws that record (the spec's `screen`). A record with
 `mirror` is another record's screen flipped, as Daggerfall's own is. Writes `<archive>_<record>-<frame>.png`; `--work`
-writes the whole screens instead. Metal comes out grey and nothing else does: the game reads grey as the metal the
-dye recolours (src/combat/forgeFrames.js)."""
+writes the whole screens instead. A record with a `sway` (the flail's idle) is rendered again a frame a step of its
+swing, as a record past the file's own (`<archive>_<sway record>-<k>.png`). Metal comes out grey and nothing else does:
+the game reads grey as the metal the dye recolours (src/combat/forgeFrames.js)."""
 import argparse
 import json
 import os
@@ -293,6 +294,13 @@ def outlined(pic, dark):
     return out
 
 
+def sway_rect(rec):
+    """A swing's canvas: its own size, sharing the record's bottom-right corner, where the record's row anchors it."""
+    x, y, cw, ch = rect(rec)
+    sw, sh = rec['sway']['canvas']
+    return [x + cw - sw, y + ch - sh, sw, sh]
+
+
 def series_rect(rec):
     """A series frame's canvas: the record's grown by the series' pad (left, top, right, bottom)."""
     x, y, cw, ch = rect(rec)
@@ -347,6 +355,16 @@ def main():
                 os.makedirs(os.path.join(args.out, garment), exist_ok=True)
                 stage.write_png(os.path.join(args.out, garment, f"{rec['series']['name']}-{k}.png"), pic)
                 n += 1
+    for r, rec in enumerate(spec['records']):   # a swing (the flail's idle): the record's pose, its joints swung
+        hook = fpmodel.WEAPONS[spec['weapon']].get('sway')
+        if 'sway' not in rec or not hook or (only and r not in only):
+            continue
+        sw, pose = rec['sway'], FIT[f'{r}:0']
+        for k, joints in enumerate(hook(fpmodel.shape_for(r), pose, sw['frames'], sw['angle'])):
+            scr = eye.screen(dict(pose, **joints), part_of(spec, rec), record=r, frame=0)
+            pic = scr if args.work else fpstage.crop(scr, sway_rect(rec))
+            stage.write_png(os.path.join(args.out, f"{spec['archive']}_{sw['record']}-{k}.png"), pic)
+            n += 1
     plain = {r for r, rec in enumerate(spec['records']) if 'series' not in rec and (not only or r in only)}
     for r, frames in sorted(screens(eye, spec, plain).items() if plain else ()):
         if r not in plain:

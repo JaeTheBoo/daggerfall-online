@@ -3,7 +3,8 @@
  "name": "Flail, first person",
  "weapon": "flail",
  "records": [
-  {"state": "Idle", "frames": 1, "canvas": [87, 109], "screen": [233, 91]},
+  {"state": "Idle", "frames": 1, "canvas": [87, 109], "screen": [233, 91],
+   "sway": {"record": 7, "frames": 9, "angle": 25, "canvas": [130, 109]}},
   {"state": "StrikeDown", "frames": 5, "canvas": [120, 200], "screen": [200, 0]},
   {"state": "StrikeDownLeft", "frames": 5, "canvas": [273, 200], "screen": [47, 0]},
   {"state": "StrikeLeft", "frames": 5, "canvas": [320, 151], "screen": [0, 49]},

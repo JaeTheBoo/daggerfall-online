@@ -348,6 +348,7 @@ WEAPONS = {
               'root_r': lambda S, part: S['haft_r'],
               'joints': {'flail': flails.JOINTS}, 'posed': flails.posed,
               'seeds': flails.seeds,   # the handle read off the wood, or past the edge the chain runs into
+              'sway': flails.sway_joints,   # the idle's chain swung through an arc, for the walk (combat/forgeSway.js)
               # the wood weighs as much as the metal: a handle drawn where Daggerfall drew the chain is no fit
               'weights': {'sil': 0.6, 5: 0.4, 1: 0.35, 'light': 0.25}},
 }

@@ -54,7 +54,9 @@ const folderOf = (spec) => join(root, 'public/art/studio', FORGE_FOLDER, stem(sp
 const frameFile = (spec, r, f) => `${spec.archive}_${r}-${f}.png`;
 const read = (spec, r, f) => readPng(readFileSync(join(folderOf(spec), frameFile(spec, r, f))));
 const table = (spec, kind) => JSON.parse(readFileSync(join(specDir, `${stem(spec)}-${kind}.json`), 'utf8'));
-const frameCount = (spec) => spec.records.reduce((n, rec) => n + rec.frames, 0);
+/** A record's swing (combat/forgeSway.js): its frames stand as a record past the file's own. */
+const swayFiles = (spec) => spec.records.flatMap((rec) => (rec.sway ? Array.from({ length: rec.sway.frames }, (_, k) => frameFile(spec, rec.sway.record, k)) : []));
+const frameCount = (spec) => spec.records.reduce((n, rec) => n + rec.frames, 0) + swayFiles(spec).length;
 const grey = (d, i) => d[i] === d[i + 1] && d[i + 1] === d[i + 2];
 
 test('FP0: the forged archives are the long blade, the flail, the battleaxe and the fists', () => {
@@ -98,7 +100,7 @@ test('FP1: each spec is its archive\'s table - each record its state\'s, its can
 
 test('FP2: each folder holds one picture a frame at its canvas, edges hard; grey is metal - all the blade, never a boot', () => {
   for (const spec of specs) {
-    const want = spec.records.flatMap((rec, r) => Array.from({ length: rec.frames }, (_, f) => frameFile(spec, r, f)));
+    const want = [...spec.records.flatMap((rec, r) => Array.from({ length: rec.frames }, (_, f) => frameFile(spec, r, f))), ...swayFiles(spec)];
     // a metal's own frames (forge_metals.test.js) stand beside the frames every metal shares
     const shared = readdirSync(folderOf(spec)).filter((n) => !forgeCifFile(`${FORGE_FOLDER}/${stem(spec)}/${n}`)?.metal);
     assert.deepEqual(shared.sort(), want.sort());

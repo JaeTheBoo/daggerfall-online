@@ -139,7 +139,8 @@ test('M7 (ARENA2): the first-person battleaxe asks the forge for its metal', { s
 // grey only where its metal is; a glowing socket is full red and green (the wood's brightest is never full green).
 const flailFolder = join(root, 'public/art/studio/forge/WEAPON06');
 const flailSpec = JSON.parse(readFileSync(join(root, 'tools/sprite-forge/specs/WEAPON06.json'), 'utf8'));
-const flailFrames = flailSpec.records.flatMap((rec, r) => Array.from({ length: rec.frames }, (_, f) => `${flailSpec.archive}_${r}-${f}`));
+const flailFrames = flailSpec.records.flatMap((rec, r) => [...Array.from({ length: rec.frames }, (_, f) => `${flailSpec.archive}_${r}-${f}`),
+  ...(rec.sway ? Array.from({ length: rec.sway.frames }, (_, k) => `${flailSpec.archive}_${rec.sway.record}-${k}`) : [])]);   // the idle's swing too
 const flailPng = (name) => readPng(readFileSync(join(flailFolder, `${name}.png`)));
 
 test('M8: each metal but steel has its own flail frame for each of the file\'s, at its size, hard-edged, its own shape', () => {

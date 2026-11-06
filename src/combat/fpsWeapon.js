@@ -37,6 +37,7 @@ import { THUNDERLOCK_STRIP } from './gun/thunderlockStrip.js'; // THUNDERLOCK-AR
 import { PISTOL_STRIP } from './gun/pistolStrip.js';
 import { applyDyeToIndex, DYE_TARGETS } from '../characters/dyes.js';
 import { forgeBitmaps } from './forgeFrames.js'; // the game's own frames, the forge's, under any a mod answers
+import { forgeSwayFrames } from './forgeSway.js'; // a flail's idle swung, for the walk
 
 // WeaponTypes (DaggerfallUnityEnums), the animation-set ids.
 export const WEAPON_TYPES = Object.freeze({
@@ -449,7 +450,12 @@ export async function loadFpsWeaponArt(
     }
     records.push({ width: size.width, height: size.height, frames });
   }
-  return { weaponType, anims: getWeaponAnims(weaponType), records };
+  // a flail's chain swings as its bearer walks (combat/forgeSway.js): the forge's swing, where the idle worn is its own
+  const sway = forged[0]?.[0] && !customs[0]?.[0] && !look
+    ? await forgeSwayFrames(fileName, palette, (bmp, k) => renderer.uploadTexture('img', `fpw:forge:${fileName}:${material}:sway:${k}`,
+      frameToColor32(bmp, palette, dye)), metal, forgeImage)
+    : null;
+  return { weaponType, anims: getWeaponAnims(weaponType), records, ...(sway ? { sway } : {}) };
 }
 
 /** TryImportCifRci's spelling for one frame - GetNameCifRci

@@ -95,13 +95,15 @@ def main():
     ap.add_argument('--weapon', default='longblade', choices=sorted(SPEC))
     ap.add_argument('--metals', default=','.join(m for m in blades.METALS if m != 'Steel'))
     ap.add_argument('--samples', type=int, default=64)
+    ap.add_argument('--records', default='', help='only these records (fpforge.py --records)')
     args = ap.parse_args()
     os.makedirs(args.out, exist_ok=True)
     for metal in [m for m in args.metals.split(',') if m]:
         work = tempfile.mkdtemp(prefix=f'fpmetal-{metal}-')
         base, palette = wield(metal, args.weapon)
         try:
-            sys.argv = ['fpforge.py', '--spec', SPEC[args.weapon], '--out', work, '--samples', str(args.samples)]
+            sys.argv = ['fpforge.py', '--spec', SPEC[args.weapon], '--out', work, '--samples', str(args.samples),
+                        *(['--records', args.records] if args.records else [])]
             fpforge.main()
         finally:
             fpmodel.WEAPONS[args.weapon], fpmodel.palette = base, palette

@@ -37,6 +37,7 @@ import { ownWerewolfSkin } from '../../systems/ownGlyphs.js';   // SHADOW-FANG: 
 import { ARMOR_ENUM } from '../enemyEquipment.js';   // MW-D32
 import { loadFpsWeaponArt, drawFpsWeapon, fpsWeaponQuad, weaponTypeForItem, WEAPON_TYPES, fpLightingOn, WEAPON_FILE, plainWeaponType, isGunType, isPistoletType } from '../fpsWeapon.js';
 import { isHandWraps } from '../../characters/handWrapsIds.js';   // HAND-WRAPS: the fists' weapon
+import { createChainSwing, wearSway } from '../forgeSway.js';   // a flail's chain swings as its bearer walks
 import { spriteGlow, meshGlow, fistGlow } from '../../systems/weaponGlow.js';   // WEAPON-GLOW1: the held weapon's element, as each hand shows it
 import { loadThunderlockArt } from '../thunderlockArt.js';
 import { THUNDERLOCK_NUM_FRAMES } from '../../characters/weaponStates.js';   // THUNDERLOCK-ART2's audit: the cycle's length, never a literal six
@@ -754,6 +755,7 @@ export function createWeaponRig({ renderer, canvas, fetchBytes, palette, audio, 
     else if (_lastEye) { _lastEye[0] = pos[0]; _lastEye[1] = pos[1]; _lastEye[2] = pos[2]; } else _lastEye = [pos[0], pos[1], pos[2]];
   };
   let _climbLower = 0;   // CLIMB4: the viewmodel lowered for the climb, 0 (in the hand) .. 1 (gone) - climbLower()
+  const chainSwing = createChainSwing();   // where a flail's ball hangs, stepped by the walk (combat/forgeSway.js)
   let _climbing = false;   // CLIMB4: the last frame's climb (the touch button's swing reads it)
   // MW-D8. `camera` is REQUIRED for the Morrowind arm and there is no
   // fallback: a host that does not pass one gets the classic sprite and
@@ -2148,6 +2150,7 @@ export function createWeaponRig({ renderer, canvas, fetchBytes, palette, audio, 
       keepEye(cam?.pos);
       const frameMotion = { grounded: mv.grounded !== false, crouching: !!mv.crouching, riding: !!mv.riding, standing: !!mv.standing, speedRatio: ratio, baseSpeed: base, localVel };
       stepTwoHands(dt, mv, localVel, { climbing, handsLane });   // TWO-HANDS: the strike's hand, the guard, the running hands
+      wearSway(c && artFor(playerWeapon.weapon), chainSwing.step(dt, frameMotion));   // the idle worn where the ball hangs
       // AUDIT 27h S3b: THE SWITCHED-OFF FRAME IS COUNTED AT THE GATE, NOT INSIDE IT. S3 counted it as the `else` of the
       // shield's own lateUpdate below, inside this block - and a profile with the Shield Widget alone (SW1-FEED's) shuts
       // the whole block when the switch goes off, so nothing counted and the widget switched back on showed the shield it

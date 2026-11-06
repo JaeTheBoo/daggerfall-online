@@ -571,6 +571,36 @@ def seeds(fr, S):
     return out
 
 
+def sway_joints(S, pose, frames, angle):
+    """The idle's swing: for each of `frames` frames, the chain's joints that put the ball's centre where the idle's is
+    turned about the eye, from `angle` degrees to its left to `angle` to its right, held as near the idle's own hang as
+    they can be. The turn is about the eye's own line of sight through the flail's eye, so the ball keeps its depth (its
+    size, and where it passes behind the handle) as a pendulum swung across the view does. Each frame starts from its
+    neighbour's, out from the middle, so the swing is one motion. Answers a dict of joints a frame."""
+    from scipy.optimize import minimize
+    M, _ = fpstage.pose_matrix(pose, S, length(S))
+    cam = lambda p: M[:3, :3] @ p + M[:3, 3]   # noqa: E731
+    eye = cam(np.array([0.0, 0.0, S['haft_len'] + S['fer_len'] + S['eye_len']]))
+    names = ('swing', 'curl', 'sway')
+    rest = np.array([float(pose.get(j[0], j[4])) for j in JOINTS])
+    ball = lambda j: cam(_place(S, *j)[-1][1])   # noqa: E731
+    hang = ball(rest) - eye
+    unit = np.array([j[3] for j in JOINTS])
+    out = [None] * frames
+    mid = (frames - 1) / 2
+    for side in (1, -1):
+        x = rest.copy()
+        for k in (range(int(np.ceil(mid)), frames) if side > 0 else range(int(np.floor(mid)), -1, -1)):
+            a = math.radians(angle * (k - mid) / max(mid, 1e-9))
+            # about the line of sight (camera +Y): a positive turn carries a hanging ball to the eye's right (+X)
+            want = eye + np.array([hang[0] * math.cos(a) - hang[2] * math.sin(a), hang[1],
+                                   hang[0] * math.sin(a) + hang[2] * math.cos(a)])
+            cost = lambda j: float(1e4 * ((ball(j) - want) ** 2).sum() + 0.5 * (((j - rest) / unit) ** 2).sum())  # noqa: E731
+            x = minimize(cost, x, method='Nelder-Mead', options={'xatol': 0.05, 'fatol': 1e-4, 'maxiter': 800}).x
+            out[k] = dict(zip(names, (float(v) for v in x)))
+    return out
+
+
 # the chain's joints: (name, the fit's step, its bounds, the prior's unit, its rest), as fpmodel.joints reads them
 JOINTS = (('swing', 10.0, (-20.0, 185.0), 40.0, 0.0),
           ('curl', 10.0, (-150.0, 150.0), 45.0, 0.0),
