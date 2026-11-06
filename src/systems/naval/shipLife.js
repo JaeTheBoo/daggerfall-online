@@ -53,6 +53,7 @@
 import { hash32 } from '../../world/spawnedDungeons.js';
 import { mulberry32 } from '../../combat/blood/bloodArt.js';
 import { hullBuild, MOD_CARRACK_BUILD } from './navalShips.js';
+import { SHORE_TERRAIN_FIT_METERS } from '../../world/deepWater/deepWaterFloor.js'; // the shelf a jetty crosses
 import { stepFishing, fishingHeld } from './fishingBoats.js'; // FISH-BOATS: a fishing boat's day, an errand of her own
 
 /** How far past the town's rect a berth may lie (m), the shore scan's grid (m), the water kept between a berth's hull
@@ -233,9 +234,14 @@ export function quayBox(pos, yaw, normal, hull = BERTH_HULL) {
 /** PORT-SHIPS: a berth asked of her town and her ground this often over her (m) - under the narrowest pier a capital
  *  stands (Alinor's and Torval's, 6 m). */
 export const KEEP_STEP = 2;
-/** PORT-SHIPS: her jetty's way walked landward from her quay's back for the town's keep, at most (m) - the land lies within
- *  a SHORE_STEP of the shore point her berth was stood off, and a step past it. */
-export const BERTH_JETTY_WALK = 2 * SHORE_STEP;
+/** The jetty to the shore at most (m; quays.js planQuay's walk): the Deep Waters shelf's whole shore fit - past it the
+ *  floor is carved full depth (no shallower than min(11.2 m, Water Depth), deepBathymetry.js), so the deepest keel's berth
+ *  lies within it - and JETTY_BEACH more over a beach standing under the quay's dry line at the water's edge. */
+export const JETTY_BEACH = 20;
+export const JETTY_MAX = SHORE_TERRAIN_FIT_METERS + JETTY_BEACH;
+/** PORT-SHIPS: her jetty's way walked landward from her quay's back for the town's keep, at most (m) - as far as her jetty
+ *  is drawn, so a long pier over the shelf lands nowhere the town keeps. */
+export const BERTH_JETTY_WALK = JETTY_MAX;
 /** PORT-SHIPS: the most the ground under her waterplane stands over the sea's top (m) - a hand's breadth of the sea's own
  *  floor's reading, never a bank. */
 export const BERTH_DRY_M = 0.1;

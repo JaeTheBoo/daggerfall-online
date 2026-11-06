@@ -26,7 +26,9 @@ Cargo (`06-Systems/Horse-Cart-And-Cargo.md`) and the sea fight (`Naval-Combat.md
 - **Quays** (`src/systems/naval/quays.js` `planQuay`, `src/world/quayModel.js`, pool `src/scenes/quayPool.js`). Each
   berth along a harbour's shore stands a quay sounded for the Carrack: a plank deck on piles, a railed jetty to the
   bank. The world's harbour book (`src/systems/naval/harbourBook.js`) keeps the harbours. A harbour town whose own shore
-  gives no berth is sounded out further; berths stand only where a ship can, never inside walls.
+  gives no berth is sounded out further; berths stand only where a ship can, never inside walls. No ship, quay or
+  jetty stands on what its town keeps: its walls and piers, and a port's places on its shore and a shipyard's ways
+  (`src/systems/naval/harbourKeep.js`). A jetty is checked all the way to the land, as long as it is drawn.
 - **Docking.** At the helm with sails struck, no oar pulling, slow and with no hostile ship near, a ship within 25 m of
   a free berth's place and lined up with it is warped in by her hands and made fast: "Made fast at Sentinel's quay." The
   Fleet records it. A sail set or an oar pulled casts her off.

@@ -259,5 +259,14 @@
     "tests": [
       "test/systems/naval/portships.test.js"
     ]
+  },
+  {
+    "name": "PORT-SHIPS-the-walk-stopped-short",
+    "file": "src/systems/naval/shipLife.js",
+    "old": "export const BERTH_JETTY_WALK = JETTY_MAX;",
+    "new": "export const BERTH_JETTY_WALK = 2 * SHORE_STEP;",
+    "tests": [
+      "test/systems/naval/portships.test.js"
+    ]
   }
 ]

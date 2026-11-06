@@ -9,7 +9,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   findHarbour, berthStands, waterplaneHalf, berthSize, BERTH_HULL, BERTH_QUAY_IN, BERTH_QUAY_ENDS, KEEP_STEP, BERTH_JETTY_WALK,
-  BERTH_DRY_M, BOW_TAPER, STERN_TAPER, SHORE_STEP,
+  BERTH_DRY_M, BOW_TAPER, STERN_TAPER, SHORE_STEP, JETTY_MAX,
 } from '../../../src/systems/naval/shipLife.js';
 import { createHarbourBook } from '../../../src/systems/naval/harbourBook.js';
 import { harbourKeep, CAPITAL_KEEPS, CAPITAL_WALLS, inCapitalWalls, townKeepField, KEEP_SPARE, TOWN_WALL_KEEP, ARCH_FOOT, STACK_FOOT } from '../../../src/systems/naval/harbourKeep.js';
@@ -79,6 +79,16 @@ test('PORT-SHIPS HER JETTY\'S WAY: a wall standing in the water between her quay
   assert.ok(BERTH_JETTY_WALK >= SHORE_STEP + KEEP_STEP);
   const now = findHarbour({ rect: JETTY_TOWN, isWater: SEA_WEST, keep: WATER_WALL });
   assert.equal(now, null, 'no berth of that shore crosses it');
+});
+
+test('PORT-SHIPS HER LONG JETTY: a berth far out over the shelf, its jetty a pier to the land, is not kept where the land it lands on is kept - walked as far as a jetty is drawn (JETTY_MAX), not stopped short over the water (mutants: the walk stopped short)', () => {
+  const b = findHarbour({ rect: JETTY_TOWN, isWater: SEA_WEST }).berths[0], out = 40;
+  const far = [b.pos[0] + b.normal[0] * out, b.pos[1] + b.normal[1] * out];   // the same berth, 40 m further out to sea
+  const ways = (x) => x >= -3 && x <= -1;   // a shipyard's ways where the shore meets the water
+  assert.ok(far[0] + berthSize(BERTH_HULL).halfWidth + BERTH_QUAY_IN < -30, 'her quay\'s back more than 30 m from the land');
+  assert.equal(berthStands(far, b.yaw, b.normal, BERTH_HULL, { keep: ways, water: SEA_WEST }), false, 'her pier lands on them');
+  assert.equal(berthStands(far, b.yaw, b.normal, BERTH_HULL, { keep: (x) => x > 5, water: SEA_WEST }), true, 'what the town keeps past the land is none of hers');
+  assert.ok(BERTH_JETTY_WALK >= JETTY_MAX);
 });
 
 test('PORT-SHIPS HER QUAY: a wall standing in the water between her side and the shore, under her quay alone - her hull clear of it, her jetty\'s way past it - and her berth is not kept (mutants: the quay\'s band unsampled)', () => {

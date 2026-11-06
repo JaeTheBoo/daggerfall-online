@@ -1799,7 +1799,7 @@
  "src/systems/naval/navalWire.js": 64,
  "src/systems/naval/navalYard.js": 17,
  "src/systems/naval/passage.js": 12,
- "src/systems/naval/quays.js": 28,
+ "src/systems/naval/quays.js": 26,
  "src/systems/naval/sailCloth.js": 1,
  "src/systems/naval/seaClearance.js": 8,
  "src/systems/naval/seaClock.js": 3,
