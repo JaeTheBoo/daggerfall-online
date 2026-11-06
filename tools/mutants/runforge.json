@@ -65,8 +65,8 @@
   {
     "name": "RUNFORGE-stride-unused",
     "file": "src/combat/twoHands/twoHands.js",
-    "old": "    const forged = fistArt.run; //",
-    "new": "    const forged = null; //",
+    "old": "    const forged = fistArt.run; // the forge's stride (combat/runForge.js): its frames carry the stroke the pump moves",
+    "new": "    const forged = null; // the forge's stride (combat/runForge.js): its frames carry the stroke the pump moves",
     "tests": [
       "test/combat/runforge.test.js"
     ]

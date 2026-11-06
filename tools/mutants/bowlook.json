@@ -65,8 +65,8 @@
   {
     "name": "BOWLOOK-held-bow-not-served",
     "file": "scripts/studioArtIndex.mjs",
-    "old": "forgeLayerFile(path) ?? forgeBowFile(path);",
-    "new": "forgeLayerFile(path);",
+    "old": "forgeLayerFile(path) ?? forgeBowFile(path)\n      ?? forgeHeldFile(path);",
+    "new": "forgeLayerFile(path)\n      ?? forgeHeldFile(path);",
     "tests": [
       "test/combat/bowlook.test.js"
     ],

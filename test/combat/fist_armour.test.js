@@ -135,9 +135,10 @@ test('FA5 (ARENA2): the fists ask each record the set it shows, and dye it by th
   slots[EQUIP_SLOTS.Gloves] = piece(GAUNTLETS_TEMPLATE, ARMOR_MATERIAL.Daedric);
   slots[EQUIP_SLOTS.Feet] = piece(BOOTS_TEMPLATE, ARMOR_MATERIAL.Iron);
   const worn = fistArmourOf(slots);
-  const asked = new Map();
+  const asked = new Map(), lefts = new Map();   // the right hand's frame each record asks, and the left hand's
   const forgeImage = async (file, r, f, metal) => {
-    asked.set(r, metal);
+    if (String(metal ?? '').endsWith('Left')) lefts.set(r, [...new Set([...(lefts.get(r) ?? []), metal])]);
+    else asked.set(r, metal);
     const { canvas } = spec.records[r];
     return { width: canvas[0], height: canvas[1], data: Uint8Array.from({ length: canvas[0] * canvas[1] * 4 }, () => 160) };
   };
@@ -146,9 +147,12 @@ test('FA5 (ARENA2): the fists ask each record the set it shows, and dye it by th
   await loadFpsWeaponArt(bytes, pal, renderer, WEAPON_TYPES.Melee, 0, null,
     { customImage: async () => null, forgeImage, look: (r) => fistRecordLook(worn, r) });
   spec.records.forEach((rec, r) => assert.equal(asked.get(r), rec.part === 'boot' ? 'Iron' : 'Daedric', `record ${r}`));
+  spec.records.forEach((rec, r) => assert.deepEqual(lefts.get(r), [rec.part === 'boot' ? 'IronLeft' : 'DaedricLeft', 'Left'],
+    `record ${r}: the left hand's frame of its set, the shared one behind it`));
   const colour = (r) => keys.find(([k]) => k.endsWith(`:${r}:0`))[1].colors[0];
   assert.notEqual(colour(1), colour(2), 'a kick in iron and a punch in daedric are dyed apart');
-  assert.ok(keys.every(([k]) => /:(Daedric|Iron):\d+:\d+$/.test(k)), 'each frame keyed by the set it shows');
+  assert.ok(keys.every(([k]) => /:(Daedric|Iron):\d+:\d+(:left)?$/.test(k)), 'each frame keyed by the set it shows');
+  assert.ok(keys.some(([k]) => k.endsWith(':left')), 'the left hand\'s frames baked beside them');
   asked.clear();   // bare fists carry material 0, which names Iron: with nothing worn they ask for the plain frames
   await loadFpsWeaponArt(bytes, pal, renderer, WEAPON_TYPES.Melee, 0, null,
     { customImage: async () => null, forgeImage, look: (r) => fistRecordLook(fistArmourOf([]), r) });

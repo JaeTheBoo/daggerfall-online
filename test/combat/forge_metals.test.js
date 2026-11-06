@@ -44,7 +44,7 @@ const GLOWS = ['Daedric'];
 
 test('M1: each metal but steel has its own frame for each of the long blade\'s, at its size, hard-edged, grey but for a glow, its own shape', () => {
   const names = readdirSync(folder);
-  const own = names.filter((n) => forgeCifFile(`forge/WEAPON04/${n}`)?.metal);
+  const own = names.filter((n) => forgeCifFile(`forge/WEAPON04/${n}`)?.metal && !n.endsWith('Left.png'));   // the right hand's: the left's are forge_left.test.js's
   assert.equal(own.length, SHAPED.length * frames.length, 'one frame a metal for each of the file\'s');
   assert.ok(!own.some((n) => n.endsWith('_Steel.png')), 'steel wears the frames every metal shares');
   for (const metal of SHAPED) {
@@ -77,7 +77,7 @@ const axeFrames = axeSpec.records.flatMap((rec, r) => Array.from({ length: rec.f
 const axePng = (name) => readPng(readFileSync(join(axeFolder, `${name}.png`)));
 
 test('M5: each metal but steel has its own battleaxe frame for each of the file\'s, at its size, hard-edged, its own shape', () => {
-  const own = readdirSync(axeFolder).filter((n) => forgeCifFile(`forge/WEAPON08/${n}`)?.metal);
+  const own = readdirSync(axeFolder).filter((n) => forgeCifFile(`forge/WEAPON08/${n}`)?.metal && !n.endsWith('Left.png'));   // the right hand's
   assert.equal(own.length, SHAPED.length * axeFrames.length, 'one frame a metal for each of the file\'s');
   assert.ok(!own.some((n) => n.endsWith('_Steel.png')), 'steel wears the frames every metal shares');
   for (const metal of SHAPED) {
