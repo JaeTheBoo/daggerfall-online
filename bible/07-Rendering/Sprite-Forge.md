@@ -579,6 +579,9 @@ python -I tools/sprite-forge/layers.py --body female --out public/art/studio/for
 `layers.py --anims walk,death --layers body,helm` renders those again, in the cells the index already has.
 `--anims bow --layers bow_long_iron,bow_short_daedric` renders those bows, and all twenty take about four minutes a
 body. `--anims bow --layers crossbow_iron,crossbow_mithril` renders those crossbows.
+`--anims walk,attack_sword,attack_axe,hurt,idle,spell,death,fallen,parry,warcry,breathe --layers sword_iron,axe_iron`
+renders each metal's sword and axe (`SWORD_LAYERS`, `AXE_LAYERS`), held and sized as the class weapon is
+(`Bare.arm_held`), in its metal's own colours. All twenty take about half an hour a body.
 `--anims walk_staff,attack_staff,hurt_staff,idle_staff,spell` renders the staff's animations. A new
 animation's cell is set by its first run, so that run holds the widest layers: the staff and the spark.
 `--set wardrobe` renders the garments' layers and `--set armour --materials Iron,Daedric` the armour sets', each in the
@@ -593,6 +596,10 @@ leaves the axe head unpinned: records 0, 3, 4, 12, 15 and 19 fit better so, in e
 is never pinned. Another archive runs the same steps on its own spec and reference (`487`, `482`, `481`, `399`,
 `486`, `485`). The mages wear the fighters' fitted bodies (`486-shape.json` is 488's, `485-shape.json` 487's), as
 the layers do, and their colours (the spec's `colours`).
+
+`ARENA2_PATH=... node tools/weaponReview.mjs longblade` draws a weapon in every metal on one sheet, as the game draws
+it: its first-person frames dyed and its third-person layer in the man's hands. `--metals Iron` draws one metal's
+every record, both bodies and every view.
 
 ## Rules
 
@@ -636,6 +643,7 @@ tables and sizes are read as they are.
   `test/systems/studioArt/forge_bows.test.js`, `forge_staffs.test.js`, `forge_crossbows.test.js` - the names and
   archives, the stack, both
   bodies' strips, the looks composed with each one, the switch once loaded, and both scenes wired
+- `tools/weaponReview.mjs` - a weapon's review sheet
 - `src/systems/studioArt/forgeMoves.js` - the forge's own archives, their records and views; `src/scenes/corpseMarker.js`
   `corpseFlatOf`; `src/characters/mobile/mobileUnit.js` `drivenAt`; `src/scenes/dataPipeline.js` (the warm)
 - `test/systems/studioArt/forge_sprites.test.js` - each spec's table and dress, one picture a frame at its canvas (its
@@ -678,6 +686,8 @@ tables and sizes are read as they are.
   archives (`forge.py`), which the game no longer wears.
 - Each layer is lit alone, so one casts no shadow on another (a helm's on the face, an arm's on the cuirass).
 - Gear is the five outfits' pieces, each fitted to one body; a piece on the other body needs its own build.
+- The dagger, the mace, the flail and the warhammer have no third-person model yet: only the first-person forge
+  makes them (`fpdaggers.py`, `maces.py`, `flails.py`, `fpwarhammers.py`).
 - The game plays only the death. The parry, war cry and breathing are rendered, but no foe wears them yet: a live
   foe's billboard would switch to its own archive for them (`batch.archive`), as a parry's zero-damage hit, a foe's
   first sight of the player and its idle call for.

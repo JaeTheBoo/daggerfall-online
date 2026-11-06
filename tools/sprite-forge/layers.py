@@ -25,6 +25,7 @@ import bpy  # noqa: E402
 import numpy as np  # noqa: E402
 
 import anatomy  # noqa: E402
+from body import coords  # noqa: E402
 import armour  # noqa: E402
 import clothes  # noqa: E402
 import clothkit  # noqa: E402
@@ -35,7 +36,7 @@ import materials  # noqa: E402
 import model  # noqa: E402
 import bows  # noqa: E402
 from gear import (BOW_KINDS, BOW_METAL_GRADE, CROSSBOW_METALS, build_bow, build_crossbow, build_metal_bow,  # noqa: E402
-                  build_sparks, build_staff, crossbow_at,  # noqa: E402
+                  build_axe, build_sparks, build_staff, build_sword, crossbow_at,  # noqa: E402
                   build_weapon)
 import poses  # noqa: E402
 import shape  # noqa: E402
@@ -109,7 +110,17 @@ BOW_LAYERS = tuple(f'bow_{kind}_{metal.lower()}' for kind in BOW_KINDS for metal
 STAFF_LAYERS = tuple(f'staff_{metal.lower()}' for metal in bows.METALS)
 # each metal's crossbow, the owner's (gear.py `build_crossbow`), held in the bow's frames: the shot a look takes in hand
 CROSSBOW_LAYERS = tuple(f'crossbow_{metal}' for metal in CROSSBOW_METALS)
+# each metal's long sword and battleaxe (gear.py `build_sword`, `build_axe`), a layer of its own held as the class sword
+# or axe is, in the metal's own colours: the one a look carries is the one in hand
+SWORD_LAYERS = tuple(f'sword_{metal.lower()}' for metal in bows.METALS)
+AXE_LAYERS = tuple(f'axe_{metal.lower()}' for metal in bows.METALS)
+HELD_LAYERS = (*SWORD_LAYERS, *AXE_LAYERS)
 WORK = (360, 240)   # the work frame: room for a body fallen its length and a weapon raised overhead
+
+
+def held_as(weapon):
+    """The class weapon a layer is held as: a metal's sword as the sword, its axe as the axe."""
+    return 'sword' if weapon in SWORD_LAYERS else 'axe' if weapon in AXE_LAYERS else weapon
 
 
 def weapon_anims(weapon):
@@ -124,7 +135,7 @@ def weapon_anims(weapon):
     if weapon == 'staff' or weapon in STAFF_LAYERS:
         return [*STAFF_ANIMS, *poses.OWN]
     return [a for a in ANIMS if a != 'bow' and (a == 'spell' or a not in STAFF_ANIMS)
-            and a != f"attack_{'sword' if weapon == 'axe' else 'axe'}"]
+            and a != f"attack_{'sword' if held_as(weapon) == 'axe' else 'axe'}"]
 
 
 def anim_of(rec_anim, weapon):
@@ -228,6 +239,14 @@ class Bare(forge.Fighter):
             bpy.data.objects.remove(ob, do_unlink=True)
         self.axe = list(obs)
 
+    def arm_held(self, obs):
+        """Hold `obs` (each metal's sword or axe) in place of the weapon, all at once, each sized as the class weapon is
+        (shape.py `transform`): a layer shows its own."""
+        self.arm_staffs(obs)
+        for ob in self.axe:
+            ob.data.vertices.foreach_set('co', shape.transform(ob.name, coords(ob.data)).ravel())
+            ob.data.update()
+
 
 class Dressed(Bare):
     """The bare body wearing the wardrobe or an armour set: each garment's shells posed with the body, the gauntlets'
@@ -276,8 +295,8 @@ class Layer:
     def __init__(self, name, fighter, obs, classify, drapes=(), over=None, dye=False, order=0.0, cover=0.0, casters=()):
         self.name, self.fighter, self.obs = name, fighter, set(obs) | {d.ob for d in drapes}
         # the weapon its frames hold: a staff in the forge's own moves, an axe or a sword in the spell
-        self.weapon = ('staff' if name == 'staff' or name in STAFF_LAYERS else name if name in ('axe', 'sword')
-                       else 'crossbow' if name in CROSSBOW_LAYERS else None)
+        self.weapon = ('staff' if name == 'staff' or name in STAFF_LAYERS else held_as(name)
+                       if name in ('axe', 'sword', *HELD_LAYERS) else 'crossbow' if name in CROSSBOW_LAYERS else None)
         self.drapes, self.over, self.dye, self.order, self.cover = list(drapes), over, dye, order, cover
         self.casters = list(casters)   # unseen, but casting their shadow on it (a helm's on the face under it)
         names = {ob.name for ob in obs}
@@ -302,7 +321,8 @@ def class_names():
     """Every class layer's name: the bare body's shells, the weapons and each outfit's gear groups. A layer's name is
     its strips' and its index entry's, so no wardrobe layer may take one."""
     gear = {g for b in BODIES.values() for groups in b['gear'].values() for g in groups}
-    return {'body', 'face', 'hood', 'face_hooded', 'spark', *WEAPONS, *BOW_LAYERS, *STAFF_LAYERS, *CROSSBOW_LAYERS} | gear
+    return {'body', 'face', 'hood', 'face_hooded', 'spark', *WEAPONS, *BOW_LAYERS, *STAFF_LAYERS, *CROSSBOW_LAYERS,
+            *HELD_LAYERS} | gear
 
 
 def wardrobe_layers(body, classify, want=None):
@@ -473,6 +493,11 @@ def build_layers(body, classify):
     made = {metal: build_crossbow(metal) for metal in CROSSBOW_METALS}
     holder.arm_staffs([ob for obs in made.values() for ob in obs])
     out += [Layer(f'crossbow_{metal}', holder, obs, classify) for metal, obs in made.items()]
+    for kind, build in (('sword', build_sword), ('axe', build_axe)):   # a body holding every metal's, each a layer
+        holder = Bare(body, kind)
+        made = {metal: build(holder.M, metal) for metal in bows.METALS}
+        holder.arm_held([ob for obs in made.values() for ob in obs])
+        out += [Layer(f'{kind}_{metal.lower()}', holder, obs, classify) for metal, obs in made.items()]
     for kind in BOW_KINDS:   # a body holding every metal's bow of a type, each bow a layer, its metal grey
         archer = Bare(body, 'axe')
         made = {metal: build_metal_bow(archer.M, metal, kind) for metal in bows.METALS}
@@ -703,7 +728,8 @@ def main():
     cells = index.setdefault('bodies', {}).setdefault(args.body, {}).setdefault('anims', {})
     drawn = index['bodies'][args.body].setdefault('layers', {})
     for anim in want_anims:
-        mine = [ly for ly in layers if (ly.name not in (*WEAPONS, *BOW_LAYERS, *STAFF_LAYERS, *CROSSBOW_LAYERS, 'spark')
+        mine = [ly for ly in layers if (ly.name not in (*WEAPONS, *BOW_LAYERS, *STAFF_LAYERS, *CROSSBOW_LAYERS,
+                                                        *HELD_LAYERS, 'spark')
                                         or anim in weapon_anims(ly.name))
                 and (not want_layers or ly.name in want_layers)]
         works = {ly.name: [[set_graded(ly, anim, f, v, per, tmp, names) for f in range(ANIMS[anim])]
