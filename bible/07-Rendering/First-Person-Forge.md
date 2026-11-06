@@ -311,6 +311,15 @@ DFU has no art of its own between the mods' frames and the classic ones.
 
 - WEAPON04.CIF, WEAPON06.CIF, WEAPON08.CIF and WEAPON10.CIF are forged. The staff, dagger, mace, warhammer, bow and
   claws (WEAPON01, 02, 05, 07, 09 and 11) need weapons and specs of their own.
+- The flail's frames overlap Daggerfall's outlines by 0.865 a frame, the lowest strike down left's fourth (0.787).
+  Where both draw metal, a texel's brightness is off by 40 of 255, texel for texel.
+- The flail's idle hangs its chain partly behind the handle. Daggerfall's hangs clear of it, to its left and farther
+  from the eye than the ferrule. Its links' bars are thick: a face-on link's hole is a sixth of its width, Daggerfall's
+  a third. The outline cannot tell a bar's width from its depth, so the shape fit thickened both.
+- The flail ball's spikes and sockets stand where the forge's pattern puts them, not where Daggerfall's do, and its
+  turn about the chain is not fitted: a frame may show fewer sockets than Daggerfall's.
+- Every metal's flail is the steel one, dyed: it has no look a metal (as `axes.py` `LOOK` gives the axe), its frames
+  are not refined by their renders (`fprefine.py`), and the class sprites carry no flail.
 - The battleaxe's outlines overlap Daggerfall's by 0.906 a frame, each frame's brightness off by 18 of 255 a texel.
   The lowest is the strike up's last frame (0.724). Its metal's spread of light and dark, its highlights and its
   shadows are Daggerfall's; its fine texture and its hard steps between tones are half to two thirds of Daggerfall's.

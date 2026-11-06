@@ -14,11 +14,11 @@
  "link_t": 0.0066,
  "link_sq": 3.0,
  "ball_r": 0.0566,
- "spikes": 24.0,
- "spike_len": 0.0155,
+ "spikes": 32.0,
+ "spike_len": 0.02,
  "spike_r": 0.0084,
  "sockets": 6.0,
  "sock_w": 0.2564,
  "sock_h": 0.1333,
- "sock_d": 0.9
+ "sock_d": 1.2
 }

@@ -311,6 +311,11 @@ test('FP9: the shape, the lamp and the grade - finite, in bounds, each grade cur
       for (const p of ['b', 'k']) assert.ok(corners(p).every((r) => r > 0 && r < 0.5), `${p}: its corners`);
       assert.ok(S.haft_len > Math.max(...corners('b')) + Math.max(...corners('k')), 'a haft longer than the head is wide');
     }
+    if (spec.weapon === 'flail') {   // links enough to hang, a handle longer than its chain, a ball broader than a link
+      assert.ok(Number.isInteger(S.links) && S.links >= 3, `${spec.archive}: ${S.links} links`);
+      assert.ok(S.haft_len > S.links * (S.link_len - 4 * S.link_t), 'a handle longer than the chain');
+      assert.ok(S.ball_r > S.link_w && S.fer_r > S.haft_r * S.haft_end, 'a ball broader than a link, a ferrule over the wood');
+    }
     const { records: ownLights = {}, ...L } = table(spec, 'light');
     for (const light of [L, ...Object.values(ownLights)]) {
       assert.equal(light.lamp.length, 4);

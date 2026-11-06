@@ -31,7 +31,7 @@ FLAIL = {
     'link_t': 0.0058,    # its bar's radius
     'link_sq': 3.0,      # how square its loop: 2 an oval, more a rounded oblong
     'ball_r': 0.055,      # the ball's radius
-    'spikes': 24.0,      # the ball's spikes
+    'spikes': 32.0,      # the ball's spikes, some cleared by its sockets and its chain
     'spike_len': 0.02,  # a spike's length past the ball
     'spike_r': 0.0085,    # its radius at its foot
     'sockets': 6.0,      # the deep oval sockets pocking the ball
@@ -403,8 +403,10 @@ JOINTS = (('swing', 10.0, (-20.0, 185.0), 40.0, 0.0),
           ('sway', 8.0, (-90.0, 90.0), 35.0, 0.0))
 
 # what the shape fit adjusts (fpfit.py --shape), its steps and its bounds; the handle's length is the depths' to set
-FIT_KEYS = ('focal', 'haft_r', 'haft_end', 'fer_len', 'fer_r', 'link_len', 'link_w', 'link_t', 'ball_r', 'spike_len',
-            'spike_r', 'sock_w', 'sock_h')   # a socket's depth is its shadow's: the outline cannot see it
+# a socket's depth is its shadow's, and a spike's length its own: the spikes stand where they will, not where
+# Daggerfall's do, so the outline would only shorten them
+FIT_KEYS = ('focal', 'haft_r', 'haft_end', 'fer_len', 'fer_r', 'link_len', 'link_w', 'link_t', 'ball_r', 'spike_r',
+            'sock_w', 'sock_h')
 FIT_STEP = {'haft_end': 0.04, 'fer_len': 0.006, 'fer_r': 0.002, 'eye_len': 0.003, 'eye_r': 0.05, 'link_len': 0.005,
             'link_w': 0.003, 'link_t': 0.0008, 'link_sq': 0.3, 'ball_r': 0.004, 'spike_len': 0.003, 'spike_r': 0.001,
             'sock_w': 0.03, 'sock_h': 0.02, 'sock_d': 0.05}
@@ -468,9 +470,10 @@ def wood(name, dark=(0.13, 0.045, 0.012), light=(0.66, 0.33, 0.08)):
 
 def iron(name, S):
     """The flail's cast iron, coarser than the axe's worked iron: a granular grain of light and dark a pixel or two
-    across, the same grain raised in its bump so it catches the lamp, and a sheen. The ferrule (`S`'s, by its height
-    at rest) is wound in fine bands round its body, as Daggerfall's is. Grey all through: the grade lays it on the metal
-    band."""
+    across, the same grain raised in its bump so it catches the lamp, and a sheen. Each piece is told by where it lies
+    at rest (`S`'s): the ferrule is wound in fine bands round its body, as Daggerfall's is; the chain's drawn links are
+    smooth; the ball's grain is finer, its sockets' hollows dark under a lit rim; and a spike casts no shadow on the
+    ball, as none does in Daggerfall's frames. Grey all through: the grade lays it on the metal band."""
     import bpy
     m = bpy.data.materials.new(name)
     m.use_nodes = True
@@ -501,39 +504,55 @@ def iron(name, S):
             else:
                 L.new(v, n.inputs[k])
         return n.outputs[0]
-    grain = node('ShaderNodeTexNoise', Scale=900.0, Detail=2.0, Roughness=0.55)
-    L.new(at.outputs['Vector'], grain.inputs['Vector'])
+
+    def between(x, lo, hi):
+        return op('MULTIPLY', op('GREATER_THAN', x, lo), op('LESS_THAN', x, hi))
     xyz = nt.nodes.new('ShaderNodeSeparateXYZ')
     L.new(at.outputs['Vector'], xyz.inputs[0])
-    z0, z1 = S['haft_len'] - 0.002, S['haft_len'] + S['fer_len'] * 0.97
-    on = op('MULTIPLY', op('GREATER_THAN', xyz.outputs['Z'], z0), op('LESS_THAN', xyz.outputs['Z'], z1))
-    # the chain hangs straight up at rest, from the eye to the ball: its links are smooth, drawn iron
-    c0 = S['haft_len'] + S['fer_len'] + S['eye_len']
-    c1 = chain_curve(S)[0][-1][2] - S['ball_r'] * 0.9
-    chain = op('MULTIPLY', op('GREATER_THAN', xyz.outputs['Z'], c0), op('LESS_THAN', xyz.outputs['Z'], c1))
-    rough = op('SUBTRACT', 1.0, op('MULTIPLY', chain, 0.75))   # how much grain: 1 cast, a quarter on the chain
+    centre = node('ShaderNodeVectorMath')   # how far from the ball's centre, at rest (the chain hangs straight up)
+    centre.operation = 'DISTANCE'
+    L.new(at.outputs['Vector'], centre.inputs[0])
+    centre.inputs[1].default_value = (0.0, 0.0, float(chain_curve(S)[0][-1][2]))
+    R = S['ball_r']
+    ferrule = between(xyz.outputs['Z'], S['haft_len'] - 0.002, S['haft_len'] + S['fer_len'] * 0.97)
+    chain = between(xyz.outputs['Z'], S['haft_len'] + S['fer_len'] + S['eye_len'], chain_curve(S)[0][-1][2] - R * 0.9)
+    ball = op('LESS_THAN', centre.outputs['Value'], R * 1.001)
+    # how much grain: the cast ferrule all of it, the ball half, the chain a quarter
+    rough = op('SUBTRACT', 1.0, op('ADD', op('MULTIPLY', chain, 0.75), op('MULTIPLY', ball, 0.5)))
+    grain = node('ShaderNodeTexNoise', Scale=900.0, Detail=2.0, Roughness=0.55)
+    L.new(at.outputs['Vector'], grain.inputs['Vector'])
     bands = node('ShaderNodeTexWave', Scale=2 * math.pi / 20.0 / 0.0016, Distortion=6.0, Detail=3.0)
     bands.wave_type = 'BANDS'
     bands.bands_direction = 'Z'
     L.new(at.outputs['Vector'], bands.inputs['Vector'])
-    wound = op('MULTIPLY', on, op('SUBTRACT', bands.outputs['Fac'], 0.5))   # -0.5 to 0.5 on the ferrule, 0 off it
+    wound = op('MULTIPLY', ferrule, op('SUBTRACT', bands.outputs['Fac'], 0.5))
     tone = op('ADD', 0.5, op('MULTIPLY', rough, op('ADD', op('SUBTRACT', grain.outputs['Fac'], 0.5),
                                                       op('MULTIPLY', wound, 0.22))))
     ramp = nt.nodes.new('ShaderNodeValToRGB')
     ramp.color_ramp.elements[0].position, ramp.color_ramp.elements[0].color = 0.3, (0.47, 0.47, 0.47, 1)
     ramp.color_ramp.elements[1].position, ramp.color_ramp.elements[1].color = 0.7, (0.63, 0.63, 0.63, 1)
     L.new(tone, ramp.inputs['Fac'])
-    L.new(ramp.outputs['Color'], b.inputs['Base Color'])
     bump = node('ShaderNodeBump', Strength=0.16, Distance=0.0006)
     L.new(tone, bump.inputs['Height'])
     L.new(bump.outputs['Normal'], b.inputs['Normal'])
-    # a spike casts no shadow on the ball, as none does in Daggerfall's frames: past the ball's round at rest, the
-    # metal is clear to a shadow's ray
-    centre = node('ShaderNodeVectorMath')
-    centre.operation = 'DISTANCE'
-    L.new(at.outputs['Vector'], centre.inputs[0])
-    centre.inputs[1].default_value = (0.0, 0.0, float(chain_curve(S)[0][-1][2]))
-    spike = op('GREATER_THAN', centre.outputs['Value'], S['ball_r'] * 1.01)
+    # a socket's hollow: the ball's surface sunk below its round falls dark toward the hollow's floor
+    sunk = node('ShaderNodeMapRange')
+    sunk.inputs['From Min'].default_value = R * 0.985
+    sunk.inputs['From Max'].default_value = R * (1.0 - 0.5 * S['sock_d'] * S['sock_h'])
+    sunk.inputs['To Min'].default_value, sunk.inputs['To Max'].default_value = 1.0, 0.25
+    L.new(centre.outputs['Value'], sunk.inputs['Value'])
+    hollow = nt.nodes.new('ShaderNodeMix')
+    hollow.data_type = 'RGBA'
+    hollow.blend_type = 'MULTIPLY'
+    L.new(ball, hollow.inputs['Factor'])
+    L.new(ramp.outputs['Color'], hollow.inputs['A'])
+    tint = nt.nodes.new('ShaderNodeCombineColor')
+    for k in range(3):
+        L.new(sunk.outputs['Result'], tint.inputs[k])
+    L.new(tint.outputs['Color'], hollow.inputs['B'])
+    L.new(hollow.outputs['Result'], b.inputs['Base Color'])
+    # past the ball's round at rest is a spike: clear to a shadow's ray
+    spike = op('GREATER_THAN', centre.outputs['Value'], R * 1.01)
     path = nt.nodes.new('ShaderNodeLightPath')
     clear = nt.nodes.new('ShaderNodeMixShader')
     L.new(op('MULTIPLY', spike, path.outputs['Is Shadow Ray']), clear.inputs['Fac'])
