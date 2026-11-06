@@ -147,7 +147,7 @@ def _back_lames(m, s):
         if s.get('knuckles') == 'spikes':
             spike(m, q, q + np.array([0.0, 0.016, 0.006]), 0.0045, PLATE, n=5)
         elif s.get('knuckles') == 'studs':
-            dome(m, q, 0.0036, (0.0, 1.0, 0.2), PLATE)
+            dome(m, q, s.get('stud', 0.0036), (0.0, 1.0, 0.2), PLATE)
         elif s.get('knuckles') == 'ridge':
             spike(m, q - np.array([0.0, 0.002, 0.0]), q + np.array([0.0, 0.006, 0.004]), 0.004, PLATE, n=4)
 
@@ -174,6 +174,9 @@ def _cuff(m, s, k, r, cuff_z):
     lip = g[-1] + np.concatenate([g[-1][:, :2] / np.linalg.norm(g[-1][:, :2], axis=1, keepdims=True) * 0.001,
                                   np.zeros((len(th), 1))], axis=1)
     tube(m, lip, max(s.get('edge', 0.0), 0.0018) * 0.7, PLATE, n=5, closed=True)
+    for j in np.linspace(0, len(th), s.get('cuff_rivets', 0), endpoint=False).astype(int):   # a ring of rivets by its mouth
+        p = g[-3, j]
+        dome(m, p, 0.0026, (p[0], p[1], 0.0), PLATE)
     if s.get('trimlines') or s.get('flutes'):
         for a0 in np.linspace(math.pi / 2 - 0.9, math.pi / 2 + 0.9, 5 if s.get('flutes') else 2):
             j = int(round(a0 / TAU * len(th))) % len(th)
@@ -469,9 +472,10 @@ FOOT = [0]   # how many of the kicking leg's last vertices are its foot's, which
 # sleeve
 OUTFITS = {'Leather': ('linen', 'gauntlet'), 'Chain': ('mail_sleeve', 'mail_glove'),
            'plate': ('mail_sleeve', 'glove_under')}
-# plate's and mail's light onto Daggerfall's metal band: a smooth ramp, so a gauntlet's shadowed side keeps its form in
-# the band's darker steps and its lit side climbs to the band's bright ones
-METAL_GRADE = {'plate': {'lum': [[0.0, 15.0, 40.0, 80.0, 130.0, 190.0, 255.0], [44.0, 46.0, 58.0, 98.0, 160.0, 208.0, 224.0]]},
+# plate's and mail's light onto Daggerfall's metal band, its shadowed side in the band's darker steps and its lit side
+# climbing to its bright ones. The plate's a frame at a time (`share`): one fixed ramp flooded a frame its lamp lit
+# full on (the idle fist) and left one it lit from behind (the raised fist) at the band's floor, black under a dark dye
+METAL_GRADE = {'plate': {'share': [[1.0, 10.0, 30.0, 50.0, 70.0, 90.0, 99.0], [44.0, 56.0, 84.0, 112.0, 150.0, 196.0, 224.0]]},
                'mail': {'lum': [[0.0, 20.0, 60.0, 120.0, 200.0, 255.0], [46.0, 60.0, 84.0, 116.0, 168.0, 214.0]]}}
 
 

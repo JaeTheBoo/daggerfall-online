@@ -238,7 +238,12 @@ def finish(work, ids, names, grade=None):
             continue
         g = (GRADE if grade is None else grade).get(n)
         if CLASSES.get(n) == 5:
-            want = np.interp(lum[m], *g['lum']) if g else lum[m]
+            if g and 'share' in g:   # this frame's own light share for share onto a fixed spread: a metal as fully lit,
+                at, dst = g['share']   # its shade to its glints, in a frame its lamp leaves dim as in one it floods
+                src = np.percentile(lum[m], at) + np.arange(len(at)) * 1e-3
+                want = np.interp(lum[m], src, dst)
+            else:
+                want = np.interp(lum[m], *g['lum']) if g else lum[m]
             px = np.repeat(np.clip(np.round(want), 0, 255)[:, None], 3, axis=1)
             if g and 'shade' in g:   # its shadow off the band, in the archive's own dark colours, never quite grey
                 cut, (src, dst, at, colours) = g['shade']
