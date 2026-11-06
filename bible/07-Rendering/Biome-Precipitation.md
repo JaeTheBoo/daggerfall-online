@@ -77,10 +77,16 @@ The water's bed mixes summer and winter masks by the cover.
   pixel or one beside it, or a calendar flip or a refresh not yet taken, holds the next build a frame and runs first.
 - **The port's own pictures** (`src/world/portWinter.js`, painted by `src/world/winterArt.js`). Grown towns, capitals
   and town fabric wear pictures of ours, which had no winter. Each of their two archives has a twin of winter pictures,
-  painted from the summer ones in Daggerfall's snow colours: a roof all snow, its relief kept, and a ground laid on a
-  face turned up (a top record, `CAPITAL_TOP` past its own) snow in patches. A wall keeps its picture.
-  `applyClimate` swaps to the twin in winter, never in a desert. A grown town is drawn through its pixel's climate table
-  (`src/scenes/settlementHost.js` `askSeason`), so it turns with its pixel's re-skin.
+  painted from the summer ones in Daggerfall's snow colours: a roof all snow, its relief kept, and a ground snow in
+  patches. A grown town's ground and features lay a ground's stone on a face turned up in its top record (the mesh
+  builder's `tops`, `facePicture`; `CAPITAL_TOP` past its own), so the snow lies on a pad, a plinth or a wall's walk
+  and never down its sides. The capitals' fabric lays none and keeps its draws. A wall keeps its picture. `applyClimate` swaps to the twin in winter, never in a desert. A grown town is drawn through its
+  pixel's climate table (`src/scenes/settlementHost.js` `askSeason`), so it turns with its pixel's re-skin.
+- **The horizon** (`src/render/ringSnow.js`). Past the streamed ground the rings read the season's snowline where the
+  player stands: on the lane the window's middle line (none while its pack lays no cover within the levels it holds),
+  off it Daggerfall's whole winter. Each place moves that line by its seasonal air's difference from the player's
+  (`climateAirAt`, the lapse rate), and a vertex is whitened by the cover its height reads where its climate's ground
+  wears snow. The air is a texture a far-field cell a texel, made when the ring is rebuilt.
 - Grass is not placed where the cover buries a blade. Footsteps ask `winterAt`; the Snowfall mod's `winter` is whether
   snow lies anywhere in the window (`winterNear`), and its surfaces are laid by the ground's cover.
 
@@ -119,10 +125,12 @@ is dressed by the snow there, re-skinned in place at the snow's turn rather than
 - `test/world/seasonfirst.test.js` - the player's ground first
 - `src/world/portWinter.js`, `src/world/winterArt.js` - the port's own pictures in winter
 - `test/world/portwinter.test.js` - the swap, the records, the pictures, the tops, the grown town's table
+- `src/render/ringSnow.js` - the horizon's snow; `test/render/ringsnow.test.js`
 
 ## Open
 
-- The far ring beyond the streamed grid wears its overworld tint and has no snow.
+- The horizon reads one line, the player's, moved by each place's climate air: its own weather and a maritime coast's
+  milder air are not read there. The far trees' band keeps its summer pictures.
 - The Snowfall mod's own depth is still its own state; driving it from the pack is the next step.
 - A town's buildings turn together by the snow at its middle; its ground and trees do not.
 - The snowline is three crossings, so where a pack's profile flattens between two the cover can read up to 0.32 off.

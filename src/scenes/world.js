@@ -32231,6 +32231,7 @@ const _pixelOrder = [];   // NEAR-FIRST: the frame's pixel walk, nearest first -
         // and the water's own body - the camera climate's tiles and Iliac Puddle No More's tint over its open sea (L1)
         skyZenith: waterSkyNow?.zenith, skyHorizon: waterSkyNow?.horizon, eye: renderer._camPos, worldProj: renderer._proj,
         seaTiles: waterSkyNow ? snowCover.arrayOf(seaGroundArchive()) : null, seaTint: _dwFrame && !_dwFrame.underwater ? _dwFrame.look.topColor : null,
+        winter: season === SEASON.Winter && !snowCover.on,   // Daggerfall's winter on the horizon off the snow lane (on it, the lane's own line - render/ringSnow.js)
       });
       // FAR-SEA1: and the streamed sea meets it at the ring's haze - with a sky to reflect: under the classic panorama
       // the water reflects WATER1's default day, which the fog had hidden past its end and the hold would show at night

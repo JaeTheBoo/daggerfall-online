@@ -27,6 +27,18 @@ export function winterRecords(twin) {
   return [];
 }
 
+/** A face turned up at least this much (its normal's y) wears its ground's top record. */
+export const TOP_FACING = 0.7;
+/** @type {Map<number, ReadonlyArray<number>>} */
+const TOP_OF = new Map(CAPITAL_TOPS.map((record) => [record, Object.freeze([CAPITAL_ARCHIVE, CAPITAL_TOP + record])]));
+/**
+ * The picture a face wears: a ground stone's top record where the face turns up (TOP_FACING) - a pad, a plinth's top, a
+ * wall's walk - so the snow lies there and never down the stone's sides; else its own. The port's mesh builder asks it of
+ * every face where it lays tops (world/detStandIns.js MeshBuilder `tops`).
+ * @param {ArrayLike<number>} tex [archive, record] @param {ArrayLike<number>} normal
+ */
+export const facePicture = (tex, normal) => (normal[1] > TOP_FACING && tex[0] === CAPITAL_ARCHIVE ? (TOP_OF.get(tex[1]) ?? tex) : tex);
+
 const WINTERS = new Map([
   [CAPITAL_ARCHIVE, { twin: CAPITAL_WINTER_ARCHIVE, records: new Set(winterRecords(CAPITAL_WINTER_ARCHIVE).map((w) => w.record)) }],
   [URBAN_ARCHIVE, { twin: URBAN_WINTER_ARCHIVE, records: new Set(winterRecords(URBAN_WINTER_ARCHIVE).map((w) => w.record)) }],

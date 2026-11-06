@@ -108,33 +108,6 @@
     ]
   },
   {
-    "name": "PORT-WINTER-a-pad-top-the-walls",
-    "file": "src/world/settlement/settlementModels.js",
-    "old": "raised = pad.base === 'raised', top = raised ? PLANK_TOP : ground;",
-    "new": "raised = pad.base === 'raised', top = raised ? PLANK_TOP : WALL;",
-    "tests": [
-      "test/world/portwinter.test.js"
-    ]
-  },
-  {
-    "name": "PORT-WINTER-the-treads-unturned",
-    "file": "src/world/settlement/settlementModels.js",
-    "old": "    mesh.quad(PAVING_TOP, at(from, top, -1)",
-    "new": "    mesh.quad(PAVING, at(from, top, -1)",
-    "tests": [
-      "test/world/portwinter.test.js"
-    ]
-  },
-  {
-    "name": "PORT-WINTER-the-slabs-unturned",
-    "file": "src/world/settlement/settlementModels.js",
-    "old": "builder.quad(tex === PLANK ? PLANK_TOP : PAVING_TOP, slab[0]",
-    "new": "builder.quad(tex, slab[0]",
-    "tests": [
-      "test/world/portwinter.test.js"
-    ]
-  },
-  {
     "name": "PORT-WINTER-drawn-by-no-table",
     "file": "src/scenes/settlementHost.js",
     "old": "drawMesh(mesh, matrix, askSeason(town, id, mesh, pipeline));",
@@ -193,6 +166,51 @@
     "file": "src/world/capitalModels.js",
     "old": "registerCustomModel(Number(id), () => vanillaTexels(northward(build())), () => true, { climateFree: false });",
     "new": "registerCustomModel(Number(id), () => vanillaTexels(northward(build())), () => true, { climateFree: true });",
+    "tests": [
+      "test/world/portwinter.test.js"
+    ]
+  },
+  {
+    "name": "PORT-WINTER-the-tops-unlaid",
+    "file": "src/world/detStandIns.js",
+    "old": "    if (this.tops) tex = facePicture(tex, n);",
+    "new": "    if (false) tex = facePicture(tex, n);",
+    "tests": [
+      "test/world/portwinter.test.js"
+    ]
+  },
+  {
+    "name": "PORT-WINTER-the-facing-unread",
+    "file": "src/world/portWinter.js",
+    "old": "(normal[1] > TOP_FACING && tex[0] === CAPITAL_ARCHIVE ?",
+    "new": "(tex[0] === CAPITAL_ARCHIVE ?",
+    "tests": [
+      "test/world/portwinter.test.js"
+    ]
+  },
+  {
+    "name": "PORT-WINTER-the-opt-in-unread",
+    "file": "src/world/detStandIns.js",
+    "old": "    if (this.tops) tex = facePicture(tex, n);",
+    "new": "    if (true) tex = facePicture(tex, n);",
+    "tests": [
+      "test/world/portwinter.test.js"
+    ]
+  },
+  {
+    "name": "PORT-WINTER-the-grounds-tops-off",
+    "file": "src/world/settlement/settlementModels.js",
+    "old": "  const builder = new MeshBuilder({ tops: true }), padLevel",
+    "new": "  const builder = new MeshBuilder(), padLevel",
+    "tests": [
+      "test/world/portwinter.test.js"
+    ]
+  },
+  {
+    "name": "PORT-WINTER-the-features-tops-off",
+    "file": "src/world/settlement/settlementFeatures.js",
+    "old": "  const mesh = new MeshBuilder({ tops: true }), plots",
+    "new": "  const mesh = new MeshBuilder(), plots",
     "tests": [
       "test/world/portwinter.test.js"
     ]

@@ -12,6 +12,10 @@ import { winterPicture, SNOW_STOPS, WINTER_LAWS } from '../../src/world/winterAr
 import { capitalArt, installCapitals, _resetCapitals } from '../../src/world/capitalModels.js';
 import { installUrbanArt, _resetUrbanArt } from '../../src/world/urban/urbanArt.js';
 import { groundModel } from '../../src/world/settlement/settlementModels.js';
+import { MeshBuilder } from '../../src/world/detStandIns.js';
+import { facePicture, TOP_FACING } from '../../src/world/portWinter.js';
+import { art } from '../../src/world/capitalShapes.js';
+import { featuresModel } from '../../src/world/settlement/settlementFeatures.js';
 import { askSeason } from '../../src/scenes/settlementHost.js';
 import { markRemapLaw, reskinRemap } from '../../src/world/texRemap.js';
 import { isClimateFreeModel } from '../../src/world/customModels.js';
@@ -115,7 +119,25 @@ test('PORT-WINTER the install: the capitals put each top record up with its own 
   _resetUrbanArt();
 });
 
-test('PORT-WINTER a grown town\'s ground: every face turned up in a top record, every rim, riser and side in its own - so the snow lies on a pad and never on its wall (mutants: a pad\'s top in the wall\'s record; the treads unturned; the slabs unturned)', () => {
+test('PORT-WINTER a builder that lays tops lays a ground\'s stone turned up in its top record, its sides in its own; a roof and Daggerfall\'s own pictures as handed; a builder that lays none (a city\'s fabric: its draws kept) every face as handed (mutants: the tops unlaid; the facing unread; the opt-in unread)', () => {
+  const plain = new MeshBuilder();
+  plain.box(art(CAPITAL_ART.mossStone), [0, 1, 0], [2, 2, 2]);
+  assert.deepEqual(plain.build().subMeshes.map((sm) => sm.textureRecord), [CAPITAL_ART.mossStone], 'no tops: one picture, one draw');
+  const mb = new MeshBuilder({ tops: true });
+  mb.box(art(CAPITAL_ART.mossStone), [0, 1, 0], [2, 2, 2]);
+  mb.box(art(CAPITAL_ART.thatch), [5, 1, 0], [2, 2, 2]);
+  mb.box([302, 3], [9, 1, 0], [2, 2, 2]);
+  const m = mb.build(), worn = new Map();
+  for (const sm of m.subMeshes) worn.set(`${sm.textureArchive}_${sm.textureRecord}`, sm.primitiveCount);
+  assert.equal(worn.get(`${CAPITAL_ARCHIVE}_${CAPITAL_TOP + CAPITAL_ART.mossStone}`), 2, 'the plinth\'s top');
+  assert.equal(worn.get(`${CAPITAL_ARCHIVE}_${CAPITAL_ART.mossStone}`), 10, 'its sides and its foot its own');
+  assert.equal(worn.get(`${CAPITAL_ARCHIVE}_${CAPITAL_ART.thatch}`), 12, 'a roof\'s picture as handed');
+  assert.equal(worn.get('302_3'), 12, 'Daggerfall\'s own as handed');
+  assert.deepEqual(facePicture(art(CAPITAL_ART.mossStone), [0, TOP_FACING + 0.01, 0.7]), [CAPITAL_ARCHIVE, CAPITAL_TOP + CAPITAL_ART.mossStone], 'a slope turned up enough');
+  assert.deepEqual(facePicture(art(CAPITAL_ART.mossStone), [0, TOP_FACING - 0.01, 0.71]), art(CAPITAL_ART.mossStone), 'a steeper face its own');
+});
+
+test('PORT-WINTER a grown town\'s ground: every face turned up in a top record, every rim, riser and side in its own - so the snow lies on a pad and never on its wall (mutants: the ground\'s tops off; the features\' tops off)', () => {
   for (const [province, kind] of [['Hammerfell', 'oasis'], ['Skyrim', 'mining']]) {
     const row = SETTLEMENT_ROWS.find((r) => r.province === province), env = SYNTHETIC[kind];
     const input = { ...settlementInput(row, 1084, 241), env }, layout = layoutSettlement(input, env), { plan } = dressSettlement(input, layout);
@@ -130,6 +152,8 @@ test('PORT-WINTER a grown town\'s ground: every face turned up in a top record, 
       }
     }
     assert.ok(tops > 50, `${province}: its pads, streets and treads (${tops})`);
+    const features = featuresModel(plan, layout.datum, row.style);
+    assert.ok(features.subMeshes.some((sm) => sm.textureRecord >= CAPITAL_TOP), `${province}: its features' stone turned up in its tops (a plinth, a kerb, a wall's walk)`);
     assert.ok(m.subMeshes.some((sm) => sm.textureArchive === topArt(CAPITAL_ART.bridgeStone)[0] && sm.textureRecord === topArt(CAPITAL_ART.bridgeStone)[1]), `${province}: its links' paving turned up`);
   }
 });

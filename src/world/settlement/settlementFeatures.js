@@ -149,7 +149,7 @@ function beds(mesh, outline, floor, inset, id) {
 export function featuresModel(plan, datum, styleKey = 'IliacBay') {
   const style = SETTLEMENT_STYLES[styleKey] ?? SETTLEMENT_STYLES.IliacBay;
   const stone = art(CAPITAL_ART[style.ground] ?? CAPITAL_ART.wallStone), roofArt = art(CAPITAL_ART[style.roofArt] ?? CAPITAL_ART.roof);
-  const mesh = new MeshBuilder(), plots = new Map((plan.plots ?? []).map((plot) => [plot.id, plot]));
+  const mesh = new MeshBuilder({ tops: true }), plots = new Map((plan.plots ?? []).map((plot) => [plot.id, plot]));   // a plinth's top, a wall's walk: the snow's
   const gate = plan.gates?.[0]?.at ?? null;
   for (const feature of plan.features ?? []) {
     const at = feature.at, floor = at ? (feature.y === undefined ? groundAt(plan, datum, at) : datum + feature.y) : 0;   // one off every pad brings its own ground

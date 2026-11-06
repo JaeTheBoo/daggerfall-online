@@ -20,6 +20,7 @@ import { addVendorTextures } from '../systems/textureReplacement.js';
 import { buildDerivedPicture } from '../formats/derivedTexture.js';
 import { TOWN_PICTURE_ARCHIVE, PICTURE, townPictureEntries } from './townPictures.js';   // WD3: the cloth the tapestries wear
 import { STAND_IN_SPRITES } from './standInSprites.js';   // WD3: the flats Daggerfall draws nothing like
+import { facePicture } from './portWinter.js';
 
 // ---- the classic textures the stand-ins wear -----------------------------
 const ROPE = [0, 77];        // #453f2a - the classic ship's rigging colour (model 910 wears it)
@@ -43,7 +44,9 @@ const LEAVES = [TOWN_PICTURE_ARCHIVE, PICTURE.leaves];
  *  wound so cross(b - a, c - a) points along its normal - the port's front
  *  face (the classic models' own convention, measured). */
 export class MeshBuilder {
-  constructor() { this.groups = new Map(); }
+  /** `tops`: a ground's stone on a face turned up laid in its top record (world/portWinter.js facePicture) - a grown
+   *  town's ground and features, where the snow lies; off, every face as handed (a city's fabric keeps its draws). */
+  constructor({ tops = false } = {}) { this.groups = new Map(); this.tops = tops; }
   _group(tex) {
     const key = `${tex[0]}_${tex[1]}`;
     let g = this.groups.get(key);
@@ -52,6 +55,7 @@ export class MeshBuilder {
   }
   /** One triangle with a normal; the winding is corrected to face along it. */
   tri(tex, a, b, c, n, ua = [0, 0], ub = [1, 0], uc = [1, -1]) {
+    if (this.tops) tex = facePicture(tex, n);   // a ground's stone turned up wears its top record: the snow's in winter
     // the last picture's group kept: a model lays many faces of one picture in a row (a town's fences, its beds)
     const g = tex === this._lastTex ? this._lastGroup : (this._lastGroup = this._group((this._lastTex = tex)));
     const abX = b[0] - a[0], abY = b[1] - a[1], abZ = b[2] - a[2], acX = c[0] - a[0], acY = c[1] - a[1], acZ = c[2] - a[2];

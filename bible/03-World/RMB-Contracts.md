@@ -394,8 +394,9 @@ Taking a settlement down lets go of its models, the model family's kept copies t
 ids come back built from the new plan.
 
 Each model is drawn through its built pixel's climate table (`askSeason`), asked once a table, so its roofs and the
-faces turned up wear the snow in winter (`world/portWinter.js`). The ground model lays those faces in top records
-(`capitalShapes.js` `topArt`) and its rims and risers in their own.
+faces turned up wear the snow in winter (`world/portWinter.js`). Its ground and features are built with tops (the mesh
+builder's `tops`, `facePicture`): a ground's stone on a face turned up in its top record, its rims and risers in their
+own.
 
 The host stands at most one settlement a frame (`STANDS_PER_FRAME`). The limit counts towns, not their size: a stand
 (the dressing and every building's mesh) is one frame's work on the main thread, about 40 ms for a grown town of 30

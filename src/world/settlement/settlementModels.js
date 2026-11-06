@@ -9,7 +9,7 @@
 import { MeshBuilder } from '../detStandIns.js';
 import { buildPlot } from '../imperialFabricModels.js';
 import { STOREY } from '../imperialFabric.js';
-import { art, topArt, CAPITAL_ART } from '../capitalShapes.js';
+import { art, CAPITAL_ART } from '../capitalShapes.js';
 import { fabricDoorModel, fabricDoorModelId, fabricDonorOf, fabricBuildingInterior, FABRIC_DONORS } from '../imperialFabricBuildings.js';
 import { getStaticDoors } from '../staticDoors.js';
 import { trs } from '../mat4.js';
@@ -40,8 +40,6 @@ const TILE = 3.2;
  *  depth buffer's step at the farthest a town is seen (a 24-bit buffer from 0.2 m: under a centimetre at 130 m). */
 export const YARD_LIFT = 0, STREET_LIFT = 0.06;
 const PAVING = art(CAPITAL_ART.bridgeStone), WALL = art(CAPITAL_ART.wallStone), PLANK = art(CAPITAL_ART.timber);
-/** The same on a face turned up: the snow lies on them in winter (world/portWinter.js), never on a rim or a riser. */
-const PAVING_TOP = topArt(CAPITAL_ART.bridgeStone), PLANK_TOP = topArt(CAPITAL_ART.timber);
 
 /** A simple ring's triangles by ear clipping (indices into it). @param {any} ring */
 export function earClip(ring) {
@@ -87,12 +85,12 @@ function outward(ring, i) {
  * @param {boolean} [streets] its streets' quads laid @param {boolean} [cobbled] its streets its style's paving, else packed earth (a village's)
  */
 export function groundModel(plan, datum, cells, style = 'IliacBay', bare = () => false, streets = true, cobbled = true) {
-  const builder = new MeshBuilder(), padLevel = new Map(plan.pads.map((pad) => [pad.id, datum + pad.y]));
-  const ground = topArt(CAPITAL_ART[SETTLEMENT_STYLES[style]?.ground] ?? CAPITAL_ART.bridgeStone);   // its style's paving, a face turned up
-  const way = cobbled ? ground : topArt(CAPITAL_ART.earth);   // its streets'
+  const builder = new MeshBuilder({ tops: true }), padLevel = new Map(plan.pads.map((pad) => [pad.id, datum + pad.y]));   // its faces turned up in their tops: the snow's
+  const ground = art(CAPITAL_ART[SETTLEMENT_STYLES[style]?.ground] ?? CAPITAL_ART.bridgeStone);   // its style's paving
+  const way = cobbled ? ground : art(CAPITAL_ART.earth);   // its streets'
   for (const pad of plan.pads) {
     if (pad.legacy) continue;   // A core's ground is its town's own tiles
-    const y = /** @type {number} */ (padLevel.get(pad.id)), raised = pad.base === 'raised', top = raised ? PLANK_TOP : ground;
+    const y = /** @type {number} */ (padLevel.get(pad.id)), raised = pad.base === 'raised', top = raised ? PLANK : ground;
     if (raised || !bare(pad)) for (const [i, j, k] of earClip(pad.poly)) {
       const triangle = [pad.poly[i], pad.poly[j], pad.poly[k]];
       builder.tri(top, [triangle[0][0], y, triangle[0][1]], [triangle[1][0], y, triangle[1][1]], [triangle[2][0], y, triangle[2][1]], [0, 1, 0], [triangle[0][0] / TILE, triangle[0][1] / TILE], [triangle[1][0] / TILE, triangle[1][1] / TILE], [triangle[2][0] / TILE, triangle[2][1] / TILE]);
@@ -144,7 +142,7 @@ export function groundModel(plan, datum, cells, style = 'IliacBay', bare = () =>
     if (link.kind === 'stairs') { flight(builder, { a: start, width: link.width }, y0, y1, dx / len, dz / len, len, halfSide); continue; }
     const slab = [[start[0] - halfSide[0], y0, start[1] - halfSide[1]], [start[0] + halfSide[0], y0, start[1] + halfSide[1]], [end[0] + halfSide[0], y1, end[1] + halfSide[1]], [end[0] - halfSide[0], y1, end[1] - halfSide[1]]];
     const up = [-(dx / len) * (y1 - y0), len, -(dz / len) * (y1 - y0)], upLength = Math.hypot(...up);
-    builder.quad(tex === PLANK ? PLANK_TOP : PAVING_TOP, slab[0], slab[1], slab[2], slab[3], [up[0] / upLength, up[1] / upLength, up[2] / upLength], [[0, 0], [link.width / TILE, 0], [link.width / TILE, len / TILE], [0, len / TILE]]);
+    builder.quad(tex, slab[0], slab[1], slab[2], slab[3], [up[0] / upLength, up[1] / upLength, up[2] / upLength], [[0, 0], [link.width / TILE, 0], [link.width / TILE, len / TILE], [0, len / TILE]]);
     for (const [edgeStart, edgeEnd, sign] of /** @type {Array<[number[], number[], number]>} */ ([[slab[0], slab[3], -1], [slab[1], slab[2], 1]])) {
       const n = [sign * halfSide[0], sign * halfSide[1]], normalLength = Math.hypot(n[0], n[1]) || 1;
       builder.quad(tex, edgeStart, edgeEnd, [edgeEnd[0], edgeEnd[1] - 1, edgeEnd[2]], [edgeStart[0], edgeStart[1] - 1, edgeStart[2]], [n[0] / normalLength, 0, n[1] / normalLength]);
@@ -190,7 +188,7 @@ function flight(mesh, link, fromY, toY, dirE, dirN, len, side) {
   const wide = link.width / TILE, tread = len / steps, sideLen = Math.hypot(side[0], side[1]) || 1;
   for (let i = 0; i < steps; i++) {
     const from = i / steps, to = (i + 1) / steps, below = fromY + i * rise, top = fromY + (i + 1) * rise;
-    mesh.quad(PAVING_TOP, at(from, top, -1), at(from, top, 1), at(to, top, 1), at(to, top, -1), [0, 1, 0], [[0, 0], [wide, 0], [wide, tread / TILE], [0, tread / TILE]]);
+    mesh.quad(PAVING, at(from, top, -1), at(from, top, 1), at(to, top, 1), at(to, top, -1), [0, 1, 0], [[0, 0], [wide, 0], [wide, tread / TILE], [0, tread / TILE]]);
     mesh.quad(PAVING, at(from, below, -1), at(from, below, 1), at(from, top, 1), at(from, top, -1), [dirE * facing, 0, dirN * facing], [[0, 0], [wide, 0], [wide, Math.abs(rise) / TILE], [0, Math.abs(rise) / TILE]]);
     for (const across of [-1, 1]) mesh.quad(PAVING, at(from, top, across), at(to, top, across), at(to, top - 1 - Math.abs(rise), across), at(from, top - 1 - Math.abs(rise), across), [(side[0] / sideLen) * across, 0, (side[1] / sideLen) * across]);
   }

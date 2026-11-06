@@ -186,7 +186,18 @@ export function createSnowCoverHost({
   const _pack = new Float32Array(SNOWPACK.levels.count),
     _line = [0, 0, 0];
   const tex = new Float32Array(SIDE * SIDE * 4);
-  const out = { lines: tex, side: SIDE, origin: [0, 0], anchor: [0, 0], spacing: S * 128, altitude: 0, gen: 0 };
+  // `minute` the clock's its lines were read at, `horizon` the line the land past the window reads (render/ringSnow.js)
+  const out = {
+    lines: tex,
+    side: SIDE,
+    origin: [0, 0],
+    anchor: [0, 0],
+    spacing: S * 128,
+    altitude: 0,
+    gen: 0,
+    minute: 0,
+    horizon: new Float32Array(4),
+  };
   const _t = [0, 0, 0];
   let texGen = -1,
     texI = NaN,
@@ -308,6 +319,18 @@ export function createSnowCoverHost({
     return out;
   }
   const _l = [0, 0, 0];
+  /** THE LINE THE HORIZON READS: the window's middle point's shown line - none (w 0) where its pack laid no cover within
+   *  the levels it holds, whose crossings then stand just over its highest ground and say nothing of the hills past it. */
+  const horizonLine = (/** @type {Float32Array} */ line) => {
+    const mid = window[(window.length - 1) >> 1],
+      shown = centre ? lines.get(latticeKey(centre[0], centre[1]))?.shown : null,
+      held = mid ? SNOWPACK.levels.from + SNOWPACK.levels.step * Math.min(mid.n, SNOWPACK.levels.count) : -Infinity;
+    if (shown && shown[0] < held - 1) {
+      line.set(shown);
+      line[3] = 1;
+    } else line.fill(0);
+    return line;
+  };
   /** Field metres of a pixel-local point. */
   const fieldOf = (px, py, lx, lz) => [px * PIXEL_M + lx, (mapHeight - 1 - py) * PIXEL_M + lz];
   /** The cover at field (x, z) and `altitude` metres above the sea off the `which` lines (0..1, before the ground's
@@ -520,6 +543,8 @@ export function createSnowCoverHost({
       out.anchor[0] = tr[0];
       out.anchor[1] = tr[2] + PIXEL_M;
       out.altitude = -(state.compensation[1] + SEA_LEVEL_M);
+      out.minute = nowRead ?? 0;
+      horizonLine(out.horizon);
       return out;
     },
     /** A STANDING PIXEL'S DRAW: its first world tile (the ecotone's frame) - the one per-draw fact its snow needs; null

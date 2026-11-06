@@ -20,8 +20,8 @@
   {
     "name": "RMBC4-pad-height-flat",
     "file": "src/world/settlement/settlementModels.js",
-    "old": "  const builder = new MeshBuilder(), padLevel = new Map(plan.pads.map((pad) => [pad.id, datum + pad.y]));",
-    "new": "  const builder = new MeshBuilder(), padLevel = new Map(plan.pads.map((pad) => [pad.id, datum]));",
+    "old": "  const builder = new MeshBuilder({ tops: true }), padLevel = new Map(plan.pads.map((pad) => [pad.id, datum + pad.y]));",
+    "new": "  const builder = new MeshBuilder({ tops: true }), padLevel = new Map(plan.pads.map((pad) => [pad.id, datum]));",
     "tests": [
       "test/world/settlement/rmbc4_stand.test.js"
     ]
@@ -156,8 +156,8 @@
   {
     "name": "ORGANIC-paving-unstyled",
     "file": "src/world/settlement/settlementModels.js",
-    "old": "  const ground = topArt(CAPITAL_ART[SETTLEMENT_STYLES[style]?.ground] ?? CAPITAL_ART.bridgeStone);",
-    "new": "  const ground = topArt(CAPITAL_ART.bridgeStone);",
+    "old": "  const ground = art(CAPITAL_ART[SETTLEMENT_STYLES[style]?.ground] ?? CAPITAL_ART.bridgeStone);   // its style's paving",
+    "new": "  const ground = art(CAPITAL_ART.bridgeStone);   // its style's paving",
     "tests": [
       "test/world/settlement/rmbc4_stand.test.js"
     ]
@@ -1618,8 +1618,8 @@
   {
     "name": "RMBC4-village-quads-art",
     "file": "src/world/settlement/settlementModels.js",
-    "old": "  const way = cobbled ? ground : topArt(CAPITAL_ART.earth);",
-    "new": "  const way = ground;",
+    "old": "  const way = cobbled ? ground : art(CAPITAL_ART.earth);   // its streets'",
+    "new": "  const way = ground;   // its streets'",
     "tests": [
       "test/world/settlement/rmbc4_stand.test.js"
     ]

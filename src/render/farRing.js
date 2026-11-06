@@ -94,6 +94,7 @@ import { expectedTrees, standsTrees, FLORA } from '../world/terrain/floraCover.j
 import { createFloraArt, floraDisabled, FLORA_MIN_LAND_VIEW } from './farFlora.js';   // FAR-FLORA: the trees' own art
 import { tamrielLandsOn } from '../systems/landsSwitch.js';   // TESA-LANDS: the lands' row - the far woods and ground a zone's own
 import { FarTreesBand, farTreesDisabled } from './farTrees.js';   // FAR-TREES: the near trees carried past the grid
+import { ringSnowAir, ringSnowMap, ringSnowLine, ringSnowHere, ringSnowGlsl, uploadRingSnowAir, RING_SNOW } from './ringSnow.js';   // the season's snow on the horizon
 import { capLineOfPixel, capShare, whiten } from '../world/peaks/snowcap.js';   // PEAKS1: the summits' snow on the horizon   // MID-RING: the probes' read stands behind the shot gate (AUDIT ANTICHEAT A2)
 /** MID-RING: the band (metres, Chebyshev from the traveller) over which the middle ring's ground eases onto the far
  *  ring's - ending where the traveller's farthest drift from its base still leaves its rim (MID_RADIUS - MID_REBUILD_DRIFT
@@ -505,6 +506,7 @@ out vec3 vWorld;     // the sea's point, for its facing to the eye (world space:
 out vec3 vSeaBody;   // the water's own body: its texel averaged by the mip chain, tinted - waterSurface.js's body, one fetch a vertex
 out float vFlora;
 out vec3 vCanopy;
+${ringSnowGlsl(RING_SEA_Y)}
 void main() {
   vec3 world = aPos + uOrigin;
   // MID-RING: toward its rim the middle ring's ground eases onto the far ring's surface under it, by the traveller's own
@@ -519,8 +521,10 @@ void main() {
   // (the band's trees dither out over the same metres as the canopy comes in); the program mixes it (FLORA_GLSL)
   vec2 cb = abs(world.xz - uCanopyFrom.xz);
   vFlora = aCanopy.x * (uCanopyBand.z > 0.5 ? smoothstep(uCanopyBand.x, uCanopyBand.y, max(cb.x, cb.y)) : 1.0);
-  vColor = aColor;
-  vCanopy = aCanopy.yzw;
+  // the season's snow at its own height, under its own air (render/ringSnow.js)
+  float snow = ringSnowAt(world, uOrigin.y);
+  vColor = mix(aColor, RING_SNOW_RGB, snow * ${RING_SNOW.ground});
+  vCanopy = mix(aCanopy.yzw, RING_SNOW_RGB, snow * ${RING_SNOW.canopy});
   vSea = aSea;
   vWorld = world;
   vSeaBody = textureLod(uSeaTiles, vec3(0.5, 0.5, 0.0), 8.0).rgb * uSeaTint;
@@ -653,7 +657,8 @@ export class FarRingRenderer {
       'uELExposure', 'uAdapt', 'uJungleHaze', 'uHazeEye',   // BANTHA1: the jungle's haze and the eye it is measured from
       'uHazeFrom', 'uCloudShadowMap', 'uCloudShadowRect', 'uCloudShadowFar', 'uCloudFar',   // OW-HORIZON: the fog's focus, the clouds' map and its far law
       'uMorph', 'uMorphFrom',   // MID-RING: the middle ring's ease onto this one
-      'uFlora', 'uCanopyBand', 'uCanopyFrom']) {   // FAR-FLORA: the woods on, and their crowns' and groves' spacing; FAR-TREES: the band's crossfade
+      'uFlora', 'uCanopyBand', 'uCanopyFrom',   // FAR-FLORA: the woods on, and their crowns' and groves' spacing; FAR-TREES: the band's crossfade
+      'uSnowAir', 'uSnowAirMap', 'uSnowLine', 'uSnowHere']) {   // the season's snow: the air's map, the player's snowline and air
       this.u[name] = gl.getUniformLocation(p, name);
     }
     this.vao = null;
@@ -669,6 +674,8 @@ export class FarRingRenderer {
     this._proj = null;
     this._projKey = '';
     this._built = false;
+    this._snowAir = null; this._snowTex = null;   // the season's snow: the air about the base, and its texture
+    this._snowMap = new Float32Array(4); this._snowLine = new Float32Array(4); this._snowHere = new Float32Array(3);
   }
 
   /** (Re)build the vertex grid around `base` and punch the hole (`built`: punchHole's). */
@@ -682,6 +689,8 @@ export class FarRingRenderer {
     const { positions, normals, colors, sea, side, flora, ground } = buildFarRingGrid({ ...gridInputs, snowAt: ringSnowAt(gridInputs), floraOf });   // PEAKS1: the summits white
     this._ringY = { positions, ground, side, baseX: gridInputs.baseX, baseY: gridInputs.baseY, radius: gridInputs.radius ?? RING_RADIUS };   // MID-RING: this ring's heights at the pixel centres (its canopy's: its ease's ground); FAR-FLORA: and the ground under it
     this.baseX = gridInputs.baseX; this.baseY = gridInputs.baseY;
+    this._snowAir = ringSnowAir(ringReaders(gridInputs).climateOf, gridInputs.baseX, gridInputs.baseY);   // the air the horizon's snow reads
+    this._snowTex = uploadRingSnowAir(gl, this._snowAir, this._snowTex);
     this.dispose(false);
     const vao = gl.createVertexArray();
     gl.bindVertexArray(vao);
@@ -1031,7 +1040,7 @@ export class FarRingRenderer {
    * the world's 6000-unit far plane is 7.3 map pixels.
    */
   draw(view, { origin, lightDir, ambient, sunScale, sunColor, moonDir, moonScale = 0, moonColor, fogColor, fogStart = 0, fogEnd, fog = null, fovY, aspect, exposure = 1, adaptTex = null,
-    skyZenith = null, skyHorizon = null, eye = null, worldProj = null, seaTiles = null, seaTint = null, haze = null, hazeEye = null }) {   // BANTHA1: the jungle's haze and its eye; FAR-SEA1: the sky the sea reflects (the water's); AUDIT FAR-SEA1: the eye and the world's lens the fill is counted from (P1), the water's tiles and tint (L1)
+    skyZenith = null, skyHorizon = null, eye = null, worldProj = null, seaTiles = null, seaTint = null, haze = null, hazeEye = null, winter = false }) {   // BANTHA1: the jungle's haze and its eye; FAR-SEA1: the sky the sea reflects (the water's); AUDIT FAR-SEA1: the eye and the world's lens the fill is counted from (P1), the water's tiles and tint (L1)
     if (!this._built || !this.indexCount) return;
     const rf = ringFogOf(fog ?? { mode: 'linear', start: fogStart, end: fogEnd });   // RED-MOUNTAIN-SEEN: the frame's row (`fog`), or its ramp
     if (!rf) return;
@@ -1119,6 +1128,16 @@ export class FarRingRenderer {
     gl.bindTexture(gl.TEXTURE_2D_ARRAY, look ? seaTiles : null);
     gl.activeTexture(gl.TEXTURE0);
     gl.uniform1i(this.u.uSeaTiles, RING_SEA_UNIT);
+    // the season's snow: the snow lane's line where the player stands (its frame), else Daggerfall's winter (`winter`)
+    const snowFrame = this.renderer?._snowFrame ?? null, line = ringSnowLine(snowFrame, winter, this._snowLine);
+    gl.activeTexture(gl.TEXTURE0 + RING_SNOW.unit);
+    gl.bindTexture(gl.TEXTURE_2D, line[3] > 0 ? this._snowTex : null);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.uniform1i(this.u.uSnowAir, RING_SNOW.unit);
+    gl.uniform4fv(this.u.uSnowLine, this._snowTex ? line : line.fill(0));
+    if (this._snowAir) gl.uniform4fv(this.u.uSnowAirMap, ringSnowMap(this._snowAir, origin, this._snowMap));
+    this._readers ??= this._inputs ? ringReaders(this._inputs) : null;
+    if (this._readers) gl.uniform3fv(this.u.uSnowHere, ringSnowHere(this._readers.climateOf(this._holeX, this._holeY), this._holeX, this._holeY, snowFrame?.minute ?? 0, this._snowHere));
     // AUDIT FAR-SEA1 P1: the fill's cells that can lie past the world's far plane from where the eye stands
     let fill = 0;
     if (eye && worldProj && this._fillReach.length) {
@@ -1255,5 +1274,6 @@ export class FarRingRenderer {
     this.indexCount = 0;
     this.ringCount = 0;
     if (whole && this.program) { gl.deleteProgram(this.program); this.program = null; }
+    if (whole && this._snowTex) { gl.deleteTexture(this._snowTex); this._snowTex = null; }   // the horizon's air
   }
 }
