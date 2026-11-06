@@ -352,6 +352,11 @@ It is the sprite forge's workflow (`07-Rendering/Sprite-Forge.md`) turned on the
   its mail sits low in the same bronze. Bold raised bands circle the vambrace and the greave (`bold_bands`), studs ride
   the knuckles and rivets run down the plates. The kick's leggings are its violet under-cloth, its hue kept
   (`cloth_legs`).
+- **Daedric up close.** Daedric is blackened, as its sprite is (`armour.py` `DAEDRIC_BLACK`), never grey: its broad lit
+  faces a dark warm grey, never pale. Its rims and lines are a plate of their own (`own_trim`), graded up into the warm
+  greys, so they catch a pale light over the black as its sprite's do. Its seams are its sprite's dull deep red, dimly
+  lit (`seam`), not a weapon's bright vein. Its fingertips are clawed, its knuckles and vambrace spiked, and the kick's
+  leggings are its dark red under-cloth (`cloth_legs`).
 - **Mail up close.** Here a ring is many pixels, so mail is drawn in rings (`materials.py` `rings`), not the
   third-person lattice. Rows of rings 2 cm across (`fparmour.py` `RING`), about five pixels on the forearm, go round
   the part, each row half a ring along from the last. Each ring is thick wire round a small hole (`WIRE`), lit along
@@ -591,8 +596,8 @@ It is the sprite forge's workflow (`07-Rendering/Sprite-Forge.md`) turned on the
   the forge's folder carries first-person frames.
 - **The armour's frames.** A set's frames are named for it (`_Daedric`, `_Chain`, `_Leather`). The fists wear the
   sets of what is worn (`src/combat/fistArmour.js`): a punch the gauntlets', a kick the boots', each record its own.
-  Each is dyed as the paper doll dyes the piece; leather, chain and steel take no dye, and elven's gold and dwarven's
-  bronze have no grey for a dye to touch. With nothing worn, the frames are
+  Each is dyed as the paper doll dyes the piece; leather, chain and steel take no dye, and elven's gold, dwarven's
+  bronze and daedric's black have no grey for a dye to touch. The held hands wear a set's own grade too. With nothing worn, the frames are
   the leather glove and boot they always were. The atlas is cached by the sets, so changing a piece changes the fists.
 - **The bow's frames.** A bow wears two layers (`src/combat/bowLook.js`): its own type in its metal (`_LongIron`),
   dyed by its metal, and over it the hands in the gauntlets worn (`_HandsIron`, `_Hands` with none), dyed as the

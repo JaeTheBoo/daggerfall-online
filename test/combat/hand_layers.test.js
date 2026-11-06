@@ -8,7 +8,7 @@
 //     layers at the classic frame's size is no layered frame
 //   - the folder: every frame's bare hand and Daggerfall's dagger, each set's hand and each metal's dagger, at its
 //     canvas, hard-edged, the depth drawn where the picture is; a plate or chain set's hand grey where its metal is,
-//     for the dye, as the fists' are, elven's gold and dwarven's bronze their own and never grey
+//     for the dye, as the fists' are, elven's gold, dwarven's bronze and daedric's black their own and never grey
 //   - (ARENA2) a dagger in daedric gauntlets wears the layers laid, each dyed by its own metal
 //
 // The pictures the tests make are their own (tools/pngIO.mjs); the folder's are the forge's.
@@ -36,8 +36,8 @@ const SETS = ['Leather', 'Chain', 'Iron', 'Steel', 'Silver', 'Elven', 'Dwarven',
   'Orcish', 'Daedric'];
 const METALS = ['Iron', 'Silver', 'Elven', 'Dwarven', 'Mithril', 'Adamantium', 'Ebony', 'Orcish', 'Daedric'];
 // the sets whose hand the forge draws in their own colours, never grey (tools/sprite-forge/armour.py ELVEN_GOLD,
-// DWARVEN_BRONZE)
-const OWN_COLOURS = ['Elven', 'Dwarven'];
+// DWARVEN_BRONZE, DAEDRIC_BLACK)
+const OWN_COLOURS = ['Elven', 'Dwarven', 'Daedric'];
 const frames = spec.records.flatMap((rec, r) => Array.from({ length: rec.frames }, (_, f) => ({ r, f, rec })));
 const layerName = (r, f, layer, look = null, depth = false) =>
   `${spec.archive}_${r}-${f}_${layer}${look ? `_${look}` : ''}${depth ? '_z' : ''}.png`;

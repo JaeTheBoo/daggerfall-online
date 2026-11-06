@@ -76,9 +76,10 @@ def _section(s, th):
 
 
 def _trim(s):
-    """The slot a set's rims, flutes and lines are made in: its plate's own, or the dark plate where its trim is
-    darker than its plate (`dark_trim`, elven's), so each rim draws a line between plates."""
-    return SHADE if s.get('dark_trim') else PLATE
+    """The slot a set's rims, flutes and lines are made in: its plate's own, or the dark plate, graded apart, where its
+    trim is darker than its plate (`dark_trim`, elven's), so each rim draws a line between plates, or lighter
+    (`own_trim`, daedric's), so each rim catches a pale light over black."""
+    return SHADE if s.get('dark_trim') or s.get('own_trim') else PLATE
 
 
 def _spiral(m, c, n, r):
@@ -560,13 +561,25 @@ def dressed(palette, material=None):
     polish = s.get('polish', False)
     under = s.get('under') if s.get('cloth_legs') else None   # the kick's leggings in the cloth it wears under its plate
 
+    def seam():   # a set's own seam (daedric's dull deep red, armour.py `seam`), a little light of its own, else the glow
+        if not s.get('seam'):
+            return None
+        import materials
+        import metals
+        colour, strength = s['seam']
+        m = materials.plain('seam', metals._linear(colour), rough=0.6, spec=0.2)
+        b = m.node_tree.nodes['Principled BSDF']
+        b.inputs['Emission Color'].default_value = (*metals._linear(colour), 1)
+        b.inputs['Emission Strength'].default_value = strength
+        return m
+
     def more():
         import fpmetals
         import materials
         import metals
         M = palette()
         legs = {'legging': materials.plain('legging', metals._linear(under[1]), rough=0.85, spec=0.15)} if under else {}
-        return {**M, **legs, 'plate': _plate_material(polish), 'shade': _plate_material(polish, 0.2), 'glow': fpmetals._glow(), 'mail': M.get('mail') or
+        return {**M, **legs, 'plate': _plate_material(polish), 'shade': _plate_material(polish, 0.2), 'glow': seam() or fpmetals._glow(), 'mail': M.get('mail') or
                 materials.rings('mail', (0.12, 0.12, 0.12), (0.65, 0.65, 0.65), pitch=RING),
                 'dark': materials.plain('dark', (0.09, 0.05, 0.026), rough=0.75, spec=0.2)}   # a strap's, a sole's
     return more

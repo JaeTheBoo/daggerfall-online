@@ -3,8 +3,8 @@
 // set of what is worn (src/combat/fistArmour.js) - a punch the gauntlets', a kick the boots' - dyed as the piece is.
 //
 //   - the folder: each set has a frame for each of the file's frames, at its size, edges hard; a plate set's plate and
-//     its boots grey (the metal the dye recolours), elven's gold and dwarven's bronze their own and never grey, each
-//     its own picture
+//     its boots grey (the metal the dye recolours), elven's gold, dwarven's bronze and daedric's black their own and
+//     never grey, each its own picture
 //   - the read: the worn gauntlets' and boots' sets, by template and material, from the equip table's slots
 //   - the look: a kick the boots' set and dye, a punch the gauntlets', nothing worn the frames as they were
 //   - the studio: a set's frame is a first-person frame of its own; the forge's frames are asked a set a record
@@ -36,15 +36,15 @@ const ARENA2 = process.env.ARENA2_PATH;
 const SETS = ['Leather', 'Chain', 'Iron', 'Steel', 'Silver', 'Elven', 'Dwarven', 'Mithril', 'Adamantium', 'Ebony',
   'Orcish', 'Daedric'];
 const PLATE = SETS.slice(2);
-// the sets the forge draws in their own colours, never grey, so no dye touches them: elven's gold and dwarven's bronze
-// (tools/sprite-forge/armour.py ELVEN_GOLD, DWARVEN_BRONZE)
-const OWN_COLOURS = ['Elven', 'Dwarven'];
+// the sets the forge draws in their own colours, never grey, so no dye touches them: elven's gold, dwarven's bronze and
+// daedric's black (tools/sprite-forge/armour.py ELVEN_GOLD, DWARVEN_BRONZE, DAEDRIC_BLACK)
+const OWN_COLOURS = ['Elven', 'Dwarven', 'Daedric'];
 const frames = spec.records.flatMap((rec, r) => Array.from({ length: rec.frames }, (_, f) => ({ r, f, rec })));
 const png = (name) => readPng(readFileSync(join(folder, `${name}.png`)));
 const grey = (d, i) => d[i] === d[i + 1] && d[i + 1] === d[i + 2];
 const piece = (templateIndex, material) => ({ templateIndex, material });
 
-test('FA1: each armour set has its own frame for each of the fists\' frames, at its size, hard-edged; plate is grey, elven\'s gold and dwarven\'s bronze', () => {
+test('FA1: each armour set has its own frame for each of the fists\' frames, at its size, hard-edged; plate is grey, but elven\'s, dwarven\'s and daedric\'s own colours', () => {
   const names = new Set(readdirSync(folder));
   for (const set of SETS) {
     let differs = 0, plateGrey = 0, bootGrey = 0, drawn = 0, warm = 0;
@@ -68,7 +68,7 @@ test('FA1: each armour set has its own frame for each of the fists\' frames, at 
     assert.ok(differs > frames.length / 2, `${set}: its frames are its own (${differs} of ${frames.length} differ)`);
     if (OWN_COLOURS.includes(set)) {
       assert.equal(plateGrey + bootGrey, 0, `${set}: in its own colours, never grey, so no dye touches it`);
-      assert.ok(warm > 0.95 * drawn, `${set}: gold, its trim and its cloth warm (${warm} of ${drawn})`);
+      assert.ok(warm > 0.95 * drawn, `${set}: warm, its trim and its cloth too (${warm} of ${drawn})`);
     } else if (PLATE.includes(set)) {
       assert.ok(plateGrey > 1000, `${set}: its gauntlets' plate is grey, the metal the dye recolours (${plateGrey})`);
       assert.ok(bootGrey > 1000, `${set}: its boots' plate is grey too (${bootGrey})`);
