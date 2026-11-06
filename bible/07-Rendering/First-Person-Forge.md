@@ -352,11 +352,18 @@ It is the sprite forge's workflow (`07-Rendering/Sprite-Forge.md`) turned on the
   its mail sits low in the same bronze. Bold raised bands circle the vambrace and the greave (`bold_bands`), studs ride
   the knuckles and rivets run down the plates. The kick's leggings are its violet under-cloth, its hue kept
   (`cloth_legs`).
+- **Mithril up close.** Mithril keeps Daggerfall's mithril dye, polished, its fluted vambrace's lines picked out. Its
+  plate is graded onto the band's upper half (`grade`), where that ramp runs from slate to steel blue: the plate's own
+  grade would lay its shade on the ramp's blacks, in dark blotches.
 - **Daedric up close.** Daedric is blackened, as its sprite is (`armour.py` `DAEDRIC_BLACK`), never grey: its broad lit
   faces a dark warm grey, never pale. Its rims and lines are a plate of their own (`own_trim`), graded up into the warm
   greys, so they catch a pale light over the black as its sprite's do. Its seams are its sprite's dull deep red, dimly
   lit (`seam`), not a weapon's bright vein. Its fingertips are clawed, its knuckles and vambrace spiked, and the kick's
   leggings are its dark red under-cloth (`cloth_legs`).
+- **Adamantium up close.** Adamantium is polished steel, as its sprite is (`armour.py` `ADAMANTIUM_STEEL`), never
+  grey: a mirror's dark and bright faces, its plate down in the dark steels through half its light and up to the pale
+  steels only at its glints. A smooth bar crosses its knuckles (`knuckles`), its edges are rolled, and the kick's
+  leggings are its dark slate under-cloth (`cloth_legs`).
 - **Mail up close.** Here a ring is many pixels, so mail is drawn in rings (`materials.py` `rings`), not the
   third-person lattice. Rows of rings 2 cm across (`fparmour.py` `RING`), about five pixels on the forearm, go round
   the part, each row half a ring along from the last. Each ring is thick wire round a small hole (`WIRE`), lit along
