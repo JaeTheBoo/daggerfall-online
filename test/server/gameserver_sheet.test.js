@@ -1,6 +1,7 @@
 // The sheet a seat with no record is rolled on: a fresh character at the level its token signs, every skill at the
 // class character's rule for that level, which the hello's claim may only lower. A realm record wins over any claim,
-// one kept from an earlier read stands while the service gives no answer, and one that comes late takes over.
+// one kept from an earlier read stands only while the service is not reached, and one that comes late takes over. A
+// read the client can make fail never leaves the seat better off than its record would.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
@@ -13,18 +14,18 @@ import { playerEntity } from '../../src/characters/playerEntity.js';
 import { snapshotPlayer } from '../../src/systems/save/save.js';
 import { SKILLS, skillValue } from '../../src/systems/skills.js';
 import { liveStat } from '../../src/systems/statMods.js';
-import { WEAPONS } from '../../src/characters/weapons.js';
+import { WEAPONS, WEAPON_MATERIALS } from '../../src/characters/weapons.js';
 import { skillsLevel } from '../../src/characters/enemy/enemyEntity.js';
 import { createWeapon } from '../../src/combat/enemyEquipment.js';
 import { calculateAttackDamage, registerFormulaOverride } from '../../src/combat/formulas.js';
 import { equipItem, EQUIP_SLOTS } from '../../src/systems/equip.js';
 import { LEVEL_CAP } from '../../src/systems/levelCap.js';
 import { armsTop } from '../../src/net/siege/siegeRef.js';
-import { mintToken, importPublicKeyB64 } from '../../src/net/identityToken.js';
+import { mintToken, importPublicKeyB64, verifyToken } from '../../src/net/identityToken.js';
 import { encodeFrame } from '../../src/net/gsWire.js';
 import { gsSheetOf, readGsSheet } from '../../src/net/gsSheet.js';
 import { createSeatSource, stockSheet } from '../../game-server/src/character.js';
-import { sheetLevel, claimedSheet, standSheet } from '../../game-server/src/sheet.js';
+import { sheetLevel, raisedSheet, claimedSheet, standSheet } from '../../game-server/src/sheet.js';
 import { RoomFoes, weaponOf } from '../../game-server/src/foes.js';
 import { createGameServer } from '../../game-server/src/gameServer.js';
 import { loadGameFiles, dungeonLevel } from '../../game-server/src/levels.js';
@@ -92,25 +93,47 @@ function opened(port, hello) {
 }
 
 /** A save the client writes, of a character whose Running and Dodging are its own. */
-function realSave() {
+function realSave(running = 41) {
   const entity = Object.assign(Object.create(Object.getPrototypeOf(playerEntity)), structuredClone({ ...playerEntity }));
   entity.skills = new Array(Math.max(...Object.values(SKILLS)) + 1).fill(30);
-  entity.skills[SKILLS.Running] = 41;
+  entity.skills[SKILLS.Running] = running;
   entity.skills[SKILLS.Dodging] = 22;
   return snapshotPlayer(entity);
 }
 
-/** A service whose public key is published, a realm character holding `save`, and its token. */
-async function stood(save) {
+/**
+ * A service whose public key is published, a realm character holding `save`, and its token. With `judged`, the
+ * judge has seen the character at that level and arms, so its token signs `cl` and `wa`.
+ */
+async function stood(save, judged = null) {
   _resetGsSeatKey();
   const S = await standService();
   S.env.IDENTITY_PUBLIC_KEY = Buffer.from(new Uint8Array(await subtle.exportKey('raw', S.identityPublic))).toString('base64url');
   const who = await S.seated('Aldric');
   layRecord(S.env, who.character, save);
+  if (judged) S.env.DB._raw.prepare('UPDATE realm_characters SET level_seen = ?, arms_top = ?, arms_bow = 0 WHERE id = ?').run(judged.level, judged.arms, who.character);
   const tok = (await S.call('/v1/auth/token', { character: who.character }, who.secret)).body.token;
   const fetch = (url, init) => worker.fetch(new Request(url, init), S.env);
   return { S, who, tok, fetch, publicKey: await importPublicKeyB64(S.env.IDENTITY_PUBLIC_KEY, { subtle }) };
 }
+
+/** A later checkpoint of the character: `save` at the next save number. */
+function layNewer(env, id, save) {
+  const bytes = new TextEncoder().encode(JSON.stringify(save));
+  env.SAVES._map.set(`newer-${id}`, bytes);
+  env.DB._raw.prepare('UPDATE realm_characters SET seq = seq + 1, obj = ?, bytes = ? WHERE id = ?').run(`newer-${id}`, bytes.byteLength, id);
+}
+
+/** Spends the account's seat reads with its own token, as any holder of it can, until the service refuses one. */
+async function spend(fetch, tok) {
+  for (let i = 0; i < 100; i++) {
+    const res = await fetch('https://accounts.invalid/v1/gs/seat', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ tok }) });
+    if (res.status === 429) return;
+  }
+  assert.fail('the service never refused a read');
+}
+
+const nowS = () => Math.floor(Date.now() / 1000);
 
 /** A fetch that answers `ms` later. */
 const slowly = (fetch, ms) => (u, i) => new Promise((r) => setTimeout(r, ms)).then(() => fetch(u, i));
@@ -131,6 +154,8 @@ test('sheet: a seat with no record stands at the level its token signs beside it
   assert.ok(skillsLevel(12) > skillValue(stockSheet(), SKILLS.Dodging), "not the stock sheet's");
   assert.equal(weaponOf(sheet), null, 'no claim, no weapon');
   assert.equal(skillValue(claimedSheet({}, null).sheet, SKILLS.Dodging), skillsLevel(1));
+  const attributes = ['strength', 'intelligence', 'willpower', 'agility', 'endurance', 'personality', 'speed', 'luck'];
+  assert.deepEqual(attributes.map((k) => liveStat(sheet, k)), [50, 0, 0, 50, 0, 0, 0, 50], "the stock sheet's attributes, as the page says");
 });
 
 test('sheet: a claim under the raised sheet stands, one over it is held there, and a weapon past the signed arms is taken down to them', () => {
@@ -141,14 +166,22 @@ test('sheet: a claim under the raised sheet stands, one over it is held there, a
   assert.deepEqual([SKILLS.HandToHand, SKILLS.CriticalStrike, SKILLS.Dodging].map((id) => skillValue(sheet, id)), [40, 20, 70], 'the lower ones stand');
   assert.deepEqual(['strength', 'agility', 'luck'].map((k) => liveStat(sheet, k)), [50, 45, 50]);
   const w = weaponOf(sheet);
-  assert.deepEqual([w.templateIndex, w.material], [LONGSWORD, 3], 'a Daedric blade held to the Elven arms the token signs');
-  assert.ok(over.some((o) => o.includes('material 9 > 3')) && over.some((o) => o.startsWith('strength 80')) && over.some((o) => o.startsWith(`skill ${SKILLS.LongBlade} 95`)), over.join('; '));
+  assert.deepEqual([w.templateIndex, w.material], [LONGSWORD, WEAPON_MATERIALS.Iron], 'a Daedric blade held to Iron, within the Elven arms the token signs');
+  assert.ok(over.some((o) => o.includes('material 9 > 0')) && over.some((o) => o.startsWith('strength 80')) && over.some((o) => o.startsWith(`skill ${SKILLS.LongBlade} 95`)), over.join('; '));
   const unsigned = claimedSheet({ cl: 12 }, claim).sheet;
   assert.equal(weaponOf(unsigned), null, 'no arms signed: a bare hand');
   assert.equal(unsigned.level, 1);
   assert.equal(skillValue(unsigned, SKILLS.HandToHand), skillsLevel(1), "and every claim held to level 1's rule");
   assert.equal(weaponOf(claimedSheet(SIGNED, readGsSheet({ ...CLAIM, w: [WEAPONS.Long_Bow, 0] })).sheet), null, 'a bow strikes no melee blow');
   assert.equal(weaponOf(claimedSheet({ ...SIGNED, wa: [0, 0] }, claim).sheet), null, 'arms of none: a bare hand');
+  // The token signs reach, not material, so a claim's material never goes past Iron.
+  const steel = (template, bow = 0) => /** @type {[number, 0|1]} */ ([armsTop(template, WEAPON_MATERIALS.Steel), bow]);
+  const held = (wa, weapon) => weaponOf(claimedSheet({ ...SIGNED, wa }, readGsSheet({ ...CLAIM, w: weapon })).sheet);
+  const silver = held(steel(LONGSWORD), [LONGSWORD, WEAPON_MATERIALS.Silver]);
+  assert.deepEqual([silver.templateIndex, silver.material], [LONGSWORD, WEAPON_MATERIALS.Iron], "Silver has Steel's reach, but a Steel pack gets no Silver blade");
+  const dagger = held(steel(WEAPONS.Dai_Katana), [WEAPONS.Dagger, WEAPON_MATERIALS.Daedric]);
+  assert.deepEqual([dagger.templateIndex, dagger.material], [WEAPONS.Dagger, WEAPON_MATERIALS.Iron], "a Steel Dai-Katana's reach is no Daedric dagger");
+  assert.equal(held(steel(WEAPONS.Long_Bow, 1), [WEAPONS.Saber, WEAPON_MATERIALS.Daedric]), null, "a pack with a bow may owe its reach to the bow: a bare hand");
   const bad = [null, 5, { sk: [1, 2, 3], st: [1, 2, 3] }, { sk: [1, 2, 3, 4], st: [1, 2, 300] }, { sk: [1, 2, 3, -4], st: [1, 2, 3] },
     { sk: [1, 2, 3, 4], st: [1, 2, 3], w: [LONGSWORD, 10] }, { sk: [1, 2, 3, 4], st: [1, 2, 3.5] }, { sk: [1, 2, 3, 4], st: [1, 2, 3], w: [LONGSWORD] }];
   for (const raw of bad) assert.equal(readGsSheet(raw), null, JSON.stringify(raw));
@@ -166,7 +199,7 @@ test('sheet: a record wins over any claim, and a record handed in late takes the
   standSheet(seat, { who: SIGNED, hello: { sheet: CLAIM }, read: { record: null, late }, log: (l) => lines.push(l) });
   assert.equal(seat.sheet.level, 12, 'the claimed sheet stands meanwhile');
   assert.match(lines[0], /^sheet: Tester has no record, stood at level 12, held: /);
-  arrive(record);
+  arrive({ record });
   await late;
   await new Promise((r) => setImmediate(r));
   assert.equal(seat.sheet, record.sheet, 'the late record took over');
@@ -175,9 +208,17 @@ test('sheet: a record wins over any claim, and a record handed in late takes the
   standSheet(gone, { who: {}, hello: {}, read: { record: null, late: new Promise((resolve) => (after = resolve)) }, log: () => {} });
   const had = gone.sheet;
   gone.left = true;
-  after(record);
+  after({ record });
   await new Promise((r) => setImmediate(r));
   assert.equal(gone.sheet, had, 'a seat that left keeps what it had');
+  // A judged seat on a kept record whose read is refused late goes to the stock sheet.
+  const kept = { sheet: raisedSheet(30) };
+  const onKept = { name: 'Kept', sheet: null, left: false };
+  standSheet(onKept, { who: SIGNED, hello: { sheet: CLAIM }, read: { record: kept, late: Promise.resolve({ record: null, hidden: null, refused: true }) }, log: () => {} });
+  assert.equal(onKept.sheet, kept.sheet, 'the kept record stands while the service has not answered');
+  await new Promise((r) => setImmediate(r));
+  assert.equal(onKept.sheet.level, 1, 'a late refusal: the stock sheet');
+  assert.equal(weaponOf(onKept.sheet), null);
 });
 
 test('seat: the read keeps the record it read while the service gives no answer, and hands a slow answer in late', async () => {
@@ -196,9 +237,92 @@ test('seat: the read keeps the record it read while the service gives no answer,
   assert.ok(Date.now() - t0 < 250, 'the hello does not wait on a slow service');
   assert.equal(read.record, null);
   const late = await read.late;
-  assert.equal(skillValue(late.sheet, SKILLS.Running), 41, 'the record came late, restored');
+  assert.equal(skillValue(late.record.sheet, SKILLS.Running), 41, 'the record came late, restored');
   const refused = createSeatSource({ url: 'https://accounts.invalid', waitMs: 30, fetch: slowly(async () => new Response('', { status: 429 }), 100) });
-  assert.equal(await (await refused(tok, who.character, null)).late, null, 'a late refusal hands in no record');
+  assert.deepEqual(await (await refused(tok, who.character, null)).late, { record: null, hidden: null, refused: true }, 'a late refusal hands in no record, and says so');
+});
+
+test('seat: a refusal or an error answer stands no kept record, since a client can make the service refuse its read', async () => {
+  const { who, tok, fetch } = await stood(realSave());
+  let status = 0;
+  const seatOf = createSeatSource({ url: 'https://accounts.invalid', fetch: (u, i) => (status ? Promise.resolve(new Response('', { status })) : fetch(u, i)) });
+  const first = await seatOf(tok, who.character, null);
+  assert.ok(first.record?.sheet, 'read and kept');
+  status = 503;
+  assert.deepEqual(await seatOf(tok, who.character, null), { record: null, hidden: null, refused: true }, 'an error answer is no record');
+  status = 0;
+  await spend(fetch, tok);
+  assert.deepEqual(await seatOf(tok, who.character, null), { record: null, hidden: null, refused: true }, 'the client spent its reads: the kept record does not stand');
+});
+
+test('seat: a slow read of an older save never takes the place of a newer one kept', async () => {
+  const { S, who, tok, fetch } = await stood(realSave(41));
+  let calls = 0;
+  let down = false;
+  let release;
+  const gate = new Promise((resolve) => (release = resolve));
+  const seatOf = createSeatSource({
+    url: 'https://accounts.invalid',
+    waitMs: 10_000,
+    fetch: async (u, i) => {
+      if (down) throw new Error('down');
+      const res = await fetch(u, i);
+      if (calls++ === 0) await gate;
+      return res;
+    },
+  });
+  const older = seatOf(tok, who.character, null);
+  assert.ok(await until(() => calls === 1), 'the first read has its answer in hand');
+  layNewer(S.env, who.character, realSave(55));
+  const newer = await seatOf(tok, who.character, null);
+  assert.equal(skillValue(newer.record.sheet, SKILLS.Running), 55, 'the second read has the newer save');
+  release();
+  assert.equal((await older).record, newer.record, 'the older answer lands last, and the newer record stands for it');
+  down = true;
+  assert.equal((await seatOf(tok, who.character, null)).record, newer.record, 'and the newer one is kept');
+});
+
+test('seat: a late answer of the save already kept leaves the sheet as it is, and says nothing', async () => {
+  const { who, tok, fetch } = await stood(realSave());
+  let slow = false;
+  const seatOf = createSeatSource({ url: 'https://accounts.invalid', waitMs: 30, fetch: (u, i) => (slow ? slowly(fetch, 200)(u, i) : fetch(u, i)) });
+  const first = await seatOf(tok, who.character, null);
+  slow = true;
+  const read = await seatOf(tok, who.character, null);
+  assert.equal(read.record, first.record, 'the kept record stands meanwhile');
+  const lines = [];
+  const seat = { name: 'Aldric', sheet: null, left: false };
+  standSheet(seat, { who: {}, hello: {}, read, log: (l) => lines.push(l) });
+  assert.equal((await read.late).record, first.record, 'the service answered the same save');
+  await new Promise((r) => setImmediate(r));
+  assert.equal(seat.sheet, first.record.sheet);
+  assert.deepEqual(lines, [], 'no line says a record came');
+});
+
+test('sheet: a judged character whose read is refused stands on the stock sheet, and one not answered on the raised sheet', async () => {
+  const arms = armsTop(LONGSWORD, WEAPON_MATERIALS.Steel);
+  const { who, tok, fetch, publicKey } = await stood(realSave(), { level: 12, arms });
+  const claims = (await verifyToken(tok, publicKey, { subtle, nowS: nowS() })).claims;
+  assert.deepEqual([claims.rc, claims.cl, claims.wa], [1, 12, [arms, 0]], 'the token signs a judged record');
+  const all = { sk: [100, 100, 100, 100], st: [100, 100, 100], w: [LONGSWORD, WEAPON_MATERIALS.Daedric] };
+  const standOn = (read, lines = []) => {
+    const seat = { name: 'Aldric', sheet: null, left: false };
+    standSheet(seat, { who: claims, hello: { sheet: all }, read, log: (l) => lines.push(l) });
+    return seat.sheet;
+  };
+  await spend(fetch, tok);
+  const lines = [];
+  const refused = standOn(await createSeatSource({ url: 'https://accounts.invalid', fetch })(tok, who.character, null), lines);
+  assert.equal(refused.level, 1, 'not the level the token signs');
+  assert.equal(weaponOf(refused), null, 'bare hands, whatever the claim');
+  for (const id of [SKILLS.LongBlade, SKILLS.HandToHand, SKILLS.CriticalStrike, SKILLS.Dodging]) assert.equal(skillValue(refused, id), skillValue(stockSheet(), id));
+  assert.equal(liveStat(refused, 'strength'), 50);
+  assert.ok(lines.some((l) => l === "sheet: Aldric's read was refused, so it stands on the stock sheet"), lines.join('\n'));
+  const down = standOn(await createSeatSource({ url: 'https://accounts.invalid', fetch: () => Promise.reject(new Error('down')) })(tok, who.character, null));
+  assert.equal(down.level, 12, 'a read the service did not answer: the raised sheet');
+  assert.equal(skillValue(down, SKILLS.Dodging), skillsLevel(12));
+  const broken = standOn(await createSeatSource({ url: 'https://accounts.invalid', fetch: async () => Response.json({ seq: 5, save: '{' }) })(tok, who.character, null));
+  assert.equal(broken.level, 12, 'a save that does not restore: the raised sheet');
 });
 
 test("game server: a realm record wins over the hello's claim, and a record the service answers after the welcome becomes the seat's sheet", async (t) => {
@@ -299,7 +423,7 @@ test("foes: a foe's blow at a seat with no record, and that seat's own melee blo
   assert.equal(rolled.at(-1).target, seat.sheet, "the foe's blow lands on the seat's sheet");
   assert.equal(foes.hit(seat, { i: 0, kind: 'melee', dmg: 0 }, 1000), 4);
   assert.equal(rolled.at(-1).attacker, seat.sheet, "and the seat's blow is rolled from it");
-  assert.deepEqual([rolled.at(-1).weapon.templateIndex, rolled.at(-1).weapon.material], [LONGSWORD, 3], 'with its weapon held to its arms');
+  assert.deepEqual([rolled.at(-1).weapon.templateIndex, rolled.at(-1).weapon.material], [LONGSWORD, WEAPON_MATERIALS.Iron], 'with its weapon held to Iron and its arms');
 });
 
 test('foes: on the real formula, a seat stood at its level lands more blows on a foe, and takes fewer, than the stock sheet', { skip }, async () => {
@@ -324,5 +448,5 @@ test('foes: on the real formula, a seat stood at its level lands more blows on a
 test('game server: a room worker stands a seat with no record on its claim at its signed level', { skip }, async (t) => {
   const { logs } = await foesSeat(t, SIGNED, CLAIM, { workers: 1, setup: { arena2: ARENA2 } });
   assert.ok(await until(() => logs.some((l) => l.includes('sheet: Tester has no record, stood at level 12, held: ')), 15_000), logs.join('\n'));
-  assert.ok(logs.some((l) => l.includes('material 9 > 3') && l.includes('strength 80 > 50')), "the worker read the hello's claim and the token's arms");
+  assert.ok(logs.some((l) => l.includes('material 9 > 0') && l.includes('strength 80 > 50')), "the worker read the hello's claim and the token's arms");
 });
