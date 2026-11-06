@@ -1,10 +1,10 @@
 // The weapon review: one weapon in every metal as the game draws it, on one sheet. First person: the forge's frames
-// snapped to the player's palette and dyed by the metal (forgeFrames.js, fpsWeapon.js frameToColor32), each record on
-// Daggerfall's 320 x 200 screen where the game draws it. Third person: the bare man and woman holding the metal's
+// snapped to the player's palette and dyed by the metal (forgeFrames.js, fpsWeapon.js frameToColor32), each record's
+// middle frame cut to what it draws. Third person: the bare man and woman holding the metal's
 // layer, composed as a look is (forgeLayers.js composeFrame), in each view of its idle, walk and attack. A metal with no
 // third-person layer of its own says so. The sheet is drawn in Chromium for its labels; it stays out of the repo.
 //
-// Usage: ARENA2_PATH=... node tools/weaponReview.mjs <weapon> [--metals Iron,Steel] [--out <dir>]
+// Usage: ARENA2_PATH=... node tools/weaponReview.mjs <weapon> [--metals Iron,Steel] [--out <dir>] [--strips <dir>]
 //   <weapon>: staff, dagger, longblade, mace, flail, warhammer, battleaxe
 import { readFileSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -23,7 +23,8 @@ import { setDfLookPalette } from '../src/world/dfLook.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const STUDIO = join(ROOT, 'public', 'art', 'studio');
-const LOOKS = JSON.parse(readFileSync(join(ROOT, 'src', 'systems', 'studioArt', 'forgeLooks.json'), 'utf8'));
+// FORGE_LOOKS and --strips read a trial render's index and strips (layers.py --out <dir> under FORGE_LOOKS) first
+const LOOKS = JSON.parse(readFileSync(process.env.FORGE_LOOKS || join(ROOT, 'src', 'systems', 'studioArt', 'forgeLooks.json'), 'utf8'));
 const SPECS = join(ROOT, 'tools', 'sprite-forge', 'specs');
 
 /** Each weapon's first-person file, whether it is drawn in two layers (the hand and the weapon), and its third-person
@@ -51,6 +52,10 @@ if (!W) {
 }
 const metals = opt('metals', MATERIAL_NAMES.join(',')).split(',').filter(Boolean);
 const out = opt('out', join(tmpdir(), 'weapon-review'));
+const trial = opt('strips', null);
+/** A studio picture, the trial's own first. */
+const studioPicture = (path) => (trial && path.startsWith('forge/layers/') && readMaybe(join(trial, path.slice('forge/layers/'.length))))
+  || readMaybe(join(STUDIO, path));
 const arena2 = process.env.ARENA2_PATH;
 if (!arena2 || !existsSync(join(arena2, 'ART_PAL.COL'))) {
   console.error('ARENA2_PATH must name the arena2 folder (sh tools/fetch-data.sh)');
@@ -101,20 +106,6 @@ function firstPerson(record, frame, metal) {
   return pic ? bake(snapForgeFrame(pic, palette), dye) : null;
 }
 
-/** A record's frame on Daggerfall's 320 x 200 screen, where the spec says the game draws it. */
-function onScreen(pic, at) {
-  const screen = { width: 320, height: 200, data: new Uint8Array(320 * 200 * 4) };
-  if (!pic) return screen;
-  for (let y = 0; y < pic.height; y++) {
-    for (let x = 0; x < pic.width; x++) {
-      const sx = x + at[0], sy = y + at[1], s = (y * pic.width + x) * 4;
-      if (sx < 0 || sy < 0 || sx >= 320 || sy >= 200 || !pic.data[s + 3]) continue;
-      screen.data.set(pic.data.subarray(s, s + 4), (sy * 320 + sx) * 4);
-    }
-  }
-  return screen;
-}
-
 /** The box a picture draws in, [x0, y0, x1, y1) grown by `pad`, or null where it draws nothing. */
 function boxOf(pic, pad = 0) {
   let x0 = Infinity, y0 = Infinity, x1 = -1, y1 = -1;
@@ -137,7 +128,7 @@ function crop(pic, [x0, y0, x1, y1]) {
 
 /** A layer's cell alone, as its strip holds it: a view's row, a keyed frame's column. */
 function cellOf(body, layer, anim, view, key) {
-  const strip = readMaybe(join(STUDIO, 'forge', 'layers', body, `${layer}_${anim}.png`));
+  const strip = studioPicture(`forge/layers/${body}/${layer}_${anim}.png`);
   if (!strip) return null;
   const [w, h] = LOOKS.bodies[body].anims[anim].cell;
   return crop(strip, [key * w, view * h, key * w + w, view * h + h]);
@@ -147,10 +138,10 @@ function cellOf(body, layer, anim, view, key) {
  *  close (the figure cut to the weapon's own box). Null where the layer is not drawn in that animation. */
 async function heldBy(body, layer, metal, anim, view, key) {
   if (!LOOKS.bodies[body].layers[layer]?.includes(anim)) return null;
-  const strip = async (path) => readMaybe(join(STUDIO, path));
+  const strip = async (path) => studioPicture(path);
   const look = { body, gear: [], weapon: layer, dyes: LOOKS.dye?.includes(layer) ? { [layer]: weaponDyeColor(WEAPON_MATERIALS[metal]) } : {} };
   const { cell, root } = LOOKS.bodies[body].anims[anim];
-  const pic = await composeFrame(look, anim, view, key, cell, root, strip);   // the canvas is the cell: one place
+  const pic = await composeFrame(look, anim, view, key, cell, root, strip, LOOKS);   // the canvas is the cell: one place
   const figure = boxOf(pic, 2), held = boxOf(cellOf(body, layer, anim, view, key) ?? pic, 3);
   return { figure: figure ? crop(pic, figure) : pic, close: held ? crop(pic, held) : pic };
 }
@@ -177,8 +168,10 @@ for (const metal of metals) {
   const drawn = (b) => !!LOOKS.bodies[b].layers[layer];
   if (detail) {
     // every record's middle frame on the screen, then each body in every view of each animation, and the weapon close
-    body += `<h2>${metal}: first person</h2><div class="row">${records.map((r) => fig(onScreen(firstPerson(r.record, midFrame(r), metal), r.screen), 2,
-      `${r.record} ${r.state ?? ''} f${midFrame(r)}`)).join('')}</div>`;
+    body += `<h2>${metal}: first person</h2><div class="row">${records.map((r) => {
+      const pic = firstPerson(r.record, midFrame(r), metal);
+      return pic ? fig(crop(pic, boxOf(pic, 1) ?? [0, 0, pic.width, pic.height]), 3, `${r.record} ${r.state ?? ''} f${midFrame(r)}`) : '';
+    }).join('')}</div>`;
     for (const b of ['male', 'female']) {
       if (!drawn(b)) { body += none(layer); break; }
       body += `<h2>${metal}: ${b}, ${layer} (${LOOKS.bodies[b].layers[layer].join(', ')})</h2>`;
