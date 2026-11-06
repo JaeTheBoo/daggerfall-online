@@ -441,6 +441,21 @@ WEAPONS['warhammer'] = {'parts': {'hammer': fpwarhammer.part}, 'mats': fpwarhamm
                         'girth': lambda S, part: 2 * S['haft_r'], 'root_r': lambda S, part: S['haft_r'],
                         'reach': fpwarhammer.REACH, 'detail': fpwarhammer.DETAIL}
 
+# the torch in the left fist (Handheld Torches' hand): the torch and the arm one part, made again at each pose's joints
+# (fptorch.py)
+import fptorch  # noqa: E402
+WEAPONS['torch'] = {'parts': {'torch': fptorch.part}, 'mats': fptorch.mats(), 'shape': fptorch.TORCH,
+                    'posed': fptorch.posed, 'length': lambda S, part: fptorch.top(S), 'girth': lambda S, part: 0.06,
+                    'root_r': lambda S, part: 0.04, 'joints': {'torch': fptorch.JOINTS}, 'root_seen': True}
+
+
+# the shields in the left fist (Shield Widget's): each kind a part, the shield and the arm one rigid piece (fpshield.py)
+import fpshield  # noqa: E402
+WEAPONS['shield'] = {'parts': {kind: fpshield.part_for(kind) for kind in fpshield.KINDS}, 'mats': fpshield.mats(),
+                     'shape': fpshield.SHAPE, 'length': lambda S, part: fpshield.AXIS,
+                     'girth': lambda S, part: 0.4, 'root_r': lambda S, part: 0.2, 'root_seen': True}
+
+
 def girth(weapon, S=None, part=None):
     """About how wide a part draws across its root's end, metres: what a seed reads its depth from."""
     S = S or SHAPE

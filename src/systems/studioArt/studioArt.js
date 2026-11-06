@@ -88,13 +88,14 @@ export const isForgeRender = (path) => String(path).split('/')[0] === FORGE_FOLD
 /** A first-person frame's name: TryImportCifRci's spelling of a weapon file's frame, with a metal after it or none. */
 const FORGE_CIF = /^(WEAPON\d\d\.CIF)_(\d+)-(\d+)(?:_([a-z]+))?\.png$/i;
 /** The metals a first-person frame may be its own for, spelled as the game asks (`_Daedric`, never `_daedric`), the
- *  armour sets past them the fists' frames may be (combat/fistArmour.js), the bow types, and the bow's layers: each
+ *  armour sets past them the fists' frames may be (combat/fistArmour.js), the bow types, the bow's layers: each
  *  type in each metal (`_LongIron`) and the hands over it, bare or in a set (`_Hands`, `_HandsDaedric`;
- *  combat/bowLook.js). */
+ *  combat/bowLook.js), and the left hand's of any of them (`_Left`, `_DaedricLeft`). */
 const METALS = ['Iron', 'Steel', 'Silver', 'Elven', 'Dwarven', 'Mithril', 'Adamantium', 'Ebony', 'Orcish', 'Daedric'];
 const FORGE_METALS = [...METALS, 'Leather', 'Chain', 'Short',
   ...['Long', 'Short'].flatMap((type) => METALS.map((metal) => `${type}${metal}`)),
-  ...['', 'Leather', 'Chain', ...METALS].map((set) => `Hands${set}`)];
+  ...['', 'Leather', 'Chain', ...METALS].map((set) => `Hands${set}`),
+  ...['', 'Leather', 'Chain', ...METALS].map((set) => `${set}Left`)];   // the left hand's (tools/sprite-forge/fpleft.py)
 /** A bow's held picture for the layered bodies (tools/sprite-forge/bowpics.py), named by its weapon code (`lb9`: the
  *  daedric long bow; player/eyeOfTheBeholder/layeredWeapon.js). */
 const FORGE_BOW = /^forge\/bows\/((?:lb|sb)\d)\.png$/;
@@ -102,6 +103,19 @@ const FORGE_BOW = /^forge\/bows\/((?:lb|sb)\d)\.png$/;
 export function forgeBowFile(path) {
   const match = FORGE_BOW.exec(String(path ?? ''));
   return match ? { path, code: match[1], key: `bow:${match[1]}` } : null;
+}
+
+/** What the left hand holds in first person (tools/sprite-forge/fpheldforge.py): a layer of a mod's sprite archive,
+ *  the held thing's own (`_Torch`, a shield's `_Shield`, a metal's make of it `_ShieldDaedric`) or the hands over it,
+ *  bare or in a set (`_Hands`, `_HandsDaedric`; combat/heldForge.js). The archives are Handheld Torches' (112359) and
+ *  Shield Widget's (112360-3). */
+const FORGE_HELD = /^forge\/held\/(1123(?:59|6[0-3]))_(\d+)-(\d+)_(Torch|Shield(?:Iron|Steel|Silver|Elven|Dwarven|Mithril|Adamantium|Ebony|Orcish|Daedric)?|Hands(?:Leather|Chain|Iron|Steel|Silver|Elven|Dwarven|Mithril|Adamantium|Ebony|Orcish|Daedric)?)\.png$/;
+/** A held layer of the forge's, read off its path under the studio (`forge/held/112359_0-2_Torch.png`), or null. */
+export function forgeHeldFile(path) {
+  const match = FORGE_HELD.exec(String(path ?? ''));
+  if (!match) return null;
+  const archive = Number(match[1]), record = Number(match[2]), frame = Number(match[3]), layer = match[4];
+  return { path, archive, record, frame, layer, key: `${archive}_${record}-${frame}_${layer}` };
 }
 
 /**
@@ -169,6 +183,10 @@ let _bowPictures = new Map();
 /** The forge's first-person layers the listing names, by slot (forgeCifLayerFile's): each its picture's path and its
  *  depth's. @type {Map<string, { colour?: string, depth?: string }>} */
 let _forgeLayers = new Map();
+/** The forge's held layers the listing names, by key (forgeHeldFile's). @type {Map<string, string>} */
+let _forgeHeld = new Map();
+/** @type {Map<string, Promise<any>>} */
+let _heldPictures = new Map();
 /** The listing's loader: a studio path's bytes, or null. @type {(path: string) => Promise<Uint8Array | null>} */
 let _bytes = async () => null;
 
@@ -209,6 +227,8 @@ async function register({ fetch = (u) => globalThis.fetch(u), root = undefined, 
   _forgeBows = new Map();
   _bowPictures = new Map();
   _forgeLayers = new Map();
+  _forgeHeld = new Map();
+  _heldPictures = new Map();
   for (const path of [...(Array.isArray(files) ? files : [])].filter((name) => typeof name === 'string').sort()) {
     const e = forgeCifFile(path);
     if (e && !_forgeCif.has(e.key)) _forgeCif.set(e.key, e);
@@ -220,6 +240,8 @@ async function register({ fetch = (u) => globalThis.fetch(u), root = undefined, 
       entry[layer.depth ? 'depth' : 'colour'] ??= path;
       _forgeLayers.set(layer.slot, entry);
     }
+    const held = forgeHeldFile(path);
+    if (held) _forgeHeld.set(held.key, path);
   }
   // the forge's looks: a class archive's records composed from the bodies' and the gear's layers (forgeLayers.js)
   const composed = forgeLookEntries(files, { bytes, decode });
@@ -282,6 +304,28 @@ export async function forgeWeaponPicture(file, record, frame, metal = null, { ex
 }
 
 /**
+ * A held layer of the forge's (archive 112359's torch, a shield's), decoded, rows top first, or null when the forge
+ * made none. Waits for the studio's listing as forgeWeaponPicture does. Never throws.
+ * @param {number} archive @param {number} record @param {number} frame @param {string} layer
+ */
+export async function forgeHeldPicture(archive, record, frame, layer) {
+  if (_install) {
+    let timer;
+    await Promise.race([_install, new Promise((resolve) => { timer = setTimeout(resolve, STUDIO_HOLD_MS); })]);
+    clearTimeout(timer);
+  }
+  const path = _forgeHeld.get(`${archive}_${record}-${frame}_${layer}`);
+  if (!path) return null;
+  if (!_heldPictures.has(path)) {
+    _heldPictures.set(path, _bytes(path).then((b) => (b ? _decode(b) : null)).catch((err) => {
+      console.warn(`[studio] ${path} would not load:`, err?.message ?? err);
+      return null;
+    }));
+  }
+  return _heldPictures.get(path);
+}
+
+/**
  * The forge's held bow picture for weapon code `code` (`lb9`), decoded, rows top first, or null when the forge made
  * none. Waits for the studio's listing as forgeWeaponPicture does. Never throws.
  * @param {string} code
@@ -337,6 +381,7 @@ export async function forgeLayerPicture(file, record, frame, layer, look = null)
 export function _resetStudioArt() {
   _install = null; _decoded = Promise.resolve(); _decode = decodePng; _worn = []; _composed = []; _composedArchives = new Set(); _slots.clear();
   _forgeCif = new Map(); _cifPictures = new Map(); _forgeBows = new Map(); _bowPictures = new Map(); _forgeLayers = new Map();
+  _forgeHeld = new Map(); _heldPictures = new Map();
   _bytes = async () => null;
 }
 

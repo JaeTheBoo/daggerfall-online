@@ -32,6 +32,12 @@ window shows the change at once.
 sheathe, moving between them; a candle has no sprite. Ambidexterity puts it in the free hand and moves the player
 torch's light with it. Bob follows Weapon Widget's law; Inertia and Step are off as the mod ships them.
 
+**The forge's torch hand.** The torch's four frames are the first-person forge's (`07-Rendering/First-Person-Forge.md`):
+the forge's left arm closed on a torch, in the gauntlets worn, dyed as the fists' are (`src/combat/heldForge.js`
+`torchSprites`). The component asks its sprite door (`loadSprite`) and a look (`spriteKey`): new gauntlets load the
+frames again, each look its own texture. Where the forge has no frame, the mod's stands. The lantern keeps the mod's
+frames: by default it hangs at the waist, and no hand holds it.
+
 **Dropped lights, the thrown torch, burning foes** (`src/scenes/droppedTorches.js` `createDroppedTorches`). Each host
 owns one pool: billboards of TEXTURE.112358 with a point light whose range falls with the time left, a burning loop for
 a torch, doused under a dungeon's water. Grab or Steal picks one up; Info or Talk names it. The burn reads the world
@@ -82,7 +88,8 @@ The mod reads DFU's `PlayerEntity.LightSource`, `WeaponManager.Sheathed` and `Us
 
 ## Code and tests
 
-- `src/systems/handheldTorches.js` - the component: hand law, keys, sprite, settings
+- `src/systems/handheldTorches.js` - the component: hand law, keys, sprite, settings; `src/combat/heldForge.js` - the
+  forge's torch hand; `test/combat/held_forge.test.js` - its layers, its door and the reload on new gauntlets
 - `src/scenes/droppedTorches.js` - dropped and thrown lights, burning foes
 - `src/systems/playerTorch.js`, `src/systems/lanternSwing.js` - the light's offset, the lantern at the waist and its
   swing

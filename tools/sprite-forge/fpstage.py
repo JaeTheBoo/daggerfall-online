@@ -85,9 +85,18 @@ def project(P, S):
     return CX + S['focal'] * P[:, 0] / y, CY - S['focal'] * S['aspect'] * P[:, 2] / y, P[:, 1]
 
 
-def raster(u, v, depth, tris, w=W, h=H):
+def view(size=None):
+    """The screen the eye renders: Daggerfall's 320 x 200, or a spec's own (`view`: a picture the game draws at its
+    own size, a texel to a pixel), the eye's middle at its centre."""
+    global W, H, CX, CY
+    W, H = (320, 200) if size is None else (int(size[0]), int(size[1]))
+    CX, CY = W / 2, H / 2
+
+
+def raster(u, v, depth, tris, w=None, h=None):
     """Each pixel the index of the nearest triangle over its centre (-1 none), as Cycles samples a pixel at one point.
     A triangle of any size: every pixel centre in its box is tested. A triangle reaching nearer than NEAR is left out."""
+    w, h = W if w is None else w, H if h is None else h
     index = np.nonzero(depth[tris].min(axis=1) > NEAR)[0]
     tris = tris[index]
     img = np.full(w * h, -1, dtype=np.int32)
