@@ -25,7 +25,7 @@ import { studioListing, STUDIO_TREE } from '../../scripts/studioArtIndex.mjs';  
 import { writePng } from '../../tools/pngIO.mjs';   // AUDIT STUDIO1 C12: the studio arm's own pictures
 import { dwarvenDragonSpriteEntries, DWARVEN_DRAGON_ART } from '../../src/characters/dwarvenDragon.js';   // DWARVEN-DRAGON: its sprites' rows
 import { climbForgeFiles } from '../../src/combat/climbForge.js';   // the climbing hands' forged frames' rows
-import { toolForgeFiles } from '../../src/combat/toolForge.js';   // the life skills' tools' forged frames' rows
+import { toolForgeFiles, toolTableFiles } from '../../src/combat/toolForge.js';   // the life skills' tools' forged frames' rows
 import { castForgeFiles } from '../../src/combat/castForge.js';   // the casting hands' forged frames' rows
 import { runForgeFiles } from '../../src/combat/runForge.js';   // the running arms' forged frames' rows
 import { SADDLE_PICTURES } from '../../src/systems/staffDragon.js';   // DRAGON-RIDE: its saddle's two
@@ -93,8 +93,8 @@ const PUBLIC_ALLOWLIST = new Map([
   ...runForgeFiles().map((f) => [`public/${f}`, 'OURS - rendered by the first-person forge (tools/sprite-forge/specs/RUN.json) from the fists\' own arm, posed from numbers in every armour set; no ARENA2 pixel in it']),
   // The life skills' tools' forged frames (src/combat/toolForge.js): the forge's own tools, the Wood-Axe and the
   // Pick-Axe in poses fitted to the battleaxe's and the warhammer's frames, the rest keyed by hand
-  ['public/art/tools/rod/tips.json', 'OURS - the forge\'s own numbers: where the rendered rod\'s tip lands on the screen a frame (tools/sprite-forge/fptools.py `tip`); no ARENA2 data in it'],
-  ...toolForgeFiles().map((f) => [`public/${f}`, 'OURS - rendered by the first-person forge (tools/sprite-forge/fptools.py) from its own tools, modelled from numbers (lifetools.py); only poses read from Daggerfall\'s frames; no ARENA2 pixel in it']),
+  ...toolTableFiles().map((f) => [`public/${f}`, 'OURS - the forge\'s own numbers: where each state\'s canvas stands on the screen and each frame\'s working point lands (tools/sprite-forge/fptools.py `point`); no ARENA2 data in it']),
+  ...toolForgeFiles().map((f) => [`public/${f}`, 'OURS - rendered by the first-person forge (tools/sprite-forge/fptools.py) from its own tools (lifetools.py) and its own climbing arm, modelled from numbers; only poses read from Daggerfall\'s frames; no ARENA2 pixel in it']),
   ['public/art/held-map.png', "OURS - Mac's own painting of the held parchment (MAP0, 2026-09-18; the fourth painting, MAP-FIELD8, 2026-09-22); no ARENA2 pixel in it"],
   // the held map's forged pictures (src/ui/heldMapForge.js): our own hands holding the sheet, fitted to Mac's painting
   ['public/art/held-map-forge-sheet.png', 'OURS - rendered by the first-person forge (tools/sprite-forge/specs/HELDMAP.json): its own sheet, fitted to Mac\'s painting of the held parchment; no ARENA2 pixel in it'],

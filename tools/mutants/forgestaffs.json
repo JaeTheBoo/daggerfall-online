@@ -2,8 +2,8 @@
   {
     "name": "FORGESTAFFS-archives-on-the-bows",
     "file": "src/systems/studioArt/forgeStaffs.js",
-    "old": "export const FORGE_STAFFS_ARCHIVE = FORGE_BOWS_LAST + 1;",
-    "new": "export const FORGE_STAFFS_ARCHIVE = FORGE_BOWS_LAST;",
+    "old": "export const FORGE_STAFFS_ARCHIVE = 50240;",
+    "new": "export const FORGE_STAFFS_ARCHIVE = 50239;",
     "tests": ["test/systems/studioArt/forge_staffs.test.js"],
     "why": "the first staff's archive is the last bow's: a mage draws an archer's bow"
   },

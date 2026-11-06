@@ -38,6 +38,9 @@ export const BASKET_SPOTS = Object.freeze([
   Object.freeze([0.3, 0.72]),
   Object.freeze([0.7, 0.7]),
 ]);
+/** How long the gathering hand takes over a find, seconds: it reaches in, closes on it and lays it in the Basket
+ *  (combat/toolForge.js basketHand) - the act's last find too, its hand drawn on past its end. */
+export const BASKET_REACH_S = 0.8;
 /** The shortest angle between two headings, degrees. */
 const turnDeg = (a, b) => {
   let d = (a - b) % 360;
@@ -89,6 +92,13 @@ export function createHerbAct({
     glint,
     early: false,
     hits: /** @type {boolean[]} */ ([]),
+    /** the gathering hand over the last find: the time it has left, and the spot it reaches for */
+    reach: 0,
+    reachSpot: -1,
+    /** where the crosshair stands on the patch, and the spots as the eye sees them there (scenes/gatherMarks.js
+     *  onGround): the glint's place on the ground */
+    aim: /** @type {{ yaw: number, pitch: number }|null} */ (null),
+    points: /** @type {ReadonlyArray<ReadonlyArray<number>>|null} */ (null),
     /** the steady hand's start: the view and the place it measures from */
     from: /** @type {{ yaw: number, pitch: number, x: number, z: number }|null} */ (null),
   };
@@ -105,15 +115,25 @@ export function createHerbAct({
     get progress() {
       return Math.min(1, st.t / st.length);
     },
+    /** The gathering hand's reach over a find, 1 as it begins and 0 once the find is in the Basket: past the act's end
+     *  for its last find, so the hand that took it is drawn to the end. */
+    get swing() {
+      return st.reach > 0 ? st.reach / BASKET_REACH_S : 0;
+    },
     /**
      * One frame. `held` - Interact held; `attack` - attack pressed this frame (an edge); `view` - `{ yaw, pitch }` in
-     * degrees and `pos` - `{ x, z }` in metres, for the steady hand. Answers the act's state.
+     * degrees and `pos` - `{ x, z }` in metres, for the steady hand; `aim` and `points` - the crosshair's bearing from the
+     * patch's centre and the Basket's spots where they lie on its ground, degrees, for the glint. Answers the act's state.
      * @param {number} dt seconds
-     * @param {{ held?: boolean, attack?: boolean, view?: { yaw: number, pitch: number }, pos?: { x: number, z: number } }} input
+     * @param {{ held?: boolean, attack?: boolean, view?: { yaw: number, pitch: number }, pos?: { x: number, z: number },
+     *   aim?: { yaw: number, pitch: number }|null, points?: ReadonlyArray<ReadonlyArray<number>>|null }} input
      */
-    tick(dt, { held = true, attack = false, view = { yaw: 0, pitch: 0 }, pos = { x: 0, z: 0 } } = {}) {
-      if (st.done || st.cancelled) return st;
+    tick(dt, { held = true, attack = false, view = { yaw: 0, pitch: 0 }, pos = { x: 0, z: 0 }, aim = null, points = null } = {}) {
       const step = Math.max(0, Math.min(0.25, Number(dt) || 0));
+      st.reach = Math.max(0, st.reach - step);
+      if (st.done || st.cancelled) return st;
+      st.aim = aim;
+      st.points = kind === 'basket' && Array.isArray(points) && points.length === BASKET_SPOTS.length ? points : null;
       if (kind === 'steady') {
         if (!held) {
           st.cancelled = true;
@@ -138,7 +158,11 @@ export function createHerbAct({
           const hit = !gentle && attack && !st.early;
           if (hit || st.early || st.showing >= st.glint) {
             st.hits.push(hit);
-            if (hit) st.finds++;
+            if (hit) {
+              st.finds++;
+              st.reach = BASKET_REACH_S;
+              st.reachSpot = st.spot;
+            }
             st.find++;
             st.spot = -1;
             st.gap = BASKET_ACT.gapS;
