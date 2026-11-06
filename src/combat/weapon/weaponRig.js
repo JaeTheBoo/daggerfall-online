@@ -88,7 +88,8 @@ import { isShieldTemplate } from '../../systems/armorMaterials.js';   // SW1: Ge
 import { rriNativeMaterialValue } from '../../systems/roleplayRealismItems/rriItems.js';
 import { riddenHorseLook } from '../../systems/horse/horseCoats.js';   // COATS1: the sprite body's mount wears the ridden horse's look   // AUDIT 68 S09-v-shield-material-ignored: the port's one NativeMaterialValue
 import { ownMountLook } from '../../systems/horse/mountLook.js';   // STOREFRONT: my mount look on my body's horse
-import { createHandheldTorches, isHeldLight, defaultLoadSprite as modTorchSprite } from '../../systems/handheldTorches.js';   // HT1: Handheld Torches' component, one per rig beside the widget; TORCH-VIS: and its own light test
+import { createHandheldTorches, isHeldLight } from '../../systems/handheldTorches.js';   // HT1: Handheld Torches' component, one per rig beside the widget; TORCH-VIS: and its own light test
+import { defaultLoadSprite as modTorchSprite } from '../../systems/handheldTorches.js';   // the mod's own torch hand, behind the forge's
 import { torchSprites } from '../heldForge.js';   // the forge's torch in the left hand, in the gauntlets worn
 import { lanternAtWaist } from '../../systems/playerTorch.js';   // HT-WAIST: a lantern hung at the waist is in no hand - the ladder, the Morrowind body and the sprite ask the one question
 import { liveVampirism } from '../../systems/racialLive.js';   // PORTRAIT3D: a vampire's body wears the race's vampire head

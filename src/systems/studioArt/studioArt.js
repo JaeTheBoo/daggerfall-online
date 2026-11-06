@@ -319,6 +319,7 @@ export async function forgeBowPicture(code) {
 export function _resetStudioArt() {
   _install = null; _decoded = Promise.resolve(); _decode = decodePng; _worn = []; _composed = []; _composedArchives = new Set(); _slots.clear();
   _forgeCif = new Map(); _cifPictures = new Map(); _forgeBows = new Map(); _bowPictures = new Map(); _bytes = async () => null;
+  _forgeHeld = new Map(); _heldPictures = new Map();
 }
 
 /**

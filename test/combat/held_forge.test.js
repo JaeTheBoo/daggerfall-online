@@ -1,0 +1,217 @@
+// What the left hand holds in first person, in the forge's own art (src/combat/heldForge.js, tools/sprite-forge/fpheld.py
+// and fpheldforge.py): the torch Handheld Torches draws, in two layers - the torch with its flame, and the hands over it
+// in the gauntlets worn, dyed as the fists' are. The studio names every layer; every layer stands at the mod's canvas
+// with hard edges; the loader lays the hands over the torch and keys the frame by the look; the mod's picture stands
+// where the forge has none; and the torch component loads its sprites again when the gauntlets change.
+import '../modsOff.js';
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, readdirSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { readPng, writePng } from '../../tools/pngIO.mjs';
+import {
+  HANDS, TORCH_ARCHIVE, TORCH_LAYER, TORCH_RECORD, TORCH_SIZE, heldHandsKey, heldHandsLook, layHeld, torchSprites,
+} from '../../src/combat/heldForge.js';
+import { GAUNTLETS_TEMPLATE, fistArmourOf } from '../../src/combat/fistArmour.js';
+import { HAND_SETS } from '../../src/combat/bowLook.js';
+import { EQUIP_SLOTS } from '../../src/systems/equip.js';
+import { ARMOR_MATERIAL } from '../../src/systems/armorMaterials.js';
+import { armorDyeColor } from '../../src/systems/item/itemDye.js';
+import { METAL_DYE_BAND } from '../../src/characters/dyes.js';
+import {
+  forgeHeldFile, forgeHeldPicture, installStudioArt, studioFile, studioUrl, _resetStudioArt, STUDIO_INDEX,
+} from '../../src/systems/studioArt/studioArt.js';
+import { studioListing } from '../../scripts/studioArtIndex.mjs';
+import { createHandheldTorches, readTorchSettings, SPRITE_ARCHIVE } from '../../src/systems/handheldTorches.js';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
+const folder = join(root, 'public/art/studio/forge/held');
+const spec = JSON.parse(readFileSync(join(root, 'tools/sprite-forge/specs/TORCH.json'), 'utf8'));
+const rd = (f) => readFileSync(join(root, f), 'utf8');
+const slotsIn = (material) => ({ [EQUIP_SLOTS.Gloves]: { templateIndex: GAUNTLETS_TEMPLATE, material } });
+
+/** A palette of 256 colours: the metal band greys, every other index a colour of its own, never grey. */
+function palette() {
+  const rgb = (i) => (i >= METAL_DYE_BAND && i < METAL_DYE_BAND + 16
+    ? [16 * (i - METAL_DYE_BAND), 16 * (i - METAL_DYE_BAND), 16 * (i - METAL_DYE_BAND)]
+    : [(i * 37) % 256, (i * 91 + 40) % 256, (i * 53 + 7) % 256]);
+  return {
+    getRed: (i) => rgb(i)[0], getGreen: (i) => rgb(i)[1], getBlue: (i) => rgb(i)[2],
+    get: (i) => ({ r: rgb(i)[0], g: rgb(i)[1], b: rgb(i)[2] }),
+  };
+}
+const solid = ([w, h], rgba, drawn = () => true) => ({ width: w, height: h, data: Uint8Array.from({ length: w * h * 4 },
+  (_, i) => (drawn((i >> 2) % w, Math.floor((i >> 2) / w)) ? rgba[i % 4] : 0)) });
+
+test('HELD-FORGE the studio names the torch\'s layers and the hands in every set, and nothing else in the folder', () => {
+  assert.deepEqual(forgeHeldFile('forge/held/112359_0-3_Torch.png'),
+    { path: 'forge/held/112359_0-3_Torch.png', archive: 112359, record: 0, frame: 3, layer: 'Torch', key: '112359_0-3_Torch' });
+  for (const set of ['', ...HAND_SETS]) assert.equal(forgeHeldFile(`forge/held/112359_0-0_Hands${set}.png`)?.layer, `Hands${set}`);
+  for (const bad of ['forge/held/112359_0-0_Lantern.png', 'forge/held/112359_0-0_HandsGold.png', 'forge/held/488_0-0_Torch.png',
+    'forge/WEAPON04/112359_0-0_Torch.png', 'forge/held/112359_0-0.png']) assert.equal(forgeHeldFile(bad), null, bad);
+  assert.equal(studioFile('forge/held/112359_0-0_Torch.png'), null, 'never worn as a texture replacement of its own');
+  const listed = studioListing(root).files.filter((p) => forgeHeldFile(p));
+  assert.equal(listed.length, readdirSync(folder).length, 'the served index lists every held layer');
+});
+
+test('HELD-FORGE every torch frame and every set\'s hands stand at the mod\'s canvas, edges hard, the flame moving', () => {
+  const [rec] = spec.records;
+  assert.deepEqual(rec.canvas, [TORCH_SIZE.width, TORCH_SIZE.height], 'the forge renders the mod\'s own size');
+  assert.ok(rec.still, 'the hand holds still: only the flame moves');
+  const names = readdirSync(folder);
+  const read = (name) => {
+    assert.ok(names.includes(name), name);
+    const p = readPng(readFileSync(join(folder, name)));
+    assert.deepEqual([p.width, p.height], rec.canvas, name);
+    for (let i = 3; i < p.data.length; i += 4) assert.ok(p.data[i] === 0 || p.data[i] === 255, `${name}: alpha ${p.data[i]}`);
+    return p;
+  };
+  const frames = Array.from({ length: rec.frames }, (_, f) => read(`${TORCH_ARCHIVE}_${TORCH_RECORD}-${f}_${TORCH_LAYER}.png`));
+  for (let f = 1; f < frames.length; f++) {
+    assert.notDeepEqual([...frames[f].data], [...frames[0].data], `frame ${f}: the flame is its own`);
+  }
+  // the flame is the fire's colours, warm and never grey (the game reads grey as metal)
+  const top = frames[0];
+  let warm = 0;
+  for (let y = 0; y < rec.flame_cut; y++) {
+    for (let x = 0; x < top.width; x++) {
+      const o = (y * top.width + x) * 4;
+      if (!top.data[o + 3]) continue;
+      assert.ok(!(top.data[o] === top.data[o + 1] && top.data[o + 1] === top.data[o + 2]), `flame (${x}, ${y}) grey`);
+      if (top.data[o] > top.data[o + 2] + 40) warm++;
+    }
+  }
+  assert.ok(warm > 200, `the flame is drawn (${warm} warm texels over the cage)`);
+  for (const set of ['', ...HAND_SETS]) {
+    const hands = read(`${TORCH_ARCHIVE}_${TORCH_RECORD}-0_${HANDS}${set}.png`);
+    let drawn = 0;
+    for (let i = 3; i < hands.data.length; i += 4) drawn += hands.data[i] ? 1 : 0;
+    assert.ok(drawn > 2000, `${set || 'the bare glove'}: a hand and an arm (${drawn} texels)`);
+  }
+});
+
+test('HELD-FORGE the hands are the gauntlets worn, dyed as the fists\' are: the bare glove with none', () => {
+  assert.deepEqual(heldHandsLook(null), { layer: 'Hands', dye: null });
+  assert.deepEqual(heldHandsLook(fistArmourOf({})), { layer: 'Hands', dye: null });
+  assert.deepEqual(heldHandsLook(fistArmourOf(slotsIn(ARMOR_MATERIAL.Leather))), { layer: 'HandsLeather', dye: null });
+  assert.deepEqual(heldHandsLook(fistArmourOf(slotsIn(ARMOR_MATERIAL.Daedric))),
+    { layer: 'HandsDaedric', dye: armorDyeColor(ARMOR_MATERIAL.Daedric) });
+  const keys = [null, ARMOR_MATERIAL.Leather, ARMOR_MATERIAL.Iron, ARMOR_MATERIAL.Daedric]
+    .map((m) => heldHandsKey(heldHandsLook(m == null ? null : fistArmourOf(slotsIn(m)))));
+  assert.equal(new Set(keys).size, keys.length, 'no two looks share a texture');
+});
+
+test('HELD-FORGE the hands are laid over the torch where they are drawn; a layer missing or the wrong size is none', () => {
+  const pal = palette();
+  const size = [4, 2];
+  const torch = solid(size, [200, 120, 40, 255]);
+  const hands = solid(size, [90, 60, 30, 255], (x) => x >= 2);
+  const laid = layHeld(torch, hands, pal, { width: 4, height: 2 });
+  const px = (x) => [...new Uint8Array(laid.colors.buffer).subarray(x * 4, x * 4 + 4)];
+  assert.notDeepEqual(px(0), px(3), 'the hand over the torch on the right');
+  assert.deepEqual(px(0), px(1));
+  assert.deepEqual(px(2), px(3));
+  assert.equal(layHeld(torch, null, pal, { width: 4, height: 2 }), null);
+  assert.equal(layHeld(torch, solid([4, 3], [1, 2, 3, 255]), pal, { width: 4, height: 2 }), null, 'not the canvas: not worn');
+  assert.equal(layHeld(torch, hands, null, { width: 4, height: 2 }), null, 'no palette yet');
+  // grey snaps into the metal band, and the band takes the dye
+  const plate = solid(size, [128, 128, 128, 255]);
+  const plain = layHeld(torch, plate, pal, { width: 4, height: 2 });
+  const dyed = layHeld(torch, plate, pal, { width: 4, height: 2 }, { hands: armorDyeColor(ARMOR_MATERIAL.Daedric) });
+  assert.notDeepEqual([...new Uint8Array(dyed.colors.buffer)], [...new Uint8Array(plain.colors.buffer)], 'the gauntlets\' dye');
+});
+
+test('HELD-FORGE the torch\'s door: the forge\'s torch in the gauntlets worn, keyed by the look; the mod\'s where it has none', async () => {
+  const pal = palette();
+  const size = [TORCH_SIZE.width, TORCH_SIZE.height];
+  const asked = [];
+  const have = new Set([`0-0_${TORCH_LAYER}`, `0-1_${TORCH_LAYER}`, '0-0_Hands', '0-0_HandsIron']);
+  const ask = async (archive, record, frame, layer) => {
+    asked.push(`${archive} ${record}-${frame} ${layer}`);
+    return have.has(`${record}-${frame}_${layer}`) ? solid(size, [180, 100, 30, 255]) : null;
+  };
+  let slots = {};
+  const mod = [];
+  const fallback = async (record, frame) => { mod.push(`${record}-${frame}`); return { width: 1, height: 1, colors: new Uint8ClampedArray(4) }; };
+  const door = torchSprites({ palette: pal, slots: () => slots, fallback, ask });
+  const bare = await door.loadSprite(0, 1);
+  assert.deepEqual([bare.width, bare.height], size);
+  assert.equal(bare.key, 'forge:Hands:', 'keyed by the look');
+  assert.deepEqual(asked.slice(-2), [`${TORCH_ARCHIVE} 0-1 Torch`, `${TORCH_ARCHIVE} 0-0 Hands`], 'the hand of frame 0 at every frame');
+  const keyBare = door.spriteKey();
+  slots = slotsIn(ARMOR_MATERIAL.Iron);
+  assert.notEqual(door.spriteKey(), keyBare, 'new gauntlets, a new look');
+  const iron = await door.loadSprite(0, 0);
+  assert.equal(iron.key, `forge:HandsIron:${armorDyeColor(ARMOR_MATERIAL.Iron)}`);
+  assert.deepEqual(mod, []);
+  assert.equal((await door.loadSprite(0, 2)).key, undefined, 'a frame the forge has not made: the mod\'s');
+  assert.equal((await door.loadSprite(1, 0)).key, undefined, 'the lantern is always the mod\'s');
+  slots = slotsIn(ARMOR_MATERIAL.Daedric);
+  await door.loadSprite(0, 0);
+  assert.deepEqual(mod, ['0-2', '1-0', '0-0'], 'a set with no hands layer: the mod\'s picture, never a bare torch');
+});
+
+test('HELD-FORGE the studio serves a held layer as it serves the bow\'s pictures', async () => {
+  _resetStudioArt();
+  try {
+    const pic = { width: 2, height: 1, data: Uint8Array.from([1, 2, 3, 255, 4, 5, 6, 255]) };
+    const files = ['forge/held/112359_0-2_Torch.png'];
+    const fetch = async (url) => {
+      if (url === studioUrl(STUDIO_INDEX)) return new Response(JSON.stringify({ studio: 1, files }), { status: 200 });
+      if (url === studioUrl(files[0])) return new Response(Uint8Array.from(writePng(pic)), { status: 200 });
+      return new Response('not here', { status: 404 });
+    };
+    await installStudioArt({ fetch, decode: async (b) => readPng(b) });
+    assert.deepEqual([...(await forgeHeldPicture(112359, 0, 2, 'Torch')).data], [...pic.data]);
+    assert.equal(await forgeHeldPicture(112359, 0, 1, 'Torch'), null, 'a frame with none: none');
+    assert.equal(await forgeHeldPicture(112359, 0, 2, 'HandsIron'), null);
+  } finally {
+    _resetStudioArt();
+  }
+});
+
+test('HELD-FORGE the torch\'s sprites load again when the look changes, each upload keyed by its look (mutant: no reload)', async () => {
+  const defaults = readTorchSettings();
+  let look = 'a';
+  const loads = [];
+  const h = createHandheldTorches({
+    settings: () => defaults, audio: null, say() {}, rolls: () => 0.5, handedness: () => false,
+    torches: () => ({ spawnLightSource() {}, spawnLightSourceProjectile() {}, setOnPickedUp() {} }),
+    loadSprite: async (record, frame) => {
+      loads.push(`${look} ${record}-${frame}`);
+      return record === 0 && frame < 2 ? { width: 1, height: 1, colors: new Uint8ClampedArray(4), key: look } : null;
+    },
+    spriteKey: () => look,
+  });
+  const uploads = [];
+  const renderer = { uploadTexture: (archive, key) => { uploads.push(key); return { key }; } };
+  const entity = { items: [], equip: { slots: {} }, lightSource: null, stats: { speed: 50, strength: 50 }, activeEffects: [] };
+  const ctx = { renderer, canvas: { width: 640, height: 400 }, entity, machine: { state: 'Idle' }, sheathed: false, usingRightHand: true,
+    castPlaying: false, spellArmed: false, thirdPerson: false, climbing: false, swimming: false, transformedLycanthrope: false,
+    motion: { grounded: true, standing: true, speedRatio: 1, baseSpeed: 1, localVel: [0, 0, 0] }, look: [0, 0], swingHeld: false,
+    cursorActive: false, camera: () => ({ pos: [0, 1.7, 0], feet: [0, 0, 0], yaw: 0, pitch: 0, forward: [0, 0, 1], right: [1, 0, 0], up: [0, 1, 0] }),
+    collider: () => null, actionDown: () => false, sheathWeapons() {} };
+  const settle = () => new Promise((r) => setTimeout(r, 0));
+  try {
+    h.update(0.016, ctx);
+    await settle();
+    h.update(0.016, ctx);
+    assert.deepEqual(uploads, [`ht:${SPRITE_ARCHIVE}_0-0:a`, `ht:${SPRITE_ARCHIVE}_0-1:a`]);
+    const first = loads.length;
+    look = 'b';
+    h.update(0.016, ctx);
+    await settle();
+    h.update(0.016, ctx);
+    assert.ok(loads.length > first, 'the new gauntlets load the hand again');
+    assert.deepEqual(uploads.slice(-2), [`ht:${SPRITE_ARCHIVE}_0-0:b`, `ht:${SPRITE_ARCHIVE}_0-1:b`], 'each look its own texture');
+    const settled = loads.length;
+    h.update(0.016, ctx);
+    await settle();
+    assert.equal(loads.length, settled, 'the same look: nothing loaded again');
+  } finally {
+    h.dispose();
+  }
+  assert.match(rd('src/combat/weapon/weaponRig.js'), /createHandheldTorches\(\{[^}]*\.\.\.torchSprites\(\{ palette, slots: \(\) => entity\?\.equip\?\.slots, fallback: modTorchSprite \}\)/,
+    'the rig hands the torch the forge\'s door, the mod\'s behind it');
+});
