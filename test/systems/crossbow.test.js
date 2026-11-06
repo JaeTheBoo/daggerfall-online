@@ -34,6 +34,7 @@ import { itemFindings, templateGroups } from '../../src/systems/item/itemLaw.js'
 import { layeredWeaponOf, isGunCode } from '../../src/player/eyeOfTheBeholder/layeredWeapon.js';
 import { PSEUDO_ARCHIVES } from '../../src/world/eliteGates/pseudoArchives.js';
 import { readPng } from '../../tools/pngIO.mjs';
+import { contentBox } from '../../src/combat/gun/gunSheet.js';
 
 const png = (f) => readPng(readFileSync(f));
 const METALS = ['iron', 'steel', 'silver', 'elven', 'dwarven', 'mithril'];
@@ -228,19 +229,44 @@ test('the layered body holds it as it holds a gun - drawn as its own shape, loos
   assert.ok(isGunCode('xb3'));
 });
 
-test('a pair stands apart: each crossbow slides toward its own edge, so the two prods never meet; one alone stands where the owner drew it', async () => {
-  const renderer = { uploadTexture: (_k, key) => key };
-  const art = await loadCrossbowArt(renderer, { material: 1, fetch: async (f) => readFileSync(`public/${f}`), decode: async (b) => readPng(b) });
-  const lane = createPistolLane();
-  const pair = pairWeapon(createCrossbow(), createCrossbow());
-  runFor(pair, 0.1, () => pair.pistols && lane.step(1 / 60, pair.pistols, { feel: CROSSBOW_FEEL }));
+test('a pair draws each crossbow from its own strip - smaller, and in its own half through the whole cycle; one alone draws the one crossbow at the corner', async () => {
+  const renderer = { uploadTexture: (_k, key, img) => ({ key, img }) };
   const canvas = { width: 1280, height: 800 };
-  const r = lane.rect(pair.pistols, 'R', art, canvas).anchorRect, l = lane.rect(pair.pistols, 'L', art, canvas).anchorRect;
-  assert.ok(l.x + l.w < r.x, `the left ends at ${(l.x + l.w).toFixed(0)}, the right begins at ${r.x.toFixed(0)}`);
-  const gap = (r.x - (l.x + l.w)) / canvas.width;
-  assert.ok(gap > 0.05, `and a clear gap between them (${(gap * 100).toFixed(1)}% of the screen)`);
-  const one = pairWeapon(createCrossbow(), null);
-  runFor(one, 0.1, () => one.pistols && lane.step(1 / 60, one.pistols, { feel: CROSSBOW_FEEL }));
-  const alone = lane.rect(one.pistols, 'R', art, canvas).anchorRect;
-  assert.ok(Math.abs(alone.x + alone.w - canvas.width) < 2, 'one alone sits at the corner, as drawn');
+  for (const material of [0, 1, 2, 3, 4, 5]) {
+    const art = await loadCrossbowArt(renderer, { material, fetch: async (f) => readFileSync(`public/${f}`), decode: async (b) => readPng(b) });
+    assert.ok(art.pair, `metal ${material}: the pair's strip loads`);
+    const lane = createPistolLane();
+    const pair = pairWeapon(createCrossbow({ material }), createCrossbow({ material }));
+    runFor(pair, 0.1, () => pair.pistols && lane.step(1 / 60, pair.pistols, { feel: CROSSBOW_FEEL }));
+    assert.equal(lane.artOf(pair.pistols, art), art.pair, 'a hand of a pair draws the pair\'s art');
+    for (const h of ['R', 'L']) {
+      const { rect } = lane.rect(pair.pistols, h, art.pair, canvas);
+      const left = lane.flipOf(pair.pistols, h);
+      for (const [i, tex] of art.pair.records[1].frames.entries()) {
+        const { width: w, height: hh, colors } = tex.img;
+        const box = contentBox({ width: w, height: hh, data: colors });
+        const x0 = left ? w - box.x - box.w : box.x;
+        const from = rect.x + (x0 * rect.w) / w, to = rect.x + ((x0 + box.w) * rect.w) / w;
+        if (left) assert.ok(to <= canvas.width / 2, `metal ${material}, the left hand's frame ${i} ends at ${to.toFixed(0)}, short of the middle`);
+        else assert.ok(from >= canvas.width / 2, `metal ${material}, the right hand's frame ${i} begins at ${from.toFixed(0)}, past the middle`);
+      }
+    }
+    const one = pairWeapon(createCrossbow({ material }), null);
+    runFor(one, 0.1, () => one.pistols && lane.step(1 / 60, one.pistols, { feel: CROSSBOW_FEEL }));
+    assert.equal(lane.artOf(one.pistols, art), art, 'one alone draws the one crossbow\'s art');
+    const alone = lane.rect(one.pistols, 'R', art, canvas);
+    assert.ok(Math.abs(alone.anchorRect.x + alone.anchorRect.w - canvas.width) < 2, 'one alone sits at the corner, as drawn');
+    // the screen each covers at rest: a pair's crossbow is drawn at about two thirds of one alone's size
+    const covered = (rect, tex) => {
+      const { width: w, height: hh, colors } = tex.img;
+      let n = 0;
+      for (let y = 0; y < hh; y++) for (let x = 0; x < w; x++) {
+        const sx = rect.x + ((x + 0.5) * rect.w) / w, sy = rect.y + ((y + 0.5) * rect.h) / hh;
+        if (colors[(y * w + x) * 4 + 3] && sx < canvas.width && sy < canvas.height) n++;
+      }
+      return (n * rect.w * rect.h) / (w * hh);
+    };
+    const ratio = covered(lane.rect(pair.pistols, 'R', art.pair, canvas).rect, art.pair.records[0].frames[0]) / covered(alone.rect, art.records[0].frames[0]);
+    assert.ok(ratio > 0.3 && ratio < 0.6, `metal ${material}: a pair's crossbow covers ${(ratio * 100).toFixed(0)}% of the screen one alone covers`);
+  }
 });

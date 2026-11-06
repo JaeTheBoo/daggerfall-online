@@ -102,6 +102,9 @@ export function createPistolLane() {
     voice(pistols, feel, play) {
       pistolReloadVoice(hands, pistols, feel.reloadMs, play);
     },
+    /** The art a hand of these pistols is drawn from: a pair's own (the crossbow's, each in its own half) when it is a
+     *  hand of a pair, else the one weapon's. */
+    artOf: (pistols, art) => ((pistols.hands().length === 2 || pistols.inPair) && art?.pair ? art.pair : art),
     /** Where hand `h` is drawn - the page's draw block (pistolHandRect), at the art's pose. */
     rect(pistols, h, art, canvas, leftHanded = false) {
       return pistolHandRect(hands, h, {
@@ -110,7 +113,7 @@ export function createPistolLane() {
         anchor: art.anchor,
         union: art.unionBox,
         widthPct: art.pose.widthPct,
-        offset: (art.pose.offset ?? 0) + (pistols.hands().length === 2 ? (art.pose.pairOffset ?? 0) : 0), // a pair's own place (the crossbow's, out of the other's way)
+        offset: art.pose.offset ?? 0,
         raise: art.pose.raise,
         heightPx: art.anchor.h,
         flip: flipFor(pistols, h, leftHanded),

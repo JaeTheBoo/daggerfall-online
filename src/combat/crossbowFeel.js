@@ -12,10 +12,11 @@ export const CROSSBOW_SFX = Object.freeze({ fire: SOUND.ArrowShoot, open: SOUND.
  *  a slide never shows where the frame was cut. */
 export const CROSSBOW_STRIP = Object.freeze({ frames: 7, cellW: 282, cellH: 204, frameW: 218, frameH: 156, dir: 'art/crossbow' });
 
-/** The strip's file for a metal, by the material ladder's index (the six it is made in). */
+/** The strip's file for a metal, by the material ladder's index (the six it is made in). A pair's strip is its own: the
+ *  same cycle and cells, the crossbow rendered farther off and across, so each stays in its own half of the screen. */
 const STRIP_METALS = Object.freeze(['iron', 'steel', 'silver', 'elven', 'dwarven', 'mithril']);
-export const crossbowStripFile = (material) =>
-  `${CROSSBOW_STRIP.dir}/crossbow-${STRIP_METALS[material] ?? STRIP_METALS[1]}.png`;
+export const crossbowStripFile = (material, pair = false) =>
+  `${CROSSBOW_STRIP.dir}/crossbow-${STRIP_METALS[material] ?? STRIP_METALS[1]}${pair ? '-pair' : ''}.png`;
 
 export const CROSSBOW_FEEL = Object.freeze({
   scale: 1, // the owner's frames are drawn at Daggerfall's own scale: a design pixel each
@@ -44,7 +45,7 @@ export const CROSSBOW_FEEL = Object.freeze({
   flashRange: 0,
   alphaCut: 128, // the screen quad's 0.5
   boltTip: Object.freeze({ x: 109, y: 92 }), // where the laid bolt's head sits on the rest frame, in its own pixels
-  pairOut: 28, // in a pair each slides this many design pixels toward its own edge, so the two prods never meet
+  pairBoltTip: Object.freeze({ x: 120, y: 98 }), // and on the pair's rest frame
   widget: Object.freeze({
     'Offset.Speed': 1,
     'Bob.Length': 146,

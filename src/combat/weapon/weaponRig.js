@@ -1366,6 +1366,7 @@ export function createWeaponRig({ renderer, canvas, fetchBytes, palette, audio, 
     // state on the page's frame (combat/gun/pistolLane.js): its own machine's picture, its own rig, spring and guard, the
     // left in the mirror. With no Pistolet up, the Thunderlock, exactly as it was.
     const ph = hand ? pistols.hands[hand] : null;
+    if (ph) art = pistols.artOf(playerWeapon.pistols, art);   // a pair's crossbow: its own smaller strip, clear of the other hand
     const shot = ph ? { record: ph.firing ? 1 : 0, frame: ph.frame } : { record: m.state === 'Idle' ? 0 : 1, frame: m.frame };
     const rec = art.records[shot.record];
     if (!rec) return;

@@ -24,8 +24,12 @@ everything else is rendered from the owner's `Crossbows.blend`.
   Each cell is the owner's 218x156 frame with its pixels unchanged, and the stock past its right and bottom edges
   rendered from the .blend through the same camera. The anchor is the rest frame's own box, so a bob or a slide never
   shows a cut edge. The frames draw the reload, so the crossbow is not lowered while it reloads. It has no flash and
-  lights nothing. In a pair each crossbow stands 28 design pixels further toward its own edge (`pairOut`), so the two
-  prods never meet in the middle; one alone stands where the owner drew it.
+  lights nothing.
+- **The pair's art.** A crossbow held as one hand of a pair draws from its metal's pair strip,
+  `crossbow-<metal>-pair.png` (`pistolLane.js` `artOf`). It is the same seven-frame cycle, rendered from the .blend
+  with the crossbow farther off and to the side: about two thirds of one alone's size. Each hand plays its own cycle.
+  Through every frame the right crossbow stays right of the middle and the left one is its mirror, so the two never
+  meet. A crossbow beside a blade draws the pair's art too.
 - **The sounds** are Daggerfall's own: the bow's loose for the shot, the bow's equip as the prod is spanned, a short
   blade's equip as the bolt is laid. Drawn, it sounds as a bow.
 - **The bolts.** A shot spends a bolt (`ammoTemplateFor`). A bolt that strikes a foe lodges in its pack as an arrow
