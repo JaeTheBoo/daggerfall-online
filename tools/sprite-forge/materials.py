@@ -1,6 +1,7 @@
 """The forge's materials. Patterns read each mesh's rest position, so a scale or a lamella rides its part and never
 swims. `TINT` holds the fitted colour of each (fit.py --colour): a factor a channel, laid on every colour it holds."""
 import json
+import math
 import os
 
 import bpy
@@ -83,6 +84,52 @@ def chain(name, dark, light, around=11.0, rows=95.0, rough=0.45):
     ramp.color_ramp.elements[0].position = 0.12
     ramp.color_ramp.elements[0].color = (*dark, 1)
     ramp.color_ramp.elements[1].position = 0.7
+    ramp.color_ramp.elements[1].color = (*light, 1)
+    L.new(f, ramp.inputs['Fac'])
+    L.new(ramp.outputs['Color'], b.inputs['Base Color'])
+    return m
+
+
+def rings(name, dark, light, pitch=0.011, rough=0.4):
+    """Mail drawn close, where a ring is many pixels: rows of rings round the part's own axis (object Z), each row
+    set half a ring along from the one above, each ring bright wire round a dark hole with dark gaps between, its
+    top lit and its foot tucked under the row below. As many rings go round a part as its girth holds, `pitch` apart,
+    so they stay round on a narrow wrist as on a broad forearm."""
+    m, b = _principled(name, light, metal=0.55, rough=rough)
+    nt = m.node_tree
+    L = nt.links
+    xyz = nt.nodes.new('ShaderNodeSeparateXYZ')
+    L.new(_rest(nt), xyz.inputs[0])
+
+    def op(kind, a, b_=None, clamp=False):
+        n = nt.nodes.new('ShaderNodeMath')
+        n.operation = kind
+        n.use_clamp = clamp
+        for k, x in enumerate((a, b_)):
+            if x is None:
+                continue
+            if isinstance(x, (int, float)):
+                n.inputs[k].default_value = float(x)
+            else:
+                L.new(x, n.inputs[k])
+        return n.outputs[0]
+    x, y, z = xyz.outputs['X'], xyz.outputs['Y'], xyz.outputs['Z']
+    girth = op('MULTIPLY', op('SQRT', op('ADD', op('MULTIPLY', x, x), op('MULTIPLY', y, y))), 2 * math.pi / pitch)
+    around = op('MAXIMUM', op('ROUND', girth), 3.0)   # whole rings round, so the rows close on themselves
+    u = op('MULTIPLY', op('ADD', op('DIVIDE', op('ARCTAN2', y, x), 2 * math.pi), 0.5), around)
+    v = op('DIVIDE', z, pitch * 0.75)   # the rows overlap: each a little under a ring's height above the last
+    u = op('ADD', u, op('MULTIPLY', op('FLOOR', v), 0.5))
+    fu = op('SUBTRACT', op('FRACT', u), 0.5)
+    fv = op('SUBTRACT', op('FRACT', v), 0.5)
+    d = op('MULTIPLY', op('SQRT', op('ADD', op('MULTIPLY', fu, fu), op('MULTIPLY', op('MULTIPLY', fv, fv), 0.5625))),
+           2.0)   # 0 at the ring's heart, 1 at its cell's side
+    wire = op('SUBTRACT', 1.0, op('DIVIDE', op('ABSOLUTE', op('SUBTRACT', d, 0.6)), 0.24), clamp=True)
+    lit = op('ADD', 0.45, op('MULTIPLY', op('ADD', fv, 0.5), 0.55))   # brighter up the ring, its foot in the shade
+    f = op('MULTIPLY', wire, lit)
+    ramp = nt.nodes.new('ShaderNodeValToRGB')
+    ramp.color_ramp.elements[0].position = 0.05
+    ramp.color_ramp.elements[0].color = (*dark, 1)
+    ramp.color_ramp.elements[1].position = 0.75
     ramp.color_ramp.elements[1].color = (*light, 1)
     L.new(f, ramp.inputs['Fac'])
     L.new(ramp.outputs['Color'], b.inputs['Base Color'])
