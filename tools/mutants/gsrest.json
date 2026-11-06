@@ -164,7 +164,7 @@
   {
     "name": "GSREST-the-seat-unlevelled",
     "file": "game-server/src/seats.js",
-    "old": "      seat.level = read?.record?.level ?? who.lv ?? 1;",
+    "old": "      seat.level = read?.record?.level ?? sheetLevel(who);",
     "new": "      seat.level = 1;",
     "tests": [
       "test/server/gameserver_rest.test.js"
