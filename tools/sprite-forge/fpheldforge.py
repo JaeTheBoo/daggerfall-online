@@ -100,7 +100,8 @@ def render(spec_path, out, samples, sets, objects, records=None):
                             scr = eye.screen(pose, part, only=arms, under=own, record=r, frame=f, sheets=arms)
                             name = HANDS + (armour or '')
                         pic = fpstage.crop(scr, fpforge.rect(rec))
-                        rec_name = held.record_name(rec, r, variant) if kind == 'object' else r
+                        # the hands are the archive's record 0's: a spec of several archives (the shields') keys each by it
+                        rec_name = held.record_name(rec, r, variant) if kind == 'object' else (0 if 'archive' in rec else r)
                         archive = rec.get('archive', spec['archive'])
                         stage.write_png(os.path.join(out, f"{archive}_{rec_name}-{f}_{name}.png"), pic)
         finally:
