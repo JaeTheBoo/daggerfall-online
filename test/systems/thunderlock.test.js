@@ -389,7 +389,7 @@ test('F8: the game plays the weapon’s own clips - all four hosts, through the 
   assert.match(rig, /thunderlockVoice\(dt, \{ armShoots, fired: held\.fired \}\);/, 'the rig has a per-frame voice (AUDIT FIELD-GUN-MW F1: told the arm\'s hold, so the shot\'s bang rides the release under the arm)');
   // PISTOLET: the clips are the HELD gun's - the Thunderlock's own three when it is the one in hand (heldSfx), the
   // Dwarven Pistolet's when that is
-  assert.match(rig, /const heldSfx = \(\) => \(pistoletHeld\(\) \? PL_SFX : TL_SFX\);/, 'the Thunderlock in hand plays TL_SFX');
+  assert.match(rig, /const heldSfx = \(\) => \(crossbowHeld\(\) \? CROSSBOW_SFX : pistoletHeld\(\) \? PL_SFX : TL_SFX\);/, 'the Thunderlock in hand plays TL_SFX');   // the crossbow's clips ahead of the guns'
   assert.match(rig, /const feel = heldFeel\(\), sfx = heldSfx\(\)/, 'the voice reads the held gun\'s');
   assert.match(rig, /audio\.playOneShot\(sfx\.fire/, 'the shot');
   assert.match(rig, /audio\.playOneShot\(sfx\.open/, 'the reload opening');
@@ -875,7 +875,7 @@ test('FIELD-GUN8: the voice and the one module the lab turns on', () => {
   // the clips take the lab's volume and its jitter, not full gain
   const rig = readFileSync('src/combat/weapon/weaponRig.js', 'utf8');
   // PISTOLET: through the held gun's row (heldFeel - GUN_FEEL for the Thunderlock), its jitter its own
-  assert.match(rig, /const heldFeel = \(\) => \(pistoletHeld\(\) \? PISTOLET_FEEL : GUN_FEEL\);/);
+  assert.match(rig, /const heldFeel = \(\) => \(crossbowHeld\(\) \? CROSSBOW_FEEL : pistoletHeld\(\) \? PISTOLET_FEEL : GUN_FEEL\);/);   // the crossbow's row ahead of the guns'
   assert.match(rig, /playOneShot\(sfx\.fire, feel\.sfxVolume, gunPitch\(undefined, feel\)\)/);
   assert.match(rig, /playOneShot\(sfx\.open, feel\.sfxVolume \* 0\.9, gunPitch\(undefined, feel\)\)/);
   assert.match(rig, /playOneShot\(sfx\.close, feel\.sfxVolume \* 0\.95, gunPitch\(undefined, feel\)\)/);
@@ -998,7 +998,7 @@ test('FIELD-GUN13 #2 - the draw is the gun’s own clack, not a scabbard', () =>
 
   const rig = readFileSync('src/combat/weapon/weaponRig.js', 'utf8');
   const toggle = rig.slice(rig.indexOf('function rawToggleSheath()'), rig.indexOf('THE THUNDERLOCK’S VOICE'.replace('’', "'")));
-  assert.ok(toggle.includes('if (thunderlockHeld()) {'), 'the departure is named in the toggle');
+  assert.ok(toggle.includes('if (thunderlockHeld() && !crossbowHeld()) {'), 'the departure is named in the toggle');   // a crossbow is drawn as a bow is
   assert.ok(toggle.indexOf('thunderlockHeld()') < toggle.indexOf('equipSoundFor('),
     'and it stands AHEAD of the verbatim call, which is what makes it a departure and not a patch');
   assert.ok(toggle.includes('heldSfx().close'), 'the clip is the breech coming home (PISTOLET: the held gun\'s own - TL_SFX for this one)');

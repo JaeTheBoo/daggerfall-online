@@ -209,8 +209,8 @@
   {
     "name": "PL-switches-dropped",
     "file": "src/combat/gun/pistolLane.js",
-    "old": "        settings: pistolWidgetSettings(PISTOL_PANEL, switches),",
-    "new": "        settings: pistolWidgetSettings(PISTOL_PANEL),",
+    "old": "        settings: pistolWidgetSettings(panelFor(feel), switches), // the weapon's own bob and slide",
+    "new": "        settings: pistolWidgetSettings(panelFor(feel)), // the weapon's own bob and slide",
     "tests": [
       "test/combat/gun/pistolport.test.js"
     ]
@@ -484,8 +484,8 @@
   {
     "name": "PW-swap-skips-the-reload",
     "file": "src/combat/playerWeapon.js",
-    "old": "    this.pistols ??=\n      this._pistolsAway ??\n      createPair({\n        trigger,\n        fps: PISTOLET_FEEL.fps,\n        cooldownMs: PISTOLET_FEEL.reloadMs,\n        hitFrame: PISTOLET_FEEL.hitFrame,\n      });",
-    "new": "    this.pistols ??= createPair({\n      trigger,\n      fps: PISTOLET_FEEL.fps,\n      cooldownMs: PISTOLET_FEEL.reloadMs,\n      hitFrame: PISTOLET_FEEL.hitFrame,\n    });",
+    "old": "    this.pistols ??=\n      this._pistolsAway ??\n      Object.assign(\n        createPair({\n          trigger,\n          fps: feel.fps,\n          cooldownMs: feel.reloadMs,\n          hitFrame: feel.hitFrame,\n          frames: feel.frames, // the crossbow's seven; the Pistolet's row names none, so its strip's\n        }),\n        { kind },\n      );",
+    "new": "    this.pistols ??= Object.assign(\n      createPair({\n        trigger,\n        fps: feel.fps,\n        cooldownMs: feel.reloadMs,\n        hitFrame: feel.hitFrame,\n        frames: feel.frames, // the crossbow's seven; the Pistolet's row names none, so its strip's\n      }),\n      { kind },\n    );",
     "tests": [
       "test/combat/gun/pistolport.test.js"
     ]

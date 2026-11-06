@@ -42,8 +42,8 @@
   {
     "name": "HANDWRAPS-law-group",
     "file": "src/systems/item/itemLaw.js",
-    "old": "  Weapons: Object.freeze([513, 514, 560, 561, 562, 563]),",
-    "new": "  Weapons: Object.freeze([513, 514, 560, 561, 562]),",
+    "old": "  Weapons: Object.freeze([513, 514, 560, 561, 562, 563, 564, 565]),",
+    "new": "  Weapons: Object.freeze([513, 514, 560, 561, 562, 564, 565]),",
     "tests": [
       "test/combat/handwraps.test.js"
     ],

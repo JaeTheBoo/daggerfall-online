@@ -1,7 +1,7 @@
 // The first-person forge's frames: the staff (WEAPON01.CIF), the dagger (WEAPON02.CIF), the long blade (WEAPON04.CIF),
-// the mace (WEAPON05.CIF), the warhammer (WEAPON07.CIF), the battleaxe (WEAPON08.CIF), the bow (WEAPON09.CIF) and the
-// fists (WEAPON10.CIF), rendered from the forge's own weapons seen by the eye, listed by the studio and worn by the
-// first-person weapon in place of the classic frames, dyed by metal.
+// the mace (WEAPON05.CIF), the flail (WEAPON06.CIF), the warhammer (WEAPON07.CIF), the battleaxe (WEAPON08.CIF), the bow
+// (WEAPON09.CIF) and the fists (WEAPON10.CIF), rendered from the forge's own weapons seen by the eye, listed by the
+// studio and worn by the first-person weapon in place of the classic frames, dyed by metal.
 //
 //   - each spec: its archive's records in the game's own table, each canvas where the game draws it on the screen
 //   - each folder: one picture a frame at its record's canvas, edges hard; grey only where the band is drawn (all the
@@ -52,6 +52,7 @@ const WEAPONS = {
     joints: { lean: [-75, 75], swing: [-50, 50] } },
   longblade: { type: WEAPON_TYPES.LongBlade, parts: ['blade'], allMetal: true },
   battleaxe: { type: WEAPON_TYPES.Battleaxe, parts: ['axe'], allMetal: false },
+  flail: { type: WEAPON_TYPES.Flail, parts: ['flail'], allMetal: false },
   // the mace's haft is wood
   mace: { type: WEAPON_TYPES.Mace, parts: ['mace'], allMetal: false },
   warhammer: { type: WEAPON_TYPES.Warhammer, parts: ['hammer'], allMetal: false, reach: [0.08, 0.9] },
@@ -73,12 +74,14 @@ const folderOf = (spec) => join(root, 'public/art/studio', FORGE_FOLDER, stem(sp
 const frameFile = (spec, r, f) => `${spec.archive}_${r}-${f}.png`;
 const read = (spec, r, f) => readPng(readFileSync(join(folderOf(spec), frameFile(spec, r, f))));
 const table = (spec, kind) => JSON.parse(readFileSync(join(specDir, `${stem(spec)}-${kind}.json`), 'utf8'));
-const frameCount = (spec) => spec.records.reduce((n, rec) => n + rec.frames, 0);
+/** A record's swing (combat/forgeSway.js): its frames stand as a record past the file's own. */
+const swayFiles = (spec) => spec.records.flatMap((rec) => (rec.sway ? Array.from({ length: rec.sway.frames }, (_, k) => frameFile(spec, rec.sway.record, k)) : []));
+const frameCount = (spec) => spec.records.reduce((n, rec) => n + rec.frames, 0) + swayFiles(spec).length;
 const grey = (d, i) => d[i] === d[i + 1] && d[i + 1] === d[i + 2];
 
-test('FP0: the forged archives are the staff, the dagger, the long blade, the mace, the warhammer, the battleaxe, the bow and the fists', () => {
+test('FP0: the forged archives are the staff, the dagger, the long blade, the mace, the flail, the warhammer, the battleaxe, the bow and the fists', () => {
   assert.deepEqual(specs.map((s) => s.archive), ['WEAPON01.CIF', 'WEAPON02.CIF', 'WEAPON04.CIF', 'WEAPON05.CIF',
-    'WEAPON07.CIF', 'WEAPON08.CIF', 'WEAPON09.CIF', 'WEAPON10.CIF']);
+    'WEAPON06.CIF', 'WEAPON07.CIF', 'WEAPON08.CIF', 'WEAPON09.CIF', 'WEAPON10.CIF']);
 });
 
 test('FP1: each spec is its archive\'s table - each record its state\'s, its canvas where the game draws it', () => {
@@ -119,7 +122,7 @@ test('FP1: each spec is its archive\'s table - each record its state\'s, its can
 
 test('FP2: each folder holds one picture a frame at its canvas, edges hard; grey is metal - all the blade, never a boot', () => {
   for (const spec of specs) {
-    const want = spec.records.flatMap((rec, r) => Array.from({ length: rec.frames }, (_, f) => frameFile(spec, r, f)));
+    const want = [...spec.records.flatMap((rec, r) => Array.from({ length: rec.frames }, (_, f) => frameFile(spec, r, f))), ...swayFiles(spec)];
     // a metal's own frames (forge_metals.test.js) stand beside the frames every metal shares
     // and a weapon drawn in layers keeps them in a folder of their own (hand_layers.test.js)
     const shared = readdirSync(folderOf(spec), { withFileTypes: true }).filter((e) => e.isFile()).map((e) => e.name)
@@ -258,6 +261,12 @@ const FIST_REACH = Object.fromEntries(
     .map((m) => [m[1], [Number(m[2]), Number(m[3])]]),
 );
 
+/** The flail's chain joints (flails.py JOINTS): name -> [low, high] degrees. */
+const CHAIN_JOINTS = Object.fromEntries(
+  [...readFileSync(join(root, 'tools/sprite-forge/flails.py'), 'utf8').split('\nJOINTS = (')[1].split('))\n')[0].matchAll(/\('(\w+)', [\d.]+, \(([-\d.]+), ([-\d.]+)\)/g)]
+    .map((m) => [m[1], [Number(m[2]), Number(m[3])]]),
+);
+
 test('FP8: the poses - one a fitted frame, the hand off the screen and below its middle (a dagger\'s fist in sight), within an arm\'s reach; a kick bends its ankle, a punch its hand to a fist, a dagger\'s forearm turns at the wrist', () => {
   assert.deepEqual(Object.keys(HAND_JOINTS), ['knuckle', 'fold', 'spread', 'thumb_in', 'thumb_bend', 'wrist', 'tilt']);
   for (const spec of specs) {
@@ -269,13 +278,15 @@ test('FP8: the poses - one a fitted frame, the hand off the screen and below its
       const part = spec.records[Number(key.split(':')[0])].part;
       const W = WEAPONS[spec.weapon];
       // a kick's ankle flexes through its swing: a boot's pose may bend its joint, within reason; a punch's hand is the
-      // arm's, its joints held to a fist; a bow's grip its own; a dagger's forearm turns at the wrist behind its fist
+      // arm's, its joints held to a fist; a bow's grip its own; a dagger's forearm turns at the wrist behind its fist; a
+      // flail's chain hangs where its joints put it
       const joints = part === 'boot' && 'bend' in p ? ['bend'] : part === 'fist' && 'knuckle' in p ? Object.keys(HAND_JOINTS)
-        : part === 'bow' ? Object.keys(BOW_JOINTS) : Object.keys(W.joints ?? {});
+        : part === 'bow' ? Object.keys(BOW_JOINTS) : spec.weapon === 'flail' ? Object.keys(CHAIN_JOINTS) : Object.keys(W.joints ?? {});
       assert.deepEqual(Object.keys(p).sort(), ['base', 'depth', 'roll', 'tip', ...joints].sort(), at);
       if (part === 'bow') for (const [n, [lo, hi]] of Object.entries(BOW_JOINTS)) assert.ok(p[n] >= lo && p[n] <= hi, `${at}: ${n} ${p[n]}`);
       if ('bend' in p) assert.ok(Math.abs(p.bend) <= 60, `${at}: bend ${p.bend}`);
       for (const [n, [lo, hi]] of Object.entries(HAND_JOINTS)) if (n in p) assert.ok(p[n] >= lo - 5 && p[n] <= hi + 5, `${at}: ${n} ${p[n]}`);
+      if (spec.weapon === 'flail') for (const [n, [lo, hi]] of Object.entries(CHAIN_JOINTS)) assert.ok(p[n] >= lo - 5 && p[n] <= hi + 5, `${at}: ${n} ${p[n]}`);
       if (part === 'fist' && 'knuckle' in p) {   // a fist, from a tight one to a loose one curled round a tunnel
         for (const n of ['knuckle', 'fold']) assert.ok(p[n] >= FIST_REACH[n][0] - 5 && p[n] <= FIST_REACH[n][1] + 5, `${at}: a fist's ${n} (${p[n]})`);
       }
@@ -301,7 +312,8 @@ test('FP8b: a key, typed by hand, names a fitted frame and is a pose of its kind
     for (const [key, p] of Object.entries(keys)) {
       const at = `${spec.archive} key ${key}`;
       assert.ok(key in fit, `${at} names no fitted frame`);
-      const mine = (k) => k in HAND_JOINTS || k in own || (spec.weapon === 'bow' && k in BOW_JOINTS);
+      const mine = (k) => k in HAND_JOINTS || k in own || (spec.weapon === 'bow' && k in BOW_JOINTS)
+        || (spec.weapon === 'flail' && k in CHAIN_JOINTS);
       assert.deepEqual(Object.keys(p).filter((k) => k !== 'bend' && k !== 'hold' && !mine(k)).sort(), ['base', 'depth', 'roll', 'tip'], at);
       for (const [n, [lo, hi]] of Object.entries(own)) if (n in p) assert.ok(p[n] >= lo && p[n] <= hi, `${at}: ${n} ${p[n]}`);
       // a held joint is the key's, and so is a held part of its place: its root's screen point or its turn (fpfit.py PLACES)
@@ -339,6 +351,12 @@ test('FP9: the shape, the lamp and the grade - finite, in bounds, each grade cur
       const corners = (p) => Array.from({ length: 11 }, (_, k) => S[`${p}_r${k}`]);
       for (const p of ['b', 'k']) assert.ok(corners(p).every((r) => r > 0 && r < 0.5), `${p}: its corners`);
       assert.ok(S.haft_len > Math.max(...corners('b')) + Math.max(...corners('k')), 'a haft longer than the head is wide');
+    }
+    if (spec.weapon === 'flail') {   // links enough to hang, a handle longer than its chain, a ball broader than a link
+      assert.ok(Number.isInteger(S.links) && S.links >= 3, `${spec.archive}: ${S.links} links`);
+      assert.ok(S.haft_len > S.links * S.link_len * S.link_pitch, 'a handle longer than the chain');
+      assert.ok(S.link_bar > 0 && S.link_bar < 0.5, 'a link open in its middle');
+      assert.ok(S.ball_r > S.link_w && S.fer_r > S.haft_r * S.haft_end, 'a ball broader than a link, a ferrule over the wood');
     }
     if (spec.weapon === 'mace') {   // each flange a polygon about the core (axes.py ANGLES), the flanges set round it
       const corners = Array.from({ length: 11 }, (_, k) => S[`f_r${k}`]);

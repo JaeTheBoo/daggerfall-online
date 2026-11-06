@@ -663,6 +663,24 @@
      "warcry",
      "breathe"
     ],
+    "crossbow_dwarven": [
+     "bow"
+    ],
+    "crossbow_elven": [
+     "bow"
+    ],
+    "crossbow_iron": [
+     "bow"
+    ],
+    "crossbow_mithril": [
+     "bow"
+    ],
+    "crossbow_silver": [
+     "bow"
+    ],
+    "crossbow_steel": [
+     "bow"
+    ],
     "cuffed_boots": [
      "walk",
      "attack_axe",
@@ -2942,6 +2960,24 @@
      "parry",
      "warcry",
      "breathe"
+    ],
+    "crossbow_dwarven": [
+     "bow"
+    ],
+    "crossbow_elven": [
+     "bow"
+    ],
+    "crossbow_iron": [
+     "bow"
+    ],
+    "crossbow_mithril": [
+     "bow"
+    ],
+    "crossbow_silver": [
+     "bow"
+    ],
+    "crossbow_steel": [
+     "bow"
     ],
     "cuffed_boots": [
      "walk",

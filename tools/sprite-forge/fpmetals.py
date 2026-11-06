@@ -1,9 +1,11 @@
 """A weapon's first-person frames for each metal: the first-person forge's own render of its archive, its fitted poses,
 lights and grade, with each metal's weapon in the hand - the long blade's (blades.py, WEAPON04.CIF), the
-battleaxe's (axes.py, WEAPON08.CIF), the mace's (maces.py, WEAPON05.CIF) or the staff's (staffs.py, WEAPON01.CIF).
+battleaxe's (axes.py, WEAPON08.CIF), the flail's (flails.py, WEAPON06.CIF), the mace's (maces.py, WEAPON05.CIF) or the
+staff's (staffs.py, WEAPON01.CIF).
 
     python -I tools/sprite-forge/fpmetals.py --out public/art/studio/forge/WEAPON04 [--metals Iron,Daedric]
     python -I tools/sprite-forge/fpmetals.py --weapon battleaxe --out public/art/studio/forge/WEAPON08
+    python -I tools/sprite-forge/fpmetals.py --weapon flail --out public/art/studio/forge/WEAPON06
     python -I tools/sprite-forge/fpmetals.py --weapon mace --out public/art/studio/forge/WEAPON05
     python -I tools/sprite-forge/fpmetals.py --weapon staff --out public/art/studio/forge/WEAPON01
 
@@ -20,6 +22,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import axes  # noqa: E402
 import blades  # noqa: E402
+import flails  # noqa: E402
 import fpforge  # noqa: E402
 import fpmodel  # noqa: E402
 import fpstage  # noqa: E402
@@ -27,7 +30,8 @@ import maces  # noqa: E402
 
 SPECS = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'specs')
 SPEC = {'longblade': os.path.join(SPECS, 'WEAPON04.json'), 'battleaxe': os.path.join(SPECS, 'WEAPON08.json'),
-        'mace': os.path.join(SPECS, 'WEAPON05.json'), 'staff': os.path.join(SPECS, 'WEAPON01.json')}
+        'flail': os.path.join(SPECS, 'WEAPON06.json'), 'mace': os.path.join(SPECS, 'WEAPON05.json'),
+        'staff': os.path.join(SPECS, 'WEAPON01.json')}
 LASH = (0.3, 0.19, 0.1)   # an orcish staff's rawhide lashings
 
 
@@ -70,6 +74,7 @@ def wield(metal, weapon='longblade'):
     """Put `metal`'s weapon in the first-person forge's hand: its mesh and materials, its length and its girth. Gives
     back what to restore. A record drawn in a shape of its own wears the metal's look over that shape."""
     base, palette = dict(fpmodel.WEAPONS[weapon]), fpmodel.palette
+    own = {}   # the metal's own materials, each made over the palette's
     if weapon == 'mace':
         look = lambda S: maces.shape(S, metal)   # noqa: E731
         mats = maces.materials(metal)
@@ -88,6 +93,17 @@ def wield(metal, weapon='longblade'):
             'mats': mats,
             'length': lambda S, part: axes.length(look(S)),
         }
+    elif weapon == 'flail':   # its chain posed in the metal's look, its iron's pieces told apart by that look
+        look = lambda S: flails.shape(S, metal)   # noqa: E731
+        mats = flails.materials(metal)
+        fpmodel.WEAPONS[weapon] = {
+            **base,
+            'parts': {'flail': lambda S: flails.flail(look(S))},
+            'mats': mats,
+            'length': lambda S, part: flails.length(look(S)),
+            'posed_joints': lambda S, v, pose: flails.posed(look(S), v, pose),
+        }
+        own['flailiron'] = lambda: flails.iron('flailiron', look({**flails.FLAIL, **fpmodel.SHAPE}))
     else:
         look = lambda S: blades.shape(S, metal)   # noqa: E731
         mats = blades.materials(metal)
@@ -100,7 +116,9 @@ def wield(metal, weapon='longblade'):
             'root_r': lambda S, part: look(S)['blade_w'] / 2,
         }
     if 'glow' in mats:
-        fpmodel.palette = lambda: {**palette(), 'glow': _glow(spill=weapon != 'mace')}
+        own['glow'] = lambda: _glow(spill=weapon != 'mace')
+    if own:
+        fpmodel.palette = lambda: {**palette(), **{n: make() for n, make in own.items()}}
     return base, palette
 
 
@@ -126,8 +144,8 @@ def main():
     ap.add_argument('--out', required=True)
     ap.add_argument('--weapon', default='longblade', choices=sorted(SPEC))
     ap.add_argument('--metals', default=','.join(m for m in blades.METALS if m != 'Steel'))
-    ap.add_argument('--records', default='')
     ap.add_argument('--samples', type=int, default=64)
+    ap.add_argument('--records', default='', help='only these records (fpforge.py --records)')
     args = ap.parse_args()
     os.makedirs(args.out, exist_ok=True)
     for metal in [m for m in args.metals.split(',') if m]:
@@ -136,7 +154,7 @@ def main():
         held = wield_staff(metal) if staff else wield(metal, args.weapon)
         try:
             sys.argv = ['fpforge.py', '--spec', SPEC[args.weapon], '--out', work, '--samples', str(args.samples),
-                        '--records', args.records]
+                        *(['--records', args.records] if args.records else [])]
             fpforge.main()
         finally:
             fpstage.set_lights = SET_LIGHTS

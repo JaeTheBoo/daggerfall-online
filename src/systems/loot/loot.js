@@ -31,6 +31,7 @@ import {
   ARMOR_ENUM,
 } from '../../combat/enemyEquipment.js';
 import { customItemsForGroup } from '../item/itemTemplates.js'; // FORAGE1: every mod's, from its one home; RRI1: CreateRandomWeapon/Armor roll over the classic slots PLUS the registered custom items (ItemBuilder.cs:382-390, :451-459)
+import { isBoltTemplate } from '../../characters/crossbowIds.js'; // the crossbow's bolts are ammunition, as the arrow is
 import { ARROW_TEMPLATE } from '../inventory.js'; // X11b: CreateWeapon's arrow arm keys on it
 import { dice100 } from '../../combat/formulas.js';
 import { goldStack } from '../inventory.js';
@@ -519,7 +520,7 @@ export function createRandomWeapon(playerLevel, rolls = Math.random) {
   // AUDIT DW-F: FormulaHelper.RandomMaterial is drawn for EVERY slot, before the arrow test (ItemBuilder.cs:392-394) -
   // an arrow spends it and throws it away, so the stack's Range(1, 21) is the THIRD draw, not the second
   const material = randomMaterial(playerLevel, rolls);
-  if (groupIndex >= 19) return { group: 'Weapons', ...createWeapon(customs[groupIndex - 19], material) };
+  if (groupIndex >= 19) return { group: 'Weapons', ...createWeapon(customs[groupIndex - 19], material, rolls) }; // the stream's: a custom round (the bolts) draws its stack as the arrow does
   // AUDIT 24 systems: the arrow branch makes THREE writes
   // (ItemBuilder.cs:395-398) - the stack, `currentCondition = 0`
   // ("not sure if this is necessary, but classic does it") and
@@ -741,7 +742,7 @@ function magicItemBase(magicItem, playerLevel, gender, rolls) {
   let base;
   if (groupId === 3) {
     base = createRandomWeapon(playerLevel, rolls);
-    while (base.name === 'Arrow') base = createRandomWeapon(playerLevel, rolls); // "No arrows as enchanted items"
+    while (base.name === 'Arrow' || isBoltTemplate(base.templateIndex)) base = createRandomWeapon(playerLevel, rolls); // "No arrows as enchanted items" - nor bolts
   } else if (groupId === 2) base = createRandomArmor(playerLevel, rolls);
   else if (groupId === 6 || groupId === 12) base = createRandomClothing(gender, rolls);
   else if (groupId === 10) base = createRandomReligiousItem(rolls);

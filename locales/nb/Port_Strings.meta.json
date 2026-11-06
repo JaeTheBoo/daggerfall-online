@@ -10119,6 +10119,11 @@
   "tr": "6468fa95d674",
   "by": "claude-in-session"
  },
+ "combat.noBolts": {
+  "en": "49a07bade857",
+  "tr": "00a449a7e3f5",
+  "by": "claude-in-session"
+ },
  "combat.noPellets": {
   "en": "1c2806781399",
   "tr": "492a923d99da",
@@ -32964,6 +32969,11 @@
   "tr": "513e157fc01a",
   "by": "claude-in-session"
  },
+ "prof.master.walled": {
+  "en": "b4f58d206c07",
+  "tr": "3514aaf9d6a5",
+  "by": "claude-in-session"
+ },
  "prof.page.act.strike": {
   "en": "f9ae58aa354c",
   "tr": "c25bc5bdeaa3",
@@ -37304,6 +37314,16 @@
   "tr": "ed2ac978ee56",
   "by": "claude-in-session"
  },
+ "realm.bootBusy": {
+  "en": "3890957cd099",
+  "tr": "8b69d4467e71",
+  "by": "claude-in-session"
+ },
+ "realm.contacting": {
+  "en": "d41500b73ee4",
+  "tr": "a2aa7b554cc9",
+  "by": "claude-in-session"
+ },
  "realm.held.budget": {
   "en": "7cef71666585",
   "tr": "f902127b13f8",
@@ -37337,6 +37357,11 @@
  "realm.held.untilPiece": {
   "en": "c2ed5feff881",
   "tr": "5105587c23f5",
+  "by": "claude-in-session"
+ },
+ "realm.issues": {
+  "en": "ae2b9645f5ed",
+  "tr": "30ad4d699d2a",
   "by": "claude-in-session"
  },
  "realm.locked.line": {
@@ -37377,6 +37402,21 @@
  "realm.locked.trade": {
   "en": "96456d744023",
   "tr": "48707d50c8e8",
+  "by": "claude-in-session"
+ },
+ "realm.missing": {
+  "en": "d3c1063e8157",
+  "tr": "986d04de63a9",
+  "by": "claude-in-session"
+ },
+ "realm.notYours": {
+  "en": "1d9705e64702",
+  "tr": "bff9900b3a51",
+  "by": "claude-in-session"
+ },
+ "realm.ok": {
+  "en": "9ce3bd4224c8",
+  "tr": "9ce3bd4224c8",
   "by": "claude-in-session"
  },
  "realm.private": {

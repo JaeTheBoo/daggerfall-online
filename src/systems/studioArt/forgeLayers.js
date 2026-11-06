@@ -11,6 +11,7 @@ import { getDyeColorTable, DYE_TARGETS } from '../../characters/dyes.js';
 import { forgeMovesArchive, FORGE_MOVES_SCALE } from './forgeMoves.js';
 import { FORGE_BOW_LAYERS, forgeBowArchive, forgeBowDye } from './forgeBows.js';
 import { FORGE_STAFF_LAYERS, forgeStaffArchive, forgeStaffDye } from './forgeStaffs.js';
+import { FORGE_CROSSBOW_LAYERS, forgeCrossbowArchive, forgeCrossbowDye } from './forgeCrossbows.js';
 
 /** Where the layers lie under the studio: `forge/layers/<body>/<layer>_<anim>.png` and its depth, `..._z.png`. */
 export const LAYER_DIR = 'forge/layers';
@@ -43,14 +44,19 @@ export function layersOf(look, anim, looks = LOOKS) {
   return ['body', ...look.gear, anim === 'bow' ? bow : held].filter((n) => drawn[n]?.includes(anim));
 }
 
-/** What a look may be drawn holding instead of its class's: each bow in the bow's frames, each staff in place of the
- *  class staff. Each kind: its layers, the look's key naming the one in hand, the animation its strips must hold, its
- *  archives and dyes, and whether a look carries one. */
+/** Whether a look is drawn in the bow's frames, where a bow or a crossbow is held. @param {any} look */
+const drawsBow = (look) => look.records.some((rec) => rec.anim === 'bow');
+
+/** What a look may be drawn holding instead of its class's: each bow and each crossbow in the bow's frames, each staff
+ *  in place of the class staff. Each kind: its layers, the look's key naming the one in hand, the animation its strips
+ *  must hold, its archives and dyes, and whether a look carries one. A crossbow keeps its own colours. */
 const WIELDED = Object.freeze([
   { layers: FORGE_BOW_LAYERS, key: 'bow', anim: () => 'bow', archive: forgeBowArchive, dye: forgeBowDye,
-    carries: (look) => look.records.some((rec) => rec.anim === 'bow') },
+    carries: drawsBow },
   { layers: FORGE_STAFF_LAYERS, key: 'staff', anim: (look) => look.records[0]?.anim, archive: forgeStaffArchive,
     dye: forgeStaffDye, carries: (look) => look.weapon === 'staff' },
+  { layers: FORGE_CROSSBOW_LAYERS, key: 'bow', anim: () => 'bow', archive: forgeCrossbowArchive,
+    dye: forgeCrossbowDye, carries: drawsBow },
 ]);
 
 /** How much nearer than it lies each layer is drawn, in depth's units: armour over the clothes it lies on, what hangs

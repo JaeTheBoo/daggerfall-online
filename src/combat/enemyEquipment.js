@@ -27,6 +27,7 @@ import { materialArmorValue, itemArmorValue, BODY_PARTS } from '../systems/armor
 import { KNIGHT_CITY_WATCH } from '../characters/mobile/mobileTypes.js'; // AUDIT 24 (wave 41): one home
 import { ARROW_TEMPLATE } from '../systems/inventory.js'; // X11b: CreateWeapon's one special case
 import { HAND_WRAPS_TEMPLATE } from '../characters/handWrapsIds.js'; // HAND-WRAPS: minted cloth
+import { CROSSBOW_TEMPLATE, BOLT_TEMPLATE, crossbowMetal } from '../characters/crossbowIds.js'; // the crossbow's metals and its bolts
 import { customItemClass } from '../systems/roleplayRealismItems/rriItems.js'; // RRI2: a custom piece's body part is its class's equip slot
 
 export { materialArmorValue };
@@ -163,17 +164,18 @@ export function createWeapon(templateIndex, material, rolls = Math.random) {
   // SetItemPropertiesByMaterial's multiplier (ItemBuilder.cs:649) -
   // no DFU item exists without one, and the trade window's cost walk
   // reads item.value raw.
-  if (templateIndex === ARROW_TEMPLATE) {
+  if (templateIndex === ARROW_TEMPLATE || templateIndex === BOLT_TEMPLATE) {
+    // the crossbow's bolt takes the arrow's arm
     return {
       group: 'Weapons',
-      name: templateByIndex(ARROW_TEMPLATE)?.name ?? 'Arrow',
-      templateIndex: ARROW_TEMPLATE,
+      name: templateByIndex(templateIndex)?.name ?? 'Arrow',
+      templateIndex,
       material: 0,
       flags: 0,
       stackCount: 1 + Math.floor(rolls() * 20),
-      maxCondition: templateByIndex(ARROW_TEMPLATE)?.hitPoints ?? 0,
+      maxCondition: templateByIndex(templateIndex)?.hitPoints ?? 0,
       currentCondition: 0,
-      value: itemBaseValue({ group: 'Weapons', templateIndex: ARROW_TEMPLATE, material: 0 }),
+      value: itemBaseValue({ group: 'Weapons', templateIndex, material: 0 }),
     };
   }
   return weaponOfMaterial(templateIndex, material);
@@ -190,6 +192,7 @@ export function createWeapon(templateIndex, material, rolls = Math.random) {
  *  ARM's, not this pair's. */
 export function weaponOfMaterial(templateIndex, material) {
   if (templateIndex === HAND_WRAPS_TEMPLATE) material = 0; // HAND-WRAPS: cloth - no metal, whatever the roll (systems/handWraps.js)
+  if (templateIndex === CROSSBOW_TEMPLATE) material = crossbowMetal(material); // made in six metals: past them, its finest
   const t = templateByIndex(templateIndex);
   const name = WEAPON_BY_INDEX[templateIndex] ?? t?.name; // AUDIT-RR2 G12: SetItem's `shortName = itemTemplate.name` (DaggerfallUnityItem.cs:551) - the class enum has no 513/514
   return mintCondition({

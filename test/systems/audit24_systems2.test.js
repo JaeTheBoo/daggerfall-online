@@ -6,7 +6,7 @@ import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { snapshotPlayer, restorePlayer } from '../../src/systems/save/save.js';
 import { SOCIAL_GROUPS, SOCIAL_GROUP_COUNT } from '../../src/formats/factionFile.js';
 import { createRandomWeapon } from '../../src/systems/loot/loot.js';
-import { mintCondition } from '../../src/systems/item/itemTemplates.js';
+import { mintCondition, customItemsForGroup } from '../../src/systems/item/itemTemplates.js';
 import { dateString, daySuffix } from '../../src/systems/gameDate.js';
 import { BUILDING_TYPES } from '../../src/world/buildingNames.js';
 import { checkBuildingTypeInSkipList } from '../../src/systems/topicTree.js';
@@ -55,7 +55,7 @@ test('audit24 systems: a looted arrow stack arrives at ZERO condition', () => {
   // ApplyWeaponMaterial.
   let arrow = null;
   for (let i = 0; i < 40 && !arrow; i++) {
-    const seq = [18 / 19, 0.5];
+    const seq = [18.5 / (19 + customItemsForGroup('Weapons').length), 0.5];   // slot 18 of the classic 19 and the custom weapons
     let n = 0;
     const it = createRandomWeapon(1, () => seq[Math.min(n++, seq.length - 1)]);
     if (it.templateIndex === 131) arrow = it;

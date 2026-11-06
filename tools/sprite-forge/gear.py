@@ -282,6 +282,48 @@ def build_metal_bow(M, metal, kind):
 # the staff as Daggerfall's mage carries it (TEXTURE.486, 485): 2.05 m from the ferrule to the spike, the right fist
 # 0.8 m under the spike as it walks. In the attack the right fist slides down to 0.75 m off the foot, the left 0.45 m
 # above it. Its work is the first-person forge's (staffs.py), 1.6 times as big, so a head reads on a sprite
+# The owner's crossbows (models/crossbows.blend, cut from the owner's Crossbows.blend by its six metals): each in the held
+# frame - its origin at the supporting hand under the forestock (CROSSBOW_MODEL_HOLD of its length back from the prod's
+# front), +X along the aim, +Y across the prod, +Z up - CROSSBOW_MODEL_LEN long, in its own materials and colours.
+CROSSBOWS = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'models', 'crossbows.blend')
+CROSSBOW_METALS = ('iron', 'steel', 'silver', 'elven', 'dwarven', 'mithril')
+CROSSBOW_MODEL_LEN = 0.60
+CROSSBOW_MODEL_HOLD = 0.30
+CROSSBOW_LEN = 0.70    # its length in a forged hand: from the cheek's fist to just past the bow arm's, as it is aimed
+CROSSBOW_HOLD = 0.08   # the bow arm's fist under the forestock, this share of its length back from the prod's front
+CROSSBOW_RISE = 0.05   # the stock lies on that fist, not through it, clear of the arm seen from the side
+
+
+def build_crossbow(metal):
+    """`metal`'s crossbow (CROSSBOW_METALS), appended from the owner's models: its parts, each a mesh in the held frame,
+    in the owner's own materials. Its colours are its own: no dye lays a metal on it."""
+    import bpy
+    with bpy.data.libraries.load(CROSSBOWS, link=False) as (src, dst):
+        dst.objects = [n for n in src.objects if n.startswith(f'xbow_{metal}.')]
+    obs = [ob for ob in dst.objects if ob is not None]
+    for ob in obs:
+        bpy.context.scene.collection.objects.link(ob)
+    return obs
+
+
+def crossbow_at(bow_m, elbow, wrist):
+    """The crossbow held in the bow's frames: on the bow arm's fist (the bow's grip, `bow_m`'s origin), aimed along
+    that forearm (`elbow` to `wrist`, world points) - down the shot drawn, toward the ground lowered - its up the
+    world's as near as the aim allows. Answers its matrix, the model scaled to CROSSBOW_LEN."""
+    M = Matrix(bow_m)
+    aim = (Vector(wrist) - Vector(elbow)).normalized()
+    up = Vector((0.0, 0.0, 1.0))
+    up = (up - up.project(aim)).normalized() if abs(aim.dot(up)) < 0.99 else Vector(M.col[0][:3]).normalized()
+    across = up.cross(aim)
+    k = CROSSBOW_LEN / CROSSBOW_MODEL_LEN
+    front = CROSSBOW_MODEL_HOLD * CROSSBOW_MODEL_LEN * k   # the model's origin to the prod's front, scaled
+    hold = front - CROSSBOW_HOLD * CROSSBOW_LEN            # the model's origin to the fist's place, along the aim
+    origin = M.translation - aim * hold + up * CROSSBOW_RISE
+    R = Matrix((aim, across, up)).transposed().to_4x4()
+    R.translation = origin
+    return R @ Matrix.Scale(k, 4)
+
+
 STAFF_POLE = 1.91       # the pole, foot to head
 STAFF_TOP = 0.66        # the carrying fist to the pole's top
 STAFF_R = 0.0165        # the pole's half-width at its foot

@@ -33,7 +33,7 @@ test('every Daggerfall weapon is drawn as its own shape, the port\'s guns and th
     [WEAPONS.Broadsword]: 'bs', [WEAPONS.Saber]: 'sa', [WEAPONS.Longsword]: 'ls', [WEAPONS.Katana]: 'kt', [WEAPONS.Claymore]: 'cm',
     [WEAPONS.Dai_Katana]: 'dk', [WEAPONS.Mace]: 'mc', [WEAPONS.Flail]: 'fl', [WEAPONS.Warhammer]: 'wh', [WEAPONS.Battle_Axe]: 'ba',
     [WEAPONS.War_Axe]: 'wa', [WEAPONS.Short_Bow]: 'sb', [WEAPONS.Long_Bow]: 'lb', 513: 'ha', 514: 'lf',
-    [THUNDERLOCK_TEMPLATE]: 'tl', [PISTOLET_TEMPLATE]: 'pt',
+    [THUNDERLOCK_TEMPLATE]: 'tl', [PISTOLET_TEMPLATE]: 'pt', 564: 'xb',   // the crossbow, its own shape
   });
 });
 

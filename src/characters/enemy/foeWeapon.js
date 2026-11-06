@@ -1,18 +1,22 @@
 // @ts-check
-// A forged foe draws the bow or the staff it carries (systems/studioArt/forgeBows.js, forgeStaffs.js): an Archer with
-// a daedric short bow is drawn from its class archive composed with that bow, a Mage with an ebony staff from its own
-// composed with that staff. Its billboard keeps the class archive until that archive has loaded, then draws from it,
-// so the foe is never drawn from an archive with nothing in it. The foe's own archive (its death, its name in a
-// revenant's tale) stays the class archive.
+// A forged foe draws the bow, crossbow or staff it carries (systems/studioArt/forgeBows.js, forgeCrossbows.js,
+// forgeStaffs.js): an Archer with a daedric short bow is drawn from its class archive composed with that bow, one with
+// a dwarven crossbow with that crossbow, a Mage with an ebony staff from its own composed with that staff. Its
+// billboard keeps the class archive until that archive has loaded, then draws from it, so the foe is never drawn from
+// an archive with nothing in it. The foe's own archive (its death, its name in a revenant's tale) stays the class
+// archive.
 
 import { forgeBowArchive, forgeBowLayerOf } from '../../systems/studioArt/forgeBows.js';
 import { forgeStaffArchive, forgeStaffLayerOf } from '../../systems/studioArt/forgeStaffs.js';
+import { forgeCrossbowArchive, forgeCrossbowLayerOf } from '../../systems/studioArt/forgeCrossbows.js';
 import { studioComposes } from '../../systems/studioArt/studioArt.js';
 
 /** Class archive `archive` drawn with the forged weapon `item` is, or null where the forge made none. @param {any} item */
 export function forgedWeaponArchive(archive, item) {
   const bow = forgeBowLayerOf(item);
   if (bow) return forgeBowArchive(archive, bow);
+  const crossbow = forgeCrossbowLayerOf(item);
+  if (crossbow) return forgeCrossbowArchive(archive, crossbow);
   const staff = forgeStaffLayerOf(item);
   return staff ? forgeStaffArchive(archive, staff) : null;
 }
