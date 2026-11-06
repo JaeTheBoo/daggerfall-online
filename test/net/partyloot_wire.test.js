@@ -34,6 +34,7 @@ import * as acorn from 'acorn';
 import { OnlineSession, FOES_MS, FOES_FULL_MS } from '../../src/net/online.js';
 import { isWorldRoom, isCellRoom, actFrameFits, ACT_HZ_MAX, respawnDue, sharedClassicMinutes, validFoeRecord, FOE_HEALTH_MAX, FOE_LEVEL_MAX, FOES_FRAME_MAX, FOES_STALE_MS } from '../../src/net/wire.js';
 import { sweepRespawns, RESPAWN_SWEEP_S } from '../../src/systems/dungeon/dungeonRespawn.js';   // the host's respawn sweep reads them
+import { SHARED_FOES_MAX, XF_WHOLE, XF_STANDING } from '../../src/systems/dungeon/roomEncounters.js';   // the encounters' cap and frame kinds the host imports
 import { quietFoesGate } from '../../src/net/foesQuiet.js';
 import { createSeatClock } from '../../src/net/seatLive.js';   // PIN MOVED: FIELD BUGS 2026-10-18d SEAT-LIVE - onFoes tells the seat clock it heard the seat (world.js `seatClock`), where it stamped `_foesInAt`
 import { ARENA_PUPPET_OWNER } from '../../src/net/arena/arenaLaw.js';
@@ -186,6 +187,7 @@ function dungeon(id, { authority, level, luck, renown, seed, foraging, partners,
     try { return fn(); } finally { Math.random = realRandom; }
   };
   const state = {
+    SHARED_FOES_MAX, XF_WHOLE, XF_STANDING,
     appliedOwnerTm,   // PIN MOVED (OWNER-CLOCK): the stream door's frame clock (net/ownerClock.js) - null outside a frame
     foes: [], _layoutFoes: nFoes, _sharedById: new Map(), lootPiles: [], searchables: [], _locationKey: ROOM,
     _lootSeen: new Set(), _lootUnreadable: new Set(), _lootAt: new Map(), _lootOpenKey: null, _lootTooBig: new Set(),
@@ -229,7 +231,7 @@ function dungeon(id, { authority, level, luck, renown, seed, foraging, partners,
     ${declSrc('onlineRoom')}
     ${declSrc('isRoomFoe')}
     ${declSrc('REMOTE_KILL')}
-    ${declSrc('SHARED_FOES_MAX')} ${declSrc('XF_WHOLE')} ${declSrc('q2')} ${declSrc('q3')}
+    ${declSrc('q2')} ${declSrc('q3')}
     ${declSrc('FOES_FRAME_SLACK')} ${declSrc('FOE_MAX_PER_FRAME')} ${declSrc('_maxLeft')} ${declSrc('foeMaxOf')}
     ${['lootKeyOf', 'lootableBody', 'lootHolder', 'roomLootKey', 'lootRecords', 'publishLoot', 'sayRoomWord', 'applyLoot', 'applyActions'].map(fnSrc).join('\n')}
     ${BLOCK}

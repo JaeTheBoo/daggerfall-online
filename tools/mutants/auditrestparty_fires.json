@@ -128,9 +128,9 @@
   },
   {
     "name": "AUDITRESTPARTY-C6-the-probe-reads-a-fire-at-its-centre",
-    "file": "tools/dungeonFireProbe.mjs",
-    "old": "        return {\n          x: f.x + b.originX,\n          y: f.y,\n          z: f.z + b.originZ,\n          foot: size ? f.y - size.h / 2 : undefined,\n          w: size?.w,\n          h: size?.h,\n        };",
-    "new": "        return { x: f.x + b.originX, y: f.y, z: f.z + b.originZ, foot: undefined, w: size?.w, h: size?.h };",
+    "file": "src/world/dungeon/dungeonFires.js",
+    "old": "        return {\n          x: flat.x + block.originX,\n          y: flat.y,\n          z: flat.z + block.originZ,\n          foot: size ? flat.y - size.h / 2 : undefined,\n          w: size?.w,\n          h: size?.h,\n        };",
+    "new": "        return { x: flat.x + block.originX, y: flat.y, z: flat.z + block.originZ, foot: undefined, w: size?.w, h: size?.h };",
     "tests": [
       "test/world/auditrestparty_fires.test.js"
     ]

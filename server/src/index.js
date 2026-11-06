@@ -362,6 +362,7 @@ import { flushAtDrain } from './drainWindows.js';   // COST-1: a drained room le
 import { grantGate, grantModeOf, GRANT_MODES, GRANT_CFG_TTL_MS, validGrantAsk, grantMintGate, grantMarksFor, signGrant, grantBucketIdle, GRANT_TTL_MS, GRANT_SKEW_MS, GRANT_TALLY_MS, grantRenewed, grantCarried, grantHanded, grantSignedHere, GRANT_OPEN_KINDS, GRANT_ROOM_KINDS, grantKindRolled, grantMarksAllow, GRANT_GATE_KEY, grantGateKept, grantGateOf } from '../../src/net/grantLaw.js';   // GRANT2: the spawn grant's law (bible/11-Multiplayer/Spawn-Grants.md); AUDIT TESA III E2-1: its gate kept across a sleep; GRANT2: the spawn grant's law (bible/11-Multiplayer/Spawn-Grants.md)
 import { newGrantMeasure, foldGrantAsk, foldGrantTally, grantMeasureBatch, sealGrantMeasure, GRANT_MEASURE_SIG_HEADER, GRANT_MEASURE_POST_MS, GRANT_RELAY_READER, grantMeasureDue } from '../../src/net/grantMeasure.js';   // GRANT2: and its measure, to the service
 import { foeStatsRefusal } from '../../src/net/foeBounds.js';   // FOE-BOUNDS: the most health a streamed foe can legally have (GRANT9's strip reads it)
+import { gsRunsLayout, layoutBlow, withoutLayout, memoryWithoutLayout, gsWelcomeField } from './gsDungeons.js';   // the game server's dungeons: their layout foes are no client's
 import { seatOf, seatElder, seatStreams, seatTraffic, seatSilent, seatHeardAt, seatInAt, othersInOf } from '../../src/net/seatLive.js';   // FIELD BUGS 2026-10-18d SEAT-LIVE: a dungeon room's seat is a live socket's
 import { FOES_STALE_MS } from './relay.js';   // SEAT-LIVE: the seat's staleness, the page's own (net/wire.js)
 import { FOES_FULL_MS, isRoomKey } from './relay.js';   // FOES-HOLD: a held sender still streaming; AUDIT FOES-HOLD 1: its beat's key
@@ -2416,6 +2417,22 @@ export class Room {
     if (this._all().get(except)?.id !== host) return host;
     return this._hostWalk(except);
   }
+  /** The socket that hosts room `key`'s layout foes: its seat, or none where the game server runs them
+   *  (gsDungeons.js). The seat still holds the room's memory, its loot and its shared encounters. */
+  _layoutHostOf(key) { return gsRunsLayout(this.env, key) ? null : this._hostOf(); }
+  /** Where a world room's blow that names no owner goes: a layout foe's to its layout host, a shared encounter's to
+   *  the seat. */
+  _blowHostOf(key, data) { return layoutBlow(data) ? this._layoutHostOf(key) : this._hostOf(); }
+  /** A foes frame into the room's fan. Where the game server runs the layout, a client's layout run is taken out
+   *  first, and a frame with nothing else in it goes nowhere. */
+  _foesIn(ws, a, data, text, cell, now) {
+    if (!cell && gsRunsLayout(this.env, a.key)) {
+      data = withoutLayout(data);
+      if (!data) return;
+      text = JSON.stringify({ t: 'foes', data });
+    }
+    this._roomFoes = this._foesFan(ws, a, 'foes', data, text, cell, this._roomFoes, now);
+  }
   /** The walk itself - what `_hostOf` answered before SCALE5b. FIELD BUGS 2026-10-18d SEAT-LIVE (net/seatLive.js): a
    *  dungeon room's seat is the eldest of its LIVE sockets - one silent past FOES_STALE_MS with another there to hear it
    *  holds it no longer - and, none live, the eldest; every other room's, the eldest. */
@@ -3991,7 +4008,7 @@ export class Room {
       // SRV-N / SLAM13 (AUDIT SLAM A5): the relay's VERSION rides it (`v`, last), so a client can tell a restarted relay from the one it was talking to, and one built against another law can say so
       const gm = streamsFoes(a.key) ? this._grantWelcome() : '';   // GRANT2: the spawn grants' mode, a cell's (GRANT4: and a world room's)
       const rf = (isCellRoom(a.key) && this._refereesPoses() ? ',"rf":1' : '') + cellsWelcome(a);   // SCALE5b: this cell judges the poses that reach it - a halo's at their full rate; COST-2 (b): and the fine cells this socket covers (`cells`)
-      const welcome = `{"t":"welcome","id":${JSON.stringify(m.id)},"peers":${JSON.stringify(roster)},"host":${JSON.stringify(host)}${ow},"world":${world ?? 'null'},"now":${Date.now()},"v":${JSON.stringify(RELAY_VERSION)}${rf}${gm}${await this._cacheProofField(a.key, who)}${a.ly ? `,"ly":${a.ly}` : ''}}`;   // SCALE5d: and which layer of the place this is
+      const welcome = `{"t":"welcome","id":${JSON.stringify(m.id)},"peers":${JSON.stringify(roster)},"host":${JSON.stringify(host)}${ow},"world":${world ?? 'null'},"now":${Date.now()},"v":${JSON.stringify(RELAY_VERSION)}${rf}${gm}${await this._cacheProofField(a.key, who)}${a.ly ? `,"ly":${a.ly}` : ''}${gsWelcomeField(this.env)}}`;   // SCALE5d: and which layer of the place this is; and the game server that runs the dungeons' foes
       if (!this._send(ws, welcome)) return;
       // AUDIT SCALE II R1-1: `_rfSaid` IS WHAT EVERY SOCKET OF THE SECOND WIRE WAS LAST TOLD - a welcome tells its own
       // socket alone. It was set here from the welcome's word, so a referee begun since the last pose (a Wild zone fighter,
@@ -4067,7 +4084,7 @@ export class Room {
       // host's stamp and was dropped, while its client had already spent its publish clock on it
       if (!final && old && old.by === a.id && now - old.at < WORLD_MIN_MS) return;
       if (final) this._setAttach(ws, { ...a, finalUsed: true });
-      const raw = JSON.stringify(m.data);
+      const raw = JSON.stringify(gsRunsLayout(this.env, a.key) ? memoryWithoutLayout(m.data) : m.data);   // the game server's dungeon: its layout's dead are the server's word
       const chunks = Math.max(1, Math.ceil(raw.length / WORLD_CHUNK));
       const puts = {};
       for (let i = 0; i < chunks; i++) puts[worldChunkKey(i)] = raw.slice(i * WORLD_CHUNK, (i + 1) * WORLD_CHUNK);
@@ -4128,7 +4145,7 @@ export class Room {
       // it the frame is junk, counted (the relay changes nothing inside a record; STAFF-PANEL5-MONSTERS: the Staff Panel's
       // count reads a full one, never changing it - staffFeeds.js staffFoesSeen)
       if (cell && (!Array.isArray(m.data.f) || m.data.f.length > CELL_FRAME_RECORDS_MAX)) { this._junk(ws); return; }
-      this._roomFoes = this._foesFan(ws, a, 'foes', m.data, message, cell, this._roomFoes, now);   // SCALE5b: a method of its own
+      this._foesIn(ws, a, m.data, message, cell, now);
       return;
     }
     if (m.t === 'own') {
@@ -4153,7 +4170,7 @@ export class Room {
       if (!cell && !isWorldRoom(a.key)) return;
       // OWN1: in a world room a blow on a socket's OWN foe (the frame marked `own`) goes to its owner as a cell's does
       const owned = cell || m.data.own === 1;
-      const host = owned ? hitOwnerOf(m.data) : this._hostOf();
+      const host = owned ? hitOwnerOf(m.data) : this._blowHostOf(a.key, m.data);
       if (!host || host === a.id) return;
       // AUDIT WORLD6b A1: the ROUTE is resolved before anything is spent - a `to` that names no socket in the room (a
       // peer gone, or a name a hostile client made up) delivers nothing, buys nothing, and is counted as junk (AUDIT

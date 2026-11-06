@@ -8,7 +8,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import * as acorn from 'acorn';
-import { validFoeRecord, hitPoisonOf, hitSpellOf, FOE_HEALTH_MAX, FOE_LEVEL_MAX, FOES_FRAME_MAX, PARTY_MAX } from '../../src/net/wire.js';
+import { validFoeRecord, hitPoisonOf, hitSpellOf, FOE_HEALTH_MAX, FOE_LEVEL_MAX, FOES_FRAME_MAX, PARTY_MAX, FOE_TYPE_MAX } from '../../src/net/wire.js';
 import { ELITE_FOE_MULTIPLIER } from '../../src/world/spawnedDungeons.js';
 import { blowClassOf } from '../../src/ai/puppetBlows.js';   // AUDIT FEUD: the hit door builds a blow's class whenever its weakness rides (the real one)
 import { feudWeakBlow } from '../../src/systems/feudLedger.js';   // AUDIT FEUD: ...asked of the real test (none registered here)
@@ -23,26 +23,27 @@ const TRAIT_DOORS = { strikeTraits, traitWire, traitWireKey, readTraitWire, trai
 const D = readFileSync(new URL('../../src/scenes/dungeonContext.js', import.meta.url), 'utf8');
 const W = readFileSync(new URL('../../src/scenes/world.js', import.meta.url), 'utf8');
 const AST = acorn.parse(D, { ecmaVersion: 'latest', sourceType: 'module' });
+// the ask's reader, its gap and the encounters' cap live in the module the host and the game server both import;
+// a name the host does not declare is read there, and mounted, so it sees this mount's species
+const ENC = readFileSync(new URL('../../src/systems/dungeon/roomEncounters.js', import.meta.url), 'utf8');
+const ENC_AST = acorn.parse(ENC, { ecmaVersion: 'latest', sourceType: 'module' });
 
-function find(pred) {
+function find(pred, ast = AST) {
   let hit = null;
   (function walk(n) {
     if (!n || typeof n.type !== 'string' || hit) return;
     if (pred(n)) { hit = n; return; }
     for (const k of Object.keys(n)) { const v = n[k]; if (Array.isArray(v)) v.forEach(walk); else if (v && typeof v.type === 'string') walk(v); }
-  })(AST);
+  })(ast);
   return hit;
 }
-const fnSrc = (name) => {
-  const n = find((x) => x.type === 'FunctionDeclaration' && x.id?.name === name);
-  assert.ok(n, `src has function ${name}`);
-  return D.slice(n.start, n.end);
+const either = (pred, what) => {
+  const n = find(pred), e = n ? null : find(pred, ENC_AST);
+  assert.ok(n || e, what);
+  return n ? D.slice(n.start, n.end) : ENC.slice(e.start, e.end);
 };
-const declSrc = (name) => {
-  const n = find((x) => x.type === 'VariableDeclaration' && x.declarations.some((d) => d.id?.name === name));
-  assert.ok(n, `src declares ${name}`);
-  return D.slice(n.start, n.end);
-};
+const fnSrc = (name) => either((x) => x.type === 'FunctionDeclaration' && x.id?.name === name, `src has function ${name}`);
+const declSrc = (name) => either((x) => x.type === 'VariableDeclaration' && x.declarations.some((d) => d.id?.name === name), `src declares ${name}`);
 const scoped = (state) => new Proxy(state, {
   has: (t, k) => k !== '__s',
   get: (t, k) => (k === Symbol.unscopables ? undefined : (k in t ? t[k] : globalThis[k])),
@@ -53,7 +54,7 @@ const mount = (body, state) => new Function('__s', `with (__s) { ${body} }`)(sco
 const surplusSrc = () => ['FOE_SEQ_MAX_SURPLUS', '_surplus', '_surplusPending', '_hiddenFrom', '_layoutMismatchSaid'].map(declSrc).join('\n') + '\n' + ['sayLayoutMismatch', 'hideBeyondHostLayout', 'surplusRecord', 'dropSurplus', 'clearSurplus'].map(fnSrc).join('\n');
 const tick = () => new Promise((r) => setTimeout(r, 0));
 
-const CONSTS = ['REST_ASK_WAIT_MS', 'REST_ASK_GAP_MS', 'REST_ASK_BAND_MAX', 'SHARED_FOES_MAX', 'XF_WHOLE', 'HIT_POS_MAX', 'HIT_DMG_MAX', 'q2', 'q3'];   // XF_WHOLE's declaration names XF_STANDING too
+const CONSTS = ['REST_ASK_WAIT_MS', 'REST_ASK_GAP_MS', 'REST_ASK_BAND_MAX', 'REST_ASK_POS_MAX', 'SHARED_FOES_MAX', 'XF_WHOLE', 'HIT_POS_MAX', 'HIT_DMG_MAX', 'q2', 'q3'];   // XF_WHOLE's declaration names XF_STANDING too
 const consts = () => CONSTS.map(declSrc).join('\n');
 const K = mount(`${consts()}\nreturn { ${CONSTS.join(', ')} };`, {});
 
@@ -74,7 +75,7 @@ function restDoors(over = {}) {
     ...TRAIT_DOORS,   // AUDIT WORLD-EVENTS: the trait doors roomRecord, applyFoeRecord and setAuthority call
     opts: { selfId: () => null, onActions: (d) => { asked.push(d); return true; } },
     _authority: true, lastPlayerFeet: [1.234, 2, 3.456], _motorYaw: 0.5, _locationKey: 'dungeon:7', _restAskAt: null, _restAskSentAt: -Infinity,   // AUDIT III E1: the joiner's own last ask
-    _askAt: new Map(), ENEMY_BASICS: { 5: {}, 9: {} }, clock: 1000,
+    _askAt: new Map(), ENEMY_BASICS: { 5: {}, 9: {} }, FOE_TYPE_MAX, clock: 1000,
     _spawnEncounter: (hit, o) => { spawned.push([hit, o]); return Promise.resolve(null); },
     // AUDIT REST II F1 (RE-AIMED): a joiner asks only where the host's own placement finds a spot outside a fire's ward
     // (encounterSpot), and a night running hears the ask at once (ambushNight) - here a spot stands and no night runs
@@ -87,6 +88,9 @@ function restDoors(over = {}) {
   const doors = mount(`
     ${consts()}
     ${declSrc('onlineRoom')}
+    ${declSrc('point')}
+    ${fnSrc('readRestAsk')}
+    ${fnSrc('restAskDue')}
     ${fnSrc('restEncounter')}
     ${fnSrc('roomEncounterComing')}
     ${fnSrc('roomEncounterAsked')}
@@ -137,7 +141,7 @@ test('REST-SYNC: the host stands a joiner\'s ask by the JOINER\'s feet, shared -
   assert.equal(h.roomEncounterAsked('peerA', ask), true, 'and the next rest\'s, past the gap');
   const bad = restDoors({ opts: { selfId: () => 'host', onActions: () => true } });
   for (const [why, rs] of [
-    ['no species', { ...ask, t: 77 }], ['a species not whole', { ...ask, t: 5.5 }],
+    ['no species', { ...ask, t: 77 }], ['a species not whole', { ...ask, t: 5.5 }], ['a species past any kind', { ...ask, t: FOE_TYPE_MAX + 1 }],
     ['a band past any rest', { ...ask, hi: K.REST_ASK_BAND_MAX + 1 }], ['a band upside down', { ...ask, lo: 21 }], ['a band below the feet', { ...ask, lo: -1 }],
     ['feet out of reach', { ...ask, f: [K.HIT_POS_MAX * 2, 0, 0] }], ['feet not numbers', { ...ask, f: [0, NaN, 0] }], ['two feet', { ...ask, f: [0, 0] }],
   ]) assert.equal(bad.roomEncounterAsked('peerC', rs), false, why);

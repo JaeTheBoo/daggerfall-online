@@ -2,8 +2,9 @@
 // The game server's own frames, shared by the client that sends them and the server that reads them.
 // A movement frame is one call the client made to its PlayerMotor's update: the server replays the
 // same calls, so an honest client and the server land in the same place.
-import { hitPoisonOf } from './wire.js';
+import { hitPoisonOf, FOE_SEQ_MAX } from './wire.js';
 import { NUMBER_BODY_PARTS } from '../systems/armorMaterials.js';
+import { readRestAsk } from '../systems/dungeon/roomEncounters.js';
 
 /** The most frames one input batch carries; a batch goes up every 50 ms. */
 export const IN_FRAMES_MAX = 64;
@@ -97,29 +98,42 @@ export function readFix(/** @type {any} */ frame) {
 }
 
 /**
- * A blow on one of the server's foes, as a client's `hit` frame carries it: the layout foe `i`, the blow's `kind` and
- * the client's own number `dmg`. The server rolls a melee blow itself and reads `dmg` only for the kinds it does not
- * judge yet. Null for anything malformed.
- * @returns {{ i: number, kind: 'melee'|'arrow'|'spell', dmg: number }|null}
+ * Whether a frame names one of the server's foes: a layout foe by its index, or with `xs` 1 a rest's encounter by the
+ * room's number for it, which counts from 1 as a room host's does.
+ */
+const servedFoe = (/** @type {any} */ frame) =>
+  (frame.xs == null || frame.xs === 1) && count(frame.i) && (frame.xs === 1 ? frame.i >= 1 && frame.i <= FOE_SEQ_MAX : frame.i < GS_FOES_MAX);
+
+/**
+ * A blow on one of the server's foes, as a client's `hit` frame carries it: the foe `i` (with `xs` a rest's
+ * encounter), the blow's `kind` and the client's own number `dmg`. The server rolls a melee blow itself and reads
+ * `dmg` only for the kinds it does not judge yet. Null for anything malformed.
+ * @returns {{ i: number, kind: 'melee'|'arrow'|'spell', dmg: number, xs?: true }|null}
  */
 export function readGsHit(/** @type {any} */ frame) {
-  if (!frame || !count(frame.i) || frame.i >= GS_FOES_MAX) return null;
+  if (!frame || !servedFoe(frame)) return null;
   if (frame.kind != null && !GS_HIT_KINDS.includes(frame.kind)) return null;
   if (frame.dmg != null && !(finite(frame.dmg) && frame.dmg >= 0)) return null;
   const kind = /** @type {'melee'|'arrow'|'spell'} */ (frame.kind ?? 'melee');
-  return { i: frame.i, kind, dmg: Math.min(GS_HIT_DMG_MAX, frame.dmg ?? 0) };
+  return { i: frame.i, kind, dmg: Math.min(GS_HIT_DMG_MAX, frame.dmg ?? 0), ...(frame.xs === 1 ? { xs: /** @type {true} */ (true) } : {}) };
 }
 
 /**
- * @typedef {{ i: number, dmg: number, far: boolean, mh: number[], pt: number|null, bp: number }} GsHarm
- * A foe's melee blow at this player, rolled on the server: the layout foe `i` and the damage `dmg` it landed (0 a
- * miss). `far` is set when the swing did not reach. `mh` holds each monster hit that set off its rider, and `pt` the
- * poison its blade dosed, or null. `bp` is the body part the blow found, or -1 when it found none.
+ * A rest's ask for its encounter, as a client's `rest` frame carries it (`rs`, the act frame's own), read as a room's
+ * host reads the same ask. Null for anything malformed; a species no table gives is the server's to refuse.
+ */
+export const readGsRest = (/** @type {any} */ frame) => (frame && typeof frame === 'object' ? readRestAsk(frame.rs) : null);
+
+/**
+ * @typedef {{ i: number, dmg: number, far: boolean, mh: number[], pt: number|null, bp: number, xs?: true }} GsHarm
+ * A foe's melee blow at this player, rolled on the server: the foe `i` (with `xs` a rest's encounter) and the damage
+ * `dmg` it landed (0 a miss). `far` is set when the swing did not reach. `mh` holds each monster hit that set off its
+ * rider, and `pt` the poison its blade dosed, or null. `bp` is the body part the blow found, or -1 when it found none.
  */
 
 /** A `harm` frame as the client takes it, or null for anything malformed. @returns {GsHarm|null} */
 export function readGsHarm(/** @type {any} */ frame) {
-  if (!frame || !count(frame.i) || frame.i >= GS_FOES_MAX) return null;
+  if (!frame || !servedFoe(frame)) return null;
   if (!finite(frame.dmg) || frame.dmg < 0) return null;
   const hits = frame.mh ?? [];
   if (!Array.isArray(hits) || hits.length > GS_HARM_HITS_MAX || !hits.every((hit) => finite(hit) && hit > 0)) return null;
@@ -127,7 +141,8 @@ export function readGsHarm(/** @type {any} */ frame) {
   if (frame.pt != null && poison == null) return null;
   if (frame.bp != null && !(count(frame.bp) && frame.bp < NUMBER_BODY_PARTS)) return null;
   const bound = (/** @type {number} */ value) => Math.min(GS_HIT_DMG_MAX, value);
-  return { i: frame.i, dmg: bound(frame.dmg), far: frame.far === 1, mh: hits.map(bound), pt: poison, bp: frame.bp ?? -1 };
+  const encounter = frame.xs === 1 ? { xs: /** @type {true} */ (true) } : {};
+  return { i: frame.i, dmg: bound(frame.dmg), far: frame.far === 1, mh: hits.map(bound), pt: poison, bp: frame.bp ?? -1, ...encounter };
 }
 
 /**

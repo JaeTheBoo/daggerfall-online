@@ -2,21 +2,30 @@
 // says it runs the foes streams them as a room host streams its own, so this client stands every layout
 // foe as a puppet. While it does, the dungeon takes no foes frame from the relay and never steps its own
 // foes, and a blow on a layout foe goes to the game server, not to the relay's host. A foe's blow at this
-// player is rolled there too: its `harm` frame lands here, and the dungeon rolls none of its own.
+// player is rolled there too: its `harm` frame lands here, and the dungeon rolls none of its own. A rest's
+// encounter is the server's as well: the rest's ask goes up as a `rest` frame, where it would go to the
+// relay's host, and a blow on the encounter it stands goes to the server too.
 import { GS_FOE_OWNER, GS_HIT_KINDS, GS_HIT_DMG_MAX, readGsHarm } from '../net/gsWire.js';
 import { applyingOwnerTm } from '../net/ownerClock.js';
 import { foeDamageScaled, tellPlayerStruck } from '../combat/formulas.js';
 
-/** A blow on a layout foe by its index: not a shared encounter's, an owned foe's, a ship's or a companion's. */
-export const layoutBlow = (d) =>
-  !!d && typeof d === 'object' && Number.isInteger(d.i) && d.i >= 0 && d.own !== 1 && d.xs !== 1 && d.nv == null && d.al == null && d.fb == null && d.cs == null;
+/** A blow by this player's own hand on a foe the room shares: not an owned foe's, a ship's or a companion's. */
+const ownBlow = (blow) =>
+  !!blow && typeof blow === 'object' && Number.isInteger(blow.i) && blow.own !== 1 && blow.nv == null && blow.al == null && blow.fb == null && blow.cs == null;
+
+/** A blow on a layout foe by its index. */
+export const layoutBlow = (blow) => ownBlow(blow) && blow.i >= 0 && blow.xs !== 1;
+
+/** A blow on a rest's encounter by the room's number for it, which counts from 1. */
+export const encounterBlow = (blow) => ownBlow(blow) && blow.i >= 1 && blow.xs === 1;
 
 /** The server's `hit` frame for a client's blow, or null for a kind the server takes none of. */
-export function gsHitOf(d) {
-  const kind = d.kind ?? 'melee';
+export function gsHitOf(blow) {
+  const kind = blow.kind ?? 'melee';
   if (!GS_HIT_KINDS.includes(kind)) return null;
-  if (kind === 'melee') return { t: 'hit', i: d.i, kind };
-  return { t: 'hit', i: d.i, kind, dmg: Number.isFinite(d.dmg) && d.dmg > 0 ? Math.min(GS_HIT_DMG_MAX, d.dmg) : 0 };
+  const encounter = blow.xs === 1 ? { xs: 1 } : {};
+  if (kind === 'melee') return { t: 'hit', i: blow.i, kind, ...encounter };
+  return { t: 'hit', i: blow.i, kind, dmg: Number.isFinite(blow.dmg) && blow.dmg > 0 ? Math.min(GS_HIT_DMG_MAX, blow.dmg) : 0, ...encounter };
 }
 
 /**
@@ -57,16 +66,23 @@ export function createGsFoesHost(session, modes, { send, log = console.info }) {
     modes.applyDungeonFoes = (id, data) => (live && id !== GS_FOE_OWNER ? false : own(id, data));
   }
 
-  /** A blow the session would send the relay's host goes to the game server while it runs the foes. */
-  const route = (s) => {
-    if (!s || routed.has(s) || typeof s.sendHit !== 'function') return;
-    routed.add(s);
-    const own = s.sendHit.bind(s);
-    s.sendHit = (data) => {
-      if (!live || !inDungeon() || !layoutBlow(data)) return own(data);
+  /**
+   * A blow the session would send the relay's host goes to the game server while it runs the foes, and so does a
+   * rest's ask: an act frame that carries `rs` carries nothing else, so it goes up whole as a `rest` frame. It is
+   * true when the socket took it, and the rest then breaks once, as it does for an ask the relay took.
+   */
+  const route = (relay) => {
+    if (!relay || routed.has(relay) || typeof relay.sendHit !== 'function') return;
+    routed.add(relay);
+    const own = relay.sendHit.bind(relay);
+    relay.sendHit = (data) => {
+      if (!live || !inDungeon() || !(layoutBlow(data) || encounterBlow(data))) return own(data);
       const hit = gsHitOf(data);
       return hit ? send(hit) : false;
     };
+    if (typeof relay.sendAct !== 'function') return;
+    const ownAct = relay.sendAct.bind(relay);
+    relay.sendAct = (data) => (live && inDungeon() && data?.rs != null ? send({ t: 'rest', rs: data.rs }) : ownAct(data));
   };
 
   return {

@@ -129,7 +129,7 @@ export function createRoomPool({ count, setup = {}, log = console.log, reportMs 
   }, reportMs);
 
   return {
-    /** @param {{ ws: any, room: string, who: { s: string, n: string, rc?: number, ci?: string, lv?: number }, hello: { tok: string, stats?: any, id?: string } }} seat */
+    /** @param {{ ws: any, room: string, who: { s: string, n: string, rc?: number, ci?: string, lv?: number, cl?: number, wa?: [number, 0|1] }, hello: { tok: string, stats?: any, id?: string, sheet?: any } }} seat */
     join({ ws, room, who, hello }) {
       const slot = slots[workerOf(room, count)];
       if (!slot.worker) {
@@ -139,7 +139,7 @@ export function createRoomPool({ count, setup = {}, log = console.log, reportMs 
       const id = nextId++;
       sockets.set(id, { ws, slot });
       slot.seats.add(id);
-      enqueue(slot, JOIN, id, { room, who: { s: who.s, n: who.n, rc: who.rc, ci: who.ci, lv: who.lv }, hello: { tok: hello.tok, stats: hello.stats, id: hello.id } });
+      enqueue(slot, JOIN, id, { room, who: { s: who.s, n: who.n, rc: who.rc, ci: who.ci, lv: who.lv, cl: who.cl, wa: who.wa }, hello: { tok: hello.tok, stats: hello.stats, id: hello.id, sheet: hello.sheet } });
       return {
         frame: (text) => {
           if (sockets.has(id)) enqueue(slot, FRAME, id, text);

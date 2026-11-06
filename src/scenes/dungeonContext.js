@@ -228,7 +228,8 @@ import { bindQuestFoeHost, placeFoeEnv, entityOccupancy, partyOnlyQuestShare } f
 import { puppetLead } from './puppetLead.js';   // DESYNC-ZERO: a moving puppet leads its last word
 import { appliedOwnerTm } from '../net/ownerClock.js';   // OWNER-CLOCK: and by its owner's clock, where the frame says it
 import { validQuestTags, questMarkerYields, QUEST_PUPPETS_MAX, validLooseSeqs, companionNames, PEER_REVENANT_PUPPETS_MAX } from './exteriorFoes.js';   // QUEST-PARTY phase 3c: the party's quest words and the marker's law, one home   // B1: quest foes ride this pool   // RE1: the placement ring's env over this host's collider
-import { placeFoeFreely, PLACE_FOE_DEFAULTS, sceneMarkerMover } from '../systems/quest/sceneMount.js';   // RE1: FoeSpawner.PlaceFoeFreely, the one home; AUDIT III E1: its numbers, a joiner's spot held to them; TOTEM-CAGE: GetDaggerfallMarker's motion
+import { placeFoeFreely, sceneMarkerMover } from '../systems/quest/sceneMount.js';   // RE1: FoeSpawner.PlaceFoeFreely, the one home; TOTEM-CAGE: GetDaggerfallMarker's motion
+import { REST_ASK_WAIT_MS, REST_ASK_GAP_MS, SHARED_FOES_MAX, XF_WHOLE, XF_STANDING, readRestAsk, restAskDue, askedSpotStands, encounterSpotIn } from '../systems/dungeon/roomEncounters.js';   // the rest's ask and the room's encounters, judged as the game server judges them
 import { dungeonQuestSpawnSpots } from '../systems/quest/place.js';   // FIELD BUGS 29h (BOUNTY-LAIR)
 import { fieldOfView } from '../ui/viewSettings.js';   // RE1: the ring needs the view cone the LOS arm avoids
 import { dungeonKey } from '../systems/song/songManager.js';
@@ -399,20 +400,6 @@ const HIT_POS_MAX = 1e6;
 // through the kill door. The exterior twin has carried this bound since WORLD6b (exteriorFoes.js:"_owners.delete(from)"); the dungeon
 // had none. Past anything a legal swing, shaft or blast can roll.
 const HIT_DMG_MAX = 10000;
-/** REST-SYNC: a joiner's ask is answered - or given up on - inside this long: its rest breaks once, at the next hour. */
-export const REST_ASK_WAIT_MS = 15000;
-/** REST-SYNC: one ask a player this often (a rest breaks at its first encounter; an honest client asks once a rest). */
-export const REST_ASK_GAP_MS = 20000;
-/** REST-SYNC: the widest band an ask may name - IntermittentEnemySpawn's dungeon arm is 20 (encounters.js). */
-export const REST_ASK_BAND_MAX = 64;
-/** AUDIT III E1: how far a joiner's spot may sit off what the placement could have found - the ask's 0.01 rounding of
- *  the feet and the spot, and a ray's grazing, never a room's worth. */
-export const REST_ASK_SPOT_SLACK = 0.05;
-/** REST-SYNC: the most shared encounters one frame carries (the standing first) - a rest spawns one; past any honest room. */
-export const SHARED_FOES_MAX = 32;
-/** REST-SYNC's `xf` on a full frame: every shared foe listed (XF_WHOLE), or - RPT1026-ITEMS BODY-CAP - every standing one,
- *  the cap having shed bodies past SHARED_FOES_MAX (XF_STANDING). An older build reads only XF_WHOLE. */
-export const XF_WHOLE = 1, XF_STANDING = 2;
 /** AUDIT FINAL F7: how long a death's record names the joiner whose blow it was (roomRecord's `v`) - two of the stream's
  *  full frames (net/online.js FOES_FULL_MS, 2000), so the one that heals a dropped delta carries it too. The name is for
  *  the joiner's own kill door, which hears the death once, as it lands; a corpse that named its striker for as long as it
@@ -2934,11 +2921,8 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
   // the same chain as the load loop, at the classic minimum distance
   // from the player (CreateFoeSpawner's placement compressed to the
   // eight compass points, floor-landed, nearest workable first).
-  /** RE1: DFU's spawner is a MonoBehaviour that retries every frame
-   *  for free; a bounded loop is the port's own call, so a spawn that
-   *  cannot find a spot in a sealed room does not spin. The same bound
-   *  the enchantment stander uses. */
-  const ENCOUNTER_PLACE_ATTEMPTS = 12;
+  /** A fire's ward, online alone: offline the fires are cooking and camp points, and the rest is DFU's. */
+  const restWarded = (p) => sharedClockOn() && inFireWard(dungeonFires, p);
   /** AUDIT REST II F1: THE SPOT A RESTING ENCOUNTER STANDS ON, ONE HOME - DFU's placement (PlaceFoeFreely, bounded at
    *  ENCOUNTER_PLACE_ATTEMPTS) round `feet` looking `yaw`, online never inside a fire's ward; null where none is found.
    *  The host stands its foe here (_spawnEncounter, below), and a joiner asks the host for one only where this finds a
@@ -2954,31 +2938,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
       fovDegrees: fieldOfView() * 180 / Math.PI,   // fieldOfView() answers RADIANS
       isOccupied: entityOccupancy((f) => f.ai?.feet, () => foes, feet),
     });
-    let spot = null;
-    for (let i = 0; i < ENCOUNTER_PLACE_ATTEMPTS && !spot; i++) {
-      spot = placeFoeFreely(env, { minDistance, maxDistance, lineOfSightCheck });
-      if (spot && sharedClockOn() && inFireWard(dungeonFires, spot)) spot = null;   // AUDIT REST-PARTY C1: online alone - offline the fires are cooking and camp points and the rest is DFU's (Rest-Arc.md section 11, OPEN 8), its ambushes with it   // REST3: a placed fire's ward (OPEN 9) - no wandering spawn stands within 15 m; the next attempt
-    }
-    return spot;
-  }
-  /** AUDIT III E1: THE SPOT A JOINER'S PLACEMENT FOUND, STOOD WHERE IT HOLDS. F1 had the joiner run encounterSpot before
-   *  it asked, and the host ran it again - two trials of the same dice, so in a fire room 24-30 m across the joiner
-   *  asked where the host then stood nothing (its night broken for nothing, F1 again by chance) and kept quiet where the
-   *  host would have stood one. The ask carries the joiner's spot (`rs.s`) and the host stands its foe there - held to
-   *  what the placement asks of a spot it finds: inside the band round the feet, no wall between (the ring's own
-   *  ray), a floor its separation under it, open space (the collider and the room's foes), and online outside a fire's
-   *  ward. Null where it fails, and the host searches for itself as before. */
-  function askedSpotStands(s, { minDistance, maxDistance }, feet) {
-    const C = PLACE_FOE_DEFAULTS, e = REST_ASK_SPOT_SLACK;
-    const o = [feet[0], feet[1] + 0.9, feet[2]];
-    const dx = s[0] - o[0], dz = s[2] - o[2], d = Math.hypot(dx, dz);
-    if (!(d >= minDistance - e && d <= maxDistance + e) || d < e) return null;
-    if (collider.raycastHit(o, [dx / d, 0, dz / d], d).dist < d - e) return null;
-    if (!(Math.abs(collider.raycastHit(s, [0, -1, 0], C.maxFloorDistance).dist - C.separationDistance) <= e)) return null;
-    const p = { x: s[0], y: s[1], z: s[2] };
-    if (collider.sphereOverlaps(s, C.overlapSphereRadius) || entityOccupancy((f) => f.ai?.feet, () => foes, feet)(p, C.overlapSphereRadius)) return null;
-    if (sharedClockOn() && inFireWard(dungeonFires, p)) return null;
-    return p;
+    return encounterSpotIn(env, { minDistance, maxDistance, lineOfSightCheck }, restWarded);
   }
   /** RE1: the rest interruption, stood through DFU's own placement.
    *
@@ -3000,7 +2960,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
   async function _spawnEncounter({ mobileType, minDistance, maxDistance, lineOfSightCheck }, { feet = lastPlayerFeet, yaw = _motorYaw, shared = false, asked = null, revenant = null, lairStand = false } = {}) {   // RVN7d: a rest's revenant (its record), found in its lair   // REST-SYNC: a joiner's feet when the host stands it by them; `shared` the room's; AUDIT III E1: `asked` the joiner's spot
     if (!feet || !foeDeps) return null;
     if (!ENEMY_BASICS[mobileType]) return null;
-    const spot = (asked && askedSpotStands(asked, { minDistance, maxDistance }, feet)) || encounterSpot({ minDistance, maxDistance, lineOfSightCheck }, feet, yaw);   // AUDIT REST II F1: the one placement, the joiner's ask's too; AUDIT III E1: the spot the joiner's found, where it holds
+    const spot = (asked && askedSpotStands(asked, { minDistance, maxDistance }, feet, { collider, occupied: entityOccupancy((f) => f.ai?.feet, () => foes, feet), warded: restWarded })) || encounterSpot({ minDistance, maxDistance, lineOfSightCheck }, feet, yaw);   // the spot the joiner's placement found, where it holds; else the one placement, the joiner's ask's too
     if (!spot) return null;
     ambushNight();   // AUDIT REST-PARTY A1: a night running now (restAct.js runRestNight) breaks at its next sub-tick - the foe stands after the awaits below
     // FinalizeFoe (FoeSpawner.cs:210-226): a flier hangs 1.5 above the
@@ -3073,21 +3033,14 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
     _restAskAt = null;
     return true;
   }
-  /** REST-SYNC: the host's half of a joiner's ask - one a REST_ASK_GAP_MS a player, the species a foe, the band a rest's,
-   *  the feet inside the dungeon's reach; the encounter stood shared by those feet. */
+  /** The host's half of a joiner's ask, judged as the game server judges one (systems/dungeon/roomEncounters.js): the
+   *  ask a rest's, one a REST_ASK_GAP_MS a player; the encounter stood shared by the joiner's feet. */
   const _askAt = new Map();
   function roomEncounterAsked(id, rs) {
-    if (!_authority || !onlineRoom() || typeof id !== 'string' || !rs || typeof rs !== 'object' || Array.isArray(rs)) return false;
-    const t = rs.t, lo = rs.lo, hi = rs.hi;
-    if (!Number.isInteger(t) || !ENEMY_BASICS[t]) return false;
-    if (!(Number.isFinite(lo) && Number.isFinite(hi) && lo >= 0 && hi >= lo && hi <= REST_ASK_BAND_MAX)) return false;
-    const f = Array.isArray(rs.f) && rs.f.length === 3 && rs.f.every((v) => Number.isFinite(v) && Math.abs(v) <= HIT_POS_MAX) ? [rs.f[0], rs.f[1], rs.f[2]] : null;
-    if (!f) return false;
-    const now = Date.now();
-    if (now - (_askAt.get(id) ?? -Infinity) < REST_ASK_GAP_MS) return false;
-    _askAt.set(id, now);
-    const s = Array.isArray(rs.s) && rs.s.length === 3 && rs.s.every((v) => Number.isFinite(v) && Math.abs(v) <= HIT_POS_MAX) ? [rs.s[0], rs.s[1], rs.s[2]] : null;   // AUDIT III E1: the joiner's spot (a client a build behind sends none)
-    _spawnEncounter({ mobileType: t, minDistance: lo, maxDistance: hi, lineOfSightCheck: rs.v === 1 }, { feet: f, yaw: Number.isFinite(rs.y) ? rs.y : 0, shared: true, asked: s })
+    if (!_authority || !onlineRoom() || typeof id !== 'string') return false;
+    const ask = readRestAsk(rs);
+    if (!ask || !ENEMY_BASICS[ask.t] || !restAskDue(_askAt, id, Date.now())) return false;
+    _spawnEncounter({ mobileType: ask.t, minDistance: ask.lo, maxDistance: ask.hi, lineOfSightCheck: ask.v }, { feet: ask.f, yaw: ask.y, shared: true, asked: ask.s })
       .catch((e) => console.error('[online] a joiner\'s rest encounter could not stand:', e));
     return true;
   }
@@ -9924,10 +9877,10 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
       playPlayerVoice(audio, playerPainVoice(playerEntity, dmg));
     },
     /** A foe's blow at me that the game server rolled (gsFoesHost.js), landed as a puppet's blow at me lands: once, on
-     *  a room foe the server streams (a layout foe, or a surplus puppet past my layout). False for a foe this dungeon
-     *  does not hold, or holds dead, and for a blow at me dead: the server may still hold my body. */
+     *  a room foe the server streams (a layout foe, a surplus puppet past my layout, or a rest's encounter, `xs`). False
+     *  for a foe this dungeon does not hold, or holds dead, and for a blow at me dead: the server may still hold my body. */
     servedFoeBlow(harm) {
-      const foe = _foesFrom !== GS_FOE_OWNER ? null : harm.i < _layoutFoes ? foes[harm.i] : _surplus.get(harm.i);
+      const foe = _foesFrom !== GS_FOE_OWNER ? null : harm.xs ? _sharedById.get(harm.i) : harm.i < _layoutFoes ? foes[harm.i] : _surplus.get(harm.i);
       if (!foe || foe.dead || !(playerEntity.health > 0)) return false;
       resolveFoeMelee(foe, lastPlayerFeet, { vsPlayer: true, served: harm });
       return true;

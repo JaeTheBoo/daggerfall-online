@@ -3,6 +3,7 @@
 // sprite, on the server's walls. A melee blow a seat claims is judged and rolled here, so no client says
 // what its sword did, and so is a foe's blow at the seat it hunts. What goes out is the room host's foes
 // frame: a client stands these foes as puppets, as it stands the foes of another player who hosts the room.
+// The mods an online client loads stand its foes here too (mods.js), so the server rolls the client's tables.
 import { SIM_TICK_MS } from '../../src/sim/index.js';
 import { collectDungeonEnemies, dungeonPlace, layoutFoeYawDeg } from '../../src/characters/dungeonEnemies.js';
 import { ENEMY_BASICS, enemyEntityType, isClassEnemyId } from '../../src/characters/enemy/enemyBasics.js';
@@ -27,7 +28,10 @@ import { FOES_FULL_MS, FOE_HEALTH_MAX, FOE_LEVEL_MAX, HIT_HZ_MAX } from '../../s
 import { OWNER_TM_MOD } from '../../src/net/ownerClock.js';
 import { GS_FOES_MS } from '../../src/net/gsWire.js';
 import { dungeonRespawnMsAt, dungeonRespawnDue, sweepRespawns, RESPAWN_SWEEP_S } from '../../src/systems/dungeon/dungeonRespawn.js';
+import { XF_WHOLE, XF_STANDING, REST_ASK_GAP_MS } from '../../src/systems/dungeon/roomEncounters.js';
 import { stockSheet } from './character.js';
+import { RestEncounters } from './restEncounters.js';
+import { installRoomMods, foeTexture } from './mods.js';
 
 /** A foe hunts the seat that struck it last for this long, whoever stands nearer. */
 export const STRUCK_BY_MS = 5000;
@@ -76,6 +80,7 @@ export class RoomFoes {
    *   levels.js: its walls, its laid-out blocks, its location and the game's files.
    */
   constructor({ level, log = () => {}, rolls = Math.random }) {
+    installRoomMods({ log });
     this.level = level;
     this.log = log;
     this.rolls = rolls;
@@ -87,6 +92,8 @@ export class RoomFoes {
     /** The level the roster was drawn at: the first seat's. */
     this.playerLevel = 1;
     this.ready = null;
+    /** Whether the layout's foes stand. No encounter stands before them, so a full frame's count is the layout's. */
+    this.laidOut = false;
     /** The dungeon's respawn time. A room the server builds is a MAPS.BSA dungeon, never one of the zone's. */
     this.respawnMs = dungeonRespawnMsAt(level.location);
     this.sweptAt = -Infinity;
@@ -100,6 +107,8 @@ export class RoomFoes {
     this.textures = new Map();
     /** Per seat: its blows landed and refused, and its frame bucket. */
     this.seats = new WeakMap();
+    /** The rest encounters the room's seats asked for, which hunt beside the layout's foes and never respawn. */
+    this.rest = new RestEncounters(this);
   }
 
   /** Stands the layout's foes at a player's level, once; later calls get the same promise. */
@@ -125,6 +134,7 @@ export class RoomFoes {
     }
     built.forEach((f, i) => (f.i = i));
     this.foes = built;
+    this.laidOut = true;
     this.owed = true;
   }
 
@@ -146,7 +156,7 @@ export class RoomFoes {
     const kind = basics ? enemyEntityType(e.mobileType) : null;
     if (!basics?.maleTexture || (kind !== 'monster' && kind !== 'class')) return null;
     const gender = MobileUnit.resolveGender(e.gender, basics, e.mobileType);
-    const tex = this._texture(gender === 'female' ? basics.femaleTexture : basics.maleTexture);
+    const tex = await foeTexture(gender === 'female' ? basics.femaleTexture : basics.maleTexture, (archive) => this._texture(archive));
     const idleH = idleSpriteHeight(tex);
     const behaviour = basics.behaviour ?? 'General';
     const { collider, waterSurfaceYAt } = this.level;
@@ -238,11 +248,11 @@ export class RoomFoes {
   step(nowMs, players) {
     const dt = this.lastMs == null ? SIM_TICK_MS / 1000 : foeFrameDt(Math.max(0, nowMs - this.lastMs) / 1000);
     this.lastMs = this.nowMs = nowMs;
-    if (!this.foes.length) return;
+    if (!this.foes.length && !this.rest.size) return;
     this._respawn(nowMs);
     const bodies = [];
     for (const seat of players.values()) if (seat.shadow?.anchored && seat.shadow.motor) bodies.push({ seat, feet: seat.shadow.motor.pos });
-    for (const f of this.foes) {
+    for (const f of this.rest.size ? [...this.foes, ...this.rest.values()] : this.foes) {
       if (f.dead) continue;
       const j = (f.trailN++ % TRAIL_TICKS) * 3;
       f.trail[j] = f.ai.feet[0];
@@ -304,6 +314,7 @@ export class RoomFoes {
     const m = seat.shadow?.anchored ? seat.shadow.motor : null;
     if (!m || f.dead) return null;
     const harm = { t: 'harm', i: f.i, dmg: 0 };
+    if (f.enc) harm.xs = 1;
     if (!foeMeleeReaches(f.ai, m.pos)) harm.far = 1;
     else {
       const hits = [];
@@ -325,7 +336,7 @@ export class RoomFoes {
 
   _seat(seat, nowMs) {
     let s = this.seats.get(seat);
-    if (!s) this.seats.set(seat, (s = { landed: 0, refused: 0, bank: { n: HIT_HZ_MAX, at: nowMs } }));
+    if (!s) this.seats.set(seat, (s = { landed: 0, refused: 0, asksRefused: 0, askToldAt: -Infinity, bank: { n: HIT_HZ_MAX, at: nowMs } }));
     return s;
   }
 
@@ -359,7 +370,7 @@ export class RoomFoes {
    */
   hit(seat, hit, nowMs = this.nowMs) {
     const s = this._seat(seat, nowMs);
-    const f = this.foes[hit.i];
+    const f = hit.xs ? this.rest.get(hit.i) : this.foes[hit.i];
     if (!f || f.dead) return null;
     if (!take(s.bank, nowMs, HIT_HZ_MAX, HIT_HZ_MAX)) return this._refuse(s);
     let dmg = hit.dmg;
@@ -398,10 +409,29 @@ export class RoomFoes {
     f.killedMs = nowMs;
   }
 
+  /** A seat's ask for its rest's encounter (restEncounters.js): `{ refused }` with the reason, or `{ stood }`. */
+  ask(seat, ask, nowMs = this.nowMs) {
+    const answer = this.rest.ask(seat, ask, nowMs);
+    if (answer.refused) {
+      // Counted for the leave line as a refused blow is, and told once a gap, so a flood of asks floods no log.
+      const s = this._seat(seat, nowMs);
+      s.asksRefused++;
+      if (nowMs - s.askToldAt >= REST_ASK_GAP_MS) {
+        s.askToldAt = nowMs;
+        this.log(`rest: ${seat.name ?? '?'} in ${this.key} asked for an encounter: refused, ${answer.refused}`);
+      }
+    }
+    answer.stood?.then(
+      (f) => this.log(`rest: ${seat.name ?? '?'} in ${this.key} asked for an encounter: ${f ? `a ${f.t} stands as ${f.i}` : 'no spot or no foe'}`),
+      (err) => this.log(`rest: ${this.key} did not stand an encounter: ${err?.message ?? err}`),
+    );
+    return answer;
+  }
+
   /** A seat's blows on this room's foes, for its leave line. */
   summary(seat) {
     const s = this.seats.get(seat);
-    return s ? `${s.landed} blows landed, ${s.refused} refused` : '0 blows';
+    return s ? `${s.landed} blows landed, ${s.refused} refused${s.asksRefused ? `, ${s.asksRefused} rest asks refused` : ''}` : '0 blows';
   }
 
   /** One foe's record, or null when nothing it streams changed since its last (every one when `full`). */
@@ -431,22 +461,31 @@ export class RoomFoes {
     return r;
   }
 
-  /** The foes frame, as the room host's stream has it; a full one lists every foe and the layout's count. */
+  /**
+   * The foes frame, as the room host's stream has it, the rest encounters in `x` as its shared ones ride. A full one
+   * lists every foe, the layout's count and every encounter, so a client takes down a puppet of one the room forgot.
+   * Once the cap has shed a body it lists every standing one (XF_STANDING), and a client keeps the bodies it holds.
+   */
   frame(nowMs, full = false) {
     const out = [];
     for (const f of this.foes) {
       const r = this._record(f, nowMs, full);
       if (r) out.push(r);
     }
-    if (!out.length && !full) return null;
+    const shared = this.rest.records(nowMs, full);
+    if (!out.length && !shared.length && !full) return null;
     const data = { n: ++this.seq, k: this.key, f: out, tm: ((Math.round(nowMs) % OWNER_TM_MOD) + OWNER_TM_MOD) % OWNER_TM_MOD };
-    if (full) data.lc = this.foes.length;
+    if (shared.length || full) data.x = shared;
+    if (full) {
+      data.lc = this.foes.length;
+      data.xf = this.rest.whole() ? XF_WHOLE : XF_STANDING;
+    }
     return data;
   }
 
   /** What to send this tick: a frame every GS_FOES_MS, a full one every FOES_FULL_MS and after a seat joins; null when nothing is due. */
   due(nowMs) {
-    if (!this.foes.length || nowMs - this.sentAt < GS_FOES_MS) return null;
+    if ((!this.foes.length && !this.rest.size) || nowMs - this.sentAt < GS_FOES_MS) return null;
     this.sentAt = nowMs;
     const full = this.owed || nowMs - this.fullAt >= FOES_FULL_MS;
     if (full) {

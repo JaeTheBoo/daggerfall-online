@@ -148,9 +148,9 @@
   },
   {
     "name": "REST3-the-dungeon-forgets-the-ward",
-    "file": "src/scenes/dungeonContext.js",
-    "old": "inFireWard(dungeonFires, spot)) spot = null;",
-    "new": "false) spot = null;",
+    "file": "src/systems/dungeon/roomEncounters.js",
+    "old": "    if (spot && warded(spot)) spot = null;",
+    "new": "    if (spot && false) spot = null;",
     "tests": [
       "test/systems/survival/rest3_dungeonfires.test.js"
     ],

@@ -19,10 +19,21 @@ const foldsLoaded = () => (folds ??= Promise.all(FOLDS.map((m) => import(`../../
 export const CLAIM_ALLOWANCE = Object.freeze({ speed: 5, running: 5, swimming: 5, jump: 0.025 });
 const RECORDS_KEPT = 256;
 /** A hello waits this long for the account service, then joins on the client's stats. */
-const SEAT_WAIT_MS = 3000;
+export const SEAT_WAIT_MS = 3000;
+/** A read the hello stopped waiting for goes on this long, so a late answer still reaches the seat. */
+export const SEAT_LATE_MS = 30_000;
+const LATE = Symbol('late');
+const UNREACHED = Symbol('unreached');
 
-/** A fresh character's sheet, as a save restores onto it. */
-const blankSheet = () => Object.assign(Object.create(Object.getPrototypeOf(playerEntity)), globalThis.structuredClone({ ...playerEntity }));
+/**
+ * A fresh character's sheet, as a save restores onto it. A read of the player's equipment builds its table on the
+ * shared entity, and the table holds functions, so it is left out: each sheet builds its own.
+ */
+function blankSheet() {
+  const data = { ...playerEntity };
+  delete data.equip;
+  return Object.assign(Object.create(Object.getPrototypeOf(playerEntity)), globalThis.structuredClone(data));
+}
 
 /**
  * The sheet a seat's blows are rolled from when its record does not say: a new character with bare hands. It is
@@ -86,39 +97,63 @@ export function boundStats(claim, record) {
 /**
  * Reads a seat from the account service: `/v1/gs/seat` with the player's own token. A record is
  * restored once a save number and kept, so a player who moves room is not restored again.
- * Null when the service is not reached or has no record for the token.
+ * When the service is not reached, the record kept for the character stands. A refusal or another
+ * error answer stands none, and says `refused`: a client can make the service refuse its read, and
+ * the record kept may be older than the realm's. A read past `waitMs` answers what it has at once
+ * and hands the answer in later as `late`, once the service answers.
+ * Null when the service is not reached or has no record for the token, and none is kept.
  */
-export function createSeatSource({ url, fetch = globalThis.fetch, log = () => {} }) {
+export function createSeatSource({ url, fetch = globalThis.fetch, log = () => {}, waitMs = SEAT_WAIT_MS }) {
   /** @type {Map<string, { seq: number, stats: object }>} */
   const records = new Map();
-  return async (tok, ci, home = null) => {
-    const kept = ci ? records.get(ci) : null;
+  /** Keeps a restored record unless a newer save of the character is kept already, and answers the newest. */
+  const keep = (character, seq, stats) => {
+    const newest = records.get(character);
+    if (newest && newest.seq > seq) return newest.stats;
+    if (!stats) return null;
+    records.delete(character);
+    records.set(character, { seq, stats });
+    if (records.size > RECORDS_KEPT) records.delete(records.keys().next().value);
+    return stats;
+  };
+  const ask = async (tok, ci, home, kept) => {
     let answer = null;
     try {
       const res = await fetch(`${url}/v1/gs/seat`, {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ tok, ...(kept ? { seq: kept.seq } : {}), ...(home ? { home } : {}) }),
-        signal: globalThis.AbortSignal.timeout(SEAT_WAIT_MS),
+        signal: globalThis.AbortSignal.timeout(SEAT_LATE_MS),
       });
-      answer = res.ok ? await res.json() : null;
-      if (!res.ok) log(`seat: the account service answered ${res.status}`);
+      if (!res.ok) {
+        log(`seat: the account service answered ${res.status}`);
+        return { record: null, hidden: null, refused: true };
+      }
+      answer = await res.json();
     } catch (e) {
       log(`seat: the account service is not reached (${e?.message ?? e})`);
+      return UNREACHED;
     }
-    if (!answer) return null;
+    if (!answer || typeof answer !== 'object') return { record: null, hidden: null };
     let record = null;
     if (ci && Number.isSafeInteger(answer.seq)) {
-      if (kept?.seq === answer.seq) record = kept.stats;
-      else if (typeof answer.save === 'string') {
-        record = await recordStats(answer.save);
-        if (record) {
-          records.delete(ci);
-          records.set(ci, { seq: answer.seq, stats: record });
-          if (records.size > RECORDS_KEPT) records.delete(records.keys().next().value);
-        }
-      }
+      const newest = records.get(ci);
+      if (newest && newest.seq >= answer.seq) record = newest.stats;
+      else if (kept?.seq === answer.seq) record = kept.stats;
+      else if (typeof answer.save === 'string') record = keep(ci, answer.seq, await recordStats(answer.save));
     }
     return { record, hidden: Array.isArray(answer.hidden) ? answer.hidden.filter((k) => typeof k === 'string') : null };
+  };
+  return async (tok, ci, home = null) => {
+    const kept = ci ? records.get(ci) : null;
+    const asked = ask(tok, ci, home, kept);
+    let timer = null;
+    const waited = new Promise((resolve) => (timer = setTimeout(resolve, waitMs, LATE)));
+    const first = await Promise.race([asked, waited]);
+    clearTimeout(timer);
+    const held = kept ? { record: kept.stats, hidden: null } : null;
+    if (first === UNREACHED) return held;
+    if (first !== LATE) return first;
+    return { record: held?.record ?? null, hidden: null, late: asked.then((answer) => (answer === UNREACHED ? null : answer), () => null) };
   };
 }

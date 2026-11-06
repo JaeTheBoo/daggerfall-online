@@ -1,18 +1,20 @@
-// The client's half of movement in shadow (game-server/src/shadow.js). With `?gs=<url>` on the
-// page, every update the motor takes is sent to the game server, which replays it on its own walls
-// and says when this client got ahead of it. Only a server whose welcome says it enforces moves the
-// player: its `fix` puts the body where the server last believed it, through the motor's own spawn,
-// and its `state` stands a door it refused as the room has it. A server that runs a dungeon's foes
-// streams them here with their blows at this player, and this client's blows on them go back
-// (gsFoesHost.js). A changed relay id goes up as `id`, so the foes that hunt this player name
-// the id it answers to.
+// The client's half of movement in shadow (game-server/src/shadow.js). With `?gs=<url>` on the page, or the
+// server the relay's welcome names, every update the motor takes is sent to the game server, which replays it on
+// its own walls and says when this client got ahead of it. Only a server whose welcome says it enforces moves the
+// player: its `fix` puts the body where the server last believed it, through the motor's own spawn, and its
+// `state` stands a door it refused as the room has it. A server that runs a dungeon's foes streams them here with
+// their blows at this player, and this client's blows on them go back (gsFoesHost.js). A changed relay id goes up
+// as `id`, so the foes that hunt this player name the id it answers to.
 import { encodeFrame, placeOfCollider, placeFileName, readFix, IN_FRAMES_MAX, ACT_RECORDS_MAX, CLOSE_NO_WALLS } from '../net/gsWire.js';
 import { isWorldRoom, whoIdOf } from '../net/wire.js';
+import { gsAddressOf } from '../net/gsAddress.js';
 import { registerCommand } from '../systems/consoleCommands.js';
 import { timeScale } from '../systems/timeScale.js';
 import { JUMP_SPELL_MULTIPLIER } from '../systems/skills.js';
 import { runSpeedMult, footSpeedMult, flySpeedMult } from '../player/motor.js';
 import { createGsFoesHost } from './gsFoesHost.js';
+import { gsSheetOf } from '../net/gsSheet.js';
+import { playerEntity } from '../characters/playerEntity.js';
 
 export const SEND_MS = 50;
 export const RETRY_MS = 3000;
@@ -65,11 +67,11 @@ export const liveActions = (modes) =>
 
 /**
  * Tokens come from the online session's own minter, so the game server believes what the relay does.
- * `modes` is the world's mode machine, read for the level's doors.
+ * `modes` is the world's mode machine, read for the level's doors. `entity` is the player whose sheet the hello claims.
  * @param {any} motor @param {() => any} session @param {any} [modes]
- * @param {{ mint?: (room: string) => any, url?: string|null, WebSocketImpl?: any, now?: () => number, log?: (line: string) => void }} [opts]
+ * @param {{ mint?: (room: string) => any, url?: string|null, WebSocketImpl?: any, now?: () => number, log?: (line: string) => void, entity?: any }} [opts]
  */
-export function createGsShadowHost(motor, session, modes = null, { mint = (room) => session()?.mintToken?.(room) ?? null, url = pageGs(), WebSocketImpl = globalThis.WebSocket, now = () => performance.now(), log = console.info } = {}) {
+export function createGsShadowHost(motor, session, modes = null, { mint = (room) => session()?.mintToken?.(room) ?? null, url = pageGs(), WebSocketImpl = globalThis.WebSocket, now = () => performance.now(), log = console.info, entity = playerEntity } = {}) {
   if (!url) return null;
   const playUrl = url.endsWith('/play') ? url : `${url.replace(/\/$/, '')}/play`;
   let ws = null;
@@ -137,7 +139,9 @@ export function createGsShadowHost(motor, session, modes = null, { mint = (room)
       // The relay id names this player in the server's foes stream, so a foe hunting it is known as its own.
       const id = session()?.id;
       named = typeof id === 'string' ? id : null;
-      sock.onopen = () => sock.send(JSON.stringify({ t: 'hello', tok, room, ...(named ? { id: named } : {}), stats: { speed: stats.speed, running: stats.running, swimming: stats.swimming, jump: jumpBase(motor) } }));
+      // The sheet is read only when the server holds no record for this character, and only where it is weaker.
+      const sheet = gsSheetOf(entity);
+      sock.onopen = () => sock.send(JSON.stringify({ t: 'hello', tok, room, ...(named ? { id: named } : {}), stats: { speed: stats.speed, running: stats.running, swimming: stats.swimming, jump: jumpBase(motor) }, ...(sheet ? { sheet } : {}) }));
       sock.onmessage = (e) => {
         if (ws !== sock) return;
         const frame = JSON.parse(String(e.data));
@@ -263,4 +267,35 @@ export function createGsShadowHost(motor, session, modes = null, { mint = (room)
   });
 
   return { url: playUrl, get room() { return wsRoom; }, get open() { return open; }, get enforce() { return enforce; }, get fixN() { return fixN; }, get foes() { return foes.live; } };
+}
+
+/**
+ * The shadow host for this page. `?gs=` names the game server. Without it, the first welcome whose relay names one
+ * (the session's `gsAt`) starts the host on that address, as if the page had named it, so a page that left the
+ * parameter out still joins. The page's own address wins, and the first one stays until the page reloads. Each goes
+ * through gsAddressOf: one it refuses starts nothing and is logged once. Answers `{ host }`, null until it starts.
+ * @param {any} motor @param {() => any} session @param {any} [modes] @param {Record<string, any>} [opts] createGsShadowHost's
+ */
+export function startGsShadowHost(motor, session, modes = null, opts = {}) {
+  const log = opts.log ?? console.warn;
+  let refused = false;
+  const usable = (value, from) => {
+    const address = gsAddressOf(value);
+    if (!address && value && !refused) log(`[gs] ${from} names no game server address this page can join: ${String(value).slice(0, 80)}`);
+    if (!address && value) refused = true;
+    return address;
+  };
+  const asked = opts.url === undefined ? pageGs() : opts.url;
+  const page = usable(asked, 'the page');
+  let host = page ? createGsShadowHost(motor, session, modes, { ...opts, url: page }) : null;
+  if (!asked && typeof motor?.update === 'function') {
+    const update = motor.update.bind(motor);
+    motor.update = (...args) => {
+      const out = update(...args);
+      const named = host || refused ? null : usable(session()?.gsAt, 'the relay');
+      if (named) host = createGsShadowHost(motor, session, modes, { ...opts, url: named });
+      return out;
+    };
+  }
+  return { get host() { return host; } };
 }
