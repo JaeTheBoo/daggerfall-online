@@ -331,7 +331,7 @@ HEAD = [
 # woman archer's (TEXTURE.481): a narrow waist over full hips, her seat out behind and her bust forward (an S seen from
 # the side), her shoulders round
 TORSO_F = [
-    (0.82, 0.09, 0.05, 0.04), (0.86, 0.158, 0.078, 0.095), (0.92, 0.2, 0.094, 0.135), (0.99, 0.195, 0.094, 0.13),
+    (0.82, 0.09, 0.05, 0.04), (0.86, 0.158, 0.078, 0.095), (0.92, 0.2, 0.094, 0.13), (0.99, 0.195, 0.094, 0.115),
     (1.06, 0.134, 0.09, 0.076), (1.14, 0.12, 0.086, 0.07), (1.22, 0.13, 0.092, 0.078), (1.30, 0.158, 0.108, 0.092),
     (1.38, 0.174, 0.104, 0.092), (1.42, 0.171, 0.087, 0.09), (1.455, 0.156, 0.074, 0.082), (1.49, 0.12, 0.06, 0.068),
     (1.525, 0.066, 0.05, 0.055), (1.56, 0.05, 0.046, 0.05), (1.62, 0.046, 0.042, 0.045),
@@ -346,8 +346,9 @@ TORSO_MUSCLES_F = [
     (35, 26, 1.38, 1.18, 0.008), (145, 26, 1.38, 1.18, 0.008),                                    # lats
     (90, 50, 1.55, 1.42, 0.007), (58, 18, 1.44, 1.28, 0.004), (122, 18, 1.44, 1.28, 0.004),       # trapezius, blades
     (80, 10, 1.24, 0.98, 0.005), (100, 10, 1.24, 0.98, 0.005),                                    # spinal erectors
-    # her glutes round in profile and soft at their sides (sharper along than across), where a peak is a point
-    (62, 30, 1.0, 0.815, 0.038, 2.5, 10.0), (118, 30, 1.0, 0.815, 0.038, 2.5, 10.0), (90, 5, 0.97, 0.82, -0.012),
+    # her glutes rise from the small of her back in one curve, round in profile and soft at their sides (sharper
+    # along than across): one starting under the waist on a full back stands off it in a step, a point at its foot
+    (62, 30, 1.02, 0.81, 0.035, 2.5, 4.0), (118, 30, 1.02, 0.81, 0.035, 2.5, 4.0), (90, 5, 0.97, 0.82, -0.012),
     (285, 9, 1.60, 1.49, 0.004), (255, 9, 1.60, 1.49, 0.004),                                     # the neck's cords
 ]
 ARM_F = [(z, a * 0.86, f * 0.86, b * 0.86) for z, a, f, b in ARM_DESIGN]
