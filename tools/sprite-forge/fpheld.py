@@ -39,7 +39,7 @@ TORCH = {
     'cage_len': 0.11,
     'cage_r': 0.048,
     'cage_turn': 0.0,    # degrees the straps stand turned about the handle
-    'e_bend': 40.0,      # degrees the elbow bends, the upper arm off the forearm's line
+    'e_bend': 0.0,       # degrees the elbow bends, the upper arm off the forearm's line: a torch is held out straight
     'e_swing': 0.0,      # and which way, about the forearm
     'flame_h': 1.7,
     'flame_w': 1.3,
@@ -55,10 +55,12 @@ JOINTS = (('l_lean', 4.0, (-20.0, 20.0), 10.0, 0.0), ('l_tilt', 4.0, (-25.0, 25.
 REST = {'l_turn': 0.0, 'l_lean': 0.0, 'l_tilt': 0.0}
 # what fpheldfit.py --shape fits: its steps and bounds
 SHAPE_STEP = {'focal': 20.0, 'hand': 0.05, 'fist': 0.05, 'arm_r': 0.05, 'cuff': 0.1, 'handle_r': 0.002,
-              'socket': 0.01, 'cage_len': 0.01, 'cage_r': 0.003, 'cage_turn': 8.0, 'e_bend': 8.0, 'e_swing': 15.0}
+              'socket': 0.01, 'cage_len': 0.01, 'cage_r': 0.003, 'cage_turn': 8.0}
 BOUNDS = {'focal': (200.0, 700.0), 'hand': (0.6, 1.8), 'fist': (0.6, 1.4), 'arm_r': (0.5, 1.6), 'cuff': (0.5, 9.0),
           'handle_r': (0.008, 0.03), 'socket': (0.03, 0.2), 'cage_len': (0.04, 0.16), 'cage_r': (0.015, 0.06),
-          'cage_turn': (-45.0, 45.0), 'e_bend': (0.0, 140.0), 'e_swing': (-180.0, 180.0)}
+          'cage_turn': (-45.0, 45.0)}
+BEND_STEP = {'e_bend': 8.0, 'e_swing': 15.0}   # an arm the fit may bend at the elbow (a shield's)
+BEND_BOUNDS = {'e_bend': (0.0, 140.0), 'e_swing': (-180.0, 180.0)}
 GRIP_LEN = 0.4   # the stave the fist is closed on, as fpbow.grip reads it: long, so its collars lie far past the hand
 
 

@@ -18,6 +18,24 @@
     ]
   },
   {
+    "name": "HELDFORGE-shield-make-ignored",
+    "file": "src/combat/heldForge.js",
+    "old": "      const { archive, frame, own, hands } = shieldLayers(index, seen.make);",
+    "new": "      const { archive, frame, own, hands } = shieldLayers(index);",
+    "tests": [
+      "test/combat/held_forge.test.js"
+    ]
+  },
+  {
+    "name": "HELDFORGE-shield-make-no-fallback",
+    "file": "src/combat/heldForge.js",
+    "old": "      const body = made ?? (seen.make ? await layer(SHIELD_LAYER) : null);   // a make not drawn: the plain shield",
+    "new": "      const body = made;   // a make not drawn: the plain shield",
+    "tests": [
+      "test/combat/held_forge.test.js"
+    ]
+  },
+  {
     "name": "HELDFORGE-hands-not-laid",
     "file": "src/combat/heldForge.js",
     "old": "  return layFrame(base, frameToColor32(snapForgeFrame(/** @type {any} */ (hands), palette), palette, dyes.hands ?? null));",

@@ -43,6 +43,17 @@ def _flame_light(eye, held, pose, part):
     ob.data.energy = held.GLOW_POWER
 
 
+def _border(rect):
+    """Cycles renders only the record's canvas (the rest of the screen is cut away after): `rect` is (x, y, w, h)."""
+    import bpy
+    import fpstage
+    x, y, w, h = rect
+    r = bpy.context.scene.render
+    r.use_border, r.use_crop_to_border = True, False
+    r.border_min_x, r.border_max_x = max(x - 2, 0) / fpstage.W, min(x + w + 2, fpstage.W) / fpstage.W
+    r.border_min_y, r.border_max_y = 1.0 - min(y + h + 2, fpstage.H) / fpstage.H, 1.0 - max(y - 2, 0) / fpstage.H
+
+
 def _eye(spec, samples, held):
     """The eye over the spec's parts, each decorated as the held thing asks (a shield's boards read their plane)."""
     import fpforge
@@ -52,9 +63,9 @@ def _eye(spec, samples, held):
     return eye
 
 
-def render(spec_path, out, samples, sets, objects, records=None):
-    """Every layer of the spec's records into `out`: the held thing's (with `objects`) and the hands' in each of `sets`
-    (None the bare glove)."""
+def render(spec_path, out, samples, sets, objects, records=None, layers=None):
+    """Every layer of the spec's records into `out`: the held thing's in each of its makes (with `objects`) and the
+    hands' in each of `sets` (None the bare glove); of `layers` only those named, when given."""
     import fparmour
     import fpforge
     import fpheld
@@ -67,6 +78,7 @@ def render(spec_path, out, samples, sets, objects, records=None):
         held = __import__(spec.get('module', 'fpheld'))
         weapon_name = spec['weapon']
         saved = (dict(fpmodel.WEAPONS[weapon_name]), fpmodel.palette, dict(fpforge.CLASSES))
+        first = spec['records'][0]
         try:
             fpmodel.SHAPE.update(armour=armour)
             names = fpheld.mats(armour, held.OWN)
@@ -76,40 +88,44 @@ def render(spec_path, out, samples, sets, objects, records=None):
             fpforge.CLASSES.update(fparmour.ARMOUR_CLASSES)
             for n, g in fparmour.METAL_GRADE.items():
                 fpforge.GRADE.setdefault(n, g)
+            for table in (fpforge.GRADE, *fpforge.RECORD_GRADE.values()):   # a make's own materials, graded as another
+                for n, like in getattr(held, 'GRADE_AS', {}).items():
+                    if like in table:
+                        table.setdefault(n, table[like])
             own = tuple(held.OWN)
             arms = tuple(n for n in names if n not in own)
-            eye = _eye(spec, samples, held)
-            for r, rec in enumerate(spec['records']):
-                if records is not None and r not in records:
+            # the hands hold the plain make, whole: its fittings cut them where they lie nearer the eye
+            for variant in held.variants(first) if kind == 'object' else held.variants(first)[:1]:
+                held.set_variant(fpmodel.SHAPE, variant)
+                name = held.object_name(first, variant) if kind == 'object' else HANDS + (armour or '')
+                if layers and name not in layers:
                     continue
-                part = fpforge.part_of(spec, rec)
-                frames = range(1 if (kind == 'hands' and rec.get('still')) else rec['frames'])
-                for variant in (held.variants(rec) if kind == 'object' else (None,)):
-                    if variant is not None:
-                        held.set_variant(fpmodel.SHAPE, variant)
-                        eye = _eye(spec, samples, held)
-                    for f in frames:
+                eye = _eye(spec, samples, held)
+                for r, rec in enumerate(spec['records']):
+                    if records is not None and r not in records:
+                        continue
+                    part = fpforge.part_of(spec, rec)
+                    _border(fpforge.rect(rec))
+                    for f in range(1 if (kind == 'hands' and rec.get('still')) else rec['frames']):
                         pose = fpforge.FIT[f'{r}:{0 if rec.get("still") else f}']
                         _flame_light(eye, held, pose, part)
                         if kind == 'object':
                             scr = eye.screen(pose, part, only=own, record=r, frame=f, sheets=held.SHEETS)
                             scr = held.over(eye, scr, pose, part, f)
-                            name = held.object_name(rec, variant)
                         else:
                             # the hands' garments are one layer, so none hides its inner faces (as the bow's hands)
                             scr = eye.screen(pose, part, only=arms, under=own, record=r, frame=f, sheets=arms)
-                            name = HANDS + (armour or '')
                         pic = fpstage.crop(scr, fpforge.rect(rec))
                         # the hands are the archive's record 0's: a spec of several archives (the shields') keys each by it
                         rec_name = held.record_name(rec, r, variant) if kind == 'object' else (0 if 'archive' in rec else r)
                         archive = rec.get('archive', spec['archive'])
                         stage.write_png(os.path.join(out, f"{archive}_{rec_name}-{f}_{name}.png"), pic)
+                print(f'{name}: its frames into {out}', flush=True)
         finally:
             fpmodel.WEAPONS[weapon_name], fpmodel.palette = saved[0], saved[1]
             fpforge.CLASSES.clear()
             fpforge.CLASSES.update(saved[2])
             fpmodel.SHAPE.pop('armour', None)
-        print(f'{kind} {armour or ""}: its frames into {out}', flush=True)
 
 
 def main():
@@ -121,10 +137,12 @@ def main():
     ap.add_argument('--no-hands', action='store_true')
     ap.add_argument('--samples', type=int, default=128)
     ap.add_argument('--records', default='')
+    ap.add_argument('--layers', default='', help='only these layers (Shield, ShieldIron, Hands, HandsDaedric...)')
     args = ap.parse_args()
     os.makedirs(args.out, exist_ok=True)
     sets = [] if args.no_hands else [None if h == HANDS else h for h in args.hands.split(',') if h]
-    render(args.spec, args.out, args.samples, sets, args.objects, {int(r) for r in args.records.split(',') if r} or None)
+    render(args.spec, args.out, args.samples, sets, args.objects, {int(r) for r in args.records.split(',') if r} or None,
+           {n for n in args.layers.split(',') if n} or None)
 
 
 if __name__ == '__main__':

@@ -206,26 +206,38 @@ the sprite forge's workflow (`07-Rendering/Sprite-Forge.md`) turned on the first
   mod draws it at 0.8 on the screen, so the forge renders a texel a pixel (`view`, `fpstage.view`). The part
   (`tools/sprite-forge/fpheld.py`) is a wooden handle, an iron socket and four straps caging a wrap of pitch-soaked tow,
   its top burning. The left fist closes on the handle as the bow fist closes on its grip (`fpbow.grip`).
-- **The held arm's upper arm.** Past the elbow the arm goes on in its sleeve (`fpheld.py` `upper_arm`): bent at the
-  elbow (`e_bend`, its way about the forearm `e_swing`), then straight to the shoulder off the screen. The fit holds it
-  off the canvas, past its foot or its left edge, so the arm never ends in sight.
+- **The held arm's upper arm.** Past the elbow the arm goes on in its sleeve (`fpheld.py` `upper_arm`) to the
+  shoulder off the screen. The torch is held out straight, so its arm does not bend. A shield's arm bends at the elbow
+  (`e_bend`, its way about the forearm `e_swing`). The fit holds the arm off the canvas, past its foot or its left
+  edge, so the arm never ends in sight.
 - **The torch's pose.** `tools/sprite-forge/fpheldfit.py` fits it to the mod's picture (`read`: `torch`): its
   outline, its glove, its sleeve, its cage (grey over the fist, `held_above`) and its handle (`handle_rows`); the flame
   and the wrap burning in the cage are left out. The arm is held to one a body could hold: the elbow nearer the eye
   than the wrist, the torch near upright (`axis`), the wrist within 20 degrees of straight forward and back and 25 to
   either side (`l_tilt`). Its sizes and its pose are fitted in turns. The hand holds still; only the flame moves.
+  The mod draws the torch at a quarter of the screen across, so the canvas's right edge is mid-screen: anything drawn
+  there is cut flat. The fit keeps the torch off the last texels of that edge (`margin`).
 - **The flame.** It is drawn from numbers over the torch (`fpheld.py` `flame`): tongues licking up from the wrap's top,
   white-hot low in the middle, a little different each frame, sparks rising off it. Its height, width and root are
-  fitted to the mod's flame over its four frames (`fpheldfit.py --flame`), and its colours are the mod's flame's,
-  brightness for brightness (the grade's `flame`). A warm light where it burns lights the hand (`glow_point`).
+  fitted to the mod's flame over its four frames (`fpheldfit.py --flame`), and kept off the canvas's top and right
+  edges, so no frame's flame is cut flat. Its colours are the mod's flame's, brightness for brightness (the grade's
+  `flame`). A warm light where it burns lights the hand (`glow_point`).
 - **The shields.** `specs/SHIELD.json` forges Shield Widget's four kinds (TEXTURE.112360 to 112363), their five frames
   each, raised to lowered (`tools/sprite-forge/fpshield.py`). The back of the hand and the forearm lie against the
   shield; the curled fingers face the eye. An arm shield's inside is a plane behind the arm: a strap over the forearm
-  and the handle's two mounts are riveted to it. A buckler is a metal dish, its fist on a bar across its boss.
+  and the handle's two mounts are riveted to it, the strap's rivets clear of the arm on either side
+  (`strap_reach`). A buckler is a metal dish with a ring spun into it, its fist on a bar across its boss.
 - **A shield's make.** The Round is a disc, the Kite a heater, the Tower an arched slab; each bows away from the eye.
   Its boards run up it, each its own shade, a dark seam between (`planks`). Its rim, rivets and mounts are grey, and a
   buckler's dish: the game dyes them by the shield's material. A worn shield has lost a bite of its edge, a battered
-  one three, splintered, the rim gone there (`BITES`, a variant a condition tier).
+  one three, splintered, the rim gone there (`BITES`, a variant a condition tier). A shield is seen from inside, so
+  its layer draws both sides of every face (`SHEETS`): a layer that hid inner faces would lose the boards.
+- **Each metal's make.** Each shield metal has a make of its own (`fpshield.py` `DESIGNS`), drawn as its own layer
+  (`_ShieldIron`, `_ShieldDaedric`) and dyed by the metal as the plain one is. Iron has two riveted bands and nails
+  round the rim; steel an X brace; silver a bead inside a slim rim; elven pale boards, a scalloped edge and leaf veins.
+  Dwarven is plated in riveted panels under a broad flat rim; mithril ribbed; adamantium faceted and ringed; ebony
+  shard-edged with swept ridges; orcish spiked, its rim beaten out unevenly; daedric horned, with seams of fire.
+  Leather and chain draw the plain wooden shield.
 - **A shield's pose.** The shield and the arm are one rigid part, so a frame is only its place before the eye. It is
   fitted to the mod's frame (`read`: `shield`) by its outline, its rim (what another material group's picture draws
   apart, `rim_from`) and its sleeve (the light grey reaching in from the canvas's edge). Its sizes, its place on the
@@ -455,6 +467,9 @@ python -I tools/sprite-forge/fpheldforge.py --spec tools/sprite-forge/specs/SHIE
   --out public/art/studio/forge/held --objects
 ```
 
+A shield's layers are rendered in every make; `--layers ShieldDaedric,HandsIron` renders only the layers it names.
+Cycles renders only each record's canvas (`fpheldforge.py` `_border`).
+
 The left hand's frames are each archive's again under the mirrored light, every set's:
 
 ```
@@ -583,6 +598,7 @@ DFU has no art of its own between the mods' frames and the classic ones.
 - The shields score 0.69 to 0.77 in their raised frames (outline, rim and sleeve) and 0.57 to 0.82 lowered. The mod
   pastes one arm into every arm shield, so the Round's arm serves the Kite and the Tower. The mod's glove and boards
   share their browns, so neither is fitted apart.
-- The shields' frames take the shield's dye, not the mod's art a material group. The running arms and the bow have no
-  left-hand frames: the bow is never a pair's, and the running arms are mirrored as they were.
+- The shields' frames take the shield's dye and its metal's make, not the mod's art a material group: the mod
+  recolours only the rim. The running arms and the bow have no left-hand frames: the bow is never a pair's, and the
+  running arms are mirrored as they were.
 - An artist's drawn first-person frame has no studio door.

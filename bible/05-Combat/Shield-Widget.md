@@ -16,9 +16,11 @@ vendored record is `vendor/shield-widget/`.
   batters in the fight.
 - **The forge's shields.** Each sprite is the first-person forge's where it has one (`07-Rendering/First-Person-Forge.md`):
   the forge's left arm holding its own shield of that kind, in the gauntlets worn (`src/combat/heldForge.js`
-  `shieldSprites`). A record's condition tier picks the forge's shield, worn or battered; its metal takes the shield's
-  dye, as the paper doll dyes it. The hands take the gauntlets' dye. Each look is its own texture, so a new shield or
-  new gauntlets load again. Where the forge has no frame, the mod's sprite stands.
+  `shieldSprites`). A record's condition tier picks the forge's shield, worn or battered. Its metal picks the
+  metal's own make (`shieldMake`: an iron shield's bands, a daedric one's horns and fiery seams) and dyes it, as the
+  paper doll dyes the piece. Leather and chain, or a make the forge has not drawn, take the plain wooden shield. The
+  hands take the gauntlets' dye. Each look is its own texture, so a new shield or new gauntlets load again. Where the
+  forge has no frame, the mod's sprite stands.
 - **Blocks and recoil.** A hit on a part the shield covers (`isPartShielded`) drives the block and the recoil; parry
   sounds are DFU's clips (`PARRY_CLIP_FIRST`). The parts a shield covers are its own template's numbers, whatever look
   the Wardrobe dresses it in (`coverTemplate`).

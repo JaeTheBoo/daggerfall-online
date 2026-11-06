@@ -120,6 +120,11 @@ class Target:
         self.canvas[y:y + ch, x:x + cw] &= cls >= 0   # what is neither drawn nor clear counts for nothing
         self.ignore = np.zeros_like(self.canvas)
         self.ignore[y:y + ch, x:x + cw] = cls < 0
+        edge = rec.get('margin', 0)   # texels by the right edge, where a sprite drawn mid-screen is cut flat: kept clear
+        if edge:
+            self.canvas[y:y + ch, x + cw - edge:x + cw] = False
+            self.ref[y:y + ch, x + cw - edge:x + cw] = 0
+            self.ignore[y:y + ch, x + cw - edge:x + cw] = False
         self.bolts = []   # a shield's bolts on the screen: its fittings' blobs (class 9), each a bolt's size
         if kind == 'shield':
             from scipy import ndimage as ndi
@@ -458,6 +463,10 @@ def grade(spec, base, held, targets, records=None):
         fh.write('\n')
 
 
+FLAME_MARGIN = 4   # texels the flame keeps from the canvas's top and right edges, unless its record names its `margin`
+FLAME_CUT = 4.0    # what each share of the flame past them costs, against its overlap with the mod's
+
+
 def fit_flame(spec, base, iters):
     """The torch's flame onto the mod's, over all its frames: its height, width and root (`flame_h`, `flame_w`,
     `flame_up`) by how its outline overlaps the mod's flame each frame, then its colours, the mod's flame's brightness
@@ -472,6 +481,10 @@ def fit_flame(spec, base, iters):
     mods = [fpheld.mod_flame(picture(rec['picture'].replace('_0-0', f'_0-{f}')), rec['held_above'])
             for f in range(rec['frames'])]
     keys, steps = ('flame_h', 'flame_w', 'flame_up'), np.array([0.2, 0.15, 0.01])
+    # the canvas less a margin: a flame past it is cut flat on the screen, so none may reach it
+    inside = np.zeros((fpstage.H, fpstage.W), bool)
+    edge = rec.get('margin') or FLAME_MARGIN
+    inside[y + edge:y + ch, x:x + cw - edge] = True
 
     def cost(z):
         for k, v in zip(keys, np.asarray(z) * steps):
@@ -480,8 +493,10 @@ def fit_flame(spec, base, iters):
         total = 0.0
         for f, mod in enumerate(mods):
             light, spark = fpheld.flame(fpstage.H, fpstage.W, root, width, f, S)
-            ours = (light > 0)[y:y + ch, x:x + cw]
+            lit = light > 0
+            ours = lit[y:y + ch, x:x + cw]
             total += (ours & mod).sum() / max((ours | mod).sum(), 1)
+            total -= FLAME_CUT * (lit & ~inside).sum() / max(lit.sum(), 1)
         return -total / len(mods)
     es = cma.CMAEvolutionStrategy(np.array([S[k] for k in keys]) / steps, 0.6,
                                   {'maxiter': iters, 'verbose': -9, 'seed': 5, 'popsize': 10})

@@ -106,9 +106,10 @@ export function forgeBowFile(path) {
 }
 
 /** What the left hand holds in first person (tools/sprite-forge/fpheldforge.py): a layer of a mod's sprite archive,
- *  the held thing's own (`_Torch`, a shield's `_Shield`) or the hands over it, bare or in a set (`_Hands`,
- *  `_HandsDaedric`; combat/heldForge.js). The archives are Handheld Torches' (112359) and Shield Widget's (112360-3). */
-const FORGE_HELD = /^forge\/held\/(1123(?:59|6[0-3]))_(\d+)-(\d+)_(Torch|Shield|Hands(?:Leather|Chain|Iron|Steel|Silver|Elven|Dwarven|Mithril|Adamantium|Ebony|Orcish|Daedric)?)\.png$/;
+ *  the held thing's own (`_Torch`, a shield's `_Shield`, a metal's make of it `_ShieldDaedric`) or the hands over it,
+ *  bare or in a set (`_Hands`, `_HandsDaedric`; combat/heldForge.js). The archives are Handheld Torches' (112359) and
+ *  Shield Widget's (112360-3). */
+const FORGE_HELD = /^forge\/held\/(1123(?:59|6[0-3]))_(\d+)-(\d+)_(Torch|Shield(?:Iron|Steel|Silver|Elven|Dwarven|Mithril|Adamantium|Ebony|Orcish|Daedric)?|Hands(?:Leather|Chain|Iron|Steel|Silver|Elven|Dwarven|Mithril|Adamantium|Ebony|Orcish|Daedric)?)\.png$/;
 /** A held layer of the forge's, read off its path under the studio (`forge/held/112359_0-2_Torch.png`), or null. */
 export function forgeHeldFile(path) {
   const match = FORGE_HELD.exec(String(path ?? ''));

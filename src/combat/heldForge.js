@@ -83,6 +83,22 @@ export function torchSprites({ palette, slots, fallback, ask = forgeHeldPicture 
 /** A shield's own layer, and Shield Widget's condition tiers: ten records apart, the forge's one a tier. */
 export const SHIELD_LAYER = 'Shield';
 export const SHIELD_TIER_RECORDS = Object.freeze([0, 10, 20]);
+/** The metals the forge makes a shield of their own for (fpshield.py DESIGNS): its layer is `Shield<Metal>`. */
+export const SHIELD_MAKES = Object.freeze(['Iron', 'Steel', 'Silver', 'Elven', 'Dwarven', 'Mithril', 'Adamantium', 'Ebony',
+  'Orcish', 'Daedric']);
+
+/**
+ * The make a shield is drawn in: its metal's, or '' for leather and chain (the plain wooden shield).
+ * @param {any} item
+ * @returns {string}
+ */
+export function shieldMake(item) {
+  const material = item?.material ?? 0;
+  if (isLeather(material) || isChain(material)) return '';
+  const metal = plateMetal(material);
+  const name = metal == null ? '' : MATERIAL_NAMES[metal];
+  return SHIELD_MAKES.includes(name) ? name : '';
+}
 
 /**
  * The dye a shield's metal takes, as the paper doll dyes the piece: none for leather, chain and steel (the band is
@@ -99,39 +115,43 @@ export function shieldDye(item) {
 
 /**
  * The forge's layers for Shield Widget's sprite `index` (shieldWidget.js shieldTextureName): the shield in that
- * record's condition tier and frame, the hands at that frame. The mod's records are a material group and a tier; the
- * forge draws one shield a tier, its material the dye's.
- * @param {number} index
+ * record's condition tier and frame, in `make` (shieldMake), the hands at that frame. The mod's records are a material
+ * group and a tier; the forge draws a shield a tier in each make, its colour the dye's.
+ * @param {number} index @param {string} [make]
  */
-export function shieldLayers(index) {
+export function shieldLayers(index, make = '') {
   const { archive, record, frame } = shieldTextureName(index);
   const tier = SHIELD_TIER_RECORDS[Math.min(2, Math.floor(record / 10))];
-  return { archive, frame, own: { record: tier, layer: SHIELD_LAYER }, hands: { record: 0 } };
+  return { archive, frame, own: { record: tier, layer: `${SHIELD_LAYER}${make}` }, hands: { record: 0 } };
 }
 
 /**
- * Shield Widget's sprite door with the forge's shields in it: the shield `item()` holds (its metal's dye) in the
- * gauntlets `slots()` wears, else `fallback`'s (the mod's own picture). `key(index)` names the look a sprite is drawn
- * in, so a new shield metal or new gauntlets upload their own texture.
+ * Shield Widget's sprite door with the forge's shields in it: the shield `item()` holds (its metal's make and dye; the
+ * plain shield where its make is not drawn) in the gauntlets `slots()` wears, else `fallback`'s (the mod's own
+ * picture). `key(index)` names the look a sprite is drawn in, so a new shield metal or new gauntlets upload their own
+ * texture.
  * @param {{ palette: any, slots: () => any, item: () => any, fallback: (index: number) => Promise<any>,
  *   ask?: (archive: number, record: number, frame: number, layer: string) => Promise<any> }} deps
  */
 export function shieldSprites({ palette, slots, item, fallback, ask = forgeHeldPicture }) {
-  const look = () => ({ hands: heldHandsLook(fistArmourOf(slots?.() ?? null)), dye: shieldDye(item?.()) });
+  const look = () => ({ hands: heldHandsLook(fistArmourOf(slots?.() ?? null)), dye: shieldDye(item?.()), make: shieldMake(item?.()) });
+  const named = (/** @type {ReturnType<typeof look>} */ seen) => `${heldHandsKey(seen.hands)}:${seen.dye ?? ''}:${seen.make}`;
   return {
     /** @param {number} index */
-    key: (index) => { const seen = look(); return `${index}:${heldHandsKey(seen.hands)}:${seen.dye ?? ''}`; },
+    key: (index) => `${index}:${named(look())}`,
     /** @param {number} index */
     async image(index) {
       const seen = look();
-      const { archive, frame, own, hands } = shieldLayers(index);
+      const { archive, frame, own, hands } = shieldLayers(index, seen.make);
       const size = SHIELD_ARCHIVE_SIZES[/** @type {keyof typeof SHIELD_ARCHIVE_SIZES} */ (archive)];
-      const [body, over] = await Promise.all([
-        Promise.resolve(ask(archive, own.record, frame, own.layer)).catch(() => null),
+      const layer = (/** @type {string} */ name) => Promise.resolve(ask(archive, own.record, frame, name)).catch(() => null);
+      const [made, over] = await Promise.all([
+        layer(own.layer),
         Promise.resolve(ask(archive, hands.record, frame, seen.hands.layer)).catch(() => null),
       ]);
+      const body = made ?? (seen.make ? await layer(SHIELD_LAYER) : null);   // a make not drawn: the plain shield
       const laid = size ? layHeld(body, over, palette, size, { own: seen.dye, hands: seen.hands.dye }) : null;
-      return laid ? { ...laid, key: `forge:${heldHandsKey(seen.hands)}:${seen.dye ?? ''}` } : fallback(index);
+      return laid ? { ...laid, key: `forge:${named(seen)}` } : fallback(index);
     },
   };
 }
