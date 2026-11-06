@@ -12,6 +12,8 @@
  "cage_len": 0.0896,
  "cage_r": 0.0467,
  "cage_turn": 0.1428,
+ "e_bend": 35.6019,
+ "e_swing": 64.9127,
  "flame_h": 2.0777,
  "flame_w": 1.3173,
  "flame_up": -0.026
