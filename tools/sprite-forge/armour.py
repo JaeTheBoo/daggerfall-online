@@ -135,7 +135,7 @@ COVERAGE = {'Leather': {'arms': None, 'tassets': False, 'cuisse': False, 'bare_a
          'Iron': {'cuisse': False, 'tassets': False},
          'Steel': {'cuisse': False, 'tassets': False},
          'Silver': {'arms': None, 'tassets': False, 'cuisse': False, 'bare_arms': True},
-         'Elven': {'cuisse': False},
+         'Elven': {'cuisse': False, 'tassets': False},
          'Mithril': {'arms': 'couter', 'tassets': False, 'cuisse': False},
          'Orcish': {'arms': None, 'cuisse': False, 'bare_arms': True}}
 for _m in STYLE:
@@ -167,7 +167,9 @@ METAL_SHADOW = 41
 # drawn in (TEXTURE.488): its rings bright, the gaps between them dark, never half lost in shadow as the plate's grade
 # would leave it
 MAIL_GRADE = {'lum': [[19.0, 62.0, 81.3, 105.7, 135.3, 173.7, 255.0], [19.0, 19.0, 31.0, 53.3, 99.0, 147.0, 220.0]]}
-SCALES = ((40, 16, 8), (150, 70, 40))   # elven skirt's scales, their shade and their lit feet (sRGB)
+SCALES = ((58, 28, 14), (120, 62, 34))   # elven skirt's scales, their shade and their lit feet (sRGB)
+SCALE_PATTERN = (10.0, 16.0, 0.7)   # its scales a metre across and down it, and how far each one's foot rounds up
+SCALE_SKIRT = (0.99, 0.64)   # the scale skirt's top, under the cuirass's hem, and its hem above the knee (at rest)
 # a set's own grades, by class, over those for its layers alone (layers.py). Silver's ramp starts at a light blue-grey,
 # so what the grades leave under the band would jump from light silver to black: its mail is kept on the band, and its
 # plate's mid shade, so only its deepest shadow is black
@@ -180,7 +182,12 @@ SET_GRADE = {'Silver': {
     'Elven': {'metal': {'ramp': [[40.0, 90.0, 130.0, 160.0, 185.0, 205.0, 220.0, 232.0, 242.0, 248.0, 253.0, 255.0],
                                  [[35, 23, 11], [59, 39, 19], [91, 67, 38], [137, 112, 66], [164, 130, 67], [185, 148, 76],
                                   [206, 159, 73], [228, 178, 80], [247, 189, 79], [255, 206, 90], [255, 229, 129],
-                                  [254, 235, 170]]]}}}
+                                  [254, 235, 170]]]},
+              # its scales, belt and tunic on the palette's copper (191, 189..182, 238, 236), which its leather's own
+              # hue, lifted by the leather grade, washed to salmon
+              'leather': {'ramp': [[10.0, 25.0, 40.0, 55.0, 70.0, 85.0, 100.0, 115.0, 130.0, 150.0, 175.0],
+                                   [[35, 23, 11], [59, 39, 19], [75, 47, 23], [87, 55, 27], [99, 63, 31], [115, 67, 35],
+                                    [127, 75, 39], [139, 83, 43], [155, 91, 47], [205, 107, 35], [219, 131, 43]]]}}}
 # the armour's leather onto Daggerfall's, share for share: its boots run from the ramp's darkest to a lit tan, where
 # a matte render's leather sits in a narrow middle (raw brightness at each share, then Daggerfall's at the same share)
 LEATHER_GRADE = {'lum': [[0.0, 5.0, 31.0, 48.0, 60.0, 70.0, 85.0, 103.0, 255.0],
@@ -238,8 +245,9 @@ def palette(material, M):
             b = out['glow'].node_tree.nodes['Principled BSDF']
             b.inputs['Emission Color'].default_value = (*lin(glow), 1)
             b.inputs['Emission Strength'].default_value = 6.0
-    if STYLE[material].get('skirt') == 'scales':   # copper-red scales, lit at their feet
-        out['scales'] = materials.scales(f'leather.{material}.scales', lin(SCALES[0]), lin(SCALES[1]))
+    if STYLE[material].get('skirt') == 'scales':   # copper scales, lit at their feet, laid along the skirt's drape
+        out['scales'] = materials.scales(f'leather.{material}.scales', lin(SCALES[0]), lin(SCALES[1]),
+                                         *SCALE_PATTERN[:2], flat=True, curve=SCALE_PATTERN[2])
     out.setdefault('glow', out['trim'])
     out.setdefault('shade', out['plate'])
     under = STYLE[material].get('under', 'mail')
@@ -1328,8 +1336,6 @@ def dress(M, body, parts, material, pieces=PIECES, woman=False):
     skins = [undersuit(fit, mat)]
     if style.get('mailskirt') and 'cuirass' in pieces:
         skins.append(mailskirt(fit, mat))
-    if style.get('skirt') == 'scales' and 'cuirass' in pieces:   # a skirt of scales to above the knee
-        skins.append(mailskirt(fit, mat, 'scales', 0.62))
     for piece, build in (('cuirass', cuirass), ('pauldrons', pauldrons), ('gauntlets', gauntlets),
                          ('greaves', greaves), ('boots', boots), ('helm', helm)):
         if piece in pieces:

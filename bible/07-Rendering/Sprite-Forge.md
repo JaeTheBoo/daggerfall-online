@@ -327,8 +327,10 @@ draws a line between the plates.
 Elven's helm is drawn up to a peak under a crest, with two plates swept back along each
 side and broad cheek guards drawn forward to a point. Long leaf blades are layered down each shoulder, three ridges
 run in a V down the breast (`chevrons`), and a spiral boss on a dark disc marks each shoulder, forearm and knee
-(`spirals`). Its arms are full plate, and a skirt of copper-red scales hangs to the knee (`skirt`, `materials.py`
-`scales`) over a dark red tunic.
+(`spirals`). Its arms are full plate. A skirt of copper scales hangs from under the cuirass to above the knee
+(`skirt`, `materials.py` `scales`): a drape made again each frame round both legs and their armour (`layers.py`
+`scale_skirt`), so it hangs as a skirt and never splits into two sleeves. Its scales are big and matte, so they read
+at a sprite's size; they, the belt and the tunic are graded onto the palette's copper (`SET_GRADE`), never salmon.
 
 Mail on every set is the armour's own (`armourmail`): a fine lattice, its rings a little brighter than its gaps, so
 the light on the form leads as it does on Daggerfall's mail. It is graded share for share onto the greys of the
@@ -378,7 +380,7 @@ their plates, and so do seven of the sets:
 | Iron | full plate | mail thighs, no tassets or cuisses | mail |
 | Steel | full plate | mail thighs, no tassets or cuisses | mail |
 | Silver | bare, bracers | mail thighs; hers plated in front, a plate over her seat | mail, arms bare |
-| Elven | full plate | a skirt of scales to the knee, tassets | dark red |
+| Elven | full plate | a skirt of copper scales to above the knee | copper |
 | Mithril | the couters alone | none | mail |
 | Orcish | none | tassets, no cuisses | brown, arms bare |
 
