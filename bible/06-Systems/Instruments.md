@@ -47,6 +47,10 @@ in its glove and sleeve. A fist closes on the Lute's neck and the Tambourine's h
 is aimed from its elbow, low and to its side in the eye's own space, onto its knuckles, and each finger closes until
 it touches the wood (`wrap`).
 
+**How each is held.** As it is played, seen from the player's own eye. The Lute's belly faces away and its bass
+strings are uppermost: the bowl's staves face the eye, the left hand is under the neck and the right forearm lies over
+the upper edge. The pipes' holes face away, the fingers closing round to them. Only the Tambourine's head faces the eye.
+
 **The fingerings.** A pipe's frame for a note lifts each finger whose hole that note leaves open: the six-holed Flute's
 D Dorian, F and C cross-fingered and the octave overblown, and the Recorder's with its thumb hole
 (`FLUTE_FINGERINGS`, `RECORDER_FINGERINGS`).
