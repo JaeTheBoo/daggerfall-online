@@ -77,27 +77,34 @@ def _spike(z0, h, w, mat):
     return _faceted(v, t, mat)
 
 
-def _ringed(z0, z1, r, rim, rim_w, mat, n=20):
-    """A metal sleeve round the haft from `z0` to `z1`, `r` its girth, a rim `rim` thick and `rim_w` long at each end."""
+def _ringed(z0, z1, r, rim, rim_w, mat, n=20, power=2.0):
+    """A metal sleeve round the haft from `z0` to `z1`, `r` its girth, a rim `rim` thick and `rim_w` long at each end
+    (`power` above 2 squares it)."""
     s = np.array([z0, z0 + rim_w * 0.3, z0 + rim_w, z0 + rim_w * 1.2, z1 - rim_w * 1.2, z1 - rim_w, z1 - rim_w * 0.3, z1])
     w = np.array([r, rim, rim, r, r, rim, rim, r])
-    v, t = fphand._tube(np.zeros(3), [0.0, 0.0, 1.0], [0.0, 1.0, 0.0], s, w, w, power=2.0, n=n)
+    v, t = fphand._tube(np.zeros(3), [0.0, 0.0, 1.0], [0.0, 1.0, 0.0], s, w, w, power=power, n=n)
     return v, t, mat
+
+
+def haft(S, ring=True):
+    """The haft from below the hands up into the head's middle, girth tapering to the collar, and the ring over the
+    hands: [(vertices, triangles, material)]."""
+    r0, top = S['haft_r'], S['haft_len']
+    r1 = r0 * S['haft_taper']
+    s = np.linspace(-S['haft_below'], top + S['collar_len'] + S['head_h'] / 2, 14)
+    girth = r0 + (r1 - r0) * np.clip(s / top, 0.0, 1.0)
+    hv, ht = fphand._tube(np.zeros(3), [0.0, 0.0, 1.0], [0.0, 1.0, 0.0], s, girth, girth, power=2.0, n=18)
+    a = S['ring_at']
+    return [(hv, ht, HAFT)] + ([_ringed(a - 0.008, a + 0.008, r0 * 1.12, r0 * 1.22, 0.004, COLLAR)] if ring else [])
 
 
 def part(S):
     """The warhammer: (vertices, triangles, material a triangle)."""
     from fpmodel import _join
-    r0, top = S['haft_r'], S['haft_len']
-    r1 = r0 * S['haft_taper']
+    top = S['haft_len']
     zc = top + S['collar_len'] + S['head_h'] / 2   # the head's middle
-    s = np.linspace(-S['haft_below'], zc, 14)
-    girth = r0 + (r1 - r0) * np.clip(s / top, 0.0, 1.0)
-    hv, ht = fphand._tube(np.zeros(3), [0.0, 0.0, 1.0], [0.0, 1.0, 0.0], s, girth, girth, power=2.0, n=18)
-    pieces = [(hv, ht, HAFT)]
-    a = S['ring_at']
-    pieces.append(_ringed(a - 0.008, a + 0.008, r0 * 1.12, r0 * 1.22, 0.004, COLLAR))
-    c = r1 * S['collar_r']
+    pieces = haft(S)
+    c = S['haft_r'] * S['haft_taper'] * S['collar_r']
     pieces.append(_ringed(top, top + S['collar_len'], c, c * 1.12, 0.006, COLLAR))
     L, hy, hz = S['head_len'], S['head_d'] / 2, S['head_h'] / 2
     off = S['head_off'] * L
@@ -110,9 +117,9 @@ def part(S):
     return _join(pieces)
 
 
-def palette():
-    """The warhammer's materials, lit as the fitter lights them: the head's metal hammered, the collar's smoother, both
-    grey (the metal the dye recolours); the haft's wood grained along it."""
+def head_metal(dents=1.0, mottle=(0.32, 0.62)):
+    """The head's metal, grey (the metal the dye recolours): dents of relief `dents` strong, mottled between the two
+    greys of `mottle`. Lit as the fitter lights it (fpmodel._diffuse)."""
     import materials
     from fpmodel import _diffuse
     head, b = materials._principled('hammer_head', (0.5, 0.5, 0.5), rough=0.9)
@@ -120,14 +127,14 @@ def palette():
     # hammered: crisp dents under a centimetre across, as Daggerfall's measure (some thirty along the head), big
     # enough that a texel holds one at most
     vec = materials._coords(head, (130.0, 130.0, 130.0))
-    dents = nt.nodes.new('ShaderNodeTexVoronoi')
-    dents.inputs['Scale'].default_value = 1.0
-    dents.inputs['Randomness'].default_value = 0.9
-    nt.links.new(vec, dents.inputs['Vector'])
+    pits = nt.nodes.new('ShaderNodeTexVoronoi')
+    pits.inputs['Scale'].default_value = 1.0
+    pits.inputs['Randomness'].default_value = 0.9
+    nt.links.new(vec, pits.inputs['Vector'])
     bump = nt.nodes.new('ShaderNodeBump')
-    bump.inputs['Strength'].default_value = 1.0
+    bump.inputs['Strength'].default_value = dents
     bump.inputs['Distance'].default_value = 0.003
-    nt.links.new(dents.outputs['Distance'], bump.inputs['Height'])
+    nt.links.new(pits.outputs['Distance'], bump.inputs['Height'])
     nt.links.new(bump.outputs['Normal'], b.inputs['Normal'])
     # and mottled: Daggerfall's metal is a painted texture of small blotches, light and dark, that shows on a face lit
     # square on, where the dents' relief barely does
@@ -138,9 +145,18 @@ def palette():
     nt.links.new(materials._coords(head, (230.0, 230.0, 230.0)), blot.inputs['Vector'])
     tone = nt.nodes.new('ShaderNodeValToRGB')
     tone.color_ramp.elements[0].position, tone.color_ramp.elements[1].position = 0.3, 0.7
-    tone.color_ramp.elements[0].color, tone.color_ramp.elements[1].color = (0.32, 0.32, 0.32, 1), (0.62, 0.62, 0.62, 1)
+    tone.color_ramp.elements[0].color = (mottle[0], mottle[0], mottle[0], 1)
+    tone.color_ramp.elements[1].color = (mottle[1], mottle[1], mottle[1], 1)
     nt.links.new(blot.outputs['Fac'], tone.inputs['Fac'])
     nt.links.new(tone.outputs['Color'], b.inputs['Base Color'])
+    return _diffuse(head)
+
+
+def palette():
+    """The warhammer's materials, lit as the fitter lights them: the head's metal hammered, the collar's smoother, both
+    grey (the metal the dye recolours); the haft's wood grained along it."""
+    import materials
+    from fpmodel import _diffuse
     wood, w = materials._principled('haft', (0.3, 0.14, 0.05), rough=0.6)
     nt = wood.node_tree
     vec = materials._coords(wood, (420.0, 420.0, 14.0))   # the grain: fine streaks running the haft's length
@@ -156,7 +172,7 @@ def palette():
     ramp.color_ramp.elements[1].color = (0.52, 0.28, 0.1, 1)
     nt.links.new(grain.outputs['Fac'], ramp.inputs['Fac'])
     nt.links.new(ramp.outputs['Color'], w.inputs['Base Color'])
-    return {'hammer_head': _diffuse(head), 'haft': _diffuse(wood),
+    return {'hammer_head': head_metal(), 'haft': _diffuse(wood),
             'hammer_collar': _diffuse(materials.plain('hammer_collar', (0.55, 0.55, 0.55), rough=0.8))}
 
 

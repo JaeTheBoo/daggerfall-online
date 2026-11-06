@@ -163,6 +163,14 @@ the hands the enhanced climb draws on the wall, opening and closing. It is the s
   its faint bounce of light and its mottle would come out as clouds. So the metal is graded by each face's tone (the
   median over a few texels, `fpforge.py` `tone`), never steeper than a cap (`fpcolour.py` `gentle`), and its texture is
   laid back over the tone at its own contrast (`fpwarhammer.py` `DETAIL`).
+- **Each metal's warhammer.** `tools/sprite-forge/fpwarhammers.py` gives each metal its own head on Daggerfall's haft,
+  at about Daggerfall's head's size, so the fitted swings hold it; steel's is Daggerfall's. Iron is a
+  plain riveted maul; silver a slim chamfered bar with a round boss, a short point and engraved bands; elven a round
+  gilt head with a long beak curving down; dwarven a stepped block, a raised rib, brass rivets and a square collar;
+  mithril a small round face, a long square pick and a tall spike; adamantium a massive block, two grooves and a
+  flared face; ebony a faceted hexagon with a wedge behind; orcish a studded face, a hooked spike and iron straps;
+  daedric a clawed face, a sweeping horn and glowing veins. The head is grey and dyed by its metal; its bands, rivets,
+  straps and studs are matte in the metal's own colours (`metals.py` `LOOK`).
 - **The punch.** The arm's hand closed in a fist, the thumb across the fingers' middle joints: its joints are fitted as
   the climbing hand's are, held between a tight fist and a loose one curled round a tunnel (`fphand.FIST_JOINTS`). The
   idle is the loose one, raised the right way up and seen down its knuckle line from the thumb's side: the index
@@ -337,6 +345,7 @@ python -I tools/sprite-forge/fpforge.py --spec tools/sprite-forge/specs/WEAPON04
 python -I tools/sprite-forge/fpmetals.py --out public/art/studio/forge/WEAPON04
 python -I tools/sprite-forge/fparmour.py --out public/art/studio/forge/WEAPON10
 python -I tools/sprite-forge/fplayers.py --out public/art/studio/forge/WEAPON02/layers
+python -I tools/sprite-forge/fpwarhammers.py --out public/art/studio/forge/WEAPON07
 ```
 
 `fpfit.py --report` prints each frame's score. `--records 2` limits a run; `fpforge.py --work` writes whole screens and
@@ -374,7 +383,7 @@ DFU has no art of its own between the mods' frames and the classic ones.
   `fpmodel.py`, `fparm.py`, `fphand.py`, `fpstage.py`, `fpmetals.py` and `blades.py` (each metal's blade),
   `fparmour.py` (each armour set's gauntlets and boots), `fpdagger.py` (the dagger and the arm that holds it),
   `fpdaggers.py` (each metal's dagger), `fplayers.py` (the dagger's hand and dagger layers), `fpwarhammer.py` (the
-  warhammer), and the
+  warhammer), `fpwarhammers.py` (each metal's warhammer), and the
   tables beside `specs/WEAPON02.json`, `specs/WEAPON04.json`, `specs/WEAPON07.json`, `specs/WEAPON10.json`,
   `specs/CLIMB.json`,
   `specs/CAST.json` and `specs/RUN.json` (keys among them); `reference.mjs` reads a CIF archive, a spec's pictures, and
