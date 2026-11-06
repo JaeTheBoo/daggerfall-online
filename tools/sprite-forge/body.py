@@ -65,9 +65,10 @@ def vloft(name, sections, centre, n=40, cap_top=True, cap_bottom=True, muscles=(
     """A smooth body of horizontal rings. `sections` rows are (z, half width, front depth, back depth[, pecs, abs]),
     eased between rows (PCHIP, so no overshoot); `centre(z)` gives the ring's centre (x, y). Pecs swell the front
     either side of the middle, abs the middle; a ring's points run round from +X. `muscles` are swells of their own,
-    each (bearing in degrees round from +X, half-width in degrees, top, bottom, height in metres[, sharpness]): a
-    muscle rises and falls smoothly along its length and across its width; sharper than 2, its top is flatter and its
-    sides steeper, a block with a crease round it."""
+    each (bearing in degrees round from +X, half-width in degrees, top, bottom, height in metres[, sharpness[, along
+    its length]]): a muscle rises and falls smoothly along its length and across its width; sharper than 2, its top is
+    flatter and its sides steeper, a block with a crease round it. Sharper along its length alone, it is a round bulb
+    in profile with soft sides, where a peaked one is a tent."""
     import bmesh
     from scipy.interpolate import PchipInterpolator
     rows = np.array([list(r) + [0.0] * (6 - len(r)) for r in sections], dtype=float)
@@ -89,7 +90,7 @@ def vloft(name, sections, centre, n=40, cap_top=True, cap_bottom=True, muscles=(
         for bearing, half, top, bottom, height, *sharp in muscles:
             if bottom < z < top:
                 p = sharp[0] if sharp else 2.0
-                along = np.sin(np.pi * (z - bottom) / (top - bottom)) ** (4.0 / p)
+                along = np.sin(np.pi * (z - bottom) / (top - bottom)) ** (4.0 / (sharp[1] if len(sharp) > 1 else p))
                 gap = np.angle(np.exp(1j * (th - np.radians(bearing))))
                 swell += height * along * np.exp(-np.abs(gap / np.radians(half)) ** p)
         xs = cx + a * c + swell * c
