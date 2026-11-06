@@ -43,9 +43,6 @@ FLAIL = {
 
 # the features past the fitted flail's, each nothing (or one, a scale) at its default: a metal's look sets them (LOOK)
 EXTRA = {
-    'ball_tall': 1.0,    # the head's length along the chain over its width: past one an egg
-    'ball_facets': 0.0,  # the head cut in flat facets, this many round it: 0 round
-    'ball_jag': 0.0,     # how far each facet's corner strays in and out, over the radius: a shard of glass
     'belt': 0.0,         # a raised belt round the head's middle, its half-height over the radius
     'spike_sides': 8.0,  # a spike's sides: 8 a cone, 4 a pyramid, 3 a shard
     'spike_sweep': 0.0,  # degrees a spike bends along its length, all one way round the head: a thorn's sweep
@@ -73,44 +70,39 @@ def length(S):
     return S['haft_len'] + S['fer_len']
 
 
-# each metal's flail, in its makers' language as its sword and its axe are: `mul` times the fitted flail's values, `set`
-# its own. Steel's is the fitted flail
+# each metal's flail: Daggerfall's spiked ball in its makers' hands, never far from it - `mul` times the fitted flail's
+# values, `set` its own. Steel's is the fitted flail
 LOOK = {
     'Steel': {},
-    # common smith's work: a heavy plain ball, stubby four-sided studs, thick links, iron bands on the handle
-    'Iron': {'mul': {'ball_r': 1.08, 'spike_len': 0.85, 'spike_r': 1.5, 'link_w': 1.08},
-             'set': {'sockets': 0.0, 'spikes': 22.0, 'spike_sides': 4.0, 'link_bar': 0.34, 'haft_bands': 2.0}},
-    # slim and ornate: a smaller ball bristling with slender spikes, a beaded belt, a ringed ferrule, fine links
-    'Silver': {'mul': {'ball_r': 0.9, 'spike_len': 1.35, 'spike_r': 0.7, 'fer_len': 1.3},
-               'set': {'sockets': 0.0, 'spikes': 44.0, 'belt': 0.1, 'fer_rings': 3.0, 'link_bar': 0.2}},
-    # Altmer: an egg of a head, long thorns swept round it in a spiral, oval links, a long tapered ferrule
-    'Elven': {'mul': {'ball_r': 0.88, 'spike_len': 1.5, 'spike_r': 0.8, 'fer_len': 1.6, 'link_len': 1.1},
-              'set': {'ball_tall': 1.35, 'sockets': 0.0, 'spikes': 28.0, 'spike_sweep': 40.0, 'link_sq': 2.2,
-                      'link_bar': 0.2, 'fer_rings': 1.0}},
-    # Dwemer: an octagonal head cut in facets and belted, square studs, squared links, a banded ferrule and handle
-    'Dwarven': {'mul': {'spike_len': 0.75, 'spike_r': 1.4, 'fer_len': 1.4},
-                'set': {'ball_facets': 8.0, 'ball_tall': 0.85, 'belt': 0.2, 'spike_sides': 4.0, 'spikes': 20.0,
-                        'link_sq': 9.0, 'link_bar': 0.3, 'fer_rings': 2.0, 'haft_bands': 2.0}},
-    # light and fine: a small head bristling with needles on a long fine chain, a slender handle
-    'Mithril': {'mul': {'ball_r': 0.8, 'spike_len': 1.7, 'spike_r': 0.5, 'link_w': 0.85, 'link_len': 1.12,
-                        'haft_r': 0.88, 'fer_r': 0.9},
-                'set': {'ball_tall': 1.1, 'sockets': 0.0, 'spikes': 48.0, 'link_bar': 0.18}},
-    # dense and heavy: a great ball of blunt studs, a thick belt, heavy links, a banded handle
-    'Adamantium': {'mul': {'ball_r': 1.12, 'spike_len': 0.95, 'spike_r': 2.3, 'link_w': 1.15, 'fer_r': 1.1},
-                   'set': {'spikes': 26.0, 'belt': 0.24, 'link_bar': 0.36, 'fer_rings': 2.0, 'haft_bands': 3.0}},
-    # Dunmer volcanic glass: a jagged head cut in facets, three-sided shards of uneven length, angular links
-    'Ebony': {'mul': {'spike_len': 1.45, 'spike_r': 1.2},
-              'set': {'ball_facets': 7.0, 'ball_jag': 0.12, 'spike_sides': 3.0, 'spike_vary': 0.6, 'spikes': 26.0,
-                      'link_sq': 9.0, 'link_bar': 0.28}},
-    # Orsimer: brutal - a great crude ball of leaning spikes of uneven length, a spiked ferrule, a banded handle
-    'Orcish': {'mul': {'ball_r': 1.1, 'spike_len': 1.3, 'spike_r': 1.25},
-               'set': {'sockets': 4.0, 'spike_sides': 5.0, 'spike_vary': 0.5, 'spike_lean': 18.0, 'fer_spikes': 6.0,
-                       'link_bar': 0.32, 'haft_bands': 2.0}},
-    # Daedric: four great horns curling up the head, its spikes curved, its sockets glowing from within, a horned
-    # ferrule
-    'Daedric': {'mul': {'spike_len': 1.2},
-                'set': {'horns': 4.0, 'horn_len': 1.3, 'spike_sweep': 25.0, 'glow': 1.0, 'fer_spikes': 5.0,
-                        'haft_bands': 2.0}},
+    # common smith's work: a heavier plain ball, fewer and thicker spikes, thick links, two iron bands on the handle
+    'Iron': {'mul': {'ball_r': 1.05, 'spike_len': 0.9, 'spike_r': 1.3, 'link_w': 1.08},
+             'set': {'sockets': 0.0, 'spikes': 26.0, 'link_bar': 0.3, 'haft_bands': 2.0}},
+    # fine work: more spikes, a little longer, a ringed ferrule, finer links
+    'Silver': {'mul': {'spike_len': 1.1, 'fer_len': 1.15},
+               'set': {'spikes': 40.0, 'fer_rings': 2.0, 'link_bar': 0.22}},
+    # Altmer: a lighter head of many spikes, each a little longer and curved, a long ferrule with a ring, fine links
+    'Elven': {'mul': {'ball_r': 0.94, 'spike_len': 1.2, 'spike_r': 0.95, 'fer_len': 1.3},
+              'set': {'sockets': 0.0, 'spikes': 38.0, 'spike_sweep': 14.0, 'fer_rings': 1.0, 'link_bar': 0.22}},
+    # Dwemer: four-sided studs, a flange round the head's middle, squared links, a banded ferrule and handle
+    'Dwarven': {'mul': {'spike_r': 1.2, 'fer_len': 1.2},
+                'set': {'spike_sides': 4.0, 'spikes': 30.0, 'belt': 0.12, 'link_sq': 7.0, 'link_bar': 0.28,
+                        'fer_rings': 2.0, 'haft_bands': 1.0}},
+    # light and fine: a smaller head, its spikes many and long, a slender handle and fine links
+    'Mithril': {'mul': {'ball_r': 0.9, 'spike_len': 1.2, 'spike_r': 0.9, 'link_w': 0.92, 'haft_r': 0.94},
+                'set': {'sockets': 0.0, 'spikes': 42.0, 'link_bar': 0.22}},
+    # dense and heavy: a great ball of thick spikes, a flange round its middle, heavy links, a banded handle
+    'Adamantium': {'mul': {'ball_r': 1.1, 'spike_r': 1.45, 'link_w': 1.1},
+                   'set': {'spikes': 28.0, 'belt': 0.14, 'link_bar': 0.32, 'haft_bands': 2.0}},
+    # Dunmer volcanic glass: sharp four-sided shards, a little longer and uneven
+    'Ebony': {'mul': {'spike_len': 1.2, 'spike_r': 1.1},
+              'set': {'sockets': 0.0, 'spike_sides': 4.0, 'spike_vary': 0.2, 'spikes': 32.0}},
+    # Orsimer: crude - longer, thicker spikes, uneven and leaning a little, spikes round the ferrule, a banded handle
+    'Orcish': {'mul': {'ball_r': 1.06, 'spike_len': 1.15, 'spike_r': 1.25},
+               'set': {'sockets': 4.0, 'spike_vary': 0.25, 'spike_lean': 8.0, 'fer_spikes': 4.0, 'link_bar': 0.28,
+                       'haft_bands': 2.0}},
+    # Daedric: two short horns curling up the head, its spikes curved a little, its sockets glowing from within
+    'Daedric': {'mul': {'spike_len': 1.1},
+                'set': {'horns': 2.0, 'horn_len': 0.7, 'horn_sweep': 30.0, 'spike_sweep': 10.0, 'glow': 1.0}},
 }
 METALS = tuple(LOOK)
 
@@ -285,22 +277,18 @@ def _frame(d):
 
 def _ball(S):
     """The head in its own frame, its centre at the origin and the chain's end along -Z: a ball pocked with deep oval
-    sockets, its spikes standing between them; or, as a metal's look has it, an egg, a faceted head (jagged, a shard of
-    glass), a belt round its middle, horns, spikes of its own make. Answers (vertices, triangles, material a triangle):
-    0 the metal, 2 a socket's glow."""
+    sockets, its spikes standing between them; and, as a metal's look has it, a belt round its middle, horns and spikes
+    of its own make. Answers (vertices, triangles, material a triangle): 0 the metal, 2 a socket's glow."""
     R = S['ball_r']
-    nf = int(round(S.get('ball_facets', 0.0)))
-    nu, nv = (nf, max(nf // 2 + 1, 3)) if nf else (BALL_U, BALL_V)
+    nu, nv = BALL_U, BALL_V
     th = np.linspace(0.0, 2.0 * np.pi, nu, endpoint=False)
     ph = np.linspace(0.0, np.pi, nv + 1)[1:-1]
     d = np.stack([np.outer(np.sin(ph), np.cos(th)), np.outer(np.sin(ph), np.sin(th)),
                   np.repeat(np.cos(ph)[:, None], nu, 1)], -1).reshape(-1, 3)
     d = np.vstack([d, [[0.0, 0.0, 1.0], [0.0, 0.0, -1.0]]])
     r = np.full(len(d), R)
-    if S.get('ball_jag'):   # each corner its own stray, the same wherever it is shared
-        r *= 1.0 + S['ball_jag'] * np.random.default_rng(17).uniform(-1.0, 1.0, len(d))
     deep = np.zeros(len(d))   # how far into a socket's hollow
-    ns = int(round(S.get('sockets', 0.0))) if not nf else 0
+    ns = int(round(S.get('sockets', 0.0)))
     for c in _sockets(ns):
         u, w = _frame(c)
         x, y = np.arctan2(d @ u, d @ c), np.arctan2(d @ w, d @ c)   # the socket's elliptic distance, long along u
@@ -324,10 +312,8 @@ def _ball(S):
         t.append((top, j, (j + 1) % nu))
         t.append((bot, last + (j + 1) % nu, last + j))
     t = np.array(t, dtype=np.int64)
-    # a glowing socket's hollow is a material of its own
-    mat = (deep[t].max(axis=1) > 0.2).astype(np.int64) * 2 if S.get('glow') else np.zeros(len(t), dtype=np.int64)
-    if nf:   # each facet flat: its own corners, so it takes the lamp as one face
-        v, t = v[t].reshape(-1, 3), np.arange(3 * len(t)).reshape(-1, 3)
+    # a glowing socket's deep middle is a material of its own
+    mat = (deep[t].mean(axis=1) > 0.4).astype(np.int64) * 2 if S.get('glow') else np.zeros(len(t), dtype=np.int64)
     pieces = [(v, t, mat)]
     horns = _horns(S)
     sockets = _sockets(ns)
@@ -350,7 +336,8 @@ def _ball(S):
                        rings=3 if S.get('spike_sweep') else 1)
         pieces.append((sv, st, np.zeros(len(st), dtype=np.int64)))
     for c in horns:   # a horn curls toward the head's far end
-        hv, ht = _cone(R * 0.9 * c, c, S.get('horn_len', 1.2) * R, 0.34 * R, 10, S.get('horn_sweep', 50.0),
+        hv, ht = _cone(R * 0.9 * c, c, S.get('horn_len', 1.2) * R, 0.3 * min(1.0, S.get('horn_len', 1.2)) * R, 10,
+                       S.get('horn_sweep', 50.0),
                        np.array([0.0, 0.0, 1.0]), rings=6)
         pieces.append((hv, ht, np.zeros(len(ht), dtype=np.int64)))
     vs, ts, ms, n0 = [], [], [], 0
@@ -359,9 +346,7 @@ def _ball(S):
         ts.append(pt + n0)
         ms.append(pm)
         n0 += len(pv)
-    v = np.concatenate(vs)
-    v[:, 2] *= S.get('ball_tall', 1.0)
-    return v, np.concatenate(ts), np.concatenate(ms)
+    return np.concatenate(vs), np.concatenate(ts), np.concatenate(ms)
 
 
 def _sockets(n):
@@ -387,7 +372,7 @@ def chain_curve(S, swing=0.0, curl=0.0, sway=0.0):
     degrees more in that plane over its length, and `sway` degrees out of it toward +Y."""
     n = int(round(S['links']))
     a, p = S['link_len'] / 2 - bar(S), pitch(S)
-    L = a + (n - 1) * p + a + S['ball_r'] * S.get('ball_tall', 1.0)
+    L = a + (n - 1) * p + a + S['ball_r']
     s = np.linspace(0.0, L, CHAIN_STEPS + 1)
     s1 = min(a + p / 2, L)   # the first link's far end
     u = np.clip((s - s1) / max(L - s1, 1e-9), 0.0, 1.0)
@@ -713,18 +698,10 @@ def iron(name, S):
         return op('MULTIPLY', op('GREATER_THAN', x, lo), op('LESS_THAN', x, hi))
     xyz = nt.nodes.new('ShaderNodeSeparateXYZ')
     L.new(at.outputs['Vector'], xyz.inputs[0])
-    # how far from the head's centre at rest (the chain hangs straight up), an egg's length taken out
-    off = node('ShaderNodeVectorMath')
-    off.operation = 'SUBTRACT'
-    L.new(at.outputs['Vector'], off.inputs[0])
-    off.inputs[1].default_value = (0.0, 0.0, float(chain_curve(S)[0][-1][2]))
-    egg = node('ShaderNodeVectorMath')
-    egg.operation = 'MULTIPLY'
-    L.new(off.outputs['Vector'], egg.inputs[0])
-    egg.inputs[1].default_value = (1.0, 1.0, 1.0 / S.get('ball_tall', 1.0))
-    centre = node('ShaderNodeVectorMath')
-    centre.operation = 'LENGTH'
-    L.new(egg.outputs['Vector'], centre.inputs[0])
+    centre = node('ShaderNodeVectorMath')   # how far from the head's centre at rest (the chain hangs straight up)
+    centre.operation = 'DISTANCE'
+    L.new(at.outputs['Vector'], centre.inputs[0])
+    centre.inputs[1].default_value = (0.0, 0.0, float(chain_curve(S)[0][-1][2]))
     R = S['ball_r']
     ferrule = between(xyz.outputs['Z'], S['haft_len'] - 0.002, S['haft_len'] + S['fer_len'] * 0.97)
     chain = between(xyz.outputs['Z'], S['haft_len'] + S['fer_len'] + S['eye_len'], chain_curve(S)[0][-1][2] - R * 0.9)
@@ -756,8 +733,7 @@ def iron(name, S):
     hollow = nt.nodes.new('ShaderNodeMix')
     hollow.data_type = 'RGBA'
     hollow.blend_type = 'MULTIPLY'
-    # only a head with sockets: a faceted head's flat faces lie under its round too, and are no hollow
-    hollows = int(round(S.get('sockets', 0.0))) and not S.get('ball_facets')
+    hollows = int(round(S.get('sockets', 0.0)))   # a belt lifts the round, and no socket sinks a plain ball
     L.new(ball, hollow.inputs['Factor'])
     hollow.inputs['Factor'].default_value = 1.0
     if not hollows:

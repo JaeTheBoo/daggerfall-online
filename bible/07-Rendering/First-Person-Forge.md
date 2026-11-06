@@ -116,18 +116,19 @@ enhanced climb draws on the wall, opening and closing. It is the sprite forge's 
   poll squared. Silver is slim, spurred and beaded. Elven sweeps up, its back a curling fluke. Dwarven is squared, its
   edge straight. Mithril is light, its back a needle. Adamantium is a thick wedge. Ebony is jagged black glass.
   Orcish is a horned crescent, notched, its back hooked down. Daedric is horned, barbed and veined with glow.
-- **Each metal's flail.** `flails.py` `LOOK` gives each metal a flail of its own, its sizes the fitted flail's
-  multiplied and its features set (`EXTRA`, each nothing at its default). Iron is a heavy plain ball of stubby
-  four-sided studs on thick links, its handle banded. Silver bristles with slender spikes, beaded round its middle,
-  its ferrule ringed. Elven is an egg of a head, long thorns swept round it in a spiral, on oval links. Dwarven is an
-  octagonal head cut in facets and belted, studded with square pyramids, on squared links.
-- **The rarer metals' flails.** Mithril is a small head bristling with needles on a long fine chain. Adamantium is a
-  great ball of broad blunt studs, belted, on heavy links. Ebony is a jagged head of black glass, its shards uneven.
-  Orcish is a crude ball of leaning spikes of uneven length, its ferrule spiked. Daedric has four great horns curling
-  up its head, curved spikes and sockets glowing from within.
+- **Each metal's flail.** `flails.py` `LOOK` gives each metal a flail of its own: Daggerfall's spiked ball in its
+  makers' hands, never far from it. Its sizes are the fitted flail's multiplied and its features set (`EXTRA`, each
+  nothing at its default); the dye gives it its colour, as it does every metal. Iron is a heavier plain ball with fewer,
+  thicker spikes, thick links and a banded handle. Silver has more spikes, a little longer, and a ringed ferrule.
+  Elven is a lighter head of many longer spikes, each curved a little, on a long ringed ferrule. Dwarven has four-sided
+  studs, a flange round the head's middle and squared links.
+- **The rarer metals' flails.** Mithril is a smaller head of many long spikes on a slender handle. Adamantium is a great
+  ball of thick spikes, flanged, on heavy links. Ebony's spikes are four-sided shards, a little longer and uneven.
+  Orcish is crude: longer, thicker spikes, uneven and leaning, and spikes round its ferrule. Daedric has two short horns
+  curling up its head, its spikes curved a little, its sockets glowing from deep within.
 - **A flail's iron, a metal's.** The iron tells its pieces apart by where they lie at rest, so each metal's is made
   over that metal's flail (`fpmetals.py` `wield`): its ferrule's bands, its smooth chain, its head's grain and its
-  sockets' dark hollows. A faceted head has no hollows: its flat faces lie under its round, and are no sockets.
+  sockets' dark hollows.
 - **The armour sets.** `tools/sprite-forge/fparmour.py` renders WEAPON10's frames once for each of the twelve armour
   sets, at the same poses, lights and grade, in the third-person sets' hand (`armour.py` `STYLE`). A plate gauntlet is
   a leather glove under plates: a lame over each finger's and the thumb's bones, three over the back of the hand, a
