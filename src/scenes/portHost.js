@@ -80,8 +80,8 @@ import { yardToScene, yardBoxToScene, KEEPER_HALF, KEEPER_HEIGHT } from './merch
 import { boxTriangles } from './horseCartPool.js';
 import { localAabb, transformedAabb } from '../render/frustum.js';
 import { DECOR_DRAW, DECOR_SHADOW, DECOR_SKIP, castOnly } from './decor/decorRoom.js';
-import { noteFirstUse } from '../systems/tutorials.js';
-import { t } from '../systems/textManager.js';   // the harbour's words in the player's language   // TUT1: the lighthouse's page, at the first climb
+import { noteFirstUse } from '../systems/tutorials.js';   // the lighthouse's page, at the first climb
+import { t } from '../systems/textManager.js';   // the harbour's words in the player's language
 
 /** The ground under a place is read again every this many frames. */
 export const PORT_GROUND_EVERY = 30;

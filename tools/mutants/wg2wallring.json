@@ -56,5 +56,14 @@
     "tests": [
       "test/world/gen2/wg2_townplans.test.js"
     ]
+  },
+  {
+    "name": "WG2-WALL-RING-the-ways-in-unkept",
+    "file": "src/world/gen2/settle/settlementGen.js",
+    "old": "      const keep = [...held, ...roads.map((road) => road.pts)].flatMap(",
+    "new": "      const keep = [...held].flatMap(",
+    "tests": [
+      "test/world/gen2/wg2_townplans.test.js"
+    ]
   }
 ]

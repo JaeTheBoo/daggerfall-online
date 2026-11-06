@@ -149,6 +149,21 @@ test('WG2 WALL RING: a bent town\'s wall follows its bend - an L of houses walle
   assert.ok(Math.abs(ringArea(wallRing(rowPoints, row.flatMap((run) => run.slice(1).map((p, k) => [run[k], p])), WALL_MARGIN)) - ringArea(wallHull(rowPoints, WALL_MARGIN))) < 1, 'a row: its hull');
 });
 
+test('WG2 WALL ON NO WAY IN: the dug wall keeps its clearance of the town\'s ways in, so it stands on a road only at its gate - three seeds whose dig cut across one (mutants: the ways in unkept)', () => {
+  for (const [name, type, k] of [['Sentry Hold', 'fortifiedTown', 8], ['Sentry Hold', 'town', 10], ['Hollowstone', 'town', 6]]) {
+    const base = TEST_SETTLEMENTS.find((q) => q.name === name), spec = { ...base, id: `${base.id}-${type}-${k}`, type, seed: base.seed + k * 7919 };
+    const t = generateBakedTown(S[spec.region], spec), L = (q) => [(q[0] - t.centre.x) * P, (q[1] - t.centre.y) * P];
+    const walls = t.features.filter((f) => f.kind === 'wall').map((w) => ({ pts: w.pts.map(L), closed: w.closed !== false })), gates = t.features.filter((f) => f.kind === 'gate').map((g) => L(g.at));
+    assert.ok(walls.length && gates.length, `${spec.id}: walled, with gates`);
+    for (const road of t.roads.filter((r) => r.from === 'gate' || r.from === 'dock'))
+      for (const q of road.pts.map(L)) {
+        if (gates.some((g) => Math.hypot(g[0] - q[0], g[1] - q[1]) <= 12)) continue;   // at its gate, the wall meets it
+        for (const w of walls) for (let i = 0; i < w.pts.length - (w.closed ? 0 : 1); i++)
+          assert.ok(segDist(q, w.pts[i], w.pts[(i + 1) % w.pts.length]) >= 2, `${spec.id}: a wall on its way in at ${q.map((v) => v.toFixed(0))}, away from its gates`);
+      }
+  }
+});
+
 /** Where a building's stair starts: past its terrace's pad, at its sill on a plinth or where its pad is drawn flush. */
 const stairStart = (t, b) => (b.ground.kind === 'terrace' && !t.terrainOps.find((op) => op.kind === 'pad' && op.at[0] === b.at.x && op.at[1] === b.at.y)?.flush ? PAD_MARGIN_M : 0);
 

@@ -565,7 +565,8 @@ export function generateBakedTown(sampler, spec) {
         ...features.filter((feature) => feature.kind === 'yard').map((yard) => yard.pts.map((point) => toLocal(point[0], point[1]))),   // its yards inside it too
         RAYS.filter((_, k) => k % 6 === 0).map((ray) => [ray[0] * plaza.r, ray[1] * plaza.r]),
       ];
-      const keep = held.flatMap((run) => (run.length > 1 ? run.slice(1).map((point, k) => [run[k], point]) : run.map((point) => [point, point])));
+      // and its ways in, kept clear too: a dig across one would stand the wall on it away from its gate
+      const keep = [...held, ...roads.map((road) => road.pts)].flatMap((run) => (run.length > 1 ? run.slice(1).map((point, k) => [run[k], point]) : run.map((point) => [point, point])));
       const ring = wallRing(held.flatMap((run, k) => (k < buildings.length ? run.slice(0, -1) : run)), keep, WALL_MARGIN);
       // open where it would stand on the water, or face it within a quay's breadth (its waterfront open to its docks)
       const dry = (point, out = [0, 0]) => [0, 15, 30].every((metres) => !shoreAt(point[0] + out[0] * metres, point[1] + out[1] * metres));
