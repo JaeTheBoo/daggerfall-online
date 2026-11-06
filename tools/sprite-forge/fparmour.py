@@ -150,6 +150,8 @@ def _back_lames(m, s):
             dome(m, q, s.get('stud', 0.0036), (0.0, 1.0, 0.2), PLATE)
         elif s.get('knuckles') == 'ridge':
             spike(m, q - np.array([0.0, 0.002, 0.0]), q + np.array([0.0, 0.006, 0.004]), 0.004, PLATE, n=4)
+    if s.get('knuckles') == 'bar':   # one smooth bar raised across the knuckles, the light laid along its top
+        tube(m, g[:, 1] + np.array([0.0, 0.0018, 0.0]), 0.0024, PLATE, n=6)
 
 
 def _cuff(m, s, k, r, cuff_z):
@@ -479,10 +481,14 @@ METAL_GRADE = {'plate': {'share': [[1.0, 10.0, 30.0, 50.0, 70.0, 90.0, 99.0], [4
                'mail': {'lum': [[0.0, 20.0, 60.0, 120.0, 200.0, 255.0], [46.0, 60.0, 84.0, 116.0, 168.0, 214.0]]}}
 
 
-def _plate_material():
+def _plate_material(polish=False):
     """Plate as the forge draws a metal: grey, the lamp's light on it with a little sheen, graded onto Daggerfall's
-    metal band and dyed in the game."""
+    metal band and dyed in the game. Polished (a set's close-up `polish`), it is grey still, but a horizon is
+    reflected in each face over the lamp's highlight, so its faces turn dark and bright with their slope as a
+    mirror's do."""
     import materials
+    if polish:
+        return materials.polished('plate', (0.5, 0.5, 0.5), rough=0.3)
     return materials.plain('plate', (0.5, 0.5, 0.5), metal=0.1, rough=0.45, spec=0.45)
 
 
@@ -490,14 +496,21 @@ RING = 0.02   # a mail ring's size: five pixels on the forearm, so it reads as a
 ARMOUR_CLASSES = {'plate': 5, 'mail': 5}   # plate and mail read as metal: graded grey, dyed in the game
 
 
-def dressed(palette):
-    """`palette` with an armour set's own materials beside it (EXTRA): plate, a daedric seam's glow, mail and the
-    dark of a sole or a slit."""
+def grades(material):
+    """How a set's plate and mail are graded: METAL_GRADE, with the set's own close-up `grade` over it."""
+    return {**METAL_GRADE, **style(material).get('grade', {})}
+
+
+def dressed(palette, material=None):
+    """`palette` with an armour set's own materials beside it (EXTRA): plate (polished, where `material`'s set is),
+    a daedric seam's glow, mail and the dark of a sole or a slit."""
+    polish = bool(material) and style(material).get('polish', False)
+
     def more():
         import fpmetals
         import materials
         M = palette()
-        return {**M, 'plate': _plate_material(), 'glow': fpmetals._glow(), 'mail': M.get('mail') or
+        return {**M, 'plate': _plate_material(polish), 'glow': fpmetals._glow(), 'mail': M.get('mail') or
                 materials.rings('mail', (0.12, 0.12, 0.12), (0.65, 0.65, 0.65), pitch=RING),
                 'dark': materials.plain('dark', (0.09, 0.05, 0.026), rough=0.75, spec=0.2)}   # a strap's, a sole's
     return more
@@ -520,16 +533,16 @@ def wear(material):
                   'boot': leg(material)},
         'mats': fparm.mats(outfit) + ('boot', 'legging') + EXTRA,
     }
-    fpmodel.palette = dressed(palette)
+    fpmodel.palette = dressed(palette, material)
     fpforge.CLASSES.update(ARMOUR_CLASSES)
     ankle = fpmodel._ankle
     if kind == 'plate':   # the sabaton's vertices, not the boot's foot's, turn at the ankle
         fpmodel._ankle = lambda S=None: (len(fpmodel.arrays('fists', S, 'boot')[0]) - FOOT[0],
                                          np.array([0.0, 0.0, fpmodel.SHIN]), np.array([1.0, 0.0, 0.0]))
 
-    def graded(path):
+    def graded(path):   # a set's own grade (its close-up `grade`) over the plate's and mail's
         spec = load(path)
-        for n, g in METAL_GRADE.items():
+        for n, g in grades(material).items():
             fpforge.GRADE.setdefault(n, g)
         return spec
     fpforge.load = graded

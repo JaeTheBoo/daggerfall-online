@@ -101,7 +101,11 @@ CLOSE_UP = {
     'Leather': {'edge': 0.0025, 'rivets': 14, 'knuckles': 'studs'},
     'Iron': {'edge': 0.0065, 'rivets': 12, 'knuckles': 'studs', 'stud': 0.0055, 'keel': 0.004, 'stepped': True,
              'buckled': (0.2, 0.42), 'cuff_rivets': 10},
-    'Steel': {'edge': 0.0035, 'rivets': 8},
+    # steel polished smooth, as the guard's plate: no straps or studs, a bar across the knuckles, its edges rolled
+    # bold, its shade darker and its glints brighter than the plate's own grade
+    'Steel': {'edge': 0.0045, 'knuckles': 'bar', 'cuff_rivets': 6, 'polish': True,
+              'grade': {'plate': {'share': [[1.0, 10.0, 30.0, 50.0, 70.0, 90.0, 99.0],
+                                            [36.0, 48.0, 72.0, 104.0, 148.0, 204.0, 236.0]]}}},
     'Silver': {'edge': 0.004, 'keel': 0.005, 'flutes': 5, 'trimlines': True},
     'Elven': {'edge': 0.003, 'keel': 0.006, 'teeth': (0.016, 20), 'flutes': 7, 'trimlines': True},
     'Dwarven': {'edge': 0.005, 'rivets': 14, 'knuckles': 'studs'},

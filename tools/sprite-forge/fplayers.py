@@ -51,7 +51,7 @@ def dress(material):
         return [(v, t, m - fparmour.BASE + past if m >= fparmour.BASE else m, p) for v, t, m, p in make(k, r, cuff_z)]
     fpdagger.WEAR.update(outfit=outfit, armour=plate)
     fpmodel.WEAPONS['dagger'] = {**saved[1], 'mats': fparm.mats(outfit) + fpdagger.DAGGER_MATS + fparmour.EXTRA}
-    fpmodel.palette = fparmour.dressed(saved[2])
+    fpmodel.palette = fparmour.dressed(saved[2], material)
     fpforge.CLASSES.update(fparmour.ARMOUR_CLASSES)
     return saved
 
@@ -175,7 +175,7 @@ def main():
             spec = fpforge.load(args.spec)
             if s != 'bare':   # plate and mail graded as the fists' are: onto the metal band, grey for the dye
                 import fparmour
-                fpforge.GRADE.update(fparmour.METAL_GRADE)
+                fpforge.GRADE.update(fparmour.grades(s))
             eye = fpforge.Eye(spec, args.samples)
             n = write(spec, layers(eye, spec, 'hand', only), args.out, 'hand' + ('' if s == 'bare' else f'_{s}'), only)
         finally:

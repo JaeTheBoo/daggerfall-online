@@ -249,6 +249,11 @@ turned on the first-person view.
   gauntlet rides a mail glove, so the gaps between its plates show mail. Iron's vambrace is stepped in lames
   (`stepped`) and strapped on with two buckled leather straps (`buckled`), its knuckles studded and its cuff ringed
   with rivets.
+- **Steel up close.** Steel's plate is polished (`polish`): grey still, so the game's grade and dye work as before, but
+  a horizon is reflected in each face over the lamp's highlight. Each face turns dark or bright with its slope, as a
+  mirror's does, so it reads as steel and not as enamel. It is smooth as the guard's plate, with no straps or studs:
+  a bar raised across the knuckles, its edges rolled bold so the light runs along them, and a few rivets round the
+  cuff. Its own grade (`grade`) is darker in the shade and brighter in the glints than the plate's.
 - **Mail up close.** Here a ring is many pixels, so mail is drawn in rings (`materials.py` `rings`), not the
   third-person lattice. Rows of rings 2 cm across (`fparmour.py` `RING`), about five pixels on the forearm, go round
   the part, each row half a ring along from the last. Each ring is thick wire round a small hole (`WIRE`), lit along

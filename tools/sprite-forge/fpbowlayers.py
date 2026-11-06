@@ -44,9 +44,9 @@ def render(out, samples, name, kind, metal, armour, hands):
         names = fpbow.mats(armour)
         fpmodel.WEAPONS['bow'] = {**weapon, 'mats': names}
         if armour:
-            fpmodel.palette = fparmour.dressed(palette)
+            fpmodel.palette = fparmour.dressed(palette, armour)
             fpforge.CLASSES.update(fparmour.ARMOUR_CLASSES)
-            for n, g in fparmour.METAL_GRADE.items():
+            for n, g in fparmour.grades(armour).items():
                 fpforge.GRADE.setdefault(n, g)
         bow = tuple(n for n in names if n in fpbow.BOW_MATS)
         arms = tuple(n for n in names if n not in fpbow.BOW_MATS)
