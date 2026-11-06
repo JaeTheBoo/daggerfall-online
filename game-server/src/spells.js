@@ -1,7 +1,7 @@
 // A dungeon's spells on the game server. A seat's cast is judged here from its record's book and landed on the room's
 // foes; what lingers on a foe runs its rounds here; and a foe that casts decides and casts here. Each rule is the
 // client's own module run on the server's bodies: the cost, the touch and the area, the save chain and the effects.
-// A missile flies on the flight core, which hands each landing back here (`flight`, `landAt` and `foeLandAt`).
+// A missile flies on the room's flight core (spellFlight.js), which hands each landing back here (`landAt`, `foeLandAt`).
 import { calculateCastCost } from '../../src/systems/spellcost.js';
 import { applySpell } from '../../src/systems/effects.js';
 import { pickTouchTarget, sweepFoes, sphereOverlapsCapsule, EXPLOSION_RADIUS, TOUCH_RANGE, PLAYER_BODY_RADIUS } from '../../src/systems/spellcast.js';
@@ -58,7 +58,8 @@ export class RoomSpells {
     this.room = room;
     /** SPELLS.STD by index, as the client's loader reads it: a foe's book comes from it. Null until the room stands. */
     this.book = null;
-    /** The flight core's door for missiles, or null while there is none: `spell({ seat, shot, land })` and `foeSpell(...)`. */
+    /** The door its missiles fly through (spellFlight.js): `spell({ seat, shot, land })` and `foeSpell(...)`. Null in a
+     *  room with no flight core: there a seat's missile flies nowhere and no foe casts at range. */
     this.flight = null;
     /** Per seat: its cast bank, its magicka meter and its counts. */
     this.seats = new WeakMap();
@@ -325,14 +326,19 @@ export class RoomSpells {
   /**
    * Where a seat's missile landed, for the flight core's hit handler: on the foe it struck (`{ foe }`), or for an
    * area at range where it burst (`{ point }`), each foe in the sphere with no wall between. `shot` is what `cast`
-   * handed the flight. Answers how many foes it landed on.
+   * handed the flight. Answers how many foes it landed on, and counts them for the seat's leave line.
    */
   landAt(seat, shot, { foe = null, point = null } = {}) {
-    if (foe) return this._strike(foe, seat, shot.spell, shot.level) ? 1 : 0;
-    if (!point || shot.spell.rangeType !== 4) return 0;
-    const struck = sweepFoes(point, EXPLOSION_RADIUS, this._live()).filter((f) => this.room.sees(point, centreOf(f)));
-    for (const f of struck) this._strike(f, seat, shot.spell, shot.level);
-    return struck.length;
+    let n = 0;
+    if (foe) n = this._strike(foe, seat, shot.spell, shot.level) ? 1 : 0;
+    else if (point && shot.spell.rangeType === 4) {
+      const struck = sweepFoes(point, EXPLOSION_RADIUS, this._live()).filter((f) => this.room.sees(point, centreOf(f)));
+      for (const f of struck) this._strike(f, seat, shot.spell, shot.level);
+      n = struck.length;
+    }
+    const s = this.seats.get(seat);
+    if (s) s.landed += n;
+    return n;
   }
 
   /**

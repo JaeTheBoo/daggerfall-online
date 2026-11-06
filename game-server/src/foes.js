@@ -1,8 +1,9 @@
 // A dungeon's foes, run by the server when it starts with GS_FOES=1. The roster is the layout's, read
 // as the client's dungeon build reads it. Each foe steps on the client's own motor, attack machine and
 // sprite, on the server's walls. A melee blow a seat claims is judged and rolled here, so no client says
-// what its sword did, and so is a foe's blow at the seat it hunts. Shots both ways fly here (shots.js). What goes
-// out is the room host's foes frame: a client stands these foes as puppets, as it stands another host's foes.
+// what its sword did, and so is a foe's blow at the seat it hunts. Shots both ways fly here (shots.js), and spells'
+// missiles on the same flights (spellFlight.js). What goes out is the room host's foes frame: a client stands these
+// foes as puppets, as it stands another host's foes.
 // The mods an online client loads stand its foes here too (mods.js), so the server rolls the client's tables.
 import { SIM_TICK_MS } from '../../src/sim/index.js';
 import { collectDungeonEnemies, dungeonPlace, layoutFoeYawDeg } from '../../src/characters/dungeonEnemies.js';
@@ -37,6 +38,7 @@ import { RoomSpells } from './spells.js';
 import { take } from './bucket.js';
 import { entityIsParalyzed } from '../../src/systems/effects.js';
 import { RoomShots } from './shots.js';
+import { spellFlight } from './spellFlight.js';
 
 /** A foe hunts the seat that struck it last for this long, whoever stands nearer. */
 export const STRUCK_BY_MS = 5000;
@@ -109,8 +111,9 @@ export class RoomFoes {
     this.spells = new RoomSpells(this);
     /** The seats' bodies the last step hunted: `{ seat, feet }`. */
     this.bodies = [];
-    /** The shots in the air, the seats' and the foes'. */
+    /** The shots in the air, the seats' and the foes'. Spells' missiles fly on its flights too. */
     this.shots = new RoomShots(this);
+    this.spells.flight = spellFlight(this.shots.flights);
   }
 
   /** Stands the layout's foes at a player's level, once; later calls get the same promise. */

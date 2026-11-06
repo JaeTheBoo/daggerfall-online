@@ -149,6 +149,7 @@ import {
 import { wildLootAfter } from './hostCombat.js';   // WILD1: the open zone's gold, after the chain
 import { GS_FOE_OWNER } from '../net/gsWire.js';
 import { servedRoll } from './gsFoesHost.js';
+import { castOneShot } from './gsMagicHost.js';
 import { foeShaftOnPlayer, gsRollsFoe } from './foeShaft.js';
 import { tellPlayerShot } from './gsShots.js';
 import { seededRolls, isRoomWord, roomEmptied } from '../systems/roomLoot.js';   // PARTY-LOOT: a room's container is one base list for everyone, and a bonus of each player's own; the host grants a take of it
@@ -5046,9 +5047,9 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
       if (p.cast != null) {
         // GRANT0 (bible/11-Multiplayer/Spawn-Grants.md section 8): a spell its kind casts at its owner's level (a copy is
         // built at MINE), never from a paralysed copy - the record named any spell in SPELLS.STD (the street's AUDIT WORLD6b-iii(a) B1/A4)
-        // The game server lands its foes' spells by a `harm` frame (servedFoeBlow), so its stream's cast is the one-shot alone.
-        const sp = _foesFrom !== GS_FOE_OWNER && f._pupMine && !entityIsParalyzed(f.entity) && enemySpellIndices(f.entity, f.streamedLevel ?? f.entity.level).includes(p.cast) ? (spellsByIndex?.get(p.cast) ?? null) : null;
-        if (sp) castEnemySpell(f, sp, true); else f._castPending = true;
+        // The game server lands its foes' spells by a `harm` frame (servedFoeBlow): its stream's cast is the one-shot, and a missile drawn.
+        const sp = !gsRollsFoe(f, _foesFrom) && f._pupMine && !entityIsParalyzed(f.entity) && enemySpellIndices(f.entity, f.streamedLevel ?? f.entity.level).includes(p.cast) ? (spellsByIndex?.get(p.cast) ?? null) : null;
+        if (sp) castEnemySpell(f, sp, true); else f._castPending = castOneShot(f, gsRollsFoe(f, _foesFrom) ? spellsByIndex?.get(p.cast) : null, magic, f._pupMine ? foeDeps?.PLAYER_TARGET : peerCandidate(f._pupTarget), lastPlayerFeet, lastPlayerHeight);
         p.cast = null;
       }
     } else { f.ai.moving = false; f.ai.hurtKnock = false; }

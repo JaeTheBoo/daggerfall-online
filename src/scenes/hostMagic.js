@@ -1525,6 +1525,9 @@ export function createPlayerMagic({
     m.dead = true;
   }
 
+  /** Whether a drawn missile stops on foe `f`: a peer's on any, a served foe's on another for an area at range alone. */
+  const drawnMeets = (m, f) => !f.dead && (!m.casterFoe || (f !== m.casterFoe && m.spell.rangeType === 4));
+
   /** AUDIT FB1031 F2 and F3 - the bodies `m` may strike, and no other - the list flightStop's cover law reads (a body it flies
    *  through held cover open for it: a foe in a crown for a foe's bolt at me, a town defender for mine). A foe's strikes me
    *  alone, never a shipmate's; mine my targets (never one sparedByPlayer, never me) and the marks its flags meet - a
@@ -1611,7 +1614,7 @@ export function createPlayerMagic({
           if (m.left <= 0) { showImpactFlash(m, m.to); retireMissile(m); continue; }
         }
         const body = (playerFeet && missileHitsCapsule(m.pos, playerFeet, playerHeight, PLAYER_BODY_RADIUS))
-          || foes().some((f) => !f.dead && missileHitsFoe(m.pos, f)) || !!corpsePrefabStruck(m.pos, foes(), MISSILE_COLLIDER_RADIUS)   // DEX5: where its caster's own stops (a prefab's body, below)
+          || foes().some((f) => drawnMeets(m, f) && missileHitsFoe(m.pos, f)) || !!corpsePrefabStruck(m.pos, foes(), MISSILE_COLLIDER_RADIUS)   // DEX5: where its caster's own stops (a prefab's body, below)
           || (peerBodies?.() ?? []).some((q) => q && q.id !== m.casterId && Array.isArray(q.feet) && missileHitsCapsule(m.pos, q.feet, q.height ?? CAPSULE_HEIGHT, PLAYER_BODY_RADIUS));
         if (body) { showImpactFlash(m, [m.pos[0], m.pos[1], m.pos[2]]); retireMissile(m); }
         continue;
@@ -1978,8 +1981,10 @@ export function createPlayerMagic({
     },
     /** SPELLFX1: another player's cast, DRAWN (the Unity co-op's RpcPlayPlayerSpellCastVisual): a ranged cast flies as
      *  a missile of its element from their eye along their aim, and a touch, self or area cast flashes where it went
-     *  off. Visual only - nothing is applied, spent, tallied or heard as a hit. */
-    spellVisual({ from, dir, element = 4, rangeType = 2, casterId = null }) {
+     *  off. Visual only - nothing is applied, spent, tallied or heard as a hit. A foe the game server runs casts through
+     *  here too (`casterFoe`, gsMagicHost.js castOneShot): its missile passes its caster by, and stops on another foe
+     *  only for an area at range, as the server flies it. */
+    spellVisual({ from, dir, element = 4, rangeType = 2, casterId = null, casterFoe = null }) {
       if (!Array.isArray(from) || from.length !== 3 || !from.every(Number.isFinite)) return false;
       const el = Number.isInteger(element) && element >= 0 && element <= 4 ? element : 4;
       // SPELLFX2 (2026-09-23, per-request: "give the spell projectiles sound and casting sound like the player has
@@ -1991,14 +1996,14 @@ export function createPlayerMagic({
       // MW-SPELLFX1: their casting effects at their feet - the body this scene stands for them, or a standing eye's
       const look = { element: el, rangeType };
       const q = casterId != null ? (peerBodies?.() ?? []).find((b) => b && b.id === casterId && Array.isArray(b.feet)) : null;
-      const feet = q ? q.feet : [from[0], from[1] - CAPSULE_HEIGHT * 0.9, from[2]];
+      const feet = q ? q.feet : (casterFoe?.ai?.feet ?? [from[0], from[1] - CAPSULE_HEIGHT * 0.9, from[2]]);
       // EG-ZG (Elite-Gates.md section 25.4 - THE QUIET COMPANY): during a Spire trial another player's effects draw at 60% with
       // no light of their own (ui/eliteGates/egAccess.js egAllyLook - the Spire's client says when); everywhere else, as they always were
       const quiet = egAllyLook();
       mwFx.cast(look, feet, quiet ? { alpha: quiet.alpha } : undefined);
       if (rangeType === 2 || rangeType === 4) {
         if (!Array.isArray(dir) || dir.length !== 3 || !dir.every(Number.isFinite)) return false;
-        missiles.push(withBolt({ spell: look, pos: [...from], dir: [...dir], age: 0, batch: null, fromPlayer: null, visual: true, casterId, quiet }));   // MW-SPELLFX1: its bolt; EG-ZG: and its quiet share
+        missiles.push(withBolt({ spell: look, pos: [...from], dir: [...dir], age: 0, batch: null, fromPlayer: null, casterFoe, visual: true, casterId, quiet }));   // MW-SPELLFX1: its bolt; EG-ZG: and its quiet share
         return true;
       }
       // a touch goes off at arm's length along the aim; a self or area cast on the caster's own body

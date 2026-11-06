@@ -2,10 +2,30 @@
 // spell this player releases goes up as a `cast` frame naming it by its place in the book and its key, and no spell
 // of this player's lands on a foe the server runs: the server lands it there. The cast still spends and draws here. A
 // foe's spell that met this player comes down on a `harm` frame, and lands here through the player's own effects, as
-// does this player's own spell that a foe reflected.
+// does this player's own spell that a foe reflected. A server foe's missile is drawn here and lands nothing (castOneShot).
 import { setServedCasts } from '../systems/servedCasts.js';
 import { spellRecordOfIndex } from '../systems/loot/loot.js';
 import { spellKey, GS_BOOK_MAX, GS_CAST_N_MAX } from '../net/gsWire.js';
+import { targetAimPoint } from '../characters/enemy/enemyTargets.js';
+import { CAPSULE_HEIGHT } from '../player/motor.js';
+
+/**
+ * A puppet's cast this client does not land: answers true, for its sprite's one-shot. A ranged `spell` of a foe the
+ * game server runs is drawn as well, by `magic`'s engine, from the foe's middle at the middle of `at`, the body the
+ * stream names (this player, whose body is `playerFeet` and `playerHeight`, or a peer). It lands nothing: the server
+ * flies it, and its `harm` lands it. `spell` is null for any other foe's cast, and `at` null for a body not here.
+ */
+export function castOneShot(f, spell, magic, at, playerFeet, playerHeight) {
+  if (!spell || (spell.rangeType !== 2 && spell.rangeType !== 4) || !at) return true;
+  const aim = targetAimPoint(at, playerFeet, playerHeight);
+  if (!aim) return true;
+  const a = f.ai;
+  const from = [a.feet[0], a.feet[1] + (a.centreOffset ?? (a.height ?? CAPSULE_HEIGHT) / 2), a.feet[2]];
+  const d = [aim[0] - from[0], aim[1] - from[1], aim[2] - from[2]];
+  const len = Math.hypot(d[0], d[1], d[2]) || 1;
+  magic?.spellVisual?.({ from, dir: [d[0] / len, d[1] / len, d[2] / len], element: spell.element, rangeType: spell.rangeType, casterFoe: f });
+  return true;
+}
 
 const q2 = (v) => Math.round(v * 100) / 100;
 const q4 = (v) => Math.round(v * 1e4) / 1e4;

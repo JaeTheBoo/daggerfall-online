@@ -9,7 +9,8 @@ import { setEnemySpells } from '../../src/systems/enemySpells.js';
 import { EnemyCaster } from '../../src/characters/enemy/enemyCasting.js';
 import { createPlayerMagic } from '../../src/scenes/hostMagic.js';
 import { setServedCasts } from '../../src/systems/servedCasts.js';
-import { createGsMagicHost, bookPlace } from '../../src/scenes/gsMagicHost.js';
+import { createGsMagicHost, bookPlace, castOneShot } from '../../src/scenes/gsMagicHost.js';
+import { PLAYER_TARGET } from '../../src/characters/enemy/enemyTargets.js';
 import { createGsFoesHost } from '../../src/scenes/gsFoesHost.js';
 import { loadGameFiles, dungeonLevel } from '../../game-server/src/levels.js';
 import { RoomFoes } from '../../game-server/src/foes.js';
@@ -18,6 +19,7 @@ import { magicFiles } from '../../game-server/src/magicFiles.js';
 import { recordStats, stockSheet } from '../../game-server/src/character.js';
 import { seatFrame, CLOSE_BAD_FRAME } from '../../game-server/src/seats.js';
 import { colliderOfPlace } from '../../game-server/src/places.js';
+import { FLIGHTS_PER_OWNER_MAX, FLIGHTS_PER_ROOM_MAX } from '../../game-server/src/missiles.js';
 
 const ARENA2 = process.env.ARENA2_PATH;
 const skip = !ARENA2 || !existsSync(ARENA2) ? 'ARENA2_PATH not set (sh tools/fetch-data.sh)' : false;
@@ -385,4 +387,191 @@ test('client: a foe\'s spell in a harm lands on this player through its own effe
   } finally {
     rig.host.stop();
   }
+});
+
+/** The room's flights stepped at its own tick until none is in the air, against the seats' `bodies`. Answers the ticks. */
+function fly(foes, bodies = [], most = 200) {
+  let n = 0;
+  while (foes.shots.flights.size && n++ < most) foes.shots.step(0.05, bodies);
+  return n;
+}
+
+test('spells: a missile flies to the foe in line and lands there, and a wall stops one short of the foe behind it', { skip }, async () => {
+  const { foes, used: [f, behind], book } = await room([[0, 0, 8], [7, 0, 0]]);
+  foes.rolls = () => 0.99;
+  const bolt = book.get(7);
+  assert.equal(bolt.rangeType, 2);
+  const seat = caster([0, 0, 0], [bolt]);
+  const before = [f.entity.health, behind.entity.health];
+  assert.deepEqual(foes.spells.cast(seat, castOf(seat, bolt, f), 1000), { flew: true });
+  assert.equal(foes.shots.flights.size, 1, 'it is in the air');
+  assert.equal(f.entity.health, before[0], 'nothing lands before it arrives');
+  assert.ok(fly(foes) > 3, 'it takes its flight to arrive');
+  assert.ok(f.entity.health < before[0], 'it landed on the foe in line');
+  assert.equal(f.by, seat, 'as the seat\'s blow');
+  assert.deepEqual(foes.spells.cast(seat, castOf(seat, bolt, behind, 2), 5000), { flew: true });
+  fly(foes);
+  assert.equal(behind.entity.health, before[1], 'the wall took it');
+  assert.deepEqual(foes.spells.cast(seat, castOf(seat, bolt, null, 3, [0, 0, -1]), 9000), { flew: true }, 'at nothing');
+  assert.ok(fly(foes) >= 8 / 0.05, 'it flies its whole life and lands nothing');
+  assert.match(foes.spells.summary(seat), /^3 casts, 1 landed, 0 refused/);
+});
+
+test('spells: an area at range bursts on its first contact, a foe or a wall, and lands on the foes in its sphere with a clear line', { skip }, async () => {
+  const { foes, used: [hit, beside, far, walledOff, byWall], book } = await room([[0, 0, 8], [1.5, 0, 9], [0, 0, 15], [4, 0, 8], [2, 0, -1.5]]);
+  foes.rolls = () => 0.99;
+  const fireball = book.get(14);
+  assert.equal(fireball.rangeType, 4);
+  const seat = caster([0, 0, 0], [fireball]);
+  const all = [hit, beside, far, walledOff, byWall];
+  const before = all.map((f) => f.entity.health);
+  const struck = () => all.map((f, i) => f.entity.health < before[i]);
+  assert.deepEqual(foes.spells.cast(seat, castOf(seat, fireball, hit), 1000), { flew: true });
+  fly(foes);
+  assert.deepEqual(struck(), [true, true, false, false, false], 'the foe it met and the one beside it; not past the radius, nor past the wall');
+  assert.deepEqual(foes.spells.cast(seat, castOf(seat, fireball, null, 2, [1, 0, 0]), 5000), { flew: true }, 'at the wall');
+  fly(foes);
+  assert.deepEqual(struck(), [true, true, false, false, true], 'it burst on the wall, by the foe that stands there');
+  assert.match(foes.spells.summary(seat), /^2 casts, 3 landed, 0 refused/);
+});
+
+test('spells: a server caster\'s missile flies at the seat it hunts and lands one harm there, and misses a seat that stepped aside', { skip }, async () => {
+  const { foes, used: [f, g], book } = await room([[0, 0, 8], [1, 0, 0.5]]);
+  setEnemySpells(f.entity, [7], book);
+  f.caster = new EnemyCaster(f.entity, foes.rolls);
+  f.entity.magicka = f.entity.maxMagicka = 1e6;
+  g.dead = true;
+  const seat = caster([0, 0, 0], []);
+  const players = new Map([['acct', seat]]);
+  const spelled = () => seat.sent.filter((h) => h.sp != null);
+  let t = 1;
+  for (; t <= 600 && f.castN === 0; t++) foes.step(t * 50, players);
+  assert.equal(f.castN, 1, 'it cast at range');
+  assert.equal(f.castIdx, 7);
+  assert.deepEqual(spelled(), [], 'nothing lands as it leaves');
+  assert.equal(foes.shots.flights.size, 1, 'its missile is in the air');
+  for (const end = t + 40; t < end && !spelled().length; t++) foes.step(t * 50, players);
+  assert.deepEqual(spelled(), [{ t: 'harm', i: f.i, dmg: 0, sp: 7, sl: f.entity.level }], 'one harm, when it arrived');
+  // Cast again, and the seat steps aside as it flies: the aim was taken as it left.
+  const bodies = [{ seat, feet: seat.shadow.motor.pos }];
+  foes.spells._foeCast(f, book.get(7), seat);
+  seat.shadow.motor.pos.splice(0, 3, -2.5, 0, 0);
+  fly(foes, bodies);
+  assert.equal(spelled().length, 1, 'it missed');
+  // An area at range: it bursts on the seat, and lands on a foe beside it too.
+  g.dead = false;
+  g.ai.feet.splice(0, 3, -1.5, 0, 0.5);
+  const health = g.entity.health;
+  foes.rolls = () => 0.99;
+  foes.spells._foeCast(f, book.get(14), seat);
+  fly(foes, bodies);
+  assert.deepEqual(spelled().slice(1), [{ t: 'harm', i: f.i, dmg: 0, sp: 14, sl: f.entity.level }], 'the seat it burst on');
+  assert.ok(g.entity.health < health, 'and the foe beside it');
+});
+
+test('client: a ranged cast of a foe the game server runs is drawn from its middle at the body it hunts; any other is the one-shot alone', () => {
+  const drawn = [];
+  const magic = { spellVisual: (o) => drawn.push(o) };
+  const f = { ai: { feet: [0, 0, 4], height: 2 } };
+  const bolt = { element: 0, rangeType: 2 };
+  assert.equal(castOneShot(f, bolt, magic, PLAYER_TARGET, [0, 0, 0], 1.8), true, 'the one-shot plays');
+  assert.equal(drawn.length, 1);
+  assert.deepEqual(drawn[0].from, [0, 1, 4], 'from its middle');
+  assert.deepEqual(drawn[0].dir.map((v) => Math.round(v * 1e4) / 1e4), unit([0, -0.1, -4]).map((v) => Math.round(v * 1e4) / 1e4), 'at the middle of this player');
+  assert.deepEqual([drawn[0].element, drawn[0].rangeType, drawn[0].casterFoe], [0, 2, f]);
+  castOneShot(f, { element: 1, rangeType: 4 }, magic, { isPeer: true, id: 'peer0001', feet: [3, 0, 4], height: 1.8 }, [0, 0, 0], 1.8);
+  assert.deepEqual(drawn[1].dir.map((v) => Math.round(v * 1e4) / 1e4), unit([3, -0.1, 0]).map((v) => Math.round(v * 1e4) / 1e4), 'or at a peer\'s');
+  assert.equal(castOneShot(f, null, magic, PLAYER_TARGET, [0, 0, 0], 1.8), true, 'a foe no game server runs');
+  assert.equal(castOneShot(f, { element: 0, rangeType: 1 }, magic, PLAYER_TARGET, [0, 0, 0], 1.8), true, 'a touch');
+  assert.equal(castOneShot(f, bolt, magic, null, [0, 0, 0], 1.8), true, 'a body not in this dungeon');
+  assert.equal(drawn.length, 2, 'none of those drawn');
+});
+
+test('client: the engine flies a served foe\'s drawn missile past its caster to this player, an area one stops on a foe, and neither lands', () => {
+  const rig = clientRig({ live: () => true });
+  try {
+    const me = [0, 0, -6];
+    const flies = (o) => {
+      rig.magic.spellVisual({ element: 0, ...o });
+      let frames = 0;
+      while (rig.magic.missileCount() && frames++ < 40) rig.magic.update(0.05, me);
+      return frames;
+    };
+    const healths = () => [rig.player.health, rig.puppet.entity.health];
+    const before = healths();
+    // The rig's puppet casts from its middle; then a caster behind it casts, with the puppet between it and me.
+    assert.ok(flies({ from: [0, 0.9, 1.5], dir: [0, 0, -1], rangeType: 4, casterFoe: rig.puppet }) > 4, 'it passes its caster by, to me');
+    const from = [0, 0.9, 4];
+    const casterFoe = { dead: false, ai: { feet: [0, 0, 4], height: 1.8 } };
+    assert.ok(flies({ from, dir: [0, 0, -1], rangeType: 2, casterFoe }) > 6, 'a single target passes every other foe, to me');
+    assert.ok(flies({ from, dir: [0, 0, -1], rangeType: 4, casterFoe }) <= 3, 'an area at range stops on the foe in its way');
+    assert.ok(flies({ from, dir: [0, 0, -1], rangeType: 2 }) <= 3, 'a peer\'s stops on any foe, as it did');
+    assert.deepEqual(healths(), before, 'nothing landed');
+    assert.deepEqual(rig.hurt, []);
+  } finally {
+    rig.host.stop();
+  }
+});
+
+test('client: a missile this player releases sends its cast, and lands on the puppet only with the game server off', () => {
+  const bolt = { name: 'Bolt', index: 7, element: 0, rangeType: 2, effects: [fx(4, 0, { durationBase: 0 })] };
+  const release = (live) => {
+    const rig = clientRig({ live: () => live });
+    try {
+      rig.player.spells.push(bolt);
+      rig.magic.readySpell(bolt);
+      assert.equal(rig.magic.castInput([0, 1.7, 0], unit([0, -0.8, 1.5])), true, 'the spell is released');
+      assert.equal(rig.magic.missileCount(), 1, 'its missile flies here either way');
+      for (let k = 0; k < 20 && rig.magic.missileCount(); k++) rig.magic.update(0.05, [0, 0, 0]);
+      assert.equal(rig.magic.missileCount(), 0, 'and met the puppet');
+      return { sent: rig.sent, hurt: rig.hurt };
+    } finally {
+      rig.host.stop();
+      setServedCasts(null);
+    }
+  };
+  const on = release(true);
+  assert.deepEqual(on.sent.map((f) => [f.t, f.k, f.h]), [['cast', 1, spellKey(bolt)]], 'live: its cast went up');
+  assert.deepEqual(on.hurt, [], 'and nothing landed on the puppet');
+  const off = release(false);
+  assert.deepEqual(off.sent, [], 'off: nothing went up');
+  assert.ok(off.hurt.length > 0 && off.hurt[0] > 0, 'and the missile landed here');
+});
+
+test('spells: a room with its cap of spell missiles in the air, each landing through the room, steps cheaply', { skip }, async (t) => {
+  const at = [];
+  for (let k = 0; k < 12; k++) at.push([-15 + (k % 4) * 5, 0, -12 + Math.floor(k / 4) * 10]);
+  const { foes, book } = await room(at);
+  foes.rolls = seeded(5);
+  const spells = [book.get(7), book.get(16), book.get(14)];
+  const seats = [];
+  for (let k = 0; k < 8; k++) seats.push(caster([-16 + k * 2, 0, 0], spells, `seat000${k}`));
+  const bodies = seats.map((seat) => ({ seat, feet: seat.shadow.motor.pos }));
+  const rolls = seeded(9);
+  let n = 0;
+  let landed = 0;
+  const keepUp = () => {
+    for (const seat of seats) {
+      while ((foes.shots.flights.owned.get(seat) ?? 0) < FLIGHTS_PER_OWNER_MAX) {
+        const a = rolls() * Math.PI * 2;
+        const p = seat.shadow.motor.pos;
+        const shot = { n: ++n, spell: spells[n % 3], level: 5, from: [p[0], EYE, p[2]], dir: [Math.cos(a), 0, Math.sin(a)] };
+        foes.spells.flight.spell({ seat, shot, land: (hit) => (landed += foes.spells.landAt(seat, shot, hit)) });
+      }
+    }
+  };
+  const times = [];
+  for (let tick = 0; tick < 400; tick++) {
+    keepUp();
+    const t0 = performance.now();
+    foes.shots.step(0.05, bodies);
+    times.push(performance.now() - t0);
+  }
+  times.sort((x, y) => x - y);
+  const p50 = times[times.length >> 1];
+  const p99 = times[Math.floor(times.length * 0.99)];
+  t.diagnostic(`64 spell missiles, 12 foes, 8 seats: p50 ${p50.toFixed(3)} ms, p99 ${p99.toFixed(3)} ms a tick; ${n} flown, ${landed} landings`);
+  assert.equal(foes.shots.flights.size, FLIGHTS_PER_ROOM_MAX, 'the room\'s cap in the air');
+  assert.ok(p50 < 2, `a tick of a full room takes ${p50.toFixed(3)} ms`);
+  assert.ok(landed > 0, 'missiles landed on foes');
 });
