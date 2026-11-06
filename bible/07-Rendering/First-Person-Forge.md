@@ -206,11 +206,14 @@ the sprite forge's workflow (`07-Rendering/Sprite-Forge.md`) turned on the first
   mod draws it at 0.8 on the screen, so the forge renders a texel a pixel (`view`, `fpstage.view`). The part
   (`tools/sprite-forge/fpheld.py`) is a wooden handle, an iron socket and four straps caging a wrap of pitch-soaked tow,
   its top burning. The left fist closes on the handle as the bow fist closes on its grip (`fpbow.grip`).
+- **The held arm's upper arm.** Past the elbow the arm goes on in its sleeve (`fpheld.py` `upper_arm`): bent at the
+  elbow (`e_bend`, its way about the forearm `e_swing`), then straight to the shoulder off the screen. The fit holds it
+  off the canvas, past its foot or its left edge, so the arm never ends in sight.
 - **The torch's pose.** `tools/sprite-forge/fpheldfit.py` fits it to the mod's picture (`read`: `torch`): its
   outline, its glove, its sleeve, its cage (grey over the fist, `held_above`) and its handle (`handle_rows`); the flame
   and the wrap burning in the cage are left out. The arm is held to one a body could hold: the elbow nearer the eye
-  than the wrist and below the canvas, the torch near upright (`axis`), the wrist within 20 degrees of straight. Its
-  sizes and its pose are fitted in turns. The hand holds still; only the flame moves.
+  than the wrist, the torch near upright (`axis`), the wrist within 20 degrees of straight forward and back and 25 to
+  either side (`l_tilt`). Its sizes and its pose are fitted in turns. The hand holds still; only the flame moves.
 - **The flame.** It is drawn from numbers over the torch (`fpheld.py` `flame`): tongues licking up from the wrap's top,
   white-hot low in the middle, a little different each frame, sparks rising off it. Its height, width and root are
   fitted to the mod's flame over its four frames (`fpheldfit.py --flame`), and its colours are the mod's flame's,

@@ -30,7 +30,7 @@ AXIS = 0.25   # metres up the handle's axis a pose aims along
 SHAPE = {
     'focal': 300.0, 'aspect': 1.0,
     'hand': 1.4, 'fist': 1.0, 'arm_r': 1.1, 'cuff': 1.8, 'thumb': 1.0,
-    'handle_r': 0.016, 'tier': 0, 'strap_at': 0.5, 'handle_half': 0.07, 'strap_reach': 0.0,
+    'handle_r': 0.016, 'tier': 0, 'strap_at': 0.5, 'handle_half': 0.07, 'strap_reach': 0.0, 'e_bend': 40.0, 'e_swing': 0.0,
     # each kind: its size (a radius, or a width and a height), how far its boards bow, where its middle lies from the
     # fist (along the forearm `cf`, along the handle `cz`), its turn in its own plane, and the forearm's lean at the wrist
     'buckler_r': 0.17, 'buckler_bulge': 0.025, 'buckler_boss_r': 0.08, 'buckler_boss_d': 0.075, 'buckler_lean': -20.0,
@@ -362,6 +362,11 @@ def arm_marks(S, pose, radius, own=OWN):
     kind = _KIND[0]
     p = {'l_turn': 0.0, 'l_lean': S[f'{kind}_lean']}
     return fpheld.arm_marks(S, p, radius, own)
+
+
+def shoulder_mark(S, pose, radius, own=OWN):
+    kind = _KIND[0]
+    return fpheld.shoulder_mark(S, {'l_turn': 0.0, 'l_lean': S[f'{kind}_lean']}, radius, own)
 
 
 def back_of_hand(S, pose, radius):

@@ -124,9 +124,9 @@ class Target:
 class Raster:
     """The part's triangles, classed, posed and laid on the screen as Cycles samples it (fpstage.raster)."""
 
-    def __init__(self, weapon, part, held, foot):
+    def __init__(self, weapon, part, held, foot, left=0.0):
         self.weapon, self.part, self.held = weapon, part, held
-        self.foot = foot   # the canvas's foot on the screen: the elbow comes from below it
+        self.foot, self.left = foot, left   # the canvas's foot and left edge on the screen: the arm leads off past them
         self.reshape()
 
     def reshape(self):
@@ -200,9 +200,12 @@ def arm_cost(ras, pose):
     elbow, wrist = marks(S, pose, ras.held.held_radius(S), ras.held.OWN)
     M, _ = fpstage.pose_matrix(pose, S, fpmodel.length(ras.weapon, S, ras.part))
     e, w = M[:3, :3] @ elbow + M[:3, 3], M[:3, :3] @ wrist + M[:3, 3]
-    _, ev, _ = fpstage.project(e[None], S)
     cost = max(0.0, REACH_OUT - (w[1] - e[1]))
-    cost += max(0.0, ras.foot - float(ev[0])) / 100.0
+    # the upper arm leads off the screen: its shoulder end below the canvas's foot or past its left edge
+    sh = ras.held.shoulder_mark(S, pose, ras.held.held_radius(S), ras.held.OWN)
+    s = M[:3, :3] @ sh + M[:3, 3]
+    su, sv, _ = fpstage.project(s[None], S)
+    cost += min(max(0.0, ras.foot - float(sv[0])), max(0.0, float(su[0]) - ras.left)) / 100.0
     return ARM_PULL * cost
 
 
@@ -469,10 +472,11 @@ def main():
     CLASS.clear()
     CLASS.update({**BASE_CLASS, **spec.get('classes', {})})
     foot = {fpforge.part_of(spec, rec): fpforge.rect(rec)[1] + fpforge.rect(rec)[3] for rec in spec['records']}
+    left = {fpforge.part_of(spec, rec): fpforge.rect(rec)[0] for rec in spec['records']}
 
     def ras_for(part):
         if part not in rasters:
-            rasters[part] = Raster(spec['weapon'], part, held, foot[part])
+            rasters[part] = Raster(spec['weapon'], part, held, foot[part], left[part])
         return rasters[part]
     targets = {}
     for r, rec in enumerate(spec['records']):

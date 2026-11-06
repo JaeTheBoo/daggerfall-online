@@ -39,6 +39,8 @@ TORCH = {
     'cage_len': 0.11,
     'cage_r': 0.048,
     'cage_turn': 0.0,    # degrees the straps stand turned about the handle
+    'e_bend': 40.0,      # degrees the elbow bends, the upper arm off the forearm's line
+    'e_swing': 0.0,      # and which way, about the forearm
     'flame_h': 1.7,
     'flame_w': 1.3,
     'flame_up': 0.0,     # how far above the wrap's top the flame's root stands, metres
@@ -53,10 +55,10 @@ JOINTS = (('l_lean', 4.0, (-20.0, 20.0), 10.0, 0.0), ('l_tilt', 4.0, (-25.0, 25.
 REST = {'l_turn': 0.0, 'l_lean': 0.0, 'l_tilt': 0.0}
 # what fpheldfit.py --shape fits: its steps and bounds
 SHAPE_STEP = {'focal': 20.0, 'hand': 0.05, 'fist': 0.05, 'arm_r': 0.05, 'cuff': 0.1, 'handle_r': 0.002,
-              'socket': 0.01, 'cage_len': 0.01, 'cage_r': 0.003, 'cage_turn': 8.0}
+              'socket': 0.01, 'cage_len': 0.01, 'cage_r': 0.003, 'cage_turn': 8.0, 'e_bend': 8.0, 'e_swing': 15.0}
 BOUNDS = {'focal': (200.0, 700.0), 'hand': (0.6, 1.8), 'fist': (0.6, 1.4), 'arm_r': (0.5, 1.6), 'cuff': (0.5, 9.0),
           'handle_r': (0.008, 0.03), 'socket': (0.03, 0.2), 'cage_len': (0.04, 0.16), 'cage_r': (0.015, 0.06),
-          'cage_turn': (-45.0, 45.0)}
+          'cage_turn': (-45.0, 45.0), 'e_bend': (0.0, 140.0), 'e_swing': (-180.0, 180.0)}
 GRIP_LEN = 0.4   # the stave the fist is closed on, as fpbow.grip reads it: long, so its collars lie far past the hand
 
 
@@ -89,6 +91,9 @@ def arm(S, p, radius, own):
         w = fparm._RIGS[(k, G.get('cuff') or k, len(rest))]['w_wrist']
         wrist = _wrist_point(G, pp)
         v = fphand._turn(v, wrist, fpbow.bow_back(G, pp), pp['l_tilt'], 1.0 - w)
+    elbow, wrist = _marks_of(G, v)
+    uv, uq = upper_arm(S, v[elbow].mean(axis=0), v[wrist].mean(axis=0), fpbow.bow_back(G, pp))
+    v, q, m = fpbow._join([(v, q, m), (uv, uq, 0)])   # the arm's own garment: its sleeve, or a set's mail
     m = np.asarray(m).copy()
     past = m >= len(fpbow.MATS)   # an armour set's pieces, counted past the bow's own materials
     m[past] = m[past] - len(fpbow.MATS) + len(fparm.mats()) + len(own)
@@ -103,13 +108,12 @@ def _wrist_point(G, p):
     return turn @ (to @ (np.array([0.0, 0.0, fpbow.fphand.WRIST]) - a)) + np.array([0.0, 0.0, G['fist_z']])
 
 
-_MARKS = {}   # the rest arm's elbow and wrist vertices, by its make
+UPPER = 0.32       # elbow to shoulder, metres: the upper arm, which leads off the screen
+UPPER_RINGS = 22
 
 
-def arm_marks(S, p, radius, own=TORCH_MATS):
-    """The arm's elbow and wrist at pose `p`, in the part's space: the ends of its forearm. A first-person arm reaches
-    out from the eye, so its elbow lies nearer the eye than its wrist (fpheldfit.py holds it so)."""
-    G = grip_shape(S, radius)
+def _marks_of(G, v):
+    """The rest arm's elbow and wrist vertices (indices into the arm's own vertices, before the upper arm)."""
     rest = fpbow._rest_arm(G, 'L')[0]
     key = (fpbow._arm_key(G, 'L'), len(rest))
     if key not in _MARKS:
@@ -117,10 +121,56 @@ def arm_marks(S, p, radius, own=TORCH_MATS):
         R = fparm._RIGS[(k, G.get('cuff') or k, len(rest))]
         fore = R['piece'] < 0
         z = rest[:, 2]
-        _MARKS[key] = (np.nonzero(fore & (z < 0.03))[0], np.nonzero(fore & (z > fparm.WRIST - 0.05) & (z < fparm.WRIST - 0.01))[0])
-    elbow, wrist = _MARKS[key]
+        _MARKS[key] = (np.nonzero(fore & (z < 0.03))[0],
+                       np.nonzero(fore & (z > fparm.WRIST - 0.05) & (z < fparm.WRIST - 0.01))[0])
+    return _MARKS[key]
+
+
+def upper_arm(S, elbow, wrist, back):
+    """The upper arm in its sleeve: from inside the forearm's open end at the elbow, bent there `e_bend` degrees, the
+    bend's way turned `e_swing` degrees about the forearm from the back of the hand's side, then straight on to the
+    shoulder past the screen. Its girth grows a little toward the shoulder. (vertices, triangles)."""
+    from fpmodel import loft
+    f = (elbow - wrist) / np.linalg.norm(elbow - wrist)
+    b = back - f * (back @ f)
+    b /= np.linalg.norm(b)
+    c = np.cross(f, b)
+    sw = math.radians(S.get('e_swing', 0.0))
+    axis = b * math.cos(sw) + c * math.sin(sw)
+    up = fpbow._rot(axis, S.get('e_bend', 0.0)) @ f
+    # a cubic from inside the forearm round the elbow, then on along the upper arm
+    t = np.linspace(0.0, 1.0, UPPER_RINGS)
+    p0, p1, p2, p3 = elbow - f * 0.02, elbow + f * 0.04, elbow + up * 0.05, elbow + up * UPPER
+    pts = ((1 - t) ** 3)[:, None] * p0 + (3 * (1 - t) ** 2 * t)[:, None] * p1 + (3 * (1 - t) * t ** 2)[:, None] * p2 \
+        + (t ** 3)[:, None] * p3
+    d = np.gradient(pts, axis=0)
+    d /= np.linalg.norm(d, axis=1, keepdims=True)
+    u = [np.cross(d[0], b if abs(d[0] @ b) < 0.9 else c)]
+    for i in range(1, len(pts)):   # carried along the curve, so the tube never twists
+        x = u[-1] - d[i] * (u[-1] @ d[i])
+        u.append(x / np.linalg.norm(x))
+    u = np.array([x / np.linalg.norm(x) for x in u])
+    w = np.cross(d, u)
+    r = fparm._sleeve_r(0.0, S['arm_r']) * (1.02 + 0.18 * t)
+    return loft(pts, u, w, r, r * 0.92, n=24, caps=(False, True))
+
+
+_MARKS = {}   # the rest arm's elbow and wrist vertices, by its make
+
+
+def arm_marks(S, p, radius, own=TORCH_MATS):
+    """The arm's elbow and wrist at pose `p`, in the part's space: the ends of its forearm. A first-person arm reaches
+    out from the eye, so its elbow lies nearer the eye than its wrist (fpheldfit.py holds it so)."""
+    G = grip_shape(S, radius)
     v = arm(S, p, radius, own)[0]
+    elbow, wrist = _marks_of(G, v)
     return v[elbow].mean(axis=0), v[wrist].mean(axis=0)
+
+
+def shoulder_mark(S, p, radius, own=TORCH_MATS):
+    """The upper arm's far end in the part's space: where the arm leads off the screen."""
+    v = arm(S, p, radius, own)[0]
+    return v[-1]
 
 
 def back_of_hand(S, p, radius):
