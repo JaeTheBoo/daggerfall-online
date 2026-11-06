@@ -109,7 +109,7 @@ const worthless = (/** @type {any} */ it) => it?.bound === true || lawTemplate(i
 /** The pieces wealthOf counts - every one the character holds or laid on the ground - and each as it counts it: a coin or
  *  a letter at its gold (`liquid`), a bound or quest piece at nothing, any other at its worth. */
 const wealthLists = (/** @type {any} */ save) => [...possessedItemLists(save), ...groundItemLists(save)];
-const pieceWealth = (/** @type {any} */ it, liquid = liquidWorthOf(it)) => (liquid > 0 ? liquid : worthless(it) ? 0 : itemWorth(it));
+export const pieceWealth = (/** @type {any} */ it, liquid = liquidWorthOf(it)) => (liquid > 0 ? liquid : worthless(it) ? 0 : itemWorth(it));
 
 /**
  * THE CHARACTER'S WEALTH: the purse, every bank account less what it owes (the debt counted no further than

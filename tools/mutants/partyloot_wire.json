@@ -29,8 +29,8 @@
   {
     "name": "PARTY-LOOT-WIRE-the-claim-never-said",
     "file": "src/scenes/roomLootHost.js",
-    "old": "    for (let i = 0; i < Math.max(q.length, a.length); i += ROOM_CLAIMS_MAX) out.push(decorate(",
-    "new": "    for (let i = 0; i < 0; i += ROOM_CLAIMS_MAX) out.push(decorate(",
+    "old": "    for (let i = 0; i < Math.max(q.length, a.length, bq.length); i += ROOM_CLAIMS_MAX) {",
+    "new": "    for (let i = 0; i < 0; i += ROOM_CLAIMS_MAX) {",
     "tests": [
       "test/net/partyloot_wire.test.js"
     ]
@@ -74,7 +74,7 @@
   {
     "name": "PARTY-LOOT-WIRE-a-party-member-tells-the-rooms-state",
     "file": "src/scenes/roomLootHost.js",
-    "old": "    if (host._authority) { const rec = roomStateWord(canon, true); return rec ? [rec] : []; }",
+    "old": "    if (hostJudges(canon)) { const rec = roomStateWord(canon, true); return rec ? [rec] : []; }",
     "new": "    if (true) { const rec = roomStateWord(canon, true); return rec ? [rec] : []; }",
     "tests": [
       "test/net/partyloot_wire.test.js"
@@ -83,8 +83,8 @@
   {
     "name": "OUTDOOR-LOOT-WIRE-a-lost-claim-is-never-said-again",
     "file": "src/scenes/roomLootHost.js",
-    "old": "      if (host._authority || m.refused || nowMs - m.saidAt < ROOM_PUT_RESAY_MS) continue;",
-    "new": "      if (host._authority || m.refused || m.claim || nowMs - m.saidAt < ROOM_PUT_RESAY_MS) continue;",
+    "old": "      if (hostJudges(m.canon) || m.refused || nowMs - m.saidAt < ROOM_PUT_RESAY_MS) continue;",
+    "new": "      if (hostJudges(m.canon) || m.refused || m.claim || nowMs - m.saidAt < ROOM_PUT_RESAY_MS) continue;",
     "tests": [
       "test/net/partyloot_wire.test.js"
     ]
@@ -92,8 +92,8 @@
   {
     "name": "OUTDOOR-LOOT-WIRE-an-answered-claim-stays-open-to-be-said-again",
     "file": "src/scenes/roomLootHost.js",
-    "old": "    _roomMine.delete(id);\n    const key = `${canon}#${m.terms.g}|${m.claim.p ?? m.claim.sp}`;",
-    "new": "    m.saidAt = -Infinity;\n    const key = `${canon}#${m.terms.g}|${m.claim.p ?? m.claim.sp}`;",
+    "old": "    _roomMine.delete(id);\n    const key = `${canon}#${m.terms.g}|${m.claim.p ?? m.claim.sp ?? `b${m.claim.bp}`}`;",
+    "new": "    m.saidAt = -Infinity;\n    const key = `${canon}#${m.terms.g}|${m.claim.p ?? m.claim.sp ?? `b${m.claim.bp}`}`;",
     "tests": [
       "test/net/partyloot_wire.test.js"
     ]

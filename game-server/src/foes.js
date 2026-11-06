@@ -31,6 +31,7 @@ import { dungeonRespawnMsAt, dungeonRespawnDue, sweepRespawns, RESPAWN_SWEEP_S }
 import { XF_WHOLE, XF_STANDING, REST_ASK_GAP_MS } from '../../src/systems/dungeon/roomEncounters.js';
 import { stockSheet } from './character.js';
 import { RestEncounters } from './restEncounters.js';
+import { RoomLoot } from './loot.js';
 import { installRoomMods, foeTexture } from './mods.js';
 
 /** A foe hunts the seat that struck it last for this long, whoever stands nearer. */
@@ -76,10 +77,11 @@ function take(bank, nowMs, rate, most) {
 
 export class RoomFoes {
   /**
-   * @param {{ level: any, log?: (line: string) => void, rolls?: () => number }} deps `level` a dungeon level from
-   *   levels.js: its walls, its laid-out blocks, its location and the game's files.
+   * @param {{ level: any, log?: (line: string) => void, rolls?: () => number, onGrant?: ((grant: any) => void) | null }} deps
+   *   `level` a dungeon level from levels.js: its walls, its laid-out blocks, its location and the game's files.
+   *   `onGrant` is told of each piece the room's loot grants (loot.js).
    */
-  constructor({ level, log = () => {}, rolls = Math.random }) {
+  constructor({ level, log = () => {}, rolls = Math.random, onGrant = null }) {
     installRoomMods({ log });
     this.level = level;
     this.log = log;
@@ -109,6 +111,8 @@ export class RoomFoes {
     this.seats = new WeakMap();
     /** The rest encounters the room's seats asked for, which hunt beside the layout's foes and never respawn. */
     this.rest = new RestEncounters(this);
+    /** The room's loot: each body's and pile's terms, and every take. */
+    this.loot = new RoomLoot({ foes: this, onGrant, log });
   }
 
   /** Stands the layout's foes at a player's level, once; later calls get the same promise. */
@@ -134,6 +138,7 @@ export class RoomFoes {
     }
     built.forEach((f, i) => (f.i = i));
     this.foes = built;
+    await this.loot.laidOut(list);
     this.laidOut = true;
     this.owed = true;
   }
@@ -191,6 +196,7 @@ export class RoomFoes {
   _respawn(nowMs) {
     if (nowMs - this.sweptAt < RESPAWN_SWEEP_S * 1000) return;
     this.sweptAt = nowMs;
+    this.loot.sweep();
     const due = (foe) => !foe.rising && dungeonRespawnDue(foe.killedMs, nowMs, this.respawnMs);
     sweepRespawns(this.foes, this.foes.length, due, (i) => this._rise(i));
   }
@@ -214,6 +220,7 @@ export class RoomFoes {
         foe.i = i;
         foe.src = dead.src;
         this.foes[i] = foe;
+        this.loot.rose(`corpse:${i}`);
       },
       (err) => fail(err?.message ?? err),
     );
@@ -407,6 +414,7 @@ export class RoomFoes {
     this._unscope(f);
     f.killedBy = seat;
     f.killedMs = nowMs;
+    this.loot.fell(f, nowMs);
   }
 
   /** A seat's ask for its rest's encounter (restEncounters.js): `{ refused }` with the reason, or `{ stood }`. */

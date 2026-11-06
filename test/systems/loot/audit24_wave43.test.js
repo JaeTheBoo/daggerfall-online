@@ -246,7 +246,7 @@ test('audit24 wave43: all four spawn sites roll, AFTER the equipment', () => {
     assert.doesNotMatch(src, /^\s*addEnemyLootExtras\(|^\s*equipEnemy\(/m, `${f}: the trio and the equipment run in the one seam, not here`);
   }
   // the dungeon pile takes the OTHER trio, and only it
-  const dc = rd('src/scenes/dungeonContext.js');
+  const dc = rd('src/scenes/roomBaseRoll.js');
   assert.ok(dc.split('\n').some((l) => l.trim().startsWith('addPileLootExtras(')), 'the pile rolls');
   assert.doesNotMatch(rd('src/scenes/exteriorFoes.js'), /addPileLootExtras/, 'and nothing else uses the pile trio');
   // mapChance is no longer dead data - asserted by USE, not by

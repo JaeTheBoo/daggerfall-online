@@ -1,0 +1,254 @@
+[
+  {
+    "name": "GSLOOT-a-fallen-seat-takes",
+    "file": "game-server/src/loot.js",
+    "old": "    const motor = seat.shadow?.anchored ? seat.shadow.motor : null;",
+    "new": "    const motor = seat.shadow?.motor ?? null;",
+    "tests": [
+      "test/server/gameserver_loot.test.js"
+    ]
+  },
+  {
+    "name": "GSLOOT-any-reach",
+    "file": "game-server/src/loot.js",
+    "old": "    if (ground > reach + LOOT_REACH_SLACK_M || Math.abs(at[1] - motor.pos[1]) > LOOT_UP_M) return 'far';",
+    "new": "    if (ground > 1e9) return 'far';",
+    "tests": [
+      "test/server/gameserver_loot.test.js"
+    ]
+  },
+  {
+    "name": "GSLOOT-through-a-wall",
+    "file": "game-server/src/loot.js",
+    "old": "    return this.foes._clear(motor.pos, [at[0], at[1] + LOOT_SIGHT_M, at[2]]) ? null : 'wall';",
+    "new": "    return null;",
+    "tests": [
+      "test/server/gameserver_loot.test.js"
+    ]
+  },
+  {
+    "name": "GSLOOT-an-open-from-afar",
+    "file": "game-server/src/loot.js",
+    "old": "      if (far) return this._refuse(far, seat, box.canon, null) ?? [];\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_loot.test.js"
+    ]
+  },
+  {
+    "name": "GSLOOT-the-ledger-answers-again-and-again",
+    "file": "game-server/src/loot.js",
+    "old": "      else if (!box.asked.has(claim.id)) {",
+    "new": "      else if (true) {",
+    "tests": [
+      "test/server/gameserver_loot.test.js"
+    ]
+  },
+  {
+    "name": "GSLOOT-old-terms-judged",
+    "file": "game-server/src/loot.js",
+    "old": "!sameRoomTerms(read, box.terms) ? 'stale' :",
+    "new": "false ? 'stale' :",
+    "tests": [
+      "test/server/gameserver_loot.test.js"
+    ]
+  },
+  {
+    "name": "GSLOOT-another-seats-claim-id",
+    "file": "game-server/src/loot.js",
+    "old": "seat.rid != null && !claimOf(claim.id, seat.rid) ? 'name' :",
+    "new": "false ? 'name' :",
+    "tests": [
+      "test/server/gameserver_loot.test.js"
+    ]
+  },
+  {
+    "name": "GSLOOT-a-put-taken-for-a-take",
+    "file": "game-server/src/loot.js",
+    "old": "'it' in claim ? 'put' : null",
+    "new": "null",
+    "tests": [
+      "test/server/gameserver_loot.test.js"
+    ]
+  },
+  {
+    "name": "GSLOOT-another-seats-bonus",
+    "file": "game-server/src/loot.js",
+    "old": "    const other = claim.bh !== undefined && claim.bh !== baseSignature(own.pieces);",
+    "new": "    const other = false;",
+    "tests": [
+      "test/server/gameserver_loot.test.js"
+    ]
+  },
+  {
+    "name": "GSLOOT-a-bonus-place-twice",
+    "file": "game-server/src/loot.js",
+    "old": "    if (!piece || own.spent.has(claim.bp) || other) {",
+    "new": "    if (!piece || other) {",
+    "tests": [
+      "test/server/gameserver_loot.test.js"
+    ]
+  },
+  {
+    "name": "GSLOOT-the-records-places-forgotten",
+    "file": "game-server/src/loot.js",
+    "old": "    const own = { pieces, spent: new Set(seat.lootSpent?.get(key) ?? []), sent: false };",
+    "new": "    const own = { pieces, spent: new Set(), sent: false };",
+    "tests": [
+      "test/server/gameserver_loot.test.js"
+    ]
+  },
+  {
+    "name": "GSLOOT-the-bonus-at-no-level",
+    "file": "game-server/src/loot.js",
+    "old": "    const pieces = asOnlinePage(() => withRollerLevel(seat.level ?? 1, roll), seat.renown ?? null);",
+    "new": "    const pieces = asOnlinePage(roll, seat.renown ?? null);",
+    "tests": [
+      "test/server/gameserver_loot.test.js"
+    ]
+  },
+  {
+    "name": "GSLOOT-the-grant-unstamped",
+    "file": "game-server/src/loot.js",
+    "old": "{ stackCount: granted } : {}), uid });",
+    "new": "{ stackCount: granted } : {}) });",
+    "tests": [
+      "test/server/gameserver_loot.test.js"
+    ]
+  },
+  {
+    "name": "GSLOOT-the-room-level-one-seats",
+    "file": "game-server/src/loot.js",
+    "old": "    return levels.length ? roomBaseLevel(levels[0], levels.slice(1)) :",
+    "new": "    return levels.length ? roomBaseLevel(levels[0], []) :",
+    "tests": [
+      "test/server/gameserver_loot.test.js"
+    ]
+  },
+  {
+    "name": "GSLOOT-a-joiner-owed-nothing",
+    "file": "game-server/src/loot.js",
+    "old": "    const list = this.owed.delete(seat) ? (whole ??= [...this.boxes.values()].map((box) => this.word(box))) : words;",
+    "new": "    const list = words;",
+    "tests": [
+      "test/server/gameserver_loot.test.js"
+    ]
+  },
+  {
+    "name": "GSLOOT-a-risen-body-keeps-its-container",
+    "file": "game-server/src/foes.js",
+    "old": "        this.loot.rose(`corpse:${i}`);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_loot.test.js"
+    ]
+  },
+  {
+    "name": "GSLOOT-a-character-with-no-record",
+    "file": "game-server/src/seats.js",
+    "old": "      seat.ci = read?.record && who.rc === 1 ? (who.ci ?? null) : null;",
+    "new": "      seat.ci = who.ci ?? null;",
+    "tests": [
+      "test/server/gameserver_loot.test.js"
+    ]
+  },
+  {
+    "name": "GSLOOT-a-claim-on-any-container",
+    "file": "src/net/gsWire.js",
+    "old": "  if (!rec || typeof rec !== 'object' || typeof rec.k !== 'string' || !GS_LOOT_KEY.test(rec.k)) return null;",
+    "new": "  if (!rec || typeof rec !== 'object' || typeof rec.k !== 'string') return null;",
+    "tests": [
+      "test/server/gameserver_loot.test.js"
+    ]
+  },
+  {
+    "name": "GSLOOT-the-relay-keeps-the-servers-loot",
+    "file": "server/src/gsDungeons.js",
+    "old": "  if (Array.isArray(world.loot)) world.loot = world.loot.filter((rec) => !GS_LOOT_KEY.test(String(rec?.k)));\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_mixedroom.test.js"
+    ]
+  },
+  {
+    "name": "GSLOOT-the-relay-drops-a-find",
+    "file": "server/src/gsDungeons.js",
+    "old": "const GS_LOOT_KEY = /^(loot|corpse|enc):/;",
+    "new": "const GS_LOOT_KEY = /^(loot|corpse|enc|srch):/;",
+    "tests": [
+      "test/server/gameserver_mixedroom.test.js"
+    ]
+  },
+  {
+    "name": "GSLOOT-the-client-mints",
+    "file": "src/scenes/roomLootHost.js",
+    "old": "    if (!roomLootOn() || host._roomMintHold || gsOwns()) return;",
+    "new": "    if (!roomLootOn() || host._roomMintHold) return;",
+    "tests": [
+      "test/systems/partyloot.test.js"
+    ]
+  },
+  {
+    "name": "GSLOOT-a-relay-word-lands",
+    "file": "src/scenes/roomLootHost.js",
+    "old": "    if (!h || (gsJudges(canon) && from !== GS_FOE_OWNER)) return 0;",
+    "new": "    if (!h) return 0;",
+    "tests": [
+      "test/systems/partyloot.test.js"
+    ]
+  },
+  {
+    "name": "GSLOOT-the-leave-gives-back",
+    "file": "src/scenes/roomLootHost.js",
+    "old": "if (m.claim && !m.lapsed && !gsJudges(m.canon)) roomGive(m.item, m.give);",
+    "new": "if (m.claim && !m.lapsed) roomGive(m.item, m.give);",
+    "tests": [
+      "test/systems/partyloot.test.js"
+    ]
+  },
+  {
+    "name": "GSLOOT-the-claim-to-the-relay",
+    "file": "src/scenes/roomLootHost.js",
+    "old": "    const lane = isCarried(canon) ? null : gsLoot();   // a claim the game server judges",
+    "new": "    const lane = null;   // a claim the game server judges",
+    "tests": [
+      "test/systems/partyloot.test.js"
+    ]
+  },
+  {
+    "name": "GSLOOT-the-bonus-claim-unnamed",
+    "file": "src/scenes/roomLootHost.js",
+    "old": "{ bp: info.bp, bh: baseSignature(_roomBonus.get(canon)?.pieces ?? []) }",
+    "new": "{ bp: info.bp }",
+    "tests": [
+      "test/systems/partyloot.test.js"
+    ]
+  },
+  {
+    "name": "GSLOOT-an-open-every-time",
+    "file": "src/scenes/roomLootHost.js",
+    "old": " || _roomAsked.get(canon) === st.terms.g) return false;",
+    "new": ") return false;",
+    "tests": [
+      "test/systems/partyloot.test.js"
+    ]
+  },
+  {
+    "name": "GSLOOT-the-served-bonus-unread",
+    "file": "src/scenes/roomLootHost.js",
+    "old": "    const served = sent && sent.g === base.terms.g ? sent : null;",
+    "new": "    const served = null;",
+    "tests": [
+      "test/systems/partyloot.test.js"
+    ]
+  },
+  {
+    "name": "GSLOOT-the-uid-of-another-room",
+    "file": "src/systems/loot/grantUid.js",
+    "old": ") => `${room}|${canon}#${generation}|${bonus ? 'b' : 'p'}${place}|${character}`;",
+    "new": ") => `${canon}#${generation}|${bonus ? 'b' : 'p'}${place}|${character}`;",
+    "tests": [
+      "test/server/gameserver_loot.test.js"
+    ]
+  }
+]

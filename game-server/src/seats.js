@@ -3,7 +3,7 @@
 // a seat behaves alike in both. A seat reaches its socket only through `conn`: `send(frame)` takes
 // any frame, `close(code, why)` ends it, and `open()` says whether the socket still stands.
 import { SIM_TICK_HZ } from '../../src/sim/index.js';
-import { readInputBatch, readStats, readGsHit, readGsRest, ACT_RECORDS_MAX, CLOSE_NO_WALLS } from '../../src/net/gsWire.js';
+import { readInputBatch, readStats, readGsHit, readGsRest, readGsClaim, ACT_RECORDS_MAX, CLOSE_NO_WALLS } from '../../src/net/gsWire.js';
 import { whoIdOf } from '../../src/net/wire.js';
 import { MovementShadow } from './shadow.js';
 import { interiorKeyParts } from './interiors.js';
@@ -58,13 +58,18 @@ export function seatPlayer({ rooms, conn, roomKey, who, hello, seatOf = null, lo
     standSheet(seat, { who, hello, read, log });
     const level = room.level;
     if (foes && foesCanStand(level)) {
-      room.foes ??= new RoomFoes({ level, log });
+      room.foes ??= new RoomFoes({ level, log, onGrant: (grant) => rooms.onGrant?.(grant) });
       // The seat's level rolls its rest's encounter, as the player's own rest rolls it.
       seat.level = read?.record?.level ?? sheetLevel(who);
+      // Its loot is its record's character's, at the Renown its token signs, past the bonus places the record spent.
+      seat.ci = read?.record && who.rc === 1 ? (who.ci ?? null) : null;
+      seat.renown = Number.isInteger(who.lv) ? who.lv : null;
+      seat.lootSpent = read?.record?.lootSpent ?? null;
       room.foes.stand(seat.level).catch((e) => log(`foes: ${roomKey} did not stand: ${e?.message ?? e}`));
       room.foes.owed = true;
     }
-    seat.send({ t: 'welcome', room: roomKey, hz: SIM_TICK_HZ, tick: room.tick, built: !!(level?.dungeon || level?.interior), stats, ...(enforce ? { enforce: true } : {}), ...(room.foes ? { foes: true } : {}) });
+    seat.send({ t: 'welcome', room: roomKey, hz: SIM_TICK_HZ, tick: room.tick, built: !!(level?.dungeon || level?.interior), stats, ...(enforce ? { enforce: true } : {}), ...(room.foes ? { foes: true, loot: room.foes.key } : {}) });
+    room.foes?.loot?.welcome(seat);
   });
   return seat;
 }
@@ -111,6 +116,12 @@ export function seatFrame(rooms, seat, text) {
     if (!ask) return seat.close(CLOSE_BAD_FRAME, 'bad rest');
     if (!seat.shadow) return undefined;
     return rooms.get(seat.roomKey)?.foes?.ask(seat, ask);
+  }
+  if (m.t === 'claim') {
+    const claim = readGsClaim(m);
+    if (!claim) return seat.close(CLOSE_BAD_FRAME, 'bad claim');
+    if (!seat.shadow) return undefined;
+    return rooms.get(seat.roomKey)?.foes?.loot.claim(seat, claim);
   }
   if (m.t !== 'in') return undefined;
   const batch = readInputBatch(m);

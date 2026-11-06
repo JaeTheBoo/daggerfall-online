@@ -45,6 +45,11 @@ import { ClassFile } from '../../src/formats/classFile.js';   // CHAMP-BASE: a c
 import { wildPileMore } from '../../src/systems/wild/wildZone.js';
 import { seaPileMore } from '../../src/systems/sea/seaSpoils.js';   // PIN MOVED (SEA-SET): the room's base rolls the deep's Tidemail last (roomLootHost.js)
 import { markRoomCarried } from '../../src/systems/loot/roomCarriedList.js';   // PIN MOVED (GOLD-WIRE): the room block marks the list it composes (roomLootHost.js)
+import { rollContainerBase, rollPileLoot, lootPlace } from '../../src/scenes/roomBaseRoll.js';
+import { gsLootLane } from '../../src/net/gsLootLane.js';
+import { GS_FOE_OWNER, readGsClaim } from '../../src/net/gsWire.js';
+import { createGsLootHost } from '../../src/scenes/gsLootHost.js';
+import { grantUid } from '../../src/systems/loot/grantUid.js';
 import { quickLootTake, foldQuickLoot, resetQuickLoot, quickLootWheel } from '../../src/systems/quickLoot.js';
 import { hoverLines } from '../../src/systems/worldHover.js';
 import { asTheRoom, rollingAsTheRoom } from '../../src/systems/online/onlineLane.js';
@@ -188,7 +193,7 @@ function peer(net, { id, level, luck, renown, seed, host, foraging, partners, ch
     onlineRoom: () => true, _wallNow: () => clock.t, respawnDue, sweepRespawns, RESPAWN_SWEEP_S, validLootList, peerHanded, LOOT_LIST_MAX, LOOT_NEWER_TEXT, ENEMY_BASICS, corpseTextureOf,   // AUDIT DEX A1: the corpse mints read it
     generateLootItems: generateItems, addPileLootExtras, rollLootRarity, pileSource, dungeonRarityTier, dungeonFamily, stampWonWeapons,
     spawnEnemyLoot, wildLootAfter, grantEliteLoot, rollCorpseKit, raiseEnemyDeath, capFoeLoot, rollRoomBonus: (args) => { bonusCalls.push(args); return rollRoomBonus(args); }, applyChampion, championTraitFor, promoteEliteFoe, _retyping: new Set(),   // CHAMP-BASE: the build's champion and elite arms (applyEliteScaling) and the base's
-    wildPileMore, seaPileMore, isDeepPileKey, effectiveLevel, liveStat, asTheRoom, withRollerLevel, markRoomCarried, CLAIM_KEEP_MS, CLAIMS_KEPT_MAX, SEARCH_COOLDOWN_MINUTES, SEARCH_LOOT_MAX, sharedClassicMinutes, ...RL,
+    wildPileMore, seaPileMore, isDeepPileKey, effectiveLevel, liveStat, asTheRoom, withRollerLevel, markRoomCarried, rollContainerBase, gsLootLane, GS_FOE_OWNER, grantUid, rollPileLoot, get _lootPlace() { return lootPlace({ location: this.dfLocation, superTier: this._superTier, wild: this._wildDungeon, ring: this._wildRing ?? 0, deepCleared: this._deepCleared }); }, CLAIM_KEEP_MS, CLAIMS_KEPT_MAX, SEARCH_COOLDOWN_MINUTES, SEARCH_LOOT_MAX, sharedClassicMinutes, ...RL,
     eliteLootOpts: () => ({}), searchHeard: () => {}, settleLootFlat: () => {}, _sharedFoe: () => false, fightN: () => 1,
     spawnCorpseNow: async (f) => { f.corpsePos = [...f.ai.feet]; }, renderer: { destroyBillboardBatch: () => {} }, billboardBatches: [], renownFoeRevived: () => {},
     respawnFoe: () => false, camps: { applyOwner: () => {}, activate: () => false }, roomEncounterAsked: () => false, actions: { applyRemote: () => 0 },
@@ -219,7 +224,7 @@ function peer(net, { id, level, luck, renown, seed, host, foraging, partners, ch
     const api = { lootContents: ${memberSrc('lootContents')}, takeLoot: ${memberSrc('takeLoot')}, lootFinds: ${memberSrc('lootFinds')}, corpseKeyOf: ${memberSrc('corpseKeyOf')} };
     const buildPile = () => { ${PILE_BUILD}
       return items; };
-    return { api, applyActions, applyLoot, setFoeDead, respawnSweep, rollPileItems, buildPile, publishLoot, applyEliteScaling, setAuthority: typeof setAuthority === 'function' ? setAuthority : null, roomClaimTick: typeof roomClaimTick === 'function' ? roomClaimTick : () => {}, lootBuiltOf: typeof lootBuiltOf === 'function' ? lootBuiltOf : null, bases: typeof _roomBase === 'undefined' ? null : _roomBase };
+    return { api, applyActions, applyLoot, setFoeDead, respawnSweep, rollPileItems, buildPile, publishLoot, applyEliteScaling, setAuthority: typeof setAuthority === 'function' ? setAuthority : null, roomClaimTick: typeof roomClaimTick === 'function' ? roomClaimTick : () => {}, lootBuiltOf: typeof lootBuiltOf === 'function' ? lootBuiltOf : null, bases: typeof _roomBase === 'undefined' ? null : _roomBase, roomLeave: typeof roomLeave === 'function' ? roomLeave : null };
   `, state);
   // THE BUILD, as dungeonContext builds it: the pile loop's own lines and buildFoeAt's chain, each on THIS peer's dice -
   // CHAMP-BASE: the layout's champions marked by the dungeon's LocationId and stood by the build's own arm, before the loot
@@ -823,8 +828,13 @@ test('PARTY-LOOT by source: no Math.random in the room\'s law (systems/roomLoot.
   assert.doesNotMatch(strip(readFileSync(new URL('../../src/systems/roomLoot.js', import.meta.url), 'utf8')), /Math\.random/, 'the room\'s law draws only on its seeded dice');
   assert.ok(BLOCK, 'the dungeon carries the PARTY-LOOT block (PIN MOVED, HOST-SPLIT: constructed from src/scenes/roomLootHost.js)');
   assert.doesNotMatch(strip(BLOCK), /Math\.random/, 'and the block takes no draw of its own');
-  assert.match(modFn('rollRoomBase'), /asTheRoom\(\(\) => withRollerLevel\(terms\.lv, \(\) => \{\s*if \(h\.pile\) items = roomPileBase\(h, terms, rolls, gender\);\s*else \(\{ items, lootCap, champion \} = roomBodyBase\(h\.foe, terms, rolls, gender, rejects\)\);\s*\}\)\);/);   // PIN MOVED (AUDIT UPDATE L1): and at the room's level, every LOOT-GATE under it; PIN MOVED (CHAMP-BASE): the base keeps the champion it rolled a body as, for the bonus
-  assert.match(modFn('roomBodyBase'), /spawnEnemyLoot\(e, f\.mobileType, ENEMY_BASICS\[f\.mobileType\], roller, \{ \.\.\.eliteLootOpts\(f\.src\), where: 'dungeon', \.\.\.o, rejects \}\);/);
+  // The base is the one roll the game server calls too: as the room, at the room's level, keeping the champion it
+  // rolled a body as, for the bonus
+  const base = readFileSync(new URL('../../src/scenes/roomBaseRoll.js', import.meta.url), 'utf8');
+  assert.doesNotMatch(strip(base), /Math\.random/, 'the base roll takes no draw of its own');
+  assert.match(modFn('rollRoomBase'), /const rec = rollContainerBase\(lootPlace, h\.pile \? \{ pile: h\.pile \} : \{ foe \}, name, terms\);/);
+  assert.match(base, /asTheRoom\(\(\) =>\s*withRollerLevel\(terms\.lv, \(\) => \{\s*if \(!holder\.pile\) rolled = bodyBase\(place, holder\.foe, terms, rolls, gender, rejects\);\s*else rolled = \{ items: pileBase\(place, holder\.pile, terms, rolls, gender\), lootCap: null, champion: null \};\s*\}\),\s*\);/);
+  assert.match(base, /const factors = place\.lootOptions \? place\.lootOptions\(src\) : eliteLootOptions\(src, place\);\s*\n\s*const options = \{ \.\.\.factors, where: 'dungeon', \.\.\.dice, rejects \};\s*\n\s*spawnEnemyLoot\(entity, foe\.mobileType, basics, roller, options\);/);
   assert.match(memberSrc('lootContents'), /if \(\(kind === 'loot' \|\| kind === 'corpse'\) && \(roomUnborn\(key\) \|\| _lootUnreadable\.has\(roomLootKey\(key\)\)\)\) return null;/);   // PIN MOVED (AUDIT GRAVE-PARTY G2): nor a container whose word this build cannot read - a target again, its plaque naming no list (test/systems/fb1016b_graveparty.test.js)
   assert.match(memberSrc('takeLoot'), /if \(\(kind === 'loot' \|\| kind === 'corpse'\) && roomUnborn\(key\)\) return 0;/);
   assert.match(fnSrc('lootTargets'), /if \(!p\.batch \|\| roomUnborn\(`loot:\$\{i\}`\)\) return;/);
@@ -838,7 +848,8 @@ test('PARTY-LOOT by source: no Math.random in the room\'s law (systems/roomLoot.
   // flight leaving with its claimer when the dungeon goes
   assert.match(SRC, /respawnSweep\(_ecvT\);[^\n]*\n\s*roomClaimTick\(_ecvT \* 1000\);/);
   assert.match(fnSrc('setAuthority'), /clearSurplus\(\);[^\n]*\n\s*if \(on\) roomTakeSeat\(\);/);
-  assert.match(SRC, /droppedLoot\.physical\.destroy\(\);[^\n]*\n\s*for \(const m of _roomMine\.values\(\)\) if \(m\.claim && !m\.lapsed\) roomGive\(m\.item, m\.give\);/);
+  assert.match(SRC, /droppedLoot\.physical\.destroy\(\);[^\n]*\n\s*roomLeave\(\);/);
+  assert.match(modFn('roomLeave'), /for \(const m of _roomMine\.values\(\)\) if \(m\.claim && !m\.lapsed && !gsJudges\(m\.canon\)\) roomGive\(m\.item, m\.give\);/);
 });
 
 test('PARTY-LOOT: the word and its merge - projected and bounded; takes merge the same in either order and never come back; a WORLD4 list (an older build\'s, a memory from before) is migrated on every machine alike, never landed over the base', () => {
@@ -1046,4 +1057,78 @@ test('OUTDOOR-LOOT D-2.1 (a verdict frame the relay dropped): the host\'s word w
   assert.deepEqual(lost, [], `D-2.1: ${lost.length} of ${stored.length} pieces whose verdict frame was dropped never reached B - its claims were not said again`);
   for (const it of stored) assert.equal(holding(r.A, it), 0, `${it.name}: not in the host's pack either`);
   for (const it of stored) assert.equal(whereIs([r.A, r.B], key, it).listed, 0, `${it.name}: gone from the body`);
+});
+
+test('PARTY-LOOT ON THE GAME SERVER: where the server judges the room, no client mints, judges or gives back; a take goes up the server\'s socket as a claim, the server\'s word lands as the host\'s, and the bonus is the one the server rolled', () => {
+  setPref('quickLoot', true);
+  // With no game server, a take is said to the relay and nothing goes up.
+  const up = [];
+  const off = room();
+  fall(off);
+  const offKey = KEYS.find((k) => shown(off.B, k).some((it) => !RL.isPersonalLoot(it)));
+  quickTake(off.B, offKey, shown(off.B, offKey).findIndex((it) => !RL.isPersonalLoot(it)));
+  assert.ok(off.net.sent.some((f) => f.from === 'bbbb' && (f.data.l ?? []).some((w) => w.k === offKey && w.q?.length)), 'switch off: the claim is the relay\'s');
+  const r = room();
+  const gs = createGsLootHost(
+    { applyDungeonActions: (from, data) => { for (const p of [r.A, r.B]) p.as(() => p.host.applyActions(from, data)); return true; } },
+    { send: (frame) => { up.push(JSON.parse(JSON.stringify(frame))); return true; }, log: () => {} },
+  );
+  gs.welcome(ROOM);
+  try {
+    fall(r);
+    const relayWords = (from = 0) => r.net.sent.slice(from).flatMap((f) => f.data.l ?? []).filter((w) => /^(corpse|loot):/.test(w.k));
+    assert.deepEqual(relayWords(), [], 'no client mints a container or says one to the relay');
+    for (const p of [r.A, r.B]) assert.equal(p.as(() => p.host.api.lootContents('corpse:0')), null, `${p.id}: unborn until the server's word`);
+    // The server's words, by the room's own rules: terms on the wall clock, the state judged by judgeRoomClaim.
+    const terms = { g: clock.t, lv: 9, n: 1, tm: clock.t };
+    const states = new Map(KEYS.filter((k) => k.startsWith('corpse:')).map((k) => [k, RL.roomState(terms)]));
+    const word = (k, y = []) => JSON.parse(JSON.stringify(RL.roomWord(k, states.get(k), r.A.host.bases.get(k)?.h, { s: [], si: [] }, null, y)));
+    r.B.as(() => r.B.host.applyActions('aaaa', { k: ROOM, l: [word('corpse:0')] }));
+    assert.equal(r.B.as(() => r.B.host.api.lootContents('corpse:0')), null, 'the relay host\'s word is no word about it');
+    assert.equal(gs.apply({ t: 'loot', l: [...states.keys()].map((k) => word(k)) }), true);
+    const key = [...states.keys()].find((k) => (r.A.host.bases.get(k)?.items.length ?? 0) >= 2);
+    assert.ok(key, 'a body with two pieces or more (guard)');
+    const base = r.A.host.bases.get(key);
+    assert.deepEqual(baseRows(shown(r.A, key)), baseRows(shown(r.B, key)), 'one base on both');
+    // B takes a base piece: a claim up the server's socket, nothing to the relay
+    const sentAt = r.net.sent.length;
+    const baseRow = () => shown(r.B, key).findIndex((it) => !RL.isPersonalLoot(it));
+    const took = quickTake(r.B, key, baseRow());
+    r.net.flush();
+    assert.deepEqual(relayWords(sentAt), [], 'no word to the relay');
+    const read = readGsClaim(up.at(-1));
+    assert.ok(read && read.k === key && read.q.length === 1 && RL.claimOf(read.q[0].id, 'bbbb'), 'the claim, in B\'s name, read by the server\'s reader');
+    assert.equal(holding(r.B, took), 0, 'held back until the verdict');
+    const claim = read.q[0];
+    const granted = RL.judgeRoomClaim(states.get(key), base.items.length, base.full, claim);
+    assert.equal(granted, RL.pieceCount(took), 'granted (guard)');
+    gs.apply({ t: 'loot', l: [word(key, [[claim.id, granted]])] });
+    assert.equal(holding(r.B, took), RL.pieceCount(took), 'the server\'s word lands: the piece is B\'s');
+    const mine = isGoldPieces(took) ? null : r.B.player.items.find((it) => pieceKey(it) === pieceKey(took));
+    if (mine) assert.equal(mine.uid, grantUid({ room: ROOM, canon: key, g: terms.g, bonus: false, p: claim.p, ci: 'char-b' }), 'stamped with the grant\'s id');
+    assert.equal(baseRows(shown(r.A, key)).length, base.items.length - 1, 'and gone from A\'s list');
+    // A take in flight when B leaves: nothing given back, as the server's verdict is the server's to send
+    const second = quickTake(r.B, key, baseRow());
+    const had = holding(r.B, second);
+    r.B.as(() => r.B.host.roomLeave());
+    assert.equal(holding(r.B, second), had, 'the leave gives nothing back');
+    // The open asks the server for B's bonus; the server's roll is the one B's list shows and claims from
+    const pile = [...states.keys()].find((k) => k !== key && baseRows(shown(r.B, k)).length);
+    const asked = up.length;
+    r.B.as(() => r.B.host.publishLoot(pile, { claim: true }));
+    const open = readGsClaim(up.at(-1));
+    assert.ok(up.length === asked + 1 && open.k === pile && !open.q.length && !open.bq.length, 'an open, which carries no claim');
+    r.B.as(() => r.B.host.publishLoot(pile, { claim: true }));
+    assert.equal(up.length, asked + 1, 'asked once a generation');
+    const dagger = { group: 'Weapons', templateIndex: 113, name: 'Dagger', material: 0, value: 10 };
+    assert.equal(gs.apply({ t: 'loot', l: [], b: [[pile, terms.g, [dagger]]] }), true);
+    r.B.as(() => r.B.host.publishLoot(pile));
+    const bonus = shown(r.B, pile).filter((it) => RL.isPersonalLoot(it));
+    assert.deepEqual(bonus.map(pieceKey), [pieceKey(dagger)], 'the server\'s bonus, not B\'s own roll');
+    quickTakePiece(r.B, pile, dagger);
+    const bq = readGsClaim(up.at(-1)).bq;
+    assert.deepEqual(bq.map((c) => [c.bp, c.bh]), [[0, RL.baseSignature([dagger])]], 'a claim on the bonus place, naming the bonus');
+  } finally {
+    gs.stop();
+  }
 });

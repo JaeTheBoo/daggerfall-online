@@ -418,9 +418,9 @@
   },
   {
     "name": "SIGIL1-dungeon-piles-unwired",
-    "file": "src/scenes/dungeonContext.js",
-    "old": "    stampWonWeapons(items, 1, { rolls });   // SIGIL1: a pile found online",
-    "new": "    // SIGIL1: a pile found online",
+    "file": "src/scenes/roomBaseRoll.js",
+    "old": "  stampWonWeapons(items, 1, { rolls });\n",
+    "new": "",
     "tests": [
       "test/systems/sigil/sigil1.test.js"
     ]

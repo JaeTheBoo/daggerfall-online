@@ -56,7 +56,7 @@ const mount = (body, state) => new Function('__s', `with (__s) { ${body} }`)(sco
 const PILE_BUILD = (() => {
   const lines = SRC.split('\n');
   const from = lines.findIndex((x) => x.trim().startsWith('const items = ') && x.includes('rollPileItems()'));
-  const to = lines.findIndex((x, i) => i > from && x.trim().startsWith('lootPiles.push({ pos: [m.x + b.originX'));
+  const to = lines.findIndex((x, i) => i > from && x.trim().startsWith('lootPiles.push({ pos, record, items'));
   assert.ok(from > 0 && to > from && to - from < 8, 'the pile loop builds a pile, its list to its push');
   return lines.slice(from, to + 1).join('\n');
 })();
@@ -109,7 +109,7 @@ function dungeon() {
     ${fnSrc('lootableBody')}
     ${fnSrc('lootHolder')}
     ${fnSrc('roomLootKey')}
-    const { _roomState, isRoomBaseContainer, landRoomWord, roomCanonOfFoe, roomClaimTick, roomBodyBorn, roomUnborn, composeRoomContainer, holderList, roomBaseHolder, roomRecordOf, roomSayNow, roomSettle, settleRoomBonus } = createRoomLoot(${handles});
+    const { _roomState, roomOpened, isRoomBaseContainer, landRoomWord, roomCanonOfFoe, roomClaimTick, roomBodyBorn, roomUnborn, composeRoomContainer, holderList, roomBaseHolder, roomRecordOf, roomSayNow, roomSettle, settleRoomBonus } = createRoomLoot(${handles});
     ${fnSrc('lootRecords')}
     ${fnSrc('publishLoot')}
     ${fnSrc('sayRoomWord')}

@@ -40,9 +40,10 @@ export class Room {
     this.level?.actions?.update(SIM_TICK_MS / 1000);
   }
 
-  /** The foes step, and what changed goes to every seat that has been welcomed. */
+  /** The foes step, and what changed of them and of the loot goes to every seat that has been welcomed. */
   stepFoes(nowMs) {
     this.foes.step(nowMs, this.players);
+    this.foes.loot?.flush(this.players);
     const data = this.foes.due(nowMs);
     if (!data) return;
     for (const player of this.players.values()) if (player.shadow) player.send({ t: 'foes', data });

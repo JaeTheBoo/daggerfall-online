@@ -178,21 +178,23 @@ test('mixed room: walking MAPS.BSA, every room the relay leaves to the server is
   assert.equal(bayLocationOf(files.maps, undercroft.mapTableData.mapId), null, 'has no MAPS.BSA row');
 });
 
-test('mixed room: switch on, the room\'s memory keeps none of its seat\'s layout foes, for a joiner it is handed to or a newcomer\'s welcome', async () => {
-  const memory = { locationKey: 'm22417712', stamp: 1, world: { foes: [{ dead: true }, { dead: true }], actions: [{ name: 'door:1', state: 'open' }], loot: [{ k: 'corpse:0' }], camps: [] } };
-  for (const [vars, foes] of [[SWITCH, undefined], [{}, memory.world.foes]]) {
+test('mixed room: switch on, the room\'s memory keeps none of its seat\'s layout foes or the loot the server keeps, for a joiner it is handed to or a newcomer\'s welcome', async () => {
+  const memory = { locationKey: 'm22417712', stamp: 1, world: { foes: [{ dead: true }, { dead: true }], actions: [{ name: 'door:1', state: 'open' }], loot: [{ k: 'corpse:0' }, { k: 'enc:2' }, { k: 'loot:1' }, { k: 'srch:3' }], camps: [] } };
+  for (const [vars, foes, loot] of [[SWITCH, undefined, [{ k: 'srch:3' }]], [{}, memory.world.foes, memory.world.loot]]) {
     const { r, seat, joiner } = await pair(SERVED, vars);
     await send(r, seat, 'world', memory);
     const handed = ofType(joiner, 'world');
     assert.equal(handed.length, 1, 'the joiner is handed the memory');
     assert.deepEqual(handed[0].data.world.foes, foes, vars === SWITCH ? 'with no layout foe' : 'switch off: with its foes');
     assert.deepEqual(handed[0].data.world.actions, memory.world.actions, 'and the rest of it');
+    assert.deepEqual(handed[0].data.world.loot, loot, vars === SWITCH ? 'with only a search\'s find' : 'switch off: with all its loot');
     const late = r.connect();
     await r.hello(late, 'cccc-0003', at(1, 1));
     const { world } = ofType(late, 'welcome')[0];
     assert.deepEqual(world.world.foes, foes, 'a newcomer\'s welcome too');
-    assert.deepEqual(world.world.loot, memory.world.loot);
+    assert.deepEqual(world.world.loot, loot);
   }
+  assert.deepEqual(memoryWithoutLayout({ locationKey: 'k', world: { loot: [{ k: 'corpse:1' }, { k: 'srch:0' }] } }), { locationKey: 'k', world: { loot: [{ k: 'srch:0' }] } });
   assert.deepEqual(memoryWithoutLayout({ locationKey: 'k', world: { foes: [1], actions: [] } }), { locationKey: 'k', world: { actions: [] } });
   for (const data of [null, { a: 1 }, { world: { actions: [] } }]) assert.equal(memoryWithoutLayout(data), data);
 });

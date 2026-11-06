@@ -549,7 +549,7 @@ test('GRAVE-PARTY the reach: a coffin on a tomb\'s floor answers from beside it 
 const PILE_BUILD = (() => {
   const lines = SRC.split('\n');
   const from = lines.findIndex((x) => x.trim().startsWith('const items = ') && x.includes('rollPileItems()'));
-  const to = lines.findIndex((x, i) => i > from && x.trim().startsWith('lootPiles.push({ pos: [m.x + b.originX'));
+  const to = lines.findIndex((x, i) => i > from && x.trim().startsWith('lootPiles.push({ pos, record, items'));
   assert.ok(from > 0 && to > from && to - from < 8, 'the pile loop builds a pile, its list to its push');
   return lines.slice(from, to + 1).join('\n');
 })();
@@ -581,7 +581,7 @@ test('GRAVE-PARTY + AUDIT G2: a PARTY-LOOT pile whose room word this build canno
     ${fnSrc('lootableBody')}
     ${fnSrc('lootHolder')}
     ${fnSrc('roomLootKey')}
-    const { _roomState, _roomMine, isRoomBaseContainer, landRoomWord, roomClaimTick, roomRecordOf, roomSayNow, roomSettle, roomUnborn, roomUnreadableText, settleRoomBonus, holderList, roomBaseHolder, composeRoomContainer, mintUnbornRoom } = createRoomLoot(${handles});   // PIN MOVED (RPT1026-ITEMS LOOT-SKEW): the press asks the module which line
+    const { _roomState, _roomMine, roomOpened, isRoomBaseContainer, landRoomWord, roomClaimTick, roomRecordOf, roomSayNow, roomSettle, roomUnborn, roomUnreadableText, settleRoomBonus, holderList, roomBaseHolder, composeRoomContainer, mintUnbornRoom } = createRoomLoot(${handles});   // PIN MOVED (RPT1026-ITEMS LOOT-SKEW): the press asks the module which line
     ${fnSrc('lootRecords')}
     ${fnSrc('publishLoot')}
     ${fnSrc('sayRoomWord')}
@@ -589,7 +589,7 @@ test('GRAVE-PARTY + AUDIT G2: a PARTY-LOOT pile whose room word this build canno
     ${fnSrc('corpseAt')}
     ${fnSrc('lootTargets')}
     const api = { takeLoot: ${memberSrc('takeLoot')}, lootContents: ${memberSrc('lootContents')} };
-    const buildPile = (m, b, bi, isRandom, isFixed, record) => { ${PILE_BUILD} };
+    const buildPile = (m, b, bi, isRandom, isFixed, record) => { const pos = [m.x + b.originX, m.y, m.z + b.originZ]; const stopKey = isRandom ? bi + ':' + m.position : null; ${PILE_BUILD} };
     return { api, applyLoot, lootTargets, roomUnborn, roomClaimTick, mintUnbornRoom, _roomMine, buildPile, close: (key) => { _lootOpenKey = null; publishLoot(key); } };
   `, state);
   /** A pile as the loop builds it, and drawn: every pile's flat stands at the build, its list empty or not (dungeonContext.js

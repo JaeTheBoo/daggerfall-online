@@ -9,6 +9,7 @@ import { computeEnchantmentMods } from '../../src/systems/enchantments.js';
 import { computeEntityMods } from '../../src/systems/entityMods.js';
 import { motorStats } from '../../src/scenes/shared.js';
 import { jumpSpeedMultiplier, isEnhancedJumping, JUMP_SPELL_MULTIPLIER } from '../../src/systems/skills.js';
+import { validBonusRecord, ROOM_BONUS_SAVE_VENDOR } from '../../src/systems/roomLoot.js';
 
 /** The folds that register themselves on import; the client loads them all before a save is read. */
 const FOLDS = ['arcanePowers', 'eliteGates/spireVestiges', 'firmamentPowers', 'legacy/heirloom', 'loot/lootPowers', 'loot/lootRarity', 'martialPowers', 'revenant/revenant', 'sigil/sigilSetPowers'];
@@ -46,8 +47,8 @@ export function stockSheet() {
 }
 
 /**
- * The motor stats of a saved realm character, its level and its restored sheet (for the server to roll its
- * blows), or null when the save does not restore.
+ * The motor stats of a saved realm character, its level, its restored sheet (for the server to roll its blows) and
+ * the bonus places of room loot it spent, or null when the save does not restore.
  */
 export async function recordStats(saveText) {
   await foldsLoaded();
@@ -69,7 +70,8 @@ export async function recordStats(saveText) {
   // A Jump spell in the save is the client's to say it moves under, as free movement.
   const jump = jumpSpeedMultiplier(entity) - (isEnhancedJumping(entity) ? JUMP_SPELL_MULTIPLIER : 0);
   entity.peer = true;
-  return { speed: live.speed, running: live.running, swimming: live.swimming, jump, level: entity.level, sheet: entity };
+  const lootSpent = validBonusRecord(snap?.modData?.[ROOM_BONUS_SAVE_VENDOR]);
+  return { speed: live.speed, running: live.running, swimming: live.swimming, jump, level: entity.level, sheet: entity, lootSpent };
 }
 
 /**

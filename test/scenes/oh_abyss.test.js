@@ -742,7 +742,8 @@ test('OH-E the loot events: EnemyEntity.OnLootSpawned carries the table key, the
   offT();
   assert.equal(t.length, 2);
   const ctx = readFileSync(new URL('../../src/scenes/dungeonContext.js', import.meta.url), 'utf8');
-  assert.match(ctx, /addPileLootExtras\(items, lootKey, rolls, \{ locationIndex: dfLocation\.mapTableData\.dungeonType, luck, level, where: 'dungeon', quarters \}\);[^\n]*\n\s*rollLootRarity\(/, 'the dungeon\'s pile: the trio and the event, then the port\'s rarity roll');   // PIN MOVED (PARTY-LOOT): the roll's own terms
+  const pile = readFileSync(new URL('../../src/scenes/roomBaseRoll.js', import.meta.url), 'utf8');
+  assert.match(pile, /addPileLootExtras\(items, place\.lootKey, rolls, \{ locationIndex: type, luck, level, where: 'dungeon', quarters \}\);[^\n]*\n(?:\s*const [^\n]*\n)*\s*rollLootRarity\(/, 'the dungeon\'s pile: the trio and the event, then the port\'s rarity roll');
   const src = readFileSync(new URL('../../src/scenes/world.js', import.meta.url), 'utf8');
   const lootHost = readFileSync(new URL('../../src/scenes/ohLootHost.js', import.meta.url), 'utf8');   // PIN MOVED (HOST-SPLIT, EVENT-RULES): out of the world host whole
   const body = lootHost.slice(lootHost.indexOf('const ohUpgrade = '), lootHost.indexOf('return () => { offTable(); offEnemy(); };'));

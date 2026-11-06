@@ -182,8 +182,8 @@
   },
   {
     "name": "FORAGE3-21-the-dungeon-pile-has-no-index",
-    "file": "src/scenes/dungeonContext.js",
-    "old": "{ locationIndex: dfLocation.mapTableData.dungeonType, luck, level, where: 'dungeon', quarters }",
+    "file": "src/scenes/roomBaseRoll.js",
+    "old": "{ locationIndex: type, luck, level, where: 'dungeon', quarters }",
     "new": "{ luck, level, where: 'dungeon', quarters }",
     "tests": [
       "test/systems/foraging/forage3_loot.test.js"

@@ -1,9 +1,9 @@
 [
   {
     "name": "AUDIT-UPDATE-L1-the-room-base-at-this-clients-level",
-    "file": "src/scenes/roomLootHost.js",
-    "old": "    asTheRoom(() => withRollerLevel(terms.lv, () => {",
-    "new": "    asTheRoom(() => ((f) => f())(() => {",
+    "file": "src/scenes/roomBaseRoll.js",
+    "old": "  asTheRoom(() =>\n    withRollerLevel(terms.lv, () => {",
+    "new": "  asTheRoom(() =>\n    ((f) => f())(() => {",
     "tests": [
       "test/systems/partyloot.test.js"
     ],
