@@ -86,6 +86,7 @@ import { utcDay } from '../../src/net/marksLaw.js';
 import { arenaSeasonOf } from '../../src/net/arena/arenaLaw.js';
 import { REALM_FINDINGS_KEEP_S, REALM_WEALTH_KEEP_S } from './review.js'; // INT2/INT5: the judge's record's keeping
 import { WILD_FALLS_KEEP_S } from './wild.js'; // INT9: a death's drop's keeping
+import { GRANT_SWEEP_SQL, GRANT_KEEP_S } from './gsGrants.js';
 import { settleHolds, REZ_SETTLE_MAX } from './legacy.js'; // REZ-BLOODLINE AUDIT R1: a held fall's window closed
 import { spendLapsedStakes } from './eg.js'; // EG-ZM: the Weir Key's stake's clock
 import {
@@ -327,10 +328,11 @@ export const HOUR_JOBS = Object.freeze([
   ],
   // INT2/INT5 (bible/06-Systems/Integrity-Arc.md): the judge's findings past their keeping, and the wealth's hours past the
   // window staff set the budget's line from
+  // and the game server's grants past theirs (gsGrants.js), in the same job so the firing's share stays the others'
   [
     'realm-findings',
-    (ctx) =>
-      rounds(
+    async (ctx) =>
+      (await rounds(
         () =>
           deleted(
             ctx.db,
@@ -338,7 +340,7 @@ export const HOUR_JOBS = Object.freeze([
             ctx.nowS - REALM_FINDINGS_KEEP_S,
           ),
         SWEEP_ROWS,
-      ),
+      )) + (await rounds(() => deleted(ctx.db, GRANT_SWEEP_SQL, ctx.nowS - GRANT_KEEP_S), SWEEP_ROWS)),
   ],
   [
     'realm-wealth-hours',

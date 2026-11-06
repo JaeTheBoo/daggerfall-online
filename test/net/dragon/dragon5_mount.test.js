@@ -195,7 +195,7 @@ test('DRAGON5 the judge: every dragon a save holds against the service\'s tames 
   assert.equal((await judgeDragons(db, [{ id: ID, look: 1 }, { id: ID, look: 1 }], acct, 'char-0001')).length, 1, 'held twice');
   assert.equal((await judgeDragons(db, [{ id: 'dgffffffffffffffff', look: 0 }], acct, 'char-0001')).length, 1, 'never drawn');
   assert.match(src('server-account/src/verdict.js'), /const tames = judged\.dragons\.length \? await judgeDragons\(db, judged\.dragons, player, char\) : \[\];/);
-  assert.match(src('server-account/src/verdict.js'), /const law = judged\.count \+ products\.length \+ tames\.length \+ ledger\.forged\.length;/);
+  assert.match(src('server-account/src/verdict.js'), /const law = judged\.count \+ products\.length \+ tames\.length \+ granted\.findings\.length \+ forged\.length;/);
 });
 
 test('DRAGON5 the pose: a tamed dragon\'s rider is the wire\'s Dragon ride on a relay that keeps it, its look its own (mutants: the mount\'s ride unsent; the look the horse\'s)', () => {

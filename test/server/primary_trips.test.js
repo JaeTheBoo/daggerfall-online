@@ -85,7 +85,7 @@ test('PRIMARY-TRIPS YARDS-REPLICA, a cell at a time (YARD-CELL): a town\'s yard 
   });
 });
 
-test('PRIMARY-TRIPS SAVE-BATCH: a checkpoint reads its record\'s row, the ledger\'s two reads of the character\'s own rows and (where the isolate kept none) the budget\'s config in ONE batch - three trips with the session\'s lookup and the write - and lands as before (mutants: a ledger read asked apart; the config asked apart; the config asked though kept)', async () => {
+test('PRIMARY-TRIPS SAVE-BATCH: a checkpoint reads its record\'s row, the ledger\'s two reads of the character\'s own rows, its owed grants and (where the isolate kept none) the budget\'s config in ONE batch - three trips with the session\'s lookup and the write - and lands as before (mutants: a ledger read asked apart; the grants asked apart; the config asked apart; the config asked though kept)', async () => {
   const { S, db, who, R, ask } = await counted();
   const save = async () => {
     const at = R.at();
@@ -96,12 +96,12 @@ test('PRIMARY-TRIPS SAVE-BATCH: a checkpoint reads its record\'s row, the ledger
   assert.equal(cold.r.status, 200);
   assert.equal(cold.trips.length, 3, `the lookup, the reads, the write (${cold.trips.map((t) => t.batch ? `BATCH(${t.batch.length})` : t.sql.slice(0, 40)).join(' | ')})`);
   const reads = cold.trips[1].batch ?? [];
-  assert.equal(reads.length, 4);
+  assert.equal(reads.length, 5);
   // PIN MOVED (SESSION-SIGN, AUDIT PLAN-1000 E3): the record's row asks its session and the ban beside it, its places numbered
-  assert.ok(has(cold.trips[1], /FROM realm_characters WHERE id = \?1 AND player = \?2/) && has(cold.trips[1], /FROM item_uids WHERE char_id = \?1 OR claim_char = \?1/) && has(cold.trips[1], /FROM item_dupes WHERE char_id = \?/) && has(cold.trips[1], /FROM realm_config WHERE key = 'budget'/));
+  assert.ok(has(cold.trips[1], /FROM realm_characters WHERE id = \?1 AND player = \?2/) && has(cold.trips[1], /FROM item_uids WHERE char_id = \?1 OR claim_char = \?1/) && has(cold.trips[1], /FROM item_dupes WHERE char_id = \?/) && has(cold.trips[1], /FROM gs_grants WHERE char_id = \?1 AND credited = 0/) && has(cold.trips[1], /FROM realm_config WHERE key = 'budget'/));
   const warm = await ask(save);
   assert.equal(warm.r.status, 200);
-  assert.equal(warm.trips[1].batch?.length, 3, 'the config this isolate keeps is not asked');
+  assert.equal(warm.trips[1].batch?.length, 4, 'the config this isolate keeps is not asked');
   assert.equal(R.at().seq, 3, 'both landed');
 });
 

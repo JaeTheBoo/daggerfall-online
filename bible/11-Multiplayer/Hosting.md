@@ -22,13 +22,14 @@ Caddy at `10.66.0.2:8787` spreads the account service's workers. The dedicated b
 its relay processes. The relay and the game server still reach the account service at `127.0.0.1:8787`, which the
 dedicated box's Caddy sends across the line. Caddy starts after the line, since it binds sites to it.
 
-**Setup** is six scripts, each safe to run again (`infra/beta/`). `box-base.sh` makes a box: packages, Node, Caddy,
+**Setup** is seven scripts, each safe to run again (`infra/beta/`). `box-base.sh` makes a box: packages, Node, Caddy,
 the `dfo` user, the firewall, fail2ban and a GitHub deploy key. `box-tune.sh` raises the kernel's limits for
 thousands of sockets and paces them with BBR. `box-link.sh` makes the line, run on each box. `vault-stack.sh` makes
 the VPS's account service: its config, its unit and its site on the line. `beta-stack.sh` makes the dedicated box's
 services: keys, the beta's configs, the relay's rooms laid out for its count, the units and Caddy. With
 `VAULT_AT=10.66.0.2:8787` it sends the account service across the line instead of running it. `beta-page.sh` points
-a new build at the beta, swaps it in and serves it from the VPS. Both boxes write their configs with `betaConfigs.mjs`.
+a new build at the beta, swaps it in and serves it from the VPS. `grant-key.sh` gives the VPS the game server's grant
+key. Both boxes write their configs with `betaConfigs.mjs`.
 
 **The box's threads are split** by `beta-stack.sh`'s counts: 24 game server room workers and 16 relay processes. That
 leaves the rest to the game server's main thread, Caddy and the system. At 2,000 bots the game server used about 4
@@ -108,6 +109,17 @@ the key from its environment, so it is never in the Caddyfile.
 **On the VPS.** The account service's data is in `/srv/dfo/beta/state` and its keys in `secrets/account.env`. The keys
 are made on the dedicated box, where the relay and the game server keep their public halves. `vault-stack.sh` never
 makes them. The app is a `git archive` copy with `npm ci` run in `server/`; the root's install holds nothing it needs.
+
+**The grant key.** The game server signs the loot it grants with `GS_GRANT_KEY`, and the account service checks the
+signature with `GS_GRANT_PUBLIC_KEY`. `beta-stack.sh` makes the pair in `gs.env` when it has none. The public half
+goes to the VPS through one ssh pipe, so it is never in a file between the boxes or shown on a screen:
+
+```sh
+ssh BOX "grep '^GS_GRANT_PUBLIC_KEY=' /srv/dfo/beta/secrets/gs.env" | ssh VPS bash /srv/dfo/app/infra/beta/grant-key.sh
+```
+
+`grant-key.sh` writes the half into `account.env` and restarts the account service. Until it runs, the service
+refuses each batch, the game server holds the batches and tries again, and saves are judged as if no grant was sent.
 
 **Why the VPS's disk is enough.** The VPS's disk takes about 3 ms to sync a write, against 0.06 ms on the dedicated
 box. A store that synced every request would stop near a few hundred writes a second. But a character lives in its

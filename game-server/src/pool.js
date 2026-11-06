@@ -47,9 +47,10 @@ export const defaultWorkers = (threads = availableParallelism()) => Math.max(1, 
  * Starts `count` room workers. `setup` is what each builds its rooms and reads its seats from:
  * `{ arena2, places, accountUrl }`, any of them null. Returns what gameServer.js seats a believed
  * hello through: `join` hands back the seat's `frame(text)` and `leave()`, or null when its worker is down.
- * Each worker, and this thread, logs a line every `reportMs`.
+ * Each worker, and this thread, logs a line every `reportMs`. With `onGrant` each worker sends the takes its rooms'
+ * loot grants back with its frames, and this thread hands each to it.
  */
-export function createRoomPool({ count, setup = {}, log = console.log, reportMs = REPORT_MS }) {
+export function createRoomPool({ count, setup = {}, log = console.log, reportMs = REPORT_MS, onGrant = null }) {
   const slots = Array.from({ length: count }, (_, index) => ({ index, worker: null, queue: [], seats: new Set(), bornAt: 0, wait: 0, timer: null }));
   /** @type {Map<number, { ws: any, slot: any }>} */
   const sockets = new Map();
@@ -72,7 +73,7 @@ export function createRoomPool({ count, setup = {}, log = console.log, reportMs 
     setTimeout(flush, FORWARD_MS);
   };
 
-  const answer = ({ q, logs }) => {
+  const answer = ({ q, logs, grants }) => {
     for (let i = 0; i < q.length; i += 3) {
       const ws = sockets.get(q[i])?.ws;
       if (!ws) continue;
@@ -80,6 +81,7 @@ export function createRoomPool({ count, setup = {}, log = console.log, reportMs 
       else ws.close(q[i + 2], q[i + 1]);
     }
     for (const line of logs) log(line);
+    if (grants && onGrant) for (const grant of grants) onGrant(grant);
   };
 
   const lost = (slot) => {
@@ -93,7 +95,7 @@ export function createRoomPool({ count, setup = {}, log = console.log, reportMs 
 
   const spawn = (slot) => {
     slot.timer = null;
-    const worker = new Worker(WORKER, { workerData: { index: slot.index, ...setup, reportMs } });
+    const worker = new Worker(WORKER, { workerData: { index: slot.index, ...setup, reportMs, grants: !!onGrant } });
     slot.worker = worker;
     slot.bornAt = performance.now();
     worker.on('message', answer);

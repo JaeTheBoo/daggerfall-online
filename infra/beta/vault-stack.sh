@@ -12,6 +12,7 @@ RELAY_AT=${RELAY_AT:-10.66.0.1:8400}
 
 [ -f "$BETA/secrets/account.env" ] || { echo "no $BETA/secrets/account.env: move it from the dedicated box first"; exit 1; }
 grep -q '^VAULT_KEY=.' "$BETA/secrets/account.env" || { echo "account.env has no VAULT_KEY: the relay's homes could not reach the vault"; exit 1; }
+grep -q '^GS_GRANT_PUBLIC_KEY=.' "$BETA/secrets/account.env" || echo "account.env has no GS_GRANT_PUBLIC_KEY: no grant is recorded until grant-key.sh brings it"
 
 echo "== the app and its config"
 chown -R dfo:dfo "$APP" "$BETA"

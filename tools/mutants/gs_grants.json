@@ -1,0 +1,92 @@
+[
+  {
+    "name": "GSG-the-grant-unwitnessed",
+    "file": "server-account/src/verdict.js",
+    "old": "  const gain = judged.wealth - base - (first || rebased ? 0 : (row.witnessed ?? 0)) - arrivedWorth - granted.worth;",
+    "new": "  const gain = judged.wealth - base - (first || rebased ? 0 : (row.witnessed ?? 0)) - arrivedWorth;",
+    "tests": [
+      "test/server/gsgrants_service.test.js"
+    ]
+  },
+  {
+    "name": "GSG-another-grant-strikes",
+    "file": "server-account/src/verdict.js",
+    "old": "const UNSTRUCK = new Set(['uid', GRANT_OTHER]);",
+    "new": "const UNSTRUCK = new Set(['uid']);",
+    "tests": [
+      "test/server/gsgrants_service.test.js"
+    ]
+  },
+  {
+    "name": "GSG-the-planted-key-forged",
+    "file": "server-account/src/verdict.js",
+    "old": "  const forged = ledger.forged.filter((key) => !vouched.some((piece) => piece.key === key));",
+    "new": "  const forged = ledger.forged;",
+    "tests": [
+      "test/server/gsgrants_service.test.js"
+    ]
+  },
+  {
+    "name": "GSG-any-account-written",
+    "file": "server-account/src/gsGrants.js",
+    "old": "  const owned = grants.filter((/** @type {any} */ grant) => ownerOf.get(grant.ci) === grant.account);",
+    "new": "  const owned = grants.filter((/** @type {any} */ grant) => ownerOf.has(grant.ci));",
+    "tests": [
+      "test/server/gsgrants_service.test.js"
+    ]
+  },
+  {
+    "name": "GSG-another-grant-unfound",
+    "file": "server-account/src/gsGrants.js",
+    "old": "      if (it) findings.push({ code: GRANT_OTHER, at: row.uid, t: templateOf(it) });",
+    "new": "      if (it) continue;",
+    "tests": [
+      "test/server/gsgrants_service.test.js"
+    ]
+  },
+  {
+    "name": "GSG-the-print-unread",
+    "file": "server-account/src/gsGrants.js",
+    "old": "    } else if (!printsAgree(row.fp, await grantPrintOf(it, { subtle }))) {",
+    "new": "    } else if (!row.fp) {",
+    "tests": [
+      "test/server/gsgrants_service.test.js"
+    ]
+  },
+  {
+    "name": "GSG-let-go-at-once",
+    "file": "server-account/src/gsGrants.js",
+    "old": "      if (nowS - Number(row.got_at) >= GRANT_LET_GO_S) letGo.push(row.uid);",
+    "new": "      letGo.push(row.uid);",
+    "tests": [
+      "test/server/gsgrants_service.test.js"
+    ]
+  },
+  {
+    "name": "GSG-a-failed-batch-lost",
+    "file": "game-server/src/grantFeed.js",
+    "old": "        queue = [...batch, ...queue.slice(head)];",
+    "new": "        queue = queue.slice(head);",
+    "tests": [
+      "test/server/gameserver_grantfeed.test.js"
+    ]
+  },
+  {
+    "name": "GSG-the-queue-unbounded",
+    "file": "game-server/src/grantFeed.js",
+    "old": "    if (over <= 0) return;",
+    "new": "    if (over <= 0 || over > 0) return;",
+    "tests": [
+      "test/server/gameserver_grantfeed.test.js"
+    ]
+  },
+  {
+    "name": "GSG-a-full-batch-waits",
+    "file": "game-server/src/grantFeed.js",
+    "old": "    if (timer && (ms > 0 || soon || fails)) return;",
+    "new": "    if (timer) return;",
+    "tests": [
+      "test/server/gameserver_grantfeed.test.js"
+    ]
+  }
+]

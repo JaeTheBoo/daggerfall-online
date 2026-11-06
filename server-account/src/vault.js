@@ -26,6 +26,7 @@ import {
   realmSaveTextOf,
   checkpointAtOk,
   checkpointReads,
+  CHECKPOINT_READS,
   planCheckpoint,
   settleCheckpoint,
   dropObjects,
@@ -238,7 +239,7 @@ async function commitLive(ctx, env, live, results) {
     ...live.flatMap(({ e }) => checkpointReads(db, e.player, e.id, null)),
     ...(keptConfig ? [] : [budgetRead(db)]),
   ]);
-  const config = keptConfig ?? budgetFrom(db, reads[live.length * 3]?.results?.[0] ?? null);
+  const config = keptConfig ?? budgetFrom(db, reads[live.length * CHECKPOINT_READS]?.results?.[0] ?? null);
   const firmOpen = await firmOpenOf(db, env, [...new Set(live.map(({ e }) => e.player))]);
   /** @type {{ i: number, player: string, plan: any }[]} */
   const landing = [];
@@ -257,7 +258,13 @@ async function commitLive(ctx, env, live, results) {
         plannedOf(
           { ...c, firmOpen: firmOpen(live[k].e.player) },
           live[k].e,
-          { row: reads[k * 3]?.results?.[0] ?? null, mine: reads[k * 3 + 1], dupes: reads[k * 3 + 2], config },
+          {
+            row: reads[k * CHECKPOINT_READS]?.results?.[0] ?? null,
+            mine: reads[k * CHECKPOINT_READS + 1],
+            dupes: reads[k * CHECKPOINT_READS + 2],
+            grants: reads[k * CHECKPOINT_READS + 3],
+            config,
+          },
         ),
       ),
     );

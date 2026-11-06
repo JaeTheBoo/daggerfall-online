@@ -30,6 +30,17 @@ impossible piece, or a copy that keeps its id, to another player through the ser
 - **The wealth budget** (`server-account/src/budget.js`): between checkpoints, wealth may rise by what the service saw
   (a market sale, a vault piece, a signed win's spoils) and by a bucket that fills with time played, which the service
   measures itself. It ships with `enforce` off: a gain past the bucket is recorded for staff and holds nothing.
+- **The game server's grants** (`server-account/src/gsGrants.js`): in a dungeon the game server runs, the server grants
+  each take of loot and reports it, signed, to the account service (`game-server/src/grantFeed.js`). The service writes
+  each grant once, keyed by its uid, into `gs_grants`. A realm checkpoint reads its character's owed grants in the
+  batch that reads its record, and asks of a piece new to the character whether another character was granted it. A
+  granted piece the save brings with its print unchanged is witnessed once: the budget charges nothing for it, and the
+  ledger holds it as its grantee's. The print is the piece's template, material, tier and lines; a smith's later work
+  may change the lines. Granted gold is witnessed once, at its worth.
+- **A grant found wrong**: a granted piece's uid in another character's save is a law finding with no strike, since a
+  peer may have been handed it. A granted piece rolled again is a finding with a strike. A grant its character never
+  brings is let go after the ledger's grace (`GRANT_LET_GO_S`). A piece with no grant is judged as before. With no key
+  on either side the game server sends nothing and the judgement is as before.
 - **A crafted piece** listed, auctioned or filled to a commission leaves its seller's record
   (`server-account/src/craftedPiece.js`).
 - **A peer's word** never hands on a letter of credit (`src/systems/peerWord.js`), and a peer's price is held under the
@@ -92,6 +103,7 @@ Server-rolled spawns are in `bible/11-Multiplayer/Spawn-Grants.md`.
 - `server-account/src/judge.js`, `server-account/src/verdict.js` - the checkpoint's judgement and hold
 - `server-account/src/ledger.js`, `src/systems/item/itemIds.js` - ids and copies
 - `server-account/src/budget.js` - the wealth budget
+- `src/net/gsGrantLaw.js`, `server-account/src/gsGrants.js`, `game-server/src/grantFeed.js` - the game server's grants
 - `server-account/src/progress.js` - progression claims
 - `src/net/siege/siegeRef.js`, `src/net/duel/duelRef.js`, `src/net/wild/wildRef.js` - the PvP referee
 - `src/net/kitMight.js`, `src/net/mightLaw.js` - the kit's might and its signed form
@@ -100,6 +112,8 @@ Server-rolled spawns are in `bible/11-Multiplayer/Spawn-Grants.md`.
 - `test/systems/item/int1_itemlaw.test.js` - the law against every honest producer
 - `test/server/int16_progress.test.js` - progression claims
 - `test/server/autohold.test.js` - timed holds and locked pieces
+- `test/server/gsgrants_service.test.js` - a grant written once and witnessed once, and each grant found wrong
+- `test/server/gameserver_grantfeed.test.js` - the game server's feed of grants
 - `test/scenes/foeforge.test.js` - a forged foe frame against an honest one
 - `test/systems/hackedgold.test.js` - letters and prices on a peer's word
 
@@ -110,3 +124,7 @@ Server-rolled spawns are in `bible/11-Multiplayer/Spawn-Grants.md`.
   the law.
 - A forged sender can still stand a frame's worth of plain foes; each sender is counted apart.
 - A class foe's level and weapon, and which foe is a champion, are the owner's word.
+- A take saved before its grant reaches the service is charged as a find, as it is with no grant. The feed sends a
+  batch within a second.
+- A grant's uid is a hash of where the take lay, so a client can know it. A planted uid wins nothing: the grantee's
+  save takes the piece in the ledger, and the planter's copy becomes a forged key.

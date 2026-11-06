@@ -50,12 +50,17 @@ export class Room {
 }
 
 export class RoomTable {
-  /** @param {{ placeOf?: (key: string) => any }} [opts] where a new room's level comes from */
-  constructor({ placeOf = () => null } = {}) {
+  /**
+   * @param {{ placeOf?: (key: string) => any, onGrant?: ((grant: object) => void) | null }} [opts] where a new room's
+   * level comes from, and what each take the rooms' loot grants is handed to (grantFeed.js)
+   */
+  constructor({ placeOf = () => null, onGrant = null } = {}) {
     /** @type {Map<string, Room>} */
     this.rooms = new Map();
     this.placeOf = placeOf;
     this.lastMs = null;
+    /** Called once a granted take, never awaited; nothing when no feed records them. */
+    this.onGrant = onGrant ?? (() => {});
   }
 
   get size() {

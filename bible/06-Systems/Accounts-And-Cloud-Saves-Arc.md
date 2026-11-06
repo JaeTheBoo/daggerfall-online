@@ -19,6 +19,12 @@ joined with. The service checks it with its own public key and answers the realm
 the number is not the one the game server holds, and the list of pieces taken out of the home it names. That list is the
 owner's, whoever asks: the game server stands one room for every viewer.
 
+**The game server's grants** (`server-account/src/gsGrants.js`, `/v1/gs/grant`). The game server posts the loot its
+rooms grant, in signed batches (`game-server/src/grantFeed.js`). The service checks the signature with
+`GS_GRANT_PUBLIC_KEY`, keeps each grant whose character the account owns, and writes each once into `gs_grants`, keyed
+by its uid. A realm checkpoint reads them (`06-Systems/Integrity-Arc.md`). With no key the route answers 503 and writes
+nothing.
+
 **Accounts** (`server-account/src/accounts.js`).
 - *Guest*: `/v1/auth/guest` makes an account with a generated two-word name (`server-account/src/guestName.js`).
 - *Registered*: `/v1/auth/register` with a handle and a password. A handle starts with a letter, up to 24 characters,

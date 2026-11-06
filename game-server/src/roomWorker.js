@@ -12,18 +12,26 @@ import { createSeatSource } from './character.js';
 import { seatPlayer, seatFrame, seatLeave } from './seats.js';
 import { JOIN, FRAME, LEAVE, SENT, LOG_LINES_PER_S } from './pool.js';
 
-const { index, arena2 = null, places = null, accountUrl = null, enforce = false, foes = false, reportMs } = workerData;
+const { index, arena2 = null, places = null, accountUrl = null, enforce = false, foes = false, grants = false, reportMs } = workerData;
 const clock = () => performance.now();
 /** id, then text, then 0 for a frame or a close code: what goes back to the sockets. */
 let out = [];
 let logs = [];
+/** The takes the rooms' loot granted since the last turn, for the main thread's feed (grantFeed.js). */
+let granted = [];
 let flushing = false;
 
 const flush = () => {
   flushing = false;
-  parentPort.postMessage({ q: out, logs });
+  try {
+    parentPort.postMessage(granted.length ? { q: out, logs, grants: granted } : { q: out, logs });
+  } catch {
+    // a grant that cannot be copied to the main thread is lost, never the turn's frames
+    parentPort.postMessage({ q: out, logs: [...logs, `worker ${index}: ${granted.length} grants could not be sent`] });
+  }
   out = [];
   logs = [];
+  granted = [];
 };
 const soon = () => {
   if (flushing) return;
@@ -50,7 +58,11 @@ const log = (line) => {
 };
 
 const builds = deferBuilds(levelSourceFor({ arena2, places, log }));
-const rooms = new RoomTable({ placeOf: builds.placeOf });
+const onGrant = (grant) => {
+  granted.push(grant);
+  soon();
+};
+const rooms = new RoomTable({ placeOf: builds.placeOf, onGrant: grants ? onGrant : null });
 const seatOf = accountUrl ? createSeatSource({ url: accountUrl, log }) : null;
 /** @type {Map<number, any>} */
 const seats = new Map();

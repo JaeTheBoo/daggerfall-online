@@ -52,12 +52,21 @@
   {
     "name": "SAVE-BATCH-ledger-apart",
     "file": "server-account/src/realm.js",
-    "old": "  ...ledgerReads(db, id),\n];",
-    "new": "];",
+    "old": "  ...ledgerReads(db, id),\n  grantReads(db, id),\n];",
+    "new": "  grantReads(db, id),\n];",
     "tests": [
       "test/server/primary_trips.test.js"
     ],
     "note": "the ledger's reads out of the checkpoint's first batch"
+  },
+  {
+    "name": "SAVE-BATCH-grants-apart",
+    "file": "server-account/src/realm.js",
+    "old": "  grantReads(db, id),\n];",
+    "new": "];",
+    "tests": [
+      "test/server/primary_trips.test.js"
+    ]
   },
   {
     "name": "SAVE-BATCH-config-apart",
@@ -162,8 +171,8 @@
   {
     "name": "PRIMARY-TRIPS-AUDIT-config-kept-late",
     "file": "server-account/src/realm.js",
-    "old": "  const config = keptConfig ?? budgetFrom(db, configRes?.results?.[0] ?? null);\n  const read = { row: rowRes?.results?.[0] ?? null, mine: mineRes, dupes: dupesRes, config };\n  const plan = await planCheckpoint(ctx, playerId, { id, lease, seq, summary, session }, body, bytes, read);",
-    "new": "  const config = keptConfig ?? budgetFrom(null, configRes?.results?.[0] ?? null);\n  const read = { row: rowRes?.results?.[0] ?? null, mine: mineRes, dupes: dupesRes, config };\n  const plan = await planCheckpoint(ctx, playerId, { id, lease, seq, summary, session }, body, bytes, read);\n  if (!keptConfig) budgetFrom(db, configRes?.results?.[0] ?? null);",
+    "old": "  const config = keptConfig ?? budgetFrom(db, configRes?.results?.[0] ?? null);\n  const read = { row: rowRes?.results?.[0] ?? null, mine: mineRes, dupes: dupesRes, grants: grantsRes, config };\n  const plan = await planCheckpoint(ctx, playerId, { id, lease, seq, summary, session }, body, bytes, read);",
+    "new": "  const config = keptConfig ?? budgetFrom(null, configRes?.results?.[0] ?? null);\n  const read = { row: rowRes?.results?.[0] ?? null, mine: mineRes, dupes: dupesRes, grants: grantsRes, config };\n  const plan = await planCheckpoint(ctx, playerId, { id, lease, seq, summary, session }, body, bytes, read);\n  if (!keptConfig) budgetFrom(db, configRes?.results?.[0] ?? null);",
     "tests": [
       "test/server/primary_trips.test.js"
     ],

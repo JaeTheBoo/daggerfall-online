@@ -19,6 +19,7 @@ import { createSeatSource } from './character.js';
 import { seatPlayer, seatFrame, seatLeave, CLOSE_BAD_HELLO, CLOSE_BAD_FRAME } from './seats.js';
 import { createRoomPool, defaultWorkers } from './pool.js';
 import { DEFAULT_ACCOUNT_SERVICE } from '../../src/net/accountClient.js';
+import { grantFeedFromEnv } from './grantFeed.js';
 
 export { CLOSE_BAD_HELLO, CLOSE_BAD_FRAME };
 export const DEFAULT_PORT = 8790;
@@ -29,8 +30,8 @@ export const CLOSE_BAD_ROOM = 4003;
 const { subtle } = globalThis.crypto;
 
 /** Every room on this thread, one tick for all, as `join` hands seats to it. */
-function createLocalRooms({ placeOf, seatOf, log, clock, reportMs, enforce, foes }) {
-  const rooms = new RoomTable({ placeOf });
+function createLocalRooms({ placeOf, seatOf, log, clock, reportMs, enforce, foes, onGrant }) {
+  const rooms = new RoomTable({ placeOf, onGrant });
   const stopTicking = startTicking(rooms, (spent) => {
     log(`rooms ${rooms.size} ticks ${spent.length} p50 ${percentile(spent, 0.5).toFixed(2)} ms p99 ${percentile(spent, 0.99).toFixed(2)} ms`);
   }, clock, { every: reportMs });
@@ -52,10 +53,11 @@ function createLocalRooms({ placeOf, seatOf, log, clock, reportMs, enforce, foes
  * 0 that many room workers hold the rooms, each reading `setup` ({ arena2, places, accountUrl }) in
  * place of `placeOf` and `seatOf`. The tick's log lines come every `reportMs`. `enforce` makes every
  * shadow correct what it flags (shadow.js), and the welcome says so. `foes` (GS_FOES=1) makes the
- * server run the foes of each dungeon it lays out from the game files (foes.js), and the welcome says so.
+ * server run the foes of each dungeon it lays out from the game files (foes.js), and the welcome says so. `onGrant`
+ * takes each take the rooms' loot grants (grantFeed.js), on this thread whichever thread holds the room.
  */
-export async function createGameServer({ port = DEFAULT_PORT, host = undefined, publicKey, nowMs = Date.now, clock = () => performance.now(), placeOf = (key) => loadPlace(PLACES_DIR, key), seatOf = null, log = console.log, workers = 0, setup = {}, reportMs = REPORT_MS, enforce = false, foes = false }) {
-  const holder = workers > 0 ? createRoomPool({ count: workers, setup: { ...setup, enforce, foes }, log, reportMs }) : createLocalRooms({ placeOf, seatOf, log, clock, reportMs, enforce, foes });
+export async function createGameServer({ port = DEFAULT_PORT, host = undefined, publicKey, nowMs = Date.now, clock = () => performance.now(), placeOf = (key) => loadPlace(PLACES_DIR, key), seatOf = null, log = console.log, workers = 0, setup = {}, reportMs = REPORT_MS, enforce = false, foes = false, onGrant = null }) {
+  const holder = workers > 0 ? createRoomPool({ count: workers, setup: { ...setup, enforce, foes }, log, reportMs, onGrant }) : createLocalRooms({ placeOf, seatOf, log, clock, reportMs, enforce, foes, onGrant });
   const http = createServer((_req, res) => {
     res.writeHead(404).end();
   });
@@ -138,11 +140,15 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const local = workers > 0 ? {} : { placeOf: levelSourceFor(setup), seatOf: createSeatSource({ url: setup.accountUrl, log: console.log }) };
   const enforce = process.env.GS_ENFORCE === '1';
   const foes = process.env.GS_FOES === '1';
-  const gs = await createGameServer({ port: Number(process.env.GS_PORT) || DEFAULT_PORT, host: process.env.GS_HOST || undefined, publicKey, ...local, workers, setup, enforce, foes });
+  // GS_GRANT_KEY signs what the rooms grant for the account service; with none, nothing is sent and saves judge as before
+  const feed = await grantFeedFromEnv(process.env, { url: setup.accountUrl });
+  const gs = await createGameServer({ port: Number(process.env.GS_PORT) || DEFAULT_PORT, host: process.env.GS_HOST || undefined, publicKey, ...local, workers, setup, enforce, foes, onGrant: feed.on ? feed.push : null });
   const held = workers > 0 ? `${workers} room workers` : 'every room on one thread';
   console.log(`game server listening on ws://localhost:${gs.port}/play, ${held}${enforce ? ', correcting movement' : ''}${foes ? ', running dungeon foes' : ''}${arena2 ? '' : ' - set ARENA2_PATH to build levels from the game files'}`);
   // A stop closes the sockets and the workers and leaves as a process should, so what is owed on exit is written.
   process.once('SIGTERM', () => {
-    gs.close().then(() => process.exit(0));
+    gs.close()
+      .then(() => feed.close())
+      .then(() => process.exit(0));
   });
 }

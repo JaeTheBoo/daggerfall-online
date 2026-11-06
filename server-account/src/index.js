@@ -389,6 +389,8 @@ import {
   PATREON_PAGES, PATREON_TICKET_S, PATREON_HOOK_MAX_BYTES, PATREON_CALLBACK_PATH,
 } from './patreon.js';   // PATREON-LINK: a patron's own Patreon, linked
 import { gsSeat, GS_SEAT_PATH, GS_SEAT_STATUS } from './gsSeat.js';
+import { takeGsGrants, GS_GRANT_STATUS } from './gsGrants.js';
+import { GS_GRANT_PATH, GS_GRANT_SIG_HEADER, GS_GRANT_MAX_BYTES } from '../../src/net/gsGrantLaw.js';
 import { vaultDoor } from './vault.js';   // the vault: the relay's character homes check characters out and commit them
 import { VAULT_PATHS, VAULT_BODY_MAX } from '../../src/net/realm/vaultWire.js';
 import { SHOP_OPEN_ROUTES, SHOP_WEBHOOK_PATH, SHOP_HOOK_MAX_BYTES, shopDoor, shopCardOf, closeStale } from './shop.js';   // SHOP: the shop's doors, and its card on the account read
@@ -1064,6 +1066,14 @@ const service = {
         if (!body) return no('body', 400, origin);
         const r = await gsSeat({ ...ctx, bucket: env.SAVES }, env, body);
         return 'error' in r ? no(r.error, GS_SEAT_STATUS[/** @type {keyof typeof GS_SEAT_STATUS} */ (r.error)] ?? 400, origin) : json(r, 200, origin);
+      }
+      // The game server's grants (gsGrants.js): proven by its signature over the exact bytes, never a session.
+      if (path === GS_GRANT_PATH) {
+        if (request.method !== 'POST') return no('method', 405, origin);
+        const bytes = await readCapped(request, GS_GRANT_MAX_BYTES);
+        if (!bytes) return no('too-large', 413, origin);
+        const taken = await takeGsGrants(ctx, env, new Uint8Array(bytes), request.headers.get(GS_GRANT_SIG_HEADER));
+        return 'error' in taken ? no(taken.error, GS_GRANT_STATUS[/** @type {keyof typeof GS_GRANT_STATUS} */ (taken.error)] ?? 400, origin) : json(taken, 202, origin);
       }
 
       // The vault (vault.js): a relay's character homes check characters out, commit them and give them back. Its key
