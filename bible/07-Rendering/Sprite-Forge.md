@@ -85,6 +85,9 @@ first-person forge renders the first-person weapons (`07-Rendering/First-Person-
 - **A staff a metal.** Each metal's staff is the first-person forge's design (`staffs.py`), its work 1.6 times as
   big, so a head reads on a sprite. Its metal is grey for the game to dye, graded as a bow's metal is
   (`BOW_METAL_GRADE`). The wood staffs keep their bows' woods (`bows.py` `WOODS`).
+- **The crossbow.** Each of the six crossbows is the owner's own model (`models/crossbows.blend`, `xbow_<metal>.*`),
+  in its own colours, so no dye touches it (`gear.py` `build_crossbow`). It is 0.70 m long. The left fist holds it
+  near the stock's end, aimed along the left forearm, so it rises and falls with the arm (`crossbow_at`).
 - **The mages' gear.** The man wears the wardrobe's hooded plain robe, dyed Daggerfall's teal (Aquamarine), with
   its cord, and shoes. The woman wears the hooded cloak in teal, the archer's green top, and the long loincloth in
   green, bare-legged and barefoot. Under a hood, each face is painted in its shade, as a helmed face is (`face_hooded`).
@@ -231,6 +234,11 @@ A look that carries a staff is composed again with each metal's, in an archive o
 plus the class archive's number (`src/systems/studioArt/forgeStaffs.js`). A Mage or a Healer carrying an ebony staff
 is TEXTURE.486 drawn with `staff_ebony`, as an archer draws its bow. One carrying another weapon draws the class
 staff.
+
+Each crossbow (`crossbow_iron` .. `crossbow_mithril`, `layers.py` `CROSSBOW_LAYERS`) is drawn in the bow's frames on
+both bodies, in the bow's place. A look that draws a bow is composed again with each crossbow, in an archive of its
+own: 57344, plus 512 a crossbow, plus the class archive's number (`src/systems/studioArt/forgeCrossbows.js`). A foe
+carrying a dwarven crossbow is its class archive drawn with `crossbow_dwarven`, in the crossbow's own colours.
 
 ## The wardrobe and the armour sets in layers
 
@@ -414,7 +422,8 @@ python -I tools/sprite-forge/layers.py --body female --out public/art/studio/for
 
 `layers.py --anims walk,death --layers body,helm` renders those again, in the cells the index already has.
 `--anims bow --layers bow_long_iron,bow_short_daedric` renders those bows, and all twenty take about four minutes a
-body. `--anims walk_staff,attack_staff,hurt_staff,idle_staff,spell` renders the staff's animations. A new
+body. `--anims bow --layers crossbow_iron,crossbow_mithril` renders those crossbows.
+`--anims walk_staff,attack_staff,hurt_staff,idle_staff,spell` renders the staff's animations. A new
 animation's cell is set by its first run, so that run holds the widest layers: the staff and the spark.
 `--set wardrobe` renders the garments' layers and `--set armour --materials Iron,Daedric` the armour sets', each in the
 cells the classic layers set. The layers
@@ -465,9 +474,11 @@ tables and sizes are read as they are.
   sets, and the worn look's rules
 - `src/systems/studioArt/studioArt.js` `FORGE_FOLDER`, `isForgeRender`; `src/systems/textureReplacement.js` (an
   entry's `look` and `scale`)
-- `src/systems/studioArt/forgeBows.js`, `forgeStaffs.js` - each bow's and staff's layer, archive and dye;
-  `src/characters/enemy/foeWeapon.js` - a foe drawn with the bow or staff it carries;
-  `test/systems/studioArt/forge_bows.test.js`, `forge_staffs.test.js` - the names and archives, the stack, both
+- `src/systems/studioArt/forgeBows.js`, `forgeStaffs.js`, `forgeCrossbows.js` - each bow's, staff's and crossbow's
+  layer, archive and dye; `src/characters/enemy/foeWeapon.js` - a foe drawn with the bow, crossbow or staff it carries;
+  `tools/sprite-forge/models/crossbows.blend` - the six crossbows' model;
+  `test/systems/studioArt/forge_bows.test.js`, `forge_staffs.test.js`, `forge_crossbows.test.js` - the names and
+  archives, the stack, both
   bodies' strips, the looks composed with each one, the switch once loaded, and both scenes wired
 - `src/systems/studioArt/forgeMoves.js` - the forge's own archives, their records and views; `src/scenes/corpseMarker.js`
   `corpseFlatOf`; `src/characters/mobile/mobileUnit.js` `drivenAt`; `src/scenes/dataPipeline.js` (the warm)

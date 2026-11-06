@@ -40,6 +40,10 @@ everything else is rendered from the owner's `Crossbows.blend`.
   Archive 565 holds the bolt's. All are stand-ins, so they take no dye.
 - **Third person.** The layered body draws it as its own shape (`xb`, `src/player/eyeOfTheBeholder/layeredWeapon.js`)
   and looses it from the hip, as it does a Pistolet.
+- **The sprite forge.** Each metal's crossbow is a forge layer (`crossbow_iron` .. `crossbow_mithril`), drawn on
+  both bodies in the bow's frames, in its own colours. A forged foe carrying one draws its class archive composed with
+  it, in an archive of its own from 57344 (`src/systems/studioArt/forgeCrossbows.js`,
+  [Sprite Forge](../07-Rendering/Sprite-Forge.md)).
 
 ## Rules
 
@@ -51,7 +55,8 @@ everything else is rendered from the owner's `Crossbows.blend`.
 ## Daggerfall Unity
 
 DFU has no crossbow. It is a custom template fired on the port's own pistol lane, not DFU's bow machine. Its frames
-come from a strip, not a `WEAPON*.CIF`, and it carries no class sprite of its own: the layered body draws it.
+come from a strip, not a `WEAPON*.CIF`. DFU's class sprites hold no crossbow: the layered body and the sprite forge
+draw it.
 
 ## Code and tests
 
@@ -59,9 +64,11 @@ come from a strip, not a `WEAPON*.CIF`, and it carries no class sprite of its ow
 - `src/combat/crossbowFeel.js`, `src/combat/crossbowArt.js` - the first-person row and art
 - `src/combat/playerWeapon.js`, `src/combat/weapon/weaponRig.js`, `src/combat/gun/pistolLane.js` - the lane
 - `test/systems/crossbow.test.js` - the item, the pair, the machine, the art, the bolts, the shelf and the law
+- `src/systems/studioArt/forgeCrossbows.js`, `tools/sprite-forge/models/crossbows.blend`,
+  `test/systems/studioArt/forge_crossbows.test.js` - the forged crossbows' layers and archives
 
 ## Open
 
 - The Morrowind arms have no crossbow model of their own (`ownWeaponModelFor`); the .blend's model is the source for
   one.
-- No foe's equipment table carries a crossbow, and a class sprite never shows one.
+- No foe's equipment table carries a crossbow yet. The forge draws one for any forged foe that carries it.

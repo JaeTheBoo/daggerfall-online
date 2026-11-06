@@ -34,7 +34,8 @@ import forge  # noqa: E402
 import materials  # noqa: E402
 import model  # noqa: E402
 import bows  # noqa: E402
-from gear import (BOW_KINDS, BOW_METAL_GRADE, build_bow, build_metal_bow, build_sparks, build_staff,  # noqa: E402
+from gear import (BOW_KINDS, BOW_METAL_GRADE, CROSSBOW_METALS, build_bow, build_crossbow, build_metal_bow,  # noqa: E402
+                  build_sparks, build_staff, crossbow_at,  # noqa: E402
                   build_weapon)
 import poses  # noqa: E402
 import shape  # noqa: E402
@@ -106,6 +107,8 @@ WEAPONS = ('axe', 'sword', 'bow', 'staff')
 BOW_LAYERS = tuple(f'bow_{kind}_{metal.lower()}' for kind in BOW_KINDS for metal in bows.METALS)
 # each metal's staff, a layer of its own (gear.py `build_staff`), drawn where the class staff is
 STAFF_LAYERS = tuple(f'staff_{metal.lower()}' for metal in bows.METALS)
+# each metal's crossbow, the owner's (gear.py `build_crossbow`), held in the bow's frames: the shot a look takes in hand
+CROSSBOW_LAYERS = tuple(f'crossbow_{metal}' for metal in CROSSBOW_METALS)
 WORK = (360, 240)   # the work frame: room for a body fallen its length and a weapon raised overhead
 
 
@@ -114,7 +117,7 @@ def weapon_anims(weapon):
     and the forge's own, an axe or a sword in all the rest but the other's attack. The spell is cast with the left
     hand, so whatever the right holds is drawn in it, the staff or a weapon held one-handed, upright where the staff
     would stand; the spark is a layer of its own for any look."""
-    if weapon == 'bow' or weapon in BOW_LAYERS:
+    if weapon == 'bow' or weapon in BOW_LAYERS or weapon in CROSSBOW_LAYERS:
         return ['bow']
     if weapon == 'spark':
         return ['spell']
@@ -273,7 +276,8 @@ class Layer:
     def __init__(self, name, fighter, obs, classify, drapes=(), over=None, dye=False, order=0.0, cover=0.0, casters=()):
         self.name, self.fighter, self.obs = name, fighter, set(obs) | {d.ob for d in drapes}
         # the weapon its frames hold: a staff in the forge's own moves, an axe or a sword in the spell
-        self.weapon = 'staff' if name == 'staff' or name in STAFF_LAYERS else name if name in ('axe', 'sword') else None
+        self.weapon = ('staff' if name == 'staff' or name in STAFF_LAYERS else name if name in ('axe', 'sword')
+                       else 'crossbow' if name in CROSSBOW_LAYERS else None)
         self.drapes, self.over, self.dye, self.order, self.cover = list(drapes), over, dye, order, cover
         self.casters = list(casters)   # unseen, but casting their shadow on it (a helm's on the face under it)
         names = {ob.name for ob in obs}
@@ -298,7 +302,7 @@ def class_names():
     """Every class layer's name: the bare body's shells, the weapons and each outfit's gear groups. A layer's name is
     its strips' and its index entry's, so no wardrobe layer may take one."""
     gear = {g for b in BODIES.values() for groups in b['gear'].values() for g in groups}
-    return {'body', 'face', 'hood', 'face_hooded', 'spark', *WEAPONS, *BOW_LAYERS, *STAFF_LAYERS} | gear
+    return {'body', 'face', 'hood', 'face_hooded', 'spark', *WEAPONS, *BOW_LAYERS, *STAFF_LAYERS, *CROSSBOW_LAYERS} | gear
 
 
 def wardrobe_layers(body, classify, want=None):
@@ -448,6 +452,10 @@ def build_layers(body, classify):
     made = {metal: build_staff(holder.M, metal) for metal in bows.METALS}
     holder.arm_staffs([ob for obs in made.values() for ob in obs])
     out += [Layer(f'staff_{metal.lower()}', holder, obs, classify, dye='metal') for metal, obs in made.items()]
+    holder = Bare(body, 'axe')   # a body holding every metal's crossbow, each a layer in its own colours
+    made = {metal: build_crossbow(metal) for metal in CROSSBOW_METALS}
+    holder.arm_staffs([ob for obs in made.values() for ob in obs])
+    out += [Layer(f'crossbow_{metal}', holder, obs, classify) for metal, obs in made.items()]
     for kind in BOW_KINDS:   # a body holding every metal's bow of a type, each bow a layer, its metal grey
         archer = Bare(body, 'axe')
         made = {metal: build_metal_bow(archer.M, metal, kind) for metal in bows.METALS}
@@ -467,6 +475,10 @@ def render(layer, anim, frame, view, per, tmp, names):
     """A layer's frame: its colour (graded as the forge grades) and its depth, cut to the box it fills, with that
     box's corner on the work frame; None where the layer draws nothing."""
     p, gear = pose(anim, frame, view, per, layer.weapon)
+    if layer.weapon == 'crossbow':   # held where the bow is held, in the bow's place
+        W = p.world()
+        gear = {k: v for k, v in gear.items() if k not in ('bow', 'nock', 'draw', 'arrow')} | {
+            'axe': crossbow_at(gear['bow'], W['farm_L'].translation, W['hand_L'].translation)}
     for ob in layer.obs:
         ob.hide_render = False
     if isinstance(layer.fighter, Dressed):   # a frame poses the layer's own skins and the body under them alone
@@ -643,7 +655,7 @@ def main():
     cells = index.setdefault('bodies', {}).setdefault(args.body, {}).setdefault('anims', {})
     drawn = index['bodies'][args.body].setdefault('layers', {})
     for anim in want_anims:
-        mine = [ly for ly in layers if (ly.name not in (*WEAPONS, *BOW_LAYERS, *STAFF_LAYERS, 'spark')
+        mine = [ly for ly in layers if (ly.name not in (*WEAPONS, *BOW_LAYERS, *STAFF_LAYERS, *CROSSBOW_LAYERS, 'spark')
                                         or anim in weapon_anims(ly.name))
                 and (not want_layers or ly.name in want_layers)]
         works = {ly.name: [[render(ly, anim, f, v, per, tmp, names) for f in range(ANIMS[anim])]
