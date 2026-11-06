@@ -335,6 +335,7 @@ PACE = {'walk': (0.24, True, 1.0), 'walk_staff': (0.24, True, 1.0), 'bow': (0.25
 PACE_ELSE = (0.11, False, 0.0)
 YOKE = 0.2   # how far down a cloak its yoke lies over the shoulders
 YOKE_SPAN = 1.62   # the yoke's foot, either way round from the back: just behind the side of the shoulders' caps
+MANTLE = 6   # the row of a cloak's yoke its hood's mantle is sewn to, most of the way down the shoulders
 _MESHES = {}
 
 
@@ -426,8 +427,7 @@ class Cloak(Drape):
         self.yoke_rows = int(YOKE / (self.length / (rows - 1))) + 1   # the rows that lie on the shoulders
         self.cloth, self.drop, self.states, self.frame = None, None, None, 0
         self.clear = None
-        self.corners = None
-        self.collar_ring = None   # its collar's row as it stands: the hood's seam
+        self.corners, self.worn = None, None
         super().__init__(name, mats, rows, cols, False, thick, border=(1, 1, 2))
 
     def snapshot(self, W, fighter):
@@ -604,7 +604,7 @@ class Cloak(Drape):
         neck = np.array(W['neck'])[:3, 3]
         out = _grid_out(G.reshape(-1, 3), self.rows, self.cols, neck, F.up).reshape(G.shape)
         self.corners = (G[1, 0], G[1, -1], F)
-        self.collar_ring = (G[1], None, F, neck)
+        self.worn = G   # as it lies this frame: a hood's mantle is sewn to its yoke
         self.set(G, out)
 
 
@@ -618,13 +618,14 @@ def _grid_out(g, rows, cols, at, up):
 
 
 class Hood(Drape):
-    """A hood over the head, open at the face: roomy and round over the skull, its tail falling soft down the back of
-    the neck, folds running from the crown, uneven and deeper on one side, its rim turned back round the face. Worn
-    alone (a robe's) its cowl falls over the shoulders; on a cloak (`cloak`) its foot is sewn to the cloak's collar
-    all round, so hood and cloak are one cloth. `skull` is the shaped skull's rest points."""
+    """A hood over the head, open at the face, as Daggerfall's mages wear theirs: roomy over the skull, rising behind
+    to a soft peak, its rim standing forward round the face in a pointed arch so the face lies deep in its shade, folds
+    running from the crown. Worn alone (a robe's) its cowl falls over the shoulders; on a cloak (`cloak`) its foot
+    spreads over the cloak's yoke as a short mantle and is sewn to it there, so hood and cloak are one cloth. `skull`
+    is the shaped skull's rest points."""
 
-    def __init__(self, name, mats, skull, ease=0.026, tail=0.035, opening=0.82, rows=24, cols=56, thick=0.004,
-                 cloak=None, neck=None, seed=2.3):
+    def __init__(self, name, mats, skull, ease=0.048, tail=0.035, opening=0.72, peak=0.07, brim=0.045, arch=0.03,
+                 flare=0.4, rows=24, cols=56, thick=0.004, cloak=None, neck=None, seed=2.3):
         from rig import rest
         self.head = np.array(rest('head'))
         c = skull.mean(axis=0)
@@ -633,6 +634,7 @@ class Hood(Drape):
         self.radii = np.array([np.abs(q[:, 0]).max() + ease * 1.15, np.abs(q[:, 1]).max() + ease,
                                np.abs(q[:, 2]).max() * 0.94 + ease * 0.8])
         self.tail, self.opening, self.cloak, self.seed = tail, opening, cloak, seed
+        self.peak, self.brim, self.arch, self.flare = peak, brim, arch, flare
         # on a garment (a robe's top), its foot is sewn to that garment's neckline: its highest edge
         self.neck, self.neck_loop = neck, None
         if neck is not None:
@@ -648,15 +650,23 @@ class Hood(Drape):
         lats = np.linspace(1.42, -0.62, rows)
         back = np.clip(np.sin(th), 0, 1)                 # 1 at the back of the head
         edge = np.clip(1 - np.abs(np.linspace(-1, 1, len(th))), 0, 1)   # 0 at the rim, 1 behind
+        rim = (1 - edge) ** 3
         g, o = [], []
         for lat in lats:
             s = (1.42 - lat) / 2.04                         # 0 at the crown, 1 at the jaw
             p = np.stack([np.cos(lat) * np.cos(th), np.cos(lat) * np.sin(th), np.full(len(th), math.sin(lat))], axis=1)
-            roomy = 1 + 0.07 * np.clip(-lat / 0.6, 0, 1) + 0.05 * back * np.clip((0.4 - lat) / 1.0, 0, 1)
+            # roomy below the ears and widening down into its foot, a bell from its peak, never pinched at the neck
+            roomy = 1 + self.flare * np.clip(-lat / 0.62, 0, 1) ** 1.3 + 0.05 * back * np.clip((0.4 - lat) / 1.0, 0, 1)
             p = p * self.radii * roomy[:, None]
             fall = back ** 3 * np.clip((lat - 0.2) / 1.0, 0, 1)   # its tail, gathered behind and falling soft
             p[:, 1] += self.tail * fall
             p[:, 2] -= self.tail * 0.6 * fall * np.clip((1.2 - lat) / 0.6, 0, 1)
+            # its peak, up and back over the crown; its rim forward round the face, rising to a point above it
+            crown = max(0.0, 1 - abs(lat - 0.95) / 0.5)
+            p[:, 1] += self.peak * 0.8 * back ** 2 * crown
+            p[:, 2] += self.peak * 0.5 * back ** 2 * crown
+            p[:, 1] -= self.brim * rim * np.clip((lat + 0.4) / 0.6, 0, 1)
+            p[:, 2] += self.arch * rim * np.clip((lat - 0.5) / 0.9, 0, 1)
             out = p / np.maximum(np.linalg.norm(p, axis=1, keepdims=True), 1e-9)
             fold = 0.011 * s ** 1.2 * edge * ripple(th + 0.3 * s, 6.0, self.seed) * (0.6 + 0.4 * np.cos(th - 1.1))
             lip = np.zeros(len(th))
@@ -679,9 +689,9 @@ class Hood(Drape):
         ring = last - neck
         flat = ring - F.up * (ring @ F.up)[:, None]
         way = flat / np.maximum(np.linalg.norm(flat, axis=1, keepdims=True), 1e-9)
-        collar = None
-        if self.cloak is not None and self.cloak.collar_ring is not None:   # sewn to the cloak's collar
-            collar = self.cloak.collar_ring[0]
+        collar, over = None, 0.004
+        if self.cloak is not None and self.cloak.worn is not None:   # a mantle over the cloak's yoke, sewn to it
+            collar, over = self.cloak.worn[MANTLE], 0.014
         elif self.neck_loop is not None:   # sewn to the garment's neckline, as it stands
             from body import coords
             collar = coords(self.neck.me)[self.neck_loop]
@@ -692,7 +702,10 @@ class Hood(Drape):
             ang_h = np.arctan2(flat @ F.y, flat @ F.x)
             order = np.argsort(ang_c)
             seam = np.stack([np.interp(ang_h, ang_c[order], collar[order, k], period=TAU) for k in range(3)], axis=1)
-            seam = seam + way * 0.004 - F.up * 0.004   # its foot laid over the collar's top, outside it
+            o = seam - neck
+            o = o - np.outer(o @ F.up, F.up)
+            o /= np.maximum(np.linalg.norm(o, axis=1, keepdims=True), 1e-9)
+            seam = seam + o * over - F.up * 0.004   # its foot laid over what it is sewn to, outside it
             for j in range(foot):
                 s = (j + 1) / foot
                 e = s * s * (3 - 2 * s)
