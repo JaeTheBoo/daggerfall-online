@@ -175,15 +175,20 @@ async function joined(foes, t, opts = {}) {
   const { privateKey, publicKey } = await keys();
   const gs = await createGameServer({ port: 0, publicKey, placeOf: () => dungeonLevel(files, CEMETERY), log: () => {}, foes, ...opts });
   t.after(() => gs.close());
+  const tok = await mintToken({ s: 'acct-one', n: 'Tester', k: 'linked' }, privateKey, { subtle, nowS: Math.floor(Date.now() / 1000) });
+  // A busy machine can open the socket before an await returns, so every listener goes on
+  // before the next await, and a close before the welcome fails the test instead of hanging it.
   const ws = new WebSocket(`ws://localhost:${gs.port}/play`);
   const frames = [];
   const closed = new Promise((resolve) => ws.on('close', (code) => resolve(code)));
-  const welcomed = new Promise((resolve) => ws.on('message', (d) => {
-    const m = JSON.parse(String(d));
-    frames.push(m);
-    if (m.t === 'welcome') resolve(m);
-  }));
-  const tok = await mintToken({ s: 'acct-one', n: 'Tester', k: 'linked' }, privateKey, { subtle, nowS: Math.floor(Date.now() / 1000) });
+  const welcomed = new Promise((resolve, reject) => {
+    ws.on('message', (d) => {
+      const m = JSON.parse(String(d));
+      frames.push(m);
+      if (m.t === 'welcome') resolve(m);
+    });
+    closed.then((code) => reject(new Error(`the socket closed with ${code} before the welcome`)));
+  });
   ws.on('open', () => ws.send(JSON.stringify({ t: 'hello', tok, room: CEMETERY, id: 'relay0001' })));
   return { gs, ws, frames, closed, welcome: await welcomed };
 }
