@@ -120,6 +120,14 @@ class Target:
         self.canvas[y:y + ch, x:x + cw] &= cls >= 0   # what is neither drawn nor clear counts for nothing
         self.ignore = np.zeros_like(self.canvas)
         self.ignore[y:y + ch, x:x + cw] = cls < 0
+        self.bolts = []   # a shield's bolts on the screen: its fittings' blobs (class 9), each a bolt's size
+        if kind == 'shield':
+            from scipy import ndimage as ndi
+            lab, n = ndi.label(cls == 9)
+            for k in range(1, n + 1):
+                ys, xs = np.nonzero(lab == k)
+                if 15 <= len(ys) <= 120:
+                    self.bolts.append((float(xs.mean()) + x, float(ys.mean()) + y))
 
 
 class Raster:
@@ -181,6 +189,53 @@ def vector_of(p, joints):
 REACH_OUT = 0.12   # metres the wrist must lie deeper than the elbow: the arm reaches out from the eye
 ELBOW_LOW = 0.0    # and the elbow comes up from below the canvas's foot, as an arm held out before the eye does
 ARM_PULL = 4.0     # score lost a metre (and a hundred pixels) past either
+
+
+BOLT_REACH = 25.0   # pixels from where the frame before puts a fitting, moved with the picture, the mod's bolt may stand
+
+
+def picture_shift(before, after, reach=60):
+    """How far the mod's picture moved from one frame to the next, (dx, dy) pixels: the shift that best lays the frame
+    before's classes on this one's."""
+    best, at = -1.0, (0, 0)
+    for dy in range(-reach, reach + 1, 2):
+        for dx in range(-reach, reach + 1, 2):
+            a = np.roll(np.roll(before, dy, axis=0), dx, axis=1)
+            same = ((a == after) & (after > 0)).sum()
+            if same > best:
+                best, at = same, (dx, dy)
+    return at
+
+
+def frame_bolts(spec, part, held, prev, bolts, shift=(0, 0)):
+    """A lowered frame's own bolt keys: each of the shield's fittings where the frame before puts it, moved as the mod's
+    picture moved (`shift`), matched one to one to the mod's nearest bolts within BOLT_REACH (none where the mod's has
+    left the canvas)."""
+    S = fpmodel.SHAPE
+    held.use_kind(part)
+    M, _ = fpstage.pose_matrix(prev, S, fpmodel.length(spec['weapon'], S, part))
+    B = np.asarray(bolts, float)
+    names, preds = [], []
+    for name, pts in held.marks(S, part).items():
+        P = np.array([M[:3, :3] @ q + M[:3, 3] for q in pts])
+        u, v, _ = fpstage.project(P, S)
+        for i, q in enumerate(np.stack([u, v], axis=1)):
+            names.append((name, i))
+            preds.append(q + np.asarray(shift, float))
+    D = np.linalg.norm(np.asarray(preds)[:, None] - B[None], axis=2) if len(B) else np.zeros((len(preds), 0))
+    taken, found = set(), {}
+    for flat in np.argsort(D, axis=None):   # nearest pairs first, each bolt and each fitting once
+        i, j = np.unravel_index(flat, D.shape)
+        if D[i, j] >= BOLT_REACH:
+            break
+        if i in found or j in taken:
+            continue
+        found[i] = B[j].round(1).tolist()
+        taken.add(j)
+    out = {}
+    for i, (name, k) in enumerate(names):
+        out.setdefault(name, [None, None])[k] = found.get(i)
+    return {n: v for n, v in out.items() if any(x is not None for x in v)}
 
 
 def seed_of(tg):
@@ -252,11 +307,16 @@ def key_cost(ras, pose, keys):
                 continue
             pts = np.array([M[:3, :3] @ q + M[:3, 3] for q in got[name]])
             u, v, _ = fpstage.project(pts, S)
-            ours, want = np.stack([u, v], axis=1), np.asarray(keys[name], float)
-            d = np.linalg.norm(ours - want, axis=1).mean()
+            ours = np.stack([u, v], axis=1)
+            want = [None if w is None else np.asarray(w, float) for w in keys[name]]
+
+            def off(order):   # the mean distance over the bolts the mod shows (a lowered frame's may be off it)
+                ds = [np.linalg.norm(o - w) for o, w in zip(order, want) if w is not None]
+                return float(np.mean(ds)) if ds else 0.0
+            d = off(ours)
             if name == 'strap':   # its two rivets either way round
-                d = min(d, np.linalg.norm(ours[::-1] - want, axis=1).mean())
-            cost += MARK_PULL * float(d)
+                d = min(d, off(ours[::-1]))
+            cost += MARK_PULL * d
     if 'back' in keys:
         back = M[:3, :3] @ ras.held.back_of_hand(S, pose, ras.held.held_radius(S))
         want = np.asarray(keys['back'], float)
@@ -520,6 +580,11 @@ def main():
         for f, tg in tgs:
             key = f'{r}:{f}'
             seed = fpforge.FIT.get(key) or fpforge.FIT.get(f'{r}:{f - 1}') or spec['records'][r].get('seed') or seed_of(tg)
+            if f > 0 and tg.bolts and hasattr(held, 'marks') and f'{r}:{f - 1}' in fpforge.FIT:
+                before = Target(spec['records'][r], frames_of(spec['records'][r])[f - 1][1], f - 1)
+                shift = picture_shift(before.ref, tg.ref)
+                tg.keys = {**(tg.keys or {}), **frame_bolts(spec, part, held, fpforge.FIT[f'{r}:{f - 1}'], tg.bolts, shift)}
+                print(f'{key} bolts {tg.keys}', flush=True)
             turns = tuple(args.turns) if args.turns else (0.0,)
             pose, s = fit_frame(ras, tg, seed, joints, args.iters, args.restarts, turns)
             fpforge.FIT[key] = pose
