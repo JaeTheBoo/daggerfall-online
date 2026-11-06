@@ -291,8 +291,8 @@
   },
   {
     "name": "TELL6d-host-unweighed-d",
-    "file": "src/scenes/dungeonContext.js",
-    "old": "blowInfo: m.aimed ? aimedBlowInfo(m) : null,",
+    "file": "src/scenes/foeShaft.js",
+    "old": "blowInfo: shaft.aimed ? aimedBlowInfo(shaft) : null,",
     "new": "blowInfo: null,",
     "tests": [
       "test/characters/enemy/tell6d_aimed.test.js"

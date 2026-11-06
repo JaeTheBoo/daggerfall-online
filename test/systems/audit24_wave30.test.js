@@ -172,9 +172,10 @@ test('audit24 wave30: OnMonsterHit rides EVERY monster melee door and no other',
   // combat/arrowFlight.js's playerArrowHitFoe now, the one body all
   // four hosts call - so the file it lives in joins the sweep. The
   // count is unchanged because the door is: seven, not six.
+  // The dungeon's enemy arrow lands through scenes/foeShaft.js, so that file is swept too.
   const files = ['src/scenes/dungeonContext.js', 'src/scenes/exteriorFoes.js',
     'src/scenes/cityGuards.js', 'src/scenes/world.js', 'src/combat/playerWeapon.js',
-    'src/combat/arrowFlight.js'];
+    'src/combat/arrowFlight.js', 'src/scenes/foeShaft.js'];
   const sites = [];
   for (const f of files) {
     const src = rd(f);

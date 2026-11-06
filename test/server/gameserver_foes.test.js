@@ -18,6 +18,7 @@ import { tacticsNow } from '../../src/ai/tacticsClock.js';
 import { withTacticsScope, tokensOut, onTacticsBoards, LOCAL_TARGET, TACT } from '../../src/ai/tactics.js';
 import { createGameServer, CLOSE_BAD_FRAME } from '../../game-server/src/gameServer.js';
 import { createGsFoesHost, layoutBlow, gsHitOf, servedRoll } from '../../src/scenes/gsFoesHost.js';
+import { landBlow } from './landBlow.mjs';
 
 const { subtle } = globalThis.crypto;
 const ARENA2 = process.env.ARENA2_PATH;
@@ -137,12 +138,14 @@ test('foes: a kill marks the foe dead and names its killer for as long as the cl
   const f = foes.foes[0];
   standIn(foes, f, [1.5, 0, 0]);
   f.entity.health = 3;
-  assert.equal(foes.hit(seatAt([0, 0, 0], 'killer01'), { i: 0, kind: 'arrow', dmg: 10 }, 1000), 10, 'an arrow carries the client\'s number');
+  assert.equal(foes.hit(seatAt([0, 0, 0], 'killer01'), { i: 0, kind: 'arrow', dmg: 10 }, 1000), null, 'an arrow is the server\'s own shot, never a client\'s number');
+  assert.equal(foes.hit(seatAt([0, 0, 0], 'killer01'), { i: 0, kind: 'spell', dmg: 10 }, 1000), null, 'a spell lands from its cast, never a client\'s number');
+  assert.equal(landBlow(foes, seatAt([0, 0, 0], 'killer01'), 0, 10, 1000), 10);
   assert.equal(f.dead, true);
   const rec = (ms) => foes.frame(ms, true).f.find((r) => r.i === 0);
   assert.deepEqual([rec(1000).d, rec(1000).h, rec(1000).v, rec(1000).g], [1, 0, 'killer01', '']);
   assert.equal(rec(1000 + KILLED_BY_MS + 1).v, undefined);
-  assert.equal(foes.hit(seatAt([0, 0, 0]), { i: 0, kind: 'arrow', dmg: 10 }, 6000), null, 'a corpse takes no blow');
+  assert.equal(foes.hit(seatAt([0, 0, 0]), { i: 0, kind: 'melee' }, 6000), null, 'a corpse takes no blow');
   const client = /export const KILLED_BY_MS = (\d+);/.exec(readFileSync(new URL('../../src/scenes/dungeonContext.js', import.meta.url), 'utf8'));
   assert.equal(KILLED_BY_MS, Number(client?.[1]), 'the server names a killer as long as the client host does');
 });
@@ -271,8 +274,9 @@ test('client host: while the server runs the foes, the dungeon yields them, take
   assert.equal(host.apply({ n: 2, f: [], tm: 1234 }), true);
   assert.deepEqual(applied, [[GS_FOE_OWNER, 2, 1234]], 'the server\'s stream stands, its clock in hand');
   assert.equal(session.sendHit({ i: 4, dmg: 12, kind: 'melee', p: [1, 2, 3] }), true);
-  assert.equal(session.sendHit({ i: 5, dmg: 7, kind: 'arrow', ar: 1 }), true);
-  assert.deepEqual(sent, [{ t: 'hit', i: 4, kind: 'melee' }, { t: 'hit', i: 5, kind: 'arrow', dmg: 7 }], 'a melee blow names its foe alone');
+  assert.equal(session.sendHit({ i: 5, dmg: 7, kind: 'arrow', ar: 1 }), true, 'an arrow\'s blow is taken, so it waits for no retry');
+  assert.equal(session.sendHit({ i: 6, dmg: 5, kind: 'spell' }), true, 'a spell\'s blow is taken too: its cast went up');
+  assert.deepEqual(sent, [{ t: 'hit', i: 4, kind: 'melee' }], 'a melee blow names its foe alone, and the arrow and the spell go nowhere');
   assert.equal(session.sendHit({ i: 2, xs: 1, dmg: 3, kind: 'melee' }), true);
   assert.deepEqual(sent.at(-1), { t: 'hit', i: 2, kind: 'melee', xs: 1 }, 'a rest encounter\'s blow goes to the server, by the room\'s number for it');
   session.sendHit({ own: 1, to: 'relay0003', i: 0, dmg: 3, kind: 'melee' });
@@ -346,8 +350,8 @@ test('foes: a foe\'s blow that reaches the seat is rolled from that seat\'s shee
   assert.equal(rolled[0].opts.rolls, foes.rolls, 'on the room\'s rolls');
   assert.deepEqual(readGsHarm(harm), { i: 0, dmg: 10, far: false, mh: [4], pt: 130, bp: -1 }, 'and the client reads it whole');
   const other = { ...seatAt([0, 0, 0], 'seat0002'), account: 'acct-b' };
-  assert.equal(foes.hit(seat, { i: 0, kind: 'arrow', dmg: 1 }, 2000), 1);
-  assert.equal(foes.hit(other, { i: 0, kind: 'arrow', dmg: 1 }, 2000), 1);
+  assert.equal(landBlow(foes, seat, 0, 1, 2000), 1);
+  assert.equal(landBlow(foes, other, 0, 1, 2000), 1);
   assert.equal(foes.blow(f, seat, 2100).dmg, 11, 'two players fight it: its blow weighs 1.1 of the roll');
   f.ai._blowMult = 1.5;
   assert.equal(foes.blow(f, seat, 2200).dmg, 17, 'and a telegraphed blow its shape\'s weight, once');
@@ -590,14 +594,30 @@ test('foes: a foe that turns to another seat, or dies, gives back its place on t
   assert.ok(onA(first) && onA(mate), 'both fight the first seat, on its board');
   const b = tableSeat(2, [-12, 0, 0]);
   table.join(CEMETERY, b);
-  foes.hit(b, { i: first.i, kind: 'arrow', dmg: 1 }, tick * 50);
+  landBlow(foes, b, first.i, 1, tick * 50);
   run(1);
   assert.equal(first.target, b, 'struck by the second seat, it hunts that one');
   assert.ok(!onA(first), 'and its place on the first seat\'s board is gone, though its brain stays fresh');
   assert.ok(onA(mate), 'its mate keeps its own');
-  foes.hit(a, { i: mate.i, kind: 'arrow', dmg: 1e6 }, tick * 50);
+  landBlow(foes, a, mate.i, 1e6, tick * 50);
   assert.ok(mate.dead, 'the mate dies');
   assert.ok(!onA(mate), 'and its place goes with it, not a tick later');
   run(20);
   assert.ok(withTacticsScope(b, () => onTacticsBoards(first.ai)), 'the turned foe fights on the second seat\'s board');
+});
+
+test('rooms: a room whose step throws is told of once a while, and the thread\'s other rooms step on', () => {
+  const lines = [];
+  const table = new RoomTable({ log: (line) => lines.push(line) });
+  const player = (account) => ({ account, name: account, send() {}, close() {} });
+  table.join(CEMETERY, player('acct-1'));
+  table.join(CLASS_ROOM, player('acct-2'));
+  table.get(CEMETERY).step = () => {
+    throw new Error('a broken bow');
+  };
+  for (let tick = 1; tick <= 400; tick++) table.step(tick * 50);
+  assert.equal(table.get(CLASS_ROOM).tick, 400, 'the other room stepped every tick');
+  assert.equal(lines.length, 2, 'once at the first throw, and once ten seconds on');
+  assert.match(lines[0], /^room: dungeon:m131233 threw in its step \(1 since it last said\): Error: a broken bow/);
+  assert.match(lines[1], /\(200 since it last said\)/);
 });

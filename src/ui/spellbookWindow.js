@@ -150,7 +150,7 @@ import {
   expandGuildMacros, TRADE_MESSAGE_BASE_ID, NOT_ENOUGH_GOLD_ID, cureOfferMessageOffset,
 } from '../systems/guild/guildServiceActions.js';   // DaggerfallTradeWindow's shared ids (:33-34) and the three haggle BANDS, all already homed
 import { getHolidayId, HOLIDAYS } from '../systems/holidays.js';
-import { NO_SPELLBOOK_ID, SPELLBOOK_TEMPLATE_INDEX, MAX_SPELL_NAME, purchaseSpell } from '../systems/spell/spellMaker.js';
+import { NO_SPELLBOOK_ID, SPELLBOOK_TEMPLATE_INDEX, MAX_SPELL_NAME, purchaseSpell, soldInShops } from '../systems/spell/spellMaker.js';
 import { shownSpellName } from '../systems/loot/loot.js';   // L10N3e: a stock spell's name in the player's language
 import { totalGoldAmount } from '../systems/court.js';
 import { audio } from '../systems/audio.js';
@@ -357,7 +357,7 @@ export class SpellbookWindow {
   loadSpellsForSale() {
     const all = this.deps.offered?.() ?? [];
     this.offeredSpells = all
-      .filter((sp) => sp && !String(sp.name ?? '').startsWith('!'))   // the FILE's name, before the bundle is made (:302)
+      .filter(soldInShops)   // the FILE's name, before the bundle is made (:302)
       .sort(byShownName);
     return this.offeredSpells;
   }

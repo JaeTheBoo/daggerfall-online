@@ -271,11 +271,12 @@ test('F052: a landed player arrow thuds and splashes, at the real impact point',
 
 test('F053: a missed enemy arrow rings, like a missed enemy swing', () => {
   const d = src('scenes/dungeonContext.js');
+  const s = src('scenes/foeShaft.js');
   // the BRANCH, not just its body - a dead `else if (false)` would
   // keep the comment and the call while ringing nothing.
-  assert.ok(d.includes('} else if (m.shooterFoe) {'), 'the miss arm is live, and needs a shooter to sound from');
-  const arm = d.slice(d.indexOf('} else if (m.shooterFoe) {'));
-  assert.ok(arm.slice(0, 900).includes('audio.play3d(enemyMissSound(m.weapon),'),
+  assert.ok(s.includes('} else if (shaft.shooterFoe) {'), 'the miss arm is live, and needs a shooter to sound from');
+  const arm = s.slice(s.indexOf('} else if (shaft.shooterFoe) {'));
+  assert.ok(arm.slice(0, 900).includes('audio.play3d(enemyMissSound(shaft.weapon),'),
     'ApplyDamageToPlayer\'s else arm (:297-298), on the SHOOTER\'s source');
   // the melee arm has always had this else - the arrow arm did not
   assert.ok(d.includes('else audio.play3d(enemyMissSound(wpn),'), 'the melee twin still stands');

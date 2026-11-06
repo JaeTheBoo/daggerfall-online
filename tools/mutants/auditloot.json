@@ -78,8 +78,8 @@
   {
     "name": "AUDITLOOT-F4-a-legendary-hand-alone",
     "file": "src/systems/loot/lootPowers.js",
-    "old": "  wornPowers(entity).filter(\n    (p) => !isWeapon(p.item) || p.item === weapon || (!!weapon && powerIds(weapon).includes(p.id)),\n  );",
-    "new": "  wornPowers(entity).filter((p) => !isWeapon(p.item) || p.item === weapon || (!!weapon && weapon.legendary === p.id));",
+    "old": "      (!isWeapon(p.item) || p.item === weapon || (!!weapon && powerIds(weapon).includes(p.id))) &&",
+    "new": "      (!isWeapon(p.item) || p.item === weapon || (!!weapon && weapon.legendary === p.id)) &&",
     "tests": [
       "test/systems/auditloot.test.js"
     ]

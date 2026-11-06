@@ -149,6 +149,9 @@ import {
 import { wildLootAfter } from './hostCombat.js';   // WILD1: the open zone's gold, after the chain
 import { GS_FOE_OWNER } from '../net/gsWire.js';
 import { servedRoll } from './gsFoesHost.js';
+import { castOneShot } from './gsMagicHost.js';
+import { foeShaftOnPlayer, gsRollsFoe, drawnShaftStops } from './foeShaft.js';
+import { tellPlayerShot } from './gsShots.js';
 import { seededRolls, isRoomWord, roomEmptied } from '../systems/roomLoot.js';   // PARTY-LOOT: a room's container is one base list for everyone, and a bonus of each player's own; the host grants a take of it
 import { TELL } from '../ai/tells.js';   // TELL1: the breaking blow's shove
 import { createCharacter } from '../systems/chargen.js';
@@ -463,6 +466,11 @@ export async function levelModelRemap(id, subMeshes, texRemap, remap, deps) {
 
 /** The level's mesh asks to be drawn depth first from its shadow cells (render/depthPrepass.js). */
 const LEVEL_MESH = Object.freeze({ prepass: true });
+
+/** A dungeon vein's wall rays: their reach, the vein's distance off the face, the rays' height and the vein's lift. */
+const PROF_VEIN_WALL_M = 12, PROF_VEIN_OFF_M = 0.75, PROF_VEIN_CHEST_M = 0.9, PROF_VEIN_UP_M = 0;
+/** The rays read the dungeon's own mesh (its 'dungeon' bucket), never a door's or a platform's. */
+const PROF_VEIN_ONLY = Object.freeze({ only: Object.freeze(['dungeon']) });
 
 export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseType, opts = {}) {
   const { renderer, arch, getGpuMesh, cpuModels, getTexture, uploadRecord, uploadRecordFrame, palette, placeHold = null } = deps;   // FIELD BUGS 2026-10-04d PLACE-LRU: `placeHold` - the dungeon's hold on the shared caches (scenes/placeHolds.js), the three doors above its own; settled once built, released by destroy(). None from the standalone ?dungeon scene
@@ -1150,9 +1158,6 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
   // stands at the wall's foot, on the floor, 0.75 m out. It stood a third of a metre off the face and half a metre up,
   // its flats spread about that point, and the flats, which turn to the eye, went into the wall at any look but a near
   // square one (reasoned from the flats' sizes, not seen - no game data in the slice's tree).
-  const PROF_VEIN_WALL_M = 12, PROF_VEIN_OFF_M = 0.75, PROF_VEIN_CHEST_M = 0.9, PROF_VEIN_UP_M = 0;
-  /** AUDIT 29 C3: the rays read the dungeon's own mesh (its 'dungeon' bucket), never a door's or a platform's */
-  const PROF_VEIN_ONLY = Object.freeze({ only: Object.freeze(['dungeon']) });
   function profVeinWall(marker, bearing) {
     const list = _layoutEnemies;
     if (!list?.length || !collider) return null;
@@ -3886,7 +3891,9 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
     const pos = fromPlayer
       ? playerShotOrigin(from, dir, muzzle)   // AUDIT FIELD-GUN-MW F2: the one fork, so a world muzzle lands here too
       : [...from];
-    missiles.push({ arrow: true, flatArchive: orbArchiveFor(weapon), weapon, fromPlayer, shooterFoe, aimFoe, pos, dir: [...dir], age: 0, batch: null, draw: null, ...(extra ?? {}) });   // ROAD-H H1c: a PLAYER shaft leaves the BOW HAND - GetAimPosition (DaggerfallMissile.cs:540-550) offsets the camera position 0.11 DOWN the camera's own up and 0.15 to the hand (the other way under FPSWeapon.FlipHorizontal), and it runs INSIDE the missile in DFU (:471), so it runs here rather than at each host's loose; an ENEMY shaft arrives with its own origin already applied (enemyTargets.enemyArrowOrigin)
+    const m = { arrow: true, flatArchive: orbArchiveFor(weapon), weapon, fromPlayer, shooterFoe, aimFoe, pos, dir: [...dir], age: 0, batch: null, draw: null, ...(extra ?? {}), ...(!fromPlayer && gsRollsFoe(shooterFoe, _foesFrom, isRoomFoe) ? { visual: true } : {}) };   // ROAD-H H1c: a PLAYER shaft leaves the BOW HAND - GetAimPosition (DaggerfallMissile.cs:540-550) offsets the camera position 0.11 DOWN the camera's own up and 0.15 to the hand (the other way under FPSWeapon.FlipHorizontal), and it runs INSIDE the missile in DFU (:471), so it runs here rather than at each host's loose; an ENEMY shaft arrives with its own origin already applied (enemyTargets.enemyArrowOrigin)
+    missiles.push(m);
+    if (fromPlayer) tellPlayerShot(m, playerWeapon.lastDrawMs, !!playerWeapon.isOffHandItem?.(weapon));   // the game server flies the shot too, while it runs the foes
   }
   // S16: the enemy cast - "enemies always cast ready spell instantly
   // once queued" (EntityEffectManager.Update): spend the S10 cost
@@ -4724,6 +4731,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
     missiles.length = 0;
     _pendingCasts.length = 0;
   }
+  const _shaftDeps = { _weighHit, hurtPlayer, say: (l) => hudText.add(l), minutes: classicMinutesRef };   // a foe's shaft on me (foeShaft.js)
   function updateMissiles(dt, playerFeet, playerHeight = CAPSULE_HEIGHT) {
     while (_pendingCasts.length) { const c = _pendingCasts.shift(); fireCast(c.index, c.origin); }
     syncStuckArrowDraws(droppedLoot, dynamicDraws, _stuckDraws, stuckArrowMesh);   // STUCK-ARROWS: before the no-missile return - a stuck shaft outlives every flight
@@ -4796,7 +4804,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
         if (m.draw && m.draw.object) m.draw.object.matrix = arrowMatrix(m);
         // SPELLFX1: A PEER'S SHAFT, DRAWN - it stops on me or a foe and applies nothing (their game dealt it)
         if (m.visual) {
-          if ((playerFeet && missileHitsCapsule(m.pos, playerFeet, playerHeight, PLAYER_BODY_RADIUS)) || foes.some((f) => !f.dead && missileHitsFoe(m.pos, f))) retireMissile(m);
+          if (drawnShaftStops(m, foes, playerFeet, playerHeight)) retireMissile(m);
           continue;
         }
         if (m.fromPlayer) {
@@ -4942,42 +4950,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
             addItem(af.entity.items ??= [], bowDamageArrow());   // MAC-N1: minted, not a bare literal
             retireMissile(m);
           } else if (struckPlayer && !m.aimFoe) {
-            const shooter = m.shooterFoe;
-            // C2-slice (AUDIT 23 combat-10): an arrow reaching the
-            // player rides the same ApplyDamageToPlayer the melee
-            // swing does (BowDamage :141) - so the Dodging tally
-            // fires here too, hit roll or no.
-            tallySkill(playerEntity, SKILLS.Dodging, 1);
-            const dmg = foeDeps && shooter ? _weighHit(shooter, foeDeps.calculateAttackDamage(shooter.entity, playerEntity, {
-              weapon: m.weapon,   // AUDIT 18: target group derived from the entity (isPlayer -> Humanoid)
-              blowInfo: m.aimed ? aimedBlowInfo(m) : null,   // TELL6d: an aimed shot's x1.4
-              onInflictPoison: (att, tgt, pt) => inflictPoison(playerEntity, pt, false, { currentMinute: Math.floor(classicMinutesRef.value) }),   // S19b: poisoned arrows
-              say: (l) => hudText.add(l),   // C-slice
-            })) : 0;   // PSCALE1: an arrow as a blow is - weighed once, so the flash and the cry below read what I took (AUDIT PSCALE1 DOORS-3)
-            hurtPlayer(dmg);
-            // AUDIT 24 (wave 46): an enemy ARROW reaches the player
-            // through BowDamage -> ApplyDamageToPlayer ->
-            // SendDamageToPlayer, exactly as a melee blow does - so it
-            // owes the same three things. This site did NONE of them:
-            // no hit sound (world.js's equivalent has always played
-            // one), no flash, no cry. The weapon is a bow, so it is
-            // PlayWeaponHitSound's family, NOT PlayArrowSound - which
-            // has no sender anywhere in the DFU tree and is dead.
-            if (dmg > 0) {
-              audio.playOneShot(hitSoundFor(m.weapon), PLAYER_HIT_VOLUME);   // AUDIT 58: PlayerFootsteps.cs:330-344 - the blow that lands ON the player is volumeScale 1, not EnemySounds' 1.1
-              flashPlayerDamage(dmg);   // BA1: RemoveHealth carries the amount
-              playPlayerVoice(audio, playerPainVoice(playerEntity, dmg));
-            } else if (m.shooterFoe) {
-              // AUDIT 26 F053: ApplyDamageToPlayer's else arm rings
-              // PlayMissSound on the ENEMY's own source
-              // (EnemyAttack.cs:297-298) - the port's melee arm has
-              // this else and the arrow arm did not, so a dodged
-              // arrow was silent.
-              const sf = m.shooterFoe;
-              audio.play3d(enemyMissSound(m.weapon), [sf.ai.feet[0], sf.ai.feet[1] + 0.9, sf.ai.feet[2]], 1, { maxDistance: 16 });
-            }
-            addItem(playerEntity.items, bowDamageArrow());   // MAC-N1: minted, not a bare literal
-            surfacePlayer();
+            foeShaftOnPlayer(m, foeDeps, _shaftDeps);
             retireMissile(m);
           } else if (struckPlayer || struckFoe) {
             retireMissile(m);   // :669 refused the damage - the shaft is spent on the body it met, and no Arrow is recovered (:145-147 rides BowDamage, which never ran)
@@ -5074,8 +5047,9 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
       if (p.cast != null) {
         // GRANT0 (bible/11-Multiplayer/Spawn-Grants.md section 8): a spell its kind casts at its owner's level (a copy is
         // built at MINE), never from a paralysed copy - the record named any spell in SPELLS.STD (the street's AUDIT WORLD6b-iii(a) B1/A4)
-        const sp = f._pupMine && !entityIsParalyzed(f.entity) && enemySpellIndices(f.entity, f.streamedLevel ?? f.entity.level).includes(p.cast) ? (spellsByIndex?.get(p.cast) ?? null) : null;
-        if (sp) castEnemySpell(f, sp, true); else f._castPending = true;
+        // The game server lands its foes' spells by a `harm` frame (servedFoeBlow): its stream's cast is the one-shot, and a missile drawn.
+        const sp = !gsRollsFoe(f, _foesFrom) && f._pupMine && !entityIsParalyzed(f.entity) && enemySpellIndices(f.entity, f.streamedLevel ?? f.entity.level).includes(p.cast) ? (spellsByIndex?.get(p.cast) ?? null) : null;
+        if (sp) castEnemySpell(f, sp, true); else f._castPending = castOneShot(f, gsRollsFoe(f, _foesFrom) ? spellsByIndex?.get(p.cast) : null, magic, f._pupMine ? foeDeps?.PLAYER_TARGET : peerCandidate(f._pupTarget), lastPlayerFeet, lastPlayerHeight);
         p.cast = null;
       }
     } else { f.ai.moving = false; f.ai.hurtKnock = false; }
@@ -9757,7 +9731,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
       // CHARGEN WIZARD sitting on top of it - and playing through the
       // wizard runs finishChargen, overwriting the character that was
       // just loaded. The context mounts chargen at build time
-      // (dungeonContext.js:"AUDIT 29 C3: the rays") and dungeon.js calls quickLoad after,
+      // (dungeonContext.js:"chargenWindow = createChargenWindow") and dungeon.js calls quickLoad after,
       // so the wizard is ALWAYS up on this path.
       // NOTE: activeOverlay is cleared but chargenWindow is NOT nulled.
       // Later sites test `activeOverlay === chargenWindow`, and with
@@ -9878,11 +9852,15 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
     },
     /** A foe's blow at me that the game server rolled (gsFoesHost.js), landed as a puppet's blow at me lands: once, on
      *  a room foe the server streams (a layout foe, a surplus puppet past my layout, or a rest's encounter, `xs`). False
-     *  for a foe this dungeon does not hold, or holds dead, and for a blow at me dead: the server may still hold my body. */
-    servedFoeBlow(harm) {
+     *  for a foe this dungeon does not hold, or holds dead, and for a blow at me dead: the server may still hold my body.
+     *  A shaft the server flew lands as a shaft does (foeShaft.js). A spell the server cast at me comes with its own
+     *  `land(foe, magic)`, which lands it through my cast engine. */
+    servedFoeBlow(harm, land = null) {
       const foe = _foesFrom !== GS_FOE_OWNER ? null : harm.xs ? _sharedById.get(harm.i) : harm.i < _layoutFoes ? foes[harm.i] : _surplus.get(harm.i);
       if (!foe || foe.dead || !(playerEntity.health > 0)) return false;
-      resolveFoeMelee(foe, lastPlayerFeet, { vsPlayer: true, served: harm });
+      if (land) land(foe, magic);
+      else if (harm.arrow) foeShaftOnPlayer({ shooterFoe: foe, weapon: foe.entity.weapon }, foeDeps, _shaftDeps, harm);
+      else resolveFoeMelee(foe, lastPlayerFeet, { vsPlayer: true, served: harm });
       return true;
     },
     // WORLD2: one simulation per room - the stream out and in, the hit in, the seat

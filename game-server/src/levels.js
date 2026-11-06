@@ -24,7 +24,7 @@ import { loadPlace, PLACES_DIR } from './places.js';
 const DRY = 10000;
 const DUNGEON_KEY = /^dungeon:m(\d+)/;
 
-/** The game's files, read once, and `bytes` for any other the server reads later. */
+/** The game's files, read once, `bytes` for any other the server reads later, and `arena2`, the folder they are read from. */
 export function loadGameFiles(arena2) {
   const bytes = (name) => new Uint8Array(readFileSync(join(arena2, name)));
   const maps = new MapsFile();
@@ -33,7 +33,7 @@ export function loadGameFiles(arena2) {
   blocks.load(bytes('BLOCKS.BSA'));
   const arch = new Arch3dFile();
   arch.load(bytes('ARCH3D.BSA'));
-  return { maps, blocks, arch, bytes };
+  return { maps, blocks, arch, bytes, arena2 };
 }
 
 /** A model's geometry as the client's dungeon build reads it: a registered model first, then ARCH3D. */
@@ -65,7 +65,7 @@ export function bayLocationOf(maps, mapId) {
  * A dungeon room's level: its walls in a collider, its doors and platforms in an ActionSystem
  * (added as the client's dungeon build adds them, so their keys are the client's), its laid-out
  * blocks, the water surface at a point, its location as the client builds it and the game's files
- * (for its foes, foes.js). Null when the key names no dungeon this server can build as the client does.
+ * (`bytes` and their folder `arena2`, for its foes, foes.js). Null when the key names no dungeon this server can build as the client does.
  */
 export function dungeonLevel(files, roomKey, getModel = modelReader(files.arch)) {
   const match = DUNGEON_KEY.exec(roomKey);
@@ -111,7 +111,7 @@ export function dungeonLevel(files, roomKey, getModel = modelReader(files.arch))
     const level = blockAt(x, z)?.layout.waterLevel;
     return level == null || level === DRY ? null : -level * GLOBAL_SCALE;
   };
-  return { roomKey, collider, actions, dungeon, waterSurfaceYAt, location: built, bytes: files.bytes };
+  return { roomKey, collider, actions, dungeon, waterSurfaceYAt, location: built, bytes: files.bytes, arena2: files.arena2 ?? null };
 }
 
 /**

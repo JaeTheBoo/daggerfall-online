@@ -3,7 +3,7 @@
 // a seat behaves alike in both. A seat reaches its socket only through `conn`: `send(frame)` takes
 // any frame, `close(code, why)` ends it, and `open()` says whether the socket still stands.
 import { SIM_TICK_HZ } from '../../src/sim/index.js';
-import { readInputBatch, readStats, readGsHit, readGsRest, ACT_RECORDS_MAX, CLOSE_NO_WALLS } from '../../src/net/gsWire.js';
+import { readInputBatch, readStats, readGsHit, readGsRest, readGsShot, readGsCast, readGsReflect, ACT_RECORDS_MAX, CLOSE_NO_WALLS } from '../../src/net/gsWire.js';
 import { whoIdOf } from '../../src/net/wire.js';
 import { MovementShadow } from './shadow.js';
 import { interiorKeyParts } from './interiors.js';
@@ -13,6 +13,8 @@ import { standSheet, sheetLevel } from './sheet.js';
 
 export const CLOSE_BAD_HELLO = 4001;
 export const CLOSE_BAD_FRAME = 4002;
+/** A frame that threw is logged at most once this often, with the count since the last line. */
+export const THROWN_LOG_MS = 10_000;
 
 /** The home a building room's key names, as the account service keys homes. */
 function homeOf(roomKey) {
@@ -36,7 +38,7 @@ const foesCanStand = (level) => !!(level?.dungeon?.blocks && level.location && l
  *   `foes` makes the server run a dungeon's foes, and the welcome says so.
  */
 export function seatPlayer({ rooms, conn, roomKey, who, hello, seatOf = null, log, clock, enforce = false, foes = false }) {
-  const seat = { account: who.s, name: who.n, send: conn.send, close: conn.close, shadow: null, roomKey, left: false, rid: whoIdOf(hello), sheet: null };
+  const seat = { account: who.s, name: who.n, send: conn.send, close: conn.close, shadow: null, roomKey, left: false, rid: whoIdOf(hello), sheet: null, arms: who.wa ?? null, ci: who.rc === 1 ? (who.ci ?? null) : null, log };
   const room = rooms.join(roomKey, seat);
   const home = homeOf(roomKey);
   seat.welcomed = Promise.all([room.ready, seatOf ? seatOf(hello.tok, who.rc === 1 ? who.ci : null, home) : null]).then(([, read]) => {
@@ -81,8 +83,29 @@ export function renewRid(room, seat, rid) {
   return true;
 }
 
-/** One frame a seated socket sent, as its text. A malformed one closes the socket. */
+const thrown = { n: 0, at: -Infinity };
+
+/**
+ * One frame a seated socket sent, as its text. A malformed one closes the socket. A frame whose handling throws
+ * closes that seat's socket alone, and the thread goes on for every other seat.
+ */
 export function seatFrame(rooms, seat, text) {
+  try {
+    return readFrame(rooms, seat, text);
+  } catch (e) {
+    thrown.n++;
+    const now = Date.now();
+    if (now - thrown.at >= THROWN_LOG_MS) {
+      (seat.log ?? console.log)(`frame: ${thrown.n} threw, the last from ${seat.name} in ${seat.roomKey}: ${e?.stack ?? e}`);
+      thrown.at = now;
+      thrown.n = 0;
+    }
+    seat.close(CLOSE_BAD_FRAME, 'frame threw');
+    return undefined;
+  }
+}
+
+function readFrame(rooms, seat, text) {
   let m = null;
   try {
     m = JSON.parse(text);
@@ -105,6 +128,24 @@ export function seatFrame(rooms, seat, text) {
     if (!hit) return seat.close(CLOSE_BAD_FRAME, 'bad hit');
     if (!seat.shadow) return undefined;
     return rooms.get(seat.roomKey)?.foes?.hit(seat, hit);
+  }
+  if (m.t === 'cast') {
+    const cast = readGsCast(m);
+    if (!cast) return seat.close(CLOSE_BAD_FRAME, 'bad cast');
+    if (!seat.shadow) return undefined;
+    return rooms.get(seat.roomKey)?.foes?.spells.cast(seat, cast);
+  }
+  if (m.t === 'reflect') {
+    const back = readGsReflect(m);
+    if (!back) return seat.close(CLOSE_BAD_FRAME, 'bad reflect');
+    if (!seat.shadow) return undefined;
+    return rooms.get(seat.roomKey)?.foes?.spells.reflect(seat, back);
+  }
+  if (m.t === 'shot') {
+    const shot = readGsShot(m);
+    if (!shot) return seat.close(CLOSE_BAD_FRAME, 'bad shot');
+    if (!seat.shadow) return undefined;
+    return rooms.get(seat.roomKey)?.foes?.shots.loose(seat, shot);
   }
   if (m.t === 'rest') {
     const ask = readGsRest(m);

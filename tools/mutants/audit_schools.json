@@ -38,8 +38,8 @@
   {
     "name": "AUDIT-SCHOOLS-L3-F1-the-arc-share-dropped",
     "file": "src/systems/arcanePowers.js",
-    "old": "const arcOn = (f, amount, spell) =>\n  hurt(f, Math.floor(amount * elementShare(f.entity, ELEMENT_NAMES[spell?.element] ?? 'magic')));",
-    "new": "const arcOn = (f, amount, spell) => hurt(f, Math.floor(amount));",
+    "old": "const arcOn = (acts, f, amount, spell) =>\n  acts.hurt(f, Math.floor(amount * elementShare(f.entity, ELEMENT_NAMES[spell?.element] ?? 'magic')));",
+    "new": "const arcOn = (acts, f, amount, spell) => acts.hurt(f, Math.floor(amount));",
     "tests": [
       "test/systems/audit_schools.test.js"
     ]
@@ -200,8 +200,8 @@
   {
     "name": "AUDIT-SCHOOLS-L1-M5-beguile-any-pacify",
     "file": "src/systems/arcanePowers.js",
-    "old": "      if (r.pacify && foe?.ai && foe.ai.isHostile !== false) manaMine(caster, paid * k);",
-    "new": "      if (r.pacify) manaMine(caster, paid * k);",
+    "old": "      if (r.pacify && foe?.ai && foe.ai.isHostile !== false) acts.mana(caster, paid * k);",
+    "new": "      if (r.pacify) acts.mana(caster, paid * k);",
     "tests": [
       "test/systems/audit_schools.test.js"
     ]
@@ -209,8 +209,8 @@
   {
     "name": "AUDIT-SCHOOLS-L1-M5-beguile-a-foe-with-no-ai",
     "file": "src/systems/arcanePowers.js",
-    "old": "      if (r.pacify && foe?.ai && foe.ai.isHostile !== false) manaMine(caster, paid * k);",
-    "new": "      if (r.pacify && foe?.ai?.isHostile !== false) manaMine(caster, paid * k);",
+    "old": "      if (r.pacify && foe?.ai && foe.ai.isHostile !== false) acts.mana(caster, paid * k);",
+    "new": "      if (r.pacify && foe?.ai?.isHostile !== false) acts.mana(caster, paid * k);",
     "tests": [
       "test/systems/audit_schools.test.js"
     ]
@@ -389,8 +389,8 @@
   {
     "name": "AUDIT-SCHOOLS-L5-M4-blood-boil-a-corpse",
     "file": "src/systems/arcanePowers.js",
-    "old": "      if (landed > 0 && target.health > 0 && share(target) < N.bloodBoil.below) hurt(foe, Math.round(landed * k));",
-    "new": "      if (landed > 0 && share(target) < N.bloodBoil.below) hurt(foe, Math.round(landed * k));",
+    "old": "      if (landed > 0 && target.health > 0 && share(target) < N.bloodBoil.below) acts.hurt(foe, Math.round(landed * k));",
+    "new": "      if (landed > 0 && share(target) < N.bloodBoil.below) acts.hurt(foe, Math.round(landed * k));",
     "tests": [
       "test/systems/audit_schools.test.js"
     ]
@@ -407,8 +407,8 @@
   {
     "name": "AUDIT-SCHOOLS-L5-M4-shadow-on-a-save",
     "file": "src/systems/arcanePowers.js",
-    "old": "      if (landed > 0) castOnMe(selfBundle(spellName('shadowcaster'), 24, 0, N.shadowBolt.rounds));",
-    "new": "      castOnMe(selfBundle(spellName('shadowcaster'), 24, 0, N.shadowBolt.rounds));",
+    "old": "      if (landed > 0) acts.onMe('shadowcaster');",
+    "new": "      acts.onMe('shadowcaster');",
     "tests": [
       "test/systems/audit_schools.test.js"
     ]
@@ -416,8 +416,8 @@
   {
     "name": "AUDIT-SCHOOLS-L5-M4-aegis-on-a-save",
     "file": "src/systems/arcanePowers.js",
-    "old": "      if (landed > 0)\n        castOnMe(\n          selfBundle(spellName('battlemage'), 35, 255, N.aegisBolt.rounds, {\n            magnitude: Math.max(\n              1,\n              Math.round(\n                k * Math.min(landed * N.aegisBolt.times, Math.round((caster.maxHealth * N.aegisBolt.most) / 100)),\n              ),\n            ),\n          }),\n        );",
-    "new": "      castOnMe(\n        selfBundle(spellName('battlemage'), 35, 255, N.aegisBolt.rounds, {\n          magnitude: Math.max(\n            1,\n            Math.round(\n              k * Math.min(landed * N.aegisBolt.times, Math.round((caster.maxHealth * N.aegisBolt.most) / 100)),\n            ),\n          ),\n        }),\n      );",
+    "old": "      if (landed > 0)\n        acts.onMe(\n          'battlemage',",
+    "new": "      acts.onMe(\n          'battlemage',",
     "tests": [
       "test/systems/audit_schools.test.js"
     ]

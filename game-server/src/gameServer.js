@@ -30,7 +30,7 @@ const { subtle } = globalThis.crypto;
 
 /** Every room on this thread, one tick for all, as `join` hands seats to it. */
 function createLocalRooms({ placeOf, seatOf, log, clock, reportMs, enforce, foes }) {
-  const rooms = new RoomTable({ placeOf });
+  const rooms = new RoomTable({ placeOf, log });
   const stopTicking = startTicking(rooms, (spent) => {
     log(`rooms ${rooms.size} ticks ${spent.length} p50 ${percentile(spent, 0.5).toFixed(2)} ms p99 ${percentile(spent, 0.99).toFixed(2)} ms`);
   }, clock, { every: reportMs });
@@ -135,7 +135,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const workers = workersFromEnv(process.env.GS_WORKERS);
   const arena2 = process.env.ARENA2_PATH || null;
   const setup = { arena2, places: process.env.GS_PLACES || null, accountUrl: process.env.GS_ACCOUNT_URL || DEFAULT_ACCOUNT_SERVICE };
-  const local = workers > 0 ? {} : { placeOf: levelSourceFor(setup), seatOf: createSeatSource({ url: setup.accountUrl, log: console.log }) };
+  const local = workers > 0 ? {} : { placeOf: levelSourceFor(setup), seatOf: createSeatSource({ url: setup.accountUrl, arena2, log: console.log }) };
   const enforce = process.env.GS_ENFORCE === '1';
   const foes = process.env.GS_FOES === '1';
   const gs = await createGameServer({ port: Number(process.env.GS_PORT) || DEFAULT_PORT, host: process.env.GS_HOST || undefined, publicKey, ...local, workers, setup, enforce, foes });

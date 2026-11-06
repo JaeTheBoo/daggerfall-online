@@ -692,8 +692,8 @@
   {
     "name": "TECHFX1-AUDIT-a-literal-speed",
     "file": "src/combat/techniques.js",
-    "old": "    until: t.delay + t.spread + h / ARROW_FLIGHT_SPEED + 0.2,",
-    "new": "    until: t.delay + t.spread + h / 33.75 + 0.2,",
+    "old": "    until: t.delay + t.spread + fall.height / ARROW_FLIGHT_SPEED + 0.2,",
+    "new": "    until: t.delay + t.spread + fall.height / 33.75 + 0.2,",
     "tests": [
       "test/systems/techfx1_audit.test.js"
     ]

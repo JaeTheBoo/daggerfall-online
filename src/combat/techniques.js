@@ -50,6 +50,7 @@ import { isBackFacing } from '../characters/enemy/enemyMotor.js'; // TECH-BACKST
 import { playerDoor } from '../systems/playerDoor.js';
 import { GRAVITY } from '../player/motor.js';
 import { rayHit } from '../player/groundRay.js'; // AUDIT TECH1's march - the mesh ray and the terrain (AUDIT GROUND-BOLT moved it to a leaf)
+import { volleyPoints, volleyShafts } from './technique/volleyFall.js'; // the Volley's fall, which the game server flies too
 import { restoresSoFar } from '../systems/save/save.js'; // AUDIT TECH1: every load passes the one door (PORTAL1's count)
 import { blowSchedule, machineGunBusy } from '../characters/weaponStates.js';
 import { ARROW_FLIGHT_SPEED } from '../systems/spellcast.js'; // BAL-ARCHERY: a volley's shafts fly at the arrow's speed, the one constant (spellcast.js)
@@ -344,18 +345,7 @@ export function launchTo(from, to, apex, maxSpeed = TECHNIQUE_MAX_SPEED, g = GRA
   return { dir: h > 1e-6 ? [dx / h, 0, dz / h] : [0, 0, 0], along: h / time, up: Math.sqrt(2 * g * top), time };
 }
 
-/** A VOLLEY'S FALL: `n` points spread evenly over a disc of `radius` about `centre` (a sunflower's spiral - no two
- *  shafts on one spot), turned by `turn` (0..1) so two volleys do not fall alike. */
-export function volleyPoints(centre, radius, n, turn = 0) {
-  const out = [];
-  const golden = Math.PI * (3 - Math.sqrt(5));
-  for (let i = 0; i < n; i++) {
-    const r = radius * Math.sqrt((i + 0.5) / n),
-      a = i * golden + turn * Math.PI * 2;
-    out.push([centre[0] + Math.cos(a) * r, centre[1], centre[2] + Math.sin(a) * r]);
-  }
-  return out;
-}
+export { volleyPoints };
 
 /** TECH-BACKSTAB: the foes whose back is to `at` - my feet - as a technique is committed. Their blows are a backstab's
  *  chance however they turn before the hit (techniqueBlow.js techniqueBackstab). Never a player's body; null for none. */
@@ -818,7 +808,7 @@ function stepAct(dt, ctx) {
       ctx.door?.fireArrow?.(q.from, q.dir, {
         sky: true,
         weapon: a.weapon,
-        technique: { id: a.hand.id, mult: a.mult, pierce: 1, use: a.use },
+        technique: { id: a.hand.id, mult: a.mult, pierce: 1, use: a.use, fall: a.fall },
         summoned: q.summoned,
       }); // AUDIT TECH1: the bow that loosed it, whatever is in hand now
     }
@@ -951,36 +941,11 @@ function loose(a, ctx) {
   cue(hand, 'loose', ctx); // TECH-FX: the bow's flare
   const c = a.target.point,
     feet = ctx.cam.feet ?? c;
-  // the height they fall from: the sky outdoors, under the ceiling indoors
-  let h = t.height;
-  try {
-    const up = ctx.collider?.raycast?.([c[0], c[1] + 0.3, c[2]], [0, 1, 0], t.height);
-    if (Number.isFinite(up)) h = Math.max(1.6, up + 0.3 - 0.4);
-  } catch {
-    /* the sky */
-  }
-  const toMe =
-    flatDist(c, feet) > 1e-6 ? [(feet[0] - c[0]) / flatDist(c, feet), (feet[2] - c[2]) / flatDist(c, feet)] : [0, 0];
-  const queue = volleyPoints(c, t.radius, n, Math.random()).map((p, i) => {
-    let from = [p[0] + toMe[0] * h * 0.25, c[1] + h, p[2] + toMe[1] * h * 0.25]; // they come in from the archer's side
-    // AUDIT TECH1: each shaft starts in the open - pulled down its own line to short of a beam, a wall or a ceiling over its
-    // point (the one ray up from the disc's middle never saw a corridor's walls; a shaft born inside one died on its first step)
-    const base = [p[0], p[1] + 0.3, p[2]],
-      back = [from[0] - base[0], from[1] - base[1], from[2] - base[2]],
-      bl = Math.hypot(back[0], back[1], back[2]) || 1;
-    const blocked = rayHit(base, [back[0] / bl, back[1] / bl, back[2] / bl], bl, ctx.collider);
-    if (Number.isFinite(blocked))
-      from = at(base, [back[0] / bl, back[1] / bl, back[2] / bl], Math.max(0.6, blocked - 0.4));
-    const d = [p[0] - from[0], p[1] - from[1], p[2] - from[2]],
-      l = Math.hypot(d[0], d[1], d[2]) || 1;
-    return {
-      at: t.delay + (n > 1 ? (t.spread * i) / (n - 1) : 0),
-      from,
-      dir: [d[0] / l, d[1] / l, d[2] / l],
-      to: p,
-      summoned: !!conjured[i],
-    };
-  });
+  // the shafts fall from the sky outdoors and from under the ceiling indoors; `fall` is what the game server needs to
+  // fly the same ones (scenes/gsShots.js)
+  const turn = Math.random();
+  const fall = volleyShafts(t, c, feet, n, turn, ctx.collider);
+  const queue = fall.shafts.map((shaft, i) => ({ ...shaft, summoned: !!conjured[i] }));
   _s.act = {
     kind: 'rain',
     hand,
@@ -988,9 +953,10 @@ function loose(a, ctx) {
     t: 0,
     queue,
     mult,
-    until: t.delay + t.spread + h / ARROW_FLIGHT_SPEED + 0.2,
+    until: t.delay + t.spread + fall.height / ARROW_FLIGHT_SPEED + 0.2,
     weapon,
     use: a.use,
+    fall: { point: [c[0], c[1], c[2]], n, turn, conjured },
   };
   // TECH-FX: where and when each shaft meets what is under it - its own line cast as the lane will fly it (AUDIT
   // TECH-FX: the disc's points all stand at its centre's height, so on a slope or a step the puff hung in the air or

@@ -277,7 +277,7 @@ test('AUDIT 65 CV-2: EVERY player-side capsule call carries the player body, at 
   // player capsule, so still measured at the player's own radius.
   assert.deepEqual(sites.map(([f]) => f).sort(), [
     'src/combat/arrowFlight.js', 'src/combat/arrowFlight.js',
-    'src/scenes/dungeonContext.js', 'src/scenes/dungeonContext.js', 'src/scenes/dungeonContext.js',
+    'src/scenes/dungeonContext.js', 'src/scenes/dungeonContext.js', 'src/scenes/foeShaft.js',
     'src/scenes/hostMagic.js', 'src/scenes/hostMagic.js', 'src/scenes/hostMagic.js',
   ], 'five player-side capsule calls plus the three SPELLFX1 drawn arms, and these are the files that own them');
   for (const [f, line] of sites) {

@@ -58,9 +58,12 @@ const BOW_PLAIN = Object.freeze({ within: BOW_FAST.within, settle: BOW_BLOOM.set
 /** The kind of bow `weapon` is. */
 export const bowKindOf = (weapon) => BOW_KINDS[weapon?.templateIndex] ?? BOW_PLAIN;
 
+/** The stacks of a shot loosed `since` s after the last one, which carried `stacks`, from a bow of `kind`. */
+export const bowFastStacks = (stacks, since, kind = null) =>
+  since < (kind?.within ?? BOW_FAST.within) ? Math.min(BOW_FAST.most, stacks + 1) : 0;
 /** A shot loosed now from a bow of `kind`: its stacks. */
 export function bowFastShot(now = bloomClock(), kind = null) {
-  _stacks = now - _last < (kind?.within ?? BOW_FAST.within) ? Math.min(BOW_FAST.most, _stacks + 1) : 0;
+  _stacks = bowFastStacks(_stacks, now - _last, kind);
   _last = now;
   return _stacks;
 }

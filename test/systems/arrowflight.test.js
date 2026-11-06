@@ -232,7 +232,7 @@ test('FIELD-GUN14: a gun leaves no shaft to pull out', async () => {
 
   // the two answers come off the same leaf, so they cannot drift
   const src = readFileSync('src/combat/arrowFlight.js', 'utf8');
-  assert.match(src, /if \(foe\.entity\?\.items && !orbArchiveFor\(m\.weapon\) && !m\.summoned && rolls\(\) < ARROW_LODGE_CHANCE\) \{/);   // PIN MOVED (ARROW-LODGE): the leaf's answer first, then the conjured round and the lodge
+  assert.match(src, /if \(foe\.entity\?\.items && !orbArchiveFor\(shaft\.weapon\) && !shaft\.summoned && rolls\(\) < ARROW_LODGE_CHANCE\) \{/);   // PIN MOVED (ARROW-LODGE): the leaf's answer first, then the conjured round and the lodge
 });
 
 test('FIELD-GUN14: all four hosts paint the orb - the flight’s fork and the dungeon’s own', () => {
@@ -255,7 +255,7 @@ test('FIELD-GUN14: all four hosts paint the orb - the flight’s fork and the du
   // origin. One field says which, and nothing else about the arrow
   // changes.
   const dg = readFileSync('src/scenes/dungeonContext.js', 'utf8');
-  assert.match(dg, /missiles\.push\(\{ arrow: true, flatArchive: orbArchiveFor\(weapon\),/, 'the fork is on the WEAPON, at the one place an arrow is born');
+  assert.match(dg, /const m = \{ arrow: true, flatArchive: orbArchiveFor\(weapon\),[^\n]*\n\s*missiles\.push\(m\);/, 'the fork is on the WEAPON, at the one place an arrow is born');
   assert.match(dg, /if \(!m\.arrow \|\| m\.flatArchive\) ensureMissileBatch\(m\);/, 'an arrow with its own flat gets a billboard');
   assert.match(dg, /const archive = m\.flatArchive \?\? missileArchive\(m\.spell\.element\);/, 'which it NAMES - a spell still asks its element');
   assert.match(dg, /const record = m\.flatArchive \? ORB_RECORD : 0;/, 'and its record rides the same leaf rather than a second literal 0');

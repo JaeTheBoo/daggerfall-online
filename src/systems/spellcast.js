@@ -410,27 +410,41 @@ export function missileHitsCapsule(pos, feet, height, bodyRadius = BODY_CAPSULE_
  * capsule's inner axis (vertical, feet + r to feet + height - r - sphereOverlapsCapsule's own shape).
  */
 export function sweptSphereOverlapsCapsule(a, b, radius, feet, height, bodyRadius = BODY_CAPSULE_RADIUS) {
-  if (!feet || !a) return false;
+  return sweptSphereContact(a, b, radius, feet, height, bodyRadius) !== Infinity;
+}
+
+/**
+ * Where along the step from `a` to `b` the sphere first meets the capsule, as a share of the step, or Infinity where
+ * it meets none (sweptSphereOverlapsCapsule's own test). The share is the closest approach less the overlap there:
+ * exact at the capsule's ends and near it along its side, so a flight strikes first the body its step reaches first.
+ * It builds no array or object, so a server flying many shafts a tick builds none for its tests.
+ */
+export function sweptSphereContact(a, b, radius, feet, height, bodyRadius = BODY_CAPSULE_RADIUS) {
+  if (!feet || !a) return Infinity;
   const h = height ?? 1.8;
   const half = Math.min(bodyRadius, h / 2);
   const y0 = feet[1] + half,
     y1 = feet[1] + h - half;
   // closest points of segment a->b and the axis segment (x, y0..y1, z) - Ericson, Real-Time Collision Detection 5.1.9
-  const d1 = [b[0] - a[0], b[1] - a[1], b[2] - a[2]],
+  const dx = b[0] - a[0],
+    dy = b[1] - a[1],
+    dz = b[2] - a[2],
     d2y = y1 - y0;
-  const r = [a[0] - feet[0], a[1] - y0, a[2] - feet[2]];
-  const A = d1[0] * d1[0] + d1[1] * d1[1] + d1[2] * d1[2],
+  const offX = a[0] - feet[0],
+    offY = a[1] - y0,
+    offZ = a[2] - feet[2];
+  const A = dx * dx + dy * dy + dz * dz,
     E = d2y * d2y,
-    F = d2y * r[1];
+    F = d2y * offY;
   let s = 0,
     t = 0;
   if (A <= 1e-12) {
     t = E > 1e-12 ? Math.min(1, Math.max(0, F / E)) : 0;
   } else {
-    const C = d1[0] * r[0] + d1[1] * r[1] + d1[2] * r[2];
+    const C = dx * offX + dy * offY + dz * offZ;
     if (E <= 1e-12) s = Math.min(1, Math.max(0, -C / A));
     else {
-      const B = d1[1] * d2y,
+      const B = dy * d2y,
         den = A * E - B * B;
       s = den > 1e-12 ? Math.min(1, Math.max(0, (B * F - C * E) / den)) : 0;
       t = (B * s + F) / E;
@@ -443,14 +457,17 @@ export function sweptSphereOverlapsCapsule(a, b, radius, feet, height, bodyRadiu
       }
     }
   }
-  const px = a[0] + d1[0] * s,
-    py = a[1] + d1[1] * s,
-    pz = a[2] + d1[2] * s,
+  const px = a[0] + dx * s,
+    py = a[1] + dy * s,
+    pz = a[2] + dz * s,
     qy = y0 + d2y * t;
-  const d = Math.hypot(px - feet[0], py - qy, pz - feet[2]);
-  return (
-    d <= radius + bodyRadius && !walledOff(/** @type {any} */ (a).collider, [px, py, pz], [feet[0], qy, feet[2]], d)
-  );
+  const gapX = px - feet[0],
+    gapY = py - qy,
+    gapZ = pz - feet[2];
+  const d = Math.sqrt(gapX * gapX + gapY * gapY + gapZ * gapZ); // Math.hypot allocates where it is not inlined
+  const reach = radius + bodyRadius;
+  if (!(d <= reach) || walledOff(/** @type {any} */ (a).collider, px, py, pz, feet[0], qy, feet[2], d)) return Infinity;
+  return A > 1e-12 ? Math.max(0, s - Math.sqrt(reach * reach - d * d) / Math.sqrt(A)) : 0;
 }
 
 /** AUDIT WALL-SHAFT W1: a step's start for the sweep, carrying the collider a contact must not reach through - the shaft
@@ -460,12 +477,24 @@ export function sweepFrom(pos, collider = null) {
 }
 /** Geometry between the shaft's nearest point `p` and the body's axis `q`, `reach` apart: the axis, not the hit surface,
  *  which stands 0.45 m out where a foe walks 0.35 m off a wall (CAPSULE_RADIUS) and so pokes through a door. */
-function walledOff(collider, p, q, reach) {
+function walledOff(collider, fromX, fromY, fromZ, toX, toY, toZ, reach) {
   if (!collider || !(reach > 1e-3)) return false;
-  const l = Math.hypot(q[0] - p[0], q[1] - p[1], q[2] - p[2]) || 1;
-  const hit = collider.raycast(p, [(q[0] - p[0]) / l, (q[1] - p[1]) / l, (q[2] - p[2]) / l], reach);
+  const wayX = toX - fromX,
+    wayY = toY - fromY,
+    wayZ = toZ - fromZ;
+  const length = Math.sqrt(wayX * wayX + wayY * wayY + wayZ * wayZ) || 1;
+  WALL_FROM[0] = fromX;
+  WALL_FROM[1] = fromY;
+  WALL_FROM[2] = fromZ;
+  WALL_WAY[0] = wayX / length;
+  WALL_WAY[1] = wayY / length;
+  WALL_WAY[2] = wayZ / length;
+  const hit = collider.raycast(WALL_FROM, WALL_WAY, reach);
   return Number.isFinite(hit) && hit < reach;
 }
+/** walledOff's ray, written in place: a collider's ray reads its origin and way and keeps neither. */
+const WALL_FROM = [0, 0, 0],
+  WALL_WAY = [0, 0, 0];
 
 /**
  * ROAD-H H2: the one body of that arithmetic, at whatever SPHERE

@@ -9,6 +9,8 @@ import { computeEnchantmentMods } from '../../src/systems/enchantments.js';
 import { computeEntityMods } from '../../src/systems/entityMods.js';
 import { motorStats } from '../../src/scenes/shared.js';
 import { jumpSpeedMultiplier, isEnhancedJumping, JUMP_SPELL_MULTIPLIER } from '../../src/systems/skills.js';
+import { magicFiles } from './magicFiles.js';
+import { heldBook } from './spellBook.js';
 
 /** The folds that register themselves on import; the client loads them all before a save is read. */
 const FOLDS = ['arcanePowers', 'eliteGates/spireVestiges', 'firmamentPowers', 'legacy/heirloom', 'loot/lootPowers', 'loot/lootRarity', 'martialPowers', 'revenant/revenant', 'sigil/sigilSetPowers'];
@@ -47,10 +49,15 @@ export function stockSheet() {
 
 /**
  * The motor stats of a saved realm character, its level and its restored sheet (for the server to roll its
- * blows), or null when the save does not restore.
+ * blows and judge its casts), or null when the save does not restore. A stock spell in its book is the SPELLS.STD
+ * record read from the game files at `arena2`. The book is the one the server casts from (spellBook.js heldBook), and
+ * `spells` counts the spells it dropped and held. The sheet's powers count as its player's own (`servedPlayer`,
+ * ownPowers.js), online.
+ * @param {string} saveText @param {{ arena2?: string|null }} [opts]
  */
-export async function recordStats(saveText) {
+export async function recordStats(saveText, { arena2 = null } = {}) {
   await foldsLoaded();
+  const spellsByIndex = (await magicFiles({ arena2 }))?.spellsByIndex ?? null;
   let snap = null;
   try {
     snap = JSON.parse(saveText);
@@ -59,7 +66,11 @@ export async function recordStats(saveText) {
   }
   const entity = blankSheet();
   try {
-    if (!restorePlayer(entity, snap)) return null;
+    if (!restorePlayer(entity, snap, spellsByIndex)) return null;
+    // A realm record is an online character: its mastered skills pass 100 here as on its client, and its own powers
+    // count, in its folds as in its blows and casts.
+    entity._online = true;
+    entity.servedPlayer = true;
     computeEnchantmentMods(entity);
     computeEntityMods(entity);
   } catch {
@@ -68,8 +79,10 @@ export async function recordStats(saveText) {
   const live = motorStats(entity);
   // A Jump spell in the save is the client's to say it moves under, as free movement.
   const jump = jumpSpeedMultiplier(entity) - (isEnhancedJumping(entity) ? JUMP_SPELL_MULTIPLIER : 0);
+  const { book, dropped, held } = heldBook(entity.spells, spellsByIndex);
+  entity.spells = book;
   entity.peer = true;
-  return { speed: live.speed, running: live.running, swimming: live.swimming, jump, level: entity.level, sheet: entity };
+  return { speed: live.speed, running: live.running, swimming: live.swimming, jump, level: entity.level, sheet: entity, spells: { dropped, held } };
 }
 
 /**
@@ -103,7 +116,7 @@ export function boundStats(claim, record) {
  * and hands the answer in later as `late`, once the service answers.
  * Null when the service is not reached or has no record for the token, and none is kept.
  */
-export function createSeatSource({ url, fetch = globalThis.fetch, log = () => {}, waitMs = SEAT_WAIT_MS }) {
+export function createSeatSource({ url, arena2 = null, fetch = globalThis.fetch, log = () => {}, waitMs = SEAT_WAIT_MS }) {
   /** @type {Map<string, { seq: number, stats: object }>} */
   const records = new Map();
   /** Keeps a restored record unless a newer save of the character is kept already, and answers the newest. */
@@ -140,7 +153,11 @@ export function createSeatSource({ url, fetch = globalThis.fetch, log = () => {}
       const newest = records.get(ci);
       if (newest && newest.seq >= answer.seq) record = newest.stats;
       else if (kept?.seq === answer.seq) record = kept.stats;
-      else if (typeof answer.save === 'string') record = keep(ci, answer.seq, await recordStats(answer.save));
+      else if (typeof answer.save === 'string') {
+        const read = await recordStats(answer.save, { arena2 });
+        if (read?.spells.dropped || read?.spells.held) log(`seat: ${ci}'s record: ${read.spells.dropped} spells dropped, ${read.spells.held} held to the spell maker's limits`);
+        record = keep(ci, answer.seq, read);
+      }
     }
     return { record, hidden: Array.isArray(answer.hidden) ? answer.hidden.filter((k) => typeof k === 'string') : null };
   };

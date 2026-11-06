@@ -48,6 +48,7 @@ import { SKILLS } from './skills.js';
 import { martialAwake, MARTIAL_NUMBERS, MARTIAL_BY_ID, signatureById, martialWords } from './martialPaths.js';
 import './weaponMastery.js'; // MARTIAL2: the weapons past 100 - registered at import beside the paths, so every host that has one has the other
 import { sigilDueling } from './sigil/sigil.js';
+import { ownPowers } from './ownPowers.js';
 import { registerEntityFold, registerWeaponBlowMod, newMods, EMPTY_MODS } from './entityMods.js';
 import { blowRoom, guardRoom } from './powerCeiling.js'; // POWER-CEILING: the blow's one product, the guards' one share
 import {
@@ -104,6 +105,26 @@ const fresh = () => ({
 });
 let _s = fresh();
 let _carry = new WeakMap(); // a weapon's (or my fists') per-cent fraction, carried to its next blow
+
+/** One game-server seat's memory of its path, kept as the session keeps its own: its windows, stacks and marks, and
+ *  its carried fractions. */
+export const martialSeatMemory = () => ({ state: fresh(), carry: new WeakMap() });
+/**
+ * Runs `fn`, the game server's roll of a seat's own blow (game-server/src/seatRolls.js), with that seat's `memory` as
+ * the session's: its windows and stacks are that seat's alone. Answers what `fn` answers.
+ */
+export function asMartialSeat(memory, fn) {
+  const wasState = _s,
+    wasCarry = _carry;
+  _s = memory.state;
+  _carry = memory.carry;
+  try {
+    return fn();
+  } finally {
+    _s = wasState;
+    _carry = wasCarry;
+  }
+}
 let _say = (line) => {
   hudText(line);
 };
@@ -226,7 +247,7 @@ export function martialBlowPct(attacker, target, info = null) {
 }
 /** THE BLOW (entityMods.js registerWeaponBlowMod): my blow at a foe, the fraction carried. */
 export function martialBlow(weapon, damage, attacker, target, info) {
-  if (!(damage > 0) || !attacker?.isPlayer || attacker.peer || !foeOf(target)) return damage;
+  if (!(damage > 0) || !ownPowers(attacker) || !foeOf(target)) return damage;
   const pct = blowRoom(martialBlowPct(attacker, target, info), 'martial'); // POWER-CEILING
   if (!(pct > 0)) return damage;
   const key = weapon ?? attacker;
@@ -238,7 +259,7 @@ export function martialBlow(weapon, damage, attacker, target, info) {
 /** THE STRIKE (formulas.js registerPlayerStrikeListener): a blow of mine that LANDED - Flowing Steel's stack, the first
  *  blow at a foe counted (Opening Strike), the Berserker's leech. */
 export function martialStrike(attacker, target, damage, weapon = null, info = null) {
-  if (!(damage > 0) || !attacker?.isPlayer || attacker.peer || !foeOf(target)) return;
+  if (!(damage > 0) || !ownPowers(attacker) || !foeOf(target)) return;
   const id = awakeMartialId(attacker);
   const now = _now();
   // AUDIT MARTIAL L1 L2: a stack from a blow that counts whole (formulas.js `blow` - an off-hand blow counts DUAL's share
