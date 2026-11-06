@@ -491,6 +491,27 @@ def build_layers(body, classify):
     return out
 
 
+def swing(layer, anim, view, per):
+    """A layer's drapes that swing (drape.Cloak): each carried through `anim`'s keys in this view, from the body as
+    posed at each key, before any frame of it is drawn."""
+    swung = [d for d in layer.drapes if hasattr(d, 'carry')]
+    if not swung or all(getattr(d, 'carried', None) == (anim, view) for d in swung):
+        return
+    over = layer.over or layer.fighter
+    shots, Ws = {id(d): [] for d in swung}, []
+    for k in range(ANIMS[anim]):
+        p, gear = pose(anim, k, view, per, layer.weapon)
+        layer.fighter.place(p, gear)
+        if layer.over is not None:
+            over.place(p, gear)
+        Ws.append(layer.fighter.W)
+        for d in swung:
+            shots[id(d)].append(d.snapshot(layer.fighter.W, over))
+    for d in swung:
+        d.carry(shots[id(d)], anim, Ws)
+        d.carried = (anim, view)
+
+
 def render(layer, anim, frame, view, per, tmp, names):
     """A layer's frame: its colour (graded as the forge grades) and its depth, cut to the box it fills, with that
     box's corner on the work frame; None where the layer draws nothing."""
@@ -504,6 +525,7 @@ def render(layer, anim, frame, view, per, tmp, names):
     if isinstance(layer.fighter, Dressed):   # a frame poses the layer's own skins and the body under them alone
         layer.fighter.active = ({ob.name for ob in layer.obs} | {'body'}
                                 | {n for d in layer.drapes for n in getattr(d, 'needs', ())})
+    swing(layer, anim, view, per)   # a cloak carried through the whole animation in this view first
     layer.fighter.place(p, gear)   # its hands' fists, its weapon shown or not, the bow's string made
     if layer.drapes:   # its drapes hung again over the body as it stands, or over the armour's envelope
         over = layer.over or layer.fighter
@@ -512,6 +534,7 @@ def render(layer, anim, frame, view, per, tmp, names):
             for d in layer.drapes:
                 d.rigid = ('armour_',)
         for d in layer.drapes:
+            d.frame = frame
             d.update(layer.fighter.W, over)
     for ob in bpy.data.objects:
         if ob.type == 'MESH' and not layer.shows(ob):

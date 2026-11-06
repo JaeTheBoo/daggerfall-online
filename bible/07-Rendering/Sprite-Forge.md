@@ -260,20 +260,22 @@ garment's design is the forge's own.
 - **Floors.** A garment stands a cloth's thickness clear of everything the game lets be worn under it in a lower
   band (`clothes.py` `unders`, `reach_of`; the slots are the game's own, `gametables.py`). So a shirt swells over
   breeches and a vest over a shirt, and no lower garment shows through.
-- **What hangs** - a skirt, a robe's skirt, a tunic's, a cloak, a hood, a bell sleeve - is made again each frame
+- **What hangs** - a skirt, a robe's skirt, a tunic's, a hood, a bell sleeve - is made again each frame
   (`drape.py`). At each station down it, the cloth lies round the hull of what it hangs over, never narrowing faster
-  than cloth falls. A stride pushes a skirt out and a cloak back, and the cloth never cuts what it covers. The middle
-  it lies round is smoothed down it, and a cloak's is held below the shoulder blades, so the cloak falls straight to
-  its hem. What it clears is each hull widened over its neighbours and smoothed, so no band runs across the cloth.
+  than cloth falls. A stride pushes a skirt out, and the cloth never cuts what it covers. The middle it lies round is
+  smoothed down it. What it clears is each hull widened over its neighbours and smoothed, so no band runs across the
+  cloth.
 - **Skirts.** A skirt hangs over the hips and legs below its own top at rest, never over a torso leaning out over
   it, and over the feet only where its hem reaches the ankle. Its waist hugs the waist: its top rows are neither
   widened nor smoothed toward the hips below. A belt or a cord draws a skirt's top in (`cinch`), and a gown's is
   gathered close. A robe is heavy wool: it falls back in sooner below a knee (`fall`), with a small flare.
-- **Cloaks.** A cloak's top lies on the shoulders, each point resting on what is under it and falling off past a
-  shoulder's edge (`FALL_OFF`). Down to the shoulder blades it is no wider than the shoulders' joints, or the
-  pauldrons over armour, so it hangs from the neck and never stands out as a yoke. An arm raised comes out from
-  under it. Below, its edges stop short of each arm, and it rides over an arm swung back into it, never tucked
-  between the arm and the body.
+- **Cloaks** are cloth (`cloth.py`). A cloak is cut flat, wider at its hem than at its yoke (`fullness`), and sewn
+  round the foot of the neck. Its yoke lies on the shoulders at every key, laid on the body as it stands, so it
+  covers them and a raised arm lifts its side (`Cloak._yoke`). Below the yoke the cloth falls under gravity. Its
+  lengths hold hard against stretching and soft against crushing, so it folds; it is kept off the body with friction.
+  Before a frame is drawn, it is carried through the animation's keys in that view (`layers.py` `swing`). A walk
+  loops: the stride sways it and the air blows it back. An attack starts it hanging still. It lies only on surfaces
+  open to the air (`cloth.outside`), never on skin folded into a bent joint.
 - **Drapes and the arms.** Over the arms and feet a drape hangs clear of the clothes worn with it (`envelope`), since
   there no order weighs. A skirt lies just inside a hanging arm, and a bell sleeve is sewn to the sleeve under it.
 - **Each band** lies outside the one under it: tights, then trousers, boots, shirts, tunics and vests, then belts.
