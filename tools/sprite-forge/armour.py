@@ -93,7 +93,7 @@ STYLE = {
 # gauntlets' knuckles
 CLOSE_UP = {
     'Leather': {'edge': 0.0025, 'rivets': 14, 'knuckles': 'studs'},
-    'Iron': {'edge': 0.0035, 'rivets': 12, 'knuckles': 'studs'},
+    'Iron': {'edge': 0.0065, 'rivets': 12, 'knuckles': 'studs', 'keel': 0.004},
     'Steel': {'edge': 0.0035, 'rivets': 8},
     'Silver': {'edge': 0.004, 'keel': 0.005, 'flutes': 5, 'trimlines': True},
     'Elven': {'edge': 0.003, 'keel': 0.006, 'teeth': (0.016, 20), 'flutes': 7, 'trimlines': True},

@@ -459,7 +459,7 @@ OUTFITS = {'Leather': ('linen', 'gauntlet'), 'Chain': ('mail_sleeve', 'mail_glov
            'plate': ('mail_sleeve', 'glove_under')}
 # plate's and mail's light onto Daggerfall's metal band: a smooth ramp, so a gauntlet's shadowed side keeps its form in
 # the band's darker steps and its lit side climbs to the band's bright ones
-METAL_GRADE = {'plate': {'lum': [[0.0, 15.0, 40.0, 80.0, 130.0, 190.0, 255.0], [44.0, 50.0, 66.0, 96.0, 142.0, 190.0, 224.0]]},
+METAL_GRADE = {'plate': {'lum': [[0.0, 15.0, 40.0, 80.0, 130.0, 190.0, 255.0], [44.0, 46.0, 58.0, 98.0, 160.0, 208.0, 224.0]]},
                'mail': {'lum': [[0.0, 20.0, 60.0, 120.0, 200.0, 255.0], [46.0, 60.0, 84.0, 116.0, 168.0, 214.0]]}}
 
 
