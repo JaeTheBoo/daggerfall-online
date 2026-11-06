@@ -362,7 +362,7 @@ import { flushAtDrain } from './drainWindows.js';   // COST-1: a drained room le
 import { grantGate, grantModeOf, GRANT_MODES, GRANT_CFG_TTL_MS, validGrantAsk, grantMintGate, grantMarksFor, signGrant, grantBucketIdle, GRANT_TTL_MS, GRANT_SKEW_MS, GRANT_TALLY_MS, grantRenewed, grantCarried, grantHanded, grantSignedHere, GRANT_OPEN_KINDS, GRANT_ROOM_KINDS, grantKindRolled, grantMarksAllow, GRANT_GATE_KEY, grantGateKept, grantGateOf } from '../../src/net/grantLaw.js';   // GRANT2: the spawn grant's law (bible/11-Multiplayer/Spawn-Grants.md); AUDIT TESA III E2-1: its gate kept across a sleep; GRANT2: the spawn grant's law (bible/11-Multiplayer/Spawn-Grants.md)
 import { newGrantMeasure, foldGrantAsk, foldGrantTally, grantMeasureBatch, sealGrantMeasure, GRANT_MEASURE_SIG_HEADER, GRANT_MEASURE_POST_MS, GRANT_RELAY_READER, grantMeasureDue } from '../../src/net/grantMeasure.js';   // GRANT2: and its measure, to the service
 import { foeStatsRefusal } from '../../src/net/foeBounds.js';   // FOE-BOUNDS: the most health a streamed foe can legally have (GRANT9's strip reads it)
-import { gsRunsLayout, layoutBlow, withoutLayout, gsWelcomeField } from './gsDungeons.js';   // the game server's dungeons: their layout foes are no client's
+import { gsRunsLayout, layoutBlow, withoutLayout, memoryWithoutLayout, gsWelcomeField } from './gsDungeons.js';   // the game server's dungeons: their layout foes are no client's
 import { seatOf, seatElder, seatStreams, seatTraffic, seatSilent, seatHeardAt, seatInAt, othersInOf } from '../../src/net/seatLive.js';   // FIELD BUGS 2026-10-18d SEAT-LIVE: a dungeon room's seat is a live socket's
 import { FOES_STALE_MS } from './relay.js';   // SEAT-LIVE: the seat's staleness, the page's own (net/wire.js)
 import { FOES_FULL_MS, isRoomKey } from './relay.js';   // FOES-HOLD: a held sender still streaming; AUDIT FOES-HOLD 1: its beat's key
@@ -4084,7 +4084,7 @@ export class Room {
       // host's stamp and was dropped, while its client had already spent its publish clock on it
       if (!final && old && old.by === a.id && now - old.at < WORLD_MIN_MS) return;
       if (final) this._setAttach(ws, { ...a, finalUsed: true });
-      const raw = JSON.stringify(m.data);
+      const raw = JSON.stringify(gsRunsLayout(this.env, a.key) ? memoryWithoutLayout(m.data) : m.data);   // the game server's dungeon: its layout's dead are the server's word
       const chunks = Math.max(1, Math.ceil(raw.length / WORLD_CHUNK));
       const puts = {};
       for (let i = 0; i < chunks; i++) puts[worldChunkKey(i)] = raw.slice(i * WORLD_CHUNK, (i + 1) * WORLD_CHUNK);

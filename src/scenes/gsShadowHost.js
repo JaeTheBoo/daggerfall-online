@@ -7,6 +7,7 @@
 // as `id`, so the foes that hunt this player name the id it answers to.
 import { encodeFrame, placeOfCollider, placeFileName, readFix, IN_FRAMES_MAX, ACT_RECORDS_MAX, CLOSE_NO_WALLS } from '../net/gsWire.js';
 import { isWorldRoom, whoIdOf } from '../net/wire.js';
+import { gsAddressOf } from '../net/gsAddress.js';
 import { registerCommand } from '../systems/consoleCommands.js';
 import { timeScale } from '../systems/timeScale.js';
 import { JUMP_SPELL_MULTIPLIER } from '../systems/skills.js';
@@ -271,17 +272,27 @@ export function createGsShadowHost(motor, session, modes = null, { mint = (room)
 /**
  * The shadow host for this page. `?gs=` names the game server. Without it, the first welcome whose relay names one
  * (the session's `gsAt`) starts the host on that address, as if the page had named it, so a page that left the
- * parameter out still joins. The page's own address wins. Answers `{ host }`, null until the host starts.
+ * parameter out still joins. The page's own address wins, and the first one stays until the page reloads. Each goes
+ * through gsAddressOf: one it refuses starts nothing and is logged once. Answers `{ host }`, null until it starts.
  * @param {any} motor @param {() => any} session @param {any} [modes] @param {Record<string, any>} [opts] createGsShadowHost's
  */
 export function startGsShadowHost(motor, session, modes = null, opts = {}) {
-  const page = opts.url === undefined ? pageGs() : opts.url;
+  const log = opts.log ?? console.warn;
+  let refused = false;
+  const usable = (value, from) => {
+    const address = gsAddressOf(value);
+    if (!address && value && !refused) log(`[gs] ${from} names no game server address this page can join: ${String(value).slice(0, 80)}`);
+    if (!address && value) refused = true;
+    return address;
+  };
+  const asked = opts.url === undefined ? pageGs() : opts.url;
+  const page = usable(asked, 'the page');
   let host = page ? createGsShadowHost(motor, session, modes, { ...opts, url: page }) : null;
-  if (!page && typeof motor?.update === 'function') {
+  if (!asked && typeof motor?.update === 'function') {
     const update = motor.update.bind(motor);
     motor.update = (...args) => {
       const out = update(...args);
-      const named = host ? null : session()?.gsAt;
+      const named = host || refused ? null : usable(session()?.gsAt, 'the relay');
       if (named) host = createGsShadowHost(motor, session, modes, { ...opts, url: named });
       return out;
     };

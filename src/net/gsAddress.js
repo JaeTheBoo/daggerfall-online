@@ -7,8 +7,9 @@
 export const GS_ADDRESS_MAX = 200;
 
 /**
- * A game server's address as a client may join it: a ws or wss URL with a host, no credentials, at most
- * GS_ADDRESS_MAX long. Anything else is null.
+ * A game server's address as a client may join it: a ws or wss URL with a host, at most GS_ADDRESS_MAX long, with
+ * no credentials, path, query or hash, as the client puts its own `/play` on it. It comes back as its scheme and
+ * host alone. Anything else is null.
  * @param {unknown} value
  * @returns {string|null}
  */
@@ -21,5 +22,6 @@ export function gsAddressOf(value) {
     return null;
   }
   if ((url.protocol !== 'wss:' && url.protocol !== 'ws:') || !url.hostname || url.username || url.password) return null;
-  return value;
+  if (url.pathname !== '/' || /[?#]/.test(value)) return null;
+  return `${url.protocol}//${url.host}`;
 }
