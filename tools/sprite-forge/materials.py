@@ -90,6 +90,9 @@ def chain(name, dark, light, around=11.0, rows=95.0, rough=0.45):
     return m
 
 
+WIRE = (0.52, 0.4)   # the ring's wire: its middle and half its width, as shares of the ring's reach
+
+
 def rings(name, dark, light, pitch=0.011, rough=0.4):
     """Mail drawn close, where a ring is many pixels: rows of rings round the part's own axis (object Z), each row
     set half a ring along from the one above, each ring bright wire round a dark hole with dark gaps between, its
@@ -123,7 +126,9 @@ def rings(name, dark, light, pitch=0.011, rough=0.4):
     fv = op('SUBTRACT', op('FRACT', v), 0.5)
     d = op('MULTIPLY', op('SQRT', op('ADD', op('MULTIPLY', fu, fu), op('MULTIPLY', op('MULTIPLY', fv, fv), 0.5625))),
            2.0)   # 0 at the ring's heart, 1 at its cell's side
-    wire = op('SUBTRACT', 1.0, op('DIVIDE', op('ABSOLUTE', op('SUBTRACT', d, 0.6)), 0.24), clamp=True)
+    # thick wire round a small hole: interlinked rings are mostly metal, their holes and the gaps between them small
+    wire = op('SUBTRACT', 1.0, op('DIVIDE', op('ABSOLUTE', op('SUBTRACT', d, WIRE[0])), WIRE[1]), clamp=True)
+    wire = op('POWER', wire, 0.6)
     lit = op('ADD', 0.45, op('MULTIPLY', op('ADD', fv, 0.5), 0.55))   # brighter up the ring, its foot in the shade
     f = op('MULTIPLY', wire, lit)
     ramp = nt.nodes.new('ShaderNodeValToRGB')

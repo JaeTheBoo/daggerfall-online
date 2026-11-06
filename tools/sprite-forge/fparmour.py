@@ -453,6 +453,7 @@ def _plate_material():
     return materials.plain('plate', (0.5, 0.5, 0.5), metal=0.1, rough=0.45, spec=0.45)
 
 
+RING = 0.02   # a mail ring's size: five pixels on the forearm, so it reads as a ring and never as grain
 ARMOUR_CLASSES = {'plate': 5, 'mail': 5}   # plate and mail read as metal: graded grey, dyed in the game
 
 
@@ -464,7 +465,7 @@ def dressed(palette):
         import materials
         M = palette()
         return {**M, 'plate': _plate_material(), 'glow': fpmetals._glow(), 'mail': M.get('mail') or
-                materials.rings('mail', (0.06, 0.06, 0.06), (0.42, 0.42, 0.42)),
+                materials.rings('mail', (0.06, 0.06, 0.06), (0.42, 0.42, 0.42), pitch=RING),
                 'dark': materials.plain('dark', (0.03, 0.022, 0.02), rough=0.9, spec=0.1)}
     return more
 
