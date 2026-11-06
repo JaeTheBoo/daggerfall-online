@@ -13,6 +13,8 @@ import { timeScale } from '../systems/timeScale.js';
 import { JUMP_SPELL_MULTIPLIER } from '../systems/skills.js';
 import { runSpeedMult, footSpeedMult, flySpeedMult } from '../player/motor.js';
 import { createGsFoesHost } from './gsFoesHost.js';
+import { gsSheetOf } from '../net/gsSheet.js';
+import { playerEntity } from '../characters/playerEntity.js';
 
 export const SEND_MS = 50;
 export const RETRY_MS = 3000;
@@ -65,11 +67,11 @@ export const liveActions = (modes) =>
 
 /**
  * Tokens come from the online session's own minter, so the game server believes what the relay does.
- * `modes` is the world's mode machine, read for the level's doors.
+ * `modes` is the world's mode machine, read for the level's doors. `entity` is the player whose sheet the hello claims.
  * @param {any} motor @param {() => any} session @param {any} [modes]
- * @param {{ mint?: (room: string) => any, url?: string|null, WebSocketImpl?: any, now?: () => number, log?: (line: string) => void }} [opts]
+ * @param {{ mint?: (room: string) => any, url?: string|null, WebSocketImpl?: any, now?: () => number, log?: (line: string) => void, entity?: any }} [opts]
  */
-export function createGsShadowHost(motor, session, modes = null, { mint = (room) => session()?.mintToken?.(room) ?? null, url = pageGs(), WebSocketImpl = globalThis.WebSocket, now = () => performance.now(), log = console.info } = {}) {
+export function createGsShadowHost(motor, session, modes = null, { mint = (room) => session()?.mintToken?.(room) ?? null, url = pageGs(), WebSocketImpl = globalThis.WebSocket, now = () => performance.now(), log = console.info, entity = playerEntity } = {}) {
   if (!url) return null;
   const playUrl = url.endsWith('/play') ? url : `${url.replace(/\/$/, '')}/play`;
   let ws = null;
@@ -137,7 +139,9 @@ export function createGsShadowHost(motor, session, modes = null, { mint = (room)
       // The relay id names this player in the server's foes stream, so a foe hunting it is known as its own.
       const id = session()?.id;
       named = typeof id === 'string' ? id : null;
-      sock.onopen = () => sock.send(JSON.stringify({ t: 'hello', tok, room, ...(named ? { id: named } : {}), stats: { speed: stats.speed, running: stats.running, swimming: stats.swimming, jump: jumpBase(motor) } }));
+      // The sheet is read only when the server holds no record for this character, and only where it is weaker.
+      const sheet = gsSheetOf(entity);
+      sock.onopen = () => sock.send(JSON.stringify({ t: 'hello', tok, room, ...(named ? { id: named } : {}), stats: { speed: stats.speed, running: stats.running, swimming: stats.swimming, jump: jumpBase(motor) }, ...(sheet ? { sheet } : {}) }));
       sock.onmessage = (e) => {
         if (ws !== sock) return;
         const frame = JSON.parse(String(e.data));

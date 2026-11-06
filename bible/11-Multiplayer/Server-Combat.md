@@ -12,7 +12,8 @@ below).
 
 **The roster.** When the first seat is welcomed into a dungeon room, `game-server/src/foes.js` `RoomFoes.stand`
 reads the layout's markers with the client's own `collectDungeonEnemies` (`src/characters/dungeonEnemies.js`),
-at that seat's level. Each record is built as the client's dungeon build builds it: the kind's basics row, its
+at that seat's level: its record's, or for a seat with none the level its sheet stands at (`sheetLevel`, The
+seat's sheet). Each record is built as the client's dungeon build builds it: the kind's basics row, its
 gender, its capsule height from the TEXTURE header, its stand on the floor (`floorLanding`) or in the air for a
 flyer (`flyerStandFeet`), its career, its entity (`makeEnemyEntity`) and its kit (`equipEnemy`): a class foe's
 weapon, armour and poison, on the server's own dice. A record the client stands no foe for is
@@ -53,8 +54,60 @@ A client sends `{ t: 'hit', i, kind }` for each layout foe its swing connects wi
   `SWING_FLOOR_S`: the quickest swing the shared weapon machine allows.
 
 A blow that passes is rolled with `calculateAttackDamage` (`src/combat/formulas.js`) from the seat's own sheet
-and its right hand's weapon. The sheet comes from the character's record on the account service
-(`game-server/src/character.js` `recordStats`). The client's own number is not used for a melee blow.
+and its right hand's weapon. The sheet is the character's record, or the raised sheet for a seat with none (The
+seat's sheet, below). The client's own number is not used for a melee blow.
+
+## The seat's sheet
+
+Every melee blow the server rolls reads the seat's sheet: as the striker for the seat's own blow, and as the target
+for a foe's. `game-server/src/sheet.js` `standSheet` gives a seat its sheet when it is welcomed.
+
+**The record.** A realm character's sheet is its record on the account service, restored and folded as the client
+folds it (`game-server/src/character.js` `recordStats`). A hello waits `SEAT_WAIT_MS` for it. The server keeps the
+last `RECORDS_KEPT` records it read, by character, so a record read before stands while the service gives no answer.
+A read the hello stopped waiting for goes on for `SEAT_LATE_MS`. When its record comes, it becomes the seat's sheet.
+
+**A seat with no record.** A seat has none when:
+
+- its token names no realm character in play (`rc` is not 1): one the realm does not hold, one not in play, or
+  none. The relay refuses a token whose `rc` is 0, but the game server seats it.
+- the realm holds no save of it yet: a character born or brought in whose first checkpoint has not landed.
+- the service did not answer or refused the read, and the server kept no record read before. The service takes 60
+  seat reads an account in each 15 minutes.
+- its save does not restore.
+
+**The raised sheet.** A seat with no record stands on a fresh character with bare hands (`stockSheet`) raised to
+its level (`raisedSheet`). Every skill is what Daggerfall gives a class character of that level: 30, and 5 more a
+level, to 100 (`skillsLevel`). Its attributes stay at 50 and it wears no armour. The level is the token's `cl`, but
+only beside its `wa` (`sheetLevel`). The judge writes both at one checkpoint, so `cl` is then the level it trusts.
+Before a judged checkpoint, `cl` is the level the client gave at the character's birth, so the seat stands at
+level 1. So does a token with no `cl`. The token's `lv` is the character's Renown, not its level, so neither the
+sheet nor the roster reads it.
+
+**The claim.** The hello carries `sheet` (`src/net/gsSheet.js` `gsSheetOf`): the skills and attributes a blow reads,
+and the weapon in hand. The server reads it (`readGsSheet`) only for a seat with no record, and holds it to the
+raised sheet (`claimedSheet`):
+
+- A skill or an attribute under the raised sheet's stands, since a character can be weaker than its level's rule.
+  One over it is held there.
+- The weapon stands within the token's `wa`: the most reach of any lawful weapon in the character's judged pack
+  (`armsTop`). A weapon past it is taken down in material until it fits. With no `wa`, or for a bow, the seat
+  swings a bare hand.
+
+The log names each part of a claim the server held.
+
+**Why the claim only lowers the sheet.** A client can keep its record from the server: the seat route takes any
+holder of the token, so a client can spend the account's reads itself. The token signs nothing that holds the
+attributes, the skills or the armour. A claim held only to the game's caps would make the character the best its
+level allows, whenever it chose. So the server takes the client's word only where it makes the seat weaker. An
+honest seat waits for its record for seconds, and a seat that keeps its record away gains no armour, attributes or
+weapon by it.
+
+**What a client can still claim.** A seat that keeps its record away is rolled on the raised sheet, lowered as it
+likes. Where its own skills are under the level's rule, as a mage's weapon skills can be, the raised sheet is
+stronger than its own. A fighter's is weaker: it has no armour, no career, attributes of 50 and no enchantment, and
+its weapon never goes past the arms its judge signed. A seat with no record also moves on the stats its hello
+claims, unbounded (`boundStats`).
 
 ## A landed blow and a kill
 
@@ -106,8 +159,8 @@ At the damage frame, `RoomFoes.blow` judges the blow against the seat the foe hu
 - **The reach.** `foeMeleeReaches` (`src/scenes/hostCombat.js`) on the body the server believes. It is the rule
   the client's dungeon asks of its own player: in sight, and within 0.25 m, or within the melee distance and the
   hit yaw.
-- **The roll.** `calculateAttackDamage` from the foe's entity on the seat's sheet, with the weapon
-  `chooseEnemyWeapon` picks. A seat with no sheet yet is rolled on the stock one.
+- **The roll.** `calculateAttackDamage` from the foe's entity on the seat's sheet (The seat's sheet), with the
+  weapon `chooseEnemyWeapon` picks. A seat with no sheet yet is rolled on the stock one.
 - **The weight.** `partyFoeHits` by the players fighting the foe. The fighters are the seats that landed a blow on
   the foe in the last `PARTY_FIGHT_WINDOW_MS`.
 
@@ -123,7 +176,7 @@ The frames go over the game server's own socket. The relay carries none of them.
 
 | Frame | Way | What it says |
 |---|---|---|
-| `hello` | up | adds `id`, the player's relay id, so a foe's target names this seat. |
+| `hello` | up | adds `id`, the player's relay id, so a foe's target names this seat. Adds `sheet`: `sk` the skills of the weapon in hand, HandToHand, CriticalStrike and Dodging, `st` Strength, Agility and Luck, `w` the weapon in hand as [template, material] (absent for a bare hand). The server reads it only for a seat with no record, and only where it is weaker than the raised sheet. A malformed one is no claim. |
 | `welcome` | down | adds `foes: true` when the server runs this room's foes. |
 | `foes` | down | the room host's foes frame (`n`, `k`, `f`, `tm`, and `lc` when full), keyed `dungeon:<locationId>`. Every `GS_FOES_MS` while something changed; a full one after a join and every `FOES_FULL_MS`. |
 | `hit` | up | `i` the layout foe, `kind` melee, arrow or spell, `dmg` for an arrow or a spell. |
@@ -171,12 +224,13 @@ set powers, the champions, the revenants, the Ring of Namira, and the Shield Wid
 | Whom a foe hunts | One player | **Departure.** Several seats: the last to strike it within `STRUCK_BY_MS`, else the nearest, held unless another is `TARGET_SWITCH_M` nearer. |
 | Melee reach | `WeaponManager.cs` reach 2.25 (:35) and sphere cast 0.25 (:51) | **Departure.** `WEAPON_REACH` plus `MELEE_SLACK_M` across the ground from the believed body, along the foe's trail, with a clear line. The slack and the trail pay for the time between the client's swing and the server's judgement. |
 | Swing rate | The weapon animation's frames | **Departure.** A bank of `SWING_BANK` swings a foe, refilled every `SWING_FLOOR_S`. |
-| Damage | `FormulaHelper.CalculateAttackDamage` | Kept, rolled on the server from the record's sheet. A character with no record is rolled on a blank sheet (`stockSheet`). |
+| Damage | `FormulaHelper.CalculateAttackDamage` | Kept, rolled on the server from the seat's sheet: the record's, or the raised sheet (The seat's sheet). |
+| A sheet with no record | None: every DFU player has its own entity | **Departure.** A fresh character at the level the judge trusts, every skill at the rule `EnemyEntity.cs` `SetEnemyCareer` gives a class foe of that level, with attributes of 50 and no armour. The hello's claim may lower it, and its weapon stands within the signed arms. |
 | Waking | `EnemyMotor.MakeEnemyHostileToAttacker` (:186-214), `GameManager.MakeEnemiesHostile` | Kept. |
 | A respawn | None. A dead foe stays dead while its level stands, and a save keeps it dead. | **Departure**, the one a client host makes online: a dead layout foe stands again after the dungeon's respawn time, through `sweepRespawns`. The server rebuilds it at the room's level, where a client host rebuilds it at its own. |
 | When a foe's blow lands | `EnemyAttack.cs` `MeleeDamage`, at the sprite's damage frame | Kept on the server's own `MobileUnit`. **Departure.** The server's sprite rolls its own attack frames, and the client lands the blow when the `harm` frame comes, not at its puppet's damage frame. |
 | A foe's reach | `EnemyAttack.MeleeDamage`: in sight, within 0.25, or within `MeleeDistance` and the hit yaw | Kept, through `foeMeleeReaches`. **Departure.** It is measured to the body the server believes, not to the client's own. |
-| A foe's damage | `FormulaHelper.CalculateAttackDamage` on the player's entity | **Departure.** Rolled on the server on the seat's sheet, the record's: what changed since the last save, and mentor mode, are not in it. The armour that wears is the server's copy. |
+| A foe's damage | `FormulaHelper.CalculateAttackDamage` on the player's entity | **Departure.** Rolled on the server on the seat's sheet, the record's or the raised sheet: what changed since the last save, and mentor mode, are not in it. The armour that wears is the server's copy. |
 | A foe's weight | One player | **Departure.** `partyFoeHits` by the seats that landed a blow on the foe on the server. No telegraph weighs it (Open). |
 | A foe's scale | None: DFO's elite, champion, place and hero scales set a foe's `damageScale` | **Departure.** The server's foe has no scale. The client puts its own copy's `damageScale` on the served number once, so the scaling is the client copy's. |
 | A foe's riders | `EnemyAttack.cs` `OnMonsterHit` per hit, `FormulaHelper.InflictPoison` | **Departure.** The server says which hits set off a rider and which poison its blade dosed. The client rolls each rider's own chances. |
@@ -211,6 +265,10 @@ module the client does (`src/systems/loot/lootLevelGate.js`), never a copy.
 - `src/ai/tactics.js` - `withTacticsScope`, the boards of one seat; `onTacticsBoards` for tests.
 - `game-server/src/levels.js` - a dungeon level carries its location and the game files for the foes.
 - `game-server/src/character.js` - `recordStats` returns the record's sheet; `stockSheet` is the blank one.
+  `createSeatSource` keeps the records it read and hands one in late.
+- `game-server/src/sheet.js` - `standSheet`, the seat's sheet at its welcome and a record that comes after it;
+  `sheetLevel`, `raisedSheet` and `claimedSheet` for a seat with no record.
+- `src/net/gsSheet.js` - the hello's `sheet`: `gsSheetOf`, the client's claim, and `readGsSheet`.
 - `src/net/gsWire.js` - `readGsHit`, `readGsHarm`, `GS_FOES_MS`, `GS_FOE_OWNER`, `GS_HIT_KINDS`, `GS_HIT_DMG_MAX`,
   `GS_HARM_HITS_MAX`.
 - `src/combat/formulas.js` - `foeDamageScaled` and `tellPlayerStruck`, the formula's scale and struck step, which
@@ -229,7 +287,11 @@ module the client does (`src/systems/loot/lootLevelGate.js`), never a copy.
   copy's scale, a frame while dead, and a lethal served blow through the player's door.
 - `test/server/gameserver_relayid.test.js` - a renewed relay id in the seat, in `g` and in `v`, over a socket and on a
   room worker; each refused change; the client's `id` frame.
-- `test/server/gameserver_workerlevel.test.js` - a room worker stands a seat with no record at the token's level.
+- `test/server/gameserver_workerlevel.test.js` - a room worker stands the roster of a seat with no record at the
+  level its token signs: `cl` beside `wa`, never `lv`.
+- `test/server/gameserver_sheet.test.js` - the level, the raised sheet and each hold on a claim; a record over a
+  claim; a kept record, and a late one over a socket; the client's claim; a foe's blow and the seat's own on its
+  sheet, pinned and on the real formula; a room worker's seat.
 - `src/systems/dungeon/dungeonRespawn.js` - `sweepRespawns` and `dungeonRespawnMsAt`, the respawn rule the server
   and a client host share.
 - `test/server/gameserver_respawn.test.js` - the sweep, a respawn's time, the foe that stands again and its frame,
@@ -241,13 +303,16 @@ module the client does (`src/systems/loot/lootLevelGate.js`), never a copy.
   A foe's own arrows and spells are rolled by the client it hunts.
 - **Telegraphs.** The server's foes never wind up, since the server notes no player for the brain. A wind-up at
   each seat needs that note for each seat, and the foes frame must carry the wind-up so a client draws it.
-- **The sheet a foe strikes.** The roll reads the record: buffs, drains and wounds since the last save, and mentor
-  mode, are not in it. The armour that wears is the server's copy, and the client's own armour does not wear.
+- **The sheet a foe strikes.** The roll reads the record, or the raised sheet: buffs, drains and wounds since the
+  last save, and mentor mode, are not in it. The armour that wears is the server's copy, and the client's own armour
+  does not wear.
 - **The party's toughness.** The server does not stream `n` or apply `partyFoeLoses` to a player's blow, so a foe
   a party fights is no tougher on the server.
 - **The hit sound.** The client plays the hit sound for the weapon its own copy of the foe holds.
 - **A blow in flight.** A `harm` frame on a socket that closes is lost.
-- **Account characters.** A character with no realm record is rolled on a blank sheet, so most of its blows miss.
+- **A read that does not come.** A read the service refuses, or one past `SEAT_LATE_MS`, is not asked again. The
+  seat stays on the raised sheet until it joins a room again. A record that comes late takes the sheet only: the
+  body still moves on the stats the welcome held, and the home's taken-out pieces it names are not hidden.
 - **A mixed room.** A player without `?gs=` runs the foes alone, as a room with no live host does. Every player in
   the room should join the server.
 - **A relay id the client names.** The token does not carry the relay id, so a hello can name another player's
