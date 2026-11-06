@@ -30,7 +30,9 @@ import fparm
 import maces
 import fphand
 import fpbow  # it reads this module only once called
+import fpdagger
 import fpheld
+import fpwarhammer
 
 COMMON = {
     'focal': 300.0,      # the eye's focal length, in the screen's pixels
@@ -81,6 +83,13 @@ SHIN = 0.42                     # knee to ankle
 RECORD_SHAPE = {}   # '<record>' -> a record's own shape values over the archive's (Daggerfall's idle's long cuff)
 
 
+def borrowed(weapon):
+    """The materials a weapon draws in another archive's grade: the arm it borrows (`arm_from`) and what is graded as
+    the arm is (`grade_as`), never graded or lit to this archive."""
+    W = WEAPONS[weapon]
+    return (fparm.mats() + tuple(W.get('grade_as', {}))) if W.get('arm_from') else ()
+
+
 def load_shape(path, weapon):
     SHAPE.clear()
     RECORD_SHAPE.clear()
@@ -89,6 +98,8 @@ def load_shape(path, weapon):
         table = json.load(open(path))
         RECORD_SHAPE.update(table.pop('records', {}))
         SHAPE.update(table)
+    if 'arm' in WEAPONS[weapon]:   # the arm every picture wears, at its own archive's sizes whatever this table says
+        SHAPE.update(WEAPONS[weapon]['arm']())
 
 
 def shape_for(record, S=None):
@@ -410,7 +421,21 @@ WEAPONS['heldmap'] = {'parts': {'held': fpheld.part}, 'mats': fpheld.MATS, 'shap
 WEAPONS['bow'] = {'parts': {'bow': fpbow.part}, 'mats': fpbow.MATS, 'shape': fpbow.SHAPE, 'posed': fpbow.posed,
                   'length': lambda S, part: fpbow.AXIS, 'girth': lambda S, part: 0.05,
                   'root_r': lambda S, part: 0.04, 'joints': {'bow': fpbow.JOINTS}, 'root_seen': True}
+# the dagger (WEAPON02): the blade, its hilt and the right arm whose fist holds it, one part made again at each pose's
+# wrist (fpdagger.py); its root, the fist, is in sight
+WEAPONS['dagger'] = {'parts': {'dagger': fpdagger.part}, 'mats': fpdagger.MATS, 'shape': fpdagger.SHAPE,
+                     'posed': fpdagger.posed, 'length': lambda S, part: fpdagger.length(S),
+                     'girth': lambda S, part: 0.1 * S['hand'], 'root_r': lambda S, part: 0.06 * S['hand'],
+                     'joints': {'dagger': fpdagger.JOINTS}, 'root_seen': True, 'seed': fpdagger.seed,
+                     'arm': fpdagger.arm_shape, 'arm_from': fpdagger.ARM_FROM, 'grade_as': fpdagger.GRADE_AS,
+                     'fit_classes': fpdagger.FIT_CLASSES,
+                     'elbow': fpdagger.elbow, 'weights': fpdagger.WEIGHTS}
 
+# the warhammer (WEAPON07): its haft, collar and head, no hand in sight (fpwarhammer.py)
+WEAPONS['warhammer'] = {'parts': {'hammer': fpwarhammer.part}, 'mats': fpwarhammer.MATS, 'shape': fpwarhammer.SHAPE,
+                        'length': lambda S, part: fpwarhammer.length(S),
+                        'girth': lambda S, part: 2 * S['haft_r'], 'root_r': lambda S, part: S['haft_r'],
+                        'reach': fpwarhammer.REACH, 'detail': fpwarhammer.DETAIL}
 
 def girth(weapon, S=None, part=None):
     """About how wide a part draws across its root's end, metres: what a seed reads its depth from."""
@@ -511,6 +536,8 @@ def palette():
         **fpbow.palette(),
         'staff': _diffuse(_staff_wood()),
         'ferrule': _diffuse(materials.plain('ferrule', (0.55, 0.55, 0.55), rough=0.7)),
+        **fpdagger.palette(),
+        **fpwarhammer.palette(),
         'blade': _diffuse(materials.speckle('blade', (0.57, 0.57, 0.57), (0.6, 0.6, 0.6), scale=900.0, at=0.45,
                                             rough=0.9, metal=0.0)),
         'boot': _leather('boot', (0.17, 0.05, 0.025), (0.32, 0.14, 0.06), scale=45.0, rough=0.5, crease=0.2,
@@ -533,6 +560,9 @@ def palette():
         # satin sheen on its knuckles (a hard one snaps to a palette's pinks)
         'gauntlet': _leather('gauntlet', (0.22, 0.14, 0.055), (0.4, 0.27, 0.12), scale=70.0, rough=0.62, crease=0.86,
                              period=0.022, width=0.08, bump=0.15, ridge_lift=0.03, patches=0.05, rings=0.0),
+        # the dagger's grip, wrapped in the glove's leather: its own material, so it is drawn with the dagger
+        'dagger_grip': _leather('dagger_grip', (0.22, 0.14, 0.055), (0.4, 0.27, 0.12), scale=70.0, rough=0.62,
+                                crease=0.86, period=0.022, width=0.08, bump=0.15, ridge_lift=0.03, patches=0.05, rings=0.0),
     }
 
 

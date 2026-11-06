@@ -4,9 +4,9 @@
 
 Needs Blender as a Python module (`pip install bpy==5.2.3`, Python 3.13). Each frame is rendered over the whole
 320 x 200 screen and cut to its record's canvas where the game draws that record (the spec's `screen`). A record with
-`mirror` is another record's screen flipped, as Daggerfall's own is (`drop` pixels lower, where Daggerfall drew it so). Writes `<archive>_<record>-<frame>.png`; `--work`
-writes the whole screens instead. Metal comes out grey and nothing else does: the game reads grey as the metal the
-dye recolours (src/combat/forgeFrames.js)."""
+`mirror` is another record's screen flipped, as Daggerfall's own is (`drop` pixels lower, `shift` along, where
+Daggerfall drew it so). Writes `<archive>_<record>-<frame>.png`; `--work` writes the whole screens instead. Metal comes
+out grey and nothing else does: the game reads grey as the metal the dye recolours (src/combat/forgeFrames.js)."""
 import argparse
 import json
 import os
@@ -19,20 +19,31 @@ import numpy as np  # noqa: E402
 
 import fparm  # noqa: E402
 import fpbow  # noqa: E402
+import fpdagger  # noqa: E402
 import fpheld  # noqa: E402
+import fpwarhammer  # noqa: E402
 import fpmodel  # noqa: E402
 import fpstage  # noqa: E402
 
 # a material's class in the reference (reference.mjs): 5 the band the metal dye recolours (a climbing painting's grey
 # cloth), 6 the tan ramp (its leather), 7 the red-brown ramp, else 1
-CLASSES = {'blade': 5, 'axehead': 5, 'macehead': 5, 'macecore': 5, 'ferrule': 5, 'staff': 1, 'haft': 1, 'macehaft': 1, 'linen': 5, 'gauntlet': 6, 'legging': 6,
-           'boot': 7, **fpbow.CLASSES, **fpheld.CLASSES}
+CLASSES = {'blade': 5, 'axehead': 5, 'macehead': 5, 'macecore': 5, 'ferrule': 5, 'staff': 1, 'haft': 1, 'macehaft': 1,
+           'linen': 5, 'gauntlet': 6, 'legging': 6, 'boot': 7, **fpbow.CLASSES, **fpheld.CLASSES, **fpdagger.CLASSES,
+           **fpwarhammer.CLASSES}
+
+
+FIT_CLASSES = {}   # a weapon's own classes in the fit alone, over CLASSES (fpmodel.WEAPONS `fit_classes`)
+
+
+def fit_classes():
+    """The class each material is read against in the fit: CLASSES, with the weapon's own over them."""
+    return {**CLASSES, **FIT_CLASSES}
 
 
 def pairs_with(name, ref):
     """Where a material is read against the reference: a metal on the band's texels, any other material on every drawn
     texel off the band (its shadows are drawn in darker ramps than its own)."""
-    return ref == 5 if CLASSES.get(name) == 5 else (ref > 0) & (ref != 5)
+    return ref == 5 if fit_classes().get(name) == 5 else (ref > 0) & (ref != 5)
 
 
 FIT = {}     # '<record>:<frame>' -> the frame's pose (fpstage.pose_matrix's)
@@ -70,6 +81,13 @@ def load(spec_path):
         own = json.load(open(os.path.join(os.path.dirname(spec_path), f'{hands}-grade.json')))
         GRADE.update({m: own[m] for m in fparm.mats() if m in own})
     fpstage.load_light(base + '-light.json')
+    FIT_CLASSES.clear()
+    FIT_CLASSES.update(fpmodel.WEAPONS[spec['weapon']].get('fit_classes', {}))
+    arm = fpmodel.WEAPONS[spec['weapon']].get('arm_from')
+    if arm:   # the arm every picture wears, in its own archive's grade: it looks the same whatever the hand holds
+        own = json.load(open(os.path.join(os.path.dirname(os.path.abspath(spec_path)), f'{arm}-grade.json')))
+        GRADE.update({n: own[n] for n in fparm.mats() if n in own})
+        GRADE.update({n: GRADE[g] for n, g in fpmodel.WEAPONS[spec['weapon']].get('grade_as', {}).items() if g in GRADE})
     return spec
 
 
@@ -143,9 +161,8 @@ class Eye:
         """Each pixel's material (its index in `names`, from 1; 0 none), by the fitter's raster: of `only` those
         materials, when given."""
         S, _, (v, t, c) = self.drawn(part, record)
-        if only is not None:   # a material named twice (mail, sleeve and glove) is the id the mesh gave it: its last
-            ids = {n: k + 1 for k, n in enumerate(self.names)}
-            keep = np.isin(c, [ids[n] for n in only])
+        if only is not None:   # by the ids the triangles carry: a name twice (chain's mail) carries its last place's
+            keep = np.isin(c, [k + 1 for k, n in enumerate(self.names) if n in only])
             t, c = t[keep], c[keep]
         v = fpmodel.posed(self.weapon, part, v, pose, S)
         M, _ = fpstage.pose_matrix(pose, S, fpmodel.length(self.weapon, S, part))
@@ -153,17 +170,17 @@ class Eye:
         tri = fpstage.raster(*fpstage.project(P, S), t)
         return np.where(tri >= 0, c[np.maximum(tri, 0)], 0)
 
-    def screen(self, pose, part, raw=False, only=None, record=None, under=(), frame=None, sheets=()):
+    def screen(self, pose, part, raw=False, only=None, record=None, under=(), frame=None, sheets=(), solid=()):
         """The whole screen with `part` at `pose`, graded (or `raw`, as rendered): (h, w, 4) uint8. With `only`, only
         those materials are seen: the rest still shade them and cast their shadows (a garment's layer), and those
         `under` it (the layers drawn beneath) cut it where they lie nearer the eye, so the layers laid in order draw
-        what is in front. A layer hides its inner faces, except the `sheets` (a vane, two-sided). A `record` is drawn
-        in its own light and grade, where it has them."""
+        what is in front. A layer hides its inner faces, except the `sheets` (a vane, two-sided) and the closed
+        `solid`s, whose faces may wind either way. A `record` is drawn in its own light and grade, where it has them."""
         from mathutils import Matrix
         import stage
         for n, (hide, back, cut) in self.hide.items():
             hide.outputs[0].default_value = 0.0 if only is None or n in only or n in under else 1.0
-            back.outputs[0].default_value = 0.0 if only is None or n in under or n in sheets else 1.0
+            back.outputs[0].default_value = 0.0 if only is None or n in under or n in sheets or n in solid else 1.0
             cut.outputs[0].default_value = 1.0 if n in under else 0.0
         for name, ob in self.obs.items():
             ob.hide_render = name != part
@@ -226,6 +243,14 @@ def _camera_switch(m):
 
 
 
+def tone(lum, m, size):
+    """`lum` with its texture taken out within material `m`: the median over `size` texels, those past its edge taking
+    their nearest's, so each face keeps its edges and its tone and loses its mottle."""
+    from scipy import ndimage as ndi
+    _, (iy, ix) = ndi.distance_transform_edt(~m, return_indices=True)
+    return ndi.median_filter(lum[iy, ix], size=size)
+
+
 def finish(work, ids, names, grade=None):
     """Each material's pixels through its grade. A metal's come out grey, its brightness mapped onto the reference's;
     every other material's keep their hue and are never quite grey."""
@@ -243,17 +268,20 @@ def finish(work, ids, names, grade=None):
             continue
         g = (GRADE if grade is None else grade).get(n)
         if CLASSES.get(n) == 5:
+            at_ = tone(lum, m, g['detail'][0])[m] if g and 'detail' in g else lum[m]   # graded by its face's tone
             if g and 'share' in g:   # this frame's own light share for share onto a fixed spread: a metal as fully lit,
                 at, dst = g['share']   # its shade to its glints, in a frame its lamp leaves dim as in one it floods
                 src = np.percentile(lum[m], at) + np.arange(len(at)) * 1e-3
                 want = np.interp(lum[m], src, dst)
             else:
-                want = np.interp(lum[m], *g['lum']) if g else lum[m]
+                want = np.interp(at_, *g['lum']) if g else lum[m]
+            if g and 'detail' in g:   # and its texture laid back over it at its own contrast
+                want = want + g['detail'][1] * (lum[m] - at_)
             px = np.repeat(np.clip(np.round(want), 0, 255)[:, None], 3, axis=1)
             if g and 'shade' in g:   # its shadow off the band, in the archive's own dark colours, never quite grey
                 cut, (src, dst, at, colours) = g['shade']
-                dark = lum[m] < cut
-                b = np.interp(lum[m][dark], src, dst)
+                dark = at_ < cut
+                b = np.interp(at_[dark], src, dst)
                 colours = np.asarray(colours, dtype=np.float64)
                 shade = np.round(np.stack([np.interp(b, at, colours[:, c]) for c in range(3)], axis=1))
                 same = (shade[:, 0] == shade[:, 1]) & (shade[:, 1] == shade[:, 2])
@@ -328,6 +356,19 @@ def series_rect(rec):
     return [x - left, y - top, cw + left + right, ch + top + bottom]
 
 
+def flipped(screen, rec):
+    """A mirrored record's whole screen from its source's (`screen`, rows first): flipped, as Daggerfall's own is, then
+    `drop` pixels lower (its canvas cut at its foot) and `shift` along (right, or left if less than 0), where Daggerfall
+    drew the flip so."""
+    d, k = rec.get('drop', 0), rec.get('shift', 0)
+    out = np.pad(screen[:, ::-1], ((d, 0), (0, 0)) + ((0, 0),) * (screen.ndim - 2))[:screen.shape[0]]
+    if k:
+        moved = np.zeros_like(out)
+        moved[:, max(k, 0):out.shape[1] + min(k, 0)] = out[:, max(-k, 0):out.shape[1] - max(k, 0)]
+        out = moved
+    return out
+
+
 def screens(eye, spec, records=None):
     """Every frame's whole screen, by record: a mirrored record is its source's flipped."""
     out = {}
@@ -336,9 +377,8 @@ def screens(eye, spec, records=None):
         if r in out:
             return out[r]
         rec = spec['records'][r]
-        if 'mirror' in rec:   # Daggerfall may have drawn the flip lower (`drop` pixels): its canvas then cut at its foot
-            d = rec.get('drop', 0)
-            out[r] = [np.pad(s[:, ::-1], ((d, 0), (0, 0), (0, 0)))[:s.shape[0]] for s in of(rec['mirror'])]
+        if 'mirror' in rec:
+            out[r] = [flipped(s, rec) for s in of(rec['mirror'])]
         else:
             out[r] = [eye.screen(FIT[f'{r}:{f}'], part_of(spec, rec), record=r, frame=f) for f in range(rec['frames'])]
         return out[r]

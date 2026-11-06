@@ -47,8 +47,8 @@
   {
     "name": "FPFORGE-forge-over-the-mods",
     "file": "src/combat/fpsWeapon.js",
-    "old": "      const c32 = custom ?? layFrame(frameToColor32(own ?? cif.getDFBitmap(r, f), palette, seen ? seen.dye : dye),",
-    "new": "      const c32 = (own ? null : custom) ?? layFrame(frameToColor32(own ?? cif.getDFBitmap(r, f), palette, seen ? seen.dye : dye),",
+    "old": "      const c32 = custom ?? laid ?? layFrame(frameToColor32(own ?? cif.getDFBitmap(r, f), palette, seen ? seen.dye : dye),",
+    "new": "      const c32 = (own ? null : custom) ?? laid ?? layFrame(frameToColor32(own ?? cif.getDFBitmap(r, f), palette, seen ? seen.dye : dye),",
     "tests": [
       "test/combat/forge_firstperson.test.js"
     ]
@@ -65,8 +65,8 @@
   {
     "name": "FPFORGE-unlisted",
     "file": "scripts/studioArtIndex.mjs",
-    "old": "    const e = studioFile(path) ?? forgeCifFile(path) ?? forgeLayerFile(path) ?? forgeBowFile(path);",
-    "new": "    const e = studioFile(path) ?? forgeLayerFile(path) ?? forgeBowFile(path);",
+    "old": "    const e = studioFile(path) ?? forgeCifFile(path) ?? forgeCifLayerFile(path) ?? forgeLayerFile(path)",
+    "new": "    const e = studioFile(path) ?? forgeLayerFile(path)",
     "tests": [
       "test/combat/forge_firstperson.test.js"
     ]
@@ -114,6 +114,33 @@
     "new": "  const kick = false;",
     "tests": [
       "test/combat/fist_armour.test.js"
+    ]
+  },
+  {
+    "name": "HANDLAYERS-the-farther",
+    "file": "src/combat/handLayers.js",
+    "old": "    colors[i] = !h ? w : !w ? h : depthAt(weapon.depth, i) < depthAt(hand.depth, i) ? w : h;",
+    "new": "    colors[i] = !h ? w : !w ? h : depthAt(weapon.depth, i) < depthAt(hand.depth, i) ? h : w;",
+    "tests": [
+      "test/combat/hand_layers.test.js"
+    ]
+  },
+  {
+    "name": "HANDLAYERS-one-dye",
+    "file": "src/combat/handLayers.js",
+    "old": "          { c32: toColor32(snapForgeFrame(h.colour, palette), palette, handDye), depth: h.depth },",
+    "new": "          { c32: toColor32(snapForgeFrame(h.colour, palette), palette, weaponDye), depth: h.depth },",
+    "tests": [
+      "test/combat/hand_layers.test.js"
+    ]
+  },
+  {
+    "name": "HANDLAYERS-half-a-pair",
+    "file": "src/combat/handLayers.js",
+    "old": "        if (!palette || !fits(h) || !fits(w)) return;",
+    "new": "        if (!palette || !fits(h)) return;",
+    "tests": [
+      "test/combat/hand_layers.test.js"
     ]
   }
 ]

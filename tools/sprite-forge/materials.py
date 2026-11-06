@@ -149,6 +149,52 @@ def rings(name, dark, light, pitch=0.011, rough=0.3, relief=0.9):
     return m
 
 
+# a horizon reflected in polished metal, by the reflected ray's height: (height from -1 to 1, its light)
+HORIZON = ((0.0, 0.02), (0.46, 0.06), (0.5, 1.0), (0.56, 0.25), (1.0, 0.42))
+
+
+def polish(m, glow=1.0, horizon=HORIZON, floor=0.0):
+    """Polished metal's look laid on material `m`: a horizon reflected in it - the ground dark, a bright band at the
+    horizon, the sky above - in its own colour, over the lamp's highlight. A face's light then turns with its slope as
+    a mirror's does, so plate reads as metal under any lamp. `floor` is the least its reflection takes of each
+    channel, so a near-black metal (ebony's) still shows its horizon, as black glass does. Gives back `m`."""
+    nt = m.node_tree
+    b = next(n for n in nt.nodes if n.type == 'BSDF_PRINCIPLED')
+    sep = nt.nodes.new('ShaderNodeSeparateXYZ')
+    nt.links.new(nt.nodes.new('ShaderNodeTexCoord').outputs['Reflection'], sep.inputs[0])
+    up = nt.nodes.new('ShaderNodeMapRange')
+    up.inputs['From Min'].default_value = -1.0
+    nt.links.new(sep.outputs['Z'], up.inputs['Value'])
+    ramp = nt.nodes.new('ShaderNodeValToRGB')
+    nt.links.new(up.outputs['Result'], ramp.inputs['Fac'])
+    els = ramp.color_ramp.elements
+    for k, (at, v) in enumerate(horizon):
+        el = els[k] if k < len(els) else els.new(at)
+        el.position, el.color = at, (v, v, v, 1)
+    lift = nt.nodes.new('ShaderNodeMix')   # the base colour, each channel at least `floor`
+    lift.data_type, lift.blend_type = 'RGBA', 'LIGHTEN'
+    lift.inputs['Factor'].default_value = 1.0
+    lift.inputs['A'].default_value = (floor, floor, floor, 1)
+    base = b.inputs['Base Color']
+    if base.links:
+        nt.links.new(base.links[0].from_socket, lift.inputs['B'])
+    else:
+        lift.inputs['B'].default_value = base.default_value
+    tint = nt.nodes.new('ShaderNodeMix')
+    tint.data_type, tint.blend_type = 'RGBA', 'MULTIPLY'
+    tint.inputs['Factor'].default_value = 1.0
+    nt.links.new(ramp.outputs['Color'], tint.inputs['A'])
+    nt.links.new(lift.outputs['Result'], tint.inputs['B'])
+    nt.links.new(tint.outputs['Result'], b.inputs['Emission Color'])
+    b.inputs['Emission Strength'].default_value = glow
+    return m
+
+
+def polished(name, rgb, rough=0.28, glow=1.0, metal=1.0, floor=0.0):
+    """Polished metal in colour `rgb` (linear): `metal` metallic, its highlight the lamp's, a horizon in it (polish)."""
+    return polish(_principled(name, rgb, metal=metal, rough=rough)[0], glow, floor=floor)
+
+
 def lamellar(name, dark, light, bands=36.0, rough=0.35):
     """Plates in rows: horizontal bands with bright upper rims."""
     m, b = _principled(name, dark, metal=0.9, rough=rough)
