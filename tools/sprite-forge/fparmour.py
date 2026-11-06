@@ -6,7 +6,7 @@ kicking leg (WEAPON10.CIF), drawn in the culture's hand as the third-person sets
 
 A plate gauntlet is a mail glove under its plates: a lame over each bone of each finger and of the thumb, flared over
 the one before and the tips rounded (a daedra's drawn to claws), three lames over the back of the hand, a plate across
-the knuckles, a cuff flared over the wrist and a vambrace up the forearm, keeled, riveted, fluted, faceted or spiked as
+the knuckles, a cuff over the wrist flared only as far as the vambrace needs, and a vambrace up the forearm, keeled, riveted, fluted, faceted or spiked as
 the culture builds. The plates ride the hand's own pieces (fphand.py), so they bend with the fingers. A kick in plate is
 a greave keeled down the shin over a poleyn at the knee, and a sabaton fitted to the boot's own foot: a heel cup, lames
 from the ankle each over the next, a toe cap rounded, pointed, squared or clawed, on a dark sole.
@@ -14,7 +14,8 @@ from the ankle each over the next, a toe cap rounded, pointed, squared or clawed
 Writes `WEAPON10.CIF_<record>-<frame>_<Material>.png` beside the forge's material-less frames, which stay the leather
 glove's and boot's. Another spec of the fists' arm (`--spec`, the running arms') is dressed the same way. Plate and mail
 are rendered grey and the game dyes them, as it dyes a weapon's metal; a daedric seam glows in a colour no dye touches,
-and elven's gold is graded in its own colours (armour.py `ELVEN_GOLD`), never grey, which no dye touches either."""
+and elven's gold and dwarven's bronze are graded in their own colours (armour.py `ELVEN_GOLD`, `DWARVEN_BRONZE`),
+never grey, which no dye touches either."""
 import argparse
 import math
 import os
@@ -179,17 +180,22 @@ def _back_lames(m, s):
 
 
 def _cuff(m, s, k, r, cuff_z):
-    """The gauntlet's cuff: a bell flared from the heel of the hand down over the vambrace, rolled (or toothed) at its
-    mouth, picked out where the culture draws lines or flutes."""
+    """The gauntlet's cuff: flared a little from the heel of the hand down over the vambrace, its mouth only as wide as
+    the vambrace under it needs, rolled (or toothed) there, picked out where the culture draws lines or flutes."""
     top, mouth = WRIST + 0.012, cuff_z - 0.05
     z = np.linspace(top, mouth, 9)
     t = (top - z) / (top - mouth)
     th = np.linspace(0.0, TAU, 49)[:-1]
     sec = _section(s, th)
+    # the vambrace's girth at the mouth (`_vambrace`, its keel on its back), and a hand's breadth of clearance over it
+    vamb = fparm._sleeve_r(mouth / WRIST, r) * 1.1
+    a0, b0 = 0.037 * k, 0.028 * k   # its top, clear of the heel of the hand
+    a1 = max(a0 + 0.003, vamb + 0.006)
+    b1 = max(b0 + 0.003, 0.9 * vamb * (1.0 + 0.05 + 0.5 * s.get('keel', 0.0)) + 0.006)
     rows = []
     for zi, ti in zip(z, t):
-        a = (0.037 + 0.011 * ti ** 1.5) * k
-        b = (0.028 + 0.014 * ti ** 1.5) * k
+        a = a0 + (a1 - a0) * ti ** 1.5
+        b = b0 + (b1 - b0) * ti ** 1.5
         rr = sec * (1 + keel(th, 0.08 * min(1.0, s.get('keel', 0.0) / 0.006), 0.4, math.pi / 2))
         zz = np.full(len(th), zi)
         if ti == 1.0 and s.get('teeth'):
@@ -234,8 +240,9 @@ def _vambrace(m, s, k, r, cuff_z, start=0.035):
     seen = int(0.62 * len(z))   # how far up it shows below the cuff's mouth
     for zi in joins:   # bands round it, where its plates are joined: a lame's rolled foot, where it is stepped
         j = int(zi * (len(z) - 1))
-        tube(m, out(g[j]), max(s.get('edge', 0.0), 0.002) * 0.8 if s.get('stepped') else 0.0011, _trim(s), n=5,
-             closed=True)
+        bold = s.get('stepped') or s.get('bold_bands')   # a lame's rolled foot, or a raised band (the dwarves')
+        tube(m, out(g[j]), max(s.get('edge', 0.0), 0.002) * (0.8 if s.get('stepped') else 0.7) if bold else 0.0011,
+             _trim(s), n=5, closed=True)
     ridge = len(th) // 4
     for q in s.get('buckled', ()):   # leather straps round it, buckled on its back, as a vambrace is strapped on
         j = int(q * (len(z) - 1))
@@ -443,6 +450,9 @@ def _greave(m, s, S):
     if s.get('trimlines') or s.get('flutes'):
         for side in (front - 5, front + 5):
             tube(m, out(g[2:-2, side]), 0.0014, _trim(s), n=4)
+    if s.get('bold_bands'):   # raised bands round it over the ankle and under the knee
+        for j in (4, len(z) - 6):
+            tube(m, out(g[j]), max(s.get('edge', 0.0), 0.002) * 0.7, _trim(s), n=5, closed=True)
     if s.get('glow'):
         for side in (front - 7, front + 7):
             tube(m, out(g[3:-3, side]), 0.0015, GLOW, n=4)
