@@ -276,6 +276,10 @@ def _vambrace(m, s, k, r, cuff_z, start=0.035):
         for j in (5, 10, 15):
             p = g[j, ridge]
             spike(m, p, p + np.array([0.0, 0.018, 0.008]), 0.004, PLATE, n=5)
+    if s.get('fins') == 'arms':   # ebony's: blades off the vambrace's outer edge, swept back toward the elbow
+        for j, length in ((9, 0.05), (16, 0.042)):   # (its rows run from the elbow to the wrist)
+            p = g[j, 0]
+            spike(m, p, p + np.array([0.6, 0.15, -1.0]) / math.hypot(0.6, 0.15, 1.0) * length, 0.007, PLATE, n=6)
 
 
 def hand_pieces(material, thumb=1.0, forearm=0.035):
