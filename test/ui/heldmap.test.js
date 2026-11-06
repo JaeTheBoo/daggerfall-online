@@ -51,7 +51,7 @@ import { MAP_SHEETS } from '../../src/systems/map/mapTabs.js';
 import { getPixelColorIndex } from '../../src/ui/travel/travelMapWindow.js';
 import { CLIMATES, LOCATION_TYPES, mapPixelToLongitudeLatitude } from '../../src/formats/mapsFile.js';
 import { SCALED_OCEAN_ELEVATION } from '../../src/world/terrain/terrainSampler.js';
-import { HELD_MAP_FORGE_URL, HELD_MAP_HANDS_URL } from '../../src/ui/heldMapForge.js';   // our own hands' pictures
+import { HELD_MAP_SHEET_URL, HELD_MAP_HANDS_URL, ForgedHands } from '../../src/ui/heldMapForge.js';   // our own hands' pictures
 import { hostText } from '../hostText.mjs';   // HOST-SPLIT 2 (AUDIT, the second read): its negatives read the host whole
 import {
   travelMapFilters, travelMapPopUpState, setTravelMapPopUpState,
@@ -3508,35 +3508,46 @@ test('MAP-SCALE (FIELD BUGS 2026-10-09e, "icons and text too small on high resol
   });
 });
 
-test('FORGED HANDS: the forge\'s two pictures replace the painting once both land, their hands\' layer laid over the ink with no key; a picture that fails leaves the painting', () => {
+test('FORGED HANDS: the forge\'s sheet and hands replace the painting once both land, the hands\' hold stepped by the tick with no key; a picture that fails leaves the painting', () => {
   withDocument(() => {
     const win = mkWin();
-    const [picture, layer] = win._chrome.forged;
-    assert.deepEqual([picture.src, layer.src], [HELD_MAP_FORGE_URL, HELD_MAP_HANDS_URL]);
+    const [picture, strip] = win._chrome.forged;
+    assert.deepEqual([picture.src, strip.src], [HELD_MAP_SHEET_URL, HELD_MAP_HANDS_URL]);
     assert.equal(win._chrome.sprite.src, HELD_MAP_URL, 'the painting loads at once, the stand-in');
-    const painted = [], keyed = [];
+    const painted = [];
+    let keyed = 0;
     win._paintSheet = (from, to, forged) => painted.push([from, forged]);
-    win._keyHands = (from, to, over) => keyed.push([from, over]);
+    win._keyHands = () => { keyed++; };
     picture.onload();
     assert.notEqual(win._forged, true, 'one picture landed: the painting still stands');
-    layer.onload();
+    strip.naturalWidth = 274 * 16;
+    strip.naturalHeight = 181;
+    strip.onload();
     assert.equal(win._forged, true);
-    assert.deepEqual(painted, [[picture, true]], 'the whole picture paints the sheet, as forged (its arms need no cuffs)');
-    assert.deepEqual(keyed, [[picture, layer]], 'the hands come from their own layer');
+    assert.deepEqual(painted, [[picture, true]], 'the sheet alone paints the stage, as forged (its arms need no cuffs)');
+    assert.ok(win._forgedHands instanceof ForgedHands, 'the hands\' hold is worn');
+    assert.equal(win._forgedHands.frames, 16);
+    assert.equal(keyed, 0, 'no colour key: the hands are their own layer');
+    const drawn = [];
+    win._forgedHands.draw = (k) => { drawn.push(k); win._forgedHands.frame = k; return true; };
+    win.tick(0.1);
+    win.tick(0.1);
+    assert.ok(drawn.length >= 1 && drawn.at(-1) > 0, `the tick steps the hold (${drawn})`);
     win._chrome.sprite.onload();
     assert.equal(painted.length, 1, 'the painting landing late paints nothing over them');
     win.dispose();
   });
   withDocument(() => {
     const win = mkWin();
-    const [picture, layer] = win._chrome.forged;
+    const [picture, strip] = win._chrome.forged;
     let painted = 0;
     win._paintSheet = () => { painted++; };
     win._keyHands = () => {};
-    layer.onerror();
+    strip.onerror();
     picture.onload();
-    layer.onload?.();
+    strip.onload?.();
     assert.notEqual(win._forged, true, 'a picture that will not load: never worn');
+    assert.equal(win._forgedHands, undefined);
     win._chrome.sprite.onload();
     assert.equal(painted, 1, 'the painting paints the sheet');
     win.dispose();

@@ -14,8 +14,9 @@ mirrored across the sheet's middle: the painting holds the sheet alike in both h
 
     python -I tools/sprite-forge/fpheld.py --out public/art
 
-renders the game's two pictures (`NAMES`): the whole picture, and the hands alone, cut where the sheet lies nearer the
-eye. Each is rendered on the painting's grid and drawn `GRID` times its size, at the painting's size (`SIZE`)."""
+renders the game's two pictures (`NAMES`): the sheet alone, drawn `GRID` times its grid at the painting's size
+(`SIZE`), and the hands' loop (`hold`), a strip of frames on the painting's grid, each the hands alone where they lie
+nearer the eye than the sheet. The game draws the frames over the map's ink, `HOLD_FPS` a second."""
 import argparse
 import math
 import os
@@ -59,6 +60,16 @@ PAPER = 0
 COLS, ROWS = 150, 100    # the sheet's grid: about a texel a cell at the picture's size
 EDGE_CELLS = 2.5         # how far in from the edge a tear reaches, in cells
 GRID = 6                 # the painting's texels are this many of its pixels
+# the folds the sheet was kept in: (the line's place across the sheet, its slant over the other way, depth (m), +1 a
+# ridge toward the eye, -1 a valley), a share of its width for the upright fold and of its height for the level one.
+# Off the middle and slanted, as a hand folds a map
+FOLDS = {'upright': (0.55, -0.04, 0.006, -1.0), 'level': (0.47, 0.03, 0.005, 1.0)}
+CREASE = 0.005   # metres either side of a fold its crease shades over
+WRINKLES = 0.0013   # how far the sheet crinkles out of its plane (m), in a few long waves of their own
+# where each hand pinches the sheet, wrinkles fan in from the grip: (which side, +1 the left (+X); the grip's height
+# over the sheet's; how many; the seed that lays them), each side its own
+GRIP_WRINKLES = ((1.0, 0.41, 4, 21), (-1.0, 0.37, 3, 34))
+DOG_EAR = 0.035   # the dog-eared corner's reach along each edge (m): the head's corner on the eye's right, bent up
 
 
 def length(S):
@@ -75,21 +86,65 @@ def _tear(t, seed):
     return out / 1.05
 
 
+def fold_lines(S):
+    """Each fold as a line in the sheet's plane: {name: (a, b, depth, ridge)}, the upright one x = a + b z and the
+    level one z = a + b x, in metres."""
+    w, h = S['sheet_w'], S['sheet_h']
+    at, slant, depth, ridge = FOLDS['upright']
+    up = ((at - 0.5 - 0.5 * slant) * w, slant * w / h, depth, ridge)   # u = at + slant (v - 0.5)
+    at, slant, depth, ridge = FOLDS['level']
+    level = (at * h, slant * h / w, depth, ridge)                      # v = at + slant x / w
+    return {'upright': up, 'level': level}
+
+
+def _creased(x, z, S):
+    """How far the sheet stands toward the eye at (x, z) for its folds and its crinkles: each fold a broad tent of its
+    halves meeting at an angle and a sharp crease along the line; the crinkles a few long waves, each its own way."""
+    L = fold_lines(S)
+    a, b, depth, ridge = L['upright']
+    dx = x - (a + b * z)
+    a2, b2, depth2, ridge2 = L['level']
+    dz = z - (a2 + b2 * x)
+    tent = lambda d, span: np.clip(1.0 - np.abs(d) / span, 0.0, 1.0)   # noqa: E731
+    y = ridge * depth * (0.6 * tent(dx, 0.5 * S['sheet_w']) + 0.4 * np.exp(-(dx / CREASE) ** 2))
+    y = y + ridge2 * depth2 * (0.6 * tent(dz, 0.5 * S['sheet_h']) + 0.4 * np.exp(-(dz / CREASE) ** 2))
+    rng = np.random.default_rng(12)
+    for wave in (0.16, 0.11, 0.07, 0.045):   # metres a wave, each its own bearing and phase
+        t = rng.uniform(0, np.pi)
+        y = y + WRINKLES * (wave / 0.16) * np.sin(2 * np.pi * (x * np.cos(t) + z * np.sin(t)) / wave + rng.uniform(0, 7))
+    w, h = S['sheet_w'], S['sheet_h']
+    for side, at, n, seed in GRIP_WRINKLES:   # a fan of short ridges and valleys in from the pinch
+        r = np.random.default_rng(seed)
+        gx, gz = side * (w / 2 - 0.012), at * h
+        for i in range(n):
+            a = np.radians(r.uniform(-40.0, 40.0) + (i - (n - 1) / 2) * 14.0)
+            d = np.array([-side * np.cos(a), np.sin(a)])   # inward, fanned up and down
+            along = (x - gx) * d[0] + (z - gz) * d[1]
+            across = (x - gx) * -d[1] + (z - gz) * d[0]
+            reach = r.uniform(0.03, 0.07)
+            fade = np.clip(along / 0.006, 0.0, 1.0) * np.clip(1.0 - along / reach, 0.0, 1.0)
+            y = y + (1 if i % 2 else -1) * 0.0012 * fade * np.exp(-(across / 0.0025) ** 2)
+    cx, cz = -w / 2, h   # the dog-ear: the corner past a crease across it, bent toward the eye
+    past = ((x - cx) * -1.0 + (z - cz) * 1.0) / np.sqrt(2) + DOG_EAR / np.sqrt(2)   # 0 on the crease, more toward the corner
+    return y + 0.35 * np.clip(past, 0.0, None)
+
+
 def sheet(S):
     """The sheet: a grid in the XZ plane, its edge torn (each side's rim drawn in by `rag` times its tear, fading over
-    EDGE_CELLS cells), its sides curled toward the eye. Answers (vertices, triangles); its face count is fixed."""
+    EDGE_CELLS cells), its sides curled toward the eye, creased where it was folded and crinkled (`_creased`). Answers
+    (vertices, triangles); its face count is fixed."""
     w, h, rag = S['sheet_w'], S['sheet_h'], S.get('rag', 0.0)
     u, v = np.meshgrid(np.linspace(0.0, 1.0, COLS + 1), np.linspace(0.0, 1.0, ROWS + 1))
     x, z = (u - 0.5) * w, v * h
     fade = lambda cells: np.clip(1.0 - cells / EDGE_CELLS, 0.0, 1.0)   # noqa: E731
     x = x + rag * _tear(v, 1) * fade(u * COLS) - rag * _tear(v, 2) * fade((1 - u) * COLS)
     z = z + rag * _tear(u, 3) * fade(v * ROWS) - rag * _tear(u, 4) * fade((1 - v) * ROWS)
-    y = S.get('bend', 0.0) * (2 * x / w) ** 2
+    y = S.get('bend', 0.0) * (2 * x / w) ** 2 + _creased(x, z, S)
     P = np.stack([x, y, z], axis=-1)
     idx = np.arange((ROWS + 1) * (COLS + 1)).reshape(ROWS + 1, COLS + 1)
     a, b, c, d = idx[:-1, :-1], idx[:-1, 1:], idx[1:, 1:], idx[1:, :-1]
-    t = np.concatenate([np.stack([a, b, c], -1).reshape(-1, 3), np.stack([a, c, d], -1).reshape(-1, 3)])
-    return P.reshape(-1, 3), t
+    t = np.concatenate([np.stack([a, c, b], -1).reshape(-1, 3), np.stack([a, d, c], -1).reshape(-1, 3)])
+    return P.reshape(-1, 3), t   # wound to face the eye (+Y): a layer of the sheet alone hides its back faces
 
 
 _ARMS = {}
@@ -144,13 +199,41 @@ def left_arm(S, p):
 
 
 def scene(S, pose=None):
-    """The whole picture at `pose`'s joints (its rest where it has none): (vertices, triangles, material a triangle)."""
+    """The whole picture at `pose`'s joints (its rest where it has none): (vertices, triangles, material a triangle).
+    The right arm is the left mirrored, its hand's joints the pose's `right` where it has them (the hold's loop)."""
     from fpmodel import _join
     p = {**REST, **(pose or {})}
     sv, sq = sheet(S)
     lv, lq, lm = left_arm(S, p)
-    rv, rq = lv * np.array([-1.0, 1.0, 1.0]), lq[:, ::-1].copy()   # the right arm: the left mirrored
-    return _join([(sv, sq, PAPER), (lv, lq, lm), (rv, rq, lm)])
+    rv, rq, rm = left_arm(S, {**p, **p.get('right', {})}) if p.get('right') else (lv, lq, lm)
+    rv, rq = rv * np.array([-1.0, 1.0, 1.0]), rq[:, ::-1].copy()   # the right arm: a left one mirrored
+    return _join([(sv, sq, PAPER), (lv, lq, lm), (rv, rq, rm)])
+
+
+HOLD_FRAMES, HOLD_FPS = 16, 8   # the hold's loop: its frames, and how many the game shows a second (heldMapForge.js)
+
+
+def _bump(t, start, span):
+    """0 outside [start, start + span) of the loop, rising to 1 and back inside it, smoothly."""
+    u = ((t - start) % 1.0) / span
+    return np.where(u < 1.0, np.sin(np.pi * np.clip(u, 0.0, 1.0)) ** 2, 0.0)
+
+
+def hold(pose, k):
+    """Frame `k` of the hold's loop: the fitted pose with each hand alive in its own way, never in step. The left
+    thumb lifts off the paper and taps it down, its fingers resettling behind; the right thumb rubs along the paper and
+    its fingers shift their grip. Only the hands' joints move: the arms and the sheet stay where they were fitted."""
+    t = k / HOLD_FRAMES
+    w = 2 * np.pi * t
+    tap = float(_bump(t, 0.1, 0.3))
+    left = {'thumb_bend': pose['thumb_bend'] - 30.0 * tap, 'thumb_in': pose['thumb_in'] - 12.0 * tap,
+            'knuckle': pose['knuckle'] + 5.0 * math.sin(w), 'fold': pose['fold'] + 8.0 * math.sin(w + 0.8),
+            'tilt': pose['tilt'] + 2.5 * math.sin(w + 0.4)}
+    r = w + 2 * np.pi * 0.45
+    right = {'thumb_in': pose['thumb_in'] + 11.0 * math.sin(r), 'thumb_bend': pose['thumb_bend'] + 8.0 * math.sin(r + 1.1),
+             'knuckle': pose['knuckle'] + 6.0 * math.sin(r + 0.3), 'fold': pose['fold'] + 9.0 * math.sin(r + 1.4),
+             'spread': pose['spread'] + 2.5 * math.sin(r + 2.0), 'tilt': pose['tilt'] + 2.0 * math.sin(r + 2.6)}
+    return {**pose, **left, 'right': {**{j[0]: pose[j[0]] for j in fphand.JOINTS}, **right}}
 
 
 def part(S):
@@ -175,8 +258,8 @@ READ = {'linen': 6, 'gauntlet': 6}
 
 
 def parchment():
-    """The parchment: cream, mottled in broad stains and a fine grain, cracked in thin dark lines, and burnt dark along
-    its edge, the burn reaching in raggedly. Its edge is read off the sheet's own size (fpmodel.SHAPE), so the burn
+    """The parchment: cream, mottled in broad stains and a fine grain, grimed along its folds' creases, and burnt dark
+    along its edge, the burn reaching in raggedly. Its edge is read off the sheet's own size (fpmodel.SHAPE), so the burn
     keeps to the rim at any size the fit gives it."""
     import fpmodel
     import materials
@@ -223,30 +306,30 @@ def parchment():
     stain.color_ramp.elements[1].position, stain.color_ramp.elements[1].color = 0.8, (0.66, 0.51, 0.32, 1)
     mott = op('ADD', op('MULTIPLY', noise(5.0, 2.0), val=0.7), op('MULTIPLY', noise(90.0, 1.0), val=0.3))
     nt.links.new(mott, stain.inputs['Fac'])
-    crack = nt.nodes.new('ShaderNodeTexVoronoi')   # cracks: the edges between cells, kept where a noise allows
-    crack.feature = 'DISTANCE_TO_EDGE'
-    crack.inputs['Scale'].default_value = 24.0   # cells a metre: short cracks, a few texels long
-    nt.links.new(rest, crack.inputs['Vector'])
-    line = nt.nodes.new('ShaderNodeMapRange')
-    line.inputs['From Min'].default_value = 0.0
-    line.inputs['From Max'].default_value = 0.04
-    line.inputs['To Min'].default_value = 1.0
-    line.inputs['To Max'].default_value = 0.0
-    nt.links.new(crack.outputs['Distance'], line.inputs['Value'])
-    keep = nt.nodes.new('ShaderNodeMapRange')
-    keep.inputs['From Min'].default_value = 0.56   # most cell edges left whole: the cracks scattered
-    keep.inputs['From Max'].default_value = 0.64
-    near = nt.nodes.new('ShaderNodeMapRange')   # the cracks gather toward the burnt edge, as the painting's do
-    near.inputs['From Min'].default_value = 0.0
-    near.inputs['From Max'].default_value = 0.15 * w
-    near.inputs['To Min'].default_value = 0.14
-    near.inputs['To Max'].default_value = 0.0
-    nt.links.new(edge, near.inputs['Value'])
-    nt.links.new(op('ADD', noise(7.0, 1.0), near.outputs['Result']), keep.inputs['Value'])
-    cracked = op('MULTIPLY', line.outputs['Result'], keep.outputs['Result'])
+    # grime in the folds' creases: a thin darker line along each, worn through in places, never the same twice
+    L = fold_lines(S)
+    a, b_, _, _ = L['upright']
+    dx = op('ABSOLUTE', op('SUBTRACT', op('SUBTRACT', xyz.outputs['X'], op('MULTIPLY', xyz.outputs['Z'], val=b_)), val=a))
+    a2, b2, _, _ = L['level']
+    dz = op('ABSOLUTE', op('SUBTRACT', op('SUBTRACT', xyz.outputs['Z'], op('MULTIPLY', xyz.outputs['X'], val=b2)), val=a2))
+
+    def grime(d, seed_scale):
+        line = nt.nodes.new('ShaderNodeMapRange')   # 1 on the crease, nothing a few millimetres off it
+        line.inputs['From Min'].default_value = 0.0
+        line.inputs['From Max'].default_value = 0.6 * CREASE
+        line.inputs['To Min'].default_value = 1.0
+        line.inputs['To Max'].default_value = 0.0
+        nt.links.new(d, line.inputs['Value'])
+        worn = nt.nodes.new('ShaderNodeMapRange')   # worn through where a noise of its own says
+        worn.inputs['From Min'].default_value = 0.5
+        worn.inputs['From Max'].default_value = 0.62
+        nt.links.new(noise(seed_scale, 2.0), worn.inputs['Value'])
+        return op('MULTIPLY', line.outputs['Result'], worn.outputs['Result'])
+
+    creased = op('MULTIPLY', op('MAXIMUM', grime(dx, 11.0), grime(dz, 17.0)), val=0.3)
     mix = nt.nodes.new('ShaderNodeMix')
     mix.data_type = 'RGBA'
-    nt.links.new(cracked, mix.inputs['Factor'])
+    nt.links.new(creased, mix.inputs['Factor'])
     nt.links.new(stain.outputs['Color'], mix.inputs['A'])
     mix.inputs['B'].default_value = (0.36, 0.2, 0.07, 1)
     mix2 = nt.nodes.new('ShaderNodeMix')
@@ -259,7 +342,7 @@ def parchment():
 
 
 SIZE = (1648, 1086)   # the painting's own pixels (src/ui/heldMap.js SPRITE): the game's pictures are laid where it was
-NAMES = {'whole': 'held-map-forge.png', 'hands': 'held-map-forge-hands.png'}
+NAMES = {'sheet': 'held-map-forge-sheet.png', 'hands': 'held-map-forge-hands.png'}
 
 
 def picture(native, size=SIZE):
@@ -274,6 +357,7 @@ def picture(native, size=SIZE):
 
 
 def main():
+    from PIL import Image
     import fpforge
     import fpstage
     ap = argparse.ArgumentParser()
@@ -286,16 +370,20 @@ def main():
     rec = spec['records'][0]
     x, y = rec['screen']
     rect = [x, y, rec['canvas'][0], SIZE[1] // GRID]   # the painting's whole height: the arms run on past its foot
-    pose = fpforge.FIT['0:0']
-    whole = eye.screen(pose, rec['part'], record=0, frame=0)
-    # the hands alone, cut where the sheet lies nearer the eye: the layer the game lays over the ink. It is the whole
-    # picture's own pixels where that render draws, so it lies over the sheet with no seam
-    cover = eye.screen(pose, rec['part'], record=0, frame=0, only=HAND_MATS, under=('parchment',))[..., 3:] > 0
-    shots = {'whole': whole, 'hands': np.where(cover, whole, 0).astype(whole.dtype)}
-    for kind, shot in shots.items():
-        path = os.path.join(args.out, NAMES[kind])
-        picture(fpstage.crop(shot, rect)).save(path)
-        print(f'the held map\'s {kind} picture -> {path}')
+    pose, part = fpforge.FIT['0:0'], rec['part']
+    # the sheet alone, the arms set far off so they neither show on it nor shade it: the hands' frames lie over it
+    sheet = eye.screen({**pose, 'wx': -2.0, 'wz': -2.0}, part, record=0, frame=0, only=('parchment',))
+    picture(fpstage.crop(sheet, rect)).save(os.path.join(args.out, NAMES['sheet']))
+    # the hands alone, a frame a step of the hold's loop: each the whole picture's own pixels where the hands lie
+    # nearer the eye than the sheet, so a frame sits on the sheet with no seam. A strip of them on the painting's grid
+    frames = []
+    for k in range(HOLD_FRAMES):
+        p = hold(pose, k)
+        whole = eye.screen(p, part, record=0, frame=0)
+        cover = eye.screen(p, part, record=0, frame=0, only=HAND_MATS, under=('parchment',))[..., 3:] > 0
+        frames.append(fpstage.crop(np.where(cover, whole, 0).astype(whole.dtype), rect))
+    Image.fromarray(np.concatenate(frames, axis=1)).save(os.path.join(args.out, NAMES['hands']))
+    print(f'the held map\'s sheet and its {HOLD_FRAMES} hands\' frames -> {args.out}')
 
 
 if __name__ == '__main__':

@@ -10,11 +10,11 @@ window carries the town and dungeon sheets (`10-UI/Enhanced-Maps-Arc.md`). The c
 **The window** (`src/ui/heldMap.js`, opened on the enhanced skin by `src/ui/travel/travelMapDoor.js`). The sprite
 (`SPRITE`) fills a stage at the sprite's own aspect, bottom-anchored, up to `HELD_MAP_HEIGHT` of the screen. The ink
 canvas lies on `PAPER`, the measured sheet. The picture is the first-person forge's: our own hands holding the sheet, on
-the painting's grid and at its size (`src/ui/heldMapForge.js`, `07-Rendering/First-Person-Forge.md`). Its hands' layer
-lies over the ink. Mac's painting stands in until both pictures land; its thumbs, which rest on the sheet, are keyed
-back over the ink from `THUMB_ZONES`. Drag pans, the wheel zooms toward the cursor, arrows and +/- do the same, and
-`clampView` keeps the map on the paper (`SCALE_MAX` 14). The sheet rises and lowers over 0.3 s. Travel is the host's own
-journey; there is no flight.
+the painting's grid and at its size (`src/ui/heldMapForge.js`, `07-Rendering/First-Person-Forge.md`). The sheet alone
+lies under the ink and our hands' hold over it, a frame at a time: a thumb taps, the fingers shift. Mac's painting
+stands in until both pictures land; its thumbs, which rest on the sheet, are keyed back over the ink from `THUMB_ZONES`.
+Drag pans, the wheel zooms toward the cursor, arrows and +/- do the same, and `clampView` keeps the map on the paper
+(`SCALE_MAX` 14). The sheet rises and lowers over 0.3 s. Travel is the host's own journey; there is no flight.
 
 **The ink** (`src/ui/ink/inkMap.js`). `buildInkModel` is pure: the coast from the land's boundary along pixel edges,
 smoothed; borders between land pixels of different regions; roads and tracks from Hazelnut's arrays only (the port's

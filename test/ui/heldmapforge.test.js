@@ -1,12 +1,13 @@
 // The held map's forged pictures (tools/sprite-forge/fpheld.py, specs/HELDMAP.json): our own hands holding the sheet,
-// rendered by the first-person forge on the painting's grid and at its size, so the paper and the thumbs stand where
-// ui/heldMap.js measured them on the painting.
+// rendered by the first-person forge on the painting's grid, so the paper and the thumbs stand where ui/heldMap.js
+// measured them on the painting.
 //
 //   - the spec reads the painting at its own grid, down to its foot, in the held map's classes
-//   - each picture: the painting's size, edges hard, drawn in blocks of the grid
-//   - the hands' layer: the hands alone, the whole picture's own pixels where it draws
-//   - the paper: the sheet under all of PAPER, the thumbs reaching onto it in THUMB_ZONES; the arms run to the foot
+//   - the sheet: the painting's size, edges hard, drawn in blocks of the grid, under all of PAPER, and no hand on it
+//   - the hands: a strip of the hold's frames on the grid, each hard-edged, the thumbs on the paper in THUMB_ZONES, the
+//     arms run to the foot, and the hold moving from frame to frame
 //   - the loader: both pictures or neither, each handler set before its source
+//   - the hold: a frame at HOLD_FPS, drawn at the grid's size with its texels hard; the thumbs' boxes over every frame
 //   - the tables: the sheet held square to the eye, each joint in bounds, the hands ours (never fitted here)
 //
 // The pictures the tests make are their own: no game data.
@@ -17,7 +18,9 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readPng } from '../../tools/pngIO.mjs';
 import { heldClasses } from '../../tools/sprite-forge/heldClasses.mjs';
-import { HELD_MAP_FORGE_URL, HELD_MAP_HANDS_URL, loadForgedHeldMap } from '../../src/ui/heldMapForge.js';
+import {
+  HELD_MAP_SHEET_URL, HELD_MAP_HANDS_URL, HELD_GRID, HAND_FRAME_W, HOLD_FPS, loadForgedHeldMap, ForgedHands,
+} from '../../src/ui/heldMapForge.js';
 import { SPRITE, PAPER, THUMB_ZONES } from '../../src/ui/heldMap.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -26,29 +29,37 @@ const json = (name) => JSON.parse(readFileSync(join(specs, name), 'utf8'));
 const png = (name) => readPng(readFileSync(join(root, 'public/art', name)));
 const spec = json('HELDMAP.json');
 const rec = spec.records[0];
-const GRID = rec.grid;
-const whole = png('held-map-forge.png'), hands = png('held-map-forge-hands.png');
+const fpheld = readFileSync(join(root, 'tools/sprite-forge/fpheld.py'), 'utf8');
+const [HOLD_FRAMES, FORGE_FPS] = /HOLD_FRAMES, HOLD_FPS = (\d+), (\d+)/.exec(fpheld).slice(1).map(Number);
+const sheet = png('held-map-forge-sheet.png'), strip = png('held-map-forge-hands.png');
+const ROWS = Math.floor(SPRITE.h / HELD_GRID);
 const alpha = (p, x, y) => p.data[(y * p.width + x) * 4 + 3];
+/** Is texel (x, y) of a frame drawn - the frame `k` of the strip read on the painting's pixels. */
+const handAt = (k, x, y) => alpha(strip, k * HAND_FRAME_W + Math.floor(x / HELD_GRID), Math.floor(y / HELD_GRID)) > 0;
 /** The hand's joints and their bounds (tools/sprite-forge/fphand.py JOINTS), and the arm's place's (fpheld.py PLACE). */
-const bounds = (file, start) => Object.fromEntries(
-  [...readFileSync(join(root, 'tools/sprite-forge', file), 'utf8').split(start)[1].split('\n)')[0]
-    .matchAll(/\('(\w+)', [\d.]+, \(([-\d.]+), ([-\d.]+)\)/g)].map((m) => [m[1], [Number(m[2]), Number(m[3])]]));
-const JOINTS = { ...bounds('fpheld.py', 'PLACE = ('), ...bounds('fphand.py', 'JOINTS = (') };
+const bounds = (text, start) => Object.fromEntries(
+  [...text.split(start)[1].split('\n)')[0].matchAll(/\('(\w+)', [\d.]+, \(([-\d.]+), ([-\d.]+)\)/g)]
+    .map((m) => [m[1], [Number(m[2]), Number(m[3])]]));
+const JOINTS = { ...bounds(fpheld, 'PLACE = ('), ...bounds(readFileSync(join(root, 'tools/sprite-forge/fphand.py'), 'utf8'), 'JOINTS = (') };
+const box = (z) => [Math.floor(z.x0 * SPRITE.w), Math.floor(z.y0 * SPRITE.h), Math.ceil(z.x1 * SPRITE.w), Math.ceil(z.y1 * SPRITE.h)];
 
-test('HELD0: the spec reads the painting at its own grid, down to its lowest drawn row, as the held map\'s classes', () => {
+test('HELD0: the spec reads the painting at its own grid, down to its lowest drawn row, as the held map\'s classes; the game\'s grid and hold are the forge\'s', () => {
   assert.equal(rec.picture, 'public/art/held-map.png');
   assert.equal(rec.classes, 'held');
   assert.ok(rec.foot, 'the arms the painting cuts at its foot may run on past it');
+  assert.equal(rec.grid, HELD_GRID);
   const painting = png('held-map.png');
   assert.deepEqual([painting.width, painting.height], [SPRITE.w, SPRITE.h]);
   let foot = 0;   // the native rows down to the painting's lowest drawn block
-  for (let y = 0; y * GRID + (GRID >> 1) < painting.height; y++) {
-    for (let x = 0; x * GRID + (GRID >> 1) < painting.width; x++) {
-      if (alpha(painting, x * GRID + (GRID >> 1), y * GRID + (GRID >> 1)) >= 128) foot = y + 1;
+  for (let y = 0; y * HELD_GRID + (HELD_GRID >> 1) < painting.height; y++) {
+    for (let x = 0; x * HELD_GRID + (HELD_GRID >> 1) < painting.width; x++) {
+      if (alpha(painting, x * HELD_GRID + (HELD_GRID >> 1), y * HELD_GRID + (HELD_GRID >> 1)) >= 128) foot = y + 1;
     }
   }
-  assert.deepEqual(rec.canvas, [Math.floor(SPRITE.w / GRID), foot]);
-  assert.ok(rec.screen[1] + Math.floor(SPRITE.h / GRID) <= 200, 'the painting\'s whole height lies on the forge\'s screen');
+  assert.deepEqual(rec.canvas, [HAND_FRAME_W, foot]);
+  assert.equal(HAND_FRAME_W, Math.floor(SPRITE.w / HELD_GRID));
+  assert.ok(rec.screen[1] + ROWS <= 200, 'the painting\'s whole height lies on the forge\'s screen');
+  assert.equal(HOLD_FPS, FORGE_FPS, 'the game shows the hold as fast as the forge made it');
 });
 
 test('HELD1: the classes - a dark, dull piece reaching the foot is a glove; the burnt rim and a stain are parchment', () => {
@@ -62,51 +73,53 @@ test('HELD1: the classes - a dark, dull piece reaching the foot is a glove; the 
   assert.deepEqual([c[5 * w], c[2 * w], c[w + 4], c[3 * w + 3], c[0]], [6, 6, 7, 7, 7]);
 });
 
-test('HELD2: each picture is the painting\'s size, edges hard, drawn in blocks of its grid; the hands are the whole picture\'s own pixels', () => {
-  for (const p of [whole, hands]) {
-    assert.deepEqual([p.width, p.height], [SPRITE.w, SPRITE.h]);
-    for (let i = 3; i < p.data.length; i += 4) assert.ok(p.data[i] === 0 || p.data[i] === 255, `alpha ${p.data[i]}`);
-    for (let y = 0; y < p.height; y += 7) {
-      for (let x = 0; x < p.width - GRID; x += 5) {
-        const i = (y * p.width + x) * 4, j = ((y - (y % GRID)) * p.width + (x - (x % GRID))) * 4;
-        assert.deepEqual([...p.data.subarray(i, i + 4)], [...p.data.subarray(j, j + 4)], `${x},${y} is its block's`);
-      }
+test('HELD2: the sheet is the painting\'s size, hard-edged, in blocks of the grid, under all of PAPER and with no hand on it', () => {
+  assert.deepEqual([sheet.width, sheet.height], [SPRITE.w, SPRITE.h]);
+  for (let i = 3; i < sheet.data.length; i += 4) assert.ok(sheet.data[i] === 0 || sheet.data[i] === 255, `alpha ${sheet.data[i]}`);
+  for (let y = 0; y < sheet.height; y += 7) {
+    for (let x = 0; x < HAND_FRAME_W * HELD_GRID; x += 5) {
+      const i = (y * sheet.width + x) * 4, j = ((y - (y % HELD_GRID)) * sheet.width + (x - (x % HELD_GRID))) * 4;
+      assert.deepEqual([...sheet.data.subarray(i, i + 4)], [...sheet.data.subarray(j, j + 4)], `${x},${y} is its block's`);
     }
   }
-  let drawn = 0;
-  for (let i = 0; i < hands.data.length; i += 4) {
-    if (!hands.data[i + 3]) continue;
-    drawn++;
-    assert.deepEqual([...hands.data.subarray(i, i + 4)], [...whole.data.subarray(i, i + 4)], `texel ${i / 4}`);
-  }
-  assert.ok(drawn > 50000, `the hands draw (${drawn})`);
+  const [px0, py0, px1, py1] = box(PAPER);
+  for (let y = py0; y < py1; y++) for (let x = px0; x < px1; x++) assert.equal(alpha(sheet, x, y), 255, `the sheet at ${x},${y}`);
+  let foot = 0;
+  for (let x = 0; x < SPRITE.w; x++) if (alpha(sheet, x, SPRITE.h - 1)) foot++;
+  assert.equal(foot, 0, 'no arm on the sheet: the hands are drawn over it');
 });
 
-test('HELD3: the sheet lies under all of PAPER, the thumbs reach onto it in each zone, and the arms run to the foot', () => {
-  const box = (z) => [Math.floor(z.x0 * SPRITE.w), Math.floor(z.y0 * SPRITE.h), Math.ceil(z.x1 * SPRITE.w), Math.ceil(z.y1 * SPRITE.h)];
+test('HELD3: the hands - a strip of the hold\'s frames on the grid; in each the thumbs lie on the paper in their zones and the arms run to the foot; the hold moves', () => {
+  assert.deepEqual([strip.width, strip.height], [HAND_FRAME_W * HOLD_FRAMES, ROWS]);
+  for (let i = 3; i < strip.data.length; i += 4) assert.ok(strip.data[i] === 0 || strip.data[i] === 255, `alpha ${strip.data[i]}`);
   const [px0, py0, px1, py1] = box(PAPER);
-  let over = 0, n = 0;
-  for (let y = py0; y < py1; y++) {
-    for (let x = px0; x < px1; x++) {
-      assert.equal(alpha(whole, x, y), 255, `the sheet at ${x},${y}`);
-      n++;
-      if (alpha(hands, x, y)) over++;
+  for (let k = 0; k < HOLD_FRAMES; k++) {
+    for (const z of THUMB_ZONES) {
+      const [x0, y0, x1, y1] = box(z);
+      let thumb = 0;
+      for (let y = Math.max(y0, py0); y < Math.min(y1, py1); y += HELD_GRID) {
+        for (let x = Math.max(x0, px0); x < Math.min(x1, px1); x += HELD_GRID) if (handAt(k, x, y)) thumb++;
+      }
+      assert.ok(thumb > 5, `frame ${k}: the ${z.side} thumb on the paper in its zone (${thumb} texels)`);
+    }
+    for (const half of [0, 1]) {
+      let foot = 0;
+      for (let x = half * (HAND_FRAME_W >> 1); x < (half + 1) * (HAND_FRAME_W >> 1); x++) if (alpha(strip, k * HAND_FRAME_W + x, ROWS - 1)) foot++;
+      assert.ok(foot > 3, `frame ${k}: an arm runs off the foot (${foot})`);
     }
   }
-  assert.ok(over > 0 && over < 0.05 * n, `the thumbs, and only they, lie on the paper (${over} of ${n})`);
-  for (const z of THUMB_ZONES) {
-    const [x0, y0, x1, y1] = box(z);
-    let thumb = 0;
-    for (let y = Math.max(y0, py0); y < Math.min(y1, py1); y++) {
-      for (let x = Math.max(x0, px0); x < Math.min(x1, px1); x++) if (alpha(hands, x, y)) thumb++;
+  const differs = (a, b) => {
+    let n = 0;
+    for (let y = 0; y < ROWS; y++) {
+      for (let x = 0; x < HAND_FRAME_W; x++) {
+        const i = (y * strip.width + a * HAND_FRAME_W + x) * 4, j = (y * strip.width + b * HAND_FRAME_W + x) * 4;
+        if (strip.data[i + 3] !== strip.data[j + 3]) n++;
+      }
     }
-    assert.ok(thumb > 200, `the ${z.side} thumb on the paper in its zone (${thumb})`);
-  }
-  for (const [from, to] of [[0, SPRITE.w / 2], [SPRITE.w / 2, SPRITE.w]]) {
-    let foot = 0;
-    for (let x = from; x < to; x++) if (alpha(whole, x, SPRITE.h - 1)) foot++;
-    assert.ok(foot > 20, `an arm runs off the foot (${foot})`);
-  }
+    return n;
+  };
+  const most = Math.max(...Array.from({ length: HOLD_FRAMES - 1 }, (_, k) => differs(0, k + 1)));
+  assert.ok(most > 20, `the hold moves the hands (${most} texels at its farthest from its first frame)`);
 });
 
 test('HELD4: the loader wears both pictures once both land, never one that failed; each handler before its source', () => {
@@ -122,12 +135,12 @@ test('HELD4: the loader wears both pictures once both land, never one that faile
   };
   const worn = [];
   const [a, b] = loadForgedHeldMap((...pics) => worn.push(pics), make);
-  assert.deepEqual([a.src, b.src], [HELD_MAP_FORGE_URL, HELD_MAP_HANDS_URL]);
+  assert.deepEqual([a.src, b.src], [HELD_MAP_SHEET_URL, HELD_MAP_HANDS_URL]);
   for (const p of made) assert.deepEqual(p.order, ['onload', 'onerror', 'src']);
   b.onload();
   assert.equal(worn.length, 0, 'one landed');
   a.onload();
-  assert.deepEqual(worn, [[a, b]], 'both landed: worn, the whole picture first');
+  assert.deepEqual(worn, [[a, b]], 'both landed: worn, the sheet first');
   const failed = [];
   const [c, d] = loadForgedHeldMap((...pics) => failed.push(pics), make);
   c.onerror();
@@ -137,7 +150,39 @@ test('HELD4: the loader wears both pictures once both land, never one that faile
   assert.deepEqual(loadForgedHeldMap(() => assert.fail('no loaders'), () => null), [null, null]);
 });
 
-test('HELD5: the tables - the sheet held square to the eye, each joint in bounds; the hands are ours, their size and colours never fitted here', () => {
+test('HELD5: the hold - a frame at HOLD_FPS, drawn at the grid\'s size with its texels hard; the thumbs\' boxes over every frame', () => {
+  const calls = [];
+  const ctx = {
+    set imageSmoothingEnabled(v) { calls.push(['smooth', v]); },
+    clearRect: (...a) => calls.push(['clear', ...a]),
+    drawImage: (...a) => calls.push(['draw', ...a.slice(1)]),
+  };
+  const img = { naturalWidth: HAND_FRAME_W * 4, naturalHeight: ROWS };
+  const canvas = { getContext: () => ctx };
+  const hands = new ForgedHands(img, canvas, SPRITE.w, SPRITE.h);
+  assert.deepEqual([canvas.width, canvas.height, hands.frames, hands.frame], [SPRITE.w, SPRITE.h, 4, 0]);
+  assert.deepEqual(calls.slice(-3), [['clear', 0, 0, SPRITE.w, SPRITE.h], ['smooth', false],
+    ['draw', 0, 0, HAND_FRAME_W, ROWS, 0, 0, HAND_FRAME_W * HELD_GRID, ROWS * HELD_GRID]]);
+  calls.length = 0;
+  hands.tick(0.5 / HOLD_FPS);
+  assert.equal(calls.length, 0, 'within a frame: nothing drawn');
+  assert.equal(hands.tick(0.6 / HOLD_FPS), 1);
+  assert.deepEqual(calls.at(-1), ['draw', HAND_FRAME_W, 0, HAND_FRAME_W, ROWS, 0, 0, HAND_FRAME_W * HELD_GRID, ROWS * HELD_GRID]);
+  hands.tick(3 / HOLD_FPS);
+  assert.equal(hands.frame, 0, 'the hold loops');
+  // the boxes: every frame drawn onto one canvas, then each zone read off it
+  const drawn = [], read = [];
+  const off = { getContext: () => ({ ...ctx, clearRect: () => {}, drawImage: (s, sx) => drawn.push(sx), getImageData: (x, y, w, h) => { read.push([x, y, w, h]); return { data: new Uint8Array(w * h * 4) }; } }) };
+  const got = hands.boxes(THUMB_ZONES, (data, zw, zh, x0, y0, sw, sh) => ({ zw, zh, x0, y0, sw, sh }), () => off);
+  assert.deepEqual(drawn, [0, 1, 2, 3].map((k) => k * HAND_FRAME_W), 'every frame of the hold');
+  assert.equal(got.length, THUMB_ZONES.length);
+  assert.deepEqual(read[0].slice(0, 2), [Math.floor(THUMB_ZONES[0].x0 * SPRITE.w), Math.floor(THUMB_ZONES[0].y0 * SPRITE.h)]);
+  assert.equal(hands.frame, 0, 'the frame shown is kept');
+  assert.equal(hands.boxes(THUMB_ZONES, () => assert.fail('no canvas'), () => null), null);
+  assert.equal(new ForgedHands(img, {}, SPRITE.w, SPRITE.h).draw(0), false, 'no 2D context: nothing drawn');
+});
+
+test('HELD6: the tables - the sheet held square to the eye, each joint in bounds; the hands are ours, their size and colours never fitted here', () => {
   const fit = json('HELDMAP-fit.json'), key = json('HELDMAP-keys.json');
   assert.deepEqual(Object.keys(fit), ['0:0']);
   const p = fit['0:0'];

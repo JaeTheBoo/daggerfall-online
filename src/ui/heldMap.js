@@ -231,7 +231,7 @@ import { STAR_VIOLET_CSS } from './starfall/starMapMark.js';   // STAR6: a falle
 import { STAR_CARD_TEXT } from '../systems/starfall/starWords.js';   // STAR6: its legend's word
 import { readFissureMarksIn, fissureMarksKey, FISSURE_BRASS_CSS, fissureLegendText } from './fissureMapMark.js';   // STOREFRONT: the season's Brass Fissures
 import { capturePointer } from './pointerCapture.js';
-import { loadForgedHeldMap } from './heldMapForge.js';   // our own hands holding the sheet, over the painting once landed   // RPT1026-CLIENT: a pad's synthetic pointer is refused a capture, never thrown
+import { loadForgedHeldMap, ForgedHands } from './heldMapForge.js';   // our own hands holding the sheet, over the painting once landed   // RPT1026-CLIENT: a pad's synthetic pointer is refused a capture, never thrown
 
 export const HELD_MAP_URL = new URL('art/held-map.png', APP_ROOT ?? globalThis.document?.baseURI ?? 'https://invalid.invalid/').href;
 /** Its own pixels, and the stage's aspect. */
@@ -957,6 +957,7 @@ export class HeldMapWindow {
   tick(dt) {
     if (this.done) return;   // a torn-down window has no chrome to drive
     this._clock += dt;
+    this._forgedHands?.tick(dt);   // our hands' hold: a thumb taps, the fingers shift
     if (this._findMeT > 0) { this._findMeT -= dt; this._dirty = true; }
     { const hs = (this.deps.wildDungeons?.() ?? []).map((h) => h.key).join(','); if (hs !== (this._hallSig ?? '')) { this._marksDirty = true; this._dirty = true; this._hallSig = hs; } }   // PVPDUNGEONS: a new day's halls re-mark the sheet
     // PVPDUNGEONS: the crows and the flames move - the overlay alone (the kept layer is one drawImage), at FX_HZ, and only
@@ -3729,13 +3730,15 @@ export class HeldMapWindow {
     // the handler BEFORE the source, so a cached picture cannot land first
     sprite.onload = () => { if (!this._forged) { this._paintSheet(sprite, sheet); this._keyHands(sprite, hands); } };
     sprite.src = HELD_MAP_URL;
-    // the forge's own hands holding the sheet replace the painting once both pictures land; their hands' layer is the
-    // hands alone, so the thumbs on the paper need no colour key
-    const forged = loadForgedHeldMap((picture, layer) => {
+    // the forge's own hands holding the sheet replace the painting once both pictures land: the sheet alone under the
+    // ink, the hands' hold over it a frame at a time, so the thumbs on the paper need no colour key
+    const forged = loadForgedHeldMap((picture, strip) => {
       if (this.done) return;
       this._forged = true;
       this._paintSheet(picture, sheet, true);
-      this._keyHands(picture, hands, layer);
+      this._forgedHands = new ForgedHands(strip, hands, picture.naturalWidth || SPRITE.w, picture.naturalHeight || SPRITE.h);
+      this._thumbBoxes = this._forgedHands.boxes(THUMB_ZONES, thumbBox);
+      this._inkAgain();
     });
 
     const top = el('div', 'hmtop');
@@ -4146,7 +4149,7 @@ export class HeldMapWindow {
     }
   }
 
-  _keyHands(sprite, hands, layer = null) {
+  _keyHands(sprite, hands) {
     try {
       const w = sprite.naturalWidth || SPRITE.w, h = sprite.naturalHeight || SPRITE.h;
       const off = document.createElement('canvas');
@@ -4155,12 +4158,12 @@ export class HeldMapWindow {
       const hctx = hands.getContext?.('2d');
       if (!octx || !hctx) return;
       hands.width = w; hands.height = h;
-      octx.drawImage(layer ?? sprite, 0, 0, w, h);
+      octx.drawImage(sprite, 0, 0, w, h);
       this._thumbBoxes = THUMB_ZONES.map((z) => {
         const x0 = Math.floor(z.x0 * w), y0 = Math.floor(z.y0 * h);
         const zw = Math.ceil((z.x1 - z.x0) * w), zh = Math.ceil((z.y1 - z.y0) * h);
         const img = octx.getImageData(x0, y0, zw, zh);
-        if (!layer) keyThumbPixels(img.data, zw, zh, z.side);   // a forged hands' layer is the hands already
+        keyThumbPixels(img.data, zw, zh, z.side);
         hctx.putImageData(img, x0, y0);
         return thumbBox(img.data, zw, zh, x0, y0, w, h);
       });
