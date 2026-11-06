@@ -621,3 +621,25 @@ test('rooms: a room whose step throws is told of once a while, and the thread\'s
   assert.match(lines[0], /^room: dungeon:m131233 threw in its step \(1 since it last said\): Error: a broken bow/);
   assert.match(lines[1], /\(200 since it last said\)/);
 });
+
+test('rooms: a room whose drop throws is let go and told of, holds no fault, and the thread\'s other rooms step on', () => {
+  const lines = [];
+  const table = new RoomTable({ log: (line) => lines.push(line), emptyKeepMs: 100 });
+  const player = (account) => ({ account, name: account, send() {}, close() {} });
+  const gone = player('acct-1');
+  table.join(CEMETERY, gone);
+  table.join(CLASS_ROOM, player('acct-2'));
+  Object.defineProperty(table.get(CEMETERY), 'foes', {
+    get() {
+      throw new Error('a broken keep');
+    },
+  });
+  // It left long ago, so its first step is its drop.
+  table.leave(CEMETERY, gone, -1000);
+  for (let tick = 1; tick <= 10; tick++) table.step(tick * 50);
+  assert.equal(table.get(CEMETERY), null, 'the room is let go');
+  assert.equal(table.faults.size, 0, 'and keeps no count');
+  assert.equal(table.get(CLASS_ROOM).tick, 10, 'the other room stepped every tick');
+  assert.equal(lines.length, 1);
+  assert.match(lines[0], /^room: dungeon:m131233 threw in its step \(1 since it last said\): Error: a broken keep/);
+});
