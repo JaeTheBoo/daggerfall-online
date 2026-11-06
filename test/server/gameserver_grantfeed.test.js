@@ -1,17 +1,21 @@
 // The game server's feed of grants (game-server/src/grantFeed.js): batched by time and by count, signed for its
 // audience so the account service's door opens them, tried again after a failure, signed again when found stale, the
 // oldest dropped past its bound, copied at the push, never in the caller's way, and off with no key. Then the wiring:
-// the rooms' onGrant, on this thread or from a room worker.
+// the rooms' onGrant, on this thread or from a room worker, and a take in a worker's room recorded by the service.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
+import { WebSocket } from 'ws';
 import { createGrantFeed, grantFeedFromEnv, FEED_STALE_TRIES } from '../../game-server/src/grantFeed.js';
 import { createGameServer } from '../../game-server/src/gameServer.js';
 import { RoomTable } from '../../game-server/src/rooms.js';
-import { importPublicKeyB64 } from '../../src/net/identityToken.js';
-import { openGsGrants, GS_GRANT_PATH, GS_GRANT_SIG_HEADER, GS_GRANT_BATCH_MAX } from '../../src/net/gsGrantLaw.js';
+import { importPublicKeyB64, mintToken } from '../../src/net/identityToken.js';
+import { encodeFrame, readGsLoot } from '../../src/net/gsWire.js';
+import { openGsGrants, gsGrantValid, GS_GRANT_PATH, GS_GRANT_SIG_HEADER, GS_GRANT_BATCH_MAX } from '../../src/net/gsGrantLaw.js';
+import * as RL from '../../src/systems/roomLoot.js';
+import { skip, PARITY, STILL, REALM, roomFoes } from './gsLootSeats.mjs';
 
 const { subtle } = globalThis.crypto;
 
@@ -302,4 +306,63 @@ test('grant feed: the rooms hand each grant to onGrant - on this thread, and fro
   const quiet = await createGameServer({ port: 0, publicKey, workers: 1, setup: { places: dir }, log: () => {} });
   t.after(() => quiet.close());
   assert.doesNotThrow(() => quiet.pool.workers[0].emit('message', { q: [], logs: [], grants: [grant()] }), 'no feed, nothing done');
+});
+
+test('grant feed: a take a worker room grants is the main thread feed record, signed, that the service writes', { skip, timeout: 120_000 }, async (t) => {
+  const tokens = await pair();
+  const feedKeys = await pair();
+  const svc = service(feedKeys.publicKey);
+  const feed = createGrantFeed({ url: 'http://acct', key: feedKeys.privateKey, fetch: svc.fetch, log: () => {}, waitMs: 10, reportMs: 0 });
+  t.after(() => feed.close(10));
+  const gs = await createGameServer({ port: 0, publicKey: tokens.publicKey, log: () => {}, foes: true, workers: 1, setup: { arena2: process.env.ARENA2_PATH }, reportMs: 1e9, onGrant: (g) => feed.push(g) });
+  t.after(() => gs.close());
+  // The room's twin on this thread rolls each pile's base on the terms the worker's word says, as a client does. A
+  // pile no seat opened says no signature yet; the claim says the twin's, and the worker refuses a base it did not roll.
+  const { foes: twin } = await roomFoes(PARITY);
+  const tok = await mintToken({ s: 'acct-one', n: 'Tester', k: 'linked', ...REALM }, tokens.privateKey, { subtle, nowS: Math.floor(Date.now() / 1000) });
+  const ws = new WebSocket(`ws://localhost:${gs.port}/play`);
+  t.after(() => ws.close());
+  const frames = [];
+  ws.on('message', (d) => frames.push(JSON.parse(String(d))));
+  await new Promise((resolve, reject) => {
+    ws.on('open', resolve);
+    ws.on('error', reject);
+  });
+  ws.send(JSON.stringify({ t: 'hello', tok, room: PARITY, id: 'relay0001' }));
+  const words = () => frames.filter((m) => m.t === 'loot').flatMap((m) => readGsLoot(m)?.l ?? []);
+  await until(() => words().some((w) => w.k.startsWith('loot:')), 30_000);
+  let pick = null;
+  for (const w of words().filter((x) => x.k.startsWith('loot:'))) {
+    const box = twin.loot.boxes.get(w.k);
+    box.terms = { g: w.g, lv: w.lv, n: w.n ?? 1, tm: w.tm };
+    box.base = null;
+    const base = twin.loot._base(box);
+    const p = base.items.findIndex(Boolean);
+    if (p >= 0 && (w.h === undefined || base.h === w.h)) {
+      pick = { w, p, n: RL.pieceCount(base.items[p]), h: base.h, pos: box.holder.pos };
+      break;
+    }
+  }
+  assert.ok(pick, 'a pile with a piece');
+  ws.send(JSON.stringify({ t: 'in', f: [encodeFrame(1 / 60, STILL, 0, 0)], j: [], p: [...pick.pos], w: null, anchor: true, free: true, a: 0 }));
+  const state = RL.roomState(RL.validRoomWord(pick.w));
+  const verdictOf = (id) => words().filter((w) => w.k === pick.w.k).flatMap((w) => w.y ?? []).find(([vid]) => vid === id)?.[1] ?? null;
+  // The body stands at the pile once the worker has stepped its frame; a claim before that is judged far, and said again.
+  let claimed = null;
+  for (let k = 1; k <= 20 && claimed === null; k++) {
+    const id = RL.roomClaimId('relay0001', 'st', k);
+    ws.send(JSON.stringify({ t: 'claim', w: RL.claimWord(pick.w.k, state, pick.h, [{ id, p: pick.p, n: pick.n, tm: 0 }], []) }));
+    for (let w = 0; w < 50 && verdictOf(id) === null; w++) await new Promise((r) => setTimeout(r, 20));
+    if (verdictOf(id) === pick.n) claimed = id;
+    else await new Promise((r) => setTimeout(r, 200));
+  }
+  assert.ok(claimed, 'the worker granted the take');
+  await until(() => svc.batches.some((b) => b?.grants.length), 10_000);
+  const grants = svc.batches.flatMap((b) => b?.grants ?? []);
+  assert.equal(grants.length, 1, 'one take, one record');
+  const [g] = grants;
+  assert.deepEqual([g.account, g.ci, g.room, g.canon, g.g, g.p, g.bonus], ['acct-one', REALM.ci, frames.find((m) => m.t === 'welcome').loot, pick.w.k, pick.w.g, pick.p, false], 'the room by the dungeon the welcome named');
+  assert.ok(gsGrantValid(g), 'a record the account service takes');
+  assert.ok(frames.some((m) => m.t === 'loot' && (readGsLoot(m)?.u ?? []).some(([id, uid]) => id === claimed && uid === g.uid)), 'and the seat holds its piece by the same id');
+  assert.deepEqual([feed.stats().written, feed.stats().waiting], [1, 0], 'written once');
 });
