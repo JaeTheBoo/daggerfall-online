@@ -165,20 +165,34 @@ set powers, the champions, the revenants, the Ring of Namira, and the Shield Wid
 
 ## The relay in a server dungeon
 
-`GAME_SERVER_FOES` in the relay's `[vars]` is the server's public address, a `wss:` or `ws:` one. With it, the
-relay leaves a dungeon's layout foes to the server (`server/src/gsDungeons.js` `gsRunsLayout`). That holds in a
-room keyed `dungeon:m<id>` whose id is a MAPS.BSA one, as the server lays out: its low 20 bits are under 500,000,
-and its lane is at most `MAPS_LANE_MAX` and not in `PORT_LANES`. A Bay spawn, the abyss, a sea vault, a building
-and a place past the Bay keep their seat as before. In a server dungeon:
+`GAME_SERVER_FOES` in the relay's `[vars]` is the server's public address. With it, the relay leaves a dungeon's
+layout foes to the server (`server/src/gsDungeons.js` `gsRunsLayout`), but only in a room the server builds. That
+is a room keyed `dungeon:m<id>` whose tag names the size the online world draws for the id: no tag for the whole
+dungeon, `.m` for medium, `.s` for small. The draw is the client's own (`src/world/dungeonSizeDraw.js`
+`onlineSizeOfId`). The id's low 20 bits are under 500,000, its lane is at most `MAPS_LANE_MAX` and not in
+`PORT_LANES`, and it is not in `PORT_DUNGEON_IDS`, which holds the arena's undercroft.
+
+Every other room keeps its seat as before. That includes a building, a Bay spawn, the abyss, a sea vault, a place
+past the Bay and the undercroft. It also includes the whole room of a dungeon drawn smaller, where a lapsed
+instance or a guest's quest place stands, as the server never builds it. A dungeon too small to shrink, or kept
+whole by a guard, is built whole under a smaller draw, and the relay cannot tell it from those. Of MAPS.BSA's
+4,232 dungeons, 3,086 are the server's. The other 1,146 keep their seat: the 11 in the spawns' lane, and the rest
+built whole under a smaller draw. In a server dungeon:
 
 - No client hosts the layout foes. The seat (`_hostOf`) still holds the room's memory, its loot and its shared
   encounters.
 - A client's `foes` frame loses its layout records and its `lc` (`withoutLayout`). Its shared encounters still
-  fan out, and a frame with none goes nowhere.
+  fan out, and a frame with none goes nowhere. The Staff Panel's monster feed (`staffFoesSeen`) reads these
+  frames, so it shows no layout monster there.
 - A `hit` with neither `xs` nor `own`, a layout blow, goes to no client (`_blowHostOf`). An encounter's blow and
   an own lane's blow go as before.
+- The seat's room memory loses its `world.foes`, which hold the layout's foes alone, before the relay keeps it
+  (`memoryWithoutLayout`). So a newcomer stands no body, and loots no pack, on the seat's word.
 - Each welcome carries `gs`, the address. The session keeps it as `gsAt`, and `startGsShadowHost` joins that
-  server on the first welcome that names one. A `?gs=` on the page wins.
+  server on the first welcome that names one. A `?gs=` on the page wins. The page keeps its first address, so a
+  changed one takes a reload.
+- Both addresses go through `gsAddressOf`: a `ws:` or `wss:` host with no credentials, path, query or hash. An
+  address it refuses starts nothing, and the page logs it once.
 
 So a client that leaves the server out gains nothing through the relay. Its own copy of the layout, and the kills
 on it, stay on its own screen. A relay with no `GAME_SERVER_FOES`, as on live, does as `Multiplayer.md` says.
@@ -238,9 +252,10 @@ module the client does (`src/systems/loot/lootLevelGate.js`), never a copy.
   a served blow shares.
 - `src/scenes/hostCombat.js` - `foeMeleeReaches`, the reach both sides judge a foe's blow by, and `equipEnemy`.
 - `src/scenes/gsFoesHost.js` - the client's half, with `servedRoll`.
-- `server/src/gsDungeons.js` - the relay's half: the rooms the server lays out, a layout blow, a frame without its
-  layout, and the welcome's `gs`.
-- `src/net/gsAddress.js` - `gsAddressOf`, the address check the relay and the session share.
+- `server/src/gsDungeons.js` - the relay's half: the rooms the server builds, a layout blow, a frame and a memory
+  without the layout, and the welcome's `gs`.
+- `src/world/dungeonSizeDraw.js` - `onlineSizeOfId`, the online size's draw, which the client and the relay share.
+- `src/net/gsAddress.js` - `gsAddressOf`, the address check the relay, the session and the page share.
 - `src/scenes/dungeonContext.js` - `servedFoeBlow`, the door a `harm` frame lands through.
 - `test/server/gameserver_foes.test.js` - the roster against the client's collection, the hunt and the swing, each
   refusal of a melee blow, the trail, a kill and its killer, delta and full frames, the flag end to end over a
@@ -259,8 +274,10 @@ module the client does (`src/systems/loot/lootLevelGate.js`), never a copy.
 - `test/server/gameserver_respawn.test.js` - the sweep, a respawn's time, the foe that stands again and its frame,
   the burst, and a client that stands the server's respawn as it stands a room host's.
 - `test/server/gameserver_mixedroom.test.js` - the relay with the switch off and on: the seat, the frame, the blow,
-  and the rooms that keep their seat; the rooms' keys against MAPS.BSA; the address; the session's `gsAt`; the
-  shadow host on the relay's word and the page's; a page without `?gs=` end to end; the beta's and live's configs.
+  the memory and the rooms that keep their seat; the rooms' keys; a walk of MAPS.BSA, where each room the relay
+  leaves to the server is the one it builds; the address; the session's `gsAt`; the shadow host on the relay's
+  word and the page's, and an address it refuses; a page without `?gs=` end to end; the beta's and live's
+  configs, and `GS_FOES=1` alone setting the switch.
 
 ## Open
 
@@ -277,10 +294,14 @@ module the client does (`src/systems/loot/lootLevelGate.js`), never a copy.
 - **Account characters.** A character with no realm record is rolled on a blank sheet, so most of its blows miss.
 - **A client's own copy.** A client that leaves the server out and holds the room's seat still steps the layout on
   its own screen. Its kills reach no other player, but what it credits itself off them is its own word.
-- **A room the server does not build.** The relay cannot tell whether the server built a dungeon. While the server
-  is down, or refuses the level, the relay still carries no layout foes, so only the seat's own client moves them.
-- **The port lanes.** The 12 MAPS.BSA ids in a Bay spawn's lane or the abyss's keep their seat, since their keys
-  look like those places'.
+- **The relay's view of the server.** The relay reads no game files. It cannot tell a MAPS.BSA id from another
+  id the port might give a dungeon, and it does not know whether the server built a room. A dungeon too small to
+  shrink keeps its seat, so a client that leaves the server out can still host its foes there.
+- **A game server outage.** While the game server is down, the relay still carries no layout foes in a room it
+  leaves to the server. Each client then takes its own copy after `FOES_STALE_MS`, so every such beta dungeon is
+  played as solo copies.
+- **The spawns' lane.** MAPS.BSA's 11 dungeons in the Bay spawns' lane keep their seat, since their keys look like
+  a spawn's. The abyss's lane holds one MAPS.BSA id, which is not a dungeon.
 - **A companion's blow.** In a server dungeon, a companion's blow (`al`) or a corpse spell (`cs`) on a layout foe
   reaches no one.
 - **A relay id the client names.** The token does not carry the relay id, so a hello can name another player's

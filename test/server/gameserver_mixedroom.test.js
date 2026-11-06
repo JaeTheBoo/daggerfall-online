@@ -1,33 +1,50 @@
 // A mixed room: a dungeon the game server runs is the server's for every client. A relay whose GAME_SERVER_FOES
 // names the server hosts no layout foe on a client: it fans no client's layout records, routes no blow on a layout
-// foe and so carries no kill a client claims. Its welcome names the server, and a page without ?gs= joins it on
-// that word. With the var unset, the relay and the client are as they were.
+// foe and so carries no kill a client claims, and its room memory keeps no layout foe. Its welcome names the server,
+// and a page without ?gs= joins it on that word. It leaves to the server only the rooms the server builds. With the
+// var unset, the relay and the client are as they were.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, mkdtempSync, mkdirSync, copyFileSync, rmSync } from 'node:fs';
+import { join } from 'node:path';
+import { tmpdir } from 'node:os';
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { WebSocket } from 'ws';
 import { mintToken, importPublicKeyB64 } from '../../src/net/identityToken.js';
 import { fakeRoom } from '../fakeRoom.mjs';
 import { fakeSocketClass } from '../fakeSocket.mjs';
-import { OnlineSession } from '../../src/net/online.js';
+import { OnlineSession, roomKeyFor } from '../../src/net/online.js';
 import { PIXEL_UNITS, seaVaultRoomMapId } from '../../src/net/wire.js';
 import { PlayerMotor } from '../../src/player/motor.js';
 import { colliderOfPlace } from '../../game-server/src/places.js';
-import { loadGameFiles, dungeonLevel } from '../../game-server/src/levels.js';
+import { loadGameFiles, dungeonLevel, bayLocationOf } from '../../game-server/src/levels.js';
 import { createGameServer } from '../../game-server/src/gameServer.js';
 import { startGsShadowHost } from '../../src/scenes/gsShadowHost.js';
 import { gsAddressOf, GS_ADDRESS_MAX } from '../../src/net/gsAddress.js';
-import { gsDungeonRoom, gsRunsLayout, gsFoesAddress, layoutBlow, withoutLayout, MAPS_LANE_MAX, PORT_LANES } from '../../server/src/gsDungeons.js';
+import { gsDungeonRoom, gsRunsLayout, gsFoesAddress, layoutBlow, withoutLayout, memoryWithoutLayout, MAPS_LANE_MAX, PORT_LANES, PORT_DUNGEON_IDS } from '../../server/src/gsDungeons.js';
 import { betaRelayToml, BETA_GS } from '../../infra/beta/betaConfigs.mjs';
 import { wranglerConfig } from '../../infra/relay/relayConfig.mjs';
 import { spawnedMapId, WORLD_SALT } from '../../src/world/spawnedDungeons.js';
 import { isAbyssMapId } from '../../src/world/oceanHoles.js';
 import { lairPlaceId } from '../../src/world/tamrielDungeons.js';
+import { onlineSizeOfId } from '../../src/world/dungeonSizeDraw.js';
+import { dungeonLocationFor, dungeonRoomSize, onlineDungeonSize } from '../../src/world/smallerDungeons.js';
+import { undercroftLocation, ARENA_REGION, ARENA_LOCATION, UNDERCROFT_MAP_ID } from '../../src/world/arena/arenaCity.js';
 
 const { subtle } = globalThis.crypto;
 const ARENA2 = process.env.ARENA2_PATH;
 const skip = !ARENA2 || !existsSync(ARENA2) ? 'ARENA2_PATH not set (sh tools/fetch-data.sh)' : false;
+/** Built whole under a medium draw, as it is too small to shrink: the server builds it, the relay leaves it alone. */
 const CEMETERY = 'dungeon:m131233';
+/** Drawn whole, so its room is the server's (MAPS.BSA: the server builds it, test below). */
+const SERVED = 'dungeon:m22417712';
+/** Drawn medium and small, and the whole room of the medium one: a lapsed instance's, which the server never builds. */
+const MEDIUM = 'dungeon:m2484750.m';
+const SMALL = 'dungeon:m6681069.s';
+const WHOLE_OF_MEDIUM = 'dungeon:m2484750';
+/** The arena's undercroft, with no MAPS.BSA row. */
+const UNDERCROFT = `dungeon:m${UNDERCROFT_MAP_ID}`;
 const SWITCH = { GAME_SERVER_FOES: BETA_GS };
 const STILL = { forward: 0, strafe: 0, run: false, autoRun: false, back: false, sneak: false, jump: false, up: false, down: false, crouch: false };
 const WALK = { ...STILL, forward: 1 };
@@ -60,18 +77,18 @@ test('mixed room: switch off, a dungeon\'s seat streams its layout and its kills
 });
 
 test('mixed room: switch on, a dungeon elects no layout host - its seat\'s layout and kills reach nobody, and no layout blow goes anywhere', async () => {
-  const { r, seat, joiner } = await pair(CEMETERY, SWITCH);
+  const { r, seat, joiner } = await pair(SERVED, SWITCH);
   for (const ws of [seat, joiner]) assert.equal(ofType(ws, 'welcome')[0].gs, BETA_GS, 'the welcome names the game server');
   assert.equal(r.room._hostOf(), 'aaaa-0001', 'the seat is still elected, for the room\'s memory, loot and encounters');
-  assert.equal(r.room._layoutHostOf(CEMETERY), null, 'but it hosts no layout foe');
+  assert.equal(r.room._layoutHostOf(SERVED), null, 'but it hosts no layout foe');
 
-  await send(r, seat, 'foes', { n: 1, k: 'm131233', f: [record(0, { d: 1, h: 0, v: 'bbbb-0002' })], lc: 1 });
+  await send(r, seat, 'foes', { n: 1, k: 'm22417712', f: [record(0, { d: 1, h: 0, v: 'bbbb-0002' })], lc: 1 });
   assert.equal(ofType(joiner, 'foes').length, 0, 'a frame of layout alone goes nowhere');
   const encounter = record(7, { v: 'bbbb-0002' });
-  await send(r, seat, 'foes', { n: 2, k: 'm131233', f: [record(0, { d: 1, v: 'bbbb-0002' }), record(1)], x: [encounter] });
-  assert.deepEqual(ofType(joiner, 'foes'), [{ t: 'foes', id: 'aaaa-0001', data: { n: 2, k: 'm131233', f: [], x: [encounter] } }], 'a shared encounter goes on, the layout out of it');
-  await send(r, seat, 'foes', { n: 3, k: 'm131233', f: Array.from({ length: 300 }, (_, i) => record(i)), lc: 300, xf: 1 });
-  assert.deepEqual(ofType(joiner, 'foes').at(-1).data, { n: 3, k: 'm131233', f: [], xf: 1, full: 1 }, 'a full frame past the small cap: its encounters\' roster, still full');
+  await send(r, seat, 'foes', { n: 2, k: 'm22417712', f: [record(0, { d: 1, v: 'bbbb-0002' }), record(1)], x: [encounter] });
+  assert.deepEqual(ofType(joiner, 'foes'), [{ t: 'foes', id: 'aaaa-0001', data: { n: 2, k: 'm22417712', f: [], x: [encounter] } }], 'a shared encounter goes on, the layout out of it');
+  await send(r, seat, 'foes', { n: 3, k: 'm22417712', f: Array.from({ length: 300 }, (_, i) => record(i)), lc: 300, xf: 1 });
+  assert.deepEqual(ofType(joiner, 'foes').at(-1).data, { n: 3, k: 'm22417712', f: [], xf: 1, full: 1 }, 'a full frame past the small cap: its encounters\' roster, still full');
   assert.equal(seat.closed, null);
 
   for (const blow of [{ i: 0, dmg: 9, kind: 'melee' }, { i: 0, dmg: 9999, kind: 'melee', z: 1 }, { i: 2, dmg: 5, kind: 'arrow', ar: 1 }, { i: 3, dmg: 4, kind: 'melee', al: 1 }]) await send(r, joiner, 'hit', blow);
@@ -87,10 +104,10 @@ test('mixed room: switch on, a dungeon elects no layout host - its seat\'s layou
   assert.equal(joiner.closed, null);
 });
 
-test('mixed room: switch on, a building, a Bay spawn the server cannot build and dungeons past the Bay keep their seat', async () => {
+test('mixed room: switch on, a building and every dungeon room the server does not build keep their seat', async () => {
   const bay = `dungeon:m${spawnedMapId(WORLD_SALT, 300, 200)}`;
   const past = `dungeon:m${spawnedMapId(WORLD_SALT, 2500, -1200)}`;
-  for (const key of ['interior:m131233.4', bay, past, `dungeon:m${lairPlaceId(5)}`]) {
+  for (const key of ['interior:m131233.4', bay, past, `dungeon:m${lairPlaceId(5)}`, WHOLE_OF_MEDIUM, UNDERCROFT, CEMETERY]) {
     const { r, seat, joiner } = await pair(key, SWITCH);
     assert.equal(ofType(seat, 'welcome')[0].gs, BETA_GS, `${key}: the welcome names the server all the same`);
     assert.equal(r.room._layoutHostOf(key), 'aaaa-0001', key);
@@ -102,39 +119,82 @@ test('mixed room: switch on, a building, a Bay spawn the server cannot build and
   }
 });
 
-test('mixed room: the rooms the server lays out are MAPS.BSA\'s public dungeons, at any size, never an instance or a place the port made', () => {
-  for (const key of [CEMETERY, 'dungeon:m9570447', 'dungeon:m131233.m', 'dungeon:m131233.s', 'dungeon:m131233.m.c2', 'dungeon:m187']) assert.equal(gsDungeonRoom(key), true, key);
-  const instance = `${CEMETERY}.i0123456789abcdef.01234567`;
+test('mixed room: the server\'s rooms are public dungeons whose tag names the size the online world draws, never an instance or a place the port made', () => {
+  assert.deepEqual([22417712, 2484750, 6681069].map(onlineSizeOfId), ['full', 'medium', 'small'], 'the fixtures\' draws');
+  assert.equal(onlineDungeonSize({ mapTableData: { mapId: 2484750 } }), 'medium', 'the client\'s size is the same draw');
+  for (const key of [SERVED, MEDIUM, SMALL, `${MEDIUM}.c2`]) assert.equal(gsDungeonRoom(key), true, key);
+  const instance = `${SERVED}.i0123456789abcdef.01234567`;
   const abyss = ((PORT_LANES[1] << 20) | 1234) >>> 0;
   const pastLanes = (MAPS_LANE_MAX + 1) * 0x100000 + 1234;
   for (const key of [instance, 'interior:m131233.4', 'world:3,12', 'town:m131233', 'dungeon:m0', 'dungeon:m99999999999', `dungeon:m${abyss}`,
     `dungeon:m${spawnedMapId(WORLD_SALT, 300, 200)}`, `dungeon:m${spawnedMapId(WORLD_SALT, 2500, -1200)}`, `dungeon:m${lairPlaceId(5)}`,
-    `dungeon:m${seaVaultRoomMapId(3, 4)}`, `dungeon:m${pastLanes}`, null]) assert.equal(gsDungeonRoom(key), false, String(key));
+    `dungeon:m${seaVaultRoomMapId(3, 4)}`, `dungeon:m${pastLanes}`, null,
+    WHOLE_OF_MEDIUM, 'dungeon:m6681069', `${SERVED}.m`, `${SERVED}.s`, 'dungeon:m2484750.s', CEMETERY,
+    UNDERCROFT, `${UNDERCROFT}.m`, `${UNDERCROFT}.s`]) assert.equal(gsDungeonRoom(key), false, String(key));
+  assert.ok(PORT_DUNGEON_IDS.includes(UNDERCROFT_MAP_ID), 'the undercroft is the port\'s own');
   assert.equal(spawnedMapId(WORLD_SALT, 300, 200) >>> 20, PORT_LANES[0], 'the Bay\'s spawns\' lane is the first port lane');
   assert.equal(isAbyssMapId(abyss), true, 'and the Bay\'s abyss the second');
-  assert.equal(gsRunsLayout({}, CEMETERY), false, 'switch off: no room is the server\'s');
-  assert.equal(gsRunsLayout(SWITCH, CEMETERY), true);
+  assert.equal(gsRunsLayout({}, SERVED), false, 'switch off: no room is the server\'s');
+  assert.equal(gsRunsLayout(SWITCH, SERVED), true);
 });
 
-test('mixed room: every MAPS.BSA dungeon is the server\'s to the relay but the few in a port lane', { skip }, () => {
+test('mixed room: walking MAPS.BSA, every room the relay leaves to the server is the one the server builds', { skip }, () => {
   const files = loadGameFiles(ARENA2);
-  const left = [];
+  const keyOf = (loc, deps) => roomKeyFor({ mode: 'dungeon', mapId: loc.mapTableData.mapId, size: dungeonRoomSize(dungeonLocationFor(loc, deps)) });
+  const refused = [];
+  const lanes = { 1: [0, 0], [0x600]: [0, 0] };
   let dungeons = 0;
+  let served = 0;
+  let wholeApart = 0;
   for (let region = 0; region < files.maps.regionCount; region++) {
     const lookup = files.maps.getRegion(region)?.mapIdLookup;
     if (!lookup) continue;
     for (const [id, index] of lookup) {
-      if (!files.maps.getLocation(region, index)?.hasDungeon) continue;
+      const loc = files.maps.getLocation(region, index);
+      const lane = lanes[(id >>> 0) >>> 20];
+      if (lane) lane[loc?.hasDungeon ? 1 : 0]++;
+      if (!loc?.hasDungeon) continue;
       dungeons++;
-      const mapId = id >>> 0;
-      assert.ok(mapId >>> 20 <= MAPS_LANE_MAX, `${mapId}: MAPS.BSA's lanes end at MAPS_LANE_MAX`);
-      if (!gsDungeonRoom(`dungeon:m${mapId}`)) left.push(mapId);
+      // The room a page enters, and the whole one a lapsed instance or a guest's quest place enters.
+      const entered = keyOf(loc, { online: true });
+      const whole = keyOf(loc, { online: true, whole: true });
+      // The one room levels.js dungeonLevel builds for the id: its location's, at its online size.
+      const own = bayLocationOf(files.maps, id >>> 0);
+      const built = own?.hasDungeon ? keyOf(own, { online: true }) : null;
+      if (whole !== entered) wholeApart++;
+      if (gsDungeonRoom(entered)) served++;
+      for (const key of new Set([entered, whole])) if (gsDungeonRoom(key) && key !== built) refused.push(key);
     }
   }
-  assert.ok(dungeons > 4000, `${dungeons} dungeons read`);
-  assert.ok(left.every((mapId) => PORT_LANES.includes(mapId >>> 20)), 'only a port lane\'s are left to their seat');
-  assert.ok(left.length < 20, `${left.length} left to their seat`);
-  assert.ok(dungeonLevel(files, CEMETERY), 'the server builds the cemetery');
+  assert.equal(dungeons, 4232, 'MAPS.BSA\'s dungeons, read whole');
+  assert.deepEqual(refused, [], 'the relay strips no room the server refuses');
+  assert.equal(wholeApart, 2005, 'dungeons with a whole room the server never builds');
+  assert.equal(served, 3086, 'dungeons the relay leaves to the server; the rest keep their seat');
+  assert.deepEqual(lanes, { 1: [33, 11], [0x600]: [1, 0] }, 'MAPS.BSA has 11 dungeons (and 33 other places) in the spawns\' lane, and one id, no dungeon, in the abyss\'s');
+  for (const key of [SERVED, MEDIUM, SMALL, CEMETERY]) assert.ok(dungeonLevel(files, key), `the server builds ${key}`);
+  for (const key of [WHOLE_OF_MEDIUM, UNDERCROFT]) assert.equal(dungeonLevel(files, key), null, `the server refuses ${key}`);
+  const undercroft = undercroftLocation(files.maps.getLocation(ARENA_REGION, ARENA_LOCATION));
+  assert.equal(keyOf(undercroft, { online: true }), UNDERCROFT, 'the undercroft\'s room');
+  assert.equal(bayLocationOf(files.maps, undercroft.mapTableData.mapId), null, 'has no MAPS.BSA row');
+});
+
+test('mixed room: switch on, the room\'s memory keeps none of its seat\'s layout foes, for a joiner it is handed to or a newcomer\'s welcome', async () => {
+  const memory = { locationKey: 'm22417712', stamp: 1, world: { foes: [{ dead: true }, { dead: true }], actions: [{ name: 'door:1', state: 'open' }], loot: [{ k: 'corpse:0' }], camps: [] } };
+  for (const [vars, foes] of [[SWITCH, undefined], [{}, memory.world.foes]]) {
+    const { r, seat, joiner } = await pair(SERVED, vars);
+    await send(r, seat, 'world', memory);
+    const handed = ofType(joiner, 'world');
+    assert.equal(handed.length, 1, 'the joiner is handed the memory');
+    assert.deepEqual(handed[0].data.world.foes, foes, vars === SWITCH ? 'with no layout foe' : 'switch off: with its foes');
+    assert.deepEqual(handed[0].data.world.actions, memory.world.actions, 'and the rest of it');
+    const late = r.connect();
+    await r.hello(late, 'cccc-0003', at(1, 1));
+    const { world } = ofType(late, 'welcome')[0];
+    assert.deepEqual(world.world.foes, foes, 'a newcomer\'s welcome too');
+    assert.deepEqual(world.world.loot, memory.world.loot);
+  }
+  assert.deepEqual(memoryWithoutLayout({ locationKey: 'k', world: { foes: [1], actions: [] } }), { locationKey: 'k', world: { actions: [] } });
+  for (const data of [null, { a: 1 }, { world: { actions: [] } }]) assert.equal(memoryWithoutLayout(data), data);
 });
 
 test('mixed room: a foes frame loses its layout run and keeps its encounters; a blow is a layout one unless it is an encounter\'s or an owned foe\'s', () => {
@@ -146,16 +206,18 @@ test('mixed room: a foes frame loses its layout run and keeps its encounters; a 
   assert.equal(layoutBlow({ own: 1, to: 'x' }), false);
 });
 
-test('mixed room: the address is a ws or wss URL with a host and no credentials, and a bad one is no switch', async () => {
+test('mixed room: the address is a ws or wss host with no credentials, path, query or hash, and a bad one is no switch', async () => {
   assert.equal(gsAddressOf(BETA_GS), BETA_GS);
   assert.equal(gsAddressOf('ws://127.0.0.1:8790'), 'ws://127.0.0.1:8790');
-  for (const bad of ['', 'https://beta-gs.daggerfalljs.dev', 'wss://user:pw@beta-gs.daggerfalljs.dev', 'beta-gs', `wss://${'a'.repeat(GS_ADDRESS_MAX)}.dev`, 7, null, undefined]) {
+  assert.equal(gsAddressOf(`${BETA_GS}/`), BETA_GS, 'a bare slash is the host alone');
+  for (const bad of ['', 'https://beta-gs.daggerfalljs.dev', 'wss://user:pw@beta-gs.daggerfalljs.dev', 'beta-gs', `wss://${'a'.repeat(GS_ADDRESS_MAX)}.dev`, 7, null, undefined,
+    `${BETA_GS}/play`, `${BETA_GS}/?a=b`, `${BETA_GS}?a=b`, `${BETA_GS}/?`, `${BETA_GS}#x`]) {
     assert.equal(gsAddressOf(bad), null, String(bad));
     assert.equal(gsFoesAddress({ GAME_SERVER_FOES: bad }), null);
   }
-  const { r, seat, joiner } = await pair(CEMETERY, { GAME_SERVER_FOES: 'https://beta-gs.daggerfalljs.dev' });
+  const { r, seat, joiner } = await pair(SERVED, { GAME_SERVER_FOES: `${BETA_GS}/?a=b` });
   assert.equal(ofType(seat, 'welcome')[0].gs, undefined);
-  assert.equal(r.room._layoutHostOf(CEMETERY), 'aaaa-0001', 'a bad address leaves the room to its seat');
+  assert.equal(r.room._layoutHostOf(SERVED), 'aaaa-0001', 'a bad address leaves the room to its seat');
   await send(r, seat, 'foes', { n: 1, f: [record(0)] });
   assert.equal(ofType(joiner, 'foes').length, 1);
 });
@@ -236,6 +298,21 @@ test('mixed room: a page without ?gs= starts its game server host on the relay\'
   assert.deepEqual(FakeSocket.made.map((s) => s.url), ['ws://page-gs:8790/play'], 'the page\'s address wins');
 });
 
+test('mixed room: an address the page cannot join starts nothing and is said once, from the page or from the relay', async () => {
+  for (const [url, gsAt] of [[`${BETA_GS}/?a=b`, BETA_GS], ['not an address', null], [null, `${BETA_GS}/x?y`]]) {
+    const session = { room: CEMETERY, id: 'aaaa-0001', gsAt, mintToken: async () => 'tok' };
+    const motor = floorMotor();
+    const lines = [];
+    FakeSocket.made = [];
+    const started = startGsShadowHost(motor, () => session, dungeonModes(), { url, WebSocketImpl: FakeSocket, log: (line) => lines.push(line) });
+    for (let i = 0; i < 5; i++) motor.update(1 / 60, STILL, 0);
+    await new Promise((r) => setImmediate(r));
+    assert.equal(started.host, null, `${url ?? gsAt}: no host`);
+    assert.equal(FakeSocket.made.length, 0, 'and no socket');
+    assert.equal(lines.filter((line) => line.includes('names no game server address')).length, 1, 'said once');
+  }
+});
+
 async function keys() {
   const kp = await subtle.generateKey({ name: 'Ed25519' }, true, ['sign', 'verify']);
   const raw = Buffer.from(new Uint8Array(await subtle.exportKey('raw', kp.publicKey))).toString('base64url');
@@ -288,5 +365,23 @@ test('mixed room: the beta\'s relay config sets the switch and the live one does
   assert.equal(wranglerConfig(betaRelayToml(live, 'PUBKEY', { gsFoes: false })).vars.GAME_SERVER_FOES, undefined, 'GS_FOES=0 sets none');
   assert.ok(read('infra/beta/beta-page.sh').includes(`q.set('gs','${BETA_GS}')`), 'the address is the one the beta page adds');
   assert.match(read('infra/beta/beta-stack.sh'), /env CHAR_HOME="\$CHAR_HOME" GS_FOES="\$GS_FOES" bash/, 'the config step hears GS_FOES');
-  assert.match(read('infra/beta/betaConfigs.mjs'), /gsFoes: process\.env\.GS_FOES !== '0'/);
+});
+
+test('mixed room: the beta\'s config step sets the relay\'s switch only under GS_FOES=1, as the game server runs foes only then', (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'mixed-betacfg-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  for (const sub of ['server', 'server-account']) {
+    mkdirSync(join(dir, sub));
+    copyFileSync(fileURLToPath(new URL(`../../${sub}/wrangler.toml`, import.meta.url)), join(dir, sub, 'wrangler.toml'));
+  }
+  const script = fileURLToPath(new URL('../../infra/beta/betaConfigs.mjs', import.meta.url));
+  for (const [value, on] of [['1', true], [undefined, false], ['0', false], ['', false], ['true', false], ['yes', false]]) {
+    const env = { ...process.env };
+    delete env.GS_FOES;
+    if (value !== undefined) env.GS_FOES = value;
+    execFileSync(process.execPath, [script, '--relay', 'PUBKEY'], { cwd: dir, env, stdio: 'pipe' });
+    const vars = wranglerConfig(readFileSync(join(dir, 'server', 'wrangler.beta.toml'), 'utf8')).vars;
+    assert.equal(vars.GAME_SERVER_FOES, on ? BETA_GS : undefined, `GS_FOES=${value}`);
+  }
+  assert.match(read('game-server/src/gameServer.js'), /const foes = process\.env\.GS_FOES === '1';/, 'the server reads it the same way');
 });

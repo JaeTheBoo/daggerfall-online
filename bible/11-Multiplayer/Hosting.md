@@ -137,9 +137,9 @@ machine. Without the flag the clients run the foes. The
 beta runs them: `beta-stack.sh` sets `GS_FOES=1` and `GS_ENFORCE=1` unless its caller says otherwise, and
 `betaConfigs.mjs` writes the relay's `BOSS_BODY` line with enforce on, so a boss's blow the count lands is a fall.
 
-With `GS_FOES` on, `betaConfigs.mjs` also writes the relay's `GAME_SERVER_FOES`, the server's public address
-(`BETA_GS`). The relay then hands no client a server dungeon's layout foes, and names the server in each welcome so
-every page joins it (`Server-Combat.md`). Live sets no `GAME_SERVER_FOES`.
+Under `GS_FOES=1`, as the server reads it, `betaConfigs.mjs` also writes the relay's `GAME_SERVER_FOES`, the
+server's public address (`BETA_GS`). The relay then hands no client the layout foes of a dungeon the server builds,
+and names the server in each welcome so every page joins it (`Server-Combat.md`). Live sets no `GAME_SERVER_FOES`.
 
 Every 10 s each worker logs its rooms, seats, tick p50 and p99, how late its ticks began, how busy it was and its
 heap. The main thread logs its seats, its loop's delay and how busy it is. A worker logs at most 50 other lines a

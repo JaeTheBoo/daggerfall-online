@@ -7,9 +7,16 @@
 // The welcome names the address, so a page without `?gs=` joins the game server all the same.
 import { gsAddressOf } from '../../src/net/gsAddress.js';
 import { foesFrameFull } from '../../src/net/wire.js';
+import { onlineSizeOfId } from '../../src/world/dungeonSizeDraw.js';
 
-/** A public dungeon's room, at any size or block, never an instance: the map id is its first group. */
-const DUNGEON_ROOM = /^dungeon:m([1-9]\d{0,9})(?:\.[ms])?(?:\.c[1-9]\d{0,2})?$/;
+/** A public dungeon's room, at any size or block, never an instance: the map id is its first group, the size's tag
+ *  its second. */
+const DUNGEON_ROOM = /^dungeon:m([1-9]\d{0,9})(\.[ms])?(?:\.c[1-9]\d{0,2})?$/;
+/** The size a room's tag names (net/wire.js dungeonRoomTag): no tag is the whole dungeon. */
+const SIZE_OF_TAG = Object.freeze({ '': 'full', '.m': 'medium', '.s': 'small' });
+/** The port's own dungeons on an id MAPS.BSA could hold, with no MAPS.BSA row: the arena's undercroft
+ *  (world/arena/arenaCity.js UNDERCROFT_MAP_ID). The server builds none of them. */
+export const PORT_DUNGEON_IDS = Object.freeze([211207]);
 /** MAPS.BSA's highest lane: its ids' high 12 bits reach this (world/worldWide/worldLanes.js). */
 export const MAPS_LANE_MAX = 0x728;
 /** The lanes MAPS.BSA shares with places the port stands on a Bay pixel, which the server cannot build: the Bay's
@@ -19,15 +26,22 @@ export const PORT_LANES = Object.freeze([1, 0x600]);
 /** An id whose low 20 bits reach this is a sea vault's, which the server cannot build. */
 const BAY_PIXEL_IDS = 500000;
 
-/** Whether a room is one the server lays out from the game's files (game-server/src/levels.js dungeonLevel). */
+/**
+ * Whether a room is one the server lays out from the game's files (game-server/src/levels.js dungeonLevel). The
+ * server builds a dungeon at the size the online world draws for it, so its room's tag must name that size. A
+ * whole room of a dungeon drawn smaller is a lapsed instance's or a guest's quest place, which the server never
+ * builds. A dungeon too small to shrink, or kept whole by a guard, is built whole under a smaller draw: the relay
+ * cannot tell it from those, so it stays with its seat.
+ */
 export function gsDungeonRoom(key) {
   const match = DUNGEON_ROOM.exec(String(key ?? ''));
   if (!match) return false;
   const id = Number(match[1]);
-  if (id > 0xffffffff) return false;
+  if (id > 0xffffffff || PORT_DUNGEON_IDS.includes(id)) return false;
   const lane = Math.floor(id / 0x100000);
   // BAY-OWN: the server lays out MAPS.BSA's dungeons alone, and their ids' low 20 bits are a Bay pixel's id.
-  return id % 0x100000 < BAY_PIXEL_IDS && lane <= MAPS_LANE_MAX && !PORT_LANES.includes(lane);
+  if (id % 0x100000 >= BAY_PIXEL_IDS || lane > MAPS_LANE_MAX || PORT_LANES.includes(lane)) return false;
+  return onlineSizeOfId(id) === SIZE_OF_TAG[match[2] ?? ''];
 }
 
 /** The game server's address when it runs dungeon foes, or null when the room's host runs them. */
@@ -51,6 +65,19 @@ export function withoutLayout(data) {
   delete kept.lc;
   if (foesFrameFull(data)) kept.full = 1;
   return kept;
+}
+
+/**
+ * A seat's room memory without the layout's foes, which are all its `world.foes` holds (dungeonContext.js
+ * sharedWorld). The server keeps who of them is dead, so a newcomer stands no body and loots no pack on a seat's
+ * word. The rest of the memory goes on as the seat sent it.
+ * @param {any} data
+ */
+export function memoryWithoutLayout(data) {
+  if (!data?.world || typeof data.world !== 'object' || !('foes' in data.world)) return data;
+  const world = { ...data.world };
+  delete world.foes;
+  return { ...data, world };
 }
 
 /** The welcome's field that names the game server, `,"gs":"<address>"`, or nothing while the switch is off. */

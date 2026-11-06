@@ -1,7 +1,7 @@
 // The beta's own wrangler configs, made from the live ones: the beta's addresses, and every staff, Discord and Patreon
 // list blank, so no live name is staff on the beta. Run from the repository's root. It always writes the account
 // service's; `--relay <identity public key>` writes the relay's too, which believes tokens signed by that key.
-// GS_FOES=0 in the environment leaves the relay's dungeon foes to the clients, as beta-stack.sh's own GS_FOES does.
+// The relay leaves the dungeons' foes to the game server only under GS_FOES=1, as the server runs them only then.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { isMain } from '../../tools/lib/isMain.mjs';
 
@@ -44,7 +44,7 @@ if (isMain(import.meta.url)) {
   if (at > 0) {
     const pub = process.argv[at + 1];
     if (!pub) throw new Error('--relay takes the identity public key');
-    const r = betaRelayToml(readFileSync('server/wrangler.toml', 'utf8'), pub, { gsFoes: process.env.GS_FOES !== '0' });
+    const r = betaRelayToml(readFileSync('server/wrangler.toml', 'utf8'), pub, { gsFoes: process.env.GS_FOES === '1' });
     writeFileSync('server/wrangler.beta.toml', r);
     left += live(r);
   }
