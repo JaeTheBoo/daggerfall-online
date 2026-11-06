@@ -1132,3 +1132,62 @@ test('PARTY-LOOT ON THE GAME SERVER: where the server judges the room, no client
     gs.stop();
   }
 });
+
+test('PARTY-LOOT ON THE GAME SERVER: a granted piece carries the id the server sent; a bonus it sends shows at the next tick, named by the signature it was rolled with; a new welcome asks again; and a character it rolls no bonus for shows none', () => {
+  setPref('quickLoot', true);
+  const up = [];
+  const r = room({ joinerLevel: 30 });
+  const gs = createGsLootHost(
+    { applyDungeonActions: (from, data) => { for (const p of [r.A, r.B]) p.as(() => p.host.applyActions(from, data)); return true; } },
+    { send: (frame) => { up.push(JSON.parse(JSON.stringify(frame))); return true; }, log: () => {} },
+  );
+  gs.welcome(ROOM, true);
+  try {
+    fall(r);
+    const terms = { g: clock.t, lv: 9, n: 1, tm: clock.t };
+    const states = new Map(KEYS.filter((k) => k.startsWith('corpse:')).map((k) => [k, RL.roomState(terms)]));
+    const word = (k, y = []) => JSON.parse(JSON.stringify(RL.roomWord(k, states.get(k), r.A.host.bases.get(k)?.h, { s: [], si: [] }, null, y)));
+    gs.apply({ t: 'loot', l: [...states.keys()].map((k) => word(k)) });
+    // a piece granted carries the server's id for it
+    const piece = (it) => !RL.isPersonalLoot(it) && !isGoldPieces(it);
+    const key = [...states.keys()].find((k) => shown(r.B, k).some(piece));
+    assert.ok(key, 'a body with a piece that is not gold (guard)');
+    const took = quickTake(r.B, key, shown(r.B, key).findIndex(piece));
+    const claim = readGsClaim(up.at(-1)).q[0];
+    const base = r.A.host.bases.get(key);
+    const granted = RL.judgeRoomClaim(states.get(key), base.items.length, base.full, claim);
+    const uid = '0123456789abcdef';
+    gs.apply({ t: 'loot', u: [[claim.id, uid]], l: [word(key, [[claim.id, granted]])] });
+    assert.equal(r.B.player.items.find((it) => pieceKey(it) === pieceKey(took))?.uid, uid, 'the id the server sent with its verdict');
+    // the server's bonus: shown at the next tick with no open, and named by the signature it came with
+    const others = [...states.keys()].filter((k) => k !== key);
+    const dagger = { group: 'Weapons', templateIndex: 113, name: 'Dagger', material: 0, value: 10 };
+    shown(r.B, others[0]);
+    assert.equal(gs.apply({ t: 'loot', l: [], b: [[others[0], terms.g, [dagger], 'sig0001']] }), true, 'a frame of a bonus alone');
+    r.B.as(() => r.B.host.roomClaimTick(clock.t));
+    assert.deepEqual(shown(r.B, others[0]).filter((it) => RL.isPersonalLoot(it)).map(pieceKey), [pieceKey(dagger)], 'shown at the next tick');
+    quickTakePiece(r.B, others[0], dagger);
+    assert.deepEqual(readGsClaim(up.at(-1)).bq.map((c) => [c.bp, c.bh]), [[0, 'sig0001']], 'named by its signature');
+    // a new welcome is a new lane: an open asked before is asked again
+    const third = others[1];
+    let asked = up.length;
+    r.B.as(() => r.B.host.publishLoot(third, { claim: true }));
+    r.B.as(() => r.B.host.publishLoot(third, { claim: true }));
+    assert.equal(up.length, asked + 1, 'asked once');
+    gs.welcome(ROOM, true);
+    asked = up.length;
+    r.B.as(() => r.B.host.publishLoot(third, { claim: true }));
+    assert.equal(up.length, asked + 1, 'and again after a new welcome');
+    // a character the server rolls no bonus for: none asked and none shown, whatever comes
+    gs.welcome(ROOM, false);
+    asked = up.length;
+    r.B.as(() => r.B.host.publishLoot(third, { claim: true }));
+    assert.equal(up.length, asked, 'nothing asked');
+    gs.apply({ t: 'loot', l: [], b: [[third, terms.g, [dagger], 'sig0002']] });
+    r.B.as(() => r.B.host.roomClaimTick(clock.t));
+    r.B.as(() => r.B.host.publishLoot(third));
+    assert.deepEqual(mineRows(shown(r.B, third)), [], 'and no bonus shown');
+  } finally {
+    gs.stop();
+  }
+});

@@ -5,7 +5,8 @@
 import { seededRolls } from '../roomLoot.js';
 
 /** What a grant's id hashes: the room, the container and its generation, the place (`b` the bonus's, `p` the base's or
- *  a stored piece's id), and the realm character, `null` for a seat with no record. */
+ *  a stored piece's id), and the realm character, `null` for a seat with no record. A stack or gold, which a place can
+ *  grant more than once, adds the count granted from that place before (`before`), so each of its grants has its own id. */
 export const grantUidKey = (
   /** @type {string} */ room,
   /** @type {string} */ canon,
@@ -13,7 +14,8 @@ export const grantUidKey = (
   /** @type {boolean} */ bonus,
   /** @type {number|string} */ place,
   /** @type {string|null} */ character,
-) => `${room}|${canon}#${generation}|${bonus ? 'b' : 'p'}${place}|${character}`;
+  /** @type {number|null} */ before = null,
+) => `${room}|${canon}#${generation}|${bonus ? 'b' : 'p'}${place}|${character}${before == null ? '' : `|${before}`}`;
 
 /** One 32-bit word of the stream as eight hex digits. */
 const word = (/** @type {() => number} */ rolls) =>
@@ -23,9 +25,9 @@ const word = (/** @type {() => number} */ rolls) =>
 
 /**
  * A grant's id: 16 lowercase hex digits, the item law's own shape for a piece's id.
- * @param {{ room: string, canon: string, g: number, bonus: boolean, p: number|string, ci: string|null }} grant
+ * @param {{ room: string, canon: string, g: number, bonus: boolean, p: number|string, ci: string|null, before?: number|null }} grant
  */
 export function grantUid(grant) {
-  const rolls = seededRolls(grantUidKey(grant.room, grant.canon, grant.g, grant.bonus, grant.p, grant.ci));
+  const rolls = seededRolls(grantUidKey(grant.room, grant.canon, grant.g, grant.bonus, grant.p, grant.ci, grant.before ?? null));
   return word(rolls) + word(rolls);
 }

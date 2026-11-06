@@ -32,6 +32,7 @@ import { XF_WHOLE, XF_STANDING, REST_ASK_GAP_MS } from '../../src/systems/dungeo
 import { stockSheet } from './character.js';
 import { RestEncounters } from './restEncounters.js';
 import { RoomLoot } from './loot.js';
+import { restoreDead, settleKeptDead } from './roomKeep.js';
 import { installRoomMods, foeTexture } from './mods.js';
 
 /** A foe hunts the seat that struck it last for this long, whoever stands nearer. */
@@ -77,11 +78,12 @@ function take(bank, nowMs, rate, most) {
 
 export class RoomFoes {
   /**
-   * @param {{ level: any, log?: (line: string) => void, rolls?: () => number, onGrant?: ((grant: any) => void) | null }} deps
+   * @param {{ level: any, log?: (line: string) => void, rolls?: () => number, onGrant?: ((grant: any) => void) | null, kept?: any }} deps
    *   `level` a dungeon level from levels.js: its walls, its laid-out blocks, its location and the game's files.
-   *   `onGrant` is told of each piece the room's loot grants (loot.js).
+   *   `onGrant` is told of each piece the room's loot grants (loot.js). `kept` is what the room kept at its last
+   *   drop (roomKeep.js), which this build takes back.
    */
-  constructor({ level, log = () => {}, rolls = Math.random, onGrant = null }) {
+  constructor({ level, log = () => {}, rolls = Math.random, onGrant = null, kept = null }) {
     installRoomMods({ log });
     this.level = level;
     this.log = log;
@@ -113,11 +115,15 @@ export class RoomFoes {
     this.rest = new RestEncounters(this);
     /** The room's loot: each body's and pile's terms, and every take. */
     this.loot = new RoomLoot({ foes: this, onGrant, log });
+    this.kept = kept;
+    /** Restored deaths wait for a tick to put them on its clock. */
+    this.keptDead = false;
   }
 
-  /** Stands the layout's foes at a player's level, once; later calls get the same promise. */
+  /** Stands the layout's foes at a player's level, once; later calls get the same promise. A room built again
+   *  stands at the level it stood at, so its roster and its bodies are the ones it kept. */
   stand(playerLevel) {
-    this.ready ??= this._stand(Math.max(1, Math.min(FOE_LEVEL_MAX, Math.trunc(playerLevel) || 1)));
+    this.ready ??= this._stand(Math.max(1, Math.min(FOE_LEVEL_MAX, Math.trunc(this.kept?.level ?? playerLevel) || 1)));
     return this.ready;
   }
 
@@ -137,8 +143,13 @@ export class RoomFoes {
       }
     }
     built.forEach((f, i) => (f.i = i));
+    this.loot.mark(list);
+    if (this.kept) restoreDead(built, this.kept);
     this.foes = built;
-    await this.loot.laidOut(list);
+    await this.loot.laidOut();
+    if (this.kept) this.loot.restore(this.kept.boxes);
+    this.keptDead = !!this.kept;
+    this.kept = null;
     this.laidOut = true;
     this.owed = true;
   }
@@ -255,6 +266,10 @@ export class RoomFoes {
   step(nowMs, players) {
     const dt = this.lastMs == null ? SIM_TICK_MS / 1000 : foeFrameDt(Math.max(0, nowMs - this.lastMs) / 1000);
     this.lastMs = this.nowMs = nowMs;
+    if (this.keptDead) {
+      settleKeptDead(this, nowMs);
+      this.keptDead = false;
+    }
     if (!this.foes.length && !this.rest.size) return;
     this._respawn(nowMs);
     const bodies = [];
@@ -459,6 +474,13 @@ export class RoomFoes {
     if (f.gender === 'female') r.x = 1;
     if (isClassEnemyId(f.t) && Number.isInteger(e.level)) r.l = Math.max(0, Math.min(FOE_LEVEL_MAX, e.level));
     if (f.dead && f.killedBy?.rid && nowMs - f.killedMs <= KILLED_BY_MS) r.v = f.killedBy.rid;
+    // The room's marks, which a client built at another level takes over its own picks.
+    if (full || !f.marksSent) {
+      const mark = this.loot.markOf(f);
+      r.z = mark.elite ? 1 : 0;
+      if (mark.champion !== null) r.cp = mark.champion;
+      f.marksSent = true;
+    }
     const key = `${r.f},${r.y},${r.h},${r.d},${r.a},${r.m},${r.g},${r.v ?? ''}`;
     if (!full && f.sent === key && f.maxSent) return null;
     if ((full || !f.maxSent) && !f.dead && Number.isFinite(e.maxHealth) && e.maxHealth >= 1) {

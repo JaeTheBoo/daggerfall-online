@@ -7,7 +7,6 @@
 import {
   answerRoomClaim,
   baseSignature,
-  claimOf,
   judgeRoomClaim,
   pieceCount,
   roomBaseLevel,
@@ -18,6 +17,7 @@ import {
   sameRoomTerms,
   seededRolls,
   ROOM_ANSWERS_KEPT,
+  ROOM_LEVEL_MAX,
 } from '../../src/systems/roomLoot.js';
 import { lootPileMarkers, lootPlace, rollContainerBase } from '../../src/scenes/roomBaseRoll.js';
 import { rollRoomBonus } from '../../src/scenes/hostCombat.js';
@@ -33,6 +33,7 @@ import { grantUid } from '../../src/systems/loot/grantUid.js';
 import { CORPSE_ACTIVATION_DISTANCE, TREASURE_ACTIVATION_DISTANCE } from '../../src/player/activate.js';
 import { dungeonRespawnDue } from '../../src/systems/dungeon/dungeonRespawn.js';
 import { GS_LOOT_WORDS_MAX } from '../../src/net/gsWire.js';
+import { REALM_CHARACTER_RE } from '../../src/net/identityToken.js';
 import { pieceWealth } from '../../server-account/src/judge.js';
 import { asOnlinePage, lootReady } from './lootRolls.js';
 import { stockSheet } from './character.js';
@@ -43,11 +44,53 @@ export const LOOT_REACH_SLACK_M = 1.5;
 export const LOOT_UP_M = 3;
 /** The height over a container's feet that its line of sight is drawn to. */
 const LOOT_SIGHT_M = 0.5;
+/** The height over a claimer's feet that its line of sight starts from: its chest, as a foe's blow reads it. */
+const LOOT_EYE_M = 1;
+/** A wall this close to the end of the line stands behind the container, not between. */
+const LOOT_SIGHT_SLACK_M = 0.05;
+/** Claim frames a seat may send a second, and the most it may bank: a Take all over a few containers fits. */
+export const LOOT_CLAIMS_HZ = 10;
+export const LOOT_CLAIMS_BURST = 40;
+/** The answers a container keeps for each seat, and the seats it keeps them for. */
+export const LOOT_LEDGER_KEPT = ROOM_ANSWERS_KEPT * 4;
+export const LOOT_LEDGER_SEATS = 32;
 /** Why a claim was refused, as the leave line counts them. */
-export const LOOT_REFUSALS = Object.freeze(['unborn', 'stale', 'skew', 'name', 'dead', 'far', 'wall', 'put', 'bonus']);
+export const LOOT_REFUSALS = Object.freeze(['unborn', 'rate', 'stale', 'skew', 'dead', 'far', 'wall', 'put', 'bonus', 'unread']);
 
 /** The fighters a body's sigils are rolled for, as the room's terms carry them. */
 const fightCount = (count) => Math.max(1, Math.min(8, Math.trunc(count) || 1));
+/** Whose a ledger's answers are: the seat's account and its realm character. A claim's id names nobody here. */
+const ledgerWho = (seat) => `${seat.account}|${seat.ci ?? ''}`;
+/** A container with nothing rolled and nothing taken. */
+const newBox = (canon, holder, terms) => ({ canon, holder, terms, state: roomState(terms), base: null, bonus: new Map(), kept: null, takenAt: null, ledger: new Map() });
+/** One `loot` frame. */
+const lootFrame = (l, b, u) => ({ t: 'loot', l, ...(b.length ? { b } : {}), ...(u.length ? { u } : {}) });
+/** Appends `item` to a seat's list in `map`. */
+const tell = (map, seat, item) => {
+  const list = map.get(seat);
+  if (list) list.push(item);
+  else map.set(seat, [item]);
+};
+
+/**
+ * A seat's loot from its token and its read (character.js createSeatSource). Its character is the token's realm
+ * character, whether a record came or not. The places its bonus spent are its record's, so its bonus waits until the
+ * read has answered: a read handed in late (`read.late`) answers when it comes, and a refused one never does. With no
+ * account service (`asked` false) there is no record to wait for.
+ * @param {any} seat @param {{ who: any, read: any, asked: boolean }} deps
+ */
+export function standLootSeat(seat, { who, read, asked }) {
+  seat.ci = who?.rc === 1 && typeof who.ci === 'string' && REALM_CHARACTER_RE.test(who.ci) ? who.ci : null;
+  seat.renown = Number.isInteger(who?.lv) ? who.lv : null;
+  seat.lootSpent = read?.record?.lootSpent ?? null;
+  seat.lootRead = !asked || (!!read && !read.refused && !read.late);
+  read?.late?.then((answer) => {
+    if (!answer || answer.refused || seat.left) return;
+    seat.lootSpent = answer.record?.lootSpent ?? null;
+    if (Number.isInteger(answer.record?.level)) seat.level = answer.record.level;
+    seat.lootRead = true;
+  });
+}
 
 export class RoomLoot {
   /**
@@ -61,33 +104,51 @@ export class RoomLoot {
     this.clock = clock;
     /** @type {import('../../src/scenes/roomBaseRoll.js').LootPlace | null} */
     this.place = null;
-    /** canon -> the container: its holder and where it stands, its terms and state, its base once rolled, each seat's bonus. */
+    /** canon -> the container: its holder and where it stands, its terms and state, its base once rolled, each character's bonus, each seat's answers. */
     this.boxes = new Map();
-    /** Per layout record, the champion and elite marks the client's build gives it. */
+    /** Per layout record, the champion and elite marks the server picked for the room. */
     this.marks = new Map();
     /** The room's seats, as the room last stepped them. */
     this.players = new Map();
-    /** The containers whose word changed since the last flush, with the verdicts the word carries. */
-    this.pending = new Map();
-    /** Per seat, the bonus lists it is owed. */
+    /** The containers whose word changed since the last flush. */
+    this.pending = new Set();
+    /** Per seat: the verdicts on its own claims, by container; the ids of the pieces granted it; the bonus lists it is owed. */
+    this.told = new Map();
+    this.uids = new Map();
     this.bonusRows = new Map();
     /** Seats welcomed since the last flush, which are owed every container's word. */
     this.owed = new Set();
+    /** Per seat whose read has not answered, the containers it opened, whose bonus it gets once it has. */
+    this.waiting = new Map();
+    /** Per seat, its bank of claim frames. */
+    this.banks = new WeakMap();
     /** How many bases and bonuses were rolled, and why claims were refused. */
     this.rolled = 0;
     this.refused = Object.fromEntries(LOOT_REFUSALS.map((why) => [why, 0]));
   }
 
-  /** The layout stands: each record's marks, as the client's build gives them, and each pile's terms. */
-  async laidOut(records) {
-    await lootReady();
-    const { location, dungeon } = this.foes.level;
-    this.place = lootPlace({ location, superTier: location.superTier === true });
+  /** The room's champion and elite marks over the layout's records, picked once on the server for every client. */
+  mark(records) {
+    const { location } = this.foes.level;
     const marked = records.map((record) => ({ ...record }));
     const id = this.foes.place.locationId;
     markDungeonChampions(marked, id);
     pickDungeonElites(marked, id, { elite: location.elite === true, count: null, classLevel: Infinity });
     records.forEach((record, i) => this.marks.set(record, { champion: marked[i].champion, eliteFoe: marked[i].eliteFoe }));
+  }
+
+  /** A layout foe's marks: its champion's trait index or null, and whether it stands as an elite. */
+  markOf(foe) {
+    const marks = foe.enc ? null : this.marks.get(foe.src);
+    const elite = !!marks?.eliteFoe && eliteEligible(foe.entity, { checkLevel: false });
+    return { champion: Number.isInteger(marks?.champion) ? marks.champion : null, elite };
+  }
+
+  /** The layout stands: each pile's terms. */
+  async laidOut() {
+    await lootReady();
+    const { location, dungeon } = this.foes.level;
+    this.place = lootPlace({ location, superTier: location.superTier === true });
     lootPileMarkers(dungeon.blocks).forEach((pile, i) => this._mint(`loot:${i}`, { pile, pos: pile.pos }, 1));
   }
 
@@ -108,8 +169,8 @@ export class RoomLoot {
   _mint(canon, holder, fighters) {
     const wall = Math.trunc(this.clock());
     const terms = { g: wall, lv: this.level(), n: fighters, tm: wall };
-    this.boxes.set(canon, { canon, holder, terms, state: roomState(terms), base: null, bonus: new Map(), takenAt: null, asked: new Set() });
-    this.pending.set(canon, []);
+    this.boxes.set(canon, newBox(canon, holder, terms));
+    this.pending.add(canon);
   }
 
   /** The level the room's terms carry: the reference level over every seat in the room. */
@@ -118,17 +179,16 @@ export class RoomLoot {
     return levels.length ? roomBaseLevel(levels[0], levels.slice(1)) : roomBaseLevel(this.foes.playerLevel ?? 1);
   }
 
-  /** The container's base, rolled once for its terms. */
+  /** The container's base, rolled once for its terms. A body's marks are the room's, which every client takes. */
   _base(box) {
     if (box.base) return box.base;
     const name = roomContainerName(this.foes.key, box.canon, box.terms.g);
     const foe = box.holder.foe;
     let holder = { pile: box.holder.pile };
     if (foe) {
-      const marks = foe.enc ? {} : (this.marks.get(foe.src) ?? {});
-      const src = { ...foe.src, ...marks };
-      const eliteFoe = !!marks.eliteFoe && eliteEligible(foe.entity, { checkLevel: false });
-      holder = { foe: { entity: foe.entity, mobileType: foe.t, src, eliteFoe } };
+      const mark = foe.enc ? null : this.markOf(foe);
+      const src = mark ? { ...foe.src, champion: mark.champion ?? undefined, eliteFoe: mark.elite } : foe.src;
+      holder = { foe: { entity: foe.entity, mobileType: foe.t, src, eliteFoe: !!mark?.elite } };
     }
     box.base = asOnlinePage(() => rollContainerBase(/** @type {any} */ (this.place), holder, name, box.terms));
     this.rolled++;
@@ -136,37 +196,42 @@ export class RoomLoot {
   }
 
   /**
-   * A seat's own bonus over a container's base. It uses the dice of the base's name and the seat's character, at
-   * the seat's Luck, Renown and level. The places its character took before are the record's; the ones it takes
-   * here are added.
+   * A seat's own bonus over a container's base, or null for a seat with no realm character. It uses the dice of the
+   * base's name and the character, at the seat's Luck, Renown and level. The places the character's record spent are
+   * spent, and so are the ones taken here.
    */
   _bonus(box, seat) {
-    const who = seat.ci ?? seat.account;
-    const had = box.bonus.get(who);
-    if (had) return had;
+    const who = seat.ci;
+    if (!who) return null;
     const base = this._base(box);
     const key = `${base.name}|${who}`;
-    const foe = box.holder.foe;
-    const pile = !!box.holder.pile;
-    const roll = () =>
-      rollRoomBonus({
-        rolls: seededRolls(key),
-        player: seat.sheet ?? stockSheet(),
-        pile,
-        deepPile: pile && isDeepPileKey(/** @type {any} */ (this.place).lootKey),
-        rejects: base.rejects,
-        basics: foe ? ENEMY_BASICS[foe.t] : null,
-        mobileType: foe?.t ?? null,
-        champion: base.champion ?? null,
-        level: foe && !foe.entity.isClass ? foe.entity.level : base.terms.lv,
-        lootCap: base.lootCap,
-        baseItems: base.items,
-        fighters: base.terms.n ?? 1,
-      });
-    const pieces = asOnlinePage(() => withRollerLevel(seat.level ?? 1, roll), seat.renown ?? null);
-    const own = { pieces, spent: new Set(seat.lootSpent?.get(key) ?? []), sent: false };
-    box.bonus.set(who, own);
-    this.rolled++;
+    let own = box.bonus.get(who);
+    if (!own) {
+      const foe = box.holder.foe;
+      const pile = !!box.holder.pile;
+      const roll = () =>
+        rollRoomBonus({
+          rolls: seededRolls(key),
+          player: seat.sheet ?? stockSheet(),
+          pile,
+          deepPile: pile && isDeepPileKey(/** @type {any} */ (this.place).lootKey),
+          rejects: base.rejects,
+          basics: foe ? ENEMY_BASICS[foe.t] : null,
+          mobileType: foe?.t ?? null,
+          champion: base.champion ?? null,
+          level: foe && !foe.entity.isClass ? foe.entity.level : base.terms.lv,
+          lootCap: base.lootCap,
+          baseItems: base.items,
+          fighters: base.terms.n ?? 1,
+        });
+      const level = Math.max(1, Math.min(ROOM_LEVEL_MAX, Math.trunc(Number(seat.level)) || 1));
+      const pieces = asOnlinePage(() => withRollerLevel(level, roll), seat.renown ?? null);
+      const kept = box.kept?.get(who);
+      own = { pieces, h: baseSignature(pieces), spent: new Set(kept?.spent ?? []), left: new Map(kept?.left ?? []), sentTo: new WeakSet() };
+      box.bonus.set(who, own);
+      this.rolled++;
+    }
+    for (const place of seat.lootSpent?.get(key) ?? []) own.spent.add(place);
     return own;
   }
 
@@ -178,150 +243,262 @@ export class RoomLoot {
     const reach = box.holder.pile ? TREASURE_ACTIVATION_DISTANCE : CORPSE_ACTIVATION_DISTANCE;
     const ground = Math.hypot(at[0] - motor.pos[0], at[2] - motor.pos[2]);
     if (ground > reach + LOOT_REACH_SLACK_M || Math.abs(at[1] - motor.pos[1]) > LOOT_UP_M) return 'far';
-    return this.foes._clear(motor.pos, [at[0], at[1] + LOOT_SIGHT_M, at[2]]) ? null : 'wall';
+    const eye = [motor.pos[0], motor.pos[1] + LOOT_EYE_M, motor.pos[2]];
+    return this._sight(eye, [at[0], at[1] + LOOT_SIGHT_M, at[2]]) ? null : 'wall';
+  }
+
+  /** Whether no wall stands on the line from `from` to `to`, the line aimed from its own start. */
+  _sight(from, to) {
+    const d = [to[0] - from[0], to[1] - from[1], to[2] - from[2]];
+    const len = Math.hypot(d[0], d[1], d[2]);
+    if (len < 1e-6) return true;
+    return !(this.foes.level.collider.raycast(from, [d[0] / len, d[1] / len, d[2] / len], len) < len - LOOT_SIGHT_SLACK_M);
+  }
+
+  /** Whether a seat's bank holds a claim frame, refilled at LOOT_CLAIMS_HZ. */
+  _admit(seat) {
+    const now = this.clock();
+    let bank = this.banks.get(seat);
+    if (!bank) this.banks.set(seat, (bank = { n: LOOT_CLAIMS_BURST, at: now }));
+    bank.n = Math.min(LOOT_CLAIMS_BURST, bank.n + (Math.max(0, now - bank.at) / 1000) * LOOT_CLAIMS_HZ);
+    bank.at = now;
+    if (bank.n < 1) return false;
+    bank.n -= 1;
+    return true;
+  }
+
+  /** A seat's answers on a container, the most recently used seat's kept last. */
+  _ledger(box, seat) {
+    const who = ledgerWho(seat);
+    const ledger = box.ledger.get(who) ?? new Map();
+    box.ledger.delete(who);
+    box.ledger.set(who, ledger);
+    if (box.ledger.size > LOOT_LEDGER_SEATS) box.ledger.delete(box.ledger.keys().next().value);
+    return ledger;
   }
 
   /**
    * A seat's claim frame (gsWire.js readGsClaim). Its takes are judged in the order they came, its puts are refused,
-   * and its bonus claims are judged against its own bonus alone. A claim answered before is answered again from the
+   * and its bonus claims are judged against its own bonus alone. Every claim is keyed by the seat's account and
+   * character, so one seat's ids never reach another's answers. A claim answered before is answered again from the
    * ledger, once. A frame with no claims is an open, which rolls the seat's bonus and sends it when the seat stands
    * at the container. Answers the verdicts.
    * @returns {[string, number][]}
    */
   claim(seat, read) {
+    if (!this._admit(seat)) return this._refuse('rate', seat, read.k, null) ?? [];
     const box = this.boxes.get(read.k);
     if (!box) return this._refuse('unborn', seat, read.k, null) ?? [];
     const claims = [...read.q, ...read.a, ...read.bq];
-    if (!claims.length) {
-      const far = this.refusal(seat, box);
-      if (far) return this._refuse(far, seat, box.canon, null) ?? [];
-      this._bonus(box, seat);
-      this._say(box, seat, []);
-      return [];
-    }
+    if (!claims.length) return this._open(box, seat) ?? [];
+    const who = ledgerWho(seat);
+    const ledger = this._ledger(box, seat);
     /** @type {[string, number][]} */
     const verdicts = [];
     const fresh = [];
+    const seen = new Set();
     for (const claim of claims) {
-      if (!box.state.answers.has(claim.id)) fresh.push(claim);
-      else if (!box.asked.has(claim.id)) {
-        box.asked.add(claim.id);
-        verdicts.push([claim.id, /** @type {number} */ (box.state.answers.get(claim.id))]);
+      if (seen.has(claim.id)) continue;
+      seen.add(claim.id);
+      const id = `${who}|${claim.id}`;
+      const had = ledger.get(claim.id) ?? (box.state.answers.has(id) ? { g: box.state.answers.get(id), asked: false } : null);
+      if (!had) fresh.push({ ...claim, id });
+      else if (!had.asked) {
+        had.asked = true;
+        ledger.set(claim.id, had);
+        verdicts.push([claim.id, had.g]);
       }
     }
-    if (box.asked.size > ROOM_ANSWERS_KEPT * 4) box.asked.delete(/** @type {string} */ (box.asked.values().next().value));
     const base = fresh.length ? this._base(box) : box.base;
     const why = !fresh.length ? null : !sameRoomTerms(read, box.terms) ? 'stale' : read.h !== undefined && read.h !== base.h ? 'skew' : this.refusal(seat, box);
-    for (const claim of fresh) {
-      const refused = why ?? (seat.rid != null && !claimOf(claim.id, seat.rid) ? 'name' : 'it' in claim ? 'put' : null);
+    for (const keyed of fresh) {
+      const own = keyed.id.slice(who.length + 1);
+      const refused = why ?? ('it' in keyed ? 'put' : null);
+      let g = 0;
       if (refused) {
-        answerRoomClaim(box.state, claim.id, 0);
-        verdicts.push([claim.id, 0]);
-        this._refuse(refused, seat, box.canon, claim);
-      } else if ('bp' in claim) verdicts.push([claim.id, this._takeBonus(box, seat, claim)]);
-      else verdicts.push([claim.id, this._take(box, base, seat, claim)]);
+        answerRoomClaim(box.state, keyed.id, 0);
+        this._refuse(refused, seat, box.canon, own);
+      } else if ('bp' in keyed) g = this._takeBonus(box, seat, keyed, own);
+      else g = this._take(box, base, seat, keyed, own);
+      ledger.set(own, { g, asked: false });
+      while (ledger.size > LOOT_LEDGER_KEPT) ledger.delete(ledger.keys().next().value);
+      verdicts.push([own, g]);
     }
-    this._say(box, seat, verdicts);
+    if (fresh.length) this.pending.add(box.canon);
+    for (const verdict of verdicts) tell(this.told, seat, [box.canon, verdict]);
     return verdicts;
   }
 
-  /** A base place, judged by the room's rule. The server stores no piece, so a claim on a stored one is refused. */
-  _take(box, base, seat, claim) {
-    const piece = claim.p !== undefined ? base.items[claim.p] : null;
-    const granted = piece ? judgeRoomClaim(box.state, base.items.length, base.full, claim, (item) => !neverPeerHanded(item)) : 0;
-    if (!piece) answerRoomClaim(box.state, claim.id, 0);
-    if (granted > 0) this._grant(box, seat, claim.p, false, piece, granted);
-    return granted;
+  /** An open: the seat's bonus, once it stands at the container and its read has answered. */
+  _open(box, seat) {
+    const far = this.refusal(seat, box);
+    if (far) return this._refuse(far, seat, box.canon, null);
+    if (!seat.ci) return null;
+    if (!seat.lootRead) {
+      const canons = this.waiting.get(seat) ?? new Set();
+      this.waiting.set(seat, canons.add(box.canon));
+      return null;
+    }
+    this._bonus(box, seat);
+    this._row(box, seat);
+    return null;
   }
 
-  /** A place of the seat's own bonus: granted whole, once, when the claim names the bonus the server rolled. Another
-   *  seat's claim reads its own bonus, never this one. */
-  _takeBonus(box, seat, claim) {
-    const own = this._bonus(box, seat);
-    const piece = own.pieces[claim.bp];
-    const other = claim.bh !== undefined && claim.bh !== baseSignature(own.pieces);
-    if (!piece || own.spent.has(claim.bp) || other) {
-      answerRoomClaim(box.state, claim.id, 0);
-      this._refuse('bonus', seat, box.canon, claim);
+  /** A base place, judged by the room's rule. The server stores no piece, so a claim on a stored one is refused. */
+  _take(box, base, seat, keyed, id) {
+    const piece = keyed.p !== undefined ? base.items[keyed.p] : null;
+    if (!piece) {
+      answerRoomClaim(box.state, keyed.id, 0);
       return 0;
     }
-    const granted = Math.min(claim.n, pieceCount(piece));
-    own.spent.add(claim.bp);
-    answerRoomClaim(box.state, claim.id, granted);
-    this._grant(box, seat, claim.bp, true, piece, granted);
+    const full = Number.isInteger(base.full[keyed.p]) ? base.full[keyed.p] : 1;
+    const have = box.state.taken.has(keyed.p) ? 0 : (box.state.counts.get(keyed.p) ?? full);
+    const granted = judgeRoomClaim(box.state, base.items.length, base.full, keyed, (item) => !neverPeerHanded(item));
+    if (granted > 0) this._grant(box, seat, { place: keyed.p, bonus: false, piece, granted, before: full - have, id });
     return granted;
   }
 
-  /** A granted take goes to the grant feed, at once: the piece as the claimer receives it, stamped with the grant's
-   *  id. The record is a copy that nothing here holds, so the feed may keep it as it is. */
-  _grant(box, seat, place, bonus, piece, granted) {
+  /** A place of the seat's own bonus, when the claim names the bonus the server rolled. A stack is spent once its
+   *  count is gone, and the count left stays the seat's. Another seat's claim reads its own bonus, never this one. */
+  _takeBonus(box, seat, keyed, id) {
+    const own = seat.lootRead ? this._bonus(box, seat) : null;
+    const piece = own?.pieces[keyed.bp];
+    const why = !seat.lootRead ? 'unread' : !piece || own.spent.has(keyed.bp) || (keyed.bh !== undefined && keyed.bh !== own.h) ? 'bonus' : null;
+    if (why) {
+      answerRoomClaim(box.state, keyed.id, 0);
+      this._refuse(why, seat, box.canon, id);
+      return 0;
+    }
+    const full = pieceCount(piece);
+    const have = own.left.get(keyed.bp) ?? full;
+    const granted = Math.min(keyed.n, have);
+    if (granted >= have) {
+      own.spent.add(keyed.bp);
+      own.left.delete(keyed.bp);
+    } else own.left.set(keyed.bp, have - granted);
+    answerRoomClaim(box.state, keyed.id, granted);
+    this._grant(box, seat, { place: keyed.bp, bonus: true, piece, granted, before: full - have, id });
+    return granted;
+  }
+
+  /**
+   * A granted take: its id goes to the claimer, and the grant to the grant feed at once. The id hashes where the piece
+   * came from, and for a stack or gold the count that place granted before, so each grant has its own. The record is
+   * a copy that nothing here holds, so the feed may keep it as it is.
+   */
+  _grant(box, seat, { place, bonus, piece, granted, before, id }) {
     box.takenAt = Math.trunc(this.clock());
-    if (!this.onGrant) return;
     const ci = seat.ci ?? null;
     const room = this.foes.key;
-    const uid = grantUid({ room, canon: box.canon, g: box.terms.g, bonus, p: place, ci });
+    const stack = isGoldPieces(piece) || Number.isInteger(piece.stackCount);
+    const uid = grantUid({ room, canon: box.canon, g: box.terms.g, bonus, p: place, ci, ...(stack ? { before } : {}) });
+    tell(this.uids, seat, [id, uid]);
+    if (!this.onGrant) return;
     const gold = isGoldPieces(piece) ? granted : 0;
     const item = gold ? null : globalThis.structuredClone({ ...piece, ...(Number.isInteger(piece.stackCount) ? { stackCount: granted } : {}), uid });
     const worth = gold || pieceWealth(item);
     this.onGrant({ uid, account: seat.account, ci, room, canon: box.canon, g: box.terms.g, p: place, bonus, item, gold, worth, at: box.takenAt });
   }
 
-  _refuse(why, seat, canon, claim) {
+  _refuse(why, seat, canon, id) {
     this.refused[why]++;
-    this.log(`loot: ${seat.name ?? '?'} in ${this.foes.key} refused ${claim?.id ?? 'a claim'} on ${canon}: ${why}`);
+    if (why !== 'rate') this.log(`loot: ${seat.name ?? '?'} in ${this.foes.key} refused ${id ?? 'a claim'} on ${canon}: ${why}`);
     return null;
   }
 
-  /** Verdicts go into the container's next word to every seat. The claimer's own bonus goes to it alone. */
-  _say(box, seat, verdicts) {
-    if (verdicts.length) this.pending.set(box.canon, [...(this.pending.get(box.canon) ?? []), ...verdicts]);
-    const own = box.bonus.get(seat.ci ?? seat.account);
-    if (!own || own.sent) return;
-    own.sent = true;
-    const rows = this.bonusRows.get(seat) ?? [];
-    rows.push([box.canon, box.terms.g, own.pieces]);
-    this.bonusRows.set(seat, rows);
+  /** The seat's own bonus goes to it alone, once a seat: its places at the counts left, and the signature it was rolled with. */
+  _row(box, seat) {
+    const own = seat.ci ? box.bonus.get(seat.ci) : null;
+    if (!own || own.sentTo.has(seat)) return;
+    own.sentTo.add(seat);
+    const pieces = own.pieces.map((piece, i) => (own.left.has(i) ? { ...piece, stackCount: own.left.get(i) } : piece));
+    tell(this.bonusRows, seat, [box.canon, box.terms.g, pieces, own.h]);
   }
 
   /** The room's word about a container, as its host says it. The server stores no piece, so none is said. */
-  word(box, verdicts = []) {
-    return roomWord(box.canon, box.state, box.base?.h, { s: [], si: [] }, null, verdicts.slice(-ROOM_ANSWERS_KEPT));
+  word(box) {
+    return roomWord(box.canon, box.state, box.base?.h, { s: [], si: [] }, null, []);
   }
 
-  /** A seat was welcomed: it is owed every container's word at the next flush. */
+  /** A seat was welcomed: it is owed every container's word at the next flush, and every bonus its character has here. */
   welcome(seat) {
     this.owed.add(seat);
+    if (seat.ci) for (const box of this.boxes.values()) this._row(box, seat);
   }
 
   /**
-   * Once a tick. The words that changed go to every welcomed seat, and each seat's bonus goes to it alone. A seat
-   * that joined gets every container's word. With nothing waiting, this is three size checks. Answers frames sent.
+   * Once a tick. The words that changed go to every welcomed seat, a seat's verdicts and its pieces' ids to it alone,
+   * and so does its bonus. A seat that joined gets every container's word. With nothing waiting, this is a few size
+   * checks. Answers frames sent.
    * @param {Map<string, any>} players
    */
   flush(players) {
     this.players = players;
-    if (!this.pending.size && !this.owed.size && !this.bonusRows.size) return 0;
-    const words = [];
-    for (const [canon, verdicts] of this.pending) if (this.boxes.has(canon)) words.push(this.word(this.boxes.get(canon), verdicts));
+    if (this.waiting.size) this._serveWaiting();
+    if (!this.pending.size && !this.owed.size && !this.told.size && !this.bonusRows.size && !this.uids.size) return 0;
+    const words = new Map();
+    for (const canon of this.pending) if (this.boxes.has(canon)) words.set(canon, this.word(this.boxes.get(canon)));
     this.pending.clear();
     // A seat that left before it stood is owed nothing.
     for (const seat of this.owed) if (players.get(seat.account) !== seat) this.owed.delete(seat);
-    /** @type {any[] | null} */
+    /** @type {Map<string, any> | null} */
     let whole = null;
     let sent = 0;
     for (const seat of players.values()) {
       if (!seat.shadow) continue;
-      const list = this.owed.delete(seat) ? (whole ??= [...this.boxes.values()].map((box) => this.word(box))) : words;
-      const rows = this.bonusRows.get(seat) ?? [];
-      this.bonusRows.delete(seat);
-      for (let at = 0; at < Math.max(list.length, rows.length); at += GS_LOOT_WORDS_MAX) {
-        const bonus = rows.slice(at, at + GS_LOOT_WORDS_MAX);
-        seat.send({ t: 'loot', l: list.slice(at, at + GS_LOOT_WORDS_MAX), ...(bonus.length ? { b: bonus } : {}) });
-        sent++;
+      const list = this._wordsFor(seat, this.owed.delete(seat) ? (whole ??= new Map([...this.boxes.values()].map((box) => [box.canon, this.word(box)]))) : words);
+      sent += this._send(seat, list, this.bonusRows.get(seat) ?? [], this.uids.get(seat) ?? []);
+    }
+    this.told.clear();
+    this.bonusRows.clear();
+    this.uids.clear();
+    return sent;
+  }
+
+  /** A seat's words: the room's, each container it has verdicts on carrying them, ROOM_ANSWERS_KEPT a word. */
+  _wordsFor(seat, words) {
+    const told = new Map();
+    for (const [canon, verdict] of this.told.get(seat) ?? []) told.set(canon, [...(told.get(canon) ?? []), verdict]);
+    const list = [];
+    for (const [canon, w] of words) if (!told.has(canon)) list.push(w);
+    for (const [canon, verdicts] of told) {
+      const box = this.boxes.get(canon);
+      if (!box) continue;
+      const w = words.get(canon) ?? this.word(box);
+      for (let at = 0; at < verdicts.length; at += ROOM_ANSWERS_KEPT) list.push({ ...w, y: verdicts.slice(at, at + ROOM_ANSWERS_KEPT) });
+    }
+    return list;
+  }
+
+  /** A seat's frames, GS_LOOT_WORDS_MAX of each part a frame. Its pieces' ids and its bonus ride ahead of the words when
+   *  they do not fit the first frame, so no verdict lands before its piece's id. */
+  _send(seat, list, rows, uids) {
+    const most = GS_LOOT_WORDS_MAX;
+    const frames = [];
+    let lead = { rows, uids };
+    if (rows.length > most || uids.length > most) {
+      for (let at = 0; at < Math.max(rows.length, uids.length); at += most) frames.push(lootFrame([], rows.slice(at, at + most), uids.slice(at, at + most)));
+      lead = { rows: [], uids: [] };
+    }
+    for (let at = 0; at < list.length || (at === 0 && (lead.rows.length || lead.uids.length)); at += most) {
+      frames.push(lootFrame(list.slice(at, at + most), at ? [] : lead.rows, at ? [] : lead.uids));
+    }
+    for (const frame of frames) seat.send(frame);
+    return frames.length;
+  }
+
+  /** The bonus of each container a seat opened before its read answered, once it has. */
+  _serveWaiting() {
+    for (const [seat, canons] of this.waiting) {
+      if (seat.left || this.players.get(seat.account) !== seat) this.waiting.delete(seat);
+      else if (seat.lootRead) {
+        this.waiting.delete(seat);
+        for (const canon of canons) {
+          const box = this.boxes.get(canon);
+          if (box && this._bonus(box, seat)) this._row(box, seat);
+        }
       }
     }
-    this.bonusRows.clear();
-    return sent;
   }
 
   /** Once a respawn sweep: a pile emptied longer ago than the dungeon's respawn time is minted again, and the body of
@@ -332,6 +509,38 @@ export class RoomLoot {
       if (box.holder.foe?.enc && this.foes.rest.get(box.holder.foe.i) !== box.holder.foe) this.rose(box.canon);
       if (!box.holder.pile || !box.base || box.takenAt === null || !roomEmptied(box.state, box.base.items.length)) continue;
       if (dungeonRespawnDue(box.takenAt, wall, this.foes.respawnMs)) this._mint(box.canon, box.holder, 1);
+    }
+  }
+
+  /** What the loot keeps when its room is dropped: each pile's and layout body's terms and takes, where the body lies,
+   *  and each character's bonus places spent and the counts left. An encounter's body goes with its room. */
+  keep() {
+    const out = [];
+    for (const box of this.boxes.values()) {
+      if (box.holder.foe?.enc) continue;
+      const bonus = new Map([...(box.kept ?? [])].map(([who, b]) => [who, [b.spent, b.left]]));
+      for (const [who, own] of box.bonus) bonus.set(who, [[...own.spent], [...own.left]]);
+      const { taken, counts } = box.state;
+      out.push({ canon: box.canon, pos: [...box.holder.pos], terms: { ...box.terms }, taken: [...taken], counts: [...counts], takenAt: box.takenAt, bonus: [...bonus].map(([who, [spent, left]]) => [who, spent, left]) });
+    }
+    return out;
+  }
+
+  /** The containers a dropped room kept, back over the new build's: a pile's in its place, a body's on its foe, which
+   *  the room stood dead again first. */
+  restore(kept) {
+    for (const k of kept) {
+      const [kind, at] = String(k.canon).split(':');
+      const foe = kind === 'corpse' ? this.foes.foes[Number(at)] : null;
+      const holder = kind === 'loot' ? this.boxes.get(k.canon)?.holder : foe?.dead ? { foe, pos: k.pos } : null;
+      if (!holder) continue;
+      const box = newBox(k.canon, holder, k.terms);
+      for (const place of k.taken) box.state.taken.add(place);
+      for (const [place, n] of k.counts) box.state.counts.set(place, n);
+      box.takenAt = k.takenAt;
+      box.kept = new Map(k.bonus.map(([who, spent, left]) => [who, { spent, left }]));
+      this.boxes.set(k.canon, box);
+      this.pending.add(k.canon);
     }
   }
 

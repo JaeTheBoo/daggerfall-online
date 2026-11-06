@@ -157,7 +157,7 @@ export function createGsShadowHost(motor, session, modes = null, { mint = (room)
           sendActs(liveActions(modes)?.collectSaveData());
           log(`[gs] shadowing ${room}${enforce ? ': the server corrects movement' : ''}`);
           foes.welcome(frame.foes === true);
-          loot.welcome(frame.loot);
+          loot.welcome(frame.loot, frame.lb === 1);
         } else if (frame.t === 'foes') foes.apply(frame.data);
         else if (frame.t === 'loot') loot.apply(frame);
         else if (frame.t === 'harm') foes.harm(frame);

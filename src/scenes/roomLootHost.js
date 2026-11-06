@@ -45,7 +45,6 @@ export function createRoomLoot(host) {
   const _roomBase = new Map();      // canon -> the base this client computed for the container's current terms
   const _roomState = new Map();     // canon -> the room's word as this client knows it (roomLoot.js roomState)
   const _roomBonus = new Map();     // canon -> this player's bonus over that base
-  const _roomAsked = new Map();     // canon -> the generation the game server was last asked this player's bonus of
   const _roomComposed = new Map();  // canon -> the base the container's list was last composed from
   const _roomUnbornAt = new Map();  // canon -> when the sweep first found the container born with no terms (its own clock)
   const _roomPending = new Map();   // canon -> a word that came before its body fell here
@@ -155,11 +154,13 @@ export function createRoomLoot(host) {
     }
     const name = roomContainerName(host._locationKey, canon, terms.g);
     const was = _roomBase.get(canon);
-    if (was && was.name === name && sameRoomTerms(was.terms, terms)) return was;
     const h = roomBaseHolder(canon);
+    const marks = h?.foe ? `${h.foe.src?.eliteFoe ? 1 : 0}|${h.foe.src?.champion ?? ''}` : '';   // a body's marks, which the game server's stream may change (gsFoeMarks.js)
+    if (was && was.name === name && sameRoomTerms(was.terms, terms) && was.marks === marks) return was;
     if (!h) return null;
-    const foe = h.foe && { entity: h.foe.entity, mobileType: h.foe.mobileType, src: h.foe.src };
+    const foe = h.foe && { entity: h.foe.entity, mobileType: h.foe.mobileType, src: h.foe.src, ...(gsJudges(canon) ? { eliteFoe: !!h.foe.src?.eliteFoe } : {}) };   // the server's elite mark is its record's
     const rec = rollContainerBase(lootPlace, h.pile ? { pile: h.pile } : { foe }, name, terms);
+    rec.marks = marks;
     _roomBase.set(canon, rec);
     _roomBonus.delete(canon);
     return rec;
@@ -174,18 +175,21 @@ export function createRoomLoot(host) {
     const who = playerEntity?.characterId ?? opts.selfId?.() ?? 'me';
     const key = `${base.name}|${who}`;
     const was = _roomBonus.get(canon);
-    const sent = gsLoot()?.bonus.get(canon);
+    const lane = gsJudges(canon) ? gsLoot() : null;
+    const sent = lane?.bonus.get(canon);
     const served = sent && sent.g === base.terms.g ? sent : null;   // the game server's roll of this player's bonus
-    if (was && was.key === key && (was.served ?? null) === served) return was;
+    const none = gsJudges(canon) && !lane?.served;   // a character the game server rolls no bonus for shows none
+    if (was && was.key === key && (was.served ?? null) === served && was.none === none) return was;
     const h = roomBaseHolder(canon);
     const f = h?.foe ?? null;
-    const pieces = served ? served.pieces.map((piece) => ({ ...piece })) : rollRoomBonus({   // hostCombat.js: the knobs' one home, at this player's own stage and Luck
+    const pieces = none ? [] : served ? served.pieces.map((piece) => ({ ...piece })) : rollRoomBonus({   // hostCombat.js: the knobs' one home, at this player's own stage and Luck
       rolls: seededRolls(key), player: playerEntity, pile: !!h?.pile, deepPile: !!h?.pile && isDeepPileKey(host.lootKey), rejects: base.rejects,
       basics: f ? ENEMY_BASICS[f.mobileType] : null, mobileType: f?.mobileType ?? null, champion: base.champion ?? null,
       level: f ? (f.entity.isClass ? base.terms.lv : f.entity.level) : base.terms.lv, lootCap: base.lootCap, baseItems: base.items, fighters: base.terms.n ?? 1,
     });
+    const sig = served?.h ?? baseSignature(pieces);   // what a claim names it by: the roll's own, whatever is taken from it since
     for (const it of pieces) markPersonal(it);
-    const rec = { key, pieces, composed: false, served };
+    const rec = { key, pieces, h: sig, composed: false, served, none };
     _roomBonus.set(canon, rec);
     return rec;
   }
@@ -590,7 +594,7 @@ export function createRoomLoot(host) {
   function roomTake(canon, st, base, obj, info, k) {
     const mine = info.sp != null ? _roomMine.get(info.sp) : null;
     if (mine?.put && mine.refused) { _roomMine.delete(info.sp); return; }   // a put the host refused, taken back: it was never the room's
-    const bonus = info.bp !== undefined ? { bp: info.bp, bh: baseSignature(_roomBonus.get(canon)?.pieces ?? []) } : null;   // a bonus place, named with the bonus it is a place of
+    const bonus = info.bp !== undefined ? { bp: info.bp, bh: _roomBonus.get(canon)?.h ?? baseSignature([]) } : null;   // a bonus place, named with the bonus it is a place of
     const claim = { id: roomClaimId(opts.selfId?.() ?? 'self', host._sharedStamp, ++host._roomClaimN), ...(bonus ?? (info.p !== undefined ? { p: info.p } : { sp: info.sp })), n: k, tm: host._wallNow() ?? 0 };
     if (hostJudges(canon)) {
       const g = judgeRoomClaim(st, base.items.length, base.full, claim, roomAdmit);
@@ -598,7 +602,7 @@ export function createRoomLoot(host) {
       return;
     }
     const give = roomLift(obj, k);
-    _roomMine.set(claim.id, { canon, terms: st.terms, claim, item: obj, give, at: host._roomNowMs, saidAt: host._roomNowMs, lapsed: false });
+    _roomMine.set(claim.id, { canon, terms: st.terms, claim, item: obj, give, at: host._roomNowMs, saidAt: host._roomNowMs, lapsed: false, whole: info.n === 0 });   // `whole`: none of the place is left in the list
     addCarryClaims(roomClaimedKg, roomClaimedKg);   // CARRY-CLAIMS: weighed on the carry gate until its verdict
     if (claim.bp === undefined) st.claims.set(claim.id, claim);   // heard here too: a seat that comes to this client judges it with the rest
   }
@@ -643,14 +647,18 @@ export function createRoomLoot(host) {
     if (g > 0) { roomGive(m.item, Math.min(g, m.give)); _roomWon.add(key); if (_roomWon.size > ROOM_CLAIMS_MAX * 4) _roomWon.delete(_roomWon.values().next().value); }
     else if (!_roomWon.has(key)) setMidScreenText(ROOM_TAKEN_TEXT);
   }
-  /** A piece the game server granted: a bonus place is spent, and the piece carries the grant's id, as the server's
-   *  own copy of it does. Gold is no piece and carries none. */
+  /** A piece the game server granted: a bonus place taken whole is spent (a stack's count left stays in the list),
+   *  and the piece carries the grant's id, the server's word on it, as the server's own copy does. Gold is no piece
+   *  and carries none. */
   function servedGrant(canon, m) {
     const bonus = m.claim.bp !== undefined;
-    if (bonus) settleBonusSpent(_roomBonus.get(canon)?.key ?? '', [m.claim.bp]);
+    if (bonus && m.whole !== false) settleBonusSpent(_roomBonus.get(canon)?.key ?? '', [m.claim.bp]);
+    const lane = gsLoot();
+    const said = lane?.uids.get(m.claim.id) ?? null;
+    if (said) lane.uids.delete(m.claim.id);
     if (!m.item || typeof m.item !== 'object' || isGoldPieces(m.item) || !Object.isExtensible(m.item)) return;
     const place = m.claim.bp ?? m.claim.p ?? m.claim.sp;
-    m.item.uid = grantUid({ room: host._locationKey, canon, g: m.terms.g, bonus, p: place, ci: playerEntity?.characterId ?? null });
+    m.item.uid = said ?? grantUid({ room: host._locationKey, canon, g: m.terms.g, bonus, p: place, ci: playerEntity?.characterId ?? null });
   }
   /** A window opened on a container the game server judges: the server is asked for this player's bonus once a
    *  generation, so the bonus the next compose shows is the one the server grants from. Says nothing to the relay. */
@@ -658,9 +666,9 @@ export function createRoomLoot(host) {
     const lane = isCarried(canon) ? null : gsLoot();
     const st = _roomState.get(canon);
     const base = lane && st ? rollRoomBase(canon, st.terms) : null;
-    if (!base || lane.bonus.get(canon)?.g === st.terms.g || _roomAsked.get(canon) === st.terms.g) return false;
+    if (!base || !lane.served || lane.bonus.get(canon)?.g === st.terms.g || lane.asked.get(canon) === st.terms.g) return false;
     const sent = lane.send({ t: 'claim', w: claimWord(canon, st, base.h, [], []) });
-    if (sent) _roomAsked.set(canon, st.terms.g);
+    if (sent) lane.asked.set(canon, st.terms.g);
     return false;
   }
   /** The dungeon goes: a claim still in flight leaves with its claimer, as no verdict reaches a dungeon that is gone.
@@ -723,6 +731,8 @@ export function createRoomLoot(host) {
   function roomClaimTick(nowMs) {
     host._roomNowMs = nowMs;
     if (!roomLootOn() || host._roomMintHold) return;
+    const lane = gsLoot();
+    if (lane?.fresh.size) { for (const canon of lane.fresh) composeRoomContainer(canon); lane.fresh.clear(); }   // a bonus or a body's marks the game server sent, shown
     const due = new Set();
     for (const canon of [..._roomSeen.keys()]) if (roomSettle(canon)) due.add(canon);
     for (const m of _roomMine.values()) {

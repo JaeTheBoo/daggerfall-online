@@ -9,6 +9,7 @@ import { MovementShadow } from './shadow.js';
 import { interiorKeyParts } from './interiors.js';
 import { boundStats } from './character.js';
 import { RoomFoes } from './foes.js';
+import { standLootSeat } from './loot.js';
 import { standSheet, sheetLevel } from './sheet.js';
 
 export const CLOSE_BAD_HELLO = 4001;
@@ -58,17 +59,14 @@ export function seatPlayer({ rooms, conn, roomKey, who, hello, seatOf = null, lo
     standSheet(seat, { who, hello, read, log });
     const level = room.level;
     if (foes && foesCanStand(level)) {
-      room.foes ??= new RoomFoes({ level, log, onGrant: (grant) => rooms.onGrant?.(grant) });
+      room.foes ??= new RoomFoes({ level, log, onGrant: (grant) => rooms.onGrant?.(grant), kept: room.kept });
       // The seat's level rolls its rest's encounter, as the player's own rest rolls it.
       seat.level = read?.record?.level ?? sheetLevel(who);
-      // Its loot is its record's character's, at the Renown its token signs, past the bonus places the record spent.
-      seat.ci = read?.record && who.rc === 1 ? (who.ci ?? null) : null;
-      seat.renown = Number.isInteger(who.lv) ? who.lv : null;
-      seat.lootSpent = read?.record?.lootSpent ?? null;
+      standLootSeat(seat, { who, read, asked: !!seatOf });
       room.foes.stand(seat.level).catch((e) => log(`foes: ${roomKey} did not stand: ${e?.message ?? e}`));
       room.foes.owed = true;
     }
-    seat.send({ t: 'welcome', room: roomKey, hz: SIM_TICK_HZ, tick: room.tick, built: !!(level?.dungeon || level?.interior), stats, ...(enforce ? { enforce: true } : {}), ...(room.foes ? { foes: true, loot: room.foes.key } : {}) });
+    seat.send({ t: 'welcome', room: roomKey, hz: SIM_TICK_HZ, tick: room.tick, built: !!(level?.dungeon || level?.interior), stats, ...(enforce ? { enforce: true } : {}), ...(room.foes ? { foes: true, loot: room.foes.key, ...(seat.ci ? { lb: 1 } : {}) } : {}) });
     room.foes?.loot?.welcome(seat);
   });
   return seat;

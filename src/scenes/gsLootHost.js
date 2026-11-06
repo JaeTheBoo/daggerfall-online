@@ -1,9 +1,9 @@
 // The client's half of the server's dungeon loot (game-server/src/loot.js). A game server that runs a dungeon's foes
 // judges its loot too: its welcome names the dungeon, and from then the room's loot says its claims up the server's
 // socket (net/gsLootLane.js). The server's `loot` frames are the room's words about each body and pile, landed as the
-// room host's words are, with this player's own bonus beside them.
+// room host's words are, with this player's own bonus and the ids of the pieces it granted beside them.
 import { GS_FOE_OWNER, readGsLoot } from '../net/gsWire.js';
-import { serveGsLoot, stopGsLoot } from '../net/gsLootLane.js';
+import { heldGsUid, serveGsLoot, stopGsLoot } from '../net/gsLootLane.js';
 
 /**
  * `modes` is the world's mode machine, whose dungeon lands the words; `send` puts a frame on the game server's socket
@@ -14,17 +14,23 @@ export function createGsLootHost(modes, { send, log = console.info }) {
   /** @type {import('../net/gsLootLane.js').GsLootLane | null} */
   let lane = null;
   return {
-    /** The welcome's word: the key of the dungeon whose loot the server judges, or nothing. */
-    welcome(key) {
-      lane = typeof key === 'string' && key ? serveGsLoot(key, send) : null;
+    /** The welcome's word: the key of the dungeon whose loot the server judges, or nothing, and whether it rolls this
+     *  player a bonus there. */
+    welcome(key, served = true) {
+      lane = typeof key === 'string' && key ? serveGsLoot(key, send, served === true) : null;
       if (!lane) stopGsLoot();
       else log(`[gs] the server judges this dungeon's loot`);
     },
-    /** One `loot` frame: this player's bonus kept for the next compose, then the room's words landed. */
+    /** One `loot` frame: the pieces' ids and this player's bonus kept, the containers a bonus came for composed again,
+     *  then the room's words landed. */
     apply(frame) {
       const read = readGsLoot(frame);
       if (!lane || !read) return false;
-      for (const row of read.b) lane.bonus.set(row.k, { g: row.g, pieces: row.pieces });
+      for (const [id, uid] of read.u) heldGsUid(lane, id, uid);
+      for (const row of read.b) {
+        lane.bonus.set(row.k, { g: row.g, pieces: row.pieces, h: row.h });
+        lane.fresh.add(row.k);
+      }
       if (!read.l.length) return true;
       return modes?.applyDungeonActions?.(GS_FOE_OWNER, { k: lane.key, l: read.l }) === true;
     },

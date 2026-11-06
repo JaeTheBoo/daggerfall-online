@@ -8,6 +8,7 @@ import { availableParallelism } from 'node:os';
 import { monitorEventLoopDelay } from 'node:perf_hooks';
 import { setInterval, clearInterval } from 'node:timers';
 import { REPORT_MS } from './tick.js';
+import { KeptRooms } from './roomKeep.js';
 
 /** The kinds of a main-to-worker entry: a seat's join, one of its frames, and its leave. */
 export const JOIN = 1;
@@ -47,10 +48,12 @@ export const defaultWorkers = (threads = availableParallelism()) => Math.max(1, 
  * Starts `count` room workers. `setup` is what each builds its rooms and reads its seats from:
  * `{ arena2, places, accountUrl }`, any of them null. Returns what gameServer.js seats a believed
  * hello through: `join` hands back the seat's `frame(text)` and `leave()`, or null when its worker is down.
- * Each worker, and this thread, logs a line every `reportMs`.
+ * Each worker, and this thread, logs a line every `reportMs`. A dungeon a worker drops is kept here (roomKeep.js),
+ * since a worker that dies forgets it, and handed to the worker that next builds the room, with its first join.
  */
 export function createRoomPool({ count, setup = {}, log = console.log, reportMs = REPORT_MS }) {
-  const slots = Array.from({ length: count }, (_, index) => ({ index, worker: null, queue: [], seats: new Set(), bornAt: 0, wait: 0, timer: null }));
+  const slots = Array.from({ length: count }, (_, index) => ({ index, worker: null, queue: [], seats: new Set(), bornAt: 0, wait: 0, timer: null, handed: new Set() }));
+  const kept = new KeptRooms();
   /** @type {Map<number, { ws: any, slot: any }>} */
   const sockets = new Map();
   let nextId = 1;
@@ -72,7 +75,11 @@ export function createRoomPool({ count, setup = {}, log = console.log, reportMs 
     setTimeout(flush, FORWARD_MS);
   };
 
-  const answer = ({ q, logs }) => {
+  const answer = ({ q, logs, keeps }, slot) => {
+    for (const [key, room] of keeps ?? []) {
+      kept.put(key, room);
+      slot.handed.delete(key);
+    }
     for (let i = 0; i < q.length; i += 3) {
       const ws = sockets.get(q[i])?.ws;
       if (!ws) continue;
@@ -96,7 +103,8 @@ export function createRoomPool({ count, setup = {}, log = console.log, reportMs 
     const worker = new Worker(WORKER, { workerData: { index: slot.index, ...setup, reportMs } });
     slot.worker = worker;
     slot.bornAt = performance.now();
-    worker.on('message', answer);
+    slot.handed.clear();
+    worker.on('message', (m) => answer(m, slot));
     worker.on('error', (e) => log(`worker ${slot.index}: ${e?.stack ?? e}`));
     worker.on('exit', (code) => {
       if (slot.worker !== worker) return;
@@ -139,7 +147,9 @@ export function createRoomPool({ count, setup = {}, log = console.log, reportMs 
       const id = nextId++;
       sockets.set(id, { ws, slot });
       slot.seats.add(id);
-      enqueue(slot, JOIN, id, { room, who: { s: who.s, n: who.n, rc: who.rc, ci: who.ci, lv: who.lv, cl: who.cl, wa: who.wa }, hello: { tok: hello.tok, stats: hello.stats, id: hello.id, sheet: hello.sheet } });
+      const keep = slot.handed.has(room) ? null : kept.get(room);
+      if (keep) slot.handed.add(room);
+      enqueue(slot, JOIN, id, { room, who: { s: who.s, n: who.n, rc: who.rc, ci: who.ci, lv: who.lv, cl: who.cl, wa: who.wa }, hello: { tok: hello.tok, stats: hello.stats, id: hello.id, sheet: hello.sheet }, ...(keep ? { kept: keep } : {}) });
       return {
         frame: (text) => {
           if (sockets.has(id)) enqueue(slot, FRAME, id, text);

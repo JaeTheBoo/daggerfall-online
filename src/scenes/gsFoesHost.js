@@ -8,6 +8,8 @@
 import { GS_FOE_OWNER, GS_HIT_KINDS, GS_HIT_DMG_MAX, readGsHarm } from '../net/gsWire.js';
 import { applyingOwnerTm } from '../net/ownerClock.js';
 import { foeDamageScaled, tellPlayerStruck } from '../combat/formulas.js';
+import { gsLootLane } from '../net/gsLootLane.js';
+import { adoptGsMarks } from './gsFoeMarks.js';
 
 /** A blow by this player's own hand on a foe the room shares: not an owned foe's, a ship's or a companion's. */
 const ownBlow = (blow) =>
@@ -95,9 +97,12 @@ export function createGsFoesHost(session, modes, { send, log = console.info }) {
         log('[gs] the server runs this dungeon\'s foes');
       }
     },
-    /** One `foes` frame from the server, stood as a room host's stream is. */
+    /** One `foes` frame from the server, stood as a room host's stream is, the room's marks taken first: the bodies
+     *  whose marks changed have their loot rolled again. */
     apply(data) {
       if (!live || !inDungeon() || !data || typeof data !== 'object') return false;
+      const land = (record) => modes.applyDungeonFoes(GS_FOE_OWNER, { k: data.k, f: [record] });
+      for (const i of adoptGsMarks(modes.dungeonCtx, data, land)) gsLootLane(data.k)?.fresh.add(`corpse:${i}`);
       return applyingOwnerTm(data, () => !!modes.applyDungeonFoes(GS_FOE_OWNER, data));
     },
     /** One `harm` frame: a foe's blow at this player, rolled on the server, landed once in the dungeon. */

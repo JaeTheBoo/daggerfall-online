@@ -1,18 +1,23 @@
 // The game server's loot base beside a client's, each in a process of its own (test/server/gameserver_loot.test.js).
 // `server` stands a dungeon's foes on the server, kills some bodies, and prints each container's terms and base as
-// the server's loot rolls it. `client` boots as an online page does (the loot hooks, the game's magic tables, the
-// dungeon host's modules), reads those terms from stdin, builds the bodies and piles as the dungeon host builds them,
-// and prints the base each one rolls. `past` moves the dungeon's place past the Bay; PARITY_ALL=1 kills every foe and
-// rolls every pile. Not a .test.js: a fixture.
+// the server's loot rolls it, with each body's marks as its foes stream says them. `client` boots as an online page
+// does (the loot hooks, the game's magic tables, the dungeon host's modules), reads those rows from stdin, builds the
+// bodies and piles as the dungeon host builds them, takes the stream's species and marks, and prints the base each
+// one rolls. `kit` prints the kit a few foes stand with, in a server's thread or (PARITY_SIDE=client) on an online
+// page. `past` moves the dungeon's place past the Bay. PARITY_ALL=1 kills every foe and rolls every pile;
+// PARITY_LEVEL is the server's level, PARITY_CLIENT_LEVEL the client's, and PARITY_BODIES the foes to kill.
+// Not a .test.js: a fixture.
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
 const [mode, roomKey, past] = process.argv.slice(2);
 const ARENA2 = process.env.ARENA2_PATH ?? '';
-const LEVEL = 9;
+const LEVEL = Number(process.env.PARITY_LEVEL ?? 9);
+const CLIENT_LEVEL = Number(process.env.PARITY_CLIENT_LEVEL ?? LEVEL);
 const CLOCK = 1_760_000_000_000;
 const BODIES = 6;
 const PILES = 3;
+const KITS = 8;
 const BAY_PAST_REGION = 64;
 
 /** The dungeon's place moved past the Bay: a region and a world pixel the Bay's map does not hold. */
@@ -24,6 +29,22 @@ const lcg = (seed) => {
 const out = (value) => process.stdout.write(`${JSON.stringify(value)}\n`, () => process.exit(0));
 // Stdout carries the rows alone: a module's own lines go to stderr.
 console.log = console.info = (...said) => console.error(...said);
+
+/** The page's file server: a book's text is in the books folder, found whatever case the disk gives it. */
+const within = (dir, name) => join(dir, readdirSync(dir).find((n) => n.toUpperCase() === name.toUpperCase()) ?? name);
+const fetchBytes = async (name) => new Uint8Array(readFileSync(/^BOK\d+\.TXT$/i.test(name) ? within(within(ARENA2, 'BOOKS'), name) : join(ARENA2, name)));
+
+/** The dungeon's layout records as a client's dungeon build collects them at `level`. */
+async function layoutAt(level) {
+  const { loadGameFiles, dungeonLevel } = await import('../../game-server/src/levels.js');
+  const { collectDungeonEnemies, dungeonPlace } = await import('../../src/characters/dungeonEnemies.js');
+  const built = dungeonLevel(loadGameFiles(ARENA2), roomKey);
+  const location = past ? pastBay(built.location) : built.location;
+  const place = dungeonPlace(location);
+  const layout = built.dungeon.blocks.map((b) => ({ markers: b.layout.markers, waterLevel: b.layout.waterLevel, originX: b.originX, originZ: b.originZ }));
+  const enemies = collectDungeonEnemies(layout, { ...place, dungeonType: location.mapTableData.dungeonType, playerLevel: level, alternate: false });
+  return { built, location, place, enemies };
+}
 
 async function server() {
   const { loadGameFiles, dungeonLevel } = await import('../../game-server/src/levels.js');
@@ -39,24 +60,25 @@ async function server() {
   // Monsters and class foes, and a champion and an elite where the layout marks one.
   const marked = (key) => foes.foes.filter((f) => foes.loot.marks.get(f.src)?.[key]).slice(0, 1);
   const kinds = [...foes.foes.filter((f) => !f.entity.isClass).slice(0, BODIES / 2), ...foes.foes.filter((f) => f.entity.isClass).slice(0, BODIES / 2)];
-  const bodies = process.env.PARITY_ALL ? foes.foes : [...new Set([...kinds, ...marked('champion'), ...marked('eliteFoe')])];
+  const named = process.env.PARITY_BODIES ? process.env.PARITY_BODIES.split(',').map((i) => foes.foes[Number(i)]) : null;
+  const bodies = named ?? (process.env.PARITY_ALL ? foes.foes : [...new Set([...kinds, ...marked('champion'), ...marked('eliteFoe')])]);
   for (const f of bodies) foes._land(f, seat, 1e9, 1000);
   const rows = [];
-  const piles = [...foes.loot.boxes.keys()].filter((canon) => canon.startsWith('loot:')).slice(0, process.env.PARITY_ALL ? undefined : PILES);
+  const piles = named ? [] : [...foes.loot.boxes.keys()].filter((canon) => canon.startsWith('loot:')).slice(0, process.env.PARITY_ALL ? undefined : PILES);
   for (const canon of [...bodies.map((f) => `corpse:${f.i}`), ...piles]) {
     const box = foes.loot.boxes.get(canon);
     const base = foes.loot._base(box);
     const f = box.holder.foe;
-    rows.push({ canon, name: base.name, terms: box.terms, h: base.h, items: base.items, rec: f ? { t: f.t, x: f.src.x, y: f.src.y, z: f.src.z, isClass: !!f.entity.isClass, marks: foes.loot.marks.get(f.src) } : null });
+    const r = f ? foes._record(f, 1000, true) : null;
+    const rec = f ? { t: f.t, x: f.src.x, y: f.src.y, z: f.src.z, isClass: !!f.entity.isClass, marks: foes.loot.marks.get(f.src), mark: { i: r.i, t: r.t, z: r.z, ...(r.cp !== undefined ? { cp: r.cp } : {}) } } : null;
+    rows.push({ canon, name: base.name, terms: box.terms, h: base.h, items: base.items, rec });
   }
   out({ key: foes.key, rows });
 }
 
-async function client() {
+/** Boots as an online page does: the loot hooks, the magic tables, the books' prices and the dungeon host's modules. */
+async function onlinePage() {
   globalThis.location = /** @type {any} */ ({ search: '?online' });
-  // The page's file server: a book's text is in the books folder, found whatever case the disk gives it.
-  const within = (dir, name) => join(dir, readdirSync(dir).find((n) => n.toUpperCase() === name.toUpperCase()) ?? name);
-  const fetchBytes = async (name) => new Uint8Array(readFileSync(/^BOK\d+\.TXT$/i.test(name) ? within(within(ARENA2, 'BOOKS'), name) : join(ARENA2, name)));
   const shared = await import('../../src/scenes/shared.js');
   shared.ensureAudio(fetchBytes);
   await shared.loadMagicRegistries(fetchBytes);
@@ -66,43 +88,78 @@ async function client() {
   setSigilOnline(true);
   // A page's own renown: the room's base must not read it.
   setSigilRenown(30);
-  const { loadGameFiles, dungeonLevel } = await import('../../game-server/src/levels.js');
-  const { collectDungeonEnemies, dungeonPlace } = await import('../../src/characters/dungeonEnemies.js');
+}
+
+async function client() {
+  await onlinePage();
   const { ENEMY_BASICS } = await import('../../src/characters/enemy/enemyBasics.js');
   const { makeEnemyEntity, loadEnemyCareer } = await import('../../src/characters/enemy/enemyEntity.js');
   const { markDungeonChampions } = await import('../../src/systems/champions.js');
   const { pickDungeonElites, promoteEliteFoe } = await import('../../src/systems/eliteFoes.js');
   const { lootPlace, lootPileMarkers, rollPileLoot, eliteLootOptions, rollContainerBase } = await import('../../src/scenes/roomBaseRoll.js');
   const { roomContainerName } = await import('../../src/systems/roomLoot.js');
+  const { adoptGsMarks } = await import('../../src/scenes/gsFoeMarks.js');
   const said = JSON.parse(readFileSync(0, 'utf8'));
-  const files = loadGameFiles(ARENA2);
-  const built = dungeonLevel(files, roomKey);
-  const location = past ? pastBay(built.location) : built.location;
-  const blocks = built.dungeon.blocks;
-  // The dungeon host's build: its layout's records, their champions and elites, and its piles.
-  const place = dungeonPlace(location);
-  const layout = blocks.map((b) => ({ markers: b.layout.markers, waterLevel: b.layout.waterLevel, originX: b.originX, originZ: b.originZ }));
-  const enemies = collectDungeonEnemies(layout, { ...place, dungeonType: location.mapTableData.dungeonType, playerLevel: LEVEL, alternate: false });
+  // The dungeon host's build at its own level: its layout's records, their champions and elites, and its piles.
+  const { built, location, place, enemies } = await layoutAt(CLIENT_LEVEL);
   markDungeonChampions(enemies, place.locationId);
   pickDungeonElites(enemies, place.locationId, { elite: !!location.elite, count: null, classLevel: Infinity });
-  const piles = lootPileMarkers(blocks).map(({ pos, marker, isFixed, stopKey }) => ({ pos, record: marker.record, items: [], isFixed, batch: null, ...(stopKey ? { stopKey } : {}) }));
+  const piles = lootPileMarkers(built.dungeon.blocks).map(({ pos, marker, isFixed, stopKey }) => ({ pos, record: marker.record, items: [], isFixed, batch: null, ...(stopKey ? { stopKey } : {}) }));
   // The place the room's base rolls in, as createRoomLoot hands it over the host's own wrappers.
   const own = lootPlace({ location, superTier: false, wild: false, ring: 0, deepCleared: new Set() });
   const roll = { location, wild: false, ring: 0, deepCleared: new Set(), rollPile: (terms) => rollPileLoot(own, terms), lootOptions: (record) => eliteLootOptions(record, own) };
+  /** A body's base as this client rolls it: its record (`src`) stood as the stream's species, under the server's judging. */
+  const bodyOf = async (src, t, name, terms) => {
+    const entity = makeEnemyEntity(t, ENEMY_BASICS[t], await loadEnemyCareer(t, fetchBytes), CLIENT_LEVEL, Math.random);
+    if (src.eliteFoe) promoteEliteFoe(entity, { eliteDungeon: false, superDungeon: false, checkLevel: false });
+    return rollContainerBase(roll, { foe: { entity, mobileType: t, src, eliteFoe: !!src.eliteFoe } }, name, terms);
+  };
   const rows = [];
   for (const row of said.rows) {
-    let holder = { pile: piles[Number(row.canon.slice(5))] };
-    if (row.rec) {
-      const e = enemies.find((r) => r.mobileType === row.rec.t && r.x === row.rec.x && r.y === row.rec.y && r.z === row.rec.z);
-      const entity = makeEnemyEntity(e.mobileType, ENEMY_BASICS[e.mobileType], await loadEnemyCareer(e.mobileType, fetchBytes), LEVEL, Math.random);
-      if (e.eliteFoe) promoteEliteFoe(entity, { eliteDungeon: false, superDungeon: false, checkLevel: false });
-      holder = { foe: { entity, mobileType: e.mobileType, src: e } };
-    }
     const name = roomContainerName(`dungeon:${place.locationId}`, row.canon, row.terms.g);
-    const base = rollContainerBase(roll, holder, name, row.terms);
-    rows.push({ canon: row.canon, name: base.name, h: base.h, items: base.items });
+    if (!row.rec) {
+      const base = rollContainerBase(roll, { pile: piles[Number(row.canon.slice(5))] }, name, row.terms);
+      rows.push({ canon: row.canon, name: base.name, h: base.h, items: base.items });
+      continue;
+    }
+    // The record at the body's marker, as this client collected it, then the stream's word on its marks.
+    const at = (r) => r.x === row.rec.x && r.y === row.rec.y && r.z === row.rec.z;
+    const e = enemies.find((r) => at(r) && r.mobileType === row.rec.t) ?? enemies.find(at);
+    const mine = { ...e };
+    const ctx = { foes: [] };
+    ctx.foes[row.rec.mark.i] = { src: e, mobileType: e.mobileType, dead: true };
+    adoptGsMarks(ctx, { k: said.key, f: [row.rec.mark] }, () => {});
+    // A record of another species is stood again from the record as the stream's species.
+    const t = row.rec.mark.t;
+    const base = await bodyOf({ ...e, mobileType: t }, t, name, row.terms);
+    const ownBase = await bodyOf({ ...mine, mobileType: t }, t, name, row.terms);
+    rows.push({ canon: row.canon, name: base.name, h: base.h, items: base.items, own: ownBase.h, marks: [!!mine.eliteFoe, mine.champion ?? null] });
   }
   out({ key: `dungeon:${place.locationId}`, rows });
 }
 
-await (mode === 'server' ? server() : client());
+/** A few layout foes' kit, built as the server's room builds one, in a server's thread or (PARITY_SIDE=client) on an
+ *  online page. */
+async function kit() {
+  if (process.env.PARITY_SIDE === 'client') await onlinePage();
+  else {
+    await import('../../game-server/src/foes.js');
+    (await import('../../game-server/src/mods.js')).installRoomMods();
+  }
+  const { ENEMY_BASICS, enemyEntityType } = await import('../../src/characters/enemy/enemyBasics.js');
+  const { makeEnemyEntity, loadEnemyCareer } = await import('../../src/characters/enemy/enemyEntity.js');
+  const { equipEnemy } = await import('../../src/scenes/hostCombat.js');
+  const { enemies } = await layoutAt(LEVEL);
+  const kinds = [...new Set(enemies.map((e) => e.mobileType))].filter((t) => ENEMY_BASICS[t]?.maleTexture && ['monster', 'class'].includes(enemyEntityType(t))).slice(0, KITS);
+  const rows = [];
+  for (const [n, t] of kinds.entries()) {
+    const rolls = lcg(100 + n);
+    const entity = makeEnemyEntity(t, ENEMY_BASICS[t], await loadEnemyCareer(t, fetchBytes), LEVEL, rolls);
+    entity.items = [];
+    equipEnemy(entity, t, LEVEL, rolls);
+    rows.push({ t, items: entity.items, weapon: entity.weapon ?? null, armor: entity.armorValues ?? null });
+  }
+  out({ rows });
+}
+
+await (mode === 'server' ? server() : mode === 'kit' ? kit() : client());

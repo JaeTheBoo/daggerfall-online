@@ -20,7 +20,7 @@
   {
     "name": "GSLOOT-through-a-wall",
     "file": "game-server/src/loot.js",
-    "old": "    return this.foes._clear(motor.pos, [at[0], at[1] + LOOT_SIGHT_M, at[2]]) ? null : 'wall';",
+    "old": "    return this._sight(eye, [at[0], at[1] + LOOT_SIGHT_M, at[2]]) ? null : 'wall';",
     "new": "    return null;",
     "tests": [
       "test/server/gameserver_loot.test.js"
@@ -29,7 +29,7 @@
   {
     "name": "GSLOOT-an-open-from-afar",
     "file": "game-server/src/loot.js",
-    "old": "      if (far) return this._refuse(far, seat, box.canon, null) ?? [];\n",
+    "old": "    if (far) return this._refuse(far, seat, box.canon, null);\n",
     "new": "",
     "tests": [
       "test/server/gameserver_loot.test.js"
@@ -38,10 +38,11 @@
   {
     "name": "GSLOOT-the-ledger-answers-again-and-again",
     "file": "game-server/src/loot.js",
-    "old": "      else if (!box.asked.has(claim.id)) {",
+    "old": "      else if (!had.asked) {",
     "new": "      else if (true) {",
     "tests": [
-      "test/server/gameserver_loot.test.js"
+      "test/server/gameserver_loot.test.js",
+      "test/server/gameserver_lootclaims.test.js"
     ]
   },
   {
@@ -56,17 +57,17 @@
   {
     "name": "GSLOOT-another-seats-claim-id",
     "file": "game-server/src/loot.js",
-    "old": "seat.rid != null && !claimOf(claim.id, seat.rid) ? 'name' :",
-    "new": "false ? 'name' :",
+    "old": "const ledgerWho = (seat) => `${seat.account}|${seat.ci ?? ''}`;",
+    "new": "const ledgerWho = () => 'seat';",
     "tests": [
-      "test/server/gameserver_loot.test.js"
+      "test/server/gameserver_lootclaims.test.js"
     ]
   },
   {
     "name": "GSLOOT-a-put-taken-for-a-take",
     "file": "game-server/src/loot.js",
-    "old": "'it' in claim ? 'put' : null",
-    "new": "null",
+    "old": "      const refused = why ?? ('it' in keyed ? 'put' : null);",
+    "new": "      const refused = why;",
     "tests": [
       "test/server/gameserver_loot.test.js"
     ]
@@ -74,8 +75,8 @@
   {
     "name": "GSLOOT-another-seats-bonus",
     "file": "game-server/src/loot.js",
-    "old": "    const other = claim.bh !== undefined && claim.bh !== baseSignature(own.pieces);",
-    "new": "    const other = false;",
+    "old": "!piece || own.spent.has(keyed.bp) || (keyed.bh !== undefined && keyed.bh !== own.h) ? 'bonus' : null",
+    "new": "!piece || own.spent.has(keyed.bp) ? 'bonus' : null",
     "tests": [
       "test/server/gameserver_loot.test.js"
     ]
@@ -83,8 +84,8 @@
   {
     "name": "GSLOOT-a-bonus-place-twice",
     "file": "game-server/src/loot.js",
-    "old": "    if (!piece || own.spent.has(claim.bp) || other) {",
-    "new": "    if (!piece || other) {",
+    "old": "!piece || own.spent.has(keyed.bp) || (keyed.bh !== undefined && keyed.bh !== own.h) ? 'bonus' : null",
+    "new": "!piece || (keyed.bh !== undefined && keyed.bh !== own.h) ? 'bonus' : null",
     "tests": [
       "test/server/gameserver_loot.test.js"
     ]
@@ -92,8 +93,8 @@
   {
     "name": "GSLOOT-the-records-places-forgotten",
     "file": "game-server/src/loot.js",
-    "old": "    const own = { pieces, spent: new Set(seat.lootSpent?.get(key) ?? []), sent: false };",
-    "new": "    const own = { pieces, spent: new Set(), sent: false };",
+    "old": "    for (const place of seat.lootSpent?.get(key) ?? []) own.spent.add(place);\n",
+    "new": "",
     "tests": [
       "test/server/gameserver_loot.test.js"
     ]
@@ -101,10 +102,11 @@
   {
     "name": "GSLOOT-the-bonus-at-no-level",
     "file": "game-server/src/loot.js",
-    "old": "    const pieces = asOnlinePage(() => withRollerLevel(seat.level ?? 1, roll), seat.renown ?? null);",
-    "new": "    const pieces = asOnlinePage(roll, seat.renown ?? null);",
+    "old": "      const pieces = asOnlinePage(() => withRollerLevel(level, roll), seat.renown ?? null);",
+    "new": "      const pieces = asOnlinePage(roll, seat.renown ?? null);",
     "tests": [
-      "test/server/gameserver_loot.test.js"
+      "test/server/gameserver_loot.test.js",
+      "test/server/gameserver_lootclaims.test.js"
     ]
   },
   {
@@ -128,8 +130,8 @@
   {
     "name": "GSLOOT-a-joiner-owed-nothing",
     "file": "game-server/src/loot.js",
-    "old": "    const list = this.owed.delete(seat) ? (whole ??= [...this.boxes.values()].map((box) => this.word(box))) : words;",
-    "new": "    const list = words;",
+    "old": "      const list = this._wordsFor(seat, this.owed.delete(seat) ? (whole ??= new Map([...this.boxes.values()].map((box) => [box.canon, this.word(box)]))) : words);",
+    "new": "      const list = this._wordsFor(seat, words);",
     "tests": [
       "test/server/gameserver_loot.test.js"
     ]
@@ -145,11 +147,11 @@
   },
   {
     "name": "GSLOOT-a-character-with-no-record",
-    "file": "game-server/src/seats.js",
-    "old": "      seat.ci = read?.record && who.rc === 1 ? (who.ci ?? null) : null;",
-    "new": "      seat.ci = who.ci ?? null;",
+    "file": "game-server/src/loot.js",
+    "old": "  seat.ci = who?.rc === 1 && typeof who.ci === 'string' && REALM_CHARACTER_RE.test(who.ci) ? who.ci : null;",
+    "new": "  seat.ci = who?.ci ?? null;",
     "tests": [
-      "test/server/gameserver_loot.test.js"
+      "test/server/gameserver_lootclaims.test.js"
     ]
   },
   {
@@ -218,7 +220,7 @@
   {
     "name": "GSLOOT-the-bonus-claim-unnamed",
     "file": "src/scenes/roomLootHost.js",
-    "old": "{ bp: info.bp, bh: baseSignature(_roomBonus.get(canon)?.pieces ?? []) }",
+    "old": "{ bp: info.bp, bh: _roomBonus.get(canon)?.h ?? baseSignature([]) }",
     "new": "{ bp: info.bp }",
     "tests": [
       "test/systems/partyloot.test.js"
@@ -227,7 +229,7 @@
   {
     "name": "GSLOOT-an-open-every-time",
     "file": "src/scenes/roomLootHost.js",
-    "old": " || _roomAsked.get(canon) === st.terms.g) return false;",
+    "old": " || lane.asked.get(canon) === st.terms.g) return false;",
     "new": ") return false;",
     "tests": [
       "test/systems/partyloot.test.js"
@@ -245,10 +247,652 @@
   {
     "name": "GSLOOT-the-uid-of-another-room",
     "file": "src/systems/loot/grantUid.js",
-    "old": ") => `${room}|${canon}#${generation}|${bonus ? 'b' : 'p'}${place}|${character}`;",
-    "new": ") => `${canon}#${generation}|${bonus ? 'b' : 'p'}${place}|${character}`;",
+    "old": ") => `${room}|${canon}#${generation}|${bonus ? 'b' : 'p'}${place}|${character}${before == null ? '' : `|${before}`}`;",
+    "new": ") => `${canon}#${generation}|${bonus ? 'b' : 'p'}${place}|${character}${before == null ? '' : `|${before}`}`;",
     "tests": [
       "test/server/gameserver_loot.test.js"
+    ]
+  },
+  {
+    "name": "GSLOOT-the-sight-from-the-feet",
+    "file": "game-server/src/loot.js",
+    "old": "    const eye = [motor.pos[0], motor.pos[1] + LOOT_EYE_M, motor.pos[2]];",
+    "new": "    const eye = [motor.pos[0], motor.pos[1], motor.pos[2]];",
+    "tests": [
+      "test/server/gameserver_loot.test.js"
+    ]
+  },
+  {
+    "name": "GSLOOT-the-sight-to-the-feet",
+    "file": "game-server/src/loot.js",
+    "old": "    return this._sight(eye, [at[0], at[1] + LOOT_SIGHT_M, at[2]]) ? null : 'wall';",
+    "new": "    return this._sight(eye, [at[0], at[1], at[2]]) ? null : 'wall';",
+    "tests": [
+      "test/server/gameserver_loot.test.js"
+    ]
+  },
+  {
+    "name": "GSLOOT-the-blows-sight-line",
+    "file": "game-server/src/loot.js",
+    "old": "    return this._sight(eye, [at[0], at[1] + LOOT_SIGHT_M, at[2]]) ? null : 'wall';",
+    "new": "    return this.foes._clear(motor.pos, [at[0], at[1] + LOOT_SIGHT_M, at[2]]) ? null : 'wall';",
+    "tests": [
+      "test/server/gameserver_lootmarks.test.js"
+    ]
+  },
+  {
+    "name": "GSLOOT-the-room-answers-by-id",
+    "file": "game-server/src/loot.js",
+    "old": "      const id = `${who}|${claim.id}`;",
+    "new": "      const id = claim.id;",
+    "tests": [
+      "test/server/gameserver_lootclaims.test.js"
+    ]
+  },
+  {
+    "name": "GSLOOT-the-ledger-unbounded",
+    "file": "game-server/src/loot.js",
+    "old": "      while (ledger.size > LOOT_LEDGER_KEPT) ledger.delete(ledger.keys().next().value);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_lootclaims.test.js"
+    ]
+  },
+  {
+    "name": "GSLOOT-the-ledger-seats-unbounded",
+    "file": "game-server/src/loot.js",
+    "old": "    if (box.ledger.size > LOOT_LEDGER_SEATS) box.ledger.delete(box.ledger.keys().next().value);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_lootclaims.test.js"
+    ]
+  },
+  {
+    "name": "GSLOOT-an-id-twice-judged-twice",
+    "file": "game-server/src/loot.js",
+    "old": "      if (seen.has(claim.id)) continue;\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_lootclaims.test.js"
+    ]
+  },
+  {
+    "name": "GSLOOT-verdicts-to-every-seat",
+    "file": "game-server/src/loot.js",
+    "old": "    for (const verdict of verdicts) tell(this.told, seat, [box.canon, verdict]);",
+    "new": "    for (const verdict of verdicts) for (const s of this.players.values()) tell(this.told, s, [box.canon, verdict]);",
+    "tests": [
+      "test/server/gameserver_loot.test.js"
+    ]
+  },
+  {
+    "name": "GSLOOT-verdicts-to-no-one",
+    "file": "game-server/src/loot.js",
+    "old": "    for (const verdict of verdicts) tell(this.told, seat, [box.canon, verdict]);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_loot.test.js"
+    ]
+  },
+  {
+    "name": "GSLOOT-unmetered",
+    "file": "game-server/src/loot.js",
+    "old": "    if (!this._admit(seat)) return this._refuse('rate', seat, read.k, null) ?? [];\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_lootclaims.test.js"
+    ]
+  },
+  {
+    "name": "GSLOOT-a-bank-never-refilled",
+    "file": "game-server/src/loot.js",
+    "old": "    bank.n = Math.min(LOOT_CLAIMS_BURST, bank.n + (Math.max(0, now - bank.at) / 1000) * LOOT_CLAIMS_HZ);",
+    "new": "    bank.n = Math.min(LOOT_CLAIMS_BURST, bank.n);",
+    "tests": [
+      "test/server/gameserver_lootclaims.test.js"
+    ]
+  },
+  {
+    "name": "GSLOOT-a-bank-without-a-top",
+    "file": "game-server/src/loot.js",
+    "old": "    bank.n = Math.min(LOOT_CLAIMS_BURST, bank.n + (Math.max(0, now - bank.at) / 1000) * LOOT_CLAIMS_HZ);",
+    "new": "    bank.n = bank.n + (Math.max(0, now - bank.at) / 1000) * LOOT_CLAIMS_HZ;",
+    "tests": [
+      "test/server/gameserver_lootclaims.test.js"
+    ]
+  },
+  {
+    "name": "GSLOOT-a-stack-spent-whole",
+    "file": "game-server/src/loot.js",
+    "old": "    } else own.left.set(keyed.bp, have - granted);",
+    "new": "    } else own.spent.add(keyed.bp);",
+    "tests": [
+      "test/server/gameserver_lootclaims.test.js"
+    ]
+  },
+  {
+    "name": "GSLOOT-the-count-left-forgotten",
+    "file": "game-server/src/loot.js",
+    "old": "    const have = own.left.get(keyed.bp) ?? full;",
+    "new": "    const have = full;",
+    "tests": [
+      "test/server/gameserver_lootclaims.test.js"
+    ]
+  },
+  {
+    "name": "GSLOOT-a-row-at-the-full-count",
+    "file": "game-server/src/loot.js",
+    "old": "    const pieces = own.pieces.map((piece, i) => (own.left.has(i) ? { ...piece, stackCount: own.left.get(i) } : piece));",
+    "new": "    const pieces = own.pieces;",
+    "tests": [
+      "test/server/gameserver_lootclaims.test.js"
+    ]
+  },
+  {
+    "name": "GSLOOT-a-row-by-what-is-left",
+    "file": "game-server/src/loot.js",
+    "old": "    tell(this.bonusRows, seat, [box.canon, box.terms.g, pieces, own.h]);",
+    "new": "    tell(this.bonusRows, seat, [box.canon, box.terms.g, pieces, baseSignature(pieces)]);",
+    "tests": [
+      "test/server/gameserver_lootclaims.test.js"
+    ]
+  },
+  {
+    "name": "GSLOOT-a-new-seat-owed-no-bonus",
+    "file": "game-server/src/loot.js",
+    "old": "    if (seat.ci) for (const box of this.boxes.values()) this._row(box, seat);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_lootclaims.test.js"
+    ]
+  },
+  {
+    "name": "GSLOOT-a-stack-granted-one-id",
+    "file": "game-server/src/loot.js",
+    "old": "    const uid = grantUid({ room, canon: box.canon, g: box.terms.g, bonus, p: place, ci, ...(stack ? { before } : {}) });",
+    "new": "    const uid = grantUid({ room, canon: box.canon, g: box.terms.g, bonus, p: place, ci });",
+    "tests": [
+      "test/server/gameserver_lootclaims.test.js",
+      "test/server/gameserver_loot.test.js"
+    ]
+  },
+  {
+    "name": "GSLOOT-a-single-piece-counted",
+    "file": "game-server/src/loot.js",
+    "old": "    const uid = grantUid({ room, canon: box.canon, g: box.terms.g, bonus, p: place, ci, ...(stack ? { before } : {}) });",
+    "new": "    const uid = grantUid({ room, canon: box.canon, g: box.terms.g, bonus, p: place, ci, before });",
+    "tests": [
+      "test/server/gameserver_lootclaims.test.js",
+      "test/server/gameserver_loot.test.js"
+    ]
+  },
+  {
+    "name": "GSLOOT-the-uid-told-to-no-one",
+    "file": "game-server/src/loot.js",
+    "old": "    tell(this.uids, seat, [id, uid]);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_loot.test.js"
+    ]
+  },
+  {
+    "name": "GSLOOT-the-count-unhashed",
+    "file": "src/systems/loot/grantUid.js",
+    "old": "grant.before ?? null",
+    "new": "null",
+    "tests": [
+      "test/server/gameserver_loot.test.js"
+    ]
+  },
+  {
+    "name": "GSLOOT-a-character-only-with-a-record",
+    "file": "game-server/src/loot.js",
+    "old": "  seat.ci = who?.rc === 1 && typeof who.ci === 'string' && REALM_CHARACTER_RE.test(who.ci) ? who.ci : null;",
+    "new": "  seat.ci = read?.record && who?.rc === 1 ? (who.ci ?? null) : null;",
+    "tests": [
+      "test/server/gameserver_lootclaims.test.js",
+      "test/server/gameserver_loot.test.js"
+    ]
+  },
+  {
+    "name": "GSLOOT-the-bonus-before-the-read",
+    "file": "game-server/src/loot.js",
+    "old": "  seat.lootRead = !asked || (!!read && !read.refused && !read.late);",
+    "new": "  seat.lootRead = true;",
+    "tests": [
+      "test/server/gameserver_lootclaims.test.js"
+    ]
+  },
+  {
+    "name": "GSLOOT-a-late-read-never-answers",
+    "file": "game-server/src/loot.js",
+    "old": "    if (!answer || answer.refused || seat.left) return;",
+    "new": "    return;",
+    "tests": [
+      "test/server/gameserver_lootclaims.test.js"
+    ]
+  },
+  {
+    "name": "GSLOOT-a-late-refusal-answers",
+    "file": "game-server/src/loot.js",
+    "old": "    if (!answer || answer.refused || seat.left) return;",
+    "new": "    if (!answer) return;",
+    "tests": [
+      "test/server/gameserver_lootclaims.test.js"
+    ]
+  },
+  {
+    "name": "GSLOOT-unread-bonus-claims",
+    "file": "game-server/src/loot.js",
+    "old": "    const why = !seat.lootRead ? 'unread' : ",
+    "new": "    const why = false ? 'unread' : ",
+    "tests": [
+      "test/server/gameserver_lootclaims.test.js"
+    ]
+  },
+  {
+    "name": "GSLOOT-an-unread-open-rolls",
+    "file": "game-server/src/loot.js",
+    "old": "    if (!seat.lootRead) {",
+    "new": "    if (false) {",
+    "tests": [
+      "test/server/gameserver_lootclaims.test.js"
+    ]
+  },
+  {
+    "name": "GSLOOT-the-waiting-never-served",
+    "file": "game-server/src/loot.js",
+    "old": "    if (this.waiting.size) this._serveWaiting();\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_lootclaims.test.js"
+    ]
+  },
+  {
+    "name": "GSLOOT-a-bonus-for-no-character",
+    "file": "game-server/src/loot.js",
+    "old": "    if (!who) return null;\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_lootclaims.test.js"
+    ]
+  },
+  {
+    "name": "GSLOOT-the-bonus-level-unbounded",
+    "file": "game-server/src/loot.js",
+    "old": "      const level = Math.max(1, Math.min(ROOM_LEVEL_MAX, Math.trunc(Number(seat.level)) || 1));",
+    "new": "      const level = Number(seat.level) || 1;",
+    "tests": [
+      "test/server/gameserver_lootclaims.test.js"
+    ]
+  },
+  {
+    "name": "GSLOOT-every-seat-told-a-bonus",
+    "file": "game-server/src/seats.js",
+    "old": "...(seat.ci ? { lb: 1 } : {})",
+    "new": "lb: 1",
+    "tests": [
+      "test/server/gameserver_loot.test.js"
+    ]
+  },
+  {
+    "name": "GSLOOT-uids-unread",
+    "file": "src/net/gsWire.js",
+    "old": "  if (!uids.every((/** @type {any} */ pair) => Array.isArray(pair) && pair.length === 2 && validRoomId(pair[0]) && typeof pair[1] === 'string' && GS_UID.test(pair[1]))) return null;\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_loot.test.js"
+    ]
+  },
+  {
+    "name": "GSLOOT-a-row-signature-unread",
+    "file": "src/net/gsWire.js",
+    "old": "    if (row.length === 4 && (typeof row[3] !== 'string' || !GS_SIGNATURE.test(row[3]))) return null;\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_loot.test.js"
+    ]
+  },
+  {
+    "name": "GSLOOT-four-digit-keys",
+    "file": "src/net/gsWire.js",
+    "old": "const GS_LOOT_KEY = /^(loot|corpse|enc):(0|[1-9]\\d{0,4})$/;",
+    "new": "const GS_LOOT_KEY = /^(loot|corpse|enc):(0|[1-9]\\d{0,3})$/;",
+    "tests": [
+      "test/server/gameserver_loot.test.js"
+    ]
+  },
+  {
+    "name": "GSLOOT-the-bonus-named-by-what-is-left",
+    "file": "src/scenes/roomLootHost.js",
+    "old": "    const sig = served?.h ?? baseSignature(pieces);",
+    "new": "    const sig = baseSignature(pieces);",
+    "tests": [
+      "test/systems/partyloot.test.js"
+    ]
+  },
+  {
+    "name": "GSLOOT-asked-for-no-bonus",
+    "file": "src/scenes/roomLootHost.js",
+    "old": "    if (!base || !lane.served || ",
+    "new": "    if (!base || ",
+    "tests": [
+      "test/systems/partyloot.test.js"
+    ]
+  },
+  {
+    "name": "GSLOOT-a-bonus-shown-for-none",
+    "file": "src/scenes/roomLootHost.js",
+    "old": "    const none = gsJudges(canon) && !lane?.served;",
+    "new": "    const none = false;",
+    "tests": [
+      "test/systems/partyloot.test.js"
+    ]
+  },
+  {
+    "name": "GSLOOT-a-bonus-shown-late",
+    "file": "src/scenes/roomLootHost.js",
+    "old": "for (const canon of lane.fresh) composeRoomContainer(canon); ",
+    "new": "",
+    "tests": [
+      "test/systems/partyloot.test.js"
+    ]
+  },
+  {
+    "name": "GSLOOT-the-uids-dropped",
+    "file": "src/scenes/gsLootHost.js",
+    "old": "      for (const [id, uid] of read.u) heldGsUid(lane, id, uid);\n",
+    "new": "",
+    "tests": [
+      "test/systems/partyloot.test.js"
+    ]
+  },
+  {
+    "name": "GSLOOT-a-bonus-not-fresh",
+    "file": "src/scenes/gsLootHost.js",
+    "old": "        lane.fresh.add(row.k);\n",
+    "new": "",
+    "tests": [
+      "test/systems/partyloot.test.js"
+    ]
+  },
+  {
+    "name": "GSLOOT-a-bonus-alone-dropped",
+    "file": "src/scenes/gsLootHost.js",
+    "old": "      if (!lane || !read) return false;\n",
+    "new": "      if (!lane || !read) return false;\n      if (!read.l.length) return true;\n",
+    "tests": [
+      "test/systems/partyloot.test.js"
+    ]
+  },
+  {
+    "name": "GSLOOT-the-marks-unsaid",
+    "file": "game-server/src/foes.js",
+    "old": "      r.z = mark.elite ? 1 : 0;\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_lootmarks.test.js"
+    ]
+  },
+  {
+    "name": "GSLOOT-the-champion-unsaid",
+    "file": "game-server/src/foes.js",
+    "old": "      if (mark.champion !== null) r.cp = mark.champion;\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_lootmarks.test.js"
+    ]
+  },
+  {
+    "name": "GSLOOT-the-marks-said-every-frame",
+    "file": "game-server/src/foes.js",
+    "old": "    if (full || !f.marksSent) {",
+    "new": "    if (true) {",
+    "tests": [
+      "test/server/gameserver_lootmarks.test.js"
+    ]
+  },
+  {
+    "name": "GSLOOT-the-marks-said-once",
+    "file": "game-server/src/foes.js",
+    "old": "    if (full || !f.marksSent) {",
+    "new": "    if (!f.marksSent) {",
+    "tests": [
+      "test/server/gameserver_lootmarks.test.js"
+    ]
+  },
+  {
+    "name": "GSLOOT-the-base-at-the-builders-marks",
+    "file": "game-server/src/loot.js",
+    "old": "      const src = mark ? { ...foe.src, champion: mark.champion ?? undefined, eliteFoe: mark.elite } : foe.src;",
+    "new": "      const src = foe.src;",
+    "tests": [
+      "test/server/gameserver_loot.test.js"
+    ]
+  },
+  {
+    "name": "GSLOOT-the-marks-not-taken",
+    "file": "src/scenes/gsFoesHost.js",
+    "old": "      for (const i of adoptGsMarks(modes.dungeonCtx, data, land)) gsLootLane(data.k)?.fresh.add(`corpse:${i}`);\n",
+    "new": "",
+    "tests": [
+      "test/scenes/gsfoemarks.test.js"
+    ]
+  },
+  {
+    "name": "GSLOOT-a-marked-body-not-composed",
+    "file": "src/scenes/gsFoesHost.js",
+    "old": "      for (const i of adoptGsMarks(modes.dungeonCtx, data, land)) gsLootLane(data.k)?.fresh.add(`corpse:${i}`);",
+    "new": "      adoptGsMarks(modes.dungeonCtx, data, land);",
+    "tests": [
+      "test/scenes/gsfoemarks.test.js"
+    ]
+  },
+  {
+    "name": "GSLOOT-a-live-foe-not-rebuilt",
+    "file": "src/scenes/gsFoeMarks.js",
+    "old": "    if (!foe.dead && record.d !== 1 && !retyped) {",
+    "new": "    if (false) {",
+    "tests": [
+      "test/scenes/gsfoemarks.test.js"
+    ]
+  },
+  {
+    "name": "GSLOOT-a-dead-foe-rebuilt",
+    "file": "src/scenes/gsFoeMarks.js",
+    "old": "    if (!foe.dead && record.d !== 1 && !retyped) {",
+    "new": "    if (!retyped) {",
+    "tests": [
+      "test/scenes/gsfoemarks.test.js"
+    ]
+  },
+  {
+    "name": "GSLOOT-the-elite-without-its-seed",
+    "file": "src/scenes/gsFoeMarks.js",
+    "old": "foe.src.eliteSeed ??= eliteHash('elite-trait', place, record.i);",
+    "new": "foe.src.eliteSeed ??= 0;",
+    "tests": [
+      "test/scenes/gsfoemarks.test.js"
+    ]
+  },
+  {
+    "name": "GSLOOT-the-record-not-landed",
+    "file": "src/scenes/gsFoeMarks.js",
+    "old": ".then((ok) => ok && land(record))",
+    "new": ".then(() => {})",
+    "tests": [
+      "test/scenes/gsfoemarks.test.js"
+    ]
+  },
+  {
+    "name": "GSLOOT-a-drop-keeps-nothing",
+    "file": "game-server/src/rooms.js",
+    "old": "    this.kept.put(key, kept);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_lootkeep.test.js"
+    ]
+  },
+  {
+    "name": "GSLOOT-the-keep-not-handed",
+    "file": "game-server/src/rooms.js",
+    "old": "    this.onKeep?.(key, kept);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_lootkeep.test.js"
+    ]
+  },
+  {
+    "name": "GSLOOT-a-new-room-forgets",
+    "file": "game-server/src/rooms.js",
+    "old": "      room.kept = this.kept.get(key);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_lootkeep.test.js"
+    ]
+  },
+  {
+    "name": "GSLOOT-the-main-thread-forgets",
+    "file": "game-server/src/pool.js",
+    "old": "      kept.put(key, room);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_lootkeep.test.js"
+    ]
+  },
+  {
+    "name": "GSLOOT-the-keep-not-joined",
+    "file": "game-server/src/pool.js",
+    "old": ", ...(keep ? { kept: keep } : {}) });",
+    "new": " });",
+    "tests": [
+      "test/server/gameserver_lootkeep.test.js"
+    ]
+  },
+  {
+    "name": "GSLOOT-a-worker-ignores-the-keep",
+    "file": "game-server/src/roomWorker.js",
+    "old": "  if (kept) rooms.offer(room, kept);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_lootkeep.test.js"
+    ]
+  },
+  {
+    "name": "GSLOOT-a-built-room-at-the-joiners-level",
+    "file": "game-server/src/foes.js",
+    "old": "Math.trunc(this.kept?.level ?? playerLevel)",
+    "new": "Math.trunc(playerLevel)",
+    "tests": [
+      "test/server/gameserver_lootkeep.test.js"
+    ]
+  },
+  {
+    "name": "GSLOOT-the-dead-stand-again",
+    "file": "game-server/src/foes.js",
+    "old": "    if (this.kept) restoreDead(built, this.kept);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_lootkeep.test.js"
+    ]
+  },
+  {
+    "name": "GSLOOT-the-loot-minted-again",
+    "file": "game-server/src/foes.js",
+    "old": "    if (this.kept) this.loot.restore(this.kept.boxes);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_lootkeep.test.js"
+    ]
+  },
+  {
+    "name": "GSLOOT-a-death-on-no-clock",
+    "file": "game-server/src/foes.js",
+    "old": "      settleKeptDead(this, nowMs);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_lootkeep.test.js"
+    ]
+  },
+  {
+    "name": "GSLOOT-a-death-just-now",
+    "file": "game-server/src/roomKeep.js",
+    "old": "    f.killedMs = nowMs - Math.max(0, wall - f.killedWall);",
+    "new": "    f.killedMs = nowMs;",
+    "tests": [
+      "test/server/gameserver_lootkeep.test.js"
+    ]
+  },
+  {
+    "name": "GSLOOT-a-death-on-the-old-thread",
+    "file": "game-server/src/roomKeep.js",
+    "old": "Number.isFinite(f.killedWall) ? f.killedWall : wall - Math.max(0, foes.nowMs - f.killedMs)",
+    "new": "Number.isFinite(f.killedWall) ? f.killedWall : f.killedMs",
+    "tests": [
+      "test/server/gameserver_lootkeep.test.js"
+    ]
+  },
+  {
+    "name": "GSLOOT-a-keep-for-ever",
+    "file": "game-server/src/roomKeep.js",
+    "old": "    if (!(kept.until > this.clock())) return null;\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_lootkeep.test.js"
+    ]
+  },
+  {
+    "name": "GSLOOT-keeps-unbounded",
+    "file": "game-server/src/roomKeep.js",
+    "old": "    while (this.rooms.size > this.max) this.rooms.delete(this.rooms.keys().next().value);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_lootkeep.test.js"
+    ]
+  },
+  {
+    "name": "GSLOOT-keeps-not-refreshed",
+    "file": "game-server/src/roomKeep.js",
+    "old": "    this.rooms.delete(key);\n    if (!(kept.until",
+    "new": "    if (!(kept.until",
+    "tests": [
+      "test/server/gameserver_lootkeep.test.js"
+    ]
+  },
+  {
+    "name": "GSLOOT-a-body-of-another-kind-restored",
+    "file": "game-server/src/roomKeep.js",
+    "old": "    if (!f || f.t !== t || f.dead) continue;",
+    "new": "    if (!f || f.dead) continue;",
+    "tests": [
+      "test/server/gameserver_lootkeep.test.js"
+    ]
+  },
+  {
+    "name": "GSLOOT-a-kept-take-lost",
+    "file": "game-server/src/loot.js",
+    "old": "      for (const place of k.taken) box.state.taken.add(place);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_lootkeep.test.js"
+    ]
+  },
+  {
+    "name": "GSLOOT-a-kept-count-lost",
+    "file": "game-server/src/loot.js",
+    "old": "      for (const [place, n] of k.counts) box.state.counts.set(place, n);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_lootkeep.test.js"
+    ]
+  },
+  {
+    "name": "GSLOOT-the-kept-bonus-forgotten",
+    "file": "game-server/src/loot.js",
+    "old": "      own = { pieces, h: baseSignature(pieces), spent: new Set(kept?.spent ?? []), left: new Map(kept?.left ?? []), sentTo: new WeakSet() };",
+    "new": "      own = { pieces, h: baseSignature(pieces), spent: new Set(), left: new Map(), sentTo: new WeakSet() };",
+    "tests": [
+      "test/server/gameserver_lootkeep.test.js"
     ]
   }
 ]

@@ -126,9 +126,13 @@ export function readGsHit(/** @type {any} */ frame) {
  */
 export const readGsRest = (/** @type {any} */ frame) => (frame && typeof frame === 'object' ? readRestAsk(frame.rs) : null);
 
-/** The containers whose loot a game server judges: a layout pile, a layout body, a rest encounter's body. */
-const GS_LOOT_KEY = /^(loot|corpse|enc):(0|[1-9]\d{0,3})$/;
-/** The most words, and the most bonus lists, one `loot` frame carries. */
+/** The containers whose loot a game server judges: a layout pile, a layout body, a rest encounter's body. Its number
+ *  has the dungeon's own bound (dungeonContext.js LOOT_KEY_RE). */
+const GS_LOOT_KEY = /^(loot|corpse|enc):(0|[1-9]\d{0,4})$/;
+/** A bonus's signature (roomLoot.js baseSignature), and a granted piece's id (grantUid.js). */
+const GS_SIGNATURE = /^[0-9a-z]{1,16}$/;
+const GS_UID = /^[0-9a-f]{16}$/;
+/** The most words, the most bonus lists and the most pieces' ids one `loot` frame carries. */
 export const GS_LOOT_WORDS_MAX = 64;
 
 /**
@@ -148,7 +152,7 @@ export function readGsClaim(/** @type {any} */ frame) {
     for (const claim of rec.bq) {
       if (!claim || !validRoomId(claim.id) || !count(claim.bp) || claim.bp >= LOOT_LIST_MAX) return null;
       if (!Number.isInteger(claim.n) || claim.n < 1 || claim.n > LOOT_STACK_MAX) return null;
-      if (claim.bh !== undefined && (typeof claim.bh !== 'string' || !/^[0-9a-z]{1,16}$/.test(claim.bh))) return null;
+      if (claim.bh !== undefined && (typeof claim.bh !== 'string' || !GS_SIGNATURE.test(claim.bh))) return null;
       bonusClaims.push({ id: claim.id, bp: claim.bp, n: claim.n, tm: finite(claim.tm) ? claim.tm : 0, ...(claim.bh !== undefined ? { bh: claim.bh } : {}) });
     }
   }
@@ -157,22 +161,27 @@ export function readGsClaim(/** @type {any} */ frame) {
 
 /**
  * The server's `loot` frame as the client takes it: `l` the room's words about the containers it judges, each landed
- * as the room host's word is, and `b` this player's own bonus lists (`[canon, g, pieces]`). Null for anything malformed.
- * @returns {{ l: any[], b: { k: string, g: number, pieces: any[] }[] } | null}
+ * as the room host's word is; `b` this player's own bonus lists (`[canon, g, pieces, h]`, `pieces` at the counts left
+ * and `h` the signature the bonus was rolled with); and `u` the ids of the pieces granted this player (`[claim, uid]`).
+ * Null for anything malformed.
+ * @returns {{ l: any[], b: { k: string, g: number, pieces: any[], h: string | null }[], u: [string, string][] } | null}
  */
 export function readGsLoot(/** @type {any} */ frame) {
   if (!frame || !Array.isArray(frame.l) || frame.l.length > GS_LOOT_WORDS_MAX) return null;
   if (!frame.l.every((/** @type {any} */ rec) => rec && typeof rec === 'object' && GS_LOOT_KEY.test(String(rec.k)))) return null;
   const rows = frame.b ?? [];
-  if (!Array.isArray(rows) || rows.length > GS_LOOT_WORDS_MAX) return null;
+  const uids = frame.u ?? [];
+  if (!Array.isArray(rows) || rows.length > GS_LOOT_WORDS_MAX || !Array.isArray(uids) || uids.length > GS_LOOT_WORDS_MAX) return null;
   const bonus = [];
   for (const row of rows) {
-    if (!Array.isArray(row) || row.length !== 3 || !GS_LOOT_KEY.test(String(row[0])) || !count(row[1])) return null;
+    if (!Array.isArray(row) || (row.length !== 3 && row.length !== 4) || !GS_LOOT_KEY.test(String(row[0])) || !count(row[1])) return null;
+    if (row.length === 4 && (typeof row[3] !== 'string' || !GS_SIGNATURE.test(row[3]))) return null;
     const pieces = Array.isArray(row[2]) && row[2].length <= LOOT_LIST_MAX ? validLootList(row[2]) : null;
     if (!pieces || pieces.length !== row[2].length) return null;
-    bonus.push({ k: row[0], g: row[1], pieces });
+    bonus.push({ k: row[0], g: row[1], pieces, h: row[3] ?? null });
   }
-  return { l: frame.l, b: bonus };
+  if (!uids.every((/** @type {any} */ pair) => Array.isArray(pair) && pair.length === 2 && validRoomId(pair[0]) && typeof pair[1] === 'string' && GS_UID.test(pair[1]))) return null;
+  return { l: frame.l, b: bonus, u: uids.map((/** @type {any} */ pair) => /** @type {[string, string]} */ ([pair[0], pair[1]])) };
 }
 
 /**

@@ -2,14 +2,10 @@
 // list on the client's own roll, judges every take by the room's own rules, and tells the grant feed of each piece.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
-import { spawn } from 'node:child_process';
-import { fileURLToPath } from 'node:url';
 import { WebSocket } from 'ws';
-import { mintToken, importPublicKeyB64 } from '../../src/net/identityToken.js';
+import { mintToken } from '../../src/net/identityToken.js';
 import { readGsClaim, readGsLoot, encodeFrame, GS_LOOT_WORDS_MAX } from '../../src/net/gsWire.js';
-import { loadGameFiles, dungeonLevel } from '../../game-server/src/levels.js';
-import { RoomFoes } from '../../game-server/src/foes.js';
+import { dungeonLevel } from '../../game-server/src/levels.js';
 import { LOOT_REACH_SLACK_M } from '../../game-server/src/loot.js';
 import { createGameServer, CLOSE_BAD_FRAME } from '../../game-server/src/gameServer.js';
 import * as RL from '../../src/systems/roomLoot.js';
@@ -19,89 +15,22 @@ import { isGoldPieces } from '../../src/systems/inventory.js';
 import { CORPSE_ACTIVATION_DISTANCE } from '../../src/player/activate.js';
 import { rollerLevel } from '../../src/systems/loot/lootLevelGate.js';
 import { stockSheet } from '../../game-server/src/character.js';
+import { skip, files, CEMETERY, PARITY, CLOCK, STILL, REALM, seatAt, roomFoes, kill, take, takeBonus, put, claimOf, pieceOf, bodyWithLoot, fixture, keys, until } from './gsLootSeats.mjs';
 
-const { subtle } = globalThis.crypto;
-const ARENA2 = process.env.ARENA2_PATH;
-const skip = !ARENA2 || !existsSync(ARENA2) ? 'ARENA2_PATH not set (sh tools/fetch-data.sh)' : false;
-const files = skip ? null : loadGameFiles(ARENA2);
-const CEMETERY = 'dungeon:m131233';
-/** A Bay dungeon with monsters, class foes, a champion and three piles. */
-const PARITY = 'dungeon:m187853213';
-const CLOCK = 1_760_000_000_000;
-const STILL = { forward: 0, strafe: 0, run: false, autoRun: false, back: false, sneak: false, jump: false, up: false, down: false, crouch: false };
 const GRANT_KEYS = ['account', 'at', 'bonus', 'canon', 'ci', 'g', 'gold', 'item', 'p', 'room', 'uid', 'worth'];
 
-function seeded(seed = 7) {
-  let s = seed >>> 0;
-  return () => {
-    s = (Math.imul(s, 1664525) + 1013904223) >>> 0;
-    return s / 2 ** 32;
-  };
-}
-
-/** A seat as the server keeps one: its account, relay id and record's character, and a body standing at `pos`. */
-function seatAt(pos, { account = 'acct0001', rid = 'seat0001', ci = 'char0001', level = 5, renown = null, sheet = null, lootSpent = null } = {}) {
-  const sent = [];
-  const send = (frame) => sent.push(JSON.parse(JSON.stringify(frame)));
-  return { account, rid, ci, level, renown, sheet, lootSpent, name: account, sent, send, shadow: { anchored: true, motor: { pos: [...pos] } } };
-}
-
-/** A dungeon's foes stood on the server at `level`, its loot on a clock the test turns. */
-async function roomFoes(key = CEMETERY, { onGrant = null, level = 5 } = {}) {
-  const foes = new RoomFoes({ level: dungeonLevel(files, key), rolls: seeded(), onGrant });
-  const clock = { t: CLOCK };
-  foes.loot.clock = () => clock.t;
-  await foes.stand(level);
-  return { foes, clock };
-}
-
-/** The foe at `i` killed by `seat`, which stands over its body. */
-function kill(foes, i, seat, nowMs = 1000) {
-  const f = foes.foes[i];
-  seat.shadow.motor.pos = [...f.ai.feet];
-  foes._land(f, seat, 1e9, nowMs);
-  return f;
-}
-
-let claimN = 0;
-/** A take of `n` of place `p`, in `seat`'s name. */
-const take = (seat, p, n = 1) => ({ id: RL.roomClaimId(seat.rid, 'st', ++claimN), p, n, tm: 0 });
-/** A take of bonus place `bp`, naming the bonus `pieces` it is a place of. */
-const takeBonus = (seat, bp, pieces, n = 1) => ({ id: RL.roomClaimId(seat.rid, 'st', ++claimN), bp, n, tm: 0, bh: RL.baseSignature(pieces) });
-
-/** The claim frame a client says for `canon`, as the server reads it: its word on the terms the server said. */
-function claimOf(foes, canon, { q = [], a = [], bq = [], terms = null, h } = {}) {
-  const box = foes.loot.boxes.get(canon);
-  const sig = h === undefined ? foes.loot._base(box).h : h;
-  const word = RL.claimWord(canon, RL.roomState(terms ?? box.terms), sig, q, a);
-  return readGsClaim({ t: 'claim', w: JSON.parse(JSON.stringify(bq.length ? { ...word, bq } : word)) });
-}
-
-/** A base piece of `canon` worth taking, and its place. */
-function pieceOf(foes, canon) {
-  const base = foes.loot._base(foes.loot.boxes.get(canon));
-  const p = base.items.findIndex(Boolean);
-  return { p, piece: base.items[p], n: RL.pieceCount(base.items[p]) };
-}
-
-/** The first body of the room with `min` base pieces or more, killed by `seat`. */
-function bodyWithLoot(foes, seat, min = 1) {
-  for (const [i] of foes.foes.entries()) {
-    kill(foes, i, seat);
-    if (foes.loot._base(foes.loot.boxes.get(`corpse:${i}`)).items.length >= min) return `corpse:${i}`;
-  }
-  throw new Error('no body with loot');
-}
-
-test('loot: a grant\'s id is a pure hash of where the piece came from and who took it, 16 hex digits', () => {
+test('loot: a grant\'s id is a pure hash of where the piece came from, who took it and, for a stack, what that place granted before', () => {
   assert.equal(grantUidKey('dungeon:5', 'corpse:1', 7, false, 2, null), 'dungeon:5|corpse:1#7|p2|null');
   assert.equal(grantUidKey('dungeon:5', 'loot:0', 7, true, 0, 'ch1'), 'dungeon:5|loot:0#7|b0|ch1');
+  assert.equal(grantUidKey('dungeon:5', 'loot:0', 7, false, 0, 'ch1', 3), 'dungeon:5|loot:0#7|p0|ch1|3');
   const one = { room: 'dungeon:5', canon: 'corpse:1', g: 7, bonus: false, p: 2, ci: 'ch1' };
   assert.match(grantUid(one), /^[0-9a-f]{16}$/);
   assert.equal(grantUid(one), grantUid({ ...one }), 'the same take, the same id');
-  for (const other of [{ ci: 'ch2' }, { ci: null }, { g: 8 }, { p: 3 }, { bonus: true }, { canon: 'corpse:2' }, { room: 'dungeon:6' }]) {
+  assert.equal(grantUid({ ...one, before: null }), grantUid(one), 'a single piece names no count');
+  for (const other of [{ ci: 'ch2' }, { ci: null }, { g: 8 }, { p: 3 }, { bonus: true }, { canon: 'corpse:2' }, { room: 'dungeon:6' }, { before: 0 }]) {
     assert.notEqual(grantUid({ ...one, ...other }), grantUid(one), JSON.stringify(other));
   }
+  assert.notEqual(grantUid({ ...one, before: 0 }), grantUid({ ...one, before: 4 }), 'two takes of one stack, two ids');
 });
 
 test('loot wire: a claim frame is a room word on a container the server judges, its bonus claims bounded; anything else is refused', () => {
@@ -112,34 +41,26 @@ test('loot wire: a claim frame is a room word on a container the server judges, 
   const bq = [{ id: 'seat0001:st:2', bp: 1, n: 2, tm: 0, bh: 'x1' }];
   assert.deepEqual(readGsClaim({ w: { ...RL.claimWord('loot:0', st, 'abc', [], []), bq } }).bq, bq);
   assert.ok(readGsClaim({ w: RL.claimWord('enc:4', st, 'abc', [], []) }), 'a rest encounter\'s body');
+  assert.ok(readGsClaim({ w: RL.claimWord('corpse:12345', st, 'abc', [], []) }), 'a body of a room with ten thousand foes or more');
   const word = RL.claimWord('corpse:3', st, 'abc', q, []);
-  for (const bad of [null, {}, { w: null }, { w: { ...word, k: 'srch:0' } }, { w: { ...word, k: 'corpse:x' } }, { w: { ...word, g: -1 } },
+  for (const bad of [null, {}, { w: null }, { w: { ...word, k: 'srch:0' } }, { w: { ...word, k: 'corpse:x' } }, { w: { ...word, k: 'corpse:123456' } }, { w: { ...word, k: 'corpse:01' } }, { w: { ...word, g: -1 } },
     { w: { ...word, bq: [{ ...bq[0], bp: -1 }] } }, { w: { ...word, bq: [{ ...bq[0], n: 0 }] } }, { w: { ...word, bq: [{ ...bq[0], bh: 'NOT-A-SIG' }] } },
     { w: { ...word, bq: Array.from({ length: RL.ROOM_CLAIMS_MAX + 1 }, (_, i) => ({ ...bq[0], id: `seat0001:st:${i}` })) } }, { w: { ...word, bq: 'x' } }]) {
     assert.equal(readGsClaim(bad), null, JSON.stringify(bad).slice(0, 80));
   }
   const words = [{ k: 'corpse:1', g: 5, lv: 3, tm: 5, s: [], si: [] }];
   const dagger = { group: 'Weapons', templateIndex: 113, name: 'Dagger', material: 0, value: 10 };
-  assert.deepEqual(readGsLoot({ t: 'loot', l: words, b: [['loot:0', 5, [dagger]]] }).b.map((r) => [r.k, r.g, r.pieces.length]), [['loot:0', 5, 1]]);
-  for (const bad of [{ l: 'x' }, { l: [{ k: 'srch:1' }] }, { l: Array(GS_LOOT_WORDS_MAX + 1).fill(words[0]) }, { l: words, b: [['loot:0', 5]] }, { l: words, b: [['loot:0', -1, []]] }, { l: words, b: [['loot:0', 5, [{ group: 'Nothing' }]]] }]) {
+  const uid = '0123456789abcdef';
+  const read = readGsLoot({ t: 'loot', l: words, b: [['loot:0', 5, [dagger]], ['corpse:1', 5, [dagger], 'x1']], u: [['seat0001:st:1', uid]] });
+  assert.deepEqual(read.b.map((r) => [r.k, r.g, r.pieces.length, r.h]), [['loot:0', 5, 1, null], ['corpse:1', 5, 1, 'x1']], 'a bonus row, with the signature it was rolled with');
+  assert.deepEqual(read.u, [['seat0001:st:1', uid]], 'and the ids of the pieces granted');
+  assert.deepEqual(readGsLoot({ t: 'loot', l: [], u: [['seat0001:st:1', uid]] }).l, [], 'a frame of ids alone');
+  for (const bad of [{ l: 'x' }, { l: [{ k: 'srch:1' }] }, { l: Array(GS_LOOT_WORDS_MAX + 1).fill(words[0]) }, { l: words, b: [['loot:0', 5]] }, { l: words, b: [['loot:0', -1, []]] }, { l: words, b: [['loot:0', 5, [{ group: 'Nothing' }]]] },
+    { l: words, b: [['loot:0', 5, [dagger], 'NOT-A-SIG']] }, { l: words, u: [['seat0001:st:1', 'xyz']] }, { l: words, u: [['bad id', uid]] }, { l: words, u: Array(GS_LOOT_WORDS_MAX + 1).fill(['seat0001:st:1', uid]) }, { l: words, u: 'x' }]) {
     assert.equal(readGsLoot(bad), null, JSON.stringify(bad).slice(0, 80));
   }
 });
 
-/** One process's rows of the parity fixture (test/server/gsLootParity.mjs), `input` its stdin. */
-function fixture(mode, key, past, input = '') {
-  return new Promise((resolve, reject) => {
-    const args = [fileURLToPath(new URL('./gsLootParity.mjs', import.meta.url)), mode, key, ...(past ? ['past'] : [])];
-    const child = spawn(process.execPath, args, { stdio: ['pipe', 'pipe', 'pipe'] });
-    let out = '';
-    let err = '';
-    child.stdout.on('data', (d) => (out += d));
-    child.stderr.on('data', (d) => (err += d));
-    child.on('error', reject);
-    child.on('close', (code) => (code === 0 ? resolve(JSON.parse(out)) : reject(new Error(`${mode} ${key}: exit ${code}: ${err.slice(-600)}`))));
-    child.stdin.end(input);
-  });
-}
 
 for (const past of [false, true]) {
   test(`loot: the server's list and signature are the client's, body by body and pile by pile, ${past ? 'with the dungeon past the Bay' : 'in a Bay dungeon'}`, { skip, timeout: 60_000 }, async () => {
@@ -188,7 +109,8 @@ test('loot: a pile\'s terms are minted when the layout stands and a body\'s when
 test('loot: a take within reach on the terms the server said is granted by the room\'s rule, and every refusal says why', { skip }, async () => {
   const { foes } = await roomFoes();
   const seat = seatAt([0, 0, 0]);
-  foes.loot.players = new Map([[seat.account, seat]]);
+  const other = seatAt([0, 0, 0], { account: 'acct0002', rid: 'seat0002', ci: 'char0002' });
+  foes.loot.players = new Map([seat, other].map((s) => [s.account, s]));
   const canon = bodyWithLoot(foes, seat);
   const box = foes.loot.boxes.get(canon);
   const { p, n } = pieceOf(foes, canon);
@@ -203,7 +125,6 @@ test('loot: a take within reach on the terms the server said is granted by the r
   };
   refuse('stale', claimOf(foes, canon, { q: [take(seat, p, n)], terms: { ...box.terms, g: box.terms.g - 1 } }));
   refuse('skew', claimOf(foes, canon, { q: [take(seat, p, n)], h: 'zz' }));
-  refuse('name', claimOf(foes, canon, { q: [{ ...take(seat, p, n), id: RL.roomClaimId('other001', 'st', 1) }] }));
   const at = seat.shadow.motor.pos;
   seat.shadow.motor.pos = [at[0] + CORPSE_ACTIVATION_DISTANCE + LOOT_REACH_SLACK_M + 1, at[1], at[2]];
   refuse('far', claimOf(foes, canon, { q: [take(seat, p, n)] }));
@@ -211,13 +132,18 @@ test('loot: a take within reach on the terms the server said is granted by the r
   seat.shadow.anchored = false;
   refuse('dead', claimOf(foes, canon, { q: [take(seat, p, n)] }));
   seat.shadow.anchored = true;
-  const clear = foes._clear;
-  foes._clear = () => false;
+  const sight = foes.loot._sight;
+  const lines = [];
+  foes.loot._sight = (from, to) => (lines.push([from, to]), false);
   refuse('wall', claimOf(foes, canon, { q: [take(seat, p, n)] }));
-  foes._clear = clear;
-  const put = { id: RL.roomClaimId(seat.rid, 'st', ++claimN), it: { group: 'Weapons', templateIndex: 113, name: 'Dagger', material: 0, value: 10 }, tm: 0 };
+  foes.loot._sight = sight;
+  const [from, to] = lines[0];
+  const lies = box.holder.pos;
+  assert.deepEqual(from, [at[0], at[1] + 1, at[2]], 'the line starts at the claimer\'s chest');
+  assert.deepEqual(to, [lies[0], lies[1] + 0.5, lies[2]], 'and ends half a metre over where the body lies');
+  const putting = put(seat);
   const before = foes.loot.refused.put;
-  assert.deepEqual(verdict(claimOf(foes, canon, { a: [put] })), [[put.id, 0]], 'a put is refused');
+  assert.deepEqual(verdict(claimOf(foes, canon, { a: [putting] })), [[putting.id, 0]], 'a put is refused');
   assert.equal(foes.loot.refused.put, before + 1);
   assert.equal(box.state.taken.size + box.state.counts.size, 0, 'nothing taken (guard)');
   // the take
@@ -230,16 +156,13 @@ test('loot: a take within reach on the terms the server said is granted by the r
   // a claim asked again is answered from the ledger, once
   assert.deepEqual(verdict(frame), [[mine.id, n]], 'the ledger\'s answer');
   assert.deepEqual(verdict(frame), [], 'and only once');
-  // the verdicts ride the container's next word to every seat
-  const other = seatAt([0, 0, 0], { account: 'acct0002', rid: 'seat0002' });
-  foes.loot.players.set(other.account, other);
+  // the take rides the container's next word to every seat, and its verdicts to the claimer alone
   seat.sent.length = 0;
   foes.loot.flush(foes.loot.players);
-  for (const s of [seat, other]) {
-    const w = readGsLoot(s.sent.at(-1)).l.find((x) => x.k === canon);
-    const st = RL.validRoomWord(w);
-    assert.ok(st.x.includes(p) && st.y.some(([id, g]) => id === mine.id && g === n), `${s.account}: the take and its verdict`);
-  }
+  const said = (s) => s.sent.flatMap((f) => readGsLoot(f).l).filter((x) => x.k === canon).map((w) => RL.validRoomWord(w));
+  for (const s of [seat, other]) assert.ok(said(s).length && said(s).every((st) => st.x.includes(p)), `${s.account}: the take`);
+  assert.ok(said(seat).some((st) => st.y.some(([id, g]) => id === mine.id && g === n)), 'the claimer hears its verdict');
+  assert.deepEqual(said(other).flatMap((st) => st.y), [], 'and no other seat hears it');
   assert.equal(foes.loot.flush(foes.loot.players), 0, 'nothing waiting: nothing sent');
 });
 
@@ -349,13 +272,18 @@ test('loot: each granted take goes to the grant feed at once, with exactly the r
   const bonus = box.bonus.get('char0001').pieces;
   if (bonus.length) foes.loot.claim(seat, claimOf(foes, canon, { bq: [takeBonus(seat, 0, bonus, RL.pieceCount(bonus[0]))] }));
   assert.equal(grants.length, base.items.length + (bonus.length ? 1 : 0), 'one record a granted take');
+  foes.loot.flush(foes.loot.players);
+  const told = (s) => new Map(s.sent.flatMap((f) => readGsLoot(f).u));
   for (const g of grants) {
     assert.deepEqual(Object.keys(g).sort(), GRANT_KEYS);
     const piece = g.bonus ? bonus[g.p] : base.items[g.p];
     assert.equal(g.account, g.p % 2 && !g.bonus ? 'acct0002' : 'acct0001');
-    assert.equal(g.ci, g.p % 2 && !g.bonus ? null : 'char0001', 'a seat with no record has no character');
+    assert.equal(g.ci, g.p % 2 && !g.bonus ? null : 'char0001', 'a seat with no realm character has none');
     assert.deepEqual([g.room, g.canon, g.g, g.at], [foes.key, canon, box.terms.g, CLOCK]);
-    assert.equal(g.uid, grantUid({ room: g.room, canon, g: g.g, bonus: g.bonus, p: g.p, ci: g.ci }));
+    const stack = isGoldPieces(piece) || Number.isInteger(piece.stackCount);
+    assert.equal(g.uid, grantUid({ room: g.room, canon, g: g.g, bonus: g.bonus, p: g.p, ci: g.ci, ...(stack ? { before: 0 } : {}) }), 'a stack\'s id names what its place granted before');
+    assert.ok([...told(g.account === 'acct0001' ? seat : anon).values()].includes(g.uid), 'the claimer is told the id');
+    assert.equal([...told(g.account === 'acct0001' ? anon : seat).values()].includes(g.uid), false, 'and no other seat');
     assert.match(g.room, /^[A-Za-z0-9_.,:+-]{1,80}$/);
     assert.match(g.canon, /^[a-z]{1,16}:[A-Za-z0-9_.-]{1,40}$/);
     assert.ok(JSON.stringify(g).length < 8192, 'under 8 KB');
@@ -447,27 +375,14 @@ test('loot: the cost - a tick with every container rolled and open costs what on
   t.diagnostic(`a tick, ${foes.loot.boxes.size} containers rolled and open: ${us.open.toFixed(2)} us; none opened: ${us.shut.toFixed(2)} us`);
 });
 
-async function keys() {
-  const kp = await subtle.generateKey({ name: 'Ed25519' }, true, ['sign', 'verify']);
-  const raw = Buffer.from(new Uint8Array(await subtle.exportKey('raw', kp.publicKey))).toString('base64url');
-  return { privateKey: kp.privateKey, publicKey: await importPublicKeyB64(raw, { subtle }) };
-}
-
-const until = async (ok, ms = 5000) => {
-  for (const end = Date.now() + ms; Date.now() < end; ) {
-    if (ok()) return true;
-    await new Promise((r) => setTimeout(r, 20));
-  }
-  return ok();
-};
-
 test('game server: the welcome names the dungeon whose loot it judges, a body\'s word streams, a claim up the socket is granted to the feed, and a bad claim closes the socket', { skip }, async (t) => {
+  const { subtle } = globalThis.crypto;
   const { privateKey, publicKey } = await keys();
   const gs = await createGameServer({ port: 0, publicKey, placeOf: () => dungeonLevel(files, CEMETERY), log: () => {}, foes: true });
   t.after(() => gs.close());
   const grants = [];
   gs.rooms.onGrant = (g) => grants.push(g);
-  const tok = await mintToken({ s: 'acct-one', n: 'Tester', k: 'linked', rc: 1, ci: 'r0123456789abcdef0123' }, privateKey, { subtle, nowS: Math.floor(Date.now() / 1000) });
+  const tok = await mintToken({ s: 'acct-one', n: 'Tester', k: 'linked', ...REALM }, privateKey, { subtle, nowS: Math.floor(Date.now() / 1000) });
   // A busy machine can open the socket before an await returns, so every listener goes on before the next await.
   const ws = new WebSocket(`ws://localhost:${gs.port}/play`);
   const frames = [];
@@ -485,8 +400,17 @@ test('game server: the welcome names the dungeon whose loot it judges, a body\'s
   const room = gs.rooms.get(CEMETERY);
   await room.foes.ready;
   assert.equal(welcome.loot, room.foes.key);
+  assert.equal(welcome.lb, 1, 'and that it rolls this seat a bonus');
   const seat = room.players.get('acct-one');
-  assert.equal(seat.ci, null, 'a character the server read no record of: no character');
+  assert.equal(seat.ci, REALM.ci, 'the token\'s realm character, whether a record came or not');
+  // a seat with no realm character is told the server rolls it no bonus
+  const plain = await mintToken({ s: 'acct-two', n: 'Plain', k: 'linked' }, privateKey, { subtle, nowS: Math.floor(Date.now() / 1000) });
+  const other = new WebSocket(`ws://localhost:${gs.port}/play`);
+  const otherWelcome = new Promise((resolve) => other.on('message', (d) => JSON.parse(String(d)).t === 'welcome' && resolve(JSON.parse(String(d)))));
+  other.on('open', () => other.send(JSON.stringify({ t: 'hello', tok: plain, room: CEMETERY, id: 'relay0002' })));
+  const second = await otherWelcome;
+  assert.deepEqual([second.loot, second.lb], [room.foes.key, undefined], 'no bonus for a seat with no realm character');
+  other.close();
   const spot = [...room.foes.foes[0].ai.feet];
   ws.send(JSON.stringify({ t: 'in', f: [encodeFrame(1 / 60, STILL, 0, 0)], j: [], p: [spot[0] + 1, spot[1], spot[2]], w: null, anchor: true, free: true, a: 0 }));
   assert.ok(await until(() => seat.shadow?.anchored), 'the body stands');
@@ -509,7 +433,8 @@ test('game server: the welcome names the dungeon whose loot it judges, a body\'s
   const claim = { id: RL.roomClaimId('relay0001', 'st', 1), p, n: RL.pieceCount(base.items[p]), tm: 0 };
   ws.send(JSON.stringify({ t: 'claim', w: RL.claimWord(canon, RL.roomState(RL.validRoomWord(said()[0])), base.h, [claim], []) }));
   assert.ok(await until(() => said().some((w) => (w.y ?? []).some(([id, g]) => id === claim.id && g === claim.n))), 'the verdict streamed');
-  assert.deepEqual(grants.map((g) => [g.account, g.ci, g.canon, g.p]), [['acct-one', null, canon, p]], 'and went to the feed');
+  assert.deepEqual(grants.map((g) => [g.account, g.ci, g.canon, g.p]), [['acct-one', REALM.ci, canon, p]], 'and went to the feed');
+  assert.ok(frames.some((m) => m.t === 'loot' && (readGsLoot(m)?.u ?? []).some(([id, uid]) => id === claim.id && uid === grants[0].uid)), 'its piece\'s id came with it');
   ws.send(JSON.stringify({ t: 'claim', w: { k: 'srch:0' } }));
   assert.equal(await closed, CLOSE_BAD_FRAME);
 });

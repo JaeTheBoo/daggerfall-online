@@ -9264,6 +9264,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
     automapCommand(name) { return executeConsoleCommand(name, []); },
     enemies,
     foes,
+    rebuildFoe: (i) => retypeFoe(i, foes[i]?.mobileType, foes[i]?.gender ?? null),   // a layout foe stood again from its record: the game server's marks (gsFoeMarks.js)
     corpseAt: (f) => corpseAt(f),   // AUDIT 32 H3: where a body lies (Hunting's bodies)
     /** AUDIT 32 H8: a body's loot key (`corpse:<i>`, the ladder's own) while it may be searched - its loot target's test -
      *  or null. */
