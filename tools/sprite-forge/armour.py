@@ -61,14 +61,16 @@ STYLE = {
               'paul': {'make': 'round', 'size': 0.95, 'lames': 1, 'smooth': True, 'stretch': (1.15, 1.15, 0.55),
                        'mantle': 0.06}},
     # Daggerfall's medium fighter's (TEXTURE.488): a dark breastplate whose carved tops catch the light, his back left
-    # to the mail, one smooth cap a shoulder over a bare arm, a bowl of a helm; the woman's cut as hers (TEXTURE.487)
+    # to the mail, a broad plate a shoulder over a bare arm, its edge trimmed and riveted, dark bracers rimmed bright, a
+    # dark bowl of a helm; the woman's cut as hers (TEXTURE.487), her helm drawn in and its horns up in a crescent
     'Silver': {'under': 'mail', 'gap': 0.011, 'thick': 0.006, 'lames': 2, 'edge': 0.0, 'plain': True, 'muscle': 1.0,
                'bevel': 0.024, 'abs_wide': 2.4, 'open_back': True, 'fauld': False, 'helm': 'bowl', 'toe': 'point',
-               'dark_bracers': True,
+               'dark_bracers': True, 'bracer_trim': True, 'helm_shade': True, 'trimlines': True, 'rivets': True,
                'paul': {'make': 'round', 'size': 1.0, 'lames': 1, 'smooth': True, 'stretch': (1.2, 1.15, 0.55),
-                        'mantle': 0.06},
-               'woman': {'helm': 'bowl_horned', 'neckline': (0.12, 0.75), 'cuisse': True, 'fauld': 'back',
-                         'paul': {'make': 'round', 'size': 1.0, 'lames': 0, 'smooth': True, 'stretch': (1.45, 1.0, 0.7),
+                        'mantle': 0.02},
+               'woman': {'helm': 'bowl_horned', 'helm_wide': (1.06, 1.04), 'neckline': (0.12, 0.75), 'cuisse': True,
+                         'fauld': 'back',
+                         'paul': {'make': 'round', 'size': 1.0, 'lames': 1, 'smooth': True, 'stretch': (1.5, 1.05, 0.5),
                                   'point': True}}},
     'Elven': {'under': ('cloth', (52, 62, 40)), 'keel': 0.008, 'gap': 0.01, 'thick': 0.005, 'lames': 2,
               'teeth': (0.035, 6), 'edge': 0.005, 'gorget': True, 'muscle': 0.6, 'helm': 'elven',
@@ -771,8 +773,8 @@ def pauldrons(parts, fit, mat):
         tube(m, cap[0], rim, S_TRIM, n=6)
         step = cap_band(m, c, radii * 1.022, (lat[0], lat[0] + 0.2), lon, thick * 0.6, S_PLATE, tilt=R, rows=2,
                         cols=cols, edge=edge)   # a flange stepped out over the foot
-        if s.get('trimlines'):   # its border picked out
-            tube(m, step[-1], 0.002, S_TRIM, n=4)
+        if s.get('trimlines'):   # its border picked out, broad enough to read at a sprite's size
+            tube(m, step[-1], 0.0035, S_TRIM, n=4)
         if s.get('rivets'):
             for q in step[1][np.linspace(1, cols - 1, 7).astype(int)]:
                 dome(m, q, 0.0055, q - c, S_TRIM)
@@ -840,8 +842,12 @@ def gauntlets(parts, fit, mat):
                 z = elbow - (elbow - wrist - 0.05) * t
                 solid(m, fit.band(region, [z + 0.004, z - 0.004], 0.008, keel_h=0.0), 0.003, S_STRAP)
         elif s.get('plain'):   # Daggerfall's guard: the vambrace smooth to the wrist, flaring a little there
-            solid(m, fit.band(region, np.linspace(wrist + 0.06, wrist - 0.005, 4),
-                              lambda z: 0.007 + 0.08 * max(0.0, z - wrist), facing=out), s.get('thick', 0.006), slot)
+            cf = fit.band(region, np.linspace(wrist + 0.06, wrist - 0.005, 4),
+                          lambda z: 0.007 + 0.08 * max(0.0, z - wrist), facing=out)
+            solid(m, cf, s.get('thick', 0.006), slot)
+            if s.get('bracer_trim'):   # a bright rim rolled round each end of a dark bracer
+                tube(m, _out(g, 0, 0.004)[0], 0.0045, S_TRIM, n=6, closed=True)
+                tube(m, _out(cf, len(cf) - 1, 0.004)[0], 0.0045, S_TRIM, n=6, closed=True)
         else:   # the cuff: flaring from the wrist, rolled at its lip; the vambrace's top rolled
             _edge(m, g, 0, max(s.get('edge', 0.0), 0.005) * 0.8, S_TRIM if kind == 'plate' else S_LEATHER)
             cuff = fit.band(region, np.linspace(wrist + 0.07, wrist - 0.005, 4),
@@ -1083,9 +1089,9 @@ HORNS = {   # (points from the temple, metres off the skull's centre; the root's
     'daedric': ([(0.06, 0.0, 0.11), (0.14, 0.04, 0.18), (0.21, 0.13, 0.24), (0.24, 0.25, 0.25), (0.23, 0.33, 0.21)],
                 0.034),
     'ebony': ([(0.085, 0.03, 0.06), (0.15, 0.14, 0.11), (0.18, 0.28, 0.12)], 0.026),
-    # the woman medium fighter's: long, straight out from high on the bowl, their tips turned up
-    'bowl_horned': ([(0.07, 0.0, 0.055), (0.12, 0.0, 0.06), (0.165, 0.004, 0.072), (0.2, 0.008, 0.095),
-                     (0.215, 0.01, 0.13)], 0.026),
+    # the woman medium fighter's: out from high on the bowl and up in a crescent, their tips turned in
+    'bowl_horned': ([(0.07, 0.0, 0.055), (0.11, 0.0, 0.065), (0.145, 0.004, 0.09), (0.165, 0.008, 0.125),
+                     (0.162, 0.01, 0.165), (0.145, 0.01, 0.195)], 0.024),
 }
 
 
@@ -1129,7 +1135,8 @@ def helm(parts, fit, mat):
     p = fit.body.rest[fit.piece == 'skull']
     cranium = p[(p[:, 2] > hc[2] - 0.05) & ((p[:, 1] > c[1] - 0.02) | (p[:, 2] > hc[2] + 0.06))]
     reach = np.sqrt((((cranium - hc) / (skull_r - 0.006)) ** 2).sum(axis=1)).max()
-    skull_r = skull_r * max(1.0, reach) * (np.array([1.25, 1.1, 1.0]) if bowl else 1.0)
+    wide = s.get('helm_wide', (1.25, 1.1)) if bowl else (1.0, 1.0)   # the bowl broad over the head, unless the style
+    skull_r = skull_r * max(1.0, reach) * np.array([wide[0], wide[1], 1.0])   # draws it in
     rx, ry, rz = skull_r[0], skull_r[1], skull_r[2] / tall
     # its brow across the forehead, read off this head's own face (seven tenths of the way up it), so the eyes show
     # under it on either body; a leather cap sits higher
@@ -1139,7 +1146,9 @@ def helm(parts, fit, mat):
     low = float(np.arcsin(np.clip((brim - hc[2]) / skull_r[2], -0.9, 0.3)))
     tilt = rot((1, 0, 0), -8 if make == 'elven' else 0)
     nape = None if make in ('cap', 'kettle') else (lambda b: 0.55 * float(_toward(b, math.pi / 2, 1.5)))   # the nape
-    sk = cap_band(m, hc, skull_r, (low, 1.5707), (0, TAU), thick, S_PLATE if kind == 'plate' else S_LEATHER,
+    # its bowl and cheek plates dark (`helm_shade`) where Daggerfall draws a dark helm, the light caught on its crown
+    shell = (S_SHADE if s.get('helm_shade') else S_PLATE) if kind == 'plate' else S_LEATHER
+    sk = cap_band(m, hc, skull_r, (low, 1.5707), (0, TAU), thick, shell,
                   tilt=tilt, rows=10, cols=cols, edge=nape,
                   point=s.get('helm_point', HELM_POINT.get(make, 0.0)))
     if make == 'kettle':   # a watchman's kettle hat: a round cap over a broad brim sloping down, the face open
@@ -1196,19 +1205,21 @@ def helm(parts, fit, mat):
     for x in (1, -1) if s.get('cheeks', True) else ():   # cheek plates, the face open between them (the guard's narrow)
         a0 = -math.pi / 2 + (0.58 if bowl else 0.8 if plain else 0.55) * x
         w = 1.1 if bowl else 0.7 if plain else 0.95
-        cg = cap_band(m, hc, skull_r + (0.008 if bowl else 0.004), (-0.8 if bowl else -0.85, -0.05 if bowl else -0.1),
-                      (min(a0, a0 + w * x), max(a0, a0 + w * x)), thick * 0.9, S_PLATE,
+        # a bowl's run up under its rim, so no skin shows between them and it seen from the side
+        lat = (-0.8, low + 0.04) if bowl else (-0.85, -0.1)
+        cg = cap_band(m, hc, skull_r + (0.008 if bowl else 0.004), lat,
+                      (min(a0, a0 + w * x), max(a0, a0 + w * x)), thick * 0.9, shell,
                       rows=5 if bowl else 4, cols=10 if bowl else 8)
         if not plain:
             _rim(m, cg, 0.005)
     if bowl:   # a dark guard flaring from the bowl's rim behind, down the neck to the shoulders
         back = math.pi / 2
         th = np.linspace(back - 1.75, back + 1.75, 21)
-        z0 = hc[2] + math.sin(low - 0.45) * rz * tall
+        z0 = hc[2] + math.sin(low - 0.04) * rz * tall   # from just under the rim, as broad as the bowl there
         rows = []
         for f in np.linspace(0.0, 1.0, 5):
             z = z0 + (1.49 - z0) * f
-            k = 0.97 + 0.3 * f
+            k = math.cos(low - 0.04) + 0.3 * f
             rows.append(np.stack([hc[0] + rx * k * np.cos(th), hc[1] + 0.012 * f + ry * k * np.sin(th),
                                   np.full(len(th), z)], axis=1))
         solid(m, np.array(rows), thick * 0.8, S_SHADE, closed=False,
