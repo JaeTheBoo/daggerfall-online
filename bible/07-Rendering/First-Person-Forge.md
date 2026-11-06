@@ -213,6 +213,11 @@ view.
   in rivets, flutes, teeth, spikes, claws and a daedric seam's glow. Chain is a mail sleeve and glove over the leather
   boot and mail chausses; leather is the glove and sleeve with a laced bracer. Plate and mail are graded smooth onto
   the metal band (`METAL_GRADE`).
+- **Plate up close.** The plate is graded a frame at a time (`share`): each frame's own light share for share onto
+  one spread, so a gauntlet shows its shade to its glints whether its lamp floods it or lights it from behind. A
+  gauntlet rides a mail glove, so the gaps between its plates show mail. Iron's vambrace is stepped in lames
+  (`stepped`) and strapped on with two buckled leather straps (`buckled`), its knuckles studded and its cuff ringed
+  with rivets.
 - **Mail up close.** Here a ring is many pixels, so mail is drawn in rings (`materials.py` `rings`), not the
   third-person lattice. Rows of rings 2 cm across (`fparmour.py` `RING`), about five pixels on the forearm, go round
   the part, each row half a ring along from the last. Each ring is thick wire round a small hole (`WIRE`), lit along
