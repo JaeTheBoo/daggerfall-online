@@ -17304,6 +17304,66 @@
   "tr": "0889aa828f38",
   "by": "claude-in-session"
  },
+ "harbour.fisher": {
+  "en": "0d57bd5497ca",
+  "tr": "034cd5f02d28",
+  "by": "claude-in-session"
+ },
+ "harbour.fisher.info": {
+  "en": "9ca58ea759c8",
+  "tr": "8ef7058423b6",
+  "by": "claude-in-session"
+ },
+ "harbour.fisher.line": {
+  "en": "a482aa60095b",
+  "tr": "2297a38d8f43",
+  "by": "claude-in-session"
+ },
+ "harbour.fishmonger": {
+  "en": "17c91a5dc28a",
+  "tr": "f4baeb95f0b9",
+  "by": "claude-in-session"
+ },
+ "harbour.fishmonger.info": {
+  "en": "258006e873f7",
+  "tr": "29717252527f",
+  "by": "claude-in-session"
+ },
+ "harbour.fishmonger.line": {
+  "en": "1c1717714724",
+  "tr": "e3bcfc0604be",
+  "by": "claude-in-session"
+ },
+ "harbour.name": {
+  "en": "04656ff33070",
+  "tr": "43089f21b73d",
+  "by": "claude-in-session"
+ },
+ "harbour.nameless": {
+  "en": "4b4a856fe501",
+  "tr": "a7ec20468d57",
+  "by": "claude-in-session"
+ },
+ "harbour.porter": {
+  "en": "8a48b54cc817",
+  "tr": "f4039e19280e",
+  "by": "claude-in-session"
+ },
+ "harbour.porter.info": {
+  "en": "d1634db3e2ff",
+  "tr": "0602a61ced5e",
+  "by": "claude-in-session"
+ },
+ "harbour.porter.line": {
+  "en": "31738570cd3d",
+  "tr": "645c32306d33",
+  "by": "claude-in-session"
+ },
+ "harbour.steal": {
+  "en": "7967402727db",
+  "tr": "813825e8aa7f",
+  "by": "claude-in-session"
+ },
  "haul.capped": {
   "en": "a2549d3d4b2d",
   "tr": "e23ddea5bff6",

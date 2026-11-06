@@ -153,11 +153,13 @@ export const PORT_TEXT = Object.freeze({
 });
 /** The harbour quarter's folk. */
 export const HARBOUR_ROLES = Object.freeze(['fishmonger', 'fisher', 'porter']);
-/** What one of the harbour's folk is and says, [title, line], in the player's language; null for no such role. */
-export function harbourFolk(/** @type {string} */ role) {
-  if (role === 'fishmonger') return [t('harbour.fishmonger', 'Fishmonger'), t('harbour.fishmonger.line', 'Fresh from the boats this morning.')];
-  if (role === 'fisher') return [t('harbour.fisher', 'Fisher'), t('harbour.fisher.line', 'Mending the nets before the tide turns.')];
-  if (role === 'porter') return [t('harbour.porter', 'Porter'), t('harbour.porter.line', 'Cargo for the warehouse, and none of it mine.')];
+/** What one of the harbour's folk is and says in the player's language, [title, line, who they are at `harbour`]; null
+ *  for no such role. */
+export function harbourFolk(/** @type {string} */ role, harbour = '') {
+  const at = { harbour };
+  if (role === 'fishmonger') return [t('harbour.fishmonger', 'Fishmonger'), t('harbour.fishmonger.line', 'Fresh from the boats this morning.'), t('harbour.fishmonger.info', 'a fishmonger of {harbour}', at)];
+  if (role === 'fisher') return [t('harbour.fisher', 'Fisher'), t('harbour.fisher.line', 'Mending the nets before the tide turns.'), t('harbour.fisher.info', 'a fisher of {harbour}', at)];
+  if (role === 'porter') return [t('harbour.porter', 'Porter'), t('harbour.porter.line', 'Cargo for the warehouse, and none of it mine.'), t('harbour.porter.info', 'a porter of {harbour}', at)];
   return null;
 }
 /** A harbour lamp's light and its lanterns', their reach (m). */
@@ -653,9 +655,9 @@ export function createPortHost({
       if (!p) return false;
       const s = p.pl.site;
       if (isHarbourKind(s.kind)) {
-        const [title, line] = harbourFolk(p.what) ?? ['', ''];
+        const [, line, who] = harbourFolk(p.what, harbourName(s)) ?? ['', '', ''];
         if (mode === 'steal') midText(t('harbour.steal', 'The harbour folk watch their catch too closely.'));
-        else say(mode === 'info' ? presentNpcInfoText(t('harbour.info', 'a {role} of {harbour}', { role: title.toLowerCase(), harbour: harbourName(s) })) : line);
+        else say(mode === 'info' ? presentNpcInfoText(who) : line);
         return true;
       }
       if (verb == null && mode === 'info') {
