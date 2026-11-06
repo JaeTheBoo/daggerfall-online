@@ -51,7 +51,8 @@ then bent onto its own mark, its hole or the wood's far side, never into the woo
 Lute's belly faces away and its bass strings are uppermost: the bowl's staves face the eye, the left hand's thumb is
 behind the neck and its fingers over the fingerboard, and the right forearm lies over the upper edge. The pipes' holes
 face away: each fingertip rests on its hole and each thumb under the pipe, the Recorder's left thumb on its thumb hole.
-The Tambourine's head faces the eye, held by its rim: the left thumb on the head, the fingers round behind the frame.
+The Tambourine's head faces the eye, held by its rim at its lower left: the left thumb on the head, the fingers round
+behind the frame. The right hand strikes the head's right half from below, clear of the left, and drops away for a shake.
 
 **The fingerings.** A pipe's frame for a note lifts each finger whose hole that note leaves open: the six-holed Flute's
 D Dorian, F and C cross-fingered and the octave overblown, and the Recorder's with its thumb hole
