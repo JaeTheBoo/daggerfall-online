@@ -1075,6 +1075,9 @@ HORNS = {   # (points from the temple, metres off the skull's centre; the root's
 }
 
 
+HELM_POINT = {'guard': 0.32, 'pointed': 0.45, 'bowl': 0.12, 'bowl_horned': 0.12}   # how far a crown is drawn up
+
+
 def helm(parts, fit, mat):
     """The helm, by its make, fitted to the head: its skull with a comb down the crown, its brow rolled, cheek plates
     and a nasal, the face showing under it as Daggerfall's armoured folk show theirs. What crowns it tells the
@@ -1101,8 +1104,9 @@ def helm(parts, fit, mat):
                  (0, TAU), 0.004, S_STRAP, rows=1, cols=32)
         _hang_all(parts, mat, [('armour_helm', m, 'head')])
         return
-    tall = {'elven': 1.15, 'winged_tall': 1.08, 'faceted': 1.1, 'sallet': 1.04, 'ebony': 1.04,
+    tall = {'elven': 1.15, 'winged_tall': 1.08, 'faceted': 1.1, 'sallet': 1.04, 'ebony': 1.04, 'kettle': 1.02,
             'daedric': 1.04, 'guard': 1.12, 'pointed': 1.16, 'bowl': 1.06, 'bowl_horned': 1.06}.get(make, 1.0)
+    tall = s.get('helm_tall', tall)
     bowl = make.startswith('bowl')   # the medium fighter's: broad and round, cheek plates down to the jaw
     cols = {'dwarven': 8, 'faceted': 10, 'orcish': 14, 'daedric': 16}.get(make, 32)
     skull_r = np.array([rx, ry, rz * tall])
@@ -1119,10 +1123,18 @@ def helm(parts, fit, mat):
     brim = brow + (0.012 if make == 'cap' else 0.0)
     low = float(np.arcsin(np.clip((brim - hc[2]) / skull_r[2], -0.9, 0.3)))
     tilt = rot((1, 0, 0), -8 if make == 'elven' else 0)
-    nape = None if make == 'cap' else (lambda b: 0.55 * float(_toward(b, math.pi / 2, 1.5)))   # down over the nape
+    nape = None if make in ('cap', 'kettle') else (lambda b: 0.55 * float(_toward(b, math.pi / 2, 1.5)))   # the nape
     sk = cap_band(m, hc, skull_r, (low, 1.5707), (0, TAU), thick, S_PLATE if kind == 'plate' else S_LEATHER,
                   tilt=tilt, rows=10, cols=cols, edge=nape,
-                  point={'guard': 0.32, 'pointed': 0.45, 'bowl': 0.12, 'bowl_horned': 0.12}.get(make, 0.0))
+                  point=s.get('helm_point', HELM_POINT.get(make, 0.0)))
+    if make == 'kettle':   # a watchman's kettle hat: a round cap over a broad brim sloping down, the face open
+        inner, o = _out(sk, 0)
+        outer = inner + o * s.get('brim', 0.045) - np.array([0.0, 0.0, 0.016])
+        g = np.stack([inner + np.array([0.0, 0.0, 0.004]), outer])
+        solid(m, g, thick * 0.8, S_PLATE)
+        tube(m, outer, 0.004, S_PLATE, n=6, closed=True)   # its edge rolled
+        _hang_all(parts, mat, [('armour_helm', m, 'head')])
+        return
     if make == 'cap':   # leather: ear flaps up to its brim, fur round the brim
         for x in (1, -1):
             cap_band(m, hc, skull_r * 1.02, (-0.75, low + 0.08),
