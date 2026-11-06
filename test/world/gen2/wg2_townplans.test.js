@@ -8,7 +8,8 @@ import assert from 'node:assert/strict';
 import { readBake, BAKE_DIR } from '../../../tools/wg2Bake.mjs';
 import { decodeBake } from '../../../src/world/gen2/bakeCodec.js';
 import { regionSampler } from '../../../src/world/gen2/regionSampler.js';
-import { generateBakedTown, typeOf, SETTLEMENT_KINDS, STYLES, wallHull, inHull, wallRing, inRing, WALL_DIG, RAYS, RAY_STEP, WALL_MARGIN, YARD, STAIR_TREAD_LEAST_M, polyDist } from '../../../src/world/gen2/settle/settlementGen.js';
+import { generateBakedTown, typeOf, SETTLEMENT_KINDS, STYLES, wallHull, inHull, wallRing, WALL_DIG, RAYS, RAY_STEP, WALL_MARGIN, YARD, STAIR_TREAD_LEAST_M, polyDist } from '../../../src/world/gen2/settle/settlementGen.js';
+import { pointInRing } from '../../../src/world/settlement/settlementGeometry.js';
 import { TEST_SETTLEMENTS } from '../../../src/world/gen2/settle/testSettlements.js';
 import { drawnAt, groundOnPad, PAD_MARGIN_M, STAIR_M } from '../../../src/world/gen2/padLaw.js';
 import { TERRAIN_SIZE as P } from '../../../src/world/terrain/terrainSampler.js';
@@ -126,10 +127,10 @@ test('WG2 WALL RING: a bent town\'s wall follows its bend - an L of houses walle
   const hull = wallHull(points, WALL_MARGIN), ring = wallRing(points, keep, WALL_MARGIN);
   assert.ok(ringArea(ring) > 0 && !ringCrosses(ring), 'in turn round it, simple');
   assert.ok(ringArea(ring) < 0.65 * ringArea(hull), `walled round its arms: ${ringArea(ring).toFixed(0)} of the hull's ${ringArea(hull).toFixed(0)} m2`);
-  assert.ok(!inRing(ring, 50, 50) && inHull(hull, 50, 50), 'its empty corner outside');
+  assert.ok(!pointInRing([50, 50], ring) && inHull(hull, 50, 50), 'its empty corner outside');
   const clear = WALL_MARGIN * Math.cos(Math.PI / 8) - 0.01;
   for (const [a, b] of keep) {
-    assert.ok(inRing(ring, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2), 'every house inside');
+    assert.ok(pointInRing([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], ring), 'every house inside');
     assert.ok(polyDist([...ring, ring[0]], a[0], a[1]) >= clear, `a house's corner ${clear.toFixed(2)} m inside the wall`);
   }
   assert.deepEqual(wallRing(points, keep, WALL_MARGIN), ring, 'the same ring twice');

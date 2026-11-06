@@ -13,6 +13,7 @@ import { CellHeap } from '../gridOps.js';
 import { WATER_KIND } from '../hydrology.js';
 import { BUILDING_ROLES } from './buildingRecord.js';
 import { TERRAIN_SIZE as PIXEL_M } from '../../terrain/terrainSampler.js';   // a world pixel's metres
+import { pointInRing } from '../../settlement/settlementGeometry.js';   // even-odd, [x, y] points
 import { worldPixelKey } from '../../worldWide/worldGrid.js';
 import { groundOnPad, padReach, drawnAt, DRAWN_NODES, PAD_MARGIN_M, STAIR_M } from '../padLaw.js';
 
@@ -70,15 +71,6 @@ const segsCross = (/** @type {number[]} */ a, /** @type {number[]} */ b, /** @ty
 /** The squared distance between two segments: none where they cross. */
 const segSeg2 = (/** @type {number[]} */ a, /** @type {number[]} */ b, /** @type {number[]} */ start, /** @type {number[]} */ end) =>
   segsCross(a, b, start, end) ? 0 : Math.min(pointSeg2(a, start, end), pointSeg2(b, start, end), pointSeg2(start, a, b), pointSeg2(end, a, b));
-/** Whether a point lies in a ring (any simple polygon), even-odd. */
-export function inRing(/** @type {number[][]} */ ring, /** @type {number} */ x, /** @type {number} */ y) {
-  let inside = false;
-  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
-    const [fromX, fromY] = ring[i], [toX, toY] = ring[j];
-    if ((fromY > y) !== (toY > y) && x < ((toX - fromX) * (y - fromY)) / (toY - fromY) + fromX) inside = !inside;
-  }
-  return inside;
-}
 /**
  * A WALL'S RING: the hull of `points` grown `margin` round (wallHull), dug in where it spans empty ground, so a bent
  * town's wall follows its bend. Each edge longer than WALL_DIG.least is cut in to the nearest grown point inside the ring
@@ -104,7 +96,7 @@ export function wallRing(points, keep, margin) {
         found.push([(side * side) / len2, k]);
       });
     found.sort((one, other) => one[0] - other[0] || one[1] - other[1]);
-    const dig = found.map(([, k]) => grown[k]).find((candidate) => inRing(ring, candidate[0], candidate[1]) && !crossesRing(a, candidate) && !crossesRing(candidate, b) && !cutsOff(a, candidate, b)
+    const dig = found.map(([, k]) => grown[k]).find((candidate) => pointInRing(candidate, ring) && !crossesRing(a, candidate) && !crossesRing(candidate, b) && !cutsOff(a, candidate, b)
       && keep.every(([from, to]) => segSeg2(a, candidate, from, to) >= clear2 && segSeg2(candidate, b, from, to) >= clear2));
     if (!dig) { i++; continue; }
     ring.splice(i + 1, 0, dig);
@@ -611,7 +603,7 @@ export function generateBakedTown(sampler, spec) {
         return got;
       };
       for (const road of roads.filter((way) => way.from === 'gate')) {
-        const crossing = road.pts.findIndex((point) => inRing(ring, point[0], point[1]));
+        const crossing = road.pts.findIndex((point) => pointInRing(point, ring));
         if (crossing < 0) continue;
         let hit = null, outward;
         if (crossing > 0) {

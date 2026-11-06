@@ -31,8 +31,8 @@
   {
     "name": "WG2-WALL-RING-the-crossing-unread",
     "file": "src/world/gen2/settle/settlementGen.js",
-    "old": "inRing(ring, candidate[0], candidate[1]) && !crossesRing(a, candidate) && !crossesRing(candidate, b) && ",
-    "new": "inRing(ring, candidate[0], candidate[1]) && ",
+    "old": "pointInRing(candidate, ring) && !crossesRing(a, candidate) && !crossesRing(candidate, b) && ",
+    "new": "pointInRing(candidate, ring) && ",
     "tests": [
       "test/world/gen2/wg2_townplans.test.js"
     ],
