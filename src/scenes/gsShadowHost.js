@@ -1,11 +1,10 @@
-// The client's half of movement in shadow (game-server/src/shadow.js). With `?gs=<url>` on the
-// page, every update the motor takes is sent to the game server, which replays it on its own walls
-// and says when this client got ahead of it. Only a server whose welcome says it enforces moves the
-// player: its `fix` puts the body where the server last believed it, through the motor's own spawn,
-// and its `state` stands a door it refused as the room has it. A server that runs a dungeon's foes
-// streams them here with their blows at this player, and this client's blows on them go back
-// (gsFoesHost.js). A changed relay id goes up as `id`, so the foes that hunt this player name
-// the id it answers to.
+// The client's half of movement in shadow (game-server/src/shadow.js). With `?gs=<url>` on the page, or the
+// server the relay's welcome names, every update the motor takes is sent to the game server, which replays it on
+// its own walls and says when this client got ahead of it. Only a server whose welcome says it enforces moves the
+// player: its `fix` puts the body where the server last believed it, through the motor's own spawn, and its
+// `state` stands a door it refused as the room has it. A server that runs a dungeon's foes streams them here with
+// their blows at this player, and this client's blows on them go back (gsFoesHost.js). A changed relay id goes up
+// as `id`, so the foes that hunt this player name the id it answers to.
 import { encodeFrame, placeOfCollider, placeFileName, readFix, IN_FRAMES_MAX, ACT_RECORDS_MAX, CLOSE_NO_WALLS } from '../net/gsWire.js';
 import { isWorldRoom, whoIdOf } from '../net/wire.js';
 import { registerCommand } from '../systems/consoleCommands.js';
@@ -267,4 +266,25 @@ export function createGsShadowHost(motor, session, modes = null, { mint = (room)
   });
 
   return { url: playUrl, get room() { return wsRoom; }, get open() { return open; }, get enforce() { return enforce; }, get fixN() { return fixN; }, get foes() { return foes.live; } };
+}
+
+/**
+ * The shadow host for this page. `?gs=` names the game server. Without it, the first welcome whose relay names one
+ * (the session's `gsAt`) starts the host on that address, as if the page had named it, so a page that left the
+ * parameter out still joins. The page's own address wins. Answers `{ host }`, null until the host starts.
+ * @param {any} motor @param {() => any} session @param {any} [modes] @param {Record<string, any>} [opts] createGsShadowHost's
+ */
+export function startGsShadowHost(motor, session, modes = null, opts = {}) {
+  const page = opts.url === undefined ? pageGs() : opts.url;
+  let host = page ? createGsShadowHost(motor, session, modes, { ...opts, url: page }) : null;
+  if (!page && typeof motor?.update === 'function') {
+    const update = motor.update.bind(motor);
+    motor.update = (...args) => {
+      const out = update(...args);
+      const named = host ? null : session()?.gsAt;
+      if (named) host = createGsShadowHost(motor, session, modes, { ...opts, url: named });
+      return out;
+    };
+  }
+  return { get host() { return host; } };
 }

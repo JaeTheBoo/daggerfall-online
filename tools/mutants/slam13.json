@@ -115,8 +115,8 @@
   {
     "name": "X12-welcome-without-v",
     "file": "server/src/index.js",
-    "old": ",\"v\":${JSON.stringify(RELAY_VERSION)}${rf}${gm}${await this._cacheProofField(a.key, who)}${a.ly ? `,\"ly\":${a.ly}` : ''}}`;",
-    "new": "${rf}${gm}${await this._cacheProofField(a.key, who)}${a.ly ? `,\"ly\":${a.ly}` : ''}}`;",
+    "old": ",\"v\":${JSON.stringify(RELAY_VERSION)}${rf}${gm}${await this._cacheProofField(a.key, who)}${a.ly ? `,\"ly\":${a.ly}` : ''}${gsWelcomeField(this.env)}}`;",
+    "new": "${rf}${gm}${await this._cacheProofField(a.key, who)}${a.ly ? `,\"ly\":${a.ly}` : ''}${gsWelcomeField(this.env)}}`;",
     "tests": [
       "test/net/slam13.test.js",
       "test/net/chat1.test.js",
