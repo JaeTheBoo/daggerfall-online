@@ -5,8 +5,9 @@ by the player's eye, into every record and frame of a Daggerfall first-person ar
 record's own size. The game wears those frames in place of Daggerfall's, dyed by metal as the classic frames are.
 WEAPON01.CIF, WEAPON04.CIF, WEAPON05.CIF, WEAPON08.CIF, WEAPON09.CIF and WEAPON10.CIF are forged: the staff's swings,
 the long blade every sword swings, from the tanto to the dai-katana, the mace, the battleaxe, the bow's shot, and the
-bare-handed fighter's punches and kicks. So are the climbing arms, the hands the enhanced climb draws on the wall, opening and closing. It is
-the sprite forge's workflow (`07-Rendering/Sprite-Forge.md`) turned on the first-person view.
+bare-handed fighter's punches and kicks. So are the climbing arms, the hands the enhanced climb draws on the wall,
+opening and closing. It is the sprite forge's workflow (`07-Rendering/Sprite-Forge.md`) turned on the first-person
+view.
 
 ## How it works
 
@@ -133,14 +134,23 @@ the sprite forge's workflow (`07-Rendering/Sprite-Forge.md`) turned on the first
   key holds that reading (`WEAPON05-keys.json`), its pose is refined by its renders and it has its own exposure. Every
   frame's metal is graded apart.
 - **The metals' frames.** `tools/sprite-forge/fpmetals.py` renders WEAPON04's frames once for each other metal, at the
-  same poses, lights and grade, with that metal's blade in hand, and WEAPON08's with that metal's axe
-  (`--weapon battleaxe`). A daedric vein's glow is a material of its own, never grey, so it keeps its colour. Its
-  strength is set against the archive's exposure, so it is one colour in every archive.
+  same poses, lights and grade, with that metal's blade in hand, WEAPON08's with that metal's axe (`--weapon
+  battleaxe`) and WEAPON05's with its mace (`--weapon mace`). A daedric vein's glow is a material of its own, never
+  grey, so it keeps its colour. Its strength is set against each render's exposure, a record's or a frame's own, so it
+  is one colour in every frame. A mace's glow lights nothing round it: its flanges stand close to its veins, and their
+  light would mottle them.
 - **Each metal's axe.** `axes.py` `LOOK` gives each metal an axe of its own: it multiplies the fitted axe's sizes and
   sets its own features, so a record drawn in a shape of its own keeps its proportions. Iron is heavy and plain, its
   poll squared. Silver is slim, spurred and beaded. Elven sweeps up, its back a curling fluke. Dwarven is squared, its
   edge straight. Mithril is light, its back a needle. Adamantium is a thick wedge. Ebony is jagged black glass.
   Orcish is a horned crescent, notched, its back hooked down. Daedric is horned, barbed and veined with glow.
+- **Each metal's mace.** `maces.py` `LOOK` gives each metal a mace of its own, as the axe's does: the fitted mace's
+  sizes multiplied, its flanges counted, its features set. Iron has four thick, blunt flanges and a stub of a spike.
+  Silver has eight thin flanges drawn to points, an orb under a long spike and beaded bands. Elven's six leaves sweep
+  up to long tips under a needle. Dwarven has four broad flanges cut straight on a thick core. Mithril has eight thin,
+  tall flanges, an orb and a needle. Adamantium's six are thick wedges on a wide core. Ebony's seven are jagged black
+  glass. Orcish has five heavy flanges, hooked down, notched and spurred. Daedric's are horned, swept up, barbed and
+  veined with glow.
 - **The bow.** `tools/sprite-forge/fpbow.py` makes WEAPON09.CIF's one record, the shot, as one jointed part: the bow,
   its string, an arrow and both arms. Its root is the grip's middle, its axis up the upper limb. Each limb bends as an
   arc, so the string keeps its length; drawn, they bend further until the string reaches the nock. The grip's round
@@ -417,6 +427,7 @@ python -I tools/sprite-forge/fpcolour.py --spec tools/sprite-forge/specs/WEAPON0
   --frames --samples 96
 python -I tools/sprite-forge/fpforge.py --spec tools/sprite-forge/specs/WEAPON05.json \
   --out public/art/studio/forge/WEAPON05 --samples 128
+python -I tools/sprite-forge/fpmetals.py --weapon mace --out public/art/studio/forge/WEAPON05 --samples 128
 ```
 
 The staff runs as the long blade does, with `WEAPON01`: the poses, the shape, the light, the grade and the frames
@@ -467,12 +478,13 @@ DFU has no art of its own between the mods' frames and the classic ones.
 
 - `tools/sprite-forge/` - `fpforge.py`, `fpfit.py`, `fprefine.py`, `fpcolour.py`, `fpspell.py`, `fprun.py`,
   `fpmodel.py`, `fparm.py`, `fphand.py`, `fpstage.py`, `fpmetals.py` and `blades.py` (each metal's blade), `axes.py`
-  (the battleaxe), `maces.py` (the mace), `fparmour.py` (each armour set's gauntlets and boots), `fpbow.py` (the bow and both arms),
-  `fpbowkeys.py` (its landmarks and keys), `fpbowfit.py` (its refine), `fpbowtypes.py` (each bow type's frames),
-  `bows.py` (each metal's bow), `fpbowlayers.py` (the bow and its hands apart), `bowpics.py` (the held bows), and the
-  tables beside `specs/WEAPON01.json`, `specs/WEAPON04.json`, `specs/WEAPON05.json`, `specs/WEAPON08.json`, `specs/WEAPON09.json`,
-  `specs/WEAPON10.json`, `specs/CLIMB.json`, `specs/CAST.json` and `specs/RUN.json` (keys among them); `reference.mjs`
-  reads a CIF archive, a spec's pictures, and a casting spec's archives
+  (the battleaxe), `maces.py` (the mace and each metal's), `fparmour.py` (each armour set's gauntlets and boots),
+  `fpbow.py` (the bow and both arms), `fpbowkeys.py` (its landmarks and keys), `fpbowfit.py` (its refine),
+  `fpbowtypes.py` (each bow type's frames), `bows.py` (each metal's bow), `fpbowlayers.py` (the bow and its hands
+  apart), `bowpics.py` (the held bows), and the tables beside `specs/WEAPON01.json`, `specs/WEAPON04.json`,
+  `specs/WEAPON05.json`, `specs/WEAPON08.json`, `specs/WEAPON09.json`, `specs/WEAPON10.json`, `specs/CLIMB.json`,
+  `specs/CAST.json` and `specs/RUN.json` (keys among them); `reference.mjs` reads a CIF archive, a spec's pictures, and
+  a casting spec's archives
 - `public/art/studio/forge/WEAPON01/`, `WEAPON04/`, `WEAPON05/`, `WEAPON08/`, `WEAPON09/` and `WEAPON10/` - the frames;
   `public/art/studio/forge/bows/` - the held bows; `public/art/climb/` - the climbing arms'; `public/art/run/` - the
   running arms'
@@ -486,8 +498,9 @@ DFU has no art of its own between the mods' frames and the classic ones.
   only where metal is drawn), the mirrors, the listing, the snap, the ask, the poses and tables in bounds, the
   reference kept out of the repo, and (ARENA2) the canvases against each archive and each weapon worn and dyed;
   `tools/mutants/fpforge.json`
-- `test/combat/forge_metals.test.js` - each metal's own frames of the long blade, the battleaxe and the staff, the
-  studio serving a metal its own or the shared one, and (ARENA2) the first-person weapon asking for its metal
+- `test/combat/forge_metals.test.js` - each metal's own frames of the long blade, the battleaxe, the mace and the
+  staff, the studio serving a metal its own or the shared one, and (ARENA2) the first-person weapon asking for its
+  metal
 - `src/combat/bowLook.js` - a bow's layers and their dyes; `src/combat/fpsWeapon.js` `layFrame`;
   `src/systems/studioArt/studioArt.js` `forgeBowPicture`; `test/combat/bowlook.test.js` - a bow's look in the
   gauntlets worn, every layer named and at the archive's canvas, each held bow found and held, and (ARENA2) the loader
@@ -512,7 +525,8 @@ DFU has no art of its own between the mods' frames and the classic ones.
   closest: Daggerfall's dark star over a bright collar.
 - The mace's flanges stand taller and narrower than Daggerfall's in the diagonal strikes, where its star's points are
   sharper and its top flat. The nearest strike up shows more of a flange's face than Daggerfall's view from below.
-- Daggerfall's metals share one mace, so the mace has no metal's own make: every metal wears the shared frames, dyed.
+- Each metal's mace takes the steel mace's fitted poses, lights and grade as they are: Daggerfall's metals share one
+  mace, so there is nothing of a metal's own to fit it to.
 - Daggerfall drew WEAPON04's record 5 a pixel lower than record 2 flipped too; the long blade's mirror is not dropped.
 - The battleaxe's outlines overlap Daggerfall's by 0.906 a frame, each frame's brightness off by 18 of 255 a texel.
   The lowest is the strike up's last frame (0.724). Its metal's spread of light and dark, its highlights and its

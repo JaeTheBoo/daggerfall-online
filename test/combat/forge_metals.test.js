@@ -1,7 +1,8 @@
-// Each metal's own long blade, battleaxe and staff in first person: tools/sprite-forge/fpmetals.py renders WEAPON04.CIF's,
-// WEAPON08.CIF's and WEAPON01.CIF's frames once a metal, each with that metal's blade (blades.py), battleaxe (axes.py;
-// M5-M7) or staff (staffs.py), and the first-person weapon wears a metal's own frame where there is one, else the frame
-// every metal shares. Either way the metal is grey, and the game dyes it.
+// Each metal's own long blade, battleaxe, mace and staff in first person: tools/sprite-forge/fpmetals.py renders
+// WEAPON04.CIF's, WEAPON08.CIF's, WEAPON05.CIF's and WEAPON01.CIF's frames once a metal, each with that metal's blade
+// (blades.py), battleaxe (axes.py; M5-M7), mace (maces.py; M8-M9) or staff (staffs.py), and the first-person weapon
+// wears a metal's own frame where there is one, else the frame every metal shares. Either way the metal is grey, and
+// the game dyes it.
 //
 //   - the folder: each metal but steel has a frame for each of the file's frames, at its size, edges hard, grey (but
 //     for a daedric blade's glowing veins), and its blade's own shape; steel has none of its own
@@ -132,6 +133,54 @@ test('M7 (ARENA2): the first-person battleaxe asks the forge for its metal', { s
     await loadFpsWeaponArt(bytes, pal, renderer, WEAPON_TYPES.Battleaxe, material, null,
       { customImage: async () => null, forgeImage });
     assert.deepEqual([...asked], [`WEAPON08.CIF ${MATERIAL_NAMES[material]}`], `${MATERIAL_NAMES[material]}`);
+  }
+});
+
+// The mace's (tools/sprite-forge/maces.py `LOOK`, fpmetals.py --weapon mace): its haft is wood, so a frame is grey
+// only where its head and the haft's bands are; a daedric vein's glow is full red and green.
+const maceFolder = join(root, 'public/art/studio/forge/WEAPON05');
+const maceSpec = JSON.parse(readFileSync(join(root, 'tools/sprite-forge/specs/WEAPON05.json'), 'utf8'));
+const maceFrames = maceSpec.records.flatMap((rec, r) => Array.from({ length: rec.frames }, (_, f) => `${maceSpec.archive}_${r}-${f}`));
+const macePng = (name) => readPng(readFileSync(join(maceFolder, `${name}.png`)));
+
+test('M8: each metal but steel has its own mace frame for each of the file\'s, at its size, hard-edged, its own shape', () => {
+  const own = readdirSync(maceFolder).filter((n) => forgeCifFile(`forge/WEAPON05/${n}`)?.metal);
+  assert.equal(own.length, SHAPED.length * maceFrames.length, 'one frame a metal for each of the file\'s');
+  assert.ok(!own.some((n) => n.endsWith('_Steel.png')), 'steel wears the frames every metal shares');
+  for (const metal of SHAPED) {
+    let differs = 0, greys = 0, wood = 0, glows = 0;
+    for (const name of maceFrames) {
+      const at = `${name}_${metal}`, p = macePng(at), shared = macePng(name);
+      assert.deepEqual([p.width, p.height], [shared.width, shared.height], at);
+      let opaque = 0;
+      for (let i = 0; i < p.data.length; i += 4) {
+        assert.ok(p.data[i + 3] === 0 || p.data[i + 3] === 255, `${at}: alpha ${p.data[i + 3]}`);
+        if (!p.data[i + 3]) continue;
+        opaque++;
+        if (p.data[i] === p.data[i + 1] && p.data[i + 1] === p.data[i + 2]) greys++;
+        else if (p.data[i] === 255 && p.data[i + 1] === 255) glows++;
+        else wood++;
+      }
+      assert.ok(opaque > 400, `${at} draws`);
+      if (p.data.some((v, i) => i % 4 === 3 && v !== shared.data[i])) differs++;
+    }
+    assert.ok(differs > maceFrames.length / 2, `${metal}: its outline is its own in ${differs} of ${maceFrames.length} frames`);
+    assert.ok(greys > 1.5 * wood && wood > 1000, `${metal}: a grey head on a wooden haft (${greys} grey, ${wood} not)`);
+    if (GLOWS.includes(metal)) assert.ok(glows > 500, `${metal}: ${glows} glowing`);
+    else assert.ok(glows < 20, `${metal}: no glow (${glows})`);
+  }
+});
+
+test('M9 (ARENA2): the first-person mace asks the forge for its metal', { skip: !ARENA2 && 'ARENA2_PATH is not set' }, async () => {
+  const pal = new DFPalette();
+  pal.load(new Uint8Array(readFileSync(join(ARENA2, 'ART_PAL.COL'))));
+  const bytes = async (name) => new Uint8Array(readFileSync(join(ARENA2, name)));
+  const renderer = { uploadTexture: (kind, key) => key };
+  for (const material of [WEAPON_MATERIALS.Daedric, WEAPON_MATERIALS.Steel]) {
+    const asked = new Set();
+    const forgeImage = async (file, r, f, metal) => { asked.add(`${file} ${metal}`); return null; };
+    await loadFpsWeaponArt(bytes, pal, renderer, WEAPON_TYPES.Mace, material, null, { customImage: async () => null, forgeImage });
+    assert.deepEqual([...asked], [`WEAPON05.CIF ${MATERIAL_NAMES[material]}`], `${MATERIAL_NAMES[material]}`);
   }
 });
 
