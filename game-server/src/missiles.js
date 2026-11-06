@@ -1,10 +1,11 @@
 // The server's flight core: a sphere flown once a room tick on the client's own missile law. A step meets the walls
 // through the client's flightStop, then tests the swept segment against the bodies it may strike: the room's foes,
 // at their place and along the trail a client's puppet shows, and the seats' believed bodies. The owner's handler
-// says what a contact does, so a shaft and a spell's missile fly the same way. The loop keeps its own scratch, so a
-// step allocates nothing of its own; the shared geometry it calls is the client's.
+// says what a contact does, so a shaft and a spell's missile fly the same way. While flights are live, each tick lays
+// the foes on a coarse grid once, so a step tests only the foes in the cells it crosses, in the room's own order. The
+// loop keeps its own scratch, so a step allocates nothing of its own; the shared geometry it calls is the client's.
 import { missileReach, sweptSphereOverlapsCapsule, MISSILE_COLLIDER_RADIUS, MISSILE_LIFESPAN_S, BODY_CAPSULE_RADIUS, PLAYER_BODY_RADIUS } from '../../src/systems/spellcast.js';
-import { flightStop } from '../../src/scenes/hostMagic.js';
+import { flightStop } from '../../src/systems/flightStop.js';
 import { CAPSULE_HEIGHT } from '../../src/player/motor.js';
 
 /** The most flights one owner keeps in the air: past it the owner's oldest is dropped. */
@@ -17,6 +18,105 @@ export const VS_FOES = 1;
 export const VS_SEATS = 2;
 /** A foe's height where its motor states none. */
 const FOE_HEIGHT = 1.8;
+/** The broad phase's cell on the ground, in metres: about two steps of a shaft, and a foe with its trail in one or two. */
+const CELL_M = 4;
+/** The buckets the cells hash into, a power of two. A step that crosses more cells than this tests every foe. */
+const BUCKETS = 512;
+
+/** A cell's bucket. */
+const bucketOf = (cellX, cellZ) => (Math.imul(cellX, 73856093) ^ Math.imul(cellZ, 19349663)) & (BUCKETS - 1);
+/** The cell a coordinate stands in. */
+const cellOf = (coord) => Math.floor(coord / CELL_M);
+
+/**
+ * The room's foes laid on the ground's cells for one tick, each in every cell its body and its trail cross. A query
+ * answers the foes a box of the ground may touch, each once, in the order of the room's list, so a step strikes
+ * the foe the full scan would have struck. Its arrays grow and are kept, so a tick allocates nothing once warm.
+ */
+class FoeCells {
+  constructor() {
+    this.head = new Int32Array(BUCKETS);
+    this.next = new Int32Array(256);
+    this.entry = new Int32Array(256);
+    this.used = 0;
+    this.seen = new Int32Array(128);
+    this.found = new Int32Array(128);
+    this.stamp = 0;
+    this.count = 0;
+  }
+
+  /** Lays the live ones of `foes` on the cells, by their index in the list. */
+  build(foes) {
+    this.head.fill(-1);
+    this.used = 0;
+    this.count = foes.length;
+    if (this.seen.length < foes.length) {
+      this.seen = new Int32Array(foes.length * 2);
+      this.found = new Int32Array(foes.length * 2);
+      this.stamp = 0;
+    }
+    for (let index = 0; index < foes.length; index++) {
+      const foe = foes[index];
+      if (foe.dead) continue;
+      const feet = foe.ai.feet;
+      const radius = foe.ai.radius ?? BODY_CAPSULE_RADIUS;
+      let minX = feet[0], maxX = feet[0], minZ = feet[2], maxZ = feet[2];
+      const trail = foe.trail;
+      const places = trail ? Math.min(foe.trailN ?? 0, trail.length / 3) : 0;
+      for (let k = 0; k < places; k++) {
+        minX = Math.min(minX, trail[k * 3]);
+        maxX = Math.max(maxX, trail[k * 3]);
+        minZ = Math.min(minZ, trail[k * 3 + 2]);
+        maxZ = Math.max(maxZ, trail[k * 3 + 2]);
+      }
+      const x0 = cellOf(minX - radius), x1 = cellOf(maxX + radius), z0 = cellOf(minZ - radius), z1 = cellOf(maxZ + radius);
+      for (let cellX = x0; cellX <= x1; cellX++) for (let cellZ = z0; cellZ <= z1; cellZ++) this._add(bucketOf(cellX, cellZ), index);
+    }
+  }
+
+  _add(bucket, index) {
+    if (this.used === this.entry.length) {
+      const entry = new Int32Array(this.used * 2), next = new Int32Array(this.used * 2);
+      entry.set(this.entry);
+      next.set(this.next);
+      this.entry = entry;
+      this.next = next;
+    }
+    this.entry[this.used] = index;
+    this.next[this.used] = this.head[bucket];
+    this.head[bucket] = this.used++;
+  }
+
+  /** The foes the ground box may touch, into `found` in the list's order. Answers how many. */
+  query(x0, z0, x1, z1) {
+    if (++this.stamp > 0x3fffffff) {
+      this.seen.fill(0);
+      this.stamp = 1;
+    }
+    const cellX0 = cellOf(x0), cellX1 = cellOf(x1), cellZ0 = cellOf(z0), cellZ1 = cellOf(z1);
+    let n = 0;
+    if ((cellX1 - cellX0 + 1) * (cellZ1 - cellZ0 + 1) > BUCKETS) {
+      for (let index = 0; index < this.count; index++) this.found[n++] = index;
+      return n;
+    }
+    for (let cellX = cellX0; cellX <= cellX1; cellX++) {
+      for (let cellZ = cellZ0; cellZ <= cellZ1; cellZ++) {
+        for (let at = this.head[bucketOf(cellX, cellZ)]; at >= 0; at = this.next[at]) {
+          const index = this.entry[at];
+          if (this.seen[index] === this.stamp) continue;
+          this.seen[index] = this.stamp;
+          let place = n++;
+          while (place > 0 && this.found[place - 1] > index) {
+            this.found[place] = this.found[place - 1];
+            place--;
+          }
+          this.found[place] = index;
+        }
+      }
+    }
+    return n;
+  }
+}
 
 /**
  * @typedef {{ owner: any, from: number[], dir: number[], speed: number, radius?: number, life?: number, vs?: number,
@@ -44,6 +144,7 @@ export class Flights {
     // A step's start as sweepFrom shapes it: the collider rides it, so no contact reaches through a wall.
     this._from = Object.assign([0, 0, 0], collider?.raycast ? { collider } : {});
     this._feet = [0, 0, 0];
+    this._cells = new FoeCells();
   }
 
   get size() {
@@ -101,6 +202,8 @@ export class Flights {
   step(dt, foes, seats, collider = this.collider) {
     this.collider = collider;
     if (collider?.raycast) this._from.collider = collider;
+    if (!this.live.length) return;
+    this._cells.build(foes);
     let w = 0;
     for (let r = 0; r < this.live.length; r++) {
       const flight = this.live[r];
@@ -144,7 +247,11 @@ export class Flights {
       }
     }
     if (flight.vs & VS_FOES) {
-      for (const f of foes) {
+      const cells = this._cells;
+      const pad = flight.radius;
+      const near = cells.query(Math.min(a[0], p[0]) - pad, Math.min(a[2], p[2]) - pad, Math.max(a[0], p[0]) + pad, Math.max(a[2], p[2]) + pad);
+      for (let k = 0; k < near; k++) {
+        const f = foes[cells.found[k]];
         if (f.dead || f === flight.skip || !this._meetsFoe(flight, f)) continue;
         if (this._hit(flight, 'foe', f)) return undefined;
       }

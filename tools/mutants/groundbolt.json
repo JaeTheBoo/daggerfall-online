@@ -1,25 +1,25 @@
 [
   {
     "name": "GROUNDBOLT-ground-unmarched",
-    "file": "src/scenes/hostMagic.js",
-    "old": "  const g = groundHit(pos, unit, Math.min(reach, cs.stop), collider);",
-    "new": "  const g = Infinity;",
+    "file": "src/systems/flightStop.js",
+    "old": "  const ground = groundHit(pos, unit, Math.min(reach, met.stop), collider);",
+    "new": "  const ground = Infinity;",
     "tests": [
       "test/scenes/groundbolt.test.js"
     ]
   },
   {
     "name": "GROUNDBOLT-AUDIT-B1-ground-at-the-whole-reach",
-    "file": "src/scenes/hostMagic.js",
-    "old": "  if (g <= radius + GROUND_TOUCH_M) return { stop: g, advance: 1 };",
-    "new": "  if (g <= reach) return { stop: g, advance: 1 };",
+    "file": "src/systems/flightStop.js",
+    "old": "  if (ground <= radius + GROUND_TOUCH_M) return { stop: ground, advance: 1 };",
+    "new": "  if (ground <= reach) return { stop: ground, advance: 1 };",
     "tests": [
       "test/scenes/groundbolt.test.js"
     ]
   },
   {
     "name": "GROUNDBOLT-AUDIT-B1-no-touch-grain",
-    "file": "src/scenes/hostMagic.js",
+    "file": "src/systems/flightStop.js",
     "old": "export const GROUND_TOUCH_M = 0.02;",
     "new": "export const GROUND_TOUCH_M = 0;",
     "tests": [
@@ -28,9 +28,9 @@
   },
   {
     "name": "GROUNDBOLT-AUDIT-B1-past-the-touch",
-    "file": "src/scenes/hostMagic.js",
-    "old": "  return { stop: Infinity, advance: Math.min(cs.advance, stepLen > 1e-9 ? Math.min(1, (g - radius) / stepLen) : 1) };",
-    "new": "  return { stop: Infinity, advance: cs.advance };",
+    "file": "src/systems/flightStop.js",
+    "old": "  return { stop: Infinity, advance: Math.min(met.advance, stepLen > 1e-9 ? Math.min(1, (ground - radius) / stepLen) : 1) };",
+    "new": "  return { stop: Infinity, advance: met.advance };",
     "tests": [
       "test/scenes/groundbolt.test.js"
     ]

@@ -823,8 +823,8 @@
   {
     "name": "TECH1-AUDIT-the-volley-live-weapon",
     "file": "src/combat/techniques.js",
-    "old": "        weapon: a.weapon,\n        technique: { id: a.hand.id, mult: a.mult, pierce: 1, use: a.use },",
-    "new": "        technique: { id: a.hand.id, mult: a.mult, pierce: 1, use: a.use },",
+    "old": "        weapon: a.weapon,\n        technique: { id: a.hand.id, mult: a.mult, pierce: 1, use: a.use, fall: a.fall },",
+    "new": "        technique: { id: a.hand.id, mult: a.mult, pierce: 1, use: a.use, fall: a.fall },",
     "tests": [
       "test/systems/tech1_audit.test.js"
     ]
@@ -840,9 +840,9 @@
   },
   {
     "name": "TECH1-AUDIT-the-shaft-in-the-wall",
-    "file": "src/combat/techniques.js",
-    "old": "    if (Number.isFinite(blocked))\n      from = at(base, [back[0] / bl, back[1] / bl, back[2] / bl], Math.max(0.6, blocked - 0.4));",
-    "new": "    if (false) from = at(base, [back[0] / bl, back[1] / bl, back[2] / bl], Math.max(0.6, blocked - 0.4));",
+    "file": "src/combat/technique/volleyFall.js",
+    "old": "    if (Number.isFinite(blocked))",
+    "new": "    if (false)",
     "tests": [
       "test/systems/tech1_audit.test.js"
     ]

@@ -6,14 +6,22 @@ import { existsSync } from 'node:fs';
 import { performance } from 'node:perf_hooks';
 import { WebSocket } from 'ws';
 import { mintToken, importPublicKeyB64 } from '../../src/net/identityToken.js';
-import { readGsShot, readGsHarm, encodeFrame, GS_SHOT_ID_MAX, GS_SHOT_DRAW_MS_MAX } from '../../src/net/gsWire.js';
+import { readGsShot, readGsHarm, encodeFrame, GS_SHOT_ID_MAX, GS_SHOT_DRAW_MS_MAX, GS_SHOT_SHAFTS_MAX } from '../../src/net/gsWire.js';
 import { registerFormulaOverride } from '../../src/combat/formulas.js';
+import { TECHNIQUES, techniqueMult } from '../../src/combat/technique/techniqueRoster.js';
+import { scaleBlowDamage } from '../../src/combat/technique/techniqueBlow.js';
+import { bowFastDamage, bowKindOf } from '../../src/combat/bowBloom.js';
+import { volleyShafts } from '../../src/combat/technique/volleyFall.js';
+import { techniqueLineOf } from '../../src/systems/loot/lootRarity.js';
+import { MARTIAL_BY_ID, SIGNATURE_TECHNIQUES } from '../../src/systems/martialPaths.js';
+import { ARROW_FLIGHT_SPEED } from '../../src/systems/spellcast.js';
+import { rrAdjustWeaponHitChanceMod, rrAdjustWeaponAttackDamage } from '../../src/systems/roleplayRealism/rrRealism.js';
 import { createWeapon } from '../../src/combat/enemyEquipment.js';
 import { ammoCountFor } from '../../src/systems/inventory.js';
 import { stockSheet } from '../../game-server/src/character.js';
 import { loadGameFiles, dungeonLevel } from '../../game-server/src/levels.js';
 import { RoomFoes, TRAIL_TICKS } from '../../game-server/src/foes.js';
-import { SHOT_FLOOR_S, SHOT_BANK, SHOT_CLOCK_SLACK_MS, shotBow } from '../../game-server/src/shots.js';
+import { SHOT_FLOOR_S, SHOT_BANK, SHOT_CLOCK_SLACK_MS, shotBow, shotTechnique } from '../../game-server/src/shots.js';
 import { Flights, VS_FOES, FLIGHTS_PER_OWNER_MAX, FLIGHTS_PER_ROOM_MAX } from '../../game-server/src/missiles.js';
 import { colliderOfPlace } from '../../game-server/src/places.js';
 import { createGameServer, CLOSE_BAD_FRAME } from '../../game-server/src/gameServer.js';
@@ -303,6 +311,12 @@ test('flights: the core keeps an owner and a room to their caps, dropping the ol
     foes.push({ dead: false, ai: { feet, height: 1.8, radius: 0.45 }, trail, trailN: TRAIL_TICKS });
   }
   const room = new Flights({ collider });
+  let bounds = 0;
+  const meets = room._meets;
+  room._meets = function (...args) {
+    bounds++;
+    return meets.apply(this, args);
+  };
   const rolls = seeded(3);
   let hits = 0;
   const launch = (n) => {
@@ -320,11 +334,205 @@ test('flights: the core keeps an owner and a room to their caps, dropping the ol
   times.sort((x, y) => x - y);
   const p50 = times[times.length >> 1];
   const p99 = times[Math.floor(times.length * 0.99)];
-  t.diagnostic(`64 shots, 100 foes: p50 ${p50.toFixed(3)} ms, p99 ${p99.toFixed(3)} ms a tick; ${n} launched, ${hits} struck, ${room.tested} capsule tests past the bound`);
+  t.diagnostic(`64 shots, 100 foes: p50 ${p50.toFixed(3)} ms, p99 ${p99.toFixed(3)} ms a tick; ${n} launched, ${hits} struck, ${(bounds / 400).toFixed(0)} bound tests and ${(room.tested / 400).toFixed(0)} capsule tests a tick`);
   assert.ok(hits > 0, 'shots struck foes');
   const every = 400 * FLIGHTS_PER_ROOM_MAX * foes.length * (TRAIL_TICKS + 1);
   assert.ok(room.tested < every / 50, 'the cheap bound turns most bodies away');
+  assert.ok(bounds < every / 5, `the grid hands each step only the foes near it: ${bounds} bound tests in 400 ticks`);
   assert.ok(p50 < 2, `a tick of a full room takes ${p50.toFixed(3)} ms`);
+});
+
+test('flights: the grid hands a step the foes the full scan would strike, in the room\'s order, across a cell\'s edge and with no foes laid', () => {
+  const collider = walled();
+  const foeAt = (i, x) => ({ i, dead: false, ai: { feet: [x, 0, -10], height: 1.8, radius: 0.45 }, trail: null, trailN: 0 });
+  // The room lists the far foe first: the full scan strikes it first, though the near one stands in the cell before.
+  const foes = [foeAt(0, -3.8), foeAt(1, -4.2)];
+  const struck = [];
+  const flights = new Flights({ collider });
+  flights.launch({ owner: 'a', from: [-6, 0.9, -10], dir: [1, 0, 0], speed: 80, vs: VS_FOES, onHit: (_flight, _kind, foe) => (struck.push(foe.i), false) });
+  flights.step(TICK_S, foes, []);
+  assert.deepEqual(struck, [0, 1], 'both met in one step, struck in the list\'s order');
+  const empty = new Flights({ collider });
+  empty.step(TICK_S, foes, []);
+  assert.equal(empty._cells.count, 0, 'a tick with no flight in the air lays nothing');
+});
+
+/** A bow whose line is the technique `id`, at `value` per cent. */
+function techniqueBow(id, value = 20, template = LONG_BOW) {
+  const bow = createWeapon(template, 0, () => 0.5);
+  bow.affixes = [{ id: 'technique', param: id, value }];
+  assert.equal(techniqueLineOf(bow)?.param, id, 'the line stands');
+  return bow;
+}
+/** A quiver of `n` arrows. */
+function quiverOf(n) {
+  const quiver = createWeapon(ARROWS, 0, () => 0.5);
+  quiver.stackCount = n;
+  return quiver;
+}
+/** A Volley's loose as the client frames it: the first shaft's point and aim, and the fall of them all. */
+const volleyAt = (n, centre, { shafts = 6, turn = 0.4, conjured = 0, id = 'volley' } = {}) =>
+  readGsShot({ t: 'shot', n, o: [centre[0], centre[1] + 16, centre[2]], d: [0, -1, 0], dr: 0, w: [LONG_BOW, 0], tc: { i: id, c: centre, n: shafts, r: turn, m: conjured } });
+/** The room's first foes live and standing at `places`, sturdy, the rest dead, their trails cleared. */
+function standing(foes, places) {
+  for (const f of foes.foes) f.dead = true;
+  return places.map((at, k) => {
+    const f = foes.foes[k];
+    f.dead = false;
+    f.ai.feet[0] = at[0];
+    f.ai.feet[1] = at[1];
+    f.ai.feet[2] = at[2];
+    f.trailN = 0;
+    f.entity.health = 500;
+    return f;
+  });
+}
+/** A shaft from `bow` that rolled `rolled`, weighed by a technique of `mult` and then by the bow, as the client weighs it. */
+const weighedShaft = (bow, rolled, mult) => bowFastDamage({ weapon: bow, fast: 0, pull: bowKindOf(bow).pull }, scaleBlowDamage(rolled, mult));
+/** Every flight the room's shots launch from here on. */
+function launches(foes) {
+  const out = [];
+  const launch = foes.shots.flights.launch.bind(foes.shots.flights);
+  foes.shots.flights.launch = (spec) => {
+    const flight = launch(spec);
+    out.push({ flight, at: foes.nowMs });
+    return flight;
+  };
+  return out;
+}
+
+test('gs wire: a shot carries its technique - a Piercing Shot its id, a Volley the fall of its shafts - and a malformed one is refused', () => {
+  const good = { t: 'shot', n: 3, o: [1, 2, 3], d: [0, 0, 1], dr: 0, w: [LONG_BOW, 2] };
+  assert.deepEqual(readGsShot({ ...good, tc: { i: 'pierce' } }).technique, { id: 'pierce' });
+  assert.deepEqual(readGsShot({ ...good, tc: { i: 'volley', c: [4, 0, 5], n: 6, r: 0.25, m: 3 } }).technique, { id: 'volley', centre: [4, 0, 5], shafts: 6, turn: 0.25, conjured: 3 });
+  assert.equal('technique' in readGsShot(good), false, 'a plain shot carries none');
+  const fall = { i: 'volley', c: [4, 0, 5], n: 6, r: 0, m: 0 };
+  for (const bad of ['pierce', { i: '' }, { i: 7 }, { i: 'x'.repeat(33) }, { i: 'pierce', n: 2 }, { ...fall, c: [4, 0] }, { ...fall, c: [4, 0, 1e8] }, { ...fall, n: 0 }, { ...fall, n: GS_SHOT_SHAFTS_MAX + 1 }, { ...fall, r: 1.5 }, { ...fall, r: NaN }, { ...fall, n: 2, m: 4 }, { ...fall, m: -1 }]) {
+    assert.equal(readGsShot({ ...good, tc: bad }), null, JSON.stringify(bad));
+  }
+});
+
+test('shots: a seat\'s technique is the client\'s key - the line on its bow, else its martial path\'s signature - and only one that looses shafts', () => {
+  const volleyBow = techniqueBow('volley', 20);
+  const seat = recordSeat([0, 0, 0], [volleyBow]);
+  const volley = shotTechnique(seat, volleyBow, { id: 'volley', centre: [0, 0, -9], shafts: 6, turn: 0, conjured: 0 });
+  assert.equal(volley.rule, TECHNIQUES.volley, 'the roster\'s own rule');
+  assert.equal(volley.mult, techniqueMult(TECHNIQUES.volley.base, 20), 'at the line\'s power');
+  assert.equal(volley.slot, 'volley');
+  assert.equal(shotTechnique(seat, volleyBow, { id: 'volley' }), null, 'a Volley with no fall');
+  assert.equal(shotTechnique(seat, volleyBow, { id: 'pierce' }), null, 'a technique the bow does not carry');
+  const pierceBow = techniqueBow('pierce', 10);
+  assert.equal(shotTechnique(seat, pierceBow, { id: 'pierce', centre: [0, 0, -9], shafts: 1, turn: 0, conjured: 0 }), null, 'a Piercing Shot with a fall');
+  assert.equal(shotTechnique(seat, pierceBow, { id: 'pierce' }).rule.through, TECHNIQUES.pierce.through);
+  const plain = createWeapon(LONG_BOW, 0, () => 0.5);
+  assert.equal(shotTechnique(seat, plain, { id: 'pierce' }), null, 'a plain bow carries none');
+  const ranger = recordSeat([0, 0, 0], [plain], 'seat0002');
+  ranger.sheet.martialPath = 'ranger';
+  ranger.sheet.masteredSkills = [...MARTIAL_BY_ID.ranger.skills];
+  const mark = shotTechnique(ranger, plain, { id: 'huntersMark' });
+  assert.equal(mark?.rule, SIGNATURE_TECHNIQUES.huntersMark, 'a held path\'s signature, read as the online client reads it');
+  assert.equal(mark.mult, SIGNATURE_TECHNIQUES.huntersMark.base);
+  assert.equal(mark.slot, 'sig:ranger', 'its cooldown its path\'s');
+  ranger.sheet.masteredSkills = [MARTIAL_BY_ID.ranger.skills[0]];
+  assert.equal(shotTechnique(ranger, plain, { id: 'huntersMark' }), null, 'a path no longer held');
+});
+
+test('shots: one Volley loose carries its shafts - each falls on the client\'s own fall at its time, spends a round and is weighed by the technique', { skip }, async (t) => {
+  const rolled = pinnedRoll(t, 7);
+  const foes = await roomFoes();
+  const bow = techniqueBow('volley', 20);
+  const seat = recordSeat([0, 0, 0], [bow, quiverOf(20)], 'seat0001');
+  const centre = [-8, 0, -8];
+  const { shafts } = volleyShafts(TECHNIQUES.volley, centre, seat.shadow.motor.pos, 6, 0.4, foes.level.collider);
+  const [f] = standing(foes, [shafts[2].to]);
+  const health = f.entity.health;
+  const seen = launches(foes);
+  foes.nowMs = 1000;
+  const first = foes.shots.loose(seat, volleyAt(1, centre, { conjured: 0b10 }), foes.nowMs);
+  assert.ok(first, 'judged, and the first shaft flies at once');
+  assert.equal(foes.shots.falling.length, 5, 'the rest wait for their time');
+  for (let k = 0; k < 60; k++) {
+    foes.nowMs += TICK_S * 1000;
+    foes.shots.step(TICK_S, bodiesOf([seat]));
+  }
+  assert.equal(seen.length, 6, 'the whole volley flew, past the bank of two');
+  seen.forEach(({ flight, at }, i) => {
+    assert.deepEqual([flight.from, flight.dir], [shafts[i].from, shafts[i].dir], `shaft ${i} on the shared fall`);
+    const due = 1000 + (shafts[i].at - shafts[0].at) * 1000;
+    assert.ok(at >= due && at < due + TICK_S * 1000 + 1e-6, `shaft ${i} at its time`);
+    assert.equal(flight.data.summoned, i === 1, 'the conjured round is the one the client named');
+    assert.equal(flight.speed, ARROW_FLIGHT_SPEED);
+  });
+  assert.ok(rolled.length >= 1, 'a shaft falls on the foe under it');
+  assert.equal(f.entity.health, health - rolled.length * weighedShaft(bow, 7, techniqueMult(TECHNIQUES.volley.base, 20)), 'each weighed by the Volley, then by the long bow');
+  assert.match(foes.summary(seat), /, 6 shots flown, \d landed, 0 refused$/, 'six rounds spent, none past the record');
+});
+
+test('shots: a Volley is refused past its count, out of its reach, behind a wall, before its cooldown and from a bow without it', { skip }, async () => {
+  const foes = await roomFoes();
+  standing(foes, [[-8, 0, -8]]);
+  const seat = recordSeat([0, 0, 0], [techniqueBow('volley', 20), quiverOf(40)]);
+  assert.equal(foes.shots.loose(seat, volleyAt(1, [-8, 0, -8], { shafts: TECHNIQUES.volley.arrows + 1 }), 1000), null, 'one shaft more than the technique looses');
+  assert.equal(foes.shots.loose(seat, volleyAt(2, [-3, 0, 0]), 1000), null, 'nearer than its range');
+  assert.equal(foes.shots.loose(seat, volleyAt(3, [-19, 0, -30]), 1000), null, 'past its range');
+  assert.equal(foes.shots.loose(seat, volleyAt(4, [9, 0, 0]), 1000), null, 'behind the wall at x 3');
+  assert.ok(foes.shots.loose(seat, volleyAt(5, [-8, 0, -8]), 1000), 'one in reach');
+  assert.ok(foes.shots.loose(seat, shotAt(20, seat, [-8, 0.9, -8]), 1000), 'the whole volley took one shot of the bank of two');
+  assert.equal(foes.shots.loose(seat, shotAt(21, seat, [-8, 0.9, -8]), 1000), null, 'so a third at once is refused');
+  const ready = 1000 + TECHNIQUES.volley.cooldown * 1000 - SHOT_CLOCK_SLACK_MS;
+  assert.equal(foes.shots.loose(seat, volleyAt(6, [-8, 0, -8]), ready - 1), null, 'again before its cooldown');
+  assert.ok(foes.shots.loose(seat, volleyAt(7, [-8, 0, -8]), ready), 'and once it has run');
+  const plain = recordSeat([0, 0, 0], [createWeapon(LONG_BOW, 0, () => 0.5)], 'seat0002');
+  assert.equal(foes.shots.loose(plain, volleyAt(1, [-8, 0, -8]), 1000), null, 'a bow without the line');
+  const signed = { ...seatAt([0, 0, 0], 'seat0003'), sheetFrom: 'claim', arms: [12, 1] };
+  assert.equal(foes.shots.loose(signed, volleyAt(1, [-8, 0, -8]), 1000), null, 'a signed bow with no record carries none');
+  const why = foes.summary(seat);
+  for (const reason of ['more shafts than its technique looses', 'a volley out of its reach', 'a technique before its cooldown']) assert.ok(why.includes(reason), `${reason}: ${why}`);
+  assert.ok(foes.summary(plain).includes('a technique its bow does not carry'));
+});
+
+test('shots: a Piercing Shot flies on through the foes on its lane, each struck once and weighed, until it has struck its number', { skip }, async (t) => {
+  const rolled = pinnedRoll(t, 7);
+  const foes = await roomFoes();
+  const lane = standing(foes, [[0, 0, -4], [0, 0, -6], [0, 0, -8], [0, 0, -10]]);
+  const health = lane.map((f) => f.entity.health);
+  const bow = techniqueBow('pierce', 10);
+  const seat = recordSeat([0, 0, 0], [bow, quiverOf(5)]);
+  const shot = shotAt(1, seat, [0, 0.9, -10]);
+  const flight = foes.shots.loose(seat, { ...shot, technique: { id: 'pierce' } }, 1000);
+  assert.equal(flight.speed, ARROW_FLIGHT_SPEED * TECHNIQUES.pierce.speed, 'at the technique\'s speed');
+  fly(foes, [seat]);
+  assert.deepEqual(rolled.map((r) => r.target), lane.map((f) => f.entity), 'each foe on the lane, once, in its order');
+  const weighed = weighedShaft(bow, 7, techniqueMult(TECHNIQUES.pierce.base, 10));
+  assert.deepEqual(lane.map((f, k) => health[k] - f.entity.health), lane.map(() => weighed), 'each weighed by the technique');
+  // Hunter's Mark, a ranger's signature, flies through three.
+  const ranger = recordSeat([0, 0, 0], [createWeapon(LONG_BOW, 0, () => 0.5), quiverOf(5)], 'seat0002');
+  ranger.sheet.martialPath = 'ranger';
+  ranger.sheet.masteredSkills = [...MARTIAL_BY_ID.ranger.skills];
+  rolled.length = 0;
+  foes.shots.loose(ranger, { ...shotAt(1, ranger, [0, 0.9, -10]), technique: { id: 'huntersMark' } }, 1000);
+  fly(foes, [ranger]);
+  assert.deepEqual(rolled.map((r) => r.target), lane.slice(0, SIGNATURE_TECHNIQUES.huntersMark.through).map((f) => f.entity), 'its number, and no further');
+  rolled.length = 0;
+  foes.shots.loose(seat, shotAt(2, seat, [0, 0.9, -10]), 3000);
+  fly(foes, [seat]);
+  assert.deepEqual(rolled.map((r) => r.target), [lane[0].entity], 'a plain shot stops on the first');
+});
+
+test('shots: a draw of 0 is the instant shot, which Roleplay & Realism\'s draw rule leaves whole as the client does, and no long draw\'s bonus', { skip }, async (t) => {
+  const rolled = pinnedRoll(t, 7);
+  const foes = await roomFoes();
+  alone(foes, 0, [0, 0, -6]);
+  const seat = recordSeat([0, 0, 0], [createWeapon(LONG_BOW, 0, () => 0.5)]);
+  foes.shots.loose(seat, shotAt(1, seat, [0, 0.9, -6], [LONG_BOW, 0], { dr: 0 }), 1000);
+  fly(foes, [seat]);
+  assert.equal(rolled[0].opts.weaponAnimTime, 0, 'the claim stands as the instant shot the client sends');
+  const bow = rolled[0].opts.weapon;
+  assert.equal(rrAdjustWeaponHitChanceMod(0, 0, bow), rrAdjustWeaponHitChanceMod(0, 900, bow), 'to hit, the instant shot is a plain draw');
+  assert.ok(rrAdjustWeaponHitChanceMod(0, 0, bow) < rrAdjustWeaponHitChanceMod(0, 1500, bow), 'short of a long draw\'s bonus');
+  assert.equal(rrAdjustWeaponAttackDamage(20, 0, bow), rrAdjustWeaponAttackDamage(20, 900, bow), 'and its damage a plain draw\'s');
+  const later = foes.shots.loose(seat, shotAt(2, seat, [0, 0.9, -6], [LONG_BOW, 0], { dr: 1500 }), 1000 + SHOT_FLOOR_S * 1000);
+  assert.ok(later.data.drawMs < 1000, 'a claimed long draw is held to the server\'s clock, so an instant shot\'s pace never earns its bonus');
 });
 
 async function keys() {

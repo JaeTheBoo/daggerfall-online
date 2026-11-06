@@ -854,8 +854,8 @@
   {
     "name": "AUDIT-MARTIAL-L5-rain-no-token",
     "file": "src/combat/techniques.js",
-    "old": "    use: a.use,\n  };",
-    "new": "  };",
+    "old": "    use: a.use,\n    fall: {",
+    "new": "    fall: {",
     "tests": [
       "test/systems/audit_martial.test.js",
       "test/systems/martial_paths.test.js"

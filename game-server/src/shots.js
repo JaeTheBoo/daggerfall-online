@@ -3,8 +3,15 @@
 // longer than the server's clock saw. The server flies it and rolls what it lands on the seat's sheet, with the
 // client's own shaft formula. A foe with a bow looses at its sprite's shaft frame, at the body of the seat it hunts,
 // and the server rolls the shaft as the client rolls an enemy arrow. The struck seat alone is told, by a `harm` frame.
+// A technique's loose comes once: a Piercing Shot flies through its foes, and a Volley's shafts fall where the client's
+// runner lets them, each judged by the client's own technique rule.
 import { ARROW_FLIGHT_SPEED, MISSILE_SPEED } from '../../src/systems/spellcast.js';
-import { playerArrowDamage, lodgeShaft } from '../../src/combat/arrowFlight.js';
+import { playerArrowDamage, lodgeShaft, techniquePierces } from '../../src/combat/arrowFlight.js';
+import { techniqueById, techniqueFamily, techniqueMult } from '../../src/combat/technique/techniqueRoster.js';
+import { blowMult, scaleBlowDamage } from '../../src/combat/technique/techniqueBlow.js';
+import { volleyShafts } from '../../src/combat/technique/volleyFall.js';
+import { techniqueLineOf } from '../../src/systems/loot/lootRarity.js';
+import { signatureFor } from '../../src/systems/martialPaths.js';
 import { bowFastDamage, bowFastStacks, bowKindOf } from '../../src/combat/bowBloom.js';
 import { calculateAttackDamage } from '../../src/combat/formulas.js';
 import { createWeapon } from '../../src/combat/enemyEquipment.js';
@@ -34,6 +41,42 @@ export const SHOT_CLOCK_SLACK_MS = 250;
 const DRAW_MS_MOST = MAX_BOW_HELD_DRAWN_SECONDS * 1000;
 /** The resting bow's swing terms: the client reads the bow's live state when the shaft lands, which the server never sees. */
 const RESTING_SWING = Object.freeze({ damage: 0, toHit: 0 });
+/** How far short of a Volley's disc the eye's sight may stop: the client's aim stands a little off the ground it meets. */
+const FALL_SIGHT_SLACK_M = 0.5;
+
+/** Whether the eye at `from` sees the point `to`, short of FALL_SIGHT_SLACK_M. */
+function sees(collider, from, to) {
+  const way = [to[0] - from[0], to[1] - from[1], to[2] - from[2]];
+  const distance = Math.hypot(way[0], way[1], way[2]);
+  if (distance < 1e-6) return true;
+  return collider.raycast(from, [way[0] / distance, way[1] / distance, way[2] / distance], distance) >= distance - FALL_SIGHT_SLACK_M;
+}
+
+/**
+ * The record's sheet as the online client's own: the server marks it another machine's, so no fold meant for the
+ * local player runs, and a martial path's signature is read of this view. Master Skills is in force online.
+ */
+const ownView = (sheet) => Object.create(sheet, { peer: { value: false }, _online: { value: true } });
+
+/**
+ * The technique a seat's loose may be, by the client's technique key: the line on the bow (techniqueLineOf), or the
+ * signature of the seat's martial path for the bow's family (signatureFor). Only a Volley and a Piercing Shot loose
+ * shafts, and a Volley's claim alone carries a fall. Answers `{ id, rule, mult, slot }`, `slot` the cooldown it
+ * shares, or null when the claim names none of these.
+ * @param {any} seat @param {any} bow @param {import('../../src/net/gsWire.js').GsShotTechnique} claim
+ */
+export function shotTechnique(seat, bow, claim) {
+  const line = techniqueLineOf(bow);
+  let rule = line?.param === claim.id ? techniqueById(claim.id) : null;
+  const value = rule ? line.value : 0;
+  if (!rule && seat.sheet) {
+    const family = techniqueFamily(bow);
+    const signature = family ? signatureFor(ownView(seat.sheet), family) : null;
+    if (signature?.id === claim.id) rule = signature;
+  }
+  if (!rule || (rule.mech !== 'rain' && rule.mech !== 'pierce') || (rule.mech === 'rain') !== (claim.centre != null)) return null;
+  return { id: claim.id, rule, mult: techniqueMult(rule.base, value), slot: rule.path ? `sig:${rule.path}` : claim.id };
+}
 
 /**
  * BOW-HELD: the bow a seat's shot is rolled with, or null when the seat holds none of the kind it names. A seat on its
@@ -66,6 +109,10 @@ export class RoomShots {
     this.flights = new Flights({ collider: room.level.collider });
     /** Per seat: what it loosed, landed and had refused, and its clocks. */
     this.seats = new WeakMap();
+    /** A Volley's shafts still to fall, each with the room time it goes at. */
+    this.falling = [];
+    /** The layout's foes and the rest's encounters, one list a tick, kept so a tick builds none. */
+    this._targets = [];
     this._onShot = (flight, kind, body) => this._shotHit(flight, kind, body);
     this._onShaft = (flight, kind, body) => this._shaftHit(flight, kind, body);
   }
@@ -73,7 +120,7 @@ export class RoomShots {
   _seat(seat, nowMs) {
     let s = this.seats.get(seat);
     if (!s) {
-      s = { flown: 0, landed: 0, refused: 0, why: new Map(), bank: { n: SHOT_BANK, at: nowMs }, lastMs: -Infinity, stacks: 0, arrows: null, spent: 0, kept: 0, past: 0, bow: null, named: '' };
+      s = { flown: 0, landed: 0, refused: 0, why: new Map(), bank: { n: SHOT_BANK, at: nowMs }, lastMs: -Infinity, stacks: 0, arrows: null, spent: 0, kept: 0, past: 0, bow: null, named: '', ready: new Map() };
       this.seats.set(seat, s);
     }
     return s;
@@ -108,29 +155,76 @@ export class RoomShots {
     if (!m) return this._refuse(seat, s, 'no body');
     const bow = this._bow(seat, s, shot.weapon);
     if (!bow) return this._refuse(seat, s, 'no bow');
-    const eye = m.eye;
-    const d = [shot.from[0] - eye[0], shot.from[1] - eye[1], shot.from[2] - eye[2]];
-    const off = Math.hypot(d[0], d[1], d[2]);
-    if (off > SHOT_FROM_SLACK_M) return this._refuse(seat, s, 'a loose point away from its eye');
-    if (off > 1e-6 && this.room.level.collider.raycast(eye, [d[0] / off, d[1] / off, d[2] / off], off) < off) return this._refuse(seat, s, 'a loose point past a wall');
+    const technique = shot.technique ? shotTechnique(seat, bow, shot.technique) : null;
+    if (shot.technique && !technique) return this._refuse(seat, s, 'a technique its bow does not carry');
+    const fall = technique?.rule.mech === 'rain' ? shot.technique : null;
+    if (fall) {
+      if (fall.shafts > technique.rule.arrows) return this._refuse(seat, s, 'more shafts than its technique looses');
+      if (!this._fallInReach(m, technique.rule, fall.centre)) return this._refuse(seat, s, 'a volley out of its reach');
+    } else {
+      const eye = m.eye;
+      const d = [shot.from[0] - eye[0], shot.from[1] - eye[1], shot.from[2] - eye[2]];
+      const off = Math.hypot(d[0], d[1], d[2]);
+      if (off > SHOT_FROM_SLACK_M) return this._refuse(seat, s, 'a loose point away from its eye');
+      if (off > 1e-6 && this.room.level.collider.raycast(eye, [d[0] / off, d[1] / off, d[2] / off], off) < off) return this._refuse(seat, s, 'a loose point past a wall');
+    }
+    if (technique && nowMs < (s.ready.get(technique.slot) ?? -Infinity)) return this._refuse(seat, s, 'a technique before its cooldown');
     if (!take(s.bank, nowMs, 1 / SHOT_FLOOR_S, SHOT_BANK)) return this._refuse(seat, s, 'shooting too fast');
+    if (technique) s.ready.set(technique.slot, nowMs + technique.rule.cooldown * 1000 - SHOT_CLOCK_SLACK_MS);
     const since = nowMs - s.lastMs + SHOT_CLOCK_SLACK_MS;
     const gun = !!orbArchiveFor(bow);
     const kind = bowKindOf(bow);
     s.stacks = gun ? 0 : bowFastStacks(s.stacks, since / 1000, kind);
     s.lastMs = nowMs;
+    const data = { seat, weapon: bow, fast: s.stacks, pull: gun ? 1 : kind.pull, summoned: shot.summoned, drawMs: Math.min(shot.drawMs, DRAW_MS_MOST, since) };
+    const speed = gun ? MISSILE_SPEED : ARROW_FLIGHT_SPEED;
+    if (fall) return this._rain(seat, s, bow, technique, fall, m.pos, { ...data, speed }, nowMs);
     s.flown++;
     this._spend(seat, s, bow);
-    return this.flights.launch({
-      owner: seat,
-      from: shot.from,
-      dir: shot.dir,
-      speed: gun ? MISSILE_SPEED : ARROW_FLIGHT_SPEED,
-      vs: VS_FOES,
-      swept: true,
-      data: { seat, weapon: bow, fast: s.stacks, pull: gun ? 1 : kind.pull, summoned: shot.summoned, drawMs: Math.min(shot.drawMs, DRAW_MS_MOST, since) },
-      onHit: this._onShot,
-    });
+    const pierce = technique ? { technique: { id: technique.id, mult: technique.mult, pierce: technique.rule.through ?? 1 } } : null;
+    return this._launchShot({ seat, from: shot.from, dir: shot.dir, data: { ...data, ...pierce, speed: speed * (technique?.rule.speed ?? 1) } });
+  }
+
+  /** A seat's shaft in the air, rolled where it meets a foe. */
+  _launchShot({ seat, from, dir, data }) {
+    return this.flights.launch({ owner: seat, from, dir, speed: data.speed, vs: VS_FOES, swept: true, data, onHit: this._onShot });
+  }
+
+  /** A Volley's disc where the client's aim could set it: within its range of the believed feet, in the eye's sight. */
+  _fallInReach(motor, rule, centre) {
+    const flat = Math.hypot(centre[0] - motor.pos[0], centre[2] - motor.pos[2]);
+    if (flat > rule.range[1] + SHOT_FROM_SLACK_M || flat < rule.range[0] - SHOT_FROM_SLACK_M) return false;
+    const collider = this.room.level.collider;
+    const eye = motor.eye;
+    return sees(collider, eye, [centre[0], centre[1] + 0.3, centre[2]]) || sees(collider, eye, [centre[0], eye[1], centre[2]]);
+  }
+
+  /**
+   * A Volley's shafts on the fall the client's runner gives them (volleyFall.js), from the server's own walls and the
+   * believed feet: the first now, each other at its time after it. Each spends a round. Answers the first's flight.
+   */
+  _rain(seat, s, bow, technique, fall, feet, data, nowMs) {
+    const { shafts } = volleyShafts(technique.rule, fall.centre, feet, fall.shafts, fall.turn, this.room.level.collider);
+    let first = null;
+    for (let i = 0; i < shafts.length; i++) {
+      s.flown++;
+      this._spend(seat, s, bow);
+      const summoned = ((fall.conjured >> i) & 1) === 1;
+      const shot = { seat, from: shafts[i].from, dir: shafts[i].dir, data: { ...data, summoned, technique: { id: technique.id, mult: technique.mult, pierce: 1 } } };
+      if (i === 0) first = this._launchShot(shot);
+      else this.falling.push({ dueMs: nowMs + (shafts[i].at - shafts[0].at) * 1000, ...shot });
+    }
+    return first;
+  }
+
+  /** The Volley's shafts whose time has come, launched; a seat that left looses none. */
+  _fall(nowMs) {
+    let kept = 0;
+    for (const shot of this.falling) {
+      if (shot.dueMs > nowMs) this.falling[kept++] = shot;
+      else if (!shot.seat.left) this._launchShot(shot);
+    }
+    this.falling.length = kept;
   }
 
   /**
@@ -145,10 +239,13 @@ export class RoomShots {
     if (s.past++ === 0) this.room.log(`shots: ${seat.name ?? '?'} in ${this.room.key} shot past the ${s.arrows} rounds its record holds`);
   }
 
-  /** A seat's shot on a foe: the client's roll on the seat's sheet, landed as a blow, its arrow lodged as the client lodges one. */
+  /**
+   * A seat's shot on a foe: the client's roll on the seat's sheet, weighed by its technique, landed as a blow, its arrow
+   * lodged as the client lodges one. A Piercing Shot flies on until it has struck its number (techniquePierces).
+   */
   _shotHit(flight, kind, foe) {
     if (kind !== 'foe') return true;
-    const { seat, weapon, fast, pull, summoned, drawMs } = flight.data;
+    const { seat, weapon, fast, pull, summoned, drawMs, technique } = flight.data;
     const room = this.room;
     seat.sheet ??= stockSheet();
     const feet = seat.shadow?.motor?.pos ?? null;
@@ -160,11 +257,11 @@ export class RoomShots {
       weaponAnimTime: drawMs,
       rolls: room.rolls,
     });
-    const dmg = Math.max(0, bowFastDamage(shaft, rolled));
+    const dmg = Math.max(0, bowFastDamage(shaft, technique ? scaleBlowDamage(rolled, blowMult(technique, foe)) : rolled));
     this._seat(seat, room.nowMs).landed++;
     room._land(foe, seat, dmg, room.nowMs);
     lodgeShaft(shaft, foe, room.rolls);
-    return true;
+    return !techniquePierces(flight.data, foe);
   }
 
   /**
@@ -222,9 +319,17 @@ export class RoomShots {
 
   /** One tick of every shot in the air, against the room's foes and its rest's encounters and the seats' `bodies`. */
   step(dt, bodies) {
+    if (this.falling.length) this._fall(this.room.nowMs);
     if (!this.flights.size) return;
     const { foes, rest, level } = this.room;
-    this.flights.step(dt, rest.size ? [...foes, ...rest.values()] : foes, bodies, level.collider);
+    let all = foes;
+    if (rest.size) {
+      all = this._targets;
+      all.length = 0;
+      for (const f of foes) all.push(f);
+      for (const f of rest.values()) all.push(f);
+    }
+    this.flights.step(dt, all, bodies, level.collider);
   }
 
   /** A seat's shots, for its leave line; empty when it loosed none. */

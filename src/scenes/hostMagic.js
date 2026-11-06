@@ -43,7 +43,7 @@ const NO_SPELLBOOK_TEXT = 'You have no spellbook!';   // TextManager noSpellbook
 import {
   missileArchive, MISSILE_SPEED, MISSILE_COLLIDER_RADIUS, missileReach, missileHitsFoe,   // ROAD-H tail: the reach along the normalised direction; the foe's CAPSULE at contact
   MISSILE_LIFESPAN_S, EXPLOSION_RADIUS, BODY_CAPSULE_RADIUS, pickTouchTarget, sweepFoes, sphereOverlapsCapsule,   // ROAD-H H2: DoAreaOfEffect's OverlapSphere, against the player's capsule too
-  missileHitsCapsule, PLAYER_BODY_RADIUS, flightBodies, struckPoints,   // TRUNK-FOES: the bodies a flight strikes   // AUDIT 62 F21 (review): the SphereCast contact test   // AUDIT 65 CV-2: the PLAYER's own controller radius (motor.js CAPSULE_RADIUS), not the foe's
+  missileHitsCapsule, PLAYER_BODY_RADIUS, flightBodies,   // TRUNK-FOES: the bodies a flight strikes   // AUDIT 62 F21 (review): the SphereCast contact test   // AUDIT 65 CV-2: the PLAYER's own controller radius (motor.js CAPSULE_RADIUS), not the foe's
 } from '../systems/spellcast.js';
 import { corpsePrefabStruck, corpsePrefabBodies } from './corpseMarker.js';   // DEX5: a body a mod's corpse prefab stands, which my missile meets (AUDIT FB1031 II K4: and its line names)
 import { toBoxLocal } from '../systems/naval/navalBallistics.js';   // SERPENT4: a missile inside a box mark
@@ -82,7 +82,7 @@ import { duelSpellOf } from '../combat/duelCombat.js';   // DUEL1: the harmful h
 import { markPlayerHarm } from '../systems/harmMark.js';   // REVENANT-HARM: a foe's spell on the player leaves its mark (a death no blow names is its)
 import { knockedDown } from '../systems/blowEffects.js';   // TELL6e: knocked down, no cast
 import { sparedByPlayer, isShipmate, boutTeammates } from '../combat/friendlyFire.js';   // SHIPMATES: who the player's spells pass by, and whose blasts pass the player by
-import { coverDistance, coverStep } from '../ai/cover.js';   // TACT1: billboards are cover; AUDIT TACT B5: met by touch
+import { flightStop, GROUND_TOUCH_M } from '../systems/flightStop.js';   // the one flight law: cover, walls and the terrain
 import { groundAt, groundHit, rayHit } from '../player/groundRay.js';   // GROUND-BOLT: the terrain along a ray, the one march (AUDIT TECH1's)
 import { blowTaken } from '../systems/blowTaken.js';   // TELL1: what a spell's target takes (a staggered foe a quarter more)
 import { noteFeudHarm, elementFeudClass } from '../systems/feudLedger.js';   // RVN1: my spell, in its fight's ledger (a leaf)
@@ -128,32 +128,8 @@ export function liveCollider(live) {
   };
 }
 
-/** AUDIT GROUND-BOLT B1: how near the terrain must be for a missile's sphere to be TOUCHING it - past the march's own
- *  grain (groundHit is never short of the crossing, and at most GROUND_MARCH_STEP / 2^10 past it), so the touch a
- *  step went to is met the next frame. */
-export const GROUND_TOUCH_M = 0.02;
-const _struck = [];   // TRUNK-FOES: a step's struck points
-
-/**
- * AUDIT GROUND-BOLT B1: WHERE A MISSILE'S STEP STOPS, AND HOW FAR IT GOES - the one law of the two flights (this
- * engine's and dungeonContext.js's), as `{ stop, advance }`: `stop` a distance along the unit ray (Infinity: none),
- * `advance` the share of the step to fly. A wall stops it at the step's whole reach (`swept`: by touch) - DaggerfallMissile
- * .cs:337-339's cast for displacement + ColliderRadius. Cover (TACT1) and the terrain are met BY TOUCH (AUDIT TACT B5's
- * law): a missile stops on one only once its own radius touches it, and short of that it flies only as far as the
- * touch, so the bodies are tested there first. The ground at the whole reach ate a bolt aimed at a foe's feet - the
- * grass behind them met a step early - 14 of 40 struck at 20 frames a second, where every one had.
- * `reach` the step's reach along the unit ray, `stepLen` the step's length on it (so the radius is reach - stepLen).
- * @param {any} collider @param {number[]} pos @param {number[]} unit @param {number} reach @param {number} stepLen
- */
-export function flightStop(collider, pos, unit, reach, stepLen, swept = false, bodies = null) {
-  const radius = reach - stepLen;
-  const holds = bodies?.length && collider.cover?.on() ? struckPoints(pos, unit, bodies, _struck) : null;   // TRUNK-FOES: `bodies` (spellcast.js flightBodies) - cover a body the line strikes stands in stops it short of none
-  const cs = coverStep(coverDistance(collider, pos, unit, reach, false, holds), collider.raycast(pos, unit, reach), reach, radius, stepLen, swept);   // WALL-SHAFT: `swept`, the bodies tested along the step - a wall met by touch too
-  const g = groundHit(pos, unit, Math.min(reach, cs.stop), collider);
-  if (!(g < cs.stop)) return cs;   // no ground in reach, or a wall or cover met first
-  if (g <= radius + GROUND_TOUCH_M) return { stop: g, advance: 1 };
-  return { stop: Infinity, advance: Math.min(cs.advance, stepLen > 1e-9 ? Math.min(1, (g - radius) / stepLen) : 1) };
-}
+// The one flight law, which the game server imports alone (systems/flightStop.js).
+export { flightStop, GROUND_TOUCH_M };
 
 /** IMPACTFEEL: the floor's height under an impact at `pos` (meshes and terrain), or a body's height below it when the
  *  cast finds none - where its chunks land. AUDIT GROUND-BOLT A1/B2: a burst ON the terrain stands at the first point

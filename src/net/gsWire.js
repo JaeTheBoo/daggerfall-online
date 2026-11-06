@@ -49,6 +49,10 @@ const SHOT_TEMPLATE_MAX = 1000;
 const SHOT_MATERIAL_MAX = 15;
 /** How far an aim may stand from a unit length and still be read: it is normalised. */
 const AIM_LENGTH_SLACK = 0.25;
+/** The longest technique id a shot names. The server judges the id against the seat's bow. */
+const SHOT_TECHNIQUE_ID_MAX = 32;
+/** The most shafts one loose may carry: a Volley's, which the server holds to its technique's own count. */
+export const GS_SHOT_SHAFTS_MAX = 12;
 
 const BITS = Object.freeze(['run', 'autoRun', 'back', 'sneak', 'jump', 'up', 'down', 'crouch']);
 
@@ -181,9 +185,27 @@ export function readGsCast(/** @type {any} */ frame) {
 }
 
 /**
- * @typedef {{ n: number, from: number[], dir: number[], drawMs: number, weapon: [number, number], summoned: boolean }} GsShot
+ * @typedef {{ id: string, centre?: number[], shafts?: number, turn?: number, conjured?: number }} GsShotTechnique
+ * The technique a loose is: its id, and for a Volley the disc's centre, its shafts, the turn they fall at and which
+ * of them were conjured, one bit a shaft.
+ */
+
+/** A shot's technique part as the server takes it, or null for anything malformed. @returns {GsShotTechnique|null} */
+function readShotTechnique(/** @type {any} */ part) {
+  if (!part || typeof part !== 'object' || typeof part.i !== 'string' || !part.i || part.i.length > SHOT_TECHNIQUE_ID_MAX) return null;
+  if (part.c == null) return part.n == null && part.r == null && part.m == null ? { id: part.i } : null;
+  if (!Array.isArray(part.c) || part.c.length !== 3 || !part.c.every((axis) => finite(axis) && Math.abs(axis) < COORD_MAX)) return null;
+  if (!count(part.n) || part.n < 1 || part.n > GS_SHOT_SHAFTS_MAX) return null;
+  if (!finite(part.r) || part.r < 0 || part.r > 1) return null;
+  if (!count(part.m) || part.m >= 2 ** part.n) return null;
+  return { id: part.i, centre: part.c.slice(), shafts: part.n, turn: part.r, conjured: part.m };
+}
+
+/**
+ * @typedef {{ n: number, from: number[], dir: number[], drawMs: number, weapon: [number, number], summoned: boolean, technique?: GsShotTechnique }} GsShot
  * A shot a client loosed while the server runs its dungeon's foes: its number `n`, the point it left from, its unit
- * aim, how long the bow was drawn, the bow as `[template, material]` and whether the arrow was conjured.
+ * aim, how long the bow was drawn, the bow as `[template, material]`, whether the arrow was conjured, and the
+ * technique it is, if any.
  */
 
 /** A `shot` frame as the server takes it, or null for anything malformed. The server judges every part it reads. @returns {GsShot|null} */
@@ -196,8 +218,11 @@ export function readGsShot(/** @type {any} */ frame) {
   if (!finite(frame.dr) || frame.dr < 0) return null;
   const w = frame.w;
   if (!Array.isArray(w) || w.length !== 2 || !count(w[0]) || w[0] > SHOT_TEMPLATE_MAX || !count(w[1]) || w[1] > SHOT_MATERIAL_MAX) return null;
+  const technique = frame.tc == null ? null : readShotTechnique(frame.tc);
+  if (frame.tc != null && !technique) return null;
   const dir = [frame.d[0] / len, frame.d[1] / len, frame.d[2] / len];
-  return { n: frame.n, from: frame.o.slice(), dir, drawMs: Math.min(GS_SHOT_DRAW_MS_MAX, frame.dr), weapon: [w[0], w[1]], summoned: frame.s === 1 };
+  const shot = { n: frame.n, from: frame.o.slice(), dir, drawMs: Math.min(GS_SHOT_DRAW_MS_MAX, frame.dr), weapon: /** @type {[number, number]} */ ([w[0], w[1]]), summoned: frame.s === 1 };
+  return technique ? { ...shot, technique } : shot;
 }
 
 /**

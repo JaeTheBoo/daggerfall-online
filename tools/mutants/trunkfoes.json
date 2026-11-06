@@ -209,7 +209,7 @@
   },
   {
     "name": "TRUNK-FOES-flightStop-s-holds-none",
-    "file": "src/scenes/hostMagic.js",
+    "file": "src/systems/flightStop.js",
     "old": "coverDistance(collider, pos, unit, reach, false, holds)",
     "new": "coverDistance(collider, pos, unit, reach, false, null)",
     "tests": [

@@ -63,6 +63,9 @@ resolved by DFU's damage formula. The player meets it as a line on found gear an
   `src/scenes/dungeonContext.js` hand the rig a door (motor, arrows, fatigue, facing, effects); none performs a part
   of it itself.
 - Werewolf form keeps no technique (the owner).
+- In a dungeon whose foes the game server runs, the server judges a Volley and a Piercing Shot by this rule and
+  flies their shafts (`Server-Combat.md`, Shots). A Volley's fall is `volleyShafts`, which the runner and the server
+  share.
 
 ## Daggerfall Unity
 
@@ -73,6 +76,7 @@ ladder's switch.
 
 - `src/combat/technique/techniqueRoster.js` - the roster, bands, chances, families
 - `src/combat/techniques.js` - the runner
+- `src/combat/technique/volleyFall.js` - a Volley's fall, the runner's and the game server's
 - `src/combat/technique/techniqueBlow.js`, `techniqueFx.js` - the blow, the feel
 - `src/ui/techniqueCard.js`, `src/ui/techniqueGlyph.js` - the card's block
 - `test/systems/tech1_roster.test.js`, `tech1_runner.test.js`, `tech1_audit.test.js` - roster, line, runner, laws

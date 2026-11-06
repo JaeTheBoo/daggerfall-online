@@ -9,7 +9,7 @@
 import { GS_FOE_OWNER, GS_HIT_KINDS, GS_HIT_DMG_MAX, readGsHarm } from '../net/gsWire.js';
 import { applyingOwnerTm } from '../net/ownerClock.js';
 import { foeDamageScaled, tellPlayerStruck } from '../combat/formulas.js';
-import { setShotDoor, gsShotOf } from './gsShots.js';
+import { setShotDoor, gsShotOf, carriedShaft } from './gsShots.js';
 
 /** A blow by this player's own hand on a foe the room shares: not an owned foe's, a ship's or a companion's. */
 const ownBlow = (blow) =>
@@ -59,7 +59,7 @@ export function createGsFoesHost(session, modes, { send, log = console.info }) {
   let shots = 0;
   const routed = new WeakSet();
   const inDungeon = () => modes?.mode === 'dungeon';
-  setShotDoor((shaft, drawMs) => live && inDungeon() && send(gsShotOf(shaft, drawMs, ++shots)));
+  setShotDoor((shaft, drawMs) => live && inDungeon() && (carriedShaft(shaft) || send(gsShotOf(shaft, drawMs, ++shots))));
 
   if (typeof modes?.setDungeonAuthority === 'function') {
     const own = modes.setDungeonAuthority.bind(modes);
