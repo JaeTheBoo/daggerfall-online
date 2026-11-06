@@ -1490,5 +1490,14 @@
     "tests": [
       "test/world/gen2/wg2_settlements.test.js"
     ]
+  },
+  {
+    "name": "WG2-WALL-the-stub-built",
+    "file": "src/world/gen2/settle/settlementGen.js",
+    "old": "            if (runLength(run) >= WALL_PIECE) runs.push({ pts: kept(run, run.length - 1), closed: false });",
+    "new": "            runs.push({ pts: kept(run, run.length - 1), closed: false });",
+    "tests": [
+      "test/world/gen2/wg2_townplans.test.js"
+    ]
   }
 ]

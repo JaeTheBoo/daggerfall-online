@@ -578,6 +578,7 @@ export function generateBakedTown(sampler, spec) {
         for (let j = 0; j < n; j++) { const point = [a[0] + ((b[0] - a[0]) * j) / n, a[1] + ((b[1] - a[1]) * j) / n]; line.push({ point, dry: dry(point, out), corner: j === 0 }); }
       }
       const every = Math.max(1, Math.round(WALL_PIECE / RAY_STEP)), runs = [], kept = (steps, last) => steps.filter((step, k) => k % every === 0 || step.corner || k === last).map((step) => step.point);
+      const runLength = (steps) => steps.slice(1).reduce((sum, step, k) => sum + Math.sqrt(square(step.point[0] - steps[k].point[0]) + square(step.point[1] - steps[k].point[1])), 0);
       if (line.every((step) => step.dry)) runs.push({ pts: kept(line, -1), closed: true });   // whole: a ring
       else {
         const from = line.findIndex((step) => !step.dry);   // a run begins after a wet step, so none is cut at the line's start
@@ -585,7 +586,10 @@ export function generateBakedTown(sampler, spec) {
         for (let i = 1; i <= line.length; i++) {
           const step = line[(from + i) % line.length];
           if (step.dry) run.push(step);
-          if ((!step.dry || i === line.length) && run.length > 1) { runs.push({ pts: kept(run, run.length - 1), closed: false }); run = []; }
+          if ((!step.dry || i === line.length) && run.length > 1) {
+            if (runLength(run) >= WALL_PIECE) runs.push({ pts: kept(run, run.length - 1), closed: false });   // no stub alone between two openings
+            run = [];
+          }
           else if (!step.dry) run = [];
         }
       }

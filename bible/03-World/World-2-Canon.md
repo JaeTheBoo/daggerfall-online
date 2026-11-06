@@ -180,7 +180,8 @@ plaza. Then each notch of less than 600 m² is filled again, the least first, so
 houses. So a bent town's wall follows its bend.
 
 The wall is laid in pieces of at most 24 m (`WALL_PIECE`), each at its ground, so it steps with the land, and the ring's corners are kept, so no piece cuts inside it. Where it would stand on
-the water, or face it within 30 m, it is left open, so a waterfront opens to its docks. A gate stands where each road
+the water, or face it within 30 m, it is left open, so a waterfront opens to its docks. A run left shorter than a
+piece between two openings is not built. A gate stands where each road
 from a gate meets the wall as built, square to the wall there, so its towers meet the wall on both sides; a road that
 starts inside goes straight on out to its gate as a short street. A walled town's track leaves by its gate.
 

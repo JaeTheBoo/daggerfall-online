@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { readBake, BAKE_DIR } from '../../../tools/wg2Bake.mjs';
 import { decodeBake } from '../../../src/world/gen2/bakeCodec.js';
 import { regionSampler } from '../../../src/world/gen2/regionSampler.js';
-import { generateBakedTown, typeOf, SETTLEMENT_KINDS, STYLES, wallHull, inHull, wallRing, WALL_DIG, RAYS, RAY_STEP, WALL_MARGIN, YARD, STAIR_TREAD_LEAST_M, polyDist } from '../../../src/world/gen2/settle/settlementGen.js';
+import { generateBakedTown, typeOf, SETTLEMENT_KINDS, STYLES, wallHull, inHull, wallRing, WALL_DIG, WALL_PIECE, RAYS, RAY_STEP, WALL_MARGIN, YARD, STAIR_TREAD_LEAST_M, polyDist } from '../../../src/world/gen2/settle/settlementGen.js';
 import { pointInRing } from '../../../src/world/settlement/settlementGeometry.js';
 import { TEST_SETTLEMENTS } from '../../../src/world/gen2/settle/testSettlements.js';
 import { drawnAt, groundOnPad, PAD_MARGIN_M, STAIR_M } from '../../../src/world/gen2/padLaw.js';
@@ -78,7 +78,7 @@ test('WG2 PLAN: every type names a ring, a spine or a waterfront; a spine and a 
   assert.deepEqual([...plans].sort(), ['ring', 'spine', 'waterfront'], 'the prototypes hold every plan');
 });
 
-test('WG2 WALL: the hull grows each point its margin round, in turn round it, and holds what it grew from; a ringed town\'s wall rounds every building it built; a waterfront\'s is open runs, none on the water; each gate stands on its road (mutants: the margin, the turn, the open run, the gate\'s street)', () => {
+test('WG2 WALL: the hull grows each point its margin round, in turn round it, and holds what it grew from; a ringed town\'s wall rounds every building it built; a waterfront\'s is open runs, none on the water; each gate stands on its road (mutants: the margin, the turn, the open run, the stub built, the gate\'s street)', () => {
   const one = wallHull([[0, 0]], 8);
   assert.equal(one.length, 8);
   for (const [x, y] of one) assert.ok(Math.abs(Math.hypot(x, y) - 8) < 1e-9, 'each point its margin out');
@@ -100,6 +100,10 @@ test('WG2 WALL: the hull grows each point its margin round, in turn round it, an
   }
   const reed = named('Reedford'), runs = reed.t.features.filter((f) => f.kind === 'wall');
   assert.ok(runs.length >= 1 && runs.every((f) => f.closed === false), 'open at its waterfront');
+  for (const f of runs) {
+    const pts = f.pts.map(reed.L), len = pts.slice(1).reduce((sum, p, i) => sum + Math.hypot(p[0] - pts[i][0], p[1] - pts[i][1]), 0);
+    assert.ok(len >= WALL_PIECE - 1e-6, `a run of ${len.toFixed(1)} m: none a stub alone between two openings`);
+  }
   for (const f of runs) for (const p of f.pts) assert.ok(!reed.s.waterAt(...p), 'no piece on the water');
   for (const tw of [hold, reed]) {
     const gates = tw.t.features.filter((f) => f.kind === 'gate'), roads = tw.t.roads.map((r) => r.pts.map(tw.L));
