@@ -427,9 +427,11 @@ test("foes: a foe's blow at a seat with no record, and that seat's own melee blo
 });
 
 test('foes: on the real formula, a seat stood at its level lands more blows on a foe, and takes fewer, than the stock sheet', { skip }, async () => {
-  const foes = new RoomFoes({ level: dungeonLevel(files, CEMETERY), rolls: seeded() });
+  // A room of many kinds, summed over one foe of each: some kinds (a bat) strike as often whatever the sheet.
+  const foes = new RoomFoes({ level: dungeonLevel(files, 'dungeon:m187853213'), rolls: seeded() });
   await foes.stand(12);
-  const foe = foes.foes[0].entity;
+  const kinds = [...new Map(foes.foes.map((f) => [f.t, f.entity])).values()];
+  assert.ok(kinds.length >= 4, `the room stands many kinds: ${kinds.length}`);
   const raised = claimedSheet(SIGNED, null).sheet;
   const landed = (attacker, target) => {
     const rolls = seeded(11);
@@ -437,12 +439,13 @@ test('foes: on the real formula, a seat stood at its level lands more blows on a
     for (let i = 0; i < 400; i++) if (calculateAttackDamage(attacker, target, { rolls }) > 0) n++;
     return n;
   };
-  const byStock = landed(stockSheet(), foe);
-  const byRaised = landed(raised, foe);
-  assert.ok(byRaised > byStock, `the raised sheet lands ${byRaised} of 400, the stock ${byStock}`);
-  const onStock = landed(foe, stockSheet());
-  const onRaised = landed(foe, raised);
-  assert.ok(onRaised < onStock, `the foe lands ${onRaised} of 400 on the raised sheet, ${onStock} on the stock`);
+  const sum = (count) => kinds.reduce((n, foe) => n + count(foe), 0);
+  const byStock = sum((foe) => landed(stockSheet(), foe));
+  const byRaised = sum((foe) => landed(raised, foe));
+  assert.ok(byRaised > byStock, `the raised sheet lands ${byRaised}, the stock ${byStock}`);
+  const onStock = sum((foe) => landed(foe, stockSheet()));
+  const onRaised = sum((foe) => landed(foe, raised));
+  assert.ok(onRaised < onStock, `the foes land ${onRaised} on the raised sheet, ${onStock} on the stock`);
 });
 
 test('game server: a room worker stands a seat with no record on its claim at its signed level', { skip }, async (t) => {
