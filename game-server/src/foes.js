@@ -34,6 +34,7 @@ import { stockSheet } from './character.js';
 import { rollAsSeat } from './seatRolls.js';
 import { RestEncounters } from './restEncounters.js';
 import { RoomLoot } from './loot.js';
+import { lootBuiltOf } from '../../src/systems/loot/lifeAdds.js';
 import { restoreDead, settleKeptDead } from './roomKeep.js';
 import { installRoomMods, foeTexture } from './mods.js';
 import { magicFiles } from './magicFiles.js';
@@ -188,9 +189,10 @@ export class RoomFoes {
     const career = await loadEnemyCareer(e.mobileType, this.level.bytes);
     const entity = makeEnemyEntity(e.mobileType, basics, career, playerLevel, this.rolls);
     // Its kit, as the client's build puts it on (spawnEnemyLoot): a class foe's weapon, armour and poison are its
-    // blow and its guard. The server keeps no loot, so the kit is all it rolls.
+    // blow and its guard. Its body's list is rolled apart (loot.js), and a piece past its kit reached it alive.
     entity.items = [];
     equipEnemy(entity, e.mobileType, playerLevel, this.rolls);
+    const built = lootBuiltOf(entity);
     const speed = () => liveStat(entity, 'speed');
     let foe = null;
     const ai = new EnemyAI(collider, pos, (layoutFoeYawDeg(e) * Math.PI) / 180, {
@@ -209,7 +211,7 @@ export class RoomFoes {
     attack.rangedAttack = hasBowAttack(basics);
     // The sprite the client draws: its damage frame is the moment a melee blow lands, as on the client.
     const mobile = new MobileUnit(e.mobileType, basics, (rec) => tex.getFrameCount(rec), this.rolls, gender);
-    foe = { i: -1, t: e.mobileType, gender, entity, ai, attack, mobile, dead: false, a: 0, swings: 0, target: null, scope: null, by: null, byMs: -Infinity, killedBy: null, killedMs: -Infinity, sent: null, maxSent: false, trail: new Float64Array(TRAIL_TICKS * 3), trailN: 0, banks: new WeakMap() };
+    foe = { i: -1, t: e.mobileType, gender, entity, ai, attack, mobile, dead: false, a: 0, swings: 0, target: null, scope: null, by: null, byMs: -Infinity, killedBy: null, killedMs: -Infinity, sent: null, maxSent: false, trail: new Float64Array(TRAIL_TICKS * 3), trailN: 0, banks: new WeakMap(), _lootBuilt: built };
     this.spells.arm(foe);
     return foe;
   }

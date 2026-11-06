@@ -30,6 +30,7 @@ import { markDungeonChampions } from '../../src/systems/champions.js';
 import { pickDungeonElites, eliteEligible } from '../../src/systems/eliteFoes.js';
 import { withRollerLevel } from '../../src/systems/loot/lootLevelGate.js';
 import { grantUid } from '../../src/systems/loot/grantUid.js';
+import { lifeAddsOf } from '../../src/systems/loot/lifeAdds.js';
 import { CORPSE_ACTIVATION_DISTANCE, TREASURE_ACTIVATION_DISTANCE } from '../../src/player/activate.js';
 import { dungeonRespawnDue } from '../../src/systems/dungeon/dungeonRespawn.js';
 import { GS_LOOT_WORDS_MAX } from '../../src/net/gsWire.js';
@@ -61,8 +62,14 @@ export const LOOT_REFUSALS = Object.freeze(['unborn', 'rate', 'stale', 'skew', '
 const fightCount = (count) => Math.max(1, Math.min(8, Math.trunc(count) || 1));
 /** Whose a ledger's answers are: the seat's account and its realm character. A claim's id names nobody here. */
 const ledgerWho = (seat) => `${seat.account}|${seat.ci ?? ''}`;
-/** A container with nothing rolled and nothing taken. */
-const newBox = (canon, holder, terms) => ({ canon, holder, terms, state: roomState(terms), base: null, bonus: new Map(), kept: null, takenAt: null, ledger: new Map() });
+/** A container with nothing rolled and nothing taken. `stock` is each stored piece's count at the body's birth. */
+const newBox = (canon, holder, terms) => ({ canon, holder, terms, state: roomState(terms), base: null, bonus: new Map(), kept: null, takenAt: null, ledger: new Map(), alive: null, stock: new Map() });
+/** Stored pieces into a container's state, each named by its place among them, as a host's birth names them. */
+const store = (box, pieces, ids = pieces.map((_, i) => `s:${i}`)) => {
+  box.state.stored = pieces;
+  box.state.ids = ids;
+  for (const [i, id] of ids.entries()) box.stock.set(id, pieceCount(pieces[i]));
+};
 /** One `loot` frame. */
 const lootFrame = (l, b, u) => ({ t: 'loot', l, ...(b.length ? { b } : {}), ...(u.length ? { u } : {}) });
 /** Appends `item` to a seat's list in `map`. */
@@ -152,11 +159,22 @@ export class RoomLoot {
     lootPileMarkers(dungeon.blocks).forEach((pile, i) => this._mint(`loot:${i}`, { pile, pos: pile.pos }, 1));
   }
 
-  /** A foe fell: its body's terms, minted on the wall clock at the room's level and the fight's count. */
+  /**
+   * A foe fell: its body's terms, minted on the wall clock at the room's level and the fight's count. What reached it
+   * alive is read when its word is first said, so the arrow that killed it, lodged after the blow, is in its list.
+   */
   fell(foe, nowMs) {
     if (!this.place) return;
     const canon = foe.enc ? `enc:${foe.i}` : `corpse:${foe.i}`;
     this._mint(canon, { foe, pos: [...foe.ai.feet] }, fightCount(foeFighters(foe, nowMs)));
+    this.boxes.get(canon).alive = foe;
+  }
+
+  /** A body's stored pieces: what reached its foe alive (lifeAdds.js), the rule a client host's birth says them by. */
+  _settle(box) {
+    if (!box.alive) return;
+    store(box, lifeAddsOf(box.alive));
+    box.alive = null;
   }
 
   /** A body stood again: its container goes with it. */
@@ -289,6 +307,7 @@ export class RoomLoot {
     if (!this._admit(seat)) return this._refuse('rate', seat, read.k, null) ?? [];
     const box = this.boxes.get(read.k);
     if (!box) return this._refuse('unborn', seat, read.k, null) ?? [];
+    this._settle(box);
     const claims = [...read.q, ...read.a, ...read.bq];
     if (!claims.length) return this._open(box, seat) ?? [];
     const who = ledgerWho(seat);
@@ -344,17 +363,23 @@ export class RoomLoot {
     return null;
   }
 
-  /** A base place, judged by the room's rule. The server stores no piece, so a claim on a stored one is refused. */
+  /**
+   * A base place, or a stored piece by its id (`sp`), judged by the room's rule. A stored piece is one that reached a
+   * body alive, such as a lodged arrow; it is granted as a base piece is.
+   */
   _take(box, base, seat, keyed, id) {
-    const piece = keyed.p !== undefined ? base.items[keyed.p] : null;
+    const stored = keyed.sp !== undefined;
+    const at = stored ? box.state.ids.indexOf(keyed.sp) : -1;
+    const piece = stored ? (box.state.stored[at] ?? null) : keyed.p !== undefined ? base.items[keyed.p] : null;
     if (!piece) {
       answerRoomClaim(box.state, keyed.id, 0);
       return 0;
     }
-    const full = Number.isInteger(base.full[keyed.p]) ? base.full[keyed.p] : 1;
-    const have = box.state.taken.has(keyed.p) ? 0 : (box.state.counts.get(keyed.p) ?? full);
+    const full = stored ? (box.stock.get(keyed.sp) ?? pieceCount(piece)) : Number.isInteger(base.full[keyed.p]) ? base.full[keyed.p] : 1;
+    const have = stored ? pieceCount(piece) : box.state.taken.has(keyed.p) ? 0 : (box.state.counts.get(keyed.p) ?? full);
     const granted = judgeRoomClaim(box.state, base.items.length, base.full, keyed, (item) => !neverPeerHanded(item));
-    if (granted > 0) this._grant(box, seat, { place: keyed.p, bonus: false, piece, granted, before: full - have, id });
+    const place = stored ? keyed.sp : keyed.p;
+    if (granted > 0) this._grant(box, seat, { place, bonus: false, piece, granted, before: full - have, id });
     return granted;
   }
 
@@ -415,9 +440,10 @@ export class RoomLoot {
     tell(this.bonusRows, seat, [box.canon, box.terms.g, pieces, own.h]);
   }
 
-  /** The room's word about a container, as its host says it. The server stores no piece, so none is said. */
+  /** The room's word about a container, as its host says it, with what reached a body alive as its stored pieces. */
   word(box) {
-    return roomWord(box.canon, box.state, box.base?.h, { s: [], si: [] }, null, []);
+    this._settle(box);
+    return roomWord(box.canon, box.state, box.base?.h, { s: box.state.stored, si: box.state.ids }, null, []);
   }
 
   /** A seat was welcomed: it is owed every container's word at the next flush, and every bonus its character has here. */
@@ -518,10 +544,12 @@ export class RoomLoot {
     const out = [];
     for (const box of this.boxes.values()) {
       if (box.holder.foe?.enc) continue;
+      this._settle(box);
       const bonus = new Map([...(box.kept ?? [])].map(([who, b]) => [who, [b.spent, b.left]]));
       for (const [who, own] of box.bonus) bonus.set(who, [[...own.spent], [...own.left]]);
-      const { taken, counts } = box.state;
-      out.push({ canon: box.canon, pos: [...box.holder.pos], terms: { ...box.terms }, taken: [...taken], counts: [...counts], takenAt: box.takenAt, bonus: [...bonus].map(([who, [spent, left]]) => [who, spent, left]) });
+      const { taken, counts, stored, ids } = box.state;
+      const stock = ids.map((id) => box.stock.get(id) ?? 1);
+      out.push({ canon: box.canon, pos: [...box.holder.pos], terms: { ...box.terms }, taken: [...taken], counts: [...counts], stored: stored.map((it) => ({ ...it })), ids: [...ids], stock, takenAt: box.takenAt, bonus: [...bonus].map(([who, [spent, left]]) => [who, spent, left]) });
     }
     return out;
   }
@@ -537,6 +565,10 @@ export class RoomLoot {
       const box = newBox(k.canon, holder, k.terms);
       for (const place of k.taken) box.state.taken.add(place);
       for (const [place, n] of k.counts) box.state.counts.set(place, n);
+      if (Array.isArray(k.stored) && Array.isArray(k.ids) && k.ids.length === k.stored.length) {
+        store(box, k.stored.map((it) => ({ ...it })), [...k.ids]);
+        k.ids.forEach((id, i) => box.stock.set(id, k.stock?.[i] ?? box.stock.get(id)));
+      }
       box.takenAt = k.takenAt;
       box.kept = new Map(k.bonus.map(([who, spent, left]) => [who, { spent, left }]));
       this.boxes.set(k.canon, box);
