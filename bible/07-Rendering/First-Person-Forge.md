@@ -208,10 +208,10 @@ It is the sprite forge's workflow (`07-Rendering/Sprite-Forge.md`) turned on the
   as bright as Daggerfall's, whatever light a keyed tool is drawn in.
 - **The instruments.** `tools/sprite-forge/instruments.py` makes the Lute, the Flute, the Recorder and the Tambourine
   from numbers, each with both our arms in one part, made again at each pose (`fpmodel.WEAPONS`). The arms are the
-  climbing hands', in their colours and light, the right a true mirror of the left. A fist closes on the Lute's
-  neck as the torch's does (`fist_on`). An open hand is set by its knuckles and its elbow, low and to its side in the
-  eye's space (`ELBOWS`); each fingertip and thumb is bent onto its own mark (`aim_digit`): a pad on its hole, a thumb
-  under the pipe or on the drum's head, inside the grip. A finger is lifted where its note leaves its hole open. No Daggerfall frame holds an instrument: the poses are keyed by hand
+  climbing hands', in their colours and light, the right a true mirror of the left. Each hand is set by its knuckles and its elbow, low and to
+  its side in the eye's space (`ELBOWS`); each fingertip and thumb is bent onto its own mark (`aim_digit`): a pad on a
+  hole or a string at its fret, a thumb under the pipe, behind the neck or on the drum's head. Then the hand is settled
+  out of the wood (`settle`), so no finger, palm or forearm passes into the instrument in any frame. No Daggerfall frame holds an instrument: the poses are keyed by hand
   (`specs/<KIND>-fit.json`).
 - **The instruments' shading.** `tools/sprite-forge/fpinstruments.py` grades each instrument on its own render, as
   the tools are graded (`TONES`): dark woods onto the battleaxe's haft, pale woods and the vellum onto the held map's
