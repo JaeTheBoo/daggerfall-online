@@ -33,6 +33,8 @@ first-person forge renders the first-person weapons (`07-Rendering/First-Person-
   man's skeleton, as tall as he is, as Daggerfall's are. So every key, grip and fitted adjustment fits either body.
   Her waist is narrower and her hips wider, a bust takes the place of the pectorals, her limbs are slimmer and their
   muscles softer, and her face is finer. Seen from the side she is an S, her seat out behind and her bust forward.
+  Her seat is a round bulb, as Daggerfall's woman archer's is: its muscles are sharper along their length than
+  across (`vloft`), so it is full in profile with soft sides, never peaked to a point.
 - **The bare body's fit.** Layered, each body takes its archive's proportions and colours (488, 487), then its own
   (`specs/mannequin-male.json`, `mannequin-female.json`). Those archives' fits were made with armour and clothes over
   the body, which hid its shape and most of its skin. So its own proportions are those fitted to Daggerfall's bare
