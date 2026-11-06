@@ -3520,19 +3520,21 @@ test('FORGED HANDS: the forge\'s sheet and hands replace the painting once both 
     win._keyHands = () => { keyed++; };
     picture.onload();
     assert.notEqual(win._forged, true, 'one picture landed: the painting still stands');
-    strip.naturalWidth = 274 * 16;
+    strip.naturalWidth = 274 * 17;
     strip.naturalHeight = 181;
     strip.onload();
     assert.equal(win._forged, true);
     assert.deepEqual(painted, [[picture, true]], 'the sheet alone paints the stage, as forged (its arms need no cuffs)');
     assert.ok(win._forgedHands instanceof ForgedHands, 'the hands\' hold is worn');
-    assert.equal(win._forgedHands.frames, 16);
+    assert.equal(win._forgedHands.frames, 17);
     assert.equal(keyed, 0, 'no colour key: the hands are their own layer');
     const drawn = [];
     win._forgedHands.draw = (k) => { drawn.push(k); win._forgedHands.frame = k; return true; };
     win.tick(0.1);
+    assert.ok(drawn.every((k) => k === 0), `at rest (${drawn})`);
+    win._forgedHands.next = 0;   // a stir's time come
     win.tick(0.1);
-    assert.ok(drawn.length >= 1 && drawn.at(-1) > 0, `the tick steps the hold (${drawn})`);
+    assert.ok(drawn.at(-1) > 0, `the tick steps the hold (${drawn})`);
     win._chrome.sprite.onload();
     assert.equal(painted.length, 1, 'the painting landing late paints nothing over them');
     win.dispose();

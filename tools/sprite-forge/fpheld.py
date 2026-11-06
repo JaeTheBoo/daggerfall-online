@@ -15,8 +15,8 @@ mirrored across the sheet's middle: the painting holds the sheet alike in both h
     python -I tools/sprite-forge/fpheld.py --out public/art
 
 renders the game's two pictures (`NAMES`): the sheet alone, drawn `GRID` times its grid at the painting's size
-(`SIZE`), and the hands' loop (`hold`), a strip of frames on the painting's grid, each the hands alone where they lie
-nearer the eye than the sheet. The game draws the frames over the map's ink, `HOLD_FPS` a second."""
+(`SIZE`), and the hands' hold (`hold`), a strip of frames on the painting's grid - its rest, then each hand's stir -
+each the hands alone where they lie nearer the eye than the sheet. The game draws them over the map's ink."""
 import argparse
 import math
 import os
@@ -210,30 +210,64 @@ def scene(S, pose=None):
     return _join([(sv, sq, PAPER), (lv, lq, lm), (rv, rq, rm)])
 
 
-HOLD_FRAMES, HOLD_FPS = 16, 8   # the hold's loop: its frames, and how many the game shows a second (heldMapForge.js)
+THROUGH_OK = 0.02   # the share of a thumb's points a render lets lie behind the sheet: where it meets the edge
+PAPER_PULL = 0.6   # score lost if the whole thumb lay behind the sheet, or every finger before it
+CLEAR = 0.0008     # metres a thumb lies before the sheet, and a finger behind it, at the least
 
 
-def _bump(t, start, span):
-    """0 outside [start, start + span) of the loop, rising to 1 and back inside it, smoothly."""
-    u = ((t - start) % 1.0) / span
-    return np.where(u < 1.0, np.sin(np.pi * np.clip(u, 0.0, 1.0)) ** 2, 0.0)
+def through(S, pose):
+    """How far each hand passes through the sheet at `pose`: the share of its thumb's points over the sheet's face
+    that lie behind it, and of its fingers' that lie before it. A sheet held in a pinch lies in the crook of the hand,
+    the thumb before it and the fingers behind; through the paper is no hold. Answers [(thumb, fingers)], left and
+    right."""
+    w, h = S['sheet_w'], S['sheet_h']
+    (v, _, _), H = _rest_arm()
+    R = fparm._RIGS[(H['hand'], H.get('cuff'), len(v))]
+    thumb, fingers = R['thumb']['on'] > 0.5, np.isin(R['piece'], [1, 2, 3, 4])
+    p = {**REST, **pose}
+    out = []
+    for hand in (p, {**p, **p.get('right', {})}):
+        P = left_arm(S, hand)[0]
+        over = (np.abs(P[:, 0]) < w / 2 - 0.004) & (P[:, 2] > 0.004) & (P[:, 2] < h - 0.004)
+        ys = S.get('bend', 0.0) * (2 * P[:, 0] / w) ** 2 + _creased(P[:, 0], P[:, 2], S)
+        out.append(((over & thumb & (P[:, 1] < ys + CLEAR)).sum() / max(thumb.sum(), 1),
+                    (over & fingers & (P[:, 1] > ys - CLEAR)).sum() / max(fingers.sum(), 1)))
+    return out
 
 
-def hold(pose, k):
-    """Frame `k` of the hold's loop: the fitted pose with each hand alive in its own way, never in step. The left
-    thumb lifts off the paper and taps it down, its fingers resettling behind; the right thumb rubs along the paper and
-    its fingers shift their grip. Only the hands' joints move: the arms and the sheet stay where they were fitted."""
-    t = k / HOLD_FRAMES
-    w = 2 * np.pi * t
-    tap = float(_bump(t, 0.1, 0.3))
-    left = {'thumb_bend': pose['thumb_bend'] - 30.0 * tap, 'thumb_in': pose['thumb_in'] - 12.0 * tap,
-            'knuckle': pose['knuckle'] + 5.0 * math.sin(w), 'fold': pose['fold'] + 8.0 * math.sin(w + 0.8),
-            'tilt': pose['tilt'] + 2.5 * math.sin(w + 0.4)}
-    r = w + 2 * np.pi * 0.45
-    right = {'thumb_in': pose['thumb_in'] + 11.0 * math.sin(r), 'thumb_bend': pose['thumb_bend'] + 8.0 * math.sin(r + 1.1),
-             'knuckle': pose['knuckle'] + 6.0 * math.sin(r + 0.3), 'fold': pose['fold'] + 9.0 * math.sin(r + 1.4),
-             'spread': pose['spread'] + 2.5 * math.sin(r + 2.0), 'tilt': pose['tilt'] + 2.0 * math.sin(r + 2.6)}
-    return {**pose, **left, 'right': {**{j[0]: pose[j[0]] for j in fphand.JOINTS}, **right}}
+def penalty(S, pose):
+    """What the fit loses for a hold through the paper (`through`): the left hand's, the right being its mirror."""
+    thumb, fingers = through(S, pose)[0]
+    return PAPER_PULL * (thumb + fingers)
+
+
+# the hold: the hands at rest, and now and then one of them stirs - a clip a hand, its frames played once from rest
+# and back (the game waits between them, heldMapForge.js), `HOLD_FPS` a second
+HOLD_CLIPS = (('left', 8), ('right', 8))
+HOLD_FPS = 8
+# how far each joint goes at the height of a stir (degrees): a few, so the hold is alive when looked at and quiet
+# otherwise. Each keeps the thumb before the paper and the fingers behind it (`through`, held by main)
+STIR = {'left': {'thumb_in': -2.5, 'thumb_bend': -3.0, 'knuckle': 2.5, 'fold': 3.0},
+        'right': {'thumb_in': 3.0, 'thumb_bend': -2.0, 'fold': 2.5, 'spread': 1.0}}
+
+
+def stir(pose, hand, s):
+    """The pose with `hand` stirring at `s` of its clip (0 to 1, at rest at both ends, easing out and back): the left
+    thumb shifts on the paper while its fingers re-grip behind it; the right thumb slides a little along the paper while
+    its fingers shift. The arms and the sheet stay where they were fitted; the right hand takes its own joints."""
+    b = math.sin(math.pi * s) ** 2
+    moved = {j: pose[j] + d * b for j, d in STIR[hand].items()}
+    if hand == 'left':
+        return {**pose, **moved, 'right': {j[0]: pose[j[0]] for j in fphand.JOINTS}}
+    return {**pose, 'right': {**{j[0]: pose[j[0]] for j in fphand.JOINTS}, **moved}}
+
+
+def hold(pose):
+    """Every frame of the hold's strip: the rest (the fitted pose), then each clip's frames in turn."""
+    out = [pose]
+    for hand, n in HOLD_CLIPS:
+        out += [stir(pose, hand, i / (n + 1)) for i in range(1, n + 1)]
+    return out
 
 
 def part(S):
@@ -356,6 +390,11 @@ def picture(native, size=SIZE):
     return canvas
 
 
+def spec_shape():
+    import fpmodel
+    return fpmodel.SHAPE
+
+
 def main():
     from PIL import Image
     import fpforge
@@ -377,13 +416,14 @@ def main():
     # the hands alone, a frame a step of the hold's loop: each the whole picture's own pixels where the hands lie
     # nearer the eye than the sheet, so a frame sits on the sheet with no seam. A strip of them on the painting's grid
     frames = []
-    for k in range(HOLD_FRAMES):
-        p = hold(pose, k)
+    for k, p in enumerate(hold(pose)):
+        bad = [t for t in through(spec_shape(), p) if t[0] > THROUGH_OK or t[1] > 0]
+        assert not bad, f'hold frame {k} passes through the paper: {bad}'
         whole = eye.screen(p, part, record=0, frame=0)
         cover = eye.screen(p, part, record=0, frame=0, only=HAND_MATS, under=('parchment',))[..., 3:] > 0
         frames.append(fpstage.crop(np.where(cover, whole, 0).astype(whole.dtype), rect))
     Image.fromarray(np.concatenate(frames, axis=1)).save(os.path.join(args.out, NAMES['hands']))
-    print(f'the held map\'s sheet and its {HOLD_FRAMES} hands\' frames -> {args.out}')
+    print(f'the held map\'s sheet and its {len(frames)} hands\' frames -> {args.out}')
 
 
 if __name__ == '__main__':

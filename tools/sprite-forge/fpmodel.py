@@ -405,7 +405,7 @@ WEAPONS['castarm'] = dict(WEAPONS['climbarm'], joints={'arm': fphand.JOINTS + fp
 WEAPONS['heldmap'] = {'parts': {'held': fpheld.part}, 'mats': fpheld.MATS, 'shape': fpheld.SHAPE, 'posed': fpheld.posed,
                       'length': lambda S, part: fpheld.length(S), 'girth': lambda S, part: S['sheet_w'],
                       'root_r': lambda S, part: 0.01, 'joints': {'held': fpheld.JOINTS}, 'root_seen': True,
-                      'read': fpheld.READ, 'hands': fpheld.HANDS}
+                      'read': fpheld.READ, 'hands': fpheld.HANDS, 'penalty': fpheld.penalty}
 # the bow (WEAPON09): its bow, string, arrow and both arms one part, made again at each pose's joints (fpbow.py)
 WEAPONS['bow'] = {'parts': {'bow': fpbow.part}, 'mats': fpbow.MATS, 'shape': fpbow.SHAPE, 'posed': fpbow.posed,
                   'length': lambda S, part: fpbow.AXIS, 'girth': lambda S, part: 0.05,

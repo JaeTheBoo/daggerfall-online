@@ -4,10 +4,11 @@
 //
 //   - the spec reads the painting at its own grid, down to its foot, in the held map's classes
 //   - the sheet: the painting's size, edges hard, drawn in blocks of the grid, under all of PAPER, and no hand on it
-//   - the hands: a strip of the hold's frames on the grid, each hard-edged, the thumbs on the paper in THUMB_ZONES, the
-//     arms run to the foot, and the hold moving from frame to frame
+//   - the hands: a strip of the hold's frames on the grid - its rest, then each hand's stir - each hard-edged, the
+//     thumbs on the paper in THUMB_ZONES, the arms run to the foot, and a stir moving its hand, a little
 //   - the loader: both pictures or neither, each handler set before its source
-//   - the hold: a frame at HOLD_FPS, drawn at the grid's size with its texels hard; the thumbs' boxes over every frame
+//   - the hold: at rest a while, then one hand's stir once at HOLD_FPS, then at rest again; each frame drawn at the
+//     grid's size with its texels hard; the thumbs' boxes over every frame
 //   - the tables: the sheet held square to the eye, each joint in bounds, the hands ours (never fitted here)
 //
 // The pictures the tests make are their own: no game data.
@@ -19,7 +20,8 @@ import { fileURLToPath } from 'node:url';
 import { readPng } from '../../tools/pngIO.mjs';
 import { heldClasses } from '../../tools/sprite-forge/heldClasses.mjs';
 import {
-  HELD_MAP_SHEET_URL, HELD_MAP_HANDS_URL, HELD_GRID, HAND_FRAME_W, HOLD_FPS, loadForgedHeldMap, ForgedHands,
+  HELD_MAP_SHEET_URL, HELD_MAP_HANDS_URL, HELD_GRID, HAND_FRAME_W, HOLD_FPS, HOLD_CLIPS, HOLD_REST, loadForgedHeldMap,
+  ForgedHands,
 } from '../../src/ui/heldMapForge.js';
 import { SPRITE, PAPER, THUMB_ZONES } from '../../src/ui/heldMap.js';
 
@@ -30,7 +32,10 @@ const png = (name) => readPng(readFileSync(join(root, 'public/art', name)));
 const spec = json('HELDMAP.json');
 const rec = spec.records[0];
 const fpheld = readFileSync(join(root, 'tools/sprite-forge/fpheld.py'), 'utf8');
-const [HOLD_FRAMES, FORGE_FPS] = /HOLD_FRAMES, HOLD_FPS = (\d+), (\d+)/.exec(fpheld).slice(1).map(Number);
+const FORGE_FPS = Number(/\nHOLD_FPS = (\d+)/.exec(fpheld)[1]);
+/** The forge's clips, [hand, frames] (fpheld.py HOLD_CLIPS), and so the strip's frames: the rest, then each clip's. */
+const FORGE_CLIPS = [.../HOLD_CLIPS = \(([^\n]+)\)\n/.exec(fpheld)[1].matchAll(/\('(\w+)', (\d+)\)/g)].map((m) => [m[1], Number(m[2])]);
+const HOLD_FRAMES = 1 + FORGE_CLIPS.reduce((n, [, k]) => n + k, 0);
 const sheet = png('held-map-forge-sheet.png'), strip = png('held-map-forge-hands.png');
 const ROWS = Math.floor(SPRITE.h / HELD_GRID);
 const alpha = (p, x, y) => p.data[(y * p.width + x) * 4 + 3];
@@ -60,6 +65,10 @@ test('HELD0: the spec reads the painting at its own grid, down to its lowest dra
   assert.equal(HAND_FRAME_W, Math.floor(SPRITE.w / HELD_GRID));
   assert.ok(rec.screen[1] + ROWS <= 200, 'the painting\'s whole height lies on the forge\'s screen');
   assert.equal(HOLD_FPS, FORGE_FPS, 'the game shows the hold as fast as the forge made it');
+  let first = 1;   // the game's clips are the forge's, in its order, after the rest
+  assert.deepEqual(HOLD_CLIPS, FORGE_CLIPS.map(([, n]) => { const c = [first, n]; first += n; return c; }));
+  assert.deepEqual(FORGE_CLIPS.map(([hand]) => hand), ['left', 'right']);
+  assert.ok(HOLD_REST[0] >= 4 && HOLD_REST[1] > HOLD_REST[0], 'the hands rest a while between stirs');
 });
 
 test('HELD1: the classes - a dark, dull piece reaching the foot is a glove; the burnt rim and a stain are parchment', () => {
@@ -89,7 +98,7 @@ test('HELD2: the sheet is the painting\'s size, hard-edged, in blocks of the gri
   assert.equal(foot, 0, 'no arm on the sheet: the hands are drawn over it');
 });
 
-test('HELD3: the hands - a strip of the hold\'s frames on the grid; in each the thumbs lie on the paper in their zones and the arms run to the foot; the hold moves', () => {
+test('HELD3: the hands - a strip of the hold\'s frames on the grid; in each the thumbs lie on the paper in their zones and the arms run to the foot; a stir moves its hand, a little', () => {
   assert.deepEqual([strip.width, strip.height], [HAND_FRAME_W * HOLD_FRAMES, ROWS]);
   for (let i = 3; i < strip.data.length; i += 4) assert.ok(strip.data[i] === 0 || strip.data[i] === 255, `alpha ${strip.data[i]}`);
   const [px0, py0, px1, py1] = box(PAPER);
@@ -118,8 +127,10 @@ test('HELD3: the hands - a strip of the hold\'s frames on the grid; in each the 
     }
     return n;
   };
-  const most = Math.max(...Array.from({ length: HOLD_FRAMES - 1 }, (_, k) => differs(0, k + 1)));
-  assert.ok(most > 20, `the hold moves the hands (${most} texels at its farthest from its first frame)`);
+  for (const [first, n] of HOLD_CLIPS) {
+    const most = Math.max(...Array.from({ length: n }, (_, i) => differs(0, first + i)));
+    assert.ok(most > 3 && most < 400, `a stir moves its hand, a little (${most} texels at its farthest from the rest)`);
+  }
 });
 
 test('HELD4: the loader wears both pictures once both land, never one that failed; each handler before its source', () => {
@@ -150,31 +161,39 @@ test('HELD4: the loader wears both pictures once both land, never one that faile
   assert.deepEqual(loadForgedHeldMap(() => assert.fail('no loaders'), () => null), [null, null]);
 });
 
-test('HELD5: the hold - a frame at HOLD_FPS, drawn at the grid\'s size with its texels hard; the thumbs\' boxes over every frame', () => {
+test('HELD5: the hold - at rest a while, then one hand\'s stir once at HOLD_FPS, then at rest; drawn at the grid\'s size with its texels hard; the thumbs\' boxes over every frame', () => {
   const calls = [];
   const ctx = {
     set imageSmoothingEnabled(v) { calls.push(['smooth', v]); },
     clearRect: (...a) => calls.push(['clear', ...a]),
     drawImage: (...a) => calls.push(['draw', ...a.slice(1)]),
   };
-  const img = { naturalWidth: HAND_FRAME_W * 4, naturalHeight: ROWS };
+  const frames = 1 + HOLD_CLIPS.reduce((n, [, k]) => n + k, 0);
+  const img = { naturalWidth: HAND_FRAME_W * frames, naturalHeight: ROWS };
   const canvas = { getContext: () => ctx };
-  const hands = new ForgedHands(img, canvas, SPRITE.w, SPRITE.h);
-  assert.deepEqual([canvas.width, canvas.height, hands.frames, hands.frame], [SPRITE.w, SPRITE.h, 4, 0]);
+  const rolls = [0, 0.99, 0.5, 0];   // the first rest at its shortest, the right hand's stir, a middling rest...
+  const hands = new ForgedHands(img, canvas, SPRITE.w, SPRITE.h, () => rolls.shift() ?? 0);
+  assert.deepEqual([canvas.width, canvas.height, hands.frames, hands.frame], [SPRITE.w, SPRITE.h, frames, 0]);
   assert.deepEqual(calls.slice(-3), [['clear', 0, 0, SPRITE.w, SPRITE.h], ['smooth', false],
     ['draw', 0, 0, HAND_FRAME_W, ROWS, 0, 0, HAND_FRAME_W * HELD_GRID, ROWS * HELD_GRID]]);
   calls.length = 0;
-  hands.tick(0.5 / HOLD_FPS);
-  assert.equal(calls.length, 0, 'within a frame: nothing drawn');
-  assert.equal(hands.tick(0.6 / HOLD_FPS), 1);
-  assert.deepEqual(calls.at(-1), ['draw', HAND_FRAME_W, 0, HAND_FRAME_W, ROWS, 0, 0, HAND_FRAME_W * HELD_GRID, ROWS * HELD_GRID]);
-  hands.tick(3 / HOLD_FPS);
-  assert.equal(hands.frame, 0, 'the hold loops');
+  while (hands.t + 0.25 < HOLD_REST[0]) assert.equal(hands.tick(0.25), 0, 'at rest');
+  assert.equal(calls.length, 0, 'at rest: nothing drawn again');
+  const [first, n] = HOLD_CLIPS[1];
+  hands.tick(0.5);
+  assert.equal(hands.frame, first, 'its time come: the right hand stirs');
+  assert.deepEqual(calls.at(-1), ['draw', first * HAND_FRAME_W, 0, HAND_FRAME_W, ROWS, 0, 0, HAND_FRAME_W * HELD_GRID, ROWS * HELD_GRID]);
+  const seen = [hands.frame];
+  for (let i = 0; i < n + 2; i++) seen.push(hands.tick(1 / HOLD_FPS));
+  assert.deepEqual(seen.slice(0, n), Array.from({ length: n }, (_, i) => first + i), 'its frames once, in order');
+  assert.equal(seen.at(-1), 0, 'and at rest again');
+  const restUntil = hands.next - hands.t;
+  assert.ok(restUntil >= HOLD_REST[0] && restUntil <= HOLD_REST[1], `a rest before the next stir (${restUntil.toFixed(1)} s)`);
   // the boxes: every frame drawn onto one canvas, then each zone read off it
   const drawn = [], read = [];
   const off = { getContext: () => ({ ...ctx, clearRect: () => {}, drawImage: (s, sx) => drawn.push(sx), getImageData: (x, y, w, h) => { read.push([x, y, w, h]); return { data: new Uint8Array(w * h * 4) }; } }) };
   const got = hands.boxes(THUMB_ZONES, (data, zw, zh, x0, y0, sw, sh) => ({ zw, zh, x0, y0, sw, sh }), () => off);
-  assert.deepEqual(drawn, [0, 1, 2, 3].map((k) => k * HAND_FRAME_W), 'every frame of the hold');
+  assert.deepEqual(drawn, Array.from({ length: frames }, (_, k) => k * HAND_FRAME_W), 'every frame of the hold');
   assert.equal(got.length, THUMB_ZONES.length);
   assert.deepEqual(read[0].slice(0, 2), [Math.floor(THUMB_ZONES[0].x0 * SPRITE.w), Math.floor(THUMB_ZONES[0].y0 * SPRITE.h)]);
   assert.equal(hands.frame, 0, 'the frame shown is kept');

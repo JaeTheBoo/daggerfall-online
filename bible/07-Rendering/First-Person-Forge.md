@@ -70,10 +70,14 @@ workflow (`07-Rendering/Sprite-Forge.md`) turned on the first-person view.
   each pinch (`GRIP_WRINKLES`), and one corner is dog-eared (`DOG_EAR`). Its parchment is cream, stained and grained,
   grimed along the creases where worn, and burnt dark along its edge (`fpheld.py` `parchment`). It is graded onto the
   painting's paper; the hands keep the climbing hands' grade (`fpforge.py` `load`).
-- **The held map's hold.** The hands are never still (`hold`, `HOLD_FRAMES` frames at `HOLD_FPS`). The left thumb
-  lifts off the paper and taps it down, its fingers resettling behind; the right thumb rubs along the paper and its
-  fingers shift their grip, the two never in step. Only the hands' joints move: the arms and the sheet stay where they
-  were fitted, and the right hand takes its own joints (`scene`'s `right`).
+- **No hand through the paper.** A pinch holds the sheet in the hand's crook: the thumb before it, the fingers behind.
+  So the fit pays for every thumb point over the sheet's face that lies behind it, and every finger point before it
+  (`fpheld.py` `through`, `penalty`; `fpfit.py` takes a weapon's own `penalty`). A frame of the hold that passes
+  through the paper is never rendered.
+- **The held map's hold.** The hands rest, and now and then one of them stirs (`hold`, `HOLD_CLIPS`, `STIR`): the left
+  thumb shifts on the paper while its fingers re-grip behind it, or the right thumb slides a little along the paper
+  while its fingers shift. A stir is a few degrees, easing out from rest and back. Only the hands' joints move: the
+  arms and the sheet stay where they were fitted, and the right hand takes its own joints (`scene`'s `right`).
 - **The painting, read.** `reference.mjs` reads the painting at its own grid, a texel a 6-pixel block (`grid`), each
   texel glove or parchment (`classes`, `tools/sprite-forge/heldClasses.mjs`): a glove is dark, dull and reaches the
   picture's foot, where the burnt rim is as dark but saturated. The canvas ends at the painting's lowest drawn row
@@ -381,13 +385,13 @@ workflow (`07-Rendering/Sprite-Forge.md`) turned on the first-person view.
   layers in order, the right mirrored; the spell hand beside a weapon draws them on its own side. The records are one
   size for every element, so the classic fire's small fourth record does not apply.
 - **The held map's pictures.** `fpheld.py --out public/art` renders two. The sheet alone (`held-map-forge-sheet.png`)
-  is rendered with the arms set far off, so they neither show on it nor shade it, and drawn at the painting's size. The
-  hands' hold (`held-map-forge-hands.png`) is a strip of its frames on the painting's grid, each the hands alone where
-  they lie nearer the eye than the sheet. So the held map's measured `PAPER` and `THUMB_ZONES` stay true. The held map
-  paints its stage from the sheet and draws the hands over the ink a frame at a time (`src/ui/heldMapForge.js`
-  `ForgedHands`), each at the grid's size with its texels hard; the thumbs' boxes are read over every frame, so the
-  ink keeps clear of a thumb wherever the hold takes it. The painting stands in until both have landed, and for good
-  if either will not load.
+  is rendered with the arms set far off, so they neither show on it nor shade it, at the painting's size. The hands'
+  hold (`held-map-forge-hands.png`) is a strip on the painting's grid, its rest and then each hand's stir, each frame
+  the hands alone where they lie nearer the eye than the sheet. So the measured `PAPER` and `THUMB_ZONES` stay true.
+  The held map paints its stage from the sheet and draws the hands over the ink (`src/ui/heldMapForge.js`
+  `ForgedHands`), texels hard: at rest a while (`HOLD_REST`, never the same twice), then one hand's stir once at
+  `HOLD_FPS`. The thumbs' boxes are read over every frame, so the ink keeps clear of a thumb wherever it goes. The
+  painting stands in until both have landed, and for good if either will not load.
 - **The running arms' frames.** They go to `public/art/run/` as `RUN_0-<k>.png`, an armour set's own beside them
   (`_Iron`, `fparmour.py --spec`). The rig lays them on the fists' art in the gauntlets' set (`src/combat/runForge.js`):
   all eight of the set's or all eight of the leather glove's, never a mix, each snapped and dyed as the fists' punch is.
@@ -564,8 +568,8 @@ DFU has no art of its own between the mods' frames and the classic ones.
 - `tools/sprite-forge/fpheld.py` (the held map's sheet and grip, its pictures) and `heldClasses.mjs` (the painting
   read); `src/ui/heldMapForge.js` - the held map's pictures, their loader and the hold (`ForgedHands`);
   `test/ui/heldmapforge.test.js` - the spec against the painting, its classes, the sheet under `PAPER` with no hand
-  on it, every frame's thumbs in `THUMB_ZONES`, the hold moving, the loader, the hold's frames drawn hard at
-  `HOLD_FPS`, and the tables; `test/ui/heldmap.test.js` (FORGED HANDS) - the window wearing them over the painting
+  on it, every frame's thumbs in `THUMB_ZONES`, a stir moving its hand a little, the loader, the hold resting and
+  stirring once at `HOLD_FPS`, and the tables; `test/ui/heldmap.test.js` (FORGED HANDS) - the window wearing them over the painting
 - `src/combat/runForge.js` - the running arms' catalogue, a hand's frame and box in the stride, the loader;
   `test/combat/runforge.test.js` - the stride against its spec and the fists' tables, every set's frames, the loader
   taking a set whole or the glove's, and the running hands drawing them mirrored; `tools/mutants/runforge.json`

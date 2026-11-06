@@ -1,7 +1,7 @@
 // The held map's forged pictures (tools/sprite-forge/fpheld.py): our own hands holding the sheet, rendered by the
 // first-person forge on the painting's grid, so the paper and the thumbs stand where ui/heldMap.js measured them. The
-// sheet alone paints the stage under the ink; the hands, a strip of frames of their hold's loop, are drawn over the
-// ink a frame at a time, so a thumb lifts and taps and the fingers shift their grip. The painting stands in until both
+// sheet alone paints the stage under the ink; the hands are drawn over the ink, still most of the time, now and then
+// one of them stirring - a thumb shifting on the paper, the fingers re-gripping. The painting stands in until both
 // have landed, and for good if either will not load.
 import { APP_ROOT } from '../systems/appRoot.js';
 
@@ -16,6 +16,11 @@ export const HELD_GRID = 6;
 export const HAND_FRAME_W = 274;
 /** The hold's frames a second (fpheld.py HOLD_FPS). */
 export const HOLD_FPS = 8;
+/** The strip's clips, [first frame, frames]: the left hand's stir, then the right's (fpheld.py HOLD_CLIPS). Frame 0 is
+ *  the hands at rest. */
+export const HOLD_CLIPS = Object.freeze([Object.freeze([1, 8]), Object.freeze([9, 8])]);
+/** How long the hands rest between stirs, seconds: a while, never the same twice. */
+export const HOLD_REST = Object.freeze([6, 14]);
 
 /**
  * Load both forged pictures and call `wear(sheet, hands)` once both have landed - never if either fails, so the
@@ -44,18 +49,27 @@ export class ForgedHands {
    * @param {any} canvas the hands' canvas
    * @param {number} w the painting's width
    * @param {number} h and its height
+   * @param {() => number} [rng] 0 to 1: which hand stirs, and how long the hands rest first
    */
-  constructor(strip, canvas, w, h) {
+  constructor(strip, canvas, w, h, rng = Math.random) {
     this.strip = strip;
     this.canvas = canvas;
     this.w = w;
     this.h = h;
+    this.rng = rng;
     this.frames = Math.max(1, Math.floor((strip.naturalWidth || strip.width || 0) / HAND_FRAME_W));
     this.frame = -1;
     this.t = 0;
+    this.clip = null;
+    this.next = this._rest();
     canvas.width = w;
     canvas.height = h;
     this.draw(0);
+  }
+
+  /** When the next stir comes, from now. */
+  _rest() {
+    return this.t + HOLD_REST[0] + this.rng() * (HOLD_REST[1] - HOLD_REST[0]);
   }
 
   /** Draw frame `k` over a clear canvas. False where there is no 2D context to draw with. */
@@ -69,10 +83,21 @@ export class ForgedHands {
     return true;
   }
 
-  /** The hold moves on by `dt` seconds; the frame is drawn again only when it changes. Gives back the frame. */
+  /** The hold moves on by `dt` seconds: at rest until its time, then one hand's clip once, then at rest again. The
+   *  frame is drawn again only when it changes. Gives back the frame. */
   tick(dt) {
     this.t += dt;
-    const k = Math.floor(this.t * HOLD_FPS) % this.frames;
+    if (!this.clip && this.t >= this.next) {
+      const have = HOLD_CLIPS.filter(([first, n]) => first + n <= this.frames);
+      if (have.length) this.clip = { at: this.t, frames: have[Math.min(have.length - 1, Math.floor(this.rng() * have.length))] };
+      else this.next = Infinity;
+    }
+    let k = 0;
+    if (this.clip) {
+      const i = Math.floor((this.t - this.clip.at) * HOLD_FPS);
+      if (i < this.clip.frames[1]) k = this.clip.frames[0] + i;
+      else { this.clip = null; this.next = this._rest(); }
+    }
     if (k !== this.frame) this.draw(k);
     return k;
   }
