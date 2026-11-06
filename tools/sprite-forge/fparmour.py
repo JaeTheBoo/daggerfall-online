@@ -465,7 +465,7 @@ def dressed(palette):
         import materials
         M = palette()
         return {**M, 'plate': _plate_material(), 'glow': fpmetals._glow(), 'mail': M.get('mail') or
-                materials.rings('mail', (0.06, 0.06, 0.06), (0.42, 0.42, 0.42), pitch=RING),
+                materials.rings('mail', (0.08, 0.08, 0.08), (0.55, 0.55, 0.55), pitch=RING),
                 'dark': materials.plain('dark', (0.03, 0.022, 0.02), rough=0.9, spec=0.1)}
     return more
 
