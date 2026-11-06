@@ -226,6 +226,13 @@ export function createWorldShotHooks(host) {
         // TESA6: its harbour byte, and the shipyard's and the lighthouse's sites its build stood
         port: loc ? (loc.exterior?.exteriorData?.portTownAndUnknown ?? 0) : null,
         portSites: b?.portSites?.length ?? null,
+        // the port's places and its harbour quarter's, each at its scene point once the port's host has walked it
+        ports: [...(b?.portSites ?? []), ...(b?.harbourSites ?? [])].map((site) => ({
+          kind: site.kind,
+          key: site.key,
+          shore: !!site.shore,
+          at: site.scene ? [site.scene.x, site.scene.z] : null,
+        })),
         country: loc?.country ?? null,
         type: loc?.mapTableData?.locationType ?? null,
       }; // TESA7: a country place's pixel, kind and template
