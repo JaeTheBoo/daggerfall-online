@@ -53,10 +53,11 @@ STYLE = {
                        'paul': {'make': 'round', 'size': 0.9, 'lames': 2, 'smooth': True, 'stretch': (1.2, 1.0, 0.75),
                                 'point': True}}},
     # Daggerfall's guard's (TEXTURE.399): one broad plate a shoulder from the collar out, a yoke across the back; a
-    # dark carved breast whose blocks' tops catch the light; mail thighs over a round knee and a smooth shin
+    # dark carved breast whose blocks' tops catch the light; mail thighs over a round knee and a smooth shin. Its helm
+    # is the guard's made round, a nasal for its cheek plates and mail hung from it, so its profile reads as a face
     'Steel': {'under': 'mail', 'keel': 0.006, 'gap': 0.011, 'thick': 0.006, 'lames': 2,
               'edge': 0.0, 'plain': True, 'muscle': 1.0, 'bevel': 0.02, 'abs_wide': 2.0, 'helm': 'guard',
-              'toe': 'round',
+              'helm_point': 0.0, 'helm_tall': 1.04, 'cheeks': False, 'nasal': True, 'aventail': True, 'toe': 'round',
               'paul': {'make': 'round', 'size': 0.95, 'lames': 1, 'smooth': True, 'stretch': (1.15, 1.15, 0.55),
                        'mantle': 0.06}},
     # Daggerfall's medium fighter's (TEXTURE.488): a dark breastplate whose carved tops catch the light, his back left
@@ -1080,9 +1081,10 @@ HELM_POINT = {'guard': 0.32, 'pointed': 0.45, 'bowl': 0.12, 'bowl_horned': 0.12}
 
 def helm(parts, fit, mat):
     """The helm, by its make, fitted to the head: its skull with a comb down the crown, its brow rolled, cheek plates
-    and a nasal, the face showing under it as Daggerfall's armoured folk show theirs. What crowns it tells the
-    culture: iron's horns, mithril's wings, elven fans, dwarven ear-discs, adamantium's blade, ebony fins, orcish
-    tusks, daedric horns. Leather is a cap with ear flaps and fur; chain a coif open at the face."""
+    (unless the style has no `cheeks`), the face showing under it as Daggerfall's armoured folk show theirs. What
+    crowns it tells the culture: iron's horns, mithril's wings, elven fans, dwarven ear-discs, adamantium's blade,
+    ebony fins, orcish tusks, daedric horns. Leather is a cap with ear flaps and fur; chain a coif open at the face; a
+    kettle hat a cap over a broad brim. A style may add a `nasal` and an `aventail` of mail."""
     s, kind, make = fit.s, fit.kind, fit.s['helm']
     m = Mesh()
     # its centre where the head's own is: a head sized or set higher on its neck (shape.py) carries it along
@@ -1143,6 +1145,9 @@ def helm(parts, fit, mat):
         _fur(m, s, pts[::2], o[::2], 0.022 if s.get('fleece') else 0.04, seed=5, closed=True)
         _hang_all(parts, mat, [('armour_helm', m, 'head')])
         return
+    if s.get('aventail'):   # mail from inside its rim down over the ears and the nape to the neck, the face open
+        cap_band(m, hc + np.array([0, 0.004, 0]), skull_r * np.array([1.0, 1.0, 1.0 / tall]) + 0.004,
+                 (-1.05, low + 0.12), (-math.pi / 2 + 0.85, 3 * math.pi / 2 - 0.85), 0.005, S_MAIL, rows=8, cols=28)
     plain = make in ('guard', 'pointed') or bowl or s.get('plain')   # Daggerfall's: smooth, no rim, brow, neck guard
     if not plain:
         tube(m, _out(sk, 0, 0.003)[0], max(s.get('edge', 0.0), 0.005), S_TRIM, n=6, closed=True)
@@ -1172,7 +1177,10 @@ def helm(parts, fit, mat):
         if make in ('ebony', 'daedric', 'orcish'):   # the comb serrated
             for k in range(2, 14, 2):
                 spike(m, crown[k], crown[k] + up[k] * 0.03, 0.008, S_TRIM)
-    for x in (1, -1):   # cheek plates and a nasal, the face open between them (the guard's narrow, at the sides)
+    if s.get('nasal'):   # a bar down over the nose from the rim
+        cap_band(m, hc, skull_r + 0.006, (low - 0.42, low + 0.08), (-math.pi / 2 - 0.1, -math.pi / 2 + 0.1),
+                 thick * 0.9, S_PLATE, rows=4, cols=3)
+    for x in (1, -1) if s.get('cheeks', True) else ():   # cheek plates, the face open between them (the guard's narrow)
         a0 = -math.pi / 2 + (0.58 if bowl else 0.8 if plain else 0.55) * x
         w = 1.1 if bowl else 0.7 if plain else 0.95
         cg = cap_band(m, hc, skull_r + (0.008 if bowl else 0.004), (-0.8 if bowl else -0.85, -0.05 if bowl else -0.1),

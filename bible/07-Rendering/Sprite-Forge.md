@@ -284,13 +284,16 @@ and the boots are one smooth shell from the shin to the toe. Its cap sits just a
 the eyes show, with ear flaps up to its brim. Its fur is one soft roll (`fleece`), since tufts finer than a pixel
 would only speckle.
 
-Steel is Daggerfall's guard (TEXTURE.399; `plain`). Its cap is drawn up to a point over narrow cheek guards and a
-nasal. Each shoulder is one broad, flat plate drawn in to the collar and sloping out past the arm (`mantle`), so
-across the back the two read as a yoke. Its breastplate runs to the neck, carved into pecs and three rows of wide
-abs, each block's top a lit bevel over a dark groove; the woman's has the abs alone. The breastplate's own sheen is
-soft (`FINISH`'s fifth), so only the carving's tops catch the light. A belly plate and a broad fauld run under its
-belt. Its thighs are mail, over a round knee cop and a smooth shin plate, its arms are smooth plate with round
-elbows, and its boots are cuffed, all without rims or wings.
+Steel is Daggerfall's guard (TEXTURE.399; `plain`). Its helm is the guard's made round, with a nasal in place of
+cheek plates and mail hung from inside its rim over the ears and nape (`aventail`), so its profile reads as a face.
+Each shoulder is one broad, flat plate drawn in to the collar and sloping out past the arm (`mantle`), so across the
+back the two read as a yoke.
+
+Steel's breastplate runs to the neck, carved into pecs and three rows of wide abs, each block's top a lit bevel over
+a dark groove; the woman's has the abs alone. The breastplate's own sheen is soft (`FINISH`'s fifth), so only the
+carving's tops catch the light. A belly plate and a broad fauld run under its belt. Its thighs are mail, over a
+round knee cop and a smooth shin plate, its arms are smooth plate with round elbows, and its boots are cuffed, all
+without rims or wings.
 
 Iron is Daggerfall's horned fighter (TEXTURE.478): the guard's smooth plate and carved breast over mail, full plate
 arms, and its hips and thighs in mail under the belt, with no fauld or tassets. Its shoulders are smooth caps a
