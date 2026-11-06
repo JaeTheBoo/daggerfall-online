@@ -282,7 +282,7 @@ Every set is cut as Daggerfall cuts its armoured folk (`armour.py` `STYLE`). Eac
 lames to the hips under a dark belt, and an open helm, its brow just above the eyes and its back over the nape,
 centred on the head's own centre. On the woman the hip lame follows her body row by row and is cut up behind over
 her seat, so it never stands out from it in a lip. No set hangs a loin cloth from its belt (the owner's). A culture
-is told by its helm's crown, its pauldrons, its trim and its colour. Iron has bone horns, mithril wings, an elven crest,
+is told by its helm's crown, its pauldrons, its trim and its colour. Iron has bone horns, mithril feathered wings, an elven crest,
 a dwarven crest over a face mask, adamantium a blade crest, ebony fins, orcish tusks, and a daedric crescent of horns
 over a beaked mask.
 
@@ -365,6 +365,16 @@ shoulder like a wing's feathers (`blades`), each draped down front and back. The
 above is shorter, its solid claw curling higher up and out. Blades sweep back off the forearms and up off the shins
 (`fins`), spikes stand off the elbows and knees, and its toes are clawed.
 
+Mithril keeps Daggerfall's mithril dye, its plate grey for the game to lay that ramp on. Its own grade (`SET_GRADE`)
+lays most of its light on the ramp's slate blues, so its polished breastplate, a brighter shade plate (`FINISH`),
+and its glints alone reach the bright blue, and only its deepest shadow reaches the ramp's blacks.
+
+Mithril's helm is tall and round, shut by a broad dark visor from the brow to the jaw behind a narrow plate (`slit`,
+`beak_w`), with thin feathers fanned up and back off each side (`feathers`) and a high collar. Its breastplate is
+smooth, ridged and drawn down to a point over the belly (`breast_point`, `breast_ridge`), a small pointed emblem at
+its top (`emblem`), lames in a V under it (`vplates_at`). Its pauldrons are two bands (`blades`, no `claws`): the
+lower a broad wing drawn to a point past the arm, the upper a cap with a lip standing by the neck (`flange`).
+
 Mail on every set is the armour's own (`armourmail`): a fine lattice, its rings a little brighter than its gaps, so
 the light on the form leads as it does on Daggerfall's mail. It is graded share for share onto the greys of the
 medium fighter's mail legs (`MAIL_GRADE`) and dyed with the set's metal. A limb's lattice has fewer cells round it, so
@@ -415,10 +425,9 @@ their plates, and so do seven of the sets:
 | Steel | full plate | mail thighs, no tassets or cuisses | mail |
 | Silver | bare, bracers | mail thighs; hers plated in front, a plate over her seat | mail, arms bare |
 | Elven | full plate | its tunic's thighs, no tassets or cuisses | copper |
-| Mithril | the couters alone | none | mail |
 | Orcish | none | tassets, no cuisses | brown, arms bare |
 
-Steel, dwarven, adamantium, ebony and daedric are whole. The padding's cloth is in Daggerfall's greens, teals and
+Steel, dwarven, mithril, adamantium, ebony and daedric are whole. The padding's cloth is in Daggerfall's greens, teals and
 browns.
 
 ### Order and dye
