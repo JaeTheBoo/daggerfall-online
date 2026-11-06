@@ -12,7 +12,8 @@ below).
 
 **The roster.** When the first seat is welcomed into a dungeon room, `game-server/src/foes.js` `RoomFoes.stand`
 reads the layout's markers with the client's own `collectDungeonEnemies` (`src/characters/dungeonEnemies.js`),
-at that seat's level. Each record is built as the client's dungeon build builds it: the kind's basics row, its
+at that seat's level: its record's, or for a seat with none the level its sheet stands at (`sheetLevel`, The
+seat's sheet). Each record is built as the client's dungeon build builds it: the kind's basics row, its
 gender, its capsule height from the TEXTURE header, its stand on the floor (`floorLanding`) or in the air for a
 flyer (`flyerStandFeet`), its career, its entity (`makeEnemyEntity`) and its kit (`equipEnemy`): a class foe's
 weapon, armour and poison, on the server's own dice. A record the client stands no foe for is
@@ -80,8 +81,8 @@ its level (`raisedSheet`). Every skill is what Daggerfall gives a class characte
 level, to 100 (`skillsLevel`). Its attributes stay at 50 and it wears no armour. The level is the token's `cl`, but
 only beside its `wa` (`sheetLevel`). The judge writes both at one checkpoint, so `cl` is then the level it trusts.
 Before a judged checkpoint, `cl` is the level the client gave at the character's birth, so the seat stands at
-level 1. So does a token with no `cl`. The token's `lv` is the character's Renown, not its level, so the sheet does
-not read it.
+level 1. So does a token with no `cl`. The token's `lv` is the character's Renown, not its level, so neither the
+sheet nor the roster reads it.
 
 **The claim.** The hello carries `sheet` (`src/net/gsSheet.js` `gsSheetOf`): the skills and attributes a blow reads,
 and the weapon in hand. The server reads it (`readGsSheet`) only for a seat with no record, and holds it to the
@@ -286,7 +287,8 @@ module the client does (`src/systems/loot/lootLevelGate.js`), never a copy.
   copy's scale, a frame while dead, and a lethal served blow through the player's door.
 - `test/server/gameserver_relayid.test.js` - a renewed relay id in the seat, in `g` and in `v`, over a socket and on a
   room worker; each refused change; the client's `id` frame.
-- `test/server/gameserver_workerlevel.test.js` - a room worker stands a seat with no record at the token's level.
+- `test/server/gameserver_workerlevel.test.js` - a room worker stands the roster of a seat with no record at the
+  level its token signs: `cl` beside `wa`, never `lv`.
 - `test/server/gameserver_sheet.test.js` - the level, the raised sheet and each hold on a claim; a record over a
   claim; a kept record, and a late one over a socket; the client's claim; a foe's blow and the seat's own on its
   sheet, pinned and on the real formula; a room worker's seat.
@@ -311,8 +313,6 @@ module the client does (`src/systems/loot/lootLevelGate.js`), never a copy.
 - **A read that does not come.** A read the service refuses, or one past `SEAT_LATE_MS`, is not asked again. The
   seat stays on the raised sheet until it joins a room again. A record that comes late takes the sheet only: the
   body still moves on the stats the welcome held, and the home's taken-out pieces it names are not hidden.
-- **The roster's level.** A room whose first seat has no record stands its foes at the token's `lv`, which is
-  Renown, not the character's level.
 - **A mixed room.** A player without `?gs=` runs the foes alone, as a room with no live host does. Every player in
   the room should join the server.
 - **A relay id the client names.** The token does not carry the relay id, so a hello can name another player's

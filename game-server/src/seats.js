@@ -9,7 +9,7 @@ import { MovementShadow } from './shadow.js';
 import { interiorKeyParts } from './interiors.js';
 import { boundStats } from './character.js';
 import { RoomFoes } from './foes.js';
-import { standSheet } from './sheet.js';
+import { standSheet, sheetLevel } from './sheet.js';
 
 export const CLOSE_BAD_HELLO = 4001;
 export const CLOSE_BAD_FRAME = 4002;
@@ -59,7 +59,7 @@ export function seatPlayer({ rooms, conn, roomKey, who, hello, seatOf = null, lo
     const level = room.level;
     if (foes && foesCanStand(level)) {
       room.foes ??= new RoomFoes({ level, log });
-      room.foes.stand(read?.record?.level ?? who.lv ?? 1).catch((e) => log(`foes: ${roomKey} did not stand: ${e?.message ?? e}`));
+      room.foes.stand(read?.record?.level ?? sheetLevel(who)).catch((e) => log(`foes: ${roomKey} did not stand: ${e?.message ?? e}`));
       room.foes.owed = true;
     }
     seat.send({ t: 'welcome', room: roomKey, hz: SIM_TICK_HZ, tick: room.tick, built: !!(level?.dungeon || level?.interior), stats, ...(enforce ? { enforce: true } : {}), ...(room.foes ? { foes: true } : {}) });
