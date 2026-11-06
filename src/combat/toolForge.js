@@ -25,8 +25,11 @@ export const TOOL_FORGE = Object.freeze({
   ...INSTRUMENT_FRAMES,   // the bard's instruments in both hands (systems/instruments/instrumentPlay.js)
 });
 
-/** A tool's frame `k` of `state`, as served. */
-export const toolFrameFile = (tool, state, k) => `${TOOL_FORGE_DIR}${tool}/${state}-${k}.png`;
+/** The tools drawn in the gauntlets worn: the instruments, rendered again in each armour set beside the bare hands. */
+export const ARMOURED_TOOLS = Object.freeze(Object.keys(INSTRUMENT_FRAMES));
+
+/** A tool's frame `k` of `state`, as served: `set` an armour set's own (`_Daedric`), none the bare hands'. */
+export const toolFrameFile = (tool, state, k, set = null) => `${TOOL_FORGE_DIR}${tool}/${state}-${k}${set ? `_${set}` : ''}.png`;
 
 /** A tool's table (tools/sprite-forge/fptools.py): where each state's canvas stands on the 320 x 200 screen, and where
  *  each frame's working point lands. */
@@ -34,11 +37,13 @@ export const toolTableFile = (tool) => `${TOOL_FORGE_DIR}${tool}/frames.json`;
 /** Every tool's table, as served. */
 export const toolTableFiles = () => Object.keys(TOOL_FORGE).map(toolTableFile);
 
-/** Every forged frame, as served. */
-export const toolForgeFiles = () =>
-  Object.entries(TOOL_FORGE).flatMap(([tool, states]) =>
-    Object.entries(states).flatMap(([state, n]) => Array.from({ length: n }, (_, k) => toolFrameFile(tool, state, k))),
-  );
+/** Every forged frame, as served: with `set`, the armoured tools' frames in that set. */
+export const toolForgeFiles = (set = null) =>
+  Object.entries(TOOL_FORGE)
+    .filter(([tool]) => !set || ARMOURED_TOOLS.includes(tool))
+    .flatMap(([tool, states]) =>
+      Object.entries(states).flatMap(([state, n]) => Array.from({ length: n }, (_, k) => toolFrameFile(tool, state, k, set))),
+    );
 
 const clamp = (k, n) => Math.max(0, Math.min(n - 1, Number.isFinite(k) ? Math.floor(k) : 0));
 

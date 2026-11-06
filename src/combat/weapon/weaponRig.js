@@ -2407,7 +2407,7 @@ export function createWeaponRig({ renderer, canvas, fetchBytes, palette, audio, 
       if (tool) {
         // the tool's own forged frames once they are in; till then a tool Daggerfall drew as a weapon is that weapon
         const view = tool.line || tool.target || tool.free ? { cam: camera?.(), fov: fieldOfView(), viewport: renderer?.worldViewportRect ?? null, aspect: renderer?.worldProjAspect ?? null } : null;   // the rod's float, and a tool's mark, seen through the world's lens
-        if (toolHands.draw(c, tool, { tint: fpTint, view })) return;
+        if (toolHands.draw(c, tool, { tint: fpTint, view, armour: fistArmourOf(entity?.equip?.slots) })) return;   // an instrument in the gauntlets worn
         const toolArt = tool.templateIndex == null ? null : artFor(tool);   // an act never plays under a window (the host's own gate), so no held map is up here
         // PROF2: the act says the frame - the Pick-Axe's StrikeDown on each swing (scenes/mineHost.js pickHandFrame), else
         // the idle frame (the steady hand does not swing)
