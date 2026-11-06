@@ -28,6 +28,17 @@ fittings.
 - **The platform's stair and sea face.** Where the floor stands 0.2 m or more over the ground before the gate, a stone
   stair of 0.2 m steps runs down to it (`PORT_GATES`, `stairRun`). Where the sea face stands a metre or more high, an
   iron ladder runs down it and mooring rings hang along it, clear of the ladder and the ways.
+- **A harbour quarter** (`src/world/harbourQuarter.js` `planHarbour`, laid by `src/scenes/portShoreStand.js`). A port
+  whose shipyard stands 30 m or more from its town's blocks (else its lighthouse) is its own little harbour: a cobbled
+  square before the yard's gate and, round it and facing it, a fish market, a tavern, a warehouse, a chandlery, two net
+  sheds, a smokehouse and five fishermen's cottages (a lone light: a net shed, a smokehouse and two cottages). Each stands
+  on free shore ground on its own platform, apart from the others, never more than 2.4 m over the land, and the way from
+  the square to the town is kept clear.
+- **The quarter's square and folk** (`src/world/harbourModels.js`, `src/scenes/portHost.js`). Lamps stand at the
+  square's corners and along its way to the town, lit in the lanterns' hours with the tavern's and the chandler's
+  lanterns; a well stands on the square; boats are drawn up on the beach, their bows to the water; a cobbled path runs
+  from each door to the square. A fishmonger keeps the market, a fisher a net shed and a porter the warehouse. The
+  houses are not entered: their doors stay shut. Their roofs and cobbles take the winter as the port's do.
 - **The shipmaster's window** (`src/ui/shipyardWindow.js`, host half `src/scenes/shipyardHost.js`). Rows: **Ships for
   sale**, **Your fleet**, **Shipwright**, **Refits**. Ships for sale (`src/systems/shipyards.js` `SHIPYARD_HULLS`): the
   Rowboat (sold as parts into the pack), the Large Boat, the Small Ship, the Carrack and the Large Galley (sold as deeds
@@ -88,14 +99,14 @@ fittings.
 ## Daggerfall Unity
 
 Daggerfall has no ships for sale and no lighthouses; Come Sail Away sells a hull off a shop's shelf. The places, their
-move to the shore and their platforms are the port's own departure (SHIPYARDS, SHIPYARDS-FOUND, THE PIER'S DRESS).
+move to the shore, their platforms and a harbour quarter are the port's own departure (SHIPYARDS, SHIPYARDS-FOUND, THE PIER'S DRESS).
 Their winter follows Daggerfall's own swap to a climate's winter set (`ClimateSwaps.ApplyClimate`).
 
 ## Code and tests
 
 - `src/systems/portPlaces.js`, `src/world/portSites.js` - which towns and where
 - `src/world/portShore.js`, `src/world/portPlatform.js`, `src/scenes/portShoreStand.js` - at the water, the platforms
-  and the lanes
+  and the lanes; `src/world/harbourQuarter.js`, `src/world/harbourModels.js` - the harbour quarter
 - `src/systems/shipyards.js`, `src/ui/shipyardWindow.js`, `src/scenes/shipyardHost.js` - the shipmaster
 - `src/systems/crewHall.js` - the roster and signing on
 - `src/scenes/portHost.js` - the places' pool, lamp and beams
@@ -107,3 +118,4 @@ Their winter follows Daggerfall's own swap to a climate's winter set (`ClimateSw
 - `test/world/shipyards1_place.test.js` - placement
 - `test/world/beacontower.test.js` - the beacon tower
 - `test/world/portshore.test.js` - at the water, the platforms, the lanes, the keep and the winter
+- `test/world/harbourquarter.test.js`, `test/world/harbourmodels.test.js` - the harbour quarter's plan and models

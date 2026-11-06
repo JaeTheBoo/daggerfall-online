@@ -16,7 +16,7 @@
 //       picture's size (D1)
 //   S8  a ship's night twin is lit by its own emission picture where it has one (B4, D5)
 //   S9  the check's notes: clear texels on a slot drawn solid, a name no painted model's slot; and the slots counted -
-//       248, 29 of them cut-outs (D2, D6, D12)
+//       256, 30 of them cut-outs (D2, D6, D12)
 //
 // The pictures are the test's own (tools/pngIO.mjs): no game data (Port-Doctrine).
 import '../../modsOff.js';
@@ -326,7 +326,7 @@ test('AUDIT STUDIO1 S8: a ship\'s night twin is lit by its own emission picture 
   } finally { reset(); }
 });
 
-test('AUDIT STUDIO1 S9: the check\'s notes - clear texels on a slot drawn solid, a name no painted model\'s slot; and the slots counted, 248 of them, 29 cut-outs', async () => {
+test('AUDIT STUDIO1 S9: the check\'s notes - clear texels on a slot drawn solid, a name no painted model\'s slot; and the slots counted, 256 of them, 30 cut-outs', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'auditstudio1-'));
   try {
     mkdirSync(join(dir, STUDIO_TREE, 'a'), { recursive: true });
@@ -345,10 +345,10 @@ test('AUDIT STUDIO1 S9: the check\'s notes - clear texels on a slot drawn solid,
     assert.match(said('38181_1-1--frame.png')[0], /Wagons, carts and the caravan has no picture 38181_1-1/);
   } finally { rmSync(dir, { recursive: true, force: true }); }
   const counts = Object.fromEntries(STUDIO_SETS.map((s) => [s.id, studioSlots(s).length]));
-  assert.deepEqual(counts, { wagons: 86, galleon: 25, carrack: 27, largeboat: 17, hangings: 48, yards: 14, port: 26, lefay: 5 });
+  assert.deepEqual(counts, { wagons: 86, galleon: 25, carrack: 27, largeboat: 17, hangings: 48, yards: 14, port: 34, lefay: 5 });
   const cut = STUDIO_SETS.flatMap((s) => studioSlots(s)).filter((s) => s.cutout).map((s) => s.key);
-  assert.equal(cut.length, 29);
-  assert.ok(['38181_11-0', '38131_6-0', '38131_21-0', '38141_6-0', '38141_21-0', '38231_28-0'].every((k) => cut.includes(k)), 'the caravan\'s glass, the ships\' stern windows by day, the beacon\'s flame');
+  assert.equal(cut.length, 30);
+  assert.ok(['38181_11-0', '38131_6-0', '38131_21-0', '38141_6-0', '38141_21-0', '38231_28-0', '38231_31-0'].every((k) => cut.includes(k)), 'the caravan\'s glass, the ships\' stern windows by day, the beacon\'s flame, the fishers\' nets');
   assert.ok(!cut.includes(`38131_${GALLEON_NIGHT[GALLEON_TEX.sternWindows0]}-0`), 'a night twin is whole');
 });
 
@@ -582,7 +582,7 @@ test('AUDIT STUDIO1 S14 (lane E K14, K15, E13): the tool - the check carries the
   try {
     assert.equal(await studioCli(['templates', out], { log: () => {} }), 0);
     const names = readdirSync(out, { recursive: true }).filter((f) => String(f).endsWith('.png'));
-    assert.equal(names.length, 248);
+    assert.equal(names.length, 256);
     for (const f of names) assert.ok(studioFile(`a/${String(f).split('/').pop()}`), f);
     assert.ok(pngSize(readFileSync(join(out, String(names[0])))));
   } finally { rmSync(out, { recursive: true, force: true }); }
@@ -621,7 +621,7 @@ test('AUDIT STUDIO1 S15 (lane E K16): the slots are the keys the game asks under
     for (const x of slots) assert.ok(typeof x.name === 'string' && x.name && !/undefined|[A-Z]{2}|[a-z][A-Z]/.test(x.name), `${st.id} ${x.key}: "${x.name}"`);
     assert.equal(new Set(slots.map((x) => x.name)).size, slots.length, `${st.id}: a name a slot`);
   }
-  assert.equal(total, 248);
+  assert.equal(total, 256);
   const name = (id, rec) => studioSlots(set(id)).find((x) => x.record === rec)?.name;
   assert.equal(name('galleon', GALLEON_TEX.hullSide0), 'hull side 0');
   assert.equal(name('galleon', GALLEON_TEX.deck), 'deck');

@@ -39,4 +39,8 @@ export const PORT_REC = Object.freeze({
   net: 31,
   seaStone: 32,
   bunting: 33,
+  signTavern: 34,
+  signChandler: 35,
+  fish: 36,
+  thatch: 37,
 });

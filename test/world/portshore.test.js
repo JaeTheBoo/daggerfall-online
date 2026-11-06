@@ -4,12 +4,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { PORT_SHORE, shorePortSites, standsAtSea } from '../../src/world/portShore.js';
-import { PLATFORM, PORT_GATES, stairRun, platformGround, buildPortPlatform } from '../../src/world/portPlatform.js';
+import { PORT_PLATFORM, PORT_GATES, stairRun, platformGround, buildPortPlatform, buildHarbourPaving } from '../../src/world/portPlatform.js';
 import { KEEPER_WORK, LIGHTHOUSE, OIL_CASKS, WATER_BUTT, LIGHTHOUSE_POINTS, STEP_BOX } from '../../src/world/lighthouseModel.js';
 import { PORT_FOOT, siteToLocation } from '../../src/world/portSites.js';
 import { standPortsOnShore, PORT_LANE } from '../../src/scenes/portShoreStand.js';
 import { harbourKeep, registerPortKeep } from '../../src/systems/naval/harbourKeep.js';
-import { scenePortSites, portTable, createPortHost } from '../../src/scenes/portHost.js';
+import { scenePortSites, portTable, createPortHost, HARBOUR_LAMP_RANGE, HARBOUR_TEXT } from '../../src/scenes/portHost.js';
 import { PORT_ARCHIVE, PORT_WINTER_ARCHIVE, PORT_REC } from '../../src/world/portRecords.js';
 import { SEASON } from '../../src/world/climateSwaps.js';
 import { HEIGHTMAP_DIMENSION, MAX_TERRAIN_HEIGHT, STREAMING_TERRAIN_SCALE } from '../../src/world/terrain/terrainSampler.js';
@@ -86,7 +86,7 @@ test('THE LIGHT ON THE COAST: the lighthouse on the shore, apart from the yard b
   assert.ok(b[1] >= -40 - PORT_SHORE.cell && b[1] - PORT_SHORE.clear >= -40 - PORT_SHORE.cell, 'its ring off the water');
 });
 
-test('THE PLATFORM NEVER STANDS TALL: a steep coast by the town is passed over for a gentler shelf farther off - no floor more than PORT_SHORE.rise over the lowest ground under it (mutants: the rise unread)', () => {
+test('THE PORT_PLATFORM NEVER STANDS TALL: a steep coast by the town is passed over for a gentler shelf farther off - no floor more than PORT_SHORE.rise over the lowest ground under it (mutants: the rise unread)', () => {
   const land = beach({ height: (x, z) => SEA + (x > 190 && x < 270 ? 0.05 : 0.4) * (z + 40) });
   const [moved] = shorePortSites([yard], land);
   assert.ok(moved.shore, 'moved');
@@ -110,7 +110,7 @@ test('THE LIGHT TURNS ITS BACK TO THE SEA AND KEEPS OFF THE YARD: a coast with t
   assert.ok(gap >= PORT_SHORE.apart, `apart: ${gap}`);
 });
 
-test('THE PLATFORM: flush with level ground it is its floor alone; over falling ground its walls run down to the ground and a foot under it, a coping where they stand high; the yard\'s ways run down from its back under the sea (mutants: the foot unread, the ways short of the water)', () => {
+test('THE PORT_PLATFORM: flush with level ground it is its floor alone; over falling ground its walls run down to the ground and a foot under it, a coping where they stand high; the yard\'s ways run down from its back under the sea (mutants: the foot unread, the ways short of the water)', () => {
   const site = { kind: 'lighthouse', x: 0, z: 0, yaw: 0 };
   const flat = platformGround(site, () => 10, 10, 5);
   assert.ok(flat.edges.every((e) => e.every((v) => v === 0)));
@@ -121,7 +121,7 @@ test('THE PLATFORM: flush with level ground it is its floor alone; over falling 
   const walled = buildPortPlatform('lighthouse', fall);
   let lowest = Infinity;
   for (let i = 1; i < walled.positions.length; i += 3) lowest = Math.min(lowest, walled.positions[i]);
-  assert.ok(Math.abs(lowest - (-2 - PLATFORM.foot)) < 1e-6, `its wall's foot under the ground: ${lowest}`);
+  assert.ok(Math.abs(lowest - (-2 - PORT_PLATFORM.foot)) < 1e-6, `its wall's foot under the ground: ${lowest}`);
   const recs = new Set(walled.subMeshes.map((s) => s.textureRecord));
   assert.ok(recs.has(PORT_REC.seaStone) && recs.has(PORT_REC.stone), 'its sea wall and its coping');
   // the yard over a beach: its ways down from its back into the sea
@@ -130,7 +130,7 @@ test('THE PLATFORM: flush with level ground it is its floor alone; over falling 
   const ways = buildPortPlatform('shipyard', g);
   let low = Infinity;
   for (let i = 1; i < ways.positions.length; i += 3) low = Math.min(low, ways.positions[i]);
-  assert.ok(low <= g.sea - PLATFORM.slipFoot - PLATFORM.rail.h + 1e-6, `the ways' foot under the sea: ${low}`);
+  assert.ok(low <= g.sea - PORT_PLATFORM.slipFoot - PORT_PLATFORM.rail.h + 1e-6, `the ways' foot under the sea: ${low}`);
 });
 
 /** A pixel's ground for the stand: a coast south of pixel z = 150, the land rising 5 cm a metre north of it. */
@@ -157,7 +157,8 @@ test('THE STAND AT A PIXEL\'S BUILD: the yard moved to the coast, its platform\'
   const [x0, z0, x1, z1] = s.shore.rect;
   assert.ok(out.clear(300 + (x0 + x1) / 2, 300 + (z0 + z1) / 2), 'its trees kept off its middle');
   assert.ok(out.clear(300 + x0 - PORT_LANE.margin + 0.1, 300 + z0), 'and its margin');
-  assert.equal(out.clear(300 + x0 - PORT_LANE.margin - 1, 300 + z0), false);
+  // past the margin, and past the quarter laid beside it, the trees stand
+  assert.equal(out.clear(300 + x0 - PORT_LANE.margin - 30, 300 + z0), false);
   // its berths: the harbour's keep holds its platform (the footprint's corner at the location's origin)
   const keep = harbourKeep(dfLocation, { minX: 0, minZ: 0, maxX: 200, maxZ: 200 });
   assert.ok(keep && keep((x0 + x1) / 2, (z0 + z1) / 2), 'no ship lies on its platform');
@@ -167,6 +168,42 @@ test('THE STAND AT A PIXEL\'S BUILD: the yard moved to the coast, its platform\'
   assert.ok(roadLine.some((v) => v !== 0), 'the lines stamped');
   registerPortKeep(4242, []);
   assert.equal(harbourKeep(dfLocation, { minX: 0, minZ: 0, maxX: 200, maxZ: 200 }), null, 'unfiled, an unwalled town keeps none');
+});
+
+test('THE HARBOUR QUARTER AT THE BUILD: a yard standing apart from its town takes its quarter - each building on its platform, its lamps, well, boats and paving as the host\'s places, each keyed once off the town; its buildings kept from the trees and the berths; none where the yard stands by its town (mutants: the quarter unlaid, the apart unread)', () => {
+  const { samples, tilemap, roadLine } = pixelLand();
+  const dfLocation = { mapTableData: { mapId: 4243 }, exterior: { exteriorData: { width: 2, height: 2 } } };
+  const out = standPortsOnShore({ sites: [{ ...yard, x: 100, z: 150, regionIndex: 17, townName: 'Longham' }], dfLocation, locOrigin: [300, 0, 300], samples, tilemap, paths: null, roadLine, seaY: SEA });
+  assert.ok(out.harbour?.length, 'a quarter');
+  const keys = out.harbour.map((site) => site.key);
+  assert.equal(new Set(keys).size, keys.length, 'each keyed once');
+  assert.ok(keys.every((key) => key.startsWith('4243:harbour:')));
+  const buildings = out.harbour.filter((site) => site.shore);
+  assert.ok(buildings.length >= 8, `${buildings.length} buildings`);
+  for (const b of buildings) {
+    assert.equal(b.shore.ground.edges.length, 4, `${b.kind} on its platform`);
+    assert.equal(b.townName, 'Longham');
+    const [x0, z0, x1, z1] = b.shore.rect;
+    assert.ok(out.clear(300 + (x0 + x1) / 2, 300 + (z0 + z1) / 2), `${b.kind}: its trees kept off`);
+  }
+  const kinds = new Set(out.harbour.map((site) => site.kind.replace(/\d+$/, '')));
+  for (const kind of ['market', 'tavern', 'warehouse', 'chandlery', 'netshed', 'cottage', 'lamp', 'well', 'paving']) assert.ok(kinds.has(kind), `a ${kind}`);
+  const paving = out.harbour.find((site) => site.kind === 'paving');
+  assert.ok(paving.paving.indices.length > 0, 'its cobbles laid');
+  const keep = harbourKeep(dfLocation, { minX: 0, minZ: 0, maxX: 200, maxZ: 200 });
+  const [bx0, bz0, bx1, bz1] = buildings[0].shore.rect;
+  assert.ok(keep((bx0 + bx1) / 2, (bz0 + bz1) / 2), 'no ship lies on a house');
+  registerPortKeep(4243, []);
+  // the coast by the town: the yard at its edge, no quarter
+  const near = pixelLand();
+  for (let x = 0; x < HEIGHTMAP_DIMENSION; x++)
+    for (let z = 0; z < HEIGHTMAP_DIMENSION; z++) near.samples[x * HEIGHTMAP_DIMENSION + z] = (SEA + 0.05 * ((z * 819.2) / (HEIGHTMAP_DIMENSION - 1) - 285)) / (MAX_TERRAIN_HEIGHT * STREAMING_TERRAIN_SCALE);
+  const water = near.tilemap.find((_, i) => Math.floor(i / 128) === 0);
+  for (let row = 0; row < 128; row++) for (let col = 0; col < 128; col++) if ((row + 0.5) * 6.4 < 285) near.tilemap[row * 128 + col] = water;
+  const by = standPortsOnShore({ sites: [{ ...yard, x: 100, z: 150 }], dfLocation: { ...dfLocation, mapTableData: { mapId: 4244 } }, locOrigin: [300, 0, 300], ...near, paths: null, seaY: SEA });
+  assert.ok(by.sites[0].shore, 'moved to the coast by the town');
+  assert.equal(by.harbour, null, 'by its town: no quarter');
+  registerPortKeep(4244, []);
 });
 
 test('THE PORT IN ITS PIXEL\'S SEASON: each place carries its pixel\'s season and its town\'s climate, carried by the pixel\'s live translation; the table swaps its roofs and its yards\' ground to the winter twin in winter, never in a desert, none in summer (mutants: the season unread, the desert unread)', () => {
@@ -181,7 +218,7 @@ test('THE PORT IN ITS PIXEL\'S SEASON: each place carries its pixel\'s season an
   assert.equal(again, site.scene);
   assert.deepEqual(scenePortSites(null, state, out), [], 'off the street, none');
   const winter = portTable(300, SEASON.Winter);
-  assert.deepEqual([...winter.entries()].sort(), [PORT_REC.shingle, PORT_REC.slate, PORT_REC.cobble, PORT_REC.sawdust, PORT_REC.greens].map((r) => [`${PORT_ARCHIVE}_${r}`, `${PORT_WINTER_ARCHIVE}_${r}`]).sort());
+  assert.deepEqual([...winter.entries()].sort(), [PORT_REC.shingle, PORT_REC.slate, PORT_REC.thatch, PORT_REC.cobble, PORT_REC.sawdust, PORT_REC.greens].map((r) => [`${PORT_ARCHIVE}_${r}`, `${PORT_WINTER_ARCHIVE}_${r}`]).sort());
   assert.equal(portTable(300, SEASON.Winter), winter, 'one table a climate and season');
   assert.equal(portTable(0, SEASON.Winter), null, 'a desert: no snow');
   assert.equal(portTable(300, SEASON.Summer), null);
@@ -207,6 +244,41 @@ test('THE PORT DRAWN IN ITS SEASON: the host draws each place\'s model through i
   assert.equal(draws[0], null, 'its own in summer');
 });
 
+test('THE QUARTER IN THE HOST: its places walked after the port\'s; each building, lamp and the square\'s cobbles drawn in its season; its folk named for their harbour; its lamps and the tavern\'s lantern lit in the lanterns\' hours (mutants: the quarter unwalked, the paving undrawn, the harbour unlit)', () => {
+  const quarterSite = { key: '9:harbour:tavern:1', kind: 'tavern', x: 4, z: 6 };
+  const built = new Map([['1,2', { px: 1, py: 2, portSites: [{ kind: 'shipyard', key: '9:shipyard', x: 1, z: 1 }], harbourSites: [quarterSite], locOrigin: [0, 0, 0], season: SEASON.Winter, townClimate: 300 }]]);
+  const state = { pixelTranslation: (px, py, o) => ((o[0] = 0), (o[1] = 0), (o[2] = 0), o), compensation: [0, 0, 0] };
+  assert.deepEqual(scenePortSites(built, state, []).map((s) => s.key), ['9:shipyard', '9:harbour:tavern:1'], 'the port\'s places, then its quarter\'s');
+  const draws = [];
+  const renderer = {
+    textures: new Map(), uploadTexture: () => {}, uploadEmissionTexture: () => {}, createMesh: (m) => ({ m }), destroyMesh: () => {},
+    drawMesh: (mesh, matrix, table) => draws.push([mesh.m, table]), createBillboardBatch: () => ({}), destroyBillboardBatch: () => {},
+  };
+  const own = { comp: 0, yaw: 0, turn: 0, season: SEASON.Winter, climate: 300, townName: 'Longham', regionIndex: 17 };
+  const square = buildHarbourPaving({ square: [-3, -3, 3, 3], focus: [0, 0], paths: [[0, 3, 0, 8]] }, () => 0, 0);
+  const sites = [
+    { ...own, key: '9:harbour:tavern:0', kind: 'tavern', x: 20, z: 0 },
+    { ...own, key: '9:harbour:market:1', kind: 'market', x: -20, z: 0 },
+    { ...own, key: '9:harbour:lamp:0', kind: 'lamp', x: 0, z: 10 },
+    { ...own, key: '9:harbour:paving', kind: 'paving', x: 0, z: 0, paving: square },
+  ];
+  let lit = false;
+  const host = createPortHost({ renderer, collider: () => ({ addMesh: () => {}, removeBucket: () => {} }), now: () => 0, sites: () => sites, groundAt: () => 0, lit: () => lit });
+  host.frame();
+  host.frame();
+  host.draw(renderer);
+  const winter = portTable(300, SEASON.Winter);
+  assert.ok(draws.some(([model, table]) => model === square && table === winter), 'the square\'s cobbles in winter\'s pictures');
+  assert.ok(draws.some(([model, table]) => model.subMeshes?.some((sm) => sm.textureRecord === PORT_REC.signTavern) && table === winter), 'the tavern in winter\'s');
+  assert.equal(draws.length, 4, 'each place drawn once');
+  assert.deepEqual(host.hoverName('port:9:harbour:market:1|fishmonger.0'), { title: HARBOUR_TEXT.fishmonger[0], subs: [HARBOUR_TEXT.fishmonger[1], 'Longham Harbour'], actions: [] });
+  assert.deepEqual(host.lights(), [], 'by day, dark');
+  lit = true;
+  const lights = host.lights();
+  assert.deepEqual(lights.map((l) => l.range), [HARBOUR_LAMP_RANGE, HARBOUR_LAMP_RANGE], 'the tavern\'s lantern and the lamp');
+  assert.ok(lights.every((l) => l.y > 1.5), 'each at its glass');
+});
+
 /** The model's boxes of a picture: each sub-mesh's corners' extent, from its vertices. */
 const extentOf = (model, rec, keep = () => true) => {
   let lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
@@ -221,10 +293,10 @@ const extentOf = (model, rec, keep = () => true) => {
   return [lo, hi];
 };
 
-test('THE STAIR AND THE SEA FACE: a floor standing over the ground before its gate takes a stair of PLATFORM.step.rise steps down to it, none under the least; a sea face a metre high takes an iron ladder down to the ground and rings along it, clear of the ladder and the ways (mutants: the stair unbuilt, the ladder unbuilt, the rings in the ways)', () => {
+test('THE STAIR AND THE SEA FACE: a floor standing over the ground before its gate takes a stair of PORT_PLATFORM.step.rise steps down to it, none under the least; a sea face a metre high takes an iron ladder down to the ground and rings along it, clear of the ladder and the ways (mutants: the stair unbuilt, the ladder unbuilt, the rings in the ways)', () => {
   assert.equal(stairRun(0), 0);
   assert.equal(stairRun(-0.1), 0, 'under the least: none');
-  assert.equal(stairRun(-1), 5 * PLATFORM.step.run);
+  assert.equal(stairRun(-1), 5 * PORT_PLATFORM.step.run);
   const site = { kind: 'lighthouse', x: 0, z: 0, yaw: 0 };
   // the ground a metre under the floor before the gate, two under it at the sea face
   const ground = platformGround(site, (x, z) => (z > 6 ? 9 : z < -6 ? 8 : 10), 10, 5);
@@ -236,7 +308,7 @@ test('THE STAIR AND THE SEA FACE: a floor standing over the ground before its ga
   assert.ok(Math.abs(slo[0] - (gate.x - gate.width / 2)) < 1e-6 && Math.abs(shi[0] - (gate.x + gate.width / 2)) < 1e-6, 'the gate wide');
   assert.ok(Math.abs(shi[1] + 1 / 5) < 1e-6, 'its top step one rise under the floor');
   const [ilo, ihi] = extentOf(m, PORT_REC.iron);
-  assert.ok(ilo[1] <= -2 && ihi[1] >= PLATFORM.ladder.over - 1e-6, 'the ladder from the ground to over the floor');
+  assert.ok(ilo[1] <= -2 && ihi[1] >= PORT_PLATFORM.ladder.over - 1e-6, 'the ladder from the ground to over the floor');
   assert.ok(ihi[2] < -hz && ilo[2] > -hz - 0.2, 'on the sea face');
   // level ground everywhere: no stair, no ladder, no ring
   const flat = buildPortPlatform('lighthouse', platformGround(site, () => 10, 10, 5));
@@ -244,7 +316,7 @@ test('THE STAIR AND THE SEA FACE: a floor standing over the ground before its ga
   // the yard's rings keep off its ways
   const yard = buildPortPlatform('shipyard', platformGround({ kind: 'shipyard', x: 0, z: 0, yaw: 0 }, (x, z) => (z < -7 ? 7 : 10), 10, 5));
   const ways = PORT_GATES.shipyard.ways;
-  const ringsIn = extentOf(yard, PORT_REC.iron, (p) => p[2] < -PORT_FOOT.shipyard.hz - 0.05 && p[1] > PLATFORM.ring.y - 0.3 && p[0] > ways[0] && p[0] < ways[1]);
+  const ringsIn = extentOf(yard, PORT_REC.iron, (p) => p[2] < -PORT_FOOT.shipyard.hz - 0.05 && p[1] > PORT_PLATFORM.ring.y - 0.3 && p[0] > ways[0] && p[0] < ways[1]);
   assert.deepEqual(ringsIn[0], [Infinity, Infinity, Infinity], 'no ring in the ways');
 });
 

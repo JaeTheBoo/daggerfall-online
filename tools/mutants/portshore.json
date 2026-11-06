@@ -83,7 +83,7 @@
   {
     "name": "PORT-PLATFORM-the-foot-unread",
     "file": "src/world/portPlatform.js",
-    "old": "      y0 = under[k] - PLATFORM.foot,\n      y1 = under[k + 1] - PLATFORM.foot;",
+    "old": "      y0 = under[k] - PORT_PLATFORM.foot,\n      y1 = under[k + 1] - PORT_PLATFORM.foot;",
     "new": "      y0 = under[k],\n      y1 = under[k + 1];",
     "tests": [
       "test/world/portshore.test.js"
@@ -101,7 +101,7 @@
   {
     "name": "PORT-STAND-the-keep-unfiled",
     "file": "src/scenes/portShoreStand.js",
-    "old": "  registerPortKeep((dfLocation.mapTableData?.mapId ?? 0) >>> 0, moved.map((site) => site.shore.rect));",
+    "old": "  registerPortKeep((dfLocation.mapTableData?.mapId ?? 0) >>> 0, [...standing.map((site) => site.shore.rect), ...(harbour?.plan.square ? [harbour.plan.square] : [])]);",
     "new": "",
     "tests": [
       "test/world/portshore.test.js"
@@ -206,6 +206,69 @@
     "file": "src/world/lighthouseModel.js",
     "old": "  fuel: Object.freeze([4.55, -5.6, 5.65, -3.4]),",
     "new": "  fuel: Object.freeze([4.55, 1.0, 5.65, 3.2]),",
+    "tests": [
+      "test/world/portshore.test.js"
+    ]
+  },
+  {
+    "name": "HARBOUR-STAND-the-apart-unread",
+    "file": "src/scenes/portShoreStand.js",
+    "old": "  const apart = (/** @type {any} */ site) => rectGap(site.shore.rect, town) >= HARBOUR.apart;",
+    "new": "  const apart = (/** @type {any} */ site) => rectGap(site.shore.rect, town) >= -Infinity;",
+    "tests": [
+      "test/world/portshore.test.js"
+    ]
+  },
+  {
+    "name": "HARBOUR-STAND-the-quarter-unlaid",
+    "file": "src/scenes/portShoreStand.js",
+    "old": "  const harbour = harbourOf({ grid, land, placed, moved, town, seaY, dfLocation });",
+    "new": "  const harbour = null;",
+    "tests": [
+      "test/world/portshore.test.js"
+    ]
+  },
+  {
+    "name": "HARBOUR-STAND-its-houses-unkept",
+    "file": "src/scenes/portShoreStand.js",
+    "old": "  const standing = [...moved, ...(harbour?.buildings ?? [])];",
+    "new": "  const standing = [...moved];",
+    "tests": [
+      "test/world/portshore.test.js"
+    ]
+  },
+  {
+    "name": "HARBOUR-HOST-the-quarter-unwalked",
+    "file": "src/scenes/portHost.js",
+    "old": "    for (let part = 0; part < 2; part++) {",
+    "new": "    for (let part = 0; part < 1; part++) {",
+    "tests": [
+      "test/world/portshore.test.js"
+    ]
+  },
+  {
+    "name": "HARBOUR-HOST-the-paving-undrawn",
+    "file": "src/scenes/portHost.js",
+    "old": "        if (pl.baseMesh) (v === DECOR_SHADOW ? castOnly(r) : r).drawMesh(pl.baseMesh, pl.matrix, pl.site.kind === 'paving' ? table : null);",
+    "new": "        if (pl.baseMesh) (v === DECOR_SHADOW ? castOnly(r) : r).drawMesh(pl.baseMesh, pl.matrix, null);",
+    "tests": [
+      "test/world/portshore.test.js"
+    ]
+  },
+  {
+    "name": "HARBOUR-HOST-the-harbour-unlit",
+    "file": "src/scenes/portHost.js",
+    "old": "          if (!lantern) continue;",
+    "new": "          continue;",
+    "tests": [
+      "test/world/portshore.test.js"
+    ]
+  },
+  {
+    "name": "HARBOUR-HOST-its-folk-unnamed",
+    "file": "src/scenes/portHost.js",
+    "old": "const harbourName = (site) => (site?.townName ? `${site.townName} Harbour` : 'The harbour');",
+    "new": "const harbourName = (site) => 'The harbour';",
     "tests": [
       "test/world/portshore.test.js"
     ]

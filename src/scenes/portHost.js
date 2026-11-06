@@ -57,14 +57,14 @@
 // Not a DFU member. Ledger A (SHIPYARDS).
 import { PORT_PLACES } from '../systems/portPlaces.js';
 import { SHIPYARD_TEXT } from '../systems/shipyards.js';
-import { PORT_FOOT } from '../world/portSites.js';
 import { buildShipyardModel, SHIPYARD, shipsSignBox, hullBox, noticesBox, crewSignBox } from '../world/shipyardModel.js';
 import { buildLighthouseModel, buildLighthouseFire, guardBand, LIGHTHOUSE, LIGHTHOUSE_POINTS, doorBox, hatchBox, lanternBox, GALLERY_Y, LANTERN_H } from '../world/lighthouseModel.js';
 import { PORT_PAINTERS, PORT_ARCHIVE, PORT_WINTER_ARCHIVE, PORT_HOW } from '../world/portArt.js';
 import { winterRecords } from '../world/portWinter.js';   // the port's roofs and yards in winter
 import { winterPicture } from '../world/winterArt.js';
 import { applyClimate } from '../world/climateSwaps.js';
-import { buildPortPlatform } from '../world/portPlatform.js';   // a place on the shore stands on its platform
+import { buildPortPlatform, placeFoot } from '../world/portPlatform.js';   // a place on the shore stands on its platform
+import { buildHarbourModel, HARBOUR_FOOT, HARBOUR_POINTS } from '../world/harbourModels.js';   // a port's harbour quarter, where it stands apart from its town
 import { dfLook, lookSeed } from '../world/dfLook.js';   // DF-LOOK: the port's pictures in Daggerfall's colours
 import { wearPainted } from '../systems/studioArt/studioArt.js';   // STUDIO1: the studio's pictures over the painted ones (their rows top-down, as the port's are)
 import { PERSON_TEXTURES, PERSON_IDLE_RECORD, PERSON_IDLE_FPS, spriteRaceOf } from '../characters/mobile/mobilePerson.js';
@@ -149,7 +149,22 @@ export const PORT_TEXT = Object.freeze({
   shutStair: 'The lightkeeper keeps the stair shut just now.',
   riding: 'No horse climbs a lighthouse stair. Go up on foot.',
   foes: 'The lightkeeper bars the door while enemies are about.',
+  harbourSteal: 'The harbour folk watch their catch too closely.',
 });
+/** What the harbour quarter's folk are, and say. */
+export const HARBOUR_TEXT = Object.freeze({
+  fishmonger: Object.freeze(['Fishmonger', 'Fresh from the boats this morning.']),
+  fisher: Object.freeze(['Fisher', 'Mending the nets before the tide turns.']),
+  porter: Object.freeze(['Porter', 'Cargo for the warehouse, and none of it mine.']),
+});
+/** A harbour lamp's light and its lanterns', their reach (m). */
+export const HARBOUR_LAMP_RANGE = 8;
+/** A harbour quarter's building's kind, its variant's number taken off (`cottage1` is a cottage). */
+export const harbourKindOf = (/** @type {string} */ kind) => String(kind).replace(/\d+$/, '');
+/** Whether a place is a harbour quarter's (world/harbourModels.js HARBOUR_FOOT). */
+export const isHarbourKind = (/** @type {string} */ kind) => Object.hasOwn(HARBOUR_FOOT, harbourKindOf(kind));
+/** The quarter's name: its town's harbour. @param {any} site */
+const harbourName = (site) => (site?.townName ? `${site.townName} Harbour` : 'The harbour');
 
 const NONE = Object.freeze([]);
 const _pixelT = [0, 0, 0];
@@ -165,14 +180,17 @@ export function scenePortSites(built, state, out) {
   for (const pixel of built.values()) {
     if (!pixel.portSites?.length || !pixel.locOrigin) continue;
     const shift = state.pixelTranslation(pixel.px, pixel.py, _pixelT);
-    for (const site of pixel.portSites) {
-      const at = (site.scene ??= { ...site });
-      at.x = shift[0] + pixel.locOrigin[0] + site.x;
-      at.z = shift[2] + pixel.locOrigin[2] + site.z;
-      at.comp = state.compensation[1];
-      at.season = pixel.season;
-      at.climate = pixel.townClimate;
-      out.push(at);
+    for (let part = 0; part < 2; part++) {
+      const list = part ? pixel.harbourSites : pixel.portSites; // its port places, then its harbour quarter's
+      for (const site of list ?? NONE) {
+        const at = (site.scene ??= { ...site });
+        at.x = shift[0] + pixel.locOrigin[0] + site.x;
+        at.z = shift[2] + pixel.locOrigin[2] + site.z;
+        at.comp = state.compensation[1];
+        at.season = pixel.season;
+        at.climate = pixel.townClimate;
+        out.push(at);
+      }
     }
   }
   return out;
@@ -226,6 +244,13 @@ export function raceOf(site, p) {
 }
 /** Everyone a place stands: `{ role, i, at: [x, y, z] in its frame, sex, variant }`. Pure. */
 export function peopleOf(site) {
+  if (site && isHarbourKind(site.kind)) {
+    // a harbour building's own: the fishmonger at the market, a fisher at a net shed, a porter at the warehouse
+    const spots = /** @type {Record<string, any>} */ (HARBOUR_POINTS)[harbourKindOf(site.kind)] ?? {};
+    return Object.entries(spots)
+      .filter(([role]) => role in HARBOUR_TEXT)
+      .map(([role, spot]) => ({ role, i: 0, at: [spot[0], 0, spot[1]], ...folkOf(site.key ?? '', role, 0) }));
+  }
   if (site?.kind === 'lighthouse') {
     const k = LIGHTHOUSE_POINTS.keeper;
     return [{ role: 'keeper', i: 0, at: [k[0], 0, k[2]], sex: site.keeper?.sex ?? 'male', variant: site.keeper?.variant ?? 0 }];
@@ -255,7 +280,7 @@ const axisR = (q) => { const x = q[0] - T_.x, z = q[2] - T_.z; return Math.sqrt(
  *  L4-5). Pure. */
 export function feetInPort(site, at, f) {
   if (!site || !at || !f) return false;
-  const q = feetInFrame(site, at, f, _ff), F = PORT_FOOT[site.kind];
+  const q = feetInFrame(site, at, f, _ff), F = placeFoot(site.kind);
   if (!F || Math.abs(q[0]) > F.hx || Math.abs(q[2]) > F.hz || q[1] + 1.8 <= -0.5) return false;
   if (q[1] < (HOLD_BACK_UP[site.kind] ?? 2.5)) return true;
   return site.kind === 'lighthouse' && axisR(q) < L_.r && q[1] < LANTERN_TOP;
@@ -341,7 +366,7 @@ export function createPortHost({
     }])),
   ];
   /** A kind's model (the beacon's flames their own, `fire`), built once. */
-  const modelOf = (kind) => { let m = models.get(kind); if (!m) { m = MODELS[kind](); models.set(kind, m); } return m; };
+  const modelOf = (kind) => { let m = models.get(kind); if (!m) { m = MODELS[kind] ? MODELS[kind]() : buildHarbourModel(kind); models.set(kind, m); } return m; };
   /** The art up, a few pictures a frame - once a frame, whichever place asks (AUDIT SHIPYARDS L5-5) - answers whether it
    *  is all up. */
   function paintArt() {
@@ -387,9 +412,9 @@ export function createPortHost({
   };
   /** A place's box in the scene (the street's view test): its model's and its platform's, under its matrix. */
   function boxOf(pl) {
-    let b = boxes.get(pl.site.kind);
+    let b = pl.site.kind === 'paving' ? localAabb(pl.base.positions) : boxes.get(pl.site.kind);
     if (!b) { b = localAabb(modelOf(pl.site.kind).positions); boxes.set(pl.site.kind, b); }
-    if (pl.base) {
+    if (pl.base && pl.site.kind !== 'paving') {
       const baseBox = localAabb(pl.base.positions);
       b = [Math.min(b[0], baseBox[0]), Math.min(b[1], baseBox[1]), Math.min(b[2], baseBox[2]), Math.max(b[3], baseBox[3]), Math.max(b[4], baseBox[4]), Math.max(b[5], baseBox[5])];
     }
@@ -398,14 +423,14 @@ export function createPortHost({
   /** A place on the shore's platform (world/portPlatform.js) - its model made again when its site's ground changes (a
    *  pixel built again), its mesh once the art is up; none for a place on the town's own ground. */
   function baseOf(place) {
-    const shore = place.site.shore ?? null;
+    const shore = place.site.paving ?? place.site.shore ?? null;
     if (place.baseOf !== shore) {
       if (place.baseMesh) renderer?.destroyMesh?.(place.baseMesh);
       place.baseOf = shore; place.baseMesh = null; place.box = null;
-      place.base = shore?.ground ? buildPortPlatform(place.site.kind, shore.ground) : null;
+      place.base = place.site.paving ?? (shore?.ground ? buildPortPlatform(place.site.kind, shore.ground) : null);
       if (place.colAt) { collider()?.removeBucket?.(place.bucket); place.colAt = null; }
     }
-    if (place.base && !place.baseMesh && renderer?.createMesh && meshes.get(place.site.kind)) place.baseMesh = renderer.createMesh(place.base);
+    if (place.base && !place.baseMesh && renderer?.createMesh && (place.site.kind === 'paving' ? paintArt() : meshes.get(place.site.kind))) place.baseMesh = renderer.createMesh(place.base);
   }
   /** The collider's geometry: the model and each person's box - in the place's frame. The beacon's flames are no solid. */
   function colliderGeometry(pl) {
@@ -510,7 +535,7 @@ export function createPortHost({
       const list = sites?.() ?? NONE, t = now();
       let f;   // the feet, read once a frame there is a lighthouse
       for (const site of list) {
-        if ((site?.kind !== 'shipyard' && site?.kind !== 'lighthouse') || !site.key) continue;
+        if (!site?.key || !(site.kind === 'shipyard' || site.kind === 'lighthouse' || site.kind === 'paving' || isHarbourKind(site.kind))) continue;
         const pl = places.get(site.key) ?? stand(site);
         pl.site = site; pl.seen = frameN;   // this frame's (a Set of the live keys was minted, and cleared, a frame)
         const comp = site.comp ?? 0, G = pl.groundAt;
@@ -523,9 +548,9 @@ export function createPortHost({
           pl.matrix = trs(pl.at[0], pl.at[1], pl.at[2], 0, site.yaw, 0);
           pl.targets = null; pl.box = null;
         }
-        meshOf(site.kind);
+        if (site.kind !== 'paving') meshOf(site.kind);   // the quarter's cobbles are its own model alone, and no solid
         baseOf(pl);
-        standCollider(pl);
+        if (site.kind !== 'paving') standCollider(pl);
         if (site.kind === 'lighthouse') guardFrame(pl, f === undefined ? (f = feet()) : f);
         posePeople(pl, t);
       }
@@ -541,11 +566,11 @@ export function createPortHost({
         if (!pl.at || !pl.matrix) continue;
         const v = cull ? cull(pl.box ??= boxOf(pl)) : DECOR_DRAW;
         if (v === DECOR_SKIP) continue;
-        const mesh = meshes.get(pl.site.kind);
-        if (!mesh) continue;
+        const mesh = pl.site.kind === 'paving' ? null : meshes.get(pl.site.kind);
+        if (!mesh && !pl.baseMesh) continue;
         const table = portTable(pl.site.climate, pl.site.season);   // its roofs and yards in its pixel's season
-        (v === DECOR_SHADOW ? castOnly(r) : r).drawMesh(mesh, pl.matrix, table);
-        if (pl.baseMesh) (v === DECOR_SHADOW ? castOnly(r) : r).drawMesh(pl.baseMesh, pl.matrix, null);
+        if (mesh) (v === DECOR_SHADOW ? castOnly(r) : r).drawMesh(mesh, pl.matrix, table);
+        if (pl.baseMesh) (v === DECOR_SHADOW ? castOnly(r) : r).drawMesh(pl.baseMesh, pl.matrix, pl.site.kind === 'paving' ? table : null);   // the quarter's cobbles in the season too
         if (v !== DECOR_DRAW) continue;
         const fire = pl.site.kind === 'lighthouse' && lit() ? meshes.get('fire') : null;   // BEACON-TOWER: the flames in the lanterns' hours
         if (fire) r.drawMesh(fire, pl.matrix, null, NO_SHADOW);   // the lamp's light stands in them (AUDIT SHIPYARDS L5-2)
@@ -589,7 +614,7 @@ export function createPortHost({
           const person = (p) => [p.at[0] - KEEPER_HALF, p.at[1], p.at[2] - KEEPER_HALF, p.at[0] + KEEPER_HALF, p.at[1] + KEEPER_HEIGHT, p.at[2] + KEEPER_HALF];
           for (const p of pl.people) add(p.role === 'keeper' || p.role === 'crewmaster' ? p.role : `${p.role}.${p.i}`, person(p));
           if (pl.site.kind === 'shipyard') { add('sign', shipsSignBox()); add('crewsign', crewSignBox()); add('notices', noticesBox()); add('hull', hullBox()); }
-          else { add('door', doorBox()); add('hatch', hatchBox()); add('lamp', lanternBox()); }
+          else if (pl.site.kind === 'lighthouse') { add('door', doorBox()); add('hatch', hatchBox()); add('lamp', lanternBox()); }
           return out;
         })();
         for (const tg of pl.targets) _targets[n++] = tg;
@@ -602,6 +627,10 @@ export function createPortHost({
       const p = partOf(key);
       if (!p) return null;
       const s = p.pl.site;
+      if (isHarbourKind(s.kind)) {
+        const [title, line] = HARBOUR_TEXT[/** @type {keyof typeof HARBOUR_TEXT} */ (p.what)] ?? ['', ''];
+        return { title, subs: [line, harbourName(s)], actions: [] };
+      }
       if (s.kind === 'lighthouse') {
         if (p.what === 'hatch') return { title: 'The hatch', subs: [PORT_TEXT.hatch], actions: DOWN_ROWS.map((r) => ({ ...r })) };
         if (p.what === 'lamp') return { title: 'The beacon', subs: [nameOf(p.pl), lit() ? PORT_TEXT.lampLit : PORT_TEXT.lampDark], actions: [] };
@@ -620,6 +649,12 @@ export function createPortHost({
       const p = partOf(key);
       if (!p) return false;
       const s = p.pl.site;
+      if (isHarbourKind(s.kind)) {
+        const [title, line] = HARBOUR_TEXT[/** @type {keyof typeof HARBOUR_TEXT} */ (p.what)] ?? ['', ''];
+        if (mode === 'steal') midText(PORT_TEXT.harbourSteal);
+        else say(mode === 'info' ? presentNpcInfoText(`a ${title.toLowerCase()} of ${harbourName(s)}`) : line);
+        return true;
+      }
       if (verb == null && mode === 'info') {
         const who = p.what === 'keeper' ? `${s.keeper?.name ?? ''}, the ${PORT_PLACES[s.kind].keeper.toLowerCase()}`
           : p.what === 'crewmaster' ? `${s.crewmaster?.name ?? ''}, the ${PORT_PLACES.crewhall.keeper.toLowerCase()}`
@@ -653,7 +688,12 @@ export function createPortHost({
         if (!pl.at) continue;
         const L = (pl.light ??= { x: 0, y: 0, z: 0, range: 0, color: null }), at = pl.lamp;
         if (pl.site.kind === 'lighthouse') { lampOf(pl); L.range = LAMP_RANGE * reach; }
-        else { const o = SHIPYARD.lantern; yardToScene(pl.at, pl.site.yaw, o[0], o[1], o[2], at); L.range = OFFICE_LAMP_RANGE * reach; }
+        else if (pl.site.kind === 'shipyard') { const o = SHIPYARD.lantern; yardToScene(pl.at, pl.site.yaw, o[0], o[1], o[2], at); L.range = OFFICE_LAMP_RANGE * reach; }
+        else {
+          const lantern = /** @type {Record<string, any>} */ (HARBOUR_POINTS)[harbourKindOf(pl.site.kind)]?.lantern;   // a harbour lamp's, the tavern's and the chandler's lanterns
+          if (!lantern) continue;
+          yardToScene(pl.at, pl.site.yaw, lantern[0], lantern[1], lantern[2], at); L.range = HARBOUR_LAMP_RANGE * reach;
+        }
         L.x = at[0]; L.y = at[1]; L.z = at[2];
         _lights[n++] = L;
       }
@@ -690,7 +730,7 @@ export function createPortHost({
     overworldMarks() {
       const out = [];
       for (const pl of places.values()) {
-        if (!pl.at) continue;
+        if (!pl.at || !(pl.site.kind in PORT_MARK_LIFT)) continue;   // the port's two places, never each house of its quarter
         out.push({ key: `port:${pl.key}`, at: [pl.at[0], pl.at[1] + (PORT_MARK_LIFT[pl.site.kind] ?? 6), pl.at[2]], label: nameOf(pl), kind: `yard ${pl.site.kind}` });
       }
       return out;

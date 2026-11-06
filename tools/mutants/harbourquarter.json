@@ -1,0 +1,83 @@
+[
+  {
+    "name": "HARBOUR-PLAN-the-ring-unread",
+    "file": "src/world/harbourQuarter.js",
+    "old": "        if (taken.some((other) => rectGap(rect, other) < ring)) continue;",
+    "new": "        if (taken.some((other) => rectGap(rect, other) < 0)) continue;",
+    "tests": [
+      "test/world/harbourquarter.test.js"
+    ]
+  },
+  {
+    "name": "HARBOUR-PLAN-the-facing-unread",
+    "file": "src/world/harbourQuarter.js",
+    "old": "        const turn = turnToward(focus[0] - x, focus[1] - z),",
+    "new": "        const turn = (turnToward(focus[0] - x, focus[1] - z) + 2) % 4,",
+    "tests": [
+      "test/world/harbourquarter.test.js"
+    ]
+  },
+  {
+    "name": "HARBOUR-PLAN-the-rise-unread",
+    "file": "src/world/harbourQuarter.js",
+    "old": "        if (!(level - low <= HARBOUR.rise)) continue;",
+    "new": "",
+    "tests": [
+      "test/world/harbourquarter.test.js"
+    ]
+  },
+  {
+    "name": "HARBOUR-PLAN-closed-unread",
+    "file": "src/world/harbourQuarter.js",
+    "old": "        if (grid.badIn(rect[0] - ring, rect[1] - ring, rect[2] + ring, rect[3] + ring) !== 0) continue;",
+    "new": "",
+    "tests": [
+      "test/world/harbourquarter.test.js"
+    ]
+  },
+  {
+    "name": "HARBOUR-PLAN-the-way-unread",
+    "file": "src/world/harbourQuarter.js",
+    "old": "        if (segmentGap(rect, focus, toTown) < HARBOUR.way) continue;",
+    "new": "",
+    "tests": [
+      "test/world/harbourquarter.test.js"
+    ]
+  },
+  {
+    "name": "HARBOUR-PLAN-the-boats-in-the-water",
+    "file": "src/world/harbourQuarter.js",
+    "old": "          if (grid.badIn(rect[0], rect[1], rect[2], rect[3]) !== 0 || taken.some((other) => rectGap(rect, other) < 0.5)) continue;\n          bestFar = far;",
+    "new": "          if (taken.some((other) => rectGap(rect, other) < 0.5)) continue;\n          bestFar = far;",
+    "tests": [
+      "test/world/harbourquarter.test.js"
+    ]
+  },
+  {
+    "name": "HARBOUR-PLAN-the-paths-through-a-house",
+    "file": "src/world/harbourQuarter.js",
+    "old": "    if (buildings.some((other) => other !== b && segmentGap(other.rect, door, end) < 0.6)) continue;",
+    "new": "",
+    "tests": [
+      "test/world/harbourquarter.test.js"
+    ]
+  },
+  {
+    "name": "HARBOUR-PLAN-the-list-unread",
+    "file": "src/world/harbourQuarter.js",
+    "old": "  kinds.forEach(([kind, want, lean], index) => {",
+    "new": "  YARD_QUARTER.forEach(([kind, want, lean], index) => {",
+    "tests": [
+      "test/world/harbourquarter.test.js"
+    ]
+  },
+  {
+    "name": "HARBOUR-PLAN-the-boats-far-from-the-water",
+    "file": "src/world/harbourQuarter.js",
+    "old": "          if (wet < 1.6 || wet > 5) continue;",
+    "new": "          if (wet < 1.6) continue;",
+    "tests": [
+      "test/world/harbourquarter.test.js"
+    ]
+  }
+]

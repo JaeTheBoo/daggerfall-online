@@ -13,9 +13,9 @@ import { PORT_ARCHIVE, PORT_WINTER_ARCHIVE, PORT_REC } from './portRecords.js';
 export const CAPITAL_ROOFS = Object.freeze(['roof', 'blueSlate', 'terracotta', 'hide', 'thatch', 'woodShingle', 'leaves'].map((name) => CAPITAL_ART[/** @type {keyof typeof CAPITAL_ART} */ (name)]));
 /** The capitals' pictures a ground is laid in, each with its top record (CAPITAL_TOP past it): snow in patches. */
 export const CAPITAL_TOPS = Object.freeze(['marble', 'wallStone', 'bridgeStone', 'rock', 'timber', 'nordStone', 'sandstone', 'mossStone', 'planterBed', 'earth'].map((name) => CAPITAL_ART[/** @type {keyof typeof CAPITAL_ART} */ (name)]));
-/** The harbour's roofs - the shipyard's and the keeper's shingles, the cottage's slates - and its yards' ground: the
- *  lighthouse's cobbles, the shipyard's sawdust and the keeper's bed of greens. */
-export const PORT_ROOFS = Object.freeze([PORT_REC.shingle, PORT_REC.slate]);
+/** The harbour's roofs - shingles, slates and the fishers' thatch - and its yards' ground: the cobbles of the light
+ *  and the quarter's square, the shipyard's sawdust and the keeper's bed of greens. */
+export const PORT_ROOFS = Object.freeze([PORT_REC.shingle, PORT_REC.slate, PORT_REC.thatch]);
 export const PORT_GROUNDS = Object.freeze([PORT_REC.cobble, PORT_REC.sawdust, PORT_REC.greens]);
 /** Each style's paving, the towns' fabric's: its setts, its flags and its cobbles. */
 export const URBAN_PAVING = Object.freeze(URBAN_STYLE_KEYS.flatMap((_, k) => [URBAN_KINDS.setts, URBAN_KINDS.flags, URBAN_KINDS.cobbles].map((kind) => k * 8 + kind)));

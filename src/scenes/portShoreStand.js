@@ -5,8 +5,9 @@
 // what a moved place asks of the pixel: its platform's ground, a lane from its gate to the town's roads, its footprint
 // stamped into the ground's lines (no blade grows through its floor), its trees kept off it and its footprint kept from
 // the harbour's berths (systems/naval/harbourKeep.js). Not a DFU member: Daggerfall has no ports of its own.
-import { shorePortSites } from '../world/portShore.js';
-import { platformGround, PORT_GATES, stairRun } from '../world/portPlatform.js';
+import { shorePortSites, shoreGrid, rectGap } from '../world/portShore.js';
+import { planHarbour, HARBOUR, YARD_QUARTER, LIGHT_QUARTER } from '../world/harbourQuarter.js';
+import { platformGround, PORT_GATES, stairRun, placeFoot, gateOf, buildHarbourPaving, HARBOUR_PAVING } from '../world/portPlatform.js';
 import { PORT_FOOT, siteToLocation } from '../world/portSites.js';
 import { walkGroundAt } from '../world/terrain/terrainSurface.js';
 import { tileWaters } from '../world/settlement/settlementStand.js';
@@ -80,23 +81,27 @@ export function standPortsOnShore({ sites, ground = null, dfLocation, locOrigin,
     held: ground ? townHeld(ground) : null,
     bounds: [Math.max(-originX + 2, town[0] - 180), Math.max(-originZ + 2, town[1] - 180), Math.min(TERRAIN_SIZE - originX - 2, town[2] + 180), Math.min(TERRAIN_SIZE - originZ - 2, town[3] + 180)],
   };
-  const placed = shorePortSites(sites, land, pinned);
+  const grid = shoreGrid(land),
+    placed = shorePortSites(sites, land, pinned, grid);
   const moved = placed.filter((site) => site.shore);
-  for (const site of moved) {
-    site.shore.lift = site.shore.level - land.height(site.x, site.z);
-    site.shore.ground = platformGround(site, land.height, site.shore.level, seaY);
-  }
-  if (!moved.length) return { sites: placed, clear: null, lanes: 0 };
-  registerPortKeep((dfLocation.mapTableData?.mapId ?? 0) >>> 0, moved.map((site) => site.shore.rect));
-  // each moved place's ground, its trees kept off, stamped into the lines; a lane from its gate to the town's roads
+  for (const site of moved) standOnPlatform(site, land.height, site.shore.level, seaY);
+  if (!moved.length) return { sites: placed, clear: null, lanes: 0, harbour: null };
+  // a port standing apart from its town: its harbour quarter round it
+  const harbour = harbourOf({ grid, land, placed, moved, town, seaY, dfLocation });
+  const standing = [...moved, ...(harbour?.buildings ?? [])];
+  registerPortKeep((dfLocation.mapTableData?.mapId ?? 0) >>> 0, [...standing.map((site) => site.shore.rect), ...(harbour?.plan.square ? [harbour.plan.square] : [])]);
+  // each place's ground, its trees kept off, stamped into the lines; a lane from each port place's gate to the town's roads
   const margin = PORT_LANE.margin,
-    feet = moved.map((site) => {
-      // its rect and margin, and its stair down from the gate before its front
-      const rect = site.shore.rect.map((edge, i) => edge + (i < 2 ? -margin : margin)),
-        front = FRONT_SIDE[site.turn ?? 0];
-      rect[front] += (front < 2 ? -1 : 1) * stairRun(site.shore.ground.gate ?? 0);
-      return rect.map((edge, i) => edge + (i % 2 ? originZ : originX));
-    });
+    feet = [
+      ...standing.map((site) => {
+        // its rect and margin, and its stair down from the gate before its front
+        const rect = site.shore.rect.map((edge, i) => edge + (i < 2 ? -margin : margin)),
+          front = FRONT_SIDE[site.turn ?? 0];
+        rect[front] += (front < 2 ? -1 : 1) * stairRun(site.shore.ground.gate ?? 0);
+        return rect;
+      }),
+      ...(harbour ? [...(harbour.plan.square ? [harbour.plan.square] : []), ...harbour.plan.boats.map((boat) => boat.rect)] : []),
+    ].map((rect) => rect.map((edge, i) => edge + (i % 2 ? originZ : originX)));
   const clear = (/** @type {number} */ localX, /** @type {number} */ localZ) => feet.some((rect) => localX >= rect[0] && localX <= rect[2] && localZ >= rect[1] && localZ <= rect[3]);
   let lanes = 0;
   if (roadLine) {
@@ -122,6 +127,8 @@ export function standPortsOnShore({ sites, ground = null, dfLocation, locOrigin,
       }
       return most;
     };
+    // the quarter's paths under its cobbles, so no blade grows through them
+    for (const [startX, startZ, endX, endZ] of harbour?.plan.paths ?? []) lanesOut.push([(originX + startX) / tileM, (originZ + startZ) / tileM, (originX + endX) / tileM, (originZ + endZ) / tileM, HARBOUR_PAVING.half / tileM]);
     for (const site of moved) {
       const foot = PORT_FOOT[site.kind],
         [gateX, gateZ] = siteToLocation(site, PORT_GATES[site.kind].x, foot.hz + 2 + stairRun(site.shore.ground.gate ?? 0));
@@ -146,5 +153,60 @@ export function standPortsOnShore({ sites, ground = null, dfLocation, locOrigin,
     lanes = lanesOut.length;
     stampWays(roadLine, { lanes: lanesOut, fields });
   }
-  return { sites: placed, clear, lanes };
+  return { sites: placed, clear, lanes, harbour: harbour?.sites ?? null };
+}
+
+/** A place's platform on the land: its floor's lift over the ground at its middle and the ground round its edges. */
+function standOnPlatform(/** @type {any} */ site, /** @type {(x: number, z: number) => number} */ height, /** @type {number} */ level, /** @type {number} */ seaY) {
+  site.shore.lift = level - height(site.x, site.z);
+  site.shore.ground = platformGround(site, height, level, seaY);
+}
+
+/**
+ * THE HARBOUR QUARTER of a port standing apart from its town (world/harbourQuarter.js): laid round its yard where the
+ * yard stands HARBOUR.apart from the town's blocks, else round its light - its buildings on their platforms, its lamps,
+ * well and boats on the ground, and its paving - each a place the port's host stands (`sites`), keyed off the town's map
+ * id; null where it stands by its town or nothing fits.
+ * @param {{ grid: any, land: any, placed: any[], moved: any[], town: number[], seaY: number, dfLocation: any }} o
+ */
+function harbourOf({ grid, land, placed, moved, town, seaY, dfLocation }) {
+  const apart = (/** @type {any} */ site) => rectGap(site.shore.rect, town) >= HARBOUR.apart;
+  const anchor = moved.find((site) => site.kind === 'shipyard' && apart(site)) ?? moved.find((site) => site.kind === 'lighthouse' && apart(site));
+  if (!anchor) return null;
+  const others = placed
+    .filter((site) => site !== anchor && placeFoot(site.kind))
+    .map((site) => site.shore?.rect ?? rectOfPlace(site));
+  const foot = /** @type {{ hx: number, hz: number }} */ (placeFoot(anchor.kind));
+  const plan = planHarbour({
+    grid,
+    anchor: { ...anchor, rect: anchor.shore.rect },
+    others,
+    town,
+    gate: [gateOf(anchor.kind).x, foot.hz + stairRun(anchor.shore.ground.gate ?? 0)],
+    footOf: placeFoot,
+    kinds: anchor.kind === 'shipyard' ? YARD_QUARTER : LIGHT_QUARTER,
+  });
+  if (!plan) return null;
+  const mapId = (dfLocation.mapTableData?.mapId ?? 0) >>> 0,
+    owner = { mapId, regionIndex: anchor.regionIndex, race: anchor.race, townName: anchor.townName },
+    sites = [],
+    buildings = [];
+  plan.buildings.forEach((b, i) => {
+    const site = { ...owner, kind: b.kind, key: `${mapId}:harbour:${b.kind}:${i}`, x: b.x, z: b.z, turn: b.turn, yaw: b.yaw, shore: { level: b.level, low: b.low, rect: b.rect } };
+    standOnPlatform(site, land.height, b.level, seaY);
+    buildings.push(site);
+    sites.push(site);
+  });
+  plan.lamps.forEach(([x, z], i) => sites.push({ ...owner, kind: 'lamp', key: `${mapId}:harbour:lamp:${i}`, x, z, turn: 0, yaw: 0 }));
+  if (plan.well) sites.push({ ...owner, kind: 'well', key: `${mapId}:harbour:well`, x: plan.well[0], z: plan.well[1], turn: 0, yaw: 0 });
+  plan.boats.forEach((boat, i) => sites.push({ ...owner, kind: 'boat', key: `${mapId}:harbour:boat:${i}`, x: boat.x, z: boat.z, turn: boat.turn, yaw: boat.yaw }));
+  const base = land.height(plan.focus[0], plan.focus[1]);
+  sites.push({ ...owner, kind: 'paving', key: `${mapId}:harbour:paving`, x: plan.focus[0], z: plan.focus[1], turn: 0, yaw: 0, paving: buildHarbourPaving(plan, land.height, base) });
+  return { plan, sites, buildings };
+}
+/** A port place standing on its town's ground: its footprint's rect from its middle and turn. @param {any} site */
+function rectOfPlace(site) {
+  const foot = /** @type {{ hx: number, hz: number }} */ (placeFoot(site.kind)),
+    [halfX, halfZ] = (site.turn ?? 0) % 2 ? [foot.hz, foot.hx] : [foot.hx, foot.hz];
+  return [site.x - halfX, site.z - halfZ, site.x + halfX, site.z + halfZ];
 }

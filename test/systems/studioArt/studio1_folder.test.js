@@ -179,7 +179,7 @@ test('STUDIO1 F6: the slots - every model the port paints itself, each key read 
   assert.equal(wagons.find((s) => s.key === '38181_1-0').fileName, '38181_1-0--cart-side-boards-weathered-oak.png');
   // the doors: a painted model's host paints through wearPainted; a vendor one's stands on the texture door
   const src = (f) => readFileSync(join(ROOT, 'src', f), 'utf8');
-  const DOORS = { wagons: ['scenes/horseCartPool.js', 'WAGON_ARCHIVE'], yards: ['scenes/merchantYardsHost.js', 'YARD_ARCHIVE'], port: ['scenes/portHost.js', 'PORT_ARCHIVE'], lefay: ['scenes/lefayMonumentHost.js', 'LEFAY_ARCHIVE'] };
+  const DOORS = { wagons: ['scenes/horseCartPool.js', 'WAGON_ARCHIVE'], yards: ['scenes/merchantYardsHost.js', 'YARD_ARCHIVE'], port: ['scenes/portHost.js', 'archive'], lefay: ['scenes/lefayMonumentHost.js', 'LEFAY_ARCHIVE'] };
   const STANDS = {
     galleon: ['world/ships/galleonArt.js', /addVendorTextures\(shipStandIns\(\{ archive: GALLEON_ARCHIVE,/],
     carrack: ['world/ships/carrackArt.js', /addVendorTextures\(shipStandIns\(\{ archive: CARRACK_ARCHIVE,/],
