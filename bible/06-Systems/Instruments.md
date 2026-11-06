@@ -40,7 +40,7 @@ the note sounds; the Tambourine strikes in four frames or shakes for its stroke'
 mirrored.
 
 **The art** (`tools/sprite-forge/instruments.py`, `tools/sprite-forge/fpinstruments.py`). Each instrument is made
-from numbers: the Lute's bowl of eleven staves in two woods, its spruce belly and carved rose, its fretted neck and
+from numbers: the Lute's bowl of narrow staves and dark spacers, its spruce belly and carved rose, its fretted neck and
 bent-back pegbox; the Flute's boxwood tube with bone rings; the Recorder's pearwood pipe with its beak and window; the
 Tambourine's bent-wood hoop, vellum head, brass tacks and five pairs of jingles. Both arms are the climbing hands' arm
 in its glove and sleeve, the right a true mirror of the left. An open hand is set by its knuckles and its elbow, low and to its side in the eye's own space; each fingertip and thumb is
@@ -64,7 +64,7 @@ D Dorian, F and C cross-fingered and the octave overblown, and the Recorder's wi
 **The shading.** The instruments are lit as our hands are, in the climbing hands' light. Each instrument's materials
 are graded on its own render onto Daggerfall's tones for their like (`fpinstruments.py` `TONES`): the Lute's staves and
 the Recorder's pearwood onto the battleaxe's haft, the Lute's belly, the Flute's boxwood and the Tambourine's vellum
-onto the held map's parchment. The Lute's two woods of staves share one grade, so the pale staves stay pale. Gut, bone,
+onto the held map's parchment. The Lute's staves and their spacers share one grade, so the spacers stay dark. Gut, bone,
 brass, ebony and the rose keep their own colours for the palette snap. The icons are each instrument alone, rendered at
 their own size and outlined dark as Daggerfall's are.
 

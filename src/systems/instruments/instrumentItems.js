@@ -67,7 +67,7 @@ registerCustomTemplates(INSTRUMENT_TEMPLATES);
 
 /** What each is, under its name. */
 export const INSTRUMENT_LORE = Object.freeze({
-  lute: 'A lute with a bowl of eleven staves and a pegbox bent back. Six gut strings run over its carved rose. Bards play it in every court and tavern.',
+  lute: 'A lute with a bowl of many narrow staves and a pegbox bent back. Six gut strings run over its carved rose. Bards play it in every court and tavern.',
   flute: 'A boxwood flute, held to the side and blown across its mouth hole. It has six finger holes and bone rings at its joints.',
   recorder: 'A pearwood recorder, blown through its beak. It has seven holes in front and one for the thumb. It is a shepherd\'s pipe, easy to learn.',
   tambourine: 'A frame drum of bent wood and vellum, with five pairs of brass jingles in its hoop. Strike it or shake it to keep the beat.',

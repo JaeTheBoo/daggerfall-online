@@ -30,12 +30,12 @@ HANDS = 'CLIMB'   # the spec whose hands these are: their size and their colours
 ARM_MATS = fparm.mats()   # the sleeve and the glove, after each instrument's own materials
 
 # ---- the Lute -------------------------------------------------------------------------------------------------------
-# a bowl of eleven staves in two woods, a flat spruce belly with a carved rose, a fretted neck and a pegbox bent back,
+# a bowl of narrow staves with dark spacers between, a flat spruce belly with a carved rose, a fretted neck and a pegbox bent back,
 # six gut strings from the bridge to the nut
 LUTE = {
     'body_len': 0.46,    # the belly from the tail to the neck
     'body_w': 0.31,      # its width at its widest
-    'body_d': 0.15,      # the bowl's depth there
+    'body_d': 0.125,     # the bowl's depth there
     'waist': 0.4,        # the widest point's share of the belly's length from the tail
     'neck_len': 0.3,
     'neck_w0': 0.062,    # the neck's width at the body, narrowing to `neck_w1` at the nut
@@ -43,7 +43,8 @@ LUTE = {
     'neck_d': 0.026,     # how far its back stands behind the belly
     'box_len': 0.16,     # the pegbox's length and its bend back from the neck, degrees
     'box_bend': 72.0,
-    'ribs': 11,
+    'ribs': 21,
+    'spacer': 0.1,       # a spacer's share of a rib's width, either side of each joint
     'rose_at': 0.66,     # the rose's centre as a share of the belly's length, and its radius
     'rose_r': 0.046,
     'bridge_at': 0.16,
@@ -156,19 +157,28 @@ def _rows(n):
 
 
 def lute_bowl(S):
-    """The bowl: `ribs` staves from the tail to the neck, each its own flat strip across, the two woods by turns. Each
-    section is half an ellipse, the belly's half-width across and `body_d` deep where widest."""
+    """The bowl: `ribs` narrow staves of one wood from the tail to the neck, a thin dark spacer let in along each joint
+    and round the rim, as a lute's back is built. Each section is half an ellipse, the belly's half-width across and
+    `body_d` deep where widest; each stave is gently rounded across, so the back reads as ribs, never as a few broad
+    facets."""
     s = _rows(26)
     hw = lute_half(S, s)
     d = S['body_d'] * (hw / (S['body_w'] / 2)) ** 0.85
     z = s * S['body_len']
-    pieces = []
+    edge = lambda a: np.stack([hw * np.sin(a), -d * np.cos(a), z], axis=1)   # noqa: E731
+    strip = lambda angles: axes._grid(np.stack([edge(a) for a in angles], axis=1))   # noqa: E731
     n = S['ribs']
+    w = np.pi / n
+    sp = S['spacer'] * w
+    pieces = []
     for j in range(n):
-        a0, a1 = -np.pi / 2 + np.pi * j / n, -np.pi / 2 + np.pi * (j + 1) / n
-        edge = lambda a: np.stack([hw * np.sin(a), -d * np.cos(a), z], axis=1)   # noqa: E731
-        v, t = axes._grid(np.stack([edge(a0), edge(a1)], axis=1))
-        pieces.append((v, t[:, ::-1], j % 2))
+        a0, a1 = -np.pi / 2 + w * j, -np.pi / 2 + w * (j + 1)
+        v, t = strip(np.linspace(a0 + sp, a1 - sp, 3))   # the stave
+        pieces.append((v, t[:, ::-1], 0))
+    for j in range(n + 1):   # the spacers: along each joint, and the rim's at either end
+        a = -np.pi / 2 + w * j
+        v, t = strip([max(a - sp, -np.pi / 2), min(a + sp, np.pi / 2)])
+        pieces.append((v, t[:, ::-1], 1))
     return pieces
 
 
@@ -954,13 +964,13 @@ def _vellum(name):
 
 
 def palette():
-    """The instruments' materials beside the weapons': the Lute's two woods of staves, its spruce belly, rose, ebony,
+    """The instruments' materials beside the weapons': the Lute's staves and dark spacers, its spruce belly, rose, ebony,
     gut and bone; the Flute's boxwood and the Recorder's pearwood; the Tambourine's bent wood and vellum; the dark of
     a hole. Brass is the tools' (lifetools.palette)."""
     import materials
     return {
-        'ribpale': axes.wood('ribpale', (0.32, 0.17, 0.06), (0.58, 0.36, 0.15), scale=(150.0, 150.0, 5.0)),
-        'ribdark': axes.wood('ribdark', (0.11, 0.045, 0.02), (0.28, 0.12, 0.05), scale=(150.0, 150.0, 5.0)),
+        'ribpale': axes.wood('ribpale', (0.26, 0.13, 0.05), (0.4, 0.22, 0.09), scale=(220.0, 220.0, 5.0)),
+        'ribdark': axes.wood('ribdark', (0.07, 0.035, 0.018), (0.16, 0.08, 0.035), scale=(150.0, 150.0, 5.0)),
         'soundboard': axes.wood('soundboard', (0.55, 0.42, 0.23), (0.6, 0.46, 0.26), scale=(90.0, 90.0, 3.0)),
         'rose': _rose('rose'),
         'ebony': materials.plain('ebony', (0.045, 0.028, 0.018), rough=0.45, spec=0.4),
