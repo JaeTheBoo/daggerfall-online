@@ -36,6 +36,7 @@ import { foragingCustomItemsForGroup, lootTemplate, PROFESSION_TOOL_HOW } from '
 import { FORAGING_GROUP, FT } from '../../src/systems/foraging/foragingLaw.js';
 import { templateByIndex } from '../../src/systems/item/itemTemplates.js';
 import { _resetModSettings, setModSetting } from '../../src/systems/modSettings.js';
+import { INSTRUMENT_KINDS } from '../../src/systems/instruments/instrumentIds.js';
 
 function online(fn) {
   const had = Object.getOwnPropertyDescriptor(globalThis, 'location');
@@ -44,17 +45,21 @@ function online(fn) {
 }
 
 test('TOOLS1: every tool\'s frames are served, each state\'s frames one canvas, its table standing it on the 320 x 200 screen with a working point a frame', () => {
-  assert.deepEqual(Object.keys(TOOL_FORGE), ['woodaxe', 'pickaxe', 'knife', 'sickle', 'spade', 'basket', 'rod', 'gather']);
-  assert.equal(toolForgeFiles().length, 2 * 6 + 2 * 6 + 6 + 5 + 18 + 5);
-  assert.deepEqual(toolTableFiles().length, 8);
+  assert.deepEqual(Object.keys(TOOL_FORGE), ['woodaxe', 'pickaxe', 'knife', 'sickle', 'spade', 'basket', 'rod', 'gather',
+    'lute', 'flute', 'recorder', 'tambourine']);   // the bard's instruments ride the tools' art (systems/instruments/)
+  assert.equal(toolForgeFiles().length, 2 * 6 + 2 * 6 + 6 + 5 + 18 + 5 + 5 + 9 + 9 + 9);
+  assert.deepEqual(toolTableFiles().length, 12);
   assert.equal(toolTableFile('rod'), 'art/tools/rod/frames.json');
   assert.equal(existsSync('public/art/tools/rod/tips.json'), false, 'the rod\'s tip is its working point');
   for (const [tool, states] of Object.entries(TOOL_FORGE)) {
     const table = JSON.parse(readFileSync(`public/${toolTableFile(tool)}`, 'utf8'));
     for (const [state, n] of Object.entries(states)) {
       const { rect, points } = table[state];
-      assert.equal(points.length, n, `${tool} ${state}: a point a frame`);
-      for (const [u, v, d] of points) assert.ok(Number.isFinite(u) && Number.isFinite(v) && d > 0, `${tool} ${state}: ${u},${v},${d}`);
+      if (INSTRUMENT_KINDS.includes(tool)) assert.equal(points, null, `${tool} ${state}: an instrument works no mark`);
+      else {
+        assert.equal(points.length, n, `${tool} ${state}: a point a frame`);
+        for (const [u, v, d] of points) assert.ok(Number.isFinite(u) && Number.isFinite(v) && d > 0, `${tool} ${state}: ${u},${v},${d}`);
+      }
       // drawn TOOL_REACH past each edge: the canvas may run that far off the screen, never farther
       assert.ok(rect[0] >= -TOOL_REACH && rect[1] >= -TOOL_REACH && rect[0] + rect[2] <= 320 + TOOL_REACH && rect[1] + rect[3] <= 200 + TOOL_REACH, `${tool} ${state}: ${rect}`);
       const sizes = Array.from({ length: n }, (_, k) => {

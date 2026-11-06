@@ -468,6 +468,12 @@ WEAPONS['shield'] = {'parts': {kind: fpshield.part_for(kind) for kind in fpshiel
                      'girth': lambda S, part: 0.4, 'root_r': lambda S, part: 0.2, 'root_seen': True}
 
 
+# the bard's instruments in both hands: the Lute, the Flute, the Recorder and the Tambourine, each with our two arms one
+# part made again at each pose's numbers (instruments.py)
+import instruments  # noqa: E402
+WEAPONS.update(instruments.weapons())
+
+
 def girth(weapon, S=None, part=None):
     """About how wide a part draws across its root's end, metres: what a seed reads its depth from."""
     S = S or SHAPE
@@ -568,6 +574,7 @@ def palette():
     return {
         **fpbow.palette(),
         **lifetools.palette(),
+        **instruments.palette(),
         'staff': _diffuse(_staff_wood()),
         'ferrule': _diffuse(materials.plain('ferrule', (0.55, 0.55, 0.55), rough=0.7)),
         **fpdagger.palette(),

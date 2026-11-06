@@ -120,6 +120,8 @@ import { techniqueHands } from '../technique/techniqueFx.js';   // TECH-FX: a te
 import { playerHarmedWithin } from '../../systems/harmMark.js';   // RIFLE-STANCE: a foe's harm on the player - the fight a long gun's aim reads
 import { RIFLE_EASE } from '../gun/rifleStance.js';
 import { drawnPiece } from '../../net/appearanceLaw.js';   // APPEARANCES: a held weapon's look
+import { keepInstrument, instrumentHand, heldInstrument } from '../../systems/instruments/instrumentPlay.js';   // INSTRUMENTS: the one up, in both hands
+import { installInstrumentKeys } from '../../ui/instrumentKeys.js';   // INSTRUMENTS: its eight note keys
 
 /**
  * TR2: THE ARMS-BUILD OPTS, ONE HOME. The pause card and the Test
@@ -678,6 +680,7 @@ export function createWeaponRig({ renderer, canvas, fetchBytes, palette, audio, 
   const shield = createShieldWidget({ textures: shieldWidgetTextures, audio });
   const climbHands = createClimbHands({ renderer });   // CLIMB-HANDS: Mac's two paintings on the wall, the sprite lane's (combat/climbHands.js)
   const toolHands = createToolHands({ renderer, palette: () => palette });   // the life skills' tools, the forge's own (combat/toolArt.js)
+  installInstrumentKeys();   // INSTRUMENTS: once a page, the first rig's: the note keys while one is up
   let _shieldTime = 0;   // SW1: Unity's Time.time, for the bob's phase
   // SW1: the sprite, uploaded once per index and kept. The door answers
   // a promise, so the first frame that wants a sprite asks for it and
@@ -1958,6 +1961,16 @@ export function createWeaponRig({ renderer, canvas, fetchBytes, palette, audio, 
       // rather than cutting (CLIMB_LOWER_TAU): the hands leave the hilt for the stone and come back to it.
       const camNow = camera?.() ?? null;
       const climbing = _climbing = !!camNow?.climbing;
+      // INSTRUMENTS: one up takes both hands, the weapon put away silently as it rises;
+      // drawing a weapon, readying a spell, a climb, an act's tool or the instrument leaving the pack lowers it
+      keepInstrument({
+        sheathed: playerWeapon.sheathed,
+        sheathe: () => { if (!playerWeapon.sheathed) playerWeapon.toggleSheath(); },
+        spell: spellArmed() || fpsSpellCasting.isPlayingAnim,
+        climbing,
+        act: !!actTool(),
+        carried: !entity || !heldInstrument() || (entity.items ?? []).includes(heldInstrument()?.item),
+      });
       // AUDIT CLIMB-HANDS: THE WEAPON AND THE HANDS ARE NEVER ON THE SCREEN TOGETHER. The weapon stays down while a hand
       // shows (it comes back once they are off the screen) and the hands come up once it is half down
       // (CLIMB_HANDS_AFTER). The classic lane's alone: the Morrowind arms and the third-person body take the climb
@@ -2390,7 +2403,7 @@ export function createWeaponRig({ renderer, canvas, fetchBytes, palette, audio, 
       // is asked by). The shield, the torch hand and the weapon are down for the act's length, as the held map's
       // classic lane takes them (MAP-WEAPON). Above every sheathe gate: a sheathed player still holds the Sickle. The
       // Morrowind lane keeps its stance (its arm draws a modelled weapon, not a sprite - PROF0 22 names it).
-      const tool = c && !paralyzed && !fpArm.active() && !eotbHidesWeapon() ? actTool() ?? toolClipHand() : null;
+      const tool = c && !paralyzed && !fpArm.active() && !eotbHidesWeapon() ? actTool() ?? instrumentHand() ?? toolClipHand() : null;   // INSTRUMENTS: an instrument in both hands, the tools' art drawing it
       if (tool) {
         // the tool's own forged frames once they are in; till then a tool Daggerfall drew as a weapon is that weapon
         const view = tool.line || tool.target || tool.free ? { cam: camera?.(), fov: fieldOfView(), viewport: renderer?.worldViewportRect ?? null, aspect: renderer?.worldProjAspect ?? null } : null;   // the rod's float, and a tool's mark, seen through the world's lens

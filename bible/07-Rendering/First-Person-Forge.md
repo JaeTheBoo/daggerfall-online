@@ -7,8 +7,9 @@ WEAPON01.CIF, WEAPON02.CIF, WEAPON04.CIF, WEAPON05.CIF, WEAPON06.CIF, WEAPON07.C
 WEAPON10.CIF are forged: the staff's swings, the dagger in its gauntleted fist, the long blade every sword swings, from
 the tanto to the dai-katana, the mace, the flail, the warhammer, the battleaxe, the bow's shot, and the bare-handed
 fighter's punches and kicks. So are the climbing arms, opening and closing on the wall, the held map, our hands holding
-the travel map's sheet, and the life skills' seven tools in the hand. It is the sprite forge's workflow
-(`07-Rendering/Sprite-Forge.md`) turned on the first-person view.
+the travel map's sheet, and the life skills' seven tools and the bard's four instruments in the hand.
+
+It is the sprite forge's workflow (`07-Rendering/Sprite-Forge.md`) turned on the first-person view.
 
 ## How it works
 
@@ -205,6 +206,17 @@ the travel map's sheet, and the life skills' seven tools in the hand. It is the 
   wicker the warhammer's haft. The Wood-Axe and the Pick-Axe take each frame's own metal tones from Daggerfall's same
   frame, so a frame lit dim or bright is as dim or bright as Daggerfall drew it. So shadows fall as deep and glints flare
   as bright as Daggerfall's, whatever light a keyed tool is drawn in.
+- **The instruments.** `tools/sprite-forge/instruments.py` makes the Lute, the Flute, the Recorder and the Tambourine
+  from numbers, each with both our arms in one part, made again at each pose (`fpmodel.WEAPONS`). The arms are the
+  climbing hands', in their colours and light. A fist closes on the Lute's neck and the Tambourine's hoop as the
+  torch's does (`fist_on`). An open hand is aimed from its elbow, set low and to its side in the eye's space
+  (`ELBOWS`), onto its knuckles on the instrument; each finger then closes until it touches (`wrap`), and a finger is
+  lifted where its note leaves a hole open. No Daggerfall frame holds an instrument: the poses are keyed by hand
+  (`specs/<KIND>-fit.json`).
+- **The instruments' shading.** `tools/sprite-forge/fpinstruments.py` grades each instrument on its own render, as
+  the tools are graded (`TONES`): dark woods onto the battleaxe's haft, pale woods and the vellum onto the held map's
+  parchment, materials graded together sharing one grade. Gut, bone, brass and ebony keep their own colours for the
+  palette snap. The icons are each instrument alone, rendered at their own size and outlined dark (`icon`).
 - **The mace.** `tools/sprite-forge/maces.py` makes it: a wooden haft from the hand, a metal collar round its top, a
   round core over the collar, flat flanges standing round the core, and a short spike on top. Each flange is a plate cut
   to a polygon, as an axe's bit is (`axes.py` `plate`): its corners stand at set angles about its centre on the core,
@@ -646,6 +658,9 @@ the travel map's sheet, and the life skills' seven tools in the hand. It is the 
   the Spade digs once when its Use digs (`playToolClip`). `src/combat/toolArt.js` snaps each frame to the palette, dyes
   it as Iron and draws it at its rect; a left hand mirrors all but the one-way swings. Until a tool's frames are in, a
   tool an act drew as a weapon is drawn as that weapon.
+- **The instruments' frames.** `fpinstruments.py --out public/art/tools` writes them beside the tools', with their
+  tables (no working point), and the tools' art draws them (`src/combat/toolArt.js`). `--icons public/art/instruments`
+  writes the pack's pictures (`src/systems/instruments/instrumentItems.js`).
 - **Tools on their marks.** A hand may carry a mark in the world (`target`), seen through the world's lens
   (`src/combat/toolAim.js`). The frame is moved so its working point stands on it, at most `TOOL_REACH` (the forge's
   `OVER`) each way, so no cut edge shows; a hand naming one frame (`onto`) is seated by it, the rest moving from there,
@@ -779,6 +794,12 @@ python -I tools/sprite-forge/fpforge.py --spec tools/sprite-forge/specs/WEAPON09
 python -I tools/sprite-forge/fpbowtypes.py --out public/art/studio/forge/WEAPON09
 python -I tools/sprite-forge/fpbowlayers.py --out public/art/studio/forge/WEAPON09
 python -I tools/sprite-forge/bowpics.py --out public/art/studio/forge/bows --samples 64
+```
+
+The instruments are keyed, not fitted; their frames and icons render in one run (`--kinds` limits it):
+
+```
+python -I tools/sprite-forge/fpinstruments.py --out public/art/tools --icons public/art/instruments --samples 128
 ```
 
 The torch and the shields are fitted to the mods' pictures, then rendered in layers. A shield's pose is fitted from
