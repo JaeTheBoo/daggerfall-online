@@ -150,7 +150,7 @@ test('TEX1 every door converts at the door: no module under src/ imports toColor
     assert.ok(!/colors: (img|sib\.texture\.image)\.data/.test(rd(host)), `${host}: no re-wrap at the site`);
   }
   // the contract each torch door documents is the one it answers
-  assert.match(rd('src/systems/handheldTorches.js'), /loadSprite\(record, frame\) -> Promise<\{width, height, colors\} \| null>/);
+  assert.match(rd('src/systems/handheldTorches.js'), /loadSprite\(record, frame\) -> Promise<\{width, height, colors, key\?\} \| null>/);
   assert.match(rd('src/systems/seasonsIliacBayAssets.js'), /`\{ width, height, colors \}` RGBA in getColor32 \(bottom-up\) order/);
 });
 
