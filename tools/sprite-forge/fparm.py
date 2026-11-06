@@ -132,6 +132,8 @@ def _mail_sleeve(k, r, cuff_z):
 # vambrace's or a mail sleeve's plain tube; a glove's wrinkled cuff, or a gauntlet's or a mail glove's still one
 GARMENTS = {
     'linen': {'layer': 'arm', 'mat': 'linen', 'make': 'sleeve'},
+    # a leather sleeve in the set's under-leather (the thieves' jacket sleeve), as its kick's leggings are
+    'leather_sleeve': {'layer': 'arm', 'mat': 'legging', 'make': 'sleeve'},
     'gauntlet': {'layer': 'hand', 'mat': 'gauntlet', 'make': 'glove'},
     'vambrace': {'layer': 'arm', 'mat': 'plate', 'make': 'vambrace'},
     'mail_sleeve': {'layer': 'arm', 'mat': 'mail', 'make': 'mail_sleeve'},
