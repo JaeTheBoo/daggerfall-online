@@ -59,7 +59,7 @@ export function createGsFoesHost(session, modes, { send, log = console.info }) {
   let shots = 0;
   const routed = new WeakSet();
   const inDungeon = () => modes?.mode === 'dungeon';
-  setShotDoor((shaft, drawMs) => live && inDungeon() && (carriedShaft(shaft) || send(gsShotOf(shaft, drawMs, ++shots))));
+  setShotDoor((shaft, drawMs, offHand) => live && inDungeon() && (carriedShaft(shaft) || send(gsShotOf(shaft, drawMs, ++shots, offHand))));
 
   if (typeof modes?.setDungeonAuthority === 'function') {
     const own = modes.setDungeonAuthority.bind(modes);

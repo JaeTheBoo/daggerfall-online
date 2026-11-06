@@ -31,6 +31,7 @@ import { GS_FOES_MS } from '../../src/net/gsWire.js';
 import { dungeonRespawnMsAt, dungeonRespawnDue, sweepRespawns, RESPAWN_SWEEP_S } from '../../src/systems/dungeon/dungeonRespawn.js';
 import { XF_WHOLE, XF_STANDING, REST_ASK_GAP_MS } from '../../src/systems/dungeon/roomEncounters.js';
 import { stockSheet } from './character.js';
+import { rollAsSeat } from './seatRolls.js';
 import { RestEncounters } from './restEncounters.js';
 import { installRoomMods, foeTexture } from './mods.js';
 import { magicFiles } from './magicFiles.js';
@@ -408,7 +409,7 @@ export class RoomFoes {
       if (!bank) f.banks.set(seat, (bank = { n: SWING_BANK, at: nowMs }));
       if (!take(bank, nowMs, 1 / SWING_FLOOR_S, SWING_BANK)) return this._refuse(s);
       seat.sheet ??= stockSheet();
-      dmg = calculateAttackDamage(seat.sheet, f.entity, { weapon: weaponOf(seat.sheet), rolls: this.rolls });
+      dmg = rollAsSeat(seat.sheet, f.entity, () => calculateAttackDamage(seat.sheet, f.entity, { weapon: weaponOf(seat.sheet), rolls: this.rolls }));
     }
     s.landed++;
     this._land(f, seat, Math.max(0, dmg), nowMs);

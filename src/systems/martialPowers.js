@@ -104,6 +104,35 @@ const fresh = () => ({
 });
 let _s = fresh();
 let _carry = new WeakMap(); // a weapon's (or my fists') per-cent fraction, carried to its next blow
+let _seat = null; // the game server's seat whose blow is rolled now (asMartialSeat), or null
+
+/**
+ * One game-server seat's memory of its path, kept as the session keeps its own: the seat's `sheet` (another machine's,
+ * so no fold meant for the local player runs on it) and `view`, the sheet as its own client reads it.
+ */
+export const martialSeatMemory = (sheet, view) => ({ sheet, view, state: fresh(), carry: new WeakMap() });
+/**
+ * Runs `fn`, the game server's roll of a seat's blow, with that seat's `memory` as the session's: a blow on the seat's
+ * sheet is weighed by its path as its client weighs it, and its windows and stacks are that seat's alone. Answers what
+ * `fn` answers.
+ */
+export function asMartialSeat(memory, fn) {
+  const was = _seat,
+    wasState = _s,
+    wasCarry = _carry;
+  _seat = memory;
+  _s = memory.state;
+  _carry = memory.carry;
+  try {
+    return fn();
+  } finally {
+    _seat = was;
+    _s = wasState;
+    _carry = wasCarry;
+  }
+}
+/** The blow's attacker as its path reads it: a served seat's sheet read as its client reads it. */
+const asSeat = (attacker) => (_seat !== null && attacker === _seat.sheet ? _seat.view : attacker);
 let _say = (line) => {
   hudText(line);
 };
@@ -225,7 +254,8 @@ export function martialBlowPct(attacker, target, info = null) {
   return mentorScaled(attacker, Math.min(MARTIAL_BLOW_MOST, pct)); // MENTOR2
 }
 /** THE BLOW (entityMods.js registerWeaponBlowMod): my blow at a foe, the fraction carried. */
-export function martialBlow(weapon, damage, attacker, target, info) {
+export function martialBlow(weapon, damage, striker, target, info) {
+  const attacker = asSeat(striker);
   if (!(damage > 0) || !attacker?.isPlayer || attacker.peer || !foeOf(target)) return damage;
   const pct = blowRoom(martialBlowPct(attacker, target, info), 'martial'); // POWER-CEILING
   if (!(pct > 0)) return damage;

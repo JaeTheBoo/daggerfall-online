@@ -7,22 +7,29 @@ import { performance } from 'node:perf_hooks';
 import { WebSocket } from 'ws';
 import { mintToken, importPublicKeyB64 } from '../../src/net/identityToken.js';
 import { readGsShot, readGsHarm, encodeFrame, GS_SHOT_ID_MAX, GS_SHOT_DRAW_MS_MAX, GS_SHOT_SHAFTS_MAX } from '../../src/net/gsWire.js';
-import { registerFormulaOverride } from '../../src/combat/formulas.js';
+import { registerFormulaOverride, calculateAttackDamage } from '../../src/combat/formulas.js';
 import { TECHNIQUES, techniqueMult } from '../../src/combat/technique/techniqueRoster.js';
 import { scaleBlowDamage } from '../../src/combat/technique/techniqueBlow.js';
-import { bowFastDamage, bowKindOf } from '../../src/combat/bowBloom.js';
+import { bowFastDamage, bowKindOf, bowShotStamp } from '../../src/combat/bowBloom.js';
 import { volleyShafts } from '../../src/combat/technique/volleyFall.js';
 import { techniqueLineOf } from '../../src/systems/loot/lootRarity.js';
 import { MARTIAL_BY_ID, SIGNATURE_TECHNIQUES } from '../../src/systems/martialPaths.js';
-import { ARROW_FLIGHT_SPEED } from '../../src/systems/spellcast.js';
+import { ARROW_FLIGHT_SPEED, MISSILE_SPEED } from '../../src/systems/spellcast.js';
 import { rrAdjustWeaponHitChanceMod, rrAdjustWeaponAttackDamage } from '../../src/systems/roleplayRealism/rrRealism.js';
 import { createWeapon } from '../../src/combat/enemyEquipment.js';
+import { createPistolet } from '../../src/systems/pistolet.js';
+import { equipItem, EQUIP_SLOTS } from '../../src/systems/equip.js';
+import { OFF_HAND_BLOW } from '../../src/combat/twoHands/handsLaw.js';
+import { playerArrowDamage } from '../../src/combat/arrowFlight.js';
+import { isBackFacing } from '../../src/characters/enemy/enemyMotor.js';
+import { foeGroup } from '../../src/systems/loot/lootPowers.js';
 import { ammoCountFor } from '../../src/systems/inventory.js';
 import { stockSheet } from '../../game-server/src/character.js';
 import { loadGameFiles, dungeonLevel } from '../../game-server/src/levels.js';
-import { RoomFoes, TRAIL_TICKS } from '../../game-server/src/foes.js';
-import { SHOT_FLOOR_S, SHOT_BANK, SHOT_CLOCK_SLACK_MS, shotBow, shotTechnique } from '../../game-server/src/shots.js';
-import { Flights, VS_FOES, FLIGHTS_PER_OWNER_MAX, FLIGHTS_PER_ROOM_MAX } from '../../game-server/src/missiles.js';
+import { RoomFoes, TRAIL_TICKS, weaponOf } from '../../game-server/src/foes.js';
+import { SHOT_FLOOR_S, SHOT_BANK, SHOT_CLOCK_SLACK_MS, SHOT_MEMORY_MS, SHOT_MEMORY_MOST, shotBow, shotTechnique } from '../../game-server/src/shots.js';
+import { Flights, VS_FOES, VS_SEATS, FLIGHTS_PER_OWNER_MAX, FLIGHTS_PER_ROOM_MAX } from '../../game-server/src/missiles.js';
+import { ownView } from '../../game-server/src/seatRolls.js';
 import { colliderOfPlace } from '../../game-server/src/places.js';
 import { createGameServer, CLOSE_BAD_FRAME } from '../../game-server/src/gameServer.js';
 
@@ -35,6 +42,7 @@ const CLASS_ROOM = 'dungeon:m187853213';
 const SHORT_BOW = 129;
 const LONG_BOW = 130;
 const ARROWS = 131;
+const PISTOLET = 562;
 const STILL = { forward: 0, strafe: 0, run: false, autoRun: false, back: false, sneak: false, jump: false, up: false, down: false, crouch: false };
 const TICK_S = 0.05;
 
@@ -70,12 +78,12 @@ function recordSeat(pos, items, rid) {
 }
 const bodiesOf = (seats) => seats.map((seat) => ({ seat, feet: seat.shadow.motor.pos, height: seat.shadow.motor.height }));
 
-/** A shot from the seat's eye at `at`, as the client frames it. */
-function shotAt(n, seat, at, weapon = [LONG_BOW, 0], { from = null, dr = 1000 } = {}) {
+/** A shot from the seat's eye at `at`, as the client frames it; `oh` says the client loosed it from the off hand. */
+function shotAt(n, seat, at, weapon = [LONG_BOW, 0], { from = null, dr = 1000, oh = 0 } = {}) {
   const o = from ?? seat.shadow.motor.eye;
   const d = [at[0] - o[0], at[1] - o[1], at[2] - o[2]];
   const l = Math.hypot(d[0], d[1], d[2]);
-  return readGsShot({ t: 'shot', n, o, d: d.map((v) => v / l), dr, w: weapon });
+  return readGsShot({ t: 'shot', n, o, d: d.map((v) => v / l), dr, w: weapon, ...(oh ? { oh } : {}) });
 }
 
 /** Every shot in the air flown out, the room's foes holding still. */
@@ -288,7 +296,7 @@ test('shots: stepped, a foe with a bow looses at its sprite\'s shaft frame and i
   assert.ok(f.a > 0, 'its loose streamed, so every client draws the shaft');
 });
 
-test('flights: the core keeps an owner and a room to their caps, dropping the oldest, and a full room steps cheaply', (t) => {
+test('flights: the core keeps an owner and a room to their caps, dropping the owner\'s own oldest, and a full room steps cheaply', (t) => {
   const collider = walled();
   const ended = [];
   const flights = new Flights({ collider });
@@ -299,9 +307,17 @@ test('flights: the core keeps an owner and a room to their caps, dropping the ol
   assert.deepEqual(ended, [['a', 'cap']], 'past its cap, an owner\'s oldest drops');
   assert.equal(first.dead, true);
   for (let o = 0; flights.size < FLIGHTS_PER_ROOM_MAX; o++) flights.launch(spec(`o${o}`, -o));
-  flights.launch(spec('late', 3));
+  assert.equal(flights.launch(spec('late', 3)), null, 'a full room refuses an owner with none of its flights');
+  assert.equal(flights.refused, 1);
   assert.equal(flights.size, FLIGHTS_PER_ROOM_MAX, 'the room holds its cap');
-  assert.deepEqual(ended.at(-1), ['a', 'cap'], 'and drops its oldest for a new one');
+  assert.deepEqual(ended.at(-1), ['a', 'cap'], 'and no other owner\'s flight ends for it');
+  const own = flights.live.find((fl) => fl.owner === 'o5');
+  assert.ok(flights.launch(spec('o5', 4)), 'an owner with a flight in the full room launches');
+  assert.deepEqual([ended.at(-1), own.dead, flights.size], [['o5', 'cap'], true, FLIGHTS_PER_ROOM_MAX], 'and drops its own oldest');
+  flights.forget('a');
+  assert.equal(ended.filter(([owner, why]) => owner === 'a' && why === 'gone').length, FLIGHTS_PER_OWNER_MAX, 'a seat that left has its flights taken');
+  assert.equal(flights.size, FLIGHTS_PER_ROOM_MAX - FLIGHTS_PER_OWNER_MAX);
+  assert.equal(flights.owned.has('a'), false);
   // The cost: a room of 100 foes, each with its trail, and the room's cap of shots kept in the air.
   const foes = [];
   for (let k = 0; k < 100; k++) {
@@ -312,10 +328,10 @@ test('flights: the core keeps an owner and a room to their caps, dropping the ol
   }
   const room = new Flights({ collider });
   let bounds = 0;
-  const meets = room._meets;
-  room._meets = function (...args) {
+  const contact = room._contact;
+  room._contact = function (...args) {
     bounds++;
-    return meets.apply(this, args);
+    return contact.apply(this, args);
   };
   const rolls = seeded(3);
   let hits = 0;
@@ -342,19 +358,50 @@ test('flights: the core keeps an owner and a room to their caps, dropping the ol
   assert.ok(p50 < 2, `a tick of a full room takes ${p50.toFixed(3)} ms`);
 });
 
-test('flights: the grid hands a step the foes the full scan would strike, in the room\'s order, across a cell\'s edge and with no foes laid', () => {
+test('flights: the grid hands a step the foes the full scan would strike, nearest first along it, across a cell\'s edge and with no foes laid', () => {
   const collider = walled();
   const foeAt = (i, x) => ({ i, dead: false, ai: { feet: [x, 0, -10], height: 1.8, radius: 0.45 }, trail: null, trailN: 0 });
-  // The room lists the far foe first: the full scan strikes it first, though the near one stands in the cell before.
+  // The room lists the far foe first, and the near one stands in the cell before: the step strikes the near one first.
   const foes = [foeAt(0, -3.8), foeAt(1, -4.2)];
   const struck = [];
   const flights = new Flights({ collider });
   flights.launch({ owner: 'a', from: [-6, 0.9, -10], dir: [1, 0, 0], speed: 80, vs: VS_FOES, onHit: (_flight, _kind, foe) => (struck.push(foe.i), false) });
   flights.step(TICK_S, foes, []);
-  assert.deepEqual(struck, [0, 1], 'both met in one step, struck in the list\'s order');
+  assert.deepEqual(struck, [1, 0], 'both met in one step, the nearer struck first');
   const empty = new Flights({ collider });
   empty.step(TICK_S, foes, []);
   assert.equal(empty._cells.count, 0, 'a tick with no flight in the air lays nothing');
+});
+
+test('flights: one step that meets a foe and a seat strikes the nearer, never one through the other', () => {
+  const collider = walled();
+  const bodyAt = (x) => ({ dead: false, ai: { feet: [x, 0, -10], height: 1.8, radius: 0.45 }, trail: null, trailN: 0 });
+  const seatOn = (x) => ({ seat: { x }, feet: [x, 0, -10], height: 1.8 });
+  for (const [foeX, seatX, first] of [[-4.6, -3.4, 'foe'], [-3.4, -4.6, 'seat']]) {
+    const struck = [];
+    const flights = new Flights({ collider });
+    const onHit = (_flight, kind) => (struck.push(kind), true);
+    flights.launch({ owner: 'f', from: [-6, 1, -10], dir: [1, 0, 0], speed: 80, vs: VS_FOES | VS_SEATS, onHit });
+    flights.step(TICK_S, [bodyAt(foeX)], [seatOn(seatX)]);
+    assert.deepEqual(struck, [first], `the ${first} in front is struck, and the shaft stops there`);
+  }
+});
+
+test('flights: a player\'s flight meets a foe along its trail, where its client saw it; a foe\'s meets a foe only where it stands now', () => {
+  const collider = walled();
+  // The foe stands 10 m off the line now, and half a second ago stood on it.
+  const trail = new Float64Array(TRAIL_TICKS * 3);
+  for (let k = 0; k < TRAIL_TICKS; k++) trail.set([-4, 0, -10], k * 3);
+  const foe = { dead: false, ai: { feet: [-4, 0, 0], height: 1.8, radius: 0.45 }, trail, trailN: TRAIL_TICKS };
+  const met = (rewind) => {
+    const struck = [];
+    const flights = new Flights({ collider });
+    flights.launch({ owner: 'a', from: [-6, 1, -10], dir: [1, 0, 0], speed: 80, vs: VS_FOES, rewind, onHit: () => struck.push(1) > 0 });
+    flights.step(TICK_S, [foe], []);
+    return struck.length;
+  };
+  assert.equal(met(true), 1, 'a player\'s shot meets the puppet its client drew');
+  assert.equal(met(false), 0, 'a foe\'s shaft passes where the foe no longer stands');
 });
 
 /** A bow whose line is the technique `id`, at `value` per cent. */
@@ -387,8 +434,8 @@ function standing(foes, places) {
     return f;
   });
 }
-/** A shaft from `bow` that rolled `rolled`, weighed by a technique of `mult` and then by the bow, as the client weighs it. */
-const weighedShaft = (bow, rolled, mult) => bowFastDamage({ weapon: bow, fast: 0, pull: bowKindOf(bow).pull }, scaleBlowDamage(rolled, mult));
+/** A technique's shaft from `bow` that rolled `rolled`, weighed by a technique of `mult`: the client stamps no stacks or pull on it. */
+const weighedShaft = (bow, rolled, mult) => bowFastDamage({ weapon: bow }, scaleBlowDamage(rolled, mult));
 /** Every flight the room's shots launch from here on. */
 function launches(foes) {
   const out = [];
@@ -464,7 +511,8 @@ test('shots: one Volley loose carries its shafts - each falls on the client\'s o
     assert.equal(flight.speed, ARROW_FLIGHT_SPEED);
   });
   assert.ok(rolled.length >= 1, 'a shaft falls on the foe under it');
-  assert.equal(f.entity.health, health - rolled.length * weighedShaft(bow, 7, techniqueMult(TECHNIQUES.volley.base, 20)), 'each weighed by the Volley, then by the long bow');
+  assert.equal(f.entity.health, health - rolled.length * weighedShaft(bow, 7, techniqueMult(TECHNIQUES.volley.base, 20)), 'each weighed by the Volley, with no long bow\'s pull');
+  assert.ok(seen.every(({ flight }) => flight.data.fast === 0 && flight.data.pull === 1), 'no shaft of it carries stacks or a pull');
   assert.match(foes.summary(seat), /, 6 shots flown, \d landed, 0 refused$/, 'six rounds spent, none past the record');
 });
 
@@ -489,6 +537,200 @@ test('shots: a Volley is refused past its count, out of its reach, behind a wall
   const why = foes.summary(seat);
   for (const reason of ['more shafts than its technique looses', 'a volley out of its reach', 'a technique before its cooldown']) assert.ok(why.includes(reason), `${reason}: ${why}`);
   assert.ok(foes.summary(plain).includes('a technique its bow does not carry'));
+});
+
+/** Walls for a Volley over a storey: the ground at y 0, and a solid floor at y 4 out to x 2, open air past it. */
+function storeyed(room = CEMETERY) {
+  const ground = [-20, 0, -20, 20, 0, -20, 20, 0, 20, -20, 0, -20, 20, 0, 20, -20, 0, 20];
+  const up = [-20, 4, -20, 2, 4, -20, 2, 4, 20, -20, 4, -20, 2, 4, 20, -20, 4, 20];
+  const down = [-20, 4, -20, 2, 4, 20, 2, 4, -20, -20, 4, -20, -20, 4, 20, 2, 4, 20];
+  return colliderOfPlace({ v: 1, room, buckets: [{ key: 'floor', tris: [...ground, ...up, ...down] }] });
+}
+
+test('shots: a Volley\'s disc must be in the eye\'s sight at its own height, so none falls on a storey below through the floor', { skip }, async () => {
+  const foes = await roomFoes();
+  foes.level = { ...foes.level, collider: storeyed() };
+  standing(foes, [[-8, 0, -8]]);
+  const seat = recordSeat([0, 4, 0], [techniqueBow('volley', 20), quiverOf(40)]);
+  assert.equal(foes.shots.loose(seat, volleyAt(1, [-8, 0, -8]), 1000), null, 'a disc a storey below, under the floor the seat stands on');
+  assert.ok(foes.summary(seat).includes('a volley out of its reach'));
+  assert.ok(foes.shots.loose(seat, volleyAt(2, [-8, 4, -8]), 1000), 'one on the seat\'s own floor');
+  const edge = recordSeat([0, 4, 0], [techniqueBow('volley', 20), quiverOf(40)], 'seat0002');
+  assert.ok(foes.shots.loose(edge, volleyAt(1, [10, 0, 0]), 1000), 'one below, seen past the floor\'s edge');
+});
+
+test('shots: BOW-FAST stacks on the server\'s own gap between a bow\'s shots, and lands as the client\'s stamp does, at a steady rhythm of each bow', { skip }, async (t) => {
+  pinnedRoll(t, 7);
+  const foes = await roomFoes();
+  let base = 1000;
+  for (const [template, gapMs] of [[SHORT_BOW, 500], [SHORT_BOW, 600], [LONG_BOW, 550], [LONG_BOW, 600]]) {
+    base += 100_000;
+    const [f] = standing(foes, [[0, 0, -6]]);
+    const bow = createWeapon(template, 0, () => 0.5);
+    const seat = recordSeat([0, 0, 0], [bow], `seat${template}-${gapMs}`);
+    const served = [];
+    const client = [];
+    for (let k = 0; k < 6; k++) {
+      const nowMs = base + k * gapMs;
+      const stamp = bowShotStamp(bow, nowMs / 1000);
+      const health = f.entity.health;
+      const flight = foes.shots.loose(seat, shotAt(k + 1, seat, [0, 0.9, -6], [template, 0]), nowMs);
+      fly(foes, [seat]);
+      served.push([flight.data.fast, health - f.entity.health]);
+      client.push([stamp.fast, bowFastDamage({ weapon: bow, ...stamp }, 7)]);
+    }
+    assert.deepEqual(served, client, `bow ${template} every ${gapMs} ms: the client's stacks and damage`);
+    assert.deepEqual(client.map(([fast]) => fast), [0, 1, 2, 3, 4, 4], 'the chain stacks to its most');
+  }
+});
+
+test('shots: a technique\'s and a gun\'s shot carry no stacks or pull and leave the bow\'s chain and its clock as they stood', { skip }, async (t) => {
+  pinnedRoll(t, 7);
+  const foes = await roomFoes();
+  standing(foes, [[0, 0, -6]]);
+  const seat = recordSeat([0, 0, 0], [techniqueBow('pierce', 10), createPistolet(), quiverOf(20)]);
+  const bow = (n, nowMs) => foes.shots.loose(seat, shotAt(n, seat, [0, 0.9, -6]), nowMs).data;
+  const pierce = (n, nowMs) => foes.shots.loose(seat, { ...shotAt(n, seat, [0, 0.9, -6]), technique: { id: 'pierce' } }, nowMs).data;
+  const gun = (n, nowMs) => foes.shots.loose(seat, shotAt(n, seat, [0, 0.9, -6], [PISTOLET, 4]), nowMs);
+  assert.deepEqual([bow(1, 1000).fast, bow(2, 1500).fast], [0, 1]);
+  const technique = pierce(3, 2400);
+  assert.deepEqual([technique.fast, technique.pull], [0, 1], 'a Piercing Shot carries none');
+  assert.equal(bow(4, 2900).fast, 0, 'and the next bow shot reads its gap from the last bow shot, 1.4 s back');
+  assert.equal(bow(5, 3400).fast, 1);
+  const shot = gun(6, 3700);
+  assert.deepEqual([shot.data.fast, shot.data.pull, shot.speed], [0, 1, MISSILE_SPEED], 'a gun\'s ball carries none');
+  assert.equal(bow(7, 4100).fast, 2, 'and leaves the chain to stack on');
+  gun(8, 4500);
+  assert.equal(bow(9, 5400).fast, 0, 'nor sets its clock: 1.3 s since the last bow shot');
+});
+
+test('shots: a character\'s shot clocks outlive its socket - joined again it keeps its cooldowns, another character has its own, and a room forgets them once spent', { skip }, async () => {
+  const foes = await roomFoes();
+  standing(foes, [[-8, 0, -8]]);
+  const seatOf = (rid, ci) => Object.assign(recordSeat([0, 0, 0], [techniqueBow('volley', 20), quiverOf(40)], rid), { account: 'acct-1', ci });
+  assert.ok(foes.shots.loose(seatOf('seat0001', 'c1'), volleyAt(1, [-8, 0, -8]), 1000), 'a Volley');
+  const again = seatOf('seat0002', 'c1');
+  assert.equal(foes.shots.loose(again, volleyAt(1, [-8, 0, -8]), 2000), null, 'the same character on a new socket waits out its cooldown');
+  assert.ok(foes.summary(again).includes('a technique before its cooldown'));
+  assert.ok(foes.shots.loose(seatOf('seat0003', 'c2'), volleyAt(1, [-8, 0, -8]), 2000), 'another character of the account has its own');
+  const stranger = { ...seatAt([0, 0, 0], 'seat0004'), account: 'acct-2', shadow: null };
+  foes.shots.loose(stranger, volleyAt(1, [-8, 0, -8]), 2000 + SHOT_MEMORY_MS + 1);
+  assert.equal(foes.shots.seats.size, 1, 'past the longest cooldown, the room lets the two characters go');
+  for (let k = 0; k < SHOT_MEMORY_MOST + 40; k++) foes.shots.loose({ ...stranger, account: `many-${k}` }, volleyAt(1, [-8, 0, -8]), 30_000);
+  assert.equal(foes.shots.seats.size, SHOT_MEMORY_MOST, 'and holds no more than its most');
+});
+
+test('shots: a seat that left has its shafts taken out of the air, lands nothing, and its Volley\'s shafts still to fall never loose', { skip }, async (t) => {
+  const rolled = pinnedRoll(t, 7);
+  const foes = await roomFoes();
+  const f = alone(foes, 0, [0, 0, -6]);
+  const health = f.entity.health;
+  const seat = recordSeat([0, 0, 0], [createWeapon(LONG_BOW, 0, () => 0.5)]);
+  const ended = [];
+  const flight = foes.shots.loose(seat, shotAt(1, seat, [0, 0.9, -6]), 1000);
+  flight.onEnd = (_flight, why) => ended.push(why);
+  seat.left = true;
+  assert.equal(foes.shots._shotHit(flight, 'foe', f), true, 'a contact for a seat that left lands nothing');
+  foes.shots.step(TICK_S, []);
+  assert.deepEqual([ended, foes.shots.flights.size, rolled.length, f.entity.health], [['gone'], 0, 0, health]);
+  const archer = recordSeat([0, 0, 0], [techniqueBow('volley', 20), quiverOf(20)], 'seat0002');
+  const seen = launches(foes);
+  foes.nowMs = 2000;
+  assert.ok(foes.shots.loose(archer, volleyAt(1, [-8, 0, -8]), foes.nowMs));
+  archer.left = true;
+  for (let k = 0; k < 60; k++) {
+    foes.nowMs += TICK_S * 1000;
+    foes.shots.step(TICK_S, []);
+  }
+  assert.equal(seen.length, 1, 'the first shaft alone flew');
+  assert.deepEqual([foes.shots.falling.length, foes.shots.flights.size], [0, 0]);
+});
+
+test('shots: a record bow the shared rolls cannot read is passed over and told once, and the seat shoots a sound one or none', { skip }, async (t) => {
+  const rolled = pinnedRoll(t, 7);
+  const lines = [];
+  const foes = await roomFoes();
+  foes.log = (line) => lines.push(line);
+  alone(foes, 0, [0, 0, -6]);
+  const broken = createWeapon(LONG_BOW, 0, () => 0.5);
+  broken.affixes = [null];
+  const sound = createWeapon(LONG_BOW, 0, () => 0.5);
+  const seat = recordSeat([0, 0, 0], [broken, sound]);
+  assert.ok(foes.shots.loose(seat, shotAt(1, seat, [0, 0.9, -6]), 1000));
+  fly(foes, [seat]);
+  assert.equal(rolled[0].opts.weapon, sound, 'the sound bow is rolled');
+  const lone = recordSeat([0, 0, 0], [broken], 'seat0002');
+  assert.equal(foes.shots.loose(lone, shotAt(1, lone, [0, 0.9, -6]), 1000), null, 'a seat with none other shoots none');
+  assert.equal(lines.filter((line) => /a bow its record cannot roll/.test(line)).length, 2, 'each told once');
+  assert.match(foes.summary(lone), /\(1 for no bow\), a bow its record cannot roll passed over$/);
+});
+
+test('shots: a pair\'s off-hand shot, as the client says, lands at the off hand\'s terms where the record holds the pair', { skip }, async (t) => {
+  const rolled = pinnedRoll(t, 7);
+  const foes = await roomFoes();
+  alone(foes, 0, [0, 0, -6]);
+  const pair = [createPistolet(), createPistolet()];
+  const seat = recordSeat([0, 0, 0], [...pair]);
+  equipItem(seat.sheet, pair[0], EQUIP_SLOTS.RightHand);
+  equipItem(seat.sheet, pair[1], EQUIP_SLOTS.LeftHand);
+  assert.equal(foes.shots.loose(seat, shotAt(1, seat, [0, 0.9, -6], [PISTOLET, 4], { oh: 1 }), 1000).data.off, true, 'the off hand\'s shot');
+  fly(foes, [seat]);
+  assert.equal(foes.shots.loose(seat, shotAt(2, seat, [0, 0.9, -6], [PISTOLET, 4]), 3000).data.off, false, 'the lead hand\'s shot');
+  fly(foes, [seat]);
+  assert.equal(rolled[0].opts.blowShare, OFF_HAND_BLOW.blowShare, 'the off hand\'s share of the blow');
+  assert.ok(!rolled[1].opts.blowShare, 'and the lead hand\'s whole blow');
+  assert.ok(rolled[0].opts.toHitMod < rolled[1].opts.toHitMod, 'the off hand strikes less surely');
+  const one = recordSeat([0, 0, 0], [createPistolet()], 'seat0002');
+  equipItem(one.sheet, one.sheet.items[0], EQUIP_SLOTS.RightHand);
+  assert.equal(foes.shots.loose(one, shotAt(1, one, [0, 0.9, -6], [PISTOLET, 4], { oh: 1 }), 1000).data.off, false, 'one gun has no off hand');
+  const claim = { ...seatAt([0, 0, 0], 'seat0003'), sheetFrom: 'claim', arms: [12, 1] };
+  assert.equal(foes.shots.loose(claim, shotAt(1, claim, [0, 0.9, -6], [PISTOLET, 4], { oh: 1 }), 1000).data.off, false, 'nor a seat with no record');
+});
+
+test('shots: a seat\'s martial path weighs its blows on the server as on its own client - a ranger\'s shaft and swing at a beast', { skip }, async () => {
+  const foes = await roomFoes();
+  const f = alone(foes, 0, [0, 0, -6]);
+  if (foeGroup(f.entity) !== 'animal') f.entity.careerIndex = 0;
+  assert.equal(foeGroup(f.entity), 'animal', 'a beast, which a ranger hunts');
+  const ranger = (seat) => {
+    seat.sheet.martialPath = 'ranger';
+    seat.sheet.masteredSkills = [...MARTIAL_BY_ID.ranger.skills];
+    return seat;
+  };
+  const bow = createWeapon(LONG_BOW, 0, () => 0.5);
+  const archers = [ranger(recordSeat([0, 0, 0], [bow], 'seat0001')), recordSeat([0, 0, 0], [bow], 'seat0002')];
+  const fighters = [ranger(recordSeat([0, 0, -5], [], 'seat0003')), recordSeat([0, 0, -5], [], 'seat0004')];
+  // The client reads its own entity, one object, so a path's carried fraction rides it from blow to blow.
+  const views = new Map();
+  const viewOf = (seat) => views.get(seat) ?? views.set(seat, ownView(seat.sheet)).get(seat);
+  const shafts = [];
+  const swings = [];
+  for (let seed = 1; seed <= 12; seed++) {
+    const nowMs = seed * 10_000;
+    const shaft = archers.map((seat) => {
+      f.entity.health = 500;
+      foes.rolls = seeded(seed);
+      const flight = foes.shots.loose(seat, shotAt(seed, seat, [0, 0.9, -6]), nowMs);
+      fly(foes, [seat]);
+      const { fast, pull, drawMs } = flight.data;
+      const m = { weapon: bow, fast, pull, summoned: false };
+      const back = isBackFacing(f.ai.yaw, f.ai.feet, seat.shadow.motor.pos);
+      const own = playerArrowDamage(m, f, { playerEntity: viewOf(seat), swing: { damage: 0, toHit: 0 }, back, weaponAnimTime: drawMs, rolls: seeded(seed) });
+      return [500 - f.entity.health, Math.max(0, bowFastDamage(m, own))];
+    });
+    const swing = fighters.map((seat) => {
+      f.entity.health = 500;
+      foes.rolls = seeded(seed);
+      const served = foes.hit(seat, { i: f.i, kind: 'melee', dmg: 0 }, nowMs);
+      return [served, calculateAttackDamage(viewOf(seat), f.entity, { weapon: weaponOf(seat.sheet), rolls: seeded(seed) })];
+    });
+    shafts.push(shaft);
+    swings.push(swing);
+  }
+  for (const [what, rolls] of [['shaft', shafts], ['swing', swings]]) {
+    assert.ok(rolls.every((pair) => pair.every(([served, own]) => served === own)), `${what}: the server rolls what the seat's client rolls ${JSON.stringify(rolls)}`);
+    assert.ok(rolls.some(([[path], [none]]) => path > none), `${what}: and the ranger's passive is in the roll`);
+  }
 });
 
 test('shots: a Piercing Shot flies on through the foes on its lane, each struck once and weighed, until it has struck its number', { skip }, async (t) => {

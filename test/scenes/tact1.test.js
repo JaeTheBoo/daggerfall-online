@@ -190,7 +190,7 @@ test('TACT1: every host stands its cover on its collider, under the switch; ever
     assert.match(rd(f), /const _cs = flightStop\(collider, m\.pos, _unit, reach, step \* _len, (?:false|!!m\.fromPlayer), (?:missileBodies\(m, playerFeet, playerHeight\)|dungeonMissileBodies\(m, foes, playerFeet, playerHeight, m\.fromPlayer \? \[gateBossBody\(\), arenaRivalBody\(\), \.\.\.gateCrystalBodies\(\), \.\.\.gateHostBodies\(\)\] : null\))\);[^\n]*\n\s*const hitWall = _cs\.stop;/, `${f}: the bolts (AUDIT TACT B5: cover met by touch) - through the one flight law (AUDIT GROUND-BOLT C6), never short of a body in cover (TRUNK-FOES) it may strike (AUDIT FB1031 F2: PIN MOVED)`);
     assert.match(rd(f), /const _adv = step \* _cs\.advance;/, `${f}: no further than cover's touch`);
   }
-  assert.match(rd('src/systems/flightStop.js'), /const met = coverStep\(coverDistance\(collider, pos, unit, reach, false, holds\), collider\.raycast\(pos, unit, reach\), reach, radius, stepLen, swept\);/, 'flightStop: cover met by touch (AUDIT TACT B5), the wall at the reach (WALL-SHAFT: by touch for a swept shaft)');
+  assert.match(rd('src/systems/flightStop.js'), /const met = coverStep\(coverDistance\(collider, pos, unit, reach, false, holds\), collider\.raycast\(pos, unit, reach\), reach, radius, stepLen, swept, out\);/, 'flightStop: cover met by touch (AUDIT TACT B5), the wall at the reach (WALL-SHAFT: by touch for a swept shaft)');
   assert.equal((rd('src/scenes/cityGuards.js').match(/coverDistance\(collider, eye, dir, dist, true\) < dist - 1e-3/g) ?? []).length, 2, 'the witness and the guard who sees him - lines of sight (AUDIT TACT B2)');
   assert.match(rd('src/player/collider.js'), /this\.cover\?\.remove\(bucketKey\);/);
 });

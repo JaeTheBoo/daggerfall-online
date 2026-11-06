@@ -39,11 +39,13 @@ function landings(spell, land) {
 /** The door RoomSpells flies its missiles through (spells.js `flight`), on a room's `flights`. */
 export function spellFlight(flights) {
   return {
-    /** A seat's missile: `shot` as its cast was judged (the spell, the eye and the unit aim). Answers the flight. */
+    /** A seat's missile: `shot` as its cast was judged (the spell, the eye and the unit aim). Answers the flight, or
+     *  null when the room's flights are full of others'. */
     spell({ seat, shot, land }) {
       return flights.launch({ owner: seat, from: shot.from, dir: shot.dir, speed: MISSILE_SPEED, vs: VS_FOES, swept: false, data: shot, ...landings(shot.spell, land) });
     },
-    /** A foe's missile from `from` at the seat it hunts. Null when the seat stands no body. */
+    /** A foe's missile from `from` at the seat it hunts, meeting a foe only where it stands now. Null when the seat
+     *  stands no body, or the room's flights are full of others'. */
     foeSpell({ foe, seat, spell, from, land }) {
       const m = seat.shadow?.anchored ? seat.shadow.motor : null;
       if (!m) return null;
@@ -51,7 +53,7 @@ export function spellFlight(flights) {
       const len = Math.hypot(d[0], d[1], d[2]) || 1;
       const vs = spell.rangeType === 4 ? VS_SEATS | VS_FOES : VS_SEATS;
       const dir = [d[0] / len, d[1] / len, d[2] / len];
-      return flights.launch({ owner: foe, from, dir, speed: MISSILE_SPEED, vs, swept: false, skip: foe, data: { foe, seat, spell }, ...landings(spell, land) });
+      return flights.launch({ owner: foe, from, dir, speed: MISSILE_SPEED, vs, swept: false, rewind: false, skip: foe, data: { foe, seat, spell }, ...landings(spell, land) });
     },
   };
 }

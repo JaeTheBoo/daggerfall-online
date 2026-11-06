@@ -193,8 +193,8 @@
   {
     "name": "TACT1-bolt-through",
     "file": "src/systems/flightStop.js",
-    "old": "  const met = coverStep(coverDistance(collider, pos, unit, reach, false, holds), collider.raycast(pos, unit, reach), reach, radius, stepLen, swept);",
-    "new": "  const met = coverStep(Infinity, collider.raycast(pos, unit, reach), reach, radius, stepLen, swept);",
+    "old": "  const met = coverStep(coverDistance(collider, pos, unit, reach, false, holds), collider.raycast(pos, unit, reach), reach, radius, stepLen, swept, out);",
+    "new": "  const met = coverStep(Infinity, collider.raycast(pos, unit, reach), reach, radius, stepLen, swept, out);",
     "tests": [
       "test/scenes/tact1.test.js"
     ]

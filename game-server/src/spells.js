@@ -85,8 +85,8 @@ export class RoomSpells {
    * carries (spellBook.js carriedSpell), counted and logged as past the record. A seat with no record casts nothing.
    * The cast must come no quicker than the cast floor allows, and its cost is spent from the record's magicka. A cast
    * past what the meter holds is counted and logged, not refused. Self lands nothing here, nor a touch whose frame
-   * says it met a body the server does not run (`o`). Touch and area land now, and a missile goes to the flight core.
-   * Answers `{ landed }`, `{ flew }` or `{ refused }`.
+   * says it met a body the server does not run (`o`). Touch and area land now, and a missile goes to the flight core,
+   * which refuses one in a room full of others' flights. Answers `{ landed }`, `{ flew }` or `{ refused }`.
    */
   cast(seat, cast, nowMs = this.room.nowMs) {
     const s = this._seat(seat, nowMs);
@@ -119,8 +119,10 @@ export class RoomSpells {
       return { landed: struck.length };
     }
     if (spell.rangeType !== 2 && spell.rangeType !== 4) return this._refuse(s, 'no range');
+    if (!this.flight?.spell) return { flew: false };
     const shot = { n: cast.n, spell, level, place, from: eye, dir: cast.d };
-    return { flew: !!this.flight?.spell?.({ seat, shot, land: (hit) => this.landAt(seat, shot, hit) }) };
+    if (!this.flight.spell({ seat, shot, land: (hit) => this.landAt(seat, shot, hit) })) return this._refuse(s, 'a room full of missiles');
+    return { flew: true };
   }
 
   /** The cast's cost off the seat's meter, which starts at its record's magicka and starts again with a new record. */
@@ -298,22 +300,22 @@ export class RoomSpells {
    * A foe's cast, as castEnemySpell runs it: the silence gate, the price off the seat it aims at, the foe's magicka
    * spent, and the cast streamed (`c`, `s`) for every client's one-shot. Self lands on the foe; touch is the touch pick
    * from the foe's middle at the seat; an area around it meets every body in the sphere with no wall between. A seat
-   * it meets is told by a `harm` frame naming the spell, which its client lands. A ranged spell with no flight core is
-   * let go: nothing spent, nothing streamed.
+   * it meets is told by a `harm` frame naming the spell, which its client lands. A ranged spell with no flight core,
+   * or one the flights refuse, is let go: nothing spent, nothing streamed.
    */
   _foeCast(f, spell, seat) {
     const ranged = spell.rangeType === 2 || spell.rangeType === 4;
     if ((ranged && !this.flight?.foeSpell) || silenceBlocksCast(f.entity)) return;
+    const from = centreOf(f);
+    if (ranged && !this.flight.foeSpell({ foe: f, seat, spell, level: f.entity.level, from, land: (hit) => this.foeLandAt(f, spell, hit) })) return;
     const cost = calculateCastCost(spell, seat.sheet, { portMods: false, online: true }).sp;
     f.entity.magicka = Math.max(0, (f.entity.magicka ?? 0) - cost);
     f.castN = (f.castN + 1) & 0xffff;
     f.castIdx = spell.index | 0;
-    const from = centreOf(f);
     if (spell.rangeType === 0) this._strikeFoe(f, f, spell);
     else if (spell.rangeType === 1) {
       if (this._touchesSeat(from, seat)) this._harm(seat, f, spell);
     } else if (spell.rangeType === 3) this._burst(f, spell, from, f);
-    else this.flight.foeSpell({ foe: f, seat, spell, level: f.entity.level, from, land: (hit) => this.foeLandAt(f, spell, hit) });
   }
 
   /** Whether a touch from `from` toward the seat's middle meets its body within reach, with no wall between. */

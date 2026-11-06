@@ -12,10 +12,26 @@ import { flashPlayerDamage } from '../ui/damageFlash.js';
 import { audio } from '../systems/audio.js';
 import { aimedBlowInfo, enemyMissSound, playerPainVoice, playPlayerVoice } from './hostCombat.js';
 import { GS_FOE_OWNER } from '../net/gsWire.js';
+import { missileHitsCapsule, missileHitsFoe, PLAYER_BODY_RADIUS } from '../systems/spellcast.js';
 import { servedRoll } from './gsFoesHost.js';
 
-/** Whether the game server rolls `foe`'s blows and shafts: a foe of its stream, not one another player owns. */
-export const gsRollsFoe = (foe, foesFrom) => !!foe && foe._ownFrom == null && foesFrom === GS_FOE_OWNER;
+/**
+ * Whether the game server rolls `foe`'s blows and shafts: a foe the room shares (`isRoomFoe`, the dungeon's own test:
+ * its layout's run and the room's encounters) while the server streams the room, and none another player owns. A foe
+ * this client alone runs, a quest's or a loose one, rolls here.
+ */
+export const gsRollsFoe = (foe, foesFrom, isRoomFoe) => !!foe && foe._ownFrom == null && foesFrom === GS_FOE_OWNER && !!isRoomFoe?.(foe);
+
+/**
+ * Whether a drawn `shaft`, one another machine flies and rolls, stops where it is now: on the player's body or on a
+ * foe's, but never on the foe that loosed it. The shaft leaves from inside its shooter's reach, and a fast frame's
+ * short step does not carry it out.
+ */
+export function drawnShaftStops(shaft, foes, playerFeet, playerHeight) {
+  if (playerFeet && missileHitsCapsule(shaft.pos, playerFeet, playerHeight, PLAYER_BODY_RADIUS)) return true;
+  for (const foe of foes) if (!foe.dead && foe !== shaft.shooterFoe && missileHitsFoe(shaft.pos, foe)) return true;
+  return false;
+}
 
 /**
  * The dungeon's missile `shaft` (its `shooterFoe`, `weapon` and `aimed`) lands on the player. The dungeon's `deps`:

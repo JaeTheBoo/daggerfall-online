@@ -8,6 +8,8 @@ import { foeFrameDt } from '../../src/characters/enemy/enemyMotor.js';
 export const EMPTY_KEEP_MS = 60_000;
 /** The close code an older seat gets when its account joins the room again. */
 export const CLOSE_REPLACED = 4100;
+/** The least time between two log lines for one room whose step throws: it throws each tick, and the log is shared. */
+export const ROOM_FAULT_LOG_MS = 10_000;
 
 /** Dungeons and interiors only, for now; the open world's cells come later. */
 export const roomAccepted = (key) => isWorldRoom(key);
@@ -50,12 +52,15 @@ export class Room {
 }
 
 export class RoomTable {
-  /** @param {{ placeOf?: (key: string) => any }} [opts] where a new room's level comes from */
-  constructor({ placeOf = () => null } = {}) {
+  /** @param {{ placeOf?: (key: string) => any, log?: (line: string) => void }} [opts] a new room's level, and the log */
+  constructor({ placeOf = () => null, log = console.log } = {}) {
     /** @type {Map<string, Room>} */
     this.rooms = new Map();
     this.placeOf = placeOf;
+    this.log = log;
     this.lastMs = null;
+    /** Per room whose step threw: when it last said so, and the throws since. */
+    this.faults = new Map();
   }
 
   get size() {
@@ -92,8 +97,28 @@ export class RoomTable {
     tickTactics(this.lastMs == null ? SIM_TICK_MS / 1000 : foeFrameDt(Math.max(0, nowMs - this.lastMs) / 1000));
     this.lastMs = nowMs;
     for (const [key, room] of this.rooms) {
-      if (room.emptySince !== null && nowMs - room.emptySince >= EMPTY_KEEP_MS) this.rooms.delete(key);
-      else room.step(nowMs);
+      if (room.emptySince !== null && nowMs - room.emptySince >= EMPTY_KEEP_MS) {
+        this.rooms.delete(key);
+        this.faults.delete(key);
+        continue;
+      }
+      try {
+        room.step(nowMs);
+      } catch (e) {
+        this._fault(key, e, nowMs);
+      }
     }
+  }
+
+  /** A room's step threw: the thread's other rooms step on, and the log hears of it once a while. */
+  _fault(key, e, nowMs) {
+    const fault = this.faults.get(key) ?? { at: -Infinity, n: 0 };
+    this.faults.set(key, fault);
+    fault.n++;
+    if (nowMs - fault.at < ROOM_FAULT_LOG_MS) return;
+    const where = String(e?.stack ?? e).split('\n').slice(0, 3).join(' | ');
+    this.log(`room: ${key} threw in its step (${fault.n} since it last said): ${where}`);
+    fault.at = nowMs;
+    fault.n = 0;
   }
 }

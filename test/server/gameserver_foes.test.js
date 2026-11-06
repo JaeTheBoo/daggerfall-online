@@ -605,3 +605,19 @@ test('foes: a foe that turns to another seat, or dies, gives back its place on t
   run(20);
   assert.ok(withTacticsScope(b, () => onTacticsBoards(first.ai)), 'the turned foe fights on the second seat\'s board');
 });
+
+test('rooms: a room whose step throws is told of once a while, and the thread\'s other rooms step on', () => {
+  const lines = [];
+  const table = new RoomTable({ log: (line) => lines.push(line) });
+  const player = (account) => ({ account, name: account, send() {}, close() {} });
+  table.join(CEMETERY, player('acct-1'));
+  table.join(CLASS_ROOM, player('acct-2'));
+  table.get(CEMETERY).step = () => {
+    throw new Error('a broken bow');
+  };
+  for (let tick = 1; tick <= 400; tick++) table.step(tick * 50);
+  assert.equal(table.get(CLASS_ROOM).tick, 400, 'the other room stepped every tick');
+  assert.equal(lines.length, 2, 'once at the first throw, and once ten seconds on');
+  assert.match(lines[0], /^room: dungeon:m131233 threw in its step \(1 since it last said\): Error: a broken bow/);
+  assert.match(lines[1], /\(200 since it last said\)/);
+});
