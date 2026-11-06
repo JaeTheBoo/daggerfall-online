@@ -397,6 +397,14 @@ WEAPONS['bow'] = {'parts': {'bow': fpbow.part}, 'mats': fpbow.MATS, 'shape': fpb
                   'root_r': lambda S, part: 0.04, 'joints': {'bow': fpbow.JOINTS}, 'root_seen': True}
 
 
+# the torch in the left fist (Handheld Torches' hand): the torch and the arm one part, made again at each pose's joints
+# (fpheld.py)
+import fpheld  # noqa: E402
+WEAPONS['torch'] = {'parts': {'torch': fpheld.part}, 'mats': fpheld.mats(), 'shape': fpheld.TORCH,
+                    'posed': fpheld.posed, 'length': lambda S, part: fpheld.top(S), 'girth': lambda S, part: 0.06,
+                    'root_r': lambda S, part: 0.04, 'joints': {'torch': fpheld.JOINTS}, 'root_seen': True}
+
+
 def girth(weapon, S=None, part=None):
     """About how wide a part draws across its root's end, metres: what a seed reads its depth from."""
     S = S or SHAPE

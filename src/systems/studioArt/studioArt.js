@@ -104,6 +104,18 @@ export function forgeBowFile(path) {
   return match ? { path, code: match[1], key: `bow:${match[1]}` } : null;
 }
 
+/** What the left hand holds in first person (tools/sprite-forge/fpheldforge.py): a layer of a mod's sprite archive,
+ *  the held thing's own (`_Torch`, a shield's `_Shield`) or the hands over it, bare or in a set (`_Hands`,
+ *  `_HandsDaedric`; combat/heldForge.js). The archives are Handheld Torches' (112359) and Shield Widget's (112360-3). */
+const FORGE_HELD = /^forge\/held\/(1123(?:59|6[0-3]))_(\d+)-(\d+)_(Torch|Shield|Hands(?:Leather|Chain|Iron|Steel|Silver|Elven|Dwarven|Mithril|Adamantium|Ebony|Orcish|Daedric)?)\.png$/;
+/** A held layer of the forge's, read off its path under the studio (`forge/held/112359_0-2_Torch.png`), or null. */
+export function forgeHeldFile(path) {
+  const match = FORGE_HELD.exec(String(path ?? ''));
+  if (!match) return null;
+  const archive = Number(match[1]), record = Number(match[2]), frame = Number(match[3]), layer = match[4];
+  return { path, archive, record, frame, layer, key: `${archive}_${record}-${frame}_${layer}` };
+}
+
 /**
  * A first-person frame of the forge's (tools/sprite-forge/fpforge.py), read off its path under the studio
  * (`forge/WEAPON04/WEAPON04.CIF_1-2.png`): the weapon file, record and frame it stands in for, and the metal it is
@@ -146,6 +158,10 @@ let _cifPictures = new Map();
 let _forgeBows = new Map();
 /** @type {Map<string, Promise<any>>} */
 let _bowPictures = new Map();
+/** The forge's held layers the listing names, by key (forgeHeldFile's). @type {Map<string, string>} */
+let _forgeHeld = new Map();
+/** @type {Map<string, Promise<any>>} */
+let _heldPictures = new Map();
 /** The listing's loader: a studio path's bytes, or null. @type {(path: string) => Promise<Uint8Array | null>} */
 let _bytes = async () => null;
 
@@ -185,11 +201,15 @@ async function register({ fetch = (u) => globalThis.fetch(u), root = undefined, 
   _cifPictures = new Map();
   _forgeBows = new Map();
   _bowPictures = new Map();
+  _forgeHeld = new Map();
+  _heldPictures = new Map();
   for (const path of [...(Array.isArray(files) ? files : [])].filter((name) => typeof name === 'string').sort()) {
     const e = forgeCifFile(path);
     if (e && !_forgeCif.has(e.key)) _forgeCif.set(e.key, e);
     const bow = forgeBowFile(path);
     if (bow) _forgeBows.set(bow.code, path);
+    const held = forgeHeldFile(path);
+    if (held) _forgeHeld.set(held.key, path);
   }
   // the forge's looks: a class archive's records composed from the bodies' and the gear's layers (forgeLayers.js)
   const composed = forgeLookEntries(files, { bytes, decode });
@@ -249,6 +269,28 @@ export async function forgeWeaponPicture(file, record, frame, metal = null, { ex
     }));
   }
   return _cifPictures.get(e.key);
+}
+
+/**
+ * A held layer of the forge's (archive 112359's torch, a shield's), decoded, rows top first, or null when the forge
+ * made none. Waits for the studio's listing as forgeWeaponPicture does. Never throws.
+ * @param {number} archive @param {number} record @param {number} frame @param {string} layer
+ */
+export async function forgeHeldPicture(archive, record, frame, layer) {
+  if (_install) {
+    let timer;
+    await Promise.race([_install, new Promise((resolve) => { timer = setTimeout(resolve, STUDIO_HOLD_MS); })]);
+    clearTimeout(timer);
+  }
+  const path = _forgeHeld.get(`${archive}_${record}-${frame}_${layer}`);
+  if (!path) return null;
+  if (!_heldPictures.has(path)) {
+    _heldPictures.set(path, _bytes(path).then((b) => (b ? _decode(b) : null)).catch((err) => {
+      console.warn(`[studio] ${path} would not load:`, err?.message ?? err);
+      return null;
+    }));
+  }
+  return _heldPictures.get(path);
 }
 
 /**

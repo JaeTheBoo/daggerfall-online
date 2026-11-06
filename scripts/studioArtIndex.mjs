@@ -22,6 +22,7 @@ import {
   studioFile,
   forgeCifFile,
   forgeBowFile,
+  forgeHeldFile,
   STUDIO_DIR,
   STUDIO_INDEX,
   STUDIO_LABEL,
@@ -160,8 +161,8 @@ export function studioListing(root = process.cwd()) {
       continue;
     }
     // the forge's first-person frames are named by their weapon file, its layers by their body, layer and animation,
-    // its held bows by their weapon code
-    const e = studioFile(path) ?? forgeCifFile(path) ?? forgeLayerFile(path) ?? forgeBowFile(path);
+    // its held bows by their weapon code, what the left hand holds by the mod archive and its layer
+    const e = studioFile(path) ?? forgeCifFile(path) ?? forgeLayerFile(path) ?? forgeBowFile(path) ?? forgeHeldFile(path);
     if (!e) {
       problems.push(
         `${path}: the name says nothing the game wears - name it <archive>_<record>-<frame>.png (a dye after it as the game asks it: _Iron, never _iron or _Silver), a label after "${STUDIO_LABEL}" if you like (38181_1-0${STUDIO_LABEL}cart-side.png)`,

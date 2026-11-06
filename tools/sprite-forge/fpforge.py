@@ -48,6 +48,7 @@ FRAME_GRADE = {}
 def load(spec_path):
     """The spec and every table beside it laid on: shape, poses, grade, lights."""
     spec = json.load(open(spec_path))
+    fpstage.view(spec.get('view'))
     base = spec_path[:-len('.json')]
     fpmodel.load_shape(base + '-shape.json', spec['weapon'])
     FIT.clear()
