@@ -48,7 +48,7 @@ SHAPE_STEP = {**fpheld.SHAPE_STEP, 'buckler_r': 0.01, 'buckler_boss_r': 0.005, '
 BOUNDS = {**fpheld.BOUNDS, 'buckler_r': (0.12, 0.3), 'buckler_boss_r': (0.05, 0.11), 'round_r': (0.2, 0.45),
           'kite_w': (0.35, 0.75), 'kite_h': (0.5, 1.0), 'tower_w': (0.45, 0.85), 'tower_h': (0.75, 1.4),
           **{f'{k}_cf': (-0.1, 0.3) for k in KINDS}, **{f'{k}_cz': (-0.4, 0.2) for k in KINDS},
-          **{f'{k}_tilt': (-90.0, 90.0) for k in KINDS}, **{f'{k}_lean': (-20.0, 20.0) for k in KINDS},
+          **{f'{k}_tilt': (-90.0, 90.0) for k in KINDS}, **{f'{k}_lean': (-35.0, 20.0) for k in KINDS},
           **{f'{k}_bulge': (0.0, 0.08) for k in KINDS}}
 
 THICK = 0.012    # the boards' thickness
