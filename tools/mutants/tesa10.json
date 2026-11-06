@@ -354,8 +354,8 @@
   {
     "name": "TESA10-install-no-art",
     "file": "src/world/capitalModels.js",
-    "old": "  addTextures(Object.values(CAPITAL_ART).map((record) =>",
-    "new": "  addTextures([].map((record) =>",
+    "old": "    ...Object.values(CAPITAL_ART).map((record) => entry(CAPITAL_ARCHIVE, record, async () => pictureOf(record))),",
+    "new": "    ...[].map((record) => entry(CAPITAL_ARCHIVE, record, async () => pictureOf(record))),",
     "tests": [
       "test/tesa10_capitals.test.js"
     ]
@@ -363,7 +363,7 @@
   {
     "name": "TESA10-install-no-models",
     "file": "src/world/capitalModels.js",
-    "old": "  for (const [id, build] of Object.entries(builds)) registerCustomModel(Number(id), () => vanillaTexels(northward(build())), () => true, { climateFree: true });   // TESA-LORE: at vanilla's texel density",
+    "old": "  for (const [id, build] of Object.entries(builds)) registerCustomModel(Number(id), () => vanillaTexels(northward(build())), () => true, { climateFree: false });   // TESA-LORE: at vanilla's texel density; the climate's swap turns only the port's roofs and grounds (world/portWinter.js)",
     "new": "  void builds;",
     "tests": [
       "test/tesa10_capitals.test.js"
@@ -627,8 +627,8 @@
   {
     "name": "TESA10b-install-unturned",
     "file": "src/world/capitalModels.js",
-    "old": "registerCustomModel(Number(id), () => vanillaTexels(northward(build())), () => true, { climateFree: true });",
-    "new": "registerCustomModel(Number(id), () => vanillaTexels(build()), () => true, { climateFree: true });",
+    "old": "registerCustomModel(Number(id), () => vanillaTexels(northward(build())), () => true, { climateFree: false });",
+    "new": "registerCustomModel(Number(id), () => vanillaTexels(build()), () => true, { climateFree: false });",
     "tests": [
       "test/tesa10_capitals.test.js"
     ]

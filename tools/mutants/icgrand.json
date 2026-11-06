@@ -211,8 +211,8 @@
   {
     "name": "IC-GRAND-skyline-solid",
     "file": "src/world/capitalModels.js",
-    "old": "climateFree: true, solid: false });",
-    "new": "climateFree: true, solid: true });",
+    "old": "climateFree: false, solid: false });",
+    "new": "climateFree: false, solid: true });",
     "tests": [
       "test/world/icgrand_lod.test.js"
     ]

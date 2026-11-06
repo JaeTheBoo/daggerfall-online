@@ -1485,7 +1485,7 @@ export function createPixelBuild(host) {
       tier: seatTier, castle: castleGate,
     }) : null;
     if (siegeField) siegeFieldsByTown.set(dfLocation.mapTableData?.mapId, { key: pkey, px, py, field: siegeField });
-    const snowSeen = snowRec?.done(models.length > 0 || dfLocation != null) ?? null;
+    const snowSeen = snowRec?.done(models.length > 0 || dfLocation != null || settlement != null) ?? null;   // a grown town's roofs wear the season too (scenes/settlementHost.js askSeason)
     const wodKept = adoptWodCarry(pkey, wodSpawners, privateersHold);
     const wodLife = wodKept.life ?? {};   // L1-3: this terrain's identity - kept across a rebuild or a pool, new on a promote
     if (!wodKept.life) wodForgetPeerSites(pkey);   // AUDIT WOD7: a fresh promote's markers are its own again
@@ -1515,7 +1515,7 @@ export function createPixelBuild(host) {
       // lists, the merge's models (none where its table asked nothing a season turns), the batches, forest groups and cover
       // its groups stood and the cover it keeps (the jungle's, the scaled flats'), its trees, its roads and its middle's
       // ground; `_skinGen` counts its re-skins (a yard stands its pieces again in the new season - scenes/homeYards.js)
-      _skin: snowSeen ? { log: flatLog, blocks: skinBlocks, statics: remapAsked(texRemap) ? statics : null, batches: groupBatches, forest: groupForest, cover: coverItems.slice(groupCover), trees: pixelTrees, vergeNet, groundMid, usesSeason: models.length > 0 || dfLocation != null, climate, coverT } : null,
+      _skin: snowSeen ? { log: flatLog, blocks: skinBlocks, statics: remapAsked(texRemap) ? statics : null, batches: groupBatches, forest: groupForest, cover: coverItems.slice(groupCover), trees: pixelTrees, vergeNet, groundMid, usesSeason: models.length > 0 || dfLocation != null || settlement != null, climate, coverT } : null,
       _skinGen: 0,
       townClimate: townClimateBase,   // DECOR-OUTDOOR: the climate its town's buildings wear - a yard's pieces wear it too (scenes/homeYards.js)
       paths,   // GRASS-PATH1: which tiles the road painter wrote; null on a pixel built before the network arrived

@@ -1,0 +1,200 @@
+[
+  {
+    "name": "PORT-WINTER-the-desert-unread",
+    "file": "src/world/climateSwaps.js",
+    "old": "return season === SEASON.Winter && climateBase !== BASE.Desert ? portWinterOf(archive, record) : archive;",
+    "new": "return season === SEASON.Winter ? portWinterOf(archive, record) : archive;",
+    "tests": [
+      "test/world/portwinter.test.js"
+    ]
+  },
+  {
+    "name": "PORT-WINTER-the-season-unread",
+    "file": "src/world/climateSwaps.js",
+    "old": "return season === SEASON.Winter && climateBase !== BASE.Desert ? portWinterOf(archive, record) : archive;",
+    "new": "return climateBase !== BASE.Desert ? portWinterOf(archive, record) : archive;",
+    "tests": [
+      "test/world/portwinter.test.js"
+    ]
+  },
+  {
+    "name": "PORT-WINTER-the-rule-unwired",
+    "file": "src/world/climateSwaps.js",
+    "old": "  if (isPortWinterArchive(archive))\n    return season",
+    "new": "  if (false)\n    return season",
+    "tests": [
+      "test/world/portwinter.test.js"
+    ]
+  },
+  {
+    "name": "PORT-WINTER-every-record-swapped",
+    "file": "src/world/portWinter.js",
+    "old": "return w && w.records.has(record) ? w.twin : archive;",
+    "new": "return w ? w.twin : archive;",
+    "tests": [
+      "test/world/portwinter.test.js"
+    ]
+  },
+  {
+    "name": "PORT-WINTER-a-roof-left-off",
+    "file": "src/world/portWinter.js",
+    "old": "['roof', 'blueSlate', 'terracotta', 'hide', 'thatch', 'woodShingle', 'leaves']",
+    "new": "['roof', 'blueSlate', 'terracotta', 'hide', 'woodShingle', 'leaves']",
+    "tests": [
+      "test/world/portwinter.test.js"
+    ]
+  },
+  {
+    "name": "PORT-WINTER-a-ground-left-off",
+    "file": "src/world/portWinter.js",
+    "old": "'sandstone', 'mossStone', 'planterBed', 'earth']",
+    "new": "'sandstone', 'planterBed', 'earth']",
+    "tests": [
+      "test/world/portwinter.test.js"
+    ]
+  },
+  {
+    "name": "PORT-WINTER-the-cover-unread",
+    "file": "src/world/winterArt.js",
+    "old": "line = rule.cover >= 1 ? -Infinity : (holds[Math.floor(count * (1 - rule.cover))] ?? 0),",
+    "new": "line = rule.cover >= 1 ? -Infinity : (holds[Math.floor(count * 0.5)] ?? 0),",
+    "tests": [
+      "test/world/portwinter.test.js"
+    ]
+  },
+  {
+    "name": "PORT-WINTER-the-relief-unread",
+    "file": "src/world/winterArt.js",
+    "old": "const tone = 0.6 + (lums[i] - mean) * rule.relief +",
+    "new": "const tone = 0.6 + (lums[i] - mean) * 0 +",
+    "tests": [
+      "test/world/portwinter.test.js"
+    ]
+  },
+  {
+    "name": "PORT-WINTER-the-picture-left-summer",
+    "file": "src/world/winterArt.js",
+    "old": "    if (hold[i] + dither * 0.05 < line) {",
+    "new": "    if (true) {",
+    "tests": [
+      "test/world/portwinter.test.js"
+    ]
+  },
+  {
+    "name": "PORT-WINTER-the-tops-unregistered",
+    "file": "src/world/capitalModels.js",
+    "old": "    ...CAPITAL_TOPS.map((record) => entry(CAPITAL_ARCHIVE, CAPITAL_TOP + record, async () => copy(pictureOf(record)))),\n",
+    "new": "",
+    "tests": [
+      "test/world/portwinter.test.js"
+    ]
+  },
+  {
+    "name": "PORT-WINTER-the-twin-unregistered",
+    "file": "src/world/capitalModels.js",
+    "old": "    ...winterRecords(CAPITAL_WINTER_ARCHIVE).map((w) =>",
+    "new": "    ...[].map((w) =>",
+    "tests": [
+      "test/world/portwinter.test.js"
+    ]
+  },
+  {
+    "name": "PORT-WINTER-the-urban-twin-unregistered",
+    "file": "src/world/urban/urbanArt.js",
+    "old": "    winterRecords(URBAN_WINTER_ARCHIVE).map((w) => ({",
+    "new": "    [].map((w) => ({",
+    "tests": [
+      "test/world/portwinter.test.js"
+    ]
+  },
+  {
+    "name": "PORT-WINTER-a-pad-top-the-walls",
+    "file": "src/world/settlement/settlementModels.js",
+    "old": "raised = pad.base === 'raised', top = raised ? PLANK_TOP : ground;",
+    "new": "raised = pad.base === 'raised', top = raised ? PLANK_TOP : WALL;",
+    "tests": [
+      "test/world/portwinter.test.js"
+    ]
+  },
+  {
+    "name": "PORT-WINTER-the-treads-unturned",
+    "file": "src/world/settlement/settlementModels.js",
+    "old": "    mesh.quad(PAVING_TOP, at(from, top, -1)",
+    "new": "    mesh.quad(PAVING, at(from, top, -1)",
+    "tests": [
+      "test/world/portwinter.test.js"
+    ]
+  },
+  {
+    "name": "PORT-WINTER-the-slabs-unturned",
+    "file": "src/world/settlement/settlementModels.js",
+    "old": "builder.quad(tex === PLANK ? PLANK_TOP : PAVING_TOP, slab[0]",
+    "new": "builder.quad(tex, slab[0]",
+    "tests": [
+      "test/world/portwinter.test.js"
+    ]
+  },
+  {
+    "name": "PORT-WINTER-drawn-by-no-table",
+    "file": "src/scenes/settlementHost.js",
+    "old": "drawMesh(mesh, matrix, askSeason(town, id, mesh, pipeline));",
+    "new": "drawMesh(mesh, matrix, null);",
+    "tests": [
+      "test/world/portwinter.test.js"
+    ]
+  },
+  {
+    "name": "PORT-WINTER-asked-every-frame",
+    "file": "src/scenes/settlementHost.js",
+    "old": "  if (town.asked.has(id)) return table;\n",
+    "new": "",
+    "tests": [
+      "test/world/portwinter.test.js"
+    ]
+  },
+  {
+    "name": "PORT-WINTER-the-new-table-unasked",
+    "file": "src/scenes/settlementHost.js",
+    "old": "if (town.table !== table) [town.table, town.asked] = [table, new Set()];",
+    "new": "if (town.table === null) [town.table, town.asked] = [table, new Set()];",
+    "tests": [
+      "test/world/portwinter.test.js"
+    ]
+  },
+  {
+    "name": "PORT-WINTER-the-climate-unread",
+    "file": "src/scenes/settlementHost.js",
+    "old": "const climate = entry.townClimate, season = entry.season;",
+    "new": "const climate = 300, season = entry.season;",
+    "tests": [
+      "test/world/portwinter.test.js"
+    ]
+  },
+  {
+    "name": "PORT-WINTER-the-entry-unkept",
+    "file": "src/scenes/settlementHost.js",
+    "old": "          if (town) town.entry = pixel;   // its pixel's own table, a rebuilt pixel's new one\n",
+    "new": "",
+    "tests": [
+      "test/world/portwinter.test.js"
+    ]
+  },
+  {
+    "name": "PORT-WINTER-the-lane-unread",
+    "file": "src/scenes/pixelBuild.js",
+    "old": "snowRec?.done(models.length > 0 || dfLocation != null || settlement != null)",
+    "new": "snowRec?.done(models.length > 0 || dfLocation != null)",
+    "tests": [
+      "test/world/portwinter.test.js"
+    ]
+  },
+  {
+    "name": "PORT-WINTER-the-capitals-climate-free",
+    "file": "src/world/capitalModels.js",
+    "old": "registerCustomModel(Number(id), () => vanillaTexels(northward(build())), () => true, { climateFree: false });",
+    "new": "registerCustomModel(Number(id), () => vanillaTexels(northward(build())), () => true, { climateFree: true });",
+    "tests": [
+      "test/world/portwinter.test.js"
+    ]
+  }
+]

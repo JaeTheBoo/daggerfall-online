@@ -18,7 +18,8 @@ import { DECOR_DRAW, DECOR_SHADOW, DECOR_SKIP, castOnly } from './decor/decorRoo
 import { regionOfTheatre } from '../formats/mapsTables.js';
 import { theatreAt } from '../world/worldWide/worldGrid.js';
 import { townLookBase } from '../world/urban/townLook.js';
-import { INTERIOR_SEASON } from '../world/climateSwaps.js';
+import { INTERIOR_SEASON, applyClimate } from '../world/climateSwaps.js';
+import { remapSubMeshes } from '../world/texRemap.js';   // its pictures by its pixel's climate table
 import { tileWaters } from '../world/settlement/settlementStand.js';
 import { trs } from '../world/mat4.js';
 import { stampStreets } from '../world/road/roadLine.js';   // its streets drawn by its pixel's lines
@@ -30,12 +31,33 @@ import { isResidence } from '../world/buildingNames.js';
 /** The models the family answers, by id: made when a settlement is stood, dropped when it goes. */
 const _models = new Map();
 let _family = false;
-/** The family, once a page (world/customModels.js): solid, its pictures the capitals' own (climate-free); and the fabric's doors. */
+/** The family, once a page (world/customModels.js): solid, its pictures the capitals' own, swapped by its pixel's climate
+ *  table (askSeason); and the fabric's doors. */
 export function installSettlementModels() {
   if (_family) return;
   _family = true;
   installFabricDoors();
-  registerCustomModelFamily({ owns: isSettlementModelId, build: (id) => _models.get(id) ?? null, keep: 4096, climateFree: true });
+  registerCustomModelFamily({ owns: isSettlementModelId, build: (id) => _models.get(id) ?? null, keep: 4096, climateFree: false });
+}
+
+/**
+ * A model of a town asked of its built pixel's climate table (world/portWinter.js: a roof's and a ground's snow in
+ * winter), each model once a table. The table's recipe keeps it, so the snow's re-skin of the pixel asks it again in
+ * the new season (scenes/pixelBuild.js reskinPixelNow); a pixel built again brings a new table, asked afresh. Answers
+ * the table to draw it by, or null before its pixel stands.
+ * @param {any} town @param {number} id @param {any} gpuMesh @param {any} pipeline the pipeline its pixel's hold falls back on
+ */
+export function askSeason(town, id, gpuMesh, pipeline) {
+  const entry = town.entry, table = entry?.texRemap ?? null;
+  if (!table) return null;
+  if (town.table !== table) [town.table, town.asked] = [table, new Set()];
+  if (town.asked.has(id)) return table;
+  const deps = entry.placeHold ?? pipeline;
+  if (!gpuMesh?.subMeshes || !deps?.getTexture) return table;
+  town.asked.add(id);
+  const climate = entry.townClimate, season = entry.season;
+  remapSubMeshes(gpuMesh.subMeshes, table, (archive, record) => applyClimate(archive, record, climate, season), deps, climate).catch(() => town.asked.delete(id));
+  return table;
 }
 
 /** Each house's yard frame (scenes/pixelBuild.js homeFrames' shape: its place, its box and its footprint's rect,
@@ -167,7 +189,7 @@ export function createSettlementHost({ renderer = null, pipeline = null, collide
       for (const x of made.pieces) _models.set(x.id, x.piece.model);
       // Its meshes held through its own hold, let go as it goes (scenes/dataPipeline.js holdPlace)
       const hold = pipeline?.holdPlace?.('settlement', key) ?? null;
-      town = { key, px: pixel.px, py: pixel.py, slot, src: pixel.settlement, ...made, hold, meshes: new Map(), colAt: false, scene: null, homeFrames: null, homeKeys: [], at: [0, 0, 0], ride: null,
+      town = { key, px: pixel.px, py: pixel.py, slot, src: pixel.settlement, ...made, hold, meshes: new Map(), colAt: false, scene: null, homeFrames: null, homeKeys: [], at: [0, 0, 0], ride: null, entry: pixel, table: null, asked: new Set(),
         boxes: { ground: localAabb(made.ground.positions), features: made.features.indices.length ? localAabb(made.features.positions) : null, pieces: made.pieces.map((x) => localAabb(x.piece.model.positions)) } };
       // its collider rides the floating frame as a pixel's own buckets do: filed once, never again as the origin moves
       town.ride = onFloatingFrame(floatingFrameOf(translation), () => translation(town.px, town.py, town.at));
@@ -274,6 +296,7 @@ export function createSettlementHost({ renderer = null, pipeline = null, collide
           const key = `${pixel.px},${pixel.py}`;
           live.add(key);
           const town = stood.get(key);
+          if (town) town.entry = pixel;   // its pixel's own table, a rebuilt pixel's new one
           if (!town) { if (stands > 0 && !broken.has(pixel.settlement)) { stands--; stand(pixel, key); } }
           else if ((town.src !== pixel.settlement || town.homeFrames !== (pixel.homeFrames ?? null)) && restand(town, pixel, stands > 0)) stands--;
         }
@@ -286,16 +309,16 @@ export function createSettlementHost({ renderer = null, pipeline = null, collide
     draw(target = renderer, cull = null) {
       if (!target?.drawMesh || !exterior()) return 0;
       let n = 0;
-      const one = (mesh, matrix, box) => {
-        const verdict = cull && box ? cull(box) : DECOR_DRAW;
+      const one = (town, id, matrix, box) => {
+        const verdict = cull && box ? cull(box) : DECOR_DRAW, mesh = town.meshes.get(id);
         if (!mesh || verdict === DECOR_SKIP) return 0;
-        (verdict === DECOR_SHADOW ? castOnly(target) : target).drawMesh(mesh, matrix, null);
+        (verdict === DECOR_SHADOW ? castOnly(target) : target).drawMesh(mesh, matrix, askSeason(town, id, mesh, pipeline));
         return verdict === DECOR_DRAW ? 1 : 0;
       };
       for (const town of stood.values()) {
         const townScene = scene(town);
-        n += toward(target.gl, GROUND_DEPTH_STEPS, () => one(town.meshes.get(town.groundId), townScene.ground, townScene.groundBox)) + one(town.meshes.get(town.featuresId), townScene.ground, townScene.featuresBox);
-        for (const x of townScene.pieces) n += one(town.meshes.get(x.id), x.frame, x.box) + one(town.meshes.get(x.doorId), x.doorFrame, x.box);
+        n += toward(target.gl, GROUND_DEPTH_STEPS, () => one(town, town.groundId, townScene.ground, townScene.groundBox)) + one(town, town.featuresId, townScene.ground, townScene.featuresBox);
+        for (const x of townScene.pieces) n += one(town, x.id, x.frame, x.box) + one(town, x.doorId, x.doorFrame, x.box);
       }
       return n;
     },

@@ -7,6 +7,9 @@
 /** The towns' pictures' pseudo-archive - past the capitals' (38400) and every other of the port's own (38990 the lab's). */
 export const URBAN_ARCHIVE = 38500;
 
+/** The towns' pictures' winter twin (world/portWinter.js): each style's paving under the snow, by the same records. */
+export const URBAN_WINTER_ARCHIVE = 38501;
+
 /** A style's four pictures, by their offset in its eight records. */
 export const URBAN_KINDS = Object.freeze({ setts: 0, flags: 1, cobbles: 2, wall: 3 });
 /** The shared pictures (the capitals' landmarks', and the woodpile's), past every style's records. */

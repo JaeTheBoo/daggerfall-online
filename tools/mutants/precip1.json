@@ -573,7 +573,7 @@
   {
     "name": "PRECIP4-the-snow-unkept",
     "file": "src/scenes/pixelBuild.js",
-    "old": "    const snowSeen = snowRec?.done(models.length > 0 || dfLocation != null) ?? null;",
+    "old": "    const snowSeen = snowRec?.done(models.length > 0 || dfLocation != null || settlement != null) ?? null;",
     "new": "    const snowSeen = null;",
     "tests": [
       "test/render/precip4_snowground.test.js"

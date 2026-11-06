@@ -570,7 +570,7 @@ test('PRECIP4 THE WIRING: a build settles the snow, then keeps every season it t
   assert.match(b, /\n\s+\} else await ownSet;\n/);
   assert.match(b, /const fSeason = snowRec \? snowRec\.flat\(f\.x, f\.z, f\.y - SEA_LEVEL_M, pixelSeason\) : pixelSeason;/);
   assert.match(b, /const archive = getNatureArchive\(base, fSeason\);/);   // PIN MOVED (AUDIT PRECIP HOST-7): one law for every wild flat - the re-skin's own (getNatureArchive(f.wild, ...))
-  assert.match(b, /const snowSeen = snowRec\?\.done\(models\.length > 0 \|\| dfLocation != null\) \?\? null;[^]*?_snow: snowSeen,/);
+  assert.match(b, /const snowSeen = snowRec\?\.done\(models\.length > 0 \|\| dfLocation != null \|\| settlement != null\) \?\? null;[^]*?_snow: snowSeen,/);   // a grown town's pixel takes the season too (scenes/settlementHost.js askSeason)
   const w = read('src/scenes/world.js');
   assert.match(w, /const snowCover = createSnowCoverHost\(\{ renderer, climateAt, mapHeight: MAP_H, stateOf: \(\) => state, builtOf: \(\) => built, owns: precipLawOn, markReskin: \(key\) => _reskin\.skin\(key\), markRebuild: \(key\) => _reskin\.mark\(key\), now: /);   // LANE-TURN: a lane's turn rebuilt
   assert.match(w, /snowCover\.tick\(\{ px: _sp\.x, py: _sp\.y, dt, arriving: !playerSpawned \}\); renderer\.setSnowFrame\(snowCover\.frame\(\)\);/);

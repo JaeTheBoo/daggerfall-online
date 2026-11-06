@@ -156,8 +156,8 @@
   {
     "name": "ORGANIC-paving-unstyled",
     "file": "src/world/settlement/settlementModels.js",
-    "old": "  const ground = art(CAPITAL_ART[SETTLEMENT_STYLES[style]?.ground] ?? CAPITAL_ART.bridgeStone);   // its style's paving",
-    "new": "  const ground = art(CAPITAL_ART.bridgeStone);   // its style's paving",
+    "old": "  const ground = topArt(CAPITAL_ART[SETTLEMENT_STYLES[style]?.ground] ?? CAPITAL_ART.bridgeStone);",
+    "new": "  const ground = topArt(CAPITAL_ART.bridgeStone);",
     "tests": [
       "test/world/settlement/rmbc4_stand.test.js"
     ]
@@ -336,8 +336,8 @@
   {
     "name": "FEATURES-host-undrawn",
     "file": "src/scenes/settlementHost.js",
-    "old": "        n += toward(target.gl, GROUND_DEPTH_STEPS, () => one(town.meshes.get(town.groundId), townScene.ground, townScene.groundBox)) + one(town.meshes.get(town.featuresId), townScene.ground, townScene.featuresBox);",
-    "new": "        n += toward(target.gl, GROUND_DEPTH_STEPS, () => one(town.meshes.get(town.groundId), townScene.ground, townScene.groundBox));",
+    "old": "        n += toward(target.gl, GROUND_DEPTH_STEPS, () => one(town, town.groundId, townScene.ground, townScene.groundBox)) + one(town, town.featuresId, townScene.ground, townScene.featuresBox);",
+    "new": "        n += toward(target.gl, GROUND_DEPTH_STEPS, () => one(town, town.groundId, townScene.ground, townScene.groundBox));",
     "tests": [
       "test/world/settlement/rmbc4_stand.test.js"
     ]
@@ -390,8 +390,8 @@
   {
     "name": "HOST-cull-ignored",
     "file": "src/scenes/settlementHost.js",
-    "old": "const verdict = cull && box ? cull(box) : DECOR_DRAW;",
-    "new": "const verdict = DECOR_DRAW;",
+    "old": "const verdict = cull && box ? cull(box) : DECOR_DRAW, mesh = town.meshes.get(id);",
+    "new": "const verdict = DECOR_DRAW, mesh = town.meshes.get(id);",
     "tests": [
       "test/world/settlement/rmbc4_stand.test.js"
     ]
@@ -399,8 +399,8 @@
   {
     "name": "HOST-shadow-drawn",
     "file": "src/scenes/settlementHost.js",
-    "old": "        (verdict === DECOR_SHADOW ? castOnly(target) : target).drawMesh(mesh, matrix, null);",
-    "new": "        target.drawMesh(mesh, matrix, null);",
+    "old": "        (verdict === DECOR_SHADOW ? castOnly(target) : target).drawMesh(mesh, matrix, askSeason(town, id, mesh, pipeline));",
+    "new": "        target.drawMesh(mesh, matrix, askSeason(town, id, mesh, pipeline));",
     "tests": [
       "test/world/settlement/rmbc4_stand.test.js"
     ]
@@ -1537,8 +1537,8 @@
   {
     "name": "RANGE-ground-flat",
     "file": "src/scenes/settlementHost.js",
-    "old": "        n += toward(target.gl, GROUND_DEPTH_STEPS, () => one(town.meshes.get(town.groundId), townScene.ground, townScene.groundBox)) + one(town.meshes.get(town.featuresId), townScene.ground, townScene.featuresBox);",
-    "new": "        n += one(town.meshes.get(town.groundId), townScene.ground, townScene.groundBox) + one(town.meshes.get(town.featuresId), townScene.ground, townScene.featuresBox);",
+    "old": "        n += toward(target.gl, GROUND_DEPTH_STEPS, () => one(town, town.groundId, townScene.ground, townScene.groundBox)) + one(town, town.featuresId, townScene.ground, townScene.featuresBox);",
+    "new": "        n += one(town, town.groundId, townScene.ground, townScene.groundBox) + one(town, town.featuresId, townScene.ground, townScene.featuresBox);",
     "tests": [
       "test/world/settlement/rmbc4_stand.test.js"
     ]
@@ -1618,7 +1618,7 @@
   {
     "name": "RMBC4-village-quads-art",
     "file": "src/world/settlement/settlementModels.js",
-    "old": "  const way = cobbled ? ground : art(CAPITAL_ART.earth);",
+    "old": "  const way = cobbled ? ground : topArt(CAPITAL_ART.earth);",
     "new": "  const way = ground;",
     "tests": [
       "test/world/settlement/rmbc4_stand.test.js"

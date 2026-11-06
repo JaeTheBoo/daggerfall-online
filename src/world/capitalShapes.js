@@ -6,6 +6,11 @@ import { DOOR_TYPE } from './meshReader.js'; // WW7-4: a castle's door
 
 /** The pictures' pseudo-archive, past every classic one and the port's other art (LeFay's 38211, the galleon's 38131). */
 export const CAPITAL_ARCHIVE = 38400;
+/** The pictures' winter twin (world/portWinter.js): a roof's and a ground's under the snow, by the same records. */
+export const CAPITAL_WINTER_ARCHIVE = 38401;
+/** A ground's record laid on a face turned up (a pad's top, a street, a tread): the record past this, its summer picture
+ *  the record's own. The snow lies on it in winter, never on the wall the same stone builds. */
+export const CAPITAL_TOP = 100;
 /** The pictures, by record (world/capitalModels.js capitalArt paints them). */
 export const CAPITAL_ART = Object.freeze({
   marble: 0,
@@ -76,6 +81,8 @@ export function flatTriangles(m) {
 }
 /** A picture's [archive, record]. */
 export const art = (record) => [CAPITAL_ARCHIVE, record];
+/** A ground's picture on a face turned up (CAPITAL_TOP): the snow's in winter. @param {number} record */
+export const topArt = (record) => [CAPITAL_ARCHIVE, CAPITAL_TOP + record];
 const STONE = art(CAPITAL_ART.wallStone),
   ROOF = art(CAPITAL_ART.roof);
 

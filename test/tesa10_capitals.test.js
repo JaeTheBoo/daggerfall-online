@@ -49,7 +49,7 @@ import { createSwapBehind } from '../src/scenes/swapBehind.js';
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 import { URBAN_ARCHIVE, URBAN_ART } from '../src/world/urban/urbanRecords.js';   // URBANIZER U2
-import { CAPITAL_CUT_RECORDS } from '../src/world/capitalShapes.js';   // CAPITAL-TREES: a tree's flats
+import { CAPITAL_CUT_RECORDS, CAPITAL_TOP } from '../src/world/capitalShapes.js';   // CAPITAL-TREES: a tree's flats
 afterEach(() => setTamrielFit(null));
 
 // ── THE ID, THE PIXEL, THE PIN ──────────────────────────────────
@@ -289,7 +289,7 @@ test('TESA10 the pictures: the port\'s own, 64 x 64 (PIN MOVED, IC-GRAND: the Im
   const entries = [];
   assert.equal(installCapitals({ addTextures: (e) => { entries.push(...e); return e.length; } }), true);
   assert.equal(installCapitals({ addTextures: () => 0 }), false, 'once');
-  assert.deepEqual(entries.map((e) => [e.archive, e.record, e.standIn]), Object.values(CAPITAL_ART).map((r) => [CAPITAL_ARCHIVE, r, true]));
+  assert.deepEqual(entries.filter((e) => e.archive === CAPITAL_ARCHIVE && e.record < CAPITAL_TOP).map((e) => [e.archive, e.record, e.standIn]), Object.values(CAPITAL_ART).map((r) => [CAPITAL_ARCHIVE, r, true]));   // the tops and the winter twin beside them: test/world/portwinter.test.js
   for (const id of Object.values(CAPITAL_MODELS)) assert.ok(customModelFor(id)?.positions?.length > 0, `model ${id}`);
   assert.match(read('src/scenes/modWorldData.js'), /await installArena\(\);[^\n]*\n\s+installCapitals\(\);/);
 });

@@ -229,7 +229,7 @@ test('IC-STUTTER THE PUMP\'S NEXT PIXEL - a pixel of the city builds once every 
   assert.equal(pb.firstReady([far]), true, 'let go: ready');
   assert.equal(pb.looks, 0, 'its looks with it');
   // the host's pump asks it, after the stream's books
-  assert.match(read('src/scenes/world.js'), /if \(building \|\| !state\.owes\(queue\) \|\| !capitalPrebuild\.firstReady\(queue\)\) return;/);
+  assert.match(read('src/scenes/world.js'), /if \(building \|\| _reskin\.urgent\(built, state\.current\) \|\| !state\.owes\(queue\) \|\| !capitalPrebuild\.firstReady\(queue\)\) return;/);   // a season's turn on the player's ground goes first: test/world/seasonfirst.test.js
   assert.match(read('src/scenes/world.js'), /sweepCapitalPixels, capitalPrebuild \} = createTamrielSweeps\(\{/);
   assert.match(read('src/scenes/tamrielSweepsHost.js'), /return \{ swap, [^\n]*capitalPrebuild \};/);
   assert.equal(capitalNear(me.px + 1, me.py, host.state.current), true);

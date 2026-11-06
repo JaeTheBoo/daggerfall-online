@@ -45,7 +45,7 @@ test('the settlements\' model runs end under World 2.0\'s lane, and its lane sta
 test('each family builds its own ids whichever registers first: the first family that owns an id would take it', () => {
   const ids = { settlement: [groundModelId(0), groundModelId(98) + 7, featuresModelId(SETTLEMENT_SLOTS - 1)], settle2: [shellModelId(SMALL_SHELL), wallId(4, 3)] };
   const families = {
-    settlement: { owns: isSettlementModelId, build: (id) => ({ settlement: id }), keep: 16, climateFree: true },
+    settlement: { owns: isSettlementModelId, build: (id) => ({ settlement: id }), keep: 16, climateFree: false },
     settle2: { owns: isSettle2ModelId, build: (id) => ({ settle2: id }), keep: 16, climateFree: false },
   };
   for (const order of [['settlement', 'settle2'], ['settle2', 'settlement']]) {

@@ -17,7 +17,7 @@ import { keyBandOf } from '../../../src/world/settlement/settlementContract.js';
 import { DOOR_TYPE } from '../../../src/world/meshReader.js';
 import { BUILDING_TYPES as T } from '../../../src/world/buildingNames.js';
 import { IMPERIAL_DOOR_MODEL } from '../../../src/world/imperialFabricBuildings.js';
-import { art, CAPITAL_ART } from '../../../src/world/capitalShapes.js';
+import { art, topArt, CAPITAL_ART } from '../../../src/world/capitalShapes.js';
 import { customModelFor } from '../../../src/world/customModels.js';
 import { SYNTHETIC } from '../../../tools/settlementProbe.mjs';
 import { SETTLEMENT_STYLES } from '../../../src/world/settlement/settlementStyles.js';
@@ -60,7 +60,7 @@ test('RMBC4 the ground\'s model: every pad paved at its own height, a wall down 
   assert.ok(g.indices.length / 3 > plan.pads.length * 10);
   // its terraces paved in its style's stone - a village's, never a city's flags (mutant: the style unread)
   const recs = (m) => new Set(m.subMeshes.map((x) => `${x.textureArchive}/${x.textureRecord}`));
-  const [sand, flags] = [art(CAPITAL_ART.sandstone), art(CAPITAL_ART.bridgeStone)].map(([a, r]) => `${a}/${r}`);
+  const [sand, flags] = [topArt(CAPITAL_ART.sandstone), topArt(CAPITAL_ART.bridgeStone)].map(([a, r]) => `${a}/${r}`);   // a face turned up wears its top record (world/portWinter.js)
   const desert = recs(groundModel(plan, L.datum, new Map(L.cells.map((c) => [c.id, c])), 'Hammerfell'));
   assert.ok(desert.has(sand), 'Hammerfell\'s sandstone');
   assert.ok(recs(groundModel(plan, L.datum, new Map(L.cells.map((c) => [c.id, c])), 'Imperial')).has(flags), 'the Empire\'s flags');
@@ -158,12 +158,12 @@ test('RMBC4 the host: stands what a built pixel holds, draws it, files it with t
   assert.equal(customModelFor(lastIds.features), null, 'its features too');
   assert.equal(standSettlement({ px: 0, py: 0, settlement: { ordinal: 99, layout: L } }, null, 0), null, 'no row');
   assert.equal(standSettlement(P, null, -1), null, 'no run');
-  const sand = art(CAPITAL_ART.sandstone), earth = art(CAPITAL_ART.earth);   // the host paves in the row's style (mutant: the style unpassed)
+  const sand = art(CAPITAL_ART.sandstone), earth = topArt(CAPITAL_ART.earth), sandTop = topArt(CAPITAL_ART.sandstone);   // the host paves in the row's style (mutant: the style unpassed)
   const styled = standSettlement(P, null, 0), wears = (model, [archive, record]) => model.subMeshes.some((m) => m.textureArchive === archive && m.textureRecord === record);
   assert.equal(ROW.type, 2, 'the row a village');
-  assert.ok(wears(styled.features, sand) && wears(styled.ground, earth) && !wears(styled.ground, sand), 'its features in its style, a village\'s streets packed earth, no cobbles (mutant: the size unread)');
+  assert.ok(wears(styled.features, sand) && wears(styled.ground, earth) && !wears(styled.ground, sandTop), 'its features in its style, a village\'s streets packed earth, no cobbles (mutant: the size unread)');
   const quay = standSettlement({ ...P, tilemap: new Uint8Array(128 * 128) }, null, 0);   // every pad over its pixel's water: paved whole, a quay's
-  assert.ok(wears(quay.ground, sand), 'a quay paved in its style (mutant: the style unpassed)');
+  assert.ok(wears(quay.ground, sandTop), 'a quay paved in its style (mutant: the style unpassed)');
 });
 
 test('RMBC4 the wiring (by source): the world builds, frames, draws, drops and asks the host; a settlement door\'s record answers the door; the pixel carries its layout (mutants: each seam)', () => {

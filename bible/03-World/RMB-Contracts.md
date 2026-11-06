@@ -393,6 +393,10 @@ lines, its texture written again on its next draw; another plan is taken down an
 Taking a settlement down lets go of its models, the model family's kept copies too (`forgetFamilyModel`), so a run's
 ids come back built from the new plan.
 
+Each model is drawn through its built pixel's climate table (`askSeason`), asked once a table, so its roofs and the
+faces turned up wear the snow in winter (`world/portWinter.js`). The ground model lays those faces in top records
+(`capitalShapes.js` `topArt`) and its rims and risers in their own.
+
 The host stands at most one settlement a frame (`STANDS_PER_FRAME`). The limit counts towns, not their size: a stand
 (the dressing and every building's mesh) is one frame's work on the main thread, about 40 ms for a grown town of 30
 houses and over 100 ms for one of 50 (synthetic towns in Node, `standSettlement`). So a big town's arrival can hitch a

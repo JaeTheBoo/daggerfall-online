@@ -76,8 +76,9 @@ test('URBANIZER U2 the install: every picture on the texture door once, painted 
   const got = [];
   assert.equal(installUrbanArt({ addTextures: (e) => { got.push(...e); return e.length; } }), true);
   assert.equal(installUrbanArt({ addTextures: (e) => { got.push(...e); return e.length; } }), false);
-  assert.deepEqual(got.map((e) => e.record).sort((a, b) => a - b), records().sort((a, b) => a - b));
-  assert.ok(got.every((e) => e.archive === URBAN_ARCHIVE && e.standIn));
+  const own = got.filter((e) => e.archive === URBAN_ARCHIVE);   // the paving's winter twin beside them: test/world/portwinter.test.js
+  assert.deepEqual(own.map((e) => e.record).sort((a, b) => a - b), records().sort((a, b) => a - b));
+  assert.ok(got.every((e) => (e.archive === URBAN_ARCHIVE || e.archive === URBAN_ARCHIVE + 1) && e.standIn));
   const img = await got[0].build();
   assert.equal(img.width, 64);
   _resetUrbanArt();

@@ -75,6 +75,12 @@ The water's bed mixes summer and winter masks by the cover.
 - **The player's ground first** (`src/world/seasonReskin.js` `urgent`). The stream's pump runs before the season's tick
   and starts a build whenever none is running, so a turn waited behind the whole stream. Now a skin due on the player's
   pixel or one beside it, or a calendar flip or a refresh not yet taken, holds the next build a frame and runs first.
+- **The port's own pictures** (`src/world/portWinter.js`, painted by `src/world/winterArt.js`). Grown towns, capitals
+  and town fabric wear pictures of ours, which had no winter. Each of their two archives has a twin of winter pictures,
+  painted from the summer ones in Daggerfall's snow colours: a roof all snow, its relief kept, and a ground laid on a
+  face turned up (a top record, `CAPITAL_TOP` past its own) snow in patches. A wall keeps its picture.
+  `applyClimate` swaps to the twin in winter, never in a desert. A grown town is drawn through its pixel's climate table
+  (`src/scenes/settlementHost.js` `askSeason`), so it turns with its pixel's re-skin.
 - Grass is not placed where the cover buries a blade. Footsteps ask `winterAt`; the Snowfall mod's `winter` is whether
   snow lies anywhere in the window (`winterNear`), and its surfaces are laid by the ground's cover.
 
@@ -111,6 +117,8 @@ is dressed by the snow there, re-skinned in place at the snow's turn rather than
 - `test/render/fb1021_snowface.test.js` - no slope rule; lane turns rebuilt
 - `test/render/audit_precip_sky.test.js`, `test/scenes/audit_precip_host7.test.js` - the sky and the re-skin
 - `test/world/seasonfirst.test.js` - the player's ground first
+- `src/world/portWinter.js`, `src/world/winterArt.js` - the port's own pictures in winter
+- `test/world/portwinter.test.js` - the swap, the records, the pictures, the tops, the grown town's table
 
 ## Open
 
