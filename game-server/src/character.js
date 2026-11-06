@@ -11,6 +11,7 @@ import { motorStats } from '../../src/scenes/shared.js';
 import { jumpSpeedMultiplier, isEnhancedJumping, JUMP_SPELL_MULTIPLIER } from '../../src/systems/skills.js';
 import { magicFiles } from './magicFiles.js';
 import { heldBook } from './spellBook.js';
+import { validBonusRecord, ROOM_BONUS_SAVE_VENDOR } from '../../src/systems/roomLoot.js';
 
 /** The folds that register themselves on import; the client loads them all before a save is read. */
 const FOLDS = ['arcanePowers', 'eliteGates/spireVestiges', 'firmamentPowers', 'legacy/heirloom', 'loot/lootPowers', 'loot/lootRarity', 'martialPowers', 'revenant/revenant', 'sigil/sigilSetPowers'];
@@ -48,11 +49,11 @@ export function stockSheet() {
 }
 
 /**
- * The motor stats of a saved realm character, its level and its restored sheet (for the server to roll its
- * blows and judge its casts), or null when the save does not restore. A stock spell in its book is the SPELLS.STD
- * record read from the game files at `arena2`. The book is the one the server casts from (spellBook.js heldBook), and
- * `spells` counts the spells it dropped and held. The sheet's powers count as its player's own (`servedPlayer`,
- * ownPowers.js), online.
+ * The motor stats of a saved realm character, its level, its restored sheet (for the server to roll its blows and
+ * judge its casts) and the bonus places of room loot it spent, or null when the save does not restore. A stock spell
+ * in its book is the SPELLS.STD record read from the game files at `arena2`. The book is the one the server casts
+ * from (spellBook.js heldBook), and `spells` counts the spells it dropped and held. The sheet's powers count as its
+ * player's own (`servedPlayer`, ownPowers.js), online.
  * @param {string} saveText @param {{ arena2?: string|null }} [opts]
  */
 export async function recordStats(saveText, { arena2 = null } = {}) {
@@ -82,7 +83,9 @@ export async function recordStats(saveText, { arena2 = null } = {}) {
   const { book, dropped, held } = heldBook(entity.spells, spellsByIndex);
   entity.spells = book;
   entity.peer = true;
-  return { speed: live.speed, running: live.running, swimming: live.swimming, jump, level: entity.level, sheet: entity, spells: { dropped, held } };
+  const lootSpent = validBonusRecord(snap?.modData?.[ROOM_BONUS_SAVE_VENDOR]);
+  const spells = { dropped, held };
+  return { speed: live.speed, running: live.running, swimming: live.swimming, jump, level: entity.level, sheet: entity, spells, lootSpent };
 }
 
 /**

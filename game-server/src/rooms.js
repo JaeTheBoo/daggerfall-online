@@ -1,6 +1,8 @@
 // The rooms one game server process holds. A room is made on its first join and dropped
-// EMPTY_KEEP_MS after its last player leaves, so a quick rejoin finds it as it was.
+// EMPTY_KEEP_MS after its last player leaves, so a quick rejoin finds it as it was. A dungeon's
+// drop keeps its dead and its loot (roomKeep.js), and its next build takes them back.
 import { isWorldRoom } from '../../src/net/wire.js';
+import { KeptRooms, keepRoom } from './roomKeep.js';
 import { SIM_TICK_MS } from '../../src/sim/index.js';
 import { tickTactics } from '../../src/ai/tacticsClock.js';
 import { foeFrameDt } from '../../src/characters/enemy/enemyMotor.js';
@@ -32,6 +34,8 @@ export class Room {
     this.emptySince = null;
     /** The room's foes, when the server runs them (foes.js); null when the clients do. */
     this.foes = null;
+    /** What the room kept at its last drop, for its foes to take back (roomKeep.js). */
+    this.kept = null;
   }
 
   /** Each player's movement first, then the foes, then the doors and platforms: the client's frame runs in that order. */
@@ -42,9 +46,10 @@ export class Room {
     this.level?.actions?.update(SIM_TICK_MS / 1000);
   }
 
-  /** The foes step, and what changed goes to every seat that has been welcomed. */
+  /** The foes step, and what changed of them and of the loot goes to every seat that has been welcomed. */
   stepFoes(nowMs) {
     this.foes.step(nowMs, this.players);
+    this.foes.loot?.flush(this.players);
     const data = this.foes.due(nowMs);
     if (!data) return;
     for (const player of this.players.values()) if (player.shadow) player.send({ t: 'foes', data });
@@ -52,8 +57,12 @@ export class Room {
 }
 
 export class RoomTable {
-  /** @param {{ placeOf?: (key: string) => any, log?: (line: string) => void }} [opts] a new room's level, and the log */
-  constructor({ placeOf = () => null, log = console.log } = {}) {
+  /**
+   * @param {{ placeOf?: (key: string) => any, log?: (line: string) => void, onKeep?: ((key: string, kept: any) => void) | null, emptyKeepMs?: number, kept?: KeptRooms }} [opts]
+   * where a new room's level comes from, the log, what each dropped room's keep is handed to (a worker's main
+   * thread), how long an empty room stands, and the keeps this table holds.
+   */
+  constructor({ placeOf = () => null, log = console.log, onKeep = null, emptyKeepMs = EMPTY_KEEP_MS, kept = new KeptRooms() } = {}) {
     /** @type {Map<string, Room>} */
     this.rooms = new Map();
     this.placeOf = placeOf;
@@ -61,6 +70,14 @@ export class RoomTable {
     this.lastMs = null;
     /** Per room whose step threw: when it last said so, and the throws since. */
     this.faults = new Map();
+    this.onKeep = onKeep;
+    this.emptyKeepMs = emptyKeepMs;
+    this.kept = kept;
+  }
+
+  /** A keep from elsewhere (the main thread's, for a room this worker builds): held unless the room stands. */
+  offer(key, kept) {
+    if (!this.rooms.has(key)) this.kept.put(key, kept);
   }
 
   get size() {
@@ -76,6 +93,7 @@ export class RoomTable {
     let room = this.rooms.get(key);
     if (!room) {
       room = new Room(key, this.placeOf(key));
+      room.kept = this.kept.get(key);
       this.rooms.set(key, room);
     }
     room.players.get(player.account)?.close(CLOSE_REPLACED, 'joined again elsewhere');
@@ -97,13 +115,10 @@ export class RoomTable {
     tickTactics(this.lastMs == null ? SIM_TICK_MS / 1000 : foeFrameDt(Math.max(0, nowMs - this.lastMs) / 1000));
     this.lastMs = nowMs;
     for (const [key, room] of this.rooms) {
-      if (room.emptySince !== null && nowMs - room.emptySince >= EMPTY_KEEP_MS) {
-        this.rooms.delete(key);
-        this.faults.delete(key);
-        continue;
-      }
+      // A drop reads the room's foes to keep them, so a throw there is the room's own, as one in its step is.
       try {
-        room.step(nowMs);
+        if (room.emptySince !== null && nowMs - room.emptySince >= this.emptyKeepMs) this.drop(key, room);
+        else room.step(nowMs);
       } catch (e) {
         this._fault(key, e, nowMs);
       }
@@ -113,12 +128,23 @@ export class RoomTable {
   /** A room's step threw: the thread's other rooms step on, and the log hears of it once a while. */
   _fault(key, e, nowMs) {
     const fault = this.faults.get(key) ?? { at: -Infinity, n: 0 };
-    this.faults.set(key, fault);
+    // A room its drop let go keeps no count, so the table holds faults only for the rooms it holds.
+    if (this.rooms.has(key)) this.faults.set(key, fault);
     fault.n++;
     if (nowMs - fault.at < ROOM_FAULT_LOG_MS) return;
     const where = String(e?.stack ?? e).split('\n').slice(0, 3).join(' | ');
     this.log(`room: ${key} threw in its step (${fault.n} since it last said): ${where}`);
     fault.at = nowMs;
     fault.n = 0;
+  }
+
+  /** A room let go: a dungeon's dead and loot are kept, here and with whoever `onKeep` hands them to. */
+  drop(key, room) {
+    this.rooms.delete(key);
+    this.faults.delete(key);
+    const kept = keepRoom(room.foes);
+    if (!kept) return;
+    this.kept.put(key, kept);
+    this.onKeep?.(key, kept);
   }
 }

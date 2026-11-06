@@ -50,7 +50,7 @@ const mount = (body, state) => new Function('__s', `with (__s) { ${body} }`)(sco
 const PILE_BUILD = (() => {
   const lines = SRC.split('\n');
   const from = lines.findIndex((x) => x.trim().startsWith('const items = ') && x.includes('rollPileItems()'));
-  const to = lines.findIndex((x, i) => i > from && x.trim().startsWith('lootPiles.push({ pos: [m.x + b.originX'));
+  const to = lines.findIndex((x, i) => i > from && x.trim().startsWith('lootPiles.push({ pos, record, items'));
   assert.ok(from > 0 && to > from && to - from < 8, 'the pile loop builds a pile, its list to its push');
   return lines.slice(from, to + 1).join('\n');
 })();
@@ -97,12 +97,12 @@ function dungeon() {
     ${fnSrc('lootableBody')}
     ${fnSrc('lootHolder')}
     ${fnSrc('roomLootKey')}
-    const { _roomState, isRoomBaseContainer, landRoomWord, roomUnborn, mintUnbornRoom } = createRoomLoot(${handles});
+    const { _roomState, roomOpened, isRoomBaseContainer, landRoomWord, roomUnborn, mintUnbornRoom } = createRoomLoot(${handles});
     ${fnSrc('corpseAt')}
     ${fnSrc('applyLoot')}
     ${fnSrc('_dungeonHoverName')}
     const api = { lootContents: ${memberSrc('lootContents')} };
-    const buildPile = (m, b, bi, isRandom, isFixed, record) => { ${PILE_BUILD} };
+    const buildPile = (m, b, bi, isRandom, isFixed, record) => { const pos = [m.x + b.originX, m.y, m.z + b.originZ]; const stopKey = isRandom ? bi + ':' + m.position : null; ${PILE_BUILD} };
     return { api, applyLoot, name: _dungeonHoverName, mintUnbornRoom, buildPile };
   `, { ...state, createRoomLoot });
   const pileAt = (x) => { h.buildPile({ x, y: 0, z: 0, position: 100 + x }, { originX: 0, originZ: 0 }, 0, true, false, 0); Object.assign(state.lootPiles.at(-1), { half: [0.5, 0.5], batch: {} }); return state.lootPiles.length - 1; };

@@ -365,8 +365,8 @@
   {
     "name": "OUTDOOR-LOOT-find-reask-judged-twice",
     "file": "src/scenes/roomLootHost.js",
-    "old": "const reask = host._authority && same ?",
-    "new": "const reask = false && host._authority && same ?",
+    "old": "const reask = hostJudges(canon) && same ?",
+    "new": "const reask = false && hostJudges(canon) && same ?",
     "tests": [
       "test/systems/searchfindloot.test.js",
       "test/systems/partyloot.test.js"
@@ -375,8 +375,8 @@
   {
     "name": "OUTDOOR-LOOT-find-claims-said-once",
     "file": "src/scenes/roomLootHost.js",
-    "old": "if (host._authority || m.refused || nowMs - m.saidAt < ROOM_PUT_RESAY_MS) continue;",
-    "new": "if (host._authority || m.refused || m.claim || nowMs - m.saidAt < ROOM_PUT_RESAY_MS) continue;",
+    "old": "if (hostJudges(m.canon) || m.refused || nowMs - m.saidAt < ROOM_PUT_RESAY_MS) continue;",
+    "new": "if (hostJudges(m.canon) || m.refused || m.claim || nowMs - m.saidAt < ROOM_PUT_RESAY_MS) continue;",
     "tests": [
       "test/systems/searchfindloot.test.js",
       "test/systems/partyloot.test.js"

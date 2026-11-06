@@ -105,8 +105,10 @@ test('ELITE: loot - +20% item drop chance and +20% rarity odds, caps unchanged',
   const src = (await import('node:fs/promises')).readFile;
   const dc = await src(new URL('../../src/scenes/dungeonContext.js', import.meta.url), 'utf8');
   assert.equal((dc.match(/spawnEnemyLoot\(entity, e\.mobileType, basics, D\.playerEntity, \{ \.\.\.eliteLootOpts\(e\), where: 'dungeon' \}\)/g) ?? []).length, 2, 'both foe branches');
-  assert.match(dc, /itemChanceScale: ELITE_LOOT_DROP_MULT/, 'the treasure piles drop more');
-  assert.match(dc, /qualityMult: _superTier \? SUPER_LOOT_QUALITY_MULT : elite \? ELITE_LOOT_QUALITY_MULT : 1/, 'and roll better');   // SD4a (PIN MOVED): a Super dungeon's +50% before the Elite's
+  const piles = await src(new URL('../../src/scenes/roomBaseRoll.js', import.meta.url), 'utf8');
+  assert.match(piles, /\? \{ itemChanceScale: ELITE_LOOT_DROP_MULT \}/, 'the treasure piles drop more');
+  assert.match(piles, /const quality = place\.superTier \? SUPER_LOOT_QUALITY_MULT : place\.elite \? ELITE_LOOT_QUALITY_MULT : 1;/, 'and roll better, after a Super dungeon\'s');
+  assert.match(dc, /const _lootPlace = lootPlace\(\{ location: dfLocation, superTier: _superTier, /, 'the place is the dungeon\'s, its tier with it');
   const hc = await src(new URL('../../src/scenes/hostCombat.js', import.meta.url), 'utf8');
   assert.match(hc, /\* lootDropMult;/);
   assert.match(hc, /qualityMult: lootQualityMult/);

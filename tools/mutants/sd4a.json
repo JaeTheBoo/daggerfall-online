@@ -182,8 +182,8 @@
   },
   {
     "name": "SD4A-the-bodies'-loot-the-Elite's",
-    "file": "src/scenes/dungeonContext.js",
-    "old": "    if (e?.superTier) return SUPER_LOOT_OPTS;   // SD4a: a Super dungeon's +50%\n",
+    "file": "src/scenes/roomBaseRoll.js",
+    "old": "  if (record?.superTier) return SUPER_LOOT_OPTS;\n",
     "new": "",
     "tests": [
       "test/systems/sd4a_super.test.js"
@@ -191,18 +191,18 @@
   },
   {
     "name": "SD4A-the-piles'-drop-the-Elite's",
-    "file": "src/scenes/dungeonContext.js",
-    "old": "rolls, _superTier ? { itemChanceScale: SUPER_LOOT_DROP_MULT } : elite ?",
-    "new": "rolls, elite ?",
+    "file": "src/scenes/roomBaseRoll.js",
+    "old": "  const scale = place.superTier\n    ? { itemChanceScale: SUPER_LOOT_DROP_MULT }\n    : place.elite\n",
+    "new": "  const scale = place.elite\n",
     "tests": [
       "test/systems/sd4a_super.test.js"
     ]
   },
   {
     "name": "SD4A-the-piles'-quality-the-Elite's",
-    "file": "src/scenes/dungeonContext.js",
-    "old": "qualityMult: _superTier ? SUPER_LOOT_QUALITY_MULT : elite ? ELITE_LOOT_QUALITY_MULT : 1,",
-    "new": "qualityMult: elite ? ELITE_LOOT_QUALITY_MULT : 1,",
+    "file": "src/scenes/roomBaseRoll.js",
+    "old": "const quality = place.superTier ? SUPER_LOOT_QUALITY_MULT : place.elite ? ELITE_LOOT_QUALITY_MULT : 1;",
+    "new": "const quality = place.elite ? ELITE_LOOT_QUALITY_MULT : 1;",
     "tests": [
       "test/systems/sd4a_super.test.js"
     ]

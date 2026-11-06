@@ -67,16 +67,21 @@ export function withoutLayout(data) {
   return kept;
 }
 
+/** The containers whose loot the game server keeps: a layout pile, a layout body, a rest encounter's body. */
+const GS_LOOT_KEY = /^(loot|corpse|enc):/;
+
 /**
  * A seat's room memory without the layout's foes, which are all its `world.foes` holds (dungeonContext.js
- * sharedWorld). The server keeps who of them is dead, so a newcomer stands no body and loots no pack on a seat's
- * word. The rest of the memory goes on as the seat sent it.
+ * sharedWorld), and without the loot the server keeps (`world.loot`'s piles and bodies). The server keeps who of
+ * them is dead and what was taken, so a newcomer stands no body and loots no pack on a seat's word. A search's find
+ * stays the seat's. The rest of the memory goes on as the seat sent it.
  * @param {any} data
  */
 export function memoryWithoutLayout(data) {
-  if (!data?.world || typeof data.world !== 'object' || !('foes' in data.world)) return data;
+  if (!data?.world || typeof data.world !== 'object' || !('foes' in data.world || Array.isArray(data.world.loot))) return data;
   const world = { ...data.world };
   delete world.foes;
+  if (Array.isArray(world.loot)) world.loot = world.loot.filter((rec) => !GS_LOOT_KEY.test(String(rec?.k)));
   return { ...data, world };
 }
 

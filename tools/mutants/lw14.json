@@ -386,7 +386,7 @@
   {
     "name": "LW14-build-pile",
     "file": "src/scenes/dungeonContext.js",
-    "old": "        if (stopKey && _deepCleared.has(stopKey)) items.length = 0;   // LW14: a pile a company passed, picked over\n",
+    "old": "    if (stopKey && _deepCleared.has(stopKey)) items.length = 0;   // LW14: a pile a company passed, picked over\n",
     "new": "",
     "tests": [
       "test/scenes/lw14_deep.test.js"

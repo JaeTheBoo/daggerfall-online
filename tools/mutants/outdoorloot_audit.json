@@ -204,8 +204,8 @@
   {
     "name": "AUDIT-OL-D21-claims-newest-32-only",
     "file": "src/scenes/roomLootHost.js",
-    "old": "for (let i = 0; i < Math.max(q.length, a.length); i += ROOM_CLAIMS_MAX) out.push(",
-    "new": "for (let i = 0; i < Math.min(1, Math.max(q.length, a.length)); i += ROOM_CLAIMS_MAX) out.push(",
+    "old": "for (let i = 0; i < Math.max(q.length, a.length, bq.length); i += ROOM_CLAIMS_MAX) {",
+    "new": "for (let i = 0; i < Math.min(1, Math.max(q.length, a.length, bq.length)); i += ROOM_CLAIMS_MAX) {",
     "tests": [
       "test/systems/partyloot.test.js"
     ]

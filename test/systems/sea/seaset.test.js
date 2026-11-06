@@ -236,7 +236,7 @@ test('SEA-SET THE SEAMS by source: the naval host\'s every ball of mine over her
   assert.match(d, /if \(!onlineRoom\(\)\) seaPileMore\(items, dfLocation\);/);
   assert.match(d, /wildPileMore\(p\.items, rollPileItems, _wildRing\); seaPileMore\(p\.items, dfLocation\); settleLootFlat\(i\);/);
   assert.match(d, /\n    dfLocation,   \/\/ SEA-SET: the place/);
-  assert.match(src('src/scenes/roomLootHost.js'), /if \(_wildDungeon\) wildPileMore\(items, \(\) => rollPileItems\(t\), _wildRing, rolls\);\n    seaPileMore\(items, dfLocation, rolls\);/);
+  assert.match(src('src/scenes/roomBaseRoll.js'), /if \(place\.wild\) wildPileMore\(items, roll, place\.ring, rolls\);\n  seaPileMore\(items, place\.location, rolls\);/);
   // a legend of the Abyss carries one every time - which one is her seed's own
   const seed = 0x1234567;
   const want = ELTHERIC_SET_PIECES[Math.floor(mulberry32(((seed >>> 0) ^ TIDEMAIL_SALT) >>> 0)() * 9)].id;

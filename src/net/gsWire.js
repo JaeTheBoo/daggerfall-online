@@ -5,6 +5,8 @@
 import { hitPoisonOf, FOE_SEQ_MAX, FOE_LEVEL_MAX } from './wire.js';
 import { NUMBER_BODY_PARTS } from '../systems/armorMaterials.js';
 import { readRestAsk } from '../systems/dungeon/roomEncounters.js';
+import { validRoomWord, validRoomId, ROOM_CLAIMS_MAX } from '../systems/roomLoot.js';
+import { validLootList, LOOT_LIST_MAX, LOOT_STACK_MAX } from '../systems/loot/loot.js';
 
 /** The most frames one input batch carries; a batch goes up every 50 ms. */
 export const IN_FRAMES_MAX = 64;
@@ -307,6 +309,64 @@ export function readGsShot(/** @type {any} */ frame) {
  * host reads the same ask. Null for anything malformed; a species no table gives is the server's to refuse.
  */
 export const readGsRest = (/** @type {any} */ frame) => (frame && typeof frame === 'object' ? readRestAsk(frame.rs) : null);
+
+/** The containers whose loot a game server judges: a layout pile, a layout body, a rest encounter's body. Its number
+ *  has the dungeon's own bound (dungeonContext.js LOOT_KEY_RE). */
+const GS_LOOT_KEY = /^(loot|corpse|enc):(0|[1-9]\d{0,4})$/;
+/** A bonus's signature (roomLoot.js baseSignature), and a granted piece's id (grantUid.js). */
+const GS_SIGNATURE = /^[0-9a-z]{1,16}$/;
+const GS_UID = /^[0-9a-f]{16}$/;
+/** The most words, the most bonus lists and the most pieces' ids one `loot` frame carries. */
+export const GS_LOOT_WORDS_MAX = 64;
+
+/**
+ * A client's `claim` frame: the room word `w` it would have said to the relay's host (roomLoot.js claimWord), read by
+ * the room's own reader, with `bq` its claims on its own bonus (`{ id, bp, n, tm, bh? }`, `bp` the bonus's place and
+ * `bh` the signature of the bonus it is a place of). A word with no claims is an open. Null for anything malformed or
+ * for a container the server does not judge.
+ */
+export function readGsClaim(/** @type {any} */ frame) {
+  const rec = frame?.w;
+  if (!rec || typeof rec !== 'object' || typeof rec.k !== 'string' || !GS_LOOT_KEY.test(rec.k)) return null;
+  const word = validRoomWord(rec);
+  if (!word) return null;
+  const bonusClaims = [];
+  if (rec.bq !== undefined) {
+    if (!Array.isArray(rec.bq) || rec.bq.length > ROOM_CLAIMS_MAX) return null;
+    for (const claim of rec.bq) {
+      if (!claim || !validRoomId(claim.id) || !count(claim.bp) || claim.bp >= LOOT_LIST_MAX) return null;
+      if (!Number.isInteger(claim.n) || claim.n < 1 || claim.n > LOOT_STACK_MAX) return null;
+      if (claim.bh !== undefined && (typeof claim.bh !== 'string' || !GS_SIGNATURE.test(claim.bh))) return null;
+      bonusClaims.push({ id: claim.id, bp: claim.bp, n: claim.n, tm: finite(claim.tm) ? claim.tm : 0, ...(claim.bh !== undefined ? { bh: claim.bh } : {}) });
+    }
+  }
+  return { k: rec.k, ...word, bq: bonusClaims };
+}
+
+/**
+ * The server's `loot` frame as the client takes it: `l` the room's words about the containers it judges, each landed
+ * as the room host's word is; `b` this player's own bonus lists (`[canon, g, pieces, h]`, `pieces` at the counts left
+ * and `h` the signature the bonus was rolled with); and `u` the ids of the pieces granted this player (`[claim, uid]`).
+ * Null for anything malformed.
+ * @returns {{ l: any[], b: { k: string, g: number, pieces: any[], h: string | null }[], u: [string, string][] } | null}
+ */
+export function readGsLoot(/** @type {any} */ frame) {
+  if (!frame || !Array.isArray(frame.l) || frame.l.length > GS_LOOT_WORDS_MAX) return null;
+  if (!frame.l.every((/** @type {any} */ rec) => rec && typeof rec === 'object' && GS_LOOT_KEY.test(String(rec.k)))) return null;
+  const rows = frame.b ?? [];
+  const uids = frame.u ?? [];
+  if (!Array.isArray(rows) || rows.length > GS_LOOT_WORDS_MAX || !Array.isArray(uids) || uids.length > GS_LOOT_WORDS_MAX) return null;
+  const bonus = [];
+  for (const row of rows) {
+    if (!Array.isArray(row) || (row.length !== 3 && row.length !== 4) || !GS_LOOT_KEY.test(String(row[0])) || !count(row[1])) return null;
+    if (row.length === 4 && (typeof row[3] !== 'string' || !GS_SIGNATURE.test(row[3]))) return null;
+    const pieces = Array.isArray(row[2]) && row[2].length <= LOOT_LIST_MAX ? validLootList(row[2]) : null;
+    if (!pieces || pieces.length !== row[2].length) return null;
+    bonus.push({ k: row[0], g: row[1], pieces, h: row[3] ?? null });
+  }
+  if (!uids.every((/** @type {any} */ pair) => Array.isArray(pair) && pair.length === 2 && validRoomId(pair[0]) && typeof pair[1] === 'string' && GS_UID.test(pair[1]))) return null;
+  return { l: frame.l, b: bonus, u: uids.map((/** @type {any} */ pair) => /** @type {[string, string]} */ ([pair[0], pair[1]])) };
+}
 
 /**
  * @typedef {{ i: number, dmg: number, far: boolean, mh: number[], pt: number|null, bp: number, xs?: true, arrow?: true, ra?: boolean, sp?: number, bk?: number, bh?: number, sl?: number }} GsHarm

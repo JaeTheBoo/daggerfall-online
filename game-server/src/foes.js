@@ -33,6 +33,8 @@ import { XF_WHOLE, XF_STANDING, REST_ASK_GAP_MS } from '../../src/systems/dungeo
 import { stockSheet } from './character.js';
 import { rollAsSeat } from './seatRolls.js';
 import { RestEncounters } from './restEncounters.js';
+import { RoomLoot } from './loot.js';
+import { restoreDead, settleKeptDead } from './roomKeep.js';
 import { installRoomMods, foeTexture } from './mods.js';
 import { magicFiles } from './magicFiles.js';
 import { RoomSpells } from './spells.js';
@@ -75,10 +77,12 @@ export function weaponOf(sheet) {
 
 export class RoomFoes {
   /**
-   * @param {{ level: any, log?: (line: string) => void, rolls?: () => number }} deps `level` a dungeon level from
-   *   levels.js: its walls, its laid-out blocks, its location and the game's files.
+   * @param {{ level: any, log?: (line: string) => void, rolls?: () => number, onGrant?: ((grant: any) => void) | null, kept?: any }} deps
+   *   `level` a dungeon level from levels.js: its walls, its laid-out blocks, its location and the game's files.
+   *   `onGrant` is told of each piece the room's loot grants (loot.js). `kept` is what the room kept at its last
+   *   drop (roomKeep.js), which this build takes back.
    */
-  constructor({ level, log = () => {}, rolls = Math.random }) {
+  constructor({ level, log = () => {}, rolls = Math.random, onGrant = null, kept = null }) {
     installRoomMods({ log });
     this.level = level;
     this.log = log;
@@ -115,11 +119,17 @@ export class RoomFoes {
     /** The shots in the air, the seats' and the foes'. Spells' missiles fly on its flights too. */
     this.shots = new RoomShots(this);
     this.spells.flight = spellFlight(this.shots.flights);
+    /** The room's loot: each body's and pile's terms, and every take. */
+    this.loot = new RoomLoot({ foes: this, onGrant, log });
+    this.kept = kept;
+    /** Restored deaths wait for a tick to put them on its clock. */
+    this.keptDead = false;
   }
 
-  /** Stands the layout's foes at a player's level, once; later calls get the same promise. */
+  /** Stands the layout's foes at a player's level, once; later calls get the same promise. A room built again
+   *  stands at the level it stood at, so its roster and its bodies are the ones it kept. */
   stand(playerLevel) {
-    this.ready ??= this._stand(Math.max(1, Math.min(FOE_LEVEL_MAX, Math.trunc(playerLevel) || 1)));
+    this.ready ??= this._stand(Math.max(1, Math.min(FOE_LEVEL_MAX, Math.trunc(this.kept?.level ?? playerLevel) || 1)));
     return this.ready;
   }
 
@@ -140,7 +150,13 @@ export class RoomFoes {
       }
     }
     built.forEach((f, i) => (f.i = i));
+    this.loot.mark(list);
+    if (this.kept) restoreDead(built, this.kept);
     this.foes = built;
+    await this.loot.laidOut();
+    if (this.kept) this.loot.restore(this.kept.boxes);
+    this.keptDead = !!this.kept;
+    this.kept = null;
     this.laidOut = true;
     this.owed = true;
   }
@@ -202,6 +218,7 @@ export class RoomFoes {
   _respawn(nowMs) {
     if (nowMs - this.sweptAt < RESPAWN_SWEEP_S * 1000) return;
     this.sweptAt = nowMs;
+    this.loot.sweep();
     const due = (foe) => !foe.rising && dungeonRespawnDue(foe.killedMs, nowMs, this.respawnMs);
     sweepRespawns(this.foes, this.foes.length, due, (i) => this._rise(i));
   }
@@ -225,6 +242,7 @@ export class RoomFoes {
         foe.i = i;
         foe.src = dead.src;
         this.foes[i] = foe;
+        this.loot.rose(`corpse:${i}`);
       },
       (err) => fail(err?.message ?? err),
     );
@@ -259,6 +277,10 @@ export class RoomFoes {
   step(nowMs, players) {
     const dt = this.lastMs == null ? SIM_TICK_MS / 1000 : foeFrameDt(Math.max(0, nowMs - this.lastMs) / 1000);
     this.lastMs = this.nowMs = nowMs;
+    if (this.keptDead) {
+      settleKeptDead(this, nowMs);
+      this.keptDead = false;
+    }
     if (!this.foes.length && !this.rest.size) return;
     this._respawn(nowMs);
     const bodies = [];
@@ -441,6 +463,7 @@ export class RoomFoes {
     this._unscope(f);
     f.killedBy = seat;
     f.killedMs = nowMs;
+    this.loot.fell(f, nowMs);
   }
 
   /** A seat's ask for its rest's encounter (restEncounters.js): `{ refused }` with the reason, or `{ stood }`. */
@@ -493,6 +516,13 @@ export class RoomFoes {
     if (f.caster) {
       r.c = f.castN;
       r.s = f.castIdx;
+    }
+    // The room's marks, which a client built at another level takes over its own picks.
+    if (full || !f.marksSent) {
+      const mark = this.loot.markOf(f);
+      r.z = mark.elite ? 1 : 0;
+      if (mark.champion !== null) r.cp = mark.champion;
+      f.marksSent = true;
     }
     const key = `${r.f},${r.y},${r.h},${r.d},${r.a},${r.m},${r.g},${r.v ?? ''},${r.c ?? ''}`;
     if (!full && f.sent === key && f.maxSent) return null;

@@ -17,6 +17,7 @@ import {
   ELITE_FOE_ELITE_DUNGEON_HEALTH_MULT, ELITE_FOE_ELITE_DUNGEON_DAMAGE_MULT, ELITE_FOE_HEALTH_MULT, ELITE_FOE_DAMAGE_MULT,
 } from '../../src/systems/eliteFoes.js';
 import { chooseRandomEnemyType, alternateRandomEnemyType, collectDungeonEnemies, expandEliteEnemies, makeSlotRng } from '../../src/characters/dungeonEnemies.js';
+import { eliteLootOptions, lootPlace } from '../../src/scenes/roomBaseRoll.js';
 import { ENCOUNTER_TABLES } from '../../src/characters/encounterTables.js';
 import { srand } from '../../src/formats/dfRandom.js';
 import { dungeonFirePlan } from '../../src/world/dungeon/dungeonFires.js';
@@ -35,8 +36,9 @@ const fnSrc = (name) => {
 /** The host's applyEliteScaling and eliteLootOpts, run over the real laws. */
 function hostScale() {
   const body = `${fnSrc('eliteLootOpts')}\n${fnSrc('applyEliteScaling')}\nreturn { eliteLootOpts, applyEliteScaling };`;
-  return new Function('promoteEliteFoe', 'scaleSuperFoe', 'applyChampion', 'SUPER_LOOT_OPTS', 'ELITE_LOOT_DROP_MULT', 'ELITE_LOOT_QUALITY_MULT', 'ELITE_HEALTH_SCALE', 'ELITE_DAMAGE_SCALE', '_wildDungeon', '_wildRing', 'wildLootOpts', 'eliteTraits', body)(
-    promoteEliteFoe, scaleSuperFoe, applyChampion, SUPER_LOOT_OPTS, ELITE_LOOT_DROP_MULT, ELITE_LOOT_QUALITY_MULT, ELITE_HEALTH_SCALE, ELITE_DAMAGE_SCALE, false, 0, (o) => o, eliteTraits);   // BOSS-TRAITS: an elite's trait, off the pick's seed   // WILD1: a dungeon out of the open zone
+  // An elite's trait comes off the pick's seed; the dungeon is out of the open zone
+  return new Function('promoteEliteFoe', 'scaleSuperFoe', 'applyChampion', 'SUPER_LOOT_OPTS', 'ELITE_LOOT_DROP_MULT', 'ELITE_LOOT_QUALITY_MULT', 'ELITE_HEALTH_SCALE', 'ELITE_DAMAGE_SCALE', '_wildDungeon', '_wildRing', 'wildLootOpts', 'eliteTraits', 'eliteLootOptions', '_lootPlace', body)(
+    promoteEliteFoe, scaleSuperFoe, applyChampion, SUPER_LOOT_OPTS, ELITE_LOOT_DROP_MULT, ELITE_LOOT_QUALITY_MULT, ELITE_HEALTH_SCALE, ELITE_DAMAGE_SCALE, false, 0, (o) => o, eliteTraits, eliteLootOptions, lootPlace({ location: {} }));
 }
 const foe = (over = {}) => ({ maxHealth: 60, health: 60, level: 10, mobileType: 20, team: 'Monster', ...over });
 
@@ -153,6 +155,8 @@ test('SD4a the host by source: the tier read once by its one law before the fire
   assert.ok(DC.indexOf('if (_superTier) for (const e of enemies) e.superTier = true;') < DC.indexOf('if (elitesAllowed({ onlinePage: isOnlinePage()'), 'marked before the pick and every build');
   // PIN MOVED (AUDIT BAL, bible/05-Combat/Balance-Arc.md section 10): and offline the class foes' built level for ELITE-FLOOR
   assert.match(DC, /pickDungeonElites\(enemies, [^\n]*\{ elite: !!dfLocation\?\.elite, count: _superTier \? SUPER_ELITE_FOES : null, classLevel: _eliteOnline \? Infinity : [^\n]*\}\);/);
-  assert.match(DC, /generateLootItems\(lootKey, [^\n]*, rolls, _superTier \? \{ itemChanceScale: SUPER_LOOT_DROP_MULT \} : elite \? \{ itemChanceScale: ELITE_LOOT_DROP_MULT \} : \{\}\);/);   // PIN MOVED (PARTY-LOOT): on the roll's own dice - a room's base its seeded ones
-  assert.match(DC, /qualityMult: _superTier \? SUPER_LOOT_QUALITY_MULT : elite \? ELITE_LOOT_QUALITY_MULT : 1,/);
+  const piles = read('src/scenes/roomBaseRoll.js');
+  assert.match(DC, /const _lootPlace = lootPlace\(\{ location: dfLocation, superTier: _superTier, /);
+  assert.match(piles, /const scale = place\.superTier\s*\n\s*\? \{ itemChanceScale: SUPER_LOOT_DROP_MULT \}\s*\n\s*: place\.elite\s*\n\s*\? \{ itemChanceScale: ELITE_LOOT_DROP_MULT \}\s*\n\s*: \{\};\s*\n\s*const items = generateItems\(place\.lootKey, \{ level, gender \}, rolls, scale\);/);
+  assert.match(piles, /const quality = place\.superTier \? SUPER_LOOT_QUALITY_MULT : place\.elite \? ELITE_LOOT_QUALITY_MULT : 1;/);
 });

@@ -12,18 +12,21 @@ import { createSeatSource } from './character.js';
 import { seatPlayer, seatFrame, seatLeave } from './seats.js';
 import { JOIN, FRAME, LEAVE, SENT, LOG_LINES_PER_S } from './pool.js';
 
-const { index, arena2 = null, places = null, accountUrl = null, enforce = false, foes = false, reportMs } = workerData;
+const { index, arena2 = null, places = null, accountUrl = null, enforce = false, foes = false, emptyKeepMs, reportMs } = workerData;
 const clock = () => performance.now();
 /** id, then text, then 0 for a frame or a close code: what goes back to the sockets. */
 let out = [];
 let logs = [];
+/** The rooms dropped since the last turn and what each kept, for the main thread to hand the room's next build. */
+let keeps = [];
 let flushing = false;
 
 const flush = () => {
   flushing = false;
-  parentPort.postMessage({ q: out, logs });
+  parentPort.postMessage(keeps.length ? { q: out, logs, keeps } : { q: out, logs });
   out = [];
   logs = [];
+  keeps = [];
 };
 const soon = () => {
   if (flushing) return;
@@ -50,12 +53,17 @@ const log = (line) => {
 };
 
 const builds = deferBuilds(levelSourceFor({ arena2, places, log }));
-const rooms = new RoomTable({ placeOf: builds.placeOf, log });
+const onKeep = (key, kept) => {
+  keeps.push([key, kept]);
+  soon();
+};
+const rooms = new RoomTable({ placeOf: builds.placeOf, log, onKeep, ...(Number.isFinite(emptyKeepMs) ? { emptyKeepMs } : {}) });
 const seatOf = accountUrl ? createSeatSource({ url: accountUrl, arena2, log }) : null;
 /** @type {Map<number, any>} */
 const seats = new Map();
 
-function join(id, { room, who, hello }) {
+function join(id, { room, who, hello, kept = null }) {
+  if (kept) rooms.offer(room, kept);
   let closed = false;
   const conn = {
     send: (f) => {
