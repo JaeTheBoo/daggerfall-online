@@ -27,7 +27,8 @@ SHOULDER_Z, ELBOW_Z = 1.45, 1.165
 WRIST_Z = arm_z(0.985)
 # each garment's band off the skin (metres): its ease at its tightest, over which the next band lies
 BAND = {'skin': 0.0018, 'legs': 0.0045, 'feet': 0.0085, 'shirt': 0.0055, 'over': 0.011, 'belt': 0.016}
-SLOT = {'cloth': 0, 'hem': 1, 'leather': 2, 'gilt': 3, 'iron': 4, 'inside': 5, 'accent': 6, 'fur': 7, 'sole': 8}
+SLOT = {'cloth': 0, 'hem': 1, 'leather': 2, 'gilt': 3, 'iron': 4, 'inside': 5, 'accent': 6, 'fur': 7, 'sole': 8,
+        'hide': 9}
 
 GREY = 0.3   # the cloth's grey for the game to dye: its lit side near the top of a dye's ramp, its shade near the foot
 # Daggerfall's clothing band, the sixteen steps a dye's ramp is laid on, darkest first: the brightness of its mages'
@@ -101,8 +102,9 @@ def cloth_material(name, rgb):
 
 def palette(cloth='linen', dye=None, accent=(0.85, 0.66, 0.2), pattern=None):
     """A garment's materials by slot (SLOT): its cloth, its hem's a shade darker, leather, gilt, iron, the shadow
-    inside it, an accent cloth (an embroidery, a lining's colour), fur. `dye` draws the cloth in a colour (a preview);
-    else a dye's grey. `pattern` weaves it ('stripes', 'diamonds', 'chevrons', 'grid') with the accent."""
+    inside it, an accent cloth (an embroidery, a lining's colour), fur, a sole, and the hide a shoe, a belt or a strap
+    is made of, dyed as its cloth is. `dye` draws the cloth in a colour (a preview); else a dye's grey. `pattern`
+    weaves it ('stripes', 'diamonds', 'chevrons', 'grid') with the accent."""
     rgb, rough = CLOTH[cloth]
     if dye is not None:
         rgb = dye
@@ -120,7 +122,10 @@ def palette(cloth='linen', dye=None, accent=(0.85, 0.66, 0.2), pattern=None):
             # its own colour, never dyed, but graded as the cloth is (layers.py `ACCENT`)
             cloth_material('accent.trim', accent),
             materials.plain('leather.fur', lin((112, 88, 62)), rough=0.98, spec=0.04),
-            materials.plain('leather.sole', lin((40, 28, 20)), rough=0.85, spec=0.1)]
+            materials.plain('leather.sole', lin((40, 28, 20)), rough=0.85, spec=0.1),
+            # every garment takes its item's dye (the owner's), its leather too: DFU's ImageProcessing.ChangeDye swaps
+            # only the 0x60 band, which Daggerfall's vest, sash, trousers, footwear and straps are not drawn in
+            fabric.leather('garb.hide', rgb, rough=0.6, spec=0.35)]
 
 
 # -- folds and wrinkles: metres along the normal, never below the cloth's line
@@ -339,20 +344,19 @@ def shirt(body, mats, name, sleeve='long', neck='v', hem=HIP_Z + 0.02, opening=0
 
 
 def vest(body, mats, name='vest', laced=True, hem=WAIST_Z - 0.03):
-    """A vest: open down the front over the shirt, sleeveless, its armholes turned, laced across (or open). All of it
-    its accent, edges too, so no dye touches it; its gilt lace thick enough to read at a sprite's size."""
+    """A vest: open down the front over the shirt, sleeveless, its armholes turned, laced across (or open), its gilt
+    lace thick enough to read at a sprite's size."""
     def extras(sh):
         if laced:
             laces(sh, hem + 0.02, NECK_Z - 0.16, crosses=5, half=0.03, slot=SLOT['gilt'], radius=0.005)
     return [worn(body, mats, name, {'torso': lambda p: torso(p, None, hem, 0.18, 0.0, 0.7, opening=0.02)},
                  lambda p: BAND['over'] + 0.004 * np.clip((CHEST_Z - p[:, 2]) / 0.25, 0, 1), thick=0.003,
-                 folds=lambda p, n: drapes(p, CHEST_Z, hem, 7, 0.0012), roll=0.0026, roll_slot=SLOT['accent'],
-                 extras=extras, slots=_all(SLOT['accent']))]
+                 folds=lambda p, n: drapes(p, CHEST_Z, hem, 7, 0.0012), roll=0.0026, extras=extras)]
 
 
 def belt(body, mats, name='belt', z=WAIST_Z - 0.01, width=0.035, sash=False):
     """A belt round the waist, buckled at the front; a sash is wider and of cloth, gathered round."""
-    slot = SLOT['accent'] if sash else SLOT['leather']
+    slot = SLOT['cloth'] if sash else SLOT['hide']
     def extras(sh):
         if sash:
             return
@@ -360,14 +364,14 @@ def belt(body, mats, name='belt', z=WAIST_Z - 0.01, width=0.035, sash=False):
         for x in (0.035, 0.06):   # the strap's end through its keepers, beside the buckle
             i = _near_front(sh, z, x, 0.02)
             if i is not None:
-                _stud(sh, i, (0.022, width * 0.7), SLOT['leather'], depth=0.004)
+                _stud(sh, i, (0.022, width * 0.7), SLOT['hide'], depth=0.004)
         i = _near_front(sh, z, -0.05, 0.02)
         if i is not None:
-            _stud(sh, i, (0.007, width * 1.15), SLOT['leather'], depth=0.004)   # a keeper
+            _stud(sh, i, (0.007, width * 1.15), SLOT['hide'], depth=0.004)   # a keeper
     return [worn(body, mats, name, {'torso': lambda p: np.abs(p[:, 2] - z) - width / 2},
                  BAND['belt'] + (0.004 if sash else 0.0), thick=0.003,
                  folds=(lambda p, n: gathers(p, z, width, 22, 0.002)) if sash else None,
-                 roll=0.0 if sash else 0.0015, roll_slot=SLOT['leather'], extras=extras, slots=_all(slot))]
+                 roll=0.0 if sash else 0.0015, roll_slot=SLOT['hide'], extras=extras, slots=_all(slot))]
 
 
 def strap(body, mats, name, cross=False, belt_too=False, disc=False):
@@ -382,8 +386,8 @@ def strap(body, mats, name, cross=False, belt_too=False, disc=False):
             i = _near_front(sh, 1.24, 0.0, 0.05)
             if i is not None:
                 _stud(sh, i, (0.05, 0.05), SLOT['gilt'], depth=0.012)
-    out = [worn(body, mats, name, {'torso': field}, BAND['belt'], thick=0.003, roll=0.0014, roll_slot=SLOT['leather'],
-                extras=extras, slots=_all(SLOT['leather']))]
+    out = [worn(body, mats, name, {'torso': field}, BAND['belt'], thick=0.003, roll=0.0014, roll_slot=SLOT['hide'],
+                extras=extras, slots=_all(SLOT['hide']))]
     return out + (belt(body, mats, f'{name}_belt') if belt_too else [])
 
 
@@ -400,8 +404,7 @@ def sash(body, mats, name, waist=True):
     """A sash over the left shoulder down across the chest to the right hip, and wound round the waist."""
     out = [worn(body, mats, name, {'torso': lambda p: slab(p, (0.0, 0.0, 1.2), (0.55, 0.0, 0.83), 0.11)},
                 BAND['over'] + 0.004, thick=0.003,
-                folds=lambda p, n: 0.0025 * ripple((p[:, 0] * 0.83 - p[:, 2] * 0.55) * 40, 6, seed=5.0), roll=0.0,
-                slots=_all(SLOT['accent']))]
+                folds=lambda p, n: 0.0025 * ripple((p[:, 0] * 0.83 - p[:, 2] * 0.55) * 40, 6, seed=5.0), roll=0.0)]
     return out + (belt(body, mats, f'{name}_waist', width=0.07, sash=True) if waist else [])
 
 
@@ -606,14 +609,14 @@ def shoes(body, mats, name, top=ANKLE_Z + 0.04, cuff=False, laced=False):
             if len(ids) > 2:
                 _cord(sh, ids, 0.0012, SLOT['hem'])
     out = [worn(body, mats, name, parts, BAND['feet'], thick=0.003, folds=folds, roll=0.0045 if cuff else 0.0028,
-                roll_slot=SLOT['leather'], extras=extras, slots=_all(SLOT['leather']))]
+                roll_slot=SLOT['hide'], extras=extras, slots=_all(SLOT['hide']))]
     # the sole and heel: thick dark leather under the foot, a heel block behind
     out.append(worn(body, mats, f'{name}_soles', {f: (lambda p: np.minimum(p[:, 2] - 0.014, 1.0)) for f in FEET},
                     BAND['feet'] + 0.004, thick=0.006, roll=0.0, slots=_all(SLOT['sole']),
                     folds=lambda p, n: 0.006 * np.clip((p[:, 1] - 0.0) / 0.05, 0, 1) * (p[:, 2] < 0.02)))
     if cuff:   # the shaft's top turned down over itself
         out.append(edge_band(body, mats, f'{name}_cuffs', {leg: (lambda p, t=top: np.abs(p[:, 2] - (t - 0.025)) - 0.025) for leg in LEGS},
-                        BAND['feet'] + 0.004, slot=SLOT['leather'], roll=0.003,
+                        BAND['feet'] + 0.004, slot=SLOT['hide'], roll=0.003,
                         folds=lambda p, n: wrinkles(p, [(top - 0.025, 0.025, 2)], 0.002)))
     return out
 
@@ -625,7 +628,7 @@ def sandals(body, mats, name='sandals'):
         return np.minimum.reduce([z - 0.012, np.abs(y + 0.13) - 0.012, np.abs(y + 0.03) - 0.01,
                                   np.abs(z - 0.11 - 0.25 * np.abs(p[:, 0] - np.sign(p[:, 0]) * 0.11)) - 0.008])
     return [worn(body, mats, name, {**{f: field for f in FEET}, **{leg: (lambda p: np.abs(p[:, 2] - 0.13) - 0.009) for leg in LEGS}},
-                 BAND['feet'], thick=0.004, roll=0.0012, roll_slot=SLOT['leather'], slots=_all(SLOT['leather']))]
+                 BAND['feet'], thick=0.004, roll=0.0012, roll_slot=SLOT['hide'], slots=_all(SLOT['hide']))]
 
 
 def _wardrobe():
@@ -706,11 +709,10 @@ WARDROBE = _wardrobe()
 WOMAN = {'vest': lambda b, m: vest(b, m, laced=False)}
 
 # each garment's cloth, its weave or print and its accent's colour (a vest's leather, a sash's silk, an embroidery's
-# thread), and the colour it is shown in before the game dyes it, Daggerfall's own where it has one. A garment drawn
-# all in its accent never takes a dye, as Daggerfall's vest and sash take none
+# thread), and the colour it is shown in before the game dyes it, Daggerfall's own where it has one
 LOOK = {
-    'vest': {'accent': (0.022, 0.022, 0.022), 'dye': (0.022, 0.022, 0.022)},   # his black leather, laced in gilt
-    'sash': {'accent': (0.62, 0.08, 0.06), 'dye': (0.62, 0.08, 0.06)},
+    'vest': {'dye': (0.022, 0.022, 0.022)},   # his black, laced in gilt
+    'sash': {'dye': (0.62, 0.08, 0.06)},
     'kimono': {'cloth': 'silk', 'accent': (0.6, 0.09, 0.07), 'dye': (0.82, 0.55, 0.42)},
     'formal_tunic': {'pattern': 'diamonds', 'accent': (0.86, 0.7, 0.18), 'dye': (0.2, 0.32, 0.72)},
     'reversible_tunic': {'pattern': 'diamonds', 'accent': (0.86, 0.7, 0.18), 'dye': (0.62, 0.12, 0.1)},
@@ -743,7 +745,7 @@ LOOK = {
     'loincloth_long': {'dye': (0.5, 0.36, 0.22)},
 }
 SHIRT = {'dye': (0.55, 0.66, 0.86), 'accent': (0.6, 0.09, 0.07)}
-LOOK_WOMAN = {'vest': {'accent': (0.16, 0.3, 0.16), 'dye': (0.16, 0.3, 0.16)}}   # her vest green
+LOOK_WOMAN = {'vest': {'dye': (0.16, 0.3, 0.16)}}   # her vest green
 
 
 def wear(name, body, dye=None, grey=False):
