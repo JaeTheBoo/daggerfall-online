@@ -225,6 +225,12 @@ location's rect is its outline, ways and fields grown by two tiles, and no road'
 model, not a way: a tile's corners are 6.4 m apart, so a way worn for it would take the whole yard. A yard's wall shuts
 the walkers' grid along its line.
 
+A field is sown on a square lattice in its own frame (`settle2Crops.js` `townPlants`): a plant every 4 m, each nudged up
+to 0.5 m by a hash of its town, field and place, a bare edge of 1.5 m kept, and none on water or within 1.5 m of a
+road's edge. Each plant is a flat of the block whose cell holds it, its foot on the region's ground. The flat is a marker
+(`flatFields.js` `SOWN_RECORD`). The climate and the season pick its plant when the block's flats are read
+(`sownPlant`), as a crop batch's are (`cropRecordsFor`): the climate's crop in summer, the stubble in winter.
+
 A departure from DFU: an arrival at a town lands at its nearest way in, as a city's does - its grid is its whole pixel,
 so a village's edge landing would be the next pixel. Each start marker stands clear of the town's buildings, walls,
 gates, wells and stalls, so the arrival's ray meets the ground and never a lintel.

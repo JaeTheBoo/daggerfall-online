@@ -20,6 +20,9 @@ import { GLOBAL_SCALE } from '../meshReader.js';
 import { hash32, BLOCK_M } from '../blockHash.js';
 import { TERRAIN_SIZE } from '../terrain/terrainSampler.js';
 import { PROPS_OFFSET_Y } from '../rmbLayout.js';
+import { BLOCK_FLATS_OFFSET_Y } from '../rmbFlats.js';
+import { CROP_ARCHIVE, SOWN_RECORD } from '../flatFields.js';
+import { townPlants } from './settle2Crops.js';
 import { PAD_MARGIN_M as PAD_MARGIN } from '../gen2/padLaw.js';
 import { GUILD_FACTION_IDS } from '../../systems/guild/guildFactions.js';
 import { atan2Exact } from '../gen2/exact.js';   // a gameplay field's angle: the same to the bit on every engine
@@ -134,10 +137,12 @@ function townPlan(at) {
   const base = settle2Base(town), ground = (x, y) => sceneOf(at.region.heightAt(x, y)) - base;
   const markers = townArrivals(at, feats.placed).map(([x, y]) => [...toLocal(x, y), ground(x, y)]);
   const features = feats.placed.map((feature) => ({ ...feature, c: toLocal(feature.at[0], feature.at[1]), h: sceneOf(feature.z) - base }));
+  // its fields' plants (settle2Crops.js), each on the region's ground, pixel-local
+  const crops = townPlants(town, (x, y) => at.region.waterAt(x, y)).map(([x, y]) => [...toLocal(x, y), ground(x, y)]);
   for (const field of feats.fields) ways.fields.push([0, 2, 4, 6].flatMap((k) => toTiles(field[k], field[k + 1])));
   for (const feature of features) rects.push(...featureClosed(feature, town.buildings.find((b) => b.at.x === feature.at[0] && b.at.y === feature.at[1])));
   const outline = town.footprint.map(([x, y]) => toLocal(x, y));
-  plan = { records, rects, ways, rect: waysRect(ways, outline), markers, features, outline, raised };
+  plan = { records, rects, ways, rect: waysRect(ways, outline), markers, features, crops, outline, raised };
   _plans.set(at.town, plan);
   return plan;
 }
@@ -222,6 +227,9 @@ function rowInside(poly, z, x0, side, n, out, at) {
 const inRect = (rect, x, z) => { const dx = x - rect.c[0], dz = z - rect.c[1]; return Math.abs(dx * rect.t[0] + dz * rect.t[1]) <= rect.hw && Math.abs(dx * rect.n[0] + dz * rect.n[1]) <= rect.hd; };
 
 const EMPTY_DATA = Object.freeze({ Header: Object.freeze({ Num3dObjectRecords: 0, NumFlatObjectRecords: 0, NumSection3Records: 0, NumPeopleRecords: 0, NumDoorRecords: 0 }), Block3dObjectRecords: [], BlockFlatObjectRecords: [], BlockSection3Records: [], BlockPeopleRecords: [], BlockDoorRecords: [] });
+/** A sown plant as its block's flat, its foot `height` over the plane (rmbFlats.js collectMiscFlats' law read back). */
+const sownAt = (x, z, height) => ({ Position: 0, XPos: Math.round(x / GLOBAL_SCALE), YPos: BLOCK_FLATS_OFFSET_Y - Math.round(height / GLOBAL_SCALE), ZPos: Math.round(z / GLOBAL_SCALE) - RMB_DIMENSION,
+  TextureArchive: CROP_ARCHIVE, TextureRecord: SOWN_RECORD, FactionID: 0, Flags: 0 });
 const model = (id, yPos) => ({ ModelId: String(id), ModelIdNum: id, ObjectType: 0, XPos: 0, YPos: yPos, ZPos: 0, XRotation: 0, YRotation: 0, ZRotation: 0 });
 /** A feature as its block's misc model (rmbLayout.js miscModelMatrix: x, (-y + PROPS_OFFSET_Y), z + RMBDimension), turned as a
  *  subrecord is (settle2SubRecordFrame's law). */
@@ -245,7 +253,8 @@ export function settle2BlockJson(at, blockX, blockY) {
   for (let cellRow = 0; cellRow < 64; cellRow++) rowInside(plan.outline, originZ + (cellRow + 0.5) * AUTO, originX, AUTO, 64, inside, cellRow * 64);
   const tile = () => CAPITAL_NO_GROUND;
   const closed = (x, z) => !inside[Math.floor(z / AUTO) * 64 + Math.floor(x / AUTO)];
-  const flats = plan.markers.filter(([x, z]) => x >= originX && x < originX + BLOCK && z >= originZ && z < originZ + BLOCK).map(([x, z, height]) => startMarkerAt(x - originX, z - originZ, height));
+  const inBlock = ([x, z]) => x >= originX && x < originX + BLOCK && z >= originZ && z < originZ + BLOCK;
+  const flats = [...plan.markers.filter(inBlock).map(([x, z, height]) => startMarkerAt(x - originX, z - originZ, height)), ...plan.crops.filter(inBlock).map(([x, z, height]) => sownAt(x - originX, z - originZ, height))];
   const models = plan.features.filter(({ c: centre }) => centre[0] >= originX && centre[0] < originX + BLOCK && centre[1] >= originZ && centre[1] < originZ + BLOCK).map((feature) => miscAt(feature, originX, originZ));
   const json = portBlockJson(settle2BlockName(at.town.ordinal, blockX, blockY), { tile, closed, flats, models });
   const auto = json.RmbBlock.FldHeader.AutoMapData;

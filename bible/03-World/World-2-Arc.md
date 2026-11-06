@@ -38,7 +38,7 @@ stilts and platforms); a validator. The RMB adapter and site selection by type a
 nothing yet (Open). Towns are made offline on the bake's own
 ground and ship in their region's bake, refused whole on any problem. In the streamed world they stand with doors,
 interiors, walls, gates, yards, paths, terraces, stairs, wells, stalls, docks, bridges and stilt platforms, their ways
-worn into the ground. A door is judged on the ground the stream draws (`padLaw.js` `drawnAt`). A town's plan is a ring, a spine or a
+worn into the ground and crops on their fields. A door is judged on the ground the stream draws (`padLaw.js` `drawnAt`). A town's plan is a ring, a spine or a
 waterfront. Five prototype towns: Tava Wells, Hollowstone, Sentry Hold, Reedford and Hist Shallows.
 
 ### The World Editor
@@ -95,6 +95,8 @@ settlements without RMB and the editor are ours.
   rivers, the override bake
 - `test/world/gen2/wg2_continent.test.js`, `wg2_tiles.test.js` - the continent's drainage, province tiles, the lean cut
 - `test/world/settle2/wg2towns.test.js`, `wg2towns_freeware.test.js`, `wg2towns_features.test.js` - the towns standing
+- `test/world/settle2/wg2crops.test.js` - a town's fields sown, the plant of the climate and the season, none on water or
+  a road (mutants `tools/mutants/wg2crops.json`)
 - `test/world/gen2/wg2_townplans.test.js` - a town's plan, its wall and gates, its stairs, its yards and paths, and its
   ways worn into the ground
 - `test/world/gen2/wg2_identity.test.js` - a town's ordinal and map id, the document's towns, the ledger's books, the
@@ -108,7 +110,6 @@ settlements without RMB and the editor are ours.
 
 - NPC navigation over a published region.
 - A pixel's build in a region costs about twice the Bay's in the browser bench (`tools/wg2Bench.mjs`); not yet profiled.
-- Crops standing on the towns' fields.
 - A wall round a bent town: the convex hull leaves an empty corner inside it.
 - Publishing a region (the owner's call).
 - A province's memory. One lean tile installed holds 1.91 MB on each thread that installs it (0.52 MB of bytes kept,
