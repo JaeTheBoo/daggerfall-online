@@ -8,7 +8,7 @@ import { readFileSync } from 'node:fs';
 import * as acorn from 'acorn';
 import { GS_FOE_OWNER, GS_SHOT_ID_MAX, GS_SHOT_DRAW_MS_MAX, readGsShot, readGsHarm } from '../../src/net/gsWire.js';
 import { createGsFoesHost } from '../../src/scenes/gsFoesHost.js';
-import { setShotDoor, tellPlayerShot, gsShotOf } from '../../src/scenes/gsShots.js';
+import { setShotDoor, tellPlayerShot, gsShotOf, carriedShaft } from '../../src/scenes/gsShots.js';
 import { foeShaftOnPlayer, gsRollsFoe } from '../../src/scenes/foeShaft.js';
 import { orbArchiveFor } from '../../src/characters/thunderlockIds.js';
 import { playerEntity } from '../../src/characters/playerEntity.js';
@@ -117,6 +117,31 @@ test('gs shots: a shot frame is the shaft\'s point, its unit aim, the draw and t
   assert.equal(gsShotOf(m, 0, GS_SHOT_ID_MAX + 1).n, 1, 'the number wraps inside the wire\'s bound');
   assert.equal(gsShotOf(m, 1e9, 2).dr, GS_SHOT_DRAW_MS_MAX, 'and the draw is held to it');
   assert.equal(readGsShot(gsShotOf({ ...m, summoned: true }, 0, 2)).summoned, true, 'a conjured arrow says so');
+});
+
+test('gs shots: a technique\'s loose goes up once - a Piercing Shot names its technique, a Volley\'s first shaft carries the fall of them all', () => {
+  const bow = { templateIndex: 130, material: 0 };
+  const pierce = gsShotOf({ pos: [0, 1.6, 0], dir: [0, 0, -1], weapon: bow, technique: { id: 'pierce', mult: 1.32, pierce: 5, use: {} } }, 0, 1);
+  assert.deepEqual(pierce.tc, { i: 'pierce' });
+  assert.deepEqual(readGsShot(pierce).technique, { id: 'pierce' }, 'read back by the server as sent');
+  const fall = { point: [4.00049, 0, -9], n: 6, turn: 0.3125, conjured: [false, true, false, false, true, false] };
+  const shafts = Array.from({ length: 6 }, (_, i) => ({ pos: [4 + i * 0.1, 16, -9], dir: [0, -1, 0], weapon: bow, technique: { id: 'volley', mult: 0.6, pierce: 1, use: {}, fall } }));
+  const frame = gsShotOf(shafts[0], 0, 2);
+  assert.deepEqual(frame.tc, { i: 'volley', c: [4, 0, -9], n: 6, r: 0.3125, m: 0b10010 }, 'the disc, the count, the turn and the conjured rounds');
+  assert.deepEqual(readGsShot(frame).technique, { id: 'volley', centre: [4, 0, -9], shafts: 6, turn: 0.3125, conjured: 0b10010 });
+  assert.equal('tc' in gsShotOf({ pos: [0, 1.6, 0], dir: [0, 0, -1], weapon: bow }, 0, 3), false, 'a plain shot carries none');
+  assert.deepEqual(shafts.map(carriedShaft), [false, true, true, true, true, true], 'the first goes up, the rest ride it');
+  assert.equal(carriedShaft({ technique: { id: 'pierce' } }), false, 'a Piercing Shot is its own loose');
+  // Through the host's door: one frame for the whole volley, and every shaft taken.
+  const modes = { mode: 'dungeon', setDungeonAuthority() {}, applyDungeonFoes: () => true };
+  const sent = [];
+  const host = createGsFoesHost(() => ({}), modes, { send: (f) => sent.push(f) > 0, log: () => {} });
+  host.welcome(true);
+  const again = { ...fall };
+  const volley = shafts.map((m) => ({ ...m, technique: { ...m.technique, fall: again } }));
+  assert.deepEqual(volley.map((m) => tellPlayerShot(m, 0)), [true, true, true, true, true, true]);
+  assert.deepEqual(sent.map((f) => [f.n, f.tc?.n]), [[1, 6]], 'one shot, carrying six shafts');
+  host.stop();
 });
 
 test('gs shots: while the server runs the foes in a dungeon, a loose goes up as a shot and its shaft\'s blow is dropped; off, nothing changes', () => {

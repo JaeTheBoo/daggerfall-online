@@ -23,6 +23,7 @@ import { SKILLS } from '../../src/systems/skills.js';
 import { PlayerMotor, GRAVITY } from '../../src/player/motor.js';
 import { Collider } from '../../src/player/collider.js';
 import { rayHit } from '../../src/player/groundRay.js';   // AUDIT GROUND-BOLT: the march's leaf
+import { volleyShafts } from '../../src/combat/technique/volleyFall.js';
 import { techniqueUniform, techniqueQuadHalf } from '../../src/render/foeTelegraph.js';
 
 const lcg = (seed) => { let s = (seed >>> 0) || 1; return () => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; }; };
@@ -266,6 +267,11 @@ test('TECH1 THE KEY - A VOLLEY: held, it aims a disc where the look meets the gr
   assert.equal(log.shots, 1, 'the peers see the loose');
   for (let i = 0; i < 180; i++) T.stepTechnique(1 / 60, ctx(false));
   assert.equal(fired.length, 6);
+  const fall = fired[0].o.technique.fall;
+  assert.ok(fired.every((f) => f.o.technique.fall === fall), 'every shaft carries the one fall, which the game server flies whole');
+  assert.deepEqual([fall.n, fall.conjured.length], [6, 6]);
+  const shared = volleyShafts(TECHNIQUES.volley, fall.point, ctx(false).cam.feet, fall.n, fall.turn, ctx(false).collider).shafts;
+  assert.deepEqual(fired.map((f) => [f.from, f.dir]), shared.map((s) => [s.from, s.dir]), 'the shafts are the shared fall\'s, in its order');
   for (const f of fired) {
     assert.equal(f.o.sky, true);
     assert.ok(Math.abs(f.o.technique.mult - 0.6) < 1e-12, 'Volley: half a shot, +20%');

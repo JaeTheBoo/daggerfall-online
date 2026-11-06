@@ -250,12 +250,17 @@ Both ways, the roll is the client's own formula. A gun's orb flies the same way,
 
 **The flight.** `game-server/src/missiles.js` `Flights` flies each shot once a room tick on the client's missile
 law. A step's reach is `missileReach` (`src/systems/spellcast.js`), and it meets the walls through the client's
-`flightStop` (`src/scenes/hostMagic.js`): one ray a step on the server's walls. The step's swept sphere is then
+`flightStop` (`src/systems/flightStop.js`): one ray a step on the server's walls. The step's swept sphere is then
 tested with `sweptSphereOverlapsCapsule` against the bodies the flight may strike. Those are the room's foes, at
-their place and at each of their last `TRAIL_TICKS` places, and the seats' believed bodies. A bounding sphere turns
-the far ones away first. The owner's handler says what a contact does, so a spell's missile can fly the same way.
-One owner keeps at most `FLIGHTS_PER_OWNER_MAX` flights in the air, and a room `FLIGHTS_PER_ROOM_MAX`. Past a cap,
-the oldest drops.
+their place and at each of their last `TRAIL_TICKS` places, and the seats' believed bodies. The owner's handler
+says what a contact does, so a spell's missile can fly the same way. One owner keeps at most
+`FLIGHTS_PER_OWNER_MAX` flights in the air, and a room `FLIGHTS_PER_ROOM_MAX`. Past a cap, the oldest drops.
+
+**The broad phase.** While flights are live, each tick lays the foes on a grid of `CELL_M` cells on the ground,
+once: each foe goes in every cell its body and its trail cross. A step asks the grid for the foes in the cells it
+crosses and tests them in the room's own order, so it strikes the foe the full scan would strike. A bounding
+sphere then turns the far ones away before the capsule test. The grid's arrays are kept, so a tick allocates
+nothing once warm.
 
 **A player's shot.** While the server runs the foes, the dungeon tells each shaft its player looses to
 `src/scenes/gsShots.js`, and the client sends a `shot` frame. `readGsShot` reads it, and a malformed one closes the
@@ -267,9 +272,26 @@ socket with 4002. `game-server/src/shots.js` `RoomShots.loose` then judges it:
 - **The rate.** A seat banks `SHOT_BANK` shots, refilled one every `SHOT_FLOOR_S`: a bow's release at the classic
   rate, the quickest the shared weapon machine allows.
 - **The draw.** The draw the shot claims is held to the time since the seat's last shot, plus
-  `SHOT_CLOCK_SLACK_MS`. BOW-FAST's stacks count on that clock too.
+  `SHOT_CLOCK_SLACK_MS`, and to the longest hold the bow machine allows. BOW-FAST's stacks count on that clock too.
+  A draw of 0 is the instant shot, which a bow looses when it is not set to draw and release (the default), and a
+  technique's. Roleplay & Realism's draw rule leaves it whole, as on the client.
+- **The technique.** A shot may name one in `tc`. It must be the technique the client's key would loose with that
+  bow (`shotTechnique`): the line on the bow, else the signature of the seat's martial path for the bow's family.
+  Only a Volley or a Piercing Shot looses shafts. Each technique waits out its own cooldown on the server's clock,
+  less `SHOT_CLOCK_SLACK_MS`, and a signature's waits with its path's.
 
 A refused shot is counted for the seat's leave line and logged once for each reason.
+
+**A Volley.** One `shot` frame carries the whole Volley: its disc's centre, its count, the turn it falls at and
+which rounds were conjured. The client sends it with the first shaft and no frame for the others
+(`carriedShaft`). The server holds the count to the technique's `arrows` and the centre to its range of the
+believed feet, in the eye's sight. It takes one shot from the bank. It then flies the shafts `volleyShafts` gives
+(`src/combat/technique/volleyFall.js`), the fall the client's runner looses, on the server's walls and the
+believed feet. The first leaves at once and each other at its time after it. Each spends a round.
+
+**A Piercing Shot** flies at its technique's speed. Its handler answers false while `techniquePierces` says it
+flies on, so it strikes each foe on its lane once, up to its number. A technique's shaft is weighed by
+`scaleBlowDamage` and `blowMult` before BOW-FAST, as on the client.
 
 **The roll.** A shot that meets a foe is rolled with `playerArrowDamage` (`src/combat/arrowFlight.js`), the
 client's own shaft formula, from the seat's sheet, the held bow and the claimed draw. BOW-FAST and the bow's pull
@@ -300,9 +322,9 @@ and unweighed, the hit sound, the flash and the cry, or the miss from the shoote
 `ra` says so. A foe another player owns still rolls its shaft on the client it hunts.
 
 **The cost.** Measured on the dedicated box: 64 shots in the air among 100 foes, each with its trail, cost about
-0.73 ms a tick at p50 and 1.4 ms at p99. Over 400 ticks the bounding sphere let about 350,000 capsule tests
-through. The client's `hostMagic.js`, which the core imports for `flightStop`, adds about 50 ms and 5 MB to each
-room worker.
+0.12 ms a tick at p50 and 0.24 ms at p99. The full scan took 1.0 ms and 1.3 ms. The grid hands the steps about
+3,500 bound tests a tick, where the scan made about 61,000, and about 970 capsule tests pass the bound. At 4 shots
+a tick costs about 0.006 ms. `flightStop` is a module of its own, so a room worker loads no render module for it.
 
 ## The wire
 
@@ -314,7 +336,7 @@ The frames go over the game server's own socket. The relay carries none of them.
 | `welcome` | down | adds `foes: true` when the server runs this room's foes. |
 | `foes` | down | the room host's foes frame (`n`, `k`, `f`, `tm`, and `lc` when full), keyed `dungeon:<locationId>`. `x` carries the rest encounters, and a full frame sets `xf`: `XF_WHOLE`, or `XF_STANDING` once the room has forgotten a body. Every `GS_FOES_MS` while something changed; a full one after a join and every `FOES_FULL_MS`. |
 | `hit` | up | `i` the layout foe, `kind` melee or spell, `dmg` for a spell. An arrow's is refused. With `xs` 1, `i` is a rest encounter's number. |
-| `shot` | up | `n` the shot's number, 1 to `GS_SHOT_ID_MAX`; `o` the point it leaves; `d` its unit aim; `dr` the bow's draw in ms, at most `GS_SHOT_DRAW_MS_MAX`; `w` the bow as [template, material]; `s` 1 for a conjured arrow. |
+| `shot` | up | `n` the shot's number, 1 to `GS_SHOT_ID_MAX`; `o` the point it leaves; `d` its unit aim; `dr` the bow's draw in ms, at most `GS_SHOT_DRAW_MS_MAX`; `w` the bow as [template, material]; `s` 1 for a conjured arrow. `tc` a technique: `i` its id, and for a Volley `c` the disc's centre, `n` its shafts (at most `GS_SHOT_SHAFTS_MAX`), `r` the turn, 0 to 1, and `m` the conjured rounds, one bit a shaft. |
 | `rest` | up | `rs`, a rest's ask as the act frame carries it: `t` the species, `lo` and `hi` the band, `v` the sight test, `f` the feet, `y` the yaw and `s` the spot the asker's placement found, which the server does not read. |
 | `id` | up | `id`, the player's relay id, when it is no longer the one the hello named. The seat answers to it from then on. |
 | `harm` | down | to the struck seat alone: `i` the foe, `dmg` the damage it dealt (0 a miss), `far` 1 when the swing did not reach, `mh` each monster hit that set off its rider (at most `GS_HARM_HITS_MAX`), `pt` the poison its blade dosed, `bp` the body part it struck. `xs` 1 when the foe is a rest encounter. `k` is `arrow` for a foe's shaft, with `ra` 1 when its arrow is the seat's. |
@@ -420,6 +442,7 @@ on it, stay on its own screen. A relay with no `GAME_SERVER_FOES`, as on live, d
 | The shot's bow | The bow in the player's hand | **Departure.** BOW-HELD: a bow of the named template in the record's pack, or for a seat with no record a bow its token signs, at Iron at most. |
 | The shot's point and rate | The bow hand by the camera, one shot a release | **Departure.** Within `SHOT_FROM_SLACK_M` of the believed eye, with a clear line, and a bank of `SHOT_BANK` refilled every `SHOT_FLOOR_S`. |
 | The draw | The player's own draw timer | **Departure.** The claimed draw, held to the server's clock since the seat's last shot plus `SHOT_CLOCK_SLACK_MS`. BOW-FAST's stacks count on that clock. |
+| A technique's shot | None in DFU: DFO's techniques, run by the player's game | **Departure.** The server judges the technique by the client's key and its cooldown on its own clock, flies a Volley's fall and a Piercing Shot's lane, and weighs each shaft. |
 | The shot's swing terms | None in DFU: DFO reads the bow's live swing terms when its shaft lands | **Departure.** The resting bow's terms, since the server never sees the live state. |
 | Where a shot meets a foe | The foe's collider where it stands | **Departure.** The foe's place or any of its last `TRAIL_TICKS` places, since a client shoots the puppet it sees. |
 | A foe's shaft | `EnemyAttack.cs` `BowDamage` on the player it was loosed at | Kept, rolled on the server on the seat's sheet and weighed by `partyFoeHits`. **Departure.** The shaft is tested as a swept step each tick, where a client tests its point each frame. |
@@ -520,12 +543,14 @@ module the client does (`src/systems/loot/lootLevelGate.js`), never a copy.
 - `test/server/gameserver_mods.test.js` - the install at the lane's switches; each roster against the online
   client's collection, read in a process of its own; a stand-in's size; a rest's roll on the dungeon's own table.
 - `tools/mutants/gsrest.json` - the mutants those tests kill.
-- `test/server/gameserver_shots.test.js` - the `shot` frame's bounds; BOW-HELD; a true shot rolled on the seat's
-  sheet, landed and lodged; a wall, a miss and the trail; each refusal and the draw on the server's clock; the
-  rounds; a foe's loose, a hit, a miss and a body between; a stepped archer's shafts; the caps and the cost; a
-  shot over a socket.
-- `test/scenes/gsshots_client.test.js` - the frame the client sends; the shot to the server and the shaft's blow
-  dropped, and the relay's way with no server; the dungeon's loose; a served shaft landed once, and a local one.
+- `test/server/gameserver_shots.test.js` - the `shot` frame's bounds and its technique; BOW-HELD; a true shot
+  rolled on the seat's sheet, landed and lodged; a wall, a miss and the trail; each refusal and the draw on the
+  server's clock; a draw of 0; the rounds; a seat's technique; a Volley's fall and its refusals; a Piercing Shot
+  through its lane; a foe's loose, a hit, a miss and a body between; a stepped archer's shafts; the caps, the cost
+  and the grid's order; a shot over a socket.
+- `test/scenes/gsshots_client.test.js` - the frame the client sends, a technique's once; the shot to the server
+  and the shaft's blow dropped, and the relay's way with no server; the dungeon's loose; a served shaft landed
+  once, and a local one.
 - `test/server/gameserver_pcaao.test.js` - a room's import stands PCAAO's hooks, at the switches the online page
   reads.
 
@@ -533,10 +558,11 @@ module the client does (`src/systems/loot/lootLevelGate.js`), never a copy.
 
 - **Spells.** A spell's damage is the client's number, and its reach is not judged. A foe's own spells are rolled
   by the client it hunts.
-- **A technique's shafts.** Each shaft of a Volley goes up as its own shot, so the bank refuses those past
-  `SHOT_BANK`. A Piercing Shot stops at the first foe it meets on the server.
-- **A draw of 0.** Roleplay & Realism's draw rule skips a draw of 0, so a shot that claims none takes no cut for a
-  short draw.
+- **A technique's riders and price.** A martial path's rider on its signature's shaft (`tellTechniqueLanded`)
+  runs on no server. The server does not judge a technique's fatigue. A load that clears the client's cooldowns
+  does not clear the server's, so a technique the client looses then is refused.
+- **A draw of 0.** The server cannot tell a drawn bow's claim of 0 from the instant shot, which claims 0 too.
+  Either lands as the instant shot lands, with no draw's bonus and no short draw's cut.
 - **Rounds picked up.** The server never sees an arrow picked up or bought, so it logs a shot past the record's
   count and still flies it.
 - **A foe the server does not run.** A shot flies only against the server's foes. It passes through a foe another

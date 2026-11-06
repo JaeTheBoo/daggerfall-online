@@ -19,7 +19,7 @@
   },
   {
     "name": "WALL-SHAFT-flightStop-drops-swept",
-    "file": "src/scenes/hostMagic.js",
+    "file": "src/systems/flightStop.js",
     "old": "collider.raycast(pos, unit, reach), reach, radius, stepLen, swept);",
     "new": "collider.raycast(pos, unit, reach), reach, radius, stepLen);",
     "tests": [
