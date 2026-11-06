@@ -416,7 +416,7 @@ def palette():
         'planks': planks(),
         'rim': axes.iron('rim', dark=(0.4, 0.4, 0.4), light=(0.5, 0.5, 0.5), dents=70.0),
         'rivet': axes.iron('rivet', dark=(0.5, 0.5, 0.5), light=(0.6, 0.6, 0.6)),
-        'dish': axes.iron('dish', dark=(0.36, 0.36, 0.36), light=(0.44, 0.44, 0.44), dents=40.0, dent=0.12),
+        'dish': axes.iron('dish', dark=(0.38, 0.38, 0.38), light=(0.42, 0.42, 0.42), dents=18.0, dent=0.025, grain=60.0),
         'strap': fpmodel._leather('strap', (0.05, 0.025, 0.01), (0.12, 0.06, 0.025), scale=50.0, rough=0.6, crease=0.4,
                                   period=0.02, width=0.1, bump=0.3, ridge_lift=0.05, patches=0.05, rings=0.0),
         'grip': fpmodel._leather('grip', (0.04, 0.022, 0.01), (0.1, 0.055, 0.022), scale=60.0, rough=0.6, crease=0.5,

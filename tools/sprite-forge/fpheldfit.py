@@ -108,8 +108,8 @@ class Target:
         if kind is None and rec.get('held_above') is not None:   # grey over the hand is the held thing's metal
             top = cls[:rec['held_above']]
             top[top == 5] = 7
-        # a record's bolts are its first frame's: the lowered frames follow it, held by the rest of its keys
-        self.keys = {k: v for k, v in (rec.get('keys') or {}).items() if f == 0 or k not in ('handle', 'strap')} or None
+        # a record's bolts and its upright stand are its first frame's: the lowered frames follow it
+        self.keys = {k: v for k, v in (rec.get('keys') or {}).items() if f == 0 or k not in ('handle', 'strap', 'up')} or None
         self.ref = np.zeros((fpstage.H, fpstage.W), np.int8)
         self.rgb = np.zeros((fpstage.H, fpstage.W, 3), np.int64)
         self.canvas = np.zeros((fpstage.H, fpstage.W), bool)
