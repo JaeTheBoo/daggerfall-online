@@ -15,7 +15,10 @@ elbow. The kicks are a right leg: a slouched leather boot with its cuff turned d
 laced leggings, its root the knee. The climbing arms (CLIMB) are the left arm, its hand gripping and reaching.
 
 The battleaxe (WEAPON08.CIF, axes.py): a wooden haft from the hand, an iron socket and spike, a broad bit and a notched
-back bit, its root the hand."""
+back bit, its root the hand.
+
+The mace (WEAPON05.CIF, maces.py): a wooden haft from the hand, a metal collar, a cast core with flat flanges round it
+and a short spike on top, its root the hand."""
 import json
 import math
 import os
@@ -24,6 +27,7 @@ import numpy as np
 
 import axes
 import fparm
+import maces
 import fphand
 import fpbow  # it reads this module only once called
 
@@ -382,6 +386,11 @@ WEAPONS = {
                   'girth': lambda S, part: 2.2 * S['haft_r'],
                   'root_r': lambda S, part: S['haft_r'],
                   'wide_far': True},   # its outline narrows to the hand, the head wide at the far end
+    'mace': {'parts': {'mace': maces.mace}, 'mats': maces.MATS, 'shape': maces.MACE,
+             'length': lambda S, part: maces.length(S),
+             'girth': lambda S, part: 2.2 * S['haft_r'],
+             'root_r': lambda S, part: S['haft_r'],
+             'wide_far': True},   # as the axe's: the head wide at the far end
 }
 # the casting hands' arm is the climbing arms': the left hand, its back to the eye, in tables of its own; each finger
 # may curl on its own (the cast holds them straight)
@@ -503,6 +512,13 @@ def palette():
         # the axe's iron: hammered, its mottle coarser and deeper than a blade's polish
         'axehead': axes.iron('axehead'),
         'haft': axes.wood('haft', (0.2, 0.08, 0.025), (0.55, 0.26, 0.08)),
+        # the mace's: its flanges, collar and spike smooth iron, faintly grained (a frame's grade spreads a flat face's
+        # light wide: a coarse grain would break into noise); its core cast, a grain finer than a pixel, so it sparkles
+        # as Daggerfall's does; its haft a darker wood, its grain finer and harder, streaked as Daggerfall's
+        'macehead': axes.iron('macehead', dark=(0.566, 0.566, 0.566), light=(0.574, 0.574, 0.574), dent=0.02),
+        'macecore': axes.iron('macecore', grain=900.0, dents=200.0),
+        'macehaft': axes.wood('macehaft', (0.12, 0.045, 0.018), (0.5, 0.23, 0.08), scale=(260.0, 260.0, 9.0), detail=4.0,
+                              distortion=1.6, edges=(0.4, 0.6)),
         'legging': _laced('legging', (0.5, 0.4, 0.22), (0.08, 0.055, 0.03)),
         # the arm's linen sleeve: its creases are in its shape (fparm.py), the cloth plain, faintly mottled and woven
         'linen': _linen('linen', (0.56, 0.56, 0.56), (0.66, 0.66, 0.66)),

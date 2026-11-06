@@ -80,6 +80,17 @@ SHAPE_KEYS['bow'] = fpbow.SHAPE_KEYS   # the bow's own (fpbow.py)
 SHAPE_KEYS['staff'] = ('focal', 'staff_r', 'taper', 'cap_len', 'cap_r')
 SHAPE_STEP.update({'staff_r': 0.002, 'taper': 0.05, 'cap_len': 0.005, 'cap_r': 0.05})
 BOUNDS.update({'staff_r': (0.008, 0.06), 'taper': (0.4, 1.2), 'cap_len': (0.01, 0.08), 'cap_r': (0.95, 1.6)})
+# the mace: its haft's girth, its collar, core and spike, its flanges' polygon corners (axes.py ANGLES), centre and facets;
+# how many flanges is not fitted (maces.py MACE)
+SHAPE_KEYS['mace'] = ('focal', 'haft_r', 'haft_taper', 'collar_h', 'collar_r', 'head_len', 'core_r', 'core_taper',
+                      'spike_len', 'spike_r', *(f'f_r{k}' for k in range(11)), 'f_c', 'f_att', 'bit_t', 'ridge',
+                      'ridge_at', 'cheek', 'cheek_t', 'facet_jitter')
+SHAPE_STEP.update({'haft_taper': 0.05, 'collar_h': 0.002, 'collar_r': 0.05, 'head_len': 0.01, 'core_r': 0.002,
+                   'core_taper': 0.05, **{f'f_r{k}': 0.008 for k in range(11)}, 'f_c': 0.008, 'f_att': 0.01,
+                   'f_scale': 0.05, 'f_tall': 0.05})
+BOUNDS.update({'haft_taper': (-0.3, 0.6), 'collar_h': (0.004, 0.04), 'collar_r': (1.0, 2.5), 'head_len': (0.06, 0.3),
+               'core_r': (0.008, 0.04), 'core_taper': (0.4, 1.3), **{f'f_r{k}': (0.005, 0.25) for k in range(11)},
+               'f_c': (-0.08, 0.08), 'f_att': (0.0, 0.3), 'f_scale': (0.4, 2.5), 'f_tall': (0.4, 2.5)})
 SHAPE_STEP.update(fpbow.SHAPE_STEP)
 BOUNDS.update(fpbow.BOUNDS)
 
@@ -503,6 +514,16 @@ def _light_value(x):
 MAP_AT = (0.5, 2, 5, 10, 20, 30, 40, 50, 60, 70, 80, 90, 95, 98, 99.5)   # the shares the brightness map lays on
 
 
+WHITE, CLIPPED = 250, 0.01   # a texel this bright is clipped white; the share a frame's own exposure leaves so
+
+
+def exposure(lit):
+    """The render's exposure for the fitter's light `lit`: its brightest tenth lands near the top of the range before
+    the grade, so the grade has every step to lay on (a face of albedo ~0.4 under the scene's lights: fpstage.set_lights's
+    ratios)."""
+    return round(float(np.log2(0.6 / (0.4 / (4 * math.pi ** 2) * max(np.percentile(lit, 90), 1e-6)))), 3)
+
+
 def fit_light(wpn, frames, iters, rng):
     """The lamp's place (camera space) whose light ranks most as Daggerfall's brightness over every frame, and the map
     from that light onto the brightness, each material's share for share (`map`), which the poses are then fitted by."""
@@ -530,10 +551,7 @@ def fit_light(wpn, frames, iters, rng):
     light = {k: v for k, v in light_of(x).items() if k != 'map'}
     light['lamp'] = [round(float(a), 3) for a in light['lamp']]
     light['sun'] = [round(float(a), 3) for a in light['sun']]
-    lit = np.concatenate([a for a, _ in _light_pairs(light).values()])
-    # the render's exposure: the brightest tenth of the light lands near the top of the range before the grade, so the
-    # grade has every step to lay on (a face of albedo ~0.4 under the scene's lights: fpstage.set_lights's ratios)
-    light['exposure'] = round(float(np.log2(0.6 / (0.4 / (4 * math.pi ** 2) * max(np.percentile(lit, 90), 1e-6)))), 3)
+    light['exposure'] = exposure(np.concatenate([a for a, _ in _light_pairs(light).values()]))
     maps = {}
     for name, (a, b) in _light_pairs(light).items():
         if len(a) >= 30:
@@ -556,7 +574,7 @@ def reference_frames(spec, ref):
             rgb = np.frombuffer(bytes.fromhex(ref['records'][r]['rgb'][f]), dtype=np.uint8).reshape(ch, cw, 3)
             out[(r, f)] = Frame(rec, cls, rgb.astype(np.float64).mean(axis=2))
             out[(r, f)].part = fpforge.part_of(spec, rec)
-            out[(r, f)].light = fpstage.light_for(r)
+            out[(r, f)].light = fpstage.light_for(r, f)
             out[(r, f)].record = r
     return out
 
@@ -573,6 +591,7 @@ def main():
     ap.add_argument('--keys', default='', help='with --shape, only these (comma-separated)')
     ap.add_argument('--report', action='store_true', help='print each frame\'s score and stop')
     ap.add_argument('--light', action='store_true', help='fit the lamp\'s place instead of the poses')
+    ap.add_argument('--expose', default='', help='these frames\' own exposure, from their own light (6:0,...)')
     args = ap.parse_args(sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:])
     spec = fpforge.load(args.spec)
     ref = json.load(open(args.ref))
@@ -590,6 +609,25 @@ def main():
             vals.append(v)
             print(f'record {r} frame {f}: {v:.3f}')
         print(f'mean {np.mean(vals):.3f}')
+        return
+    if args.expose:   # a frame swung up to the lamp: its own exposure, so its sheen never whitens it
+        table = json.load(open(base + '-light.json'))
+        eye = fpforge.Eye(spec, 32)
+        for key in args.expose.split(','):
+            r, f = (int(n) for n in key.split(':'))
+            fpstage.RECORD_LIGHT.pop(key, None)
+            ev = fpstage.light_for(r).get('exposure', 0.0)
+            for _ in range(16):   # stepped down until hardly a texel it draws is white
+                fpstage.RECORD_LIGHT[key] = {'exposure': ev}
+                raw = eye.screen(fpforge.FIT[key], fpforge.part_of(spec, spec['records'][r]), raw=True, record=r, frame=f)
+                on = raw[..., 3] > 0
+                if (raw[on][:, :3].min(axis=1) >= WHITE).mean() <= CLIPPED:
+                    break
+                ev -= 0.25
+            table.setdefault('records', {})[key] = {'exposure': round(ev, 3)}
+            print(f'frame {key}: exposure {ev:.2f} (its record\'s {fpstage.light_for(r).get("exposure", 0.0)})')
+        with open(base + '-light.json', 'w') as fh:
+            fh.write(json.dumps(table, indent=1) + '\n')
         return
     if args.light:   # the archive's light; with --records, one record's own (its frames lit apart)
         table = json.load(open(base + '-light.json')) if os.path.exists(base + '-light.json') else {}

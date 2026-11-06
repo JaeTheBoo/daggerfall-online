@@ -1,10 +1,10 @@
-// The first-person forge's frames: the staff (WEAPON01.CIF), the long blade (WEAPON04.CIF), the battleaxe (WEAPON08.CIF),
-// the bow (WEAPON09.CIF) and the fists (WEAPON10.CIF), rendered from the forge's own weapons seen by the eye, listed by
+// The first-person forge's frames: the staff (WEAPON01.CIF), the long blade (WEAPON04.CIF), the mace (WEAPON05.CIF), the
+// battleaxe (WEAPON08.CIF), the bow (WEAPON09.CIF) and the fists (WEAPON10.CIF), rendered from the forge's own weapons seen by the eye, listed by
 // the studio and worn by the first-person weapon in place of the classic frames, dyed by metal.
 //
 //   - each spec: its archive's records in the game's own table, each canvas where the game draws it on the screen
 //   - each folder: one picture a frame at its record's canvas, edges hard; grey only where the band is drawn (all the
-//     blade, a punch's sleeve, never a kick's boot); a mirrored record is its source's screen flipped
+//     blade, a punch's sleeve, never a kick's boot); a mirrored record is its source's screen flipped (lower, if dropped)
 //   - the studio: lists the forge's frames by their weapon file and refuses one anywhere else
 //   - the snap: grey into the metal band, every other colour outside it, clear below half alpha
 //   - the loader: a forge frame stands in for the classic one, dyed; a mod's frame still answers first
@@ -45,6 +45,8 @@ const WEAPONS = {
   staff: { type: WEAPON_TYPES.Staff, parts: ['staff'], allMetal: false },
   longblade: { type: WEAPON_TYPES.LongBlade, parts: ['blade'], allMetal: true },
   battleaxe: { type: WEAPON_TYPES.Battleaxe, parts: ['axe'], allMetal: false },
+  // the mace's haft is wood
+  mace: { type: WEAPON_TYPES.Mace, parts: ['mace'], allMetal: false },
   fists: { type: WEAPON_TYPES.Melee, parts: ['fist', 'boot'], allMetal: false },
   // the bow's one record holds its draw, every attack's (its idle shows the first frame); its root is the grip, in sight
   bow: { type: WEAPON_TYPES.Bow, parts: ['bow'], allMetal: false, records: 1, rootSeen: true },
@@ -66,8 +68,9 @@ const table = (spec, kind) => JSON.parse(readFileSync(join(specDir, `${stem(spec
 const frameCount = (spec) => spec.records.reduce((n, rec) => n + rec.frames, 0);
 const grey = (d, i) => d[i] === d[i + 1] && d[i + 1] === d[i + 2];
 
-test('FP0: the forged archives are the staff, the long blade, the battleaxe, the bow and the fists', () => {
-  assert.deepEqual(specs.map((s) => s.archive), ['WEAPON01.CIF', 'WEAPON04.CIF', 'WEAPON08.CIF', 'WEAPON09.CIF', 'WEAPON10.CIF']);
+test('FP0: the forged archives are the staff, the long blade, the mace, the battleaxe, the bow and the fists', () => {
+  assert.deepEqual(specs.map((s) => s.archive), ['WEAPON01.CIF', 'WEAPON04.CIF', 'WEAPON05.CIF', 'WEAPON08.CIF', 'WEAPON09.CIF',
+    'WEAPON10.CIF']);
 });
 
 test('FP1: each spec is its archive\'s table - each record its state\'s, its canvas where the game draws it', () => {
@@ -138,8 +141,9 @@ test('FP3: a mirrored record is its source\'s screen flipped, as Daggerfall\'s o
     spec.records.forEach((rec, r) => {
       if (!('mirror' in rec)) return;
       const src = spec.records[rec.mirror];
-      const cut = src.canvas[1] - rec.canvas[1];   // both stand on the screen's foot: the shorter loses rows at its top
-      assert.ok(cut >= 0);
+      // both stand on the screen's foot: the shorter loses rows at its top, or (dropped as low) at its foot
+      const cut = src.canvas[1] - rec.canvas[1] - (rec.drop ?? 0);
+      assert.ok(cut >= 0 && (rec.drop ?? 0) >= 0);
       for (let f = 0; f < rec.frames; f++) {
         const a = read(spec, r, f), b = read(spec, rec.mirror, f);
         for (let y = 0; y < a.height; y++) {
@@ -301,7 +305,7 @@ test('FP8c: the fists\' idle is Daggerfall\'s raised fist the right way up, its 
   assert.ok(spec.records[0].weigh?.length, 'the idle weighs its ring');
 });
 
-test('FP9: the shape, the lamp and the grade - finite, in bounds, each grade curve rising within 0-255; a record lit apart names a record', () => {
+test('FP9: the shape, the lamp and the grade - finite, in bounds, each grade curve rising within 0-255; a record or frame lit apart names one', () => {
   for (const spec of specs) {
     const { records: ownShapes = {}, ...S } = table(spec, 'shape');
     for (const [k, v] of Object.entries(S)) assert.ok(Number.isFinite(v), `${spec.archive} ${k}: ${v}`);
@@ -316,7 +320,21 @@ test('FP9: the shape, the lamp and the grade - finite, in bounds, each grade cur
       for (const p of ['b', 'k']) assert.ok(corners(p).every((r) => r > 0 && r < 0.5), `${p}: its corners`);
       assert.ok(S.haft_len > Math.max(...corners('b')) + Math.max(...corners('k')), 'a haft longer than the head is wide');
     }
-    const { records: ownLights = {}, ...L } = table(spec, 'light');
+    if (spec.weapon === 'mace') {   // each flange a polygon about the core (axes.py ANGLES), the flanges set round it
+      const corners = Array.from({ length: 11 }, (_, k) => S[`f_r${k}`]);
+      assert.ok(corners.every((r) => r > 0 && r < 0.5), 'a flange\'s corners');
+      assert.ok(Number.isInteger(S.flanges) && S.flanges >= 3, `${S.flanges} flanges`);
+      assert.ok(S.haft_len > S.head_len + S.spike_len, 'a haft longer than the head');
+    }
+    const { records: lit = {}, ...L } = table(spec, 'light');
+    // a frame lit apart ('<record>:<frame>', fpfit.py --expose): a fitted frame, its own exposure alone
+    const ownLights = Object.fromEntries(Object.entries(lit).filter(([k]) => !k.includes(':')));
+    for (const [key, own] of Object.entries(lit).filter(([k]) => k.includes(':'))) {
+      const [r, f] = key.split(':').map(Number);
+      assert.ok(spec.records[r] && !('mirror' in spec.records[r]) && f >= 0 && f < spec.records[r].frames, `${spec.archive}: frame ${key} lit apart`);
+      assert.deepEqual(Object.keys(own), ['exposure'], `${spec.archive} ${key}`);
+      assert.ok(Number.isFinite(own.exposure), `${spec.archive} ${key}: exposure ${own.exposure}`);
+    }
     for (const light of [L, ...Object.values(ownLights)]) {
       assert.equal(light.lamp.length, 4);
       assert.ok(light.lamp.every(Number.isFinite) && light.lamp[3] > 0 && light.world >= 0, spec.archive);
@@ -385,6 +403,44 @@ test('FP11 (ARENA2): each spec\'s canvases and frame counts are its archive\'s o
       assert.deepEqual([width, height], rec.canvas, `${spec.archive} record ${r}`);
     });
   }
+});
+
+test('FP11b (ARENA2): a mirror is Daggerfall\'s own flip, and a dropped one as far as Daggerfall dropped it', { skip: !ARENA2 && 'ARENA2_PATH is not set' }, () => {
+  // each record's texels on the whole screen, where the game draws it
+  const drawn = (cif, spec, r, f) => {
+    const { width, height, data } = cif.getDFBitmap(r, f);
+    const [x0, y0] = spec.records[r].screen, on = new Uint8Array(NATIVE_W * NATIVE_H);
+    for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) on[(y0 + y) * NATIVE_W + x0 + x] = data[y * width + x] ? 1 : 0;
+    return on;
+  };
+  let dropped = 0;
+  for (const spec of specs) {
+    const cif = new CifRciFile();
+    cif.load(new Uint8Array(readFileSync(join(ARENA2, spec.archive))), spec.archive, null);
+    spec.records.forEach((rec, r) => {
+      if (!('mirror' in rec)) return;
+      const overlap = (f, d) => {   // Daggerfall's record against its source flipped and dropped d pixels
+        const a = drawn(cif, spec, r, f), b = drawn(cif, spec, rec.mirror, f);
+        let both = 0, either = 0;
+        for (let y = 0; y < NATIVE_H; y++) {
+          for (let x = 0; x < NATIVE_W; x++) {
+            const p = a[y * NATIVE_W + x], q = y - d >= 0 ? b[(y - d) * NATIVE_W + NATIVE_W - 1 - x] : 0;
+            both += p & q;
+            either += p | q;
+          }
+        }
+        return both / either;
+      };
+      const drop = rec.drop ?? 0, cut = spec.records[rec.mirror].canvas[1] - rec.canvas[1];
+      if (drop) dropped++;
+      for (let f = 0; f < rec.frames - 1; f++) {   // the last frame of a strike may be drawn apart
+        const at = `${spec.archive} record ${r} frame ${f}`, own = overlap(f, drop);
+        assert.ok(own > 0.9, `${at}: Daggerfall's is its source flipped (${own.toFixed(3)})`);
+        if (drop) for (let d = 0; d <= cut; d++) assert.ok(own >= overlap(f, d) - 0.005, `${at}: dropped ${d}, not ${drop}`);
+      }
+    });
+  }
+  assert.ok(dropped >= 1, 'the mace\'s strike down right is dropped');
 });
 
 test('FP12 (ARENA2): each forged weapon wears the forge\'s frames, dyed as the classic ones are; a mod\'s frame answers first', { skip: !ARENA2 && 'ARENA2_PATH is not set' }, async () => {
