@@ -587,14 +587,13 @@ class Clasp(Drape):
 
 
 class Fur(Drape):
-    """A fur collar over a cloak's shoulders: a thick roll of fur round the neck, its pelt in tufts, ragged at its
-    edges and never two alike."""
+    """A fur collar over a cloak's shoulders: one thick, soft roll round the neck, swelling and thinning in a few
+    lumps. Tufts finer than a pixel only speckle, as the armour's fur shows (armourkit.py `fleece`)."""
 
     def __init__(self, name, mats, cloak, rows=7, cols=150):
         self.cloak = cloak
         rng = np.random.default_rng(5)
-        self.rag = rng.uniform(0.55, 1.25, (rows, cols))
-        self.lean = rng.normal(0.0, 0.006, (rows, cols, 3))
+        self.lumps, self.phase = int(rng.integers(4, 7)), rng.uniform(0.0, TAU)
         super().__init__(name, [mats[7]] + list(mats[1:]), rows, cols, False, 0.004, slots=(0, 0))
 
     def update(self, W, fighter):
@@ -604,15 +603,15 @@ class Fur(Drape):
         rows, cols = self.rows, self.cols
         k = np.linspace(0, self.cloak.cols - 1, cols).astype(int)
         grid, outv = np.zeros((rows, cols, 3)), np.zeros((rows, cols, 3))
-        tuft = 0.5 + 0.5 * np.abs(np.sin(np.arange(cols) * 1.7))   # tufts and the hollows between them
+        swell = 1.0 + 0.2 * np.sin(self.lumps * np.linspace(0.0, TAU, cols) + self.phase)
         for i in range(rows):
             t = i / (rows - 1)
             base = g[min(int(t * 6), self.cloak.rows - 1), k]
             o = base - neck
             o = o - F.up * (o @ F.up)[:, None]
             o /= np.maximum(np.linalg.norm(o, axis=1, keepdims=True), 1e-9)
-            puff = 0.034 * math.sin(t * math.pi) ** 0.7 * tuft * self.rag[i]
-            grid[i] = base + o * puff[:, None] + F.up * 0.012 * (1 - t) + self.lean[i] * math.sin(t * math.pi)
+            puff = 0.034 * math.sin(t * math.pi) ** 0.7 * swell
+            grid[i] = base + o * puff[:, None] + F.up * 0.012 * (1 - t)
             outv[i] = o
         self.set(grid, outv)
 
