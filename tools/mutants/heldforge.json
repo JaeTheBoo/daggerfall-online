@@ -11,8 +11,8 @@
   {
     "name": "HELDFORGE-shield-undyed",
     "file": "src/combat/heldForge.js",
-    "old": "{ own: l.dye, hands: l.hands.dye }",
-    "new": "{ hands: l.hands.dye }",
+    "old": "{ own: seen.dye, hands: seen.hands.dye }",
+    "new": "{ hands: seen.hands.dye }",
     "tests": [
       "test/combat/held_forge.test.js"
     ]
@@ -29,8 +29,8 @@
   {
     "name": "FORGELEFT-pair-lit-twice",
     "file": "src/combat/twoHands/twoHands.js",
-    "old": "    const tex = mirror ? mirroredTex(q.rec, q.frame) : q.tex;",
-    "new": "    const tex = q.tex;",
+    "old": "    const tex = mirror ? mirroredTex(q.rec, q.frame) : q.tex; // mirrored, the forge's frame lit for the left hand",
+    "new": "    const tex = q.tex; // mirrored, the forge's frame lit for the left hand",
     "tests": [
       "test/combat/forge_left.test.js"
     ]
@@ -38,8 +38,8 @@
   {
     "name": "FORGELEFT-widget-lit-twice",
     "file": "src/combat/weapon/weaponWidget.js",
-    "old": "(flipped ? mirroredTex(rec, f) : rec.frames[f])",
-    "new": "rec.frames[f]",
+    "old": "    const tex = w.curCustomTexture?.tex ?? (flipped ? mirroredTex(rec, shown) : rec.frames[shown]);",
+    "new": "    const tex = w.curCustomTexture?.tex ?? rec.frames[shown];",
     "tests": [
       "test/combat/forge_left.test.js"
     ]

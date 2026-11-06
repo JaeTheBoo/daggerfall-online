@@ -35,7 +35,15 @@
 
 import { createWeaponWidget } from '../weapon/weaponWidget.js';
 import { runFrameAt, runFrameRect } from '../runForge.js';
-import { fpsWeaponQuad, getWeaponAnims, mirroredTex, STATE_INDEX, WEAPON_TYPES, NATIVE_W, NATIVE_H } from '../fpsWeapon.js';
+import {
+  fpsWeaponQuad,
+  getWeaponAnims,
+  mirroredTex,
+  STATE_INDEX,
+  WEAPON_TYPES,
+  NATIVE_W,
+  NATIVE_H,
+} from '../fpsWeapon.js';
 import {
   HANDS_MODE,
   twoHanded,
@@ -208,7 +216,7 @@ export function createTwoHands({ audio = null, envHit = null, missEffect = null,
       nudge(hand, canvas, q.rect.h, v.state !== 'Idle'),
     );
     const uv = mirror ? MIRROR_UV : q.uv;
-    const tex = mirror ? mirroredTex(q.rec, q.frame) : q.tex;   // mirrored, the forge's frame lit for the left hand
+    const tex = mirror ? mirroredTex(q.rec, q.frame) : q.tex; // mirrored, the forge's frame lit for the left hand
     renderer.drawScreenQuad(tex, rect, uv, tint ?? undefined);
     // WEAPON-GLOW1 (bible/05-Combat/Weapon-Glow.md): this hand's own weapon's element, its outline over its own picture -
     // the mirror's rect and source, measured in the record's own pixels (drawFpsWeapon's line)

@@ -68,7 +68,7 @@ test('FORGE-LEFT a frame drawn flipped is the left hand\'s where the forge has o
   assert.match(two, /tex: flip \? mirroredTex\(q\.rec, q\.frame\) : q\.tex,/);
   const widget = rd('src/combat/weapon/weaponWidget.js');
   assert.match(widget, /const flipped = \(w\.curAnimRect\.u0 === 1\) !== !!mirror;/, 'flipped twice is unflipped');
-  assert.match(widget, /\(flipped \? mirroredTex\(rec, f\) : rec\.frames\[f\]\)/);
+  assert.match(widget, /\(flipped \? mirroredTex\(rec, shown\) : rec\.frames\[shown\]\)/);
 });
 
 test('FORGE-LEFT (ARENA2) the loader bakes each forged frame\'s left twin beside it, dyed alike; the classic frame has none', { skip: !ARENA2 && 'ARENA2_PATH is not set' }, async () => {

@@ -48,7 +48,7 @@ export const heldHandsKey = (hands) => `${hands.layer}:${hands.dye ?? ''}`;
  * @param {{ own?: number | null, hands?: number | null }} [dyes]
  */
 export function layHeld(own, hands, palette, size, dyes = {}) {
-  const fits = (/** @type {any} */ p) => p && p.width === size.width && p.height === size.height;
+  const fits = (/** @type {any} */ pic) => pic && pic.width === size.width && pic.height === size.height;
   if (!palette || !fits(own) || !fits(hands)) return null;
   const base = frameToColor32(snapForgeFrame(/** @type {any} */ (own), palette), palette, dyes.own ?? null);
   return layFrame(base, frameToColor32(snapForgeFrame(/** @type {any} */ (hands), palette), palette, dyes.hands ?? null));
@@ -120,18 +120,18 @@ export function shieldSprites({ palette, slots, item, fallback, ask = forgeHeldP
   const look = () => ({ hands: heldHandsLook(fistArmourOf(slots?.() ?? null)), dye: shieldDye(item?.()) });
   return {
     /** @param {number} index */
-    key: (index) => { const l = look(); return `${index}:${heldHandsKey(l.hands)}:${l.dye ?? ''}`; },
+    key: (index) => { const seen = look(); return `${index}:${heldHandsKey(seen.hands)}:${seen.dye ?? ''}`; },
     /** @param {number} index */
     async image(index) {
-      const l = look();
+      const seen = look();
       const { archive, frame, own, hands } = shieldLayers(index);
       const size = SHIELD_ARCHIVE_SIZES[/** @type {keyof typeof SHIELD_ARCHIVE_SIZES} */ (archive)];
       const [body, over] = await Promise.all([
         Promise.resolve(ask(archive, own.record, frame, own.layer)).catch(() => null),
-        Promise.resolve(ask(archive, hands.record, frame, l.hands.layer)).catch(() => null),
+        Promise.resolve(ask(archive, hands.record, frame, seen.hands.layer)).catch(() => null),
       ]);
-      const laid = size ? layHeld(body, over, palette, size, { own: l.dye, hands: l.hands.dye }) : null;
-      return laid ? { ...laid, key: `forge:${heldHandsKey(l.hands)}:${l.dye ?? ''}` } : fallback(index);
+      const laid = size ? layHeld(body, over, palette, size, { own: seen.dye, hands: seen.hands.dye }) : null;
+      return laid ? { ...laid, key: `forge:${heldHandsKey(seen.hands)}:${seen.dye ?? ''}` } : fallback(index);
     },
   };
 }

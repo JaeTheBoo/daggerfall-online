@@ -577,8 +577,12 @@ DFU has no art of its own between the mods' frames and the classic ones.
 - The running arms are posed by hand, not fitted: Daggerfall has none. Only bare hands run; a weapon in hand is held
   as it was, and the Morrowind arms pump their own.
 - The enchanted files (WEAPO1xx.CIF) are not forged.
-- The torch hand's outline overlaps the mod's by about 0.5: its arm is held where a body holds one, not where the
-  painting's is. The lantern keeps the mod's frames, since it hangs at the waist.
+- The torch hand scores 0.64 against the mod's picture (outline, glove, sleeve, cage and handle together). Its forearm
+  rises more steeply than the mod's: a natural arm with the torch upright cannot take the painting's diagonal. The
+  lantern keeps the mod's frames, since it hangs at the waist.
+- The shields score 0.69 to 0.77 in their raised frames (outline, rim and sleeve) and 0.57 to 0.82 lowered. The mod
+  pastes one arm into every arm shield, so the Round's arm serves the Kite and the Tower. The mod's glove and boards
+  share their browns, so neither is fitted apart.
 - The shields' frames take the shield's dye, not the mod's art a material group. The running arms and the bow have no
   left-hand frames: the bow is never a pair's, and the running arms are mirrored as they were.
 - An artist's drawn first-person frame has no studio door.

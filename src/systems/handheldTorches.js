@@ -375,7 +375,11 @@ export function createHandheldTorches({
         for (;;) {
           const img = await loadSprite(record, frame).catch(() => null);
           if (!img) break;
-          const tex = renderer.uploadTexture('img', `ht:${SPRITE_ARCHIVE}_${record}-${frame}${img.key ? `:${img.key}` : ''}`, img);
+          const tex = renderer.uploadTexture(
+            'img',
+            `ht:${SPRITE_ARCHIVE}_${record}-${frame}${img.key ? `:${img.key}` : ''}`,
+            img,
+          );
           list.push({ tex, width: img.width, height: img.height });
           frame++;
           if (frame >= 99) break;

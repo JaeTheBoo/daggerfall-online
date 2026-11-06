@@ -445,12 +445,12 @@ export async function loadFpsWeaponArt(
   // the left hand's (tools/sprite-forge/fpleft.py): the forge's frame rendered again under the light mirrored across the
   // eye, so a frame drawn mirrored is lit from the same side as the main hand's; a set's own, else the shared one. A
   // look in two layers (a bow's) has none
-  const setOf = (/** @type {number} */ r) => (look ? lookOf(r)?.set ?? null : metal);
-  const leftFor = (/** @type {number} */ r) => !lookOf(r)?.over && forged[r].some(Boolean);   // asked only where the forge drew it
+  const setOf = (/** @type {number} */ record) => (look ? lookOf(record)?.set ?? null : metal);
+  const leftFor = (/** @type {number} */ record) => !lookOf(record)?.over && forged[record].some(Boolean);   // asked only where the forge drew it
   const lefts = await forgeBitmaps(fileName, cif, palette, forgeImage,
-    (r) => (leftFor(r) ? `${setOf(r) ?? ''}${LEFT_HAND}` : null), true);
+    (record) => (leftFor(record) ? `${setOf(record) ?? ''}${LEFT_HAND}` : null), true);
   const sharedLefts = await forgeBitmaps(fileName, cif, palette, forgeImage,
-    (r) => (leftFor(r) && setOf(r) ? LEFT_HAND : null), true);
+    (record) => (leftFor(record) && setOf(record) ? LEFT_HAND : null), true);
   const records = [];
   for (let r = 0; r < cif.recordCount; r++) {
     const size = cif.getSize(r);
@@ -619,5 +619,5 @@ export function fpsWeaponQuad(
 }
 
 /** A record's frame `f` as it is drawn mirrored: the forge's left-hand frame where it has one (loadFpsWeaponArt), else
- *  the frame itself. @param {any} rec @param {number} f */
-export const mirroredTex = (rec, f) => rec?.mirrored?.[f] ?? rec?.frames?.[f];
+ *  the frame itself. @param {any} rec @param {number} frame */
+export const mirroredTex = (rec, frame) => rec?.mirrored?.[frame] ?? rec?.frames?.[frame];
