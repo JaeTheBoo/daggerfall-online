@@ -4,8 +4,9 @@
 // for move, frame for frame; the Sickle and the Skinning Knife stand where the tanto's and the dagger's idles stood; the
 // Spade, the Basket and the Fishing Rod move as their own acts do. Each state's frames share one canvas, anchored at
 // the screen's bottom right as a weapon's frames are. Until a tool's frames land, a tool Daggerfall drew as a weapon
-// is drawn as that weapon still.
+// is drawn as that weapon still. The gathering hand is the Basket's free hand, reaching for each find.
 import { FLY_S } from '../systems/fishAct.js';
+import { BASKET_REACH_S } from '../systems/herbAct.js';
 
 /** Where the frames are served from: a folder a tool, `<state>-<frame>.png` in it. */
 export const TOOL_FORGE_DIR = 'art/tools/';
@@ -19,10 +20,17 @@ export const TOOL_FORGE = Object.freeze({
   spade: Object.freeze({ Idle: 1, Dig: 5 }),
   basket: Object.freeze({ Idle: 1, Take: 4 }),
   rod: Object.freeze({ Idle: 1, Wind: 4, Fly: 4, Wait: 2, Tug: 3, Haul: 4 }),
+  gather: Object.freeze({ Reach: 5 }),
 });
 
 /** A tool's frame `k` of `state`, as served. */
 export const toolFrameFile = (tool, state, k) => `${TOOL_FORGE_DIR}${tool}/${state}-${k}.png`;
+
+/** A tool's table (tools/sprite-forge/fptools.py): where each state's canvas stands on the 320 x 200 screen, and where
+ *  each frame's working point lands. */
+export const toolTableFile = (tool) => `${TOOL_FORGE_DIR}${tool}/frames.json`;
+/** Every tool's table, as served. */
+export const toolTableFiles = () => Object.keys(TOOL_FORGE).map(toolTableFile);
 
 /** Every forged frame, as served. */
 export const toolForgeFiles = () =>
@@ -35,14 +43,25 @@ const clamp = (k, n) => Math.max(0, Math.min(n - 1, Number.isFinite(k) ? Math.fl
 /** The frame of a tool's state at `share` (0 to 1) through it. */
 export const toolFrameAt = (tool, state, share) => clamp(share * (TOOL_FORGE[tool]?.[state] ?? 1), TOOL_FORGE[tool]?.[state] ?? 1);
 
-/** The Sickle through the steady hand's act (systems/herbAct.js `progress`, 0 to 1): at rest until it begins, then
- *  hooked round the stems and drawn back toward the hand as the act fills. */
-export const sickleHandFrame = (progress) =>
-  progress > 0 ? { state: 'Reap', frame: toolFrameAt('sickle', 'Reap', progress) } : { state: 'Idle', frame: 0 };
-/** The Skinning Knife through the trace (systems/traceAct.js `progress`): at rest until the cut begins, then slid
- *  along the body as the trace passes its points. */
-export const knifeHandFrame = (progress) =>
-  progress > 0 ? { state: 'Cut', frame: toolFrameAt('knife', 'Cut', progress) } : { state: 'Idle', frame: 0 };
+/** The Sickle through the steady hand's act (systems/herbAct.js `progress`, 0 to 1), over a patch of `plants`: at rest
+ *  until it begins, then each plant in turn hooked round its stems and drawn back toward the hand (`plant`, which). */
+export function sickleHandFrame(progress, plants = 1) {
+  if (!(progress > 0)) return { state: 'Idle', frame: 0, plant: -1 };
+  const n = Math.max(1, plants | 0), at = Math.min(1, progress) * n;
+  const plant = Math.min(n - 1, Math.floor(at));
+  return { state: 'Reap', frame: toolFrameAt('sickle', 'Reap', at - plant), plant };
+}
+/** How far through its reap a plant falls: the hook has drawn its stems back to the hand. */
+export const REAP_CUT = 0.8;
+/** How many of a patch's `plants` the Sickle has cut at `progress`. */
+export const plantsCut = (progress, plants) => {
+  const n = Math.max(1, plants | 0);
+  return Math.max(0, Math.min(n, Math.floor(Math.max(0, progress) * n + (1 - REAP_CUT))));
+};
+/** The Skinning Knife through the trace (systems/traceAct.js `progress`): at rest until the cut begins (`tracing`), then
+ *  slid along the body as the trace passes its points. */
+export const knifeHandFrame = (progress, tracing = false) =>
+  progress > 0 || tracing ? { state: 'Cut', frame: toolFrameAt('knife', 'Cut', progress) } : { state: 'Idle', frame: 0 };
 
 /** Seconds, the page's own clock. */
 const nowS = () => (globalThis.performance?.now?.() ?? Date.now()) / 1000;
@@ -147,20 +166,42 @@ export function clipFrame(tool, state, at) {
   return at >= 0 && k < n ? k : null;
 }
 
-/** Each Basket search's last count of finds and when it last rose. */
-const takes = new WeakMap();
+/** The gathering hand over a find (systems/herbAct.js BASKET_REACH_S), its Reach frames and how long each is drawn,
+ *  seconds: in from under the screen, open over the find, closed on it, and carried to the Basket's mouth. It lets the
+ *  find go there, and sinks away for the rest of the reach while the Basket takes it. */
+export const GATHER_REACH = Object.freeze([
+  Object.freeze([0, 0.05]),
+  Object.freeze([1, 0.06]),
+  Object.freeze([2, 0.1]),
+  Object.freeze([3, 0.08]),
+  Object.freeze([4, 0.13]),
+]);
+
 /**
- * The Basket in the hand while it searches (systems/herbAct.js `finds`): at rest, and its take played once each time a
- * find goes in. `now` in seconds.
- * @param {any} st @param {number} now
+ * The Basket in the hand while it searches (systems/herbAct.js): at rest; and over each find the free hand reaching for
+ * it where it lies (`spotAt(i)`, the world place of spot `i`), taking it and laying it in, the Basket's take played as
+ * it does. The act's own clock (`reach`) runs it, past the act's end for its last find.
+ * @param {any} st @param {(spot: number) => number[]|null} [spotAt]
  */
-export function basketHand(st, now) {
-  if (!st || typeof st !== 'object') return { tool: 'basket', state: 'Idle', frame: 0 };
-  let seen = takes.get(st);
-  if (!seen) takes.set(st, (seen = { finds: st?.finds ?? 0, at: -Infinity }));
-  if ((st?.finds ?? 0) > seen.finds) Object.assign(seen, { finds: st.finds, at: now });
-  const k = clipFrame('basket', 'Take', now - seen.at);
-  return k == null ? { tool: 'basket', state: 'Idle', frame: 0 } : { tool: 'basket', state: 'Take', frame: k };
+export function basketHand(st, spotAt = () => null) {
+  const rest = { tool: 'basket', state: 'Idle', frame: 0 };
+  if (!st || typeof st !== 'object' || !(st.reach > 0)) return rest;
+  const t = BASKET_REACH_S - st.reach;
+  let at = 0,
+    k = 0;
+  for (; k < GATHER_REACH.length && t >= at + GATHER_REACH[k][1]; k++) at += GATHER_REACH[k][1];
+  const laid = k >= GATHER_REACH.length;   // the find let go into the Basket
+  const frame = laid ? GATHER_REACH[GATHER_REACH.length - 1][0] : GATHER_REACH[k][0];
+  const home = frame === GATHER_REACH[GATHER_REACH.length - 1][0];
+  const free = {
+    tool: 'gather',
+    state: 'Reach',
+    frame,
+    ...(home ? { home: true } : { target: { at: spotAt(st.reachSpot) } }),
+    sink: laid ? Math.min(1, (t - at) / Math.max(0.01, BASKET_REACH_S - at)) : 0,
+  };
+  const take = laid ? clipFrame('basket', 'Take', t - at) : null;
+  return { ...(take == null ? rest : { tool: 'basket', state: 'Take', frame: take }), free };
 }
 
 /** The one clip playing in the first-person view: a tool used with no act to hold it (the Spade's dig). */

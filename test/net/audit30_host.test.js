@@ -146,7 +146,8 @@ test('AUDIT 30 A11: a pixel torn down while its fall waits for the Logs picture 
   w.built.delete('400,150');
   w.texGate.release();
   await tick(); await tick();
-  assert.equal(w.made.some((b) => b.record === LOGS_RECORD), false);
+  // the pile is one picture at the tree's foot; the chops' chips, the same picture small, fly in bursts of several
+  assert.equal(w.made.some((b) => b.record === LOGS_RECORD && b.centers.length === 1), false);
   w.host.dispose();
 });
 

@@ -250,8 +250,8 @@
   {
     "name": "AUDITGF-R3-the-cracked-vein-unisolated",
     "file": "src/scenes/gatherHost.js",
-    "old": "!shownGone(k, n) && (worked === n.key || cracks.has(n.key));",
-    "new": "!shownGone(k, n) && (worked === n.key);",
+    "old": "!shownGone(k, n) && (worked === n.key || cracks.has(n.key) || cuts.has(n.key));",
+    "new": "!shownGone(k, n) && (worked === n.key || cuts.has(n.key));",
     "tests": [
       "test/systems/audit_gatherfeel.test.js"
     ],

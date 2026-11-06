@@ -203,7 +203,7 @@ function mineMarks(k, rc, under, act) {
         }
       }
       points.forEach((n, i) => {
-        place(n, offsetOf(MINE_POINTS[i], st.aim, ctx.focal));
+        place(n, offsetOf((st.face ?? MINE_POINTS)[i], st.aim, ctx.focal));   // where it lies on the rock now
         setClass(n, i === st.glint ? `prof-glint${ctx.reduced ? ' still' : ''}` : 'prof-point');
       });
       setPips(Math.min(st.points, st.need));
@@ -314,13 +314,17 @@ function basketMarks(k, rc, under) {
     const [x, y] = BASKET_SPOTS[i];
     return [(x - 0.5) * BASKET_SPREAD[0], (y - 0.5) * BASKET_SPREAD[1] - BASKET_SPREAD[2]];
   };
+  /** A spot where it lies on the patch's ground (scenes/gatherMarks.js onGround), or about the crosshair with none. */
+  const put = (el, st, i, ctx) => {
+    if (st.points?.[i] && st.aim) place(el, offsetOf(st.points[i], st.aim, ctx.focal));
+    else placeScaled(el, ...spot(i));
+  };
   return {
     update(a, st, ctx) {
       show(glint, st.spot >= 0);
       if (st.spot >= 0) {
         lastSpot = st.spot;
-        const [x, y] = spot(st.spot);
-        placeScaled(glint, x, y);
+        put(glint, st, st.spot, ctx);
         setClass(glint, `prof-glint${ctx.reduced ? ' still' : ''}`);
         clock.set(1 - clamp01(st.showing / Math.max(0.01, st.glint)));
       }
@@ -339,8 +343,7 @@ function basketMarks(k, rc, under) {
       if (st.hits.length > seen) {
         seen = st.hits.length;
         if (st.hits[seen - 1]) {
-          const [x, y] = spot(lastSpot);
-          placeScaled(flash.el, x, y);
+          put(flash.el, st, lastSpot, ctx);
           flash.fire(null, 'gold');
         }
       }

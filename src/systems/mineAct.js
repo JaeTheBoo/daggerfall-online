@@ -77,6 +77,8 @@ export function createMineAct({ tier, band = 1, master = false, gentle = false, 
     last: /** @type {null|'glint'|'plain'} */ (null),
     /** where the crosshair was on the face this frame - the meter's cursor */
     aim: /** @type {{ yaw: number, pitch: number }|null} */ (null),
+    /** the face's points as the eye sees them now: MINE_POINTS laid on the rock (scenes/gatherMarks.js onRock) */
+    face: /** @type {ReadonlyArray<ReadonlyArray<number>>} */ (MINE_POINTS),
   };
   const moveGlint = () => {
     if (gentle) {
@@ -107,22 +109,24 @@ export function createMineAct({ tier, band = 1, master = false, gentle = false, 
     },
     /**
      * One frame. `attack` - attack pressed this frame (an edge); `aim` - the crosshair's bearing from the node's centre,
-     * degrees `{ yaw, pitch }` (yaw to the right, pitch up).
-     * @param {number} dt @param {{ attack?: boolean, aim?: { yaw: number, pitch: number }|null }} input
+     * degrees `{ yaw, pitch }` (yaw to the right, pitch up); `points` - the face's points where they stand on the rock
+     * now, the same degrees (MINE_POINTS' where none are given).
+     * @param {number} dt @param {{ attack?: boolean, aim?: { yaw: number, pitch: number }|null, points?: ReadonlyArray<ReadonlyArray<number>>|null }} input
      */
-    tick(dt, { attack = false, aim = null } = {}) {
+    tick(dt, { attack = false, aim = null, points = null } = {}) {
       const aloft = st.swing > MINE_REST_S;
       st.swing = Math.max(0, st.swing - dt); // GATHER-FEEL: past the end too - the last swing runs out, its blow lands
       if (aloft && !(st.swing > MINE_REST_S)) st.landed++; // AUDIT GATHER-FEEL LANDING: counted before a press can begin the next swing
       if (st.done || st.cancelled) return;
       st.aim = aim;
+      st.face = Array.isArray(points) && points.length === MINE_POINTS.length ? points : MINE_POINTS;
       if (!gentle) {
         st.glintLeft -= dt;
         if (st.glintLeft <= 0) moveGlint();
       }
       if (!attack || st.swing > 0) return;
       st.swing = MINE_ACT.swingS;
-      const onGlint = !gentle && st.glint >= 0 && aimOff(aim, MINE_POINTS[st.glint]) <= MINE_ACT.radiusDeg;
+      const onGlint = !gentle && st.glint >= 0 && aimOff(aim, st.face[st.glint]) <= MINE_ACT.radiusDeg;
       st.strikes++;
       st.points += onGlint ? 2 : 1;
       if (onGlint) st.glints++;
