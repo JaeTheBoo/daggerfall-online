@@ -353,6 +353,17 @@ test('a bow picture held: the grip the limb\'s gap, the string its axis, drawn f
   const t = heldBow({ width: W, height: H, colors });
   assert.ok(t && Math.abs(t.gx - 39) <= 1.5 && t.gy > 12, `grip on the limb ${t?.gx},${t?.gy}`);
   assert.ok(t.ry > 0.9, 'the back is away from the string, toward the limb');
+  // a stubby bow's thick tips lie along its string for a stretch: the string, clear of the bow in its middle, still
+  const hug = new Uint8Array(W * H * 4);
+  for (let x = 0; x < 80; x++) hug.set([40, 40, 40, 255], (2 * W + x) * 4);
+  for (let x = 0; x < 80; x++) {
+    if (x >= 36 && x <= 43) continue;
+    const y0 = Math.round(2 + 14 * (1 - ((x - 39.5) / 39.5) ** 2) ** 2);
+    for (let dy = 0; dy < 5 && y0 + dy < H; dy++) hug.set([...RED, 255], ((y0 + dy) * W + x) * 4);
+  }
+  const s = heldBow({ width: W, height: H, colors: hug });
+  assert.ok(s && Math.abs(s.uy) < 0.01 && Math.abs(s.gx - 39.5) <= 1.5 && s.gy > 16, `string row 2, grip ${s?.gx},${s?.gy}`);
+  assert.ok(s.ry > 0.9 && s.reach >= 38, 'the back toward the limb, the bow whole');
 });
 
 test('the held picture is drawn on the frame\'s line from the fist; a bow from its longer limb both ways', { skip: !PNG && 'no pngjs' }, async () => {

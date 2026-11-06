@@ -55,6 +55,9 @@ def _creases(z, th, bunch):
     return (0.15 + 0.1 * bunch) * wave / total + lopsided
 
 
+TUCK = 0.004   # how far past the wrist a glove's cuff runs, turned in under the hand, a unit of hand size
+
+
 def _gauntlet(k, r, cuff_z, c, still=False):
     """The glove's cuff, as Daggerfall draws it: a short band hugging the sleeve's end at the wrist, its edge a small
     roll, widening only as far as the wrist inside it. The hand above it is fphand's, gloved. `still`: a gauntlet's
@@ -66,8 +69,10 @@ def _gauntlet(k, r, cuff_z, c, still=False):
     long = np.clip((top - cuff_z - 0.06) / 0.08, 0.0, 1.0)
     # (height over the rim, across, deep): the rim rolled onto the sleeve, then hugging it up to the wrist's own girth
     # rings enough for its wrinkles at any length (a record's own cuff keeps the part's vertices: fpforge.Eye.drawn)
-    gz = np.linspace(-0.002, top - cuff_z, 120)
+    # past the top its rim is turned in under the hand, so no gap shows into the cuff from above either
+    gz = np.linspace(-0.002, top - cuff_z + TUCK * k, 120)
     rise = np.clip(gz / max(top - cuff_z, 1e-6), 0.0, 1.0)
+    tuck = np.clip((gz - (top - cuff_z)) / (TUCK * k), 0.0, 1.0)
     z = cuff_z + gz
     # what it hugs: the sleeve's end, or for a long cuff the forearm as it narrows to the wrist
     hug = 1.06 * (lip + (_sleeve_r(z / WRIST, r) - lip) * long * 0.5)
@@ -75,17 +80,18 @@ def _gauntlet(k, r, cuff_z, c, still=False):
     across = np.where(gz > 0.003, hug, np.interp(gz, [-0.002, 0.0, 0.003], [lip * 0.96, lip * 1.07, lip * 1.06]))
     wrist = (0.03 + 0.005 * long) * k
     across = np.maximum(across, (hug + (wrist - hug) * rise ** 2) * (gz >= 0.0))
-    deep = across * np.interp(rise, [0.0, 1.0], [0.88, 0.72])
+    deep = across * np.interp(rise, [0.0, 1.0], [0.88, 0.72]) * (1.0 - 0.2 * tuck)
+    across = across * (1.0 - 0.16 * tuck)
     # a long cuff meets the heel flush, as wide and where it sits (a little toward the thumb and the palm): no ledge
     centre = np.stack([-0.004 * k * long * rise ** 3, -0.003 * k * long * rise ** 3, z], axis=1)
     # a cuff far longer than the wrist's band cannot hold its shape: it slouches in deep folds down its length, faded at
     # its rim (still tucked under) and at the wrist (still inside the hand)
     slouch = long * np.clip(gz / 0.01, 0.0, 1.0) * np.clip((top - cuff_z - gz) / 0.03, 0.0, 1.0)
+    u, w = np.tile([1.0, 0.0, 0.0], (len(z), 1)), np.tile([0.0, 1.0, 0.0], (len(z), 1))
     if still:
-        return loft(centre, np.tile([1.0, 0.0, 0.0], (len(z), 1)), np.tile([0.0, 1.0, 0.0], (len(z), 1)),
-                    across * 1.06, deep * 1.06, n=40)
-    return loft(centre, np.tile([1.0, 0.0, 0.0], (len(z), 1)), np.tile([0.0, 1.0, 0.0], (len(z), 1)), across, deep, n=40,
-                swell=lambda i, th: 0.25 * rise[i] * _wrinkles(z[i], th) + slouch[i] * _slouch(z[i], th))
+        return loft(centre, u, w, across * 1.06, deep * 1.06, n=40)
+    fold = lambda i, th: 0.25 * rise[i] * _wrinkles(z[i], th) + slouch[i] * _slouch(z[i], th)
+    return loft(centre, u, w, across, deep, n=40, swell=lambda i, th: (1.0 - tuck[i]) * fold(i, th))
 
 
 def _wrinkles(z, th):
@@ -146,11 +152,12 @@ def mats(outfit=OUTFIT):
 _RIGS = {}   # (hand size, cuff, vertices) -> the arm's rig, made with its mesh
 
 
-def arm(k, r, side='L', outfit=OUTFIT, cuff=None, thumb=None, armour=None):
+def arm(k, r, side='L', outfit=OUTFIT, cuff=None, thumb=None, fingers=None, slim=None, armour=None, fused=False):
     """The arm in `outfit`, its hand grown `k`, its sleeve `r`, its glove's cuff `cuff` long (by default as the hand):
     (vertices, triangles, material index a triangle), its fingers straight (`posed` bends them). `armour(k, r, cuff_z)`
     lays plate over it (fparmour.py): (vertices, triangles, its material's index among the weapon's, the hand's piece
-    each vertex rides, -1 the forearm). A right arm is the left mirrored, its faces turned to keep facing out."""
+    each vertex rides, -1 the forearm). `fused`: the hand one surface (fphand.fused), no seam at its knuckles. A right
+    arm is the left mirrored, its faces turned to keep facing out."""
     from fpmodel import _join
     c = k if cuff is None else cuff
     cuff_z = WRIST - 0.022 * c   # where the hand's garment opens over the arm's: a glove's short cuff at the wrist
@@ -168,7 +175,14 @@ def arm(k, r, side='L', outfit=OUTFIT, cuff=None, thumb=None, armour=None):
             v, t = _gauntlet(k, r, cuff_z, c, still=make != 'glove')
             out.append((v, t, m))
             piece.append(np.full(len(v), -1))
-            for i, (name, (hv, ht)) in enumerate(fphand.meshes(1.0 if thumb is None else thumb).items()):
+            long = 1.0 if fingers is None else fingers
+            girth = (1.0 if thumb is None else thumb, long, 1.0 if slim is None else slim)
+            if fused:   # one surface, no seam at a knuckle
+                hv, ht, hp = fphand.fused(*girth)
+                out.append((wrist + (hv - wrist) * k, ht, m))
+                piece.append(hp)
+                continue
+            for i, (name, (hv, ht)) in enumerate(fphand.meshes(*girth).items()):
                 assert fphand.PIECES[i] == name
                 out.append((wrist + (hv - wrist) * k, ht, m))
                 piece.append(np.full(len(hv), i))
@@ -176,7 +190,7 @@ def arm(k, r, side='L', outfit=OUTFIT, cuff=None, thumb=None, armour=None):
         out.append((v, t, m))
         piece.append(np.asarray(p) if np.ndim(p) else np.full(len(v), p))
     v, q, m = _join(out)
-    _RIGS[(k, c, len(v))] = fphand.rig(v, np.concatenate(piece), k)
+    _RIGS[(k, c, len(v))] = fphand.rig(v, np.concatenate(piece), k, 1.0 if fingers is None else fingers, fused)
     if side == 'R':
         return v * np.array([-1.0, 1.0, 1.0]), q[:, ::-1].copy(), m
     return v, q, m

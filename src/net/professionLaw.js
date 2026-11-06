@@ -935,6 +935,18 @@ export const SKINNING_KNIFE = Object.freeze({
   rarity: 10,
   icon: Object.freeze([207, 5]),
 });
+/** The Fishing Rod: 604 - 1.5 kg, 50 uses, 150 gold, rarity 10, a tool on DFU's Staff's picture (TEXTURE.207 record
+ *  7). Online it is fishing's tool, in the Fishing-Net's place: sold and made in its stead, and a net already owned
+ *  still casts. */
+export const FISHING_ROD = Object.freeze({
+  templateIndex: 604,
+  name: 'Fishing Rod',
+  weight: 1.5,
+  hitPoints: 50,
+  price: 150,
+  rarity: 10,
+  icon: Object.freeze([207, 7]),
+});
 /** The knife's checks (FORAGE0 14.3), in the order Foraging's tools ask theirs: never inside (a body lies where it fell -
  *  PROF0 17.1) nor daylight (foes die at night), and its lines in Foraging's voice - the knife is the port's own. */
 export const KNIFE_CHECKS = Object.freeze(['town', 'sea', 'enemies', 'encumbered']);

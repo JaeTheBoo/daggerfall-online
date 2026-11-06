@@ -37,10 +37,11 @@ at 8 real seconds a game hour (`src/scenes/foragingWait.js` `WAIT_PER_HOUR`, `sr
 then passes on the character's own clock. A foe near ends the wait, forgiving the rest. The wait survives a reload,
 and boxes held behind it come after it. The console command refuses online.
 
-**The professions' tools.** Online, with the professions open, the Wood-Axe, Pick-Axe, Sickle, Basket and Fishing-Net
+**The professions' tools.** Online, with the professions open, the Wood-Axe, Pick-Axe, Sickle, Basket and Fishing Rod
 have one gesture: Use from the hotbar or a quick slot at a node of their kind starts the profession's act there, and
 anywhere else it gives no Foraging yield, quest or wear and says where the profession is done. The Spade stays
-Foraging's. Online, the six tools are on shelves whatever the Foraging switch says. Foraging's own yields are pack items
+Foraging's. Online, the tools are on shelves whatever the Foraging switch says, the Fishing Rod
+(`06-Systems/Professions-Arc.md`) in the Fishing-Net's place, and a loot draw's net is a rod. Foraging's own yields are pack items
 and never enter the Stores.
 
 ## Rules

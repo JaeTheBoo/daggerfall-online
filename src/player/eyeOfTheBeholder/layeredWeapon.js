@@ -13,6 +13,7 @@ import { drawnPiece } from '../../net/appearanceLaw.js';   // APPEARANCES: a wea
 import { weaponPictureAxis } from './eotbHolster.js';   // the paper doll's picture, as BACK-HOLSTER stands it on the back
 import { itemIconColor32 } from '../../ui/item/itemIconColor32.js';
 import { inventoryItemImage } from '../../systems/item/itemTemplates.js';
+import { forgeBowPicture } from '../../systems/studioArt/studioArt.js';   // each metal's own bow (tools/sprite-forge/bowpics.py)
 
 /** The shape each weapon template is drawn as - two letters, the weapon code's head. The Warhammer is the art's own. */
 export const WEAPON_SHAPES = Object.freeze({
@@ -238,11 +239,21 @@ const PICTURED = (shape) => shape !== 'tl' && shape !== 'pt' && shape !== 'xb' &
 /** A weapon code's picture as the pack draws it for this body (color32, row 0 the bottom), or null: a gun, the art's own
  *  hammer, no picture, not in a browser. */
 export async function loadHeldPicture(code, body) {
+  if (isBowCode(code)) {   // the forge's bow of that metal's own make, held as the doll's picture is; else the doll's
+    const forged = await forgeBowPicture(code);
+    if (forged) return bottomUp(forged);
+  }
   const shape = String(code ?? '').slice(0, 2), t = TEMPLATE_OF[shape];
   if (!PICTURED(shape) || !Number.isInteger(t)) return null;
   const item = { group: 'Weapons', templateIndex: t, material: Number(String(code).slice(2)) || 0 };
   const identity = { gender: body === 'female' ? 'female' : 'male' }, image = heldImage(item, identity);
   return image ? itemIconColor32(item, { identity, image }) : null;
+}
+/** A decoded picture (rows top first) as the doll's pictures come, color32, row 0 the bottom. Pure. */
+export function bottomUp(pic) {
+  const row = pic.width * 4, colors = new Uint8Array(pic.height * row);
+  for (let y = 0; y < pic.height; y++) colors.set(pic.data.subarray(y * row, (y + 1) * row), (pic.height - 1 - y) * row);
+  return { width: pic.width, height: pic.height, colors };
 }
 /** AUDIT: does `code` have a paper-doll picture to wait for (one not had yet makes the frame drawn meanwhile provisional)? */
 export function heldPictureExpected(code, body) {
@@ -391,16 +402,19 @@ export function heldChain(P) {
   return { ...P, handle: pic(handle), chain: { img: pic(chain), x, y, dx, dy, lead, len: len + 1 - lead, half: half + 1 } };
 }
 
-/** Does the axis's line run through a band wider than a string: as many px 1.5 to 4 px off it as on it? */
+/** Does the axis's line run through a band wider than a string: as many px 1.5 to 4 px off it as on it, along its
+ *  middle half? A string is clear of the bow there, while a limb's tips may lie along it; a limb is thick all along. */
 function lineIsThick(img, ax) {
-  const lx = ax.mx + ax.rho * ax.nx, ly = ax.my + ax.rho * ax.ny;
+  const lx = ax.mx + ax.rho * ax.nx, ly = ax.my + ax.rho * ax.ny, quarter = (ax.s1 - ax.s0) / 4;
   let on = 0, near = 0;
   for (let y = 0; y < img.height; y++) for (let x = 0; x < img.width; x++) {
     if (img.colors[(y * img.width + x) * 4 + 3] <= 127) continue;
+    const s = (x - lx) * ax.ux + (y - ly) * ax.uy;
+    if (s < ax.s0 + quarter || s > ax.s1 - quarter) continue;
     const r = Math.abs((x - lx) * ax.rx + (y - ly) * ax.ry);
     if (r <= 1.5) on++; else if (r <= 4) near++;
   }
-  return near >= on * 0.6;
+  return near > 0 && near >= on * 0.6;
 }
 /** The picture with the axis's band (4 px either side) cleared. */
 function offLine(img, ax) {

@@ -20,6 +20,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np  # noqa: E402
 
 import flails  # noqa: E402
+import fpbow  # noqa: E402
+import fpheld  # noqa: E402
+import lifetools  # noqa: E402
 import fpforge  # noqa: E402
 import fpmodel  # noqa: E402
 import fpstage  # noqa: E402
@@ -29,6 +32,7 @@ import fpstage  # noqa: E402
 # and its near end from its far one, where the outline alone reads either way.
 WEIGHTS = {'sil': 0.6, 5: 0.3, 6: 0.2, 7: 0.2, 1: 0.05, 'light': 0.25}
 STEPS = np.array([6.0, 6.0, 0.04, 3.0, 3.0, 15.0])   # base u, v (px), depth (m), far end u, v (px), roll (degrees)
+PLACES = {'base': (0, 1), 'roll': (5,)}   # what of its place a key may hold: its root's screen point, its turn
 JOINT_PULL = 0.01   # a joint past its bounds (fpmodel.joints) costs the fit this much a degree
 # A frame's priors (Frame.priors): its neighbours in the swing, so a swing moves as one motion and no frame turns off
 # on its own where its outline reads two ways, and its key (<spec>-keys.json), typed by hand where even that is not
@@ -37,15 +41,15 @@ PRIOR_UNIT = np.array([40.0, 40.0, 0.15, 30.0, 30.0, 45.0])   # and each joint's
 SMOOTH_PULL, KEY_PULL, PRIOR_CAP = 0.004, 0.02, 25.0
 SHORT_PULL = 2.0   # score lost a metre the far end falls short of its screen point
 # the hand holding the weapon is never on the screen and never over the eye: its root lies past the screen's left,
-# right or foot, below its middle. Score lost a pixel the root stands inside that, and a metre its depth leaves an
-# arm's reach
+# right or foot, below its middle (a weapon whose root is in sight, `root_seen`, the bow's grip, is free of it). Score
+# lost a pixel the root stands inside that, and a metre its depth leaves an arm's reach
 ROOT_PULL, REACH, REACH_PULL = 0.02, (0.12, 0.9), 2.0
 EDGE = 3   # texels of outline on a canvas's edge that say Daggerfall's canvas cut the weapon there
 # what --shape fits, by weapon: a blade's length is the depths' to set, as an arm's and a leg's are
 SHAPE_KEYS = {'longblade': ('focal', 'blade_w', 'blade_t', 'narrow', 'tip', 'tip_k', 'curve', 'bevel', 'fuller_w',
                            'fuller_d', 'fuller_len', 'fuller_floor'),
               'fists': ('focal', 'arm_r', 'fist', 'cuff', 'boot_r', 'foot', 'ankle'),
-              'climbarm': ('arm_r', 'hand', 'cuff'),
+              'climbarm': ('arm_r', 'hand', 'cuff'), 'castarm': ('arm_r', 'hand'),
               # the battleaxe: its socket and spike, each bit's polygon corners (axes.py ANGLES) and centre, its facets
               'battleaxe': ('focal', 'haft_r', 'sock_len', 'sock_r', 'spike_len', 'spike_r',
                             *(f'b_r{k}' for k in range(11)), *(f'k_r{k}' for k in range(11)), 'b_c', 'k_c', 'b_att',
@@ -59,11 +63,12 @@ SHAPE_STEP = {'focal': 20.0, 'blade_w': 0.004, 'blade_t': 0.04, 'narrow': 0.05, 
               'b_att': 0.01, 'k_att': 0.01,
               'bit_t': 0.002, 'ridge': 0.08, 'ridge_at': 0.05, 'prong': 0.006, 'prong_up': 8.0, 'prong_at': 0.05,
               'cheek': 0.04, 'cheek_t': 0.3, 'facet_jitter': 0.1, 'b_scale': 0.05, 'b_tall': 0.05, 'k_scale': 0.05,
-              'k_tall': 0.05}
+              'k_tall': 0.05, 'fingers': 0.05, 'slim': 0.05}
 BOUNDS = {'focal': (120.0, 900.0), 'blade_w': (0.01, 0.2), 'blade_t': (0.05, 0.8), 'narrow': (0.3, 1.2),
           'tip': (0.05, 0.9), 'tip_k': (0.5, 4.0), 'curve': (-0.15, 0.15), 'bevel': (0.05, 0.6), 'fuller_w': (0.05, 0.7),
           'fuller_d': (0.0, 1.2), 'fuller_len': (0.1, 0.95), 'fuller_floor': (0.3, 0.98),
           'arm_r': (0.5, 1.6), 'fist': (0.6, 1.6), 'hand': (0.6, 1.8), 'cuff': (0.3, 9.0), 'thumb': (0.55, 1.3),
+          'fingers': (0.8, 1.5), 'slim': (0.6, 1.2),
           'boot_r': (0.6, 1.6), 'foot': (0.6, 1.6), 'ankle': (70.0, 150.0),
           'haft_len': (0.2, 0.9), 'haft_r': (0.008, 0.035), 'sock_len': (0.06, 0.3), 'sock_r': (0.012, 0.05),
           'spike_len': (0.02, 0.2), 'spike_r': (0.008, 0.04),
@@ -76,6 +81,30 @@ BOUNDS = {'focal': (120.0, 900.0), 'blade_w': (0.01, 0.2), 'blade_t': (0.05, 0.8
 SHAPE_KEYS['flail'] = flails.FIT_KEYS   # the flail's handle, ferrule, links and ball
 SHAPE_STEP.update(flails.FIT_STEP)
 BOUNDS.update(flails.FIT_BOUNDS)
+SHAPE_KEYS['bow'] = fpbow.SHAPE_KEYS   # the bow's own (fpbow.py)
+# the staff's girth, taper and cap; its length is the depths' to set, as a blade's is
+SHAPE_KEYS['staff'] = ('focal', 'staff_r', 'taper', 'cap_len', 'cap_r')
+SHAPE_STEP.update({'staff_r': 0.002, 'taper': 0.05, 'cap_len': 0.005, 'cap_r': 0.05})
+BOUNDS.update({'staff_r': (0.008, 0.06), 'taper': (0.4, 1.2), 'cap_len': (0.01, 0.08), 'cap_r': (0.95, 1.6)})
+# the mace: its haft's girth, its collar, core and spike, its flanges' polygon corners (axes.py ANGLES), centre and facets;
+# how many flanges is not fitted (maces.py MACE)
+SHAPE_KEYS['mace'] = ('focal', 'haft_r', 'haft_taper', 'collar_h', 'collar_r', 'head_len', 'core_r', 'core_taper',
+                      'spike_len', 'spike_r', *(f'f_r{k}' for k in range(11)), 'f_c', 'f_att', 'bit_t', 'ridge',
+                      'ridge_at', 'cheek', 'cheek_t', 'facet_jitter')
+SHAPE_STEP.update({'haft_taper': 0.05, 'collar_h': 0.002, 'collar_r': 0.05, 'head_len': 0.01, 'core_r': 0.002,
+                   'core_taper': 0.05, **{f'f_r{k}': 0.008 for k in range(11)}, 'f_c': 0.008, 'f_att': 0.01,
+                   'f_scale': 0.05, 'f_tall': 0.05})
+BOUNDS.update({'haft_taper': (-0.3, 0.6), 'collar_h': (0.004, 0.04), 'collar_r': (1.0, 2.5), 'head_len': (0.06, 0.3),
+               'core_r': (0.008, 0.04), 'core_taper': (0.4, 1.3), **{f'f_r{k}': (0.005, 0.25) for k in range(11)},
+               'f_c': (-0.08, 0.08), 'f_att': (0.0, 0.3), 'f_scale': (0.4, 2.5), 'f_tall': (0.4, 2.5)})
+SHAPE_KEYS['heldmap'] = fpheld.SHAPE_KEYS   # the held map's own (fpheld.py)
+SHAPE_KEYS.update(lifetools.SHAPE_KEYS)   # the tools fitted to Daggerfall's frames (lifetools.py)
+SHAPE_STEP.update(lifetools.SHAPE_STEP)
+BOUNDS.update(lifetools.BOUNDS)
+SHAPE_STEP.update(fpheld.SHAPE_STEP)
+BOUNDS.update(fpheld.BOUNDS)
+SHAPE_STEP.update(fpbow.SHAPE_STEP)
+BOUNDS.update(fpbow.BOUNDS)
 
 
 def pose_of(x, joints=()):
@@ -221,7 +250,9 @@ class Weapon:
         ids = {n: k + 1 for k, n in enumerate(self.names)}
         self.geo = {}
         for part in fpmodel.parts(self.weapon):
-            v, t, c = fpmodel.triangles(self.weapon, fpforge.CLASSES, self.S, part)
+            # a weapon may read its own materials as another class (`read`: the held map's arm as the painting's glove)
+            read = {**fpforge.CLASSES, **fpmodel.WEAPONS[self.weapon].get('read', {})}
+            v, t, c = fpmodel.triangles(self.weapon, read, self.S, part)
             m = fpmodel.triangles(self.weapon, ids, self.S, part)[2]
             key = (self.weapon, part, len(t))
             if key not in _OCCLUSION:   # a part's shape scales it, never its hollows: its occlusion is made once
@@ -259,8 +290,11 @@ def evaluate(wpn, fr, x):
     reach = max(0.0, lo - pose['depth'], pose['depth'] - hi)
     margin = wpn.S['focal'] * fpmodel.root_radius(wpn.weapon, wpn.S, fr.part) / pose['depth']
     past = sum(max(0.0, lo - pose[j[0]], pose[j[0]] - hi) for j in js for lo, hi in (j[2],))
+    own = fpmodel.WEAPONS[wpn.weapon].get('penalty')   # a weapon's own law of its pose (the held map: no hand through the paper)
     return (score(img, fr, light, mat, wpn.names, fpmodel.WEAPONS[wpn.weapon].get('weights')) - SHORT_PULL * short
-            - ROOT_PULL * off_screen(*pose['base'], margin) - REACH_PULL * reach - JOINT_PULL * past
+            - (own(wpn.S, pose) if own else 0.0)
+            - (0.0 if fpmodel.WEAPONS[wpn.weapon].get('root_seen') else ROOT_PULL * off_screen(*pose['base'], margin))
+            - REACH_PULL * reach - JOINT_PULL * past
             - sum(w * prior_distance(x, p, js) for p, w in getattr(fr, 'priors', ())))
 
 
@@ -376,11 +410,12 @@ def fit_frame(wpn, fr, iters, restarts, rng, init=None, seed_pose=None, near=(),
     import cma
     steps = steps_for(wpn, fr.part)
     n, js = len(steps), joints_of(wpn, fr.part)
-    for i, j in enumerate(js):   # a key's held joints stay where it holds them
-        if j[0] in held:
-            steps[6 + i] = 0.0
+    # a key's held joints stay where it holds them, and so does what of its place it holds (PLACES)
+    place = [d for name, dims in PLACES.items() if name in held for d in dims]
+    dims = [6 + i for i, j in enumerate(js) if j[0] in held] + place
+    steps[dims] = 0.0
     starts = [(vector_of(init, js), 0.5)] if init else []
-    if init:   # the same place turned about its axis: a fist's sides look alike in outline, not in light
+    if init and 'roll' not in held:   # the same place turned about its axis: a fist's sides look alike in outline
         starts += [(vector_of(dict(init, roll=init.get('roll', 0.0) + a), js), 0.5) for a in (90.0, 180.0, 270.0)]
     starts += [(vector_of(p, js), 0.8) for p in near]
     starts += [(vector_of(p, js), 0.8) for p in edge_seeds(fr, wpn.S, wpn.weapon)]
@@ -390,7 +425,6 @@ def fit_frame(wpn, fr, iters, restarts, rng, init=None, seed_pose=None, near=(),
         starts += [(vector_of(p, js), 0.6) for p in grid_seeds(wpn, fr)]
     if held and init:   # every start holds them too
         fixed = vector_of(init, js)
-        dims = [6 + i for i, j in enumerate(js) if j[0] in held]
         for x0, _ in starts:
             x0[dims] = fixed[dims]
     best_x = starts[0][0]
@@ -524,6 +558,16 @@ def _light_value(x):
 MAP_AT = (0.5, 2, 5, 10, 20, 30, 40, 50, 60, 70, 80, 90, 95, 98, 99.5)   # the shares the brightness map lays on
 
 
+WHITE, CLIPPED = 250, 0.01   # a texel this bright is clipped white; the share a frame's own exposure leaves so
+
+
+def exposure(lit):
+    """The render's exposure for the fitter's light `lit`: its brightest tenth lands near the top of the range before
+    the grade, so the grade has every step to lay on (a face of albedo ~0.4 under the scene's lights: fpstage.set_lights's
+    ratios)."""
+    return round(float(np.log2(0.6 / (0.4 / (4 * math.pi ** 2) * max(np.percentile(lit, 90), 1e-6)))), 3)
+
+
 def fit_light(wpn, frames, iters, rng):
     """The lamp's place (camera space) whose light ranks most as Daggerfall's brightness over every frame, and the map
     from that light onto the brightness, each material's share for share (`map`), which the poses are then fitted by."""
@@ -551,10 +595,7 @@ def fit_light(wpn, frames, iters, rng):
     light = {k: v for k, v in light_of(x).items() if k != 'map'}
     light['lamp'] = [round(float(a), 3) for a in light['lamp']]
     light['sun'] = [round(float(a), 3) for a in light['sun']]
-    lit = np.concatenate([a for a, _ in _light_pairs(light).values()])
-    # the render's exposure: the brightest tenth of the light lands near the top of the range before the grade, so the
-    # grade has every step to lay on (a face of albedo ~0.4 under the scene's lights: fpstage.set_lights's ratios)
-    light['exposure'] = round(float(np.log2(0.6 / (0.4 / (4 * math.pi ** 2) * max(np.percentile(lit, 90), 1e-6)))), 3)
+    light['exposure'] = exposure(np.concatenate([a for a, _ in _light_pairs(light).values()]))
     maps = {}
     for name, (a, b) in _light_pairs(light).items():
         if len(a) >= 30:
@@ -577,7 +618,7 @@ def reference_frames(spec, ref):
             rgb = np.frombuffer(bytes.fromhex(ref['records'][r]['rgb'][f]), dtype=np.uint8).reshape(ch, cw, 3)
             out[(r, f)] = Frame(rec, cls, rgb.astype(np.float64).mean(axis=2))
             out[(r, f)].part = fpforge.part_of(spec, rec)
-            out[(r, f)].light = fpstage.light_for(r)
+            out[(r, f)].light = fpstage.light_for(r, f)
             out[(r, f)].record = r
     return out
 
@@ -594,6 +635,7 @@ def main():
     ap.add_argument('--keys', default='', help='with --shape, only these (comma-separated)')
     ap.add_argument('--report', action='store_true', help='print each frame\'s score and stop')
     ap.add_argument('--light', action='store_true', help='fit the lamp\'s place instead of the poses')
+    ap.add_argument('--expose', default='', help='these frames\' own exposure, from their own light (6:0,...)')
     args = ap.parse_args(sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:])
     spec = fpforge.load(args.spec)
     ref = json.load(open(args.ref))
@@ -611,6 +653,25 @@ def main():
             vals.append(v)
             print(f'record {r} frame {f}: {v:.3f}')
         print(f'mean {np.mean(vals):.3f}')
+        return
+    if args.expose:   # a frame swung up to the lamp: its own exposure, so its sheen never whitens it
+        table = json.load(open(base + '-light.json'))
+        eye = fpforge.Eye(spec, 32)
+        for key in args.expose.split(','):
+            r, f = (int(n) for n in key.split(':'))
+            fpstage.RECORD_LIGHT.pop(key, None)
+            ev = fpstage.light_for(r).get('exposure', 0.0)
+            for _ in range(16):   # stepped down until hardly a texel it draws is white
+                fpstage.RECORD_LIGHT[key] = {'exposure': ev}
+                raw = eye.screen(fpforge.FIT[key], fpforge.part_of(spec, spec['records'][r]), raw=True, record=r, frame=f)
+                on = raw[..., 3] > 0
+                if (raw[on][:, :3].min(axis=1) >= WHITE).mean() <= CLIPPED:
+                    break
+                ev -= 0.25
+            table.setdefault('records', {})[key] = {'exposure': round(ev, 3)}
+            print(f'frame {key}: exposure {ev:.2f} (its record\'s {fpstage.light_for(r).get("exposure", 0.0)})')
+        with open(base + '-light.json', 'w') as fh:
+            fh.write(json.dumps(table, indent=1) + '\n')
         return
     if args.light:   # the archive's light; with --records, one record's own (its frames lit apart)
         table = json.load(open(base + '-light.json')) if os.path.exists(base + '-light.json') else {}

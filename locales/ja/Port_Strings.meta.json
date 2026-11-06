@@ -5754,6 +5754,31 @@
   "tr": "1372d4b8601a",
   "by": "claude-in-session"
  },
+ "features.wetWorld.full": {
+  "en": "10b28a8c1e44",
+  "tr": "10b28a8c1e44",
+  "by": "claude-in-session"
+ },
+ "features.wetWorld.note": {
+  "en": "e037f55b38a4",
+  "tr": "e037f55b38a4",
+  "by": "claude-in-session"
+ },
+ "features.wetWorld.off": {
+  "en": "e3de5ab0ca4c",
+  "tr": "e3de5ab0ca4c",
+  "by": "claude-in-session"
+ },
+ "features.wetWorld.title": {
+  "en": "0af5957ede42",
+  "tr": "0af5957ede42",
+  "by": "claude-in-session"
+ },
+ "features.wetWorld.wet": {
+  "en": "9429cfe23a19",
+  "tr": "9429cfe23a19",
+  "by": "claude-in-session"
+ },
  "features.wildernessCamps.note": {
   "en": "8b69057e5914",
   "tr": "afc3e038ce44",
@@ -13575,8 +13600,8 @@
   "by": "claude-in-session"
  },
  "prof.page.fire.sources": {
-  "en": "e66022046439",
-  "tr": "1ec48261188f",
+  "en": "ce78984df022",
+  "tr": "f6ec62ba6932",
   "by": "claude-in-session"
  },
  "prof.page.fire.take": {
@@ -13665,8 +13690,8 @@
   "by": "claude-in-session"
  },
  "prof.page.how.fishing": {
-  "en": "cdf5342293d4",
-  "tr": "cedfa7a5e514",
+  "en": "55a8f37f79f9",
+  "tr": "5f33ea18be66",
   "by": "claude-in-session"
  },
  "prof.page.how.herbalism": {
@@ -13785,8 +13810,8 @@
   "by": "claude-in-session"
  },
  "prof.page.jewel.sources": {
-  "en": "85599156f76e",
-  "tr": "60f37f7effed",
+  "en": "93da7e7c192b",
+  "tr": "2e65360e9c4e",
   "by": "claude-in-session"
  },
  "prof.page.jewel.stop": {
@@ -14220,8 +14245,8 @@
   "by": "claude-in-session"
  },
  "prof.page.stores.empty": {
-  "en": "6fcb0aeae853",
-  "tr": "5eb2a1521e59",
+  "en": "72758bd0c1af",
+  "tr": "5ff376f06197",
   "by": "claude-in-session"
  },
  "prof.page.stores.emptyCarry": {
@@ -14530,8 +14555,8 @@
   "by": "claude-in-session"
  },
  "prof.page.unlocks.outfitting1": {
-  "en": "ecc9559747d5",
-  "tr": "c9ca21869ae8",
+  "en": "c062455f58c5",
+  "tr": "d5bf1a9735dd",
   "by": "claude-in-session"
  },
  "prof.page.unlocks.outfitting2": {
@@ -14635,8 +14660,8 @@
   "by": "claude-in-session"
  },
  "prof.reticle.fish.fly": {
-  "en": "ab3ed9d99d8d",
-  "tr": "df96233275bd",
+  "en": "01408af03bfc",
+  "tr": "67979f4824f8",
   "by": "claude-in-session"
  },
  "prof.reticle.fish.haul": {
@@ -14670,8 +14695,8 @@
   "by": "claude-in-session"
  },
  "prof.reticle.fish.wind": {
-  "en": "6272a0a5b0ad",
-  "tr": "1e2e96d2e679",
+  "en": "0b1fe64144ed",
+  "tr": "035b29138d32",
   "by": "claude-in-session"
  },
  "prof.reticle.hold.hold": {
@@ -17077,31 +17102,6 @@
  "wild.zone.enter": {
   "en": "d8ef5b322bf0",
   "tr": "1c4e37f57453",
-  "by": "claude-in-session"
- },
- "features.wetWorld.full": {
-  "en": "10b28a8c1e44",
-  "tr": "10b28a8c1e44",
-  "by": "claude-in-session"
- },
- "features.wetWorld.note": {
-  "en": "e037f55b38a4",
-  "tr": "e037f55b38a4",
-  "by": "claude-in-session"
- },
- "features.wetWorld.off": {
-  "en": "e3de5ab0ca4c",
-  "tr": "e3de5ab0ca4c",
-  "by": "claude-in-session"
- },
- "features.wetWorld.title": {
-  "en": "0af5957ede42",
-  "tr": "0af5957ede42",
-  "by": "claude-in-session"
- },
- "features.wetWorld.wet": {
-  "en": "9429cfe23a19",
-  "tr": "9429cfe23a19",
   "by": "claude-in-session"
  }
 }

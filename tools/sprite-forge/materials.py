@@ -152,6 +152,89 @@ def sculpted(name, rgb, scale=18.0, strength=0.55):
     return m
 
 
+def painted_face(rgb, name, marks, front_y):
+    """Skin of `rgb` (sRGB) with a face painted on it as Daggerfall's faces read at a sprite's size: each mark (x, z,
+    half-width, half-height, depth) a soft patch darkened by `depth` (lit, where below 0) - the eyes, the mouth, the
+    shadow of a jaw, a nose's lit tip - laid on the face's front only (rest Y nearer the viewer than `front_y`), so the
+    side and back of the head stay plain skin. Nine tenths of it at most is taken away."""
+    m, b = _principled(name, tuple(((c / 255 + 0.055) / 1.055) ** 2.4 for c in rgb), rough=0.9, spec=0.08)
+    nt = m.node_tree
+    L = nt.links
+    xyz = nt.nodes.new('ShaderNodeSeparateXYZ')
+    L.new(_rest(nt), xyz.inputs[0])
+
+    def op(kind, a, b_=0.0, clamp=False):
+        n = nt.nodes.new('ShaderNodeMath')
+        n.operation = kind
+        n.use_clamp = clamp
+        for i, v in enumerate((a, b_)):
+            if isinstance(v, float):
+                n.inputs[i].default_value = v
+            else:
+                L.new(v, n.inputs[i])
+        return n.outputs[0]
+    dark = 0.0
+    for x, z, hx, hz, depth in marks:   # each patch: 1 - ((x - cx) / hx)^2 - ((z - cz) / hz)^2, softened, clamped
+        dx = op('POWER', op('DIVIDE', op('SUBTRACT', xyz.outputs['X'], float(x)), float(hx)), 2.0)
+        dz = op('POWER', op('DIVIDE', op('SUBTRACT', xyz.outputs['Z'], float(z)), float(hz)), 2.0)
+        patch = op('MULTIPLY', op('SUBTRACT', 1.0, op('ADD', dx, dz)), 2.0, clamp=True)
+        dark = op('ADD', dark, op('MULTIPLY', patch, float(depth))) if not isinstance(dark, float) else \
+            op('MULTIPLY', patch, float(depth))
+    gate = op('DIVIDE', op('SUBTRACT', float(front_y), xyz.outputs['Y']), 0.02, clamp=True)   # the front alone
+    keep = op('SUBTRACT', 1.0, op('MULTIPLY', op('MINIMUM', dark, 0.9), gate))
+    mul = nt.nodes.new('ShaderNodeVectorMath')   # the skin's colour times what each patch leaves of it
+    mul.operation = 'SCALE'
+    mul.inputs[0].default_value = tuple(b.inputs['Base Color'].default_value)[:3]
+    L.new(keep, mul.inputs['Scale'])
+    L.new(mul.outputs['Vector'], b.inputs['Base Color'])
+    return m
+
+
+def paint(m, marks):
+    """Lay painted shading on material `m`, as Daggerfall paints its figures' skin: each mark (x, z, half-width,
+    half-height, depth, side[, soft]) a patch at rest (x, z), darkened by `depth` (lit, where below 0), on the body's
+    front (`side` -1, rest Y toward the viewer) or its back (+1): a line's, firm to near its edge, or with `soft` a
+    bell's, fading from its middle, for a broad shade. Its colour goes through a one-colour ramp, so a tint still
+    reaches it. Nine tenths of it at most is taken away."""
+    nt = m.node_tree
+    L = nt.links
+    b = next(n for n in nt.nodes if n.type == 'BSDF_PRINCIPLED')
+    ramp = nt.nodes.new('ShaderNodeValToRGB')
+    for e in ramp.color_ramp.elements:
+        e.color = tuple(b.inputs['Base Color'].default_value)
+    xyz = nt.nodes.new('ShaderNodeSeparateXYZ')
+    L.new(_rest(nt), xyz.inputs[0])
+
+    def op(kind, a, b_=0.0, clamp=False):
+        n = nt.nodes.new('ShaderNodeMath')
+        n.operation = kind
+        n.use_clamp = clamp
+        for i, v in enumerate((a, b_)):
+            if isinstance(v, float):
+                n.inputs[i].default_value = v
+            else:
+                L.new(v, n.inputs[i])
+        return n.outputs[0]
+    gates = {side: op('DIVIDE', op('MULTIPLY', xyz.outputs['Y'], float(side)), 0.03, clamp=True) for side in (-1, 1)}
+    dark = 0.0
+    for x, z, hx, hz, depth, side, *soft in marks:
+        dx = op('POWER', op('DIVIDE', op('SUBTRACT', xyz.outputs['X'], float(x)), float(hx)), 2.0)
+        dz = op('POWER', op('DIVIDE', op('SUBTRACT', xyz.outputs['Z'], float(z)), float(hz)), 2.0)
+        inside = op('SUBTRACT', 1.0, op('ADD', dx, dz))
+        shape = (op('POWER', op('MAXIMUM', inside, 0.0), 2.0) if soft and soft[0]
+                 else op('MULTIPLY', inside, 2.0, clamp=True))
+        patch = op('MULTIPLY', shape, gates[side])
+        term = op('MULTIPLY', patch, float(depth))
+        dark = term if isinstance(dark, float) else op('ADD', dark, term)
+    keep = op('SUBTRACT', 1.0, op('MINIMUM', dark, 0.9))
+    mul = nt.nodes.new('ShaderNodeVectorMath')
+    mul.operation = 'SCALE'
+    L.new(ramp.outputs['Color'], mul.inputs[0])
+    L.new(keep, mul.inputs['Scale'])
+    L.new(mul.outputs['Vector'], b.inputs['Base Color'])
+    return m
+
+
 def palette():
     """Every material the medium fighters wear, by role, in its fitted colour."""
     mats = _palette()

@@ -162,7 +162,7 @@ test('AUDIT 32 S5: a weave answers no track (no XP, no raising choice) - never S
 
 // ─── S1: THE COUNTER'S CLOTH TEACHES NO FIRST CRAFT ──────────────────
 
-test('AUDIT 32 S1 (Mac: "Whatever you think is best"): a Linen garment, a Wool rug and the Fishing-Net - wholly the Weavers\' cloth - answer their craft\'s XP and no first-craft bonus, the first recorded; a boot\'s Cured Leather keeps the 500; PIN MOVED (CLOTH-GEMS): the units decide - a station spends the bought first, so each of these spent the counter\'s cloth (the loom\'s own pays: test/net/clothgems_service.test.js)', async () => {
+test('AUDIT 32 S1 (Mac: "Whatever you think is best"): a Linen garment, a Wool rug and a Linen Eodoric - wholly the Weavers\' cloth - answer their craft\'s XP and no first-craft bonus, the first recorded; a boot\'s Cured Leather keeps the 500; PIN MOVED (CLOTH-GEMS): the units decide - a station spends the bought first, so each of these spent the counter\'s cloth (the loom\'s own pays: test/net/clothgems_service.test.js)', async () => {
   const s = await stand();
   const mac = await s.seated('Mac');
   const xp = () => Number(s.raw.prepare('SELECT xp FROM prof_tracks WHERE player = ? AND char_id = ? AND profession = ?').get(mac.id, mac.character, 'outfitting')?.xp ?? 0);
@@ -174,7 +174,7 @@ test('AUDIT 32 S1 (Mac: "Whatever you think is best"): a Linen garment, a Wool r
   assert.equal(straps.status, 200, JSON.stringify(straps.body));
   assert.deepEqual([straps.body.xp, straps.body.first, xp()], [20, true, 20], 'the craft\'s 20, its first recorded - no 500');
   assert.equal(Number(s.raw.prepare('SELECT first FROM prof_crafts WHERE player = ? AND recipe = ?').get(mac.id, 'garment-141:linen').first), 1);
-  const net = await craft('fishingnet:linen');
+  const net = await craft('garment-146:linen');   // two bolts, as the net took
   assert.deepEqual([net.status, net.body.xp, net.body.first], [200, 20, true]);
   const boots = await craft('garment-149:linen');
   assert.deepEqual([boots.status, boots.body.xp, boots.body.first, xp()], [200, 20 + 518, true, 578], 'a bolt and a Cured Leather: its first laid on');   // PIN MOVED (FIRST-BUDGET, Professions-Arc 52): Outfitting's first-make share, 518 - the least that brings Outfitting to Master in Smithing's 170 crafts

@@ -28,8 +28,11 @@ import stage  # noqa: E402
 # a material's colour class in the reference (reference.mjs): skin (and the guard's brown boots, which read as skin),
 # teal (a man's boots, a woman's leggings), green (his loincloth, her boots), the weapons; else 1
 CLASS = {'skin': 2, 'leatherboot': 2, 'boot': 3, 'tights': 3, 'cloth': 4, 'greenboot': 4, 'haft': 5, 'blade': 5,
-         'steel': 5, 'edge': 5, 'wood': 5, 'string': 5}
+         'steel': 5, 'edge': 5, 'wood': 5, 'string': 5, 'staffwood': 5, 'staffknob': 5}
 WEIGHTS = {'sil': 0.6, 2: 0.2, 3: 0.2, 4: 0.1, 'axe': 0.25}
+# a spec's own (`fit`): its `weights`, and `above`, the metres over the ground below which only the weapon is scored.
+# A robe's skirt hides the legs the fitter poses bare, so the mage is fitted by its upper body and its staff
+ABOVE = [None]
 
 # what a frame may adjust, by animation: (key, joint, axis, step)
 BODY = [('turn', None, 0, 8.0)] + [('rot', j, a, st) for j, a, st in [
@@ -46,7 +49,8 @@ ROLL = [('roll', None, 0, 20.0), ('slide', None, 0, 0.04), ('elbow_R', None, 0, 
 SCALARS = ('turn', 'roll', 'slide', 'elbow_L', 'elbow_R', 'draw')   # adjustments that are one number
 PARAMS = {'idle': BODY + LEFT_ARM + GRIP + ROLL, 'walk': BODY + LEFT_ARM + GRIP + ROLL,
           'hurt': BODY + LEFT_ARM + GRIP + ROLL, 'attack': BODY + SWING + ROLL + [('elbow_L', None, 0, 15.0)],
-          'bow': BODY + GRIP + [('elbow_R', None, 0, 15.0), ('elbow_L', None, 0, 15.0), ('draw', None, 0, 0.08)]}
+          'bow': BODY + GRIP + [('elbow_R', None, 0, 15.0), ('elbow_L', None, 0, 15.0), ('draw', None, 0, 0.08)],
+          'spell': BODY + GRIP + ROLL + [('hand', None, a, 0.05) for a in range(3)]}
 
 
 def class_of(mat):
@@ -58,8 +62,9 @@ REG = 0.0003   # the pull of a frame's adjustments back toward its keys (fit.py 
 MAX_EDGE = 0.03   # metres: a triangle is split until no edge is longer (under 2 px), so three centres an axis test it
 
 
-def triangles(me, classify, extra=None):
-    """A mesh's triangles, split small: (vertices, triangles, class a triangle, per-vertex `extra` interpolated)."""
+def triangles(me, classify, extra=None, splits=None):
+    """A mesh's triangles, split small: (vertices, triangles, class a triangle, per-vertex `extra` interpolated).
+    `splits`, a list, is given each round's new vertices as the pairs they lie midway between (`replay`)."""
     me.calc_loop_triangles()
     tris = np.array([t.vertices[:] for t in me.loop_triangles], dtype=np.int64).reshape(-1, 3)
     mats = np.array([t.material_index for t in me.loop_triangles], dtype=np.int64)
@@ -78,6 +83,8 @@ def triangles(me, classify, extra=None):
         k = len(big)
         mids = [(big[:, 0], big[:, 1]), (big[:, 1], big[:, 2]), (big[:, 2], big[:, 0])]
         co = np.concatenate([co] + [(co[i] + co[j]) / 2 for i, j in mids])
+        if splits is not None:
+            splits.append((np.concatenate([i for i, _ in mids]), np.concatenate([j for _, j in mids])))
         if ex is not None:
             ex = np.concatenate([ex] + [(ex[i] + ex[j]) / 2 for i, j in mids])
         m01, m12, m20 = n0 + np.arange(k), n0 + k + np.arange(k), n0 + 2 * k + np.arange(k)
@@ -88,18 +95,38 @@ def triangles(me, classify, extra=None):
     return co, tris, cls, ex
 
 
+def replay(co, splits):
+    """A mesh's vertices as they stand, with the vertices `triangles` split it into laid midway again."""
+    for i, j in splits:
+        co = np.concatenate([co, (co[i] + co[j]) / 2])
+    return co
+
+
+# each joint's part of the body, anatomy's pieces counted from 1 (0 none), for a rigid part hung on it
+_SIDE = {'L': 0, 'R': 1}
+PIECE_OF = {**{j: 1 for j in ('pelvis', 'spine', 'chest')}, 'neck': 6, 'head': 6,
+            **{f'{j}_{s}': 2 + _SIDE[s] for s in 'LR' for j in ('clav', 'uarm', 'farm', 'hand')},
+            **{f'{j}_{s}': 4 + _SIDE[s] for s in 'LR' for j in ('thigh', 'shin')},
+            **{f'foot_{s}': 7 + _SIDE[s] for s in 'LR'}}
+WEAPON_PIECE, FREE_PIECE = 9, 10   # a weapon; what hangs free (a drape), made apart from the body
+
+
 class Cloud:
     """The fighter's triangles, posed as forge.Fighter poses its meshes and laid on the work frame as Cycles samples
     it: a pixel shows the nearest surface over its centre. `set_shape` lays the proportions on."""
 
-    def __init__(self, fighter, classify=class_of):
+    def __init__(self, fighter, classify=class_of, live=False):
+        """`live`: its skins read as their meshes stand once posed (the cloth set out of the skin, layers.py), not
+        posed again here."""
         dg = bpy.context.evaluated_depsgraph_get()
-        self.skins = []
+        self.skins, self.live = [], live
         for sk in fighter.skins:
             k = sk.w.shape[1]
-            co, tris, cls, ex = triangles(sk.me, classify, sk.w if sk.alpha is None else np.hstack([sk.w, sk.alpha]))
+            splits = []
+            co, tris, cls, ex = triangles(sk.me, classify, sk.w if sk.alpha is None else np.hstack([sk.w, sk.alpha]),
+                                          splits)
             alpha = None if sk.alpha is None else ex[:, k:]
-            self.skins.append([sk.ob.name, co, tris, ex[:, :k], sk.heads, sk.joints, cls, co, alpha])
+            self.skins.append([sk.ob.name, co, tris, ex[:, :k], sk.heads, sk.joints, cls, co, alpha, sk.me, splits])
 
         def rigid(ob):
             co, tris, cls, _ = triangles(ob.evaluated_get(dg).to_mesh(), classify)
@@ -119,40 +146,50 @@ class Cloud:
         self.scale = S['scale']
         self.S = S
 
-    def mesh(self, pose, gear, W=None):
-        """Every posed vertex, triangle (indices into them) and triangle class."""
+    def mesh(self, pose, gear, W=None, pieces=False):
+        """Every posed vertex, triangle (indices into them) and triangle class; with `pieces`, each triangle's part of
+        the body too (PIECE_OF: anatomy's pieces from 1, a weapon's WEAPON_PIECE)."""
         W = W or {j: np.array(m) for j, m in pose.world().items()}
-        verts, tris, cls = [], [], []
+        verts, tris, cls, part = [], [], [], []
         base = 0
 
-        def add(v, t, c):
+        def add(v, t, c, piece):
             nonlocal base
             verts.append(v)
             tris.append(t + base)
             cls.append(c)
+            part.append(np.broadcast_to(piece, (len(t),)))
             base += len(v)
-        for _, _, t, w, heads, joints, c, co, _ in self.skins:
-            p = np.zeros_like(co)
-            for k, j in enumerate(joints):
-                M = W[j]
-                p += w[:, k:k + 1] * ((co - heads[k]) @ M[:3, :3].T + M[:3, 3])
-            add(p, t, c)
+        for _, _, t, w, heads, joints, c, co, alpha, me, splits in self.skins:
+            if self.live:
+                from body import coords
+                p = replay(coords(me), splits)
+            else:
+                p = np.zeros_like(co)
+                for k, j in enumerate(joints):
+                    M = W[j]
+                    p += w[:, k:k + 1] * ((co - heads[k]) @ M[:3, :3].T + M[:3, 3])
+            add(p, t, c, 0 if alpha is None else alpha[t].mean(axis=1).argmax(axis=1) + 1)
 
-        def put(pc, M):
-            add(pc[4] @ M[:3, :3].T + M[:3, 3], pc[2], pc[3])
+        def put(pc, M, piece):
+            add(pc[4] @ M[:3, :3].T + M[:3, 3], pc[2], pc[3], piece)
         for pc, j in self.parts:   # a cloth panel swung with the thighs, as the renderer swings it
-            swing = poses.cloth(pc[0], W, poses.hinge(pc[4])) if pc[0] in poses.CLOTH else None
-            put(pc, W[j] if swing is None else W[j] @ swing)
+            swing = poses.cloth(pc[0], W, poses.hinge(pc[4])) if poses.swings(pc[0]) is not None else None
+            put(pc, W[j] if swing is None else W[j] @ swing, PIECE_OF.get(j, 0))
         fists = gear.get('fist', {})
         for s, kinds in self.hands.items():
-            put(kinds['fist' if fists.get(s) else 'open'], W[f'hand_{s}'])
+            put(kinds['fist' if fists.get(s) else 'open'], W[f'hand_{s}'], PIECE_OF[f'hand_{s}'])
         for key, pcs in (('axe', self.axe), ('bow', self.bow)):
             if gear.get(key) is not None:
                 for pc in pcs:
                     if key == 'bow':   # made straight, bent as far as the string is drawn
                         pc = pc[:4] + [shape.transform(pc[0], pc[1], self.S, draw=gear.get('draw', 0.0))]
-                    put(pc, np.array(gear[key]))
-        return np.concatenate(verts), np.concatenate(tris), np.concatenate(cls)
+                    put(pc, np.array(gear[key]), WEAPON_PIECE)
+        if not verts:   # a layer of free objects alone (a drape): nothing of the cloud's
+            none = np.zeros((0, 3)), np.zeros((0, 3), dtype=np.int64), np.zeros(0, dtype=np.int64)
+            return none + (np.zeros(0, dtype=np.int64),) if pieces else none
+        out = np.concatenate(verts), np.concatenate(tris), np.concatenate(cls)
+        return out + (np.concatenate(part).astype(np.int64),) if pieces else out
 
     def image(self, pose, gear, W=None):
         """The work frame (stage.WORK_W x WORK_H), each pixel the class of the nearest surface over its centre."""
@@ -277,13 +314,19 @@ GAP_PULL = 1.0   # score lost a metre the second hand on the axe falls short of 
 
 def score(img, ref, ref_weapon=None, outside=0):
     """How well a frame (`img`, cut to the canvas) covers the record. The body's pixels cut off past the canvas count
-    against its outline, or a fit could hide a weapon there for nothing."""
+    against its outline, or a fit could hide a weapon there for nothing. With ABOVE, the outline and colours are
+    weighed over the rows above it alone, the weapon over all."""
     total, wsum = 0.0, 0.0
+    whole = img
+    if ABOVE[0] is not None:
+        cut = lowest(ref) - int(round(ABOVE[0] * stage.PX_PER_M * shape.SHAPE['scale']))
+        img, ref = img.copy(), ref.copy()
+        img[cut:], ref[cut:] = 0, 0
     for key, w in WEIGHTS.items():
         if key == 'axe':
             if ref_weapon is None:
                 continue
-            ours = weapon(img > 0, img == 5)
+            ours = weapon(whole > 0, whole == 5)
             v = iou(ours, ref_weapon) if (ours.any() or ref_weapon.any()) else None
         else:
             v = iou(img > 0, ref > 0, outside) if key == 'sil' else iou(img == key, ref == key)
@@ -291,6 +334,12 @@ def score(img, ref, ref_weapon=None, outside=0):
             total += w * v
             wsum += w
     return total / wsum
+
+
+def spark_of(rgb):
+    """A reference's texels of a spell's light: yellow, from its bright star to its dim gold threads (the mage's)."""
+    r, g, b = (rgb[..., i].astype(np.int16) for i in range(3))
+    return (r > 110) & (g > 0.75 * r) & (b < 0.45 * r)
 
 
 def past_bounds(adj):
@@ -341,7 +390,7 @@ def fit_frame(cloud, rec, frame, ref, start_place, dx_free, iters, rng, init=Non
     ch = rec['canvas'][1]
     low = int(np.nonzero(ref.any(axis=1))[0].max())
 
-    planted = rec['anim'] in ('idle', 'attack', 'bow') or (rec['anim'] == 'walk' and frame % 2 == 0)
+    planted = rec['anim'] in ('idle', 'attack', 'bow', 'spell') or (rec['anim'] == 'walk' and frame % 2 == 0)
     head_at = axe_head(ref_weapon) if rec['anim'] != 'bow' and poses.WEAPON[0] == 'axe' else None
 
     def evaluate(x):
@@ -457,7 +506,7 @@ def fit_shape(cloud, spec, refs, iters, rng, keys=None, records=None):
     """Fit the proportions (`keys`, or all of them) over every frame (of `records`, or all), each frame in its fitted
     pose; candidates weighed on every core."""
     import multiprocessing
-    keys = keys or list(shape.DEFAULT)
+    keys = [k for k in keys or shape.DEFAULT if k not in shape.SHAPE.get(shape.PINNED, ())]
     steps, base = [], []
     for k in keys:
         v = shape.SHAPE.get(k, shape.DEFAULT[k])
@@ -529,6 +578,11 @@ def main():
         HEAD_PULL = 0.0
     spec = json.load(open(args.spec))
     ref = json.load(open(args.ref))
+    own = spec.get('fit', {})
+    if own.get('weights'):
+        WEIGHTS.clear()
+        WEIGHTS.update({(int(k) if k.isdigit() else k): v for k, v in own['weights'].items()})
+    ABOVE[0] = own.get('above')
     out_path = args.spec.replace('.json', '-fit.json')
     poses.load_fit(out_path)
     poses.load_spec(spec)
@@ -541,6 +595,9 @@ def main():
     cloud.set_shape(shape.SHAPE)
     refs = [[np.array([int(c) for c in fr], dtype=np.int8).reshape(r['canvas'][1], r['canvas'][0]) for fr in r['frames']]
             for r in ref['records']]
+    for imgs, r in zip(refs, ref['records'] if all('rgb' in r for r in ref['records']) else ()):
+        for img, h in zip(imgs, r['rgb']):   # a spell's spark is light, not body: the fit is of the caster alone
+            img[spark_of(np.frombuffer(bytes.fromhex(h), dtype=np.uint8).reshape(img.shape + (3,)))] = 0
     if all('rgb' in r for r in ref['records']):   # the reference's weapon: thin parts and near-black blobs
         _JOB['weapons'] = [[weapon(img > 0, np.frombuffer(bytes.fromhex(h), dtype=np.uint8).reshape(img.shape + (3,))
                                    .max(axis=2) <= 60) for img, h in zip(imgs, r['rgb'])]

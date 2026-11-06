@@ -17,12 +17,11 @@
 // right one mirrored, and a frame-index list that starts and ends on
 // the same small frame.
 //
-// THE ART comes from the player's own ARENA2 at runtime through the
-// SAME path the weapon sprite rides: CifRciFile over fetched bytes,
-// ART_PAL.COL, fpsWeapon's frameToColor32 bake (index 0 transparent),
-// renderer.uploadTexture. There is no dye - a spell has no material -
-// so the bake is called with a null dye, which is the branch
-// FPSWeapon.GetWeaponTexture2D takes for steel.
+// THE ART is the forge's casting hands first (combat/castForge.js: the arm's garments, then the element's light, each
+// snapped to the player's palette); where one will not load, the classic archive from the player's own ARENA2, by the
+// SAME path the weapon sprite rides: CifRciFile over fetched bytes, ART_PAL.COL, fpsWeapon's frameToColor32 bake (index
+// 0 transparent), renderer.uploadTexture. There is no dye - a spell has no material - so the bake is called with a null
+// dye, which is the branch FPSWeapon.GetWeaponTexture2D takes for steel.
 //
 // THE ANIMATION IS A SINGLETON, exactly as DFU's is: FPSSpellCasting
 // is ONE component on the player (GameManager.PlayerSpellCasting,
@@ -37,6 +36,10 @@ import { CifRciFile } from '../formats/cifRciFile.js';
 import { frameToColor32 } from './fpsWeapon.js'; // the ONE indexed-bitmap bake
 import { weaponOffsetHeight } from '../ui/hud/hudLarge.js';
 import { validCastRate } from '../systems/castSpeed.js'; // CAST-SPEED: the rate a cast runs at
+import { snapForgeFrame } from './forgeFrames.js'; // a forge frame read back to the player's palette
+import { CAST_OUTFIT, CAST_RECORDS, castFrameFile, castLayerNames } from './castForge.js';
+import { decodePng } from '../systems/textureReplacement.js';
+import { APP_ROOT } from '../systems/appRoot.js';
 
 /** nativeScreenWidth / nativeScreenHeight (:44-45). NOT 320x200: the
  *  hands are laid out against a 300-wide surface, which is why they
@@ -164,6 +167,57 @@ export async function loadSpellCastArt(getBytes, palette, renderer, element) {
     });
   }
   return { element, records };
+}
+
+/**
+ * The forge's casting hands laid over the classic ones (`art`, loadSpellCastArt's) once every frame of theirs is in: its
+ * records become theirs, a layer a garment and the light. The classic hands stand until then, so a slow or failing
+ * fetch never leaves a cast without hands.
+ */
+export function attachCastForgeArt(art, palette, renderer, element, doors) {
+  return loadCastForgeArt(palette, renderer, element, doors).then((forged) => {
+    if (forged && art && art.element === element) Object.assign(art, { forged: true, records: forged.records });
+    return art;
+  });
+}
+
+/** A forged frame's bytes, fetched from the build beside the page. */
+async function fetchCastFrame(file) {
+  const r = await fetch(new URL(file, APP_ROOT ?? globalThis.document?.baseURI ?? 'https://invalid.invalid/').href);
+  if (!r.ok) throw new Error(`${file}: ${r.status}`);
+  return new Uint8Array(await r.arrayBuffer());
+}
+
+/**
+ * The forge's casting hands for `element` (combat/castForge.js): every record's layers in `outfit`, each snapped to the
+ * player's palette (forgeFrames.js snapForgeFrame) and baked as the classic art is. All or nothing - null when any frame
+ * will not load or is not its record's size, so the hands are never half forged. `fetchArt` and `decode` are the doors a
+ * test comes through.
+ * @returns {Promise<{element:number, forged:true, records:{width:number,height:number,layers:*[]}[]} | null>}
+ */
+export async function loadCastForgeArt(palette, renderer, element, { fetchArt = fetchCastFrame, decode = decodePng, outfit = CAST_OUTFIT } = {}) {
+  const names = castLayerNames(element, outfit);
+  if (!names || !renderer || !palette) return null;
+  try {
+    const records = await Promise.all(
+      CAST_RECORDS.map(async (size, r) => {
+        const layers = await Promise.all(
+          names.map(async (layer) => {
+            const file = castFrameFile(r, layer);
+            const pic = await decode(await fetchArt(file));
+            if (pic?.width !== size.width || pic?.height !== size.height) throw new Error(`${file}: not its record's size`);
+            const c32 = frameToColor32(snapForgeFrame(pic, palette), palette, null);
+            return renderer.uploadTexture('img', `fpsc:forge:${file}`, c32, { clamp: true });
+          }),
+        );
+        return { width: size.width, height: size.height, layers };
+      }),
+    );
+    return { element, forged: true, records };
+  } catch (e) {
+    console.warn('[spell hands] the forged hands would not load; the classic art stands in', e?.message ?? e);
+    return null;
+  }
 }
 
 /**
@@ -384,11 +438,20 @@ export function drawSpellCastHands(
   if (!art || frameIndex < 0) return false;
   const rec = art.records[frameIndex];
   if (!rec || !rec.width || !rec.height) return false;
-  const { left, right } = spellHandRects(canvas, rec, { frameIndex, element: art.element, offsetHeight });
-  renderer.drawScreenQuad(rec.tex, left, undefined, tint ?? undefined);
-  renderer.drawScreenQuad(rec.tex, right, RIGHT_HAND_UV, tint ?? undefined);
+  const { left, right } = spellHandRects(canvas, rec, { frameIndex, element: handsElement(art), offsetHeight });
+  for (const tex of handsLayers(rec)) {
+    renderer.drawScreenQuad(tex, left, undefined, tint ?? undefined);
+    renderer.drawScreenQuad(tex, right, RIGHT_HAND_UV, tint ?? undefined);
+  }
   return true;
 }
+
+/** A record's textures, drawn in order: the forged hands' layers, or the classic record's one picture. */
+export const handsLayers = (rec) => rec.layers ?? [rec.tex];
+
+/** The element a record's place is read by: the classic fire's fourth frame is a small one, the forged hands' never
+ *  (their records are one size for every element). */
+export const handsElement = (art) => (art.forged ? null : art.element);
 
 /**
  * RSH1 (2026-10-11, Mac: "can we implement this mod into the source"): READIED SPELLCASTING HANDS 1.3 (jefetienne,

@@ -1,7 +1,8 @@
 """The forge's stage: camera, lights, render settings, and reading a render back as hard-edged RGBA rows.
 
-The lights ride the camera, so every view is lit from the viewer's upper left as the classic sprites are. The
-camera is orthographic at a fixed pixels-per-metre, so a body is one size in every record."""
+The lights ride the camera, so every view is lit as the classic sprites are: from the front and a little above, each
+form brightest in its middle and as bright on its left as on its right. The camera is orthographic at a fixed
+pixels-per-metre, so a body is one size in every record."""
 import json
 import math
 import os
@@ -17,7 +18,7 @@ ELEVATION = 8.0      # degrees the camera looks down
 WORK_W, WORK_H = 220, 190
 ROOT_PX = (WORK_W // 2, WORK_H - 12)   # where the ground under the body lands in a work render
 # the lights, each (direction it shines toward, strength), and the ambient's strength; colour.py --light fits them
-LIGHT = {'key': [0.75, 0.85, -0.9, 5.0], 'fill': [-1.0, 0.6, -0.2, 0.5], 'top': [0.1, 0.2, -1.0, 1.2], 'world': 1.0}
+LIGHT = {'key': [0.2, 1.0, -0.8, 5.0], 'fill': [-1.0, 0.6, -0.2, 0.5], 'top': [0.1, 0.2, -1.0, 1.2], 'world': 1.0}
 
 
 def load_light(path):

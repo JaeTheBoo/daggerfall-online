@@ -55,6 +55,7 @@ import {
   WOOD_TEMPLATES,
   HIDE_TEMPLATES,
   SKINNING_KNIFE,
+  FISHING_ROD,
   SIEGE_GEM,
   MASONRY_TEMPLATES,
   ICON_LODESTONE,
@@ -372,6 +373,21 @@ export const SKINNING_KNIFE_ROW = Object.freeze({
 });
 registerCustomTemplates([SKINNING_KNIFE_ROW]);
 
+/** The Fishing Rod's row (net/professionLaw.js FISHING_ROD): 1.5 kg, 50 uses, 150 gold, rarity 10, DFU's Staff's
+ *  picture; one to a slot, as a tool is. */
+export const FISHING_ROD_ROW = Object.freeze({
+  ...SKINNING_KNIFE_ROW,
+  index: FISHING_ROD.templateIndex,
+  name: FISHING_ROD.name,
+  baseWeight: FISHING_ROD.weight,
+  hitPoints: FISHING_ROD.hitPoints,
+  basePrice: FISHING_ROD.price,
+  rarity: FISHING_ROD.rarity,
+  worldTextureArchive: FISHING_ROD.icon[0],
+  worldTextureRecord: FISHING_ROD.icon[1],
+});
+registerCustomTemplates([FISHING_ROD_ROW]);
+
 // ─── BAG1: THE MATERIALS BAG (600 - Professions-Arc 4.8's unused id) ──
 /** The bag's row (net/bagLaw.js BAG_ROW): DFU's Backpack picture, weightless as the Small Cart, one to a slot. Shelved
  *  by name by every General Store online (systems/shopStock.js), never by the custom-item loop - "available in every
@@ -382,6 +398,11 @@ registerCustomTemplates([BAG_ROW]);
 export const knifeCustomItemsForGroup = (group) =>
   group === PROF_ITEM_GROUP && isOnlinePage() ? [SKINNING_KNIFE.templateIndex] : [];
 registerCustomItemsForGroup(knifeCustomItemsForGroup);
+/** The rod's share, online only as the knife's: it stands on the shelves where the Fishing-Net stood
+ *  (foraging/foragingInstall.js foragingCustomItemsForGroup leaves the net off them online). */
+export const rodCustomItemsForGroup = (group) =>
+  group === PROF_ITEM_GROUP && isOnlinePage() ? [FISHING_ROD.templateIndex] : [];
+registerCustomItemsForGroup(rodCustomItemsForGroup);
 
 // ─── PROF9: THE DISHES (PROF0 4.8, 9.3: 685-688; section 35) ──────────
 /** The C&C food each dish stands on - its picture, weight and keeping (4.8: "C&C's Meat / Cooked Fish / Bread"): the Stew

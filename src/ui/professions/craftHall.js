@@ -228,7 +228,7 @@ export function xpSources(track, rank, { pct = 0 } = {}) {
       rows.push([t('prof.hall.src.skin', 'Skinning a kill'), gathered(GATHER_TOPS.hunting)]);
       break;
     case 'fishing':
-      rows.push([t('prof.hall.src.haul', 'Hauling a net'), harvest(haulTier(rank))]);
+      rows.push([t('prof.hall.src.haul', 'Landing a catch'), harvest(haulTier(rank))]);
       break;
     case 'smithing':
       rows.push([

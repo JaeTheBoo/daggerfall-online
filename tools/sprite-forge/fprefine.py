@@ -30,9 +30,11 @@ SAMPLES = 20        # a candidate's render: enough to see its shading, quick eno
 ERR_UNIT = 120.0    # brightness off (of 255, a texel) that costs as much as the whole outline
 ROLL_FREE = 45.0    # degrees the roll may leave its start before each costs JOINT_PULL: a side never turns into another
 POSE_STEP = (3.0, 3.0, 0.02, 2.0, 2.0, 8.0)   # base u, v (px), depth (m), far end u, v (px), roll (degrees)
-LIGHT_STEP = (0.08, 0.08, 0.08, 2.0, 20.0, 12.0, 12.0)   # the lamp's place and strength, the sun's bearing, height, strength
+LIGHT_STEP = (0.08, 0.08, 0.08, 2.0, 20.0, 12.0, 12.0)   # the lamp's place and strength; the sun's bearing, height and
+#                                                          strength
 KEYS = {'fists': ('fist', 'cuff', 'arm_r', 'thumb'), 'climbarm': ('hand', 'cuff', 'arm_r', 'thumb'),
-        'battleaxe': ('sock_r', 'b_scale', 'b_tall', 'k_scale', 'k_tall')}
+        'castarm': ('hand', 'arm_r', 'thumb', 'fingers'),
+        'battleaxe': ('sock_r', 'b_scale', 'b_tall', 'k_scale', 'k_tall'), 'mace': ('core_r', 'f_scale', 'f_tall')}
 
 
 def light_vector(L):
@@ -70,7 +72,7 @@ class Refine:
         self.weigh = np.ones((fpstage.H, fpstage.W))
         for x0, y0, x1, y1, more in rec.get('weigh', ()):
             self.weigh[y + y0:y + y1, x + x0:x + x1] += more
-        self.light0 = dict(fpstage.light_for(record))
+        self.light0 = dict(fpstage.light_for(record, frame))
         self.shape0 = dict(fpmodel.RECORD_SHAPE.get(str(record), {}))
         S = fpmodel.shape_for(record)
         self.start = fpforge.FIT[f'{record}:{frame}']
@@ -105,7 +107,7 @@ class Refine:
         fpstage.RECORD_LIGHT[str(self.r)] = light
         fpmodel.RECORD_SHAPE[str(self.r)] = shape
         self.eye.reshape(self.part, self.r)
-        raw = self.eye.screen(pose, self.part, raw=True, record=self.r)
+        raw = self.eye.screen(pose, self.part, raw=True, record=self.r, frame=self.f)
         on, fr = raw[..., 3] > 0, self.fr
         ref = fr.ref > 0
         outside = int((on & ~fr.canvas & ~fr.free).sum())
@@ -166,7 +168,7 @@ class ArchiveLight:
         fpstage.LIGHT.update(light)
         offs = []
         for (r, f), fr in zip(self.keys, self.frames):
-            raw = self.eye.screen(fpforge.FIT[f'{r}:{f}'], fr.part, raw=True, record=r)
+            raw = self.eye.screen(fpforge.FIT[f'{r}:{f}'], fr.part, raw=True, record=r, frame=f)
             both = (raw[..., 3] > 0) & (fr.ref == 5)
             if both.sum() < 50:
                 continue

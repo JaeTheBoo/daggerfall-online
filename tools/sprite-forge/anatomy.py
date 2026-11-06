@@ -13,25 +13,27 @@ from mathutils import Vector
 from body import Skinned, blob, blob_mesh, bone, chain_centre, coords, ramp, vloft
 from rig import arm_z, rest
 
+# Daggerfall's bare-chested archer's (TEXTURE.482): a barrel chest over a belly drawn in under it, broad at the lats
+# and narrow at the waist, a thick neck
 TORSO = [
-    (0.82, 0.09, 0.048, 0.04), (0.86, 0.142, 0.074, 0.08), (0.92, 0.18, 0.09, 0.104), (0.99, 0.178, 0.096, 0.097),
-    (1.06, 0.156, 0.096, 0.09), (1.14, 0.156, 0.102, 0.088), (1.22, 0.168, 0.11, 0.098), (1.30, 0.184, 0.118, 0.108),
-    (1.38, 0.198, 0.114, 0.11), (1.42, 0.205, 0.102, 0.104), (1.455, 0.192, 0.084, 0.093), (1.49, 0.142, 0.068, 0.078),
-    (1.525, 0.076, 0.057, 0.063), (1.56, 0.058, 0.052, 0.056), (1.62, 0.052, 0.048, 0.05),
+    (0.82, 0.09, 0.048, 0.04), (0.86, 0.142, 0.074, 0.08), (0.92, 0.172, 0.09, 0.104), (0.99, 0.168, 0.094, 0.097),
+    (1.06, 0.146, 0.09, 0.09), (1.14, 0.15, 0.094, 0.088), (1.22, 0.172, 0.112, 0.098), (1.30, 0.196, 0.13, 0.108),
+    (1.38, 0.212, 0.128, 0.11), (1.42, 0.216, 0.112, 0.104), (1.455, 0.192, 0.084, 0.093), (1.49, 0.142, 0.068, 0.078),
+    (1.525, 0.084, 0.062, 0.07), (1.56, 0.064, 0.056, 0.06), (1.62, 0.058, 0.052, 0.054),
 ]
 TORSO_LEAN = ([1.40, 1.62], [0.0, -0.035])   # the neck's centre comes forward of the chest's
 TORSO_MUSCLES = [
-    (303, 30, 1.44, 1.27, 0.026), (237, 30, 1.44, 1.27, 0.026),                                   # pectorals
+    (303, 30, 1.44, 1.27, 0.034), (237, 30, 1.44, 1.27, 0.034),                                   # pectorals
     (333, 14, 1.44, 1.36, 0.010), (207, 14, 1.44, 1.36, 0.010),                                   # their insertions
     (300, 24, 1.475, 1.445, 0.004), (240, 24, 1.475, 1.445, 0.004),                               # collarbones
-    (280, 10, 1.255, 1.18, 0.005), (260, 10, 1.255, 1.18, 0.005), (280, 10, 1.19, 1.115, 0.005),  # the abdomen's
-    (260, 10, 1.19, 1.115, 0.005), (280, 10, 1.125, 1.045, 0.004), (260, 10, 1.125, 1.045, 0.004),   # six blocks
+    (283, 8, 1.255, 1.18, 0.011), (257, 8, 1.255, 1.18, 0.011), (283, 8, 1.19, 1.115, 0.011),     # the abdomen's
+    (257, 8, 1.19, 1.115, 0.011), (283, 8, 1.125, 1.045, 0.011), (257, 8, 1.125, 1.045, 0.011),     # six blocks
     (270, 26, 1.07, 0.93, 0.005),                                                                 # the low belly
     (302, 24, 1.01, 0.84, 0.013), (238, 24, 1.01, 0.84, 0.013),                                   # over the hips' joints
-    (333, 22, 1.17, 0.99, 0.011), (207, 22, 1.17, 0.99, 0.011),                                   # obliques
-    (322, 10, 1.33, 1.22, 0.006), (218, 10, 1.33, 1.22, 0.006),                                   # serratus
-    (35, 28, 1.40, 1.16, 0.018), (145, 28, 1.40, 1.16, 0.018),                                    # lats
-    (90, 60, 1.56, 1.42, 0.012), (90, 22, 1.45, 1.16, 0.005),                                     # trapezius
+    (333, 22, 1.17, 0.99, 0.014), (207, 22, 1.17, 0.99, 0.014),                                   # obliques
+    (322, 10, 1.33, 1.22, 0.01), (218, 10, 1.33, 1.22, 0.01),                                     # serratus
+    (35, 28, 1.40, 1.16, 0.03), (145, 28, 1.40, 1.16, 0.03),                                      # lats
+    (90, 60, 1.56, 1.42, 0.016), (90, 22, 1.45, 1.16, 0.005),                                     # trapezius
     (58, 18, 1.45, 1.27, 0.007), (122, 18, 1.45, 1.27, 0.007),                                    # shoulder blades
     (80, 11, 1.26, 0.98, 0.007), (100, 11, 1.26, 0.98, 0.007),                                    # spinal erectors
     (60, 27, 1.0, 0.81, 0.03), (120, 27, 1.0, 0.81, 0.03), (90, 5, 0.97, 0.82, -0.01),           # glutes, cleft
@@ -53,13 +55,15 @@ LEG = [
 
 
 SWELL = {'arm': 1.0, 'leg': 1.0}   # how high the limbs' muscles rise: the body's (`use`)
+SHARP = {'torso': 2.0, 'arm': 2.0, 'leg': 2.0}   # how blocky each part's muscles are (body.py `vloft`): the body's
+PAINT_NOW = []   # the skin's painted lines (materials.py `paint`): the body's (`use`)
 
 
 def arm_muscles(x):
     out, inward = (0.0, 180.0) if x > 0 else (180.0, 0.0)
     turn = 1 if x > 0 else -1
     k = SWELL['arm']
-    return [(b, w, top, bottom, h * k) for b, w, top, bottom, h in [
+    return [(b, w, top, bottom, h * k, SHARP['arm']) for b, w, top, bottom, h in [
         (out, 60, arm_z(1.47), arm_z(1.32), 0.014),                   # the deltoid's cap
         (270 + 25 * turn, 30, arm_z(1.47), arm_z(1.36), 0.008),       # its front head
         (90 - 25 * turn, 30, arm_z(1.47), arm_z(1.36), 0.007),        # its rear head
@@ -77,7 +81,7 @@ def leg_muscles(x):
     fo, fi = (315.0, 225.0) if x > 0 else (225.0, 315.0)   # front-outward, front-inward
     side = 1 if x > 0 else -1   # a bearing past the back (90) turns inward by this sign
     k = SWELL['leg']
-    return [(b, w, top, bottom, h * k) for b, w, top, bottom, h in [
+    return [(b, w, top, bottom, h * k, SHARP['leg']) for b, w, top, bottom, h in [
         (fo, 35, 0.90, 0.62, 0.015),       # vastus lateralis
         (fi, 25, 0.72, 0.57, 0.016),       # vastus medialis, the teardrop over the knee
         (270, 22, 0.95, 0.64, 0.013),      # rectus femoris, bowing the thigh's front
@@ -153,6 +157,7 @@ PIECES = ['torso', 'arm_L', 'arm_R', 'leg_L', 'leg_R', 'skull', 'barefoot_L', 'b
 VOXEL = 0.006    # the remesh's cell: under half a pixel at the sprites' scale
 DECIMATE = 0.3   # the share of the remesh's faces kept: where the surface is flat they are many more than it needs
 FILLET = 0.035   # how far from where two pieces meet the crease is rounded
+EASE = 6   # the voxels' last easing, in rounds: enough to lose their steps, few enough to keep a muscle's crease
 
 
 def _weights(joints, w):
@@ -165,7 +170,8 @@ def _weights(joints, w):
 
 def _pieces(M):
     """Each piece: (name, mesh in rest space, weights of points over JOINTS, axis of points or None)."""
-    out = [('torso', vloft('torso', TORSO, torso_centre, n=48, muscles=TORSO_MUSCLES),
+    muscles = [m if len(m) > 5 else (*m, SHARP['torso']) for m in TORSO_MUSCLES]
+    out = [('torso', vloft('torso', TORSO, torso_centre, n=48, muscles=muscles),
             lambda p: _weights(['pelvis', 'spine', 'chest', 'neck'], torso_weights(p)), None)]
     for s, x in (('L', 1.0), ('R', -1.0)):
         pts = [rest(f'uarm_{s}') + Vector((-0.03 * x, 0, 0.06)), rest(f'uarm_{s}'), rest(f'farm_{s}'), rest(f'hand_{s}')]
@@ -272,7 +278,7 @@ def build(M, hand_blobs, rigid, hang, cuts=()):
     two = np.sort(d, axis=1)[:, 1]
     # fill the creases where pieces meet (a plain Laplacian fills a concave crease), then ease the voxels everywhere
     co = _smooth(co, edges, 1 - ramp(two, 0.0, FILLET), 30, mu=0.0)
-    co = _smooth(co, edges, np.full(len(co), 0.5), 6)
+    co = _smooth(co, edges, np.full(len(co), 0.5), EASE)
     me.vertices.foreach_set('co', co.ravel())
     me.update()
     me = _bisect(_decimate(me, DECIMATE), cuts)
@@ -289,6 +295,10 @@ def build(M, hand_blobs, rigid, hang, cuts=()):
         bpy.data.meshes.remove(m)
     me.name = 'body'
     me.shade_smooth()
+    if PAINT_NOW and not M['skin'].get('painted'):   # the muscles' lines painted on, as Daggerfall's skin is
+        import materials
+        materials.paint(M['skin'], PAINT_NOW)
+        M['skin']['painted'] = True
     body = Skinned('body', me, M['skin'], JOINTS, w)
     body.alpha, body.axes = alpha, axes
     parts, hands = [], {}
@@ -310,16 +320,18 @@ HEAD = [
 ]
 
 
-# The woman's body: each table row for row the man's, so the fitted proportions (shape.py) lay on either.
+# The woman's body: each table row for row the man's, so the fitted proportions (shape.py) lay on either. Daggerfall's
+# woman archer's (TEXTURE.481): a narrow waist over full hips, her seat out behind and her bust forward (an S seen from
+# the side), her shoulders round
 TORSO_F = [
-    (0.82, 0.09, 0.05, 0.04), (0.86, 0.15, 0.078, 0.08), (0.92, 0.19, 0.094, 0.11), (0.99, 0.184, 0.094, 0.104),
-    (1.06, 0.146, 0.09, 0.088), (1.14, 0.13, 0.086, 0.08), (1.22, 0.14, 0.092, 0.085), (1.30, 0.158, 0.098, 0.092),
-    (1.38, 0.174, 0.094, 0.092), (1.42, 0.182, 0.087, 0.09), (1.455, 0.17, 0.074, 0.082), (1.49, 0.126, 0.06, 0.068),
+    (0.82, 0.09, 0.05, 0.04), (0.86, 0.158, 0.078, 0.1), (0.92, 0.2, 0.094, 0.142), (0.99, 0.195, 0.094, 0.13),
+    (1.06, 0.134, 0.09, 0.076), (1.14, 0.12, 0.086, 0.07), (1.22, 0.13, 0.092, 0.078), (1.30, 0.158, 0.108, 0.092),
+    (1.38, 0.174, 0.104, 0.092), (1.42, 0.171, 0.087, 0.09), (1.455, 0.156, 0.074, 0.082), (1.49, 0.12, 0.06, 0.068),
     (1.525, 0.066, 0.05, 0.055), (1.56, 0.05, 0.046, 0.05), (1.62, 0.046, 0.042, 0.045),
 ]
 TORSO_MUSCLES_F = [
-    (300, 24, 1.41, 1.24, 0.024), (240, 24, 1.41, 1.24, 0.024),                                   # the bust: its upper
-    (300, 19, 1.36, 1.205, 0.026), (240, 19, 1.36, 1.205, 0.026),                                 # slope, its fuller foot
+    (300, 24, 1.41, 1.24, 0.03), (240, 24, 1.41, 1.24, 0.03),                                     # the bust: its upper
+    (300, 19, 1.36, 1.205, 0.034), (240, 19, 1.36, 1.205, 0.034),                                 # slope, its fuller foot
     (302, 18, 1.475, 1.45, 0.002), (238, 18, 1.475, 1.45, 0.002),                                 # collarbones
     (270, 14, 1.24, 1.02, 0.004),                                                                 # the belly's line
     (302, 24, 1.01, 0.84, 0.012), (238, 24, 1.01, 0.84, 0.012),                                   # over the hips' joints
@@ -327,7 +339,7 @@ TORSO_MUSCLES_F = [
     (35, 26, 1.38, 1.18, 0.008), (145, 26, 1.38, 1.18, 0.008),                                    # lats
     (90, 50, 1.55, 1.42, 0.007), (58, 18, 1.44, 1.28, 0.004), (122, 18, 1.44, 1.28, 0.004),       # trapezius, blades
     (80, 10, 1.24, 0.98, 0.005), (100, 10, 1.24, 0.98, 0.005),                                    # spinal erectors
-    (62, 24, 1.0, 0.8, 0.037), (118, 24, 1.0, 0.8, 0.037), (90, 5, 0.97, 0.82, -0.012),           # glutes, cleft
+    (62, 24, 1.0, 0.8, 0.058), (118, 24, 1.0, 0.8, 0.058), (90, 5, 0.97, 0.82, -0.012),           # glutes, cleft
     (285, 9, 1.60, 1.49, 0.004), (255, 9, 1.60, 1.49, 0.004),                                     # the neck's cords
 ]
 ARM_F = [(z, a * 0.86, f * 0.86, b * 0.86) for z, a, f, b in ARM_DESIGN]
@@ -346,19 +358,48 @@ HEAD_F = [
     blob((0, -0.122, 1.632), (0.007, 0.011, 0.016)), blob((0, -0.106, 1.672), (0.044, 0.01, 0.007)),
     blob((0.042, -0.094, 1.635), (0.016, 0.013, 0.011)), blob((-0.042, -0.094, 1.635), (0.016, 0.013, 0.011)),
 ]
+# The lines Daggerfall paints on its figures' skin (materials.py `paint`): (x, z, half-width, half-height, depth, side
+# -1 front or +1 back[, soft]). Its muscles read by them at a sprite's size, where no swell of the body's would: the
+# crease under the pecs, the belly in their shade, the abs' rows parted and their tops lit, the spine, the lats in shade
+F, B = -1, 1
+PAINT = [(x, 1.282, 0.075, 0.014, 0.5, F) for x in (0.06, -0.06)] + [
+    (0.0, 1.35, 0.008, 0.06, 0.12, F), (0.0, 1.165, 0.007, 0.1, 0.12, F),
+    *[(x, z, 0.026, 0.009, 0.22, F) for x in (0.028, -0.028) for z in (1.214, 1.15)],
+    (0.0, 1.22, 0.009, 0.22, 0.3, B), (0.07, 1.31, 0.04, 0.012, 0.3, B), (-0.07, 1.31, 0.04, 0.012, 0.3, B),
+    (0.0, 1.15, 0.12, 0.16, 0.6, F, 1), (0.05, 0.84, 0.045, 0.13, 0.4, F, 1), (-0.05, 0.84, 0.045, 0.13, 0.4, F, 1),
+    *[(x, z, 0.024, 0.012, -0.35, F) for z in (1.245, 1.18) for x in (0.028, -0.028)],
+    (0.026, 1.115, 0.022, 0.011, -0.25, F), (-0.026, 1.115, 0.022, 0.011, -0.25, F),
+    (0.075, 1.37, 0.045, 0.045, -0.3, B, 1), (-0.075, 1.37, 0.045, 0.045, -0.3, B, 1),
+    (0.115, 1.24, 0.035, 0.12, 0.35, B, 1), (-0.115, 1.24, 0.035, 0.12, 0.35, B, 1),
+]
+# hers: the line between her breasts and the shade under them, their tops lit, the navel, her waist's sides, the inner
+# thighs, the cleft of her seat and its foot, the spine
+PAINT_F = [
+    (0.0, 1.33, 0.008, 0.05, 0.4, F), (0.055, 1.235, 0.06, 0.014, 0.45, F), (-0.055, 1.235, 0.06, 0.014, 0.45, F),
+    (0.05, 1.33, 0.035, 0.03, -0.2, F, 1), (-0.05, 1.33, 0.035, 0.03, -0.2, F, 1), (0.0, 1.06, 0.008, 0.008, 0.4, F),
+    (0.11, 1.12, 0.03, 0.09, 0.3, F, 1), (-0.11, 1.12, 0.03, 0.09, 0.3, F, 1),
+    (0.05, 0.84, 0.045, 0.13, 0.4, F, 1), (-0.05, 0.84, 0.045, 0.13, 0.4, F, 1),
+    (0.0, 0.9, 0.008, 0.08, 0.4, B), (0.0, 0.81, 0.13, 0.012, 0.4, B), (0.0, 1.22, 0.008, 0.18, 0.25, B),
+]
 BODIES = {
     'male': {'torso': list(TORSO), 'muscles': list(TORSO_MUSCLES), 'arm': list(ARM), 'leg': list(LEG),
-             'head': list(HEAD), 'swell': {'arm': 1.0, 'leg': 1.0}},
+             'head': list(HEAD), 'swell': {'arm': 1.8, 'leg': 1.4}, 'sharp': {'torso': 4.0, 'arm': 2.5, 'leg': 3.0},
+             'paint': PAINT, 'ease': 3},
     'female': {'torso': TORSO_F, 'muscles': TORSO_MUSCLES_F, 'arm': [(arm_z(z), a, f, b) for z, a, f, b in ARM_F],
-               'leg': LEG_F, 'head': HEAD_F, 'swell': {'arm': 0.5, 'leg': 0.55}},
+               'leg': LEG_F, 'head': HEAD_F, 'swell': {'arm': 0.5, 'leg': 0.55},
+               'sharp': {'torso': 3.0, 'arm': 2.0, 'leg': 2.5}, 'paint': PAINT_F, 'ease': 6},
 }
 
 
 def use(body):
     """Build the named body ('male', 'female') from here on: its tables are laid into this module's in place, so the
     builders and shape.py, which hold them, read the body's."""
+    global EASE
     b = BODIES[body]
     for table, rows in ((TORSO, b['torso']), (TORSO_MUSCLES, b['muscles']), (ARM, b['arm']), (LEG, b['leg']),
                         (HEAD, b['head'])):
         table[:] = rows
     SWELL.update(b['swell'])
+    SHARP.update(b.get('sharp', {'torso': 2.0, 'arm': 2.0, 'leg': 2.0}))
+    PAINT_NOW[:] = b.get('paint', [])
+    EASE = b.get('ease', 6)

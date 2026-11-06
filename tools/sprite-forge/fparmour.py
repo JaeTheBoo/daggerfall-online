@@ -2,6 +2,7 @@
 kicking leg (WEAPON10.CIF), drawn in the culture's hand as the third-person sets are (armour.py's STYLE).
 
     python -I tools/sprite-forge/fparmour.py --out public/art/studio/forge/WEAPON10 [--materials Iron,Daedric]
+    python -I tools/sprite-forge/fparmour.py --spec tools/sprite-forge/specs/RUN.json --out public/art/run
 
 A plate gauntlet is a leather glove under its plates: a lame over each bone of each finger and of the thumb, flared over
 the one before and the tips rounded (a daedra's drawn to claws), three lames over the back of the hand, a plate across
@@ -11,8 +12,8 @@ a greave keeled down the shin over a poleyn at the knee, and a sabaton fitted to
 from the ankle each over the next, a toe cap rounded, pointed, squared or clawed, on a dark sole.
 
 Writes `WEAPON10.CIF_<record>-<frame>_<Material>.png` beside the forge's material-less frames, which stay the leather
-glove's and boot's. Plate and mail are rendered grey and the game dyes them, as it dyes a weapon's metal; a daedric
-seam glows in a colour no dye touches."""
+glove's and boot's. Another spec of the fists' arm (`--spec`, the running arms') is dressed the same way. Plate and mail
+are rendered grey and the game dyes them, as it dyes a weapon's metal; a daedric seam glows in a colour no dye touches."""
 import argparse
 import math
 import os
@@ -41,7 +42,7 @@ BASE = 4   # where they count from among the fists' materials: past the outfit's
 def style(material):
     import bpy  # noqa: F401  (armour.py's modules read mathutils, which Blender brings)
     import armour
-    return armour.STYLE[material]
+    return {**armour.STYLE[material], **armour.CLOSE_UP.get(material, {})}   # its close-up detail: a gauntlet fills the view
 
 
 def _tris(mesh, slot_of=None):
@@ -179,13 +180,13 @@ def _cuff(m, s, k, r, cuff_z):
             tube(m, g[1:-1, j] * np.array([1.03, 1.03, 1.0]), 0.0012, PLATE, n=4)
 
 
-def _vambrace(m, s, k, r, cuff_z):
-    """The vambrace up the forearm from below the elbow into the cuff: a plate tube in the culture's section, keeled
-    down its back, its top rolled; rivets, flutes, a glowing seam, spikes along its ridge where the culture wears
-    them."""
-    z = np.linspace(0.035, WRIST - 0.012, 30)   # on up inside the cuff, so no glove shows in the cuff's mouth
+def _vambrace(m, s, k, r, cuff_z, start=0.035):
+    """The vambrace up the forearm from `start` (below the elbow) into the cuff: a plate tube in the culture's
+    section, keeled down its back, its top rolled; rivets, flutes, a glowing seam, spikes along its ridge where the
+    culture wears them."""
+    z = np.linspace(start, WRIST - 0.012, 30)   # on up inside the cuff, so no glove shows in the cuff's mouth
     t = z / WRIST
-    base = fparm._sleeve_r(t, r) * 1.1 + 0.01 * np.clip((0.075 - z) / 0.04, 0.0, 1.0) ** 2   # flared at its top
+    base = fparm._sleeve_r(t, r) * 1.1 + 0.01 * np.clip((start + 0.04 - z) / 0.04, 0.0, 1.0) ** 2   # flared at its top
     th = np.linspace(0.0, TAU, 61)[:-1]
     sec = _section(s, th)
     kh = 0.05 + 0.5 * s.get('keel', 0.0)
@@ -219,9 +220,9 @@ def _vambrace(m, s, k, r, cuff_z):
             spike(m, p, p + np.array([0.0, 0.018, 0.008]), 0.004, PLATE, n=5)
 
 
-def hand_pieces(material, thumb=1.0):
+def hand_pieces(material, thumb=1.0, forearm=0.035):
     """The plate a set's gauntlet lays over the arm (`fparm.arm`'s `armour`): its pieces, by the hand's piece each
-    rides; `thumb` the thumb's girth, as the hand's."""
+    rides; `thumb` the thumb's girth, as the hand's; its vambrace from `forearm` up the arm, or none (None)."""
     s = style(material)
 
     def make(k, r, cuff_z):
@@ -238,18 +239,21 @@ def hand_pieces(material, thumb=1.0):
         out += [(grow(v), t, slot, fphand.PIECES.index('palm')) for v, t, slot, _ in _split(m, 0)]
         m = Mesh()
         _cuff(m, s, k, r, cuff_z)
-        _vambrace(m, s, k, r, cuff_z)
+        if forearm is not None:
+            _vambrace(m, s, k, r, cuff_z, forearm)
         out += _split(m, -1)
         return out
     return make
 
 
-def leather_pieces(material):
+def leather_pieces(material, forearm=0.1):
     """A leather set's arm: its glove and linen sleeve as they always were, and a laced leather bracer over the
-    forearm."""
+    forearm from `forearm` up, or none (None)."""
     def make(k, r, cuff_z):
+        if forearm is None:
+            return []
         m = Mesh()
-        z = np.linspace(0.1, cuff_z - 0.002, 18)
+        z = np.linspace(forearm, cuff_z - 0.002, 18)
         th = np.linspace(0.0, TAU, 41)[:-1]
         base = fparm._sleeve_r(z / WRIST, r) * 1.36   # past the sleeve's deepest creases
         g = np.array([np.stack([b * np.cos(th), 0.92 * b * np.sin(th), np.full(len(th), zi)], axis=1)
@@ -449,11 +453,26 @@ def _plate_material():
     return materials.plain('plate', (0.5, 0.5, 0.5), metal=0.1, rough=0.45, spec=0.45)
 
 
+ARMOUR_CLASSES = {'plate': 5, 'mail': 5}   # plate and mail read as metal: graded grey, dyed in the game
+
+
+def dressed(palette):
+    """`palette` with an armour set's own materials beside it (EXTRA): plate, a daedric seam's glow, mail and the
+    dark of a sole or a slit."""
+    def more():
+        import fpmetals
+        import materials
+        M = palette()
+        return {**M, 'plate': _plate_material(), 'glow': fpmetals._glow(), 'mail': M.get('mail') or
+                materials.chain('mail', (0.06, 0.06, 0.06), (0.42, 0.42, 0.42)),
+                'dark': materials.plain('dark', (0.03, 0.022, 0.02), rough=0.9, spec=0.1)}
+    return more
+
+
 def wear(material):
     """Put `material`'s set on the fists' arm and the kicking leg: their parts and materials, and plate and mail read
     as metal (graded grey, dyed in the game). Gives back what to restore."""
     import fpforge
-    import fpmetals
     s = style(material)
     kind = s.get('kind', 'plate')
     outfit = OUTFITS.get(material, OUTFITS['plate'])
@@ -467,15 +486,8 @@ def wear(material):
                   'boot': leg(material)},
         'mats': fparm.mats(outfit) + ('boot', 'legging') + EXTRA,
     }
-
-    def more():
-        import materials
-        M = palette()
-        return {**M, 'plate': _plate_material(), 'glow': fpmetals._glow(), 'mail': M.get('mail') or
-                materials.chain('mail', (0.06, 0.06, 0.06), (0.42, 0.42, 0.42)),
-                'dark': materials.plain('dark', (0.03, 0.022, 0.02), rough=0.9, spec=0.1)}
-    fpmodel.palette = more
-    fpforge.CLASSES.update({'plate': 5, 'mail': 5})
+    fpmodel.palette = dressed(palette)
+    fpforge.CLASSES.update(ARMOUR_CLASSES)
     ankle = fpmodel._ankle
     if kind == 'plate':   # the sabaton's vertices, not the boot's foot's, turn at the ankle
         fpmodel._ankle = lambda S=None: (len(fpmodel.arrays('fists', S, 'boot')[0]) - FOOT[0],
@@ -502,6 +514,7 @@ def main():
     import armour
     ap = argparse.ArgumentParser()
     ap.add_argument('--out', required=True)
+    ap.add_argument('--spec', default=SPEC)
     ap.add_argument('--materials', default=','.join(m for m in armour.MATERIALS if m != 'Leather'))
     ap.add_argument('--records', default='')
     ap.add_argument('--samples', type=int, default=64)
@@ -512,7 +525,7 @@ def main():
         work = tempfile.mkdtemp(prefix=f'fparmour-{material}-')
         saved = wear(material)
         try:
-            sys.argv = ['fpforge.py', '--spec', SPEC, '--out', work, '--samples', str(args.samples),
+            sys.argv = ['fpforge.py', '--spec', args.spec, '--out', work, '--samples', str(args.samples),
                         '--records', args.records]
             fpforge.main()
         finally:

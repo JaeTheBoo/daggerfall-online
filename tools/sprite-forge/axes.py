@@ -202,19 +202,25 @@ def _toothed(pts, depth, n):
 def _bit(S, side):
     """One bit: `side` 1 the broad one (+X), -1 the back one. Answers its pieces, each (vertices, triangles, material):
     0 its metal, 2 its veins' glow."""
-    c = centre(S, side)
-    P = outline(S, side)
+    return plate(S, side, centre(S, side), outline(S, side), S['sock_r'] * 0.7,
+                 S.get('b_att' if side > 0 else 'k_att', 0.0))
+
+
+def plate(S, side, c, P, R0, att, seed=None):
+    """A flat plate cut to polygon `P` (its corners from its foot to its top, each (out, up) from centre `c`), joined
+    to the axis at `R0` out over height `att`, its faces toward -Y and +Y: an axe's bit, a mace's flange. `S` gives its
+    thickness, bevel, ridge, cheek and facets. `seed` sets its facets' stray (by default the side's). Answers its
+    pieces, each (vertices, triangles, material): 0 its metal, 2 its veins' glow."""
     n = len(P)
     bev = 1.0 - S['bevel']
     ra = float(np.clip(S.get('ridge_at', 0.5), 0.1, 0.9))
     nf = int(round(S.get('facets', 0.0)))
     ch = S.get('cheek', 0.0)
+    seed = side * 2.1 if seed is None else seed
 
     def jitter(u, w):
         """A corner's stray in thickness, -1 to 1: the same wherever a corner is shared, so the facets stay whole."""
-        return np.sin(13.7 * u + 41.3 * w + side * 2.1) * np.cos(7.9 * u * w + 23.0 * w + 1.7)
-
-    R0, att = S['sock_r'] * 0.7, S.get('b_att' if side > 0 else 'k_att', 0.0)
+        return np.sin(13.7 * u + 41.3 * w + seed) * np.cos(7.9 * u * w + 23.0 * w + 1.7)
 
     def at(u, w, face):
         """The face's points at shares `u` out from its join to the polygon and `w` round it from its foot to its top
@@ -382,8 +388,9 @@ def battleaxe(S):
     return np.concatenate(vs), np.concatenate(ts), np.concatenate(ms)
 
 
-def wood(name, dark, light):
-    """A haft's wood: its grain long streaks up the haft, dark between bright, faintly mottled."""
+def wood(name, dark, light, scale=(110.0, 110.0, 5.0), detail=2.0, distortion=0.8, edges=(0.3, 0.7)):
+    """A haft's wood: its grain long streaks up the haft (`scale` the noise's, a metre), dark between bright, faintly
+    mottled; `edges` the grain's shares where dark turns to bright."""
     import bpy
     m = bpy.data.materials.new(name)
     m.use_nodes = True
@@ -397,16 +404,16 @@ def wood(name, dark, light):
     at.attribute_type = 'GEOMETRY'
     at.attribute_name = 'rest'
     mp = nt.nodes.new('ShaderNodeMapping')
-    mp.inputs['Scale'].default_value = (110.0, 110.0, 5.0)   # the grain runs up the haft
+    mp.inputs['Scale'].default_value = scale   # the grain runs up the haft
     L.new(at.outputs['Vector'], mp.inputs['Vector'])
     grain = nt.nodes.new('ShaderNodeTexNoise')
     grain.inputs['Scale'].default_value = 1.0
-    grain.inputs['Detail'].default_value = 2.0
-    grain.inputs['Distortion'].default_value = 0.8
+    grain.inputs['Detail'].default_value = detail
+    grain.inputs['Distortion'].default_value = distortion
     L.new(mp.outputs['Vector'], grain.inputs['Vector'])
     ramp = nt.nodes.new('ShaderNodeValToRGB')
-    ramp.color_ramp.elements[0].position, ramp.color_ramp.elements[0].color = 0.3, (*dark, 1)
-    ramp.color_ramp.elements[1].position, ramp.color_ramp.elements[1].color = 0.7, (*light, 1)
+    ramp.color_ramp.elements[0].position, ramp.color_ramp.elements[0].color = edges[0], (*dark, 1)
+    ramp.color_ramp.elements[1].position, ramp.color_ramp.elements[1].color = edges[1], (*light, 1)
     L.new(grain.outputs['Fac'], ramp.inputs['Fac'])
     L.new(ramp.outputs['Color'], b.inputs['Base Color'])
     return m

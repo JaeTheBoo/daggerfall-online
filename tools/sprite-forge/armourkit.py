@@ -92,10 +92,11 @@ class Mesh:
         self.v, self.f, self.m = [], [], []
 
     def add(self, verts, faces, slot=0):
+        """`slot` one for all the faces, or one a face."""
         base = sum(len(v) for v in self.v)
         self.v.append(np.asarray(verts, float))
         self.f += [tuple(i + base for i in face) for face in faces]
-        self.m += [slot] * len(faces)
+        self.m += [int(k) for k in slot] if np.ndim(slot) else [slot] * len(faces)
         return self
 
     def __bool__(self):
@@ -119,9 +120,10 @@ class Mesh:
         return ob
 
 
-def solid(mesh, grid, thickness, slot=0, closed=True, inward=None):
+def solid(mesh, grid, thickness, slot=0, closed=True, inward=None, outer=None):
     """A plate of the outer surface `grid` (rows, columns, 3): an inner face `thickness` in (toward `inward`, a point
-    or a function of a point; else toward each row's centre), its rims closed. `closed`: the columns wrap round."""
+    or a function of a point; else toward each row's centre), its rims closed. `closed`: the columns wrap round.
+    `outer`, a slot for each of the outer surface's faces (rows - 1, columns or columns - 1), where they differ."""
     g = np.asarray(grid, float)
     rows, cols = g.shape[:2]
     if inward is None:
@@ -137,13 +139,14 @@ def solid(mesh, grid, thickness, slot=0, closed=True, inward=None):
     v = np.concatenate([g.reshape(-1, 3), inner.reshape(-1, 3)])
     n = rows * cols
     cw = cols if closed else cols - 1
-    faces = []
+    faces, slots = [], []
     at = lambda r, k: r * cols + (k % cols)   # noqa: E731
     for r in range(rows - 1):
         for k in range(cw):
             a, b, cc, dd = at(r, k), at(r, k + 1), at(r + 1, k + 1), at(r + 1, k)
             faces.append((a, dd, cc, b))
             faces.append((a + n, b + n, cc + n, dd + n))
+            slots += [slot if outer is None else outer[r][k], slot]
     for r in (0, rows - 1):   # the rims at the top and the foot
         for k in range(cw):
             a, b = at(r, k), at(r, k + 1)
@@ -153,7 +156,7 @@ def solid(mesh, grid, thickness, slot=0, closed=True, inward=None):
             for r in range(rows - 1):
                 a, b = at(r, k), at(r + 1, k)
                 faces.append((a, a + n, b + n, b) if k == 0 else (a, b, b + n, a + n))
-    mesh.add(v, faces, slot)
+    mesh.add(v, faces, slots + [slot] * (len(faces) - len(slots)))
     return g
 
 
@@ -269,9 +272,10 @@ def box(mesh, centre, size, normal, up, slot=0):
     mesh.add(v, faces, slot)
 
 
-def cap_band(mesh, centre, radii, lat, lon, thickness, slot=0, tilt=None, rows=6, cols=24, edge=None):
+def cap_band(mesh, centre, radii, lat, lon, thickness, slot=0, tilt=None, rows=6, cols=24, edge=None, point=0.0):
     """A band of an ellipsoid's shell between latitudes `lat` (radians, -pi/2..pi/2) and longitudes `lon`: a lame of
-    a pauldron, a helm's skull. `tilt` a 3x3 turn about the centre; `edge(lon)` lowers the foot row (teeth, a point)."""
+    a pauldron, a helm's skull. `tilt` a 3x3 turn about the centre; `edge(lon)` lowers the foot row (teeth, a point);
+    `point` draws its upper half in toward its top, a share of its width at the top (a helm drawn up to a point)."""
     c, rd = np.asarray(centre, float), np.asarray(radii, float)
     R = np.eye(3) if tilt is None else np.asarray(tilt, float)
     grid = []
@@ -283,6 +287,8 @@ def cap_band(mesh, centre, radii, lat, lon, thickness, slot=0, tilt=None, rows=6
             drop = edge(b) if (edge is not None and i == 0) else 0.0
             a2 = a - drop
             p = np.array([math.cos(a2) * math.cos(b), math.cos(a2) * math.sin(b), math.sin(a2)]) * rd
+            if point:
+                p[:2] *= 1 - point * max(math.sin(a2), 0.0) ** 2
             row.append(c + R @ p)
         grid.append(row)
     closed = abs((lon[1] - lon[0]) - TAU) < 1e-6

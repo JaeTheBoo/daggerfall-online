@@ -29,6 +29,8 @@ import { eotbCamera } from '../../player/eyeOfTheBeholder/eotbCamera.js';
 import { racialFpsWeapon } from '../../systems/lycanthropy.js';   // V4: the transformed rig's claws
 import { EQUIP_SLOTS, equipTableOf, fillEquipTable } from '../../systems/equip.js';   // AUDIT 17e F17; MW-D32 the worn read; MW-EARLY: a save's worn set
 import { fistArmourOf, fistArmourKey, fistRecordLook } from '../fistArmour.js';   // the armour the fists and kicks wear
+import { attachRunArt } from '../runForge.js';   // the forge's running arms, laid on the fists' art
+import { bowLookOf, bowLookKey } from '../bowLook.js';   // each bow type its own first-person frames
 import { drawnEquipTable } from '../../systems/capeShown.js';   // CAPE-TOGGLE: the worn read as the body is drawn
 import { swapPace } from './swapPace.js';   // SWAP-PACE: the swap pause's drain, halved outside the open PvP zone
 import { setItemFields } from '../../systems/item/itemTemplates.js';   // MW-EARLY: a save's items as the restore reads them
@@ -57,8 +59,10 @@ import { installThunderlockSounds, SFX as TL_SFX } from '../../systems/thunderlo
 // separate component in DFU and a separate module here, drawn by the
 // same rig because this is the one surface every FPS-weapon host
 // already mounts - so wiring it here wires all four at once.
-import { fpsSpellCasting, loadSpellCastArt, drawSpellCastHands, magicAnimFilename, readiedHandsFrame, castReleaseS, castEndS } from '../fpsSpellCasting.js';   // RSH1: the readied hands; RPT1026-MISC CAST-PACE: the spell's moment; MW-SHOT-PACE: the hands' end
+import { fpsSpellCasting, loadSpellCastArt, attachCastForgeArt, drawSpellCastHands, magicAnimFilename, readiedHandsFrame, castReleaseS, castEndS } from '../fpsSpellCasting.js';   // RSH1: the readied hands; RPT1026-MISC CAST-PACE: the spell's moment; MW-SHOT-PACE: the hands' end
 import { createClimbHands, climbLens } from '../climbHands.js';   // CLIMB-HANDS: the classic lane's hands on the wall; II: the lens they are pinned through
+import { createToolHands } from '../toolArt.js';   // the life skills' tools in the hand
+import { toolClipHand } from '../toolForge.js';
 import { fieldOfView } from '../../ui/viewSettings.js';   // CLIMB-HANDS II: the world's own field of view, the hands' lens
 // MW-D8: the classic sprite is still the DEFAULT and still the fallback,
 // and runs untouched otherwise. The Morrowind arm below is an opt-in
@@ -671,6 +675,7 @@ export function createWeaponRig({ renderer, canvas, fetchBytes, palette, audio, 
   // fall back to.
   const shield = createShieldWidget({ textures: shieldWidgetTextures, audio });
   const climbHands = createClimbHands({ renderer });   // CLIMB-HANDS: Mac's two paintings on the wall, the sprite lane's (combat/climbHands.js)
+  const toolHands = createToolHands({ renderer, palette: () => palette });   // the life skills' tools, the forge's own (combat/toolArt.js)
   let _shieldTime = 0;   // SW1: Unity's Time.time, for the bob's phase
   // SW1: the sprite, uploaded once per index and kept. The door answers
   // a promise, so the first frame that wants a sprite asks for it and
@@ -991,8 +996,9 @@ export function createWeaponRig({ renderer, canvas, fetchBytes, palette, audio, 
     // DFU's cache slot.
     const gilded = isGunType(type) && item?.rarity === 'gilded';   // GILDED1: the Hourlock's frames in gold leaf (thunderlockArt.js gildFrame)
     const key = `${type}:${item?.material ?? 0}:${thunderlock ? (gilded ? 'gilded' : '') : atlasFileName(item, WEAPON_FILE[type] ?? '', undefined, plain ? false : undefined)}`;
-    const fist = type === WEAPON_TYPES.Melee ? fistArmourOf(entity?.equip?.slots) : null;   // the gauntlets and boots the fists and kicks show
-    const atlas = fist ? `${key}:${fistArmourKey(fist)}` : key;
+    const worn = fistArmourOf(entity?.equip?.slots);   // the gauntlets and boots worn: the fists and kicks show them, a bow's hands its gauntlets
+    const fist = type === WEAPON_TYPES.Melee ? worn : null;
+    const atlas = fist ? `${key}:${fistArmourKey(fist)}` : `${key}${bowLookKey(item, worn)}`;   // a bow by its type, metal and gauntlets too (combat/bowLook.js)
     if (!cache.has(atlas)) {
       cache.set(atlas, null);
       (isCrossbowType(type)
@@ -1001,8 +1007,8 @@ export function createWeaponRig({ renderer, canvas, fetchBytes, palette, audio, 
         ? loadPistoletArt(renderer, { magic: type === WEAPON_TYPES.Pistolet_Magic, gilded })   // PISTOLET: its own strip
         : thunderlock
         ? loadThunderlockArt(renderer, { magic: type === WEAPON_TYPES.Thunderlock_Magic, gilded })
-        : loadFpsWeaponArt(fetchBytes, palette, renderer, type, item?.material ?? 0, item, { plain, look: fist && ((r) => fistRecordLook(fist, r)) }))
-        .then((art) => cache.set(atlas, art))
+        : loadFpsWeaponArt(fetchBytes, palette, renderer, type, item?.material ?? 0, item, { plain, look: fist ? ((record) => fistRecordLook(fist, record)) : bowLookOf(item, worn) }))
+        .then((art) => { cache.set(atlas, art); if (fist && art) return attachRunArt(art, palette, renderer, fist, { material: item?.material ?? 0 }); })   // the running arms in the fists' own armour (combat/runForge.js)
         .catch((e) => console.warn('[weaponRig] art load failed', atlas, e));
     }
     return cache.get(atlas);
@@ -1024,7 +1030,7 @@ export function createWeaponRig({ renderer, canvas, fetchBytes, palette, audio, 
     if (!spellCache.has(element)) {
       spellCache.set(element, null);
       loadSpellCastArt(fetchBytes, palette, renderer, element)
-        .then((art) => spellCache.set(element, art))
+        .then((art) => { spellCache.set(element, art); if (art) return attachCastForgeArt(art, palette, renderer, element); })   // the forge's hands over the classic ones once in
         .catch((e) => console.warn('[weaponRig] spell anim load failed', element, e));
     }
     return spellCache.get(element);
@@ -2373,9 +2379,11 @@ export function createWeaponRig({ renderer, canvas, fetchBytes, palette, audio, 
       // is asked by). The shield, the torch hand and the weapon are down for the act's length, as the held map's
       // classic lane takes them (MAP-WEAPON). Above every sheathe gate: a sheathed player still holds the Sickle. The
       // Morrowind lane keeps its stance (its arm draws a modelled weapon, not a sprite - PROF0 22 names it).
-      const tool = c && !paralyzed && !fpArm.active() && !eotbHidesWeapon() ? actTool() : null;
+      const tool = c && !paralyzed && !fpArm.active() && !eotbHidesWeapon() ? actTool() ?? toolClipHand() : null;
       if (tool) {
-        const toolArt = artFor(tool);   // an act never plays under a window (the host's own gate), so no held map is up here
+        // the tool's own forged frames once they are in; till then a tool Daggerfall drew as a weapon is that weapon
+        if (toolHands.draw(c, tool, { tint: fpTint })) return;
+        const toolArt = tool.templateIndex == null ? null : artFor(tool);   // an act never plays under a window (the host's own gate), so no held map is up here
         // PROF2: the act says the frame - the Pick-Axe's StrikeDown on each swing (scenes/mineHost.js pickHandFrame), else
         // the idle frame (the steady hand does not swing)
         if (toolArt) drawFpsWeapon(renderer, c, toolArt, tool.state ?? 'Idle', tool.frame ?? 0, { tint: fpTint });

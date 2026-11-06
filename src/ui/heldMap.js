@@ -230,7 +230,8 @@ import { TRAVEL_VIEW_BUTTON } from '../scenes/travelView.js';   // TV1: the Over
 import { STAR_VIOLET_CSS } from './starfall/starMapMark.js';   // STAR6: a fallen star's violet
 import { STAR_CARD_TEXT } from '../systems/starfall/starWords.js';   // STAR6: its legend's word
 import { readFissureMarksIn, fissureMarksKey, FISSURE_BRASS_CSS, fissureLegendText } from './fissureMapMark.js';   // STOREFRONT: the season's Brass Fissures
-import { capturePointer } from './pointerCapture.js';   // RPT1026-CLIENT: a pad's synthetic pointer is refused a capture, never thrown
+import { capturePointer } from './pointerCapture.js';
+import { loadForgedHeldMap, ForgedHands } from './heldMapForge.js';   // our own hands holding the sheet, over the painting once landed   // RPT1026-CLIENT: a pad's synthetic pointer is refused a capture, never thrown
 
 export const HELD_MAP_URL = new URL('art/held-map.png', APP_ROOT ?? globalThis.document?.baseURI ?? 'https://invalid.invalid/').href;
 /** Its own pixels, and the stage's aspect. */
@@ -956,6 +957,7 @@ export class HeldMapWindow {
   tick(dt) {
     if (this.done) return;   // a torn-down window has no chrome to drive
     this._clock += dt;
+    this._forgedHands?.tick(dt);   // our hands' hold: a thumb taps, the fingers shift
     if (this._findMeT > 0) { this._findMeT -= dt; this._dirty = true; }
     { const hs = (this.deps.wildDungeons?.() ?? []).map((h) => h.key).join(','); if (hs !== (this._hallSig ?? '')) { this._marksDirty = true; this._dirty = true; this._hallSig = hs; } }   // PVPDUNGEONS: a new day's halls re-mark the sheet
     // PVPDUNGEONS: the crows and the flames move - the overlay alone (the kept layer is one drawImage), at FX_HZ, and only
@@ -3726,8 +3728,18 @@ export class HeldMapWindow {
     const sheet = el('canvas', 'hmsprite');
     stage.append(sheet, ink, hands);
     // the handler BEFORE the source, so a cached picture cannot land first
-    sprite.onload = () => { this._paintSheet(sprite, sheet); this._keyHands(sprite, hands); };
+    sprite.onload = () => { if (!this._forged) { this._paintSheet(sprite, sheet); this._keyHands(sprite, hands); } };
     sprite.src = HELD_MAP_URL;
+    // the forge's own hands holding the sheet replace the painting once both pictures land: the sheet alone under the
+    // ink, the hands' hold over it a frame at a time, so the thumbs on the paper need no colour key
+    const forged = loadForgedHeldMap((picture, strip) => {
+      if (this.done) return;
+      this._forged = true;
+      this._paintSheet(picture, sheet, true);
+      this._forgedHands = new ForgedHands(strip, hands, picture.naturalWidth || SPRITE.w, picture.naturalHeight || SPRITE.h);
+      this._thumbBoxes = this._forgedHands.boxes(THUMB_ZONES, thumbBox);
+      this._inkAgain();
+    });
 
     const top = el('div', 'hmtop');
     const label = el('div', 'hmlabel', '');
@@ -3794,7 +3806,7 @@ export class HeldMapWindow {
 
     root.append(stage, top, card, foot, tools, box, tip);
     document.body.append(root);
-    this._chrome = { root, stage, sprite, sheet, ink, hands, label, search, searchInput, note, noteInput, results, close, card, hint, band, legend, ports, over, box, tools, tip, key };
+    this._chrome = { root, stage, sprite, forged, sheet, ink, hands, label, search, searchInput, note, noteInput, results, close, card, hint, band, legend, ports, over, box, tools, tip, key };
     // MAP-FIELD7: down and clear before the first tick, or the sheet
     // shows for one frame in its held place and then jumps to the floor
     // to start travelling.
@@ -4121,7 +4133,7 @@ export class HeldMapWindow {
    *  brightness would punch holes through them. A failure here leaves
    *  the canvas blank rather than putting a slab over the world, which
    *  is the safer of the two. */
-  _paintSheet(sprite, sheet) {
+  _paintSheet(sprite, sheet, forged = false) {
     try {
       const w = sprite.naturalWidth || SPRITE.w, h = sprite.naturalHeight || SPRITE.h;
       const ctx = sheet.getContext?.('2d', { willReadFrequently: true });   // FIELD 2026-09-27: read back (textureReplacement.decodePng's note)
@@ -4129,7 +4141,8 @@ export class HeldMapWindow {
       sheet.width = w; sheet.height = h;
       ctx.drawImage(sprite, 0, 0, w, h);
       const img = ctx.getImageData(0, 0, w, h);
-      extendCuffs(img.data, w, h);   // MAP-FIELD2: the arms run off the bottom edge instead of ending above it
+      // a forged picture's arms run off its foot by themselves
+      if (!forged) extendCuffs(img.data, w, h);   // MAP-FIELD2: the arms run off the bottom edge instead of ending above it
       ctx.putImageData(img, 0, 0);
     } catch (e) {
       console.warn('[heldmap] the sheet would not paint', e);

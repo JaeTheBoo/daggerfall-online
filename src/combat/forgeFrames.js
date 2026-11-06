@@ -61,13 +61,13 @@ export function snapForgeFrame(pic, palette) {
 
 /**
  * The forge's frames of a weapon file, asked at once (`forged[record][frame]`): each snapped to palette indices, or null
- * where the forge has none or its picture is not the size of `shape`'s frame (the classic file). `ask` is the door: it
- * gives `metal`'s own frame where the forge made one, else the frame every metal shares. `metal` may be one a record.
+ * where it has none or its picture is not the size of `shape`'s frame. `ask` gives `metal`'s own frame where the forge
+ * made one, else the shared one - or, `exact`, its own alone (a layer over another). `metal` may be one a record.
  * @param {string} file @param {any} palette @param {string | null | ((record: number) => string | null)} [metal]
  * @param {{ recordCount: number, getFrameCount(r: number): number, getSize(r: number): { width: number, height: number } }} shape
- * @param {(file: string, record: number, frame: number, metal?: string | null) => Promise<any>} [ask]
- */
-export async function forgeBitmaps(file, shape, palette, ask = forgeWeaponPicture, metal = null) {
+ * @param {(file: string, record: number, frame: number, metal?: string | null, how?: { exact?: boolean }) => Promise<any>} [ask]
+ * @param {boolean} [exact] */
+export async function forgeBitmaps(file, shape, palette, ask = forgeWeaponPicture, metal = null, exact = false) {
   /** @type {Array<Array<{ width: number, height: number, data: Uint8Array } | null>>} */
   const out = [];
   const asks = [];
@@ -76,8 +76,10 @@ export async function forgeBitmaps(file, shape, palette, ask = forgeWeaponPictur
     /** @type {Array<{ width: number, height: number, data: Uint8Array } | null>} */
     const row = Array.from({ length: shape.getFrameCount(r) }, () => null);
     out.push(row);
+    const set = typeof metal === 'function' ? metal(r) : metal;
+    if (exact && !set) continue;
     for (let f = 0; f < row.length; f++) {
-      asks.push(Promise.resolve(ask(file, r, f, typeof metal === 'function' ? metal(r) : metal)).then(
+      asks.push(Promise.resolve(ask(file, r, f, set, { exact })).then(
         (pic) => { if (pic && palette && pic.width === width && pic.height === height) row[f] = snapForgeFrame(pic, palette); },
         () => {},
       ));

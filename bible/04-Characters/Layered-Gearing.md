@@ -24,6 +24,10 @@ profile window's Skin card (**Look: Skins | Layered Gearing (WIP)**); it is the 
   weapon is its paperdoll icon, as on the back holster. A sheathed long weapon or bow rides the back on this look too.
   Where the art's hammer points at the camera at the strike, the weapon strikes along the arms (`STRIKE_SHORT`). From
   behind, a held blade hangs down from the fist, edge on (the rig's `wx`). A flail's chain hangs from its cap.
+- **The held bow.** A bow is the forge's own of its type and metal where the forge made one (`forgeBowPicture`,
+  `tools/sprite-forge/bowpics.py`), its rows turned as the icon's are; else the doll's. Its axis is its string, the
+  line through the most pixels (`heldBow`). Where that line is thick along its middle half, it is a limb, and the
+  string is found off it. A string is clear of the bow there, though a recurve's tips may lie along its ends.
 - **The shield** (`src/player/eyeOfTheBeholder/layeredShield.js`). A shield in the left hand rides in the outfit code
   after `^` (`layeredShieldOf`), so other players see it with nothing new on the wire. It is the paper doll's picture:
   its face from before, its inside from behind (`SHIELD_VIEWS`). It is drawn in every frame but the bow's loose, never
@@ -63,7 +67,8 @@ the hammer's stub.
 ## Code and tests
 
 - `src/player/eyeOfTheBeholder/layeredArmor.js` - outfit, cloak, hood fixes, strip composition, decoding
-- `src/player/eyeOfTheBeholder/layeredWeapon.js` - the held weapon
+- `src/player/eyeOfTheBeholder/layeredWeapon.js` - the held weapon; `test/combat/bowlook.test.js` - each metal's held
+  bow, served by the studio and held over the doll's
 - `src/player/eyeOfTheBeholder/layeredShield.js`, `eotbBackShield.js` - the shield on the arm and on the back
 - `src/net/peer/peerRiders.js` - other players' walkers and the art store
 - `src/ui/skinCard.js` - the toggle and body choice
