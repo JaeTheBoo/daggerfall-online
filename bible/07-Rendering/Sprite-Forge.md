@@ -280,7 +280,7 @@ seam.
 
 Leather is a red-brown jerkin crossed by two dark straps, belted over its lames, with a fur collar and round
 leather caps on the shoulders. The arms are bare to laced bracers. Quilted rings run down the thighs to a knee guard,
-and the boots are one smooth shell from the ankle to the toe under a fur cuff. Its cap sits just above the brow, so
+and the boots are one smooth shell from the shin to the toe. Its cap sits just above the brow, so
 the eyes show, with ear flaps up to its brim. Its fur is one soft roll (`fleece`), since tufts finer than a pixel
 would only speckle.
 
@@ -307,7 +307,8 @@ and over her seat, and long bone horns swept out from the bowl.
 Mail on every set is the armour's own (`armourmail`): a fine lattice, its rings a little brighter than its gaps, so
 the light on the form leads as it does on Daggerfall's mail. It is graded share for share onto the greys of the
 medium fighter's mail legs (`MAIL_GRADE`) and dyed with the set's metal. A limb's lattice has fewer cells round it, so
-its rings never fall under a pixel. Chain's coif is open at the face alone, closed over the brow and crown. Leather on every set is graded share for share onto Daggerfall's leather boots
+its rings never fall under a pixel. Chain's coif is open at the face alone, closed over the brow and crown, and its boots stop just under the mail's
+foot, so no leather shows through the rings. Leather on every set is graded share for share onto Daggerfall's leather boots
 (`LEATHER_GRADE`), from the ramp's darkest brown in its creases to a lit tan on its tops.
 
 Under a helm the face is a layer of its own (`face_<set>`), painted as Daggerfall paints its helmed faces

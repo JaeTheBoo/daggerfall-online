@@ -955,8 +955,8 @@ def _shut(grid, ys, scales, drop=0.0):
 def boots(parts, fit, mat):
     """The boots: a shaft from the shin to the ankle, rolled at its top, and sabatons over the foot fitted to it - a
     heel cup, lames from the ankle each over the next, a toe cap rounded, pointed, squared or clawed by the culture,
-    on a sole of dark leather. Leather boots are one smooth shell with a fur cuff, a strap and buckle at the ankle,
-    and a seam down the instep."""
+    on a sole of dark leather. Leather boots are one smooth shell with a strap and buckle at the ankle and a seam
+    down the instep."""
     s, kind = fit.s, fit.kind
     plate = kind == 'plate'
     thick = s.get('thick', 0.006) * 0.8
@@ -965,7 +965,9 @@ def boots(parts, fit, mat):
         x = 1.0 if side == 'L' else -1.0
         region = [f'leg_{side}']
         slot = S_PLATE if plate else S_LEATHER
-        g = fit.band(region, np.linspace(0.36, 0.06, 8), 0.005, keel_h=s.get('keel', 0.0) * 0.3 if plate else 0.0)
+        # under mail chausses the boot stops just past their foot: a shaft beneath them would show through the rings
+        top, rows = (0.22, 5) if kind == 'chain' else (0.36, 8)
+        g = fit.band(region, np.linspace(top, 0.06, rows), 0.005, keel_h=s.get('keel', 0.0) * 0.3 if plate else 0.0)
         solid(sh, g, thick, slot)
         if plate and s.get('plain'):   # Daggerfall's cuffed boot in plate: a smooth shaft under a turned-down cuff
             solid(sh, fit.band(region, np.linspace(0.37, 0.30, 4), 0.016, keel_h=0.0), thick, S_PLATE)
@@ -975,9 +977,7 @@ def boots(parts, fit, mat):
                 ag = fit.band(region, np.linspace(z + 0.02, z - 0.02, 3), 0.008)
                 solid(sh, ag, thick, S_PLATE)
                 _edge(sh, ag, len(ag) - 1, max(s.get('edge', 0.0), 0.005) * 0.8)
-        else:   # a fur cuff, a strap and buckle at the ankle
-            pts, o = _out(g, 0)
-            _fur(sh, s, pts[::2], o[::2], 0.04, seed=11 if side == 'L' else 13, closed=True)
+        else:   # a strap and buckle at the ankle
             sg = fit.band(region, [0.17, 0.145], 0.008, keel_h=0.0)
             solid(sh, sg, 0.004, S_STRAP)
             p, o = _out(sg, 1)
