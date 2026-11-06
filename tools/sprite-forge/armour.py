@@ -18,8 +18,8 @@ import materials
 import metals
 import model
 import shape
-from armourkit import (TAU, Mesh, Outline, angles, box, cap_band, dome, faceted, fur, keel, rot, sleeve, solid, spike,
-                       squared, strap, teeth, tube)
+from armourkit import (TAU, Mesh, Outline, angles, box, cap_band, dome, faceted, fleece, fur, keel, rot, sleeve, solid,
+                       spike, squared, strap, teeth, tube)
 from gear import hang
 from rig import arm_z, rest
 
@@ -39,7 +39,7 @@ S_PLATE, S_TRIM, S_STRAP, S_FUR, S_GLOW, S_MAIL, S_LEATHER, S_DARK, S_HORN, S_SH
 # its pauldrons. The padding's and the panels' cloth is in the greens, teals and browns Daggerfall dresses them in
 STYLE = {
     'Leather': {'kind': 'leather', 'under': ('cloth', (58, 44, 30)), 'gap': 0.008, 'thick': 0.005, 'lames': 1,
-                'edge': 0.005, 'straps': True, 'fur': 'collar', 'muscle': 0.9, 'helm': 'cap',
+                'edge': 0.005, 'straps': True, 'fur': 'collar', 'muscle': 0.9, 'helm': 'cap', 'fleece': True,
                 'toe': 'round',
                 'paul': {'make': 'round', 'size': 0.9, 'lames': 1}},
     'Chain': {'kind': 'chain', 'under': ('cloth', (46, 103, 103)), 'gap': 0.006, 'thick': 0.004, 'lames': 0,
@@ -139,6 +139,10 @@ METAL_SHADOW = 41
 # grade for the fighters' own mail): its rings bright, the gaps between them dark, never half lost in shadow as the
 # plate's grade would leave it
 MAIL_GRADE = {'lum': [[7.5, 23.7, 37.3, 69.0, 99.0, 125.0, 218.7], [19.0, 19.0, 31.0, 53.3, 99.0, 147.0, 220.0]]}
+# the armour's leather onto Daggerfall's, share for share: its boots run from the ramp's darkest to a lit tan, where
+# a matte render's leather sits in a narrow middle (raw brightness at each share, then Daggerfall's at the same share)
+LEATHER_GRADE = {'lum': [[0.0, 5.0, 31.0, 48.0, 60.0, 70.0, 85.0, 103.0, 255.0],
+                         [0.0, 16.0, 24.0, 38.0, 64.0, 90.0, 115.0, 140.0, 220.0]]}
 SPECK = 40   # a texel this much brighter or darker than every one round it is a speck (a band's step is about 10)
 FUR = (96, 78, 58)
 LEATHER = (84, 50, 28)
@@ -381,7 +385,7 @@ def undersuit(fit, mat):
     mail, leather, or a padded cloth; where the culture goes bare-armed, over the shoulders' tops alone, under the
     pauldrons."""
     body = fit.body
-    mask = fit.piece != 'skull'
+    mask = (fit.piece != 'skull') & ~np.char.startswith(fit.piece.astype(str), 'barefoot')   # boots cover the feet
     if fit.s['bare_arms']:
         arm = np.char.startswith(fit.piece.astype(str), 'arm_')
         mask &= ~(arm & (body.rest[:, 2] < arm_z(1.36)))
@@ -499,7 +503,7 @@ def cuirass(parts, fit, mat):
     if s.get('fur'):   # a fur collar all round, or a mantle over the left shoulder
         th = angles(36) if s['fur'] == 'collar' else np.linspace(-0.4, 1.9, 18)
         pts, o = _out(fit.band(torso, [1.47], gap + 0.006, th=th), 0)
-        fur(chest, pts + np.array([0, 0, 0.004]), o, 0.036, S_FUR, rows=2, seed=3)
+        _fur(chest, s, pts + np.array([0, 0, 0.004]), o, 0.036, rows=2, seed=3, closed=s['fur'] == 'collar')
     if s.get('spikes'):   # spikes along the flanks
         for side in (-1, 1):
             for z in (1.40, 1.28):
@@ -626,6 +630,18 @@ def _belt(mesh, fit, z, out=0.008):
     box(mesh, (g[0, k] + g[1, k]) / 2 + o[k] * 0.005, (0.055, 0.05, 0.01), o[k], (0, 0, 1), S_TRIM)
 
 
+def _fur(mesh, s, pts, out, length, rows=1, seed=0, closed=False):
+    """A set's fur trim along `pts`: tufts, or, where the set draws it for a sprite (`fleece`), one soft roll lying
+    on the line, a little thicker than the tufts were long."""
+    if not s.get('fleece'):
+        fur(mesh, pts, out, length, S_FUR, rows=rows, seed=seed)
+        return
+    r = length * 0.6
+    o = np.asarray(out, float)
+    o = o / np.maximum(np.linalg.norm(o, axis=1, keepdims=True), 1e-9)
+    fleece(mesh, np.asarray(pts, float) + o * r * 0.8, r, S_FUR, seed=seed, closed=closed)
+
+
 def _boss(mesh, p, r):
     """A boss: a thick disc notched round like a gear, riveted, a dome at its heart."""
     n = np.array([0.0, -1.0, 0.25])
@@ -746,7 +762,7 @@ def pauldrons(parts, fit, mat):
                   curve=(0.0, 0.02, 0.0))
         if p.get('fur'):   # iron's: fur over the cap
             pts = cap[len(cap) // 2][::2]
-            fur(m, pts, pts - c, 0.03, S_FUR, rows=2, seed=7 if side == 'L' else 9)
+            _fur(m, s, pts, pts - c, 0.03, rows=2, seed=7 if side == 'L' else 9)
         _hang_all(parts, mat, [(f'armour_pauldrons.{side}', m, f'clav_{side}')])
 
 
@@ -940,7 +956,7 @@ def boots(parts, fit, mat):
                 _edge(sh, ag, len(ag) - 1, max(s.get('edge', 0.0), 0.005) * 0.8)
         else:   # a fur cuff, a strap and buckle at the ankle
             pts, o = _out(g, 0)
-            fur(sh, pts[::2], o[::2], 0.04, S_FUR, rows=1, seed=11 if side == 'L' else 13)
+            _fur(sh, s, pts[::2], o[::2], 0.04, seed=11 if side == 'L' else 13, closed=True)
             sg = fit.band(region, [0.17, 0.145], 0.008, keel_h=0.0)
             solid(sh, sg, 0.004, S_STRAP)
             p, o = _out(sg, 1)
@@ -958,7 +974,8 @@ def boots(parts, fit, mat):
         # the sole, heel to toe
         sole = _foot_rows(fit, side, np.linspace(heel, toe, 12), 0.003, under)
         solid(ft, sole, 0.006, S_DARK, closed=False, inward=lambda gg: _toward_axis(gg))
-        toe_y = np.linspace(toe + 0.06, toe, 5)
+        # plate leaves the instep to its lames; leather is one smooth shell from the ankle to the toe
+        toe_y = np.linspace(toe + 0.06, toe, 5) if plate else np.linspace(0.025, toe, 12)
         if plate:
             n = 1 if s.get('plain') else 2
             ys = np.linspace(0.025, toe + 0.05, n + 1)
@@ -1057,18 +1074,19 @@ def helm(parts, fit, mat):
     # under it on either body; a leather cap sits higher
     face = p[p[:, 1] < p[:, 1].min() + 0.03]
     brow = face[:, 2].min() + 0.71 * (face[:, 2].max() - face[:, 2].min())
-    low = -0.05 if make == 'cap' else float(np.arcsin(np.clip((brow - hc[2]) / skull_r[2], -0.9, 0.2)))
+    brim = brow + (0.012 if make == 'cap' else 0.0)
+    low = float(np.arcsin(np.clip((brim - hc[2]) / skull_r[2], -0.9, 0.3)))
     tilt = rot((1, 0, 0), -8 if make == 'elven' else 0)
     nape = None if make == 'cap' else (lambda b: 0.55 * float(_toward(b, math.pi / 2, 1.5)))   # down over the nape
     sk = cap_band(m, hc, skull_r, (low, 1.5707), (0, TAU), thick, S_PLATE if kind == 'plate' else S_LEATHER,
                   tilt=tilt, rows=10, cols=cols, edge=nape,
                   point={'guard': 0.32, 'pointed': 0.45, 'bowl': 0.12, 'bowl_horned': 0.12}.get(make, 0.0))
-    if make == 'cap':   # leather: ear flaps, fur round the brow
+    if make == 'cap':   # leather: ear flaps up to its brim, fur round the brim
         for x in (1, -1):
-            cap_band(m, hc, skull_r * 1.02, (-0.75, 0.0), (-0.5, 0.5) if x > 0 else (math.pi - 0.5, math.pi + 0.5),
-                     0.004, S_LEATHER, rows=3, cols=6)
+            cap_band(m, hc, skull_r * 1.02, (-0.75, low + 0.08),
+                     (-0.5, 0.5) if x > 0 else (math.pi - 0.5, math.pi + 0.5), 0.004, S_LEATHER, rows=3, cols=6)
         pts, o = _out(sk, 1)
-        fur(m, pts[::2], o[::2], 0.04, S_FUR, rows=1, seed=5)
+        _fur(m, s, pts[::2], o[::2], 0.022 if s.get('fleece') else 0.04, seed=5, closed=True)
         _hang_all(parts, mat, [('armour_helm', m, 'head')])
         return
     plain = make in ('guard', 'pointed') or bowl or s.get('plain')   # Daggerfall's: smooth, no rim, brow, neck guard

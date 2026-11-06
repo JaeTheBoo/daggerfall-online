@@ -633,6 +633,7 @@ def main():
         layers = wardrobe_layers(args.body, classify, want_layers)
     elif args.set == 'armour':
         layers = armour_layers(args.body, classify, [m for m in args.materials.split(',') if m] or None)
+        forge.GRADE.setdefault('leather', armour.LEATHER_GRADE)   # the armour's own leather, not the outfits'
     else:
         layers = build_layers(args.body, classify)
     want_anims = [a for a in (args.anims.split(',') if args.anims else ANIMS)]

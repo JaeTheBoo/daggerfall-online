@@ -270,6 +270,12 @@ head's own centre. No set hangs a loin cloth from its belt (the owner's). A cult
 pauldrons, its trim and its colour. Iron has bone horns, mithril wings, elven fans, dwarven ear-discs and a boss,
 adamantium a blade crest, ebony fins, orcish tusks, and daedric horns over a glowing seam.
 
+Leather is a red-brown jerkin crossed by two dark straps, belted over its lames, with a fur collar and round
+leather caps on the shoulders. The arms are bare to laced bracers. Quilted rings run down the thighs to a knee guard,
+and the boots are one smooth shell from the ankle to the toe under a fur cuff. Its cap sits just above the brow, so
+the eyes show, with ear flaps up to its brim. Its fur is one soft roll (`fleece`), since tufts finer than a pixel
+would only speckle.
+
 Steel is Daggerfall's guard (TEXTURE.399; `plain`). Its cap is drawn up to a point over narrow cheek guards and a
 nasal. Its breastplate runs to the neck, carved into pecs and three rows of abs, each block lit along its top with
 a dark groove under it; the woman's has the abs alone. A belly plate and a broad fauld run under its belt. Its arms
@@ -289,7 +295,8 @@ a dark guard down the neck. The woman's is cut as Daggerfall's woman fighter wea
 and over her seat, and long bone horns swept out from the bowl.
 
 Mail on every set is the fighters' own, graded as his mail legs are drawn (`MAIL_GRADE`): bright rings over dark
-gaps, dyed with the set's metal.
+gaps, dyed with the set's metal. Leather on every set is graded share for share onto Daggerfall's leather boots
+(`LEATHER_GRADE`), from the ramp's darkest brown in its creases to a lit tan on its tops.
 
 Under a helm the face is a layer of its own (`face_<set>`), painted as Daggerfall paints its helmed faces
 (`layers.py` `painted_face`). It is drawn in their browns, from (47, 31, 15) to about (173, 127, 78), and never
@@ -319,7 +326,7 @@ their plates, and so do seven of the sets:
 
 | Set | Arms | Hips and thighs | Padding |
 | --- | --- | --- | --- |
-| Leather | bare | no tassets; a knee guard and shin | green, arms bare |
+| Leather | bare | no tassets; a knee guard and shin | brown, arms bare |
 | Chain | mail to above the elbow | mail from just above the knee | teal, arms bare |
 | Iron | full plate | mail thighs, no tassets or cuisses | mail |
 | Silver | bare, bracers | mail thighs; hers plated in front, a plate over her seat | mail, arms bare |

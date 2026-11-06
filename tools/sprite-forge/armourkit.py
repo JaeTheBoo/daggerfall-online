@@ -245,6 +245,15 @@ def fur(mesh, ring_pts, outward, length, slot=0, rows=2, seed=0):
             spike(mesh, q, q + d * L, length * 0.22, slot, n=5)
 
 
+def fleece(mesh, pts, radius, slot=0, seed=0, closed=False):
+    """A fur trim drawn for a sprite: one soft roll along `pts`, swelling and thinning in a few lumps, where tufts
+    finer than a pixel only speckle."""
+    rng = np.random.default_rng(seed)
+    t = np.linspace(0.0, TAU, len(pts), endpoint=not closed)
+    k, ph = int(rng.integers(4, 7)), rng.uniform(0.0, TAU)
+    tube(mesh, pts, radius * (1.0 + 0.2 * np.sin(k * t + ph)), slot, n=8, closed=closed)
+
+
 def strap(mesh, pts, normals, width, thickness, slot=0):
     """A strap laid along `pts` over a surface (its `normals` out of it), `width` across and `thickness` proud."""
     pts, nrm = np.asarray(pts, float), np.asarray(normals, float)
