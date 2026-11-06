@@ -10,7 +10,7 @@ RELAY_PROCS=${RELAY_PROCS:-16}
 ACCOUNT_PROCS=${ACCOUNT_PROCS:-8}
 GS_WORKERS=${GS_WORKERS:-24}
 # The beta judges: the shadow puts a flagged body back and the game server runs each dungeon's foes. Both are on
-# unless the caller says otherwise, so a re-run keeps them.
+# unless the caller says otherwise, so a re-run keeps them. The relay's config follows GS_FOES (betaConfigs.mjs).
 GS_ENFORCE=${GS_ENFORCE:-1}
 GS_FOES=${GS_FOES:-1}
 # The load bots' box. Its requests that carry the load key name their own address (tools/loadFleet.mjs).
@@ -28,7 +28,7 @@ if [ -z "$VAULT_AT" ] && [ -f "$BETA/secrets/relay.env" ] && [ ! -f "$BETA/secre
 fi
 
 echo "== keys and configs"
-sudo -u dfo -H env CHAR_HOME="$CHAR_HOME" bash -euo pipefail <<'AS_DFO'
+sudo -u dfo -H env CHAR_HOME="$CHAR_HOME" GS_FOES="$GS_FOES" bash -euo pipefail <<'AS_DFO'
 APP=/srv/dfo/app
 BETA=/srv/dfo/beta
 cd "$APP"
