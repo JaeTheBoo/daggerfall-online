@@ -86,7 +86,7 @@ TAMBOURINE = {
     'slots': 5,
     'zil_r': 0.0205,
     'tacks': 28,
-    'grip_at': 135.0,    # degrees round the hoop where the left hand holds it, from its top toward the eye's left
+    'grip_at': 190.0,    # degrees round the hoop where the left hand holds it, from its top toward the eye's left
 }
 TAMBOURINE_MATS = ('hoop', 'vellum', 'brass', 'hole')
 
@@ -387,11 +387,9 @@ def place_arm(hold, joints, side):
     instrument's frame): its vertices, triangles and materials, the upper arm joined at the elbow. A right arm is the
     left mirrored in its own space, so the same frame lays either."""
     (v, q, m), k, c, R, H = rest_arm()
-    vp = fphand.pose(v, R, joints) if side == 'L' else fphand.pose(v * fparm.MIRROR, R, joints)
+    vp = fphand.pose(v, R, joints)   # the left hand, bent; a right hand is it mirrored, its faces turned to face out
     if side == 'R':
-        vp = vp * fparm.MIRROR
-    if side == 'R':
-        q = q[:, ::-1].copy()
+        vp, q = vp * fparm.MIRROR, q[:, ::-1].copy()
     wrist, elbow = np.asarray(hold['wrist'], dtype=np.float64), np.asarray(hold['elbow'], dtype=np.float64)
     F = arm_frame(wrist - elbow, hold['back'])
     P = (vp - np.array([0.0, 0.0, fparm.WRIST])) @ F.T + wrist
@@ -405,7 +403,7 @@ def finger_points(joints, hold, side, finger):
     """The posed points of one finger (0 the index to 3 the little; 4 the thumb) in the instrument's frame."""
     (v, q, m), k, c, R, H = rest_arm()
     on = R['thumb']['on'] if finger == 4 else R[f'f{finger}']['on'] & (R[f'f{finger}']['w'][1] > 0.05)
-    vp = fphand.pose(v if side == 'L' else v * fparm.MIRROR, R, joints)
+    vp = fphand.pose(v, R, joints)
     if side == 'R':
         vp = vp * fparm.MIRROR
     wrist, elbow = np.asarray(hold['wrist'], dtype=np.float64), np.asarray(hold['elbow'], dtype=np.float64)
@@ -445,6 +443,43 @@ def wrap(base, hold, side, inside, fingers=(0, 1, 2, 3), lift=None, thumb=False)
                 lo, hi = (lo, mid) if hit else (mid, hi)
             out['thumb_in'] = lo
     return out
+
+
+_AIMS = {}
+PAD = 0.008   # how far a fingertip's middle stands off the wood it rests on: the glove's own girth
+
+
+def _tip_mask(digit):
+    """Of a digit's points (`finger_points`), those of its last bone: its tip."""
+    (_, _, _), _, _, R, _ = rest_arm()
+    if digit == 4:
+        return R['thumb']['w'][2][R['thumb']['on']] > 0.5
+    F = R[f'f{digit}']
+    return F['w'][2][F['on'] & (F['w'][1] > 0.05)] > 0.5
+
+
+def aim_digit(base, hold, side, inside, digit, target):
+    """`base` with one digit bent so its tip comes to rest nearest `target` with nothing of it in what `inside` holds
+    solid: a finger by its own curl and knuckle (a pad on its hole), the thumb by its turn under the palm and its
+    bend (under the pipe, on the inside of the grip). Found once a hold and target."""
+    names = ('thumb_in', 'thumb_bend') if digit == 4 else (CURL_NAMES[digit], KNUCKLES[digit])
+    grid = ((np.arange(-20.0, 96.0, 5.0), np.arange(-10.0, 86.0, 6.0)) if digit == 4
+            else (np.arange(-30.0, 96.0, 5.0), np.arange(-20.0, 61.0, 5.0)))
+    key = (side, digit, tuple(np.round(hold['wrist'], 5)), tuple(np.round(hold['back'], 5)),
+           tuple(np.round(target, 5)), round(float(base.get('wrist', 0.0)), 3), round(float(base.get('spread', 0.0)), 3))
+    if key not in _AIMS:
+        tip = _tip_mask(digit)
+        best = (float('inf'), base.get(names[0], 0.0), base.get(names[1], 0.0))
+        for a in grid[0]:
+            for b in grid[1]:
+                P = finger_points({**base, names[0]: a, names[1]: b}, hold, side, digit)
+                through = inside(P).mean()
+                score = float(np.linalg.norm(P[tip].mean(axis=0) - target)) + (0.05 + through if through > 0 else 0.0)
+                if score < best[0]:
+                    best = (score, float(a), float(b))
+        _AIMS[key] = best[1:]
+    a, b = _AIMS[key]
+    return {**base, names[0]: a, names[1]: b}
 
 
 def in_tube(r, z0, z1, axis_pt=(0.0, 0.0, 0.0), clear=CLEAR):
@@ -487,15 +522,6 @@ def in_drum(S, clear=CLEAR):
     return inside
 
 
-def in_hoop(S, clear=CLEAR):
-    """The Tambourine's hoop alone, a ring `wall` thick: what the holding hand's fingers close round."""
-    def inside(P):
-        r = np.hypot(P[:, 0], P[:, 2])
-        return ((r < S['r'] + clear) & (r > S['r'] - S['wall'] - clear)
-                & (P[:, 1] > -S['depth'] / 2 - clear) & (P[:, 1] < S['depth'] / 2 + 0.001 + clear))
-    return inside
-
-
 # ---- the holds -----------------------------------------------------------------------------------------------------------
 # A fist closed on a round grip is the torch's (fptorch.arm, the bow's grip under it): the Lute's neck in the left hand,
 # the Tambourine's hoop. Its grip runs along +Z through the origin there, the index's end toward +Z.
@@ -517,12 +543,6 @@ def fist_on(radius, point, axis, across, turn=0.0, lean=0.0, tilt=0.0):
     return v @ F.T + np.asarray(point, dtype=np.float64), q, np.asarray(m)
 
 
-def mirrored(mesh):
-    """A left arm's mesh made a right one across the instrument's X = 0 plane: vertices flipped, faces turned."""
-    v, q, m = mesh
-    return v * np.array([-1.0, 1.0, 1.0]), q[:, ::-1].copy(), m
-
-
 def _hold(p, side):
     """An open arm's place from a pose's numbers for that side (`<side>_wx`... in the instrument's frame): its wrist
     (`wx`, `wy`, `wz`), the point its forearm comes from (`ex`, `ey`, `ez`: only the way counts, the forearm keeps its
@@ -537,27 +557,6 @@ def _hold(p, side):
     return {'wrist': wrist, 'elbow': wrist - a * fparm.WRIST, 'back': back, 'e_bend': g('ebend', 30.0), 'e_swing': g('eswing')}
 
 
-def over_tube(r, z, theta, skew=0.0, lean=0.0, palm=0.016):
-    """An open hand laid over a tube of radius `r` round +Z: its knuckles `palm` off the tube at height `z`, `theta`
-    degrees round it from its face (+Y, the holes) - below 0 from the -X side, above it from +X - its fingers reaching
-    round toward the face, slanted `skew` degrees along the tube, the forearm leaned `lean` degrees out from the tube's
-    side. So the right hand comes from the -X side with its thumb toward the tube's root, and the left hand from +X
-    with its thumb the same way: each index on the hole nearest the mouth. Answers the hold `place_arm` takes."""
-    th = math.radians(theta)
-    u = np.array([math.sin(th), math.cos(th), 0.0])                                   # out from the tube: the hand's back
-    t = np.array([math.cos(th), -math.sin(th), 0.0]) * (1.0 if theta < 0 else -1.0)   # round it toward the face
-    a = _rot(u, skew) @ t
-    a = _rot(np.cross(u, a), -lean) @ a
-    k = rest_arm()[1]
-    wrist = np.array([0.0, 0.0, fparm.WRIST])
-    knuckle = wrist + (fphand._knuckle(1) - wrist) * k
-    F = arm_frame(a, u)
-    W = u * (r + palm) + np.array([0.0, 0.0, z]) - F @ (knuckle - wrist)
-    return {'wrist': W, 'elbow': W - F[:, 2] * fparm.WRIST, 'back': u, 'e_bend': 40.0, 'e_swing': 0.0}
-
-
-# where each elbow stands in the eye's own space (x right, y ahead, z up, metres): low and to its side, as a body holds
-# an instrument up before its face. A hand runs from there to its knuckles, so every arm comes up from under the view
 ELBOWS = {'l': (-0.2, 0.12, -0.42), 'r': (0.2, 0.12, -0.42)}
 
 
@@ -626,24 +625,18 @@ def wrapped_hold(p, side, M, r, z, theta):
     return hold, bend
 
 
-def aimed_tube_arm(p, side, M, r, z, theta, solid, fingers, lift, thumb=False):
-    """An arm wrapped round a tube (`wrapped_hold`), its fingers closed on it each `lift` short, its thumb turned in
-    under it when asked."""
+def aimed_tube_arm(p, side, M, r, z, theta, solid, holes, lift, thumb_at=None):
+    """An arm wrapped round a tube (`wrapped_hold`): each finger's pad on its hole (`holes`, finger -> the hole's
+    height on the tube's face), lifted `lift` degrees off it where its note leaves it open, and the thumb under the
+    tube on its back, its tip at height `thumb_at` (the hand's own, by default): the inside of the grip, opposite the
+    fingers."""
     hold, bend = wrapped_hold(p, side, M, r, z, theta)
     rig_side = 'L' if side == 'l' else 'R'
     base = {**_joints(p, side), 'wrist': bend}
-    base = wrap(base, hold, rig_side, solid, fingers=fingers, lift=lift, thumb=thumb)
-    return place_arm(hold, base, rig_side)
-
-
-def tube_arm(p, side, r, solid, fingers, lift, thumb=False):
-    """An open arm laid over a tube by pose `p`'s numbers for `side` (`<side>_th`, `_z`, `_skew`, `_lean`, `_ebend`), its
-    `fingers` closed on the tube each `lift` short, and its thumb turned in under it when asked."""
-    g = lambda n, d=0.0: float(p.get(f'{side}_{n}', d))   # noqa: E731
-    hold = over_tube(r, g('z'), g('th', -100.0 if side == 'r' else 100.0), g('skew'), g('lean'))
-    hold['e_bend'], hold['e_swing'] = g('ebend', 40.0), g('eswing')
-    rig_side = 'L' if side == 'l' else 'R'
-    base = wrap(_joints(p, side), hold, rig_side, solid, fingers=fingers, lift=lift, thumb=thumb)
+    base = aim_digit(base, hold, rig_side, solid, 4, np.array([0.0, -(r + PAD), z if thumb_at is None else thumb_at]))
+    for f, hz in holes.items():
+        base = aim_digit(base, hold, rig_side, solid, f, np.array([0.0, r + PAD, hz]))
+        base[CURL_NAMES[f]] -= (lift or {}).get(f, 0.0)
     return place_arm(hold, base, rig_side)
 
 
@@ -713,10 +706,11 @@ def flute_scene(S, p):
     solid = in_tube(S['r'], -S['head'], S['len'])
     M = eye_frame(p, S, 'flute')
     g = lambda n, d: float(p.get(n, d))   # noqa: E731
-    left = aimed_tube_arm(p, 'l', M, S['r'], g('l_z', 0.237), g('l_th', 80.0), solid, (0, 1, 2),
-                          fingering_lifts(holes[:3], (0, 1, 2)), thumb=True)
-    right = aimed_tube_arm(p, 'r', M, S['r'], g('r_z', 0.362), g('r_th', -80.0), solid, (0, 1, 2),
-                           fingering_lifts(holes[3:], (0, 1, 2)), thumb=True)
+    h = S['holes']
+    left = aimed_tube_arm(p, 'l', M, S['r'], g('l_z', 0.237), g('l_th', 80.0), solid, dict(zip((0, 1, 2), h[:3])),
+                          fingering_lifts(holes[:3], (0, 1, 2)))
+    right = aimed_tube_arm(p, 'r', M, S['r'], g('r_z', 0.362), g('r_th', -80.0), solid, dict(zip((0, 1, 2), h[3:])),
+                           fingering_lifts(holes[3:], (0, 1, 2)))
     return _scene(FLUTE_MATS, flute(S), left, right, bare=bool(p.get('bare')))
 
 
@@ -727,36 +721,64 @@ def recorder_scene(S, p):
     solid = in_tube(S['r'], 0.0, S['len'])
     M = eye_frame(p, S, 'recorder')
     g = lambda n, d: float(p.get(n, d))   # noqa: E731
-    left = aimed_tube_arm(p, 'l', M, S['r'], g('l_z', 0.156), g('l_th', 80.0), solid, (0, 1, 2),
-                          fingering_lifts(holes[1:4], (0, 1, 2)), thumb=bool(holes[0]))
-    right = aimed_tube_arm(p, 'r', M, S['r'], g('r_z', 0.261), g('r_th', -80.0), solid, (0, 1, 2, 3),
-                           fingering_lifts(holes[4:], (0, 1, 2, 3)), thumb=True)
+    h = S['holes']
+    left = aimed_tube_arm(p, 'l', M, S['r'], g('l_z', 0.156), g('l_th', 80.0), solid, dict(zip((0, 1, 2), h[:3])),
+                          fingering_lifts(holes[1:4], (0, 1, 2)), thumb_at=S['thumb_at'])
+    right = aimed_tube_arm(p, 'r', M, S['r'], g('r_z', 0.261), g('r_th', -80.0), solid,
+                           dict(zip((0, 1, 2, 3), h[3:])), fingering_lifts(holes[4:], (0, 1, 2, 3)))
     return _scene(RECORDER_MATS, recorder(S), left, right, bare=bool(p.get('bare')))
 
 
 # ---- the Tambourine in the hands --------------------------------------------------------------------------------------
-TAMBOURINE_GRIP_R = 0.03   # the round the left fist closes on: the hoop's wall and the head's lip inside it
+
+def rim_arm(p, S, M):
+    """The left hand holding the Tambourine by its rim at `grip_at`, as a tambourine is held: the thumb on the head inside
+    the rim, the fingers round the frame and up behind it, the palm under the hoop, the forearm coming up from under
+    it toward the eye (its elbow set in the eye's space, `l_elbow`). Its mesh, ARM_MATS' materials."""
+    R, D = S['r'], S['depth']
+    g = math.radians(S['grip_at'])
+    rho = np.array([math.sin(g), 0.0, math.cos(g)])          # out from the hoop at the grip
+    tau = np.array([math.cos(g), 0.0, -math.sin(g)])         # along it
+    a = _rot(rho, float(p.get('l_skew', 0.0))) @ np.array([0.0, -1.0, 0.0])   # the fingers reach under it, away
+    K = rho * (R + 0.016)
+    E = np.asarray(p.get('l_elbow', (-0.12, 0.1, -0.4)), dtype=np.float64)
+    E = M[:3, :3].T @ (E - M[:3, 3]) if M is not None else K + np.array([0.0, 0.3, 0.0]) + rho * 0.2
+    k = rest_arm()[1]
+    wrist0 = np.array([0.0, 0.0, fparm.WRIST])
+    H = arm_frame(a, rho)
+    W = K - H @ (wrist0 + (fphand._knuckle(1) - wrist0) * k - wrist0)
+    f = _unit(W - E)
+    bend = max(-60.0, min(60.0, math.degrees(math.atan2(f @ rho, f @ a))))
+    b = math.radians(bend)
+    fore, back = math.cos(b) * a + math.sin(b) * rho, math.cos(b) * rho - math.sin(b) * a
+    hold = {'wrist': W, 'elbow': W - fore * fparm.WRIST, 'back': back, 'e_bend': float(p.get('l_ebend', 25.0)),
+            'e_swing': float(p.get('l_eswing', 0.0))}
+    solid = in_drum(S)
+    base = {**_joints(p, 'l'), 'wrist': bend}
+    base = aim_digit(base, hold, 'L', solid, 4, rho * (R - 0.03) + np.array([0.0, D / 2 + PAD, 0.0]))
+    for f_, along in zip(range(4), (0.024, 0.008, -0.008, -0.024)):
+        base = aim_digit(base, hold, 'L', solid, f_, rho * (R - 0.014) + tau * along + np.array([0.0, -D / 2 - PAD, 0.0]))
+    return place_arm(hold, base, 'L')
 
 
 def tambourine_scene(S, p):
-    """The Tambourine held up in the left fist round its hoop at `grip_at`, the drum turned `t_shake` degrees in the
-    hand (a shake); the right hand open, its fingers laid on the head as far as they reach (a stroke's touch) or held
-    off it."""
-    a = math.radians(S['grip_at'])
-    at = np.array([math.sin(a), 0.0, math.cos(a)]) * (S['r'] - S['wall'] / 2)
-    along = np.array([math.cos(a), 0.0, -math.sin(a)])   # the hoop's way at the grip
-    left = fist_on(TAMBOURINE_GRIP_R, at, along, -at, p.get('l_turn', 0.0), p.get('l_lean', 0.0), p.get('l_tilt', 0.0))
-    shake = _rot(along, p.get('t_shake', 0.0))
-    v, t, m = tambourine(S)
-    v = (v - at) @ shake.T + at   # the drum turns about the grip, the fist still
+    """The Tambourine held up by its rim in the left hand (`rim_arm`), turned `t_shake` degrees about the grip with the
+    hand that holds it (a shake); the right hand open, its fingers laid on the head as far as they reach (a stroke's
+    touch) or held off it."""
     M = eye_frame(p, S, 'tambourine')
+    v, t, m = tambourine(S)
+    lv, lq, lm = rim_arm(p, S, M)
+    g = math.radians(S['grip_at'])
+    at = np.array([math.sin(g), 0.0, math.cos(g)]) * S['r']
+    shake = _rot(np.array([math.cos(g), 0.0, -math.sin(g)]), p.get('t_shake', 0.0))
+    v, lv = (v - at) @ shake.T + at, (lv - at) @ shake.T + at   # the drum and its hand turn together at the wrist
     hit = np.array(p.get('r_at', (0.02, 0.07, 0.02)), dtype=np.float64)   # the knuckles over the head, `y` off it
     hold = aimed_hold(p, 'r', M, hit, hit - np.array([0.0, 1.0, 0.0]), palm=0.022)
     base = _joints(p, 'r')
     if p.get('r_touch'):   # a stroke's touch: the fingers laid on the head
         base = wrap(base, hold, 'R', in_drum(S), fingers=(0, 1, 2, 3))
     right = place_arm(hold, base, 'R')
-    return _scene(TAMBOURINE_MATS, (v, t, m), left, right, bare=bool(p.get('bare')))
+    return _scene(TAMBOURINE_MATS, (v, t, m), (lv, lq, lm), right, bare=bool(p.get('bare')))
 
 
 SCENES = {'lute': lute_scene, 'flute': flute_scene, 'recorder': recorder_scene, 'tambourine': tambourine_scene}
