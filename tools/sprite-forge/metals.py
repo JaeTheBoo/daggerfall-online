@@ -254,21 +254,38 @@ def _iron(P):
     return obs, 0.044
 
 
+def _plate(name, pts, y, depth, mat, bevel=0.0):
+    """A flat plate of outline `pts` (x, z) standing `depth` thick about y; with `bevel` its faces' rims are chamfered
+    in by that share of the outline, so they catch the light."""
+    if not bevel:
+        return sweep(name, [(0, y - depth / 2, 0.0), (0, y + depth / 2, 0.0)], pts, mat, up=(0, 0, 1), smooth=False)
+    cx, cz = np.mean([p[0] for p in pts]), np.mean([p[1] for p in pts])
+    rel = [(x - cx, z - cz) for x, z in pts]
+    h, b = depth / 2, depth * 0.3
+    path = [(cx, y - h, cz), (cx, y - h + b, cz), (cx, y + h - b, cz), (cx, y + h, cz)]
+    return sweep(name, path, rel, mat, up=(0, 0, 1), smooth=False,
+                 scale=lambda t: ((1 - bevel,) * 2 if t in (0.0, 1.0) else (1.0, 1.0)))
+
+
 def _steel(P):
-    obs = [_bar('sword_guard', 0.094, 0.033, P['fit'], 'square', 0.0085, 0.012, flare=1.3)]
-    obs += mirror_x(lambda x, s: block(f'sword_guard_{s}', (0.1 * x, 0, 0.033), (0.014, 0.03, 0.022), P['fit']))
-    for y, s in ((-0.0128, 'F'), (0.0128, 'B')):   # a diamond langet over the blade's root on each face
-        diamond = [(0.0, 0.012), (0.017, 0.033), (0.0, 0.058), (-0.017, 0.033)]
-        obs.append(sweep(f'sword_langet_{s}', [(0, y - 0.0015, 0.0), (0, y + 0.0015, 0.0)],
-                         [(x, z) for x, z in diamond], P['fit'], up=(0, 0, 1), smooth=False))
-    obs.append(grip('sword_hilt', GRIP_FOOT, 0.022, 0.016, P['grip'], aspect=1.06, wrap='strip', pitch=0.016,
-                    depth=0.0009))
-    obs += [collar('sword_collar_top', 0.017, 0.009, 0.0185, P['fit'], aspect=1.06),
-            collar('sword_collar_foot', GRIP_FOOT + 0.004, 0.01, 0.0185, P['fit'], aspect=1.06)]
-    obs.append(lathe('sword_pommel', [(0.0, 0.0145), (0.011, 0.0145), (0.013, 0.012), (0.024, 0.012), (0.03, 0.007),
-                                      (0.03, -0.007), (0.024, -0.012), (0.013, -0.012), (0.011, -0.0145),
-                                      (0.0, -0.0145)], P['fit'], sides=12, axis='Y', at=(0, 0, -0.203), smooth=False))
-    obs.append(block('sword_peen', (0, 0, -0.238), (0.011, 0.011, 0.007), P['fit']))
+    """The Imperial smith's: a straight guard flaring at its ends, a pointed plate rising from its middle up the blade's
+    root, a boss on it, a grip bound in crossed straps and a flared pommel, pointed below, a boss on each face."""
+    obs = [_bar('sword_guard', 0.09, 0.034, P['fit'], 'square', 0.0085, 0.0115, flare=1.9)]
+    arch = [(0.03, 0.027), (0.029, 0.05), (0.022, 0.066), (0.012, 0.081), (0.0, 0.097), (-0.012, 0.081),
+            (-0.022, 0.066), (-0.029, 0.05), (-0.03, 0.027)]
+    for y, s in ((-0.0122, 'F'), (0.0122, 'B')):   # the plate over the blade's root on each face, and its boss
+        obs.append(_plate(f'sword_langet_{s}', arch, y, 0.0035, P['fit']))
+        obs.append(lathe(f'sword_boss_{s}', [(0.0, y * 1.2), (0.007, y * 1.18), (0.009, y * 1.12), (0.0095, y * 1.02)],
+                         P['fit'], sides=20, axis='Y', at=(0, 0, 0.046)))
+    obs.append(grip('sword_hilt', GRIP_FOOT, 0.022, 0.0158, P['grip'], aspect=1.06, wrap='cross', pitch=0.02,
+                    depth=0.0012))
+    obs += [collar('sword_collar_top', 0.018, 0.008, 0.0182, P['fit'], aspect=1.06),
+            collar('sword_collar_foot', GRIP_FOOT + 0.003, 0.008, 0.0182, P['fit'], aspect=1.06)]
+    fan = [(0.013, -0.171), (0.019, -0.185), (0.037, -0.205), (0.029, -0.213), (0.014, -0.218), (0.0, -0.238),
+           (-0.014, -0.218), (-0.029, -0.213), (-0.037, -0.205), (-0.019, -0.185), (-0.013, -0.171)]
+    obs.append(_plate('sword_pommel', fan, 0.0, 0.017, P['fit'], bevel=0.22))
+    obs += [lathe(f'sword_pommel_boss_{s}', [(0.0, y * 1.35), (0.006, y * 1.3), (0.0075, y * 1.1), (0.0078, y)],
+                  P['fit'], sides=20, axis='Y', at=(0, 0, -0.202)) for s, y in (('F', -0.0085), ('B', 0.0085))]
     return obs, 0.045
 
 

@@ -4,9 +4,10 @@ A blade lies in its own frame, in metres: its root at the origin where the guard
 along X and its faces toward -Y and +Y. Each face is its own strip, flat across and smooth along, so each takes the
 light as one face: the edge bevels, the flats, the fuller's walls and its floor, on both sides.
 
-The steel blade is the first-person forge's long blade at the shape it was fitted to there (`specs/WEAPON04-shape.json`).
-Each other metal departs from it (`LOOK`): its outline (a leaf's swell, a flamberge's waves, teeth, a clipped or
-flared point), its section (a raised ridge, the bevels' share, a fuller) and its size. Daggerfall tells its metals
+The plain blade (no metal) is the first-person forge's long blade at the shape it was fitted to there
+(`specs/WEAPON04-shape.json`); the daggers are built on it. Each metal departs from it (`LOOK`): its outline (a leaf's
+swell, a flamberge's waves, teeth, hooked shoulders, a clipped or flared point), its section (a raised ridge, the
+bevels' share, a fuller) and its size. Daggerfall tells its metals
 apart by colour alone; here each has a shape of its own, and the colour is still the metal's dye."""
 import numpy as np
 
@@ -45,11 +46,17 @@ EXTRA = {
     'fuller2_d': 0.0,
     'fuller2_len': 0.7,
     'veins': 0.0,       # glowing veins inside each edge's bevel on both faces, this wide (m): a second material
+    'fuller_from': 0.0,  # the share of the length below the middle fuller: it starts there, its foot rounded
+    'hooks': 0.0,       # a hooked shoulder on both edges over the half-width, between `hooks_from` and `hooks_to`: it
+    'hooks_from': 0.04,  # rises from the guard to a point toward the blade's point, and steps back in sharply there
+    'hooks_to': 0.15,
 }
 
 # each metal's departures from the fitted blade (values replace the fitted ones)
 LOOK = {
-    'Steel': {},
+    # the Imperial smith's: edges near parallel to a long point, a long narrow fuller, hooked shoulders by the guard
+    'Steel': {'narrow': 0.9, 'tip': 0.21, 'tip_k': 1.35, 'bevel': 0.32, 'fuller_w': 0.17, 'fuller_d': 0.55,
+              'fuller_from': 0.2, 'fuller_len': 0.86, 'hooks': 0.42, 'hooks_from': 0.06, 'hooks_to': 0.155},
     # common smith's work: broad and plain, a short shallow fuller, wide bevels
     'Iron': {'blade_len': 0.95, 'blade_w': 0.066, 'blade_t': 0.36, 'narrow': 0.9, 'tip': 0.2, 'tip_k': 1.2,
              'bevel': 0.42, 'fuller_w': 0.22, 'fuller_d': 0.3, 'fuller_len': 0.36},
@@ -89,8 +96,9 @@ LOOK = {
 
 
 def shape(S, metal='Steel'):
-    """The blade's whole shape for `metal`: the fitted shape `S`, the extras at nothing, the metal's look over both."""
-    return {**EXTRA, **S, **LOOK[metal]}
+    """The blade's whole shape for `metal`: the fitted shape `S`, the extras at nothing, the metal's look over both.
+    No metal is the plain blade, the fitted shape alone."""
+    return {**EXTRA, **S, **LOOK.get(metal, {})}
 
 
 def _edge(S, s, side):
@@ -123,6 +131,9 @@ def _edge(S, s, side):
     if S['spikes'] and S['spikes_n'] and S['spikes_edge'] in (0.0, float(side)):
         inside, f = run('spikes')   # each barb's sharp face toward the hilt, its slope toward the point
         hw = hw * (1 + np.where(inside, S['spikes'] * (1 - f) ** 1.6, 0.0))
+    if S['hooks']:
+        f = np.clip((s - S['hooks_from']) / max(S['hooks_to'] - S['hooks_from'], 1e-6), 0.0, 1.0)
+        hw = hw * (1 + np.where((s > S['hooks_from']) & (s < S['hooks_to']), S['hooks'] * f ** 1.6, 0.0))
     if S['notches'] and S['notches_n'] and S['notches_edge'] in (0.0, float(side)):
         inside, f = run('notches')
         hw = hw * (1 - np.where(inside & (f > 0.3) & (f < 0.7), S['notches'], 0.0))
@@ -131,7 +142,7 @@ def _edge(S, s, side):
 
 def materials(metal='Steel'):
     """The blade's materials, in the order its triangles name them: the metal, and its glow where it has veins."""
-    return ('blade', 'glow') if LOOK[metal].get('veins') else ('blade',)
+    return ('blade', 'glow') if LOOK.get(metal, {}).get('veins') else ('blade',)
 
 
 def long_blade(S, metal='Steel', rows=ROWS):
@@ -148,7 +159,8 @@ def long_blade(S, metal='Steel', rows=ROWS):
         end = max(length, 1e-3)
         f = np.clip((end - s) / (0.2 * end), 0.0, 1.0)
         return f * f * (3 - 2 * f)
-    gd = ht * S['fuller_d'] * fade(S['fuller_len'])
+    start = np.clip((s - S['fuller_from']) / 0.05, 0.0, 1.0) if S['fuller_from'] else 1.0
+    gd = ht * S['fuller_d'] * fade(S['fuller_len']) * np.sqrt(start)   # its foot rounded
     g2 = ht * S['fuller2_d'] * fade(S['fuller2_len'])
     top = ht * (1 + S['ridge'])   # the section's middle, a ridge above the flats when `ridge` raises it
 
