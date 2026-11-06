@@ -1,0 +1,42 @@
+[
+  {
+    "name": "CROSSBOWPAIR-pair-draws-the-one",
+    "file": "src/combat/gun/pistolLane.js",
+    "old": "    artOf: (pistols, art) => ((pistols.hands().length === 2 || pistols.inPair) && art?.pair ? art.pair : art),",
+    "new": "    artOf: (pistols, art) => art,",
+    "tests": ["test/systems/crossbow.test.js"],
+    "why": "a pair draws two of the one crossbow at its full size: the prods cross in the middle"
+  },
+  {
+    "name": "CROSSBOWPAIR-one-draws-the-pair",
+    "file": "src/combat/gun/pistolLane.js",
+    "old": "    artOf: (pistols, art) => ((pistols.hands().length === 2 || pistols.inPair) && art?.pair ? art.pair : art),",
+    "new": "    artOf: (pistols, art) => (art?.pair ? art.pair : art),",
+    "tests": ["test/systems/crossbow.test.js"],
+    "why": "one crossbow alone is drawn small, off in the corner"
+  },
+  {
+    "name": "CROSSBOWPAIR-no-pair-strip",
+    "file": "src/combat/crossbowArt.js",
+    "old": "  return { ...one, pair };",
+    "new": "  return { ...one, pair: null };",
+    "tests": ["test/systems/crossbow.test.js"],
+    "why": "the pair's strip is never loaded: a pair draws the one crossbow twice"
+  },
+  {
+    "name": "CROSSBOWPAIR-pair-file-is-the-one",
+    "file": "src/combat/crossbowFeel.js",
+    "old": "${pair ? '-pair' : ''}.png`;",
+    "new": ".png`;",
+    "tests": ["test/systems/crossbow.test.js"],
+    "why": "the pair's strip is the one crossbow's: two full-size crossbows"
+  },
+  {
+    "name": "CROSSBOWPAIR-pair-muzzle-the-one",
+    "file": "src/combat/crossbowArt.js",
+    "old": "tip: CROSSBOW_FEEL.pairBoltTip,",
+    "new": "tip: CROSSBOW_FEEL.boltTip,",
+    "tests": ["test/systems/crossbow.test.js"],
+    "why": "a pair's bolt leaves from where the one crossbow's would, off its own prod"
+  }
+]

@@ -235,6 +235,12 @@ test('a pair draws each crossbow from its own strip - smaller, and in its own ha
   for (const material of [0, 1, 2, 3, 4, 5]) {
     const art = await loadCrossbowArt(renderer, { material, fetch: async (f) => readFileSync(`public/${f}`), decode: async (b) => readPng(b) });
     assert.ok(art.pair, `metal ${material}: the pair's strip loads`);
+    for (const [name, one] of [['one alone', art], ['a pair', art.pair]]) {
+      // the bolt leaves from the laid bolt's head: the muzzle stands on the rest frame's crossbow, not the air beside it
+      const { width: w, height: hh, colors } = one.records[0].frames[0].img;
+      const mx = Math.floor(one.muzzle.x * w), my = Math.floor(one.muzzle.y * hh);
+      assert.ok(colors[(my * w + mx) * 4 + 3] > 0, `metal ${material}, ${name}: the muzzle (${mx}, ${my}) is on the crossbow`);
+    }
     const lane = createPistolLane();
     const pair = pairWeapon(createCrossbow({ material }), createCrossbow({ material }));
     runFor(pair, 0.1, () => pair.pistols && lane.step(1 / 60, pair.pistols, { feel: CROSSBOW_FEEL }));
