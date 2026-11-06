@@ -86,7 +86,8 @@ TAMBOURINE = {
     'slots': 5,
     'zil_r': 0.0205,
     'tacks': 28,
-    'grip_at': 190.0,    # degrees round the hoop where the left hand holds it, from its top toward the eye's left
+    'grip_at': 120.0,    # degrees round the hoop where the left hand holds it, from its top toward the eye's left:
+                         # its lower left, clear of the right hand that strikes the head's right half
 }
 TAMBOURINE_MATS = ('hoop', 'vellum', 'brass', 'hole')
 
