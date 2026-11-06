@@ -93,12 +93,17 @@ const DC = sliced('../../src/scenes/dungeonContext.js');
 const FNS = ['fitMaxima', 'buildFoeAt', 'applySpawnAlliance', 'applyEliteScaling', 'eliteLootOpts', 'dropCandidate', 'freeCorpse', 'retypeFoe',
   '_spawnEncounter', 'standSharedPuppet', 'applySharedRecords', 'applyFoeRecord', 'setFoeDead', 'dropSharedFoe', 'foesFrame', 'roomRecord',
   'spawnLooseFoe', 'ownFrame', 'standOwnPuppet', 'applyOwnRecord', 'dropOwnPuppet'];
-const DECLS = ['isRoomFoe', 'onlineRoom', 'questPoolOps', 'abyssFoeView', 'ENCOUNTER_PLACE_ATTEMPTS', 'GENDER_BIT', 'q2', 'q3', 'canStandFoe',
-  'SHARED_FOES_MAX', 'XF_WHOLE', 'KILLED_BY_MS', 'FOES_FRAME_SLACK', 'ownLoose', 'ownQuestTag', 'ownShare', 'questTouched', 'ownPupKey', 'ownHeirIsMe', 'ownHeirElse',
+const DECLS = ['isRoomFoe', 'onlineRoom', 'questPoolOps', 'abyssFoeView', 'GENDER_BIT', 'q2', 'q3', 'canStandFoe', 'restWarded',
+  'KILLED_BY_MS', 'FOES_FRAME_SLACK', 'ownLoose', 'ownQuestTag', 'ownShare', 'questTouched', 'ownPupKey', 'ownHeirIsMe', 'ownHeirElse',
   'foeMaxOf', 'FOE_MAX_PER_FRAME', '_maxLeft'];   // THE MERGE: AUDIT SETS M1's own lane pays a foe's maximum through these
 // AUDIT REST II F1 (RE-AIMED): the rest encounter's spot is one home now - encounterSpot, which _spawnEncounter calls
 // and a joiner's ask reads too - so it joins the optional helpers below
+// the encounters' cap, frame kinds and search live in the module the host and the game server both import; its
+// search is mounted, so it calls the placement this mount stands in for
+const RE = sliced('../../src/systems/dungeon/roomEncounters.js');
 const CTX_BODY = `
+  ${['ENCOUNTER_PLACE_ATTEMPTS', 'SHARED_FOES_MAX', 'XF_WHOLE'].map(RE.declSrc).join('\n')}
+  ${RE.fnSrc('encounterSpotIn')}
   ${DECLS.map(DC.declSrc).join('\n')}
   ${['isPuppetFoe', 'runByAnother', 'takeRoomPlace', 'encounterSpot'].map(DC.optional).join('\n')}
   ${FNS.map(DC.fnSrc).join('\n')}

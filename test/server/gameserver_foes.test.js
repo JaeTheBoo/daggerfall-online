@@ -273,9 +273,10 @@ test('client host: while the server runs the foes, the dungeon yields them, take
   assert.equal(session.sendHit({ i: 4, dmg: 12, kind: 'melee', p: [1, 2, 3] }), true);
   assert.equal(session.sendHit({ i: 5, dmg: 7, kind: 'arrow', ar: 1 }), true);
   assert.deepEqual(sent, [{ t: 'hit', i: 4, kind: 'melee' }, { t: 'hit', i: 5, kind: 'arrow', dmg: 7 }], 'a melee blow names its foe alone');
-  session.sendHit({ i: 2, xs: 1, dmg: 3, kind: 'melee' });
+  assert.equal(session.sendHit({ i: 2, xs: 1, dmg: 3, kind: 'melee' }), true);
+  assert.deepEqual(sent.at(-1), { t: 'hit', i: 2, kind: 'melee', xs: 1 }, 'a rest encounter\'s blow goes to the server, by the room\'s number for it');
   session.sendHit({ own: 1, to: 'relay0003', i: 0, dmg: 3, kind: 'melee' });
-  assert.equal(relay.length, 2, 'an encounter\'s or an owned foe\'s blow still goes to the relay');
+  assert.equal(relay.length, 1, 'an owned foe\'s blow still goes to the relay');
   up = false;
   assert.equal(session.sendHit({ i: 4, kind: 'melee' }), false, 'a socket down holds the blow for its queue');
   host.stop();
@@ -283,7 +284,7 @@ test('client host: while the server runs the foes, the dungeon yields them, take
   assert.equal(authority.at(-1), true, 'stopped, the seat decides again');
   assert.equal(host.apply({ n: 3, f: [] }), false);
   session.sendHit({ i: 4, kind: 'melee' });
-  assert.equal(relay.length, 3);
+  assert.equal(relay.length, 2);
 });
 
 test('client host: only a layout blow of a kind the server takes goes to it', () => {

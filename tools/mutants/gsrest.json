@@ -1,0 +1,218 @@
+[
+  {
+    "name": "GSREST-the-gap-forgotten",
+    "file": "game-server/src/restEncounters.js",
+    "old": "    if (!restAskDue(this.askedAt, seat.account ?? seat, nowMs)) return 'inside the gap';\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_rest.test.js"
+    ]
+  },
+  {
+    "name": "GSREST-the-gap-by-the-seat",
+    "file": "game-server/src/restEncounters.js",
+    "old": "restAskDue(this.askedAt, seat.account ?? seat, nowMs)",
+    "new": "restAskDue(this.askedAt, seat, nowMs)",
+    "tests": [
+      "test/server/gameserver_rest.test.js"
+    ]
+  },
+  {
+    "name": "GSREST-any-band",
+    "file": "game-server/src/restEncounters.js",
+    "old": "if (ask.lo !== REST_ARM.minDistance || ask.hi !== REST_ARM.maxDistance || ask.v !== REST_ARM.lineOfSightCheck) return",
+    "new": "if (ask.lo > ask.hi) return",
+    "tests": [
+      "test/server/gameserver_rest.test.js"
+    ]
+  },
+  {
+    "name": "GSREST-any-species",
+    "file": "game-server/src/restEncounters.js",
+    "old": "if (!encounterTableChoices(dungeonType).some((table) => table.includes(ask.t))) return",
+    "new": "if (!ENEMY_BASICS[ask.t]) return",
+    "tests": [
+      "test/server/gameserver_rest.test.js"
+    ]
+  },
+  {
+    "name": "GSREST-feet-anywhere",
+    "file": "game-server/src/restEncounters.js",
+    "old": "> ASK_FEET_SLACK_M) return 'feet away from the body';",
+    "new": "> Infinity) return 'feet away from the body';",
+    "tests": [
+      "test/server/gameserver_rest.test.js"
+    ]
+  },
+  {
+    "name": "GSREST-no-body-asked",
+    "file": "game-server/src/restEncounters.js",
+    "old": "const body = seat.shadow?.anchored ? seat.shadow.motor?.pos : null;",
+    "new": "const body = seat.shadow?.motor?.pos ?? [0, 0, 0];",
+    "tests": [
+      "test/server/gameserver_rest.test.js"
+    ]
+  },
+  {
+    "name": "GSREST-the-room-unbounded",
+    "file": "game-server/src/restEncounters.js",
+    "old": "    if (this.standing() >= SHARED_FOES_MAX) return 'the room is full';\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_rest.test.js"
+    ]
+  },
+  {
+    "name": "GSREST-the-asker-rolls",
+    "file": "game-server/src/restEncounters.js",
+    "old": "    const t = this._species(seat);",
+    "new": "    const t = ask.t;",
+    "tests": [
+      "test/server/gameserver_rest.test.js"
+    ]
+  },
+  {
+    "name": "GSREST-the-rooms-level-rolls",
+    "file": "game-server/src/restEncounters.js",
+    "old": "Math.trunc(seat.level ?? this.room.playerLevel)",
+    "new": "Math.trunc(this.room.playerLevel)",
+    "tests": [
+      "test/server/gameserver_rest.test.js"
+    ]
+  },
+  {
+    "name": "GSREST-the-asked-spot-ignored",
+    "file": "game-server/src/restEncounters.js",
+    "old": "    const held = ask.s && askedSpotStands(ask.s, REST_ARM, ask.f, { collider, occupied, warded });",
+    "new": "    const held = null;",
+    "tests": [
+      "test/server/gameserver_rest.test.js"
+    ]
+  },
+  {
+    "name": "GSREST-the-ward-forgotten",
+    "file": "game-server/src/restEncounters.js",
+    "old": "    const warded = (p) => inFireWard(fires, p);",
+    "new": "    const warded = () => false;",
+    "tests": [
+      "test/server/gameserver_rest.test.js"
+    ]
+  },
+  {
+    "name": "GSREST-the-blow-lands-on-the-layout",
+    "file": "game-server/src/foes.js",
+    "old": "const f = hit.xs ? this.rest.get(hit.i) : this.foes[hit.i];",
+    "new": "const f = this.foes[hit.i];",
+    "tests": [
+      "test/server/gameserver_rest.test.js"
+    ]
+  },
+  {
+    "name": "GSREST-the-harm-unmarked",
+    "file": "game-server/src/foes.js",
+    "old": "    if (f.enc) harm.xs = 1;\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_rest.test.js"
+    ]
+  },
+  {
+    "name": "GSREST-the-encounters-stand-still",
+    "file": "game-server/src/foes.js",
+    "old": "for (const f of this.rest.size ? [...this.foes, ...this.rest.values()] : this.foes) {",
+    "new": "for (const f of this.foes) {",
+    "tests": [
+      "test/server/gameserver_rest.test.js"
+    ]
+  },
+  {
+    "name": "GSREST-a-delta-forgets-them",
+    "file": "game-server/src/foes.js",
+    "old": "    if (shared.length || full) data.x = shared;",
+    "new": "    if (full) data.x = shared;",
+    "tests": [
+      "test/server/gameserver_rest.test.js"
+    ]
+  },
+  {
+    "name": "GSREST-a-full-frame-not-whole",
+    "file": "game-server/src/foes.js",
+    "old": "      data.xf = XF_WHOLE;\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_rest.test.js"
+    ]
+  },
+  {
+    "name": "GSREST-a-bad-rest-kept",
+    "file": "game-server/src/seats.js",
+    "old": "    if (!ask) return seat.close(CLOSE_BAD_FRAME, 'bad rest');",
+    "new": "    if (!ask) return undefined;",
+    "tests": [
+      "test/server/gameserver_rest.test.js"
+    ]
+  },
+  {
+    "name": "GSREST-the-rest-unheard",
+    "file": "game-server/src/seats.js",
+    "old": "    return rooms.get(seat.roomKey)?.foes?.ask(seat, ask);",
+    "new": "    return undefined;",
+    "tests": [
+      "test/server/gameserver_rest.test.js"
+    ]
+  },
+  {
+    "name": "GSREST-the-seat-unlevelled",
+    "file": "game-server/src/seats.js",
+    "old": "      seat.level = read?.record?.level ?? who.lv ?? 1;",
+    "new": "      seat.level = 1;",
+    "tests": [
+      "test/server/gameserver_rest.test.js"
+    ]
+  },
+  {
+    "name": "GSREST-the-wire-takes-encounter-zero",
+    "file": "src/net/gsWire.js",
+    "old": "frame.i >= 1 && frame.i <= FOE_SEQ_MAX",
+    "new": "frame.i >= 0 && frame.i <= FOE_SEQ_MAX",
+    "tests": [
+      "test/server/gameserver_rest.test.js"
+    ]
+  },
+  {
+    "name": "GSREST-the-ask-to-the-relay",
+    "file": "src/scenes/gsFoesHost.js",
+    "old": "    relay.sendAct = (data) => (live && inDungeon() && data?.rs != null ? send({ t: 'rest', rs: data.rs }) : ownAct(data));",
+    "new": "    relay.sendAct = (data) => ownAct(data);",
+    "tests": [
+      "test/server/gameserver_rest.test.js"
+    ]
+  },
+  {
+    "name": "GSREST-the-ask-out-of-the-dungeon",
+    "file": "src/scenes/gsFoesHost.js",
+    "old": "(live && inDungeon() && data?.rs != null ?",
+    "new": "(live && data?.rs != null ?",
+    "tests": [
+      "test/server/gameserver_rest.test.js"
+    ]
+  },
+  {
+    "name": "GSREST-the-encounter-blow-to-the-relay",
+    "file": "src/scenes/gsFoesHost.js",
+    "old": "!(layoutBlow(data) || encounterBlow(data))",
+    "new": "!layoutBlow(data)",
+    "tests": [
+      "test/server/gameserver_foes.test.js"
+    ]
+  },
+  {
+    "name": "GSREST-the-served-blow-on-the-layout",
+    "file": "src/scenes/dungeonContext.js",
+    "old": "harm.xs ? _sharedById.get(harm.i) : harm.i < _layoutFoes",
+    "new": "harm.i < _layoutFoes",
+    "tests": [
+      "test/scenes/gsserved_blow.test.js"
+    ]
+  }
+]

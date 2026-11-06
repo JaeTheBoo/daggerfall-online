@@ -65,18 +65,18 @@
   },
   {
     "name": "RESTSYNC-asks-unmetered",
-    "file": "src/scenes/dungeonContext.js",
-    "old": "    if (now - (_askAt.get(id) ?? -Infinity) < REST_ASK_GAP_MS) return false;",
-    "new": "    if (now - (_askAt.get(id) ?? -Infinity) < 0) return false;",
+    "file": "src/systems/dungeon/roomEncounters.js",
+    "old": "  if (nowMs - (askedAt.get(who) ?? -Infinity) < REST_ASK_GAP_MS) return false;",
+    "new": "  if (nowMs - (askedAt.get(who) ?? -Infinity) < 0) return false;",
     "tests": [
       "test/net/restsync.test.js"
     ]
   },
   {
     "name": "RESTSYNC-any-band-asked",
-    "file": "src/scenes/dungeonContext.js",
-    "old": " && hi >= lo && hi <= REST_ASK_BAND_MAX)) return false;",
-    "new": " && hi >= lo)) return false;",
+    "file": "src/systems/dungeon/roomEncounters.js",
+    "old": " && hi >= lo && hi <= REST_ASK_BAND_MAX)) return null;",
+    "new": " && hi >= lo)) return null;",
     "tests": [
       "test/net/restsync.test.js"
     ]
@@ -84,8 +84,8 @@
   {
     "name": "RESTSYNC-stood-by-the-hosts-feet",
     "file": "src/scenes/dungeonContext.js",
-    "old": "{ feet: f, yaw: Number.isFinite(rs.y) ? rs.y : 0, shared: true, asked: s })",
-    "new": "{ yaw: Number.isFinite(rs.y) ? rs.y : 0, shared: true, asked: s })",
+    "old": "{ feet: ask.f, yaw: ask.y, shared: true, asked: ask.s })",
+    "new": "{ yaw: ask.y, shared: true, asked: ask.s })",
     "tests": [
       "test/net/restsync.test.js"
     ],

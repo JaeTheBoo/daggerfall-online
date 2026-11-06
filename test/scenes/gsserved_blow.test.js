@@ -56,7 +56,7 @@ const mount = (body, state) => new Function('__s', `with (__s) { ${body} }`)(sco
 const foe = (over = {}) => ({ ai: { feet: [0, 0, 0], yaw: 0, _dist: 0.2, inSight: true, target: null }, entity: { weapon: null }, mobileType: 1, _ownFrom: null, dead: false, ...over });
 
 /** The player arm and the door on a stub scope streamed by `from`: what it rolled, dealt and set off. */
-function dungeon(from, { layout = [foe()], surplus = new Map() } = {}) {
+function dungeon(from, { layout = [foe()], surplus = new Map(), shared = new Map() } = {}) {
   const seen = { rolls: 0, hurt: [], riders: [], voices: 0, misses: 0, dodges: 0 };
   const me = { health: 100 };
   const state = {
@@ -64,6 +64,7 @@ function dungeon(from, { layout = [foe()], surplus = new Map() } = {}) {
     _layoutFoes: layout.length,
     foes: layout,
     _surplus: surplus,
+    _sharedById: shared,
     lastPlayerFeet: [0, 0, 0],
     GS_FOE_OWNER,
     servedRoll,
@@ -138,6 +139,17 @@ test('served blow: a frame for a foe this dungeon does not hold, or holds dead, 
   assert.equal(d.servedFoeBlow(harm({ i: 4, dmg: 5 })), false, 'an index past my layout and my surplus');
   assert.deepEqual(d.seen.hurt, []);
   assert.equal(d.servedFoeBlow(harm({ i: 7, dmg: 5 })), true, 'a host foe past my layout, stood as a surplus puppet');
+  assert.deepEqual(d.seen.hurt, [5]);
+});
+
+test('served blow: a rest encounter\'s frame (`xs`) lands on the room\'s encounter by its number, never on the layout foe at that index', () => {
+  const enc = foe();
+  const d = dungeon(GS_FOE_OWNER, { layout: [foe(), foe({ dead: true })], shared: new Map([[1, enc]]) });
+  assert.equal(d.servedFoeBlow(harm({ i: 1, xs: 1, dmg: 5 })), true, 'the encounter numbered 1 stands, though the layout foe at 1 is dead');
+  assert.deepEqual(d.seen.hurt, [5]);
+  assert.equal(d.servedFoeBlow(harm({ i: 2, xs: 1, dmg: 5 })), false, 'no encounter by that number');
+  enc.dead = true;
+  assert.equal(d.servedFoeBlow(harm({ i: 1, xs: 1, dmg: 5 })), false, 'nor a dead one');
   assert.deepEqual(d.seen.hurt, [5]);
 });
 

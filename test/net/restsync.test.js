@@ -23,26 +23,27 @@ const TRAIT_DOORS = { strikeTraits, traitWire, traitWireKey, readTraitWire, trai
 const D = readFileSync(new URL('../../src/scenes/dungeonContext.js', import.meta.url), 'utf8');
 const W = readFileSync(new URL('../../src/scenes/world.js', import.meta.url), 'utf8');
 const AST = acorn.parse(D, { ecmaVersion: 'latest', sourceType: 'module' });
+// the ask's reader, its gap and the encounters' cap live in the module the host and the game server both import;
+// a name the host does not declare is read there, and mounted, so it sees this mount's species
+const ENC = readFileSync(new URL('../../src/systems/dungeon/roomEncounters.js', import.meta.url), 'utf8');
+const ENC_AST = acorn.parse(ENC, { ecmaVersion: 'latest', sourceType: 'module' });
 
-function find(pred) {
+function find(pred, ast = AST) {
   let hit = null;
   (function walk(n) {
     if (!n || typeof n.type !== 'string' || hit) return;
     if (pred(n)) { hit = n; return; }
     for (const k of Object.keys(n)) { const v = n[k]; if (Array.isArray(v)) v.forEach(walk); else if (v && typeof v.type === 'string') walk(v); }
-  })(AST);
+  })(ast);
   return hit;
 }
-const fnSrc = (name) => {
-  const n = find((x) => x.type === 'FunctionDeclaration' && x.id?.name === name);
-  assert.ok(n, `src has function ${name}`);
-  return D.slice(n.start, n.end);
+const either = (pred, what) => {
+  const n = find(pred), e = n ? null : find(pred, ENC_AST);
+  assert.ok(n || e, what);
+  return n ? D.slice(n.start, n.end) : ENC.slice(e.start, e.end);
 };
-const declSrc = (name) => {
-  const n = find((x) => x.type === 'VariableDeclaration' && x.declarations.some((d) => d.id?.name === name));
-  assert.ok(n, `src declares ${name}`);
-  return D.slice(n.start, n.end);
-};
+const fnSrc = (name) => either((x) => x.type === 'FunctionDeclaration' && x.id?.name === name, `src has function ${name}`);
+const declSrc = (name) => either((x) => x.type === 'VariableDeclaration' && x.declarations.some((d) => d.id?.name === name), `src declares ${name}`);
 const scoped = (state) => new Proxy(state, {
   has: (t, k) => k !== '__s',
   get: (t, k) => (k === Symbol.unscopables ? undefined : (k in t ? t[k] : globalThis[k])),
@@ -53,7 +54,7 @@ const mount = (body, state) => new Function('__s', `with (__s) { ${body} }`)(sco
 const surplusSrc = () => ['FOE_SEQ_MAX_SURPLUS', '_surplus', '_surplusPending', '_hiddenFrom', '_layoutMismatchSaid'].map(declSrc).join('\n') + '\n' + ['sayLayoutMismatch', 'hideBeyondHostLayout', 'surplusRecord', 'dropSurplus', 'clearSurplus'].map(fnSrc).join('\n');
 const tick = () => new Promise((r) => setTimeout(r, 0));
 
-const CONSTS = ['REST_ASK_WAIT_MS', 'REST_ASK_GAP_MS', 'REST_ASK_BAND_MAX', 'SHARED_FOES_MAX', 'XF_WHOLE', 'HIT_POS_MAX', 'HIT_DMG_MAX', 'q2', 'q3'];   // XF_WHOLE's declaration names XF_STANDING too
+const CONSTS = ['REST_ASK_WAIT_MS', 'REST_ASK_GAP_MS', 'REST_ASK_BAND_MAX', 'REST_ASK_POS_MAX', 'SHARED_FOES_MAX', 'XF_WHOLE', 'HIT_POS_MAX', 'HIT_DMG_MAX', 'q2', 'q3'];   // XF_WHOLE's declaration names XF_STANDING too
 const consts = () => CONSTS.map(declSrc).join('\n');
 const K = mount(`${consts()}\nreturn { ${CONSTS.join(', ')} };`, {});
 
@@ -87,6 +88,9 @@ function restDoors(over = {}) {
   const doors = mount(`
     ${consts()}
     ${declSrc('onlineRoom')}
+    ${declSrc('point')}
+    ${fnSrc('readRestAsk')}
+    ${fnSrc('restAskDue')}
     ${fnSrc('restEncounter')}
     ${fnSrc('roomEncounterComing')}
     ${fnSrc('roomEncounterAsked')}

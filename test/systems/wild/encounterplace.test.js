@@ -110,7 +110,9 @@ test('RE1: the dungeon host stands its rest interruption the same way, with its 
   // PIN MOVED (RVN7d: a rest's revenant rides the same door - its record and its lair)
   assert.match(dc, /async function _spawnEncounter\(\{ mobileType, minDistance, maxDistance, lineOfSightCheck \}, \{ feet = lastPlayerFeet, yaw = _motorYaw, shared = false, asked = null, revenant = null, lairStand = false \} = \{\}\)/,
     'the whole band arrives from the roll (REST-SYNC re-aim: by the resting player\'s feet and look - a joiner\'s, when the host stands its ask; AUDIT III E1 re-aim: and the spot its placement found)');
-  assert.match(dc, /spot = placeFoeFreely\(env, \{ minDistance, maxDistance, lineOfSightCheck \}\);/);
+  // the search is the module the game server's rest encounters share with this host
+  assert.match(dc, /return encounterSpotIn\(env, \{ minDistance, maxDistance, lineOfSightCheck \}, restWarded\);/);
+  assert.match(read('src/systems/dungeon/roomEncounters.js'), /spot = placeFoeFreely\(env, band\);/);
   assert.match(dc, /playerYawRad: yaw,/, 'the host\'s live look yaw, which both dungeon hosts report as cam.yaw (REST-SYNC: the asker\'s, by default this player\'s)');
   assert.match(dc, /isOccupied: entityOccupancy\(\(f\) => f\.ai\?\.feet, \(\) => foes, feet\)/, 'against THIS host\'s pool');
   assert.match(dc, /if \(f\?\.ai\) f\.ai\.yaw = Math\.atan2\(feet\[0\] - spot\.x, feet\[2\] - spot\.z\);/, 'LookAt player');
@@ -127,8 +129,11 @@ test('RE1: the dungeon host stands its rest interruption the same way, with its 
 test('RE1: both hosts bound the retry, and neither invented a second law', () => {
   const world = read('src/scenes/world.js');
   const dc = read('src/scenes/dungeonContext.js');
-  assert.match(dc, /const ENCOUNTER_PLACE_ATTEMPTS = 12;/);
-  assert.match(dc, /for \(let i = 0; i < ENCOUNTER_PLACE_ATTEMPTS && !spot; i\+\+\)/);
+  const enc = read('src/systems/dungeon/roomEncounters.js');   // the dungeon's bounded search, which the game server shares
+  assert.match(enc, /export const ENCOUNTER_PLACE_ATTEMPTS = 12;/);
+  assert.match(enc, /for \(let i = 0; i < ENCOUNTER_PLACE_ATTEMPTS && !spot; i\+\+\)/);
+  assert.match(enc, /import \{ PLACE_FOE_DEFAULTS, placeFoeFreely \} from '\.\.\/quest\/sceneMount\.js';/, 'the module imports the law');
+  assert.match(dc, /import \{[^}]*\bencounterSpotIn\b[^}]*\} from '\.\.\/systems\/dungeon\/roomEncounters\.js'/, 'and the host its search');
   assert.match(world, /for \(let i = 0; i < LOOSE_FOE_PLACE_ATTEMPTS && !spot; i\+\+\)/);
   // both import the shared ring rather than reimplementing it
   for (const [name, src] of [['world.js', world], ['dungeonContext.js', dc]]) {
