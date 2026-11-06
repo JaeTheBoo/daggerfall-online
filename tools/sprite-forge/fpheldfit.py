@@ -217,6 +217,8 @@ def frame_bolts(spec, part, held, prev, bolts, shift=(0, 0)):
     B = np.asarray(bolts, float)
     names, preds = [], []
     for name, pts in held.marks(S, part).items():
+        if name != 'handle':   # the handle's broad bolts alone: a strap's rivets by a canvas's edge are too easily another's
+            continue
         P = np.array([M[:3, :3] @ q + M[:3, 3] for q in pts])
         u, v, _ = fpstage.project(P, S)
         for i, q in enumerate(np.stack([u, v], axis=1)):
