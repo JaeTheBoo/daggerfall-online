@@ -968,8 +968,8 @@
   {
     "name": "TWOHANDS-ARM-unmirrored",
     "file": "src/combat/twoHands/twoHands.js",
-    "old": "      drawn.push({\n        tex: q.tex,\n        uv: mirrorOf(hand, painted(RUN_PUMP.ARM_STATE)) ? MIRROR_UV : q.uv,\n        rect,\n        s: p.s,\n        glow: glowFor(hand),\n        art: [q.rec.width, q.rec.height],\n      });",
-    "new": "      drawn.push({ tex: q.tex, uv: q.uv, rect, s: p.s, glow: glowFor(hand), art: [q.rec.width, q.rec.height] });",
+    "old": "        uv: flip ? MIRROR_UV : q.uv,",
+    "new": "        uv: q.uv,",
     "tests": [
       "test/combat/twohands.test.js"
     ]
@@ -1049,7 +1049,7 @@
   {
     "name": "TWOHANDS-GLOW-classic-hand-no-outline",
     "file": "src/combat/twoHands/twoHands.js",
-    "old": "    if (glow)\n      renderer.drawScreenQuadGlow?.(q.tex, rect, uv, glow, {\n        art: [q.rec.width, q.rec.height],\n        view: [canvas.width, canvas.height],\n      });\n    return rect;",
+    "old": "    if (glow)\n      renderer.drawScreenQuadGlow?.(tex, rect, uv, glow, {\n        art: [q.rec.width, q.rec.height],\n        view: [canvas.width, canvas.height],\n      });\n    return rect;",
     "new": "    return rect;",
     "tests": [
       "test/combat/twohands.test.js"
@@ -1058,8 +1058,8 @@
   {
     "name": "TWOHANDS-GLOW-left-outline-unmirrored",
     "file": "src/combat/twoHands/twoHands.js",
-    "old": "    if (glow)\n      renderer.drawScreenQuadGlow?.(q.tex, rect, uv, glow, {",
-    "new": "    if (glow)\n      renderer.drawScreenQuadGlow?.(q.tex, rect, q.uv, glow, {",
+    "old": "    if (glow)\n      renderer.drawScreenQuadGlow?.(tex, rect, uv, glow, {",
+    "new": "    if (glow)\n      renderer.drawScreenQuadGlow?.(tex, rect, q.uv, glow, {",
     "tests": [
       "test/combat/twohands.test.js"
     ]

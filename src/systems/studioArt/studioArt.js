@@ -88,13 +88,14 @@ export const isForgeRender = (path) => String(path).split('/')[0] === FORGE_FOLD
 /** A first-person frame's name: TryImportCifRci's spelling of a weapon file's frame, with a metal after it or none. */
 const FORGE_CIF = /^(WEAPON\d\d\.CIF)_(\d+)-(\d+)(?:_([a-z]+))?\.png$/i;
 /** The metals a first-person frame may be its own for, spelled as the game asks (`_Daedric`, never `_daedric`), the
- *  armour sets past them the fists' frames may be (combat/fistArmour.js), the bow types, and the bow's layers: each
+ *  armour sets past them the fists' frames may be (combat/fistArmour.js), the bow types, the bow's layers: each
  *  type in each metal (`_LongIron`) and the hands over it, bare or in a set (`_Hands`, `_HandsDaedric`;
- *  combat/bowLook.js). */
+ *  combat/bowLook.js), and the left hand's of any of them (`_Left`, `_DaedricLeft`). */
 const METALS = ['Iron', 'Steel', 'Silver', 'Elven', 'Dwarven', 'Mithril', 'Adamantium', 'Ebony', 'Orcish', 'Daedric'];
 const FORGE_METALS = [...METALS, 'Leather', 'Chain', 'Short',
   ...['Long', 'Short'].flatMap((type) => METALS.map((metal) => `${type}${metal}`)),
-  ...['', 'Leather', 'Chain', ...METALS].map((set) => `Hands${set}`)];
+  ...['', 'Leather', 'Chain', ...METALS].map((set) => `Hands${set}`),
+  ...['', 'Leather', 'Chain', ...METALS].map((set) => `${set}Left`)];   // the left hand's (tools/sprite-forge/fpleft.py)
 /** A bow's held picture for the layered bodies (tools/sprite-forge/bowpics.py), named by its weapon code (`lb9`: the
  *  daedric long bow; player/eyeOfTheBeholder/layeredWeapon.js). */
 const FORGE_BOW = /^forge\/bows\/((?:lb|sb)\d)\.png$/;

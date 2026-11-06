@@ -11,6 +11,9 @@ import { METAL_DYE_BAND } from '../characters/dyes.js';
 import { oklab, HUE_WEIGHT } from '../world/dfLook.js';
 import { forgeWeaponPicture } from '../systems/studioArt/studioArt.js';
 
+/** What a left-hand frame's set is named with after it (tools/sprite-forge/fpleft.py): `Left`, `IronLeft`. */
+export const LEFT_HAND = 'Left';
+
 /** The metal band's indices. */
 const BAND = Array.from({ length: 16 }, (_, i) => METAL_DYE_BAND + i);
 const inBand = (/** @type {number} */ i) => i >= METAL_DYE_BAND && i < METAL_DYE_BAND + 16;
