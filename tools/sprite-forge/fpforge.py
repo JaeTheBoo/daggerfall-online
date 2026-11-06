@@ -22,6 +22,7 @@ import fpbow  # noqa: E402
 import fpdagger  # noqa: E402
 import fpheld  # noqa: E402
 import fpwarhammer  # noqa: E402
+import lifetools  # noqa: E402
 import fpmodel  # noqa: E402
 import fpstage  # noqa: E402
 
@@ -29,7 +30,7 @@ import fpstage  # noqa: E402
 # cloth), 6 the tan ramp (its leather), 7 the red-brown ramp, else 1
 CLASSES = {'blade': 5, 'axehead': 5, 'macehead': 5, 'macecore': 5, 'ferrule': 5, 'staff': 1, 'haft': 1, 'macehaft': 1,
            'linen': 5, 'gauntlet': 6, 'legging': 6, 'boot': 7, **fpbow.CLASSES, **fpheld.CLASSES, **fpdagger.CLASSES,
-           **fpwarhammer.CLASSES}
+           **fpwarhammer.CLASSES, **lifetools.CLASSES}
 
 
 FIT_CLASSES = {}   # a weapon's own classes in the fit alone, over CLASSES (fpmodel.WEAPONS `fit_classes`)

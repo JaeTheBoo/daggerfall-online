@@ -592,7 +592,7 @@
   {
     "name": "PROF7-net-one-linen",
     "file": "src/net/recipeLaw.js",
-    "old": "    inputs: [[LINEN.key, 2]],",
+    "old": "    inputs: [[LINEN.key, 1], [PINE, 1]],",
     "new": "    inputs: [[LINEN.key, 1]],",
     "tests": [
       "test/net/prof7_law.test.js"
@@ -810,8 +810,8 @@
   {
     "name": "PROF7-host-hand-tanto",
     "file": "src/scenes/huntHost.js",
-    "old": "export const KNIFE_HAND = Object.freeze({ group: 'Weapons', templateIndex: 113, material: 0 });",
-    "new": "export const KNIFE_HAND = Object.freeze({ group: 'Weapons', templateIndex: 114, material: 0 });",
+    "old": "export const KNIFE_HAND = Object.freeze({ group: 'Weapons', templateIndex: 113, material: 0, tool: 'knife' });",
+    "new": "export const KNIFE_HAND = Object.freeze({ group: 'Weapons', templateIndex: 114, material: 0, tool: 'knife' });",
     "tests": [
       "test/systems/prof7_client.test.js"
     ]

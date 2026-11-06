@@ -18,7 +18,7 @@ import { bodyKey, parseNodeKey, BODY_ID_RE, hideYield, bodyFinds, herbTier } fro
 import {
   OUTFITTING_RECIPES, RECIPES, SMITH_RECIPES, CARPENTRY_RECIPES, recipeById, recipeOpen, qualitySteps, takesQuality, GARMENTS,
   GARMENT_BOLTS, LEATHER_PIECES, GARMENT_DYES, dyeOk, garmentGroup, STITCH_ACT, stitchBand, beatAt, onBeat, ARMOR_LEATHER,
-  RUGS, TAPESTRIES, PELTS, FISHING_NET_TEMPLATE, craftXp, firstCraftXp,
+  RUGS, TAPESTRIES, PELTS, FISHING_ROD_TEMPLATE, craftXp, firstCraftXp,
 } from '../../src/net/recipeLaw.js';
 import { mintProductRecord, readProductRecord, productRecordValid } from '../../src/net/productRecord.js';
 import { UNYIELDED, CRAFTED_FAMILIES, marketCatalogue, pieceListable } from '../../src/net/marketLaw.js';
@@ -230,8 +230,10 @@ test('PROF7 law: Outfitting\'s recipes (9.3) - the leather armour in Cured and H
   assert.deepEqual([...RUGS.map(([t]) => ins(`rug-${t}:wool`)), ...TAPESTRIES.map(([t]) => ins(`tapestry-${t}:wool`))], ['3 cloth:wool', '3 cloth:wool', '3 cloth:wool', '3 cloth:wool', '4 cloth:wool', '4 cloth:wool', '4 cloth:wool']);
   assert.deepEqual([...PELTS], ['hide:rat', 'hide:bat', 'hide:bear', 'hide:tiger', 'hide:wolf', 'hide:boar']);   // PIN MOVED (DEX-HIDES): the mod's two furs
   assert.deepEqual(['skins-244:bear', 'skins-245:tiger'].map((id) => [recipeById(id).name, recipeById(id).tier, ins(id), recipeById(id).kind]), [['Large Skins (Bear Hide)', 2, '2 hide:bear', 'furniture'], ['Small Skins (Tiger Pelt)', 3, '1 hide:tiger', 'furniture']]);
-  const net = recipeById('fishingnet:linen');
-  assert.deepEqual([net.templateIndex, FISHING_NET_TEMPLATE, net.rank, ins('fishingnet:linen'), net.kind, net.profession], [1603, 1603, 0, '2 cloth:linen', 'tool', 'outfitting']);
+  // the loom's tool is the Fishing Rod, its line spun of a bolt and its rod a plank, in the net's place
+  const rod = recipeById('fishingrod:linen');
+  assert.deepEqual([rod.templateIndex, FISHING_ROD_TEMPLATE, rod.rank, ins('fishingrod:linen'), rod.kind, rod.profession], [604, 604, 0, '1 cloth:linen + 1 plank:pine', 'tool', 'outfitting']);
+  assert.equal(recipeById('fishingnet:linen'), null, 'no net is woven');
   assert.equal(OUTFITTING_RECIPES.length, 14 + 76 * 4 + 4 + 3 + 12 + 1);   // PIN MOVED (DEX-HIDES): skins of six pelts, not four
   assert.ok(OUTFITTING_RECIPES.every((r) => r.profession === 'outfitting' && r.metal === null));
   assert.equal(RECIPES.length, SMITH_RECIPES.length + CARPENTRY_RECIPES.length + OUTFITTING_RECIPES.length + 4 + 7 + 504);   // PIN MOVED (CLOTH-GEMS): the jeweller's 504, every grade of every gem a recipe   // PIN MOVED (PROF11): the Sculptor's four stone pieces; PIN MOVED (PROF9): the fire's seven dishes; PIN MOVED (PROF10): the jeweller's 120 pieces
@@ -300,7 +302,7 @@ test('PROF7 law: Couturier and Saddler are named and never chosen - DFU gives th
   assert.deepEqual([later('hunting', 100, 'trophy-hunter'), later('outfitting', 100, 'couturier'), later('outfitting', 100, 'saddler')], [null, 'two-colour', 'wagon']);
   assert.deepEqual([specOk('hunting', 100, 'trophy-hunter'), specOk('hunting', 100, 'butcher'), specOk('hunting', 50, 'tanner'), specOk('outfitting', 50, 'tailor'), specOk('outfitting', 100, 'couturier')], [true, true, true, true, false]);
   assert.deepEqual(CRAFTED_FAMILIES.slice(-6, -3).map(([f]) => f), ['leather', 'clothing', 'furnishings']);   // PIN MOVED (PROF11): the mason's stonework lists after the loom's three; PIN MOVED (PROF9): and the fire's dishes after it; PIN MOVED (PROF10): and the jeweller's pieces after them
-  assert.deepEqual(['leather-helm:cured', 'garment-141:linen', 'rug-237:wool', 'skins-244:bear', 'fishingnet:linen', 'knife:iron', 'arrows:harpy'].map(pieceListable), [true, true, true, true, true, true, false]);
+  assert.deepEqual(['leather-helm:cured', 'garment-141:linen', 'rug-237:wool', 'skins-244:bear', 'fishingrod:linen', 'knife:iron', 'arrows:harpy'].map(pieceListable), [true, true, true, true, true, true, false]);
   assert.deepEqual([DECOR_STATIONS.at(-4), DECOR_STATION_FEES.loom, DECOR_STATION_NAMES.loom], ['loom', 50_000, 'Loom']);   // PIN MOVED (PROF11): the mason's bench a seventh after it; PIN MOVED (PROF10): the jeweller's bench an eighth; PIN MOVED (HOME-VENDOR): the hired trader a ninth
   // a day's rot: a plain Raw Meat rolls every day; a Butcher's every other, aged half its days
   const rolls = () => 0.99;   // the highest roll: whatever may spoil, spoils

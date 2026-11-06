@@ -195,7 +195,7 @@ test('PROF2 plan: what E does at a vein or a boulder, and what it needs - worked
   assert.deepEqual([b.harvest, b.verb], ['stone', 'Quarry the stone']);
   assert.deepEqual(pickHandFrame(0), { state: 'Idle', frame: 0 });
   assert.deepEqual([pickHandFrame(1).frame, pickHandFrame(0.5).frame, pickHandFrame(0.01).frame], [0, 2, 4], 'StrikeDown\'s frames over the swing');
-  assert.deepEqual({ ...PICK_HAND }, { group: 'Weapons', templateIndex: 126, material: 0 });
+  assert.deepEqual({ ...PICK_HAND }, { group: 'Weapons', templateIndex: 126, material: 0, tool: 'pickaxe' });   // the Pick-Axe's own frames, the Warhammer till they are in
   assert.equal(templateByIndex(126).name, 'Warhammer', 'the Pick-Axe in the hand is DFU\'s Warhammer (PROF0 5.1)');
   assert.equal(PROSPECT_M, 500);   // PIN MOVED (MINE-PERKS, Professions-Arc 43): 200 beside everyone's 150 was "only a 50m difference"
 });
@@ -319,7 +319,7 @@ test('PROF2 host: Escape ends an act with nothing lost; walking off ends it; no 
 });
 
 test('PROF2 host: the gathering shell keeps Herbalism a kind in it - the Sickle is still DFU\'s Tanto in the hand; aimAt reads the port\'s +yaw as right', () => {
-  assert.deepEqual({ ...SICKLE_HAND }, { group: 'Weapons', templateIndex: 114, material: 0 });
+  assert.deepEqual({ ...SICKLE_HAND }, { group: 'Weapons', templateIndex: 114, material: 0, tool: 'sickle' });   // the Sickle's own frames, the Tanto till they are in
   assert.deepEqual(aimAt([0, 0, 0], [0, 0, 10], { yaw: 5, pitch: 0 }), { yaw: 5, pitch: 0 }, 'the view turned right of the node: the cursor right of centre');
   assert.equal(Math.round(aimAt([0, 0, 0], [10, 0, 10], { yaw: 45, pitch: 0 }).yaw * 1e9), 0);
   assert.deepEqual([wrapDeg(190), wrapDeg(-190), wrapDeg(180)], [-170, 170, 180]);

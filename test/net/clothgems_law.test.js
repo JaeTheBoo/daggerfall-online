@@ -54,9 +54,9 @@ test('CLOTH-GEMS law: LINEN IS WOVEN FROM ROOT TENDRILS - DFU\'s plant 12, of bo
   assert.deepEqual(producersOf(LINEN.key).map((r) => r.id), ['weave:linen-north', 'weave:linen-south'], 'a chain weaves it from either land\'s');
 });
 
-test('CLOTH-GEMS law: AUDIT 32 S1 JUDGES THE UNITS - the recipes it judges are the 152 made wholly of the Weavers\' Linen and Wool; each pays its first where its units are the character\'s own and never where they are not; every other recipe pays whatever its units; the counter still sells both, bought (mutants: own ignored, own always, the judged set widened or narrowed)', () => {
+test('CLOTH-GEMS law: AUDIT 32 S1 JUDGES THE UNITS - the recipes it judges are the 151 made wholly of the Weavers\' Linen and Wool; each pays its first where its units are the character\'s own and never where they are not; every other recipe pays whatever its units; the counter still sells both, bought (mutants: own ignored, own always, the judged set widened or narrowed)', () => {
   const judged = RECIPES.filter(counterMade);
-  assert.equal(judged.length, 152);
+  assert.equal(judged.length, 151);   // the Fishing Rod, a plank in it, is judged by no cloth
   assert.ok(judged.every((r) => r.profession === 'outfitting' && r.inputs.every((i) => [LINEN.key, WOOL.key].includes(i.key))));
   for (const r of judged) {
     assert.equal(firstCraftPays(r, true), true, `${r.id}: own cloth pays`);
@@ -74,7 +74,7 @@ test('CLOTH-GEMS law: AUDIT 32 S1 JUDGES THE UNITS - the recipes it judges are t
 });
 
 test('CLOTH-GEMS law: EVERY OUTFITTING FIRST-CRAFT KEY AT TIERS 1-2 IS REACHABLE - 171 keys, each a recipe whose every input a gatherer makes own (a hide or a herb, or a loom\'s work of them) and whose first pays with them; before, 19 of the 171 paid; the 332 keys stay pattern@tier (mutants: a cloth with no work, a key that cannot pay)', () => {
-  const gathered = (k) => k.startsWith('hide:') || /^p[12]:\d+$/.test(k);
+  const gathered = (k) => k.startsWith('hide:') || k.startsWith('log:') || /^p[12]:\d+$/.test(k);   // a hide, a log (the Fishing Rod's plank is sawn of one) or a herb
   const made = (k) => gathered(k) || producersOf(k).some((w) => w.inputs.every((i) => gathered(i.key)));
   const keys = [...new Set(OUTFITTING_RECIPES.map(firstCraftKey))];
   assert.equal(keys.length, 332);
@@ -82,7 +82,7 @@ test('CLOTH-GEMS law: EVERY OUTFITTING FIRST-CRAFT KEY AT TIERS 1-2 IS REACHABLE
   const low = keys.filter((k) => Number(k.split('@')[1]) <= 2);
   assert.equal(low.length, 171);
   const kinOf = (k) => OUTFITTING_RECIPES.filter((r) => firstCraftKey(r) === k);
-  assert.equal(low.filter((k) => kinOf(k).some((r) => firstCraftPays(r, false))).length, 19, 'the counter\'s cloth: 19 of 171');
+  assert.equal(low.filter((k) => kinOf(k).some((r) => firstCraftPays(r, false))).length, 20, 'the counter\'s cloth: 20 of 171, the Fishing Rod\'s plank among them');
   const reach = low.filter((k) => kinOf(k).some((r) => firstCraftPays(r, true) && r.inputs.every((i) => made(i.key))));
   assert.equal(reach.length, 171, 'every one, of the character\'s own goods');
   assert.equal(keys.filter((k) => !kinOf(k).some((r) => firstCraftPays(r, true))).length, 0, 'no key of the 332 can never pay');

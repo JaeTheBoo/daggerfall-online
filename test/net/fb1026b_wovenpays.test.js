@@ -85,9 +85,9 @@ async function stand() {
 
 // ─── THE LAW ─────────────────────────────────────────────────────────
 
-test('AUDIT WOVEN-PAYS law: the cloth S1 counts when it is bought with silver is every key its 152 judged recipes are made of - Linen and Wool, single-input each (mutants: the count read of another key)', () => {
+test('AUDIT WOVEN-PAYS law: the cloth S1 counts when it is bought with silver is every key its 151 judged recipes are made of - Linen and Wool, single-input each (mutants: the count read of another key)', () => {
   const judged = RECIPES.filter(counterMade);
-  assert.equal(judged.length, 152);
+  assert.equal(judged.length, 151);   // the Fishing Rod, a plank in it, is judged by no cloth
   assert.deepEqual(JUDGED_CLOTH, ['cloth:linen', 'cloth:wool']);
   assert.ok(judged.every((r) => r.inputs.length === 1 && JUDGED_CLOTH.includes(r.inputs[0].key)));
 });
@@ -171,7 +171,7 @@ test('AUDIT WOVEN-PAYS A2, B1, C1: cloth the loom weaves of Root Tendrils bought
   assert.equal(book.state.made.crafts.has('garment-142:linen'), true, 'CRAFT-HALL: a craft that laid its first on makes the pattern');
   give('cloth:linen', 'bought', 3);   // a guildmate's cloth out of the guild Stores (writs.js guild withdraw: bought)
   assert.equal((await book.refresh()).ok, true);
-  const net = await craft('fishingnet:linen');
+  const net = await craft('garment-146:linen');   // two bolts, as the net took
   assert.deepEqual([net.xp, net.firstPaid, silver('cloth:linen')], [20 + SHARE, true, 0]);
 });
 

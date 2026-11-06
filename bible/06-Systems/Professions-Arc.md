@@ -45,7 +45,7 @@ Ground other players confirm today shows the next UTC day.
 | Mining, quarrying | Pick-Axe | strike glinting points on the vein; the vein cracks in stages |
 | Logging | Wood-Axe | swing as a closing ring meets its band |
 | Hunting | Skinning Knife | trace the cut along a body the player's own blow felled |
-| Fishing | Fishing-Net | throw, wait, pull in the tug window |
+| Fishing | Fishing Rod | cast, wait, pull in the tug window |
 
 Each station has its own act too: heat at the anvil, plane at the workbench, stitch at the loom, chisel at the mason's
 bench, facet at the jeweller's bench, the pan at a fire.
@@ -125,7 +125,9 @@ an outline, or both, by the Resource highlights setting.
   play earns nothing toward a profession.
 - **Daggerfall's items first** (Mac). A material or product is DFU's own template wherever DFU has one; new templates
   only in the reserved range 600-699, registered by `src/systems/professions/profTemplates.js`. The tools are
-  Foraging's; the Skinning Knife (603) is the one tool added.
+  Foraging's but two: the Skinning Knife (603) and the Fishing Rod (604), fishing's tool in the Fishing-Net's place.
+  The rod is shelved and looted where the net was and woven at the loom of a Linen Bolt and a Pine Plank; a net
+  already owned still casts. Each tool shows in the hand while its act plays (`07-Rendering/First-Person-Forge.md`).
 - **The Stores are the server's.** Only the service's own harvests, crafts, purchases, writ returns, counters and
   spoils enter them; a pack item the service never counted never does (`src/net/bagLaw.js`).
 - **The nodes are the clock's; yields are the service's** (`src/net/nodeLaw.js` `NODE_SALT`).

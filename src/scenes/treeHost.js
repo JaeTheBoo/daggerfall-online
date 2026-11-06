@@ -73,7 +73,7 @@ export function jungleTreeMark(flat) {
   return m;
 }
 /** The Wood-Axe in the hand (FORAGE0 14.1): DFU's own War Axe, its chop StrikeDownRight's frames. */
-export const AXE_HAND = Object.freeze({ group: 'Weapons', templateIndex: 128, material: 0 });
+export const AXE_HAND = Object.freeze({ group: 'Weapons', templateIndex: 128, material: 0, tool: 'woodaxe' });   // the war axe's, till the Wood-Axe's own frames are in
 const CHOP_FRAMES = 5;
 /** The hand's frame for a swing's phase (1 just struck, 0 none) - Idle between chops. */
 export const axeHandFrame = (swing) => (swing > 0 ? { state: 'StrikeDownRight', frame: Math.min(CHOP_FRAMES - 1, Math.floor((1 - swing) * CHOP_FRAMES)) } : { state: 'Idle', frame: 0 });

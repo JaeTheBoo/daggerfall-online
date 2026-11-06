@@ -6,9 +6,9 @@ record's own size. The game wears those frames in place of Daggerfall's, dyed by
 WEAPON01.CIF, WEAPON02.CIF, WEAPON04.CIF, WEAPON05.CIF, WEAPON07.CIF, WEAPON08.CIF, WEAPON09.CIF and WEAPON10.CIF are
 forged: the staff's swings, the dagger in its gauntleted fist, the long blade every sword swings, from the tanto to the
 dai-katana, the mace, the warhammer, the battleaxe, the bow's shot, and the bare-handed fighter's punches and kicks.
-So are the climbing arms, the hands the enhanced climb draws on the wall, opening and closing, and the held map, our
-hands holding the enhanced travel map's sheet. It is the sprite forge's workflow (`07-Rendering/Sprite-Forge.md`)
-turned on the first-person view.
+So are the climbing arms, opening and closing on the wall, the held map, our hands holding the travel map's sheet, and
+the life skills' seven tools in the hand. It is the sprite forge's workflow (`07-Rendering/Sprite-Forge.md`) turned on
+the first-person view.
 
 ## How it works
 
@@ -148,6 +148,29 @@ turned on the first-person view.
   at the eye, so that record has a shorter haft of its own (`WEAPON08-shape.json` `records`). A record's bits may be
   scaled apart (`b_scale`, `b_tall`, `k_scale`, `k_tall`), the idle's and the strike up's so. The idle and the
   weakest frames of the diagonal strikes and the strike up are refined last by their renders (`fprefine.py`).
+- **The life skills' tools.** `tools/sprite-forge/lifetools.py` makes the Wood-Axe, the Pick-Axe, the Sickle, the
+  Skinning Knife, the Spade, the Basket and the Fishing Rod, each low and faceted, its iron grey for the dye. Bars are
+  forged octagons (`_prism`), each face its own facet: the axe's eye and poll, the pick's head and boss, the knife's
+  bolster and scales. Blades are ground in bands, a flat, a bevel and an edge bevel, each taking the lamp apart; the
+  axe's cheeks fall from a ridge, the sickle's edge is toothed, the spade carries a frog and a tread. The knife is
+  pinned in brass, the rod's grip is bound in cord with a spool of line on its side, and the Basket holds its finds.
+- **The tools' borrowed frames.** A tool an act drew as a weapon moves as that weapon did. The Wood-Axe takes the
+  battleaxe's fitted poses and lights (WEAPON08's Idle and StrikeDownRight), a felling axe's head on the battleaxe's
+  haft. The Pick-Axe is fitted to the warhammer's Idle and StrikeDown (`specs/PICKAXE.json`), poses, light and each
+  frame's tones, as a block of a head on a haft (`hammer`); the pick is drawn in those poses, its arms past the block's
+  ends. A pick's long arms would mislead the fit.
+- **The keyed tools.** The Sickle and the Skinning Knife stand where the tanto's and the dagger's idles stood, keyed by
+  hand in the long blade's light: a short broad knife cannot be fitted to Daggerfall's long dagger. The Sickle reaps
+  (`Reap`), hooked round the stems and drawn back toward the hand; the knife cuts (`Cut`), edge down, slid along the
+  body. The Spade, the Basket and the Fishing Rod have no Daggerfall frames; their poses are keyed in the battleaxe's
+  light. The Basket is held well off and woven coarse, as plain as the other tools. The rod bends (`bend`); its frames
+  carry no line, and `fptools.py` writes where its tip lands a frame (`public/art/tools/rod/tips.json`).
+- **The tools' shading.** Each tool is graded on its own render (`fptools.py` `tones`): a material's brightness, or a
+  wood's every channel, at the grade's shares over all the tool's frames, onto Daggerfall's tones for its like
+  (`TONES`). Iron takes the battleaxe's or the warhammer's, a blade the long blade's steel, wood a haft's or the staff's,
+  wicker the warhammer's haft. The Wood-Axe and the Pick-Axe take each frame's own metal tones from Daggerfall's same
+  frame, so a frame lit dim or bright is as dim or bright as Daggerfall drew it. So shadows fall as deep and glints flare
+  as bright as Daggerfall's, whatever light a keyed tool is drawn in.
 - **The mace.** `tools/sprite-forge/maces.py` makes it: a wooden haft from the hand, a metal collar round its top, a
   round core over the collar, flat flanges standing round the core, and a short spike on top. Each flange is a plate cut
   to a polygon, as an axe's bit is (`axes.py` `plate`): its corners stand at set angles about its centre on the core,
@@ -500,6 +523,20 @@ turned on the first-person view.
   `ForgedHands`), texels hard: at rest a while (`HOLD_REST`, never the same twice), then one hand's stir once at
   `HOLD_FPS`. The thumbs' boxes are read over every frame, so the ink keeps clear of a thumb wherever it goes. The
   painting stands in until both have landed, and for good if either will not load.
+- **The tools' frames.** `fptools.py --out public/art/tools` writes `<tool>/<state>-<frame>.png`. A state's frames
+  share one canvas, anchored at the screen's bottom right as a weapon's are, as big as the tool needs: nothing is cut
+  at a borrowed frame's edge. The act's hand names its tool and frame (`src/combat/toolForge.js`): the Pick-Axe's and
+  the Wood-Axe's swings, the Sickle's reap and the knife's cut by their acts' progress, the Basket's take as a find
+  goes in, the rod through the cast's wind, flight, wait, tug and haul, and the Spade's dig once when its Use digs
+  (`playToolClip`). `src/combat/toolArt.js` snaps each frame to the
+  palette, dyes it as Iron and draws it at its own size; a left hand mirrors all but the one-way swings. Until a tool's
+  frames are in, a tool an act drew as a weapon is drawn as that weapon.
+- **The fishing line.** The game runs the rod's line itself (`src/combat/fishLine.js`), from the frame's tip to a float
+  in the world. The cast lands `throwM` ahead along the look, on the water there (`castPoint`). The float dangles under
+  the tip while the rod is drawn back, arcs out as the line flies, bobs where it landed while it waits, is snatched under
+  at the tug, and on the haul is drawn in under the water, the fish pulling it side to side (`floatOf`). It is seen
+  through the world's own lens; the line is laid in whole texels, slack while it waits, taut at the tug, with a ripple
+  where it meets the water.
 - **The running arms' frames.** They go to `public/art/run/` as `RUN_0-<k>.png`, an armour set's own beside them
   (`_Iron`, `fparmour.py --spec`). The rig lays them on the fists' art in the gauntlets' set (`src/combat/runForge.js`):
   all eight of the set's or all eight of the leather glove's, never a mix, each snapped and dyed as the fists' punch is.
@@ -654,6 +691,11 @@ DFU has no art of its own between the mods' frames and the classic ones.
   `WEAPON10/` - the frames; `public/art/studio/forge/WEAPON02/layers/` - the dagger's layers;
   `public/art/studio/forge/bows/` - the held bows; `public/art/climb/` - the climbing arms'; `public/art/run/` - the
   running arms'
+- `tools/sprite-forge/lifetools.py` (the seven tools), `fptools.py` (their frames) and `specs/PICKAXE.json`,
+  `KNIFE.json`, `SICKLE.json`, `SPADE.json`, `BASKET.json` and `ROD.json` with their tables; `public/art/tools/` - the
+  frames; `src/combat/toolForge.js` (the catalogue, each act's frame, the float), `src/combat/toolArt.js` (the draw)
+  and `src/combat/fishLine.js` (the line);
+  `test/combat/toolforge.test.js`
 - `src/combat/climbForge.js` - the climbing frames' catalogue, a frame by how open a hand is and its box;
   `src/combat/climbHands.js` - each hand's openness and the draw
 - `src/combat/castForge.js` - the casting frames' catalogue, a record's layers; `src/combat/fpsSpellCasting.js`
@@ -694,6 +736,10 @@ DFU has no art of its own between the mods' frames and the classic ones.
 
 - WEAPON01.CIF, WEAPON02.CIF, WEAPON04.CIF, WEAPON05.CIF, WEAPON07.CIF, WEAPON08.CIF, WEAPON09.CIF and WEAPON10.CIF
   are forged. The flail and the claws (WEAPON06 and 11) need weapons and specs of their own.
+- The Pick-Axe's stand-in fits the warhammer's idle at 0.83 and its strike down's far frames at 0.74 to 0.83; its two
+  nearest, the haft close before the eye, fit least (0.43 to 0.50). It is fitted apart from the forged warhammer.
+- Peers still see a tool as the weapon it stood in for (`peerGather.js` `GATHER_POSE_TOOLS`), and no rod, Basket or
+  Spade, nor another angler's line and float. The float sits on the water's plane, never in front of a wave or a hull.
 - The mace's outline overlaps Daggerfall's by 0.881 a frame, each frame's brightness off by 12 of 255 a texel where
   both draw. The lowest are the strike down's last frame (0.81) and the strike up's middle (0.81). Its far frames are
   closest: Daggerfall's dark star over a bright collar.
