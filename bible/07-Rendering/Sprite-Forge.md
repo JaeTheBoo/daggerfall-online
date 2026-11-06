@@ -288,9 +288,11 @@ a dark groove under it; the woman's has the abs alone. A belly plate and a broad
 and legs are smooth plates with round elbow and knee cops, and its boots are cuffed, all without rims or wings.
 
 Iron is Daggerfall's horned fighter (TEXTURE.478): the guard's smooth plate and carved breast over mail, full plate
-arms, and its hips and thighs in mail under the belt, with no fauld or tassets. Its cap carries bone
-horns (`S_HORN`, never metal) that sweep out wide from the temples and curl up to the crown's height. Orcish tusks
-are bone too.
+arms, and its hips and thighs in mail under the belt, with no fauld or tassets. Its shoulders are smooth caps a
+little flattened, three lames stepped down the arm under each, no fur or rivets to speckle. Its rims are lighter
+than its plate, so its edges catch the light. Its cap carries bone horns (`S_HORN`, never metal) that sweep out wide
+from the temples and curl up to the crown's height. Orcish tusks are bone too. The woman's is cut as Daggerfall's
+woman fighter wears hers (TEXTURE.477): a V to her breast and shoulder caps drawn to a point.
 
 Silver is Daggerfall's medium fighter (TEXTURE.488). His breastplate is a darker plate (`FINISH`'s fourth, `S_SHADE`),
 and each carved block's top is a broad bevel picked out in the trim (`armour.py` `_lit_tops`), so the light lays a

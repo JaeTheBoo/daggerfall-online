@@ -47,7 +47,10 @@ STYLE = {
               'paul': {'make': 'mail', 'size': 0.9, 'lames': 0}},
     'Iron': {'under': 'mail', 'gap': 0.012, 'thick': 0.006, 'lames': 1, 'edge': 0.0, 'plain': True, 'muscle': 1.0,
              'fauld': False, 'helm': 'horned', 'toe': 'round',
-             'paul': {'make': 'round', 'size': 0.95, 'lames': 2, 'fur': True}},
+             'paul': {'make': 'round', 'size': 0.92, 'lames': 3, 'smooth': True, 'stretch': (1.08, 1.0, 0.8)},
+             'woman': {'neckline': (0.12, 0.75),
+                       'paul': {'make': 'round', 'size': 0.9, 'lames': 2, 'smooth': True, 'stretch': (1.2, 1.0, 0.75),
+                                'point': True}}},
     'Steel': {'under': 'mail', 'keel': 0.006, 'gap': 0.011, 'thick': 0.006, 'lames': 2,
               'edge': 0.0, 'plain': True, 'muscle': 1.0, 'helm': 'guard', 'toe': 'round',
               'paul': {'make': 'round', 'size': 1.0, 'lames': 3, 'ridge': True}},
@@ -123,7 +126,7 @@ for _m in STYLE:
 # plate. Mithril's, adamantium's, ebony's and orcish's ramps end in a run of blacks, so their plate is lit higher up
 # its ramp, its colour showing past its shadows. A fourth, where a set has one, is its shade plate's grey against its
 # plate's: silver's breastplate and cheek plates, dark as the medium fighter's under his bright crown and shoulders
-FINISH = {'Leather': (0.4, 0.4, 1.0), 'Chain': (0.4, 0.4, 1.0), 'Iron': (0.4, 0.5, 0.7),
+FINISH = {'Leather': (0.4, 0.4, 1.0), 'Chain': (0.4, 0.4, 1.0), 'Iron': (0.4, 0.32, 1.3),
           'Steel': (0.4, 0.42, 1.3), 'Silver': (0.4, 0.42, 1.45, 0.7), 'Elven': (0.4, 0.18, 1.4),
           'Dwarven': (0.4, 0.26, 0.6), 'Mithril': (0.8, 0.18, 1.2), 'Adamantium': (0.8, 0.22, 0.65),
           'Ebony': (0.75, 0.12, 1.2), 'Orcish': (0.75, 0.42, 0.6), 'Daedric': (0.4, 0.22, 0.45)}
