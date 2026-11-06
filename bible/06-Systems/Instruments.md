@@ -49,8 +49,8 @@ its palm and forearm are clear, each digit still in the wood moved the least it 
 
 **How each is held.** As it is played, seen from the player's own eye, every thumb on the inside of its grip. The
 Lute's belly faces away and its bass strings are uppermost, so the bowl's staves face the eye. The left hand frets near
-the nut: its thumb behind the neck, each fingertip pressing a string at the first four frets (`FRETTED`). The right
-forearm crosses the upper edge in front of the belly, its hand on the strings by the rose. The pipes' holes face away:
+the nut: its thumb behind the neck, each fingertip pressing a string at the first four frets (`FRETTED`). The right arm
+comes up from the shoulder beside the body and bends over its upper edge, the hand over onto the strings. The pipes' holes face away:
 each fingertip rests on its hole, each thumb under the pipe, the Recorder's left thumb on its thumb hole.
 
 **The Tambourine's hold.** Its head faces the eye. The left hand holds the rim at its lower left: its thumb on the

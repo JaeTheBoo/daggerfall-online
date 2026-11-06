@@ -393,6 +393,20 @@ def arm_frame(axis, back):
     return np.column_stack([np.cross(b, a), b, a])
 
 
+def elbow_toward(elbow, wrist, back, shoulder):
+    """The elbow's bend and its way about the forearm (fptorch.upper_arm's `e_bend`, `e_swing`, degrees) that send the
+    upper arm from `elbow` straight toward `shoulder`: the arm comes up from the body, never on past the elbow."""
+    f = _unit(elbow - wrist)
+    up = _unit(np.asarray(shoulder, dtype=np.float64) - elbow)
+    turn = math.degrees(math.acos(max(-1.0, min(1.0, float(f @ up)))))
+    if turn < 1e-3:
+        return 0.0, 0.0
+    n = _unit(np.cross(f, up))
+    b = _unit(back - f * (back @ f))
+    c = np.cross(f, b)
+    return min(turn, 150.0), math.degrees(math.atan2(n @ c, n @ b))
+
+
 def place_arm(hold, joints, side):
     """An arm posed at `joints` (fphand's, with the curls and knuckles) and laid at `hold` ({wrist, elbow, back}, in the
     instrument's frame): its vertices, triangles and materials, the upper arm joined at the elbow. A right arm is the
@@ -405,8 +419,10 @@ def place_arm(hold, joints, side):
     F = arm_frame(wrist - elbow, hold['back'])
     P = (vp - np.array([0.0, 0.0, fparm.WRIST])) @ F.T + wrist
     e = wrist - F[:, 2] * fparm.WRIST
-    uv, uq = fptorch.upper_arm({'arm_r': H['arm_r'], 'e_bend': hold.get('e_bend', 0.0), 'e_swing': hold.get('e_swing', 0.0)},
-                               e, wrist, F[:, 1])
+    bend, swing = hold.get('e_bend', 0.0), hold.get('e_swing', 0.0)
+    if hold.get('shoulder') is not None:
+        bend, swing = elbow_toward(e, wrist, F[:, 1], hold['shoulder'])
+    uv, uq = fptorch.upper_arm({'arm_r': H['arm_r'], 'e_bend': bend, 'e_swing': swing}, e, wrist, F[:, 1])
     return _join([(P, q, m), (uv, uq, 0)])
 
 
@@ -634,6 +650,8 @@ def _hold(p, side):
 
 
 ELBOWS = {'l': (-0.2, 0.12, -0.42), 'r': (0.2, 0.12, -0.42)}
+# and each shoulder, below and beside the eye: an upper arm aimed there comes up from the body (`elbow_toward`)
+SHOULDERS = {'l': (-0.2, -0.05, -0.27), 'r': (0.2, -0.05, -0.27)}
 
 
 def eye_frame(p, S, kind):
@@ -728,11 +746,11 @@ def _joints(p, side):
     return {n: float(p[f'{side}_{n}']) for n in HAND_KEYS if f'{side}_{n}' in p}
 
 
-def open_arm(p, side, inside=None, fingers=(), lift=None, thumb=False, push=None, solid=None):
+def open_arm(p, side, inside=None, fingers=(), lift=None, thumb=False, push=None, solid=None, shoulder=None):
     """An open arm at pose `p`'s numbers for `side` ('l' or 'r'), its `fingers` closed on what `inside` holds solid,
     each `lift` short, then settled out of `solid` along `push` (`settle`): its mesh, ARM_MATS' materials. The left hand
     is the rig's own; the right its mirror."""
-    hold = _hold(p, side)
+    hold = {**_hold(p, side), 'shoulder': shoulder}
     base = _joints(p, side)
     rig_side = 'L' if side == 'l' else 'R'
     if push is not None:
@@ -787,7 +805,9 @@ def lute_scene(S, p):
     M = eye_frame(p, S, 'lute')
     left = fret_arm(p, S, M, solid)
     lift = {i: p.get(f'r_lift_{i}', 0.0) for i in range(4)}
-    right = open_arm(p, 'r', solid, fingers=(0, 1, 2, 3), lift=lift, push=np.array([0.6, 0.8, 0.0]))
+    shoulder = np.asarray(p.get('r_shoulder', SHOULDERS['r']), dtype=np.float64)
+    right = open_arm(p, 'r', solid, fingers=(0, 1, 2, 3), lift=lift, push=np.array([0.6, 0.8, 0.0]),
+                     shoulder=M[:3, :3].T @ (shoulder - M[:3, 3]) if M is not None else None)
     return _scene(LUTE_MATS, lute(S), left, right, bare=bool(p.get('bare')))
 
 
