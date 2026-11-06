@@ -88,10 +88,16 @@ def own_pixels(eye, spec, ref, records=None):
                                                        dtype=np.uint8).reshape(ch, cw, 3)
             cls = np.zeros(ids.shape, dtype=np.int8)
             cls[y:y + ch, x:x + cw] = np.array([int(c) for c in ref['records'][r]['frames'][f]]).reshape(ch, cw)
+            detail = fpmodel.WEAPONS[spec['weapon']].get('detail')
             for k, n in enumerate(eye.names):
                 m = keep & (ids == k + 1)
                 if not m.any():
                     continue
+                if detail and fpforge.CLASSES.get(n) == 5:   # a metal graded by its faces' tones (fpforge.tone)
+                    work = work.copy()
+                    whole = (work[..., 3] > 0) & (ids == k + 1)
+                    work[m, :3] = np.round(fpforge.tone(work[..., :3].astype(np.float64).mean(axis=2), whole,
+                                                        detail[0])[m])[:, None]
                 pair = ndi.binary_erosion(m) & fpforge.pairs_with(n, cls)
                 out[n][0].append(work[m][:, :3].astype(np.float64))
                 out[n][1].append(work[pair][:, :3].astype(np.float64))
@@ -100,6 +106,18 @@ def own_pixels(eye, spec, ref, records=None):
                 out[n][3].append(np.concatenate([work[under][:, :3].astype(np.float64), theirs[under]], axis=1))
                 out[n][4].append(cls[under])
     return {n: tuple(np.concatenate(a) for a in v) for n, v in out.items() if v[0]}
+
+
+def gentle(src, dst, steepest):
+    """A grade held at its middle share and no steeper than `steepest` anywhere out from it: an evenly lit face stays
+    even, where the reference's spread would be laid over the faint differences across it."""
+    out = np.array(dst, dtype=np.float64)
+    j = len(out) // 2
+    for i in range(j + 1, len(out)):
+        out[i] = out[i - 1] + min(dst[i] - dst[i - 1], steepest * (src[i] - src[i - 1]))
+    for i in range(j - 1, -1, -1):
+        out[i] = out[i + 1] - min(dst[i + 1] - dst[i], steepest * (src[i + 1] - src[i]))
+    return np.clip(out, 0.0, 255.0)
 
 
 def rising(src):
@@ -151,7 +169,12 @@ def main():
                                              [theirs_dark[b].mean(axis=0).round(1).tolist() for b in bins]]]
                     lum = lum[lum >= cut]
             src, dst = rising(np.percentile(lum, GRADE_AT)), np.percentile(theirs, GRADE_AT)
+            detail = fpmodel.WEAPONS[spec['weapon']].get('detail')
+            if detail:
+                dst = gentle(src, dst, detail[2])
             grade[n] = {'lum': [src.round(2).tolist(), dst.round(1).tolist()], **({'shade': shade} if shade else {})}
+            if fpmodel.WEAPONS[spec['weapon']].get('detail'):
+                grade[n]['detail'] = list(fpmodel.WEAPONS[spec['weapon']]['detail'])
             print(f'{n}: ours {np.percentile(lum, (10, 50, 90)).round()} reference {np.percentile(theirs, (10, 50, 90)).round()}'
                   + (f', its darkest {100 * share:.0f}% off the band' if shade else ''))
             continue

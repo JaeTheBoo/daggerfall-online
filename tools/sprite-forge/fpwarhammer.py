@@ -33,6 +33,10 @@ SHAPE = {
 # how near and how far before the eye the upper hand may be, metres: a two-handed haft is swung from the chest, so the
 # hand may come nearer than a sword's, and the head be looked up at from under it, as Daggerfall's often is
 REACH = (0.08, 0.9)
+# its metal graded by each face's tone, the mottle laid back over it at this gain (fpforge.tone), the grade no steeper
+# than the last: a face lit evenly stays one tone with its texture's own contrast, where a grade of every texel would
+# stretch the mottle, and the faint bounce of light across a face, over Daggerfall's whole range
+DETAIL = (9, 0.6, 2.5)
 MATS = ('hammer_head', 'hammer_collar', 'haft')
 HEAD, COLLAR, HAFT = range(len(MATS))
 # the reference's class each material is read against: the metal in the band the dye recolours, the wood the rest
@@ -131,7 +135,7 @@ def palette():
     blot.inputs['Scale'].default_value = 1.0
     blot.inputs['Detail'].default_value = 2.0
     blot.inputs['Roughness'].default_value = 0.5
-    nt.links.new(materials._coords(head, (110.0, 110.0, 110.0)), blot.inputs['Vector'])
+    nt.links.new(materials._coords(head, (230.0, 230.0, 230.0)), blot.inputs['Vector'])
     tone = nt.nodes.new('ShaderNodeValToRGB')
     tone.color_ramp.elements[0].position, tone.color_ramp.elements[1].position = 0.3, 0.7
     tone.color_ramp.elements[0].color, tone.color_ramp.elements[1].color = (0.32, 0.32, 0.32, 1), (0.62, 0.62, 0.62, 1)

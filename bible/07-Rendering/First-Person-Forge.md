@@ -151,15 +151,18 @@ the hands the enhanced climb draws on the wall, opening and closing. It is the s
   face has corners of its own, so the smooth shading leaves it flat, as Daggerfall's faces are. Daggerfall shows no
   hand: the root is the upper hand's place on the haft, below the screen, and may come nearer the eye than a sword's
   (`REACH`), as a two-handed haft is swung from the chest. The head and collar are grey and dyed; the wood never is.
-- **The warhammer's turn.** Daggerfall shows the head broadside in every frame: its length square to the line from the
-  eye, the striking face to the right of the haft. Its outline alone lets a fit turn the face toward the eye, and the
-  head then reads end on. So every frame's turn is held broadside, at 180 degrees (`specs/WEAPON07-keys.json`), and
-  the fit places the rest. The strike up's keys also hold the root far below the screen, where Daggerfall's haft runs.
+- **The warhammer's turn.** The head's two ends read alike in outline and in class, so a fit may settle with the head
+  turned end for end, and both turns score alike. Each frame's turn is keyed by eye against Daggerfall's frame, the
+  striking face to the right of the haft where Daggerfall's groove shows it, and held (`specs/WEAPON07-keys.json`). The
+  strike up's keys also hold the root far below the screen, where Daggerfall's haft runs. The fit places the rest.
 - **The warhammer's light.** Daggerfall lights the head from afar: each flat face is one tone under its texture, and
   those turned away are near black. Each record's light is a sun alone with the world (`fpfit.py --light --sun
-  --records <r>`, `specs/WEAPON07-light.json`), and each record is graded apart. The head's metal is mottled in small
-  blotches, light and dark, as Daggerfall's painted texture is, over dents a few millimetres across: a face lit square
-  on shows the mottle where the dents' relief barely shows.
+  --records <r>`, `specs/WEAPON07-light.json`), and each record is graded apart. The metal is mottled in small blotches
+  over dents a few millimetres across, as Daggerfall's painted texture is.
+- **The warhammer's grade.** A grade of every texel would lay Daggerfall's whole spread over one evenly lit face, and
+  its faint bounce of light and its mottle would come out as clouds. So the metal is graded by each face's tone (the
+  median over a few texels, `fpforge.py` `tone`), never steeper than a cap (`fpcolour.py` `gentle`), and its texture is
+  laid back over the tone at its own contrast (`fpwarhammer.py` `DETAIL`).
 - **The punch.** The arm's hand closed in a fist, the thumb across the fingers' middle joints: its joints are fitted as
   the climbing hand's are, held between a tight fist and a loose one curled round a tunnel (`fphand.FIST_JOINTS`). The
   idle is the loose one, raised the right way up and seen down its knuckle line from the thumb's side: the index
@@ -410,10 +413,11 @@ DFU has no art of its own between the mods' frames and the classic ones.
 
 - WEAPON02.CIF, WEAPON04.CIF, WEAPON07.CIF and WEAPON10.CIF are forged. The staff, mace, flail, battleaxe, bow and
   claws (WEAPON01, 05, 06, 08, 09 and 11) need weapons and specs of their own.
-- The warhammer is a first pass. The outlines overlap Daggerfall's by 0.73 a frame and the metal by 0.67, 0.8 or better
-  in 6 of its 21 fitted frames; the strike left and the strike down left are closest (0.75 to 0.95). The strike up is
-  furthest (0.29 to 0.55). Daggerfall looks up at the head's underside there and in the strike left, the haft coming at
-  the eye; the fit settles nearer a side view, as the hands would have to come closer to the eye than its reach allows.
+- The warhammer's outlines overlap Daggerfall's by 0.82 a frame and the metal by 0.80, 0.8 or better in 10 of its 21
+  fitted frames; the idle, the strike down left's first three and the strike up's first two are closest (0.83 to 0.95).
+  The strike down's middle frames and the strike left's last are lowest (0.68 to 0.73). A turn left free fits better
+  with the striking face where Daggerfall's slanted end is, so Daggerfall's slanted end is likely bulkier than the
+  model's. The spike's lit face shows in Daggerfall's frames and rarely in the forge's.
 - The dagger's blade overlaps Daggerfall's blade by 0.79 a frame, 0.8 to 1 in 15 of its 21 fitted frames; the strike
   down's first three are lowest (0.31 to 0.68, the dagger close to the eye). In the second, the forearm is keyed to come
   in from the lower right, as Daggerfall's does: the outline gains far more than the blade gives. The outlines overlap

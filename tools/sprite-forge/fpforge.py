@@ -227,6 +227,14 @@ def _camera_switch(m):
 
 
 
+def tone(lum, m, size):
+    """`lum` with its texture taken out within material `m`: the median over `size` texels, those past its edge taking
+    their nearest's, so each face keeps its edges and its tone and loses its mottle."""
+    from scipy import ndimage as ndi
+    _, (iy, ix) = ndi.distance_transform_edt(~m, return_indices=True)
+    return ndi.median_filter(lum[iy, ix], size=size)
+
+
 def finish(work, ids, names, grade=None):
     """Each material's pixels through its grade. A metal's come out grey, its brightness mapped onto the reference's;
     every other material's keep their hue and are never quite grey."""
@@ -244,12 +252,15 @@ def finish(work, ids, names, grade=None):
             continue
         g = (GRADE if grade is None else grade).get(n)
         if CLASSES.get(n) == 5:
-            want = np.interp(lum[m], *g['lum']) if g else lum[m]
+            at_ = tone(lum, m, g['detail'][0])[m] if g and 'detail' in g else lum[m]   # graded by its face's tone
+            want = np.interp(at_, *g['lum']) if g else lum[m]
+            if g and 'detail' in g:   # and its texture laid back over it at its own contrast
+                want = want + g['detail'][1] * (lum[m] - at_)
             px = np.repeat(np.clip(np.round(want), 0, 255)[:, None], 3, axis=1)
             if g and 'shade' in g:   # its shadow off the band, in the archive's own dark colours, never quite grey
                 cut, (src, dst, at, colours) = g['shade']
-                dark = lum[m] < cut
-                b = np.interp(lum[m][dark], src, dst)
+                dark = at_ < cut
+                b = np.interp(at_[dark], src, dst)
                 colours = np.asarray(colours, dtype=np.float64)
                 shade = np.round(np.stack([np.interp(b, at, colours[:, c]) for c in range(3)], axis=1))
                 same = (shade[:, 0] == shade[:, 1]) & (shade[:, 1] == shade[:, 2])
