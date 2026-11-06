@@ -334,7 +334,7 @@ PACE = {'walk': (0.24, True, 1.0), 'walk_staff': (0.24, True, 1.0), 'bow': (0.25
         'spell': (0.15, False, 0.0)}
 PACE_ELSE = (0.11, False, 0.0)
 YOKE = 0.2   # how far down a cloak its yoke lies over the shoulders
-YOKE_SPAN = 1.62   # the yoke's foot, either way round from the back: just behind the side of the shoulders' caps
+YOKE_SPAN = 1.35   # the yoke's foot, either way round from the back: behind the shoulders' caps, so it hangs behind the arms
 MANTLE = 6   # the row of a cloak's yoke its hood's mantle is sewn to, most of the way down the shoulders
 _MESHES = {}
 
@@ -410,13 +410,13 @@ def surfaces(fighter, names=None, rigid=(), top=1.52):
 
 class Cloak(Drape):
     """A cloak: a cut of cloth sewn round the foot of the neck and hung from it (cloth.py), as a cloak is worn. Cut as
-    a gore of a circle, wider at the hem than at the collar by `fullness` (metres round its hem), so its hem flares
-    and its folds are its own cloth's. It falls over the shoulders and off their edges, behind the arms and down the
+    a gore of a circle, `fullness` times wider at its hem than across its shoulders, so its hem flares and its folds
+    are its own cloth's. It falls over the shoulders and off their edges, behind the arms and down the
     back to `hem` (a height at rest), and is carried through each animation: a stride sways it and the air the body
     walks into blows it back, an arm swung back pushes into it, an arm raised lifts its edge. Its collar opens a
     hand's width at the throat where its clasp closes it; its edges are turned (the hem's cloth)."""
 
-    def __init__(self, name, mats, hem=0.42, ease=0.012, fullness=2.0, gap=0.3, rows=40, cols=44, over=None,
+    def __init__(self, name, mats, hem=0.42, ease=0.012, fullness=1.4, gap=0.3, rows=40, cols=44, over=None,
                  rigid=('armour_',), thick=0.004, seed=1.1):
         from rig import rest
         self.hem, self.ease, self.fullness, self.gap = hem, ease, fullness, gap
@@ -525,15 +525,15 @@ class Cloak(Drape):
 
     def _cut(self, yoke):
         """Its cut, laid flat below its yoke: rows round from one front edge to the other, as wide as the yoke's foot
-        (`yoke`, as it lies) and widening evenly to `fullness` at its hem, so the hem flares and the cloth gathers
-        into its own folds."""
+        (`yoke`, as it lies) and widening evenly to `fullness` times that at its hem, so the hem flares and the cloth
+        gathers into its own folds."""
         rows, cols, k = self.rows, self.cols, self.yoke_rows
         foot = float(np.linalg.norm(np.diff(yoke[-1], axis=0), axis=1).sum())
         free = float(yoke[-1, cols // 2, 2]) - self.hem   # from the yoke's foot down the back to the hem
         drop = np.concatenate([np.linspace(0.0, YOKE, k), YOKE + np.linspace(0.0, free, rows - k + 1)[1:]])
         self.drop = np.repeat(drop[:, None], cols, axis=1)
         s = self.drop
-        width = foot + (self.fullness - foot) * np.clip((s - YOKE) / free, 0.0, None)
+        width = foot * (1 + (self.fullness - 1) * np.clip((s - YOKE) / free, 0.0, None))
         rho = 0.15 + s
         a = width / rho * np.linspace(-1.0, 1.0, cols)[None, :] / 2
         return np.stack([rho * np.sin(a), -rho * np.cos(a)], axis=-1)
@@ -554,17 +554,18 @@ class Cloak(Drape):
         o /= np.maximum(np.linalg.norm(o, axis=1, keepdims=True), 1e-9)
         t = self.th / (math.pi - self.gap) * YOKE_SPAN
         on = cloth.Surface(shot['P'], shot['N'])
-        out = 0.0   # how far out the rows above had to stand: a row below stands at least as far, a curtain
+        out = np.zeros(self.cols)   # how far out each column above had to stand: below it stands at least as far
         for i in range(k, self.rows):
             below = self.drop[i, 0] - self.drop[k - 1, 0]
             wave = 0.02 * (below / self.length) * np.sin(t * 5 + self.seed)
-            for _ in range(40):
+            for _ in range(50):
                 G[i] = foot - z * below + o * (0.12 * below + out + wave)[:, None]
                 d, j = on.tree.query(G[i])
                 sd = ((G[i] - on.P[j]) * on.N[j]).sum(axis=1)
-                if not ((sd < 2 * self.ease) & (d < 0.15)).any():
+                near = (sd < 2 * self.ease) & (d < 0.15)
+                if not near.any():
                     break
-                out += 0.008
+                out = np.maximum(blur(out + 0.008 * near, 2, 0, 'edge'), out)   # smoothed across, all of a piece
         return G
 
     def carry(self, shots, anim, Ws):
@@ -591,8 +592,10 @@ class Cloak(Drape):
             X = self._guess({**shots[0], 'P': shots[0]['P'][shots[0]['open']], 'N': shots[0]['N'][shots[0]['open']]},
                             Ws[0])
             settle = 420
+        frames = [(np.array(w['chest'])[:3, :3], np.array(w['neck'])[:3, 3]) for w in Ws]   # carried in the chest
         self.states = cloth.carry(self.cloth, X, keys, np.arange(self.yoke_rows * self.cols), pace,
-                                  loop and len(shots) > 1, margin=self.ease, friction=1.0, damp=2.0, settle=settle)
+                                  loop and len(shots) > 1, margin=self.ease, friction=1.0, damp=2.0, settle=settle,
+                                  frames=frames, rest=100, cycles=2)
         self.warm = (anim, self.states[0], Ws[0])
 
     def update(self, W, fighter):

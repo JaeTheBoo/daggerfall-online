@@ -166,13 +166,13 @@ class Cloth:
             X[a] += corr * wa[:, None]
             X[b] -= corr * wb[:, None]
 
-    def step(self, X, Xp, dt, w, pins, pin_at, surface, wind, margin, friction, damp):
+    def step(self, X, Xp, dt, w, pins, pin_at, surface, wind, margin, friction, damp, gravity=GRAVITY):
         """One step of `dt`: moved on, its lengths kept, its pins sewn, lifted off `surface`. Gives (X, X before)."""
         n = grid_normals(X, self.rows, self.cols)
         v = (X - Xp) / dt
         rel = v - wind
         across, along = self.drag
-        acc = GRAVITY - across * (rel * n).sum(axis=1)[:, None] * n - along * rel
+        acc = gravity - across * (rel * n).sum(axis=1)[:, None] * n - along * rel
         Xn = X + (X - Xp) * math.exp(-damp * dt) + acc * dt * dt
         Xn[pins] = pin_at
         kick = np.zeros_like(X)
@@ -186,16 +186,30 @@ class Cloth:
         return Xn, X + kick
 
 
+def _held(key, R, c):
+    """A key's surfaces, pins and air as the frame (`R` its axes, `c` its origin) it is carried in sees them."""
+    return {**key, 'P': (key['P'] - c) @ R, 'N': key['N'] @ R, 'pin': (key['pin'] - c) @ R, 'wind': key['wind'] @ R,
+            'gravity': GRAVITY @ R}
+
+
 def carry(cloth, X, keys, pins, per_key, loop, margin=0.012, friction=0.35, damp=1.2, settle=420, cycles=3,
-          step_reach=0.006):
+          step_reach=0.006, frames=None, rest=0):
     """`cloth` hung from first guess `X` (its points, rows by columns) and carried through `keys`: each a dict of the
     surfaces it lies on (`P` points, `N` the way out of each, the same points in every key, `open` those open to the
-    air there), where its `pins` are
-    sewn (`pin`), and the air's flow past it (`wind`). It first settles on the first key, its lengths drawn from the
-    guess's to its cut; then it is carried from key to key, `per_key` seconds apart, in steps short enough that the
-    surfaces move no more than `step_reach` a step. A `loop` goes round `cycles` times and gives its last. Gives its
-    points at each key."""
+    air there), where its `pins` are sewn (`pin`), and the air's flow past it (`wind`). It first settles on the first
+    key, its lengths drawn from the guess's to its cut; then it is carried from key to key, `per_key` seconds apart,
+    in steps short enough that the surfaces move no more than `step_reach` a step, and `rest` steps more at each key
+    to come to rest there. A `loop` goes round `cycles` times and gives its last. Gives its points at each key.
+
+    `frames` (one a key, each its axes and origin): it is carried in what holds it (a cloak in the chest), which moves
+    it as it moves, so a body turned or set down elsewhere from key to key, as a sprite's fitted poses are, never
+    throws it; gravity turns in that frame as the body leans."""
     X = np.array(X, float).reshape(-1, 3)
+    if frames is not None:
+        keys = [_held(k, R, c) for k, (R, c) in zip(keys, frames)]
+        X = (X - frames[0][1]) @ frames[0][0]
+    else:
+        keys = [{**k, 'gravity': GRAVITY} for k in keys]
     w = np.ones(len(X))
     w[pins] = 0.0
     k0 = keys[0]
@@ -207,12 +221,19 @@ def carry(cloth, X, keys, pins, per_key, loop, margin=0.012, friction=0.35, damp
     for s in range(settle):
         u = min(1.0, s / grow)
         cloth.ease(X, u * u * (3 - 2 * u))
-        X, Xp = cloth.step(X, Xp, dt0, w, pins, k0['pin'], s0, k0['wind'], margin, friction, damp * 4)
+        X, Xp = cloth.step(X, Xp, dt0, w, pins, k0['pin'], s0, k0['wind'], margin, friction, damp * 4, k0['gravity'])
     n = len(keys)
+
+    def world(x, k):
+        if frames is not None:
+            x = x @ frames[k][0].T + frames[k][1]
+        return x.reshape(cloth.rows, cloth.cols, 3)
+
     if n == 1:   # a still pose: it hangs at rest
         for s in range(160):
-            X, Xp = cloth.step(X, Xp, dt0, w, pins, k0['pin'], s0, k0['wind'], margin, friction, damp * 2)
-        return [X.reshape(cloth.rows, cloth.cols, 3)]
+            X, Xp = cloth.step(X, Xp, dt0, w, pins, k0['pin'], s0, k0['wind'], margin, friction, damp * 2,
+                               k0['gravity'])
+        return [world(X, 0)]
     out = [None] * n
     out[0] = X.copy()
     legs = [(k, (k + 1) % n) for k in range(n)] * cycles if loop else [(k, k + 1) for k in range(n - 1)]
@@ -231,7 +252,12 @@ def carry(cloth, X, keys, pins, per_key, loop, margin=0.012, friction=0.35, damp
             surf = Surface(P, N)
             pin = A['pin'] + (B['pin'] - A['pin']) * u
             wind = A['wind'] + (B['wind'] - A['wind']) * u
-            X, Xp = cloth.step(X, Xp, dt, w, pins, pin, surf, wind, margin, friction, damp)
+            g = A['gravity'] + (B['gravity'] - A['gravity']) * u
+            g *= 9.81 / max(np.linalg.norm(g), 1e-9)
+            X, Xp = cloth.step(X, Xp, dt, w, pins, pin, surf, wind, margin, friction, damp, g)
+        for s in range(rest):   # come to rest at the key, still: a frame shows it hanging, never thrown
+            X, Xp = cloth.step(X, Xp, dt0, w, pins, B['pin'], surf, B['wind'], margin, friction, damp * 4,
+                               B['gravity'])
         if not loop or leg >= len(legs) - n:
             out[b] = X.copy()
-    return [x.reshape(cloth.rows, cloth.cols, 3) for x in out]
+    return [world(x, k) for k, x in enumerate(out)]
