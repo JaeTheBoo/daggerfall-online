@@ -28,8 +28,9 @@ FLAIL = {
     'links': 6.0,        # the chain's links
     'link_len': 0.046,    # a link's outer length
     'link_w': 0.028,     # its outer width
-    'link_t': 0.0058,    # its bar's radius
-    'link_sq': 3.0,      # how square its loop: 2 an oval, more a rounded oblong
+    'link_bar': 0.25,    # its bar's width over its own: Daggerfall's open links, a hole half their width
+    'link_pitch': 0.46,  # how far one link's middle stands from the next's, over a link's length
+    'link_sq': 4.5,      # how square its loop: 2 an oval, more an oblong with rounded corners
     'ball_r': 0.055,      # the ball's radius
     'spikes': 32.0,      # the ball's spikes, some cleared by its sockets and its chain
     'spike_len': 0.02,  # a spike's length past the ball
@@ -38,6 +39,25 @@ FLAIL = {
     'sock_w': 0.27,      # a socket's half-length, radians round the ball
     'sock_h': 0.15,      # its half-width
     'sock_d': 0.9,       # its depth, over its half-width's arc
+}
+
+# the features past the fitted flail's, each nothing (or one, a scale) at its default: a metal's look sets them (LOOK)
+EXTRA = {
+    'ball_tall': 1.0,    # the head's length along the chain over its width: past one an egg
+    'ball_facets': 0.0,  # the head cut in flat facets, this many round it: 0 round
+    'ball_jag': 0.0,     # how far each facet's corner strays in and out, over the radius: a shard of glass
+    'belt': 0.0,         # a raised belt round the head's middle, its half-height over the radius
+    'spike_sides': 8.0,  # a spike's sides: 8 a cone, 4 a pyramid, 3 a shard
+    'spike_sweep': 0.0,  # degrees a spike bends along its length, all one way round the head: a thorn's sweep
+    'spike_vary': 0.0,   # how far a spike's length strays, over its own: crude work
+    'spike_lean': 0.0,   # degrees a spike leans off square to the head, each its own way
+    'horns': 0.0,        # great horns standing round the head's middle, how many
+    'horn_len': 1.2,     # a horn's length over the radius
+    'horn_sweep': 50.0,  # degrees a horn curls toward the head's far end over its length
+    'glow': 0.0,         # the sockets' hollows glow from within (a material of their own)
+    'fer_rings': 0.0,    # raised rings round the ferrule's body, how many
+    'fer_spikes': 0.0,   # spikes standing out round the ferrule's shoulder, how many
+    'haft_bands': 0.0,   # metal bands round the handle under the ferrule, how many
 }
 
 RING = 24                 # points round the handle and the ferrule
@@ -53,9 +73,72 @@ def length(S):
     return S['haft_len'] + S['fer_len']
 
 
+# each metal's flail, in its makers' language as its sword and its axe are: `mul` times the fitted flail's values, `set`
+# its own. Steel's is the fitted flail
+LOOK = {
+    'Steel': {},
+    # common smith's work: a heavy plain ball, stubby four-sided studs, thick links, iron bands on the handle
+    'Iron': {'mul': {'ball_r': 1.08, 'spike_len': 0.85, 'spike_r': 1.5, 'link_w': 1.08},
+             'set': {'sockets': 0.0, 'spikes': 22.0, 'spike_sides': 4.0, 'link_bar': 0.34, 'haft_bands': 2.0}},
+    # slim and ornate: a smaller ball bristling with slender spikes, a beaded belt, a ringed ferrule, fine links
+    'Silver': {'mul': {'ball_r': 0.9, 'spike_len': 1.35, 'spike_r': 0.7, 'fer_len': 1.3},
+               'set': {'sockets': 0.0, 'spikes': 44.0, 'belt': 0.1, 'fer_rings': 3.0, 'link_bar': 0.2}},
+    # Altmer: an egg of a head, long thorns swept round it in a spiral, oval links, a long tapered ferrule
+    'Elven': {'mul': {'ball_r': 0.88, 'spike_len': 1.5, 'spike_r': 0.8, 'fer_len': 1.6, 'link_len': 1.1},
+              'set': {'ball_tall': 1.35, 'sockets': 0.0, 'spikes': 28.0, 'spike_sweep': 40.0, 'link_sq': 2.2,
+                      'link_bar': 0.2, 'fer_rings': 1.0}},
+    # Dwemer: an octagonal head cut in facets and belted, square studs, squared links, a banded ferrule and handle
+    'Dwarven': {'mul': {'spike_len': 0.75, 'spike_r': 1.4, 'fer_len': 1.4},
+                'set': {'ball_facets': 8.0, 'ball_tall': 0.85, 'belt': 0.2, 'spike_sides': 4.0, 'spikes': 20.0,
+                        'link_sq': 9.0, 'link_bar': 0.3, 'fer_rings': 2.0, 'haft_bands': 2.0}},
+    # light and fine: a small head bristling with needles on a long fine chain, a slender handle
+    'Mithril': {'mul': {'ball_r': 0.8, 'spike_len': 1.7, 'spike_r': 0.5, 'link_w': 0.85, 'link_len': 1.12,
+                        'haft_r': 0.88, 'fer_r': 0.9},
+                'set': {'ball_tall': 1.1, 'sockets': 0.0, 'spikes': 48.0, 'link_bar': 0.18}},
+    # dense and heavy: a great ball of blunt studs, a thick belt, heavy links, a banded handle
+    'Adamantium': {'mul': {'ball_r': 1.12, 'spike_len': 0.95, 'spike_r': 2.3, 'link_w': 1.15, 'fer_r': 1.1},
+                   'set': {'spikes': 26.0, 'belt': 0.24, 'link_bar': 0.36, 'fer_rings': 2.0, 'haft_bands': 3.0}},
+    # Dunmer volcanic glass: a jagged head cut in facets, three-sided shards of uneven length, angular links
+    'Ebony': {'mul': {'spike_len': 1.45, 'spike_r': 1.2},
+              'set': {'ball_facets': 7.0, 'ball_jag': 0.12, 'spike_sides': 3.0, 'spike_vary': 0.6, 'spikes': 26.0,
+                      'link_sq': 9.0, 'link_bar': 0.28}},
+    # Orsimer: brutal - a great crude ball of leaning spikes of uneven length, a spiked ferrule, a banded handle
+    'Orcish': {'mul': {'ball_r': 1.1, 'spike_len': 1.3, 'spike_r': 1.25},
+               'set': {'sockets': 4.0, 'spike_sides': 5.0, 'spike_vary': 0.5, 'spike_lean': 18.0, 'fer_spikes': 6.0,
+                       'link_bar': 0.32, 'haft_bands': 2.0}},
+    # Daedric: four great horns curling up the head, its spikes curved, its sockets glowing from within, a horned
+    # ferrule
+    'Daedric': {'mul': {'spike_len': 1.2},
+                'set': {'horns': 4.0, 'horn_len': 1.3, 'spike_sweep': 25.0, 'glow': 1.0, 'fer_spikes': 5.0,
+                        'haft_bands': 2.0}},
+}
+METALS = tuple(LOOK)
+
+
+def shape(S, metal='Steel'):
+    """`metal`'s flail over the fitted shape `S`: the features at nothing, then its values multiplied and its own set."""
+    look = LOOK[metal]
+    out = {**EXTRA, **S}
+    for k, v in look.get('mul', {}).items():
+        out[k] = out[k] * v
+    out.update(look.get('set', {}))
+    return out
+
+
+def materials(metal='Steel'):
+    """The flail's materials, in the order its triangles name them: the metal, the handle's wood, and a glow where its
+    sockets glow."""
+    return ('flailiron', 'flailwood', 'glow') if LOOK[metal].get('set', {}).get('glow') else ('flailiron', 'flailwood')
+
+
+def bar(S):
+    """A link's bar's radius: round, as thick as it is wide."""
+    return S['link_bar'] * S['link_w'] / 2
+
+
 def pitch(S):
-    """How far one link's centre stands from the next's: a link's inner length, the next hooked through its end."""
-    return max(S['link_len'] - 4.0 * S['link_t'], 0.2 * S['link_len'])
+    """How far one link's centre stands from the next's, the next hooked through its end."""
+    return S['link_pitch'] * S['link_len']
 
 
 def _lathe(z, r, caps=(False, False), n=RING):
@@ -82,28 +165,82 @@ def _lathe(z, r, caps=(False, False), n=RING):
 def _handle(S):
     """The wooden handle, from the hand to inside the ferrule, narrowing a little toward it."""
     z = np.linspace(0.0, S['haft_len'] + 0.5 * S['fer_len'], 28)
-    r = S['haft_r'] * (1.0 + (S['haft_end'] - 1.0) * np.clip(z / S['haft_len'], 0.0, 1.0))
-    return _lathe(z, r, caps=(True, False))
+    return _lathe(z, _haft_r(S, z), caps=(True, False))
+
+
+def _haft_r(S, z):
+    return S['haft_r'] * (1.0 + (S['haft_end'] - 1.0) * np.clip(z / S['haft_len'], 0.0, 1.0))
 
 
 def _ferrule(S):
-    """The ferrule: a rolled lip on the wood, a straight body, a rounded shoulder to its top, and the eye on that."""
+    """The ferrule: a rolled lip on the wood, a straight body, a rounded shoulder to its top, and the eye on that; a
+    metal's rings round its body and spikes round its shoulder, and its bands round the handle under it."""
     z0, L, R = S['haft_len'], S['fer_len'], S['fer_r']
     u = np.array([0.0, 0.03, 0.08, 0.14, 0.2, 0.26, 0.8, 0.9, 0.96, 1.0])
     f = np.array([0.86, 1.04, 1.1, 1.08, 1.01, 1.0, 1.0, 0.96, 0.86, 0.66])
-    body = _lathe(z0 + u * L, R * f, caps=(True, True))
+    out = [_lathe(z0 + u * L, R * f, caps=(True, True))]
     top = z0 + L
     er = S['eye_r'] * R
     ez = top + np.array([-0.002, 0.0, 0.25, 0.75, 1.0]) * S['eye_len']
-    eye = _lathe(ez, er * np.array([1.0, 1.0, 0.95, 0.95, 0.75]), caps=(False, True), n=16)
-    return [body, eye]
+    out.append(_lathe(ez, er * np.array([1.0, 1.0, 0.95, 0.95, 0.75]), caps=(False, True), n=16))
+    rings = int(round(S.get('fer_rings', 0.0)))
+    for k in range(rings):   # a bead: a rounded rib standing proud of the body
+        zc = z0 + L * (0.3 + 0.45 * (k + 0.5) / rings)
+        out.append(_lathe(zc + np.array([-1.0, -0.6, 0.0, 0.6, 1.0]) * 0.08 * L,
+                          R * np.array([0.99, 1.07, 1.1, 1.07, 0.99])))
+    spikes = int(round(S.get('fer_spikes', 0.0)))
+    for k in range(spikes):   # out and up from the shoulder
+        a = 2.0 * math.pi * (k + 0.5) / spikes
+        foot = np.array([0.85 * R * math.cos(a), 0.85 * R * math.sin(a), z0 + 0.86 * L])
+        out.append(_cone(foot, np.array([0.8 * math.cos(a), 0.8 * math.sin(a), 0.6]), 0.9 * R, 0.22 * R, 6))
+    for k in range(int(round(S.get('haft_bands', 0.0)))):
+        zc = z0 - 0.03 - 0.07 * k
+        r = float(_haft_r(S, np.array([zc]))[0])
+        out.append(_lathe(zc + np.array([-0.008, -0.006, 0.006, 0.008]), r * np.array([0.98, 1.16, 1.16, 0.98])))
+    return out
+
+
+def _cone(base, d, length_, r, sides, sweep=0.0, toward=None, rings=1):
+    """A spike from `base` along `d`, `length_` long and `r` round at its foot, with `sides` sides, bending `sweep`
+    degrees toward `toward` over its length (in `rings` steps): (vertices, triangles), its foot open (it stands in the
+    surface it grows from)."""
+    u, w = _frame(d)
+    toward = u if toward is None else toward - (toward @ d) * d
+    toward = toward / max(np.linalg.norm(toward), 1e-12)
+    ring = np.linspace(0.0, 2.0 * np.pi, sides, endpoint=False)
+    vs, centre, axis = [], base.astype(np.float64), d.astype(np.float64)
+    step = length_ / rings
+    for i in range(rings + 1):
+        rr = r * (1.0 - i / rings)
+        if i == rings:
+            vs.append(centre[None, :])
+            break
+        a, b = _frame(axis)
+        vs.append(centre + rr * (np.outer(np.cos(ring), a) + np.outer(np.sin(ring), b)))
+        bend = math.radians(sweep) * (2 * i + 1) / (rings * rings)
+        axis = axis * math.cos(bend) + toward * math.sin(bend)
+        axis /= np.linalg.norm(axis)
+        toward = toward - (toward @ axis) * axis
+        toward /= max(np.linalg.norm(toward), 1e-12)
+        centre = centre + axis * step
+    v = np.vstack(vs)
+    t = []
+    for i in range(rings - 1):
+        for k in range(sides):
+            p, q = i * sides + k, i * sides + (k + 1) % sides
+            t += [(p, q, q + sides), (p, q + sides, p + sides)]
+    apex = len(v) - 1
+    last = (rings - 1) * sides
+    t += [(last + k, last + (k + 1) % sides, apex) for k in range(sides)]
+    return v, np.array(t, dtype=np.int64)
 
 
 def _link(S):
     """One link in its own frame: its loop in the XZ plane round its centre, its length along Z, its bar a ring
     swept round the loop. A superellipse loop: `link_sq` 2 an oval, more an oblong with rounded corners."""
-    a = S['link_len'] / 2 - S['link_t']   # the bar's middle line: half its length
-    b = S['link_w'] / 2 - S['link_t']     # and half its width
+    t = bar(S)
+    a = S['link_len'] / 2 - t   # the bar's middle line: half its length
+    b = S['link_w'] / 2 - t     # and half its width
     k = 2.0 / max(S.get('link_sq', 2.0), 1.0)
     s = np.linspace(0.0, 2.0 * np.pi, LINK_PATH, endpoint=False)
     c, n = np.cos(s), np.sin(s)
@@ -115,7 +252,7 @@ def _link(S):
     ph = np.linspace(0.0, 2.0 * np.pi, LINK_SEC, endpoint=False) + np.pi / LINK_SEC
     kb = 2.0 / BAR_SQ   # the bar's section a rounded square: its faces flat, as Daggerfall's links' are
     cs, sn = np.sign(np.cos(ph)) * np.abs(np.cos(ph)) ** kb, np.sign(np.sin(ph)) * np.abs(np.sin(ph)) ** kb
-    v = (P[:, None, :] + S['link_t'] * (cs[None, :, None] * out[:, None, :]
+    v = (P[:, None, :] + t * (cs[None, :, None] * out[:, None, :]
                                          + sn[None, :, None] * np.array([0.0, 1.0, 0.0])))
     v = v.reshape(-1, 3)
     t = []
@@ -147,60 +284,96 @@ def _frame(d):
 
 
 def _ball(S):
-    """The ball in its own frame, its centre at the origin and the chain's end along -Z: a sphere pocked with deep oval
-    sockets, its spikes standing between them. Answers (vertices, triangles)."""
+    """The head in its own frame, its centre at the origin and the chain's end along -Z: a ball pocked with deep oval
+    sockets, its spikes standing between them; or, as a metal's look has it, an egg, a faceted head (jagged, a shard of
+    glass), a belt round its middle, horns, spikes of its own make. Answers (vertices, triangles, material a triangle):
+    0 the metal, 2 a socket's glow."""
     R = S['ball_r']
-    th = np.linspace(0.0, 2.0 * np.pi, BALL_U, endpoint=False)
-    ph = np.linspace(0.0, np.pi, BALL_V + 1)[1:-1]
+    nf = int(round(S.get('ball_facets', 0.0)))
+    nu, nv = (nf, max(nf // 2 + 1, 3)) if nf else (BALL_U, BALL_V)
+    th = np.linspace(0.0, 2.0 * np.pi, nu, endpoint=False)
+    ph = np.linspace(0.0, np.pi, nv + 1)[1:-1]
     d = np.stack([np.outer(np.sin(ph), np.cos(th)), np.outer(np.sin(ph), np.sin(th)),
-                  np.repeat(np.cos(ph)[:, None], BALL_U, 1)], -1).reshape(-1, 3)
+                  np.repeat(np.cos(ph)[:, None], nu, 1)], -1).reshape(-1, 3)
     d = np.vstack([d, [[0.0, 0.0, 1.0], [0.0, 0.0, -1.0]]])
     r = np.full(len(d), R)
-    ns = int(round(S.get('sockets', 0.0)))
-    if ns:
-        for c in _fibonacci(ns, offset=1.3):
-            if c[2] < -0.75:   # never where the chain hangs from it
-                continue
-            u, w = _frame(c)
-            # the socket's elliptic distance: its long side along u
-            x, y = np.arctan2(d @ u, d @ c), np.arctan2(d @ w, d @ c)
-            e = np.sqrt((x / S['sock_w']) ** 2 + (y / S['sock_h']) ** 2)
-            front = (d @ c) > 0
-            bowl = np.where(front & (e < 1.0), np.sqrt(np.maximum(1.0 - e * e, 0.0)), 0.0)
-            r = np.minimum(r, R * (1.0 - S['sock_d'] * S['sock_h'] * bowl))
+    if S.get('ball_jag'):   # each corner its own stray, the same wherever it is shared
+        r *= 1.0 + S['ball_jag'] * np.random.default_rng(17).uniform(-1.0, 1.0, len(d))
+    deep = np.zeros(len(d))   # how far into a socket's hollow
+    ns = int(round(S.get('sockets', 0.0))) if not nf else 0
+    for c in _sockets(ns):
+        u, w = _frame(c)
+        x, y = np.arctan2(d @ u, d @ c), np.arctan2(d @ w, d @ c)   # the socket's elliptic distance, long along u
+        e = np.sqrt((x / S['sock_w']) ** 2 + (y / S['sock_h']) ** 2)
+        bowl = np.where(((d @ c) > 0) & (e < 1.0), np.sqrt(np.maximum(1.0 - e * e, 0.0)), 0.0)
+        r = np.minimum(r, R * (1.0 - S['sock_d'] * S['sock_h'] * bowl))
+        deep = np.maximum(deep, bowl)
+    if S.get('belt'):   # a raised belt: the round lifted over a band about the middle, its edges rounded
+        h = S['belt']
+        lift = np.clip(1.0 - (np.abs(d[:, 2]) / h) ** 6, 0.0, 1.0) * (np.abs(d[:, 2]) < h)
+        r = np.maximum(r, R * (1.0 + 0.1 * lift))
     v = d * r[:, None]
     t = []
-    for i in range(BALL_V - 2):
-        for j in range(BALL_U):
-            p, q = i * BALL_U + j, i * BALL_U + (j + 1) % BALL_U
-            t += [(p, q + BALL_U, q), (p, p + BALL_U, q + BALL_U)]
+    for i in range(nv - 2):
+        for j in range(nu):
+            p, q = i * nu + j, i * nu + (j + 1) % nu
+            t += [(p, q + nu, q), (p, p + nu, q + nu)]
     top, bot = len(d) - 2, len(d) - 1
-    last = (BALL_V - 2) * BALL_U
-    for j in range(BALL_U):
-        t.append((top, j, (j + 1) % BALL_U))
-        t.append((bot, last + (j + 1) % BALL_U, last + j))
-    pieces = [(v, np.array(t, dtype=np.int64))]
-    nk = int(round(S.get('spikes', 0.0)))
-    if nk:
-        sockets = _fibonacci(ns, offset=1.3) if ns else np.zeros((0, 3))
-        for c in _fibonacci(nk):
-            if c[2] < -0.8:   # nor a spike where the chain hangs
-                continue
-            if len(sockets) and (sockets @ c).max() > math.cos(1.6 * S['sock_w']):
-                continue   # no spike in a socket nor on its rim
-            u, w = _frame(c)
-            ring = np.linspace(0.0, 2.0 * np.pi, SPIKE_SIDES, endpoint=False)
-            base = (R * 0.94) * c + S['spike_r'] * (np.outer(np.cos(ring), u) + np.outer(np.sin(ring), w))
-            tip = (R + S['spike_len']) * c
-            sv = np.vstack([base, tip])
-            st = np.array([(k, (k + 1) % SPIKE_SIDES, SPIKE_SIDES) for k in range(SPIKE_SIDES)], dtype=np.int64)
-            pieces.append((sv, st))
-    vs, ts, n0 = [], [], 0
-    for pv, pt in pieces:
+    last = (nv - 2) * nu
+    for j in range(nu):
+        t.append((top, j, (j + 1) % nu))
+        t.append((bot, last + (j + 1) % nu, last + j))
+    t = np.array(t, dtype=np.int64)
+    # a glowing socket's hollow is a material of its own
+    mat = (deep[t].max(axis=1) > 0.2).astype(np.int64) * 2 if S.get('glow') else np.zeros(len(t), dtype=np.int64)
+    if nf:   # each facet flat: its own corners, so it takes the lamp as one face
+        v, t = v[t].reshape(-1, 3), np.arange(3 * len(t)).reshape(-1, 3)
+    pieces = [(v, t, mat)]
+    horns = _horns(S)
+    sockets = _sockets(ns)
+    rng = np.random.default_rng(23)
+    sides = int(round(S.get('spike_sides', SPIKE_SIDES)))
+    for c in _fibonacci(int(round(S.get('spikes', 0.0)))):
+        vary, lean = rng.uniform(-1.0, 1.0), rng.uniform(0.0, 2.0 * math.pi)
+        if c[2] < -0.8:   # nor a spike where the chain hangs
+            continue
+        if len(sockets) and (sockets @ c).max() > math.cos(1.6 * S['sock_w']):
+            continue   # no spike in a socket nor on its rim
+        if len(horns) and (horns @ c).max() > math.cos(0.55):
+            continue   # nor at a horn's foot
+        u, w = _frame(c)
+        a = math.radians(S.get('spike_lean', 0.0))
+        dd = c * math.cos(a) + (u * math.cos(lean) + w * math.sin(lean)) * math.sin(a)
+        swirl = np.cross([0.0, 0.0, 1.0], c)
+        sv, st = _cone(R * 0.94 * c, dd, (0.06 * R + S['spike_len']) * (1.0 + S.get('spike_vary', 0.0) * vary),
+                       S['spike_r'], sides, S.get('spike_sweep', 0.0), swirl if np.linalg.norm(swirl) > 1e-6 else u,
+                       rings=3 if S.get('spike_sweep') else 1)
+        pieces.append((sv, st, np.zeros(len(st), dtype=np.int64)))
+    for c in horns:   # a horn curls toward the head's far end
+        hv, ht = _cone(R * 0.9 * c, c, S.get('horn_len', 1.2) * R, 0.34 * R, 10, S.get('horn_sweep', 50.0),
+                       np.array([0.0, 0.0, 1.0]), rings=6)
+        pieces.append((hv, ht, np.zeros(len(ht), dtype=np.int64)))
+    vs, ts, ms, n0 = [], [], [], 0
+    for pv, pt, pm in pieces:
         vs.append(pv)
         ts.append(pt + n0)
+        ms.append(pm)
         n0 += len(pv)
-    return np.concatenate(vs), np.concatenate(ts)
+    v = np.concatenate(vs)
+    v[:, 2] *= S.get('ball_tall', 1.0)
+    return v, np.concatenate(ts), np.concatenate(ms)
+
+
+def _sockets(n):
+    """The sockets' middles: spread over the head, none where the chain hangs from it."""
+    return np.array([c for c in _fibonacci(n, offset=1.3) if c[2] >= -0.75]).reshape(-1, 3) if n else np.zeros((0, 3))
+
+
+def _horns(S):
+    """The horns' feet: round the head's middle, a little toward its far end, evenly apart."""
+    n = int(round(S.get('horns', 0.0)))
+    a = 2.0 * np.pi * (np.arange(n) + 0.25) / max(n, 1)
+    return np.stack([np.cos(a) * 0.94, np.sin(a) * 0.94, np.full(n, 0.34)], axis=1) if n else np.zeros((0, 3))
 
 
 EYE_TURN = 75.0   # degrees the first link may turn off the handle's line: the ferrule's top holds it up
@@ -213,8 +386,8 @@ def chain_curve(S, swing=0.0, curl=0.0, sway=0.0):
     stands on it and the chain turns over the rim past it. Past the first link the chain runs at `swing`, turns `curl`
     degrees more in that plane over its length, and `sway` degrees out of it toward +Y."""
     n = int(round(S['links']))
-    a, p = S['link_len'] / 2 - S['link_t'], pitch(S)
-    L = a + (n - 1) * p + a + S['ball_r']
+    a, p = S['link_len'] / 2 - bar(S), pitch(S)
+    L = a + (n - 1) * p + a + S['ball_r'] * S.get('ball_tall', 1.0)
     s = np.linspace(0.0, L, CHAIN_STEPS + 1)
     s1 = min(a + p / 2, L)   # the first link's far end
     u = np.clip((s - s1) / max(L - s1, 1e-9), 0.0, 1.0)
@@ -225,7 +398,7 @@ def chain_curve(S, swing=0.0, curl=0.0, sway=0.0):
     d = np.stack([np.sin(th) * np.cos(ph), np.sin(ph), np.cos(th) * np.cos(ph)], axis=1)
     mid = 0.5 * (d[1:] + d[:-1])
     P = np.vstack([np.zeros(3), np.cumsum(mid * (L / CHAIN_STEPS), axis=0)])
-    P += [0.0, 0.0, S['haft_len'] + S['fer_len'] + S['eye_len'] - S['link_t']]
+    P += [0.0, 0.0, S['haft_len'] + S['fer_len'] + S['eye_len'] - bar(S)]
     return P, d, L
 
 
@@ -241,7 +414,7 @@ def _place(S, swing=0.0, curl=0.0, sway=0.0):
     """Each link's and the ball's place on the chain's curve: a list of (3 x 3 rotation, centre)."""
     P, d, L = chain_curve(S, swing, curl, sway)
     n = int(round(S['links']))
-    a, p = S['link_len'] / 2 - S['link_t'], pitch(S)
+    a, p = S['link_len'] / 2 - bar(S), pitch(S)
     out = []
     side = np.array([0.0, 1.0, 0.0])   # the curve's plane's normal: an even link lies across it, an odd one in it
     for k in range(n):
@@ -266,7 +439,7 @@ _PARTS = {}   # the flail's pieces at rest for a shape: (handle and ferrule's ve
 
 
 def _pieces(S):
-    key = tuple(sorted((k, round(float(v), 7)) for k, v in S.items() if k in FLAIL))
+    key = tuple(sorted((k, round(float(v), 7)) for k, v in S.items() if k in FLAIL or k in EXTRA))
     if key not in _PARTS:
         if len(_PARTS) > 64:
             _PARTS.clear()
@@ -278,19 +451,20 @@ def _pieces(S):
 
 def flail(S, swing=0.0, curl=0.0, sway=0.0):
     """The flail's (vertices, triangles, material a triangle) with its chain at `swing`, `curl` and `sway`: material 0
-    the metal, 1 the handle's wood. The vertices keep one order whatever the joints, so a pose moves them in place."""
-    fixed, (lv, lt), (bv, bt) = _pieces(S)
-    pieces = list(fixed)
+    the metal, 1 the handle's wood, 2 a socket's glow. The vertices keep one order whatever the joints, so a pose moves
+    them in place."""
+    fixed, (lv, lt), (bv, bt, bm) = _pieces(S)
+    pieces = [(v, t, np.full(len(t), m, dtype=np.int64)) for v, t, m in fixed]
     places = _place(S, swing, curl, sway)
     for Rm, c in places[:-1]:
-        pieces.append((lv @ Rm.T + c, lt, 0))
+        pieces.append((lv @ Rm.T + c, lt, np.zeros(len(lt), dtype=np.int64)))
     Rm, c = places[-1]
-    pieces.append((bv @ Rm.T + c, bt, 0))
+    pieces.append((bv @ Rm.T + c, bt, bm))
     vs, ts, ms, base = [], [], [], 0
     for v, t, m in pieces:
         vs.append(v)
         ts.append(t + base)
-        ms.append(np.full(len(t), m, dtype=np.int64))
+        ms.append(m)
         base += len(v)
     return np.concatenate(vs), np.concatenate(ts), np.concatenate(ms)
 
@@ -403,15 +577,15 @@ JOINTS = (('swing', 10.0, (-20.0, 185.0), 40.0, 0.0),
           ('sway', 8.0, (-90.0, 90.0), 35.0, 0.0))
 
 # what the shape fit adjusts (fpfit.py --shape), its steps and its bounds; the handle's length is the depths' to set
-# a socket's depth is its shadow's, and a spike's length its own: the spikes stand where they will, not where
-# Daggerfall's do, so the outline would only shorten them
-FIT_KEYS = ('focal', 'haft_r', 'haft_end', 'fer_len', 'fer_r', 'link_len', 'link_w', 'link_t', 'ball_r', 'spike_r',
+# a socket's depth is its shadow's, a spike's length and a link's bar their own: the spikes and links stand where they
+# will, not where Daggerfall's do, so the outline would only shorten the spikes and close the links
+FIT_KEYS = ('focal', 'haft_r', 'haft_end', 'fer_len', 'fer_r', 'link_len', 'link_w', 'link_pitch', 'ball_r', 'spike_r',
             'sock_w', 'sock_h')
 FIT_STEP = {'haft_end': 0.04, 'fer_len': 0.006, 'fer_r': 0.002, 'eye_len': 0.003, 'eye_r': 0.05, 'link_len': 0.005,
-            'link_w': 0.003, 'link_t': 0.0008, 'link_sq': 0.3, 'ball_r': 0.004, 'spike_len': 0.003, 'spike_r': 0.001,
+            'link_w': 0.003, 'link_pitch': 0.03, 'link_sq': 0.3, 'ball_r': 0.004, 'spike_len': 0.003, 'spike_r': 0.001,
             'sock_w': 0.03, 'sock_h': 0.02, 'sock_d': 0.05}
 FIT_BOUNDS = {'haft_end': (0.6, 1.3), 'fer_len': (0.02, 0.15), 'fer_r': (0.012, 0.05), 'eye_len': (0.004, 0.04),
-              'eye_r': (0.2, 0.8), 'link_len': (0.025, 0.12), 'link_w': (0.015, 0.07), 'link_t': (0.002, 0.014),
+              'eye_r': (0.2, 0.8), 'link_len': (0.025, 0.12), 'link_w': (0.015, 0.07), 'link_pitch': (0.3, 0.7),
               'link_sq': (2.0, 6.0), 'ball_r': (0.02, 0.12), 'spike_len': (0.005, 0.06), 'spike_r': (0.003, 0.02),
               'sock_w': (0.08, 0.5), 'sock_h': (0.05, 0.35), 'sock_d': (0.0, 1.5)}
 
@@ -509,10 +683,18 @@ def iron(name, S):
         return op('MULTIPLY', op('GREATER_THAN', x, lo), op('LESS_THAN', x, hi))
     xyz = nt.nodes.new('ShaderNodeSeparateXYZ')
     L.new(at.outputs['Vector'], xyz.inputs[0])
-    centre = node('ShaderNodeVectorMath')   # how far from the ball's centre, at rest (the chain hangs straight up)
-    centre.operation = 'DISTANCE'
-    L.new(at.outputs['Vector'], centre.inputs[0])
-    centre.inputs[1].default_value = (0.0, 0.0, float(chain_curve(S)[0][-1][2]))
+    # how far from the head's centre at rest (the chain hangs straight up), an egg's length taken out
+    off = node('ShaderNodeVectorMath')
+    off.operation = 'SUBTRACT'
+    L.new(at.outputs['Vector'], off.inputs[0])
+    off.inputs[1].default_value = (0.0, 0.0, float(chain_curve(S)[0][-1][2]))
+    egg = node('ShaderNodeVectorMath')
+    egg.operation = 'MULTIPLY'
+    L.new(off.outputs['Vector'], egg.inputs[0])
+    egg.inputs[1].default_value = (1.0, 1.0, 1.0 / S.get('ball_tall', 1.0))
+    centre = node('ShaderNodeVectorMath')
+    centre.operation = 'LENGTH'
+    L.new(egg.outputs['Vector'], centre.inputs[0])
     R = S['ball_r']
     ferrule = between(xyz.outputs['Z'], S['haft_len'] - 0.002, S['haft_len'] + S['fer_len'] * 0.97)
     chain = between(xyz.outputs['Z'], S['haft_len'] + S['fer_len'] + S['eye_len'], chain_curve(S)[0][-1][2] - R * 0.9)
@@ -544,7 +726,13 @@ def iron(name, S):
     hollow = nt.nodes.new('ShaderNodeMix')
     hollow.data_type = 'RGBA'
     hollow.blend_type = 'MULTIPLY'
+    # only a head with sockets: a faceted head's flat faces lie under its round too, and are no hollow
+    hollows = int(round(S.get('sockets', 0.0))) and not S.get('ball_facets')
     L.new(ball, hollow.inputs['Factor'])
+    hollow.inputs['Factor'].default_value = 1.0
+    if not hollows:
+        nt.links.remove(hollow.inputs['Factor'].links[0])
+        hollow.inputs['Factor'].default_value = 0.0
     L.new(ramp.outputs['Color'], hollow.inputs['A'])
     tint = nt.nodes.new('ShaderNodeCombineColor')
     for k in range(3):

@@ -82,14 +82,18 @@ enhanced climb draws on the wall, opening and closing. It is the sprite forge's 
   not rigid, so the pose's joints hang it: it runs `swing` degrees off the handle's line (the roll turns its plane about
   the handle), bends `curl` degrees more along its length, and `sway` out of that plane. Its first link stands on the
   ferrule, turned no further than the rim lets it (`EYE_TURN`), and the chain turns over the rim past it. Each link is
-  rigid and hooked through the last, alternately face-on and edge-on. The ball hangs from the last link. The fitter and
-  the renderer move the same vertices (`flails.posed`).
+  rigid and hooked through the last, alternately face-on and edge-on. A link is an open oblong, as Daggerfall's are:
+  its round bar a quarter of its width (`link_bar`), its hole half. Its middle stands a share of its length from the
+  next's (`link_pitch`). The ball hangs from the last link. The fitter and the renderer move the same vertices
+  (`flails.posed`).
 - **The flail's fit.** The wood weighs as much as the metal in its score (`fpmodel.py` `weights`): the chain is thin,
   and a handle laid where Daggerfall drew the chain fills the chain's outline. A frame with no pose is seeded by the
   flail's own read (`flails.seeds`). Where the wood shows, the ferrule stands past the wood's end nearer the metal,
   its depth from the wood's width. Where it does not, the ferrule stands just past the canvas edge the chain runs into.
   The handle runs back from there to the hand, leaning toward the eye a little. Each seed is tried at every roll, swing
-  and curl of a grid (`fpfit.py` `grid_seeds`), and the best few are fitted.
+  and curl of a grid (`fpfit.py` `grid_seeds`), and the best few are fitted. A link's bar, a spike's length and a
+  socket's depth are measured off Daggerfall's frames, not fitted: the forge's links and spikes never stand exactly
+  where Daggerfall's do, so the outline alone would close the links and shorten the spikes.
 - **The flail's look.** Its iron is cast (`flails.iron`): a granular grain a pixel or two across, raised in its bump, and
   a sheen; the ferrule is wound in fine bands, and the chain's drawn links are smooth. A spike casts no shadow on the
   ball, as none does in Daggerfall's frames. The handle's wood is flat-sawn (`flails.wood`): growth rings leaning off
@@ -98,14 +102,25 @@ enhanced climb draws on the wall, opening and closing. It is the sprite forge's 
 - **The flail's records.** Daggerfall's strike right and strike down right are its strike left and strike down left
   flipped, on canvases of the same sizes: WEAPON06's records 4 and 5 mirror 3 and 2.
 - **The metals' frames.** `tools/sprite-forge/fpmetals.py` renders WEAPON04's frames once for each other metal, at the
-  same poses, lights and grade, with that metal's blade in hand, and WEAPON08's with that metal's axe
-  (`--weapon battleaxe`). A daedric vein's glow is a material of its own, never grey, so it keeps its colour. Its
+  same poses, lights and grade, with that metal's blade in hand, WEAPON08's with that metal's axe
+  (`--weapon battleaxe`) and WEAPON06's with that metal's flail (`--weapon flail`). A daedric vein's glow is a material of its own, never grey, so it keeps its colour. Its
   strength is set against the archive's exposure, so it is one colour in every archive.
 - **Each metal's axe.** `axes.py` `LOOK` gives each metal an axe of its own: it multiplies the fitted axe's sizes and
   sets its own features, so a record drawn in a shape of its own keeps its proportions. Iron is heavy and plain, its
   poll squared. Silver is slim, spurred and beaded. Elven sweeps up, its back a curling fluke. Dwarven is squared, its
   edge straight. Mithril is light, its back a needle. Adamantium is a thick wedge. Ebony is jagged black glass.
   Orcish is a horned crescent, notched, its back hooked down. Daedric is horned, barbed and veined with glow.
+- **Each metal's flail.** `flails.py` `LOOK` gives each metal a flail of its own, its sizes the fitted flail's
+  multiplied and its features set (`EXTRA`, each nothing at its default). Iron is a heavy plain ball of stubby
+  four-sided studs on thick links, its handle banded. Silver bristles with slender spikes, beaded round its middle,
+  its ferrule ringed. Elven is an egg of a head, long thorns swept round it in a spiral, on oval links. Dwarven is an
+  octagonal head cut in facets and belted, studded with square pyramids, on squared links. Mithril is a small head
+  bristling with needles on a long fine chain. Adamantium is a great ball of broad blunt studs, belted, on heavy links.
+  Ebony is a jagged head of black glass, its shards uneven. Orcish is a crude ball of leaning spikes of uneven length,
+  its ferrule spiked. Daedric has four great horns curling up its head, curved spikes and sockets glowing from within.
+- **A flail's iron, a metal's.** The iron tells its pieces apart by where they lie at rest, so each metal's is made
+  over that metal's flail (`fpmetals.py` `wield`): its ferrule's bands, its smooth chain, its head's grain and its
+  sockets' dark hollows. A faceted head has no hollows: its flat faces lie under its round, and are no sockets.
 - **The armour sets.** `tools/sprite-forge/fparmour.py` renders WEAPON10's frames once for each of the twelve armour
   sets, at the same poses, lights and grade, in the third-person sets' hand (`armour.py` `STYLE`). A plate gauntlet is
   a leather glove under plates: a lame over each finger's and the thumb's bones, three over the back of the hand, a
@@ -250,6 +265,7 @@ python -I tools/sprite-forge/fpforge.py --spec tools/sprite-forge/specs/WEAPON04
   --out public/art/studio/forge/WEAPON04
 python -I tools/sprite-forge/fpmetals.py --out public/art/studio/forge/WEAPON04
 python -I tools/sprite-forge/fpmetals.py --weapon battleaxe --out public/art/studio/forge/WEAPON08
+python -I tools/sprite-forge/fpmetals.py --weapon flail --out public/art/studio/forge/WEAPON06
 python -I tools/sprite-forge/fparmour.py --out public/art/studio/forge/WEAPON10
 ```
 
@@ -285,8 +301,8 @@ DFU has no art of its own between the mods' frames and the classic ones.
 ## Code and tests
 
 - `tools/sprite-forge/` - `fpforge.py`, `fpfit.py`, `fprefine.py`, `fpcolour.py`, `fpmodel.py`, `fparm.py`, `fphand.py`,
-  `fpstage.py`, `fpmetals.py` and `blades.py` (each metal's blade), `axes.py` (the battleaxe), `flails.py` (the flail),
-  `fparmour.py` (each armour set's gauntlets and boots), and the tables beside `specs/WEAPON04.json`,
+  `fpstage.py`, `fpmetals.py` and `blades.py` (each metal's blade), `axes.py` (the battleaxe), `flails.py` (the flail
+  and each metal's), `fparmour.py` (each armour set's gauntlets and boots), and the tables beside `specs/WEAPON04.json`,
   `specs/WEAPON06.json`, `specs/WEAPON08.json`, `specs/WEAPON10.json` and `specs/CLIMB.json` (keys among them);
   `reference.mjs` reads a CIF archive, and a spec's pictures, too
 - `public/art/studio/forge/WEAPON04/`, `public/art/studio/forge/WEAPON06/`, `public/art/studio/forge/WEAPON08/`,
@@ -299,8 +315,8 @@ DFU has no art of its own between the mods' frames and the classic ones.
   only where metal is drawn), the mirrors, the listing, the snap, the ask, the poses and tables in bounds, the
   reference kept out of the repo, and (ARENA2) the canvases against each archive and each weapon worn and dyed;
   `tools/mutants/fpforge.json`
-- `test/combat/forge_metals.test.js` - each metal's own frames of the long blade and the battleaxe, the studio serving a
-  metal its own or the shared one, and (ARENA2) the first-person weapon asking for its metal
+- `test/combat/forge_metals.test.js` - each metal's own frames of the long blade, the battleaxe and the flail, the studio
+  serving a metal its own or the shared one, and (ARENA2) the first-person weapon asking for its metal
 - `src/combat/fistArmour.js` - the sets the fists and kicks wear, a record's set and dye;
   `test/combat/fist_armour.test.js` - each set's frames, the worn pieces read, a record's set and dye, the listing and
   the ask, and (ARENA2) the fists asking and dyeing each record by its piece

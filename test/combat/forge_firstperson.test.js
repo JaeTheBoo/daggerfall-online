@@ -313,7 +313,8 @@ test('FP9: the shape, the lamp and the grade - finite, in bounds, each grade cur
     }
     if (spec.weapon === 'flail') {   // links enough to hang, a handle longer than its chain, a ball broader than a link
       assert.ok(Number.isInteger(S.links) && S.links >= 3, `${spec.archive}: ${S.links} links`);
-      assert.ok(S.haft_len > S.links * (S.link_len - 4 * S.link_t), 'a handle longer than the chain');
+      assert.ok(S.haft_len > S.links * S.link_len * S.link_pitch, 'a handle longer than the chain');
+      assert.ok(S.link_bar > 0 && S.link_bar < 0.5, 'a link open in its middle');
       assert.ok(S.ball_r > S.link_w && S.fer_r > S.haft_r * S.haft_end, 'a ball broader than a link, a ferrule over the wood');
     }
     const { records: ownLights = {}, ...L } = table(spec, 'light');
