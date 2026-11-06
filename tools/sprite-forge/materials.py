@@ -90,6 +90,47 @@ def chain(name, dark, light, around=11.0, rows=95.0, rough=0.45):
     return m
 
 
+def scales(name, dark, light, around=18.0, rows=32.0, rough=0.4):
+    """Scales: rows of rounded scales round the part's own axis (object Z), `around` a row and `rows` rows a metre,
+    each row half a scale along from the last, each hanging over the row under it: lit across its rounded foot,
+    darkening up it, in shadow under the foot of the scale above."""
+    m, b = _principled(name, light, metal=0.3, rough=rough)
+    nt = m.node_tree
+    L = nt.links
+
+    def op(kind, a, b_=None):
+        n = nt.nodes.new('ShaderNodeMath')
+        n.operation = kind
+        for i, v in enumerate((a, b_)):
+            if v is None:
+                continue
+            if isinstance(v, (int, float)):
+                n.inputs[i].default_value = float(v)
+            else:
+                L.new(v, n.inputs[i])
+        return n.outputs[0]
+    xyz = nt.nodes.new('ShaderNodeSeparateXYZ')
+    L.new(_rest(nt), xyz.inputs[0])
+    ang = op('ARCTAN2', xyz.outputs['Y'], xyz.outputs['X'])
+    V = op('MULTIPLY', xyz.outputs['Z'], rows)
+    row = op('FLOOR', V)
+    U = op('ADD', op('MULTIPLY', ang, around / (2 * math.pi)), op('MULTIPLY', op('MODULO', row, 2.0), 0.5))
+    fu = op('SUBTRACT', op('FRACT', U), 0.5)
+    t = op('FRACT', op('SUBTRACT', V, op('MULTIPLY', op('POWER', op('MULTIPLY', fu, 2.0), 2.0), 0.45)))
+    ramp = nt.nodes.new('ShaderNodeValToRGB')
+    els = ramp.color_ramp.elements
+    els[0].position, els[0].color = 0.08, (*light, 1)
+    els[1].position, els[1].color = 0.92, (*dark, 1)
+    L.new(t, ramp.inputs['Fac'])
+    L.new(ramp.outputs['Color'], b.inputs['Base Color'])
+    bump = nt.nodes.new('ShaderNodeBump')
+    bump.inputs['Strength'].default_value = 0.6
+    bump.inputs['Distance'].default_value = 0.004
+    L.new(op('SUBTRACT', 1.0, t), bump.inputs['Height'])
+    L.new(bump.outputs['Normal'], b.inputs['Normal'])
+    return m
+
+
 WIRE = (0.52, 0.4)   # the ring's wire: its middle and half its width, as shares of the ring's reach
 
 

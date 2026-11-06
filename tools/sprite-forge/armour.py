@@ -72,10 +72,12 @@ STYLE = {
                          'fauld': 'back',
                          'paul': {'make': 'round', 'size': 1.0, 'lames': 1, 'smooth': True, 'stretch': (1.5, 1.05, 0.5),
                                   'point': True}}},
-    'Elven': {'under': ('cloth', (52, 62, 40)), 'keel': 0.008, 'gap': 0.01, 'thick': 0.005, 'lames': 2,
+    # elven gold (its own colours, `SET_GRADE`): layered plate, a spiral boss on each shoulder, forearm and knee, a
+    # skirt of copper-red scales to the knee under leaf tassets, over a dark red tunic
+    'Elven': {'under': ('cloth', (88, 40, 30)), 'keel': 0.008, 'gap': 0.01, 'thick': 0.005, 'lames': 2,
               'teeth': (0.035, 6), 'edge': 0.005, 'gorget': True, 'muscle': 0.6, 'helm': 'elven',
-              'toe': 'point',
-              'paul': {'make': 'swept', 'size': 0.95, 'lames': 3, 'point': True, 'ridge': True}},
+              'toe': 'point', 'spirals': True, 'skirt': 'scales', 'chevrons': 3, 'trimlines': True,
+              'paul': {'make': 'swept', 'size': 1.25, 'lames': 3, 'point': True, 'ridge': True, 'smooth': True}},
     'Dwarven': {'under': 'mail', 'section': ('square', 4), 'gap': 0.014, 'thick': 0.007, 'lames': 2, 'edge': 0.007,
                 'muscle': 0.7, 'boss': True, 'strips': True, 'gorget': True, 'helm': 'dwarven', 'toe': 'square',
                 'paul': {'make': 'square', 'size': 1.08, 'lames': 3}},
@@ -133,7 +135,7 @@ COVERAGE = {'Leather': {'arms': None, 'tassets': False, 'cuisse': False, 'bare_a
          'Iron': {'cuisse': False, 'tassets': False},
          'Steel': {'cuisse': False, 'tassets': False},
          'Silver': {'arms': None, 'tassets': False, 'cuisse': False, 'bare_arms': True},
-         'Elven': {'arms': None, 'tassets': False, 'cuisse': False},
+         'Elven': {'cuisse': False},
          'Mithril': {'arms': 'couter', 'tassets': False, 'cuisse': False},
          'Orcish': {'arms': None, 'cuisse': False, 'bare_arms': True}}
 for _m in STYLE:
@@ -149,7 +151,7 @@ for _m in STYLE:
 # A fifth is the shade plate's own roughness: steel's breastplate a soft dark sheen, so its carving's lit tops read
 # and no gloss blooms across its top
 FINISH = {'Leather': (0.4, 0.4, 1.0), 'Chain': (0.4, 0.4, 1.0), 'Iron': (0.4, 0.32, 1.3),
-          'Steel': (0.4, 0.5, 1.3, 0.8, 0.85), 'Silver': (0.4, 0.42, 1.45, 0.5, 0.6), 'Elven': (0.4, 0.18, 1.4),
+          'Steel': (0.4, 0.5, 1.3, 0.8, 0.85), 'Silver': (0.4, 0.42, 1.45, 0.5, 0.6), 'Elven': (0.35, 0.32, 0.55),
           'Dwarven': (0.4, 0.26, 0.6), 'Mithril': (0.8, 0.18, 1.2), 'Adamantium': (0.8, 0.22, 0.65),
           'Ebony': (0.75, 0.12, 1.2), 'Orcish': (0.75, 0.42, 0.6), 'Daedric': (0.4, 0.22, 0.45)}
 # the plate's light, share for share (our steel's at those shares), onto the brightness Daggerfall's guard draws
@@ -165,12 +167,20 @@ METAL_SHADOW = 41
 # drawn in (TEXTURE.488): its rings bright, the gaps between them dark, never half lost in shadow as the plate's grade
 # would leave it
 MAIL_GRADE = {'lum': [[19.0, 62.0, 81.3, 105.7, 135.3, 173.7, 255.0], [19.0, 19.0, 31.0, 53.3, 99.0, 147.0, 220.0]]}
+SCALES = ((40, 16, 8), (150, 70, 40))   # elven skirt's scales, their shade and their lit feet (sRGB)
 # a set's own grades, by class, over those for its layers alone (layers.py). Silver's ramp starts at a light blue-grey,
 # so what the grades leave under the band would jump from light silver to black: its mail is kept on the band, and its
 # plate's mid shade, so only its deepest shadow is black
 SET_GRADE = {'Silver': {
     'armourmail': {'lum': [[19.0, 62.0, 81.3, 105.7, 135.3, 173.7, 255.0], [19.0, 44.0, 51.0, 67.0, 110.0, 162.0, 220.0]]},
-    'metal': {'lum': [[39.3, 79.7, 134.3, 170.3, 197.3, 219.3, 255.0], [19.0, 19.0, 44.0, 58.0, 87.0, 147.0, 220.0]]}}}
+    'metal': {'lum': [[39.3, 79.7, 134.3, 170.3, 197.3, 219.3, 255.0], [19.0, 19.0, 44.0, 58.0, 87.0, 147.0, 220.0]]}},
+    # elven gold in its own colours, not the dye's: Daggerfall's elven ramp is silver's pale white. Brightness onto the
+    # palette's own warm golds (ART_PAL.COL 191, 189, 44, 29, 24, 21, 18, 15, 13, 5, 1, 226): umber shade, amber gold
+    # and a pale glint, apart from dwarven's yellow; never grey, so the game lays no dye on it
+    'Elven': {'metal': {'ramp': [[40.0, 90.0, 130.0, 160.0, 185.0, 205.0, 220.0, 232.0, 242.0, 248.0, 253.0, 255.0],
+                                 [[35, 23, 11], [59, 39, 19], [91, 67, 38], [137, 112, 66], [164, 130, 67], [185, 148, 76],
+                                  [206, 159, 73], [228, 178, 80], [247, 189, 79], [255, 206, 90], [255, 229, 129],
+                                  [254, 235, 170]]]}}}
 # the armour's leather onto Daggerfall's, share for share: its boots run from the ramp's darkest to a lit tan, where
 # a matte render's leather sits in a narrow middle (raw brightness at each share, then Daggerfall's at the same share)
 LEATHER_GRADE = {'lum': [[0.0, 5.0, 31.0, 48.0, 60.0, 70.0, 85.0, 103.0, 255.0],
@@ -228,6 +238,8 @@ def palette(material, M):
             b = out['glow'].node_tree.nodes['Principled BSDF']
             b.inputs['Emission Color'].default_value = (*lin(glow), 1)
             b.inputs['Emission Strength'].default_value = 6.0
+    if STYLE[material].get('skirt') == 'scales':   # copper-red scales, lit at their feet
+        out['scales'] = materials.scales(f'leather.{material}.scales', lin(SCALES[0]), lin(SCALES[1]))
     out.setdefault('glow', out['trim'])
     out.setdefault('shade', out['plate'])
     under = STYLE[material].get('under', 'mail')
@@ -458,19 +470,20 @@ def undersuit(fit, mat):
     return out
 
 
-def mailskirt(fit, mat):
-    """A skirt of mail under the plate from the waist to mid-thigh, hanging looser as it falls: the body's own
-    surface over the hips and the thighs' tops, out past the under-suit, so it moves with the legs."""
+def mailskirt(fit, mat, slot='mail', foot=0.74):
+    """A skirt of mail (or another `slot`'s: elven scales) under the plate from the waist to mid-thigh (to `foot`),
+    hanging looser as it falls: the body's own surface over the hips and the thighs' tops, out past the under-suit,
+    so it moves with the legs."""
     body = fit.body
     z = body.rest[:, 2]
     leg = np.char.startswith(fit.piece.astype(str), 'leg_')
-    mask = ((fit.piece == 'torso') & (z < 1.06)) | (leg & (z > 0.74))
+    mask = ((fit.piece == 'torso') & (z < 1.06)) | (leg & (z > foot))
     push = SKIRT_PUSH + 0.05 * np.clip(1.02 - z, 0.0, None)
     sub = body.alpha[mask]
 
     def axis(p):
         return sum((sub[:, k:k + 1] * ax(p) for k, ax in enumerate(body.axes) if ax is not None), 0.0 * p)
-    return body.shell('armour_skirt', mat['mail'], mask, push, axis=axis)
+    return body.shell('armour_skirt', mat[slot], mask, push, axis=axis)
 
 
 # -- the cuirass
@@ -531,6 +544,14 @@ def cuirass(parts, fit, mat):
             sg = fit.band(torso, np.linspace(1.46, 1.19, 8), gap + thick + 0.001,
                           th=np.linspace(at - 0.14, at + 0.14, 5), bulge=sculpt)
             solid(chest, sg, 0.007, S_TRIM, closed=False)
+    if s.get('chevrons'):   # elven: ridges in a V down the breast, each a line of the culture's trim
+        for k in range(s['chevrons']):
+            zc = 1.33 - 0.065 * k
+            t = np.linspace(front - 1.05, front + 1.05, 23)
+            zs = zc + 0.075 * np.abs(t - front)
+            pts = np.array([fit.band(torso, [z], gap + thick + 0.002, th=[tt], bulge=sculpt)[0, 0]
+                            for z, tt in zip(zs, t)])
+            tube(chest, pts, 0.0045, S_TRIM, n=5)
     if s.get('boss'):   # the dwarves' gear-boss on the breast
         _boss(chest, fit.band(torso, [1.33], gap + 0.004, th=[front])[0, 0], 0.07)
     if s.get('plackart'):   # a plate over the breastplate's foot, its top drawn up to a point
@@ -715,6 +736,23 @@ def _boss(mesh, p, r):
 
 # -- the pauldrons
 
+def _spiral(mesh, c, n, r, slot=S_PLATE):
+    """A spiral boss raised on a plate at `c`, facing `n`, `r` across its ring: a ring round a domed heart and a
+    scroll winding out between them, so at a sprite's size it reads as a bright ring and a dot."""
+    n = np.asarray(n, float) / max(np.linalg.norm(n), 1e-9)
+    u = np.cross(n, (0.0, 0.0, 1.0) if abs(n[2]) < 0.9 else (1.0, 0.0, 0.0))
+    u /= np.linalg.norm(u)
+    w = np.cross(n, u)
+    at = lambda t, rr, lift: c + n * lift + rr * (math.cos(t) * u + math.sin(t) * w)   # noqa: E731
+    ts = np.linspace(0, TAU, 19)[:-1]   # on a dark sunk disc, so gold on gold still reads at a sprite's size
+    solid(mesh, np.array([[at(t, r * 0.05, 0.0008) for t in ts], [at(t, r * 1.1, 0.0008) for t in ts]]), 0.0008,
+          S_DARK, closed=True, inward=c - n * 0.02)
+    tube(mesh, [at(t, r, 0.002) for t in ts], r * 0.17, slot, n=5, closed=True)
+    dome(mesh, c + n * 0.001, r * 0.34, n, slot)
+    tube(mesh, [at(t, r * (0.34 + 0.55 * k / 18), 0.0025) for k, t in enumerate(np.linspace(0, 3 * math.pi, 19))],
+         r * 0.11, slot, n=4)
+
+
 def _on_shell(c, radii, R, lat, lon, out=0.0):
     """Points on a pauldron's shell (an ellipsoid about `c`, turned by `R`) at latitudes `lat` along longitude `lon`,
     `out` metres proud of it."""
@@ -775,6 +813,9 @@ def pauldrons(parts, fit, mat):
         lat = (0.15, 1.38) if swept else (-0.25, 1.35)
         cap = cap_band(m, c, radii, lat, lon, thick * 1.1, S_PLATE, tilt=R, rows=8, cols=cols, edge=edge)
         tube(m, cap[0], rim, S_TRIM, n=6)
+        if s.get('spirals'):   # a spiral boss on its outer face
+            q = _on_shell(c, radii, R, [lat[0] + 0.45], mid, thick * 1.1)[0]
+            _spiral(m, q, q - c, 0.055 * size)
         step = cap_band(m, c, radii * 1.022, (lat[0], lat[0] + 0.2), lon, thick * 0.6, S_PLATE, tilt=R, rows=2,
                         cols=cols, edge=edge)   # a flange stepped out over the foot
         if s.get('trimlines'):   # its border picked out, broad enough to read at a sprite's size
@@ -860,6 +901,10 @@ def gauntlets(parts, fit, mat):
             solid(m, cuff, s.get('thick', 0.006), slot)
             tube(m, _out(cuff, 0, 0.004)[0], max(s.get('edge', 0.0), 0.005), S_TRIM if kind == 'plate' else S_LEATHER,
                  n=6, closed=True)
+            if s.get('spirals') and kind == 'plate':   # a spiral boss on the forearm's outer side, by the elbow
+                p, o = _out(g, 1, s.get('thick', 0.006))
+                k = int(np.argmax(o[:, 0] * (1.0 if side == 'L' else -1.0)))
+                _spiral(m, p[k], o[k], 0.03)
         _hang_all(parts, mat, [(f'armour_gauntlets.{side}', m, f'farm_{side}')])
 
 
@@ -966,8 +1011,13 @@ def greaves(parts, fit, mat):
                 lg = fit.band(region, np.linspace(kz + 0.085, kz + 0.035, 3), gap + 0.002, th=span)
                 solid(thigh, lg, thick * 0.9, S_PLATE, closed=False)
                 _edge(thigh, lg, len(lg) - 1, max(s.get('edge', 0.0), 0.005) * 0.8, closed=False)
-            _cop(fit, shin, region, kz + 0.01, front, gap + 0.004, 0.085, 0.022, span=1.45,   # a bold knee, over the lame
-                 wing=None if plain else front + 1.2 * x)
+            cop = _cop(fit, shin, region, kz + 0.01, front, gap + 0.004, 0.085, 0.022, span=1.45,   # a bold knee
+                       wing=None if plain else front + 1.2 * x)
+            if s.get('spirals'):   # a spiral boss at its heart
+                q = cop[len(cop) // 2, cop.shape[1] // 2]
+                o = q - np.array([*fit.outline(region, kz + 0.01)[0], kz + 0.01])
+                o[2] = 0.0
+                _spiral(shin, q, o, 0.032)
             g2 = fit.band(region, np.linspace(kz - 0.07, 0.15, 8), gap, keel_h=s.get('keel', 0.006) * 0.6 + 0.004)
             solid(shin, g2, thick, S_PLATE)
             if not plain:
@@ -1099,7 +1149,7 @@ HORNS = {   # (points from the temple, metres off the skull's centre; the root's
 }
 
 
-HELM_POINT = {'guard': 0.32, 'pointed': 0.45, 'bowl': 0.12, 'bowl_horned': 0.12}   # how far a crown is drawn up
+HELM_POINT = {'guard': 0.32, 'pointed': 0.45, 'bowl': 0.12, 'bowl_horned': 0.12, 'elven': 0.22}   # how far a crown is drawn up
 
 
 def helm(parts, fit, mat):
@@ -1210,10 +1260,13 @@ def helm(parts, fit, mat):
         a0 = -math.pi / 2 + (0.58 if bowl else 0.8 if plain else 0.55) * x
         w = 1.1 if bowl else 0.7 if plain else 0.95
         # a bowl's run up under its rim, so no skin shows between them and it seen from the side
-        lat = (-0.8, low + 0.04) if bowl else (-0.85, -0.1)
+        lat = (-0.8, low + 0.04) if bowl else (-0.9, low + 0.04) if make == 'elven' else (-0.85, -0.1)
+        if make == 'elven':   # broad guards over the cheeks, run up under the rim, their front drawn down to a point
+            a0, w = -math.pi / 2 + 0.5 * x, 1.35
+        point = (lambda b, a=a0: 0.35 * max(0.0, 1.0 - abs(b - a) / 0.55)) if make == 'elven' else None
         cg = cap_band(m, hc, skull_r + (0.008 if bowl else 0.004), lat,
                       (min(a0, a0 + w * x), max(a0, a0 + w * x)), thick * 0.9, shell,
-                      rows=5 if bowl else 4, cols=10 if bowl else 8)
+                      rows=5 if bowl else 4, cols=10 if bowl else 8, edge=point)
         if not plain:
             _rim(m, cg, 0.005)
     if bowl:   # a dark guard flaring from the bowl's rim behind, down the neck to the shoulders
@@ -1239,7 +1292,16 @@ def helm(parts, fit, mat):
             Q = np.array([np.interp(t, np.linspace(0, 1, len(P)), P[:, k]) for k in range(3)]).T
             rad = r0 * (1 - t) ** 0.9 + 0.003
             tube(m, Q, rad, S_HORN if make in ('horned', 'orcish', 'bowl_horned') else S_TRIM, n=8)   # bone, or metal
-    if make in ('elven', 'winged_tall'):   # two broad fans swept back off the temples
+    if make == 'elven':   # two plates layered along each side from the temple, swept up and back past the crown
+        for x in (1, -1):
+            side = 0.0 if x > 0 else math.pi
+            for k in range(2):
+                lo = (side - 0.25 * x, side + 1.25 * x)
+                wg = cap_band(m, hc + np.array([0.0, 0.006 * k, 0.012 * k]), skull_r * (1.035 + 0.03 * k),
+                              (low + 0.12 + 0.14 * k, 1.1 + 0.08 * k), (min(lo), max(lo)), thick * 0.8, S_PLATE,
+                              tilt=tilt, rows=4, cols=9)
+                _rim(m, wg, max(s.get('edge', 0.0), 0.004))
+    if make == 'winged_tall':   # two broad fans swept back off the temples
         for x in (1, -1):
             base = hc + np.array([(rx + 0.005) * x, 0.02, 0.03])
             for k in range(2):
@@ -1266,6 +1328,8 @@ def dress(M, body, parts, material, pieces=PIECES, woman=False):
     skins = [undersuit(fit, mat)]
     if style.get('mailskirt') and 'cuirass' in pieces:
         skins.append(mailskirt(fit, mat))
+    if style.get('skirt') == 'scales' and 'cuirass' in pieces:   # a skirt of scales to above the knee
+        skins.append(mailskirt(fit, mat, 'scales', 0.62))
     for piece, build in (('cuirass', cuirass), ('pauldrons', pauldrons), ('gauntlets', gauntlets),
                          ('greaves', greaves), ('boots', boots), ('helm', helm)):
         if piece in pieces:

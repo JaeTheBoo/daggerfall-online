@@ -274,7 +274,7 @@ Every set is cut as Daggerfall cuts its armoured folk (`armour.py` `STYLE`). Eac
 lames to the hips under a dark belt, and an open helm, its brow just above the eyes and its back over the nape,
 centred on the head's own centre. On the woman the hip lame follows her body row by row and is cut up behind over
 her seat, so it never stands out from it in a lip. No set hangs a loin cloth from its belt (the owner's). A culture
-is told by its helm's crown, its pauldrons, its trim and its colour. Iron has bone horns, mithril wings, elven fans,
+is told by its helm's crown, its pauldrons, its trim and its colour. Iron has bone horns, mithril wings, an elven crest,
 dwarven ear-discs and a boss, adamantium a blade crest, ebony fins, orcish tusks, and daedric horns over a glowing
 seam.
 
@@ -319,6 +319,17 @@ black. Its own grades (`armour.py` `SET_GRADE`, laid over the run's for its laye
 keep its mail and its plate's mid shade on the band, so only its deepest shadow is black. Its breastplate and her
 thigh plates are half its plate's grey under a soft sheen, dark as Daggerfall's are.
 
+Elven is gold, our own departure: Daggerfall's elven ramp is silver's pale white. Its metal is not dyed but graded
+straight onto the palette's own warm golds (`SET_GRADE`), umber in its shade, amber gold, a pale glint, apart from
+dwarven's yellow; never grey, so the game lays no dye on it. Its trim is darker than its plate, so each rim and crest
+draws a line between the plates.
+
+Elven's helm is drawn up to a peak under a crest, with two plates swept back along each
+side and broad cheek guards drawn forward to a point. Long leaf blades are layered down each shoulder, three ridges
+run in a V down the breast (`chevrons`), and a spiral boss on a dark disc marks each shoulder, forearm and knee
+(`spirals`). Its arms are full plate, and a skirt of copper-red scales hangs to the knee (`skirt`, `materials.py`
+`scales`) over a dark red tunic.
+
 Mail on every set is the armour's own (`armourmail`): a fine lattice, its rings a little brighter than its gaps, so
 the light on the form leads as it does on Daggerfall's mail. It is graded share for share onto the greys of the
 medium fighter's mail legs (`MAIL_GRADE`) and dyed with the set's metal. A limb's lattice has fewer cells round it, so
@@ -346,8 +357,8 @@ where a gauntlet fills the view, keeps each culture's fine detail (`CLOSE_UP`).
 
 Its metal (`metal.*`: plate, trim and mail) is rendered
 grey, and the game lays the set's own metal ramp on it, Daggerfall's armour dye tables (`dyes.js` `METAL_TABLES`).
-So a set's colour is its ramp's: dwarven yellow, mithril blue, orcish green, daedric red. Leather, straps, fur and a
-daedric seam's glow keep their own colours.
+So a set's colour is its ramp's: dwarven yellow, mithril blue, orcish green, daedric red. Elven's is its own gold
+(below). Leather, straps, fur and a daedric seam's glow keep their own colours.
 
 The plate is mostly lit under a soft sheen, so a plate facing the key light takes it and a highlight blooms where it
 curves. Its light is mapped share for share onto the greys Daggerfall's guard draws his armour in (`armour.py`
@@ -367,7 +378,7 @@ their plates, and so do seven of the sets:
 | Iron | full plate | mail thighs, no tassets or cuisses | mail |
 | Steel | full plate | mail thighs, no tassets or cuisses | mail |
 | Silver | bare, bracers | mail thighs; hers plated in front, a plate over her seat | mail, arms bare |
-| Elven | none | none | green |
+| Elven | full plate | a skirt of scales to the knee, tassets | dark red |
 | Mithril | the couters alone | none | mail |
 | Orcish | none | tassets, no cuisses | brown, arms bare |
 
