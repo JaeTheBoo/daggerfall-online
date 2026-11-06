@@ -7,7 +7,7 @@
 // the harbour's berths (systems/naval/harbourKeep.js). Not a DFU member: Daggerfall has no ports of its own.
 import { shorePortSites, shoreGrid, rectGap } from '../world/portShore.js';
 import { planHarbour, HARBOUR, YARD_QUARTER, LIGHT_QUARTER } from '../world/harbourQuarter.js';
-import { platformGround, PORT_GATES, stairRun, placeFoot, gateOf, buildHarbourPaving, HARBOUR_PAVING } from '../world/portPlatform.js';
+import { platformGround, PORT_GATES, PORT_PLATFORM, stairRun, placeFoot, gateOf, buildHarbourPaving, HARBOUR_PAVING } from '../world/portPlatform.js';
 import { PORT_FOOT, siteToLocation } from '../world/portSites.js';
 import { walkGroundAt } from '../world/terrain/terrainSurface.js';
 import { tileWaters } from '../world/settlement/settlementStand.js';
@@ -89,7 +89,11 @@ export function standPortsOnShore({ sites, ground = null, dfLocation, locOrigin,
   // a port standing apart from its town: its harbour quarter round it
   const harbour = harbourOf({ grid, land, placed, moved, town, seaY, dfLocation });
   const standing = [...moved, ...(harbour?.buildings ?? [])];
-  registerPortKeep((dfLocation.mapTableData?.mapId ?? 0) >>> 0, [...standing.map((site) => site.shore.rect), ...(harbour?.plan.square ? [harbour.plan.square] : [])]);
+  registerPortKeep((dfLocation.mapTableData?.mapId ?? 0) >>> 0, [
+    ...standing.map((site) => site.shore.rect),
+    ...moved.filter((site) => site.kind === 'shipyard').map(waysRect),
+    ...(harbour?.plan.square ? [harbour.plan.square] : []),
+  ]);
   // each place's ground, its trees kept off, stamped into the lines; a lane from each port place's gate to the town's roads
   const margin = PORT_LANE.margin,
     feet = [
@@ -156,6 +160,15 @@ export function standPortsOnShore({ sites, ground = null, dfLocation, locOrigin,
   return { sites: placed, clear, lanes, harbour: harbour?.sites ?? null };
 }
 
+/** A moved yard's ways in the location frame, [x0, z0, x1, z1]: their stretch of its back, out as far as a slipway runs
+ *  past its platform (portPlatform.js), so no berth's quay lands on them. */
+function waysRect(/** @type {any} */ site) {
+  const [from, to] = /** @type {number[]} */ (PORT_GATES.shipyard.ways),
+    halfZ = /** @type {{ hz: number }} */ (placeFoot('shipyard')).hz;
+  const [firstX, firstZ] = siteToLocation(site, from, -halfZ - PORT_PLATFORM.slipMost),
+    [lastX, lastZ] = siteToLocation(site, to, -halfZ);
+  return [Math.min(firstX, lastX), Math.min(firstZ, lastZ), Math.max(firstX, lastX), Math.max(firstZ, lastZ)];
+}
 /** A place's platform on the land: its floor's lift over the ground at its middle and the ground round its edges. */
 function standOnPlatform(/** @type {any} */ site, /** @type {(x: number, z: number) => number} */ height, /** @type {number} */ level, /** @type {number} */ seaY) {
   site.shore.lift = level - height(site.x, site.z);

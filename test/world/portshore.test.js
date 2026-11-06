@@ -4,11 +4,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { PORT_SHORE, shorePortSites, standsAtSea } from '../../src/world/portShore.js';
-import { PORT_PLATFORM, PORT_GATES, stairRun, platformGround, buildPortPlatform, buildHarbourPaving } from '../../src/world/portPlatform.js';
+import { PORT_PLATFORM, PORT_GATES, stairRun, platformGround, buildPortPlatform, buildHarbourPaving, placeFoot } from '../../src/world/portPlatform.js';
 import { KEEPER_WORK, LIGHTHOUSE, OIL_CASKS, WATER_BUTT, LIGHTHOUSE_POINTS, STEP_BOX } from '../../src/world/lighthouseModel.js';
 import { PORT_FOOT, siteToLocation } from '../../src/world/portSites.js';
 import { standPortsOnShore, PORT_LANE } from '../../src/scenes/portShoreStand.js';
-import { harbourKeep, registerPortKeep } from '../../src/systems/naval/harbourKeep.js';
+import { harbourKeep, registerPortKeep, KEEP_SPARE } from '../../src/systems/naval/harbourKeep.js';
 import { scenePortSites, portTable, createPortHost, HARBOUR_LAMP_RANGE, harbourFolk } from '../../src/scenes/portHost.js';
 import { PORT_ARCHIVE, PORT_WINTER_ARCHIVE, PORT_REC } from '../../src/world/portRecords.js';
 import { SEASON } from '../../src/world/climateSwaps.js';
@@ -146,7 +146,7 @@ function pixelLand() {
   return { samples, tilemap, roadLine: new Uint32Array(128 * 128) };
 }
 
-test('THE STAND AT A PIXEL\'S BUILD: the yard moved to the coast, its platform\'s lift and ground, its footprint kept from the trees and the harbour\'s berths, a lane from its gate stamped into the ground\'s lines (mutants: the keep unfiled, the lane unstamped)', () => {
+test('THE STAND AT A PIXEL\'S BUILD: the yard moved to the coast, its platform\'s lift and ground, its footprint kept from the trees and the harbour\'s berths, a lane from its gate stamped into the ground\'s lines (mutants: the keep unfiled, the ways unkept, the lane unstamped)', () => {
   const { samples, tilemap, roadLine } = pixelLand();
   const dfLocation = { mapTableData: { mapId: 4242 }, exterior: { exteriorData: { width: 2, height: 2 } } };
   const out = standPortsOnShore({ sites: [{ ...yard, x: 100, z: 150 }], dfLocation, locOrigin: [300, 0, 300], samples, tilemap, paths: null, roadLine, seaY: SEA });
@@ -163,6 +163,10 @@ test('THE STAND AT A PIXEL\'S BUILD: the yard moved to the coast, its platform\'
   const keep = harbourKeep(dfLocation, { minX: 0, minZ: 0, maxX: 200, maxZ: 200 });
   assert.ok(keep && keep((x0 + x1) / 2, (z0 + z1) / 2), 'no ship lies on its platform');
   assert.equal(keep(x0 - 5, z0 - 5), false);
+  // nor on its ways, out from its back over the water as far as a slipway runs
+  const foot = placeFoot('shipyard'), onWays = (reach) => siteToLocation(s, (PORT_GATES.shipyard.ways[0] + PORT_GATES.shipyard.ways[1]) / 2, -foot.hz - reach);
+  assert.ok(keep(...onWays(PORT_PLATFORM.slipMost - 1)), 'no quay lands on its ways');
+  assert.equal(keep(...onWays(PORT_PLATFORM.slipMost + KEEP_SPARE + 2)), false, 'past them, the water is the harbour\'s');
   // its lane to the town: stamped into the lines where the town's blocks lie inland
   assert.ok(out.lanes >= 1, `${out.lanes} stretches`);
   assert.ok(roadLine.some((v) => v !== 0), 'the lines stamped');

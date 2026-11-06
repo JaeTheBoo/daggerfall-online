@@ -24,7 +24,8 @@ fittings.
   never more than 3.6 m over the lowest, walled in sea stone down into the land on its low sides, with a coping where a
   wall stands high. The shipyard's ways run on from its back down into the sea on sleepers and piles. A lane runs from
   each gate to the town's roads, stamped into the ground's lines; the place's footprint keeps its trees off, and the
-  harbour keeps its ships and quays off it (`src/systems/naval/harbourKeep.js` `registerPortKeep`).
+  harbour keeps its ships and quays off it and off the yard's ways, as far out as a slipway runs
+  (`src/systems/naval/harbourKeep.js` `registerPortKeep`).
 - **The platform's stair and sea face.** Where the floor stands 0.2 m or more over the ground before the gate, a stone
   stair of 0.2 m steps runs down to it (`PORT_GATES`, `stairRun`). Where the sea face stands a metre or more high, an
   iron ladder runs down it and mooring rings hang along it, clear of the ladder and the ways.
