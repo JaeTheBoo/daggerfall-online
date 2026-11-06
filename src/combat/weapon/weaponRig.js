@@ -989,14 +989,16 @@ export function createWeaponRig({ renderer, canvas, fetchBytes, palette, audio, 
     const key = `${type}:${item?.material ?? 0}:${thunderlock ? (gilded ? 'gilded' : '') : atlasFileName(item, WEAPON_FILE[type] ?? '', undefined, plain ? false : undefined)}`;
     const worn = fistArmourOf(entity?.equip?.slots);   // the gauntlets and boots worn: the fists and kicks show them, a bow's hands its gauntlets
     const fist = type === WEAPON_TYPES.Melee ? worn : null;
-    const atlas = fist ? `${key}:${fistArmourKey(fist)}` : `${key}${bowLookKey(item, worn)}`;   // a bow by its type, metal and gauntlets too (combat/bowLook.js)
+    const gauntlets = fist ? null : fistRecordLook(worn, 0);   // the gauntlets a weapon's hand wears and their dye, as a punch's (combat/handLayers.js)
+    const hand = fist ? undefined : gauntlets?.set ?? null;
+    const atlas = fist ? `${key}:${fistArmourKey(fist)}` : `${key}${bowLookKey(item, worn)}:${hand ?? ''}`;   // a bow by its type, metal and gauntlets too (combat/bowLook.js)
     if (!cache.has(atlas)) {
       cache.set(atlas, null);
       (isPistoletType(type)
         ? loadPistoletArt(renderer, { magic: type === WEAPON_TYPES.Pistolet_Magic, gilded })   // PISTOLET: its own strip
         : thunderlock
         ? loadThunderlockArt(renderer, { magic: type === WEAPON_TYPES.Thunderlock_Magic, gilded })
-        : loadFpsWeaponArt(fetchBytes, palette, renderer, type, item?.material ?? 0, item, { plain, look: fist ? ((record) => fistRecordLook(fist, record)) : bowLookOf(item, worn) }))
+        : loadFpsWeaponArt(fetchBytes, palette, renderer, type, item?.material ?? 0, item, { plain, look: fist ? ((record) => fistRecordLook(fist, record)) : bowLookOf(item, worn), hand, handDye: gauntlets?.dye ?? null }))
         .then((art) => { cache.set(atlas, art); if (fist && art) return attachRunArt(art, palette, renderer, fist, { material: item?.material ?? 0 }); })   // the running arms in the fists' own armour (combat/runForge.js)
         .catch((e) => console.warn('[weaponRig] art load failed', atlas, e));
     }

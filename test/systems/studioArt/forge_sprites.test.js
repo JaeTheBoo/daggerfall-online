@@ -81,7 +81,9 @@ test('F1: each spec is a class sprite\'s table - its animations in five views - 
 
 test('F2: no class archive keeps frames of its own: the game composes them from the bodies\' layers (forge_layers.test.js)', () => {
   const forge = join(root, 'public/art/studio', FORGE_FOLDER);
-  for (const name of readdirSync(forge)) assert.ok(!/^\d+$/.test(name), `forge/${name}: a class archive's frames, baked`);
+  // a creature's archive the beast forge draws whole (forge_beasts.test.js) is no class's
+  const beasts = new Set(readdirSync(join(root, 'tools/sprite-forge/beasts/specs')).map((n) => /^(\d+)\.json$/.exec(n)?.[1]).filter(Boolean));
+  for (const name of readdirSync(forge)) assert.ok(!/^\d+$/.test(name) || beasts.has(name), `forge/${name}: a class archive's frames, baked`);
   for (const spec of specs) assert.ok(!spec.own, `${spec.archive}: its own animations are the bodies' now`);
 });
 

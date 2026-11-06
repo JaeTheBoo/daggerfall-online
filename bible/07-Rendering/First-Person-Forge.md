@@ -3,11 +3,12 @@
 The first-person forge makes the game's own first-person weapon frames. It renders a weapon of its own in Blender, seen
 by the player's eye, into every record and frame of a Daggerfall first-person archive (`WEAPON*.CIF`), at each
 record's own size. The game wears those frames in place of Daggerfall's, dyed by metal as the classic frames are.
-WEAPON01.CIF, WEAPON04.CIF, WEAPON05.CIF, WEAPON08.CIF, WEAPON09.CIF and WEAPON10.CIF are forged: the staff's swings,
-the long blade every sword swings, from the tanto to the dai-katana, the mace, the battleaxe, the bow's shot, and the
-bare-handed fighter's punches and kicks. So are the climbing arms, the hands the enhanced climb draws on the wall,
-opening and closing, and the held map, our hands holding the enhanced travel map's sheet. It is the sprite forge's
-workflow (`07-Rendering/Sprite-Forge.md`) turned on the first-person view.
+WEAPON01.CIF, WEAPON02.CIF, WEAPON04.CIF, WEAPON05.CIF, WEAPON07.CIF, WEAPON08.CIF, WEAPON09.CIF and WEAPON10.CIF are
+forged: the staff's swings, the dagger in its gauntleted fist, the long blade every sword swings, from the tanto to the
+dai-katana, the mace, the warhammer, the battleaxe, the bow's shot, and the bare-handed fighter's punches and kicks.
+So are the climbing arms, the hands the enhanced climb draws on the wall, opening and closing, and the held map, our
+hands holding the enhanced travel map's sheet. It is the sprite forge's workflow (`07-Rendering/Sprite-Forge.md`)
+turned on the first-person view.
 
 ## How it works
 
@@ -22,7 +23,7 @@ workflow (`07-Rendering/Sprite-Forge.md`) turned on the first-person view.
   brightness does over every frame at once, each material apart. It keeps a map from that light onto Daggerfall's
   brightness (`map`), and the render's exposure. The fitter's light is darkened by each face's occlusion
   (`fpstage.py` `occlusion`), as Cycles darkens a hollow. The scene's lights are set in the fitter's ratios
-  (`set_lights`).
+  (`set_lights`). `--light --sun` fits a sun alone and no lamp (`fit_sun`), for a weapon Daggerfall lit from afar.
 - **A record drawn apart.** Daggerfall drew each record by hand, and the fists' idle far from the punches: its light,
   and a long gauntlet where the strikes have a short glove. So a record may have its own light (`<spec>-light.json`
   `records`, `fpfit.py --light --records 0`), its own grade (`fpcolour.py --records 0`) and its own shape values
@@ -259,6 +260,85 @@ workflow (`07-Rendering/Sprite-Forge.md`) turned on the first-person view.
   climbing hands its left (the right mirrored). The root is the elbow. Its look is its garments, one a layer: the arm's
   (a linen sleeve) and the hand's (a leather glove, `gauntlet`). An outfit names a garment a layer, so armour is a
   garment more, swapped without the rest.
+- **The dagger.** `tools/sprite-forge/fpdagger.py` makes WEAPON02's dagger and the arm that holds it as one part. Its
+  root is the grip's middle inside the fist and its axis runs up the blade, so a pose places the fist and the point on
+  the screen. The crossguard is Daggerfall's as measured on its frames (`SPIKES`): a brass bar three and a half blades
+  wide, three green stones set into each face, and four broad flat horns standing from it, half a blade wide at the
+  root. The pair beside the blade are nearly a blade and a half long; the pair at its ends are shorter and lean further
+  out. Its sizes are shares of the blade's width, so it grows with the blade. The grip is the glove's leather and grade
+  in a material of its own (`GRADE_AS`), so it is drawn with the dagger.
+- **The dagger's skull.** A small skull is the pommel, its face out of the pommel's end and its jaw jutting, so it looks
+  at the eye when the point is thrust away and shows its profile from the side. Daggerfall draws it white in every
+  frame, lit or not, so its bone carries a light of its own (`BONE_GLOW`). Its eyes, nose and teeth are a near-black
+  metal (`skull_dark`): a hollow's floor takes the lamp's light as the bone does, so it must be dark of its own.
+- **The dagger's blade.** It is `blades.py`'s at a dagger's size, shaped as Daggerfall's: parallel edges swelling a
+  little before a clipped point, its back running straight on to the point and its front curving in (`drop`), a ridge
+  down its middle so each face's halves take the light apart, and two short slots through it either side of the ridge:
+  Daggerfall draws them clear, so the world shows through. Each is a groove cut to the blade's middle from both faces,
+  its floor taken away where it runs full deep; its sides are a darker metal (`dagger_groove`).
+- **The dagger's shading.** Its metal and brass are smooth, as Daggerfall's light runs on them in clean gradients; the
+  slots' sides are graded with the blade, as one (`fpcolour.py` `SHARED`). The skull is graded onto the metal Daggerfall
+  draws under it alone (`UNDER`): on the whole band, its white would take the blade's brightest shares. The brass is
+  graded as the glove's leather is, each brightness taking Daggerfall's gold at that brightness (`RAMPED`). The guard's
+  sizes are set by hand from Daggerfall's frames: fitted, it shrank to nothing. The frames are rendered at 256 samples:
+  the grade stretches the blade's light about three times, noise and all.
+- **Each metal's dagger.** `tools/sprite-forge/fpdaggers.py` gives each metal its own; steel's is Daggerfall's. Each
+  other blade departs as its long blade does (`BLADE_LOOK`), at a dagger's size: iron broad and plain, silver slim and
+  fullered, elven a leaf, dwarven notched with a spine, mithril a stiletto, adamantium a wedge, ebony curved and
+  faceted, orcish flared and barbed, daedric waved and barbed with glowing veins. Each hilt is the culture's
+  (`HILT_LOOK`): a plain bar and wheel, quillons and a pear, gold wings and a drop, a stepped block and a nut, rondels,
+  a slab and a block, swept glass and a spike, tusks and a spiked knob, horns with glowing seams. The blade is grey and
+  dyed by its metal; the hilt is polished in the metal's own colours (`metals.py` `LOOK`).
+- **The dagger's layers.** `tools/sprite-forge/fplayers.py` renders each frame as two layers: the hand alone, bare and
+  in each armour set, and the dagger alone, in each metal's make. The hand is dressed with the set's garments and plate
+  (`fparmour.py`), graded grey for the dye as the fists' are, and closed on the grip by the bare hand's joints; the
+  plate rides the hand's pieces, so it closes too.
+  Each layer is rendered with the other in place but hidden from the eye, so each still shades and shadows the other. A
+  closed solid keeps every face (`fpforge.py` `screen`'s `solid`). Each texel's depth comes from the fitter's raster.
+- **The dagger's arm.** The hand holding the dagger is the arm every picture wears, the right one: the punches' arm in
+  its garments, at the punches' sizes (`fpdagger.py` `arm_shape`) and in their grade (`ARM_FROM`), whatever the
+  dagger's tables say. So it looks the same whatever the hand holds. Only the dagger is fitted and graded to the
+  archive. In the fit alone, the sleeve is read against Daggerfall's texels off the band, where its dagger hand's sleeve
+  is drawn (`FIT_CLASSES`), and the dagger's metal weighs far most (`fpdagger.py` `WEIGHTS`): the arm cannot cover
+  Daggerfall's bulkier dagger hand, so its outline must not pull the dagger off Daggerfall's. The light is fitted to
+  the dagger alone (`fpfit.py` `_light_pairs`), each record lit and graded apart, as Daggerfall lit each by hand.
+- **The dagger's grip.** The fist closes on the grip as the bow fist closes on its stave (`fpbow.py` `grip`): the grip
+  laid in front of the knuckles where the closed hand wraps most of its round, each finger closed until it touches it,
+  then the thumb. The flats face the palm and the back of the hand; the edges run along the forearm. The forearm turns
+  at the wrist while the fist keeps hold (`lean` toward the palm, `swing` toward the little finger), fitted with the
+  pose. The fist is in sight, so the hand rule does not keep it off the screen (`root_seen`). Its elbow is kept off
+  the screen instead (`fpfit.py` `elbow_off`): the forearm always runs out of the view, as Daggerfall's does.
+- **The dagger's seeds.** Its outline runs from the forearm through the fist to the point, so its long axis finds no
+  root. A frame is seeded from its classes instead (`fpdagger.py` `seed`): the point is the metal farthest from the
+  glove, the fist the glove beside the blade's near end, and the fist's width gives its depth. Where no glove is drawn,
+  the fist is below the screen under the blade.
+- **The warhammer.** `tools/sprite-forge/fpwarhammer.py` makes WEAPON07's warhammer as Daggerfall draws it: a long
+  grained haft, a ring over the hands, and a ringed collar where it enters the head. The head is a hammered bar across
+  the haft: a flared striking face at one end, a deep groove before it; the other end cut on a slant, its top the
+  shorter; and a short four-sided spike on its top, on the haft's line. The haft stands nearer the slanted end. Each
+  face has corners of its own, so the smooth shading leaves it flat, as Daggerfall's faces are. Daggerfall shows no
+  hand: the root is the upper hand's place on the haft, below the screen, and may come nearer the eye than a sword's
+  (`REACH`), as a two-handed haft is swung from the chest. The head and collar are grey and dyed; the wood never is.
+- **The warhammer's turn.** The head's two ends read alike in outline and in class, so a fit may settle with the head
+  turned end for end, and both turns score alike. Each frame's turn is keyed by eye against Daggerfall's frame, the
+  striking face to the right of the haft where Daggerfall's groove shows it, and held (`specs/WEAPON07-keys.json`). The
+  strike up's keys also hold the root far below the screen, where Daggerfall's haft runs. The fit places the rest.
+- **The warhammer's light.** Daggerfall lights the head from afar: each flat face is one tone under its texture, and
+  those turned away are near black. Each record's light is a sun alone with the world (`fpfit.py --light --sun
+  --records <r>`, `specs/WEAPON07-light.json`), and each record is graded apart. The metal is mottled in small blotches
+  over dents a few millimetres across, as Daggerfall's painted texture is.
+- **The warhammer's grade.** A grade of every texel would lay Daggerfall's whole spread over one evenly lit face, and
+  its faint bounce of light and its mottle would come out as clouds. So the metal is graded by each face's tone (the
+  median over a few texels, `fpforge.py` `tone`), never steeper than a cap (`fpcolour.py` `gentle`), and its texture is
+  laid back over the tone at its own contrast (`fpwarhammer.py` `DETAIL`).
+- **Each metal's warhammer.** `tools/sprite-forge/fpwarhammers.py` gives each metal its own head on Daggerfall's haft,
+  at about Daggerfall's head's size, so the fitted swings hold it; steel's is Daggerfall's. Iron is a
+  plain riveted maul; silver a slim chamfered bar with a round boss, a short point and engraved bands; elven a round
+  gilt head with a long beak curving down; dwarven a stepped block, a raised rib, brass rivets and a square collar;
+  mithril a small round face, a long square pick and a tall spike; adamantium a massive block, two grooves and a
+  flared face; ebony a faceted hexagon with a wedge behind; orcish a studded face, a hooked spike and iron straps;
+  daedric a clawed face, a sweeping horn and glowing veins. The head is grey and dyed by its metal; its bands, rivets,
+  straps and studs are matte in the metal's own colours (`metals.py` `LOOK`).
 - **The punch.** The arm's hand closed in a fist, the thumb across the fingers' middle joints: its joints are fitted as
   the climbing hand's are, held between a tight fist and a loose one curled round a tunnel (`fphand.FIST_JOINTS`). The
   idle is the loose one, raised the right way up and seen down its knuckle line from the thumb's side: the index
@@ -296,7 +376,8 @@ workflow (`07-Rendering/Sprite-Forge.md`) turned on the first-person view.
   end is put on its screen point, the weapon's length from the root, on the far side from the eye.
 - **The hand.** The hand holding the weapon is never on the screen and never over the eye. So a pose's root lies past
   the screen's left, right or foot by half its own width there, below the screen's middle, within an arm's reach
-  (0.12 to 0.9 m). The fit pays for each pixel and metre a pose strays from that.
+  (0.12 to 0.9 m, or a weapon's own: `fpmodel.py` `WEAPONS` `reach`). The fit pays for each pixel and metre a pose
+  strays from that.
 - **Fitting.** `tools/sprite-forge/fpfit.py` adjusts each frame's pose by CMA-ES until the weapon covers the record's
   outline, its colour classes and its light best. The classes are Daggerfall's palette ramps: the metal band, the tan
   a glove and cloth are drawn in, and the red-brown of a boot. The light is mapped onto Daggerfall's brightness and
@@ -325,10 +406,13 @@ workflow (`07-Rendering/Sprite-Forge.md`) turned on the first-person view.
   hand stepped through the series' keys (`fpforge.py` `series_poses`). The grip runs from holding the stone to an open
   hand, the reach from a closed claw to a spread hand. Each frame is the painting's canvas grown by the series' `pad`,
   so open fingers have room.
-- **Mirrors.** Daggerfall's right-hand strikes are its left-hand ones flipped: WEAPON04's records 4 and 5 are 3 and 2.
+- **Mirrors.** Daggerfall's right-hand strikes are its left-hand ones flipped: WEAPON04's and WEAPON02's records 4 and
+  5 are 3 and 2. WEAPON02's record 5 is two columns narrower than record 2: the flip is cut short on its inner side. A
+  right hand cannot be turned into its mirror, so the dagger's flipped strikes are never fitted.
   A spec record with `mirror` is its source's whole screen flipped, then cut to its own canvas. It is never fitted.
   Daggerfall drew WEAPON05's record 5 as record 2 flipped, 3 pixels lower, its canvas 3 rows shorter at its foot. So a
-  mirror may be dropped that many pixels (`drop`) before the cut.
+  mirror may be dropped that many pixels (`drop`) before the cut. It drew WEAPON02's record 5 a pixel left of record 2
+  flipped, so a mirror may be shifted along too (`shift`, `fpforge.py` `flipped`).
 - **Fitting the shape.** `fpfit.py --shape` fits the lens and the weapon's proportions over every frame in its fitted
   pose. The weapon's length is fixed: the depths set the scale.
 - **The colour.** `tools/sprite-forge/fpcolour.py` maps the metal's brightness onto the reference's metal, share for
@@ -369,6 +453,13 @@ workflow (`07-Rendering/Sprite-Forge.md`) turned on the first-person view.
   the belly of a recurve's tips. They go to `public/art/studio/forge/bows/` by the weapon code (`lb9`, the daedric
   long bow), and the body holds the forge's over the doll's (`forgeBowPicture`). A forged foe's bow is the sprite
   forge's own (`07-Rendering/Sprite-Forge.md`).
+- **The dagger's layers.** They go to `forge/WEAPON02/layers/` as `<FILE>_<record>-<frame>_hand[_<Set>].png` and
+  `..._weapon[_<Metal>].png`, each with its depth (`_z`: tenths of a millimetre, its high byte red and low green). The
+  studio lists them (`forgeCifLayerFile`, `forgeLayerPicture`). The loader asks the hand in the worn gauntlets' set and
+  the weapon in its metal, each the shared one where it has none (`src/combat/handLayers.js`). Each is snapped and dyed
+  apart: a set's hand as the fists' gauntlets are, the bare hand as the bare fists, the weapon by its metal. The
+  nearer is drawn at each texel. A frame without both whole layers is the whole frame. The atlas is cached by the
+  gauntlets' set too.
 - **A metal's own frame.** The first-person weapon asks for its metal's own frame, and takes the shared one where there
   is none. Either is grey and dyed alike: the frame gives a metal its shape, its dye its colour. A daedric vein's
   colour is outside the metal band, so no dye touches it.
@@ -420,7 +511,7 @@ Blender runs as a Python module: `pip install bpy==5.2.3` (Python 3.13). Fitting
 the hand's meshes `scikit-image`.
 
 The long blade's run; the fists' is the same with `WEAPON10`, the battleaxe's with `WEAPON08`, the mace's with
-`WEAPON05`. The climbing arms' is
+`WEAPON05`, the dagger's with `WEAPON02` and the warhammer's with `WEAPON07`. The climbing arms' is
 the same with `CLIMB`, its reference read from its paintings with no ARENA2 (`node tools/sprite-forge/reference.mjs
 tools/sprite-forge/specs/CLIMB.json /tmp/ref-CLIMB.json`) and its frames written with `--out public/art/climb`.
 The casting hands' is the same with `CAST`, its reference read from the casting archives (`ARENA2_PATH=...
@@ -467,6 +558,8 @@ python -I tools/sprite-forge/fpforge.py --spec tools/sprite-forge/specs/WEAPON04
 python -I tools/sprite-forge/fpmetals.py --out public/art/studio/forge/WEAPON04
 python -I tools/sprite-forge/fpmetals.py --weapon battleaxe --out public/art/studio/forge/WEAPON08
 python -I tools/sprite-forge/fparmour.py --out public/art/studio/forge/WEAPON10
+python -I tools/sprite-forge/fplayers.py --out public/art/studio/forge/WEAPON02/layers
+python -I tools/sprite-forge/fpwarhammers.py --out public/art/studio/forge/WEAPON07
 ```
 
 `fpfit.py --report` prints each frame's score. `--records 2` limits a run; `fpforge.py --work` writes whole screens and
@@ -546,11 +639,14 @@ DFU has no art of its own between the mods' frames and the classic ones.
   (the battleaxe), `maces.py` (the mace and each metal's), `fparmour.py` (each armour set's gauntlets and boots),
   `fpbow.py` (the bow and both arms), `fpbowkeys.py` (its landmarks and keys), `fpbowfit.py` (its refine),
   `fpbowtypes.py` (each bow type's frames), `bows.py` (each metal's bow), `fpbowlayers.py` (the bow and its hands
-  apart), `bowpics.py` (the held bows), and the tables beside `specs/WEAPON01.json`, `specs/WEAPON04.json`,
-  `specs/WEAPON05.json`, `specs/WEAPON08.json`, `specs/WEAPON09.json`, `specs/WEAPON10.json`, `specs/CLIMB.json`,
-  `specs/CAST.json` and `specs/RUN.json` (keys among them); `reference.mjs` reads a CIF archive, a spec's pictures, and
-  a casting spec's archives
-- `public/art/studio/forge/WEAPON01/`, `WEAPON04/`, `WEAPON05/`, `WEAPON08/`, `WEAPON09/` and `WEAPON10/` - the frames;
+  apart), `bowpics.py` (the held bows), `fpdagger.py` (the dagger and the arm that holds it), `fpdaggers.py` (each
+  metal's dagger), `fplayers.py` (the dagger's hand and dagger layers), `fpwarhammer.py` (the warhammer),
+  `fpwarhammers.py` (each metal's warhammer), and the tables beside `specs/WEAPON01.json`, `specs/WEAPON02.json`,
+  `specs/WEAPON04.json`, `specs/WEAPON05.json`, `specs/WEAPON07.json`, `specs/WEAPON08.json`, `specs/WEAPON09.json`,
+  `specs/WEAPON10.json`, `specs/CLIMB.json`, `specs/CAST.json` and `specs/RUN.json` (keys among them);
+  `reference.mjs` reads a CIF archive, a spec's pictures, and a casting spec's archives
+- `public/art/studio/forge/WEAPON01/`, `WEAPON02/`, `WEAPON04/`, `WEAPON05/`, `WEAPON07/`, `WEAPON08/`, `WEAPON09/` and
+  `WEAPON10/` - the frames; `public/art/studio/forge/WEAPON02/layers/` - the dagger's layers;
   `public/art/studio/forge/bows/` - the held bows; `public/art/climb/` - the climbing arms'; `public/art/run/` - the
   running arms'
 - `src/combat/climbForge.js` - the climbing frames' catalogue, a frame by how open a hand is and its box;
@@ -563,9 +659,9 @@ DFU has no art of its own between the mods' frames and the classic ones.
   only where metal is drawn), the mirrors, the listing, the snap, the ask, the poses and tables in bounds, the
   reference kept out of the repo, and (ARENA2) the canvases against each archive and each weapon worn and dyed;
   `tools/mutants/fpforge.json`
-- `test/combat/forge_metals.test.js` - each metal's own frames of the long blade, the battleaxe, the mace and the
-  staff, the studio serving a metal its own or the shared one, and (ARENA2) the first-person weapon asking for its
-  metal
+- `test/combat/forge_metals.test.js` - each metal's own frames of the long blade, the battleaxe, the mace, the staff
+  and the warhammer, the studio serving a metal its own or the shared one, and (ARENA2) the first-person weapon asking
+  for its metal
 - `src/combat/bowLook.js` - a bow's layers and their dyes; `src/combat/fpsWeapon.js` `layFrame`;
   `src/systems/studioArt/studioArt.js` `forgeBowPicture`; `test/combat/bowlook.test.js` - a bow's look in the
   gauntlets worn, every layer named and at the archive's canvas, each held bow found and held, and (ARENA2) the loader
@@ -573,6 +669,9 @@ DFU has no art of its own between the mods' frames and the classic ones.
 - `src/combat/fistArmour.js` - the sets the fists and kicks wear, a record's set and dye;
   `test/combat/fist_armour.test.js` - each set's frames, the worn pieces read, a record's set and dye, the listing and
   the ask, and (ARENA2) the fists asking and dyeing each record by its piece
+- `src/combat/handLayers.js` - the dagger's layers asked, dyed apart and laid nearest first;
+  `test/combat/hand_layers.test.js` - the names, the laying, the loader's asks and dyes, every frame's layers, and
+  (ARENA2) a dagger in daedric gauntlets
 - `test/combat/climbforge.test.js` - the climbing frames against their catalogue and spec, each hand's openness through
   holds and moves, and the draw wearing them with the paintings standing in
 - `test/combat/castforge.test.js` - the casting frames against their catalogue and spec, the loader taking them all or
@@ -588,8 +687,8 @@ DFU has no art of its own between the mods' frames and the classic ones.
 
 ## Open
 
-- WEAPON01.CIF, WEAPON04.CIF, WEAPON05.CIF, WEAPON08.CIF, WEAPON09.CIF and WEAPON10.CIF are forged. The dagger, flail,
-  warhammer and claws (WEAPON02, 06, 07 and 11) need weapons and specs of their own.
+- WEAPON01.CIF, WEAPON02.CIF, WEAPON04.CIF, WEAPON05.CIF, WEAPON07.CIF, WEAPON08.CIF, WEAPON09.CIF and WEAPON10.CIF
+  are forged. The flail and the claws (WEAPON06 and 11) need weapons and specs of their own.
 - The mace's outline overlaps Daggerfall's by 0.881 a frame, each frame's brightness off by 12 of 255 a texel where
   both draw. The lowest are the strike down's last frame (0.81) and the strike up's middle (0.81). Its far frames are
   closest: Daggerfall's dark star over a bright collar.
@@ -615,6 +714,21 @@ DFU has no art of its own between the mods' frames and the classic ones.
 - A class's sprite (the archer's) holds the one bow its archive draws; only the layered bodies hold each metal's.
 - The hands' layer is cut by the steel long bow: every bow shares its grip, string and arrow, so the metals' own work
   starts past the riser.
+- The warhammer's outlines overlap Daggerfall's by 0.82 a frame and the metal by 0.80, 0.8 or better in 10 of its 21
+  fitted frames; the idle, the strike down left's first three and the strike up's first two are closest (0.83 to 0.95).
+  The strike down's middle frames and the strike left's last are lowest (0.68 to 0.73). A turn left free fits better
+  with the striking face where Daggerfall's slanted end is, so Daggerfall's slanted end is likely bulkier than the
+  model's. The spike's lit face shows in Daggerfall's frames and rarely in the forge's.
+- The dagger's blade overlaps Daggerfall's blade by 0.79 a frame, 0.8 to 1 in 15 of its 21 fitted frames; the strike
+  down's first three are lowest (0.31 to 0.68, the dagger close to the eye). In the second, the forearm is keyed to come
+  in from the lower right, as Daggerfall's does: the outline gains far more than the blade gives. The outlines overlap
+  by 0.77. The blade's brightness is off by 34 of 255 a texel where both draw metal. Most of the outline's gap is the
+  arm: Daggerfall's dagger hand wears a long, bulky gauntlet, and the forge's wears the punches' arm, as every picture
+  does. The fist's turn is keyed toward Daggerfall's, its curled fingers to the eye (`specs/WEAPON02-keys.json`), and
+  the dagger's own look settles it.
+- The metals' daggers are designed, not fitted: Daggerfall dyes one dagger, so only steel's is one for one with its
+  frames. Each is held as Daggerfall's is, at its poses.
+- The dagger and the bow are drawn in layers, their hands apart; the other forged weapons are whole frames.
 - The outlines overlap Daggerfall's by 0.969 a frame for the long blade and 0.923 for the fists, the fists' idle by
   0.91. Each frame's brightness is off by 19 of 255 a texel where both draw for the blade, 18 for the fists, 15 for the
   idle. The lowest are the blade's strike up (0.87 at its last frame) and the kicks' strike left and strike up (0.87 at

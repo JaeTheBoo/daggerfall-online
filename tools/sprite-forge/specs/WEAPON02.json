@@ -1,0 +1,14 @@
+{
+ "archive": "WEAPON02.CIF",
+ "name": "Dagger, first person",
+ "weapon": "dagger",
+ "records": [
+  {"state": "Idle", "frames": 1, "canvas": [65, 143], "screen": [242, 57]},
+  {"state": "StrikeDown", "frames": 5, "canvas": [162, 200], "screen": [158, 0]},
+  {"state": "StrikeDownLeft", "frames": 5, "canvas": [296, 200], "screen": [24, 0]},
+  {"state": "StrikeLeft", "frames": 5, "canvas": [311, 125], "screen": [9, 75]},
+  {"state": "StrikeRight", "frames": 5, "canvas": [311, 125], "screen": [0, 75], "mirror": 3},
+  {"state": "StrikeDownRight", "frames": 5, "canvas": [294, 200], "screen": [0, 0], "mirror": 2, "shift": -1},
+  {"state": "StrikeUp", "frames": 5, "canvas": [184, 120], "screen": [136, 80]}
+ ]
+}

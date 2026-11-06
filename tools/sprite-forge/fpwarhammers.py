@@ -1,0 +1,361 @@
+"""Each metal's own warhammer in first person (WEAPON07.CIF): its head's make, its collar and the fittings on its haft.
+
+Steel's is Daggerfall's (fpwarhammer.py). Each other metal is its culture's work, in the language its dagger and its
+long blade speak (fpdaggers.py, blades.py), at about Daggerfall's head's size so the fitted swings still hold it. The
+head and its sleeves are rendered grey and the game dyes them by the metal, as it dyes Daggerfall's; the bands, rivets,
+straps and studs are polished in the metal's own colours (metals.py `LOOK`), which no dye touches, and a daedric head's
+veins glow.
+
+    python -I tools/sprite-forge/fpwarhammers.py --out public/art/studio/forge/WEAPON07 [--metals Iron,Daedric]
+        [--samples 256]
+
+Writes `WEAPON07.CIF_<record>-<frame>_<Metal>.png` beside the forge's metal-less frames, which stay Daggerfall's (the
+steel's). The head's space is fpwarhammer.py's: X along the head, its striking face toward +X, Y across it, Z up the
+haft, the head's foot on the collar."""
+import argparse
+import os
+import shutil
+import sys
+import tempfile
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+import numpy as np  # noqa: E402
+
+import fpwarhammer  # noqa: E402
+from fpwarhammer import HEAD, COLLAR  # noqa: E402
+
+MATS = fpwarhammer.MATS + ('hammer_accent', 'hammer_glow')
+ACCENT, GLOW = len(fpwarhammer.MATS), len(fpwarhammer.MATS) + 1
+# each metal's head surface (fpwarhammer.head_metal): how deep its dents and how far apart its mottle's two greys
+SURFACE = {
+    'Iron': (1.4, (0.26, 0.66)), 'Silver': (0.35, (0.42, 0.56)), 'Elven': (0.3, (0.44, 0.56)),
+    'Dwarven': (0.7, (0.36, 0.6)), 'Mithril': (0.3, (0.44, 0.56)), 'Adamantium': (0.6, (0.38, 0.58)),
+    'Ebony': (0.15, (0.46, 0.54)), 'Orcish': (1.6, (0.24, 0.66)), 'Daedric': (0.6, (0.36, 0.6)),
+}
+
+
+# ---- the pieces: each faceted, its own corners on every face, so the forge's smooth shading leaves the faces flat
+
+def _tris(tris, mat):
+    t = np.asarray(tris, dtype=np.float64).reshape(-1, 3, 3)
+    return t.reshape(-1, 3), np.arange(3 * len(t), dtype=np.int64).reshape(-1, 3), mat
+
+
+def section(kind, hy, hz, c=0.3, n=16):
+    """A bar's section, its corners round its axis in (across, up), a flat face below it where the haft comes in:
+    square, chamfered (each corner cut back by `c` of the half), hexagonal or round (`n` sides)."""
+    if kind == 'square':
+        return np.array([[-hy, -hz], [hy, -hz], [hy, hz], [-hy, hz]])
+    if kind == 'chamfer':
+        a, b = hy * (1 - c), hz * (1 - c)
+        return np.array([[-a, -hz], [a, -hz], [hy, -b], [hy, b], [a, hz], [-a, hz], [-hy, b], [-hy, -b]])
+    k = 6 if kind == 'hex' else n
+    th = np.linspace(0.0, 2 * np.pi, k, endpoint=False) + (0.0 if kind == 'hex' else np.pi / k)
+    return np.stack([hy * np.cos(th), hz * np.sin(th)], axis=1)
+
+
+def across(x, sec, z, s=1.0, dz=0.0, y=0.0):
+    """Section `sec` standing across the head at `x`, about height `z + dz` and `y` across, scaled `s`."""
+    return np.stack([np.full(len(sec), x), y + sec[:, 0] * s, z + dz + sec[:, 1] * s], axis=1)
+
+
+def up(z, sec, s=1.0, x=0.0, y=0.0):
+    """Section `sec` lying flat at height `z`, about `x` and `y`, scaled `s`: a ring of a piece rising up the haft."""
+    return np.stack([x + sec[:, 0] * s, y + sec[:, 1] * s, np.full(len(sec), z)], axis=1)
+
+
+def loft(rings, mat):
+    """Rings in order, each as many corners, joined face to face and closed at both ends; a ring of one point is a
+    tip the piece runs to."""
+    tris = []
+    for a, b in zip(rings[:-1], rings[1:]):
+        k = max(len(a), len(b))
+        for j in range(k):
+            j2 = (j + 1) % k
+            if len(a) == 1:
+                tris.append([a[0], b[j], b[j2]])
+            elif len(b) == 1:
+                tris.append([a[j], a[j2], b[0]])
+            else:
+                tris += [[a[j], a[j2], b[j2]], [a[j], b[j2], b[j]]]
+    for r, flip in ((rings[0], True), (rings[-1], False)):
+        if len(r) > 2:
+            for j in range(1, len(r) - 1):
+                tris.append([r[0], r[j + 1], r[j]] if flip else [r[0], r[j], r[j + 1]])
+    return _tris(tris, mat)
+
+
+def bar(x0, x1, sec, z, mat, s0=1.0, s1=None, dz=0.0):
+    """A straight length of section `sec` along the head from `x0` to `x1`, scaled `s0` there and `s1` here."""
+    return loft([across(x0, sec, z, s0, dz), across(x1, sec, z, s0 if s1 is None else s1, dz)], mat)
+
+
+def stud(base, axis, w, h, mat):
+    """A four-sided point on a face: its square foot `w` to each side about `base`, rising `h` along `axis`."""
+    axis = np.asarray(axis, float) / np.linalg.norm(axis)
+    u = np.cross(axis, [0.0, 0.0, 1.0] if abs(axis[2]) < 0.9 else [1.0, 0.0, 0.0])
+    u /= np.linalg.norm(u)
+    v = np.cross(axis, u)
+    foot = np.array([base + w * (a * u + b * v) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))])
+    return loft([foot, np.array([base + axis * h])], mat)
+
+
+def strut(a, b, w, mat):
+    """A thin square rod from point `a` to point `b`, `w` to each side: a vein, a wire."""
+    a, b = np.asarray(a, float), np.asarray(b, float)
+    axis = (b - a) / np.linalg.norm(b - a)
+    u = np.cross(axis, [0.0, 0.0, 1.0] if abs(axis[2]) < 0.9 else [1.0, 0.0, 0.0])
+    u /= np.linalg.norm(u)
+    v = np.cross(axis, u)
+    ring = lambda c: np.array([c + w * (i * u + j * v) for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1))])  # noqa: E731
+    return loft([ring(a), ring(b)], mat)
+
+
+def spike(z0, h, w, mat, lean=0.0, sides='square'):
+    """A spike rising from the head's top at `z0` on the haft's line, `w` its foot's half-width, `h` high, its point
+    leaning `lean` toward the face."""
+    sec = section(sides, w, w)
+    return loft([up(z0, sec), up(z0 + h * 0.5, sec, 0.55, x=lean * 0.3), np.array([[lean, 0.0, z0 + h]])], mat)
+
+
+def _dims(S):
+    """The fitted head's length, height and depth, and the height of its foot on the collar."""
+    return S['head_len'], S['head_h'], S['head_d'], S['haft_len'] + S['collar_len']
+
+
+def _collar(S, kind):
+    top, cl = S['haft_len'], S['collar_len']
+    c = S['haft_r'] * S['haft_taper'] * S['collar_r']
+    if kind == 'ringed':
+        return [fpwarhammer._ringed(top, top + cl, c, c * 1.12, 0.006, COLLAR)]
+    if kind == 'square':
+        return [fpwarhammer._ringed(top, top + cl, c * 1.05, c * 1.15, 0.006, COLLAR, n=24, power=6.0)]
+    sleeve = [fpwarhammer._ringed(top, top + cl, c, c, 0.006, COLLAR)]
+    if kind == 'banded':   # a band of the metal's own colour at each end
+        sleeve += [fpwarhammer._ringed(z, z + 0.009, c * 1.14, c * 1.14, 0.002, ACCENT) for z in (top, top + cl - 0.009)]
+    return sleeve
+
+
+def _langets(S, length=0.12):
+    """Two straps of the head's metal down the haft's sides from the collar, nailed through it."""
+    top, r = S['haft_len'], S['haft_r'] * S['haft_taper']
+    sec = section('square', 0.007, 0.0017)
+    return [loft([up(top - length, sec, y=side * (r + 0.0008)), up(top + 0.002, sec, y=side * (r + 0.0008))], COLLAR)
+            for side in (-1.0, 1.0)]
+
+
+# ---- the heads: each (pieces, its collar, whether straps run down the haft)
+
+def _iron(S):
+    """A smith's plain maul: a square block, both ends flat faces a little flared, no spike; four rivets each side."""
+    L, H, D, zb = _dims(S)
+    hy, hz = 0.46 * D, 0.5 * H
+    zc, sec = zb + hz, section('square', hy, hz)
+    head = loft([across(L * x, sec, zc, s) for x, s in ((-0.47, 1.06), (-0.42, 1.0), (0.42, 1.0), (0.47, 1.06))], HEAD)
+    rivets = [stud(np.array([L * x, side * hy, zc + dz]), [0.0, side, 0.0], 0.005, 0.004, ACCENT)
+              for x in (-0.2, 0.2) for side in (-1, 1) for dz in (-0.3 * hz, 0.3 * hz)]
+    return [head] + rivets, 'plain', False
+
+
+def _silver(S):
+    """Slim and ornate: a chamfered bar, a round boss for its face, a short faceted point behind, an engraved band at
+    each of the bar's ends, and a slender spike on top."""
+    L, H, D, zb = _dims(S)
+    hy, hz = 0.38 * D, 0.42 * H
+    zc, sec, rnd = zb + hz, section('chamfer', hy, hz, 0.35), section('round', hz * 1.05, hz * 1.05)
+    out = [bar(-0.28 * L, 0.26 * L, sec, zc, HEAD),
+           loft([across(L * x, rnd, zc, s) for x, s in ((0.26, 0.9), (0.3, 1.0), (0.44, 1.08), (0.47, 0.94))], HEAD),
+           loft([across(-0.28 * L, sec, zc), across(-0.34 * L, sec, zc, 0.8, -0.03 * H),
+                 np.array([[-0.52 * L, 0.0, zc - 0.1 * H]])], HEAD),
+           bar(-0.29 * L, -0.26 * L, sec, zc, ACCENT, 1.08), bar(0.23 * L, 0.26 * L, sec, zc, ACCENT, 1.08),
+           spike(zc + hz - 0.001, 0.05, 0.008, HEAD)]
+    return out, 'banded', False
+
+
+def _elven(S):
+    """Slender and flowing: a round head gilt in two bands, its face a little domed, a long beak behind it curving
+    down toward the hands, and a leaf of a blade on top."""
+    L, H, D, zb = _dims(S)
+    r = 0.44 * H
+    zc, rnd = zb + r, section('round', r, r)
+    beak = section('round', 0.55 * r, r, n=8)
+    leaf = np.array([[-0.012, 0.0], [0.0, -0.003], [0.012, 0.0], [0.0, 0.003]])
+    out = [loft([across(L * x, rnd, zc, s) for x, s in ((-0.06, 1.0), (0.4, 1.0), (0.44, 0.9), (0.46, 0.6))], HEAD),
+           loft([across(L * x, beak, zc, s, dz * H) for x, s, dz in
+                 ((-0.04, 1.0, 0.0), (-0.2, 0.72, -0.08), (-0.34, 0.46, -0.25), (-0.46, 0.26, -0.5))]
+                + [np.array([[-0.56 * L, 0.0, zc - 0.85 * H]])], HEAD),
+           bar(0.12 * L, 0.15 * L, rnd, zc, ACCENT, 1.07), bar(0.34 * L, 0.37 * L, rnd, zc, ACCENT, 1.07),
+           loft([up(zc + r * 0.9, leaf), up(zc + r + 0.03, leaf, 1.25), np.array([[0.0, 0.0, zc + r + 0.065]])], HEAD)]
+    return out, 'banded', False
+
+
+def _dwarven(S):
+    """Blocky and stepped: a broad square block, each end stepped down twice, a raised rib round its middle, brass
+    rivets down its sides, a squat boss on top, a square collar and straps down the haft."""
+    L, H, D, zb = _dims(S)
+    hy, hz = 0.52 * D, 0.55 * H
+    zc, sec = zb + hz, section('square', hy, hz)
+    out = [bar(-0.34 * L, 0.34 * L, sec, zc, HEAD), bar(-0.05 * L, 0.05 * L, sec, zc, HEAD, 1.07)]
+    for side in (-1, 1):
+        out += [bar(side * 0.34 * L, side * 0.42 * L, sec, zc, HEAD, 0.86, 0.86, -0.14 * hz),
+                bar(side * 0.42 * L, side * 0.48 * L, sec, zc, HEAD, 0.72, 0.72, -0.28 * hz)]
+        out += [stud(np.array([L * x, side * hy, zc]), [0.0, side, 0.0], 0.005, 0.004, ACCENT)
+                for x in (-0.24, -0.14, 0.14, 0.24)]
+    out.append(loft([up(zc + hz - 0.001, section('square', 0.02, 0.02)),
+                     up(zc + hz + 0.012, section('square', 0.02, 0.02), 0.8)], HEAD))
+    return out, 'square', True
+
+
+def _mithril(S):
+    """Light and keen: a small round face on a short chamfered core, a long square pick behind, tapering straight to
+    its point, a blue band round the face and a tall spike on top."""
+    L, H, D, zb = _dims(S)
+    hy, hz = 0.4 * D, 0.5 * H
+    zc, core, rnd, pick = zb + hz, section('chamfer', hy, hz, 0.3), section('round', 0.38 * H, 0.38 * H), \
+        section('square', 0.28 * D, 0.33 * H)
+    out = [bar(-0.09 * L, 0.09 * L, core, zc, HEAD),
+           loft([across(L * x, rnd, zc, s) for x, s in ((0.09, 1.0), (0.4, 1.0), (0.43, 0.88))], HEAD),
+           loft([across(-0.09 * L, pick, zc), across(-0.3 * L, pick, zc, 0.75), np.array([[-0.64 * L, 0.0, zc - 0.05 * H]])],
+                HEAD),
+           bar(0.2 * L, 0.23 * L, rnd, zc, ACCENT, 1.08),
+           spike(zc + hz - 0.001, 0.07, 0.01, HEAD)]
+    return out, 'banded', False
+
+
+def _adamantium(S):
+    """Dense and massive: a great chamfered block, two deep grooves before a broad flared face, its back end bevelled,
+    a short thick spike, straps down the haft."""
+    L, H, D, zb = _dims(S)
+    hy, hz = 0.56 * D, 0.6 * H
+    zc, sec = zb + hz, section('chamfer', hy, hz, 0.25)
+    out = [loft([across(L * x, sec, zc, s) for x, s in ((-0.46, 0.88), (-0.42, 1.0), (0.26, 1.0))], HEAD),
+           bar(0.26 * L, 0.29 * L, sec, zc, HEAD, 0.84), bar(0.29 * L, 0.32 * L, sec, zc, HEAD),
+           bar(0.32 * L, 0.35 * L, sec, zc, HEAD, 0.84),
+           loft([across(L * x, sec, zc, s) for x, s in ((0.35, 1.0), (0.44, 1.15), (0.48, 1.1))], HEAD),
+           spike(zc + hz - 0.001, 0.024, 0.016, HEAD)]
+    return out, 'plain', True
+
+
+def _ebony(S):
+    """Volcanic glass, faceted: a hexagonal head, its face cut to a faceted cap, a wedge behind it drawn out to a tall
+    edge, and a hexagonal spike on top leaning to the face."""
+    L, H, D, zb = _dims(S)
+    hy, hz = 0.48 * D, 0.5 * H
+    zc, hexa = zb + hz * np.sin(np.pi / 3), section('hex', hy, hz)
+    wedge = [across(L * x, section('square', w * D, h * H), zc, 1.0, dz * H)
+             for x, w, h, dz in ((-0.16, 0.4, 0.42, 0.0), (-0.3, 0.2, 0.58, 0.04), (-0.5, 0.02, 0.72, 0.1))]
+    out = [bar(-0.18 * L, 0.3 * L, hexa, zc, HEAD),
+           loft([across(L * x, hexa, zc, s) for x, s in ((0.3, 1.0), (0.42, 1.12), (0.48, 0.75))], HEAD),
+           loft(wedge, HEAD),
+           spike(zc + hz * np.sin(np.pi / 3) - 0.001, 0.06, 0.012, HEAD, lean=0.012, sides='hex')]
+    return out, 'plain', False
+
+
+def _orcish(S):
+    """Crude and heavy: a square block flaring to a broad face set with four studs, a hook behind it curling up, two
+    iron straps round it, and straps down the haft."""
+    L, H, D, zb = _dims(S)
+    hy, hz = 0.5 * D, 0.52 * H
+    zc, sec = zb + hz, section('square', hy, hz)
+    out = [loft([across(L * x, sec, zc, s) for x, s in ((-0.3, 0.95), (0.3, 1.0), (0.4, 1.15), (0.46, 1.18))], HEAD),
+           loft([across(L * x, sec, zc, s, dz * H) for x, s, dz in ((-0.29, 0.7, 0.0), (-0.4, 0.5, 0.1), (-0.5, 0.3, 0.35))]
+                + [np.array([[-0.56 * L, 0.0, zc + 0.8 * H]])], HEAD),
+           bar(-0.16 * L, -0.12 * L, sec, zc, ACCENT, 1.06), bar(0.12 * L, 0.16 * L, sec, zc, ACCENT, 1.06)]
+    out += [stud(np.array([0.46 * L, a * 0.5 * hy * 1.18, zc + b * 0.5 * hz * 1.18]), [1.0, 0.0, 0.0], 0.008, 0.016,
+                 ACCENT) for a in (-1, 1) for b in (-1, 1)]
+    return out, 'plain', True
+
+
+def _daedric(S):
+    """Daedric: a chamfered head flaring to a clawed face, a horn behind it sweeping up, a horn on top curving to the
+    face, and veins down its sides that glow."""
+    L, H, D, zb = _dims(S)
+    hy, hz = 0.46 * D, 0.5 * H
+    zc, sec, horn = zb + hz, section('chamfer', hy, hz, 0.3), section('round', 0.8 * hz, 0.8 * hz, n=8)
+    out = [bar(-0.24 * L, 0.32 * L, sec, zc, HEAD),
+           loft([across(L * x, sec, zc, s) for x, s in ((0.32, 1.0), (0.44, 1.28), (0.46, 1.22))], HEAD),
+           loft([across(L * x, horn, zc, s, dz * H) for x, s, dz in
+                 ((-0.22, 1.0, 0.0), (-0.34, 0.75, 0.1), (-0.44, 0.52, 0.35), (-0.52, 0.3, 0.75))]
+                + [np.array([[-0.56 * L, 0.0, zc + 1.25 * H]])], HEAD),
+           loft([up(zc + hz - 0.001, section('square', 0.014, 0.014)),
+                 up(zc + hz + 0.025, section('square', 0.014, 0.014), 0.62, x=0.006),
+                 up(zc + hz + 0.05, section('square', 0.014, 0.014), 0.32, x=0.017),
+                 np.array([[0.032, 0.0, zc + hz + 0.07]])], HEAD)]
+    out += [stud(np.array([0.44 * L, a * 0.8 * hy * 1.28, zc + b * 0.8 * hz * 1.28]), [1.0, 0.6 * a, 0.6 * b], 0.007,
+                 0.03, HEAD) for a in (-1, 1) for b in (-1, 1)]
+    for side in (-1, 1):   # a vein down each side, zigzagging from the horn to the face
+        pts = [np.array([L * (-0.2 + 0.1 * k), side * (hy + 0.0012), zc + (0.3 if k % 2 else -0.3) * hz]) for k in range(6)]
+        out += [strut(a, b, 0.0016, GLOW) for a, b in zip(pts[:-1], pts[1:])]
+    return out, 'banded', False
+
+
+DESIGNS = {'Iron': _iron, 'Silver': _silver, 'Elven': _elven, 'Dwarven': _dwarven, 'Mithril': _mithril,
+           'Adamantium': _adamantium, 'Ebony': _ebony, 'Orcish': _orcish, 'Daedric': _daedric}
+METALS = tuple(DESIGNS)
+GLOW_STRENGTH = 0.035
+
+
+def part(S, metal):
+    """`metal`'s warhammer: Daggerfall's haft under its own head and collar. (vertices, triangles, material a
+    triangle)"""
+    from fpmodel import _join
+    pieces, collar, straps = DESIGNS[metal](S)
+    return _join(fpwarhammer.haft(S) + _collar(S, collar) + (_langets(S) if straps else []) + pieces)
+
+
+def palette(metal):
+    """`metal`'s head surface, and its bands, rivets and studs in its third-person colours (metals.py `LOOK`); its glow,
+    where it has one."""
+    import materials
+    import metals
+    from fpmodel import _diffuse
+    L, lin = metals.LOOK[metal], metals._linear
+    dents, mottle = SURFACE[metal]
+    # matte, lit as the head is: the render is exposed for a far sun on grey metal, which would blow a polished
+    # fitting out to white
+    accent = _diffuse(materials.plain('hammer_accent', lin(L.get('accent', L['fit'])), rough=0.6))
+    glow = materials.plain('hammer_glow', lin(L.get('glow', L['fit'])), rough=0.5)
+    if 'glow' in L:   # faint: the exposure lifts it some twenty-fold to an orange short of white
+        b = glow.node_tree.nodes['Principled BSDF']
+        b.inputs['Emission Color'].default_value = (*lin(L['glow']), 1)
+        b.inputs['Emission Strength'].default_value = GLOW_STRENGTH
+    return {'hammer_head': fpwarhammer.head_metal(dents, mottle), 'hammer_accent': accent, 'hammer_glow': glow}
+
+
+def wield(metal):
+    """Put `metal`'s warhammer in the first-person forge: its mesh and its materials. Gives back what to restore."""
+    import fpmodel
+    base, before = dict(fpmodel.WEAPONS['warhammer']), fpmodel.palette
+    fpmodel.WEAPONS['warhammer'] = {**base, 'parts': {'hammer': lambda S: part(S, metal)}, 'mats': MATS}
+    fpmodel.palette = lambda: {**before(), **palette(metal)}
+    return base, before
+
+
+def main():
+    import fpforge
+    import fpmodel
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--out', required=True)
+    ap.add_argument('--metals', default=','.join(METALS))
+    ap.add_argument('--samples', type=int, default=256)
+    ap.add_argument('--spec', default=os.path.join(os.path.dirname(os.path.abspath(__file__)), 'specs', 'WEAPON07.json'))
+    args = ap.parse_args()
+    os.makedirs(args.out, exist_ok=True)
+    for metal in [m for m in args.metals.split(',') if m]:
+        work = tempfile.mkdtemp(prefix=f'fpwarhammer-{metal}-')
+        base, before = wield(metal)
+        try:
+            sys.argv = ['fpforge.py', '--spec', args.spec, '--out', work, '--samples', str(args.samples)]
+            fpforge.main()
+        finally:
+            fpmodel.WEAPONS['warhammer'], fpmodel.palette = base, before
+        for name in sorted(os.listdir(work)):
+            stem, ext = os.path.splitext(name)
+            shutil.move(os.path.join(work, name), os.path.join(args.out, f'{stem}_{metal}{ext}'))
+        os.rmdir(work)
+        print(f'{metal}: its frames into {args.out}', flush=True)
+
+
+if __name__ == '__main__':
+    main()

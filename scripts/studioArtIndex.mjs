@@ -22,6 +22,7 @@ import {
   studioFile,
   forgeCifFile,
   forgeBowFile,
+  forgeCifLayerFile,
   STUDIO_DIR,
   STUDIO_INDEX,
   STUDIO_LABEL,
@@ -159,9 +160,9 @@ export function studioListing(root = process.cwd()) {
       );
       continue;
     }
-    // the forge's first-person frames are named by their weapon file, its layers by their body, layer and animation,
-    // its held bows by their weapon code
-    const e = studioFile(path) ?? forgeCifFile(path) ?? forgeLayerFile(path) ?? forgeBowFile(path);
+    // the forge's first-person frames and their layers are named by their weapon file, its body layers by their body,
+    // layer and animation, its held bows by their weapon code
+    const e = studioFile(path) ?? forgeCifFile(path) ?? forgeCifLayerFile(path) ?? forgeLayerFile(path) ?? forgeBowFile(path);
     if (!e) {
       problems.push(
         `${path}: the name says nothing the game wears - name it <archive>_<record>-<frame>.png (a dye after it as the game asks it: _Iron, never _iron or _Silver), a label after "${STUDIO_LABEL}" if you like (38181_1-0${STUDIO_LABEL}cart-side.png)`,
