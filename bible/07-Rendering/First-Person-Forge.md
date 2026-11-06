@@ -308,12 +308,12 @@ the travel map's sheet, and the life skills' seven tools in the hand. It is the 
   wears none past its gauntlet's cuff, where its forearm runs back toward the eye; a leather set's keeps the glove.
 - **The armour sets.** `tools/sprite-forge/fparmour.py` renders WEAPON10's frames once for each of the twelve armour
   sets, at the same poses, lights and grade, in the sets' close-up hand (`armour.py` `CLOSE_UP`). A plate gauntlet is
-  a mail glove under plates: a lame over each finger's and the thumb's bones, three over the back of the hand, a
-  knuckle plate, a flared cuff and a vambrace. The plates ride the hand's own pieces, so they bend with the fist. A plate
+  a mail glove under plates: a lame over each finger's and the thumb's bones, three over the hand's back, a knuckle
+  plate, a cuff 6 mm wider than the vambrace under it (`_cuff`), and a vambrace. The plates bend with the fist. A plate
   kick is a greave over a poleyn, and a sabaton fitted to the boot's own foot, its toe the culture's. The culture shows
   in rivets, flutes, teeth, spikes, claws and a daedric seam's glow. Chain is a mail sleeve and glove over the leather
-  boot and mail chausses; leather is the glove and sleeve with a laced bracer. Plate and mail are graded smooth onto
-  the metal band (`METAL_GRADE`).
+  boot and mail chausses; leather is the glove and sleeve with a laced bracer. Plate and mail are graded onto the metal
+  band (`METAL_GRADE`).
 - **Plate up close.** The plate is graded a frame at a time (`share`): each frame's own light share for share onto
   one spread, so a gauntlet shows its shade to its glints whether its lamp floods it or lights it from behind. A
   gauntlet rides a mail glove, so the gaps between its plates show mail. Iron's vambrace is stepped in lames
@@ -335,6 +335,11 @@ the travel map's sheet, and the life skills' seven tools in the hand. It is the 
   same gold, so each rim draws a line between plates. A spiral boss sits on a dark disc on the vambrace's back and on
   the knee's cop (`spirals`). The kick's leggings are its dark red under-cloth on the palette's copper
   (`cloth_legs`, `ELVEN_COPPER`), as its sprite's thighs are.
+- **Dwarven up close.** Dwarven is bronze, as its sprite is (`armour.py` `DWARVEN_BRONZE`), polished and graded share
+  for share onto the palette's bronzes, so no dye touches it. Its rims and lines are the dark plate (`dark_trim`), and
+  its mail sits low in the same bronze. Bold raised bands circle the vambrace and the greave (`bold_bands`), studs ride
+  the knuckles and rivets run down the plates. The kick's leggings are its violet under-cloth, its hue kept
+  (`cloth_legs`).
 - **Mail up close.** Here a ring is many pixels, so mail is drawn in rings (`materials.py` `rings`), not the
   third-person lattice. Rows of rings 2 cm across (`fparmour.py` `RING`), about five pixels on the forearm, go round
   the part, each row half a ring along from the last. Each ring is thick wire round a small hole (`WIRE`), lit along
@@ -574,8 +579,8 @@ the travel map's sheet, and the life skills' seven tools in the hand. It is the 
   the forge's folder carries first-person frames.
 - **The armour's frames.** A set's frames are named for it (`_Daedric`, `_Chain`, `_Leather`). The fists wear the
   sets of what is worn (`src/combat/fistArmour.js`): a punch the gauntlets', a kick the boots', each record its own.
-  Each is dyed as the paper doll dyes the piece; leather, chain and steel take no dye, and elven's gold has no grey
-  for a dye to touch. With nothing worn, the frames are
+  Each is dyed as the paper doll dyes the piece; leather, chain and steel take no dye, and elven's gold and dwarven's
+  bronze have no grey for a dye to touch. With nothing worn, the frames are
   the leather glove and boot they always were. The atlas is cached by the sets, so changing a piece changes the fists.
 - **The bow's frames.** A bow wears two layers (`src/combat/bowLook.js`): its own type in its metal (`_LongIron`),
   dyed by its metal, and over it the hands in the gauntlets worn (`_HandsIron`, `_Hands` with none), dyed as the

@@ -148,7 +148,18 @@ CLOSE_UP = {
                                             [40.0, 78.0, 122.0, 164.0, 204.0, 238.0, 253.0]], 'colours': ELVEN_GOLD},
                         'shade': {'share': [[1.0, 50.0, 99.0], [40.0, 112.0, 175.0]], 'colours': ELVEN_GOLD},
                         'mail': {'share': [[1.0, 50.0, 99.0], [40.0, 100.0, 170.0]], 'colours': ELVEN_GOLD}}},
-    'Dwarven': {'edge': 0.005, 'rivets': 14, 'knuckles': 'studs'},
+    # dwarven bronze up close in its sprite's own colours (DWARVEN_BRONZE), polished: its plate's light share for share
+    # onto the bronze, its rims and lines (`dark_trim`) and the mail under its plates down in its browns; bold raised
+    # bands round the vambrace and the greave (`bold_bands`), studded knuckles and riveted rows, as on its sprite; the
+    # kick's leggings its violet under-cloth, its hue kept
+    'Dwarven': {'edge': 0.005, 'rivets': 14, 'knuckles': 'studs', 'stud': 0.005, 'polish': True, 'dark_trim': True,
+                'bold_bands': True, 'cloth_legs': True,
+                'grade': {'legging': {'lum': [[0.0, 10.0, 25.0, 50.0, 90.0, 255.0], [0.0, 40.0, 66.0, 95.0, 125.0, 200.0]]},
+                          'plate': {'share': [[1.0, 10.0, 30.0, 50.0, 70.0, 90.0, 99.0],
+                                              [50.0, 95.0, 130.0, 165.0, 195.0, 225.0, 250.0]],
+                                    'colours': DWARVEN_BRONZE},
+                          'shade': {'share': [[1.0, 50.0, 99.0], [50.0, 120.0, 172.0]], 'colours': DWARVEN_BRONZE},
+                          'mail': {'share': [[1.0, 50.0, 99.0], [50.0, 110.0, 165.0]], 'colours': DWARVEN_BRONZE}}},
     'Mithril': {'edge': 0.0025, 'keel': 0.004, 'teeth': (0.008, 30), 'flutes': 9},
     'Adamantium': {'keel': 0.012, 'section': ('facet', 20), 'knuckles': 'ridge'},
     'Ebony': {'edge': 0.003, 'keel': 0.012, 'teeth': (0.014, 10), 'trimlines': True, 'knuckles': 'ridge'},
