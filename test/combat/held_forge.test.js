@@ -94,6 +94,74 @@ test('HELD-FORGE every torch frame and every set\'s hands stand at the mod\'s ca
   }
 });
 
+/** The texels of a picture joined to its largest drawn piece (4-way), as a mask. */
+function body(p) {
+  const { width: w, height: h, data } = p;
+  const seen = new Int32Array(w * h).fill(-1);
+  let best = -1, bestSize = 0;
+  for (let i = 0; i < w * h; i++) {
+    if (seen[i] !== -1 || !data[i * 4 + 3]) continue;
+    const stack = [i];
+    seen[i] = i;
+    let size = 0;
+    while (stack.length) {
+      const k = stack.pop();
+      size++;
+      const x = k % w, y = (k / w) | 0;
+      for (const [nx, ny] of [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]]) {
+        const n = ny * w + nx;
+        if (nx < 0 || ny < 0 || nx >= w || ny >= h || seen[n] !== -1 || !data[n * 4 + 3]) continue;
+        seen[n] = i;
+        stack.push(n);
+      }
+    }
+    if (size > bestSize) { best = i; bestSize = size; }
+  }
+  return (k) => seen[k] === best;
+}
+
+test('HELD-FORGE the torch\'s fire burns from its coals, whole on the screen, the arm held out straight', () => {
+  const hands = readPng(readFileSync(join(folder, '112359_0-0_Hands.png')));
+  let handTop = hands.height;
+  for (let i = 3; i < hands.data.length; i += 4) if (hands.data[i]) { handTop = Math.floor((i >> 2) / hands.width); break; }
+  for (let f = 0; f < 4; f++) {
+    const p = readPng(readFileSync(join(folder, `112359_0-${f}_Torch.png`)));
+    const { width: w, height: h, data } = p;
+    // the canvas's right edge is drawn mid-screen: a texel on it, or on the top row, is a flame cut flat
+    for (let y = 0; y < h; y++) for (const x of [w - 1, w - 2]) assert.equal(data[(y * w + x) * 4 + 3], 0, `${f}: cut at the right edge, row ${y}`);
+    for (let x = 0; x < w; x++) assert.equal(data[x * 4 + 3], 0, `${f}: cut at the top, column ${x}`);
+    const inBody = body(p);
+    let fire = 0, joined = 0, lowest = -1;
+    for (let k = 0; k < w * h; k++) {
+      const [r, b, a] = [data[k * 4], data[k * 4 + 2], data[k * 4 + 3]];
+      if (!a || r < 180 || r - b < 60) continue;
+      fire++;
+      joined += inBody(k) ? 1 : 0;
+      lowest = Math.max(lowest, Math.floor(k / w));
+    }
+    assert.ok(joined >= fire * 0.8, `${f}: the fire stands on the torch, not off it (${joined} of ${fire})`);
+    assert.ok(handTop - lowest <= 18, `${f}: the fire burns down in the cage to its coals (${handTop - lowest} rows above the fist)`);
+  }
+  const shape = JSON.parse(rd('tools/sprite-forge/specs/TORCH-shape.json'));
+  assert.equal(shape.e_bend, 0, 'the torch arm goes on straight past the elbow');
+});
+
+test('HELD-FORGE a shield\'s boards are drawn, grain and seams, never one flat colour', () => {
+  for (const archive of [112361, 112362, 112363]) {
+    const { data } = readPng(readFileSync(join(folder, `${archive}_0-0_${SHIELD_LAYER}.png`)));
+    const count = new Map();
+    let wood = 0;
+    for (let i = 0; i < data.length; i += 4) {
+      if (!data[i + 3] || (data[i] === data[i + 1] && data[i + 1] === data[i + 2])) continue;   // clear, or metal
+      wood++;
+      const key = (data[i] << 16) | (data[i + 1] << 8) | data[i + 2];
+      count.set(key, (count.get(key) ?? 0) + 1);
+    }
+    const most = Math.max(...count.values());
+    assert.ok(count.size >= 60 && most < wood * 0.25, `${archive}: ${count.size} colours, the commonest ${most} of ${wood}`);
+  }
+});
+
 test('HELD-FORGE the hands are the gauntlets worn, dyed as the fists\' are: the bare glove with none', () => {
   assert.deepEqual(heldHandsLook(null), { layer: 'Hands', dye: null });
   assert.deepEqual(heldHandsLook(fistArmourOf({})), { layer: 'Hands', dye: null });

@@ -498,7 +498,8 @@ def fit_flame(spec, base, iters):
     mods = [shifted(rec, fpheld.mod_flame(picture(rec['picture'].replace('_0-0', f'_0-{f}')), top), False)
             for f in range(rec['frames'])]
     keys, steps = ('flame_h', 'flame_w', 'flame_up'), np.array([0.2, 0.15, 0.01])
-    low, high = np.array([0.6, 0.4, -0.06]), np.array([4.0, 3.0, 0.06])   # a flame, not a sliver nor a blaze
+    # a flame, not a sliver nor a blaze, rooted in the coals: never standing off them
+    low, high = np.array([0.6, 0.4, -0.012]), np.array([4.0, 3.0, 0.0])
     # the canvas less a margin: a flame past it is cut flat on the screen, so none may reach it
     inside = np.zeros((fpstage.H, fpstage.W), bool)
     inside[y + FLAME_MARGIN:y + ch, x:x + cw - FLAME_MARGIN] = True
@@ -511,7 +512,8 @@ def fit_flame(spec, base, iters):
         for f, mod in enumerate(mods):
             light, spark = fpheld.flame(fpstage.H, fpstage.W, root, width, f, S)
             lit = light > 0
-            ours = lit[y:y + ch, x:x + cw]
+            ours = lit[y:y + ch, x:x + cw].copy()
+            ours[top:] = False   # inside the cage the fire is the cage's: only what rises out of it is the flame
             total += (ours & mod).sum() / max((ours | mod).sum(), 1)
             total -= FLAME_CUT * (lit & ~inside).sum() / max(lit.sum(), 1)
         return -total / len(mods)

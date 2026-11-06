@@ -204,8 +204,9 @@ the sprite forge's workflow (`07-Rendering/Sprite-Forge.md`) turned on the first
   so the arm only ever leaves through the foot.
 - **The torch.** `specs/TORCH.json` forges Handheld Torches' torch hand (TEXTURE.112359 record 0) in its own view: the
   mod draws it at 0.8 on the screen, so the forge renders a texel a pixel (`view`, `fpstage.view`). The part
-  (`tools/sprite-forge/fpheld.py`) is a wooden handle, an iron socket and four straps caging a wrap of pitch-soaked tow,
-  its top burning. The left fist closes on the handle as the bow fist closes on its grip (`fpbow.grip`).
+  (`tools/sprite-forge/fpheld.py`) is a wooden handle, an iron socket and four square iron bars caging a bed of coals,
+  as the mod's is, one bar turned to the eye (`cage_turn`). The left fist closes on the handle as the bow fist closes
+  on its grip (`fpbow.grip`).
 - **The held arm's upper arm.** Past the elbow the arm goes on in its sleeve (`fpheld.py` `upper_arm`) to the
   shoulder off the screen. The torch is held out straight, so its arm does not bend. A shield's arm bends at the elbow
   (`e_bend`, its way about the forearm `e_swing`). The fit holds the arm off the canvas, past its foot or its left
@@ -217,8 +218,9 @@ the sprite forge's workflow (`07-Rendering/Sprite-Forge.md`) turned on the first
   either side (`l_tilt`). Its sizes and its pose are fitted in turns. The hand holds still; only the flame moves.
   The canvas's right edge is mid-screen, so anything drawn there is cut flat. The mod paints its torch against it,
   so the fit reads the picture nine texels left (`shift`) and keeps the torch off the edge (`margin`).
-- **The flame.** It is drawn from numbers over the torch (`fpheld.py` `flame`): tongues licking up from the wrap's top,
-  white-hot low in the middle, a little different each frame, sparks rising off it. Its height, width and root are
+- **The flame.** It is drawn from numbers over the torch (`fpheld.py` `flame`): tongues licking up from the coals,
+  white-hot low in the middle, a little different each frame, sparks rising off it. It burns inside the cage and up
+  out of it: the bars and coals on the eye's side stand before it (`over`). Its height, width and root are
   fitted to the mod's flame above its cage over its four frames (`fpheldfit.py --flame`; the coals inside the cage are
   the cage's), and kept off the canvas's top and right edges, so no frame's flame is cut flat. Its tongues die out
   above its crest. Its colours are the mod's flame's, brightness for brightness (the grade's
@@ -595,7 +597,7 @@ DFU has no art of its own between the mods' frames and the classic ones.
 - The running arms are posed by hand, not fitted: Daggerfall has none. Only bare hands run; a weapon in hand is held
   as it was, and the Morrowind arms pump their own.
 - The enchanted files (WEAPO1xx.CIF) are not forged.
-- The torch hand scores 0.61 against the mod's picture moved nine texels left (outline, glove, sleeve, cage and
+- The torch hand scores 0.57 against the mod's picture moved nine texels left (outline, glove, sleeve, cage and
   handle together). Its forearm rises more steeply than the mod's, and goes on straight past the elbow: a natural arm
   with the torch upright cannot take the painting's diagonal. The
   lantern keeps the mod's frames, since it hangs at the waist.

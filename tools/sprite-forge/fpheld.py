@@ -9,9 +9,10 @@ the one arm every first-person hand wears (fparm.py), turned about the handle (`
 are, so any torch plays under any gauntlets.
 
 The torch: a wooden handle, an iron socket at its head and four straps rising from it in a cage, banded near their
-tops, round a wrap of pitch-soaked tow whose top burns. The flame is drawn from numbers over the render (`flame`):
-tongues licking up from the wrap, white-hot at their root, in the colours of Daggerfall's own fire (the casting
-hands' fire ramp, `CAST-elements.json`), a little different each frame, with sparks rising off it."""
+tops, with a bed of coals glowing in its foot. The flame is drawn from numbers over the render (`flame`): tongues
+licking up from the coals inside the cage and out of it, the near straps before them, white-hot at their root, in
+the colours of Daggerfall's own fire (the casting hands' fire ramp, `CAST-elements.json`), a little different each
+frame, with sparks rising off it."""
 import json
 import math
 import os
@@ -43,7 +44,7 @@ TORCH = {
     'e_swing': 0.0,      # and which way, about the forearm
     'flame_h': 1.7,
     'flame_w': 1.3,
-    'flame_up': 0.0,     # how far above the wrap's top the flame's root stands, metres
+    'flame_up': 0.0,     # how far above the coals the flame's root stands, metres
 }
 TORCH_MATS = ('handle', 'cage', 'pitch', 'ember')
 EXTRA = fpbow.EXTRA   # an armour set's own: plate, a daedric seam's glow, mail, a sole's dark
@@ -191,8 +192,8 @@ def _band(z0, z1, r, n=24):
 
 
 def _strap(S, angle, k):
-    """One of the cage's four straps: a flat iron bar from the socket's rim up its side, bowed out a little, its top
-    turned in over the wrap."""
+    """One of the cage's four straps: an iron bar from the socket's rim up its side, bowed out a little, its top
+    turned in over the fire."""
     from fpmodel import loft
     top = S['socket'] + S['cage_len']
     z = np.linspace(S['socket'] + 0.006, top, 12)
@@ -205,28 +206,34 @@ def _strap(S, angle, k):
     u = np.tile(across, (len(z), 1))
     w = np.tile(out, (len(z), 1))
     width = np.full(len(z), 0.0055 * (1.0 + 0.1 * k))
-    return loft(c, u, w, width, np.full(len(z), 0.0016), n=8, caps=(True, True))
+    return loft(c, u, w, width, np.full(len(z), 0.0042), n=8, caps=(True, True))   # square iron: seen side-on too
 
 
 def strap_r(S, t):
     """How far a strap stands from the axis a share `t` of the way up the cage: out from the socket's cup, flaring to
-    the band and standing there, its top turned in a little over the wrap."""
+    the band and standing there, its top turned in a little over the fire."""
     return S['cage_r'] * (0.78 + 0.27 * np.clip(t / 0.62, 0.0, 1.0) ** 0.6 - 0.1 * np.clip((t - 0.85) / 0.15, 0.0, 1.0))
 
 
-def _wrap(S):
-    """The tow wrapped round the handle's head inside the cage, soaked in pitch: lumpy, bound round in turns, domed
-    at its top."""
-    from fpmodel import _axis_loft
-    base, top = S['socket'] - 0.004, S['socket'] + S['cage_len'] + 0.012
-    z = np.linspace(base, top, 40)
-    t = (z - base) / (top - base)
-    r = S['cage_r'] * (0.66 + 0.26 * np.sin(np.pi * np.clip(t * 1.1, 0.0, 1.0)) ** 0.5)
-    r = r * np.sqrt(np.clip(1.0 - np.clip((t - 0.86) / 0.14, 0.0, 1.0) ** 2, 0.0, 1.0)) + 1e-4
+COAL = 0.024   # the coal bed's depth in the cage's foot, metres
 
-    def lumps(i, th):
-        turn = 0.08 * np.abs(np.sin(z[i] * 190.0 + th * 1.0)) ** 2   # the turns of the binding
-        return turn + 0.05 * np.sin(th * 3.0 + z[i] * 97.0) + 0.04 * np.sin(th * 7.0 - z[i] * 151.0)
+
+def coal_top(S):
+    """How far up its axis the coal bed in the cage's foot reaches: where the flame is rooted."""
+    return S['socket'] + 0.002 + COAL
+
+
+def _coals(S):
+    """The coals heaped in the cage's foot: a lumpy bed filling it from strap to strap, domed at its top."""
+    from fpmodel import _axis_loft
+    base = S['socket'] + 0.002
+    z = np.linspace(base, base + COAL, 16)
+    t = (z - base) / COAL
+    r = strap_r(S, np.clip((z - S['socket'] - 0.006) / (S['cage_len'] - 0.006), 0.0, 1.0)) * 0.94
+    r = r * np.sqrt(np.clip(1.0 - np.clip((t - 0.45) / 0.55, 0.0, 1.0) ** 2, 0.0, 1.0)) + 1e-4
+
+    def lumps(i, th):   # coal on coal: knobs of every size, none in a row
+        return 0.09 * np.sin(th * 5.0 + z[i] * 211.0) + 0.06 * np.sin(th * 11.0 - z[i] * 377.0)
     return _axis_loft(z, r, r, n=28, caps=(True, True), swell=lumps)
 
 
@@ -251,11 +258,10 @@ def torch_mesh(S):
     zb = S['socket'] + 0.006 + 0.62 * (S['cage_len'] - 0.006)
     rb = float(strap_r(S, 0.62)) + 0.0015
     pieces.append((*_band(zb - 0.005, zb + 0.005, rb), C))
-    wv, wt = _wrap(S)
-    top = S['socket'] + S['cage_len'] - 0.008   # the wrap's top burns: its faces above here glow
-    mid = wv[wt].mean(axis=1)[:, 2]
-    pieces.append((wv, wt[mid < top], P))
-    pieces.append((wv, wt[mid >= top], E))
+    cv, ct = _coals(S)
+    hot = cv[ct].mean(axis=1)[:, 2] >= S['socket'] + 0.002 + COAL * 0.35   # the bed's top glows, its foot is ash
+    pieces.append((cv, ct[~hot], P))
+    pieces.append((cv, ct[hot], E))
     return _join(pieces)
 
 
@@ -330,7 +336,7 @@ def fire_ramp():
 
 
 def flame(h, w, base, width, frame, S, seed=11):
-    """The flame over a picture `h` x `w`: tongues licking up from the wrap's top at `base` (x, y), `width` pixels
+    """The flame over a picture `h` x `w`: tongues licking up from the coals at `base` (x, y), `width` pixels
     across, each frame its own (`frame`). Returns its brightness, 0 to 1 (0 none), and a spark mask."""
     import fpspell
     sup = fpspell.SUPER
@@ -341,7 +347,7 @@ def flame(h, w, base, width, frame, S, seed=11):
     tall = width * S['flame_h'] * sup
     rng = np.random.default_rng(seed + 97 * frame)
     lean = rng.uniform(-0.12, 0.12)
-    up = np.clip((y0 - ys) / tall, -0.25, 1.6)   # 0 at the wrap's top, 1 at the flame's crest
+    up = np.clip((y0 - ys) / tall, -0.25, 1.6)   # 0 at the coals, 1 at the flame's crest
     sway = (np.sin(up * 5.0 + frame * 1.7) * 0.08 + lean * up) * tall * 0.35
     dx = (xs - x0 - sway) / np.maximum(half, 1e-6)
     # the body: wide at its root, narrowing to the crest, the crest's height a little different each frame
@@ -356,7 +362,7 @@ def flame(h, w, base, width, frame, S, seed=11):
     # white-hot low in the middle, falling to the ramp's dark reds at the edges and the tips
     heat = np.clip(1.0 - 0.8 * np.abs(dx) - 0.55 * np.clip(up, 0.0, 1.5), 0.0, 1.0)
     light = np.where(f > 0, 0.18 + 0.82 * np.clip(0.55 * np.clip(f * 1.6, 0.0, 1.0) + 0.6 * heat, 0.0, 1.0), 0.0)
-    light = np.where(up < -0.12, 0.0, light)   # nothing below the wrap's top but its glow
+    light = np.where(up < -0.12, 0.0, light)   # nothing below the coals but their glow
     # sparks: a few motes rising off the crest, each frame its own
     spark = np.zeros((H, W), bool)
     for _ in range(rng.integers(2, 5)):
@@ -408,8 +414,8 @@ GLOW_POWER = 2.0   # watts of the flame's light on the hand
 
 
 def glow_point(S):
-    """Where the flame's light stands: over the wrap's top, in the part's space."""
-    return np.array([0.0, 0.0, top(S) + 0.05])
+    """Where the flame's light stands: in the fire inside the cage, in the part's space."""
+    return np.array([0.0, 0.0, coal_top(S) + 0.04])
 
 
 def variants(rec):
@@ -437,33 +443,59 @@ def load_flame():
 
 
 def over(eye, scr, pose, part, frame):
-    """The flame over the torch's layer: rooted on the wrap's top as the eye sees it, as wide as the cage there."""
+    """The fire over the torch's layer: rooted in the coals, as wide as the cage there, burning inside the cage and up
+    out of it. The cage's near straps and band, and the coals' near lip, stand before it; below the cage's top it
+    burns only inside the cage."""
     import fpmodel
     import fpstage
     S = fpmodel.SHAPE
     if 'flame' in __import__('fpforge').GRADE:
         load_flame()
     M = eye.matrix(pose, part, S)
-    root = (M @ np.array([0.0, 0.0, top(S) - 0.03 + S.get('flame_up', 0.0), 1.0]))[:3]
-    u, v, d = fpstage.project(root[None], S)
-    width = 2 * S['cage_r'] * S['focal'] / float(d[0])
+    (u, v), width = _root_on(M, S)
     h, w = scr.shape[:2]
-    light, spark = flame(h, w, (float(u[0]), float(v[0])), width, frame, S)
+    light, spark = flame(h, w, (u, v), width, frame, S)
     fire = flame_colour(light, spark)
+    # the torch's triangles as the eye sees them: which lies nearest at each texel, and whether it is before the fire
+    Sd, _, (vt, tt, ct) = eye.drawn(part, None)
+    pv = fpmodel.posed(eye.weapon, part, vt, pose, Sd)
+    P = pv @ M[:3, :3].T + M[:3, 3]
+    tri = fpstage.raster(*fpstage.project(P, Sd), tt)
+    eye_at = (np.linalg.inv(M) @ np.array([0.0, 0.0, 0.0, 1.0]))[:2]   # the eye in the part's space, across the axis
+    # before the fire: what lies on the eye's side of the axis, the straps at the cage's sides as well
+    near = pv[tt].mean(axis=1)[:, :2] @ (eye_at / np.linalg.norm(eye_at)) > -0.35 * S['cage_r']
+    ids = {n: eye.names.index(n) + 1 for n in TORCH_MATS}
+    before = np.isin(ct, [ids['cage'], ids['pitch'], ids['ember']]) & near   # the near straps and the coals' lip
+    cage = np.isin(ct, [ids['cage'], ids['pitch'], ids['ember']])
+    at = np.maximum(tri, 0)
+    shut = (tri >= 0) & before[at]
+    seen = (tri >= 0) & cage[at]
+    # inside the cage: between its outline's two sides, row by row, the gaps between its straps as well
+    cols = np.arange(w)[None, :]
+    left = np.where(seen.any(axis=1), np.argmax(seen, axis=1), w)[:, None]
+    right = np.where(seen.any(axis=1), w - 1 - np.argmax(seen[:, ::-1], axis=1), -1)[:, None]
+    within = (cols >= left) & (cols <= right)
+    rim = fpstage.project((M @ np.array([0.0, 0.0, S['socket'] + S['cage_len'], 1.0]))[:3][None], S)[1][0]
+    free = np.arange(h)[:, None] + 0.5 < rim   # above the cage's top the fire stands free
     out = scr.copy()
-    on = fire[..., 3] > 0
+    on = (fire[..., 3] > 0) & ~shut & (within | free)
     out[on] = fire[on]
     return out
+
+
+def _root_on(M, S):
+    """The fire's root on the screen under the pose's matrix `M`, and its width there (the cage's)."""
+    import fpstage
+    root = (M @ np.array([0.0, 0.0, coal_top(S) - 0.004 + S.get('flame_up', 0.0), 1.0]))[:3]
+    u, v, d = fpstage.project(root[None], S)
+    return (float(u[0]), float(v[0])), 2 * S['cage_r'] * S['focal'] / float(d[0])
 
 
 def flame_root(S, pose):
     """The flame's root on the screen at `pose`, and its width there (the cage's)."""
     import fpstage
     M, _ = fpstage.pose_matrix(pose, S, top(S))
-    M = np.diag([1.0, 1.0, S['aspect'], 1.0]) @ M
-    root = (M @ np.array([0.0, 0.0, top(S) - 0.03 + S.get('flame_up', 0.0), 1.0]))[:3]
-    u, v, d = fpstage.project(root[None], S)
-    return (float(u[0]), float(v[0])), 2 * S['cage_r'] * S['focal'] / float(d[0])
+    return _root_on(np.diag([1.0, 1.0, S['aspect'], 1.0]) @ M, S)
 
 
 def mod_flame(a, below):

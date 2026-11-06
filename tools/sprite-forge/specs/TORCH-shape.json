@@ -11,10 +11,10 @@
  "socket": 0.096,
  "cage_len": 0.0824,
  "cage_r": 0.043,
- "cage_turn": 0.1428,
+ "cage_turn": 37.66,
  "e_bend": 0.0,
  "e_swing": 0.0,
- "flame_h": 1.1772,
- "flame_w": 1.0682,
- "flame_up": 0.0482
+ "flame_h": 2.1702,
+ "flame_w": 1.1052,
+ "flame_up": 0.0
 }
