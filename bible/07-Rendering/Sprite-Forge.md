@@ -346,8 +346,8 @@ Dwarven's helm closes the face with a mask (`mask`): a dark slit across the eyes
 tall crest rising toward the back. A thick roll circles its gorget (`collar`). Rows of studs narrow down the breast
 between two raised bands (`stud_rows`, `bands`), and the belly is three lames. Its pauldrons are angular, not round
 (`wedge`): a plate sloped like a roof from the neck to a point over the arm, draped front and back, held clear of
-the shoulder, a bold ridge along its foot. A squared ledge juts past the arm. A tall fin stands by the neck, its top
-round and curled out, turned so its face shows from the front, a big stud at its foot. Raised bands circle its
+the shoulder, a bold ridge on its foot. A ledge juts past the arm. A tall fin stands by the neck, its top
+round and curled out, its face turned to the front, a big stud at its foot. Raised bands circle its
 greaves (`greave_bands`). A dark violet sash is its belt
 (`sash`), over a violet under-cloth that shows behind the thighs. It wears no skirt.
 
