@@ -80,9 +80,10 @@ BODIES = {
 # the dye each of its wardrobe's layers takes (DYE_COLORS)
 MAGE_DYES = {'plain_robes_hooded': 7, 'plain_robes_hooded_drape': 7}   # Daggerfall's mage's teal robe: Aquamarine
 MAGE_F_DYES = {'casual_cloak_hooded_drape': 7, 'loincloth_long': 9, 'loincloth_long_drape': 9}   # Aquamarine, Green
-# steps down its dye's ramp a class's dyed layer is drawn (forgeLayers.js `shade`): Daggerfall shades its mage's robe
-# deep, darker than a worn robe's light gives
-SHADES_OF = {486: {'plain_robes_hooded': 4, 'plain_robes_hooded_drape': 4}, 485: {'casual_cloak_hooded_drape': 3}}
+# steps down its dye's ramp a class's dyed layer is drawn (forgeLayers.js `shade`; up, where negative): the cloth's grade
+# lies between Daggerfall's mage's robe and its woman mage's cloak, so the robe is drawn a step deeper, the cloak two
+# lighter
+SHADES_OF = {486: {'plain_robes_hooded': 1, 'plain_robes_hooded_drape': 1}, 485: {'casual_cloak_hooded_drape': -2}}
 LOOKS_OF = {
     488: ('male', ['face', 'cuirass', 'coif_neck', 'mail', 'bracers', 'cuffed_boots', 'coif', 'helm', 'collar',
                    'pauldrons', 'war_belt', 'loin_panels'], 'axe'),
@@ -107,6 +108,7 @@ BOW_LAYERS = tuple(f'bow_{kind}_{metal.lower()}' for kind in BOW_KINDS for metal
 # each metal's staff, a layer of its own (gear.py `build_staff`), drawn where the class staff is
 STAFF_LAYERS = tuple(f'staff_{metal.lower()}' for metal in bows.METALS)
 WORK = (360, 240)   # the work frame: room for a body fallen its length and a weapon raised overhead
+RAW = {'cloth': False}   # the wardrobe's cloth left in its own light, off the band (--ungraded), to measure its grade
 
 
 def weapon_anims(weapon):
@@ -529,7 +531,7 @@ def render(layer, anim, frame, view, per, tmp, names):
         work = forge.grade_frame(work, ids, names, view)
     if layer.dye:   # its cloth (or metal) exactly grey, which the game dyes; every other colour of it never quite grey
         dyed = ('metal', 'mail', 'armourmail', 'bowmetal') if layer.dye == 'metal' else ('garb',)
-        work = dyeable(work, ids, names, dyed)
+        work = dyeable(work, ids, names, dyed, banded=not RAW['cloth'])
     on = work[..., 3] > 0
     if not on.any():
         return None
@@ -547,10 +549,10 @@ def render(layer, anim, frame, view, per, tmp, names):
     return work[cut], np.where(on, zs, np.inf)[cut], int(x0), int(y0), part[cut].astype(np.uint8)
 
 
-def dyeable(work, ids, names, cls=('garb',)):
+def dyeable(work, ids, names, cls=('garb',), banded=True):
     """A garment's frame with its cloth (the `cls` materials, where unsaturated: 'garb', or an armour's 'metal' and
-    'mail') laid exactly grey at its brightness, and every other texel nudged off grey: the game dyes grey and only
-    grey (forgeLayers.js)."""
+    'mail') laid exactly grey on its band's nearest step (`banded`, else at its own brightness), and every other
+    texel nudged off grey: the game dyes grey and only grey (forgeLayers.js)."""
     out = work.copy()
     rgb = work[..., :3].astype(np.int16)
     on = work[..., 3] > 0
@@ -558,10 +560,13 @@ def dyeable(work, ids, names, cls=('garb',)):
     cloth = on & np.isin(ids, [names.index(c) + 1 for c in cls if c in names]) & ((hi - lo) <= np.maximum(hi * 0.14, 6))
     lum = np.round(rgb.mean(axis=2)).astype(np.uint8)
     out[cloth, 0] = out[cloth, 1] = out[cloth, 2] = lum[cloth]
-    if 'metal' in cls:
+    # a metal on the steel band, a garment's cloth on Daggerfall's clothing band, each with its shadow under the foot
+    band = ((armour.STEEL_BAND, armour.METAL_SHADOW) if 'metal' in cls else
+            (clothes.CLOTH_BAND, clothes.CLOTH_SHADOW) if 'garb' in cls and banded else None)
+    if band:
         from scipy import ndimage
-        # a lone texel brighter (or darker) than all eight round it takes their nearest light: a rim's glint finer than
-        # a pixel reads as a sparkle, never as an edge
+        # a lone texel brighter (or darker) than all eight round it takes their nearest light: a rim's glint or a
+        # seam finer than a pixel reads as a sparkle, never as an edge
         ring = np.ones((3, 3), bool)
         ring[1, 1] = False
         g = np.where(cloth, lum.astype(np.int16), -1)
@@ -571,14 +576,19 @@ def dyeable(work, ids, names, cls=('garb',)):
         whole = ndimage.minimum_filter(cloth.astype(np.uint8), size=3, mode='constant') > 0   # metal all round
         lum = np.where(whole & (g > hi_n + armour.SPECK), hi_n, np.where(whole & (g < lo_n - armour.SPECK), lo_n, lum))
         lum = lum.astype(np.uint8)
-        # each texel onto its nearest step of the steel band, grey at that step for the dye; darker than the band's
-        # foot, shadow in the palette's blacks at its own light (a speck or a hairline of it stays on the band's foot,
-        # where a black dot on a bright ramp is noise)
-        band = np.asarray(armour.STEEL_BAND, float)
-        step = np.abs(lum[..., None].astype(float) - band).argmin(axis=-1)
+        # each texel onto its nearest step of the band, grey at that step for the dye; darker than the band's foot,
+        # shadow in the palette's blacks at its own light (a speck stays on the band's foot, where a black dot on a
+        # bright ramp is noise; so does a metal's hairline, where cloth's crease folds into black as Daggerfall's do)
+        steps, shadow = np.asarray(band[0], float), band[1]
+        step = np.abs(lum[..., None].astype(float) - steps).argmin(axis=-1)
         g = (step * 16 + 8).astype(np.uint8)
         out[cloth, 0] = out[cloth, 1] = out[cloth, 2] = g[cloth]
-        deep = ndimage.binary_opening(cloth & (lum < armour.METAL_SHADOW), np.ones((2, 2), bool))
+        dark = cloth & (lum < shadow)
+        if 'garb' in cls:
+            parts, _ = ndimage.label(dark, np.ones((3, 3), bool))
+            deep = dark & (np.bincount(parts.ravel())[parts] >= clothes.CREASE)
+        else:
+            deep = ndimage.binary_opening(dark, np.ones((2, 2), bool))
         out[deep, 0] = out[deep, 1] = lum[deep]
         out[deep, 2] = np.minimum(lum[deep].astype(np.int16) + 2, 255).astype(np.uint8)   # never quite grey: undyed
     other = on & ~cloth
@@ -632,6 +642,8 @@ def main():
     ap.add_argument('--set', default='classic', choices=('classic', 'wardrobe', 'armour'),
                     help="the classic outfits' gear, the wardrobe's garments, or the armour sets")
     ap.add_argument('--materials', default='', help='the armour sets (--set armour), all by default')
+    ap.add_argument('--ungraded', action='store_true',
+                    help="the wardrobe's cloth in its own light, as its grade (clothes.py CLOTH_GRADE) is measured")
     args = ap.parse_args()
     spec, per = load_body(args.body)
     stage.PX_PER_M *= shape.SHAPE['scale']
@@ -640,7 +652,8 @@ def main():
     stage.resize(*WORK)
     probe = forge.Fighter('naked', args.body, 'axe')   # the grade's material map: every palette name
     # the wardrobe's cloth, the armour's metal and a bow's, which the game dyes; a helmed face's paint, in its own colours
-    names = sorted([*probe.M, 'garb', 'metal', 'armourmail', 'bowmetal', 'paint', 'spark', 'staffwood', 'staffknob'])
+    names = sorted([*probe.M, 'garb', 'accent', 'metal', 'armourmail', 'bowmetal', 'paint', 'spark', 'staffwood',
+                    'staffknob'])
     for ob in bpy.data.objects:
         if ob.type == 'MESH':
             bpy.data.objects.remove(ob, do_unlink=True)
@@ -649,6 +662,11 @@ def main():
     want_layers = {n for n in args.layers.split(',') if n}
     if args.set == 'wardrobe':
         layers = wardrobe_layers(args.body, classify, want_layers)
+        RAW['cloth'] = args.ungraded
+        if not args.ungraded:
+            forge.GRADE.setdefault('garb', clothes.CLOTH_GRADE)     # its cloth onto Daggerfall's, shadow and all
+            forge.GRADE.setdefault('accent', clothes.CLOTH_GRADE)   # an accent's light as the cloth's, in its own hue
+            forge.GRADE.setdefault('leather', armour.LEATHER_GRADE)   # its belts, shoes and boots as the armour's
     elif args.set == 'armour':
         layers = armour_layers(args.body, classify, [m for m in args.materials.split(',') if m] or None)
         forge.GRADE.setdefault('leather', armour.LEATHER_GRADE)   # the armour's own leather, not the outfits'

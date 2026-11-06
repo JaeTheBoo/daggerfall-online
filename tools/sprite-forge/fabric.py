@@ -130,18 +130,52 @@ def _mottle(N, rgb, amount, scale):
     return ramp.outputs['Color']
 
 
-def _make(name, rgb, rough, spec, mottle, scale, depth, crease, grain=0.0, falls=True):
-    m, b = materials._principled(name, rgb, 0.0, rough, spec)
+def folded(m, b, colour, depth=0.012, crease=0.55, falls=True):
+    """Lay the folds on material `m` (its Principled BSDF `b`): their bump on its normal, and `colour` (a socket)
+    darkened in their creases as its base colour. Gives the bump, for a grain to lie under."""
     N = _Nodes(m)
-    shade, bump = _folds(N, b, rgb, depth, crease, falls)
+    shade, bump = _folds(N, b, None, depth, crease, falls)
     col = N.nt.nodes.new('ShaderNodeMix')
     col.data_type, col.blend_type = 'RGBA', 'MULTIPLY'
     col.inputs[0].default_value = 1.0
-    N.nt.links.new(_mottle(N, rgb, mottle, scale), col.inputs[6])
+    N.nt.links.new(colour, col.inputs[6])
     gray = N.new('ShaderNodeCombineColor', Red=shade, Green=shade, Blue=shade)
     N.nt.links.new(gray.outputs['Color'], col.inputs[7])
     N.nt.links.new(col.outputs[2], b.inputs['Base Color'])
+    return bump
+
+
+def occluded(m, distance=0.06, power=1.5):
+    """Darken material `m`'s base colour where its own surfaces close round it within `distance` metres: the valleys
+    between a skirt's folds, under a belt, inside a hem. Daggerfall's cloth is darkest there, in broad soft shadow,
+    not along each crease. Only what the frame draws closes round it: each layer is lit alone."""
+    nt = m.node_tree
+    b = nt.nodes['Principled BSDF']
+    link = b.inputs['Base Color'].links[0]
+    ao = nt.nodes.new('ShaderNodeAmbientOcclusion')
+    ao.samples = 8
+    ao.inputs['Distance'].default_value = distance
+    shade = nt.nodes.new('ShaderNodeMath')
+    shade.operation = 'POWER'
+    nt.links.new(ao.outputs['AO'], shade.inputs[0])
+    shade.inputs[1].default_value = power
+    col = nt.nodes.new('ShaderNodeMix')
+    col.data_type, col.blend_type = 'RGBA', 'MULTIPLY'
+    col.inputs[0].default_value = 1.0
+    nt.links.new(link.from_socket, col.inputs[6])
+    gray = nt.nodes.new('ShaderNodeCombineColor')
+    for k in ('Red', 'Green', 'Blue'):
+        nt.links.new(shade.outputs[0], gray.inputs[k])
+    nt.links.new(gray.outputs['Color'], col.inputs[7])
+    nt.links.new(col.outputs[2], b.inputs['Base Color'])
+    return m
+
+
+def _make(name, rgb, rough, spec, mottle, scale, depth, crease, grain=0.0, falls=True):
+    m, b = materials._principled(name, rgb, 0.0, rough, spec)
+    bump = folded(m, b, _mottle(_Nodes(m), rgb, mottle, scale), depth, crease, falls)
     if grain:   # a fine grain under the folds' light
+        N = _Nodes(m)
         nz = N.new('ShaderNodeTexNoise', Vector=materials._coords(m, (90.0, 90.0, 90.0)), Scale=1.0, Detail=2.0)
         g = N.new('ShaderNodeBump', Strength=grain, Distance=0.002, Height=nz.outputs['Fac'])
         N.nt.links.new(g.outputs['Normal'], bump.inputs['Normal'])

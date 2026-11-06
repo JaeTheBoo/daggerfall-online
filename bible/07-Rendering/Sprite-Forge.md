@@ -266,6 +266,26 @@ garment's design is the forge's own.
   over armour (`<garment>_plated`), which hang clear of every armour set at once. A cloak has two more:
   `<cloak>_skirted`, hung clear of a skirt that falls to the ankles, and `<cloak>_plated_skirted`, clear of such a
   skirt over armour.
+
+### The wardrobe's cloth
+
+The wardrobe's cloth is drawn as Daggerfall draws its robes and cloaks at a sprite's size (`clothes.py`
+`cloth_material`). It is matte, in the armour's broad painted folds (`fabric.py`): rings at the knee, the ankle and
+the elbow, falls down the thigh and slack across the belly. Each shell keeps where it lies on the body (`body_at`), so
+its folds stay put as it moves. A drape's folds are its own shape. The cloth is darkest where it closes round itself
+(`fabric.py` `occluded`): between a skirt's folds, under a belt, inside a hem. It has no weave, mottle, sheen or seam,
+since each would only speckle once graded.
+
+Its light is mapped share for share onto Daggerfall's mages' robe and cloak (TEXTURE.486, 485; `CLOTH_GRADE`). A
+tenth falls in the black of their deepest folds and most of the rest low on the band, with the lit tops near its head.
+Each texel then lands on the nearest step of their clothing band (`CLOTH_BAND`), grey at that step for the dye.
+Darker than the band's foot, in a crease or patch of three pixels or more (`CREASE`), it is shadow: kept in the
+palette's blacks, which no dye touches. A lone dark dot stays on the band's foot. An accent's cloth takes the same
+grade in its own colour, and the clothes' leather takes the armour's (`LEATHER_GRADE`).
+
+The grade lies between the robe and the cloak, so the mages' looks step their dye (`layers.py` `SHADES_OF`): the
+man's robe one step down its ramp, the woman's cloak two up. `layers.py --set wardrobe --ungraded` renders the cloth
+in its own light, so the grade can be measured again when the cloth changes.
 - **Each armour piece** is a layer, `<piece>_<material>`, and the set's padding is `under_<material>`.
 
 ### The armour's look
@@ -402,8 +422,8 @@ A garment's cloth is drawn in a dye's grey, and every other colour of it never q
 A look's `dyes` lays a dyeable layer's grey on that dye's clothing ramp: the palette's run for the dye, by
 brightness (`forgeLayers.js` `dyeRamp`). The layers the index names `metal` (each armour piece and padding) are laid
 on the dye's armour table instead. Leather, gilt, fur and embroidery keep their colours. A garment's lining is a
-shade under its cloth, so an open hem never reads as a hole. A helm lays the hood down: a look wears the cloak
-without its hood under one.
+shade under its cloth, and only its shadow falls to black. A helm lays the hood down: a look wears the cloak without
+its hood under one.
 
 ### What is worn
 

@@ -13,6 +13,7 @@ import math
 
 import numpy as np
 
+import fabric
 import materials
 import metals
 from clothkit import PIECE, TAU, Shell, around, blend, facing, ripple
@@ -29,6 +30,18 @@ BAND = {'skin': 0.0018, 'legs': 0.0045, 'feet': 0.0085, 'shirt': 0.0055, 'over':
 SLOT = {'cloth': 0, 'hem': 1, 'leather': 2, 'gilt': 3, 'iron': 4, 'inside': 5, 'accent': 6, 'fur': 7, 'sole': 8}
 
 GREY = 0.3   # the cloth's grey for the game to dye: its lit side near the top of a dye's ramp, its shade near the foot
+# Daggerfall's clothing band, the sixteen steps a dye's ramp is laid on, darkest first: the brightness of its mages'
+# robe's own (TEXTURE.486, ART_PAL.COL 0x8f..0x80). A cloth texel lands on its nearest step, drawn grey at that step
+# (16 of grey a step) for the dye to read; darker than the foot, in a crease or a patch, it is shadow, kept at its own
+# light in the palette's blacks, which no dye touches, as Daggerfall's robes and cloaks fold into black
+CLOTH_BAND = (47.0, 53.3, 57.7, 63.0, 68.7, 73.7, 84.0, 92.7, 103.3, 113.3, 120.3, 131.7, 149.7, 169.3, 187.3, 209.0)
+CLOTH_SHADOW = 44
+CREASE = 3   # the fewest pixels, touching, of a shadow kept black: a crease a pixel wide, never a lone dot
+# the cloth's light share for share onto Daggerfall's mages' robe and cloak (TEXTURE.486, 485): a tenth in the black
+# of their deepest folds, most of it low on the band, the lit tops toward its head. Measured on the hooded robe and
+# cloak rendered `--ungraded` (raw brightness at each share, then Daggerfall's at the same share)
+CLOTH_GRADE = {'lum': [[0.0, 16.0, 22.0, 41.0, 82.0, 119.0, 154.0, 176.0, 190.0, 199.0, 204.0, 255.0],
+                       [0.0, 19.0, 19.0, 31.0, 47.0, 65.9, 79.6, 106.0, 136.4, 174.4, 212.0, 220.0]]}
 CLOTH = {'linen': ((0.62, 0.62, 0.62), 0.85), 'wool': ((0.55, 0.55, 0.55), 0.95), 'silk': ((0.7, 0.7, 0.7), 0.4),
          'velvet': ((0.5, 0.5, 0.5), 0.75)}
 
@@ -51,9 +64,9 @@ PATTERN_SCALE = {'diamonds': 130.0, 'chevrons': 90.0, 'grid': 110.0, 'stripes': 
 
 def _pattern(name, base, accent, kind, scale=None, rough=0.8):
     """Cloth woven or printed in a pattern read from its rest position: 'stripes' down it, 'diamonds' in a lattice,
-    'chevrons' across it, a 'grid' of squares; the base is the dye's, the accent its own colour."""
+    'chevrons' across it, a 'grid' of squares; the base is the dye's, the accent its own colour. Folded as plain
+    cloth is."""
     m, b = materials._principled(name, base, 0.0, rough, 0.0)
-    b.inputs['Sheen Weight'].default_value = 0.25
     nt = m.node_tree
     scale = scale or PATTERN_SCALE[kind]
     vec = materials._coords(m, (scale, scale, scale))
@@ -74,28 +87,16 @@ def _pattern(name, base, accent, kind, scale=None, rough=0.8):
     ramp.color_ramp.elements[0].position, ramp.color_ramp.elements[0].color = 0.0, (*base, 1)
     ramp.color_ramp.elements[1].position, ramp.color_ramp.elements[1].color = 0.62, (*accent, 1)
     nt.links.new(op('MULTIPLY_ADD', f, None, (0.5, 0.5)), ramp.inputs['Fac'])
-    nt.links.new(ramp.outputs['Color'], b.inputs['Base Color'])
-    return m
+    fabric.folded(m, b, ramp.outputs['Color'])
+    return fabric.occluded(m)
 
 
-def cloth_material(name, rgb, cloth='linen'):
-    """Cloth as cloth is: matte, no highlight of its own, a soft sheen where it turns from the eye (wool and velvet
-    more), its weave a fine grain in its bump, faintly mottled."""
-    m, b = materials._principled(name, rgb, 0.0, 1.0, 0.0)
-    b.inputs['Sheen Weight'].default_value = {'velvet': 0.6, 'wool': 0.35, 'silk': 0.2}.get(cloth, 0.25)
-    b.inputs['Sheen Roughness'].default_value = 0.6
-    nt = m.node_tree
-    vec = materials._coords(m, (420.0, 420.0, 420.0))
-    weave = nt.nodes.new('ShaderNodeTexNoise')
-    weave.inputs['Scale'].default_value = 1.0
-    weave.inputs['Detail'].default_value = 2.0
-    nt.links.new(vec, weave.inputs['Vector'])
-    bump = nt.nodes.new('ShaderNodeBump')
-    bump.inputs['Strength'].default_value = 0.18
-    bump.inputs['Distance'].default_value = 0.0006
-    nt.links.new(weave.outputs['Fac'], bump.inputs['Height'])
-    nt.links.new(bump.outputs['Normal'], b.inputs['Normal'])
-    return m
+def cloth_material(name, rgb):
+    """Cloth as Daggerfall draws it at a sprite's size (fabric.py): matte, in a few broad folds where it lies on the
+    body, each a lit ridge beside a dark crease, darkest where it closes round itself, its tone broad and smooth.
+    No weave, mottle or sheen: the grade stretches the cloth's light, so a grain turns to speckle and a sheen lights
+    the edges Daggerfall leaves dark."""
+    return fabric.occluded(fabric.cloth(name, rgb, rough=1.0, spec=0.0, mottle=0.03))
 
 
 def palette(cloth='linen', dye=None, accent=(0.85, 0.66, 0.2), pattern=None):
@@ -107,16 +108,17 @@ def palette(cloth='linen', dye=None, accent=(0.85, 0.66, 0.2), pattern=None):
         rgb = dye
     lin = metals._linear
     base = (_pattern(f'garb.{cloth}.{pattern}', rgb, accent, pattern, rough=1.0) if pattern else
-            cloth_material(f'garb.{cloth}', rgb, cloth))
+            cloth_material(f'garb.{cloth}', rgb))
     return [base,
-            cloth_material(f'garb.{cloth}.hem', tuple(c * 0.72 for c in rgb), cloth),
-            materials.plain('leather.cloth', lin((92, 58, 32)), rough=0.6, spec=0.35),
+            cloth_material(f'garb.{cloth}.hem', tuple(c * 0.72 for c in rgb)),
+            fabric.leather('leather.cloth', lin((92, 58, 32)), rough=0.6, spec=0.35),
             materials.plain('blade.gilt', lin((214, 172, 72)), metal=0.9, rough=0.28),
             materials.plain('steel.iron', lin((90, 90, 96)), metal=0.7, rough=0.45),
             # the inside a shade under the cloth, not black: its own shadow already darkens it, and dyed any darker
             # it lands on the ramp's blacks and a skirt's open hem reads as a hole
-            cloth_material('garb.inside', tuple(c * 0.55 for c in rgb), cloth),
-            cloth_material('trim.accent', accent, cloth),
+            cloth_material('garb.inside', tuple(c * 0.55 for c in rgb)),
+            # its own colour, never dyed, but graded as the cloth is (layers.py `ACCENT`)
+            cloth_material('accent.trim', accent),
             materials.plain('leather.fur', lin((112, 88, 62)), rough=0.98, spec=0.04),
             materials.plain('leather.sole', lin((40, 28, 20)), rough=0.85, spec=0.1)]
 
@@ -205,7 +207,9 @@ def worn(body, mats, name, parts, push, thick=0.0022, folds=None, roll=0.0022, r
             sh.roll(loop, roll, roll_slot)
     if extras:
         extras(sh)
-    return sh.skinned(name, mats, slots)
+    sk = sh.skinned(name, mats, slots)
+    fabric.mark(sk.me, sk.base)   # where each vertex lies on the body at rest: its cloth's folds are drawn from it
+    return sk
 
 
 def _all(slot):
@@ -251,39 +255,6 @@ def _stud(sh, i, size, slot, depth=None):
     faces = [(0, 1, 3), (0, 3, 2), (4, 6, 7), (4, 7, 5), (0, 4, 5), (0, 5, 1), (2, 3, 7), (2, 7, 6), (0, 2, 6),
              (0, 6, 4), (1, 5, 7), (1, 7, 3)]
     sh.add(v, faces, slot, [i] * 8)
-
-
-def seam(sh, pick, radius=0.0011, slot=SLOT['hem'], order=2):
-    """A seam: a fine raised cord along the shell's vertices `pick` (a mask of them), in order along axis `order`."""
-    ids = np.nonzero(pick)[0]
-    if len(ids) < 4:
-        return
-    ids = ids[np.argsort(sh.rest[ids, order])]
-    keep = [ids[0]]
-    for i in ids[1:]:   # a vertex every few millimetres along it
-        if np.linalg.norm(sh.rest[i] - sh.rest[keep[-1]]) > 0.006:
-            keep.append(i)
-    if len(keep) > 2:
-        _cord(sh, keep, radius, slot)
-
-
-def side_seams(sh, top, bottom):
-    """The seams down a torso's sides, under each arm, from `top` to `bottom`."""
-    r, z = sh.rest, sh.rest[:, 2]
-    torso = sh.alpha[:, PIECE['torso']] > 0.8
-    for x in (1, -1):
-        th = np.mod(np.arctan2(r[:, 1], r[:, 0] * x), TAU)
-        seam(sh, torso & (np.minimum(th, TAU - th) < 0.06) & (z < top) & (z > bottom))
-
-
-def leg_seams(sh, top, bottom):
-    """The seams down each leg's outer side."""
-    r, z = sh.rest, sh.rest[:, 2]
-    for side, x in (('L', 1), ('R', -1)):
-        leg = sh.alpha[:, PIECE[f'leg_{side}']] > 0.8
-        c = r[leg, 0].mean() if leg.any() else 0.1 * x
-        th = np.mod(np.arctan2(r[:, 1], (r[:, 0] - c) * x), TAU)
-        seam(sh, leg & (np.minimum(th, TAU - th) < 0.08) & (z < top) & (z > bottom))
 
 
 def edge_band(body, mats, name, parts, push, slot=SLOT["hem"], roll=0.0016, folds=None):
@@ -354,10 +325,6 @@ def shirt(body, mats, name, sleeve='long', neck='v', hem=HIP_Z + 0.02, opening=0
     def extras(sh):
         if lace and neck in ('v', 'deep') and not opening:
             laces(sh, NECK_Z - 0.01 - depth + 0.012, NECK_Z - 0.025)
-        side_seams(sh, 1.38, hem + 0.01)
-        if end is not None:   # the seams round the shoulders, where the sleeves are set in
-            arm = sum(sh.alpha[:, PIECE[a]] for a in ARMS)
-            seam(sh, (np.abs(arm - 0.5) < 0.12) & (sh.rest[:, 2] > 1.3), order=1)
     out = [worn(body, mats, name, parts, push, folds=folds, extras=extras)]
     if end is not None and sleeve in ('long', 'short') and not puff:   # its cuffs
         out.append(edge_band(body, mats, f'{name}_cuffs', {a: (lambda p: np.abs(p[:, 2] - (end + 0.016)) - 0.016) for a in ARMS},
@@ -453,9 +420,7 @@ def pants(body, mats, name, length='ankle', baggy=0.0):
             fade = np.clip((p[:, 2] - foot - 0.04) / 0.06, 0, 1)
             f = f + baggy * 0.35 * fade * ripple(_limb_angle(p) + p[:, 2] * 6, 7, seed=4.0)
         return f
-    def extras(sh):
-        leg_seams(sh, HIP_Z - 0.02, foot + 0.01)
-    out = [worn(body, mats, name, parts, push, folds=folds, roll=0.0024, extras=extras)]
+    out = [worn(body, mats, name, parts, push, folds=folds, roll=0.0024)]
     out.append(edge_band(body, mats, f'{name}_waistband', {'torso': lambda p: np.abs(p[:, 2] - (WAIST_Z - 0.05)) - 0.02},
                     BAND['legs'] + 0.0025, folds=lambda p, n: gathers(p, WAIST_Z - 0.05, 0.02, 20, 0.0012)))
     if baggy:   # breeches gathered into a band below the knee
@@ -636,15 +601,8 @@ def shoes(body, mats, name, top=ANKLE_Z + 0.04, cuff=False, laced=False):
                     ids.append(cand[np.argmin(np.abs(sh.rest[cand, 0] - x0 - (0.012 if k % 2 else -0.012)))])
             if len(ids) > 2:
                 _cord(sh, ids, 0.0012, SLOT['hem'])
-    def extras2(sh):
-        extras(sh)
-        r = sh.rest
-        for side, x in (('L', 1), ('R', -1)):   # a seam up the back of the shaft
-            leg = sh.alpha[:, PIECE[f'leg_{side}']] > 0.8
-            seam(sh, leg & (r[:, 1] > 0.0) & (np.abs(r[:, 0] - 0.105 * x) < 0.009) & (r[:, 2] > 0.1) & (r[:, 2] < top - 0.01),
-                 slot=SLOT['sole'])
     out = [worn(body, mats, name, parts, BAND['feet'], thick=0.003, folds=folds, roll=0.0045 if cuff else 0.0028,
-                roll_slot=SLOT['leather'], extras=extras2, slots=_all(SLOT['leather']))]
+                roll_slot=SLOT['leather'], extras=extras, slots=_all(SLOT['leather']))]
     # the sole and heel: thick dark leather under the foot, a heel block behind
     out.append(worn(body, mats, f'{name}_soles', {f: (lambda p: np.minimum(p[:, 2] - 0.014, 1.0)) for f in FEET},
                     BAND['feet'] + 0.004, thick=0.006, roll=0.0, slots=_all(SLOT['sole']),
