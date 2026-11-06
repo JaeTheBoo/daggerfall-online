@@ -216,8 +216,10 @@ view.
 - **Mail up close.** Here a ring is many pixels, so mail is drawn in rings (`materials.py` `rings`), not the
   third-person lattice. Rows of rings 2 cm across (`fparmour.py` `RING`), about five pixels on the forearm, go round
   the part, each row half a ring along from the last. Each ring is thick wire round a small hole (`WIRE`), lit along
-  its top. As many go round as the girth holds, so they stay round from forearm to wrist. The fists, the running arms
-  and the bow's hands wear it.
+  its top, and stands in relief, so the lamp lays a glint along it. It is half metal, so its rings still show in shade.
+  As many go round as the girth holds, so they stay round from forearm to wrist. The fists, the running arms and the
+  bow's hands wear it. The fists and the running arms wear a dark leather strap, buckled snug round the glove's cuff
+  (`chain_pieces`).
 - **The arm.** Every picture with a hand in it wears one arm (`tools/sprite-forge/fparm.py`): the punches its right, the
   climbing hands its left (the right mirrored). The root is the elbow. Its look is its garments, one a layer: the arm's
   (a linen sleeve) and the hand's (a leather glove, `gauntlet`). An outfit names a garment a layer, so armour is a

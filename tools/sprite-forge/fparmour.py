@@ -268,20 +268,19 @@ def leather_pieces(material, forearm=0.1):
 
 
 def chain_pieces(material):
-    """A chain set's arm: its mail sleeve and glove (the outfit's), and a dark leather strap buckled round the wrist
-    where the glove's cuff meets the sleeve, as the set's third-person trims are leather."""
+    """A chain set's arm: its mail sleeve and glove (the outfit's), and a dark leather strap (DARK) buckled snug
+    round the glove's cuff, as the set's third-person trims are leather."""
     def make(k, r, cuff_z):
         m = Mesh()
-        z = np.linspace(cuff_z + 0.002, cuff_z + 0.014, 4)
+        z = np.linspace(cuff_z + 0.003, cuff_z + 0.013, 4)
         th = np.linspace(0.0, TAU, 41)[:-1]
-        base = fparm._sleeve_r(z / WRIST, r) * 1.42
-        g = np.array([np.stack([b * np.cos(th), 0.92 * b * np.sin(th), np.full(len(th), zi)], axis=1)
-                      for zi, b in zip(z, base)])
+        a = fparm._sleeve_r(cuff_z / WRIST, r) * 1.06 + 0.0035   # snug over the glove's cuff (fparm._gauntlet)
+        g = np.array([np.stack([a * np.cos(th), 0.86 * a * np.sin(th), np.full(len(th), zi)], axis=1) for zi in z])
         solid(m, g, 0.003, DARK, closed=True,
               inward=lambda gg: np.concatenate([-gg[..., :2], np.zeros(gg.shape[:-1] + (1,))], axis=-1))
         p = g[1, len(th) // 4]
         dome(m, p + np.array([0.0, 0.002, 0.003]), 0.004, (0.0, 1.0, 0.0), PLATE)   # its buckle, on the wrist's back
-        return [(v, t, 2 if sl == BASE + DARK else sl, -1) for v, t, sl, _ in _split(m, -1)]   # the strap the boot's leather
+        return _split(m, -1)
     return make
 
 
@@ -461,7 +460,7 @@ OUTFITS = {'Leather': ('linen', 'gauntlet'), 'Chain': ('mail_sleeve', 'mail_glov
 # plate's and mail's light onto Daggerfall's metal band: a smooth ramp, so a gauntlet's shadowed side keeps its form in
 # the band's darker steps and its lit side climbs to the band's bright ones
 METAL_GRADE = {'plate': {'lum': [[0.0, 15.0, 40.0, 80.0, 130.0, 190.0, 255.0], [52.0, 62.0, 82.0, 112.0, 148.0, 190.0, 224.0]]},
-               'mail': {'lum': [[0.0, 20.0, 60.0, 120.0, 200.0, 255.0], [40.0, 54.0, 78.0, 112.0, 165.0, 214.0]]}}
+               'mail': {'lum': [[0.0, 20.0, 60.0, 120.0, 200.0, 255.0], [46.0, 60.0, 84.0, 116.0, 168.0, 214.0]]}}
 
 
 def _plate_material():
@@ -483,8 +482,8 @@ def dressed(palette):
         import materials
         M = palette()
         return {**M, 'plate': _plate_material(), 'glow': fpmetals._glow(), 'mail': M.get('mail') or
-                materials.rings('mail', (0.08, 0.08, 0.08), (0.55, 0.55, 0.55), pitch=RING),
-                'dark': materials.plain('dark', (0.03, 0.022, 0.02), rough=0.9, spec=0.1)}
+                materials.rings('mail', (0.12, 0.12, 0.12), (0.65, 0.65, 0.65), pitch=RING),
+                'dark': materials.plain('dark', (0.09, 0.05, 0.026), rough=0.75, spec=0.2)}   # a strap's, a sole's
     return more
 
 

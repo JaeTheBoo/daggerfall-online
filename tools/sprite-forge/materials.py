@@ -99,7 +99,8 @@ def rings(name, dark, light, pitch=0.011, rough=0.3, relief=0.9):
     top lit and its foot tucked under the row below. As many rings go round a part as its girth holds, `pitch` apart,
     so they stay round on a narrow wrist as on a broad forearm. Each ring stands in `relief` (a bump): the lamp lays a
     glint along its lit curve and leaves its hole dark, so the rings read as wire and not as a print."""
-    m, b = _principled(name, light, metal=0.75, rough=rough)
+    # half metal: a metal's own colour is its glint alone, so in shade a fully metal ring shows nothing of itself
+    m, b = _principled(name, light, metal=0.5, rough=rough)
     nt = m.node_tree
     L = nt.links
     xyz = nt.nodes.new('ShaderNodeSeparateXYZ')
