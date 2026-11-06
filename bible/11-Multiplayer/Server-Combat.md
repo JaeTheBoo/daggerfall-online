@@ -6,8 +6,8 @@ starts with `GS_FOES=1` and the player joins it. A page joins with `?gs=`, or on
 `Multiplayer.md` says: the room's host steps them and every other client stands them as puppets.
 
 The server stands the foes and steps their AI on its own walls. It rolls each melee blow a player claims on them,
-and each melee blow a foe swings at the seat it hunts. Arrows, spells and loot are still the clients' work (Open,
-below).
+and each melee blow a foe swings at the seat it hunts. It also stands the encounter that breaks a player's rest.
+Arrows, spells and loot are still the clients' work (Open, below).
 
 ## How it works
 
@@ -148,6 +148,43 @@ the tick's.
 The new foe has no killer, no trail and no record sent, so the next frame says its index is alive. A client
 rebuilds its puppet on that record, as it does for a room host's respawn (`applyFoeRecord`).
 
+## A rest's encounter
+
+A player who rests in a dungeon rolls the rest's encounter on its own client, as DFU's `IntermittentEnemySpawn`
+does. Offline it stands the foe itself. In a relay room the room's host stands it, and a joiner asks the host for
+it in an act frame (`rs`). While the server runs the foes, the client sends the same ask up the server's socket
+as a `rest` frame. Its rest breaks once, at the next hour's check, when the socket takes the frame.
+
+`src/net/gsWire.js` `readGsRest` reads the ask with `readRestAsk`, the reader the room's host uses. A malformed
+ask closes the socket with 4002. `game-server/src/restEncounters.js` then judges it. The checks are the host's,
+from `src/systems/dungeon/roomEncounters.js`, the one module both sides import:
+
+- **The body.** The seat has a placed body, and the ask's feet stand within `ASK_FEET_SLACK_M` of it.
+- **The band.** The band and the sight test are the dungeon arm's own (`SPAWNER_ARMS.dungeonRest`): 8 to 20 m,
+  any bearing.
+- **The species.** The ask's species is one the dungeon's encounter table can give (`encounterTableChoices`).
+- **The room.** Fewer than `SHARED_FOES_MAX` of the room's encounters stand.
+- **The gap.** One ask a `REST_ASK_GAP_MS` for each account (`restAskDue`). A refused ask spends no gap.
+
+The server does not stand the species the client sent. It rolls its own with `chooseRandomEnemy`
+(`src/systems/encounters.js`) on the dungeon's table, at the seat's level: the record's, else the token's. That is
+the roll the player's own rest makes. The client's `t` only has to be a species the table could give.
+
+The spot is the one the asker's placement found, where it holds on the server's walls (`askedSpotStands`). Else
+the server searches round the feet with the host's search (`encounterSpotIn`: `PlaceFoeFreely`, bounded at
+`ENCOUNTER_PLACE_ATTEMPTS`). Neither takes a spot inside a fire's ward. The server lays out the dungeon's fires with
+the fire law on its own walls (`dungeonFirePlan`), with the inputs the host reads, so it wards the fires every
+client stands. Where no spot holds, nothing stands.
+
+The foe is built by the roster's own build at the room's level, as a room host builds an asked encounter at its
+own. It faces the asker and is numbered from 1, as a room host numbers its shared encounters. It hunts, swings,
+takes blows and dies as a layout foe does. A dead one never stands again. The room keeps at most
+`SHARED_FOES_MAX` of them, standing or dead, and forgets the oldest dead past that.
+
+The encounters ride the foes frame's `x`, as a room host's shared ones do. Each full frame lists them all with
+`xf` set to `XF_WHOLE`. A client stands each as a shared encounter's puppet (`applySharedRecords`). A blow on one
+goes to the server as a `hit` with `xs` set, and its blow at a seat comes down as a `harm` with `xs` set.
+
 ## A foe's blow
 
 Each foe carries the client's sprite machine, `MobileUnit` (`src/characters/mobile/mobileUnit.js`). Every tick it
@@ -179,10 +216,11 @@ The frames go over the game server's own socket. The relay carries none of them.
 |---|---|---|
 | `hello` | up | adds `id`, the player's relay id, so a foe's target names this seat. Adds `sheet`: `sk` the skills of the weapon in hand, HandToHand, CriticalStrike and Dodging, `st` Strength, Agility and Luck, `w` the weapon in hand as [template, material] (absent for a bare hand). The server reads it only for a seat with no record, and only where it is weaker than the raised sheet. A malformed one is no claim. |
 | `welcome` | down | adds `foes: true` when the server runs this room's foes. |
-| `foes` | down | the room host's foes frame (`n`, `k`, `f`, `tm`, and `lc` when full), keyed `dungeon:<locationId>`. Every `GS_FOES_MS` while something changed; a full one after a join and every `FOES_FULL_MS`. |
-| `hit` | up | `i` the layout foe, `kind` melee, arrow or spell, `dmg` for an arrow or a spell. |
+| `foes` | down | the room host's foes frame (`n`, `k`, `f`, `tm`, and `lc` when full), keyed `dungeon:<locationId>`. `x` carries the rest encounters, and a full frame sets `xf`. Every `GS_FOES_MS` while something changed; a full one after a join and every `FOES_FULL_MS`. |
+| `hit` | up | `i` the layout foe, `kind` melee, arrow or spell, `dmg` for an arrow or a spell. With `xs` 1, `i` is a rest encounter's number. |
+| `rest` | up | `rs`, a rest's ask as the act frame carries it: `t` the species, `lo` and `hi` the band, `v` the sight test, `f` the feet, `y` the yaw and `s` the spot the asker's placement found. |
 | `id` | up | `id`, the player's relay id, when it is no longer the one the hello named. The seat answers to it from then on. |
-| `harm` | down | to the struck seat alone: `i` the foe, `dmg` the damage it dealt (0 a miss), `far` 1 when the swing did not reach, `mh` each monster hit that set off its rider (at most `GS_HARM_HITS_MAX`), `pt` the poison its blade dosed, `bp` the body part it struck. |
+| `harm` | down | to the struck seat alone: `i` the foe, `dmg` the damage it dealt (0 a miss), `far` 1 when the swing did not reach, `mh` each monster hit that set off its rider (at most `GS_HARM_HITS_MAX`), `pt` the poison its blade dosed, `bp` the body part it struck. `xs` 1 when the foe is a rest encounter. |
 
 Each record is one the relay's `validFoeRecord` takes. Its `g` is the relay id of the seat the foe hunts, or
 empty. A foe's maximum health rides `k` once, and again on each full frame. The client reads a `harm` frame with
@@ -197,11 +235,12 @@ empty. A foe's maximum health rides `k` once, and again on each full frame. The 
 - The dungeon never steps its own layout foes: `setDungeonAuthority` is held off.
 - A `foes` frame from the relay is refused. The server's frame is applied through `applyDungeonFoes` with the
   owner `GS_FOE_OWNER`, inside `applyingOwnerTm`, so the puppets ease by the server's clock.
-- A blow on a layout foe goes to the server as a `hit`, not to the relay's host. A blow on a shared encounter,
-  an owned foe or a companion still goes to the relay. A blow the socket refuses stays in the client's blow
-  queue (`src/net/hitPend.js`).
+- A blow on a layout foe or a rest encounter goes to the server as a `hit`, not to the relay's host. A blow on an
+  owned foe or a companion still goes to the relay. A blow the socket refuses stays in the client's blow queue
+  (`src/net/hitPend.js`).
+- A rest's ask goes to the server as a `rest` frame, not to the relay's host.
 - A puppet's blow at this player rolls nothing on this client. The server's `harm` frame lands through the
-  dungeon's `servedFoeBlow` instead, on a layout foe or a surplus puppet the server streams.
+  dungeon's `servedFoeBlow` instead, on a layout foe, a surplus puppet or a rest encounter the server streams.
 
 The puppets are the room host's puppets (`Multiplayer.md`). A foe whose `g` is this player's relay id swings at
 this player. When the server's `harm` frame comes, the dungeon runs it through `resolveFoeMelee`, the arm a local
@@ -257,6 +296,12 @@ on it, stay on its own screen. A relay with no `GAME_SERVER_FOES`, as on live, d
 | A foe's riders | `EnemyAttack.cs` `OnMonsterHit` per hit, `FormulaHelper.InflictPoison` | **Departure.** The server says which hits set off a rider and which poison its blade dosed. The client rolls each rider's own chances. |
 | A blow under a window | `GameManager.PauseGame`: an open window stops the world | **Departure.** The server's world does not pause, so a foe's blow lands while this player has a window open. |
 | Melee tokens | None in DFU: DFO's brain keeps `TACT.MELEE_TOKENS` on a board for each player a host's foes hunt | Kept for each seat: a foe takes its token on the board of the seat it hunts (`withTacticsScope`). |
+| A rest's encounter | `PlayerEntity.cs` `IntermittentEnemySpawn` (:610): the resting player's own spawner stands the foe | **Departure.** The asker's client rolls it, and the server stands it by the asker's feet, where every seat fights it. |
+| The encounter's species | `RandomEncounters.cs` `ChooseRandomEnemy` (:1334) at the player's level | Kept, rolled on the server at the asker's level. **Departure.** The client's species is only checked against the table. |
+| The encounter's spot | `FoeSpawner.cs` `PlaceFoeFreely`, tried again each frame until it finds one | **Departure.** The asker's spot where it holds, else at most `ENCOUNTER_PLACE_ATTEMPTS` tries. None inside a fire's ward, DFO's own rule online. |
+| The encounter's level | The player's level | **Departure**, the room host's rule: the room's level, as a host builds an asked encounter at its own. |
+| An ask | None: one player, one rest | **Departure.** One ask a `REST_ASK_GAP_MS` for each account, its feet by the believed body, at most `SHARED_FOES_MAX` standing. |
+| A dead encounter | Stays dead | Kept. The respawn sweep reads only the layout's foes. |
 
 ## Loot on the server: the plan
 
@@ -280,8 +325,12 @@ module the client does (`src/systems/loot/lootLevelGate.js`), never a copy.
 ## Code and tests
 
 - `game-server/src/foes.js` - `RoomFoes`: the roster, the tick, the judgement, a foe's blow and the stream.
-- `game-server/src/seats.js` - stands the room's foes on a welcome, hands each `hit` to them, and renews the seat's
-  relay id (`renewRid`).
+- `game-server/src/seats.js` - stands the room's foes on a welcome, hands each `hit` and `rest` to them, and renews
+  the seat's relay id (`renewRid`).
+- `game-server/src/restEncounters.js` - `RestEncounters`: a room's rest encounters, the judgement of an ask, the
+  server's species roll, the spot and the fires it wards.
+- `src/systems/dungeon/roomEncounters.js` - the ask's reader, its gap, the spot's checks, the bounded search, the
+  cap and the frame kinds, which the room's host and the server share.
 - `game-server/src/rooms.js` - `RoomTable.step` ticks the brain's clock once a tick.
 - `src/ai/tactics.js` - `withTacticsScope`, the boards of one seat; `onTacticsBoards` for tests.
 - `game-server/src/levels.js` - a dungeon level carries its location and the game files for the foes.
@@ -290,8 +339,8 @@ module the client does (`src/systems/loot/lootLevelGate.js`), never a copy.
 - `game-server/src/sheet.js` - `standSheet`, the seat's sheet at its welcome and a record that comes after it;
   `sheetLevel`, `raisedSheet` and `claimedSheet` for a seat with no record.
 - `src/net/gsSheet.js` - the hello's `sheet`: `gsSheetOf`, the client's claim, and `readGsSheet`.
-- `src/net/gsWire.js` - `readGsHit`, `readGsHarm`, `GS_FOES_MS`, `GS_FOE_OWNER`, `GS_HIT_KINDS`, `GS_HIT_DMG_MAX`,
-  `GS_HARM_HITS_MAX`.
+- `src/net/gsWire.js` - `readGsHit`, `readGsHarm`, `readGsRest`, `GS_FOES_MS`, `GS_FOE_OWNER`, `GS_HIT_KINDS`,
+  `GS_HIT_DMG_MAX`, `GS_HARM_HITS_MAX`.
 - `src/combat/formulas.js` - `foeDamageScaled` and `tellPlayerStruck`, the formula's scale and struck step, which
   a served blow shares.
 - `src/scenes/hostCombat.js` - `foeMeleeReaches`, the reach both sides judge a foe's blow by, and `equipEnemy`.
@@ -323,6 +372,11 @@ module the client does (`src/systems/loot/lootLevelGate.js`), never a copy.
 - `test/server/gameserver_mixedroom.test.js` - the relay with the switch off and on: the seat, the frame, the blow,
   and the rooms that keep their seat; the rooms' keys against MAPS.BSA; the address; the session's `gsAt`; the
   shadow host on the relay's word and the page's; a page without `?gs=` end to end; the beta's and live's configs.
+- `test/server/gameserver_rest.test.js` - an ask that stands an encounter in the stream, on the asker's spot; the
+  species the server rolls at the asker's level; the fires it wards; the hunt and its `harm`; each refusal and the
+  wire's bounds; a kill and no respawn; the `rest` frame over a socket; and the client's ask, to the server and to
+  the relay.
+- `tools/mutants/gsrest.json` - the mutants those tests kill.
 
 ## Open
 
@@ -350,8 +404,14 @@ module the client does (`src/systems/loot/lootLevelGate.js`), never a copy.
   reaches no one.
 - **A relay id the client names.** The token does not carry the relay id, so a hello can name another player's
   id. Only a renewal is refused an id another seat of the room answers to.
-- **Shared encounters and quest foes.** Only the layout's foes run on the server. A shared rest encounter
-  spawns only where the dungeon's authority is, so none spawns while the server runs the foes.
+- **Quest foes.** Only the layout's foes and the rest encounters run on the server. A quest's foes spawn only
+  where the dungeon's authority is, so none spawns while the server runs the foes.
+- **A refused rest.** The asker's rest breaks once the socket takes its ask, as it does for the relay. If the
+  server refuses the ask or finds no spot, the rest broke for nothing, and the server says nothing back.
+- **The server's walls.** The server reads a dungeon's models without the client's seam patches (`patchSeams`).
+  A spot or a fire by a patched model can differ from a client's, so the server may search where the asker's spot
+  held for it.
+- **An encounter's body.** Its loot is the clients' work, as a layout foe's is.
 - **The room's dead.** A room the server drops `EMPTY_KEEP_MS` after its last player leaves forgets its dead, so
   its next build stands every foe at once. A client host's dead ride the relay's room memory with their stamps.
 - **Loot**, as planned above.

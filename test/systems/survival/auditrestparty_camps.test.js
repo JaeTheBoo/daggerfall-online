@@ -213,7 +213,7 @@ test('AUDIT REST-PARTY A5: the channel held to its end asks again - a fire gone 
 });
 
 test('AUDIT REST-PARTY C1: the fire\'s ward is online\'s - offline the rest is DFU\'s, its ambushes with it', () => {
-  assert.match(rd('src/scenes/dungeonContext.js'), /if \(spot && sharedClockOn\(\) && inFireWard\(dungeonFires, spot\)\) spot = null;/);
+  assert.match(rd('src/scenes/dungeonContext.js'), /const restWarded = \(p\) => sharedClockOn\(\) && inFireWard\(dungeonFires, p\);/);
 });
 
 test('AUDIT REST-PARTY C7: the fires\' law reads a hearth\'s CLASSIC foot - a texture mod\'s XML scale is one client\'s, and the law must stand the same fires on every client', () => {

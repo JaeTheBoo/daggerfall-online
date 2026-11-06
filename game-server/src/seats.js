@@ -3,7 +3,7 @@
 // a seat behaves alike in both. A seat reaches its socket only through `conn`: `send(frame)` takes
 // any frame, `close(code, why)` ends it, and `open()` says whether the socket still stands.
 import { SIM_TICK_HZ } from '../../src/sim/index.js';
-import { readInputBatch, readStats, readGsHit, ACT_RECORDS_MAX, CLOSE_NO_WALLS } from '../../src/net/gsWire.js';
+import { readInputBatch, readStats, readGsHit, readGsRest, ACT_RECORDS_MAX, CLOSE_NO_WALLS } from '../../src/net/gsWire.js';
 import { whoIdOf } from '../../src/net/wire.js';
 import { MovementShadow } from './shadow.js';
 import { interiorKeyParts } from './interiors.js';
@@ -59,7 +59,9 @@ export function seatPlayer({ rooms, conn, roomKey, who, hello, seatOf = null, lo
     const level = room.level;
     if (foes && foesCanStand(level)) {
       room.foes ??= new RoomFoes({ level, log });
-      room.foes.stand(read?.record?.level ?? sheetLevel(who)).catch((e) => log(`foes: ${roomKey} did not stand: ${e?.message ?? e}`));
+      // The seat's level rolls its rest's encounter, as the player's own rest rolls it.
+      seat.level = read?.record?.level ?? sheetLevel(who);
+      room.foes.stand(seat.level).catch((e) => log(`foes: ${roomKey} did not stand: ${e?.message ?? e}`));
       room.foes.owed = true;
     }
     seat.send({ t: 'welcome', room: roomKey, hz: SIM_TICK_HZ, tick: room.tick, built: !!(level?.dungeon || level?.interior), stats, ...(enforce ? { enforce: true } : {}), ...(room.foes ? { foes: true } : {}) });
@@ -103,6 +105,12 @@ export function seatFrame(rooms, seat, text) {
     if (!hit) return seat.close(CLOSE_BAD_FRAME, 'bad hit');
     if (!seat.shadow) return undefined;
     return rooms.get(seat.roomKey)?.foes?.hit(seat, hit);
+  }
+  if (m.t === 'rest') {
+    const ask = readGsRest(m);
+    if (!ask) return seat.close(CLOSE_BAD_FRAME, 'bad rest');
+    if (!seat.shadow) return undefined;
+    return rooms.get(seat.roomKey)?.foes?.ask(seat, ask);
   }
   if (m.t !== 'in') return undefined;
   const batch = readInputBatch(m);
