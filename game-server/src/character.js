@@ -19,10 +19,20 @@ const foldsLoaded = () => (folds ??= Promise.all(FOLDS.map((m) => import(`../../
 export const CLAIM_ALLOWANCE = Object.freeze({ speed: 5, running: 5, swimming: 5, jump: 0.025 });
 const RECORDS_KEPT = 256;
 /** A hello waits this long for the account service, then joins on the client's stats. */
-const SEAT_WAIT_MS = 3000;
+export const SEAT_WAIT_MS = 3000;
+/** A read the hello stopped waiting for goes on this long, so a late answer still reaches the seat. */
+export const SEAT_LATE_MS = 30_000;
+const LATE = Symbol('late');
 
-/** A fresh character's sheet, as a save restores onto it. */
-const blankSheet = () => Object.assign(Object.create(Object.getPrototypeOf(playerEntity)), globalThis.structuredClone({ ...playerEntity }));
+/**
+ * A fresh character's sheet, as a save restores onto it. A read of the player's equipment builds its table on the
+ * shared entity, and the table holds functions, so it is left out: each sheet builds its own.
+ */
+function blankSheet() {
+  const data = { ...playerEntity };
+  delete data.equip;
+  return Object.assign(Object.create(Object.getPrototypeOf(playerEntity)), globalThis.structuredClone(data));
+}
 
 /**
  * The sheet a seat's blows are rolled from when its record does not say: a new character with bare hands. It is
@@ -86,27 +96,28 @@ export function boundStats(claim, record) {
 /**
  * Reads a seat from the account service: `/v1/gs/seat` with the player's own token. A record is
  * restored once a save number and kept, so a player who moves room is not restored again.
- * Null when the service is not reached or has no record for the token.
+ * When the service gives no answer, the record kept for the character stands. A read past `waitMs`
+ * answers what it has at once and hands the record in later as `late`, once the service answers.
+ * Null when the service is not reached or has no record for the token, and none is kept.
  */
-export function createSeatSource({ url, fetch = globalThis.fetch, log = () => {} }) {
+export function createSeatSource({ url, fetch = globalThis.fetch, log = () => {}, waitMs = SEAT_WAIT_MS }) {
   /** @type {Map<string, { seq: number, stats: object }>} */
   const records = new Map();
-  return async (tok, ci, home = null) => {
-    const kept = ci ? records.get(ci) : null;
+  const ask = async (tok, ci, home, kept) => {
     let answer = null;
     try {
       const res = await fetch(`${url}/v1/gs/seat`, {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ tok, ...(kept ? { seq: kept.seq } : {}), ...(home ? { home } : {}) }),
-        signal: globalThis.AbortSignal.timeout(SEAT_WAIT_MS),
+        signal: globalThis.AbortSignal.timeout(SEAT_LATE_MS),
       });
       answer = res.ok ? await res.json() : null;
       if (!res.ok) log(`seat: the account service answered ${res.status}`);
     } catch (e) {
       log(`seat: the account service is not reached (${e?.message ?? e})`);
     }
-    if (!answer) return null;
+    if (!answer || typeof answer !== 'object') return null;
     let record = null;
     if (ci && Number.isSafeInteger(answer.seq)) {
       if (kept?.seq === answer.seq) record = kept.stats;
@@ -120,5 +131,16 @@ export function createSeatSource({ url, fetch = globalThis.fetch, log = () => {}
       }
     }
     return { record, hidden: Array.isArray(answer.hidden) ? answer.hidden.filter((k) => typeof k === 'string') : null };
+  };
+  return async (tok, ci, home = null) => {
+    const kept = ci ? records.get(ci) : null;
+    const asked = ask(tok, ci, home, kept);
+    let timer = null;
+    const waited = new Promise((resolve) => (timer = setTimeout(resolve, waitMs, LATE)));
+    const first = await Promise.race([asked, waited]);
+    clearTimeout(timer);
+    const held = kept ? { record: kept.stats, hidden: null } : null;
+    if (first !== LATE) return first ?? held;
+    return { record: held?.record ?? null, hidden: null, late: asked.then((r) => r?.record ?? null, () => null) };
   };
 }

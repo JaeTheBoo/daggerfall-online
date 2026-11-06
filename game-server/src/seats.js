@@ -9,6 +9,7 @@ import { MovementShadow } from './shadow.js';
 import { interiorKeyParts } from './interiors.js';
 import { boundStats } from './character.js';
 import { RoomFoes } from './foes.js';
+import { standSheet } from './sheet.js';
 
 export const CLOSE_BAD_HELLO = 4001;
 export const CLOSE_BAD_FRAME = 4002;
@@ -29,7 +30,7 @@ const foesCanStand = (level) => !!(level?.dungeon?.blocks && level.location && l
  * `id` is the player's id on the relay, which names the seat in the foes stream until an `id` frame
  * renews it (renewRid).
  * @param {{ rooms: import('./rooms.js').RoomTable, conn: { send: (f: object) => void, close: (code: number, why: string) => void, open: () => boolean },
- *   roomKey: string, who: { s: string, n: string, rc?: number, ci?: string, lv?: number }, hello: { tok: string, stats?: any, id?: string },
+ *   roomKey: string, who: { s: string, n: string, rc?: number, ci?: string, lv?: number, cl?: number, wa?: [number, 0|1] }, hello: { tok: string, stats?: any, id?: string, sheet?: any },
  *   seatOf?: ((tok: string, ci: string|null, home: object|null) => Promise<any>)|null, log: (line: string) => void, clock: () => number,
  *   enforce?: boolean, foes?: boolean }} deps `enforce` makes the seat's shadow correct what it flags, and the welcome says so.
  *   `foes` makes the server run a dungeon's foes, and the welcome says so.
@@ -54,7 +55,7 @@ export function seatPlayer({ rooms, conn, roomKey, who, hello, seatOf = null, lo
       seat.send({ t: 'flag', ...flag });
     };
     seat.shadow = new MovementShadow({ level: room.level, stats, report, enforce, send: seat.send });
-    seat.sheet = read?.record?.sheet ?? null;
+    standSheet(seat, { who, hello, read, log });
     const level = room.level;
     if (foes && foesCanStand(level)) {
       room.foes ??= new RoomFoes({ level, log });
