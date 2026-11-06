@@ -16,17 +16,17 @@ export function lootBuiltOf(entity) {
 }
 
 /**
- * The pieces that reached a body after its build (`f._lootBuilt`), as copies: each piece its build did not leave, and
+ * The pieces that reached a body after its build (`foe._lootBuilt`), as copies: each piece its build did not leave, and
  * a stack's growth past the count it left. A list some load replaced is no build's list, so it tells nothing. A piece
  * no peer may be handed is left out.
- * @param {{ _lootBuilt?: { list: any[], counts: Map<any, number> } | null, entity?: any }} f
+ * @param {{ _lootBuilt?: { list: any[], counts: Map<any, number> } | null, entity?: any }} foe
  * @returns {any[]}
  */
-export function lifeAddsOf(f) {
-  const built = f._lootBuilt;
-  if (!built || f.entity?.items !== built.list) return [];
+export function lifeAddsOf(foe) {
+  const built = foe._lootBuilt;
+  if (!built || foe.entity?.items !== built.list) return [];
   const out = [];
-  for (const it of f.entity.items) {
+  for (const it of foe.entity.items) {
     if (!it) continue;
     const was = built.counts.get(it);
     if (was === undefined) {
