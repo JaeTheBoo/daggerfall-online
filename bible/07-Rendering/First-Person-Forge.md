@@ -3,8 +3,8 @@
 The first-person forge makes the game's own first-person weapon frames. It renders a weapon of its own in Blender, seen
 by the player's eye, into every record and frame of a Daggerfall first-person archive (`WEAPON*.CIF`), at each
 record's own size. The game wears those frames in place of Daggerfall's, dyed by metal as the classic frames are.
-WEAPON04.CIF, WEAPON08.CIF and WEAPON10.CIF are forged: the long blade every sword swings, from the tanto to the
-dai-katana, the battleaxe, and the bare-handed fighter's punches and kicks. So are the climbing arms, the hands the
+WEAPON04.CIF, WEAPON06.CIF, WEAPON08.CIF and WEAPON10.CIF are forged: the long blade every sword swings, from the
+tanto to the dai-katana, the flail, the battleaxe, and the bare-handed fighter's punches and kicks. So are the climbing arms, the hands the
 enhanced climb draws on the wall, opening and closing. It is the sprite forge's workflow
 (`07-Rendering/Sprite-Forge.md`) turned on the first-person view.
 
@@ -74,6 +74,29 @@ enhanced climb draws on the wall, opening and closing. It is the sprite forge's 
   at the eye, so that record has a shorter haft of its own (`WEAPON08-shape.json` `records`). A record's bits may be
   scaled apart (`b_scale`, `b_tall`, `k_scale`, `k_tall`), the idle's and the strike up's so. The idle and the
   weakest frames of the diagonal strikes and the strike up are refined last by their renders (`fprefine.py`).
+- **The flail.** `tools/sprite-forge/flails.py` makes it: a wooden handle from the hand, an iron ferrule capping it (a
+  rolled lip on the wood, a rounded shoulder, an eye on its top), a chain of thick links hung from the eye, and a ball
+  at the chain's end. The ball is studded with conical spikes and pocked with deep oval sockets, the spikes clear of
+  the sockets and of where the chain hangs. The handle is wood; the rest is the metal the dye recolours.
+- **The flail's chain.** A pose places the handle: the root is the hand and the far end the ferrule's top. The chain is
+  not rigid, so the pose's joints hang it: it runs `swing` degrees off the handle's line (the roll turns its plane about
+  the handle), bends `curl` degrees more along its length, and `sway` out of that plane. Its first link stands on the
+  ferrule, turned no further than the rim lets it (`EYE_TURN`), and the chain turns over the rim past it. Each link is
+  rigid and hooked through the last, alternately face-on and edge-on. The ball hangs from the last link. The fitter and
+  the renderer move the same vertices (`flails.posed`).
+- **The flail's fit.** The wood weighs as much as the metal in its score (`fpmodel.py` `weights`): the chain is thin,
+  and a handle laid where Daggerfall drew the chain fills the chain's outline. A frame with no pose is seeded by the
+  flail's own read (`flails.seeds`). Where the wood shows, the ferrule stands past the wood's end nearer the metal,
+  its depth from the wood's width. Where it does not, the ferrule stands just past the canvas edge the chain runs into.
+  The handle runs back from there to the hand, leaning toward the eye a little. Each seed is tried at every roll, swing
+  and curl of a grid (`fpfit.py` `grid_seeds`), and the best few are fitted.
+- **The flail's look.** Its iron is cast (`flails.iron`): a granular grain a pixel or two across, raised in its bump, and
+  a sheen; the ferrule is wound in fine bands, and the chain's drawn links are smooth. A spike casts no shadow on the
+  ball, as none does in Daggerfall's frames. The handle's wood is flat-sawn (`flails.wood`): growth rings leaning off
+  the handle, cut by its round in long streaks that close in arches. It is graded as the gauntlet is, by brightness
+  onto Daggerfall's own ramp of colours.
+- **The flail's records.** Daggerfall's strike right and strike down right are its strike left and strike down left
+  flipped, on canvases of the same sizes: WEAPON06's records 4 and 5 mirror 3 and 2.
 - **The metals' frames.** `tools/sprite-forge/fpmetals.py` renders WEAPON04's frames once for each other metal, at the
   same poses, lights and grade, with that metal's blade in hand, and WEAPON08's with that metal's axe
   (`--weapon battleaxe`). A daedric vein's glow is a material of its own, never grey, so it keeps its colour. Its
@@ -211,7 +234,8 @@ enhanced climb draws on the wall, opening and closing. It is the sprite forge's 
 
 Blender runs as a Python module: `pip install bpy==5.2.3` (Python 3.13). Fitting needs `scipy` and `cma` beside it.
 
-The long blade's run; the fists' is the same with `WEAPON10`, the battleaxe's with `WEAPON08`. The climbing arms' is
+The long blade's run; the fists' is the same with `WEAPON10`, the battleaxe's with `WEAPON08` and the flail's with
+`WEAPON06`. The climbing arms' is
 the same with `CLIMB`, its reference read from its paintings with no ARENA2 (`node tools/sprite-forge/reference.mjs
 tools/sprite-forge/specs/CLIMB.json /tmp/ref-CLIMB.json`) and its frames written with `--out public/art/climb`.
 
@@ -261,13 +285,12 @@ DFU has no art of its own between the mods' frames and the classic ones.
 ## Code and tests
 
 - `tools/sprite-forge/` - `fpforge.py`, `fpfit.py`, `fprefine.py`, `fpcolour.py`, `fpmodel.py`, `fparm.py`, `fphand.py`,
-  `fpstage.py`, `fpmetals.py` and `blades.py` (each metal's blade), `axes.py` (the battleaxe), `fparmour.py` (each
-  armour set's gauntlets and boots), and the tables beside `specs/WEAPON04.json`, `specs/WEAPON08.json`,
-  `specs/WEAPON10.json` and `specs/CLIMB.json` (keys among them); `reference.mjs` reads a CIF archive, and a spec's
-  pictures, too
-- `public/art/studio/forge/WEAPON04/`, `public/art/studio/forge/WEAPON08/`, `public/art/studio/forge/WEAPON10/` - the
-  frames; `public/art/climb/` - the
-  climbing arms'
+  `fpstage.py`, `fpmetals.py` and `blades.py` (each metal's blade), `axes.py` (the battleaxe), `flails.py` (the flail),
+  `fparmour.py` (each armour set's gauntlets and boots), and the tables beside `specs/WEAPON04.json`,
+  `specs/WEAPON06.json`, `specs/WEAPON08.json`, `specs/WEAPON10.json` and `specs/CLIMB.json` (keys among them);
+  `reference.mjs` reads a CIF archive, and a spec's pictures, too
+- `public/art/studio/forge/WEAPON04/`, `public/art/studio/forge/WEAPON06/`, `public/art/studio/forge/WEAPON08/`,
+  `public/art/studio/forge/WEAPON10/` - the frames; `public/art/climb/` - the climbing arms'
 - `src/combat/climbForge.js` - the climbing frames' catalogue, a frame by how open a hand is and its box;
   `src/combat/climbHands.js` - each hand's openness and the draw
 - `src/combat/forgeFrames.js` - the snap and the ask; `src/combat/fpsWeapon.js` `loadFpsWeaponArt`;
@@ -286,8 +309,8 @@ DFU has no art of its own between the mods' frames and the classic ones.
 
 ## Open
 
-- WEAPON04.CIF, WEAPON08.CIF and WEAPON10.CIF are forged. The staff, dagger, mace, flail, warhammer, bow and claws
-  (WEAPON01, 02, 05 to 07, 09 and 11) need weapons and specs of their own.
+- WEAPON04.CIF, WEAPON06.CIF, WEAPON08.CIF and WEAPON10.CIF are forged. The staff, dagger, mace, warhammer, bow and
+  claws (WEAPON01, 02, 05, 07, 09 and 11) need weapons and specs of their own.
 - The battleaxe's outlines overlap Daggerfall's by 0.906 a frame, each frame's brightness off by 18 of 255 a texel.
   The lowest is the strike up's last frame (0.724). Its metal's spread of light and dark, its highlights and its
   shadows are Daggerfall's; its fine texture and its hard steps between tones are half to two thirds of Daggerfall's.

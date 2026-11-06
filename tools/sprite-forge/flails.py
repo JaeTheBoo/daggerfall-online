@@ -4,9 +4,10 @@ end, studded with conical spikes and pocked with deep oval sockets.
 
 The flail lies in its own frame, in metres: its root at the origin where the hand holds the handle, the handle up +Z to
 the ferrule's top, which is the far end a pose aims (fpstage.pose_matrix). The chain is not rigid, so the pose's joints
-place it: it leaves the eye `swing` degrees off the handle's line toward +X (the pose's roll turns that plane about the
-handle), bends `curl` degrees more along its length in that plane, and `sway` degrees out of it toward +Y. The links
-lie along that curve, each rigid and hooked through the last, alternately face-on and edge-on to the plane. The ball
+place it: it hangs `swing` degrees off the handle's line toward +X (the pose's roll turns that plane about the handle),
+bends `curl` degrees more along its length in that plane, and `sway` degrees out of it toward +Y. Its first link stands
+on the ferrule's top, turned no further than the rim lets it, and the chain turns over the rim past it. The links lie
+along that curve, each rigid and hooked through the last, alternately face-on and edge-on to the plane. The ball
 hangs from the last link, its axis along the chain's end.
 
 The handle is wood; the ferrule, the eye, the chain and the ball are the metal the dye recolours."""
@@ -202,16 +203,25 @@ def _ball(S):
     return np.concatenate(vs), np.concatenate(ts)
 
 
+EYE_TURN = 75.0   # degrees the first link may turn off the handle's line: the ferrule's top holds it up
+
+
 def chain_curve(S, swing=0.0, curl=0.0, sway=0.0):
     """The chain's middle line from the eye's top: (points, directions) at CHAIN_STEPS + 1 even steps of its length,
-    which runs through every link and on to the ball's centre. It leaves the eye `swing` degrees off +Z toward +X,
-    turns `curl` degrees more in that plane over its length, and `sway` degrees out of it toward +Y."""
+    which runs through every link and on to the ball's centre. The first link leaves the eye `swing` degrees off +Z
+    toward +X, but no further than EYE_TURN: a link hooked on the eye cannot hang down through the ferrule, so it
+    stands on it and the chain turns over the rim past it. Past the first link the chain runs at `swing`, turns `curl`
+    degrees more in that plane over its length, and `sway` degrees out of it toward +Y."""
     n = int(round(S['links']))
-    a = S['link_len'] / 2 - S['link_t']
-    L = a + (n - 1) * pitch(S) + a + S['ball_r']
-    s = np.linspace(0.0, 1.0, CHAIN_STEPS + 1)
-    th = math.radians(swing) + math.radians(curl) * s
-    ph = math.radians(sway) * s
+    a, p = S['link_len'] / 2 - S['link_t'], pitch(S)
+    L = a + (n - 1) * p + a + S['ball_r']
+    s = np.linspace(0.0, L, CHAIN_STEPS + 1)
+    s1 = min(a + p / 2, L)   # the first link's far end
+    u = np.clip((s - s1) / max(L - s1, 1e-9), 0.0, 1.0)
+    first = s < s1
+    lead = math.radians(float(np.clip(swing, -EYE_TURN, EYE_TURN)))
+    th = np.where(first, lead, math.radians(swing) + math.radians(curl) * u)
+    ph = np.where(first, 0.0, math.radians(sway) * u)
     d = np.stack([np.sin(th) * np.cos(ph), np.sin(ph), np.cos(th) * np.cos(ph)], axis=1)
     mid = 0.5 * (d[1:] + d[:-1])
     P = np.vstack([np.zeros(3), np.cumsum(mid * (L / CHAIN_STEPS), axis=0)])
@@ -422,14 +432,14 @@ def wood(name, dark=(0.13, 0.045, 0.012), light=(0.66, 0.33, 0.08)):
     at.attribute_name = 'rest'
     mp = nt.nodes.new('ShaderNodeMapping')   # the log's heart beside the handle, leaning off it
     mp.inputs['Location'].default_value = (0.045, 0.01, 0.0)
-    mp.inputs['Rotation'].default_value = (math.radians(1.5), math.radians(5.0), 0.0)
+    mp.inputs['Rotation'].default_value = (math.radians(2.5), math.radians(8.0), 0.0)
     L.new(at.outputs['Vector'], mp.inputs['Vector'])
     wave = nt.nodes.new('ShaderNodeTexWave')
     wave.wave_type = 'RINGS'
     wave.rings_direction = 'Z'
     wave.wave_profile = 'SAW'
-    wave.inputs['Scale'].default_value = 75.0     # a ring each 4 mm or so
-    wave.inputs['Distortion'].default_value = 2.5
+    wave.inputs['Scale'].default_value = 40.0     # a ring each 8 mm or so
+    wave.inputs['Distortion'].default_value = 4.0
     wave.inputs['Detail'].default_value = 2.0
     wave.inputs['Detail Scale'].default_value = 1.2
     wave.inputs['Detail Roughness'].default_value = 0.5
@@ -502,19 +512,19 @@ def iron(name, S):
     c1 = chain_curve(S)[0][-1][2] - S['ball_r'] * 0.9
     chain = op('MULTIPLY', op('GREATER_THAN', xyz.outputs['Z'], c0), op('LESS_THAN', xyz.outputs['Z'], c1))
     rough = op('SUBTRACT', 1.0, op('MULTIPLY', chain, 0.75))   # how much grain: 1 cast, a quarter on the chain
-    bands = node('ShaderNodeTexWave', Scale=2 * math.pi / 20.0 / 0.0016, Distortion=3.0, Detail=2.0)
+    bands = node('ShaderNodeTexWave', Scale=2 * math.pi / 20.0 / 0.0016, Distortion=6.0, Detail=3.0)
     bands.wave_type = 'BANDS'
     bands.bands_direction = 'Z'
     L.new(at.outputs['Vector'], bands.inputs['Vector'])
     wound = op('MULTIPLY', on, op('SUBTRACT', bands.outputs['Fac'], 0.5))   # -0.5 to 0.5 on the ferrule, 0 off it
     tone = op('ADD', 0.5, op('MULTIPLY', rough, op('ADD', op('SUBTRACT', grain.outputs['Fac'], 0.5),
-                                                      op('MULTIPLY', wound, 0.4))))
+                                                      op('MULTIPLY', wound, 0.22))))
     ramp = nt.nodes.new('ShaderNodeValToRGB')
-    ramp.color_ramp.elements[0].position, ramp.color_ramp.elements[0].color = 0.3, (0.44, 0.44, 0.44, 1)
-    ramp.color_ramp.elements[1].position, ramp.color_ramp.elements[1].color = 0.7, (0.66, 0.66, 0.66, 1)
+    ramp.color_ramp.elements[0].position, ramp.color_ramp.elements[0].color = 0.3, (0.47, 0.47, 0.47, 1)
+    ramp.color_ramp.elements[1].position, ramp.color_ramp.elements[1].color = 0.7, (0.63, 0.63, 0.63, 1)
     L.new(tone, ramp.inputs['Fac'])
     L.new(ramp.outputs['Color'], b.inputs['Base Color'])
-    bump = node('ShaderNodeBump', Strength=0.25, Distance=0.0006)
+    bump = node('ShaderNodeBump', Strength=0.16, Distance=0.0006)
     L.new(tone, bump.inputs['Height'])
     L.new(bump.outputs['Normal'], b.inputs['Normal'])
     # a spike casts no shadow on the ball, as none does in Daggerfall's frames: past the ball's round at rest, the
