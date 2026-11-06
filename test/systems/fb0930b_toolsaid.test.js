@@ -229,7 +229,9 @@ test('TOOL-USE: at an herb patch the Sickle picks the herbs and the Basket searc
     // the Sickle: the herbs
     assert.equal(s.hotbar(FT.Sickle).kind, 'used');
     s.host.tick(0.016);
-    assert.deepEqual([s.meter?.kind, { ...s.host.handTool(), state: 'Idle', frame: 0 }], ['steady', { ...SICKLE_HAND, state: 'Idle', frame: 0 }], 'the steady hand, the Sickle in it');
+    const { target: reaping, ...sickle } = s.host.handTool();
+    assert.deepEqual([s.meter?.kind, { ...sickle, state: 'Idle', frame: 0 }], ['steady', { ...SICKLE_HAND, state: 'Idle', frame: 0 }], 'the steady hand, the Sickle in it');
+    assert.ok(reaping?.at && reaping.r > 0, 'its hook on the plant it reaps');
     s.host.cancel();
     s.host.tick(0.016);
     assert.equal(s.prompt?.verb, 'Choose', 'the choice as it stood');

@@ -1,8 +1,10 @@
 // @ts-check
 // The forged tools' frames on the screen (combat/toolForge.js names them): each read back to the palette as a weapon's
-// forged frame is (forgeFrames.js snapForgeFrame), its iron dyed as an Iron weapon's, and drawn at the screen's bottom
-// right at the frame's own size, as Daggerfall draws a weapon's frame. A tool's frames load once, all together; until
-// they are in, `draw` says so and the caller draws what it drew before.
+// forged frame is (forgeFrames.js snapForgeFrame), its iron dyed as an Iron weapon's, and drawn where the forge's table
+// stands its canvas on the 320 x 200 screen (`<tool>/frames.json`), at the frame's own size. A hand with a mark in the
+// world is moved onto it (combat/toolAim.js): the axe's edge on the trunk, the sickle's hook on the stem, the free hand's
+// palm on the find. A tool's frames load once, all together; until they are in, `draw` says so and the caller draws
+// what it drew before.
 import { APP_ROOT } from '../systems/appRoot.js';
 import { decodePng } from '../systems/textureReplacement.js';
 import { getInt } from '../systems/settings/settings.js';
@@ -11,8 +13,9 @@ import { NATIVE_W, NATIVE_H } from '../ui/native/nativePanel.js';
 import { weaponOffsetHeight } from '../ui/hud/hudLarge.js';
 import { snapForgeFrame } from './forgeFrames.js';
 import { frameToColor32 } from './fpsWeapon.js';
-import { TOOL_FORGE, toolFrameFile, TOOL_FORGE_DIR, FLOAT } from './toolForge.js';
+import { TOOL_FORGE, toolFrameFile, toolTableFile, FLOAT } from './toolForge.js';
 import { viewPoint, tipOnCanvas, lineCells, lineSag } from './fishLine.js';
+import { onto, strikeOnto, markOnScreen, TOOL_REACH } from './toolAim.js';
 
 /** The swings Daggerfall draws one way only: never mirrored for a left hand (fpsWeapon.js FLIP_STATES' others). */
 const ONE_WAY = Object.freeze(['StrikeDownLeft', 'StrikeDownRight', 'StrikeLeft', 'StrikeRight']);
@@ -49,17 +52,21 @@ export function createToolHands({ renderer, palette, fetch = (u) => globalThis.f
     arts.set(tool, null);
     const dye = weaponDyeColor(WEAPON_MATERIALS.Iron);   // a tool's iron is plain iron
     const states = Object.entries(TOOL_FORGE[tool]);
-    const tips = tool === 'rod'   // where the line ties to the rod, a frame (fptools.py `tip`)
-      ? fetch(url(`${TOOL_FORGE_DIR}rod/tips.json`)).then((r) => (r?.ok ? r.json() : null)).catch(() => null)
-      : Promise.resolve(null);
-    Promise.all([...states.map(([state, n]) => Promise.all(Array.from({ length: n }, (_, k) => picture(toolFrameFile(tool, state, k))))), tips])
+    // where each state's canvas stands, and each frame's working point (fptools.py `point`): the rod's tip too
+    const table = fetch(url(toolTableFile(tool))).then((r) => {
+      if (!r?.ok) throw new Error(`${toolTableFile(tool)}: ${r?.status}`);
+      return r.json();
+    });
+    Promise.all([...states.map(([state, n]) => Promise.all(Array.from({ length: n }, (_, k) => picture(toolFrameFile(tool, state, k))))), table])
       .then((all) => {
-        const pics = all.slice(0, states.length);
-        const art = { tips: all[states.length] ?? null };
+        const pics = all.slice(0, states.length), meta = all[states.length] ?? {};
+        const art = {};
         states.forEach(([state], i) => {
           const frames = pics[i].map((pic, k) => renderer.uploadTexture('img', `tool:${tool}:${state}:${k}`,
             frameToColor32(snapForgeFrame(pic, pal), pal, dye)));
-          art[state] = { width: pics[i][0].width, height: pics[i][0].height, frames };
+          const width = pics[i][0].width, height = pics[i][0].height;
+          const rect = meta[state]?.rect ?? [NATIVE_W - width, NATIVE_H - height, width, height];
+          art[state] = { width, height, frames, rect, points: meta[state]?.points ?? null };
         });
         arts.set(tool, art);
       })
@@ -104,24 +111,56 @@ export function createToolHands({ renderer, palette, fetch = (u) => globalThis.f
       { x: b.x - fw / 2, y: b.y, w: fw, h: size * shown }, { u0: 0, v0: 0, u1: 1, v1: shown }, tint ?? undefined);
   }
 
+  /**
+   * Where a hand's frame stands on the canvas: its texture, its quad, whether it is mirrored, and its working point
+   * where it lands (texels of the 320 x 200 screen, before mirroring). Moved onto its mark: a strike's (`swing` > 0, 1 as
+   * it begins) picks its frame by it as well; a free hand going `home` is moved onto `home`, the held tool's point; one
+   * `sink`ing (0 to 1) drops out of sight. Null while its frames are not in.
+   */
+  function place(canvas, hand, { flipAll, offsetHeight, view, home = null }) {
+    const art = hand?.tool ? artOf(hand.tool) : null;
+    const rec = art?.[hand?.state ?? 'Idle'];
+    if (!rec) return null;
+    const flip = flipAll && !ONE_WAY.includes(hand.state ?? 'Idle');
+    const sx = canvas.width / NATIVE_W, sy = canvas.height / NATIVE_H;
+    const n = rec.frames.length;
+    let frame = Math.max(0, Math.min(n - 1, hand.frame ?? 0)), shift = { x: 0, y: 0 };
+    const mark = hand.home ? home : markOnScreen(hand.target, view, canvas, { offsetHeight, flip });
+    if (rec.points && mark) {
+      if (hand.swing > 0) {
+        const s = strikeOnto(rec.points, mark, 1 - hand.swing);
+        frame = Math.max(0, Math.min(n - 1, s.frame));
+        shift = s.shift;
+      } else shift = onto(rec.points[hand.onto ?? frame] ?? rec.points[frame], mark);   // `onto`: one frame seated on it, the rest moving from there
+    }
+    if (hand.sink > 0) shift = { x: shift.x, y: shift.y + Math.min(1, hand.sink) * TOOL_REACH };
+    const [rx, ry, rw, rh] = rec.rect;
+    const w = rw * sx, h = rh * sy;
+    const p = rec.points?.[frame];
+    return {
+      tex: rec.frames[frame],
+      quad: { x: flip ? canvas.width - (rx + rw + shift.x) * sx : (rx + shift.x) * sx, y: (ry + shift.y) * sy - offsetHeight, w, h },
+      flip,
+      point: p ? { x: p[0] + shift.x, y: p[1] + shift.y } : null,
+    };
+  }
+
   return {
     /**
-     * Draw `hand` ({ tool, state, frame }) over the scene. False while its frames are not in, or it names none.
-     * @param {any} canvas @param {{ tool?: string, state?: string, frame?: number, line?: any } | null} hand
-     * A rod's hand carries its `line` (combat/toolForge.js `floatOf`): drawn with it, the float seen through `view`.
+     * Draw `hand` ({ tool, state, frame }) over the scene. False while its frames are not in, or it names none. A rod's
+     * `line` (toolForge.js `floatOf`) is drawn with it; a `target` moves it onto its mark, seen through `view`; a `free`
+     * hand (the Basket's gathering hand) is drawn over it.
+     * @param {any} canvas
+     * @param {{ tool?: string, state?: string, frame?: number, line?: any, swing?: number, target?: any, free?: any } | null} hand
      * @param {{ tint?: any, flipHorizontal?: boolean, offsetHeight?: number, view?: any }} [o]
      */
     draw(canvas, hand, { tint = null, flipHorizontal = getInt('Controls', 'Handedness', 0, 3) === 1, offsetHeight = weaponOffsetHeight(), view = null } = {}) {
-      const art = hand?.tool ? artOf(hand.tool) : null;
-      const rec = art?.[hand?.state ?? 'Idle'];
-      if (!rec) return false;
-      const tex = rec.frames[Math.max(0, Math.min(rec.frames.length - 1, hand.frame ?? 0))];
-      const w = (rec.width * canvas.width) / NATIVE_W, h = (rec.height * canvas.height) / NATIVE_H;
-      const flip = flipHorizontal && !ONE_WAY.includes(hand.state ?? 'Idle');
-      renderer.drawScreenQuad(tex, { x: flip ? 0 : canvas.width - w, y: canvas.height - h - offsetHeight, w, h },
-        flip ? { u0: 1, v0: 0, u1: 0, v1: 1 } : undefined, tint ?? undefined);
-      const tip = hand.line ? art.tips?.[hand.state ?? 'Idle']?.[hand.frame ?? 0] : null;
-      if (tip) drawLine(canvas, hand.line, tipOnCanvas(tip, canvas, { flip, offsetHeight }), view, tint);
+      const held = place(canvas, hand, { flipAll: flipHorizontal, offsetHeight, view });
+      if (!held) return false;
+      renderer.drawScreenQuad(held.tex, held.quad, held.flip ? { u0: 1, v0: 0, u1: 0, v1: 1 } : undefined, tint ?? undefined);
+      const free = hand?.free ? place(canvas, hand.free, { flipAll: flipHorizontal, offsetHeight, view, home: held.point }) : null;
+      if (free) renderer.drawScreenQuad(free.tex, free.quad, free.flip ? { u0: 1, v0: 0, u1: 0, v1: 1 } : undefined, tint ?? undefined);
+      if (hand?.line && held.point) drawLine(canvas, hand.line, tipOnCanvas([held.point.x, held.point.y], canvas, { flip: held.flip, offsetHeight }), view, tint);
       return true;
     },
   };

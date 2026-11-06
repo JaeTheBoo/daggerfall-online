@@ -446,8 +446,9 @@ test('GATHER-FEEL G14: the last blow is seen and heard landing - the act ends on
     await arrive(t, v);
     const drawn = t.centers();
     strikeOut(t, v);
-    const hand = t.host.handTool();
+    const { swing, target, ...hand } = t.host.handTool();
     assert.deepEqual({ ...hand, frame: 0 }, { ...PICK_HAND, state: 'StrikeDown', frame: 0 }, 'the Pick-Axe still in the hand, mid-strike');
+    assert.ok(swing > 0 && target?.at, 'brought down on its mark');
     for (let i = 0; i < 4; i++) await tick();   // a pixel stood again stands on its textures' answer
     assert.equal(t.centers(), drawn, 'the vein stands under the blow still falling');
     assert.ok(!t.audio.shots.some((s) => sfxOf(s.key) === 'rubble'));

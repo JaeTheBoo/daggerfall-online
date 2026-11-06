@@ -711,7 +711,7 @@
   {
     "name": "PROF7-trace-start-anywhere",
     "file": "src/systems/traceAct.js",
-    "old": "        if (held && aim && off(aim, points[0]) <= TRACE_ACT.startDeg) {",
+    "old": "        if (held && aim && off(aim, st.points[0]) <= TRACE_ACT.startDeg) {",
     "new": "        if (held && aim) {",
     "tests": [
       "test/net/prof7_law.test.js"
