@@ -198,9 +198,10 @@ FEET = ('barefoot_L', 'barefoot_R')
 
 
 def worn(body, mats, name, parts, push, thick=0.0022, folds=None, roll=0.0022, roll_slot=SLOT['hem'], extras=None,
-         slots=None):
+         slots=None, painted=True):
     """A garment that clings: `parts` maps each piece to its field (a function of the rest points), the others lie
-    outside it; every edge it leaves is rolled; `extras(shell)` lays its details on."""
+    outside it; every edge it leaves is rolled; `extras(shell)` lays its details on. `painted`, its cloth takes the
+    painted folds (fabric.py); skin-tight, it is smooth as the body under it, as Daggerfall's tights are."""
     sh = Shell(body, lambda p, a: blend(a, {k: f(p) for k, f in parts.items()}), push, thick, folds)
     if roll:
         for loop in sh.loops():
@@ -208,7 +209,8 @@ def worn(body, mats, name, parts, push, thick=0.0022, folds=None, roll=0.0022, r
     if extras:
         extras(sh)
     sk = sh.skinned(name, mats, slots)
-    fabric.mark(sk.me, sk.base)   # where each vertex lies on the body at rest: its cloth's folds are drawn from it
+    if painted:   # where each vertex lies on the body at rest: its cloth's folds are drawn from it
+        fabric.mark(sk.me, sk.base)
     return sk
 
 
@@ -432,7 +434,7 @@ def pants(body, mats, name, length='ankle', baggy=0.0):
 def tights(body, mats, name='tights'):
     """Tights: the hips and legs to the ankle, skin-tight."""
     parts = {'torso': lambda p: p[:, 2] - (WAIST_Z - 0.05), **{leg: to(ANKLE_Z + 0.01) for leg in LEGS}}
-    return [worn(body, mats, name, parts, BAND['skin'], thick=0.0012, roll=0.0012)]
+    return [worn(body, mats, name, parts, BAND['skin'], thick=0.0012, roll=0.0012, painted=False)]
 
 
 def suit(body, mats, name='khajiit_suit'):
@@ -440,7 +442,7 @@ def suit(body, mats, name='khajiit_suit'):
     parts = {'torso': lambda p: torso(p, None, 0.0, 0.02, 0.0), **{a: to(WRIST_Z) for a in ARMS},
              **{leg: to(ANKLE_Z) for leg in LEGS}}
     return [worn(body, mats, name, parts, BAND['skin'], thick=0.0012, roll=0.0014,
-                 folds=lambda p, n: wrinkles(p, [(ELBOW_Z, 0.04, 2), (KNEE_Z, 0.05, 2)], 0.0012))]
+                 folds=lambda p, n: wrinkles(p, [(ELBOW_Z, 0.04, 2), (KNEE_Z, 0.05, 2)], 0.0012), painted=False)]
 
 
 def brassiere(body, mats, name, formal=False, gems=False):

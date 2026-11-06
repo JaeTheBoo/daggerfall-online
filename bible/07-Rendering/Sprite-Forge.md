@@ -280,7 +280,8 @@ garment's design is the forge's own.
 The wardrobe's cloth is drawn as Daggerfall draws its robes and cloaks at a sprite's size (`clothes.py`
 `cloth_material`). It is matte, in the armour's broad painted folds (`fabric.py`): rings at the knee, the ankle and
 the elbow, falls down the thigh and slack across the belly. Each shell keeps where it lies on the body (`body_at`), so
-its folds stay put as it moves. A drape's folds are its own shape. The cloth is darkest where it closes round itself
+its folds stay put as it moves. A drape's folds are its own shape. The tights and the Khajiit suit are skin-tight and
+take no painted folds (`worn` `painted`), so they are as smooth as Daggerfall's tights. The cloth is darkest where it closes round itself
 (`fabric.py` `occluded`): between a skirt's folds, under a belt, inside a hem. It has no weave, mottle, sheen or seam,
 since each would only speckle once graded.
 
