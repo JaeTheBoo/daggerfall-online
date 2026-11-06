@@ -33,8 +33,8 @@ first-person forge renders the first-person weapons (`07-Rendering/First-Person-
   man's skeleton, as tall as he is, as Daggerfall's are. So every key, grip and fitted adjustment fits either body.
   Her waist is narrower and her hips wider, a bust takes the place of the pectorals, her limbs are slimmer and their
   muscles softer, and her face is finer. Seen from the side she is an S, her seat out behind and her bust forward.
-  Her seat is a round bulb, as Daggerfall's woman archer's is: its muscles are sharper along their length than
-  across (`vloft`), so it is full in profile with soft sides, never peaked to a point.
+  Her seat is a modest round bulb: its muscles are sharper along their length than across (`vloft`), so it is
+  full in profile with soft sides, never peaked to a point.
 - **The bare body's fit.** Layered, each body takes its archive's proportions and colours (488, 487), then its own
   (`specs/mannequin-male.json`, `mannequin-female.json`). Those archives' fits were made with armour and clothes over
   the body, which hid its shape and most of its skin. So its own proportions are those fitted to Daggerfall's bare
@@ -266,11 +266,13 @@ garment's design is the forge's own.
 
 ### The armour's look
 
-Every set is cut as Daggerfall cuts its armoured folk (`armour.py` `STYLE`). Each has a muscled breastplate, broad lames
-to the hips under a dark belt, and an open helm, its brow just above the eyes and its back over the nape, centred on the
-head's own centre. No set hangs a loin cloth from its belt (the owner's). A culture is told by its helm's crown, its
-pauldrons, its trim and its colour. Iron has bone horns, mithril wings, elven fans, dwarven ear-discs and a boss,
-adamantium a blade crest, ebony fins, orcish tusks, and daedric horns over a glowing seam.
+Every set is cut as Daggerfall cuts its armoured folk (`armour.py` `STYLE`). Each has a muscled breastplate, broad
+lames to the hips under a dark belt, and an open helm, its brow just above the eyes and its back over the nape,
+centred on the head's own centre. On the woman the hip lame follows her body row by row and is cut up behind over
+her seat, so it never stands out from it in a lip. No set hangs a loin cloth from its belt (the owner's). A culture
+is told by its helm's crown, its pauldrons, its trim and its colour. Iron has bone horns, mithril wings, elven fans,
+dwarven ear-discs and a boss, adamantium a blade crest, ebony fins, orcish tusks, and daedric horns over a glowing
+seam.
 
 Leather is a red-brown jerkin crossed by two dark straps, belted over its lames, with a fur collar and round
 leather caps on the shoulders. The arms are bare to laced bracers. Quilted rings run down the thighs to a knee guard,

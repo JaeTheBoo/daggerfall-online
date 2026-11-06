@@ -260,9 +260,12 @@ class Fit:
             rows.append(np.stack([u, v, w], axis=1) if axis == 2 else np.stack([u, w, v], axis=1))
         return np.array(rows)
 
-    def band(self, region, zs, gap, th=None, keel_h=None, facing=-math.pi / 2, toothed=False, bulge=None, top=None):
-        """`rings` round heights `zs`, its foot toothed by the culture's teeth if `toothed`."""
-        foot = (lambda t: teeth(t, *self.s['teeth'])) if toothed and self.s.get('teeth') else None
+    def band(self, region, zs, gap, th=None, keel_h=None, facing=-math.pi / 2, toothed=False, bulge=None, top=None,
+             hem=None):
+        """`rings` round heights `zs`, its foot toothed by the culture's teeth if `toothed`, and lowered by `hem(th)`
+        (raised where it is less than nought)."""
+        tooth = (lambda t: teeth(t, *self.s['teeth'])) if toothed and self.s.get('teeth') else None
+        foot = tooth if hem is None else hem if tooth is None else (lambda t: hem(t) + tooth(t))
         return self.rings(region, zs, gap, th, keel_h, facing, bulge=bulge, top=top, foot=foot)
 
 
@@ -294,13 +297,13 @@ def _rivets(mesh, grid, row, count, radius=0.0055, slot=S_TRIM, inset=0.6):
         dome(mesh, pts[k] * inset + nxt[k] * (1 - inset), radius, o[k], slot)
 
 
-def _lames(fit, mesh, region, top, bottom, count, gap, th=None, step=0.002, facing=-math.pi / 2):
+def _lames(fit, mesh, region, top, bottom, count, gap, th=None, step=0.002, facing=-math.pi / 2, rows=3, hem=None):
     """`count` lames from `top` down to `bottom`, each a little wider than the one above and over its foot, each its
-    own solid, its foot rolled (or toothed)."""
+    own solid, its foot rolled (or toothed), the last's foot lowered by `hem(th)`. More `rows` follow the body closer."""
     h = (top - bottom) / max(count, 1)
     for k in range(count):
-        g = fit.band(region, np.linspace(top - k * h + 0.012, top - (k + 1) * h, 3), gap + step * (k + 1), th=th,
-                     toothed=True, facing=facing)
+        g = fit.band(region, np.linspace(top - k * h + 0.012, top - (k + 1) * h, rows), gap + step * (k + 1), th=th,
+                     toothed=True, facing=facing, hem=hem if k == count - 1 else None)
         solid(mesh, g, fit.s.get('thick', 0.007), S_PLATE, closed=th is None)
         if fit.s.get('edge'):
             _edge(mesh, g, len(g) - 1, fit.s['edge'] * 0.8, closed=th is None)
@@ -524,7 +527,9 @@ def cuirass(parts, fit, mat):
         _belt(pelvis, fit, 1.085)
     else:   # broad lames down to the hips, belted over: Daggerfall's dark band at the waist
         _lames(fit, spine, torso, 1.19, 1.03, s.get('lames', 2), gap + 0.002)
-        _lames(fit, pelvis, torso, 1.05, 0.95, 1, gap + 0.006)
+        # hers follows her body and is cut up over her seat behind: a straight lame would stand out from it in a lip
+        _lames(fit, pelvis, torso, 1.05, 0.95, 1, gap + 0.006, rows=8 if fit.woman else 3,
+               hem=(lambda t: -0.045 * _toward(t, math.pi / 2, 1.3)) if fit.woman else None)
         _belt(pelvis, fit, 1.06, out=0.006 + 0.002 * s.get('lames', 2))
     _hang_all(parts, mat, [('armour_cuirass.chest', chest, 'chest'), ('armour_cuirass.spine', spine, 'spine'),
                            ('armour_cuirass.pelvis', pelvis, 'pelvis')])
