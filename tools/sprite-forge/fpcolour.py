@@ -21,7 +21,7 @@ import fpforge  # noqa: E402
 GRADE_AT = (0.5, 2, 5, 10, 20, 30, 40, 50, 60, 70, 80, 90, 95, 98, 99.5)   # the shares a grade maps
 RAMPED = ('gauntlet',)   # graded by brightness onto the reference's own ramp of colours
 # metals graded as one, their brightness onto the band's together, so a collar darker than its wrap stays darker
-SHARED = {'collar': 'wrap', 'head': 'wrap'}
+SHARED = {'collar': 'wrap', 'head': 'wrap', 'macecore': 'macehead'}
 # metals whose shadow Daggerfall draws off the band, in dark greys no dye touches (the bow's grip): their darkest share,
 # as much as the archive draws grey off the band under them, takes the archive's own colours there
 SHADED = ('wrap',)
@@ -72,7 +72,7 @@ def own_pixels(eye, spec, ref, records=None):
             continue
         for f in range(rec['frames']):
             pose, part = fpforge.FIT[f'{r}:{f}'], fpforge.part_of(spec, rec)
-            work = eye.screen(pose, part, raw=True, record=r)
+            work = eye.screen(pose, part, raw=True, record=r, frame=f)
             ids = eye.id_map(pose, part, record=r)
             x, y, cw, ch = fpforge.rect(rec)
             keep = np.zeros(ids.shape, dtype=bool)
@@ -115,8 +115,9 @@ def frame_grades(eye, spec, ref):
             theirs = rgb[cls == 5].astype(np.float64).mean(axis=1)
             mine = work[y:y + ch, x:x + cw]
             own = {}
-            for n in metals:
-                m = (mine[..., 3] > 0) & (ids[y:y + ch, x:x + cw] == eye.names.index(n) + 1)
+            for n in metals:   # metals graded as one (SHARED) share one curve, so each keeps its light against the rest
+                group = [k for k in metals if SHARED.get(k, k) == SHARED.get(n, n)]
+                m = (mine[..., 3] > 0) & np.isin(ids[y:y + ch, x:x + cw], [eye.names.index(k) + 1 for k in group])
                 lum = mine[m][:, :3].astype(np.float64).mean(axis=1)
                 if len(lum) >= 40 and len(theirs) >= 40:
                     own[n] = {'lum': [rising(np.percentile(lum, GRADE_AT)).round(2).tolist(),

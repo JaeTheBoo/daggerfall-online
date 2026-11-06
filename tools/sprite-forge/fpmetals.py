@@ -1,9 +1,10 @@
 """A weapon's first-person frames for each metal: the first-person forge's own render of its archive, its fitted poses,
 lights and grade, with each metal's weapon in the hand - the long blade's (blades.py, WEAPON04.CIF), the
-battleaxe's (axes.py, WEAPON08.CIF) or the staff's (staffs.py, WEAPON01.CIF).
+battleaxe's (axes.py, WEAPON08.CIF), the mace's (maces.py, WEAPON05.CIF) or the staff's (staffs.py, WEAPON01.CIF).
 
     python -I tools/sprite-forge/fpmetals.py --out public/art/studio/forge/WEAPON04 [--metals Iron,Daedric]
     python -I tools/sprite-forge/fpmetals.py --weapon battleaxe --out public/art/studio/forge/WEAPON08
+    python -I tools/sprite-forge/fpmetals.py --weapon mace --out public/art/studio/forge/WEAPON05
     python -I tools/sprite-forge/fpmetals.py --weapon staff --out public/art/studio/forge/WEAPON01
 
 Writes `<FILE>.CIF_<record>-<frame>_<Metal>.png` beside the forge's metal-less frames, which stay the steel's. The
@@ -21,28 +22,47 @@ import axes  # noqa: E402
 import blades  # noqa: E402
 import fpforge  # noqa: E402
 import fpmodel  # noqa: E402
+import fpstage  # noqa: E402
+import maces  # noqa: E402
 
 SPECS = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'specs')
 SPEC = {'longblade': os.path.join(SPECS, 'WEAPON04.json'), 'battleaxe': os.path.join(SPECS, 'WEAPON08.json'),
-        'staff': os.path.join(SPECS, 'WEAPON01.json')}
+        'mace': os.path.join(SPECS, 'WEAPON05.json'), 'staff': os.path.join(SPECS, 'WEAPON01.json')}
 LASH = (0.3, 0.19, 0.1)   # an orcish staff's rawhide lashings
 
 
 GLOW = (1.0, 0.42, 0.06)   # a daedric vein's light: past any lamp's, and never grey, so no dye touches it
-# its strength before the archive's exposure: the render's exposure lifts it with the rest, so the glow is set against
-# it and keeps one colour in every archive (4 under the long blade's exposure of -0.414)
+# its strength before the exposure: the render's exposure lifts it with the rest, so the glow is set against each
+# render's (a record's or a frame's own) and keeps one colour in every frame (4 under the long blade's of -0.414)
 GLOW_STRENGTH = 4.0 * 2.0 ** -0.414
+SET_LIGHTS = fpstage.set_lights   # the scene's lights, as fpstage sets them; a glow's run wraps it, then puts it back
 
 
-def _glow():
+def _glow(spill=True):
+    """A vein's glow. With `spill` off it lights nothing round it, only the eye sees it glow: a mace's flanges stand
+    close to its veins, and their light would mottle the flanges."""
     import bpy
-    import fpstage
     m = bpy.data.materials.new('glow')
     m.use_nodes = True
-    b = m.node_tree.nodes['Principled BSDF']
+    nt = m.node_tree
+    b = nt.nodes['Principled BSDF']
     b.inputs['Base Color'].default_value = (*GLOW, 1)
     b.inputs['Emission Color'].default_value = (*GLOW, 1)
-    b.inputs['Emission Strength'].default_value = GLOW_STRENGTH * 2.0 ** -fpstage.LIGHT.get('exposure', 0.0)
+    strength = b.inputs['Emission Strength']
+    if not spill:
+        value = nt.nodes.new('ShaderNodeValue')
+        eye = nt.nodes.new('ShaderNodeMath')
+        eye.operation = 'MULTIPLY'
+        nt.links.new(value.outputs[0], eye.inputs[0])
+        nt.links.new(nt.nodes.new('ShaderNodeLightPath').outputs['Is Camera Ray'], eye.inputs[1])
+        nt.links.new(eye.outputs[0], strength)
+        strength = value.outputs[0]
+    strength.default_value = GLOW_STRENGTH * 2.0 ** -fpstage.LIGHT.get('exposure', 0.0)
+
+    def lit(light=None):   # each render's lights: the glow set against their exposure
+        SET_LIGHTS(light)
+        strength.default_value = GLOW_STRENGTH * 2.0 ** -(light or fpstage.LIGHT).get('exposure', 0.0)
+    fpstage.set_lights = lit
     return m
 
 
@@ -50,7 +70,16 @@ def wield(metal, weapon='longblade'):
     """Put `metal`'s weapon in the first-person forge's hand: its mesh and materials, its length and its girth. Gives
     back what to restore. A record drawn in a shape of its own wears the metal's look over that shape."""
     base, palette = dict(fpmodel.WEAPONS[weapon]), fpmodel.palette
-    if weapon == 'battleaxe':
+    if weapon == 'mace':
+        look = lambda S: maces.shape(S, metal)   # noqa: E731
+        mats = maces.materials(metal)
+        fpmodel.WEAPONS[weapon] = {
+            **base,
+            'parts': {'mace': lambda S: maces.mace(look(S))},
+            'mats': mats,
+            'length': lambda S, part: maces.length(look(S)),
+        }
+    elif weapon == 'battleaxe':
         look = lambda S: axes.shape(S, metal)   # noqa: E731
         mats = axes.materials(metal)
         fpmodel.WEAPONS[weapon] = {
@@ -71,7 +100,7 @@ def wield(metal, weapon='longblade'):
             'root_r': lambda S, part: look(S)['blade_w'] / 2,
         }
     if 'glow' in mats:
-        fpmodel.palette = lambda: {**palette(), 'glow': _glow()}
+        fpmodel.palette = lambda: {**palette(), 'glow': _glow(spill=weapon != 'mace')}
     return base, palette
 
 
@@ -110,6 +139,7 @@ def main():
                         '--records', args.records]
             fpforge.main()
         finally:
+            fpstage.set_lights = SET_LIGHTS
             if staff:
                 fpmodel.WEAPONS['staff'], fpmodel.palette, fpforge.load = held
             else:
