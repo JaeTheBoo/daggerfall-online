@@ -52,6 +52,7 @@ BOUNDS = {**fpheld.BOUNDS, 'strap_at': (0.15, 0.8), 'handle_half': (0.05, 0.16),
           **{f'{k}_bulge': (0.0, 0.08) for k in KINDS}}
 
 THICK = 0.012    # the boards' thickness
+BOLT = 0.011     # a bolt head's radius: broad, as the mod's are
 RIM_R = 0.009    # the rim's round edge
 RINGS, ROUND = 14, 120   # rings out from the middle, and points round the edge
 
@@ -295,10 +296,8 @@ def scene(S, kind):
         top = np.array([0.0, 0.0, end])
         foot = on_face(top) - n * 0.002
         pieces.append((*_box(top, foot, 0.011, 0.004, zax), base + V))
-        for side in (-1.0, 1.0):   # two rivets through each mount's foot
-            at = foot + zax * side * 0.012 + n * 0.002
-            v, t = _dome(np.zeros(3), 0.006, 0.005)
-            pieces.append((at + v @ np.stack([np.cross(zax, n), zax, n]), t, base + V))
+        v, t = _dome(np.zeros(3), BOLT, BOLT * 0.75)   # a broad bolt head through the mount's foot
+        pieces.append((foot + n * 0.002 + v @ np.stack([np.cross(zax, n), zax, n]), t, base + V))
     if kind != 'buckler':   # the strap over the forearm near the elbow, riveted to the face either side
         at = elbow + (wrist - elbow) * S.get('strap_at', STRAP_AT)
         way = (wrist - elbow) / np.linalg.norm(wrist - elbow)
@@ -320,7 +319,7 @@ def scene(S, kind):
         sv, st = loft(path, width, nrm, np.full(len(path), 0.02), np.full(len(path), 0.0025), n=6, caps=(True, True))
         pieces.append((sv, st, base + S_STRAP))
         for e in ends:
-            v, t = _dome(np.zeros(3), 0.007, 0.006)
+            v, t = _dome(np.zeros(3), BOLT, BOLT * 0.75)
             pieces.append((e + n * 0.004 + v @ np.stack([np.cross(way, n), way, n]), t, base + V))
     av, aq, am = fpheld.arm(S, p, S['handle_r'], OWN)
     pieces.append((av, aq, am))
