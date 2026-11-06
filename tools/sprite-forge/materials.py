@@ -93,12 +93,13 @@ def chain(name, dark, light, around=11.0, rows=95.0, rough=0.45):
 WIRE = (0.52, 0.4)   # the ring's wire: its middle and half its width, as shares of the ring's reach
 
 
-def rings(name, dark, light, pitch=0.011, rough=0.4):
+def rings(name, dark, light, pitch=0.011, rough=0.3, relief=0.9):
     """Mail drawn close, where a ring is many pixels: rows of rings round the part's own axis (object Z), each row
     set half a ring along from the one above, each ring bright wire round a dark hole with dark gaps between, its
     top lit and its foot tucked under the row below. As many rings go round a part as its girth holds, `pitch` apart,
-    so they stay round on a narrow wrist as on a broad forearm."""
-    m, b = _principled(name, light, metal=0.55, rough=rough)
+    so they stay round on a narrow wrist as on a broad forearm. Each ring stands in `relief` (a bump): the lamp lays a
+    glint along its lit curve and leaves its hole dark, so the rings read as wire and not as a print."""
+    m, b = _principled(name, light, metal=0.75, rough=rough)
     nt = m.node_tree
     L = nt.links
     xyz = nt.nodes.new('ShaderNodeSeparateXYZ')
@@ -131,6 +132,12 @@ def rings(name, dark, light, pitch=0.011, rough=0.4):
     wire = op('POWER', wire, 0.6)
     lit = op('ADD', 0.45, op('MULTIPLY', op('ADD', fv, 0.5), 0.55))   # brighter up the ring, its foot in the shade
     f = op('MULTIPLY', wire, lit)
+    if relief:   # the wire round, standing off the gaps
+        bump = nt.nodes.new('ShaderNodeBump')
+        bump.inputs['Strength'].default_value = relief
+        bump.inputs['Distance'].default_value = pitch * 0.15
+        L.new(wire, bump.inputs['Height'])
+        L.new(bump.outputs['Normal'], b.inputs['Normal'])
     ramp = nt.nodes.new('ShaderNodeValToRGB')
     ramp.color_ramp.elements[0].position = 0.05
     ramp.color_ramp.elements[0].color = (*dark, 1)
