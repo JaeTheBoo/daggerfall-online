@@ -21,6 +21,7 @@ import numpy as np  # noqa: E402
 
 import fpbow  # noqa: E402
 import fpheld  # noqa: E402
+import lifetools  # noqa: E402
 import fpforge  # noqa: E402
 import fpmodel  # noqa: E402
 import fpstage  # noqa: E402
@@ -93,6 +94,9 @@ BOUNDS.update({'haft_taper': (-0.3, 0.6), 'collar_h': (0.004, 0.04), 'collar_r':
                'core_r': (0.008, 0.04), 'core_taper': (0.4, 1.3), **{f'f_r{k}': (0.005, 0.25) for k in range(11)},
                'f_c': (-0.08, 0.08), 'f_att': (0.0, 0.3), 'f_scale': (0.4, 2.5), 'f_tall': (0.4, 2.5)})
 SHAPE_KEYS['heldmap'] = fpheld.SHAPE_KEYS   # the held map's own (fpheld.py)
+SHAPE_KEYS.update(lifetools.SHAPE_KEYS)   # the tools fitted to Daggerfall's frames (lifetools.py)
+SHAPE_STEP.update(lifetools.SHAPE_STEP)
+BOUNDS.update(lifetools.BOUNDS)
 SHAPE_STEP.update(fpheld.SHAPE_STEP)
 BOUNDS.update(fpheld.BOUNDS)
 SHAPE_STEP.update(fpbow.SHAPE_STEP)

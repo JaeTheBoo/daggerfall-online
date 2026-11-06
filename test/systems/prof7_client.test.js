@@ -200,7 +200,7 @@ test('PROF7 bodies: the player\'s own kill stamps a foe 4.4 skins - today\'s key
   stamps.clear();
   assert.equal(stamps.of(bear), null);
   assert.equal(bodyId((b) => { for (let i = 0; i < b.length; i++) b[i] = i * 40; }), '00285078a0c8');
-  assert.deepEqual({ ...KNIFE_HAND }, { group: 'Weapons', templateIndex: 113, material: 0 }, 'DFU\'s Dagger in the hand');
+  assert.deepEqual({ ...KNIFE_HAND }, { group: 'Weapons', templateIndex: 113, material: 0, tool: 'knife' }, 'the knife\'s own frames, DFU\'s Dagger till they are in');
   // the pool's bodies
   const st = createBodyStamps({ nowMs: () => 0, rand: (b) => b.fill(1) });
   const dead = { entity: { mobileType: MOBILE_TYPES.Spider }, dead: true, corpse: true, corpseMarker: { pos: [1, 0, 2] }, ai: { feet: [9, 9, 9] } };
@@ -384,9 +384,9 @@ test('PROF7 pieces: the loom\'s - leather armour DFU\'s at Leather with the qual
   const skins = mintPiece({ recipe: 'skins-244:bear', quality: 1, seed: 0 }, PROV);
   assert.deepEqual([skins.group, skins.templateIndex, skins.name, isCraftedFurniture(skins)], ['Furniture', 244, 'Large Skins', true]);
   assert.equal(isCraftedFurniture(mintPiece({ recipe: 'tapestry-241:wool', quality: 4, seed: 0 }, PROV)), true);
-  const net = mintPiece({ recipe: 'fishingnet:linen', quality: 3, seed: 0 }, PROV);
+  const net = mintPiece({ recipe: 'fishingrod:linen', quality: 3, seed: 0 }, PROV);
   const knife = mintPiece({ recipe: 'knife:iron', quality: 0, seed: 0 }, PROV);
-  assert.deepEqual([net.templateIndex, net.maxCondition, knife.group, knife.templateIndex, knife.name, knife.maxCondition], [1603, TOOL_LIFE[3], 'UselessItems2', 603, 'Skinning Knife', TOOL_LIFE[0]]);
+  assert.deepEqual([net.templateIndex, net.maxCondition, knife.group, knife.templateIndex, knife.name, knife.maxCondition], [604, TOOL_LIFE[3], 'UselessItems2', 603, 'Skinning Knife', TOOL_LIFE[0]]);
   assert.match(LOOM_KEPT_TEXT, /last stitch/);
   // PIN MOVED (CAP-OFF, 2026-10-07 - Mac: "Remove the cap on life skills"): the service says it no more - kept, without its thirty, for one not yet redeployed
   assert.equal(accountRefusalText('prof-hunt-cap'), 'Your account has taken all the hides a day allows, across your characters.');
@@ -438,7 +438,7 @@ test('PROF7 pages: the Loom at a Clothing Store - the cures for the hides held a
   assert.deepEqual(LOOM_FAMILIES.map(([id]) => id), ['leather', 'clothing', 'furnishings', 'tools']);
   assert.equal(loomRecipes('clothing', 'cloth:wool', 'MensClothing').length, 41);
   assert.equal(loomRecipes('clothing', 'cloth:wool', 'WomensClothing').length, 35);
-  assert.deepEqual(loomRecipes('tools').map((r) => r.id), ['fishingnet:linen']);
+  assert.deepEqual(loomRecipes('tools').map((r) => r.id), ['fishingrod:linen']);
   // PLAIN-ODDS: a Leatherworker's leather says its step, and the plain stitch's line stands for anyone else's
   const loomTrack = tracks.get('outfitting');
   const ODDS_EVEN = 'Quality chances: Crude 20% | Standard 60% | Fine 20%. They get better the further your rank (10) is above the recipe\'s (10). Press every stitch on the beat to raise the result one quality.';

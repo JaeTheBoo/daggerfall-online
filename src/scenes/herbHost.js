@@ -23,6 +23,7 @@
 //   Sickle's steady hand draws DFU's Tanto in the hand.
 // ═══════════════════════════════════════════════════════════════════
 import { fallingWeather } from '../systems/weather/weatherSim.js'; // AUDIT GATHER F7: rain wets the herbs
+import { basketHand } from '../combat/toolForge.js';   // the Basket in the hand as it searches
 import { herbPatches, nodeKey, HERB_TABLES } from '../net/nodeLaw.js';
 import {
   tierOpen,
@@ -183,7 +184,7 @@ export function patchPlan({
 }
 
 /** The Sickle in the hand for the steady hand's length (FORAGE0 14.2): DFU's own Tanto, its idle frame. */
-export const SICKLE_HAND = Object.freeze({ group: 'Weapons', templateIndex: 114, material: 0 });
+export const SICKLE_HAND = Object.freeze({ group: 'Weapons', templateIndex: 114, material: 0, tool: 'sickle' });   // the tanto's, till the Sickle's own frames are in (combat/toolForge.js)
 
 /** AUDIT GATHER F7 (Professions-Arc 5.3, section 55): rain wets the herbs - rain or thunder falling on the player (WET-FALL's
  *  one truth, systems/weather/weatherSim.js fallingWeather: the street's word, never the sim's over a dry spell) narrows the
@@ -288,7 +289,7 @@ export function herbKind({ book }) {
         tool,
         profession: 'herbalism',
         label: plan.harvest === 'food' ? 'click the glint' : kind === 'steady' && !used ? keyLabel('Interact') : '',
-        hand: (a) => (a.harvest === 'herbs' && a.tool ? SICKLE_HAND : null),
+        hand: (a) => (!a.tool ? null : a.harvest === 'herbs' ? SICKLE_HAND : basketHand(a.act?.state, performance.now() / 1000)),
         heldByUse: !!used && kind === 'steady', // TOOL-USE: the Sickle's Use holds the steady hand - keep still, no E held
         // AUDIT BAG1 B4: the material the herbs are, by the region the harvest names (the service's own key) - the Basket's
         // food is the service's roll, named nowhere

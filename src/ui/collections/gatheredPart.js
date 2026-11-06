@@ -103,7 +103,7 @@ export function drawGatheredPart(detail, { el, divider }, id, wardrobe) {
     const n = gatheredCount(id, wardrobe);
     detail.append(divider(t('coll.fish.head', 'Fish - {n} of {total} kinds', { n: n.held, total: n.total })));
     detail.append(
-      el('p', 'coll-acct', t('coll.fish.how', 'Cast a Fishing-Net in water. Each water has its own fish.')),
+      el('p', 'coll-acct', t('coll.fish.how', 'Cast a Fishing Rod in water. Each water has its own fish.')),
     );
     for (const s of PASSIVE_FISH_SPECIES) {
       const row = have[s.templateIndex];

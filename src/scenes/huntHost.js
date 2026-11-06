@@ -48,7 +48,7 @@ import { CORPSE_ACTIVATION_DISTANCE } from '../player/activate.js';
 import { PITCH_FLOOR } from '../player/lookFilter.js';
 
 /** The Skinning Knife in the hand (FORAGE0 14.2): DFU's own Dagger. */
-export const KNIFE_HAND = Object.freeze({ group: 'Weapons', templateIndex: 113, material: 0 });
+export const KNIFE_HAND = Object.freeze({ group: 'Weapons', templateIndex: 113, material: 0, tool: 'knife' });   // the dagger's, till the knife's own frames are in
 /** A body answers E within this many metres of the eye - DFU's own reach for a corpse (CorpseActivationDistance, 3.75:
  *  AUDIT 32 H7 - the knife reaches the body the loot does; it was 2.5 against the eye's height, and a body a metre
  *  downhill or under a rider was none) - and stands this far above its ground for the look. */

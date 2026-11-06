@@ -31,6 +31,7 @@ import maces
 import fphand
 import fpbow  # it reads this module only once called
 import fpheld
+import lifetools
 
 COMMON = {
     'focal': 300.0,      # the eye's focal length, in the screen's pixels
@@ -406,6 +407,9 @@ WEAPONS['heldmap'] = {'parts': {'held': fpheld.part}, 'mats': fpheld.MATS, 'shap
                       'length': lambda S, part: fpheld.length(S), 'girth': lambda S, part: S['sheet_w'],
                       'root_r': lambda S, part: 0.01, 'joints': {'held': fpheld.JOINTS}, 'root_seen': True,
                       'read': fpheld.READ, 'hands': fpheld.HANDS, 'penalty': fpheld.penalty}
+# the life skills' tools: the Pick-Axe, the Skinning Knife, the Sickle, the Spade, the Basket and the Fishing Rod
+# (lifetools.py); the Wood-Axe is drawn in the battleaxe's place (fptools.py)
+WEAPONS.update(lifetools.weapons())
 # the bow (WEAPON09): its bow, string, arrow and both arms one part, made again at each pose's joints (fpbow.py)
 WEAPONS['bow'] = {'parts': {'bow': fpbow.part}, 'mats': fpbow.MATS, 'shape': fpbow.SHAPE, 'posed': fpbow.posed,
                   'length': lambda S, part: fpbow.AXIS, 'girth': lambda S, part: 0.05,
@@ -509,6 +513,7 @@ def palette():
     import materials
     return {
         **fpbow.palette(),
+        **lifetools.palette(),
         'staff': _diffuse(_staff_wood()),
         'ferrule': _diffuse(materials.plain('ferrule', (0.55, 0.55, 0.55), rough=0.7)),
         'blade': _diffuse(materials.speckle('blade', (0.57, 0.57, 0.57), (0.6, 0.6, 0.6), scale=900.0, at=0.45,

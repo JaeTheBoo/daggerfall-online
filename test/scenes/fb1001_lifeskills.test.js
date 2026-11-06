@@ -116,7 +116,7 @@ test('CAST-LOOK: in the water with a net the cast is the target at any look from
     for (const pitch of [-55, -30, -24, -11, 0, 1, 5, 10, 25, 40, 55]) {
       const t = s.look(37, pitch);
       assert.equal(t?.node.kind, 'haul', `pitch ${pitch}: the cast`);
-      assert.equal(s.prompt?.verb, 'Cast the net', JSON.stringify(s.prompt));
+      assert.equal(s.prompt?.verb, 'Cast the line', JSON.stringify(s.prompt));
     }
     s.look(37, 15);
     // CAST-E: the cast passes E on to the ladder (a door, the crew, a chest under the look take it first) - and is cast

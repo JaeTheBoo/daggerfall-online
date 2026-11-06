@@ -42,7 +42,7 @@ const pursuitWord = (/** @type {string} */ p) =>
   p === 'gathering'
     ? t('prof.master.from.gathering', "Logging's rarest find")
     : p === 'sea'
-      ? t('prof.master.from.sea', 'nets hauled at sea')
+      ? t('prof.master.from.sea', 'fish caught at sea')
       : p === 'enchanting'
         ? t('prof.master.from.enchanting', 'Enchanting')
         : '';
