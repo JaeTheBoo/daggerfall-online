@@ -427,11 +427,14 @@ side (`leaf_ribs`). Her helm is already grown over her hair, so hers has a lower
 Orcish shoulders are rounded caps over three lames down the arm, each cap's outer corner swept up into a horn
 (`horn`): a broad plate rooted along the cap's outer side, so its face is to the front, stopped just short of a single
 point so its rim has a length to run along. A studded yoke lies over the top of the breast, dipped in a V (`yoke`).
-Six chevron plates are stacked down the middle under it (`chevron_stack`), shingled so each face tilts up to the
-light, the lowest two on the hips as a short pointed fauld.
+Five chevron plates are stacked down the middle under it (`chevron_stack`), from the breast on through the waist and
+over the belt to a point over the groin, each narrower than the one above. They are shingled: each top tucks under
+the plate above and each foot stands out, rolled bright over a dark line of shadow, so every V reads at a sprite's
+size.
 
-Dark leather braces run down beside the orcish chevrons (`braces`), and rings hang on the belt at each hip
-(`belt_rings`). Its thighs are its dark leather. Tall boot-greaves rise to under the knee with no knee plates over
+Broad dark leather braces run down beside the orcish chevrons to the belt, a ring at each one's foot (`braces`),
+and a ring hangs on the belt at each hip (`belt_rings`). Tassets drawn to points cover the fronts of its thighs
+(`tasset_point`), over its dark leather. Tall boot-greaves rise to under the knee with no knee plates over
 them (`boot_greave`), a pointed plate down each shin, a roll of dark fur round the ankle (`ankle_fur`,
 `fur_colour`), and round toes.
 
@@ -486,7 +489,7 @@ their plates, and so do seven of the sets:
 | Steel | full plate | mail thighs, no tassets or cuisses | mail |
 | Silver | bare, bracers | mail thighs; hers plated in front, a plate over her seat | mail, arms bare |
 | Elven | full plate | its tunic's thighs, no tassets or cuisses | copper |
-| Orcish | its shoulders' lames, bracers | a short pointed fauld, no tassets or cuisses | dark brown leather |
+| Orcish | its shoulders' lames, bracers | pointed tassets over dark leather, no cuisses | dark brown leather |
 
 Steel, dwarven, mithril, adamantium, ebony and daedric are whole. The padding's cloth is in Daggerfall's greens, teals and
 browns.

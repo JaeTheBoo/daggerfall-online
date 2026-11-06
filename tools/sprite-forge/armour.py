@@ -124,13 +124,13 @@ STYLE = {
     # orcish, in Daggerfall's own orcish dye held low on its ramp, a dark olive bronze: an open helm, a tall crest blade
     # from the nose up over the crown under a dark topknot, leaf ribs swept back along its sides, long cheek guards;
     # shoulders of rounded lames down the arm, the top one's outer corner swept up into a horn; a studded yoke over
-    # the breast and a stack of chevron plates down its middle to a short pointed fauld; dark leather braces and a
-    # belt hung with rings at the hips; dark leather thighs; tall boot-greaves, a pointed plate down the shin, fur
-    # at the ankle, big round toes
+    # the breast and a stack of chevron plates down its middle, through the waist and over the belt to a point; dark
+    # leather braces ringed at the belt, a ring at each hip; pointed tassets over dark leather thighs; tall
+    # boot-greaves, a pointed plate down the shin, fur at the ankle, big round toes
     'Orcish': {'under': ('cloth', (40, 31, 24)), 'gap': 0.014, 'thick': 0.008, 'lames': 2, 'edge': 0.006,
                'muscle': 0.3, 'helm': 'orcish', 'crest_blade': 0.13, 'topknot': True, 'leaf_ribs': 3,
-               'yoke': 0.06, 'chevron_stack': (6, 0.13), 'braces': True, 'belt_rings': 2, 'boot_greave': True,
-               'ankle_fur': True, 'fleece': True, 'fur_colour': (52, 44, 38), 'toe': 'round',
+               'yoke': 0.06, 'chevron_stack': (5, 0.11), 'braces': True, 'belt_rings': 1, 'tasset_point': 0.06,
+               'boot_greave': True, 'ankle_fur': True, 'fleece': True, 'fur_colour': (52, 44, 38), 'toe': 'round',
                'paul': {'make': 'round', 'size': 1.0, 'lames': 3, 'smooth': True, 'horn': 0.1},
                # her helm already grown over her hair: a lower crest on it, and no topknot
                'woman': {'crest_blade': 0.07, 'topknot': False}},
@@ -274,7 +274,7 @@ COVERAGE = {'Leather': {'arms': None, 'tassets': False, 'cuisse': False, 'bare_a
          'Steel': {'cuisse': False, 'tassets': False},
          'Silver': {'arms': None, 'tassets': False, 'cuisse': False, 'bare_arms': True},
          'Elven': {'cuisse': False, 'tassets': False},
-         'Orcish': {'arms': None, 'cuisse': False, 'tassets': False, 'bare_arms': False}}
+         'Orcish': {'arms': None, 'cuisse': False, 'bare_arms': False}}
 for _m in STYLE:
     STYLE[_m] = {**FULL, **COVERAGE.get(_m, {}), **STYLE[_m]}
 
@@ -789,34 +789,42 @@ def cuirass(parts, fit, mat):
             q = foot[j] + np.array([0.0, 0.0, 0.016])
             dome(chest, q, 0.008, o[j], S_TRIM, height=0.005)
     n_ch, deep = s.get('chevron_stack', (0, 0.0))
-    for k in range(n_ch):   # orcish: chevron plates stacked down the middle from the breast to a short fauld, each over
-        zk = 1.40 - 0.068 * k   # the one under it, broad at the top and narrowing down, its foot rolled
-        half = 1.05 - 0.11 * k
+    for k in range(n_ch):   # orcish: chevron plates stacked down the middle from the breast on through the waist, over
+        f = k / max(n_ch - 1, 1)   # the belt, to a long point over the groin; each over the one under it, broad at the
+        zk = 1.42 - 0.44 * f       # top and narrowing down, its foot rolled
+        half = 1.0 - 0.55 * f
         t = np.linspace(front - half, front + half, 21)
-        rise = deep * np.abs(t - front) / half * (0.55 + 0.45 * (k > 0))
-        lift = gap + thick + 0.003 + 0.003 * (n_ch - k)
-        on = chest if zk > 1.12 else pelvis   # those under the belt ride the hips
-        region = torso
+        rise = deep * (1.0 + 0.6 * f) * np.abs(t - front) / half * (0.55 + 0.45 * (k > 0))
+        low = zk < 1.12   # on the hips, it rides them, stood out past the belt so the belt runs behind it
+        lift = gap + thick + 0.003 + 0.003 * (n_ch - k) + (0.016 if low else 0.004)
         rows = []
-        for dz in (0.0, 0.03, 0.06, 0.075):   # shingled: its top tucked in, its foot standing out, so its face
-            out = lift + (0.004 if zk > 1.12 else 0.008) - 0.012 + 0.024 * dz / 0.075   # tilts up to the light
-            rows.append(np.array([fit.band(region, [zk + r - dz], out, th=[tt],
-                                           bulge=sculpt if zk > 1.12 else None)[0, 0] for r, tt in zip(rise, t)]))
+        for dz in (0.0, 0.035, 0.07, 0.1):   # shingled: its top tucked under the plate above, its foot standing
+            out = lift - 0.012 + 0.024 * dz / 0.1   # out over the one below
+            rows.append(np.array([fit.band(torso, [zk + r - dz], out, th=[tt], bulge=None if low else sculpt)[0, 0]
+                                  for r, tt in zip(rise, t)]))
         plate = np.array(rows)
+        on = pelvis if low else chest
         solid(on, plate, thick * 0.8, S_PLATE, closed=False)
-        tube(on, plate[-1], 0.0068, S_TRIM, n=5)
-        tube(on, plate[0], 0.004, S_TRIM, n=5)
-    if s.get('braces'):   # orcish: dark leather braces down from the shoulders beside the chevrons to the belt
-        for side in (-1, 1):
+        tube(on, plate[-1], 0.0068, S_TRIM, n=5)   # its foot rolled bright over a dark line of shadow, so each V
+        shadow = np.array([fit.band(torso, [zk + r - 0.1 - 0.014], out - 0.008, th=[tt],   # reads at a sprite's size
+                                    bulge=None if low else sculpt)[0, 0] for r, tt in zip(rise, t)])
+        solid(on, np.array([plate[-1] - np.array([0.0, 0.0, 0.004]), shadow]), 0.002, S_DARK, closed=False)
+    if s.get('braces'):   # orcish: broad dark leather braces down from the yoke beside the chevrons to the belt, a ring
+        for side in (-1, 1):   # at each one's foot by the belt
             pts, nrm = [], []
-            for z in np.linspace(1.5, 1.08, 12):
-                p = fit.band(torso, [z], gap + thick + 0.002, th=[front + side * (1.0 + 0.25 * (1.5 - z))],
+            for z in np.linspace(1.46, 1.09, 12):
+                p = fit.band(torso, [z], gap + thick + 0.009, th=[front + side * (1.18 + 0.2 * (1.46 - z))],
                              bulge=sculpt)[0, 0]
                 n = p - np.array([*fit.outline(torso, z)[0], z])
                 n[2] = 0.0
                 pts.append(p)
                 nrm.append(n)
-            strap(chest, pts, nrm, 0.03, 0.004, S_STRAP)
+            strap(chest, pts, nrm, 0.036, 0.005, S_STRAP)
+            n = nrm[-1] / np.linalg.norm(nrm[-1])
+            across = np.cross(n, [0.0, 0.0, 1.0])
+            across /= np.linalg.norm(across)
+            tube(chest, [pts[-1] + n * 0.006 + 0.017 * (math.cos(a) * across + math.sin(a) * np.array([0.0, 0.0, 1.0]))
+                         for a in np.linspace(0.0, TAU, 13)[:-1]], 0.0045, S_TRIM, n=5, closed=True)
     if s.get('gorget'):   # a gorget standing round the neck, in two lames
         for k, (a, b) in enumerate(((1.545, 1.5), (1.505, 1.465))):
             g = fit.band(torso, np.linspace(a, b, 3), gap * 0.7 + 0.004 * k)
