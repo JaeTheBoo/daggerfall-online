@@ -93,6 +93,20 @@ def shield_classes(rec, a, f):
     return cls
 
 
+def shifted(rec, img, clear):
+    """A picture as the fit reads it: moved `shift` texels across (the record's), the columns it leaves `clear`. A
+    torch painted against the canvas's right edge is fitted clear of it, so its flame is not cut there."""
+    dx = int((rec.get('shift') or (0, 0))[0])
+    if not dx:
+        return img
+    out = np.roll(img, dx, axis=1)
+    if dx < 0:
+        out[:, dx:] = clear
+    else:
+        out[:, :dx] = clear
+    return out
+
+
 class Target:
     """One frame's picture on the whole screen: its classes, its colours, and which texels its canvas covers."""
 
@@ -102,6 +116,7 @@ class Target:
         kind = rec.get('read')   # how the picture is read: a torch's, a shield's, or a painting's
         cls = (torch_classes(rec, a) if kind == 'torch' else shield_classes(rec, a, f) if kind == 'shield'
                else picture_classes(path)[0])
+        cls, a = shifted(rec, cls, 0), shifted(rec, a, 0)
         cut = rec.get('flame_cut')
         if cut is not None:   # the flame is drawn, not fitted: the canvas starts below it
             cls[:cut] = 0
@@ -463,7 +478,7 @@ def grade(spec, base, held, targets, records=None):
         fh.write('\n')
 
 
-FLAME_MARGIN = 4   # texels the flame keeps from the canvas's top and right edges, unless its record names its `margin`
+FLAME_MARGIN = 4   # texels the flame keeps from the canvas's top and right edges
 FLAME_CUT = 4.0    # what each share of the flame past them costs, against its overlap with the mod's
 
 
@@ -478,16 +493,18 @@ def fit_flame(spec, base, iters):
     rec = spec['records'][0]
     x, y, cw, ch = fpforge.rect(rec)
     pose = fpforge.FIT['0:0']
-    mods = [fpheld.mod_flame(picture(rec['picture'].replace('_0-0', f'_0-{f}')), rec['held_above'])
+    # the mod's flame over its cage (`flame_cut`): the coals glowing inside the cage are the cage's, not the flame's
+    top = rec.get('flame_cut', rec['held_above'])
+    mods = [shifted(rec, fpheld.mod_flame(picture(rec['picture'].replace('_0-0', f'_0-{f}')), top), False)
             for f in range(rec['frames'])]
     keys, steps = ('flame_h', 'flame_w', 'flame_up'), np.array([0.2, 0.15, 0.01])
+    low, high = np.array([0.6, 0.4, -0.06]), np.array([4.0, 3.0, 0.06])   # a flame, not a sliver nor a blaze
     # the canvas less a margin: a flame past it is cut flat on the screen, so none may reach it
     inside = np.zeros((fpstage.H, fpstage.W), bool)
-    edge = rec.get('margin') or FLAME_MARGIN
-    inside[y + edge:y + ch, x:x + cw - edge] = True
+    inside[y + FLAME_MARGIN:y + ch, x:x + cw - FLAME_MARGIN] = True
 
     def cost(z):
-        for k, v in zip(keys, np.asarray(z) * steps):
+        for k, v in zip(keys, np.clip(np.asarray(z) * steps, low, high)):
             S[k] = float(v)
         root, width = fpheld.flame_root(S, pose)
         total = 0.0
@@ -508,7 +525,8 @@ def fit_flame(spec, base, iters):
     lights = np.concatenate([fpheld.flame(fpstage.H, fpstage.W, root, width, f, S)[0][y:y + ch, x:x + cw].ravel()
                              for f in range(len(mods))])
     lights = lights[lights > 0]
-    px = np.concatenate([picture(rec['picture'].replace('_0-0', f'_0-{f}'))[mod][:, :3] for f, mod in enumerate(mods)])
+    px = np.concatenate([shifted(rec, picture(rec['picture'].replace('_0-0', f'_0-{f}')), 0)[mod][:, :3]
+                         for f, mod in enumerate(mods)])
     ref_lum = px.mean(axis=1).astype(np.float64)
     bins = np.array_split(np.argsort(ref_lum), len(fpcolour.RAMP_AT))
     table = json.load(open(base + '-grade.json')) if os.path.exists(base + '-grade.json') else {}

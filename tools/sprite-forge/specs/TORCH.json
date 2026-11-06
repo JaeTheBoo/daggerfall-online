@@ -21,6 +21,11 @@
    "part": "torch",
    "picture": "vendor/handheld-torches/Textures/112359_0-0.png",
    "flame_cut": 66,
+   "margin": 4,
+   "shift": [
+    -9,
+    0
+   ],
    "seed": {
     "base": [
      70,

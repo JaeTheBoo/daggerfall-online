@@ -215,12 +215,13 @@ the sprite forge's workflow (`07-Rendering/Sprite-Forge.md`) turned on the first
   and the wrap burning in the cage are left out. The arm is held to one a body could hold: the elbow nearer the eye
   than the wrist, the torch near upright (`axis`), the wrist within 20 degrees of straight forward and back and 25 to
   either side (`l_tilt`). Its sizes and its pose are fitted in turns. The hand holds still; only the flame moves.
-  The mod draws the torch at a quarter of the screen across, so the canvas's right edge is mid-screen: anything drawn
-  there is cut flat. The fit keeps the torch off the last texels of that edge (`margin`).
+  The canvas's right edge is mid-screen, so anything drawn there is cut flat. The mod paints its torch against it,
+  so the fit reads the picture nine texels left (`shift`) and keeps the torch off the edge (`margin`).
 - **The flame.** It is drawn from numbers over the torch (`fpheld.py` `flame`): tongues licking up from the wrap's top,
   white-hot low in the middle, a little different each frame, sparks rising off it. Its height, width and root are
-  fitted to the mod's flame over its four frames (`fpheldfit.py --flame`), and kept off the canvas's top and right
-  edges, so no frame's flame is cut flat. Its colours are the mod's flame's, brightness for brightness (the grade's
+  fitted to the mod's flame above its cage over its four frames (`fpheldfit.py --flame`; the coals inside the cage are
+  the cage's), and kept off the canvas's top and right edges, so no frame's flame is cut flat. Its tongues die out
+  above its crest. Its colours are the mod's flame's, brightness for brightness (the grade's
   `flame`). A warm light where it burns lights the hand (`glow_point`).
 - **The shields.** `specs/SHIELD.json` forges Shield Widget's four kinds (TEXTURE.112360 to 112363), their five frames
   each, raised to lowered (`tools/sprite-forge/fpshield.py`). The back of the hand and the forearm lie against the
@@ -233,11 +234,13 @@ the sprite forge's workflow (`07-Rendering/Sprite-Forge.md`) turned on the first
   one three, splintered, the rim gone there (`BITES`, a variant a condition tier). A shield is seen from inside, so
   its layer draws both sides of every face (`SHEETS`): a layer that hid inner faces would lose the boards.
 - **Each metal's make.** Each shield metal has a make of its own (`fpshield.py` `DESIGNS`), drawn as its own layer
-  (`_ShieldIron`, `_ShieldDaedric`) and dyed by the metal as the plain one is. Iron has two riveted bands and nails
-  round the rim; steel an X brace; silver a bead inside a slim rim; elven pale boards, a scalloped edge and leaf veins.
-  Dwarven is plated in riveted panels under a broad flat rim; mithril ribbed; adamantium faceted and ringed; ebony
-  shard-edged with swept ridges; orcish spiked, its rim beaten out unevenly; daedric horned, with seams of fire.
-  Leather and chain draw the plain wooden shield.
+  (`_ShieldIron`) and dyed by the metal. Iron has two riveted bands and nails round the rim; steel a riveted X brace;
+  silver a bead inside a slim rim; elven pale boards, a scalloped edge and an almond of two arcs. Dwarven is plated in
+  riveted panels; mithril ribbed; adamantium faceted and ringed; ebony shard-edged, its face folded as black glass
+  splits; orcish spiked, its rim and bands beaten out unevenly; daedric horned, with hooked blades and fire in the
+  grooves at their feet. Leather and chain draw the plain wooden shield.
+- **A shield's relief.** Its fittings are drawn as a painted sprite draws relief (`fpshield.py` `over`): a raised
+  edge toward the light (up and left) lit, its far edge dark, and the face just past it in shadow. Grey stays grey.
 - **A shield's pose.** The shield and the arm are one rigid part, so a frame is only its place before the eye. It is
   fitted to the mod's frame (`read`: `shield`) by its outline, its rim (what another material group's picture draws
   apart, `rim_from`) and its sleeve (the light grey reaching in from the canvas's edge). Its sizes, its place on the
@@ -592,8 +595,9 @@ DFU has no art of its own between the mods' frames and the classic ones.
 - The running arms are posed by hand, not fitted: Daggerfall has none. Only bare hands run; a weapon in hand is held
   as it was, and the Morrowind arms pump their own.
 - The enchanted files (WEAPO1xx.CIF) are not forged.
-- The torch hand scores 0.64 against the mod's picture (outline, glove, sleeve, cage and handle together). Its forearm
-  rises more steeply than the mod's: a natural arm with the torch upright cannot take the painting's diagonal. The
+- The torch hand scores 0.61 against the mod's picture moved nine texels left (outline, glove, sleeve, cage and
+  handle together). Its forearm rises more steeply than the mod's, and goes on straight past the elbow: a natural arm
+  with the torch upright cannot take the painting's diagonal. The
   lantern keeps the mod's frames, since it hangs at the waist.
 - The shields score 0.69 to 0.77 in their raised frames (outline, rim and sleeve) and 0.57 to 0.82 lowered. The mod
   pastes one arm into every arm shield, so the Round's arm serves the Kite and the Tower. The mod's glove and boards

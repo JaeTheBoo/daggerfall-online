@@ -349,8 +349,8 @@ def flame(h, w, base, width, frame, S, seed=11):
     body = np.clip(1.0 - up / crest, 0.0, 1.0) ** 0.8 * np.clip(1.0 + 4.0 * up, 0.0, 1.0)
     ragged = fpspell._noise(H, W, 0.35 * half, seed + frame, octaves=3)
     tongues = np.clip(fpspell._noise(H, W, 0.3 * half, seed + 31 + frame, tall=3.5) * 1.6, 0.0, 1.0)
-    # the tongues: tall licks rising past the body, each its own height, apart from each other
-    licks = 1.1 * tongues * np.clip(up + 0.2, 0.0, 1.5) * (np.abs(dx) < 1.1)
+    # the tongues: tall licks rising past the body, each its own height, apart from each other, dying out above it
+    licks = 1.1 * tongues * np.clip(up + 0.2, 0.0, 1.5) * (np.abs(dx) < 1.1) * np.clip((1.5 - up) / 0.4, 0.0, 1.0)
     shape = body * (1.0 + 0.7 * ragged) + licks
     f = shape - np.abs(dx) ** 1.3 * (0.8 + 0.4 * up)
     # white-hot low in the middle, falling to the ramp's dark reds at the edges and the tips
