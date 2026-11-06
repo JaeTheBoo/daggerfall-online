@@ -380,7 +380,7 @@ def hang_over(fighter, name, drapes, under=None):
 def set_graded(ly, *args):
     """`render` a layer in its armour set's own grades (armour.SET_GRADE) over the run's, by the layer's name
     (`<piece>_<set>`), and the run's put back after."""
-    m = {k.lower(): k for k in armour.MATERIALS}.get(ly.name.rsplit('_', 1)[-1])
+    m = {k.lower(): k for k in armour.SETS}.get(ly.name.rsplit('_', 1)[-1])
     own = armour.SET_GRADE.get(m, {})
     was = {k: forge.GRADE.get(k) for k in own}
     forge.GRADE.update(own)

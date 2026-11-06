@@ -309,12 +309,28 @@ def hand_pieces(material, thumb=1.0, forearm=0.035):
 
 
 def leather_pieces(material, forearm=0.1):
-    """A leather set's arm: its glove and linen sleeve as they always were, and a laced leather bracer over the
-    forearm from `forearm` up, or none (None)."""
+    """A leather set's arm: its glove and its sleeve, and a leather bracer over the forearm from `forearm` up, or none
+    (None): laced, or (`bracer` 'strapped', the thieves') a snug leather bracer, two straps round it."""
+    s = style(material)
+
     def make(k, r, cuff_z):
         if forearm is None:
             return []
         m = Mesh()
+        if s.get('bracer') == 'strapped':   # snug round the sleeve, its mouths closed on it, never flared open
+            z = np.linspace(forearm - 0.02, cuff_z - 0.002, 18)
+            th = np.linspace(0.0, TAU, 41)[:-1]
+            base = fparm._sleeve_r(z / WRIST, r) * 1.16
+            g = np.array([np.stack([b * np.cos(th), 0.92 * b * np.sin(th), np.full(len(th), zi)], axis=1)
+                          for zi, b in zip(z, base)])
+            out = lambda gg: np.concatenate([-gg[..., :2], np.zeros(gg.shape[:-1] + (1,))], axis=-1)   # noqa: E731
+            solid(m, g, 0.0024, PLATE, closed=True, inward=out)   # in the glove's leather, its straps in the boot's
+            for j in (0, len(z) - 1):   # its ends rolled, and two straps round it
+                tube(m, g[j] * np.array([1.02, 1.02, 1.0]), 0.0016, DARK, n=4, closed=True)
+            for j in (5, 12):
+                band = np.array([g[i] * np.array([1.035, 1.035, 1.0]) for i in (j - 1, j, j + 1)])
+                solid(m, band, 0.0016, DARK, closed=True, inward=out)
+            return [(v, t, 1 if slot == BASE + PLATE else 2, -1) for v, t, slot, _ in _split(m, -1)]
         z = np.linspace(forearm, cuff_z - 0.002, 18)
         th = np.linspace(0.0, TAU, 41)[:-1]
         base = fparm._sleeve_r(z / WRIST, r) * 1.36   # past the sleeve's deepest creases
@@ -524,7 +540,7 @@ FOOT = [0]   # how many of the kicking leg's last vertices are its foot's, which
 # what each set's arm wears under its plate: leather a glove and a linen sleeve, chain mail, plate a mail glove and
 # sleeve
 OUTFITS = {'Leather': ('linen', 'gauntlet'), 'Chain': ('mail_sleeve', 'mail_glove'),
-           'plate': ('mail_sleeve', 'glove_under')}
+           'plate': ('mail_sleeve', 'glove_under'), 'Thieves': ('leather_sleeve', 'gauntlet')}
 # plate's and mail's light onto Daggerfall's metal band, its shadowed side in the band's darker steps and its lit side
 # climbing to its bright ones. The plate's a frame at a time (`share`): one fixed ramp flooded a frame its lamp lit
 # full on (the idle fist) and left one it lit from behind (the raised fist) at the band's floor, black under a dark dye

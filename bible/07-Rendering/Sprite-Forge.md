@@ -284,7 +284,7 @@ centred on the head's own centre. On the woman the hip lame follows her body row
 her seat, so it never stands out from it in a lip. No set hangs a loin cloth from its belt (the owner's).
 
 A culture is told by its helm's crown, its pauldrons, its trim and its colour. Iron has bone horns, mithril feathered wings, an elven crest,
-a dwarven crest over a face mask, adamantium a finned peak with a gem, ebony blades up the sides of a black face, an orcish crest blade under a topknot, and a daedric crescent of horns
+a dwarven crest over a face mask, adamantium a finned peak with a gem, ebony blades up the sides of a black face, an orcish crest blade under a topknot, a daedric crescent of horns, and the thieves' hood
 over a beaked mask.
 
 Leather is a red-brown jerkin crossed by two dark straps, belted over its lames, with a fur collar and round
@@ -419,10 +419,11 @@ Orcish keeps Daggerfall's orcish dye, its plate grey for the game to lay that ra
 holds most of its light on the ramp's dark olives over its greys, so it reads as old dark bronze, and only its rims
 and glints reach the ramp's green.
 
-Orcish's helm is open, with long cheek guards. A tall crest blade stands on its middle from the bridge of the nose,
-peaked high over the forehead and run down the crown (`crest_blade`). It is a ridge with sides, so it reads from the
-front, its edge in the bright trim. A dark topknot is bound at its back (`topknot`), and leaf ribs fan back along each
-side (`leaf_ribs`). Her helm is already grown over her hair, so hers has a lower crest and no topknot.
+Orcish's helm is open, its face bare, with no cheek guards (`cheeks`). A crest blade stands on its middle from the
+bridge of the nose, tallest over the front of the crown and run down behind it (`crest_blade`): a low ridge with
+sides, so it reads from the front and never as a tall hat from the side, its edge in the bright trim. A dark topknot
+is bound at its back (`topknot`), and leaf ribs fan back along each side (`leaf_ribs`). Her helm is already grown
+over her hair, so hers has a lower crest and no topknot.
 
 Orcish shoulders are rounded caps over three lames down the arm, each cap's outer corner swept up into a horn
 (`horn`): a broad plate rooted along the cap's outer side, so its face is to the front, stopped just short of a single
@@ -437,6 +438,22 @@ and a ring hangs on the belt at each hip (`belt_rings`). Tassets drawn to points
 (`tasset_point`), over its dark leather. Tall boot-greaves rise to under the knee with no knee plates over
 them (`boot_greave`), a pointed plate down each shin, a roll of dark fur round the ankle (`ankle_fur`,
 `fur_colour`), and round toes.
+
+The guilds have sets of their own beside the materials' (`armour.py` `GUILDS`; `SETS` is both). A guild set is an
+outfit, not a metal, so nothing in it is grey for the dye: it is drawn in its own colours.
+
+The Thieves Guild's is brown leather (`kind` leather), its leather in its own colours (`leather_colour`,
+`strap_colour`) under a darker grade of its own (`SET_GRADE`). Its buckles, clasps and badge are brass, in their own
+colour (`seam`). Its hood is loose over the head, drawn up to a soft peak leaning forward and low over the brow, so
+the eyes lie in its shadow (`hood`). Its cowl falls round the neck onto the shoulders' tops, open at the front over a
+high collar buckled at the throat (`cowl`, `stand_collar`).
+
+The thieves' jacket has a bandolier from the right shoulder to the left hip, four pouches along it, each with a
+lighter flap and a brass clasp, and a brass badge beside it (`bandolier`). Two belts cross the waist (`belts`), and
+the jacket stops just under them, fitted, its hem rolled: no skirt (`jacket_hem`). Its shoulders are two small
+leather lames, and snug bracers are strapped twice round (`bracer`). Its breeches and sleeves are its dark
+under-leather. Padded knees (`knee_pads`) sit over tall boots turned down in a cuff under the knee (`boot_cuff`),
+with no strap at the ankle (`boot_strap`).
 
 Mail on every set is the armour's own (`armourmail`): a fine lattice, its rings a little brighter than its gaps, so
 the light on the form leads as it does on Daggerfall's mail. It is graded share for share onto the greys of the
@@ -479,7 +496,7 @@ than the band's foot, where two pixels wide or more, it stays in the palette's b
 or darker.
 
 Armour does not cover all of the body (`COVERAGE`). Daggerfall's armoured folk show bare arms and cloth thighs between
-their plates, and so do seven of the sets:
+their plates, and so do eight of the sets:
 
 | Set | Arms | Hips and thighs | Padding |
 | --- | --- | --- | --- |
@@ -490,6 +507,7 @@ their plates, and so do seven of the sets:
 | Silver | bare, bracers | mail thighs; hers plated in front, a plate over her seat | mail, arms bare |
 | Elven | full plate | its tunic's thighs, no tassets or cuisses | copper |
 | Orcish | its shoulders' lames, bracers | pointed tassets over dark leather, no cuisses | dark brown leather |
+| Thieves | its jacket's leather sleeves, bracers | its jacket's hem, no tassets or cuisses | dark brown leather |
 
 Steel, dwarven, mithril, adamantium, ebony and daedric are whole. The padding's cloth is in Daggerfall's greens, teals and
 browns.

@@ -371,6 +371,10 @@ It is the sprite forge's workflow (`07-Rendering/Sprite-Forge.md`) turned on the
 - **Orcish up close.** Orcish keeps Daggerfall's orcish dye, held low on its ramp (`grade`) in its sprite's dark
   olive. Its vambrace is in stepped lames, riveted, its edges rolled, with studs over the knuckles, and the kick's
   leggings are its dark leather (`cloth_legs`).
+- **Thieves up close.** The Thieves Guild's set wears the leather glove, its sleeve its dark under-leather
+  (`leather_sleeve`, `cloth_legs`). Its bracer sits snug on the sleeve in the glove's leather, never flared open,
+  strapped twice round in the boot's darker leather (`bracer`), so the straps keep their hue when snapped to the
+  palette.
 - **Mail up close.** Here a ring is many pixels, so mail is drawn in rings (`materials.py` `rings`), not the
   third-person lattice. Rows of rings 2 cm across (`fparmour.py` `RING`), about five pixels on the forearm, go round
   the part, each row half a ring along from the last. Each ring is thick wire round a small hole (`WIRE`), lit along
