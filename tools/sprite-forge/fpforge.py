@@ -19,13 +19,14 @@ import numpy as np  # noqa: E402
 
 import fparm  # noqa: E402
 import fpbow  # noqa: E402
+import fpheld  # noqa: E402
 import fpmodel  # noqa: E402
 import fpstage  # noqa: E402
 
 # a material's class in the reference (reference.mjs): 5 the band the metal dye recolours (a climbing painting's grey
 # cloth), 6 the tan ramp (its leather), 7 the red-brown ramp, else 1
 CLASSES = {'blade': 5, 'axehead': 5, 'macehead': 5, 'macecore': 5, 'ferrule': 5, 'staff': 1, 'haft': 1, 'macehaft': 1, 'linen': 5, 'gauntlet': 6, 'legging': 6,
-           'boot': 7, **fpbow.CLASSES}
+           'boot': 7, **fpbow.CLASSES, **fpheld.CLASSES}
 
 
 def pairs_with(name, ref):
@@ -64,6 +65,10 @@ def load(spec_path):
         RECORD_GRADE.update(table.pop('records', {}))
         FRAME_GRADE.update(table.pop('frames', {}))
         GRADE.update(table)
+    hands = fpmodel.WEAPONS[spec['weapon']].get('hands')
+    if hands:   # a picture that wears our hands wears them in their own colours (the held map: the climbing hands')
+        own = json.load(open(os.path.join(os.path.dirname(spec_path), f'{hands}-grade.json')))
+        GRADE.update({m: own[m] for m in fparm.mats() if m in own})
     fpstage.load_light(base + '-light.json')
     return spec
 
