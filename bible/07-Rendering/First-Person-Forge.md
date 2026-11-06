@@ -197,7 +197,8 @@ the travel map's sheet, and the life skills' seven tools in the hand. It is the 
   (`Reap`), hooked round the stems and drawn back toward the hand; the knife cuts (`Cut`), edge down, slid along the
   body. The Spade, the Basket and the Fishing Rod have no Daggerfall frames; their poses are keyed in the battleaxe's
   light. The Basket is held well off and woven coarse, as plain as the other tools. The rod bends (`bend`); its frames
-  carry no line, and `fptools.py` writes where its tip lands a frame (`public/art/tools/rod/tips.json`).
+  carry no line, and its tip is its working point (below). The gathering hand (`specs/GATHER.json`) is the climbing
+  arms' left arm, keyed reaching in from under the screen, open over a find, closed on it and carried to the Basket.
 - **The tools' shading.** Each tool is graded on its own render (`fptools.py` `tones`): a material's brightness, or a
   wood's every channel, at the grade's shares over all the tool's frames, onto Daggerfall's tones for its like
   (`TONES`). Iron takes the battleaxe's or the warhammer's, a blade the long blade's steel, wood a haft's or the staff's,
@@ -580,14 +581,20 @@ the travel map's sheet, and the life skills' seven tools in the hand. It is the 
   `ForgedHands`), texels hard: at rest a while (`HOLD_REST`, never the same twice), then one hand's stir once at
   `HOLD_FPS`. The thumbs' boxes are read over every frame, so the ink keeps clear of a thumb wherever it goes. The
   painting stands in until both have landed, and for good if either will not load.
-- **The tools' frames.** `fptools.py --out public/art/tools` writes `<tool>/<state>-<frame>.png`. A state's frames
-  share one canvas, anchored at the screen's bottom right as a weapon's are, as big as the tool needs: nothing is cut
-  at a borrowed frame's edge. The act's hand names its tool and frame (`src/combat/toolForge.js`): the Pick-Axe's and
-  the Wood-Axe's swings, the Sickle's reap and the knife's cut by their acts' progress, the Basket's take as a find
-  goes in, the rod through the cast's wind, flight, wait, tug and haul, and the Spade's dig once when its Use digs
-  (`playToolClip`). `src/combat/toolArt.js` snaps each frame to the
-  palette, dyes it as Iron and draws it at its own size; a left hand mirrors all but the one-way swings. Until a tool's
-  frames are in, a tool an act drew as a weapon is drawn as that weapon.
+- **The tools' frames.** `fptools.py --out public/art/tools` writes `<tool>/<state>-<frame>.png`, the screen drawn
+  `OVER` (64) texels past each edge. A state's frames share one canvas, as big as the tool needs. `<tool>/frames.json`
+  says where each canvas stands on the 320 x 200 screen (`rect`) and where each frame's working point lands (`points`,
+  [u, v, depth]): the axe's edge, the pick's striking end, the sickle's hook, the knife's tip, the spade's edge, the
+  Basket's mouth, the rod's tip, the hand's palm. The act's hand names its tool and frame (`src/combat/toolForge.js`);
+  the Spade digs once when its Use digs (`playToolClip`). `src/combat/toolArt.js` snaps each frame to the palette, dyes
+  it as Iron and draws it at its rect; a left hand mirrors all but the one-way swings. Until a tool's frames are in, a
+  tool an act drew as a weapon is drawn as that weapon.
+- **Tools on their marks.** A hand may carry a mark in the world (`target`), seen through the world's lens
+  (`src/combat/toolAim.js`). The frame is moved so its working point stands on it, at most `TOOL_REACH` (the forge's
+  `OVER`) each way, so no cut edge shows; a hand naming one frame (`onto`) is seated by it, the rest moving from there,
+  as the Sickle's hook round the stems. A strike takes the frame whose edge meets the mark's near side along its
+  travel with the least move (`strikeOnto`): it is drawn at the blow, held bitten in (`BITE_HOLD`), then pulled back a
+  frame. The Basket's free hand reaches for its find, then is moved onto the Basket's own working point and sinks away.
 - **The fishing line.** The game runs the rod's line itself (`src/combat/fishLine.js`), from the frame's tip to a float
   in the world. The cast lands `throwM` ahead along the look, on the water there (`castPoint`). The float dangles under
   the tip while the rod is drawn back, arcs out as the line flies, bobs where it landed while it waits, is snatched under
@@ -751,9 +758,10 @@ the idle's one frame still, Weapon Widget's Bob moving it whole; the flail's idl
   `WEAPON09/` and `WEAPON10/` - the frames; `public/art/studio/forge/WEAPON02/layers/` - the dagger's layers;
   `public/art/studio/forge/bows/` - the held bows; `public/art/climb/` - the climbing arms'; `public/art/run/` - the
   running arms'
-- `tools/sprite-forge/lifetools.py` (the seven tools), `fptools.py` (their frames) and `specs/PICKAXE.json`,
-  `KNIFE.json`, `SICKLE.json`, `SPADE.json`, `BASKET.json` and `ROD.json` with their tables; `public/art/tools/` - the
-  frames; `src/combat/toolForge.js` (the catalogue, each act's frame, the float), `src/combat/toolArt.js` (the draw)
+- `tools/sprite-forge/lifetools.py` (the seven tools), `fptools.py` (their frames and points) and
+  `specs/PICKAXE.json`, `KNIFE.json`, `SICKLE.json`, `SPADE.json`, `BASKET.json`, `ROD.json` and `GATHER.json` with
+  their tables; `public/art/tools/` - the frames and tables; `src/combat/toolForge.js` (the catalogue, each act's frame,
+  the float), `src/combat/toolArt.js` (the draw), `src/combat/toolAim.js` (a tool on its mark)
   and `src/combat/fishLine.js` (the line);
   `test/combat/toolforge.test.js`
 - `src/combat/climbForge.js` - the climbing frames' catalogue, a frame by how open a hand is and its box;
@@ -803,6 +811,9 @@ the idle's one frame still, Weapon Widget's Bob moving it whole; the flail's idl
   nearest, the haft close before the eye, fit least (0.43 to 0.50). It is fitted apart from the forged warhammer.
 - Peers still see a tool as the weapon it stood in for (`peerGather.js` `GATHER_POSE_TOOLS`), and no rod, Basket or
   Spade, nor another angler's line and float. The float sits on the water's plane, never in front of a wave or a hull.
+- A tool reaches its mark by moving its one swing, not by swings forged for each reach: a mark farther than
+  `TOOL_REACH` from where the swing passes is met short of it. One tree shudders at a time, every climate's chips are
+  the woodland's logs, and peers see neither, nor another's cut plants.
 - The mace's outline overlaps Daggerfall's by 0.881 a frame, each frame's brightness off by 12 of 255 a texel where
   both draw. The lowest are the strike down's last frame (0.81) and the strike up's middle (0.81). Its far frames are
   closest: Daggerfall's dark star over a bright collar.

@@ -24,6 +24,7 @@
 // ═══════════════════════════════════════════════════════════════════
 import { fallingWeather } from '../systems/weather/weatherSim.js'; // AUDIT GATHER F7: rain wets the herbs
 import { basketHand, sickleHandFrame } from '../combat/toolForge.js';   // the Sickle's reap and the Basket's search in the hand
+import { onGround, markAt } from './gatherMarks.js';   // the Basket's finds on the patch's ground
 import { herbPatches, nodeKey, HERB_TABLES } from '../net/nodeLaw.js';
 import {
   tierOpen,
@@ -103,6 +104,33 @@ export function standPatches({
   }
   return out;
 }
+/** Where the Sickle cuts a plant, a share of its height up its stems; and the stems' half-width, a share of its width. */
+export const REAP_AT = Object.freeze({ up: 0.3, across: 0.18 });
+/** The Reap frame whose hook is seated round the stems: the rest hook in and draw back from there. */
+export const REAP_SEAT = 1;
+/** A plant's flat where none has stood yet (archive 254's herbs, at PATCH_SCALE), metres. */
+const PLANT_SIZE = Object.freeze({ w: 0.9, h: 0.9 });
+
+/**
+ * A patch's plants as the Sickle takes them: each its offset from the act's centre (`lift` over the patch's point) and
+ * its index among the patch's flats, `[dx, dy, dz, i]`, the nearest the eye first.
+ * @param {any} patch @param {number[]} eye @param {number[]} c @param {number} [lift]
+ */
+export function plantsOf(patch, eye, c, lift = 0.3) {
+  const [x0, , z0] = patch.local;
+  return patchFlats(patch)
+    .map(([x, , z], i) => [x - x0, -lift, z - z0, i])
+    .sort((a, b) => Math.hypot(c[0] + a[0] - eye[0], c[2] + a[2] - eye[2]) - Math.hypot(c[0] + b[0] - eye[0], c[2] + b[2] - eye[2]));
+}
+
+/** The Sickle's mark on the plant it reaps: up its stems, as wide as they are. */
+export function reapMark(a, plant) {
+  const o = a.marks?.[plant];
+  const size = a.plantSize ?? PLANT_SIZE;
+  const at = o ? markAt(a.world, o) : null;
+  return at ? { at: [at[0], at[1] + size.h * REAP_AT.up, at[2]], r: size.w * REAP_AT.across } : null;
+}
+
 /** A patch's flats: PATCH_FLATS base positions, one at its point and the rest in a ring turned by its slot. */
 export function patchFlats(patch) {
   const [x, y, z] = patch.local;
@@ -245,6 +273,7 @@ export function herbKind({ book }) {
     gone,
     mark: (p) => (gone(p) ? null : PATCH_MARK), // NODE-MARKS: on the compass and lit while either harvest stands
     tools: Object.freeze([FT.Sickle, FT.Basket]), // TOOL-USE
+    cuts: true, // the Sickle's plants come down as it reaps (scenes/plantCut.js)
     where: () => actChecksRefusal(GROUND_WHERE, GROUND_WHERE_WORDS), // SETTLE-SAID
     /** PROF-MENU: the menu's title - the patch's herb. */
     nodeName: (p) => templateByIndex(p.herb)?.name ?? 'Herbs',
@@ -289,7 +318,15 @@ export function herbKind({ book }) {
         tool,
         profession: 'herbalism',
         label: plan.harvest === 'food' ? 'click the glint' : kind === 'steady' && !used ? keyLabel('Interact') : '',
-        hand: (a) => (!a.tool ? null : a.harvest === 'herbs' ? { ...SICKLE_HAND, ...sickleHandFrame(a.act?.progress ?? 0) } : basketHand(a.act?.state, performance.now() / 1000)),
+        // the Sickle's plants (each reaped in turn), or the Basket's finds on the ground
+        marks: (eye, c) => (plan.harvest === 'food' ? onGround(eye, c, 0.3) : plantsOf(p, eye, c)),
+        hand: (a) => {
+          if (!a.tool) return null;
+          if (a.harvest !== 'herbs') return basketHand(a.act?.state, (i) => markAt(a.world, a.marks?.[i]));
+          const f = sickleHandFrame(a.act?.progress ?? 0, a.marks?.length ?? 1);
+          const target = f.plant >= 0 ? reapMark(a, f.plant) : null;
+          return { ...SICKLE_HAND, state: f.state, frame: f.frame, ...(target ? { target, onto: REAP_SEAT } : {}) };
+        },
         heldByUse: !!used && kind === 'steady', // TOOL-USE: the Sickle's Use holds the steady hand - keep still, no E held
         // AUDIT BAG1 B4: the material the herbs are, by the region the harvest names (the service's own key) - the Basket's
         // food is the service's roll, named nowhere

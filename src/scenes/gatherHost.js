@@ -79,7 +79,10 @@ import { noteFirstUse } from '../systems/tutorials.js';   // TUT1: the first tou
 import { createGatherEar } from '../systems/gatherSounds.js';   // GATHER-FEEL: the gathering's ear
 import { gatherBlowFeel, landedBlow, chunksFor, shedChunks, stepChunk, chunkSink, chunkBox, VEIN_CHUNKS } from '../systems/gatherBlow.js';   // GATHER-FEEL II: what a landed blow does besides its sound
 import { setBatchCrack, crackSeedOf } from '../systems/veinCrack.js';   // VEIN-CRACKS: a worked vein's cracks, on its own batch
-import { createGatherPose } from '../net/peer/peerGather.js';   // PEER-ACTS: the act and its beats, on the pose the others draw
+import { createGatherPose } from '../net/peer/peerGather.js';
+import { faceDeg, markAt } from './gatherMarks.js';   // an act's marks on its node, seen from the eye now
+import { createPlantCut } from './plantCut.js';   // the Sickle's plants down, one by one
+import { plantsCut } from '../combat/toolForge.js';   // PEER-ACTS: the act and its beats, on the pose the others draw
 
 /** A node answers E within DFU's activation distance, and within this many degrees of the look. */
 export const NODE_REACH = DEFAULT_ACTIVATION_DISTANCE;
@@ -257,9 +260,8 @@ export function aimAt(eyePos, at, view) {
  *   (GATHER-FEEL: `say` - a beat of the kind's own through the host's ear, the logs taken)
  * @property {(entry: any) => void} [dropped] PROF4: a pixel torn down
  * @property {(ctx: { entity: any, dungeon: boolean }) => any[]} [looseNodesOf] PROF7: nodes that carry their own place -
- *   `{ key, at: () => number[]|null, lift?, reach?, yields? }`, `at` the node's scene place now (Hunting's bodies), above
- *   ground or below; the start's `ask` rides the harvest (the body's foe). `yields` - CAST-LOOK: a node that stands
- *   wherever the look is (Fishing's cast) is the target only when no other node in the cone is seen
+ *   `{ key, at: () => number[]|null, lift?, reach?, yields? }`, `at` its place now (Hunting's bodies); the start's `ask`
+ *   rides the harvest. `yields` - CAST-LOOK: a node wherever the look is (Fishing's cast), the target only if none else
  * @property {() => { n: number }} [tally] PROF7: the day's count the chip says, where it is not the character's
  *   harvests (Hunting's: the account's hides; Fishing's its hauls) - CAP-OFF: a count, against no cap
  * @property {(data: any) => string} [storesLine] PROF8: the goods' one line in the kind's own words (a haul's species)
@@ -280,12 +282,13 @@ export function aimAt(eyePos, at, view) {
  *   prompt's words (GROUND_WHERE_WORDS) - a ready plan there is no ready plan; null where it passes
  * @property {boolean} [marksLoose] NODE-MARKS: its loose nodes are walked for the marks (Hunting's bodies); without it
  *   they are never asked for there (Fishing's cast - the look itself, and its water's check is Foraging's whole world)
- * @property {boolean} [cracks] VEIN-CRACKS (GATHER-FEEL II): a node of it cracks as its blows land (systems/veinCrack.js) -
- *   its flats stood as a batch of their own while it is worked - and sheds chunks (`chunkOf`)
- * @property {(node: any, entry?: any) => ({ archive: number, record: number, tint?: ReadonlyArray<number>|null, dye?: number, floor: number, ground?: ((x: number, z: number) => number)|null })} [chunkOf]
- *   VEIN-CRACKS: the picture a node's chunks wear and the height of the ground they fall to, in the node's own frame -
- *   AUDIT GATHER-FEEL V3: and the ground about it (`ground`, (x, z) => its height - the pixel's heightmap) where it has
- *   one, each chunk lying where it comes down (`entry` the node's pixel's)
+ * @property {boolean} [cracks] VEIN-CRACKS: it cracks as blows land (systems/veinCrack.js), apart while worked; sheds chunks
+ * @property {boolean} [cuts] the Sickle's patch stands apart, each plant reaped going under (scenes/plantCut.js)
+ * @property {boolean} [chips] a landed blow throws chunks (`chunkOf`), the node uncracked: a tree's chips
+ * @property {(act: any, eye: number[]) => void} [struck] a blow landed on it (a tree shudders, scenes/treeShake.js)
+ * @property {(node: any, entry?: any) => ({ archive: number, record: number, scale?: number, tint?: ReadonlyArray<number>|null, dye?: number, floor: number, ground?: ((x: number, z: number) => number)|null })} [chunkOf]
+ *   VEIN-CRACKS: the picture a node's chunks wear (`scale` their size), the ground's height they fall to in the node's
+ *   frame, and the ground about it where it has one (`ground`, (x, z) => height; `entry` the node's pixel's)
  * @property {string} [goneSound] GATHER-FEEL: what the ear hears as a node of it goes (systems/gatherSounds.js
  *   GATHER_SAY) - a tree's fall, a vein's rubble; none where the act's own end says it (a herb pulled)
  * @property {(node: any, ctx: { specs: (profession: string) => any }) => (string|null)} [overworldOne] MINE-PERKS: a node
@@ -367,6 +370,7 @@ export function createGatherHost(deps) {
    *  street's stood apart, a dungeon's its own); the chunks in the air or lying, a burst a blow (`{ chunks, floor, batch,
    *  entry, dungeon, centers, gone }` - a street burst stands in its pixel's own frame, on its list); and their dice */
   let worked = null;
+  const cuts = createPlantCut({ renderer: deps.renderer ?? null });   // a kind that `cuts`: its worked patch's plants
   const cracks = new Map();
   const crackBatches = new Map();
   let bursts = [];
@@ -378,7 +382,7 @@ export function createGatherHost(deps) {
   const landingOn = (key) => swings.some((sw) => sw.landing && sw.node.key === key);
   const shownGone = (k, n) => k.gone(n) && !landingOn(n.key);
   /** VEIN-CRACKS: a node's flats stand apart while it is worked or cracked - its crack is its own, never its pixel's */
-  const isolated = (n) => { const k = kindOf(n); return !!k?.cracks && !shownGone(k, n) && (worked === n.key || cracks.has(n.key)); };
+  const isolated = (n) => { const k = kindOf(n); return (!!k?.cracks || !!k?.cuts) && !shownGone(k, n) && (worked === n.key || cracks.has(n.key) || cuts.has(n.key)); };
   /** VEIN-CRACKS: a batch that stands a worked node's flats, kept by its key and cracked as the node is */
   function holdCrack(key, batch) {
     const list = crackBatches.get(key) ?? [];
@@ -390,6 +394,7 @@ export function createGatherHost(deps) {
   /** VEIN-CRACKS: batches gone (a pixel stood again or torn down, a dungeon left) are kept by no node */
   function forgetCrackBatches(gone) {
     if (!gone?.length) return;
+    cuts.forget(gone);
     for (const [key, list] of crackBatches) {
       const keep = list.filter((b) => !gone.includes(b));
       if (keep.length) crackBatches.set(key, keep); else crackBatches.delete(key);
@@ -407,6 +412,7 @@ export function createGatherHost(deps) {
     const key = a?.node?.key;
     if (!key) return;
     if (worked === key) worked = null;
+    if (a.cutting) cuts.undo(key);   // the Sickle let go: the patch stands whole
     if (!cracks.delete(key)) return;
     for (const b of crackBatches.get(key) ?? []) setBatchCrack(b, 0);
   }
@@ -434,7 +440,7 @@ export function createGatherHost(deps) {
     const at = bu.chunks.map((c) => [c.p[0], c.p[1], c.p[2]]);
     let b = null;
     if (bu.dungeon) {
-      b = await bu.dungeon.stand(look.archive, look.record, VEIN_CHUNKS.scale, at, { dynamic: true });
+      b = await bu.dungeon.stand(look.archive, look.record, look.scale ?? VEIN_CHUNKS.scale, at, { dynamic: true });
       if (!b) return;
       if (bu.gone || dungeon !== bu.dungeon) { bu.dungeon.drop(b); return; }   // gone, or the dungeon left, while it came
     } else {
@@ -442,7 +448,7 @@ export function createGatherHost(deps) {
       if (bu.gone || !t || look.record >= t.recordCount) return;
       deps.uploadRecord(look.archive, look.record);
       const base = deps.billboardSize(t, look.record);
-      const size = { w: base.w * VEIN_CHUNKS.scale, h: base.h * VEIN_CHUNKS.scale };
+      const size = { w: base.w * (look.scale ?? VEIN_CHUNKS.scale), h: base.h * (look.scale ?? VEIN_CHUNKS.scale) };   // a kind's own (a tree's chips)
       b = deps.renderer.createBillboardBatch(look.archive, look.record, size, at, { dynamic: true });
       b._box = chunkBox(bu.at, bu.floor, size.h, size.w);   // EV3: every place a chunk of it can be
       bu.entry.batches.push(b);
@@ -506,6 +512,8 @@ export function createGatherHost(deps) {
     // one takes it down, GATHER-FEEL's landing), and sheds its chunks - the most where that blow broke it (`fell`: the
     // node went as it landed; a harvest refused first left it standing, a blow like any other)
     const k = kindOf(a.node);
+    try { k?.struck?.(a, deps.eye().pos); } catch { /* the node's answer never stops an act */ }   // a tree shudders
+    if (k?.chips) shed(a, k, chunksFor(false, b.clean));   // and its chips fly from the cut
     if (!k?.cracks) return;
     const done = a.act.state.done === true;
     if (!done) crackTo(a.node.key, Number(a.act.progress) || 0);
@@ -645,7 +653,7 @@ export function createGatherHost(deps) {
         batch._box = deps.flatBatchAabb(centers, size);
         entry.batches.push(batch);
         rec.batches.push(batch);
-        if (node) holdCrack(node, batch);   // VEIN-CRACKS: a worked node's own batch, cracked as it is
+        if (node) { holdCrack(node, batch); cuts.hold(node, batch, centers, size); }   // VEIN-CRACKS: a worked node's own batch, cracked as it is - and cut, a patch's
         for (let i = 0; i < owners.length; i += 3) pictureOf(rec.pictures, owners[i]).push({ batch, first: owners[i + 1], count: owners[i + 2].length, centers: owners[i + 2] });   // NODE-OUTLINE
       }
     }
@@ -794,7 +802,8 @@ export function createGatherHost(deps) {
   /** TOOL-USE: `tool` - the template whose Use asks, null for E. */
   /** PROF-MENU: `byPress` - a row pressed by the click or picked from the list: no key is held for the act, so the press
    *  holds it, as a tool's Use does (TOUCH-HOLD) - the kind's start reads it beside `tool`. */
-  const ctxFor = (t, tool = null, byPress = false) => ({ entity: deps.entity(), info: t.info, book, rank, specs, keyLabel: deps.keyLabel, pitch: t.pitch ?? null, tool, byPress });
+  const ctxFor = (t, tool = null, byPress = false) => ({ entity: deps.entity(), info: t.info, book, rank, specs, keyLabel: deps.keyLabel, pitch: t.pitch ?? null, tool, byPress,
+    entry: t.dungeon || t.loose ? null : stood.get(pixelKey(t.px, t.py))?.entry ?? null });   // the node's pixel: a tree's trunk is read off its forest
   /** REFUSALS-LEARNED (AUDIT 2026-10-01 part four): A PLAN THE SERVICE HAS REFUSED TODAY IS NO READY PLAN - the account's
    *  veins in dungeons nobody has vouched for: a count the state does not carry, so the book keeps what the refusal said
    *  (net/profBook.js `closed`) and the prompt says it, never an act played and a tool worn for the same refusal again.
@@ -847,9 +856,11 @@ export function createGatherHost(deps) {
     if (!a) return false;
     if (a.refused) { hud.toast(a.refused); return false; }
     act = { ...a, node: t.node, px: t.px, py: t.py, dungeon: t.dungeon, interior: !!t.interior, loose: !!t.loose, info: t.info, world: t.world };
+    act.marks = a.marks?.(deps.eye().pos, act.world, act) ?? null;   // where its tool works on the node, laid on it now
+    act.cutting = !!k.cuts && a.harvest === 'herbs';   // the Sickle's plants come down as it reaps
     follow = null;   // GATHER-FEEL: the new act's tool is the hand's now (AUDIT GATHER-FEEL LANDING: a last swing still running lands all the same - `swings`)
     // VEIN-CRACKS: a cracking node worked - its flats stood apart, before its first blow lands (a dungeon's are already)
-    if (k.cracks && !act.loose) { worked = t.node.key; if (!act.dungeon) restandAt(t.px, t.py); }
+    if ((k.cracks || act.cutting) && !act.loose) { worked = t.node.key; if (!act.dungeon) restandAt(t.px, t.py); }
     syncPointer();   // HERB-CURSOR: in the press's frame, while its activation stands (a lock a browser asks one for)
     chipProfession = a.profession;
     chipLeft = CHIP_S;
@@ -878,7 +889,7 @@ export function createGatherHost(deps) {
     // GATHER-FEEL: an act that ended on a chop or a strike ended on its PRESS - its blow is still in the air: the tool
     // stays in the hand until its swing runs out, and the clean finish rings as the blow lands
     const lands = Number(a.act.landsIn) > 0 ? Number(a.act.landsIn) : 0;
-    if (lands > 0) { follow = a; swings.push(a); }   // AUDIT GATHER-FEEL LANDING: stepped until its swing runs out
+    if (lands > 0 || Number(a.act.swing) > 0) { follow = a; swings.push(a); }   // AUDIT GATHER-FEEL LANDING: stepped until its swing runs out - the Basket's hand over its last find too
     if (a.clean) ear.say('clean', null, { of: a.act });   // PROF-SCENES: a clean finish rings - as its last blow lands
     if (a.tool) wearForagingTool(a.tool, deps.entity());   // FORAGE0 14.1: a completed act wears its tool by one
     const before = rank(a.profession);
@@ -1296,7 +1307,12 @@ export function createGatherHost(deps) {
         const w = actWorld(act);
         act.world = w ?? act.world;
         const gone = act.loose ? !w : !act.dungeon && !stood.has(pixelKey(act.px, act.py));   // its pixel torn down under it; PROF7: its body let go
-        stepAct(act, dt, { held: input.held || act.heldByUse === true, attack, view: v, pos: { x: feet[0], z: feet[2] }, aim: aimAt(pos, act.world, v) });   // TOOL-USE: a hold the Use made; GATHER-FEEL II: and a blow landed
+        const points = act.marks ? act.marks.map((o) => faceDeg(pos, /** @type {number[]} */ (markAt(act.world, o)), act.world)) : null;   // its marks as the eye sees them now
+        stepAct(act, dt, { held: input.held || act.heldByUse === true, attack, view: v, pos: { x: feet[0], z: feet[2] }, aim: aimAt(pos, act.world, v), points });   // TOOL-USE: a hold the Use made; GATHER-FEEL II: and a blow landed
+        if (act.cutting && act.marks) {   // the plants the Sickle has reaped go under
+          act.plantSize = cuts.size(act.node.key);
+          cuts.to(act.node.key, act.marks.map((o) => o[3]), plantsCut(Number(act.act.progress) || 0, act.marks.length));
+        }
         ear.frame(dt, act.act, act.world, pos);   // GATHER-FEEL: the act heard - its blows as they land, its node's place, the net's
         pose.frame(act.act);   // PEER-ACTS: and its beats counted for the others - here, before its end lets it go, so its last beat counts
         const away = gone || Math.hypot(act.world[0] - pos[0], act.world[2] - pos[2]) > (act.node.reach ?? NODE_REACH) + 1;
@@ -1488,6 +1504,6 @@ export function createGatherHost(deps) {
       return out;
     },
     /** The page's teardown. */
-    dispose() { this.leaveDungeon(); for (const s of stood.values()) unstand(s.entry); for (const bu of bursts) dropBurst(bu); bursts = []; cracks.clear(); crackBatches.clear(); worked = null; if (act) letGo(act); for (const sw of swings) letGo(sw); follow = null; swings = []; stood.clear(); standGen.clear(); act = null; syncPointer(); hud.dispose(); },   // GATHER-FEEL: the ear's beats, the hand and the landings let go; VEIN-CRACKS: the chunks, the cracks
+    dispose() { this.leaveDungeon(); for (const s of stood.values()) unstand(s.entry); for (const bu of bursts) dropBurst(bu); bursts = []; cracks.clear(); crackBatches.clear(); cuts.clear(); worked = null; if (act) letGo(act); for (const sw of swings) letGo(sw); follow = null; swings = []; stood.clear(); standGen.clear(); act = null; syncPointer(); hud.dispose(); },   // GATHER-FEEL: the ear's beats, the hand and the landings let go; VEIN-CRACKS: the chunks, the cracks
   };
 }

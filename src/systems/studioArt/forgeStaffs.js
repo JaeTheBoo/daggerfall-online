@@ -10,8 +10,8 @@ import { WEAPONS, WEAPON_MATERIALS, weaponDyeColor } from '../../characters/weap
 
 /** The weapon materials the forge makes a staff of, in their order (itemInfo.js MATERIAL_NAMES). */
 const METALS = Object.freeze(['Iron', 'Steel', 'Silver', 'Elven', 'Dwarven', 'Mithril', 'Adamantium', 'Ebony', 'Orcish', 'Daedric']);
-/** The base of the forged staffs' archives, the first past the bows': staff `i` of class archive `a` is this plus 512 i
- *  plus a. Written as a number so the archive registry's sweep can read it. */
+/** The base of the forged staffs' archives, past the bows': staff `i` of class archive `a` is this plus 512 i plus a.
+ *  A literal so the pseudo-archive registry's sweep reads it; forge_staffs.test.js holds it at FORGE_BOWS_LAST + 1. */
 export const FORGE_STAFFS_ARCHIVE = 50240;
 /** Each staff's layer, in its archives' order. */
 export const FORGE_STAFF_LAYERS = Object.freeze(METALS.map((metal) => `staff_${metal.toLowerCase()}`));
