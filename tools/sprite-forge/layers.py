@@ -316,6 +316,7 @@ def wardrobe_layers(body, classify, want=None):
     if clash:
         raise ValueError(f'wardrobe layers named as class layers: {sorted(clash)}')
     W = Dressed(body)
+    W.skins[0].woman = body == 'female'   # her garments where they differ from his (clothes.py WOMAN)
     E = None
     out = []
     for name in clothes.LAYERS:

@@ -293,6 +293,10 @@ palette's blacks, which no dye touches. A lone dark dot stays on the band's foot
 grade in its own colour, and the clothes' leather takes the armour's (`LEATHER_GRADE`). A formal cloak's fur is one
 soft roll swelling in a few lumps (`drape.py` `Fur`), as the armour's is.
 
+A garment drawn all in its accent, edges too, takes no dye, as Daggerfall's vest and sash take none. Where a woman's
+garment differs from a man's, she wears her own (`clothes.py` `WOMAN`, `LOOK_WOMAN`): his vest is black leather laced
+in gold, hers green and unlaced, as TEXTURE.239 and 235 draw them.
+
 The grade lies between the robe and the cloak, so the mages' looks step their dye (`layers.py` `SHADES_OF`): the
 man's robe one step down its ramp, the woman's cloak two up. `layers.py --set wardrobe --ungraded` renders the cloth
 in its own light, so the grade can be measured again when the cloth changes.

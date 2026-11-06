@@ -264,12 +264,13 @@ def edge_band(body, mats, name, parts, push, slot=SLOT["hem"], roll=0.0016, fold
     return worn(body, mats, name, parts, push, thick=0.0024, folds=folds, roll=roll, roll_slot=slot, slots=_all(slot))
 
 
-def laces(sh, low, high, crosses=4, half=0.018, slot=SLOT['leather']):
-    """A lace across an opening at the front, zigzagging between eyelets either side from `high` down to `low`."""
+def laces(sh, low, high, crosses=4, half=0.018, slot=SLOT['leather'], radius=0.0012):
+    """A lace `radius` metres thick across an opening at the front, zigzagging between eyelets either side from `high`
+    down to `low`."""
     ids = [i for k, z in enumerate(np.linspace(high, low, crosses * 2))
            for i in [_near_front(sh, z, half * (1 if k % 2 else -1))] if i is not None]
     if len(ids) > 2:
-        _cord(sh, ids, 0.0012, slot)
+        _cord(sh, ids, radius, slot)
 
 
 def buttons(sh, top, bottom, count=5, slot=SLOT['gilt']):
@@ -338,14 +339,15 @@ def shirt(body, mats, name, sleeve='long', neck='v', hem=HIP_Z + 0.02, opening=0
 
 
 def vest(body, mats, name='vest', laced=True, hem=WAIST_Z - 0.03):
-    """A vest: open down the front over the shirt, sleeveless, its armholes turned, laced across (or open)."""
+    """A vest: open down the front over the shirt, sleeveless, its armholes turned, laced across (or open). All of it
+    its accent, edges too, so no dye touches it; its gilt lace thick enough to read at a sprite's size."""
     def extras(sh):
         if laced:
-            laces(sh, hem + 0.02, NECK_Z - 0.16, crosses=5, half=0.03, slot=SLOT['gilt'])
+            laces(sh, hem + 0.02, NECK_Z - 0.16, crosses=5, half=0.03, slot=SLOT['gilt'], radius=0.005)
     return [worn(body, mats, name, {'torso': lambda p: torso(p, None, hem, 0.18, 0.0, 0.7, opening=0.02)},
                  lambda p: BAND['over'] + 0.004 * np.clip((CHEST_Z - p[:, 2]) / 0.25, 0, 1), thick=0.003,
-                 folds=lambda p, n: drapes(p, CHEST_Z, hem, 7, 0.0012), roll=0.0026, extras=extras,
-                 slots=_all(SLOT['accent']))]
+                 folds=lambda p, n: drapes(p, CHEST_Z, hem, 7, 0.0012), roll=0.0026, roll_slot=SLOT['accent'],
+                 extras=extras, slots=_all(SLOT['accent']))]
 
 
 def belt(body, mats, name='belt', z=WAIST_Z - 0.01, width=0.035, sash=False):
@@ -700,11 +702,14 @@ def _wardrobe():
 
 
 WARDROBE = _wardrobe()
+# a woman's garment where hers is cut otherwise, as Daggerfall draws hers (TEXTURE.235 against 239): her vest unlaced
+WOMAN = {'vest': lambda b, m: vest(b, m, laced=False)}
 
 # each garment's cloth, its weave or print and its accent's colour (a vest's leather, a sash's silk, an embroidery's
-# thread), and the colour it is shown in before the game dyes it, Daggerfall's own where it has one
+# thread), and the colour it is shown in before the game dyes it, Daggerfall's own where it has one. A garment drawn
+# all in its accent never takes a dye, as Daggerfall's vest and sash take none
 LOOK = {
-    'vest': {'accent': (0.16, 0.3, 0.16), 'dye': (0.16, 0.3, 0.16)},
+    'vest': {'accent': (0.022, 0.022, 0.022), 'dye': (0.022, 0.022, 0.022)},   # his black leather, laced in gilt
     'sash': {'accent': (0.62, 0.08, 0.06), 'dye': (0.62, 0.08, 0.06)},
     'kimono': {'cloth': 'silk', 'accent': (0.6, 0.09, 0.07), 'dye': (0.82, 0.55, 0.42)},
     'formal_tunic': {'pattern': 'diamonds', 'accent': (0.86, 0.7, 0.18), 'dye': (0.2, 0.32, 0.72)},
@@ -738,13 +743,16 @@ LOOK = {
     'loincloth_long': {'dye': (0.5, 0.36, 0.22)},
 }
 SHIRT = {'dye': (0.55, 0.66, 0.86), 'accent': (0.6, 0.09, 0.07)}
+LOOK_WOMAN = {'vest': {'accent': (0.16, 0.3, 0.16), 'dye': (0.16, 0.3, 0.16)}}   # her vest green
 
 
 def wear(name, body, dye=None, grey=False):
     """Garment `name` over `body`, in its own cloth, weave and accent, shown in `dye` (else its preview colour); `grey`,
     its cloth in a dye's grey for the game to dye. It stands clear of everything the game lets be worn under it."""
     import clothkit
+    woman = getattr(body, 'woman', False)   # set on her body by layers.py
     look = LOOK.get(name, SHIRT if name.startswith(('shirt', 'open_tunic', 'short_tunic')) else {})
+    look = LOOK_WOMAN.get(name, look) if woman else look
     cloth = look.get('cloth', 'linen')
     shown = (GREY,) * 3 if grey else (dye or look.get('dye', (0.5, 0.5, 0.52)))
     mats = palette(cloth, shown, look.get('accent', (0.85, 0.66, 0.2)), look.get('pattern'))
@@ -752,7 +760,7 @@ def wear(name, body, dye=None, grey=False):
     # a cloth's thickness over the reach of what is under it, so its inside clears it too
     clothkit.FLOOR = clothkit.spread(np.maximum.reduce(below), _tris(body), rounds=2, margin=0.0025) if below else None
     try:
-        return WARDROBE[name](body, mats)
+        return (WOMAN.get(name, WARDROBE[name]) if woman else WARDROBE[name])(body, mats)
     finally:
         clothkit.FLOOR = None
 
