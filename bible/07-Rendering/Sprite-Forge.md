@@ -277,8 +277,8 @@ garment's design is the forge's own.
   frame, since a sprite's fitted poses turn the torso far more than a walk does. It comes to rest at each key, so a
   frame shows it hanging. It lies only on surfaces open to the air (`cloth.outside`), never on skin folded into a bent
   joint.
-- **Hoods** are roomy, rise behind to a soft peak, and stand forward round the face in a pointed arch, so the face
-  lies in their shade. A cloak's hood spreads over its yoke as a short mantle (`MANTLE`).
+- **Hoods** are roomy, rise behind to a soft peak, and stand forward round the face, so the face lies in their
+  shade. A cloak's hood spreads over its yoke as a short mantle (`MANTLE`).
 - **Drapes and the arms.** Over the arms and feet a drape hangs clear of the clothes worn with it (`envelope`), since
   there no order weighs. A skirt lies just inside a hanging arm, and a bell sleeve is sewn to the sleeve under it.
 - **Each band** lies outside the one under it: tights, then trousers, boots, shirts, tunics and vests, then belts.

@@ -334,7 +334,7 @@ PACE = {'walk': (0.24, True, 1.0), 'walk_staff': (0.24, True, 1.0), 'bow': (0.25
         'spell': (0.15, False, 0.0)}
 PACE_ELSE = (0.11, False, 0.0)
 YOKE = 0.2   # how far down a cloak its yoke lies over the shoulders
-YOKE_SPAN = 1.35   # the yoke's foot, either way round from the back: behind the shoulders' caps, so it hangs behind the arms
+YOKE_SPAN = 1.1   # the yoke's foot, either way round from the back: on the shoulder blades, so it hangs between the arms
 MANTLE = 6   # the row of a cloak's yoke its hood's mantle is sewn to, most of the way down the shoulders
 _MESHES = {}
 
@@ -509,7 +509,7 @@ class Cloak(Drape):
                 sd = np.full(self.cols, np.inf)
                 hit = np.isfinite(d)
                 sd[hit] = ((p[hit] - on.P[j[hit]]) * on.N[j[hit]]).sum(axis=1)
-                take = (sd >= 1.5 * self.ease) & ~np.isfinite(best) & (f <= steepest + 1e-9)
+                take = (sd >= self.ease) & ~np.isfinite(best) & (f <= steepest + 1e-9)
                 G[i, take] = p[take]
                 best[take] = f
                 if np.isfinite(best).all():
@@ -518,7 +518,7 @@ class Cloak(Drape):
             G[i, last] = G[i - 1, last] + step * out[last]
         G[1:] = blur(G[1:], 2, 1, 'edge')
         flat = G.reshape(-1, 3)
-        on.lift(flat, flat.copy(), 1.5 * self.ease, 0.0)
+        on.lift(flat, flat.copy(), self.ease, 0.0)
         G = flat.reshape(G.shape)
         G[0] = ring
         return G
@@ -622,12 +622,12 @@ def _grid_out(g, rows, cols, at, up):
 
 class Hood(Drape):
     """A hood over the head, open at the face, as Daggerfall's mages wear theirs: roomy over the skull, rising behind
-    to a soft peak, its rim standing forward round the face in a pointed arch so the face lies deep in its shade, folds
+    to a soft peak, its rim standing forward round the face so the face lies deep in its shade, folds
     running from the crown. Worn alone (a robe's) its cowl falls over the shoulders; on a cloak (`cloak`) its foot
     spreads over the cloak's yoke as a short mantle and is sewn to it there, so hood and cloak are one cloth. `skull`
     is the shaped skull's rest points."""
 
-    def __init__(self, name, mats, skull, ease=0.048, tail=0.035, opening=0.72, peak=0.07, brim=0.045, arch=0.03,
+    def __init__(self, name, mats, skull, ease=0.048, tail=0.035, opening=0.72, peak=0.07, brim=0.045,
                  flare=0.4, rows=24, cols=56, thick=0.004, cloak=None, neck=None, seed=2.3):
         from rig import rest
         self.head = np.array(rest('head'))
@@ -637,7 +637,7 @@ class Hood(Drape):
         self.radii = np.array([np.abs(q[:, 0]).max() + ease * 1.15, np.abs(q[:, 1]).max() + ease,
                                np.abs(q[:, 2]).max() * 0.94 + ease * 0.8])
         self.tail, self.opening, self.cloak, self.seed = tail, opening, cloak, seed
-        self.peak, self.brim, self.arch, self.flare = peak, brim, arch, flare
+        self.peak, self.brim, self.flare = peak, brim, flare
         # on a garment (a robe's top), its foot is sewn to that garment's neckline: its highest edge
         self.neck, self.neck_loop = neck, None
         if neck is not None:
@@ -664,12 +664,11 @@ class Hood(Drape):
             fall = back ** 3 * np.clip((lat - 0.2) / 1.0, 0, 1)   # its tail, gathered behind and falling soft
             p[:, 1] += self.tail * fall
             p[:, 2] -= self.tail * 0.6 * fall * np.clip((1.2 - lat) / 0.6, 0, 1)
-            # its peak, up and back over the crown; its rim forward round the face, rising to a point above it
+            # its peak, up and back over the crown; its rim forward round the face
             crown = max(0.0, 1 - abs(lat - 0.95) / 0.5)
             p[:, 1] += self.peak * 0.8 * back ** 2 * crown
             p[:, 2] += self.peak * 0.5 * back ** 2 * crown
             p[:, 1] -= self.brim * rim * np.clip((lat + 0.4) / 0.6, 0, 1)
-            p[:, 2] += self.arch * rim * np.clip((lat - 0.5) / 0.9, 0, 1)
             out = p / np.maximum(np.linalg.norm(p, axis=1, keepdims=True), 1e-9)
             fold = 0.011 * s ** 1.2 * edge * ripple(th + 0.3 * s, 6.0, self.seed) * (0.6 + 0.4 * np.cos(th - 1.1))
             lip = np.zeros(len(th))
