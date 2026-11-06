@@ -36,7 +36,7 @@ const foesCanStand = (level) => !!(level?.dungeon?.blocks && level.location && l
  *   `foes` makes the server run a dungeon's foes, and the welcome says so.
  */
 export function seatPlayer({ rooms, conn, roomKey, who, hello, seatOf = null, log, clock, enforce = false, foes = false }) {
-  const seat = { account: who.s, name: who.n, send: conn.send, close: conn.close, shadow: null, roomKey, left: false, rid: whoIdOf(hello), sheet: null, arms: who.wa ?? null };
+  const seat = { account: who.s, name: who.n, send: conn.send, close: conn.close, shadow: null, roomKey, left: false, rid: whoIdOf(hello), sheet: null, arms: who.wa ?? null, ci: who.rc === 1 ? (who.ci ?? null) : null };
   const room = rooms.join(roomKey, seat);
   const home = homeOf(roomKey);
   seat.welcomed = Promise.all([room.ready, seatOf ? seatOf(hello.tok, who.rc === 1 ? who.ci : null, home) : null]).then(([, read]) => {

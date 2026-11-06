@@ -9,7 +9,9 @@ import * as acorn from 'acorn';
 import { GS_FOE_OWNER, GS_SHOT_ID_MAX, GS_SHOT_DRAW_MS_MAX, readGsShot, readGsHarm } from '../../src/net/gsWire.js';
 import { createGsFoesHost } from '../../src/scenes/gsFoesHost.js';
 import { setShotDoor, tellPlayerShot, gsShotOf, carriedShaft } from '../../src/scenes/gsShots.js';
-import { foeShaftOnPlayer, gsRollsFoe } from '../../src/scenes/foeShaft.js';
+import { foeShaftOnPlayer, gsRollsFoe, drawnShaftStops } from '../../src/scenes/foeShaft.js';
+import { ARROW_FLIGHT_SPEED, missileHitsFoe } from '../../src/systems/spellcast.js';
+import { enemyArrowOrigin } from '../../src/characters/enemy/enemyTargets.js';
 import { orbArchiveFor } from '../../src/characters/thunderlockIds.js';
 import { playerEntity } from '../../src/characters/playerEntity.js';
 import { ammoCountFor } from '../../src/systems/inventory.js';
@@ -56,9 +58,13 @@ const LONG_BOW = { templateIndex: 130, material: 0 };
 /** A puppet of the stream, or of the player `owner`. */
 const puppet = (owner = null) => ({ _ownFrom: owner, dead: false, ai: { feet: [4, 0, 0], yaw: 0 }, entity: { weapon: LONG_BOW } });
 
-/** The dungeon's loose on a stub scope streamed by `from`: the shafts it put in the air. */
+/**
+ * The dungeon's loose on a stub scope streamed by `from`: the shafts it put in the air. A foe marked `loose` is one
+ * this client alone runs, and a weapon marked `offHand` is the one in the off hand of a pair.
+ */
 function dungeonLoose(from) {
-  const state = { _foesFrom: from, missiles: [], playerWeapon: { lastDrawMs: 640 }, playerShotOrigin: (at) => [...at], orbArchiveFor, gsRollsFoe, tellPlayerShot };
+  const playerWeapon = { lastDrawMs: 640, isOffHandItem: (weapon) => weapon?.offHand === true };
+  const state = { _foesFrom: from, missiles: [], playerWeapon, playerShotOrigin: (at) => [...at], orbArchiveFor, gsRollsFoe, isRoomFoe: (f) => !f.loose, tellPlayerShot };
   return { fire: mount(`${fnSrc('fireArrow')}\nreturn fireArrow;`, state), missiles: state.missiles };
 }
 
@@ -117,6 +123,10 @@ test('gs shots: a shot frame is the shaft\'s point, its unit aim, the draw and t
   assert.equal(gsShotOf(m, 0, GS_SHOT_ID_MAX + 1).n, 1, 'the number wraps inside the wire\'s bound');
   assert.equal(gsShotOf(m, 1e9, 2).dr, GS_SHOT_DRAW_MS_MAX, 'and the draw is held to it');
   assert.equal(readGsShot(gsShotOf({ ...m, summoned: true }, 0, 2)).summoned, true, 'a conjured arrow says so');
+  const off = gsShotOf(m, 0, 3, true);
+  assert.equal(off.oh, 1, 'a shot from a pair\'s off hand says so');
+  assert.equal(readGsShot(off).offHand, true);
+  assert.equal('oh' in gsShotOf(m, 0, 4), false, 'and the lead hand\'s says nothing');
 });
 
 test('gs shots: a technique\'s loose goes up once - a Piercing Shot names its technique, a Volley\'s first shaft carries the fall of them all', () => {
@@ -176,23 +186,49 @@ test('gs shots: while the server runs the foes in a dungeon, a loose goes up as 
 
 test('gs shots: the dungeon tells each shot of mine with its draw, and a streamed foe\'s shaft is drawn and rolled nowhere here', (t) => {
   const told = [];
-  setShotDoor((m, drawMs) => told.push([m, drawMs]) > 0);
+  setShotDoor((m, drawMs, offHand) => told.push([m, drawMs, offHand]) > 0);
   t.after(() => setShotDoor(null));
   const d = dungeonLoose(GS_FOE_OWNER);
   d.fire([0, 1.6, 0], [1, 0, 0], LONG_BOW, true);
   assert.equal(told.length, 1, 'my loose is told once');
   assert.equal(told[0][0], d.missiles[0], 'the shaft the dungeon flies');
   assert.equal(told[0][1], 640, 'with the bow\'s draw');
+  assert.equal(told[0][2], false, 'from the lead hand');
   assert.equal(d.missiles[0].visual, undefined, 'my own shaft flies its whole arm, so its blood and sound play here');
   d.fire([4, 1.2, 0], [-1, 0, 0], LONG_BOW, false, puppet());
   assert.equal(d.missiles[1].visual, true, 'a streamed foe\'s shaft is drawn only');
   assert.equal(told.length, 1, 'and is no shot of mine');
   d.fire([4, 1.2, 0], [-1, 0, 0], LONG_BOW, false, puppet('relay0003'));
   assert.equal(d.missiles[2].visual, undefined, 'a foe another player owns still rolls its shaft here');
+  d.fire([4, 1.2, 0], [-1, 0, 0], LONG_BOW, false, { ...puppet(), loose: true });
+  assert.equal(d.missiles[3].visual, undefined, 'and one this client alone runs, a quest\'s or a loose one');
+  d.fire([0, 1.6, 0], [1, 0, 0], { templateIndex: 562, material: 4, offHand: true }, true);
+  assert.deepEqual([told.length, told[1][2]], [2, true], 'a shot from a pair\'s off hand is told so');
   for (const from of ['relay0002', null]) {
     const r = dungeonLoose(from);
     r.fire([4, 1.2, 0], [-1, 0, 0], LONG_BOW, false, puppet());
     assert.equal(r.missiles[0].visual, undefined, `${from}: a relay host's foe rolls its shaft here as before`);
+  }
+});
+
+test('gs shots: a drawn foe\'s shaft leaves its shooter at any frame rate, and stops only on the body it meets after', () => {
+  const shooter = { dead: false, ai: { feet: [0, 0, 0], yaw: 0, height: 1.8, radius: 0.45 } };
+  const from = enemyArrowOrigin(shooter.ai);
+  assert.ok(missileHitsFoe(from, shooter), 'it leaves from inside its shooter\'s reach');
+  const feet = [0, 0, 10];
+  const aim = [feet[0] - from[0], 0.9 - from[1], feet[2] - from[2]];
+  const length = Math.hypot(aim[0], aim[1], aim[2]);
+  const dir = aim.map((v) => v / length);
+  const between = { dead: false, ai: { feet: [0, 0, 5], height: 1.8, radius: 0.45 } };
+  for (const hz of [60, 144, 240]) {
+    for (const [foes, on, near, far] of [[[shooter], 'me', 8, 10], [[shooter, between], 'foe between', 3.5, 5]]) {
+      const m = { pos: [...from], dir, shooterFoe: shooter };
+      for (let frame = 0; frame < hz; frame++) {
+        for (let k = 0; k < 3; k++) m.pos[k] += (dir[k] * ARROW_FLIGHT_SPEED) / hz;
+        if (drawnShaftStops(m, foes, feet, 1.8)) break;
+      }
+      assert.ok(m.pos[2] > near && m.pos[2] < far, `${hz} Hz: it stops on the ${on}, at z ${m.pos[2].toFixed(2)}`);
+    }
   }
 });
 

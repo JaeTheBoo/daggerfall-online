@@ -149,7 +149,7 @@ import {
 import { wildLootAfter } from './hostCombat.js';   // WILD1: the open zone's gold, after the chain
 import { GS_FOE_OWNER } from '../net/gsWire.js';
 import { servedRoll } from './gsFoesHost.js';
-import { foeShaftOnPlayer, gsRollsFoe } from './foeShaft.js';
+import { foeShaftOnPlayer, gsRollsFoe, drawnShaftStops } from './foeShaft.js';
 import { tellPlayerShot } from './gsShots.js';
 import { seededRolls, isRoomWord, roomEmptied } from '../systems/roomLoot.js';   // PARTY-LOOT: a room's container is one base list for everyone, and a bonus of each player's own; the host grants a take of it
 import { TELL } from '../ai/tells.js';   // TELL1: the breaking blow's shove
@@ -3888,9 +3888,9 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
     const pos = fromPlayer
       ? playerShotOrigin(from, dir, muzzle)   // AUDIT FIELD-GUN-MW F2: the one fork, so a world muzzle lands here too
       : [...from];
-    const m = { arrow: true, flatArchive: orbArchiveFor(weapon), weapon, fromPlayer, shooterFoe, aimFoe, pos, dir: [...dir], age: 0, batch: null, draw: null, ...(extra ?? {}), ...(!fromPlayer && gsRollsFoe(shooterFoe, _foesFrom) ? { visual: true } : {}) };   // ROAD-H H1c: a PLAYER shaft leaves the BOW HAND - GetAimPosition (DaggerfallMissile.cs:540-550) offsets the camera position 0.11 DOWN the camera's own up and 0.15 to the hand (the other way under FPSWeapon.FlipHorizontal), and it runs INSIDE the missile in DFU (:471), so it runs here rather than at each host's loose; an ENEMY shaft arrives with its own origin already applied (enemyTargets.enemyArrowOrigin)
+    const m = { arrow: true, flatArchive: orbArchiveFor(weapon), weapon, fromPlayer, shooterFoe, aimFoe, pos, dir: [...dir], age: 0, batch: null, draw: null, ...(extra ?? {}), ...(!fromPlayer && gsRollsFoe(shooterFoe, _foesFrom, isRoomFoe) ? { visual: true } : {}) };   // ROAD-H H1c: a PLAYER shaft leaves the BOW HAND - GetAimPosition (DaggerfallMissile.cs:540-550) offsets the camera position 0.11 DOWN the camera's own up and 0.15 to the hand (the other way under FPSWeapon.FlipHorizontal), and it runs INSIDE the missile in DFU (:471), so it runs here rather than at each host's loose; an ENEMY shaft arrives with its own origin already applied (enemyTargets.enemyArrowOrigin)
     missiles.push(m);
-    if (fromPlayer) tellPlayerShot(m, playerWeapon.lastDrawMs);   // the game server flies the shot too, while it runs the foes
+    if (fromPlayer) tellPlayerShot(m, playerWeapon.lastDrawMs, !!playerWeapon.isOffHandItem?.(weapon));   // the game server flies the shot too, while it runs the foes
   }
   // S16: the enemy cast - "enemies always cast ready spell instantly
   // once queued" (EntityEffectManager.Update): spend the S10 cost
@@ -4801,7 +4801,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
         if (m.draw && m.draw.object) m.draw.object.matrix = arrowMatrix(m);
         // SPELLFX1: A PEER'S SHAFT, DRAWN - it stops on me or a foe and applies nothing (their game dealt it)
         if (m.visual) {
-          if ((playerFeet && missileHitsCapsule(m.pos, playerFeet, playerHeight, PLAYER_BODY_RADIUS)) || foes.some((f) => !f.dead && missileHitsFoe(m.pos, f))) retireMissile(m);
+          if (drawnShaftStops(m, foes, playerFeet, playerHeight)) retireMissile(m);
           continue;
         }
         if (m.fromPlayer) {

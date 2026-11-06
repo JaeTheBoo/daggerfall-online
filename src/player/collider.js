@@ -114,6 +114,8 @@ let MARK_EPOCH = 0;
 const CAP_SPOKES = [0, 0, 1, 0, -1, 0, 0, 1, 0, -1, 1, 1, 1, -1, -1, 1, -1, -1];
 const CAP_ORIGIN = [0, 0, 0];
 const CAP_HIT = { dist: Infinity, key: null, normal: [0, 0, 0], back: false };
+/** raycast's own result, written in place: a ray answers its distance alone, so it builds no result to answer it. */
+const RAY_HIT = { dist: Infinity, key: null, normal: [0, 0, 0], back: false };
 function rayMarks(bucket) {
   let m = bucket.rayMark;
   if (!m || m.length < bucket.tris.length) {
@@ -1074,7 +1076,7 @@ export class Collider {
    * triangle, front and back faces).
    */
   raycast(origin, dir, maxDist, filter = null) {
-    return this.raycastHit(origin, dir, maxDist, filter).dist;
+    return this.raycastHit(origin, dir, maxDist, filter, RAY_HIT).dist;   // the distance alone, so the hit is written in place
   }
 
   /**

@@ -30,7 +30,7 @@ const { subtle } = globalThis.crypto;
 
 /** Every room on this thread, one tick for all, as `join` hands seats to it. */
 function createLocalRooms({ placeOf, seatOf, log, clock, reportMs, enforce, foes }) {
-  const rooms = new RoomTable({ placeOf });
+  const rooms = new RoomTable({ placeOf, log });
   const stopTicking = startTicking(rooms, (spent) => {
     log(`rooms ${rooms.size} ticks ${spent.length} p50 ${percentile(spent, 0.5).toFixed(2)} ms p99 ${percentile(spent, 0.99).toFixed(2)} ms`);
   }, clock, { every: reportMs });

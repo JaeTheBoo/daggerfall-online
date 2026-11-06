@@ -36,6 +36,9 @@ then the foes step, then the doors. Each live foe hunts one seat: the one that s
 steps on the client's own `EnemyAI` and `EnemyAttack` with no senses object, so it finds a body by sight or by
 hearing. A room with no placed body holds its foes still.
 
+**A room that throws.** `RoomTable.step` steps each room inside its own guard. A room whose step throws is logged
+once every `ROOM_FAULT_LOG_MS`, with the throws since, and the thread's other rooms step on.
+
 **The brain's clock and boards.** The tactics brain reads one clock (`src/ai/tacticsClock.js`). One `RoomTable`
 runs a thread, so its `step` ticks that clock once a tick, before any room, by the tick's own step capped by
 `foeFrameDt`. A server foe's target always reads as the local player, so `RoomFoes.step` runs each foe's brain
@@ -64,8 +67,9 @@ A client sends `{ t: 'hit', i, kind }` for each layout foe its swing connects wi
   `SWING_FLOOR_S`: the quickest swing the shared weapon machine allows.
 
 A blow that passes is rolled with `calculateAttackDamage` (`src/combat/formulas.js`) from the seat's own sheet
-and its right hand's weapon. The sheet is the character's record, or for a seat with none the raised or the stock
-sheet (The seat's sheet, below). The client's own number is not used for a melee blow.
+and its right hand's weapon, with the seat's martial path (`rollAsSeat`, A seat's martial path, below). The sheet is
+the character's record, or for a seat with none the raised or the stock sheet (The seat's sheet, below). The
+client's own number is not used for a melee blow.
 
 ## The seat's sheet
 
@@ -251,16 +255,31 @@ Both ways, the roll is the client's own formula. A gun's orb flies the same way,
 **The flight.** `game-server/src/missiles.js` `Flights` flies each shot once a room tick on the client's missile
 law. A step's reach is `missileReach` (`src/systems/spellcast.js`), and it meets the walls through the client's
 `flightStop` (`src/systems/flightStop.js`): one ray a step on the server's walls. The step's swept sphere is then
-tested with `sweptSphereOverlapsCapsule` against the bodies the flight may strike. Those are the room's foes, at
-their place and at each of their last `TRAIL_TICKS` places, and the seats' believed bodies. The owner's handler
-says what a contact does, so a spell's missile can fly the same way. One owner keeps at most
-`FLIGHTS_PER_OWNER_MAX` flights in the air, and a room `FLIGHTS_PER_ROOM_MAX`. Past a cap, the oldest drops.
+tested with `sweptSphereContact` against the bodies the flight may strike: the room's foes and the seats' believed
+bodies. A player's flight meets a foe at its place and at each of its last `TRAIL_TICKS` places, where its client
+drew the puppet. A foe's flight (`rewind` false) meets a foe only where it stands now. The bodies a step meets are
+struck nearest first, a seat and a foe alike, so none is struck through another. The owner's handler says what a
+contact does, so a spell's missile can fly the same way.
+
+**The caps.** One owner keeps at most `FLIGHTS_PER_OWNER_MAX` flights in the air, and a room
+`FLIGHTS_PER_ROOM_MAX`. Past either cap the launching owner's own oldest drops, so no owner's shot ends another's.
+A full room refuses an owner that holds none of its flights and counts it (`refused`), and the seat's shot is
+refused for a room full of shots. A seat that left has its flights taken out of the air before the next step
+(`forget`), and a contact for it lands nothing. Its Volley's shafts still to fall never loose.
 
 **The broad phase.** While flights are live, each tick lays the foes on a grid of `CELL_M` cells on the ground,
 once: each foe goes in every cell its body and its trail cross. A step asks the grid for the foes in the cells it
-crosses and tests them in the room's own order, so it strikes the foe the full scan would strike. A bounding
-sphere then turns the far ones away before the capsule test. The grid's arrays are kept, so a tick allocates
-nothing once warm.
+crosses. A bounding sphere about each capsule turns away a step that never comes near it, and one that would enter
+it no sooner than the nearest contact found already, before the exact test. A trail's places are weighed by their
+shapes first, and only the nearest is held to the walls, by one ray.
+
+**The garbage.** Sampled on the dedicated box with V8's heap sampler, counting what the scavenger takes: a warm
+step of 64 flights among 100 foes allocates about 71 KB in a walled room and 90 KB in the cemetery's walls. The
+flight core, `flightStop` and `coverStep` (into `out`) and the contact test (`sweptSphereContact`) build no array
+or answer of their own, and the grid's arrays are kept. A new flight's first step builds its reach
+(`missileReach`), and a shaft that flies on through a foe keeps the foes it struck. What is left is mostly the
+numbers the calls pass and answer, which V8 boxes where a call is not inlined: about 16 bytes a contact test and
+130 a wall ray (`Collider.raycast`).
 
 **A player's shot.** While the server runs the foes, the dungeon tells each shaft its player looses to
 `src/scenes/gsShots.js`, and the client sends a `shot` frame. `readGsShot` reads it, and a malformed one closes the
@@ -271,10 +290,16 @@ socket with 4002. `game-server/src/shots.js` `RoomShots.loose` then judges it:
 - **The point.** The shot leaves within `SHOT_FROM_SLACK_M` of the believed eye, with no wall between.
 - **The rate.** A seat banks `SHOT_BANK` shots, refilled one every `SHOT_FLOOR_S`: a bow's release at the classic
   rate, the quickest the shared weapon machine allows.
-- **The draw.** The draw the shot claims is held to the time since the seat's last shot, plus
-  `SHOT_CLOCK_SLACK_MS`, and to the longest hold the bow machine allows. BOW-FAST's stacks count on that clock too.
-  A draw of 0 is the instant shot, which a bow looses when it is not set to draw and release (the default), and a
-  technique's. Roleplay & Realism's draw rule leaves it whole, as on the client.
+- **The draw.** The draw the shot claims is held to the time since the seat's last shot that was no technique's,
+  plus `SHOT_CLOCK_SLACK_MS`, and to the longest hold the bow machine allows. A draw of 0 is the instant shot,
+  which a bow looses when it is not set to draw and release (the default), and a technique's. Roleplay & Realism's
+  draw rule leaves it whole, as on the client.
+- **BOW-FAST.** A bow's own shot carries its stacks and its bow's pull, as the client stamps them (`bowShotStamp`):
+  the stacks count on the server's own gap since the seat's last such shot, with no slack. A technique's shaft and
+  a gun's ball carry neither, and leave the stacks and their clock as they stood.
+- **The hand.** A shot the client says left a pair's off hand (`oh`) is rolled at the off hand's terms,
+  `offHandToHit` and `OFF_HAND_BLOW`, where the record holds a pair: a weapon in each hand and no shield, as the
+  two-hands law reads them (`handsModeOf`).
 - **The technique.** A shot may name one in `tc`. It must be the technique the client's key would loose with that
   bow (`shotTechnique`): the line on the bow, else the signature of the seat's martial path for the bow's family.
   Only a Volley or a Piercing Shot looses shafts. Each technique waits out its own cooldown on the server's clock,
@@ -282,49 +307,67 @@ socket with 4002. `game-server/src/shots.js` `RoomShots.loose` then judges it:
 
 A refused shot is counted for the seat's leave line and logged once for each reason.
 
+**A seat's clocks.** Its bank, its cooldowns, its draw clock and its stacks are kept by its account and its
+record's character (`shotKeyOf`), not by its socket, so a seat that joins again finds them as it left them. A seat
+with no account keeps its own. A room forgets a character it has not heard of for `SHOT_MEMORY_MS`, the longest
+cooldown a shot's technique has, and keeps at most `SHOT_MEMORY_MOST`, the least lately heard going first.
+
 **A Volley.** One `shot` frame carries the whole Volley: its disc's centre, its count, the turn it falls at and
 which rounds were conjured. The client sends it with the first shaft and no frame for the others
-(`carriedShaft`). The server holds the count to the technique's `arrows` and the centre to its range of the
-believed feet, in the eye's sight. It takes one shot from the bank. It then flies the shafts `volleyShafts` gives
+(`carriedShaft`). The server holds the count to the technique's `arrows`, and the centre to its range of the
+believed feet and in the eye's sight at the centre's own height, so none falls on a storey below through the floor.
+It takes one shot from the bank. It then flies the shafts `volleyShafts` gives
 (`src/combat/technique/volleyFall.js`), the fall the client's runner looses, on the server's walls and the
 believed feet. The first leaves at once and each other at its time after it. Each spends a round.
 
 **A Piercing Shot** flies at its technique's speed. Its handler answers false while `techniquePierces` says it
 flies on, so it strikes each foe on its lane once, up to its number. A technique's shaft is weighed by
-`scaleBlowDamage` and `blowMult` before BOW-FAST, as on the client.
+`scaleBlowDamage` and `blowMult`, and carries no BOW-FAST stacks or pull, as on the client.
 
 **The roll.** A shot that meets a foe is rolled with `playerArrowDamage` (`src/combat/arrowFlight.js`), the
-client's own shaft formula, from the seat's sheet, the held bow and the claimed draw. BOW-FAST and the bow's pull
-then weigh it, as on the client (`bowFastDamage`). It lands as a melee blow lands, and the arrow lodges in the
+client's own shaft formula, from the seat's sheet, the held bow, the claimed draw and the hand, with the seat's
+martial path (below). BOW-FAST and the bow's pull then weigh a bow's own shot, as on the client (`bowFastDamage`).
+It lands as a melee blow lands, and the arrow lodges in the
 foe's pack through the client's `lodgeShaft`. The client still flies its own shaft, so the arrow is seen and its
 blood and sound play there. The blow that shaft lands is dropped (`gsFoesHost.js`).
+
+**A seat's martial path.** `game-server/src/seatRolls.js` imports `src/systems/martialPowers.js`, so every room
+worker that rolls a blow has the paths' blow registered. A record's sheet is another machine's (`peer`), so no fold
+meant for the local player runs on it. `rollAsSeat` rolls a seat's swing and shaft inside `asMartialSeat`: the path
+reads the sheet as the seat's own client reads it (`ownView`), with that seat's own memory of its windows, marks
+and carried fractions. A blow that lands is told to the path, as the client's strike listener is told. The
+player's other folds stay the client's (Open).
 
 **BOW-HELD.** A seat on its record shoots a bow of the named template from the record's pack: the named material
 if the pack holds it, else the least it holds. A seat with no record shoots only where its token signs a bow in
 the judged pack (`wa[1]` 1), and that bow stands at Iron at most, as a claimed blade does. A shot that names a
-blade, a bow the pack lacks, or no signed bow is refused.
+blade, a bow the pack lacks, or no signed bow is refused. A record's piece the shared rolls cannot read, a line on
+it that is no object, is passed over (`wellFormed`), and logged once for the seat.
 
 **The rounds.** The server counts a record seat's arrows: those its record held, and one for each shaft a foe's
-`harm` gave it. It never sees an arrow picked up, so a shot past the count is logged once and still flown.
+`harm` gave it. It never sees an arrow picked up, so a shot past the count is logged once and still flown. A sheet
+a character joins again with counts afresh.
 
 **A foe's shot.** A foe with a bow looses at its sprite's shaft frame. The shaft leaves from `enemyArrowOrigin`
 and takes the client's aim (`arrowAimDirection`) at the middle of the hunted seat's believed body, lower for a
-crouched one, with an aimed shot's own speed and weight. It stops on the first body it meets, a foe's among them.
+crouched one, with an aimed shot's own speed and weight. It stops on the first body it meets, a foe's among them,
+where that foe stands now.
 Only the seat it was loosed at is rolled against, as the client's arm judges: `calculateAttackDamage` from the
 foe's entity on the seat's sheet, weighed by `partyFoeHits`. That seat alone gets a `harm` frame with `k` set to
 `arrow` and `ra` 1. A shaft that strikes no seat sends nothing.
 
 **How the client lands it.** The stream's ranged bit already makes every client's puppet loose a shaft. While the
-server runs the foes, that shaft is only drawn: it stops on a body and rolls nothing (`gsRollsFoe`,
-`src/scenes/foeShaft.js`). The server's `harm` lands through `servedFoeBlow`, which hands a shaft's frame to
-`foeShaftOnPlayer`, the arm the dungeon's own enemy arrow lands through. That is the Dodging tally, the damage once
-and unweighed, the hit sound, the flash and the cry, or the miss from the shooter. The arrow joins the pack where
-`ra` says so. A foe another player owns still rolls its shaft on the client it hunts.
+server runs the foes, a room foe's shaft is only drawn: it rolls nothing (`gsRollsFoe` with the dungeon's
+`isRoomFoe`, `src/scenes/foeShaft.js`), and it stops on the player or on a foe other than its shooter
+(`drawnShaftStops`), since it leaves from inside its shooter's reach. The server's `harm` lands through
+`servedFoeBlow`, which hands a shaft's frame to `foeShaftOnPlayer`, the arm the dungeon's own enemy arrow lands
+through: the Dodging tally, the damage once and unweighed, the sound, the flash and the cry, or the miss. The arrow
+joins the pack where `ra` says so. A foe another player owns, and one this client alone runs, a quest's or a loose
+one, still rolls its shaft on the client it hunts.
 
 **The cost.** Measured on the dedicated box: 64 shots in the air among 100 foes, each with its trail, cost about
-0.12 ms a tick at p50 and 0.24 ms at p99. The full scan took 1.0 ms and 1.3 ms. The grid hands the steps about
-3,500 bound tests a tick, where the scan made about 61,000, and about 970 capsule tests pass the bound. At 4 shots
-a tick costs about 0.006 ms. `flightStop` is a module of its own, so a room worker loads no render module for it.
+0.17 ms a tick at p50 and 0.5 ms at p99. The grid hands the steps about 4,600 bound tests a tick, and about 1,100
+pass to the exact test. `flightStop` is a module of its own, so a room worker loads no render module for it.
 
 ## The wire
 
@@ -441,13 +484,18 @@ on it, stay on its own screen. A relay with no `GAME_SERVER_FOES`, as on live, d
 | A player's shot | `DaggerfallMissile.cs`: the player's own game flies the shaft and rolls what it strikes | **Departure.** The server flies it on the client's missile law and rolls it with the client's shaft formula on the seat's sheet. The client's own shaft is drawn, and its blow is dropped. |
 | The shot's bow | The bow in the player's hand | **Departure.** BOW-HELD: a bow of the named template in the record's pack, or for a seat with no record a bow its token signs, at Iron at most. |
 | The shot's point and rate | The bow hand by the camera, one shot a release | **Departure.** Within `SHOT_FROM_SLACK_M` of the believed eye, with a clear line, and a bank of `SHOT_BANK` refilled every `SHOT_FLOOR_S`. |
-| The draw | The player's own draw timer | **Departure.** The claimed draw, held to the server's clock since the seat's last shot plus `SHOT_CLOCK_SLACK_MS`. BOW-FAST's stacks count on that clock. |
+| The draw | The player's own draw timer | **Departure.** The claimed draw, held to the server's clock since the seat's last shot that was no technique's, plus `SHOT_CLOCK_SLACK_MS`. BOW-FAST's stacks count on the server's own gap, with no slack, for a bow's own shot alone. |
 | A technique's shot | None in DFU: DFO's techniques, run by the player's game | **Departure.** The server judges the technique by the client's key and its cooldown on its own clock, flies a Volley's fall and a Piercing Shot's lane, and weighs each shaft. |
 | The shot's swing terms | None in DFU: DFO reads the bow's live swing terms when its shaft lands | **Departure.** The resting bow's terms, since the server never sees the live state. |
-| Where a shot meets a foe | The foe's collider where it stands | **Departure.** The foe's place or any of its last `TRAIL_TICKS` places, since a client shoots the puppet it sees. |
-| A foe's shaft | `EnemyAttack.cs` `BowDamage` on the player it was loosed at | Kept, rolled on the server on the seat's sheet and weighed by `partyFoeHits`. **Departure.** The shaft is tested as a swept step each tick, where a client tests its point each frame. |
+| Where a shot meets a foe | The foe's collider where it stands | **Departure.** A player's shot: the foe's place or any of its last `TRAIL_TICKS` places, since a client shoots the puppet it sees. The nearest contact along a step is struck first. |
+| A foe's shaft | `EnemyAttack.cs` `BowDamage` on the player it was loosed at | Kept, rolled on the server on the seat's sheet and weighed by `partyFoeHits`. **Departure.** The shaft is tested as a swept step each tick, where a client tests its point each frame. It meets a foe where the foe stands now. |
 | The rounds | The quiver empties, and the last arrow ends the shooting | **Departure.** The server counts a record seat's rounds and logs a shot past them. It refuses none. |
 | A conjured arrow | None in DFU: DFO's conjured arrows lodge in no foe | **Departure.** The shot's `s` is the client's word. |
+| A shot's hand | None in DFU: DFO's pair looses from either hand | **Departure.** The client's word (`oh`), honoured where the record holds a pair. A client that hides it lands its off hand at the lead hand's terms. |
+| BOW-BLOOM | None in DFU: DFO's bloom turns a quick shot's aim | **Departure.** The shot's aim is the client's word, and the server rolls no bloom. |
+| Cover | None in DFU: DFO's Enhanced AI, which online turns on, stands flats as cover on the client's collider (`collider.cover`) | **Departure.** The server's walls carry no cover, so a shaft the client's cover would stop flies on (Open). |
+| A seat's martial path | None in DFU: DFO's paths weigh the player's blows | Kept: the path's blow and strike are rolled on the server as on the seat's client (`rollAsSeat`). **Departure.** The player's other folds are not (Open). |
+| A seat's shot clocks | None: one player | Kept by account and character for `SHOT_MEMORY_MS`, at most `SHOT_MEMORY_MOST` a room. |
 
 ## Loot on the server: the plan
 
@@ -474,21 +522,24 @@ module the client does (`src/systems/loot/lootLevelGate.js`), never a copy.
 - `game-server/src/seats.js` - stands the room's foes on a welcome, hands each `hit`, `rest` and `shot` to them,
   and renews the seat's relay id (`renewRid`).
 - `game-server/src/missiles.js` - `Flights`, the flight core: a sphere flown each tick on the client's missile law,
-  its walls, its bodies and its caps.
+  its walls, its bodies nearest first, its caps and `forget`.
 - `game-server/src/shots.js` - `RoomShots`: the judgement of a seat's shot, `shotBow` (BOW-HELD), the rounds, a
-  foe's loose and the rolls both ways.
+  foe's loose, the rolls both ways and each character's shot clocks.
+- `game-server/src/seatRolls.js` - `rollAsSeat` and `ownView`, a seat's blow rolled with its martial path.
+- `src/systems/martialPowers.js` - `asMartialSeat` and `martialSeatMemory`, a served seat's memory of its path.
 - `src/combat/arrowFlight.js` - `playerArrowDamage` and `lodgeShaft`, the shaft formula and the lodge the client
   and the server share.
 - `src/scenes/gsShots.js` - the client's door for its shots, and `gsShotOf`, the `shot` frame.
-- `src/scenes/foeShaft.js` - `foeShaftOnPlayer`, a foe's shaft landed on this player, rolled here or served, and
-  `gsRollsFoe`.
+- `src/scenes/foeShaft.js` - `foeShaftOnPlayer`, a foe's shaft landed on this player, rolled here or served,
+  `gsRollsFoe` and `drawnShaftStops`.
 - `game-server/src/restEncounters.js` - `RestEncounters`: a room's rest encounters, the judgement of an ask, the
   server's species roll, the spot and the fires it wards, the caps and the bodies shed.
 - `game-server/src/mods.js` - `installRoomMods`, the online client's mods on the server, and `foeTexture`, the
   picture a foe is sized by.
 - `src/systems/dungeon/roomEncounters.js` - the ask's reader, its gap, the host's spot check, the bounded search,
   the cap and the frame kinds, which the room's host and the server share.
-- `game-server/src/rooms.js` - `RoomTable.step` ticks the brain's clock once a tick.
+- `game-server/src/rooms.js` - `RoomTable.step` ticks the brain's clock once a tick, and steps each room inside its
+  own guard.
 - `src/ai/tactics.js` - `withTacticsScope`, the boards of one seat; `onTacticsBoards` for tests.
 - `game-server/src/levels.js` - a dungeon level carries its location and the game files for the foes.
 - `game-server/src/character.js` - `recordStats` returns the record's sheet; `stockSheet` is the blank one.
@@ -513,7 +564,8 @@ module the client does (`src/systems/loot/lootLevelGate.js`), never a copy.
   socket, and the client's routing. A foe's blow: the `harm` frame's bounds, the roll on the seat's sheet and its
   weight, a miss, one frame for each damage frame, the frame down the socket, and the client host's door. The
   room table's clock and a foe that swings again and again; a class foe's kit, its blows, its poison and the part.
-  Each seat's own tokens, two rooms on one table that share none, and a foe that turns or dies.
+  Each seat's own tokens, two rooms on one table that share none, and a foe that turns or dies. A room that throws,
+  logged a while apart, beside a room that steps on.
 - `test/characters/enemy/tact2.test.js` - two crowds in two scopes, each with its own two tokens.
 - `test/scenes/gsserved_blow.test.js` - the dungeon's player arm with the server live and without it, the client
   copy's scale, a frame while dead, and a lethal served blow through the player's door.
@@ -546,10 +598,14 @@ module the client does (`src/systems/loot/lootLevelGate.js`), never a copy.
 - `test/server/gameserver_shots.test.js` - the `shot` frame's bounds and its technique; BOW-HELD; a true shot
   rolled on the seat's sheet, landed and lodged; a wall, a miss and the trail; each refusal and the draw on the
   server's clock; a draw of 0; the rounds; a seat's technique; a Volley's fall and its refusals; a Piercing Shot
-  through its lane; a foe's loose, a hit, a miss and a body between; a stepped archer's shafts; the caps, the cost
-  and the grid's order; a shot over a socket.
-- `test/scenes/gsshots_client.test.js` - the frame the client sends, a technique's once; the shot to the server
-  and the shaft's blow dropped, and the relay's way with no server; the dungeon's loose; a served shaft landed
+  through its lane; a foe's loose, a hit, a miss and a body between; a stepped archer's shafts; the caps, their
+  refusal and `forget`, the cost and the grid's order; a step's nearest body, a foe's shaft past a trail; BOW-FAST
+  against the client's stamp, a technique and a gun left out; a Volley over a storey; a character's clocks across a
+  rejoin, and the memory's bounds; a seat that left; a malformed bow; the off hand; a ranger's path, served and on
+  its client; a shot over a socket.
+- `test/scenes/gsshots_client.test.js` - the frame the client sends, a technique's once, and the off hand's word;
+  the shot to the server and the shaft's blow dropped, and the relay's way with no server; the dungeon's loose, and
+  a loose foe's shaft rolled here; a drawn shaft out of its shooter at 60, 144 and 240 Hz; a served shaft landed
   once, and a local one.
 - `test/server/gameserver_pcaao.test.js` - a room's import stands PCAAO's hooks, at the switches the online page
   reads.
@@ -576,6 +632,13 @@ module the client does (`src/systems/loot/lootLevelGate.js`), never a copy.
   a party fights is no tougher on the server.
 - **The hit sound.** The client plays the hit sound for the weapon its own copy of the foe holds.
 - **A blow in flight.** A `harm` frame on a socket that closes is lost.
+- **A harm before its shaft.** A foe's `harm` goes as soon as the server's shaft strikes, and the client draws the
+  shaft when the foes frame tells it of the loose. A near shaft's hurt can land before its shaft is drawn.
+- **The player's other folds.** A seat's roll on the server holds its martial path and none of the client's other
+  folds of its own blows: weapon mastery, the sets, the loot's powers, the firmament and the champions. A seat with
+  one of them lands less on the server than on its own client.
+- **Cover.** The server's walls carry none of the client's cover, so a shaft the client sees stop on a flat can
+  still land on the server.
 - **A read that does not come.** A read the service refuses, or one past `SEAT_LATE_MS`, is not asked again. The
   seat stays on the sheet it stood on until it joins a room again. A record that comes late takes the sheet only:
   the body still moves on the stats the welcome held, and the home's taken-out pieces it names are not hidden.

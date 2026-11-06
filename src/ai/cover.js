@@ -627,14 +627,22 @@ export function coverDistance(collider, origin, dir, maxDist, sight = false, hol
  * step's `along`, in the step's own units), and the body tests run there first.
  * `cov` the cover's distance along the unit ray, `wall` the collider's, `reach` the step's reach (its length in unit
  * terms plus `radius`), `stepLen` |dir| x step. Answers { stop } - the distance it stops at (Infinity: it does not) -
- * and { advance } - the share of the step to take (1: all of it).
+ * and { advance } - the share of the step to take (1: all of it) - written into `out` where given (stepAt).
  */
-export function coverStep(cov, wall, reach, radius, stepLen, swept = false) {
-  if (swept) return coverStep(Math.min(cov, wall), Infinity, reach, radius, stepLen); // A swept shaft meets a wall by touch too
-  if (Number.isFinite(wall) && wall <= reach && !(cov < wall)) return { stop: wall, advance: 1 };
-  if (!(cov <= reach)) return { stop: Number.isFinite(wall) && wall <= reach ? wall : Infinity, advance: 1 };
-  if (cov <= radius + 1e-6) return { stop: cov, advance: 1 };
-  return { stop: Infinity, advance: stepLen > 1e-9 ? Math.min(1, (cov - radius) / stepLen) : 1 };
+export function coverStep(cov, wall, reach, radius, stepLen, swept = false, out = null) {
+  if (swept) return coverStep(Math.min(cov, wall), Infinity, reach, radius, stepLen, false, out); // A swept shaft meets a wall by touch too
+  if (Number.isFinite(wall) && wall <= reach && !(cov < wall)) return stepAt(out, wall, 1);
+  if (!(cov <= reach)) return stepAt(out, Number.isFinite(wall) && wall <= reach ? wall : Infinity, 1);
+  if (cov <= radius + 1e-6) return stepAt(out, cov, 1);
+  return stepAt(out, Infinity, stepLen > 1e-9 ? Math.min(1, (cov - radius) / stepLen) : 1);
+}
+
+/** A missile's step as `{ stop, advance }`: written into `out` where the caller keeps one, else a new one. */
+export function stepAt(out, stop, advance) {
+  if (!out) return { stop, advance };
+  out.stop = stop;
+  out.advance = advance;
+  return out;
 }
 
 /**

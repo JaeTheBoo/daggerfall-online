@@ -11,8 +11,8 @@
   {
     "name": "GROUNDBOLT-AUDIT-B1-ground-at-the-whole-reach",
     "file": "src/systems/flightStop.js",
-    "old": "  if (ground <= radius + GROUND_TOUCH_M) return { stop: ground, advance: 1 };",
-    "new": "  if (ground <= reach) return { stop: ground, advance: 1 };",
+    "old": "  if (ground <= radius + GROUND_TOUCH_M) return stepAt(out, ground, 1);",
+    "new": "  if (ground <= reach) return stepAt(out, ground, 1);",
     "tests": [
       "test/scenes/groundbolt.test.js"
     ]
@@ -29,8 +29,8 @@
   {
     "name": "GROUNDBOLT-AUDIT-B1-past-the-touch",
     "file": "src/systems/flightStop.js",
-    "old": "  return { stop: Infinity, advance: Math.min(met.advance, stepLen > 1e-9 ? Math.min(1, (ground - radius) / stepLen) : 1) };",
-    "new": "  return { stop: Infinity, advance: met.advance };",
+    "old": "  return stepAt(out, Infinity, Math.min(met.advance, stepLen > 1e-9 ? Math.min(1, (ground - radius) / stepLen) : 1));",
+    "new": "  return stepAt(out, Infinity, met.advance);",
     "tests": [
       "test/scenes/groundbolt.test.js"
     ]
