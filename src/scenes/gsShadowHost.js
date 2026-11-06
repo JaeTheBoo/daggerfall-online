@@ -3,8 +3,9 @@
 // its own walls and says when this client got ahead of it. Only a server whose welcome says it enforces moves the
 // player: its `fix` puts the body where the server last believed it, through the motor's own spawn, and its
 // `state` stands a door it refused as the room has it. A server that runs a dungeon's foes streams them here with
-// their blows at this player, and this client's blows on them go back (gsFoesHost.js). A changed relay id goes up
-// as `id`, so the foes that hunt this player name the id it answers to.
+// their blows at this player, and this client's blows on them go back (gsFoesHost.js), as do its casts, while their
+// spells at this player come down (gsMagicHost.js). A changed relay id goes up as `id`, so the foes that hunt this
+// player name the id it answers to.
 import { encodeFrame, placeOfCollider, placeFileName, readFix, IN_FRAMES_MAX, ACT_RECORDS_MAX, CLOSE_NO_WALLS } from '../net/gsWire.js';
 import { isWorldRoom, whoIdOf } from '../net/wire.js';
 import { gsAddressOf } from '../net/gsAddress.js';
@@ -13,6 +14,7 @@ import { timeScale } from '../systems/timeScale.js';
 import { JUMP_SPELL_MULTIPLIER } from '../systems/skills.js';
 import { runSpeedMult, footSpeedMult, flySpeedMult } from '../player/motor.js';
 import { createGsFoesHost } from './gsFoesHost.js';
+import { createGsMagicHost } from './gsMagicHost.js';
 import { gsSheetOf } from '../net/gsSheet.js';
 import { playerEntity } from '../characters/playerEntity.js';
 
@@ -93,14 +95,13 @@ export function createGsShadowHost(motor, session, modes = null, { mint = (room)
   /** The relay id the server's seat answers to: the hello's, then the last `id` frame's. */
   let named = null;
   const mirrored = new WeakSet();
-  const foes = createGsFoesHost(session, modes, {
-    send: (f) => {
-      if (!open) return false;
-      ws.send(JSON.stringify(f));
-      return true;
-    },
-    log,
-  });
+  const send = (f) => {
+    if (!open) return false;
+    ws.send(JSON.stringify(f));
+    return true;
+  };
+  const foes = createGsFoesHost(session, modes, { send, log });
+  const magic = createGsMagicHost(modes, { live: () => foes.live, send, entity });
   log(`[gs] on: dungeons and buildings shadow on ${playUrl}`);
 
   /** Door and platform records up to the server, as many frames as they need. */
@@ -157,7 +158,7 @@ export function createGsShadowHost(motor, session, modes = null, { mint = (room)
           log(`[gs] shadowing ${room}${enforce ? ': the server corrects movement' : ''}`);
           foes.welcome(frame.foes === true);
         } else if (frame.t === 'foes') foes.apply(frame.data);
-        else if (frame.t === 'harm') foes.harm(frame);
+        else if (frame.t === 'harm') foes.harm(frame, magic.landing);
         else if (frame.t === 'flag') log(`[gs] flagged: ${frame.why} ${frame.metres} m at ${frame.at.join(', ')}`);
         else if (frame.t === 'fix' && enforce) fix = readFix(frame) ?? fix;
         else if (frame.t === 'state' && enforce && Array.isArray(frame.a)) liveActions(modes)?.applyRemote(frame.a);

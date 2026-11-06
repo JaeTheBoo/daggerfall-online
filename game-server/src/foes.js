@@ -32,6 +32,10 @@ import { XF_WHOLE, XF_STANDING, REST_ASK_GAP_MS } from '../../src/systems/dungeo
 import { stockSheet } from './character.js';
 import { RestEncounters } from './restEncounters.js';
 import { installRoomMods, foeTexture } from './mods.js';
+import { magicFiles } from './magicFiles.js';
+import { RoomSpells } from './spells.js';
+import { take } from './bucket.js';
+import { entityIsParalyzed } from '../../src/systems/effects.js';
 
 /** A foe hunts the seat that struck it last for this long, whoever stands nearer. */
 export const STRUCK_BY_MS = 5000;
@@ -63,15 +67,6 @@ export function weaponOf(sheet) {
   } catch {
     return null;
   }
-}
-
-/** A token bucket: `n` tokens now, refilled at `rate` a second up to `most`. Takes one and answers true, or answers false. */
-function take(bank, nowMs, rate, most) {
-  bank.n = Math.min(most, bank.n + (Math.max(0, nowMs - bank.at) / 1000) * rate);
-  bank.at = nowMs;
-  if (bank.n < 1) return false;
-  bank.n -= 1;
-  return true;
 }
 
 export class RoomFoes {
@@ -109,6 +104,10 @@ export class RoomFoes {
     this.seats = new WeakMap();
     /** The rest encounters the room's seats asked for, which hunt beside the layout's foes and never respawn. */
     this.rest = new RestEncounters(this);
+    /** The seats' casts, the foes' own casts and the rounds of what lingers on a foe. */
+    this.spells = new RoomSpells(this);
+    /** The seats' bodies the last step hunted: `{ seat, feet }`. */
+    this.bodies = [];
   }
 
   /** Stands the layout's foes at a player's level, once; later calls get the same promise. */
@@ -122,6 +121,7 @@ export class RoomFoes {
     const { dungeon, location } = this.level;
     const blocks = dungeon.blocks.map((b) => ({ markers: b.layout.markers, waterLevel: b.layout.waterLevel, originX: b.originX, originZ: b.originZ }));
     const list = collectDungeonEnemies(blocks, { ...this.place, dungeonType: location.mapTableData.dungeonType, playerLevel, alternate: false });
+    this.spells.book = (await magicFiles({ log: this.log }))?.spellsByIndex ?? null;
     const built = [];
     for (const e of list) {
       try {
@@ -169,6 +169,7 @@ export class RoomFoes {
     entity.items = [];
     equipEnemy(entity, e.mobileType, playerLevel, this.rolls);
     const speed = () => liveStat(entity, 'speed');
+    let foe = null;
     const ai = new EnemyAI(collider, pos, (layoutFoeYawDeg(e) * Math.PI) / 180, {
       liveSpeed: speed,
       isHostile: e.reaction !== 'passive',
@@ -179,12 +180,15 @@ export class RoomFoes {
       spawnDistanceType: e.spawnDistanceType ?? 0,
       hasBowAttack: hasBowAttack(basics),
       vitals: () => entity,
+      ...this.spells.motorDeps(entity, () => foe),
     });
     const attack = new EnemyAttack({ liveSpeed: speed, playerLevel: () => this.playerLevel, rolls: this.rolls });
     attack.rangedAttack = hasBowAttack(basics);
     // The sprite the client draws: its damage frame is the moment a melee blow lands, as on the client.
     const mobile = new MobileUnit(e.mobileType, basics, (rec) => tex.getFrameCount(rec), this.rolls, gender);
-    return { i: -1, t: e.mobileType, gender, entity, ai, attack, mobile, dead: false, a: 0, swings: 0, target: null, scope: null, by: null, byMs: -Infinity, killedBy: null, killedMs: -Infinity, sent: null, maxSent: false, trail: new Float64Array(TRAIL_TICKS * 3), trailN: 0, banks: new WeakMap() };
+    foe = { i: -1, t: e.mobileType, gender, entity, ai, attack, mobile, dead: false, a: 0, swings: 0, target: null, scope: null, by: null, byMs: -Infinity, killedBy: null, killedMs: -Infinity, sent: null, maxSent: false, trail: new Float64Array(TRAIL_TICKS * 3), trailN: 0, banks: new WeakMap() };
+    this.spells.arm(foe);
+    return foe;
   }
 
   /** Once each RESPAWN_SWEEP_S, the dead foes past the dungeon's respawn time stand again, by the client host's own sweep. */
@@ -252,6 +256,7 @@ export class RoomFoes {
     this._respawn(nowMs);
     const bodies = [];
     for (const seat of players.values()) if (seat.shadow?.anchored && seat.shadow.motor) bodies.push({ seat, feet: seat.shadow.motor.pos });
+    this.bodies = bodies;
     for (const f of this.rest.size ? [...this.foes, ...this.rest.values()] : this.foes) {
       if (f.dead) continue;
       const j = (f.trailN++ % TRAIL_TICKS) * 3;
@@ -269,10 +274,15 @@ export class RoomFoes {
       // board of the seat it hunts, so the foes on one seat never hold back the foes on another.
       f.scope = body.seat;
       const feet = [body.feet[0], body.feet[1], body.feet[2]];
+      // A paralysed foe's brain holds it still, and it neither swings, casts nor moves its sprite, as on the client.
+      const held = f.entity.activeEffects?.length > 0 && entityIsParalyzed(f.entity);
       withTacticsScope(f.scope, () => {
-        f.ai.update(dt, feet, null);
+        f.ai.update(dt, feet, null, held);
+        if (held) return;
         f.attack.update(dt, f.ai, feet);
+        if (f.caster && f.ai.isHostile) this.spells.decide(f, body, dt);
       });
+      if (held) continue;
       const swung = f.attack.swingSeq !== f.swings;
       if (swung) {
         f.swings = f.attack.swingSeq;
@@ -280,6 +290,7 @@ export class RoomFoes {
       }
       this._animate(f, dt, swung, body, nowMs);
     }
+    this.spells.step(nowMs, dt);
   }
 
   /**
@@ -354,24 +365,31 @@ export class RoomFoes {
     return false;
   }
 
+  /** Whether no wall stands between two bodies' chests, the bodies' feet at `a` and `b`. */
   _clear(a, b) {
-    const from = [a[0], a[1] + CHEST_M, a[2]];
-    const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
+    return this.sees([a[0], a[1] + CHEST_M, a[2]], [b[0], b[1] + CHEST_M, b[2]]);
+  }
+
+  /** Whether no wall stands on the straight line from `p` to `q`. */
+  sees(p, q) {
+    const d = [q[0] - p[0], q[1] - p[1], q[2] - p[2]];
     const len = Math.hypot(d[0], d[1], d[2]);
     if (len < 1e-6) return true;
-    return !(this.level.collider.raycast(from, [d[0] / len, d[1] / len, d[2] / len], len) < len);
+    return !(this.level.collider.raycast(p, [d[0] / len, d[1] / len, d[2] / len], len) < len);
   }
 
   /**
    * A blow a seat claims on foe `hit.i`. A melee blow must reach and come no quicker than a swing can, and its
-   * damage is rolled here from the seat's own sheet; an arrow's or a spell's is the client's number, held to the
-   * wire's bound. Answers the damage that landed, or null for a blow refused.
+   * damage is rolled here from the seat's own sheet; an arrow's is the client's number, held to the wire's bound. A
+   * spell lands from the seat's `cast` frame alone (spells.js), so a spell's blow is refused. Answers the damage that
+   * landed, or null for a blow refused.
    * @param {any} seat @param {{ i: number, kind: string, dmg: number }} hit
    */
   hit(seat, hit, nowMs = this.nowMs) {
     const s = this._seat(seat, nowMs);
     const f = hit.xs ? this.rest.get(hit.i) : this.foes[hit.i];
     if (!f || f.dead) return null;
+    if (hit.kind === 'spell') return this._refuse(s);
     if (!take(s.bank, nowMs, HIT_HZ_MAX, HIT_HZ_MAX)) return this._refuse(s);
     let dmg = hit.dmg;
     if (hit.kind === 'melee') {
@@ -392,14 +410,19 @@ export class RoomFoes {
     return null;
   }
 
-  /** A landed blow: the foe turns on the striker and, if it stood passive, the room wakes with it. */
+  /**
+   * A landed blow: the foe turns on the striker and, if it stood passive, the room wakes with it. A blow with no seat
+   * (another foe's spell, or a round no player cast) turns nobody and credits nobody.
+   */
   _land(f, seat, dmg, nowMs) {
-    if (!f.ai.isHostile) makeEnemiesHostile(this.foes);
-    f.ai.makeEnemyHostileToAttacker(PLAYER_TARGET, seat.shadow?.motor?.pos ?? null);
-    f.by = seat;
-    f.byMs = nowMs;
-    if (!(dmg > 0)) return;
-    noteFighter(f, seat.account ?? seat, nowMs);
+    if (seat) {
+      if (!f.ai.isHostile) makeEnemiesHostile(this.foes);
+      f.ai.makeEnemyHostileToAttacker(PLAYER_TARGET, seat.shadow?.motor?.pos ?? null);
+      f.by = seat;
+      f.byMs = nowMs;
+    }
+    if (!(dmg > 0) || f.dead) return;
+    if (seat) noteFighter(f, seat.account ?? seat, nowMs);
     f.entity.health = Math.max(0, f.entity.health - dmg);
     if (f.entity.health > 0) return;
     f.dead = true;
@@ -428,10 +451,12 @@ export class RoomFoes {
     return answer;
   }
 
-  /** A seat's blows on this room's foes, for its leave line. */
+  /** A seat's blows and casts on this room's foes, for its leave line. */
   summary(seat) {
     const s = this.seats.get(seat);
-    return s ? `${s.landed} blows landed, ${s.refused} refused${s.asksRefused ? `, ${s.asksRefused} rest asks refused` : ''}` : '0 blows';
+    const casts = this.spells.summary(seat);
+    const blows = s ? `${s.landed} blows landed, ${s.refused} refused${s.asksRefused ? `, ${s.asksRefused} rest asks refused` : ''}` : '0 blows';
+    return casts ? `${blows}, ${casts}` : blows;
   }
 
   /** One foe's record, or null when nothing it streams changed since its last (every one when `full`). */
@@ -451,7 +476,12 @@ export class RoomFoes {
     if (f.gender === 'female') r.x = 1;
     if (isClassEnemyId(f.t) && Number.isInteger(e.level)) r.l = Math.max(0, Math.min(FOE_LEVEL_MAX, e.level));
     if (f.dead && f.killedBy?.rid && nowMs - f.killedMs <= KILLED_BY_MS) r.v = f.killedBy.rid;
-    const key = `${r.f},${r.y},${r.h},${r.d},${r.a},${r.m},${r.g},${r.v ?? ''}`;
+    // A caster's casts, as a room host streams them: each new count plays its spell's one-shot on every client.
+    if (f.caster) {
+      r.c = f.castN;
+      r.s = f.castIdx;
+    }
+    const key = `${r.f},${r.y},${r.h},${r.d},${r.a},${r.m},${r.g},${r.v ?? ''},${r.c ?? ''}`;
     if (!full && f.sent === key && f.maxSent) return null;
     if ((full || !f.maxSent) && !f.dead && Number.isFinite(e.maxHealth) && e.maxHealth >= 1) {
       r.k = Math.min(FOE_HEALTH_MAX, e.maxHealth);

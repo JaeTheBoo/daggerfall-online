@@ -98,6 +98,7 @@ import { spellHandUp, spellHandBusy, tellCastPending, CAST_PRESS } from '../comb
 import { KillFx, KillFxPass, KILL_FX_PROGRAMS, KFX_GHOST_S, KILL_FX_EDGE } from '../render/killFx.js';   // STOREFRONT: the kill effects, drawn by every host through this engine
 import { prefersReducedMotion } from '../systems/hitFlash.js';   // STOREFRONT: the viewer's less motion, read live
 import { setBatchDissolve } from '../systems/dissolve.js';   // STOREFRONT: a kill effect's ghost burnt away
+import { servedCasts } from '../systems/servedCasts.js';   // a game server that runs the foes lands my spells on them
 import '../systems/killEffects.js';   // STOREFRONT: my kills play the effect I wear, through this engine's door
 import { playStorefrontSound } from '../systems/storefrontSounds.js';   // STOREFRONT: a kill effect's own sound   // SPELL-HAND: a spell in the free hand beside a weapon - the swing is the weapon's
 export { CAST_PRESS };   // SPELL-HAND: the cast's own press, handed on - the hosts ask the magic door for it, never a two-hands module (TWO-HANDS, THE FOUR HOSTS)
@@ -858,6 +859,8 @@ export function createPlayerMagic({
     // RVN1 (Feud-Arc.md section 12): MY spell's landing goes in the fight's ledger by its element (a later round is
     // systems/effects.js's to write - the round sink's own law); a peer's (its stand-in caster) and a foe's never
     const mine = striker === playerEntity;
+    // A foe the game server runs takes my spell there, from the cast frame (scenes/gsMagicHost.js): nothing lands here.
+    if (mine && servedCasts()?.holds(foe, isPuppet)) return null;
     // RPT1026-FIGHTS (TRAP-TO-OWNER; a private report: Soul Trap on Daedra Lords in a party member's dungeon said
     // "Trap active." and never trapped a soul): MY CAST'S SOUL TRAP ON A FOE ANOTHER PLAYER RUNS is laid
     // where the foe lives. Landed here it lay on my copy - a puppet its runner's stream poses, whose death is the runner's
@@ -1235,6 +1238,7 @@ export function createPlayerMagic({
       giftFx(sp, bodyMid(mine));   // IMPACTFX
       return done(true);
     }
+    servedCasts()?.cast(sp, eye, dir, readiedFree);   // the game server is told of the release; the spend and the draw stay here
     const cast = newCast(cost);   // AUDIT SCHOOLS: this release's token, carried by every landing of it
     if (sp.rangeType === 0) {
       // S7: CasterOnly applies to SELF (Balyna's Balm heals) - no

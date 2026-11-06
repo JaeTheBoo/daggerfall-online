@@ -4,7 +4,8 @@
 // foes, and a blow on a layout foe goes to the game server, not to the relay's host. A foe's blow at this
 // player is rolled there too: its `harm` frame lands here, and the dungeon rolls none of its own. A rest's
 // encounter is the server's as well: the rest's ask goes up as a `rest` frame, where it would go to the
-// relay's host, and a blow on the encounter it stands goes to the server too.
+// relay's host, and a blow on the encounter it stands goes to the server too. A spell lands there from the cast frame
+// (gsMagicHost.js), so a spell's blow on those foes goes nowhere, and a foe's spell at this player comes as a `harm`.
 import { GS_FOE_OWNER, GS_HIT_KINDS, GS_HIT_DMG_MAX, readGsHarm } from '../net/gsWire.js';
 import { applyingOwnerTm } from '../net/ownerClock.js';
 import { foeDamageScaled, tellPlayerStruck } from '../combat/formulas.js';
@@ -77,6 +78,7 @@ export function createGsFoesHost(session, modes, { send, log = console.info }) {
     const own = relay.sendHit.bind(relay);
     relay.sendHit = (data) => {
       if (!live || !inDungeon() || !(layoutBlow(data) || encounterBlow(data))) return own(data);
+      if (data.kind === 'spell') return true;
       const hit = gsHitOf(data);
       return hit ? send(hit) : false;
     };
@@ -100,11 +102,16 @@ export function createGsFoesHost(session, modes, { send, log = console.info }) {
       if (!live || !inDungeon() || !data || typeof data !== 'object') return false;
       return applyingOwnerTm(data, () => !!modes.applyDungeonFoes(GS_FOE_OWNER, data));
     },
-    /** One `harm` frame: a foe's blow at this player, rolled on the server, landed once in the dungeon. */
-    harm(frame) {
+    /**
+     * One `harm` frame: a foe's blow at this player, rolled on the server, landed once in the dungeon. A spell's harm
+     * lands by `landing(harm)` (gsMagicHost.js), and one this client cannot land is dropped.
+     */
+    harm(frame, landing = null) {
       const harm = readGsHarm(frame);
       if (!live || !inDungeon() || !harm) return false;
-      return modes.dungeonCtx?.servedFoeBlow?.(harm) === true;
+      if (harm.sp == null && harm.bk == null) return modes.dungeonCtx?.servedFoeBlow?.(harm) === true;
+      const land = landing?.(harm);
+      return !!land && modes.dungeonCtx?.servedFoeBlow?.(harm, land) === true;
     },
     /** The socket closed or left the room: the dungeon steps its own foes again from where they stand. */
     stop() {

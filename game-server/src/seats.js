@@ -3,7 +3,7 @@
 // a seat behaves alike in both. A seat reaches its socket only through `conn`: `send(frame)` takes
 // any frame, `close(code, why)` ends it, and `open()` says whether the socket still stands.
 import { SIM_TICK_HZ } from '../../src/sim/index.js';
-import { readInputBatch, readStats, readGsHit, readGsRest, ACT_RECORDS_MAX, CLOSE_NO_WALLS } from '../../src/net/gsWire.js';
+import { readInputBatch, readStats, readGsHit, readGsRest, readGsCast, ACT_RECORDS_MAX, CLOSE_NO_WALLS } from '../../src/net/gsWire.js';
 import { whoIdOf } from '../../src/net/wire.js';
 import { MovementShadow } from './shadow.js';
 import { interiorKeyParts } from './interiors.js';
@@ -105,6 +105,12 @@ export function seatFrame(rooms, seat, text) {
     if (!hit) return seat.close(CLOSE_BAD_FRAME, 'bad hit');
     if (!seat.shadow) return undefined;
     return rooms.get(seat.roomKey)?.foes?.hit(seat, hit);
+  }
+  if (m.t === 'cast') {
+    const cast = readGsCast(m);
+    if (!cast) return seat.close(CLOSE_BAD_FRAME, 'bad cast');
+    if (!seat.shadow) return undefined;
+    return rooms.get(seat.roomKey)?.foes?.spells.cast(seat, cast);
   }
   if (m.t === 'rest') {
     const ask = readGsRest(m);

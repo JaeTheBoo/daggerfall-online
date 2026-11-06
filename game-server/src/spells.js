@@ -1,0 +1,353 @@
+// A dungeon's spells on the game server. A seat's cast is judged here from its record's book and landed on the room's
+// foes; what lingers on a foe runs its rounds here; and a foe that casts decides and casts here. Each rule is the
+// client's own module run on the server's bodies: the cost, the touch and the area, the save chain and the effects.
+// A missile flies on the flight core, which hands each landing back here (`flight`, `landAt` and `foeLandAt`).
+import { calculateCastCost } from '../../src/systems/spellcost.js';
+import { applySpell } from '../../src/systems/effects.js';
+import { pickTouchTarget, sweepFoes, sphereOverlapsCapsule, EXPLOSION_RADIUS, TOUCH_RANGE, PLAYER_BODY_RADIUS } from '../../src/systems/spellcast.js';
+import { castingLevel } from '../../src/systems/mentorMode.js';
+import { runMagicRoundsFor, CLASSIC_MINUTES_PER_SECOND } from '../../src/systems/worldTick.js';
+import { killIfAnyLiveStatZero, maxFatigue } from '../../src/systems/statMods.js';
+import { blowTaken } from '../../src/systems/blowTaken.js';
+import { assignEnemySpells } from '../../src/systems/enemySpells.js';
+import { silenceBlocksCast } from '../../src/systems/mysticism.js';
+import { EnemyCaster, hasMagickaToCast } from '../../src/characters/enemy/enemyCasting.js';
+import { CAST_RECOVER_S } from '../../src/combat/fpsSpellCasting.js';
+import { CAST_RATE_MAX } from '../../src/systems/castSpeed.js';
+import { CAPSULE_HEIGHT, EYE_HEIGHT } from '../../src/player/motor.js';
+import { spellKey } from '../../src/net/gsWire.js';
+import { take } from './bucket.js';
+import { stockSheet } from './character.js';
+
+/** The quickest one cast follows another: the cast's recovery at the fastest cast speed. */
+export const CAST_FLOOR_S = CAST_RECOVER_S / CAST_RATE_MAX;
+/** Casts a seat may bank, so a cast that comes a little early after a slow one still stands. */
+export const CAST_BANK = 2;
+/** How far a client's eye may stand from the eye of the body the server believes. */
+export const EYE_SLACK_M = 1;
+/** A magic round: one classic minute, as the client's clock runs it. */
+export const ROUND_MS = 1000 / CLASSIC_MINUTES_PER_SECOND;
+/** The most rounds one step catches up after a stall. */
+export const ROUNDS_AT_ONCE = 12;
+/** How near a foe's feet must stand to a touch's eye to be tried: the reach, the body and a trail's walk. */
+const TOUCH_NEAR_M = TOUCH_RANGE + 4;
+/** A sight line's end above a seat's feet, as the room's own sight lines run. */
+const CHEST_M = 1;
+
+const keys = new WeakMap();
+/** A spell's key, worked out once for each spell. */
+const keyOf = (spell) => {
+  let k = keys.get(spell);
+  if (k == null) keys.set(spell, (k = spellKey(spell)));
+  return k;
+};
+
+/** The spell a cast names in a book: the one at its place when the key agrees, else the first with its key, else null. */
+export function bookSpell(book, k, h) {
+  if (!Array.isArray(book)) return null;
+  if (book[k] && keyOf(book[k]) === h) return book[k];
+  return book.find((sp) => sp && keyOf(sp) === h) ?? null;
+}
+
+/** The middle of a foe's body, where its cast leaves from. */
+const centreOf = (f) => [f.ai.feet[0], f.ai.feet[1] + (f.ai.centreOffset ?? (f.ai.height ?? CAPSULE_HEIGHT) / 2), f.ai.feet[2]];
+
+export class RoomSpells {
+  /** @param {any} room the RoomFoes whose foes the spells land on. */
+  constructor(room) {
+    this.room = room;
+    /** SPELLS.STD by index, as the client's loader reads it: a foe's book comes from it. Null until the room stands. */
+    this.book = null;
+    /** The flight core's door for missiles, or null while there is none: `spell({ seat, shot, land })` and `foeSpell(...)`. */
+    this.flight = null;
+    /** Per seat: its cast bank, its magicka meter and its counts. */
+    this.seats = new WeakMap();
+    /** The foes that hold an effect. Only they run rounds, so a room with none pays nothing. */
+    this.held = new Set();
+    this.minute = 0;
+    this.roundAt = -Infinity;
+  }
+
+  _seat(seat, nowMs) {
+    let s = this.seats.get(seat);
+    if (!s) this.seats.set(seat, (s = { bank: { n: CAST_BANK, at: nowMs }, sheet: null, magicka: 0, cast: 0, landed: 0, refused: 0, short: 0 }));
+    return s;
+  }
+
+  _refuse(s, why) {
+    s.refused++;
+    return { refused: why };
+  }
+
+  /**
+   * A seat's cast, as its `cast` frame names it (gsWire.js readGsCast): the spell at `k` in its record's book with the
+   * key `h`, aimed down `d` from the eye `e`. A seat with no book casts nothing. The cast must come no quicker than the
+   * cast floor allows, and its cost is spent from the record's magicka. A cast past what the meter holds is counted
+   * and logged, not refused. Self lands nothing here, touch and area land now, and a missile goes to the flight core.
+   * Answers `{ landed }`, `{ flew }` or `{ refused }`.
+   */
+  cast(seat, cast, nowMs = this.room.nowMs) {
+    const s = this._seat(seat, nowMs);
+    const m = seat.shadow?.anchored ? seat.shadow.motor : null;
+    if (!m) return this._refuse(s, 'no body');
+    const spell = bookSpell(seat.sheet?.spells, cast.k, cast.h);
+    if (!spell) return this._refuse(s, 'not in the book');
+    if (!take(s.bank, nowMs, 1 / CAST_FLOOR_S, CAST_BANK)) return this._refuse(s, 'too soon');
+    this._spend(seat, s, spell);
+    s.cast++;
+    const level = castingLevel(seat.sheet);
+    const eye = this._eye(m.pos, cast.e);
+    if (spell.rangeType === 0) return { landed: 0 };
+    if (spell.rangeType === 1) {
+      const f = this._touch(eye, cast.d);
+      if (!f) return this._refuse(s, 'past reach');
+      this._strike(f, seat, spell, level);
+      s.landed++;
+      return { landed: 1 };
+    }
+    if (spell.rangeType === 3) {
+      const struck = sweepFoes(eye, EXPLOSION_RADIUS, this._live()).filter((f) => this.room._clear(m.pos, f.ai.feet));
+      for (const f of struck) this._strike(f, seat, spell, level);
+      s.landed += struck.length;
+      return { landed: struck.length };
+    }
+    if (spell.rangeType !== 2 && spell.rangeType !== 4) return this._refuse(s, 'no range');
+    const shot = { n: cast.n, spell, level, from: eye, dir: cast.d };
+    return { flew: !!this.flight?.spell?.({ seat, shot, land: (hit) => this.landAt(seat, shot, hit) }) };
+  }
+
+  /** The cast's cost off the seat's meter, which starts at its record's magicka and starts again with a new record. */
+  _spend(seat, s, spell) {
+    if (s.sheet !== seat.sheet) {
+      s.sheet = seat.sheet;
+      s.magicka = Number.isFinite(seat.sheet.magicka) ? seat.sheet.magicka : 0;
+    }
+    const cost = calculateCastCost(spell, seat.sheet, { online: true }).sp;
+    if (cost > s.magicka && s.short++ === 0) {
+      this.room.log(`spells: ${seat.name ?? '?'} in ${this.room.key} cast ${spell.name ?? spell.index} for ${cost} with ${Math.floor(s.magicka)} magicka left on its record`);
+    }
+    s.magicka = Math.max(0, s.magicka - cost);
+  }
+
+  /** The eye a cast leaves from: the client's when it stands near the believed body's, else the believed body's. */
+  _eye(feet, e) {
+    const eye = [feet[0], feet[1] + EYE_HEIGHT, feet[2]];
+    return e && Math.hypot(e[0] - eye[0], e[1] - eye[1], e[2] - eye[2]) <= EYE_SLACK_M ? e : eye;
+  }
+
+  /** The live foes: the layout's and the rest encounters'. */
+  _live() {
+    const out = [];
+    for (const f of this.room.foes) if (!f.dead) out.push(f);
+    if (this.room.rest.size) for (const f of this.room.rest.values()) if (!f.dead) out.push(f);
+    return out;
+  }
+
+  /**
+   * The foe a touch from `eye` down `dir` meets, by the client's touch pick, at the foe's feet now or anywhere on its
+   * trail (the half second a client's puppet lags it), with no wall between. Null when none is in reach.
+   */
+  _touch(eye, dir) {
+    const bodies = [];
+    for (const f of this._live()) {
+      const at = f.ai.feet;
+      if (Math.hypot(at[0] - eye[0], at[1] - eye[1], at[2] - eye[2]) > TOUCH_NEAR_M) continue;
+      const n = Math.min(f.trailN, f.trail.length / 3);
+      for (let k = -1; k < n; k++) bodies.push({ dead: false, ai: { feet: k < 0 ? at : f.trail.subarray(k * 3, k * 3 + 3), height: f.ai.height }, foe: f });
+    }
+    if (!bodies.length) return null;
+    return pickTouchTarget(eye, dir, bodies, (c) => this.room.sees(eye, c))?.foe ?? null;
+  }
+
+  /**
+   * A seat's spell landed on foe `f` through the client's chain (absorption, reflection, resistance, the save), on
+   * the server's entity. Its damage lands as the seat's blow, a pacify turns the brain, and a spell the foe reflects
+   * goes back to the seat as a `harm` frame naming the seat's own spell, for its client to land on itself.
+   */
+  _strike(f, seat, spell, level) {
+    if (f.dead) return null;
+    const sinks = this._sinks(f, seat, seat.sheet, spell.element ?? null);
+    const r = applySpell(spell, level, f.entity, sinks, this.room.rolls, { entity: seat.sheet, sinks: {} });
+    if (r?.pacify && !f.entity.pacifyImmune) f.ai.isHostile = false;
+    const bk = r?.reflected ? seat.sheet.spells.indexOf(spell) : -1;
+    if (bk >= 0) seat.send?.({ t: 'harm', i: f.i, dmg: 0, bk, bh: keyOf(spell), sl: level, ...(f.enc ? { xs: 1 } : {}) });
+    this._hold(f, seat);
+    return r;
+  }
+
+  /** A foe's spell landed on foe `t` (the caster itself for a self spell), as the client lands one foe's spell on another. */
+  _strikeFoe(t, f, spell) {
+    if (t.dead) return null;
+    const caster = { entity: f.entity, sinks: this._sinks(f, null, f.entity, spell.element ?? null) };
+    const sinks = t === f ? caster.sinks : this._sinks(t, null, f.entity, spell.element ?? null);
+    const r = applySpell(spell, f.entity.level, t.entity, sinks, this.room.rolls, caster);
+    if (r?.reflected && t !== f) applySpell(spell, f.entity.level, f.entity, caster.sinks, this.room.rolls, caster, { reflectedCount: 1 });
+    this._hold(t, null);
+    this._hold(f, null);
+    return r;
+  }
+
+  /**
+   * The sinks a spell on foe `f` lands through, as the client's foe sinks are. Damage at a landing is weighed by what
+   * the foe takes (blowTaken) and lands as `seat`'s blow. A round's lands as the blow of the last seat whose spell
+   * stuck to the foe when a player cast it, else as no one's.
+   */
+  _sinks(f, seat, striker, element) {
+    const e = f.entity;
+    return {
+      hurt: (n, o) => {
+        const round = !!o?.round;
+        const d = o?.whole || round ? n : blowTaken(n, striker, e, null, { kind: 'spell', element });
+        this.room._land(f, round ? (o.fromPlayer ? (f.fxBy ?? null) : null) : seat, d, this.room.nowMs);
+      },
+      heal: (n) => {
+        if (n > 0 && !f.dead) e.health = Math.min(e.maxHealth ?? Infinity, e.health + n);
+      },
+      drainMagicka: (n) => {
+        if (n > 0) e.magicka = Math.max(0, (e.magicka ?? 0) - n);
+      },
+      restoreMagicka: (n) => {
+        if (n > 0) e.magicka = Math.min(e.maxMagicka ?? Infinity, (e.magicka ?? 0) + n);
+      },
+      drainFatigue: (n) => {
+        if (n > 0) e.fatigue = Math.max(0, (e.fatigue ?? 0) - n);
+      },
+      restoreFatigue: (n) => {
+        if (n > 0) e.fatigue = Math.min(maxFatigue(e), (e.fatigue ?? 0) + n);
+      },
+    };
+  }
+
+  /** A foe that holds an effect runs rounds from now on, and the seat whose spell stuck is whose blows they land. */
+  _hold(f, seat) {
+    if (f.dead || !f.entity.activeEffects?.length) return;
+    if (seat) f.fxBy = seat;
+    this.held.add(f);
+    if (this.roundAt === -Infinity) this.roundAt = this.room.nowMs + ROUND_MS;
+  }
+
+  /**
+   * One tick for the foes that hold an effect: each classic minute their rounds run by the client's round rule, and a
+   * live stat drained to nothing kills, as the client checks each frame. A foe that holds nothing more, or died, drops
+   * out. A room with no such foe returns at once.
+   */
+  step(nowMs, dt) {
+    if (!this.held.size) return;
+    let rounds = 0;
+    if (nowMs >= this.roundAt) {
+      rounds = Math.min(ROUNDS_AT_ONCE, 1 + Math.floor((nowMs - this.roundAt) / ROUND_MS));
+      this.roundAt = Math.max(this.roundAt + rounds * ROUND_MS, nowMs);
+    }
+    const from = this.minute;
+    this.minute += rounds;
+    for (const f of this.held) {
+      if (!f.dead) {
+        const sinks = this._sinks(f, null, null, null);
+        if (rounds) runMagicRoundsFor(f.entity, from, from + rounds, { sinks, rolls: this.room.rolls });
+        if (!f.dead) killIfAnyLiveStatZero(f.entity, sinks, dt);
+      }
+      if (f.dead || !f.entity.activeEffects?.length) this.held.delete(f);
+    }
+    if (!this.held.size) this.roundAt = -Infinity;
+  }
+
+  /** A foe built with its kind's spells and magicka, as the client's build gives them, and a caster when it has any. */
+  arm(foe) {
+    foe.castN = 0;
+    foe.castIdx = 0;
+    foe.caster = null;
+    if (!this.book) return;
+    assignEnemySpells(foe.entity, this.book);
+    if (foe.entity.spells?.length) foe.caster = new EnemyCaster(foe.entity, this.room.rolls);
+  }
+
+  /** The motor's two spell questions, as the client's build wires them. Only a flight core casts at range. */
+  motorDeps(entity, foeOf) {
+    return {
+      canCastRangedSpell: () => !!this.flight?.foeSpell && !!foeOf()?.caster?.canCastRangedSpell(),
+      hasMagickaToCast: () => hasMagickaToCast(entity),
+    };
+  }
+
+  /** A caster's choice, made in its tactics scope after its attack steps, as the client's frame makes it: at the seat it hunts. */
+  decide(f, body, dt) {
+    body.seat.sheet ??= stockSheet();
+    const dec = f.caster.update(dt, f.ai, f.attack, body.feet, body.seat.sheet);
+    if (dec) this._foeCast(f, dec.spell, body.seat);
+  }
+
+  /**
+   * A foe's cast, as castEnemySpell runs it: the silence gate, the price off the seat it aims at, the foe's magicka
+   * spent, and the cast streamed (`c`, `s`) for every client's one-shot. Self lands on the foe; touch is the touch pick
+   * from the foe's middle at the seat; an area around it meets every body in the sphere with no wall between. A seat
+   * it meets is told by a `harm` frame naming the spell, which its client lands. A ranged spell with no flight core is
+   * let go: nothing spent, nothing streamed.
+   */
+  _foeCast(f, spell, seat) {
+    const ranged = spell.rangeType === 2 || spell.rangeType === 4;
+    if ((ranged && !this.flight?.foeSpell) || silenceBlocksCast(f.entity)) return;
+    const cost = calculateCastCost(spell, seat.sheet, { portMods: false, online: true }).sp;
+    f.entity.magicka = Math.max(0, (f.entity.magicka ?? 0) - cost);
+    f.castN = (f.castN + 1) & 0xffff;
+    f.castIdx = spell.index | 0;
+    const from = centreOf(f);
+    if (spell.rangeType === 0) this._strikeFoe(f, f, spell);
+    else if (spell.rangeType === 1) {
+      if (this._touchesSeat(from, seat)) this._harm(seat, f, spell);
+    } else if (spell.rangeType === 3) this._burst(f, spell, from, f);
+    else this.flight.foeSpell({ foe: f, seat, spell, level: f.entity.level, from, land: (hit) => this.foeLandAt(f, spell, hit) });
+  }
+
+  /** Whether a touch from `from` toward the seat's middle meets its body within reach, with no wall between. */
+  _touchesSeat(from, seat) {
+    const m = seat.shadow?.anchored ? seat.shadow.motor : null;
+    if (!m) return false;
+    const d = [m.pos[0] - from[0], m.pos[1] + CAPSULE_HEIGHT / 2 - from[1], m.pos[2] - from[2]];
+    const len = Math.hypot(d[0], d[1], d[2]) || 1;
+    const body = { dead: false, ai: { feet: m.pos, height: CAPSULE_HEIGHT, radius: PLAYER_BODY_RADIUS } };
+    return !!pickTouchTarget(from, [d[0] / len, d[1] / len, d[2] / len], [body], (p) => this.room.sees(from, p));
+  }
+
+  /** A foe's spell at a seat: one `harm` frame naming the spell and its level, which the seat's client lands. */
+  _harm(seat, f, spell) {
+    seat.send?.({ t: 'harm', i: f.i, dmg: 0, sp: spell.index, sl: f.entity.level, ...(f.enc ? { xs: 1 } : {}) });
+  }
+
+  /** A foe's area spell going off at `at`: every seat the room stepped and every foe but `skip` in the sphere, no wall between. */
+  _burst(f, spell, at, skip = null) {
+    for (const b of this.room.bodies) {
+      const chest = [b.feet[0], b.feet[1] + CHEST_M, b.feet[2]];
+      if (sphereOverlapsCapsule(at, EXPLOSION_RADIUS, b.feet, CAPSULE_HEIGHT, PLAYER_BODY_RADIUS) && this.room.sees(at, chest)) this._harm(b.seat, f, spell);
+    }
+    for (const t of sweepFoes(at, EXPLOSION_RADIUS, this._live())) if (t !== skip && this.room.sees(at, centreOf(t))) this._strikeFoe(t, f, spell);
+  }
+
+  /**
+   * Where a seat's missile landed, for the flight core's hit handler: on the foe it struck (`{ foe }`), or for an
+   * area at range where it burst (`{ point }`), each foe in the sphere with no wall between. `shot` is what `cast`
+   * handed the flight. Answers how many foes it landed on.
+   */
+  landAt(seat, shot, { foe = null, point = null } = {}) {
+    if (foe) return this._strike(foe, seat, shot.spell, shot.level) ? 1 : 0;
+    if (!point || shot.spell.rangeType !== 4) return 0;
+    const struck = sweepFoes(point, EXPLOSION_RADIUS, this._live()).filter((f) => this.room.sees(point, centreOf(f)));
+    for (const f of struck) this._strike(f, seat, shot.spell, shot.level);
+    return struck.length;
+  }
+
+  /**
+   * Where a foe's missile landed, for the flight core: on a seat (`{ seat }`), on another foe (`{ foe }`), or for an
+   * area at range where it burst (`{ point }`), every body in the sphere as `_burst` meets it.
+   */
+  foeLandAt(f, spell, { seat = null, foe = null, point = null } = {}) {
+    if (seat) this._harm(seat, f, spell);
+    else if (foe) this._strikeFoe(foe, f, spell);
+    else if (point && spell.rangeType === 4) this._burst(f, spell, point);
+  }
+
+  /** A seat's casts in this room, for its leave line, or '' for a seat that cast none. */
+  summary(seat) {
+    const s = this.seats.get(seat);
+    return s ? `${s.cast} casts, ${s.landed} landed, ${s.refused} refused${s.short ? `, ${s.short} past the record's magicka` : ''}` : '';
+  }
+}

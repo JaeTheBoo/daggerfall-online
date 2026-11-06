@@ -9,6 +9,7 @@ import { computeEnchantmentMods } from '../../src/systems/enchantments.js';
 import { computeEntityMods } from '../../src/systems/entityMods.js';
 import { motorStats } from '../../src/scenes/shared.js';
 import { jumpSpeedMultiplier, isEnhancedJumping, JUMP_SPELL_MULTIPLIER } from '../../src/systems/skills.js';
+import { magicFiles } from './magicFiles.js';
 
 /** The folds that register themselves on import; the client loads them all before a save is read. */
 const FOLDS = ['arcanePowers', 'eliteGates/spireVestiges', 'firmamentPowers', 'legacy/heirloom', 'loot/lootPowers', 'loot/lootRarity', 'martialPowers', 'revenant/revenant', 'sigil/sigilSetPowers'];
@@ -47,10 +48,11 @@ export function stockSheet() {
 
 /**
  * The motor stats of a saved realm character, its level and its restored sheet (for the server to roll its
- * blows), or null when the save does not restore.
+ * blows and judge its casts: a stock spell in its book is the SPELLS.STD record), or null when the save does not restore.
  */
 export async function recordStats(saveText) {
   await foldsLoaded();
+  const spellsByIndex = (await magicFiles())?.spellsByIndex ?? null;
   let snap = null;
   try {
     snap = JSON.parse(saveText);
@@ -59,7 +61,7 @@ export async function recordStats(saveText) {
   }
   const entity = blankSheet();
   try {
-    if (!restorePlayer(entity, snap)) return null;
+    if (!restorePlayer(entity, snap, spellsByIndex)) return null;
     computeEnchantmentMods(entity);
     computeEntityMods(entity);
   } catch {

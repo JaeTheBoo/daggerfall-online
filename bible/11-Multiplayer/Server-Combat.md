@@ -7,7 +7,8 @@ starts with `GS_FOES=1` and the player joins it. A page joins with `?gs=`, or on
 
 The server stands the foes and steps their AI on its own walls. It rolls each melee blow a player claims on them,
 and each melee blow a foe swings at the seat it hunts. It also stands the encounter that breaks a player's rest.
-Arrows, spells and loot are still the clients' work (Open, below).
+It lands each spell a player casts at its foes by touch or around the player, and it casts its foes' spells.
+Arrows, spells in flight and loot are still the clients' work (Open, below).
 
 ## How it works
 
@@ -140,8 +141,9 @@ and the striker is counted as one of the players fighting the foe (`noteFighter`
 names the killer's relay id in `v` for `KILLED_BY_MS`, as the client host's record does. The killer's client then
 credits the kill and stands the corpse as it does for any room host's foe.
 
-An arrow's or a spell's blow carries the client's number in `dmg`, held to `GS_HIT_DMG_MAX`. The server does not
-judge those yet. Any other kind is refused.
+An arrow's blow carries the client's number in `dmg`, held to `GS_HIT_DMG_MAX`. The server does not judge it yet.
+A `hit` of kind `spell` is refused, since a spell lands from its `cast` alone (Spells, below). Any other kind is
+refused.
 
 ## The seat's relay id
 
@@ -242,6 +244,103 @@ Each blow is the classic swing. The brain winds up a telegraphed blow only at th
 (`noteLocalPlayer`, `src/ai/tactics.js`), and the server notes none. `RoomFoes.blow` answers a landed wind-up's
 verdict and weighs it by `blowScaled` (`src/ai/foeBlows.js`), but no wind-up comes (Open).
 
+## Spells
+
+`game-server/src/spells.js` `RoomSpells` runs a room's spells beside its `RoomFoes`. Each rule is the client's own
+module, run on the server's bodies and on the room's dice.
+
+**The book.** `game-server/src/magicFiles.js` `magicFiles` reads SPELLS.STD and MAGIC.DEF once a thread, from
+`ARENA2_PATH`, through the client's own `loadMagicRegistries` (`src/scenes/shared.js`). Every room shares the load.
+It installs the online mods first, so their spells are in the list, as on a client. A foe's spells come from it.
+`recordStats` restores a record with it (`restorePlayer`), so a record's stock spell is SPELLS.STD's own and a made
+spell comes whole. A seat with no record has no spells, so it casts nothing on the server.
+
+**A player's cast.** At each release the client sends a `cast` frame: the cast's number, the spell's place in the
+book, its key, the eye and the aim. The key (`spellKey`) is a hash of what the spell does: its range, its element
+and its effects. The wire never carries a spell. `RoomSpells.cast` finds it in the record's book at its place, or
+else by its key (`bookSpell`), so a book that changed since its save still finds it. The server refuses a cast:
+
+- **not in the book**: the record holds no spell with that key, or there is no record.
+- **too soon**: past a bank of `CAST_BANK` casts, refilled one every `CAST_FLOOR_S`, the cast's recovery at the
+  quickest cast speed.
+- **past reach**: a touch that meets no foe.
+
+**The cost.** A cast's cost is `calculateCastCost` at the online prices, from the seat's sheet. It comes off a
+meter that starts at the record's magicka. The meter refuses nothing and does not fill again: the record's magicka
+is the client's last save, and the client still spends its own. The server counts each cast past the meter, logs
+the first, and names the count in the seat's leave line.
+
+**Where it lands.** The eye is the client's while it stands within `EYE_SLACK_M` of the believed body's eye. Else
+it is the believed body's.
+
+- **Self**: on the player, on the client. The server lands nothing.
+- **Touch**: `pickTouchTarget` (`src/systems/spellcast.js`) down the aim, against each foe within `TOUCH_NEAR_M`,
+  at its place now and along its trail, with a clear line from the eye.
+- **Around the caster**: each foe `sweepFoes` finds within `EXPLOSION_RADIUS` of the eye, with a clear line at
+  chest height from the body.
+- **At range**: the flight core's (A spell in flight, below). With no flight core, the server lands nothing.
+
+**The landing.** Each foe met takes `applySpell` (`src/systems/effects.js`) with the seat's sheet as the caster:
+absorption, reflection, resistance and the save, as on a client. Its damage is weighed by `blowTaken` and lands
+through the room's `_land`, as a blow does. So it wakes the foe, turns it on the seat and names the killer. A pacify
+makes the foe not hostile, unless its kind is immune. A paralysed foe does not walk, swing or cast: its motor only
+lets it fall, as on a client. A spell the foe reflects goes back to the seat in a `harm` frame that names the
+seat's own spell, and the client lands it on its player.
+
+**Effects over time.** A foe that holds an active effect joins `RoomSpells.held`. `RoomSpells.step` runs their
+rounds once each classic minute (`ROUND_MS`), at most `ROUNDS_AT_ONCE` after a stall, through the client's
+`runMagicRoundsFor` and `killIfAnyLiveStatZero`. A round's damage is the blow of the last seat whose spell stuck to
+the foe, when a player cast it, and nobody's otherwise. A foe that holds nothing more drops out. A room with no such
+foe pays one check a tick, about 5 ns.
+
+**A foe's cast.** A foe of a casting kind gets its spells and its magicka from `assignEnemySpells`, as the client's
+build gives them, and an `EnemyCaster` (`src/characters/enemy/enemyCasting.js`). While it hunts a seat, the caster
+decides each tick after its attack steps, as on a client. A cast passes the silence gate, and its cost, priced from
+the seat's sheet, comes off the foe's magicka. The foe's record then carries `c`, the cast's number, and `s`, its
+spell, so every client plays the cast. Where it lands:
+
+- **Self**: on the foe, on the server.
+- **Touch**: a cast from the foe's middle at the seat's capsule (`pickTouchTarget`), with a clear line. When it
+  meets, the seat gets one `harm` frame with `sp`, the spell's index, and `sl`, the foe's level.
+- **Around the foe**: each seat whose capsule the sphere meets, with a clear line to its chest, gets a `harm` frame.
+  Each other foe in the sphere with a clear line takes the spell on the server.
+- **At range**: only with a flight core. With none, the motor's `canCastRangedSpell` answers no, and the foe does
+  not choose such a spell.
+
+A monster hit's spell rider comes on the melee `harm` frame, in `mh`.
+
+**Who rolls a foe's spell on a player.** The player's client, on its own player. The server decides the spell, the
+moment and the reach, and spends the foe's magicka. The client lands `sp` at `sl` with `applySpellToPlayer`,
+through the dungeon's `servedFoeBlow`. The reasons: the player's live buffs, resistances and reflection are on the
+client, not in the record. The effects over time a spell starts must run in the player's own list. The melee
+riders land this way too, and the client lands its own health.
+
+**The client.** `src/scenes/gsMagicHost.js` is wired by `gsShadowHost.js`, so no host grows. While the server runs
+the room's foes, it opens `src/systems/servedCasts.js` to the cast engine (`src/scenes/hostMagic.js`):
+
+- A release still spends and draws, and it sends its `cast`. A free cast, such as an item's, sends none.
+- A spell of the player's lands on no layout foe or rest encounter here, and no spell `hit` goes up.
+- A spell on the player, an owned foe or a companion lands on the client.
+- A server foe's streamed cast plays its one-shot alone. Its spell comes in the `harm` frame.
+
+A `harm` frame with `sp` lands the foe's spell. One with `bk` and `bh` lands the player's own spell at that place
+and key, if the book still holds it. A spell the client does not know is dropped. With no game server the door
+stays shut, and the cast engine lands every spell on the client.
+
+**A spell in flight.** The server flies no missile. `RoomSpells.flight` is the flight core's door, null until one
+is wired:
+
+- `flight.spell({ seat, shot, land })` takes a seat's spell at range. `shot` holds the cast's number, the spell,
+  its level, the eye and the aim. When the missile meets a foe, the core calls `land({ foe })`. An area at range
+  calls `land({ point })` where it bursts. `RoomSpells.landAt` lands it as a touch or an area lands.
+- `flight.foeSpell({ foe, seat, spell, level, from, land })` takes a foe's spell at range. The core calls
+  `land({ seat })`, `land({ foe })` or `land({ point })`, and `RoomSpells.foeLandAt` lands it as a foe's touch or
+  area lands.
+
+**The cost of spells.** Measured on the box with one body in the castle (`dungeon:m9570447`, 103 foes, 86 of them
+casters): about 0.19 ms a tick at p50 and 0.37 ms at p99, about 0.006 ms more at p50 than with no spells. That is
+mostly each caster's choice. With 30 foes each holding a burn, a tick costs about 0.012 ms more.
+
 ## The wire
 
 The frames go over the game server's own socket. The relay carries none of them.
@@ -250,16 +349,23 @@ The frames go over the game server's own socket. The relay carries none of them.
 |---|---|---|
 | `hello` | up | adds `id`, the player's relay id, so a foe's target names this seat. Adds `sheet`: `sk` the skills of the weapon in hand, HandToHand, CriticalStrike and Dodging, `st` Strength, Agility and Luck, `w` the weapon in hand as [template, material] (absent for a bare hand). The server reads it only for a seat with no record, and only where it is weaker than the raised sheet. A malformed one is no claim. |
 | `welcome` | down | adds `foes: true` when the server runs this room's foes. |
-| `foes` | down | the room host's foes frame (`n`, `k`, `f`, `tm`, and `lc` when full), keyed `dungeon:<locationId>`. `x` carries the rest encounters, and a full frame sets `xf`: `XF_WHOLE`, or `XF_STANDING` once the room has forgotten a body. Every `GS_FOES_MS` while something changed; a full one after a join and every `FOES_FULL_MS`. |
-| `hit` | up | `i` the layout foe, `kind` melee, arrow or spell, `dmg` for an arrow or a spell. With `xs` 1, `i` is a rest encounter's number. |
+| `foes` | down | the room host's foes frame (`n`, `k`, `f`, `tm`, and `lc` when full), keyed `dungeon:<locationId>`. `x` carries the rest encounters, and a full frame sets `xf`: `XF_WHOLE`, or `XF_STANDING` once the room has forgotten a body. A caster's record carries `c`, its cast's number, and `s`, the spell's index. Every `GS_FOES_MS` while something changed; a full one after a join and every `FOES_FULL_MS`. |
+| `hit` | up | `i` the layout foe, `kind` melee or arrow, `dmg` for an arrow. With `xs` 1, `i` is a rest encounter's number. The server refuses a `hit` of kind `spell`. |
+| `cast` | up | a player's release: `n` the cast's number, `k` the spell's place in the record's book, `h` its key (`spellKey`), `e` the eye, `d` the aim. |
 | `rest` | up | `rs`, a rest's ask as the act frame carries it: `t` the species, `lo` and `hi` the band, `v` the sight test, `f` the feet, `y` the yaw and `s` the spot the asker's placement found, which the server does not read. |
 | `id` | up | `id`, the player's relay id, when it is no longer the one the hello named. The seat answers to it from then on. |
-| `harm` | down | to the struck seat alone: `i` the foe, `dmg` the damage it dealt (0 a miss), `far` 1 when the swing did not reach, `mh` each monster hit that set off its rider (at most `GS_HARM_HITS_MAX`), `pt` the poison its blade dosed, `bp` the body part it struck. `xs` 1 when the foe is a rest encounter. |
+| `harm` | down | to the struck seat alone: `i` the foe, `dmg` the damage it dealt (0 a miss), `far` 1 when the swing did not reach, `mh` each monster hit that set off its rider (at most `GS_HARM_HITS_MAX`), `pt` the poison its blade dosed, `bp` the body part it struck. `xs` 1 when the foe is a rest encounter. A spell carries `sp`, the foe's spell's index, or `bk` and `bh`, the place and key of the player's own spell the foe reflected, and `sl`, the level it was cast at. |
 
 Each record is one the relay's `validFoeRecord` takes. Its `g` is the relay id of the seat the foe hunts, or
 empty. A foe's maximum health rides `k` once, and again on each full frame. The client reads a `harm` frame with
 `readGsHarm`, which holds `dmg` and each hit to `GS_HIT_DMG_MAX`, `pt` to the poisons the relay's hits carry, and
-`bp` to the body's parts (`NUMBER_BODY_PARTS`). A frame with no `bp` reads as -1, no part.
+`bp` to the body's parts (`NUMBER_BODY_PARTS`). A frame with no `bp` reads as -1, no part. It holds `sp` under
+`GS_SPELL_INDEX_MAX`, `bk` under `GS_BOOK_MAX`, `bh` to 32 bits and `sl` to 1 through `FOE_LEVEL_MAX`. A frame with
+both a foe's spell and a reflected one is refused.
+
+The server reads a `cast` with `readGsCast`. It holds `n` to `GS_CAST_N_MAX`, `k` under `GS_BOOK_MAX`, `h` to 32
+bits and `e` within the world's coordinates. The aim must be between half and one and a half long, and is made a
+unit. A malformed cast closes the socket with 4002. A cast from a seat with no body lands nothing.
 
 ## How the client shows it
 
@@ -273,6 +379,7 @@ empty. A foe's maximum health rides `k` once, and again on each full frame. The 
   owned foe or a companion still goes to the relay. A blow the socket refuses stays in the client's blow queue
   (`src/net/hitPend.js`).
 - A rest's ask goes to the server as a `rest` frame, not to the relay's host.
+- A spell's release goes to the server as a `cast` frame, and the spell lands on no layout foe here (Spells, above).
 - A puppet's blow at this player rolls nothing on this client. The server's `harm` frame lands through the
   dungeon's `servedFoeBlow` instead, on a layout foe, a surplus puppet or a rest encounter the server streams.
 
@@ -351,6 +458,20 @@ on it, stay on its own screen. A relay with no `GAME_SERVER_FOES`, as on live, d
 | The encounter's level | The player's level | **Departure**, the room host's rule: the room's level, as a host builds an asked encounter at its own. |
 | An ask | None: one player, one rest | **Departure.** One ask a `REST_ASK_GAP_MS` for each account, its feet by the believed body, none before the layout stands. At most `ASKER_STANDING_MAX` of an account's and `SHARED_FOES_MAX` of the room's held. |
 | A dead encounter | Stays dead | Kept. The respawn sweep reads only the layout's foes. **Departure.** Past `SHARED_FOES_MAX` the room forgets the body that died first, once a frame has told its death. |
+| A player's spell on a foe | `EntityEffectManager.cs` `CastReadySpell` and `AssignBundle`, `FormulaHelper.SavingThrow` | Kept, rolled on the server on its own foe through the client's `applySpell`, from the record's book. |
+| A seat with no record | None: every DFU player has its own spellbook | **Departure.** It casts nothing on the server. |
+| The cast's pace | The cast animation | **Departure.** A bank of `CAST_BANK` casts a seat, refilled every `CAST_FLOOR_S`. |
+| Magicka | `CastReadySpell` refuses a spell the caster cannot pay | **Departure.** The server's meter starts at the record's magicka and does not fill again, so it refuses nothing. It counts and logs each cast past it. The client spends and refuses its own. |
+| A player's touch | `DaggerfallMissile.cs` `DoTouch`: a sphere cast from the caster, `TouchRange` long | Kept, through `pickTouchTarget`. **Departure.** It leaves from the client's eye, held within `EYE_SLACK_M` of the believed body's, and meets a foe anywhere on its trail. |
+| An area around the caster | `DaggerfallMissile.cs` `DoAreaOfEffect`: an overlap sphere, through walls | **Departure.** The sphere meets only a body with a clear line from its middle, for a player's cast and a foe's. |
+| A spell over time | `EntityEffectManager.cs` `DoMagicRound`, each classic minute | Kept, through `runMagicRoundsFor` on the server's clock and dice. **Departure.** A round's damage is the blow of the last seat whose spell stuck to the foe. |
+| A pacify and a paralysis | The Calm effects end the foe's hostility; a paralysed entity cannot act | Kept, on the server's own brain. |
+| Reflection | `EntityEffectManager.cs` `TryReflection` sends the spell back at its caster | Kept. **Departure.** A player's spell a server foe reflects comes back in a `harm` frame, and the client lands it. |
+| A spell's `hit` | None | **Departure.** Refused: a spell lands from its `cast` alone. |
+| A foe's cast | `EnemyMotor.cs` `DoTouchSpell` and `CanCastRangedSpell` | Kept: the client's `EnemyCaster`, deciding on the server, its cost priced from the seat's sheet as a client prices it from its player. **Departure.** It never chooses a spell at range while no flight core runs. |
+| A foe's touch | `DaggerfallMissile.cs` `DoTouch`, a sphere cast | Kept: the server casts it at the seat's capsule. The client flies a foe's touch as a short missile. |
+| A foe's area | `DoAreaOfEffect` on every entity in the sphere | Kept: it lands on each seat and each other foe in it, under the wall rule above. |
+| A foe's spell on a player | `EntityEffectManager.cs` on the player's own entity | **Departure.** The server decides it and spends the foe's magicka. The client rolls its landing on its own player, from the `harm` frame. |
 
 ## Loot on the server: the plan
 
@@ -374,8 +495,13 @@ module the client does (`src/systems/loot/lootLevelGate.js`), never a copy.
 ## Code and tests
 
 - `game-server/src/foes.js` - `RoomFoes`: the roster, the tick, the judgement, a foe's blow and the stream.
-- `game-server/src/seats.js` - stands the room's foes on a welcome, hands each `hit` and `rest` to them, and renews
-  the seat's relay id (`renewRid`).
+- `game-server/src/seats.js` - stands the room's foes on a welcome, hands each `hit`, `rest` and `cast` to them,
+  and renews the seat's relay id (`renewRid`).
+- `game-server/src/spells.js` - `RoomSpells`: a seat's cast, its landing, the rounds, a foe's cast and the flight
+  core's door (`flight`, `landAt`, `foeLandAt`).
+- `game-server/src/magicFiles.js` - `magicFiles`: SPELLS.STD and MAGIC.DEF once a thread, through the client's
+  `loadMagicRegistries`.
+- `game-server/src/bucket.js` - `take`, the token bucket a seat's blows and casts are paced by.
 - `game-server/src/restEncounters.js` - `RestEncounters`: a room's rest encounters, the judgement of an ask, the
   server's species roll, the spot and the fires it wards, the caps and the bodies shed.
 - `game-server/src/mods.js` - `installRoomMods`, the online client's mods on the server, and `foeTexture`, the
@@ -391,8 +517,13 @@ module the client does (`src/systems/loot/lootLevelGate.js`), never a copy.
 - `game-server/src/sheet.js` - `standSheet`, the seat's sheet at its welcome and an answer that comes after it;
   `sheetLevel`, `raisedSheet` and `claimedSheet` for a seat with no record, and the stock sheet for a refused one.
 - `src/net/gsSheet.js` - the hello's `sheet`: `gsSheetOf`, the client's claim, and `readGsSheet`.
-- `src/net/gsWire.js` - `readGsHit`, `readGsHarm`, `readGsRest`, `GS_FOES_MS`, `GS_FOE_OWNER`, `GS_HIT_KINDS`,
-  `GS_HIT_DMG_MAX`, `GS_HARM_HITS_MAX`.
+- `src/net/gsWire.js` - `readGsHit`, `readGsHarm`, `readGsRest`, `readGsCast`, `spellKey`, `GS_FOES_MS`,
+  `GS_FOE_OWNER`, `GS_HIT_KINDS`, `GS_HIT_DMG_MAX`, `GS_HARM_HITS_MAX`, `GS_CAST_N_MAX`, `GS_BOOK_MAX`,
+  `GS_SPELL_INDEX_MAX`.
+- `src/systems/servedCasts.js` - the door between the cast engine and the game server.
+- `src/scenes/gsMagicHost.js` - the client's half of spells: the `cast` frame and the spell a `harm` frame lands.
+- `src/scenes/hostMagic.js` - the cast engine, which reads the door at each release and each landing on a foe.
+- `src/systems/worldTick.js` - `runMagicRoundsFor`, whose rounds roll each save on the caller's dice.
 - `src/combat/formulas.js` - `foeDamageScaled` and `tellPlayerStruck`, the formula's scale and struck step, which
   a served blow shares.
 - `src/scenes/hostCombat.js` - `foeMeleeReaches`, the reach both sides judge a foe's blow by, and `equipEnemy`.
@@ -401,7 +532,8 @@ module the client does (`src/systems/loot/lootLevelGate.js`), never a copy.
   without the layout, and the welcome's `gs`.
 - `src/world/dungeonSizeDraw.js` - `onlineSizeOfId`, the online size's draw, which the client and the relay share.
 - `src/net/gsAddress.js` - `gsAddressOf`, the address check the relay, the session and the page share.
-- `src/scenes/dungeonContext.js` - `servedFoeBlow`, the door a `harm` frame lands through.
+- `src/scenes/dungeonContext.js` - `servedFoeBlow`, the door a `harm` frame lands through, a spell's with its own
+  landing.
 - `test/server/gameserver_foes.test.js` - the roster against the client's collection, the hunt and the swing, each
   refusal of a melee blow, the trail, a kill and its killer, delta and full frames, the flag end to end over a
   socket, and the client's routing. A foe's blow: the `harm` frame's bounds, the roll on the seat's sheet and its
@@ -437,11 +569,31 @@ module the client does (`src/systems/loot/lootLevelGate.js`), never a copy.
 - `test/server/gameserver_mods.test.js` - the install at the lane's switches; each roster against the online
   client's collection, read in a process of its own; a stand-in's size; a rest's roll on the dungeon's own table.
 - `tools/mutants/gsrest.json` - the mutants those tests kill.
+- `test/server/gameserver_spells.test.js` - the `cast` and `harm` frames' bounds and the key; the book through the
+  client's loader and a record's stock spell; a touch on the server's dice through the save chain; each refusal; an
+  area's sphere and its wall; a burn's rounds and their end; a room with no effect held, measured; a paralysed foe
+  held still; a caster's touch `harm` and its self spell; a spell `hit` refused and a `cast` through the seat; and
+  the client with the server live, with it off, and a `harm` frame's spell landing.
 
 ## Open
 
-- **Arrows and spells.** Their damage is the client's number. A shaft's flight and a spell's reach are not judged.
-  A foe's own arrows and spells are rolled by the client it hunts.
+- **Arrows.** Their damage is the client's number, and a shaft's flight is not judged. A foe's own arrows are
+  rolled by the client it hunts.
+- **A spell in flight.** Until a flight core is wired, a player's spell at range lands on no server foe, and no
+  server foe casts one.
+- **Soul Trap and a weapon's strike spells.** A Soul Trap lands on the server's foe, but its death fills no soul
+  gem. A weapon's cast-when-strikes spell lands on no server foe.
+- **A free cast.** A cast that costs nothing, such as an item's cast-when-used, sends no `cast` and lands on no
+  server foe.
+- **A foe's Transfer.** A foe's Transfer spell on a player gives the foe nothing back: the client lands it with no
+  door to the server's foe.
+- **What a served cast shows.** A spell the server lands on a foe shows no hit effect or damage number on the
+  caster's screen. The foe's health comes in the stream.
+- **A touch past a party mate.** The server's touch pick reads only foes, so a player's touch at a party mate can
+  also meet a foe behind the mate.
+- **A seat with no record** casts nothing on the server, though its client spends and draws.
+- **What a foe sees on a player.** A foe's caster reads the effects in the seat's record, not the live ones, so it
+  can cast a spell the player already holds.
 - **Telegraphs.** The server's foes never wind up, since the server notes no player for the brain. A wind-up at
   each seat needs that note for each seat, and the foes frame must carry the wind-up so a client draws it.
 - **The sheet a foe strikes.** The roll reads the record, or the sheet of a seat with none: buffs, drains and

@@ -398,7 +398,7 @@ export function runMagicRoundsFor(entity, from, to, { sinks, rolls = Math.random
     lycanthropyMagicRound(entity, { nowMinutes: r + 1, clockMinutes, skyMinutes: sky, moonNight: Number.isFinite(skyMinutes), say });   // DISC10-E V1: the round for the nag's cadence, the clock for the kill; LIVED1: the sky's for the moon; TIME2: a sky handed is the online lane, where the full moon forces its night alone
     vampirismMagicRound(entity, { nowMinutes: clockMinutes, skyMinutes: sky });   // DISC10-D V1: IsSatiated reads the clock (VampirismEffect.cs:238-241); LIVED1: VAMP-DAY's day the sky's
     updatePoisons(entity, r + 1, sinks, rolls, say);
-    tickActiveEffects(entity, sinks);
+    tickActiveEffects(entity, sinks, rolls);
     // E1: the enchantment pump rides the SAME round (DoMagicRound's
     // tail runs the MagicRound item payloads, EntityEffectManager.cs
     // :1755-1770) - one home here means every host's player AND foes

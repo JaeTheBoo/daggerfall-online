@@ -464,6 +464,11 @@ export async function levelModelRemap(id, subMeshes, texRemap, remap, deps) {
 /** The level's mesh asks to be drawn depth first from its shadow cells (render/depthPrepass.js). */
 const LEVEL_MESH = Object.freeze({ prepass: true });
 
+/** A dungeon vein's wall rays: their reach, the vein's distance off the face, the rays' height and the vein's lift. */
+const PROF_VEIN_WALL_M = 12, PROF_VEIN_OFF_M = 0.75, PROF_VEIN_CHEST_M = 0.9, PROF_VEIN_UP_M = 0;
+/** The rays read the dungeon's own mesh (its 'dungeon' bucket), never a door's or a platform's. */
+const PROF_VEIN_ONLY = Object.freeze({ only: Object.freeze(['dungeon']) });
+
 export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseType, opts = {}) {
   const { renderer, arch, getGpuMesh, cpuModels, getTexture, uploadRecord, uploadRecordFrame, palette, placeHold = null } = deps;   // FIELD BUGS 2026-10-04d PLACE-LRU: `placeHold` - the dungeon's hold on the shared caches (scenes/placeHolds.js), the three doors above its own; settled once built, released by destroy(). None from the standalone ?dungeon scene
 
@@ -1150,9 +1155,6 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
   // stands at the wall's foot, on the floor, 0.75 m out. It stood a third of a metre off the face and half a metre up,
   // its flats spread about that point, and the flats, which turn to the eye, went into the wall at any look but a near
   // square one (reasoned from the flats' sizes, not seen - no game data in the slice's tree).
-  const PROF_VEIN_WALL_M = 12, PROF_VEIN_OFF_M = 0.75, PROF_VEIN_CHEST_M = 0.9, PROF_VEIN_UP_M = 0;
-  /** AUDIT 29 C3: the rays read the dungeon's own mesh (its 'dungeon' bucket), never a door's or a platform's */
-  const PROF_VEIN_ONLY = Object.freeze({ only: Object.freeze(['dungeon']) });
   function profVeinWall(marker, bearing) {
     const list = _layoutEnemies;
     if (!list?.length || !collider) return null;
@@ -5074,7 +5076,8 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
       if (p.cast != null) {
         // GRANT0 (bible/11-Multiplayer/Spawn-Grants.md section 8): a spell its kind casts at its owner's level (a copy is
         // built at MINE), never from a paralysed copy - the record named any spell in SPELLS.STD (the street's AUDIT WORLD6b-iii(a) B1/A4)
-        const sp = f._pupMine && !entityIsParalyzed(f.entity) && enemySpellIndices(f.entity, f.streamedLevel ?? f.entity.level).includes(p.cast) ? (spellsByIndex?.get(p.cast) ?? null) : null;
+        // The game server lands its foes' spells by a `harm` frame (servedFoeBlow), so its stream's cast is the one-shot alone.
+        const sp = _foesFrom !== GS_FOE_OWNER && f._pupMine && !entityIsParalyzed(f.entity) && enemySpellIndices(f.entity, f.streamedLevel ?? f.entity.level).includes(p.cast) ? (spellsByIndex?.get(p.cast) ?? null) : null;
         if (sp) castEnemySpell(f, sp, true); else f._castPending = true;
         p.cast = null;
       }
@@ -9757,7 +9760,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
       // CHARGEN WIZARD sitting on top of it - and playing through the
       // wizard runs finishChargen, overwriting the character that was
       // just loaded. The context mounts chargen at build time
-      // (dungeonContext.js:"AUDIT 29 C3: the rays") and dungeon.js calls quickLoad after,
+      // (dungeonContext.js:"chargenWindow = createChargenWindow") and dungeon.js calls quickLoad after,
       // so the wizard is ALWAYS up on this path.
       // NOTE: activeOverlay is cleared but chargenWindow is NOT nulled.
       // Later sites test `activeOverlay === chargenWindow`, and with
@@ -9878,11 +9881,12 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
     },
     /** A foe's blow at me that the game server rolled (gsFoesHost.js), landed as a puppet's blow at me lands: once, on
      *  a room foe the server streams (a layout foe, a surplus puppet past my layout, or a rest's encounter, `xs`). False
-     *  for a foe this dungeon does not hold, or holds dead, and for a blow at me dead: the server may still hold my body. */
-    servedFoeBlow(harm) {
+     *  for a foe this dungeon does not hold, or holds dead, and for a blow at me dead: the server may still hold my body.
+     *  A spell the server cast at me comes with its own `land(foe, magic)`, which lands it through my cast engine. */
+    servedFoeBlow(harm, land = (foe) => resolveFoeMelee(foe, lastPlayerFeet, { vsPlayer: true, served: harm })) {
       const foe = _foesFrom !== GS_FOE_OWNER ? null : harm.xs ? _sharedById.get(harm.i) : harm.i < _layoutFoes ? foes[harm.i] : _surplus.get(harm.i);
       if (!foe || foe.dead || !(playerEntity.health > 0)) return false;
-      resolveFoeMelee(foe, lastPlayerFeet, { vsPlayer: true, served: harm });
+      land(foe, magic);
       return true;
     },
     // WORLD2: one simulation per room - the stream out and in, the hit in, the seat
