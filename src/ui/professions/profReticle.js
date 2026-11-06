@@ -479,12 +479,12 @@ function fishMarks(k, rc) {
             });
       }
       return st.phase === 'wind'
-        ? t('prof.reticle.fish.wind', 'hold {key} to wind the net, let go to throw it ({m} m)', {
+        ? t('prof.reticle.fish.wind', 'hold {key} to draw the rod back, let go to cast ({m} m)', {
             key,
             m: Math.round(throwM(st.windS)),
           })
         : st.phase === 'fly'
-          ? t('prof.reticle.fish.fly', 'the net flies...')
+          ? t('prof.reticle.fish.fly', 'the line flies...')
           : st.phase === 'wait'
             ? st.school !== null
               ? t('prof.reticle.fish.waitSchool', 'waiting for a bite, over a school...')

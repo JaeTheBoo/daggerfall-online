@@ -244,10 +244,10 @@ test('PROF-RETICLE hint: one line under the crosshair, faded once it has stood H
   for (let i = 0; i < 6; i++) a.tick(0.1, { held: true });
   p.update(a, { label: 'E', now: 1000 + HINT_MS + 1 });
   assert.equal(hint().className, 'prof-hint faded', 'the metres moved, the line did not come back');
-  assert.match(hint().textContent, /hold E to wind the net, let go to throw it \(\d+ m\)/, 'its words stay');
+  assert.match(hint().textContent, /hold E to draw the rod back, let go to cast \(\d+ m\)/, 'its words stay');
   a.tick(0.05, { held: false });
   p.update(a, { label: 'E', now: 1000 + HINT_MS + 2 });
-  assert.equal(hint().textContent, 'the net flies...');
+  assert.equal(hint().textContent, 'the line flies...');
   assert.equal(hint().className, 'prof-hint', 'a new line shows');
   assert.equal(FOCAL_FALLBACK, 500);
 });

@@ -167,10 +167,10 @@ export const peerKneeling = (shown) => KNEELS.has(/** @type {string} */ (gatherA
  *  treeHost.js AXE_HAND, mineHost.js PICK_HAND, herbHost.js SICKLE_HAND, huntHost.js KNIFE_HAND - pinned equal, not
  *  imported: the peer layer takes no gathering host). The bare hand, the Basket and the net hold no weapon. */
 export const GATHER_POSE_TOOLS = f({
-  chop: f({ group: 'Weapons', templateIndex: 128, material: 0 }),
-  mine: f({ group: 'Weapons', templateIndex: 126, material: 0 }),
-  steady: f({ group: 'Weapons', templateIndex: 114, material: 0 }),
-  trace: f({ group: 'Weapons', templateIndex: 113, material: 0 }),
+  chop: f({ group: 'Weapons', templateIndex: 128, material: 0, tool: 'woodaxe' }),
+  mine: f({ group: 'Weapons', templateIndex: 126, material: 0, tool: 'pickaxe' }),
+  steady: f({ group: 'Weapons', templateIndex: 114, material: 0, tool: 'sickle' }),
+  trace: f({ group: 'Weapons', templateIndex: 113, material: 0, tool: 'knife' }),
 });
 /** The tool a drawn pose holds for its act, or null (no act, or a hand that holds none). */
 export const peerGatherTool = (shown) =>

@@ -134,7 +134,7 @@ export const MOTHERLODE_SCALE = 3.3;
 export const MOTHERLODE_SPREAD = 1.1;
 export const MOTHERLODE_MARK = Object.freeze({ w: 3.4, h: 2.6, reach: 400 });
 /** The Pick-Axe in the hand (FORAGE0 14.2): DFU's own Warhammer. */
-export const PICK_HAND = Object.freeze({ group: 'Weapons', templateIndex: 126, material: 0 });
+export const PICK_HAND = Object.freeze({ group: 'Weapons', templateIndex: 126, material: 0, tool: 'pickaxe' });   // the warhammer's, till the Pick-Axe's own frames are in
 /** DFU's StrikeDown frames a swing plays (fpsWeapon.js clamps to the art's own count). */
 const STRIKE_FRAMES = 5;
 
