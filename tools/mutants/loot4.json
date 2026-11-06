@@ -146,7 +146,7 @@
   {
     "name": "LOOT4-a-peers-blow",
     "file": "src/systems/loot/lootPowers.js",
-    "old": "const mine = (e) => !!e?.isPlayer && !e.peer;",
+    "old": "const mine = ownPowers;",
     "new": "const mine = (e) => !!e?.isPlayer;",
     "tests": [
       "test/systems/loot4_procs.test.js"

@@ -48,6 +48,7 @@
 // ═══════════════════════════════════════════════════════════════════
 
 import { registerWeaponBlowMod, registerEntityFold, newMods, EMPTY_MODS } from '../entityMods.js';
+import { ownPowers, servedRecord } from '../ownPowers.js';
 import { blowRoom, guardRoom } from '../powerCeiling.js'; // POWER-CEILING: the blow's one product, the guards' one share
 import { effectSchool } from '../spellcost.js'; // LOOT15: Stendarr's Mercy reads a spell's school
 import { hoodUp } from '../survival/temperature.js'; // LOOT15: Unseen reads the hood (HOOD-SAID's one law)
@@ -124,7 +125,12 @@ export { POTENCY_CAP, SPELL_POWER_MOST };
  *  leech (Soul Siphon's 15 is the Legendary's own, beside it). */
 export const WELLSPRING_CAP = 10;
 
-const mine = (e) => !!e?.isPlayer && !e.peer;
+/** My own powers: the local player's, or a player's record a game server rolls from (ownPowers.js). */
+const mine = ownPowers;
+/** A power that keeps its memory in this module (a stack, a count, a mark, a recovery) is the local player's alone. */
+const here = (e) => mine(e) && !servedRecord(e);
+/** The blow powers that read this module's memory or the world's clock: none of them rides a served record's blow. */
+const KEPT_HERE = new Set(['flow', 'firstblood', 'toll', 'undertow', 'moon']);
 /** A piece's valid lines of one kind - none with the switch off (off is DFU exactly). */
 export function linesOf(item, id) {
   if (!lootRarityOn() || !Array.isArray(item?.affixes)) return [];
@@ -264,7 +270,9 @@ const isWeapon = (it) => it?.group === 'Weapons';
  *  its piece the first the table lists, and the other's blows rode nothing); armour's and jewellery's always. */
 const blowPowers = (entity, weapon) =>
   wornPowers(entity).filter(
-    (p) => !isWeapon(p.item) || p.item === weapon || (!!weapon && powerIds(weapon).includes(p.id)),
+    (p) =>
+      (!isWeapon(p.item) || p.item === weapon || (!!weapon && powerIds(weapon).includes(p.id))) &&
+      (here(entity) || !KEPT_HERE.has(p.power.kind)),
   );
 /** A body's share of its health: the one law (combat/healthShare.js - FIELD BUGS 2026-10-18f RELAY-SHARE: a body the relay
  *  runs reads the relay's word, where its stand-in's placeholder read whole and Sweet Mother's Kiss and Serpent's Kiss's
@@ -297,7 +305,7 @@ export function lootBlow(weapon, damage, attacker, target, info) {
   // KETCH: BROADSIDE'S ANSWER - a foe the Ketchmaster's Word marked takes the other hand's next blow harder, whatever that
   // hand holds (the mark is the gilded pistol's; the answering weapon carries no power of it), and the mark is spent by a
   // blow that lands (an estimate spends nothing)
-  const mark = _broadside.get(target);
+  const mark = here(attacker) ? _broadside.get(target) : null;
   if (mark && now < mark.until && held !== mark.by) {
     pct += mark.pct;
     if (!info?.estimate) _broadside.delete(target);
@@ -351,7 +359,7 @@ export function lootBlow(weapon, damage, attacker, target, info) {
 export function lootStrike(attacker, target, damage, weapon, info = null) {
   // AUDIT WORLD-REWARDS B3: nor a blow the Warden's ward turns - a melee swing's strike is told before the court turns it
   // (dungeonContext.js swingOnBoss), and lootBlow already refuses a warded foe: nothing landed, so nothing answers it
-  if (!mine(attacker) || !(damage > 0) || !target || target.isPlayer || target.warded) return;
+  if (!here(attacker) || !(damage > 0) || !target || target.isPlayer || target.warded) return;
   let pct = 0;
   const held = weapon ?? info?.wraps ?? null; // HAND-WRAPS: a fist's blow carries its wraps' leech and powers ('fists' stays the bare blow's)
   for (const a of linesOf(held, 'leech')) pct += a.value;
@@ -514,7 +522,7 @@ function quake(target, amount, metres, word) {
  *  back to the foe that struck - through its own pool's door (systems/playerDoor.js), never its last point (BAL5: the
  *  kill is mine to take, never the thorns'). */
 export function lootLanded(entity, attacker, took) {
-  if (!mine(entity) || !(took > 0) || !attacker || attacker.isPlayer) return;
+  if (!here(entity) || !(took > 0) || !attacker || attacker.isPlayer) return;
   // LOOT5: the powers a landed blow arms - Dawnward's charge, Bedrock's stack, the Hex on the foe that struck
   const now = _now();
   for (const { power: p } of wornPowers(entity)) {
@@ -538,7 +546,7 @@ export function lootLanded(entity, attacker, took) {
  *  lessened by the Last Stand under its line, then no more than Unyielding's share of my health. A fall or a poison is
  *  no blow (`pendingPlayerBlow` - the sets' own law of one). */
 export function lootDamageMod(entity, dmg) {
-  if (!mine(entity) || !(dmg > 0)) return dmg;
+  if (!here(entity) || !(dmg > 0)) return dmg;
   const powers = wornPowers(entity);
   if (!powers.length) return dmg;
   const blow = pendingPlayerBlow();
@@ -612,7 +620,7 @@ export function lootDeathSave(entity) {
 /** A HURT LANDED on me (told after it): Divine Grace's heal, after the door left me at 1; the Ghost-King's Vigil when a
  *  hurt takes me under its line. */
 export function lootHurt(entity, { before, after, saved = false }) {
-  if (!mine(entity)) return;
+  if (!here(entity)) return;
   const max = entity.maxHealth;
   if (_s.graceHeal > 0) {
     healMine(entity, (max * _s.graceHeal) / 100);
@@ -772,7 +780,7 @@ export function lootCastSpeed(entity) {
 // ── LOOT5: the absorption roll, the round, the find ─────────────────
 /** Hagraven's Pact: the chance (%) a Destruction spell that strikes me is absorbed (absorption.js's own roll, under DFU's
  *  two gates). */
-export const lootAbsorbChance = (target) => (mine(target) ? (powerKind(target, 'absorb')?.chance ?? 0) : 0);
+export const lootAbsorbChance = (target) => (here(target) ? (powerKind(target, 'absorb')?.chance ?? 0) : 0);
 const READY = Object.freeze({
   vigil: { at: () => _s.vigilReady, line: "The Ghost-King's Vigil is ready again.", kind: 'vigil' },
   grace: { at: () => _s.graceReady, line: 'Divine Grace is ready again.', kind: 'grace' },
@@ -781,7 +789,7 @@ const READY = Object.freeze({
 /** THE MAGIC ROUND: Hist-Sap's regeneration, (BAL9c) the Wellspring of Artaeum's magicka, and "ready again" for a
  *  recovery that ran out with its power still worn. */
 export function lootRound(entity) {
-  if (!mine(entity)) return;
+  if (!here(entity)) return;
   const hist = powerKind(entity, 'regen');
   if (hist && entity.maxHealth > 0 && entity.health > 0 && entity.health < entity.maxHealth) {
     {

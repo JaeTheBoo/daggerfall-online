@@ -232,11 +232,21 @@ export function readGsCast(/** @type {any} */ frame) {
   return cast;
 }
 
-/** A `gain` frame as the client takes it: what this player's Transfer gave back, `h` health and `f` fatigue. Null for anything malformed. */
+/** The paths whose signature rider lands a bundle on its caster (arcanePowers.js riderBundle), as a `gain` names one. */
+export const GS_RIDERS = Object.freeze(['battlemage', 'trickster', 'shadowcaster']);
+
+/**
+ * A `gain` frame as the client takes it: what this player's spell gave back, `h` health, `f` fatigue and `m` magicka,
+ * and `r` the path whose rider lands its bundle on this player, `rn` its magnitude. Null for anything malformed.
+ * @returns {{ h: number, f: number, m: number, r: string|null, rn: number }|null}
+ */
 export function readGsGain(/** @type {any} */ frame) {
   const amount = (/** @type {unknown} */ value) => value == null || (count(value) && /** @type {number} */ (value) <= GS_GAIN_MAX);
-  if (!frame || !amount(frame.h) || !amount(frame.f) || (frame.h == null && frame.f == null)) return null;
-  return { h: frame.h ?? 0, f: frame.f ?? 0 };
+  if (!frame || !amount(frame.h) || !amount(frame.f) || !amount(frame.m) || !amount(frame.rn)) return null;
+  if (frame.r != null && !GS_RIDERS.includes(frame.r)) return null;
+  if (frame.rn != null && frame.r == null) return null;
+  if (frame.h == null && frame.f == null && frame.m == null && frame.r == null) return null;
+  return { h: frame.h ?? 0, f: frame.f ?? 0, m: frame.m ?? 0, r: frame.r ?? null, rn: frame.rn ?? 0 };
 }
 
 /**

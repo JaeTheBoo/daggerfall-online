@@ -29,7 +29,6 @@ import { loadGameFiles, dungeonLevel } from '../../game-server/src/levels.js';
 import { RoomFoes, TRAIL_TICKS, weaponOf } from '../../game-server/src/foes.js';
 import { SHOT_FLOOR_S, SHOT_BANK, SHOT_CLOCK_SLACK_MS, SHOT_MEMORY_MS, SHOT_MEMORY_MOST, shotBow, shotTechnique } from '../../game-server/src/shots.js';
 import { Flights, VS_FOES, VS_SEATS, FLIGHTS_PER_OWNER_MAX, FLIGHTS_PER_ROOM_MAX } from '../../game-server/src/missiles.js';
-import { ownView } from '../../game-server/src/seatRolls.js';
 import { colliderOfPlace } from '../../game-server/src/places.js';
 import { createGameServer, CLOSE_BAD_FRAME } from '../../game-server/src/gameServer.js';
 
@@ -68,10 +67,10 @@ function seatAt(pos, rid = 'seat0001') {
   const motor = { pos: [...pos], height: 1.8, crouching: false, get eye() { return [this.pos[0], this.pos[1] + 1.6, this.pos[2]]; } };
   return { rid, name: rid, sheet: null, shadow: { anchored: true, motor } };
 }
-/** A seat on its record, whose pack holds `items`. */
+/** A seat on its record, whose pack holds `items`: its sheet marked as recordStats marks one, its own and online. */
 function recordSeat(pos, items, rid) {
   const seat = seatAt(pos, rid);
-  seat.sheet = stockSheet();
+  seat.sheet = Object.assign(stockSheet(), { servedPlayer: true, _online: true });
   seat.sheet.items = items;
   seat.sheetFrom = 'record';
   return seat;
@@ -700,9 +699,11 @@ test('shots: a seat\'s martial path weighs its blows on the server as on its own
   const bow = createWeapon(LONG_BOW, 0, () => 0.5);
   const archers = [ranger(recordSeat([0, 0, 0], [bow], 'seat0001')), recordSeat([0, 0, 0], [bow], 'seat0002')];
   const fighters = [ranger(recordSeat([0, 0, -5], [], 'seat0003')), recordSeat([0, 0, -5], [], 'seat0004')];
-  // The client reads its own entity, one object, so a path's carried fraction rides it from blow to blow.
+  // The client reads its own entity, the local player's, one object, so a path's carried fraction rides it from blow
+  // to blow.
   const views = new Map();
-  const viewOf = (seat) => views.get(seat) ?? views.set(seat, ownView(seat.sheet)).get(seat);
+  const clientOf = (sheet) => Object.create(sheet, { peer: { value: false }, servedPlayer: { value: false } });
+  const viewOf = (seat) => views.get(seat) ?? views.set(seat, clientOf(seat.sheet)).get(seat);
   const shafts = [];
   const swings = [];
   for (let seed = 1; seed <= 12; seed++) {

@@ -514,8 +514,8 @@
   {
     "name": "AUDIT-MARTIAL-L5-martial-blow-at-player",
     "file": "src/systems/martialPowers.js",
-    "old": "  if (!(damage > 0) || !attacker?.isPlayer || attacker.peer || !foeOf(target)) return damage;",
-    "new": "  if (!(damage > 0) || !attacker?.isPlayer || attacker.peer) return damage;",
+    "old": "  if (!(damage > 0) || !ownPowers(attacker) || !foeOf(target)) return damage;",
+    "new": "  if (!(damage > 0) || !ownPowers(attacker)) return damage;",
     "tests": [
       "test/systems/audit_martial.test.js",
       "test/systems/martial_paths.test.js"
@@ -534,8 +534,8 @@
   {
     "name": "AUDIT-MARTIAL-L5-strike-on-player",
     "file": "src/systems/martialPowers.js",
-    "old": "  if (!(damage > 0) || !attacker?.isPlayer || attacker.peer || !foeOf(target)) return;",
-    "new": "  if (!(damage > 0) || !attacker?.isPlayer || attacker.peer) return;",
+    "old": "  if (!(damage > 0) || !ownPowers(attacker) || !foeOf(target)) return;",
+    "new": "  if (!(damage > 0) || !ownPowers(attacker)) return;",
     "tests": [
       "test/systems/audit_martial.test.js",
       "test/systems/martial_paths.test.js"

@@ -5,12 +5,12 @@
 // whole effects) is dropped, and so is a made one the maker could not make. A held spell keeps the key its record
 // gave it, so a client's cast still names it.
 import { spellKey, SPELL_EFFECT_KEYS } from '../../src/net/gsWire.js';
-import { spinnerRange, allowedTargetsOf, allowedElementsOf, flagOfIndex, isReadyMadeSpellIndex, MAX_EFFECTS_PER_SPELL, TARGET_FLAGS_ALL, ELEMENT_FLAGS_MAGIC_ONLY } from '../../src/systems/spell/spellMaker.js';
+import { spinnerRange, allowedTargetsOf, allowedElementsOf, flagOfIndex, isReadyMadeSpellIndex, soldInShops, MAX_EFFECTS_PER_SPELL, TARGET_FLAGS_ALL, ELEMENT_FLAGS_MAGIC_ONLY } from '../../src/systems/spell/spellMaker.js';
 import { SPELL_MAKER_EFFECTS } from '../../src/systems/spell/spellEffects.js';
 import { resurrectionSpell } from '../../src/systems/resurrect.js';
 import { sharedCartographySpell } from '../../src/systems/party/partyMap.js';
 import { signatureSpell } from '../../src/systems/signatureSpells.js';
-import { PATHS } from '../../src/systems/arcanePaths.js';
+import { PATHS, isSignatureSpell } from '../../src/systems/arcanePaths.js';
 import { healOtherSpell } from '../../src/systems/chargen.js';
 
 /** The longest effects list a spell may hold, empty slots and all. No record of SPELLS.STD or a mod holds more than 3. */
@@ -40,14 +40,20 @@ const whatItDoes = (spell) => `${spell.rangeType};${spell.element}${spell.effect
 
 const NO_FILES = {};
 const knowns = new WeakMap();
-/** The spells the game sells, by what each does: those in `spellsByIndex` (SPELLS.STD and the mods') and the ready-made ones. */
+/**
+ * The spells the game sells, by what each does: those in `spellsByIndex` (SPELLS.STD and the mods') and the ready-made
+ * ones. Each entry lists every spell that does it, for two paths' signature spells may do the same.
+ */
 export function knownSpells(spellsByIndex) {
   const at = spellsByIndex ?? NO_FILES;
   let known = knowns.get(at);
   if (known) return known;
   known = new Map();
   const add = (spell) => {
-    if (wellFormed(spell) && !known.has(whatItDoes(spell))) known.set(whatItDoes(spell), spell);
+    if (!wellFormed(spell)) return;
+    const alike = known.get(whatItDoes(spell));
+    if (alike) alike.push(spell);
+    else known.set(whatItDoes(spell), [spell]);
   };
   for (const spell of spellsByIndex?.values() ?? []) add(spell);
   for (const spell of [resurrectionSpell(), sharedCartographySpell(), healOtherSpell(spellsByIndex), ...PATHS.map((p) => signatureSpell(p.id))]) add(spell);
@@ -115,19 +121,26 @@ export function heldBook(spells, spellsByIndex) {
   return { book, dropped, held };
 }
 
+/** Of the known spells that do what a carried one does, the one it is for `sheet`: its own path's signature spell, else
+ *  one that is no path's, else null. */
+function knownFor(alike, sheet) {
+  if (!alike) return null;
+  return alike.find((sp) => isSignatureSpell(sp) && sp.path === sheet?.arcanePath) ?? alike.find((sp) => !isSignatureSpell(sp)) ?? null;
+}
+
 /**
- * A spell a cast frame carries (gsWire.js readGsCast): `s` a stock spell's index in `spellsByIndex`, or `m` a made
- * spell. It must have the cast's key `h`. A made one that does what a known spell does is that spell; any other is
- * held to the maker's limits. Null when it is none of these.
+ * A spell a cast frame carries (gsWire.js readGsCast) for the record `sheet`: `s` the index in `spellsByIndex` of a
+ * spell the shops sell, or `m` a made spell. It must have the cast's key `h`. A made one that does what a known spell
+ * does is that spell, its own path's signature first; any other is held to the maker's limits. Null when it is none.
  * @param {{ s?: number, m?: { rangeType: number, element: number, effects: object[] } }} cast
  */
-export function carriedSpell(cast, h, spellsByIndex) {
+export function carriedSpell(cast, h, spellsByIndex, sheet = null) {
   if (cast.s != null) {
     const stock = spellsByIndex?.get(cast.s) ?? null;
-    return stock && bookKey(stock) === h ? stock : null;
+    return stock && soldInShops(stock) && bookKey(stock) === h ? stock : null;
   }
   if (!cast.m) return null;
   const spell = { name: '', index: -1, ...cast.m };
   if (spellKey(spell) !== h || !wellFormed(spell)) return null;
-  return knownSpells(spellsByIndex).get(whatItDoes(spell)) ?? heldMadeSpell(spell);
+  return knownFor(knownSpells(spellsByIndex).get(whatItDoes(spell)), sheet) ?? heldMadeSpell(spell);
 }

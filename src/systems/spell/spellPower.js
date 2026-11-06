@@ -38,19 +38,17 @@ import { masterCappedSkill } from '../masterSkills.js';
 import { mentoredSkill } from '../mentorMode.js'; // MENTOR2: kept out of skillSoftcap.js, which the relay reads
 import { isOnlinePage } from '../online/onlineLane.js';
 import { sigilDueling } from '../sigil/sigil.js'; // SCHOOLS2: a self perk sleeps in a refereed fight, as every loot and set power does
+import { ownPowers, servedRecord } from '../ownPowers.js';
 
 /** Each effective point of Destruction past 100 is this much more damage (CLIMB-PAST's CLIMB_OVERCAP_SPEED_PER_POINT). */
 export const DESTRUCTION_POTENCY_PER_POINT = 0.01;
 /** SCHOOLS2: and every school's own - one law, one number. */
 export const SCHOOL_POTENCY_PER_POINT = DESTRUCTION_POTENCY_PER_POINT;
 
-/** A player's own caster: mine, or the record's sheet a game server casts a player's spell from (`servedCaster`, a
- *  peer's sheet in all else), never a peer's stand-in. */
-const ownCaster = (caster) => !!caster?.isPlayer && (!caster.peer || caster.servedCaster === true);
 /** MY spell at a target the port may strengthen: a player's own (no peer's stand-in), at no player. */
-export const ownSpellAt = (caster, target) => ownCaster(caster) && !!target && !target.isPlayer;
+export const ownSpellAt = (caster, target) => ownPowers(caster) && !!target && !target.isPlayer;
 /** SCHOOLS2: MY spell on MYSELF - my own player entity, its own caster, and no refereed fight in progress. */
-export const ownSpellOnSelf = (caster, target) => ownCaster(caster) && caster === target && !sigilDueling();
+export const ownSpellOnSelf = (caster, target) => ownPowers(caster) && caster === target && !sigilDueling();
 
 /** MENTOR2: the climb a character FIGHTS with - the mentored value while mentoring (mentorMode.js mentoredSkill), else
  *  skillSoftcap.js climbedSkill's. What a school's potency and a weapon past 100 pay on; the foes' edge reads the real
@@ -63,7 +61,7 @@ export const fightingClimb = (entity, id) =>
  *  mentoring, the mentored climb. */
 export function schoolPotency(
   caster,
-  { online = isOnlinePage() || caster?.servedCaster === true, school = SKILLS.Destruction } = {},
+  { online = isOnlinePage() || servedRecord(caster), school = SKILLS.Destruction } = {},
 ) {
   if (!online || !caster?.isPlayer) return 1;
   const climbed = fightingClimb(caster, school);

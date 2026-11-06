@@ -68,7 +68,7 @@ A client sends `{ t: 'hit', i, kind }` for each layout foe its swing connects wi
   `SWING_FLOOR_S`: the quickest swing the shared weapon machine allows.
 
 A blow that passes is rolled with `calculateAttackDamage` (`src/combat/formulas.js`) from the seat's own sheet
-and its right hand's weapon, with the seat's martial path (`rollAsSeat`, A seat's martial path, below). The sheet is
+and its right hand's weapon, with the seat's paths (`rollAsSeat`, A seat's paths, below). The sheet is
 the character's record, or for a seat with none the raised or the stock sheet (The seat's sheet, below). The
 client's own number is not used for a melee blow.
 
@@ -332,12 +332,13 @@ It lands as a melee blow lands, and the arrow lodges in the
 foe's pack through the client's `lodgeShaft`. The client still flies its own shaft, so the arrow is seen and its
 blood and sound play there. The blow that shaft lands is dropped (`gsFoesHost.js`).
 
-**A seat's martial path.** `game-server/src/seatRolls.js` imports `src/systems/martialPowers.js`, so every room
-worker that rolls a blow has the paths' blow registered. A record's sheet is another machine's (`peer`), so no fold
-meant for the local player runs on it. `rollAsSeat` rolls a seat's swing and shaft inside `asMartialSeat`: the path
-reads the sheet as the seat's own client reads it (`ownView`), with that seat's own memory of its windows, marks
-and carried fractions. A blow that lands is told to the path, as the client's strike listener is told. The
-player's other folds stay the client's (Open).
+**A seat's paths.** `game-server/src/seatRolls.js` imports `src/systems/martialPowers.js` and `arcanePowers.js`,
+so every room worker that rolls has the paths' powers registered. A record's sheet is its player's own (`ownPowers`,
+The caster's own power, below), so each path reads it as the seat's own client reads its player. A path keeps its
+windows, stacks and marks in its module, and one worker serves many seats. So `asSeat` runs a roll with that seat's
+own memory of its martial and arcane paths in their place (`asMartialSeat`, `asArcaneSeat`). `rollAsSeat` rolls a
+seat's swing and shaft so, and tells a blow that lands to the path, as the client's strike listener is told. A
+spell's landing on a foe runs in `asSeat` too (`RoomSpells._strike`). The client's other folds stay its own (Open).
 
 **BOW-HELD.** A seat on its record shoots a bow of the named template from the record's pack: the named material
 if the pack holds it, else the least it holds. A seat with no record shoots only where its token signs a bow in
@@ -402,15 +403,20 @@ a book that changed since its save still finds it.
 **A spell past the record.** A spell bought or made since the record was saved is not in its book. So the frame
 carries its spell too (`carriedPart`): `s`, a stock spell's index, or `m`, a made spell's numbers. The server takes
 it only for a seat with a record, and only when the book holds no spell with the key. A stock one must be the
-spell at that index with that key. A made one must make that key. It is the known spell it does, else it is held
-as the book holds a made spell (`carriedSpell`). The server logs the first cast past the record and counts each
-one in the seat's leave line. The server refuses a cast:
+spell at that index with that key, and one the shops sell (`soldInShops`), never one of the game's own `!` spells.
+A made one must make that key. It is the known spell it does, else it is held as the book holds a made spell
+(`carriedSpell`). The server logs the first cast past the record and counts each one in the seat's leave line. The
+server refuses a cast:
 
 - **not in the book**: the book holds no spell with that key and the frame carries none the server takes, or there
   is no record.
 - **too soon**: past a bank of `CAST_BANK` casts, refilled one every `CAST_FLOOR_S`, the cast's recovery at the
   quickest cast speed.
 - **past reach**: a touch that meets no foe.
+
+**A path's own spell.** Two paths' signature spells can do the same: Aegis Bolt and Chain Lightning, and Rift Lance,
+Shadow Bolt, Dawnbolt and Siphon Life. A carried one is the caster's own path's, else a known spell that is no
+path's, else it is held as made. So a signature spell keeps its path, and only its caster's path's rider answers it.
 
 **The cost.** A cast's cost is `calculateCastCost` at the online prices, from the seat's sheet. It comes off a
 meter that starts at the record's magicka. The meter refuses nothing and does not fill again: the record's magicka
@@ -421,7 +427,8 @@ the first, and names the count in the seat's leave line.
 no wall between the two. Else it is the believed body's. A touch, an area around the caster and a missile all
 leave from that eye.
 
-- **Self**: on the player, on the client. The server lands nothing.
+- **Self**: on the player, on the client. The server lands nothing. It keeps when a Spell Reflection in it ends,
+  at the cast's level, as a source a reflection may answer from (A reflection, below).
 - **Touch**: `pickTouchTarget` (`src/systems/spellcast.js`) down the aim, against each foe within `TOUCH_NEAR_M`,
   at its place now and along its trail, with a clear line from the eye. A frame that says its touch met a body
   the server does not run (`o`) lands on none of its foes.
@@ -436,12 +443,26 @@ makes the foe not hostile, unless its kind is immune, and a foe that is not host
 foe does not walk, swing or cast: its motor only lets it fall, as on a client. A spell the foe reflects goes back
 to the seat in a `harm` frame that names the seat's own spell, and the client lands it on its player.
 
-**The caster's own power.** `recordStats` marks the record's sheet online and `servedCaster`. So its mastered
-skills pass 100, and `ownSpellAt` and `schoolPotency` (`src/systems/spell/spellPower.js`) give its spell the power,
-the pierce and the school's potency its client gives it. In all else it stays a peer's sheet.
+**The caster's own power.** `recordStats` marks the record's sheet online and `servedPlayer`, so its mastered
+skills pass 100. `ownPowers` (`src/systems/ownPowers.js`) is the one test of whose powers count: the local
+player's, or a served record's. Each power that reads only the entity's own state passes it: the gear's lines and
+the stateless Legendary powers (`lootPowers.js`), the arcane and martial paths' passives and pierce (`pathHeld`,
+`martialHeld`), the weapon past 100 (`weaponMastery.js`), and a spell's power, pierce and school potency
+(`spellPower.js`). So the record's spells, blows and arrows roll as its client's do online. The paths keep their
+memory for each seat (A seat's paths, above). A loot power that keeps memory in its module, and the firmament, which
+reads the account's state, stay the local player's (`servedRecord`). Those are named in Open. In all else the sheet
+stays a peer's.
 
-**A Transfer.** What a Transfer of health or fatigue gives its caster goes to the seat in a `gain` frame: `h` the
-health and `f` the fatigue. The client lands it once, through its player's own sinks (`playerDoor().restore`).
+**The riders.** A path's rider answers a seat's spell on the server, as on its client. `_strike` tells
+`tellSpellLanded` with the cast's token and the room's own acts (`RoomSpells._acts`). The foes near the struck one
+are the room's live foes in reach with no wall between, and a rider's blow lands as the seat's. A seat's Conflux
+and Seer marks are its own, in its seat's memory (`asSeat`).
+
+**What a spell gives back.** What a Transfer or a rider gives its caster goes to the seat in one `gain` frame: `h`
+health, `f` fatigue and `m` magicka. `r` names the path whose rider lands a bundle on its caster: Aegis Bolt's
+Shield, Fleeting Hold's Chameleon or Shadow Bolt's Shade (`GS_RIDERS`), `rn` its magnitude. The client lands it
+once, through its player's own sinks (`playerDoor().restore`), and casts the bundle (`riderBundle`) on its player
+as a power lands.
 
 **Effects over time.** A foe that holds an active effect joins `RoomSpells.held`. `RoomSpells.step` runs their
 rounds once each classic minute (`ROUND_MS`), at most `ROUNDS_AT_ONCE` after a stall, through the client's
@@ -475,7 +496,10 @@ riders land this way too, and the client lands its own health.
 
 **A reflection.** A foe's spell the player reflects goes up in a `reflect` frame naming the foe and the spell. The
 server lands it on that foe once, as the client's reflection lands one. It answers only a `harm` with that spell of
-that foe, sent to that seat in the last `REFLECT_WINDOW_MS`.
+that foe, sent to that seat in the last `REFLECT_WINDOW_MS`. The server must also see a reflection on the seat
+(`_reflects`): a self cast of a Spell Reflection it judged, before its end; an item the record holds that casts one
+while held; or one in the record's live effects. Else the word is refused, and the server logs the first and counts
+each in the leave line. The client lands nothing on the foe's puppet (`served`).
 
 **The client.** `src/scenes/gsMagicHost.js` is wired by `gsShadowHost.js`, so no host grows. While the server runs
 the room's foes, it opens `src/systems/servedCasts.js` to the cast engine (`src/scenes/hostMagic.js`):
@@ -517,9 +541,8 @@ casters): about 0.19 ms a tick at p50 and 0.37 ms at p99, about 0.006 ms more at
 mostly each caster's choice. With 30 foes each holding a burn, a tick costs about 0.012 ms more.
 
 **The cost of missiles.** Measured on the box in the castle with 8 seats and the room's cap of 64 spell missiles
-kept in the air: a tick costs about 3.1 ms at p50 and 5.0 ms at p99, against 2.1 ms and 4.2 ms with none. The
-flights' own step is about 1 ms of that, mostly the wall rays and the bodies' bounds. With 4 seats and 8 missiles
-in the air, a tick costs about 0.1 ms more at p50.
+kept in the air: a tick costs about 2.30 ms at p50, against 2.16 ms with none. The flights' own step
+(`flights.step`) is about 0.13 ms of that, since the grid hands each step only the bodies near its missiles.
 
 ## The wire
 
@@ -537,7 +560,7 @@ The frames go over the game server's own socket. The relay carries none of them.
 | `rest` | up | `rs`, a rest's ask as the act frame carries it: `t` the species, `lo` and `hi` the band, `v` the sight test, `f` the feet, `y` the yaw and `s` the spot the asker's placement found, which the server does not read. |
 | `id` | up | `id`, the player's relay id, when it is no longer the one the hello named. The seat answers to it from then on. |
 | `harm` | down | to the struck seat alone: `i` the foe, `dmg` the damage it dealt (0 a miss), `far` 1 when the swing did not reach, `mh` each monster hit that set off its rider (at most `GS_HARM_HITS_MAX`), `pt` the poison its blade dosed, `bp` the body part it struck. `xs` 1 when the foe is a rest encounter. `k` is `arrow` for a foe's shaft, with `ra` 1 when its arrow is the seat's. A spell carries `sp`, the foe's spell's index, or `bk` and `bh`, the place and key of the player's own spell the foe reflected, and `sl`, the level it was cast at. |
-| `gain` | down | what the player's Transfer gave back: `h` health and `f` fatigue, each at most `GS_GAIN_MAX`. |
+| `gain` | down | what the player's spell gave back: `h` health, `f` fatigue and `m` magicka, each at most `GS_GAIN_MAX`. `r` a path in `GS_RIDERS` whose rider lands its bundle on the player, `rn` its magnitude. |
 
 Each record is one the relay's `validFoeRecord` takes. Its `g` is the relay id of the seat the foe hunts, or
 empty. A foe's maximum health rides `k` once, and again on each full frame. The client reads a `harm` frame with
@@ -550,7 +573,8 @@ The server reads a `cast` with `readGsCast`. It holds `n` to `GS_CAST_N_MAX`, `k
 bits and `e` within the world's coordinates. The aim must be between half and one and a half long, and is made a
 unit. `s` must be under `GS_SPELL_INDEX_MAX`, and `m` holds one to `GS_CARRIED_EFFECTS_MAX` effects of whole numbers.
 A frame may carry `s` or `m`, not both. A malformed cast closes the socket with 4002. A cast from a seat with no
-body lands nothing. `readGsReflect` and the client's `readGsGain` read the other two the same way.
+body lands nothing. `readGsReflect` and the client's `readGsGain` read the other two the same way. A `gain` takes
+`r` only from `GS_RIDERS`, and `rn` only with an `r`.
 
 **A frame that throws.** `seatFrame` reads each frame inside a guard. A frame whose handling throws closes its own
 seat's socket with 4002, and the thread goes on for every other seat. The log says so at most once each
@@ -662,14 +686,14 @@ on it, stay on its own screen. A relay with no `GAME_SERVER_FOES`, as on live, d
 | A shot's hand | None in DFU: DFO's pair looses from either hand | **Departure.** The client's word (`oh`), honoured where the record holds a pair. A client that hides it lands its off hand at the lead hand's terms. |
 | BOW-BLOOM | None in DFU: DFO's bloom turns a quick shot's aim | **Departure.** The shot's aim is the client's word, and the server rolls no bloom. |
 | Cover | None in DFU: DFO's Enhanced AI, which online turns on, stands flats as cover on the client's collider (`collider.cover`) | **Departure.** The server's walls carry no cover, so a shaft the client's cover would stop flies on (Open). |
-| A seat's martial path | None in DFU: DFO's paths weigh the player's blows | Kept: the path's blow and strike are rolled on the server as on the seat's client (`rollAsSeat`). **Departure.** The player's other folds are not (Open). |
+| A seat's paths | None in DFU: DFO's paths weigh the player's blows and spells | Kept: a seat's swing, shaft and spell landing roll on the server with its paths, in that seat's own memory of them (`asSeat`, `rollAsSeat`). **Departure.** The client's other folds are not (Open). |
 | A seat's shot clocks | None: one player | Kept by account and character for `SHOT_MEMORY_MS`, at most `SHOT_MEMORY_MOST` a room. |
 | A player's spell on a foe | `EntityEffectManager.cs` `CastReadySpell` and `AssignBundle`, `FormulaHelper.SavingThrow` | Kept, rolled on the server on its own foe through the client's `applySpell`, from the record's book. |
 | A seat with no record | None: every DFU player has its own spellbook | **Departure.** It casts nothing on the server. |
 | The record's book | `PlayerEntity.SpellbookSpells`, written only by the game itself | **Departure.** A known spell stands; any other is held to the spell maker's limits or dropped, and a spell that is no spell is dropped. |
-| A spell past the record | None: DFU's book is live | **Departure.** The `cast` frame carries a spell the record's book lacks, held as the book would hold it, logged and counted. |
-| The caster's own power | `FormulaHelper` on the player's own entity | Kept: the record's sheet casts as its player's own on the online lane, with the power, pierce and school potency its client gives. |
-| A Transfer's caster half | `TransferEffect` heals its caster at once | Kept. **Departure.** It reaches the player in a `gain` frame, which the client lands. |
+| A spell past the record | None: DFU's book is live | **Departure.** The `cast` frame carries a spell the record's book lacks, held as the book would hold it, logged and counted. A stock one stands only if the shops sell it, and a path's signature keeps its caster's path. |
+| The caster's own power | `FormulaHelper` on the player's own entity | Kept: the record's sheet is its player's own on the online lane (`ownPowers`). Its spells, blows and arrows take the gear, the paths and the skills past 100 its client gives. **Departure.** A power that keeps memory in its module, or reads the account's state, is the client's alone. |
+| A Transfer's caster half and a path's rider | `TransferEffect` heals its caster at once | Kept, on the server's foe. **Departure.** What either gives its caster reaches the player in a `gain` frame, which the client lands. |
 | The cast's pace | The cast animation | **Departure.** A bank of `CAST_BANK` casts a seat, refilled every `CAST_FLOOR_S`. |
 | Magicka | `CastReadySpell` refuses a spell the caster cannot pay | **Departure.** The server's meter starts at the record's magicka and does not fill again, so it refuses nothing. It counts and logs each cast past it. The client spends and refuses its own. |
 | A player's touch | `DaggerfallMissile.cs` `DoTouch`: a sphere cast from the caster, `TouchRange` long | Kept, through `pickTouchTarget`. **Departure.** It leaves from the client's eye, held within `EYE_SLACK_M` of the believed body's with no wall between, and meets a foe anywhere on its trail. A touch the client met on a body the server does not run lands on none of the server's foes. |
@@ -679,7 +703,7 @@ on it, stay on its own screen. A relay with no `GAME_SERVER_FOES`, as on live, d
 | A foe's missile | `DaggerfallMissile.cs`: aimed at the caster's target as it leaves, it meets the first body in its way | Kept: aimed once as it leaves, at the believed body of the seat the foe hunts. **Departure.** A single target passes the other foes by, as the client's does, and lands on the first seat it meets. The client's meets only its own player. |
 | A spell over time | `EntityEffectManager.cs` `DoMagicRound`, each classic minute | Kept, through `runMagicRoundsFor` on the server's clock and dice: a round's damage is its effect's caster's. **Departure.** A drained stat's kill is the blow of the seat whose drain last took. |
 | A pacify and a paralysis | The Calm effects end the foe's hostility; a paralysed entity cannot act | Kept, on the server's own brain. |
-| Reflection | `EntityEffectManager.cs` `TryReflection` sends the spell back at its caster | Kept. **Departure.** A player's spell a server foe reflects comes back in a `harm` frame, and the client lands it. A foe's spell the player reflects goes up in a `reflect` frame, and the server lands it on the foe once. |
+| Reflection | `EntityEffectManager.cs` `TryReflection` sends the spell back at its caster | Kept. **Departure.** A player's spell a server foe reflects comes back in a `harm` frame, and the client lands it. A foe's spell the player reflects goes up in a `reflect` frame, and the server lands it on the foe once, only from a reflection it sees on the seat. It counts each refusal. |
 | A spell's `hit` | None | **Departure.** Refused: a spell lands from its `cast` alone. |
 | A foe's cast | `EnemyMotor.cs` `DoTouchSpell` and `CanCastRangedSpell` | Kept: the client's `EnemyCaster`, deciding on the server, its cost priced from the seat's sheet as a client prices it from its player. |
 | A foe's touch | `DaggerfallMissile.cs` `DoTouch`, a sphere cast | Kept: the server casts it at the seat's capsule. The client flies a foe's touch as a short missile. |
@@ -714,8 +738,9 @@ module the client does (`src/systems/loot/lootLevelGate.js`), never a copy.
   its walls, its bodies nearest first, its caps and `forget`.
 - `game-server/src/shots.js` - `RoomShots`: the judgement of a seat's shot, `shotBow` (BOW-HELD), the rounds, a
   foe's loose, the rolls both ways and each character's shot clocks.
-- `game-server/src/seatRolls.js` - `rollAsSeat` and `ownView`, a seat's blow rolled with its martial path.
-- `src/systems/martialPowers.js` - `asMartialSeat` and `martialSeatMemory`, a served seat's memory of its path.
+- `game-server/src/seatRolls.js` - `asSeat` and `rollAsSeat`, a seat's swing, shaft and spell rolled with its
+  paths, in that seat's own memory of them.
+- `src/systems/martialPowers.js` - `asMartialSeat` and `martialSeatMemory`, a seat's memory of its martial path.
 - `src/combat/arrowFlight.js` - `playerArrowDamage` and `lodgeShaft`, the shaft formula and the lodge the client
   and the server share.
 - `src/scenes/gsShots.js` - the client's door for its shots, and `gsShotOf`, the `shot` frame.
@@ -747,14 +772,20 @@ module the client does (`src/systems/loot/lootLevelGate.js`), never a copy.
   `sheetLevel`, `raisedSheet` and `claimedSheet` for a seat with no record, and the stock sheet for a refused one.
 - `src/net/gsSheet.js` - the hello's `sheet`: `gsSheetOf`, the client's claim, and `readGsSheet`.
 - `src/net/gsWire.js` - `readGsHit`, `readGsHarm`, `readGsRest`, `readGsShot`, `readGsCast`, `readGsReflect`,
-  `readGsGain`, `spellKey`, `carriedPart`, `GS_FOES_MS`, `GS_FOE_OWNER`, `GS_HIT_KINDS`, `GS_HIT_DMG_MAX`,
+  `readGsGain`, `spellKey`, `carriedPart`, `GS_RIDERS`, `GS_FOES_MS`, `GS_FOE_OWNER`, `GS_HIT_KINDS`, `GS_HIT_DMG_MAX`,
   `GS_HARM_HITS_MAX`, `GS_SHOT_ID_MAX`, `GS_SHOT_DRAW_MS_MAX`, `GS_CAST_N_MAX`, `GS_BOOK_MAX`,
   `GS_SPELL_INDEX_MAX`, `GS_CARRIED_EFFECTS_MAX`, `GS_GAIN_MAX`.
 - `game-server/src/seats.js` - `seatFrame`, each frame read inside its guard.
 - `src/systems/servedCasts.js` - the door between the cast engine and the game server.
-- `src/systems/spell/spellPower.js` - `ownSpellAt` and `schoolPotency`, which a `servedCaster` sheet passes.
+- `src/systems/ownPowers.js` - `ownPowers`, whose powers count; `servedRecord`, a sheet a module's memory must not
+  ride.
+- `src/systems/spell/spellPower.js` - `ownSpellAt`, `ownSpellOnSelf` and `schoolPotency`, which a served record's
+  sheet passes.
+- `src/systems/arcanePowers.js` - `pathLanded` and the acts a rider works through; `riderBundle`, a rider's bundle;
+  `asArcaneSeat` and `arcaneSeatMemory`, a seat's memory of its arcane path.
+- `src/systems/spell/spellMaker.js` - `soldInShops`, a spell the shops sell, for the spellbook window and the server.
 - `src/scenes/gsMagicHost.js` - the client's half of spells: the `cast` frame, the spell a `harm` frame lands, a
-  `reflect` sent, a `gain` landed, and `castOneShot`, a served foe's missile drawn.
+  `reflect` sent, a `gain` landed with its rider's bundle, and `castOneShot`, a served foe's missile drawn.
 - `src/scenes/hostMagic.js` - the cast engine, which reads the door at each release and each landing on a foe. It
   picks a touch before its `cast` goes, and its `spellVisual` draws a served foe's missile (`casterFoe`).
 - `src/systems/worldTick.js` - `runMagicRoundsFor`, whose rounds roll each save on the caller's dice.
@@ -829,8 +860,11 @@ module the client does (`src/systems/loot/lootLevelGate.js`), never a copy.
 - `test/server/gameserver_spellguard.test.js` - the book held and a spell that is no spell dropped; a forged spell's
   cast; a frame that throws; a room worker with such a record; a spell past the record; the frames' bounds; the
   caster's own power against its client's; the eye past a wall; a Transfer's `gain`; a reflection sent and landed
-  once; each round's caster and a drain's kill; a touch on another's body; a pacified foe's target, and the game
-  files' folder.
+  once, from a source the server sees; each round's caster and a drain's kill; a touch on another's body; a
+  pacified foe's target, and the game files' folder.
+- `test/server/gameserver_ownpowers.test.js` - a record's spells, blows and arrows against its client's, with its
+  gear, two paths and skills past 100; the sky the client's alone; First Blood not served; the riders on the server
+  and the client's `gain`; a reflection's sources; a carried signature spell's path; and a served foe's puppet.
 - `test/server/spellRoom.mjs` - the walled room, the seat and the client's cast engine those two files share.
 
 ## Open
@@ -843,6 +877,24 @@ module the client does (`src/systems/loot/lootLevelGate.js`), never a copy.
   server foe.
 - **A foe's Transfer.** A foe's Transfer spell on a player gives the foe nothing back: the client lands it with no
   door to the server's foe.
+- **The sky, Renown and the sets.** The Firmament's tree, Renown and the sigil sets' state are kept in the client's
+  modules, not in the record. So the server rolls a record with none of them.
+- **Powers with memory.** A power that keeps a stack, a count, a mark or a recovery in its module, with no seat
+  memory, is the local player's alone (`servedRecord`). These are Flow, First Blood, the Toll, the Undertow, the
+  Broadside's mark and the moon's night, and each power that answers a blow taken, a kill, a round or a hurt. So no
+  served blow carries them. The strike listeners run only on the client's own blows (`formulas.js`). On the server
+  only a seat's paths are told of its blow (`rollAsSeat`) and its spell (`tellSpellLanded`).
+- **The record's health and magicka.** Orc Rage, the Berserker's Frenzy, Sanguine Tide and Surge read the sheet's
+  health and magicka. Those are the record's at its save, not the player's now.
+- **Two memories.** A seat's memory of its paths, such as its Conflux, its Seer marks and its martial windows and
+  stacks, is kept on the server, and the client's own on the client. The two never meet, so a stack built on one
+  side does not count on the other.
+- **A melee blow's terms.** The server rolls a seat's melee blow with no swing's terms, no backstab and no unaware
+  foe. So a power at an unaware foe, such as Silent Death or Cheap Shot, never rides a served melee blow.
+- **A missile on two bodies.** The `o` flag covers only a touch. A player's missile that meets a body the server
+  does not run lands there on the client, and the server's copy flies on and can land on a server foe as well.
+- **Roleplay & Realism Items' spells.** Its spells 990 to 998 are not in the server's registry, so a carried one is
+  refused and a record's is held as a made spell, or dropped.
 - **A Transfer of an attribute.** A player's Transfer of an attribute heals the record's sheet on the server, not
   the player: no `gain` carries it.
 - **Mentoring.** A cast's level reads mentor mode (`castingLevel`), which no save keeps, so the server casts a
@@ -876,9 +928,10 @@ module the client does (`src/systems/loot/lootLevelGate.js`), never a copy.
 - **A blow in flight.** A `harm` frame on a socket that closes is lost.
 - **A harm before its shaft.** A foe's `harm` goes as soon as the server's shaft strikes, and the client draws the
   shaft when the foes frame tells it of the loose. A near shaft's hurt can land before its shaft is drawn.
-- **The player's other folds.** A seat's roll on the server holds its martial path and none of the client's other
-  folds of its own blows: weapon mastery, the sets, the loot's powers, the firmament and the champions. A seat with
-  one of them lands less on the server than on its own client.
+- **The player's other folds.** A seat's roll on the server holds its paths, its weapon mastery and the loot's
+  powers that keep no memory. It holds none of the client's other folds of its own blows: the sets and the sigil,
+  the loot's powers with memory, the firmament and the champions. A seat with one of them lands less on the server
+  than on its own client.
 - **Cover.** The server's walls carry none of the client's cover, so a shaft the client sees stop on a flat can
   still land on the server.
 - **A read that does not come.** A read the service refuses, or one past `SEAT_LATE_MS`, is not asked again. The

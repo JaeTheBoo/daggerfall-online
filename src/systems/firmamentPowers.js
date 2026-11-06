@@ -45,6 +45,7 @@ import {
 import { firmamentStats, firmamentStatsAt, onFirmamentChange, firmamentInForce } from './firmamentLive.js';
 import { mentorPowerScale } from './mentorMode.js'; // MENTOR2: the combat stars at the mentor's share
 import { sigilDueling } from './sigil/sigil.js';
+import { ownPowers, servedRecord } from './ownPowers.js';
 import {
   registerEntityFold,
   registerWeaponBlowMod,
@@ -74,13 +75,15 @@ import { regenShare } from './courtRules.js'; // AUDIT WORLD-EVENTS L1-3: the Fi
 
 /** @type {Readonly<Record<string, number>>} */
 const NONE = Object.freeze({});
-const mine = (e) => !!e?.isPlayer && !e.peer;
+const mine = ownPowers;
+/** The tree in force is the local player's (firmamentLive.js holds it in its module): a served record plays under none. */
+const skyOf = (e) => mine(e) && !servedRecord(e) && firmamentInForce();
 /** Whether the sky's COMBAT channels act for `e` now: mine, the tree in force, no refereed fight. */
-export const firmamentAwake = (e) => mine(e) && firmamentInForce() && !sigilDueling();
+export const firmamentAwake = (e) => skyOf(e) && !sigilDueling();
 /** The capped channels that act for `e` in a fight now (none asleep) - MENTOR2: at the mentor's share while mentoring. */
 const fight = (e) => (!_quiet && firmamentAwake(e) ? firmamentStatsAt(mentorPowerScale(e)) : NONE);
 /** The capped channels that act for `e` in a life (the tree in force, mine) - whole, mentoring or not. */
-const life = (e) => (!_quiet && mine(e) ? firmamentStats() : NONE);
+const life = (e) => (!_quiet && skyOf(e) ? firmamentStats() : NONE);
 /** True while a sheet is read with the sky taken off it (withoutFirmament). */
 let _quiet = false;
 /** THE SKY TAKEN OFF: `fn()` read with none of the tree's channels on `entity` - its fold recomputed without the sky
@@ -241,7 +244,7 @@ export function firmamentKill(foe) {
 /** The magic round: regeneration (tenths of a percent of the maximum), and the layer's health and magicka kept to the
  *  sky as it acts now. */
 export function firmamentRound(entity) {
-  if (!mine(entity)) return;
+  if (!mine(entity) || servedRecord(entity)) return;
   firmamentLayer(entity);
   const c = fight(entity);
   if (c.hpRegen && entity.health > 0 && entity.health < entity.maxHealth) {

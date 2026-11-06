@@ -29,8 +29,8 @@
   {
     "name": "LOOT5-a-weapons-power-on-every-blow",
     "file": "src/systems/loot/lootPowers.js",
-    "old": "const blowPowers = (entity, weapon) =>\n  wornPowers(entity).filter(\n    (p) => !isWeapon(p.item) || p.item === weapon || (!!weapon && powerIds(weapon).includes(p.id)),\n  );",
-    "new": "const blowPowers = (entity, weapon) => wornPowers(entity);",
+    "old": "const blowPowers = (entity, weapon) =>\n  wornPowers(entity).filter(\n    (p) =>\n      (!isWeapon(p.item) || p.item === weapon || (!!weapon && powerIds(weapon).includes(p.id))) &&\n      (here(entity) || !KEPT_HERE.has(p.power.kind)),\n  );",
+    "new": "const blowPowers = (entity, weapon) =>\n  wornPowers(entity).filter((p) => here(entity) || !KEPT_HERE.has(p.power.kind));",
     "tests": [
       "test/systems/loot5_powers.test.js"
     ]

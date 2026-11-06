@@ -51,7 +51,8 @@ export function stockSheet() {
  * The motor stats of a saved realm character, its level and its restored sheet (for the server to roll its
  * blows and judge its casts), or null when the save does not restore. A stock spell in its book is the SPELLS.STD
  * record read from the game files at `arena2`. The book is the one the server casts from (spellBook.js heldBook), and
- * `spells` counts the spells it dropped and held. The sheet casts as its player's own (`servedCaster`), online.
+ * `spells` counts the spells it dropped and held. The sheet's powers count as its player's own (`servedPlayer`,
+ * ownPowers.js), online.
  * @param {string} saveText @param {{ arena2?: string|null }} [opts]
  */
 export async function recordStats(saveText, { arena2 = null } = {}) {
@@ -66,6 +67,10 @@ export async function recordStats(saveText, { arena2 = null } = {}) {
   const entity = blankSheet();
   try {
     if (!restorePlayer(entity, snap, spellsByIndex)) return null;
+    // A realm record is an online character: its mastered skills pass 100 here as on its client, and its own powers
+    // count, in its folds as in its blows and casts.
+    entity._online = true;
+    entity.servedPlayer = true;
     computeEnchantmentMods(entity);
     computeEntityMods(entity);
   } catch {
@@ -77,9 +82,6 @@ export async function recordStats(saveText, { arena2 = null } = {}) {
   const { book, dropped, held } = heldBook(entity.spells, spellsByIndex);
   entity.spells = book;
   entity.peer = true;
-  // A realm record is an online character: its mastered skills pass 100 here as on its client, and it casts as its own.
-  entity._online = true;
-  entity.servedCaster = true;
   return { speed: live.speed, running: live.running, swimming: live.swimming, jump, level: entity.level, sheet: entity, spells: { dropped, held } };
 }
 

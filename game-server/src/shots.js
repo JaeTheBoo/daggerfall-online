@@ -32,7 +32,7 @@ import { Flights, VS_FOES, VS_SEATS } from './missiles.js';
 import { stockSheet } from './character.js';
 import { CLAIM_MATERIAL_MOST } from './sheet.js';
 import { take } from './bucket.js';
-import { ownView, rollAsSeat } from './seatRolls.js';
+import { rollAsSeat } from './seatRolls.js';
 
 /** The quickest a bow looses again: its release's frames at the classic tick, with no reload, as the weapon machine allows. */
 export const SHOT_FLOOR_S = BOW_NUM_FRAMES.StrikeDown * CLASSIC_UPDATE_INTERVAL;
@@ -95,7 +95,7 @@ export function shotTechnique(seat, bow, claim) {
   const value = rule ? line.value : 0;
   if (!rule && seat.sheet) {
     const family = techniqueFamily(bow);
-    const signature = family ? signatureFor(ownView(seat.sheet), family) : null;
+    const signature = family ? signatureFor(seat.sheet, family) : null;
     if (signature?.id === claim.id) rule = signature;
   }
   if (!rule || (rule.mech !== 'rain' && rule.mech !== 'pierce') || (rule.mech === 'rain') !== (claim.centre != null)) return null;

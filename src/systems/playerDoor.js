@@ -10,7 +10,7 @@
 //
 // The door: {
 //   foes()          the live foes MY harm may reach ([{ entity, ai, dead, puppet? }]; the town's defenders left out)
-//   feet()          my feet in that host's frame ([x, y, z]); restore(h, f) (optional): health and fatigue to me
+//   feet()          my feet in that host's frame ([x, y, z]); restore(h, f, m) (optional): health, fatigue, magicka
 //   hurtFoe(f, n)   n damage from ME to foe record f, through its own pool's door (a kill is mine, a puppet's goes to
 //                   its owner as my hit - the sinks every spell of mine already lands through)
 //   castOnPlayer(b, { power })  a spell bundle on me, no saving throw and no chance roll (a potion's way); `power` (AUDIT
@@ -27,7 +27,7 @@
 //                   the effects engine's bursts (o.ambient: the breaths' own cap) - each whether it began - and the eye
 // }
 
-/** @type {null | { foes: () => any[], feet: () => number[]|null, hurtFoe: (f: any, n: number) => void, castOnPlayer: (b: any, o?: { power?: boolean }) => void, player?: () => any, restore?: (health: number, fatigue: number) => void, clear?: (a: number[], b: number[]) => boolean, say?: (line: string) => void, sfx?: (id: number, at: number[]) => void, lairHere?: (at?: { x: number, y: number }) => any, isPuppet?: (f: any) => boolean, fx?: (recipe: string, at: number[], o?: any) => void, killFx?: (look: string, at: number[], o?: any) => boolean, burst?: (recipe: string, at: number[], o?: any) => boolean, eye?: () => number[]|null }} */
+/** @type {null | { foes: () => any[], feet: () => number[]|null, hurtFoe: (f: any, n: number) => void, castOnPlayer: (b: any, o?: { power?: boolean }) => void, player?: () => any, restore?: (health: number, fatigue: number, magicka?: number) => void, clear?: (a: number[], b: number[]) => boolean, say?: (line: string) => void, sfx?: (id: number, at: number[]) => void, lairHere?: (at?: { x: number, y: number }) => any, isPuppet?: (f: any) => boolean, fx?: (recipe: string, at: number[], o?: any) => void, killFx?: (look: string, at: number[], o?: any) => boolean, burst?: (recipe: string, at: number[], o?: any) => boolean, eye?: () => number[]|null }} */
 let _door = null;
 /** The running host's word: this is the scene now. `null` takes it down. */
 export function setPlayerDoor(door) {

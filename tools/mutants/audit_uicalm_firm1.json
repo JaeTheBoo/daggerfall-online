@@ -525,8 +525,8 @@
   {
     "name": "AUF-L5H5-quiet-ignored-by-life",
     "file": "src/systems/firmamentPowers.js",
-    "old": "const life = (e) => (!_quiet && mine(e) ? firmamentStats() : NONE);",
-    "new": "const life = (e) => (mine(e) ? firmamentStats() : NONE);",
+    "old": "const life = (e) => (!_quiet && skyOf(e) ? firmamentStats() : NONE);",
+    "new": "const life = (e) => (skyOf(e) ? firmamentStats() : NONE);",
     "tests": [
       "test/systems/audit_uicalm_firm1.test.js"
     ]
@@ -534,7 +534,7 @@
   {
     "name": "AUF-L5H5-peer-gets-my-sky",
     "file": "src/systems/firmamentPowers.js",
-    "old": "const mine = (e) => !!e?.isPlayer && !e.peer;",
+    "old": "const mine = ownPowers;",
     "new": "const mine = (e) => !!e?.isPlayer;",
     "tests": [
       "test/systems/audit_uicalm_firm1.test.js"

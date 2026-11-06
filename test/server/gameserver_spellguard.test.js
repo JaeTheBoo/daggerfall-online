@@ -35,7 +35,7 @@ const SAP = { name: 'Sap', custom: true, rangeType: 1, element: 4, effects: [fx(
 /** A seat whose sheet is a record's: the server casts its player's own spells from it. */
 function recordCaster(pos, spells, rid) {
   const seat = caster(pos, spells, rid);
-  seat.sheet.servedCaster = true;
+  Object.assign(seat.sheet, { servedPlayer: true, _online: true });
   return seat;
 }
 
@@ -75,7 +75,7 @@ test('book: a record restores to the book the server casts from - no spell that 
   const stats = await recordStats(saveWith([BAD, shock, FORGED]), { arena2: ARENA2 });
   assert.deepEqual(stats.spells, { dropped: 1, held: 1 }, 'the restore counts them');
   assert.equal(stats.sheet.spells.length, 2);
-  assert.equal(stats.sheet.servedCaster, true, 'and the sheet casts as its player\'s own');
+  assert.equal(stats.sheet.servedPlayer, true, 'and the sheet\'s powers are its player\'s own');
 });
 
 test('book: a cast of a dropped spell is refused, and a forged one lands no more than the maker allows', { skip }, async () => {
@@ -178,6 +178,11 @@ test('cast: a spell bought or made since the record was saved is the one the fra
   assert.ok(f.entity.activeEffects.every((a) => (a.roundsRemaining ?? 0) <= 60 + seat.sheet.level), 'held to the maker');
   assert.deepEqual(foes.spells.cast(seat, { ...aim(ROT, 3), h: (spellKey(ROT) ^ 1) >>> 0 }, 9000), { refused: 'not in the book' }, 'a key the numbers do not make');
   assert.deepEqual(foes.spells.cast(seat, { ...aim(shock, 4), s: 3, h: spellKey(shock) }, 13000), { refused: 'not in the book' }, 'an index of another spell');
+  for (const index of [77, 92, 500]) {
+    const internal = book.get(index);
+    assert.ok(internal.name.startsWith('!'), internal.name);
+    assert.equal(carriedSpell({ s: index }, spellKey(internal), book, seat.sheet), null, `${internal.name}: no shop sells it`);
+  }
   const recordless = caster([0, 0, 0], []);
   assert.deepEqual(foes.spells.cast(recordless, aimAt(recordless, f, 0, spellKey(shock), 1, carriedPart(shock)), 1000), { refused: 'not in the book' }, 'a seat with no record still casts nothing');
   assert.match(foes.spells.summary(seat), /^2 casts, 2 landed, 2 refused, .*2 past the record's book$/);
@@ -194,8 +199,9 @@ test('gs wire: what a cast carries is bounded, and a gain and a reflect read onl
     assert.equal(readGsCast({ ...base, ...bad }), null, JSON.stringify(bad).slice(0, 60));
   }
   assert.deepEqual(carriedPart({ ...ROT, effects: [fx(1, 0), fx(2, 0), fx(3, 0), fx(4, 0)] }), {}, 'a spell the frame cannot carry goes with none');
-  assert.deepEqual(readGsGain({ t: 'gain', h: 7 }), { h: 7, f: 0 });
-  for (const bad of [{}, { h: -1 }, { f: 0.5 }, { h: 2e6 }]) assert.equal(readGsGain({ t: 'gain', ...bad }), null, JSON.stringify(bad));
+  assert.deepEqual(readGsGain({ t: 'gain', h: 7 }), { h: 7, f: 0, m: 0, r: null, rn: 0 });
+  assert.deepEqual(readGsGain({ t: 'gain', m: 3, r: 'battlemage', rn: 40 }), { h: 0, f: 0, m: 3, r: 'battlemage', rn: 40 });
+  for (const bad of [{}, { h: -1 }, { f: 0.5 }, { h: 2e6 }, { m: -2 }, { r: 'necromancer' }, { rn: 4 }, { r: 'trickster', rn: 1.5 }]) assert.equal(readGsGain({ t: 'gain', ...bad }), null, JSON.stringify(bad));
   assert.deepEqual(readGsReflect({ t: 'reflect', i: 2, sp: 8 }), { i: 2, sp: 8 });
   assert.deepEqual(readGsReflect({ t: 'reflect', i: 2, sp: 8, xs: 1 }), { i: 2, sp: 8, xs: true });
   for (const bad of [{ i: -1, sp: 8 }, { i: 2 }, { i: 2, sp: GS_SPELL_INDEX_MAX }, { i: 0, sp: 8, xs: 1 }]) assert.equal(readGsReflect({ t: 'reflect', ...bad }), null, JSON.stringify(bad));
@@ -234,7 +240,7 @@ test('power: the server rolls a record\'s spell as its client does on the online
       else globalThis.location = had;
     }
   };
-  const peer = Object.assign(Object.create(Object.getPrototypeOf(sheet)), sheet, { servedCaster: false });
+  const peer = Object.assign(Object.create(Object.getPrototypeOf(sheet)), sheet, { servedPlayer: false });
   for (const index of [7, 8, 14]) {
     const spell = book.get(index);
     const mine = dealt(client, spell, true);
@@ -315,7 +321,11 @@ test('reflect: a foe\'s spell this player reflected goes back up, and the server
   foes.spells._harm(seat, f, shock);
   const health = f.entity.health;
   assert.equal(foes.spells.reflect(seat, { i: f.i, sp: 3 }), false, 'a spell it did not send');
-  assert.equal(foes.spells.reflect(seat, { i: f.i, sp: 8 }), true);
+  assert.equal(foes.spells.reflect(seat, { i: f.i, sp: 8 }), false, 'no reflection the server sees on the seat');
+  assert.equal(f.entity.health, health);
+  assert.match(foes.spells.summary(seat), /1 reflections refused$/);
+  seat.sheet.activeEffects = [{ kind: 'spellReflection', chance: 50, ended: false }];
+  assert.equal(foes.spells.reflect(seat, { i: f.i, sp: 8 }), true, 'a reflection in the record\'s live effects');
   assert.ok(f.entity.health < health, 'it landed on its caster');
   assert.equal(foes.spells.reflect(seat, { i: f.i, sp: 8 }), false, 'once');
   foes.spells._harm(seat, f, shock);
@@ -375,5 +385,5 @@ test('stream: a foe a pacify turned names no target, and the game files are the 
   assert.equal(foes.frame(foes.nowMs, true).f.find((r) => r.i === f.i).g, '', 'a pacified one names none');
   assert.equal(await magicFiles(), null, 'no path given, no files: the room is told its path');
   assert.ok(foes.spells.book?.size > 0, 'the room read them from its level\'s own path');
-  assert.equal(stockSheet().servedCaster, undefined, 'a seat with no record casts as no one\'s own');
+  assert.equal(stockSheet().servedPlayer, undefined, 'a seat with no record casts as no one\'s own');
 });

@@ -3,7 +3,12 @@
 // client's own module run on the server's bodies: the cost, the touch and the area, the save chain and the effects.
 // A missile flies on the room's flight core (spellFlight.js), which hands each landing back here (`landAt`, `foeLandAt`).
 import { calculateCastCost } from '../../src/systems/spellcost.js';
-import { applySpell } from '../../src/systems/effects.js';
+import { applySpell, isSpellReflectionEffect, rollDuration } from '../../src/systems/effects.js';
+import { tellSpellLanded } from '../../src/systems/spell/spellPower.js';
+import { near } from '../../src/systems/loot/lootPowers.js';
+import { equipTableOf } from '../../src/systems/equip.js';
+import { itemEnchantments, ENCHANTMENT_TYPES } from '../../src/systems/enchantments.js';
+import { servedRecord } from '../../src/systems/ownPowers.js';
 import { pickTouchTarget, sweepFoes, sphereOverlapsCapsule, EXPLOSION_RADIUS, TOUCH_RANGE, PLAYER_BODY_RADIUS } from '../../src/systems/spellcast.js';
 import { castingLevel } from '../../src/systems/mentorMode.js';
 import { runMagicRoundsFor, CLASSIC_MINUTES_PER_SECOND } from '../../src/systems/worldTick.js';
@@ -19,6 +24,7 @@ import { GS_GAIN_MAX } from '../../src/net/gsWire.js';
 import { take } from './bucket.js';
 import { stockSheet } from './character.js';
 import { bookKey, carriedSpell } from './spellBook.js';
+import { asSeat } from './seatRolls.js';
 
 /** The quickest one cast follows another: the cast's recovery at the fastest cast speed. */
 export const CAST_FLOOR_S = CAST_RECOVER_S / CAST_RATE_MAX;
@@ -48,6 +54,13 @@ export function bookSpell(book, k, h) {
 
 /** The middle of a foe's body, where its cast leaves from. */
 const centreOf = (f) => [f.ai.feet[0], f.ai.feet[1] + (f.ai.centreOffset ?? (f.ai.height ?? CAPSULE_HEIGHT) / 2), f.ai.feet[2]];
+/** What a landing took off a foe, never past the health it had: the client's own measure for a rider. */
+const tookOf = (r, before) => {
+  const d = Number.isFinite(r?.damage) ? r.damage : 0;
+  return Number.isFinite(before) ? Math.max(0, Math.min(d, before)) : d;
+};
+/** Whether a spell holds a Spell Reflection effect. */
+const reflects = (spell) => (spell?.effects ?? []).some((e) => e && isSpellReflectionEffect(e));
 
 export class RoomSpells {
   /** @param {any} room the RoomFoes whose foes the spells land on. */
@@ -70,7 +83,7 @@ export class RoomSpells {
 
   _seat(seat, nowMs) {
     let s = this.seats.get(seat);
-    if (!s) this.seats.set(seat, (s = { bank: { n: CAST_BANK, at: nowMs }, sheet: null, magicka: 0, cast: 0, landed: 0, refused: 0, short: 0, past: 0, sent: [] }));
+    if (!s) this.seats.set(seat, (s = { bank: { n: CAST_BANK, at: nowMs }, sheet: null, magicka: 0, cast: 0, landed: 0, refused: 0, short: 0, past: 0, sent: [], reflectUntil: -Infinity, unreflected: 0 }));
     return s;
   }
 
@@ -86,7 +99,8 @@ export class RoomSpells {
    * The cast must come no quicker than the cast floor allows, and its cost is spent from the record's magicka. A cast
    * past what the meter holds is counted and logged, not refused. Self lands nothing here, nor a touch whose frame
    * says it met a body the server does not run (`o`). Touch and area land now, and a missile goes to the flight core,
-   * which refuses one in a room full of others' flights. Answers `{ landed }`, `{ flew }` or `{ refused }`.
+   * which refuses one in a room full of others' flights. Each landing of one cast shares one token, `{ cost }`, as
+   * the client's release does. Answers `{ landed }`, `{ flew }` or `{ refused }`.
    */
   cast(seat, cast, nowMs = this.room.nowMs) {
     const s = this._seat(seat, nowMs);
@@ -95,37 +109,49 @@ export class RoomSpells {
     const book = seat.sheet?.spells;
     let spell = bookSpell(book, cast.k, cast.h);
     const place = spell ? book.indexOf(spell) : cast.k;
-    const carried = !spell && seat.sheet?.servedCaster === true;
-    if (carried) spell = carriedSpell(cast, cast.h, this.book);
+    const carried = !spell && servedRecord(seat.sheet);
+    if (carried) spell = carriedSpell(cast, cast.h, this.book, seat.sheet);
     if (!spell) return this._refuse(s, 'not in the book');
     if (!take(s.bank, nowMs, 1 / CAST_FLOOR_S, CAST_BANK)) return this._refuse(s, 'too soon');
     if (carried && s.past++ === 0) this.room.log(`spells: ${seat.name ?? '?'} in ${this.room.key} cast ${spell.name || spell.index}, past its record's book`);
-    this._spend(seat, s, spell);
+    const token = { cost: this._spend(seat, s, spell) };
     s.cast++;
     const level = castingLevel(seat.sheet);
     const eye = this._eye(m.pos, cast.e);
-    if (spell.rangeType === 0 || (spell.rangeType === 1 && cast.o)) return { landed: 0 };
+    if (spell.rangeType === 0) return this._self(s, spell, level, nowMs);
+    if (spell.rangeType === 1 && cast.o) return { landed: 0 };
     if (spell.rangeType === 1) {
       const f = this._touch(eye, cast.d);
       if (!f) return this._refuse(s, 'past reach');
-      this._strike(f, seat, spell, level, place);
+      this._strike(f, seat, spell, level, place, token);
       s.landed++;
       return { landed: 1 };
     }
     if (spell.rangeType === 3) {
       const struck = sweepFoes(eye, EXPLOSION_RADIUS, this._live()).filter((f) => this.room._clear(m.pos, f.ai.feet));
-      for (const f of struck) this._strike(f, seat, spell, level, place);
+      for (const f of struck) this._strike(f, seat, spell, level, place, token);
       s.landed += struck.length;
       return { landed: struck.length };
     }
     if (spell.rangeType !== 2 && spell.rangeType !== 4) return this._refuse(s, 'no range');
     if (!this.flight?.spell) return { flew: false };
-    const shot = { n: cast.n, spell, level, place, from: eye, dir: cast.d };
+    const shot = { n: cast.n, spell, level, place, token, from: eye, dir: cast.d };
     if (!this.flight.spell({ seat, shot, land: (hit) => this.landAt(seat, shot, hit) })) return this._refuse(s, 'a room full of missiles');
     return { flew: true };
   }
 
-  /** The cast's cost off the seat's meter, which starts at its record's magicka and starts again with a new record. */
+  /**
+   * A seat's self cast, which its client lands. A Spell Reflection in it is kept for its duration at the cast's level,
+   * as a source the seat's reflection of a foe's spell may answer from.
+   */
+  _self(s, spell, level, nowMs) {
+    for (const e of spell.effects ?? []) {
+      if (e && isSpellReflectionEffect(e)) s.reflectUntil = Math.max(s.reflectUntil, nowMs + rollDuration(e, level) * ROUND_MS);
+    }
+    return { landed: 0 };
+  }
+
+  /** The cast's cost off the seat's meter, which starts at its record's magicka and starts again with a new record. Answers the cost. */
   _spend(seat, s, spell) {
     if (s.sheet !== seat.sheet) {
       s.sheet = seat.sheet;
@@ -136,6 +162,7 @@ export class RoomSpells {
       this.room.log(`spells: ${seat.name ?? '?'} in ${this.room.key} cast ${spell.name ?? spell.index} for ${cost} with ${Math.floor(s.magicka)} magicka left on its record`);
     }
     s.magicka = Math.max(0, s.magicka - cost);
+    return cost;
   }
 
   /** The eye a cast leaves from: the client's when it stands near the believed body's with no wall between, else the believed body's. */
@@ -173,24 +200,76 @@ export class RoomSpells {
    * A seat's spell landed on foe `f` through the client's chain (absorption, reflection, resistance, the save), on
    * the server's entity. Its damage lands as the seat's blow, a pacify turns the brain, and a drain marks the seat as
    * the one a drained stat's kill is credited to. A spell the foe reflects goes back to the seat as a `harm` frame
-   * naming the seat's own spell at `place` in its book, for its client to land on itself. What a Transfer gives its
-   * caster goes to the seat as a `gain` frame, for its client to land.
+   * naming the seat's own spell at `place` in its book, for its client to land on itself. The paths' riders answer
+   * the landing, as on the client, before a pacify turns the brain (`token` the cast's). The landing runs with the
+   * seat's own memory of its paths (seatRolls.js asSeat). What a Transfer or a rider gives its caster goes to the seat
+   * as one `gain` frame, for its client to land.
    */
-  _strike(f, seat, spell, level, place = -1) {
+  _strike(f, seat, spell, level, place = -1, token = null) {
     if (f.dead) return null;
     this.casters.set(seat.sheet, seat);
     const sinks = this._sinks(f, seat, seat.sheet, spell.element ?? null);
-    const gain = { health: 0, fatigue: 0 };
+    const gain = { health: 0, fatigue: 0, magicka: 0, rider: null, riderN: 0 };
     const caster = { entity: seat.sheet, sinks: { heal: (n) => (gain.health += n), restoreFatigue: (n) => (gain.fatigue += n) } };
-    const r = applySpell(spell, level, f.entity, sinks, this.room.rolls, caster);
+    const before = f.entity.health;
+    const r = asSeat(seat.sheet, () => {
+      const landed = applySpell(spell, level, f.entity, sinks, this.room.rolls, caster);
+      if (landed) tellSpellLanded({ caster: seat.sheet, target: f.entity, foe: f, spell, r: landed, self: false, took: tookOf(landed, before), cast: token, acts: this._acts(seat, gain) });
+      return landed;
+    });
     if (r?.pacify && !f.entity.pacifyImmune) f.ai.isHostile = false;
     if (r?.drained) f.drainBy = seat;
     if (r?.reflected && place >= 0) seat.send?.({ t: 'harm', i: f.i, dmg: 0, bk: place, bh: bookKey(spell), sl: level, ...(f.enc ? { xs: 1 } : {}) });
-    const health = Math.min(GS_GAIN_MAX, Math.round(gain.health));
-    const fatigue = Math.min(GS_GAIN_MAX, Math.round(gain.fatigue));
-    if (health > 0 || fatigue > 0) seat.send?.({ t: 'gain', ...(health > 0 ? { h: health } : {}), ...(fatigue > 0 ? { f: fatigue } : {}) });
+    this._gain(seat, gain);
     this._hold(f, seat);
     return r;
+  }
+
+  /** What a landing gave its caster, as one `gain` frame: health, fatigue and magicka, and a rider's bundle by its path. */
+  _gain(seat, gain) {
+    const whole = (n) => Math.min(GS_GAIN_MAX, Math.round(n));
+    const frame = { t: 'gain' };
+    if (whole(gain.health) > 0) frame.h = whole(gain.health);
+    if (whole(gain.fatigue) > 0) frame.f = whole(gain.fatigue);
+    if (whole(gain.magicka) > 0) frame.m = whole(gain.magicka);
+    if (gain.rider) {
+      frame.r = gain.rider;
+      if (whole(gain.riderN) > 0) frame.rn = whole(gain.riderN);
+    }
+    if (Object.keys(frame).length > 1) seat.send?.(frame);
+  }
+
+  /**
+   * What a path's rider acts through for a seat's spell (arcanePowers.js pathLanded): the foes near the struck one are
+   * the room's live ones in its reach with no wall between, a blow lands as the seat's, and what the rider gives its
+   * caster rides the landing's `gain`.
+   */
+  _acts(seat, gain) {
+    const room = this.room;
+    const door = { foes: () => this._live(), clear: (a, b) => room._clear(a, b) };
+    return {
+      near: (struck, metres) => {
+        const at = struck?.ai?.feet;
+        if (!at) return [];
+        const flat = (f) => Math.hypot(f.ai.feet[0] - at[0], f.ai.feet[2] - at[2]);
+        return near(door, at, metres, struck.entity)
+          .filter((f) => f !== struck)
+          .sort((a, b) => flat(a) - flat(b));
+      },
+      hurt: (f, n) => {
+        if (f && !f.dead && n >= 1) room._land(f, seat, n, room.nowMs);
+      },
+      onMe: (id, magnitude = 0) => {
+        gain.rider = id;
+        gain.riderN = magnitude;
+      },
+      heal: (_caster, n) => {
+        if (n > 0) gain.health += n;
+      },
+      mana: (_caster, n) => {
+        if (n > 0) gain.magicka += n;
+      },
+    };
   }
 
   /** A foe's spell landed on foe `t` (the caster itself for a self spell), as the client lands one foe's spell on another. */
@@ -339,18 +418,40 @@ export class RoomSpells {
   /**
    * A seat's word that its player reflected foe `back.i`'s spell `back.sp` (gsWire.js readGsReflect). It must answer a
    * `harm` the server sent this seat for that spell of that foe in the last REFLECT_WINDOW_MS, and answers each once.
-   * The spell then lands on its caster, as the client's reflection lands one. Answers whether it landed.
+   * The server must see a reflection on the seat (`_reflects`), else the word is refused and counted. The spell then
+   * lands on its caster, as the client's reflection lands one. Answers whether it landed.
    */
   reflect(seat, back, nowMs = this.room.nowMs) {
     const s = this._seat(seat, nowMs);
     const f = back.xs ? this.room.rest.get(back.i) : this.room.foes[back.i];
     const at = f ? s.sent.findIndex((x) => x.f === f && x.spell.index === back.sp && nowMs - x.at <= REFLECT_WINDOW_MS) : -1;
     if (at < 0 || f.dead) return false;
+    if (!this._reflects(seat, s, nowMs)) {
+      if (s.unreflected++ === 0) this.room.log(`spells: ${seat.name ?? '?'} in ${this.room.key} reflected a spell with no reflection the server sees`);
+      return false;
+    }
     const { spell } = s.sent.splice(at, 1)[0];
     const caster = { entity: f.entity, sinks: this._sinks(f, null, f.entity, spell.element ?? null) };
     applySpell(spell, f.entity.level, f.entity, caster.sinks, this.room.rolls, caster, { reflectedCount: 1 });
     this._hold(f, null);
     return true;
+  }
+
+  /**
+   * Whether the server sees a Spell Reflection on a seat: a self cast of one it judged, still in its duration; an
+   * item the record holds that casts one while held; or one in the record's live effects.
+   */
+  _reflects(seat, s, nowMs) {
+    if (nowMs < s.reflectUntil) return true;
+    const sheet = seat.sheet;
+    if (!sheet) return false;
+    if ((sheet.activeEffects ?? []).some((a) => a?.kind === 'spellReflection' && !a.ended)) return true;
+    for (const item of sheet.equip ? equipTableOf(sheet) : []) {
+      for (const e of (item && itemEnchantments(item)) ?? []) {
+        if (e.type === ENCHANTMENT_TYPES.CastWhenHeld && reflects(this.book?.get(e.param))) return true;
+      }
+    }
+    return false;
   }
 
   /** A foe's area spell going off at `at`: every seat the room stepped and every foe but `skip` in the sphere, no wall between. */
@@ -369,10 +470,10 @@ export class RoomSpells {
    */
   landAt(seat, shot, { foe = null, point = null } = {}) {
     let n = 0;
-    if (foe) n = this._strike(foe, seat, shot.spell, shot.level, shot.place) ? 1 : 0;
+    if (foe) n = this._strike(foe, seat, shot.spell, shot.level, shot.place, shot.token) ? 1 : 0;
     else if (point && shot.spell.rangeType === 4) {
       const struck = sweepFoes(point, EXPLOSION_RADIUS, this._live()).filter((f) => this.room.sees(point, centreOf(f)));
-      for (const f of struck) this._strike(f, seat, shot.spell, shot.level, shot.place);
+      for (const f of struck) this._strike(f, seat, shot.spell, shot.level, shot.place, shot.token);
       n = struck.length;
     }
     const s = this.seats.get(seat);
@@ -393,6 +494,6 @@ export class RoomSpells {
   /** A seat's casts in this room, for its leave line, or '' for a seat that cast none. */
   summary(seat) {
     const s = this.seats.get(seat);
-    return s ? `${s.cast} casts, ${s.landed} landed, ${s.refused} refused${s.short ? `, ${s.short} past the record's magicka` : ''}${s.past ? `, ${s.past} past the record's book` : ''}` : '';
+    return s ? `${s.cast} casts, ${s.landed} landed, ${s.refused} refused${s.short ? `, ${s.short} past the record's magicka` : ''}${s.past ? `, ${s.past} past the record's book` : ''}${s.unreflected ? `, ${s.unreflected} reflections refused` : ''}` : '';
   }
 }

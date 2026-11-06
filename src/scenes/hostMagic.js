@@ -339,7 +339,7 @@ export function createPlayerMagic({
     castOnPlayer: (bundle, { power = false } = {}) => { if (bundle) applySpellToPlayer(bundle, castingLevel(playerEntity) ?? 1, null, { bypassSavingThrows: true, bypassChance: true, ...(power ? { powerCast: true } : {}) }); },   // AUDIT SCHOOLS: `power` - a path's rider: a merge with it takes the larger pool or chance (effects.js powerCast)
     player: () => playerEntity,
     clear: (a, b) => burstClear(collider, a, b),   // AUDIT SET M4
-    restore: (health, fatigue) => { if (health > 0) playerSinks.heal?.(health); if (fatigue > 0) playerSinks.restoreFatigue?.(fatigue); },   // what a game server says my Transfer gave me back (scenes/gsMagicHost.js gain)
+    restore: (health, fatigue, magicka = 0) => { if (health > 0) playerSinks.heal?.(health); if (fatigue > 0) playerSinks.restoreFatigue?.(fatigue); if (magicka > 0) playerSinks.restoreMagicka?.(magicka); },   // what a game server says my spell gave me back (scenes/gsMagicHost.js gain)
     say: (line) => say?.(line),   // RVN3: a line the scene's HUD speaks (a revenant's weakness found, on the classic skin)
     sfx: (id, at) => audio?.play3d?.(id, at, 1, { maxDistance: 16 }),   // RVN3: a sound where a foe stands (its hiss)
     lairHere: (at) => { try { return lairHere?.(at) ?? null; } catch { return null; } },   // RVN7: the host's word on where a deed is done (LAIR-DOOR: or on a pixel asked)
@@ -985,7 +985,8 @@ export function createPlayerMagic({
     // applySpell directly.
     if (r.reflected) {
       say(spellReflectedText());
-      if (caster?.entity && caster.entity !== playerEntity) {
+      // A foe the game server runs takes it there, from the `reflect` frame (scenes/gsMagicHost.js): nothing on its puppet.
+      if (caster?.entity && caster.entity !== playerEntity && !caster.served) {
         applySpell(spell, casterLevel, caster.entity, caster.sinks ?? {}, rolls, caster,
           { ...(extraCtx ?? {}), reflectedCount: 1 });
       }

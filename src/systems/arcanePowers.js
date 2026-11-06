@@ -82,6 +82,21 @@ const fresh = () => ({
   stacked: new WeakSet(), // Elementalist: the casts Conflux has counted (one stack a cast)
 });
 let _s = fresh();
+/** One game-server seat's memory of its path, kept as the session keeps its own: its Conflux and its marks. */
+export const arcaneSeatMemory = () => ({ state: fresh() });
+/**
+ * Runs `fn`, the game server's roll of a seat's own spell (game-server/src/seatRolls.js), with that seat's `memory`
+ * as the session's: its stacks and marks are that seat's alone. Answers what `fn` answers.
+ */
+export function asArcaneSeat(memory, fn) {
+  const was = _s;
+  _s = memory.state;
+  try {
+    return fn();
+  } finally {
+    _s = was;
+  }
+}
 let _say = (line) => {
   hudText(line);
 };
@@ -153,8 +168,7 @@ const castOnMe = (bundle) => {
 
 /** The other live foes my harm may reach near the struck foe, nearest first - the loot's one reach law (lootPowers.js
  *  near: never an ally or a foe at peace, never one a storey away, never one behind a wall). */
-function foesNear(struck, metres) {
-  const door = playerDoor();
+function foesNear(door, struck, metres) {
   const at = struck?.ai?.feet;
   if (!door || !Array.isArray(at)) return [];
   const flat = (f) => Math.hypot(f.ai.feet[0] - at[0], f.ai.feet[2] - at[2]);
@@ -167,8 +181,8 @@ const hurt = (f, n) => {
 };
 /** An arc of `spell`'s element on another foe: none on one IMMUNE to it, half on one that RESISTS (lootPowers.js
  *  elementShare - the career's own word, as the loot's Chain Lightning arc). */
-const arcOn = (f, amount, spell) =>
-  hurt(f, Math.floor(amount * elementShare(f.entity, ELEMENT_NAMES[spell?.element] ?? 'magic')));
+const arcOn = (acts, f, amount, spell) =>
+  acts.hurt(f, Math.floor(amount * elementShare(f.entity, ELEMENT_NAMES[spell?.element] ?? 'magic')));
 
 // ── the passives ────────────────────────────────────────────────────
 
@@ -297,10 +311,37 @@ export const pathAbsorbChance = (target) =>
 
 // ── the riders ──────────────────────────────────────────────────────
 
+/** The bundle a signature rider lands on its caster, by its path: Aegis Bolt's Shield (`magnitude` its pool), Fleeting
+ *  Hold's Chameleon and Shadow Bolt's Shade. Null for any other path. */
+export function riderBundle(id, magnitude = 0) {
+  switch (id) {
+    case 'battlemage':
+      return selfBundle(spellName('battlemage'), 35, 255, N.aegisBolt.rounds, { magnitude });
+    case 'trickster':
+      return selfBundle(spellName('trickster'), 23, 0, N.fleetingHold.rounds);
+    case 'shadowcaster':
+      return selfBundle(spellName('shadowcaster'), 24, 0, N.shadowBolt.rounds);
+    default:
+      return null;
+  }
+}
+/**
+ * What a rider acts through: on a client the running host's door. A game server hands its own (game-server/src/
+ * spells.js). `near` names the other foes near the struck one, `hurt` lands a blow on a foe, `onMe` a rider's bundle
+ * on the caster by its path, and `heal` and `mana` give the caster health and magicka.
+ */
+const HOST_ACTS = Object.freeze({
+  near: (struck, metres) => foesNear(playerDoor(), struck, metres),
+  hurt,
+  onMe: (id, magnitude) => castOnMe(riderBundle(id, magnitude)),
+  heal: healMine,
+  mana: manaMine,
+});
+
 /** MY spell LANDED (spellPower.js tellSpellLanded): Conflux's stack for a damage spell of mine at a foe, and the
  *  signature spell's rider when it is MY awake path's. `took` is what the foe could lose (AUDIT SCHOOLS L1 M6 - never
  *  the overkill of a bolt on a 3-point rat); `cast` the cast's token, its `cost` the magicka it really took (L1 L2).
- *  @param {{ caster?: any, target?: any, foe?: any, spell?: any, r?: any, self?: boolean, reflected?: boolean, took?: number, cast?: any }} [landing] */
+ *  @param {{ caster?: any, target?: any, foe?: any, spell?: any, r?: any, self?: boolean, reflected?: boolean, took?: number, cast?: any, acts?: any }} [landing] */
 export function pathLanded({
   caster = null,
   target = null,
@@ -311,6 +352,7 @@ export function pathLanded({
   reflected = false,
   took = null,
   cast = null,
+  acts = HOST_ACTS,
 } = {}) {
   const id = awakePathId(caster);
   // AUDIT FB1018f L3-2: a spell on a stand-in its referee turns whole (`warded` - the Warden's ward, the Remnant shut, the
@@ -337,58 +379,57 @@ export function pathLanded({
   switch (id) {
     case 'battlemage':
       if (landed > 0)
-        castOnMe(
-          selfBundle(spellName('battlemage'), 35, 255, N.aegisBolt.rounds, {
-            magnitude: Math.max(
-              1,
-              Math.round(
-                k * Math.min(landed * N.aegisBolt.times, Math.round((caster.maxHealth * N.aegisBolt.most) / 100)),
-              ),
+        acts.onMe(
+          'battlemage',
+          Math.max(
+            1,
+            Math.round(
+              k * Math.min(landed * N.aegisBolt.times, Math.round((caster.maxHealth * N.aegisBolt.most) / 100)),
             ),
-          }),
+          ),
         );
       break;
     case 'trickster':
-      if (r.paralyzed > 0) castOnMe(selfBundle(spellName('trickster'), 23, 0, N.fleetingHold.rounds));
+      if (r.paralyzed > 0) acts.onMe('trickster');
       break;
     case 'riftwalker':
       if (landed > 0)
-        for (const f of foesNear(foe, N.riftLance.metres)) arcOn(f, landed * N.riftLance.share * k, spell);
+        for (const f of acts.near(foe, N.riftLance.metres)) arcOn(acts, f, landed * N.riftLance.share * k, spell);
       break;
     case 'shadowcaster':
-      if (landed > 0) castOnMe(selfBundle(spellName('shadowcaster'), 24, 0, N.shadowBolt.rounds));
+      if (landed > 0) acts.onMe('shadowcaster');
       break;
     case 'spellbreaker':
-      if (landed > 0) manaMine(caster, paid * N.unravel.back * k); // AUDIT SCHOOLS L1 L2, L2 F7: of what the cast took
+      if (landed > 0) acts.mana(caster, paid * N.unravel.back * k); // AUDIT SCHOOLS L1 L2, L2 F7: of what the cast took
       break;
     case 'bloodmage':
-      if (landed > 0 && target.health > 0 && share(target) < N.bloodBoil.below) hurt(foe, Math.round(landed * k));
+      if (landed > 0 && target.health > 0 && share(target) < N.bloodBoil.below) acts.hurt(foe, Math.round(landed * k));
       break;
     case 'elementalist':
       if (landed > 0)
-        for (const f of foesNear(foe, N.chainLightning.metres).slice(0, N.chainLightning.foes))
-          arcOn(f, landed * N.chainLightning.share * k, spell);
+        for (const f of acts.near(foe, N.chainLightning.metres).slice(0, N.chainLightning.foes))
+          arcOn(acts, f, landed * N.chainLightning.share * k, spell);
       break;
     case 'seer':
       if (landed > 0) _s.marks.set(target, now + N.psychicLance.seconds);
       break;
     case 'lightbringer':
       if (landed > 0) {
-        healMine(caster, landed * N.dawnbolt.heal * k);
-        if (undeadOrDaedra(target) && target.health > 0) hurt(foe, Math.round(landed * N.dawnbolt.burn * k));
+        acts.heal(caster, landed * N.dawnbolt.heal * k);
+        if (undeadOrDaedra(target) && target.health > 0) acts.hurt(foe, Math.round(landed * N.dawnbolt.burn * k));
       }
       break;
     case 'enchanter':
       // AUDIT SCHOOLS L1 M5: only a foe this cast CALMED - hostile before it (the host clears the flag after this word) and
       // one with a mind here to calm (the host calms `foe.ai` alone); a foe already at peace, or one with no ai, gave a
       // free cast. One no Pacify sways (`pacifyImmune`, the gate's Warden) never reports `pacify` (effects.js refuses it)
-      if (r.pacify && foe?.ai && foe.ai.isHostile !== false) manaMine(caster, paid * k);
+      if (r.pacify && foe?.ai && foe.ai.isHostile !== false) acts.mana(caster, paid * k);
       break;
     case 'necromancer':
-      if (landed > 0) healMine(caster, landed * N.siphonLife.share * k);
+      if (landed > 0) acts.heal(caster, landed * N.siphonLife.share * k);
       break;
     case 'soulbinder':
-      if (landed > 0) manaMine(caster, landed * N.soulLance.share * k);
+      if (landed > 0) acts.mana(caster, landed * N.soulLance.share * k);
       break;
     default:
       break;

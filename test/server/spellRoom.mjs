@@ -104,7 +104,7 @@ export function clientRig({ live }) {
     uploadRecord() {}, uploadRecordFrame() {},
     collider: { raycast: () => Infinity },
     playerEntity: player,
-    playerSinks: { hurt() {}, heal: (n) => given.push(['health', n]), drainMagicka() {}, restoreMagicka() {}, drainFatigue() {}, restoreFatigue: (n) => given.push(['fatigue', n]), say: () => {} },
+    playerSinks: { hurt() {}, heal: (n) => given.push(['health', n]), drainMagicka() {}, restoreMagicka: (n) => given.push(["magicka", n]), drainFatigue() {}, restoreFatigue: (n) => given.push(['fatigue', n]), say: () => {} },
     say: () => {}, surfacePlayer() {},
     foes: () => [puppet],
     isPuppet: (f) => f === puppet,

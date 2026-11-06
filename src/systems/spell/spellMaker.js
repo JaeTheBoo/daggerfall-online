@@ -450,6 +450,10 @@ export function validateSpellPurchase({ entity, slots, goldCost, name }) {
   return { ok: true };
 }
 
+/** LoadSpellsForSale (:302): a record whose name starts with '!' is one of the file's internal spells, never offered
+ *  in a shop. Every other record is. */
+export const soldInShops = (spell) => !!spell && !String(spell.name ?? '').startsWith('!');
+
 /** Deduct, inscribe (PlayerEntity.AddSpell = a plain push onto the
  *  spellbook). The window resets for another spell rather than
  *  closing - DFU's own behavior. */

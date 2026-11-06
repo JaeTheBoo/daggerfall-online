@@ -355,6 +355,22 @@ test('spells: a server caster\'s missile flies at the seat it hunts and lands on
   assert.ok(g.entity.health < health, 'and the foe beside it');
 });
 
+test("spells: a room full of others' flights refuses a seat's missile, counted, and lets a foe's go before the foe spends", { skip }, async () => {
+  const { foes, used: [f], book } = await room([[0, 0, 6]]);
+  foes.shots.flights.perRoom = 1;
+  const bolt = { ...ROT, rangeType: 2, element: 0 };
+  const first = caster([0, 0, 0], [bolt], 'seat0001');
+  const second = caster([0, 0, 0], [bolt], 'seat0002');
+  assert.deepEqual(foes.spells.cast(first, castOf(first, bolt, f), 1000), { flew: true });
+  assert.deepEqual(foes.spells.cast(second, castOf(second, bolt, f), 1000), { refused: 'a room full of missiles' });
+  assert.equal(foes.shots.flights.refused, 1, 'the flights count it');
+  assert.deepEqual(foes.spells.cast(first, castOf(first, bolt, f, 2), 5000), { flew: true }, 'an owner in the air drops its own oldest');
+  f.entity.magicka = f.entity.maxMagicka = 500;
+  const castN = f.castN;
+  foes.spells._foeCast(f, book.get(7), first);
+  assert.deepEqual([f.castN, f.entity.magicka], [castN, 500], "the foe's missile is let go: nothing spent, nothing streamed");
+});
+
 test('client: a ranged cast of a foe the game server runs is drawn from its middle at the body it hunts; any other is the one-shot alone', () => {
   const drawn = [];
   const magic = { spellVisual: (o) => drawn.push(o) };

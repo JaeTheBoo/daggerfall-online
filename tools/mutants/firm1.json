@@ -89,8 +89,8 @@
   {
     "name": "FIRM1-powers-awake-in-duels",
     "file": "src/systems/firmamentPowers.js",
-    "old": "export const firmamentAwake = (e) => mine(e) && firmamentInForce() && !sigilDueling();",
-    "new": "export const firmamentAwake = (e) => mine(e) && firmamentInForce();",
+    "old": "export const firmamentAwake = (e) => skyOf(e) && !sigilDueling();",
+    "new": "export const firmamentAwake = (e) => skyOf(e);",
     "tests": [
       "test/systems/firm1_powers.test.js"
     ]

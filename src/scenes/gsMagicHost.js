@@ -3,11 +3,12 @@
 // of this player's lands on a foe the server runs: the server lands it there. The cast still spends and draws here. A
 // foe's spell that met this player comes down on a `harm` frame, and lands here through the player's own effects, as
 // does this player's own spell that a foe reflected. A foe's spell this player reflects goes back up as `reflect`,
-// and what this player's Transfer gave back comes down as `gain`. A server foe's missile is drawn here and lands
-// nothing (castOneShot).
+// and what this player's spell gave back (a Transfer's half, a path's rider) comes down as `gain`. A server foe's
+// missile is drawn here and lands nothing (castOneShot).
 import { setServedCasts } from '../systems/servedCasts.js';
 import { spellRecordOfIndex } from '../systems/loot/loot.js';
 import { playerDoor } from '../systems/playerDoor.js';
+import { riderBundle } from '../systems/arcanePowers.js';
 import { spellKey, carriedPart, readGsGain, GS_BOOK_MAX, GS_CAST_N_MAX } from '../net/gsWire.js';
 import { targetAimPoint } from '../characters/enemy/enemyTargets.js';
 import { CAPSULE_HEIGHT } from '../player/motor.js';
@@ -83,7 +84,7 @@ export function createGsMagicHost(modes, { live, send, entity }) {
     /**
      * How a `harm` frame's spell lands on this player: a function `(foe, magic)` for the dungeon to call on the foe
      * that cast it, undefined for a blow that carries no spell, or null for a spell this client cannot name. A foe's
-     * spell this player reflects goes up as `reflect`, for the server to land on its foe.
+     * spell this player reflects goes up as `reflect`, for the server to land on its foe: none lands here on its puppet.
      * @param {import('../net/gsWire.js').GsHarm} harm
      */
     landing(harm) {
@@ -91,7 +92,7 @@ export function createGsMagicHost(modes, { live, send, entity }) {
         const spell = spellRecordOfIndex(harm.sp);
         if (!spell) return null;
         return (foe, magic) => {
-          const landed = magic?.applySpellToPlayer(spell, harm.sl, { entity: foe.entity, sinks: {}, foe });
+          const landed = magic?.applySpellToPlayer(spell, harm.sl, { entity: foe.entity, sinks: {}, foe, served: true });
           if (landed?.reflected) send({ t: 'reflect', i: harm.i, sp: harm.sp, ...(harm.xs ? { xs: 1 } : {}) });
           return landed;
         };
@@ -101,10 +102,15 @@ export function createGsMagicHost(modes, { live, send, entity }) {
       if (!spell) return null;
       return (_foe, magic) => magic?.applySpellToPlayer(spell, harm.sl, { entity, sinks: {} }, { reflectedCount: 1 });
     },
-    /** A `gain` frame: what this player's Transfer took from a foe the server runs, landed once on this player. */
+    /** A `gain` frame: what this player's spell took from a foe the server runs, landed once on this player, and a
+     *  path rider's bundle cast on this player as a power lands. */
     gain(frame) {
       const gain = readGsGain(frame);
-      if (gain) playerDoor()?.restore?.(gain.h, gain.f);
+      if (!gain) return;
+      const door = playerDoor();
+      door?.restore?.(gain.h, gain.f, gain.m);
+      const bundle = gain.r ? riderBundle(gain.r, gain.rn) : null;
+      if (bundle) door?.castOnPlayer?.(bundle, { power: true });
     },
     /** The door closes: the engine casts as it always has. */
     stop() {
