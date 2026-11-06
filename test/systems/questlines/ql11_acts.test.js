@@ -537,7 +537,7 @@ test('QL11 redoubt-taken and valkynaz-felled (scenes/eliteGates/egClient.js redo
 
 test('QL11 elite-foe-slain (systems/questlines/qlEliteFoe.js - the dungeon host hands it its place, AUDIT QUESTLINES ACTS-8): a kill of my blow (systems/playerKills.js) of an elite foe of an Elite-tier dungeon - once; an Elite dungeon\'s plain foe, an elite rolled outside one, a Super dungeon\'s six, a regular dungeon\'s, no dungeon at all, none; the next dungeon\'s place replaces the last (mutants: ACTS M4 any dungeon\'s elite - a Super dungeon\'s six; the `elite` mark unread; the `eliteFoe` mark unread)', () => {
   const ELITE = { hasDungeon: true, elite: true }, SUPER = { hasDungeon: true, elite: true, superTier: true }, REGULAR = { hasDungeon: true };
-  const champion = () => ({ eliteFoe: true, elite: true });   // promoteEliteFoe's mark, and the Elite dungeon's record's (applyEliteScaling)
+  const champion = () => ({ eliteFoe: true, elite: true });   // promoteEliteFoe's mark, and the Elite dungeon's record's (wearDungeonMarks)
   const killed = (loc, ...foes) => { heard.length = 0; hearEliteFoesIn(loc); for (const f of foes) reportPlayerKill(f, { kind: 'melee' }); return kinds(); };
   listen();
   try {

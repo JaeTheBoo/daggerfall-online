@@ -6,7 +6,7 @@
 //
 // WHAT IT IS: a kill of MY blow (systems/playerKills.js - every pool's damage door tells it, and a peer's blow tells nothing)
 // of an elite foe (`eliteFoe`, systems/eliteFoes.js promoteEliteFoe) standing as an Elite dungeon's (`elite`, the mark the
-// dungeon's applyEliteScaling puts on its entity - no foe outside a dungeon carries it), in a place whose tier is 'elite'
+// dungeon's wearDungeonMarks puts on its entity - no foe outside a dungeon carries it), in a place whose tier is 'elite'
 // (systems/dungeon/dungeonTier.js) - never a Super dungeon's six, whose foes carry both marks too (characters/dungeonEnemies.js
 // expandEliteEnemies; world/superDungeon/sdDungeon.js scaleSuperFoe).
 //

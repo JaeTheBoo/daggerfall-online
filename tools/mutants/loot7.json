@@ -353,9 +353,9 @@
   },
   {
     "name": "LOOT7-plain-dungeon-no-champion",
-    "file": "src/scenes/dungeonContext.js",
-    "old": "return void applyChampion(entity, e?.champion);",
-    "new": "return;",
+    "file": "src/systems/dungeon/foeMarks.js",
+    "old": "  if (!e?.elite || !entity) {\n    applyChampion(entity, e?.champion);\n    return;\n",
+    "new": "  if (!e?.elite || !entity) {\n    return;\n",
     "tests": [
       "test/systems/loot7_champions.test.js"
     ]

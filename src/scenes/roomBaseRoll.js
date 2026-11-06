@@ -129,7 +129,7 @@ function bodyBase(place, foe, terms, rolls, gender, rejects) {
   const entity = foe.entity;
   const src = foe.src;
   const fields = ['items', 'weapon', 'armorValues', 'equip', 'level', 'champion', 'lootCap'];
-  // The server's entity carries no elite mark, so its holder says the mark the client's build gave the foe.
+  // A copy built before the stream named its marks may not wear them yet, so its holder says the mark the room picked.
   if (foe.eliteFoe !== undefined) fields.push('eliteFoe');
   const saved = Object.fromEntries(fields.map((name) => [name, entity[name]]));
   const roller = roomRoller(terms.lv, gender);

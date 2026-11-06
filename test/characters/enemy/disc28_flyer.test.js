@@ -29,6 +29,7 @@ import { Collider } from '../../../src/player/collider.js';
 import { effectiveLevel } from '../../../src/systems/mentorMode.js';   // SOFTCAP2: the mentor's level the spawn sites read (a free name there, the module's own import)
 import { foeSeed, applyWireLook } from '../../../src/characters/foeBodies.js';   // AUDIT MW-NPC II K3: the dungeon context's look seed, in the mounted scope
 import { ROOM_LOOT_OFF } from '../../roomLootOff.mjs';   // PARTY-LOOT: the room's seams with no room
+import { layoutFoeYawDeg } from '../../../src/characters/dungeonEnemies.js';   // the layout's facing, a free name of the build
 import { setupFoeLook } from '../../../src/characters/enemy/foeLook.js';   // DEX2: the arms' free name - SetupDemoEnemy's renderer
 
 const I = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
@@ -89,7 +90,7 @@ function context(collider, idleH) {
       playerEntity: { level: 1, reflexes: 2 }, hasMagickaToCast: () => false,
     },
     getPref: () => false, enhancedNav: { chf: null, world: null }, liveStat: () => 70, waterSurfaceYAt: () => null,
-    isActionDoor: () => false, hasBowAttack: () => false, applyEliteScaling: () => {}, spawnEnemyLoot: () => {}, eliteLootOpts: () => ({}),
+    isActionDoor: () => false, hasBowAttack: () => false, wearDungeonMarks: () => {}, layoutFoeYawDeg, spawnEnemyLoot: () => {}, eliteLootOpts: () => ({}),
     applySpawnAlliance: () => {},   // MT-ii / AUDIT OH-F C4 (main's, merged): the foe's team - nothing of where it stands
     asCandidate: (rec) => rec, assignFoeSpells: () => {}, registerFoeDoor: () => {}, damageFoe: () => {}, canStandFoe: () => true,
     renderer: { createBillboardBatch: () => ({}), destroyBillboardBatch: () => {} }, dropCandidate: () => {}, freeCorpse: () => {},

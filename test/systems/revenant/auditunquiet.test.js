@@ -461,7 +461,7 @@ test('AUQ B5 B8 THE MARK\'S REACH: never on the zone\'s or the sand\'s - tagged 
   assert.equal(isUnquiet(foe()), true);
   assert.equal(foeTitle(foe(), 'Orc'), 'Unquiet Mighty Orc');
   const d = read('src/scenes/dungeonContext.js');
-  assert.equal(d.split('applyEliteScaling(entity, e); if (puppet) entity.unquiet = false;').length - 1, 2);
+  assert.equal(d.split('wearDungeonMarks(entity, e); if (puppet) entity.unquiet = false;').length - 1, 2);
 });
 
 // ── the page (A4, C18) ──────────────────────────────────────────────

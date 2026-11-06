@@ -109,7 +109,7 @@ export const titledFoe = (entity) =>
 /**
  * THE RULE for one freshly built foe: its cap and whether its corpse rolls on the plain ladder - or null for a foe the
  * rule leaves alone (titled, or a boss). `elite` is the Elite Dungeon's mark, which the dungeon host writes before the
- * loot is rolled (dungeonContext.js applyEliteScaling).
+ * loot is rolled (systems/dungeon/foeMarks.js wearDungeonMarks).
  * @returns {{ cap: number, plainLadder: boolean } | null}
  */
 export function plainFoeLootRule(entity, basics = null) {
