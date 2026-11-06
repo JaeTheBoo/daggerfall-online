@@ -394,19 +394,6 @@ def set_graded(ly, *args):
                 forge.GRADE[k] = g
 
 
-def scale_skirt(material, mat):
-    """The skirt of scales a set hangs under its cuirass (`skirt`: elven's), a drape made again each frame round both
-    legs and whatever armour is on them, so it hangs as a skirt and never splits into two sleeves."""
-    if armour.STYLE[material].get('skirt') != 'scales':
-        return []
-    sc = mat['scales']
-    top, hem = armour.SCALE_SKIRT
-    sk = drape.Skirt(f'scaleskirt_{material.lower()}', [sc, sc, sc, sc, sc, mat['dark']], top, hem, ease=0.012,
-                     flare=0.05, folds=6, fold_depth=0.05, rows=14, cols=64)
-    sk.over = ('body',)
-    return [sk]
-
-
 def armour_layers(body, classify, materials_=None):
     """Each armour set's layers over `body`: its pieces (`<piece>_<material>`) and its under-suit
     (`under_<material>`), worn where no clothing covers the body."""
@@ -425,8 +412,7 @@ def armour_layers(body, classify, materials_=None):
         for piece in armour.PIECES:   # its metal grey, which the game lays the set's ramp on; none where the set has
             if not by.get(piece):     # no such piece (chain's pauldrons are its hauberk's)
                 continue
-            out.append(Layer(f'{piece}_{m.lower()}', A, by.get(piece, []), classify,
-                             scale_skirt(m, mat) if piece == 'cuirass' else (), dye='metal',
+            out.append(Layer(f'{piece}_{m.lower()}', A, by.get(piece, []), classify, dye='metal',
                              order=clothes.ORDER['armour'], cover=ARMOUR_COVER))
         out.append(Layer(f'under_{m.lower()}', A, [skins[0].ob], classify, dye='metal', order=clothes.ORDER['skin']))
         if by.get('helm'):   # the face under the helm, painted as Daggerfall paints it: the brow and eyes in its shade

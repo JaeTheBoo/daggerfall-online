@@ -38,7 +38,7 @@ import { isHandWraps } from '../characters/handWrapsIds.js'; // HAND-WRAPS: the 
 import { THUNDERLOCK_STRIP } from './gun/thunderlockStrip.js'; // THUNDERLOCK-ART2: each gun's cycle its strip's own frame count - leaves both
 import { PISTOL_STRIP } from './gun/pistolStrip.js';
 import { applyDyeToIndex, DYE_TARGETS } from '../characters/dyes.js';
-import { forgeBitmaps } from './forgeFrames.js'; // the game's own frames, the forge's, under any a mod answers
+import { forgeBitmaps, LEFT_HAND } from './forgeFrames.js'; // the game's own frames, the forge's, under any a mod answers
 import { forgeLayerFrames, BARE_HAND_DYE } from './handLayers.js';
 import { forgeSwayFrames } from './forgeSway.js'; // a flail's idle swung, for the walk
 
@@ -468,10 +468,21 @@ export async function loadFpsWeaponArt(
     ? await forgeLayerFrames(fileName, cif, palette, { hand, metal, handDye: hand ? handDye : BARE_HAND_DYE, weaponDye: dye,
       toColor32: frameToColor32, ...(forgeLayer ? { ask: forgeLayer } : {}) })
     : null;
+  // the left hand's (tools/sprite-forge/fpleft.py): the forge's frame rendered again under the light mirrored across the
+  // eye, so a frame drawn mirrored is lit from the same side as the main hand's; a set's own, else the shared one. A
+  // look in two layers (a bow's) has none
+  const setOf = (/** @type {number} */ record) => (look ? lookOf(record)?.set ?? null : metal);
+  const leftFor = (/** @type {number} */ record) => !lookOf(record)?.over && forged[record].some(Boolean);   // asked only where the forge drew it
+  const lefts = await forgeBitmaps(fileName, cif, palette, forgeImage,
+    (record) => (leftFor(record) ? `${setOf(record) ?? ''}${LEFT_HAND}` : null), true);
+  const sharedLefts = await forgeBitmaps(fileName, cif, palette, forgeImage,
+    (record) => (leftFor(record) && setOf(record) ? LEFT_HAND : null), true);
   const records = [];
   for (let r = 0; r < cif.recordCount; r++) {
     const size = cif.getSize(r);
     const frames = [];
+    /** @type {any[]} */
+    const mirrored = [];
     for (let f = 0; f < cif.getFrameCount(r); f++) {
       const name = frameName(askName, r, f, metal);
       // a hit replaces THIS FRAME in the atlas and nothing else: the
@@ -491,8 +502,10 @@ export async function loadFpsWeaponArt(
       const key = custom ? `fpw:${name}` : laid ? `fpw:layers:${fileName}:${material}:${hand ?? ''}:${r}:${f}`
         : `fpw:${own ? 'forge:' : ''}${fileName}:${material}:${set}${r}:${f}`;
       frames.push(renderer.uploadTexture('img', key, c32));
+      const left = !custom && own && !over ? lefts[r][f] ?? sharedLefts[r][f] : null;
+      mirrored.push(left ? renderer.uploadTexture('img', `${key}:left`, frameToColor32(left, palette, seen ? seen.dye : dye)) : null);
     }
-    records.push({ width: size.width, height: size.height, frames });
+    records.push({ width: size.width, height: size.height, frames, ...(mirrored.some(Boolean) ? { mirrored } : {}) });
   }
   // a flail's chain swings as its bearer walks (combat/forgeSway.js): the forge's swing, where the idle worn is its own
   const sway = forged[0]?.[0] && !customs[0]?.[0] && !look
@@ -619,7 +632,7 @@ export function fpsWeaponQuad(
   const rec = art.records[recordIdx];
   if (!rec) return null;
   const f = Math.min(frame, rec.frames.length - 1);
-  const tex = rec.frames[f];
+  const tex = flip ? mirroredTex(rec, f) : rec.frames[f];   // flipped, the frame lit for the left hand
   const scaleX = canvas.width / NATIVE_W;
   const scaleY = canvas.height / NATIVE_H;
   const w = rec.width * scaleX;
@@ -635,5 +648,9 @@ export function fpsWeaponQuad(
   const y = canvas.height - h - offsetHeight;
   // The mirror: rect.xMax .. -width (:388), i.e. u from 1 to 0.
   const src = flip ? { u0: 1, v0: 0, u1: 0, v1: 1 } : undefined;
-  return { tex, rect: { x, y, w, h }, uv: src, rec };
+  return { tex, rect: { x, y, w, h }, uv: src, rec, frame: f };
 }
+
+/** A record's frame `f` as it is drawn mirrored: the forge's left-hand frame where it has one (loadFpsWeaponArt), else
+ *  the frame itself. @param {any} rec @param {number} frame */
+export const mirroredTex = (rec, frame) => rec?.mirrored?.[frame] ?? rec?.frames?.[frame];

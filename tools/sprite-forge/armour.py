@@ -72,11 +72,11 @@ STYLE = {
                          'fauld': 'back',
                          'paul': {'make': 'round', 'size': 1.0, 'lames': 1, 'smooth': True, 'stretch': (1.5, 1.05, 0.5),
                                   'point': True}}},
-    # elven gold (its own colours, `SET_GRADE`): layered plate, a spiral boss on each shoulder, forearm and knee, a
-    # skirt of copper-red scales to the knee under leaf tassets, over a dark red tunic
+    # elven gold (its own colours, `SET_GRADE`): layered plate, a spiral boss on each shoulder, forearm and knee, over
+    # a dark red tunic
     'Elven': {'under': ('cloth', (88, 40, 30)), 'keel': 0.008, 'gap': 0.01, 'thick': 0.005, 'lames': 2,
               'teeth': (0.035, 6), 'edge': 0.005, 'gorget': True, 'muscle': 0.6, 'helm': 'elven',
-              'toe': 'point', 'spirals': True, 'skirt': 'scales', 'chevrons': 3, 'trimlines': True,
+              'toe': 'point', 'spirals': True, 'chevrons': 3, 'trimlines': True,
               'paul': {'make': 'swept', 'size': 1.25, 'lames': 3, 'point': True, 'ridge': True, 'smooth': True}},
     'Dwarven': {'under': 'mail', 'section': ('square', 4), 'gap': 0.014, 'thick': 0.007, 'lames': 2, 'edge': 0.007,
                 'muscle': 0.7, 'boss': True, 'strips': True, 'gorget': True, 'helm': 'dwarven', 'toe': 'square',
@@ -100,6 +100,15 @@ STYLE = {
                 'glow': True, 'spikes': True, 'muscle': 1.0, 'helm': 'daedric', 'toe': 'claw', 'claws': True,
                 'paul': {'make': 'swept', 'size': 1.12, 'lames': 3, 'point': True, 'spikes': 2, 'ridge': True}},
 }
+# elven gold, brightness onto the palette's own warm golds (ART_PAL.COL 191, 189, 44, 29, 24, 21, 18, 15, 13, 5, 1,
+# 226): umber shade, amber gold and a pale glint, apart from dwarven's yellow
+ELVEN_GOLD = [[40.0, 90.0, 130.0, 160.0, 185.0, 205.0, 220.0, 232.0, 242.0, 248.0, 253.0, 255.0],
+              [[35, 23, 11], [59, 39, 19], [91, 67, 38], [137, 112, 66], [164, 130, 67], [185, 148, 76],
+               [206, 159, 73], [228, 178, 80], [247, 189, 79], [255, 206, 90], [255, 229, 129], [254, 235, 170]]]
+# elven leather and cloth on the palette's copper (ART_PAL.COL 191, 189..182, 238, 236)
+ELVEN_COPPER = [[10.0, 25.0, 40.0, 55.0, 70.0, 85.0, 100.0, 115.0, 130.0, 150.0, 175.0],
+                [[35, 23, 11], [59, 39, 19], [75, 47, 23], [87, 55, 27], [99, 63, 31], [115, 67, 35], [127, 75, 39],
+                 [139, 83, 43], [155, 91, 47], [205, 107, 35], [219, 131, 43]]]
 # the close-up hand the first-person forge draws a gauntlet and a boot in (fparmour.py), where a rivet is many pixels
 # wide: each culture's fine detail, laid over its sprite hand - rivets a row, flutes, trim lines, toothed lames, its
 # gauntlets' knuckles
@@ -117,7 +126,17 @@ CLOSE_UP = {
     'Silver': {'edge': 0.004, 'keel': 0.005, 'flutes': 5, 'trimlines': True, 'polish': True, 'dark_vambrace': True,
                'grade': {'plate': {'share': [[1.0, 10.0, 30.0, 50.0, 70.0, 90.0, 99.0],
                                              [24.0, 44.0, 58.0, 87.0, 132.0, 190.0, 224.0]]}}},
-    'Elven': {'edge': 0.003, 'keel': 0.006, 'teeth': (0.016, 20), 'flutes': 7, 'trimlines': True},
+    # elven gold up close in its sprite's own colours (ELVEN_GOLD), polished: its plate's light share for share onto
+    # the gold, and its rims, flutes and lines (`dark_trim`) and the mail under its plates in its umbers, so each rim
+    # draws a line between plates; a spiral boss on the forearm and the knee, as on its sprite
+    'Elven': {'edge': 0.003, 'keel': 0.006, 'teeth': (0.016, 20), 'flutes': 7, 'trimlines': True, 'polish': True,
+              'dark_trim': True, 'spirals': True, 'cloth_legs': True,
+              'grade': {'legging': {'ramp': [[0.0, 15.0, 30.0, 50.0, 80.0, 120.0], [10.0, 35.0, 60.0, 90.0, 120.0, 150.0],
+                                             *ELVEN_COPPER]},
+                        'plate': {'share': [[1.0, 10.0, 30.0, 50.0, 70.0, 90.0, 99.0],
+                                            [40.0, 78.0, 122.0, 164.0, 204.0, 238.0, 253.0]], 'colours': ELVEN_GOLD},
+                        'shade': {'share': [[1.0, 50.0, 99.0], [40.0, 112.0, 175.0]], 'colours': ELVEN_GOLD},
+                        'mail': {'share': [[1.0, 50.0, 99.0], [40.0, 100.0, 170.0]], 'colours': ELVEN_GOLD}}},
     'Dwarven': {'edge': 0.005, 'rivets': 14, 'knuckles': 'studs'},
     'Mithril': {'edge': 0.0025, 'keel': 0.004, 'teeth': (0.008, 30), 'flutes': 9},
     'Adamantium': {'keel': 0.012, 'section': ('facet', 20), 'knuckles': 'ridge'},
@@ -167,27 +186,18 @@ METAL_SHADOW = 41
 # drawn in (TEXTURE.488): its rings bright, the gaps between them dark, never half lost in shadow as the plate's grade
 # would leave it
 MAIL_GRADE = {'lum': [[19.0, 62.0, 81.3, 105.7, 135.3, 173.7, 255.0], [19.0, 19.0, 31.0, 53.3, 99.0, 147.0, 220.0]]}
-SCALES = ((58, 28, 14), (120, 62, 34))   # elven skirt's scales, their shade and their lit feet (sRGB)
-SCALE_PATTERN = (10.0, 16.0, 0.7)   # its scales a metre across and down it, and how far each one's foot rounds up
-SCALE_SKIRT = (0.99, 0.64)   # the scale skirt's top, under the cuirass's hem, and its hem above the knee (at rest)
 # a set's own grades, by class, over those for its layers alone (layers.py). Silver's ramp starts at a light blue-grey,
 # so what the grades leave under the band would jump from light silver to black: its mail is kept on the band, and its
 # plate's mid shade, so only its deepest shadow is black
 SET_GRADE = {'Silver': {
     'armourmail': {'lum': [[19.0, 62.0, 81.3, 105.7, 135.3, 173.7, 255.0], [19.0, 44.0, 51.0, 67.0, 110.0, 162.0, 220.0]]},
     'metal': {'lum': [[39.3, 79.7, 134.3, 170.3, 197.3, 219.3, 255.0], [19.0, 19.0, 44.0, 58.0, 87.0, 147.0, 220.0]]}},
-    # elven gold in its own colours, not the dye's: Daggerfall's elven ramp is silver's pale white. Brightness onto the
-    # palette's own warm golds (ART_PAL.COL 191, 189, 44, 29, 24, 21, 18, 15, 13, 5, 1, 226): umber shade, amber gold
-    # and a pale glint, apart from dwarven's yellow; never grey, so the game lays no dye on it
-    'Elven': {'metal': {'ramp': [[40.0, 90.0, 130.0, 160.0, 185.0, 205.0, 220.0, 232.0, 242.0, 248.0, 253.0, 255.0],
-                                 [[35, 23, 11], [59, 39, 19], [91, 67, 38], [137, 112, 66], [164, 130, 67], [185, 148, 76],
-                                  [206, 159, 73], [228, 178, 80], [247, 189, 79], [255, 206, 90], [255, 229, 129],
-                                  [254, 235, 170]]]},
-              # its scales, belt and tunic on the palette's copper (191, 189..182, 238, 236), which its leather's own
-              # hue, lifted by the leather grade, washed to salmon
-              'leather': {'ramp': [[10.0, 25.0, 40.0, 55.0, 70.0, 85.0, 100.0, 115.0, 130.0, 150.0, 175.0],
-                                   [[35, 23, 11], [59, 39, 19], [75, 47, 23], [87, 55, 27], [99, 63, 31], [115, 67, 35],
-                                    [127, 75, 39], [139, 83, 43], [155, 91, 47], [205, 107, 35], [219, 131, 43]]]}}}
+    # elven gold in its own colours (ELVEN_GOLD), not the dye's: Daggerfall's elven ramp is silver's pale white.
+    # Never grey, so the game lays no dye on it
+    'Elven': {'metal': {'ramp': ELVEN_GOLD},
+              # its belt and tunic on the palette's copper (ELVEN_COPPER), which its leather's own hue, lifted by
+              # the leather grade, washed to salmon
+              'leather': {'ramp': ELVEN_COPPER}}}
 # the armour's leather onto Daggerfall's, share for share: its boots run from the ramp's darkest to a lit tan, where
 # a matte render's leather sits in a narrow middle (raw brightness at each share, then Daggerfall's at the same share)
 LEATHER_GRADE = {'lum': [[0.0, 5.0, 31.0, 48.0, 60.0, 70.0, 85.0, 103.0, 255.0],
@@ -245,9 +255,6 @@ def palette(material, M):
             b = out['glow'].node_tree.nodes['Principled BSDF']
             b.inputs['Emission Color'].default_value = (*lin(glow), 1)
             b.inputs['Emission Strength'].default_value = 6.0
-    if STYLE[material].get('skirt') == 'scales':   # copper scales, lit at their feet, laid along the skirt's drape
-        out['scales'] = materials.scales(f'leather.{material}.scales', lin(SCALES[0]), lin(SCALES[1]),
-                                         *SCALE_PATTERN[:2], flat=True, curve=SCALE_PATTERN[2])
     out.setdefault('glow', out['trim'])
     out.setdefault('shade', out['plate'])
     under = STYLE[material].get('under', 'mail')
@@ -478,20 +485,19 @@ def undersuit(fit, mat):
     return out
 
 
-def mailskirt(fit, mat, slot='mail', foot=0.74):
-    """A skirt of mail (or another `slot`'s: elven scales) under the plate from the waist to mid-thigh (to `foot`),
-    hanging looser as it falls: the body's own surface over the hips and the thighs' tops, out past the under-suit,
-    so it moves with the legs."""
+def mailskirt(fit, mat):
+    """A skirt of mail under the plate from the waist to mid-thigh, hanging looser as it falls: the body's own
+    surface over the hips and the thighs' tops, out past the under-suit, so it moves with the legs."""
     body = fit.body
     z = body.rest[:, 2]
     leg = np.char.startswith(fit.piece.astype(str), 'leg_')
-    mask = ((fit.piece == 'torso') & (z < 1.06)) | (leg & (z > foot))
+    mask = ((fit.piece == 'torso') & (z < 1.06)) | (leg & (z > 0.74))
     push = SKIRT_PUSH + 0.05 * np.clip(1.02 - z, 0.0, None)
     sub = body.alpha[mask]
 
     def axis(p):
         return sum((sub[:, k:k + 1] * ax(p) for k, ax in enumerate(body.axes) if ax is not None), 0.0 * p)
-    return body.shell('armour_skirt', mat[slot], mask, push, axis=axis)
+    return body.shell('armour_skirt', mat['mail'], mask, push, axis=axis)
 
 
 # -- the cuirass

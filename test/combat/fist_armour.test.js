@@ -3,7 +3,7 @@
 // set of what is worn (src/combat/fistArmour.js) - a punch the gauntlets', a kick the boots' - dyed as the piece is.
 //
 //   - the folder: each set has a frame for each of the file's frames, at its size, edges hard; a plate set's plate and
-//     its boots grey (the metal the dye recolours), each its own picture
+//     its boots grey (the metal the dye recolours), elven's in its own gold and never grey, each its own picture
 //   - the read: the worn gauntlets' and boots' sets, by template and material, from the equip table's slots
 //   - the look: a kick the boots' set and dye, a punch the gauntlets', nothing worn the frames as they were
 //   - the studio: a set's frame is a first-person frame of its own; the forge's frames are asked a set a record
@@ -35,15 +35,18 @@ const ARENA2 = process.env.ARENA2_PATH;
 const SETS = ['Leather', 'Chain', 'Iron', 'Steel', 'Silver', 'Elven', 'Dwarven', 'Mithril', 'Adamantium', 'Ebony',
   'Orcish', 'Daedric'];
 const PLATE = SETS.slice(2);
+// the sets the forge draws in their own colours, never grey, so no dye touches them: elven's gold
+// (tools/sprite-forge/armour.py ELVEN_GOLD)
+const OWN_COLOURS = ['Elven'];
 const frames = spec.records.flatMap((rec, r) => Array.from({ length: rec.frames }, (_, f) => ({ r, f, rec })));
 const png = (name) => readPng(readFileSync(join(folder, `${name}.png`)));
 const grey = (d, i) => d[i] === d[i + 1] && d[i + 1] === d[i + 2];
 const piece = (templateIndex, material) => ({ templateIndex, material });
 
-test('FA1: each armour set has its own frame for each of the fists\' frames, at its size, hard-edged; plate is grey', () => {
+test('FA1: each armour set has its own frame for each of the fists\' frames, at its size, hard-edged; plate is grey, elven\'s gold', () => {
   const names = new Set(readdirSync(folder));
   for (const set of SETS) {
-    let differs = 0, plateGrey = 0, bootGrey = 0;
+    let differs = 0, plateGrey = 0, bootGrey = 0, drawn = 0, warm = 0;
     for (const { r, f, rec } of frames) {
       const at = `${spec.archive}_${r}-${f}_${set}`;
       assert.ok(names.has(`${at}.png`), `${at} is in the folder`);
@@ -54,13 +57,18 @@ test('FA1: each armour set has its own frame for each of the fists\' frames, at 
         assert.ok(p.data[i + 3] === 0 || p.data[i + 3] === 255, `${at}: alpha ${p.data[i + 3]}`);
         if (!p.data[i + 3]) continue;
         opaque++;
+        if (p.data[i] > p.data[i + 2]) warm++;
         if (grey(p.data, i)) (rec.part === 'boot' ? bootGrey++ : plateGrey++);
       }
       assert.ok(opaque > 40, `${at} draws`);
+      drawn += opaque;
       if (p.data.some((v, i) => v !== shared.data[i])) differs++;
     }
     assert.ok(differs > frames.length / 2, `${set}: its frames are its own (${differs} of ${frames.length} differ)`);
-    if (PLATE.includes(set)) {
+    if (OWN_COLOURS.includes(set)) {
+      assert.equal(plateGrey + bootGrey, 0, `${set}: in its own colours, never grey, so no dye touches it`);
+      assert.ok(warm > 0.95 * drawn, `${set}: gold, its trim and its cloth warm (${warm} of ${drawn})`);
+    } else if (PLATE.includes(set)) {
       assert.ok(plateGrey > 1000, `${set}: its gauntlets' plate is grey, the metal the dye recolours (${plateGrey})`);
       assert.ok(bootGrey > 1000, `${set}: its boots' plate is grey too (${bootGrey})`);
     }
@@ -127,9 +135,10 @@ test('FA5 (ARENA2): the fists ask each record the set it shows, and dye it by th
   slots[EQUIP_SLOTS.Gloves] = piece(GAUNTLETS_TEMPLATE, ARMOR_MATERIAL.Daedric);
   slots[EQUIP_SLOTS.Feet] = piece(BOOTS_TEMPLATE, ARMOR_MATERIAL.Iron);
   const worn = fistArmourOf(slots);
-  const asked = new Map();
+  const asked = new Map(), lefts = new Map();   // the right hand's frame each record asks, and the left hand's
   const forgeImage = async (file, r, f, metal) => {
-    asked.set(r, metal);
+    if (String(metal ?? '').endsWith('Left')) lefts.set(r, [...new Set([...(lefts.get(r) ?? []), metal])]);
+    else asked.set(r, metal);
     const { canvas } = spec.records[r];
     return { width: canvas[0], height: canvas[1], data: Uint8Array.from({ length: canvas[0] * canvas[1] * 4 }, () => 160) };
   };
@@ -138,9 +147,12 @@ test('FA5 (ARENA2): the fists ask each record the set it shows, and dye it by th
   await loadFpsWeaponArt(bytes, pal, renderer, WEAPON_TYPES.Melee, 0, null,
     { customImage: async () => null, forgeImage, look: (r) => fistRecordLook(worn, r) });
   spec.records.forEach((rec, r) => assert.equal(asked.get(r), rec.part === 'boot' ? 'Iron' : 'Daedric', `record ${r}`));
+  spec.records.forEach((rec, r) => assert.deepEqual(lefts.get(r), [rec.part === 'boot' ? 'IronLeft' : 'DaedricLeft', 'Left'],
+    `record ${r}: the left hand's frame of its set, the shared one behind it`));
   const colour = (r) => keys.find(([k]) => k.endsWith(`:${r}:0`))[1].colors[0];
   assert.notEqual(colour(1), colour(2), 'a kick in iron and a punch in daedric are dyed apart');
-  assert.ok(keys.every(([k]) => /:(Daedric|Iron):\d+:\d+$/.test(k)), 'each frame keyed by the set it shows');
+  assert.ok(keys.every(([k]) => /:(Daedric|Iron):\d+:\d+(:left)?$/.test(k)), 'each frame keyed by the set it shows');
+  assert.ok(keys.some(([k]) => k.endsWith(':left')), 'the left hand\'s frames baked beside them');
   asked.clear();   // bare fists carry material 0, which names Iron: with nothing worn they ask for the plain frames
   await loadFpsWeaponArt(bytes, pal, renderer, WEAPON_TYPES.Melee, 0, null,
     { customImage: async () => null, forgeImage, look: (r) => fistRecordLook(fistArmourOf([]), r) });

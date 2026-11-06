@@ -17,6 +17,10 @@ weapon and a spell.
 - **The mirror.** A left hand is a right hand mirrored (`mirrorStrike`, `mirrorRect`, `handOnLeft`). Daggerfall's
   bare-hand art paints both arms by direction (`MELEE_PAINTED_ARM`), so a hand's picture is chosen
   (`strikePicture`): the arm on screen is always the hand throwing the blow.
+- **The mirrored light.** Flipping a frame flips its light, so a mirrored blade looked lit by a second lamp. A forged
+  frame drawn mirrored is the forge's left-hand frame (`fpsWeapon.js` `mirroredTex`), rendered under the light mirrored
+  across the eye: both hands are lit from one side. The pair's hands, the running fists, the Weapon Widget's clones and
+  a left-handed player's flip all take it (`07-Rendering/First-Person-Forge.md`).
 - **The balance** (`DUAL`). The lead's blow is DFU's exactly; the fists keep DFU's numbers. A flurry blow starts one
   frame into its swing (`FLURRY_FROM_FRAME`). The off hand lands 0.8 of the rolled damage (`OFF_DAMAGE`, at least 1),
   takes -5 to hit at Agility 50 eased by Agility within [-10, 0] (`offHandToHit`), and feels its weapon 1.5 times
@@ -70,6 +74,7 @@ beside a readied spell (DFU's `Update` returns before `ToggleHand` then).
   `src/combat/runForge.js` - the running arms' forged stride
 - `src/combat/playerWeapon.js` - the striking hand's weapon, `offStrike`
 - `test/combat/twohands.test.js`, `twohands_mw.test.js` - the law, the sprite lane, the Morrowind lane
+- `test/combat/forge_left.test.js` - the left hand's forged frames, baked and drawn wherever a frame is mirrored
 - `test/combat/mixedpair.test.js`, `spellhand.test.js`, `spellhand_mw.test.js`, `a12_lefthand.test.js` - mixed pairs,
   the spell hand, the left hand
 
