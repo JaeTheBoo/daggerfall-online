@@ -37,8 +37,9 @@ then the foes step, then the doors. Each live foe hunts one seat: the one that s
 steps on the client's own `EnemyAI` and `EnemyAttack` with no senses object, so it finds a body by sight or by
 hearing. A room with no placed body holds its foes still.
 
-**A room that throws.** `RoomTable.step` steps each room inside its own guard. A room whose step throws is logged
-once every `ROOM_FAULT_LOG_MS`, with the throws since, and the thread's other rooms step on.
+**A room that throws.** `RoomTable.step` steps or drops each room inside its own guard. A room whose step or drop
+throws is logged once every `ROOM_FAULT_LOG_MS`, with the throws since, and the thread's other rooms step on. A
+room its drop let go keeps no count of its throws.
 
 **The brain's clock and boards.** The tactics brain reads one clock (`src/ai/tacticsClock.js`). One `RoomTable`
 runs a thread, so its `step` ticks that clock once a tick, before any room, by the tick's own step capped by
@@ -48,10 +49,17 @@ inside `withTacticsScope` (`src/ai/tactics.js`) for the seat it hunts. Each seat
 turns to another seat, loses its seat or dies gives back its place on the old seat's board at once. Its brain
 still steps, so a token left there would never go stale.
 
-**The cost.** Measured on the dev machine with one body in the room: the cemetery (`dungeon:m131233`, 16 foes)
-costs about 0.12 ms a tick at p50 and 0.7 ms at p99. The castle (`dungeon:m9570447`, 103 foes) costs about
-0.25 ms and 2 ms. Each foe's sprite machine (A foe's blow, below) adds about a tenth to a tick. A full foes
+**The cost.** Measured on the dedicated box with one body in the room: the cemetery (`dungeon:m131233`, 16 foes)
+costs about 0.05 ms a tick at p50 and 0.22 ms at p99. The castle (`dungeon:m9570447`, 103 foes) costs about
+0.18 ms and 0.39 ms. Each foe's sprite machine (A foe's blow, below) adds about a tenth to a tick. A full foes
 frame for the castle is about 10 KB, and it goes every `FOES_FULL_MS`.
+
+**The cost of a full room.** Measured on the box in the castle with 8 seats, with spells, shots and loot all on.
+A tick is the room's foes step, the loot's flush and the foes frame, as `Room.stepFoes` runs them. The room's
+cap of 64 missiles stays in the air, half of them arrows and half spell missiles, each landing through its own
+path. With every foe alive, a tick costs about 2.3 ms at p50 and 3.6 ms at p95, and about 2.2 ms with no missile.
+With half the foes dead and every container opened, it costs about 0.9 ms at p50 and 2.1 ms at p95. The missiles
+add under 0.1 ms at p50. Another suite shared the box's 64 cores, so these are high.
 
 ## A melee blow
 
@@ -589,7 +597,13 @@ The seat's leave line counts each refusal by its reason (`LOOT_REFUSALS`).
 client lands it as the room host's word, from the owner `GS_FOE_OWNER`, and drops any other word about a
 container the server owns. The words go out once a tick (`flush`), only for what changed. The verdicts on a
 seat's claims ride its own words alone (`y`). So do the ids of the pieces granted it (`u`), which never come after
-their verdicts. A seat that joins gets every container's word. The server stores no pieces, so a word holds none.
+their verdicts. A seat that joins gets every container's word.
+
+**Stored pieces.** A body's stored pieces are what reached its foe alive: an arrow lodged in it, or a stack grown
+past its kit. The server reads them by the rule a client host reads them by (`src/systems/loot/lifeAdds.js`
+`lifeAddsOf`). It reads them when the body's word is first said or claimed, so the arrow that killed the foe,
+lodged after the blow, is in the list. The word says them in `s`, with their ids in `si`. A take of one names
+its id (`sp`), and it is judged and granted as a base piece is. The keep keeps them.
 
 **Each player's bonus.** The server rolls each seat's bonus over a base with the client's rule (`rollRoomBonus`).
 The dice are the base's name and the seat's realm character, the token's `ci` (`standLootSeat`). A seat with no
@@ -671,8 +685,8 @@ The frames go over the game server's own socket. The relay carries none of them.
 | `id` | up | `id`, the player's relay id, when it is no longer the one the hello named. The seat answers to it from then on. |
 | `harm` | down | to the struck seat alone: `i` the foe, `dmg` the damage it dealt (0 a miss), `far` 1 when the swing did not reach, `mh` each monster hit that set off its rider (at most `GS_HARM_HITS_MAX`), `pt` the poison its blade dosed, `bp` the body part it struck. `xs` 1 when the foe is a rest encounter. `k` is `arrow` for a foe's shaft, with `ra` 1 when its arrow is the seat's. A spell carries `sp`, the foe's spell's index, or `bk` and `bh`, the place and key of the player's own spell the foe reflected, and `sl`, the level it was cast at. |
 | `gain` | down | what the player's spell gave back: `h` health, `f` fatigue and `m` magicka, each at most `GS_GAIN_MAX`. `r` a path in `GS_RIDERS` whose rider lands its bundle on the player, `rn` its magnitude. |
-| `claim` | up | `w`, the room word a client says to the room's host about one container (`claimWord`): `k` the container (`loot:`, `corpse:` or `enc:` and its number, up to five digits), its terms, `h` the base's signature, `q` its takes, `a` its puts, and `bq` its takes of its own bonus, each `{ id, bp, n, tm, bh }` with `bp` the place and `bh` the bonus's signature. A word with no claims is an open, which asks for this seat's bonus. A malformed frame closes the socket (`CLOSE_BAD_FRAME`). |
-| `loot` | down | `l` the room's words (`roomWord`) about the containers that changed, each with its terms and its state, and `y` the verdicts on this seat's own claims. `b` this seat's own bonus lists, each `[canon, g, pieces, h]`: `pieces` at the counts left, `h` the signature it was rolled with. `u` the ids of the pieces granted this seat, each `[claim, uid]`. At most `GS_LOOT_WORDS_MAX` of each a frame; ids and bonus lists past that ride frames ahead of the words. A seat that joins gets every container's word. |
+| `claim` | up | `w`, the room word a client says to the room's host about one container (`claimWord`): `k` the container (`loot:`, `corpse:` or `enc:` and its number, up to five digits), its terms, `h` the base's signature, `q` its takes (each `{ id, p, n, tm }`, `p` a base place, or `sp` in its place for a stored piece's id), `a` its puts, and `bq` its takes of its own bonus, each `{ id, bp, n, tm, bh }` with `bp` the place and `bh` the bonus's signature. A word with no claims is an open, which asks for this seat's bonus. A malformed frame closes the socket (`CLOSE_BAD_FRAME`). |
+| `loot` | down | `l` the room's words (`roomWord`) about the containers that changed, each with its terms and its state: `x` and `c` the takes, `s` the stored pieces and `si` their ids, and `y` the verdicts on this seat's own claims. `b` this seat's own bonus lists, each `[canon, g, pieces, h]`: `pieces` at the counts left, `h` the signature it was rolled with. `u` the ids of the pieces granted this seat, each `[claim, uid]`. At most `GS_LOOT_WORDS_MAX` of each a frame; ids and bonus lists past that ride frames ahead of the words. A seat that joins gets every container's word. |
 
 Each record is one the relay's `validFoeRecord` takes. Its `g` is the relay id of the seat the foe hunts, or
 empty. A foe's maximum health rides `k` once, and again on each full frame. The client reads a `harm` frame with
@@ -869,6 +883,7 @@ on it, stay on its own screen. A relay with no `GAME_SERVER_FOES`, as on live, d
 - `src/scenes/roomBaseRoll.js` - `rollContainerBase`, the base roll the clients and the server share, with
   `lootPlace` and `lootPileMarkers`.
 - `src/systems/loot/grantUid.js` - `grantUid`, a grant's id.
+- `src/systems/loot/lifeAdds.js` - `lootBuiltOf` and `lifeAddsOf`, what reached a body alive.
 - `src/scenes/gsLootHost.js` and `src/net/gsLootLane.js` - the client's half of the loot: the welcome's `loot`, the
   lane its claims go down, and a `loot` frame landed.
 - `src/scenes/roomLootHost.js` - `gsJudges`, `roomOpened` and `servedGrant`, the room's loot while the server owns
@@ -929,7 +944,7 @@ on it, stay on its own screen. A relay with no `GAME_SERVER_FOES`, as on live, d
   weight, a miss, one frame for each damage frame, the frame down the socket, and the client host's door. The
   room table's clock and a foe that swings again and again; a class foe's kit, its blows, its poison and the part.
   Each seat's own tokens, two rooms on one table that share none, and a foe that turns or dies. A room that throws,
-  logged a while apart, beside a room that steps on.
+  logged a while apart, beside a room that steps on, and a room whose drop throws.
 - `test/characters/enemy/tact2.test.js` - two crowds in two scopes, each with its own two tokens.
 - `test/scenes/gsserved_blow.test.js` - the dungeon's player arm with the server live and without it, the client
   copy's scale, a frame while dead, and a lethal served blow through the player's door.
@@ -1005,6 +1020,12 @@ on it, stay on its own screen. A relay with no `GAME_SERVER_FOES`, as on live, d
   and rolls the server's lists, in a Bay dungeon and one past the Bay, and its takes granted; seven piles reached
   from where a client sees them; a foe's kit on the server and on an online page.
 - `test/scenes/gsfoemarks.test.js` - `adoptGsMarks` and the foes frame that takes the marks first.
+- `test/server/gameserver_lootround.test.js` - a shaft that kills a foe, lodged in its body as a stored piece and
+  its take granted; the one rule of both minters; and a body for a death by a spell, a held round, a rider and a
+  blade.
+- `test/server/gameserver_grantfeed.test.js` - the feed's batches, its signature for its audience, its tries, its
+  bound and its copies; the rooms' `onGrant` on this thread and from a worker; and a take in a worker's room, the
+  record the service writes.
 - `test/server/gsLootSeats.mjs` - what the loot tests share.
 - `test/systems/partyloot.test.js` - the room's loot on two clients while the server owns it: no terms minted, no
   relay word landed, the claim up the socket, the verdict and the grant's id, nothing given back on a leave, the
@@ -1092,8 +1113,6 @@ on it, stay on its own screen. A relay with no `GAME_SERVER_FOES`, as on live, d
   played as solo copies.
 - **The spawns' lane.** MAPS.BSA's 11 dungeons in the Bay spawns' lane keep their seat, since their keys look like
   a spawn's. The abyss's lane holds one MAPS.BSA id, which is not a dungeon.
-- **A companion's blow.** In a server dungeon, a companion's blow (`al`) or a corpse spell (`cs`) on a layout foe
-  reaches no one.
 - **A relay id the client names.** The token does not carry the relay id, so a hello can name another player's
   id. Only a renewal is refused an id another seat of the room answers to.
 - **Quest foes.** Only the layout's foes and the rest encounters run on the server. A quest's foes spawn only
@@ -1102,8 +1121,8 @@ on it, stay on its own screen. A relay with no `GAME_SERVER_FOES`, as on live, d
   server refuses the ask or finds no spot, the rest broke for nothing, and the server says nothing back.
 - **The server's walls.** The server reads a dungeon's models without the client's seam patches (`patchSeams`).
   A spot or a fire by a patched model can differ from a client's.
-- **A companion's blow.** A companion's blow (`al`) on a layout foe or a rest encounter goes to the relay, where
-  no host steps the foes, so it reaches no one.
+- **A companion's blow.** A companion's blow (`al`) or a corpse spell (`cs`) on a layout foe or a rest encounter
+  goes to the relay, where no host steps the foes, so it reaches no one.
 - **Other mods.** For its foes the server installs Daggerfall Enemy Expansion and MUDEX, and PCAAO's formula hooks
   stand through the world's tick at the switches the online page reads. For its loot it installs the page's loot
   hooks, Foraging and the Items mod among them (`lootRolls.js`). Roleplay & Realism's draw rule reaches the server's
@@ -1112,8 +1131,10 @@ on it, stay on its own screen. A relay with no `GAME_SERVER_FOES`, as on live, d
 - **A restart.** A game server that starts again has no keeps, so each dungeon's next build stands every foe and
   mints every pile again. A worker that dies loses what changed in its rooms since their last drop.
 - **A search's find.** A `srch:` container stays with the relay's seat, as the server runs no search.
-- **Stored pieces.** The server stores no pieces. It refuses a claim on a stored piece (`sp`), and a shaft lodged
-  in a body is not in the body's list.
+- **The marks on the server's foes.** The server picks each foe's elite and champion marks, streams them and
+  rolls the loot by them. Its own foes do not wear them: no elite's or champion's health, no boss trait, no
+  champion's speed and no Elite dungeon's doubling. So the server's blows, shots and spells judge a marked foe as a
+  plain one.
 - **A claimer's health.** The server reads a seat as standing while its shadow is anchored. It holds no seat's
   health, so it cannot tell a dead player from a live one while the shadow stands.
 - **The open zone.** The server rolls every base outside the open zone (`wild`, `ring`). Its dungeons lie past the
@@ -1124,7 +1145,10 @@ on it, stay on its own screen. A relay with no `GAME_SERVER_FOES`, as on live, d
   grant feed records only a character's grants, so it drops this one.
 - **A read that never answers.** A seat whose record's read is refused, or does not come, gets no bonus while it
   stays.
-- **A take, then a leave.** A take followed by a leave within one round trip loses the granted piece.
+- **A take, then a leave.** A take followed by a leave within one round trip loses the piece. The server granted
+  it and the service holds its record, but the client's take lapsed, so no pack holds it. The grants' refill does
+  not give it back: it is for a piece a save showed before its grant came. A granted piece no save shows is let go
+  after `GRANT_LET_GO_S`.
 - **A bonus after the open.** An open window never composes again, so a bonus that comes after a window opens
   shows at the next open.
 - **The grant's id.** `grantUid` is a hash with no key, so anyone can work out a grant's id. It names a grant and
