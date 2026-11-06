@@ -64,7 +64,9 @@ STYLE = {
     # to the mail, one smooth cap a shoulder over a bare arm, a bowl of a helm; the woman's cut as hers (TEXTURE.487)
     'Silver': {'under': 'mail', 'gap': 0.011, 'thick': 0.006, 'lames': 2, 'edge': 0.0, 'plain': True, 'muscle': 1.0,
                'bevel': 0.024, 'abs_wide': 2.4, 'open_back': True, 'fauld': False, 'helm': 'bowl', 'toe': 'point',
-               'paul': {'make': 'round', 'size': 1.0, 'lames': 0, 'smooth': True},
+               'dark_bracers': True,
+               'paul': {'make': 'round', 'size': 1.0, 'lames': 1, 'smooth': True, 'stretch': (1.2, 1.15, 0.55),
+                        'mantle': 0.06},
                'woman': {'helm': 'bowl_horned', 'neckline': (0.12, 0.75), 'cuisse': True, 'fauld': 'back',
                          'paul': {'make': 'round', 'size': 1.0, 'lames': 0, 'smooth': True, 'stretch': (1.45, 1.0, 0.7),
                                   'point': True}}},
@@ -141,7 +143,7 @@ for _m in STYLE:
 # A fifth is the shade plate's own roughness: steel's breastplate a soft dark sheen, so its carving's lit tops read
 # and no gloss blooms across its top
 FINISH = {'Leather': (0.4, 0.4, 1.0), 'Chain': (0.4, 0.4, 1.0), 'Iron': (0.4, 0.32, 1.3),
-          'Steel': (0.4, 0.5, 1.3, 0.8, 0.85), 'Silver': (0.4, 0.42, 1.45, 0.7), 'Elven': (0.4, 0.18, 1.4),
+          'Steel': (0.4, 0.5, 1.3, 0.8, 0.85), 'Silver': (0.4, 0.42, 1.45, 0.5, 0.6), 'Elven': (0.4, 0.18, 1.4),
           'Dwarven': (0.4, 0.26, 0.6), 'Mithril': (0.8, 0.18, 1.2), 'Adamantium': (0.8, 0.22, 0.65),
           'Ebony': (0.75, 0.12, 1.2), 'Orcish': (0.75, 0.42, 0.6), 'Daedric': (0.4, 0.22, 0.45)}
 # the plate's light, share for share (our steel's at those shares), onto the brightness Daggerfall's guard draws
@@ -157,6 +159,12 @@ METAL_SHADOW = 41
 # drawn in (TEXTURE.488): its rings bright, the gaps between them dark, never half lost in shadow as the plate's grade
 # would leave it
 MAIL_GRADE = {'lum': [[19.0, 62.0, 81.3, 105.7, 135.3, 173.7, 255.0], [19.0, 19.0, 31.0, 53.3, 99.0, 147.0, 220.0]]}
+# a set's own grades, by class, over those for its layers alone (layers.py). Silver's ramp starts at a light blue-grey,
+# so what the grades leave under the band would jump from light silver to black: its mail is kept on the band, and its
+# plate's mid shade, so only its deepest shadow is black
+SET_GRADE = {'Silver': {
+    'armourmail': {'lum': [[19.0, 62.0, 81.3, 105.7, 135.3, 173.7, 255.0], [19.0, 44.0, 51.0, 67.0, 110.0, 162.0, 220.0]]},
+    'metal': {'lum': [[39.3, 79.7, 134.3, 170.3, 197.3, 219.3, 255.0], [19.0, 19.0, 44.0, 58.0, 87.0, 147.0, 220.0]]}}}
 # the armour's leather onto Daggerfall's, share for share: its boots run from the ramp's darkest to a lit tan, where
 # a matte render's leather sits in a narrow middle (raw brightness at each share, then Daggerfall's at the same share)
 LEATHER_GRADE = {'lum': [[0.0, 5.0, 31.0, 48.0, 60.0, 70.0, 85.0, 103.0, 255.0],
@@ -822,7 +830,8 @@ def gauntlets(parts, fit, mat):
         out = 0.0 if side == 'L' else math.pi
         region = [f'arm_{side}']
         wrist, elbow = arm_z(0.972) - 0.04, rest(f'farm_{side}')[2] - 0.025
-        slot = {'leather': S_LEATHER, 'chain': S_MAIL}.get(kind, S_PLATE)
+        # a set may wear its bracers in its dark plate, as Daggerfall's medium fighter does (`dark_bracers`)
+        slot = {'leather': S_LEATHER, 'chain': S_MAIL}.get(kind, S_SHADE if s.get('dark_bracers') else S_PLATE)
         g = fit.band(region, np.linspace(elbow, wrist + 0.05, 6), 0.005,
                      keel_h=0.005 if kind == 'plate' else 0.0, facing=out)
         solid(m, g, s.get('thick', 0.006) * 0.8, slot)

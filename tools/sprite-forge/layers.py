@@ -373,6 +373,23 @@ def hang_over(fighter, name, drapes, under=None):
     return under
 
 
+def set_graded(ly, *args):
+    """`render` a layer in its armour set's own grades (armour.SET_GRADE) over the run's, by the layer's name
+    (`<piece>_<set>`), and the run's put back after."""
+    m = {k.lower(): k for k in armour.MATERIALS}.get(ly.name.rsplit('_', 1)[-1])
+    own = armour.SET_GRADE.get(m, {})
+    was = {k: forge.GRADE.get(k) for k in own}
+    forge.GRADE.update(own)
+    try:
+        return render(ly, *args)
+    finally:
+        for k, g in was.items():
+            if g is None:
+                forge.GRADE.pop(k, None)
+            else:
+                forge.GRADE[k] = g
+
+
 def armour_layers(body, classify, materials_=None):
     """Each armour set's layers over `body`: its pieces (`<piece>_<material>`) and its under-suit
     (`under_<material>`), worn where no clothing covers the body."""
@@ -649,7 +666,7 @@ def main():
         mine = [ly for ly in layers if (ly.name not in (*WEAPONS, *BOW_LAYERS, *STAFF_LAYERS, 'spark')
                                         or anim in weapon_anims(ly.name))
                 and (not want_layers or ly.name in want_layers)]
-        works = {ly.name: [[render(ly, anim, f, v, per, tmp, names) for f in range(ANIMS[anim])]
+        works = {ly.name: [[set_graded(ly, anim, f, v, per, tmp, names) for f in range(ANIMS[anim])]
                            for v in range(5)] for ly in mine}
         boxes = [(x0, y0, x0 + w.shape[1], y0 + w.shape[0]) for rows in works.values() for row in rows
                  for got in row if got for w, _, x0, y0, _ in [got]]

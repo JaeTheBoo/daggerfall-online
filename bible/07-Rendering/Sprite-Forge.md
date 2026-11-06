@@ -304,11 +304,16 @@ woman fighter wears hers (TEXTURE.477): a V to her breast and shoulder caps draw
 
 Silver is Daggerfall's medium fighter (TEXTURE.488). His breastplate is a darker plate (`FINISH`'s fourth, `S_SHADE`),
 and each carved block's top is a broad bevel picked out in the trim (`armour.py` `_lit_tops`), so the light lays a
-line along it. His back is left to the mail (`open_back`), and mail runs from the belt down. One smooth cap sits on
-each shoulder over a bare arm with a bracer. His helm is a broad bowl (`bowl`), its cheek plates down to the jaw and
+line along it. His back is left to the mail (`open_back`), and mail runs from the belt down. A broad, flat plate
+lies on each shoulder from the collar out (`mantle`), over a bare arm with a dark bracer (`dark_bracers`). His helm is a broad bowl (`bowl`), its cheek plates down to the jaw and
 a dark guard down the neck. The woman's is cut as Daggerfall's woman fighter wears it (TEXTURE.487, `STYLE`'s
 `woman`): a V to her breast through the mail too, broad flat shoulder plates drawn to a point, plates on her thighs
 and over her seat, and long bone horns swept out from the bowl.
+
+Silver's ramp starts at a light blue-grey, so metal left under the band would jump from light silver straight to
+black. Its own grades (`armour.py` `SET_GRADE`, laid over the run's for its layers alone, `layers.py` `set_graded`) keep its
+mail and its plate's mid shade on the band, so only its deepest shadow is black. Its breastplate and her thigh plates
+are half its plate's grey under a soft sheen, dark as Daggerfall's are.
 
 Mail on every set is the armour's own (`armourmail`): a fine lattice, its rings a little brighter than its gaps, so
 the light on the form leads as it does on Daggerfall's mail. It is graded share for share onto the greys of the
