@@ -246,6 +246,11 @@ both bodies, in the bow's place. A look that draws a bow is composed again with 
 own: 57344, plus 512 a crossbow, plus the class archive's number (`src/systems/studioArt/forgeCrossbows.js`). A foe
 carrying a dwarven crossbow is its class archive drawn with `crossbow_dwarven`, in the crossbow's own colours.
 
+Each metal's sword and battleaxe becomes a layer of its own on both bodies once the owner approves it (`sword_iron`,
+`layers.py` `SWORD_LAYERS`, `AXE_LAYERS`). Iron's sword is so far. Each is drawn in every animation its class weapon
+is drawn in, held and sized as the class weapon is. Each keeps its metal's own colours, so no dye touches it. No look
+carries them yet.
+
 ## The wardrobe and the armour sets in layers
 
 Every garment Daggerfall's players wear is a layer of its own on each body (`tools/sprite-forge/clothes.py`), and so
@@ -643,7 +648,8 @@ tables and sizes are read as they are.
   `test/systems/studioArt/forge_bows.test.js`, `forge_staffs.test.js`, `forge_crossbows.test.js` - the names and
   archives, the stack, both
   bodies' strips, the looks composed with each one, the switch once loaded, and both scenes wired
-- `tools/weaponReview.mjs` - a weapon's review sheet
+- `test/systems/studioArt/forge_held.test.js` - each metal's sword and axe drawn on both bodies, in the class
+  weapon's animations and undyed; `tools/weaponReview.mjs` - a weapon's review sheet
 - `src/systems/studioArt/forgeMoves.js` - the forge's own archives, their records and views; `src/scenes/corpseMarker.js`
   `corpseFlatOf`; `src/characters/mobile/mobileUnit.js` `drivenAt`; `src/scenes/dataPipeline.js` (the warm)
 - `test/systems/studioArt/forge_sprites.test.js` - each spec's table and dress, one picture a frame at its canvas (its

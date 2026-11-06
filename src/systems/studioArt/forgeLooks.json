@@ -2148,6 +2148,18 @@
      "warcry",
      "breathe"
     ],
+    "sword_iron": [
+     "walk",
+     "attack_sword",
+     "hurt",
+     "idle",
+     "spell",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
     "tall_boots": [
      "walk",
      "attack_axe",
@@ -4305,6 +4317,18 @@
      "bow"
     ],
     "sword": [
+     "walk",
+     "attack_sword",
+     "hurt",
+     "idle",
+     "spell",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
+    "sword_iron": [
      "walk",
      "attack_sword",
      "hurt",
