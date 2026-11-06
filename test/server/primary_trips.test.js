@@ -16,6 +16,9 @@ import { standService, T0 } from '../accountDb.mjs';
 import { seatRealm, freshSave } from '../realmSeat.mjs';
 import { yardCellsKept, forgetYardCell, YARD_CELLS_FROM, _resetYardCellsKept, _setYardCellsKeptBytes, _yardCellsKeptState } from '../../server-account/src/yardCells.js';   // YARD-CELL: the yards kept a cell at a time
 import { forgetBudgetConfig, budgetKept } from '../../server-account/src/budget.js';
+import { createWeapon } from '../../src/combat/enemyEquipment.js';
+import { applyRarity } from '../../src/systems/loot/lootRarity.js';
+import { seeded } from '../honestItems.mjs';
 import { _resetArenaCache, arenaHonoursOf } from '../../server-account/src/arena.js';
 import { withHonours } from '../../server-account/src/honours.js';
 import { ARENA_SEASON_EPOCH_S, ARENA_SEASON_S } from '../../src/net/arena/arenaLaw.js';
@@ -85,24 +88,43 @@ test('PRIMARY-TRIPS YARDS-REPLICA, a cell at a time (YARD-CELL): a town\'s yard 
   });
 });
 
-test('PRIMARY-TRIPS SAVE-BATCH: a checkpoint reads its record\'s row, the ledger\'s two reads of the character\'s own rows and (where the isolate kept none) the budget\'s config in ONE batch - three trips with the session\'s lookup and the write - and lands as before (mutants: a ledger read asked apart; the config asked apart; the config asked though kept)', async () => {
-  const { S, db, who, R, ask } = await counted();
-  const save = async () => {
-    const at = R.at();
-    return worker.fetch(new Request(`https://accounts.invalid/v1/realm/${R.id}/data`, { method: 'PUT', headers: { authorization: `Bearer ${who.secret}`, 'x-realm-lease': at.lease, 'x-realm-seq': String(at.seq + 1) }, body: JSON.stringify(freshSave({ name: 'Alda' })) }), S.env);
-  };
-  forgetBudgetConfig(db);
-  const cold = await ask(save);
-  assert.equal(cold.r.status, 200);
-  assert.equal(cold.trips.length, 3, `the lookup, the reads, the write (${cold.trips.map((t) => t.batch ? `BATCH(${t.batch.length})` : t.sql.slice(0, 40)).join(' | ')})`);
-  const reads = cold.trips[1].batch ?? [];
-  assert.equal(reads.length, 4);
-  // PIN MOVED (SESSION-SIGN, AUDIT PLAN-1000 E3): the record's row asks its session and the ban beside it, its places numbered
-  assert.ok(has(cold.trips[1], /FROM realm_characters WHERE id = \?1 AND player = \?2/) && has(cold.trips[1], /FROM item_uids WHERE char_id = \?1 OR claim_char = \?1/) && has(cold.trips[1], /FROM item_dupes WHERE char_id = \?/) && has(cold.trips[1], /FROM realm_config WHERE key = 'budget'/));
-  const warm = await ask(save);
-  assert.equal(warm.r.status, 200);
-  assert.equal(warm.trips[1].batch?.length, 3, 'the config this isolate keeps is not asked');
-  assert.equal(R.at().seq, 3, 'both landed');
+test('PRIMARY-TRIPS SAVE-BATCH: a checkpoint reads its record\'s row, the ledger\'s two reads of the character\'s own rows, its owed grants where the service holds the grant key and (where the isolate kept none) the budget\'s config in ONE batch - three trips with the session\'s lookup and the write - and lands as before; with no key no grant is read, and with one a new piece asks another\'s grants in the ledger\'s own read, so the key adds no trip (mutants: a ledger read asked apart; the grants asked apart; the grants read with no key; another\'s grants asked apart; the config asked apart; the config asked though kept)', async () => {
+  const pair = await globalThis.crypto.subtle.generateKey({ name: 'Ed25519' }, true, ['sign', 'verify']);
+  const pub = Buffer.from(new Uint8Array(await globalThis.crypto.subtle.exportKey('raw', pair.publicKey))).toString('base64url');
+  const sqls = (trip) => trip.batch ?? [trip.sql];
+  /** @type {Record<string, number>} */
+  const tripsFor = {};
+  for (const keyed of [false, true]) {
+    const { S, db, who, R, ask } = await counted(keyed ? { GS_GRANT_PUBLIC_KEY: pub } : {});
+    const save = async (items = []) => {
+      const at = R.at();
+      return worker.fetch(new Request(`https://accounts.invalid/v1/realm/${R.id}/data`, { method: 'PUT', headers: { authorization: `Bearer ${who.secret}`, 'x-realm-lease': at.lease, 'x-realm-seq': String(at.seq + 1) }, body: JSON.stringify(freshSave({ name: 'Alda', items })) }), S.env);
+    };
+    forgetBudgetConfig(db);
+    const cold = await ask(save);
+    assert.equal(cold.r.status, 200);
+    assert.equal(cold.trips.length, 3, `the lookup, the reads, the write (${cold.trips.map((t) => t.batch ? `BATCH(${t.batch.length})` : t.sql.slice(0, 40)).join(' | ')})`);
+    const reads = cold.trips[1].batch ?? [];
+    assert.equal(reads.length, keyed ? 5 : 4);
+    // PIN MOVED (SESSION-SIGN, AUDIT PLAN-1000 E3): the record's row asks its session and the ban beside it, its places numbered
+    assert.ok(has(cold.trips[1], /FROM realm_characters WHERE id = \?1 AND player = \?2/) && has(cold.trips[1], /FROM item_uids WHERE char_id = \?1 OR claim_char = \?1/) && has(cold.trips[1], /FROM item_dupes WHERE char_id = \?/) && has(cold.trips[1], /FROM realm_config WHERE key = 'budget'/));
+    assert.equal(has(cold.trips[1], /FROM gs_grants WHERE char_id = \?1 AND credited = 0/), keyed, 'the owed grants, with the key alone');
+    if (!keyed) assert.ok(!cold.trips.some((t) => sqls(t).some((s) => /gs_grants/.test(s))), 'no grant read anywhere');
+    const warm = await ask(save);
+    assert.equal(warm.r.status, 200);
+    assert.equal(warm.trips[1].batch?.length, keyed ? 4 : 3, 'the config this isolate keeps is not asked');
+    // a piece new to the ledger: its key asked of the ledger, and of another's grants in that same batch
+    const piece = { ...applyRarity(createWeapon(113, 1, seeded(7)), 'rare', seeded(11)), uid: 'feedfacecafe0001' };
+    const fresh = await ask(() => save([piece]));
+    assert.equal(fresh.r.status, 200);
+    const asked = fresh.trips.filter((t) => sqls(t).some((s) => /FROM item_uids WHERE uid IN/.test(s)));
+    assert.equal(asked.length, 1, 'one trip asks the new key');
+    assert.equal(sqls(asked[0]).some((s) => /FROM gs_grants WHERE uid IN .* AND char_id != \?1 AND credited = 0/.test(s)), keyed);
+    if (!keyed) assert.ok(!fresh.trips.some((t) => sqls(t).some((s) => /gs_grants/.test(s))));
+    tripsFor[String(keyed)] = fresh.trips.length;
+    assert.equal(R.at().seq, 4, 'every save landed');
+  }
+  assert.equal(tripsFor.true, tripsFor.false, 'the key adds no round trip');
 });
 
 test('PRIMARY-TRIPS SIGN-BATCH: the doors that read a badge ask the arena\'s, Iliac Hand\'s and The King\'s Gambit\'s honours in ONE batch on the binding - never a session\'s - and leave out a #1 this Worker kept (mutants: a game\'s reads asked apart; the kept #1 asked again)', async () => {

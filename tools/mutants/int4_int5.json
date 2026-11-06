@@ -74,8 +74,8 @@
   {
     "name": "INT5-the-baseline-charged",
     "file": "server-account/src/budget.js",
-    "old": "  const left = filled - Math.max(0, gain);",
-    "new": "  const left = filled - (allowance == null ? 0 : Math.max(0, gain));",
+    "old": "  const left = filled + Math.max(0, refill) - Math.max(0, gain);",
+    "new": "  const left = filled + Math.max(0, refill) - (allowance == null ? 0 : Math.max(0, gain));",
     "tests": [
       "test/server/int5_budget.test.js"
     ]
@@ -92,8 +92,8 @@
   {
     "name": "INT5-a-fall-refills",
     "file": "server-account/src/budget.js",
-    "old": "  const left = filled - Math.max(0, gain);",
-    "new": "  const left = filled - gain;",
+    "old": "  const left = filled + Math.max(0, refill) - Math.max(0, gain);",
+    "new": "  const left = filled + Math.max(0, refill) - gain;",
     "tests": [
       "test/server/int5_budget.test.js"
     ]

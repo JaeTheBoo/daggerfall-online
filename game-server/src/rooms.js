@@ -58,11 +58,12 @@ export class Room {
 
 export class RoomTable {
   /**
-   * @param {{ placeOf?: (key: string) => any, log?: (line: string) => void, onKeep?: ((key: string, kept: any) => void) | null, emptyKeepMs?: number, kept?: KeptRooms }} [opts]
-   * where a new room's level comes from, the log, what each dropped room's keep is handed to (a worker's main
-   * thread), how long an empty room stands, and the keeps this table holds.
+   * @param {{ placeOf?: (key: string) => any, log?: (line: string) => void, onGrant?: ((grant: object) => void) | null, onKeep?: ((key: string, kept: any) => void) | null, emptyKeepMs?: number, kept?: KeptRooms }} [opts]
+   * where a new room's level comes from, the log, what each take the rooms' loot grants is handed to (grantFeed.js),
+   * what each dropped room's keep is handed to (a worker's main thread), how long an empty room stands, and the keeps
+   * this table holds.
    */
-  constructor({ placeOf = () => null, log = console.log, onKeep = null, emptyKeepMs = EMPTY_KEEP_MS, kept = new KeptRooms() } = {}) {
+  constructor({ placeOf = () => null, log = console.log, onGrant = null, onKeep = null, emptyKeepMs = EMPTY_KEEP_MS, kept = new KeptRooms() } = {}) {
     /** @type {Map<string, Room>} */
     this.rooms = new Map();
     this.placeOf = placeOf;
@@ -70,6 +71,8 @@ export class RoomTable {
     this.lastMs = null;
     /** Per room whose step threw: when it last said so, and the throws since. */
     this.faults = new Map();
+    /** Called once a granted take, never awaited; nothing when no feed records them. */
+    this.onGrant = onGrant ?? (() => {});
     this.onKeep = onKeep;
     this.emptyKeepMs = emptyKeepMs;
     this.kept = kept;

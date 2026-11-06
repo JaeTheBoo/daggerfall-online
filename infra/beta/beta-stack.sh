@@ -50,6 +50,23 @@ grep -q '^VAULT_KEY=' "$BETA/secrets/relay.env" || printf 'VAULT_KEY=%s\n' "$(op
 if [ -f "$BETA/secrets/account.env" ] && ! grep -q '^VAULT_KEY=' "$BETA/secrets/account.env"; then
   grep '^VAULT_KEY=' "$BETA/secrets/relay.env" >> "$BETA/secrets/account.env"
 fi
+# The game server signs what its rooms grant with this key, and the account service checks it with the public half.
+# Across the line the half goes to the VPS through grant-key.sh, never through a file elsewhere. A pair is made
+# again only where no private half stands, and a mint that fails stops the run with nothing written.
+if ! grep -q '^GS_GRANT_KEY=.' "$BETA/secrets/gs.env"; then
+  mapfile -t grant < <(node tools/mintGateKeys.mjs --pipe)
+  if [ -z "${grant[0]:-}" ] || [ -z "${grant[1]:-}" ]; then
+    echo "the game server's grant key was not minted: nothing written"
+    exit 1
+  fi
+  sed -i '/^GS_GRANT_KEY=/d; /^GS_GRANT_PUBLIC_KEY=/d' "$BETA/secrets/gs.env"
+  printf 'GS_GRANT_KEY=%s\nGS_GRANT_PUBLIC_KEY=%s\n' "${grant[0]}" "${grant[1]}" >> "$BETA/secrets/gs.env"
+  if [ -f "$BETA/secrets/account.env" ]; then sed -i '/^GS_GRANT_PUBLIC_KEY=/d' "$BETA/secrets/account.env"; fi
+fi
+if [ -f "$BETA/secrets/account.env" ] && ! grep -q '^GS_GRANT_PUBLIC_KEY=.' "$BETA/secrets/account.env"; then
+  sed -i '/^GS_GRANT_PUBLIC_KEY=/d' "$BETA/secrets/account.env"
+  grep '^GS_GRANT_PUBLIC_KEY=.' "$BETA/secrets/gs.env" >> "$BETA/secrets/account.env"
+fi
 sed -i '/^CHAR_HOME=/d' "$BETA/secrets/relay.env"
 printf 'CHAR_HOME=%s\n' "$CHAR_HOME" >> "$BETA/secrets/relay.env"
 node infra/beta/betaConfigs.mjs --relay "$(grep '^IDENTITY_PUBLIC_KEY=' "$BETA/secrets/relay.env" | cut -d= -f2-)"
@@ -160,6 +177,7 @@ Environment=GS_WORKERS=$GS_WORKERS
 Environment=GS_HOST=127.0.0.1
 Environment=GS_ENFORCE=$GS_ENFORCE
 Environment=GS_FOES=$GS_FOES
+Environment=GS_GRANT_AUDIENCE=beta
 ExecStart=/usr/local/bin/node game-server/src/gameServer.js
 Restart=always
 RestartSec=3

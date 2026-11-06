@@ -639,6 +639,15 @@ seat receives, with that `uid`, or null for gold. `gold` is the gold granted, or
 `pieceWealth` (`server-account/src/judge.js`), and `at` the wall clock at the grant. The record is a copy, and the
 server never changes it. The room table's `onGrant` is the feed (`seatPlayer`).
 
+**The record.** The game server reports each take it grants to the account service (`game-server/src/grantFeed.js`).
+The room calls `onGrant` with the grant, and the main thread's feed copies it, batches the grants, signs each
+batch with `GS_GRANT_KEY` for `GS_GRANT_AUDIENCE` and sends it off the tick. The service writes each grant once,
+keyed by its uid (`server-account/src/gsGrants.js`), which the piece keeps in the client's save. At the next
+checkpoint a granted piece whose core is unchanged is witnessed once: the budget charges nothing for it, and the
+ledger holds it as the grantee's. Granted gold and stacks are witnessed at their worth. A piece whose core changed
+is a finding with no strike. A granted uid in another character's save holds nothing. A piece with no grant is
+charged as a find. With no key, nothing changes. `06-Systems/Integrity-Arc.md` has the rest.
+
 **The cost.** Only `flush` runs on a tick, and with nothing waiting it makes three size checks. A container is
 rolled only when a seat opens it or claims from it. A flush with 17 containers open costs under a microsecond.
 Measured on the dedicated box over 20,000 ticks, with half the foes dead and each container opened, a tick costs

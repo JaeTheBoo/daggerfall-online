@@ -66,6 +66,7 @@ import { lineageBirthRefusal, houseOn, endUnionsOf } from './legacy.js'; // LEGA
 import { wealthOf, ledgerPieces, classicCount, WEALTH_VERSION } from './judge.js'; // INT5: what the service's own writes move, witnessed; INT4: the pieces it moves
 import { seaSeasonSteps } from './seaSeason.js'; // SEA-SEASON: the sea's season figures, off a clean checkpoint
 import { piecesRefusal, ledgerMoves, releaseSteps, ledgerReads, leavingKeys } from './ledger.js'; // INT4: a piece the record may give, and the ledger moved with it; SAVE-BATCH: its reads in the checkpoint's first batch
+import { grantReads } from './gsGrants.js';
 import { budgetKept, budgetRead, budgetFrom } from './budget.js'; // SAVE-BATCH: and the budget's config, where the isolate kept none
 import { villainClamp } from '../../src/systems/wild/villainLaw.js'; // PVP-VILLAIN-KEEP: the meter the mint signs, held to its bounds
 import { mightOk } from '../../src/net/mightLaw.js'; // EG-MIGHT: the kit's might the mint signs, held to its bounds
@@ -761,14 +762,16 @@ export async function checkpointRealm(ctx, playerId, { id, lease, seq, summary =
   // kept none) the budget's config, in ONE batch - each was a round trip of its own, and checkpoints were a third of the
   // primary's statements. One snapshot, read before anything is judged, as the reads were
   const keptConfig = budgetKept(db);
-  const [rowRes, mineRes, dupesRes, configRes] = await db.batch([
-    ...checkpointReads(db, playerId, /** @type {string} */ (id), session),
-    ...(keptConfig ? [] : [budgetRead(db)]),
-  ]);
+  const grantsOn = ctx.grantsOn === true;
+  const reads = checkpointReads(db, playerId, /** @type {string} */ (id), session, grantsOn);
+  const res = await db.batch([...reads, ...(keptConfig ? [] : [budgetRead(db)])]);
+  const [rowRes, mineRes, dupesRes] = res;
+  const grantsRes = grantsOn ? res[3] : null;
+  const configRes = res[reads.length];
   // PRIMARY-TRIPS audit: the config read is kept the moment it lands - kept after the save's opening and the baseline's
   // R2 read, a staff edit's forgetting in between was undone by the older row, kept a minute more
   const config = keptConfig ?? budgetFrom(db, configRes?.results?.[0] ?? null);
-  const read = { row: rowRes?.results?.[0] ?? null, mine: mineRes, dupes: dupesRes, config };
+  const read = { row: rowRes?.results?.[0] ?? null, mine: mineRes, dupes: dupesRes, grants: grantsRes, config };
   const plan = await planCheckpoint(ctx, playerId, { id, lease, seq, summary, session }, body, bytes, read);
   if ('error' in plan) return plan;
   /** @type {any[] | null} */
@@ -792,10 +795,11 @@ export const checkpointAtOk = (/** @type {{ id: unknown, lease: unknown, seq: un
 
 /**
  * A checkpoint's reads, for the batch that opens it: the record's row with the account's standing, then the ledger's
- * two reads of the character's own rows. `session` is the session the save is asked under (null for none).
- * @param {any} db @param {string} playerId @param {string} id @param {string | null} session
+ * two reads of the character's own rows, then its owed grants where the service checks them (`grantsOn`, gsGrants.js).
+ * `session` is the session the save is asked under (null for none). checkpointReadCount is how many.
+ * @param {any} db @param {string} playerId @param {string} id @param {string | null} session @param {boolean} [grantsOn]
  */
-export const checkpointReads = (db, playerId, id, session) => [
+export const checkpointReads = (db, playerId, id, session, grantsOn = false) => [
   // SESSION-SIGN (AUDIT PLAN-1000 E3): and the session the save is asked under, and the account's ban, as they stand;
   // STAFF-PANEL4-CENSUS: and the census's latest tally, so an unchanged one is written nowhere (staffCensus.js censusStep);
   // AUDIT POTION-MIGHT A5: and the character's sky, which the kit's might reads (judge.js)
@@ -814,14 +818,16 @@ export const checkpointReads = (db, playerId, id, session) => [
     )
     .bind(id, playerId, session),
   ...ledgerReads(db, id),
+  ...(grantsOn ? [grantReads(db, id)] : []),
 ];
+export const checkpointReadCount = (grantsOn = false) => (grantsOn ? 4 : 3);
 
 /**
  * A checkpoint judged and its object put, over what checkpointReads read and the budget's `config`. Answers the plan
  * settleCheckpoint takes, whose `steps` move the row, or `{ error }`. A vault commit's `epoch` must stand with the lease.
  * @param {any} ctx @param {string} playerId @param {{ id: string, lease: unknown, seq: unknown, summary?: unknown, session?: string | null }} at
  * @param {ArrayBuffer | Uint8Array | string} body @param {number} bytes
- * @param {{ row: any, mine: any, dupes: any, config: any }} read @param {number | null} [epoch]
+ * @param {{ row: any, mine: any, dupes: any, grants?: any, config: any }} read @param {number | null} [epoch]
  * @returns {Promise<{ error: string, seq?: number, player?: any } | { steps: any[], key: string, row: any, v: any, at: { id: string, lease: string, seq: number } }>}
  */
 export async function planCheckpoint(
@@ -830,7 +836,7 @@ export async function planCheckpoint(
   { id, lease, seq, summary = null, session = null },
   body,
   bytes,
-  { row, mine, dupes, config },
+  { row, mine, dupes, grants, config },
   epoch = null,
 ) {
   if (!row) return { error: 'no-realm-character' };
@@ -886,7 +892,7 @@ export async function planCheckpoint(
     save,
     summaryNow,
     baseline,
-    { mine, dupes, config },
+    { mine, dupes, grants, config },
   );
   onKey?.(key); // a caller that hears the key can drop the object if the plan throws after the put
   await bucket.put(key, body);

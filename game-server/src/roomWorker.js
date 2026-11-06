@@ -12,21 +12,32 @@ import { createSeatSource } from './character.js';
 import { seatPlayer, seatFrame, seatLeave } from './seats.js';
 import { JOIN, FRAME, LEAVE, SENT, LOG_LINES_PER_S } from './pool.js';
 
-const { index, arena2 = null, places = null, accountUrl = null, enforce = false, foes = false, emptyKeepMs, reportMs } = workerData;
+const { index, arena2 = null, places = null, accountUrl = null, enforce = false, foes = false, grants = false, emptyKeepMs, reportMs } = workerData;
 const clock = () => performance.now();
 /** id, then text, then 0 for a frame or a close code: what goes back to the sockets. */
 let out = [];
 let logs = [];
 /** The rooms dropped since the last turn and what each kept, for the main thread to hand the room's next build. */
 let keeps = [];
+/** The takes the rooms' loot granted since the last turn, for the main thread's feed (grantFeed.js). */
+let granted = [];
 let flushing = false;
 
 const flush = () => {
   flushing = false;
-  parentPort.postMessage(keeps.length ? { q: out, logs, keeps } : { q: out, logs });
+  const turn = { q: out, logs };
+  if (keeps.length) turn.keeps = keeps;
+  if (granted.length) turn.grants = granted;
+  try {
+    parentPort.postMessage(turn);
+  } catch {
+    // a keep or a grant that cannot be copied to the main thread is lost, never the turn's frames
+    parentPort.postMessage({ q: out, logs: [...logs, `worker ${index}: ${granted.length} grants and ${keeps.length} keeps could not be sent`] });
+  }
   out = [];
   logs = [];
   keeps = [];
+  granted = [];
 };
 const soon = () => {
   if (flushing) return;
@@ -57,7 +68,11 @@ const onKeep = (key, kept) => {
   keeps.push([key, kept]);
   soon();
 };
-const rooms = new RoomTable({ placeOf: builds.placeOf, log, onKeep, ...(Number.isFinite(emptyKeepMs) ? { emptyKeepMs } : {}) });
+const onGrant = (grant) => {
+  granted.push(grant);
+  soon();
+};
+const rooms = new RoomTable({ placeOf: builds.placeOf, log, onKeep, onGrant: grants ? onGrant : null, ...(Number.isFinite(emptyKeepMs) ? { emptyKeepMs } : {}) });
 const seatOf = accountUrl ? createSeatSource({ url: accountUrl, arena2, log }) : null;
 /** @type {Map<number, any>} */
 const seats = new Map();

@@ -56,7 +56,8 @@ import {
   lawValuesOf,
   LAW_VALUES_CUT,
 } from './judge.js';
-import { ledgerStep, chargeSteps } from './ledger.js';
+import { ledgerStep, chargeSteps, ledgerMoves } from './ledger.js';
+import { grantShown, grantOthersRead, grantStep, GRANT_PRINT } from './gsGrants.js';
 import { budgetConfig, bandOf, stepBudget } from './budget.js';
 import { customsAllowance } from '../../src/net/realm/realmGoldLaw.js';
 import { censusStep } from './staffCensus.js'; // STAFF-PANEL4-CENSUS: the census's tally, on the hour's row and the character's latest
@@ -74,6 +75,11 @@ const DAY_S = 24 * HOUR_S;
 export const LAW_HOLD_S = 7 * DAY_S;
 export const LAW_HOLD_REPEAT_S = 30 * DAY_S;
 export const LAW_FADE_S = 30 * DAY_S;
+/** The law's findings that hold and strike nothing: a peer can hand a piece with another's key over a body or a
+ *  chest, and a granted piece whose core changed is only not witnessed. */
+const UNSTRUCK = new Set(['uid', GRANT_PRINT]);
+/** What a checkpoint with no grants to read finds of them. */
+const NO_GRANTS = Object.freeze({ worth: 0, refill: 0, findings: [], others: [], vouched: [], steps: [] });
 
 /**
  * The hold a verdict comes to, from the one before it - pure. `law`: findings this checkpoint that hold (an excused
@@ -159,8 +165,8 @@ export function trustedLevel({ seen, at, level, played }) {
  * level }` - null, or a null wealth: this save is its own).
  * @param {any} ctx @param {{ player: string, char: string, seq: number, key: string }} at @param {any} row
  * @param {any} save @param {any} summary @param {{ wealth: number | null, level: number | null } | null} [baseline]
- * @param {{ mine: any, dupes: any, config: any } | null} [known] SAVE-BATCH: the ledger's reads and the config, answered in
- * the checkpoint's first batch (realm.js checkpointRealm) - null, and they are asked here
+ * @param {{ mine: any, dupes: any, config: any, grants?: any } | null} [known] SAVE-BATCH: the ledger's reads, the owed
+ * grants and the config, answered in the checkpoint's first batch (realm.js checkpointRealm) - null, and they are asked here
  */
 export async function verdictOn(
   { db, nowS, firmOpen = false },
@@ -182,12 +188,28 @@ export async function verdictOn(
   // AUDIT POTION-MIGHT A5: the sky the kit's might reads - the tree the checkpoint's batch read, none while it is shut
   const firm = firmOpen ? treeStats(unpackTree(typeof row.firm_tree === 'string' ? row.firm_tree : '')) : {};
   const judged = judgeSave(save, summary, { level: lv.level, firm });
+  // the game server's grants, judged only where the first batch read them (a service with no grant key reads none):
+  // the character's own there, another's asked in the ledger's read of the same keys below
+  const owed = known?.grants ?? null;
+  const shown = owed ? grantShown(save) : null;
   const crafts = judged.provenances.length
     ? await judgeProducts(db, judged.provenances, player)
     : { findings: [], arrived: [] };
   const products = crafts.findings;
   const tames = judged.dragons.length ? await judgeDragons(db, judged.dragons, player, char) : []; // DRAGON5: a held dragon a tame made
-  const ledger = await ledgerStep(db, { player, char, seq, nowS }, judged.pieces, known); // SAVE-BATCH: its two reads answered in the checkpoint's first batch
+  const ledger = await ledgerStep(
+    db,
+    { player, char, seq, nowS },
+    judged.pieces,
+    known,
+    shown ? (/** @type {string[]} */ keys) => grantOthersRead(db, char, keys) : null,
+  ); // SAVE-BATCH: its two reads answered in the checkpoint's first batch
+  const granted = shown
+    ? grantStep(db, { char, seq, nowS }, shown, [...(owed?.results ?? []), ...ledger.also], ledger.own)
+    : NO_GRANTS;
+  // a piece the game server granted this character is its own, whatever key another record wrote first
+  const vouched = granted.vouched.filter((piece) => !ledger.copies.includes(piece.key));
+  const forged = ledger.forged.filter((key) => !vouched.some((piece) => piece.key === key));
   // AUDIT AUTO-HOLD: a key on another piece names the piece it is on (its template, off its print) - "something it carries"
   // was all its holder heard, and a griefer's planted one was a piece nobody could find
   const printOf = new Map(judged.pieces.map((p) => [p.key, p.fp]));
@@ -199,9 +221,10 @@ export async function verdictOn(
     ...judged.findings,
     ...products,
     ...tames,
-    ...ledger.forged.map((k) => ({ code: 'uid', at: k, t: templateOfKey(k) })),
+    ...granted.findings,
+    ...forged.map((k) => ({ code: 'uid', at: k, t: templateOfKey(k) })),
   ];
-  const law = judged.count + products.length + tames.length + ledger.forged.length;
+  const law = judged.count + products.length + tames.length + granted.findings.length + forged.length;
   const sig = law > 0 ? lawSigOf(lawFindings) : null;
   const values = law > 0 ? lawValuesOf(save, summary) : null; // RPT1026-LEDGERLAW: an excuse is of the values too
   const lawHolds = law > 0 && !lawExcused(row.law_excused, sig, values) ? law : 0;
@@ -218,7 +241,9 @@ export async function verdictOn(
       : row.wealth;
   // a crafted piece the service made or sold to this account, come into the record: witnessed, once (products.credited)
   const arrivedWorth = crafts.arrived.reduce((n, a) => n + a.w, 0);
-  const gain = judged.wealth - base - (first || rebased ? 0 : (row.witnessed ?? 0)) - arrivedWorth;
+  // and a piece or a purse the game server granted, come into the record: witnessed, once (gsGrants.js) - a piece an
+  // earlier save already showed was charged then, and its grant fills the bucket back
+  const gain = judged.wealth - base - (first || rebased ? 0 : (row.witnessed ?? 0)) - arrivedWorth - granted.worth;
   const dPlayed = first || row.played_at == null ? 0 : Math.max(0, playedS - row.played_at);
   const budget = stepBudget({
     allowance: first ? null : (row.allowance ?? null),
@@ -226,6 +251,7 @@ export async function verdictOn(
     gain,
     band,
     enforce: config.enforce,
+    refill: granted.refill,
   });
   // the copies this checkpoint found this record holding - found and counted on the row by chargeSteps, after the
   // verdict's write; they hold nothing (AUTO-HOLD: the pieces are locked, ledger.js)
@@ -235,7 +261,7 @@ export async function verdictOn(
   // who took them up, as a contested claim would have been
   const rising =
     lawHolds > 0 &&
-    lawFindings.some((f) => f.code !== 'uid') &&
+    lawFindings.some((f) => !UNSTRUCK.has(f.code)) &&
     (row.law_sig == null || lawExcused(row.law_excused, row.law_sig, row.law_v));
   const count = lawCountOf(
     {
@@ -258,7 +284,11 @@ export async function verdictOn(
   const outlier = first && judged.wealth > OUTLIER_ALLOWANCES * customsAllowance(lv.level);
   const clean = law === 0 && fresh === 0;
   /** @type {any[]} */
-  const after = [...ledger.steps];
+  const after = [
+    ...ledger.steps,
+    ...ledgerMoves(db, { player, char, seq, nowS }, [], vouched).entered,
+    ...granted.steps,
+  ];
   if (fresh) after.push(...chargeSteps(db, char, ledger.copies, nowS));
   for (let i = 0; i < crafts.arrived.length; i += 90) {
     const part = crafts.arrived.slice(i, i + 90).map((a) => a.provenance);
@@ -306,6 +336,13 @@ export async function verdictOn(
       ...(first ? { first: true } : {}),
     });
   if (outlier) finding('outlier', { wealth: judged.wealth, level: lv.level });
+  // another character's grant shown here: for staff, beside the ledger's copies, and no hold - the ledger locks a copy
+  if (granted.others.length)
+    finding('dupe', {
+      keys: granted.others.slice(0, 40).map((other) => other.at),
+      count: granted.others.length,
+      granted: true,
+    });
   // the hour's measure: what no witness explains, apart by sign, against the seconds played at this level
   const hour = Math.floor(nowS / HOUR_S) * HOUR_S;
   // STAFF-PANEL4-CENSUS (design doc, Server load: "keep a tally on the hourly wealth row the checkpoint already writes,

@@ -52,18 +52,27 @@
   {
     "name": "SAVE-BATCH-ledger-apart",
     "file": "server-account/src/realm.js",
-    "old": "  ...ledgerReads(db, id),\n];",
-    "new": "];",
+    "old": "  ...ledgerReads(db, id),\n  ...(grantsOn ? [grantReads(db, id)] : []),\n];",
+    "new": "  ...(grantsOn ? [grantReads(db, id)] : []),\n];",
     "tests": [
       "test/server/primary_trips.test.js"
     ],
     "note": "the ledger's reads out of the checkpoint's first batch"
   },
   {
+    "name": "SAVE-BATCH-grants-apart",
+    "file": "server-account/src/realm.js",
+    "old": "  ...(grantsOn ? [grantReads(db, id)] : []),\n];",
+    "new": "];",
+    "tests": [
+      "test/server/primary_trips.test.js"
+    ]
+  },
+  {
     "name": "SAVE-BATCH-config-apart",
     "file": "server-account/src/realm.js",
-    "old": "    ...(keptConfig ? [] : [budgetRead(db)]),\n  ]);",
-    "new": "  ]);",
+    "old": "  const res = await db.batch([...reads, ...(keptConfig ? [] : [budgetRead(db)])]);",
+    "new": "  const res = await db.batch([...reads]);",
     "tests": [
       "test/server/primary_trips.test.js"
     ],
@@ -162,8 +171,8 @@
   {
     "name": "PRIMARY-TRIPS-AUDIT-config-kept-late",
     "file": "server-account/src/realm.js",
-    "old": "  const config = keptConfig ?? budgetFrom(db, configRes?.results?.[0] ?? null);\n  const read = { row: rowRes?.results?.[0] ?? null, mine: mineRes, dupes: dupesRes, config };\n  const plan = await planCheckpoint(ctx, playerId, { id, lease, seq, summary, session }, body, bytes, read);",
-    "new": "  const config = keptConfig ?? budgetFrom(null, configRes?.results?.[0] ?? null);\n  const read = { row: rowRes?.results?.[0] ?? null, mine: mineRes, dupes: dupesRes, config };\n  const plan = await planCheckpoint(ctx, playerId, { id, lease, seq, summary, session }, body, bytes, read);\n  if (!keptConfig) budgetFrom(db, configRes?.results?.[0] ?? null);",
+    "old": "  const config = keptConfig ?? budgetFrom(db, configRes?.results?.[0] ?? null);\n  const read = { row: rowRes?.results?.[0] ?? null, mine: mineRes, dupes: dupesRes, grants: grantsRes, config };\n  const plan = await planCheckpoint(ctx, playerId, { id, lease, seq, summary, session }, body, bytes, read);",
+    "new": "  const config = keptConfig ?? budgetFrom(null, configRes?.results?.[0] ?? null);\n  const read = { row: rowRes?.results?.[0] ?? null, mine: mineRes, dupes: dupesRes, grants: grantsRes, config };\n  const plan = await planCheckpoint(ctx, playerId, { id, lease, seq, summary, session }, body, bytes, read);\n  if (!keptConfig) budgetFrom(db, configRes?.results?.[0] ?? null);",
     "tests": [
       "test/server/primary_trips.test.js"
     ],
@@ -208,5 +217,23 @@
       "test/scenes/fb1001_yard.test.js"
     ],
     "note": "the owner's write held over an answer asked before it alone Re-aimed (YARD-CELL, bible/11-Multiplayer/Yard-Cells.md YC1): the same law, a cell at a time."
+  },
+  {
+    "name": "SAVE-BATCH-grants-read-with-no-key",
+    "file": "server-account/src/realm.js",
+    "old": "  ...(grantsOn ? [grantReads(db, id)] : []),",
+    "new": "  grantReads(db, id),",
+    "tests": [
+      "test/server/primary_trips.test.js"
+    ]
+  },
+  {
+    "name": "SAVE-BATCH-others-asked-apart",
+    "file": "server-account/src/ledger.js",
+    "old": "    const [r, more] = beside ? await db.batch([read, beside]) : [await read.all(), null];",
+    "new": "    const [r, more] = [await read.all(), beside ? await beside.all() : null];",
+    "tests": [
+      "test/server/primary_trips.test.js"
+    ]
   }
 ]
