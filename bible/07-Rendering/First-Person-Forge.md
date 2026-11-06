@@ -368,6 +368,9 @@ It is the sprite forge's workflow (`07-Rendering/Sprite-Forge.md`) turned on the
   through most of its light. Its rims and trim lines catch the ramp's dull grey, as the reference's silver edges do.
   Two blades sweep back off the vambrace's outer edge toward the elbow (`fins`), a ridge crosses its knuckles, and the
   kick's leggings are its dark under-cloth (`cloth_legs`).
+- **Orcish up close.** Orcish keeps Daggerfall's orcish dye, held low on its ramp (`grade`) in its sprite's dark
+  olive. Its vambrace is in stepped lames, riveted, its edges rolled, with studs over the knuckles, and the kick's
+  leggings are its dark leather (`cloth_legs`).
 - **Mail up close.** Here a ring is many pixels, so mail is drawn in rings (`materials.py` `rings`), not the
   third-person lattice. Rows of rings 2 cm across (`fparmour.py` `RING`), about five pixels on the forearm, go round
   the part, each row half a ring along from the last. Each ring is thick wire round a small hole (`WIRE`), lit along
