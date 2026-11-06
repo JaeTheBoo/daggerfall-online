@@ -19,7 +19,7 @@ const MADE = Object.values(CROSSBOW_METALS);
 
 /** A material it is made in, kept; past them (Adamantium and up), the finest it is made in. */
 export const crossbowMetal = (material) =>
-  MADE.includes(material) ? material : Math.max(...MADE.filter((m) => m <= (material ?? 0)), MADE[0]);
+  MADE.includes(material) ? material : Math.max(...MADE.filter((made) => made <= (material ?? 0)), MADE[0]);
 
 export const isCrossbowTemplate = (templateIndex) => templateIndex === CROSSBOW_TEMPLATE;
 export const isBoltTemplate = (templateIndex) => templateIndex === BOLT_TEMPLATE;

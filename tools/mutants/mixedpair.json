@@ -2,8 +2,8 @@
   {
     "name": "MIXEDPAIR-two-of-a-kind",
     "file": "src/combat/twoHands/handsLaw.js",
-    "old": "    return r && l && r !== l ? HANDS_MODE.Single : HANDS_MODE.Dual;",
-    "new": "    return (r && l && r !== l) || dualGun(right) !== dualGun(left) ? HANDS_MODE.Single : HANDS_MODE.Dual;",
+    "old": "    return rightKind && leftKind && rightKind !== leftKind ? HANDS_MODE.Single : HANDS_MODE.Dual; // a Pistolet and a crossbow: one hand, the lead's",
+    "new": "    return (rightKind && leftKind && rightKind !== leftKind) || dualGun(right) !== dualGun(left) ? HANDS_MODE.Single : HANDS_MODE.Dual; // a Pistolet and a crossbow: one hand, the lead's",
     "tests": [
       "test/combat/mixedpair.test.js"
     ]

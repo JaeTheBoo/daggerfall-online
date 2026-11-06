@@ -447,7 +447,7 @@ export function arrowCountLabel(entity, weaponSheathed, {
   const held = slots?.[leftHand ? EQUIP_SLOTS.LeftHand : EQUIP_SLOTS.RightHand] ?? null;
   const bow = !!held && held.group === 'Weapons' && BOW_TEMPLATES.includes(held.templateIndex);
   // the crossbow's bolts, counted the same way: in either hand, as it is one-handed and paired
-  const crossbow = !bow && [EQUIP_SLOTS.RightHand, EQUIP_SLOTS.LeftHand].some((s) => isCrossbowTemplate(slots?.[s]?.templateIndex));
+  const crossbow = !bow && [EQUIP_SLOTS.RightHand, EQUIP_SLOTS.LeftHand].some((slot) => isCrossbowTemplate(slots?.[slot]?.templateIndex));
   if (!bow && !crossbow) return null;
   const arrows = getItem(entity?.items ?? [], 'Weapons', crossbow ? BOLT_TEMPLATE : ARROW_TEMPLATE, { allowQuestItem: false, priorityToConjured: true });
   return {

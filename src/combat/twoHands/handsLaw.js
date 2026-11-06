@@ -38,7 +38,8 @@ export const DUAL_TYPES = Object.freeze([0, 1, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
 export const DUAL_GUN_TYPES = Object.freeze([19, 20, 21, 22]);
 /** Which kind of one-handed shooter a type is: two of different kinds never pair, since the hands fire on one lane with
  *  one weapon's frames and feel (combat/gun/pistolLane.js). */
-const shooterKind = (/** @type {number} */ t) => (t === 21 || t === 22 ? 'crossbow' : t === 19 || t === 20 ? 'pistolet' : null);
+const shooterKind = (/** @type {number} */ type) =>
+  type === 21 || type === 22 ? 'crossbow' : type === 19 || type === 20 ? 'pistolet' : null;
 /** ItemHands.Both (characters/equipTable.js ITEM_HANDS - pinned equal). */
 const HANDS_BOTH = 4;
 
@@ -69,9 +70,9 @@ export function handsModeOf({ right = null, left = null, claws = false, leftBusy
   // HAND-WRAPS: a hand in Hand Wraps is a fist - both fists up, the wraps on both (combat/playerWeapon.js handItem)
   if ((!right?.item || isHandWraps(right.item)) && (!left?.item || isHandWraps(left.item))) return HANDS_MODE.Fists;
   if (dualEligible(right) && dualEligible(left)) {
-    const r = shooterKind(/** @type {number} */ (right?.type)),
-      l = shooterKind(/** @type {number} */ (left?.type));
-    return r && l && r !== l ? HANDS_MODE.Single : HANDS_MODE.Dual;   // a Pistolet and a crossbow: one hand, the lead's
+    const rightKind = shooterKind(/** @type {number} */ (right?.type)),
+      leftKind = shooterKind(/** @type {number} */ (left?.type));
+    return rightKind && leftKind && rightKind !== leftKind ? HANDS_MODE.Single : HANDS_MODE.Dual; // a Pistolet and a crossbow: one hand, the lead's
   }
   return HANDS_MODE.Single;
 }

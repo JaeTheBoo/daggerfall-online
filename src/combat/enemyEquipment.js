@@ -164,7 +164,8 @@ export function createWeapon(templateIndex, material, rolls = Math.random) {
   // SetItemPropertiesByMaterial's multiplier (ItemBuilder.cs:649) -
   // no DFU item exists without one, and the trade window's cost walk
   // reads item.value raw.
-  if (templateIndex === ARROW_TEMPLATE || templateIndex === BOLT_TEMPLATE) {   // the crossbow's bolt takes the arrow's arm
+  if (templateIndex === ARROW_TEMPLATE || templateIndex === BOLT_TEMPLATE) {
+    // the crossbow's bolt takes the arrow's arm
     return {
       group: 'Weapons',
       name: templateByIndex(templateIndex)?.name ?? 'Arrow',

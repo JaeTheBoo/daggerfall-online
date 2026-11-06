@@ -484,8 +484,8 @@
   {
     "name": "PW-swap-skips-the-reload",
     "file": "src/combat/playerWeapon.js",
-    "old": "    this.pistols ??=\n      this._pistolsAway ??\n      Object.assign(",
-    "new": "    this.pistols ??=\n      Object.assign(",
+    "old": "    this.pistols ??=\n      this._pistolsAway ??\n      Object.assign(\n        createPair({\n          trigger,\n          fps: feel.fps,\n          cooldownMs: feel.reloadMs,\n          hitFrame: feel.hitFrame,\n          frames: feel.frames, // the crossbow's seven; the Pistolet's row names none, so its strip's\n        }),\n        { kind },\n      );",
+    "new": "    this.pistols ??= Object.assign(\n      createPair({\n        trigger,\n        fps: feel.fps,\n        cooldownMs: feel.reloadMs,\n        hitFrame: feel.hitFrame,\n        frames: feel.frames, // the crossbow's seven; the Pistolet's row names none, so its strip's\n      }),\n      { kind },\n    );",
     "tests": [
       "test/combat/gun/pistolport.test.js"
     ]

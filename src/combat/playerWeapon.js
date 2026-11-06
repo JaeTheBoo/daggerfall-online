@@ -39,7 +39,14 @@ import {
 import { GUN_FEEL, GUN_TICK_SECONDS, thunderlockReloadSeconds, PISTOLET_FEEL } from './gun/gunFeel.js'; // FIELD-GUN7: the lab's cadence, from the one home
 import { DIRECTION_TO_STRIKE, ATTACKS_FP, sampleClip } from '../characters/anims.js';
 import { combinePose } from '../characters/animate.js';
-import { weaponTypeForItem, WEAPON_TYPES, isGunType, isCrossbowType, isHandShooterType, isShooterType } from './fpsWeapon.js';
+import {
+  weaponTypeForItem,
+  WEAPON_TYPES,
+  isGunType,
+  isCrossbowType,
+  isHandShooterType,
+  isShooterType,
+} from './fpsWeapon.js';
 import { CROSSBOW_FEEL } from './crossbowFeel.js'; // the crossbow's row on the pistol lane
 import { createPair, PAIR_TRIGGER } from './gun/pistolPair.js'; // PISTOL-PORT: a Pistolet fires on the pistol lab's own machines
 import { WEAPONS } from '../characters/weapons.js';

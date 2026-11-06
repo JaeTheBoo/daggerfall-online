@@ -27,8 +27,8 @@ export async function forgeSwayFrames(file, palette, bake, metal = null, ask = f
   if (!sway || !palette) return null;
   const pics = await Promise.all(Array.from({ length: sway.frames }, (_, k) =>
     Promise.resolve(ask(file, sway.record, k, metal)).catch(() => null)));
-  if (pics.some((p) => !p || p.width !== sway.width || p.height !== sway.height)) return null;
-  return { width: sway.width, height: sway.height, frames: pics.map((p, k) => bake(snapForgeFrame(p, palette), k)) };
+  if (pics.some((pic) => !pic || pic.width !== sway.width || pic.height !== sway.height)) return null;
+  return { width: sway.width, height: sway.height, frames: pics.map((pic, k) => bake(snapForgeFrame(pic, palette), k)) };
 }
 
 /** The pendulum's laws: the chain's own swing (radians a second), how fast a free swing dies, how quick and how damped
@@ -54,30 +54,30 @@ export const SWING = Object.freeze({
  * @param {Partial<typeof SWING>} [laws]
  */
 export function createChainSwing(laws = {}) {
-  const L = { ...SWING, ...laws };
+  const law = { ...SWING, ...laws };
   let angle = 0, speed = 0, phase = 0, lastLat = 0;
   return {
     step(/** @type {number} */ dt, /** @type {any} */ motion = {}) {
-      const t = Math.min(Math.max(Number(dt) || 0, 0), L.maxDt);
-      if (!t) return angle;
-      let sp = Number.isFinite(motion.speedRatio) ? Math.max(0, motion.speedRatio) : 0;
-      if (motion.crouching || motion.riding) sp *= 0.5;
-      const walking = motion.grounded !== false && !motion.standing && sp > 0.05;
+      const tick = Math.min(Math.max(Number(dt) || 0, 0), law.maxDt);
+      if (!tick) return angle;
+      let pace = Number.isFinite(motion.speedRatio) ? Math.max(0, motion.speedRatio) : 0;
+      if (motion.crouching || motion.riding) pace *= 0.5;
+      const walking = motion.grounded !== false && !motion.standing && pace > 0.05;
       const base = Number.isFinite(motion.baseSpeed) && motion.baseSpeed > 0 ? motion.baseSpeed : 1;
       const lat = Array.isArray(motion.localVel) && Number.isFinite(motion.localVel[0]) ? motion.localVel[0] / base : 0;
-      speed -= L.strafeKick * (lat - lastLat);
+      speed -= law.strafeKick * (lat - lastLat);
       lastLat = lat;
-      const w = L.natural;
+      const natural = law.natural;
       let pull;
       if (walking) {
-        phase = (phase + 2 * Math.PI * L.stride * Math.min(sp, 2) * t) % (2 * Math.PI);
-        const arc = sp <= 1 ? L.walkArc * sp : L.walkArc + (L.runArc - L.walkArc) * Math.min(1, sp - 1);
-        pull = L.follow * L.follow * (arc * Math.sin(phase) - angle) - 2 * L.heldDamp * L.follow * speed;
+        phase = (phase + 2 * Math.PI * law.stride * Math.min(pace, 2) * tick) % (2 * Math.PI);
+        const arc = pace <= 1 ? law.walkArc * pace : law.walkArc + (law.runArc - law.walkArc) * Math.min(1, pace - 1);
+        pull = law.follow * law.follow * (arc * Math.sin(phase) - angle) - 2 * law.heldDamp * law.follow * speed;
       } else {
-        pull = -w * w * angle - 2 * L.freeDamp * w * speed;
+        pull = -natural * natural * angle - 2 * law.freeDamp * natural * speed;
       }
-      speed += pull * t;
-      angle += speed * t;
+      speed += pull * tick;
+      angle += speed * tick;
       if (Math.abs(angle) > 1) {   // the arc's end: the frames go no further
         angle = Math.sign(angle);
         speed *= -0.3;

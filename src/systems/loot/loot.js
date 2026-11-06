@@ -520,7 +520,7 @@ export function createRandomWeapon(playerLevel, rolls = Math.random) {
   // AUDIT DW-F: FormulaHelper.RandomMaterial is drawn for EVERY slot, before the arrow test (ItemBuilder.cs:392-394) -
   // an arrow spends it and throws it away, so the stack's Range(1, 21) is the THIRD draw, not the second
   const material = randomMaterial(playerLevel, rolls);
-  if (groupIndex >= 19) return { group: 'Weapons', ...createWeapon(customs[groupIndex - 19], material, rolls) };   // the stream's: a custom round (the bolts) draws its stack as the arrow does
+  if (groupIndex >= 19) return { group: 'Weapons', ...createWeapon(customs[groupIndex - 19], material, rolls) }; // the stream's: a custom round (the bolts) draws its stack as the arrow does
   // AUDIT 24 systems: the arrow branch makes THREE writes
   // (ItemBuilder.cs:395-398) - the stack, `currentCondition = 0`
   // ("not sure if this is necessary, but classic does it") and

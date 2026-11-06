@@ -87,12 +87,12 @@ export const isGunType = (t) =>
 /** PISTOLET: the Pistolet's types, plain or enchanted. */
 export const isPistoletType = (t) => t === WEAPON_TYPES.Pistolet || t === WEAPON_TYPES.Pistolet_Magic;
 /** The crossbow's types, plain or enchanted. */
-export const isCrossbowType = (t) => t === WEAPON_TYPES.Crossbow || t === WEAPON_TYPES.Crossbow_Magic;
+export const isCrossbowType = (type) => type === WEAPON_TYPES.Crossbow || type === WEAPON_TYPES.Crossbow_Magic;
 /** Any of the port's own ranged weapons with frames of their own - a gun or a crossbow: what the rig loads, draws and
  *  holds out of ammunition as its own, never through a WEAPON*.CIF. */
-export const isShooterType = (t) => isGunType(t) || isCrossbowType(t);
+export const isShooterType = (type) => isGunType(type) || isCrossbowType(type);
 /** The one-handed ones a pair may hold, fired on the pistol lane's machines: the Pistolet and the crossbow. */
-export const isHandShooterType = (t) => isPistoletType(t) || isCrossbowType(t);
+export const isHandShooterType = (type) => isPistoletType(type) || isCrossbowType(type);
 
 // GetWeaponFilename, verbatim.
 export const WEAPON_FILE = Object.freeze({

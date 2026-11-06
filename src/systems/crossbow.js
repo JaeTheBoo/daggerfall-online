@@ -141,10 +141,10 @@ export const CROSSBOW_PAPERDOLL_OFFSET = Object.freeze({
 });
 export const crossbowArtRecord = (material, job) => crossbowMetal(material) * 3 + job;
 export const CROSSBOW_ICON_FILES = Object.freeze([
-  ...ART_METALS.flatMap((m, i) => [
-    { archive: CROSSBOW_ARCHIVE, record: i * 3 + CROSSBOW_ART_JOBS.icon, frame: 0, file: `crossbow/crossbow-icon-${m}.png` },
-    { archive: CROSSBOW_ARCHIVE, record: i * 3 + CROSSBOW_ART_JOBS.doll, frame: 0, file: `crossbow/crossbow-doll-${m}.png`, offset: CROSSBOW_PAPERDOLL_OFFSET.right },
-    { archive: CROSSBOW_ARCHIVE, record: i * 3 + CROSSBOW_ART_JOBS.dollLeft, frame: 0, file: `crossbow/crossbow-doll-left-${m}.png`, offset: CROSSBOW_PAPERDOLL_OFFSET.left },
+  ...ART_METALS.flatMap((metal, i) => [
+    { archive: CROSSBOW_ARCHIVE, record: i * 3 + CROSSBOW_ART_JOBS.icon, frame: 0, file: `crossbow/crossbow-icon-${metal}.png` },
+    { archive: CROSSBOW_ARCHIVE, record: i * 3 + CROSSBOW_ART_JOBS.doll, frame: 0, file: `crossbow/crossbow-doll-${metal}.png`, offset: CROSSBOW_PAPERDOLL_OFFSET.right },
+    { archive: CROSSBOW_ARCHIVE, record: i * 3 + CROSSBOW_ART_JOBS.dollLeft, frame: 0, file: `crossbow/crossbow-doll-left-${metal}.png`, offset: CROSSBOW_PAPERDOLL_OFFSET.left },
   ]),
   { archive: BOLT_ARCHIVE, record: 0, frame: 0, file: 'crossbow/bolt-icon.png' },
 ]);
@@ -171,9 +171,9 @@ export function installCrossbowIcons({ fetchBytes = null } = {}) {
   const load =
     fetchBytes ??
     (async (name) => {
-      const r = await fetch(crossbowIconUrl(name));
-      if (!r.ok) throw new Error(`${name}: ${r.status}`);
-      return new Uint8Array(await r.arrayBuffer());
+      const response = await fetch(crossbowIconUrl(name));
+      if (!response.ok) throw new Error(`${name}: ${response.status}`);
+      return new Uint8Array(await response.arrayBuffer());
     });
   return addVendorTextures(
     CROSSBOW_ICON_FILES.map(({ archive, record, frame, file, offset }) => ({
