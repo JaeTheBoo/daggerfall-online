@@ -49,8 +49,8 @@ CLASSES = {'handle': 1, 'cage': 5, 'pitch': 1, 'ember': 1}
 SHEETS = ()
 # the forearm's lean at the wrist (fpbow.JOINTS' own, held within a natural wrist's): the pose's roll turns the arm
 # about the handle
-JOINTS = (('l_lean', 4.0, (-20.0, 20.0), 10.0, 0.0),)
-REST = {'l_turn': 0.0, 'l_lean': 0.0}
+JOINTS = (('l_lean', 4.0, (-20.0, 20.0), 10.0, 0.0), ('l_tilt', 4.0, (-25.0, 25.0), 10.0, 0.0))
+REST = {'l_turn': 0.0, 'l_lean': 0.0, 'l_tilt': 0.0}
 # what fpheldfit.py --shape fits: its steps and bounds
 SHAPE_STEP = {'focal': 20.0, 'hand': 0.05, 'fist': 0.05, 'arm_r': 0.05, 'cuff': 0.1, 'handle_r': 0.002,
               'socket': 0.01, 'cage_len': 0.01, 'cage_r': 0.003, 'cage_turn': 8.0}
@@ -75,13 +75,32 @@ def grip_shape(S, radius):
 
 
 def arm(S, p, radius, own):
-    """The left arm closed on a handle of `radius` along +Z through the origin, at pose `p` (`l_turn`, `l_lean`):
+    """The left arm closed on a handle of `radius` along +Z through the origin, at pose `p` (`l_turn`, `l_lean`, and
+    `l_tilt`: the wrist bent sideways, toward the thumb or the little finger, the forearm swung in the palm's plane):
     (vertices, triangles, material index a triangle among `mats(armour, own)`)."""
-    v, q, m = fpbow.bow_arm(grip_shape(S, radius), {**REST, **p})
+    import fparm
+    import fphand
+    G = grip_shape(S, radius)
+    pp = {**REST, **p}
+    v, q, m = fpbow.bow_arm(G, pp)
+    if pp.get('l_tilt'):
+        rest = fpbow._rest_arm(G, 'L')[0]
+        k = fpbow.hand_k(G, 'L')
+        w = fparm._RIGS[(k, G.get('cuff') or k, len(rest))]['w_wrist']
+        wrist = _wrist_point(G, pp)
+        v = fphand._turn(v, wrist, fpbow.bow_back(G, pp), pp['l_tilt'], 1.0 - w)
     m = np.asarray(m).copy()
     past = m >= len(fpbow.MATS)   # an armour set's pieces, counted past the bow's own materials
     m[past] = m[past] - len(fpbow.MATS) + len(fparm.mats()) + len(own)
     return v, q, m
+
+
+def _wrist_point(G, p):
+    """The wrist's place in the part's space at pose `p`, as fpbow.bow_arm turns it."""
+    _, _, a, d = fpbow.grip(G)
+    to = fpbow._grip_frame(a, d)
+    turn = fpbow._rot([0, 0, 1], p['l_turn'])
+    return turn @ (to @ (np.array([0.0, 0.0, fpbow.fphand.WRIST]) - a)) + np.array([0.0, 0.0, G['fist_z']])
 
 
 _MARKS = {}   # the rest arm's elbow and wrist vertices, by its make
