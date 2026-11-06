@@ -1,0 +1,251 @@
+// @ts-check
+// A PORT'S PLACES AT THE WATER. A port town's shipyard and lighthouse stand on its free ground nearest the sea
+// (world/portSites.js); where its blocks stand back from the shore, that is a field. Each place not at the water is
+// looked for again within PORT_SHORE.reach of the blocks, on ground no building, field, yard, road, wall or camp holds:
+// the SHIPYARD on the shore, its back to the sea and its slipway's foot in the water; the LIGHTHOUSE on the coast's most
+// open point, its back to the open water, apart from the yard. Each stands down to the water's edge on a stone PLATFORM
+// at the highest ground under it (world/portPlatform.js), never PORT_SHORE.rise over the lowest. A place the shore cannot
+// take stays where it was. Exact readings (sums, Math.sqrt): one spot on every client. Pure.
+import { PORT_FOOT, siteToLocation } from './portSites.js';
+import { NAV_CELL } from './city/cityNavigation.js';
+import { YARD_TURNS } from './merchantYards/merchantYardSites.js';
+
+/** In metres: how far past the town's blocks the shore is looked for, the grid it is read on and the candidates' step,
+ *  the most a platform stands over the land under it, the clear ring round a place (the yard's seaward side aside), how
+ *  far apart the light keeps from the yard, how far round the light reads the sea, how far a place already "at the
+ *  water" may stand back from it, and the yard's slipway (its x in the yard's frame, the points out from its back it reads
+ *  the water at and how many of them must be wet). */
+export const PORT_SHORE = Object.freeze({
+  reach: 180,
+  cell: 1.6,
+  step: 2,
+  rise: 3.6,
+  clear: 2,
+  apart: 30,
+  open: 44,
+  rays: 24,
+  openLeast: 8,
+  atSea: 10,
+  slip: Object.freeze({ x: -5.2, out: Object.freeze([1.6, 3.2, 4.8, 6.4, 8, 9.6]), wet: 3 }),
+});
+
+/**
+ * @typedef {{ height: (x: number, z: number) => number, wet: (x: number, z: number) => boolean, sea: number,
+ *   closed: (x: number, z: number) => boolean, town: number[], held?: ?((x: number, z: number) => boolean),
+ *   bounds: number[] }} ShoreLand the land in the location frame: `height` the ground's y, `wet` water, `sea` the sea's
+ *   top, `closed` a point nothing may stand on (a road, a wall, a camp), `town` its blocks [x0, z0, x1, z1], `held`
+ *   whether a point in them is the town's (a building, a field, a yard; none: all of it), `bounds` the ground looked in
+ */
+
+/** The land's grid: each cell's ground, whether it is wet, and whether nothing may stand on it (water, held, closed). */
+function landGrid(/** @type {ShoreLand} */ land) {
+  const cellM = PORT_SHORE.cell,
+    [x0, z0, x1, z1] = land.bounds,
+    cols = Math.max(1, Math.floor((x1 - x0) / cellM)),
+    rows = Math.max(1, Math.floor((z1 - z0) / cellM));
+  const height = new Float32Array(cols * rows),
+    wet = new Uint8Array(cols * rows),
+    bad = new Uint8Array(cols * rows);
+  const [tx0, tz0, tx1, tz1] = land.town;
+  for (let j = 0; j < rows; j++)
+    for (let i = 0; i < cols; i++) {
+      const x = x0 + (i + 0.5) * cellM,
+        z = z0 + (j + 0.5) * cellM,
+        k = j * cols + i,
+        ground = land.height(x, z);
+      height[k] = Number.isFinite(ground) ? ground : NaN;
+      wet[k] = Number.isFinite(ground) && (land.wet(x, z) || ground < land.sea) ? 1 : 0;
+      const inTown = x >= tx0 && x <= tx1 && z >= tz0 && z <= tz1;
+      bad[k] = !Number.isFinite(ground) || wet[k] || (inTown && (land.held ? land.held(x, z) : true)) || land.closed(x, z) ? 1 : 0;
+    }
+  // a summed-area table of the cells nothing may stand on
+  const sat = new Int32Array((cols + 1) * (rows + 1));
+  for (let j = 0; j < rows; j++)
+    for (let i = 0; i < cols; i++) sat[(j + 1) * (cols + 1) + i + 1] = bad[j * cols + i] + sat[j * (cols + 1) + i + 1] + sat[(j + 1) * (cols + 1) + i] - sat[j * (cols + 1) + i];
+  const cellOf = (/** @type {number} */ x, /** @type {number} */ z) => [Math.floor((x - x0) / cellM), Math.floor((z - z0) / cellM)];
+  /** How many cells of the rect (location metres) nothing may stand on - the rect's cells off the grid count. */
+  const badIn = (/** @type {number} */ fromX, /** @type {number} */ fromZ, /** @type {number} */ toX, /** @type {number} */ toZ) => {
+    const [col0, row0] = cellOf(fromX, fromZ),
+      [col1, row1] = cellOf(toX, toZ);
+    if (col0 < 0 || row0 < 0 || col1 >= cols || row1 >= rows) return Infinity;
+    return sat[(row1 + 1) * (cols + 1) + col1 + 1] - sat[row0 * (cols + 1) + col1 + 1] - sat[(row1 + 1) * (cols + 1) + col0] + sat[row0 * (cols + 1) + col0];
+  };
+  /** The highest and lowest ground over the rect. */
+  const rangeIn = (/** @type {number} */ fromX, /** @type {number} */ fromZ, /** @type {number} */ toX, /** @type {number} */ toZ) => {
+    const [col0, row0] = cellOf(fromX, fromZ),
+      [col1, row1] = cellOf(toX, toZ);
+    let hi = -Infinity,
+      lo = Infinity;
+    for (let j = row0; j <= row1; j++)
+      for (let i = col0; i <= col1; i++) {
+        const ground = height[j * cols + i];
+        if (ground > hi) hi = ground;
+        if (ground < lo) lo = ground;
+      }
+    return [hi, lo];
+  };
+  const at = (/** @type {Uint8Array} */ field, /** @type {number} */ x, /** @type {number} */ z) => {
+    const [i, j] = cellOf(x, z);
+    return i >= 0 && j >= 0 && i < cols && j < rows ? field[j * cols + i] === 1 : false;
+  };
+  return { W: cols, H: rows, x0, z0, badIn, rangeIn, isWet: (/** @type {number} */ x, /** @type {number} */ z) => at(wet, x, z) };
+}
+
+/** A place's half extents in the location frame at `turn` (its width along x at turns 0 and 2). */
+const extents = (/** @type {string} */ kind, /** @type {number} */ turn) => {
+  const foot = PORT_FOOT[/** @type {'shipyard'|'lighthouse'} */ (kind)];
+  return turn % 2 ? [foot.hz, foot.hx] : [foot.hx, foot.hz];
+};
+/** The distance from a point to a rect [x0, z0, x1, z1] (0 inside). */
+const rectDistance = (/** @type {number} */ x, /** @type {number} */ z, /** @type {number[]} */ rect) => {
+  const dx = Math.max(rect[0] - x, 0, x - rect[2]),
+    dz = Math.max(rect[1] - z, 0, z - rect[3]);
+  return Math.sqrt(dx * dx + dz * dz);
+};
+/** The gap between two rects [x0, z0, x1, z1] (0 where they meet). */
+const rectGap = (/** @type {number[]} */ a, /** @type {number[]} */ b) => {
+  const dx = Math.max(b[0] - a[2], 0, a[0] - b[2]),
+    dz = Math.max(b[1] - a[3], 0, a[1] - b[3]);
+  return Math.sqrt(dx * dx + dz * dz);
+};
+
+/** Whether a site already stands at the water: open water within PORT_SHORE.atSea behind the middle of its back. */
+export function standsAtSea(/** @type {any} */ site, /** @type {(x: number, z: number) => boolean} */ wet) {
+  const foot = PORT_FOOT[site.kind];
+  if (!foot) return false;
+  for (let back = 0; back <= PORT_SHORE.atSea; back += PORT_SHORE.cell) {
+    const [x, z] = siteToLocation(site, 0, -foot.hz - back);
+    if (wet(x, z)) return true;
+  }
+  return false;
+}
+
+/** The candidate's record: its middle, its turn and yaw, its footprint's rect and cells, and its platform's height. */
+function candidate(/** @type {string} */ kind, /** @type {number} */ x, /** @type {number} */ z, /** @type {number} */ turn, /** @type {number} */ level, /** @type {number} */ low) {
+  const [halfX, halfZ] = extents(kind, turn);
+  const spanX = Math.ceil((2 * halfX) / NAV_CELL - 1e-9),
+    spanZ = Math.ceil((2 * halfZ) / NAV_CELL - 1e-9);
+  return { kind, x, z, turn, yaw: YARD_TURNS[turn], nx: spanX, nz: spanZ, gx: Math.round((x - halfX) / NAV_CELL), gy: Math.round((z - halfZ) / NAV_CELL), rect: [x - halfX, z - halfZ, x + halfX, z + halfZ], level, low };
+}
+
+/** Which side of a rect [x0, z0, x1, z1] a place's back is on, by its turn (YARD_TURNS: turn 0 fronts +z, 1 +x, 2 -z,
+ *  3 -x). */
+const BACK_SIDE = Object.freeze([1, 0, 3, 2]);
+
+/** The yard on the shore: the best candidate, or null. `old` the town ground's site (its distance a small pull). */
+function shipyardOnShore(/** @type {ReturnType<typeof landGrid>} */ grid, /** @type {ShoreLand} */ land, /** @type {any} */ old) {
+  const shore = PORT_SHORE,
+    foot = PORT_FOOT.shipyard;
+  let best = null,
+    bestScore = Infinity;
+  for (let turn = 0; turn < 4; turn++) {
+    const [halfX, halfZ] = extents('shipyard', turn),
+      yaw = YARD_TURNS[turn],
+      probe = { kind: 'shipyard', x: 0, z: 0, yaw };
+    for (let z = grid.z0 + halfZ + shore.clear; z <= grid.z0 + grid.H * shore.cell - halfZ - shore.clear; z += shore.step)
+      for (let x = grid.x0 + halfX + shore.clear; x <= grid.x0 + grid.W * shore.cell - halfX - shore.clear; x += shore.step) {
+        probe.x = x;
+        probe.z = z;
+        // the slipway's head on land and its foot in the water
+        const [headX, headZ] = siteToLocation(probe, shore.slip.x, -foot.hz + 1);
+        if (grid.isWet(headX, headZ)) continue;
+        let wet = 0;
+        for (const out of shore.slip.out) {
+          const [wetX, wetZ] = siteToLocation(probe, shore.slip.x, -foot.hz - out);
+          if (grid.isWet(wetX, wetZ)) wet++;
+        }
+        if (wet < shore.slip.wet) continue;
+        const ring = [x - halfX - shore.clear, z - halfZ - shore.clear, x + halfX + shore.clear, z + halfZ + shore.clear];
+        ring[BACK_SIDE[turn]] += turn === 0 || turn === 1 ? shore.clear : -shore.clear; // its back stands at the water
+        if (grid.badIn(ring[0], ring[1], ring[2], ring[3]) !== 0) continue;
+        const [level, low] = grid.rangeIn(x - halfX, z - halfZ, x + halfX, z + halfZ);
+        if (!(level - low <= shore.rise)) continue;
+        const offX = old ? x - old.x : 0,
+          offZ = old ? z - old.z : 0;
+        const score = rectDistance(x, z, land.town) + 3 * (level - low) + 0.05 * Math.sqrt(offX * offX + offZ * offZ);
+        if (score < bestScore) {
+          bestScore = score;
+          best = candidate('shipyard', x, z, turn, level, low);
+        }
+      }
+  }
+  return best;
+}
+
+/** How many of PORT_SHORE.rays bearings from (x, z) meet the water within PORT_SHORE.open, and whether the bearing
+ *  `back` ([x, z]) does. */
+function openness(/** @type {ReturnType<typeof landGrid>} */ grid, /** @type {number} */ x, /** @type {number} */ z, /** @type {number[]} */ back) {
+  const shore = PORT_SHORE;
+  let count = 0;
+  const meets = (/** @type {number} */ dx, /** @type {number} */ dz) => {
+    for (let reach = shore.cell * 2; reach <= shore.open; reach += shore.cell * 2) if (grid.isWet(x + dx * reach, z + dz * reach)) return true;
+    return false;
+  };
+  for (let k = 0; k < shore.rays; k++) {
+    const a = (2 * Math.PI * k) / shore.rays;
+    if (meets(Math.sin(a), Math.cos(a))) count++;
+  }
+  return { count, back: meets(back[0], back[1]) };
+}
+
+/** The light on the coast: the best candidate apart from the yard's rect (`yard`, or null), or null. */
+function lighthouseOnShore(/** @type {ReturnType<typeof landGrid>} */ grid, /** @type {ShoreLand} */ land, /** @type {?number[]} */ yard) {
+  const shore = PORT_SHORE;
+  let best = null,
+    bestScore = Infinity;
+  for (let turn = 0; turn < 4; turn++) {
+    const [halfX, halfZ] = extents('lighthouse', turn),
+      a = (YARD_TURNS[turn] * Math.PI) / 180,
+      back = [-Math.round(Math.sin(a)), -Math.round(Math.cos(a))];
+    for (let z = grid.z0 + halfZ + shore.clear; z <= grid.z0 + grid.H * shore.cell - halfZ - shore.clear; z += shore.step)
+      for (let x = grid.x0 + halfX + shore.clear; x <= grid.x0 + grid.W * shore.cell - halfX - shore.clear; x += shore.step) {
+        const rect = [x - halfX, z - halfZ, x + halfX, z + halfZ];
+        if (yard && rectGap(rect, yard) < shore.apart) continue;
+        if (grid.badIn(rect[0] - shore.clear, rect[1] - shore.clear, rect[2] + shore.clear, rect[3] + shore.clear) !== 0) continue;
+        const [level, low] = grid.rangeIn(rect[0], rect[1], rect[2], rect[3]);
+        if (!(level - low <= shore.rise)) continue;
+        const open = openness(grid, x, z, back);
+        if (open.count < shore.openLeast || !open.back) continue;
+        const score = -3 * open.count + 0.35 * rectDistance(x, z, land.town) + 2 * (level - low) - 0.3 * Math.min(level - land.sea, 12);
+        if (score < bestScore) {
+          bestScore = score;
+          best = candidate('lighthouse', x, z, turn, level, low);
+        }
+      }
+  }
+  return best;
+}
+
+/**
+ * The port's places at the water: each of `sites` (portSitesOn's, the town's ground, location frame) that already stands
+ * at the water (standsAtSea) kept as it is; each other one looked for on the shore round the town and, found, moved there
+ * with its platform (`shore`: its floor's y, the lowest ground under it, its footprint's rect). A town's own place
+ * (`pinned`: WESTHEAD-NORTH's rows) never moves. Answers fresh records, the sites' own fields kept.
+ * @param {ReadonlyArray<any>} sites @param {ShoreLand} land @param {boolean} [pinned]
+ */
+export function shorePortSites(sites, land, pinned = false) {
+  if (pinned || !sites?.length) return sites.map((site) => ({ ...site }));
+  const grid = landGrid(land);
+  const wetAt = (/** @type {number} */ x, /** @type {number} */ z) => grid.isWet(x, z) || land.wet(x, z);
+  const out = [];
+  let yardRect = null;
+  for (const site of sites) {
+    if (site.kind === 'shipyard' || site.kind === 'lighthouse') {
+      if (!standsAtSea(site, wetAt)) {
+        const found = site.kind === 'shipyard' ? shipyardOnShore(grid, land, site) : lighthouseOnShore(grid, land, yardRect);
+        if (found) {
+          const { rect, level, low, ...at } = found;
+          out.push({ ...site, ...at, shore: { level, low, rect } });
+          if (site.kind === 'shipyard') yardRect = rect;
+          continue;
+        }
+      }
+      if (site.kind === 'shipyard') {
+        const [halfX, halfZ] = extents('shipyard', site.turn ?? 0);
+        yardRect = [site.x - halfX, site.z - halfZ, site.x + halfX, site.z + halfZ];
+      }
+    }
+    out.push({ ...site });
+  }
+  return out;
+}

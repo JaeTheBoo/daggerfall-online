@@ -60,7 +60,11 @@ import { SHIPYARD_TEXT } from '../systems/shipyards.js';
 import { PORT_FOOT } from '../world/portSites.js';
 import { buildShipyardModel, SHIPYARD, shipsSignBox, hullBox, noticesBox, crewSignBox } from '../world/shipyardModel.js';
 import { buildLighthouseModel, buildLighthouseFire, guardBand, LIGHTHOUSE, LIGHTHOUSE_POINTS, doorBox, hatchBox, lanternBox, GALLERY_Y, LANTERN_H } from '../world/lighthouseModel.js';
-import { PORT_PAINTERS, PORT_ARCHIVE, PORT_HOW } from '../world/portArt.js';
+import { PORT_PAINTERS, PORT_ARCHIVE, PORT_WINTER_ARCHIVE, PORT_HOW } from '../world/portArt.js';
+import { winterRecords } from '../world/portWinter.js';   // the port's roofs and yards in winter
+import { winterPicture } from '../world/winterArt.js';
+import { applyClimate } from '../world/climateSwaps.js';
+import { buildPortPlatform } from '../world/portPlatform.js';   // a place on the shore stands on its platform
 import { dfLook, lookSeed } from '../world/dfLook.js';   // DF-LOOK: the port's pictures in Daggerfall's colours
 import { wearPainted } from '../systems/studioArt/studioArt.js';   // STUDIO1: the studio's pictures over the painted ones (their rows top-down, as the port's are)
 import { PERSON_TEXTURES, PERSON_IDLE_RECORD, PERSON_IDLE_FPS, spriteRaceOf } from '../characters/mobile/mobilePerson.js';
@@ -148,6 +152,52 @@ export const PORT_TEXT = Object.freeze({
 });
 
 const NONE = Object.freeze([]);
+const _pixelT = [0, 0, 0];
+/**
+ * Every port place of the built pixels in the scene, written into `out`: each site's own scene record (made once, kept on
+ * it), its middle carried by its pixel's live translation, and its pixel's season and its town's climate - the pictures
+ * it wears (portTable). `built` null (off the street) stands none.
+ * @param {?Map<string, any>} built @param {any} state the streaming state (pixelTranslation, compensation) @param {any[]} out
+ */
+export function scenePortSites(built, state, out) {
+  out.length = 0;
+  if (!built) return out;
+  for (const pixel of built.values()) {
+    if (!pixel.portSites?.length || !pixel.locOrigin) continue;
+    const shift = state.pixelTranslation(pixel.px, pixel.py, _pixelT);
+    for (const site of pixel.portSites) {
+      const at = (site.scene ??= { ...site });
+      at.x = shift[0] + pixel.locOrigin[0] + site.x;
+      at.z = shift[2] + pixel.locOrigin[2] + site.z;
+      at.comp = state.compensation[1];
+      at.season = pixel.season;
+      at.climate = pixel.townClimate;
+      out.push(at);
+    }
+  }
+  return out;
+}
+/** @type {Map<string, ?Map<string, string>>} */
+const TABLES = new Map();
+/**
+ * The pictures a place wears in its pixel's season (texRemap's shape: "archive_record" to the swapped one's): the
+ * climate's swap (world/climateSwaps.js applyClimate) over each port picture winter turns - its roofs under the snow
+ * and its yards' ground in patches - or null where the season turns none. One table a climate and season.
+ * @param {?number} climate @param {?number} season
+ */
+export function portTable(climate, season) {
+  if (climate == null || season == null) return null;
+  const key = `${climate}.${season}`;
+  if (TABLES.has(key)) return TABLES.get(key) ?? null;
+  /** @type {Map<string, string>} */
+  const table = new Map();
+  for (const w of winterRecords(PORT_WINTER_ARCHIVE)) {
+    const swapped = applyClimate(PORT_ARCHIVE, w.from, climate, season);
+    if (swapped !== PORT_ARCHIVE) table.set(`${PORT_ARCHIVE}_${w.from}`, `${swapped}_${w.record}`);
+  }
+  TABLES.set(key, table.size ? table : null);
+  return TABLES.get(key) ?? null;
+}
 /** THE STAIR'S LAW (scenes/world.js climbLighthouse hands it what holds): its refusal's words, or null - neither off the
  *  street nor before the body stands; up on foot alone, never sailing, never with a foe about; down always (a gallery is
  *  never a trap). AUDIT SHIPYARDS L6-10: executed here, not read off world.js's text. Pure.
@@ -279,24 +329,36 @@ export function createPortHost({
   const _batches = [], _targets = [], _lights = [], _glows = [];
 
   const MODELS = { shipyard: buildShipyardModel, lighthouse: buildLighthouseModel, fire: buildLighthouseFire };
+  /** The summer pictures a winter one is painted from, kept until their winter is up. */
+  const summers = new Map(), WINTERS = winterRecords(PORT_WINTER_ARCHIVE), FROM = new Set(WINTERS.map((w) => w.from));
+  /** Every picture the host uploads, in order: the summer ones, then each winter one from its summer's (`ART[i]`:
+   *  [archive, record, paint]). @type {Array<[number, number, () => any]>} */
+  const ART = [
+    ...PORT_PAINTERS.map(([rec, paint]) => /** @type {[number, number, () => any]} */ ([PORT_ARCHIVE, rec, () => { const pic = paint(); if (FROM.has(rec)) summers.set(rec, pic); return pic; }])),
+    ...WINTERS.map((w) => /** @type {[number, number, () => any]} */ ([PORT_WINTER_ARCHIVE, w.record, () => {
+      const pic = summers.get(w.from), snow = winterPicture({ width: pic.width, height: pic.height, data: pic.colors }, w.law, w.record);
+      return { ...pic, colors: snow.data };
+    }])),
+  ];
   /** A kind's model (the beacon's flames their own, `fire`), built once. */
   const modelOf = (kind) => { let m = models.get(kind); if (!m) { m = MODELS[kind](); models.set(kind, m); } return m; };
   /** The art up, a few pictures a frame - once a frame, whichever place asks (AUDIT SHIPYARDS L5-5) - answers whether it
    *  is all up. */
   function paintArt() {
-    if (artAt >= PORT_PAINTERS.length) return true;
+    if (artAt >= ART.length) return true;
     if (artFrame === frameN) return false;
     artFrame = frameN;
     const t0 = now();
     do {
-      const [rec, paint] = PORT_PAINTERS[artAt++], pic = paint(), how = PORT_HOW[rec];
-      wearPainted(PORT_ARCHIVE, rec, () => dfLook(pic, lookSeed(PORT_ARCHIVE, rec)), (art, { replaced, late }) => {   // STUDIO1: the studio's where an artist drew it
-        if (late) { renderer.releaseTexture?.(PORT_ARCHIVE, rec); if (how?.glows) renderer.evictEmissionTexture?.(`${PORT_ARCHIVE}_${rec}`); }
-        renderer.uploadTexture?.(PORT_ARCHIVE, rec, art, how?.cutout ? CUTOUT : undefined);   // BEACON-TOWER: the flame a cutout; DF-LOOK: in Daggerfall's colours
-        if (how?.glows) renderer.uploadEmissionTexture?.(PORT_ARCHIVE, rec, replaced ? art : pic, OWN_LIGHT);   // ...and the fire its own light (its painted glow - the studio's picture is its own)
+      const [archive, rec, paint] = ART[artAt++], pic = paint(), how = archive === PORT_ARCHIVE ? PORT_HOW[rec] : null;
+      wearPainted(archive, rec, () => dfLook(pic, lookSeed(archive, rec)), (art, { replaced, late }) => {   // STUDIO1: the studio's where an artist drew it
+        if (late) { renderer.releaseTexture?.(archive, rec); if (how?.glows) renderer.evictEmissionTexture?.(`${archive}_${rec}`); }
+        renderer.uploadTexture?.(archive, rec, art, how?.cutout ? CUTOUT : undefined);   // BEACON-TOWER: the flame a cutout; DF-LOOK: in Daggerfall's colours
+        if (how?.glows) renderer.uploadEmissionTexture?.(archive, rec, replaced ? art : pic, OWN_LIGHT);   // ...and the fire its own light (its painted glow - the studio's picture is its own)
       }, { topDown: true });
-    } while (artAt < PORT_PAINTERS.length && now() - t0 < ART_BUDGET_MS);
-    return artAt >= PORT_PAINTERS.length;
+    } while (artAt < ART.length && now() - t0 < ART_BUDGET_MS);
+    if (artAt >= ART.length) summers.clear();
+    return artAt >= ART.length;
   }
   function meshOf(kind) {
     if (meshes.has(kind)) return meshes.get(kind);
@@ -323,15 +385,32 @@ export function createPortHost({
     const set = T[p.sex === 'female' ? 'female' : 'male'];
     return set[(p.variant ?? 0) % set.length];
   };
-  /** A place's box in the scene (the street's view test): its model's, under its matrix. */
+  /** A place's box in the scene (the street's view test): its model's and its platform's, under its matrix. */
   function boxOf(pl) {
     let b = boxes.get(pl.site.kind);
     if (!b) { b = localAabb(modelOf(pl.site.kind).positions); boxes.set(pl.site.kind, b); }
+    if (pl.base) {
+      const baseBox = localAabb(pl.base.positions);
+      b = [Math.min(b[0], baseBox[0]), Math.min(b[1], baseBox[1]), Math.min(b[2], baseBox[2]), Math.max(b[3], baseBox[3]), Math.max(b[4], baseBox[4]), Math.max(b[5], baseBox[5])];
+    }
     return transformedAabb(b, pl.matrix);
+  }
+  /** A place on the shore's platform (world/portPlatform.js) - its model made again when its site's ground changes (a
+   *  pixel built again), its mesh once the art is up; none for a place on the town's own ground. */
+  function baseOf(place) {
+    const shore = place.site.shore ?? null;
+    if (place.baseOf !== shore) {
+      if (place.baseMesh) renderer?.destroyMesh?.(place.baseMesh);
+      place.baseOf = shore; place.baseMesh = null; place.box = null;
+      place.base = shore?.ground ? buildPortPlatform(place.site.kind, shore.ground) : null;
+      if (place.colAt) { collider()?.removeBucket?.(place.bucket); place.colAt = null; }
+    }
+    if (place.base && !place.baseMesh && renderer?.createMesh && meshes.get(place.site.kind)) place.baseMesh = renderer.createMesh(place.base);
   }
   /** The collider's geometry: the model and each person's box - in the place's frame. The beacon's flames are no solid. */
   function colliderGeometry(pl) {
     const parts = [modelOf(pl.site.kind)];
+    if (pl.base) parts.push(pl.base);
     for (const p of peopleOf(pl.site)) parts.push(boxTriangles([p.at[0] - KEEPER_HALF, p.at[1], p.at[2] - KEEPER_HALF], [p.at[0] + KEEPER_HALF, p.at[1] + KEEPER_HEIGHT, p.at[2] + KEEPER_HALF]));
     const count = parts.reduce((n, p) => n + p.positions.length, 0), icount = parts.reduce((n, p) => n + p.indices.length, 0);
     const positions = new Float32Array(count), indices = new Uint32Array(icount);
@@ -375,6 +454,7 @@ export function createPortHost({
     if (pl.guard) collider()?.removeBucket?.(pl.guardBucket);
     if (pl.colAt) collider()?.removeBucket?.(pl.bucket);
     for (const p of pl.people) if (p.batch) renderer?.destroyBillboardBatch?.(p.batch);
+    if (pl.baseMesh) renderer?.destroyMesh?.(pl.baseMesh);
     places.delete(key);
   }
   function stand(site) {
@@ -382,7 +462,7 @@ export function createPortHost({
       site, key: site.key, bucket: `port:${site.key}`, guardBucket: `port:${site.key}:guard`, guard: null, at: null, matrix: null, colAt: null, box: null, targets: null,
       groundY: NaN, groundAt: [NaN, NaN, -Infinity, NaN], phase: (textSeed(String(site.key)) % 6283) / 1000,
       people: peopleOf(site).map((p) => ({ ...p, folk: raceOf(site, p), batch: null, origin: [0, 0, 0], frame: -1, keysOf: '', texKeys: [] })),   // PROVINCE-FOLK: their race, once
-      lamp: [0, 0, 0], light: null, glow: null, seen: -1,
+      lamp: [0, 0, 0], light: null, glow: null, seen: -1, base: null, baseMesh: null, baseOf: undefined,
     };
     places.set(site.key, pl);
     return pl;
@@ -435,7 +515,7 @@ export function createPortHost({
         pl.site = site; pl.seen = frameN;   // this frame's (a Set of the live keys was minted, and cleared, a frame)
         const comp = site.comp ?? 0, G = pl.groundAt;
         if (site.x !== G[0] || site.z !== G[1] || comp !== G[3] || !Number.isFinite(pl.groundY) || frameN - G[2] >= PORT_GROUND_EVERY) {
-          pl.groundY = groundAt(site.x, site.z); G[0] = site.x; G[1] = site.z; G[2] = frameN; G[3] = comp;
+          pl.groundY = groundAt(site.x, site.z) + (site.shore?.lift ?? 0); G[0] = site.x; G[1] = site.z; G[2] = frameN; G[3] = comp;   // a place on the shore: its platform's floor over the ground at its middle
         }
         if (!Number.isFinite(pl.groundY)) { if (pl.colAt) { collider()?.removeBucket?.(pl.bucket); pl.colAt = null; } pl.at = null; continue; }
         if (!pl.at || pl.at[0] !== site.x || pl.at[1] !== pl.groundY || pl.at[2] !== site.z) {
@@ -444,6 +524,7 @@ export function createPortHost({
           pl.targets = null; pl.box = null;
         }
         meshOf(site.kind);
+        baseOf(pl);
         standCollider(pl);
         if (site.kind === 'lighthouse') guardFrame(pl, f === undefined ? (f = feet()) : f);
         posePeople(pl, t);
@@ -462,7 +543,9 @@ export function createPortHost({
         if (v === DECOR_SKIP) continue;
         const mesh = meshes.get(pl.site.kind);
         if (!mesh) continue;
-        (v === DECOR_SHADOW ? castOnly(r) : r).drawMesh(mesh, pl.matrix, null);
+        const table = portTable(pl.site.climate, pl.site.season);   // its roofs and yards in its pixel's season
+        (v === DECOR_SHADOW ? castOnly(r) : r).drawMesh(mesh, pl.matrix, table);
+        if (pl.baseMesh) (v === DECOR_SHADOW ? castOnly(r) : r).drawMesh(pl.baseMesh, pl.matrix, null);
         if (v !== DECOR_DRAW) continue;
         const fire = pl.site.kind === 'lighthouse' && lit() ? meshes.get('fire') : null;   // BEACON-TOWER: the flames in the lanterns' hours
         if (fire) r.drawMesh(fire, pl.matrix, null, NO_SHADOW);   // the lamp's light stands in them (AUDIT SHIPYARDS L5-2)

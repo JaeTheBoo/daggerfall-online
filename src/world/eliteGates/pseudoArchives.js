@@ -123,7 +123,8 @@ export const PSEUDO_ARCHIVES = Object.freeze([
   N(38202, 'world/townPictures.js', 'TOWN_PICTURE_ARCHIVE', 'port', "the towns' pictures"),
   N(38211, 'world/lefayMonument.js', 'LEFAY_ARCHIVE', 'port', "Lefay's monument"),
   N(38221, 'world/merchantYards/merchantYardArt.js', 'YARD_ARCHIVE', 'port', 'the merchant yards'),
-  N(38231, 'world/portArt.js', 'PORT_ARCHIVE', 'port', 'the harbour - the shipyard and the lighthouse'),
+  N(38230, 'world/portRecords.js', 'PORT_WINTER_ARCHIVE', 'port', "the harbour's roofs and yards under the snow"),
+  N(38231, 'world/portRecords.js', 'PORT_ARCHIVE', 'port', 'the harbour - the shipyard and the lighthouse'),
   N(
     38232,
     'systems/lampKeeper.js',

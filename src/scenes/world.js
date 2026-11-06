@@ -332,7 +332,7 @@ import { createMerchantYards } from './merchantYardsHost.js';   // MERCHANT-YARD
 import { createSettlementHost, fullResGround } from './settlementHost.js';   // the settlements past the Bay, stood off their pixels' layouts
 import { grownHomeWaits } from '../world/settlement/townGrowth.js';   // a grown town's house: the room's roads lay it
 import { createWitchesHost } from './witchesHost.js';   // WITCH1: the Witches' Festival in the streets - the Hearth Offerings, the Wyrd Sister's window, the festival's doors
-import { createPortHost, PORT_TEXT, stairRefusal, stairFeetY } from './portHost.js';   // SHIPYARDS: every port town's shipyard and lighthouse, their people, their press and the lamp - and the stair's refusals
+import { createPortHost, scenePortSites, PORT_TEXT, stairRefusal, stairFeetY } from './portHost.js';   // SHIPYARDS: every port town's shipyard and lighthouse, their people, their press and the lamp - and the stair's refusals
 import { createShipyardHost } from './shipyardHost.js';   // SHIPYARDS: the shipmaster's window's host half
 import { createPassageHost } from './naval/passageHost.js';   // PASSAGE: a berth's friendly ship, booked and sailed
 import { createStartsHost } from './startsHost.js';   // START2: where a new character's story begins
@@ -4037,7 +4037,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
           ports = keptPortSitesOn(g, seaField(g.width, g.height, townSeaOf(yl, bearing), bearing), portPlacesNear(mapId, layoutStampOfMapId(mapId), layoutsMatch));   // WESTHEAD-NORTH: in the layout its row was measured in
         }
         if (g && yardTown) sites.push(...await stepsBreathing(craftYardSitesSteps(g), breathe));   // CARP-YARD: the joinery on what the yards and the port left - none of theirs moves
-        memo = { sig, sites: g && shut?.now ? await stepsBreathing(keptTownSitesSteps(yl, measures, shut.now, townYardsOf(dfLocation), sites, ports), breathe) : sites, ports };   // FB1028 YARDS: #1184's places, a broken one placed again on the town as it stands
+        memo = { sig, sites: g && shut?.now ? await stepsBreathing(keptTownSitesSteps(yl, measures, shut.now, townYardsOf(dfLocation), sites, ports), breathe) : sites, ports, ground: g };   // FB1028 YARDS: #1184's places, a broken one placed again on the town as it stands
         _yardMemo.delete(mapId);
         _yardMemo.set(mapId, memo);
         while (_yardMemo.size > 8) _yardMemo.delete(_yardMemo.keys().next().value);
@@ -4046,6 +4046,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
       }
       const shipmaster = portKeeper(mapId, 'shipyard', regionIndex, folk), crewmaster = portKeeper(mapId, 'crewhall', regionIndex, folk), lightkeeper = portKeeper(mapId, 'lighthouse', regionIndex, folk);
       return {
+        ground: memo.ground,   // what is left of its ground: a port place moved to the shore stands only where it is free (scenes/portShoreStand.js)
         yards: memo.sites.map((t) => ({ ...t, key: `${mapId}:${t.kind}`, mapId, regionIndex, race, keeper: yardKeeper(mapId, t.kind, regionIndex, folk) })),
         ports: memo.ports.map((t) => {
           const keeper = t.kind === 'lighthouse' ? lightkeeper : shipmaster;
@@ -23638,23 +23639,10 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
   // pixel's build placed it on the town's seaward ground (`p.portSites`, the location frame), carried by the live
   // floating-origin translation as the yards are; the shipmaster's window opened on the page pressed (openShipyard), the
   // lighthouse's stair a placing of the player (climbLighthouse), its lamp lit in the lanterns' hours
-  const _portT = [0, 0, 0], _portSites = [];
+  const _portSites = [];
   portHost = createPortHost({
     renderer, getTexture, uploadRecordFrame, collider: () => collider,
-    sites: () => {
-      _portSites.length = 0;
-      if (_mode() !== 'exterior') return _portSites;
-      for (const p of built.values()) {
-        if (!p.portSites?.length || !p.locOrigin) continue;
-        const t = state.pixelTranslation(p.px, p.py, _portT);
-        for (const s of p.portSites) {
-          const at = (s.scene ??= { ...s });
-          at.x = t[0] + p.locOrigin[0] + s.x; at.z = t[2] + p.locOrigin[2] + s.z; at.comp = state.compensation[1];
-          _portSites.push(at);
-        }
-      }
-      return _portSites;
-    },
+    sites: () => scenePortSites(_mode() === 'exterior' ? built : null, state, _portSites),   // each in its pixel's season
     groundAt: (x, z) => surfaceAt(x, z),   // the drawn ground, as the yards stand on
     feet: () => (walkMode && playerSpawned ? player.feetAt() : null),
     lit: () => lightsOnAt(minuteNow()),   // the lamp's hours: the town's lanterns'

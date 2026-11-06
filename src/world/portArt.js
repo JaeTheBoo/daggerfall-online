@@ -44,44 +44,14 @@ import {
   yardGravelArt,
   yardWaterArt,
   yardIronArt,
-  YARD_REC,
   YARD_ART_SIZE,
 } from './merchantYards/merchantYardArt.js';
 import { PORT_PLACES } from '../systems/portPlaces.js';
+import { PORT_REC } from './portRecords.js';
 
 const { rng, noiseField, image, put, get, mix, IRON_DARK, IRON_LIGHT, board, paintWord } = YARD_ART_KIT; // the yards' painting tools
 
-/** The pseudo-archive the port's pictures stand under (the yards' neighbour, world/merchantYards/merchantYardArt.js YARD_ARCHIVE). */
-export const PORT_ARCHIVE = 38231;
-/** Its records: the yards' materials at the yards' own records, then the port's. */
-export const PORT_REC = Object.freeze({
-  wood: YARD_REC.wood,
-  plank: YARD_REC.plank,
-  shingle: YARD_REC.shingle,
-  hay: YARD_REC.hay,
-  dirt: YARD_REC.dirt,
-  gravel: YARD_REC.gravel,
-  water: YARD_REC.water,
-  iron: YARD_REC.iron,
-  stone: 10,
-  whitewash: 11,
-  slate: 13,
-  glass: 14,
-  window: 15,
-  rope: 16,
-  canvas: 17,
-  tar: 18,
-  sawdust: 20,
-  hull: 21,
-  cobble: 22,
-  door: 23,
-  notices: 24,
-  brass: 25,
-  signShips: 26,
-  signCrew: 27,
-  flame: 28,
-  embers: 29, // BEACON-TOWER: the beacon's fire - the tower's red bands (12) and its dome's copper (19) went with the age of steam
-});
+export { PORT_ARCHIVE, PORT_WINTER_ARCHIVE, PORT_REC } from './portRecords.js';
 const S = YARD_ART_SIZE;
 
 /** Grey ashlar: courses sixteen texels high, blocks of 20 to 36 across, staggered, mortar between, each block its own
@@ -385,6 +355,71 @@ export function portEmbersArt(seed = 0xe3b1) {
   return img;
 }
 
+/** A kitchen garden's greens: rosettes of leaves, each its own shade, lit at their middles, dark soil between. Tileable. */
+export function portGreensArt(seed = 0x9e3a) {
+  const img = image(S),
+    rand = rng(seed),
+    n = noiseField(seed + 1, 8),
+    heads = Array.from({ length: 22 }, () => [rand() * S, rand() * S, 5 + rand() * 4, rand()]);
+  const wrapD = (/** @type {number} */ delta) => Math.min(Math.abs(delta), S - Math.abs(delta));
+  for (let y = 0; y < S; y++)
+    for (let x = 0; x < S; x++) {
+      let best = null,
+        nearest = Infinity;
+      for (const head of heads) {
+        const dx = wrapD(x - head[0]),
+          dy = wrapD(y - head[1]),
+          dist = Math.sqrt(dx * dx + dy * dy) / head[2];
+        if (dist < nearest) {
+          nearest = dist;
+          best = head;
+        }
+      }
+      const soil = mix([44, 32, 22], [74, 56, 38], n(x, y));
+      if (!best || nearest > 1) put(img, x, y, soil);
+      else {
+        const vein = Math.abs(Math.sin(Math.atan2(y - best[1], x - best[0]) * 5)) < 0.18;
+        put(img, x, y, mix([40, 92, 34], [132, 186, 92], (1 - nearest) * 0.7 + 0.3 * best[3] - (vein ? 0.25 : 0)));
+      }
+    }
+  return img;
+}
+/** A fisher's net: diamond meshes of tarred twine, knotted where they cross, nothing between - a cutout (PORT_HOW). */
+export function portNetArt() {
+  const side = 32,
+    img = image(side);
+  for (let y = 0; y < side; y++)
+    for (let x = 0; x < side; x++) {
+      const a = (x + y) % 8,
+        b = (x - y + side) % 8;
+      if (a === 0 || b === 0)
+        put(
+          img,
+          x,
+          y,
+          a === 0 && b === 0 ? [40, 30, 20] : mix([70, 54, 34], [128, 102, 66], ((x * 7 + y * 3) % 5) / 5),
+        );
+    }
+  return img;
+}
+/** Sea-washed stone: the ashlar's courses, its blocks darkened by the spray, green weed and lichen over them in patches
+ *  and a crust of salt here and there. Tileable. */
+export function portSeaStoneArt(seed = 0x5e45) {
+  const img = portStoneArt(seed, { light: [132, 132, 126], dark: [74, 76, 72], mortar: [52, 54, 50] }),
+    weed = noiseField(seed + 2, 6),
+    fine = noiseField(seed + 3, 24),
+    rand = rng(seed + 4);
+  for (let y = 0; y < S; y++)
+    for (let x = 0; x < S; x++) {
+      const pixel = get(img, x, y),
+        w = weed(x, y) + 0.3 * (fine(x, y) - 0.5);
+      if (w > 0.62) put(img, x, y, mix(pixel, [62, 84, 46], Math.min(1, (w - 0.62) * 4)));
+      else if (w < 0.22) put(img, x, y, mix(pixel, [46, 42, 36], 0.35));
+      if (rand() < 0.012) put(img, x, y, [214, 214, 206]);
+    }
+  return img;
+}
+
 // ── THE SIGNBOARDS ───────────────────────────────────────────────────────────────────────────────────────────────
 const PAINT = [232, 214, 166];
 /** The SHIPS board's anchor: a ring at its head, its shank, a stock across under the ring, and two flukes curving up
@@ -473,6 +508,9 @@ export const PORT_PAINTERS = Object.freeze([
   [PORT_REC.signCrew, () => portSignArt('crewhall')],
   [PORT_REC.flame, () => portFlameArt()],
   [PORT_REC.embers, () => portEmbersArt()],
+  [PORT_REC.greens, () => portGreensArt()],
+  [PORT_REC.net, () => portNetArt()],
+  [PORT_REC.seaStone, () => portSeaStoneArt()],
 ]);
 /** BEACON-TOWER: HOW A PICTURE IS UPLOADED where it is not as the rest - the flame a CUTOUT (renderer.uploadTexture's
  *  `cutout`: a texel under half alpha is a hole), and the fire's two their OWN LIGHT (renderer.uploadEmissionTexture,
@@ -481,6 +519,7 @@ export const PORT_PAINTERS = Object.freeze([
 export const PORT_HOW = Object.freeze({
   [PORT_REC.flame]: Object.freeze({ cutout: true, glows: true }),
   [PORT_REC.embers]: Object.freeze({ cutout: false, glows: true }),
+  [PORT_REC.net]: Object.freeze({ cutout: true, glows: false }),
 });
 /** Every picture the port's two wear, by record - what a host uploads under PORT_ARCHIVE before it draws. */
 export const portArt = () => PORT_PAINTERS.map(([rec, paint]) => [rec, paint()]);

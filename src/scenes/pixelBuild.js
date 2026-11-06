@@ -52,7 +52,10 @@ import { questBoardIndices } from '../systems/bounty/bountyBoard.js';   // BOUNT
 import { groundOffPlane, lowestGroundUnder, surfaceHeightAt, walkGroundAt, TERRAIN_SKIRT_DEPTH, TERRAIN_TILE_DIM } from '../world/terrain/terrainSurface.js';   // FLORA-GROUND: walkGroundAt, the ground's one law
 import { hasPort } from '../systems/travel/travelPorts.js';
 import { portIdOf } from '../world/worldWide/worldPorts.js';   // WW3: a port's one number
-import { HEIGHTMAP_DIMENSION, TERRAIN_SIZE } from '../world/terrain/terrainSampler.js';
+import { HEIGHTMAP_DIMENSION, TERRAIN_SIZE, SCALED_OCEAN_ELEVATION, STREAMING_TERRAIN_SCALE } from '../world/terrain/terrainSampler.js';
+import { standPortsOnShore } from './portShoreStand.js';   // a port's places at the water
+import { townOwnKeep } from '../systems/naval/harbourKeep.js';
+import { PORT_PLACES_NEAR } from '../world/portSites.js';
 import { HOLD_FLATS, HOLD_MODELS, holdFireLights, holdModelMatrix, PRIVATEERS_HOLD_BLOCK } from '../world/worldOfDaggerfall/wodPrivateersHold.js';
 import { HOME_LOOK_BUILD_WAIT_MS, homeLookRemap } from '../world/homeLook.js';
 import { homeLookSig } from '../net/homeLaw.js';
@@ -515,6 +518,8 @@ export function createPixelBuild(host) {
     let lefaySpot = null;    // LEFAY1: a monument - its id and spot in the location frame (world/lefayMonument.js monumentSpotOf), null anywhere but Gothway Garden and the Imperial City's centre
     let yardSites = null;    // MERCHANT-YARDS: a city's or a town's Stable and Wagon Yard - their sites in the location frame, null in any other place
     let portSites = null;    // SHIPYARDS: a port town's shipyard and lighthouse - their sites in the location frame, null in any other place
+    let portGround = null;   // and what is left of its town's ground, the cells a moved place may stand on (scenes/portShoreStand.js)
+    let portShore = null;   // and their stand at the water: their platforms' ground, which the trees keep off
     let personBatches = null;
     let locBlocks = null;    // T3d: the layout blocks for the Where-is directory
     let witchFloor = null;   // WITCH1: the town's street, where the Witches' Festival's dressing stands (below)
@@ -544,6 +549,7 @@ export function createPixelBuild(host) {
       const places = yardTown || portTown ? await townPlacesFor(dfLocation, lefaySpot, climate?.people, loc, yardShut, () => breather.breathe()) : null;   // TS7: on the town's own ground; IC-STUTTER: a step at a time through the build's breather
       if (yardTown) yardSites = places.yards;
       if (portTown) portSites = places.ports;
+      if (portTown) portGround = places.ground ?? null;
       const tilePos = getLocationTerrainTileOrigin(dfLocation);
       const locLocal = [tilePos.x * tileSide, avg * worldHeight + 2.0 * 0.025, tilePos.y * tileSide];
       witchFloor = locLocal[1] + BLOCK_FLATS_OFFSET_Y * GLOBAL_SCALE;   // WITCH1: as the block's own flats stand
@@ -551,6 +557,11 @@ export function createPixelBuild(host) {
       // gate below no longer owns it) - the Where-is directory
       // resolves doors and the player in the LOCATION frame.
       locOrigin = [locLocal[0], locLocal[1], locLocal[2]];
+      // a port town's shipyard and lighthouse moved to the water where its blocks stand back from the shore, on their
+      // platforms, a lane to each - before its walkers' grid is carved round them and its trees stand, which keep off
+      // their ground (scenes/portShoreStand.js); a camp's rect holds its rocks
+      if (portSites?.length) portShore = standPortsOnShore({ sites: portSites, ground: portGround, dfLocation, locOrigin, samples, tilemap, paths, roadLine, seaY: deepWaters?.oceanLocalY ?? SCALED_OCEAN_ELEVATION * STREAMING_TERRAIN_SCALE, rects: [...(wodPicks ?? []).map((pick) => [pick.rect.x - 1, pick.rect.y - 1, pick.rect.x + pick.rect.width + 1, pick.rect.y + pick.rect.height + 1]), ...(settlement?.rect ? [[settlement.rect.xMin, settlement.rect.yMin, settlement.rect.xMax, settlement.rect.yMax]] : [])], keep: townOwnKeep(dfLocation, { minX: 0, minZ: 0, maxX: 1, maxZ: 1 }), pinned: !!PORT_PLACES_NEAR[(dfLocation?.mapTableData?.mapId ?? 0) >>> 0] });
+      if (portShore) { portSites = portShore.sites; if (portShore.lanes) renderer.writeTilemapTexture?.(tilemapTex, tilemapBytes, TERRAIN_TILE_DIM); }
       // HOME-LOOK: the town's homes, asked before its buildings are merged (a moment, never long - a town unheard by
       // then is painted when it is heard of)
       homeTown = (dfLocation.mapTableData?.mapId ?? 0) >>> 0;
@@ -1118,6 +1129,7 @@ export function createPixelBuild(host) {
     const landStood = lands ? standLandProps(px, py, fire ? clearedLandProps(fire, landProps) : landProps, (x, z) => !pointNearGate(gateClear, px, py, x, z, WOD_FLAT_GATE_CLEAR_M) && !insideRocks(pixelRocks, x, z)) : null;
     const offLand = landFeetOff(landStood?.set.props, TERRAIN_SIZE / WORLD_MAP_TILE_DIM);
     for (const f of nature) {
+      if (portShore?.clear?.(f.x, f.z)) continue;   // a port's platform: its ground its own
       if (offLand?.(f.x, f.z)) continue;   // TESA-LANDS: a stalk's, a column's, a trunk's foot and a vineyard's rows clear
       if (fire?.(f.x, f.z)) continue;   // LAVA-CLEAR, FENCE-CLEAR: no flat in the lava or the fence
       // GATE-CLEAR (AUDIT FOREST1 F5): the day's Oblivion Gate keeps its clearing of nature as it keeps it of World of

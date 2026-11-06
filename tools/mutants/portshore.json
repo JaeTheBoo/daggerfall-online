@@ -1,0 +1,167 @@
+[
+  {
+    "name": "PORT-SHORE-the-slip-unread",
+    "file": "src/world/portShore.js",
+    "old": "        if (wet < shore.slip.wet) continue;",
+    "new": "",
+    "tests": [
+      "test/world/portshore.test.js"
+    ]
+  },
+  {
+    "name": "PORT-SHORE-the-footprint-let-into-the-sea",
+    "file": "src/world/portShore.js",
+    "old": "      bad[k] = !Number.isFinite(ground) || wet[k] || (inTown",
+    "new": "      bad[k] = !Number.isFinite(ground) || (inTown",
+    "tests": [
+      "test/world/portshore.test.js"
+    ]
+  },
+  {
+    "name": "PORT-SHORE-the-rise-unread",
+    "file": "src/world/portShore.js",
+    "old": "        if (!(level - low <= shore.rise)) continue;\n        const offX",
+    "new": "        const offX",
+    "tests": [
+      "test/world/portshore.test.js"
+    ]
+  },
+  {
+    "name": "PORT-SHORE-closed-unread",
+    "file": "src/world/portShore.js",
+    "old": " || land.closed(x, z) ? 1 : 0;",
+    "new": " ? 1 : 0;",
+    "tests": [
+      "test/world/portshore.test.js"
+    ]
+  },
+  {
+    "name": "PORT-SHORE-held-unread",
+    "file": "src/world/portShore.js",
+    "old": "(inTown && (land.held ? land.held(x, z) : true))",
+    "new": "inTown",
+    "tests": [
+      "test/world/portshore.test.js"
+    ]
+  },
+  {
+    "name": "PORT-SHORE-at-sea-unread",
+    "file": "src/world/portShore.js",
+    "old": "      if (!standsAtSea(site, wetAt)) {",
+    "new": "      if (true) {",
+    "tests": [
+      "test/world/portshore.test.js"
+    ]
+  },
+  {
+    "name": "PORT-SHORE-pinned-unread",
+    "file": "src/world/portShore.js",
+    "old": "  if (pinned || !sites?.length) return sites.map((site) => ({ ...site }));",
+    "new": "  if (!sites?.length) return sites.map((site) => ({ ...site }));",
+    "tests": [
+      "test/world/portshore.test.js"
+    ]
+  },
+  {
+    "name": "PORT-SHORE-apart-unread",
+    "file": "src/world/portShore.js",
+    "old": "        if (yard && rectGap(rect, yard) < shore.apart) continue;",
+    "new": "",
+    "tests": [
+      "test/world/portshore.test.js"
+    ]
+  },
+  {
+    "name": "PORT-SHORE-the-light-s-back-unread",
+    "file": "src/world/portShore.js",
+    "old": "        if (open.count < shore.openLeast || !open.back) continue;",
+    "new": "        if (open.count < shore.openLeast) continue;",
+    "tests": [
+      "test/world/portshore.test.js"
+    ]
+  },
+  {
+    "name": "PORT-PLATFORM-the-foot-unread",
+    "file": "src/world/portPlatform.js",
+    "old": "      y0 = under[k] - PLATFORM.foot,\n      y1 = under[k + 1] - PLATFORM.foot;",
+    "new": "      y0 = under[k],\n      y1 = under[k + 1];",
+    "tests": [
+      "test/world/portshore.test.js"
+    ]
+  },
+  {
+    "name": "PORT-PLATFORM-the-ways-short-of-the-water",
+    "file": "src/world/portPlatform.js",
+    "old": "    footY = below.sea - plat.slipFoot;",
+    "new": "    footY = below.sea + plat.slipFoot;",
+    "tests": [
+      "test/world/portshore.test.js"
+    ]
+  },
+  {
+    "name": "PORT-STAND-the-keep-unfiled",
+    "file": "src/scenes/portShoreStand.js",
+    "old": "  registerPortKeep((dfLocation.mapTableData?.mapId ?? 0) >>> 0, moved.map((site) => site.shore.rect));",
+    "new": "",
+    "tests": [
+      "test/world/portshore.test.js"
+    ]
+  },
+  {
+    "name": "PORT-STAND-the-lane-unstamped",
+    "file": "src/scenes/portShoreStand.js",
+    "old": "    stampWays(roadLine, { lanes: lanesOut, fields });",
+    "new": "",
+    "tests": [
+      "test/world/portshore.test.js"
+    ]
+  },
+  {
+    "name": "PORT-STAND-the-trees-kept-on",
+    "file": "src/scenes/portShoreStand.js",
+    "old": "  const clear = (/** @type {number} */ localX, /** @type {number} */ localZ) => feet.some(",
+    "new": "  const clear = (/** @type {number} */ localX, /** @type {number} */ localZ) => false && feet.some(",
+    "tests": [
+      "test/world/portshore.test.js"
+    ]
+  },
+  {
+    "name": "PORT-HOST-the-season-unread",
+    "file": "src/scenes/portHost.js",
+    "old": "      at.season = pixel.season;",
+    "new": "",
+    "tests": [
+      "test/world/portshore.test.js"
+    ]
+  },
+  {
+    "name": "PORT-HOST-the-table-undrawn",
+    "file": "src/scenes/portHost.js",
+    "old": "drawMesh(mesh, pl.matrix, table);",
+    "new": "drawMesh(mesh, pl.matrix, null);",
+    "tests": [
+      "test/world/portshore.test.js",
+      "test/world/shipyards1_place.test.js"
+    ]
+  },
+  {
+    "name": "PORT-WINTER-the-port-twin-unwired",
+    "file": "src/world/portWinter.js",
+    "old": "  [PORT_ARCHIVE, { twin: PORT_WINTER_ARCHIVE, records: new Set(winterRecords(PORT_WINTER_ARCHIVE).map((w) => w.record)) }],",
+    "new": "",
+    "tests": [
+      "test/world/portshore.test.js",
+      "test/world/portwinter.test.js"
+    ]
+  },
+  {
+    "name": "PORT-ART-the-winter-unpainted",
+    "file": "src/scenes/portHost.js",
+    "old": "    ...WINTERS.map((w) =>",
+    "new": "    ...[].map((w) =>",
+    "tests": [
+      "test/systems/shipyards1_audit_port.test.js",
+      "test/world/beacontower.test.js"
+    ]
+  }
+]

@@ -1,0 +1,142 @@
+// @ts-check
+// A PORT TOWN'S PLACES AT THE WATER, AT ITS PIXEL'S BUILD (world/portShore.js places them, world/portPlatform.js stands
+// them): the land read off the pixel's own ground - its height, its water tiles, the sea's top - with every place nothing
+// may stand on (the painter's roads, a camp, a grown town's ground, a walled town's wall, the town's held ground), and
+// what a moved place asks of the pixel: its platform's ground, a lane from its gate to the town's roads, its footprint
+// stamped into the ground's lines (no blade grows through its floor), its trees kept off it and its footprint kept from
+// the harbour's berths (systems/naval/harbourKeep.js). Not a DFU member: Daggerfall has no ports of its own.
+import { shorePortSites } from '../world/portShore.js';
+import { platformGround } from '../world/portPlatform.js';
+import { PORT_FOOT, siteToLocation } from '../world/portSites.js';
+import { walkGroundAt } from '../world/terrain/terrainSurface.js';
+import { tileWaters } from '../world/settlement/settlementStand.js';
+import { NAV_CELL, NAV_CELLS_PER_BLOCK } from '../world/city/cityNavigation.js';
+import { TERRAIN_SIZE } from '../world/terrain/terrainSampler.js';
+import { gateWay } from '../world/road/gateRoads.js';
+import { stampWays } from '../world/road/roadLine.js';
+import { registerPortKeep } from '../systems/naval/harbourKeep.js';
+
+/** In metres and tiles: the tile's side, a lane's half width, the margin a platform's footprint is stamped and its trees
+ *  kept off, the most a lane is searched for (a tile's cost each), and a lane's cost a metre of a tile's steepness. */
+export const PORT_LANE = Object.freeze({ tile: 6.4, half: 1.1, margin: 1.5, reach: 60, climb: 0.6 });
+/**
+ * @typedef {{ sites: any[], ground?: ?{ width: number, height: number, blocked: Uint8Array, road: Uint8Array },
+ *   dfLocation: any, locOrigin: number[], samples: any, tilemap: Uint8Array, paths: ?Uint8Array, roadLine: ?Uint32Array,
+ *   seaY: number, rects?: number[][], keep?: ?((x: number, z: number) => boolean), pinned?: boolean }} ShoreStand
+ */
+const DIM = 128;
+
+/** The town's ground left (world/merchantYards/merchantYardSites.js townGroundSteps': its navgrid's cells, its buildings,
+ *  fields, roads, yards and port places closed on it): whether a point of the location frame is held - off it, closed or
+ *  a road. */
+const townHeld = (/** @type {{ width: number, height: number, blocked: Uint8Array, road: Uint8Array }} */ grid) => (/** @type {number} */ x, /** @type {number} */ z) => {
+  const i = Math.floor(x / NAV_CELL),
+    j = Math.floor(z / NAV_CELL);
+  return i < 0 || j < 0 || i >= grid.width || j >= grid.height || !!grid.blocked[j * grid.width + i] || !!grid.road[j * grid.width + i];
+};
+
+/**
+ * The port's places moved to the water where the shore takes them, and what that asks of the pixel: `sites` the town
+ * ground's (location frame), `ground` what is left of the town's ground (none: all held), `locOrigin` the location's
+ * origin in the pixel, `samples`, `tilemap`, `paths` its ground, tiles and painter's roads, `seaY` the sea's top, `rects`
+ * a camp's or a grown town's ground (tiles), `keep(x, z)` the town's wall's (location frame), `pinned` a row's town.
+ * Answers `{ sites, clear, lanes }`: `clear(x, z)` a pixel point on a moved place's ground, `lanes` the stretches stamped.
+ * @param {ShoreStand} o
+ */
+export function standPortsOnShore({ sites, ground = null, dfLocation, locOrigin, samples, tilemap, paths, roadLine, seaY, rects = [], keep = null, pinned = false }) {
+  const exterior = dfLocation?.exterior?.exteriorData,
+    block = NAV_CELL * NAV_CELLS_PER_BLOCK;
+  if (!sites?.length || !exterior || !locOrigin) return { sites, clear: null, lanes: 0 };
+  const [originX, , originZ] = locOrigin,
+    waters = tileWaters(tilemap);
+  const tileOf = (/** @type {number} */ localX, /** @type {number} */ localZ) => {
+    const col = Math.floor(localX / PORT_LANE.tile),
+      row = Math.floor(localZ / PORT_LANE.tile);
+    return col >= 0 && row >= 0 && col < DIM && row < DIM ? row * DIM + col : -1;
+  };
+  const inRects = (/** @type {number} */ localX, /** @type {number} */ localZ) => {
+    const col = localX / PORT_LANE.tile,
+      row = localZ / PORT_LANE.tile;
+    return rects.some((rect) => col >= rect[0] && col < rect[2] && row >= rect[1] && row < rect[3]);
+  };
+  const town = [0, 0, exterior.width * block, exterior.height * block];
+  const land = {
+    height: (/** @type {number} */ x, /** @type {number} */ z) => {
+      const localX = originX + x,
+        localZ = originZ + z;
+      return localX < 0 || localZ < 0 || localX > TERRAIN_SIZE || localZ > TERRAIN_SIZE ? NaN : walkGroundAt(samples, localX, localZ);
+    },
+    wet: (/** @type {number} */ x, /** @type {number} */ z) => waters(originX + x, originZ + z),
+    sea: seaY,
+    closed: (/** @type {number} */ x, /** @type {number} */ z) => {
+      const localX = originX + x,
+        localZ = originZ + z,
+        tile = tileOf(localX, localZ);
+      return (tile >= 0 && !!paths?.[tile]) || inRects(localX, localZ) || !!keep?.(x, z);
+    },
+    town,
+    held: ground ? townHeld(ground) : null,
+    bounds: [Math.max(-originX + 2, town[0] - 180), Math.max(-originZ + 2, town[1] - 180), Math.min(TERRAIN_SIZE - originX - 2, town[2] + 180), Math.min(TERRAIN_SIZE - originZ - 2, town[3] + 180)],
+  };
+  const placed = shorePortSites(sites, land, pinned);
+  const moved = placed.filter((site) => site.shore);
+  for (const site of moved) {
+    site.shore.lift = site.shore.level - land.height(site.x, site.z);
+    site.shore.ground = platformGround(site, land.height, site.shore.level, seaY);
+  }
+  if (!moved.length) return { sites: placed, clear: null, lanes: 0 };
+  registerPortKeep((dfLocation.mapTableData?.mapId ?? 0) >>> 0, moved.map((site) => site.shore.rect));
+  // each moved place's ground, its trees kept off, stamped into the lines; a lane from its gate to the town's roads
+  const margin = PORT_LANE.margin,
+    feet = moved.map((site) => site.shore.rect.map((edge, i) => edge + (i < 2 ? -margin : margin)).map((edge, i) => edge + (i % 2 ? originZ : originX)));
+  const clear = (/** @type {number} */ localX, /** @type {number} */ localZ) => feet.some((rect) => localX >= rect[0] && localX <= rect[2] && localZ >= rect[1] && localZ <= rect[3]);
+  let lanes = 0;
+  if (roadLine) {
+    const tileM = PORT_LANE.tile,
+      fields = feet.map((rect) => [rect[0] / tileM, rect[1] / tileM, rect[2] / tileM, rect[1] / tileM, rect[2] / tileM, rect[3] / tileM, rect[0] / tileM, rect[3] / tileM]),
+      lanesOut = [];
+    const inTown = (/** @type {number} */ i) => {
+      const x = (i % DIM) * tileM + tileM / 2 - originX,
+        z = Math.floor(i / DIM) * tileM + tileM / 2 - originZ;
+      return x >= town[0] && x <= town[2] && z >= town[1] && z <= town[3];
+    };
+    const tileH = (/** @type {number} */ i) => walkGroundAt(samples, (i % DIM) * tileM + tileM / 2, Math.floor(i / DIM) * tileM + tileM / 2);
+    /** A tile's steepness: the most its ground differs from a neighbour's (m) - a lane climbs the gentlest way. */
+    const steep = (/** @type {number} */ i) => {
+      const x = i % DIM,
+        y = Math.floor(i / DIM),
+        height = tileH(i);
+      let most = 0;
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const nextCol = x + dx,
+          nextRow = y + dy;
+        if (nextCol >= 0 && nextRow >= 0 && nextCol < DIM && nextRow < DIM) most = Math.max(most, Math.abs(tileH(nextRow * DIM + nextCol) - height));
+      }
+      return most;
+    };
+    for (const site of moved) {
+      const foot = PORT_FOOT[site.kind],
+        [gateX, gateZ] = siteToLocation(site, site.kind === 'shipyard' ? 1.2 : 0, foot.hz + 2);
+      const from = tileOf(originX + gateX, originZ + gateZ);
+      if (from < 0) continue;
+      const open = (/** @type {number} */ i) => {
+        const localX = (i % DIM) * tileM + tileM / 2,
+          localZ = Math.floor(i / DIM) * tileM + tileM / 2;
+        if (waters(localX, localZ) || inRects(localX, localZ) || clear(localX, localZ)) return Infinity;
+        return 1 + PORT_LANE.climb * steep(i);
+      };
+      const way = gateWay(from, open, (i) => !!paths?.[i] || inTown(i), PORT_LANE.reach);
+      if (!way || way.length < 2) continue;
+      for (let k = 1; k < way.length; k++) {
+        const a = way[k - 1],
+          b = way[k];
+        lanesOut.push([(a % DIM) + 0.5, Math.floor(a / DIM) + 0.5, (b % DIM) + 0.5, Math.floor(b / DIM) + 0.5, PORT_LANE.half / tileM]);
+      }
+      // and the last stretch from the tile's middle to the gate itself
+      lanesOut.push([(from % DIM) + 0.5, Math.floor(from / DIM) + 0.5, (originX + gateX) / tileM, (originZ + gateZ) / tileM, PORT_LANE.half / tileM]);
+    }
+    lanes = lanesOut.length;
+    stampWays(roadLine, { lanes: lanesOut, fields });
+  }
+  return { sites: placed, clear, lanes };
+}

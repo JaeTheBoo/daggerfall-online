@@ -36,6 +36,7 @@
 import { YARD_MESH_KIT, YARD_SINK, YARD_TILE_M } from './merchantYards/merchantYardModels.js';
 import { PORT_ARCHIVE, PORT_REC } from './portArt.js';
 import { PORT_FOOT } from './portSites.js';
+import { logZ } from './shipyardModel.js';
 
 const { faces, hexa, box, floor, drum, assemble, uvOf } = YARD_MESH_KIT; // the yards' face kit
 
@@ -772,16 +773,409 @@ export const OIL_CASKS = Object.freeze([
 /** The water butt at the cottage's corner, [x, z, r]. */
 export const WATER_BUTT = Object.freeze([LIGHTHOUSE.cottage.x0 - 0.4, LIGHTHOUSE.cottage.z0 + 0.75, 0.4]);
 
+/** A box between two points of the tower's face square to +z or -z: x0..x1 across, y0..y1 up, from `back` behind the
+ *  face's plane (into the wall) to `out` proud of it - leaning with no taper (a stone a metre tall moves 5 cm). */
+function onFaceBox(mesh, rec, zSide, x0, x1, y0, y1, back, out, opts = {}) {
+  const midY = (y0 + y1) / 2,
+    a = faceZ(zSide, midY, -back),
+    b = faceZ(zSide, midY, out);
+  box(mesh, rec, T.x + x0, y0, Math.min(a, b), T.x + x1, y1, Math.max(a, b), opts);
+}
+/** The tower's windows, [the face's side, the sill's height] - tower()'s. */
+const TOWER_WINDOWS = Object.freeze([
+  ...[4.2, 9.4, 14.8].map((y) => Object.freeze([1, y])),
+  ...[3.4, 8.6, 15.2].map((y) => Object.freeze([-1, y])),
+]);
+/** THE TOWER'S DRESS: its foot battered out over its plinth's, two buttresses on its sea side up to its first course,
+ *  every window framed - jambs, a sill and a lintel proud of the wall - the door in stone jambs under a relieving arch, its
+ *  leaf strapped in iron, and spouts under the gallery's corbels to throw the rain clear. */
+function towerDress(mesh) {
+  // the battered foot, sea-washed
+  section(mesh, R.seaStone, T.x, T.z, TOWER_SIDES, T.plinthR + 0.4, T.plinthR + 0.02, -YARD_SINK, 0.5);
+  // the buttresses, either side of the sea's bearing, each from the ground to a sloped head under the first course
+  const yTop = T.courses[0];
+  for (const off of [-0.62, 0.62]) {
+    const a = -Math.PI / 2 + off,
+      along = [Math.cos(a), Math.sin(a)],
+      across = [-along[1], along[0]],
+      w = 0.42;
+    const pointAt = (radius, side, y) => [
+      T.x + along[0] * radius + across[0] * side,
+      y,
+      T.z + along[1] * radius + across[1] * side,
+    ];
+    const rIn = towerR(0) - 0.2,
+      footR = T.plinthR + 0.85,
+      headR = towerR(yTop) + 0.22;
+    hexa(
+      mesh,
+      R.seaStone,
+      [
+        pointAt(rIn, -w, -YARD_SINK),
+        pointAt(footR, -w, -YARD_SINK),
+        pointAt(footR, w, -YARD_SINK),
+        pointAt(rIn, w, -YARD_SINK),
+        pointAt(rIn - 0.4, -w, yTop),
+        pointAt(headR, -w, yTop - 0.5),
+        pointAt(headR, w, yTop - 0.5),
+        pointAt(rIn - 0.4, w, yTop),
+      ],
+      { top: R.stone },
+    );
+  }
+  // each window framed
+  for (const [z, sillY] of TOWER_WINDOWS) {
+    for (const side of [-1, 1])
+      onFaceBox(
+        mesh,
+        R.stone,
+        z,
+        side < 0 ? -0.36 : 0.22,
+        side < 0 ? -0.22 : 0.36,
+        sillY - 0.04,
+        sillY + 1.04,
+        0.05,
+        0.1,
+      );
+    onFaceBox(mesh, R.stone, z, -0.44, 0.44, sillY - 0.16, sillY - 0.02, 0.05, 0.17);
+    onFaceBox(mesh, R.stone, z, -0.42, 0.42, sillY + 1.02, sillY + 1.2, 0.05, 0.11);
+  }
+  // the door's jambs, a relieving arch of seven voussoirs over its lintel, and its leaf's straps and ring
+  const door = LIGHTHOUSE.door,
+    y0 = T.plinthH,
+    lintelY = y0 + door.h + 0.25;
+  for (const side of [-1, 1])
+    onFaceBox(
+      mesh,
+      R.stone,
+      1,
+      side < 0 ? -door.w / 2 - 0.22 : door.w / 2,
+      side < 0 ? -door.w / 2 : door.w / 2 + 0.22,
+      y0,
+      y0 + door.h,
+      0.05,
+      0.13,
+    );
+  const arcR0 = door.w / 2 + 0.05,
+    arcR1 = door.w / 2 + 0.32,
+    outerZ = faceZ(1, lintelY + 0.3, 0.1),
+    innerZ = faceZ(1, lintelY + 0.3, -0.05);
+  for (let k = 0; k < 7; k++) {
+    const fromAngle = Math.PI - (k * Math.PI) / 7 - 0.01,
+      toAngle = Math.PI - ((k + 1) * Math.PI) / 7 + 0.01;
+    const voussoirAt = (radius, a, z) => [T.x + Math.cos(a) * radius, lintelY + Math.sin(a) * radius, z];
+    hexa(mesh, R.stone, [
+      voussoirAt(arcR0, fromAngle, innerZ),
+      voussoirAt(arcR1, fromAngle, innerZ),
+      voussoirAt(arcR1, fromAngle, outerZ),
+      voussoirAt(arcR0, fromAngle, outerZ),
+      voussoirAt(arcR0, toAngle, innerZ),
+      voussoirAt(arcR1, toAngle, innerZ),
+      voussoirAt(arcR1, toAngle, outerZ),
+      voussoirAt(arcR0, toAngle, outerZ),
+    ]);
+  }
+  const doorZ = faceZ(1, y0 + 1, 0.06);
+  for (const y of [0.35, 1.05, 1.75])
+    box(
+      mesh,
+      R.iron,
+      T.x - door.w / 2 + 0.06,
+      y0 + y - 0.035,
+      doorZ - 0.01,
+      T.x + door.w / 2 - 0.18,
+      y0 + y + 0.035,
+      doorZ + 0.025,
+    );
+  drum(mesh, R.iron, T.x + door.w / 2 - 0.24, doorZ + 0.06, 6, 0.06, 0.06, y0 + 1.0, y0 + 1.06, R.iron);
+  // the spouts under the corbels, at the four diagonals clear of the windows
+  const spoutY = T.top - G.t - G.corbels * G.corbelH - 0.15;
+  for (let k = 0; k < 4; k++) {
+    const a = Math.PI / 4 + (k * Math.PI) / 2,
+      cosA = Math.cos(a),
+      sinA = Math.sin(a),
+      wallR = towerR(spoutY) - 0.1,
+      lipR = G.r + 0.22;
+    const pointAt = (radius, side, y) => [T.x + cosA * radius - sinA * side, y, T.z + sinA * radius + cosA * side];
+    // a stone spout, deep at the wall and tapering to its lip, its throat lined in lead
+    hexa(
+      mesh,
+      R.stone,
+      [
+        pointAt(wallR, -0.17, spoutY - 0.12),
+        pointAt(lipR, -0.12, spoutY - 0.02),
+        pointAt(lipR, 0.12, spoutY - 0.02),
+        pointAt(wallR, 0.17, spoutY - 0.12),
+        pointAt(wallR, -0.17, spoutY + 0.24),
+        pointAt(lipR, -0.12, spoutY + 0.16),
+        pointAt(lipR, 0.12, spoutY + 0.16),
+        pointAt(wallR, 0.17, spoutY + 0.24),
+      ],
+      { under: true },
+    );
+    hexa(
+      mesh,
+      R.iron,
+      [
+        pointAt(lipR - 0.02, -0.07, spoutY + 0.1),
+        pointAt(lipR + 0.12, -0.06, spoutY + 0.08),
+        pointAt(lipR + 0.12, 0.06, spoutY + 0.08),
+        pointAt(lipR - 0.02, 0.07, spoutY + 0.1),
+        pointAt(lipR - 0.02, -0.07, spoutY + 0.13),
+        pointAt(lipR + 0.12, -0.06, spoutY + 0.11),
+        pointAt(lipR + 0.12, 0.06, spoutY + 0.11),
+        pointAt(lipR - 0.02, 0.07, spoutY + 0.13),
+      ],
+      { under: true },
+    );
+  }
+}
+
+/** The keeper's yard's things, [x0, z0, x1, z1] in the lighthouse's frame - each off the tower's plinth, the keeper, the
+ *  casks, the butt and the gate's way. */
+export const KEEPER_YARD = Object.freeze({
+  shed: Object.freeze([-5.8, -1.6, -4.5, 2.4]),
+  garden: Object.freeze([-5.6, 3.7, -2.9, 5.6]),
+  boat: Object.freeze([-5.7, -5.6, -4.3, -3.0]),
+  rack: Object.freeze([-3.4, -5.9, -0.6, -5.6]),
+});
+/** THE KEEPER'S YARD: a lean-to woodshed against the left wall with the winter's firewood stacked under it, a raised bed
+ *  of greens before it, a rowing boat laid keel up on trestles with two lobster pots by it, a net hung to dry on a rail
+ *  along the back wall, the gate's piers capped with stone balls and its two leaves swung in, and the wall's head coped. */
+function keeperYard(mesh) {
+  const wall = LIGHTHOUSE.wall,
+    yard = KEEPER_YARD;
+  // the woodshed: its posts, its shingled roof falling from the wall, and its stack of logs three high
+  const [sx0, sz0, sx1, sz1] = yard.shed;
+  for (const z of [sz0 + 0.1, (sz0 + sz1) / 2, sz1 - 0.1])
+    box(mesh, R.wood, sx1 - 0.16, -YARD_SINK, z - 0.07, sx1, 1.75, z + 0.07);
+  hexa(
+    mesh,
+    R.shingle,
+    [
+      [sx0 - 0.1, 2.1, sz0 - 0.25],
+      [sx1 + 0.25, 1.72, sz0 - 0.25],
+      [sx1 + 0.25, 1.72, sz1 + 0.25],
+      [sx0 - 0.1, 2.1, sz1 + 0.25],
+      [sx0 - 0.1, 2.2, sz0 - 0.25],
+      [sx1 + 0.25, 1.82, sz0 - 0.25],
+      [sx1 + 0.25, 1.82, sz1 + 0.25],
+      [sx0 - 0.1, 2.2, sz1 + 0.25],
+    ],
+    { under: true },
+  );
+  for (let row = 0; row < 3; row++)
+    for (let col = 0; col < 4; col++) {
+      const x = sx0 + 0.2 + col * 0.26 + (row % 2) * 0.13,
+        y = 0.13 + row * 0.23;
+      if (x > sx1 - 0.25) continue;
+      for (let seg = 0; seg < 6; seg++)
+        logZ(mesh, R.wood, x, y, sz0 + 0.2 + seg * 0.62, sz0 + 0.76 + seg * 0.62, 0.115, { sides: 7 });
+    }
+  // the raised bed: its plank sides, its soil and three rows of greens
+  const [gx0, gz0, gx1, gz1] = yard.garden;
+  box(mesh, R.plank, gx0, 0, gz0, gx1, 0.32, gz0 + 0.06);
+  box(mesh, R.plank, gx0, 0, gz1 - 0.06, gx1, 0.32, gz1);
+  box(mesh, R.plank, gx0, 0, gz0, gx0 + 0.06, 0.32, gz1);
+  box(mesh, R.plank, gx1 - 0.06, 0, gz0, gx1, 0.32, gz1);
+  box(mesh, R.dirt, gx0 + 0.06, 0, gz0 + 0.06, gx1 - 0.06, 0.26, gz1 - 0.06);
+  for (let k = 0; k < 3; k++) {
+    const z = gz0 + 0.45 + k * 0.55;
+    box(mesh, R.greens, gx0 + 0.25, 0.26, z - 0.17, gx1 - 0.25, 0.52, z + 0.17, { top: R.greens });
+  }
+  // the boat, keel up on two trestles: her two sides falling from her keel to her gunwales, her stem and stern pointed
+  const [bx0, bz0, bx1, bz1] = yard.boat,
+    bxm = (bx0 + bx1) / 2,
+    keel = 1.08,
+    gun = 0.68;
+  for (const z of [bz0 + 0.45, bz1 - 0.45]) {
+    box(mesh, R.wood, bx0 + 0.05, 0, z - 0.05, bx0 + 0.15, gun, z + 0.05);
+    box(mesh, R.wood, bx1 - 0.15, 0, z - 0.05, bx1 - 0.05, gun, z + 0.05);
+    box(mesh, R.wood, bx0, gun - 0.1, z - 0.06, bx1, gun, z + 0.06);
+  }
+  const fromZ = bz0 + 0.5,
+    toZ = bz1 - 0.5;
+  for (const side of [-1, 1]) {
+    const endX = side < 0 ? bx0 : bx1;
+    hexa(
+      mesh,
+      R.hull,
+      [
+        [bxm, keel - 0.05, fromZ],
+        [endX, gun, fromZ],
+        [endX, gun, toZ],
+        [bxm, keel - 0.05, toZ],
+        [bxm, keel, fromZ],
+        [endX, gun + 0.05, fromZ],
+        [endX, gun + 0.05, toZ],
+        [bxm, keel, toZ],
+      ],
+      { under: true },
+    );
+    for (const [zend, ztip] of [
+      [fromZ, bz0],
+      [toZ, bz1],
+    ])
+      hexa(
+        mesh,
+        R.hull,
+        [
+          [bxm, keel - 0.05, zend],
+          [endX, gun, zend],
+          [bxm, gun + 0.1, ztip],
+          [bxm, keel - 0.05, ztip + (zend - ztip) * 0.3],
+          [bxm, keel, zend],
+          [endX, gun + 0.05, zend],
+          [bxm, gun + 0.15, ztip],
+          [bxm, keel, ztip + (zend - ztip) * 0.3],
+        ],
+        { under: true },
+      );
+  }
+  box(mesh, R.tar, bxm - 0.05, keel - 0.02, bz0 + 0.1, bxm + 0.05, keel + 0.08, bz1 - 0.1); // her keel
+  for (const [x, z] of [
+    [bx1 + 0.45, bz0 + 0.5],
+    [bx1 + 0.5, bz0 + 1.2],
+  ]) {
+    drum(mesh, R.hay, x, z, 10, 0.26, 0.22, 0, 0.42, R.net);
+    drum(mesh, R.wood, x, z, 10, 0.27, 0.27, 0, 0.05, R.wood);
+  }
+  // the net on its rail along the back wall: two posts, the rail, the net hung both ways from it
+  const [rx0, rz0, rx1, rz1] = yard.rack,
+    rackZ = (rz0 + rz1) / 2;
+  for (const x of [rx0, rx1]) box(mesh, R.wood, x - 0.06, -YARD_SINK, rackZ - 0.06, x + 0.06, 1.85, rackZ + 0.06);
+  box(mesh, R.wood, rx0, 1.78, rackZ - 0.04, rx1, 1.86, rackZ + 0.04, { under: true });
+  const netQuad = (/** @type {number} */ facing) =>
+    mesh.quad(
+      R.net,
+      [rx0 + 0.05, 0.25, rackZ + facing * 0.05],
+      [rx1 - 0.05, 0.25, rackZ + facing * 0.05],
+      [rx1 - 0.05, 1.8, rackZ + facing * 0.02],
+      [rx0 + 0.05, 1.8, rackZ + facing * 0.02],
+      [0, 0],
+      [(rx1 - rx0) / 0.6, 0],
+      [(rx1 - rx0) / 0.6, -2.6],
+      [0, -2.6],
+      [0, 0, facing],
+    );
+  netQuad(1);
+  netQuad(-1);
+  // the gate: its piers' ball finials and its two leaves swung in against the wall
+  for (const x of [-wall.gate, wall.gate]) {
+    drum(mesh, R.stone, x, wall.z1 - wall.t / 2, 8, 0.2, 0.2, wall.h + 0.45, wall.h + 0.53, R.stone);
+    drum(mesh, R.stone, x, wall.z1 - wall.t / 2, 8, 0.16, 0.16, wall.h + 0.53, wall.h + 0.8, R.stone);
+    drum(mesh, R.stone, x, wall.z1 - wall.t / 2, 8, 0.1, 0.04, wall.h + 0.8, wall.h + 0.92, R.stone);
+    const side = Math.sign(x);
+    box(
+      mesh,
+      R.plank,
+      x - side * 0.06 - (side < 0 ? 0 : 0.05),
+      0.08,
+      wall.z1 - wall.t - 1.1,
+      x - side * 0.06 + (side < 0 ? 0.05 : 0),
+      1.15,
+      wall.z1 - wall.t - 0.05,
+    );
+    for (const y of [0.3, 0.95])
+      box(
+        mesh,
+        R.iron,
+        side < 0 ? x + 0.05 : x - 0.13,
+        y,
+        wall.z1 - wall.t - 1.0,
+        side < 0 ? x + 0.13 : x - 0.05,
+        y + 0.05,
+        wall.z1 - wall.t - 0.15,
+      ); // proud of the leaf's both faces
+  }
+}
+
+/** THE KEEPER'S COTTAGE'S DRESS: its windows shuttered, silled and lintelled, its door framed over a stone step, two
+ *  chimney pots on its stack, a ridge of capped slates and bargeboards along its gables. */
+function cottageDress(mesh) {
+  const cottage = LIGHTHOUSE.cottage,
+    midX = (cottage.x0 + cottage.x1) / 2,
+    overhang = 0.3,
+    slope = (cottage.ridge - cottage.wallH) / (midX - cottage.x0);
+  // the yard window on the left wall (z 1.4 to 2.2) and the front window (x 3.9 to 4.7): shutters, sill, lintel
+  for (const [z0, z1] of [
+    [0.92, 1.36],
+    [2.24, 2.68],
+  ])
+    box(mesh, R.plank, cottage.x0 - 0.06, 1.0, z0, cottage.x0 - 0.02, 1.8, z1);
+  box(mesh, R.stone, cottage.x0 - 0.08, 0.86, 1.3, cottage.x0, 0.96, 2.3); // under the butt's rim
+  box(mesh, R.stone, cottage.x0 - 0.06, 1.8, 1.3, cottage.x0, 1.94, 2.3);
+  for (const [x0, x1] of [
+    [3.42, 3.86],
+    [4.74, 5.18],
+  ])
+    box(mesh, R.plank, x0, 1.0, cottage.z1 + 0.02, x1, 1.8, cottage.z1 + 0.06);
+  box(mesh, R.stone, 3.8, 0.9, cottage.z1, 4.8, 1.0, cottage.z1 + 0.14);
+  box(mesh, R.stone, 3.8, 1.8, cottage.z1, 4.8, 1.94, cottage.z1 + 0.06);
+  // the door's frame and its step
+  for (const z of [3.32, 4.4]) box(mesh, R.wood, cottage.x0 - 0.08, 0, z, cottage.x0, 2.06, z + 0.08);
+  box(mesh, R.wood, cottage.x0 - 0.08, 2.0, 3.32, cottage.x0, 2.12, 4.48);
+  box(mesh, R.stone, cottage.x0 - 0.45, 0, 3.3, cottage.x0 + 0.05, 0.1, 4.5); // its back into the wall
+  // the chimney's pots
+  for (const dx of [-0.18, 0.18])
+    drum(
+      mesh,
+      R.stone,
+      midX + dx,
+      cottage.z0 + 0.375,
+      8,
+      0.11,
+      0.09,
+      cottage.ridge + 0.9,
+      cottage.ridge + 1.22,
+      R.iron,
+    );
+  // the ridge's capping and the bargeboards along both gables' slopes
+  box(
+    mesh,
+    R.slate,
+    midX - 0.13,
+    cottage.ridge - 0.04,
+    cottage.z0 - overhang - 0.02,
+    midX + 0.13,
+    cottage.ridge + 0.1,
+    cottage.z1 + overhang + 0.02,
+  );
+  for (const z of [cottage.z0 - overhang - 0.05, cottage.z1 + overhang + 0.01])
+    for (const side of [-1, 1]) {
+      const eaveX = side < 0 ? cottage.x0 - overhang : cottage.x1 + overhang,
+        eaveY = cottage.wallH - overhang * slope;
+      hexa(
+        mesh,
+        R.wood,
+        [
+          [midX, cottage.ridge - 0.3, z],
+          [eaveX, eaveY - 0.3, z],
+          [eaveX, eaveY - 0.3, z + 0.04],
+          [midX, cottage.ridge - 0.3, z + 0.04],
+          [midX, cottage.ridge - 0.05, z],
+          [eaveX, eaveY - 0.05, z],
+          [eaveX, eaveY - 0.05, z + 0.04],
+          [midX, cottage.ridge - 0.05, z + 0.04],
+        ],
+        { under: true },
+      );
+    }
+}
+
 /** THE LIGHTHOUSE, in its own frame: renderer.createMesh's model shape (and the collider's but the guard), under
  *  PORT_ARCHIVE - all but the beacon's flames (buildLighthouseFire). Pure. */
 export function buildLighthouseModel() {
   const f = faces();
   compound(f);
   tower(f);
+  towerDress(f);
   gallery(f);
   lantern(f);
   brazier(f);
   cottage(f);
+  cottageDress(f);
+  keeperYard(f);
   return assemble(f, PORT_ARCHIVE);
 }
 /** BEACON-TOWER: THE BEACON'S FLAMES, a mesh of their own - drawn casting no shadow, since the lamp's light stands in them

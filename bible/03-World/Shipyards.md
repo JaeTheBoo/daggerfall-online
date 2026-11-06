@@ -14,6 +14,17 @@ fittings.
 - **Where** (`src/world/portSites.js`). On the town's own open ground at its seaward edge, placed on the ground the
   Stables and Wagon Yard leave (`Merchant-Yards.md`), before the Joinery. Like the yards, a port's places take no
   building record, deed or quest place.
+- **At the water** (`src/world/portShore.js` `shorePortSites`, run at the pixel's build by
+  `src/scenes/portShoreStand.js`). A place with no water within 10 m behind it is looked for again within 180 m of the
+  town's blocks: the shipyard on the shore with its back to the sea and the water within 6 m of its slipway's head, the
+  lighthouse on the coast's most open point, 30 m at least from the yard. Neither stands on a road, a camp, a grown
+  town, a town wall or the town's held ground (its buildings, fields, yards and roads). A place the shore cannot take
+  stays where it was; a town with a pinned row never moves.
+- **The platform** (`src/world/portPlatform.js`). A moved place stands on a stone floor at the highest ground under it,
+  never more than 3.6 m over the lowest, walled in sea stone down into the land on its low sides, with a coping where a
+  wall stands high. The shipyard's ways run on from its back down into the sea on sleepers and piles. A lane runs from
+  each gate to the town's roads, stamped into the ground's lines; the place's footprint keeps its trees off, and the
+  harbour keeps its ships and quays off it (`src/systems/naval/harbourKeep.js` `registerPortKeep`).
 - **The shipmaster's window** (`src/ui/shipyardWindow.js`, host half `src/scenes/shipyardHost.js`). Rows: **Ships for
   sale**, **Your fleet**, **Shipwright**, **Refits**. Ships for sale (`src/systems/shipyards.js` `SHIPYARD_HULLS`): the
   Rowboat (sold as parts into the pack), the Large Boat, the Small Ship, the Carrack and the Large Galley (sold as deeds
@@ -31,14 +42,27 @@ fittings.
   under a shipwright's hand. The player picks who joins which ship at which post (`enlistPlan`).
 - **The beacon tower** (`src/world/lighthouseModel.js`). A medieval tower of grey ashlar with string courses, slit
   windows in leaded panes, a corbel table carrying a battlemented parapet, and an open eight-arched lantern under a slate
-  cone with a fire on its head. The keeper lets the player climb to the gallery.
+  cone with a fire on its head. The keeper lets the player climb to the gallery. Its foot is battered in sea stone with
+  two buttresses on the sea side; each window has jambs, a sill and a lintel; the door has stone jambs under a
+  relieving arch, an iron-strapped leaf and a ring; spouts throw the rain clear under the gallery.
+- **The keeper's yard.** A woodshed with split logs, a raised bed of greens, an upturned boat on trestles with lobster
+  pots, a net drying on its rack, gate piers with ball finials and open leaves. The cottage has shutters, sills,
+  lintels, a framed door over a stone step, chimney pots, ridge capping and bargeboards.
+- **The yard at work** (`src/world/shipyardModel.js`). Ribbands and deck beams on the hull's frames; a shipwrights'
+  bench with a vise, a plane, a mallet, an auger and chisels, and a rack of hung tools on the fence; a grindstone in
+  its frame over a trough; horses with a frame timber and an adze in it; spare spars between the office and the hall;
+  the caulker's box and oakum; a hawser's coil and a pitch bucket by the capstan; a pennant over the office.
+- **Winter** (`src/world/portWinter.js`, `src/scenes/portHost.js` `portTable`). Each place wears its pixel's season:
+  in winter, outside a desert, its shingle and slate roofs are snow over all and its cobbles, sawdust and bed of
+  greens snow in patches (`PORT_WINTER_ARCHIVE`, painted from the summer pictures by `src/world/winterArt.js`).
 - **The lamp** (`src/scenes/portHost.js`). In the town's lantern hours (17:00 to 08:00) the beacon's fire is a scene
   light, and two beams sweep a circle every `BEAM_PERIOD_S` (14 s), seen from 2.6 km at sea. Each lighthouse's phase is
   off its key and the wall clock, the same on every client. By day, nothing.
 - **The piers** (`src/systems/naval/quays.js` `pierDress`, `src/world/quayModel.js`). Timbers under the decks and small
   fittings drawn but not collided, kept out of the gangway's lane.
 - **Found.** Each place is a row of the town's talk directory, drawn and lettered on the town map and marked on the
-  Overworld, as the yards are.
+  Overworld, as the yards are. The town map draws only the town's blocks, so a place moved to a shore outside them is
+  marked on the Overworld and named in the directory but not drawn on the town map.
 
 ## Rules
 
@@ -53,19 +77,23 @@ fittings.
 
 ## Daggerfall Unity
 
-Daggerfall has no ships for sale and no lighthouses; Come Sail Away sells a hull off a shop's shelf. The places are the
-port's own departure (SHIPYARDS, SHIPYARDS-FOUND, THE PIER'S DRESS).
+Daggerfall has no ships for sale and no lighthouses; Come Sail Away sells a hull off a shop's shelf. The places, their
+move to the shore and their platforms are the port's own departure (SHIPYARDS, SHIPYARDS-FOUND, THE PIER'S DRESS).
+Their winter follows Daggerfall's own swap to a climate's winter set (`ClimateSwaps.ApplyClimate`).
 
 ## Code and tests
 
 - `src/systems/portPlaces.js`, `src/world/portSites.js` - which towns and where
+- `src/world/portShore.js`, `src/world/portPlatform.js`, `src/scenes/portShoreStand.js` - at the water, the platforms
+  and the lanes
 - `src/systems/shipyards.js`, `src/ui/shipyardWindow.js`, `src/scenes/shipyardHost.js` - the shipmaster
 - `src/systems/crewHall.js` - the roster and signing on
 - `src/scenes/portHost.js` - the places' pool, lamp and beams
-- `src/world/shipyardModel.js`, `src/world/lighthouseModel.js`, `src/world/portArt.js`, `src/world/quayModel.js` -
-  models and art
+- `src/world/shipyardModel.js`, `src/world/lighthouseModel.js`, `src/world/portArt.js`, `src/world/portRecords.js`,
+  `src/world/quayModel.js` - models and art; `src/world/portWinter.js` - the winter pictures
 - `test/systems/shipyards1.test.js`, `test/systems/shipyards1_host.test.js`, `test/systems/shipyards1_found.test.js`,
   `test/systems/shipyards1_audit.test.js`, `test/systems/shipyards1_audit_port.test.js` - sales, fleet, hall, found and
   audit
 - `test/world/shipyards1_place.test.js` - placement
 - `test/world/beacontower.test.js` - the beacon tower
+- `test/world/portshore.test.js` - at the water, the platforms, the lanes, the keep and the winter

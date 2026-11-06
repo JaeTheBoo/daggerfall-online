@@ -210,7 +210,41 @@ function townKeep(wall, loc, rect) {
  */
 export function harbourKeep(loc, rect) {
   if (!loc || !rect) return null;
-  if (loc.capital) return capitalKeep(loc, rect);
+  const own = loc.capital ? capitalKeep(loc, rect) : townKeepOf(loc, rect);
+  const ports = _portKeeps.get((loc.mapTableData?.mapId ?? -1) >>> 0);
+  if (!ports) return own;
+  // a port's places on its shore (scenes/portShoreStand.js): their platforms in the location frame, off the footprint's corner
+  const onPort = (/** @type {number} */ x, /** @type {number} */ z) => {
+    const localX = x - rect.minX,
+      localZ = z - rect.minZ;
+    return ports.some(
+      (rect) =>
+        localX >= rect[0] - KEEP_SPARE &&
+        localX <= rect[2] + KEEP_SPARE &&
+        localZ >= rect[1] - KEEP_SPARE &&
+        localZ <= rect[3] + KEEP_SPARE,
+    );
+  };
+  return own ? (x, z) => own(x, z) || onPort(x, z) : onPort;
+}
+/** A town's own keep - a capital's, a walled town's - with no port's places, or null (scenes/portShoreStand.js reads it
+ *  in the location frame). @param {any} loc @param {{ minX: number, minZ: number, maxX: number, maxZ: number }} rect */
+export const townOwnKeep = (loc, rect) =>
+  !loc || !rect ? null : loc.capital ? capitalKeep(loc, rect) : townKeepOf(loc, rect);
+/** A walled town's own keep, or null. */
+function townKeepOf(loc, rect) {
   const wall = loc.outline?.walled ? townWallOf(loc) : null;
   return wall?.line?.length >= 3 && loc.exterior?.exteriorData ? townKeep(wall, loc, rect) : null;
+}
+/** Each port town's places on its shore, by its map id: their platforms' rects [x0, z0, x1, z1] in the location frame. */
+const _portKeeps = new Map();
+/** A port town's shore places filed for its harbour's keep (the latest few towns). @param {number} mapId @param {number[][]} rects */
+export function registerPortKeep(mapId, rects) {
+  _portKeeps.delete(mapId);
+  if (rects?.length)
+    _portKeeps.set(
+      mapId,
+      rects.map((rect) => [...rect]),
+    );
+  while (_portKeeps.size > 64) _portKeeps.delete(_portKeeps.keys().next().value);
 }

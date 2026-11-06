@@ -2962,7 +2962,7 @@
  "src/world/placeIds.js": 2,
  "src/world/placedCardTable.js": 11,
  "src/world/playerGps.js": 2,
- "src/world/portArt.js": 4,
+ "src/world/portArt.js": 3,
  "src/world/portSites.js": 14,
  "src/world/portSitesKept.js": 1,
  "src/world/prefabColliders.js": 5,
