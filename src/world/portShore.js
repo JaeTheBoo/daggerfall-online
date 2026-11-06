@@ -38,7 +38,7 @@ export const PORT_SHORE = Object.freeze({
  */
 
 /** The land's grid: each cell's ground, whether it is wet, and whether nothing may stand on it (water, held, closed). */
-function landGrid(/** @type {ShoreLand} */ land) {
+export function shoreGrid(/** @type {ShoreLand} */ land) {
   const cellM = PORT_SHORE.cell,
     [x0, z0, x1, z1] = land.bounds,
     cols = Math.max(1, Math.floor((x1 - x0) / cellM)),
@@ -103,7 +103,7 @@ const rectDistance = (/** @type {number} */ x, /** @type {number} */ z, /** @typ
   return Math.sqrt(dx * dx + dz * dz);
 };
 /** The gap between two rects [x0, z0, x1, z1] (0 where they meet). */
-const rectGap = (/** @type {number[]} */ a, /** @type {number[]} */ b) => {
+export const rectGap = (/** @type {number[]} */ a, /** @type {number[]} */ b) => {
   const dx = Math.max(b[0] - a[2], 0, a[0] - b[2]),
     dz = Math.max(b[1] - a[3], 0, a[1] - b[3]);
   return Math.sqrt(dx * dx + dz * dz);
@@ -133,7 +133,7 @@ function candidate(/** @type {string} */ kind, /** @type {number} */ x, /** @typ
 const BACK_SIDE = Object.freeze([1, 0, 3, 2]);
 
 /** The yard on the shore: the best candidate, or null. `old` the town ground's site (its distance a small pull). */
-function shipyardOnShore(/** @type {ReturnType<typeof landGrid>} */ grid, /** @type {ShoreLand} */ land, /** @type {any} */ old) {
+function shipyardOnShore(/** @type {ReturnType<typeof shoreGrid>} */ grid, /** @type {ShoreLand} */ land, /** @type {any} */ old) {
   const shore = PORT_SHORE,
     foot = PORT_FOOT.shipyard;
   let best = null,
@@ -174,7 +174,7 @@ function shipyardOnShore(/** @type {ReturnType<typeof landGrid>} */ grid, /** @t
 
 /** How many of PORT_SHORE.rays bearings from (x, z) meet the water within PORT_SHORE.open, and whether the bearing
  *  `back` ([x, z]) does. */
-function openness(/** @type {ReturnType<typeof landGrid>} */ grid, /** @type {number} */ x, /** @type {number} */ z, /** @type {number[]} */ back) {
+function openness(/** @type {ReturnType<typeof shoreGrid>} */ grid, /** @type {number} */ x, /** @type {number} */ z, /** @type {number[]} */ back) {
   const shore = PORT_SHORE;
   let count = 0;
   const meets = (/** @type {number} */ dx, /** @type {number} */ dz) => {
@@ -189,7 +189,7 @@ function openness(/** @type {ReturnType<typeof landGrid>} */ grid, /** @type {nu
 }
 
 /** The light on the coast: the best candidate apart from the yard's rect (`yard`, or null), or null. */
-function lighthouseOnShore(/** @type {ReturnType<typeof landGrid>} */ grid, /** @type {ShoreLand} */ land, /** @type {?number[]} */ yard) {
+function lighthouseOnShore(/** @type {ReturnType<typeof shoreGrid>} */ grid, /** @type {ShoreLand} */ land, /** @type {?number[]} */ yard) {
   const shore = PORT_SHORE;
   let best = null,
     bestScore = Infinity;
@@ -222,10 +222,11 @@ function lighthouseOnShore(/** @type {ReturnType<typeof landGrid>} */ grid, /** 
  * with its platform (`shore`: its floor's y, the lowest ground under it, its footprint's rect). A town's own place
  * (`pinned`: WESTHEAD-NORTH's rows) never moves. Answers fresh records, the sites' own fields kept.
  * @param {ReadonlyArray<any>} sites @param {ShoreLand} land @param {boolean} [pinned]
+ * @param {?ReturnType<typeof shoreGrid>} [grid] the land's grid, where the caller made it already
  */
-export function shorePortSites(sites, land, pinned = false) {
+export function shorePortSites(sites, land, pinned = false, grid = null) {
   if (pinned || !sites?.length) return sites.map((site) => ({ ...site }));
-  const grid = landGrid(land);
+  grid ??= shoreGrid(land);
   const wetAt = (/** @type {number} */ x, /** @type {number} */ z) => grid.isWet(x, z) || land.wet(x, z);
   const out = [];
   let yardRect = null;
