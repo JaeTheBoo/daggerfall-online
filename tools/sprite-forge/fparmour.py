@@ -33,9 +33,9 @@ from armourkit import TAU, Mesh, Outline, box, dome, faceted, keel, sleeve, soli
 SPEC = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'specs', 'WEAPON10.json')
 WRIST = fphand.WRIST
 # the slots an armour piece is made in, past the outfit's own materials: plate, a daedric seam's glow, mail, a sole's
-# or a slit's dark
-PLATE, GLOW, MAIL, DARK = range(4)
-EXTRA = ('plate', 'glow', 'mail', 'dark')
+# or a slit's dark, and a dark plate (a set's `dark_vambrace`)
+PLATE, GLOW, MAIL, DARK, SHADE = range(5)
+EXTRA = ('plate', 'glow', 'mail', 'dark', 'shade')
 BASE = 4   # where they count from among the fists' materials: past the outfit's two, the boot's and the leggings'
 
 
@@ -202,7 +202,8 @@ def _vambrace(m, s, k, r, cuff_z, start=0.035):
                       0.9 * b * sec * (1 + keel(th, kh, 0.38, math.pi / 2)) * np.sin(th),
                       np.full(len(th), zi)], axis=1) for zi, b in zip(z, base)]
     g = np.array(rows)
-    solid(m, g, 0.002, PLATE, closed=True, inward=lambda gg: np.concatenate([-gg[..., :2], np.zeros(gg.shape[:-1] + (1,))], axis=-1))
+    body = SHADE if s.get('dark_vambrace') else PLATE   # dark, its rims, flutes and rivets bright, as a dark bracer is
+    solid(m, g, 0.002, body, closed=True, inward=lambda gg: np.concatenate([-gg[..., :2], np.zeros(gg.shape[:-1] + (1,))], axis=-1))
     out = lambda row: row + np.concatenate([row[:, :2] / np.linalg.norm(row[:, :2], axis=1, keepdims=True) * 0.0012,   # noqa: E731
                                             np.zeros((len(row), 1))], axis=1)
     tube(m, out(g[0]), max(s.get('edge', 0.0), 0.002) * 0.8, PLATE, n=5, closed=True)
@@ -478,22 +479,28 @@ OUTFITS = {'Leather': ('linen', 'gauntlet'), 'Chain': ('mail_sleeve', 'mail_glov
 # climbing to its bright ones. The plate's a frame at a time (`share`): one fixed ramp flooded a frame its lamp lit
 # full on (the idle fist) and left one it lit from behind (the raised fist) at the band's floor, black under a dark dye
 METAL_GRADE = {'plate': {'share': [[1.0, 10.0, 30.0, 50.0, 70.0, 90.0, 99.0], [44.0, 56.0, 84.0, 112.0, 150.0, 196.0, 224.0]]},
+               # the dark plate wholly off the band, in its own blue-blacks to a dull blue-grey at its glints (fpforge
+               # `shade`), which no dye lifts: a light ramp's darkest step is still pale
+               'shade': {'share': [[1.0, 99.0], [44.0, 162.0]],
+                         'shade': [256.0, [[0.0, 160.0], [0.0, 1.0], [0.0, 0.35, 0.7, 1.0],
+                                           [[12, 12, 18], [28, 28, 40], [56, 56, 74], [112, 112, 134]]]]},
                'mail': {'lum': [[0.0, 20.0, 60.0, 120.0, 200.0, 255.0], [46.0, 60.0, 84.0, 116.0, 168.0, 214.0]]}}
 
 
-def _plate_material(polish=False):
+def _plate_material(polish=False, grey=0.5):
     """Plate as the forge draws a metal: grey, the lamp's light on it with a little sheen, graded onto Daggerfall's
     metal band and dyed in the game. Polished (a set's close-up `polish`), it is grey still, but a horizon is
     reflected in each face over the lamp's highlight, so its faces turn dark and bright with their slope as a
     mirror's do."""
     import materials
+    name = 'plate' if grey == 0.5 else 'shade'
     if polish:
-        return materials.polished('plate', (0.5, 0.5, 0.5), rough=0.3)
-    return materials.plain('plate', (0.5, 0.5, 0.5), metal=0.1, rough=0.45, spec=0.45)
+        return materials.polished(name, (grey, grey, grey), rough=0.3)
+    return materials.plain(name, (grey, grey, grey), metal=0.1, rough=0.45, spec=0.45)
 
 
 RING = 0.02   # a mail ring's size: five pixels on the forearm, so it reads as a ring and never as grain
-ARMOUR_CLASSES = {'plate': 5, 'mail': 5}   # plate and mail read as metal: graded grey, dyed in the game
+ARMOUR_CLASSES = {'plate': 5, 'mail': 5, 'shade': 5}   # plate and mail read as metal: graded grey, dyed in the game
 
 
 def grades(material):
@@ -510,7 +517,7 @@ def dressed(palette, material=None):
         import fpmetals
         import materials
         M = palette()
-        return {**M, 'plate': _plate_material(polish), 'glow': fpmetals._glow(), 'mail': M.get('mail') or
+        return {**M, 'plate': _plate_material(polish), 'shade': _plate_material(polish, 0.2), 'glow': fpmetals._glow(), 'mail': M.get('mail') or
                 materials.rings('mail', (0.12, 0.12, 0.12), (0.65, 0.65, 0.65), pitch=RING),
                 'dark': materials.plain('dark', (0.09, 0.05, 0.026), rough=0.75, spec=0.2)}   # a strap's, a sole's
     return more

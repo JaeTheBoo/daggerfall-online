@@ -110,7 +110,11 @@ CLOSE_UP = {
     'Steel': {'edge': 0.0045, 'knuckles': 'bar', 'cuff_rivets': 6, 'polish': True,
               'grade': {'plate': {'share': [[1.0, 10.0, 30.0, 50.0, 70.0, 90.0, 99.0],
                                             [36.0, 48.0, 72.0, 104.0, 148.0, 204.0, 236.0]]}}},
-    'Silver': {'edge': 0.004, 'keel': 0.005, 'flutes': 5, 'trimlines': True},
+    # silver polished, and graded down the band: its ramp starts at a light blue-grey, so the plate's own grade left it
+    # near white; its fluted vambrace and its trim read in its shade
+    'Silver': {'edge': 0.004, 'keel': 0.005, 'flutes': 5, 'trimlines': True, 'polish': True, 'dark_vambrace': True,
+               'grade': {'plate': {'share': [[1.0, 10.0, 30.0, 50.0, 70.0, 90.0, 99.0],
+                                             [24.0, 44.0, 58.0, 87.0, 132.0, 190.0, 224.0]]}}},
     'Elven': {'edge': 0.003, 'keel': 0.006, 'teeth': (0.016, 20), 'flutes': 7, 'trimlines': True},
     'Dwarven': {'edge': 0.005, 'rivets': 14, 'knuckles': 'studs'},
     'Mithril': {'edge': 0.0025, 'keel': 0.004, 'teeth': (0.008, 30), 'flutes': 9},

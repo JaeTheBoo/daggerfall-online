@@ -49,7 +49,7 @@ def typed(S, kind):
 AXIS = 0.8   # metres up the axis a pose aims along: every bow type's, so a short bow stands where the long bow does
 BOW_MATS = ('wood', 'wrap', 'string', 'shaft', 'fletch', 'head', 'collar', 'vein')   # the bow's and the arrow's own
 MATS = fparm.mats() + BOW_MATS
-EXTRA = ('plate', 'glow', 'mail', 'dark')   # an armour set's own, past the bow's (fparmour.py EXTRA)
+EXTRA = ('plate', 'glow', 'mail', 'dark', 'shade')   # an armour set's own, past the bow's (fparmour.py EXTRA)
 SHEETS = ('fletch',)   # two-sided: a vane is a sheet, seen from either side
 
 

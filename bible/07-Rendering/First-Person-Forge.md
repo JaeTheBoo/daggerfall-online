@@ -277,6 +277,11 @@ the first-person view.
   mirror's does, so it reads as steel and not as enamel. It is smooth as the guard's plate, with no straps or studs:
   a bar raised across the knuckles, its edges rolled bold so the light runs along them, and a few rivets round the
   cuff. Its own grade (`grade`) is darker in the shade and brighter in the glints than the plate's.
+- **Silver up close.** Silver is polished too, and graded further down the band (`grade`): its ramp starts at a light
+  blue-grey, so the plate's own grade left it near white. Its vambrace is blackened (`dark_vambrace`), as its third-person
+  bracer is dark: a dark plate (`shade`) wholly off the band, in its own blue-blacks to a dull blue-grey at its glints,
+  which no dye lifts (`fpforge.py` `shade`). Its fluted lines, bands and rivets stay silver over it, and its hand and
+  cuff are polished silver.
 - **Mail up close.** Here a ring is many pixels, so mail is drawn in rings (`materials.py` `rings`), not the
   third-person lattice. Rows of rings 2 cm across (`fparmour.py` `RING`), about five pixels on the forearm, go round
   the part, each row half a ring along from the last. Each ring is thick wire round a small hole (`WIRE`), lit along
