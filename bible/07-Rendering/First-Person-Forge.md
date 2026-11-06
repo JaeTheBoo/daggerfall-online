@@ -288,7 +288,7 @@ the first-person view.
   it. Its rims, flutes and lines are the dark plate (`dark_trim`), and the mail under its plates is graded low on the
   same gold, so each rim draws a line between plates. A spiral boss sits on a dark disc on the vambrace's back and on
   the knee's cop (`spirals`). The kick's leggings are its dark red under-cloth on the palette's copper
-  (`cloth_legs`, `ELVEN_COPPER`), as its sprite's thighs show under the scale skirt.
+  (`cloth_legs`, `ELVEN_COPPER`), as its sprite's thighs are.
 - **Mail up close.** Here a ring is many pixels, so mail is drawn in rings (`materials.py` `rings`), not the
   third-person lattice. Rows of rings 2 cm across (`fparmour.py` `RING`), about five pixels on the forearm, go round
   the part, each row half a ring along from the last. Each ring is thick wire round a small hole (`WIRE`), lit along
