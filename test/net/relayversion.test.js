@@ -35,6 +35,7 @@ export const RELAY_GRAPH = graph('server/src/index.js');
  *  Every relay this repo has shipped a law for, and the sha256 of its law that IS it (see `graph` for what the law is).
  *  Append; never edit an existing row - an old row is a historical fact about bytes that have already been deployed. */
 const LAW = {
+  world305: '2fa9a4fa271f8e295548d2d4f87d1aee3bd635ee3d76c567affdc36566018fb3',   // a relay with GAME_SERVER_FOES also drops from a seat's memory the loot the game server keeps
   world304: 'bc02502e9e2d3bc40d0aeaef87c1d46beddbc1244954665512ca19dde65e1ca2',   // a relay with GAME_SERVER_FOES hands no client a server dungeon's layout foes, keeps none in its memory, and its welcome names the server
   world303: '730253f46ca23d1ef7525ba9c3428e2cc3915b7fdfcf093edd06c871bbb482c7',   // the live event word `newera` joins LIVE_EVENTS and LIVE_EVENT_RELAY_MIN
   world302: 'c50ee1b478f9965512a3bed86b08794a4137b7d4871bf1aad29051001419649e',   // LEGIBLE (2026-10-31, world295 on its branch - re-hashed in place, undeployed - then world298 - 70c6a2dc... - then world299 - a5194f7b... - renumbered past main's world295-world301 at the merges; bible/01-Overview/Readability-Arc.md LEGIBLE 3, LEGIBLE 4; NOT YET DEPLOYED): the relay's files formatted (tools/format.mjs) and egFragLaw's comma sequence written as two statements - the same behaviour, new bytes
