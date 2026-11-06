@@ -102,7 +102,7 @@ export function readInputBatch(/** @type {any} */ frame) {
     if (dt < 0 || !Number.isInteger(bits) || bits < 0 || bits >= 1 << BITS.length) return null;
     frames.push([Math.min(dt, IN_DT_MAX), yaw, pitch, clamp(forward, -1, 1), clamp(strafe, -1, 1), bits]);
   }
-  if (frame.o != null && !(Array.isArray(frame.o) && frame.o.length === 4 && frame.o.every((v) => finite(v) && Math.abs(v) <= 1.001))) return null;
+  if (frame.o != null && !(Array.isArray(frame.o) && frame.o.length === 4 && frame.o.every((part) => finite(part) && Math.abs(part) <= 1.001))) return null;
   if (frame.j != null && !(Array.isArray(frame.j) && frame.j.length <= frames.length && frame.j.every((i) => count(i) && i < frames.length))) return null;
   if (frame.a != null && !(finite(frame.a) && frame.a >= 0 && frame.a < 1)) return null;
   const jumps = frame.j ? frame.j.slice() : null;
@@ -143,8 +143,14 @@ export function readGsHit(/** @type {any} */ frame) {
 
 const uint32 = (/** @type {unknown} */ value) => Number.isInteger(value) && /** @type {number} */ (value) >= 0 && /** @type {number} */ (value) <= 0xffffffff;
 
-/** The numbers of an effect that say what it does, which a spell's key reads. */
-const EFFECT_KEYS = Object.freeze(['type', 'subType', 'durationBase', 'durationMod', 'durationPerLevel', 'chanceBase', 'chanceMod', 'chancePerLevel', 'magnitudeBaseLow', 'magnitudeBaseHigh', 'magnitudeLevelBase', 'magnitudeLevelHigh', 'magnitudePerLevel']);
+/** The numbers of an effect that say what it does, which a spell's key reads, in the order a carried effect lists them. */
+export const SPELL_EFFECT_KEYS = Object.freeze(['type', 'subType', 'durationBase', 'durationMod', 'durationPerLevel', 'chanceBase', 'chanceMod', 'chancePerLevel', 'magnitudeBaseLow', 'magnitudeBaseHigh', 'magnitudeLevelBase', 'magnitudeLevelHigh', 'magnitudePerLevel']);
+/** The most real effects a carried spell holds: the spell maker's most. */
+export const GS_CARRIED_EFFECTS_MAX = 3;
+/** The most a carried effect's number may read. The server holds each to the spell maker's own limits. */
+const CARRIED_NUMBER_MAX = 0xffff;
+/** The most a `gain` frame gives back: past any Transfer's caster half. */
+export const GS_GAIN_MAX = 1_000_000;
 
 /**
  * A spell's key: an FNV-1a hash of what it does (its range, its element and each real effect's numbers), the same
@@ -153,35 +159,94 @@ const EFFECT_KEYS = Object.freeze(['type', 'subType', 'durationBase', 'durationM
  * @param {any} spell @returns {number}
  */
 export function spellKey(spell) {
-  let h = 0x811c9dc5;
+  let hash = 0x811c9dc5;
   const mix = (/** @type {unknown} */ value) => {
     const text = `${value ?? ''};`;
-    for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 0x01000193);
+    for (let i = 0; i < text.length; i++) hash = Math.imul(hash ^ text.charCodeAt(i), 0x01000193);
   };
   mix(spell?.rangeType);
   mix(spell?.element);
-  for (const e of spell?.effects ?? []) {
+  for (const e of Array.isArray(spell?.effects) ? spell.effects : []) {
     if (!e || !(e.type >= 0)) continue;
-    for (const k of EFFECT_KEYS) mix(e[k]);
+    for (const k of SPELL_EFFECT_KEYS) mix(e[k]);
   }
-  return h >>> 0;
+  return hash >>> 0;
 }
 
 /**
- * A spell this player released, as its `cast` frame carries it: its number `n`, its place `k` in the book and its key
- * `h` (spellKey), the eye `e` it left from and the aim `d`, made a unit here. Never the spell itself: the server finds
- * it in the record's book. Null for anything malformed.
- * @returns {{ n: number, k: number, h: number, e: number[]|null, d: number[] }|null}
+ * @typedef {{ rangeType: number, element: number, effects: object[] }} GsCarried
+ * A made spell a cast carries: its range, its element and its real effects.
  */
+
+/** A cast's `m` part (`{ r, e, f }`: the range, the element, each real effect's numbers in SPELL_EFFECT_KEYS order), or null. */
+function readCarried(/** @type {any} */ part) {
+  if (!part || typeof part !== 'object' || !(count(part.r) && part.r <= 4) || !(count(part.e) && part.e <= 4)) return null;
+  if (!Array.isArray(part.f) || part.f.length < 1 || part.f.length > GS_CARRIED_EFFECTS_MAX) return null;
+  const effects = [];
+  for (const row of part.f) {
+    if (!Array.isArray(row) || row.length !== SPELL_EFFECT_KEYS.length || !row.every((n) => Number.isInteger(n) && Math.abs(n) <= CARRIED_NUMBER_MAX)) return null;
+    effects.push(Object.fromEntries(SPELL_EFFECT_KEYS.map((key, i) => [key, row[i]])));
+  }
+  return /** @type {GsCarried} */ ({ rangeType: part.r, element: part.e, effects });
+}
+
+/**
+ * What a cast frame carries of its spell, for a server whose record may not hold it yet: a stock spell's index `s`,
+ * else a made spell's numbers `m`. Empty for a spell the frame cannot carry.
+ * @returns {{ s?: number, m?: { r: number, e: number, f: number[][] } }}
+ */
+export function carriedPart(/** @type {any} */ spell) {
+  if (!spell) return {};
+  if (count(spell.index) && spell.index < GS_SPELL_INDEX_MAX && !spell.custom) return { s: spell.index };
+  const effects = Array.isArray(spell.effects) ? spell.effects.filter((e) => e && e.type >= 0) : [];
+  const made = { r: spell.rangeType, e: spell.element, f: effects.map((e) => SPELL_EFFECT_KEYS.map((key) => e[key])) };
+  return readCarried(made) ? { m: made } : {};
+}
+
+/**
+ * @typedef {{ n: number, k: number, h: number, e: number[]|null, d: number[], o?: true, s?: number, m?: GsCarried }} GsCast
+ * A spell this player released, as its `cast` frame carries it: its number `n`, its place `k` in the book and its key
+ * `h` (spellKey), the eye `e` it left from and the aim `d`, made a unit here. `o` says a touch met a body the server
+ * does not run. The server finds the spell in the record's book. A spell bought or made since the record was saved
+ * is not there yet, so the frame carries it too (carriedPart): `s` a stock spell's index, or `m` a made spell.
+ */
+
+/** A `cast` frame as the server takes it, or null for anything malformed. @returns {GsCast|null} */
 export function readGsCast(/** @type {any} */ frame) {
   if (!frame || !count(frame.n) || frame.n > GS_CAST_N_MAX || !count(frame.k) || frame.k >= GS_BOOK_MAX || !uint32(frame.h)) return null;
-  const d = frame.d;
-  if (!Array.isArray(d) || d.length !== 3 || !d.every(finite)) return null;
-  const len = Math.hypot(d[0], d[1], d[2]);
+  const aim = frame.d;
+  if (!Array.isArray(aim) || aim.length !== 3 || !aim.every(finite)) return null;
+  const len = Math.hypot(aim[0], aim[1], aim[2]);
   if (!(len > 0.5 && len < 1.5)) return null;
   const e = frame.e;
   if (e != null && !(Array.isArray(e) && e.length === 3 && e.every((coord) => finite(coord) && Math.abs(coord) < COORD_MAX))) return null;
-  return { n: frame.n, k: frame.k, h: frame.h, e: e ? e.slice() : null, d: [d[0] / len, d[1] / len, d[2] / len] };
+  if (frame.o != null && frame.o !== 1) return null;
+  if (frame.s != null && (frame.m != null || !(count(frame.s) && frame.s < GS_SPELL_INDEX_MAX))) return null;
+  const made = frame.m == null ? null : readCarried(frame.m);
+  if (frame.m != null && !made) return null;
+  /** @type {GsCast} */
+  const cast = { n: frame.n, k: frame.k, h: frame.h, e: e ? e.slice() : null, d: [aim[0] / len, aim[1] / len, aim[2] / len] };
+  if (frame.o === 1) cast.o = true;
+  if (frame.s != null) cast.s = frame.s;
+  if (made) cast.m = made;
+  return cast;
+}
+
+/** A `gain` frame as the client takes it: what this player's Transfer gave back, `h` health and `f` fatigue. Null for anything malformed. */
+export function readGsGain(/** @type {any} */ frame) {
+  const amount = (/** @type {unknown} */ value) => value == null || (count(value) && /** @type {number} */ (value) <= GS_GAIN_MAX);
+  if (!frame || !amount(frame.h) || !amount(frame.f) || (frame.h == null && frame.f == null)) return null;
+  return { h: frame.h ?? 0, f: frame.f ?? 0 };
+}
+
+/**
+ * A `reflect` frame as the server takes it: this player turned the spell `sp` of foe `i` (`xs`: a rest's encounter)
+ * back at it, the spell a `harm` frame named. Null for anything malformed.
+ * @returns {{ i: number, sp: number, xs?: true }|null}
+ */
+export function readGsReflect(/** @type {any} */ frame) {
+  if (!frame || !servedFoe(frame) || !(count(frame.sp) && frame.sp < GS_SPELL_INDEX_MAX)) return null;
+  return { i: frame.i, sp: frame.sp, ...(frame.xs === 1 ? { xs: /** @type {true} */ (true) } : {}) };
 }
 
 /**

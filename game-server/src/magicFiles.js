@@ -13,7 +13,7 @@ const loads = new Map();
  * Null with no game files.
  * @param {{ arena2?: string|null, log?: (line: string) => void }} [opts]
  */
-export function magicFiles({ arena2 = process.env.ARENA2_PATH ?? null, log = () => {} } = {}) {
+export function magicFiles({ arena2 = null, log = () => {} } = {}) {
   if (!arena2) return Promise.resolve(null);
   let load = loads.get(arena2);
   if (!load) {

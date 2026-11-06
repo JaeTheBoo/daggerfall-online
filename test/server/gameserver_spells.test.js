@@ -1,99 +1,21 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
 import { readGsCast, readGsHarm, spellKey, GS_BOOK_MAX, GS_CAST_N_MAX } from '../../src/net/gsWire.js';
 import { playerEntity } from '../../src/characters/playerEntity.js';
 import { snapshotPlayer } from '../../src/systems/save/save.js';
 import { entityIsParalyzed } from '../../src/systems/effects.js';
 import { setEnemySpells } from '../../src/systems/enemySpells.js';
 import { EnemyCaster } from '../../src/characters/enemy/enemyCasting.js';
-import { createPlayerMagic } from '../../src/scenes/hostMagic.js';
 import { setServedCasts } from '../../src/systems/servedCasts.js';
-import { createGsMagicHost, bookPlace, castOneShot } from '../../src/scenes/gsMagicHost.js';
+import { bookPlace, castOneShot } from '../../src/scenes/gsMagicHost.js';
 import { PLAYER_TARGET } from '../../src/characters/enemy/enemyTargets.js';
 import { createGsFoesHost } from '../../src/scenes/gsFoesHost.js';
-import { loadGameFiles, dungeonLevel } from '../../game-server/src/levels.js';
-import { RoomFoes } from '../../game-server/src/foes.js';
 import { CAST_BANK, CAST_FLOOR_S, ROUND_MS, bookSpell } from '../../game-server/src/spells.js';
 import { magicFiles } from '../../game-server/src/magicFiles.js';
 import { recordStats, stockSheet } from '../../game-server/src/character.js';
 import { seatFrame, CLOSE_BAD_FRAME } from '../../game-server/src/seats.js';
-import { colliderOfPlace } from '../../game-server/src/places.js';
 import { FLIGHTS_PER_OWNER_MAX, FLIGHTS_PER_ROOM_MAX } from '../../game-server/src/missiles.js';
-
-const ARENA2 = process.env.ARENA2_PATH;
-const skip = !ARENA2 || !existsSync(ARENA2) ? 'ARENA2_PATH not set (sh tools/fetch-data.sh)' : false;
-const files = skip ? null : loadGameFiles(ARENA2);
-const CEMETERY = 'dungeon:m131233';
-const EYE = 1.7;
-
-/** The same rolls every run. */
-function seeded(seed = 7) {
-  let s = seed >>> 0;
-  return () => {
-    s = (Math.imul(s, 1664525) + 1013904223) >>> 0;
-    return s / 2 ** 32;
-  };
-}
-
-/** A floor 40 m square at y 0 and a wall across x = 3. */
-function walled() {
-  const floor = [-20, 0, -20, 20, 0, -20, 20, 0, 20, -20, 0, -20, 20, 0, 20, -20, 0, 20];
-  const wall = [3, 0, -20, 3, 4, -20, 3, 4, 20, 3, 0, -20, 3, 4, 20, 3, 0, 20];
-  const back = [3, 0, -20, 3, 4, 20, 3, 4, -20, 3, 0, -20, 3, 0, 20, 3, 4, 20];
-  return colliderOfPlace({ v: 1, room: CEMETERY, buckets: [{ key: 'floor', tris: floor }, { key: 'wall', tris: [...wall, ...back] }] });
-}
-
-/** The cemetery's foes at level 5, moved into the walled room: `at` the feet of each foe used, the rest dead. The ones
- *  used are made tough, so no spell kills one between a test's casts. */
-async function room(at, rolls = seeded()) {
-  const foes = new RoomFoes({ level: dungeonLevel(files, CEMETERY), rolls });
-  await foes.stand(5);
-  const collider = walled();
-  foes.level = { ...foes.level, collider };
-  foes.foes.forEach((f, i) => {
-    if (i >= at.length) return void (f.dead = true);
-    f.ai.collider = collider;
-    f.ai.feet[0] = at[i][0];
-    f.ai.feet[1] = at[i][1];
-    f.ai.feet[2] = at[i][2];
-    f.trailN = 0;
-    f.entity.health = f.entity.maxHealth = 500;
-  });
-  return { foes, used: foes.foes.slice(0, at.length), book: foes.spells.book };
-}
-
-/** A seat standing at `pos` whose record's book holds `spells`, every frame it is sent kept in `sent`. */
-function caster(pos, spells, rid = 'seat0001') {
-  const sheet = stockSheet();
-  sheet.level = 5;
-  sheet.magicka = 300;
-  sheet.maxMagicka = 300;
-  sheet.spells = [...spells];
-  const sent = [];
-  return { rid, name: rid, sheet, sent, send: (f) => sent.push(f), shadow: { anchored: true, motor: { pos: [...pos] } } };
-}
-
-/** A cast frame, as readGsCast hands it on, of `spell` from the seat's eye at the middle of foe `f` (or down `dir`). */
-function castOf(seat, spell, f, n = 1, dir = null) {
-  const p = seat.shadow.motor.pos;
-  const eye = [p[0], p[1] + EYE, p[2]];
-  const d = dir ?? [f.ai.feet[0] - eye[0], f.ai.feet[1] + f.ai.height / 2 - eye[1], f.ai.feet[2] - eye[2]];
-  return readGsCast({ t: 'cast', n, k: seat.sheet.spells.indexOf(spell), h: spellKey(spell), e: eye, d: unit(d) });
-}
-
-const unit = (v) => {
-  const l = Math.hypot(v[0], v[1], v[2]);
-  return [v[0] / l, v[1] / l, v[2] / l];
-};
-const fx = (type, subType, o = {}) => ({
-  type, subType, durationBase: 3, durationMod: 0, durationPerLevel: 1, chanceBase: 100, chanceMod: 0, chancePerLevel: 1,
-  magnitudeBaseLow: 4, magnitudeBaseHigh: 4, magnitudeLevelBase: 0, magnitudeLevelHigh: 0, magnitudePerLevel: 1, ...o,
-});
-/** A made spell that burns its target by touch for 5 rounds: 4 as it lands and 4 on each of the 4 rounds after. */
-const ROT = { name: 'Rot', element: 4, rangeType: 1, custom: true, effects: [fx(1, 0, { durationBase: 5 })] };
-/** A made paralysis by touch that always takes, for 5 rounds. */
-const HOLD = { name: 'Hold', element: 4, rangeType: 1, custom: true, effects: [fx(0, -1, { durationBase: 5 })] };
+import { ARENA2, skip, CEMETERY, EYE, seeded, room, caster, castOf, unit, fx, ROT, HOLD, clientRig, fly } from './spellRoom.mjs';
 
 test('gs wire: a cast names a place in the book, a key and a unit aim, and anything else is refused', () => {
   const c = readGsCast({ t: 'cast', n: 4, k: 2, h: 0xdeadbeef, e: [1, 2, 3], d: [0, 0, 1.6] });
@@ -124,14 +46,14 @@ test('gs wire: a harm carries a foe\'s spell by its index, or the player\'s own 
 });
 
 test('spells: SPELLS.STD is read once a thread by the client\'s own loader, and a record\'s stock spell resolves to it', { skip }, async () => {
-  const magic = await magicFiles();
-  assert.equal(await magicFiles(), magic, 'one load, shared');
+  const magic = await magicFiles({ arena2: ARENA2 });
+  assert.equal(await magicFiles({ arena2: ARENA2 }), magic, 'one load, shared');
   const shock = magic.spellsByIndex.get(8);
   assert.equal(shock.name, 'Shock');
   assert.ok(magic.spellsByIndex.size > 88, 'with the mods\' spells merged in, as a client\'s list has them');
   const entity = Object.assign(Object.create(Object.getPrototypeOf(playerEntity)), structuredClone({ ...playerEntity }));
   entity.spells = [shock, { ...ROT }];
-  const stats = await recordStats(JSON.stringify(snapshotPlayer(entity)));
+  const stats = await recordStats(JSON.stringify(snapshotPlayer(entity)), { arena2: ARENA2 });
   assert.equal(stats.sheet.spells[0], shock, 'the stock spell is SPELLS.STD\'s own record');
   assert.equal(stats.sheet.spells[1].name, 'Rot', 'a made spell comes whole');
   assert.equal(bookSpell(stats.sheet.spells, 1, spellKey(ROT)), stats.sheet.spells[1]);
@@ -288,36 +210,6 @@ test('spells: a hit frame\'s spell is refused - a spell lands from its cast alon
   assert.deepEqual(closed, [[CLOSE_BAD_FRAME, 'bad cast']], 'a malformed cast closes the socket');
 });
 
-/** The client's cast engine, as the dungeon hands it a foe the game server streams. */
-function clientRig({ live }) {
-  const player = {
-    isPlayer: true, level: 5, health: 50, maxHealth: 50, magicka: 200, maxMagicka: 200, skills: new Array(40).fill(50), skillUses: new Array(40).fill(0),
-    stats: { intelligence: 50, willpower: 50, endurance: 50, strength: 50, agility: 50, speed: 50, personality: 50, luck: 50 }, career: {}, activeEffects: [], items: [],
-  };
-  const touch = { name: 'Touch', index: 8, element: 4, rangeType: 1, effects: [fx(4, 0, { durationBase: 0 })] };
-  player.spells = [touch];
-  const puppet = { dead: false, ai: { feet: [0, 0, 1.5], height: 1.8 }, entity: { level: 1, health: 40, maxHealth: 40, magicka: 0, maxMagicka: 0, skills: new Array(40).fill(30), stats: { willpower: 30 }, career: {}, activeEffects: [] } };
-  const hurt = [];
-  const sent = [];
-  const modes = { mode: 'dungeon' };
-  const host = createGsMagicHost(modes, { live, send: (f) => sent.push(f) > 0, entity: player });
-  const magic = createPlayerMagic({
-    renderer: { createBillboardBatch: () => ({ origin: null }), destroyBillboardBatch: () => {} },
-    audio: { playOneShot() {}, play3d() {}, playOneShotId() {}, play3dId() {} },
-    getTexture: async () => ({ getSize: () => [16, 16], getScale: () => [0, 0] }),
-    uploadRecord() {}, uploadRecordFrame() {},
-    collider: { raycast: () => Infinity },
-    playerEntity: player,
-    playerSinks: { hurt() {}, heal() {}, drainMagicka() {}, restoreMagicka() {}, drainFatigue() {}, restoreFatigue() {}, say: () => {} },
-    say: () => {}, surfacePlayer() {},
-    foes: () => [puppet],
-    isPuppet: (f) => f === puppet,
-    foeSinks: () => ({ hurt: (n) => hurt.push(n), heal() {}, drainMagicka() {}, restoreMagicka() {}, drainFatigue() {}, restoreFatigue() {} }),
-    absorbCtx: () => ({ inside: true, day: false }),
-    rolls: () => 0.99,
-  });
-  return { player, touch, puppet, hurt, sent, host, magic, modes };
-}
 
 test('client: with the game server live a release sends its cast and still spends, no puppet takes the spell and no spell blow goes up', () => {
   const rig = clientRig({ live: () => true });
@@ -377,7 +269,7 @@ test('client: a foe\'s spell in a harm lands on this player through its own effe
     assert.equal(foesHost.harm({ t: 'harm', i: 0, dmg: 0, bk: 0, bh: spellKey(rig.touch), sl: 5 }, rig.host.landing), true);
     assert.equal(landed.length, 2);
     if (!skip) {
-      await magicFiles();
+      await magicFiles({ arena2: ARENA2 });
       rig.host.landing(readGsHarm({ t: 'harm', i: 0, dmg: 0, sp: 8, sl: 3 }))(foe, magic);
       const [spell, level, caster] = landed[2];
       assert.equal(spell.name, 'Shock', 'the foe\'s spell by its SPELLS.STD index');
@@ -389,12 +281,6 @@ test('client: a foe\'s spell in a harm lands on this player through its own effe
   }
 });
 
-/** The room's flights stepped at its own tick until none is in the air, against the seats' `bodies`. Answers the ticks. */
-function fly(foes, bodies = [], most = 200) {
-  let n = 0;
-  while (foes.shots.flights.size && n++ < most) foes.shots.step(0.05, bodies);
-  return n;
-}
 
 test('spells: a missile flies to the foe in line and lands there, and a wall stops one short of the foe behind it', { skip }, async () => {
   const { foes, used: [f, behind], book } = await room([[0, 0, 8], [7, 0, 0]]);

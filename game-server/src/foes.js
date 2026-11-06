@@ -127,7 +127,7 @@ export class RoomFoes {
     const { dungeon, location } = this.level;
     const blocks = dungeon.blocks.map((b) => ({ markers: b.layout.markers, waterLevel: b.layout.waterLevel, originX: b.originX, originZ: b.originZ }));
     const list = collectDungeonEnemies(blocks, { ...this.place, dungeonType: location.mapTableData.dungeonType, playerLevel, alternate: false });
-    this.spells.book = (await magicFiles({ log: this.log }))?.spellsByIndex ?? null;
+    this.spells.book = (await magicFiles({ arena2: this.level.arena2 ?? null, log: this.log }))?.spellsByIndex ?? null;
     const built = [];
     for (const e of list) {
       try {
@@ -482,7 +482,8 @@ export class RoomFoes {
       d: f.dead ? 1 : 0,
       a: f.a,
       m: f.ai.moving ? 1 : 0,
-      g: f.dead ? '' : (f.target?.rid ?? ''),
+      // A foe that is not hostile (a pacify turned it) names no target, so no client turns its puppet on anyone.
+      g: f.dead || f.ai.isHostile === false ? '' : (f.target?.rid ?? ''),
     };
     if (f.gender === 'female') r.x = 1;
     if (isClassEnemyId(f.t) && Number.isInteger(e.level)) r.l = Math.max(0, Math.min(FOE_LEVEL_MAX, e.level));

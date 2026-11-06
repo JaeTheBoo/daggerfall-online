@@ -164,8 +164,8 @@
   {
     "name": "SCHOOLS2-in-a-duel",
     "file": "src/systems/spell/spellPower.js",
-    "old": "export const ownSpellOnSelf = (caster, target) =>\n  !!caster?.isPlayer && !caster.peer && caster === target && !sigilDueling();",
-    "new": "export const ownSpellOnSelf = (caster, target) => !!caster?.isPlayer && !caster.peer && caster === target;",
+    "old": "export const ownSpellOnSelf = (caster, target) => ownCaster(caster) && caster === target && !sigilDueling();",
+    "new": "export const ownSpellOnSelf = (caster, target) => ownCaster(caster) && caster === target;",
     "tests": [
       "test/systems/schools_arcane.test.js"
     ]

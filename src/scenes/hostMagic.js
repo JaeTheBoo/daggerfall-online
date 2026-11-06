@@ -339,6 +339,7 @@ export function createPlayerMagic({
     castOnPlayer: (bundle, { power = false } = {}) => { if (bundle) applySpellToPlayer(bundle, castingLevel(playerEntity) ?? 1, null, { bypassSavingThrows: true, bypassChance: true, ...(power ? { powerCast: true } : {}) }); },   // AUDIT SCHOOLS: `power` - a path's rider: a merge with it takes the larger pool or chance (effects.js powerCast)
     player: () => playerEntity,
     clear: (a, b) => burstClear(collider, a, b),   // AUDIT SET M4
+    restore: (health, fatigue) => { if (health > 0) playerSinks.heal?.(health); if (fatigue > 0) playerSinks.restoreFatigue?.(fatigue); },   // what a game server says my Transfer gave me back (scenes/gsMagicHost.js gain)
     say: (line) => say?.(line),   // RVN3: a line the scene's HUD speaks (a revenant's weakness found, on the classic skin)
     sfx: (id, at) => audio?.play3d?.(id, at, 1, { maxDistance: 16 }),   // RVN3: a sound where a foe stands (its hiss)
     lairHere: (at) => { try { return lairHere?.(at) ?? null; } catch { return null; } },   // RVN7: the host's word on where a deed is done (LAIR-DOOR: or on a pixel asked)
@@ -1214,7 +1215,8 @@ export function createPlayerMagic({
       giftFx(sp, bodyMid(mine));   // IMPACTFX
       return done(true);
     }
-    servedCasts()?.cast(sp, eye, dir, readiedFree);   // the game server is told of the release; the spend and the draw stay here
+    const touched = sp.rangeType === 1 ? pickTouch(eye, dir, sp) : null;   // picked before the server is told: a touch on a body it does not run lands on none of its foes
+    servedCasts()?.cast(sp, eye, dir, readiedFree, !!touched && !servedCasts().holds(touched, isPuppet));   // the game server is told of the release; the spend and the draw stay here
     const cast = newCast(cost);   // AUDIT SCHOOLS: this release's token, carried by every landing of it
     if (sp.rangeType === 0) {
       // S7: CasterOnly applies to SELF (Balyna's Balm heals) - no
@@ -1237,7 +1239,7 @@ export function createPlayerMagic({
     }
     if (sp.rangeType === 1) {
       // The ByTouch missile's own DoTouch, on the release frame.
-      const t = pickTouch(eye, dir, sp);
+      const t = touched;
       lastCastCost = cost;
       tallyCastSkills(sp);
       surfacePlayer();
@@ -1502,7 +1504,7 @@ export function createPlayerMagic({
   }
 
   /** Whether a drawn missile stops on foe `f`: a peer's on any, a served foe's on another for an area at range alone. */
-  const drawnMeets = (m, f) => !f.dead && (!m.casterFoe || (f !== m.casterFoe && m.spell.rangeType === 4));
+  const drawnMeets = (missile, foe) => !foe.dead && (!missile.casterFoe || (foe !== missile.casterFoe && missile.spell.rangeType === 4));
 
   /** AUDIT FB1031 F2 and F3 - the bodies `m` may strike, and no other - the list flightStop's cover law reads (a body it flies
    *  through held cover open for it: a foe in a crown for a foe's bolt at me, a town defender for mine). A foe's strikes me

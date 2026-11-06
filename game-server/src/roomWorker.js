@@ -51,7 +51,7 @@ const log = (line) => {
 
 const builds = deferBuilds(levelSourceFor({ arena2, places, log }));
 const rooms = new RoomTable({ placeOf: builds.placeOf });
-const seatOf = accountUrl ? createSeatSource({ url: accountUrl, log }) : null;
+const seatOf = accountUrl ? createSeatSource({ url: accountUrl, arena2, log }) : null;
 /** @type {Map<number, any>} */
 const seats = new Map();
 

@@ -44,11 +44,13 @@ export const DESTRUCTION_POTENCY_PER_POINT = 0.01;
 /** SCHOOLS2: and every school's own - one law, one number. */
 export const SCHOOL_POTENCY_PER_POINT = DESTRUCTION_POTENCY_PER_POINT;
 
+/** A player's own caster: mine, or the record's sheet a game server casts a player's spell from (`servedCaster`, a
+ *  peer's sheet in all else), never a peer's stand-in. */
+const ownCaster = (caster) => !!caster?.isPlayer && (!caster.peer || caster.servedCaster === true);
 /** MY spell at a target the port may strengthen: a player's own (no peer's stand-in), at no player. */
-export const ownSpellAt = (caster, target) => !!caster?.isPlayer && !caster.peer && !!target && !target.isPlayer;
+export const ownSpellAt = (caster, target) => ownCaster(caster) && !!target && !target.isPlayer;
 /** SCHOOLS2: MY spell on MYSELF - my own player entity, its own caster, and no refereed fight in progress. */
-export const ownSpellOnSelf = (caster, target) =>
-  !!caster?.isPlayer && !caster.peer && caster === target && !sigilDueling();
+export const ownSpellOnSelf = (caster, target) => ownCaster(caster) && caster === target && !sigilDueling();
 
 /** MENTOR2: the climb a character FIGHTS with - the mentored value while mentoring (mentorMode.js mentoredSkill), else
  *  skillSoftcap.js climbedSkill's. What a school's potency and a weapon past 100 pay on; the foes' edge reads the real
@@ -57,8 +59,12 @@ export const fightingClimb = (entity, id) =>
   effectiveSkill(mentoredSkill(entity, masterCappedSkill(entity, entity?.skills?.[id] ?? 0, id)));
 
 /** The school past 100: 1 to 100, then 1% a point of the school's CLIMB (effective 140 at most: x1.4) - Destruction's
- *  unless `school` names another (SCHOOLS2). Online alone; MENTOR2: while mentoring, the mentored climb. */
-export function schoolPotency(caster, { online = isOnlinePage(), school = SKILLS.Destruction } = {}) {
+ *  unless `school` names another (SCHOOLS2). Online alone (a game server's player casts are online); MENTOR2: while
+ *  mentoring, the mentored climb. */
+export function schoolPotency(
+  caster,
+  { online = isOnlinePage() || caster?.servedCaster === true, school = SKILLS.Destruction } = {},
+) {
   if (!online || !caster?.isPlayer) return 1;
   const climbed = fightingClimb(caster, school);
   return climbed > SKILL_SOFT_CAP ? 1 + (climbed - SKILL_SOFT_CAP) * SCHOOL_POTENCY_PER_POINT : 1;

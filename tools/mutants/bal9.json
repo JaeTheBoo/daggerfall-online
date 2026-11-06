@@ -65,8 +65,8 @@
   {
     "name": "BAL9b-at-a-player",
     "file": "src/systems/spell/spellPower.js",
-    "old": "!caster.peer && !!target && !target.isPlayer;",
-    "new": "!caster.peer && !!target;",
+    "old": "ownCaster(caster) && !!target && !target.isPlayer;",
+    "new": "ownCaster(caster) && !!target;",
     "tests": [
       "test/systems/bal9_destruction.test.js"
     ]
@@ -74,8 +74,8 @@
   {
     "name": "BAL9b-a-peers",
     "file": "src/systems/spell/spellPower.js",
-    "old": "!!caster?.isPlayer && !caster.peer && !!target",
-    "new": "!!caster?.isPlayer && !!target",
+    "old": "!!caster?.isPlayer && (!caster.peer || caster.servedCaster === true);",
+    "new": "!!caster?.isPlayer;",
     "tests": [
       "test/systems/bal9_destruction.test.js"
     ]
