@@ -6,8 +6,8 @@ record's own size. The game wears those frames in place of Daggerfall's, dyed by
 WEAPON01.CIF, WEAPON04.CIF, WEAPON05.CIF, WEAPON08.CIF, WEAPON09.CIF and WEAPON10.CIF are forged: the staff's swings,
 the long blade every sword swings, from the tanto to the dai-katana, the mace, the battleaxe, the bow's shot, and the
 bare-handed fighter's punches and kicks. So are the climbing arms, the hands the enhanced climb draws on the wall,
-opening and closing. It is the sprite forge's workflow (`07-Rendering/Sprite-Forge.md`) turned on the first-person
-view.
+opening and closing, and the held map, our hands holding the enhanced travel map's sheet. It is the sprite forge's
+workflow (`07-Rendering/Sprite-Forge.md`) turned on the first-person view.
 
 ## How it works
 
@@ -53,6 +53,36 @@ view.
 - **The casting reference.** It keeps only the glove's texels (`reference.mjs` `castClasses`: the leather's palette
   ramps and the outline beside them). Each element's light crosses the hand in its own places, so the other archives'
   glove fills the gaps one archive's light leaves (`union`).
+- **The held map.** `specs/HELDMAP.json` forges the enhanced travel map's picture (`10-UI/Held-Map-Arc.md`), fitted to
+  Mac's painting (`public/art/held-map.png`): a parchment sheet held up before the eye in both hands
+  (`tools/sprite-forge/fpheld.py`). The hands are ours: the climbing and casting hands' own arm, its leather glove
+  over its linen sleeve, at the size they were fitted to and in their colours (`HANDS`, never fitted here). The
+  painting sets only the sheet, where the hands hold it and how they grip it.
+- **The held map's grip.** Each hand pinches the sheet's side: the edge lies in the crook between the thumb and the
+  index, the palm toward the sheet's middle. The wrist stands on the sheet's plane, so the fingers lie behind the paper
+  and only the thumb comes in front, turned in across its face; the hand's outer side shows beside the edge. The left
+  arm's wrist, its forearm's lean, reach and turn, and the hand's joints are fitted (`PLACE`, `fphand.JOINTS`). The
+  right arm is the left mirrored: the painting holds the sheet alike in both hands. The sheet stays square to the eye:
+  its key holds its turn.
+- **The held map's sheet.** Paper, not a slab: a plane cut ragged at its edge, curled a little toward the eye at its
+  sides and shaped as a kept map is. Two folds cross it off its middle and aslant, one a valley and one a ridge, each
+  a broad tent and a sharp crease (`FOLDS`). Long crinkles run across it each its own way, short wrinkles fan in from
+  each pinch (`GRIP_WRINKLES`), and one corner is dog-eared (`DOG_EAR`). Its parchment is cream, stained and grained,
+  grimed along the creases where worn, and burnt dark along its edge (`fpheld.py` `parchment`). It is graded onto the
+  painting's paper; the hands keep the climbing hands' grade (`fpforge.py` `load`).
+- **No hand through the paper.** A pinch holds the sheet in the hand's crook: the thumb before it, the fingers behind.
+  So the fit pays for every thumb point over the sheet's face that lies behind it, and every finger point before it
+  (`fpheld.py` `through`, `penalty`; `fpfit.py` takes a weapon's own `penalty`). A frame of the hold that passes
+  through the paper is never rendered.
+- **The held map's hold.** The hands rest, and now and then one of them stirs (`hold`, `HOLD_CLIPS`, `STIR`): the left
+  thumb shifts on the paper while its fingers re-grip behind it, or the right thumb slides a little along the paper
+  while its fingers shift. A stir is a few degrees, easing out from rest and back. Only the hands' joints move: the
+  arms and the sheet stay where they were fitted, and the right hand takes its own joints (`scene`'s `right`).
+- **The painting, read.** `reference.mjs` reads the painting at its own grid, a texel a 6-pixel block (`grid`), each
+  texel glove or parchment (`classes`, `tools/sprite-forge/heldClasses.mjs`): a glove is dark, dull and reaches the
+  picture's foot, where the burnt rim is as dark but saturated. The canvas ends at the painting's lowest drawn row
+  (`foot`), so our arms run on past where it cuts them. The fitter reads our whole arm as the painting's glove
+  (`fpheld.py` `READ`), since that glove runs where our sleeve does.
 - **The elements' light.** `tools/sprite-forge/fpspell.py` draws each element's light round the posed hand, from
   numbers: strands reach in from the sight's top and near edge (record 1), run down onto the fingers (2), cling round
   the hand as a net of small cells (3), gather beside the fingers (4) and are flung to the sight's middle (5), where
@@ -366,6 +396,14 @@ view.
   hands. Each layer is snapped to the player's palette and baked as the classic art is. Both hands of a cast draw the
   layers in order, the right mirrored; the spell hand beside a weapon draws them on its own side. The records are one
   size for every element, so the classic fire's small fourth record does not apply.
+- **The held map's pictures.** `fpheld.py --out public/art` renders two. The sheet alone (`held-map-forge-sheet.png`)
+  is rendered with the arms set far off, so they neither show on it nor shade it, at the painting's size. The hands'
+  hold (`held-map-forge-hands.png`) is a strip on the painting's grid, its rest and then each hand's stir, each frame
+  the hands alone where they lie nearer the eye than the sheet. So the measured `PAPER` and `THUMB_ZONES` stay true.
+  The held map paints its stage from the sheet and draws the hands over the ink (`src/ui/heldMapForge.js`
+  `ForgedHands`), texels hard: at rest a while (`HOLD_REST`, never the same twice), then one hand's stir once at
+  `HOLD_FPS`. The thumbs' boxes are read over every frame, so the ink keeps clear of a thumb wherever it goes. The
+  painting stands in until both have landed, and for good if either will not load.
 - **The running arms' frames.** They go to `public/art/run/` as `RUN_0-<k>.png`, an armour set's own beside them
   (`_Iron`, `fparmour.py --spec`). The rig lays them on the fists' art in the gauntlets' set (`src/combat/runForge.js`):
   all eight of the set's or all eight of the leather glove's, never a mix, each snapped and dyed as the fists' punch is.
@@ -378,7 +416,8 @@ view.
 
 ## Running it
 
-Blender runs as a Python module: `pip install bpy==5.2.3` (Python 3.13). Fitting needs `scipy` and `cma` beside it.
+Blender runs as a Python module: `pip install bpy==5.2.3` (Python 3.13). Fitting needs `scipy` and `cma` beside it, and
+the hand's meshes `scikit-image`.
 
 The long blade's run; the fists' is the same with `WEAPON10`, the battleaxe's with `WEAPON08`, the mace's with
 `WEAPON05`. The climbing arms' is
@@ -392,6 +431,20 @@ with `--out public/art/cast`; then the light:
 python -I tools/sprite-forge/fpspell.py --spec tools/sprite-forge/specs/CAST.json --ref /tmp/ref-CAST.json --grade
 python -I tools/sprite-forge/fpspell.py --spec tools/sprite-forge/specs/CAST.json --out public/art/cast
 ```
+
+The held map's reference is read from the painting, with no ARENA2. Its one pose is fitted, then the sheet's shape and
+the light, then the parchment is graded and both pictures rendered:
+
+```
+node tools/sprite-forge/reference.mjs tools/sprite-forge/specs/HELDMAP.json /tmp/ref-HELD.json
+python -I tools/sprite-forge/fpfit.py --spec tools/sprite-forge/specs/HELDMAP.json --ref /tmp/ref-HELD.json --jobs 1
+python -I tools/sprite-forge/fpfit.py --spec tools/sprite-forge/specs/HELDMAP.json --ref /tmp/ref-HELD.json --shape
+python -I tools/sprite-forge/fpfit.py --spec tools/sprite-forge/specs/HELDMAP.json --ref /tmp/ref-HELD.json --light
+python -I tools/sprite-forge/fpcolour.py --spec tools/sprite-forge/specs/HELDMAP.json --ref /tmp/ref-HELD.json
+python -I tools/sprite-forge/fpheld.py --out public/art
+```
+
+The held map's hold and its sheet's folds are written, not fitted: render the pictures again after changing them.
 
 The running arms have no reference: their stride is written, then rendered and dressed in every armour set:
 
@@ -524,6 +577,11 @@ DFU has no art of its own between the mods' frames and the classic ones.
   holds and moves, and the draw wearing them with the paintings standing in
 - `test/combat/castforge.test.js` - the casting frames against their catalogue and spec, the loader taking them all or
   none, and both draws wearing their layers
+- `tools/sprite-forge/fpheld.py` (the held map's sheet and grip, its pictures) and `heldClasses.mjs` (the painting
+  read); `src/ui/heldMapForge.js` - the held map's pictures, their loader and the hold (`ForgedHands`);
+  `test/ui/heldmapforge.test.js` - the spec against the painting, its classes, the sheet under `PAPER` with no hand
+  on it, every frame's thumbs in `THUMB_ZONES`, a stir moving its hand a little, the loader, the hold resting and
+  stirring once at `HOLD_FPS`, and the tables; `test/ui/heldmap.test.js` (FORGED HANDS) - the window wearing them over the painting
 - `src/combat/runForge.js` - the running arms' catalogue, a hand's frame and box in the stride, the loader;
   `test/combat/runforge.test.js` - the stride against its spec and the fists' tables, every set's frames, the loader
   taking a set whole or the glove's, and the running hands drawing them mirrored; `tools/mutants/runforge.json`
@@ -582,3 +640,8 @@ DFU has no art of its own between the mods' frames and the classic ones.
   as it was, and the Morrowind arms pump their own.
 - The enchanted files (WEAPO1xx.CIF) are not forged.
 - An artist's drawn first-person frame has no studio door.
+- The held map's outline overlaps the painting's by 0.94 at its grid. Our arms are slimmer than the painting's gauntlets
+  and wear their linen sleeves where its gloves run to the foot: the hands are ours, as every forged hand is.
+- The held map's sheet has folds and wrinkles where the painting has thin orange veins: paper, not the painting's.
+- The held map's hands wear one outfit, the leather glove over the linen sleeve. Armour is a garment more (`fparm.py`
+  `GARMENTS`), but nothing worn dresses them yet.

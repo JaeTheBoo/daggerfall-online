@@ -20,6 +20,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np  # noqa: E402
 
 import fpbow  # noqa: E402
+import fpheld  # noqa: E402
 import fpforge  # noqa: E402
 import fpmodel  # noqa: E402
 import fpstage  # noqa: E402
@@ -91,6 +92,9 @@ SHAPE_STEP.update({'haft_taper': 0.05, 'collar_h': 0.002, 'collar_r': 0.05, 'hea
 BOUNDS.update({'haft_taper': (-0.3, 0.6), 'collar_h': (0.004, 0.04), 'collar_r': (1.0, 2.5), 'head_len': (0.06, 0.3),
                'core_r': (0.008, 0.04), 'core_taper': (0.4, 1.3), **{f'f_r{k}': (0.005, 0.25) for k in range(11)},
                'f_c': (-0.08, 0.08), 'f_att': (0.0, 0.3), 'f_scale': (0.4, 2.5), 'f_tall': (0.4, 2.5)})
+SHAPE_KEYS['heldmap'] = fpheld.SHAPE_KEYS   # the held map's own (fpheld.py)
+SHAPE_STEP.update(fpheld.SHAPE_STEP)
+BOUNDS.update(fpheld.BOUNDS)
 SHAPE_STEP.update(fpbow.SHAPE_STEP)
 BOUNDS.update(fpbow.BOUNDS)
 
@@ -237,7 +241,9 @@ class Weapon:
         ids = {n: k + 1 for k, n in enumerate(self.names)}
         self.geo = {}
         for part in fpmodel.parts(self.weapon):
-            v, t, c = fpmodel.triangles(self.weapon, fpforge.CLASSES, self.S, part)
+            # a weapon may read its own materials as another class (`read`: the held map's arm as the painting's glove)
+            read = {**fpforge.CLASSES, **fpmodel.WEAPONS[self.weapon].get('read', {})}
+            v, t, c = fpmodel.triangles(self.weapon, read, self.S, part)
             m = fpmodel.triangles(self.weapon, ids, self.S, part)[2]
             key = (self.weapon, part, len(t))
             if key not in _OCCLUSION:   # a part's shape scales it, never its hollows: its occlusion is made once
@@ -275,7 +281,8 @@ def evaluate(wpn, fr, x):
     reach = max(0.0, lo - pose['depth'], pose['depth'] - hi)
     margin = wpn.S['focal'] * fpmodel.root_radius(wpn.weapon, wpn.S, fr.part) / pose['depth']
     past = sum(max(0.0, lo - pose[j[0]], pose[j[0]] - hi) for j in js for lo, hi in (j[2],))
-    return (score(img, fr, light, mat, wpn.names) - SHORT_PULL * short
+    own = fpmodel.WEAPONS[wpn.weapon].get('penalty')   # a weapon's own law of its pose (the held map: no hand through the paper)
+    return (score(img, fr, light, mat, wpn.names) - SHORT_PULL * short - (own(wpn.S, pose) if own else 0.0)
             - (0.0 if fpmodel.WEAPONS[wpn.weapon].get('root_seen') else ROOT_PULL * off_screen(*pose['base'], margin))
             - REACH_PULL * reach - JOINT_PULL * past
             - sum(w * prior_distance(x, p, js) for p, w in getattr(fr, 'priors', ())))

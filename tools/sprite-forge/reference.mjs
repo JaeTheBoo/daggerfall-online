@@ -16,6 +16,7 @@ import { readPng } from '../pngIO.mjs';
 import { TextureFile, texName } from '../../src/formats/textureFile.js';
 import { CifRciFile } from '../../src/formats/cifRciFile.js';
 import { DFPalette } from '../../src/formats/dfPalette.js';
+import { heldClasses, gridded } from './heldClasses.mjs';   // the held map's painting, read as the forge reads it
 
 /** The palette band a weapon's metal is drawn in: the band ChangeDye swaps for a metal (characters/dyes.js). */
 const METAL_BAND = [0x70, 0x7f];
@@ -155,10 +156,14 @@ if (archive && out && /\.json$/i.test(archive)) {
     process.exit(0);
   }
   const records = spec.records.map((rec) => {
-    const img = readPng(readFileSync(join(root, rec.picture)));
-    const n = img.width * img.height;
-    return { canvas: [img.width, img.height], frames: [Array.from(pictureClasses(img)).join('')],
-      rgb: [Array.from({ length: n }, (_, i) => hex(img.data, i)).join('')] };
+    const full = gridded(readPng(readFileSync(join(root, rec.picture))), rec.grid);
+    const classes = rec.classes === 'held' ? heldClasses : pictureClasses;
+    // `foot`: the canvas ends at the picture's lowest drawn row, so what the picture cuts there may run on past it
+    let rows = full.height;
+    if (rec.foot) for (rows = 0; rows < full.height && full.data.subarray(rows * full.width * 4).some((v, i) => i % 4 === 3 && v >= 128); rows++);
+    const cls = classes(full).subarray(0, full.width * rows), n = full.width * rows;
+    return { canvas: [full.width, rows], frames: [Array.from(cls).join('')],
+      rgb: [Array.from({ length: n }, (_, i) => hex(full.data, i)).join('')] };
   });
   writeFileSync(out, JSON.stringify({ archive: spec.archive, records }));
   console.log(`${spec.archive}: ${records.length} pictures -> ${out}`);
