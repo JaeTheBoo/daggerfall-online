@@ -48,12 +48,12 @@ then bent onto its own mark, its hole or the wood's far side (`aim_digit`). Last
 its palm and forearm are clear, each digit still in the wood moved the least it must be (`settle`).
 
 **How each is held.** As it is played, seen from the player's own eye, every thumb on the inside of its grip. The
-Lute is held close and low, its belly away and its bass strings uppermost, so the bowl's staves face the eye. The left
-forearm rises from below to fret near the nut: its thumb behind the neck, each fingertip on a string at the first four
-frets (`FRETTED`). The right forearm rises from the elbow at the side and bends over the upper edge, the hand over onto
-the strings (`r_elbow`, in the eye's space). The pipes' holes face away: each fingertip rests on its hole, each thumb
-under the pipe. The Recorder stands beak up, its foot down, the left hand above the right and its thumb on the thumb
-hole.
+Lute lies low and flat across the bottom of the view, the back of its bowl toward the eye, its neck out to the left.
+The left forearm rises from below to fret near the nut: its thumb behind the neck, each fingertip on a string at the
+first four frets (`FRETTED`). The right forearm rises from the elbow at the side and bends over the bowl's upper edge,
+the hand over onto the strings (`r_elbow`, in the eye's space). The Flute's holes face away. The Recorder's beak is at
+the lips, at the bottom of the view, and the pipe slants away to the right, its holes toward the eye. Both forearms
+rise from below, each fingertip on its hole, the thumbs under the pipe.
 
 **The Tambourine's hold.** Its head faces the eye. The left hand holds the rim at its lower left: its thumb on the
 head, its fingers round behind the frame. The right hand strikes the head's right half from below, clear of the left,
