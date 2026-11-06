@@ -137,7 +137,9 @@ GARMENTS = {
     'mail_sleeve': {'layer': 'arm', 'mat': 'mail', 'make': 'mail_sleeve'},
     'plate': {'layer': 'hand', 'mat': 'plate', 'make': 'plate'},
     'mail_glove': {'layer': 'hand', 'mat': 'mail', 'make': 'plate'},
-    'glove_under': {'layer': 'hand', 'mat': 'gauntlet', 'make': 'plate'},   # a plate gauntlet's glove: held still
+    # a plate gauntlet's glove, held still: dark leather (fparmour.py's), so where it shows between the plates it reads
+    # as the shade between them, not as a brown hole in the plate
+    'glove_under': {'layer': 'hand', 'mat': 'dark', 'make': 'plate'},
 }
 # what the arm wears for each armour material (tools/sprite-forge/armour.py `MATERIALS`): leather the glove and sleeve
 # it always had, chain mail, plate a vambrace and a gauntlet
