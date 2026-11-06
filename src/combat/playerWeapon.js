@@ -39,7 +39,8 @@ import {
 import { GUN_FEEL, GUN_TICK_SECONDS, thunderlockReloadSeconds, PISTOLET_FEEL } from './gun/gunFeel.js'; // FIELD-GUN7: the lab's cadence, from the one home
 import { DIRECTION_TO_STRIKE, ATTACKS_FP, sampleClip } from '../characters/anims.js';
 import { combinePose } from '../characters/animate.js';
-import { weaponTypeForItem, WEAPON_TYPES, isGunType, isPistoletType } from './fpsWeapon.js';
+import { weaponTypeForItem, WEAPON_TYPES, isGunType, isCrossbowType, isHandShooterType, isShooterType } from './fpsWeapon.js';
+import { CROSSBOW_FEEL } from './crossbowFeel.js'; // the crossbow's row on the pistol lane
 import { createPair, PAIR_TRIGGER } from './gun/pistolPair.js'; // PISTOL-PORT: a Pistolet fires on the pistol lab's own machines
 import { WEAPONS } from '../characters/weapons.js';
 import { POSES } from '../characters/poses.js';
@@ -562,8 +563,8 @@ export class PlayerWeapon {
   get gunPair() {
     return (
       this.handsMode === HANDS_MODE.Dual &&
-      isGunType(weaponTypeForItem(this.handItem('R'))) &&
-      isGunType(weaponTypeForItem(this.handItem('L')))
+      isShooterType(weaponTypeForItem(this.handItem('R'))) &&
+      isShooterType(weaponTypeForItem(this.handItem('L')))
     );
   }
   /** MIXED-PAIR (handsLaw.js gunHandOf): the hand of a blade-and-Pistolet pair that holds the gun, or null. */
@@ -612,20 +613,30 @@ export class PlayerWeapon {
       : gh
         ? this.handItem(gh)
         : (this.weapon ?? (this.sheathed ? this.handItem(this.leadHand) : null));
-    if (!isPistoletType(weaponTypeForItem(held))) {
+    const type = weaponTypeForItem(held);
+    if (!isHandShooterType(type)) {
       if (this.pistols) this._pistolsPutBy();
       return null;
     }
+    // a crossbow fires on the same lane with its own frames and clock: machines of the other kind are not its
+    const kind = isCrossbowType(type) ? 'crossbow' : 'pistolet';
+    const feel = kind === 'crossbow' ? CROSSBOW_FEEL : PISTOLET_FEEL;
+    if (this.pistols && this.pistols.kind !== kind) this._pistolsPutBy();
+    if (this._pistolsAway && this._pistolsAway.kind !== kind) this._pistolsAway = null;
     const trigger = pair ? PAIR_TRIGGER.Alternate : PAIR_TRIGGER.Single;
     if (!this.pistols) this._classicCooldown = this.machine.cooldownUntil; // AUDIT PISTOL-PORT C1: kept for the weapon put by
     this.pistols ??=
       this._pistolsAway ??
-      createPair({
-        trigger,
-        fps: PISTOLET_FEEL.fps,
-        cooldownMs: PISTOLET_FEEL.reloadMs,
-        hitFrame: PISTOLET_FEEL.hitFrame,
-      });
+      Object.assign(
+        createPair({
+          trigger,
+          fps: feel.fps,
+          cooldownMs: feel.reloadMs,
+          hitFrame: feel.hitFrame,
+          frames: feel.frames, // the crossbow's seven; the Pistolet's row names none, so its strip's
+        }),
+        { kind },
+      );
     this._pistolsAway = null;
     this.pistols.trigger = trigger;
     // AUDIT PISTOL-PORT A3: A RELOAD IS THE PISTOL'S, NOT THE HAND'S - a pistol moved to the other hand (unequipped and
@@ -648,7 +659,7 @@ export class PlayerWeapon {
     // AUDIT MIXED-PAIR L1-6: a reload under way keeps the share it has loaded - the rest loads at the new pace
     for (const h of /** @type {const} */ (['R', 'L'])) {
       const g = this.pistols[h],
-        ms = PISTOLET_FEEL.reloadMs * (h === gh ? MIXED.RELOAD : 1);
+        ms = feel.reloadMs * (h === gh ? MIXED.RELOAD : 1);
       if (g.cooldownMs === ms) continue;
       if (g.state === 'Cooling' && g.cooldownMs > 0) g._cool *= ms / g.cooldownMs;
       g.cooldownMs = ms;

@@ -2,8 +2,8 @@
   {
     "name": "MIXEDPAIR-two-of-a-kind",
     "file": "src/combat/twoHands/handsLaw.js",
-    "old": "  if (dualEligible(right) && dualEligible(left)) return HANDS_MODE.Dual;",
-    "new": "  if (dualEligible(right) && dualEligible(left) && dualGun(right) === dualGun(left)) return HANDS_MODE.Dual;",
+    "old": "    return r && l && r !== l ? HANDS_MODE.Single : HANDS_MODE.Dual;",
+    "new": "    return (r && l && r !== l) || dualGun(right) !== dualGun(left) ? HANDS_MODE.Single : HANDS_MODE.Dual;",
     "tests": [
       "test/combat/mixedpair.test.js"
     ]
@@ -92,8 +92,8 @@
   {
     "name": "MIXEDPAIR-reload-on-both",
     "file": "src/combat/playerWeapon.js",
-    "old": "        ms = PISTOLET_FEEL.reloadMs * (h === gh ? MIXED.RELOAD : 1);",
-    "new": "        ms = PISTOLET_FEEL.reloadMs * (gh ? MIXED.RELOAD : 1);",
+    "old": "        ms = feel.reloadMs * (h === gh ? MIXED.RELOAD : 1);",
+    "new": "        ms = feel.reloadMs * (gh ? MIXED.RELOAD : 1);",
     "tests": [
       "test/combat/mixedpair.test.js"
     ]
@@ -101,8 +101,8 @@
   {
     "name": "MIXEDPAIR-reload-never-reset",
     "file": "src/combat/playerWeapon.js",
-    "old": "        ms = PISTOLET_FEEL.reloadMs * (h === gh ? MIXED.RELOAD : 1);",
-    "new": "        ms = h === gh ? PISTOLET_FEEL.reloadMs * MIXED.RELOAD : g.cooldownMs;",
+    "old": "        ms = feel.reloadMs * (h === gh ? MIXED.RELOAD : 1);",
+    "new": "        ms = h === gh ? feel.reloadMs * MIXED.RELOAD : g.cooldownMs;",
     "tests": [
       "test/combat/mixedpair.test.js"
     ]

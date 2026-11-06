@@ -51,6 +51,7 @@ import { HudFlickerController } from './hudFlicker.js';   // AUDIT 28 W2d: the n
 import { lastHealthLost, lastHealthLostPercent, hudHealth } from './hudVitals.js';   // BLOOD2e: HealthLostPercent, as CameraRecoiler reads it
 import { getBool } from '../../systems/settings/settings.js';   // AUDIT 28 W2: EnableArrowCounter, BowLeftHandWithSwitching
 import { getItem, isSummoned, ARROW_TEMPLATE } from '../../systems/inventory.js';   // AUDIT 28 W2: GetItem(Arrow, priorityToConjured)
+import { isCrossbowTemplate, BOLT_TEMPLATE } from '../../characters/crossbowIds.js';
 import { EQUIP_SLOTS } from '../../systems/equip.js';   // AUDIT 28 W2: the bow hand
 import { nativeMetrics } from '../native/nativePanel.js';
 import { uiCanvas, onUiScreen } from '../uiScreen.js';   // RETRO-UI: the HUD in the pillarbox, as DFU's CustomScreenRect lays it
@@ -442,10 +443,13 @@ export function arrowCountLabel(entity, weaponSheathed, {
   leftHand = getBool('Enhancements', 'BowLeftHandWithSwitching'),
 } = {}) {
   if (!enabled || weaponSheathed) return null;
-  const slot = leftHand ? EQUIP_SLOTS.LeftHand : EQUIP_SLOTS.RightHand;
-  const held = entity?.equip?.slots?.[slot] ?? null;
-  if (!held || held.group !== 'Weapons' || !BOW_TEMPLATES.includes(held.templateIndex)) return null;
-  const arrows = getItem(entity?.items ?? [], 'Weapons', ARROW_TEMPLATE, { allowQuestItem: false, priorityToConjured: true });
+  const slots = entity?.equip?.slots;
+  const held = slots?.[leftHand ? EQUIP_SLOTS.LeftHand : EQUIP_SLOTS.RightHand] ?? null;
+  const bow = !!held && held.group === 'Weapons' && BOW_TEMPLATES.includes(held.templateIndex);
+  // the crossbow's bolts, counted the same way: in either hand, as it is one-handed and paired
+  const crossbow = !bow && [EQUIP_SLOTS.RightHand, EQUIP_SLOTS.LeftHand].some((s) => isCrossbowTemplate(slots?.[s]?.templateIndex));
+  if (!bow && !crossbow) return null;
+  const arrows = getItem(entity?.items ?? [], 'Weapons', crossbow ? BOLT_TEMPLATE : ARROW_TEMPLATE, { allowQuestItem: false, priorityToConjured: true });
   return {
     text: arrows ? String(arrows.stackCount ?? 1) : '0',
     color: (arrows && isSummoned(arrows)) ? CONJURED_ARROWS_COLOR : REAL_ARROWS_COLOR,

@@ -178,7 +178,7 @@ test('STUCK-ARROWS: THE FOUR HOSTS - the three flights pass their pool (the worl
   assert.match(ext, /new ArrowFlight\(\{ getGpuMesh, collider: \(\) => collider, effects: hitEffects, loot: droppedLoot \}\)/);
   assert.match(world, /new ArrowFlight\(\{ getGpuMesh, collider: \(\) => collider, effects: hitEffects, loot: droppedLoot, pixelKeyAt: \(\) => `\$\{playerTravelPixel\(\)\.x\},\$\{playerTravelPixel\(\)\.y\}` \}\)/);
   assert.match(modes, /new ArrowFlight\(\{ getGpuMesh: pipeline\.getGpuMesh, collider: \(\) => interiorCtx\?\.collider, effects: interiorHitEffects, loot: interiorDropped \}\)/);
-  assert.match(dun, /if \(m\.arrow && stickable\(m\)\) stickArrow\(droppedLoot, impact, _unit\);[^\n]*\n\s*retireMissile\(m\);/);
+  assert.match(dun, /if \(m\.arrow && stickable\(m\)\) stickArrow\(droppedLoot, impact, _unit, \{ weapon: m\.weapon \}\);[^\n]*\n\s*retireMissile\(m\);/);   // the weapon rides along: a crossbow's shot sticks a bolt
   assert.match(dun, /syncStuckArrowDraws\(droppedLoot, dynamicDraws, _stuckDraws, stuckArrowMesh\);[^\n]*\n\s*if \(!missiles\.length \|\| !playerFeet\) return;/, 'before the no-missile return');
   assert.match(dun, /droppedLoot: droppedLoot\._piles\.filter\(\(p\) => !p\.unsaved\)\.map/);
   for (const [name, s, fire] of [['exterior', ext, 'arrows.fire(eye, fwd'], ['world', world, 'arrows.fire(cam.pos, fwd'], ['worldModes', modes, 'interiorArrows.fire(player.eye, eyeDir()']]) {

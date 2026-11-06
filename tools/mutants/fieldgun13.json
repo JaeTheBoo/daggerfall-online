@@ -2,7 +2,7 @@
   {
     "name": "FIELD-GUN13-1-the-gun-draws-with-a-scabbard-again",
     "file": "src/combat/weapon/weaponRig.js",
-    "old": "      if (thunderlockHeld()) {\n        if (!_tlSounds) { _tlSounds = true; installGunSounds(); }\n        audio.playOneShot(heldSfx().close, heldFeel().sfxVolume * 0.95, gunPitch(undefined, heldFeel()));\n      } else {\n        audio.playOneShot(equipSoundFor(playerWeapon.weapon) ?? SOUND.DrawWeapon);\n      }",
+    "old": "      if (thunderlockHeld() && !crossbowHeld()) {   // a crossbow is drawn as a bow is (equipSoundFor)\n        if (!_tlSounds) { _tlSounds = true; installGunSounds(); }\n        audio.playOneShot(heldSfx().close, heldFeel().sfxVolume * 0.95, gunPitch(undefined, heldFeel()));\n      } else {\n        audio.playOneShot(equipSoundFor(playerWeapon.weapon) ?? SOUND.DrawWeapon);\n      }",
     "new": "      audio.playOneShot(equipSoundFor(playerWeapon.weapon) ?? SOUND.DrawWeapon);",
     "tests": [
       "test/systems/thunderlock.test.js"

@@ -96,6 +96,17 @@ const PUBLIC_ALLOWLIST = new Map([
   ['public/art/gun-idle.png', "OURS - Mac's own weapon art for the gun lab (2026-09-19); no ARENA2 pixel in it"],
   ['public/art/gun-fire-sheet.webp', "OURS - Mac's own six-frame fire sheet for the gun lab (2026-09-19); no ARENA2 pixel in it"],
   ['public/art/hearth-offering.png', "OURS - the owner's own picture of the Hearth Offering at a door, a carved pumpkin on a stool under a lantern (OFFERING-ART, 2026-10-28), its pixels unchanged; no ARENA2 pixel in it"],
+  // the crossbow's frames: the owner's Crossbows Pack 1, Mithril's rendered from the owner's Crossbows.blend through the
+  // pack's own camera; each cell's stock past the frame's edge rendered from the same .blend
+  ...['iron', 'steel', 'silver', 'elven', 'dwarven'].map((m) => [`public/art/crossbow/crossbow-${m}.png`, "OURS - the owner's own crossbow frames (Crossbows Pack 1) laid side by side with their pixels unchanged, each stock carried past the frame's edge in a render of the owner's Crossbows.blend; no ARENA2 pixel in it"]),
+  ['public/art/crossbow/crossbow-mithril.png', "OURS - the Mithril crossbow of the owner's Crossbows.blend, rendered through the pack's own camera and frames, its stock past each frame's edge; no ARENA2 pixel in it"],
+  // the crossbow's pictures, rendered from above out of the owner's Crossbows.blend, a metal apiece
+  ...['iron', 'steel', 'silver', 'elven', 'dwarven', 'mithril'].flatMap((m) => [
+    [`public/art/crossbow/crossbow-icon-${m}.png`, "OURS - the owner's Crossbows.blend rendered from above, scaled by area to the inventory's size; no ARENA2 pixel in it"],
+    [`public/art/crossbow/crossbow-doll-${m}.png`, "OURS - the same render hung muzzle down, the fist's gap cut across its stock (the right hand's doll layer); no ARENA2 pixel in it"],
+    [`public/art/crossbow/crossbow-doll-left-${m}.png`, "OURS - crossbow-doll mirrored (the left hand's doll layer); no ARENA2 pixel in it"],
+  ]),
+  ['public/art/crossbow/bolt-icon.png', "OURS - the bolt of the owner's Crossbows.blend rendered from above, scaled by area to an arrow's size; no ARENA2 pixel in it"],
   ['public/art/pistol-frames.png', "OURS - the owner's own six fire frames for the pistol lab (2026-10-21), laid side by side with their pixels unchanged; no ARENA2 pixel in it"],
   ['public/art/pistolet-icon.png', "OURS - the owner's own Dwarven Pistolet sprite (PISTOLET, 2026-10-21), its 24x17 pixels recovered from the owner's screenshot; the inventory picture as it is; no ARENA2 pixel in it"],
   ['public/art/pistolet-paperdoll.png', "OURS - pistolet-icon.png with the fist's gap cut across its grip, flipped left to right and tilted barrel-down toward the other hand (RotSprite, no new colour) by tools/pistoletArt.mjs (the right hand's doll layer); no ARENA2 pixel in it"],

@@ -57,7 +57,7 @@ at Speed 100 as at 50); the Morrowind arms; the techniques and martial paths; on
 - `Weapon-Widget.md`, `Shield-Widget.md`, `Diverse-Weapons.md`, `Physical-Combat-Overhaul.md`,
   `Readied-Spellcasting-Hands.md` - the combat mods
 - `Dwarven-Thunderlock.md`, `Dwarven-Pistolet.md`, `Gun-Lab.md`, `Pistol-Lab.md` - guns
-- `Arrow-Supply.md`, `Hand-Wraps.md` - arrows, hand wraps
+- `Arrow-Supply.md`, `Hand-Wraps.md`, `Crossbow.md` - arrows, hand wraps, the crossbow
 
 ## Code and tests
 

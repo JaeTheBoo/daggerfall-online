@@ -65,6 +65,8 @@ export const PSEUDO_ARCHIVES = Object.freeze([
   N(560, 'characters/thunderlockIds.js', 'THUNDERLOCK_ARCHIVE', 'mod', "the Thunderlock's weapon art"),
   N(561, 'characters/thunderlockIds.js', 'PELLET_ARCHIVE', 'mod', "the Thunderlock's pellets"),
   N(562, 'characters/thunderlockIds.js', 'PISTOLET_ARCHIVE', 'mod', "the Dwarven Pistolet's art"),
+  N(564, 'characters/crossbowIds.js', 'CROSSBOW_ARCHIVE', 'mod', "the crossbow's icons and paper-doll pictures"),
+  N(565, 'characters/crossbowIds.js', 'BOLT_ARCHIVE', 'mod', "the crossbow bolt's icon"),
   N(
     1800,
     'characters/dwarvenDragonId.js',

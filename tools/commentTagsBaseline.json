@@ -1647,7 +1647,7 @@
  "src/systems/item/itemInfo.js": 96,
  "src/systems/item/itemJunk.js": 1,
  "src/systems/item/itemKinds.js": 3,
- "src/systems/item/itemLaw.js": 52,
+ "src/systems/item/itemLaw.js": 51,
  "src/systems/item/itemLock.js": 1,
  "src/systems/item/itemLook.js": 3,
  "src/systems/item/itemPowers.js": 5,
