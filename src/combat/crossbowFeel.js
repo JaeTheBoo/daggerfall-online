@@ -44,6 +44,7 @@ export const CROSSBOW_FEEL = Object.freeze({
   flashRange: 0,
   alphaCut: 128, // the screen quad's 0.5
   boltTip: Object.freeze({ x: 109, y: 92 }), // where the laid bolt's head sits on the rest frame, in its own pixels
+  pairOut: 28, // in a pair each slides this many design pixels toward its own edge, so the two prods never meet
   widget: Object.freeze({
     'Offset.Speed': 1,
     'Bob.Length': 146,

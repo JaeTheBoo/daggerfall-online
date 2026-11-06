@@ -79,6 +79,6 @@ export async function loadCrossbowArt(
     unionBox: { x: 0, y: 0, w: union.w * scale, h: union.h * scale },
     native: { w: union.w, h: union.h },
     muzzle,
-    pose: { widthPct: anchorW / 320, raise: CROSSBOW_FEEL.raise, offset: CROSSBOW_FEEL.offset },
+    pose: { widthPct: anchorW / 320, raise: CROSSBOW_FEEL.raise, offset: CROSSBOW_FEEL.offset, pairOffset: -CROSSBOW_FEEL.pairOut / 320 },
   };
 }

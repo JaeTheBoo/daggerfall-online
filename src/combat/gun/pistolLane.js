@@ -110,7 +110,7 @@ export function createPistolLane() {
         anchor: art.anchor,
         union: art.unionBox,
         widthPct: art.pose.widthPct,
-        offset: art.pose.offset ?? 0,
+        offset: (art.pose.offset ?? 0) + (pistols.hands().length === 2 ? (art.pose.pairOffset ?? 0) : 0), // a pair's own place (the crossbow's, out of the other's way)
         raise: art.pose.raise,
         heightPx: art.anchor.h,
         flip: flipFor(pistols, h, leftHanded),

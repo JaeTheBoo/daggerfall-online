@@ -24,7 +24,8 @@ everything else is rendered from the owner's `Crossbows.blend`.
   Each cell is the owner's 218x156 frame with its pixels unchanged, and the stock past its right and bottom edges
   rendered from the .blend through the same camera. The anchor is the rest frame's own box, so a bob or a slide never
   shows a cut edge. The frames draw the reload, so the crossbow is not lowered while it reloads. It has no flash and
-  lights nothing.
+  lights nothing. In a pair each crossbow stands 28 design pixels further toward its own edge (`pairOut`), so the two
+  prods never meet in the middle; one alone stands where the owner drew it.
 - **The sounds** are Daggerfall's own: the bow's loose for the shot, the bow's equip as the prod is spanned, a short
   blade's equip as the bolt is laid. Drawn, it sounds as a bow.
 - **The bolts.** A shot spends a bolt (`ammoTemplateFor`). A bolt that strikes a foe lodges in its pack as an arrow

@@ -21,6 +21,7 @@ import { PlayerWeapon, handDesc } from '../../src/combat/playerWeapon.js';
 import { createPistolet } from '../../src/systems/pistolet.js';
 import { CROSSBOW_FEEL, CROSSBOW_STRIP, CROSSBOW_SFX, crossbowStripFile } from '../../src/combat/crossbowFeel.js';
 import { crossbowFrames, loadCrossbowArt } from '../../src/combat/crossbowArt.js';
+import { createPistolLane } from '../../src/combat/gun/pistolLane.js';
 import { createWeapon } from '../../src/combat/enemyEquipment.js';
 import { customItemsForGroup, inventoryItemImage } from '../../src/systems/item/itemTemplates.js';
 import { spendAmmoFor, ammoCountFor } from '../../src/systems/inventory.js';
@@ -225,4 +226,21 @@ test('the item law knows both, in the Weapons group', () => {
 test('the layered body holds it as it holds a gun - drawn as its own shape, loosed from the hip', () => {
   assert.equal(layeredWeaponOf(createCrossbow({ material: 3 })), 'xb3');
   assert.ok(isGunCode('xb3'));
+});
+
+test('a pair stands apart: each crossbow slides toward its own edge, so the two prods never meet; one alone stands where the owner drew it', async () => {
+  const renderer = { uploadTexture: (_k, key) => key };
+  const art = await loadCrossbowArt(renderer, { material: 1, fetch: async (f) => readFileSync(`public/${f}`), decode: async (b) => readPng(b) });
+  const lane = createPistolLane();
+  const pair = pairWeapon(createCrossbow(), createCrossbow());
+  runFor(pair, 0.1, () => pair.pistols && lane.step(1 / 60, pair.pistols, { feel: CROSSBOW_FEEL }));
+  const canvas = { width: 1280, height: 800 };
+  const r = lane.rect(pair.pistols, 'R', art, canvas).anchorRect, l = lane.rect(pair.pistols, 'L', art, canvas).anchorRect;
+  assert.ok(l.x + l.w < r.x, `the left ends at ${(l.x + l.w).toFixed(0)}, the right begins at ${r.x.toFixed(0)}`);
+  const gap = (r.x - (l.x + l.w)) / canvas.width;
+  assert.ok(gap > 0.05, `and a clear gap between them (${(gap * 100).toFixed(1)}% of the screen)`);
+  const one = pairWeapon(createCrossbow(), null);
+  runFor(one, 0.1, () => one.pistols && lane.step(1 / 60, one.pistols, { feel: CROSSBOW_FEEL }));
+  const alone = lane.rect(one.pistols, 'R', art, canvas).anchorRect;
+  assert.ok(Math.abs(alone.x + alone.w - canvas.width) < 2, 'one alone sits at the corner, as drawn');
 });
