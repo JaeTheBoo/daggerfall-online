@@ -9,6 +9,8 @@
 //   - the look: a kick the boots' set and dye, a punch the gauntlets', nothing worn the frames as they were
 //   - the studio: a set's frame is a first-person frame of its own; the forge's frames are asked a set a record
 //   - (ARENA2) the loader asks each record the set it shows and dyes it by that piece's metal
+//   - the guilds' sets (tools/sprite-forge/armour.py GUILDS): a frame for each of the file's frames, in their own
+//     colours, never grey
 //
 // The pictures the tests make are their own (tools/pngIO.mjs): no game data.
 import '../modsOff.js';
@@ -76,6 +78,33 @@ test('FA1: each armour set has its own frame for each of the fists\' frames, at 
       assert.ok(plateGrey > 1000, `${set}: its gauntlets' plate is grey, the metal the dye recolours (${plateGrey})`);
       assert.ok(bootGrey > 1000, `${set}: its boots' plate is grey too (${bootGrey})`);
     }
+  }
+});
+
+// the guilds' own sets, outfits rather than metals: drawn in their own colours, so no dye touches them
+const GUILD_SETS = ['Thieves'];
+
+test('FA6: each guild\'s set has its own frame for each of the fists\' frames, at its size, hard-edged, never grey', () => {
+  const names = new Set(readdirSync(folder));
+  for (const set of GUILD_SETS) {
+    let greys = 0, differs = 0;
+    for (const { r, f, rec } of frames) {
+      const at = `${spec.archive}_${r}-${f}_${set}`;
+      assert.ok(names.has(`${at}.png`), `${at} is in the folder`);
+      const p = png(at), shared = png(`${spec.archive}_${r}-${f}`);
+      assert.deepEqual([p.width, p.height], rec.canvas, at);
+      let opaque = 0;
+      for (let i = 0; i < p.data.length; i += 4) {
+        assert.ok(p.data[i + 3] === 0 || p.data[i + 3] === 255, `${at}: alpha ${p.data[i + 3]}`);
+        if (!p.data[i + 3]) continue;
+        opaque++;
+        if (grey(p.data, i)) greys++;
+      }
+      assert.ok(opaque > 40, `${at} draws`);
+      if (p.data.some((v, i) => v !== shared.data[i])) differs++;
+    }
+    assert.equal(greys, 0, `${set}: in its own colours, never grey, so no dye touches it`);
+    assert.ok(differs > frames.length / 2, `${set}: its frames are its own (${differs} of ${frames.length} differ)`);
   }
 });
 
