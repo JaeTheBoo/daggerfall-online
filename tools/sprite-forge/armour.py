@@ -84,7 +84,8 @@ STYLE = {
     'Dwarven': {'under': ('cloth', (44, 30, 58)), 'sash': (64, 38, 84), 'gap': 0.014, 'thick': 0.007, 'lames': 3,
                 'edge': 0.007, 'muscle': 0.7, 'gorget': True, 'collar': True, 'helm': 'dwarven', 'mask': True,
                 'toe': 'square', 'stud_rows': 3, 'bands': (1.435, 1.255), 'greave_bands': True,
-                'paul': {'make': 'round', 'size': 1.18, 'lames': 2, 'ridge': True, 'boss': True}},
+                'paul': {'make': 'round', 'size': 1.3, 'lames': 3, 'ridge': True, 'boss': True, 'haute': 0.05,
+                         'stretch': (1.3, 1.2, 0.8), 'mantle': 0.03}},
     'Mithril': {'under': 'mail', 'keel': 0.006, 'gap': 0.01, 'thick': 0.005, 'lames': 2, 'edge': 0.005,
                 'muscle': 0.6, 'helm': 'winged_tall', 'toe': 'point',
                 'paul': {'make': 'swept', 'size': 0.92, 'lames': 4, 'point': True, 'ridge': True}},
@@ -884,6 +885,17 @@ def pauldrons(parts, fit, mat):
                       closed=False, inward=lambda g: -np.broadcast_to(side_n, g.shape))
             else:
                 tube(m, _crest(c, radii, R, 0.004, reach), 0.0055, S_TRIM, n=6)
+        if p.get('haute'):   # a haute-piece: a lip standing up along the crown's inner side, front to back by the neck,
+            out_dir = x * (R @ np.array([1.0, 0.0, 0.0]))   # its top flared out and rolled (the dwarves')
+            th = np.linspace(mid + math.pi - 1.3, mid + math.pi + 1.3, 17)
+            la = 1.05
+            on = np.stack([math.cos(la) * np.cos(th), math.cos(la) * np.sin(th), np.full(len(th), math.sin(la))], axis=1)
+            base = c + (on * radii) @ np.asarray(R).T
+            rise = p['haute'] * np.sin(np.linspace(0.12, math.pi - 0.12, len(th))) ** 0.35
+            top = base + np.outer(rise, [0.0, 0.0, 1.0]) + np.outer(0.5 * rise, out_dir)
+            solid(m, np.stack([base, (base + top) / 2 + np.outer(0.05 * rise, -out_dir), top], axis=1), thick,
+                  S_PLATE, closed=False, inward=lambda g: np.broadcast_to(out_dir, g.shape))
+            tube(m, top, max(rim, 0.006), S_TRIM, n=6)
         if s.get('flutes'):   # flutes fanning down from the crown
             for lo in np.linspace(lon[0] + 0.45, lon[1] - 0.45, s['flutes']):
                 tube(m, _on_shell(c, radii, R, np.linspace(lat[0] + 0.15, 1.15, 9), lo, 0.0025), 0.0025, S_TRIM, n=5)
