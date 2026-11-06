@@ -484,7 +484,8 @@ def skirt(body, mats, name, top=WAIST_Z - 0.02, hem=0.1, flare=0.1, folds=12, be
     one side."""
     import drape
     panels = [(-math.pi + 0.35, math.pi - 0.05)] if slit else None
-    out = [drape.Skirt(name, mats, top, hem, ease=ease, flare=flare, folds=folds, panels=panels)]
+    out = [drape.Skirt(name, mats, top, hem, ease=ease, flare=flare, folds=folds, panels=panels,
+                       cinch=0.004 if belted else None)]   # a belt draws its top in to the waist
     return out + (belt(body, mats, f'{name}_belt', z=top - 0.005) if belted else [])
 
 
@@ -511,8 +512,9 @@ def robe(body, mats, name, hooded=False, sleeves='bell', hem=0.3, belted=True, s
     the feet; hooded, or (a priest's) with a band of stripes down its front from the collar to the hem."""
     import drape
     out = shirt(body, mats, f'{name}_top', 'long', 'round', hem=WAIST_Z - 0.08, lace=False, band='over')
-    skirt_ = drape.Skirt(f'{name}_skirt', mats, WAIST_Z, hem, ease=0.016, flare=0.05, folds=12, fold_depth=0.13,
-                         cinch=0.004)   # drawn in at the waist by its cord
+    # drawn in at the waist by its cord; heavy wool, so it falls back in below a knee and its hem swings little
+    skirt_ = drape.Skirt(f'{name}_skirt', mats, WAIST_Z, hem, ease=0.012, flare=0.02, folds=12, fold_depth=0.09,
+                         cinch=0.004, fall=0.93)
     out += [skirt_]
     if stripes:   # the band down the front: on the chest a strip of the shell, on the skirt a panel over its front
         out += [worn(body, mats, f'{name}_stripe', {'torso': lambda p: np.maximum(
@@ -520,7 +522,8 @@ def robe(body, mats, name, hooded=False, sleeves='bell', hem=0.3, belted=True, s
                      np.maximum(WAIST_Z - 0.1 - p[:, 2], p[:, 2] - (NECK_Z - 0.04)))},
                      BAND['over'] + 0.004, roll=0.0018, roll_slot=SLOT['accent'], slots=_all(SLOT['accent']))]
         out += [drape.Skirt(f'{name}_stripes', [mats[SLOT['accent']]] + list(mats[1:]), WAIST_Z, hem + 0.01,
-                            ease=0.026, flare=0.085, folds=13, fold_depth=0.15, panels=[(-0.16, 0.16)], cols=12)]
+                            ease=0.022, flare=0.055, folds=13, fold_depth=0.11, panels=[(-0.16, 0.16)], cols=12,
+                            fall=0.93)]   # just outside the robe's skirt, falling as it falls
     if sleeves == 'bell':
         out += [drape.Bell(f'{name}_sleeve_{s}', mats, s, start=ELBOW_Z + 0.06, length=0.26, ease=0.012, flare=0.035)
                 for s in 'LR']
@@ -548,7 +551,7 @@ def gown(body, mats, name, sleeve='puff', neck='square', hem=0.1, flare=0.13, fo
     out = shirt(body, mats, f'{name}_bodice', s, neck, hem=WAIST_Z - 0.06, lace=False, band='shirt', puff=puff,
                 off_shoulder=sleeve == 'none')
     return out + [drape.Skirt(f'{name}_skirt', mats, WAIST_Z - 0.02, hem, ease=0.016, flare=flare, folds=folds,
-                              fold_depth=0.2, rows=22, cols=96)]
+                              fold_depth=0.2, rows=22, cols=96, cinch=0.006)]   # gathered close at the waist
 
 
 def collar(body, mats, name, apron=False):

@@ -265,10 +265,17 @@ garment's design is the forge's own.
   than cloth falls. A stride pushes a skirt out and a cloak back, and the cloth never cuts what it covers. The middle
   it lies round is smoothed down it, and a cloak's is held below the shoulder blades, so the cloak falls straight to
   its hem. What it clears is each hull widened over its neighbours and smoothed, so no band runs across the cloth.
+- **Skirts.** A skirt hangs over the hips and legs below its own top at rest, never over a torso leaning out over
+  it, and over the feet only where its hem reaches the ankle. Its waist hugs the waist: its top rows are neither
+  widened nor smoothed toward the hips below. A belt or a cord draws a skirt's top in (`cinch`), and a gown's is
+  gathered close. A robe is heavy wool: it falls back in sooner below a knee (`fall`), with a small flare.
+- **Cloaks.** A cloak's top lies on the shoulders, each point resting on what is under it and falling off past a
+  shoulder's edge (`FALL_OFF`). Down to the shoulder blades it is no wider than the shoulders' joints, or the
+  pauldrons over armour, so it hangs from the neck and never stands out as a yoke. An arm raised comes out from
+  under it. Below, its edges stop short of each arm, and it rides over an arm swung back into it, never tucked
+  between the arm and the body.
 - **Drapes and the arms.** Over the arms and feet a drape hangs clear of the clothes worn with it (`envelope`), since
-  there no order weighs. A skirt lies just inside a hanging arm, and a bell sleeve is sewn to the sleeve under it. A
-  cloak's edges stop short of each arm, and it rides over an arm only when one swings in behind the back. A robe's
-  skirt is drawn in at the waist by its cord.
+  there no order weighs. A skirt lies just inside a hanging arm, and a bell sleeve is sewn to the sleeve under it.
 - **Each band** lies outside the one under it: tights, then trousers, boots, shirts, tunics and vests, then belts.
   Each garment is three layers: its shells (`<garment>`), its drapes over the body (`<garment>_drape`), and its drapes
   over armour (`<garment>_plated`), which hang clear of every armour set at once. A cloak has two more:
@@ -291,7 +298,7 @@ Each texel then lands on the nearest step of their clothing band (`CLOTH_BAND`),
 Darker than the band's foot, in a crease or patch of three pixels or more (`CREASE`), it is shadow: kept in the
 palette's blacks, which no dye touches. A lone dark dot stays on the band's foot. An accent's cloth takes the same
 grade in its own colour, and the clothes' leather takes the armour's (`LEATHER_GRADE`). A formal cloak's fur is one
-soft roll swelling in a few lumps (`drape.py` `Fur`), as the armour's is.
+soft mantle round the neck and over the shoulders, swelling in a few lumps (`drape.py` `Fur`), as Daggerfall's is.
 
 Every garment takes its item's dye, its leather too (the owner's). This departs from Daggerfall, which draws its vest,
 sash, kimono, trousers, breeches, Khajiit suit, straps and footwear in fixed colours, outside the band DFU's

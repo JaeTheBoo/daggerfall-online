@@ -163,8 +163,11 @@ class Drape:
 
 
 ARM = (1, 2)   # anatomy.PIECES' arms
+FEET_Z = 0.22   # at rest, the top of a shoe: only a skirt's stations below it hang clear of the feet
 UPPER_ARM_Z = 1.2   # at rest, above the elbow
 SHOULDER_CAP_Z = 1.40   # at rest, the shoulders' caps: a cloak lies over them
+FALL_OFF = 1.4   # how steeply cloth falls past what holds it up: a cloak's top off a shoulder's edge (rise over run)
+SHOULDERS = 0.18   # the share of a cloak's length down to below the shoulders' caps: the rows that lie on them
 
 
 def arm_points(fighter, side, names=None, rigid=()):
@@ -190,11 +193,12 @@ def arm_points(fighter, side, names=None, rigid=()):
     return np.concatenate(pts) if pts else np.zeros((0, 3))
 
 
-def posed_points(fighter, names=None, rigid=(), arms='none', feet=True):
+def posed_points(fighter, names=None, rigid=(), arms='none', feet=True, below=None):
     """The posed points the cloth hangs over: the body's skins (those named, or every one) and the rigid parts whose
     names start with `rigid`, all in the world as they stand. `arms`: 'none' leaves the arms out (a skirt hangs from
     the hips, the hands swing outside it), 'upper' keeps them above the elbow (a cloak lies over the shoulders and the
-    upper arms), 'all' keeps them."""
+    upper arms), 'all' keeps them. `below`: only what lies below that height at rest (a skirt hangs over the hips and
+    the legs, never over a torso leaning out over it)."""
     from body import coords
     pts = []
     for sk in fighter.skins:
@@ -207,6 +211,8 @@ def posed_points(fighter, names=None, rigid=(), arms='none', feet=True):
             if arms != 'all':
                 above = {'none': np.inf, 'caps': SHOULDER_CAP_Z, 'upper': UPPER_ARM_Z}[arms]
                 keep &= ~arm | (sk.rest[:, 2] > above)
+            if below is not None:
+                keep &= sk.rest[:, 2] < below
             co = co[keep]
         pts.append(co)
     # the armour a drape hangs over: a skirt the body's own (never what the arms carry), a cloak the shoulders' too
@@ -215,6 +221,8 @@ def posed_points(fighter, names=None, rigid=(), arms='none', feet=True):
                'upper': ('pelvis', 'spine', 'chest', 'thigh_L', 'thigh_R', 'shin_L', 'shin_R', 'foot_L', 'foot_R',
                          'clav_L', 'clav_R', 'uarm_L', 'uarm_R'),
                'all': None}[arms]
+    if below is not None and carried is not None:   # under a skirt: the hips' armour and the legs', never the chest's
+        carried = tuple(j for j in carried if j != 'chest')
     for ob, joint in fighter.parts:
         if carried is not None and joint not in carried:
             continue
@@ -239,9 +247,10 @@ class Skirt(Drape):
     all round) leaves it open: a tabard's panels, a split skirt."""
 
     def __init__(self, name, mats, top, hem, ease=0.012, flare=0.12, folds=12, fold_depth=0.18, rows=18, cols=72,
-                 over=None, rigid=('armour_',), panels=None, thick=0.003, cinch=None):
-        """`cinch`: its ease at the top, drawn in by a belt or a cord, opening to `ease` a little below."""
-        self.top, self.hem, self.ease, self.flare, self.cinch = top, hem, ease, flare, cinch
+                 over=None, rigid=('armour_',), panels=None, thick=0.003, cinch=None, fall=0.97):
+        """`cinch`: its ease at the top, drawn in by a belt or a cord, opening to `ease` a little below. `fall`: how
+        far each row may draw in under the row above, below whatever pushed it out (a heavy cloth falls in sooner)."""
+        self.top, self.hem, self.ease, self.flare, self.cinch, self.fall = top, hem, ease, flare, cinch, fall
         self.fold_n, self.fold_depth, self.over, self.rigid = folds, fold_depth, over, rigid
         self.panels = panels   # [(from, to)] radians round from the front, the parts of the round the cloth covers
         if panels:
@@ -256,10 +265,12 @@ class Skirt(Drape):
         F = Frame(W)
         pelvis = np.array(W['pelvis'])[:3, 3]
         top = pelvis + F.up * (self.top - 0.97)   # the pelvis joint stands at 0.97 at rest
-        pts = posed_points(fighter, self.over, self.rigid, arms='none', feet=False)
+        # what lies under it: the hips and the legs below its own top, never a torso leaning out over it
+        below = self.top + 0.04
+        pts = posed_points(fighter, self.over, self.rigid, arms='none', feet=False, below=below)
         q2, h = F.to2(pts, top)
-        # the feet only where the hem hangs: a hem clears the shoe, a foot kicked up the skirt does not tent it
-        everything = posed_points(fighter, self.over, self.rigid, arms='none')
+        # the feet only at an ankle-length hem: a hem clears the shoe, a heel lifted behind a robe does not tent it
+        everything = posed_points(fighter, self.over, self.rigid, arms='none', below=below)
         f2, fh = F.to2(everything, top)
         rows, cols = self.rows, self.cols
         grid = np.zeros((rows, cols, 3))
@@ -268,7 +279,8 @@ class Skirt(Drape):
         across = 'hold' if self.panels else 'wrap'
         T = np.arange(rows) / (rows - 1)
         D = (self.top - self.hem) * T
-        SL = [(f2 if t > 0.82 else q2)[np.abs((fh if t > 0.82 else h) + d) < 0.02 + 0.01 * t] for t, d in zip(T, D)]
+        ankle = (self.top - D) < FEET_Z
+        SL = [(f2 if a else q2)[np.abs((fh if a else h) + d) < 0.02 + 0.01 * t] for t, d, a in zip(T, D, ankle)]
         # the middle it is laid round: each slice's, smoothed down it, so it wanders less than the legs under it and
         # never jumps from one station to the next
         C = np.zeros((rows, 2))
@@ -284,9 +296,15 @@ class Skirt(Drape):
         # lying, it settles: no flare, its folds shallow, its hem closing round the ankles
         R = HULL + self.flare * T[:, None] ** 1.4 * F.stand
         for i in range(1, rows):   # hangs down from the row above: never pulled in faster than cloth falls
-            R[i] = np.maximum(R[i], R[i - 1] * (0.97 if F.stand > 0.5 else 0.9))
+            R[i] = np.maximum(R[i], R[i - 1] * (self.fall if F.stand > 0.5 else 0.9))
+        # its waist hugs the waist: the top rows are neither widened nor smoothed toward the hips below them
+        w = np.clip(T / 0.3, 0.0, 1.0)[:, None]
+        w = w * w * (3 - 2 * w)
         clear = clearance(HULL, 2, across)
-        R = np.maximum(blur(blur(np.maximum(R, clear), 3, 0, 'hold'), 3, 1, across), clear)
+        clear = HULL + (clear - HULL) * w
+        R = np.maximum(R, clear)
+        R = np.maximum(R + (blur(R, 3, 0, 'hold') - R) * w, clear)
+        R = np.maximum(blur(R, 3, 1, across), clear)
         CAP = self._arms(fighter, F, top, T, D, C, th, clear)
         R = np.minimum(R, CAP)
         for i in range(rows):
@@ -324,11 +342,12 @@ class Skirt(Drape):
 
 class Cloak(Drape):
     """A cloak hung from the shoulders. Its top is a collar round the neck, open a hand's width at the throat where its
-    clasp closes it, lying over the shoulders' caps; below them it is thrown back off the shoulders and falls behind
-    the body to `hem` (a height at rest), between the shoulder blades, so the arms swing beside it. At each station it
-    lies round the hull of what it covers, `ease` off it and flaring by `flare` toward the hem. Its folds are its own:
-    close pleats gathered at the collar, then a few broad uneven folds falling from the shoulder blades and deepening.
-    Its edges are turned (the hem's cloth)."""
+    clasp closes it, lying on the shoulders down to their caps and falling off past their edges, as Daggerfall's
+    cloaks lie; an arm raised comes out from under it. Below them it is thrown back and falls behind the body to `hem`
+    (a height at rest), between the shoulder blades, so the arms swing beside it, and rides over an arm swung back
+    into it. At each station it lies round the hull of what it covers, `ease` off it and flaring by `flare` toward the
+    hem. Its folds are its own: a few broad uneven folds falling from the shoulder blades and deepening. Its edges are
+    turned (the hem's cloth)."""
 
     def __init__(self, name, mats, hem=0.42, ease=0.012, flare=0.015, folds=7, fold_depth=0.12, span=0.95, rows=46,
                  cols=80, over=None, rigid=('armour_',), thick=0.004, collar=math.pi - 0.3, seed=1.1):
@@ -430,10 +449,10 @@ class Cloak(Drape):
         R = np.maximum(R, clear)
         # smooth down it (a cloth falls in long lines, never in bands) and across it, and clear of all it covers
         R = np.maximum(blur(blur(R, 8, 0, 'hold'), 4, 1, 'hold'), clear)
-        # never through an arm: where there is room between the arm and the body it lies inside the arm, behind it,
-        # and where the arm is pressed to the body it rides over it, there alone
-        # the arm's inner and outer reach along each direction, of the arm at the cloth alone (never a raised arm's
-        # length out to the hand): what the cloth must not lie between
+        # never through an arm: an arm that meets it, it rides over, as a cloak lies over an arm swung back under it;
+        # never tucked between the arm and the body, where the arm would show through a slit in it. The arm's inner
+        # and outer reach along each direction, of the arm at the cloth alone (never a raised arm's length out to the
+        # hand)
         lo, hi = np.full((rows, cols), np.inf), np.zeros((rows, cols))
         for i, got in enumerate(ARM):
             if got is None:
@@ -444,26 +463,53 @@ class Cloak(Drape):
             lo[i] = np.where(near, rho[None, :], np.inf).min(axis=1)
             hi[i] = np.where(near, rho[None, :], 0.0).max(axis=1)
         gap = 0.01
-        meets = (lo < R + gap) & (hi > R - gap)
-        tuck = meets & (lo - gap >= clear)
-        CAP = np.where(tuck, lo - gap, 10.0)
-        CAP = -clearance(-CAP, 1)   # the tuck's least eased a ring round, never above what it eased
-        RIDE = clearance(np.where(meets & ~tuck, hi + gap, 0.0), 2)
-        R = np.maximum(np.maximum(np.minimum(R, CAP), clear), RIDE)
+        meets = (lo < R + gap) & (hi > R - gap) & (T >= SHOULDERS)[:, None]
+        RIDE = clearance(np.where(meets, hi + gap, 0.0), 2)
+        R = np.maximum(np.maximum(R, clear), RIDE)
+        # over the shoulders and down to the shoulder blades it is no wider than the shoulders' joints: it hangs from
+        # the neck and the tops of the shoulders, the caps outside it, never a yoke standing past them; an arm raised
+        # from under it comes out from under it, never carrying the cloth along it like a board
+        reach = max(np.hypot(*F.to2(np.array(W[f'uarm_{s}'])[None, :3, 3], neck)[0][0]) for s in 'LR') + 0.01
+        plates = posed_points(fighter, (), self.rigid, arms='caps', feet=False)   # over armour, its shoulders' plates
+        if len(plates):
+            pq, ph = F.to2(plates, neck)
+            pq = pq[ph > -0.2]
+            if len(pq):   # it lies on them, as far out as they reach
+                reach = max(reach, float(np.hypot(pq[:, 0], pq[:, 1]).max()) + self.ease)
+        top = T < free_at
+        R[top] = np.minimum(R[top], reach)
+        CAP = np.where(lo > R + gap, lo - gap, 10.0)   # an arm just outside it: its folds stop short of the arm
         R[:, 0], R[:, -1] = R[:, 1], R[:, -2]
+        # it lies on the shoulders: each point of its top rows rests on what is under it, never above it, and past a
+        # shoulder's edge it falls away as cloth does, so it slopes from the neck over the caps and is never a flat
+        # yoke standing out at the neck's height
+        sup = (h > -0.32) & (h < 0.03)
+        sq, sh = q2[sup], h[sup]
+        lay = int(np.searchsorted(T, free_at))
+        P2, DROP = np.zeros((rows, cols, 2)), np.zeros((rows, cols))
         for i in range(rows):
             t, d, c, th, r = T[i], D[i], C[i], TH[i], R[i]
             u = max(0.0, (t - free_at) / (1 - free_at))
-            pleat = 0.016 * max(0.0, 1 - t * 7) * ripple(k * 13, 1.0, self.seed)   # gathered at the collar
             # a few broad folds falling from the shoulder blades, unchanged down the cloth but deepening, swaying a
-            # little with the stride so no two frames fall alike
+            # little with the stride so no two frames fall alike; its collar smooth, where pleats would serrate its edge
             deep = self.fold_depth * t ** 1.25 * ripple(k * 3.2 + 0.25 * t + 0.3 * sway * u, self.fold_n / 2.0, self.seed)
-            fr = np.minimum(r * (1 + pleat + deep), np.maximum(CAP[i], r))   # its folds never reach the arm
+            fr = np.minimum(r * (1 + deep), np.maximum(CAP[i], r))   # its folds never reach the arm
             p2 = c + np.stack([np.cos(th), np.sin(th)], axis=1) * fr[:, None]
             # straight down from where it leaves the back, slanting back with the stride: it falls, it does not bend
-            p2 = p2 + np.array([0.03 * sway * u, (0.012 + 0.045 * reach) * u])
-            drop = np.broadcast_to(d + 0.008 * u ** 2 * (ripple(k * 2.1 + sway, 2.5, self.seed + 5) - 0.5), (cols,))
-            grid[i] = neck + np.outer(p2[:, 0], F.x) + np.outer(p2[:, 1], F.y) - np.outer(drop, F.up)
+            P2[i] = p2 + np.array([0.03 * sway * u, (0.012 + 0.045 * reach) * u])
+            DROP[i] = d + 0.008 * u ** 2 * (ripple(k * 2.1 + sway, 2.5, self.seed + 5) - 0.5)
+            if i < lay and len(sq):
+                dist = np.hypot(P2[i][:, None, 0] - sq[None, :, 0], P2[i][:, None, 1] - sq[None, :, 1])
+                rest = (sh[None, :] - FALL_OFF * np.maximum(dist - 0.01, 0.0)).max(axis=1) + self.ease
+                DROP[i] = np.maximum(DROP[i], -rest)
+        # where it rests, smoothed across it and down it as cloth lies, never above what holds it up; then each row
+        # below the one above it, wherever that one came to rest
+        DROP[:lay] = np.maximum(blur(blur(DROP[:lay], 8, 1, 'hold'), 4, 0, 'hold'), DROP[:lay] - 0.004)
+        for i in range(1, rows):
+            DROP[i] = np.maximum(DROP[i], DROP[i - 1] + 0.004)
+        for i in range(rows):
+            th = TH[i]
+            grid[i] = neck + np.outer(P2[i][:, 0], F.x) + np.outer(P2[i][:, 1], F.y) - np.outer(DROP[i], F.up)
             outv[i] = np.outer(np.cos(th), F.x) + np.outer(np.sin(th), F.y)
         self.corners = (grid[1, 0], grid[1, -1], F)
         self.collar_ring = (grid[2], math.pi / 2 + k * self.collar, F, neck)
@@ -587,8 +633,9 @@ class Clasp(Drape):
 
 
 class Fur(Drape):
-    """A fur collar over a cloak's shoulders: one thick, soft roll round the neck, swelling and thinning in a few
-    lumps. Tufts finer than a pixel only speckle, as the armour's fur shows (armourkit.py `fleece`)."""
+    """A fur mantle over a cloak's shoulders, as Daggerfall's formal cloak wears one: thick, soft fur round the neck
+    and down over the shoulders' caps, lying on the cloak's top and swelling and thinning in a few lumps. Tufts finer
+    than a pixel only speckle, as the armour's fur shows (armourkit.py `fleece`)."""
 
     def __init__(self, name, mats, cloak, rows=7, cols=150):
         self.cloak = cloak
@@ -606,11 +653,11 @@ class Fur(Drape):
         swell = 1.0 + 0.2 * np.sin(self.lumps * np.linspace(0.0, TAU, cols) + self.phase)
         for i in range(rows):
             t = i / (rows - 1)
-            base = g[min(int(t * 6), self.cloak.rows - 1), k]
+            base = g[min(int(t * 8), self.cloak.rows - 1), k]
             o = base - neck
             o = o - F.up * (o @ F.up)[:, None]
             o /= np.maximum(np.linalg.norm(o, axis=1, keepdims=True), 1e-9)
-            puff = 0.034 * math.sin(t * math.pi) ** 0.7 * swell
+            puff = 0.042 * math.sin(t * math.pi) ** 0.7 * swell
             grid[i] = base + o * puff[:, None] + F.up * 0.012 * (1 - t)
             outv[i] = o
         self.set(grid, outv)
