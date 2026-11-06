@@ -252,10 +252,8 @@ addEquipChangeListener((entity) => _liveHandLaw?.(entity));
  *   rolls          Random.value / Random.Range
  *   torches()      the host's dropped-torch pool (scenes/droppedTorches.js) or null
  *   handedness()   Settings Controls/Handedness == 1
- *   loadSprite(record, frame) -> Promise<{width, height, colors, key?} | null>   the mod's texture, in the port's
- *                  color32 shape and order - what `renderer.uploadTexture` reads (TEX1); a `key` names its look
- *   spriteKey()    the look the sprites are drawn in (combat/heldForge.js: the forge's torch in the gauntlets worn);
- *                  a new one loads them again
+ *   loadSprite(record, frame) -> Promise<{width, height, colors, key?} | null>   a sprite in color32 (TEX1), its look
+ *   spriteKey()    the look the sprites are drawn in (combat/heldForge.js): a new one loads them again
  */
 export function createHandheldTorches({
   settings = readTorchSettings,

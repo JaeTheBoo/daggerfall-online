@@ -1,0 +1,56 @@
+[
+  {
+    "name": "HELDFORGE-torch-never-reloads",
+    "file": "src/systems/handheldTorches.js",
+    "old": "    else if (spriteKey() !== w.spriteKey) {",
+    "new": "    else if (false) {",
+    "tests": [
+      "test/combat/held_forge.test.js"
+    ]
+  },
+  {
+    "name": "HELDFORGE-shield-undyed",
+    "file": "src/combat/heldForge.js",
+    "old": "{ own: l.dye, hands: l.hands.dye }",
+    "new": "{ hands: l.hands.dye }",
+    "tests": [
+      "test/combat/held_forge.test.js"
+    ]
+  },
+  {
+    "name": "HELDFORGE-hands-not-laid",
+    "file": "src/combat/heldForge.js",
+    "old": "  return layFrame(base, frameToColor32(snapForgeFrame(/** @type {any} */ (hands), palette), palette, dyes.hands ?? null));",
+    "new": "  return base;",
+    "tests": [
+      "test/combat/held_forge.test.js"
+    ]
+  },
+  {
+    "name": "FORGELEFT-pair-lit-twice",
+    "file": "src/combat/twoHands/twoHands.js",
+    "old": "    const tex = mirror ? mirroredTex(q.rec, q.frame) : q.tex;",
+    "new": "    const tex = q.tex;",
+    "tests": [
+      "test/combat/forge_left.test.js"
+    ]
+  },
+  {
+    "name": "FORGELEFT-widget-lit-twice",
+    "file": "src/combat/weapon/weaponWidget.js",
+    "old": "(flipped ? mirroredTex(rec, f) : rec.frames[f])",
+    "new": "rec.frames[f]",
+    "tests": [
+      "test/combat/forge_left.test.js"
+    ]
+  },
+  {
+    "name": "FORGELEFT-flip-lit-twice",
+    "file": "src/combat/fpsWeapon.js",
+    "old": "  const tex = flip ? mirroredTex(rec, f) : rec.frames[f];",
+    "new": "  const tex = rec.frames[f];",
+    "tests": [
+      "test/combat/forge_left.test.js"
+    ]
+  }
+]

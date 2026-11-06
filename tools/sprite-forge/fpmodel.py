@@ -405,6 +405,13 @@ WEAPONS['torch'] = {'parts': {'torch': fpheld.part}, 'mats': fpheld.mats(), 'sha
                     'root_r': lambda S, part: 0.04, 'joints': {'torch': fpheld.JOINTS}, 'root_seen': True}
 
 
+# the shields in the left fist (Shield Widget's): each kind a part, the shield and the arm one rigid piece (fpshield.py)
+import fpshield  # noqa: E402
+WEAPONS['shield'] = {'parts': {kind: fpshield.part_for(kind) for kind in fpshield.KINDS}, 'mats': fpshield.mats(),
+                     'shape': fpshield.SHAPE, 'length': lambda S, part: fpshield.AXIS,
+                     'girth': lambda S, part: 0.4, 'root_r': lambda S, part: 0.2, 'root_seen': True}
+
+
 def girth(weapon, S=None, part=None):
     """About how wide a part draws across its root's end, metres: what a seed reads its depth from."""
     S = S or SHAPE

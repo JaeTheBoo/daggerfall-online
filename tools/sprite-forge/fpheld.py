@@ -38,8 +38,10 @@ TORCH = {
     'socket': 0.07,
     'cage_len': 0.11,
     'cage_r': 0.048,
+    'cage_turn': 0.0,    # degrees the straps stand turned about the handle
     'flame_h': 1.7,
     'flame_w': 1.3,
+    'flame_up': 0.0,     # how far above the wrap's top the flame's root stands, metres
 }
 TORCH_MATS = ('handle', 'cage', 'pitch', 'ember')
 EXTRA = fpbow.EXTRA   # an armour set's own: plate, a daedric seam's glow, mail, a sole's dark
@@ -51,9 +53,10 @@ JOINTS = (('l_lean', 4.0, (-20.0, 20.0), 10.0, 0.0),)
 REST = {'l_turn': 0.0, 'l_lean': 0.0}
 # what fpheldfit.py --shape fits: its steps and bounds
 SHAPE_STEP = {'focal': 20.0, 'hand': 0.05, 'fist': 0.05, 'arm_r': 0.05, 'cuff': 0.1, 'handle_r': 0.002,
-              'socket': 0.01, 'cage_len': 0.01, 'cage_r': 0.003}
+              'socket': 0.01, 'cage_len': 0.01, 'cage_r': 0.003, 'cage_turn': 8.0}
 BOUNDS = {'focal': (200.0, 700.0), 'hand': (0.6, 1.8), 'fist': (0.6, 1.4), 'arm_r': (0.5, 1.6), 'cuff': (0.5, 9.0),
-          'handle_r': (0.008, 0.03), 'socket': (0.03, 0.2), 'cage_len': (0.04, 0.16), 'cage_r': (0.015, 0.06)}
+          'handle_r': (0.008, 0.03), 'socket': (0.03, 0.2), 'cage_len': (0.04, 0.16), 'cage_r': (0.015, 0.06),
+          'cage_turn': (-45.0, 45.0)}
 GRIP_LEN = 0.4   # the stave the fist is closed on, as fpbow.grip reads it: long, so its collars lie far past the hand
 
 
@@ -171,8 +174,8 @@ def torch_mesh(S):
     zc = np.linspace(S['socket'] - 0.004, S['socket'] + 0.012, 6)
     rc = np.interp(zc, [zc[0], zc[-1]], [S['handle_r'] * 1.15, S['cage_r'] * 0.9])
     pieces.append((*_axis_loft(zc, rc, rc, n=24, caps=(True, False)), C))
-    for k, a in enumerate((45.0, 135.0, 225.0, 315.0)):
-        pieces.append((*_strap(S, a, k), C))
+    for k, a in enumerate((45.0, 135.0, 225.0, 315.0)):   # turned about the handle as its bars face the eye
+        pieces.append((*_strap(S, a + S.get('cage_turn', 0.0), k), C))
     # the band round the straps near their tops
     zb = S['socket'] + 0.006 + 0.62 * (S['cage_len'] - 0.006)
     rb = float(strap_r(S, 0.62)) + 0.0015
@@ -296,13 +299,28 @@ def flame(h, w, base, width, frame, S, seed=11):
     return np.where(lit > 0.12, lit, 0.0), sp
 
 
+FLAME = {}   # the flame's own grade (<spec>-grade.json `flame`): its brightness onto the mod's flame, and its colours
+
+
 def flame_colour(light, spark):
-    """The flame's brightness as Daggerfall's fire draws it: its ramp's colour at each brightness (RGBA). A spark is the
-    ramp's brightest; nothing in it is grey (the game reads grey as metal)."""
-    ramp = fire_ramp()
-    rgb = np.asarray(ramp['rgb'], np.float64)
+    """The flame's brightness in its colours (RGBA): the mod's flame's where the torch's grade holds them (`FLAME`,
+    fpheldfit.py --flame), its brightness share for share onto the mod's and the colour the mod draws at that
+    brightness; else Daggerfall's fire's ramp. A spark is the brightest; nothing in it is grey (the game reads grey as
+    metal)."""
     out = np.zeros(light.shape + (4,), np.uint8)
     on = (light > 0) | spark
+    if FLAME:
+        src, dst, at, colours = FLAME['ramp']
+        rgb = np.asarray(colours, np.float64)
+        want = np.where(spark, at[-1], np.interp(np.clip(light, 0.0, 1.0), src, dst))
+        px = np.clip(np.round(np.stack([np.interp(want[on], at, rgb[:, c]) for c in range(3)], axis=1)), 0, 255)
+        grey = (px[:, 0] == px[:, 1]) & (px[:, 1] == px[:, 2])
+        px[grey, 2] = np.where(px[grey, 2] > 0, px[grey, 2] - 1, 1)
+        out[on, :3] = px.astype(np.uint8)
+        out[on, 3] = 255
+        return out
+    ramp = fire_ramp()
+    rgb = np.asarray(ramp['rgb'], np.float64)
     want = np.where(spark, ramp['at'][-1], np.interp(np.clip(light, 0.0, 1.0), [0.0, 0.35, 0.7, 1.0],
                                                      [ramp['at'][0], ramp['at'][3], ramp['at'][7], ramp['at'][-1]]))
     px = np.clip(np.round(np.stack([np.interp(want[on], ramp['at'], rgb[:, c]) for c in range(3)], axis=1)), 0, 255)
@@ -340,13 +358,22 @@ def record_name(rec, r, variant):
     return r
 
 
+def load_flame():
+    """The flame's grade from the grade table fpforge.load laid on (its `flame`), taken out of the materials'."""
+    import fpforge
+    FLAME.clear()
+    FLAME.update(fpforge.GRADE.pop('flame', {}))
+
+
 def over(eye, scr, pose, part, frame):
     """The flame over the torch's layer: rooted on the wrap's top as the eye sees it, as wide as the cage there."""
     import fpmodel
     import fpstage
     S = fpmodel.SHAPE
+    if 'flame' in __import__('fpforge').GRADE:
+        load_flame()
     M = eye.matrix(pose, part, S)
-    root = (M @ np.array([0.0, 0.0, top(S) - 0.03, 1.0]))[:3]
+    root = (M @ np.array([0.0, 0.0, top(S) - 0.03 + S.get('flame_up', 0.0), 1.0]))[:3]
     u, v, d = fpstage.project(root[None], S)
     width = 2 * S['cage_r'] * S['focal'] / float(d[0])
     h, w = scr.shape[:2]
@@ -356,3 +383,21 @@ def over(eye, scr, pose, part, frame):
     on = fire[..., 3] > 0
     out[on] = fire[on]
     return out
+
+
+def flame_root(S, pose):
+    """The flame's root on the screen at `pose`, and its width there (the cage's)."""
+    import fpstage
+    M, _ = fpstage.pose_matrix(pose, S, top(S))
+    M = np.diag([1.0, 1.0, S['aspect'], 1.0]) @ M
+    root = (M @ np.array([0.0, 0.0, top(S) - 0.03 + S.get('flame_up', 0.0), 1.0]))[:3]
+    u, v, d = fpstage.project(root[None], S)
+    return (float(u[0]), float(v[0])), 2 * S['cage_r'] * S['focal'] / float(d[0])
+
+
+def mod_flame(a, below):
+    """The mod's flame in a picture: its warm texels above row `below`."""
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    warm = (a[..., 3] > 0) & (r > 150) & (r - b > 70)
+    warm[below:] = False
+    return warm

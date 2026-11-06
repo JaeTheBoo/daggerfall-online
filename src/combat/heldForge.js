@@ -1,15 +1,20 @@
 // @ts-check
-// What the left hand holds in first person, in the forge's own art (tools/sprite-forge/fpheld.py, fpheldforge.py):
-// the torch Handheld Torches draws (systems/handheldTorches.js, TEXTURE.112359 record 0). A frame is two layers, as
-// the bow's are (combat/bowLook.js): the torch with its flame (`_Torch`), and over it the hands in the gauntlets worn
-// (`_Hands`, `_HandsDaedric`), dyed as the fists' gauntlets are (combat/fistArmour.js). Each layer is read back into
-// palette indices (combat/forgeFrames.js snapForgeFrame), so the dye takes it as it takes a classic frame. A layer the
-// forge has not made, or one not the mod's own size, leaves the mod's picture standing.
+// What the left hand holds in first person, in the forge's own art (tools/sprite-forge/fpheld.py, fpshield.py): the
+// torch Handheld Torches draws (TEXTURE.112359 record 0) and the shields Shield Widget draws (TEXTURE.112360-3). A frame
+// is two layers, as the bow's are (combat/bowLook.js): the torch and its flame (`_Torch`) or a shield in its wear
+// (`_Shield`, dyed by its metal), and over it the hands in the gauntlets worn (`_Hands`, `_HandsDaedric`), dyed as
+// the fists' are. Each layer is snapped to palette indices (forgeFrames.js), so the dye takes it as a classic frame.
+// A layer the forge has not made, or one not the mod's own size, leaves the mod's picture standing.
 
 import { snapForgeFrame } from './forgeFrames.js';
 import { frameToColor32, layFrame } from './fpsWeapon.js';
 import { fistArmourOf, fistRecordLook } from './fistArmour.js';
 import { forgeHeldPicture } from '../systems/studioArt/studioArt.js';
+import { isChain, isLeather, plateMetal } from '../systems/armorMaterials.js';
+import { armorDyeColor } from '../systems/item/itemDye.js';
+import { MATERIAL_NAMES } from '../systems/item/itemInfo.js';
+import { shieldTextureName } from './shieldWidget.js';
+import { SHIELD_ARCHIVE_SIZES } from './shieldWidgetAssets.js';
 
 /** Handheld Torches' sprite archive and its torch record (systems/handheldTorches.js SPRITE_ARCHIVE). */
 export const TORCH_ARCHIVE = 112359;
@@ -35,9 +40,8 @@ export function heldHandsLook(armour) {
 export const heldHandsKey = (hands) => `${hands.layer}:${hands.dye ?? ''}`;
 
 /**
- * One forged frame: the held thing's layer (`own`, its own `dye`) with the hands' layer laid over it, both snapped to
- * `palette` and dyed, in the port's color32 shape with the rows as the PNGs have them (a screen quad's). Null when
- * either layer is missing or not `size`.
+ * One forged frame: the held thing's layer (`own`, its own `dye`) with the hands' laid over it, both snapped to
+ * `palette` and dyed, in color32 with the PNGs' rows (a screen quad's). Null when either is missing or not `size`.
  * @param {{ width: number, height: number, data: Uint8Array } | null} own
  * @param {{ width: number, height: number, data: Uint8Array } | null} hands
  * @param {any} palette @param {{ width: number, height: number }} size
@@ -72,6 +76,62 @@ export function torchSprites({ palette, slots, fallback, ask = forgeHeldPicture 
       ]);
       const laid = layHeld(own, over, palette, TORCH_SIZE, { hands: look.dye });
       return laid ? { ...laid, key: `forge:${heldHandsKey(look)}` } : fallback(record, frame);
+    },
+  };
+}
+
+/** A shield's own layer, and Shield Widget's condition tiers: ten records apart, the forge's one a tier. */
+export const SHIELD_LAYER = 'Shield';
+export const SHIELD_TIER_RECORDS = Object.freeze([0, 10, 20]);
+
+/**
+ * The dye a shield's metal takes, as the paper doll dyes the piece: none for leather, chain and steel (the band is
+ * steel's already), else its plate metal's.
+ * @param {any} item
+ * @returns {number | null}
+ */
+export function shieldDye(item) {
+  const material = item?.material ?? 0;
+  if (isLeather(material) || isChain(material)) return null;
+  const metal = plateMetal(material);
+  return metal == null || MATERIAL_NAMES[metal] === 'Steel' ? null : armorDyeColor(material);
+}
+
+/**
+ * The forge's layers for Shield Widget's sprite `index` (shieldWidget.js shieldTextureName): the shield in that
+ * record's condition tier and frame, the hands at that frame. The mod's records are a material group and a tier; the
+ * forge draws one shield a tier, its material the dye's.
+ * @param {number} index
+ */
+export function shieldLayers(index) {
+  const { archive, record, frame } = shieldTextureName(index);
+  const tier = SHIELD_TIER_RECORDS[Math.min(2, Math.floor(record / 10))];
+  return { archive, frame, own: { record: tier, layer: SHIELD_LAYER }, hands: { record: 0 } };
+}
+
+/**
+ * Shield Widget's sprite door with the forge's shields in it: the shield `item()` holds (its metal's dye) in the
+ * gauntlets `slots()` wears, else `fallback`'s (the mod's own picture). `key(index)` names the look a sprite is drawn
+ * in, so a new shield metal or new gauntlets upload their own texture.
+ * @param {{ palette: any, slots: () => any, item: () => any, fallback: (index: number) => Promise<any>,
+ *   ask?: (archive: number, record: number, frame: number, layer: string) => Promise<any> }} deps
+ */
+export function shieldSprites({ palette, slots, item, fallback, ask = forgeHeldPicture }) {
+  const look = () => ({ hands: heldHandsLook(fistArmourOf(slots?.() ?? null)), dye: shieldDye(item?.()) });
+  return {
+    /** @param {number} index */
+    key: (index) => { const l = look(); return `${index}:${heldHandsKey(l.hands)}:${l.dye ?? ''}`; },
+    /** @param {number} index */
+    async image(index) {
+      const l = look();
+      const { archive, frame, own, hands } = shieldLayers(index);
+      const size = SHIELD_ARCHIVE_SIZES[/** @type {keyof typeof SHIELD_ARCHIVE_SIZES} */ (archive)];
+      const [body, over] = await Promise.all([
+        Promise.resolve(ask(archive, own.record, frame, own.layer)).catch(() => null),
+        Promise.resolve(ask(archive, hands.record, frame, l.hands.layer)).catch(() => null),
+      ]);
+      const laid = size ? layHeld(body, over, palette, size, { own: l.dye, hands: l.hands.dye }) : null;
+      return laid ? { ...laid, key: `forge:${heldHandsKey(l.hands)}:${l.dye ?? ''}` } : fallback(index);
     },
   };
 }

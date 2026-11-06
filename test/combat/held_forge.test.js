@@ -11,8 +11,11 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readPng, writePng } from '../../tools/pngIO.mjs';
 import {
-  HANDS, TORCH_ARCHIVE, TORCH_LAYER, TORCH_RECORD, TORCH_SIZE, heldHandsKey, heldHandsLook, layHeld, torchSprites,
+  HANDS, SHIELD_LAYER, SHIELD_TIER_RECORDS, TORCH_ARCHIVE, TORCH_LAYER, TORCH_RECORD, TORCH_SIZE, heldHandsKey, heldHandsLook,
+  layHeld, shieldDye, shieldLayers, shieldSprites, torchSprites,
 } from '../../src/combat/heldForge.js';
+import { SHIELD_FRAMES, SHIELD_RECORDS, SHIELD_TEXTURE_COUNT, shieldTextureName } from '../../src/combat/shieldWidget.js';
+import { SHIELD_ARCHIVE_SIZES } from '../../src/combat/shieldWidgetAssets.js';
 import { GAUNTLETS_TEMPLATE, fistArmourOf } from '../../src/combat/fistArmour.js';
 import { HAND_SETS } from '../../src/combat/bowLook.js';
 import { EQUIP_SLOTS } from '../../src/systems/equip.js';
@@ -214,4 +217,78 @@ test('HELD-FORGE the torch\'s sprites load again when the look changes, each upl
   }
   assert.match(rd('src/combat/weapon/weaponRig.js'), /createHandheldTorches\(\{[^}]*\.\.\.torchSprites\(\{ palette, slots: \(\) => entity\?\.equip\?\.slots, fallback: modTorchSprite \}\)/,
     'the rig hands the torch the forge\'s door, the mod\'s behind it');
+});
+
+test('HELD-FORGE a shield is its wear\'s layer at the mod\'s frame, dyed by its own metal as the paper doll dyes it', () => {
+  assert.equal(forgeHeldFile('forge/held/112362_10-3_Shield.png')?.layer, 'Shield');
+  assert.deepEqual(SHIELD_TIER_RECORDS, [0, 10, 20]);
+  for (let index = 0; index < SHIELD_TEXTURE_COUNT; index++) {
+    const { archive, record, frame } = shieldTextureName(index);
+    const l = shieldLayers(index);
+    assert.equal(l.archive, archive);
+    assert.equal(l.frame, frame);
+    assert.equal(l.own.record, SHIELD_TIER_RECORDS[Math.floor(record / 10)], `${index}: every material group of a tier shares its shield`);
+    assert.equal(l.own.layer, SHIELD_LAYER);
+    assert.equal(l.hands.record, 0);
+  }
+  assert.equal(SHIELD_RECORDS * SHIELD_FRAMES * 4, SHIELD_TEXTURE_COUNT);
+  assert.equal(shieldDye(null), null);
+  for (const m of [ARMOR_MATERIAL.Leather, ARMOR_MATERIAL.Chain, ARMOR_MATERIAL.Steel]) assert.equal(shieldDye({ material: m }), null, `${m}: its own colour`);
+  for (const m of [ARMOR_MATERIAL.Iron, ARMOR_MATERIAL.Silver, ARMOR_MATERIAL.Daedric]) assert.equal(shieldDye({ material: m }), armorDyeColor(m));
+});
+
+test('HELD-FORGE the shields\' door: the forge\'s shield in its metal and the gauntlets worn; the mod\'s where it has none', async () => {
+  const pal = palette();
+  const asked = [];
+  let slots = {}, shield = { material: ARMOR_MATERIAL.Iron };
+  const mod = [];
+  const ask = async (archive, record, frame, layer) => {
+    asked.push(`${archive}_${record}-${frame}_${layer}`);
+    const { width, height } = SHIELD_ARCHIVE_SIZES[archive];
+    return layer === 'HandsDaedric' ? null : solid([width, height], layer === 'Shield' ? [128, 128, 128, 255] : [90, 60, 30, 255],
+      (x) => layer === 'Shield' || x < 20);
+  };
+  const door = shieldSprites({ palette: pal, slots: () => slots, item: () => shield, ask,
+    fallback: async (index) => { mod.push(index); return { width: 1, height: 1, colors: new Uint8ClampedArray(4) }; } });
+  const index = 150 * 2 + 5 * 13 + 3;   // the Kite, the worn tier's Iron record, frame 3
+  const iron = await door.image(index);
+  assert.deepEqual(asked, ['112362_10-3_Shield', '112362_0-3_Hands']);
+  assert.deepEqual([iron.width, iron.height], [157, 125]);
+  const k = door.key(index);
+  shield = { material: ARMOR_MATERIAL.Daedric };
+  assert.notEqual(door.key(index), k, 'a new metal, a new look');
+  const daedric = await door.image(index);
+  assert.notDeepEqual([...new Uint8Array(daedric.colors.buffer)], [...new Uint8Array(iron.colors.buffer)], 'the metal\'s dye');
+  slots = slotsIn(ARMOR_MATERIAL.Iron);
+  assert.notEqual(door.key(index), k, 'new gauntlets, a new look');
+  assert.equal((await door.image(index)).key, `forge:HandsIron:${armorDyeColor(ARMOR_MATERIAL.Iron)}:${armorDyeColor(ARMOR_MATERIAL.Daedric)}`);
+  slots = slotsIn(ARMOR_MATERIAL.Daedric);
+  await door.image(index);
+  assert.deepEqual(mod, [index], 'a layer missing: the mod\'s picture whole');
+  assert.match(rd('src/combat/weapon/weaponRig.js'), /const shieldArt = shieldSprites\(\{ palette, slots: \(\) => entity\?\.equip\?\.slots,[^\n]*fallback: shieldWidgetImage \}\);/);
+  assert.match(rd('src/combat/weapon/weaponRig.js'), /renderer\.uploadTexture\('img', `sw:\$\{index\}\$\{img\.key \? `:\$\{img\.key\}` : ''\}`, img\)/, 'each look its own texture');
+});
+
+test('HELD-FORGE every shield, in every tier and frame, and every set\'s hands at it, stand at the mod\'s canvas, edges hard', () => {
+  const names = new Set(readdirSync(folder));
+  for (const [archive, { width, height }] of Object.entries(SHIELD_ARCHIVE_SIZES)) {
+    for (let f = 0; f < SHIELD_FRAMES; f++) {
+      const layers = [...SHIELD_TIER_RECORDS.map((t) => `${archive}_${t}-${f}_${SHIELD_LAYER}.png`),
+        ...['', ...HAND_SETS].map((set) => `${archive}_0-${f}_${HANDS}${set}.png`)];
+      for (const name of layers) {
+        assert.ok(names.has(name), name);
+        const p = readPng(readFileSync(join(folder, name)));
+        assert.deepEqual([p.width, p.height], [width, height], name);
+        for (let i = 3; i < p.data.length; i += 4) assert.ok(p.data[i] === 0 || p.data[i] === 255, `${name}: alpha ${p.data[i]}`);
+      }
+      // a worn shield has lost some of its edge, a battered one more: fewer texels drawn than the whole one's
+      const drawn = SHIELD_TIER_RECORDS.map((t) => {
+        const p = readPng(readFileSync(join(folder, `${archive}_${t}-${f}_${SHIELD_LAYER}.png`)));
+        let n = 0;
+        for (let i = 3; i < p.data.length; i += 4) n += p.data[i] ? 1 : 0;
+        return n;
+      });
+      if (f === 0) assert.ok(drawn[0] > drawn[1] && drawn[1] > drawn[2], `${archive}: worn and battered bite the edge (${drawn})`);
+    }
+  }
 });

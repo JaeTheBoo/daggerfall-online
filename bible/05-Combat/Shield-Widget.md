@@ -14,6 +14,11 @@ vendored record is `vendor/shield-widget/`.
   Tower); the record is a material group plus a condition tier; the frame (`SHIELD_FRAMES`, 5) is the raise and
   lower. `shieldTextureIndex` picks one. The condition tier changes live as the shield is hit (`HitShield`), so it
   batters in the fight.
+- **The forge's shields.** Each sprite is the first-person forge's where it has one (`07-Rendering/First-Person-Forge.md`):
+  the forge's left arm holding its own shield of that kind, in the gauntlets worn (`src/combat/heldForge.js`
+  `shieldSprites`). A record's condition tier picks the forge's shield, worn or battered; its metal takes the shield's
+  dye, as the paper doll dyes it. The hands take the gauntlets' dye. Each look is its own texture, so a new shield or
+  new gauntlets load again. Where the forge has no frame, the mod's sprite stands.
 - **Blocks and recoil.** A hit on a part the shield covers (`isPartShielded`) drives the block and the recoil; parry
   sounds are DFU's clips (`PARRY_CLIP_FIRST`). The parts a shield covers are its own template's numbers, whatever look
   the Wardrobe dresses it in (`coverTemplate`).
@@ -29,7 +34,8 @@ vendored record is `vendor/shield-widget/`.
 ## Rules
 
 - Integrated 1:1 (Mac). The sprites are the modder's own art, not renders of ARENA2, so they are carried in the repo
-  (Mac: integrated directly, not read from the player's bundle).
+  (Mac: integrated directly, not read from the player's bundle). The forge's shields stand in front of them; the mod's
+  art stays behind them, and its law is the mod's.
 - The sprites are indexed PNGs with 1-bit alpha, every drawn pixel identical to the bundle's, stored top row first:
   every sprite's top row is transparent and its bottom row holds the arm.
 - Kept bug for bug: a left-handed player's animated block snaps instead of easing; Silver draws the leather art.
@@ -44,7 +50,8 @@ DFU draws no first-person shield; the mod adds one. The port follows its IL meth
 ## Code and tests
 
 - `src/combat/shieldWidget.js` - the component
-- `src/combat/shieldWidgetAssets.js` - the sprite door
+- `src/combat/shieldWidgetAssets.js` - the sprite door; `src/combat/heldForge.js` `shieldSprites` - the forge's shields
+  in front of it; `test/combat/held_forge.test.js` - the forge's shield layers and their door
 - `test/combat/sw1_shield_widget.test.js` - the component, the gate ladder, the key, all 600 sprites the right way up
 
 ## Open

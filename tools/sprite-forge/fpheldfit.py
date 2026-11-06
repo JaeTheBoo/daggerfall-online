@@ -23,42 +23,102 @@ import fpstage  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
 STEPS = np.array([6.0, 6.0, 0.05, 6.0, 6.0, 12.0])   # base u, v (px), depth (m), far end u, v (px), roll (degrees)
-WEIGHTS = {'sil': 0.6, 6: 0.25, 5: 0.15, 7: 0.25}   # the outline, the glove (leather), the sleeve (grey), the held metal
+# the outline, the glove (leather), the sleeve (grey), the held metal: a spec may weigh its own (`weights`)
+DEFAULT_WEIGHTS = {'sil': 0.6, 6: 0.25, 5: 0.15, 7: 0.25}
+WEIGHTS = dict(DEFAULT_WEIGHTS)
 OUTSIDE = 1.0   # what a texel drawn past the canvas costs, against one missed inside it
 # a material's class as the picture reads its colours: the glove's leather 6, the sleeve's grey cloth 5, the held
-# thing's metal 7 (a record's grey above its `held_above` row: the torch's cage over the fist), the rest 1
-CLASS = {'gauntlet': 6, 'linen': 5, 'cage': 7, 'rim': 7, 'boss': 7, 'rivet': 7}
+# thing's metal 7 (the torch's cage, a shield's rim), the torch's handle 8, a shield's fittings 9, the rest 1. A spec
+# may class its own (`classes`: a shield's glove is drawn in its boards' browns, so it reads as them)
+CLASS = {'gauntlet': 6, 'linen': 5, 'cage': 7, 'rim': 7, 'handle': 8, 'rivet': 9, 'grip': 9}
+BASE_CLASS = dict(CLASS)
+
+
+def picture(path):
+    """A sprite's texels, RGBA rows top first, from the repo."""
+    from PIL import Image
+    return np.asarray(Image.open(os.path.join(ROOT, path)).convert('RGBA')).astype(np.int64)
 
 
 def picture_classes(path):
     """A sprite's texels as classes: 0 clear, 6 leather (warmer than grey by a fifth of its red), else 5; as
     reference.mjs reads a painting. Gives (classes, rgba)."""
-    from PIL import Image
-    a = np.asarray(Image.open(os.path.join(ROOT, path)).convert('RGBA')).astype(np.int64)
+    a = picture(path)
     r, b, al = a[..., 0], a[..., 2], a[..., 3]
     cls = np.where(al < 128, 0, np.where(r - b > np.maximum(0.2 * r, 8), 6, 5)).astype(np.int8)
     return cls, a
 
 
-class Target:
-    """One frame's picture on the whole screen: its classes, and which texels its canvas covers."""
+def grey(a, tol=16):
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    return (np.abs(r - g) < tol) & (np.abs(g - b) < tol)
 
-    def __init__(self, rec, path):
+
+def torch_classes(rec, a):
+    """The torch hand's texels: its flame (above `flame_cut`, the fit's own, 0 here), the cage's grey over the fist
+    (`held_above`) 7, the handle between the cage and the fist (`handle_rows`) 8, the glove 6, the sleeve 5."""
+    cls = np.where(a[..., 3] < 128, 0, np.where(grey(a), 5, 6)).astype(np.int8)
+    above = rec.get('held_above')
+    if above is not None:
+        top = cls[:above]
+        top[top == 5] = 7
+        # neither drawn nor clear (-1): what the fit leaves alone
+        top[top == 6] = -1   # the wrap's burning in the cage, the flame's colours: drawn, not fitted
+    lo, hi = rec.get('handle_rows', (0, 0))
+    band = cls[lo:hi]
+    band[band > 0] = 8
+    return cls
+
+
+def shield_classes(rec, a, f):
+    """A shield's texels: its rim 7 (what a picture of another material group draws apart, `rim_from`), its sleeve 5
+    and its fittings 9 (the metal band, exactly grey: the sleeve its region reaching in from the canvas's edge, the
+    fittings the bolts and mounts), the rest 1. The mod paints in Daggerfall's palette, its glove's shading in near
+    greys: only the band is exactly grey."""
+    from scipy import ndimage as ndi
+    on = a[..., 3] >= 128
+    cls = np.where(on, 1, 0).astype(np.int8)
+    other = picture(rec['rim_from'][f])
+    rim = on & (np.abs(other - a).sum(axis=-1) > 0)
+    exact = (a[..., 0] == a[..., 1]) & (a[..., 1] == a[..., 2]) & (a[..., :3].mean(axis=-1) >= 45)
+    g = on & exact & ~rim
+    lab, n = ndi.label(g)
+    h, w = g.shape
+    edge = set(np.unique(np.concatenate([lab[-1], lab[:, 0]]))) - {0}   # the arm comes in from the foot or the left
+    sizes = ndi.sum(g, lab, range(1, n + 1))
+    sleeve = np.isin(lab, [k for k in edge if sizes[k - 1] > 150])
+    cls[g] = 9
+    cls[sleeve] = 5
+    cls[rim] = 7
+    return cls
+
+
+class Target:
+    """One frame's picture on the whole screen: its classes, its colours, and which texels its canvas covers."""
+
+    def __init__(self, rec, path, f=0):
         x, y, cw, ch = fpforge.rect(rec)
-        cls, _ = picture_classes(path)
+        a = picture(path)
+        kind = rec.get('read')   # how the picture is read: a torch's, a shield's, or a painting's
+        cls = (torch_classes(rec, a) if kind == 'torch' else shield_classes(rec, a, f) if kind == 'shield'
+               else picture_classes(path)[0])
         cut = rec.get('flame_cut')
         if cut is not None:   # the flame is drawn, not fitted: the canvas starts below it
             cls[:cut] = 0
-        above = rec.get('held_above')
-        if above is not None:   # grey over the hand is the held thing's metal, not the sleeve
-            top = cls[:above]
+        if kind is None and rec.get('held_above') is not None:   # grey over the hand is the held thing's metal
+            top = cls[:rec['held_above']]
             top[top == 5] = 7
         self.keys = rec.get('keys')
         self.ref = np.zeros((fpstage.H, fpstage.W), np.int8)
+        self.rgb = np.zeros((fpstage.H, fpstage.W, 3), np.int64)
         self.canvas = np.zeros((fpstage.H, fpstage.W), bool)
         top = y + (cut or 0)
-        self.ref[y:y + ch, x:x + cw] = cls
+        self.ref[y:y + ch, x:x + cw] = np.maximum(cls, 0)
+        self.rgb[y:y + ch, x:x + cw] = a[..., :3]
         self.canvas[top:y + ch, x:x + cw] = True
+        self.canvas[y:y + ch, x:x + cw] &= cls >= 0   # what is neither drawn nor clear counts for nothing
+        self.ignore = np.zeros_like(self.canvas)
+        self.ignore[y:y + ch, x:x + cw] = cls < 0
 
 
 class Raster:
@@ -93,7 +153,7 @@ def iou(a, b, outside=0):
 
 def score(img, tg):
     inside = img * tg.canvas
-    outside = int(((img > 0) & ~tg.canvas).sum() * OUTSIDE)
+    outside = int(((img > 0) & ~tg.canvas & ~tg.ignore).sum() * OUTSIDE)
     total, wsum = 0.0, 0.0
     for key, w in WEIGHTS.items():
         if key == 'sil':
@@ -122,11 +182,20 @@ ELBOW_LOW = 0.0    # and the elbow comes up from below the canvas's foot, as an 
 ARM_PULL = 4.0     # score lost a metre (and a hundred pixels) past either
 
 
+def seed_of(tg):
+    """A frame's first pose where its record names none: its root on the middle of the picture's outline, the axis
+    up the screen, at arm's length."""
+    ys, xs = np.nonzero(tg.ref * tg.canvas > 0)
+    u, v = float(xs.mean()), float(ys.mean())
+    return {'base': [u, v], 'depth': 0.85, 'tip': [u, v - 40.0], 'roll': 0.0}
+
+
 def arm_cost(ras, pose):
     """What the arm's place costs: its elbow deeper than its wrist less REACH_OUT, or above the canvas's foot."""
     marks = getattr(ras.held, 'arm_marks', None)
     if not marks:
         return 0.0
+    getattr(ras.held, 'use_kind', lambda kind: None)(ras.part)   # a shield's arm is its kind's
     S = fpmodel.SHAPE
     elbow, wrist = marks(S, pose, ras.held.held_radius(S), ras.held.OWN)
     M, _ = fpstage.pose_matrix(pose, S, fpmodel.length(ras.weapon, S, ras.part))
@@ -153,6 +222,7 @@ def key_cost(ras, pose, keys):
             cost += KEY_PULL * float(np.hypot(*(np.asarray(pose[name]) - keys[name])))
     S = fpmodel.SHAPE
     M, _ = fpstage.pose_matrix(pose, S, fpmodel.length(ras.weapon, S, ras.part))
+    getattr(ras.held, 'use_kind', lambda kind: None)(ras.part)
     if 'elbow' in keys:
         elbow, _ = ras.held.arm_marks(S, pose, ras.held.held_radius(S), ras.held.OWN)
         u, v, _ = fpstage.project((M[:3, :3] @ elbow + M[:3, 3])[None], S)
@@ -166,6 +236,10 @@ def key_cost(ras, pose, keys):
         f = M[:3, :3] @ (wrist - elbow)
         want = np.asarray(keys['forearm'], float)
         cost += AXIS_PULL * (1.0 - float(f @ want / (np.linalg.norm(f) * np.linalg.norm(want))))
+    if 'up' in keys and hasattr(ras.held, 'shield_up'):   # a shield's own up: its boards run up the screen
+        up = M[:3, :3] @ ras.held.shield_up(S)
+        want = np.asarray(keys['up'], float)
+        cost += AXIS_PULL * (1.0 - float(up @ want / np.linalg.norm(want)))
     if 'back' in keys:
         back = M[:3, :3] @ ras.held.back_of_hand(S, pose, ras.held.held_radius(S))
         want = np.asarray(keys['back'], float)
@@ -239,6 +313,122 @@ def fit_shape(spec, keys, steps, bounds, iters, ras_for, targets):
     return -f(best / st)
 
 
+def upright(spec, part, pose, held):
+    """Turn a shield in its own plane (`<kind>_tilt`) so its up runs up the screen at `pose`: the silhouette of a round
+    one is the same at any turn, its boards are not."""
+    import math
+    S = fpmodel.SHAPE
+    M, _ = fpstage.pose_matrix(pose, S, fpmodel.length(spec['weapon'], S, part))
+    key = f'{part}_tilt'
+    S[key] = 0.0
+    a = M[:3, :3] @ held.shield_up(S)   # the up at no turn, and a quarter turn on
+    S[key] = 90.0
+    b = M[:3, :3] @ held.shield_up(S)
+    S[key] = math.degrees(math.atan2(float(b[2]), float(a[2])))
+    print(part, 'turned', round(S[key], 1))
+
+
+def grade(spec, base, held, targets, records=None):
+    """Each material's colours onto the mod's picture's where both draw it, over every fitted frame: a grey one
+    (fpforge.CLASSES 5: the band the game dyes) its brightness onto the picture's, share for share; any other its
+    brightness so and then the colour the picture draws at that brightness (fpcolour.py's ramp). Written beside the
+    spec as <spec>-grade.json, a material with too few texels left as it was."""
+    import fparmour
+    import fpcolour
+    import fpheld
+    fpmodel.palette = fpheld.with_torch(fpmodel.palette, held.palette)
+    fpforge.CLASSES.update(fparmour.ARMOUR_CLASSES)
+    eye = fpforge.Eye(spec, 64)
+    for part in eye.obs:
+        getattr(held, 'decorate', lambda *a: None)(eye, part, fpmodel.SHAPE)
+    names = eye.names
+    mine = {n: [] for n in names}
+    theirs = {n: [] for n in names}
+    for (r, part), tgs in targets.items():
+        if records and r not in records:
+            continue
+        getattr(held, 'use_kind', lambda kind: None)(part)
+        for f, tg in tgs:
+            pose = fpforge.FIT[f'{r}:{f}']
+            raw = eye.screen(pose, part, raw=True, record=r, frame=f)
+            ids = eye.id_map(pose, part, record=r)
+            drawn = (raw[..., 3] > 0) & tg.canvas
+            for k, n in enumerate(names):
+                both = drawn & (ids == k + 1) & (tg.ref == CLASS.get(n, 1))
+                mine[n].append(raw[both][:, :3].astype(np.float64))
+                theirs[n].append(tg.rgb[both].astype(np.float64))
+    table = json.load(open(base + '-grade.json')) if os.path.exists(base + '-grade.json') else {}
+    for n in names:
+        if not mine[n]:
+            continue
+        ours, ref = np.concatenate(mine[n]), np.concatenate(theirs[n])
+        if len(ours) < 40:
+            continue
+        lum, ref_lum = ours.mean(axis=1), ref.mean(axis=1)
+        src, dst = fpcolour.rising(np.percentile(lum, fpcolour.GRADE_AT)), np.percentile(ref_lum, fpcolour.GRADE_AT)
+        if fpforge.CLASSES.get(n) == 5:
+            table[n] = {'lum': [src.round(2).tolist(), dst.round(1).tolist()]}
+        else:
+            bins = np.array_split(np.argsort(ref_lum), len(fpcolour.RAMP_AT))
+            table[n] = {'ramp': [src.round(2).tolist(), dst.round(1).tolist(),
+                                 [float(ref_lum[b].mean().round(1)) for b in bins],
+                                 [ref[b].mean(axis=0).round(1).tolist() for b in bins]]}
+        print(f'{n}: ours {ours.mean(axis=0).round()} the mod\'s {ref.mean(axis=0).round()} ({len(ours)} texels)')
+    with open(base + '-grade.json', 'w') as fh:
+        json.dump(table, fh, indent=1)
+        fh.write('\n')
+
+
+def fit_flame(spec, base, iters):
+    """The torch's flame onto the mod's, over all its frames: its height, width and root (`flame_h`, `flame_w`,
+    `flame_up`) by how its outline overlaps the mod's flame each frame, then its colours, the mod's flame's brightness
+    share for share and the colour it draws at each (the grade's `flame`). Each frame's flicker stays the forge's own."""
+    import cma
+    import fpcolour
+    import fpheld
+    S = fpmodel.SHAPE
+    rec = spec['records'][0]
+    x, y, cw, ch = fpforge.rect(rec)
+    pose = fpforge.FIT['0:0']
+    mods = [fpheld.mod_flame(picture(rec['picture'].replace('_0-0', f'_0-{f}')), rec['held_above'])
+            for f in range(rec['frames'])]
+    keys, steps = ('flame_h', 'flame_w', 'flame_up'), np.array([0.2, 0.15, 0.01])
+
+    def cost(z):
+        for k, v in zip(keys, np.asarray(z) * steps):
+            S[k] = float(v)
+        root, width = fpheld.flame_root(S, pose)
+        total = 0.0
+        for f, mod in enumerate(mods):
+            light, spark = fpheld.flame(fpstage.H, fpstage.W, root, width, f, S)
+            ours = (light > 0)[y:y + ch, x:x + cw]
+            total += (ours & mod).sum() / max((ours | mod).sum(), 1)
+        return -total / len(mods)
+    es = cma.CMAEvolutionStrategy(np.array([S[k] for k in keys]) / steps, 0.6,
+                                  {'maxiter': iters, 'verbose': -9, 'seed': 5, 'popsize': 10})
+    es.optimize(cost)
+    got = -cost(es.result.xbest)
+    fpmodel.write_shape(base + '-shape.json', S)
+    # its colours: the flame's brightness over every frame onto the mod's, and the mod's colour at each
+    root, width = fpheld.flame_root(S, pose)
+    lights = np.concatenate([fpheld.flame(fpstage.H, fpstage.W, root, width, f, S)[0][y:y + ch, x:x + cw].ravel()
+                             for f in range(len(mods))])
+    lights = lights[lights > 0]
+    px = np.concatenate([picture(rec['picture'].replace('_0-0', f'_0-{f}'))[mod][:, :3] for f, mod in enumerate(mods)])
+    ref_lum = px.mean(axis=1).astype(np.float64)
+    bins = np.array_split(np.argsort(ref_lum), len(fpcolour.RAMP_AT))
+    table = json.load(open(base + '-grade.json')) if os.path.exists(base + '-grade.json') else {}
+    table['flame'] = {'ramp': [fpcolour.rising(np.percentile(lights, fpcolour.GRADE_AT) * 255).round(2).tolist(),
+                               np.percentile(ref_lum, fpcolour.GRADE_AT).round(1).tolist(),
+                               [float(ref_lum[b].mean().round(1)) for b in bins],
+                               [px[b].mean(axis=0).round(1).tolist() for b in bins]]}
+    table['flame']['ramp'][0] = [v / 255 for v in table['flame']['ramp'][0]]
+    with open(base + '-grade.json', 'w') as fh:
+        json.dump(table, fh, indent=1)
+        fh.write('\n')
+    print(f'flame {got:.3f}', {k: round(S[k], 4) for k in keys})
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--spec', required=True)
@@ -248,6 +438,9 @@ def main():
     ap.add_argument('--restarts', type=int, default=2)
     ap.add_argument('--shape', default='', help='comma-separated shape keys to fit over every frame')
     ap.add_argument('--report', action='store_true')
+    ap.add_argument('--upright', action='store_true', help='turn each shield in its plane so it stands up the screen')
+    ap.add_argument('--grade', action='store_true', help='grade each material\'s colours onto the mod\'s picture')
+    ap.add_argument('--flame', action='store_true', help='fit the torch\'s flame to the mod\'s, its size and colours')
     ap.add_argument('--turns', type=float, nargs='*', help='seed turns about the held thing\'s axis (degrees)')
     args = ap.parse_args()
     spec = fpforge.load(args.spec)
@@ -258,17 +451,22 @@ def main():
     frames = {int(f) for f in args.frames.split(',') if f}
     rasters = {}
 
-    def ras_for(part, rec=spec['records'][0]):
+    WEIGHTS.clear()
+    WEIGHTS.update({(int(k) if str(k).isdigit() else k): v for k, v in spec.get('weights', DEFAULT_WEIGHTS).items()})
+    CLASS.clear()
+    CLASS.update({**BASE_CLASS, **spec.get('classes', {})})
+    foot = {fpforge.part_of(spec, rec): fpforge.rect(rec)[1] + fpforge.rect(rec)[3] for rec in spec['records']}
+
+    def ras_for(part):
         if part not in rasters:
-            x, y, cw, ch = fpforge.rect(rec)
-            rasters[part] = Raster(spec['weapon'], part, held, y + ch)
+            rasters[part] = Raster(spec['weapon'], part, held, foot[part])
         return rasters[part]
     targets = {}
     for r, rec in enumerate(spec['records']):
         if 'mirror' in rec or (only and r not in only):
             continue
         part = fpforge.part_of(spec, rec)
-        targets[(r, part)] = [(f, Target(rec, path)) for f, path in frames_of(rec) if not frames or f in frames]
+        targets[(r, part)] = [(f, Target(rec, path, f)) for f, path in frames_of(rec) if not frames or f in frames]
     if args.report:
         for (r, part), tgs in targets.items():
             for f, tg in tgs:
@@ -276,6 +474,20 @@ def main():
                 img, short = ras_for(part).classes(pose)
                 print(f'{r}:{f} {score(img, tg):.3f} short {short:.3f} arm {arm_cost(ras_for(part), pose):.3f} '
                       f'keys {key_cost(ras_for(part), pose, tg.keys):.3f}')
+        return
+    if args.flame:
+        fit_flame(spec, base, args.iters)
+        return
+    if args.grade:
+        grade(spec, base, held, targets)
+        return
+    if args.upright:   # a round shield's turn in its own plane, so its boards run up the screen at frame 0
+        for (r, part), _ in targets.items():
+            if not hasattr(held, 'shield_up'):
+                continue
+            held.use_kind(part)
+            upright(spec, part, fpforge.FIT[f'{r}:0'], held)
+        fpmodel.write_shape(base + '-shape.json', fpmodel.SHAPE)
         return
     if args.shape:
         keys = [k for k in args.shape.split(',') if k]
@@ -289,7 +501,7 @@ def main():
         ras = ras_for(part)
         for f, tg in tgs:
             key = f'{r}:{f}'
-            seed = fpforge.FIT.get(key) or fpforge.FIT.get(f'{r}:{f - 1}') or spec['records'][r]['seed']
+            seed = fpforge.FIT.get(key) or fpforge.FIT.get(f'{r}:{f - 1}') or spec['records'][r].get('seed') or seed_of(tg)
             turns = tuple(args.turns) if args.turns else (0.0,)
             pose, s = fit_frame(ras, tg, seed, joints, args.iters, args.restarts, turns)
             fpforge.FIT[key] = pose

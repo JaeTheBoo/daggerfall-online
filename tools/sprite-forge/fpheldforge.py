@@ -43,7 +43,16 @@ def _flame_light(eye, held, pose, part):
     ob.data.energy = held.GLOW_POWER
 
 
-def render(spec_path, out, samples, sets, objects):
+def _eye(spec, samples, held):
+    """The eye over the spec's parts, each decorated as the held thing asks (a shield's boards read their plane)."""
+    import fpforge
+    eye = fpforge.Eye(spec, samples)
+    for part in eye.obs:
+        getattr(held, 'decorate', lambda *a: None)(eye, part, fpmodel.SHAPE)
+    return eye
+
+
+def render(spec_path, out, samples, sets, objects, records=None):
     """Every layer of the spec's records into `out`: the held thing's (with `objects`) and the hands' in each of `sets`
     (None the bare glove)."""
     import fparmour
@@ -69,14 +78,16 @@ def render(spec_path, out, samples, sets, objects):
                 fpforge.GRADE.setdefault(n, g)
             own = tuple(held.OWN)
             arms = tuple(n for n in names if n not in own)
-            eye = fpforge.Eye(spec, samples)
+            eye = _eye(spec, samples, held)
             for r, rec in enumerate(spec['records']):
+                if records is not None and r not in records:
+                    continue
                 part = fpforge.part_of(spec, rec)
                 frames = range(1 if (kind == 'hands' and rec.get('still')) else rec['frames'])
                 for variant in (held.variants(rec) if kind == 'object' else (None,)):
                     if variant is not None:
                         held.set_variant(fpmodel.SHAPE, variant)
-                        eye = fpforge.Eye(spec, samples)
+                        eye = _eye(spec, samples, held)
                     for f in frames:
                         pose = fpforge.FIT[f'{r}:{0 if rec.get("still") else f}']
                         _flame_light(eye, held, pose, part)
@@ -90,7 +101,8 @@ def render(spec_path, out, samples, sets, objects):
                             name = HANDS + (armour or '')
                         pic = fpstage.crop(scr, fpforge.rect(rec))
                         rec_name = held.record_name(rec, r, variant) if kind == 'object' else r
-                        stage.write_png(os.path.join(out, f"{spec['archive']}_{rec_name}-{f}_{name}.png"), pic)
+                        archive = rec.get('archive', spec['archive'])
+                        stage.write_png(os.path.join(out, f"{archive}_{rec_name}-{f}_{name}.png"), pic)
         finally:
             fpmodel.WEAPONS[weapon_name], fpmodel.palette = saved[0], saved[1]
             fpforge.CLASSES.clear()
@@ -107,10 +119,11 @@ def main():
     ap.add_argument('--objects', action='store_true', help='render the held thing\'s own layers too')
     ap.add_argument('--no-hands', action='store_true')
     ap.add_argument('--samples', type=int, default=128)
+    ap.add_argument('--records', default='')
     args = ap.parse_args()
     os.makedirs(args.out, exist_ok=True)
     sets = [] if args.no_hands else [None if h == HANDS else h for h in args.hands.split(',') if h]
-    render(args.spec, args.out, args.samples, sets, args.objects)
+    render(args.spec, args.out, args.samples, sets, args.objects, {int(r) for r in args.records.split(',') if r} or None)
 
 
 if __name__ == '__main__':

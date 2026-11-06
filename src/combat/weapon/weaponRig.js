@@ -90,7 +90,7 @@ import { riddenHorseLook } from '../../systems/horse/horseCoats.js';   // COATS1
 import { ownMountLook } from '../../systems/horse/mountLook.js';   // STOREFRONT: my mount look on my body's horse
 import { createHandheldTorches, isHeldLight } from '../../systems/handheldTorches.js';   // HT1: Handheld Torches' component, one per rig beside the widget; TORCH-VIS: and its own light test
 import { defaultLoadSprite as modTorchSprite } from '../../systems/handheldTorches.js';   // the mod's own torch hand, behind the forge's
-import { torchSprites } from '../heldForge.js';   // the forge's torch in the left hand, in the gauntlets worn
+import { torchSprites, shieldSprites } from '../heldForge.js';   // the forge's torch and shields in the left hand, in the gauntlets worn
 import { lanternAtWaist } from '../../systems/playerTorch.js';   // HT-WAIST: a lantern hung at the waist is in no hand - the ladder, the Morrowind body and the sprite ask the one question
 import { liveVampirism } from '../../systems/racialLive.js';   // PORTRAIT3D: a vampire's body wears the race's vampire head
 import { isTransformedLycanthrope, liveLycanthropy } from '../../systems/lycanthropy.js';   // WW1: Weapon Widget's FPSWeaponClone, beside the machine; AUDIT-EOTB2: the sprite's form
@@ -676,16 +676,22 @@ export function createWeaponRig({ renderer, canvas, fetchBytes, palette, audio, 
   // draws nothing; the next one that has it draws. Same shape as the
   // sibling's custom-texture cache.
   const _shieldTex = new Map();
+  const _shieldShown = new Map();   // each sprite's look last asked
+  // the forge's shield in its metal and the gauntlets worn (combat/heldForge.js), the mod's picture behind it: each look
+  // its own texture, so a new shield or new gauntlets load again
+  const shieldArt = shieldSprites({ palette, slots: () => entity?.equip?.slots, item: () => entity?.equip?.slots?.[EQUIP_SLOTS.LeftHand] && drawnPiece(entity.equip.slots[EQUIP_SLOTS.LeftHand]), fallback: shieldWidgetImage });
   function shieldTextureFor(index) {
     if (!renderer || !(index >= 0)) return null;
-    if (!_shieldTex.has(index)) {
-      _shieldTex.set(index, null);
-      shieldWidgetImage(index).then((img) => {
+    const key = shieldArt.key(index);
+    if (!_shieldTex.has(key)) {
+      _shieldTex.set(key, _shieldTex.get(_shieldShown.get(index)) ?? null);   // the last look drawn while the new one loads
+      shieldArt.image(index).then((img) => {
         if (!img) return;
-        _shieldTex.set(index, renderer.uploadTexture('img', `sw:${index}`, img));
+        _shieldTex.set(key, renderer.uploadTexture('img', `sw:${index}${img.key ? `:${img.key}` : ''}`, img));
       }).catch((e) => console.warn('[shield widget] texture load failed', index, e));
     }
-    return _shieldTex.get(index);
+    _shieldShown.set(index, key);
+    return _shieldTex.get(key);
   }
   /** The widget's blit: DaggerfallUI.DrawTextureWithTexCoords, at the
    *  weapon's own tint. */

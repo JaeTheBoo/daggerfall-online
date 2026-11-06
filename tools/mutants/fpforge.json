@@ -65,8 +65,8 @@
   {
     "name": "FPFORGE-unlisted",
     "file": "scripts/studioArtIndex.mjs",
-    "old": "    const e = studioFile(path) ?? forgeCifFile(path) ?? forgeLayerFile(path) ?? forgeBowFile(path);",
-    "new": "    const e = studioFile(path) ?? forgeLayerFile(path) ?? forgeBowFile(path);",
+    "old": "    const e = studioFile(path) ?? forgeCifFile(path) ?? forgeLayerFile(path) ?? forgeBowFile(path) ?? forgeHeldFile(path);",
+    "new": "    const e = studioFile(path) ?? forgeLayerFile(path) ?? forgeBowFile(path) ?? forgeHeldFile(path);",
     "tests": [
       "test/combat/forge_firstperson.test.js"
     ]
