@@ -131,7 +131,9 @@ test('RE1: both hosts bound the retry, and neither invented a second law', () =>
   const dc = read('src/scenes/dungeonContext.js');
   const enc = read('src/systems/dungeon/roomEncounters.js');   // the dungeon's bounded search, which the game server shares
   assert.match(enc, /export const ENCOUNTER_PLACE_ATTEMPTS = 12;/);
-  assert.match(enc, /for \(let i = 0; i < ENCOUNTER_PLACE_ATTEMPTS && !spot; i\+\+\)/);
+  assert.match(enc, /export function encounterSpotIn\(env, band, warded, tries = ENCOUNTER_PLACE_ATTEMPTS\) \{/);
+  assert.match(enc, /for \(let i = 0; i < tries && !spot; i\+\+\)/);
+  assert.match(dc, /return encounterSpotIn\(env, \{ minDistance, maxDistance, lineOfSightCheck \}, restWarded\);/, 'the room host searches at the bound');
   assert.match(enc, /import \{ PLACE_FOE_DEFAULTS, placeFoeFreely \} from '\.\.\/quest\/sceneMount\.js';/, 'the module imports the law');
   assert.match(dc, /import \{[^}]*\bencounterSpotIn\b[^}]*\} from '\.\.\/systems\/dungeon\/roomEncounters\.js'/, 'and the host its search');
   assert.match(world, /for \(let i = 0; i < LOOSE_FOE_PLACE_ATTEMPTS && !spot; i\+\+\)/);

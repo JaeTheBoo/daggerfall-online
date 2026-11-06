@@ -1,10 +1,10 @@
 // @ts-check
 // A rest's encounter that a room shares. A player who rests where another machine stands the room's foes asks that
 // machine for the encounter, and it stands the foe by the asker's feet. The room's host on the relay
-// (scenes/dungeonContext.js) and the game server (game-server/src/restEncounters.js) both judge the ask with the
-// checks below and carry the room's encounters on the foes frame by the cap and the kinds below, so the two never
-// judge an ask or read a frame apart.
-import { ENEMY_BASICS } from '../../characters/enemy/enemyBasics.js';
+// (scenes/dungeonContext.js) and the game server (game-server/src/restEncounters.js) both read the ask, meter it
+// and search for a spot with the code below, and carry the room's encounters on the foes frame by the cap and the
+// kinds below, so the two never read an ask or a frame apart.
+import { FOE_TYPE_MAX } from '../../net/wire.js';
 import { PLACE_FOE_DEFAULTS, placeFoeFreely } from '../quest/sceneMount.js';
 
 /** An asker's rest breaks once, inside this long after its ask goes, at the next hour. */
@@ -41,12 +41,13 @@ const point = (value) =>
  * and yaw `y`, and the spot `s` its own placement found, or null from a client that names none.
  */
 
-/** An ask held to what an honest rest sends, or null: the species a foe, the band a rest's, the feet in reach.
+/** An ask held to what an honest rest sends, or null: the species a foe's kind, the band a rest's, the feet in reach.
+ *  Whether the species is one the reader can stand is the reader's to judge: a mod may have added it.
  *  @returns {RestAsk|null} */
 export function readRestAsk(/** @type {any} */ wire) {
   if (!wire || typeof wire !== 'object' || Array.isArray(wire)) return null;
   const { t: species, lo, hi } = wire;
-  if (!Number.isInteger(species) || !(/** @type {Record<number, unknown>} */ (ENEMY_BASICS)[species])) return null;
+  if (!Number.isInteger(species) || species < 0 || species > FOE_TYPE_MAX) return null;
   if (!(Number.isFinite(lo) && Number.isFinite(hi) && lo >= 0 && hi >= lo && hi <= REST_ASK_BAND_MAX)) return null;
   const feet = point(wire.f);
   if (!feet) return null;
@@ -62,9 +63,9 @@ export function restAskDue(askedAt, who, nowMs) {
 }
 
 /**
- * The spot an asker's placement found, stood where it holds, or null. A spot is held to what the placement asks of
- * one it finds: inside the band round the feet, no wall between, a floor its separation under it, open space, and
- * out of a fire's ward. The asker found it on its own walls, so the foe stands where the asker expects it.
+ * The spot an asker's placement found, stood where it holds, or null: the relay host's check. A spot is held to what
+ * the placement asks of one it finds: inside the band round the feet, no wall between, a floor its separation under
+ * it, open space, and out of a fire's ward. The game server reads no client's spot and searches for its own.
  * @param {number[]} spot @param {{ minDistance: number, maxDistance: number }} band @param {number[]} feet
  * @param {{ collider: any, occupied: (p: { x: number, y: number, z: number }, r: number) => boolean,
  *   warded: (p: { x: number, y: number, z: number }) => boolean }} room its walls, what stands in it, a fire's ward
@@ -88,14 +89,14 @@ export function askedSpotStands(spot, { minDistance, maxDistance }, feet, { coll
 }
 
 /**
- * The host's own search round the feet: PlaceFoeFreely over `env` (systems/quest/sceneMount.js), bounded at
- * ENCOUNTER_PLACE_ATTEMPTS, a spot in a fire's ward tried again. Null where none is found.
+ * The host's own search round the feet: PlaceFoeFreely over `env` (systems/quest/sceneMount.js), bounded at `tries`,
+ * a spot in a fire's ward tried again. Null where none is found.
  * @param {any} env @param {any} band the arm's `{ minDistance, maxDistance, lineOfSightCheck }`
  * @param {(p: { x: number, y: number, z: number }) => boolean} warded
  */
-export function encounterSpotIn(env, band, warded) {
+export function encounterSpotIn(env, band, warded, tries = ENCOUNTER_PLACE_ATTEMPTS) {
   let spot = null;
-  for (let i = 0; i < ENCOUNTER_PLACE_ATTEMPTS && !spot; i++) {
+  for (let i = 0; i < tries && !spot; i++) {
     spot = placeFoeFreely(env, band);
     if (spot && warded(spot)) spot = null;
   }

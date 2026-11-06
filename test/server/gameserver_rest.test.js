@@ -1,6 +1,7 @@
 // A rest's encounter in a dungeon the game server runs. The resting client asks the server, which judges the ask by
-// the room host's own checks (src/systems/dungeon/roomEncounters.js), rolls the species on the dungeon's table and
-// stands the foe among the room's, so it hunts, harms, dies and streams to every seat as a shared encounter.
+// the room host's own checks (src/systems/dungeon/roomEncounters.js), rolls the species on the dungeon's table, finds
+// the spot round the body it believes and stands the foe among the room's, so it hunts, harms, dies and streams to
+// every seat as a shared encounter.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
@@ -9,10 +10,13 @@ import * as acorn from 'acorn';
 import { mintToken, importPublicKeyB64 } from '../../src/net/identityToken.js';
 import { readGsRest, readGsHit, readGsHarm, encodeFrame } from '../../src/net/gsWire.js';
 import { registerFormulaOverride } from '../../src/combat/formulas.js';
-import { validFoeRecord } from '../../src/net/wire.js';
+import { validFoeRecord, FOE_TYPE_MAX } from '../../src/net/wire.js';
 import { ENEMY_BASICS } from '../../src/characters/enemy/enemyBasics.js';
-import { encounterTableChoices } from '../../src/characters/encounterTableDoor.js';
+import { encounterTable } from '../../src/characters/encounterTableDoor.js';
+import { ENCOUNTER_TABLES } from '../../src/characters/encounterTables.js';
+import { dungeonPlace } from '../../src/characters/dungeonEnemies.js';
 import { SPAWNER_ARMS } from '../../src/systems/encounters.js';
+import { PLACE_FOE_DEFAULTS } from '../../src/systems/quest/sceneMount.js';
 import { placeFoeEnv } from '../../src/scenes/quest/questFoeHost.js';
 import { inFireWard } from '../../src/world/dungeon/dungeonFires.js';
 import * as PROBE from '../../tools/dungeonFireProbe.mjs';
@@ -20,7 +24,7 @@ import * as RE from '../../src/systems/dungeon/roomEncounters.js';
 import { RESPAWN_SWEEP_S } from '../../src/systems/dungeon/dungeonRespawn.js';
 import { loadGameFiles, dungeonLevel } from '../../game-server/src/levels.js';
 import { RoomFoes } from '../../game-server/src/foes.js';
-import { ASK_FEET_SLACK_M } from '../../game-server/src/restEncounters.js';
+import { ASK_FEET_SLACK_M, ASKER_STANDING_MAX } from '../../game-server/src/restEncounters.js';
 import { createGameServer, CLOSE_BAD_FRAME } from '../../game-server/src/gameServer.js';
 import { createGsFoesHost } from '../../src/scenes/gsFoesHost.js';
 
@@ -51,15 +55,17 @@ function seeded(seed = 7) {
 }
 
 /** The cemetery's foes, stood at level 5. */
-async function cemeteryFoes(rolls = seeded()) {
+async function cemeteryFoes(rolls = seeded(), log = () => {}) {
   const level = dungeonLevel(files, CEMETERY);
-  const foes = new RoomFoes({ level, rolls });
+  const foes = new RoomFoes({ level, rolls, log });
   await foes.stand(5);
   return { level, foes };
 }
 
+/** The dungeon's own encounter table, as the online client's mods pick it. */
+const tableFor = (level) => encounterTable(level.location.mapTableData.dungeonType, dungeonPlace(level.location));
 /** The species the dungeon's encounter table can give. */
-const tableOf = (level) => new Set(encounterTableChoices(level.location.mapTableData.dungeonType).flat());
+const tableOf = (level) => new Set(tableFor(level));
 
 /** A resting seat whose body the server believes stands at `feet`. */
 const restingSeat = (feet, n = 1) => ({ rid: `seat000${n}`, account: `acct-${n}`, level: 5, sheet: null, shadow: { anchored: true, motor: { pos: [...feet] } } });
@@ -95,13 +101,32 @@ function spotFor(foes, feet) {
   return null;
 }
 
-/** The first layout foe's feet a rest's spot is found round. */
+/** The layout foe's feet a rest's search most often finds a spot round, and a spot an asker's placement finds there. */
 function restingPlace(foes) {
+  const { collider } = foes.level;
+  const warded = (p) => inFireWard(foes.rest._fires(), p);
+  let best = null;
   for (const lf of foes.foes) {
-    const s = spotFor(foes, lf.ai.feet);
-    if (s) return { feet: [...lf.ai.feet], s };
+    const feet = [...lf.ai.feet];
+    let found = 0;
+    for (let seed = 1; seed <= 20; seed++) {
+      const env = placeFoeEnv({ collider, playerFeet: [feet[0], feet[1] + 0.9, feet[2]], playerYawRad: 0, fovDegrees: 0, rolls: seeded(seed) });
+      if (RE.encounterSpotIn(env, ARM, warded)) found++;
+    }
+    if (found > (best?.found ?? 0)) best = { found, feet };
   }
-  return assert.fail('no layout foe stands where a rest finds a spot');
+  const s = best && spotFor(foes, best.feet);
+  if (!s) assert.fail('no layout foe stands where a rest finds a spot');
+  return { feet: best.feet, s };
+}
+
+/** One of the room's encounters stood for `seat` at `nowMs`, by the server's own search. */
+async function standFor(foes, seat, nowMs, ask = askAt(seat.shadow.motor.pos)) {
+  const answer = foes.ask(seat, ask, nowMs);
+  assert.equal(answer.refused, undefined, `the ask is taken (${answer.refused})`);
+  const f = await answer.stood;
+  assert.ok(f, 'the server finds a spot round the body');
+  return f;
 }
 
 function pinnedRoll(t, dmg) {
@@ -139,17 +164,39 @@ test('rest: an ask stands one encounter by the asker, of a species the table giv
   assert.deepEqual(foes.frame(2100).x.map((x) => x.i), [1], 'and carries the encounter when it moves');
 });
 
-test('rest: the asker\'s spot stands the foe where its own placement found it, as the room host stands it', { skip }, async () => {
+test('rest: the server never stands the foe on the spot the asker names: it searches round the body it believes, bounded as an honest search is', { skip }, async () => {
   const { foes } = await cemeteryFoes();
   const { feet, s } = restingPlace(foes);
-  const f = await foes.ask(restingSeat(feet), askAt(feet, s), 1000).stood;
-  assert.ok(f, 'it stands');
-  assert.deepEqual([f.ai.feet[0], f.ai.feet[2]], [s[0], s[2]], 'on the asker\'s spot');
+  const below = [s[0], s[1] - 32, s[2]];
+  for (const [n, named] of [s, below, null].entries()) {
+    const f = await standFor(foes, restingSeat(feet, 10 + n), 1000, askAt(feet, named));
+    if (named) assert.ok(Math.hypot(f.ai.feet[0] - named[0], f.ai.feet[2] - named[2]) > 0.05, `not on the named spot (${named.map((v) => v.toFixed(2))})`);
+    const d = Math.hypot(f.ai.feet[0] - feet[0], f.ai.feet[2] - feet[2]);
+    assert.ok(d >= ARM.minDistance - 0.5 && d <= ARM.maxDistance + 0.5, `in the rest's band of the body (${d.toFixed(2)} m)`);
+    const up = f.ai.feet[1] - feet[1];
+    assert.ok(Math.abs(up) <= PLACE_FOE_DEFAULTS.maxFloorDistance + 1, `on a floor the body's own search reaches (${up.toFixed(2)} m)`);
+  }
+});
+
+test('rest: the table is the one every online client rolls, Daggerfall Enemy Expansion\'s, so its species are asked for and stood', { skip }, async () => {
+  const { level, foes } = await cemeteryFoes();
+  const dungeonType = level.location.mapTableData.dungeonType;
+  const table = tableFor(level);
+  assert.notDeepEqual(table, ENCOUNTER_TABLES[dungeonType], 'not DFU\'s own table');
+  const theirs = table.filter((t) => t >= 256);
+  assert.ok(theirs.length > 0, `the expansion's own enemies are on it (${table})`);
+  const rolled = new Set(Array.from({ length: 400 }, () => foes.rest._species({ level: 20 })));
+  assert.ok([...rolled].every((t) => table.includes(t)), `the server rolls the client's table (${[...rolled]})`);
+  assert.ok(theirs.some((t) => rolled.has(t)), 'the expansion\'s own among its rolls');
+  const { feet } = restingPlace(foes);
+  const f = await standFor(foes, restingSeat(feet), 1000, { ...askAt(feet), t: theirs[0] });
+  assert.ok(table.includes(f.t), `an ask naming one is taken, and the server's roll stands (${f.t})`);
+  assert.equal(foes.ask(restingSeat(feet, 2), { ...askAt(feet), t: 4000 }, 1000).refused, 'a species the table cannot give', 'one no table has is refused');
 });
 
 test('rest: the species is the server\'s roll on the dungeon\'s table at the asker\'s level, never the asker\'s word', { skip }, async () => {
   const { level, foes } = await cemeteryFoes();
-  const [table] = encounterTableChoices(level.location.mapTableData.dungeonType);
+  const table = tableFor(level);
   const rows = (lo, hi) => new Set(table.slice(lo, hi + 1));
   const low = [];
   const high = [];
@@ -160,9 +207,9 @@ test('rest: the species is the server\'s roll on the dungeon\'s table at the ask
   assert.ok(low.every((t) => rows(0, 5).has(t)), `a first-level rest wakes the table's first rows (${[...new Set(low)]})`);
   assert.ok(high.filter((t) => rows(14, 19).has(t)).length >= 180, 'a twentieth-level rest its last, but for the one roll in twenty that takes the whole table');
   assert.ok(high.some((t) => !rows(0, 5).has(t)), 'and the two differ');
-  const { feet, s } = restingPlace(foes);
-  const f = await foes.ask({ ...restingSeat(feet), level: 20 }, { ...askAt(feet, s), t: 3 }, 1000).stood;
-  assert.ok(f && f.t !== 3 && rows(14, 19).has(f.t), `the asker said a 3; the server rolled a ${f?.t}`);
+  const { feet } = restingPlace(foes);
+  const f = await standFor(foes, { ...restingSeat(feet), level: 20 }, 1000, { ...askAt(feet), t: 3 });
+  assert.ok(f.t !== 3 && rows(14, 19).has(f.t), `the asker said a 3; the server rolled a ${f.t}`);
 });
 
 test('rest: the server wards a spot by the fires the client stands, and stands no encounter in a fire\'s ward', { skip }, async () => {
@@ -210,13 +257,14 @@ test('rest: a second ask inside the gap, a band that is not a rest\'s, a species
     ['a wider band', { ...ask, hi: 40 }, "not a rest's band"],
     ['the sight test set', { ...ask, v: true }, "not a rest's band"],
     ['a species the table cannot give', { ...ask, t: never }, 'a species the table cannot give'],
+    ['a species no table has', { ...ask, t: 4000 }, 'a species the table cannot give'],
     ['feet away from the body', { ...ask, f: [ask.f[0] + ASK_FEET_SLACK_M + 0.5, ask.f[1], ask.f[2]] }, 'feet away from the body'],
   ]) assert.equal(foes.ask(fresh, bad, at).refused, refused, why);
   assert.equal(foes.ask({ ...fresh, shadow: null }, ask, at).refused, 'no body');
   assert.equal(foes.ask({ ...fresh, shadow: { anchored: false, motor: { pos: [...ask.f] } } }, ask, at).refused, 'no body', 'nor one not yet anchored');
-  foes.rest.building = RE.SHARED_FOES_MAX;
+  foes.rest.building.set('others', RE.SHARED_FOES_MAX - foes.rest.held());
   assert.equal(foes.ask(fresh, ask, at).refused, 'the room is full');
-  foes.rest.building = 0;
+  foes.rest.building.delete('others');
   const taken = foes.ask(fresh, ask, at);
   assert.equal(taken.refused, undefined, 'a refused ask spends no gap');
   await taken.stood;
@@ -225,15 +273,95 @@ test('rest: a second ask inside the gap, a band that is not a rest\'s, a species
   await again.stood;
 });
 
+test('rest: no ask is taken before the layout\'s foes stand, so a full frame never counts a layout of none', { skip }, async () => {
+  const level = dungeonLevel(files, CEMETERY);
+  const foes = new RoomFoes({ level, rolls: seeded() });
+  const laying = foes.stand(5);
+  assert.ok(foes.ready, 'the layout is being stood');
+  const early = foes.ask(restingSeat([0, 0, 0]), askAt([0, 0, 0]), 1000);
+  assert.equal(early.refused, 'the room has no foes yet');
+  assert.equal(foes.rest.size, 0);
+  await laying;
+  const { feet } = restingPlace(foes);
+  const f = await standFor(foes, restingSeat(feet), 1000);
+  const full = foes.frame(1100, true);
+  assert.deepEqual([full.lc, full.x.map((r) => r.i)], [foes.foes.length, [f.i]], 'the layout\'s count, and the encounter beside it');
+});
+
+test(`rest: one account holds at most ${ASKER_STANDING_MAX} encounters standing in a room, so one player cannot fill it`, { skip }, async () => {
+  const { foes } = await cemeteryFoes();
+  const { feet } = restingPlace(foes);
+  const gap = RE.REST_ASK_GAP_MS;
+  const mine = [];
+  for (let k = 0; k < ASKER_STANDING_MAX; k++) mine.push(await standFor(foes, restingSeat(feet), 1000 + k * gap));
+  const late = 1000 + ASKER_STANDING_MAX * gap;
+  assert.equal(foes.ask(restingSeat(feet), askAt(feet), late).refused, 'the asker has its most standing');
+  assert.equal(foes.ask({ ...restingSeat(feet), rid: 'seat0009' }, askAt(feet), late).refused, 'the asker has its most standing', 'the limit is the account\'s, on any seat');
+  await standFor(foes, restingSeat(feet, 2), late);
+  const building = [foes.ask(restingSeat(feet, 3), askAt(feet), late), foes.ask(restingSeat(feet, 3), askAt(feet), late + gap)];
+  assert.equal(foes.ask(restingSeat(feet, 3), askAt(feet), late + 2 * gap).refused, 'the asker has its most standing', 'the ones still being built are held too');
+  await Promise.all(building.map((a) => a.stood));
+  mine[0].dead = true;
+  mine[0].killedMs = late;
+  assert.equal(foes.ask(restingSeat(feet), askAt(feet), late + 50).refused, 'the asker has its most standing', 'a death no frame has told is held');
+  foes.frame(late + 50, true);
+  await standFor(foes, restingSeat(feet), late + 100);
+  assert.equal(foes.rest.held('acct-1'), ASKER_STANDING_MAX, 'one of its own killed, it asks again');
+});
+
+test('rest: past the cap a frame sheds the body that died first, once a frame has told its death, and its full frames then list the standing alone', { skip }, async () => {
+  const { foes } = await cemeteryFoes();
+  const { feet } = restingPlace(foes);
+  const spot = { x: foes.foes[0].ai.feet[0], y: foes.foes[0].ai.feet[1] + 1.25, z: foes.foes[0].ai.feet[2] };
+  foes.rest._spot = () => ({ ...spot });
+  const stood = [];
+  for (let n = 1; n <= RE.SHARED_FOES_MAX; n++) stood.push(await standFor(foes, restingSeat(feet, n), 1000));
+  assert.equal(foes.ask(restingSeat(feet, 99), askAt(feet), 1000).refused, 'the room is full');
+  // They die in neither the order they stood nor its reverse, so the frame and the shed go by each death's time.
+  stood.forEach((f, k) => Object.assign(f, { dead: true, killedMs: 2000 + ((k * 7 + 3) % RE.SHARED_FOES_MAX) }));
+  const byDeath = [...stood].sort((a, b) => a.killedMs - b.killedMs);
+  assert.equal(foes.ask(restingSeat(feet, 99), askAt(feet), 1000).refused, 'the room is full', 'deaths no frame has told are held');
+  let full = foes.frame(3000, true);
+  assert.deepEqual([full.xf, full.x.length, full.x.every((r) => r.d === 1)], [RE.XF_WHOLE, RE.SHARED_FOES_MAX, true], 'every death told, the list whole');
+  const next = await standFor(foes, restingSeat(feet, 99), 3000);
+  full = foes.frame(4000, true);
+  assert.deepEqual(full.x.map((r) => r.i).slice(0, 3), [next.i, byDeath.at(-1).i, byDeath.at(-2).i], 'the standing first, then the newest bodies');
+  assert.equal(full.x.length, RE.SHARED_FOES_MAX);
+  assert.equal(foes.rest.get(byDeath[0].i), null, 'the body that died first is shed');
+  assert.ok(foes.rest.get(stood[0].i), 'not the first to stand');
+  assert.equal(foes.rest.size, RE.SHARED_FOES_MAX);
+  assert.equal(full.xf, RE.XF_STANDING, 'and the full frame lists the standing alone, so a client keeps the body');
+  assert.equal(foes.frame(5000, true).xf, RE.XF_STANDING, 'from then on');
+  Object.assign(next, { dead: true, killedMs: 1, told: false });
+  await standFor(foes, restingSeat(feet, 100), 5000);
+  foes.frame(6000, true);
+  assert.ok(foes.rest.get(next.i), 'a body whose death no frame has told stays, though it died first');
+  assert.equal(foes.rest.get(byDeath[1].i), null, 'and the first of the told goes');
+});
+
+test('rest: refused asks are counted for the seat\'s leave line and told once a gap, so a flood of them floods no log', { skip }, async () => {
+  const lines = [];
+  const { foes } = await cemeteryFoes(seeded(), (line) => lines.push(line));
+  const bodiless = { ...restingSeat([0, 0, 0]), name: 'Flood', shadow: null };
+  for (let k = 0; k < 2000; k++) assert.ok(foes.ask(bodiless, askAt([0, 0, 0]), 1000 + k).refused);
+  assert.equal(lines.filter((l) => l.startsWith('rest:')).length, 1, 'one line for two thousand');
+  foes.ask(bodiless, askAt([0, 0, 0]), 1000 + RE.REST_ASK_GAP_MS);
+  assert.equal(lines.filter((l) => l.startsWith('rest:')).length, 2, 'and one more a gap later');
+  assert.equal(foes.summary(bodiless), '0 blows landed, 0 refused, 2001 rest asks refused');
+});
+
 test('rest: the wire takes a rest frame only as an honest rest sends it', () => {
   const rs = { t: 0, lo: ARM.minDistance, hi: ARM.maxDistance, v: 0, f: [1, 2, 3], y: 0.5, s: [9, 2, 3] };
   assert.deepEqual(readGsRest({ t: 'rest', rs }), { t: 0, lo: ARM.minDistance, hi: ARM.maxDistance, v: false, f: [1, 2, 3], y: 0.5, s: [9, 2, 3] });
   assert.equal(readGsRest({ t: 'rest', rs: { ...rs, s: undefined } }).s, null, 'a client that names no spot');
+  assert.equal(readGsRest({ t: 'rest', rs: { ...rs, t: 4000 } }).t, 4000, 'a species no table here has is the server\'s to refuse, not the wire\'s');
   for (const [why, bad] of [
     ['a band past any rest', { ...rs, hi: RE.REST_ASK_BAND_MAX + 1 }],
     ['a band upside down', { ...rs, lo: 21 }],
     ['a band below the feet', { ...rs, lo: -1 }],
-    ['no such species', { ...rs, t: 9999 }],
+    ['a species past any kind', { ...rs, t: FOE_TYPE_MAX + 1 }],
+    ['a species below any', { ...rs, t: -1 }],
+    ['a species not whole', { ...rs, t: 2.5 }],
     ['feet out of the world', { ...rs, f: [RE.REST_ASK_POS_MAX * 2, 0, 0] }],
     ['no feet', { ...rs, f: [1, 2] }],
   ]) assert.equal(readGsRest({ t: 'rest', rs: bad }), null, why);
@@ -296,7 +424,7 @@ async function joined(foes, t) {
   return { gs, ws, frames, closed, welcome: await welcomed };
 }
 
-test('game server: a rest frame stands the encounter, the foes stream carries it, and a malformed one closes the socket', { skip }, async (t) => {
+test('game server: a rest frame stands the encounter, the foes stream carries it, an unknown species is refused, and a malformed frame closes the socket', { skip }, async (t) => {
   const { gs, ws, frames, closed } = await joined(true, t);
   const room = gs.rooms.get(CEMETERY);
   const seat = room.players.get('acct-one');
@@ -307,6 +435,9 @@ test('game server: a rest frame stands the encounter, the foes stream carries it
   const body = [...seat.shadow.motor.pos];
   const s = spotFor(room.foes, body);
   assert.ok(s, 'the asker\'s placement finds a spot');
+  ws.send(JSON.stringify({ t: 'rest', rs: { t: 4000, lo: ARM.minDistance, hi: ARM.maxDistance, v: 0, f: body, y: 0, s } }));
+  assert.ok(await until(() => /1 rest asks refused$/.test(room.foes.summary(seat))), 'a species no table has is refused');
+  assert.equal(ws.readyState, ws.OPEN, 'and the socket stays open');
   ws.send(JSON.stringify({ t: 'rest', rs: { t: 0, lo: ARM.minDistance, hi: ARM.maxDistance, v: 0, f: body, y: 0, s } }));
   assert.ok(await until(() => frames.some((m) => m.t === 'foes' && m.data.x?.length === 1)), 'the stream carries the encounter');
   const r = frames.find((m) => m.t === 'foes' && m.data.x?.length === 1).data.x[0];

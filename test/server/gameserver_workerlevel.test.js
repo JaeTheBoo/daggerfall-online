@@ -11,7 +11,8 @@ import { createGameServer } from '../../game-server/src/gameServer.js';
 const { subtle } = globalThis.crypto;
 const ARENA2 = process.env.ARENA2_PATH;
 const skip = !ARENA2 || !existsSync(ARENA2) ? 'ARENA2_PATH not set (sh tools/fetch-data.sh)' : false;
-const CEMETERY = 'dungeon:m131233';
+/** A dungeon whose roster stands class foes at every level, on the online client's tables. */
+const CLASS_ROOM = 'dungeon:m187853213';
 const STILL = { forward: 0, strafe: 0, run: false, autoRun: false, back: false, sneak: false, jump: false, up: false, down: false, crouch: false };
 
 async function keys() {
@@ -35,7 +36,7 @@ async function classLevels(lv) {
     const frames = [];
     ws.on('message', (d) => frames.push(JSON.parse(String(d))));
     await new Promise((resolve) => ws.on('open', resolve));
-    ws.send(JSON.stringify({ t: 'hello', tok, room: CEMETERY, id: 'relay0001' }));
+    ws.send(JSON.stringify({ t: 'hello', tok, room: CLASS_ROOM, id: 'relay0001' }));
     assert.ok(await until(() => frames.some((m) => m.t === 'welcome')), 'welcomed');
     ws.send(JSON.stringify({ t: 'in', f: [encodeFrame(1 / 60, STILL, 0, 0)], j: [], p: [0, 0, 0], w: null, anchor: true, free: true, a: 0 }));
     const full = () => frames.find((m) => m.t === 'foes' && Number.isInteger(m.data?.lc))?.data;
@@ -50,6 +51,6 @@ async function classLevels(lv) {
 test('game server: a room worker stands a seat with no record at the token level', { skip }, async () => {
   const high = await classLevels(20);
   const low = await classLevels(1);
-  assert.ok(high.length > 0 && low.length > 0, 'the cemetery stands class foes');
+  assert.ok(high.length > 0 && low.length > 0, 'the room stands class foes');
   assert.ok(Math.min(...high) > Math.max(...low), `level 20 class foes ${high} stand above level 1 ones ${low}`);
 });

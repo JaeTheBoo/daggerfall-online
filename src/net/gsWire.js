@@ -119,8 +119,8 @@ export function readGsHit(/** @type {any} */ frame) {
 }
 
 /**
- * A rest's ask for its encounter, as a client's `rest` frame carries it (`rs`, the act frame's own), held by the
- * checks a room's host makes of the same ask. Null for anything malformed.
+ * A rest's ask for its encounter, as a client's `rest` frame carries it (`rs`, the act frame's own), read as a room's
+ * host reads the same ask. Null for anything malformed; a species no table gives is the server's to refuse.
  */
 export const readGsRest = (/** @type {any} */ frame) => (frame && typeof frame === 'object' ? readRestAsk(frame.rs) : null);
 

@@ -47,6 +47,8 @@ record (provenance, files, art) is `vendor/daggerfall-enemy-expansion/README.md`
 - The mod's switch is `Enabled` (on), read once at load; a change waits for the next load.
 - Online, the room takes the mod whole. A troll's body belongs to its foe's runner: only the runner counts, rises and
   burns it. A copy's missile is sent to the runner.
+- A game server that runs a dungeon's foes installs the mod as an online client does, at the lane's switches
+  (`game-server/src/mods.js`, `11-Multiplayer/Server-Combat.md`), and sizes its enemies by their pictures' headers.
 - New enemies show their names in the player's language (`src/systems/enemyExpansion/dexNames.js`); the mod shows its
   English names in every language.
 
@@ -65,3 +67,4 @@ the player to switch.
 - `tools/dexExtract.mjs` - splits the bundle's art and measures it against every TEXTURE record
 - `test/systems/enemyExpansion/` - the port, the record against the DLL (`dex0_record.test.js`), sprites
 - `test/net/world2.test.js`, `test/net/bodyloot_protocol.test.js` - the troll online
+- `test/server/gameserver_mods.test.js` - the mod on the game server, against the online client's collection

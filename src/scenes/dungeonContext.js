@@ -3039,7 +3039,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
   function roomEncounterAsked(id, rs) {
     if (!_authority || !onlineRoom() || typeof id !== 'string') return false;
     const ask = readRestAsk(rs);
-    if (!ask || !restAskDue(_askAt, id, Date.now())) return false;
+    if (!ask || !ENEMY_BASICS[ask.t] || !restAskDue(_askAt, id, Date.now())) return false;
     _spawnEncounter({ mobileType: ask.t, minDistance: ask.lo, maxDistance: ask.hi, lineOfSightCheck: ask.v }, { feet: ask.f, yaw: ask.y, shared: true, asked: ask.s })
       .catch((e) => console.error('[online] a joiner\'s rest encounter could not stand:', e));
     return true;
