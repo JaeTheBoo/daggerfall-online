@@ -18,6 +18,7 @@
 // What a test reads is where the pieces ARE once every timeout has passed (the owner's body, the owner's pack or a taker's
 // pack, each piece in exactly one of them), and the frames that crossed the relay (`net.log`).
 import '../modsOff.js';
+import '../../src/systems/crossbow.js';   // the game's registered weapons, whichever module loads first
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import * as acorn from 'acorn';
