@@ -145,9 +145,11 @@ test('TELL6d: the pools loose it and the hosts weigh it - the locked bearing and
   const dg = rd('src/scenes/dungeonContext.js');
   assert.match(dg, /fireArrow\(from, dir, f\.entity\.weapon, false, f, _atPlayer \? null : _at, null, aimedArrowMeta\(shot\)\);/);
   assert.match(dg, /const step = \(m\.arrow && !m\.flatArchive \? ARROW_FLIGHT_SPEED : MISSILE_SPEED\) \* \(m\.speedScale \?\? 1\) \* dt;/);
-  for (const host of ['src/scenes/exterior.js', 'src/scenes/world.js', 'src/scenes/worldModes.js', 'src/scenes/dungeonContext.js']) {
+  for (const host of ['src/scenes/exterior.js', 'src/scenes/world.js', 'src/scenes/worldModes.js']) {
     assert.match(rd(host), /blowInfo: m\.aimed \? aimedBlowInfo\(m\) : null,/, `${host}: its arrow's weight`);
   }
+  assert.match(rd('src/scenes/foeShaft.js'), /blowInfo: shaft\.aimed \? aimedBlowInfo\(shaft\) : null,/, 'the dungeon\'s shaft module: its arrow\'s weight');
+  assert.match(dg, /foeShaftOnPlayer\(m, foeDeps, _shaftDeps\);/, 'the dungeon lands its arrow through the shaft module');
   for (const host of ['src/scenes/exterior.js', 'src/scenes/world.js', 'src/scenes/worldModes.js']) {
     assert.match(rd(host), /onArrow: \(from, dir, f, aimFoe = null, extra = null\) => \{/, host);
     assert.match(rd(host), /aimFoe, \.\.\.\(extra \?\? \{\}\) \}\);/, host);

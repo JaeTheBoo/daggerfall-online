@@ -1,8 +1,8 @@
 // A dungeon's foes, run by the server when it starts with GS_FOES=1. The roster is the layout's, read
 // as the client's dungeon build reads it. Each foe steps on the client's own motor, attack machine and
 // sprite, on the server's walls. A melee blow a seat claims is judged and rolled here, so no client says
-// what its sword did, and so is a foe's blow at the seat it hunts. What goes out is the room host's foes
-// frame: a client stands these foes as puppets, as it stands the foes of another player who hosts the room.
+// what its sword did, and so is a foe's blow at the seat it hunts. Shots both ways fly here (shots.js). What goes
+// out is the room host's foes frame: a client stands these foes as puppets, as it stands another host's foes.
 // The mods an online client loads stand its foes here too (mods.js), so the server rolls the client's tables.
 import { SIM_TICK_MS } from '../../src/sim/index.js';
 import { collectDungeonEnemies, dungeonPlace, layoutFoeYawDeg } from '../../src/characters/dungeonEnemies.js';
@@ -36,6 +36,7 @@ import { magicFiles } from './magicFiles.js';
 import { RoomSpells } from './spells.js';
 import { take } from './bucket.js';
 import { entityIsParalyzed } from '../../src/systems/effects.js';
+import { RoomShots } from './shots.js';
 
 /** A foe hunts the seat that struck it last for this long, whoever stands nearer. */
 export const STRUCK_BY_MS = 5000;
@@ -108,6 +109,8 @@ export class RoomFoes {
     this.spells = new RoomSpells(this);
     /** The seats' bodies the last step hunted: `{ seat, feet }`. */
     this.bodies = [];
+    /** The shots in the air, the seats' and the foes'. */
+    this.shots = new RoomShots(this);
   }
 
   /** Stands the layout's foes at a player's level, once; later calls get the same promise. */
@@ -255,7 +258,7 @@ export class RoomFoes {
     if (!this.foes.length && !this.rest.size) return;
     this._respawn(nowMs);
     const bodies = [];
-    for (const seat of players.values()) if (seat.shadow?.anchored && seat.shadow.motor) bodies.push({ seat, feet: seat.shadow.motor.pos });
+    for (const seat of players.values()) if (seat.shadow?.anchored && seat.shadow.motor) bodies.push({ seat, feet: seat.shadow.motor.pos, height: seat.shadow.motor.height });
     this.bodies = bodies;
     for (const f of this.rest.size ? [...this.foes, ...this.rest.values()] : this.foes) {
       if (f.dead) continue;
@@ -290,6 +293,7 @@ export class RoomFoes {
       }
       this._animate(f, dt, swung, body, nowMs);
     }
+    this.shots.step(dt, bodies);
     this.spells.step(nowMs, dt);
   }
 
@@ -304,16 +308,20 @@ export class RoomFoes {
 
   /**
    * The foe's sprite, stepped with the inputs the client's dungeon gives it, so its damage frame comes as the client's
-   * does. At that frame the blow lands on the seat the foe hunts. A shaft's frame is dropped: arrows are the clients'.
+   * does. At that frame the blow lands on the seat the foe hunts; at a shaft's frame the foe looses at it. The melee
+   * frame goes first and the shaft's waits for a later step, as the client's EnemyAttack order has it.
    */
   _animate(f, dt, swung, body, nowMs) {
     const ranged = !!f.attack.firedRanged;
     const intent = { moving: f.ai.moving, striking: swung && !ranged, rangedStriking: swung && ranged, hurting: !!(f.ai.hurtKnock || f.ai.staggered), hold: f.ai._blowHold ?? false };
     f.mobile.update(dt, intent, f.ai.yaw, f.ai.feet, body.feet);
-    f.mobile.shootArrow = false;
-    if (!f.mobile.doMeleeDamage) return;
-    f.mobile.doMeleeDamage = false;
-    this.blow(f, body.seat, nowMs);
+    if (f.mobile.doMeleeDamage) {
+      f.mobile.doMeleeDamage = false;
+      this.blow(f, body.seat, nowMs);
+    } else if (f.mobile.shootArrow) {
+      f.mobile.shootArrow = false;
+      this.shots.foeLoose(f, body, nowMs);
+    }
   }
 
   /**
@@ -380,16 +388,15 @@ export class RoomFoes {
 
   /**
    * A blow a seat claims on foe `hit.i`. A melee blow must reach and come no quicker than a swing can, and its
-   * damage is rolled here from the seat's own sheet; an arrow's is the client's number, held to the wire's bound. A
-   * spell lands from the seat's `cast` frame alone (spells.js), so a spell's blow is refused. Answers the damage that
-   * landed, or null for a blow refused.
+   * damage is rolled here from the seat's own sheet. Any other is refused: the server flies the seat's `shot` itself,
+   * and a spell lands from the seat's `cast` frame alone (spells.js). Answers the damage that landed, or null.
    * @param {any} seat @param {{ i: number, kind: string, dmg: number }} hit
    */
   hit(seat, hit, nowMs = this.nowMs) {
     const s = this._seat(seat, nowMs);
     const f = hit.xs ? this.rest.get(hit.i) : this.foes[hit.i];
     if (!f || f.dead) return null;
-    if (hit.kind === 'spell') return this._refuse(s);
+    if (hit.kind !== 'melee') return this._refuse(s);
     if (!take(s.bank, nowMs, HIT_HZ_MAX, HIT_HZ_MAX)) return this._refuse(s);
     let dmg = hit.dmg;
     if (hit.kind === 'melee') {
@@ -455,8 +462,9 @@ export class RoomFoes {
   summary(seat) {
     const s = this.seats.get(seat);
     const casts = this.spells.summary(seat);
+    const shots = this.shots.summary(seat);
     const blows = s ? `${s.landed} blows landed, ${s.refused} refused${s.asksRefused ? `, ${s.asksRefused} rest asks refused` : ''}` : '0 blows';
-    return casts ? `${blows}, ${casts}` : blows;
+    return `${blows}${shots}${casts ? `, ${casts}` : ''}`;
   }
 
   /** One foe's record, or null when nothing it streams changed since its last (every one when `full`). */

@@ -4,11 +4,12 @@
 // foes, and a blow on a layout foe goes to the game server, not to the relay's host. A foe's blow at this
 // player is rolled there too: its `harm` frame lands here, and the dungeon rolls none of its own. A rest's
 // encounter is the server's as well: the rest's ask goes up as a `rest` frame, where it would go to the
-// relay's host, and a blow on the encounter it stands goes to the server too. A spell lands there from the cast frame
-// (gsMagicHost.js), so a spell's blow on those foes goes nowhere, and a foe's spell at this player comes as a `harm`.
+// relay's host, and a blow on the encounter it stands goes to the server too. So do a shot (`shot`, gsShots.js) and
+// a cast (`cast`, gsMagicHost.js): the server lands both, so the blow a shaft or a spell lands here is dropped.
 import { GS_FOE_OWNER, GS_HIT_KINDS, GS_HIT_DMG_MAX, readGsHarm } from '../net/gsWire.js';
 import { applyingOwnerTm } from '../net/ownerClock.js';
 import { foeDamageScaled, tellPlayerStruck } from '../combat/formulas.js';
+import { setShotDoor, gsShotOf } from './gsShots.js';
 
 /** A blow by this player's own hand on a foe the room shares: not an owned foe's, a ship's or a companion's. */
 const ownBlow = (blow) =>
@@ -55,8 +56,10 @@ export const servedRoll = (harm) => ({
  */
 export function createGsFoesHost(session, modes, { send, log = console.info }) {
   let live = false;
+  let shots = 0;
   const routed = new WeakSet();
   const inDungeon = () => modes?.mode === 'dungeon';
+  setShotDoor((shaft, drawMs) => live && inDungeon() && send(gsShotOf(shaft, drawMs, ++shots)));
 
   if (typeof modes?.setDungeonAuthority === 'function') {
     const own = modes.setDungeonAuthority.bind(modes);
@@ -70,7 +73,8 @@ export function createGsFoesHost(session, modes, { send, log = console.info }) {
   /**
    * A blow the session would send the relay's host goes to the game server while it runs the foes, and so does a
    * rest's ask: an act frame that carries `rs` carries nothing else, so it goes up whole as a `rest` frame. It is
-   * true when the socket took it, and the rest then breaks once, as it does for an ask the relay took.
+   * true when the socket took it, and the rest then breaks once, as it does for an ask the relay took. An arrow's
+   * blow is taken and dropped: its `shot` went up when it was loosed.
    */
   const route = (relay) => {
     if (!relay || routed.has(relay) || typeof relay.sendHit !== 'function') return;
@@ -78,7 +82,7 @@ export function createGsFoesHost(session, modes, { send, log = console.info }) {
     const own = relay.sendHit.bind(relay);
     relay.sendHit = (data) => {
       if (!live || !inDungeon() || !(layoutBlow(data) || encounterBlow(data))) return own(data);
-      if (data.kind === 'spell') return true;
+      if (data.kind === 'arrow' || data.kind === 'spell') return true;
       const hit = gsHitOf(data);
       return hit ? send(hit) : false;
     };
@@ -103,8 +107,8 @@ export function createGsFoesHost(session, modes, { send, log = console.info }) {
       return applyingOwnerTm(data, () => !!modes.applyDungeonFoes(GS_FOE_OWNER, data));
     },
     /**
-     * One `harm` frame: a foe's blow at this player, rolled on the server, landed once in the dungeon. A spell's harm
-     * lands by `landing(harm)` (gsMagicHost.js), and one this client cannot land is dropped.
+     * One `harm` frame: a foe's blow or shaft at this player, rolled on the server, landed once in the dungeon. A
+     * spell's harm lands by `landing(harm)` (gsMagicHost.js), and one this client cannot land is dropped.
      */
     harm(frame, landing = null) {
       const harm = readGsHarm(frame);

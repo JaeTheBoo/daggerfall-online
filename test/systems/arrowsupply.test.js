@@ -217,7 +217,7 @@ test('ARROW LODGE: a real shaft that strikes a foe lodges in its pack ARROW_LODG
   playerArrowHitFoe(shaft, f, { playerEntity: player, rolls: () => { n++; return n === 1 ? 0.99 : 0.3; } });
   assert.ok(n >= 2);
   assert.equal(arrowCount(f.entity.items), 1, 'the last draw (0.3) decided it, the first (0.99) was the blow\'s');
-  assert.match(read('src/combat/arrowFlight.js'), /if \(foe\.entity\?\.items && !orbArchiveFor\(m\.weapon\) && !m\.summoned && rolls\(\) < ARROW_LODGE_CHANCE\) \{/);
+  assert.match(read('src/combat/arrowFlight.js'), /if \(foe\.entity\?\.items && !orbArchiveFor\(shaft\.weapon\) && !shaft\.summoned && rolls\(\) < ARROW_LODGE_CHANCE\) \{/);
 });
 
 test('ARROW LODGE: AN ARROW IS NO FIND - a plain body keeps its cap of pieces AND every arrow in it, uncounted (mutants: arrows counted; arrows dropped; arrows ranked)', () => {

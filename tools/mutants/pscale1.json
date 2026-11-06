@@ -261,9 +261,9 @@
   },
   {
     "name": "PSCALE1-dungeon-arrow-unweighed",
-    "file": "src/scenes/dungeonContext.js",
-    "old": "_weighHit(shooter, foeDeps.calculateAttackDamage(shooter.entity, playerEntity, {",
-    "new": "((x, d) => d)(shooter, foeDeps.calculateAttackDamage(shooter.entity, playerEntity, {",
+    "file": "src/scenes/foeShaft.js",
+    "old": "const dmg = served ? rolled : _weighHit(shooter, rolled);",
+    "new": "const dmg = served ? rolled : ((x, d) => d)(shooter, rolled);",
     "tests": [
       "test/systems/party/pscale1.test.js",
       "test/systems/auditpscale1.test.js"

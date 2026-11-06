@@ -311,7 +311,7 @@ test('ROAD-H H1c: BOTH arrow spawn seams apply it, so every host inherits the bo
   assert.match(src('combat/arrowFlight.js'), /this\.arrows\.push\(\{ pos: origin,/);
   assert.match(src('scenes/dungeonContext.js'),
     /const pos = fromPlayer\s*\n\s*\? playerShotOrigin\(from, dir, muzzle\)[^\n]*\n\s*: \[\.\.\.from\];/);
-  assert.match(src('scenes/dungeonContext.js'), /missiles\.push\(\{ arrow: true, flatArchive: orbArchiveFor\(weapon\), weapon, fromPlayer, shooterFoe, aimFoe, pos,/);
+  assert.match(src('scenes/dungeonContext.js'), /const m = \{ arrow: true, flatArchive: orbArchiveFor\(weapon\), weapon, fromPlayer, shooterFoe, aimFoe, pos,[^\n]*\n\s*missiles\.push\(m\);/);
   // FlipHorizontal is read LIVE at the loose, off the same stored
   // Controls/Handedness the screen weapon draws by (StartGameBehaviour
   // :269) - DFU reads the one ScreenWeapon field in both places too.

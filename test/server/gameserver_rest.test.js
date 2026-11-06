@@ -27,6 +27,7 @@ import { RoomFoes } from '../../game-server/src/foes.js';
 import { ASK_FEET_SLACK_M, ASKER_STANDING_MAX } from '../../game-server/src/restEncounters.js';
 import { createGameServer, CLOSE_BAD_FRAME } from '../../game-server/src/gameServer.js';
 import { createGsFoesHost } from '../../src/scenes/gsFoesHost.js';
+import { landBlow } from './landBlow.mjs';
 
 const { subtle } = globalThis.crypto;
 const ARENA2 = process.env.ARENA2_PATH;
@@ -377,14 +378,15 @@ test('rest: a kill on the encounter is judged here, names its killer, and the en
   const NOBODY = new Map();
   foes.step(1000, NOBODY);
   f.entity.health = 3;
-  assert.equal(foes.hit(seat, readGsHit({ t: 'hit', i: f.i, xs: 1, kind: 'arrow', dmg: 10 }), 1000), 10, 'the blow landed on the encounter');
+  assert.equal(foes.hit(seat, readGsHit({ t: 'hit', i: f.i, xs: 1, kind: 'spell', dmg: 10 }), 1000), null, 'a spell\'s number lands on no encounter');
+  assert.equal(landBlow(foes, seat, f.i, 10, 1000, true), 10, 'the blow landed on the encounter');
   assert.equal(f.dead, true);
   assert.equal(foes.foes.every((lf) => !lf.dead), true, 'no layout foe took it');
   const rec = foes.frame(1000, true).x.find((r) => r.i === f.i);
   assert.deepEqual([rec.d, rec.h, rec.v, rec.g], [1, 0, seat.rid, '']);
-  assert.equal(foes.hit(seat, { i: f.i, xs: true, kind: 'arrow', dmg: 10 }, 1100), null, 'a corpse takes no blow');
+  assert.equal(foes.hit(seat, { i: f.i, xs: true, kind: 'melee' }, 1100), null, 'a corpse takes no blow');
   const lf = foes.foes[0];
-  assert.equal(foes.hit(seat, { i: 0, kind: 'arrow', dmg: 9999 }, 1200), 9999);
+  assert.equal(landBlow(foes, seat, 0, 9999, 1200), 9999);
   assert.equal(lf.dead, true);
   const due = 1200 + foes.respawnMs;
   foes.step(due, NOBODY);
