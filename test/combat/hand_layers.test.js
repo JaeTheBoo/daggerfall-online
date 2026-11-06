@@ -37,7 +37,7 @@ const SETS = ['Leather', 'Chain', 'Iron', 'Steel', 'Silver', 'Elven', 'Dwarven',
 const METALS = ['Iron', 'Silver', 'Elven', 'Dwarven', 'Mithril', 'Adamantium', 'Ebony', 'Orcish', 'Daedric'];
 // the sets whose hand the forge draws in their own colours, never grey (tools/sprite-forge/armour.py ELVEN_GOLD,
 // DWARVEN_BRONZE, DAEDRIC_BLACK)
-const OWN_COLOURS = ['Elven', 'Dwarven', 'Daedric'];
+const OWN_COLOURS = ['Elven', 'Dwarven', 'Adamantium', 'Daedric'];
 const frames = spec.records.flatMap((rec, r) => Array.from({ length: rec.frames }, (_, f) => ({ r, f, rec })));
 const layerName = (r, f, layer, look = null, depth = false) =>
   `${spec.archive}_${r}-${f}_${layer}${look ? `_${look}` : ''}${depth ? '_z' : ''}.png`;
