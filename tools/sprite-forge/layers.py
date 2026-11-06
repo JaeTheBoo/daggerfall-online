@@ -544,7 +544,13 @@ def render(layer, anim, frame, view, per, tmp, names):
         work = forge.grade_frame(work, ids, names, view)
     if layer.dye:   # its cloth (or metal) exactly grey, which the game dyes; every other colour of it never quite grey
         dyed = ('metal', 'mail', 'armourmail', 'bowmetal') if layer.dye == 'metal' else ('garb',)
+        # a class graded in its set's own colours (armour.SET_GRADE `ramp`: elven gold, daedric black) is never laid
+        # grey for the dye, however near grey it runs
+        own = tuple(c for c in dyed if 'ramp' in (forge.GRADE.get(c) or {}))
+        dyed = tuple(c for c in dyed if c not in own)
         work = dyeable(work, ids, names, dyed, banded=not RAW['cloth'])
+        if own:   # and its lone glints taken out as the dyed metal's are
+            work = despeck(work, ids, names, own)
     on = work[..., 3] > 0
     if not on.any():
         return None
@@ -609,6 +615,28 @@ def dyeable(work, ids, names, cls=('garb',), banded=True):
     grey = (px[:, 0] == px[:, 1]) & (px[:, 1] == px[:, 2])
     px[grey, 0] = np.where(px[grey, 0] < 255, px[grey, 0] + 1, 254)
     out[other, :3] = px.astype(np.uint8)
+    return out
+
+
+def despeck(work, ids, names, cls):
+    """A metal graded in its own colours (`cls`) with each texel brighter or darker than all eight round it, and metal
+    all round, taking their middle colour: a glint finer than a pixel reads as a sparkle, never as an edge."""
+    from scipy import ndimage
+    out = work.copy()
+    on = (work[..., 3] > 0) & np.isin(ids, [names.index(c) + 1 for c in cls if c in names])
+    if not on.any():
+        return out
+    lum = work[..., :3].astype(np.int16).mean(axis=2)
+    ring = np.ones((3, 3), bool)
+    ring[1, 1] = False
+    g = np.where(on, lum, -1.0)
+    hi_n = ndimage.maximum_filter(g, footprint=ring, mode='constant', cval=-1)
+    lo_n = -ndimage.maximum_filter(np.where(on, -lum, -999.0), footprint=ring, mode='constant', cval=-999)
+    whole = ndimage.minimum_filter(on.astype(np.uint8), size=3, mode='constant') > 0
+    speck = whole & ((g > hi_n + armour.SPECK) | (g < lo_n - armour.SPECK))
+    for c in range(3):
+        mid = ndimage.median_filter(work[..., c], footprint=ring, mode='nearest')
+        out[speck, c] = mid[speck]
     return out
 
 

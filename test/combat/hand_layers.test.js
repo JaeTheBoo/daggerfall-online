@@ -8,7 +8,7 @@
 //     layers at the classic frame's size is no layered frame
 //   - the folder: every frame's bare hand and Daggerfall's dagger, each set's hand and each metal's dagger, at its
 //     canvas, hard-edged, the depth drawn where the picture is; a plate or chain set's hand grey where its metal is,
-//     for the dye, as the fists' are, elven's in its own gold and never grey
+//     for the dye, as the fists' are, elven's gold, dwarven's bronze and daedric's black their own and never grey
 //   - (ARENA2) a dagger in daedric gauntlets wears the layers laid, each dyed by its own metal
 //
 // The pictures the tests make are their own (tools/pngIO.mjs); the folder's are the forge's.
@@ -35,6 +35,9 @@ const ARENA2 = process.env.ARENA2_PATH;
 const SETS = ['Leather', 'Chain', 'Iron', 'Steel', 'Silver', 'Elven', 'Dwarven', 'Mithril', 'Adamantium', 'Ebony',
   'Orcish', 'Daedric'];
 const METALS = ['Iron', 'Silver', 'Elven', 'Dwarven', 'Mithril', 'Adamantium', 'Ebony', 'Orcish', 'Daedric'];
+// the sets whose hand the forge draws in their own colours, never grey (tools/sprite-forge/armour.py ELVEN_GOLD,
+// DWARVEN_BRONZE, DAEDRIC_BLACK)
+const OWN_COLOURS = ['Elven', 'Dwarven', 'Adamantium', 'Daedric'];
 const frames = spec.records.flatMap((rec, r) => Array.from({ length: rec.frames }, (_, f) => ({ r, f, rec })));
 const layerName = (r, f, layer, look = null, depth = false) =>
   `${spec.archive}_${r}-${f}_${layer}${look ? `_${look}` : ''}${depth ? '_z' : ''}.png`;
@@ -106,7 +109,7 @@ test('HL4: every frame has its hands and daggers, at its canvas, hard-edged, the
         drawn++;
         if (grey(p.data, i)) greys++;
       }
-      if (layer === 'hand' && look === 'Elven') assert.equal(greys, 0, `${name}: in its own gold, never grey, so no dye touches it`);
+      if (layer === 'hand' && OWN_COLOURS.includes(look)) assert.equal(greys, 0, `${name}: in its own colours, never grey, so no dye touches it`);
       else if (layer === 'hand' && look && look !== 'Leather' && drawn) assert.ok(greys > 0, `${name}: its plate or mail grey, for the dye`);
     }
   }

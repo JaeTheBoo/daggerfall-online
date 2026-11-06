@@ -40,12 +40,22 @@ the note sounds; the Tambourine strikes in four frames or shakes for its stroke'
 mirrored.
 
 **The art** (`tools/sprite-forge/instruments.py`, `tools/sprite-forge/fpinstruments.py`). Each instrument is made
-from numbers: the Lute's bowl of eleven staves in two woods, its spruce belly and carved rose, its fretted neck and
+from numbers: the Lute's bowl of narrow staves and dark spacers, its spruce belly and carved rose, its fretted neck and
 bent-back pegbox; the Flute's boxwood tube with bone rings; the Recorder's pearwood pipe with its beak and window; the
 Tambourine's bent-wood hoop, vellum head, brass tacks and five pairs of jingles. Both arms are the climbing hands' arm
-in its glove and sleeve. A fist closes on the Lute's neck and the Tambourine's hoop as the torch's does; an open hand
-is aimed from its elbow, low and to its side in the eye's own space, onto its knuckles, and each finger closes until
-it touches the wood (`wrap`).
+in its glove and sleeve, the right a true mirror of the left. An open hand is set by its knuckles and its elbow, low and to its side in the eye's own space; each fingertip and thumb is
+then bent onto its own mark, its hole or the wood's far side (`aim_digit`). Last the hand is settled: moved out until
+its palm and forearm are clear, each digit still in the wood moved the least it must be (`settle`).
+
+**How each is held.** As it is played, seen from the player's own eye, every thumb on the inside of its grip. The
+Lute's belly faces away and its bass strings are uppermost, so the bowl's staves face the eye. The left hand frets near
+the nut: its thumb behind the neck, each fingertip pressing a string at the first four frets (`FRETTED`). The right
+forearm crosses the upper edge in front of the belly, its hand on the strings by the rose. The pipes' holes face away:
+each fingertip rests on its hole, each thumb under the pipe, the Recorder's left thumb on its thumb hole.
+
+**The Tambourine's hold.** Its head faces the eye. The left hand holds the rim at its lower left: its thumb on the
+head, its fingers round behind the frame. The right hand strikes the head's right half from below, clear of the left,
+and drops away for a shake.
 
 **The fingerings.** A pipe's frame for a note lifts each finger whose hole that note leaves open: the six-holed Flute's
 D Dorian, F and C cross-fingered and the octave overblown, and the Recorder's with its thumb hole
@@ -54,7 +64,7 @@ D Dorian, F and C cross-fingered and the octave overblown, and the Recorder's wi
 **The shading.** The instruments are lit as our hands are, in the climbing hands' light. Each instrument's materials
 are graded on its own render onto Daggerfall's tones for their like (`fpinstruments.py` `TONES`): the Lute's staves and
 the Recorder's pearwood onto the battleaxe's haft, the Lute's belly, the Flute's boxwood and the Tambourine's vellum
-onto the held map's parchment. The Lute's two woods of staves share one grade, so the pale staves stay pale. Gut, bone,
+onto the held map's parchment. The Lute's staves and their spacers share one grade, so the spacers stay dark. Gut, bone,
 brass, ebony and the rose keep their own colours for the palette snap. The icons are each instrument alone, rendered at
 their own size and outlined dark as Daggerfall's are.
 

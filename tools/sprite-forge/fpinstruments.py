@@ -10,8 +10,8 @@ and its pluck, each pipe's rest and the fingering of each of its eight notes, th
 They are lit as our hands are, in the climbing hands' light, and the arms wear the climbing hands' colours. Each
 instrument's materials are graded on its own render (`tones`), its brightness or every channel at the grade's shares
 over all its frames, onto Daggerfall's tones for its like (`TONES`): the dark woods onto a haft's, the pale
-ones (the Lute's spruce belly, the Flute's boxwood) and the Tambourine's vellum onto the held map's parchment. Materials graded together (the Lute's two woods of staves) share one
-grade, so the pale staves stay paler than the dark. Gut, bone, brass, ebony and the rose keep their own colours: the
+ones (the Lute's spruce belly, the Flute's boxwood) and the Tambourine's vellum onto the held map's parchment. Materials graded together (the Lute's staves and spacers) share one
+grade, so the spacers stay darker than the staves. Gut, bone, brass, ebony and the rose keep their own colours: the
 game's palette snap finds Daggerfall's for them.
 
 The frames go to `<out>/<kind>/<state>-<frame>.png`, a state's frames on one canvas, and `<out>/<kind>/frames.json`
