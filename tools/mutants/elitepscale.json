@@ -2,8 +2,8 @@
   {
     "name": "EPS-the-melee-hit-is-not-weighed",
     "file": "src/scenes/dungeonContext.js",
-    "old": "_weighHit(f, foeDeps.calculateAttackDamage(f.entity, foeDeps.playerEntity, {",
-    "new": "((_f, d) => d)(f, foeDeps.calculateAttackDamage(f.entity, foeDeps.playerEntity, {",
+    "old": "blowScaled(f.ai, _weighHit(f, rolled))",
+    "new": "blowScaled(f.ai, ((_f, d) => d)(f, rolled))",
     "tests": [
       "test/scenes/elitepscale.test.js"
     ]

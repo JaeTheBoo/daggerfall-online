@@ -173,7 +173,8 @@ test('AUDIT ARENA-LADDER T3: the bout-mate\'s blow lands by its shape - the verd
 
 test('AUDIT ARENA-LADDER T4: the hosts resolve a fighter\'s blow on a fighter by its shape and tell the arena a dodge (mutants: the classic reach alone between foes; the weight dropped; the listener unregistered)', () => {
   const dc = rd('src/scenes/dungeonContext.js'), ef = rd('src/scenes/exteriorFoes.js');
-  assert.match(dc, /if \(blowConnects\(f\.ai, foeDeps\.meleeHitConnects\(/);
+  assert.match(dc, /if \(foeMeleeReaches\(f\.ai, t\.ai\.feet\)\) \{/);
+  assert.match(rd('src/scenes/hostCombat.js'), /return blowConnects\(foeAi, meleeHitConnects\(/);
   assert.match(dc, /dealDamage: \(tt, d\) => tt\.hurtFromFoe\?\.\(blowScaled\(f\.ai, d\), fwd, f\)/);
   assert.match(ef, /if \(blowConnects\(f\.ai, meleeHitConnects\(/);
   assert.match(ef, /d = blowScaled\(f\.ai, d\);/);

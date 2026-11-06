@@ -3,7 +3,9 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { WebSocket } from 'ws';
 import { mintToken, importPublicKeyB64 } from '../../src/net/identityToken.js';
-import { readGsHit, encodeFrame, GS_FOE_OWNER, GS_FOES_MS, GS_HIT_DMG_MAX } from '../../src/net/gsWire.js';
+import { readGsHit, readGsHarm, encodeFrame, GS_FOE_OWNER, GS_FOES_MS, GS_FOES_MAX, GS_HIT_DMG_MAX } from '../../src/net/gsWire.js';
+import { registerFormulaOverride } from '../../src/combat/formulas.js';
+import { stockSheet } from '../../game-server/src/character.js';
 import { validFoeRecord, FOES_FULL_MS } from '../../src/net/wire.js';
 import { appliedOwnerTm } from '../../src/net/ownerClock.js';
 import { collectDungeonEnemies, dungeonPlace } from '../../src/characters/dungeonEnemies.js';
@@ -11,8 +13,11 @@ import { ENEMY_BASICS, enemyEntityType } from '../../src/characters/enemy/enemyB
 import { loadGameFiles, dungeonLevel } from '../../game-server/src/levels.js';
 import { RoomFoes, KILLED_BY_MS, SWING_BANK, SWING_FLOOR_S, TRAIL_TICKS } from '../../game-server/src/foes.js';
 import { colliderOfPlace } from '../../game-server/src/places.js';
+import { RoomTable } from '../../game-server/src/rooms.js';
+import { tacticsNow } from '../../src/ai/tacticsClock.js';
+import { withTacticsScope, tokensOut, onTacticsBoards, LOCAL_TARGET, TACT } from '../../src/ai/tactics.js';
 import { createGameServer, CLOSE_BAD_FRAME } from '../../game-server/src/gameServer.js';
-import { createGsFoesHost, layoutBlow, gsHitOf } from '../../src/scenes/gsFoesHost.js';
+import { createGsFoesHost, layoutBlow, gsHitOf, servedRoll } from '../../src/scenes/gsFoesHost.js';
 
 const { subtle } = globalThis.crypto;
 const ARENA2 = process.env.ARENA2_PATH;
@@ -170,15 +175,20 @@ async function joined(foes, t, opts = {}) {
   const { privateKey, publicKey } = await keys();
   const gs = await createGameServer({ port: 0, publicKey, placeOf: () => dungeonLevel(files, CEMETERY), log: () => {}, foes, ...opts });
   t.after(() => gs.close());
+  const tok = await mintToken({ s: 'acct-one', n: 'Tester', k: 'linked' }, privateKey, { subtle, nowS: Math.floor(Date.now() / 1000) });
+  // A busy machine can open the socket before an await returns, so every listener goes on
+  // before the next await, and a close before the welcome fails the test instead of hanging it.
   const ws = new WebSocket(`ws://localhost:${gs.port}/play`);
   const frames = [];
   const closed = new Promise((resolve) => ws.on('close', (code) => resolve(code)));
-  const welcomed = new Promise((resolve) => ws.on('message', (d) => {
-    const m = JSON.parse(String(d));
-    frames.push(m);
-    if (m.t === 'welcome') resolve(m);
-  }));
-  const tok = await mintToken({ s: 'acct-one', n: 'Tester', k: 'linked' }, privateKey, { subtle, nowS: Math.floor(Date.now() / 1000) });
+  const welcomed = new Promise((resolve, reject) => {
+    ws.on('message', (d) => {
+      const m = JSON.parse(String(d));
+      frames.push(m);
+      if (m.t === 'welcome') resolve(m);
+    });
+    closed.then((code) => reject(new Error(`the socket closed with ${code} before the welcome`)));
+  });
   ws.on('open', () => ws.send(JSON.stringify({ t: 'hello', tok, room: CEMETERY, id: 'relay0001' })));
   return { gs, ws, frames, closed, welcome: await welcomed };
 }
@@ -282,4 +292,299 @@ test('client host: only a layout blow of a kind the server takes goes to it', ()
   assert.equal(gsHitOf({ i: 0, kind: 'trap' }), null);
   assert.deepEqual(gsHitOf({ i: 1, kind: 'spell', dmg: Infinity }), { t: 'hit', i: 1, kind: 'spell', dmg: 0 });
   assert.deepEqual(gsHitOf({ i: 1, kind: 'spell', dmg: 1e9 }), { t: 'hit', i: 1, kind: 'spell', dmg: GS_HIT_DMG_MAX });
+});
+
+test('gs wire: a harm names a foe and a bounded number, with at most three bounded monster hits, a poison the wire knows and a body part', () => {
+  assert.deepEqual(readGsHarm({ t: 'harm', i: 2, dmg: 7 }), { i: 2, dmg: 7, far: false, mh: [], pt: null, bp: -1 });
+  assert.deepEqual(readGsHarm({ t: 'harm', i: 0, dmg: 0, far: 1 }), { i: 0, dmg: 0, far: true, mh: [], pt: null, bp: -1 });
+  assert.deepEqual(readGsHarm({ t: 'harm', i: 1, dmg: 1e9, mh: [4, 1e9], pt: 130, bp: 6 }), { i: 1, dmg: GS_HIT_DMG_MAX, far: false, mh: [4, GS_HIT_DMG_MAX], pt: 130, bp: 6 });
+  const bad = [null, 3, { i: -1, dmg: 1 }, { i: 1.5, dmg: 1 }, { i: GS_FOES_MAX, dmg: 1 }, { i: '0', dmg: 1 }, { i: 0 }, { i: 0, dmg: -1 }, { i: 0, dmg: NaN },
+    { i: 0, dmg: 1, mh: 4 }, { i: 0, dmg: 1, mh: [0] }, { i: 0, dmg: 1, mh: [Infinity] }, { i: 0, dmg: 1, mh: [1, 1, 1, 1] }, { i: 0, dmg: 1, pt: 5 }, { i: 0, dmg: 1, pt: '130' },
+    { i: 0, dmg: 1, bp: -1 }, { i: 0, dmg: 1, bp: 7 }, { i: 0, dmg: 1, bp: 1.5 }, { i: 0, dmg: 1, bp: '3' }];
+  for (const frame of bad) assert.equal(readGsHarm(frame), null, JSON.stringify(frame));
+});
+
+/** The formula pinned to `dmg`, each blow it rolls kept with what it was handed; it sets off the `riders` given. */
+function pinnedRoll(t, dmg, { riders = null } = {}) {
+  const rolled = [];
+  registerFormulaOverride('calculateAttackDamage', (attacker, target, opts) => {
+    rolled.push({ attacker, target, opts });
+    if (riders?.mh) for (const hit of riders.mh) opts.onMonsterHit?.(attacker, target, hit);
+    if (riders?.pt != null) opts.onInflictPoison?.(attacker, target, riders.pt);
+    return dmg;
+  });
+  t.after(() => registerFormulaOverride('calculateAttackDamage', null));
+  return rolled;
+}
+
+/** The foe at index 0 alone in the walled room at `at`, sensing the body it hunts `dist` m off and in sight. */
+async function loneFoe(at, dist) {
+  const { foes } = await cemeteryFoes();
+  for (const other of foes.foes) other.dead = other !== foes.foes[0];
+  const f = foes.foes[0];
+  standIn(foes, f, at);
+  f.ai._dist = dist;
+  f.ai.inSight = true;
+  f.ai._blowVerdict = null;
+  f.ai._blowMult = undefined;
+  return { foes, f };
+}
+
+test('foes: a foe\'s blow that reaches the seat is rolled from that seat\'s sheet, weighed here, and told to that seat alone', { skip }, async (t) => {
+  const rolled = pinnedRoll(t, 10, { riders: { mh: [4], pt: 130 } });
+  const { foes, f } = await loneFoe([0.2, 0, 0], 0.2);
+  const seat = { ...seatAt([0, 0, 0]), account: 'acct-a', sheet: stockSheet() };
+  const sent = [];
+  seat.send = (frame) => sent.push(frame);
+  const harm = foes.blow(f, seat, 1000);
+  assert.deepEqual(sent, [{ t: 'harm', i: 0, dmg: 10, mh: [4], pt: 130 }], 'one frame, the server\'s roll and the riders it set off');
+  assert.equal(harm, sent[0]);
+  assert.equal(rolled.length, 1);
+  assert.equal(rolled[0].attacker, f.entity);
+  assert.equal(rolled[0].target, seat.sheet, 'the seat\'s own sheet takes the blow');
+  assert.equal(rolled[0].opts.rolls, foes.rolls, 'on the room\'s rolls');
+  assert.deepEqual(readGsHarm(harm), { i: 0, dmg: 10, far: false, mh: [4], pt: 130, bp: -1 }, 'and the client reads it whole');
+  const other = { ...seatAt([0, 0, 0], 'seat0002'), account: 'acct-b' };
+  assert.equal(foes.hit(seat, { i: 0, kind: 'arrow', dmg: 1 }, 2000), 1);
+  assert.equal(foes.hit(other, { i: 0, kind: 'arrow', dmg: 1 }, 2000), 1);
+  assert.equal(foes.blow(f, seat, 2100).dmg, 11, 'two players fight it: its blow weighs 1.1 of the roll');
+  f.ai._blowMult = 1.5;
+  assert.equal(foes.blow(f, seat, 2200).dmg, 17, 'and a telegraphed blow its shape\'s weight, once');
+  assert.equal(foes.blow(f, seat, 2300).dmg, 11, 'the weight spent');
+  const fresh = { ...seatAt([0, 0, 0], 'seat0003') };
+  foes.blow(f, fresh, 2400);
+  assert.equal(rolled.at(-1).target, fresh.sheet, 'a seat with no sheet yet is struck on the stock one');
+  assert.equal(fresh.sheet.peer, true);
+});
+
+test('foes: a blow that does not reach the seat is a miss frame, rolled for nobody; no body or a dead foe sends nothing', { skip }, async (t) => {
+  const rolled = pinnedRoll(t, 10);
+  const { foes, f } = await loneFoe([0, 0, 12], 12);
+  const seat = seatAt([0, 0, 0]);
+  const sent = [];
+  seat.send = (frame) => sent.push(frame);
+  assert.deepEqual(foes.blow(f, seat, 1000), { t: 'harm', i: 0, dmg: 0, far: 1 });
+  assert.deepEqual(sent, [{ t: 'harm', i: 0, dmg: 0, far: 1 }]);
+  assert.equal(rolled.length, 0, 'no roll for a swing that did not reach');
+  f.ai._dist = 0.2;
+  f.ai.inSight = false;
+  assert.equal(foes.blow(f, seat, 1100).far, 1, 'nor for one it could not see');
+  const unseated = { rid: 'seat0002', send: (frame) => sent.push(frame), shadow: { anchored: false, motor: { pos: [0, 0, 0] } } };
+  assert.equal(foes.blow(f, unseated, 1200), null, 'a seat with no standing body');
+  f.dead = true;
+  f.ai.inSight = true;
+  assert.equal(foes.blow(f, seat, 1300), null, 'a corpse swings at nobody');
+  assert.equal(sent.length, 2);
+});
+
+test('foes: stepped, a foe\'s sprite reaches its damage frame and each one is one blow at the seat it hunts, the other seat told nothing', { skip }, async (t) => {
+  pinnedRoll(t, 6);
+  const { foes } = await cemeteryFoes();
+  const f = foes.foes.find((x) => x.ai.isHostile && x.attack && !x.attack.rangedAttack);
+  for (const other of foes.foes) other.dead = other !== f;
+  const near = seatAt([f.ai.feet[0] + 1.2, f.ai.feet[1], f.ai.feet[2]]);
+  const away = seatAt([f.ai.feet[0] + 60, f.ai.feet[1], f.ai.feet[2]], 'seat0002');
+  const toNear = [];
+  const toAway = [];
+  near.send = (frame) => toNear.push(frame);
+  away.send = (frame) => toAway.push(frame);
+  let marks = 0;
+  const update = f.mobile.update.bind(f.mobile);
+  f.mobile.update = (...args) => {
+    update(...args);
+    if (f.mobile.doMeleeDamage) marks++;
+  };
+  const players = new Map([['a', near], ['b', away]]);
+  for (let tick = 1; tick <= 600 && toNear.filter((frame) => !frame.far).length < 2; tick++) foes.step(tick * 50, players);
+  assert.ok(toNear.some((frame) => !frame.far && frame.dmg >= 1), 'a blow reached and landed the server\'s roll');
+  assert.equal(toNear.length, marks, 'one frame for each damage frame');
+  assert.ok(marks <= f.swings, 'and no more than one for each swing');
+  assert.ok(toNear.every((frame) => frame.t === 'harm' && frame.i === f.i && readGsHarm(frame)), 'each a frame the client reads');
+  assert.deepEqual(toAway, [], 'the seat it does not hunt hears nothing');
+  assert.equal(f.mobile.doMeleeDamage, false, 'the damage latch is spent');
+});
+
+test('game server: a foe\'s blow at a seat goes down that seat\'s socket as a harm frame', { skip }, async (t) => {
+  const { gs, ws, frames } = await joined(true, t);
+  const room = gs.rooms.get(CEMETERY);
+  const seat = room.players.get('acct-one');
+  await room.foes.ready;
+  const f = room.foes.foes[0];
+  ws.send(JSON.stringify({ t: 'in', f: [encodeFrame(1 / 60, STILL, 0, 0)], j: [], p: [f.ai.feet[0] + 1, f.ai.feet[1], f.ai.feet[2]], w: null, anchor: true, free: true, a: 0 }));
+  assert.ok(await until(() => seat.shadow?.anchored), 'the body stands');
+  f.ai._dist = 50;
+  room.foes.blow(f, seat);
+  assert.ok(await until(() => frames.some((m) => m.t === 'harm')), 'the frame came');
+  assert.deepEqual(frames.find((m) => m.t === 'harm'), { t: 'harm', i: 0, dmg: 0, far: 1 });
+});
+
+test('client host: a harm frame goes to the dungeon\'s door while the server runs the foes in a dungeon, and a malformed one nowhere', () => {
+  const landed = [];
+  const modes = { mode: 'dungeon', dungeonCtx: { servedFoeBlow: (harm) => landed.push(harm) > 0 }, setDungeonAuthority() {}, applyDungeonFoes: () => true };
+  const host = createGsFoesHost(() => null, modes, { send: () => true, log: () => {} });
+  assert.equal(host.harm({ t: 'harm', i: 0, dmg: 5 }), false, 'before the welcome');
+  host.welcome(true);
+  assert.equal(host.harm({ t: 'harm', i: 0, dmg: 5, mh: [2], pt: 130 }), true);
+  assert.deepEqual(landed, [{ i: 0, dmg: 5, far: false, mh: [2], pt: 130, bp: -1 }], 'read, then landed');
+  assert.equal(host.harm({ t: 'harm', i: -1, dmg: 5 }), false, 'a malformed frame');
+  modes.mode = 'exterior';
+  assert.equal(host.harm({ t: 'harm', i: 0, dmg: 5 }), false, 'out of the dungeon');
+  modes.mode = 'dungeon';
+  modes.dungeonCtx = null;
+  assert.equal(host.harm({ t: 'harm', i: 0, dmg: 5 }), false, 'no dungeon built yet');
+  host.stop();
+  modes.dungeonCtx = { servedFoeBlow: (harm) => landed.push(harm) > 0 };
+  assert.equal(host.harm({ t: 'harm', i: 0, dmg: 5 }), false, 'stopped');
+  assert.equal(landed.length, 1);
+});
+
+test('client host: the served roll answers the server\'s number and sets off the riders the server\'s roll set off', () => {
+  const fired = [];
+  const roll = servedRoll({ i: 0, dmg: 9, far: false, mh: [3, 2], pt: 131 });
+  const opts = { onMonsterHit: (a, b, hit) => fired.push(['hit', a, b, hit]), onInflictPoison: (a, b, pt) => fired.push(['dose', a, b, pt]) };
+  assert.equal(roll.calculateAttackDamage('foe', 'me', opts), 9);
+  assert.deepEqual(fired, [['hit', 'foe', 'me', 3], ['hit', 'foe', 'me', 2], ['dose', 'foe', 'me', 131]]);
+  assert.equal(servedRoll({ i: 0, dmg: 0, far: false, mh: [], pt: null }).calculateAttackDamage('foe', 'me'), 0, 'no riders, none handed');
+});
+
+test('foes: stepped by the thread\'s room table, a foe\'s brain keeps time and the foe swings again and again at the seat it hunts', { skip }, async () => {
+  const { foes } = await cemeteryFoes();
+  const f = foes.foes.find((x) => x.ai.isHostile && x.attack && !x.attack.rangedAttack);
+  for (const other of foes.foes) other.dead = other !== f;
+  const seat = { ...seatAt([f.ai.feet[0] + 1.2, f.ai.feet[1], f.ai.feet[2]]), account: 'acct-a', sheet: stockSheet() };
+  seat.shadow.step = () => {};
+  const frames = [];
+  seat.send = (frame) => frames.push(frame);
+  const table = new RoomTable();
+  table.join(CEMETERY, seat).foes = foes;
+  const from = tacticsNow();
+  for (let tick = 1; tick <= 400; tick++) table.step(tick * 50);
+  assert.ok(f.swings >= 4, `it swung ${f.swings} times in 20 s`);
+  assert.ok(Math.abs(tacticsNow() - from - 20) < 1e-6, 'the brain\'s clock ran with the ticks, a tick\'s step each');
+  const harms = frames.filter((frame) => frame.t === 'harm');
+  assert.ok(harms.filter((frame) => !frame.far).length >= 3, 'and its blows kept reaching the seat');
+  assert.ok(harms.every((frame) => readGsHarm(frame)), 'each a frame the client reads');
+});
+
+const CLASS_ROOM = 'dungeon:m187853213';
+
+test('foes: a class foe stands in its kit as the client stands it, and on the real formula its blows land on the stock sheet', { skip }, async () => {
+  const foes = new RoomFoes({ level: dungeonLevel(files, CLASS_ROOM), rolls: seeded() });
+  await foes.stand(12);
+  const classes = foes.foes.filter((f) => f.entity.isClass);
+  assert.ok(classes.length > 5, 'the room has class foes');
+  const seat = { ...seatAt([0, 0, 0]), sheet: stockSheet() };
+  let n = 0;
+  let landed = 0;
+  for (const f of classes) {
+    for (let k = 0; k < 20; k++) {
+      seat.shadow.motor.pos = [...f.ai.feet];
+      f.ai._dist = 0.2;
+      f.ai.inSight = true;
+      const harm = foes.blow(f, seat, 1000 + k);
+      n++;
+      if (harm.dmg > 0) landed++;
+      assert.ok(readGsHarm(harm), 'a frame the client reads');
+    }
+  }
+  assert.ok(landed / n > 0.2, `${landed} of ${n} blows landed`);
+  assert.ok(classes.every((f) => f.entity.weapon), 'each holds its weapon');
+  assert.ok(classes.every((f) => Array.isArray(f.entity.armorValues)), 'and wears its armour');
+  const f = classes[0];
+  f.entity.weapon.poisonType = 130;
+  seat.shadow.motor.pos = [...f.ai.feet];
+  let dosed = null;
+  for (let k = 0; k < 50 && !dosed; k++) {
+    f.ai._dist = 0.2;
+    f.ai.inSight = true;
+    const harm = foes.blow(f, seat, 2000 + k);
+    if (harm.dmg > 0) dosed = harm;
+  }
+  assert.equal(dosed?.pt, 130, 'a poisoned blade\'s first wound carries its poison down');
+  assert.ok(dosed.bp >= 0, 'and the body part it found');
+  assert.equal(f.entity.weapon.poisonType, -1, 'the dose spent on the server');
+});
+
+/** A seat the room table holds at `pos`, its movement not replayed. */
+function tableSeat(n, pos) {
+  const seat = { ...seatAt(pos, `seat000${n}`), account: `acct-${n}`, sheet: stockSheet(), send() {} };
+  seat.shadow.step = () => {};
+  return seat;
+}
+
+/** A fresh cemetery's first hostile melee foes, one stood at each of `spots` in the walled room; the rest dead. */
+async function fightersAt(spots) {
+  const { foes } = await cemeteryFoes();
+  const fighters = foes.foes.filter((f) => f.ai.isHostile && f.attack && !f.attack.rangedAttack).slice(0, spots.length);
+  for (const f of foes.foes) f.dead = !fighters.includes(f);
+  fighters.forEach((f, k) => standIn(foes, f, spots[k]));
+  return { foes, fighters };
+}
+
+/** Melee tokens out on a seat's own board. */
+const seatTokens = (seat) => withTacticsScope(seat, () => tokensOut(LOCAL_TARGET, 'melee'));
+/** Melee tokens out on every board: the seats' own and the brain's own, the one a client reads. */
+const tokensEverywhere = (seats) => seats.reduce((n, seat) => n + seatTokens(seat), tokensOut(LOCAL_TARGET, 'melee'));
+
+test('foes: each seat rations its own melee tokens, as each player has on a client host, so two seats in one room each have two foes on a token at once', { skip }, async () => {
+  const { foes, fighters } = await fightersAt([[-12, 0, -6], [-10, 0, -6], [-12, 0, 6], [-10, 0, 6]]);
+  const seats = [tableSeat(1, [-12, 0, -12]), tableSeat(2, [-12, 0, 12])];
+  const table = new RoomTable();
+  for (const seat of seats) table.join(CEMETERY, seat).foes = foes;
+  let most = 0;
+  for (let tick = 1; tick <= 40 && most < 4; tick++) {
+    table.step(tick * 50);
+    for (const seat of seats) assert.ok(seatTokens(seat) <= TACT.MELEE_TOKENS, 'a seat\'s cap holds');
+    most = Math.max(most, tokensEverywhere(seats));
+  }
+  assert.equal(most, 4, 'four tokens out at once, where one board had two');
+  assert.deepEqual(seats.map(seatTokens), [2, 2], 'two on each seat\'s own board');
+  assert.deepEqual(seats.map((seat) => fighters.filter((f) => f.target === seat).length), [2, 2], 'each foe on the seat it hunts');
+  assert.equal(tokensOut(LOCAL_TARGET, 'melee'), 0, 'and the brain\'s own board held none');
+});
+
+test('foes: the rooms on one thread never share a board, so no foe in one room waits on the tokens of another', { skip }, async () => {
+  const spots = [[-12, 0, -6], [-10, 0, -6]];
+  const rooms = [await fightersAt(spots), await fightersAt(spots)];
+  const seats = [tableSeat(1, [-12, 0, -12]), tableSeat(2, [-12, 0, -12])];
+  const table = new RoomTable();
+  table.join(CEMETERY, seats[0]).foes = rooms[0].foes;
+  table.join(CLASS_ROOM, seats[1]).foes = rooms[1].foes;
+  const fighters = rooms.flatMap((room) => room.fighters);
+  const waited = fighters.map(() => 0);
+  let most = 0;
+  // The first two seconds: each foe waits only until it finds its seat
+  for (let tick = 1; tick <= 40; tick++) {
+    table.step(tick * 50);
+    most = Math.max(most, tokensEverywhere(seats));
+    fighters.forEach((f, k) => (waited[k] += f.ai._tac?.state === 'wait' ? 1 : 0));
+  }
+  assert.equal(most, 4, 'four tokens out at once, two in each room');
+  assert.ok(Math.max(...waited) <= 10, `the foes waited ${waited.join(', ')} ticks`);
+});
+
+test('foes: a foe that turns to another seat, or dies, gives back its place on the old seat\'s board at once', { skip }, async () => {
+  const { foes, fighters: [first, mate] } = await fightersAt([[-12, 0, -6], [-10, 0, -6]]);
+  const a = tableSeat(1, [-12, 0, -12]);
+  const table = new RoomTable();
+  table.join(CEMETERY, a).foes = foes;
+  let tick = 0;
+  const run = (n) => {
+    for (const end = tick + n; tick < end; ) table.step(++tick * 50);
+  };
+  const onA = (f) => withTacticsScope(a, () => onTacticsBoards(f.ai));
+  run(40);
+  assert.ok(onA(first) && onA(mate), 'both fight the first seat, on its board');
+  const b = tableSeat(2, [-12, 0, 0]);
+  table.join(CEMETERY, b);
+  foes.hit(b, { i: first.i, kind: 'arrow', dmg: 1 }, tick * 50);
+  run(1);
+  assert.equal(first.target, b, 'struck by the second seat, it hunts that one');
+  assert.ok(!onA(first), 'and its place on the first seat\'s board is gone, though its brain stays fresh');
+  assert.ok(onA(mate), 'its mate keeps its own');
+  foes.hit(a, { i: mate.i, kind: 'arrow', dmg: 1e6 }, tick * 50);
+  assert.ok(mate.dead, 'the mate dies');
+  assert.ok(!onA(mate), 'and its place goes with it, not a tick later');
+  run(20);
+  assert.ok(withTacticsScope(b, () => onTacticsBoards(first.ai)), 'the turned foe fights on the second seat\'s board');
 });

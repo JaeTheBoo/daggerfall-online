@@ -150,7 +150,7 @@ DFU has no multiplayer. Where online play changes a single-player law: death res
 - `src/net/oneSeat.js` - one seat per account and per browser
 - `src/net/cellTree.js` - the cell quadtree the Worker maps cells onto
 - `src/systems/roomLoot.js`, `src/scenes/roomLootHost.js`, `src/net/bodyLoot.js` - shared loot
-- `src/systems/dungeon/dungeonRespawn.js` - respawn times
+- `src/systems/dungeon/dungeonRespawn.js` - respawn times, and the foes' sweep the room's host and the game server share
 - `src/systems/deathRespawn.js`, `src/systems/deathPenalty.js` - the online death
 - `src/net/homeLaw.js`, `src/net/decorLaw.js`, `src/net/hallLaw.js` - homes, decor, guild halls
 - `src/scenes/homeYards.js`, `src/systems/decor/decorPlacer.js` - a yard's lot and height, a picture hung on a wall

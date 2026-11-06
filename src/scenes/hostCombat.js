@@ -17,7 +17,9 @@ import { liveLycanthropy } from '../systems/lycanthropy.js';   // AUDIT 39: Supp
 import {
   ENEMY_GROUPS, dice100,
   enemyKnockbackApplies, weaponKnockbackSpeed, enemyWeightClassicUnits,   // MT-ii: ApplyDamageToNonPlayer's knockback
+  meleeHitConnects, MELEE_HIT_YAW_DEG,
 } from '../combat/formulas.js';
+import { withinYaw } from '../characters/enemy/enemyMotor.js';
 import { combatVoicesEnabled, ATTACK_VOICE_CHANCE, PAIN_VOICE_CHANCE, combatVoice, playerVoice, rollVoiceRace, isHeavyDamage } from '../combat/combatVoices.js';   // C2-slice; playerVoice AUDIT 24 (wave 46)
 import { RACES } from '../systems/races.js';   // C2-slice: the player grunt's race
 import { assignEnemyStartingEquipment, equipmentVariantFor, equipmentItems } from '../combat/enemyEquipment.js';   // RRI2: EnemyEntity.AssignEnemyEquipment, the delegate
@@ -47,7 +49,7 @@ import { blowK, blowWeight, behind, TELL } from '../ai/tells.js';   // TELL1: a 
 import { noteFeud, feudWeakBlow } from '../systems/feudLedger.js';   // RVN1: my staggers and back hits, in a fight's ledger (a leaf); RVN3: a blow of its weakness
 import { BLOW } from '../ai/blowShapes.js';   // TELL6d: the aimed shot's speed
 import { blowEffectOf, queueBlowEffect, drainBlowEffects, tickBleed } from '../systems/blowEffects.js';   // TELL6e: what a landing does to the player
-import { BLOW_VERDICT_LIFE } from '../ai/foeBlows.js';   // TELL6e: a landing's effect, only within its verdict's life
+import { BLOW_VERDICT_LIFE, blowConnects } from '../ai/foeBlows.js';   // TELL6e: a landing's effect, only within its verdict's life
 import { markFoeThreat, setFoePoiseReader } from '../ui/hud/hudFoeTarget.js';   // TELL9: the bar's foe on a threat, its poise track
 import { HIT_TAGS, tagHit, showWord } from '../ui/hitNumbers.js';   // TELL9: the words on the hit
 import { comprehendLanguagesChance } from '../systems/effects.js';   // X11: the pacification bonus DFU reads inside its own formula
@@ -400,6 +402,14 @@ export function enemyAttackVoice(f, rolls = Math.random) {
   if (!combatVoicesEnabled() || !f.entity?.isClass) return null;
   if (!dice100(ATTACK_VOICE_CHANCE, rolls())) return null;
   return combatVoice({ race: foeVoiceRace(f, rolls), gender: foeVoiceGender(f), isAttack: true, rolls });
+}
+
+/** A foe's combat voice, an attack's or a pain's, played from its chest with its pitch lifted (EnemySounds.cs:172-175).
+ *  Nothing when the roll gave none; `volume` is asked only for a voice that plays. */
+export function playFoeVoice(audio, foe, voice, volume) {
+  if (!voice || !(voice.clip >= 0)) return;
+  const chest = [foe.ai.feet[0], foe.ai.feet[1] + 0.9, foe.ai.feet[2]];
+  audio.play3d(voice.clip, chest, volume(), { maxDistance: 16, pitch: 1 + voice.pitchLift });
 }
 
 /** AUDIT-RR F18: EnemySounds.PlayCombatVoice(gender, isAttack = false, heavyDamage = true)
@@ -865,6 +875,18 @@ export function landBlowEffect(f, dmg, playerFeet, now = tacticsNow()) {
   const fx = blowEffectOf(w.kind, w.iron);
   queueBlowEffect(fx, dmg, [playerFeet[0] - f.ai.feet[0], playerFeet[2] - f.ai.feet[2]], f.entity ?? null);
   return fx;
+}
+
+/**
+ * Whether a foe's melee swing reaches the body whose feet stand at `feet` (EnemyAttack.MeleeDamage): in sight, and
+ * within 0.25, or within MeleeDistance and the hit yaw. A telegraphed blow that just landed answers its shape's verdict
+ * instead. The dungeon host asks it of the player and of a foe, and the game server of the seat a foe hunts, so a
+ * blow reaches alike wherever it is judged.
+ */
+export function foeMeleeReaches(foeAi, feet) {
+  const dx = feet[0] - foeAi.feet[0];
+  const dz = feet[2] - foeAi.feet[2];
+  return blowConnects(foeAi, meleeHitConnects(foeAi._dist, foeAi.inSight, withinYaw(foeAi.yaw, dx, dz, MELEE_HIT_YAW_DEG)));
 }
 
 /** TELL6e: the player's frame, in every host before its motor's update - the queued landings applied (the motor's

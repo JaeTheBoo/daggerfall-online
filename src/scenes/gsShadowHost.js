@@ -3,9 +3,11 @@
 // and says when this client got ahead of it. Only a server whose welcome says it enforces moves the
 // player: its `fix` puts the body where the server last believed it, through the motor's own spawn,
 // and its `state` stands a door it refused as the room has it. A server that runs a dungeon's foes
-// streams them here, and this client's blows on them go back (gsFoesHost.js).
+// streams them here with their blows at this player, and this client's blows on them go back
+// (gsFoesHost.js). A changed relay id goes up as `id`, so the foes that hunt this player name
+// the id it answers to.
 import { encodeFrame, placeOfCollider, placeFileName, readFix, IN_FRAMES_MAX, ACT_RECORDS_MAX, CLOSE_NO_WALLS } from '../net/gsWire.js';
-import { isWorldRoom } from '../net/wire.js';
+import { isWorldRoom, whoIdOf } from '../net/wire.js';
 import { registerCommand } from '../systems/consoleCommands.js';
 import { timeScale } from '../systems/timeScale.js';
 import { JUMP_SPELL_MULTIPLIER } from '../systems/skills.js';
@@ -86,6 +88,8 @@ export function createGsShadowHost(motor, session, modes = null, { mint = (room)
   let enforce = false;
   let fixN = 0;
   let fix = null;
+  /** The relay id the server's seat answers to: the hello's, then the last `id` frame's. */
+  let named = null;
   const mirrored = new WeakSet();
   const foes = createGsFoesHost(session, modes, {
     send: (f) => {
@@ -132,7 +136,8 @@ export function createGsShadowHost(motor, session, modes = null, { mint = (room)
       const stats = motor.stats;
       // The relay id names this player in the server's foes stream, so a foe hunting it is known as its own.
       const id = session()?.id;
-      sock.onopen = () => sock.send(JSON.stringify({ t: 'hello', tok, room, ...(typeof id === 'string' ? { id } : {}), stats: { speed: stats.speed, running: stats.running, swimming: stats.swimming, jump: jumpBase(motor) } }));
+      named = typeof id === 'string' ? id : null;
+      sock.onopen = () => sock.send(JSON.stringify({ t: 'hello', tok, room, ...(named ? { id: named } : {}), stats: { speed: stats.speed, running: stats.running, swimming: stats.swimming, jump: jumpBase(motor) } }));
       sock.onmessage = (e) => {
         if (ws !== sock) return;
         const frame = JSON.parse(String(e.data));
@@ -148,6 +153,7 @@ export function createGsShadowHost(motor, session, modes = null, { mint = (room)
           log(`[gs] shadowing ${room}${enforce ? ': the server corrects movement' : ''}`);
           foes.welcome(frame.foes === true);
         } else if (frame.t === 'foes') foes.apply(frame.data);
+        else if (frame.t === 'harm') foes.harm(frame);
         else if (frame.t === 'flag') log(`[gs] flagged: ${frame.why} ${frame.metres} m at ${frame.at.join(', ')}`);
         else if (frame.t === 'fix' && enforce) fix = readFix(frame) ?? fix;
         else if (frame.t === 'state' && enforce && Array.isArray(frame.a)) liveActions(modes)?.applyRemote(frame.a);
@@ -172,11 +178,20 @@ export function createGsShadowHost(motor, session, modes = null, { mint = (room)
     }, (err) => log(`[gs] the token mint failed: ${err?.message ?? err}`));
   };
 
+  /** The session's relay id is no longer the one the seat answers to: the seat takes it on this socket, with no new hello. */
+  const renewId = () => {
+    const id = session()?.id;
+    if (id === named || !whoIdOf({ id })) return;
+    named = id;
+    ws.send(JSON.stringify({ t: 'id', id }));
+  };
+
   const pump = () => {
     mirrorActs(session());
     foes.route(session());
     const room = session()?.room ?? null;
     if (room !== wsRoom && now() >= retryAt) connect(room);
+    if (open) renewId();
     const frame = open ? roomFrame(modes) : null;
     if (!frame) {
       frames = [];

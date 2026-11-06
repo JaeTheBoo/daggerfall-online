@@ -143,8 +143,12 @@ import {
   tellCues,                        // TELL2: a telegraphed blow's three cues
   takeAimedShot, aimedDirection, aimedArrowMeta, aimedBlowInfo,   // TELL6d: the aimed shot's loose and its weight
   landBlowEffect,                  // TELL6e: what a landing does to the player
+  foeMeleeReaches,                 // the reach of a foe's swing, as the game server judges it too
+  playFoeVoice,                    // a foe's cry from its chest
 } from './hostCombat.js';   // AUDIT 18: the laws every host must share
 import { wildLootAfter } from './hostCombat.js';   // WILD1: the open zone's gold, after the chain
+import { GS_FOE_OWNER } from '../net/gsWire.js';
+import { servedRoll } from './gsFoesHost.js';
 import { seededRolls, isRoomWord, roomEmptied } from '../systems/roomLoot.js';   // PARTY-LOOT: a room's container is one base list for everyone, and a bonus of each player's own; the host grants a take of it
 import { TELL } from '../ai/tells.js';   // TELL1: the breaking blow's shove
 import { createCharacter } from '../systems/chargen.js';
@@ -176,7 +180,7 @@ import { tickPlayerMinutes, claimMagicRounds, runMagicRoundsFor, playerWeaponHit
 import { mintSharedStamp, hitPoisonOf, hitSpellOf, hitSpellFields, HIT_ARROWS_MAX, wallMsForClassicMinutes, validFoeRecord, validSharedFoe, FOE_HEALTH_MAX, FOES_FRAME_MAX, CELL_FRAME_RECORDS_MAX } from '../net/wire.js';   // AUDIT ONCRASH1 B4a/A3: the stream's door and the memory's, which this host had neither of   // WORLD8: the hour's respawn - DUNGEON-RESPAWN: the dungeon's own pace now (its respawnDue below), the wire's hour not imported (MAC-L1b: nothing shadowed)   // AUDIT WORLD6a B7: the memory's stamp, from the wire's one mint
 import { spendPoolLowest } from '../systems/chargen.js';
 import { doorSpellFor, consumeDoorSpell } from './shared.js';
-import { dungeonRespawnMs, dungeonRespawnDue } from '../systems/dungeon/dungeonRespawn.js';   // DUNGEON-RESPAWN: 20 minutes, an elite's 40   // PVPFIX: the armed Open spell on a crate's lock
+import { dungeonRespawnMsAt, dungeonRespawnDue, sweepRespawns, RESPAWN_SWEEP_S } from '../systems/dungeon/dungeonRespawn.js';   // DUNGEON-RESPAWN: 20 minutes, an elite's 40   // PVPFIX: the armed Open spell on a crate's lock
 import { triggerOpen, DOOR_SPELL_TEXT } from '../systems/mysticism.js';
 import { fetchBytes, ensureAudio, loadMagicRegistries, wireInfectionVideos, endRunToTitleMenu, exitToTitleMenu, sensesContext, wireDoorSpells, createDetectFeed, foeNearbyRecord, nearbyLootRecords, restFullyHealed, createRestDeps, fatigueLossMultiplierFor, realmSaveSink, playerFallDamage} from './shared.js';
 import { sayRealmSave } from '../systems/realmSaves.js';   // REALM P1.3: a save online lands in the realm; AUDIT REALM2 C2: said once it has
@@ -347,7 +351,7 @@ import { foeHitFlash, setBatchHitFlash, puppetHurtStep, setBatchGlint, prefersRe
 import { localizedText, getLocalizedLocationName, getLocalizedRegionName } from '../systems/textManager.js';   // L10N3d: DFU's Internal_Strings, read in the player's language; L10N3e: and the place names shown
 import { createCoverIndex, isCoverFlat, coverProxy } from '../ai/cover.js';   // TACT1: billboards are cover
 import { flatBodies } from '../world/propBodies.js';   // PROP-BODIES: the solid flats' bodies, beside their cover
-import { blowConnects, blowScaled } from '../ai/foeBlows.js';   // TACT4
+import { blowScaled } from '../ai/foeBlows.js';   // TACT4
 import { foeGlint, tacticsNow, beginRoar } from '../ai/tactics.js';   // TELL2: a wind-up's glint (bible/12-Enhanced-AI/Feud-Arc.md section 4.2); TELL8: the record's wind-up on the foes' clock; RVN4: a last stand's roar
 import { lastStandGlint, lastStandSize, pyreSpell, LAIR_GOLD, bandMembers, bandName, bandWord, BAND_SCATTER_S, BAND_SPACING, RALLY_KIN, feudWire, feudFromWire, puppetRevenantBlows, SIG } from '../systems/revenant/revenantFeud.js';   // RVN4: phase two's rim and size; RVN5: the pyre's blast; RVN7d: a lair's gold, its band; RVN13: the wire's feud fields; FEUD WIRE: a puppet's blows and signature
 import { feudRevealWeak, feudWeakBlow } from '../systems/feudLedger.js';   // RVN13: a joiner's blow of its weakness; AUDIT FEUD: and mine on the host's
@@ -1284,8 +1288,6 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
       openDoorsStep,   // C-slice: EnemyMotor.OpenDoors
       enemyLanguageSkill: formulas.enemyLanguageSkill,           // C-slice: pacification
       calculateEnemyPacification: formulas.calculateEnemyPacification,
-      meleeHitConnects: formulas.meleeHitConnects,
-      MELEE_HIT_YAW_DEG: formulas.MELEE_HIT_YAW_DEG,
       withinYaw,
       fetchBytes,
       floorLanding, EnemyAI, EnhancedEnemyAI, makeNavWorld, EnemyAttack, makeEnemyEntity, applyProgressionScaling, loadEnemyCareer, EnemyCaster, playerEntity,   // floorLanding/playerEntity/fetchBytes/generateItems ride the STATIC imports (audits 06c-06e); DEX1: one career door for both arms
@@ -1448,7 +1450,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
   const _wildDungeon = isOnlinePage() && _wildRingRaw > 0;
   // DUNGEON-RESPAWN (the owner: "normal dungeons outside the zone 20mins respawn timer ... elite dungeons 40 mins"): this
   // dungeon's own respawn time - each foe and each container on its own clock from when it fell or was emptied
-  const _respawnMs = dungeonRespawnMs({ elite: !!dfLocation?.elite, wild: _wildDungeon, superTier: _superTier });
+  const _respawnMs = dungeonRespawnMsAt(dfLocation, { wild: _wildDungeon });
   // (the wire's respawnDue in its place: the hour at this dungeon's own pace for every call below - MAC-L1b: the wire's is not imported, nothing shadowed)
   const respawnDue = (stamp, now) => dungeonRespawnDue(stamp, now, _respawnMs);
   const _wildRing = _wildDungeon ? (_wildRingRaw || WILD_RINGS) : 0;
@@ -4660,8 +4662,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
         bloodCentre(foe.ai.feet, foe.ai.height), null, bloodHit(damage, foe.entity, { fromPlayer: true, weapon: playerWeapon.strikingWeapon, swing: playerWeapon.machine?.state, forward: lookDir }));   // BLOOD1b: the blow drives the ladder, and only a PLAYER'S warhammer takes the heavy branch
       // C2-slice (combat-17): a damaged CLASS foe cries out 40% of
       // the time (heavyDamage = a quarter of max health in one hit).
-      const pain = enemyPainVoice(foe, damage);
-      if (pain && pain.clip >= 0) audio.play3d(pain.clip, [foe.ai.feet[0], foe.ai.feet[1] + 0.9, foe.ai.feet[2]], monsterVolume(), { maxDistance: 16, pitch: 1 + pain.pitchLift });   // AUDIT 58: EnemySounds.cs:172-175
+      playFoeVoice(audio, foe, enemyPainVoice(foe, damage), monsterVolume);
       damageFoe(foe, damage, playerFeet, lookDir, { weapon: playerWeapon.strikingWeapon });   // C15: the attack ray knocks back; rigs also stagger (HurtFront/Back); TELL1: the blow's weapon weighs it on a wind-up's poise
       playerWeaponHitEntity(playerEntity, foe.entity, { mobileType: foe.mobileType });   // DISC10-D H1: OnWeaponHitEntity, after DecreaseHealth and HandleAttackFromSource (WeaponManager.cs:627-635) - every connect, the zero-damage one too
     }
@@ -5942,8 +5943,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
     if (dmg > 0) {
       audio.play3d(hitSoundFor(null), f.ai.feet, ENEMY_HIT_VOLUME, { maxDistance: 16 });
       hitEffects?.showBloodSplash(ENEMY_BASICS[f.mobileType]?.bloodIndex ?? 0, bloodCentre(f.ai.feet, f.ai.height), null, bloodHit(dmg, f.entity));   // BLOOD1b: a peer's blow is still a blow
-      const pain = enemyPainVoice(f, dmg);
-      if (pain && pain.clip >= 0) audio.play3d(pain.clip, [f.ai.feet[0], f.ai.feet[1] + 0.9, f.ai.feet[2]], monsterVolume(), { maxDistance: 16, pitch: 1 + pain.pitchLift });
+      playFoeVoice(audio, f, enemyPainVoice(f, dmg), monsterVolume);
     }
     if (pt != null) inflictPoison(f.entity, pt, false, { currentMinute: Math.floor(classicMinutesRef.value) });   // WORLD6b-iii(e): the dose lands on the host's foe as FormulaHelper lands it - inside the blow, before the health moves, the foe's own saving throw rolled here; AUDIT WORLD6b-iii(e) A3: on the striker's word, whatever the number
     damageFoe(f, dmg, at, dir, { fromPlayer: true, peer: true, kind, peerId: id, whole: data.z === 1, ...(data.wc != null ? { wc: hitClassOf(data) } : {}) });   // AUDIT PSCALE1 DOORS-1: a joiner's kill is a kill; TELL8: its blow's class
@@ -6329,16 +6329,15 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
     });
   }
   let _respawnSweptAt = -Infinity;
-  const RESPAWN_BURST = 4;   // AUDIT WORLD7/8 B9: rebuilds a sweep tick starts (each awaits its art and mints a batch)
   /** WORLD8: the sweep, once a second - the HOST rebuilds its layout's foes dead past the hour (the stream carries the
    *  rest); every client forgets the containers the room emptied past the hour and rolls its piles again. Offline the
    *  clock answers null and nothing is due (a save keeps its dead, DFU's own). */
   function respawnSweep(nowSeconds) {
-    if (nowSeconds - _respawnSweptAt < 1) return;
+    if (nowSeconds - _respawnSweptAt < RESPAWN_SWEEP_S) return;
     _respawnSweptAt = nowSeconds;
     const now = _wallNow();
     if (now == null) return;
-    if (_authority) { let n = 0; for (let i = 0; i < Math.min(_layoutFoes, foes.length) && n < RESPAWN_BURST; i++) { const f = foes[i]; if (f?.dead && respawnDue(f._diedAt, now) && respawnFoe(i)) n++; } }   // B9: a room cleared in one sitting comes back over a few seconds, not in one
+    if (_authority) sweepRespawns(foes, _layoutFoes, (foe) => respawnDue(foe._diedAt, now), respawnFoe);   // the game server stands its foes again by this same sweep (game-server/src/foes.js)
     for (const canon of [..._lootSeen]) {
       if (canon === _lootOpenKey) continue;   // a window I have open is mine until I close it (AUDIT WORLD4 C1); AUDIT WORLD7/8 C6: asked before the room's word is forgotten
       if (!respawnDue(_lootAt.get(canon), now)) continue;
@@ -7050,8 +7049,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
   /** C2-slice (combat-17): the 20% enemy-class attack voice at the
    *  melee damage frame, whatever the outcome (MeleeDamage's tail). */
   function foeAttackVoice(f) {
-    const v = enemyAttackVoice(f);
-    if (v && v.clip >= 0) audio.play3d(v.clip, [f.ai.feet[0], f.ai.feet[1] + 0.9, f.ai.feet[2]], monsterVolume(), { maxDistance: 16, pitch: 1 + v.pitchLift });   // AUDIT 58: EnemySounds.cs:172-175
+    playFoeVoice(audio, f, enemyAttackVoice(f), monsterVolume);
   }
 
   /** MT-iv: MeleeDamage's TWO-ARM SPLIT (EnemyAttack.cs:199-209) -
@@ -7063,8 +7061,6 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
   function resolveFoeMeleeVsFoe(f) {
     const t = f.ai.target;
     if (!foeDeps || !f.ai._armedTargeting || !t || foeDeps.isPlayerTarget(t)) return false;
-    const tf = t.ai.feet;
-    const fdx = tf[0] - f.ai.feet[0], fdz = tf[2] - f.ai.feet[2];
     // EnemyAttack.cs:191-194 - the metal drop runs BEFORE the reach
     // fork and before the weapon-vs-weaponless swap, so a Ghost or a
     // Lich takes the striker's hand-to-hand attack instead of the
@@ -7073,7 +7069,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
     const fwd = [Math.sin(f.ai.yaw), 0, Math.cos(f.ai.yaw)];   // transform.forward (:208)
     // AUDIT ARENA-LADDER: a telegraphed blow at a bout-mate (ai/tactics.js targetFeet) is decided by its shape and weighed
     // by it here, as at the player - its verdict spent on this swing, never left for a later one at me
-    if (blowConnects(f.ai, foeDeps.meleeHitConnects(f.ai._dist, f.ai.inSight, foeDeps.withinYaw(f.ai.yaw, fdx, fdz, foeDeps.MELEE_HIT_YAW_DEG)))) {
+    if (foeMeleeReaches(f.ai, t.ai.feet)) {
       applyDamageToNonPlayer(f, t, {
         weapon: wpn, direction: fwd, rolls: Math.random,
         calculateAttackDamage: foeDeps.calculateAttackDamage,
@@ -7092,17 +7088,18 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
     return true;
   }
 
-  function resolveFoeMelee(f, playerFeet, { vsPlayer = false } = {}) {
+  function resolveFoeMelee(f, playerFeet, { vsPlayer = false, served = null } = {}) {
     if (!vsPlayer && resolveFoeMeleeVsFoe(f)) return;   // MT-iv: the ELSE arm is everything below
     // WORLD3: a PEER target - the blow is the peer's to resolve (its puppet's damage frame, its own reach and stats);
     // here the swing's voice alone. vsPlayer: a puppet's blow at me, the player arm whatever the motor last held.
     if (!vsPlayer && f.ai.target?.isPeer) { foeAttackVoice(f); return; }
-    const hdx = playerFeet[0] - f.ai.feet[0], hdz = playerFeet[2] - f.ai.feet[2];
+    // The game server rolls the blows of the foes it streams: its `harm` frame lands each one here, as `served`.
+    if (vsPlayer && !served && f._ownFrom == null && _foesFrom === GS_FOE_OWNER) return;
     // E4b: weapon vs weaponless per the DFU rule (EnemyAttack also
     // drops the weapon if the target is metal-immune to it - the
     // player has no minMetalToHit, so that gate is inert)
     const wpn = foeDeps.chooseEnemyWeapon(f.entity.weapon, ENEMY_BASICS[f.mobileType]);
-    if (!blowConnects(f.ai, foeDeps.meleeHitConnects(f.ai._dist, f.ai.inSight, foeDeps.withinYaw(f.ai.yaw, hdx, hdz, foeDeps.MELEE_HIT_YAW_DEG)))) {   // TACT4: a telegraphed blow's shape decides
+    if (served ? served.far : !foeMeleeReaches(f.ai, playerFeet)) {   // TACT4: a telegraphed blow's shape decides
       // C2-slice (combat-9): the out-of-reach whiff RINGS - the
       // else arm of MeleeDamage's reach fork plays the miss sound,
       // and the attack-voice roll still runs after the fork.
@@ -7116,7 +7113,8 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
     tallySkill(foeDeps.playerEntity, SKILLS.Dodging, 1);
     // S18: the special-attack rider seam - monster weaponless hits
     // run OnMonsterHit per hit (disease/paralysis/fatigue)
-    const dmg = blowScaled(f.ai, _weighHit(f, foeDeps.calculateAttackDamage(f.entity, foeDeps.playerEntity, {   // TACT4: a telegraphed blow's weight
+    // A served blow's roll is the server's, its weight already on it; its riders go off here as the formula's would.
+    const rolled = (served ? servedRoll(served) : foeDeps).calculateAttackDamage(f.entity, foeDeps.playerEntity, {
       weapon: wpn,   // AUDIT 18: target group derived from the entity (isPlayer -> Humanoid)
       onMonsterHit: (att, tgt, hit) => onMonsterHit(att, tgt, hit, {
         currentDay: Math.floor(classicMinutesRef.value / MINUTES_PER_DAY), sinks: playerSinks,
@@ -7130,7 +7128,8 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
       // formulas clear the weapon's poison)
       onInflictPoison: (att, tgt, pt) => inflictPoison(foeDeps.playerEntity, pt, false, { currentMinute: Math.floor(classicMinutesRef.value) }),
       say: (l) => hudText.add(l),   // C-slice: equipment breaks speak
-    })));   // PSCALE1: harder for the players fighting it - weighed once, so the flash and the cry below read what I took (AUDIT PSCALE1 DOORS-3)
+    });
+    const dmg = served ? rolled : blowScaled(f.ai, _weighHit(f, rolled));   // TACT4: a telegraphed blow's weight; PSCALE1: harder for the players fighting it - weighed once, so the flash and the cry below read what I took (AUDIT PSCALE1 DOORS-3)
     if (dmg > 0) audio.playOneShot(hitSoundFor(wpn), PLAYER_HIT_VOLUME);   // AUDIT 58: PlayerFootsteps.cs:330-344 - the blow that lands ON the player is volumeScale 1, not EnemySounds' 1.1
     // C2-slice (combat-9): a connected attack that LOST the roll
     // rings the miss sound too (ApplyDamageToPlayer's else arm).
@@ -9923,6 +9922,15 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
       if (!el) flashPlayerDamage(dmg);
       else shakePlayerDamage(dmg);
       playPlayerVoice(audio, playerPainVoice(playerEntity, dmg));
+    },
+    /** A foe's blow at me that the game server rolled (gsFoesHost.js), landed as a puppet's blow at me lands: once, on
+     *  a room foe the server streams (a layout foe, or a surplus puppet past my layout). False for a foe this dungeon
+     *  does not hold, or holds dead, and for a blow at me dead: the server may still hold my body. */
+    servedFoeBlow(harm) {
+      const foe = _foesFrom !== GS_FOE_OWNER ? null : harm.i < _layoutFoes ? foes[harm.i] : _surplus.get(harm.i);
+      if (!foe || foe.dead || !(playerEntity.health > 0)) return false;
+      resolveFoeMelee(foe, lastPlayerFeet, { vsPlayer: true, served: harm });
+      return true;
     },
     // WORLD2: one simulation per room - the stream out and in, the hit in, the seat
     foesFrame,

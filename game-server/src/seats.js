@@ -26,7 +26,8 @@ const foesCanStand = (level) => !!(level?.dungeon?.blocks && level.location && l
  * Seats a believed hello in `rooms` and welcomes it once the room's level and the player's record
  * are read. The seat is returned at once, so frames that come meanwhile find it; they go unread
  * until its shadow stands. `who` is the token's claims, `hello` the hello frame itself. The hello's
- * `id` is the player's id on the relay, which names the seat in the foes stream.
+ * `id` is the player's id on the relay, which names the seat in the foes stream until an `id` frame
+ * renews it (renewRid).
  * @param {{ rooms: import('./rooms.js').RoomTable, conn: { send: (f: object) => void, close: (code: number, why: string) => void, open: () => boolean },
  *   roomKey: string, who: { s: string, n: string, rc?: number, ci?: string, lv?: number }, hello: { tok: string, stats?: any, id?: string },
  *   seatOf?: ((tok: string, ci: string|null, home: object|null) => Promise<any>)|null, log: (line: string) => void, clock: () => number,
@@ -65,6 +66,18 @@ export function seatPlayer({ rooms, conn, roomKey, who, hello, seatOf = null, lo
   return seat;
 }
 
+/**
+ * The player's relay id changed while the seat stands, and the seat's socket says so. The token does not
+ * carry the id, so this is the client's word on a socket the hello proved, as the hello's own id is. An id
+ * another seat of the room answers to is refused, so no seat takes another player's name in the foes stream.
+ * Answers whether the seat took it.
+ */
+export function renewRid(room, seat, rid) {
+  for (const other of room?.players.values() ?? []) if (other !== seat && other.rid === rid) return false;
+  seat.rid = rid;
+  return true;
+}
+
 /** One frame a seated socket sent, as its text. A malformed one closes the socket. */
 export function seatFrame(rooms, seat, text) {
   let m = null;
@@ -78,6 +91,11 @@ export function seatFrame(rooms, seat, text) {
   if (m.t === 'act') {
     if (!Array.isArray(m.a) || m.a.length > ACT_RECORDS_MAX) return seat.close(CLOSE_BAD_FRAME, 'bad act');
     return seat.shadow?.act(m.a, rooms.get(seat.roomKey)?.players.size === 1);
+  }
+  if (m.t === 'id') {
+    const rid = whoIdOf(m);
+    if (!rid) return seat.close(CLOSE_BAD_FRAME, 'bad id');
+    return renewRid(rooms.get(seat.roomKey), seat, rid);
   }
   if (m.t === 'hit') {
     const hit = readGsHit(m);
