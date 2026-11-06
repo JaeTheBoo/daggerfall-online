@@ -30,6 +30,7 @@ import fparm
 import maces
 import fphand
 import fpbow  # it reads this module only once called
+import fpheld
 
 COMMON = {
     'focal': 300.0,      # the eye's focal length, in the screen's pixels
@@ -400,6 +401,11 @@ WEAPONS['castarm'] = dict(WEAPONS['climbarm'], joints={'arm': fphand.JOINTS + fp
                                                             slim=S.get('slim'))})
 
 
+# the held map (HELDMAP): the sheet and both arms one part, made again at each pose's joints (fpheld.py)
+WEAPONS['heldmap'] = {'parts': {'held': fpheld.part}, 'mats': fpheld.MATS, 'shape': fpheld.SHAPE, 'posed': fpheld.posed,
+                      'length': lambda S, part: fpheld.length(S), 'girth': lambda S, part: S['sheet_w'],
+                      'root_r': lambda S, part: 0.01, 'joints': {'held': fpheld.JOINTS}, 'root_seen': True,
+                      'read': fpheld.READ, 'hands': fpheld.HANDS}
 # the bow (WEAPON09): its bow, string, arrow and both arms one part, made again at each pose's joints (fpbow.py)
 WEAPONS['bow'] = {'parts': {'bow': fpbow.part}, 'mats': fpbow.MATS, 'shape': fpbow.SHAPE, 'posed': fpbow.posed,
                   'length': lambda S, part: fpbow.AXIS, 'girth': lambda S, part: 0.05,
@@ -515,6 +521,7 @@ def palette():
         # the mace's: its flanges, collar and spike smooth iron, faintly grained (a frame's grade spreads a flat face's
         # light wide: a coarse grain would break into noise); its core cast, a grain finer than a pixel, so it sparkles
         # as Daggerfall's does; its haft a darker wood, its grain finer and harder, streaked as Daggerfall's
+        'parchment': fpheld.parchment(),   # the held map's sheet
         'macehead': axes.iron('macehead', dark=(0.566, 0.566, 0.566), light=(0.574, 0.574, 0.574), dent=0.02),
         'macecore': axes.iron('macecore', grain=900.0, dents=200.0),
         'macehaft': axes.wood('macehaft', (0.12, 0.045, 0.018), (0.5, 0.23, 0.08), scale=(260.0, 260.0, 9.0), detail=4.0,

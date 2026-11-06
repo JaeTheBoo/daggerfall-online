@@ -91,6 +91,9 @@ const PUBLIC_ALLOWLIST = new Map([
   // (tools/sprite-forge/fprun.py), in every armour set; Daggerfall has no running arm, so no archive is read for them
   ...runForgeFiles().map((f) => [`public/${f}`, 'OURS - rendered by the first-person forge (tools/sprite-forge/specs/RUN.json) from the fists\' own arm, posed from numbers in every armour set; no ARENA2 pixel in it']),
   ['public/art/held-map.png', "OURS - Mac's own painting of the held parchment (MAP0, 2026-09-18; the fourth painting, MAP-FIELD8, 2026-09-22); no ARENA2 pixel in it"],
+  // the held map's forged pictures (src/ui/heldMapForge.js): our own hands holding the sheet, fitted to Mac's painting
+  ['public/art/held-map-forge.png', 'OURS - rendered by the first-person forge (tools/sprite-forge/specs/HELDMAP.json) from its own hands and sheet, fitted to Mac\'s painting of the held parchment; no ARENA2 pixel in it'],
+  ['public/art/held-map-forge-hands.png', 'OURS - the same render\'s hands alone (tools/sprite-forge/fpheld.py), laid over the held map\'s ink; no ARENA2 pixel in it'],
   // DISC22-C (2026-09-24): THE GRIMOIRE LOOT SHEET. Mac's own parchment for the classic skins' quick-loot panel under
   // the GrimoireUI pack ("The screenshot of the parchment is a spritesheet to be used for the loot menu (grimoire
   // UI)"), 106x180, cut at its two gold rules by ui/classicLootPanel.js.

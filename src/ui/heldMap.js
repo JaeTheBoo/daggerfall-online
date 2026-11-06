@@ -230,7 +230,8 @@ import { TRAVEL_VIEW_BUTTON } from '../scenes/travelView.js';   // TV1: the Over
 import { STAR_VIOLET_CSS } from './starfall/starMapMark.js';   // STAR6: a fallen star's violet
 import { STAR_CARD_TEXT } from '../systems/starfall/starWords.js';   // STAR6: its legend's word
 import { readFissureMarksIn, fissureMarksKey, FISSURE_BRASS_CSS, fissureLegendText } from './fissureMapMark.js';   // STOREFRONT: the season's Brass Fissures
-import { capturePointer } from './pointerCapture.js';   // RPT1026-CLIENT: a pad's synthetic pointer is refused a capture, never thrown
+import { capturePointer } from './pointerCapture.js';
+import { loadForgedHeldMap } from './heldMapForge.js';   // our own hands holding the sheet, over the painting once landed   // RPT1026-CLIENT: a pad's synthetic pointer is refused a capture, never thrown
 
 export const HELD_MAP_URL = new URL('art/held-map.png', APP_ROOT ?? globalThis.document?.baseURI ?? 'https://invalid.invalid/').href;
 /** Its own pixels, and the stage's aspect. */
@@ -3726,8 +3727,16 @@ export class HeldMapWindow {
     const sheet = el('canvas', 'hmsprite');
     stage.append(sheet, ink, hands);
     // the handler BEFORE the source, so a cached picture cannot land first
-    sprite.onload = () => { this._paintSheet(sprite, sheet); this._keyHands(sprite, hands); };
+    sprite.onload = () => { if (!this._forged) { this._paintSheet(sprite, sheet); this._keyHands(sprite, hands); } };
     sprite.src = HELD_MAP_URL;
+    // the forge's own hands holding the sheet replace the painting once both pictures land; their hands' layer is the
+    // hands alone, so the thumbs on the paper need no colour key
+    const forged = loadForgedHeldMap((picture, layer) => {
+      if (this.done) return;
+      this._forged = true;
+      this._paintSheet(picture, sheet, true);
+      this._keyHands(picture, hands, layer);
+    });
 
     const top = el('div', 'hmtop');
     const label = el('div', 'hmlabel', '');
@@ -3794,7 +3803,7 @@ export class HeldMapWindow {
 
     root.append(stage, top, card, foot, tools, box, tip);
     document.body.append(root);
-    this._chrome = { root, stage, sprite, sheet, ink, hands, label, search, searchInput, note, noteInput, results, close, card, hint, band, legend, ports, over, box, tools, tip, key };
+    this._chrome = { root, stage, sprite, forged, sheet, ink, hands, label, search, searchInput, note, noteInput, results, close, card, hint, band, legend, ports, over, box, tools, tip, key };
     // MAP-FIELD7: down and clear before the first tick, or the sheet
     // shows for one frame in its held place and then jumps to the floor
     // to start travelling.
@@ -4121,7 +4130,7 @@ export class HeldMapWindow {
    *  brightness would punch holes through them. A failure here leaves
    *  the canvas blank rather than putting a slab over the world, which
    *  is the safer of the two. */
-  _paintSheet(sprite, sheet) {
+  _paintSheet(sprite, sheet, forged = false) {
     try {
       const w = sprite.naturalWidth || SPRITE.w, h = sprite.naturalHeight || SPRITE.h;
       const ctx = sheet.getContext?.('2d', { willReadFrequently: true });   // FIELD 2026-09-27: read back (textureReplacement.decodePng's note)
@@ -4129,14 +4138,15 @@ export class HeldMapWindow {
       sheet.width = w; sheet.height = h;
       ctx.drawImage(sprite, 0, 0, w, h);
       const img = ctx.getImageData(0, 0, w, h);
-      extendCuffs(img.data, w, h);   // MAP-FIELD2: the arms run off the bottom edge instead of ending above it
+      // a forged picture's arms run off its foot by themselves
+      if (!forged) extendCuffs(img.data, w, h);   // MAP-FIELD2: the arms run off the bottom edge instead of ending above it
       ctx.putImageData(img, 0, 0);
     } catch (e) {
       console.warn('[heldmap] the sheet would not paint', e);
     }
   }
 
-  _keyHands(sprite, hands) {
+  _keyHands(sprite, hands, layer = null) {
     try {
       const w = sprite.naturalWidth || SPRITE.w, h = sprite.naturalHeight || SPRITE.h;
       const off = document.createElement('canvas');
@@ -4145,12 +4155,12 @@ export class HeldMapWindow {
       const hctx = hands.getContext?.('2d');
       if (!octx || !hctx) return;
       hands.width = w; hands.height = h;
-      octx.drawImage(sprite, 0, 0, w, h);
+      octx.drawImage(layer ?? sprite, 0, 0, w, h);
       this._thumbBoxes = THUMB_ZONES.map((z) => {
         const x0 = Math.floor(z.x0 * w), y0 = Math.floor(z.y0 * h);
         const zw = Math.ceil((z.x1 - z.x0) * w), zh = Math.ceil((z.y1 - z.y0) * h);
         const img = octx.getImageData(x0, y0, zw, zh);
-        keyThumbPixels(img.data, zw, zh, z.side);
+        if (!layer) keyThumbPixels(img.data, zw, zh, z.side);   // a forged hands' layer is the hands already
         hctx.putImageData(img, x0, y0);
         return thumbBox(img.data, zw, zh, x0, y0, w, h);
       });
