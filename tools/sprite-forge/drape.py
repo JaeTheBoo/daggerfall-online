@@ -650,13 +650,13 @@ class Hood(Drape):
 
     def _head_rows(self, H, rows):
         th = self.th
-        lats = np.linspace(1.42, -0.62, rows)
+        lats = np.linspace(1.55, -0.62, rows)   # from its crown, closed, to the jaw
         back = np.clip(np.sin(th), 0, 1)                 # 1 at the back of the head
         edge = np.clip(1 - np.abs(np.linspace(-1, 1, len(th))), 0, 1)   # 0 at the rim, 1 behind
         rim = (1 - edge) ** 3
         g, o = [], []
         for lat in lats:
-            s = (1.42 - lat) / 2.04                         # 0 at the crown, 1 at the jaw
+            s = (1.55 - lat) / 2.17                         # 0 at the crown, 1 at the jaw
             p = np.stack([np.cos(lat) * np.cos(th), np.cos(lat) * np.sin(th), np.full(len(th), math.sin(lat))], axis=1)
             # roomy below the ears and widening down into its foot, a bell from its peak, never pinched at the neck
             roomy = 1 + self.flare * np.clip(-lat / 0.62, 0, 1) ** 1.3 + 0.05 * back * np.clip((0.4 - lat) / 1.0, 0, 1)
