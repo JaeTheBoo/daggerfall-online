@@ -52,9 +52,13 @@ STYLE = {
              'woman': {'neckline': (0.12, 0.75),
                        'paul': {'make': 'round', 'size': 0.9, 'lames': 2, 'smooth': True, 'stretch': (1.2, 1.0, 0.75),
                                 'point': True}}},
+    # Daggerfall's guard's (TEXTURE.399): one broad plate a shoulder from the collar out, a yoke across the back; a
+    # dark carved breast whose blocks' tops catch the light; mail thighs over a round knee and a smooth shin
     'Steel': {'under': 'mail', 'keel': 0.006, 'gap': 0.011, 'thick': 0.006, 'lames': 2,
-              'edge': 0.0, 'plain': True, 'muscle': 1.0, 'helm': 'guard', 'toe': 'round',
-              'paul': {'make': 'round', 'size': 1.0, 'lames': 3, 'ridge': True}},
+              'edge': 0.0, 'plain': True, 'muscle': 1.0, 'bevel': 0.02, 'abs_wide': 2.0, 'helm': 'guard',
+              'toe': 'round',
+              'paul': {'make': 'round', 'size': 0.95, 'lames': 1, 'smooth': True, 'stretch': (1.15, 1.15, 0.55),
+                       'mantle': 0.06}},
     # Daggerfall's medium fighter's (TEXTURE.488): a dark breastplate whose carved tops catch the light, his back left
     # to the mail, one smooth cap a shoulder over a bare arm, a bowl of a helm; the woman's cut as hers (TEXTURE.487)
     'Silver': {'under': 'mail', 'gap': 0.011, 'thick': 0.006, 'lames': 2, 'edge': 0.0, 'plain': True, 'muscle': 1.0,
@@ -114,6 +118,7 @@ FULL = {'arms': 'full', 'tassets': True, 'cuisse': True, 'bare_arms': False}
 COVERAGE = {'Leather': {'arms': None, 'tassets': False, 'cuisse': False, 'bare_arms': True},
          'Chain': {'arms': 'short', 'cuisse': False, 'bare_arms': True},
          'Iron': {'cuisse': False, 'tassets': False},
+         'Steel': {'cuisse': False, 'tassets': False},
          'Silver': {'arms': None, 'tassets': False, 'cuisse': False, 'bare_arms': True},
          'Elven': {'arms': None, 'tassets': False, 'cuisse': False},
          'Mithril': {'arms': 'couter', 'tassets': False, 'cuisse': False},
@@ -127,9 +132,11 @@ for _m in STYLE:
 # matte, their trim dark; silver, elven and ebony keen, their trim bright; dwarven and daedric trim darker than their
 # plate. Mithril's, adamantium's, ebony's and orcish's ramps end in a run of blacks, so their plate is lit higher up
 # its ramp, its colour showing past its shadows. A fourth, where a set has one, is its shade plate's grey against its
-# plate's: silver's breastplate and cheek plates, dark as the medium fighter's under his bright crown and shoulders
+# plate's: silver's breastplate and cheek plates, dark as the medium fighter's under his bright crown and shoulders.
+# A fifth is the shade plate's own roughness: steel's breastplate a soft dark sheen, so its carving's lit tops read
+# and no gloss blooms across its top
 FINISH = {'Leather': (0.4, 0.4, 1.0), 'Chain': (0.4, 0.4, 1.0), 'Iron': (0.4, 0.32, 1.3),
-          'Steel': (0.4, 0.42, 1.3), 'Silver': (0.4, 0.42, 1.45, 0.7), 'Elven': (0.4, 0.18, 1.4),
+          'Steel': (0.4, 0.5, 1.3, 0.8, 0.85), 'Silver': (0.4, 0.42, 1.45, 0.7), 'Elven': (0.4, 0.18, 1.4),
           'Dwarven': (0.4, 0.26, 0.6), 'Mithril': (0.8, 0.18, 1.2), 'Adamantium': (0.8, 0.22, 0.65),
           'Ebony': (0.75, 0.12, 1.2), 'Orcish': (0.75, 0.42, 0.6), 'Daedric': (0.4, 0.22, 0.45)}
 # the plate's light, share for share (our steel's at those shares), onto the brightness Daggerfall's guard draws
@@ -174,10 +181,10 @@ def palette(material, M):
     lin = metals._linear
     plate, rough, trim, *shade = FINISH[material]
 
-    def grey(role, g):
+    def grey(role, g, r=None):
         # mostly lit plate under a soft sheen, as Daggerfall shades it: a plate facing the key light takes it, and a
         # highlight blooms on what curves toward it, where a mirror's would show only the dark stage
-        return materials.plain(f'metal.{material}.{role}', (g, g, g), metal=0.15, rough=rough, spec=0.6)
+        return materials.plain(f'metal.{material}.{role}', (g, g, g), metal=0.15, rough=r or rough, spec=0.6)
     out = {'leather': fabric.leather(f'leather.{material}', lin(LEATHER), rough=0.72, spec=0.3),
            'strap': fabric.leather(f'leather.{material}.strap', lin(STRAP), rough=0.65, spec=0.35, mottle=0.1,
                                    grain=0.0),
@@ -194,7 +201,8 @@ def palette(material, M):
     else:
         out['plate'], out['trim'] = grey('plate', plate), grey('trim', min(plate * trim, 0.9))
         if shade:   # plate darker than the rest: the medium fighter's breastplate and cheek plates, under bright
-            out['shade'] = grey('shade', plate * shade[0])   # pauldrons and a bright crown
+            # pauldrons and a bright crown
+            out['shade'] = grey('shade', plate * shade[0], shade[1] if len(shade) > 1 else None)
         glow = metals.LOOK[material].get('glow')
         if glow:   # past any lamp's light, and never grey, so no dye touches it
             out['glow'] = materials.plain(f'edge.{material}.glow', lin(glow), rough=0.5)
@@ -733,6 +741,11 @@ def pauldrons(parts, fit, mat):
         lon = (mid - 2.15, mid + 2.15)
         radii = (body_r + s.get('gap', 0.01) + 0.006) * size * (np.array([1.0, 1.12, 0.95]) if swept else 1)
         radii = radii * np.array(p.get('stretch', (1.0, 1.0, 1.0)))   # broad and flat across the shoulder's top
+        mantle = p.get('mantle', 0.0)
+        if mantle:   # its inner side drawn in to the collar, its outer reach kept: one plate from the neck out
+            c = c - np.array([mantle * x / 2, 0.0, 0.0])
+            radii = radii + np.array([mantle / 2, 0.0, 0.0])
+            lon = (mid - 2.6, mid + 2.6)
         sweep = rot((1, 0, 0), 14) if swept else np.eye(3)
         point = (lambda b: 0.32 * max(0.0, math.sin(b - mid + math.pi / 2)) ** 3) if p.get('point') else None
         toothed = None

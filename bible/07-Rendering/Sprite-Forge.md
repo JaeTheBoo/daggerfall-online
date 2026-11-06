@@ -285,9 +285,12 @@ the eyes show, with ear flaps up to its brim. Its fur is one soft roll (`fleece`
 would only speckle.
 
 Steel is Daggerfall's guard (TEXTURE.399; `plain`). Its cap is drawn up to a point over narrow cheek guards and a
-nasal. Its breastplate runs to the neck, carved into pecs and three rows of abs, each block lit along its top with
-a dark groove under it; the woman's has the abs alone. A belly plate and a broad fauld run under its belt. Its arms
-and legs are smooth plates with round elbow and knee cops, and its boots are cuffed, all without rims or wings.
+nasal. Each shoulder is one broad, flat plate drawn in to the collar and sloping out past the arm (`mantle`), so
+across the back the two read as a yoke. Its breastplate runs to the neck, carved into pecs and three rows of wide
+abs, each block's top a lit bevel over a dark groove; the woman's has the abs alone. The breastplate's own sheen is
+soft (`FINISH`'s fifth), so only the carving's tops catch the light. A belly plate and a broad fauld run under its
+belt. Its thighs are mail, over a round knee cop and a smooth shin plate, its arms are smooth plate with round
+elbows, and its boots are cuffed, all without rims or wings.
 
 Iron is Daggerfall's horned fighter (TEXTURE.478): the guard's smooth plate and carved breast over mail, full plate
 arms, and its hips and thighs in mail under the belt, with no fauld or tassets. Its shoulders are smooth caps a
@@ -350,6 +353,7 @@ their plates, and so do seven of the sets:
 | Leather | bare | no tassets; a knee guard and shin | brown, arms bare |
 | Chain | mail to above the elbow | mail from just above the knee | teal, arms bare |
 | Iron | full plate | mail thighs, no tassets or cuisses | mail |
+| Steel | full plate | mail thighs, no tassets or cuisses | mail |
 | Silver | bare, bracers | mail thighs; hers plated in front, a plate over her seat | mail, arms bare |
 | Elven | none | none | green |
 | Mithril | the couters alone | none | mail |
