@@ -6,7 +6,7 @@
 // stamped into the ground's lines (no blade grows through its floor), its trees kept off it and its footprint kept from
 // the harbour's berths (systems/naval/harbourKeep.js). Not a DFU member: Daggerfall has no ports of its own.
 import { shorePortSites } from '../world/portShore.js';
-import { platformGround } from '../world/portPlatform.js';
+import { platformGround, PORT_GATES, stairRun } from '../world/portPlatform.js';
 import { PORT_FOOT, siteToLocation } from '../world/portSites.js';
 import { walkGroundAt } from '../world/terrain/terrainSurface.js';
 import { tileWaters } from '../world/settlement/settlementStand.js';
@@ -25,6 +25,8 @@ export const PORT_LANE = Object.freeze({ tile: 6.4, half: 1.1, margin: 1.5, reac
  *   seaY: number, rects?: number[][], keep?: ?((x: number, z: number) => boolean), pinned?: boolean }} ShoreStand
  */
 const DIM = 128;
+/** Which side of a rect [x0, z0, x1, z1] a place's front is on, by its turn (YARD_TURNS: 0 fronts +z, 1 +x, 2 -z, 3 -x). */
+const FRONT_SIDE = Object.freeze([3, 2, 1, 0]);
 
 /** The town's ground left (world/merchantYards/merchantYardSites.js townGroundSteps': its navgrid's cells, its buildings,
  *  fields, roads, yards and port places closed on it): whether a point of the location frame is held - off it, closed or
@@ -88,7 +90,13 @@ export function standPortsOnShore({ sites, ground = null, dfLocation, locOrigin,
   registerPortKeep((dfLocation.mapTableData?.mapId ?? 0) >>> 0, moved.map((site) => site.shore.rect));
   // each moved place's ground, its trees kept off, stamped into the lines; a lane from its gate to the town's roads
   const margin = PORT_LANE.margin,
-    feet = moved.map((site) => site.shore.rect.map((edge, i) => edge + (i < 2 ? -margin : margin)).map((edge, i) => edge + (i % 2 ? originZ : originX)));
+    feet = moved.map((site) => {
+      // its rect and margin, and its stair down from the gate before its front
+      const rect = site.shore.rect.map((edge, i) => edge + (i < 2 ? -margin : margin)),
+        front = FRONT_SIDE[site.turn ?? 0];
+      rect[front] += (front < 2 ? -1 : 1) * stairRun(site.shore.ground.gate ?? 0);
+      return rect.map((edge, i) => edge + (i % 2 ? originZ : originX));
+    });
   const clear = (/** @type {number} */ localX, /** @type {number} */ localZ) => feet.some((rect) => localX >= rect[0] && localX <= rect[2] && localZ >= rect[1] && localZ <= rect[3]);
   let lanes = 0;
   if (roadLine) {
@@ -116,7 +124,7 @@ export function standPortsOnShore({ sites, ground = null, dfLocation, locOrigin,
     };
     for (const site of moved) {
       const foot = PORT_FOOT[site.kind],
-        [gateX, gateZ] = siteToLocation(site, site.kind === 'shipyard' ? 1.2 : 0, foot.hz + 2);
+        [gateX, gateZ] = siteToLocation(site, PORT_GATES[site.kind].x, foot.hz + 2 + stairRun(site.shore.ground.gate ?? 0));
       const from = tileOf(originX + gateX, originZ + gateZ);
       if (from < 0) continue;
       const open = (/** @type {number} */ i) => {

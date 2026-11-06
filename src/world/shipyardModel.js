@@ -30,7 +30,7 @@
 //
 // Pure: no renderer, no GL, no clock. Not a DFU member. Ledger A (SHIPYARDS).
 import { YARD_MESH_KIT, YARD_SINK, YARD_TILE_M, SIGN_BOARD } from './merchantYards/merchantYardModels.js';
-import { PORT_ARCHIVE, PORT_REC } from './portArt.js';
+import { PORT_ARCHIVE, PORT_REC, BUNTING_FLAGS } from './portArt.js';
 import { PORT_FOOT } from './portSites.js';
 
 const { faces, hexa, box, post, fenceRun, floor, drum, signboard, assemble, uvOf } = YARD_MESH_KIT; // the yards' face kit
@@ -780,9 +780,15 @@ function pennant(/** @type {any} */ mesh) {
     lowMid = [x - 0.8, top - 0.48, z + 0.1],
     highMid = [x - 0.8, top - 0.16, z + 0.1],
     tip = [x - 1.65, top - 0.36, z - 0.04];
-  twoSided(mesh, R.canvas, a, b, lowMid, highMid, [0, 0], [0, 1], [0.5, 0.8], [0.5, 0.2], [0, 0, 1]);
-  mesh.tri(R.canvas, highMid, lowMid, tip, [0.5, 0.2], [0.5, 0.8], [1, 0.5]);
-  mesh.tri(R.canvas, highMid, tip, lowMid, [0.5, 0.2], [1, 0.5], [0.5, 0.8]);
+  // the blue banded flag's quarter of the bunting (portArt.js BUNTING_FLAGS)
+  const [left, upper, right, lower] = BUNTING_FLAGS.band,
+    uv = (/** @type {number} */ across, /** @type {number} */ down) => [
+      left + (right - left) * across,
+      upper + (lower - upper) * down,
+    ];
+  twoSided(mesh, R.bunting, a, b, lowMid, highMid, uv(0, 0), uv(0, 1), uv(0.5, 0.8), uv(0.5, 0.2), [0, 0, 1]);
+  mesh.tri(R.bunting, highMid, lowMid, tip, uv(0.5, 0.2), uv(0.5, 0.8), uv(1, 0.5));
+  mesh.tri(R.bunting, highMid, tip, lowMid, uv(0.5, 0.2), uv(1, 0.5), uv(0.5, 0.8));
 }
 /** The hull's own work: two ribbands sprung round her open frames, and her deck beams across at every other station. */
 function hullWork(/** @type {any} */ mesh) {
@@ -800,6 +806,229 @@ function hullWork(/** @type {any} */ mesh) {
       b = hullPoint(z, 0.97, 1);
     beam(mesh, R.wood, [a[0] + 0.08, a[1] - 0.12, z + 0.1], [b[0] - 0.08, b[1] - 0.12, z + 0.1], 0.12, 0.14);
   });
+}
+
+/** The hull's own work besides: a tarred wale along her planking's head, two transom beams across her stern, a fresh
+ *  strake being fitted on her scaffold's side in two iron clamps, and boards stacked on the scaffold's walk. */
+function hullFinish(/** @type {any} */ mesh) {
+  const stations = HULL_STATIONS;
+  for (const side of [-1, 1])
+    for (let i = 0; i < stations.length - 1; i++) {
+      const a = hullPoint(stations[i], PLANKED_TO, side),
+        b = hullPoint(stations[i + 1], PLANKED_TO, side);
+      beam(mesh, R.tar, [a[0] + side * 0.07, a[1], a[2]], [b[0] + side * 0.07, b[1], b[2]], 0.1, 0.16);
+    }
+  for (const up of [0.75, 0.92]) {
+    const z = H.zStern + 0.25;
+    beam(mesh, R.wood, hullPoint(z, up, -1), hullPoint(z, up, 1), 0.16, 0.2);
+  }
+  const fit = [6, 7, 8, 9].map((i) => hullPoint(stations[i], PLANKED_TO + 0.07, 1));
+  for (let k = 0; k < fit.length - 1; k++)
+    beam(
+      mesh,
+      R.plank,
+      [fit[k][0] + 0.05, fit[k][1], fit[k][2] + 0.03],
+      [fit[k + 1][0] + 0.05, fit[k + 1][1], fit[k + 1][2] + 0.03],
+      0.06,
+      0.24,
+    ); // its butts off the wale's
+  for (const at of [fit[1], fit[2]]) {
+    box(mesh, R.iron, at[0] - 0.045, at[1] - 0.2, at[2] - 0.04, at[0] + 0.16, at[1] - 0.16, at[2] + 0.04, {
+      under: true,
+    });
+    box(mesh, R.iron, at[0] - 0.045, at[1] + 0.16, at[2] - 0.04, at[0] + 0.16, at[1] + 0.2, at[2] + 0.04, {
+      under: true,
+    });
+    box(mesh, R.iron, at[0] + 0.12, at[1] - 0.16, at[2] - 0.04, at[0] + 0.16, at[1] + 0.16, at[2] + 0.04);
+  }
+  const scaffoldX = H.x + H.half + SHIPYARD.scaffold.out,
+    walkY = SHIPYARD.points.workers[0][2] - 0.05;
+  for (let k = 0; k < 3; k++)
+    box(
+      mesh,
+      R.plank,
+      scaffoldX - 0.38 + k * 0.03,
+      walkY + k * 0.05,
+      -6.15 + k * 0.1,
+      scaffoldX + 0.02 + k * 0.03,
+      walkY + (k + 1) * 0.05 - 0.005,
+      -4.2 + k * 0.1,
+      { top: R.plank },
+    );
+}
+
+/** THE OFFICE'S FRAME AND FINISH: a stone footing, corner posts and wall plates proud of its boards, a batten over every
+ *  board's joint, its front windows framed and shuttered and its yard window silled, its door framed over a step, rafter
+ *  tails under its eaves, bargeboards on its gables, a ridge board and a stone chimney on its back slope. */
+function officeFinish(/** @type {any} */ mesh) {
+  const office = SHIPYARD.office,
+    midZ = (office.z0 + office.z1) / 2,
+    slope = (office.ridge - office.wallH) / (midZ - office.z0),
+    overhang = 0.35,
+    slab = 0.12,
+    westEnd = office.x0 - overhang - 1.2,
+    eastEnd = office.x1 + overhang;
+  box(mesh, R.stone, office.x0 - 0.06, -YARD_SINK, office.z0 - 0.06, office.x1 + 0.06, 0.14, office.z1 + 0.06, {
+    top: R.stone,
+  });
+  for (const [x, dx] of [
+    [office.x0, 1],
+    [office.x1, -1],
+  ])
+    for (const [z, dz] of [
+      [office.z0, 1],
+      [office.z1, -1],
+    ]) {
+      const spanX = [x - dx * 0.04, x + dx * 0.18],
+        spanZ = [z - dz * 0.04, z + dz * 0.18];
+      box(
+        mesh,
+        R.wood,
+        Math.min(...spanX),
+        0.14,
+        Math.min(...spanZ),
+        Math.max(...spanX),
+        office.wallH - 0.02,
+        Math.max(...spanZ),
+      );
+    }
+  box(
+    mesh,
+    R.wood,
+    office.x0 - 0.05,
+    office.wallH - 0.2,
+    office.z0 - 0.05,
+    office.x1 + 0.05,
+    office.wallH - 0.02,
+    office.z0 + 0.02,
+  );
+  box(
+    mesh,
+    R.wood,
+    office.x0 - 0.05,
+    office.wallH - 0.2,
+    office.z1 - 0.02,
+    office.x1 + 0.05,
+    office.wallH - 0.02,
+    office.z1 + 0.05,
+  );
+  // the battens: over the joints of each wall's boards, clear of its windows, its door, its shutters and its lantern
+  const windows = [
+    [4.6, 5.6],
+    [8.2, 9.2],
+  ];
+  const clear = (/** @type {number} */ at, /** @type {number[][]} */ gaps) => gaps.every(([a, b]) => at < a || at > b);
+  for (let x = office.x0 + 0.35; x < office.x1 - 0.3; x += 0.5) {
+    box(mesh, R.wood, x - 0.03, 0.14, office.z0 - 0.03, x + 0.03, office.wallH - 0.2, office.z0);
+    if (
+      clear(
+        x,
+        windows.map(([a, b]) => [a - 0.6, b + 0.6]),
+      )
+    )
+      box(mesh, R.wood, x - 0.03, 0.14, office.z1, x + 0.03, office.wallH - 0.2, office.z1 + 0.03);
+  }
+  for (let z = office.z0 + 0.35; z < office.z1 - 0.3; z += 0.5) {
+    box(mesh, R.wood, office.x1, 0.14, z - 0.03, office.x1 + 0.03, office.wallH - 0.2, z + 0.03);
+    if (
+      clear(z, [
+        [1.95, 3.65],
+        [3.75, 5.1],
+        [5.2, 5.45],
+      ])
+    )
+      box(mesh, R.wood, office.x0 - 0.03, 0.14, z - 0.03, office.x0, office.wallH - 0.2, z + 0.03);
+  }
+  // the front windows: sill, head and jambs, and a shutter either side with its two ledges
+  for (const [wx0, wx1] of windows) {
+    box(mesh, R.wood, wx0 - 0.1, 1.0, office.z1, wx1 + 0.1, 1.1, office.z1 + 0.12, { under: true });
+    box(mesh, R.wood, wx0 - 0.08, 2.0, office.z1, wx1 + 0.08, 2.1, office.z1 + 0.07, { under: true });
+    box(mesh, R.wood, wx0 - 0.07, 1.1, office.z1, wx0, 2.0, office.z1 + 0.06);
+    box(mesh, R.wood, wx1, 1.1, office.z1, wx1 + 0.07, 2.0, office.z1 + 0.06);
+    for (const [sx0, sx1] of [
+      [wx0 - 0.52, wx0 - 0.08],
+      [wx1 + 0.08, wx1 + 0.52],
+    ]) {
+      box(mesh, R.plank, sx0, 1.08, office.z1 + 0.01, sx1, 2.02, office.z1 + 0.05);
+      for (const y of [1.25, 1.85])
+        box(mesh, R.wood, sx0 + 0.03, y - 0.04, office.z1 + 0.05, sx1 - 0.03, y + 0.04, office.z1 + 0.075);
+    }
+  }
+  // the yard window's sill and head between its shutters, the door's frame and its step
+  box(mesh, R.wood, office.x0 - 0.12, 1.0, 2.28, office.x0, 1.1, 3.32, { under: true });
+  box(mesh, R.wood, office.x0 - 0.08, 2.0, 2.28, office.x0, 2.1, 3.32, { under: true });
+  for (const [z0, z1] of [
+    [3.82, 3.9],
+    [4.95, 5.03],
+  ])
+    box(mesh, R.wood, office.x0 - 0.07, 0.14, z0, office.x0, 2.1, z1);
+  box(mesh, R.wood, office.x0 - 0.08, 2.1, 3.82, office.x0, 2.2, 5.03, { under: true });
+  box(mesh, R.stone, office.x0 - 0.3, 0, 3.85, office.x0 - 0.06, 0.14, 5.0, { top: R.stone });
+  // rafter tails under both eaves, just under the roof's slab
+  const underside = (/** @type {number} */ z) => office.ridge - slab - Math.abs(z - midZ) * slope;
+  for (let x = westEnd + 0.3; x < eastEnd - 0.2; x += 0.6)
+    for (const [z0, z1] of [
+      [office.z1, office.z1 + overhang - 0.04],
+      [office.z0, office.z0 - overhang + 0.04],
+    ])
+      beam(mesh, R.wood, [x, underside(z0) - 0.07, z0], [x, underside(z1) - 0.07, z1], 0.08, 0.1);
+  // the bargeboards on both gable ends, a finial at each, the ridge board between
+  const eaveY = office.wallH - overhang * slope - slab - 0.05;
+  for (const [x, dx] of [
+    [westEnd, -1],
+    [eastEnd, 1],
+  ]) {
+    for (const z of [office.z0 - overhang, office.z1 + overhang])
+      beam(mesh, R.wood, [x + dx * 0.04, eaveY, z], [x + dx * 0.04, office.ridge + 0.03, midZ], 0.05, 0.26);
+    drum(mesh, R.wood, x + dx * 0.04, midZ, 6, 0.06, 0.04, office.ridge, office.ridge + 0.45, R.wood);
+  }
+  box(mesh, R.wood, westEnd - 0.02, office.ridge - 0.03, midZ - 0.09, eastEnd + 0.02, office.ridge + 0.07, midZ + 0.09);
+  // the chimney on the back slope by the fence's gable: its stack, its cap and its pot
+  box(mesh, R.stone, 9.0, office.wallH - 0.1, 2.4, 9.5, office.ridge + 0.6, 2.9, { top: R.stone });
+  box(mesh, R.stone, 8.95, office.ridge + 0.6, 2.35, 9.55, office.ridge + 0.72, 2.95, { top: R.tar, under: true });
+  drum(mesh, R.tar, 9.25, 2.65, 8, 0.1, 0.08, office.ridge + 0.72, office.ridge + 1.0, R.tar);
+}
+
+/** THE CREW HALL'S TIMBERS AND GEAR: its rafters under the roof, knee braces from its posts to its eaves beam, a lantern
+ *  hung from the beam, two coils of rope on its far wall and a stack of crates in its back corner. */
+function hallFinish(/** @type {any} */ mesh) {
+  const hall = SHIPYARD.hall,
+    roofAt = (/** @type {number} */ x) =>
+      hall.frontH + ((hall.backH - hall.frontH) * (x - hall.x0)) / (hall.x1 - hall.x0);
+  for (let z = hall.z0 + 0.6; z < hall.z1 - 0.4; z += 1.0)
+    beam(
+      mesh,
+      R.wood,
+      [hall.x1 - 0.2, roofAt(hall.x1 - 0.2) - 0.1, z],
+      [hall.x0 + 0.3, roofAt(hall.x0 + 0.3) - 0.1, z],
+      0.1,
+      0.12,
+    );
+  const posts = [hall.z0 + 0.1, (hall.z0 + hall.z1) / 2 - 1.3, hall.z1 - 0.1];
+  for (const z of posts)
+    for (const dz of [-0.6, 0.6]) {
+      if (z + dz < hall.z0 + 0.2 || z + dz > hall.z1 - 0.2) continue;
+      beam(
+        mesh,
+        R.wood,
+        [hall.x0 + 0.1, hall.frontH - 0.85, z],
+        [hall.x0 + 0.1, hall.frontH - 0.24, z + dz],
+        0.08,
+        0.08,
+      );
+    }
+  // the lantern on its chain from the eaves beam
+  const lanternX = hall.x0 + 0.1,
+    lanternZ = -1.7;
+  beam(mesh, R.iron, [lanternX, hall.frontH - 0.22, lanternZ], [lanternX, 2.1, lanternZ], 0.025, 0.025);
+  box(mesh, R.iron, lanternX - 0.12, 2.04, lanternZ - 0.12, lanternX + 0.12, 2.1, lanternZ + 0.12, { under: true });
+  box(mesh, R.glass, lanternX - 0.08, 1.8, lanternZ - 0.08, lanternX + 0.08, 2.04, lanternZ + 0.08);
+  box(mesh, R.iron, lanternX - 0.12, 1.74, lanternZ - 0.12, lanternX + 0.12, 1.8, lanternZ + 0.12, { under: true });
+  // rope coils on the far wall, crates in the back corner
+  for (const x of [4.95, 5.85])
+    logZ(mesh, R.rope, x, 1.6, hall.z0 + 0.155, hall.z0 + 0.27, 0.32, { sides: 12, end: R.rope });
+  box(mesh, R.plank, 9.55, 0, -7.2, 10.25, 0.65, -6.5, { top: R.wood });
+  box(mesh, R.plank, 9.65, 0.65, -7.1, 10.15, 1.12, -6.6, { top: R.wood });
 }
 
 /** THE SHIPYARD, in its own frame: renderer.createMesh's model shape (and the collider's), under PORT_ARCHIVE. Pure. */
@@ -827,6 +1056,9 @@ export function buildShipyardModel() {
   timberYard(f);
   sheerlegs(f);
   hullWork(f);
+  hullFinish(f);
+  officeFinish(f);
+  hallFinish(f);
   workBench(f);
   grindstone(f);
   horses(f);

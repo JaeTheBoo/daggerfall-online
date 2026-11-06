@@ -43,7 +43,7 @@ const atAxis = (r, ang, y) => [T.x + Math.cos(ang) * r, y, T.z + Math.sin(ang) *
 test('BEACON-TOWER THE TOWER IS STONE: over the cottage\'s chimney every face of the lighthouse wears stone, its slit windows\' leaded panes, the roof\'s slate, iron, the hatch\'s timber and the coals - never whitewash, red bands, glass, copper or brass; and the port\'s art keeps no red band and no copper (mutants: the tower whitewashed, the roof whitewashed)', () => {
   // every face that rises over the chimney - the shaft is one face from the plinth to the corbels, so ANY corner over it
   const worn = new Set(trisOf(buildLighthouseModel()).filter((t) => t.v.some((p) => p[1] > LIGHTHOUSE.cottage.ridge + 1)).map((t) => recName[t.rec] ?? t.rec));
-  assert.deepEqual([...worn].sort(), ['door', 'embers', 'iron', 'seaStone', 'slate', 'stone', 'window', 'wood']);
+  assert.deepEqual([...worn].sort(), ['bunting', 'door', 'embers', 'iron', 'rope', 'seaStone', 'slate', 'stone', 'window', 'wood'], 'the davit\'s rope and the signal mast\'s flags besides');
   assert.ok(!('redband' in PORT_REC) && !('copper' in PORT_REC), 'the age of steam\'s two pictures gone');
   assert.deepEqual([PORT_REC.flame, PORT_REC.embers], [28, 29]);
   assert.equal(new Set(PORT_PAINTERS.map(([rec]) => rec)).size, Object.keys(PORT_REC).length, 'every picture painted once');

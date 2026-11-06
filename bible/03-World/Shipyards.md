@@ -25,6 +25,9 @@ fittings.
   wall stands high. The shipyard's ways run on from its back down into the sea on sleepers and piles. A lane runs from
   each gate to the town's roads, stamped into the ground's lines; the place's footprint keeps its trees off, and the
   harbour keeps its ships and quays off it (`src/systems/naval/harbourKeep.js` `registerPortKeep`).
+- **The platform's stair and sea face.** Where the floor stands 0.2 m or more over the ground before the gate, a stone
+  stair of 0.2 m steps runs down to it (`PORT_GATES`, `stairRun`). Where the sea face stands a metre or more high, an
+  iron ladder runs down it and mooring rings hang along it, clear of the ladder and the ways.
 - **The shipmaster's window** (`src/ui/shipyardWindow.js`, host half `src/scenes/shipyardHost.js`). Rows: **Ships for
   sale**, **Your fleet**, **Shipwright**, **Refits**. Ships for sale (`src/systems/shipyards.js` `SHIPYARD_HULLS`): the
   Rowboat (sold as parts into the pack), the Large Boat, the Small Ship, the Carrack and the Large Galley (sold as deeds
@@ -47,11 +50,18 @@ fittings.
   relieving arch, an iron-strapped leaf and a ring; spouts throw the rain clear under the gallery.
 - **The keeper's yard.** A woodshed with split logs, a raised bed of greens, an upturned boat on trestles with lobster
   pots, a net drying on its rack, gate piers with ball finials and open leaves. The cottage has shutters, sills,
-  lintels, a framed door over a stone step, chimney pots, ridge capping and bargeboards.
+  lintels, a framed door over a stone step, chimney pots, ridge capping and bargeboards. A davit on the gallery's
+  parapet hauls the beacon's fuel up on a rope from a basket at the tower's foot; the fuel is stacked under a weighted
+  cloth by the east wall; a signal mast flies two flags from its yard (`portArt.js` `BUNTING_FLAGS`); a washing line
+  stands by the garden; a chopping block with its axe stands by the woodshed (`KEEPER_WORK`).
 - **The yard at work** (`src/world/shipyardModel.js`). Ribbands and deck beams on the hull's frames; a shipwrights'
   bench with a vise, a plane, a mallet, an auger and chisels, and a rack of hung tools on the fence; a grindstone in
   its frame over a trough; horses with a frame timber and an adze in it; spare spars between the office and the hall;
-  the caulker's box and oakum; a hawser's coil and a pitch bucket by the capstan; a pennant over the office.
+  the caulker's box and oakum; a hawser's coil and a pitch bucket by the capstan; a flag over the office.
+- **The hull, the office and the crew hall** (`src/world/shipyardModel.js`). The hull carries a tarred wale, two transom beams and a fresh strake held in clamps, with boards stacked on the scaffold. The
+  office stands on a stone footing with corner posts, wall plates, battens on its boards, framed and shuttered windows,
+  a framed door over a step, rafter tails, bargeboards, a ridge board and a stone chimney. The crew hall shows its
+  rafters and knee braces, a lantern on a chain, rope coils on its far wall and crates in a corner.
 - **Winter** (`src/world/portWinter.js`, `src/scenes/portHost.js` `portTable`). Each place wears its pixel's season:
   in winter, outside a desert, its shingle and slate roofs are snow over all and its cobbles, sawdust and bed of
   greens snow in patches (`PORT_WINTER_ARCHIVE`, painted from the summer pictures by `src/world/winterArt.js`).

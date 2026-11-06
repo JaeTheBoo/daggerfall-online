@@ -4,7 +4,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { PORT_SHORE, shorePortSites, standsAtSea } from '../../src/world/portShore.js';
-import { PLATFORM, platformGround, buildPortPlatform } from '../../src/world/portPlatform.js';
+import { PLATFORM, PORT_GATES, stairRun, platformGround, buildPortPlatform } from '../../src/world/portPlatform.js';
+import { KEEPER_WORK, LIGHTHOUSE, OIL_CASKS, WATER_BUTT, LIGHTHOUSE_POINTS, STEP_BOX } from '../../src/world/lighthouseModel.js';
 import { PORT_FOOT, siteToLocation } from '../../src/world/portSites.js';
 import { standPortsOnShore, PORT_LANE } from '../../src/scenes/portShoreStand.js';
 import { harbourKeep, registerPortKeep } from '../../src/systems/naval/harbourKeep.js';
@@ -204,4 +205,68 @@ test('THE PORT DRAWN IN ITS SEASON: the host draws each place\'s model through i
   site.season = SEASON.Summer;
   host.draw(renderer);
   assert.equal(draws[0], null, 'its own in summer');
+});
+
+/** The model's boxes of a picture: each sub-mesh's corners' extent, from its vertices. */
+const extentOf = (model, rec, keep = () => true) => {
+  let lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
+  for (const sm of model.subMeshes) {
+    if (sm.textureRecord !== rec) continue;
+    for (let t = sm.startIndex; t < sm.startIndex + sm.primitiveCount * 3; t++) {
+      const i = model.indices[t], p = [model.positions[i * 3], model.positions[i * 3 + 1], model.positions[i * 3 + 2]];
+      if (!keep(p)) continue;
+      lo = lo.map((v, k) => Math.min(v, p[k])); hi = hi.map((v, k) => Math.max(v, p[k]));
+    }
+  }
+  return [lo, hi];
+};
+
+test('THE STAIR AND THE SEA FACE: a floor standing over the ground before its gate takes a stair of PLATFORM.step.rise steps down to it, none under the least; a sea face a metre high takes an iron ladder down to the ground and rings along it, clear of the ladder and the ways (mutants: the stair unbuilt, the ladder unbuilt, the rings in the ways)', () => {
+  assert.equal(stairRun(0), 0);
+  assert.equal(stairRun(-0.1), 0, 'under the least: none');
+  assert.equal(stairRun(-1), 5 * PLATFORM.step.run);
+  const site = { kind: 'lighthouse', x: 0, z: 0, yaw: 0 };
+  // the ground a metre under the floor before the gate, two under it at the sea face
+  const ground = platformGround(site, (x, z) => (z > 6 ? 9 : z < -6 ? 8 : 10), 10, 5);
+  assert.equal(ground.gate, -1);
+  assert.equal(ground.back, -2);
+  const m = buildPortPlatform('lighthouse', ground), hz = PORT_FOOT.lighthouse.hz, gate = PORT_GATES.lighthouse;
+  const [slo, shi] = extentOf(m, PORT_REC.stone, (p) => p[2] > hz + 0.2); // past the coping
+  assert.ok(Math.abs(shi[2] - (hz + stairRun(-1))) < 1e-6, `its stair runs out ${shi[2] - hz}`);
+  assert.ok(Math.abs(slo[0] - (gate.x - gate.width / 2)) < 1e-6 && Math.abs(shi[0] - (gate.x + gate.width / 2)) < 1e-6, 'the gate wide');
+  assert.ok(Math.abs(shi[1] + 1 / 5) < 1e-6, 'its top step one rise under the floor');
+  const [ilo, ihi] = extentOf(m, PORT_REC.iron);
+  assert.ok(ilo[1] <= -2 && ihi[1] >= PLATFORM.ladder.over - 1e-6, 'the ladder from the ground to over the floor');
+  assert.ok(ihi[2] < -hz && ilo[2] > -hz - 0.2, 'on the sea face');
+  // level ground everywhere: no stair, no ladder, no ring
+  const flat = buildPortPlatform('lighthouse', platformGround(site, () => 10, 10, 5));
+  assert.deepEqual(extentOf(flat, PORT_REC.iron)[0], [Infinity, Infinity, Infinity]);
+  // the yard's rings keep off its ways
+  const yard = buildPortPlatform('shipyard', platformGround({ kind: 'shipyard', x: 0, z: 0, yaw: 0 }, (x, z) => (z < -7 ? 7 : 10), 10, 5));
+  const ways = PORT_GATES.shipyard.ways;
+  const ringsIn = extentOf(yard, PORT_REC.iron, (p) => p[2] < -PORT_FOOT.shipyard.hz - 0.05 && p[1] > PLATFORM.ring.y - 0.3 && p[0] > ways[0] && p[0] < ways[1]);
+  assert.deepEqual(ringsIn[0], [Infinity, Infinity, Infinity], 'no ring in the ways');
+});
+
+test('THE KEEPER\'S WORK STANDS CLEAR: the davit off the parapet\'s sampled bearings and outside the walk; the basket, the fuel, the mast, the line and the block off the tower\'s foot, the casks, the butt, the keeper, the cottage and the gate\'s way (mutants: the davit on a merlon\'s bearing, the fuel in the cottage)', () => {
+  const T = LIGHTHOUSE.tower, Gal = LIGHTHOUSE.gallery, C = LIGHTHOUSE.cottage;
+  const [dx, dz] = KEEPER_WORK.davit, bearing = Math.atan2(dz - T.z, dx - T.x), step = (Math.PI * 2) / 16;
+  const off = Math.abs(((bearing % step) + step) % step);
+  assert.ok(off > step * 0.25 && off < step * 0.75, `the davit between bearings (${off})`);
+  assert.ok(Math.hypot(dx - T.x, dz - T.z) - 0.1 > Gal.parapetR - 0.08, 'outside the walk');
+  const foot = T.plinthR + 0.4;
+  const spots = { basket: [...KEEPER_WORK.basket, 0.3], mast: [...KEEPER_WORK.mast, 0.12], block: [...KEEPER_WORK.block, 0.3] };
+  const [fx0, fz0, fx1, fz1] = KEEPER_WORK.fuel;
+  spots.fuel = [(fx0 + fx1) / 2, (fz0 + fz1) / 2, Math.hypot(fx1 - fx0, fz1 - fz0) / 2];
+  const keeper = LIGHTHOUSE_POINTS.keeper;
+  for (const [what, [x, z, r]] of Object.entries(spots)) {
+    assert.ok(Math.hypot(x - T.x, z - T.z) - r > foot, `${what} off the tower's foot`);
+    for (const [cx, cz] of OIL_CASKS) assert.ok(Math.hypot(x - cx, z - cz) > r + 0.32, `${what} off a cask`);
+    assert.ok(Math.hypot(x - WATER_BUTT[0], z - WATER_BUTT[1]) > r + WATER_BUTT[2], `${what} off the butt`);
+    assert.ok(Math.abs(x - keeper[0]) > r + 0.3 || Math.abs(z - keeper[2]) > r + 0.3, `${what} off the keeper`);
+    assert.ok(x + r < C.x0 - 0.3 || x - r > C.x1 + 0.3 || z + r < C.z0 - 0.3 || z - r > C.z1 + 0.3, `${what} off the cottage and its eaves`);
+    assert.ok(Math.abs(x) - r > LIGHTHOUSE.wall.gate || z + r < STEP_BOX[2], `${what} off the gate's way`);
+  }
+  const [lx0, lz0, lx1, lz1] = KEEPER_WORK.line;
+  assert.ok(Math.abs(lx0) > LIGHTHOUSE.wall.gate + 0.5 && Math.abs(lx1) > LIGHTHOUSE.wall.gate + 0.5 && lz1 > lz0, 'the line off the gate\'s way');
 });

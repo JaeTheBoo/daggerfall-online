@@ -402,6 +402,44 @@ export function portNetArt() {
     }
   return img;
 }
+/** SIGNAL FLAGS, four to a sheet, each a quarter (BUNTING_FLAGS): a red flag with a white saltire, a blue one with a
+ *  yellow band, a yellow and black chequer, a white one bordered red - wool bunting, its weave in the light. */
+export function portBuntingArt(seed = 0xb7f1) {
+  const img = image(S),
+    weave = noiseField(seed, 16),
+    half = S / 2;
+  const red = [168, 36, 30],
+    white = [222, 216, 200],
+    blue = [36, 58, 132],
+    yellow = [212, 172, 44],
+    black = [30, 28, 26];
+  for (let y = 0; y < S; y++)
+    for (let x = 0; x < S; x++) {
+      const across = x % half,
+        down = y % half,
+        flag = (y < half ? 0 : 2) + (x < half ? 0 : 1);
+      let colour;
+      if (flag === 0) colour = Math.abs(across - down) < 3 || Math.abs(across + down - half + 1) < 3 ? white : red;
+      else if (flag === 1) colour = down > half / 3 && down < (2 * half) / 3 ? yellow : blue;
+      else if (flag === 2) colour = (Math.floor(across / 8) + Math.floor(down / 8)) % 2 ? black : yellow;
+      else colour = across < 4 || down < 4 || across >= half - 4 || down >= half - 4 ? red : white;
+      const lit = 0.86 + 0.14 * weave(x, y) + ((x + y) % 2) * 0.03;
+      put(
+        img,
+        x,
+        y,
+        colour.map((channel) => Math.min(255, Math.round(channel * lit))),
+      );
+    }
+  return img;
+}
+/** Which quarter of the bunting each flag is: [u0, v0, u1, v1]. */
+export const BUNTING_FLAGS = Object.freeze({
+  saltire: Object.freeze([0, 0, 0.5, 0.5]),
+  band: Object.freeze([0.5, 0, 1, 0.5]),
+  chequer: Object.freeze([0, 0.5, 0.5, 1]),
+  border: Object.freeze([0.5, 0.5, 1, 1]),
+});
 /** Sea-washed stone: the ashlar's courses, its blocks darkened by the spray, green weed and lichen over them in patches
  *  and a crust of salt here and there. Tileable. */
 export function portSeaStoneArt(seed = 0x5e45) {
@@ -511,6 +549,7 @@ export const PORT_PAINTERS = Object.freeze([
   [PORT_REC.greens, () => portGreensArt()],
   [PORT_REC.net, () => portNetArt()],
   [PORT_REC.seaStone, () => portSeaStoneArt()],
+  [PORT_REC.bunting, () => portBuntingArt()],
 ]);
 /** BEACON-TOWER: HOW A PICTURE IS UPLOADED where it is not as the rest - the flame a CUTOUT (renderer.uploadTexture's
  *  `cutout`: a texel under half alpha is a hole), and the fire's two their OWN LIGHT (renderer.uploadEmissionTexture,

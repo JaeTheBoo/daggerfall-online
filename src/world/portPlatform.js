@@ -27,7 +27,20 @@ export const PLATFORM = Object.freeze({
   slipMost: 16,
   slipLeast: 6,
   slipFoot: 0.9,
+  step: Object.freeze({ rise: 0.2, run: 0.32, least: 0.2 }),
+  ladder: Object.freeze({ gauge: 0.42, rung: 0.3, over: 0.6, least: 1 }),
+  ring: Object.freeze({ step: 3.5, y: -0.45, least: 0.9 }),
 });
+/** Each place's gate, in its frame - the middle of its way in (x) and its width: the stair down from a platform stands
+ *  there, and the lane to the town leaves it (scenes/portShoreStand.js). Its ladder down the sea wall (x) and the
+ *  stretch of its back the ways take (none on the lighthouse's). */
+export const PORT_GATES = Object.freeze({
+  shipyard: Object.freeze({ x: 1.2, width: 3.6, ladder: 6, ways: Object.freeze([-7.2, -3.2]) }),
+  lighthouse: Object.freeze({ x: 0, width: 2, ladder: 2.4, ways: null }),
+});
+/** How far a platform's stair runs out past its front for a drop at the gate `under` (0 or less): none under the least. */
+export const stairRun = (/** @type {number} */ under) =>
+  -under < PLATFORM.step.least ? 0 : Math.ceil(-under / PLATFORM.step.rise - 1e-9) * PLATFORM.step.run;
 
 /** The four edges of a footprint of half extents hx, hz in the place's frame - each its two ends and its outward
  *  normal, laid so its run along the edge goes from a to b. */
@@ -58,7 +71,13 @@ export function platformGround(site, height, level, seaY) {
       }
       return under;
     });
-  const out = { edges, sea: seaY - level, slip: /** @type {number[]} */ ([]) };
+  const below = (/** @type {number} */ alongX, /** @type {number} */ alongZ) => {
+    const [x, z] = siteToLocation(site, alongX, alongZ),
+      groundY = height(x, z);
+    return Number.isFinite(groundY) ? Math.min(0, groundY - level) : 0;
+  };
+  const gate = PORT_GATES[/** @type {'shipyard'|'lighthouse'} */ (site.kind)];
+  const out = { edges, sea: seaY - level, slip: /** @type {number[]} */ ([]), gate: below(gate.x, foot.hz + 0.6), back: below(gate.ladder, -foot.hz - 0.3) };
   if (site.kind === 'shipyard')
     for (let reach = PLATFORM.sleeper.step; reach <= PLATFORM.slipMost; reach += PLATFORM.sleeper.step) {
       const [x, z] = siteToLocation(site, PORT_SHORE.slip.x, -foot.hz - reach);
@@ -146,9 +165,46 @@ function slipway(/** @type {any} */ mesh, /** @type {number} */ halfZ, /** @type
   }
 }
 
+/** A STAIR down from the gate where the floor stands over the ground before it: steps of PLATFORM.step.rise out from the
+ *  front, each a stone block down into the land. */
+function stair(/** @type {any} */ mesh, /** @type {{ x: number, width: number }} */ gate, /** @type {number} */ halfZ, /** @type {number} */ under) {
+  const run = stairRun(under);
+  if (!run) return;
+  const steps = Math.round(run / PLATFORM.step.run),
+    rise = -under / steps;
+  for (let k = 0; k < steps; k++)
+    box(mesh, PORT_REC.stone, gate.x - gate.width / 2, under - PLATFORM.foot, halfZ + k * PLATFORM.step.run, gate.x + gate.width / 2, -(k + 1) * rise, halfZ + (k + 1) * PLATFORM.step.run, { top: PORT_REC.stone });
+}
+/** THE SEA FACE where the back wall stands high: an iron ladder down it to the ground and mooring rings along it, clear
+ *  of the ladder and the ways. */
+function seaFace(/** @type {any} */ mesh, /** @type {any} */ gate, /** @type {{ hx: number, hz: number }} */ foot, /** @type {any} */ ground) {
+  const ladder = PLATFORM.ladder,
+    face = -foot.hz - 0.07;
+  if ((ground.back ?? 0) <= -ladder.least) {
+    const bottom = ground.back - 0.1;
+    for (const side of [-1, 1]) {
+      const x = gate.ladder + (side * ladder.gauge) / 2;
+      box(mesh, PORT_REC.iron, x - 0.025, bottom, face - 0.025, x + 0.025, ladder.over, face + 0.025, { under: true });
+    }
+    for (let y = -ladder.rung; y > bottom + 0.1; y -= ladder.rung)
+      box(mesh, PORT_REC.iron, gate.ladder - ladder.gauge / 2, y - 0.015, face - 0.015, gate.ladder + ladder.gauge / 2, y + 0.015, face + 0.015, { under: true });
+  }
+  const back = ground.edges[0],
+    n = back.length - 1,
+    ring = PLATFORM.ring;
+  for (let x = -foot.hx + ring.step / 2; x < foot.hx; x += ring.step) {
+    if (Math.abs(x - gate.ladder) < 0.8 || (gate.ways && x > gate.ways[0] && x < gate.ways[1])) continue;
+    const under = back[Math.max(0, Math.min(n, Math.round(((x + foot.hx) / (2 * foot.hx)) * n)))];
+    if (under > -ring.least) continue;
+    box(mesh, PORT_REC.iron, x - 0.04, ring.y - 0.06, -foot.hz - 0.06, x + 0.04, ring.y + 0.06, -foot.hz - 0.01, { under: true }); // its eye
+    box(mesh, PORT_REC.iron, x - 0.13, ring.y - 0.24, -foot.hz - 0.11, x + 0.13, ring.y - 0.2, -foot.hz - 0.07, { under: true }); // the ring hung from it
+    for (const side of [-1, 1]) box(mesh, PORT_REC.iron, x + side * 0.11 - 0.02, ring.y - 0.22, -foot.hz - 0.11, x + side * 0.11 + 0.02, ring.y - 0.04, -foot.hz - 0.07, { under: true });
+  }
+}
+
 /**
  * THE PLATFORM, in the place's own frame: renderer.createMesh's model shape (and the collider's). `ground` platformGround's.
- * @param {string} kind @param {{ edges: number[][], slip: number[], sea: number }} ground
+ * @param {string} kind @param {{ edges: number[][], slip: number[], sea: number, gate?: number, back?: number }} ground
  */
 export function buildPortPlatform(kind, ground) {
   const foot = PORT_FOOT[/** @type {'shipyard'|'lighthouse'} */ (kind)],
@@ -165,5 +221,8 @@ export function buildPortPlatform(kind, ground) {
   mesh.quad(PORT_REC.stone, corners[0], corners[1], corners[2], corners[3], uvOf(corners[0], up), uvOf(corners[1], up), uvOf(corners[2], up), uvOf(corners[3], up), up);
   edgesOf(foot.hx, foot.hz).forEach((edge, i) => wallRun(mesh, edge, ground.edges[i]));
   if (kind === 'shipyard') slipway(mesh, foot.hz, ground);
+  const gate = PORT_GATES[/** @type {'shipyard'|'lighthouse'} */ (kind)];
+  stair(mesh, gate, foot.hz, ground.gate ?? 0);
+  seaFace(mesh, gate, foot, ground);
   return assemble(mesh, PORT_ARCHIVE);
 }

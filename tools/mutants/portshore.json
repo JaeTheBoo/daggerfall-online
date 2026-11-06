@@ -163,5 +163,51 @@
       "test/systems/shipyards1_audit_port.test.js",
       "test/world/beacontower.test.js"
     ]
+  },
+  {
+    "name": "PORT-PLATFORM-the-stair-unbuilt",
+    "file": "src/world/portPlatform.js",
+    "old": "  stair(mesh, gate, foot.hz, ground.gate ?? 0);",
+    "new": "",
+    "tests": [
+      "test/world/portshore.test.js"
+    ]
+  },
+  {
+    "name": "PORT-PLATFORM-the-ladder-unbuilt",
+    "file": "src/world/portPlatform.js",
+    "old": "  if ((ground.back ?? 0) <= -ladder.least) {",
+    "new": "  if (false) {",
+    "tests": [
+      "test/world/portshore.test.js"
+    ]
+  },
+  {
+    "name": "PORT-PLATFORM-the-rings-in-the-ways",
+    "file": "src/world/portPlatform.js",
+    "old": "    if (Math.abs(x - gate.ladder) < 0.8 || (gate.ways && x > gate.ways[0] && x < gate.ways[1])) continue;",
+    "new": "    if (Math.abs(x - gate.ladder) < 0.8) continue;",
+    "tests": [
+      "test/world/portshore.test.js"
+    ]
+  },
+  {
+    "name": "LIGHT-the-davit-on-a-merlon",
+    "file": "src/world/lighthouseModel.js",
+    "old": "const DAVIT_BEARING = Math.PI / TOWER_SIDES;",
+    "new": "const DAVIT_BEARING = 0;",
+    "tests": [
+      "test/world/portshore.test.js",
+      "test/world/beacontower.test.js"
+    ]
+  },
+  {
+    "name": "LIGHT-the-fuel-in-the-cottage",
+    "file": "src/world/lighthouseModel.js",
+    "old": "  fuel: Object.freeze([4.55, -5.6, 5.65, -3.4]),",
+    "new": "  fuel: Object.freeze([4.55, 1.0, 5.65, 3.2]),",
+    "tests": [
+      "test/world/portshore.test.js"
+    ]
   }
 ]

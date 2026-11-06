@@ -34,9 +34,9 @@
 //
 // Pure: no renderer, no GL, no clock. Not a DFU member. Ledger A (SHIPYARDS, BEACON-TOWER).
 import { YARD_MESH_KIT, YARD_SINK, YARD_TILE_M } from './merchantYards/merchantYardModels.js';
-import { PORT_ARCHIVE, PORT_REC } from './portArt.js';
+import { PORT_ARCHIVE, PORT_REC, BUNTING_FLAGS } from './portArt.js';
 import { PORT_FOOT } from './portSites.js';
-import { logZ } from './shipyardModel.js';
+import { logZ, beam } from './shipyardModel.js';
 
 const { faces, hexa, box, floor, drum, assemble, uvOf } = YARD_MESH_KIT; // the yards' face kit
 
@@ -1165,6 +1165,160 @@ function cottageDress(mesh) {
 
 /** THE LIGHTHOUSE, in its own frame: renderer.createMesh's model shape (and the collider's but the guard), under
  *  PORT_ARCHIVE - all but the beacon's flames (buildLighthouseFire). Pure. */
+/** The keeper's work about the light, [x, z] in its frame: the davit over the gallery's east face and the basket its
+ *  rope hauls the beacon's fuel up in, the fuel stacked under a cloth by the east wall, the signal mast and its flags,
+ *  the washing line by the garden, the chopping block by the woodshed - each off the plinth's foot, the casks, the butt,
+ *  the keeper and the gate's way. */
+const DAVIT_BEARING = Math.PI / TOWER_SIDES; // half a face off the merlons' and the lantern's bearings
+export const KEEPER_WORK = Object.freeze({
+  davit: Object.freeze([T.x + Math.cos(DAVIT_BEARING) * 3.12, T.z + Math.sin(DAVIT_BEARING) * 3.12]),
+  basket: Object.freeze([T.x + Math.cos(DAVIT_BEARING) * 4.25, T.z + Math.sin(DAVIT_BEARING) * 4.25]),
+  fuel: Object.freeze([4.55, -5.6, 5.65, -3.4]),
+  mast: Object.freeze([5.2, -1.15]),
+  line: Object.freeze([-2.45, 3.3, -2.45, 5.5]),
+  block: Object.freeze([-3.9, 0.6]),
+});
+/** A flag two-faced in the plane x, from (z0, y0) to (z1, y1), wearing one quarter of the bunting. */
+function flag(
+  /** @type {any} */ mesh,
+  /** @type {number} */ x,
+  /** @type {number} */ z0,
+  /** @type {number} */ y0,
+  /** @type {number} */ z1,
+  /** @type {number} */ y1,
+  /** @type {ReadonlyArray<number>} */ quarter,
+) {
+  const [left, upper, right, lower] = quarter,
+    corners = [
+      [x, y1, z0],
+      [x, y1, z1],
+      [x, y0, z1],
+      [x, y0, z0],
+    ];
+  for (const out of [
+    [1, 0, 0],
+    [-1, 0, 0],
+  ])
+    mesh.quad(
+      R.bunting,
+      corners[0],
+      corners[1],
+      corners[2],
+      corners[3],
+      [left, upper],
+      [right, upper],
+      [right, lower],
+      [left, lower],
+      out,
+    );
+}
+/** THE DAVIT on the gallery's east face: its post up out of the parapet, its boom out over the corbels with a brace and a
+ *  block at its head, the rope down the tower's face - drawn, never solid - to the basket at its foot, a coil beside it. */
+function galleryDavit(/** @type {any} */ mesh) {
+  const [x, z] = KEEPER_WORK.davit,
+    [basketX, basketZ] = KEEPER_WORK.basket,
+    top = GALLERY_Y + G.parapetH + G.merlonH + 1.0;
+  const out = [Math.cos(DAVIT_BEARING), Math.sin(DAVIT_BEARING)],
+    at = (/** @type {number} */ radius, /** @type {number} */ y) => [T.x + out[0] * radius, y, T.z + out[1] * radius];
+  beam(mesh, R.wood, [x, GALLERY_Y + 0.3, z], [x, top, z], 0.13, 0.13); // its faces inside the parapet's
+  beam(mesh, R.wood, at(3.12, top - 0.08), at(4.4, top - 0.08), 0.12, 0.12);
+  beam(mesh, R.wood, at(3.18, top - 0.75), at(3.87, top - 0.14), 0.08, 0.08);
+  box(mesh, R.wood, basketX - 0.09, top - 0.42, basketZ - 0.07, basketX + 0.09, top - 0.14, basketZ + 0.07, {
+    under: true,
+  }); // its block
+  mesh.hang(true);
+  beam(mesh, R.rope, [basketX, top - 0.42, basketZ], [basketX, 0.62, basketZ], 0.03, 0.03);
+  mesh.hang(false);
+  drum(mesh, R.hay, basketX, basketZ, 10, 0.3, 0.26, 0, 0.42, R.wood);
+  for (const dx of [-0.08, 0.08])
+    logZ(mesh, R.wood, basketX + dx, 0.48, basketZ - 0.22, basketZ + 0.22, 0.07, { sides: 6 });
+  drum(mesh, R.rope, basketX + 0.55, basketZ - 0.45, 10, 0.24, 0.24, 0, 0.12, R.rope);
+}
+/** THE YARD'S WORK: the beacon's fuel stacked by the east wall under a weighted cloth, the signal mast with its yard,
+ *  halyards and two flags, the washing line by the garden with three cloths on it, the chopping block with its axe. */
+function keeperWork(/** @type {any} */ mesh) {
+  const [fx0, fz0, fx1, fz1] = KEEPER_WORK.fuel;
+  for (const [x, y, radius] of [
+    [fx0 + 0.25, 0.22, 0.22],
+    [fx0 + 0.75, 0.22, 0.22],
+    [fx1 - 0.3, 0.2, 0.2],
+    [fx0 + 0.5, 0.6, 0.2],
+    [fx1 - 0.55, 0.58, 0.2],
+  ])
+    logZ(mesh, R.wood, x, y, fz0 + 0.1, fz1 - 0.1, radius, { end: R.plank });
+  box(mesh, R.canvas, fx0, 0.8, fz0, fx1, 0.84, fz1, { under: true });
+  for (const [x, z] of [
+    [fx0 + 0.15, fz0 + 0.15],
+    [fx1 - 0.15, fz1 - 0.15],
+    [fx0 + 0.15, fz1 - 0.15],
+  ])
+    box(mesh, R.stone, x - 0.12, 0.84, z - 0.1, x + 0.12, 1.0, z + 0.1);
+  // the signal mast: its pole, a ball at its truck, its yard across, the halyards to a cleat, two flags flying
+  const [mastX, mastZ] = KEEPER_WORK.mast,
+    yardY = 6.2;
+  drum(mesh, R.wood, mastX, mastZ, 8, 0.1, 0.07, 0, 7.4, R.wood);
+  drum(mesh, R.wood, mastX, mastZ, 8, 0.12, 0.12, 7.4, 7.6, R.wood);
+  beam(mesh, R.wood, [mastX, yardY, mastZ - 1.1], [mastX, yardY, mastZ + 1.1], 0.08, 0.08);
+  box(mesh, R.iron, mastX - 0.13, 1.2, mastZ - 0.03, mastX + 0.13, 1.26, mastZ + 0.03, { under: true }); // its cleat
+  mesh.hang(true);
+  for (const dz of [-1.0, 1.0])
+    beam(mesh, R.rope, [mastX, yardY - 0.05, mastZ + dz], [mastX + 0.12, 1.23, mastZ], 0.02, 0.02);
+  flag(mesh, mastX, mastZ - 1.0, yardY - 0.95, mastZ - 0.3, yardY - 0.15, BUNTING_FLAGS.saltire);
+  flag(mesh, mastX, mastZ + 0.3, yardY - 0.95, mastZ + 1.0, yardY - 0.15, BUNTING_FLAGS.chequer);
+  mesh.hang(false);
+  // the washing line: two posts, the line between, three cloths pegged on it
+  const [lx0, lz0, lx1, lz1] = KEEPER_WORK.line;
+  for (const [x, z] of [
+    [lx0, lz0],
+    [lx1, lz1],
+  ])
+    box(mesh, R.wood, x - 0.05, 0, z - 0.05, x + 0.05, 1.95, z + 0.05);
+  mesh.hang(true);
+  beam(mesh, R.rope, [lx0, 1.85, lz0], [lx1, 1.85, lz1], 0.015, 0.015);
+  for (const [z0, z1, y0] of [
+    [3.55, 4.15, 1.15],
+    [4.3, 4.75, 1.3],
+    [4.9, 5.3, 1.2],
+  ])
+    for (const out of [
+      [1, 0, 0],
+      [-1, 0, 0],
+    ])
+      mesh.quad(
+        R.canvas,
+        [lx0, 1.84, z0],
+        [lx0, 1.84, z1],
+        [lx0, y0, z1],
+        [lx0, y0, z0],
+        [0, 0],
+        [1, 0],
+        [1, 1],
+        [0, 1],
+        out,
+      );
+  mesh.hang(false);
+  // the chopping block, the axe in it, split logs about it
+  const [blockX, blockZ] = KEEPER_WORK.block;
+  drum(mesh, R.wood, blockX, blockZ, 9, 0.3, 0.28, 0, 0.5, R.plank);
+  box(mesh, R.iron, blockX - 0.05, 0.48, blockZ - 0.11, blockX + 0.03, 0.62, blockZ + 0.06);
+  beam(mesh, R.wood, [blockX - 0.01, 0.56, blockZ - 0.02], [blockX + 0.42, 0.98, blockZ + 0.36], 0.04, 0.04);
+  for (const [dx, dz, a] of [
+    [0.5, -0.2, 0.3],
+    [0.62, 0.25, 1.1],
+    [-0.45, 0.35, 2.0],
+  ]) {
+    const along = [Math.cos(a) * 0.22, Math.sin(a) * 0.22];
+    beam(
+      mesh,
+      R.plank,
+      [blockX + dx - along[0], 0.07, blockZ + dz - along[1]],
+      [blockX + dx + along[0], 0.07, blockZ + dz + along[1]],
+      0.12,
+      0.12,
+    );
+  }
+}
+
 export function buildLighthouseModel() {
   const f = faces();
   compound(f);
@@ -1176,6 +1330,8 @@ export function buildLighthouseModel() {
   cottage(f);
   cottageDress(f);
   keeperYard(f);
+  galleryDavit(f);
+  keeperWork(f);
   return assemble(f, PORT_ARCHIVE);
 }
 /** BEACON-TOWER: THE BEACON'S FLAMES, a mesh of their own - drawn casting no shadow, since the lamp's light stands in them
