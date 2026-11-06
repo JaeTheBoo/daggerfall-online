@@ -4,7 +4,7 @@ kicking leg (WEAPON10.CIF), drawn in the culture's hand as the third-person sets
     python -I tools/sprite-forge/fparmour.py --out public/art/studio/forge/WEAPON10 [--materials Iron,Daedric]
     python -I tools/sprite-forge/fparmour.py --spec tools/sprite-forge/specs/RUN.json --out public/art/run
 
-A plate gauntlet is a leather glove under its plates: a lame over each bone of each finger and of the thumb, flared over
+A plate gauntlet is a mail glove under its plates: a lame over each bone of each finger and of the thumb, flared over
 the one before and the tips rounded (a daedra's drawn to claws), three lames over the back of the hand, a plate across
 the knuckles, a cuff flared over the wrist and a vambrace up the forearm, keeled, riveted, fluted, faceted or spiked as
 the culture builds. The plates ride the hand's own pieces (fphand.py), so they bend with the fingers. A kick in plate is
@@ -453,8 +453,8 @@ FOOT = [0]   # how many of the kicking leg's last vertices are its foot's, which
 
 # -- wearing a set
 
-# what each set's arm wears under its plate: leather a glove and a linen sleeve, chain mail, plate a leather glove
-# over a mail sleeve
+# what each set's arm wears under its plate: leather a glove and a linen sleeve, chain mail, plate a mail glove and
+# sleeve
 OUTFITS = {'Leather': ('linen', 'gauntlet'), 'Chain': ('mail_sleeve', 'mail_glove'),
            'plate': ('mail_sleeve', 'glove_under')}
 # plate's and mail's light onto Daggerfall's metal band: a smooth ramp, so a gauntlet's shadowed side keeps its form in
