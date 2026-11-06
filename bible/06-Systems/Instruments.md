@@ -43,13 +43,15 @@ mirrored.
 from numbers: the Lute's bowl of eleven staves in two woods, its spruce belly and carved rose, its fretted neck and
 bent-back pegbox; the Flute's boxwood tube with bone rings; the Recorder's pearwood pipe with its beak and window; the
 Tambourine's bent-wood hoop, vellum head, brass tacks and five pairs of jingles. Both arms are the climbing hands' arm
-in its glove and sleeve. A fist closes on the Lute's neck and the Tambourine's hoop as the torch's does; an open hand
-is aimed from its elbow, low and to its side in the eye's own space, onto its knuckles, and each finger closes until
-it touches the wood (`wrap`).
+in its glove and sleeve, the right a true mirror of the left. A fist closes on the Lute's neck as the torch's does. An
+open hand is set by its knuckles and its elbow, low and to its side in the eye's own space; each fingertip and thumb is
+then bent onto its own mark, its hole or the wood's far side, never into the wood (`aim_digit`).
 
-**How each is held.** As it is played, seen from the player's own eye. The Lute's belly faces away and its bass
-strings are uppermost: the bowl's staves face the eye, the left hand is under the neck and the right forearm lies over
-the upper edge. The pipes' holes face away, the fingers closing round to them. Only the Tambourine's head faces the eye.
+**How each is held.** As it is played, seen from the player's own eye, every thumb on the inside of its grip. The
+Lute's belly faces away and its bass strings are uppermost: the bowl's staves face the eye, the left hand's thumb is
+behind the neck and its fingers over the fingerboard, and the right forearm lies over the upper edge. The pipes' holes
+face away: each fingertip rests on its hole and each thumb under the pipe, the Recorder's left thumb on its thumb hole.
+The Tambourine's head faces the eye, held by its rim: the left thumb on the head, the fingers round behind the frame.
 
 **The fingerings.** A pipe's frame for a note lifts each finger whose hole that note leaves open: the six-holed Flute's
 D Dorian, F and C cross-fingered and the octave overblown, and the Recorder's with its thumb hole
