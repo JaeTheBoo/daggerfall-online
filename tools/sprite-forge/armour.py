@@ -14,6 +14,7 @@ import math
 import numpy as np
 
 import anatomy
+import fabric
 import materials
 import metals
 import model
@@ -177,8 +178,9 @@ def palette(material, M):
         # mostly lit plate under a soft sheen, as Daggerfall shades it: a plate facing the key light takes it, and a
         # highlight blooms on what curves toward it, where a mirror's would show only the dark stage
         return materials.plain(f'metal.{material}.{role}', (g, g, g), metal=0.15, rough=rough, spec=0.6)
-    out = {'leather': materials.plain(f'leather.{material}', lin(LEATHER), rough=0.72, spec=0.3),
-           'strap': materials.plain(f'leather.{material}.strap', lin(STRAP), rough=0.65, spec=0.35),
+    out = {'leather': fabric.leather(f'leather.{material}', lin(LEATHER), rough=0.72, spec=0.3),
+           'strap': fabric.leather(f'leather.{material}.strap', lin(STRAP), rough=0.65, spec=0.35, mottle=0.1,
+                                   grain=0.0),
            'fur': materials.plain(f'leather.{material}.fur', lin(FUR), rough=0.98, spec=0.05),
            'dark': materials.plain(f'leather.{material}.dark', lin(DARK), rough=0.9, spec=0.1),
            'horn': materials.plain(f'horn.{material}', lin(BONE), rough=0.45, spec=0.4),
@@ -203,7 +205,7 @@ def palette(material, M):
     out.setdefault('shade', out['plate'])
     under = STYLE[material].get('under', 'mail')
     out['under'] = (out[under] if isinstance(under, str) else
-                    materials.plain(f'leather.{material}.under', lin(under[1]), rough=0.88, spec=0.15))
+                    fabric.cloth(f'leather.{material}.under', lin(under[1]), rough=0.88, spec=0.15))
     out['facets'] = STYLE[material].get('section', ('round',))[0] == 'facet'
     return out
 
@@ -332,7 +334,9 @@ def _hang_all(parts, mat, items):
     limb = {**mat, 'mail': mat.get('mail_limb', mat['mail'])}
     for name, mesh, joint in items:
         if mesh:
-            hang(parts, mesh.object(name, _mats(limb if joint.startswith(LIMBS) else mat), split), joint)
+            ob = mesh.object(name, _mats(limb if joint.startswith(LIMBS) else mat), split)
+            fabric.mark(ob.data)   # where it lies on the body at rest, before it is hung on its joint
+            hang(parts, ob, joint)
 
 
 def _bump(z, z0, half):
@@ -422,7 +426,9 @@ def undersuit(fit, mat):
 
     def axis(p):   # the limb's own axis under the mail's lattice, blended where pieces meet
         return sum((sub[:, k:k + 1] * ax(p) for k, ax in enumerate(body.axes) if ax is not None), 0.0 * p)
-    return body.shell('armour_under', mat['under'], mask, UNDER_PUSH, axis=axis)
+    out = body.shell('armour_under', mat['under'], mask, UNDER_PUSH, axis=axis)
+    fabric.mark(out.me, out.rest)
+    return out
 
 
 def mailskirt(fit, mat):

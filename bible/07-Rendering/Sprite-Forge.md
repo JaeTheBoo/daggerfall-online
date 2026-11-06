@@ -311,6 +311,14 @@ its rings never fall under a pixel. Chain's coif is open at the face alone, clos
 foot, so no leather shows through the rings. Leather on every set is graded share for share onto Daggerfall's leather boots
 (`LEATHER_GRADE`), from the ramp's darkest brown in its creases to a lit tan on its tops.
 
+The armour's cloth and leather are drawn as Daggerfall draws them at a sprite's size (`fabric.py`). Cloth lies in
+broad folds four to six pixels apart, each a lit ridge beside a dark crease: rings at the knee, the ankle and the
+elbow, falls down the thigh and under the belt that come and go, and slack across the belly. It is mottled in soft
+clouds. Leather is stiffer: mottled where it is worn, creased only where it bends, with a faint grain. Each piece
+keeps where it lies on the body at rest (`body_at`), and its material draws the folds from that a pixel at a time,
+however coarse the piece's mesh. They are drawn in the light and the colour, not the shape, so nothing worn over the
+cloth is pushed through.
+
 Under a helm the face is a layer of its own (`face_<set>`), painted as Daggerfall paints its helmed faces
 (`layers.py` `painted_face`). It is drawn in their browns, from (47, 31, 15) to about (173, 127, 78), and never
 graded, since the bare skin's grade would lift its shade. The brim's shade lies across the brow, the eyes are near
