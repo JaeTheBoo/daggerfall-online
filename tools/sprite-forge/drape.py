@@ -749,9 +749,9 @@ class Clasp(Drape):
 
 
 class Fur(Drape):
-    """A fur mantle over a cloak's shoulders, as Daggerfall's formal cloak wears one: thick, soft fur round the neck
-    and down over the shoulders' caps, lying on the cloak's top and swelling and thinning in a few lumps. Tufts finer
-    than a pixel only speckle, as the armour's fur shows (armourkit.py `fleece`)."""
+    """A fur collar over a cloak's shoulders, as Daggerfall's formal cloak wears one: thick, soft fur round the neck
+    and over the shoulders' tops, the cloak's cloth showing below it, swelling and thinning in a few lumps. Tufts
+    finer than a pixel only speckle, as the armour's fur shows (armourkit.py `fleece`)."""
 
     def __init__(self, name, mats, cloak, rows=7, cols=150):
         self.cloak = cloak
@@ -769,7 +769,7 @@ class Fur(Drape):
         swell = 1.0 + 0.2 * np.sin(self.lumps * np.linspace(0.0, TAU, cols) + self.phase)
         for i in range(rows):
             t = i / (rows - 1)
-            base = g[min(int(t * 8), self.cloak.rows - 1), k]
+            base = g[min(int(t * 4), self.cloak.rows - 1), k]   # the collar and the shoulders' tops, the cloth below
             o = base - neck
             o = o - F.up * (o @ F.up)[:, None]
             o /= np.maximum(np.linalg.norm(o, axis=1, keepdims=True), 1e-9)
