@@ -1,6 +1,7 @@
 // The beta's own wrangler configs, made from the live ones: the beta's addresses, and every staff, Discord and Patreon
 // list blank, so no live name is staff on the beta. Run from the repository's root. It always writes the account
-// service's; `--relay <identity public key>` writes the relay's too, which believes tokens signed by that key.
+// service's, which takes only grants signed for the beta; `--relay <identity public key>` writes the relay's too,
+// which believes tokens signed by that key.
 // The relay leaves the dungeons' foes to the game server only under GS_FOES=1, as the server runs them only then.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { isMain } from '../../tools/lib/isMain.mjs';
@@ -15,6 +16,20 @@ const live = (s) => s.split('\n').filter((l) => !/^\s*#/.test(l) && l.includes('
 const BETA_BOSS_BODY = '{"enforce":true,"body":{"depth":1,"perS":0.05},"hull":{"depth":0.15,"perS":0.012}}';
 /** The beta's game server, as a page joins it. */
 export const BETA_GS = 'wss://beta-gs.daggerfalljs.dev';
+
+/**
+ * The beta account service's config from the live one's text: the beta's addresses, every staff, Discord and Patreon
+ * list blank, and the beta's audience for the game server's grants (src/net/gsGrantLaw.js), so a batch signed for the
+ * beta opens nowhere else.
+ * @param {string} toml
+ */
+export function betaAccountToml(toml) {
+  let a = toBeta(toml);
+  a = blank(a, /^([A-Z_0-9]*(?:HANDLES|OWNER_KEYS)) = ".*"$/gm);
+  a = blank(a, /^(DISCORD_(?:MOD_CHANNEL|PUBLIC_KEY|MODERATORS|INVITE_URL)) = ".*"$/gm);
+  a = blank(a, /^(PATREON_(?:CLIENT_ID|TIERS|CAMPAIGN_ID)) = ".*"$/gm);
+  return a.replace(/^\[vars\]$/m, '[vars]\nGS_GRANT_AUDIENCE = "beta"');
+}
 
 /**
  * The beta relay's config from the live one's text. `pub` is the identity public key it believes; `gsFoes` says the
@@ -32,10 +47,7 @@ export function betaRelayToml(toml, pub, { gsFoes = true } = {}) {
 }
 
 if (isMain(import.meta.url)) {
-  let a = toBeta(readFileSync('server-account/wrangler.toml', 'utf8'));
-  a = blank(a, /^([A-Z_0-9]*(?:HANDLES|OWNER_KEYS)) = ".*"$/gm);
-  a = blank(a, /^(DISCORD_(?:MOD_CHANNEL|PUBLIC_KEY|MODERATORS|INVITE_URL)) = ".*"$/gm);
-  a = blank(a, /^(PATREON_(?:CLIENT_ID|TIERS|CAMPAIGN_ID)) = ".*"$/gm);
+  const a = betaAccountToml(readFileSync('server-account/wrangler.toml', 'utf8'));
   writeFileSync('server-account/wrangler.beta.toml', a);
   const staff = a.match(/^(?:OWNER_HANDLES|OWNER_KEYS|MODERATOR_HANDLES|DEVELOPER_HANDLES|APPROVER_HANDLES|REPORT_READER_HANDLES|CLAUDE_ORDER_HANDLES|DISCORD_MODERATORS) = (?!""$).*$/gm);
   let left = live(a);

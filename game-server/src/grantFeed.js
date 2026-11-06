@@ -1,14 +1,17 @@
 // The game server's feed of grants to the account service (src/net/gsGrantLaw.js): each take the rooms' loot grants,
 // written into the character's record there so a save that brings the piece is believed. `push` never waits: a grant
 // joins a queue, and a timer sends the queue a batch at a time, signed, off the tick. A post that fails is tried again,
-// waiting longer each time, and the queue keeps at most `queueMax` grants, the oldest dropped past it. It runs on the
-// main thread: room workers post their grants with their frames, so one key signs and one stream fills each batch.
-// With no key the feed is off: it says so once and counts what it is handed.
+// waiting longer each time, and the queue keeps at most `queueMax` grants, the oldest dropped past it. A batch the
+// service finds stale is signed again at the service's time. It runs on the main thread: room workers post their
+// grants with their frames, so one key signs and one stream fills each batch. With no key the feed is off: it says so
+// once and counts what it is handed.
 import { Buffer } from 'node:buffer';
 import { setInterval, clearInterval } from 'node:timers';
 import {
   sealGsGrants,
   gsGrantValid,
+  gsGrantAudienceOf,
+  GS_GRANT_AUDIENCE_LIVE,
   GS_GRANT_PATH,
   GS_GRANT_SIG_HEADER,
   GS_GRANT_BATCH_MAX,
@@ -29,12 +32,15 @@ export const FEED_RETRY_MAX_MS = 60_000;
 export const FEED_POST_MS = 8000;
 /** How long a closing feed goes on sending what it holds. */
 export const FEED_DRAIN_MS = 2000;
-/** A dropped grant is said at most this often. */
+/** How many times one batch is signed again at the service's time after the service finds it stale. */
+export const FEED_STALE_TRIES = 2;
+/** A dropped grant, or a uid the service holds for another grant, is said at most this often. */
 const DROP_SAID_MS = 60_000;
 
 const { subtle: defaultSubtle } = globalThis.crypto;
 
-/** The fields the law reads, in a record of their own: nothing else the rooms put on a grant is sent. */
+/** The fields the law reads, in a record of their own, the item copied: nothing else the rooms put on a grant is
+ *  sent, and a room on this thread that changes the piece after the take changes nothing queued. */
 const wireOf = (/** @type {any} */ grant) => ({
   uid: grant.uid,
   account: grant.account,
@@ -44,24 +50,25 @@ const wireOf = (/** @type {any} */ grant) => ({
   g: grant.g,
   p: grant.p,
   bonus: grant.bonus,
-  item: grant.item ?? null,
+  item: grant.item == null ? null : globalThis.structuredClone(grant.item),
   gold: grant.gold,
   worth: grant.worth,
   at: grant.at,
 });
 
 /**
- * A feed to the account service at `url`, signing with `key` (an Ed25519 private CryptoKey, or null: off). Answers
- * `{ on, push, flush, close, stats }`. `push(grant)` takes one grant record as the loot hands it; a seat with no realm
- * character (`ci` null) is counted and sent nowhere. `flush()` sends what waits now; `close()` sends what it can
- * within FEED_DRAIN_MS and stops. Every number past `log` is a test's.
- * @param {{ url: string, key: CryptoKey|null, fetch?: typeof globalThis.fetch, log?: (line: string) => void,
+ * A feed to the account service at `url`, signing with `key` (an Ed25519 private CryptoKey, or null: off) for its
+ * `audience` (the service's environment). Answers `{ on, push, flush, close, stats }`. `push(grant)` takes one grant
+ * record as the loot hands it; a seat with no realm character (`ci` null) is counted and sent nowhere. `flush()` sends
+ * what waits now; `close()` sends what it can within FEED_DRAIN_MS and stops. Every number past `log` is a test's.
+ * @param {{ url: string, key: CryptoKey|null, audience?: string, fetch?: typeof globalThis.fetch, log?: (line: string) => void,
  *   nowMs?: () => number, subtle?: SubtleCrypto, waitMs?: number, queueMax?: number, retryMs?: number,
  *   retryMaxMs?: number, postMs?: number, reportMs?: number, random?: () => number }} options
  */
 export function createGrantFeed({
   url,
   key,
+  audience = GS_GRANT_AUDIENCE_LIVE,
   fetch = globalThis.fetch,
   log = console.log,
   nowMs = Date.now,
@@ -74,7 +81,19 @@ export function createGrantFeed({
   reportMs = REPORT_MS,
   random = Math.random,
 }) {
-  const counts = { taken: 0, unseated: 0, sent: 0, written: 0, known: 0, refused: 0, bad: 0, rejected: 0, dropped: 0 };
+  const counts = {
+    taken: 0,
+    unseated: 0,
+    sent: 0,
+    written: 0,
+    known: 0,
+    clash: 0,
+    refused: 0,
+    bad: 0,
+    rejected: 0,
+    stale: 0,
+    dropped: 0,
+  };
   const stats = () => ({ ...counts, waiting: queue.length - head + (inflight ? inflight.size : 0), failing: fails });
   /** @type {any[]} */
   let queue = [];
@@ -88,6 +107,9 @@ export function createGrantFeed({
   let soon = false;
   let closed = false;
   let droppedSaidAt = -Infinity;
+  let clashSaidAt = -Infinity;
+  /** The service's clock less this one's, ms, as its last stale answer said. */
+  let skew = 0;
   let reported = '';
 
   if (!key || !url) {
@@ -143,7 +165,7 @@ export function createGrantFeed({
     const batch = [];
     let bytes = 64;
     while (head < queue.length && batch.length < GS_GRANT_BATCH_MAX) {
-      const grant = wireOf(queue[head]);
+      const grant = queue[head];
       const size = gsGrantValid(grant) ? Buffer.byteLength(JSON.stringify(grant)) : -1;
       if (size < 0 || size > GS_GRANT_ITEM_MAX_BYTES) {
         head++;
@@ -159,40 +181,63 @@ export function createGrantFeed({
     return batch;
   };
 
-  /** One post: 'sent', 'drop' (the service refused the batch's shape, which no try mends) or 'retry'. */
+  /** One post: 'sent', 'drop' (the service refused the batch's shape, which no try mends) or 'retry'. A stale answer
+   *  signs the batch again at the service's time, FEED_STALE_TRIES times at most. */
   const post = async (/** @type {any[]} */ batch) => {
-    const sealed = await sealGsGrants(batch, key, { subtle, nowMs: nowMs() }).catch(() => null);
-    if (!sealed) {
-      counts.bad += batch.length;
+    for (let tries = 0; ; tries++) {
+      const sealed = await sealGsGrants(batch, key, { subtle, nowMs: nowMs() + skew, audience }).catch(() => null);
+      if (!sealed) {
+        counts.bad += batch.length;
+        return 'drop';
+      }
+      let res = null;
+      try {
+        res = await fetch(`${url}${GS_GRANT_PATH}`, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json', [GS_GRANT_SIG_HEADER]: sealed.sig },
+          body: sealed.body,
+          signal: globalThis.AbortSignal.timeout(postMs),
+        });
+      } catch (e) {
+        return failed(`is not reached (${e?.message ?? e})`);
+      }
+      const answer = await res.json().catch(() => null);
+      if (res.ok) {
+        took(answer, batch.length);
+        if (fails) log(`grant feed: the account service is reached again after ${fails} failed tries`);
+        fails = 0;
+        return 'sent';
+      }
+      if (answer?.error !== 'gs-stale') return refusal(res.status, answer, batch.length);
+      const theirs = Number(answer?.now);
+      if (Number.isSafeInteger(theirs) && theirs > 0) skew = theirs - nowMs();
+      if (tries < FEED_STALE_TRIES) continue;
+      counts.stale += batch.length;
+      log(`grant feed: the account service found a batch of ${batch.length} stale ${tries + 1} times; dropped`);
       return 'drop';
     }
-    let res = null;
-    try {
-      res = await fetch(`${url}${GS_GRANT_PATH}`, {
-        method: 'POST',
-        headers: { 'content-type': 'application/json', [GS_GRANT_SIG_HEADER]: sealed.sig },
-        body: sealed.body,
-        signal: globalThis.AbortSignal.timeout(postMs),
-      });
-    } catch (e) {
-      return failed(`is not reached (${e?.message ?? e})`);
+  };
+  /** A post the service took: its counts, and a uid it holds for another grant said once a minute at most. */
+  const took = (/** @type {any} */ answer, /** @type {number} */ size) => {
+    counts.sent += size;
+    counts.written += Number(answer?.written) || 0;
+    counts.known += Number(answer?.known) || 0;
+    counts.refused += Number(answer?.refused) || 0;
+    counts.bad += Number(answer?.bad) || 0;
+    const clash = Number(answer?.clash) || 0;
+    counts.clash += clash;
+    if (clash && nowMs() - clashSaidAt >= DROP_SAID_MS) {
+      clashSaidAt = nowMs();
+      log(`grant feed: ${counts.clash} grants named a uid the account service holds for another grant`);
     }
-    const answer = await res.json().catch(() => null);
-    if (res.ok) {
-      counts.sent += batch.length;
-      counts.written += Number(answer?.written) || 0;
-      counts.known += Number(answer?.known) || 0;
-      counts.refused += Number(answer?.refused) || 0;
-      if (fails) log(`grant feed: the account service is reached again after ${fails} failed tries`);
-      fails = 0;
-      return 'sent';
-    }
-    if (res.status === 400 || res.status === 413) {
-      counts.rejected += batch.length;
-      log(`grant feed: the account service refused a batch of ${batch.length} (${res.status} ${answer?.error ?? ''})`);
+  };
+  const refusal = (/** @type {number} */ status, /** @type {any} */ answer, /** @type {number} */ size) => {
+    if (status === 400 || status === 413) {
+      counts.rejected += size;
+      log(`grant feed: the account service refused a batch of ${size} (${status} ${answer?.error ?? ''})`);
       return 'drop';
     }
-    return failed(`answered ${res.status} ${answer?.error ?? ''}`.trim());
+    return failed(`answered ${status} ${answer?.error ?? ''}`.trim());
   };
   const failed = (/** @type {string} */ why) => {
     fails++;
@@ -219,7 +264,7 @@ export function createGrantFeed({
   };
 
   const report = reportMs > 0 ? setInterval(() => {
-    const line = `grant feed: taken ${counts.taken} sent ${counts.sent} written ${counts.written} waiting ${stats().waiting} dropped ${counts.dropped} bad ${counts.bad + counts.rejected} no record ${counts.unseated}`;
+    const line = `grant feed: taken ${counts.taken} sent ${counts.sent} written ${counts.written} waiting ${stats().waiting} dropped ${counts.dropped + counts.stale} bad ${counts.bad + counts.rejected} clash ${counts.clash} no record ${counts.unseated}`;
     if (line !== reported) log(line);
     reported = line;
   }, reportMs) : null;
@@ -235,9 +280,9 @@ export function createGrantFeed({
       if (inflight) await inflight.done;
       else if (!waiting() || closed) break;
       else {
-        const before = counts.sent + counts.bad + counts.rejected;
+        const before = counts.sent + counts.bad + counts.rejected + counts.stale;
         await sendOne();
-        if (counts.sent + counts.bad + counts.rejected === before) break;
+        if (counts.sent + counts.bad + counts.rejected + counts.stale === before) break;
       }
     }
   };
@@ -261,7 +306,14 @@ export function createGrantFeed({
       counts.unseated++;
       return;
     }
-    queue.push(grant);
+    let wire = null;
+    try {
+      wire = wireOf(grant);
+    } catch {
+      counts.bad++;
+      return;
+    }
+    queue.push(wire);
     trim();
     arm(waiting() >= GS_GRANT_BATCH_MAX ? 0 : waitMs);
   };
@@ -270,12 +322,15 @@ export function createGrantFeed({
 
 /**
  * The feed the environment asks for: GS_GRANT_KEY, the game server's private half (base64 PKCS8, as
- * tools/mintGateKeys.mjs mints a pair), signing for the account service at `url`. Off with none, or a bad one.
+ * tools/mintGateKeys.mjs mints a pair), signing for the account service at `url` in GS_GRANT_AUDIENCE (live when
+ * unset). Off with no key, a bad one, or an audience that is no name.
  * @param {Record<string, string|undefined>} env @param {{ url: string, log?: (line: string) => void }} options
  */
 export async function grantFeedFromEnv(env, { url, log = console.log }) {
   const raw = env.GS_GRANT_KEY ?? '';
-  const key = raw ? await importReceiptKey(raw, { subtle: defaultSubtle }) : null;
-  if (raw && !key) log('grant feed: GS_GRANT_KEY is no Ed25519 private key');
-  return createGrantFeed({ url, key, log });
+  const audience = gsGrantAudienceOf(env);
+  const key = raw && audience ? await importReceiptKey(raw, { subtle: defaultSubtle }) : null;
+  if (raw && !audience) log('grant feed: GS_GRANT_AUDIENCE is no audience (a-z, 0-9 and -)');
+  else if (raw && !key) log('grant feed: GS_GRANT_KEY is no Ed25519 private key');
+  return createGrantFeed({ url, key, audience: audience ?? GS_GRANT_AUDIENCE_LIVE, log });
 }

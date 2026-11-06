@@ -111,15 +111,18 @@ are made on the dedicated box, where the relay and the game server keep their pu
 makes them. The app is a `git archive` copy with `npm ci` run in `server/`; the root's install holds nothing it needs.
 
 **The grant key.** The game server signs the loot it grants with `GS_GRANT_KEY`, and the account service checks the
-signature with `GS_GRANT_PUBLIC_KEY`. `beta-stack.sh` makes the pair in `gs.env` when it has none. The public half
+signature with `GS_GRANT_PUBLIC_KEY`. `beta-stack.sh` makes the pair in `gs.env` when it has no private half, and stops
+with nothing written if the mint fails. It runs the game server with `GS_GRANT_AUDIENCE=beta`, and `betaConfigs.mjs`
+gives the beta's account service the same audience, so a batch signed for the beta opens nowhere else. The public half
 goes to the VPS through one ssh pipe, so it is never in a file between the boxes or shown on a screen:
 
 ```sh
 ssh BOX "grep '^GS_GRANT_PUBLIC_KEY=' /srv/dfo/beta/secrets/gs.env" | ssh VPS bash /srv/dfo/app/infra/beta/grant-key.sh
 ```
 
-`grant-key.sh` writes the half into `account.env` and restarts the account service. Until it runs, the service
-refuses each batch, the game server holds the batches and tries again, and saves are judged as if no grant was sent.
+`grant-key.sh` writes the half into `account.env` and restarts the account service. A keys file it cannot read stops
+it with nothing changed. Until it runs, the service refuses each batch, the game server holds the batches and tries
+again, and saves are judged as if no grant was sent.
 
 **Why the VPS's disk is enough.** The VPS's disk takes about 3 ms to sync a write, against 0.06 ms on the dedicated
 box. A store that synced every request would stop near a few hundred writes a second. But a character lives in its

@@ -31,16 +31,22 @@ impossible piece, or a copy that keeps its id, to another player through the ser
   (a market sale, a vault piece, a signed win's spoils) and by a bucket that fills with time played, which the service
   measures itself. It ships with `enforce` off: a gain past the bucket is recorded for staff and holds nothing.
 - **The game server's grants** (`server-account/src/gsGrants.js`): in a dungeon the game server runs, the server grants
-  each take of loot and reports it, signed, to the account service (`game-server/src/grantFeed.js`). The service writes
-  each grant once, keyed by its uid, into `gs_grants`. A realm checkpoint reads its character's owed grants in the
-  batch that reads its record, and asks of a piece new to the character whether another character was granted it. A
-  granted piece the save brings with its print unchanged is witnessed once: the budget charges nothing for it, and the
-  ledger holds it as its grantee's. The print is the piece's template, material, tier and lines; a smith's later work
-  may change the lines. Granted gold is witnessed once, at its worth.
-- **A grant found wrong**: a granted piece's uid in another character's save is a law finding with no strike, since a
-  peer may have been handed it. A granted piece rolled again is a finding with a strike. A grant its character never
-  brings is let go after the ledger's grace (`GRANT_LET_GO_S`). A piece with no grant is judged as before. With no key
-  on either side the game server sends nothing and the judgement is as before.
+  each take of loot and reports it to the account service, signed for the service's environment
+  (`game-server/src/grantFeed.js`). The service writes each grant once, keyed by its uid, into `gs_grants`. Where
+  `GS_GRANT_PUBLIC_KEY` is set, a realm checkpoint reads its character's owed grants, oldest first, in the batch that
+  reads its record. Another character's grants are asked of a piece new to the ledger in the ledger's own read of that
+  key, so the grants add no round trip. With no key, a checkpoint reads no grant and is judged as before.
+- **A grant witnessed**: a granted piece the save brings with its core unchanged is witnessed once, and the ledger
+  holds it as its grantee's. The core is the piece's template, material, tier and kind (its Legendary, Aetheric or
+  Gilded record, or an artifact). No honest act changes it. An Imbue raises the tier, and a load's repair moves a Wand
+  to its home base; both still agree. The roll is left out, so a gem, a lifted curse, the Item Maker or the smith
+  changes nothing. The budget is the guard: a grant credits the lower of its worth and the piece's. A grant that lands
+  after the save that showed its piece pays that charge back into the bucket at the next save, once. Granted gold, and
+  a granted stack (it merges into one held and loses its uid), is credited at its worth.
+- **A grant found wrong**: a granted piece whose core changed is a law finding that holds that checkpoint and strikes
+  nothing, and the piece is not witnessed. Another character showing a granted piece's uid holds nothing: it is a
+  `dupe` finding for staff, marked `granted`, and the ledger's copy lock catches a copy. A grant its character never
+  brings is let go after the ledger's grace (`GRANT_LET_GO_S`). A piece with no grant is judged as before.
 - **A crafted piece** listed, auctioned or filled to a commission leaves its seller's record
   (`server-account/src/craftedPiece.js`).
 - **A peer's word** never hands on a letter of credit (`src/systems/peerWord.js`), and a peer's price is held under the
@@ -114,6 +120,7 @@ Server-rolled spawns are in `bible/11-Multiplayer/Spawn-Grants.md`.
 - `test/server/autohold.test.js` - timed holds and locked pieces
 - `test/server/gsgrants_service.test.js` - a grant written once and witnessed once, and each grant found wrong
 - `test/server/gameserver_grantfeed.test.js` - the game server's feed of grants
+- `test/server/gsgrant_keyscript.test.js` - `grant-key.sh`, run dry
 - `test/scenes/foeforge.test.js` - a forged foe frame against an honest one
 - `test/systems/hackedgold.test.js` - letters and prices on a peer's word
 
@@ -124,7 +131,14 @@ Server-rolled spawns are in `bible/11-Multiplayer/Spawn-Grants.md`.
   the law.
 - A forged sender can still stand a frame's worth of plain foes; each sender is counted apart.
 - A class foe's level and weapon, and which foe is a champion, are the owner's word.
-- A take saved before its grant reaches the service is charged as a find, as it is with no grant. The feed sends a
-  batch within a second.
+- A take saved before its grant reaches the service is charged as a find. The next save after the grant lands pays a
+  piece back; a purse is not paid back, since it has no uid to show the earlier save held it.
+- The feed's queue lives in memory. A crash, or a stop while the service is not reached, loses the grants it holds, and
+  their pieces are charged as finds.
+- Another character's grants are asked only of the keys the ledger asks: those new to the character's rows, the first
+  `LEDGER_KEYS_MAX`.
+- A checkpoint reads at most `GRANT_READ_MAX` owed grants, oldest first. The rest wait for the checkpoints after it,
+  each of which credits or lets go the ones it reads.
 - A grant's uid is a hash of where the take lay, so a client can know it. A planted uid wins nothing: the grantee's
-  save takes the piece in the ledger, and the planter's copy becomes a forged key.
+  save takes the piece in the ledger, and the planter's copy becomes a forged key. A uid posted again for another
+  character or piece is a clash: logged and counted, never written.

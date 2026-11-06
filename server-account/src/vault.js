@@ -21,12 +21,13 @@ import { timingSafeEqual } from './password.js';
 import { firmSwitchOf, firmamentOpenFor } from './firmament.js';
 import { budgetKept, budgetRead, budgetFrom } from './budget.js';
 import { countedDb } from './metrics.js';
+import { gsGrantsOn } from './gsGrants.js';
 import {
   joinRealm,
   realmSaveTextOf,
   checkpointAtOk,
   checkpointReads,
-  CHECKPOINT_READS,
+  checkpointReadCount,
   planCheckpoint,
   settleCheckpoint,
   dropObjects,
@@ -234,12 +235,14 @@ async function commitLive(ctx, env, live, results) {
   const tally = { n: 0 };
   const db = countedDb(ctx.db, tally);
   const c = { ...ctx, db };
+  const grantsOn = gsGrantsOn(env);
   const keptConfig = budgetKept(db);
   const reads = await db.batch([
-    ...live.flatMap(({ e }) => checkpointReads(db, e.player, e.id, null)),
+    ...live.flatMap(({ e }) => checkpointReads(db, e.player, e.id, null, grantsOn)),
     ...(keptConfig ? [] : [budgetRead(db)]),
   ]);
-  const config = keptConfig ?? budgetFrom(db, reads[live.length * CHECKPOINT_READS]?.results?.[0] ?? null);
+  const per = checkpointReadCount(grantsOn);
+  const config = keptConfig ?? budgetFrom(db, reads[live.length * per]?.results?.[0] ?? null);
   const firmOpen = await firmOpenOf(db, env, [...new Set(live.map(({ e }) => e.player))]);
   /** @type {{ i: number, player: string, plan: any }[]} */
   const landing = [];
@@ -259,10 +262,10 @@ async function commitLive(ctx, env, live, results) {
           { ...c, firmOpen: firmOpen(live[k].e.player) },
           live[k].e,
           {
-            row: reads[k * CHECKPOINT_READS]?.results?.[0] ?? null,
-            mine: reads[k * CHECKPOINT_READS + 1],
-            dupes: reads[k * CHECKPOINT_READS + 2],
-            grants: reads[k * CHECKPOINT_READS + 3],
+            row: reads[k * per]?.results?.[0] ?? null,
+            mine: reads[k * per + 1],
+            dupes: reads[k * per + 2],
+            grants: grantsOn ? reads[k * per + 3] : null,
             config,
           },
         ),

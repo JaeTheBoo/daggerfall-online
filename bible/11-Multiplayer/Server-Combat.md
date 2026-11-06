@@ -365,14 +365,13 @@ The server takes the host's part in four steps:
 3. **The claims.** A take becomes a `claim` frame to the server, which grants it once against the list and tells
    the room what is gone.
 4. **The record.** The game server reports each take it grants to the account service (`game-server/src/grantFeed.js`).
-   The room calls `onGrant` with the grant, and the main thread's feed batches the grants, signs each batch with
-   `GS_GRANT_KEY` and sends it off the tick. The service writes each grant once, keyed by its uid
-   (`server-account/src/gsGrants.js`). The piece keeps that uid in the client's save. At the character's next
-   checkpoint a granted piece that arrives unchanged is witnessed once: the wealth budget charges nothing for it, and
-   the item ledger holds it as the grantee's. Granted gold is witnessed once at its worth. A granted uid in another
-   character's save is a law finding, and so is a piece rolled again since its grant. A piece with no grant is
-   charged as a find, as before. With no game server or no key, nothing changes. `06-Systems/Integrity-Arc.md` has
-   the rest.
+   The room calls `onGrant` with the grant, and the main thread's feed copies it, batches the grants, signs each
+   batch with `GS_GRANT_KEY` for `GS_GRANT_AUDIENCE` and sends it off the tick. The service writes each grant once,
+   keyed by its uid (`server-account/src/gsGrants.js`), which the piece keeps in the client's save. At the next
+   checkpoint a granted piece whose core is unchanged is witnessed once: the budget charges nothing for it, and the
+   ledger holds it as the grantee's. Granted gold and stacks are witnessed at their worth. A piece whose core changed
+   is a finding with no strike. A granted uid in another character's save holds nothing. A piece with no grant is
+   charged as a find. With no key, nothing changes. `06-Systems/Integrity-Arc.md` has the rest.
 
 Each player's own bonus layer is rolled on the server from the seat's record, at the seat's level. Rare and
 Legendary gear is rarer early on and more common as a character grows. The server applies that through the same

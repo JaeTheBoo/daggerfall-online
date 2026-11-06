@@ -1,12 +1,13 @@
-// The game server's feed of grants (game-server/src/grantFeed.js): batched by time and by count, signed so the
-// account service's door opens them, tried again after a failure, the oldest dropped past its bound, never in the
-// caller's way, and off with no key. Then the wiring: the rooms' onGrant, on this thread or from a room worker.
+// The game server's feed of grants (game-server/src/grantFeed.js): batched by time and by count, signed for its
+// audience so the account service's door opens them, tried again after a failure, signed again when found stale, the
+// oldest dropped past its bound, copied at the push, never in the caller's way, and off with no key. Then the wiring:
+// the rooms' onGrant, on this thread or from a room worker.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { createGrantFeed, grantFeedFromEnv } from '../../game-server/src/grantFeed.js';
+import { createGrantFeed, grantFeedFromEnv, FEED_STALE_TRIES } from '../../game-server/src/grantFeed.js';
 import { createGameServer } from '../../game-server/src/gameServer.js';
 import { RoomTable } from '../../game-server/src/rooms.js';
 import { importPublicKeyB64 } from '../../src/net/identityToken.js';
@@ -39,19 +40,24 @@ const grant = (over = {}) => ({
   ...over,
 });
 
-/** A service that answers with `answers` in turn (the last one after), opening every batch it is sent. */
-function service(publicKey, answers = [202]) {
+/** A service for `audience` that answers with `answers` in turn (the last one after) - a status, 'throw', or a
+ *  status and its body - opening every batch it is sent. */
+function service(publicKey, answers = [202], audience = 'live') {
   const posts = [];
+  const batches = [];
   let next = 0;
   const fetch = async (url, init) => {
-    const status = answers[Math.min(next++, answers.length - 1)];
-    if (status === 'throw') throw new Error('connection refused');
-    const opened = await openGsGrants(init.body, init.headers[GS_GRANT_SIG_HEADER], publicKey, { subtle, nowMs: Date.now() });
+    const answer = answers[Math.min(next++, answers.length - 1)];
+    if (answer === 'throw') throw new Error('connection refused');
+    const status = typeof answer === 'number' ? answer : answer.status;
+    const opened = await openGsGrants(init.body, init.headers[GS_GRANT_SIG_HEADER], publicKey, { subtle, nowMs: Date.now(), audience });
     posts.push({ url, status, uids: opened.ok ? opened.batch.grants.map((g) => g.uid) : null });
-    const body = status === 202 ? { ok: true, written: opened.batch.grants.length, known: 0, refused: 0 } : { error: 'gs-shape' };
+    batches.push(opened.batch ?? null);
+    const written = { ok: true, written: opened.batch?.grants.length ?? 0, known: 0, clash: 0, refused: 0, bad: 0 };
+    const body = typeof answer === 'object' ? answer.body : status === 202 ? written : { error: 'gs-shape' };
     return new Response(JSON.stringify(body), { status });
   };
-  return { posts, fetch };
+  return { posts, batches, fetch };
 }
 
 async function until(check, ms = 3000) {
@@ -82,6 +88,82 @@ test('grant feed: off with no key - says so once, takes every grant and sends no
   const on = await grantFeedFromEnv({ GS_GRANT_KEY: pkcs8 }, { url: 'http://127.0.0.1:8787', log: () => {} });
   assert.equal(on.on, true, 'the minted private half turns it on');
   await on.close(10);
+  const nameless = [];
+  const off = await grantFeedFromEnv({ GS_GRANT_KEY: pkcs8, GS_GRANT_AUDIENCE: 'Beta Two' }, { url: 'http://x', log: (l) => nameless.push(l) });
+  assert.equal(off.on, false, 'an audience that is no name signs nothing');
+  assert.ok(nameless.some((l) => /GS_GRANT_AUDIENCE is no audience/.test(l)));
+});
+
+test('grant feed: it signs for its audience - the beta\'s batch opens on the beta\'s door and on no other', async () => {
+  const keys = await pair();
+  const beta = service(keys.publicKey, [202], 'beta');
+  const live = service(keys.publicKey, [202], 'live');
+  const feed = await grantFeedFromEnv({ GS_GRANT_KEY: keys.pkcs8, GS_GRANT_AUDIENCE: 'beta' }, { url: 'http://acct', log: () => {} });
+  const sent = [];
+  const tee = createGrantFeed({ url: 'http://acct', key: keys.privateKey, audience: 'beta', fetch: async (url, init) => { sent.push(init); return beta.fetch(url, init); }, log: () => {}, waitMs: 5, reportMs: 0 });
+  tee.push(grant());
+  await until(() => tee.stats().sent === 1);
+  assert.equal(beta.posts[0].uids.length, 1, 'the beta opens it');
+  await live.fetch('http://acct', sent[0]);
+  assert.equal(live.posts[0].uids, null, 'live does not');
+  await tee.close(10);
+  await feed.close(10);
+});
+
+test('grant feed: a batch the service finds stale is signed again at the service\'s time, and dropped after FEED_STALE_TRIES', async () => {
+  const keys = await pair();
+  const theirs = Date.now() + 5 * 60_000;
+  const stale = { status: 409, body: { error: 'gs-stale', now: theirs } };
+  const svc = service(keys.publicKey, [stale, 202]);
+  const feed = createGrantFeed({ url: 'http://acct', key: keys.privateKey, fetch: svc.fetch, log: () => {}, waitMs: 5, reportMs: 0 });
+  feed.push(grant());
+  await until(() => feed.stats().sent === 1);
+  assert.equal(svc.posts.length, 2, 'signed again at once, no backoff');
+  assert.ok(Math.abs(svc.batches[1].at - theirs) < 1000, 'at the service\'s time');
+  assert.equal(feed.stats().failing, 0);
+  await feed.close(10);
+  const lines = [];
+  const never = service(keys.publicKey, [stale]);
+  const stuck = createGrantFeed({ url: 'http://acct', key: keys.privateKey, fetch: never.fetch, log: (l) => lines.push(l), waitMs: 5, reportMs: 0 });
+  stuck.push(grant());
+  stuck.push(grant());
+  await until(() => stuck.stats().stale === 2);
+  assert.equal(never.posts.length, FEED_STALE_TRIES + 1);
+  assert.equal(stuck.stats().waiting, 0, 'dropped, never held forever');
+  assert.ok(lines.some((l) => /stale 3 times; dropped/.test(l)));
+  await stuck.close(10);
+});
+
+test('grant feed: the service\'s answer counted - a clash said once a minute, a grant it refused alone counted bad', async () => {
+  const keys = await pair();
+  const answer = { status: 202, body: { ok: true, written: 1, known: 0, clash: 1, refused: 0, bad: 1 } };
+  const svc = service(keys.publicKey, [answer]);
+  const lines = [];
+  const feed = createGrantFeed({ url: 'http://acct', key: keys.privateKey, fetch: svc.fetch, log: (l) => lines.push(l), waitMs: 5, reportMs: 0 });
+  for (let i = 0; i < 3; i++) {
+    feed.push(grant());
+    await until(() => feed.stats().sent === i + 1);
+  }
+  assert.deepEqual(['written', 'clash', 'bad'].map((k) => feed.stats()[k]), [3, 3, 3]);
+  assert.equal(lines.filter((l) => /a uid the account service holds for another grant/.test(l)).length, 1);
+  await feed.close(10);
+});
+
+test('grant feed: a grant is copied at its push - a room that changes the piece after the take changes nothing queued', async () => {
+  const keys = await pair();
+  const svc = service(keys.publicKey);
+  const feed = createGrantFeed({ url: 'http://acct', key: keys.privateKey, fetch: svc.fetch, log: () => {}, waitMs: 60_000, reportMs: 0 });
+  const item = { name: 'Dagger', affixes: [{ id: 'keen', value: 2 }] };
+  const live = grant({ item, gold: 0, worth: 40, extra: 'the room\'s own' });
+  feed.push(live);
+  item.name = 'Daedric Dagger';
+  item.affixes[0].value = 9;
+  await feed.flush();
+  assert.deepEqual(svc.batches[0].grants[0].item, { name: 'Dagger', affixes: [{ id: 'keen', value: 2 }] });
+  assert.equal('extra' in svc.batches[0].grants[0], false, 'only the law\'s fields');
+  feed.push({ ...grant({ gold: 0, worth: 1 }), item: { cannot: () => 'cloned' } });
+  assert.equal(feed.stats().bad, 1, 'a piece that cannot be copied is counted, never queued');
+  await feed.close(10);
 });
 
 test('grant feed: a grant waits a short time for others, and they go in one batch, signed, to the door', async () => {

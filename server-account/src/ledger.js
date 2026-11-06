@@ -131,9 +131,9 @@ export const ledgerReads = (/** @type {any} */ db, /** @type {string} */ char) =
  * SAVE-BATCH (2026-10-16): `known` - the two reads of the character's own rows (ledgerReads) answered already, in the
  * batch that read its record (realm.js checkpointRealm) - or null, and they are asked here.
  * @param {any} db @param {{ player: string, char: string, seq: number, nowS: number }} at @param {{ key: string, fp: string }[]} pieces
- * @param {{ mine: any, dupes: any } | null} [known]
+ * @param {{ mine: any, dupes: any } | null} [known] @param {((keys: string[]) => any) | null} [alsoAsk]
  */
-export async function ledgerStep(db, at, pieces, known = null) {
+export async function ledgerStep(db, at, pieces, known = null, alsoAsk = null) {
   const { char, nowS } = at;
   /** @type {any[]} */
   const steps = [];
@@ -151,21 +151,33 @@ export async function ledgerStep(db, at, pieces, known = null) {
   const rows = new Map();
   const [mineRead, dupesRead] = known ? [null, null] : ledgerReads(db, char);
   const mine = known ? known.mine : await mineRead.all();
-  for (const r of mine?.results ?? []) rows.set(r.uid, r);
+  /** @type {Set<string>} */
+  const own = new Set();
+  for (const r of mine?.results ?? []) {
+    rows.set(r.uid, r);
+    if (r.char_id === char) own.add(r.uid);
+  }
   const copiesKnown = new Set(
     ((known ? known.dupes : await dupesRead.all())?.results ?? []).map((/** @type {any} */ r) => r.uid),
   );
+  // `alsoAsk(keys)` is asked in one batch with each read of keys the record's rows do not hold (the game server's
+  // grants, gsGrants.js grantOthersRead), so it costs no trip. Its rows answer in `also`; `own` is the keys the
+  // character's own rows held before this step.
+  /** @type {any[]} */
+  const also = [];
   for (const part of chunks(
     [...shown.keys()].filter((k) => !rows.has(k) && !copiesKnown.has(k)),
     UID_CHUNK,
   )) {
-    const r = await db
+    const read = db
       .prepare(
         `SELECT uid, char_id, state, fp, claim_char, claim_at, at FROM item_uids WHERE uid IN (${marks(part.length, 1)})`,
       )
-      .bind(...part)
-      .all();
+      .bind(...part);
+    const beside = alsoAsk?.(part) ?? null;
+    const [r, more] = beside ? await db.batch([read, beside]) : [await read.all(), null];
     for (const row of r?.results ?? []) rows.set(row.uid, row);
+    also.push(...(more?.results ?? []));
   }
   /** @type {[string, string][]} */
   const fresh = [];
@@ -359,7 +371,7 @@ export async function ledgerStep(db, at, pieces, known = null) {
     0,
     LOCKED_SAID_MAX,
   );
-  return { steps, copies, forged, charged, locked };
+  return { steps, copies, forged, charged, locked, own, also };
 }
 
 /** RPT1026-LEDGERLAW: THE ACCOUNT A CRAFTED PIECE'S RECORD NAMES, over `products` `p`: the one the service last handed it to

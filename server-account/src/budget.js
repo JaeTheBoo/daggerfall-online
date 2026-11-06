@@ -128,13 +128,15 @@ export const bandOf = (/** @type {{ bands: readonly any[] }} */ config, /** @typ
  * whether the gain went past it (`over`, the gold past). While the budget only measures (`enforce` off), the bucket
  * keeps no debt: what went past is the measure's finding, and the line staff later set starts every character even
  * (AUDIT INT: a week's measured debt would have held everyone in it the moment enforce came on).
- * @param {{ allowance: number | null, played: number, gain: number, band: { rate: number, cap: number }, enforce?: boolean }} s
+ * @param {{ allowance: number | null, played: number, gain: number, band: { rate: number, cap: number }, enforce?: boolean, refill?: number }} s
  */
-export function stepBudget({ allowance, played, gain, band, enforce = true }) {
+export function stepBudget({ allowance, played, gain, band, enforce = true, refill = 0 }) {
   const start = allowance ?? band.cap;
   const fill = Math.floor((band.rate * Math.max(0, played)) / 3600);
   const filled = start >= band.cap ? start : Math.min(band.cap, start + fill);
-  const left = filled - Math.max(0, gain);
+  // `refill` goes back before the spend, past the cap as a win's spoils do: what an earlier save was charged for a
+  // piece the game server's grant names (gsGrants.js grantStep)
+  const left = filled + Math.max(0, refill) - Math.max(0, gain);
   return { allowance: enforce ? left : Math.max(0, left), over: left < 0 ? -left : 0 };
 }
 

@@ -9,9 +9,9 @@
     ]
   },
   {
-    "name": "GSG-another-grant-strikes",
+    "name": "GSG-a-changed-piece-strikes",
     "file": "server-account/src/verdict.js",
-    "old": "const UNSTRUCK = new Set(['uid', GRANT_OTHER]);",
+    "old": "const UNSTRUCK = new Set(['uid', GRANT_PRINT]);",
     "new": "const UNSTRUCK = new Set(['uid']);",
     "tests": [
       "test/server/gsgrants_service.test.js"
@@ -38,7 +38,7 @@
   {
     "name": "GSG-another-grant-unfound",
     "file": "server-account/src/gsGrants.js",
-    "old": "      if (it) findings.push({ code: GRANT_OTHER, at: row.uid, t: templateOf(it) });",
+    "old": "      if (it) others.push({ code: GRANT_OTHER, at: row.uid, t: templateOf(it) });",
     "new": "      if (it) continue;",
     "tests": [
       "test/server/gsgrants_service.test.js"
@@ -47,7 +47,7 @@
   {
     "name": "GSG-the-print-unread",
     "file": "server-account/src/gsGrants.js",
-    "old": "    } else if (!printsAgree(row.fp, await grantPrintOf(it, { subtle }))) {",
+    "old": "    } else if (!printsAgree(row.fp, grantPrintOf(it))) {",
     "new": "    } else if (!row.fp) {",
     "tests": [
       "test/server/gsgrants_service.test.js"
@@ -85,6 +85,123 @@
     "file": "game-server/src/grantFeed.js",
     "old": "    if (timer && (ms > 0 || soon || fails)) return;",
     "new": "    if (timer) return;",
+    "tests": [
+      "test/server/gameserver_grantfeed.test.js"
+    ]
+  },
+  {
+    "name": "GSG-another-grant-holds",
+    "file": "server-account/src/gsGrants.js",
+    "old": "      if (it) others.push({ code: GRANT_OTHER, at: row.uid, t: templateOf(it) });",
+    "new": "      if (it) findings.push({ code: GRANT_OTHER, at: row.uid, t: templateOf(it) });",
+    "tests": [
+      "test/server/gsgrants_service.test.js"
+    ]
+  },
+  {
+    "name": "GSG-the-refill-unpaid",
+    "file": "server-account/src/verdict.js",
+    "old": "    refill: granted.refill,",
+    "new": "    refill: 0,",
+    "tests": [
+      "test/server/gsgrants_service.test.js"
+    ]
+  },
+  {
+    "name": "GSG-the-refill-as-worth",
+    "file": "server-account/src/gsGrants.js",
+    "old": "      if (own.has(row.uid)) refill += due;",
+    "new": "      if (own.has(row.uid) && false) refill += due;",
+    "tests": [
+      "test/server/gsgrants_service.test.js"
+    ]
+  },
+  {
+    "name": "GSG-the-credit-uncapped",
+    "file": "server-account/src/gsGrants.js",
+    "old": "      const due = Math.max(0, Math.min(Number(row.worth) || 0, pieceWealth(it)));",
+    "new": "      const due = Math.max(0, pieceWealth(it));",
+    "tests": [
+      "test/server/gsgrants_service.test.js"
+    ]
+  },
+  {
+    "name": "GSG-the-stack-printed",
+    "file": "server-account/src/gsGrants.js",
+    "old": "  return stack ? null : grantPrintOf(item);",
+    "new": "  return grantPrintOf(item);",
+    "tests": [
+      "test/server/gsgrants_service.test.js"
+    ]
+  },
+  {
+    "name": "GSG-a-clash-known",
+    "file": "server-account/src/gsGrants.js",
+    "old": "    } else if (was.char === grant.ci && was.fp === print) known++;",
+    "new": "    } else if (was) known++;",
+    "tests": [
+      "test/server/gsgrants_service.test.js"
+    ]
+  },
+  {
+    "name": "GSG-stale-a-shape",
+    "file": "server-account/src/gsGrants.js",
+    "old": "export const GS_GRANT_STATUS = Object.freeze({ 'gs-closed': 503, 'gs-shape': 400, 'gs-signature': 401, 'gs-stale': 409 });",
+    "new": "export const GS_GRANT_STATUS = Object.freeze({ 'gs-closed': 503, 'gs-shape': 400, 'gs-signature': 401, 'gs-stale': 400 });",
+    "tests": [
+      "test/server/gsgrants_service.test.js"
+    ]
+  },
+  {
+    "name": "GSG-one-bad-grant-sinks-its-batch",
+    "file": "src/net/gsGrantLaw.js",
+    "old": "  return Array.isArray(list) && list.length >= 1 && list.length <= GS_GRANT_BATCH_MAX;",
+    "new": "  return Array.isArray(list) && list.length >= 1 && list.length <= GS_GRANT_BATCH_MAX && list.every(gsGrantValid);",
+    "tests": [
+      "test/server/gsgrants_service.test.js"
+    ]
+  },
+  {
+    "name": "GSG-no-audience-signed",
+    "file": "src/net/gsGrantLaw.js",
+    "old": "  const head = enc.encode(`${GS_GRANT_V}\\n${audience}\\n`);",
+    "new": "  const head = enc.encode(`${GS_GRANT_V}\\n`);",
+    "tests": [
+      "test/server/gsgrants_service.test.js"
+    ]
+  },
+  {
+    "name": "GSG-the-home-reads-one-grants",
+    "file": "server-account/src/vault.js",
+    "old": "            grants: grantsOn ? reads[k * per + 3] : null,",
+    "new": "            grants: grantsOn ? reads[3] : null,",
+    "tests": [
+      "test/server/gsgrants_service.test.js"
+    ]
+  },
+  {
+    "name": "GSG-the-stale-signed-once",
+    "file": "game-server/src/grantFeed.js",
+    "old": "      if (tries < FEED_STALE_TRIES) continue;",
+    "new": "      if (tries < 0) continue;",
+    "tests": [
+      "test/server/gameserver_grantfeed.test.js"
+    ]
+  },
+  {
+    "name": "GSG-the-service-clock-unread",
+    "file": "game-server/src/grantFeed.js",
+    "old": "      if (Number.isSafeInteger(theirs) && theirs > 0) skew = theirs - nowMs();",
+    "new": "      if (Number.isSafeInteger(theirs) && theirs < 0) skew = theirs - nowMs();",
+    "tests": [
+      "test/server/gameserver_grantfeed.test.js"
+    ]
+  },
+  {
+    "name": "GSG-the-live-piece-queued",
+    "file": "game-server/src/grantFeed.js",
+    "old": "  item: grant.item == null ? null : globalThis.structuredClone(grant.item),",
+    "new": "  item: grant.item ?? null,",
     "tests": [
       "test/server/gameserver_grantfeed.test.js"
     ]

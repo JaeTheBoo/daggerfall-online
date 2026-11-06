@@ -11,11 +11,11 @@ CREATE TABLE IF NOT EXISTS gs_grants (
   bonus INTEGER NOT NULL,              -- 1 for the player's own bonus layer
   worth INTEGER NOT NULL,              -- the budget's price of it
   gold INTEGER NOT NULL,               -- the gold taken, 0 for a piece
-  fp TEXT,                             -- the piece's print (src/net/gsGrantLaw.js grantPrintOf), null for gold
+  fp TEXT,                             -- the piece's core (src/gsGrants.js grantPrintOf), null for gold or a stack
   at INTEGER NOT NULL,                 -- the take, the game server's ms
   got_at INTEGER NOT NULL,             -- when the service wrote it, s
   credited INTEGER NOT NULL DEFAULT 0  -- 0 owed, 1 witnessed in its save, 2 let go unseen, 3 refused
 ) WITHOUT ROWID;
--- A checkpoint reads its character's owed grants; a credited one leaves the index.
-CREATE INDEX IF NOT EXISTS gs_grants_owed ON gs_grants (char_id) WHERE credited = 0;
+-- A checkpoint reads its character's owed grants, oldest first; a credited one leaves the index.
+CREATE INDEX IF NOT EXISTS gs_grants_owed ON gs_grants (char_id, at) WHERE credited = 0;
 CREATE INDEX IF NOT EXISTS gs_grants_got ON gs_grants (got_at);

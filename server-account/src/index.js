@@ -389,7 +389,7 @@ import {
   PATREON_PAGES, PATREON_TICKET_S, PATREON_HOOK_MAX_BYTES, PATREON_CALLBACK_PATH,
 } from './patreon.js';   // PATREON-LINK: a patron's own Patreon, linked
 import { gsSeat, GS_SEAT_PATH, GS_SEAT_STATUS } from './gsSeat.js';
-import { takeGsGrants, GS_GRANT_STATUS } from './gsGrants.js';
+import { takeGsGrants, gsGrantsOn, GS_GRANT_STATUS } from './gsGrants.js';
 import { GS_GRANT_PATH, GS_GRANT_SIG_HEADER, GS_GRANT_MAX_BYTES } from '../../src/net/gsGrantLaw.js';
 import { vaultDoor } from './vault.js';   // the vault: the relay's character homes check characters out and commit them
 import { VAULT_PATHS, VAULT_BODY_MAX } from '../../src/net/realm/vaultWire.js';
@@ -1073,7 +1073,7 @@ const service = {
         const bytes = await readCapped(request, GS_GRANT_MAX_BYTES);
         if (!bytes) return no('too-large', 413, origin);
         const taken = await takeGsGrants(ctx, env, new Uint8Array(bytes), request.headers.get(GS_GRANT_SIG_HEADER));
-        return 'error' in taken ? no(taken.error, GS_GRANT_STATUS[/** @type {keyof typeof GS_GRANT_STATUS} */ (taken.error)] ?? 400, origin) : json(taken, 202, origin);
+        return json(taken, 'error' in taken ? (GS_GRANT_STATUS[/** @type {keyof typeof GS_GRANT_STATUS} */ (taken.error)] ?? 400) : 202, origin);
       }
 
       // The vault (vault.js): a relay's character homes check characters out, commit them and give them back. Its key
@@ -2873,7 +2873,7 @@ const service = {
       // account's as its Renown is.
       if (path.startsWith('/v1/realm')) {
         const me = who.player.id;
-        const rctx = { ...ctx, bucket: env.SAVES, firmOpen: firmamentOpenFor(who.player, env) };   // AUDIT POTION-MIGHT A5: the sky's switch, the kit's might reads the tree
+        const rctx = { ...ctx, bucket: env.SAVES, grantsOn: gsGrantsOn(env), firmOpen: firmamentOpenFor(who.player, env) };   // AUDIT POTION-MIGHT A5: the sky's switch, the kit's might reads the tree
         const answer = (r, ok = 200) => (r.error ? no(r.error, REALM_STATUS[r.error] ?? 400, origin) : json(r, ok, origin));
         if (path === '/v1/realm') {
           if (request.method !== 'GET') return no('method', 405, origin);
