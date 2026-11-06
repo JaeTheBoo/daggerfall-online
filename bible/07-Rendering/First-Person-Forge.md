@@ -364,6 +364,10 @@ It is the sprite forge's workflow (`07-Rendering/Sprite-Forge.md`) turned on the
   grey: a mirror's dark and bright faces, its plate down in the dark steels through half its light and up to the pale
   steels only at its glints. A smooth bar crosses its knuckles (`knuckles`), its edges are rolled, and the kick's
   leggings are its dark slate under-cloth (`cloth_legs`).
+- **Ebony up close.** Ebony keeps Daggerfall's ebony dye, polished, its plate graded low on the ramp (`grade`), black
+  through most of its light. Its rims and trim lines catch the ramp's dull grey, as the reference's silver edges do.
+  Two blades sweep back off the vambrace's outer edge toward the elbow (`fins`), a ridge crosses its knuckles, and the
+  kick's leggings are its dark under-cloth (`cloth_legs`).
 - **Mail up close.** Here a ring is many pixels, so mail is drawn in rings (`materials.py` `rings`), not the
   third-person lattice. Rows of rings 2 cm across (`fparmour.py` `RING`), about five pixels on the forearm, go round
   the part, each row half a ring along from the last. Each ring is thick wire round a small hole (`WIRE`), lit along

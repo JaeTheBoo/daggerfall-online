@@ -283,7 +283,7 @@ lames to the hips under a dark belt, and an open helm, its brow just above the e
 centred on the head's own centre. On the woman the hip lame follows her body row by row and is cut up behind over
 her seat, so it never stands out from it in a lip. No set hangs a loin cloth from its belt (the owner's). A culture
 is told by its helm's crown, its pauldrons, its trim and its colour. Iron has bone horns, mithril feathered wings, an elven crest,
-a dwarven crest over a face mask, adamantium a finned peak with a gem, ebony fins, orcish tusks, and a daedric crescent of horns
+a dwarven crest over a face mask, adamantium a finned peak with a gem, ebony swept blades over a T visor, orcish tusks, and a daedric crescent of horns
 over a beaked mask.
 
 Leather is a red-brown jerkin crossed by two dark straps, belted over its lames, with a fur collar and round
@@ -394,6 +394,18 @@ and pointed toes.
 
 A breastplate drawn to a point (`breast_point`, mithril's) has the first lame under it cut to sit beneath that point
 (`_lames` `crown`), so no lame shows through it.
+
+Ebony keeps Daggerfall's ebony dye, its plate grey for the game to lay that ramp on, from black to a dull grey. Its
+own grade (`SET_GRADE`) keeps most of its light in the ramp's blacks and dark greys, so it reads as black steel. Only
+its rims, its bright trim (`FINISH`) and its glints reach the ramp's top, as the reference's silver edges do.
+
+Ebony's helm is tall, drawn up to a point under a low ridge, and shut by a mask with a dark T down its face
+(`visor_t`). A tall blade rises off each cheek, swept up and back past the crown (`wings`), turned a little to the
+front so its face shows. An arrowhead of a plate in the bright trim runs down the breast from under the collar
+(`emblem`: its breadth, its length, its drop), ridged down its middle, over three chevrons on the belly (`vplates`).
+Its pauldrons are round caps over two lames, each plate's outer foot drawn out to a point turned up (`tips`). A ring
+stands on its dark belt for a buckle (`buckle`). Blades sweep back off the forearms (`fins`, `arms`), its knees are
+drawn up to a point (`knee_point`), and its toes are long and pointed.
 
 Mail on every set is the armour's own (`armourmail`): a fine lattice, its rings a little brighter than its gaps, so
 the light on the form leads as it does on Daggerfall's mail. It is graded share for share onto the greys of the
