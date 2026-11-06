@@ -13,7 +13,8 @@ from the ankle each over the next, a toe cap rounded, pointed, squared or clawed
 
 Writes `WEAPON10.CIF_<record>-<frame>_<Material>.png` beside the forge's material-less frames, which stay the leather
 glove's and boot's. Another spec of the fists' arm (`--spec`, the running arms') is dressed the same way. Plate and mail
-are rendered grey and the game dyes them, as it dyes a weapon's metal; a daedric seam glows in a colour no dye touches."""
+are rendered grey and the game dyes them, as it dyes a weapon's metal; a daedric seam glows in a colour no dye touches,
+and elven's gold is graded in its own colours (armour.py `ELVEN_GOLD`), never grey, which no dye touches either."""
 import argparse
 import math
 import os
@@ -73,6 +74,29 @@ def _section(s, th):
     return one
 
 
+def _trim(s):
+    """The slot a set's rims, flutes and lines are made in: its plate's own, or the dark plate where its trim is
+    darker than its plate (`dark_trim`, elven's), so each rim draws a line between plates."""
+    return SHADE if s.get('dark_trim') else PLATE
+
+
+def _spiral(m, c, n, r):
+    """A spiral boss on a plate at `c`, facing `n`, `r` across its ring, as the sprite's (armour.py `_spiral`): a
+    raised ring round a domed heart and a scroll winding out between them, on a dark disc sunk in the plate."""
+    n = np.asarray(n, float) / max(np.linalg.norm(n), 1e-9)
+    u = np.cross(n, (0.0, 0.0, 1.0) if abs(n[2]) < 0.9 else (1.0, 0.0, 0.0))
+    u /= np.linalg.norm(u)
+    w = np.cross(n, u)
+    at = lambda t, rr, lift: c + n * lift + rr * (math.cos(t) * u + math.sin(t) * w)   # noqa: E731
+    ts = np.linspace(0.0, TAU, 25)[:-1]
+    solid(m, np.array([[at(t, r * 0.05, 0.0006) for t in ts], [at(t, r * 1.15, 0.0006) for t in ts]]), 0.0006,
+          DARK, closed=True, inward=c - n * 0.01)
+    tube(m, [at(t, r, 0.0012) for t in ts], r * 0.16, PLATE, n=5, closed=True)
+    dome(m, c + n * 0.0008, r * 0.36, n, PLATE)
+    tube(m, [at(t, r * (0.36 + 0.5 * k / 24), 0.0014) for k, t in enumerate(np.linspace(0.0, 3 * math.pi, 25))],
+         r * 0.1, PLATE, n=4)
+
+
 # -- the gauntlet
 
 def _finger_lames(m, s, i):
@@ -88,7 +112,7 @@ def _finger_lames(m, s, i):
         g = sleeve(m, a + d * head, a + d * foot, r * (1.16 - 0.04 * j) + 0.0016, (0.0, 1.0, 0.0),
                    1.25 if claw else 1.75, 0.0012, PLATE, rows=4 if j == 2 else 3, cols=11, flare=0.14, tip=j == 2)
         if s.get('edge') or s.get('trimlines'):
-            tube(m, g[0], 0.0009, PLATE, n=4)
+            tube(m, g[0], 0.0009, _trim(s), n=4)
 
 
 def _thumb_w(s, girth=1.0):
@@ -134,14 +158,14 @@ def _back_lames(m, s):
             rows.append([(x * w, h * (1 - np.abs(x) ** 3.2) ** (1 / 3.2) + lift, WRIST + u * K) for x in xs])
         g = np.array(rows)
         solid(m, g, 0.0014, PLATE, closed=False, inward=lambda gg: np.broadcast_to([0.0, -1.0, 0.0], gg.shape))
-        tube(m, g[-1], 0.0011, PLATE, n=4)
+        tube(m, g[-1], 0.0011, _trim(s), n=4)
         if s.get('rivets'):
             for q in g[1][[1, 13]]:
                 dome(m, q, 0.0022, (0.0, 1.0, 0.2), PLATE)
     zk = WRIST + K - 0.009
     g = sleeve(m, (-0.046, 0.003, zk), (0.043, 0.003, zk), 0.019, (0.0, 1.0, 0.25), 1.2, 0.0016, PLATE, rows=3, cols=9)
-    tube(m, g[:, 0], 0.0011, PLATE, n=4)
-    tube(m, g[:, -1], 0.0011, PLATE, n=4)
+    tube(m, g[:, 0], 0.0011, _trim(s), n=4)
+    tube(m, g[:, -1], 0.0011, _trim(s), n=4)
     for x in fphand.FINGER_X:
         q = np.array([x, 0.0235, zk + 0.002])
         if s.get('knuckles') == 'spikes':
@@ -175,14 +199,14 @@ def _cuff(m, s, k, r, cuff_z):
     solid(m, g, 0.0016, PLATE, closed=True, inward=lambda gg: np.concatenate([-gg[..., :2], np.zeros(gg.shape[:-1] + (1,))], axis=-1))
     lip = g[-1] + np.concatenate([g[-1][:, :2] / np.linalg.norm(g[-1][:, :2], axis=1, keepdims=True) * 0.001,
                                   np.zeros((len(th), 1))], axis=1)
-    tube(m, lip, max(s.get('edge', 0.0), 0.0018) * 0.7, PLATE, n=5, closed=True)
+    tube(m, lip, max(s.get('edge', 0.0), 0.0018) * 0.7, _trim(s), n=5, closed=True)
     for j in np.linspace(0, len(th), s.get('cuff_rivets', 0), endpoint=False).astype(int):   # a ring of rivets by its mouth
         p = g[-3, j]
         dome(m, p, 0.0026, (p[0], p[1], 0.0), PLATE)
     if s.get('trimlines') or s.get('flutes'):
         for a0 in np.linspace(math.pi / 2 - 0.9, math.pi / 2 + 0.9, 5 if s.get('flutes') else 2):
             j = int(round(a0 / TAU * len(th))) % len(th)
-            tube(m, g[1:-1, j] * np.array([1.03, 1.03, 1.0]), 0.0012, PLATE, n=4)
+            tube(m, g[1:-1, j] * np.array([1.03, 1.03, 1.0]), 0.0012, _trim(s), n=4)
 
 
 def _vambrace(m, s, k, r, cuff_z, start=0.035):
@@ -206,11 +230,11 @@ def _vambrace(m, s, k, r, cuff_z, start=0.035):
     solid(m, g, 0.002, body, closed=True, inward=lambda gg: np.concatenate([-gg[..., :2], np.zeros(gg.shape[:-1] + (1,))], axis=-1))
     out = lambda row: row + np.concatenate([row[:, :2] / np.linalg.norm(row[:, :2], axis=1, keepdims=True) * 0.0012,   # noqa: E731
                                             np.zeros((len(row), 1))], axis=1)
-    tube(m, out(g[0]), max(s.get('edge', 0.0), 0.002) * 0.8, PLATE, n=5, closed=True)
+    tube(m, out(g[0]), max(s.get('edge', 0.0), 0.002) * 0.8, _trim(s), n=5, closed=True)
     seen = int(0.62 * len(z))   # how far up it shows below the cuff's mouth
     for zi in joins:   # bands round it, where its plates are joined: a lame's rolled foot, where it is stepped
         j = int(zi * (len(z) - 1))
-        tube(m, out(g[j]), max(s.get('edge', 0.0), 0.002) * 0.8 if s.get('stepped') else 0.0011, PLATE, n=5,
+        tube(m, out(g[j]), max(s.get('edge', 0.0), 0.002) * 0.8 if s.get('stepped') else 0.0011, _trim(s), n=5,
              closed=True)
     ridge = len(th) // 4
     for q in s.get('buckled', ()):   # leather straps round it, buckled on its back, as a vambrace is strapped on
@@ -226,9 +250,17 @@ def _vambrace(m, s, k, r, cuff_z, start=0.035):
             for j in range(3, seen, 4):
                 p = g[j, side]
                 dome(m, p, 0.0024, (p[0], p[1], 0.0), PLATE)
+    boss = int(0.45 * seen) if s.get('spirals') else None   # a spiral boss on its back, half way to the cuff
     if s.get('flutes'):
         for side in (ridge - 5, ridge - 2, ridge + 2, ridge + 5):
-            tube(m, out(g[2:seen, side]), 0.0011, PLATE, n=4)
+            if boss is not None and abs(side - ridge) < 4:   # the inner pair stop short of the boss and go on past it
+                tube(m, out(g[2:boss - 3, side]), 0.0011, _trim(s), n=4)
+                tube(m, out(g[boss + 4:seen, side]), 0.0011, _trim(s), n=4)
+                continue
+            tube(m, out(g[2:seen, side]), 0.0011, _trim(s), n=4)
+    if boss is not None:
+        p = out(g[boss])[ridge]
+        _spiral(m, p, (p[0], p[1], 0.0), 0.017)
     if s.get('glow'):
         for side in (ridge - 6, ridge + 6):
             tube(m, out(g[3:seen, side]), 0.0012, GLOW, n=4)
@@ -361,7 +393,7 @@ def _sabaton(m, s, S):
     for j in range(n):
         g = rows(np.linspace(ys[j] - 0.008, ys[j + 1], 3), 0.004 + 0.0014 * (n - j), over)
         solid(m, g, 0.0018, PLATE, closed=False, inward=inward)
-        tube(m, g[-1], max(s.get('edge', 0.0), 0.0018) * 0.7, PLATE, n=4)
+        tube(m, g[-1], max(s.get('edge', 0.0), 0.0018) * 0.7, _trim(s), n=4)
         if s.get('rivets'):
             for q in g[1][[2, len(over) - 3]]:
                 dome(m, q, 0.0026, (q[0], q[1], 0.0), PLATE)
@@ -374,7 +406,7 @@ def _sabaton(m, s, S):
     else:
         cap = shut(cap, toe + np.array([0.006, 0.011]), [0.72, 0.25])
     solid(m, cap, 0.0018, PLATE, closed=False, inward=inward)
-    tube(m, cap[0], max(s.get('edge', 0.0), 0.0018) * 0.7, PLATE, n=4)
+    tube(m, cap[0], max(s.get('edge', 0.0), 0.0018) * 0.7, _trim(s), n=4)
     if make == 'claw':
         for a in (math.pi / 2 - 0.7, math.pi / 2, math.pi / 2 + 0.7):
             q = cap[4, int(np.argmin(np.abs(over - a)))]
@@ -401,7 +433,7 @@ def _greave(m, s, S):
     out = lambda row: row + np.concatenate([row[:, :2] / np.linalg.norm(row[:, :2], axis=1, keepdims=True) * 0.0015,   # noqa: E731
                                             np.zeros((len(row), 1))], axis=1)
     for j in (0, len(z) - 1):
-        tube(m, out(g[j]), max(s.get('edge', 0.0), 0.002) * 0.9, PLATE, n=5, closed=True)
+        tube(m, out(g[j]), max(s.get('edge', 0.0), 0.002) * 0.9, _trim(s), n=5, closed=True)
     front = 3 * len(th) // 4
     if s.get('rivets'):
         for side in (front - 10, front + 10):
@@ -410,7 +442,7 @@ def _greave(m, s, S):
                 dome(m, p, 0.003, (p[0], p[1], 0.0), PLATE)
     if s.get('trimlines') or s.get('flutes'):
         for side in (front - 5, front + 5):
-            tube(m, out(g[2:-2, side]), 0.0014, PLATE, n=4)
+            tube(m, out(g[2:-2, side]), 0.0014, _trim(s), n=4)
     if s.get('glow'):
         for side in (front - 7, front + 7):
             tube(m, out(g[3:-3, side]), 0.0015, GLOW, n=4)
@@ -426,10 +458,13 @@ def _greave(m, s, S):
     cop = np.array(cop)
     solid(m, cop, 0.0022, PLATE, closed=False,
           inward=lambda gg: np.concatenate([-gg[..., :2], np.zeros(gg.shape[:-1] + (1,))], axis=-1))
-    tube(m, cop[-1], max(s.get('edge', 0.0), 0.002) * 0.8, PLATE, n=5)
+    tube(m, cop[-1], max(s.get('edge', 0.0), 0.002) * 0.8, _trim(s), n=5)
     if s.get('spikes'):
         p = cop[4, 12]
         spike(m, p, p + np.array([0.0, -0.04, 0.01]), 0.008, PLATE, n=5)
+    if s.get('spirals'):   # a spiral boss at its heart
+        p = cop[4, 12]
+        _spiral(m, p, (p[0], p[1], 0.0), 0.022)
 
 
 def leg(material):
@@ -511,13 +546,17 @@ def grades(material):
 def dressed(palette, material=None):
     """`palette` with an armour set's own materials beside it (EXTRA): plate (polished, where `material`'s set is),
     a daedric seam's glow, mail and the dark of a sole or a slit."""
-    polish = bool(material) and style(material).get('polish', False)
+    s = style(material) if material else {}
+    polish = s.get('polish', False)
+    under = s.get('under') if s.get('cloth_legs') else None   # the kick's leggings in the cloth it wears under its plate
 
     def more():
         import fpmetals
         import materials
+        import metals
         M = palette()
-        return {**M, 'plate': _plate_material(polish), 'shade': _plate_material(polish, 0.2), 'glow': fpmetals._glow(), 'mail': M.get('mail') or
+        legs = {'legging': materials.plain('legging', metals._linear(under[1]), rough=0.85, spec=0.15)} if under else {}
+        return {**M, **legs, 'plate': _plate_material(polish), 'shade': _plate_material(polish, 0.2), 'glow': fpmetals._glow(), 'mail': M.get('mail') or
                 materials.rings('mail', (0.12, 0.12, 0.12), (0.65, 0.65, 0.65), pitch=RING),
                 'dark': materials.plain('dark', (0.09, 0.05, 0.026), rough=0.75, spec=0.2)}   # a strap's, a sole's
     return more
@@ -547,10 +586,11 @@ def wear(material):
         fpmodel._ankle = lambda S=None: (len(fpmodel.arrays('fists', S, 'boot')[0]) - FOOT[0],
                                          np.array([0.0, 0.0, fpmodel.SHIN]), np.array([1.0, 0.0, 0.0]))
 
-    def graded(path):   # a set's own grade (its close-up `grade`) over the plate's and mail's
+    def graded(path):   # the plate's and mail's grade where the archive has none, and a set's own over both
         spec = load(path)
-        for n, g in grades(material).items():
+        for n, g in METAL_GRADE.items():
             fpforge.GRADE.setdefault(n, g)
+        fpforge.GRADE.update(s.get('grade', {}))
         return spec
     fpforge.load = graded
     return base, palette, classes, load, ankle

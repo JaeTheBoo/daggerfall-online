@@ -283,6 +283,12 @@ the first-person view.
   bracer is dark: a dark plate (`shade`) wholly off the band, in its own blue-blacks to a dull blue-grey at its glints,
   which no dye lifts (`fpforge.py` `shade`). Its fluted lines, bands and rivets stay silver over it, and its hand and
   cuff are polished silver.
+- **Elven up close.** Elven is gold, as its sprite is (`armour.py` `ELVEN_GOLD`): its polished plate's light is graded
+  share for share, then laid on the palette's warm golds (`fpforge.py` `colours`). It is never grey, so no dye touches
+  it. Its rims, flutes and lines are the dark plate (`dark_trim`), and the mail under its plates is graded low on the
+  same gold, so each rim draws a line between plates. A spiral boss sits on a dark disc on the vambrace's back and on
+  the knee's cop (`spirals`). The kick's leggings are its dark red under-cloth on the palette's copper
+  (`cloth_legs`, `ELVEN_COPPER`), as its sprite's thighs show under the scale skirt.
 - **Mail up close.** Here a ring is many pixels, so mail is drawn in rings (`materials.py` `rings`), not the
   third-person lattice. Rows of rings 2 cm across (`fparmour.py` `RING`), about five pixels on the forearm, go round
   the part, each row half a ring along from the last. Each ring is thick wire round a small hole (`WIRE`), lit along
@@ -522,7 +528,8 @@ the first-person view.
   the forge's folder carries first-person frames.
 - **The armour's frames.** A set's frames are named for it (`_Daedric`, `_Chain`, `_Leather`). The fists wear the
   sets of what is worn (`src/combat/fistArmour.js`): a punch the gauntlets', a kick the boots', each record its own.
-  Each is dyed as the paper doll dyes the piece; leather, chain and steel take no dye. With nothing worn, the frames are
+  Each is dyed as the paper doll dyes the piece; leather, chain and steel take no dye, and elven's gold has no grey
+  for a dye to touch. With nothing worn, the frames are
   the leather glove and boot they always were. The atlas is cached by the sets, so changing a piece changes the fists.
 - **The bow's frames.** A bow wears two layers (`src/combat/bowLook.js`): its own type in its metal (`_LongIron`),
   dyed by its metal, and over it the hands in the gauntlets worn (`_HandsIron`, `_Hands` with none), dyed as the

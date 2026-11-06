@@ -289,6 +289,12 @@ def finish(work, ids, names, grade=None):
                 same = (shade[:, 0] == shade[:, 1]) & (shade[:, 1] == shade[:, 2])
                 shade[same, 0] = np.where(shade[same, 0] < 255, shade[same, 0] + 1, 254)
                 px[dark] = shade
+            if g and 'colours' in g:   # a metal in its own colours at that brightness (elven gold): never grey, so no
+                at, colours = g['colours']   # dye touches it
+                colours = np.asarray(colours, dtype=np.float64)
+                px = np.round(np.stack([np.interp(px[:, 0], at, colours[:, c]) for c in range(3)], axis=1))
+                same = (px[:, 0] == px[:, 1]) & (px[:, 1] == px[:, 2])
+                px[same, 0] = np.where(px[same, 0] < 255, px[same, 0] + 1, 254)
             out[m, :3] = np.clip(px, 0, 255).astype(np.uint8)
             continue
         if g and 'ramp' in g:   # brightness share for share, then the reference's own colour at that brightness
