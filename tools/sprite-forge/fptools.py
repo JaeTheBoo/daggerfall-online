@@ -21,6 +21,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import numpy as np  # noqa: E402
 
+import fpcolour  # noqa: E402
 import fpforge  # noqa: E402
 import fpmodel  # noqa: E402
 import fpstage  # noqa: E402
@@ -43,6 +44,19 @@ TOOLS = {
     'rod': {'spec': 'ROD.json', 'records': None, 'light': ('WEAPON08', False), 'grade': ('WEAPON08', False, ('axehead',))},
 }
 W, H = 320, 200
+# each tool's materials graded onto Daggerfall's own tones for their like (its archive, its material): the iron onto the
+# battleaxe's or the warhammer's, the blades onto the long blade's steel, the wood onto a haft's or the staff's. Ours
+# are read off the tool's own render, over every frame it draws; so its shadows fall as deep and its highlights flare
+# as bright as Daggerfall's, whatever light it is drawn in
+TONES = {
+    'woodaxe': {'axehead': ('WEAPON08', 'axehead'), 'haft': ('WEAPON08', 'haft')},
+    'pickaxe': {'axehead': ('PICKAXE', 'axehead'), 'haft': ('PICKAXE', 'haft')},
+    'knife': {'blade': ('WEAPON04', 'blade'), 'staff': ('WEAPON01', 'staff')},
+    'sickle': {'blade': ('WEAPON04', 'blade'), 'haft': ('WEAPON08', 'haft')},
+    'spade': {'axehead': ('WEAPON08', 'axehead'), 'rodwood': ('PICKAXE', 'haft')},
+    'basket': {'wicker': ('PICKAXE', 'haft')},
+    'rod': {'axehead': ('WEAPON08', 'axehead'), 'rodwood': ('PICKAXE', 'haft')},
+}
 
 
 def borrow(tool):
@@ -67,6 +81,37 @@ def borrow(tool):
                 fpforge.RECORD_GRADE.setdefault(r, g)
 
 
+def tones(eye, spec, tool, frames, own):
+    """The tool's own grade (TONES): each material's brightness, or each channel of a wood's, at the grade's shares
+    over the raw render of every frame in `frames` ((record, frame, pose, part)), onto Daggerfall's at the same shares.
+    A tool drawn in the frames of the archive it borrows (`own`, its spec's) takes each frame's own metal tones where
+    Daggerfall's frame has them, so a frame lit dim or bright is as dim or bright as Daggerfall drew it. Answers (the
+    archive's grade, each frame's)."""
+    at = lambda v: fpcolour.rising(np.percentile(v, fpcolour.GRADE_AT)).round(2).tolist()   # noqa: E731
+    seen = {n: {} for n in TONES.get(tool, {}) if n in eye.names}
+    for r, f, pose, part in frames:
+        work = eye.screen(pose, part, raw=True, record=r, frame=f)
+        ids = eye.id_map(pose, part, record=r)
+        for n in seen:
+            seen[n][f'{r}:{f}'] = work[(work[..., 3] > 0) & (ids == eye.names.index(n) + 1)][:, :3].astype(np.float64)
+    whole, each = {}, {}
+    for n, by in seen.items():
+        px = np.concatenate(list(by.values())) if by else np.zeros((0, 3))
+        name, mat = TONES[tool][n]
+        table = json.load(open(os.path.join(SPECS, f'{name}-grade.json')))
+        theirs = table[mat]
+        if len(px) >= 40:
+            whole[n] = ({'lum': [at(px.mean(axis=1)), theirs['lum'][1]]} if 'lum' in theirs
+                        else {'rgb': [[at(px[:, c]), theirs['rgb'][c][1]] for c in range(3)]})
+        if name != own:
+            continue
+        for key, fpx in by.items():   # the frame's own, onto Daggerfall's same frame
+            theirs_f = table.get('frames', {}).get(key, {}).get(mat)
+            if theirs_f and 'lum' in theirs_f and len(fpx) >= 40:
+                each.setdefault(key, {})[n] = {'lum': [at(fpx.mean(axis=1)), theirs_f['lum'][1]]}
+    return whole, each
+
+
 def wield(tool):
     """Put a tool in the place of the weapon it is drawn for (`swap`). Gives back what to restore."""
     swap = TOOLS[tool].get('swap')
@@ -87,16 +132,22 @@ def screens(tool, samples, keyed_only=False):
     held = wield(tool)
     try:
         eye = fpforge.Eye(spec, samples)
-        out = {}
+        drawn = {}
         for r, rec in enumerate(spec['records']):
             if t['records'] is not None and r not in t['records']:
                 continue
             if keyed_only and any(f'{r}:{f}' not in fpforge.FIT for f in range(rec['frames'])):
                 continue   # a preview while the record's poses are still being keyed
             part = fpforge.part_of(spec, rec)
-            out[r] = (rec['state'], [eye.screen(posed(fpforge.FIT[f'{r}:{f}'], spec), part, record=r, frame=f)
-                                     for f in range(rec['frames'])])
-        return out
+            drawn[r] = (rec['state'], [(r, f, posed(fpforge.FIT[f'{r}:{f}'], spec), part) for f in range(rec['frames'])])
+        if tool in TONES:   # graded on its own render, never on the frames of the weapon it stands in for
+            fpforge.RECORD_GRADE.clear()
+            fpforge.FRAME_GRADE.clear()
+            whole, each = tones(eye, spec, tool, [x for _, fs in drawn.values() for x in fs], t['spec'][:-len('.json')])
+            fpforge.GRADE.update(whole)
+            fpforge.FRAME_GRADE.update(each)
+        return {r: (state, [eye.screen(pose, part, record=r, frame=f) for r, f, pose, part in fs])
+                for r, (state, fs) in drawn.items()}
     finally:
         if held:
             fpmodel.WEAPONS[held[0]] = held[1]

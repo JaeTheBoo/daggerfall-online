@@ -172,6 +172,51 @@ def _sheet(F, B):
     return np.concatenate(v), np.concatenate(t)
 
 
+def _frames(C, side=(0.0, 1.0, 0.0)):
+    """A sweep's frame at each of its points: the tangent, the normal and the side (`side`, kept square to the
+    tangent; the normal is the tangent across it)."""
+    C = np.asarray(C, dtype=np.float64)
+    T = np.gradient(C, axis=0)
+    T /= np.maximum(np.linalg.norm(T, axis=1, keepdims=True), 1e-12)
+    B = np.broadcast_to(np.asarray(side, dtype=np.float64), C.shape).copy()
+    B -= (B * T).sum(axis=1, keepdims=True) * T
+    B /= np.maximum(np.linalg.norm(B, axis=1, keepdims=True), 1e-12)
+    return T, np.cross(T, B), B
+
+
+def _prism(C, hn, hb, chamfer=0.3, side=(0.0, 1.0, 0.0), caps=True):
+    """A bar swept along the points `C`, its section a rectangle `hn` by `hb` (half sizes along the normal and the side,
+    a number or one a point) with its corners cut by `chamfer` of the lesser: eight flat faces round it, each its own
+    facet, as a smith's bar is forged, and its ends closed."""
+    C = np.asarray(C, dtype=np.float64)
+    T, N, B = _frames(C, side)
+    n = len(C)
+    hn = np.broadcast_to(np.asarray(hn, dtype=np.float64), (n,))
+    hb = np.broadcast_to(np.asarray(hb, dtype=np.float64), (n,))
+    c = chamfer * np.minimum(hn, hb)
+    cn = np.stack([hn - c, hn, hn, hn - c, -hn + c, -hn, -hn, -hn + c, hn - c], axis=1)
+    cb = np.stack([hb, hb - c, -hb + c, -hb, -hb, -hb + c, hb - c, hb, hb], axis=1)
+    P = C[:, None, :] + cn[..., None] * N[:, None, :] + cb[..., None] * B[:, None, :]
+    v, t = axes._flat(P)
+    v, t = list(v), list(t)
+    if caps:
+        for end, i in enumerate((0, n - 1)):
+            base = len(v)
+            v.extend(P[i, :8].tolist())
+            v.append(C[i].tolist())
+            for j in range(8):
+                a, b = base + j, base + (j + 1) % 8
+                t.append((base + 8, b, a) if end == 0 else (base + 8, a, b))
+    return np.array(v, dtype=np.float64), np.array(t, dtype=np.int64)
+
+
+def _ball(c, r, ring=12):
+    """A ball of radius `r` at `c`, faceted."""
+    a = np.linspace(-0.5 * np.pi, 0.5 * np.pi, ring // 2 + 1)
+    v, t = _lathe(r * np.sin(a), np.maximum(r * np.cos(a), 1e-5), caps=(False, False), ring=ring)
+    return v + np.asarray(c, dtype=np.float64), t
+
+
 def _haft(L, r, below=0.06, flare=0.1):
     """A haft from a little behind the hand to `L` up it, widening a little toward its head."""
     z = np.linspace(-below, L, 14)
@@ -187,24 +232,30 @@ def wood_axe_shape(S):
 
 def wood_axe(S):
     """The Wood-Axe (materials 0 its iron, 1 its wood): the battleaxe's haft, and at the battleaxe's head's middle a
-    felling axe's head - the eye round the haft, one wedge of a bit before it flaring to a long straight edge that
-    hangs into a beard, and a flat poll behind."""
+    felling axe's head - its eye a chamfered block round the haft with the haft's wedge in its top, a flat poll behind,
+    and one wedge of a bit before it, its cheeks falling from a ridge down its middle to a steeper bevel at the edge,
+    the edge long, swept and hanging into a beard. Each face a facet of its own: the lamp finds the cheek, the ridge
+    and the bevel apart."""
     S = wood_axe_shape(S)
     zc = S['haft_len'] + 0.55 * S.get('sock_len', 0.15)
     h, w = S['eye_h'], S['eye_w']
-    d = S['haft_r'] * 2.0 * S['eye_t'] / 2.0
+    d = S['haft_r'] * S['eye_t']
     top = zc + h / 2
-    pieces = [(*_haft(top, S['haft_r']), 1), (*_block((-w / 2, -d, zc - h / 2), (w / 2, d, top)), 0),
-              (*_block((-w / 2 - S['poll'], -d * 1.04, zc - h * 0.44), (-w / 2, d * 1.04, zc + h * 0.44)), 0)]
-    u = np.linspace(0.0, 1.0, 5)[:, None]   # out from the eye to the edge
-    s = np.linspace(0.0, 1.0, 5)[None, :]   # from the foot to the top
-    x = w / 2 + u * S['bit_reach'] + 0.012 * (1.0 - (2.0 * s - 1.0) ** 2) * u
+    pieces = [(*_haft(top + 0.005, S['haft_r']), 1),
+              (*_prism([[0.0, 0.0, zc - h / 2], [0.0, 0.0, top]], w / 2, d, 0.35), 0),
+              (*_prism([[-w / 2 + 0.002, 0.0, zc], [-w / 2 - S['poll'], 0.0, zc]], h * 0.42, d * 1.04, 0.3), 0),
+              (*_block((-w * 0.3, -0.0016, top - 0.002), (w * 0.3, 0.0016, top + 0.008)), 0)]
+    u = np.array([0.0, 0.15, 0.32, 0.5, 0.66, 0.82, 0.91, 1.0])[:, None]   # out from the eye to the edge
+    s_ = np.linspace(0.0, 1.0, 9)[None, :]                                # from the foot to the top
+    x = w / 2 + u * S['bit_reach'] + 0.016 * (1.0 - (2.0 * s_ - 1.0) ** 2) * u ** 2
     lo = zc - h / 2 - S['beard'] * u ** 1.6
     hi = zc + h / 2 + (S['bit_h'] - h - S['beard']) * u ** 1.6
-    z = lo + s * (hi - lo)
-    t = d * (1.0 - u) ** 2.2 + S['bit_t'] / 2   # the cheeks fall away fast from the eye to a thin blade
-    F = np.stack([x + 0 * s, -t + 0 * s, z], axis=-1)
-    B = np.stack([x + 0 * s, t + 0 * s, z], axis=-1)
+    z = lo + s_ * (hi - lo)
+    body = d * (1.0 - np.minimum(u, 0.82) / 0.82 * 0.8) ** 1.6   # the cheeks, falling from the eye
+    t = np.where(u <= 0.82, body, d * 0.2 ** 1.6 * (1.0 - (u - 0.82) / 0.18)) + S['bit_t'] / 2   # the bevel, steeper
+    t = t * (1.0 - 0.35 * np.abs(2.0 * s_ - 1.0))   # a ridge down the bit's middle
+    F = np.stack([x + 0 * s_, -t, z], axis=-1)
+    B = np.stack([x + 0 * s_, t, z], axis=-1)
     pieces.append((*_sheet(F, B), 0))
     return _join(pieces)
 
@@ -217,29 +268,24 @@ def wood_axe_length(S):
 # --- the Pick-Axe ---------------------------------------------------------------------------------------------------
 
 def pick_axe(S):
-    """The Pick-Axe (materials 0 its iron, 1 its wood): a haft, an iron collar under the head, and the head across its
-    top - square in section, each arm curving down to its end: a point before (+X), a chisel behind, wide across."""
+    """The Pick-Axe (materials 0 its iron, 1 its wood): a haft, an iron collar under the head, the eye's boss standing
+    proud round the haft with the haft's wedge in its top, and the head across it - an octagonal bar, its faces flat
+    and its corners cut, each arm curving down to its end: a point before (+X), a chisel behind, wide across."""
     L, R = S['haft_len'], S['head_r']
     zc = L + R
-    pieces = [(*_haft(zc, S['haft_r']), 1),
+    pieces = [(*_haft(zc + R * 1.05, S['haft_r']), 1),
               (*_lathe([L - S['collar_h'], L - S['collar_h'] + 0.004, L - 0.002, L],
-                       S['haft_r'] * np.array([1.12, 1.3, 1.3, 1.15])), 0)]
-    s = np.linspace(-1.0, 1.0, 17)
-    x = s * S['head_len']
-    z = zc - S['droop'] * S['head_len'] * s ** 2
-    k = np.clip((np.abs(s) - 0.14) / 0.86, 0.0, 1.0)   # 0 at the eye, 1 at an arm's end
-    hz = R * np.clip(1.0 - k, np.where(s > 0, 0.06, 0.1), 1.0) ** 0.8          # its height: to a point, or a chisel's edge
-    hy = np.where(s > 0, R * np.clip(1.0 - k, 0.06, 1.0) ** 0.9,             # its width: to the point, or out to the chisel
+                       S['haft_r'] * np.array([1.12, 1.3, 1.3, 1.15])), 0),
+              (*_prism([[0.0, 0.0, L - 0.003], [0.0, 0.0, zc + R * 1.1]], R * 1.3, R * 1.2, 0.4), 0),
+              (*_block((-R * 0.8, -0.0016, zc + R * 1.08), (R * 0.8, 0.0016, zc + R * 1.25)), 0)]
+    s_ = np.linspace(-1.0, 1.0, 23)
+    x = s_ * S['head_len']
+    z = zc - S['droop'] * S['head_len'] * s_ ** 2
+    k = np.clip((np.abs(s_) - 0.12) / 0.88, 0.0, 1.0)   # 0 at the eye, 1 at an arm's end
+    hz = R * np.clip(1.0 - k, np.where(s_ > 0, 0.06, 0.1), 1.0) ** 0.8          # its height: to a point, or the chisel
+    hy = np.where(s_ > 0, R * np.clip(1.0 - k, 0.06, 1.0) ** 0.9,              # its width: to the point, or out wide
                   R + (S['chisel_w'] - R) * k ** 1.5)
-    dz = np.gradient(z, x)
-    nz = 1.0 / np.sqrt(1.0 + dz ** 2)
-    nx = -dz * nz
-    corners = [(-1, -1), (1, -1), (1, 1), (-1, 1), (-1, -1)]
-    P = np.stack([np.stack([x + cz * hz * nx, cy * hy, z + cz * hz * nz], axis=-1) for cy, cz in corners], axis=1)
-    pieces.append((*axes._flat(P), 0))
-    for end in (0, -1):   # each end's face, a quad of its own
-        q = P[end, :4]
-        pieces.append((q, np.array([(0, 1, 2), (0, 2, 3)] if end else [(0, 2, 1), (0, 3, 2)]), 0))
+    pieces.append((*_prism(np.stack([x, np.zeros_like(x), z], axis=1), hz, hy, 0.32), 0))
     return _join(pieces)
 
 
@@ -272,75 +318,90 @@ def pick_from_hammer(S):
 # --- the Skinning Knife ---------------------------------------------------------------------------------------------
 
 def knife(S):
-    """The Skinning Knife (materials 0 its iron, 1 its dark wood): a broad short blade up +Z, its spine (-X) straight and
-    dropping to the point, its edge (+X) swelling into a belly; an iron bolster; a swelling wooden handle below."""
+    """The Skinning Knife (materials 0 its iron, 1 its dark wood, 2 its brass pins): a broad short blade up +Z, its spine
+    (-X) straight and dropping to the point in a swedge, its edge (+X) swelling into a belly, ground in three: a flat
+    from the spine, the grind's bevel, and a narrow edge bevel, each its own facet; an iron bolster; a handle of two
+    wooden scales pinned through with brass; an iron cap at its end."""
     L, W = S['blade_len'], S['blade_w']
-    z = np.linspace(0.0, L, 13)
-    s = z / L
-    edge = W / 2 * (1.0 + S['belly'] * np.sin(np.pi * np.clip(s / 0.85, 0, 1)) ** 2) * np.clip((1.0 - s) / 0.3, 0, 1) ** 0.7
-    spine = -W / 2 + S['drop'] * W * np.clip((s - 0.55) / 0.45, 0, 1) ** 1.8
-    spine = np.where(s > 0.999, 0.0, spine)
-    edge = np.where(s > 0.999, 0.0, edge)
-    t = S['blade_t'] / 2 * (1.0 - 0.7 * s)
-    cols = np.array([0.0, 0.45, 1.0])   # across, the spine to the edge: the flat, then the bevel
+    z = np.linspace(0.0, L, 17)
+    s_ = z / L
+    edge = W / 2 * (1.0 + S['belly'] * np.sin(np.pi * np.clip(s_ / 0.85, 0, 1)) ** 2) * np.clip((1.0 - s_) / 0.3, 0, 1) ** 0.7
+    spine = -W / 2 + S['drop'] * W * np.clip((s_ - 0.55) / 0.45, 0, 1) ** 1.8
+    spine, edge = np.where(s_ > 0.999, 0.0, spine), np.where(s_ > 0.999, 0.0, edge)
+    t = S['blade_t'] / 2 * (1.0 - 0.6 * s_) * (1.0 - 0.55 * np.clip((s_ - 0.6) / 0.4, 0, 1))   # the swedge thins the spine
+    cols = np.array([0.0, 0.5, 0.86, 1.0])   # across, the spine to the edge: the flat, the grind, the edge's bevel
     X = spine[:, None] + cols[None, :] * (edge - spine)[:, None]
-    Y = t[:, None] * np.array([1.0, 1.0, 0.04])[None, :]
+    Y = t[:, None] * np.array([1.0, 0.94, 0.2, 0.03])[None, :]
     Z = np.repeat(z[:, None], len(cols), 1)
-    F = np.stack([X, -Y, Z], axis=-1)
-    B = np.stack([X, Y, Z], axis=-1)
     hl, hr = S['handle_len'], S['handle_r']
-    zh = np.linspace(-hl, -0.008, 9)
-    rh = hr * (0.92 + 0.12 * np.sin(np.pi * (zh + hl) / hl) - 0.05 * ((zh + hl) / hl))
-    return _join([(*_sheet(F, B), 0), (*_lathe([-0.009, -0.006, 0.0, 0.003], hr * np.array([1.05, 1.2, 1.15, 0.9])), 0),
-                  (*_lathe(zh, rh), 1)])
+    zh = np.linspace(-hl, -0.012, 7)
+    swell = 1.0 + 0.1 * np.sin(np.pi * (zh + hl) / hl)
+    pieces = [(*_sheet(np.stack([X, -Y, Z], axis=-1), np.stack([X, Y, Z], axis=-1)), 0),
+              (*_prism([[0.0, 0.0, -0.013], [0.0, 0.0, 0.003]], W * 0.56, S['blade_t'] * 2.4, 0.4), 0),
+              (*_prism(np.stack([np.zeros_like(zh), np.zeros_like(zh), zh], axis=1), hr * 1.15 * swell, hr * 0.78 * swell,
+                       0.45), 1),
+              (*_prism([[0.0, 0.0, -hl - 0.009], [0.0, 0.0, -hl + 0.001]], hr * 1.2, hr * 0.86, 0.45), 0)]
+    for zp in (-0.032, -hl + 0.024):   # the brass pins through both scales
+        pieces.append((*_prism([[0.0, -hr * 0.84, zp], [0.0, hr * 0.84, zp]], 0.0022, 0.0022, 0.4, side=(1.0, 0.0, 0.0)), 2))
+    return _join(pieces)
 
 
 # --- the Sickle -----------------------------------------------------------------------------------------------------
 
 def sickle(S):
-    """The Sickle (materials 0 its iron, 1 its wood): a short wooden handle below the hand, an iron ferrule, a shank up
-    +Z and the crescent sweeping over toward +X and down, its edge on the inside of the curve."""
+    """The Sickle (materials 0 its iron, 1 its wood): a turned wooden handle below the hand, ringed at both ends, an
+    iron ferrule, a shank up +Z and the crescent sweeping over toward +X and down - its spine thick, its face flat, its
+    edge inside the curve bevelled and cut in fine teeth, as a reaping hook's is."""
     R, sh = S['arc_r'], S['shank']
-    th = np.linspace(np.pi, np.pi - S['arc'] * np.pi, 25)
+    th = np.linspace(np.pi, np.pi - S['arc'] * np.pi, 49)
     C = np.array([R, sh])
     zs = np.linspace(0.0, sh, 4)[:-1]
     outer = np.concatenate([np.stack([np.zeros_like(zs), zs], 1), C + R * np.stack([np.cos(th), np.sin(th)], 1)])
     k = np.linspace(0.0, 1.0, len(outer))
     w = S['blade_w'] * (1.0 - k) ** 0.75 + 0.0006
     toward = np.concatenate([np.tile([[1.0, 0.0]], (len(zs), 1)), -np.stack([np.cos(th), np.sin(th)], 1)])
-    inner = outer + toward * w[:, None]
-    cols = np.array([0.0, 0.5, 1.0])
-    XZ = outer[:, None, :] + cols[None, :, None] * (inner - outer)[:, None, :]
-    Y = (S['blade_t'] / 2 * (1.0 - 0.6 * k))[:, None] * np.array([1.0, 1.0, 0.05])[None, :]
+    teeth = np.where((k > 0.25) & (k < 0.95) & (np.arange(len(k)) % 2 == 1), 0.0014, 0.0)   # the serrated edge
+    cols = np.array([0.0, 0.55, 0.84, 1.0])
+    reach = w[:, None] * cols[None, :] - teeth[:, None] * (cols[None, :] == 1.0)
+    XZ = outer[:, None, :] + toward[:, None, :] * reach[..., None]
+    Y = (S['blade_t'] / 2 * (1.0 - 0.6 * k))[:, None] * np.array([1.0, 0.9, 0.22, 0.04])[None, :]
     F = np.stack([XZ[..., 0], -Y, XZ[..., 1]], axis=-1)
     B = np.stack([XZ[..., 0], Y, XZ[..., 1]], axis=-1)
     hl, hr = S['handle_len'], S['handle_r']
-    zh = np.linspace(-hl, -0.01, 8)
-    return _join([(*_sheet(F, B), 0), (*_lathe([-0.026, -0.022, -0.004, 0.0], hr * np.array([1.0, 1.12, 1.12, 0.8])), 0),
-                  (*_lathe(zh, hr * (1.0 + 0.1 * np.sin(np.pi * (zh + hl) / hl))), 1)])
+    zh = np.array([-hl, -hl + 0.004, -hl + 0.007, -hl + 0.011, -hl * 0.5, -0.034, -0.03, -0.027, -0.012])
+    rh = hr * np.array([0.9, 1.08, 0.94, 1.06, 1.14, 1.05, 0.93, 1.04, 1.0])   # turned: a ring at each end
+    return _join([(*_sheet(F, B), 0), (*_lathe([-0.028, -0.024, -0.004, 0.0], hr * np.array([1.0, 1.14, 1.14, 0.8])), 0),
+                  (*_lathe(zh, rh), 1)])
 
 
 # --- the Spade ------------------------------------------------------------------------------------------------------
 
 def spade(S):
-    """The Spade (materials 0 its iron, 1 its pale ash): a haft from the hand to an iron socket strapped up it, and the
-    blade below the socket's foot, flat across but dished a little, its face toward +Y, its edge at the far end."""
+    """The Spade (materials 0 its iron, 1 its pale ash): a haft from the hand to an iron socket strapped up it and
+    riveted, and the blade below the socket's foot, dished a little across: a raised frog down its back from the socket,
+    its top folded into a tread to stand on, and a bevel at its edge."""
     L, W, D = S['haft_len'], S['blade_w'], S['blade_len']
-    pieces = [(*_haft(L + 0.02, S['haft_r'], flare=0.05), 1),
-              (*_lathe([L - S['socket'], L - S['socket'] + 0.01, L, L + 0.03],
+    top = L + 0.03
+    pieces = [(*_haft(top - 0.01, S['haft_r'], flare=0.05), 1),
+              (*_lathe([L - S['socket'], L - S['socket'] + 0.01, L, top],
                        S['haft_r'] * np.array([1.1, 1.25, 1.35, 1.6])), 0)]
-    for y in (-1.0, 1.0):   # the straps up the haft's faces
-        pieces.append((*_block((-0.008, y * S['haft_r'] * 0.95 - 0.002, L - S['socket'] - 0.03),
-                               (0.008, y * S['haft_r'] * 0.95 + 0.002, L)), 0))
-    u = np.linspace(-1.0, 1.0, 7)[None, :]   # across
-    v = np.linspace(0.0, 1.0, 6)[:, None]    # along, from the shoulders to the edge
+    for y in (-1.0, 1.0):   # the straps flat on the haft's faces, and their rivets
+        yy = y * (S['haft_r'] + 0.0008)
+        pieces.append((*_prism([[0.0, yy, L - S['socket'] - 0.03], [0.0, yy, L]], 0.006, 0.0012, 0.3), 0))
+        for zr in (L - S['socket'] - 0.018, L - S['socket'] + 0.02):
+            pieces.append((*_ball((0.0, yy + y * 0.0012, zr), 0.0017, ring=8), 0))
+    u = np.linspace(-1.0, 1.0, 9)[None, :]                              # across
+    v = np.array([0.0, 0.12, 0.3, 0.5, 0.7, 0.88, 0.95, 1.0])[:, None]  # along, from the shoulders to the edge
     x = u * W / 2 * (0.94 + 0.06 * (1.0 - v))
-    z = L + 0.03 + v * D
+    z = top + v * D
     y = -S['dish'] * (1.0 - u ** 2) + 0 * v
-    t = S['blade_t'] / 2 * (1.0 - 0.7 * v)
+    t = S['blade_t'] / 2 * np.where(v <= 0.88, 1.0 - 0.4 * v, (1.0 - 0.4 * 0.88) * (1.0 - (v - 0.88) / 0.12) * 0.9 + 0.1)
+    frog = 0.007 * np.clip(1.0 - np.abs(u) / 0.32, 0.0, 1.0) * np.clip(1.0 - v / 0.5, 0.0, 1.0)
     F = np.stack([x + 0 * v, y - t, z + 0 * u], axis=-1)
-    B = np.stack([x + 0 * v, y + t, z + 0 * u], axis=-1)
+    B = np.stack([x + 0 * v, y + t + frog, z + 0 * u], axis=-1)
     pieces.append((*_sheet(F, B), 0))
+    pieces.append((*_prism([[-W / 2 * 0.96, 0.0, top + 0.0015], [W / 2 * 0.96, 0.0, top + 0.0015]], 0.0025, 0.0045, 0.45,
+                           side=(0.0, 1.0, 0.0)), 0))   # the tread, folded along the top
     return _join(pieces)
 
 
@@ -351,21 +412,38 @@ def spade_length(S):
 # --- the Basket -----------------------------------------------------------------------------------------------------
 
 def basket(S):
-    """The Basket (material 0 its wicker): a bowl round +Z, wider at its rim than its base, its wall `wall` thick, a
-    rolled rim, and a handle arched over it from side to side (across X). Its root is the base's middle."""
+    """The Basket (materials 0 its wicker, 1 an apple's skin, 2 a mushroom's flesh, 3 a leaf): a bowl round +Z, wider at
+    its rim than its base, its wall `wall` thick; a rolled rim and a handle arched over it from side to side (across X),
+    both bound round in withies; and in it the day's finds - apples, a mushroom and a few leaves. Its root is the
+    base's middle."""
     z = np.linspace(0.0, S['depth'], 7)
     r = S['base_r'] + (S['rim_r'] - S['base_r']) * (z / S['depth']) ** 0.8
-    outer = _lathe(z, r, caps=(True, False), ring=24)
+    outer = _lathe(z, r, caps=(True, False), ring=28)
     inner = _lathe(z[::-1] + S['wall'] * np.r_[np.zeros(len(z) - 1), 1.0][::-1], r[::-1] - S['wall'],
-                   caps=(False, True), ring=24)
-    a = np.linspace(0.0, 2 * np.pi, 25)
+                   caps=(False, True), ring=28)
+    a = np.linspace(0.0, 2 * np.pi, 97)
     rim = np.stack([np.cos(a) * (S['rim_r'] - S['wall'] / 2), np.sin(a) * (S['rim_r'] - S['wall'] / 2),
                     np.full_like(a, S['depth'])], 1)
-    b = np.linspace(0.0, np.pi, 17)
-    arch = np.stack([np.cos(b) * (S['rim_r'] - S['wall']), np.zeros_like(b),
-                     S['depth'] + S['handle_h'] * np.sin(b)], 1)
-    return _join([(*outer, 0), (*inner, 0), (*_tube(rim, S['wall'] * 0.75), 0),
-                  (*_tube(arch, S['handle_r']), 0)])
+    b = np.linspace(0.0, np.pi, 61)
+    arch = np.stack([np.cos(b) * (S['rim_r'] - S['wall']), np.zeros_like(b), S['depth'] + S['handle_h'] * np.sin(b)], 1)
+    bound = lambda n, k: 1.0 + 0.22 * np.abs(np.sin(np.linspace(0.0, k * np.pi, n)))   # noqa: E731 - the withies' turns
+    pieces = [(*outer, 0), (*inner, 0), (*_tube(rim, S['wall'] * 0.8 * bound(len(a), 48)), 0),
+              (*_tube(arch, S['handle_r'] * bound(len(b), 30)), 0)]
+    fill = S['depth'] - 0.012   # the finds lie a little under the rim
+    for x, y, rr in ((0.035, 0.03, 0.03), (-0.04, 0.018, 0.028), (0.006, -0.05, 0.029)):
+        pieces.append((*_ball((x, y, fill), rr), 1))
+    mx, my = -0.005, -0.01   # the mushroom: its stem, and its cap over it
+    sv, st = _lathe(fill + np.array([-0.012, 0.012]), np.array([0.008, 0.007]), ring=10)
+    cap = np.linspace(0.0, 0.5 * np.pi, 5)
+    cv, ct = _lathe(fill + 0.012 + 0.018 * np.sin(cap), np.maximum(0.03 * np.cos(cap), 1e-4), caps=(True, False), ring=14)
+    pieces += [(sv + np.array([mx, my, 0.0]), st, 2), (cv + np.array([mx, my, 0.0]), ct, 2)]
+    for ang, (x, y) in ((0.4, (0.055, -0.01)), (2.2, (-0.06, -0.035)), (4.0, (-0.01, 0.06))):   # a few leaves
+        c, sn = math.cos(ang), math.sin(ang)
+        L, Wd = 0.05, 0.018
+        q = np.array([[0, 0], [L * 0.4, Wd], [L, 0], [L * 0.4, -Wd]])
+        pts = np.stack([x + q[:, 0] * c - q[:, 1] * sn, y + q[:, 0] * sn + q[:, 1] * c, fill + 0.01 + q[:, 0] * 0.25], 1)
+        pieces.append((pts, np.array([(0, 1, 2), (0, 2, 3)]), 3))
+    return _join(pieces)
 
 
 def basket_length(S):
@@ -388,22 +466,37 @@ def rod_spine(S, n=40):
 
 
 def rod(S):
-    """The Fishing Rod (materials 0 its iron rings, 1 the rod's wood, 2 the grip's cord, 3 the line): the grip round the
-    hand, the rod tapering to its tip, bent as its pose asks, rings along it, and the line from the tip `line_len` long
-    toward (`line_x`, `line_y`, `line_z`) in the rod's frame, sagging a little."""
+    """The Fishing Rod (materials 0 its iron, 1 the rod's wood, 2 the grip's cord, 3 the line): the grip round the hand,
+    bound in close turns of cord, an iron cap at its butt, a wooden spool on its side with the line wound on it, the rod
+    tapering to its tip in two lengths joined by an iron ferrule, bent as its pose asks, iron rings along it and at its
+    tip, and the line from the tip `line_len` long toward (`line_x`, `line_y`, `line_z`) in the rod's frame, sagging."""
     C, r = rod_spine(S)
     g = S['grip_len']
-    pieces = [(*_lathe(np.linspace(-g * 0.8, g * 0.2, 8), S['grip_r'] * np.array([0.9, 1.0, 1.05, 1.05, 1.0, 1.0, 0.95, 0.85])), 2),
+    zg = np.linspace(-g * 0.8, g * 0.2, 41)
+    rg = S['grip_r'] * (0.97 + 0.07 * np.abs(np.sin(zg * np.pi / 0.006))) * np.where(zg > g * 0.15, 0.9, 1.0)
+    pieces = [(*_lathe(zg, rg), 2),
+              (*_lathe([-g * 0.8 - 0.016, -g * 0.8 - 0.012, -g * 0.8 + 0.002],
+                       S['grip_r'] * np.array([0.8, 1.12, 1.08])), 0),
               (*_tube(C, r, ring=8), 1)]
+    sx = S['grip_r'] + 0.012   # the spool on the grip's side, its axis along the rod
+    for zz, rr, m in (((-0.07, -0.066, -0.026, -0.022), (0.016, 0.016, 0.016, 0.016), 1),
+                      ((-0.066, -0.026), (0.0075, 0.0075), 1), ((-0.06, -0.032), (0.0105, 0.0105), 3)):
+        v, t = _lathe(np.array(zz), np.array(rr), ring=12)
+        pieces.append((v + np.array([sx, 0.0, 0.0]), t, m))
+    for z0 in (-0.064, -0.028):   # the spool's two iron straps to the grip
+        pieces.append((*_block((S['grip_r'] * 0.6, -0.002, z0 - 0.003), (sx, 0.002, z0 + 0.003)), 0))
+    mid = len(C) // 2
+    pieces.append((*_tube(C[mid] + np.array([[0, 0, -0.012], [0, 0, 0.012]]), r[mid] * 1.5, ring=8), 0))   # the ferrule
     for k in range(1, int(S.get('rings', 0)) + 1):
         i = int(round(k / (S['rings'] + 1) * (len(C) - 1)))
-        pieces.append((*_tube(C[i] + np.array([[0, 0, -0.004], [0, 0, 0.004]]), r[i] * 1.9, ring=8), 0))
+        pieces.append((*_tube(C[i] + np.array([[0, 0, -0.004], [0, 0, 0.004]]), r[i] * 2.1, ring=8), 0))
     tip = C[-1]
+    pieces.append((*_tube(tip + np.array([[0, 0, -0.008], [0, 0, 0.0]]), r[-1] * 2.4, ring=8), 0))   # the tip's ring
     d = np.array([S.get('line_x', 0.0), S.get('line_y', 0.0), S.get('line_z', -1.0)])
     d /= max(np.linalg.norm(d), 1e-9)
-    s = np.linspace(0.0, 1.0, 12)[:, None]
-    sag = np.array([0.0, 0.0, -1.0]) * 0.06 * S.get('line_out', 1.0) * np.sin(np.pi * s)
-    line = tip + d * S.get('line_len', 1.5) * s + sag
+    s_ = np.linspace(0.0, 1.0, 12)[:, None]
+    sag = np.array([0.0, 0.0, -1.0]) * 0.06 * S.get('line_out', 1.0) * np.sin(np.pi * s_)
+    line = tip + d * S.get('line_len', 1.5) * s_ + sag
     pieces.append((*_tube(line, S['line_r'], ring=5), 3))
     return _join(pieces)
 
@@ -476,10 +569,14 @@ def palette():
         'cord': materials.plain('cord', (0.09, 0.05, 0.03), rough=0.95),
         'line': materials.plain('line', (0.1, 0.09, 0.07), rough=0.8),   # dark: it reads against the water and the sky
         'wicker': wicker(),
+        'brass': materials.plain('brass', (0.5, 0.34, 0.1), rough=0.35, spec=0.6),
+        'apple': materials.plain('apple', (0.42, 0.05, 0.03), rough=0.4, spec=0.5),
+        'mushroom': materials.plain('mushroom', (0.6, 0.48, 0.32), rough=0.8),
+        'leaf': materials.plain('leaf', (0.1, 0.22, 0.05), rough=0.7),
     }
 
 
-CLASSES = {'rodwood': 1, 'cord': 1, 'line': 1, 'wicker': 1}
+CLASSES = {'rodwood': 1, 'cord': 1, 'line': 1, 'wicker': 1, 'brass': 1, 'apple': 1, 'mushroom': 1, 'leaf': 1}
 SHAPES = {'pickaxe': PICK, 'knife': KNIFE, 'sickle': SICKLE, 'spade': SPADE, 'basket': BASKET, 'rod': ROD}
 # a rod's own joints, each frame's (name, the fit's step, its bounds, the prior's unit, its rest): its bend, and where
 # its line runs from the tip, in the rod's frame
@@ -513,7 +610,7 @@ def weapons():
         'pickaxe': {'parts': {'pick': pick_axe}, 'mats': ('axehead', 'haft'), 'shape': PICK,
                     'length': lambda S, part: pick_length(S), 'girth': lambda S, part: 2 * S['head_len'],
                     'root_r': lambda S, part: S['haft_r'], 'wide_far': True},
-        'knife': {'parts': {'knife': knife}, 'mats': ('blade', 'staff'), 'shape': KNIFE,
+        'knife': {'parts': {'knife': knife}, 'mats': ('blade', 'staff', 'brass'), 'shape': KNIFE,
                   'length': lambda S, part: S['blade_len'], 'girth': lambda S, part: S['blade_w'],
                   'root_r': lambda S, part: S['handle_r']},
         'sickle': {'parts': {'sickle': sickle}, 'mats': ('blade', 'haft'), 'shape': SICKLE,
@@ -522,7 +619,7 @@ def weapons():
         'spade': {'parts': {'spade': spade}, 'mats': ('axehead', 'rodwood'), 'shape': SPADE,
                   'length': lambda S, part: spade_length(S), 'girth': lambda S, part: S['blade_w'],
                   'root_r': lambda S, part: S['haft_r'], 'wide_far': True},
-        'basket': {'parts': {'basket': basket}, 'mats': ('wicker',), 'shape': BASKET,
+        'basket': {'parts': {'basket': basket}, 'mats': ('wicker', 'apple', 'mushroom', 'leaf'), 'shape': BASKET,
                    'length': lambda S, part: basket_length(S), 'girth': lambda S, part: 2 * S['rim_r'],
                    'root_r': lambda S, part: S['base_r']},
         'rod': {'parts': {'rod': rod}, 'mats': ('axehead', 'rodwood', 'cord', 'line'), 'shape': ROD,
