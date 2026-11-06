@@ -9,6 +9,7 @@ import { MovementShadow } from './shadow.js';
 import { interiorKeyParts } from './interiors.js';
 import { boundStats } from './character.js';
 import { RoomFoes } from './foes.js';
+import { sheetOpened } from './spells.js';
 import { standLootSeat } from './loot.js';
 import { standSheet, sheetLevel } from './sheet.js';
 
@@ -64,6 +65,8 @@ export function seatPlayer({ rooms, conn, roomKey, who, hello, seatOf = null, lo
       room.foes ??= new RoomFoes({ level, log, onGrant: (grant) => rooms.onGrant?.(grant), kept: room.kept });
       // The seat's level rolls its rest's encounter, as the player's own rest rolls it.
       seat.level = read?.record?.level ?? sheetLevel(who);
+      // A Spell Reflection the record saved runs its rounds from the welcome on.
+      sheetOpened(seat.sheet, clock());
       standLootSeat(seat, { who, read, asked: !!seatOf });
       room.foes.stand(seat.level).catch((e) => log(`foes: ${roomKey} did not stand: ${e?.message ?? e}`));
       room.foes.owed = true;

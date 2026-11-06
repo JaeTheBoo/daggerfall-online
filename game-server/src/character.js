@@ -80,7 +80,7 @@ export async function recordStats(saveText, { arena2 = null } = {}) {
   const live = motorStats(entity);
   // A Jump spell in the save is the client's to say it moves under, as free movement.
   const jump = jumpSpeedMultiplier(entity) - (isEnhancedJumping(entity) ? JUMP_SPELL_MULTIPLIER : 0);
-  const { book, dropped, held } = heldBook(entity.spells, spellsByIndex);
+  const { book, dropped, held } = heldBook(entity.spells, spellsByIndex, entity);
   entity.spells = book;
   entity.peer = true;
   const lootSpent = validBonusRecord(snap?.modData?.[ROOM_BONUS_SAVE_VENDOR]);

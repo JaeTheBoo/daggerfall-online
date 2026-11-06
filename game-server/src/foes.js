@@ -321,8 +321,12 @@ export class RoomFoes {
       }
       this._animate(f, dt, swung, body, nowMs);
     }
-    this.shots.step(dt, bodies);
-    this.spells.step(nowMs, dt);
+    // The held effects' rounds run though the shots' step throws: the room's guard still hears of the throw.
+    try {
+      this.shots.step(dt, bodies);
+    } finally {
+      this.spells.step(nowMs, dt);
+    }
   }
 
   /**

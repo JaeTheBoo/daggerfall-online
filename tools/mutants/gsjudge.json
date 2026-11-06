@@ -1,0 +1,249 @@
+[
+  {
+    "name": "GSJUDGE-reflect-unrolled",
+    "file": "game-server/src/spells.js",
+    "old": "if (rf === 0 && e && (e.type > -1 || e.key) && dice100(chance, this.room.rolls())) rf = 1;",
+    "new": "if (rf === 0 && e && (e.type > -1 || e.key)) rf = 1;",
+    "tests": [
+      "test/server/gameserver_judge.test.js",
+      "test/server/gameserver_ownpowers.test.js"
+    ]
+  },
+  {
+    "name": "GSJUDGE-reflect-word-for-any-harm",
+    "file": "game-server/src/spells.js",
+    "old": "    if (rf !== 1) return;\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_judge.test.js",
+      "test/server/gameserver_spellguard.test.js"
+    ]
+  },
+  {
+    "name": "GSJUDGE-own-chance-sure",
+    "file": "game-server/src/spells.js",
+    "old": "  return k !== 1 ? Math.min(100, Math.round(chance * k)) : chance;\n}\n\n/** When a Spell Reflection",
+    "new": "  return 100;\n}\n\n/** When a Spell Reflection",
+    "tests": [
+      "test/server/gameserver_judge.test.js"
+    ]
+  },
+  {
+    "name": "GSJUDGE-saved-never-ends",
+    "file": "game-server/src/spells.js",
+    "old": " && !a.heldItem && nowMs < savedUntil(sheet, a, nowMs);",
+    "new": " && !a.heldItem;",
+    "tests": [
+      "test/server/gameserver_judge.test.js"
+    ]
+  },
+  {
+    "name": "GSJUDGE-state-by-socket",
+    "file": "game-server/src/spells.js",
+    "old": "const casterKeyOf = (seat) => (seat.account == null ? seat : `${seat.account}\\n${seat.ci ?? ''}`);",
+    "new": "const casterKeyOf = (seat) => seat;",
+    "tests": [
+      "test/server/gameserver_judge.test.js"
+    ]
+  },
+  {
+    "name": "GSJUDGE-characters-never-forgotten",
+    "file": "game-server/src/spells.js",
+    "old": "      if (this.seats.size < SPELL_MEMORY_MOST && (nowMs - s.heardMs <= SPELL_MEMORY_MS || nowMs < s.mirror.until)) break;\n      this.seats.delete(key);\n",
+    "new": "      if (this.seats.size < SPELL_MEMORY_MOST && (nowMs - s.heardMs <= SPELL_MEMORY_MS || nowMs < s.mirror.until)) break;\n",
+    "tests": [
+      "test/server/gameserver_judge.test.js"
+    ]
+  },
+  {
+    "name": "GSJUDGE-recast-takes-the-new-chance",
+    "file": "game-server/src/spells.js",
+    "old": "      if (nowMs >= s.mirror.until) {\n",
+    "new": "      if (true) {\n",
+    "tests": [
+      "test/server/gameserver_judge.test.js"
+    ]
+  },
+  {
+    "name": "GSJUDGE-saved-incumbent-passed-over",
+    "file": "game-server/src/spells.js",
+    "old": "        const saved = (sheet.activeEffects ?? []).find((a) => savedWard(sheet, a, nowMs) && !a.bundleAlly && !a.bundleDuel);",
+    "new": "        const saved = null;",
+    "tests": [
+      "test/server/gameserver_judge.test.js"
+    ]
+  },
+  {
+    "name": "GSJUDGE-worn-chance-sure",
+    "file": "game-server/src/spells.js",
+    "old": "best = Math.max(best, chanceValue(fx, sheet.level ?? 1));",
+    "new": "best = 100;",
+    "tests": [
+      "test/server/gameserver_judge.test.js"
+    ]
+  },
+  {
+    "name": "GSJUDGE-cast-spends-before-the-cap",
+    "file": "game-server/src/spells.js",
+    "old": "    if (ranged && this.flight?.refuses?.(seat)) return this._refuse(s, 'a room full of missiles');\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_judge.test.js",
+      "test/server/gameserver_spells.test.js"
+    ]
+  },
+  {
+    "name": "GSJUDGE-flight-throw-unguarded",
+    "file": "game-server/src/missiles.js",
+    "old": "        try {\n          this._fly(flight, dt, foes, seats);\n        } catch (e) {\n          this._fault(flight, e);\n        }\n",
+    "new": "        this._fly(flight, dt, foes, seats);\n",
+    "tests": [
+      "test/server/gameserver_judge.test.js"
+    ]
+  },
+  {
+    "name": "GSJUDGE-refusal-uncounted",
+    "file": "game-server/src/missiles.js",
+    "old": "    if (this.live.length < this.perRoom || this.owned.has(owner)) return false;\n    this.refused++;\n",
+    "new": "    if (this.live.length < this.perRoom || this.owned.has(owner)) return false;\n",
+    "tests": [
+      "test/server/gameserver_judge.test.js",
+      "test/server/gameserver_spells.test.js"
+    ]
+  },
+  {
+    "name": "GSJUDGE-rounds-stop-on-a-throw",
+    "file": "game-server/src/foes.js",
+    "old": "    try {\n      this.shots.step(dt, bodies);\n    } finally {\n      this.spells.step(nowMs, dt);\n    }\n",
+    "new": "    this.shots.step(dt, bodies);\n    this.spells.step(nowMs, dt);\n",
+    "tests": [
+      "test/server/gameserver_judge.test.js"
+    ]
+  },
+  {
+    "name": "GSJUDGE-shot-spends-before-the-cap",
+    "file": "game-server/src/shots.js",
+    "old": "    if (this.flights.refuses(seat)) return this._refuse(seat, s, 'a room full of shots');\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_judge.test.js"
+    ]
+  },
+  {
+    "name": "GSJUDGE-technique-draws",
+    "file": "game-server/src/shots.js",
+    "old": "const drawMs = technique ? 0 : Math.min(",
+    "new": "const drawMs = Math.min(",
+    "tests": [
+      "test/server/gameserver_judge.test.js"
+    ]
+  },
+  {
+    "name": "GSJUDGE-technique-keeps-the-clock",
+    "file": "game-server/src/shots.js",
+    "old": "    s.drawnMs = nowMs;\n    // A bow's own shot",
+    "new": "    if (!technique) s.drawnMs = nowMs;\n    // A bow's own shot",
+    "tests": [
+      "test/server/gameserver_judge.test.js"
+    ]
+  },
+  {
+    "name": "GSJUDGE-client-says-real",
+    "file": "game-server/src/shots.js",
+    "old": "    const summoned = !this._spend(seat, s, bow, shot.summoned);\n",
+    "new": "    const summoned = shot.summoned;\n    this._spend(seat, s, bow, shot.summoned);\n",
+    "tests": [
+      "test/server/gameserver_judge.test.js"
+    ]
+  },
+  {
+    "name": "GSJUDGE-past-the-count-lodges",
+    "file": "game-server/src/shots.js",
+    "old": "    if (s.spent < s.arrows + s.kept) {\n",
+    "new": "    if (s.spent >= 0) {\n",
+    "tests": [
+      "test/server/gameserver_judge.test.js"
+    ]
+  },
+  {
+    "name": "GSJUDGE-conjured-spends",
+    "file": "game-server/src/shots.js",
+    "old": "    if (seat.sheetFrom !== 'record' || conjured) return false;\n",
+    "new": "    if (seat.sheetFrom !== 'record') return false;\n",
+    "tests": [
+      "test/server/gameserver_judge.test.js"
+    ]
+  },
+  {
+    "name": "GSJUDGE-never-sold-carried",
+    "file": "game-server/src/spellBook.js",
+    "old": "get(whatItDoes(spell)), sheet, true) ?? heldMadeSpell(spell);",
+    "new": "get(whatItDoes(spell)), sheet) ?? heldMadeSpell(spell);",
+    "tests": [
+      "test/server/gameserver_judge.test.js"
+    ]
+  },
+  {
+    "name": "GSJUDGE-book-mark-kept",
+    "file": "game-server/src/spellBook.js",
+    "old": "  if (alike.includes(spell) || !isSignatureSpell(spell)) return spell;\n",
+    "new": "  return spell;\n",
+    "tests": [
+      "test/server/gameserver_judge.test.js"
+    ]
+  },
+  {
+    "name": "GSJUDGE-gain-on-the-dead",
+    "file": "src/scenes/gsMagicHost.js",
+    "old": "      if (!(entity?.health > 0)) return;\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_judge.test.js"
+    ]
+  },
+  {
+    "name": "GSJUDGE-reflect-word-unasked",
+    "file": "src/scenes/gsMagicHost.js",
+    "old": "if (harm.rf === 1 && landed?.reflected) send(",
+    "new": "if (landed?.reflected) send(",
+    "tests": [
+      "test/server/gameserver_spellguard.test.js"
+    ]
+  },
+  {
+    "name": "GSJUDGE-verdict-unread",
+    "file": "src/scenes/gsMagicHost.js",
+    "old": "const verdict = harm.rf != null ? { reflectVerdict: harm.rf === 1 } : null;",
+    "new": "const verdict = null;",
+    "tests": [
+      "test/server/gameserver_spellguard.test.js"
+    ]
+  },
+  {
+    "name": "GSJUDGE-client-rolls-anyway",
+    "file": "src/systems/effects.js",
+    "old": "if (fc > 0 && (ctx.reflectVerdict ?? dice100(fc, rolls()))) {",
+    "new": "if (fc > 0 && dice100(fc, rolls())) {",
+    "tests": [
+      "test/server/gameserver_judge.test.js"
+    ]
+  },
+  {
+    "name": "GSJUDGE-wire-any-verdict",
+    "file": "src/net/gsWire.js",
+    "old": "if (frame.rf != null && (frame.sp == null || (frame.rf !== 0 && frame.rf !== 1))) return null;",
+    "new": "if (frame.rf != null && frame.sp == null) return null;",
+    "tests": [
+      "test/server/gameserver_judge.test.js"
+    ]
+  },
+  {
+    "name": "GSJUDGE-wire-verdict-on-a-blow",
+    "file": "src/net/gsWire.js",
+    "old": "if (frame.rf != null && (frame.sp == null || (frame.rf !== 0 && frame.rf !== 1))) return null;",
+    "new": "if (frame.rf != null && frame.rf !== 0 && frame.rf !== 1) return null;",
+    "tests": [
+      "test/server/gameserver_judge.test.js"
+    ]
+  }
+]

@@ -2,9 +2,10 @@
 // foes; what lingers on a foe runs its rounds here; and a foe that casts decides and casts here. Each rule is the
 // client's own module run on the server's bodies: the cost, the touch and the area, the save chain and the effects.
 // A missile flies on the room's flight core (spellFlight.js), which hands each landing back here (`landAt`, `foeLandAt`).
-import { calculateCastCost } from '../../src/systems/spellcost.js';
-import { applySpell, isSpellReflectionEffect, rollDuration } from '../../src/systems/effects.js';
-import { tellSpellLanded } from '../../src/systems/spell/spellPower.js';
+import { calculateCastCost, castSchool } from '../../src/systems/spellcost.js';
+import { applySpell, isSpellReflectionEffect, rollDuration, chanceValue } from '../../src/systems/effects.js';
+import { tellSpellLanded, schoolMult } from '../../src/systems/spell/spellPower.js';
+import { dice100 } from '../../src/combat/formulas.js';
 import { near } from '../../src/systems/loot/lootPowers.js';
 import { equipTableOf } from '../../src/systems/equip.js';
 import { itemEnchantments, ENCHANTMENT_TYPES } from '../../src/systems/enchantments.js';
@@ -40,10 +41,38 @@ export const ROUNDS_AT_ONCE = 12;
 const TOUCH_NEAR_M = TOUCH_RANGE + 4;
 /** A sight line's end above a seat's feet, as the room's own sight lines run. */
 const CHEST_M = 1;
-/** How long a foe's spell sent to a seat may be answered by the seat's reflection of it. */
+/** How long a foe's spell the server reflected off a seat waits for the seat's client to say its chain reached the reflection. */
 export const REFLECT_WINDOW_MS = 5000;
-/** The foes' spells kept per seat for a reflection to answer. */
+/** The reflected spells kept per seat for its client's word to answer. */
 const SENT_SPELLS_KEPT = 8;
+/** How long a room keeps a character's spell state once it is not heard of, and its judged reflection has ended. */
+export const SPELL_MEMORY_MS = REFLECT_WINDOW_MS;
+/** The most characters' spell state a room keeps; past it the least lately heard goes first. */
+export const SPELL_MEMORY_MOST = 256;
+
+/** The key a seat's spell state is kept by: its account and its record's character, or the seat alone. */
+const casterKeyOf = (seat) => (seat.account == null ? seat : `${seat.account}\n${seat.ci ?? ''}`);
+
+/** When the server first saw each record's sheet: a Spell Reflection the record saved runs its rounds from then. */
+const opened = new WeakMap();
+/** Notes the time a seat's sheet opened, if it had none; answers the time it holds. */
+export function sheetOpened(sheet, nowMs) {
+  let at = opened.get(sheet);
+  if (at === undefined) opened.set(sheet, (at = nowMs));
+  return at;
+}
+
+/** A self cast's Spell Reflection chance, as the client's landing freezes it: its school past 100 on the caster. */
+function ownWardChance(sheet, spell, e, level) {
+  const chance = chanceValue(e, level);
+  const k = schoolMult(sheet, sheet, castSchool(sheet, spell, e), { self: true });
+  return k !== 1 ? Math.min(100, Math.round(chance * k)) : chance;
+}
+
+/** When a Spell Reflection the record saved runs out: its rounds left, from the time the server first saw the sheet. */
+const savedUntil = (sheet, a, nowMs) => sheetOpened(sheet, nowMs) + (Number.isFinite(a.roundsRemaining) ? a.roundsRemaining : 0) * ROUND_MS;
+/** Whether an entry the record saved is a Spell Reflection still running at `nowMs`. */
+const savedWard = (sheet, a, nowMs) => a?.kind === 'spellReflection' && !a.ended && !a.heldItem && nowMs < savedUntil(sheet, a, nowMs);
 
 /** The spell a cast names in a book: the one at its place when the key agrees, else the first with its key, else null. */
 export function bookSpell(book, k, h) {
@@ -59,9 +88,6 @@ const tookOf = (r, before) => {
   const d = Number.isFinite(r?.damage) ? r.damage : 0;
   return Number.isFinite(before) ? Math.max(0, Math.min(d, before)) : d;
 };
-/** Whether a spell holds a Spell Reflection effect. */
-const reflects = (spell) => (spell?.effects ?? []).some((e) => e && isSpellReflectionEffect(e));
-
 export class RoomSpells {
   /** @param {any} room the RoomFoes whose foes the spells land on. */
   constructor(room) {
@@ -71,8 +97,9 @@ export class RoomSpells {
     /** The door its missiles fly through (spellFlight.js): `spell({ seat, shot, land })` and `foeSpell(...)`. Null in a
      *  room with no flight core: there a seat's missile flies nowhere and no foe casts at range. */
     this.flight = null;
-    /** Per seat: its cast bank, its magicka meter, its counts and the foes' spells lately sent it. */
-    this.seats = new WeakMap();
+    /** Per character (casterKeyOf): its cast bank, its magicka meter, its counts, its judged reflection and the foes'
+     *  spells the server lately reflected off it, the least lately heard first. */
+    this.seats = new Map();
     /** Each seat by the sheet it casts from, so a round names the seat whose effect it is. */
     this.casters = new WeakMap();
     /** The foes that hold an effect. Only they run rounds, so a room with none pays nothing. */
@@ -81,10 +108,29 @@ export class RoomSpells {
     this.roundAt = -Infinity;
   }
 
+  /**
+   * The seat's spell state, kept by its character, so a socket that joins again finds its bank and the reflection it
+   * cast as it left them. A room forgets a character not heard of for SPELL_MEMORY_MS once its judged reflection ended.
+   */
   _seat(seat, nowMs) {
-    let s = this.seats.get(seat);
-    if (!s) this.seats.set(seat, (s = { bank: { n: CAST_BANK, at: nowMs }, sheet: null, magicka: 0, cast: 0, landed: 0, refused: 0, short: 0, past: 0, sent: [], reflectUntil: -Infinity, unreflected: 0 }));
+    const key = casterKeyOf(seat);
+    let s = this.seats.get(key);
+    if (s) this.seats.delete(key);
+    else {
+      this._forget(nowMs);
+      s = { bank: { n: CAST_BANK, at: nowMs }, sheet: null, magicka: 0, cast: 0, landed: 0, refused: 0, short: 0, past: 0, sent: [], mirror: { chance: 0, until: -Infinity }, unreflected: 0, heardMs: nowMs };
+    }
+    s.heardMs = Math.max(s.heardMs, nowMs);
+    this.seats.set(key, s);
     return s;
+  }
+
+  /** The characters not heard of for SPELL_MEMORY_MS whose judged reflection ended let go, and the least lately heard past SPELL_MEMORY_MOST. */
+  _forget(nowMs) {
+    for (const [key, s] of this.seats) {
+      if (this.seats.size < SPELL_MEMORY_MOST && (nowMs - s.heardMs <= SPELL_MEMORY_MS || nowMs < s.mirror.until)) break;
+      this.seats.delete(key);
+    }
   }
 
   _refuse(s, why) {
@@ -96,11 +142,12 @@ export class RoomSpells {
    * A seat's cast, as its `cast` frame names it (gsWire.js readGsCast): the spell at `k` in its record's book with the
    * key `h`, aimed down `d` from the eye `e`. A spell bought or made since the record was saved is the one the frame
    * carries (spellBook.js carriedSpell), counted and logged as past the record. A seat with no record casts nothing.
-   * The cast must come no quicker than the cast floor allows, and its cost is spent from the record's magicka. A cast
-   * past what the meter holds is counted and logged, not refused. Self lands nothing here, nor a touch whose frame
-   * says it met a body the server does not run (`o`). Touch and area land now, and a missile goes to the flight core,
-   * which refuses one in a room full of others' flights. Each landing of one cast shares one token, `{ cost }`, as
-   * the client's release does. Answers `{ landed }`, `{ flew }` or `{ refused }`.
+   * A missile in a room full of others' flights is refused first, before the bank or the meter is touched. The cast
+   * must come no quicker than the cast floor allows, and its cost is spent from the record's magicka. A cast past
+   * what the meter holds is counted and logged, not refused. Self lands nothing here, nor a touch whose frame says it
+   * met a body the server does not run (`o`). Touch and area land now, and a missile goes to the flight core. Each
+   * landing of one cast shares one token, `{ cost }`, as the client's release does. Answers `{ landed }`, `{ flew }`
+   * or `{ refused }`.
    */
   cast(seat, cast, nowMs = this.room.nowMs) {
     const s = this._seat(seat, nowMs);
@@ -112,13 +159,15 @@ export class RoomSpells {
     const carried = !spell && servedRecord(seat.sheet);
     if (carried) spell = carriedSpell(cast, cast.h, this.book, seat.sheet);
     if (!spell) return this._refuse(s, 'not in the book');
+    const ranged = spell.rangeType === 2 || spell.rangeType === 4;
+    if (ranged && this.flight?.refuses?.(seat)) return this._refuse(s, 'a room full of missiles');
     if (!take(s.bank, nowMs, 1 / CAST_FLOOR_S, CAST_BANK)) return this._refuse(s, 'too soon');
     if (carried && s.past++ === 0) this.room.log(`spells: ${seat.name ?? '?'} in ${this.room.key} cast ${spell.name || spell.index}, past its record's book`);
     const token = { cost: this._spend(seat, s, spell) };
     s.cast++;
     const level = castingLevel(seat.sheet);
     const eye = this._eye(m.pos, cast.e);
-    if (spell.rangeType === 0) return this._self(s, spell, level, nowMs);
+    if (spell.rangeType === 0) return this._self(seat, s, spell, level, nowMs);
     if (spell.rangeType === 1 && cast.o) return { landed: 0 };
     if (spell.rangeType === 1) {
       const f = this._touch(eye, cast.d);
@@ -133,20 +182,29 @@ export class RoomSpells {
       s.landed += struck.length;
       return { landed: struck.length };
     }
-    if (spell.rangeType !== 2 && spell.rangeType !== 4) return this._refuse(s, 'no range');
+    if (!ranged) return this._refuse(s, 'no range');
     if (!this.flight?.spell) return { flew: false };
     const shot = { n: cast.n, spell, level, place, token, from: eye, dir: cast.d };
-    if (!this.flight.spell({ seat, shot, land: (hit) => this.landAt(seat, shot, hit) })) return this._refuse(s, 'a room full of missiles');
-    return { flew: true };
+    return { flew: !!this.flight.spell({ seat, shot, land: (hit) => this.landAt(seat, shot, hit) }) };
   }
 
   /**
-   * A seat's self cast, which its client lands. A Spell Reflection in it is kept for its duration at the cast's level,
-   * as a source the seat's reflection of a foe's spell may answer from.
+   * A seat's self cast, which its client lands. A Spell Reflection in it is judged as the client's landing keeps one
+   * (effects.js renewRounds): onto a live one of the seat's own, judged here or saved on its record, it renews the
+   * rounds and the chance stands; else it holds the chance the cast froze, for the cast's rounds.
    */
-  _self(s, spell, level, nowMs) {
+  _self(seat, s, spell, level, nowMs) {
     for (const e of spell.effects ?? []) {
-      if (e && isSpellReflectionEffect(e)) s.reflectUntil = Math.max(s.reflectUntil, nowMs + rollDuration(e, level) * ROUND_MS);
+      if (!e || !isSpellReflectionEffect(e)) continue;
+      const rounds = rollDuration(e, level);
+      if (rounds <= 0) continue;
+      if (nowMs >= s.mirror.until) {
+        const sheet = seat.sheet;
+        const saved = (sheet.activeEffects ?? []).find((a) => savedWard(sheet, a, nowMs) && !a.bundleAlly && !a.bundleDuel);
+        s.mirror.chance = saved ? (Number.isFinite(saved.chance) ? saved.chance : 0) : ownWardChance(sheet, spell, e, level);
+        s.mirror.until = saved ? savedUntil(sheet, saved, nowMs) : -Infinity;
+      }
+      s.mirror.until = Math.max(s.mirror.until, nowMs + rounds * ROUND_MS);
     }
     return { landed: 0 };
   }
@@ -407,27 +465,39 @@ export class RoomSpells {
     return !!pickTouchTarget(from, [d[0] / len, d[1] / len, d[2] / len], [body], (p) => this.room.sees(from, p));
   }
 
-  /** A foe's spell at a seat: one `harm` frame naming the spell and its level, which the seat's client lands. It is kept a while for the seat's reflection to answer. */
+  /**
+   * A foe's spell at a seat: one `harm` frame naming the spell and its level, which the seat's client lands. When the
+   * server sees a Spell Reflection on the seat it rolls it here, each effect's chance in turn, as DFU's chain meets
+   * them, and the frame says whether the spell reflects (`rf`). One it reflected is kept a while for the seat's word.
+   */
   _harm(seat, f, spell) {
-    seat.send?.({ t: 'harm', i: f.i, dmg: 0, sp: spell.index, sl: f.entity.level, ...(f.enc ? { xs: 1 } : {}) });
-    const sent = this._seat(seat, this.room.nowMs).sent;
-    sent.push({ f, spell, at: this.room.nowMs });
-    if (sent.length > SENT_SPELLS_KEPT) sent.shift();
+    const nowMs = this.room.nowMs;
+    const s = this._seat(seat, nowMs);
+    const chance = this._wardChance(seat, s, nowMs);
+    let rf = -1;
+    if (chance > 0) {
+      rf = 0;
+      for (const e of spell.effects ?? []) if (rf === 0 && e && (e.type > -1 || e.key) && dice100(chance, this.room.rolls())) rf = 1;
+    }
+    seat.send?.({ t: 'harm', i: f.i, dmg: 0, sp: spell.index, sl: f.entity.level, ...(f.enc ? { xs: 1 } : {}), ...(rf >= 0 ? { rf } : {}) });
+    if (rf !== 1) return;
+    s.sent.push({ f, spell, at: nowMs });
+    if (s.sent.length > SENT_SPELLS_KEPT) s.sent.shift();
   }
 
   /**
-   * A seat's word that its player reflected foe `back.i`'s spell `back.sp` (gsWire.js readGsReflect). It must answer a
-   * `harm` the server sent this seat for that spell of that foe in the last REFLECT_WINDOW_MS, and answers each once.
-   * The server must see a reflection on the seat (`_reflects`), else the word is refused and counted. The spell then
-   * lands on its caster, as the client's reflection lands one. Answers whether it landed.
+   * A seat's word that its client's chain reached the reflection the server rolled for foe `back.i`'s spell `back.sp`
+   * (gsWire.js readGsReflect). It must answer a `harm` the server reflected (`rf`) for this seat in the last
+   * REFLECT_WINDOW_MS, and answers each once. Any other word, for a foe that stands, is refused, counted and logged
+   * once. The spell then lands on its caster, as the client's reflection lands one. Answers whether it landed.
    */
   reflect(seat, back, nowMs = this.room.nowMs) {
     const s = this._seat(seat, nowMs);
     const f = back.xs ? this.room.rest.get(back.i) : this.room.foes[back.i];
-    const at = f ? s.sent.findIndex((x) => x.f === f && x.spell.index === back.sp && nowMs - x.at <= REFLECT_WINDOW_MS) : -1;
-    if (at < 0 || f.dead) return false;
-    if (!this._reflects(seat, s, nowMs)) {
-      if (s.unreflected++ === 0) this.room.log(`spells: ${seat.name ?? '?'} in ${this.room.key} reflected a spell with no reflection the server sees`);
+    if (!f || f.dead) return false;
+    const at = s.sent.findIndex((x) => x.f === f && x.spell.index === back.sp && nowMs - x.at <= REFLECT_WINDOW_MS);
+    if (at < 0) {
+      if (s.unreflected++ === 0) this.room.log(`spells: ${seat.name ?? '?'} in ${this.room.key} reflected a spell the server did not reflect`);
       return false;
     }
     const { spell } = s.sent.splice(at, 1)[0];
@@ -438,20 +508,22 @@ export class RoomSpells {
   }
 
   /**
-   * Whether the server sees a Spell Reflection on a seat: a self cast of one it judged, still in its duration; an
-   * item the record holds that casts one while held; or one in the record's live effects.
+   * The Spell Reflection chance the server sees on a seat, the best of its sources, as the client's chain takes the
+   * best live one: a self cast it judged, in its rounds; one the record saved, for the rounds it had left; and each
+   * worn item that casts one while held, at the record's level and with no school, as the client's held cast lands.
    */
-  _reflects(seat, s, nowMs) {
-    if (nowMs < s.reflectUntil) return true;
+  _wardChance(seat, s, nowMs) {
+    let best = nowMs < s.mirror.until ? s.mirror.chance : 0;
     const sheet = seat.sheet;
-    if (!sheet) return false;
-    if ((sheet.activeEffects ?? []).some((a) => a?.kind === 'spellReflection' && !a.ended)) return true;
+    if (!sheet) return best;
+    for (const a of sheet.activeEffects ?? []) if (savedWard(sheet, a, nowMs) && Number.isFinite(a.chance) && a.chance > best) best = a.chance;
     for (const item of sheet.equip ? equipTableOf(sheet) : []) {
       for (const e of (item && itemEnchantments(item)) ?? []) {
-        if (e.type === ENCHANTMENT_TYPES.CastWhenHeld && reflects(this.book?.get(e.param))) return true;
+        if (e.type !== ENCHANTMENT_TYPES.CastWhenHeld) continue;
+        for (const fx of this.book?.get(e.param)?.effects ?? []) if (fx && isSpellReflectionEffect(fx)) best = Math.max(best, chanceValue(fx, sheet.level ?? 1));
       }
     }
-    return false;
+    return Math.min(100, best);
   }
 
   /** A foe's area spell going off at `at`: every seat the room stepped and every foe but `skip` in the sphere, no wall between. */
@@ -476,7 +548,7 @@ export class RoomSpells {
       for (const f of struck) this._strike(f, seat, shot.spell, shot.level, shot.place, shot.token);
       n = struck.length;
     }
-    const s = this.seats.get(seat);
+    const s = this.seats.get(casterKeyOf(seat));
     if (s) s.landed += n;
     return n;
   }
@@ -493,7 +565,7 @@ export class RoomSpells {
 
   /** A seat's casts in this room, for its leave line, or '' for a seat that cast none. */
   summary(seat) {
-    const s = this.seats.get(seat);
+    const s = this.seats.get(casterKeyOf(seat));
     return s ? `${s.cast} casts, ${s.landed} landed, ${s.refused} refused${s.short ? `, ${s.short} past the record's magicka` : ''}${s.past ? `, ${s.past} past the record's book` : ''}${s.unreflected ? `, ${s.unreflected} reflections refused` : ''}` : '';
   }
 }

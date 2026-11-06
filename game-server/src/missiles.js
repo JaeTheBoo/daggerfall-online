@@ -131,11 +131,12 @@ class FoeCells {
  */
 
 export class Flights {
-  /** @param {{ collider: any, perOwner?: number, perRoom?: number }} deps the room's walls */
-  constructor({ collider, perOwner = FLIGHTS_PER_OWNER_MAX, perRoom = FLIGHTS_PER_ROOM_MAX }) {
+  /** @param {{ collider: any, perOwner?: number, perRoom?: number, log?: ((line: string) => void)|null }} deps the room's walls and log */
+  constructor({ collider, perOwner = FLIGHTS_PER_OWNER_MAX, perRoom = FLIGHTS_PER_ROOM_MAX, log = null }) {
     this.collider = collider;
     this.perOwner = perOwner;
     this.perRoom = perRoom;
+    this.log = log;
     /** @type {Flight[]} in launch order, so the oldest is first */
     this.live = [];
     this.owned = new Map();
@@ -143,6 +144,8 @@ export class Flights {
     this.dropped = 0;
     this.refused = 0;
     this.tested = 0;
+    /** Flights whose own step threw, each ended alone. */
+    this.faults = 0;
     // A step's start as sweepFrom shapes it: the collider rides it, so no contact reaches through a wall.
     this._from = Object.assign([0, 0, 0], collider?.raycast ? { collider } : {});
     // The same start with no walls: a trail's places are weighed by their shapes first, and only the nearest by a ray.
@@ -158,6 +161,16 @@ export class Flights {
 
   get size() {
     return this.live.length;
+  }
+
+  /**
+   * Whether a launch by `owner` would be refused now: the room is full, and the owner holds none of its flights. One
+   * it would is counted as a refused launch, so its caller refuses the shot before it spends anything on it.
+   */
+  refuses(owner) {
+    if (this.live.length < this.perRoom || this.owned.has(owner)) return false;
+    this.refused++;
+    return true;
   }
 
   /**
@@ -200,10 +213,7 @@ export class Flights {
     return flight;
   }
 
-  /**
-   * Takes every flight of `owner` out of the air, as for a seat that left. Called between steps, never from a handler.
-   * It scans the whole list: a step that threw leaves its ended flights in it, and those end once.
-   */
+  /** Takes every flight of `owner` out of the air, as for a seat that left. Called between steps, never from a handler. */
   forget(owner) {
     let kept = 0;
     for (let k = 0; k < this.live.length; k++) {
@@ -238,6 +248,7 @@ export class Flights {
   /**
    * One tick of every flight. `foes` are the room's foe records (each `ai` with feet, height and radius, and its
    * `trail`); `seats` the bodies of the seats that stand, as `{ seat, feet, height }`; `collider` the room's walls now.
+   * A flight whose own step throws ends there (`_fault`), and the others fly on: the list is kept whole either way.
    */
   step(dt, foes, seats, collider = this.collider) {
     this.collider = collider;
@@ -247,10 +258,25 @@ export class Flights {
     let w = 0;
     for (let r = 0; r < this.live.length; r++) {
       const flight = this.live[r];
-      if (!flight.dead) this._fly(flight, dt, foes, seats);
+      if (!flight.dead) {
+        try {
+          this._fly(flight, dt, foes, seats);
+        } catch (e) {
+          this._fault(flight, e);
+        }
+      }
       if (!flight.dead) this.live[w++] = flight;
     }
     this.live.length = w;
+  }
+
+  /** A flight's step threw, in its handler or its walls: it ends with no handler of its own, counted, and the first is logged. */
+  _fault(flight, e) {
+    this._bodies.fill(null);
+    if (this.faults++ === 0) this.log?.(`flights: a flight's step threw and the flight ended: ${String(e?.stack ?? e).split('\n').slice(0, 2).join(' | ')}`);
+    if (flight.dead) return;
+    flight.onEnd = null;
+    this._end(flight, 'fault');
   }
 
   _fly(flight, dt, foes, seats) {

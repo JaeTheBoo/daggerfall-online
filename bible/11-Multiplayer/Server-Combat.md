@@ -270,11 +270,18 @@ drew the puppet. A foe's flight (`rewind` false) meets a foe only where it stand
 struck nearest first, a seat and a foe alike, so none is struck through another. The owner's handler says what a
 contact does, so a spell's missile flies the same way (A spell in flight, below).
 
-**The caps.** One owner keeps at most `FLIGHTS_PER_OWNER_MAX` flights in the air, and a room
-`FLIGHTS_PER_ROOM_MAX`. Past either cap the launching owner's own oldest drops, so no owner's shot ends another's.
-A full room refuses an owner that holds none of its flights and counts it (`refused`), and the seat's shot is
-refused for a room full of shots. A seat that left has its flights taken out of the air before the next step
-(`forget`), and a contact for it lands nothing. Its Volley's shafts still to fall never loose.
+**A flight that throws.** A flight whose own step throws, in its handler or its walls, ends there with no handler
+of its own (`_fault`). The core counts it (`faults`), logs the first, and flies the others on, each once. The
+room's foes then run their held effects' rounds even when the shots' step throws (`RoomFoes.step`), and the throw
+still reaches the room's guard.
+
+**The caps.** One owner keeps at most `FLIGHTS_PER_OWNER_MAX` flights in the air, and a room `FLIGHTS_PER_ROOM_MAX`.
+Past either cap the launching owner's own oldest drops, so no owner's shot ends another's. A full room refuses an
+owner that holds none of its flights and counts it (`refused`). A seat's shot and cast ask first (`refuses`), so one
+refused for a room full of shots or missiles takes nothing from the bank, sets no cooldown, starts no draw's clock
+and spends no round or magicka. A Volley's later shaft that a full room refuses when it falls is counted, and its
+round is given back. A seat that left has its flights taken out of the air before the next step (`forget`), and a
+contact for it lands nothing. Its Volley's shafts still to fall never loose.
 
 **The broad phase.** While flights are live, each tick lays the foes on a grid of `CELL_M` cells on the ground,
 once: each foe goes in every cell its body and its trail cross. A step asks the grid for the foes in the cells it
@@ -299,10 +306,12 @@ socket with 4002. `game-server/src/shots.js` `RoomShots.loose` then judges it:
 - **The point.** The shot leaves within `SHOT_FROM_SLACK_M` of the believed eye, with no wall between.
 - **The rate.** A seat banks `SHOT_BANK` shots, refilled one every `SHOT_FLOOR_S`: a bow's release at the classic
   rate, the quickest the shared weapon machine allows.
-- **The draw.** The draw the shot claims is held to the time since the seat's last shot that was no technique's,
-  plus `SHOT_CLOCK_SLACK_MS`, and to the longest hold the bow machine allows. A draw of 0 is the instant shot,
-  which a bow looses when it is not set to draw and release (the default), and a technique's. Roleplay & Realism's
-  draw rule leaves it whole, as on the client.
+- **The draw.** The draw the shot claims is held to the time since the seat's last shot, plus
+  `SHOT_CLOCK_SLACK_MS`, and to the longest hold the bow machine allows. A technique has no draw: the client's bow
+  machine is cut for it (`techniqueStrike`), so the server rolls its draw as 0, whatever the shot claims. Every
+  shot starts the draw's clock again, a technique's too, as the client's `lastDrawMs` does. A draw of 0 is also the
+  instant shot, which a bow looses when it is not set to draw and release (the default). Roleplay & Realism's draw
+  rule leaves it whole, as on the client.
 - **BOW-FAST.** A bow's own shot carries its stacks and its bow's pull, as the client stamps them (`bowShotStamp`):
   the stacks count on the server's own gap since the seat's last such shot, with no slack. A technique's shaft and
   a gun's ball carry neither, and leave the stacks and their clock as they stood.
@@ -327,18 +336,19 @@ which rounds were conjured. The client sends it with the first shaft and no fram
 believed feet and in the eye's sight at the centre's own height, so none falls on a storey below through the floor.
 It takes one shot from the bank. It then flies the shafts `volleyShafts` gives
 (`src/combat/technique/volleyFall.js`), the fall the client's runner looses, on the server's walls and the
-believed feet. The first leaves at once and each other at its time after it. Each spends a round.
+believed feet. The first leaves at once and each other at its time after it. Each spends a round (The rounds,
+below).
 
 **A Piercing Shot** flies at its technique's speed. Its handler answers false while `techniquePierces` says it
 flies on, so it strikes each foe on its lane once, up to its number. A technique's shaft is weighed by
 `scaleBlowDamage` and `blowMult`, and carries no BOW-FAST stacks or pull, as on the client.
 
-**The roll.** A shot that meets a foe is rolled with `playerArrowDamage` (`src/combat/arrowFlight.js`), the
-client's own shaft formula, from the seat's sheet, the held bow, the claimed draw and the hand, with the seat's
-martial path (below). BOW-FAST and the bow's pull then weigh a bow's own shot, as on the client (`bowFastDamage`).
-It lands as a melee blow lands, and the arrow lodges in the
-foe's pack through the client's `lodgeShaft`. The client still flies its own shaft, so the arrow is seen and its
-blood and sound play there. The blow that shaft lands is dropped (`gsFoesHost.js`).
+**The roll.** A shot that meets a foe is rolled with `playerArrowDamage` (`src/combat/arrowFlight.js`), the client's
+own shaft formula, from the seat's sheet, the held bow, the claimed draw and the hand, with the seat's martial path
+(below). BOW-FAST and the bow's pull then weigh a bow's own shot, as on the client (`bowFastDamage`). It lands as a
+melee blow lands. A shaft that spent a round (The rounds, below) lodges in the foe's pack through the client's
+`lodgeShaft`. The client still flies its own shaft, so the arrow is seen and its blood and sound play there. The
+blow that shaft lands is dropped (`gsFoesHost.js`).
 
 **A seat's paths.** `game-server/src/seatRolls.js` imports `src/systems/martialPowers.js` and `arcanePowers.js`,
 so every room worker that rolls has the paths' powers registered. A record's sheet is its player's own (`ownPowers`,
@@ -354,9 +364,13 @@ the judged pack (`wa[1]` 1), and that bow stands at Iron at most, as a claimed b
 blade, a bow the pack lacks, or no signed bow is refused. A record's piece the shared rolls cannot read, a line on
 it that is no object, is passed over (`wellFormed`), and logged once for the seat.
 
-**The rounds.** The server counts a record seat's arrows: those its record held, and one for each shaft a foe's
-`harm` gave it. It never sees an arrow picked up, so a shot past the count is logged once and still flown. A sheet
-a character joins again with counts afresh.
+**The rounds.** The server counts a record seat's real rounds for its bow (`realRoundsOf`): the ammunition its
+record's pack held, never a conjured or a quest one, and one for each shaft a foe's `harm` gave it. Each shaft
+spends one, and only a shaft that spent one lodges: the server sets `summoned` from its count, never from the
+client's word. A shot the client says was conjured (`s`) spends none and lodges none, since the server cannot see
+a round conjured since the save. A shot past the count is still flown, as one conjured, and logged once: the
+record does not hold a stack bought or picked up since its save, so a refusal would fail an honest seat. A seat
+with no record spends and lodges none. A sheet a character joins again with counts afresh.
 
 **A foe's shot.** A foe with a bow looses at its sprite's shaft frame. The shaft leaves from `enemyArrowOrigin`
 and takes the client's aim (`arrowAimDirection`) at the middle of the hunted seat's believed body, lower for a
@@ -396,6 +410,9 @@ spells come from it. A seat with no record has no spells, so it casts nothing on
 - A spell that does what a known spell does stands as the record keeps it. A known spell is one of SPELLS.STD's or
   a mod's, or a ready-made one: Resurrection, Shared Cartography, a path's signature spell or Balyna's Healing
   Touch.
+- A record's spell that names a path's signature (its `path` and `index`) is the save's word. It is the known
+  spell it does for the record: its own path's signature first, else one that is no path's, else the record's
+  with no path's mark. So a mark on a stock spell calls no path's rider.
 - Any other is a made spell, held to the spell maker's limits. It may hold one to three effects the maker offers.
   Each number goes to at most its spinner's most (`spinnerRange`), and to no less than 0. Its range and element
   must be ones its effects allow. It keeps its name, its icon and its record's key (`bookKey`).
@@ -412,9 +429,11 @@ a book that changed since its save still finds it.
 carries its spell too (`carriedPart`): `s`, a stock spell's index, or `m`, a made spell's numbers. The server takes
 it only for a seat with a record, and only when the book holds no spell with the key. A stock one must be the
 spell at that index with that key, and one the shops sell (`soldInShops`), never one of the game's own `!` spells.
-A made one must make that key. It is the known spell it does, else it is held as the book holds a made spell
-(`carriedSpell`). The server logs the first cast past the record and counts each one in the seat's leave line. The
-server refuses a cast:
+
+**A made spell carried.** A made one must make that key. It is the spell the shops sell that does what it does, else
+it is held as the book holds a made spell (`carriedSpell`). So one that does what a `!` spell does is held to the
+maker's limits, and refused where the maker could not make it, as for Lycanthropy and Blood Leech. The server logs
+the first cast past the record and counts each one in the seat's leave line. The server refuses a cast:
 
 - **not in the book**: the book holds no spell with that key and the frame carries none the server takes, or there
   is no record.
@@ -424,19 +443,25 @@ server refuses a cast:
 
 **A path's own spell.** Two paths' signature spells can do the same: Aegis Bolt and Chain Lightning, and Rift Lance,
 Shadow Bolt, Dawnbolt and Siphon Life. A carried one is the caster's own path's, else a known spell that is no
-path's, else it is held as made. So a signature spell keeps its path, and only its caster's path's rider answers it.
+path's, else it is held as made, and so is a record's (The book, above). So a signature spell keeps its path,
+and only its caster's path's rider answers it.
 
 **The cost.** A cast's cost is `calculateCastCost` at the online prices, from the seat's sheet. It comes off a
-meter that starts at the record's magicka. The meter refuses nothing and does not fill again: the record's magicka
-is the client's last save, and the client still spends its own. The server counts each cast past the meter, logs
-the first, and names the count in the seat's leave line.
+meter that starts at the record's magicka. The meter refuses nothing and does not fill again, since the client
+fills its pool in ways the server never sees. A rested hour gives back an eighth of the pool, as DFU's
+`CalculateSpellPointRecoveryRate` does, and online every career rests its magicka back. A rested hour takes
+`REST_WAIT_PER_HOUR`, 0.75 s, so an empty pool fills in about 6 s of a rest the client judges. Potions, Spell
+Absorption, the paths' passives and an item used for its spell give back more. A meter that refused would refuse
+honest casts. The server counts each cast past the meter, logs the first, and names the count in the leave line.
 
 **Where it lands.** The eye is the client's while it stands within `EYE_SLACK_M` of the believed body's eye, with
 no wall between the two. Else it is the believed body's. A touch, an area around the caster and a missile all
 leave from that eye.
 
-- **Self**: on the player, on the client. The server lands nothing. It keeps when a Spell Reflection in it ends,
-  at the cast's level, as a source a reflection may answer from (A reflection, below).
+- **Self**: on the player, on the client. The server lands nothing. A Spell Reflection in it is judged as the
+  client's landing keeps one (`renewRounds`): onto a live one of the seat's own, judged or saved, it renews the
+  rounds and the chance stands. Else it holds the chance the cast froze, its school past 100 on the caster, for the
+  cast's rounds (A reflection, below).
 - **Touch**: `pickTouchTarget` (`src/systems/spellcast.js`) down the aim, against each foe within `TOUCH_NEAR_M`,
   at its place now and along its trail, with a clear line from the eye. A frame that says its touch met a body
   the server does not run (`o`) lands on none of its foes.
@@ -502,12 +527,23 @@ through the dungeon's `servedFoeBlow`. The reasons: the player's live buffs, res
 client, not in the record. The effects over time a spell starts must run in the player's own list. The melee
 riders land this way too, and the client lands its own health.
 
-**A reflection.** A foe's spell the player reflects goes up in a `reflect` frame naming the foe and the spell. The
-server lands it on that foe once, as the client's reflection lands one. It answers only a `harm` with that spell of
-that foe, sent to that seat in the last `REFLECT_WINDOW_MS`. The server must also see a reflection on the seat
-(`_reflects`): a self cast of a Spell Reflection it judged, before its end; an item the record holds that casts one
-while held; or one in the record's live effects. Else the word is refused, and the server logs the first and counts
-each in the leave line. The client lands nothing on the foe's puppet (`served`).
+**A reflection.** The server rolls a seat's Spell Reflection as it sends a foe's spell (`_harm`). The chance is
+the best one the server sees on the seat (`_wardChance`): a self cast it judged, in its rounds; one the record
+saved, for the rounds it had left from the welcome (`sheetOpened`); and each worn item that casts one while held,
+at the record's level and with no school. It rolls that chance for each effect in turn, as DFU's `TryReflection`
+meets them, and the `harm` frame carries the verdict: `rf` 1 or 0. Where the server sees none, the frame carries
+no `rf`. The client's chain takes the verdict in place of its own roll (`reflectVerdict`).
+
+**The word.** A spell the server reflected goes up in a `reflect` frame once the client's chain reached the
+reflection, naming the foe and the spell. The server lands it on that foe once, as the client's reflection lands
+one. It answers only a `harm` it reflected, with that spell of that foe, sent to that seat in the last
+`REFLECT_WINDOW_MS`. Any other word is refused: the server logs the first and counts each in the leave line. The
+client lands nothing on the foe's puppet (`served`).
+
+**A seat's spell state.** Its cast bank, its meter, its judged reflection and the spells reflected off it are
+kept by its account and its record's character, as its shot clocks are, so a seat that joins again finds them. A
+room forgets a character not heard of for `SPELL_MEMORY_MS` once its judged reflection ended, and keeps at most
+`SPELL_MEMORY_MOST`.
 
 **The client.** `src/scenes/gsMagicHost.js` is wired by `gsShadowHost.js`, so no host grows. While the server runs
 the room's foes, it opens `src/systems/servedCasts.js` to the cast engine (`src/scenes/hostMagic.js`):
@@ -522,10 +558,11 @@ the room's foes, it opens `src/systems/servedCasts.js` to the cast engine (`src/
   the puppet's middle at the body the stream names, this player or a peer. The drawn missile lands nothing: it
   passes its caster by, and stops on another foe only for an area at range. Its spell comes in the `harm` frame.
 
-A `harm` frame with `sp` lands the foe's spell, and sends `reflect` when the player reflects it. One with `bk` and
-`bh` lands the player's own spell at that place, else the first spell with that key. A spell the client does not
-know is dropped. A `gain` frame lands once. With no game server the door stays shut, and the cast engine lands every
-spell on the client.
+A `harm` frame with `sp` lands the foe's spell, with the server's verdict where it carries `rf`, and sends `reflect`
+when the chain reflected a spell the server reflected. One with `bk` and `bh` lands the player's own spell at that
+place, else the first spell with that key. A spell the client does not know is dropped. A `gain` frame lands once,
+and never on a player who is dead: the server holds no seat's health, so it cannot hold the frame back. With no game
+server the door stays shut, and the cast engine lands every spell on the client.
 
 **A spell in flight.** `game-server/src/spellFlight.js` `spellFlight` is `RoomSpells.flight`, the door to the
 room's `Flights`, the ones the shots fly on (Shots, above). A missile flies at `MISSILE_SPEED`, with the client's
@@ -533,7 +570,7 @@ missile radius and life, and meets a wall from its middle, as the client's spell
 
 - **A seat's** (`flight.spell`) leaves the cast's eye down its aim. It strikes the room's foes, the rest
   encounters among them. A single target lands on the foe it meets through `RoomSpells.landAt`, as a touch lands.
-  A room full of others' flights refuses the cast (`a room full of missiles`).
+  A room full of others' flights refuses the cast first (`a room full of missiles`), so it spends nothing.
 - **A foe's** (`flight.foeSpell`) leaves its middle, aimed once as it leaves at the middle of the hunted seat's
   believed body: the client's aim for a caster's missile. It strikes the seats, never its caster, and meets a foe
   only where it stands now (`rewind` false). A single target lands on the first seat it meets, which gets one
@@ -680,10 +717,10 @@ The frames go over the game server's own socket. The relay carries none of them.
 | `hit` | up | `i` the layout foe, `kind` melee. With `xs` 1, `i` is a rest encounter's number. The server refuses a `hit` of kind arrow or spell. |
 | `shot` | up | `n` the shot's number, 1 to `GS_SHOT_ID_MAX`; `o` the point it leaves; `d` its unit aim; `dr` the bow's draw in ms, at most `GS_SHOT_DRAW_MS_MAX`; `w` the bow as [template, material]; `s` 1 for a conjured arrow. `tc` a technique: `i` its id, and for a Volley `c` the disc's centre, `n` its shafts (at most `GS_SHOT_SHAFTS_MAX`), `r` the turn, 0 to 1, and `m` the conjured rounds, one bit a shaft. |
 | `cast` | up | a player's release: `n` the cast's number, `k` the spell's place in the record's book, `h` its key (`spellKey`), `e` the eye, `d` the aim. A spell at range flies from the judged eye down `d`, on the server. `o` 1 for a touch that met a body the server does not run. `s` a stock spell's index, or `m` a made spell (`r` its range, `e` its element, `f` each real effect's numbers), for a spell past the record. |
-| `reflect` | up | `i` the foe (`xs` 1 for a rest encounter) and `sp` the spell of its that the player reflected. |
+| `reflect` | up | `i` the foe (`xs` 1 for a rest encounter) and `sp` the spell of its that the server reflected, once the player's chain reached the reflection. |
 | `rest` | up | `rs`, a rest's ask as the act frame carries it: `t` the species, `lo` and `hi` the band, `v` the sight test, `f` the feet, `y` the yaw and `s` the spot the asker's placement found, which the server does not read. |
 | `id` | up | `id`, the player's relay id, when it is no longer the one the hello named. The seat answers to it from then on. |
-| `harm` | down | to the struck seat alone: `i` the foe, `dmg` the damage it dealt (0 a miss), `far` 1 when the swing did not reach, `mh` each monster hit that set off its rider (at most `GS_HARM_HITS_MAX`), `pt` the poison its blade dosed, `bp` the body part it struck. `xs` 1 when the foe is a rest encounter. `k` is `arrow` for a foe's shaft, with `ra` 1 when its arrow is the seat's. A spell carries `sp`, the foe's spell's index, or `bk` and `bh`, the place and key of the player's own spell the foe reflected, and `sl`, the level it was cast at. |
+| `harm` | down | to the struck seat alone: `i` the foe, `dmg` the damage it dealt (0 a miss), `far` 1 when the swing did not reach, `mh` each monster hit that set off its rider (at most `GS_HARM_HITS_MAX`), `pt` the poison its blade dosed, `bp` the body part it struck. `xs` 1 when the foe is a rest encounter. `k` is `arrow` for a foe's shaft, with `ra` 1 when its arrow is the seat's. A spell carries `sp`, the foe's spell's index, or `bk` and `bh`, the place and key of the player's own spell the foe reflected, and `sl`, the level it was cast at. A foe's spell carries `rf` where the server rolled the player's Spell Reflection: 1 it reflects, 0 it does not. |
 | `gain` | down | what the player's spell gave back: `h` health, `f` fatigue and `m` magicka, each at most `GS_GAIN_MAX`. `r` a path in `GS_RIDERS` whose rider lands its bundle on the player, `rn` its magnitude. |
 | `claim` | up | `w`, the room word a client says to the room's host about one container (`claimWord`): `k` the container (`loot:`, `corpse:` or `enc:` and its number, up to five digits), its terms, `h` the base's signature, `q` its takes (each `{ id, p, n, tm }`, `p` a base place, or `sp` in its place for a stored piece's id), `a` its puts, and `bq` its takes of its own bonus, each `{ id, bp, n, tm, bh }` with `bp` the place and `bh` the bonus's signature. A word with no claims is an open, which asks for this seat's bonus. A malformed frame closes the socket (`CLOSE_BAD_FRAME`). |
 | `loot` | down | `l` the room's words (`roomWord`) about the containers that changed, each with its terms and its state: `x` and `c` the takes, `s` the stored pieces and `si` their ids, and `y` the verdicts on this seat's own claims. `b` this seat's own bonus lists, each `[canon, g, pieces, h]`: `pieces` at the counts left, `h` the signature it was rolled with. `u` the ids of the pieces granted this seat, each `[claim, uid]`. At most `GS_LOOT_WORDS_MAX` of each a frame; ids and bonus lists past that ride frames ahead of the words. A seat that joins gets every container's word. |
@@ -693,7 +730,7 @@ empty. A foe's maximum health rides `k` once, and again on each full frame. The 
 `readGsHarm`, which holds `dmg` and each hit to `GS_HIT_DMG_MAX`, `pt` to the poisons the relay's hits carry, and
 `bp` to the body's parts (`NUMBER_BODY_PARTS`). A frame with no `bp` reads as -1, no part. It holds `sp` under
 `GS_SPELL_INDEX_MAX`, `bk` under `GS_BOOK_MAX`, `bh` to 32 bits and `sl` to 1 through `FOE_LEVEL_MAX`. A frame with
-both a foe's spell and a reflected one is refused.
+both a foe's spell and a reflected one is refused, and so is an `rf` that is not 0 or 1, or that comes with no `sp`.
 
 The server reads a `cast` with `readGsCast`. It holds `n` to `GS_CAST_N_MAX`, `k` under `GS_BOOK_MAX`, `h` to 32
 bits and `e` within the world's coordinates. The aim must be between half and one and a half long, and is made a
@@ -806,13 +843,13 @@ on it, stay on its own screen. A relay with no `GAME_SERVER_FOES`, as on live, d
 | A player's shot | `DaggerfallMissile.cs`: the player's own game flies the shaft and rolls what it strikes | **Departure.** The server flies it on the client's missile law and rolls it with the client's shaft formula on the seat's sheet. The client's own shaft is drawn, and its blow is dropped. |
 | The shot's bow | The bow in the player's hand | **Departure.** BOW-HELD: a bow of the named template in the record's pack, or for a seat with no record a bow its token signs, at Iron at most. |
 | The shot's point and rate | The bow hand by the camera, one shot a release | **Departure.** Within `SHOT_FROM_SLACK_M` of the believed eye, with a clear line, and a bank of `SHOT_BANK` refilled every `SHOT_FLOOR_S`. |
-| The draw | The player's own draw timer | **Departure.** The claimed draw, held to the server's clock since the seat's last shot that was no technique's, plus `SHOT_CLOCK_SLACK_MS`. BOW-FAST's stacks count on the server's own gap, with no slack, for a bow's own shot alone. |
+| The draw | The player's own draw timer | **Departure.** The claimed draw, held to the server's clock since the seat's last shot, plus `SHOT_CLOCK_SLACK_MS`. A technique's is 0, as the client's machine is cut for it, and it starts the clock again. BOW-FAST's stacks count on the server's own gap, with no slack, for a bow's own shot alone. |
 | A technique's shot | None in DFU: DFO's techniques, run by the player's game | **Departure.** The server judges the technique by the client's key and its cooldown on its own clock, flies a Volley's fall and a Piercing Shot's lane, and weighs each shaft. |
 | The shot's swing terms | None in DFU: DFO reads the bow's live swing terms when its shaft lands | **Departure.** The resting bow's terms, since the server never sees the live state. |
 | Where a shot meets a foe | The foe's collider where it stands | **Departure.** A player's shot: the foe's place or any of its last `TRAIL_TICKS` places, since a client shoots the puppet it sees. The nearest contact along a step is struck first. |
 | A foe's shaft | `EnemyAttack.cs` `BowDamage` on the player it was loosed at | Kept, rolled on the server on the seat's sheet and weighed by `partyFoeHits`. **Departure.** The shaft is tested as a swept step each tick, where a client tests its point each frame. It meets a foe where the foe stands now. |
-| The rounds | The quiver empties, and the last arrow ends the shooting | **Departure.** The server counts a record seat's rounds and logs a shot past them. It refuses none. |
-| A conjured arrow | None in DFU: DFO's conjured arrows lodge in no foe | **Departure.** The shot's `s` is the client's word. |
+| The rounds | The quiver empties, and the last arrow ends the shooting | **Departure.** The server counts a record seat's real rounds, and only a shaft that spent one lodges. A shot past them is logged and flown as conjured. It refuses none. |
+| A conjured arrow | `WeaponManager.cs` `isArrowSummoned`: a conjured arrow vanishes and lodges in no foe | Kept. **Departure.** The shot's `s` only waives a lodge: a shaft the client calls conjured spends no round and lodges none. |
 | A shot's hand | None in DFU: DFO's pair looses from either hand | **Departure.** The client's word (`oh`), honoured where the record holds a pair. A client that hides it lands its off hand at the lead hand's terms. |
 | BOW-BLOOM | None in DFU: DFO's bloom turns a quick shot's aim | **Departure.** The shot's aim is the client's word, and the server rolls no bloom. |
 | Cover | None in DFU: DFO's Enhanced AI, which online turns on, stands flats as cover on the client's collider (`collider.cover`) | **Departure.** The server's walls carry no cover, so a shaft the client's cover would stop flies on (Open). |
@@ -825,7 +862,7 @@ on it, stay on its own screen. A relay with no `GAME_SERVER_FOES`, as on live, d
 | The caster's own power | `FormulaHelper` on the player's own entity | Kept: the record's sheet is its player's own on the online lane (`ownPowers`). Its spells, blows and arrows take the gear, the paths and the skills past 100 its client gives. **Departure.** A power that keeps memory in its module, or reads the account's state, is the client's alone. |
 | A Transfer's caster half and a path's rider | `TransferEffect` heals its caster at once | Kept, on the server's foe. **Departure.** What either gives its caster reaches the player in a `gain` frame, which the client lands. |
 | The cast's pace | The cast animation | **Departure.** A bank of `CAST_BANK` casts a seat, refilled every `CAST_FLOOR_S`. |
-| Magicka | `CastReadySpell` refuses a spell the caster cannot pay | **Departure.** The server's meter starts at the record's magicka and does not fill again, so it refuses nothing. It counts and logs each cast past it. The client spends and refuses its own. |
+| Magicka | `CastReadySpell` refuses a spell the caster cannot pay | **Departure.** The server's meter starts at the record's magicka and does not fill again, so it refuses nothing: the client fills its pool by rest, potions and powers the server never sees. It counts and logs each cast past it. The client spends and refuses its own. |
 | A player's touch | `DaggerfallMissile.cs` `DoTouch`: a sphere cast from the caster, `TouchRange` long | Kept, through `pickTouchTarget`. **Departure.** It leaves from the client's eye, held within `EYE_SLACK_M` of the believed body's with no wall between, and meets a foe anywhere on its trail. A touch the client met on a body the server does not run lands on none of the server's foes. |
 | An area around the caster | `DaggerfallMissile.cs` `DoAreaOfEffect`: an overlap sphere, through walls | **Departure.** The sphere meets only a body with a clear line from its middle, for a player's cast and a foe's. |
 | A player's missile | `DaggerfallMissile.cs`: the player's own game flies the spell and lands it on what it strikes | **Departure.** The server flies it on the client's missile law from the judged eye, and lands it on the foe it meets. The client's own missile is drawn and lands nothing on a server foe. It is tested as a swept step each tick, where a client tests its point each frame. |
@@ -833,7 +870,8 @@ on it, stay on its own screen. A relay with no `GAME_SERVER_FOES`, as on live, d
 | A foe's missile | `DaggerfallMissile.cs`: aimed at the caster's target as it leaves, it meets the first body in its way | Kept: aimed once as it leaves, at the believed body of the seat the foe hunts. **Departure.** A single target passes the other foes by, as the client's does, and lands on the first seat it meets. The client's meets only its own player. |
 | A spell over time | `EntityEffectManager.cs` `DoMagicRound`, each classic minute | Kept, through `runMagicRoundsFor` on the server's clock and dice: a round's damage is its effect's caster's. **Departure.** A drained stat's kill is the blow of the seat whose drain last took. |
 | A pacify and a paralysis | The Calm effects end the foe's hostility; a paralysed entity cannot act | Kept, on the server's own brain. |
-| Reflection | `EntityEffectManager.cs` `TryReflection` sends the spell back at its caster | Kept. **Departure.** A player's spell a server foe reflects comes back in a `harm` frame, and the client lands it. A foe's spell the player reflects goes up in a `reflect` frame, and the server lands it on the foe once, only from a reflection it sees on the seat. It counts each refusal. |
+| Reflection | `EntityEffectManager.cs` `TryReflection` rolls each effect at the target's chance and sends the spell back at its caster | Kept, rolled on the server. **Departure.** A player's spell a server foe reflects comes back in a `harm` frame, and the client lands it. A foe's spell is rolled at the best chance the server sees on the seat, and its `harm` carries the verdict, which the client's chain takes. The server lands one it reflected on the foe once, at the seat's word. It counts each other word. |
+| A seat's spell state | None: one player | Kept by account and character for `SPELL_MEMORY_MS` once its judged reflection ended, at most `SPELL_MEMORY_MOST` a room. |
 | A spell's `hit` | None | **Departure.** Refused: a spell lands from its `cast` alone. |
 | A foe's cast | `EnemyMotor.cs` `DoTouchSpell` and `CanCastRangedSpell` | Kept: the client's `EnemyCaster`, deciding on the server, its cost priced from the seat's sheet as a client prices it from its player. |
 | A foe's touch | `DaggerfallMissile.cs` `DoTouch`, a sphere cast | Kept: the server casts it at the seat's capsule. The client flies a foe's touch as a short missile. |
@@ -853,9 +891,9 @@ on it, stay on its own screen. A relay with no `GAME_SERVER_FOES`, as on live, d
   `reflect` and `claim` to them, and renews the seat's relay id (`renewRid`). A seat's loot reads its character, its
   Renown and its spent places.
 - `game-server/src/missiles.js` - `Flights`, the flight core: a sphere flown each tick on the client's missile law,
-  its walls, its bodies nearest first, its caps and `forget`.
-- `game-server/src/shots.js` - `RoomShots`: the judgement of a seat's shot, `shotBow` (BOW-HELD), the rounds, a
-  foe's loose, the rolls both ways and each character's shot clocks.
+  its walls, its bodies nearest first, its caps, `refuses` and `forget`, and a flight that throws (`_fault`).
+- `game-server/src/shots.js` - `RoomShots`: the judgement of a seat's shot, `shotBow` (BOW-HELD), the rounds
+  (`realRoundsOf`) and the lodge they allow, a foe's loose, the rolls both ways and each character's shot clocks.
 - `game-server/src/seatRolls.js` - `asSeat` and `rollAsSeat`, a seat's swing, shaft and spell rolled with its
   paths, in that seat's own memory of them.
 - `src/systems/martialPowers.js` - `asMartialSeat` and `martialSeatMemory`, a seat's memory of its martial path.
@@ -864,14 +902,15 @@ on it, stay on its own screen. A relay with no `GAME_SERVER_FOES`, as on live, d
 - `src/scenes/gsShots.js` - the client's door for its shots, and `gsShotOf`, the `shot` frame.
 - `src/scenes/foeShaft.js` - `foeShaftOnPlayer`, a foe's shaft landed on this player, rolled here or served,
   `gsRollsFoe` and `drawnShaftStops`.
-- `game-server/src/spells.js` - `RoomSpells`: a seat's cast, its landing, the rounds, a foe's cast and a
-  missile's landings (`landAt`, `foeLandAt`).
+- `game-server/src/spells.js` - `RoomSpells`: a seat's cast, its landing, the rounds, a foe's cast, a missile's
+  landings (`landAt`, `foeLandAt`), a seat's Spell Reflection rolled (`_wardChance`, `sheetOpened`) and each
+  character's spell state.
 - `game-server/src/spellFlight.js` - `spellFlight`, the spells' door to the room's flights: a seat's missile, a
   foe's aimed at its seat, and an area's burst.
 - `game-server/src/magicFiles.js` - `magicFiles`: SPELLS.STD and MAGIC.DEF once a thread, through the client's
   `loadMagicRegistries`, from the folder it is handed.
-- `game-server/src/spellBook.js` - `heldBook`, the book the server casts from; `carriedSpell`, a spell a cast
-  carries; `bookKey`, the key a held spell keeps.
+- `game-server/src/spellBook.js` - `heldBook`, the book the server casts from, a signature spell held to its path;
+  `carriedSpell`, a spell a cast carries, never one the shops never sell; `bookKey`, the key a held spell keeps.
 - `game-server/src/bucket.js` - `take`, the token bucket a seat's blows, shots and casts are paced by.
 - `game-server/src/loot.js` - `RoomLoot`: the room's marks, the terms, the base, each seat's bonus, the claims, the
   ledger, the rate and the three checks, the words, the grant feed, a pile's new terms and what a drop keeps.
@@ -923,8 +962,9 @@ on it, stay on its own screen. A relay with no `GAME_SERVER_FOES`, as on live, d
 - `src/systems/arcanePowers.js` - `pathLanded` and the acts a rider works through; `riderBundle`, a rider's bundle;
   `asArcaneSeat` and `arcaneSeatMemory`, a seat's memory of its arcane path.
 - `src/systems/spell/spellMaker.js` - `soldInShops`, a spell the shops sell, for the spellbook window and the server.
-- `src/scenes/gsMagicHost.js` - the client's half of spells: the `cast` frame, the spell a `harm` frame lands, a
-  `reflect` sent, a `gain` landed with its rider's bundle, and `castOneShot`, a served foe's missile drawn.
+- `src/scenes/gsMagicHost.js` - the client's half of spells: the `cast` frame, the spell a `harm` frame lands with
+  the server's verdict, a `reflect` sent, a `gain` landed with its rider's bundle on a live player, and
+  `castOneShot`, a served foe's missile drawn.
 - `src/scenes/hostMagic.js` - the cast engine, which reads the door at each release and each landing on a foe. It
   picks a touch before its `cast` goes, and its `spellVisual` draws a served foe's missile (`casterFoe`).
 - `src/systems/worldTick.js` - `runMagicRoundsFor`, whose rounds roll each save on the caller's dice.
@@ -1005,6 +1045,12 @@ on it, stay on its own screen. A relay with no `GAME_SERVER_FOES`, as on live, d
   gear, two paths and skills past 100; the sky the client's alone; First Blood not served; the riders on the server
   and the client's `gain`; a reflection's sources; a carried signature spell's path; and a served foe's puppet.
 - `test/server/spellRoom.mjs` - the walled room, the seat and the client's cast engine those two files share.
+- `test/server/gameserver_judge.test.js` - the Spell Reflection rolled at its chance, its verdict on the wire and
+  in the client's chain, a saved one's end, a recast's chance, a worn item's chance and a rejoin; a flight that
+  throws, and the rounds past a throw in the shots; a worn piece with lines that are no lines; the room's cap before
+  any cost; a technique's draw; the rounds a shaft may lodge; a never-sold spell carried; a record's signature
+  spell; and a `gain` after death.
+- `tools/mutants/gsjudge.json` - the mutants those tests kill.
 - `test/server/gameserver_loot.test.js` - a grant's id; the wire's bounds; the base of every container on the
   server and on a client, each in a process of its own (`test/server/gsLootParity.mjs`), in a Bay dungeon and one
   past the Bay; the terms of a pile and a body, and a body that stands again; each refusal, the sight line, the
@@ -1080,7 +1126,19 @@ on it, stay on its own screen. A relay with no `GAME_SERVER_FOES`, as on live, d
 - **A draw of 0.** The server cannot tell a drawn bow's claim of 0 from the instant shot, which claims 0 too.
   Either lands as the instant shot lands, with no draw's bonus and no short draw's cut.
 - **Rounds picked up.** The server never sees an arrow picked up or bought, so it logs a shot past the record's
-  count and still flies it.
+  count and flies it as conjured: it lodges nothing. Arrows the server grants a seat off a body are not counted as
+  its rounds either, until its record saves them.
+- **A reflection the server cannot see.** An item used for its spell, an ally's cast or a power puts a Spell
+  Reflection on the client alone. Where the server sees none, the client rolls its own and the server refuses its
+  word: the spell turns from the player but never strikes the foe. Where the server sees a weaker one, its chance
+  stands.
+- **A saved reflection's clock.** A saved Spell Reflection runs from when this worker first saw the record's
+  sheet. A seat that joins another worker's room before its record saves again starts its rounds anew there. Its
+  chance and rounds are the save's word.
+- **Which effect reflects.** The server rolls a spell of several effects effect by effect, as DFU does, but the
+  client's chain reflects at the first effect that reaches the gate, which can be one before DFU's.
+- **A gift since the save.** A spell lycanthropy or vampirism gives does what a `!` spell does, and the maker cannot
+  make it. So the server refuses it until the record's book holds it.
 - **A foe the server does not run.** A shot flies only against the server's foes. It passes through a foe another
   player owns, where the client's shaft stops, so it can land on a foe behind it too.
 - **Telegraphs.** The server's foes never wind up, since the server notes no player for the brain. A wind-up at

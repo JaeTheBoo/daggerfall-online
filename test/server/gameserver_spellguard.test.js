@@ -297,14 +297,19 @@ test('gain: a Transfer on a foe the server runs gives its caster half to the sea
   }
 });
 
-test('reflect: a foe\'s spell this player reflected goes back up, and the server lands it on that foe once, if it sent it lately', { skip }, async () => {
+test('reflect: a foe\'s spell the server reflected goes back up once the chain reached it, and the server lands it on that foe once, if it reflected it lately', { skip }, async () => {
   await magicFiles({ arena2: ARENA2 });
   const rig = clientRig({ live: () => true });
   try {
     const foe = { entity: { level: 3 } };
-    rig.host.landing({ i: 4, dmg: 0, sp: 8, sl: 3 })(foe, { applySpellToPlayer: () => ({ reflected: true }) });
-    rig.host.landing({ i: 4, dmg: 0, sp: 8, sl: 3, xs: true })(foe, { applySpellToPlayer: () => ({ saved: true }) });
-    assert.deepEqual(rig.sent, [{ t: 'reflect', i: 4, sp: 8 }], 'a reflection goes up; a save does not');
+    const verdicts = [];
+    const reflected = (_spell, _level, _caster, ctx) => (verdicts.push(ctx?.reflectVerdict), { reflected: true });
+    rig.host.landing({ i: 4, dmg: 0, sp: 8, sl: 3, rf: 1 })(foe, { applySpellToPlayer: reflected });
+    rig.host.landing({ i: 4, dmg: 0, sp: 8, sl: 3, xs: true, rf: 1 })(foe, { applySpellToPlayer: () => ({ saved: true }) });
+    rig.host.landing({ i: 4, dmg: 0, sp: 8, sl: 3, rf: 0 })(foe, { applySpellToPlayer: reflected });
+    rig.host.landing({ i: 4, dmg: 0, sp: 8, sl: 3 })(foe, { applySpellToPlayer: reflected });
+    assert.deepEqual(verdicts, [true, false, undefined], "the server's verdict stands in the chain's roll, where it rolled one");
+    assert.deepEqual(rig.sent, [{ t: 'reflect', i: 4, sp: 8 }], 'a reflection the server rolled goes up; a save, and any the server did not reflect, do not');
     // The book moved since the server sent its reflected `harm`: the key still finds the spell.
     rig.player.spells.unshift({ ...ROT });
     const back = [];
@@ -323,9 +328,12 @@ test('reflect: a foe\'s spell this player reflected goes back up, and the server
   assert.equal(foes.spells.reflect(seat, { i: f.i, sp: 3 }), false, 'a spell it did not send');
   assert.equal(foes.spells.reflect(seat, { i: f.i, sp: 8 }), false, 'no reflection the server sees on the seat');
   assert.equal(f.entity.health, health);
-  assert.match(foes.spells.summary(seat), /1 reflections refused$/);
-  seat.sheet.activeEffects = [{ kind: 'spellReflection', chance: 50, ended: false }];
-  assert.equal(foes.spells.reflect(seat, { i: f.i, sp: 8 }), true, 'a reflection in the record\'s live effects');
+  assert.match(foes.spells.summary(seat), /2 reflections refused$/);
+  seat.sheet.activeEffects = [{ kind: 'spellReflection', chance: 50, ended: false, roundsRemaining: 10 }];
+  foes.rolls = () => 0;
+  foes.spells._harm(seat, f, shock);
+  foes.rolls = () => 0.99;
+  assert.equal(foes.spells.reflect(seat, { i: f.i, sp: 8 }), true, 'a reflection in the record\'s saved effects, rolled by the server');
   assert.ok(f.entity.health < health, 'it landed on its caster');
   assert.equal(foes.spells.reflect(seat, { i: f.i, sp: 8 }), false, 'once');
   foes.spells._harm(seat, f, shock);

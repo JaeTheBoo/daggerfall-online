@@ -1018,7 +1018,8 @@ export function applySpell(spell, casterLevel, target, sinks, rolls = Math.rando
       // already covers it - a CasterOnly spell has caster === target.
       if (ctx.bypassSavingThrows !== true && reflectedCount === 0 && caster.entity !== target) {
         const fc = spellReflectionChance(target);
-        if (fc > 0 && dice100(fc, rolls())) {
+        // A game server that runs the caster rolls the reflection itself, and its verdict stands in this roll.
+        if (fc > 0 && (ctx.reflectVerdict ?? dice100(fc, rolls()))) {
           reflectedCount++;                        // sourceBundle.IncrementReflectionCount()
           out.reflected = (out.reflected ?? 0) + 1;
           continue;

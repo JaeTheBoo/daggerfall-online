@@ -1,9 +1,9 @@
 // The book a seat casts from on the server: its record's spells, each one the game sells or the spell maker can make.
 // A spell that does what a known spell does (SPELLS.STD's, a mod's or a ready-made one) stands as the record keeps
-// it. Any other is a made spell, held to the maker's limits: one to three effects the maker offers, each number in
-// its spinner's range, and a range and an element its effects allow. A spell that is no spell (its effects no list of
-// whole effects) is dropped, and so is a made one the maker could not make. A held spell keeps the key its record
-// gave it, so a client's cast still names it.
+// it, but a path's signature spell is its path's only as that path's own known spell. Any other is a made spell, held
+// to the maker's limits: one to three effects the maker offers, each number in its spinner's range, and a range and
+// an element its effects allow. A spell that is no spell (its effects no list of whole effects) is dropped, and so is
+// a made one the maker could not make. A held spell keeps the key its record gave it, so a client's cast still names it.
 import { spellKey, SPELL_EFFECT_KEYS } from '../../src/net/gsWire.js';
 import { spinnerRange, allowedTargetsOf, allowedElementsOf, flagOfIndex, isReadyMadeSpellIndex, soldInShops, MAX_EFFECTS_PER_SPELL, TARGET_FLAGS_ALL, ELEMENT_FLAGS_MAGIC_ONLY } from '../../src/systems/spell/spellMaker.js';
 import { SPELL_MAKER_EFFECTS } from '../../src/systems/spell/spellEffects.js';
@@ -95,23 +95,30 @@ export function heldMadeSpell(spell) {
   return out;
 }
 
-/** A spell as the server casts it: the record's own when it does what a known spell does, else held as made, else null. */
-function bookSpellOf(spell, known) {
+/**
+ * A spell as the server casts it: the record's own when it does what a known spell does, else held as made, else
+ * null. A record's spell that names a path's signature (`path`, `index`) is the save's word: it is the known spell it
+ * does for `sheet`, its own path's signature first, or the record's with no path's mark.
+ */
+function bookSpellOf(spell, known, sheet) {
   if (!wellFormed(spell)) return null;
-  return known.has(whatItDoes(spell)) ? spell : heldMadeSpell(spell);
+  const alike = known.get(whatItDoes(spell));
+  if (!alike) return heldMadeSpell(spell);
+  if (alike.includes(spell) || !isSignatureSpell(spell)) return spell;
+  return knownFor(alike, sheet) ?? { ...spell, path: null };
 }
 
 /**
- * The book a record restores, as the server casts from it: `book`, and the counts of the spells it `dropped` and of
- * the made ones whose numbers it `held` lower.
+ * The book a record restores, as the server casts from it for `sheet`: `book`, and the counts of the spells it
+ * `dropped` and of the made ones whose numbers it `held` lower.
  */
-export function heldBook(spells, spellsByIndex) {
+export function heldBook(spells, spellsByIndex, sheet = null) {
   const known = knownSpells(spellsByIndex);
   const book = [];
   let dropped = 0;
   let held = 0;
   for (const spell of Array.isArray(spells) ? spells : []) {
-    const kept = bookSpellOf(spell, known);
+    const kept = bookSpellOf(spell, known, sheet);
     if (!kept) dropped++;
     else {
       if (kept !== spell && whatItDoes(kept) !== whatItDoes(spell)) held++;
@@ -121,17 +128,19 @@ export function heldBook(spells, spellsByIndex) {
   return { book, dropped, held };
 }
 
-/** Of the known spells that do what a carried one does, the one it is for `sheet`: its own path's signature spell, else
- *  one that is no path's, else null. */
-function knownFor(alike, sheet) {
+/** Of the known spells that do what a spell does, the one it is for `sheet`: its own path's signature spell, else one
+ *  that is no path's, else null. With `sold`, only a spell the shops sell. */
+function knownFor(alike, sheet, sold = false) {
   if (!alike) return null;
-  return alike.find((sp) => isSignatureSpell(sp) && sp.path === sheet?.arcanePath) ?? alike.find((sp) => !isSignatureSpell(sp)) ?? null;
+  const ok = (sp) => !sold || soldInShops(sp);
+  return alike.find((sp) => isSignatureSpell(sp) && sp.path === sheet?.arcanePath && ok(sp)) ?? alike.find((sp) => !isSignatureSpell(sp) && ok(sp)) ?? null;
 }
 
 /**
  * A spell a cast frame carries (gsWire.js readGsCast) for the record `sheet`: `s` the index in `spellsByIndex` of a
- * spell the shops sell, or `m` a made spell. It must have the cast's key `h`. A made one that does what a known spell
- * does is that spell, its own path's signature first; any other is held to the maker's limits. Null when it is none.
+ * spell the shops sell, or `m` a made spell. It must have the cast's key `h`. A made one that does what a spell the
+ * shops sell does is that spell, its own path's signature first; any other, one the shops never sell among them, is
+ * held to the maker's limits. Null when it is none.
  * @param {{ s?: number, m?: { rangeType: number, element: number, effects: object[] } }} cast
  */
 export function carriedSpell(cast, h, spellsByIndex, sheet = null) {
@@ -142,5 +151,5 @@ export function carriedSpell(cast, h, spellsByIndex, sheet = null) {
   if (!cast.m) return null;
   const spell = { name: '', index: -1, ...cast.m };
   if (spellKey(spell) !== h || !wellFormed(spell)) return null;
-  return knownFor(knownSpells(spellsByIndex).get(whatItDoes(spell)), sheet) ?? heldMadeSpell(spell);
+  return knownFor(knownSpells(spellsByIndex).get(whatItDoes(spell)), sheet, true) ?? heldMadeSpell(spell);
 }

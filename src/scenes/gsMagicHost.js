@@ -83,17 +83,20 @@ export function createGsMagicHost(modes, { live, send, entity }) {
   return {
     /**
      * How a `harm` frame's spell lands on this player: a function `(foe, magic)` for the dungeon to call on the foe
-     * that cast it, undefined for a blow that carries no spell, or null for a spell this client cannot name. A foe's
-     * spell this player reflects goes up as `reflect`, for the server to land on its foe: none lands here on its puppet.
+     * that cast it, undefined for a blow that carries no spell, or null for a spell this client cannot name. Where the
+     * server rolled this player's Spell Reflection (`rf`), its verdict stands in the chain's own roll. A foe's spell the
+     * server reflected goes up as `reflect` once the chain reached it, for the server to land on its foe: none lands
+     * here on its puppet.
      * @param {import('../net/gsWire.js').GsHarm} harm
      */
     landing(harm) {
       if (harm.sp != null) {
         const spell = spellRecordOfIndex(harm.sp);
         if (!spell) return null;
+        const verdict = harm.rf != null ? { reflectVerdict: harm.rf === 1 } : null;
         return (foe, magic) => {
-          const landed = magic?.applySpellToPlayer(spell, harm.sl, { entity: foe.entity, sinks: {}, foe, served: true });
-          if (landed?.reflected) send({ t: 'reflect', i: harm.i, sp: harm.sp, ...(harm.xs ? { xs: 1 } : {}) });
+          const landed = magic?.applySpellToPlayer(spell, harm.sl, { entity: foe.entity, sinks: {}, foe, served: true }, verdict);
+          if (harm.rf === 1 && landed?.reflected) send({ t: 'reflect', i: harm.i, sp: harm.sp, ...(harm.xs ? { xs: 1 } : {}) });
           return landed;
         };
       }
@@ -103,8 +106,9 @@ export function createGsMagicHost(modes, { live, send, entity }) {
       return (_foe, magic) => magic?.applySpellToPlayer(spell, harm.sl, { entity, sinks: {} }, { reflectedCount: 1 });
     },
     /** A `gain` frame: what this player's spell took from a foe the server runs, landed once on this player, and a
-     *  path rider's bundle cast on this player as a power lands. */
+     *  path rider's bundle cast on this player as a power lands. A player who died since the landing takes none. */
     gain(frame) {
+      if (!(entity?.health > 0)) return;
       const gain = readGsGain(frame);
       if (!gain) return;
       const door = playerDoor();
