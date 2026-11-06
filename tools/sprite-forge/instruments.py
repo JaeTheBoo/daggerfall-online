@@ -1,0 +1,872 @@
+"""The bard's instruments in first person, made from numbers as the tools are (lifetools.py) and held in our own two
+hands (fparm.py): the Lute, the Flute, the Recorder and the Tambourine. They are the four instruments Daggerfall's own
+musicians play in its townsfolk's pictures (TEXTURE.182: the lutenist, the flautist, the piper and the tambourine
+player), built in the woods, gut, bone and brass those pictures paint.
+
+Each instrument lies in its own frame, in metres, its root at the origin and its axis up +Z, as fpstage.pose_matrix
+lays a part: the Lute from the tail of its bowl up the neck to the nut, the Flute from its mouth hole along the bore,
+the Recorder from its beak to its foot, the Tambourine from its middle up to the top of its hoop. +Y is the face the
+eye sees: the Lute's soundboard, the pipes' finger holes, the drum's head. +X is the Lute's bass side.
+
+Both arms are the one arm every first-person hand wears, in its glove and sleeve, at the climbing hands' size
+(`HANDS`). Each is placed by its wrist, its elbow and the way the back of its hand faces, in the instrument's frame,
+with the upper arm leading off the screen. Its fingers close on the instrument until they touch it (`wrap`), so no
+finger passes into the wood; a lifted finger stands that many degrees open. A frame is the instrument's place on the
+screen and each hand's own joints."""
+import json
+import math
+import os
+
+import numpy as np
+
+import axes
+import fparm
+import fphand
+import fptorch
+from lifetools import _ball, _block, _join, _lathe, _prism, _tube
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+HANDS = 'CLIMB'   # the spec whose hands these are: their size and their colours
+ARM_MATS = fparm.mats()   # the sleeve and the glove, after each instrument's own materials
+
+# ---- the Lute -------------------------------------------------------------------------------------------------------
+# a bowl of eleven staves in two woods, a flat spruce belly with a carved rose, a fretted neck and a pegbox bent back,
+# six gut strings from the bridge to the nut
+LUTE = {
+    'body_len': 0.46,    # the belly from the tail to the neck
+    'body_w': 0.31,      # its width at its widest
+    'body_d': 0.15,      # the bowl's depth there
+    'waist': 0.4,        # the widest point's share of the belly's length from the tail
+    'neck_len': 0.3,
+    'neck_w0': 0.062,    # the neck's width at the body, narrowing to `neck_w1` at the nut
+    'neck_w1': 0.05,
+    'neck_d': 0.026,     # how far its back stands behind the belly
+    'box_len': 0.16,     # the pegbox's length and its bend back from the neck, degrees
+    'box_bend': 72.0,
+    'ribs': 11,
+    'rose_at': 0.66,     # the rose's centre as a share of the belly's length, and its radius
+    'rose_r': 0.046,
+    'bridge_at': 0.16,
+    'strings': 6,
+    'frets': 8,
+    'pegs': 5,           # a side
+}
+LUTE_MATS = ('ribpale', 'ribdark', 'soundboard', 'rose', 'ebony', 'gut', 'horn')
+
+# ---- the Flute ------------------------------------------------------------------------------------------------------
+# a one-piece boxwood tube, its mouth hole near the stopped head, six finger holes and turned bone rings
+FLUTE = {
+    'len': 0.54,         # from the mouth hole to the foot
+    'head': 0.065,       # past the mouth hole to the capped head
+    'r': 0.0125,
+    'holes': (0.205, 0.237, 0.269, 0.33, 0.362, 0.394),
+    'hole_r': 0.0036,
+    'mouth_r': 0.0048,
+}
+FLUTE_MATS = ('boxwood', 'hole', 'horn')
+
+# ---- the Recorder ---------------------------------------------------------------------------------------------------
+# a turned pearwood pipe: a beak, the window under it, seven holes before and a thumb hole behind, a flared foot
+RECORDER = {
+    'len': 0.36,
+    'r': 0.0125,
+    'foot_r': 0.0165,
+    'holes': (0.13, 0.156, 0.182, 0.222, 0.248, 0.274, 0.3),
+    'thumb_at': 0.122,
+    'hole_r': 0.0032,
+}
+RECORDER_MATS = ('pipewood', 'hole', 'horn')
+
+# ---- the Tambourine -------------------------------------------------------------------------------------------------
+# a bent-wood hoop, a vellum head tacked round it in brass, and five pairs of brass jingles in slots round its wall
+TAMBOURINE = {
+    'r': 0.125,
+    'depth': 0.055,
+    'wall': 0.0075,
+    'slots': 5,
+    'zil_r': 0.0205,
+    'tacks': 28,
+    'grip_at': 135.0,    # degrees round the hoop where the left hand holds it, from its top toward the eye's left
+}
+TAMBOURINE_MATS = ('hoop', 'vellum', 'brass', 'hole')
+
+SHAPES = {'lute': LUTE, 'flute': FLUTE, 'recorder': RECORDER, 'tambourine': TAMBOURINE}
+OWN_MATS = {'lute': LUTE_MATS, 'flute': FLUTE_MATS, 'recorder': RECORDER_MATS, 'tambourine': TAMBOURINE_MATS}
+
+
+def _unit(v):
+    v = np.asarray(v, dtype=np.float64)
+    return v / max(np.linalg.norm(v), 1e-12)
+
+
+def _rot(axis, deg):
+    """A turn of `deg` degrees about `axis` (Rodrigues')."""
+    x, y, z = _unit(axis)
+    a = math.radians(deg)
+    c, s = math.cos(a), math.sin(a)
+    return np.array([[c + x * x * (1 - c), x * y * (1 - c) - z * s, x * z * (1 - c) + y * s],
+                     [y * x * (1 - c) + z * s, c + y * y * (1 - c), y * z * (1 - c) - x * s],
+                     [z * x * (1 - c) - y * s, z * y * (1 - c) + x * s, c + z * z * (1 - c)]])
+
+
+def _disc(c, normal, r, ring=12):
+    """A flat disc of radius `r` at `c` facing `normal`: a hole's dark, a jingle's face."""
+    n = _unit(normal)
+    u = _unit(np.cross(n, [0.0, 0.0, 1.0]) if abs(n[2]) < 0.9 else np.cross(n, [1.0, 0.0, 0.0]))
+    w = np.cross(n, u)
+    th = np.linspace(0, 2 * np.pi, ring, endpoint=False)
+    rim = np.asarray(c) + r * (np.outer(np.cos(th), u) + np.outer(np.sin(th), w))
+    v = np.vstack([np.asarray(c, dtype=np.float64)[None], rim])
+    t = np.array([(0, 1 + j, 1 + (j + 1) % ring) for j in range(ring)])
+    if np.cross(rim[0] - c, rim[1] - c) @ n < 0:
+        t = t[:, ::-1]
+    return v, t
+
+
+def _box(c, axes_, half):
+    """A closed box at `c` along the three ways `axes_` (each unit), `half` its half-size along each."""
+    v, t = _block(tuple(-np.asarray(half)), tuple(half))
+    return v @ np.column_stack(axes_).T + np.asarray(c, dtype=np.float64), t
+
+
+def _on_tube(z, r, ang, lift=0.0004):
+    """A point on a tube of radius `r` round +Z at height `z`, `ang` degrees round from +Y toward +X, `lift` off it."""
+    a = math.radians(ang)
+    return np.array([(r + lift) * math.sin(a), (r + lift) * math.cos(a), z]), np.array([math.sin(a), math.cos(a), 0.0])
+
+
+# ---- the Lute's pieces ------------------------------------------------------------------------------------------------
+
+def lute_half(S, s):
+    """The belly's half-width at `s` (0 the tail, 1 the neck): round at the tail, widest at `waist`, tapering in a long
+    curve to the neck's own width."""
+    s = np.asarray(s, dtype=np.float64)
+    p = S['waist']
+    up = np.clip((s - p) / (1.0 - p), 0.0, 1.0)
+    down = np.clip((p - s) / p, 0.0, 1.0)
+    hw = S['body_w'] / 2 * np.where(s >= p, np.maximum(1.0 - up ** 2, 0.0) ** 0.55, np.sqrt(np.maximum(1.0 - down ** 2, 0.0)))
+    neck = S['neck_w0'] / 2 * np.clip((s - p) / (1.0 - p), 0.0, 1.0) ** 2
+    return np.maximum(hw, neck)
+
+
+def _rows(n):
+    """Shares from the tail to the neck, closer where the outline turns fastest."""
+    return 0.5 - 0.5 * np.cos(np.linspace(0.0, np.pi, n))
+
+
+def lute_bowl(S):
+    """The bowl: `ribs` staves from the tail to the neck, each its own flat strip across, the two woods by turns. Each
+    section is half an ellipse, the belly's half-width across and `body_d` deep where widest."""
+    s = _rows(26)
+    hw = lute_half(S, s)
+    d = S['body_d'] * (hw / (S['body_w'] / 2)) ** 0.85
+    z = s * S['body_len']
+    pieces = []
+    n = S['ribs']
+    for j in range(n):
+        a0, a1 = -np.pi / 2 + np.pi * j / n, -np.pi / 2 + np.pi * (j + 1) / n
+        edge = lambda a: np.stack([hw * np.sin(a), -d * np.cos(a), z], axis=1)   # noqa: E731
+        v, t = axes._grid(np.stack([edge(a0), edge(a1)], axis=1))
+        pieces.append((v, t[:, ::-1], j % 2))
+    return pieces
+
+
+def lute_belly(S):
+    """The belly: flat, its grain up the instrument, the rose a dark carved disc, a bridge across below it."""
+    s = _rows(22)
+    u = np.linspace(-1.0, 1.0, 9)
+    hw = lute_half(S, s)
+    P = np.stack([u[None, :] * hw[:, None], np.zeros((len(s), len(u))), (s * S['body_len'])[:, None] + 0 * u[None, :]], -1)
+    v, t = axes._grid(P)
+    pieces = [(v, t, 2)]
+    zr = S['rose_at'] * S['body_len']
+    pieces.append((*_disc((0.0, 0.0006, zr), (0.0, 1.0, 0.0), S['rose_r'], ring=20), 3))
+    zb = S['bridge_at'] * S['body_len']
+    pieces.append((*_block((-0.055, 0.0, zb - 0.006), (0.055, 0.0055, zb + 0.006)), 4))
+    return pieces
+
+
+def lute_scale(S):
+    """The strings' speaking length, the bridge to the nut."""
+    return S['body_len'] + S['neck_len'] - S['bridge_at'] * S['body_len']
+
+
+def neck_half(S, z):
+    """The neck's half-width at height `z` up the instrument."""
+    t = np.clip((z - S['body_len']) / S['neck_len'], 0.0, 1.0)
+    return (S['neck_w0'] + (S['neck_w1'] - S['neck_w0']) * t) / 2
+
+
+def lute_neck(S):
+    """The neck: a rounded back in the dark wood, a flat ebony fingerboard over it running onto the belly, gut frets
+    tied round it at the scale's semitones, a bone nut, and the pegbox bent back from the nut with its pegs."""
+    z0, z1 = S['body_len'], S['body_len'] + S['neck_len']
+    z = np.linspace(z0 - 0.01, z1, 12)
+    hw = neck_half(S, z)
+    a = np.linspace(-np.pi / 2, np.pi / 2, 9)
+    back = np.stack([hw[:, None] * np.sin(a)[None], -S['neck_d'] * np.cos(a)[None] * (0.8 + 0.2 * hw[:, None] / hw[0]),
+                     z[:, None] + 0 * a[None]], -1)
+    v, t = axes._grid(back)
+    pieces = [(v, t[:, ::-1], 1)]
+    zf = np.linspace(z0 - 0.07, z1, 10)
+    hf = np.where(zf < z0, neck_half(S, z0), neck_half(S, zf))
+    top = np.stack([np.stack([-hf, np.full_like(zf, 0.0045), zf], 1), np.stack([hf, np.full_like(zf, 0.0045), zf], 1)], 1)
+    bot = top.copy()
+    bot[..., 1] = 0.0003
+    from lifetools import _sheet
+    pieces.append((*_sheet(top, bot), 4))
+    L = lute_scale(S)
+    for k in range(1, S['frets'] + 1):
+        zk = z1 - L * (1.0 - 2.0 ** (-k / 12.0))
+        h = float(neck_half(S, zk)) + 0.001
+        pieces.append((*_tube(np.array([[-h, 0.0046, zk], [h, 0.0046, zk]]), 0.0016, ring=5), 5))
+    pieces.append((*_block((-S['neck_w1'] / 2, 0.0, z1 - 0.004), (S['neck_w1'] / 2, 0.0085, z1)), 6))
+    zb = S['bridge_at'] * S['body_len']
+    for i in range(S['strings']):   # the courses fanned from the bridge to the nut
+        f = (i + 0.5) / S['strings'] - 0.5
+        a_, b_ = np.array([f * 0.082, 0.0062, zb]), np.array([f * 0.04, 0.0088, z1 - 0.002])
+        pieces.append((*_tube(np.array([a_, b_]), 0.0016, ring=5), 5))
+    # the pegbox: bent back at the nut, narrowing, its pegs through it from both sides
+    bend = math.radians(S['box_bend'])
+    way = np.array([0.0, -math.sin(bend), math.cos(bend)])
+    root = np.array([0.0, 0.002, z1])
+    C = root + np.outer(np.linspace(0.0, S['box_len'], 8), way)
+    pieces.append((*_prism(C, np.linspace(0.011, 0.008, 8), np.linspace(S['neck_w1'] / 2, 0.016, 8), chamfer=0.25,
+                           side=(1.0, 0.0, 0.0)), 1))
+    for k in range(S['pegs']):
+        at = root + way * (0.028 + (S['box_len'] - 0.04) * k / max(S['pegs'] - 1, 1))
+        for side in (-1.0, 1.0):
+            reach = float(np.interp(k, [0, S['pegs'] - 1], [S['neck_w1'] / 2, 0.016]))
+            stem = at + np.array([side * reach, 0.0, 0.0])
+            tip = stem + np.array([side * 0.024, 0.0, 0.0])
+            pieces.append((*_tube(np.array([stem - np.array([side * 0.004, 0, 0]), tip]), 0.0032, ring=6), 4))
+            pieces.append((*_ball(tip + np.array([side * 0.004, 0.0, 0.0]), 0.0062, ring=8), 6))
+    return pieces
+
+
+def lute(S):
+    """The Lute (LUTE_MATS): its bowl, its belly and its neck."""
+    return _join(lute_bowl(S) + lute_belly(S) + lute_neck(S))
+
+
+def lute_length(S):
+    return S['body_len'] + S['neck_len']
+
+
+# ---- the pipes --------------------------------------------------------------------------------------------------------
+
+def flute(S):
+    """The Flute (FLUTE_MATS): a tube from its capped head past the mouth hole to the foot, a bone cap and rings turned
+    at the head, between the hands and at the foot, the mouth hole and six finger holes dark on its face."""
+    L, h, r = S['len'], S['head'], S['r']
+    z = np.array([-h, -h + 0.004, 0.11, 0.115, 0.29, 0.297, L - 0.02, L])
+    rr = r * np.array([0.98, 1.0, 1.0, 0.97, 0.96, 0.95, 0.93, 0.93])
+    pieces = [(*_lathe(z, rr, ring=14), 0)]
+    for z0, z1, w in ((-h - 0.012, -h + 0.006, 1.16), (0.098, 0.112, 1.12), (0.283, 0.297, 1.1), (L - 0.026, L + 0.003, 1.14)):
+        zz = np.linspace(z0, z1, 4)
+        pieces.append((*_lathe(zz, r * w * np.array([0.96, 1.0, 1.0, 0.96]), ring=14), 2))
+    p, n = _on_tube(0.0, r, 0.0)
+    pieces.append((*_disc(p, n, S['mouth_r'], ring=10), 1))
+    for zh in S['holes']:
+        p, n = _on_tube(zh, float(np.interp(zh, z, rr)), 0.0)
+        pieces.append((*_disc(p, n, S['hole_r'], ring=8), 1))
+    return _join(pieces)
+
+
+def recorder(S):
+    """The Recorder (RECORDER_MATS): a beak cut back under the lip, the window dark below it, a bone ring at the head
+    joint, a bore narrowing to its seven finger holes and a flared foot ringed in bone; the thumb hole behind."""
+    L, r, rf = S['len'], S['r'], S['foot_r']
+    z = np.array([0.0, 0.006, 0.03, 0.075, 0.08, 0.3, 0.33, L - 0.008, L])
+    rr = np.array([0.55 * r, 0.8 * r, 1.0 * r, 1.04 * r, 1.0 * r, 0.86 * r, 0.9 * r, rf, rf * 0.96])
+    pieces = [(*_lathe(z, rr, ring=14), 0)]
+    for z0, z1, w in ((0.07, 0.088, 1.18), (L - 0.016, L - 0.004, 1.1)):
+        zz = np.linspace(z0, z1, 4)
+        pieces.append((*_lathe(zz, float(np.interp((z0 + z1) / 2, z, rr)) * w * np.array([0.96, 1.0, 1.0, 0.96]),
+                               ring=14), 2))
+    p, n = _on_tube(0.048, float(np.interp(0.048, z, rr)), 0.0)
+    pieces.append((*_block(p + np.array([-0.0045, -0.003, -0.0035]), p + np.array([0.0045, 0.0006, 0.0035])), 1))
+    for zh in S['holes']:
+        p, n = _on_tube(zh, float(np.interp(zh, z, rr)), 0.0)
+        pieces.append((*_disc(p, n, S['hole_r'], ring=8), 1))
+    p, n = _on_tube(S['thumb_at'], float(np.interp(S['thumb_at'], z, rr)), 180.0)
+    pieces.append((*_disc(p, n, S['hole_r'], ring=8), 1))
+    return _join(pieces)
+
+
+# ---- the Tambourine ---------------------------------------------------------------------------------------------------
+
+def _slot_angles(S):
+    """Where the jingles' slots stand round the hoop, degrees from its top toward the eye's left: evenly spaced, the
+    hand's place left clear."""
+    gap = 360.0 / (S['slots'] + 1)
+    return [(S['grip_at'] + gap * (k + 1)) % 360.0 for k in range(S['slots'])]
+
+
+def _round(a_deg, r, y):
+    """A point on a circle of radius `r` in the drum's plane, `a_deg` from its top toward +X, at depth `y`."""
+    a = math.radians(a_deg)
+    return np.array([r * math.sin(a), y, r * math.cos(a)])
+
+
+def tambourine(S):
+    """The Tambourine (TAMBOURINE_MATS): the hoop, a ring of wood `wall` thick and `depth` deep round the drum's axis
+    (+Y, toward the eye); the vellum stretched over its face and down its side, tacked round in brass; and in each slot
+    a pair of brass jingles on a pin across it, their faces square to the hoop, the slot dark behind them."""
+    R, D, w = S['r'], S['depth'], S['wall']
+    th = np.linspace(0, 2 * np.pi, 49)
+    ring = lambda rad, y: np.stack([rad * np.sin(th), np.full_like(th, y), rad * np.cos(th)], 1)   # noqa: E731
+    y0, y1 = -D / 2, D / 2
+    pieces = []
+    for A, B in ((ring(R, y1 - 0.006), ring(R, y0)), (ring(R - w, y0), ring(R - w, y1)), (ring(R, y0), ring(R - w, y0))):
+        v, t = axes._grid(np.stack([A, B], axis=1))
+        pieces.append((v, t, 0))
+    head = [ring(R + 0.0008, y1 - 0.007), ring(R + 0.0008, y1 - 0.001), ring(R - 0.004, y1 + 0.0006)]
+    v, t = axes._grid(np.stack(head, axis=1))
+    pieces.append((v, t[:, ::-1], 1))
+    v, t = _disc((0.0, y1 + 0.0006, 0.0), (0.0, 1.0, 0.0), R - 0.004, ring=48)
+    pieces.append((v, t, 1))
+    for k in range(S['tacks']):
+        pieces.append((*_ball(_round(360.0 * (k + 0.5) / S['tacks'], R + 0.0012, y1 - 0.0045), 0.0024, ring=6), 2))
+    for a in _slot_angles(S):
+        out = _round(a, 1.0, 0.0)
+        out[1] = 0.0
+        out = _unit(out)
+        tang = np.cross([0.0, 1.0, 0.0], out)
+        mid = _round(a, R - w / 2, -0.004)
+        pieces.append((*_box(mid, (out, np.array([0.0, 1.0, 0.0]), tang), (w / 2 + 0.0006, 0.016, 0.024)), 3))
+        for side in (-1.0, 1.0):   # the pair, a little apart along the pin
+            c = mid + tang * side * 0.0028
+            z, rr = np.array([-0.0012, 0.0, 0.0012]), np.array([S['zil_r'] * 0.96, S['zil_r'], S['zil_r'] * 0.3])
+            v, t = _lathe(z * side, rr, ring=12)
+            frame = np.column_stack([out, np.array([0.0, 1.0, 0.0]), tang])
+            pieces.append((v @ frame.T + c, t if side > 0 else t[:, ::-1], 2))
+        pieces.append((*_tube(np.array([mid - tang * 0.009, mid + tang * 0.009]), 0.0011, ring=5), 2))
+    return _join(pieces)
+
+
+# ---- the arms -----------------------------------------------------------------------------------------------------------
+
+_ARMS = {}
+
+
+def hands():
+    """Our hands' own values (`HANDS`' shape): their size, girth and cuff."""
+    table = json.load(open(os.path.join(HERE, 'specs', f'{HANDS}-shape.json')))
+    return {k: table[k] for k in ('hand', 'arm_r', 'cuff', 'thumb', 'fingers') if k in table}
+
+
+def rest_arm():
+    """The left arm at rest, its fingers straight, made once: ((vertices, triangles, materials), its hand size, its
+    cuff, its rig)."""
+    H = hands()
+    key = tuple(sorted(H.items()))
+    if key not in _ARMS:
+        k, c = H['hand'], H.get('cuff', H['hand'])
+        v, q, m = fparm.arm(k, H['arm_r'], 'L', cuff=c, thumb=H.get('thumb'), fingers=H.get('fingers'))
+        _ARMS[key] = ((v, q, m), k, c, fparm._RIGS[(k, c, len(v))], H)
+    return _ARMS[key]
+
+
+# a hand's joints beyond the rig's own (fphand.JOINTS, fphand.CURLS): each finger's knuckle apart, so a finger can lift
+# off a hole at its knuckle while its neighbours stay down
+KNUCKLES = tuple(f'{n}_knuckle' for n in ('index', 'middle', 'ring', 'little'))
+
+
+def arm_frame(axis, back):
+    """The turn that lays the arm's space into the instrument's: its forearm (+Z) along `axis`, the back of its hand
+    (+Y) toward `back`, kept square to the forearm."""
+    a = _unit(axis)
+    b = np.asarray(back, dtype=np.float64)
+    b = _unit(b - a * (b @ a))
+    return np.column_stack([np.cross(b, a), b, a])
+
+
+def place_arm(hold, joints, side):
+    """An arm posed at `joints` (fphand's, with the curls and knuckles) and laid at `hold` ({wrist, elbow, back}, in the
+    instrument's frame): its vertices, triangles and materials, the upper arm joined at the elbow. A right arm is the
+    left mirrored in its own space, so the same frame lays either."""
+    (v, q, m), k, c, R, H = rest_arm()
+    vp = fphand.pose(v, R, joints) if side == 'L' else fphand.pose(v * fparm.MIRROR, R, joints)
+    if side == 'R':
+        vp = vp * fparm.MIRROR
+    if side == 'R':
+        q = q[:, ::-1].copy()
+    wrist, elbow = np.asarray(hold['wrist'], dtype=np.float64), np.asarray(hold['elbow'], dtype=np.float64)
+    F = arm_frame(wrist - elbow, hold['back'])
+    P = (vp - np.array([0.0, 0.0, fparm.WRIST])) @ F.T + wrist
+    e = wrist - F[:, 2] * fparm.WRIST
+    uv, uq = fptorch.upper_arm({'arm_r': H['arm_r'], 'e_bend': hold.get('e_bend', 0.0), 'e_swing': hold.get('e_swing', 0.0)},
+                               e, wrist, F[:, 1])
+    return _join([(P, q, m), (uv, uq, 0)])
+
+
+def finger_points(joints, hold, side, finger):
+    """The posed points of one finger (0 the index to 3 the little; 4 the thumb) in the instrument's frame."""
+    (v, q, m), k, c, R, H = rest_arm()
+    on = R['thumb']['on'] if finger == 4 else R[f'f{finger}']['on'] & (R[f'f{finger}']['w'][1] > 0.05)
+    vp = fphand.pose(v if side == 'L' else v * fparm.MIRROR, R, joints)
+    if side == 'R':
+        vp = vp * fparm.MIRROR
+    wrist, elbow = np.asarray(hold['wrist'], dtype=np.float64), np.asarray(hold['elbow'], dtype=np.float64)
+    F = arm_frame(wrist - elbow, hold['back'])
+    return (vp[on] - np.array([0.0, 0.0, fparm.WRIST])) @ F.T + wrist
+
+
+CURL_NAMES = tuple(c[0] for c in fphand.CURLS)
+CLEAR = 0.0012   # metres a finger rests clear of the wood when it closes on it
+
+
+def wrap(base, hold, side, inside, fingers=(0, 1, 2, 3), lift=None, thumb=False):
+    """`base` (a hand's joints) with each finger in `fingers` closed until it touches what `inside(P)` says is solid
+    (true where a point lies in it): its own curl raised in steps, kept at the last that leaves the finger clear of it.
+    `lift` (finger -> degrees) opens a finger that much short of the touch: a hole uncovered, a string let go. With
+    `thumb`, the thumb is turned in under the instrument the same way. Answers the closed joints."""
+    out = dict(base)
+    for i in fingers:
+        name = CURL_NAMES[i]
+        lo, hi = -40.0, 95.0
+        opened, closed = (inside(finger_points({**out, name: c}, hold, side, i)).any() for c in (lo, hi))
+        if opened or not closed:   # in it however open, or never reaching it: left as the pose has it, never splayed
+            out[name] = out.get(name, 0.0) - (lift or {}).get(i, 0.0)   # nor closed to a fist on nothing
+            continue
+        for _ in range(14):
+            mid = (lo + hi) / 2
+            hit = inside(finger_points({**out, name: mid}, hold, side, i)).any()
+            lo, hi = (lo, mid) if hit else (mid, hi)
+        out[name] = lo - (lift or {}).get(i, 0.0)
+    if thumb:
+        lo, hi = -40.0, 95.0
+        reach = inside(finger_points({**out, 'thumb_in': hi}, hold, side, 4)).any()
+        if reach and not inside(finger_points({**out, 'thumb_in': lo}, hold, side, 4)).any():
+            for _ in range(14):
+                mid = (lo + hi) / 2
+                hit = inside(finger_points({**out, 'thumb_in': mid}, hold, side, 4)).any()
+                lo, hi = (lo, mid) if hit else (mid, hi)
+            out['thumb_in'] = lo
+    return out
+
+
+def in_tube(r, z0, z1, axis_pt=(0.0, 0.0, 0.0), clear=CLEAR):
+    """A solid round tube about +Z through `axis_pt`, from `z0` to `z1`, `clear` grown: what `wrap` closes on."""
+    ax = np.asarray(axis_pt, dtype=np.float64)
+
+    def inside(P):
+        d = P - ax
+        return (np.hypot(d[:, 0], d[:, 1]) < r + clear) & (P[:, 2] > z0) & (P[:, 2] < z1)
+    return inside
+
+
+def in_neck(S, clear=CLEAR):
+    """The Lute's neck and fingerboard as a solid: what the left hand closes on."""
+    def inside(P):
+        hw = neck_half(S, P[:, 2]) + clear
+        z0 = S['body_len']
+        on = (P[:, 2] > z0 - 0.02) & (P[:, 2] < z0 + S['neck_len'] + 0.01)
+        front = P[:, 1] < 0.0045 + 0.0009 + clear
+        x = np.abs(P[:, 0]) / hw
+        back = P[:, 1] > -S['neck_d'] * np.sqrt(np.clip(1.0 - x ** 2, 0.0, 1.0)) - clear
+        return on & front & back & (x < 1.0)
+    return inside
+
+
+def in_belly(S, clear=CLEAR):
+    """The Lute's body as a solid, from the strings' height down: what the plucking hand keeps above."""
+    def inside(P):
+        s = P[:, 2] / S['body_len']
+        hw = lute_half(S, np.clip(s, 0.0, 1.0)) + clear
+        return (s > 0.0) & (s < 1.0) & (np.abs(P[:, 0]) < hw) & (P[:, 1] < 0.009 + clear) & (P[:, 1] > -S['body_d'])
+    return inside
+
+
+def in_drum(S, clear=CLEAR):
+    """The Tambourine as a solid: its hoop and its head."""
+    def inside(P):
+        r = np.hypot(P[:, 0], P[:, 2])
+        return (r < S['r'] + clear) & (P[:, 1] > -S['depth'] / 2 - clear) & (P[:, 1] < S['depth'] / 2 + 0.001 + clear)
+    return inside
+
+
+def in_hoop(S, clear=CLEAR):
+    """The Tambourine's hoop alone, a ring `wall` thick: what the holding hand's fingers close round."""
+    def inside(P):
+        r = np.hypot(P[:, 0], P[:, 2])
+        return ((r < S['r'] + clear) & (r > S['r'] - S['wall'] - clear)
+                & (P[:, 1] > -S['depth'] / 2 - clear) & (P[:, 1] < S['depth'] / 2 + 0.001 + clear))
+    return inside
+
+
+# ---- the holds -----------------------------------------------------------------------------------------------------------
+# A fist closed on a round grip is the torch's (fptorch.arm, the bow's grip under it): the Lute's neck in the left hand,
+# the Tambourine's hoop. Its grip runs along +Z through the origin there, the index's end toward +Z.
+
+def fist_shape():
+    """The torch's shape at our hands' size: what fptorch.arm builds the fist from."""
+    return {**fptorch.TORCH, **hands(), 'fist': 1.0}
+
+
+def fist_on(radius, point, axis, across, turn=0.0, lean=0.0, tilt=0.0):
+    """The left arm, its fist closed on a grip of `radius` laid along `axis` through `point`, the grip's own +X toward
+    `across`, turned `turn` degrees about the grip, the forearm leaned `lean` and tilted `tilt` at the wrist: (vertices,
+    triangles, materials among ARM_MATS), the upper arm with it."""
+    v, q, m = fptorch.arm(fist_shape(), {'l_turn': turn, 'l_lean': lean, 'l_tilt': tilt}, radius, ())
+    z = _unit(axis)
+    x = np.asarray(across, dtype=np.float64)
+    x = _unit(x - z * (x @ z))
+    F = np.column_stack([x, np.cross(z, x), z])
+    return v @ F.T + np.asarray(point, dtype=np.float64), q, np.asarray(m)
+
+
+def mirrored(mesh):
+    """A left arm's mesh made a right one across the instrument's X = 0 plane: vertices flipped, faces turned."""
+    v, q, m = mesh
+    return v * np.array([-1.0, 1.0, 1.0]), q[:, ::-1].copy(), m
+
+
+def _hold(p, side):
+    """An open arm's place from a pose's numbers for that side (`<side>_wx`... in the instrument's frame): its wrist
+    (`wx`, `wy`, `wz`), the point its forearm comes from (`ex`, `ey`, `ez`: only the way counts, the forearm keeps its
+    length), the back of its hand turned `roll` degrees about the forearm from facing +Y (the instrument's face), and
+    the elbow's bend into the upper arm (`ebend`, its way `eswing`)."""
+    g = lambda n, d=0.0: float(p.get(f'{side}_{n}', d))   # noqa: E731
+    wrist = np.array([g('wx'), g('wy'), g('wz')])
+    run = wrist - np.array([g('ex'), g('ey'), g('ez')])
+    a = _unit(run) if np.linalg.norm(run) > 1e-6 else np.array([0.0, 0.0, 1.0])   # a pose with no arm: the rest's
+    up = np.array([0.0, 1.0, 0.0]) if abs(a[1]) < 0.95 else np.array([1.0, 0.0, 0.0])
+    back = _rot(a, g('roll')) @ _unit(up - a * (up @ a))
+    return {'wrist': wrist, 'elbow': wrist - a * fparm.WRIST, 'back': back, 'e_bend': g('ebend', 30.0), 'e_swing': g('eswing')}
+
+
+def over_tube(r, z, theta, skew=0.0, lean=0.0, palm=0.016):
+    """An open hand laid over a tube of radius `r` round +Z: its knuckles `palm` off the tube at height `z`, `theta`
+    degrees round it from its face (+Y, the holes) - below 0 from the -X side, above it from +X - its fingers reaching
+    round toward the face, slanted `skew` degrees along the tube, the forearm leaned `lean` degrees out from the tube's
+    side. So the right hand comes from the -X side with its thumb toward the tube's root, and the left hand from +X
+    with its thumb the same way: each index on the hole nearest the mouth. Answers the hold `place_arm` takes."""
+    th = math.radians(theta)
+    u = np.array([math.sin(th), math.cos(th), 0.0])                                   # out from the tube: the hand's back
+    t = np.array([math.cos(th), -math.sin(th), 0.0]) * (1.0 if theta < 0 else -1.0)   # round it toward the face
+    a = _rot(u, skew) @ t
+    a = _rot(np.cross(u, a), -lean) @ a
+    k = rest_arm()[1]
+    wrist = np.array([0.0, 0.0, fparm.WRIST])
+    knuckle = wrist + (fphand._knuckle(1) - wrist) * k
+    F = arm_frame(a, u)
+    W = u * (r + palm) + np.array([0.0, 0.0, z]) - F @ (knuckle - wrist)
+    return {'wrist': W, 'elbow': W - F[:, 2] * fparm.WRIST, 'back': u, 'e_bend': 40.0, 'e_swing': 0.0}
+
+
+# where each elbow stands in the eye's own space (x right, y ahead, z up, metres): low and to its side, as a body holds
+# an instrument up before its face. A hand runs from there to its knuckles, so every arm comes up from under the view
+ELBOWS = {'l': (-0.2, 0.12, -0.42), 'r': (0.2, 0.12, -0.42)}
+
+
+def eye_frame(p, S, kind):
+    """The turn and place that lay the instrument before the eye at pose `p` (fpstage.pose_matrix), or None for a pose
+    with no place (the rest a part is built at)."""
+    if 'base' not in p:
+        return None
+    import fpstage
+    M, _ = fpstage.pose_matrix(p, {'focal': S.get('focal', 300.0), 'aspect': S.get('aspect', 1.0)}, LENGTHS[kind](S))
+    return M
+
+
+def aimed_hold(p, side, M, knuckle, axis_pt, palm=0.016):
+    """An open arm's place with its middle knuckle at `knuckle` (the instrument's frame), its forearm aimed there from
+    its elbow in the eye's space (`ELBOWS`, or the pose's `<side>_elbow`), and the back of its hand turned away from
+    `axis_pt` (the line it closes round): its palm to the instrument. `palm` keeps the knuckle that far out."""
+    E = np.asarray(p.get(f'{side}_elbow', ELBOWS[side]), dtype=np.float64)
+    E = M[:3, :3].T @ (E - M[:3, 3]) if M is not None else np.asarray(knuckle) - np.array([0.0, 0.3, 0.0])
+    out = _unit(np.asarray(knuckle) - np.asarray(axis_pt))
+    K = np.asarray(knuckle) + out * palm
+    a = _unit(K - E)
+    # the hand lies along the instrument, never into it: the aim's part toward the axis taken out, then the fingers
+    # leaned `lean` degrees off it, to close back onto it
+    along = a - out * (a @ out)
+    lean = math.radians(float(p.get(f'{side}_lean', 10.0)))
+    a = _unit(math.cos(lean) * _unit(along) + math.sin(lean) * out) if np.linalg.norm(along) > 1e-6 else a
+    back = out - a * (out @ a)
+    back = _unit(back) if np.linalg.norm(back) > 1e-6 else _unit(np.cross(a, [0.0, 0.0, 1.0]))
+    back = _rot(a, float(p.get(f'{side}_roll', 0.0))) @ back
+    k = rest_arm()[1]
+    wrist0 = np.array([0.0, 0.0, fparm.WRIST])
+    F = arm_frame(a, back)
+    W = K - F @ (wrist0 + (fphand._knuckle(1) - wrist0) * k - wrist0)
+    return {'wrist': W, 'elbow': W - a * fparm.WRIST, 'back': back,
+            'e_bend': float(p.get(f'{side}_ebend', 25.0)), 'e_swing': float(p.get(f'{side}_eswing', 0.0))}
+
+
+def wrapped_hold(p, side, M, r, z, theta):
+    """An open hand round a tube of radius `r` about +Z: its middle knuckle at height `z`, `theta` degrees round from the
+    tube's face (+Y) toward +X, its fingers reaching round toward the face, slanted `<side>_skew` degrees along the tube
+    away from the elbow. The wrist then bends (its `wrist` joint) so the forearm swings out toward the elbow, set in the
+    eye's space (`ELBOWS`, or the pose's `<side>_elbow`): a hand round a pipe, its forearm off it. Answers the hold and
+    the wrist's bend."""
+    th = math.radians(theta)
+    out = np.array([math.sin(th), math.cos(th), 0.0])
+    K = out * (r + 0.016) + np.array([0.0, 0.0, z])
+    E = np.asarray(p.get(f'{side}_elbow', ELBOWS[side]), dtype=np.float64)
+    E = M[:3, :3].T @ (E - M[:3, 3]) if M is not None else K - np.array([0.0, 0.0, 0.3])
+    t = np.array([math.cos(th), -math.sin(th), 0.0]) * (1.0 if theta < 0 else -1.0)   # round toward the face
+    away = -1.0 if (E - K)[2] > 0 else 1.0   # along the tube, away from the elbow's end
+    s_ = math.radians(float(p.get(f'{side}_skew', 25.0)))
+    a = _unit(math.cos(s_) * t + math.sin(s_) * away * np.array([0.0, 0.0, 1.0]))
+    k = rest_arm()[1]
+    wrist0 = np.array([0.0, 0.0, fparm.WRIST])
+    H = arm_frame(a, out)   # the hand's own frame
+    W = K - H @ (wrist0 + (fphand._knuckle(1) - wrist0) * k - wrist0)
+    f = _unit(W - E)
+    bend = math.degrees(math.atan2(f @ out, f @ a))
+    bend = max(-60.0, min(60.0, bend))   # within a wrist's reach (fphand.JOINTS)
+    b = math.radians(bend)
+    fore = math.cos(b) * a + math.sin(b) * out   # the hand turned back about its knuckles' line by the bend
+    back = math.cos(b) * out - math.sin(b) * a
+    hold = {'wrist': W, 'elbow': W - fore * fparm.WRIST, 'back': back,
+            'e_bend': float(p.get(f'{side}_ebend', 25.0)), 'e_swing': float(p.get(f'{side}_eswing', 0.0))}
+    return hold, bend
+
+
+def aimed_tube_arm(p, side, M, r, z, theta, solid, fingers, lift, thumb=False):
+    """An arm wrapped round a tube (`wrapped_hold`), its fingers closed on it each `lift` short, its thumb turned in
+    under it when asked."""
+    hold, bend = wrapped_hold(p, side, M, r, z, theta)
+    rig_side = 'L' if side == 'l' else 'R'
+    base = {**_joints(p, side), 'wrist': bend}
+    base = wrap(base, hold, rig_side, solid, fingers=fingers, lift=lift, thumb=thumb)
+    return place_arm(hold, base, rig_side)
+
+
+def tube_arm(p, side, r, solid, fingers, lift, thumb=False):
+    """An open arm laid over a tube by pose `p`'s numbers for `side` (`<side>_th`, `_z`, `_skew`, `_lean`, `_ebend`), its
+    `fingers` closed on the tube each `lift` short, and its thumb turned in under it when asked."""
+    g = lambda n, d=0.0: float(p.get(f'{side}_{n}', d))   # noqa: E731
+    hold = over_tube(r, g('z'), g('th', -100.0 if side == 'r' else 100.0), g('skew'), g('lean'))
+    hold['e_bend'], hold['e_swing'] = g('ebend', 40.0), g('eswing')
+    rig_side = 'L' if side == 'l' else 'R'
+    base = wrap(_joints(p, side), hold, rig_side, solid, fingers=fingers, lift=lift, thumb=thumb)
+    return place_arm(hold, base, rig_side)
+
+
+HAND_KEYS = tuple(j[0] for j in fphand.JOINTS) + CURL_NAMES + KNUCKLES
+
+
+def _joints(p, side):
+    """A hand's joints from a pose's numbers for that side (`<side>_knuckle`...)."""
+    return {n: float(p[f'{side}_{n}']) for n in HAND_KEYS if f'{side}_{n}' in p}
+
+
+def open_arm(p, side, inside=None, fingers=(), lift=None, thumb=False):
+    """An open arm at pose `p`'s numbers for `side` ('l' or 'r'), its `fingers` closed on what `inside` holds solid,
+    each `lift` short: its mesh, ARM_MATS' materials. The left hand is the rig's own; the right its mirror."""
+    hold = _hold(p, side)
+    base = _joints(p, side)
+    rig_side = 'L' if side == 'l' else 'R'
+    if inside is not None and (fingers or thumb):
+        base = wrap(base, hold, rig_side, inside, fingers=fingers, lift=lift, thumb=thumb)
+    return place_arm(hold, base, rig_side)
+
+
+def _scene(own, mesh, *arms, bare=False):
+    """An instrument's mesh and its arms as one: the arms' materials counted past the instrument's own. `bare` folds the
+    arms to a point at the root, where nothing of them draws or shades: the instrument alone, for its icon."""
+    v, t, m = mesh
+    pieces = [(v, t, m)] + [(av * (0.0 if bare else 1.0), aq, np.asarray(am) + len(own)) for av, aq, am in arms]
+    return _join(pieces)
+
+
+# ---- the Lute in the hands -------------------------------------------------------------------------------------------
+LUTE_GRIP_R = 0.027   # the round the left fist closes on: the neck and its fingerboard inside it
+
+
+def lute_scene(S, p):
+    """The Lute held to play: the left fist round the neck `l_at` below the nut, turned `l_turn` about it; the right
+    hand over the strings between the rose and the bridge, its fingers down on them and each `r_lift_<i>` off."""
+    z1 = S['body_len'] + S['neck_len']
+    left = fist_on(LUTE_GRIP_R, (0.0, -0.008, z1 - p.get('l_at', 0.08)), (0.0, 0.0, 1.0), (1.0, 0.0, 0.0),
+                   p.get('l_turn', 0.0), p.get('l_lean', 0.0), p.get('l_tilt', 0.0))
+    lift = {i: p.get(f'r_lift_{i}', 0.0) for i in range(4)}
+    right = open_arm(p, 'r', in_belly(S), fingers=(0, 1, 2, 3), lift=lift)
+    return _scene(LUTE_MATS, lute(S), left, right, bare=bool(p.get('bare')))
+
+
+# ---- the pipes in the hands -------------------------------------------------------------------------------------------
+# a note's fingering, the holes from the mouth down, 1 covered: D Dorian on the six-holed flute (F and C cross-fingered,
+# the octave overblown with the first hole open as a vent), and on the recorder with its thumb hole first
+FLUTE_FINGERINGS = ((1, 1, 1, 1, 1, 1), (1, 1, 1, 1, 1, 0), (1, 1, 1, 1, 0, 1), (1, 1, 1, 0, 0, 0),
+                    (1, 1, 0, 0, 0, 0), (1, 0, 0, 0, 0, 0), (0, 1, 1, 0, 0, 0), (0, 1, 1, 1, 1, 1))
+RECORDER_FINGERINGS = ((1, 1, 1, 1, 1, 1, 1, 0), (1, 1, 1, 1, 1, 1, 0, 0), (1, 1, 1, 1, 1, 0, 1, 1),
+                       (1, 1, 1, 1, 0, 0, 0, 0), (1, 1, 1, 0, 0, 0, 0, 0), (1, 1, 0, 0, 0, 0, 0, 0),
+                       (1, 0, 1, 0, 0, 0, 0, 0), (0, 0, 1, 0, 0, 0, 0, 0))
+LIFT = 24.0   # degrees a finger stands off a hole it leaves open
+
+
+def fingering_lifts(holes, fingers):
+    """Each finger's lift for a fingering: `fingers` the finger (0 index to 3 little) that covers each hole, in order."""
+    return {f: (0.0 if on else LIFT) for on, f in zip(holes, fingers)}
+
+
+def flute_scene(S, p):
+    """The Flute held to play: the left hand's index, middle and ring fingers on the three holes nearest the mouth, the
+    right hand's on the three past them, each lifted where `note`'s fingering leaves its hole open (0: every hole
+    covered, the hands at rest)."""
+    holes = FLUTE_FINGERINGS[max(0, int(p.get('note', 0)) - 1)] if p.get('note') else (1,) * 6
+    solid = in_tube(S['r'], -S['head'], S['len'])
+    M = eye_frame(p, S, 'flute')
+    g = lambda n, d: float(p.get(n, d))   # noqa: E731
+    left = aimed_tube_arm(p, 'l', M, S['r'], g('l_z', 0.237), g('l_th', 80.0), solid, (0, 1, 2),
+                          fingering_lifts(holes[:3], (0, 1, 2)), thumb=True)
+    right = aimed_tube_arm(p, 'r', M, S['r'], g('r_z', 0.362), g('r_th', -80.0), solid, (0, 1, 2),
+                           fingering_lifts(holes[3:], (0, 1, 2)), thumb=True)
+    return _scene(FLUTE_MATS, flute(S), left, right, bare=bool(p.get('bare')))
+
+
+def recorder_scene(S, p):
+    """The Recorder held to play: the left thumb on the hole behind and the left hand's first three fingers on the top
+    holes, the right hand's four on the lower ones, each lifted where `note`'s fingering leaves its hole open."""
+    holes = RECORDER_FINGERINGS[max(0, int(p.get('note', 0)) - 1)] if p.get('note') else (1, 1, 1, 1, 1, 1, 1, 0)
+    solid = in_tube(S['r'], 0.0, S['len'])
+    M = eye_frame(p, S, 'recorder')
+    g = lambda n, d: float(p.get(n, d))   # noqa: E731
+    left = aimed_tube_arm(p, 'l', M, S['r'], g('l_z', 0.156), g('l_th', 80.0), solid, (0, 1, 2),
+                          fingering_lifts(holes[1:4], (0, 1, 2)), thumb=bool(holes[0]))
+    right = aimed_tube_arm(p, 'r', M, S['r'], g('r_z', 0.261), g('r_th', -80.0), solid, (0, 1, 2, 3),
+                           fingering_lifts(holes[4:], (0, 1, 2, 3)), thumb=True)
+    return _scene(RECORDER_MATS, recorder(S), left, right, bare=bool(p.get('bare')))
+
+
+# ---- the Tambourine in the hands --------------------------------------------------------------------------------------
+TAMBOURINE_GRIP_R = 0.03   # the round the left fist closes on: the hoop's wall and the head's lip inside it
+
+
+def tambourine_scene(S, p):
+    """The Tambourine held up in the left fist round its hoop at `grip_at`, the drum turned `t_shake` degrees in the
+    hand (a shake); the right hand open, its fingers laid on the head as far as they reach (a stroke's touch) or held
+    off it."""
+    a = math.radians(S['grip_at'])
+    at = np.array([math.sin(a), 0.0, math.cos(a)]) * (S['r'] - S['wall'] / 2)
+    along = np.array([math.cos(a), 0.0, -math.sin(a)])   # the hoop's way at the grip
+    left = fist_on(TAMBOURINE_GRIP_R, at, along, -at, p.get('l_turn', 0.0), p.get('l_lean', 0.0), p.get('l_tilt', 0.0))
+    shake = _rot(along, p.get('t_shake', 0.0))
+    v, t, m = tambourine(S)
+    v = (v - at) @ shake.T + at   # the drum turns about the grip, the fist still
+    M = eye_frame(p, S, 'tambourine')
+    hit = np.array(p.get('r_at', (0.02, 0.07, 0.02)), dtype=np.float64)   # the knuckles over the head, `y` off it
+    hold = aimed_hold(p, 'r', M, hit, hit - np.array([0.0, 1.0, 0.0]), palm=0.022)
+    base = _joints(p, 'r')
+    if p.get('r_touch'):   # a stroke's touch: the fingers laid on the head
+        base = wrap(base, hold, 'R', in_drum(S), fingers=(0, 1, 2, 3))
+    right = place_arm(hold, base, 'R')
+    return _scene(TAMBOURINE_MATS, (v, t, m), left, right, bare=bool(p.get('bare')))
+
+
+SCENES = {'lute': lute_scene, 'flute': flute_scene, 'recorder': recorder_scene, 'tambourine': tambourine_scene}
+LENGTHS = {'lute': lute_length, 'flute': lambda S: S['len'], 'recorder': lambda S: S['len'],
+           'tambourine': lambda S: S['r']}
+
+
+def mats(kind):
+    """An instrument's scene's materials: its own, then the arm's sleeve and glove."""
+    return OWN_MATS[kind] + ARM_MATS
+
+
+# ---- the forge's registration ---------------------------------------------------------------------------------------
+
+def _rose(name):
+    """The Lute's rose: a carved lattice over the dark of the sound hole - rings and a star of spokes in the belly's own
+    wood, read off the rest position about the rose's middle, so it stays carved however the Lute is posed."""
+    import materials
+    zr = LUTE['rose_at'] * LUTE['body_len']
+    R = LUTE['rose_r']
+    m, b = materials._principled(name, (0.03, 0.02, 0.012), rough=0.9, spec=0.1)
+    nt = m.node_tree
+
+    def op(kind, a, b_=None, val=None):
+        n = nt.nodes.new('ShaderNodeMath')
+        n.operation = kind
+        nt.links.new(a, n.inputs[0])
+        if b_ is not None:
+            nt.links.new(b_, n.inputs[1])
+        elif val is not None:
+            n.inputs[1].default_value = val
+        return n.outputs['Value']
+
+    xyz = nt.nodes.new('ShaderNodeSeparateXYZ')
+    nt.links.new(materials._rest(nt), xyz.inputs['Vector'])
+    dz = op('SUBTRACT', xyz.outputs['Z'], val=zr)
+    r = op('SQRT', op('ADD', op('MULTIPLY', xyz.outputs['X'], xyz.outputs['X']), op('MULTIPLY', dz, dz)))
+    ang = op('ARCTAN2', xyz.outputs['X'], dz)
+    rings = op('GREATER_THAN', op('ABSOLUTE', op('SINE', op('MULTIPLY', r, val=2 * math.pi * 2.5 / R))), val=0.94)
+    spokes = op('GREATER_THAN', op('ABSOLUTE', op('SINE', op('ADD', op('MULTIPLY', ang, val=6.0),
+                                                                    op('MULTIPLY', r, val=40.0)))), val=0.97)
+    rim = op('GREATER_THAN', r, val=0.9 * R)
+    carved = op('MAXIMUM', op('MAXIMUM', rings, spokes), rim)
+    mix = nt.nodes.new('ShaderNodeMix')
+    mix.data_type = 'RGBA'
+    nt.links.new(carved, mix.inputs['Factor'])
+    mix.inputs['A'].default_value = (0.03, 0.02, 0.012, 1)
+    mix.inputs['B'].default_value = (0.5, 0.37, 0.19, 1)
+    nt.links.new(mix.outputs['Result'], b.inputs['Base Color'])
+    return m
+
+
+def _vellum(name):
+    """The drum's head: a cream skin, mottled where it was scraped and darker where hands have struck it."""
+    import materials
+    m, b = materials._principled(name, (0.62, 0.5, 0.33), rough=0.85, spec=0.15)
+    nt = m.node_tree
+    noise = nt.nodes.new('ShaderNodeTexNoise')
+    noise.inputs['Scale'].default_value = 40.0
+    noise.inputs['Detail'].default_value = 3.0
+    nt.links.new(materials._rest(nt), noise.inputs['Vector'])
+    ramp = nt.nodes.new('ShaderNodeValToRGB')
+    ramp.color_ramp.elements[0].position, ramp.color_ramp.elements[0].color = 0.25, (0.56, 0.44, 0.28, 1)
+    ramp.color_ramp.elements[1].position, ramp.color_ramp.elements[1].color = 0.75, (0.68, 0.56, 0.38, 1)
+    nt.links.new(noise.outputs['Fac'], ramp.inputs['Fac'])
+    nt.links.new(ramp.outputs['Color'], b.inputs['Base Color'])
+    return m
+
+
+def palette():
+    """The instruments' materials beside the weapons': the Lute's two woods of staves, its spruce belly, rose, ebony,
+    gut and bone; the Flute's boxwood and the Recorder's pearwood; the Tambourine's bent wood and vellum; the dark of
+    a hole. Brass is the tools' (lifetools.palette)."""
+    import materials
+    return {
+        'ribpale': axes.wood('ribpale', (0.32, 0.17, 0.06), (0.58, 0.36, 0.15), scale=(150.0, 150.0, 5.0)),
+        'ribdark': axes.wood('ribdark', (0.11, 0.045, 0.02), (0.28, 0.12, 0.05), scale=(150.0, 150.0, 5.0)),
+        'soundboard': axes.wood('soundboard', (0.55, 0.42, 0.23), (0.6, 0.46, 0.26), scale=(90.0, 90.0, 3.0)),
+        'rose': _rose('rose'),
+        'ebony': materials.plain('ebony', (0.045, 0.028, 0.018), rough=0.45, spec=0.4),
+        'gut': materials.plain('gut', (0.72, 0.62, 0.42), rough=0.55, spec=0.3),
+        'horn': materials.plain('horn', (0.78, 0.71, 0.55), rough=0.4, spec=0.45),
+        'boxwood': axes.wood('boxwood', (0.45, 0.3, 0.11), (0.7, 0.52, 0.24), scale=(200.0, 200.0, 6.0)),
+        'pipewood': axes.wood('pipewood', (0.26, 0.11, 0.04), (0.5, 0.26, 0.1), scale=(200.0, 200.0, 6.0)),
+        'hole': materials.plain('hole', (0.015, 0.01, 0.008), rough=1.0, spec=0.0),
+        'hoop': axes.wood('hoop', (0.24, 0.11, 0.04), (0.52, 0.28, 0.11), scale=(40.0, 300.0, 40.0)),
+        'vellum': _vellum('vellum'),
+    }
+
+
+def weapons():
+    """The instruments as the forge's weapons (fpmodel.WEAPONS): each one part, the instrument and both arms made
+    again at each pose's numbers, its root in sight. Its arms wear our hands' colours (`hands`)."""
+    out = {}
+    for kind, make in SCENES.items():
+        out[kind] = {
+            'parts': {kind: (lambda S, make=make: make(S, {}))},
+            'mats': mats(kind),
+            'shape': SHAPES[kind],
+            'posed': (lambda v, pose, S, make=make: _same(v, make(S, pose)[0])),
+            'length': (lambda S, part, kind=kind: LENGTHS[kind](S)),
+            'girth': lambda S, part: 0.1,
+            'root_r': lambda S, part: 0.02,
+            'joints': {kind: (('note', 1.0, (0.0, 8.0), 1.0, 0.0),)},
+            'root_seen': True,
+            'hands': HANDS,
+        }
+    return out
+
+
+def _same(rest, posed):
+    assert len(posed) == len(rest), "every pose keeps the instrument's vertices"
+    return posed

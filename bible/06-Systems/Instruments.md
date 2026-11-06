@@ -1,0 +1,93 @@
+# Instruments
+
+The bard's instruments: the Lute, the Flute, the Recorder and the Tambourine. They are the four instruments
+Daggerfall's own musicians play in its townsfolk's pictures (TEXTURE.182: the lutenist with his foot on a chest, the
+flautist, the green-clad piper and the tambourine player), built in the woods, gut, bone and brass those pictures paint.
+The player buys one, raises it into both hands and plays its eight notes. The first-person art is the forge's own
+(`07-Rendering/First-Person-Forge.md`).
+
+## How it works
+
+**The items** (`src/systems/instruments/instrumentItems.js`). Four custom templates past DFU's table, 566 to 569
+(`src/systems/instruments/instrumentIds.js`), filed in the miscellany (UselessItems2). The General Store's and the Pawn
+Shop's shelves stock them through DFU's own custom-item loop, gated by each row's rarity (`src/systems/shopStock.js`):
+the Lute is the rarest and found only in better shops. None stacks. Each has its own words under its name
+(`INSTRUMENT_LORE`) and its own picture in the pack, archive 566 a record a kind, which exists only as the forge's art.
+
+**Wielding** (`src/systems/instruments/instrumentPlay.js`). Use, from the pack, the hotbar or a quick slot, raises the
+instrument into both hands and closes the pack; the HUD says how to play it. Use again lowers it, and another
+instrument's Use takes its place. The weapon rig keeps it up each frame (`src/combat/weapon/weaponRig.js`
+`keepInstrument`): it puts the weapon away once, silently, as the instrument rises. Readying a weapon, readying a spell,
+a climb, a profession's act or the instrument leaving the pack lowers it.
+
+**Playing.** While it is up, the first eight hotbar keys as the player has bound them are its notes (`NOTE_ACTIONS`:
+the quickslots' four and the hotbar's 5 to 8). `src/ui/instrumentKeys.js` takes them on the window's capture and stops
+them, and the hotbar, the quickslots and the action ladder each stand aside for them (`instrumentHoldsKeys`). The
+attack button plays the last note again. Nothing is taken while a window is up or text is typed.
+
+**The notes** (`src/systems/instruments/instrumentVoices.js`). Each key is one note of D Dorian: the Lute from D3, the
+Flute from D4, the Recorder from D5. The Tambourine's eight are strokes: two full strokes, two taps, a damped stroke,
+the jingles alone, and a short and a long shake (`TAMBOURINE_STROKES`). Each voice is made as samples, as the wind is,
+and played flat on the sound effects' bus (`src/systems/audio.js` `registerSamples`). The Lute is a plucked string in
+doubled courses; the Flute a breathy tone with a vibrato coming in; the Recorder a hollower tone with its windway's
+chiff; the Tambourine a skin's falling thump and its brass jingles rattling after it. Their noise is seeded, so a note
+sounds the same every time.
+
+**The hands** (`instrumentHand`). The tools' art draws them (`src/combat/toolArt.js`, `src/combat/toolForge.js`
+`TOOL_FORGE`): each frame snapped to the player's palette, its grey (the sleeve) dyed as iron, at the canvas its table
+stands on the 320 x 200 screen. The Lute plucks through four frames and rests; a pipe holds each note's fingering while
+the note sounds; the Tambourine strikes in four frames or shakes for its stroke's length. A left-handed player's are
+mirrored.
+
+**The art** (`tools/sprite-forge/instruments.py`, `tools/sprite-forge/fpinstruments.py`). Each instrument is made
+from numbers: the Lute's bowl of eleven staves in two woods, its spruce belly and carved rose, its fretted neck and
+bent-back pegbox; the Flute's boxwood tube with bone rings; the Recorder's pearwood pipe with its beak and window; the
+Tambourine's bent-wood hoop, vellum head, brass tacks and five pairs of jingles. Both arms are the climbing hands' arm
+in its glove and sleeve. A fist closes on the Lute's neck and the Tambourine's hoop as the torch's does; an open hand
+is aimed from its elbow, low and to its side in the eye's own space, onto its knuckles, and each finger closes until
+it touches the wood (`wrap`).
+
+**How each is held.** As it is played, seen from the player's own eye. The Lute's belly faces away and its bass
+strings are uppermost: the bowl's staves face the eye, the left hand is under the neck and the right forearm lies over
+the upper edge. The pipes' holes face away, the fingers closing round to them. Only the Tambourine's head faces the eye.
+
+**The fingerings.** A pipe's frame for a note lifts each finger whose hole that note leaves open: the six-holed Flute's
+D Dorian, F and C cross-fingered and the octave overblown, and the Recorder's with its thumb hole
+(`FLUTE_FINGERINGS`, `RECORDER_FINGERINGS`).
+
+**The shading.** The instruments are lit as our hands are, in the climbing hands' light. Each instrument's materials
+are graded on its own render onto Daggerfall's tones for their like (`fpinstruments.py` `TONES`): the Lute's staves and
+the Recorder's pearwood onto the battleaxe's haft, the Lute's belly, the Flute's boxwood and the Tambourine's vellum
+onto the held map's parchment. The Lute's two woods of staves share one grade, so the pale staves stay pale. Gut, bone,
+brass, ebony and the rose keep their own colours for the palette snap. The icons are each instrument alone, rendered at
+their own size and outlined dark as Daggerfall's are.
+
+## Rules
+
+- **Lore-true and Daggerfall's look** (the owner): the instruments are the four Daggerfall's own musicians play, each
+  wielded and played, shaded as the forge shades Daggerfall's own weapons.
+- Their pictures and frames are the forge's own, rendered from numbers; no ARENA2 pixel is in them. Daggerfall's
+  musicians were looked at for which instruments and how they are held, never traced.
+- Their sounds are made, never recorded: nothing ships but code.
+
+## Daggerfall Unity
+
+Daggerfall has no instrument item and DFU none either: the musicians are flats that stand in taverns and streets. The
+templates, the Use, the voices and the frames are the port's own. Their shelving is DFU's custom-item loop
+(`DaggerfallLoot.cs`'s custom items), unchanged.
+
+## Code and tests
+
+- `src/systems/instruments/instrumentIds.js` - the numbers, the kinds and their frames
+- `src/systems/instruments/instrumentItems.js` - the rows, words, shelves, Use and pictures
+- `src/systems/instruments/instrumentPlay.js` - the instrument up, its notes and the hands' frame
+- `src/systems/instruments/instrumentVoices.js` - the voices
+- `src/ui/instrumentKeys.js` - the note keys
+- `tools/sprite-forge/instruments.py`, `tools/sprite-forge/fpinstruments.py` - the models, holds and renders
+- `test/systems/instruments/instruments.test.js` - rows, Use, keys, keeping, frames, art on disk and the voices' pitch
+
+## Open
+
+- Online, the notes are the player's own: other players do not hear them yet, and a peer's body does not hold the
+  instrument.
+- The Morrowind body and Eye Of The Beholder's third person draw no instrument; the notes still play.
