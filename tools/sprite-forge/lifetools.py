@@ -52,7 +52,8 @@ SICKLE = {
     'shank': 0.05,       # the blade's straight shank out of the handle
     'arc_r': 0.1,        # the crescent's radius
     'arc': 1.1,          # how far round it sweeps, in half-turns, from the shank over the top
-    'blade_w': 0.032,    # the blade's width at the shank, narrowing to the point
+    'blade_w': 0.032,    # the blade's width where the shank meets the crescent, narrowing to the point
+    'tang_w': 0.011,     # its width where it leaves the ferrule, on the handle's axis
     'blade_t': 0.0028,
     'handle_len': 0.12,
     'handle_r': 0.012,
@@ -353,13 +354,17 @@ def sickle(S):
     """The Sickle (materials 0 its iron, 1 its wood): a turned wooden handle below the hand, ringed at both ends, an
     iron ferrule, a shank up +Z and the crescent sweeping over toward +X and down - its spine thick, its face flat, its
     edge inside the curve bevelled and cut in fine teeth, as a reaping hook's is."""
-    R, sh = S['arc_r'], S['shank']
+    R, sh, bw = S['arc_r'], S['shank'], S['blade_w']
     th = np.linspace(np.pi, np.pi - S['arc'] * np.pi, 49)
-    C = np.array([R, sh])
-    zs = np.linspace(0.0, sh, 4)[:-1]
-    outer = np.concatenate([np.stack([np.zeros_like(zs), zs], 1), C + R * np.stack([np.cos(th), np.sin(th)], 1)])
+    zs = np.linspace(0.0, sh, 6)[:-1]
+    # the tang leaves the ferrule narrow and on the handle's axis, widening up the shank into the blade; the crescent
+    # carries on from the shank's spine, so the blade stands square over the handle
+    ws = S.get('tang_w', 0.011) + (bw - S.get('tang_w', 0.011)) * (zs / sh) ** 0.8
+    wa = bw * (1.0 - np.linspace(0.0, 1.0, len(th))) ** 0.75 + 0.0006
+    C = np.array([R - bw / 2, sh])
+    outer = np.concatenate([np.stack([-ws / 2, zs], 1), C + R * np.stack([np.cos(th), np.sin(th)], 1)])
     k = np.linspace(0.0, 1.0, len(outer))
-    w = S['blade_w'] * (1.0 - k) ** 0.75 + 0.0006
+    w = np.concatenate([ws, wa])
     toward = np.concatenate([np.tile([[1.0, 0.0]], (len(zs), 1)), -np.stack([np.cos(th), np.sin(th)], 1)])
     teeth = np.where((k > 0.25) & (k < 0.95) & (np.arange(len(k)) % 2 == 1), 0.0014, 0.0)   # the serrated edge
     cols = np.array([0.0, 0.55, 0.84, 1.0])
