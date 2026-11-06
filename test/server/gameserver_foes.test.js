@@ -513,12 +513,24 @@ function tableSeat(n, pos) {
   return seat;
 }
 
-/** A fresh cemetery's first hostile melee foes, one stood at each of `spots` in the walled room; the rest dead. */
+/** The giant bat's mobile id: a hostile melee foe that finds its seat at once. */
+const GIANT_BAT = 3;
+
+/**
+ * A fresh cemetery's foes all dead but a giant bat stood at each of `spots` in the walled room, built by the
+ * roster's own build in the first places, so the boards' tests ride no roster's species.
+ */
 async function fightersAt(spots) {
   const { foes } = await cemeteryFoes();
-  const fighters = foes.foes.filter((f) => f.ai.isHostile && f.attack && !f.attack.rangedAttack).slice(0, spots.length);
-  for (const f of foes.foes) f.dead = !fighters.includes(f);
-  fighters.forEach((f, k) => standIn(foes, f, spots[k]));
+  for (const f of foes.foes) f.dead = true;
+  const fighters = [];
+  for (const [k, at] of spots.entries()) {
+    const f = await foes._build({ mobileType: GIANT_BAT, gender: 'unspecified', x: at[0], y: at[1], z: at[2], spawnDistanceType: 0 }, 5);
+    f.i = k;
+    foes.foes[k] = f;
+    fighters.push(f);
+    standIn(foes, f, at);
+  }
   return { foes, fighters };
 }
 

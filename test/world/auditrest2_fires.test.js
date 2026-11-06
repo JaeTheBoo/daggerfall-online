@@ -185,14 +185,14 @@ test('AUDIT REST II F1 by source: the host\'s stand and the joiner\'s ask read O
   const spot = optional('encounterSpot');
   assert.match(spot, /return encounterSpotIn\(env, \{ minDistance, maxDistance, lineOfSightCheck \}, restWarded\);/);
   assert.match(optional('restWarded'), /const restWarded = \(p\) => sharedClockOn\(\) && inFireWard\(dungeonFires, p\);/, 'the ward online alone');
-  assert.match(optional('encounterSpotIn'), /spot = placeFoeFreely\(env, band\);\n    if \(spot && warded\(spot\)\) spot = null;/, 'the shared search wards its spot');
+  assert.match(optional('encounterSpotIn'), /for \(let i = 0; i < tries && !spot; i\+\+\) \{\n    spot = placeFoeFreely\(env, band\);\n    if \(spot && warded\(spot\)\) spot = null;/, 'the shared search wards its spot, bounded');
   assert.match(optional('_spawnEncounter'), /const spot = \(asked && askedSpotStands\(asked, \{ minDistance, maxDistance \}, feet, \{ collider, occupied: entityOccupancy\(\(f\) => f\.ai\?\.feet, \(\) => foes, feet\), warded: restWarded \}\)\) \|\| encounterSpot\(\{ minDistance, maxDistance, lineOfSightCheck \}, feet, yaw\);[^\n]*\n    if \(!spot\) return null;\n    ambushNight\(\);/);
   assert.match(optional('restEncounter'), /const spot = encounterSpot\(hit, feet, _motorYaw\);\n    if \(!spot\) return null;[^\n]*\n/);   // AUDIT III E1 re-aim: the spot kept, for the ask
   assert.equal((D.match(/encounterSpotIn\(env/g) ?? []).length, 1, 'one placement, not a copy');
   assert.equal((ENC.match(/placeFoeFreely\(env/g) ?? []).length, 1, 'and one search in the shared module');
   const GS = rd('game-server/src/restEncounters.js');
-  assert.match(GS, /askedSpotStands\(ask\.s, REST_ARM, ask\.f, \{ collider, occupied, warded \}\)/, 'the game server holds a spot to the host\'s checks');
-  assert.match(GS, /return encounterSpotIn\(env, REST_ARM, warded\);/, 'and searches by the host\'s search');
+  assert.doesNotMatch(GS, /askedSpotStands|ask\.s\b/, 'the game server reads no client\'s spot');
+  assert.match(GS, /return encounterSpotIn\(env, REST_ARM, \(p\) => inFireWard\(fires, p\), REST_SEARCH_TRIES\);/, 'it searches by the host\'s search, round the body it believes');
   assert.doesNotMatch(GS, /placeFoeFreely\(/, 'never a copy of it');
 });
 

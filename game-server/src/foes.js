@@ -3,6 +3,7 @@
 // sprite, on the server's walls. A melee blow a seat claims is judged and rolled here, so no client says
 // what its sword did, and so is a foe's blow at the seat it hunts. What goes out is the room host's foes
 // frame: a client stands these foes as puppets, as it stands the foes of another player who hosts the room.
+// The mods an online client loads stand its foes here too (mods.js), so the server rolls the client's tables.
 import { SIM_TICK_MS } from '../../src/sim/index.js';
 import { collectDungeonEnemies, dungeonPlace, layoutFoeYawDeg } from '../../src/characters/dungeonEnemies.js';
 import { ENEMY_BASICS, enemyEntityType, isClassEnemyId } from '../../src/characters/enemy/enemyBasics.js';
@@ -27,9 +28,10 @@ import { FOES_FULL_MS, FOE_HEALTH_MAX, FOE_LEVEL_MAX, HIT_HZ_MAX } from '../../s
 import { OWNER_TM_MOD } from '../../src/net/ownerClock.js';
 import { GS_FOES_MS } from '../../src/net/gsWire.js';
 import { dungeonRespawnMsAt, dungeonRespawnDue, sweepRespawns, RESPAWN_SWEEP_S } from '../../src/systems/dungeon/dungeonRespawn.js';
-import { XF_WHOLE } from '../../src/systems/dungeon/roomEncounters.js';
+import { XF_WHOLE, XF_STANDING, REST_ASK_GAP_MS } from '../../src/systems/dungeon/roomEncounters.js';
 import { stockSheet } from './character.js';
 import { RestEncounters } from './restEncounters.js';
+import { installRoomMods, foeTexture } from './mods.js';
 
 /** A foe hunts the seat that struck it last for this long, whoever stands nearer. */
 export const STRUCK_BY_MS = 5000;
@@ -78,6 +80,7 @@ export class RoomFoes {
    *   levels.js: its walls, its laid-out blocks, its location and the game's files.
    */
   constructor({ level, log = () => {}, rolls = Math.random }) {
+    installRoomMods({ log });
     this.level = level;
     this.log = log;
     this.rolls = rolls;
@@ -89,6 +92,8 @@ export class RoomFoes {
     /** The level the roster was drawn at: the first seat's. */
     this.playerLevel = 1;
     this.ready = null;
+    /** Whether the layout's foes stand. No encounter stands before them, so a full frame's count is the layout's. */
+    this.laidOut = false;
     /** The dungeon's respawn time. A room the server builds is a MAPS.BSA dungeon, never one of the zone's. */
     this.respawnMs = dungeonRespawnMsAt(level.location);
     this.sweptAt = -Infinity;
@@ -129,6 +134,7 @@ export class RoomFoes {
     }
     built.forEach((f, i) => (f.i = i));
     this.foes = built;
+    this.laidOut = true;
     this.owed = true;
   }
 
@@ -150,7 +156,7 @@ export class RoomFoes {
     const kind = basics ? enemyEntityType(e.mobileType) : null;
     if (!basics?.maleTexture || (kind !== 'monster' && kind !== 'class')) return null;
     const gender = MobileUnit.resolveGender(e.gender, basics, e.mobileType);
-    const tex = this._texture(gender === 'female' ? basics.femaleTexture : basics.maleTexture);
+    const tex = await foeTexture(gender === 'female' ? basics.femaleTexture : basics.maleTexture, (archive) => this._texture(archive));
     const idleH = idleSpriteHeight(tex);
     const behaviour = basics.behaviour ?? 'General';
     const { collider, waterSurfaceYAt } = this.level;
@@ -330,7 +336,7 @@ export class RoomFoes {
 
   _seat(seat, nowMs) {
     let s = this.seats.get(seat);
-    if (!s) this.seats.set(seat, (s = { landed: 0, refused: 0, bank: { n: HIT_HZ_MAX, at: nowMs } }));
+    if (!s) this.seats.set(seat, (s = { landed: 0, refused: 0, asksRefused: 0, askToldAt: -Infinity, bank: { n: HIT_HZ_MAX, at: nowMs } }));
     return s;
   }
 
@@ -406,7 +412,15 @@ export class RoomFoes {
   /** A seat's ask for its rest's encounter (restEncounters.js): `{ refused }` with the reason, or `{ stood }`. */
   ask(seat, ask, nowMs = this.nowMs) {
     const answer = this.rest.ask(seat, ask, nowMs);
-    if (answer.refused) this.log(`rest: ${seat.name ?? '?'} in ${this.key} asked for an encounter: refused, ${answer.refused}`);
+    if (answer.refused) {
+      // Counted for the leave line as a refused blow is, and told once a gap, so a flood of asks floods no log.
+      const s = this._seat(seat, nowMs);
+      s.asksRefused++;
+      if (nowMs - s.askToldAt >= REST_ASK_GAP_MS) {
+        s.askToldAt = nowMs;
+        this.log(`rest: ${seat.name ?? '?'} in ${this.key} asked for an encounter: refused, ${answer.refused}`);
+      }
+    }
     answer.stood?.then(
       (f) => this.log(`rest: ${seat.name ?? '?'} in ${this.key} asked for an encounter: ${f ? `a ${f.t} stands as ${f.i}` : 'no spot or no foe'}`),
       (err) => this.log(`rest: ${this.key} did not stand an encounter: ${err?.message ?? err}`),
@@ -417,7 +431,7 @@ export class RoomFoes {
   /** A seat's blows on this room's foes, for its leave line. */
   summary(seat) {
     const s = this.seats.get(seat);
-    return s ? `${s.landed} blows landed, ${s.refused} refused` : '0 blows';
+    return s ? `${s.landed} blows landed, ${s.refused} refused${s.asksRefused ? `, ${s.asksRefused} rest asks refused` : ''}` : '0 blows';
   }
 
   /** One foe's record, or null when nothing it streams changed since its last (every one when `full`). */
@@ -450,6 +464,7 @@ export class RoomFoes {
   /**
    * The foes frame, as the room host's stream has it, the rest encounters in `x` as its shared ones ride. A full one
    * lists every foe, the layout's count and every encounter, so a client takes down a puppet of one the room forgot.
+   * Once the cap has shed a body it lists every standing one (XF_STANDING), and a client keeps the bodies it holds.
    */
   frame(nowMs, full = false) {
     const out = [];
@@ -463,7 +478,7 @@ export class RoomFoes {
     if (shared.length || full) data.x = shared;
     if (full) {
       data.lc = this.foes.length;
-      data.xf = XF_WHOLE;
+      data.xf = this.rest.whole() ? XF_WHOLE : XF_STANDING;
     }
     return data;
   }

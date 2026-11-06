@@ -14,7 +14,8 @@ import { createGameServer } from '../../game-server/src/gameServer.js';
 const { subtle } = globalThis.crypto;
 const ARENA2 = process.env.ARENA2_PATH;
 const skip = !ARENA2 || !existsSync(ARENA2) ? 'ARENA2_PATH not set (sh tools/fetch-data.sh)' : false;
-const CEMETERY = 'dungeon:m131233';
+/** A dungeon whose roster stands class foes at every level, on the online client's tables. */
+const CLASS_ROOM = 'dungeon:m187853213';
 const STILL = { forward: 0, strafe: 0, run: false, autoRun: false, back: false, sneak: false, jump: false, up: false, down: false, crouch: false };
 /** The arms a judge signs for a character whose best blade is an Elven Longsword. */
 const ARMS = /** @type {[number, 0|1]} */ ([armsTop(WEAPONS.Longsword, 3), 0]);
@@ -46,7 +47,7 @@ async function classLevels(claims) {
     });
     ws.on('message', (d) => frames.push(JSON.parse(String(d))));
     await opened;
-    ws.send(JSON.stringify({ t: 'hello', tok, room: CEMETERY, id: 'relay0001' }));
+    ws.send(JSON.stringify({ t: 'hello', tok, room: CLASS_ROOM, id: 'relay0001' }));
     assert.ok(await until(() => frames.some((m) => m.t === 'welcome')), 'welcomed');
     ws.send(JSON.stringify({ t: 'in', f: [encodeFrame(1 / 60, STILL, 0, 0)], j: [], p: [0, 0, 0], w: null, anchor: true, free: true, a: 0 }));
     const full = () => frames.find((m) => m.t === 'foes' && Number.isInteger(m.data?.lc))?.data;
@@ -61,7 +62,7 @@ async function classLevels(claims) {
 test('game server: a room worker stands a seat with no record at the level its token signs', { skip }, async () => {
   const high = await classLevels({ ...REALM, cl: 20, wa: ARMS });
   const low = await classLevels({ ...REALM, cl: 1, wa: ARMS });
-  assert.ok(high.length > 0 && low.length > 0, 'the cemetery stands class foes');
+  assert.ok(high.length > 0 && low.length > 0, 'the room stands class foes');
   assert.ok(Math.min(...high) >= 20, `a signed level 20 stands class foes at 20: ${high}`);
   assert.ok(Math.min(...high) > Math.max(...low), `level 20 class foes ${high} stand above level 1 ones ${low}`);
 });
@@ -70,7 +71,7 @@ test('game server: a level the judge has not signed, or Renown alone, stands the
   const high = await classLevels({ ...REALM, cl: 20, wa: ARMS });
   const unjudged = await classLevels({ ...REALM, cl: 20 });
   const renown = await classLevels({ lv: 40 });
-  assert.ok(unjudged.length > 0 && renown.length > 0, 'the cemetery stands class foes');
+  assert.ok(unjudged.length > 0 && renown.length > 0, 'the room stands class foes');
   assert.ok(Math.max(...unjudged) < Math.min(...high), `cl with no wa stands level 1 foes ${unjudged}, not level 20 ones ${high}`);
   assert.ok(Math.max(...renown) < Math.min(...high), `a high lv alone stands level 1 foes ${renown}, not level 20 ones ${high}`);
 });

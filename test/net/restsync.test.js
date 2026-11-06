@@ -8,7 +8,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import * as acorn from 'acorn';
-import { validFoeRecord, hitPoisonOf, hitSpellOf, FOE_HEALTH_MAX, FOE_LEVEL_MAX, FOES_FRAME_MAX, PARTY_MAX } from '../../src/net/wire.js';
+import { validFoeRecord, hitPoisonOf, hitSpellOf, FOE_HEALTH_MAX, FOE_LEVEL_MAX, FOES_FRAME_MAX, PARTY_MAX, FOE_TYPE_MAX } from '../../src/net/wire.js';
 import { ELITE_FOE_MULTIPLIER } from '../../src/world/spawnedDungeons.js';
 import { blowClassOf } from '../../src/ai/puppetBlows.js';   // AUDIT FEUD: the hit door builds a blow's class whenever its weakness rides (the real one)
 import { feudWeakBlow } from '../../src/systems/feudLedger.js';   // AUDIT FEUD: ...asked of the real test (none registered here)
@@ -75,7 +75,7 @@ function restDoors(over = {}) {
     ...TRAIT_DOORS,   // AUDIT WORLD-EVENTS: the trait doors roomRecord, applyFoeRecord and setAuthority call
     opts: { selfId: () => null, onActions: (d) => { asked.push(d); return true; } },
     _authority: true, lastPlayerFeet: [1.234, 2, 3.456], _motorYaw: 0.5, _locationKey: 'dungeon:7', _restAskAt: null, _restAskSentAt: -Infinity,   // AUDIT III E1: the joiner's own last ask
-    _askAt: new Map(), ENEMY_BASICS: { 5: {}, 9: {} }, clock: 1000,
+    _askAt: new Map(), ENEMY_BASICS: { 5: {}, 9: {} }, FOE_TYPE_MAX, clock: 1000,
     _spawnEncounter: (hit, o) => { spawned.push([hit, o]); return Promise.resolve(null); },
     // AUDIT REST II F1 (RE-AIMED): a joiner asks only where the host's own placement finds a spot outside a fire's ward
     // (encounterSpot), and a night running hears the ask at once (ambushNight) - here a spot stands and no night runs
@@ -141,7 +141,7 @@ test('REST-SYNC: the host stands a joiner\'s ask by the JOINER\'s feet, shared -
   assert.equal(h.roomEncounterAsked('peerA', ask), true, 'and the next rest\'s, past the gap');
   const bad = restDoors({ opts: { selfId: () => 'host', onActions: () => true } });
   for (const [why, rs] of [
-    ['no species', { ...ask, t: 77 }], ['a species not whole', { ...ask, t: 5.5 }],
+    ['no species', { ...ask, t: 77 }], ['a species not whole', { ...ask, t: 5.5 }], ['a species past any kind', { ...ask, t: FOE_TYPE_MAX + 1 }],
     ['a band past any rest', { ...ask, hi: K.REST_ASK_BAND_MAX + 1 }], ['a band upside down', { ...ask, lo: 21 }], ['a band below the feet', { ...ask, lo: -1 }],
     ['feet out of reach', { ...ask, f: [K.HIT_POS_MAX * 2, 0, 0] }], ['feet not numbers', { ...ask, f: [0, NaN, 0] }], ['two feet', { ...ask, f: [0, 0] }],
   ]) assert.equal(bad.roomEncounterAsked('peerC', rs), false, why);
