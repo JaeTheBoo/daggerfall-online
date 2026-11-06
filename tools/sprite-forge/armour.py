@@ -85,7 +85,7 @@ STYLE = {
     'Dwarven': {'under': ('cloth', (44, 30, 58)), 'sash': (64, 38, 84), 'gap': 0.014, 'thick': 0.007, 'lames': 3,
                 'edge': 0.007, 'muscle': 0.7, 'gorget': True, 'collar': True, 'helm': 'dwarven', 'mask': True,
                 'toe': 'square', 'stud_rows': 3, 'bands': (1.435, 1.255), 'greave_bands': True,
-                'paul': {'make': 'wedge', 'drop': 0.085, 'drape': 0.075, 'reach': 0.02, 'fin': 0.08}},
+                'paul': {'make': 'wedge', 'drop': 0.1, 'drape': 0.08, 'reach': 0.03, 'fin': 0.11}},
     'Mithril': {'under': 'mail', 'keel': 0.006, 'gap': 0.01, 'thick': 0.005, 'lames': 2, 'edge': 0.005,
                 'muscle': 0.6, 'helm': 'winged_tall', 'toe': 'point',
                 'paul': {'make': 'swept', 'size': 0.92, 'lames': 4, 'point': True, 'ridge': True}},
@@ -821,8 +821,9 @@ def _crest(c, radii, R, out=0.0, reach=0.22, n=17):
 
 def _wedge(m, fit, s, p, side, rim):
     """A dwarven pauldron, angular where the others are round: a plate sloped like a roof from the neck down over the
-    shoulder, kept clear of it, its outer edge a squared ledge jutting a little past the arm; a tall rounded fin
-    standing up at its inner end by the neck, and a stud high on the slope."""
+    shoulder, kept clear of it, its front a face to a point over the arm, a bold ridge along its foot, its outer edge a
+    squared ledge jutting past the arm; a tall rounded fin standing up off it by the neck, turned so its face shows
+    from the front, and a big stud at the fin's foot."""
     x = 1.0 if side == 'L' else -1.0
     lo, hi = fit.shoulder(side)
     thick, gap = s.get('thick', 0.007), s.get('gap', 0.01)
@@ -845,20 +846,27 @@ def _wedge(m, fit, s, p, side, rim):
     down = lambda gg: np.broadcast_to([0.0, 0.0, -1.0], gg.shape)   # noqa: E731
     solid(m, g, thick, S_PLATE, closed=False, inward=down)
     _rim(m, g, max(rim, 0.006))   # a bold rolled rim all round, so it reads apart from the arm's plate under it
-    ledge = np.stack([g[-1], g[-1] + np.array([x * 0.02, 0.0, -0.012])])   # its outer edge squared and jutting
+    for edge in (g[:, 0], g[:, -1]):   # its foot at the front and back a bold ridge out to the point
+        tube(m, edge + np.array([0.0, 0.0, -0.002]), 0.008, S_TRIM, n=6)
+    ledge = np.stack([g[-1], g[-1] + np.array([x * 0.025, 0.0, -0.014])])   # its outer edge squared and jutting
     solid(m, ledge, thick * 1.3, S_TRIM, closed=False, inward=down)
     tube(m, ledge[-1], max(rim, 0.005), S_TRIM, n=6)
-    if p.get('fin'):   # the fin: a blade standing up along the inner end, its top rounded and rolled
-        base = g[0, 3:10] - np.outer(0.025 * np.linspace(-1.0, 1.0, 7) ** 2, [x, 0.0, 0.0])   # curved round the neck
-        rise = p['fin'] * np.sin(np.linspace(0.1, math.pi - 0.1, len(base))) ** 0.5
-        top = base + np.outer(rise, [0.0, 0.0, 1.0]) + np.outer(0.12 * rise, [x, 0.0, 0.0])
-        solid(m, np.array([base, (base + top) / 2, top]), thick, S_PLATE, closed=False,
-              inward=lambda gg: np.broadcast_to([x, 0.0, 0.0], gg.shape))
-        tube(m, top, max(rim, 0.005), S_TRIM, n=6)
-    q = g[3, 6]   # the stud, high on the slope
-    n = np.cross(g[4, 6] - g[2, 6], g[3, 7] - g[3, 5])
+    if p.get('fin'):   # the fin: a blade standing up off the slope by the neck, run from its inner front corner back
+        k = np.arange(7)   # and out, so seen from the front its face shows; its top rounded, leaning out, rolled
+        base = g[np.round(k * 3 / 6).astype(int), 3 + k]
+        rise = p['fin'] * np.sin(np.linspace(0.3, math.pi - 0.3, len(base))) ** 0.2   # steep sides, a round top
+        up = np.outer(rise, [0.0, 0.0, 1.0])
+        mid = base + up * 0.55 + np.outer(0.05 * rise, [x, 0.0, 0.0])
+        top = base + up + np.outer(0.28 * rise, [x, 0.0, 0.0])   # its top curled out
+        across = np.cross(base[-1] - base[0], [0.0, 0.0, 1.0])
+        across = across / np.linalg.norm(across) * (1.0 if across[0] * x > 0 else -1.0)
+        solid(m, np.array([base, mid, top]), thick * 1.2, S_PLATE, closed=False,
+              inward=lambda gg: np.broadcast_to(across, gg.shape))
+        tube(m, top, max(rim, 0.006), S_TRIM, n=6)
+    q = g[2, 4]   # the stud, big, at the fin's foot
+    n = np.cross(g[3, 4] - g[1, 4], g[2, 5] - g[2, 3])
     n = n * np.sign(n[2]) / np.linalg.norm(n)
-    dome(m, q + n * 0.002, 0.016, n, S_PLATE, height=0.01)
+    dome(m, q + n * 0.002, 0.02, n, S_PLATE, height=0.012)
 
 
 def pauldrons(parts, fit, mat):
