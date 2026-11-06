@@ -75,11 +75,12 @@ export function traceLine(n, rng = Math.random) {
  *   attribute band's widening (professionLaw knifeBand)
  */
 export function createTraceAct({ tier, rank = 0, band = 1, gentle = false, rng = Math.random }) {
-  const points = traceLine(tracePoints(tier), rng);
-  const endYaw = points[points.length - 1][0];
+  const line = traceLine(tracePoints(tier), rng);
   const st = {
     kind: 'trace',
-    points,
+    /** the line as it was drawn, and as the eye sees it now: laid on the body (scenes/gatherMarks.js onBody) */
+    line,
+    points: /** @type {ReadonlyArray<ReadonlyArray<number>>} */ (line),
     tol: traceTolerance(rank, band),
     gentle,
     t: 0,
@@ -119,12 +120,12 @@ export function createTraceAct({ tier, rank = 0, band = 1, gentle = false, rng =
     const pa = [a.yaw, a.pitch],
       pb = [b.yaw, b.pitch];
     for (
-      let next = points[st.reached + 1];
+      let next = st.points[st.reached + 1];
       next && toSegment(next[0], next[1], pa, pb) <= TRACE_ACT.startDeg;
-      next = points[st.reached + 1]
+      next = st.points[st.reached + 1]
     )
       st.reached++;
-    const hi = Math.min(b.yaw, endYaw);
+    const hi = Math.min(b.yaw, st.points[st.points.length - 1][0]);
     if (hi > st.far) {
       if (st.t0 == null) st.t0 = st.t - step; // the first move along the line starts the clock: the frame it began in
       const lo = st.far,
@@ -132,7 +133,7 @@ export function createTraceAct({ tier, rank = 0, band = 1, gentle = false, rng =
       for (let i = 1; i <= n; i++) {
         const x = lo + ((hi - lo) * i) / n;
         const y = b.yaw === a.yaw ? b.pitch : a.pitch + ((b.pitch - a.pitch) * (x - a.yaw)) / (b.yaw - a.yaw);
-        st.devs.push(toLine(x, y, points));
+        st.devs.push(toLine(x, y, st.points));
       }
       st.far = hi;
     }
@@ -146,16 +147,18 @@ export function createTraceAct({ tier, rank = 0, band = 1, gentle = false, rng =
         ? 1
         : gentle
           ? Math.min(1, st.held / TRACE_ACT.gentleS)
-          : st.reached / Math.max(1, points.length - 1);
+          : st.reached / Math.max(1, st.points.length - 1);
     },
     /**
-     * One frame. `held` - E held; `aim` - the crosshair's bearing from the body's centre, degrees.
-     * @param {number} dt @param {{ held?: boolean, aim?: { yaw: number, pitch: number }|null }} input
+     * One frame. `held` - E held; `aim` - the crosshair's bearing from the body's centre, degrees; `points` - the line
+     * where it lies on the body now, the same degrees (the line as drawn where none are given).
+     * @param {number} dt @param {{ held?: boolean, aim?: { yaw: number, pitch: number }|null, points?: ReadonlyArray<ReadonlyArray<number>>|null }} input
      */
-    tick(dt, { held = false, aim: given = null } = {}) {
+    tick(dt, { held = false, aim: given = null, points = null } = {}) {
       if (st.done || st.cancelled) return;
       const step = Math.max(0, Math.min(0.25, Number(dt) || 0));
       st.t += step;
+      st.points = Array.isArray(points) && points.length === line.length ? points : line;
       // AUDIT 32 L5: a bearing that is not a number is no bearing (it hung the chord's walk, or dropped its samples)
       const aim = given && Number.isFinite(given.yaw) && Number.isFinite(given.pitch) ? given : null;
       st.aim = aim;
@@ -165,11 +168,11 @@ export function createTraceAct({ tier, rank = 0, band = 1, gentle = false, rng =
         return;
       }
       if (!st.tracing) {
-        if (held && aim && off(aim, points[0]) <= TRACE_ACT.startDeg) {
+        if (held && aim && off(aim, st.points[0]) <= TRACE_ACT.startDeg) {
           st.tracing = true;
           st.t0 = null;
           st.far = aim.yaw;
-          st.devs = [toLine(aim.yaw, aim.pitch, points)];
+          st.devs = [toLine(aim.yaw, aim.pitch, st.points)];
           st.reached = 0;
           st.last = aim;
           st.path = [[aim.yaw, aim.pitch]];
@@ -183,7 +186,7 @@ export function createTraceAct({ tier, rank = 0, band = 1, gentle = false, rng =
       } // let go before the last point: start again
       draw(/** @type {{ yaw: number, pitch: number }} */ (st.last), aim, step);
       st.last = aim;
-      if (st.reached >= points.length - 1) {
+      if (st.reached >= st.points.length - 1) {
         st.done = true;
         st.tracing = false;
         st.seconds = st.t - (st.t0 ?? st.t);

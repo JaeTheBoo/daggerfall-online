@@ -122,6 +122,14 @@ the Bay has a market hub: its capital, else its largest city (`src/systems/regio
 **Seeing nodes.** Nodes near the player show on the compass in their profession's colour. In the world they glint, show
 an outline, or both, by the Resource highlights setting.
 
+**The tool on its work.** Each act's marks are laid on its node in the world when it starts (`src/scenes/gatherMarks.js`),
+and the acts score them where the eye sees them. A vein's five points lie on its rock, the knife's line along the
+body's top, and the Basket's finds on the patch's ground. The tool in the hand is moved onto its mark. The Wood-Axe's
+edge stops at the trunk's near side, so a thick trunk takes the blow earlier in the swing; each landed chop shudders
+the tree away from the player and throws chips (`src/scenes/treeShake.js`). The Pick-Axe comes down on the glint. The
+Sickle reaps the patch's plants nearest first, each going under as its stems are drawn back (`src/scenes/plantCut.js`);
+let go early, they stand again. The Basket's free hand reaches for each find, closes on it and lays it in.
+
 ## Rules
 
 - **Online only; DFU's makers untouched** (Mac). The potion maker, spellmaker and item maker stay Daggerfall's; offline
@@ -167,6 +175,8 @@ beside them online. The professions are this game's own: online play needed a sk
 - `src/scenes/gatherHost.js`, `src/ui/professions/profPages.js`, `src/ui/professions/craftHall.js` - gathering in the
   world, the station pages, the Crafting page
 - `src/ui/nodeMarks.js`, `src/render/nodeGlint.js` - compass marks and the glint
+- `src/scenes/gatherMarks.js`, `src/scenes/treeShake.js`, `src/scenes/plantCut.js` - the marks in the world, the
+  struck tree's shudder, the Sickle's cut plants; `test/combat/toolforge.test.js`
 - `server-account/src/witnessTiles.js`, `src/net/witnessTileLaw.js`, `src/ui/witnessMapMark.js` - the witnessed ground's
   tiles, their law and the held map's wash
 - `server-account/src/professions.js`, `server-account/src/market.js`, `server-account/src/marks.js` - the service
