@@ -180,19 +180,21 @@ def _back_lames(m, s):
         tube(m, g[:, 1] + np.array([0.0, 0.0018, 0.0]), 0.0024, PLATE, n=6)
 
 
-def _cuff(m, s, k, r, cuff_z):
-    """The gauntlet's cuff: flared a little from the heel of the hand down over the vambrace, its mouth only as wide as
-    the vambrace under it needs, rolled (or toothed) there, picked out where the culture draws lines or flutes."""
-    top, mouth = WRIST + 0.012, cuff_z - 0.05
+def _cuff(m, s, k, r, cuff_z, vambrace=True):
+    """The gauntlet's cuff: from the heel of the hand down over the vambrace, its mouth closed on the vambrace under it,
+    never a bucket open round the forearm, rolled (or toothed) there, picked out where the culture draws lines or
+    flutes. With no vambrace under it (a held hand's), its mouth closes on the sleeve itself."""
+    top, mouth = WRIST + 0.008, cuff_z - 0.05
     z = np.linspace(top, mouth, 9)
     t = (top - z) / (top - mouth)
     th = np.linspace(0.0, TAU, 49)[:-1]
     sec = _section(s, th)
-    # the vambrace's girth at the mouth (`_vambrace`, its keel on its back), and a hand's breadth of clearance over it
-    vamb = fparm._sleeve_r(mouth / WRIST, r) * 1.1
-    a0, b0 = 0.037 * k, 0.028 * k   # its top, clear of the heel of the hand
-    a1 = max(a0 + 0.003, vamb + 0.006)
-    b1 = max(b0 + 0.003, 0.9 * vamb * (1.0 + 0.05 + 0.5 * s.get('keel', 0.0)) + 0.006)
+    # the vambrace's girth at the mouth (`_vambrace`, its keel on its back), or the sleeve's where there is none, and
+    # only its plate's thickness over it
+    vamb = fparm._sleeve_r(mouth / WRIST, r) * (1.06 if vambrace else 1.02)
+    a0, b0 = 0.033 * k, 0.025 * k   # its top, close round the heel of the hand
+    a1 = max(a0, vamb + 0.0022)
+    b1 = max(b0, 0.9 * vamb * (1.0 + 0.05 + 0.5 * s.get('keel', 0.0)) + 0.0022)
     rows = []
     for zi, ti in zip(z, t):
         a = a0 + (a1 - a0) * ti ** 1.5
@@ -222,10 +224,15 @@ def _vambrace(m, s, k, r, cuff_z, start=0.035):
     culture wears them."""
     z = np.linspace(start, WRIST - 0.012, 30)   # on up inside the cuff, so no glove shows in the cuff's mouth
     t = z / WRIST
-    base = fparm._sleeve_r(t, r) * 1.1 + 0.01 * np.clip((start + 0.04 - z) / 0.04, 0.0, 1.0) ** 2   # flared at its top
+    base = fparm._sleeve_r(t, r) * 1.06 + 0.003 * np.clip((start + 0.04 - z) / 0.04, 0.0, 1.0) ** 2   # barely flared
+    # at its top, by the elbow: a wide bell there read as the cuff open round the arm
     joins = (0.3, 0.52)   # where its plates are joined
     if s.get('stepped'):   # in lames, each lapped over the one toward the wrist, a step at each join
-        base = base * (1.0 + 0.045 * sum((z < start + q * (WRIST - 0.012 - start)) for q in joins))
+        base = base * (1.0 + 0.022 * sum((z < start + q * (WRIST - 0.012 - start)) for q in joins))
+    # its end toward the elbow turned in to close on the sleeve: seen down the arm (a held torch's, a shield's) an
+    # open end reads as a bell gaping round it
+    sleeve = fparm._sleeve_r(t, r) * 1.03
+    base = base - (base - sleeve) * np.clip((start + 0.014 - z) / 0.014, 0.0, 1.0) ** 0.7
     th = np.linspace(0.0, TAU, 61)[:-1]
     sec = _section(s, th)
     kh = 0.05 + 0.5 * s.get('keel', 0.0)
@@ -300,7 +307,7 @@ def hand_pieces(material, thumb=1.0, forearm=0.035):
         _back_lames(m, s)
         out += [(grow(v), t, slot, fphand.PIECES.index('palm')) for v, t, slot, _ in _split(m, 0)]
         m = Mesh()
-        _cuff(m, s, k, r, cuff_z)
+        _cuff(m, s, k, r, cuff_z, vambrace=forearm is not None)
         if forearm is not None:
             _vambrace(m, s, k, r, cuff_z, forearm)
         out += _split(m, -1)

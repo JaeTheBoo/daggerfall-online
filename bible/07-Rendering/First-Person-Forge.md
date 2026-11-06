@@ -321,11 +321,15 @@ It is the sprite forge's workflow (`07-Rendering/Sprite-Forge.md`) turned on the
 - **The armour sets.** `tools/sprite-forge/fparmour.py` renders WEAPON10's frames once for each of the twelve armour
   sets, at the same poses, lights and grade, in the sets' close-up hand (`armour.py` `CLOSE_UP`). A plate gauntlet is
   a mail glove under plates: a lame over each finger's and the thumb's bones, three over the hand's back, a knuckle
-  plate, a cuff 6 mm wider than the vambrace under it (`_cuff`), and a vambrace. The plates bend with the fist. A plate
+  plate, a cuff and a vambrace (below). The plates bend with the fist. A plate
   kick is a greave over a poleyn, and a sabaton fitted to the boot's own foot, its toe the culture's. The culture shows
   in rivets, flutes, teeth, spikes, claws and a daedric seam's glow. Chain is a mail sleeve and glove over the leather
   boot and mail chausses; leather is the glove and sleeve with a laced bracer. Plate and mail are graded onto the metal
   band (`METAL_GRADE`).
+- **The cuff.** A plate gauntlet's cuff closes on the vambrace under it, only its plate's thickness wider (`_cuff`).
+  The vambrace sits close round the sleeve, its end by the elbow turned in onto it. Seen down the arm, as a held
+  torch's or shield's is, an open end reads as a bell gaping round the arm. With no vambrace under it, the cuff closes
+  on the sleeve itself.
 - **Plate up close.** The plate is graded a frame at a time (`share`): each frame's own light share for share onto
   one spread, so a gauntlet shows its shade to its glints whether its lamp floods it or lights it from behind. A
   gauntlet rides a mail glove, so the gaps between its plates show mail. Iron's vambrace is stepped in lames
