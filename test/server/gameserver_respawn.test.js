@@ -38,11 +38,11 @@ async function cemeteryFoes() {
   return foes;
 }
 
-/** The foe at `index` killed at `nowMs` by an arrow from seat `rid`, whose number lands as the client claims it. */
+/** The foe at `index` killed at `nowMs` by a spell from seat `rid`, whose number lands as the client claims it. */
 function kill(foes, index, nowMs, rid = 'killer01') {
   foes.foes[index].entity.health = 1;
   const seat = { rid, sheet: null, shadow: { anchored: true, motor: { pos: [0, 0, 0] } } };
-  assert.equal(foes.hit(seat, { i: index, kind: 'arrow', dmg: 10 }, nowMs), 10);
+  assert.equal(foes.hit(seat, { i: index, kind: 'spell', dmg: 10 }, nowMs), 10);
   assert.equal(foes.foes[index].dead, true);
 }
 
@@ -111,7 +111,7 @@ test('respawn: the server stands a killed foe again once the dungeon\'s respawn 
   assert.ok(validFoeRecord(record));
   assert.deepEqual([record.d, record.h, record.k, record.v, record.g], [0, fresh.entity.maxHealth, fresh.entity.maxHealth, undefined, '']);
   assert.deepEqual(record.f, home.map((v) => Math.round(v * 100) / 100));
-  assert.equal(foes.hit({ rid: 'seat0002', sheet: null, shadow: null }, { i: 0, kind: 'arrow', dmg: 1 }, due + SWEEP_MS), 1, 'it takes blows again');
+  assert.equal(foes.hit({ rid: 'seat0002', sheet: null, shadow: null }, { i: 0, kind: 'spell', dmg: 1 }, due + SWEEP_MS), 1, 'it takes blows again');
 });
 
 test('respawn: a room cleared at once comes back RESPAWN_BURST foes a sweep', { skip }, async () => {

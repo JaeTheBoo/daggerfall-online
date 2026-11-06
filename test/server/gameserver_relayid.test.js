@@ -106,7 +106,7 @@ test('foes: after a renewal the foes hunt the same seat and name its new id in g
   assert.equal(f.target, seat, 'the same seat is hunted');
   assert.equal(g(foes.due(GS_FOES_MS)), 'relay0002', 'the next delta names the new id');
   f.entity.health = 3;
-  assert.equal(foes.hit(seat, { i: 0, kind: 'arrow', dmg: 10 }, 1000), 10);
+  assert.equal(foes.hit(seat, { i: 0, kind: 'spell', dmg: 10 }, 1000), 10);
   renewRid(room, seat, 'relay0003');
   const rec = foes.frame(1000 + KILLED_BY_MS - 1, true).f.find((r) => r.i === 0);
   assert.deepEqual([rec.d, rec.g, rec.v], [1, '', 'relay0003'], 'the killer is named by the id it answers to now');

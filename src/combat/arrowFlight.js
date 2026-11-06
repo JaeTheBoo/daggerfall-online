@@ -503,14 +503,10 @@ export function playerArrowHitFoe(m, foe, {
   // does (playerWeapon.js resolveHit) - Agility's to-hit term and OFF_HAND_BLOW's share and weight. Read off the gun the
   // shot left, since the strike that fired it is over by the time it lands.
   const off = !!playerWeapon?.isOffHandItem?.(m.weapon);
-  const rolled = calculateAttackDamage(playerEntity, foe.entity, {
-    weapon: m.weapon ?? null,
-    damageMod: swing.damage, toHitMod: swing.toHit + (off ? offHandToHit(liveStat(playerEntity, 'agility')) : 0),
-    ...(off ? OFF_HAND_BLOW : {}),
-    backstabChance: backstabChanceOf(playerEntity, back, foe),
+  const rolled = playerArrowDamage(m, foe, {
+    playerEntity, swing, off, back,
     weaponAnimTime: playerWeapon?.lastDrawMs ?? 0,   // PCO1: the draw's length, for Roleplay Realism's archery
     rolls, onInflictPoison, say,
-    unaware: foeUnaware(foe),   // SET2: a shaft at a foe that had not noticed me - Nightfall Strike's "arrows too"
   });
   // TECH1 (bible/05-Combat/Weapon-Techniques.md): a technique's shaft (a Volley's, a Piercing Shot's) weighs the formula's
   // number by the technique - never on a player's body (its shaft passes them by in flight; a door that hands one here
@@ -542,17 +538,44 @@ export function playerArrowHitFoe(m, foe, {
   // round, so every foe the Thunderlock killed dropped Arrows it had
   // never been shot with. A Dwemer Pellet is spent. Said off the same
   // leaf the orb is, so the two answers cannot drift apart.
-  // STUCK-ARROWS (bible/05-Combat/Arrow-Supply.md): and a CONJURED shaft is never added (WeaponManager.cs:554-559's
-  // isArrowSummoned - it vanishes), and a real one survives the strike ARROW_LODGE_CHANCE of the time - the roll last, on
-  // the blow's own stream, so every roll above is drawn as it was
-  if (foe.entity?.items && !orbArchiveFor(m.weapon) && !m.summoned && rolls() < ARROW_LODGE_CHANCE) {
-    addItem(foe.entity.items, bowDamageArrow());   // MAC-N1: one minter, not a bare literal with no value
-    if (!foe.entity.bout && foe.rival == null) noteShotRecoverable(ARROW_TEMPLATE);   // ARENA-ARROWS: lodged in a pack that can be looted - not the bout's to pay (a bout fighter's goes with it, and a relay opponent's stand-in is no corpse)
-  }
+  lodgeShaft(m, foe, rolls);
   // DISC10-D H1: the shaft is a WeaponDamage like the swing
   // (DaggerfallMissile.cs:680-687 -> WeaponManager.cs:627-635), so its last
   // line is OnWeaponHitEntity - after the door took the health, whatever the
   // damage. The one dispatcher, for every host's arrow.
   playerWeaponHitEntity(playerEntity, foe.entity, { mobileType: foe.mobileType ?? null });
   return dmg;
+}
+
+/**
+ * The formula's half of a player's shaft on `foe`: the roll on `playerEntity`'s sheet with the bow's swing terms, the
+ * off hand's, the backstab arc and the draw's length. The game server rolls a seat's shot through this as well, so a
+ * shaft the server flies lands what the client's would. `swing` is SWING_MODS' entry, `back` whether it struck from
+ * behind, `weaponAnimTime` the draw in ms.
+ */
+export function playerArrowDamage(shaft, foe, { playerEntity, swing, off = false, back = false, weaponAnimTime = 0, rolls = Math.random, onInflictPoison = null, say = null }) {
+  return calculateAttackDamage(playerEntity, foe.entity, {
+    weapon: shaft.weapon ?? null,
+    damageMod: swing.damage, toHitMod: swing.toHit + (off ? offHandToHit(liveStat(playerEntity, 'agility')) : 0),
+    ...(off ? OFF_HAND_BLOW : {}),
+    backstabChance: backstabChanceOf(playerEntity, back, foe),
+    weaponAnimTime,
+    rolls, onInflictPoison, say,
+    unaware: foeUnaware(foe),   // SET2: a shaft at a foe that had not noticed me - Nightfall Strike's "arrows too"
+  });
+}
+
+/**
+ * The `shaft` that struck `foe` lodges in its pack ARROW_LODGE_CHANCE of the time, or never for a gun's round or a
+ * conjured one. Its roll comes last on the blow's own stream, so every roll before it is drawn as it was.
+ */
+export function lodgeShaft(shaft, foe, rolls = Math.random) {
+  // STUCK-ARROWS (bible/05-Combat/Arrow-Supply.md): and a CONJURED shaft is never added (WeaponManager.cs:554-559's
+  // isArrowSummoned - it vanishes), and a real one survives the strike ARROW_LODGE_CHANCE of the time
+  if (foe.entity?.items && !orbArchiveFor(shaft.weapon) && !shaft.summoned && rolls() < ARROW_LODGE_CHANCE) {
+    addItem(foe.entity.items, bowDamageArrow());   // MAC-N1: one minter, not a bare literal with no value
+    if (!foe.entity.bout && foe.rival == null) noteShotRecoverable(ARROW_TEMPLATE);   // ARENA-ARROWS: lodged in a pack that can be looted - not the bout's to pay (a bout fighter's goes with it, and a relay opponent's stand-in is no corpse)
+    return true;
+  }
+  return false;
 }

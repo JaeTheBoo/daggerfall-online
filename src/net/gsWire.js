@@ -26,10 +26,23 @@ export const GS_FOE_OWNER = 'gs';
 export const GS_FOES_MAX = 4096;
 /** The most damage a blow the server does not roll itself may claim, as the room host holds a peer's blow. */
 export const GS_HIT_DMG_MAX = 10000;
-/** The blows a client may claim on the server's foes: a melee blow is rolled there, the others carry the client's number. */
+/**
+ * The kinds of blow a `hit` frame names. A melee blow is rolled on the server and a spell carries the client's number.
+ * An arrow is read so an older client's frame is no bad frame, but the server refuses it: it flies the `shot` itself.
+ */
 export const GS_HIT_KINDS = Object.freeze(['melee', 'arrow', 'spell']);
 /** The most monster hits one foe's blow carries: a monster rolls at most three attacks a swing. */
 export const GS_HARM_HITS_MAX = 3;
+/** The highest number a client gives its shots: it counts them from 1 and wraps here. */
+export const GS_SHOT_ID_MAX = 0xffff;
+/** The longest draw a shot may claim, in ms. The server holds it to what its own clock saw since the seat's last shot. */
+export const GS_SHOT_DRAW_MS_MAX = 60_000;
+/** The highest weapon template a shot names. */
+const SHOT_TEMPLATE_MAX = 1000;
+/** The highest material a shot's bow names. */
+const SHOT_MATERIAL_MAX = 15;
+/** How far an aim may stand from a unit length and still be read: it is normalised. */
+const AIM_LENGTH_SLACK = 0.25;
 
 const BITS = Object.freeze(['run', 'autoRun', 'back', 'sneak', 'jump', 'up', 'down', 'crouch']);
 
@@ -119,16 +132,37 @@ export function readGsHit(/** @type {any} */ frame) {
 }
 
 /**
+ * @typedef {{ n: number, from: number[], dir: number[], drawMs: number, weapon: [number, number], summoned: boolean }} GsShot
+ * A shot a client loosed while the server runs its dungeon's foes: its number `n`, the point it left from, its unit
+ * aim, how long the bow was drawn, the bow as `[template, material]` and whether the arrow was conjured.
+ */
+
+/** A `shot` frame as the server takes it, or null for anything malformed. The server judges every part it reads. @returns {GsShot|null} */
+export function readGsShot(/** @type {any} */ frame) {
+  if (!frame || !count(frame.n) || frame.n < 1 || frame.n > GS_SHOT_ID_MAX) return null;
+  if (!Array.isArray(frame.o) || frame.o.length !== 3 || !frame.o.every((axis) => finite(axis) && Math.abs(axis) < COORD_MAX)) return null;
+  if (!Array.isArray(frame.d) || frame.d.length !== 3 || !frame.d.every(finite)) return null;
+  const len = Math.hypot(frame.d[0], frame.d[1], frame.d[2]);
+  if (Math.abs(len - 1) > AIM_LENGTH_SLACK) return null;
+  if (!finite(frame.dr) || frame.dr < 0) return null;
+  const w = frame.w;
+  if (!Array.isArray(w) || w.length !== 2 || !count(w[0]) || w[0] > SHOT_TEMPLATE_MAX || !count(w[1]) || w[1] > SHOT_MATERIAL_MAX) return null;
+  const dir = [frame.d[0] / len, frame.d[1] / len, frame.d[2] / len];
+  return { n: frame.n, from: frame.o.slice(), dir, drawMs: Math.min(GS_SHOT_DRAW_MS_MAX, frame.dr), weapon: [w[0], w[1]], summoned: frame.s === 1 };
+}
+
+/**
  * A rest's ask for its encounter, as a client's `rest` frame carries it (`rs`, the act frame's own), read as a room's
  * host reads the same ask. Null for anything malformed; a species no table gives is the server's to refuse.
  */
 export const readGsRest = (/** @type {any} */ frame) => (frame && typeof frame === 'object' ? readRestAsk(frame.rs) : null);
 
 /**
- * @typedef {{ i: number, dmg: number, far: boolean, mh: number[], pt: number|null, bp: number, xs?: true }} GsHarm
- * A foe's melee blow at this player, rolled on the server: the foe `i` (with `xs` a rest's encounter) and the damage
- * `dmg` it landed (0 a miss). `far` is set when the swing did not reach. `mh` holds each monster hit that set off its
- * rider, and `pt` the poison its blade dosed, or null. `bp` is the body part the blow found, or -1 when it found none.
+ * @typedef {{ i: number, dmg: number, far: boolean, mh: number[], pt: number|null, bp: number, xs?: true, arrow?: true, ra?: boolean }} GsHarm
+ * A foe's blow at this player, rolled on the server: the foe `i` (with `xs` a rest's encounter) and the damage `dmg` it
+ * landed (0 a miss). `far` is set when the swing did not reach. `mh` holds each monster hit that set off its rider, and
+ * `pt` the poison its blade dosed, or null. `bp` is the body part the blow found, or -1 when it found none. A shaft
+ * that struck the player has `arrow` (`k` 'arrow' on the wire), and `ra` when its arrow is the player's to keep.
  */
 
 /** A `harm` frame as the client takes it, or null for anything malformed. @returns {GsHarm|null} */
@@ -140,9 +174,11 @@ export function readGsHarm(/** @type {any} */ frame) {
   const poison = hitPoisonOf(frame);
   if (frame.pt != null && poison == null) return null;
   if (frame.bp != null && !(count(frame.bp) && frame.bp < NUMBER_BODY_PARTS)) return null;
+  if (frame.k != null && frame.k !== 'arrow') return null;
   const bound = (/** @type {number} */ value) => Math.min(GS_HIT_DMG_MAX, value);
   const encounter = frame.xs === 1 ? { xs: /** @type {true} */ (true) } : {};
-  return { i: frame.i, dmg: bound(frame.dmg), far: frame.far === 1, mh: hits.map(bound), pt: poison, bp: frame.bp ?? -1, ...encounter };
+  const shaft = frame.k === 'arrow' ? { arrow: /** @type {true} */ (true), ra: frame.ra === 1 } : {};
+  return { i: frame.i, dmg: bound(frame.dmg), far: frame.far === 1, mh: hits.map(bound), pt: poison, bp: frame.bp ?? -1, ...encounter, ...shaft };
 }
 
 /**

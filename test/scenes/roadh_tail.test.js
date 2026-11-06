@@ -150,7 +150,7 @@ test('ROAD-H tail: the dungeon archer takes BowDamage\'s two-arm split - the sha
     'the crouch dip keys on WHO the target is (DaggerfallMissile.cs:584), not on a constant');
   assert.match(d, /fireArrow\(from, dir, f\.entity\.weapon, false, f, _atPlayer \? null : _at, null, aimedArrowMeta\(shot\)\);/, 'a foe target rides the missile');   // PIN MOVED (TELL6d: and an aimed shot's word)
   assert.match(d, /function fireArrow\(from, dir, weapon, fromPlayer, shooterFoe = null, aimFoe = null, muzzle = null, extra = null\)/, 'fireArrow carries aimFoe (FIELD-GUN17: `muzzle` rides after it, null for every shaft - a PLAYER concern, and the enemy arm above passes six arguments and never reaches it)');   // PIN MOVED (TELL6d: an aimed shot's word rides after the muzzle - the enemy arm passes null for it)
-  assert.match(d, /missiles\.push\(\{ arrow: true, flatArchive: orbArchiveFor\(weapon\), weapon, fromPlayer, shooterFoe, aimFoe, pos,/, 'and stores it, so the impact fork\'s `m.aimFoe` arm (BowDamage\'s non-player arm) can run for an arrow (FIELD-GUN14: `flatArchive` rides beside it - the PICTURE forks, the arrow does not)');
+  assert.match(d, /const m = \{ arrow: true, flatArchive: orbArchiveFor\(weapon\), weapon, fromPlayer, shooterFoe, aimFoe, pos,[^\n]*\n\s*missiles\.push\(m\);/, 'and stores it, so the impact fork\'s `m.aimFoe` arm (BowDamage\'s non-player arm) can run for an arrow (FIELD-GUN14: `flatArchive` rides beside it - the PICTURE forks, the arrow does not)');
   // the exterior pool's arm is the model - it reads the same law
   const x = src('src/scenes/exteriorFoes.js');
   assert.match(x, /const aim = _targetAim\(f, playerFeet, senses\.playerHeight \?\? CAPSULE_HEIGHT\);/);

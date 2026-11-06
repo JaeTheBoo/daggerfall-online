@@ -34,7 +34,8 @@ test('ELITE x PSCALE1: an elite foe\'s blow on a party is elite\'s double, THEN 
   const d = rd('src/scenes/dungeonContext.js');
   assert.match(d, /function _weighHit\(f, dmg\) \{ return f && _sharedFoe\(f\) \? partyFoeHits\(dmg, fightN\(f\), playerEntity\) : dmg; \}/);
   assert.match(d, /const rolled = \(served \? servedRoll\(served\) : foeDeps\)\.calculateAttackDamage\(f\.entity, foeDeps\.playerEntity, \{[\s\S]*?\n\s*\}\);\n\s*const dmg = served \? rolled : blowScaled\(f\.ai, _weighHit\(f, rolled\)\);/, 'the melee hit');
-  assert.match(d, /const dmg = foeDeps && shooter \? _weighHit\(shooter, foeDeps\.calculateAttackDamage\(shooter\.entity, playerEntity, \{/, 'the arrow');
+  assert.match(rd('src/scenes/foeShaft.js'), /const dmg = served \? rolled : _weighHit\(shooter, rolled\);/, 'the arrow');
+  assert.match(d, /const _shaftDeps = \{ _weighHit, /, 'the arrow, weighed by the dungeon\'s own weight');
 });
 
 test('ELITE x PSCALE1: an elite foe fights a party with elite\'s doubled health AND the party\'s toughness; its copies are shared foes like its original', () => {

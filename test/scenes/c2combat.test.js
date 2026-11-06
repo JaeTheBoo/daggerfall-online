@@ -119,9 +119,11 @@ test('c2combat combat-9/10/11: the host wiring sweep', () => {
   assert.ok(dc.includes('audio.play3d(SOUND.ArrowShoot, from'), 'the enemy loose rings from the archer');
   assert.equal(SOUND.ArrowShoot, 3);
   // combat-10: the arrow-vs-player arm tallies Dodging like the melee
-  const i = dc.indexOf('// C2-slice (AUDIT 23 combat-10)');
-  assert.ok(i > 0 && dc.slice(i, i + 400).includes('tallySkill(playerEntity, SKILLS.Dodging, 1)'),
+  const shaft = src('src/scenes/foeShaft.js');
+  const i = shaft.indexOf('export function foeShaftOnPlayer');
+  assert.ok(i > 0 && shaft.slice(i, i + 400).includes('tallySkill(playerEntity, SKILLS.Dodging, 1)'),
     'an incoming arrow rides ApplyDamageToPlayer - the tally fires');
+  assert.ok(dc.includes('foeShaftOnPlayer(m, foeDeps, _shaftDeps);'), 'and the dungeon\'s arrow lands through it');
   // combat-11: the player-side poison hook in all three pools + the arrow
   const pw = src('src/combat/playerWeapon.js');
   assert.ok(pw.includes('onInflictPoison: onPoison ? (att, tgt, pt) => onPoison(foe, pt) : null'),

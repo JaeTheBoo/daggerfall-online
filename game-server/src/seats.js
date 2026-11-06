@@ -3,7 +3,7 @@
 // a seat behaves alike in both. A seat reaches its socket only through `conn`: `send(frame)` takes
 // any frame, `close(code, why)` ends it, and `open()` says whether the socket still stands.
 import { SIM_TICK_HZ } from '../../src/sim/index.js';
-import { readInputBatch, readStats, readGsHit, readGsRest, ACT_RECORDS_MAX, CLOSE_NO_WALLS } from '../../src/net/gsWire.js';
+import { readInputBatch, readStats, readGsHit, readGsRest, readGsShot, ACT_RECORDS_MAX, CLOSE_NO_WALLS } from '../../src/net/gsWire.js';
 import { whoIdOf } from '../../src/net/wire.js';
 import { MovementShadow } from './shadow.js';
 import { interiorKeyParts } from './interiors.js';
@@ -36,7 +36,7 @@ const foesCanStand = (level) => !!(level?.dungeon?.blocks && level.location && l
  *   `foes` makes the server run a dungeon's foes, and the welcome says so.
  */
 export function seatPlayer({ rooms, conn, roomKey, who, hello, seatOf = null, log, clock, enforce = false, foes = false }) {
-  const seat = { account: who.s, name: who.n, send: conn.send, close: conn.close, shadow: null, roomKey, left: false, rid: whoIdOf(hello), sheet: null };
+  const seat = { account: who.s, name: who.n, send: conn.send, close: conn.close, shadow: null, roomKey, left: false, rid: whoIdOf(hello), sheet: null, arms: who.wa ?? null };
   const room = rooms.join(roomKey, seat);
   const home = homeOf(roomKey);
   seat.welcomed = Promise.all([room.ready, seatOf ? seatOf(hello.tok, who.rc === 1 ? who.ci : null, home) : null]).then(([, read]) => {
@@ -105,6 +105,12 @@ export function seatFrame(rooms, seat, text) {
     if (!hit) return seat.close(CLOSE_BAD_FRAME, 'bad hit');
     if (!seat.shadow) return undefined;
     return rooms.get(seat.roomKey)?.foes?.hit(seat, hit);
+  }
+  if (m.t === 'shot') {
+    const shot = readGsShot(m);
+    if (!shot) return seat.close(CLOSE_BAD_FRAME, 'bad shot');
+    if (!seat.shadow) return undefined;
+    return rooms.get(seat.roomKey)?.foes?.shots.loose(seat, shot);
   }
   if (m.t === 'rest') {
     const ask = readGsRest(m);

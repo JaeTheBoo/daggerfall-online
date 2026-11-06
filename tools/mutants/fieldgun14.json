@@ -49,8 +49,8 @@
   {
     "name": "FIELD-GUN14-6-a-gun-kill-drops-arrows",
     "file": "src/combat/arrowFlight.js",
-    "old": "  if (foe.entity?.items && !orbArchiveFor(m.weapon) && !m.summoned",
-    "new": "  if (foe.entity?.items && !m.summoned",
+    "old": "  if (foe.entity?.items && !orbArchiveFor(shaft.weapon) && !shaft.summoned",
+    "new": "  if (foe.entity?.items && !shaft.summoned",
     "tests": [
       "test/systems/arrowflight.test.js"
     ]
