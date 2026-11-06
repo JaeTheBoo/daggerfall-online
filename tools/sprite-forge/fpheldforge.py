@@ -83,11 +83,13 @@ def render(spec_path, out, samples, sets, objects, records=None, layers=None):
             fpmodel.SHAPE.update(armour=armour)
             names = fptorch.mats(armour, held.OWN)
             fpmodel.WEAPONS[weapon_name] = {**saved[0], 'mats': names}
-            fpmodel.palette = fptorch.with_torch(saved[1], held.palette)
+            fpmodel.palette = fptorch.with_torch(saved[1], held.palette, armour)
             fpforge.CLASSES.update(held.CLASSES)
             fpforge.CLASSES.update(fparmour.ARMOUR_CLASSES)
             for n, g in fparmour.METAL_GRADE.items():
                 fpforge.GRADE.setdefault(n, g)
+            if armour:   # a set's own grade over both, as the fists wear it (elven gold, dwarven bronze, daedric black)
+                fpforge.GRADE.update(fparmour.style(armour).get('grade', {}))
             for table in (fpforge.GRADE, *fpforge.RECORD_GRADE.values()):   # a make's own materials, graded as another
                 for n, like in getattr(held, 'GRADE_AS', {}).items():
                     if like in table:

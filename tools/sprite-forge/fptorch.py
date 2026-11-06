@@ -316,13 +316,14 @@ def palette():
     }
 
 
-def with_torch(base, own=None):
-    """`base` (fpmodel.palette) with an armour set's materials (fparmour.dressed: every arm counts them, worn or not)
-    and the held thing's own beside it (the torch's, or `own`)."""
+def with_torch(base, own=None, material=None):
+    """`base` (fpmodel.palette) with an armour set's materials (fparmour.dressed: every arm counts them, worn or not;
+    `material`'s own polish and seam where the hands wear its gauntlets) and the held thing's own beside it (the
+    torch's, or `own`)."""
     import fparmour
 
     def both():
-        return {**fparmour.dressed(base)(), **(own or palette)()}
+        return {**fparmour.dressed(base, material)(), **(own or palette)()}
     return both
 
 

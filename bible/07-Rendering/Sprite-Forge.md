@@ -283,8 +283,8 @@ lames to the hips under a dark belt, and an open helm, its brow just above the e
 centred on the head's own centre. On the woman the hip lame follows her body row by row and is cut up behind over
 her seat, so it never stands out from it in a lip. No set hangs a loin cloth from its belt (the owner's). A culture
 is told by its helm's crown, its pauldrons, its trim and its colour. Iron has bone horns, mithril wings, an elven crest,
-a dwarven crest over a face mask, adamantium a blade crest, ebony fins, orcish tusks, and daedric horns over a glowing
-seam.
+a dwarven crest over a face mask, adamantium a blade crest, ebony fins, orcish tusks, and a daedric crescent of horns
+over a beaked mask.
 
 Leather is a red-brown jerkin crossed by two dark straps, belted over its lames, with a fur collar and round
 leather caps on the shoulders. The arms are bare to laced bracers. Quilted rings run down the thighs to a knee guard,
@@ -351,6 +351,20 @@ round and curled out, its face turned to the front, a big stud at its foot. Rais
 greaves (`greave_bands`). A dark violet sash is its belt
 (`sash`), over a violet under-cloth that shows behind the thighs. It wears no skirt.
 
+Daedric is blackened metal, our own departure from Daggerfall's bright red ramp. Its metal is graded onto the
+palette's near-blacks (`DAEDRIC_BLACK`), black through most of its light and a dull warm grey only on its brightest
+glints. Its trim is a bright metal (`FINISH`), so its rims, the feet of its plates and its mask's beak catch that
+pale light over the black. Red shows only between its plates, a dull deep crimson dimly lit (`seam`): bands under
+three plates layered in a V down the breast (`vplates`), and between the ribs of a spine down the belly
+(`belly_spine`).
+
+Daedric's helm is shut: a mask wrapped past the ears and over the jaw (`mask_wrap`, `mask_low`), a pale beaked plate
+down its middle (`beak`), a guard behind down the neck (`neck_guard`), two spikes swept back off each side
+(`helm_spikes`) and a crescent of thick horns rising over the crown. Its pauldrons are four bands layered over each
+shoulder like a wing's feathers (`blades`), each draped down front and back. The lowest reaches past the arm; each
+above is shorter, its solid claw curling higher up and out. Blades sweep back off the forearms and up off the shins
+(`fins`), spikes stand off the elbows and knees, and its toes are clawed.
+
 Mail on every set is the armour's own (`armourmail`): a fine lattice, its rings a little brighter than its gaps, so
 the light on the form leads as it does on Daggerfall's mail. It is graded share for share onto the greys of the
 medium fighter's mail legs (`MAIL_GRADE`) and dyed with the set's metal. A limb's lattice has fewer cells round it, so
@@ -378,8 +392,9 @@ where a gauntlet fills the view, keeps each culture's fine detail (`CLOSE_UP`).
 
 Its metal (`metal.*`: plate, trim and mail) is rendered
 grey, and the game lays the set's own metal ramp on it, Daggerfall's armour dye tables (`dyes.js` `METAL_TABLES`).
-So a set's colour is its ramp's: mithril blue, orcish green, daedric red. Elven's is its own gold and dwarven's
-its own bronze (below). Leather, straps, fur and a daedric seam's glow keep their own colours.
+So a set's colour is its ramp's: mithril blue, orcish green. Elven's is its own gold, dwarven's its own bronze and
+daedric's its own black (below), and no metal graded in its own colours is laid grey for the dye, however near grey
+it runs (`layers.py`). Leather, straps, fur and a daedric seam keep their own colours.
 
 The plate is mostly lit under a soft sheen, so a plate facing the key light takes it and a highlight blooms where it
 curves. Its light is mapped share for share onto the greys Daggerfall's guard draws his armour in (`armour.py`

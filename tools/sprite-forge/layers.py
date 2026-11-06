@@ -541,6 +541,9 @@ def render(layer, anim, frame, view, per, tmp, names):
         work = forge.grade_frame(work, ids, names, view)
     if layer.dye:   # its cloth (or metal) exactly grey, which the game dyes; every other colour of it never quite grey
         dyed = ('metal', 'mail', 'armourmail', 'bowmetal') if layer.dye == 'metal' else ('garb',)
+        # a class graded in its set's own colours (armour.SET_GRADE `ramp`: elven gold, daedric black) is never laid
+        # grey for the dye, however near grey it runs
+        dyed = tuple(c for c in dyed if 'ramp' not in (forge.GRADE.get(c) or {}))
         work = dyeable(work, ids, names, dyed)
     on = work[..., 3] > 0
     if not on.any():
