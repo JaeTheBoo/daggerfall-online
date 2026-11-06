@@ -134,6 +134,50 @@
       106
      ]
     },
+    "play_flute": {
+     "cell": [
+      83,
+      120
+     ],
+     "frames": 4,
+     "root": [
+      41,
+      118
+     ]
+    },
+    "play_lute": {
+     "cell": [
+      79,
+      116
+     ],
+     "frames": 4,
+     "root": [
+      39,
+      114
+     ]
+    },
+    "play_recorder": {
+     "cell": [
+      53,
+      120
+     ],
+     "frames": 4,
+     "root": [
+      26,
+      118
+     ]
+    },
+    "play_tambourine": {
+     "cell": [
+      87,
+      120
+     ],
+     "frames": 4,
+     "root": [
+      43,
+      118
+     ]
+    },
     "spell": {
      "cell": [
       171,
@@ -243,7 +287,11 @@
      "fallen",
      "parry",
      "warcry",
-     "breathe"
+     "breathe",
+     "play_lute",
+     "play_flute",
+     "play_recorder",
+     "play_tambourine"
     ],
     "belt": [
      "walk",
@@ -266,7 +314,11 @@
      "fallen",
      "parry",
      "warcry",
-     "breathe"
+     "breathe",
+     "play_lute",
+     "play_flute",
+     "play_recorder",
+     "play_tambourine"
     ],
     "body": [
      "walk",
@@ -284,7 +336,11 @@
      "fallen",
      "parry",
      "warcry",
-     "breathe"
+     "breathe",
+     "play_lute",
+     "play_flute",
+     "play_recorder",
+     "play_tambourine"
     ],
     "boots": [
      "walk",
@@ -440,7 +496,11 @@
      "fallen",
      "parry",
      "warcry",
-     "breathe"
+     "breathe",
+     "play_lute",
+     "play_flute",
+     "play_recorder",
+     "play_tambourine"
     ],
     "brassiere": [
      "walk",
@@ -661,7 +721,11 @@
      "fallen",
      "parry",
      "warcry",
-     "breathe"
+     "breathe",
+     "play_lute",
+     "play_flute",
+     "play_recorder",
+     "play_tambourine"
     ],
     "crossbow_dwarven": [
      "bow"
@@ -692,7 +756,11 @@
      "fallen",
      "parry",
      "warcry",
-     "breathe"
+     "breathe",
+     "play_lute",
+     "play_flute",
+     "play_recorder",
+     "play_tambourine"
     ],
     "cuirass_adamantium": [
      "walk",
@@ -885,7 +953,11 @@
      "fallen",
      "parry",
      "warcry",
-     "breathe"
+     "breathe",
+     "play_lute",
+     "play_flute",
+     "play_recorder",
+     "play_tambourine"
     ],
     "face_adamantium": [
      "walk",
@@ -930,7 +1002,11 @@
      "fallen",
      "parry",
      "warcry",
-     "breathe"
+     "breathe",
+     "play_lute",
+     "play_flute",
+     "play_recorder",
+     "play_tambourine"
     ],
     "face_iron": [
      "walk",
@@ -971,6 +1047,9 @@
      "bow",
      "death",
      "fallen"
+    ],
+    "flute": [
+     "play_flute"
     ],
     "formal_brassiere": [
      "walk",
@@ -1253,7 +1332,11 @@
      "fallen",
      "parry",
      "warcry",
-     "breathe"
+     "breathe",
+     "play_lute",
+     "play_flute",
+     "play_recorder",
+     "play_tambourine"
     ],
     "helm_adamantium": [
      "walk",
@@ -1296,7 +1379,11 @@
      "fallen",
      "parry",
      "warcry",
-     "breathe"
+     "breathe",
+     "play_lute",
+     "play_flute",
+     "play_recorder",
+     "play_tambourine"
     ],
     "helm_iron": [
      "walk",
@@ -1339,7 +1426,11 @@
      "fallen",
      "parry",
      "warcry",
-     "breathe"
+     "breathe",
+     "play_lute",
+     "play_flute",
+     "play_recorder",
+     "play_tambourine"
     ],
     "khajiit_suit": [
      "walk",
@@ -1392,7 +1483,11 @@
      "fallen",
      "parry",
      "warcry",
-     "breathe"
+     "breathe",
+     "play_lute",
+     "play_flute",
+     "play_recorder",
+     "play_tambourine"
     ],
     "loin_panels": [
      "walk",
@@ -1405,7 +1500,11 @@
      "fallen",
      "parry",
      "warcry",
-     "breathe"
+     "breathe",
+     "play_lute",
+     "play_flute",
+     "play_recorder",
+     "play_tambourine"
     ],
     "loincloth": [
      "walk",
@@ -1543,6 +1642,9 @@
      "death",
      "fallen"
     ],
+    "lute": [
+     "play_lute"
+    ],
     "open_tunic": [
      "walk",
      "attack_axe",
@@ -1564,7 +1666,11 @@
      "fallen",
      "parry",
      "warcry",
-     "breathe"
+     "breathe",
+     "play_lute",
+     "play_flute",
+     "play_recorder",
+     "play_tambourine"
     ],
     "pauldrons_adamantium": [
      "walk",
@@ -1750,6 +1856,9 @@
      "bow",
      "death",
      "fallen"
+    ],
+    "recorder": [
+     "play_recorder"
     ],
     "reversible_tunic": [
      "walk",
@@ -2158,6 +2267,9 @@
      "death",
      "fallen"
     ],
+    "tambourine": [
+     "play_tambourine"
+    ],
     "thigh_plates": [
      "walk",
      "attack_axe",
@@ -2169,7 +2281,11 @@
      "fallen",
      "parry",
      "warcry",
-     "breathe"
+     "breathe",
+     "play_lute",
+     "play_flute",
+     "play_recorder",
+     "play_tambourine"
     ],
     "tights": [
      "walk",
@@ -2227,7 +2343,11 @@
      "fallen",
      "parry",
      "warcry",
-     "breathe"
+     "breathe",
+     "play_lute",
+     "play_flute",
+     "play_recorder",
+     "play_tambourine"
     ],
     "under_adamantium": [
      "walk",
@@ -2465,6 +2585,50 @@
       108
      ]
     },
+    "play_flute": {
+     "cell": [
+      83,
+      116
+     ],
+     "frames": 4,
+     "root": [
+      41,
+      114
+     ]
+    },
+    "play_lute": {
+     "cell": [
+      81,
+      116
+     ],
+     "frames": 4,
+     "root": [
+      40,
+      114
+     ]
+    },
+    "play_recorder": {
+     "cell": [
+      55,
+      116
+     ],
+     "frames": 4,
+     "root": [
+      27,
+      114
+     ]
+    },
+    "play_tambourine": {
+     "cell": [
+      87,
+      115
+     ],
+     "frames": 4,
+     "root": [
+      43,
+      113
+     ]
+    },
     "spell": {
      "cell": [
       167,
@@ -2546,7 +2710,11 @@
      "fallen",
      "parry",
      "warcry",
-     "breathe"
+     "breathe",
+     "play_lute",
+     "play_flute",
+     "play_recorder",
+     "play_tambourine"
     ],
     "armbands": [
      "walk",
@@ -2596,7 +2764,11 @@
      "fallen",
      "parry",
      "warcry",
-     "breathe"
+     "breathe",
+     "play_lute",
+     "play_flute",
+     "play_recorder",
+     "play_tambourine"
     ],
     "boots": [
      "walk",
@@ -2664,7 +2836,11 @@
      "fallen",
      "parry",
      "warcry",
-     "breathe"
+     "breathe",
+     "play_lute",
+     "play_flute",
+     "play_recorder",
+     "play_tambourine"
     ],
     "boots_mithril": [
      "walk",
@@ -2760,7 +2936,11 @@
      "fallen",
      "parry",
      "warcry",
-     "breathe"
+     "breathe",
+     "play_lute",
+     "play_flute",
+     "play_recorder",
+     "play_tambourine"
     ],
     "brassiere": [
      "walk",
@@ -2933,7 +3113,11 @@
      "fallen",
      "parry",
      "warcry",
-     "breathe"
+     "breathe",
+     "play_lute",
+     "play_flute",
+     "play_recorder",
+     "play_tambourine"
     ],
     "coif_neck": [
      "walk",
@@ -2946,7 +3130,11 @@
      "fallen",
      "parry",
      "warcry",
-     "breathe"
+     "breathe",
+     "play_lute",
+     "play_flute",
+     "play_recorder",
+     "play_tambourine"
     ],
     "collar": [
      "walk",
@@ -2959,7 +3147,11 @@
      "fallen",
      "parry",
      "warcry",
-     "breathe"
+     "breathe",
+     "play_lute",
+     "play_flute",
+     "play_recorder",
+     "play_tambourine"
     ],
     "crossbow_dwarven": [
      "bow"
@@ -2990,7 +3182,11 @@
      "fallen",
      "parry",
      "warcry",
-     "breathe"
+     "breathe",
+     "play_lute",
+     "play_flute",
+     "play_recorder",
+     "play_tambourine"
     ],
     "cuirass": [
      "walk",
@@ -3003,7 +3199,11 @@
      "fallen",
      "parry",
      "warcry",
-     "breathe"
+     "breathe",
+     "play_lute",
+     "play_flute",
+     "play_recorder",
+     "play_tambourine"
     ],
     "cuirass_adamantium": [
      "walk",
@@ -3177,7 +3377,11 @@
      "fallen",
      "parry",
      "warcry",
-     "breathe"
+     "breathe",
+     "play_lute",
+     "play_flute",
+     "play_recorder",
+     "play_tambourine"
     ],
     "face_adamantium": [
      "walk",
@@ -3222,7 +3426,11 @@
      "fallen",
      "parry",
      "warcry",
-     "breathe"
+     "breathe",
+     "play_lute",
+     "play_flute",
+     "play_recorder",
+     "play_tambourine"
     ],
     "face_iron": [
      "walk",
@@ -3261,6 +3469,9 @@
      "hurt",
      "idle",
      "bow"
+    ],
+    "flute": [
+     "play_flute"
     ],
     "formal_brassiere": [
      "walk",
@@ -3513,7 +3724,11 @@
      "fallen",
      "parry",
      "warcry",
-     "breathe"
+     "breathe",
+     "play_lute",
+     "play_flute",
+     "play_recorder",
+     "play_tambourine"
     ],
     "helm_adamantium": [
      "walk",
@@ -3541,7 +3756,11 @@
      "fallen",
      "parry",
      "warcry",
-     "breathe"
+     "breathe",
+     "play_lute",
+     "play_flute",
+     "play_recorder",
+     "play_tambourine"
     ],
     "helm_dwarven": [
      "walk",
@@ -3599,7 +3818,11 @@
      "fallen",
      "parry",
      "warcry",
-     "breathe"
+     "breathe",
+     "play_lute",
+     "play_flute",
+     "play_recorder",
+     "play_tambourine"
     ],
     "khajiit_suit": [
      "walk",
@@ -3644,7 +3867,11 @@
      "fallen",
      "parry",
      "warcry",
-     "breathe"
+     "breathe",
+     "play_lute",
+     "play_flute",
+     "play_recorder",
+     "play_tambourine"
     ],
     "loincloth": [
      "walk",
@@ -3746,6 +3973,9 @@
      "idle",
      "bow"
     ],
+    "lute": [
+     "play_lute"
+    ],
     "mail": [
      "walk",
      "attack_axe",
@@ -3757,7 +3987,11 @@
      "fallen",
      "parry",
      "warcry",
-     "breathe"
+     "breathe",
+     "play_lute",
+     "play_flute",
+     "play_recorder",
+     "play_tambourine"
     ],
     "open_tunic": [
      "walk",
@@ -3778,7 +4012,11 @@
      "fallen",
      "parry",
      "warcry",
-     "breathe"
+     "breathe",
+     "play_lute",
+     "play_flute",
+     "play_recorder",
+     "play_tambourine"
     ],
     "pauldrons_adamantium": [
      "walk",
@@ -3958,6 +4196,9 @@
      "hurt",
      "idle",
      "bow"
+    ],
+    "recorder": [
+     "play_recorder"
     ],
     "reversible_tunic": [
      "walk",
@@ -4324,6 +4565,9 @@
      "idle",
      "bow"
     ],
+    "tambourine": [
+     "play_tambourine"
+    ],
     "tights": [
      "walk",
      "attack_axe",
@@ -4443,7 +4687,11 @@
      "fallen",
      "parry",
      "warcry",
-     "breathe"
+     "breathe",
+     "play_lute",
+     "play_flute",
+     "play_recorder",
+     "play_tambourine"
     ],
     "wrap_drape": [
      "walk",

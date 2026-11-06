@@ -560,6 +560,12 @@ corpse prefab keep the classic picture. The class archive's load warms its own (
 the first body falls at once. Daggerfall has no death animation: its foes become a corpse picture where they stood.
 This is the owner's departure.
 
+The bard's instruments are played on both bodies too (`tools/sprite-forge/playing.py` `PLAY`): the Lute, the Flute,
+the Recorder and the Tambourine, four keyed frames each (`06-Systems/Instruments.md`). Each instrument is laid by the
+body's own joints and lips, and both arms are solved onto it (`fist`, `palm`). Each is a layer of its own
+(`layers.py` `INSTRUMENT_LAYERS`), built from `instruments.py`'s models in their own colours and drawn in its own
+playing alone; no weapon is drawn in them. No class archive's record plays them, so no look is composed with them.
+
 ## Running it
 
 Blender runs as a Python module: `pip install bpy==5.2.3` (Python 3.13). Then:
@@ -581,6 +587,8 @@ python -I tools/sprite-forge/layers.py --body female --out public/art/studio/for
 body. `--anims bow --layers crossbow_iron,crossbow_mithril` renders those crossbows.
 `--anims walk_staff,attack_staff,hurt_staff,idle_staff,spell` renders the staff's animations. A new
 animation's cell is set by its first run, so that run holds the widest layers: the staff and the spark.
+`--anims play_lute,play_flute,play_recorder,play_tambourine` renders the instruments' playing in the classic layers,
+which set its cells; `--set armour --anims play_lute --layers gauntlets_iron` draws a set's gauntlets in it.
 `--set wardrobe` renders the garments' layers and `--set armour --materials Iron,Daedric` the armour sets', each in the
 cells the classic layers set. The layers
 render on a wider work frame (`layers.py` `WORK`, `stage.py` `resize`), with room for a body fallen its length.
