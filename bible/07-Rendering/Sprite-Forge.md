@@ -29,6 +29,8 @@ first-person forge renders the first-person weapons (`07-Rendering/First-Person-
   foot (`anatomy.py` `foot`) has a heel, an instep falling to the ball, an outer edge flat on the ground and five toes.
 - **The hips.** The thigh's top lies inside the torso, so the leg comes out of the hip at the groin's crease. The
   torso's front swells over each hip joint, and the buttocks rise out of the lower back and fold into the thighs.
+  The seat's foot takes a share of the thigh's turn under it (`anatomy.py` `SEAT_RIDE`), so a stride draws its fold
+  down over the leg and never bares its underside as a shelf.
 - **The two bodies.** A spec names its `body`, and `anatomy.use` lays that body's tables in. The woman stands on the
   man's skeleton, as tall as he is, as Daggerfall's are. So every key, grip and fitted adjustment fits either body.
   Her waist is narrower and her hips wider, a bust takes the place of the pectorals, her limbs are slimmer and their

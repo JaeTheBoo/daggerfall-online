@@ -120,13 +120,20 @@ def torso_centre(z):
     return 0.0, float(np.interp(z, *TORSO_LEAN))
 
 
+SEAT_RIDE = 0.45   # the share of the thigh's turn the seat's foot takes
+
+
 def torso_weights(p):
     z, ax = p[:, 2], np.abs(p[:, 0])
     neck = ramp(z, 1.47, 1.53) * (1 - ramp(ax, 0.06, 0.11))
     chest = np.clip(ramp(z, 1.20, 1.30) - neck, 0, 1)
     spine = np.clip(ramp(z, 1.0, 1.08) - ramp(z, 1.20, 1.30), 0, 1)
-    pelvis = 1 - ramp(z, 1.0, 1.08)
-    return np.stack([pelvis, spine, chest, neck], axis=1)
+    # the seat's foot rides a little with the thigh under it: on the pelvis alone, a thigh swung forward bares the
+    # seat's underside, a flat shelf under it, where a body's fold is drawn down over the leg
+    seat = SEAT_RIDE * ramp(p[:, 1], 0.04, 0.12) * (1 - ramp(z, 0.84, 0.95))
+    thigh_l, thigh_r = seat * ramp(p[:, 0], -0.02, 0.04), seat * ramp(-p[:, 0], -0.02, 0.04)
+    pelvis = 1 - ramp(z, 1.0, 1.08) - thigh_l - thigh_r
+    return np.stack([pelvis, spine, chest, neck, thigh_l, thigh_r], axis=1)
 
 
 def arm_weights(p):
@@ -172,7 +179,7 @@ def _pieces(M):
     """Each piece: (name, mesh in rest space, weights of points over JOINTS, axis of points or None)."""
     muscles = [m if len(m) > 5 else (*m, SHARP['torso']) for m in TORSO_MUSCLES]
     out = [('torso', vloft('torso', TORSO, torso_centre, n=48, muscles=muscles),
-            lambda p: _weights(['pelvis', 'spine', 'chest', 'neck'], torso_weights(p)), None)]
+            lambda p: _weights(['pelvis', 'spine', 'chest', 'neck', 'thigh_L', 'thigh_R'], torso_weights(p)), None)]
     for s, x in (('L', 1.0), ('R', -1.0)):
         pts = [rest(f'uarm_{s}') + Vector((-0.03 * x, 0, 0.06)), rest(f'uarm_{s}'), rest(f'farm_{s}'), rest(f'hand_{s}')]
         out.append((f'arm_{s}', vloft(f'arm_{s}', ARM, chain_centre(pts), n=36, muscles=arm_muscles(x)),
