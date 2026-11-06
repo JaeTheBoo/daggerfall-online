@@ -37,16 +37,91 @@ export const FIELD_WATER_M = 160;
 export const STALL_FOOT = Object.freeze([2.8, 2.4]), STALL_BACK = 0.4;
 /** How far a town's wall stands out from what it holds, and the length of each of its pieces, metres. */
 export const WALL_MARGIN = 8, WALL_PIECE = 24;
-/** The convex hull of points each grown `margin` round (eight ways out), in turn round it: cross products alone. */
-export function wallHull(points, margin) {
+/** Each point grown `margin` round, eight ways out: an octagon's corners each. */
+function grownOctagons(points, margin) {
   const grown = [];
   for (const [x, y] of points) for (let k = 0; k < 48; k += 6) grown.push([x + RAYS[k][0] * margin, y + RAYS[k][1] * margin]);
-  const pts = grown.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  return grown;
+}
+/** The convex hull of points each grown `margin` round (eight ways out), in turn round it: cross products alone. */
+export function wallHull(points, margin) {
+  const pts = grownOctagons(points, margin).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
   const cross = (origin, a, b) => (a[0] - origin[0]) * (b[1] - origin[1]) - (a[1] - origin[1]) * (b[0] - origin[0]);
   const lower = [], upper = [];
   for (const point of pts) { while (lower.length >= 2 && cross(lower[lower.length - 2], lower[lower.length - 1], point) <= 0) lower.pop(); lower.push(point); }
   for (let i = pts.length - 1; i >= 0; i--) { const point = pts[i]; while (upper.length >= 2 && cross(upper[upper.length - 2], upper[upper.length - 1], point) <= 0) upper.pop(); upper.push(point); }
   return [...lower.slice(0, -1), ...upper.slice(0, -1)];
+}
+/** A wall's dig: an edge longer than `least` metres is cut in to the nearest grown point within its length over `ratio`
+ *  of it, and a notch of less than `fill` square metres is filled again. The cosine of a sixteenth turn: how near a grown
+ *  octagon's edge comes to the point it grew from. */
+export const WALL_DIG = Object.freeze({ least: 24, ratio: 2, fill: 600 });
+const OCTAGON_IN = 0.9238795325112867;
+const cross2 = (/** @type {number[]} */ origin, /** @type {number[]} */ a, /** @type {number[]} */ b) => (a[0] - origin[0]) * (b[1] - origin[1]) - (a[1] - origin[1]) * (b[0] - origin[0]);
+/** The squared distance from a point to a segment. */
+function pointSeg2(/** @type {number[]} */ point, /** @type {number[]} */ a, /** @type {number[]} */ b) {
+  const runX = b[0] - a[0], runY = b[1] - a[1], len2 = runX * runX + runY * runY;
+  const share = len2 > 0 ? Math.max(0, Math.min(1, ((point[0] - a[0]) * runX + (point[1] - a[1]) * runY) / len2)) : 0;
+  const offX = point[0] - a[0] - runX * share, offY = point[1] - a[1] - runY * share;
+  return offX * offX + offY * offY;
+}
+/** Whether two segments cross at a point inside both. */
+const segsCross = (/** @type {number[]} */ a, /** @type {number[]} */ b, /** @type {number[]} */ start, /** @type {number[]} */ end) => cross2(a, b, start) * cross2(a, b, end) < 0 && cross2(start, end, a) * cross2(start, end, b) < 0;
+/** The squared distance between two segments: none where they cross. */
+const segSeg2 = (/** @type {number[]} */ a, /** @type {number[]} */ b, /** @type {number[]} */ start, /** @type {number[]} */ end) =>
+  segsCross(a, b, start, end) ? 0 : Math.min(pointSeg2(a, start, end), pointSeg2(b, start, end), pointSeg2(start, a, b), pointSeg2(end, a, b));
+/** Whether a point lies in a ring (any simple polygon), even-odd. */
+export function inRing(/** @type {number[][]} */ ring, /** @type {number} */ x, /** @type {number} */ y) {
+  let inside = false;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const [fromX, fromY] = ring[i], [toX, toY] = ring[j];
+    if ((fromY > y) !== (toY > y) && x < ((toX - fromX) * (y - fromY)) / (toY - fromY) + fromX) inside = !inside;
+  }
+  return inside;
+}
+/**
+ * A WALL'S RING: the hull of `points` grown `margin` round (wallHull), dug in where it spans empty ground, so a bent
+ * town's wall follows its bend. Each edge longer than WALL_DIG.least is cut in to the nearest grown point inside the ring
+ * whose foot falls on the edge, within the edge's length over WALL_DIG.ratio, where the two new edges cross no other,
+ * keep the grown octagon's clearance from every segment of `keep` (what is built: [a, b], a point as [p, p]) and cut
+ * nothing of it off. In turn round it, as the hull is; the same ring for the same points (ties to the lowest index).
+ * @param {number[][]} points @param {number[][][]} keep @param {number} margin
+ */
+export function wallRing(points, keep, margin) {
+  const ring = wallHull(points, margin), grown = grownOctagons(points, margin), clear = margin * OCTAGON_IN - 0.001, clear2 = clear * clear;   // a millimetre for the rounding of an octagon's own edge
+  const used = new Set(ring.map((point) => `${point[0]},${point[1]}`));
+  const crossesRing = (/** @type {number[]} */ from, /** @type {number[]} */ to) => ring.some((point, i) => segsCross(from, to, point, ring[(i + 1) % ring.length]));
+  const cutsOff = (/** @type {number[]} */ a, /** @type {number[]} */ dug, /** @type {number[]} */ b) =>
+    keep.some((segment) => segment.some((end) => cross2(a, dug, end) < 0 && cross2(dug, b, end) < 0 && cross2(b, a, end) < 0));
+  for (let i = 0, guard = 0; i < ring.length && guard < 4 * grown.length; guard++) {
+    const a = ring[i], b = ring[(i + 1) % ring.length], runX = b[0] - a[0], runY = b[1] - a[1], len2 = runX * runX + runY * runY;
+    const reach2 = len2 / (WALL_DIG.ratio * WALL_DIG.ratio);
+    const found = [];
+    if (len2 > WALL_DIG.least * WALL_DIG.least)
+      grown.forEach((candidate, k) => {
+        const along = (candidate[0] - a[0]) * runX + (candidate[1] - a[1]) * runY, side = cross2(a, b, candidate);
+        if (along <= 0 || along >= len2 || side <= 0 || (side * side) / len2 >= reach2 || used.has(`${candidate[0]},${candidate[1]}`)) return;
+        found.push([(side * side) / len2, k]);
+      });
+    found.sort((one, other) => one[0] - other[0] || one[1] - other[1]);
+    const dig = found.map(([, k]) => grown[k]).find((candidate) => inRing(ring, candidate[0], candidate[1]) && !crossesRing(a, candidate) && !crossesRing(candidate, b) && !cutsOff(a, candidate, b)
+      && keep.every(([from, to]) => segSeg2(a, candidate, from, to) >= clear2 && segSeg2(candidate, b, from, to) >= clear2));
+    if (!dig) { i++; continue; }
+    ring.splice(i + 1, 0, dig);
+    used.add(`${dig[0]},${dig[1]}`);
+  }
+  // then each notch of less than WALL_DIG.fill square metres filled again, the least first: the wall runs past the gaps
+  // between its houses and follows only a bend. A notch is outside the ring, so filling it keeps all inside and every
+  // clearance.
+  for (;;) {
+    let best = -1, least = 2 * WALL_DIG.fill;
+    for (let i = 0; i < ring.length && ring.length > 3; i++) {
+      const before = ring[(i + ring.length - 1) % ring.length], at = ring[i], after = ring[(i + 1) % ring.length], turn = cross2(before, at, after);
+      if (turn < 0 && -turn < least && !crossesRing(before, after)) { best = i; least = -turn; }   // a notch turns right
+    }
+    if (best < 0) return ring;
+    ring.splice(best, 1);
+  }
 }
 /** Whether a point lies in a convex hull (wallHull's turn). */
 export function inHull(hull, x, y) {
@@ -129,7 +204,7 @@ export function generateBakedTown(sampler, spec) {
   const townRadius = type.radius * (0.85 + 0.3 * rand01(seed, 1));
   // A DESIGNER'S LAYOUT (spec.layout, scenes/townLayoutEditor.js): its square, its roads, its buildings, its walls, docks
   // and fields placed by hand, every other law the generator's own - the footing, the terraces, the sills, the stairs,
-  // the yards, the paths, the wall's hull and its gates. Its pieces in the world's frame, its square at the town's centre.
+  // the yards, the paths, the wall's ring and its gates. Its pieces in the world's frame, its square at the town's centre.
   const authored = spec.layout ?? null;
   const built = authored ? authoredLayout(authored) : null;
 
@@ -487,23 +562,27 @@ export function generateBakedTown(sampler, spec) {
     if (built ? authored.walls : type.walls || (style.walls && ['town', 'port', 'riverTown'].includes(type.key))) {
       // the wall round what is built - its houses, their yards, its streets and its plaza, WALL_MARGIN out - never round empty ground;
       // open where it would stand on the water or its shore; a gate where each way in crosses it
-      const hull = wallHull([
-        ...buildings.flatMap((b) => {
+      // what it holds, each a run of points: its houses' outlines, its streets inside the footprint, its yards and its plaza
+      const held = [
+        ...buildings.map((b) => {
           const mid = toLocal(b.at.x, b.at.y), n = b.at.dir, across = [-n[1], n[0]], [width, depth] = b.footprint;
-          return [[1, 1], [1, -1], [-1, -1], [-1, 1]].map(([a, e]) => [mid[0] + across[0] * a * width / 2 + n[0] * e * depth / 2, mid[1] + across[1] * a * width / 2 + n[1] * e * depth / 2]);
+          const corners = [[1, 1], [1, -1], [-1, -1], [-1, 1]].map(([a, e]) => [mid[0] + across[0] * a * width / 2 + n[0] * e * depth / 2, mid[1] + across[1] * a * width / 2 + n[1] * e * depth / 2]);
+          return [...corners, corners[0]];
         }),
-        ...streets.flatMap((street) => street.pts).filter(([x, y]) => inside(x, y)),
-        ...features.filter((feature) => feature.kind === 'yard').flatMap((yard) => yard.pts.map((point) => toLocal(point[0], point[1]))),   // its yards inside it too
-        ...RAYS.filter((_, k) => k % 6 === 0).map((ray) => [ray[0] * plaza.r, ray[1] * plaza.r]),
-      ], WALL_MARGIN);
+        ...streets.map((street) => street.pts.filter(([x, y]) => inside(x, y))),
+        ...features.filter((feature) => feature.kind === 'yard').map((yard) => yard.pts.map((point) => toLocal(point[0], point[1]))),   // its yards inside it too
+        RAYS.filter((_, k) => k % 6 === 0).map((ray) => [ray[0] * plaza.r, ray[1] * plaza.r]),
+      ];
+      const keep = held.flatMap((run) => (run.length > 1 ? run.slice(1).map((point, k) => [run[k], point]) : run.map((point) => [point, point])));
+      const ring = wallRing(held.flatMap((run, k) => (k < buildings.length ? run.slice(0, -1) : run)), keep, WALL_MARGIN);
       // open where it would stand on the water, or face it within a quay's breadth (its waterfront open to its docks)
       const dry = (point, out = [0, 0]) => [0, 15, 30].every((metres) => !shoreAt(point[0] + out[0] * metres, point[1] + out[1] * metres));
       // its line a step at a time; a piece every WALL_PIECE of it (each stands at its ground, so the wall steps with the
-      // land), the hull's own corners kept so no chord cuts inside it, broken where it would stand by the water
+      // land), the ring's own corners kept so no chord cuts inside it, broken where it would stand by the water
       const line = [];
-      for (let i = 0; i < hull.length; i++) {
-        const a = hull[i], b = hull[(i + 1) % hull.length], len = Math.sqrt(square(b[0] - a[0]) + square(b[1] - a[1])), n = Math.max(1, Math.ceil(len / RAY_STEP));
-        const out = [(b[1] - a[1]) / (len || 1), -(b[0] - a[0]) / (len || 1)];   // the hull turns left: its outside on the right
+      for (let i = 0; i < ring.length; i++) {
+        const a = ring[i], b = ring[(i + 1) % ring.length], len = Math.sqrt(square(b[0] - a[0]) + square(b[1] - a[1])), n = Math.max(1, Math.ceil(len / RAY_STEP));
+        const out = [(b[1] - a[1]) / (len || 1), -(b[0] - a[0]) / (len || 1)];   // the ring turns left: its outside on the right
         for (let j = 0; j < n; j++) { const point = [a[0] + ((b[0] - a[0]) * j) / n, a[1] + ((b[1] - a[1]) * j) / n]; line.push({ point, dry: dry(point, out), corner: j === 0 }); }
       }
       const every = Math.max(1, Math.round(WALL_PIECE / RAY_STEP)), runs = [], kept = (steps, last) => steps.filter((step, k) => k % every === 0 || step.corner || k === last).map((step) => step.point);
@@ -532,7 +611,7 @@ export function generateBakedTown(sampler, spec) {
         return got;
       };
       for (const road of roads.filter((way) => way.from === 'gate')) {
-        const crossing = road.pts.findIndex((point) => inHull(hull, point[0], point[1]));
+        const crossing = road.pts.findIndex((point) => inRing(ring, point[0], point[1]));
         if (crossing < 0) continue;
         let hit = null, outward;
         if (crossing > 0) {

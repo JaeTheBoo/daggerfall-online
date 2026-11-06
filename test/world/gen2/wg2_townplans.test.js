@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { readBake, BAKE_DIR } from '../../../tools/wg2Bake.mjs';
 import { decodeBake } from '../../../src/world/gen2/bakeCodec.js';
 import { regionSampler } from '../../../src/world/gen2/regionSampler.js';
-import { generateBakedTown, typeOf, SETTLEMENT_KINDS, STYLES, wallHull, inHull, RAYS, RAY_STEP, WALL_MARGIN, YARD, STAIR_TREAD_LEAST_M, polyDist } from '../../../src/world/gen2/settle/settlementGen.js';
+import { generateBakedTown, typeOf, SETTLEMENT_KINDS, STYLES, wallHull, inHull, wallRing, inRing, WALL_DIG, RAYS, RAY_STEP, WALL_MARGIN, YARD, STAIR_TREAD_LEAST_M, polyDist } from '../../../src/world/gen2/settle/settlementGen.js';
 import { TEST_SETTLEMENTS } from '../../../src/world/gen2/settle/testSettlements.js';
 import { drawnAt, groundOnPad, PAD_MARGIN_M, STAIR_M } from '../../../src/world/gen2/padLaw.js';
 import { TERRAIN_SIZE as P } from '../../../src/world/terrain/terrainSampler.js';
@@ -108,6 +108,40 @@ test('WG2 WALL: the hull grows each point its margin round, in turn round it, an
       assert.ok(roads.some((r) => r.some((q, i) => i > 0 && segDist(p, r[i - 1], q) < 0.01)), `${tw.t.name}: a gate on its road`);
     }
   }
+});
+
+/** A ring's signed area (counter-clockwise positive) and whether any two of its edges that share no corner cross. */
+const ringArea = (ring) => ring.reduce((sum, a, i) => { const b = ring[(i + 1) % ring.length]; return sum + a[0] * b[1] - b[0] * a[1]; }, 0) / 2;
+const ringCrosses = (ring) => ring.some((a, i) => ring.some((c, k) => {
+  if (Math.abs(i - k) <= 1 || (i === 0 && k === ring.length - 1) || (k === 0 && i === ring.length - 1)) return false;
+  const b = ring[(i + 1) % ring.length], d = ring[(k + 1) % ring.length], side = (p, q, r) => (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]);
+  return side(a, b, c) * side(a, b, d) < 0 && side(c, d, a) * side(c, d, b) < 0;
+}));
+
+test('WG2 WALL RING: a bent town\'s wall follows its bend - an L of houses walled round its arms, not across its empty corner; every house inside by the grown octagon\'s clearance, in turn round it, no edge crossing another, the same ring twice; the gaps between its houses filled again (mutants: the dig unread, the clearance unread, the cut-off unread, the crossing unread, the fill unread, a notch filled outward)', () => {
+  const outline = ([x, y]) => { const c = [[x - 5, y - 4], [x + 5, y - 4], [x + 5, y + 4], [x - 5, y + 4]]; return [...c, c[0]]; };
+  const houses = [];
+  for (let k = 0; k < 8; k++) houses.push([k * 16, 0], [0, (k + 1) * 16]);
+  const runs = houses.map(outline), points = runs.flatMap((run) => run.slice(0, -1)), keep = runs.flatMap((run) => run.slice(1).map((p, k) => [run[k], p]));
+  const hull = wallHull(points, WALL_MARGIN), ring = wallRing(points, keep, WALL_MARGIN);
+  assert.ok(ringArea(ring) > 0 && !ringCrosses(ring), 'in turn round it, simple');
+  assert.ok(ringArea(ring) < 0.65 * ringArea(hull), `walled round its arms: ${ringArea(ring).toFixed(0)} of the hull's ${ringArea(hull).toFixed(0)} m2`);
+  assert.ok(!inRing(ring, 50, 50) && inHull(hull, 50, 50), 'its empty corner outside');
+  const clear = WALL_MARGIN * Math.cos(Math.PI / 8) - 0.01;
+  for (const [a, b] of keep) {
+    assert.ok(inRing(ring, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2), 'every house inside');
+    assert.ok(polyDist([...ring, ring[0]], a[0], a[1]) >= clear, `a house's corner ${clear.toFixed(2)} m inside the wall`);
+  }
+  assert.deepEqual(wallRing(points, keep, WALL_MARGIN), ring, 'the same ring twice');
+  // no notch of the ring holds less than WALL_DIG.fill: each turn inward spans more
+  ring.forEach((at, i) => {
+    const before = ring[(i + ring.length - 1) % ring.length], after = ring[(i + 1) % ring.length];
+    const turn = (at[0] - before[0]) * (after[1] - before[1]) - (at[1] - before[1]) * (after[0] - before[0]);
+    assert.ok(turn >= 0 || -turn / 2 >= WALL_DIG.fill, `a notch of ${(-turn / 2).toFixed(0)} m2`);
+  });
+  // a row of houses is walled as its hull: nothing to dig
+  const row = [0, 1, 2, 3, 4, 5].map((k) => outline([k * 16, 0])), rowPoints = row.flatMap((run) => run.slice(0, -1));
+  assert.ok(Math.abs(ringArea(wallRing(rowPoints, row.flatMap((run) => run.slice(1).map((p, k) => [run[k], p])), WALL_MARGIN)) - ringArea(wallHull(rowPoints, WALL_MARGIN))) < 1, 'a row: its hull');
 });
 
 /** Where a building's stair starts: past its terrace's pad, at its sill on a plinth or where its pad is drawn flush. */

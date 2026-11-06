@@ -1,0 +1,60 @@
+[
+  {
+    "name": "WG2-WALL-RING-the-dig-unread",
+    "file": "src/world/gen2/settle/settlementGen.js",
+    "old": "    if (len2 > WALL_DIG.least * WALL_DIG.least)\n      grown.forEach",
+    "new": "    if (false)\n      grown.forEach",
+    "tests": [
+      "test/world/gen2/wg2_townplans.test.js"
+    ]
+  },
+  {
+    "name": "WG2-WALL-RING-the-clearance-unread",
+    "file": "src/world/gen2/settle/settlementGen.js",
+    "old": "\n      && keep.every(([from, to]) => segSeg2(a, candidate, from, to) >= clear2 && segSeg2(candidate, b, from, to) >= clear2));",
+    "new": ");",
+    "tests": [
+      "test/world/gen2/wg2_townplans.test.js"
+    ]
+  },
+  {
+    "name": "WG2-WALL-RING-the-cut-off-unread",
+    "file": "src/world/gen2/settle/settlementGen.js",
+    "old": " && !cutsOff(a, candidate, b)\n",
+    "new": "\n",
+    "tests": [
+      "test/world/gen2/wg2_townplans.test.js"
+    ],
+    "equivalent": true,
+    "why": "Belt and braces: a built point inside the cut triangle has a grown point nearer the edge, dug first or refused by the clearance. No ring of 400 fuzzed bent towns needs the check; it stays so nothing built is cut off by construction."
+  },
+  {
+    "name": "WG2-WALL-RING-the-crossing-unread",
+    "file": "src/world/gen2/settle/settlementGen.js",
+    "old": "inRing(ring, candidate[0], candidate[1]) && !crossesRing(a, candidate) && !crossesRing(candidate, b) && ",
+    "new": "inRing(ring, candidate[0], candidate[1]) && ",
+    "tests": [
+      "test/world/gen2/wg2_townplans.test.js"
+    ],
+    "equivalent": true,
+    "why": "Belt and braces: a new edge keeps the clearance from all that is built and ends inside the ring, so it does not leave it. No ring of 400 fuzzed bent towns needs the check; it stays so the ring is simple by construction."
+  },
+  {
+    "name": "WG2-WALL-RING-the-fill-unread",
+    "file": "src/world/gen2/settle/settlementGen.js",
+    "old": "    if (best < 0) return ring;\n    ring.splice(best, 1);",
+    "new": "    return ring;",
+    "tests": [
+      "test/world/gen2/wg2_townplans.test.js"
+    ]
+  },
+  {
+    "name": "WG2-WALL-RING-a-notch-filled-outward",
+    "file": "src/world/gen2/settle/settlementGen.js",
+    "old": "      if (turn < 0 && -turn < least && !crossesRing(before, after))",
+    "new": "      if (turn > 0 && turn < least && !crossesRing(before, after))",
+    "tests": [
+      "test/world/gen2/wg2_townplans.test.js"
+    ]
+  }
+]

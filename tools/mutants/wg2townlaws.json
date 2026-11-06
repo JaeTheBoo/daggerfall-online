@@ -83,7 +83,7 @@
   {
     "name": "TOWNLAWS-yards-outside-hull",
     "file": "src/world/gen2/settle/settlementGen.js",
-    "old": "        ...features.filter((feature) => feature.kind === 'yard').flatMap((yard) => yard.pts.map((point) => toLocal(point[0], point[1]))),   // its yards inside it too\n",
+    "old": "        ...features.filter((feature) => feature.kind === 'yard').map((yard) => yard.pts.map((point) => toLocal(point[0], point[1]))),   // its yards inside it too\n",
     "new": "",
     "tests": [
       "test/world/gen2/wg2_townlaws.test.js"

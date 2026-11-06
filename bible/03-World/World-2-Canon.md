@@ -173,8 +173,13 @@ stands where a way comes within its half-width and 0.2 m of the stall's ground (
 town shuts under it).
 
 A wall rounds what is built: the convex hull of the town's buildings, their yards, its streets inside the footprint and
-its plaza, grown 8 m round (`wallHull`, `WALL_MARGIN`). It is laid in pieces of at most 24 m (`WALL_PIECE`), each at its
-ground, so it steps with the land, and the hull's corners are kept, so no piece cuts inside it. Where it would stand on
+its plaza, grown 8 m round (`wallHull`, `WALL_MARGIN`), then dug in where it spans empty ground (`wallRing`, `WALL_DIG`).
+An edge longer than 24 m is cut in to the nearest grown point inside, within half the edge's length, where the new edges
+cross no other, cut nothing built off and keep the grown margin's clearance from every house, yard, street and the
+plaza. Then each notch of less than 600 m² is filled again, the least first, so the wall runs past the gaps between
+houses. So a bent town's wall follows its bend.
+
+The wall is laid in pieces of at most 24 m (`WALL_PIECE`), each at its ground, so it steps with the land, and the ring's corners are kept, so no piece cuts inside it. Where it would stand on
 the water, or face it within 30 m, it is left open, so a waterfront opens to its docks. A gate stands where each road
 from a gate meets the wall as built, square to the wall there, so its towers meet the wall on both sides; a road that
 starts inside goes straight on out to its gate as a short street. A walled town's track leaves by its gate.

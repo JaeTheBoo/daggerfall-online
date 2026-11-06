@@ -110,7 +110,6 @@ settlements without RMB and the editor are ours.
 
 - NPC navigation over a published region.
 - A pixel's build in a region costs about twice the Bay's in the browser bench (`tools/wg2Bench.mjs`); not yet profiled.
-- A wall round a bent town: the convex hull leaves an empty corner inside it.
 - Publishing a region (the owner's call).
 - A province's memory. One lean tile installed holds 1.91 MB on each thread that installs it (0.52 MB of bytes kept,
   0.65 MB of planes, 0.74 MB of the sampler's grain and dune fields). The 628 tiles of all nine provinces would hold
