@@ -28,7 +28,7 @@ import numpy as np  # noqa: E402
 import fparm  # noqa: E402
 import fphand  # noqa: E402
 import fpmodel  # noqa: E402
-from armourkit import TAU, Mesh, Outline, dome, faceted, keel, sleeve, solid, spike, squared, teeth, tube  # noqa: E402
+from armourkit import TAU, Mesh, Outline, box, dome, faceted, keel, sleeve, solid, spike, squared, teeth, tube  # noqa: E402
 
 SPEC = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'specs', 'WEAPON10.json')
 WRIST = fphand.WRIST
@@ -187,6 +187,9 @@ def _vambrace(m, s, k, r, cuff_z, start=0.035):
     z = np.linspace(start, WRIST - 0.012, 30)   # on up inside the cuff, so no glove shows in the cuff's mouth
     t = z / WRIST
     base = fparm._sleeve_r(t, r) * 1.1 + 0.01 * np.clip((start + 0.04 - z) / 0.04, 0.0, 1.0) ** 2   # flared at its top
+    joins = (0.3, 0.52)   # where its plates are joined
+    if s.get('stepped'):   # in lames, each lapped over the one toward the wrist, a step at each join
+        base = base * (1.0 + 0.045 * sum((z < start + q * (WRIST - 0.012 - start)) for q in joins))
     th = np.linspace(0.0, TAU, 61)[:-1]
     sec = _section(s, th)
     kh = 0.05 + 0.5 * s.get('keel', 0.0)
@@ -199,10 +202,19 @@ def _vambrace(m, s, k, r, cuff_z, start=0.035):
                                             np.zeros((len(row), 1))], axis=1)
     tube(m, out(g[0]), max(s.get('edge', 0.0), 0.002) * 0.8, PLATE, n=5, closed=True)
     seen = int(0.62 * len(z))   # how far up it shows below the cuff's mouth
-    for zi in (0.3, 0.52):   # bands round it, where its plates are joined
+    for zi in joins:   # bands round it, where its plates are joined: a lame's rolled foot, where it is stepped
         j = int(zi * (len(z) - 1))
-        tube(m, out(g[j]), 0.0011, PLATE, n=4, closed=True)
+        tube(m, out(g[j]), max(s.get('edge', 0.0), 0.002) * 0.8 if s.get('stepped') else 0.0011, PLATE, n=5,
+             closed=True)
     ridge = len(th) // 4
+    for q in s.get('buckled', ()):   # leather straps round it, buckled on its back, as a vambrace is strapped on
+        j = int(q * (len(z) - 1))
+        band = np.array([out(g[i]) for i in (j - 1, j, j + 1)]) * np.array([1.025, 1.025, 1.0])
+        solid(m, band, 0.0018, DARK, closed=True,
+              inward=lambda gg: np.concatenate([-gg[..., :2], np.zeros(gg.shape[:-1] + (1,))], axis=-1))
+        p = band[1, ridge + 7]
+        n = np.array([p[0], p[1], 0.0]) / max(np.hypot(p[0], p[1]), 1e-9)
+        box(m, p + n * 0.0015, (0.012, 0.014, 0.003), n, (0.0, 0.0, 1.0), PLATE)   # its buckle
     if s.get('rivets'):
         for side in (ridge - 9, ridge + 9):
             for j in range(3, seen, 4):
