@@ -47,7 +47,7 @@ const WEAPONS = {
   dagger: { type: WEAPON_TYPES.Dagger, parts: ['dagger'], allMetal: false, rootSeen: true,
     joints: { lean: [-75, 75], swing: [-50, 50] } },
   longblade: { type: WEAPON_TYPES.LongBlade, parts: ['blade'], allMetal: true },
-  warhammer: { type: WEAPON_TYPES.Warhammer, parts: ['hammer'], allMetal: false },
+  warhammer: { type: WEAPON_TYPES.Warhammer, parts: ['hammer'], allMetal: false, reach: [0.08, 0.9] },
   fists: { type: WEAPON_TYPES.Melee, parts: ['fist', 'boot'], allMetal: false },
 };
 const specs = readdirSync(specDir).filter((f) => /^WEAPON\d\d\.json$/.test(f)).sort()
@@ -264,7 +264,8 @@ test('FP8: the poses - one a fitted frame, the hand off the screen and below its
         assert.ok(u <= 0 || u >= NATIVE_W || v >= NATIVE_H, `${at}: the hand at ${u}, ${v} is on the screen`);
         assert.ok(v >= NATIVE_H / 2, `${at}: the hand over the eye`);
       }
-      assert.ok(p.depth >= 0.12 && p.depth <= 0.9, `${at}: depth ${p.depth}`);
+      const [near, far] = W.reach ?? [0.12, 0.9];   // a two-handed haft may come nearer (fpwarhammer.py REACH)
+      assert.ok(p.depth >= near && p.depth <= far, `${at}: depth ${p.depth}`);
       for (const n of [...p.base, ...p.tip, p.roll]) assert.ok(Number.isFinite(n), at);
     }
   }
@@ -315,7 +316,9 @@ test('FP9: the shape, the lamp and the grade - finite, in bounds, each grade cur
     const { records: ownLights = {}, ...L } = table(spec, 'light');
     for (const light of [L, ...Object.values(ownLights)]) {
       assert.equal(light.lamp.length, 4);
-      assert.ok(light.lamp.every(Number.isFinite) && light.lamp[3] > 0 && light.world >= 0, spec.archive);
+      // a lamp, or a sun alone with no lamp (fpfit.py fit_sun): some light either way
+      assert.ok(light.lamp.every(Number.isFinite) && light.lamp[3] >= 0 && light.world >= 0, spec.archive);
+      assert.ok(light.lamp[3] > 0 || light.sun?.[3] > 0, `${spec.archive}: a lamp or a sun`);
     }
     const { records: ownGrades = {}, ...base } = table(spec, 'grade');
     for (const r of [...Object.keys(ownLights), ...Object.keys(ownGrades)]) {

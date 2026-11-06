@@ -261,7 +261,7 @@ def evaluate(wpn, fr, x):
     if pose['depth'] <= fpstage.NEAR * 2:
         return -1.0
     img, light, short, mat = wpn.image(pose, fr.part, getattr(fr, 'light', None))
-    lo, hi = REACH
+    lo, hi = fpmodel.WEAPONS[wpn.weapon].get('reach', REACH)   # a two-handed haft's upper hand may come nearer
     reach = max(0.0, lo - pose['depth'], pose['depth'] - hi)
     margin = wpn.S['focal'] * fpmodel.root_radius(wpn.weapon, wpn.S, fr.part) / pose['depth']
     past = sum(max(0.0, lo - pose[j[0]], pose[j[0]] - hi) for j in js for lo, hi in (j[2],))
@@ -496,11 +496,15 @@ def light_vector():
 
 
 def _light_value(x):
+    return _light_rank(light_of(x))
+
+
+def _light_rank(light):
     """How the light ranks against Daggerfall's brightness over every frame at once, each material apart: a frame
     bright where Daggerfall's is bright and dark where it is dark, not only in step within itself."""
     total, n = 0.0, 0
-    for a, b in _light_pairs(light_of(x)).values():
-        if len(a) < 30:
+    for a, b in _light_pairs(light).values():
+        if len(a) < 30 or np.ptp(a) == 0:
             continue
         ra, rb = ranks(a), ranks(b)
         total += len(a) * float(np.corrcoef(ra, rb)[0, 1])
@@ -535,13 +539,18 @@ def fit_light(wpn, frames, iters, rng):
             if vals[k] > best:
                 x, best = cands[k], vals[k]
     print(f'light: {first:.4f} -> {best:.4f} at {x.round(3).tolist()}', flush=True)
-    light = {k: v for k, v in light_of(x).items() if k != 'map'}
+    return _mapped(light_of(x))
+
+
+def _mapped(light, top=0.6):
+    """A fitted light with its exposure and the map from its light onto Daggerfall's brightness, each material's share
+    for share. The exposure lays the brightest tenth of the light near `top` of the range before the grade, so the grade
+    has every step to lay on (a face of albedo ~0.4 under the scene's lights: fpstage.set_lights's ratios)."""
+    light = {k: v for k, v in light.items() if k != 'map'}
     light['lamp'] = [round(float(a), 3) for a in light['lamp']]
     light['sun'] = [round(float(a), 3) for a in light['sun']]
     lit = np.concatenate([a for a, _ in _light_pairs(light).values()])
-    # the render's exposure: the brightest tenth of the light lands near the top of the range before the grade, so the
-    # grade has every step to lay on (a face of albedo ~0.4 under the scene's lights: fpstage.set_lights's ratios)
-    light['exposure'] = round(float(np.log2(0.6 / (0.4 / (4 * math.pi ** 2) * max(np.percentile(lit, 90), 1e-6)))), 3)
+    light['exposure'] = round(float(np.log2(top / (0.4 / (4 * math.pi ** 2) * max(np.percentile(lit, 90), 1e-6)))), 3)
     maps = {}
     for name, (a, b) in _light_pairs(light).items():
         if len(a) >= 30:
@@ -549,6 +558,27 @@ def fit_light(wpn, frames, iters, rng):
             maps[name] = [src.round(6).tolist(), np.percentile(b, MAP_AT).round(1).tolist()]
     light['map'] = maps
     return light
+
+
+SUN = 2.0   # a sun alone against the world's 0.15: a face square to it fourteen times as bright as one turned away
+
+
+def fit_sun(wpn, frames, iters=None, rng=None):
+    """A sun alone and the world, no lamp, as Daggerfall lit some weapons: each flat face one tone, those turned away
+    near black. Its bearing is searched on a grid, then finer, for the rank of Daggerfall's brightness. The render is
+    exposed a stop under fit_light's, so a mottled face keeps its highlights."""
+    _JOB.update(wpn=wpn, frames=frames)
+
+    def at(az, el):
+        return dict(light_of(np.array([0.0, 0.0, 0.0, az, el, SUN])), lamp=[0.0, 0.0, 0.0, 0.0])
+    best = max((_light_rank(at(az, el)), az, el) for az in range(0, 360, 15) for el in range(-75, 90, 15))
+    for step in (5, 2):
+        _, a0, e0 = best
+        best = max([best] + [(_light_rank(at(a0 + da, e0 + de)), a0 + da, e0 + de)
+                             for da in range(-2 * step, 3 * step, step) for de in range(-2 * step, 3 * step, step)
+                             if abs(e0 + de) < 90])
+    print(f'sun: from {best[1] % 360} round and {best[2]} up, ranks {best[0]:.4f}', flush=True)
+    return _mapped(at(best[1], best[2]), top=0.3)
 
 
 def reference_frames(spec, ref):
@@ -581,6 +611,7 @@ def main():
     ap.add_argument('--keys', default='', help='with --shape, only these (comma-separated)')
     ap.add_argument('--report', action='store_true', help='print each frame\'s score and stop')
     ap.add_argument('--light', action='store_true', help='fit the lamp\'s place instead of the poses')
+    ap.add_argument('--sun', action='store_true', help='with --light, a sun alone and no lamp (fit_sun)')
     args = ap.parse_args(sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:])
     spec = fpforge.load(args.spec)
     ref = json.load(open(args.ref))
@@ -600,6 +631,7 @@ def main():
         print(f'mean {np.mean(vals):.3f}')
         return
     if args.light:   # the archive's light; with --records, one record's own (its frames lit apart)
+        fit = fit_sun if args.sun else fit_light
         table = json.load(open(base + '-light.json')) if os.path.exists(base + '-light.json') else {}
         if only:
             assert len(only) == 1, 'a light of its own is fitted a record at a time'
@@ -607,10 +639,10 @@ def main():
             own = dict(fpstage.light_for(r))
             fpstage.LIGHT.clear()
             fpstage.LIGHT.update(own)
-            table.setdefault('records', {})[str(r)] = fit_light(wpn, frames, args.iters, np.random.default_rng(5))
+            table.setdefault('records', {})[str(r)] = fit(wpn, frames, args.iters, np.random.default_rng(5))
         else:   # a record lit apart is left out of the archive's light
             frames = {k: v for k, v in frames.items() if str(k[0]) not in fpstage.RECORD_LIGHT}
-            table = dict(fit_light(wpn, frames, args.iters, np.random.default_rng(5)), **(
+            table = dict(fit(wpn, frames, args.iters, np.random.default_rng(5)), **(
                 {'records': table['records']} if 'records' in table else {}))
         with open(base + '-light.json', 'w') as fh:
             fh.write(json.dumps(table, indent=1) + '\n')

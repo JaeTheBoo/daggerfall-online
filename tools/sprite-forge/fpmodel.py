@@ -369,7 +369,8 @@ WEAPONS['dagger'] = {'parts': {'dagger': fpdagger.part}, 'mats': fpdagger.MATS, 
 # the warhammer (WEAPON07): its haft, collar and head, no hand in sight (fpwarhammer.py)
 WEAPONS['warhammer'] = {'parts': {'hammer': fpwarhammer.part}, 'mats': fpwarhammer.MATS, 'shape': fpwarhammer.SHAPE,
                         'length': lambda S, part: fpwarhammer.length(S),
-                        'girth': lambda S, part: 2 * S['haft_r'], 'root_r': lambda S, part: S['haft_r']}
+                        'girth': lambda S, part: 2 * S['haft_r'], 'root_r': lambda S, part: S['haft_r'],
+                        'reach': fpwarhammer.REACH}
 
 def girth(weapon, S=None, part=None):
     """About how wide a part draws across its root's end, metres: what a seed reads its depth from."""

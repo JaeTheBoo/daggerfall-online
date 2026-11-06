@@ -22,7 +22,7 @@ the hands the enhanced climb draws on the wall, opening and closing. It is the s
   brightness does over every frame at once, each material apart. It keeps a map from that light onto Daggerfall's
   brightness (`map`), and the render's exposure. The fitter's light is darkened by each face's occlusion
   (`fpstage.py` `occlusion`), as Cycles darkens a hollow. The scene's lights are set in the fitter's ratios
-  (`set_lights`).
+  (`set_lights`). `--light --sun` fits a sun alone and no lamp (`fit_sun`), for a weapon Daggerfall lit from afar.
 - **A record drawn apart.** Daggerfall drew each record by hand, and the fists' idle far from the punches: its light,
   and a long gauntlet where the strikes have a short glove. So a record may have its own light (`<spec>-light.json`
   `records`, `fpfit.py --light --records 0`), its own grade (`fpcolour.py --records 0`) and its own shape values
@@ -145,19 +145,21 @@ the hands the enhanced climb draws on the wall, opening and closing. It is the s
   glove, the fist the glove beside the blade's near end, and the fist's width gives its depth. Where no glove is drawn,
   the fist is below the screen under the blade.
 - **The warhammer.** `tools/sprite-forge/fpwarhammer.py` makes WEAPON07's warhammer as Daggerfall draws it: a long
-  wooden haft grained along its length, a ring over the hands, and a ringed collar where it enters the head. The head is
-  a hammered bar across the haft: a striking face at one end, a little broader, with a groove before it; the other end
-  cut on a slant, its top the shorter; and a short four-sided spike on its top, on the haft's line. The haft stands
-  nearer the slanted end. Daggerfall shows no hand, so the root is the upper hand's place on the haft, kept below the
-  screen as the long blade's is. The head and the collar are grey and dyed by the metal; the wood never is.
-- **The warhammer's turn.** The head's two ends read alike in outline and in class, so a fit may settle with the head
-  turned end for end, and both turns score alike. Each frame's turn is keyed by eye against Daggerfall's frame, the
-  face where Daggerfall's face is, and held (`specs/WEAPON07-keys.json`). Where the fit sent the haft astray, the key
-  holds its root below the screen, where Daggerfall's haft runs. The fit places the rest.
-- **The warhammer's light.** Its head comes near the eye, so a lamp by the eye would make each face a hot spot, where
-  Daggerfall lights each face evenly. Its lamp stands well behind the eye, up and to the left, the same for every record
-  (`specs/WEAPON07-light.json`), and each record is graded apart. The head is hammered: dents a few millimetres across
-  in its relief.
+  grained haft, a ring over the hands, and a ringed collar where it enters the head. The head is a hammered bar across
+  the haft: a flared striking face at one end, a deep groove before it; the other end cut on a slant, its top the
+  shorter; and a short four-sided spike on its top, on the haft's line. The haft stands nearer the slanted end. Each
+  face has corners of its own, so the smooth shading leaves it flat, as Daggerfall's faces are. Daggerfall shows no
+  hand: the root is the upper hand's place on the haft, below the screen, and may come nearer the eye than a sword's
+  (`REACH`), as a two-handed haft is swung from the chest. The head and collar are grey and dyed; the wood never is.
+- **The warhammer's turn.** Daggerfall shows the head broadside in every frame: its length square to the line from the
+  eye, the striking face to the right of the haft. Its outline alone lets a fit turn the face toward the eye, and the
+  head then reads end on. So every frame's turn is held broadside, at 180 degrees (`specs/WEAPON07-keys.json`), and
+  the fit places the rest. The strike up's keys also hold the root far below the screen, where Daggerfall's haft runs.
+- **The warhammer's light.** Daggerfall lights the head from afar: each flat face is one tone under its texture, and
+  those turned away are near black. Each record's light is a sun alone with the world (`fpfit.py --light --sun
+  --records <r>`, `specs/WEAPON07-light.json`), and each record is graded apart. The head's metal is mottled in small
+  blotches, light and dark, as Daggerfall's painted texture is, over dents a few millimetres across: a face lit square
+  on shows the mottle where the dents' relief barely shows.
 - **The punch.** The arm's hand closed in a fist, the thumb across the fingers' middle joints: its joints are fitted as
   the climbing hand's are, held between a tight fist and a loose one curled round a tunnel (`fphand.FIST_JOINTS`). The
   idle is the loose one, raised the right way up and seen down its knuckle line from the thumb's side: the index
@@ -195,7 +197,8 @@ the hands the enhanced climb draws on the wall, opening and closing. It is the s
   end is put on its screen point, the weapon's length from the root, on the far side from the eye.
 - **The hand.** The hand holding the weapon is never on the screen and never over the eye. So a pose's root lies past
   the screen's left, right or foot by half its own width there, below the screen's middle, within an arm's reach
-  (0.12 to 0.9 m). The fit pays for each pixel and metre a pose strays from that.
+  (0.12 to 0.9 m, or a weapon's own: `fpmodel.py` `WEAPONS` `reach`). The fit pays for each pixel and metre a pose
+  strays from that.
 - **Fitting.** `tools/sprite-forge/fpfit.py` adjusts each frame's pose by CMA-ES until the weapon covers the record's
   outline, its colour classes and its light best. The classes are Daggerfall's palette ramps: the metal band, the tan
   a glove and cloth are drawn in, and the red-brown of a boot. The light is mapped onto Daggerfall's brightness and

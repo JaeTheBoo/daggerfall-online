@@ -20,16 +20,19 @@ SHAPE = {
     'collar_len': 0.07,  # the collar: its length, and its girth over the haft's there
     'collar_r': 1.3,
     'head_len': 0.24,    # the head, end to end along X: the spike, the bar and the face
-    'head_h': 0.062,     # its height along the haft
-    'head_d': 0.07,      # its depth, side to side
+    'head_h': 0.08,      # its height along the haft
+    'head_d': 0.12,      # its depth, side to side: broader than it is tall, as Daggerfall's is
     'face_len': 0.05,    # the striking face's length along X, and how much broader than the bar it stands
-    'face_grow': 1.1,
+    'face_grow': 1.2,
     'slant': 0.6,        # how far the -X end's top is cut back, over the head's height
     'spike_len': 0.03,   # the spike on the head's top, its height and its base's half-width
     'spike_w': 0.013,
     'head_off': 0.09,    # how far the head stands toward its face from the haft, over its length: the face's side
                          # is the longer, as Daggerfall's is
 }
+# how near and how far before the eye the upper hand may be, metres: a two-handed haft is swung from the chest, so the
+# hand may come nearer than a sword's, and the head be looked up at from under it, as Daggerfall's often is
+REACH = (0.08, 0.9)
 MATS = ('hammer_head', 'hammer_collar', 'haft')
 HEAD, COLLAR, HAFT = range(len(MATS))
 # the reference's class each material is read against: the metal in the band the dye recolours, the wood the rest
@@ -39,6 +42,12 @@ CLASSES = {'hammer_head': 5, 'hammer_collar': 5, 'haft': 1}
 def length(S):
     """The root to the head's middle: what a pose aims along."""
     return S['haft_len'] + S['collar_len'] + S['head_h'] / 2
+
+
+def _faceted(v, t, mat):
+    """A piece with no vertex shared between its triangles, so each face is shaded flat (the forge shades smooth)."""
+    t = np.asarray(t, dtype=np.int64)
+    return np.asarray(v, dtype=np.float64)[t].reshape(-1, 3), np.arange(3 * len(t), dtype=np.int64).reshape(-1, 3), mat
 
 
 def _box(x0, x1, hy, hz, z, mat, grow1=1.0, slant=0.0):
@@ -52,7 +61,7 @@ def _box(x0, x1, hy, hz, z, mat, grow1=1.0, slant=0.0):
     for i in range(4):
         j = (i + 1) % 4
         t += [(i, j, 4 + j), (i, 4 + j, 4 + i)]
-    return v, np.array(t, dtype=np.int64), mat
+    return _faceted(v, t, mat)
 
 
 def _spike(z0, h, w, mat):
@@ -61,7 +70,7 @@ def _spike(z0, h, w, mat):
     base = np.array([[w, 0.0, z0], [0.0, w, z0], [-w, 0.0, z0], [0.0, -w, z0]])
     v = np.vstack([base, [[0.0, 0.0, z0 + h]]])
     t = [(0, 2, 1), (0, 3, 2)] + [(i, (i + 1) % 4, 4) for i in range(4)]
-    return v, np.array(t, dtype=np.int64), mat
+    return _faceted(v, t, mat)
 
 
 def _ringed(z0, z1, r, rim, rim_w, mat, n=20):
@@ -89,9 +98,9 @@ def part(S):
     L, hy, hz = S['head_len'], S['head_d'] / 2, S['head_h'] / 2
     off = S['head_off'] * L
     x_end, x_face = -L / 2 + off, L / 2 - S['face_len'] + off
-    gap = 0.004   # the groove before the face
+    gap = 0.006   # the groove before the face
     pieces.append(_box(x_end, x_face - gap, hy, hz, zc, HEAD, slant=S['slant'] * S['head_h']))
-    pieces.append(_box(x_face - gap, x_face, hy * 0.86, hz * 0.86, zc, HEAD))
+    pieces.append(_box(x_face - gap, x_face, hy * 0.78, hz * 0.78, zc, HEAD))
     pieces.append(_box(x_face, L / 2 + off, hy * S['face_grow'], hz * S['face_grow'], zc, HEAD))
     pieces.append(_spike(zc + hz - 0.001, S['spike_len'], S['spike_w'], HEAD))
     return _join(pieces)
@@ -104,16 +113,30 @@ def palette():
     from fpmodel import _diffuse
     head, b = materials._principled('hammer_head', (0.5, 0.5, 0.5), rough=0.9)
     nt = head.node_tree
-    vec = materials._coords(head, (220.0, 220.0, 220.0))   # hammered: a dent every few millimetres, each its own
+    # hammered: crisp dents under a centimetre across, as Daggerfall's measure (some thirty along the head), big
+    # enough that a texel holds one at most
+    vec = materials._coords(head, (130.0, 130.0, 130.0))
     dents = nt.nodes.new('ShaderNodeTexVoronoi')
     dents.inputs['Scale'].default_value = 1.0
     dents.inputs['Randomness'].default_value = 0.9
     nt.links.new(vec, dents.inputs['Vector'])
     bump = nt.nodes.new('ShaderNodeBump')
-    bump.inputs['Strength'].default_value = 0.7
+    bump.inputs['Strength'].default_value = 1.0
     bump.inputs['Distance'].default_value = 0.003
     nt.links.new(dents.outputs['Distance'], bump.inputs['Height'])
     nt.links.new(bump.outputs['Normal'], b.inputs['Normal'])
+    # and mottled: Daggerfall's metal is a painted texture of small blotches, light and dark, that shows on a face lit
+    # square on, where the dents' relief barely does
+    blot = nt.nodes.new('ShaderNodeTexNoise')
+    blot.inputs['Scale'].default_value = 1.0
+    blot.inputs['Detail'].default_value = 2.0
+    blot.inputs['Roughness'].default_value = 0.5
+    nt.links.new(materials._coords(head, (110.0, 110.0, 110.0)), blot.inputs['Vector'])
+    tone = nt.nodes.new('ShaderNodeValToRGB')
+    tone.color_ramp.elements[0].position, tone.color_ramp.elements[1].position = 0.3, 0.7
+    tone.color_ramp.elements[0].color, tone.color_ramp.elements[1].color = (0.32, 0.32, 0.32, 1), (0.62, 0.62, 0.62, 1)
+    nt.links.new(blot.outputs['Fac'], tone.inputs['Fac'])
+    nt.links.new(tone.outputs['Color'], b.inputs['Base Color'])
     wood, w = materials._principled('haft', (0.3, 0.14, 0.05), rough=0.6)
     nt = wood.node_tree
     vec = materials._coords(wood, (420.0, 420.0, 14.0))   # the grain: fine streaks running the haft's length
@@ -137,5 +160,5 @@ def palette():
 SHAPE_KEYS = ('focal', 'haft_len', 'haft_r', 'head_len', 'head_h', 'head_d', 'head_off', 'spike_len')
 SHAPE_STEP = {'haft_len': 0.03, 'haft_r': 0.001, 'head_len': 0.012, 'head_h': 0.004, 'head_d': 0.004,
               'head_off': 0.02, 'spike_len': 0.004}
-BOUNDS = {'haft_len': (0.25, 1.0), 'haft_r': (0.01, 0.03), 'head_len': (0.12, 0.4), 'head_h': (0.035, 0.11),
-          'head_d': (0.035, 0.12), 'head_off': (-0.2, 0.2), 'spike_len': (0.01, 0.07)}
+BOUNDS = {'haft_len': (0.25, 1.0), 'haft_r': (0.01, 0.03), 'head_len': (0.12, 0.4), 'head_h': (0.035, 0.14),
+          'head_d': (0.035, 0.16), 'head_off': (-0.2, 0.2), 'spike_len': (0.01, 0.07)}
