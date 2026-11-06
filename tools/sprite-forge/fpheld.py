@@ -39,14 +39,15 @@ HANDS = 'CLIMB'   # the spec whose hands these are: their size (its shape) and t
 HAND_KEYS = ('hand', 'arm_r', 'cuff', 'thumb', 'fingers')   # the arm's own values, as fparm.arm takes them
 HAND_MATS = fparm.mats()   # the arm's materials: graded as the hands' own, never onto the painting
 # the left arm's place on the sheet and its hand's grip: (name, the fit's step, its bounds, the prior's unit, its rest).
-# The wrist: `wx` metres in from the sheet's left side (+X; below 0, outside it), `wy` in front of its face, `wz` up
-# from its foot. The forearm: `lean` degrees in from upright toward the sheet's middle, `reach` away from the eye,
-# `turn` about itself (at 0 the back of the hand faces out, away from the sheet's middle, and its thumb the eye: the
-# sheet's edge lies in the crook between the thumb and the index). Then the hand's own joints (fphand.JOINTS), at rest
-# pinching the sheet: the fingers nearly straight behind it, the thumb turned in across its face
+# The wrist: `wx` metres in from the sheet's left side (+X; below 0, outside it), `wy` in front of its face (a little,
+# as the thumb lies on it), `wz` up from its foot. The forearm: `lean` degrees in from upright toward the sheet's
+# middle, `reach` away from the eye, `turn` about itself (at 0 the back of the hand faces out, away from the sheet's
+# middle, and its thumb the eye: the sheet's edge lies in the crook between the thumb and the index). Then the hand's
+# own joints (fphand.JOINTS), at rest pinching the sheet: the fingers nearly straight behind it, the thumb turned in
+# across its face
 PLACE = (
     ('wx', 0.01, (-0.2, 0.15), 0.04, -0.03),
-    ('wy', 0.01, (-0.15, 0.02), 0.04, 0.0),
+    ('wy', 0.01, (-0.15, 0.04), 0.04, 0.0),
     ('wz', 0.01, (-0.15, 0.4), 0.04, 0.05),
     ('lean', 4.0, (-80.0, 85.0), 15.0, 40.0),
     ('reach', 4.0, (-80.0, 85.0), 15.0, 35.0),
