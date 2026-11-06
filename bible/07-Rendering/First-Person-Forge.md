@@ -3,8 +3,9 @@
 The first-person forge makes the game's own first-person weapon frames. It renders a weapon of its own in Blender, seen
 by the player's eye, into every record and frame of a Daggerfall first-person archive (`WEAPON*.CIF`), at each
 record's own size. The game wears those frames in place of Daggerfall's, dyed by metal as the classic frames are.
-WEAPON02.CIF, WEAPON04.CIF and WEAPON10.CIF are forged: the dagger in its gauntleted fist, the long blade every sword
-swings, from the tanto to the dai-katana, and the bare-handed fighter's punches and kicks. So are the climbing arms,
+WEAPON02.CIF, WEAPON04.CIF, WEAPON07.CIF and WEAPON10.CIF are forged: the dagger in its gauntleted fist, the long
+blade every sword swings, from the tanto to the dai-katana, the warhammer, and the bare-handed fighter's punches and
+kicks. So are the climbing arms,
 the hands the enhanced climb draws on the wall, opening and closing. It is the sprite forge's workflow
 (`07-Rendering/Sprite-Forge.md`) turned on the first-person view.
 
@@ -143,6 +144,20 @@ the hands the enhanced climb draws on the wall, opening and closing. It is the s
   root. A frame is seeded from its classes instead (`fpdagger.py` `seed`): the point is the metal farthest from the
   glove, the fist the glove beside the blade's near end, and the fist's width gives its depth. Where no glove is drawn,
   the fist is below the screen under the blade.
+- **The warhammer.** `tools/sprite-forge/fpwarhammer.py` makes WEAPON07's warhammer as Daggerfall draws it: a long
+  wooden haft grained along its length, a ring over the hands, and a ringed collar where it enters the head. The head is
+  a hammered bar across the haft: a striking face at one end, a little broader, with a groove before it; the other end
+  cut on a slant, its top the shorter; and a short four-sided spike on its top, on the haft's line. The haft stands
+  nearer the slanted end. Daggerfall shows no hand, so the root is the upper hand's place on the haft, kept below the
+  screen as the long blade's is. The head and the collar are grey and dyed by the metal; the wood never is.
+- **The warhammer's turn.** The head's two ends read alike in outline and in class, so a fit may settle with the head
+  turned end for end, and both turns score alike. Each frame's turn is keyed by eye against Daggerfall's frame, the
+  face where Daggerfall's face is, and held (`specs/WEAPON07-keys.json`). Where the fit sent the haft astray, the key
+  holds its root below the screen, where Daggerfall's haft runs. The fit places the rest.
+- **The warhammer's light.** Its head comes near the eye, so a lamp by the eye would make each face a hot spot, where
+  Daggerfall lights each face evenly. Its lamp stands well behind the eye, up and to the left, the same for every record
+  (`specs/WEAPON07-light.json`), and each record is graded apart. The head is hammered: dents a few millimetres across
+  in its relief.
 - **The punch.** The arm's hand closed in a fist, the thumb across the fingers' middle joints: its joints are fitted as
   the climbing hand's are, held between a tight fist and a loose one curled round a tunnel (`fphand.FIST_JOINTS`). The
   idle is the loose one, raised the right way up and seen down its knuckle line from the thumb's side: the index
@@ -282,7 +297,8 @@ the hands the enhanced climb draws on the wall, opening and closing. It is the s
 
 Blender runs as a Python module: `pip install bpy==5.2.3` (Python 3.13). Fitting needs `scipy` and `cma` beside it.
 
-The long blade's run; the fists' and the dagger's are the same with `WEAPON10` and `WEAPON02`. The climbing arms' is
+The long blade's run; the fists', the dagger's and the warhammer's are the same with `WEAPON10`, `WEAPON02` and
+`WEAPON07`. The climbing arms' is
 the same with `CLIMB`, its reference read from its paintings with no ARENA2 (`node tools/sprite-forge/reference.mjs
 tools/sprite-forge/specs/CLIMB.json /tmp/ref-CLIMB.json`) and its frames written with `--out public/art/climb`.
 The casting hands' is the same with `CAST`, its reference read from the casting archives (`ARENA2_PATH=...
@@ -351,11 +367,14 @@ DFU has no art of its own between the mods' frames and the classic ones.
 - `tools/sprite-forge/` - `fpforge.py`, `fpfit.py`, `fprefine.py`, `fpcolour.py`, `fpspell.py`, `fprun.py`,
   `fpmodel.py`, `fparm.py`, `fphand.py`, `fpstage.py`, `fpmetals.py` and `blades.py` (each metal's blade),
   `fparmour.py` (each armour set's gauntlets and boots), `fpdagger.py` (the dagger and the arm that holds it),
-  `fpdaggers.py` (each metal's dagger), `fplayers.py` (the dagger's hand and dagger layers), and the
-  tables beside `specs/WEAPON02.json`, `specs/WEAPON04.json`, `specs/WEAPON10.json`, `specs/CLIMB.json`,
+  `fpdaggers.py` (each metal's dagger), `fplayers.py` (the dagger's hand and dagger layers), `fpwarhammer.py` (the
+  warhammer), and the
+  tables beside `specs/WEAPON02.json`, `specs/WEAPON04.json`, `specs/WEAPON07.json`, `specs/WEAPON10.json`,
+  `specs/CLIMB.json`,
   `specs/CAST.json` and `specs/RUN.json` (keys among them); `reference.mjs` reads a CIF archive, a spec's pictures, and
   a casting spec's archives
-- `public/art/studio/forge/WEAPON02/`, `public/art/studio/forge/WEAPON04/`, `public/art/studio/forge/WEAPON10/` - the
+- `public/art/studio/forge/WEAPON02/`, `public/art/studio/forge/WEAPON04/`, `public/art/studio/forge/WEAPON07/`,
+  `public/art/studio/forge/WEAPON10/` - the
   frames; `public/art/studio/forge/WEAPON02/layers/` - the dagger's layers; `public/art/climb/` - the climbing arms';
   `public/art/run/` - the running arms'
 - `src/combat/climbForge.js` - the climbing frames' catalogue, a frame by how open a hand is and its box;
@@ -386,8 +405,12 @@ DFU has no art of its own between the mods' frames and the classic ones.
 
 ## Open
 
-- WEAPON02.CIF, WEAPON04.CIF and WEAPON10.CIF are forged. The staff, mace, flail, warhammer, battleaxe, bow and claws
-  (WEAPON01, 05 to 09 and 11) need weapons and specs of their own.
+- WEAPON02.CIF, WEAPON04.CIF, WEAPON07.CIF and WEAPON10.CIF are forged. The staff, mace, flail, battleaxe, bow and
+  claws (WEAPON01, 05, 06, 08, 09 and 11) need weapons and specs of their own.
+- The warhammer is a first pass. The outlines overlap Daggerfall's by 0.73 a frame and the metal by 0.67, 0.8 or better
+  in 6 of its 21 fitted frames; the strike left and the strike down left are closest (0.75 to 0.95). The strike up is
+  furthest (0.29 to 0.55). Daggerfall looks up at the head's underside there and in the strike left, the haft coming at
+  the eye; the fit settles nearer a side view, as the hands would have to come closer to the eye than its reach allows.
 - The dagger's blade overlaps Daggerfall's blade by 0.79 a frame, 0.8 to 1 in 15 of its 21 fitted frames; the strike
   down's first three are lowest (0.31 to 0.68, the dagger close to the eye). In the second, the forearm is keyed to come
   in from the lower right, as Daggerfall's does: the outline gains far more than the blade gives. The outlines overlap

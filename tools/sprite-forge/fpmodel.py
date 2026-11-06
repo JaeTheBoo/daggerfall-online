@@ -20,6 +20,7 @@ import fparm
 import fphand
 import fpbow  # it reads this module only once called
 import fpdagger
+import fpwarhammer
 
 COMMON = {
     'focal': 300.0,      # the eye's focal length, in the screen's pixels
@@ -365,6 +366,10 @@ WEAPONS['dagger'] = {'parts': {'dagger': fpdagger.part}, 'mats': fpdagger.MATS, 
                      'fit_classes': fpdagger.FIT_CLASSES,
                      'elbow': fpdagger.elbow, 'weights': fpdagger.WEIGHTS}
 
+# the warhammer (WEAPON07): its haft, collar and head, no hand in sight (fpwarhammer.py)
+WEAPONS['warhammer'] = {'parts': {'hammer': fpwarhammer.part}, 'mats': fpwarhammer.MATS, 'shape': fpwarhammer.SHAPE,
+                        'length': lambda S, part: fpwarhammer.length(S),
+                        'girth': lambda S, part: 2 * S['haft_r'], 'root_r': lambda S, part: S['haft_r']}
 
 def girth(weapon, S=None, part=None):
     """About how wide a part draws across its root's end, metres: what a seed reads its depth from."""
@@ -464,6 +469,7 @@ def palette():
     return {
         **fpbow.palette(),
         **fpdagger.palette(),
+        **fpwarhammer.palette(),
         'blade': _diffuse(materials.speckle('blade', (0.57, 0.57, 0.57), (0.6, 0.6, 0.6), scale=900.0, at=0.45,
                                             rough=0.9, metal=0.0)),
         'boot': _leather('boot', (0.17, 0.05, 0.025), (0.32, 0.14, 0.06), scale=45.0, rough=0.5, crease=0.2,

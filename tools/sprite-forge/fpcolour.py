@@ -22,7 +22,8 @@ import fpmodel  # noqa: E402
 GRADE_AT = (0.5, 2, 5, 10, 20, 30, 40, 50, 60, 70, 80, 90, 95, 98, 99.5)   # the shares a grade maps
 RAMPED = ('gauntlet', 'hilt')   # leather and the dagger's brass: by brightness onto the reference's own ramp
 # metals graded as one, their brightness onto the band's together, so a collar darker than its wrap stays darker
-SHARED = {'collar': 'wrap', 'head': 'wrap', 'dagger_groove': 'dagger_blade', 'skull_dark': 'pommel'}
+SHARED = {'collar': 'wrap', 'head': 'wrap', 'dagger_groove': 'dagger_blade', 'skull_dark': 'pommel',
+          'hammer_collar': 'hammer_head'}
 # metals graded onto Daggerfall's metal under them alone, never the whole band: the dagger's skull, white with dark
 # hollows whatever the blade's light (fpdagger.py BONE_GLOW); on the band's whole, it would take the blade's brightest
 UNDER = ('pommel',)

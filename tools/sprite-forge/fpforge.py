@@ -20,12 +20,14 @@ import numpy as np  # noqa: E402
 import fparm  # noqa: E402
 import fpbow  # noqa: E402
 import fpdagger  # noqa: E402
+import fpwarhammer  # noqa: E402
 import fpmodel  # noqa: E402
 import fpstage  # noqa: E402
 
 # a material's class in the reference (reference.mjs): 5 the band the metal dye recolours (a climbing painting's grey
 # cloth), 6 the tan ramp (its leather), 7 the red-brown ramp, else 1
-CLASSES = {'blade': 5, 'linen': 5, 'gauntlet': 6, 'legging': 6, 'boot': 7, **fpbow.CLASSES, **fpdagger.CLASSES}
+CLASSES = {'blade': 5, 'linen': 5, 'gauntlet': 6, 'legging': 6, 'boot': 7, **fpbow.CLASSES, **fpdagger.CLASSES,
+           **fpwarhammer.CLASSES}
 
 
 FIT_CLASSES = {}   # a weapon's own classes in the fit alone, over CLASSES (fpmodel.WEAPONS `fit_classes`)

@@ -47,6 +47,7 @@ const WEAPONS = {
   dagger: { type: WEAPON_TYPES.Dagger, parts: ['dagger'], allMetal: false, rootSeen: true,
     joints: { lean: [-75, 75], swing: [-50, 50] } },
   longblade: { type: WEAPON_TYPES.LongBlade, parts: ['blade'], allMetal: true },
+  warhammer: { type: WEAPON_TYPES.Warhammer, parts: ['hammer'], allMetal: false },
   fists: { type: WEAPON_TYPES.Melee, parts: ['fist', 'boot'], allMetal: false },
 };
 const specs = readdirSync(specDir).filter((f) => /^WEAPON\d\d\.json$/.test(f)).sort()
@@ -59,8 +60,8 @@ const table = (spec, kind) => JSON.parse(readFileSync(join(specDir, `${stem(spec
 const frameCount = (spec) => spec.records.reduce((n, rec) => n + rec.frames, 0);
 const grey = (d, i) => d[i] === d[i + 1] && d[i + 1] === d[i + 2];
 
-test('FP0: the forged archives are the dagger, the long blade and the fists', () => {
-  assert.deepEqual(specs.map((s) => s.archive), ['WEAPON02.CIF', 'WEAPON04.CIF', 'WEAPON10.CIF']);
+test('FP0: the forged archives are the dagger, the long blade, the warhammer and the fists', () => {
+  assert.deepEqual(specs.map((s) => s.archive), ['WEAPON02.CIF', 'WEAPON04.CIF', 'WEAPON07.CIF', 'WEAPON10.CIF']);
 });
 
 test('FP1: each spec is its archive\'s table - each record its state\'s, its canvas where the game draws it', () => {

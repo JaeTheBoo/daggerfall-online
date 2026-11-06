@@ -21,6 +21,7 @@ import numpy as np  # noqa: E402
 
 import fpbow  # noqa: E402
 import fpdagger  # noqa: E402
+import fpwarhammer  # noqa: E402
 import fpforge  # noqa: E402
 import fpmodel  # noqa: E402
 import fpstage  # noqa: E402
@@ -64,6 +65,9 @@ BOUNDS.update(fpbow.BOUNDS)
 SHAPE_KEYS['dagger'] = fpdagger.SHAPE_KEYS   # the dagger's own (fpdagger.py)
 SHAPE_STEP.update(fpdagger.SHAPE_STEP)
 BOUNDS.update(fpdagger.BOUNDS)
+SHAPE_KEYS['warhammer'] = fpwarhammer.SHAPE_KEYS   # the warhammer's own (fpwarhammer.py)
+SHAPE_STEP.update(fpwarhammer.SHAPE_STEP)
+BOUNDS.update(fpwarhammer.BOUNDS)
 
 
 def pose_of(x, joints=()):
