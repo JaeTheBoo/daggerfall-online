@@ -218,7 +218,7 @@ test('FL12: on the torso an armour piece is drawn over what is worn under it by 
   assert.deepEqual(await top(cloak, ['cuirass', 'cloak']), [0, 150, 0, 255], 'what is worn over the armour stays over it');
 });
 
-test('FL9: a dyeable layer\'s grey is laid on its dye\'s clothing ramp by its brightness, a look\'s shade steps darker; its other colours, and a layer not dyeable, keep theirs', async () => {
+test('FL9: a dyeable layer\'s grey is laid on its dye\'s clothing ramp by its brightness, a look\'s shade steps darker (lighter, negative); its other colours, and a layer not dyeable, keep theirs', async () => {
   // a palette of the test's own: every index its own colour, the clothing bands' runs each a ramp of one hue
   const pal = { getRed: (i) => (i * 37) & 255, getGreen: (i) => (i * 11) & 255, getBlue: (i) => i };
   setDfLookPalette(pal);
@@ -239,6 +239,8 @@ test('FL9: a dyeable layer\'s grey is laid on its dye\'s clothing ramp by its br
     const shaded = (shade) => composeFrame({ ...look(['shirt'], { shirt: DYE_COLORS.Red }), shade: { shirt: shade } }, 'idle', 0, 0, [3, 3], [1, 2], grey, LAYERED);
     assert.deepEqual([...(await shaded(3)).data.subarray(0, 3)], ramp[5], 'a look\'s shade: three steps darker down the ramp');
     assert.deepEqual([...(await shaded(12)).data.subarray(0, 3)], ramp[0], 'never past its darkest');
+    assert.deepEqual([...(await shaded(-2)).data.subarray(0, 3)], ramp[10], 'a negative shade: two steps up the ramp');
+    assert.deepEqual([...(await shaded(-12)).data.subarray(0, 3)], ramp[15], 'never past its brightest');
     const tinted = layered([['body', 30000, [10, 10, 10]], ['shirt', 29000, [128, 90, 40]]]);
     const kept = await composeFrame(look(['shirt'], { shirt: DYE_COLORS.Red }), 'idle', 0, 0, [3, 3], [1, 2], tinted, LAYERED);
     const plain = await composeFrame(look(['shirt'], {}), 'idle', 0, 0, [3, 3], [1, 2], tinted, LAYERED);
