@@ -32,18 +32,18 @@ ACCENT, GLOW, GRIP = len(fpwarhammer.MATS), len(fpwarhammer.MATS) + 1, len(fpwar
 SURFACE = {
     'Iron': (0.75, (0.38, 0.56)), 'Steel': (0.25, (0.46, 0.56)), 'Silver': (0.12, (0.48, 0.54)),
     'Elven': (0.12, (0.48, 0.54)), 'Dwarven': (0.12, (0.49, 0.53)), 'Mithril': (0.3, (0.44, 0.56)),
-    'Adamantium': (0.1, (0.49, 0.53)), 'Ebony': (0.1, (0.49, 0.53)), 'Orcish': (1.6, (0.24, 0.66)),
+    'Adamantium': (0.1, (0.49, 0.53)), 'Ebony': (0.1, (0.49, 0.53)), 'Orcish': (0.3, (0.47, 0.54)),
     'Daedric': (0.6, (0.36, 0.6)),
 }
 # a metal's dents and blotches, each so many to a metre, where they are coarser than Daggerfall's: the marks of a
 # smith's hammer, a few pixels across, where a finer grain greys out to speckle
 GRAIN = {'Iron': (75.0, 120.0), 'Steel': (100.0, 160.0), 'Dwarven': (100.0, 160.0), 'Silver': (100.0, 160.0),
-         'Elven': (100.0, 160.0), 'Ebony': (100.0, 160.0)}
+         'Elven': (100.0, 160.0), 'Ebony': (100.0, 160.0), 'Orcish': (100.0, 160.0)}
 # a metal whose warhammer is its own from the head down: its haft's wood, dark and light, and its fittings hammered as
 # the head is; or (None) its haft sheathed in the metal, smooth, where a long sleeve hammered would read as scales.
 # Neither casts a shadow: under a light grazing the head they would lay a dark band across it
 HAFT = {'Iron': ((0.03, 0.017, 0.009), (0.11, 0.062, 0.03)), 'Steel': ((0.08, 0.052, 0.03), (0.24, 0.16, 0.095)),
-        'Dwarven': None, 'Adamantium': None, 'Silver': None, 'Elven': None, 'Ebony': None}
+        'Dwarven': None, 'Adamantium': None, 'Silver': None, 'Elven': None, 'Ebony': None, 'Orcish': None}
 
 
 # ---- the pieces: each faceted, its own corners on every face, so the forge's smooth shading leaves the faces flat
@@ -571,19 +571,74 @@ def _engraved(S, sleeve=0.16, turns=4.0):
     return out
 
 
+def sweep(pts, wy, wz, mat, n=8):
+    """A tube along the curve `pts` (in the XZ plane), each ring square to the curve, `wy` and `wz` its half-widths
+    across (Y) and in the plane at each point; a last point of width 0 is a tip it runs to."""
+    pts = np.asarray(pts, float)
+    th = np.linspace(0.0, 2 * np.pi, n, endpoint=False)
+    rings = []
+    for k, (p, a, b) in enumerate(zip(pts, wy, wz)):
+        if a == 0.0:
+            rings.append(p[None])
+            continue
+        t = pts[min(k + 1, len(pts) - 1)] - pts[max(k - 1, 0)]
+        t /= np.linalg.norm(t)
+        nrm = np.cross(t, [0.0, 1.0, 0.0])
+        rings.append(p + np.outer(np.cos(th) * a, [0.0, 1.0, 0.0]) + np.outer(np.sin(th) * b, nrm))
+    return loft(rings, mat)
+
+
 def _orcish(S):
-    """Crude and heavy: a square block flaring to a broad face set with four studs, a hook behind it curling up, two
-    iron straps round it, and straps down the haft."""
+    """Orcish, crude and cruel: a heavy block flaring to a clawed face, a tooth thrust out above and below its notch; a
+    thick hook behind, rising and curling forward at its tip; a rivet each side of the eye. A broad sleeve, ridged and
+    riveted, runs down the haft from the head to a tuft of fur; below it the haft is bound in braided leather."""
     L, H, D, zb = _dims(S)
-    hy, hz = 0.5 * D, 0.52 * H
-    zc, sec = zb + hz, section('square', hy, hz)
-    out = [loft([across(L * x, sec, zc, s) for x, s in ((-0.3, 0.95), (0.3, 1.0), (0.4, 1.15), (0.46, 1.18))], HEAD),
-           loft([across(L * x, sec, zc, s, dz * H) for x, s, dz in ((-0.29, 0.7, 0.0), (-0.4, 0.5, 0.1), (-0.5, 0.3, 0.35))]
-                + [np.array([[-0.56 * L, 0.0, zc + 0.8 * H]])], HEAD),
-           bar(-0.16 * L, -0.12 * L, sec, zc, ACCENT, 1.06), bar(0.12 * L, 0.16 * L, sec, zc, ACCENT, 1.06)]
-    out += [stud(np.array([0.46 * L, a * 0.5 * hy * 1.18, zc + b * 0.5 * hz * 1.18]), [1.0, 0.0, 0.0], 0.008, 0.016,
-                 ACCENT) for a in (-1, 1) for b in (-1, 1)]
-    return out, 'plain', True
+    hy, hz = 0.36 * D, 0.5 * H
+    zc = zb + hz
+    sec = section('chamfer', hy, hz, 0.25)
+    out = [bar(-0.12 * L, 0.12 * L, sec, zc, HEAD),
+           loft([across(L * x, sec, zc, s) for x, s in ((0.12, 0.92), (0.3, 1.02), (0.38, 1.18))], HEAD)]
+    tooth = section('square', 1.1 * hy, 0.32 * hz)
+    for side in (-1.0, 1.0):   # the claw: a tooth above and below the notch, thrust out and apart
+        out.append(loft([across(0.38 * L, tooth, zc, 1.0, side * 0.82 * hz), across(0.46 * L, tooth, zc, 0.8,
+                                                                                    side * 1.0 * hz),
+                         np.array([[0.53 * L, 0.0, zc + side * 1.3 * hz]])], HEAD))
+    hook = [(-0.1, 0.0), (-0.22, 0.12), (-0.31, 0.38), (-0.35, 0.72), (-0.32, 1.02), (-0.24, 1.24), (-0.15, 1.32)]
+    w = [1.0, 0.86, 0.7, 0.55, 0.4, 0.22, 0.0]
+    out.append(sweep([(L * x, 0.0, zc + dz * H) for x, dz in hook], [0.8 * hy * k for k in w],
+                     [0.9 * hz * k for k in w], HEAD))
+    for side in (-1.0, 1.0):
+        out.append(stud(np.array([0.0, side * hy, zc]), [0.0, side, 0.0], 0.007, 0.005, HEAD))
+    return out + _bound(S), 'socket', False
+
+
+def _bound(S, sleeve=0.17, turns=7.0):
+    """Orcish haft: a broad sleeve `sleeve` down from the head, flaring into it, two ridges down each side and a rivet
+    between; a tuft of fur round its foot; below it the haft bound in braided leather, two cords wound against each
+    other, to its end."""
+    top, r0 = S['haft_len'], S['haft_r']
+    r1 = r0 * S['haft_taper']
+    zb = top + S['collar_len']
+    girth = lambda z: r0 + (r1 - r0) * np.clip(z / top, 0.0, 1.0)  # noqa: E731
+    sec, rnd = section('chamfer', 1.3, 1.0, 0.3), section('round', 1.0, 1.0, n=12)
+    lo = zb - sleeve
+    out = [loft([up(z, sec, girth(z) * k) for z, k in ((lo, 1.12), (zb - 0.05, 1.3), (zb - 0.01, 1.7), (zb, 1.85))],
+                COLLAR)]
+    for side in (-1.0, 1.0):
+        for dx in (-0.006, 0.006):
+            out.append(strut((dx * 1.6, side * girth(lo) * 1.14, lo + 0.01), (dx * 2.2, side * girth(zb) * 1.32,
+                                                                               zb - 0.05), 0.0018, COLLAR))
+        out.append(stud(np.array([0.0, side * girth(zb) * 1.3, lo + 0.07]), [0.0, side, 0.0], 0.005, 0.004, COLLAR))
+    rng = np.random.default_rng(3)
+    for k in range(18):   # the fur: tufts round the sleeve's foot, out and down
+        t = 2 * np.pi * k / 18 + rng.uniform(-0.1, 0.1)
+        u = np.array([np.cos(t), np.sin(t), 0.0])
+        a = np.array([0.0, 0.0, lo + 0.004]) + u * girth(lo) * 1.1
+        out.append(stud(a, u * 0.8 + np.array([0.0, 0.0, -0.6]), 0.0035, 0.016 + rng.uniform(0.0, 0.008), GRIP))
+    out.append(loft([up(z, rnd, girth(z) * 1.05) for z in np.linspace(-S['haft_below'], lo, 10)], GRIP))
+    for turn in (turns, -turns):
+        out += _helix(-S['haft_below'], lo, turn, lambda z: girth(z) * 1.07, 0.0026, GRIP)
+    return out
 
 
 def _daedric(S):
@@ -613,6 +668,7 @@ DESIGNS = {'Iron': _iron, 'Steel': _steel, 'Silver': _silver, 'Elven': _elven, '
            'Adamantium': _adamantium, 'Ebony': _ebony, 'Orcish': _orcish, 'Daedric': _daedric}
 METALS = tuple(DESIGNS)
 GLOW_STRENGTH = 0.035
+METAL = ('hammer_head', 'hammer_collar', 'hammer_accent')   # graded as metal where a make keeps its own grade
 GRIP_LIFT = 2.5
 
 
@@ -675,8 +731,9 @@ def own_grade(metal):
     graded up close (armour.py `CLOSE_UP`): each frame's light share for share onto them, never grey, so the game lays
     no dye on it. Dwarven's head and sleeve its bronze, not the dye's lemon; adamantium's shard its polished steels, its
     band and sleeve the same steels lit pale, its points and bands gold; elven's gold, its wrap its leather's copper.
-    Silver's and ebony's are still grey for their dye, graded as their armour is (silver's down the band, ebony's
-    black through most of its light), silver's haft's wrap on the palette's navy.
+    Silver's, ebony's and orcish's are still grey for their dye, graded as their armour is (silver's down the band,
+    ebony's black through most of its light, orcish's low on its ramp), silver's haft's wrap on the palette's navy and
+    orcish's braided leather as its armour's leather.
     None where the forge leaves Daggerfall's grade."""
     import bpy  # noqa: F401  (armour.py reads mathutils, which Blender brings)
     import armour
@@ -688,6 +745,8 @@ def own_grade(metal):
         'Silver': {'hammer_head': plate('Silver'), 'hammer_collar': plate('Silver'),
                    'hammer_grip': {'ramp': [*NAVY[0], *NAVY[1]]}},
         'Ebony': {'hammer_head': plate('Ebony'), 'hammer_collar': plate('Ebony')},
+        'Orcish': {'hammer_head': plate('Orcish'), 'hammer_collar': plate('Orcish'),
+                   'hammer_grip': armour.CLOSE_UP['Orcish']['grade']['legging']},
         'Adamantium': {'hammer_head': {**plate('Adamantium'), 'share': SHARD},
                        'hammer_collar': {**plate('Adamantium'), 'colours': armour.KNIGHT_STEEL},
                        'hammer_accent': {**plate('Adamantium'), 'colours': armour.ELVEN_GOLD}},
@@ -715,7 +774,7 @@ def wield(metal):
         return spec
     if own:
         fpforge.load = graded
-        fpforge.CLASSES.update({n: 5 for n, g in own.items() if 'ramp' not in g})   # a ramp's is no metal
+        fpforge.CLASSES.update({n: 5 for n in own if n in METAL})   # the grip is leather, graded as leather
     return base, before, load, classes
 
 
