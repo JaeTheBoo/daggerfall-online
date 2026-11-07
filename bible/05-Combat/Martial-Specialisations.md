@@ -66,7 +66,7 @@ mastery and on the pause window's Growth tab.
   swing pace are the player's own and ride open PvP sheets; a duel or arena bout puts them to sleep.
 - Offline, weapons past 100 stay Daggerfall's; the paths themselves work offline with Master Skills on. Gear's share
   is also online only.
-- The beast takes no path power, no past-100 bonus and no fist modifier.
+- The beast takes no path power. Since WERE-BLOW (2026-11-03) its claws do take the past-100 bonus and the fist blow modifiers (Firmament, sets, loot, sigil), as human fists do.
 - No account-service finding for a path: a path acts only with both masteries, which the client reads at every ask.
 
 ## Daggerfall Unity

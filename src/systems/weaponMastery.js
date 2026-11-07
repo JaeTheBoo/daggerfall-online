@@ -67,10 +67,10 @@ const SKILL_OF_FAMILY = Object.freeze({
 export const blowSkillOf = (weapon) =>
   weapon ? (SKILL_OF_FAMILY[techniqueFamily(weapon) ?? ''] ?? null) : SKILLS.HandToHand;
 
-/** The effective points of `skill`'s CLIMB past 100 that pay for `entity` now (0 to 40): mine, online, not the beast -
- *  MENTOR2: the mentored climb while mentoring. */
+/** The effective points of `skill`'s CLIMB past 100 that pay for `entity` now (0 to 40): mine, online, the beast's
+ *  claws too - MENTOR2: the mentored climb while mentoring. */
 export function weaponClimb(entity, skill, { online = isOnlinePage() } = {}) {
-  if (!online || !entity?.isPlayer || entity.peer || entity.isInBeastForm || !Number.isInteger(skill)) return 0;
+  if (!online || !entity?.isPlayer || entity.peer || !Number.isInteger(skill)) return 0;
   const c = fightingClimb(entity, skill);
   return c > SKILL_SOFT_CAP ? c - SKILL_SOFT_CAP : 0;
 }
