@@ -127,8 +127,9 @@ It is the sprite forge's workflow (`07-Rendering/Sprite-Forge.md`) turned on the
   with a short fuller; silver straight to a short sharp point, one channel down its middle; elven a straight gold
   leaf, a line inside each edge; dwarven broad, its rib raised and its edge notched square; mithril an arming sword,
   broad to a short point, a long fuller down its middle; adamantium broad and near parallel, a ridge down its middle,
-  its point clipped from the back edge. Ebony curves, its back notched; orcish flares, its back hooked; daedric's front edge waves, its back
-  is barbed and veins glow inside its bevels. Steel's is the fitted blade.
+  its point clipped from the back edge. Ebony is narrow at its root and swells past its middle, its point swept
+  over, its flats in a darker metal inside bright bevels (`patina`). Orcish flares, its back hooked. Daedric's front
+  edge waves, its back is barbed and veins glow inside its bevels. Steel's is the fitted blade.
 - **The battleaxe.** `tools/sprite-forge/axes.py` makes it: a wooden haft from the hand and a bulbous iron socket, a
   lip where the haft enters it. Over the socket a band of the haft's wood shows under a collar, and a tall spike
   rises from that. A prong stands from the socket's side under the back bit, at its own height and turn.

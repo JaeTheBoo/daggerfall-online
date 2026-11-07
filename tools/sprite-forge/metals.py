@@ -30,7 +30,8 @@ LOOK = {
                 'blade': (62, 105, 167), 'metallic': 0.7, 'rough': 0.25},
     'Adamantium': {'metal': (82, 90, 86), 'fit': (70, 78, 74), 'grip': (44, 42, 40), 'blade': (122, 122, 137),
                    'inlay': (205, 205, 224), 'metallic': 0.75, 'rough': 0.3},
-    'Ebony': {'metal': (34, 32, 36), 'fit': (28, 26, 30), 'grip': (18, 16, 18), 'metallic': 0.5, 'rough': 0.08},
+    'Ebony': {'metal': (34, 32, 36), 'fit': (28, 26, 30), 'grip': (18, 16, 18), 'blade': (124, 124, 132),
+              'groove': (34, 33, 38), 'inlay': (150, 150, 156), 'blade_rough': 0.35, 'metallic': 0.5, 'rough': 0.08},
     'Orcish': {'metal': (78, 100, 56), 'fit': (66, 84, 48), 'grip': (78, 54, 32), 'metallic': 0.55, 'rough': 0.6},
     'Daedric': {'metal': (70, 20, 16), 'fit': (52, 14, 12), 'grip': (22, 10, 10), 'glow': (255, 90, 20),
                 'metallic': 0.7, 'rough': 0.25},
@@ -56,7 +57,7 @@ def palette(metal, tone=None):
                      if 'accent' in L else out['fit'])
     if 'blade' in L:   # a sword's blade in a colour of its own (elven gold), where its other work keeps `metal`
         out['blade'] = materials.plain(f'steel.{metal}.blade', _linear(L['blade']), metal=L['metallic'],
-                                       rough=L['rough'], spec=0.6)
+                                       rough=L.get('blade_rough', L['rough']), spec=0.6)
     if 'glow' in L:
         m = materials.plain(f'edge.{metal}.glow', _linear(L['glow']), rough=0.5)
         b = m.node_tree.nodes['Principled BSDF']
@@ -496,22 +497,38 @@ def _spike(name, path, r, mat, kind='diamond', flat=0.8, up=(0.0, 0.0, 1.0)):
                  smooth=False, up=up)
 
 
+def _chevrons(name, z, r, h, mat, w=0.0016):
+    """A pale ring round a grip at `z`, dipping `h` to a V on each face: a chevron down the front and the back."""
+    path = [(r * math.sin(a), -r * math.cos(a), z - h * (1 - abs(math.sin(a)))) for a in np.linspace(0, 2 * np.pi, 49)]
+    return sweep(name, path, section('square', w, 1.4 * w, 8), mat, up=(0, 0, 1))
+
+
 def _ebony(P):
-    f = P['fit']
-    obs = [block('sword_guard', (0, 0, 0.032), (0.046, 0.032, 0.03), f, bevel=0.5)]
-    obs += mirror_x(lambda x, s: _spike(f'sword_spike_{s}', [(0.018 * x, 0, 0.038), (0.05 * x, 0, 0.046),
-                                                           (0.076 * x, 0, 0.068), (0.088 * x, 0, 0.1),
-                                                           (0.09 * x, 0, 0.135)], 0.012, f, 'diamond',
-                                                          flat=0.35, up=(0, 1, 0)))
-    obs += mirror_x(lambda x, s: _spike(f'sword_hook_{s}', [(0.02 * x, 0, 0.024), (0.042 * x, 0, 0.014),
-                                                          (0.052 * x, 0, -0.008)], 0.008, f, 'diamond',
-                                                          flat=0.4, up=(0, 1, 0)))
-    obs.append(grip('sword_hilt', GRIP_FOOT, 0.02, 0.016, P['grip'], kind='octagon', wrap='strip', pitch=0.015,
-                    depth=0.0009))
-    obs += [collar(f'sword_ring_{k}', z, 0.006, 0.0182, f, kind='octagon') for k, z in enumerate((-0.11, -0.05))]
-    obs += [collar('sword_collar_foot', GRIP_FOOT + 0.004, 0.009, 0.0185, f, kind='octagon')]
-    obs.append(lathe('sword_pommel', [(0.012, -0.17), (0.02, -0.184), (0.016, -0.204), (0.0, -0.25)], f, sides=4,
-                     phase=math.pi / 4, smooth=False))
+    """The Dunmer's: no cross bar, the blade's root flowing into a block, a curl swept out and down from its back
+    edge round an eye on each face and a wing swept down from its front; a black grip banded in pale chevrons; and
+    a beaked cap. Black, its eyes' rings and chevrons a pale silver."""
+    import materials
+    f = materials.plain('haft.Ebony.black', _linear((66, 64, 72)), metal=0.5, rough=0.35, spec=0.5)
+    pale = materials.plain('edge.Ebony.trim', _linear(LOOK['Ebony']['inlay']), metal=0.8, rough=0.25, spec=0.6)
+    obs = [block('sword_guard', (0.0, 0.0, 0.03), (0.044, 0.028, 0.032), f, bevel=0.35)]
+    curl = [(-0.014, 0.07), (-0.03, 0.06), (-0.044, 0.044), (-0.05, 0.026), (-0.047, 0.01), (-0.038, -0.002),
+            (-0.026, -0.008), (-0.018, -0.002), (-0.03, 0.006), (-0.036, 0.018), (-0.034, 0.034), (-0.022, 0.046),
+            (-0.012, 0.05)]
+    wing = [(0.014, 0.05), (0.03, 0.042), (0.046, 0.022), (0.054, -0.004), (0.05, -0.02), (0.04, -0.006),
+            (0.026, 0.01), (0.014, 0.016)]
+    obs += [_plate('sword_curl', curl, 0.0, 0.022, f, bevel=0.18), _plate('sword_wing', wing, 0.0, 0.02, f, bevel=0.18)]
+    for y, s in ((-0.0125, 'F'), (0.0125, 'B')):   # the eye on each face, ringed pale
+        obs.append(lathe(f'sword_eye_{s}', [(0.0, y * 1.5), (0.006, y * 1.4), (0.008, y * 1.1), (0.0085, y * 0.9)],
+                         f, sides=12, axis='Y', at=(-0.012, 0.0, 0.026)))
+        obs.append(lathe(f'sword_eye_ring_{s}', [(0.0085, y * 1.3), (0.011, y * 1.3), (0.011, y * 0.9),
+                                                 (0.0085, y * 0.9)], pale, sides=16, axis='Y', at=(-0.012, 0.0, 0.026)))
+    obs.append(grip('sword_hilt', GRIP_FOOT, 0.016, 0.0158, f, kind='octagon', wrap='strip', pitch=0.02,
+                    depth=0.0007))
+    obs += [_chevrons(f'sword_chevron_{k}', z, 0.0168, 0.012, pale) for k, z in enumerate((0.008, -0.004, -0.09))]
+    beak = [(-0.02, -0.168), (0.02, -0.168), (0.03, -0.188), (0.026, -0.206), (0.004, -0.226), (-0.018, -0.214),
+            (-0.024, -0.19)]
+    obs.append(_plate('sword_pommel', beak, 0.0, 0.03, f, bevel=0.15))
+    obs += [_chevrons(f'sword_pommel_chevron_{k}', z, 0.0172, 0.01, pale) for k, z in enumerate((-0.158, -0.166))]
     return obs, 0.046
 
 

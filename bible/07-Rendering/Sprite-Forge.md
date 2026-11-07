@@ -106,7 +106,9 @@ first-person forge renders the first-person weapons (`07-Rendering/First-Person-
   as its armour wears it, on an arming sword's hilt: a curved guard and a wheel pommel, each panelled in a chequer
   (`_ladder`), over a banded leather grip. Adamantium's is its armour's steel, on an S-guard: a crowned block, one
   arm swept up toward the blade and one down. Three pale drops are inlaid down its ridge (`blades.py` `motifs`, on
-  the whole sword only).
+  the whole sword only). Ebony's blade is a satin silver-grey (`blade_rough`) round near-black flats (`groove`).
+  Its hilt has no cross bar: a curl round an eye and a swept wing, a black grip in pale chevrons (`_chevrons`), and
+  a beaked cap.
 - **The parts.** A hilt is built of `metals.py`'s parts, so any weapon of a metal can share them. `sweep` runs a
   section along a path (a quillon, a horn), `lathe` turns a profile (a pommel, a rivet; few sides facet it) and
   `block` is a chamfered box. `grip` wraps a round, square or eight-sided grip in a leather strip, a cord, crossed

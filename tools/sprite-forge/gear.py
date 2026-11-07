@@ -129,7 +129,7 @@ def build_sword(M, metal='Steel'):
         me.materials.append(P['glow'])
     if 'blade_groove' in blades.materials(metal):   # its fuller in a darker metal, as the first-person blade's is
         L = metals.LOOK[metal]
-        dark = metals._linear(tuple(0.55 * c for c in L.get('blade', L['metal'])))
+        dark = metals._linear(L.get('groove', tuple(0.55 * c for c in L.get('blade', L['metal']))))
         me.materials.append(materials.plain(f'steel.{metal}.groove', dark, metal=L['metallic'], rough=L['rough'],
                                             spec=0.6))
     if 'blade_inlay' in blades.materials(metal, True):   # its motifs a pale polished inlay

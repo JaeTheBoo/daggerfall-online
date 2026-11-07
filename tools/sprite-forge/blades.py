@@ -49,6 +49,7 @@ EXTRA = {
     'fins': 0.0,        # a fin either side wrapping the root this share of the length, flaring past the edge at its
     'fin_out': 0.03,    # foot by `fin_out` (m), its ribs cut in the groove's metal: an Altmer blade's fletching
     'motifs': 0.0,      # this many pale drops inlaid down the ridge from the root, each face (the whole sword's only)
+    'patina': 0.0,      # the flats in the groove's darker metal, so the bevels stand out bright round them
 }
 
 # each metal's departures from the fitted blade (values replace the fitted ones)
@@ -75,10 +76,9 @@ LOOK = {
     # broad and near parallel, a ridge down its middle, its point clipped from the back edge
     'Adamantium': {'blade_w': 0.068, 'narrow': 0.9, 'tip': 0.17, 'tip_k': 2.0, 'clip': 1.0, 'bevel': 0.35,
                    'ridge': 0.5, 'fuller_w': 0.0, 'motifs': 3},
-    # Dunmer volcanic glass: slightly curved, sharply faceted, the back notched near the point
-    'Ebony': {'blade_w': 0.058, 'curve': 0.06, 'narrow': 0.86, 'tip': 0.25, 'tip_k': 1.8, 'clip': 0.4,
-              'ridge': 0.35, 'bevel': 0.5, 'fuller_w': 0.18, 'fuller_d': 0.35, 'fuller_len': 0.6,
-              'notches': 0.3, 'notches_n': 3, 'notches_from': 0.55, 'notches_to': 0.72, 'notches_edge': -1.0},
+    # Dunmer: narrow at the root, swelling past its middle, its point swept over; black flats inside bright bevels
+    'Ebony': {'blade_w': 0.05, 'curve': 0.05, 'narrow': 1.0, 'leaf': 0.4, 'leaf_at': 0.62, 'tip': 0.22,
+              'tip_k': 1.4, 'ridge': 0.3, 'bevel': 0.4, 'fuller_w': 0.0, 'groove': 1.0, 'patina': 1.0},
     # Orsimer: heavy, flaring to a clipped tip, hooked spikes on the back
     'Orcish': {'blade_len': 0.94, 'blade_t': 0.38, 'narrow': 1.0, 'tip': 0.17, 'tip_k': 1.0, 'clip': 0.8,
                'flare': 0.35, 'bevel': 0.45, 'spikes': 0.45, 'spikes_n': 3, 'spikes_from': 0.2, 'spikes_to': 0.62,
@@ -194,7 +194,7 @@ def long_blade(S, metal='Steel', rows=ROWS, fins=False):
                 quads.append((p, p + 1, p + 3, p + 2) if flip else (p, p + 2, p + 3, p + 1))
                 inline = S['fuller2_at'] and 2 <= j <= 4   # a groove beside the middle: its walls and floor
                 cuts = (j >= len(q) - 3 and (cut[i] or cut[i + 1])) or (inline and (cut2[i] or cut2[i + 1]))
-                qmat.append(dark if cuts else 0)
+                qmat.append(dark if (j == 1 if S['patina'] else cuts) else 0)
     # the root's end closed, so a blade cut off at the screen's foot never shows its inside
     ring = []
     for sx, sy in ((1, -1), (-1, -1), (-1, 1), (1, 1)):
