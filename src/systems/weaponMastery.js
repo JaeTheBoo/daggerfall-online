@@ -161,6 +161,17 @@ function climbPastPct(skill, attacker, target, opts) {
   }
 }
 
+/** PVP-EVEN (2026-11-07): the climb's percent on a blow at a PLAYER (combat/duelCombat.js `wp`). Between players every
+ *  family's climb pays the same - each effective point past 100 1% harder on every blow (x1.4 at 200), the Axe and the
+ *  Blunt Weapon with no half line (a player's health is the referee's) - save the Short Blade's, which pays in its swing
+ *  there as at a foe (weaponMasteryPace), and the fists', which is in their roll. */
+export function weaponPvpClimbPct(weapon, attacker, opts = {}) {
+  const skill = blowSkillOf(weapon);
+  if (skill === SKILLS.HandToHand || skill === SKILLS.ShortBlade || !Number.isInteger(skill)) return 0;
+  const climb = weaponClimb(attacker, skill, opts);
+  return climb > 0 ? climb * (WEAPON_POTENCY_PER_POINT * 100) : 0;
+}
+
 /** The fraction a percent of a blow leaves, carried to the next, by weapon (or by my fists). */
 let _carry = new WeakMap();
 /** THE BLOW: my blow at a foe, its skill past 100 - the fraction carried, never past the blow's whole. */
@@ -192,7 +203,8 @@ export function weaponMasteryBlow(weapon, damage, attacker, target, info = null)
 /** THE PACE: a short blade's swing, its skill past 100 - 1% quicker a point. `w` the swing reader's answer
  *  (combat/swingLaw.js readSwing), read here only once a climb would pay (AUDIT MARTIAL L2 F3). */
 export function weaponMasteryPace(ctx, w) {
-  if (sigilDueling()) return 0;
+  // PVP-EVEN (2026-11-07): the Short Blade's pace is its whole climb between players too (weaponPvpClimbPct pays it no
+  // blow), so it holds in a refereed fight; the paths' paces still sleep there. Never past SWING_FRAME_MIN.
   const climb = weaponClimb(ctx?.entity, SKILLS.ShortBlade);
   if (!(climb > 0)) return 0;
   return (w ? w.family : swingFamily(ctx)) === 'shortBlade' ? climb * (WEAPON_POTENCY_PER_POINT * 100) : 0;

@@ -48,8 +48,10 @@ mastery and on the pause window's Growth tab.
   (`registerSwingPaceMod`, at most `SWING_PACE_MOST` 50%, never past the swing law's floor); Hand-to-Hand's formula
   already reads the climb. Gear on a weapon skill adds to a blow at a foe the fists' own rule over its points: points / 10
   to points / 5 more damage, rolled, ahead of the climb's percent (`weaponGearRoll`, GEAR-ROLL), so each weapon family
-  carries the same gear roll the fists' skill already does. A blow between players still reads the gear as 0.44% a
-  point (`WEAPON_GEAR_PER_POINT`), up to `WEAPON_GEAR_PCT_MOST` (320), added to the climb's (`weaponPastPct`). On a body the relay runs, health is read from the relay's word
+  carries the same gear roll the fists' skill already does. A blow between players carries the same gear roll (the
+  duel sheet's `gr`, `src/combat/duelCombat.js`), and its climb is PVP-EVEN's (`weaponPvpClimbPct`): every family 1%
+  harder a point on every blow (x1.4), the Axe and the Blunt Weapon with no half line, save the Short Blade, whose climb
+  stays its swing pace (kept in a refereed fight, as the paths' paces are not). On a body the relay runs, health is read from the relay's word
   (`healthShare`, `src/combat/healthShare.js`).
 
 ## Rules

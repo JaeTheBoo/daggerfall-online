@@ -33,7 +33,7 @@ import { pvpArrowScale } from './pvpTriangle.js'; // PVP-TRIANGLE
 import { bowFastDamage, landingShaft } from './bowBloom.js'; // BOW-FAST
 import { armorValuesOf } from '../systems/equip.js'; // AUDIT C&C H5: the stand-in's unarmoured table, DFU's own 100s
 import { clawMetalDamage, CLAW_METAL_MAX } from './clawMetal.js'; // AUDIT CLAWS A1: the beast's claws' metal rides the sheet
-import { weaponClimbPct, weaponGearRoll } from '../systems/weaponMastery.js'; // PVP-SCALE: the weapon's climb, and GEAR-ROLL its gear's roll, on a blow at a player
+import { weaponPvpClimbPct, weaponGearRoll } from '../systems/weaponMastery.js'; // PVP-SCALE: the weapon's climb, and GEAR-ROLL its gear's roll, on a blow at a player
 import { blowRoom } from '../systems/powerCeiling.js';
 import { breakNormalPowerConcealment } from '../systems/concealment.js';
 import { pvpGearBlowPct, pvpGearBlowFlat, pvpGearLanded } from './pvpGearPowers.js'; // PVP-GEAR: the striker's lines and powers on a blow at a player   // RPT1026-FIGHTS (STRIKE-UNVEILS): the striker's own concealment, on its blow that lands
@@ -87,8 +87,6 @@ const u32 = (v) => {
   return Number.isFinite(n) ? n >>> 0 : 0;
 };
 
-/** A body whose health share this machine has no word of (combat/healthShare.js: null - the mean). */
-const UNREAD_SHARE = Object.freeze({ relayHealth: true });
 
 /** The skill a weapon template swings with - HandToHand for no weapon. */
 const skillForTemplate = (t) => (Number.isInteger(t) ? (weaponSkillUsed(t) ?? SKILLS.HandToHand) : SKILLS.HandToHand);
@@ -119,7 +117,7 @@ export function duelAttackerOf(entity, weapon = null, wraps = null, foe = null) 
     cm: clamp(clawMetalDamage(entity), 0, CLAW_METAL_MAX),
     // PVP-SCALE (the PvP rework, 2026-10-28): the percent the weapon's climb and gear add, as a blow at a foe takes it -
     // the target's share unread (an axe's and a hammer's halves at their mean)
-    wp: Math.max(0, Math.round(blowRoom(weaponClimbPct(weapon, entity, UNREAD_SHARE), 'mastery') || 0)),
+    wp: Math.max(0, Math.round(blowRoom(weaponPvpClimbPct(weapon, entity), 'mastery') || 0)), // PVP-EVEN: 1% a point, every family but the Short Blade
     // GEAR-ROLL (2026-11-07): the gear on the weapon's skill rolled over the blow, as at a foe (systems/weaponMastery.js
     // weaponGearRoll) - the fists' gear is in their skill (`sk`), so a weapon's rides here; null for none
     gr: weaponGearRoll(entity, weapon),

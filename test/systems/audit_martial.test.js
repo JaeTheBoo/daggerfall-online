@@ -647,7 +647,10 @@ test('AUDIT MARTIAL L5 H5: NEVER AT A PLAYER, NEVER THE WARD, NEVER IN A REFEREE
     const ctx = { entity: dirk, weaponType: WEAPON_TYPES.LongBlade, usingRightHand: true };
     assert.equal(swingPacePct(ctx, readSwing(ctx)), 40);
     setSigilDueling(true);
-    assert.equal(swingPacePct(ctx, readSwing(ctx)), 0, 'a duel: no pace');
+    assert.equal(swingPacePct(ctx, readSwing(ctx)), 40, 'PVP-EVEN: a duel keeps the Short Blade\'s pace, its whole climb between players');
+    const bz = held(pathFighter('berserker', 200), weapon(WEAPONS.War_Axe)); bz.health = 1;
+    const bctx = { entity: bz, weaponType: 12, usingRightHand: true };
+    assert.equal(swingPacePct(bctx, readSwing(bctx)), 0, 'a duel: no path\'s pace');
     setSigilDueling(false);
     registerSwingPaceMod('audit-slow', () => -30);
     try { assert.equal(swingPacePct(ctx, readSwing(ctx)), 40, 'a modifier answering less than nothing slows nothing'); } finally { registerSwingPaceMod('audit-slow', null); }

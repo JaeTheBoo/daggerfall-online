@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { WEAPONS, WEAPON_MATERIALS } from '../../src/characters/weapons.js';
 import { pcaaoWeaponAttackDamage, pcaaoModules } from '../../src/combat/pcaao.js';
 import {
-  weaponPastPct, weaponGearPct, weaponGearRoll, weaponMasteryBlow, WEAPON_GEAR_PER_POINT, WEAPON_GEAR_PCT_MOST, _resetWeaponMasteryForTests,
+  weaponPastPct, weaponGearPct, weaponGearRoll, weaponPvpClimbPct, weaponMasteryBlow, WEAPON_GEAR_PER_POINT, WEAPON_GEAR_PCT_MOST, _resetWeaponMasteryForTests,
 } from '../../src/systems/weaponMastery.js';
 import { BLOW_TOPS } from '../../src/systems/powerCeiling.js';
 import { masteryBlowTop } from '../../tools/powerCeiling.mjs';
@@ -117,3 +117,17 @@ test('GEAR-ROLL: a blow between players carries the same roll - the sheet\'s `gr
   assert.ok(plain > 0);
   assert.ok(geared >= Math.floor((plain / 1.4 + 60) * 1.4) - 2 && geared <= Math.ceil((plain / 1.4 + 120) * 1.4) + 2, `${geared} against ${plain}`);
 }));
+
+test('PVP-EVEN: between players every family\'s climb is 1% a point (x1.4 at 200) - the axe and the hammer with no half line - save the Short Blade\'s, which is its swing, and the fists\', which is in their roll', () => online(() => {
+  const me = player(200);
+  me.masteredSkills.push(SKILLS.BluntWeapon, SKILLS.ShortBlade);
+  for (const t of [WEAPONS.Longsword, WEAPONS.War_Axe, WEAPONS.Warhammer, WEAPONS.Staff, WEAPONS.Long_Bow]) {
+    assert.equal(duelAttackerOf(me, daedric(t)).wp, 40, `template ${t}`);
+    assert.equal(weaponPvpClimbPct(daedric(t), me, ON), 40);
+  }
+  assert.equal(duelAttackerOf(me, daedric(WEAPONS.Dagger)).wp, 0, 'the dagger: its climb is its swing');
+  assert.equal(duelAttackerOf(me, daedric(WEAPONS.Shortsword)).wp, 0);
+  assert.equal(duelAttackerOf(me, null).wp, 0, 'the fists');
+  assert.equal(weaponPvpClimbPct(daedric(WEAPONS.Longsword), me, { online: false }), 0, 'offline');
+}));
+
