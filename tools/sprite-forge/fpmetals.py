@@ -37,13 +37,20 @@ GROOVE = 0.16   # a fuller's darker metal (blades.py `groove`): its grey, the bl
 # a metal's own way in a weapon's records: a record's roll turned from the fitted one (`turn`: the idle's flat toward
 # the eye, so a design on it shows, where Daggerfall's idle holds the blade near edge on), a record's own light, and the
 # brightest grey its metal is graded to (`cap`: silver's dye makes the top grey a pale yellow, so a broad lit face would
-# flatten into one yellow patch; capped, it shades to the white below it), or its own colours by brightness (`gold`:
-# elven's armour's, armour.py ELVEN_GOLD, never grey, so Daggerfall's silver-white elven dye never touches it, and
-# reached at the blade's brightnesses (GOLD_AT): a lamp-lit blade spans less than a plate under the sun, and on the
-# plate's scale it would sit in the umber shade)
+# flatten into one yellow patch; capped, it shades to the white below it), or its own colours by brightness
+# (`colours`: a ramp, or the name of its armour's in armour.py, never grey, so Daggerfall's dye, silver-white for
+# elven and lemon for dwarven, never touches it; reached at the blade's brightnesses, `at`: a lamp-lit blade spans
+# less than a plate under the sun, and on the plate's scale it would sit in the ramp's dark shade)
 GOLD_AT = [28.0, 55.0, 80.0, 104.0, 126.0, 146.0, 164.0, 180.0, 194.0, 206.0, 214.0, 220.0]
-OWN = {'longblade': {'Silver': {'turn': {'0:0': 72.0}, 'light': {'0': {'exposure': -0.6}}, 'cap': 197},
-                     'Elven': {'gold': True, 'turn': {'0:0': 72.0}, 'light': {'0': {'exposure': -0.6}}}}}
+BRASS_AT = [30.0, 56.0, 84.0, 112.0, 140.0, 166.0, 192.0, 220.0]
+# dwarven brass, olive and dull, onto the palette's own (ART_PAL.COL 191, 159, 77, 76, 75, 31, 28, 23): its clipped
+# brightest a dull brass, not a pale glint, as the long blade's grade clips a fifth of its texels to its top
+DWARVEN_BRASS = [[35, 23, 11], [58, 51, 25], [69, 63, 42], [83, 71, 44], [96, 76, 51], [112, 94, 72],
+                 [132, 114, 82], [164, 141, 94]]
+IDLE_TURN = {'turn': {'0:0': 72.0}, 'light': {'0': {'exposure': -0.6}}}   # the idle's flat toward the eye
+OWN = {'longblade': {'Silver': {**IDLE_TURN, 'cap': 197},
+                     'Elven': {**IDLE_TURN, 'colours': 'ELVEN_GOLD', 'at': GOLD_AT},
+                     'Dwarven': {'colours': DWARVEN_BRASS, 'at': BRASS_AT}}}
 
 
 GLOW = (1.0, 0.42, 0.06)   # a daedric vein's light: past any lamp's, and never grey, so no dye touches it
@@ -187,12 +194,15 @@ def main():
                         for g in grade.values():
                             if 'lum' in g:
                                 g['lum'] = [g['lum'][0], [min(v, own['cap']) for v in g['lum'][1]]]
-                if own.get('gold'):
-                    import bpy  # noqa: F401  (mathutils, which armour.py's anatomy needs, comes with it)
-                    import armour
+                if 'colours' in own:
+                    ramp = own['colours']
+                    if isinstance(ramp, str):
+                        import bpy  # noqa: F401  (mathutils, which armour.py's anatomy needs, comes with it)
+                        import armour
+                        ramp = getattr(armour, ramp)[1]
                     for grade in grades:
                         if 'blade' in grade:
-                            grade['blade'] = {**grade['blade'], 'colours': [GOLD_AT, armour.ELVEN_GOLD[1]]}
+                            grade['blade'] = {**grade['blade'], 'colours': [own['at'], ramp]}
                 return spec
             fpforge.load = owned
         try:

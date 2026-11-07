@@ -24,7 +24,8 @@ LOOK = {
     'Silver': {'metal': (214, 214, 230), 'fit': (200, 200, 216), 'grip': (40, 34, 70), 'metallic': 0.7, 'rough': 0.22},
     'Elven': {'metal': (222, 218, 206), 'fit': (212, 170, 70), 'grip': (204, 192, 150), 'accent': (212, 170, 70),
               'blade': (222, 180, 82), 'metallic': 0.6, 'rough': 0.25},
-    'Dwarven': {'metal': (190, 150, 60), 'fit': (170, 128, 48), 'grip': (60, 36, 22), 'metallic': 0.85, 'rough': 0.35},
+    'Dwarven': {'metal': (190, 150, 60), 'fit': (170, 128, 48), 'grip': (60, 36, 22), 'blade': (150, 132, 82),
+                'metallic': 0.85, 'rough': 0.35},
     'Mithril': {'metal': (120, 150, 200), 'fit': (150, 176, 214), 'grip': (30, 40, 80), 'accent': (40, 80, 200),
                 'metallic': 0.7, 'rough': 0.25},
     'Adamantium': {'metal': (82, 90, 86), 'fit': (70, 78, 74), 'grip': (44, 42, 40), 'metallic': 0.75, 'rough': 0.3},
@@ -375,7 +376,11 @@ def _elven(P):
 
 
 def _dwarven(P):
-    f = P['fit']
+    """The Dwemer's, all in the blade's olive brass (its own, where its daggers keep the look's): a stepped block
+    guard bolted across each face, a dark grip banded thrice, and a stepped six-sided pommel."""
+    import materials
+    f = P['blade']
+    dark = materials.plain('haft.Dwarven.dark', _linear((46, 40, 26)), rough=0.6, spec=0.35)
     obs = [block('sword_guard', (0, 0, 0.033), (0.05, 0.042, 0.03), f, bevel=0.15),
            block('sword_guard_low', (0, 0, 0.015), (0.13, 0.032, 0.012), f, bevel=0.15),
            block('sword_guard_high', (0, 0, 0.0485), (0.09, 0.036, 0.008), f, bevel=0.15)]
@@ -383,7 +388,7 @@ def _dwarven(P):
     for x in (-0.015, 0.0, 0.015):   # bolts across each face of the middle block
         obs += [rivet(f'sword_bolt_{x:+.3f}_F', (x, -0.021, 0.033), f, r=0.0036, face=-1.0),
                 rivet(f'sword_bolt_{x:+.3f}_B', (x, 0.021, 0.033), f, r=0.0036, face=1.0)]
-    obs.append(grip('sword_hilt', GRIP_FOOT, 0.012, 0.018, P['grip'], kind='square', wrap='strip', pitch=0.02,
+    obs.append(grip('sword_hilt', GRIP_FOOT, 0.012, 0.018, dark, kind='square', wrap='strip', pitch=0.02,
                     depth=0.0008))
     obs += [collar(f'sword_band_{k}', z, 0.008, 0.0205, f, kind='square') for k, z in
             enumerate((-0.13, -0.08, -0.03))]

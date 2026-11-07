@@ -244,6 +244,10 @@ It is the sprite forge's workflow (`07-Rendering/Sprite-Forge.md`) turned on the
   the dye takes it. A metal may turn a record's roll, light it on its own and cap its grade (`fpmetals.py` `OWN`).
   Silver's idle turns its flat toward the eye, so its channel shows. Silver's dye makes the top grey a pale yellow,
   so a broad lit face would flatten into one yellow patch; silver is graded to the white below it.
+- **A metal's own colours.** A metal may draw its long blade in a ramp of its own, by brightness (`OWN` `colours`
+  and `at`). It is never grey, so Daggerfall's dye never touches it. Elven is its armour's gold (`ELVEN_GOLD`).
+  Dwarven is a dull olive brass on the palette's own colours (`DWARVEN_BRASS`), not Daggerfall's lemon. Its clipped
+  top is a dull brass, not a pale glint: the grade clips about a fifth of the blade to its top brightness.
 - **Each metal's axe.** `axes.py` `LOOK` gives each metal an axe of its own: it multiplies the fitted axe's sizes and
   sets its own features, so a record drawn in a shape of its own keeps its proportions. Iron is heavy and plain, its
   poll squared. Silver is slim, spurred and beaded. Elven sweeps up, its back a curling fluke. Dwarven is squared, its
