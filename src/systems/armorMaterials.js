@@ -29,6 +29,10 @@ export const ARMOR_MATERIAL = Object.freeze({
   Orcish: 0x0208,
   Daedric: 0x0209,
 });
+/** The guilds' own armour sets beside the materials' (tools/sprite-forge/armour.py GUILDS): outfits, each drawn in
+ *  its own colours, whose first-person and third-person art the forge renders by this name. */
+export const GUILD_SETS = Object.freeze(['Thieves', 'Brotherhood', 'Mages', 'Fighters']);
+
 export const isLeather = (m) => m === ARMOR_MATERIAL.Leather;
 export const isChain = (m) => m === ARMOR_MATERIAL.Chain || m === ARMOR_MATERIAL.Chain2;
 export const isPlate = (m) => m >= ARMOR_MATERIAL.Iron;

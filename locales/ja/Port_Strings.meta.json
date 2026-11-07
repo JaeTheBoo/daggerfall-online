@@ -6129,6 +6129,31 @@
   "tr": "79cc30c5b8e0",
   "by": "claude-in-session"
  },
+ "instruments.lore.flute": {
+  "en": "6311e3cfc3a9",
+  "tr": "1f38eaa4fe8c",
+  "by": "claude-in-session"
+ },
+ "instruments.lore.lute": {
+  "en": "cf106336f53d",
+  "tr": "e3cee6b79196",
+  "by": "claude-in-session"
+ },
+ "instruments.lore.recorder": {
+  "en": "5d8e6180365a",
+  "tr": "45e665dd7a08",
+  "by": "claude-in-session"
+ },
+ "instruments.lore.tambourine": {
+  "en": "80bd379a7145",
+  "tr": "f028271e424b",
+  "by": "claude-in-session"
+ },
+ "instruments.raised": {
+  "en": "7cc8f51b3baf",
+  "tr": "dc4a6c3a02f7",
+  "by": "claude-in-session"
+ },
  "interior.setDown.buried": {
   "en": "8159ee0fda03",
   "tr": "08141cdc6657",

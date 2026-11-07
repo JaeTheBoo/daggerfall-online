@@ -13,6 +13,7 @@ import { NATIVE_W, NATIVE_H } from '../ui/native/nativePanel.js';
 import { WEAPON_MATERIALS, weaponDyeColor } from '../characters/weapons.js';
 import { decodePng } from '../systems/textureReplacement.js';
 import { APP_ROOT } from '../systems/appRoot.js';
+import { GUILD_SETS } from '../systems/armorMaterials.js';
 
 /** Where the frames are served from. */
 export const RUN_FORGE_DIR = 'art/run/';
@@ -26,9 +27,9 @@ export const RUN_LOOK_RECORD = 2;
 /** Frame `k` of the stride, as served: `set` an armour set's own (`_Iron`), none the leather glove's. */
 export const runFrameFile = (k, set = null) => `${RUN_FORGE_DIR}RUN_0-${k}${set ? `_${set}` : ''}.png`;
 
-/** The armour sets the stride is rendered in (fistArmour.js armourSetOf's names). */
+/** The armour sets the stride is rendered in (fistArmour.js armourSetOf's names), and the guilds' own. */
 export const RUN_SETS = Object.freeze(['Leather', 'Chain', 'Iron', 'Steel', 'Silver', 'Elven', 'Dwarven', 'Mithril',
-  'Adamantium', 'Ebony', 'Orcish', 'Daedric']);
+  'Adamantium', 'Ebony', 'Orcish', 'Daedric', ...GUILD_SETS]);
 
 /** Every forged frame of the stride, the leather glove's and each set's, as served. */
 export const runForgeFiles = () => [null, ...RUN_SETS].flatMap((set) => Array.from({ length: RUN_FRAMES }, (_, k) => runFrameFile(k, set)));

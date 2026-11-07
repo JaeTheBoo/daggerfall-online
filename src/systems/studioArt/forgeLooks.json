@@ -357,6 +357,11 @@
      "attack_axe",
      "idle"
     ],
+    "boots_brotherhood": [
+     "walk",
+     "attack_axe",
+     "idle"
+    ],
     "boots_chain": [
      "walk",
      "attack_axe",
@@ -382,8 +387,16 @@
      "attack_axe",
      "idle"
     ],
+    "boots_fighters": [
+     "attack_axe",
+     "idle"
+    ],
     "boots_iron": [
      "walk",
+     "attack_axe",
+     "idle"
+    ],
+    "boots_knights": [
      "attack_axe",
      "idle"
     ],
@@ -399,6 +412,10 @@
     ],
     "boots_leather": [
      "walk",
+     "attack_axe",
+     "idle"
+    ],
+    "boots_mages": [
      "attack_axe",
      "idle"
     ],
@@ -772,6 +789,11 @@
      "attack_axe",
      "idle"
     ],
+    "cuirass_brotherhood": [
+     "walk",
+     "attack_axe",
+     "idle"
+    ],
     "cuirass_chain": [
      "walk",
      "attack_axe",
@@ -797,13 +819,25 @@
      "attack_axe",
      "idle"
     ],
+    "cuirass_fighters": [
+     "attack_axe",
+     "idle"
+    ],
     "cuirass_iron": [
      "walk",
      "attack_axe",
      "idle"
     ],
+    "cuirass_knights": [
+     "attack_axe",
+     "idle"
+    ],
     "cuirass_leather": [
      "walk",
+     "attack_axe",
+     "idle"
+    ],
+    "cuirass_mages": [
      "attack_axe",
      "idle"
     ],
@@ -974,6 +1008,11 @@
      "attack_axe",
      "idle"
     ],
+    "face_brotherhood": [
+     "walk",
+     "attack_axe",
+     "idle"
+    ],
     "face_chain": [
      "walk",
      "attack_axe",
@@ -996,6 +1035,10 @@
     ],
     "face_elven": [
      "walk",
+     "attack_axe",
+     "idle"
+    ],
+    "face_fighters": [
      "attack_axe",
      "idle"
     ],
@@ -1023,8 +1066,16 @@
      "attack_axe",
      "idle"
     ],
+    "face_knights": [
+     "attack_axe",
+     "idle"
+    ],
     "face_leather": [
      "walk",
+     "attack_axe",
+     "idle"
+    ],
+    "face_mages": [
      "attack_axe",
      "idle"
     ],
@@ -1221,6 +1272,11 @@
      "attack_axe",
      "idle"
     ],
+    "gauntlets_brotherhood": [
+     "walk",
+     "attack_axe",
+     "idle"
+    ],
     "gauntlets_chain": [
      "walk",
      "attack_axe",
@@ -1246,13 +1302,25 @@
      "attack_axe",
      "idle"
     ],
+    "gauntlets_fighters": [
+     "attack_axe",
+     "idle"
+    ],
     "gauntlets_iron": [
      "walk",
      "attack_axe",
      "idle"
     ],
+    "gauntlets_knights": [
+     "attack_axe",
+     "idle"
+    ],
     "gauntlets_leather": [
      "walk",
+     "attack_axe",
+     "idle"
+    ],
+    "gauntlets_mages": [
      "attack_axe",
      "idle"
     ],
@@ -1286,6 +1354,11 @@
      "attack_axe",
      "idle"
     ],
+    "greaves_brotherhood": [
+     "walk",
+     "attack_axe",
+     "idle"
+    ],
     "greaves_chain": [
      "walk",
      "attack_axe",
@@ -1311,13 +1384,25 @@
      "attack_axe",
      "idle"
     ],
+    "greaves_fighters": [
+     "attack_axe",
+     "idle"
+    ],
     "greaves_iron": [
      "walk",
      "attack_axe",
      "idle"
     ],
+    "greaves_knights": [
+     "attack_axe",
+     "idle"
+    ],
     "greaves_leather": [
      "walk",
+     "attack_axe",
+     "idle"
+    ],
+    "greaves_mages": [
      "attack_axe",
      "idle"
     ],
@@ -1368,6 +1453,11 @@
      "attack_axe",
      "idle"
     ],
+    "helm_brotherhood": [
+     "walk",
+     "attack_axe",
+     "idle"
+    ],
     "helm_chain": [
      "walk",
      "attack_axe",
@@ -1393,6 +1483,10 @@
      "attack_axe",
      "idle"
     ],
+    "helm_fighters": [
+     "attack_axe",
+     "idle"
+    ],
     "helm_horned": [
      "walk",
      "attack_axe",
@@ -1415,8 +1509,16 @@
      "attack_axe",
      "idle"
     ],
+    "helm_knights": [
+     "attack_axe",
+     "idle"
+    ],
     "helm_leather": [
      "walk",
+     "attack_axe",
+     "idle"
+    ],
+    "helm_mages": [
      "attack_axe",
      "idle"
     ],
@@ -1707,6 +1809,11 @@
      "attack_axe",
      "idle"
     ],
+    "pauldrons_brotherhood": [
+     "walk",
+     "attack_axe",
+     "idle"
+    ],
     "pauldrons_daedric": [
      "walk",
      "attack_axe",
@@ -1727,13 +1834,25 @@
      "attack_axe",
      "idle"
     ],
+    "pauldrons_fighters": [
+     "attack_axe",
+     "idle"
+    ],
     "pauldrons_iron": [
      "walk",
      "attack_axe",
      "idle"
     ],
+    "pauldrons_knights": [
+     "attack_axe",
+     "idle"
+    ],
     "pauldrons_leather": [
      "walk",
+     "attack_axe",
+     "idle"
+    ],
+    "pauldrons_mages": [
      "attack_axe",
      "idle"
     ],
@@ -2389,6 +2508,11 @@
      "attack_axe",
      "idle"
     ],
+    "under_brotherhood": [
+     "walk",
+     "attack_axe",
+     "idle"
+    ],
     "under_chain": [
      "walk",
      "attack_axe",
@@ -2414,13 +2538,25 @@
      "attack_axe",
      "idle"
     ],
+    "under_fighters": [
+     "attack_axe",
+     "idle"
+    ],
     "under_iron": [
      "walk",
      "attack_axe",
      "idle"
     ],
+    "under_knights": [
+     "attack_axe",
+     "idle"
+    ],
     "under_leather": [
      "walk",
+     "attack_axe",
+     "idle"
+    ],
+    "under_mages": [
      "attack_axe",
      "idle"
     ],
@@ -2827,6 +2963,11 @@
      "attack_axe",
      "idle"
     ],
+    "boots_brotherhood": [
+     "walk",
+     "attack_axe",
+     "idle"
+    ],
     "boots_chain": [
      "walk",
      "attack_axe",
@@ -2852,7 +2993,17 @@
      "attack_axe",
      "idle"
     ],
+    "boots_fighters": [
+     "walk",
+     "attack_axe",
+     "idle"
+    ],
     "boots_iron": [
+     "walk",
+     "attack_axe",
+     "idle"
+    ],
+    "boots_knights": [
      "walk",
      "attack_axe",
      "idle"
@@ -2881,6 +3032,11 @@
      "play_flute",
      "play_recorder",
      "play_tambourine"
+    ],
+    "boots_mages": [
+     "walk",
+     "attack_axe",
+     "idle"
     ],
     "boots_mithril": [
      "walk",
@@ -3255,6 +3411,11 @@
      "attack_axe",
      "idle"
     ],
+    "cuirass_brotherhood": [
+     "walk",
+     "attack_axe",
+     "idle"
+    ],
     "cuirass_chain": [
      "walk",
      "attack_axe",
@@ -3280,12 +3441,27 @@
      "attack_axe",
      "idle"
     ],
+    "cuirass_fighters": [
+     "walk",
+     "attack_axe",
+     "idle"
+    ],
     "cuirass_iron": [
      "walk",
      "attack_axe",
      "idle"
     ],
+    "cuirass_knights": [
+     "walk",
+     "attack_axe",
+     "idle"
+    ],
     "cuirass_leather": [
+     "walk",
+     "attack_axe",
+     "idle"
+    ],
+    "cuirass_mages": [
      "walk",
      "attack_axe",
      "idle"
@@ -3438,6 +3614,11 @@
      "attack_axe",
      "idle"
     ],
+    "face_brotherhood": [
+     "walk",
+     "attack_axe",
+     "idle"
+    ],
     "face_chain": [
      "walk",
      "attack_axe",
@@ -3459,6 +3640,11 @@
      "idle"
     ],
     "face_elven": [
+     "walk",
+     "attack_axe",
+     "idle"
+    ],
+    "face_fighters": [
      "walk",
      "attack_axe",
      "idle"
@@ -3487,7 +3673,17 @@
      "attack_axe",
      "idle"
     ],
+    "face_knights": [
+     "walk",
+     "attack_axe",
+     "idle"
+    ],
     "face_leather": [
+     "walk",
+     "attack_axe",
+     "idle"
+    ],
+    "face_mages": [
      "walk",
      "attack_axe",
      "idle"
@@ -3653,6 +3849,11 @@
      "attack_axe",
      "idle"
     ],
+    "gauntlets_brotherhood": [
+     "walk",
+     "attack_axe",
+     "idle"
+    ],
     "gauntlets_chain": [
      "walk",
      "attack_axe",
@@ -3678,12 +3879,27 @@
      "attack_axe",
      "idle"
     ],
+    "gauntlets_fighters": [
+     "walk",
+     "attack_axe",
+     "idle"
+    ],
     "gauntlets_iron": [
      "walk",
      "attack_axe",
      "idle"
     ],
+    "gauntlets_knights": [
+     "walk",
+     "attack_axe",
+     "idle"
+    ],
     "gauntlets_leather": [
+     "walk",
+     "attack_axe",
+     "idle"
+    ],
+    "gauntlets_mages": [
      "walk",
      "attack_axe",
      "idle"
@@ -3718,6 +3934,11 @@
      "attack_axe",
      "idle"
     ],
+    "greaves_brotherhood": [
+     "walk",
+     "attack_axe",
+     "idle"
+    ],
     "greaves_chain": [
      "walk",
      "attack_axe",
@@ -3743,12 +3964,27 @@
      "attack_axe",
      "idle"
     ],
+    "greaves_fighters": [
+     "walk",
+     "attack_axe",
+     "idle"
+    ],
     "greaves_iron": [
      "walk",
      "attack_axe",
      "idle"
     ],
+    "greaves_knights": [
+     "walk",
+     "attack_axe",
+     "idle"
+    ],
     "greaves_leather": [
+     "walk",
+     "attack_axe",
+     "idle"
+    ],
+    "greaves_mages": [
      "walk",
      "attack_axe",
      "idle"
@@ -3800,6 +4036,11 @@
      "attack_axe",
      "idle"
     ],
+    "helm_brotherhood": [
+     "walk",
+     "attack_axe",
+     "idle"
+    ],
     "helm_chain": [
      "walk",
      "attack_axe",
@@ -3842,12 +4083,27 @@
      "attack_axe",
      "idle"
     ],
+    "helm_fighters": [
+     "walk",
+     "attack_axe",
+     "idle"
+    ],
     "helm_iron": [
      "walk",
      "attack_axe",
      "idle"
     ],
+    "helm_knights": [
+     "walk",
+     "attack_axe",
+     "idle"
+    ],
     "helm_leather": [
+     "walk",
+     "attack_axe",
+     "idle"
+    ],
+    "helm_mages": [
      "walk",
      "attack_axe",
      "idle"
@@ -4093,6 +4349,11 @@
      "attack_axe",
      "idle"
     ],
+    "pauldrons_brotherhood": [
+     "walk",
+     "attack_axe",
+     "idle"
+    ],
     "pauldrons_daedric": [
      "walk",
      "attack_axe",
@@ -4113,12 +4374,27 @@
      "attack_axe",
      "idle"
     ],
+    "pauldrons_fighters": [
+     "walk",
+     "attack_axe",
+     "idle"
+    ],
     "pauldrons_iron": [
      "walk",
      "attack_axe",
      "idle"
     ],
+    "pauldrons_knights": [
+     "walk",
+     "attack_axe",
+     "idle"
+    ],
     "pauldrons_leather": [
+     "walk",
+     "attack_axe",
+     "idle"
+    ],
+    "pauldrons_mages": [
      "walk",
      "attack_axe",
      "idle"
@@ -4680,6 +4956,11 @@
      "attack_axe",
      "idle"
     ],
+    "under_brotherhood": [
+     "walk",
+     "attack_axe",
+     "idle"
+    ],
     "under_chain": [
      "walk",
      "attack_axe",
@@ -4705,12 +4986,27 @@
      "attack_axe",
      "idle"
     ],
+    "under_fighters": [
+     "walk",
+     "attack_axe",
+     "idle"
+    ],
     "under_iron": [
      "walk",
      "attack_axe",
      "idle"
     ],
+    "under_knights": [
+     "walk",
+     "attack_axe",
+     "idle"
+    ],
     "under_leather": [
+     "walk",
+     "attack_axe",
+     "idle"
+    ],
+    "under_mages": [
      "walk",
      "attack_axe",
      "idle"
@@ -4794,77 +5090,101 @@
  },
  "cover": {
   "boots_adamantium": 0.07,
+  "boots_brotherhood": 0.07,
   "boots_chain": 0.07,
   "boots_daedric": 0.07,
   "boots_dwarven": 0.07,
   "boots_ebony": 0.07,
   "boots_elven": 0.07,
+  "boots_fighters": 0.07,
   "boots_iron": 0.07,
+  "boots_knights": 0.07,
   "boots_leather": 0.07,
+  "boots_mages": 0.07,
   "boots_mithril": 0.07,
   "boots_orcish": 0.07,
   "boots_silver": 0.07,
   "boots_steel": 0.07,
   "boots_thieves": 0.07,
   "cuirass_adamantium": 0.07,
+  "cuirass_brotherhood": 0.07,
   "cuirass_chain": 0.07,
   "cuirass_daedric": 0.07,
   "cuirass_dwarven": 0.07,
   "cuirass_ebony": 0.07,
   "cuirass_elven": 0.07,
+  "cuirass_fighters": 0.07,
   "cuirass_iron": 0.07,
+  "cuirass_knights": 0.07,
   "cuirass_leather": 0.07,
+  "cuirass_mages": 0.07,
   "cuirass_mithril": 0.07,
   "cuirass_orcish": 0.07,
   "cuirass_silver": 0.07,
   "cuirass_steel": 0.07,
   "cuirass_thieves": 0.07,
   "gauntlets_adamantium": 0.07,
+  "gauntlets_brotherhood": 0.07,
   "gauntlets_chain": 0.07,
   "gauntlets_daedric": 0.07,
   "gauntlets_dwarven": 0.07,
   "gauntlets_ebony": 0.07,
   "gauntlets_elven": 0.07,
+  "gauntlets_fighters": 0.07,
   "gauntlets_iron": 0.07,
+  "gauntlets_knights": 0.07,
   "gauntlets_leather": 0.07,
+  "gauntlets_mages": 0.07,
   "gauntlets_mithril": 0.07,
   "gauntlets_orcish": 0.07,
   "gauntlets_silver": 0.07,
   "gauntlets_steel": 0.07,
   "gauntlets_thieves": 0.07,
   "greaves_adamantium": 0.07,
+  "greaves_brotherhood": 0.07,
   "greaves_chain": 0.07,
   "greaves_daedric": 0.07,
   "greaves_dwarven": 0.07,
   "greaves_ebony": 0.07,
   "greaves_elven": 0.07,
+  "greaves_fighters": 0.07,
   "greaves_iron": 0.07,
+  "greaves_knights": 0.07,
   "greaves_leather": 0.07,
+  "greaves_mages": 0.07,
   "greaves_mithril": 0.07,
   "greaves_orcish": 0.07,
   "greaves_silver": 0.07,
   "greaves_steel": 0.07,
   "greaves_thieves": 0.07,
   "helm_adamantium": 0.07,
+  "helm_brotherhood": 0.07,
   "helm_chain": 0.07,
   "helm_daedric": 0.07,
   "helm_dwarven": 0.07,
   "helm_ebony": 0.07,
   "helm_elven": 0.07,
+  "helm_fighters": 0.07,
   "helm_iron": 0.07,
+  "helm_knights": 0.07,
   "helm_leather": 0.07,
+  "helm_mages": 0.07,
   "helm_mithril": 0.07,
   "helm_orcish": 0.07,
   "helm_silver": 0.07,
   "helm_steel": 0.07,
   "helm_thieves": 0.07,
   "pauldrons_adamantium": 0.07,
+  "pauldrons_brotherhood": 0.07,
   "pauldrons_daedric": 0.07,
   "pauldrons_dwarven": 0.07,
   "pauldrons_ebony": 0.07,
   "pauldrons_elven": 0.07,
+  "pauldrons_fighters": 0.07,
   "pauldrons_iron": 0.07,
+  "pauldrons_knights": 0.07,
   "pauldrons_leather": 0.07,
+  "pauldrons_mages": 0.07,
   "pauldrons_mithril": 0.07,
   "pauldrons_orcish": 0.07,
   "pauldrons_silver": 0.07,
@@ -4883,14 +5203,18 @@
   "belt",
   "boots",
   "boots_adamantium",
+  "boots_brotherhood",
   "boots_chain",
   "boots_daedric",
   "boots_dwarven",
   "boots_ebony",
   "boots_elven",
+  "boots_fighters",
   "boots_iron",
+  "boots_knights",
   "boots_laced",
   "boots_leather",
+  "boots_mages",
   "boots_mithril",
   "boots_orcish",
   "boots_silver",
@@ -4937,13 +5261,17 @@
   "challenger_straps",
   "champion_straps",
   "cuirass_adamantium",
+  "cuirass_brotherhood",
   "cuirass_chain",
   "cuirass_daedric",
   "cuirass_dwarven",
   "cuirass_ebony",
   "cuirass_elven",
+  "cuirass_fighters",
   "cuirass_iron",
+  "cuirass_knights",
   "cuirass_leather",
+  "cuirass_mages",
   "cuirass_mithril",
   "cuirass_orcish",
   "cuirass_silver",
@@ -4978,39 +5306,51 @@
   "formal_tunic_drape",
   "formal_tunic_plated",
   "gauntlets_adamantium",
+  "gauntlets_brotherhood",
   "gauntlets_chain",
   "gauntlets_daedric",
   "gauntlets_dwarven",
   "gauntlets_ebony",
   "gauntlets_elven",
+  "gauntlets_fighters",
   "gauntlets_iron",
+  "gauntlets_knights",
   "gauntlets_leather",
+  "gauntlets_mages",
   "gauntlets_mithril",
   "gauntlets_orcish",
   "gauntlets_silver",
   "gauntlets_steel",
   "gauntlets_thieves",
   "greaves_adamantium",
+  "greaves_brotherhood",
   "greaves_chain",
   "greaves_daedric",
   "greaves_dwarven",
   "greaves_ebony",
   "greaves_elven",
+  "greaves_fighters",
   "greaves_iron",
+  "greaves_knights",
   "greaves_leather",
+  "greaves_mages",
   "greaves_mithril",
   "greaves_orcish",
   "greaves_silver",
   "greaves_steel",
   "greaves_thieves",
   "helm_adamantium",
+  "helm_brotherhood",
   "helm_chain",
   "helm_daedric",
   "helm_dwarven",
   "helm_ebony",
   "helm_elven",
+  "helm_fighters",
   "helm_iron",
+  "helm_knights",
   "helm_leather",
+  "helm_mages",
   "helm_mithril",
   "helm_orcish",
   "helm_silver",
@@ -5034,13 +5374,17 @@
   "long_skirt_slit_plated",
   "open_tunic",
   "pauldrons_adamantium",
+  "pauldrons_brotherhood",
   "pauldrons_chain",
   "pauldrons_daedric",
   "pauldrons_dwarven",
   "pauldrons_ebony",
   "pauldrons_elven",
+  "pauldrons_fighters",
   "pauldrons_iron",
+  "pauldrons_knights",
   "pauldrons_leather",
+  "pauldrons_mages",
   "pauldrons_mithril",
   "pauldrons_orcish",
   "pauldrons_silver",
@@ -5100,13 +5444,17 @@
   "toga_drape",
   "toga_plated",
   "under_adamantium",
+  "under_brotherhood",
   "under_chain",
   "under_daedric",
   "under_dwarven",
   "under_ebony",
   "under_elven",
+  "under_fighters",
   "under_iron",
+  "under_knights",
   "under_leather",
+  "under_mages",
   "under_mithril",
   "under_orcish",
   "under_silver",
@@ -8418,13 +8766,17 @@
  },
  "metal": [
   "boots_adamantium",
+  "boots_brotherhood",
   "boots_chain",
   "boots_daedric",
   "boots_dwarven",
   "boots_ebony",
   "boots_elven",
+  "boots_fighters",
   "boots_iron",
+  "boots_knights",
   "boots_leather",
+  "boots_mages",
   "boots_mithril",
   "boots_orcish",
   "boots_silver",
@@ -8451,64 +8803,84 @@
   "bow_short_silver",
   "bow_short_steel",
   "cuirass_adamantium",
+  "cuirass_brotherhood",
   "cuirass_chain",
   "cuirass_daedric",
   "cuirass_dwarven",
   "cuirass_ebony",
   "cuirass_elven",
+  "cuirass_fighters",
   "cuirass_iron",
+  "cuirass_knights",
   "cuirass_leather",
+  "cuirass_mages",
   "cuirass_mithril",
   "cuirass_orcish",
   "cuirass_silver",
   "cuirass_steel",
   "cuirass_thieves",
   "gauntlets_adamantium",
+  "gauntlets_brotherhood",
   "gauntlets_chain",
   "gauntlets_daedric",
   "gauntlets_dwarven",
   "gauntlets_ebony",
   "gauntlets_elven",
+  "gauntlets_fighters",
   "gauntlets_iron",
+  "gauntlets_knights",
   "gauntlets_leather",
+  "gauntlets_mages",
   "gauntlets_mithril",
   "gauntlets_orcish",
   "gauntlets_silver",
   "gauntlets_steel",
   "gauntlets_thieves",
   "greaves_adamantium",
+  "greaves_brotherhood",
   "greaves_chain",
   "greaves_daedric",
   "greaves_dwarven",
   "greaves_ebony",
   "greaves_elven",
+  "greaves_fighters",
   "greaves_iron",
+  "greaves_knights",
   "greaves_leather",
+  "greaves_mages",
   "greaves_mithril",
   "greaves_orcish",
   "greaves_silver",
   "greaves_steel",
   "greaves_thieves",
   "helm_adamantium",
+  "helm_brotherhood",
   "helm_chain",
   "helm_daedric",
   "helm_dwarven",
   "helm_ebony",
   "helm_elven",
+  "helm_fighters",
   "helm_iron",
+  "helm_knights",
   "helm_leather",
+  "helm_mages",
   "helm_mithril",
   "helm_orcish",
   "helm_silver",
   "helm_steel",
   "helm_thieves",
   "pauldrons_adamantium",
+  "pauldrons_brotherhood",
   "pauldrons_daedric",
   "pauldrons_dwarven",
   "pauldrons_ebony",
   "pauldrons_elven",
+  "pauldrons_fighters",
   "pauldrons_iron",
+  "pauldrons_knights",
   "pauldrons_leather",
+  "pauldrons_mages",
   "pauldrons_mithril",
   "pauldrons_orcish",
   "pauldrons_silver",
@@ -8525,13 +8897,17 @@
   "staff_silver",
   "staff_steel",
   "under_adamantium",
+  "under_brotherhood",
   "under_chain",
   "under_daedric",
   "under_dwarven",
   "under_ebony",
   "under_elven",
+  "under_fighters",
   "under_iron",
+  "under_knights",
   "under_leather",
+  "under_mages",
   "under_mithril",
   "under_orcish",
   "under_silver",
@@ -8546,14 +8922,18 @@
   "belt": 0.0075,
   "boots": 0.003,
   "boots_adamantium": 0.035,
+  "boots_brotherhood": 0.035,
   "boots_chain": 0.035,
   "boots_daedric": 0.035,
   "boots_dwarven": 0.035,
   "boots_ebony": 0.035,
   "boots_elven": 0.035,
+  "boots_fighters": 0.035,
   "boots_iron": 0.035,
+  "boots_knights": 0.035,
   "boots_laced": 0.003,
   "boots_leather": 0.035,
+  "boots_mages": 0.035,
   "boots_mithril": 0.035,
   "boots_orcish": 0.035,
   "boots_silver": 0.035,
@@ -8580,13 +8960,17 @@
   "challenger_straps": 0.0075,
   "champion_straps": 0.0075,
   "cuirass_adamantium": 0.035,
+  "cuirass_brotherhood": 0.035,
   "cuirass_chain": 0.035,
   "cuirass_daedric": 0.035,
   "cuirass_dwarven": 0.035,
   "cuirass_ebony": 0.035,
   "cuirass_elven": 0.035,
+  "cuirass_fighters": 0.035,
   "cuirass_iron": 0.035,
+  "cuirass_knights": 0.035,
   "cuirass_leather": 0.035,
+  "cuirass_mages": 0.035,
   "cuirass_mithril": 0.035,
   "cuirass_orcish": 0.035,
   "cuirass_silver": 0.035,
@@ -8605,14 +8989,18 @@
   "evening_gown_drape": 0.045,
   "evening_gown_plated": 0.045,
   "face_adamantium": 0.0008,
+  "face_brotherhood": 0.0008,
   "face_chain": 0.0008,
   "face_daedric": 0.0008,
   "face_dwarven": 0.0008,
   "face_ebony": 0.0008,
   "face_elven": 0.0008,
+  "face_fighters": 0.0008,
   "face_hooded": 0.0008,
   "face_iron": 0.0008,
+  "face_knights": 0.0008,
   "face_leather": 0.0008,
+  "face_mages": 0.0008,
   "face_mithril": 0.0008,
   "face_orcish": 0.0008,
   "face_silver": 0.0008,
@@ -8635,39 +9023,51 @@
   "formal_tunic_drape": 0.045,
   "formal_tunic_plated": 0.045,
   "gauntlets_adamantium": 0.035,
+  "gauntlets_brotherhood": 0.035,
   "gauntlets_chain": 0.035,
   "gauntlets_daedric": 0.035,
   "gauntlets_dwarven": 0.035,
   "gauntlets_ebony": 0.035,
   "gauntlets_elven": 0.035,
+  "gauntlets_fighters": 0.035,
   "gauntlets_iron": 0.035,
+  "gauntlets_knights": 0.035,
   "gauntlets_leather": 0.035,
+  "gauntlets_mages": 0.035,
   "gauntlets_mithril": 0.035,
   "gauntlets_orcish": 0.035,
   "gauntlets_silver": 0.035,
   "gauntlets_steel": 0.035,
   "gauntlets_thieves": 0.035,
   "greaves_adamantium": 0.035,
+  "greaves_brotherhood": 0.035,
   "greaves_chain": 0.035,
   "greaves_daedric": 0.035,
   "greaves_dwarven": 0.035,
   "greaves_ebony": 0.035,
   "greaves_elven": 0.035,
+  "greaves_fighters": 0.035,
   "greaves_iron": 0.035,
+  "greaves_knights": 0.035,
   "greaves_leather": 0.035,
+  "greaves_mages": 0.035,
   "greaves_mithril": 0.035,
   "greaves_orcish": 0.035,
   "greaves_silver": 0.035,
   "greaves_steel": 0.035,
   "greaves_thieves": 0.035,
   "helm_adamantium": 0.035,
+  "helm_brotherhood": 0.035,
   "helm_chain": 0.035,
   "helm_daedric": 0.035,
   "helm_dwarven": 0.035,
   "helm_ebony": 0.035,
   "helm_elven": 0.035,
+  "helm_fighters": 0.035,
   "helm_iron": 0.035,
+  "helm_knights": 0.035,
   "helm_leather": 0.035,
+  "helm_mages": 0.035,
   "helm_mithril": 0.035,
   "helm_orcish": 0.035,
   "helm_silver": 0.035,
@@ -8691,12 +9091,16 @@
   "long_skirt_slit_plated": 0.045,
   "open_tunic": 0.006,
   "pauldrons_adamantium": 0.035,
+  "pauldrons_brotherhood": 0.035,
   "pauldrons_daedric": 0.035,
   "pauldrons_dwarven": 0.035,
   "pauldrons_ebony": 0.035,
   "pauldrons_elven": 0.035,
+  "pauldrons_fighters": 0.035,
   "pauldrons_iron": 0.035,
+  "pauldrons_knights": 0.035,
   "pauldrons_leather": 0.035,
+  "pauldrons_mages": 0.035,
   "pauldrons_mithril": 0.035,
   "pauldrons_orcish": 0.035,
   "pauldrons_silver": 0.035,
@@ -8746,18 +9150,22 @@
   "toga_drape": 0.045,
   "toga_plated": 0.045,
   "under_adamantium": 0.0008,
+  "under_brotherhood": 0.007,
   "under_chain": 0.0008,
   "under_daedric": 0.0008,
   "under_dwarven": 0.0008,
   "under_ebony": 0.0008,
   "under_elven": 0.0008,
+  "under_fighters": 0.0008,
   "under_iron": 0.0008,
+  "under_knights": 0.0008,
   "under_leather": 0.0008,
+  "under_mages": 0.007,
   "under_mithril": 0.0008,
   "under_orcish": 0.0008,
   "under_silver": 0.0008,
   "under_steel": 0.0008,
-  "under_thieves": 0.0008,
+  "under_thieves": 0.007,
   "vest": 0.006,
   "waist_sash": 0.0075,
   "wrap_drape": 0.045,

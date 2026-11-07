@@ -48,6 +48,8 @@ def render(out, samples, name, kind, metal, armour, hands):
             fpforge.CLASSES.update(fparmour.ARMOUR_CLASSES)
             for n, g in fparmour.grades(armour).items():
                 fpforge.GRADE.setdefault(n, g)
+            own = fparmour.style(armour).get('grade', {})   # its own glove leather over the bow's (the brotherhood's
+            fpforge.GRADE.update({n: g for n, g in own.items() if n in ('gauntlet', 'boot')})   # black)
         bow = tuple(n for n in names if n in fpbow.BOW_MATS)
         arms = tuple(n for n in names if n not in fpbow.BOW_MATS)
         eye = fpforge.Eye(spec, samples)

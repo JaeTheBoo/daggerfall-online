@@ -212,6 +212,11 @@ paint under a helm is two shells of its own, the face's shadow (`face`) and the 
 A layer's name is its strips' name, so no gear group takes a wardrobe garment's: the fighters wear `cuffed_boots`,
 `war_belt`, `loin_panels` and `leggings` (`layers.py` `class_names`).
 
+The woman's walk is posed as keyed in every view, never by 487's fit (`layers.py` `KEYED`): that fit turned each view
+its own way, an arm flung out in one and a knee buckled in the next. Her free arm hangs close and swings forward and
+back, as her shoulders are narrower than the man's (`poses.py` `BODY`). What she carries she holds low, its point
+forward and down, the fist swinging against the free arm.
+
 Each layer and animation is two strips in `public/art/studio/forge/layers/<body>/`: the colour, and the depth
 (`<layer>_<anim>_z.png`, 16 bits in red and green, nearer smaller). A strip holds a row a view and a cell a keyed frame,
 every cell the animation's size with the ground under the body on the cell's root pixel. A record's `keys` pick among
@@ -327,8 +332,8 @@ centred on the head's own centre. On the woman the hip lame follows her body row
 her seat, so it never stands out from it in a lip. No set hangs a loin cloth from its belt (the owner's).
 
 A culture is told by its helm's crown, its pauldrons, its trim and its colour. Iron has bone horns, mithril feathered wings, an elven crest,
-a dwarven crest over a face mask, adamantium a finned peak with a gem, ebony blades up the sides of a black face, an orcish crest blade under a topknot, a daedric crescent of horns, and the thieves' hood
-over a beaked mask.
+a dwarven crest over a face mask, adamantium a finned peak with a gem, ebony blades up the sides of a black face, an orcish crest blade under a topknot, a daedric crescent of horns, the thieves' loose hood,
+the brotherhood's close one, the mages' edged in brown, the fighters' open helm and the knights' spike over a barred visor.
 
 Leather is a red-brown jerkin crossed by two dark straps, belted over its lames, with a fur collar and round
 leather caps on the shoulders. The arms are bare to laced bracers. Quilted rings run down the thighs to a knee guard,
@@ -498,6 +503,52 @@ leather lames, and snug bracers are strapped twice round (`bracer`). Its breeche
 under-leather. Padded knees (`knee_pads`) sit over tall boots turned down in a cuff under the knee (`boot_cuff`),
 with no strap at the ankle (`boot_strap`).
 
+The Dark Brotherhood's is black leather plated in deep crimson leather (`crimson`), in its own colours. Its crimson
+is graded on its own onto the palette's dark reds (`SET_GRADE`), a red-brown through most of its light and crimson
+only at its brightest, never the bright reds. Which pieces are crimson it names (`trim_pieces`): the shoulders, the
+bracers, the knees, the shins and the boots.
+
+The brotherhood's hood fits close round the head, hardly peaked, its face open (`hood_fit`), its edges in its black
+and its cowl round the neck.
+Four crimson plates are layered in a V across the breast, their feet rolled black (`vplates`, `vplates_slot`), and a
+crimson panel rimmed black runs down the belly to a point (`belly_panel`). One wide belt is studded along its front
+(`belt_studs`), and the jacket is fitted under it: no skirt, no sash. Its shoulders are small crimson caps, rimmed
+black. Its crimson bracers are banded black three times round over black sleeves (`bracer`). A crimson plate rimmed
+black lies down each thigh's front, pointed at each end (`thigh_plates`), over crimson knees and boots.
+
+The Mages Guild's is a coat of teal cloth (`cloth`) trimmed in brown leather, its clasps silver (`seam`). Its loose
+hood is edged in brown, the face open. Its cowl is a capelet, down over the breast's top and the shoulders, rimmed in
+brown (`cowl_low`, `cowl_open`, `cowl_flare`), over broad round shoulder caps. Two brown panels run down the coat's
+front near its middle (`braces_at`), five silver clasps between them (`clasps`). One belt has a round emblem for its
+buckle, and the coat is fitted under it: the reference's long tabard is left off, as no set wears a skirt.
+
+The mages' bracers are brown leather laced up the back of the forearm (`bracer` 'laced'), over teal sleeves, with
+brown gloves, since a cloth set's gloves are its trim's leather. Its breeches are teal. Tall brown boots rise to just
+under the knee (`boot_top`), their tops rolled and laced up the front (`boot_lace`), with no knee guard.
+
+The Fighters Guild's is polished silver plate in its own colours: the palette's steels, as adamantium's, but
+lit high up them, its glints near white (`FIGHTERS_STEEL`), so nothing in it is grey for the dye. Its straps and belt
+are a dark red-brown leather, held low so they never run to orange. Its helm is open, its nape guarded, with no crest
+down the brow and nothing over the face (`cheeks`). Its gauntlets' gloves are its steel (`glove`), as brown gloves
+read as bare hands at a sprite's size.
+
+The fighters' high gorget stands under a yoke over the breast, dipped in a V (`yoke`, plain: `yoke_studs`). A leather
+strap runs down the breastbone from the collar, buckled (`chest_strap`), and a plackart arches up over the breast's
+foot. Its round pauldrons are three lames, each with a lip standing by the neck. One broad belt sits over plate at
+the hips and thighs, with dark blue cloth under it and no skirt. A band of the red-brown leather goes round each
+greave under the knee (`greave_strap`), and the toes are long and pointed.
+
+The knightly orders' set is bright faceted plate (`section` facet) in the same steels, lit whiter than the
+fighters' (`KNIGHT_STEEL`). Its tall closed helm is drawn up to a point under a spike (`crown_spike`). Its visor is
+barred by three upright slits, far enough apart that the plate between them reads (`grille`), and is wrapped round
+past the cheeks. Its angular pauldrons are two lames, a peak standing up from each one's top (`lip_peak`,
+`lip_beta`). A faceted breast is ridged down its middle over plates in a V. Blades run off the forearms, the hips and
+knees are drawn to points, and the sabatons are square-toed.
+
+A leather set's suit is drawn a little nearer than skin (`under_order`), so at the armpit, where the suit lies on the
+skin, the skin never shows through it. Every set's boot is shut right round the back of the heel, and its shaft runs
+on down over the foot's top, so no bare heel or ankle shows in a stride.
+
 Mail on every set is the armour's own (`armourmail`): a fine lattice, its rings a little brighter than its gaps, so
 the light on the form leads as it does on Daggerfall's mail. It is graded share for share onto the greys of the
 medium fighter's mail legs (`MAIL_GRADE`) and dyed with the set's metal. A limb's lattice has fewer cells round it, so
@@ -526,7 +577,7 @@ where a gauntlet fills the view, keeps each culture's fine detail (`CLOSE_UP`).
 Its metal (`metal.*`: plate, trim and mail) is rendered
 grey, and the game lays the set's own metal ramp on it, Daggerfall's armour dye tables (`dyes.js` `METAL_TABLES`).
 So a set's colour is its ramp's: mithril blue, orcish green. Elven's is its own gold, dwarven's its own bronze,
-adamantium's its own blue-grey steel and daedric's its own black (below). No metal graded in its own colours is laid
+adamantium's its own blue-grey steel, the fighters' its own bright silver, the knights' a whiter silver still and daedric's its own black (below). No metal graded in its own colours is laid
 grey for the dye, however near grey it runs, and its lone glints take their neighbours' light as the dyed metal's do
 (`layers.py` `despeck`). Leather, straps, fur and a daedric seam keep their own colours.
 
@@ -539,7 +590,7 @@ than the band's foot, where two pixels wide or more, it stays in the palette's b
 or darker.
 
 Armour does not cover all of the body (`COVERAGE`). Daggerfall's armoured folk show bare arms and cloth thighs between
-their plates, and so do eight of the sets:
+their plates, and so do ten of the sets:
 
 | Set | Arms | Hips and thighs | Padding |
 | --- | --- | --- | --- |
@@ -551,8 +602,10 @@ their plates, and so do eight of the sets:
 | Elven | full plate | its tunic's thighs, no tassets or cuisses | copper |
 | Orcish | its shoulders' lames, bracers | pointed tassets over dark leather, no cuisses | dark brown leather |
 | Thieves | its jacket's leather sleeves, bracers | its jacket's hem, no tassets or cuisses | dark brown leather |
+| Brotherhood | its jacket's leather sleeves, bracers | its jacket's hem, crimson thigh plates, no tassets | black leather |
+| Mages | its coat's teal sleeves, bracers | its coat's hem, no tassets or cuisses | teal cloth |
 
-Steel, dwarven, mithril, adamantium, ebony and daedric are whole. The padding's cloth is in Daggerfall's greens, teals and
+Steel, dwarven, mithril, adamantium, ebony, daedric, the fighters' and the knights' are whole. The padding's cloth is in Daggerfall's greens, teals and
 browns.
 
 ### Order and dye

@@ -350,6 +350,8 @@ on:
       - "src/systems/horse/horseCartLaw.js"
       - "src/systems/iliac/iliacItems.js"
       - "src/systems/iliac/iliacCardWords.js"
+      - "src/systems/instruments/instrumentRows.js"
+      - "src/systems/instruments/instrumentIds.js"
       - "src/systems/inventory.js"
       - "src/systems/inventorySession.js"
       - "src/systems/item/itemDye.js"

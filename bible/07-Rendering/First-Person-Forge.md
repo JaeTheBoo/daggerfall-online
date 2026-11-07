@@ -382,7 +382,22 @@ It is the sprite forge's workflow (`07-Rendering/Sprite-Forge.md`) turned on the
 - **Thieves up close.** The Thieves Guild's set wears the leather glove, its sleeve its dark under-leather
   (`leather_sleeve`, `cloth_legs`). Its bracer sits snug on the sleeve in the glove's leather, never flared open,
   strapped twice round in the boot's darker leather (`bracer`), so the straps keep their hue when snapped to the
-  palette.
+  palette. The boot's leather has its own armour slot (`fparmour.py` `STRAP`), graded as that picture's boot, so a
+  bracer keeps it in every picture with a hand, not only the fists.
+- **Mages up close.** The Mages Guild's set wears a dark brown glove and boots, as its sprite does (`glove_leather`,
+  `boot_leather`), graded onto the palette's dark browns so they never read as skin. Its sleeve and the kick's
+  breeches are its teal cloth (`leather_sleeve`, `cloth_legs`), held light as its coat is. Its bracer sits snug on
+  the sleeve in the glove's leather, laced three times round in cream (`bracer`, the `strap` grade).
+- **Fighters up close.** The Fighters Guild's set is polished silver in its own steels (`FIGHTERS_STEEL`), lit high
+  and never grey (`grade`). A bar crosses its knuckles, its edges are rolled, and the kick's leggings are its dark
+  blue under-cloth (`cloth_legs`).
+- **Knights up close.** The knightly orders' set is bright plate in its own steels (`KNIGHT_STEEL`), lit higher
+  than the fighters' and never grey (`grade`). A ridge crosses its knuckles, and the kick's leggings are its dark blue
+  under-cloth (`cloth_legs`).
+- **Brotherhood up close.** The Dark Brotherhood's set wears a black leather glove, a black sleeve and black breeches
+  (`leather_sleeve`, `cloth_legs`). Its bracer sits snug on the sleeve in crimson, banded black three times round
+  (`bracer`). Its boots are crimson. Its own leathers (`glove_leather`, `boot_leather`) are graded on their own
+  (`grade`): the glove onto the palette's near blacks, the crimson onto its dark reds, as in its sprite.
 - **Mail up close.** Here a ring is many pixels, so mail is drawn in rings (`materials.py` `rings`), not the
   third-person lattice. Rows of rings 2 cm across (`fparmour.py` `RING`), about five pixels on the forearm, go round
   the part, each row half a ring along from the last. Each ring is thick wire round a small hole (`WIRE`), lit along

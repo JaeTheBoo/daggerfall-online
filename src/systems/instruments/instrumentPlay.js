@@ -110,21 +110,21 @@ const clampFrame = (k, n) => Math.max(0, Math.min(n - 1, Math.floor(k)));
 export function instrumentHand(now = nowS()) {
   if (!held) return null;
   const { kind, note } = held;
-  const t = now - held.at;
+  const since = now - held.at;
   const rest = { tool: kind, state: 'Idle', frame: 0 };
-  if (!(t >= 0) || !note) return rest;
+  if (!(since >= 0) || !note) return rest;
   if (kind === 'lute') {
-    const k = t * PLAY_FPS;
+    const k = since * PLAY_FPS;
     return k < INSTRUMENT_FRAMES.lute.Pluck ? { tool: kind, state: 'Pluck', frame: clampFrame(k, INSTRUMENT_FRAMES.lute.Pluck) } : rest;
   }
-  if (kind === 'flute' || kind === 'recorder') return t < FINGERING_S ? { tool: kind, state: 'Note', frame: note - 1 } : rest;
+  if (kind === 'flute' || kind === 'recorder') return since < FINGERING_S ? { tool: kind, state: 'Note', frame: note - 1 } : rest;
   if (kind === 'tambourine') {
     const shake = TAMBOURINE_STROKES[note - 1]?.shake ?? 0;
     if (shake > 0) {
       const n = INSTRUMENT_FRAMES.tambourine.Shake;
-      return t < shake ? { tool: kind, state: 'Shake', frame: Math.floor(t * PLAY_FPS) % n } : rest;
+      return since < shake ? { tool: kind, state: 'Shake', frame: Math.floor(since * PLAY_FPS) % n } : rest;
     }
-    const k = t * PLAY_FPS;
+    const k = since * PLAY_FPS;
     return k < INSTRUMENT_FRAMES.tambourine.Strike ? { tool: kind, state: 'Strike', frame: clampFrame(k, INSTRUMENT_FRAMES.tambourine.Strike) } : rest;
   }
   return rest;

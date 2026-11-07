@@ -116,6 +116,9 @@ CROSSBOW_LAYERS = tuple(f'crossbow_{metal}' for metal in CROSSBOW_METALS)
 INSTRUMENT_LAYERS = tuple(playing.KIND_OF.values())
 WORK = (360, 240)   # the work frame: room for a body fallen its length and a weapon raised overhead
 RAW = {'cloth': False}   # the wardrobe's cloth left in its own light, off the band (--ungraded), to measure its grade
+# a body's animations posed as keyed in every view, never by its archive's fit: the woman's fitted walk turned each
+# view its own way, an arm flung out in one and a knee buckled in the next, so the walk did not hold together
+KEYED = {('female', 'walk')}
 
 
 def weapon_anims(weapon):
@@ -148,6 +151,7 @@ def load_body(body):
     """The body's fitted tables: its archive's proportions, colours, lights and grade, and its poses (the sword's
     attack from the archive whose sword it was fitted to). Gives (spec, fit by animation, keys by animation)."""
     b = BODIES[body]
+    poses.BODY[0] = body
     path = os.path.join(SPECS, f"{b['spec']}.json")
     spec = json.load(open(path))
     shape.load_shape(path.replace('.json', '-shape.json'))
@@ -203,7 +207,7 @@ def pose(anim, key, view, per, weapon=None):
     poses.WEAPON[0] = (weapon if anim == 'spell' and weapon in ('axe', 'sword') else 'staff' if anim in STAFF_ANIMS
                        or weapon == 'staff' else 'axe' if anim == 'attack_axe' else 'sword')
     order = keys.get((name, view))
-    fitted = order is None or (key < len(order) and order[key] == key)
+    fitted = (order is None or (key < len(order) and order[key] == key)) and (poses.BODY[0], anim) not in KEYED
     return poses.pose_for(name, key, view, forge.VIEW_YAW[view], adj=None if fitted else {})
 
 
@@ -426,7 +430,10 @@ def armour_layers(body, classify, materials_=None):
                 continue
             out.append(Layer(f'{piece}_{m.lower()}', A, by.get(piece, []), classify, dye='metal',
                              order=clothes.ORDER['armour'], cover=ARMOUR_COVER))
-        out.append(Layer(f'under_{m.lower()}', A, [skins[0].ob], classify, dye='metal', order=clothes.ORDER['skin']))
+        # a leather outfit's suit drawn over the skin wherever it lies within its own order of it (`under_order`): its
+        # sleeves show under small caps, and the shoulder's skin swells past it as the arm swings
+        out.append(Layer(f'under_{m.lower()}', A, [skins[0].ob], classify, dye='metal',
+                         order=armour.STYLE[m].get('under_order', clothes.ORDER['skin'])))
         if by.get('helm'):   # the face under the helm, painted as Daggerfall paints it: the brow and eyes in its shade
             b = A.skins[0]
             face = b.shell(f'paint.face_{m.lower()}', painted_face(b, m, body == 'female'), b.rest[:, 2] > model.FACE_Z,
@@ -728,9 +735,10 @@ def main():
     stage.setup(args.samples)
     stage.resize(*WORK)
     probe = forge.Fighter('naked', args.body, 'axe')   # the grade's material map: every palette name
-    # the wardrobe's cloth, the armour's metal and a bow's, which the game dyes; a helmed face's paint, in its own colours
+    # the wardrobe's cloth, the armour's metal and a bow's, which the game dyes; a helmed face's paint, in its own colours;
+    # the brotherhood's crimson leather, graded on its own
     names = sorted({*probe.M, 'garb', 'accent', 'metal', 'armourmail', 'bowmetal', 'paint', 'spark', 'staffwood',
-                    'staffknob', *playing.materials()})
+                    'staffknob', 'crimson', *playing.materials()})
     for ob in bpy.data.objects:
         if ob.type == 'MESH':
             bpy.data.objects.remove(ob, do_unlink=True)
