@@ -1,6 +1,6 @@
 // Each metal's own long blade, battleaxe, mace, staff and flail in first person: tools/sprite-forge/fpmetals.py renders
 // WEAPON04.CIF's, WEAPON08.CIF's, WEAPON05.CIF's, WEAPON01.CIF's and WEAPON06.CIF's frames once a metal, each with that
-// metal's blade (blades.py), battleaxe (axes.py; M5-M7), mace (maces.py; M8-M9), staff (staffs.py) or flail (flails.py;
+// metal's blade (blades.py), battleaxe (axes.py; M5-M7), mace (fpmaces.py; M8-M9), staff (staffs.py) or flail (flails.py;
 // M10-M12), and the first-person weapon
 // wears a metal's own frame where there is one, else the frame every metal shares. Either way the metal is grey, and
 // the game dyes it.
@@ -140,19 +140,19 @@ test('M7 (ARENA2): the first-person battleaxe asks the forge for its metal', { s
   }
 });
 
-// The mace's (tools/sprite-forge/maces.py `LOOK`, fpmetals.py --weapon mace): its haft is wood, so a frame is grey
-// only where its head and the haft's bands are; a daedric vein's glow is full red and green.
+// The mace's (tools/sprite-forge/fpmaces.py): each metal's own head, collar and haft, steel's too. Its metal is grey for
+// the dye, or in the forge's own colours (elven's, dwarven's, adamantium's and daedric's), as the warhammer's is.
 const maceFolder = join(root, 'public/art/studio/forge/WEAPON05');
 const maceSpec = JSON.parse(readFileSync(join(root, 'tools/sprite-forge/specs/WEAPON05.json'), 'utf8'));
 const maceFrames = maceSpec.records.flatMap((rec, r) => Array.from({ length: rec.frames }, (_, f) => `${maceSpec.archive}_${r}-${f}`));
 const macePng = (name) => readPng(readFileSync(join(maceFolder, `${name}.png`)));
 
-test('M8: each metal but steel has its own mace frame for each of the file\'s, at its size, hard-edged, its own shape', () => {
+test('M8: each metal, steel too, has its own mace in a frame for each of WEAPON05\'s, at its size, hard-edged, the head grey for the dye or in the forge\'s own colours', () => {
   const own = readdirSync(maceFolder).filter((n) => forgeCifFile(`forge/WEAPON05/${n}`)?.metal);
-  assert.equal(own.length, SHAPED.length * maceFrames.length, 'one frame a metal for each of the file\'s');
-  assert.ok(!own.some((n) => n.endsWith('_Steel.png')), 'steel wears the frames every metal shares');
-  for (const metal of SHAPED) {
-    let differs = 0, greys = 0, wood = 0, glows = 0;
+  const OWN_COLOURS = ['Elven', 'Dwarven', 'Adamantium', 'Daedric'];
+  assert.equal(own.length, MATERIAL_NAMES.length * maceFrames.length, 'one frame a metal for each of the file\'s');
+  for (const metal of MATERIAL_NAMES) {
+    let differs = 0, greys = 0, drawn = 0, red = 0;
     for (const name of maceFrames) {
       const at = `${name}_${metal}`, p = macePng(at), shared = macePng(name);
       assert.deepEqual([p.width, p.height], [shared.width, shared.height], at);
@@ -162,16 +162,17 @@ test('M8: each metal but steel has its own mace frame for each of the file\'s, a
         if (!p.data[i + 3]) continue;
         opaque++;
         if (p.data[i] === p.data[i + 1] && p.data[i + 1] === p.data[i + 2]) greys++;
-        else if (p.data[i] === 255 && p.data[i + 1] === 255) glows++;
-        else wood++;
+        if (p.data[i] > 120 && p.data[i] > 2 * p.data[i + 1]) red++;
       }
+      drawn += opaque;
       assert.ok(opaque > 400, `${at} draws`);
       if (p.data.some((v, i) => i % 4 === 3 && v !== shared.data[i])) differs++;
     }
     assert.ok(differs > maceFrames.length / 2, `${metal}: its outline is its own in ${differs} of ${maceFrames.length} frames`);
-    assert.ok(greys > 1.5 * wood && wood > 1000, `${metal}: a grey head on a wooden haft (${greys} grey, ${wood} not)`);
-    if (GLOWS.includes(metal)) assert.ok(glows > 500, `${metal}: ${glows} glowing`);
-    else assert.ok(glows < 20, `${metal}: no glow (${glows})`);
+    if (OWN_COLOURS.includes(metal)) assert.ok(greys < 0.01 * drawn, `${metal}: its own colours, not the dye's (${greys} grey)`);
+    else assert.ok(greys > 5000, `${metal}: its head grey, for the dye (${greys} texels)`);
+    // daedric's core glows its armour's deep red (fpmaces.py GLOW_LIGHT)
+    if (metal === 'Daedric') assert.ok(red > 2000, `${metal}: its core glows (${red} red texels)`);
   }
 });
 
