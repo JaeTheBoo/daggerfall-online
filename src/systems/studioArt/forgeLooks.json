@@ -2927,6 +2927,11 @@
      "play_recorder",
      "play_tambourine"
     ],
+    "boots_mages": [
+     "walk",
+     "attack_axe",
+     "idle"
+    ],
     "boots_mithril": [
      "walk",
      "attack_axe",
@@ -3340,6 +3345,11 @@
      "attack_axe",
      "idle"
     ],
+    "cuirass_mages": [
+     "walk",
+     "attack_axe",
+     "idle"
+    ],
     "cuirass_mithril": [
      "walk",
      "attack_axe",
@@ -3547,6 +3557,11 @@
      "attack_axe",
      "idle"
     ],
+    "face_mages": [
+     "walk",
+     "attack_axe",
+     "idle"
+    ],
     "face_mithril": [
      "walk",
      "attack_axe",
@@ -3748,6 +3763,11 @@
      "attack_axe",
      "idle"
     ],
+    "gauntlets_mages": [
+     "walk",
+     "attack_axe",
+     "idle"
+    ],
     "gauntlets_mithril": [
      "walk",
      "attack_axe",
@@ -3814,6 +3834,11 @@
      "idle"
     ],
     "greaves_leather": [
+     "walk",
+     "attack_axe",
+     "idle"
+    ],
+    "greaves_mages": [
      "walk",
      "attack_axe",
      "idle"
@@ -3918,6 +3943,11 @@
      "idle"
     ],
     "helm_leather": [
+     "walk",
+     "attack_axe",
+     "idle"
+    ],
+    "helm_mages": [
      "walk",
      "attack_axe",
      "idle"
@@ -4194,6 +4224,11 @@
      "idle"
     ],
     "pauldrons_leather": [
+     "walk",
+     "attack_axe",
+     "idle"
+    ],
+    "pauldrons_mages": [
      "walk",
      "attack_axe",
      "idle"
@@ -4795,6 +4830,11 @@
      "attack_axe",
      "idle"
     ],
+    "under_mages": [
+     "walk",
+     "attack_axe",
+     "idle"
+    ],
     "under_mithril": [
      "walk",
      "attack_axe",
@@ -4882,6 +4922,7 @@
   "boots_elven": 0.07,
   "boots_iron": 0.07,
   "boots_leather": 0.07,
+  "boots_mages": 0.07,
   "boots_mithril": 0.07,
   "boots_orcish": 0.07,
   "boots_silver": 0.07,
@@ -4896,6 +4937,7 @@
   "cuirass_elven": 0.07,
   "cuirass_iron": 0.07,
   "cuirass_leather": 0.07,
+  "cuirass_mages": 0.07,
   "cuirass_mithril": 0.07,
   "cuirass_orcish": 0.07,
   "cuirass_silver": 0.07,
@@ -4910,6 +4952,7 @@
   "gauntlets_elven": 0.07,
   "gauntlets_iron": 0.07,
   "gauntlets_leather": 0.07,
+  "gauntlets_mages": 0.07,
   "gauntlets_mithril": 0.07,
   "gauntlets_orcish": 0.07,
   "gauntlets_silver": 0.07,
@@ -4924,6 +4967,7 @@
   "greaves_elven": 0.07,
   "greaves_iron": 0.07,
   "greaves_leather": 0.07,
+  "greaves_mages": 0.07,
   "greaves_mithril": 0.07,
   "greaves_orcish": 0.07,
   "greaves_silver": 0.07,
@@ -4938,6 +4982,7 @@
   "helm_elven": 0.07,
   "helm_iron": 0.07,
   "helm_leather": 0.07,
+  "helm_mages": 0.07,
   "helm_mithril": 0.07,
   "helm_orcish": 0.07,
   "helm_silver": 0.07,
@@ -4951,6 +4996,7 @@
   "pauldrons_elven": 0.07,
   "pauldrons_iron": 0.07,
   "pauldrons_leather": 0.07,
+  "pauldrons_mages": 0.07,
   "pauldrons_mithril": 0.07,
   "pauldrons_orcish": 0.07,
   "pauldrons_silver": 0.07,
@@ -4978,6 +5024,7 @@
   "boots_iron",
   "boots_laced",
   "boots_leather",
+  "boots_mages",
   "boots_mithril",
   "boots_orcish",
   "boots_silver",
@@ -5032,6 +5079,7 @@
   "cuirass_elven",
   "cuirass_iron",
   "cuirass_leather",
+  "cuirass_mages",
   "cuirass_mithril",
   "cuirass_orcish",
   "cuirass_silver",
@@ -5074,6 +5122,7 @@
   "gauntlets_elven",
   "gauntlets_iron",
   "gauntlets_leather",
+  "gauntlets_mages",
   "gauntlets_mithril",
   "gauntlets_orcish",
   "gauntlets_silver",
@@ -5088,6 +5137,7 @@
   "greaves_elven",
   "greaves_iron",
   "greaves_leather",
+  "greaves_mages",
   "greaves_mithril",
   "greaves_orcish",
   "greaves_silver",
@@ -5102,6 +5152,7 @@
   "helm_elven",
   "helm_iron",
   "helm_leather",
+  "helm_mages",
   "helm_mithril",
   "helm_orcish",
   "helm_silver",
@@ -5133,6 +5184,7 @@
   "pauldrons_elven",
   "pauldrons_iron",
   "pauldrons_leather",
+  "pauldrons_mages",
   "pauldrons_mithril",
   "pauldrons_orcish",
   "pauldrons_silver",
@@ -5200,6 +5252,7 @@
   "under_elven",
   "under_iron",
   "under_leather",
+  "under_mages",
   "under_mithril",
   "under_orcish",
   "under_silver",
@@ -8519,6 +8572,7 @@
   "boots_elven",
   "boots_iron",
   "boots_leather",
+  "boots_mages",
   "boots_mithril",
   "boots_orcish",
   "boots_silver",
@@ -8553,6 +8607,7 @@
   "cuirass_elven",
   "cuirass_iron",
   "cuirass_leather",
+  "cuirass_mages",
   "cuirass_mithril",
   "cuirass_orcish",
   "cuirass_silver",
@@ -8567,6 +8622,7 @@
   "gauntlets_elven",
   "gauntlets_iron",
   "gauntlets_leather",
+  "gauntlets_mages",
   "gauntlets_mithril",
   "gauntlets_orcish",
   "gauntlets_silver",
@@ -8581,6 +8637,7 @@
   "greaves_elven",
   "greaves_iron",
   "greaves_leather",
+  "greaves_mages",
   "greaves_mithril",
   "greaves_orcish",
   "greaves_silver",
@@ -8595,6 +8652,7 @@
   "helm_elven",
   "helm_iron",
   "helm_leather",
+  "helm_mages",
   "helm_mithril",
   "helm_orcish",
   "helm_silver",
@@ -8608,6 +8666,7 @@
   "pauldrons_elven",
   "pauldrons_iron",
   "pauldrons_leather",
+  "pauldrons_mages",
   "pauldrons_mithril",
   "pauldrons_orcish",
   "pauldrons_silver",
@@ -8632,6 +8691,7 @@
   "under_elven",
   "under_iron",
   "under_leather",
+  "under_mages",
   "under_mithril",
   "under_orcish",
   "under_silver",
@@ -8655,6 +8715,7 @@
   "boots_iron": 0.035,
   "boots_laced": 0.003,
   "boots_leather": 0.035,
+  "boots_mages": 0.035,
   "boots_mithril": 0.035,
   "boots_orcish": 0.035,
   "boots_silver": 0.035,
@@ -8689,6 +8750,7 @@
   "cuirass_elven": 0.035,
   "cuirass_iron": 0.035,
   "cuirass_leather": 0.035,
+  "cuirass_mages": 0.035,
   "cuirass_mithril": 0.035,
   "cuirass_orcish": 0.035,
   "cuirass_silver": 0.035,
@@ -8716,6 +8778,7 @@
   "face_hooded": 0.0008,
   "face_iron": 0.0008,
   "face_leather": 0.0008,
+  "face_mages": 0.0008,
   "face_mithril": 0.0008,
   "face_orcish": 0.0008,
   "face_silver": 0.0008,
@@ -8746,6 +8809,7 @@
   "gauntlets_elven": 0.035,
   "gauntlets_iron": 0.035,
   "gauntlets_leather": 0.035,
+  "gauntlets_mages": 0.035,
   "gauntlets_mithril": 0.035,
   "gauntlets_orcish": 0.035,
   "gauntlets_silver": 0.035,
@@ -8760,6 +8824,7 @@
   "greaves_elven": 0.035,
   "greaves_iron": 0.035,
   "greaves_leather": 0.035,
+  "greaves_mages": 0.035,
   "greaves_mithril": 0.035,
   "greaves_orcish": 0.035,
   "greaves_silver": 0.035,
@@ -8774,6 +8839,7 @@
   "helm_elven": 0.035,
   "helm_iron": 0.035,
   "helm_leather": 0.035,
+  "helm_mages": 0.035,
   "helm_mithril": 0.035,
   "helm_orcish": 0.035,
   "helm_silver": 0.035,
@@ -8804,6 +8870,7 @@
   "pauldrons_elven": 0.035,
   "pauldrons_iron": 0.035,
   "pauldrons_leather": 0.035,
+  "pauldrons_mages": 0.035,
   "pauldrons_mithril": 0.035,
   "pauldrons_orcish": 0.035,
   "pauldrons_silver": 0.035,
@@ -8861,6 +8928,7 @@
   "under_elven": 0.0008,
   "under_iron": 0.0008,
   "under_leather": 0.0008,
+  "under_mages": 0.007,
   "under_mithril": 0.0008,
   "under_orcish": 0.0008,
   "under_silver": 0.0008,
