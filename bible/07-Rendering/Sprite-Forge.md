@@ -250,6 +250,14 @@ look's records from its strips when they are first asked (`src/systems/studioArt
 the nearest of the layers, the cell's root on the record's place, and the bow's frames draw the bow for the weapon.
 Daggerfall draws a class archive whole; this is the owner's departure.
 
+A composed frame also marks the pixels its weapon in hand wins (`composeFrame`'s `held`; `heldLayerOf` names the
+layer), and the texture door's build keeps that mask by archive, record and frame (`forgeHeld.js`). The weapon glow
+outlines it on a peer drawn as the class sprite (Weapon-Glow). The forge also writes where each of the Aura Armory's
+seventeen points stands in every frame it draws (`tools/sprite-forge/forgepoints.py`). It poses each frame as the
+layers do, projects the rig's joints, and marks a point hidden where the bare body lies 9 cm nearer the eye. Each
+body's table (`src/systems/studioArt/forgePoints-<body>.json`) is read lazily by `forgePoints.js`, so the armory and
+the cape stand on the picture as drawn (Aura-Armory).
+
 Each bow a metal is a layer of its own on both bodies (`bow_long_iron` .. `bow_short_daedric`, `layers.py`
 `BOW_LAYERS`), drawn in the bow's frames. A look that draws a bow is composed again with each of them, in an archive
 of its own: 40000, plus 512 a bow, plus the class archive's number (`src/systems/studioArt/forgeBows.js`). A foe
@@ -825,6 +833,10 @@ python -I tools/sprite-forge/layers.py --body male --out public/art/studio/forge
 python -I tools/sprite-forge/layers.py --body female --out public/art/studio/forge/layers
 ```
 
+`python -I tools/sprite-forge/forgepoints.py --body male` writes that body's points for every animation the index
+draws; `--anims walk,idle` writes those again. Run it after the poses, the carry or a cell
+changes.
+
 `layers.py --anims walk,death --layers body,helm` renders those again, in the cells the index already has.
 `--anims bow --layers bow_long_iron,bow_short_daedric` renders those bows, and all twenty take about four minutes a
 body. `--anims bow --layers crossbow_iron,crossbow_mithril` renders those crossbows.
@@ -907,6 +919,10 @@ tables and sizes are read as they are.
   bodies' strips, the looks composed with each one, the switch once loaded, and both scenes wired
 - `test/systems/studioArt/forge_held.test.js` - each metal's sword and axe drawn on both bodies, in the class
   weapon's animations and undyed; `tools/weaponReview.mjs` - a weapon's review sheet
+- `src/systems/studioArt/forgeHeld.js` - each built frame's weapon mask; `src/net/peer/peerForge.js` - a forge-drawn
+  class sprite's glow and points; `test/systems/studioArt/forge_glowmask.test.js` - the mask, its store and the glow
+- `tools/sprite-forge/forgepoints.py`, `src/systems/studioArt/forgePoints.js` and `forgePoints-<body>.json` - each
+  frame's body points; `test/render/forgepose.test.js` - the points, the pose off them, the arms and the cape
 - `src/systems/studioArt/forgeMoves.js` - the forge's own archives, their records and views; `src/scenes/corpseMarker.js`
   `corpseFlatOf`; `src/characters/mobile/mobileUnit.js` `drivenAt`; `src/scenes/dataPipeline.js` (the warm)
 - `test/systems/studioArt/forge_sprites.test.js` - each spec's table and dress, one picture a frame at its canvas (its
