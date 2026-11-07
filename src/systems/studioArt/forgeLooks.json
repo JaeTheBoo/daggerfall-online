@@ -396,6 +396,10 @@
      "attack_axe",
      "idle"
     ],
+    "boots_knights": [
+     "attack_axe",
+     "idle"
+    ],
     "boots_laced": [
      "walk",
      "attack_axe",
@@ -824,6 +828,10 @@
      "attack_axe",
      "idle"
     ],
+    "cuirass_knights": [
+     "attack_axe",
+     "idle"
+    ],
     "cuirass_leather": [
      "walk",
      "attack_axe",
@@ -1055,6 +1063,10 @@
     ],
     "face_iron": [
      "walk",
+     "attack_axe",
+     "idle"
+    ],
+    "face_knights": [
      "attack_axe",
      "idle"
     ],
@@ -1299,6 +1311,10 @@
      "attack_axe",
      "idle"
     ],
+    "gauntlets_knights": [
+     "attack_axe",
+     "idle"
+    ],
     "gauntlets_leather": [
      "walk",
      "attack_axe",
@@ -1374,6 +1390,10 @@
     ],
     "greaves_iron": [
      "walk",
+     "attack_axe",
+     "idle"
+    ],
+    "greaves_knights": [
      "attack_axe",
      "idle"
     ],
@@ -1486,6 +1506,10 @@
     ],
     "helm_iron": [
      "walk",
+     "attack_axe",
+     "idle"
+    ],
+    "helm_knights": [
      "attack_axe",
      "idle"
     ],
@@ -1816,6 +1840,10 @@
     ],
     "pauldrons_iron": [
      "walk",
+     "attack_axe",
+     "idle"
+    ],
+    "pauldrons_knights": [
      "attack_axe",
      "idle"
     ],
@@ -2516,6 +2544,10 @@
     ],
     "under_iron": [
      "walk",
+     "attack_axe",
+     "idle"
+    ],
+    "under_knights": [
      "attack_axe",
      "idle"
     ],
