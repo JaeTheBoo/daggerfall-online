@@ -15,6 +15,7 @@ import { standInWindowMask, facadeGlass } from '../world/imperialWindows.js';   
 import { isInteriorGlassArchive, interiorGlassMask, interiorWindowOf } from '../world/interior/interiorGlass.js';   // RW1: an interior's own glass
 import { isEmissive, FIRE_WALLS_ARCHIVE, FIRE_WALL_COLOR, FIRE_WALL_SCALE } from '../world/emissiveTextures.js';   // TextureReader's auto-emissive table (lit lanterns, fireplaces, fire daedra)
 import { dfMeshToModel } from '../world/meshReader.js'; import { patchSeams } from '../world/arch3dSeams.js';   // DUNGEON-SEAMS (one line: the cites below stand)
+import { gateFloorless } from '../world/wallModels.js';   // the gate drawn without its floor, the road under its arch
 import { fetchBytes, texName } from './shared.js';
 import { decodedTexture, preloadTextureArchive, isVendorArchive, vendorTextureStandIn, setTextureDeriveContext, textureTierEpoch, textureTiersSettled, vendorCutout } from '../systems/textureReplacement.js';   // M-TEX: user-supplied textures override the classic ones; AUDIT VE R1: the tiers' epoch
 import { classicRecordRgba } from '../formats/derivedTexture.js';   // WD2: a mod sprite rebuilt from the player's own record
@@ -446,7 +447,7 @@ export function createDataPipeline({ renderer, arch, palette, fetch = fetchBytes
       gpuMeshes.set(modelIdNum, null);
       return null;
     }
-    const dfMesh = patchSeams(modelIdNum, arch.getMesh(index));   // DUNGEON-SEAMS: the holes in Daggerfall's own stairs and ceilings closed - on a copy, the archive's mesh is shared
+    const dfMesh = gateFloorless(modelIdNum, patchSeams(modelIdNum, arch.getMesh(index)));   // DUNGEON-SEAMS: the holes in Daggerfall's own stairs and ceilings closed - on a copy, the archive's mesh is shared
     for (const sm of dfMesh.subMeshes) await getTexture(sm.textureArchive);
     const model = dfMeshToModel(dfMesh, getTextureSize);
     const pictures = [];   // PLACE-LRU: what this model's build put up, the model's to hold
@@ -463,10 +464,11 @@ export function createDataPipeline({ renderer, arch, palette, fetch = fetchBytes
     return gpu;
   }
   /** ARENA1: a classic model as dfMeshToModel mints it (no seam patched - a copy of it in a custom model is the
-   *  ARCH3D record's own), or null; its pictures must be loaded (customModelNeeds). */
+   *  ARCH3D record's own - and a gate without its floor, as a wall's gates stand), or null; its pictures must be loaded
+   *  (customModelNeeds). */
   function classicModelOf(id) {
     const i = arch.getRecordIndex(id);
-    return i === -1 ? null : dfMeshToModel(arch.getMesh(i), getTextureSize);
+    return i === -1 ? null : dfMeshToModel(gateFloorless(id, arch.getMesh(i)), getTextureSize);
   }
   /** WD3: an alias's mesh - its classic model's geometry and UVs (sized by the classic pictures, which a swapped
    *  picture keeps), the swap laid on, then an ordinary model under the alias's own id. No classic model, no mesh. */

@@ -15,6 +15,9 @@ import { join } from 'node:path';
 import { layGateRoads, gateWay, GATE_ROAD, GATE_BLOCK } from '../../src/world/road/gateRoads.js';
 import { gatesOnStreets, opensOntoStreet, townStreets, townHouses, townWall, standTownWall, setTownWallPaths, townWallBlockName, townWallCells, townWallGatesOf, wallPieces, gateOpening, GATE_WAY, GATE_OPENING, GATE_ARMS_MERGE, WALL_MODELS } from '../../src/world/townWalls.js';
 import { townGateRoads, blockGates } from '../../src/world/townGates.js';
+import { gateFloorless } from '../../src/world/wallModels.js';
+import { Arch3dFile } from '../../src/formats/arch3dFile.js';
+import { dfMeshToModel } from '../../src/world/meshReader.js';
 import { TOWN_OUTLINE_BLOCK, townOutlineBlockJson } from '../../src/world/townOutline.js';
 import { DIR } from '../../src/world/road/roadNetwork.js';
 
@@ -162,23 +165,96 @@ test('GATE-ROADS a far gate\'s road through the town\'s farmland: along its stre
 });
 
 test('GATE-ROADS the opening: a gate\'s passage runs across its opening\'s width - an opening on a tile\'s edge opens onto both tiles, a tower before one the way through the other - and stops at water, never laying a tile of it (mutants: the opening\'s width unread; water walked)', () => {
-  // a wall along row 61, its gate's opening's middle on the edge of columns 63 and 64; a tower before column 64 outside
+  // a wall along row 61, its gate's opening's middle on the edge of columns 63 and 64; a tower before column 64 outside,
+  // past the gate's floor
   const lay = (half, wetRow = -1) => {
     const g = ground();
     for (let x = 0; x < D; x++) { g.tilemap[idx(x, 90)] = 46; g.paths[idx(x, 90)] = 1; g.blocked[idx(x, 61)] = GATE_BLOCK.hard; if (wetRow >= 0) g.tilemap[idx(x, wetRow)] = 0xff; }
-    for (let y = 62; y <= 66; y++) for (let x = 64; x <= 66; x++) g.blocked[idx(x, y)] = GATE_BLOCK.hard;
+    for (let y = 63; y <= 66; y++) for (let x = 64; x <= 66; x++) g.blocked[idx(x, y)] = GATE_BLOCK.hard;
     const before = Uint8Array.from(g.tilemap), n = layGateRoads(g.tilemap, g.paths, g.tileData, { gates: [{ x: 64, y: 61.5, ox: 0, oy: 1, half }], blocked: g.blocked });
     return { g, before, n };
   };
   const { g, n } = lay(GATE_OPENING.half / 6.4);
   assert.equal(n, 1, 'through the open column');
   assert.ok(joins(g, idx(63, 61), (i) => tileOf(i)[1] === 90), 'the gate joined to the painter\'s road');
-  for (let y = 62; y <= 66; y++) for (let x = 64; x <= 66; x++) assert.equal(g.paths[idx(x, y)], 0, `the tower's tiles not laid (${x}, ${y})`);
+  for (let y = 63; y <= 66; y++) for (let x = 64; x <= 66; x++) assert.equal(g.paths[idx(x, y)], 0, `the tower's tiles not laid (${x}, ${y})`);
   assert.equal(lay(0).n, 0, 'its middle\'s line alone meets the tower: the width is the way');
   // a row of water just outside the wall, land past it: the passage stops at it, and nothing is laid
   const w = lay(GATE_OPENING.half / 6.4, 62);
   assert.equal(w.n, 0, 'water before the open ground: no road');
   assert.deepEqual(w.g.tilemap, w.before, 'and no tile of water laid');
+});
+
+test('GATE-ROADS the floor: every tile under a gate\'s floor is paved with its passage - its own towers\' beside the opening, which no line gets past, too - and none of them past the floor (mutants: the floor unpaved; its depth unread; its depth the passage\'s; the passage past it uncarved)', () => {
+  // a wall along row 61 and its gate, the opening's middle mid column 64; its towers either side, columns 63 and 65, from
+  // row 56 to 66 - no line along them gets through - and the town's street up to the gate
+  const g = ground();
+  for (let x = 0; x < D; x++) { g.tilemap[idx(x, 90)] = 46; g.paths[idx(x, 90)] = 1; g.blocked[idx(x, 61)] = GATE_BLOCK.hard; }
+  for (const x of [63, 65]) for (let y = 56; y <= 66; y++) g.blocked[idx(x, y)] = GATE_BLOCK.hard;
+  for (let y = 40; y <= 59; y++) g.tilemap[idx(64, y)] = 46;
+  assert.equal(layGateRoads(g.tilemap, g.paths, g.tileData, { gates: [{ x: 64.5, y: 61.5, ox: 0, oy: 1, half: GATE_OPENING.half / 6.4 }], blocked: g.blocked }), 1);
+  // the floor runs GATE_ROAD.floor either side of the wall's middle: rows 60 to 62
+  for (let x = 63; x <= 65; x++) for (let y = 60; y <= 62; y++) {
+    assert.equal(g.paths[idx(x, y)], 1, `the floor's tile laid (${x}, ${y})`);
+    assert.equal(g.tilemap[idx(x, y)], 46, `the floor's tile a road's (${x}, ${y})`);
+  }
+  for (const x of [63, 65]) for (const y of [56, 57, 58, 59, 63, 64, 65, 66]) assert.equal(g.paths[idx(x, y)], 0, `a tower's tile past the floor not laid (${x}, ${y})`);
+  // a wall five tiles thick, rows 59 to 63: past the floor the passage runs on through it to the open ground either side
+  const thick = ground();
+  for (let x = 0; x < D; x++) { thick.tilemap[idx(x, 90)] = 46; thick.paths[idx(x, 90)] = 1; for (let y = 59; y <= 63; y++) thick.blocked[idx(x, y)] = GATE_BLOCK.hard; }
+  for (let y = 40; y <= 58; y++) thick.tilemap[idx(64, y)] = 46;
+  assert.equal(layGateRoads(thick.tilemap, thick.paths, thick.tileData, { gates: [{ x: 64.5, y: 61.5, ox: 0, oy: 1, half: GATE_OPENING.half / 6.4 }], blocked: thick.blocked }), 1);
+  for (let y = 59; y <= 63; y++) assert.equal(thick.paths[idx(64, y)], 1, `the passage through the thick wall (64, ${y})`);
+  assert.ok(joins(thick, idx(64, 58), (i) => tileOf(i)[1] === 90), 'the street joined through it to the painter\'s road');
+});
+
+test('GATE-ROADS a gate no road reaches at all keeps its passage: with `far`, paved through the wall, at its mouth and in to the town\'s street, no way out laid and no road counted; the yards\' copies lay none (mutants: the passage not kept; kept on the yards\' copies; counted as a road; its mouth left out)', () => {
+  const walled = (far) => {
+    const g = ground();
+    for (let x = 0; x < D; x++) g.blocked[idx(x, 40)] = GATE_BLOCK.hard;   // the wall, and no road anywhere
+    for (let y = 46; y <= 80; y++) g.tilemap[idx(64, y)] = 46;   // the town's street to its gate
+    const before = Uint8Array.from(g.tilemap);
+    const laid = layGateRoads(g.tilemap, g.paths, g.tileData, { gates: [{ x: 64.5, y: 40.5, ox: 0, oy: -1, half: GATE_OPENING.half / 6.4 }], blocked: g.blocked }, null, { far });
+    return { g, before, laid };
+  };
+  const copy = walled(false);
+  assert.equal(copy.laid, 0);
+  assert.deepEqual(copy.g.tilemap, copy.before, 'the yards\' copies: nothing laid');
+  const { g, laid } = walled(true);
+  assert.equal(laid, 0, 'no road given');
+  for (let x = 63; x <= 65; x++) for (const y of [39, 40, 41]) assert.equal(g.paths[idx(x, y)], 1, `its passage and its mouth paved (${x}, ${y})`);
+  assert.ok(joins(g, idx(64, 39), (i) => i === idx(64, 46)), 'its mouth joined in to the town\'s street');
+  for (let i = 0; i < D * D; i++) if (g.paths[i]) assert.ok(tileOf(i)[1] >= 39 && tileOf(i)[1] <= 45, `nothing laid out past its mouth (${tileOf(i)})`);
+});
+
+test('GATE-ROADS the gate drawn without its floor: the gate model\'s faces on the ground left out of a copy, its counts matched - a face only touching the ground kept, a picture with nothing left gone; any other model, or a gate with no floor, the very mesh; the archive\'s own untouched (mutants: the floor kept; every model floorless; the counts unmatched; a face touching the ground taken)', () => {
+  const face = (...ys) => ({ points: ys.map((y, k) => ({ x: k, y, z: k * 2, u: 0, v: 0 })) });
+  const sub = (archive, record, ...planes) => ({ textureArchive: archive, textureRecord: record, totalTriangles: planes.reduce((n, f) => n + f.points.length - 2, 0), planes });
+  const mesh = (...subs) => ({ objectId: 446, totalVertices: subs.reduce((n, q) => n + q.planes.reduce((m, f) => m + f.points.length, 0), 0), totalTriangles: subs.reduce((n, q) => n + q.totalTriangles, 0), subMeshes: subs });
+  const floor = face(0, 0, 0, 0), side = face(0, -40, -40, 0), lintel = face(-200, -200, -200, -200, -200);
+  const m = mesh(sub(317, 2, floor), sub(317, 0, side, face(0, 0, 0)), sub(321, 4, lintel));
+  const before = JSON.stringify(m), out = gateFloorless(446, m);
+  assert.notEqual(out, m, 'a copy');
+  assert.equal(JSON.stringify(m), before, 'the archive\'s own untouched');
+  assert.deepEqual(out.subMeshes.map((q) => [q.textureArchive, q.textureRecord, q.planes.length, q.totalTriangles]), [[317, 0, 1, 2], [321, 4, 1, 3]], 'the floor\'s picture gone with it, a face only touching the ground kept');
+  assert.equal(out.totalVertices, 4 + 5, 'its points counted again');
+  assert.equal(out.totalTriangles, 2 + 3, 'its triangles counted again');
+  assert.equal(gateFloorless(445, m), m, 'a length of wall the very mesh');
+  const none = mesh(sub(317, 0, side));
+  assert.equal(gateFloorless(446, none), none, 'a gate with no floor the very mesh');
+  assert.equal(gateFloorless(446, null), null);
+  if (!HAVE) return;
+  // Daggerfall's own gate: its one face on the ground (the opening's floor) gone, every other kept
+  const arch = new Arch3dFile(); arch.load(new Uint8Array(readFileSync(join(ARENA2, 'ARCH3D.BSA'))));
+  const raw = arch.getMesh(arch.getRecordIndex(WALL_MODELS.gate)), drawn = gateFloorless(WALL_MODELS.gate, raw);
+  const faces = (q) => q.subMeshes.flatMap((x) => x.planes);
+  assert.equal(faces(raw).length - faces(drawn).length, 1, 'one face less');
+  assert.ok(!faces(drawn).some((f) => f.points.every((p) => p.y === 0)), 'no face on the ground');
+  assert.equal(drawn.totalVertices, faces(drawn).reduce((n, f) => n + f.points.length, 0));
+  assert.equal(drawn.totalTriangles, drawn.subMeshes.reduce((n, x) => n + x.totalTriangles, 0));
+  const model = dfMeshToModel(drawn, () => ({ width: 64, height: 64 }));
+  assert.equal(model.positions.length, drawn.totalVertices * 3, 'built whole');
+  assert.equal(model.indices.length, drawn.totalTriangles * 3);
 });
 
 test('GATE-ROADS the way: the cheapest within GATE_ROAD.reach - along the town\'s paving where it leads out, round a model or a flat where the way round is short, straight where it can; none past the reach (mutants: the reach unread; the paving\'s cost; a flat\'s cost; the turn unread; a corner cut past a house)', () => {
@@ -361,7 +437,6 @@ const ARENA2 = process.env.ARENA2_PATH;
 const HAVE = !!ARENA2 && ['BLOCKS.BSA', 'MAPS.BSA', 'WOODS.WLD'].every((f) => existsSync(join(ARENA2, f)));
 test('GATE-ROADS with ARENA2: online the Bay\'s walled cities keep Beautiful Cities\' rings - every sixth one\'s gates joined to the painter\'s roads, nine in ten where one in seven were; walled on their outline (the packs off) their gates on streets where a sixth were; past the Bay every sixth city\'s every gate on the road; the gate model\'s floor its opening (mutants: the roads never laid; the slide unread)', { skip: HAVE ? false : 'ARENA2_PATH not set', timeout: 900_000 }, async () => {
   // the gate model's opening (GATE_OPENING): its floor face, every point at the ground, x -8.05 to 1.68 m of its frame
-  const { Arch3dFile } = await import('../../src/formats/arch3dFile.js');
   const arch = new Arch3dFile(); arch.load(new Uint8Array(readFileSync(join(ARENA2, 'ARCH3D.BSA'))));
   const floor = arch.getMesh(arch.getRecordIndex(WALL_MODELS.gate)).subMeshes.flatMap((m) => m.planes).filter((f) => f.points.every((q) => q.y === 0));
   const xs = floor.flatMap((f) => f.points.map((q) => q.x / 40)), x0 = Math.min(...xs), x1 = Math.max(...xs);

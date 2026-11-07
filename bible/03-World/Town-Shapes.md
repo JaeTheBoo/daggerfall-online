@@ -54,6 +54,12 @@ approach roads.
 - **Gates on roads** (`src/world/townGates.js`). Every walled town's gates are placed where its roads come in, every
   gate opening onto a street, never into a building; a capital's road runs on to its gate. Wall lengths keep clear of
   their towers, and no town fabric stands where the wall stands.
+- **The road under the arch** (`src/world/wallModels.js`, `src/world/road/gateRoads.js`). Daggerfall's gate floors its
+  opening with a slab of the wall's own picture: dark stone, white in winter, between the road's cobbles either side.
+  The gate is drawn without that face. Every tile under it is paved across the whole opening (`GATE_ROAD.floor`, its
+  4.8 m either side of the wall's middle), the gate's own towers' tiles beside it too, so the road runs on under the
+  arch. A gate no road reaches keeps its passage and its mouth, paved in to the town's street. The things outside a
+  gate keep off its floor's tiles; one with no clear place stands off them at least, a painted road allowed.
 - **The Imperial City** is round, its lake round inside its outline, and its outskirts' towns round
   (`Arena-Provinces.md` for its plan and scale).
 - **Followers.** Nature keeps off the outline by true distance (`src/world/terrain/terrainNature.js` `natureCleared`);
@@ -76,8 +82,9 @@ approach roads.
 DFU's `TerrainHelper.SetLocationTiles` stamps the whole grid and `BlendLocationTerrainJob` flattens a rectangle;
 `DefaultTerrainNature.LayoutNature` and `CityNavigation.SetRMBData` read the whole grid; every TownCity is walled by
 the twelve WALLAA blocks in a rectangle; `GenerateTileDataJob` lays the noise's dirt and stone up to a town's tiles.
-Departures (TOWN-SHAPES): the outline, its ground and ease, its edge marched into the land, its lanes to nowhere taken
-up, its meadow, outlines of blocks past the Bay, walls on the outline and gates on the roads.
+DFU draws the gate (ARCH3D 446) whole, its floor face over the ground under it. Departures (TOWN-SHAPES): the outline, its ground and ease, its edge marched into the land, its lanes to nowhere taken
+up, its meadow, outlines of blocks past the Bay, walls on the outline, gates on the roads, and the gate drawn without its
+floor, the road under its arch.
 
 ## Code and tests
 
@@ -86,6 +93,7 @@ up, its meadow, outlines of blocks past the Bay, walls on the outline and gates 
 - `src/world/terrain/townEdge.js`, `src/world/terrain/townLanes.js`, `src/world/terrain/townMeadow.js` - its edge, its
   lanes and its meadow
 - `src/world/townWalls.js`, `src/world/townOutline.js`, `src/world/townGates.js` - walls and gates
+- `src/world/wallModels.js` - the wall pieces, and the gate without its floor
 - `test/world/townoutline.test.js`, `test/world/townwalls.test.js`, `test/world/townbends.test.js`,
   `test/world/townfollow.test.js`, `test/world/townpaths.test.js` - outline, walls, bends, followers, paths
 - `test/world/baywalls.test.js`, `test/world/gateroads.test.js` - the Bay's walls and gates on roads
