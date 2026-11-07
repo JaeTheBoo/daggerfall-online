@@ -114,6 +114,9 @@ CROSSBOW_LAYERS = tuple(f'crossbow_{metal}' for metal in CROSSBOW_METALS)
 # the bard's instruments (playing.py), each drawn in its own playing alone
 INSTRUMENT_LAYERS = tuple(playing.KIND_OF.values())
 WORK = (360, 240)   # the work frame: room for a body fallen its length and a weapon raised overhead
+# a body's animations posed as keyed in every view, never by its archive's fit: the woman's fitted walk turned each
+# view its own way, an arm flung out in one and a knee buckled in the next, so the walk did not hold together
+KEYED = {('female', 'walk')}
 
 
 def weapon_anims(weapon):
@@ -146,6 +149,7 @@ def load_body(body):
     """The body's fitted tables: its archive's proportions, colours, lights and grade, and its poses (the sword's
     attack from the archive whose sword it was fitted to). Gives (spec, fit by animation, keys by animation)."""
     b = BODIES[body]
+    poses.BODY[0] = body
     path = os.path.join(SPECS, f"{b['spec']}.json")
     spec = json.load(open(path))
     shape.load_shape(path.replace('.json', '-shape.json'))
@@ -201,7 +205,7 @@ def pose(anim, key, view, per, weapon=None):
     poses.WEAPON[0] = (weapon if anim == 'spell' and weapon in ('axe', 'sword') else 'staff' if anim in STAFF_ANIMS
                        or weapon == 'staff' else 'axe' if anim == 'attack_axe' else 'sword')
     order = keys.get((name, view))
-    fitted = order is None or (key < len(order) and order[key] == key)
+    fitted = (order is None or (key < len(order) and order[key] == key)) and (poses.BODY[0], anim) not in KEYED
     return poses.pose_for(name, key, view, forge.VIEW_YAW[view], adj=None if fitted else {})
 
 

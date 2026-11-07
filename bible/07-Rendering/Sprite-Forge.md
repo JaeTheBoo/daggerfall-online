@@ -212,6 +212,11 @@ paint under a helm is two shells of its own, the face's shadow (`face`) and the 
 A layer's name is its strips' name, so no gear group takes a wardrobe garment's: the fighters wear `cuffed_boots`,
 `war_belt`, `loin_panels` and `leggings` (`layers.py` `class_names`).
 
+The woman's walk is posed as keyed in every view, never by 487's fit (`layers.py` `KEYED`): that fit turned each view
+its own way, an arm flung out in one and a knee buckled in the next. Her free arm hangs close and swings forward and
+back, as her shoulders are narrower than the man's (`poses.py` `BODY`). What she carries she holds low, its point
+forward and down, the fist swinging against the free arm.
+
 Each layer and animation is two strips in `public/art/studio/forge/layers/<body>/`: the colour, and the depth
 (`<layer>_<anim>_z.png`, 16 bits in red and green, nearer smaller). A strip holds a row a view and a cell a keyed frame,
 every cell the animation's size with the ground under the body on the cell's root pixel. A record's `keys` pick among
