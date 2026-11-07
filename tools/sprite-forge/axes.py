@@ -69,15 +69,33 @@ EXTRA = {
     'langet': 0.0,       # metal strips down the haft's faces from the socket, their length (m)
     'bands': 0.0,        # metal bands round the haft under the socket, how many
     'veins': 0.0,        # glowing veins inside each bit's bevel, on both faces, this wide (m)
+    'b_edge': 0.0,       # the broad bit drawn as a band from its back to its edge (each (out, up) from its centre, m,
+    'b_back': 0.0,       # from the beard's tip to the horn's), where a fan from the socket cannot hook a beard back
+    'beak': 0.0,         # the back bit a curved beak instead: its path out from the socket (out, up), tapering
+    'beak_h': 0.03,      # to its point from this height across its root
+    'sock_square': 0.0,  # the socket squared toward a block, 0 to 1
+    'langet_w': 0.32,    # a langet's half-width over the haft's radius
+    'rivets': 0.0,       # rivets down each langet, how many
+    'wrap': 0.0,         # leather thongs wound crossing down the haft, from the hand up to this height (m)
+    'wrap_turns': 6.0,   # how many times each winds round
 }
 
 # each metal's axe: `mul` times the fitted axe's values, `set` its own. Sizes are multiplied, so a record drawn in a
 # shape of its own (the idle, the strike up) keeps its own proportions under a metal's look
 LOOK = {
     'Steel': {},
-    # common smith's work: heavy and plain, a broad bit, a stubby squared poll behind, two iron bands
-    'Iron': {'mul': {'b_tall': 0.85, 'k_scale': 0.45, 'spike_len': 0.45, 'bit_t': 1.6},
-             'set': {'k_square': 1.0, 'k_tall': 1.6, 'ridge': 0.0, 'prong': 0.0, 'bands': 2.0}},
+    # common smith's work: a bearded crescent on a squared socket, a long beak behind curving down, long langets
+    # riveted to a haft wound in crossed leather thongs
+    'Iron': {'mul': {'bit_t': 1.6, 'spike_len': 0.3, 'spike_r': 0.7},
+             'set': {'b_edge': ((0.075, -0.225), (0.130, -0.215), (0.180, -0.180), (0.210, -0.120), (0.225, -0.050),
+                                (0.226, 0.020), (0.215, 0.080), (0.195, 0.130), (0.170, 0.170), (0.140, 0.200)),
+                     'b_back': ((0.075, -0.225), (0.100, -0.180), (0.105, -0.130), (0.090, -0.085), (0.060, -0.050),
+                                (0.020, -0.030), (0.020, 0.030), (0.055, 0.040), (0.085, 0.060), (0.110, 0.095),
+                                (0.130, 0.145), (0.140, 0.200)),
+                     'beak': ((0.02, 0.0), (0.09, -0.04), (0.16, -0.095), (0.22, -0.155), (0.27, -0.22)),
+                     'beak_h': 0.056, 'b_c': 0.03, 'k_c': 0.045,
+                     'sock_square': 1.0, 'band_h': 0.0, 'prong': 0.0, 'langet': 0.2, 'langet_w': 0.8,
+                     'rivets': 2.0, 'wrap': 0.4}},
     # slim and ornate: a deep crescent, a long spike, a spur on the back bit, beaded bands and short langets
     'Silver': {'mul': {'b_tall': 1.08, 'b_mid': 1.06, 'bit_t': 0.8, 'spike_len': 1.4, 'k_scale': 0.9},
                'set': {'spur': 0.35, 'ridge': 0.5, 'bands': 3.0, 'langet': 0.1}},
@@ -123,9 +141,10 @@ def shape(S, metal='Steel'):
 
 
 def materials(metal='Steel'):
-    """The axe's materials, in the order its triangles name them: the head's metal, the haft's wood, and its glow where
-    it has veins."""
-    return ('axehead', 'haft', 'glow') if LOOK[metal].get('set', {}).get('veins') else ('axehead', 'haft')
+    """The axe's materials, in the order its triangles name them: the head's metal, the haft's wood, its glow where
+    it has veins, and its leather where its haft is wound."""
+    own = LOOK[metal].get('set', {})
+    return ('axehead', 'haft') + (('glow',) if own.get('veins') else ()) + (('haft_wrap',) if own.get('wrap') else ())
 
 
 S_ROWS, W_SEG = 24, 4   # a smooth bit's grid: rows out from its centre, and columns along each polygon edge
@@ -202,15 +221,55 @@ def _toothed(pts, depth, n):
 def _bit(S, side):
     """One bit: `side` 1 the broad one (+X), -1 the back one. Answers its pieces, each (vertices, triangles, material):
     0 its metal, 2 its veins' glow."""
-    return plate(S, side, centre(S, side), outline(S, side), S['sock_r'] * 0.7,
-                 S.get('b_att' if side > 0 else 'k_att', 0.0))
+    R0 = S['sock_r'] * 0.7
+    if side > 0 and S.get('b_edge'):   # a band from its back to its edge, sized as a record sizes the bit
+        k, t = S.get('b_scale', 1.0), S.get('b_tall', 1.0)
+        sized = lambda P: np.stack([R0 + (P[:, 0] - R0) * k, P[:, 1] * t], axis=1)   # noqa: E731
+        edge, back = (sized(_resample(np.asarray(S[n], dtype=np.float64), 15)) for n in ('b_edge', 'b_back'))
+        return plate(S, side, centre(S, side), edge, R0, 0.0, back=back)
+    if side < 0 and S.get('beak'):
+        return [(*_beak(S), 0)]
+    return plate(S, side, centre(S, side), outline(S, side), R0, S.get('b_att' if side > 0 else 'k_att', 0.0))
 
 
-def plate(S, side, c, P, R0, att, seed=None):
+def _resample(P, n):
+    """A polyline's `n` points evenly along its length."""
+    at = np.concatenate([[0.0], np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))])
+    s = np.linspace(0.0, at[-1], n)
+    return np.stack([np.interp(s, at, P[:, 0]), np.interp(s, at, P[:, 1])], axis=1)
+
+
+def _beak(S):
+    """The back bit as a beak: a flat four-sided spike along `beak` (each (out, up) from the back bit's centre, out
+    toward -X), `beak_h` high across its root and the bit's thickness through it, tapering to its point. Each face its
+    own vertices, so it shades flat."""
+    c = centre(S, -1)
+    k, t = S.get('k_scale', 1.0), S.get('k_tall', 1.0)
+    R0 = S['sock_r'] * 0.7
+    P = _resample(np.asarray(S['beak'], dtype=np.float64), 12)
+    P = np.stack([-(R0 + (P[:, 0] - R0) * k), c[1] + P[:, 1] * t], axis=1)
+    tan = np.gradient(P, axis=0)
+    tan /= np.linalg.norm(tan, axis=1, keepdims=True)
+    nrm = np.stack([-tan[:, 1], tan[:, 0]], axis=1)
+    f = (1.0 - np.linspace(0.0, 1.0, len(P))) ** 0.9
+    h, th = 0.5 * S['beak_h'] * f, S['bit_t'] * 2.0 * f
+    ring = [np.stack([P[:, 0] + nrm[:, 0] * h * a, th * y, P[:, 1] + nrm[:, 1] * h * a], axis=1)
+            for a, y in ((1.0, 0.0), (0.0, 1.0), (-1.0, 0.0), (0.0, -1.0))]   # its top and foot, its faces' middles
+    vs, ts, base = [], [], 0
+    for a, b in zip(ring, ring[1:] + ring[:1]):
+        v, tri = _strip(a, b)
+        vs.append(v)
+        ts.append(tri + base)
+        base += len(v)
+    return np.concatenate(vs), np.concatenate(ts)
+
+
+def plate(S, side, c, P, R0, att, seed=None, back=None):
     """A flat plate cut to polygon `P` (its corners from its foot to its top, each (out, up) from centre `c`), joined
     to the axis at `R0` out over height `att`, its faces toward -Y and +Y: an axe's bit, a mace's flange. `S` gives its
-    thickness, bevel, ridge, cheek and facets. `seed` sets its facets' stray (by default the side's). Answers its
-    pieces, each (vertices, triangles, material): 0 its metal, 2 its veins' glow."""
+    thickness, bevel, ridge, cheek and facets. `seed` sets its facets' stray (by default the side's). With `back` (a
+    corner for each of `P`'s) it is a band from that back to `P`, its back a thick rim of its own. Answers its pieces,
+    each (vertices, triangles, material): 0 its metal, 2 its veins' glow."""
     n = len(P)
     bev = 1.0 - S['bevel']
     ra = float(np.clip(S.get('ridge_at', 0.5), 0.1, 0.9))
@@ -231,7 +290,10 @@ def plate(S, side, c, P, R0, att, seed=None):
         j = np.clip(np.floor(wj).astype(int), 0, n - 2)
         t = wj - j
         edge = P[j] * (1 - t)[..., None] + P[j + 1] * t[..., None]
-        root = np.stack([np.full(w.shape, R0), (np.clip(w, 0.0, 1.0) - 0.5) * att], axis=-1)
+        if back is None:
+            root = np.stack([np.full(w.shape, R0), (np.clip(w, 0.0, 1.0) - 0.5) * att], axis=-1)
+        else:
+            root = back[j] * (1 - t)[..., None] + back[j + 1] * t[..., None]
         x = side * (root[..., 0] + u * (edge[..., 0] - root[..., 0]))
         z = c[1] + root[..., 1] + u * (edge[..., 1] - root[..., 1])
         th = S['bit_t'] * (1.0 - 0.45 * np.minimum(u, bev))
@@ -272,6 +334,11 @@ def plate(S, side, c, P, R0, att, seed=None):
             pieces.append((v, t, 2))
     # the rims along the bit's foot and top rays, by the socket, each its own strip joining the two faces
     ur = np.unique(np.concatenate([np.linspace(a, b, (nf or S_ROWS) + 1) for a, b in bands]))[:, None]
+    if back is not None:   # a band's back its own rim, its foot and top closing to points
+        F, B = at(0.0, cols[None, :], -1.0)[0], at(0.0, cols[None, :], 1.0)[0]
+        v, t = _strip(F, B)
+        pieces.append((v, t if side > 0 else t[:, ::-1], 0))
+        return pieces
     for col in (0.0, 1.0):
         F, B = at(ur, col, -1.0)[:, 0], at(ur, col, 1.0)[:, 0]
         v, t = _strip(F, B)
@@ -290,10 +357,11 @@ def _flat(P):
     return v, t
 
 
-def _lathe(z, r, caps=(False, False)):
-    """A turned piece up +Z: rings at heights `z`, radius `r`."""
+def _lathe(z, r, caps=(False, False), square=0.0):
+    """A turned piece up +Z: rings at heights `z`, radius `r`; `square` draws each ring toward a square."""
     th = np.linspace(0, 2 * np.pi, RING, endpoint=False)
-    P = np.stack([np.outer(r, np.cos(th)), np.outer(r, np.sin(th)), np.repeat(z[:, None], RING, 1)], -1)
+    k = 1.0 + square * ((np.abs(np.cos(th)) ** 4 + np.abs(np.sin(th)) ** 4) ** -0.25 - 1.0)
+    P = np.stack([np.outer(r, np.cos(th) * k), np.outer(r, np.sin(th) * k), np.repeat(z[:, None], RING, 1)], -1)
     P = np.concatenate([P, P[:, :1]], axis=1)
     v, t = _grid(P)
     t = t[:, ::-1]
@@ -322,7 +390,9 @@ def _socket(S):
     h0, L, R, hr = S['haft_len'], S['sock_len'], S['sock_r'], S['haft_r'] * 1.12
     u = np.array([0.0, 0.03, 0.06, 0.1, 0.2, 0.4, 0.6, 0.75, 0.86, 0.94, 1.0])
     f = np.array([0.15, 0.25, 0.12, 0.45, 0.85, 1.0, 1.0, 0.92, 0.72, 0.55, 0.45])   # the haft's girth 0, its widest 1
-    body = _lathe(h0 + u * L, hr + (R - hr) * f, caps=(True, True))
+    sq = S.get('sock_square', 0.0)   # a squared socket a straight block, its ends chamfered
+    f = (1.0 - sq) * f + sq * np.array([0.55, 0.85, 0.95, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 0.95, 0.8])
+    body = _lathe(h0 + u * L, hr + (R - hr) * f, caps=(True, True), square=sq)
     top = h0 + L
     bh = S.get('band_h', 0.012)
     band = _lathe(np.array([top - 0.002, top + bh + 0.002]), np.full(2, 0.72 * R))
@@ -362,10 +432,25 @@ def _fittings(S):
     out = []
     h0, hr = S['haft_len'], S['haft_r'] * 1.12
     if S.get('langet'):
-        w = 0.32 * hr
+        w = S.get('langet_w', 0.32) * hr
         for y in (-1.0, 1.0):
             a, b = sorted((y * hr * 0.9, y * hr * 1.22))
             out.append((*_box((-w, a, h0 - S['langet']), (w, b, h0 + 0.01)), 0))
+            n = int(round(S.get('rivets', 0.0)))
+            for z in h0 - S['langet'] * (np.arange(n) + 0.6) / (n + 0.2):   # each a dome on the langet's face
+                v, t = _lathe(np.array([0.0, 0.0008, 0.0014, 0.0017]), 0.55 * w * np.array([1.0, 0.85, 0.5, 0.0]),
+                              caps=(False, False))
+                v = np.stack([v[:, 0], y * (hr * 1.22 + v[:, 2]), z + v[:, 1]], axis=1)
+                out.append((v, t if y < 0 else t[:, ::-1], 0))
+    if S.get('wrap'):   # two thongs wound opposite ways from the hand up, crossing in diamonds, a hair off the haft
+        z = np.linspace(0.0, S['wrap'], 240)
+        r = S['haft_r'] * (1.0 + 0.12 * z / max(h0, 1e-6)) + 0.0011
+        for hand in (1.0, -1.0):
+            a = hand * 2 * np.pi * S.get('wrap_turns', 6.0) * z / S['wrap']
+            half = 0.5 * 0.012
+            rows = [np.stack([r * np.cos(a), r * np.sin(a), z + dz], axis=1) for dz in (-half, half)]
+            v, t = _strip(*rows)
+            out.append((v, t if hand > 0 else t[:, ::-1], 3))
     for i in range(int(round(S.get('bands', 0.0)))):
         z = h0 - 0.035 - 0.075 * i
         r = S['haft_r'] * (1.0 + 0.12 * z / max(h0, 1e-6))
@@ -374,16 +459,17 @@ def _fittings(S):
 
 
 def battleaxe(S):
-    """The axe's (vertices, triangles, material a triangle): materials 0 the head's metal, 1 the haft's wood, 2 a
-    vein's glow."""
+    """The axe's (vertices, triangles, material a triangle), its materials in `materials`' order: the head's metal,
+    the haft's wood, a vein's glow, a thong's leather."""
     pieces = [(*_haft(S), 1), *_socket(S), (*_prong(S), 0), *_fittings(S)]
     for side in (1, -1):
         pieces += _bit(S, side)
+    order = [0, 1] + ([2] if S.get('veins') else []) + ([3] if S.get('wrap') else [])   # as `materials` names them
     vs, ts, ms, base = [], [], [], 0
     for v, t, m in pieces:
         vs.append(v)
         ts.append(t + base)
-        ms.append(np.full(len(t), m, dtype=np.int64))
+        ms.append(np.full(len(t), order.index(m), dtype=np.int64))
         base += len(v)
     return np.concatenate(vs), np.concatenate(ts), np.concatenate(ms)
 

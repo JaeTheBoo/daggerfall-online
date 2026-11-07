@@ -31,8 +31,8 @@ import fpstage  # noqa: E402
 # a material's class in the reference (reference.mjs): 5 the band the metal dye recolours (a climbing painting's grey
 # cloth), 6 the tan ramp (its leather), 7 the red-brown ramp, else 1
 CLASSES = {'blade': 5, 'axehead': 5, 'macehead': 5, 'macecore': 5, 'ferrule': 5, 'staff': 1, 'haft': 1, 'macehaft': 1,
-           'linen': 5, 'gauntlet': 6, 'legging': 6, 'boot': 7, 'flailiron': 5, 'flailwood': 1, **fpbow.CLASSES,
-           **fpheld.CLASSES, **fpdagger.CLASSES, **fpwarhammer.CLASSES, **lifetools.CLASSES}
+           'blade_groove': 5, 'haft_wrap': 1, 'linen': 5, 'gauntlet': 6, 'legging': 6, 'boot': 7, 'flailiron': 5, 'flailwood': 1,
+           **fpbow.CLASSES, **fpheld.CLASSES, **fpdagger.CLASSES, **fpwarhammer.CLASSES, **lifetools.CLASSES}
 
 
 FIT_CLASSES = {}   # a weapon's own classes in the fit alone, over CLASSES (fpmodel.WEAPONS `fit_classes`)
@@ -58,6 +58,7 @@ RECORD_GRADE = {}   # '<record>' -> a record's own grade, by material (fpcolour.
 # '<record>:<frame>' -> a frame's own grade of its metal (fpcolour.py --frames): its brightness share for share onto
 # Daggerfall's frame's, so each frame has the range of light and dark Daggerfall's has, over the record's and archive's
 FRAME_GRADE = {}
+GRADE_AS = {}   # a material graded as another wherever that one is graded, by a record's or a frame's own grade too
 
 
 def load(spec_path):
@@ -202,6 +203,7 @@ class Eye:
         fpstage.set_lights(fpstage.light_for(record, frame))
         work = stage.render_rgba(self.tmp)
         grade = {**GRADE, **RECORD_GRADE.get(str(record), {}), **FRAME_GRADE.get(f'{record}:{frame}', {})}
+        grade.update({n: grade[g] for n, g in GRADE_AS.items() if g in grade})
         return work if raw else finish(work, self.id_map(pose, part, only, record), self.names, grade)
 
 

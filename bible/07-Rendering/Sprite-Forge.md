@@ -86,8 +86,9 @@ first-person forge renders the first-person weapons (`07-Rendering/First-Person-
 - **An axe a metal.** Each metal has its own battleaxe too: the first-person forge's axe (`axes.py` `LOOK`), built
   from the shape it was fitted to there (`specs/WEAPON08-shape.json`), so one axe of each metal is seen from either
   view. `build_axe` builds the one a metal names, in its colours: the head its metal, the haft its grip's colour. Its
-  grip is wrapped (`AXE_GRIP`) and its butt capped (`AXE_BUTTS`) in the metal's language. With no metal it is the
-  war axe the fighters and the guard carry, fitted to their records.
+  grip is wrapped (`AXE_GRIP`) and its butt capped (`AXE_BUTTS`) in the metal's language. A haft wound up its length
+  (`axes.py` `wrap`) has its grip below the hand alone, its thongs a pale leather (`AXE_THONG`). With no metal it is
+  the war axe the fighters and the guard carry, fitted to their records.
 - **The staff.** The mages carry Daggerfall's staff (`gear.py` `build_staff`): a plain brown pole, a pale knob on
   a dark collar under a dark spike, and a dark ferrule, 2.05 m from foot to spike. Walking, the right fist holds it
   0.8 m under the spike. In the attack it slides down to 0.75 m off the foot, the left fist 0.45 m above it.
@@ -104,6 +105,19 @@ first-person forge renders the first-person weapons (`07-Rendering/First-Person-
   Silver is scrolled and beaded. Elven is the Altmer's gold wings, leaf and spines. Dwarven is the Dwemer's stepped
   blocks, bolts and bands. Mithril is a fine crescent, orbs and a gem. Adamantium is a broad riveted slab. Ebony is the
   Dunmer's black spikes. Orcish is the Orsimer's horns, studs and claws. Daedric is horns, barbs and a glow.
+- **A sword's own colour.** A sword may draw its blade in a colour of its own (`LOOK` `blade`), which its hilt
+  shares. Elven's is gold and dwarven's a dull olive brass. Mithril's is its dye's brightest blue, adamantium's its
+  armour's steel, orcish's its dye's greens. Ebony's is a satin silver-grey (`blade_rough`) round near-black flats
+  (`groove`), so it reads black with silver edges, as its armour does. Daedric's is a grey edge round black flats,
+  its seam a dull deep red (`blade_glow`) where its other work glows orange.
+- **A sword's own hilt.** Mithril's is an arming sword's: a curved guard and a wheel pommel, each panelled in a
+  chequer (`_ladder`), over a banded leather grip. Adamantium's is an S-guard: a crowned block, one arm swept up and
+  one down. Three pale drops are inlaid down its ridge (`blades.py` `motifs`, on the whole sword only). Ebony's has
+  no cross bar: a curl round an eye and a swept wing, a black grip in pale chevrons (`_chevrons`), a beaked cap.
+  Orcish's scimitar is bent hard on the whole sword (`blades.py` `bend`). A crescent claw hooks down outside the
+  bend over a hide ruff, above a cross-thonged grip and a broad flared cap.
+- **The daedric hilt.** A black block at the root, a horn curving up from its back and a long spurred hook curving
+  down from its front. A long grey grip runs down to a crescent blade for a pommel.
 - **The parts.** A hilt is built of `metals.py`'s parts, so any weapon of a metal can share them. `sweep` runs a
   section along a path (a quillon, a horn), `lathe` turns a profile (a pommel, a rivet; few sides facet it) and
   `block` is a chamfered box. `grip` wraps a round, square or eight-sided grip in a leather strip, a cord, crossed
@@ -116,9 +130,14 @@ first-person forge renders the first-person weapons (`07-Rendering/First-Person-
   differently in each view of the attack: from the side its back is to the viewer at the wind-up. So the attack is
   keyed per view (`ATTACK`), by where the fist and the axe head show on screen. The sword's cut has keys of its own
   (`SWORD_ATTACK`), measured the same way from the archer's outlines: the fist, and the point at the far end of the
-  longest thin shape above the knees. The idle's axe is keyed per view too (`IDLE_AXE`): the front view hangs it to
-  the ground. The archer stands side-on to the shot in every view (`BOW_TURN`). Drawn, the bow arm is straight
-  (`BOW_KEYS`).
+  longest thin shape above the knees. The archer stands side-on to the shot in every view (`BOW_TURN`). Drawn, the
+  bow arm is straight (`BOW_KEYS`).
+- **The carry.** The layers' walk and idle hold the weapon as Daggerfall's carriers do: forward and level at the
+  hip, its head or point ahead, its edge down, an axe's crescent under the haft (`poses.py` `CARRY`, `WALK_CARRY`,
+  `IDLE_CARRY`). It is alike in every view, where a fitted view turned its weapon its own way and the blade ran
+  through the hips. The fist sits out and ahead of the fitted one, so a long hilt behind it clears the hip. The body
+  keeps its fitted stance and the arm is solved again to the fist; the fit's weapon and elbow are left
+  (`WEAPON_FIT`). The class archives' own fits and renders (`forge.py`, `fit.py`) keep the fitted carry (`IDLE_AXE`).
 - **The staff's poses.** The mage walks with the staff as a walking stick, upright in the right fist: planted ahead,
   passed, lifted and carried on (`STAFF_WALK`). Its foot stays level with the feet on screen, never lower. It stands
   planted in the idle and is thrown back in the hurt. The attack sweeps it in both fists, keyed per view as the
@@ -253,6 +272,11 @@ Each crossbow (`crossbow_iron` .. `crossbow_mithril`, `layers.py` `CROSSBOW_LAYE
 both bodies, in the bow's place. A look that draws a bow is composed again with each crossbow, in an archive of its
 own: 57344, plus 512 a crossbow, plus the class archive's number (`src/systems/studioArt/forgeCrossbows.js`). A foe
 carrying a dwarven crossbow is its class archive drawn with `crossbow_dwarven`, in the crossbow's own colours.
+
+Each metal's sword and battleaxe becomes a layer of its own on both bodies once the owner approves it (`sword_iron`,
+`layers.py` `SWORD_LAYERS`, `AXE_LAYERS`). Iron's sword is so far. Each is drawn in every animation its class weapon
+is drawn in, held and sized as the class weapon is. Each keeps its metal's own colours, so no dye touches it. No look
+carries them yet.
 
 Each metal's dagger (`dagger_iron` .. `dagger_daedric`, `tools/sprite-forge/daggers3p.py`) is a layer held where the
 class sword is, in every animation the sword is drawn in, on both bodies. It is the first-person forge's own make of
@@ -800,6 +824,12 @@ python -I tools/sprite-forge/layers.py --body female --out public/art/studio/for
 `layers.py --anims walk,death --layers body,helm` renders those again, in the cells the index already has.
 `--anims bow --layers bow_long_iron,bow_short_daedric` renders those bows, and all twenty take about four minutes a
 body. `--anims bow --layers crossbow_iron,crossbow_mithril` renders those crossbows.
+
+`--anims walk,attack_sword,attack_axe,hurt,idle,spell,death,fallen,parry,warcry,breathe --layers sword_iron,axe_iron`
+renders each metal's sword and axe (`SWORD_LAYERS`, `AXE_LAYERS`), held and sized as the class weapon is
+(`Bare.arm_held`), in its metal's own colours. All twenty take about half an hour a body. A sword is drawn in the
+one-handed animations too (`onehand.py` `ONEHAND`), as the class sword is.
+
 `--anims walk_staff,attack_staff,hurt_staff,idle_staff,spell` renders the staff's animations. A new
 animation's cell is set by its first run, so that run holds the widest layers: the staff and the spark.
 `--anims play_lute,play_flute,play_recorder,play_tambourine` renders the instruments' playing in the classic layers,
@@ -816,6 +846,10 @@ leaves the axe head unpinned: records 0, 3, 4, 12, 15 and 19 fit better so, in e
 is never pinned. Another archive runs the same steps on its own spec and reference (`487`, `482`, `481`, `399`,
 `486`, `485`). The mages wear the fighters' fitted bodies (`486-shape.json` is 488's, `485-shape.json` 487's), as
 the layers do, and their colours (the spec's `colours`).
+
+`ARENA2_PATH=... node tools/weaponReview.mjs longblade` draws a weapon in every metal on one sheet, as the game draws
+it: its first-person frames dyed and its third-person layer in the man's hands. `--metals Iron` draws one metal's
+every record, both bodies and every view.
 
 ## Rules
 
@@ -867,6 +901,8 @@ tables and sizes are read as they are.
   `test/systems/studioArt/forge_bows.test.js`, `forge_staffs.test.js`, `forge_crossbows.test.js` - the names and
   archives, the stack, both
   bodies' strips, the looks composed with each one, the switch once loaded, and both scenes wired
+- `test/systems/studioArt/forge_held.test.js` - each metal's sword and axe drawn on both bodies, in the class
+  weapon's animations and undyed; `tools/weaponReview.mjs` - a weapon's review sheet
 - `src/systems/studioArt/forgeMoves.js` - the forge's own archives, their records and views; `src/scenes/corpseMarker.js`
   `corpseFlatOf`; `src/characters/mobile/mobileUnit.js` `drivenAt`; `src/scenes/dataPipeline.js` (the warm)
 - `test/systems/studioArt/forge_sprites.test.js` - each spec's table and dress, one picture a frame at its canvas (its
@@ -911,6 +947,8 @@ tables and sizes are read as they are.
   archives (`forge.py`), which the game no longer wears.
 - Each layer is lit alone, so one casts no shadow on another (a helm's on the face, an arm's on the cuirass).
 - Gear is the five outfits' pieces, each fitted to one body; a piece on the other body needs its own build.
+- The dagger, the mace, the flail and the warhammer have no third-person model yet: only the first-person forge
+  makes them (`fpdaggers.py`, `maces.py`, `flails.py`, `fpwarhammers.py`).
 - The game plays only the death. The parry, war cry and breathing are rendered, but no foe wears them yet: a live
   foe's billboard would switch to its own archive for them (`batch.archive`), as a parry's zero-damage hit, a foe's
   first sight of the player and its idle call for.
