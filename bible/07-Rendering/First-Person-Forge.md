@@ -301,8 +301,11 @@ It is the sprite forge's workflow (`07-Rendering/Sprite-Forge.md`) turned on the
   starts both just off the bow and far down its flight. The keys hold the bow's turn and the drawing hand.
   `fpbowfit.py` refines the bow's place on Daggerfall's frames, its arrow's points weighing ten times its own.
 - **The bow's colour.** The wrap's darkest share, as much as Daggerfall draws grey off the metal band, takes the
-  archive's dark colours (`fpcolour.py` `SHADED`). The collars and the point are graded with the wrap, and the
-  fletching takes the archive's green.
+  archive's dark colours (`fpcolour.py` `SHADED`). The collars and the point are graded with the wrap, and the fletching
+  takes the archive's green. A metal the forge keeps as its armour is graded as that armour's plate is up close
+  (`fpbowlayers.py` `own_grade`): its limb, grip and arrow's point share for share, by each face's tone. Elven's gold,
+  dwarven's bronze, adamantium's steels and daedric's black are never grey, so no dye touches them; silver's, ebony's
+  and orcish's stay grey for their dye. Daedric's vein glows its armour's seam red (`fpbow.py` `_vein`).
 - **Bow types.** Daggerfall draws one bow for both of its bows; the forge draws each its own.
   `tools/sprite-forge/fpbowtypes.py` renders a type's frames at the archive's poses with its own bow (`fpbow.py`
   `BOW_TYPES`): the short bow shorter and recurved. Its hands, draw and arrow are the long bow's, so both play one shot.
