@@ -3608,13 +3608,13 @@ export function auraSpriteBones(fig) {
  *  this frame, a crouch, a swing and a fall included; across them the rest shoulders at its body's size. Null without
  *  points. Pure. */
 export function auraForgeBones(src) {
-  const p = src?.pts, m = src?.mpp, h = src?.h;
-  if (!p || !(m > 0) || !(h > 0)) return null;
-  const y = (/** @type {number} */ k) => (h - p[k * 4 + 1]) * m, s = src.scale > 0 ? src.scale : 1, half = CLOAK_SHOULDER_HALF * s;
-  const sh = (y(5) + y(6)) / 2;   // POSE_POINTS: head 0, neck 2, chest 3, the shoulders 5 and 6
+  const points = src?.pts, metres = src?.mpp, height = src?.h;
+  if (!points || !(metres > 0) || !(height > 0)) return null;
+  const y = (/** @type {number} */ k) => (height - points[k * 4 + 1]) * metres, bodyScale = src.scale > 0 ? src.scale : 1, half = CLOAK_SHOULDER_HALF * bodyScale;
+  const shoulderY = (y(5) + y(6)) / 2;   // POSE_POINTS: head 0, neck 2, chest 3, the shoulders 5 and 6
   return {
-    'bip01 l upperarm': [-half, sh, 0], 'bip01 r upperarm': [half, sh, 0], 'bip01 neck': [0, y(2), 0], 'bip01 head': [0, y(0), 0],
-    'bip01 spine2': [0, y(3), 0], 'bip01 l calf': null, 'bip01 r calf': null, sunk: false, wingBack: WING_SPRITE_BACK * s,
+    'bip01 l upperarm': [-half, shoulderY, 0], 'bip01 r upperarm': [half, shoulderY, 0], 'bip01 neck': [0, y(2), 0], 'bip01 head': [0, y(0), 0],
+    'bip01 spine2': [0, y(3), 0], 'bip01 l calf': null, 'bip01 r calf': null, sunk: false, wingBack: WING_SPRITE_BACK * bodyScale,
   };
 }
 /** Where a forge picture's painted body stands along the view's right from its feet (m) - its chest's offset

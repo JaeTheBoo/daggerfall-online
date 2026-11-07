@@ -1072,45 +1072,6 @@
      }
     },
     "sheath_staff_adamantium": {
-     "walk": {
-      "cell": [
-       125,
-       122
-      ],
-      "frames": 4,
-      "root": [
-       62,
-       117
-      ]
-     }
-    },
-    "sheath_staff_daedric": {
-     "walk": {
-      "cell": [
-       125,
-       121
-      ],
-      "frames": 4,
-      "root": [
-       62,
-       116
-      ]
-     }
-    },
-    "sheath_staff_ebony": {
-     "walk": {
-      "cell": [
-       125,
-       122
-      ],
-      "frames": 4,
-      "root": [
-       62,
-       117
-      ]
-     }
-    },
-    "sheath_staff_elven": {
      "idle": {
       "cell": [
        137,
@@ -1134,20 +1095,42 @@
       ]
      }
     },
-    "sheath_staff_iron": {
+    "sheath_staff_daedric": {
+     "idle": {
+      "cell": [
+       137,
+       122
+      ],
+      "frames": 1,
+      "root": [
+       68,
+       118
+      ]
+     },
      "walk": {
       "cell": [
        125,
-       121
+       126
       ],
       "frames": 4,
       "root": [
        62,
-       116
+       121
       ]
      }
     },
-    "sheath_staff_mithril": {
+    "sheath_staff_ebony": {
+     "idle": {
+      "cell": [
+       137,
+       122
+      ],
+      "frames": 1,
+      "root": [
+       68,
+       118
+      ]
+     },
      "walk": {
       "cell": [
        125,
@@ -1157,6 +1140,56 @@
       "root": [
        62,
        120
+      ]
+     }
+    },
+    "sheath_staff_elven": {
+     "walk": {
+      "cell": [
+       125,
+       124
+      ],
+      "frames": 4,
+      "root": [
+       62,
+       119
+      ]
+     }
+    },
+    "sheath_staff_iron": {
+     "walk": {
+      "cell": [
+       125,
+       123
+      ],
+      "frames": 4,
+      "root": [
+       62,
+       118
+      ]
+     }
+    },
+    "sheath_staff_mithril": {
+     "idle": {
+      "cell": [
+       137,
+       122
+      ],
+      "frames": 1,
+      "root": [
+       68,
+       118
+      ]
+     },
+     "walk": {
+      "cell": [
+       125,
+       126
+      ],
+      "frames": 4,
+      "root": [
+       62,
+       121
       ]
      }
     },
@@ -1172,6 +1205,56 @@
        118
       ]
      },
+     "walk": {
+      "cell": [
+       125,
+       125
+      ],
+      "frames": 4,
+      "root": [
+       62,
+       120
+      ]
+     }
+    },
+    "sheath_staff_dwarven": {
+     "walk": {
+      "cell": [
+       125,
+       122
+      ],
+      "frames": 4,
+      "root": [
+       62,
+       117
+      ]
+     }
+    },
+    "sheath_staff_silver": {
+     "idle": {
+      "cell": [
+       137,
+       122
+      ],
+      "frames": 1,
+      "root": [
+       68,
+       118
+      ]
+     },
+     "walk": {
+      "cell": [
+       125,
+       126
+      ],
+      "frames": 4,
+      "root": [
+       62,
+       121
+      ]
+     }
+    },
+    "sheath_staff_steel": {
      "walk": {
       "cell": [
        125,
@@ -5264,108 +5347,12 @@
      "idle": {
       "cell": [
        139,
-       117
+       121
       ],
       "frames": 1,
       "root": [
        69,
-       114
-      ]
-     },
-     "walk": {
-      "cell": [
-       141,
-       119
-      ],
-      "frames": 4,
-      "root": [
-       70,
-       116
-      ]
-     }
-    },
-    "sheath_staff_daedric": {
-     "idle": {
-      "cell": [
-       139,
-       117
-      ],
-      "frames": 1,
-      "root": [
-       69,
-       114
-      ]
-     },
-     "walk": {
-      "cell": [
-       141,
-       119
-      ],
-      "frames": 4,
-      "root": [
-       70,
-       116
-      ]
-     }
-    },
-    "sheath_staff_dwarven": {
-     "idle": {
-      "cell": [
-       139,
-       115
-      ],
-      "frames": 1,
-      "root": [
-       69,
-       112
-      ]
-     },
-     "walk": {
-      "cell": [
-       141,
        118
-      ],
-      "frames": 4,
-      "root": [
-       70,
-       114
-      ]
-     }
-    },
-    "sheath_staff_ebony": {
-     "idle": {
-      "cell": [
-       139,
-       118
-      ],
-      "frames": 1,
-      "root": [
-       69,
-       115
-      ]
-     },
-     "walk": {
-      "cell": [
-       141,
-       119
-      ],
-      "frames": 4,
-      "root": [
-       70,
-       116
-      ]
-     }
-    },
-    "sheath_staff_elven": {
-     "idle": {
-      "cell": [
-       139,
-       120
-      ],
-      "frames": 1,
-      "root": [
-       69,
-       117
       ]
      },
      "walk": {
@@ -5376,11 +5363,35 @@
       "frames": 4,
       "root": [
        70,
-       119
+       120
       ]
      }
     },
-    "sheath_staff_iron": {
+    "sheath_staff_daedric": {
+     "idle": {
+      "cell": [
+       139,
+       121
+      ],
+      "frames": 1,
+      "root": [
+       69,
+       118
+      ]
+     },
+     "walk": {
+      "cell": [
+       141,
+       124
+      ],
+      "frames": 4,
+      "root": [
+       70,
+       121
+      ]
+     }
+    },
+    "sheath_staff_dwarven": {
      "idle": {
       "cell": [
        139,
@@ -5404,7 +5415,103 @@
       ]
      }
     },
+    "sheath_staff_ebony": {
+     "idle": {
+      "cell": [
+       139,
+       121
+      ],
+      "frames": 1,
+      "root": [
+       69,
+       118
+      ]
+     },
+     "walk": {
+      "cell": [
+       141,
+       123
+      ],
+      "frames": 4,
+      "root": [
+       70,
+       119
+      ]
+     }
+    },
+    "sheath_staff_elven": {
+     "idle": {
+      "cell": [
+       139,
+       119
+      ],
+      "frames": 1,
+      "root": [
+       69,
+       116
+      ]
+     },
+     "walk": {
+      "cell": [
+       141,
+       121
+      ],
+      "frames": 4,
+      "root": [
+       70,
+       118
+      ]
+     }
+    },
+    "sheath_staff_iron": {
+     "idle": {
+      "cell": [
+       139,
+       118
+      ],
+      "frames": 1,
+      "root": [
+       69,
+       115
+      ]
+     },
+     "walk": {
+      "cell": [
+       141,
+       120
+      ],
+      "frames": 4,
+      "root": [
+       70,
+       117
+      ]
+     }
+    },
     "sheath_staff_mithril": {
+     "idle": {
+      "cell": [
+       139,
+       121
+      ],
+      "frames": 1,
+      "root": [
+       69,
+       118
+      ]
+     },
+     "walk": {
+      "cell": [
+       141,
+       124
+      ],
+      "frames": 4,
+      "root": [
+       70,
+       121
+      ]
+     }
+    },
+    "sheath_staff_orcish": {
      "idle": {
       "cell": [
        139,
@@ -5428,16 +5535,16 @@
       ]
      }
     },
-    "sheath_staff_orcish": {
+    "sheath_staff_silver": {
      "idle": {
       "cell": [
        139,
-       120
+       121
       ],
       "frames": 1,
       "root": [
        69,
-       117
+       118
       ]
      },
      "walk": {
@@ -5448,31 +5555,7 @@
       "frames": 4,
       "root": [
        70,
-       119
-      ]
-     }
-    },
-    "sheath_staff_silver": {
-     "idle": {
-      "cell": [
-       139,
-       115
-      ],
-      "frames": 1,
-      "root": [
-       69,
-       112
-      ]
-     },
-     "walk": {
-      "cell": [
-       141,
-       118
-      ],
-      "frames": 4,
-      "root": [
-       70,
-       114
+       120
       ]
      }
     },
@@ -5480,23 +5563,23 @@
      "idle": {
       "cell": [
        139,
-       115
+       119
       ],
       "frames": 1,
       "root": [
        69,
-       112
+       116
       ]
      },
      "walk": {
       "cell": [
        141,
-       117
+       122
       ],
       "frames": 4,
       "root": [
        70,
-       113
+       119
       ]
      }
     }

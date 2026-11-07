@@ -24,7 +24,7 @@ export function keepHeld(archive, record, frame, held, width, height) {
 }
 
 /** A frame's weapon as kept, or null where none was built or none was in hand. */
-export function heldOf(archive, record, frame) {
+export function heldKept(archive, record, frame) {
   return kept.get(heldKey(archive, record, frame)) ?? null;
 }
 

@@ -150,6 +150,7 @@ def build_sword(M, metal='Steel'):
 # of each metal is seen from either view
 AXE_SHAPE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'specs', 'WEAPON08-shape.json')
 AXE_BUTT = 0.12   # the haft past the hand, to its butt
+AXE_FLATS_LIFT = {'Ebony': 0.45, 'Daedric': 0.3}   # an axe's dark flats, this share of the way to its blade
 AXE_THONG = (104, 74, 46)   # a wound haft's leather thongs, paler than its wood
 # each metal's grip at the hand: its section's wrap (metals.grip) and its butt cap's profile (radius, height over
 # the butt's foot), in the makers' language of the metal's sword
@@ -204,9 +205,19 @@ def _battleaxe(M, metal):
     me = bpy.data.meshes.new('axe_head')
     me.from_pydata(v.tolist(), [], faces.tolist())
     steel = metal == 'Steel'
-    own = {'axehead': M['blade'] if steel else P['metal'], 'haft': M['haft'] if steel else P['grip'],
-           'glow': P.get('glow', P['accent']),
-           'haft_wrap': materials.plain(f'haft.{metal}.thong', metals._linear(AXE_THONG), rough=0.75, spec=0.25)}
+    L = metals.LOOK[metal]
+    head = M['blade'] if steel else P.get('blade', P['metal'])   # its sword's blade: elven's gold, daedric's grey
+    dark = L.get('groove', tuple(0.55 * c for c in L.get('blade', L['metal'])))
+    lift = AXE_FLATS_LIFT.get(metal, 0.0)   # broad flats in the sword's groove would read black on a sprite
+    dark = tuple(d + lift * (b - d) for d, b in zip(dark, L.get('blade', L['metal'])))
+    own = {'axehead': head, 'haft': M['haft'] if steel else P['grip'],
+           'glow': P.get('blade_glow', P.get('glow', P['accent'])),
+           'haft_wrap': materials.plain(f'haft.{metal}.thong', metals._linear(AXE_THONG), rough=0.75, spec=0.25),
+           'axe_groove': materials.plain(f'steel.{metal}.axe_groove', metals._linear(dark), metal=L['metallic'],
+                                         rough=L['rough'], spec=0.6),
+           'axe_sleeve': head, 'axe_grip': P['grip'],
+           'axe_accent': materials.plain(f'edge.{metal}.axe', metals._linear(axes.ACCENT_COLOUR.get(
+               metal, L.get('accent', L['fit']))), metal=1.0, rough=0.25)}
     for name in axes.materials(metal):
         me.materials.append(own[name])
     me.polygons.foreach_set('material_index', mats.tolist())
@@ -217,7 +228,7 @@ def _battleaxe(M, metal):
     bpy.context.scene.collection.objects.link(ob)
     r = S['haft_r']
     haft = M['haft'] if steel else P['grip']
-    top = 0.0 if S.get('wrap') else 0.11   # a haft wound from the hand up has its grip below the hand alone
+    top = 0.0 if S.get('wrap') or S.get('dressed') else 0.11   # a haft dressed from the hand up: its grip below it
     obs = [ob, metals.lathe('axe_butt_haft', [(r, -AXE_BUTT + 0.02), (r, 0.002)], haft),
            metals.grip('axe_grip', -0.09, top, r * 1.08, P['grip'], wrap=AXE_GRIP[metal], depth=0.0016)]
     obs.append(metals.lathe('axe_butt', [(k * r, -AXE_BUTT + h) for k, h in AXE_BUTTS[metal]], P['fit'],

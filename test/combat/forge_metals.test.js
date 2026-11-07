@@ -5,8 +5,8 @@
 // wears a metal's own frame where there is one, else the frame every metal shares. Its metal is grey for the dye, or
 // in the forge's own colours where the forge grades it so.
 //
-//   - the folder: each metal but steel has a frame for each of the file's frames, at its size, edges hard, grey (but
-//     for a daedric blade's glowing veins), and its blade's own shape; the mace, staff and flail have steel's too
+//   - the folder: each metal but steel has a frame for each of the file's frames, at its size, edges hard, grey for
+//     the dye or in its own colours, and its own shape; the mace, staff and flail have steel's too
 //   - the studio: a metal's own frame for that metal, the shared one for a metal without its own
 //   - the ask: the forge's frames of a file are asked with the weapon's metal
 //   - (ARENA2) the loader asks the forge for the equipped weapon's metal
@@ -75,19 +75,19 @@ test('M1: each metal but steel has its own frame for each of the long blade\'s, 
   }
 });
 
-// The battleaxe's (tools/sprite-forge/axes.py `LOOK`, fpmetals.py --weapon battleaxe): its haft is wood, so a frame
-// is grey only where the head is; a vein's glow is full red and green (the haft's brightest is never full green).
+// The battleaxe's (tools/sprite-forge/axes.py `LOOK`, `MAKES`; fpmetals.py --weapon battleaxe): each metal's own make,
+// its metal grey for the dye or graded in its long blade's own colours (fpmetals.py `OWN`), as the long blade is.
 const axeFolder = join(root, 'public/art/studio/forge/WEAPON08');
 const axeSpec = JSON.parse(readFileSync(join(root, 'tools/sprite-forge/specs/WEAPON08.json'), 'utf8'));
 const axeFrames = axeSpec.records.flatMap((rec, r) => Array.from({ length: rec.frames }, (_, f) => `${axeSpec.archive}_${r}-${f}`));
 const axePng = (name) => readPng(readFileSync(join(axeFolder, `${name}.png`)));
 
-test('M5: each metal but steel has its own battleaxe frame for each of the file\'s, at its size, hard-edged, its own shape', () => {
+test('M5: each metal but steel has its own battleaxe frame for each of the file\'s, at its size, hard-edged, its own shape, grey for the dye or in its sword\'s own colours', () => {
   const own = readdirSync(axeFolder).filter((n) => forgeCifFile(`forge/WEAPON08/${n}`)?.metal && !n.endsWith('Left.png'));   // the right hand's
   assert.equal(own.length, SHAPED.length * axeFrames.length, 'one frame a metal for each of the file\'s');
   assert.ok(!own.some((n) => n.endsWith('_Steel.png')), 'steel wears the frames every metal shares');
   for (const metal of SHAPED) {
-    let differs = 0, greys = 0, wood = 0, glows = 0;
+    let differs = 0, greys = 0, drawn = 0, seams = 0;
     for (const name of axeFrames) {
       const at = `${name}_${metal}`, p = axePng(at), shared = axePng(name);
       assert.deepEqual([p.width, p.height], [shared.width, shared.height], at);
@@ -97,16 +97,16 @@ test('M5: each metal but steel has its own battleaxe frame for each of the file\
         if (!p.data[i + 3]) continue;
         opaque++;
         if (p.data[i] === p.data[i + 1] && p.data[i + 1] === p.data[i + 2]) greys++;
-        else if (p.data[i] === 255 && p.data[i + 1] === 255) glows++;
-        else wood++;
+        if (p.data[i] > 120 && p.data[i] > 2 * p.data[i + 1]) seams++;
       }
       assert.ok(opaque > 400, `${at} draws`);
+      drawn += opaque;
       if (p.data.some((v, i) => i % 4 === 3 && v !== shared.data[i])) differs++;
     }
     assert.ok(differs > axeFrames.length / 2, `${metal}: its outline is its own in ${differs} of ${axeFrames.length} frames`);
-    assert.ok(greys > 1.5 * wood && wood > 1000, `${metal}: a grey head on a wooden haft (${greys} grey, ${wood} not)`);
-    if (GLOWS.includes(metal)) assert.ok(glows > 500, `${metal}: ${glows} glowing`);
-    else assert.ok(glows < 20, `${metal}: no glow (${glows})`);
+    if (OWN_BLADES.includes(metal)) assert.equal(greys, 0, `${metal}: in its sword's own colours, none grey for the dye`);
+    else assert.ok(greys > drawn / 2, `${metal}: its head grey for the dye (${greys} of ${drawn} texels)`);
+    if (metal === 'Daedric') assert.ok(seams > 300, `${metal}: its seam glows its armour's deep red (${seams})`);
   }
 });
 

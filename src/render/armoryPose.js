@@ -158,7 +158,7 @@ export function newPose() {
     back: 0,
     arm: 1,
     hock: false,
-    hidden: 0,   // a forge pose's limbs behind its body (poseFromForge), a bit a point
+    hidden: 0, // a forge pose's limbs behind its body (poseFromForge), a bit a point
   };
 }
 
@@ -665,13 +665,18 @@ export function poseFromFigure(/** @type {any} */ fig, /** @type {any} */ out) {
 }
 
 /** A forge picture's limbs, each its upper and lower joint: a limb is hidden where the forge found both behind the body. */
-const FORGE_LIMB = Object.freeze({ armL: ['shL', 'elL'], armR: ['shR', 'elR'], legL: ['knL', 'ftL'], legR: ['knR', 'ftR'] });
+const FORGE_LIMB = Object.freeze({
+  armL: ['shL', 'elL'],
+  armR: ['shR', 'elR'],
+  legL: ['knL', 'ftL'],
+  legR: ['knR', 'ftR'],
+});
 /** Whether a forge pose's limb (`armL`, `armR`, `legL`, `legR`) stands behind its body, as the forge drew it: false
  *  on any other pose. Pure. */
 export function limbHidden(/** @type {any} */ pose, /** @type {keyof typeof FORGE_LIMB} */ limb) {
-  const h = pose?.hidden;
-  if (!(h > 0)) return false;
-  return FORGE_LIMB[limb].every((n) => h & (1 << (POSE_AT[n] / 3)));
+  const hiddenBits = pose?.hidden;
+  if (!(hiddenBits > 0)) return false;
+  return FORGE_LIMB[limb].every((n) => hiddenBits & (1 << (POSE_AT[n] / 3)));
 }
 
 /** THE POSE OFF A FORGE FRAME'S OWN POINTS (forgePoints.js forgeFramePoints), written into `out`, or false without
@@ -681,17 +686,23 @@ export function limbHidden(/** @type {any} */ pose, /** @type {keyof typeof FORG
  *  are its own in every view (`limbs` 'full', `armsTurned`), and a limb behind the body (limbHidden) wears nothing.
  *  Pure but for `out`. */
 export function poseFromForge(/** @type {any} */ src, /** @type {any} */ out) {
-  const p = src?.pts, w = src?.w, h = src?.h, m = src?.mpp;
-  if (!p || p.length < POSE_POINTS.length * 4 || !(w > 0) || !(h > 0) || !(m > 0)) return false;
-  const way = src.flip ? -1 : 1, scale = src.scale > 0 ? src.scale : 1;
+  const points = src?.pts,
+    width = src?.w,
+    height = src?.h,
+    metres = src?.mpp;
+  if (!points || points.length < POSE_POINTS.length * 4 || !(width > 0) || !(height > 0) || !(metres > 0)) return false;
+  const way = src.flip ? -1 : 1,
+    scale = src.scale > 0 ? src.scale : 1;
   let hidden = 0;
   POSE_POINTS.forEach((n, k) => {
-    const i = POSE_AT[n], x = p[k * 4], y = p[k * 4 + 1];
+    const i = POSE_AT[n],
+      x = points[k * 4],
+      y = points[k * 4 + 1];
     out.pts[i] = 0;
-    out.pts[i + 1] = (h - y) * m;
+    out.pts[i + 1] = (height - y) * metres;
     out.pts[i + 2] = n === 'chest' ? SPRITE_ROWS.chestFwd * scale : n === 'head' || n === 'crown' ? 0.01 : 0;
-    out.dx[k] = (x - w / 2) * m * way;
-    if (p[k * 4 + 3] && k >= POSE_AT.shL / 3) hidden |= 1 << k;   // a limb's alone: the head and the chest are on the card
+    out.dx[k] = (x - width / 2) * metres * way;
+    if (points[k * 4 + 3] && k >= POSE_AT.shL / 3) hidden |= 1 << k; // a limb's alone: the head and the chest are on the card
   });
   out.card = true;
   out.limbs = 'full';
