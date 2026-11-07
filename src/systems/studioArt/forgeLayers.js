@@ -103,9 +103,9 @@ const animsOf = (look) => [...new Set([...look.records, ...look.own].map((rec) =
 /**
  * One frame of a look composed: each layer's cell (a row a view, a column a keyed frame) on the record's canvas, its
  * root on the record's place, the nearest surface at each pixel, each layer drawn nearer by its order where it meets
- * another on one part (`ordersMeet`; on the torso, armour by its `cover` over what is under it). A dyeable layer's
- * grey is laid on its dye's ramp by brightness (`dyes`; `metal`, an armour's table), `shade` steps darker; the skin
- * takes the look's `race` (forgeRaces.js). Snapped to the palette as a forge picture is (dfLook, grain 0). Top-down.
+ * another on one part (`ordersMeet`; on the torso, armour by its `cover`). A dyeable layer's grey is laid on its
+ * dye's ramp by brightness (`dyes`; `metal`, an armour's table), `shade` steps down (negative, up); the skin takes the
+ * look's `race` (forgeRaces.js). Snapped to the palette as a forge picture is (dfLook, grain 0). Top-down RGBA.
  * @param {(path: string) => Promise<{width: number, height: number, data: Uint8Array} | null>} strip
  */
 export async function composeFrame(look, anim, view, key, canvas, place, strip, looks = LOOKS) {
@@ -123,7 +123,7 @@ export async function composeFrame(look, anim, view, key, canvas, place, strip, 
     const bias = biasOf(layer, looks), cover = coverOf(layer, looks);
     const target = metal.has(layer) ? DYE_TARGETS.WeaponsAndArmor : DYE_TARGETS.Clothing;
     const ramp = dyeable.has(layer) && look.dyes?.[layer] != null ? dyeRamp(look.dyes[layer], undefined, target) : null;
-    const shade = look.shade?.[layer] ?? 0;   // steps down its ramp: a class's robe as dark as Daggerfall draws it
+    const shade = look.shade?.[layer] ?? 0;   // steps down its ramp (up, negative): a class's cloth as Daggerfall draws it
     const skin = raceSkinOf(layer, look.body, look.race, view);
     const rgb = [0, 0, 0];
     for (let y = 0; y < height; y++) {
