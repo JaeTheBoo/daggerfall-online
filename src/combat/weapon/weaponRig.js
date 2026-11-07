@@ -96,6 +96,7 @@ import { ownMountLook } from '../../systems/horse/mountLook.js';   // STOREFRONT
 import { createHandheldTorches, isHeldLight } from '../../systems/handheldTorches.js';   // HT1: Handheld Torches' component, one per rig beside the widget; TORCH-VIS: and its own light test
 import { defaultLoadSprite as modTorchSprite } from '../../systems/handheldTorches.js';   // the mod's own torch hand, behind the forge's
 import { torchSprites, shieldSprites } from '../heldForge.js';   // the forge's torch and shields in the left hand, in the gauntlets worn
+import { weaponWearTier, wearMark, createWearHold } from '../weaponWear.js';   // the wear a weapon's condition shows in hand
 import { lanternAtWaist } from '../../systems/playerTorch.js';   // HT-WAIST: a lantern hung at the waist is in no hand - the ladder, the Morrowind body and the sprite ask the one question
 import { liveVampirism } from '../../systems/racialLive.js';   // PORTRAIT3D: a vampire's body wears the race's vampire head
 import { isTransformedLycanthrope, liveLycanthropy } from '../../systems/lycanthropy.js';   // WW1: Weapon Widget's FPSWeaponClone, beside the machine; AUDIT-EOTB2: the sprite's form
@@ -962,6 +963,7 @@ export function createWeaponRig({ renderer, canvas, fetchBytes, palette, audio, 
   // pillarbox (FPSWeapon.cs :128-129, FPSSpellCasting.cs :88-89), the canvas otherwise; draw() puts it at its place
   const cv = () => uiCanvas(typeof canvas === 'function' ? canvas() : canvas);
   const cache = new Map();   // `${type}:${material}` -> art (null while loading)
+  const wearHold = createWearHold();   // a weapon's last art while the art of its new wear loads
   // WEAPON-GLOW1 (bible/05-Combat/Weapon-Glow.md): THE HELD WEAPON'S ELEMENT as the classic hand shows it - asked once
   // a frame (frame(), beside syncWorn) and read by the art's choice and the sprite's three drawers. While it answers,
   // the hand swings the PLAIN sheet (plainWeaponType) and the outline is drawn over it. The answer is the weapon's it
@@ -1011,7 +1013,10 @@ export function createWeaponRig({ renderer, canvas, fetchBytes, palette, audio, 
     const fist = type === WEAPON_TYPES.Melee ? worn : null;
     const gauntlets = fist ? null : fistRecordLook(worn, 0);   // the gauntlets a weapon's hand wears and their dye, as a punch's (combat/handLayers.js)
     const hand = fist ? undefined : gauntlets?.set ?? null;
-    const atlas = fist ? `${key}:${fistArmourKey(fist)}` : `${key}${bowLookKey(item, worn)}:${hand ?? ''}`;   // a bow by its type, metal and gauntlets too (combat/bowLook.js)
+    const weaponKey = fist ? `${key}:${fistArmourKey(fist)}` : `${key}${bowLookKey(item, worn)}:${hand ?? ''}`;   // a bow by its type, metal and gauntlets too (combat/bowLook.js)
+    // the held weapon's own condition, never its look's copy: a tier crossed is a new atlas, a point lost within one is not
+    const wear = fist || thunderlock ? 0 : weaponWearTier(held);
+    const atlas = `${weaponKey}${wearMark(wear)}`;
     if (!cache.has(atlas)) {
       cache.set(atlas, null);
       (isCrossbowType(type)
@@ -1020,11 +1025,11 @@ export function createWeaponRig({ renderer, canvas, fetchBytes, palette, audio, 
         ? loadPistoletArt(renderer, { magic: type === WEAPON_TYPES.Pistolet_Magic, gilded })   // PISTOLET: its own strip
         : thunderlock
         ? loadThunderlockArt(renderer, { magic: type === WEAPON_TYPES.Thunderlock_Magic, gilded })
-        : loadFpsWeaponArt(fetchBytes, palette, renderer, type, item?.material ?? 0, item, { plain, look: fist ? ((record) => fistRecordLook(fist, record)) : bowLookOf(item, worn), hand, handDye: gauntlets?.dye ?? null }))
+        : loadFpsWeaponArt(fetchBytes, palette, renderer, type, item?.material ?? 0, item, { plain, look: fist ? ((record) => fistRecordLook(fist, record)) : bowLookOf(item, worn), hand, handDye: gauntlets?.dye ?? null, wear }))
         .then((art) => { cache.set(atlas, art); if (fist && art) return attachRunArt(art, palette, renderer, fist, { material: item?.material ?? 0 }); })   // the running arms in the fists' own armour (combat/runForge.js)
         .catch((e) => console.warn('[weaponRig] art load failed', atlas, e));
     }
-    return cache.get(atlas);
+    return wearHold(weaponKey, cache.get(atlas));
   }
 
   /**

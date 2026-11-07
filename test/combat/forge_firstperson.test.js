@@ -27,6 +27,7 @@ import { writePng, readPng } from '../../tools/pngIO.mjs';
 import { studioListing } from '../../scripts/studioArtIndex.mjs';
 import {
   forgeCifFile, forgeWeaponPicture, installStudioArt, studioUrl, _resetStudioArt, STUDIO_INDEX, FORGE_FOLDER,
+  forgeWearFile,
 } from '../../src/systems/studioArt/studioArt.js';
 import { snapForgeFrame, forgeBitmaps } from '../../src/combat/forgeFrames.js';
 import {
@@ -123,10 +124,10 @@ test('FP1: each spec is its archive\'s table - each record its state\'s, its can
 test('FP2: each folder holds one picture a frame at its canvas, edges hard; grey is metal - all the blade, never a boot', () => {
   for (const spec of specs) {
     const want = [...spec.records.flatMap((rec, r) => Array.from({ length: rec.frames }, (_, f) => frameFile(spec, r, f))), ...swayFiles(spec)];
-    // a metal's own frames (forge_metals.test.js) stand beside the frames every metal shares
-    // and a weapon drawn in layers keeps them in a folder of their own (hand_layers.test.js)
+    // a metal's own frames (forge_metals.test.js) stand beside the frames every metal shares, and so do the frames'
+    // wear maps (weapon_wear.test.js); a weapon drawn in layers keeps them in a folder of their own (hand_layers.test.js)
     const shared = readdirSync(folderOf(spec), { withFileTypes: true }).filter((e) => e.isFile()).map((e) => e.name)
-      .filter((n) => !forgeCifFile(`${FORGE_FOLDER}/${stem(spec)}/${n}`)?.metal);
+      .filter((n) => !forgeCifFile(`${FORGE_FOLDER}/${stem(spec)}/${n}`)?.metal && !forgeWearFile(`${FORGE_FOLDER}/${stem(spec)}/${n}`));
     assert.deepEqual(shared.sort(), want.sort());
     let greys = 0, colours = 0;
     spec.records.forEach((rec, r) => {

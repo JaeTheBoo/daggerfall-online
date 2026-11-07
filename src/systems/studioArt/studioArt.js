@@ -138,6 +138,27 @@ export function forgeCifFile(path) {
   return { path, file, record, frame, metal, key: `${file}_${record}-${frame}${metal ? `_${metal}` : ''}` };
 }
 
+/** What a forge frame's wear map carries after the frame's own name, before `.png` (combat/weaponWear.js). */
+export const FORGE_WEAR = '_wear';
+
+/**
+ * A forge frame's wear map, read off its path under the studio (`forge/WEAPON04/WEAPON04.CIF_1-2_Daedric_wear.png`), or
+ * a weapon layer's (`forge/WEAPON02/layers/WEAPON02.CIF_1-2_weapon_Daedric_wear.png`): the frame or layer it is the
+ * map of, as forgeCifFile or forgeCifLayerFile reads its name, keyed apart from it, or null. A left hand's frame has no
+ * map of its own: it is drawn in its right-hand twin's grid, so it wears the twin's. A hand is never worn.
+ * @param {string} path
+ */
+export function forgeWearFile(path) {
+  const name = String(path ?? '');
+  if (!name.endsWith(`${FORGE_WEAR}.png`)) return null;
+  const drawn = `${name.slice(0, -`${FORGE_WEAR}.png`.length)}.png`;
+  const frame = forgeCifFile(drawn);
+  if (frame) return frame.metal?.endsWith('Left') ? null : { ...frame, path, key: `${frame.key}${FORGE_WEAR}` };
+  const layer = forgeCifLayerFile(drawn);
+  if (layer?.layer !== 'weapon' || layer.depth) return null;
+  return { ...layer, path, key: `${layer.slot}${FORGE_WEAR}` };
+}
+
 /** A first-person frame's layer (tools/sprite-forge/fplayers.py): the hand or the weapon alone, an armour set's hand or
  *  a metal's weapon or neither, and its depth (`_z`). */
 const FORGE_CIF_LAYER = /^(WEAPON\d\d\.CIF)_(\d+)-(\d+)_(hand|weapon)(?:_([A-Z][A-Za-z]*))?(_z)?\.png$/;
@@ -188,6 +209,8 @@ let _bowPictures = new Map();
 let _forgeLayers = new Map();
 /** The forge's held layers the listing names, by key (forgeHeldFile's). @type {Map<string, string>} */
 let _forgeHeld = new Map();
+/** The forge frames' wear maps the listing names, by key (forgeWearFile's): a map is asked only when it is listed. @type {Map<string, string>} */
+let _forgeWear = new Map();
 /** @type {Map<string, Promise<any>>} */
 let _heldPictures = new Map();
 /** The listing's loader: a studio path's bytes, or null. @type {(path: string) => Promise<Uint8Array | null>} */
@@ -232,6 +255,7 @@ async function register({ fetch = (u) => globalThis.fetch(u), root = undefined, 
   _forgeLayers = new Map();
   _forgeHeld = new Map();
   _heldPictures = new Map();
+  _forgeWear = new Map();
   for (const path of [...(Array.isArray(files) ? files : [])].filter((name) => typeof name === 'string').sort()) {
     const e = forgeCifFile(path);
     if (e && !_forgeCif.has(e.key)) _forgeCif.set(e.key, e);
@@ -245,6 +269,8 @@ async function register({ fetch = (u) => globalThis.fetch(u), root = undefined, 
     }
     const held = forgeHeldFile(path);
     if (held) _forgeHeld.set(held.key, path);
+    const wear = forgeWearFile(path);
+    if (wear && !_forgeWear.has(wear.key)) _forgeWear.set(wear.key, path);
   }
   // the forge's looks: a class archive's records composed from the bodies' and the gear's layers (forgeLayers.js)
   const composed = forgeLookEntries(files, { bytes, decode });
@@ -380,11 +406,41 @@ export async function forgeLayerPicture(file, record, frame, layer, look = null)
   return colour && depth ? { colour, depth } : null;
 }
 
+/**
+ * The wear map of the frame the same ask draws: forgeWeaponPicture's answer (`metal`'s own frame where the forge made
+ * one, else the shared one, none with `exact`), or with `layer` the weapon layer forgeLayerPicture answers. A map must
+ * lie on its own frame's texels, so it is never another frame's. Decoded, rows top first, or null where that frame has
+ * none. Only a listed map is fetched. Waits for the listing as forgeWeaponPicture does. Never throws.
+ * @param {string} file @param {number} record @param {number} frame @param {string | null} [metal]
+ * @param {{ exact?: boolean, layer?: boolean }} [how]
+ */
+export async function forgeWearPicture(file, record, frame, metal = null, { exact = false, layer = false } = {}) {
+  if (_install) {
+    let timer;
+    await Promise.race([_install, new Promise((resolve) => { timer = setTimeout(resolve, STUDIO_HOLD_MS); })]);
+    clearTimeout(timer);
+  }
+  const key = `${String(file).toUpperCase()}_${record}-${frame}`;
+  const weapon = _forgeLayers.get(`${key}:weapon_${metal}`);
+  const own = !!metal && (layer ? !!(weapon?.colour && weapon?.depth) : _forgeCif.has(`${key}_${metal}`));
+  if (metal && exact && !own) return null;
+  const drawn = layer ? `${key}:weapon${own ? `_${metal}` : ''}` : `${key}${own ? `_${metal}` : ''}`;
+  const path = _forgeWear.get(`${drawn}${FORGE_WEAR}`);
+  if (!path) return null;
+  if (!_cifPictures.has(path)) {
+    _cifPictures.set(path, _bytes(path).then((b) => (b ? _decode(b) : null)).catch((err) => {
+      console.warn(`[studio] ${path} would not load:`, err?.message ?? err);
+      return null;
+    }));
+  }
+  return _cifPictures.get(path);
+}
+
 /** Test seam: not installed. */
 export function _resetStudioArt() {
   _install = null; _decoded = Promise.resolve(); _decode = decodePng; _worn = []; _composed = []; _composedArchives = new Set(); _slots.clear();
   _forgeCif = new Map(); _cifPictures = new Map(); _forgeBows = new Map(); _bowPictures = new Map(); _forgeLayers = new Map();
-  _forgeHeld = new Map(); _heldPictures = new Map();
+  _forgeHeld = new Map(); _heldPictures = new Map(); _forgeWear = new Map();
   _bytes = async () => null;
 }
 
