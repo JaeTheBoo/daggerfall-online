@@ -8,8 +8,8 @@ forge's at 0.97 and 1.57 m), its +Y ahead the forge's -Y and its -X left the for
 Each piece is rigid on the joint it rides (the pelvis or the chest, gear.py `hang`), so it moves with the body, and is
 pushed out until it lies clear of the body and every armour set worn at once (layers.py `envelope`), so no plate or
 cloth shows through it; not of the arms, which swing past it. It rides the trunk's part, not a weapon's, and its order
-lies between a skirt's and a cloak's: a cloak hung over it is drawn over it, and it hangs over a skirt (forgeLayers.js
-`under`). A worn weapon is two layers: sheathed (`sheath_<kind>`, the weapon in its sheath) and drawn (the empty
+lies between a skirt's and a cloak's: a cloak hung over it covers it, and it hangs over a skirt (forgeLayers.js).
+A worn weapon is two layers: sheathed (`sheath_<kind>`, the weapon in its sheath) and drawn (the empty
 sheath, `scabbard_<kind>`, or the quiver alone), worn while the weapon is in the hand.
 
 Points and ways are in body space, as poses.py's: the ground under the body, +X its left, -Y ahead, +Z up."""
@@ -37,13 +37,14 @@ HOLDS = {
     'quiver': ('chest', (-0.10, 0.16, 1.24), (-0.22, 0.06, 0.97), (0.97, 0.0, 0.22), (0.0, 1.0, 0.0)),
 }
 CLEAR = 0.015   # how far a sheath lies off the nearest armour
-UNDER = 0.2     # how far apart a worn weapon and a drape may lie and the outer still lie over the other (forgeLayers.js
-                # `under`): past a quiver's depth off a cloak, or a skirt's flare past a sheath, short of a body's
+UNDER = 0.2     # how far behind a skirt a worn weapon may lie and still hang over it (forgeLayers.js `under`): past a
+                # skirt's flare, short of a body's depth
 ORDER = (clothes.ORDER['drape'] + clothes.ORDER['cloak']) / 2   # its order: over a skirt, under a cloak
 
 # each kind's sheath: its hold, the scale of its hilt, the length of its sheath from the guard, its girth
 SWORDS = {'dagger': ('hip', 0.55, 0.30, 0.014), 'sword': ('hip', 1.0, 0.86, 0.018),
-          'greatsword': ('back', 1.2, 1.15, 0.022)}
+          'greatsword': ('back', 1.1, 1.0, 0.022)}   # a claymore's metre of blade: swung back with the chest in a
+                                                       # walk, its tip stays under a cloak
 
 
 def frame(hold):

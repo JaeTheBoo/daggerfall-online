@@ -88,9 +88,10 @@ const biasOf = (layer, looks = LOOKS) => Math.round((looks.order?.[layer] ?? 0) 
 /** How much nearer an armour piece is drawn over a layer of lower order on the torso (forgeLooks.json `cover`): a
  *  belt or a sash stands well out from the body, and the cuirass's own belt lies over it. */
 const coverOf = (layer, looks = LOOKS) => Math.round((looks.cover?.[layer] ?? 0) * (looks.depth?.scale ?? 10000));
-/** How far apart a weapon worn on the body and a drape may lie and the outer of them still be drawn over the other
- *  (forgeLooks.json `under`), the outer by order: a cloak hung over a sheath or a quiver covers it, and a sheath hangs
- *  over a tunic's or a robe's skirt; a body's depth apart, neither does. */
+/** A weapon worn on the body (forgeLooks.json `under`, its reach) and a drape, the outer of them by order over the
+ *  other: a cloak covers a sheath or a quiver however far out it rides, seen from the side round to the back, or from
+ *  ahead where the cloak lies over the body, never its far side seen past the body; a sheath hangs over a skirt this
+ *  far behind it. */
 const underOf = (layer, looks = LOOKS) => Math.round((looks.under?.[layer] ?? 0) * (looks.depth?.scale ?? 10000));
 
 /** The parts of the body a depth strip's blue names (the forge's fit.py `PIECE_OF`): none, the arms, the feet, a
@@ -140,6 +141,9 @@ export async function composeFrame(look, anim, view, key, canvas, place, strip, 
   const best = new Int32Array(width * height).fill(0x7fffffff);   // the nearest texel's depth as it lies
   const bestBias = new Int32Array(width * height), bestCover = new Int32Array(width * height);
   const bestUnder = new Int32Array(width * height);
+  const worn = new Int32Array(width * height).fill(0x7fffffff);   // the nearest of the body and what is worn on it
+  const outside = view >= 2;   // from the side round to the back a cloak shows only its outside
+  const over = (at, d) => outside || (worn[at] !== 0x7fffffff && d < worn[at]);   // a cloak there lies over the body
   const bestPart = new Uint8Array(width * height);
   const dyeable = new Set(looks.dye ?? []), metal = new Set(looks.metal ?? []);
   for (const layer of layersOf(look, anim, looks)) {
@@ -163,6 +167,7 @@ export async function composeFrame(look, anim, view, key, canvas, place, strip, 
         const src = (row + cellX) * 4;
         if (!colour.data[src + 3]) continue;
         const at = y * width + x, lies = depth.data[src] * 256 + depth.data[src + 1], part = depth.data[src + 2];
+        if (part !== PART.drape && !under && lies < worn[at]) worn[at] = lies;
         if (best[at] !== 0x7fffffff) {
           const meet = ordersMeet(part, bestPart[at]);
           let mine = meet ? bias : 0, theirs = meet ? bestBias[at] : 0;
@@ -170,15 +175,16 @@ export async function composeFrame(look, anim, view, key, canvas, place, strip, 
             if (cover && bestBias[at] < bias) mine = cover;
             else if (bestCover[at] && bias < bestBias[at]) theirs = bestCover[at];
           }
-          if (part === PART.drape && bestUnder[at]) {   // a drape and a worn weapon: the outer over the other
-            if (bias > bestBias[at]) mine += bestUnder[at];
-            else theirs += bestUnder[at];
+          let cloaked = null;   // a cloak and a worn weapon: whether the cloak lies over the body here
+          if (part === PART.drape && bestUnder[at]) {
+            if (bias <= bestBias[at]) theirs += bestUnder[at];
+            else if (over(at, lies)) cloaked = true;
           }
           if (bestPart[at] === PART.drape && under) {
-            if (bestBias[at] > bias) theirs += under;
-            else mine += under;
+            if (bias >= bestBias[at]) mine += under;
+            else if (over(at, best[at])) cloaked = false;
           }
-          if (lies - mine >= best[at] - theirs) continue;
+          if (cloaked === false || (cloaked === null && lies - mine >= best[at] - theirs)) continue;
         }
         best[at] = lies;
         bestBias[at] = bias;
