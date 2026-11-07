@@ -23,7 +23,7 @@ LOOK = {
     'Steel': {'metal': (176, 176, 182), 'fit': (120, 120, 126), 'grip': (64, 40, 24), 'metallic': 0.6, 'rough': 0.35},
     'Silver': {'metal': (214, 214, 230), 'fit': (200, 200, 216), 'grip': (40, 34, 70), 'metallic': 0.7, 'rough': 0.22},
     'Elven': {'metal': (222, 218, 206), 'fit': (212, 170, 70), 'grip': (204, 192, 150), 'accent': (212, 170, 70),
-              'metallic': 0.6, 'rough': 0.25},
+              'blade': (222, 180, 82), 'metallic': 0.6, 'rough': 0.25},
     'Dwarven': {'metal': (190, 150, 60), 'fit': (170, 128, 48), 'grip': (60, 36, 22), 'metallic': 0.85, 'rough': 0.35},
     'Mithril': {'metal': (120, 150, 200), 'fit': (150, 176, 214), 'grip': (30, 40, 80), 'accent': (40, 80, 200),
                 'metallic': 0.7, 'rough': 0.25},
@@ -52,6 +52,9 @@ def palette(metal, tone=None):
            'grip': materials.plain(f'haft.{metal}', _linear(L['grip']), rough=0.7, spec=0.3)}
     out['accent'] = (materials.plain(f'edge.{metal}', _linear(L['accent']), metal=1.0, rough=0.2)
                      if 'accent' in L else out['fit'])
+    if 'blade' in L:   # a sword's blade in a colour of its own (elven gold), where its other work keeps `metal`
+        out['blade'] = materials.plain(f'steel.{metal}.blade', _linear(L['blade']), metal=L['metallic'],
+                                       rough=L['rough'], spec=0.6)
     if 'glow' in L:
         m = materials.plain(f'edge.{metal}.glow', _linear(L['glow']), rough=0.5)
         b = m.node_tree.nodes['Principled BSDF']
@@ -340,29 +343,34 @@ def _silver(P):
 
 
 def _elven(P):
+    """The Altmer's: wings of gold sweeping out from the guard, feathered in two layers, the fins' foot drawn to a
+    point down into the grip; a slim dark grip bound in crossed gold cords; and a pommel forked as a fish's tail."""
+    import materials
     obs = []
+    leather = materials.plain('haft.Elven.dark', _linear((40, 30, 22)), rough=0.7, spec=0.3)
 
-    def wing(x, s, k, path):
-        return sweep(f'sword_wing{k}_{s}', [(px * x, 0.0, pz) for px, pz in path], section('lens', 0.011, 0.0055, 16),
-                     P['fit'], up=(0, 1, 0), scale=lambda t: (1 - 0.82 * t ** 1.3, 1 - 0.6 * t), point=True)
-    for x, s in ((1.0, 'R'), (-1.0, 'L')):   # layered wings sweeping up beside the blade, the upper the longer
-        obs.append(wing(x, s, 1, [(0.008, 0.032), (0.04, 0.038), (0.066, 0.056), (0.082, 0.082), (0.088, 0.11)]))
-        obs.append(wing(x, s, 2, [(0.006, 0.025), (0.036, 0.026), (0.056, 0.036), (0.068, 0.054)]))
-    obs.append(block('sword_guard', (0, 0, 0.03), (0.03, 0.026, 0.02), P['fit'], bevel=0.45))
-    for y, s in ((-0.0115, 'F'), (0.0115, 'B')):   # a leaf climbing the blade from the guard on each face
-        leaf = [(0.012 * math.sin(math.pi * t) * (1 - 0.3 * t), 0.036 + 0.05 * t) for t in np.linspace(0, 1, 9)]
-        outline = leaf + [(-x, z) for x, z in reversed(leaf[1:-1])]
-        obs.append(sweep(f'sword_leaf_{s}', [(0, y - 0.001, 0.0), (0, y + 0.001, 0.0)], outline, P['accent'],
-                         up=(0, 0, 1), smooth=False))
-    obs.append(grip('sword_hilt', GRIP_FOOT, 0.022, 0.0142, P['grip'], aspect=1.15, wrap='strip', pitch=0.014,
-                    depth=0.0008))
-    for x, s in ((1.0, 'R'), (-1.0, 'L')):   # a spine of gold down each edge of the grip
-        obs.append(sweep(f'sword_spine_{s}', [(0.0168 * x, 0.0, z) for z in np.linspace(GRIP_FOOT, 0.02, 12)],
-                         section('lens', 0.0022, 0.0035, 10), P['accent'], up=(1, 0, 0)))
-    obs += [collar('sword_collar_top', 0.017, 0.008, 0.0165, P['accent'], aspect=1.15),
-            collar('sword_collar_foot', GRIP_FOOT + 0.003, 0.008, 0.0165, P['accent'], aspect=1.15)]
-    obs.append(lathe('sword_pommel', [(0.006, -0.17), (0.011, -0.178), (0.016, -0.19), (0.0155, -0.204),
-                                      (0.01, -0.22), (0.004, -0.233), (0.0, -0.24)], P['fit'], sides=24))
+    for x, s in ((1.0, 'R'), (-1.0, 'L')):   # a fan of three feathers a side, from level to a little down
+        for k, (deg, length, w) in enumerate(((8.0, 0.14, 0.02), (-8.0, 0.124, 0.018), (-24.0, 0.1, 0.016))):
+            c, n = math.cos(math.radians(deg)), math.sin(math.radians(deg))
+            leaf = [(0.0, 0.0), (0.3 * length, w), (length, 0.0), (0.3 * length, -w)]
+            obs.append(_plate(f'sword_wing{k}_{s}', [(x * (0.026 + u * c - v * n), 0.044 + u * n + v * c)
+                                                       for u, v in leaf], 0.0, 0.006, P['fit'], bevel=0.15))
+    obs.append(lathe('sword_guard', [(0.0, 0.05), (0.03, 0.05), (0.03, 0.04), (0.016, 0.012), (0.013, 0.0)], P['fit'],
+                     sides=4, phase=np.pi / 4, squash=0.6, smooth=False))
+    obs.append(grip('sword_hilt', GRIP_FOOT, 0.022, 0.0142, leather, wrap='strip', pitch=0.014, depth=0.0006))
+    for hand in (1.0, -1.0):   # two gold cords wound opposite ways, crossing in diamonds down the grip
+        turns = np.linspace(0.0, 1.0, 120)
+        z = GRIP_FOOT + 0.006 + turns * (0.012 - GRIP_FOOT)
+        a = hand * 2 * np.pi * 4.5 * turns
+        path = [(0.0152 * np.cos(t), 0.0152 * np.sin(t), zz) for t, zz in zip(a, z)]
+        side = 'R' if hand > 0 else 'L'
+        obs.append(sweep(f'sword_cord_{side}', path, section('round', 0.0014, 0.0014, 8), P['fit']))
+    obs += [collar('sword_collar_top', 0.016, 0.008, 0.0165, P['fit']),
+            collar('sword_collar_foot', GRIP_FOOT + 0.002, 0.008, 0.0165, P['fit'])]
+    for x, s in ((1.0, 'R'), (-1.0, 'L')):   # the fish's tail: a prong out and down each side
+        prong = [(0.0, -0.174), (0.014, -0.177), (0.034, -0.2), (0.058, -0.222), (0.074, -0.244), (0.056, -0.241),
+                 (0.03, -0.222), (0.0, -0.208)]
+        obs.append(_plate(f'sword_pommel_{s}', [(px * x, pz) for px, pz in prong], 0.0, 0.014, P['fit'], bevel=0.12))
     return obs, 0.045
 
 

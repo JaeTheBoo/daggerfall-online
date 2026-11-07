@@ -46,6 +46,8 @@ EXTRA = {
     'fuller2_len': 0.7,
     'veins': 0.0,       # glowing veins inside each edge's bevel on both faces, this wide (m): a second material
     'groove': 0.0,      # the middle fuller's walls and floor in a darker metal of their own: it reads facing the lamp
+    'fins': 0.0,        # a fin either side wrapping the root this share of the length, flaring past the edge at its
+    'fin_out': 0.03,    # foot by `fin_out` (m), its ribs cut in the groove's metal: an Altmer blade's fletching
 }
 
 # each metal's departures from the fitted blade (values replace the fitted ones)
@@ -57,10 +59,10 @@ LOOK = {
     # straight and near parallel to a short sharp point, one clean channel down its middle near its whole length
     'Silver': {'blade_len': 0.97, 'blade_w': 0.062, 'narrow': 0.86, 'tip': 0.11, 'tip_k': 1.0, 'bevel': 0.3,
                'fuller_w': 0.26, 'fuller_d': 0.42, 'fuller_floor': 0.5, 'fuller_len': 0.9, 'groove': 1.0},
-    # Altmer: slender and leaf-curved, a fluted ridge
-    'Elven': {'blade_len': 1.02, 'blade_w': 0.05, 'narrow': 0.72, 'tip': 0.36, 'tip_k': 2.0, 'curve': 0.03,
-              'bevel': 0.45, 'leaf': 0.34, 'leaf_at': 0.6, 'ridge': 0.3, 'fuller_w': 0.0, 'fuller_d': 0.0,
-              'fuller2_at': 0.32, 'fuller2_w': 0.09, 'fuller2_d': 0.45, 'fuller2_len': 0.75},
+    # Altmer: a straight leaf swelling past its middle to a long point, a line cut inside each edge closing near it
+    'Elven': {'blade_w': 0.056, 'narrow': 0.9, 'tip': 0.24, 'tip_k': 1.25, 'bevel': 0.3, 'leaf': 0.22, 'leaf_at': 0.6,
+              'fuller_w': 0.0, 'fuller_d': 0.0, 'fuller2_at': 0.64, 'fuller2_w': 0.07, 'fuller2_d': 0.45,
+              'fuller2_len': 0.94, 'groove': 1.0, 'fins': 0.25, 'fin_out': 0.032},
     # Dwemer: broad and straight, a raised spine, square notches cut near the point, the back clipped
     'Dwarven': {'blade_len': 0.92, 'blade_w': 0.068, 'narrow': 0.96, 'tip': 0.15, 'tip_k': 1.0, 'clip': 0.6,
                 'ridge': 0.45, 'bevel': 0.22, 'fuller_w': 0.2, 'notches': 0.32, 'notches_n': 3, 'notches_from': 0.5,
@@ -137,8 +139,10 @@ def materials(metal='Steel'):
     return ('blade',) + (('glow',) if look.get('veins') else ()) + (('blade_groove',) if look.get('groove') else ())
 
 
-def long_blade(S, metal='Steel', rows=ROWS):
-    """A blade's (vertices, triangles, material index a triangle) from its fitted shape `S`: 0 the metal, 1 its glow."""
+def long_blade(S, metal='Steel', rows=ROWS, fins=False):
+    """A blade's (vertices, triangles, material index a triangle) from its fitted shape `S`: 0 the metal, 1 its glow.
+    With `fins`, a metal's fins at its root too: the whole sword's (gear.py). First person draws the blade alone, as
+    Daggerfall's frames do, where a fin by the eye would fill the screen."""
     S = shape(S, metal)
     s = np.linspace(0.0, 1.0, rows + 1)
     halves = {1: _edge(S, s, 1), -1: _edge(S, s, -1)}
@@ -174,6 +178,7 @@ def long_blade(S, metal='Steel', rows=ROWS):
     names = materials(metal)
     dark = names.index('blade_groove') if 'blade_groove' in names else 0   # the fuller's wall and floor where it is
     cut = np.broadcast_to(gd, s.shape) > 0
+    cut2 = np.broadcast_to(g2, s.shape) > 0
     for sx, sy in ((1, -1), (-1, -1), (-1, 1), (1, 1)):
         q = quarter(halves[sx])
         for j, ((ax, ay), (bx, by)) in enumerate(zip(q, q[1:])):
@@ -187,7 +192,9 @@ def long_blade(S, metal='Steel', rows=ROWS):
             for i in range(rows):
                 p = base + 2 * i
                 quads.append((p, p + 1, p + 3, p + 2) if flip else (p, p + 2, p + 3, p + 1))
-                qmat.append(dark if j >= len(q) - 3 and (cut[i] or cut[i + 1]) else 0)
+                inline = S['fuller2_at'] and 2 <= j <= 4   # a groove beside the middle: its walls and floor
+                cuts = (j >= len(q) - 3 and (cut[i] or cut[i + 1])) or (inline and (cut2[i] or cut2[i + 1]))
+                qmat.append(dark if cuts else 0)
     # the root's end closed, so a blade cut off at the screen's foot never shows its inside
     ring = []
     for sx, sy in ((1, -1), (-1, -1), (-1, 1), (1, 1)):
@@ -224,4 +231,51 @@ def long_blade(S, metal='Steel', rows=ROWS):
                           for i in range(rows) if span[i] and span[i + 1]], dtype=np.int64)
             tris += [q[:, [0, 1, 2]], q[:, [0, 2, 3]]]
             mats.append(np.ones(2 * len(q), dtype=np.int64))
+    if fins and S['fins']:   # each side's fin a slab a little thicker than the blade, its ribs raised a hair off a face
+        L, out, t = S['blade_len'], S['fin_out'], float(ht[0]) * 1.3
+        edge = lambda side, f: float(np.interp(f, s, halves[side]))   # noqa: E731
+        for sx in (1, -1):
+            hw0, f = edge(sx, 0.0), S['fins']   # its foot a rounded lobe curling in under the root to meet the other's,
+            pts = [(0.004, -0.022 * L), (hw0 + 0.3 * out, -0.01 * L), (hw0 + 0.9 * out, 0.02 * L),   # drawn to a point
+                   (hw0 + out, 0.05 * L), (hw0 + 0.78 * out, 0.11 * L), (edge(sx, 0.7 * f) + 0.25 * out, 0.7 * f * L),
+                   (edge(sx, f) + 0.15 * out, f * L), (0.5 * edge(sx, 0.72 * f), 0.72 * f * L), (0.012, 0.35 * f * L)]
+            pts = [(sweep[0] + sx * x, zz) for x, zz in pts]
+            v, t_ = _slab(pts, -t, t)
+            tris.append(t_ + sum(len(x) for x in verts))
+            verts.append(v)
+            mats.append(np.zeros(len(t_), dtype=np.int64))
+            for k in range(5):   # its barbs, slanting down and out from its middle to its outer edge, on both faces
+                zk = (0.16 + 0.16 * k) * f * L
+                a = (sweep[0] + sx * 0.3 * edge(sx, zk / L), zk)
+                b = (sweep[0] + sx * (edge(sx, max(zk / L - 0.05, 0.0)) + out * (0.85 - 0.15 * k)), zk - 0.05 * L)
+                for sy in (1, -1):
+                    v, t_ = _rib(a, b, 0.0026, sy * t, sy * (t + 0.0012))
+                    tris.append(t_ + sum(len(x) for x in verts))
+                    verts.append(v)
+                    mats.append(np.full(len(t_), dark, dtype=np.int64))
+        for sy in (1, -1):   # a spine down the middle of the fins, rounded, from the guard up between them
+            v, t_ = _rib((sweep[0], 0.0), (sweep[0], 0.8 * S['fins'] * L), 0.011, sy * t, sy * (t + 0.0028))
+            tris.append(t_ + sum(len(x) for x in verts))
+            verts.append(v)
+            mats.append(np.zeros(len(t_), dtype=np.int64))
     return np.concatenate(verts), np.concatenate(tris), np.concatenate(mats)
+
+
+def _slab(pts, y0, y1):
+    """A plate of outline `pts` (x, z), from y0 to y1: its two faces fanned from their middle and its sides."""
+    n, c = len(pts), np.mean(pts, axis=0)
+    ring = np.array([[x, 0.0, zz] for x, zz in pts])
+    lo, hi = ring.copy(), ring.copy()
+    lo[:, 1], hi[:, 1] = y0, y1
+    v = np.vstack([lo, hi, [[c[0], y0, c[1]], [c[0], y1, c[1]]]])
+    t = [(2 * n, (k + 1) % n, k) for k in range(n)] + [(2 * n + 1, n + k, n + (k + 1) % n) for k in range(n)]
+    t += [(k, (k + 1) % n, n + (k + 1) % n) for k in range(n)] + [(k, n + (k + 1) % n, n + k) for k in range(n)]
+    return v, np.array(t, dtype=np.int64)
+
+
+def _rib(a, b, w, y0, y1):
+    """A thin raised strip from `a` to `b` (x, z), `w` wide, standing from y0 to y1."""
+    d = np.array(b, dtype=float) - np.array(a, dtype=float)
+    nrm = np.array([-d[1], d[0]]) / max(np.linalg.norm(d), 1e-9) * w / 2
+    a, b = np.array(a, dtype=float), np.array(b, dtype=float)
+    return _slab([tuple(a + nrm), tuple(b + nrm), tuple(b - nrm), tuple(a - nrm)], min(y0, y1), max(y0, y1))

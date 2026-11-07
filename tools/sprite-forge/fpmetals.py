@@ -37,8 +37,13 @@ GROOVE = 0.16   # a fuller's darker metal (blades.py `groove`): its grey, the bl
 # a metal's own way in a weapon's records: a record's roll turned from the fitted one (`turn`: the idle's flat toward
 # the eye, so a design on it shows, where Daggerfall's idle holds the blade near edge on), a record's own light, and the
 # brightest grey its metal is graded to (`cap`: silver's dye makes the top grey a pale yellow, so a broad lit face would
-# flatten into one yellow patch; capped, it shades to the white below it)
-OWN = {'longblade': {'Silver': {'turn': {'0:0': 72.0}, 'light': {'0': {'exposure': -0.6}}, 'cap': 197}}}
+# flatten into one yellow patch; capped, it shades to the white below it), or its own colours by brightness (`gold`:
+# elven's armour's, armour.py ELVEN_GOLD, never grey, so Daggerfall's silver-white elven dye never touches it, and
+# reached at the blade's brightnesses (GOLD_AT): a lamp-lit blade spans less than a plate under the sun, and on the
+# plate's scale it would sit in the umber shade)
+GOLD_AT = [28.0, 55.0, 80.0, 104.0, 126.0, 146.0, 164.0, 180.0, 194.0, 206.0, 214.0, 220.0]
+OWN = {'longblade': {'Silver': {'turn': {'0:0': 72.0}, 'light': {'0': {'exposure': -0.6}}, 'cap': 197},
+                     'Elven': {'gold': True, 'turn': {'0:0': 72.0}, 'light': {'0': {'exposure': -0.6}}}}}
 
 
 GLOW = (1.0, 0.42, 0.06)   # a daedric vein's light: past any lamp's, and never grey, so no dye touches it
@@ -176,11 +181,18 @@ def main():
                     fpforge.FIT[key] = {**fpforge.FIT[key], 'roll': roll}
                 for key, light in own.get('light', {}).items():
                     fpstage.RECORD_LIGHT[key] = {**fpstage.RECORD_LIGHT.get(key, {}), **light}
+                grades = (fpforge.GRADE, *fpforge.RECORD_GRADE.values(), *fpforge.FRAME_GRADE.values())
                 if 'cap' in own:
-                    for grade in (fpforge.GRADE, *fpforge.RECORD_GRADE.values(), *fpforge.FRAME_GRADE.values()):
+                    for grade in grades:
                         for g in grade.values():
                             if 'lum' in g:
                                 g['lum'] = [g['lum'][0], [min(v, own['cap']) for v in g['lum'][1]]]
+                if own.get('gold'):
+                    import bpy  # noqa: F401  (mathutils, which armour.py's anatomy needs, comes with it)
+                    import armour
+                    for grade in grades:
+                        if 'blade' in grade:
+                            grade['blade'] = {**grade['blade'], 'colours': [GOLD_AT, armour.ELVEN_GOLD[1]]}
                 return spec
             fpforge.load = owned
         try:

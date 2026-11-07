@@ -120,15 +120,16 @@ def build_sword(M, metal='Steel'):
     obs = metals.hilt(metal, P)
     top = metals.TOPS[metal]
     # steel at the first-person forge's own rows, so its blade is that forge's to the vertex
-    v, faces, mats = blades.long_blade(blade_shape(), metal, rows=fpmodel.ROWS if metal == 'Steel' else blades.ROWS)
+    v, faces, mats = blades.long_blade(blade_shape(), metal, rows=fpmodel.ROWS if metal == 'Steel' else blades.ROWS,
+                                       fins=True)
     me = bpy.data.meshes.new('sword_blade')
     me.from_pydata((v + (0.0, 0.0, top)).tolist(), [], faces.tolist())
-    me.materials.append(M['steel'] if metal == 'Steel' else P['metal'])
+    me.materials.append(M['steel'] if metal == 'Steel' else P.get('blade', P['metal']))
     if 'glow' in P:
         me.materials.append(P['glow'])
     if 'blade_groove' in blades.materials(metal):   # its fuller in a darker metal, as the first-person blade's is
         L = metals.LOOK[metal]
-        dark = metals._linear(tuple(0.55 * c for c in L['metal']))
+        dark = metals._linear(tuple(0.55 * c for c in L.get('blade', L['metal'])))
         me.materials.append(materials.plain(f'steel.{metal}.groove', dark, metal=L['metallic'], rough=L['rough'],
                                             spec=0.6))
     me.polygons.foreach_set('material_index', mats.tolist())
