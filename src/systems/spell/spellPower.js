@@ -86,14 +86,16 @@ export const PVE_CAST_STAFF_PER_SKILL = 1.75;
 export function staffInHand(entity) {
   const slots = entity?.equip?.slots;
   if (!slots) return false;
-  return [EQUIP_SLOTS.RightHand, EQUIP_SLOTS.LeftHand].some((s) => slots[s]?.group === 'Weapons' && slots[s].templateIndex === WEAPONS.Staff);
+  return [EQUIP_SLOTS.RightHand, EQUIP_SLOTS.LeftHand].some(
+    (slot) => slots[slot]?.group === 'Weapons' && slots[slot].templateIndex === WEAPONS.Staff,
+  );
 }
 /** The most one landing of MY damage spell takes from `target` before spellPowerMult; Infinity where the hold does not
  *  apply (offline, a foe's or a peer's spell, a player target - PvP keeps its own). */
 export function pveCastHold(caster, target, { online = isOnlinePage(), school = SKILLS.Destruction } = {}) {
   if (!online || !ownSpellAt(caster, target)) return Infinity;
-  const per = staffInHand(caster) ? PVE_CAST_STAFF_PER_SKILL : PVE_CAST_PER_SKILL;
-  return Math.max(1, per * Math.max(0, skillValue(caster, school) || 0));
+  const perPoint = staffInHand(caster) ? PVE_CAST_STAFF_PER_SKILL : PVE_CAST_PER_SKILL;
+  return Math.max(1, perPoint * Math.max(0, skillValue(caster, school) || 0));
 }
 
 const _power = new Map();

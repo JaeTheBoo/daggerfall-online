@@ -207,7 +207,10 @@ export const kitSchool = (id, pick = 0) => effectSchool(kitEffects(id, pick ?? 0
  * a fallen party member's body within RESURRECT_REACH (scenes/hostMagic.js fallenInReach); every other spell is CasterOnly,
  * given to the party member under the crosshair within PVP_KIT.reachM (`pvpReach`, scenes/hostMagic.js), else to me.
  */
-export function kitSpell(slot, { skill = 0, level = 1, maxHealth = 0, maxMagicka = 0, castPer = PVP_CAST_PER_SKILL } = {}) {
+export function kitSpell(
+  slot,
+  { skill = 0, level = 1, maxHealth = 0, maxMagicka = 0, castPer = PVP_CAST_PER_SKILL } = {},
+) {
   const s = kitSlotOf(slot);
   const damage = s.id === 'damage',
     rez = s.id === 'resurrect';

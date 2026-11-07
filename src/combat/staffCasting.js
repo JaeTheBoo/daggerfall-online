@@ -10,9 +10,9 @@ import { staffInHand } from '../systems/spell/spellPower.js';
 export const STAFF_CAST_COST_CUT = 0.25;
 
 /** The cost door: a damage spell, online, cast with a staff in hand (the PvP bar's Damage too). */
-export function staffCastCost(entity, sp, spell, { online = isOnlinePage() } = {}) {
-  if (!online || !staffInHand(entity) || !spell?.effects?.some(isDamageHealthEffect)) return sp;
-  return sp * (1 - STAFF_CAST_COST_CUT);
+export function staffCastCost(entity, cost, spell, { online = isOnlinePage() } = {}) {
+  if (!online || !staffInHand(entity) || !spell?.effects?.some(isDamageHealthEffect)) return cost;
+  return cost * (1 - STAFF_CAST_COST_CUT);
 }
 
 export const STAFF_CAST_MOD = 'staff-cast';
