@@ -14,13 +14,13 @@ import { fistRecordLook } from './fistArmour.js';
 /** Each bow template's type, as its layers are named. */
 export const BOW_TYPES = Object.freeze({ [WEAPONS.Long_Bow]: 'Long', [WEAPONS.Short_Bow]: 'Short' });
 /** The hands' layer: alone, the leather glove with nothing worn over it; with a set's name after it, that set's. */
-export const HANDS = 'Hands';
+export const HANDS_LAYER = 'Hands';
 /** The armour sets the hands are drawn in (fistArmour.js armourSetOf's names), and the guilds' own. */
 export const HAND_SETS = Object.freeze(['Leather', 'Chain', ...MATERIAL_NAMES, ...GUILD_SETS]);
 /** Every layer of the bow's frames, as the studio lists them: each type in each metal, and the hands in each set. */
 export const BOW_LAYERS = Object.freeze([
   ...Object.values(BOW_TYPES).flatMap((type) => MATERIAL_NAMES.map((metal) => `${type}${metal}`)),
-  HANDS, ...HAND_SETS.map((set) => `${HANDS}${set}`),
+  HANDS_LAYER, ...HAND_SETS.map((set) => `${HANDS_LAYER}${set}`),
 ]);
 
 /** A bow item's own layer (`LongIron`), or null for anything not a bow (and a metal past the forge's). */
@@ -43,7 +43,7 @@ export function bowLookOf(item, armour = null) {
   const material = item.material ?? 0;
   const dye = material === WEAPON_MATERIALS.Steel ? null : weaponDyeColor(material);
   const hand = armour ? fistRecordLook(armour, 0) : null;   // a punch's record: the gauntlets', never the boots'
-  const over = { set: `${HANDS}${hand?.set ?? ''}`, dye: hand?.dye ?? null };
+  const over = { set: `${HANDS_LAYER}${hand?.set ?? ''}`, dye: hand?.dye ?? null };
   return () => ({ set, dye, over });
 }
 

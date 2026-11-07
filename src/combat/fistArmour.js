@@ -8,11 +8,12 @@ import { EQUIP_SLOTS } from '../systems/equip.js';
 import { isChain, isLeather, plateMetal } from '../systems/armorMaterials.js';
 import { armorDyeColor } from '../systems/item/itemDye.js';
 import { MATERIAL_NAMES } from '../systems/item/itemInfo.js';
+import { GAUNTLETS_TEMPLATE } from './technique/techniqueRoster.js';
 
 /** WEAPON10.CIF's kicks (StrikeDown, StrikeLeft, StrikeUp); every other record is a punch. */
 export const KICK_RECORDS = Object.freeze([1, 3, 6]);
-/** The item templates whose sets the fists and the kicks show. */
-export const GAUNTLETS_TEMPLATE = 103;
+/** The item templates whose sets the fists and the kicks show (the gauntlets' the technique roster's own). */
+export { GAUNTLETS_TEMPLATE };
 export const BOOTS_TEMPLATE = 108;
 
 /**

@@ -11,8 +11,8 @@
   {
     "name": "BOWLOOK-gauntlets-ignored",
     "file": "src/combat/bowLook.js",
-    "old": "const over = { set: `${HANDS}${hand?.set ?? ''}`, dye: hand?.dye ?? null };",
-    "new": "const over = { set: HANDS, dye: null };",
+    "old": "const over = { set: `${HANDS_LAYER}${hand?.set ?? ''}`, dye: hand?.dye ?? null };",
+    "new": "const over = { set: HANDS_LAYER, dye: null };",
     "tests": [
       "test/combat/bowlook.test.js"
     ]

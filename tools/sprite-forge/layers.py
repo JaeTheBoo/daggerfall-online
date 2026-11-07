@@ -814,7 +814,7 @@ def main():
         own = beastfolk.own_cells(works, cell, root) if args.set == 'beast' else {}
         for name, rows in works.items():
             rgba, zimg = strip(rows, *own.get(name, (cell, root)))
-            if name in own:   # drawn past the animation's cell: a cell of its own, round it (forgeLayers.js `cellOf`)
+            if name in own:   # drawn past the animation's cell: a cell of its own, round it (forgeLayers.js `layerCellOf`)
                 index['bodies'][args.body].setdefault('cells', {}).setdefault(name, {})[anim] = {
                     'frames': ANIMS[anim], 'cell': own[name][0], 'root': own[name][1]}
             stage.write_png(os.path.join(out, f'{name}_{anim}.png'), rgba)

@@ -16,13 +16,13 @@ import { MATERIAL_NAMES } from '../systems/item/itemInfo.js';
 import { shieldTextureName } from './shieldWidget.js';
 import { SHIELD_ARCHIVE_SIZES } from './shieldWidgetAssets.js';
 import { SPRITE_ARCHIVE } from '../systems/handheldTorches.js';
+import { HANDS_LAYER } from './bowLook.js';
 
-/** Handheld Torches' sprite archive and its torch record (systems/handheldTorches.js SPRITE_ARCHIVE). */
-export const TORCH_ARCHIVE = SPRITE_ARCHIVE;
+/** The torch's record in Handheld Torches' sprite archive (systems/handheldTorches.js SPRITE_ARCHIVE). */
 export const TORCH_RECORD = 0;
 /** The held thing's own layers, and the hands' (alone the leather glove; a set's name after it, that set's). */
 export const TORCH_LAYER = 'Torch';
-export const HANDS = 'Hands';
+export { HANDS_LAYER };
 /** The mod's torch frame's size: a forged frame of any other size is not worn. */
 export const TORCH_SIZE = Object.freeze({ width: 90, height: 205 });
 
@@ -34,7 +34,7 @@ export const TORCH_SIZE = Object.freeze({ width: 90, height: 205 });
  */
 export function heldHandsLook(armour) {
   const hand = armour ? fistRecordLook(armour, 0) : null;
-  return { layer: `${HANDS}${hand?.set ?? ''}`, dye: hand?.dye ?? null };
+  return { layer: `${HANDS_LAYER}${hand?.set ?? ''}`, dye: hand?.dye ?? null };
 }
 
 /** What a held sprite is cached by: the hands' layer and dye. @param {{ layer: string, dye: number | null }} hands */
@@ -72,8 +72,8 @@ export function torchSprites({ palette, slots, fallback, ask = forgeHeldPicture 
       if (record !== TORCH_RECORD) return fallback(record, frame);
       const look = hands();
       const [own, over] = await Promise.all([
-        Promise.resolve(ask(TORCH_ARCHIVE, record, frame, TORCH_LAYER)).catch(() => null),
-        Promise.resolve(ask(TORCH_ARCHIVE, record, 0, look.layer)).catch(() => null),   // the hand holds still
+        Promise.resolve(ask(SPRITE_ARCHIVE, record, frame, TORCH_LAYER)).catch(() => null),
+        Promise.resolve(ask(SPRITE_ARCHIVE, record, 0, look.layer)).catch(() => null),   // the hand holds still
       ]);
       const laid = layHeld(own, over, palette, TORCH_SIZE, { hands: look.dye });
       return laid ? { ...laid, key: `forge:${heldHandsKey(look)}` } : fallback(record, frame);

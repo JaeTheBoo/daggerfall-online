@@ -49,7 +49,7 @@ export function layersOf(look, anim, looks = LOOKS) {
 
 /** A layer's cell and root in `anim`: its own where the index gives it one (a beast's body, drawn past the bare
  *  body's cell), else the animation's. */
-export function cellOf(looks, body, layer, anim) {
+export function layerCellOf(looks, body, layer, anim) {
   const own = looks.bodies[body];
   return own.cells?.[layer]?.[anim] ?? own.anims[anim];
 }
@@ -58,7 +58,7 @@ export function cellOf(looks, body, layer, anim) {
 export function lookCell(look, anim, looks = LOOKS) {
   let left = 0, top = 0, right = 0, low = 0;
   for (const layer of ['body', ...layersOf(look, anim, looks)]) {
-    const { cell, root } = cellOf(looks, look.body, layer, anim);
+    const { cell, root } = layerCellOf(looks, look.body, layer, anim);
     left = Math.max(left, root[0]);
     top = Math.max(top, root[1]);
     right = Math.max(right, cell[0] - root[0]);
@@ -140,7 +140,7 @@ export async function composeFrame(look, anim, view, key, canvas, place, strip, 
   for (const layer of layersOf(look, anim, looks)) {
     const [colour, depth] = await Promise.all([strip(layerPath(look.body, layer, anim)), strip(layerPath(look.body, layer, anim, true))]);
     if (!colour || !depth) continue;
-    const { cell: [cellW, cellH], root } = cellOf(looks, look.body, layer, anim);
+    const { cell: [cellW, cellH], root } = layerCellOf(looks, look.body, layer, anim);
     const dx = root[0] - place[0], dy = root[1] - place[1];   // a canvas pixel's place in the layer's cell
     const bias = biasOf(layer, looks), cover = coverOf(layer, looks);
     const target = metal.has(layer) ? DYE_TARGETS.WeaponsAndArmor : DYE_TARGETS.Clothing;

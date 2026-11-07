@@ -80,7 +80,7 @@ const CHOP_FRAMES = 5;
  *  side, so a thick trunk takes the blow earlier in the swing than a thin one. */
 export const TRUNK_R = Object.freeze({ share: 0.035, min: 0.12, max: 0.9 });
 /** A tree's trunk half-width (`entry` its pixel's, for its forest's flat): a jungle tree's measured, else its height's. */
-export function trunkRadius(n, entry = null) {
+export function treeTrunkRadius(n, entry = null) {
   const f = n?.flat;
   const clamp = (r) => Math.max(TRUNK_R.min, Math.min(TRUNK_R.max, r));
   if (f?.jungle != null && JUNGLE_MEASURES[f.jungle]) return clamp(JUNGLE_MEASURES[f.jungle].trunk * (f.js ?? 1));
@@ -271,7 +271,7 @@ export function treeKind({ book, renderer = null, flatBatchAabb = null, getTextu
         }),
         harvest: plan.harvest, tool: foragingToolIn(entity, FT.WoodAxe), profession: 'logging', label: '',
         material: n.material,   // AUDIT BAG1 B4: the logs the tree is, for the held count
-        trunk: trunkRadius(n, ctx.entry),   // the edge stops at its side
+        trunk: treeTrunkRadius(n, ctx.entry),   // the edge stops at its side
         // its edge onto the trunk while a chop is in the air; at rest the axe stands where it rests
         hand: (a) => (a.tool ? { ...AXE_HAND, ...axeHandFrame(a.act.swing), ...(a.act.swing > 0 ? { swing: a.act.swing, target: { at: a.world, r: a.trunk } } : {}) } : null),
       };

@@ -671,7 +671,7 @@ of it. A boot keeps its own shape over the raised heel.
 
 A beast draws past the bare body's cell: its ears rise over the top and its tail reaches past a side. So each beast
 layer has a cell of its own in each animation, the animation's grown round every frame it draws (`beastfolk.py`
-`own_cells`, `forgeLooks.json` `cells`). A frame places each layer by its own root (`forgeLayers.js` `cellOf`). A
+`own_cells`, `forgeLooks.json` `cells`). A frame places each layer by its own root (`forgeLayers.js` `layerCellOf`). A
 look's canvas for the forge's own animations holds every layer it stacks (`lookCell`).
 
 ## The forge's own animations

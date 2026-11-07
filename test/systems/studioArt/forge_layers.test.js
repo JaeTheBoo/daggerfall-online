@@ -23,7 +23,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { writePng, readPng } from '../../../tools/pngIO.mjs';
 import LOOKS from '../../../src/systems/studioArt/forgeLooks.json' with { type: 'json' };
-import { forgeLayerFile, layerPath, layersOf, cellOf, composeFrame, forgeLookEntries, dyeRamp, LAYER_DIR, PART, ordersMeet } from '../../../src/systems/studioArt/forgeLayers.js';
+import { forgeLayerFile, layerPath, layersOf, layerCellOf, composeFrame, forgeLookEntries, dyeRamp, LAYER_DIR, PART, ordersMeet } from '../../../src/systems/studioArt/forgeLayers.js';
 import { DYE_COLORS, DYE_TARGETS, getDyeColorTable } from '../../../src/characters/dyes.js';
 import { FORGE_MOVES_ARCHIVE, FORGE_MOVES_SCALE, hasForgeMove } from '../../../src/systems/studioArt/forgeMoves.js';
 import { installStudioArt, studioUrl, _resetStudioArt, STUDIO_INDEX, studioPaints } from '../../../src/systems/studioArt/studioArt.js';
@@ -96,7 +96,7 @@ test('FL2: each body\'s folder holds a colour strip and a depth strip for each l
     for (const [layer, anims] of Object.entries(body.layers)) {
       for (const anim of anims) {
         const { frames } = body.anims[anim];
-        const { cell } = cellOf(LOOKS, name, layer, anim);   // a beast's body: a cell of its own
+        const { cell } = layerCellOf(LOOKS, name, layer, anim);   // a beast's body: a cell of its own
         const c = readPng(readFileSync(join(folder, `${layer}_${anim}.png`)));
         const z = readPng(readFileSync(join(folder, `${layer}_${anim}_z.png`)));
         assert.deepEqual([c.width, c.height], [cell[0] * frames, cell[1] * 5], `${name} ${layer} ${anim}`);

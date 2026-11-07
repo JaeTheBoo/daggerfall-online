@@ -11,9 +11,10 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readPng, writePng } from '../../tools/pngIO.mjs';
 import {
-  HANDS, SHIELD_LAYER, SHIELD_MAKES, SHIELD_TIER_RECORDS, TORCH_ARCHIVE, TORCH_LAYER, TORCH_RECORD, TORCH_SIZE, heldHandsKey,
+  HANDS_LAYER as HANDS, SHIELD_LAYER, SHIELD_MAKES, SHIELD_TIER_RECORDS, TORCH_LAYER, TORCH_RECORD, TORCH_SIZE, heldHandsKey,
   heldHandsLook, layHeld, shieldDye, shieldLayers, shieldMake, shieldSprites, torchSprites,
 } from '../../src/combat/heldForge.js';
+import { SPRITE_ARCHIVE as TORCH_ARCHIVE } from '../../src/systems/handheldTorches.js';
 import { SHIELD_FRAMES, SHIELD_RECORDS, SHIELD_TEXTURE_COUNT, shieldTextureName } from '../../src/combat/shieldWidget.js';
 import { SHIELD_ARCHIVE_SIZES } from '../../src/combat/shieldWidgetAssets.js';
 import { GAUNTLETS_TEMPLATE, fistArmourOf } from '../../src/combat/fistArmour.js';

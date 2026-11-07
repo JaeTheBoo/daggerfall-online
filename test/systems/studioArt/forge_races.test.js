@@ -17,7 +17,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import SKINS from '../../../src/systems/studioArt/forgeRaceSkins.json' with { type: 'json' };
 import { FORGE_RACES, forgeRaceOf, raceSkinLut, raceTone, raceSkinOf } from '../../../src/systems/studioArt/forgeRaces.js';
-import { composeFrame, layerPath, layersOf, cellOf, lookCell } from '../../../src/systems/studioArt/forgeLayers.js';
+import { composeFrame, layerPath, layersOf, layerCellOf, lookCell } from '../../../src/systems/studioArt/forgeLayers.js';
 import LOOKS from '../../../src/systems/studioArt/forgeLooks.json' with { type: 'json' };
 import { RACES } from '../../../src/systems/races.js';
 
@@ -127,7 +127,7 @@ test('FR7: a beast\'s body has a cell of its own round the animation\'s, placed 
     const own = LOOKS.bodies[body];
     for (const race of ['khajiit', 'argonian']) {
       for (const anim of own.layers[`body_${race}`] ?? []) {
-        const mine = cellOf(LOOKS, body, `body_${race}`, anim), theirs = own.anims[anim];
+        const mine = layerCellOf(LOOKS, body, `body_${race}`, anim), theirs = own.anims[anim];
         assert.ok(mine.root[0] >= theirs.root[0] && mine.root[1] >= theirs.root[1], `${body} ${race} ${anim}: room over and left`);
         assert.ok(mine.cell[0] - mine.root[0] >= theirs.cell[0] - theirs.root[0], `${body} ${race} ${anim}: room right`);
         assert.ok(mine.cell[1] - mine.root[1] >= theirs.cell[1] - theirs.root[1], `${body} ${race} ${anim}: room under`);
