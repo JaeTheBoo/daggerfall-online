@@ -1,17 +1,17 @@
 """Each metal's own warhammer in first person (WEAPON07.CIF): its head's make, its collar and the fittings on its haft.
 
-Steel's is Daggerfall's (fpwarhammer.py). Each other metal is its culture's work, in the language its dagger and its
-long blade speak (fpdaggers.py, blades.py), at about Daggerfall's head's size so the fitted swings still hold it. The
-head and its sleeves are rendered grey and the game dyes them by the metal, as it dyes Daggerfall's; the bands, rivets,
-straps and studs are polished in the metal's own colours (metals.py `LOOK`), which no dye touches, and a daedric head's
-veins glow.
+Daggerfall's own is fpwarhammer.py's, the frames every metal falls back to. Steel's is a smith's dressed work, and each
+other metal is its culture's, in the language its dagger and its long blade speak (fpdaggers.py, blades.py), each at
+about Daggerfall's head's size so the fitted swings still hold it. The head and its sleeves are rendered grey and the
+game dyes them by the metal, as it dyes Daggerfall's; the bands, rivets, straps and studs are polished in the metal's
+own colours (metals.py `LOOK`), which no dye touches, and a daedric head's veins glow.
 
     python -I tools/sprite-forge/fpwarhammers.py --out public/art/studio/forge/WEAPON07 [--metals Iron,Daedric]
         [--samples 256] [--records 1,2]
 
-Writes `WEAPON07.CIF_<record>-<frame>_<Metal>.png` beside the forge's metal-less frames, which stay Daggerfall's (the
-steel's). The head's space is fpwarhammer.py's: X along the head, its striking face toward +X, Y across it, Z up the
-haft, the head's foot on the collar."""
+Writes `WEAPON07.CIF_<record>-<frame>_<Metal>.png` beside the forge's metal-less frames, which stay Daggerfall's. The
+head's space is fpwarhammer.py's: X along the head, its striking face toward +X, Y across it, Z up the haft, the
+head's foot on the collar."""
 import argparse
 import os
 import shutil
@@ -25,20 +25,21 @@ import numpy as np  # noqa: E402
 import fpwarhammer  # noqa: E402
 from fpwarhammer import HEAD, COLLAR  # noqa: E402
 
-MATS = fpwarhammer.MATS + ('hammer_accent', 'hammer_glow')
-ACCENT, GLOW = len(fpwarhammer.MATS), len(fpwarhammer.MATS) + 1
+MATS = fpwarhammer.MATS + ('hammer_accent', 'hammer_glow', 'hammer_grip')
+ACCENT, GLOW, GRIP = len(fpwarhammer.MATS), len(fpwarhammer.MATS) + 1, len(fpwarhammer.MATS) + 2
 # each metal's head surface (fpwarhammer.head_metal): how deep its dents and how far apart its mottle's two greys
 SURFACE = {
-    'Iron': (0.75, (0.38, 0.56)), 'Silver': (0.35, (0.42, 0.56)), 'Elven': (0.3, (0.44, 0.56)),
-    'Dwarven': (0.7, (0.36, 0.6)), 'Mithril': (0.3, (0.44, 0.56)), 'Adamantium': (0.6, (0.38, 0.58)),
-    'Ebony': (0.15, (0.46, 0.54)), 'Orcish': (1.6, (0.24, 0.66)), 'Daedric': (0.6, (0.36, 0.6)),
+    'Iron': (0.75, (0.38, 0.56)), 'Steel': (0.25, (0.46, 0.56)), 'Silver': (0.35, (0.42, 0.56)),
+    'Elven': (0.3, (0.44, 0.56)), 'Dwarven': (0.7, (0.36, 0.6)), 'Mithril': (0.3, (0.44, 0.56)),
+    'Adamantium': (0.6, (0.38, 0.58)), 'Ebony': (0.15, (0.46, 0.54)), 'Orcish': (1.6, (0.24, 0.66)),
+    'Daedric': (0.6, (0.36, 0.6)),
 }
-# a metal's dents and blotches, each so many to a metre, where they are coarser than steel's: iron's are the marks of
-# the smith's hammer, a few pixels across, where a finer grain greys out to speckle
-GRAIN = {'Iron': (75.0, 120.0)}
+# a metal's dents and blotches, each so many to a metre, where they are coarser than Daggerfall's: the marks of a
+# smith's hammer, a few pixels across, where a finer grain greys out to speckle
+GRAIN = {'Iron': (75.0, 120.0), 'Steel': (100.0, 160.0)}
 # a metal whose warhammer is its own from the head down: its haft's wood, dark and light, and its socket and bands
 # of the head's metal. Neither casts a shadow: under a light grazing the head they would lay a dark band across it
-HAFT = {'Iron': ((0.03, 0.017, 0.009), (0.11, 0.062, 0.03))}
+HAFT = {'Iron': ((0.03, 0.017, 0.009), (0.11, 0.062, 0.03)), 'Steel': ((0.08, 0.052, 0.03), (0.24, 0.16, 0.095))}
 
 
 # ---- the pieces: each faceted, its own corners on every face, so the forge's smooth shading leaves the faces flat
@@ -214,6 +215,79 @@ def _iron(S):
     return out + _socket(S) + _bands(S), 'socket', False
 
 
+def boss(at, side, r, h, mat, n=8):
+    """A round boss on a side of the head (`side` toward +Y or -Y) about `at`: `r` round its foot, `h` high, its top
+    flat and narrower."""
+    ring = lambda k, dy: np.array([[at[0] + np.cos(t) * r * k, at[1] + dy, at[2] + np.sin(t) * r * k]  # noqa: E731
+                                   for t in np.linspace(0.0, 2 * np.pi, n, endpoint=False)])
+    return loft([ring(1.0, 0.0), ring(0.6, side * h)], mat)
+
+
+def _helix(z0, z1, turns, girth, w, mat, n=16):
+    """A cord wound round the haft from `z0` up to `z1`, `turns` times round, `girth(z)` the haft's girth there and
+    `w` the cord's half-width: [pieces], one a step."""
+    z = np.linspace(z0, z1, int(n * turns) + 1)
+    th = np.linspace(0.0, 2 * np.pi * turns, len(z))
+    pts = [np.array([np.cos(t) * girth(h), np.sin(t) * girth(h), h]) for t, h in zip(th, z)]
+    return [strut(a, b, w, mat) for a, b in zip(pts[:-1], pts[1:])]
+
+
+def _steel(S):
+    """Smith's steel, dressed: a long block from the eye to a broad face that flares past a band, each of its sides a
+    framed panel round a boss; a long beak behind tapering in a curve to its point; a boss each side of the eye. Straps
+    run down the haft from the head to three rings close together, and below them a cord winds the haft, studded
+    where it crosses each side."""
+    L, H, D, zb = _dims(S)
+    hy, hz = 0.34 * D, 0.52 * H
+    zc = zb + hz
+    block = section('square', hy, hz)
+    face = section('chamfer', hy, hz, 0.22)
+    out = [bar(-0.13 * L, 0.36 * L, block, zc, HEAD),
+           bar(0.36 * L, 0.39 * L, block, zc, HEAD, 1.06),   # the band before the face
+           loft([across(L * x, face, zc, s) for x, s in ((0.39, 0.96), (0.45, 1.3), (0.49, 1.3), (0.5, 1.2))], HEAD)]
+    beak = section('chamfer', 0.8 * hy, 0.92 * hz, 0.3)
+    out.append(loft([across(L * x, beak, zc, s, dz * H) for x, s, dz in
+                     ((-0.12, 1.0, 0.0), (-0.22, 0.74, -0.01), (-0.34, 0.5, -0.03), (-0.48, 0.28, -0.07))]
+                    + [np.array([[-0.66 * L, 0.0, zc - 0.13 * H]])], HEAD))
+    for side in (-1.0, 1.0):
+        y = side * (hy + 0.0012)
+        x0, x1, z0, z1 = 0.1 * L, 0.33 * L, zc - 0.7 * hz, zc + 0.7 * hz   # a panel's frame, and its boss
+        corners = [(x0, y, z0), (x1, y, z0), (x1, y, z1), (x0, y, z1)]
+        out += [strut(corners[k], corners[(k + 1) % 4], 0.0026, HEAD) for k in range(4)]
+        out.append(boss(np.array([0.215 * L, y, zc]), side, 0.012, 0.004, HEAD))
+        out.append(stud(np.array([0.0, side * hy, zc]), [0.0, side, 0.0], 0.007, 0.005, HEAD))   # the eye's boss
+    return out + _dressed(S), 'socket', False
+
+
+def _dressed(S, strap=0.12, rings=(0.14, 0.158, 0.176), wound=(0.2, 0.62), turns=3.0):
+    """Steel's haft: a strap each side from the head down past the collar to a point, nailed; three rings close
+    together below; a cord wound round it below them, studded where it crosses each side."""
+    top, r0 = S['haft_len'], S['haft_r']
+    r1 = r0 * S['haft_taper']
+    zb = top + S['collar_len']
+    girth = lambda z: r0 + (r1 - r0) * np.clip(z / top, 0.0, 1.0)  # noqa: E731
+    collar = section('chamfer', 1.0, 1.0, 0.3)
+    out = [loft([up(zb - 0.006, collar, r1 * 1.25), up(zb, collar, r1 * 1.4)], COLLAR)]
+    band = section('square', 0.006, 0.0018)
+    for side in (-1.0, 1.0):
+        y = side * (r1 + 0.0012)
+        out.append(loft([up(zb, band, y=y), up(zb - strap + 0.014, band, y=y), np.array([[0.0, y, zb - strap]])],
+                        COLLAR))
+        out.append(stud(np.array([0.0, side * (r1 + 0.003), zb - strap * 0.6]), [0.0, side, 0.0], 0.004, 0.003,
+                        COLLAR))
+    sec = section('chamfer', 1.0, 1.0, 0.35)
+    for d in rings:
+        g = girth(zb - d) * 1.18
+        out.append(loft([up(zb - d - 0.006, sec, g), up(zb - d + 0.006, sec, g)], COLLAR))
+    lo, hi = zb - wound[1], zb - wound[0]
+    out += _helix(lo, hi, turns, lambda z: girth(z) * 1.02, 0.0022, GRIP)
+    for k in range(int(turns * 2)):   # a stud where the cord crosses each side
+        z = lo + (hi - lo) * (k + 0.5) / (turns * 2)
+        side = 1.0 if k % 2 == 0 else -1.0
+        out.append(stud(np.array([0.0, side * girth(z), z]), [0.0, side, 0.0], 0.0035, 0.003, COLLAR))
+    return out
+
+
 def _silver(S):
     """Slim and ornate: a chamfered bar, a round boss for its face, a short faceted point behind, an engraved band at
     each of the bar's ends, and a slender spike on top."""
@@ -346,7 +420,7 @@ def _daedric(S):
     return out, 'banded', False
 
 
-DESIGNS = {'Iron': _iron, 'Silver': _silver, 'Elven': _elven, 'Dwarven': _dwarven, 'Mithril': _mithril,
+DESIGNS = {'Iron': _iron, 'Steel': _steel, 'Silver': _silver, 'Elven': _elven, 'Dwarven': _dwarven, 'Mithril': _mithril,
            'Adamantium': _adamantium, 'Ebony': _ebony, 'Orcish': _orcish, 'Daedric': _daedric}
 METALS = tuple(DESIGNS)
 GLOW_STRENGTH = 0.035
@@ -378,7 +452,9 @@ def palette(metal):
         b.inputs['Emission Color'].default_value = (*lin(L['glow']), 1)
         b.inputs['Emission Strength'].default_value = GLOW_STRENGTH
     grain = [GRAIN[metal]] if metal in GRAIN else []
-    out = {'hammer_head': fpwarhammer.head_metal(dents, mottle, *grain), 'hammer_accent': accent, 'hammer_glow': glow}
+    grip = _diffuse(materials.plain('hammer_grip', lin(L['grip']), rough=0.7))
+    out = {'hammer_head': fpwarhammer.head_metal(dents, mottle, *grain), 'hammer_accent': accent, 'hammer_glow': glow,
+           'hammer_grip': grip}
     if metal in HAFT:
         out['haft'] = fpwarhammer.shadowless(fpwarhammer.haft_wood(*HAFT[metal]))
         out['hammer_collar'] = fpwarhammer.shadowless(fpwarhammer.head_metal(dents, mottle, *grain,

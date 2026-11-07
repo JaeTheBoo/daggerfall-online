@@ -10,8 +10,8 @@
 //   - the studio: a metal's own frame for that metal, the shared one for a metal without its own
 //   - the ask: the forge's frames of a file are asked with the weapon's metal
 //   - (ARENA2) the loader asks the forge for the equipped weapon's metal
-//   - the warhammer: each metal but steel has its own head (tools/sprite-forge/fpwarhammers.py) in a frame for each of
-//     WEAPON07.CIF's, at its size, edges hard, the head grey for the dye, its own outline
+//   - the warhammer: each metal, steel too, has its own head (tools/sprite-forge/fpwarhammers.py) in a frame for each
+//     of WEAPON07.CIF's, at its size, edges hard, the head grey for the dye, its own outline; Daggerfall's is shared
 //
 // The pictures the tests make are their own (tools/pngIO.mjs): no game data.
 import '../modsOff.js';
@@ -332,13 +332,13 @@ test('M4 (ARENA2): the first-person weapon asks the forge for the equipped blade
   }
 });
 
-test('M5: each metal but steel has its own warhammer in a frame for each of WEAPON07\'s, at its size, hard-edged, the head grey for the dye', () => {
+test('M5: each metal, steel too, has its own warhammer in a frame for each of WEAPON07\'s, at its size, hard-edged, the head grey for the dye', () => {
   const hammers = join(root, 'public/art/studio/forge/WEAPON07');
   const spec7 = JSON.parse(readFileSync(join(root, 'tools/sprite-forge/specs/WEAPON07.json'), 'utf8'));
   const frames7 = spec7.records.flatMap((rec, r) => Array.from({ length: rec.frames }, (_, f) => `${spec7.archive}_${r}-${f}`));
   const own = readdirSync(hammers).filter((n) => forgeCifFile(`forge/WEAPON07/${n}`)?.metal);
-  assert.equal(own.length, SHAPED.length * frames7.length, 'one frame a metal for each of the file\'s');
-  for (const metal of SHAPED) {
+  assert.equal(own.length, MATERIAL_NAMES.length * frames7.length, 'one frame a metal for each of the file\'s');
+  for (const metal of MATERIAL_NAMES) {
     let differs = 0, greys = 0;
     for (const name of frames7) {
       const at = `${name}_${metal}`;
