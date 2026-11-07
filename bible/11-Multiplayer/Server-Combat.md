@@ -208,6 +208,8 @@ from `src/systems/dungeon/roomEncounters.js`, the one module both sides import:
 - **The asker.** Fewer than `ASKER_STANDING_MAX` (2) of the account's own are held. A rest breaks at its first
   encounter, so an honest player has one standing, and a second lets one who ran from it rest again.
 - **The gap.** One ask a `REST_ASK_GAP_MS` for each account (`restAskDue`). A refused ask spends no gap.
+- **The number.** The room has numbered fewer than `GS_LOOT_NUMBER_MAX` encounters, the most a loot key holds
+  (`src/net/gsWire.js`). Of asks built at once past it, the first stands.
 
 A refused ask is counted for the seat's leave line, as a refused blow is, and logged once a gap.
 
@@ -562,10 +564,14 @@ loot works as it does in any room.
 **The terms.** `game-server/src/loot.js` `RoomLoot` mints each container's terms, `{ g, lv, n, tm }`. A pile's
 are minted when the layout stands (`laidOut`), and a body's when its foe dies (`fell`). `g` and `tm` are the wall
 clock, so no two lives of a container share a name. `lv` is the level over every seat in the room
-(`roomBaseLevel`). `n` is the count of seats that fought the foe (`foeFighters`), at most 8. A foe that stands
-again takes its body with it (`rose`). At each respawn sweep (`sweep`), a pile that stood empty past the
-dungeon's respawn time gets new terms, and the body of an encounter the room let go is dropped. No client mints
-terms for a container the server owns.
+(`roomBaseLevel`). `n` is the count of seats that fought the foe (`foeFighters`), at most 8. A body lies where
+the client lays its corpse, on the floor under the foe (`floorLanding`), so a flyer killed in the air is looted
+from the floor. A foe that stands again takes its body with it (`rose`). No client mints terms for a container
+the server owns.
+
+**The sweep.** A pile left empty past the respawn time gets new terms at each sweep (`sweep`). The time runs
+from its last take. A pile its room's keep brought back has no base yet, so the sweep rolls it once to see that
+it is empty. At each sweep, the body of an encounter the room let go is dropped too.
 
 **The base.** A container's base is rolled once, the first time a seat opens it or claims from it. The roll is
 `src/scenes/roomBaseRoll.js` `rollContainerBase`, which each client calls too. It runs on dice seeded by the
@@ -578,13 +584,22 @@ client's list, piece for piece.
 
 **A take.** A client's take goes up the server's socket as a `claim` frame. The frame holds the room word the
 client would say to the room's host (`claimWord`), and `readGsClaim` reads it. The server judges each claim in the
-order it came, by the room's own rule (`judgeRoomClaim`), and makes three checks of its own (`refusal`):
+order it came, by the room's own rule (`judgeRoomClaim`), and makes four checks of its own (`refusal`):
 
 - The seat stands: its shadow is anchored.
+- The server trusts where it stands: no jump or first placement put it there under `SETTLE_MS` ago, and a
+  checked batch has moved it since (`unsettled`). Else the claim is refused as `placed`.
 - The seat is within the container's activation distance plus `LOOT_REACH_SLACK_M`, and within `LOOT_UP_M`
   above or below it.
 - The seat has a clear line to the container: a ray from its chest, `LOOT_EYE_M` over its feet, to `LOOT_SIGHT_M`
   over the container's feet meets no wall.
+
+**The jump bank.** The shadow (`game-server/src/shadow.js`) takes an anchor longer than `JUMP_M` as a jump: a
+load, a teleport, a respawn. It judges a jump by the bank alone, `JUMP_BANK` jumps and one more each
+`JUMP_REFILL_MS`, and checks no wall and no speed on it. So a client could say it stood at a pile and then back
+where it was. The second check stops that. An honest client sends a batch each update, so it can loot about a
+second after it arrives. A seat that jumps to a pile must stand there, in the open, for that second, and spends
+the bank. A jump the bank refuses puts the body back, and it stays trusted where it was.
 
 The server refuses a put, a claim on old terms and a claim on a base with another signature. It keys each claim
 by the seat's account and realm character, never by the claim's id, so one seat's ids reach nothing of another's.
@@ -599,6 +614,11 @@ container the server owns. The words go out once a tick (`flush`), only for what
 seat's claims ride its own words alone (`y`). So do the ids of the pieces granted it (`u`), which never come after
 their verdicts. A seat that joins gets every container's word.
 
+**A fault.** The client leaves a malformed word, bonus list or id out of a `loot` frame, and the rest stand
+(`readGsLoot`). On the server, a word that throws leaves its container unsaid, and a flush that throws drops
+what the tick owed. A sweep's roll that throws mints nothing, and the sweep goes on. The log hears of each at most
+once each `LOOT_FAULT_LOG_MS`, with the count, and the foes stream goes on.
+
 **Stored pieces.** A body's stored pieces are what reached its foe alive: an arrow lodged in it, or a stack grown
 past its kit. The server reads them by the rule a client host reads them by (`src/systems/loot/lifeAdds.js`
 `lifeAddsOf`). It reads them when the body's word is first said or claimed, so the arrow that killed the foe,
@@ -607,7 +627,8 @@ its id (`sp`), and it is judged and granted as a base piece is. The keep keeps t
 
 **Each player's bonus.** The server rolls each seat's bonus over a base with the client's rule (`rollRoomBonus`).
 The dice are the base's name and the seat's realm character, the token's `ci` (`standLootSeat`). A seat with no
-realm character gets no bonus, and the welcome's `lb` tells a client it gets one. The roll reads the record's Luck
+realm character gets no bonus. The welcome's `lb` tells a client it gets one: its seat has a realm character
+whose record's read answered or is still coming (`lootServed`). The roll reads the record's Luck
 and the Renown stage the token signs, inside `withRollerLevel` at the seat's level, held to 1 to `ROOM_LEVEL_MAX`.
 Rare and Legendary gear is rarer early on and more common as a character grows. The places its record spent
 (`RoomLootBonus`) are spent. So the server serves no bonus and grants no bonus claim (`unread`) until the record's
@@ -617,17 +638,21 @@ The bonus goes to that seat alone, in the `b` of its `loot` frame: its places at
 signature it was rolled with. A new seat of the character gets it at its welcome. A bonus claim (`bq`) carries
 `bh`, that signature. The server refuses a claim on another seat's bonus or on a spent place. A place is spent
 once its count is gone, and a stack's count left stays the character's. A seat opens a container with a `claim`
-that holds no claims, which asks for its bonus. The server answers an open only when the seat passes the three
+that holds no claims, which asks for its bonus. The server answers an open only when the seat passes the four
 checks.
 
 **The client.** While the welcome's `loot` names the dungeon, `src/scenes/gsLootHost.js` opens the lane
 (`src/net/gsLootLane.js`). The room's loot (`src/scenes/roomLootHost.js`) then sends each take up the server's
 socket, not to the relay. It mints no terms, judges nothing as the room's host, and gives nothing back when the
 dungeon goes. Once the server has judged the dungeon, it judges it for the rest of the visit, so a socket that
-closes leaves no take to give back. A window opened on a container asks the server for this player's bonus, once
-a generation of the lane (`roomOpened`). Until the bonus comes, the window shows the client's own roll of it, or
-none where the welcome had no `lb`. A bonus that comes is composed at the next tick (`roomClaimTick`). A granted
-piece carries the id the server sent (`servedGrant`), as the server's copy does.
+closes leaves no take to give back. A granted piece carries the id the server sent (`servedGrant`), as the
+server's copy does.
+
+**The ask.** A window opened on a container asks the server for this player's bonus (`roomOpened`). The server
+answers no open it refused, so a window opened again asks again, `GS_BONUS_ASK_MS` apart and at most
+`GS_BONUS_ASKS_MAX` times a generation (`gsBonusAskDue`). Until the bonus comes, the window shows the client's own
+roll of it, or none where the welcome had no `lb`. A bonus that comes is composed at the next tick
+(`roomClaimTick`).
 
 **The room's marks.** The server picks the champions and elites once for the room. Its foes stream says each
 foe's marks on its first record and on every full frame (`z`, `cp`). A client builds its foes at its own level,
@@ -644,6 +669,10 @@ respawn time past the drop. `KeptRooms` holds at most `KEPT_ROOMS_MAX`, and lets
 first. A room worker posts each keep to the main thread (`pool.js`). The main thread hands it to the worker that
 next builds the room, so a worker that starts again still has it.
 
+A drop whose keep throws keeps nothing (`drop`). The room table lets its own keep of the room go, and hands the
+main thread a null keep, which lets that one go too. The log hears of it. So the room's next build stands fresh,
+and never on an older keep, whose pieces taken since would come back.
+
 **The grant feed.** The server hands each granted take to `onGrant`, at once and once:
 `{ uid, account, ci, room, canon, g, p, bonus, item, gold, worth, at }`. `uid` is
 `src/systems/loot/grantUid.js` `grantUid`: 16 hex digits, hashed from the room, the container, its generation,
@@ -654,15 +683,18 @@ seat receives, with that `uid`, or null for gold. `gold` is the gold granted, or
 server never changes it. The room table's `onGrant` is the feed (`seatPlayer`).
 
 **The record.** The game server reports each take it grants to the account service (`game-server/src/grantFeed.js`).
-The room calls `onGrant` with the grant, and the main thread's feed copies it, batches the grants, signs each
-batch with `GS_GRANT_KEY` for `GS_GRANT_AUDIENCE` and sends it off the tick. The service writes each grant once,
-keyed by its uid (`server-account/src/gsGrants.js`), which the piece keeps in the client's save. At the next
-checkpoint a granted piece whose core is unchanged is witnessed once: the budget charges nothing for it, and the
-ledger holds it as the grantee's. Granted gold and stacks are witnessed at their worth. A piece whose core changed
-is a finding with no strike. A granted uid in another character's save holds nothing. A piece with no grant is
-charged as a find. With no key, nothing changes. `06-Systems/Integrity-Arc.md` has the rest.
+The room calls `onGrant` with the grant, and the main thread's feed copies it, batches the grants, signs each batch
+with `GS_GRANT_KEY` for `GS_GRANT_AUDIENCE` and sends it off the tick. The service writes each grant once, keyed by
+its uid (`server-account/src/gsGrants.js`), which the piece keeps in the client's save.
 
-**The cost.** Only `flush` runs on a tick, and with nothing waiting it makes three size checks. A container is
+**The checkpoint.** At the next checkpoint a granted piece whose core is unchanged is witnessed once: the budget
+charges nothing for it, and the ledger holds it as the grantee's. Granted gold and stacks are witnessed at their
+worth. A purse or a stack whose grant comes after the save that showed it pays that save's charge back at the next
+checkpoint, once. A piece whose core changed is a finding with no strike. A granted uid in another character's save
+holds nothing. A piece with no grant is charged as a find. With no key, nothing changes.
+`06-Systems/Integrity-Arc.md` has the rest.
+
+**The cost.** Only `flush` runs on a tick, and with nothing waiting it makes six size checks. A container is
 rolled only when a seat opens it or claims from it. A flush with 17 containers open costs under a microsecond.
 Measured on the dedicated box over 20,000 ticks, with half the foes dead and each container opened, a tick costs
 about 0.044 ms in `dungeon:m131233` and 0.27 ms in `dungeon:m187853213`. The loot's share of that is within the
@@ -842,7 +874,7 @@ on it, stay on its own screen. A relay with no `GAME_SERVER_FOES`, as on live, d
 | A body's and a pile's list | `EnemyEntity.cs` `SetEnemyCareer` rolls a body's items when it spawns (`GenerateItems`, :328), and `DaggerfallLoot.GenerateItems` a pile's, for one player | **Departure**, the room's rule online: one base for the room, rolled on the container's own dice after the foe dies, by the server and every client alike (`rollContainerBase`). The server mints the terms. |
 | The terms' level | The player's level | **Departure.** The level over every seat in the room (`roomBaseLevel`), where a client host reads itself and its party. |
 | A container's generation | None: a container lives once, and a save keeps it | **Departure.** `g` is the server's wall clock at the mint. A pile that stood empty past the dungeon's respawn time is minted again. |
-| A take | The inventory window moves a piece out of the container's items, at the player's word | **Departure.** A claim the server judges by the room's rule (`judgeRoomClaim`), in the seat's own name and at a metered rate. The seat must stand, within the activation distance (`PlayerActivate.cs`, `src/player/activate.js`) plus `LOOT_REACH_SLACK_M`, with a clear line. |
+| A take | The inventory window moves a piece out of the container's items, at the player's word | **Departure.** A claim the server judges by the room's rule (`judgeRoomClaim`), in the seat's own name and at a metered rate. The seat must stand where the server trusts it, `SETTLE_MS` past a jump, within the activation distance (`PlayerActivate.cs`, `src/player/activate.js`) plus `LOOT_REACH_SLACK_M`, with a clear line. |
 | A put | The player puts any piece into a container | **Departure.** The server refuses a put into a container it owns. |
 | A player's bonus | None: DFO's own layer of Luck and Renown | Kept from the client's rule (`rollRoomBonus`), rolled on the server at the record's Luck, the token's Renown stage and the seat's level, and sent to that seat alone. **Departure.** Only a seat with a realm character gets one, once its record's read has answered. |
 
@@ -874,8 +906,10 @@ on it, stay on its own screen. A relay with no `GAME_SERVER_FOES`, as on live, d
   carries; `bookKey`, the key a held spell keeps.
 - `game-server/src/bucket.js` - `take`, the token bucket a seat's blows, shots and casts are paced by.
 - `game-server/src/loot.js` - `RoomLoot`: the room's marks, the terms, the base, each seat's bonus, the claims, the
-  ledger, the rate and the three checks, the words, the grant feed, a pile's new terms and what a drop keeps.
-  `standLootSeat` reads a seat's character and its read.
+  ledger, the rate and the four checks, the words, a fault in them, the grant feed, a pile's new terms and what a
+  drop keeps. `standLootSeat` reads a seat's character and its read, and whether its welcome says `lb`.
+- `game-server/src/shadow.js` - `MovementShadow`: the server's body of a seat, its jump bank, and `unsettled`,
+  whether the loot may trust where the body stands.
 - `game-server/src/roomKeep.js` - `KeptRooms`, `keepRoom`, `restoreDead` and `settleKeptDead`: a dropped room's
   keep and its next build's dead.
 - `game-server/src/lootRolls.js` - `lootReady`, the magic tables and the books' prices from the game files, and
@@ -944,7 +978,7 @@ on it, stay on its own screen. A relay with no `GAME_SERVER_FOES`, as on live, d
   weight, a miss, one frame for each damage frame, the frame down the socket, and the client host's door. The
   room table's clock and a foe that swings again and again; a class foe's kit, its blows, its poison and the part.
   Each seat's own tokens, two rooms on one table that share none, and a foe that turns or dies. A room that throws,
-  logged a while apart, beside a room that steps on, and a room whose drop throws.
+  logged a while apart, beside a room that steps on, and a room whose drop throws: it keeps nothing.
 - `test/characters/enemy/tact2.test.js` - two crowds in two scopes, each with its own two tokens.
 - `test/scenes/gsserved_blow.test.js` - the dungeon's player arm with the server live and without it, the client
   copy's scale, a frame while dead, and a lethal served blow through the player's door.
@@ -967,10 +1001,10 @@ on it, stay on its own screen. A relay with no `GAME_SERVER_FOES`, as on live, d
   word and the page's, and an address it refuses; a page without `?gs=` end to end; the beta's and live's
   configs, and `GS_FOES=1` alone setting the switch.
 - `test/server/gameserver_rest.test.js` - an ask that stands an encounter in the stream; the server's own spot,
-  never the asker's; the expansion's table and species; the species the server rolls at the asker's level; the
-  fires it wards; the hunt and its `harm`; each refusal and the wire's bounds; no ask before the layout; an
-  account's cap; the bodies shed past the room's cap and `XF_STANDING`; refusals counted, not flooded; a kill and
-  no respawn; the `rest` frame over a socket; and the client's ask, to the server and to the relay.
+  never the asker's; the expansion's table and species; the species the server rolls at the asker's level; the fires
+  it wards; the hunt and its `harm`; each refusal and the wire's bounds; no ask before the layout; an account's cap;
+  the bodies shed past the room's cap and `XF_STANDING`; refusals counted, not flooded; the number's bound; a kill
+  and no respawn; the `rest` frame over a socket; and the client's ask, to the server and to the relay.
 - `test/server/gameserver_mods.test.js` - the install at the lane's switches; each roster against the online
   client's collection, read in a process of its own; a stand-in's size; a rest's roll on the dungeon's own table.
 - `tools/mutants/gsrest.json` - the mutants those tests kill.
@@ -1010,12 +1044,17 @@ on it, stay on its own screen. A relay with no `GAME_SERVER_FOES`, as on live, d
   past the Bay; the terms of a pile and a body, and a body that stands again; each refusal, the sight line, the
   ledger and the verdicts to the claimer alone; each seat's own bonus at its own level, one seat's claim on
   another's and an open from afar; the grant feed's record and the claimer's ids; a joiner's words, a pile's new
-  terms and an encounter's body let go; the cost; and a claim over a socket, with `lb` for a realm character alone.
+  terms and an encounter's body let go; a flyer's body on the floor; a word or a flush that throws; the cost; a
+  claim over a socket after the body has stood; and `lb` for a realm character whose read answered or may yet.
 - `test/server/gameserver_lootclaims.test.js` - another seat's ids under any relay id; the ledger's bounds and an
   id said twice; the rate; a stack's count left and each grant's own id; `standLootSeat`; a seat with no realm
-  character, and one whose read has not answered; the bonus's level held to the room's bounds.
+  character, and one whose read has not answered; the bonus's level held to the room's bounds; a body just placed
+  or jumped to a pile, refused until it has stood there.
+- `test/server/gameserver_shadow.test.js` - the `in` batch's wire, the walls and the speed, a free or anchored
+  batch, and a body a jump or its first placement unsettles until it has stood, but not one the bank refused.
 - `test/server/gameserver_lootkeep.test.js` - the keeps' bounds and time; a dropped room's next build, its dead on
-  time, its terms and takes and its bonus places; and the keep across a room worker that starts again.
+  time, its terms and takes and its bonus places; a pile emptied before the drop, back at the first sweep past its
+  time, and one whose roll throws there; and the keep across a room worker that starts again.
 - `test/server/gameserver_lootmarks.test.js` - the marks on the stream; a client at another level that takes them
   and rolls the server's lists, in a Bay dungeon and one past the Bay, and its takes granted; seven piles reached
   from where a client sees them; a foe's kit on the server and on an online page.
@@ -1031,6 +1070,8 @@ on it, stay on its own screen. A relay with no `GAME_SERVER_FOES`, as on live, d
   relay word landed, the claim up the socket, the verdict and the grant's id, nothing given back on a leave, the
   open once a generation and the served bonus. The server's ids, a bonus shown at the next tick by its signature,
   a new welcome's asks, and a seat the server rolls no bonus for.
+- `test/net/partyloot_wire.test.js` - with the room's loot over the wire, the lane's ask again after an open the
+  server refused, a while on and a few times a generation.
 - `tools/mutants/gsloot.json` - the mutants the loot tests kill.
 
 ## Open
@@ -1145,6 +1186,10 @@ on it, stay on its own screen. A relay with no `GAME_SERVER_FOES`, as on live, d
   grant feed records only a character's grants, so it drops this one.
 - **A read that never answers.** A seat whose record's read is refused, or does not come, gets no bonus while it
   stays.
+- **A read refused late.** A seat whose read is still coming is told it gets a bonus (`lb`). Should that read be
+  refused, the seat gets none while it stays, and its window shows the client's own roll.
+- **A free batch.** A batch the client calls free (a levitation, a climb) is held to `FREE_M_PER_S` and the walls,
+  not to the motor, and the loot trusts it at once. So a client may cross open ground to a pile at that speed.
 - **A take, then a leave.** A take followed by a leave within one round trip loses the piece. The server granted
   it and the service holds its record, but the client's take lapsed, so no pack holds it. The grants' refill does
   not give it back: it is for a piece a save showed before its grant came. A granted piece no save shows is let go

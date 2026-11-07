@@ -7,26 +7,48 @@
 
 /** The most granted pieces' ids the lane holds; the oldest goes first. */
 export const GS_LOOT_UIDS_KEPT = 256;
+/** The least time between two asks for one container's bonus, and the most asks one generation of it gets. The
+ *  server answers no open it refused (out of reach, or a body it does not trust yet), so a later open asks again. */
+export const GS_BONUS_ASK_MS = 2000;
+export const GS_BONUS_ASKS_MAX = 8;
 
 /**
- * @typedef {{ key: string, send: (frame: object) => boolean, served: boolean,
- *   bonus: Map<string, { g: number, pieces: any[], h: string | null }>, asked: Map<string, number>, uids: Map<string, string>, fresh: Set<string> }} GsLootLane
+ * @typedef {{ key: string, send: (frame: object) => boolean, served: boolean, uids: Map<string, string>, fresh: Set<string>,
+ *   bonus: Map<string, { g: number, pieces: any[], h: string | null }>, asked: Map<string, { g: number, at: number, n: number }>,
+ *   askDue: (canon: string, g: number, nowMs?: number) => boolean, askWent: (canon: string, g: number, nowMs?: number) => void }} GsLootLane
  * `served` the server rolls this player a bonus (a seat with no realm character gets none); `asked` the generation
- * each container's bonus was last asked at; `uids` the id of each granted claim's piece; `fresh` the containers to
- * compose again, since what they show changed off the room's words.
+ * each container's bonus was last asked at, when, and how often then; `uids` the id of each granted claim's piece;
+ * `fresh` the containers to compose again, since what they show changed off the room's words.
  */
 let lane = /** @type {GsLootLane | null} */ (null);
 
 /** The server judges the loot of dungeon `key`; `send` puts a frame on its socket and answers whether it went. */
 export function serveGsLoot(/** @type {string} */ key, /** @type {(frame: object) => boolean} */ send, served = true) {
-  lane = { key, send, served, bonus: new Map(), asked: new Map(), uids: new Map(), fresh: new Set() };
-  return lane;
+  const at = /** @type {GsLootLane} */ ({ key, send, served, bonus: new Map(), asked: new Map(), uids: new Map(), fresh: new Set() });
+  // gsBonusAskDue and gsBonusAsked on this lane: the room's loot asks through it, so its host takes no new import.
+  at.askDue = (canon, g, nowMs = Date.now()) => gsBonusAskDue(at, canon, g, nowMs);
+  at.askWent = (canon, g, nowMs = Date.now()) => gsBonusAsked(at, canon, g, nowMs);
+  lane = at;
+  return at;
 }
 
 /** A granted piece's id, held until its verdict lands. */
 export function heldGsUid(/** @type {GsLootLane} */ at, /** @type {string} */ id, /** @type {string} */ uid) {
   at.uids.set(id, uid);
   while (at.uids.size > GS_LOOT_UIDS_KEPT) at.uids.delete(/** @type {string} */ (at.uids.keys().next().value));
+}
+
+/** Whether container `canon`'s bonus at generation `g` may be asked now: not yet at `g`, or fewer than
+ *  GS_BONUS_ASKS_MAX times and not within GS_BONUS_ASK_MS. */
+export function gsBonusAskDue(/** @type {GsLootLane} */ at, /** @type {string} */ canon, /** @type {number} */ g, nowMs = Date.now()) {
+  const was = at.asked.get(canon);
+  return !was || was.g !== g || (was.n < GS_BONUS_ASKS_MAX && nowMs - was.at >= GS_BONUS_ASK_MS);
+}
+
+/** An ask for container `canon`'s bonus at generation `g` went. */
+export function gsBonusAsked(/** @type {GsLootLane} */ at, /** @type {string} */ canon, /** @type {number} */ g, nowMs = Date.now()) {
+  const was = at.asked.get(canon);
+  at.asked.set(canon, { g, at: nowMs, n: was?.g === g ? was.n + 1 : 1 });
 }
 
 /** The socket closed or left the room. */

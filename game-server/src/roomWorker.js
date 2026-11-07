@@ -17,7 +17,8 @@ const clock = () => performance.now();
 /** id, then text, then 0 for a frame or a close code: what goes back to the sockets. */
 let out = [];
 let logs = [];
-/** The rooms dropped since the last turn and what each kept, for the main thread to hand the room's next build. */
+/** The rooms dropped since the last turn and what each kept, for the main thread to hand the room's next build. A null
+ *  keep is a drop that kept nothing, and the main thread lets its own keep of the room go. */
 let keeps = [];
 /** The takes the rooms' loot granted since the last turn, for the main thread's feed (grantFeed.js). */
 let granted = [];

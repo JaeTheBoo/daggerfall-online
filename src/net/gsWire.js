@@ -311,8 +311,11 @@ export function readGsShot(/** @type {any} */ frame) {
 export const readGsRest = (/** @type {any} */ frame) => (frame && typeof frame === 'object' ? readRestAsk(frame.rs) : null);
 
 /** The containers whose loot a game server judges: a layout pile, a layout body, a rest encounter's body. Its number
- *  has the dungeon's own bound (dungeonContext.js LOOT_KEY_RE). */
+ *  has the dungeon's own bound (dungeonContext.js LOOT_KEY_RE), five digits: GS_LOOT_NUMBER_MAX. */
 const GS_LOOT_KEY = /^(loot|corpse|enc):(0|[1-9]\d{0,4})$/;
+/** The most a container's number may be, so the most rest encounters a room the server runs numbers. */
+export const GS_LOOT_NUMBER_MAX = 99_999;
+const lootKeyOk = (/** @type {unknown} */ k) => GS_LOOT_KEY.test(String(k));
 /** A bonus's signature (roomLoot.js baseSignature), and a granted piece's id (grantUid.js). */
 const GS_SIGNATURE = /^[0-9a-z]{1,16}$/;
 const GS_UID = /^[0-9a-f]{16}$/;
@@ -347,25 +350,31 @@ export function readGsClaim(/** @type {any} */ frame) {
  * The server's `loot` frame as the client takes it: `l` the room's words about the containers it judges, each landed
  * as the room host's word is; `b` this player's own bonus lists (`[canon, g, pieces, h]`, `pieces` at the counts left
  * and `h` the signature the bonus was rolled with); and `u` the ids of the pieces granted this player (`[claim, uid]`).
- * Null for anything malformed.
+ * A malformed word, bonus list or id is left out and the rest stand, so one bad entry never stops a room's loot.
+ * Null for a frame whose parts are not lists, or are too long.
  * @returns {{ l: any[], b: { k: string, g: number, pieces: any[], h: string | null }[], u: [string, string][] } | null}
  */
 export function readGsLoot(/** @type {any} */ frame) {
   if (!frame || !Array.isArray(frame.l) || frame.l.length > GS_LOOT_WORDS_MAX) return null;
-  if (!frame.l.every((/** @type {any} */ rec) => rec && typeof rec === 'object' && GS_LOOT_KEY.test(String(rec.k)))) return null;
   const rows = frame.b ?? [];
   const uids = frame.u ?? [];
   if (!Array.isArray(rows) || rows.length > GS_LOOT_WORDS_MAX || !Array.isArray(uids) || uids.length > GS_LOOT_WORDS_MAX) return null;
+  const words = frame.l.filter((/** @type {any} */ rec) => rec && typeof rec === 'object' && lootKeyOk(rec.k));
   const bonus = [];
   for (const row of rows) {
-    if (!Array.isArray(row) || (row.length !== 3 && row.length !== 4) || !GS_LOOT_KEY.test(String(row[0])) || !count(row[1])) return null;
-    if (row.length === 4 && (typeof row[3] !== 'string' || !GS_SIGNATURE.test(row[3]))) return null;
-    const pieces = Array.isArray(row[2]) && row[2].length <= LOOT_LIST_MAX ? validLootList(row[2]) : null;
-    if (!pieces || pieces.length !== row[2].length) return null;
-    bonus.push({ k: row[0], g: row[1], pieces, h: row[3] ?? null });
+    const read = bonusRowOf(row);
+    if (read) bonus.push(read);
   }
-  if (!uids.every((/** @type {any} */ pair) => Array.isArray(pair) && pair.length === 2 && validRoomId(pair[0]) && typeof pair[1] === 'string' && GS_UID.test(pair[1]))) return null;
-  return { l: frame.l, b: bonus, u: uids.map((/** @type {any} */ pair) => /** @type {[string, string]} */ ([pair[0], pair[1]])) };
+  const ids = uids.filter((/** @type {any} */ pair) => Array.isArray(pair) && pair.length === 2 && validRoomId(pair[0]) && typeof pair[1] === 'string' && GS_UID.test(pair[1]));
+  return { l: words, b: bonus, u: ids.map((/** @type {any} */ pair) => /** @type {[string, string]} */ ([pair[0], pair[1]])) };
+}
+
+/** One bonus list of a `loot` frame, or null for a malformed one. */
+function bonusRowOf(/** @type {any} */ row) {
+  if (!Array.isArray(row) || (row.length !== 3 && row.length !== 4) || !lootKeyOk(row[0]) || !count(row[1])) return null;
+  if (row.length === 4 && (typeof row[3] !== 'string' || !GS_SIGNATURE.test(row[3]))) return null;
+  const pieces = Array.isArray(row[2]) && row[2].length <= LOOT_LIST_MAX ? validLootList(row[2]) : null;
+  return pieces && pieces.length === row[2].length ? { k: row[0], g: row[1], pieces, h: row[3] ?? null } : null;
 }
 
 /**

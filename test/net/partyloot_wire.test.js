@@ -67,7 +67,7 @@ import { wildPileMore } from '../../src/systems/wild/wildZone.js';
 import { seaPileMore } from '../../src/systems/sea/seaSpoils.js';   // PIN MOVED (SEA-SET): the room's base rolls the deep's Tidemail last (roomLootHost.js)
 import { markRoomCarried } from '../../src/systems/loot/roomCarriedList.js';   // PIN MOVED (GOLD-WIRE): the room block marks the list it composes (roomLootHost.js)
 import { rollContainerBase, rollPileLoot, lootPlace } from '../../src/scenes/roomBaseRoll.js';
-import { gsLootLane } from '../../src/net/gsLootLane.js';
+import { gsLootLane, serveGsLoot, stopGsLoot, gsBonusAskDue, gsBonusAsked, GS_BONUS_ASK_MS, GS_BONUS_ASKS_MAX } from '../../src/net/gsLootLane.js';
 import { GS_FOE_OWNER } from '../../src/net/gsWire.js';
 import { grantUid } from '../../src/systems/loot/grantUid.js';
 import { asTheRoom } from '../../src/systems/online/onlineLane.js';
@@ -569,4 +569,23 @@ test('PARTY-LOOT OVER THE WIRE (OUTDOOR-LOOT D-2.1): a claim the wire LOST is sa
   assert.equal(J.told.length, toldBefore + 2, 'an answered claim is never said again');
   assert.equal(holding(J, piece), had + RL.pieceCount(piece), 'and the piece is not granted twice');
   assert.deepEqual(named(H, key), expect);
+});
+
+test('gs loot lane: a container\'s bonus is asked again after an open the server refused - a while on, and a few times a generation at most', () => {
+  const lane = serveGsLoot('dungeon:m1', () => true);
+  try {
+    assert.equal(gsBonusAskDue(lane, 'loot:0', 5, 1000), true, 'never asked');
+    gsBonusAsked(lane, 'loot:0', 5, 1000);
+    assert.equal(gsBonusAskDue(lane, 'loot:0', 5, 1000 + GS_BONUS_ASK_MS - 1), false, 'not within the gap');
+    assert.equal(gsBonusAskDue(lane, 'loot:0', 5, 1000 + GS_BONUS_ASK_MS), true, 'past it, asked again: the server answers no open it refused');
+    assert.equal(gsBonusAskDue(lane, 'loot:0', 6, 1001), true, 'a new generation at once');
+    assert.equal(gsBonusAskDue(lane, 'loot:1', 5, 1001), true, 'another container at once');
+    let t = 1000;
+    for (let n = 1; n < GS_BONUS_ASKS_MAX; n++) gsBonusAsked(lane, 'loot:0', 5, (t += GS_BONUS_ASK_MS));
+    assert.equal(gsBonusAskDue(lane, 'loot:0', 5, t + 60_000), false, `asked ${GS_BONUS_ASKS_MAX} times at one generation: no more`);
+    gsBonusAsked(lane, 'loot:0', 6, t);
+    assert.deepEqual(lane.asked.get('loot:0'), { g: 6, at: t, n: 1 }, 'a new generation counts afresh');
+  } finally {
+    stopGsLoot();
+  }
 });

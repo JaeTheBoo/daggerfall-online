@@ -4,15 +4,18 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { WebSocket } from 'ws';
 import { mintToken } from '../../src/net/identityToken.js';
-import { readGsClaim, readGsLoot, encodeFrame, GS_LOOT_WORDS_MAX } from '../../src/net/gsWire.js';
+import { readGsClaim, readGsLoot, encodeFrame, GS_LOOT_WORDS_MAX, GS_LOOT_NUMBER_MAX, GS_FOES_MS } from '../../src/net/gsWire.js';
 import { dungeonLevel } from '../../game-server/src/levels.js';
-import { LOOT_REACH_SLACK_M } from '../../game-server/src/loot.js';
+import { LOOT_REACH_SLACK_M, LOOT_FAULT_LOG_MS, LOOT_UP_M } from '../../game-server/src/loot.js';
+import { Room } from '../../game-server/src/rooms.js';
 import { createGameServer, CLOSE_BAD_FRAME } from '../../game-server/src/gameServer.js';
 import * as RL from '../../src/systems/roomLoot.js';
 import { grantUid, grantUidKey } from '../../src/systems/loot/grantUid.js';
 import { pieceWealth } from '../../server-account/src/judge.js';
 import { isGoldPieces } from '../../src/systems/inventory.js';
 import { CORPSE_ACTIVATION_DISTANCE } from '../../src/player/activate.js';
+import { floorLanding } from '../../src/player/enterExit.js';
+import { ENEMY_BASICS } from '../../src/characters/enemy/enemyBasics.js';
 import { rollerLevel } from '../../src/systems/loot/lootLevelGate.js';
 import { stockSheet } from '../../game-server/src/character.js';
 import { skip, files, CEMETERY, PARITY, CLOCK, STILL, REALM, seatAt, roomFoes, kill, take, takeBonus, put, claimOf, pieceOf, bodyWithLoot, fixture, keys, until } from './gsLootSeats.mjs';
@@ -33,7 +36,7 @@ test('loot: a grant\'s id is a pure hash of where the piece came from, who took 
   assert.notEqual(grantUid({ ...one, before: 0 }), grantUid({ ...one, before: 4 }), 'two takes of one stack, two ids');
 });
 
-test('loot wire: a claim frame is a room word on a container the server judges, its bonus claims bounded; anything else is refused', () => {
+test('loot wire: a claim frame is a room word on a container the server judges, its bonus claims bounded, and anything else is refused; a loot frame leaves a bad entry out', () => {
   const st = RL.roomState({ g: 5, lv: 3, n: 1, tm: 5 });
   const q = [{ id: 'seat0001:st:1', p: 0, n: 1, tm: 0 }];
   const ok = readGsClaim({ t: 'claim', w: RL.claimWord('corpse:3', st, 'abc', q, []) });
@@ -42,6 +45,8 @@ test('loot wire: a claim frame is a room word on a container the server judges, 
   assert.deepEqual(readGsClaim({ w: { ...RL.claimWord('loot:0', st, 'abc', [], []), bq } }).bq, bq);
   assert.ok(readGsClaim({ w: RL.claimWord('enc:4', st, 'abc', [], []) }), 'a rest encounter\'s body');
   assert.ok(readGsClaim({ w: RL.claimWord('corpse:12345', st, 'abc', [], []) }), 'a body of a room with ten thousand foes or more');
+  assert.ok(readGsClaim({ w: RL.claimWord(`enc:${GS_LOOT_NUMBER_MAX}`, st, 'abc', [], []) }), 'the last number a rest encounter takes');
+  assert.equal(readGsClaim({ w: RL.claimWord(`enc:${GS_LOOT_NUMBER_MAX + 1}`, st, 'abc', [], []) }), null, 'and none past it');
   const word = RL.claimWord('corpse:3', st, 'abc', q, []);
   for (const bad of [null, {}, { w: null }, { w: { ...word, k: 'srch:0' } }, { w: { ...word, k: 'corpse:x' } }, { w: { ...word, k: 'corpse:123456' } }, { w: { ...word, k: 'corpse:01' } }, { w: { ...word, g: -1 } },
     { w: { ...word, bq: [{ ...bq[0], bp: -1 }] } }, { w: { ...word, bq: [{ ...bq[0], n: 0 }] } }, { w: { ...word, bq: [{ ...bq[0], bh: 'NOT-A-SIG' }] } },
@@ -55,10 +60,25 @@ test('loot wire: a claim frame is a room word on a container the server judges, 
   assert.deepEqual(read.b.map((r) => [r.k, r.g, r.pieces.length, r.h]), [['loot:0', 5, 1, null], ['corpse:1', 5, 1, 'x1']], 'a bonus row, with the signature it was rolled with');
   assert.deepEqual(read.u, [['seat0001:st:1', uid]], 'and the ids of the pieces granted');
   assert.deepEqual(readGsLoot({ t: 'loot', l: [], u: [['seat0001:st:1', uid]] }).l, [], 'a frame of ids alone');
-  for (const bad of [{ l: 'x' }, { l: [{ k: 'srch:1' }] }, { l: Array(GS_LOOT_WORDS_MAX + 1).fill(words[0]) }, { l: words, b: [['loot:0', 5]] }, { l: words, b: [['loot:0', -1, []]] }, { l: words, b: [['loot:0', 5, [{ group: 'Nothing' }]]] },
-    { l: words, b: [['loot:0', 5, [dagger], 'NOT-A-SIG']] }, { l: words, u: [['seat0001:st:1', 'xyz']] }, { l: words, u: [['bad id', uid]] }, { l: words, u: Array(GS_LOOT_WORDS_MAX + 1).fill(['seat0001:st:1', uid]) }, { l: words, u: 'x' }]) {
+  for (const bad of [{ l: 'x' }, { l: Array(GS_LOOT_WORDS_MAX + 1).fill(words[0]) }, { l: words, b: 'x' }, { l: words, u: Array(GS_LOOT_WORDS_MAX + 1).fill(['seat0001:st:1', uid]) }, { l: words, u: 'x' }]) {
     assert.equal(readGsLoot(bad), null, JSON.stringify(bad).slice(0, 80));
   }
+  // one bad entry is left out and the rest of the frame stands, so it never stops a room's loot
+  const whole = { t: 'loot', l: words, b: [['loot:0', 5, [dagger]]], u: [['seat0001:st:1', uid]] };
+  const good = readGsLoot(whole);
+  const past = `enc:${GS_LOOT_NUMBER_MAX + 1}`;
+  for (const [why, bad] of [
+    ['a word on no container the server judges', { l: [{ k: 'srch:1' }, ...words] }],
+    ['a word numbered past the bound', { l: [{ ...words[0], k: past }, ...words] }],
+    ['a word that is no object', { l: [null, 7, ...words] }],
+    ['a bonus row with no list', { b: [['loot:0', 5], ...whole.b] }],
+    ['a bonus row with no generation', { b: [['loot:0', -1, []], ...whole.b] }],
+    ['a bonus row with no piece', { b: [['loot:0', 5, [{ group: 'Nothing' }]], ...whole.b] }],
+    ['a bonus row with a bad signature', { b: [['loot:0', 5, [dagger], 'NOT-A-SIG'], ...whole.b] }],
+    ['a bonus row numbered past the bound', { b: [[past, 5, [dagger]], ...whole.b] }],
+    ['an id that is no piece\'s', { u: [['seat0001:st:1', 'xyz'], ...whole.u] }],
+    ['an id on no claim', { u: [['bad id', uid], ...whole.u] }],
+  ]) assert.deepEqual(readGsLoot({ ...whole, ...bad }), good, `${why}: left out`);
 });
 
 
@@ -333,6 +353,70 @@ test('loot: a seat welcomed gets every container\'s word; an emptied pile comes 
   assert.equal(foes.loot.boxes.has('enc:3'), false, 'gone with its foe');
 });
 
+test('loot: a flyer killed in the air lies where the client lays its corpse, on the floor under it, and is looted from there', { skip }, async () => {
+  const { foes } = await roomFoes(PARITY);
+  const collider = foes.level.collider;
+  const above = (f) => collider.raycast([f.ai.feet[0], f.ai.feet[1] + 0.1, f.ai.feet[2]], [0, 1, 0], 30);
+  const f = foes.foes.find((x) => (ENEMY_BASICS[x.t]?.behaviour ?? '') === 'Flying' && above(x) > LOOT_UP_M + 2);
+  assert.ok(f, 'a flyer with room over it (guard)');
+  const [x, y, z] = f.ai.feet;
+  const floor = floorLanding(collider, [x, y + 0.1, z]);
+  f.ai.feet[1] = floor[1] + LOOT_UP_M + 1;
+  const seat = seatAt(floor);
+  foes.loot.players = new Map([[seat.account, seat]]);
+  foes._land(f, seat, 1e9, 1000);
+  const box = foes.loot.boxes.get(`corpse:${f.i}`);
+  assert.deepEqual(box.holder.pos.map((v) => +v.toFixed(3)), floor.map((v) => +v.toFixed(3)), 'the body on the floor, not in the air');
+  seat.shadow.motor.pos = [...floor];
+  assert.equal(foes.loot.refusal(seat, box), null, 'and a seat stood on the floor reaches it');
+  const far = foes.loot.refused.far;
+  foes.loot.claim(seat, claimOf(foes, box.canon));
+  assert.equal(foes.loot.refused.far, far, 'its open is no reach refused');
+});
+
+test('loot: a word that throws leaves its container unsaid and the rest said; a flush that throws leaves nothing owed and the foes stream goes on; the log hears once a while', { skip }, async () => {
+  const lines = [];
+  const { foes, clock } = await roomFoes(PARITY, { log: (line) => lines.push(line) });
+  const seat = seatAt([0, 0, 0]);
+  const players = new Map([[seat.account, seat]]);
+  foes.loot.players = players;
+  foes.loot.welcome(seat);
+  const [bad, ...rest] = [...foes.loot.boxes.keys()];
+  assert.ok(bad && rest.length, 'containers to say (guard)');
+  const word = foes.loot.word.bind(foes.loot);
+  foes.loot.word = (box) => {
+    if (box.canon === bad) throw new Error('a broken word');
+    return word(box);
+  };
+  const threw = () => lines.filter((line) => line.startsWith(`loot: ${foes.key} threw in `));
+  assert.equal(foes.loot.flush(players), 1, 'the welcome goes');
+  assert.deepEqual(readGsLoot(seat.sent.at(-1)).l.map((w) => w.k).sort(), rest.sort(), 'with every word but the one that threw');
+  assert.ok(threw()[0].includes(`threw in the word of ${bad} (1 since it last said): Error: a broken word`), threw()[0]);
+  for (const canon of foes.loot.boxes.keys()) foes.loot.pending.add(canon);
+  assert.equal(foes.loot.flush(players), 1, 'the changed words go, but the one');
+  assert.equal(foes.loot.pending.size, 0, 'and none is left to throw again');
+  assert.equal(threw().length, 1, 'the log heard once');
+  clock.t += LOOT_FAULT_LOG_MS;
+  foes.loot.pending.add(bad);
+  foes.loot.flush(players);
+  assert.match(threw()[1], /\(([2-9]|\d\d+) since it last said\)/, 'and again a while on, with the throws since');
+  // a flush that throws whole: what it owed goes, and the room's foes frame still streams
+  foes.loot._flush = () => {
+    throw new Error('a broken flush');
+  };
+  foes.loot.pending.add(rest[0]);
+  const room = new Room(PARITY, null);
+  room.foes = foes;
+  room.players = players;
+  const sent = seat.sent.length;
+  room.stepFoes(5000);
+  assert.ok(seat.sent.slice(sent).some((m) => m.t === 'foes'), 'the foes frame went');
+  assert.equal(foes.loot.pending.size, 0, 'nothing owed');
+  clock.t += LOOT_FAULT_LOG_MS;
+  room.stepFoes(5000 + GS_FOES_MS);
+  assert.match(threw().at(-1), /threw in its flush \(\d+ since it last said\): Error: a broken flush/);
+});
+
 test('loot: the cost - a tick with every container rolled and open costs what one with none opened does: with nothing waiting, the flush sends nothing and builds no word', { skip }, async (t) => {
   /** A room whose foes all fell beside one seat; `open` has the seat open every container, rolling each list. */
   const roomOf = async (open) => {
@@ -414,6 +498,12 @@ test('game server: the welcome names the dungeon whose loot it judges, a body\'s
   const spot = [...room.foes.foes[0].ai.feet];
   ws.send(JSON.stringify({ t: 'in', f: [encodeFrame(1 / 60, STILL, 0, 0)], j: [], p: [spot[0] + 1, spot[1], spot[2]], w: null, anchor: true, free: true, a: 0 }));
   assert.ok(await until(() => seat.shadow?.anchored), 'the body stands');
+  // its first placement is trusted once the body has stood there a while, its batches checked
+  const stillThere = JSON.stringify({ t: 'in', f: [encodeFrame(1 / 60, STILL, 0, 0)], j: [], p: [spot[0] + 1, spot[1], spot[2]], w: null, a: 0 });
+  const steady = setInterval(() => ws.send(stillThere), 50);
+  const settled = await until(() => !seat.shadow.unsettled);
+  clearInterval(steady);
+  assert.ok(settled, 'and is trusted');
   // foes fall where the first stood, beside the seat, until a body holds a piece
   let canon = null;
   for (const f of room.foes.foes) {
@@ -437,4 +527,24 @@ test('game server: the welcome names the dungeon whose loot it judges, a body\'s
   assert.ok(frames.some((m) => m.t === 'loot' && (readGsLoot(m)?.u ?? []).some(([id, uid]) => id === claim.id && uid === grants[0].uid)), 'its piece\'s id came with it');
   ws.send(JSON.stringify({ t: 'claim', w: { k: 'srch:0' } }));
   assert.equal(await closed, CLOSE_BAD_FRAME);
+});
+
+test('game server: the welcome says the server rolls a seat a bonus only when its record\'s read answered or may yet', { skip }, async (t) => {
+  const { subtle } = globalThis.crypto;
+  const { privateKey, publicKey } = await keys();
+  const tok = await mintToken({ s: 'acct-one', n: 'Tester', k: 'linked', ...REALM }, privateKey, { subtle, nowS: Math.floor(Date.now() / 1000) });
+  const welcomeOf = async (seatOf) => {
+    const gs = await createGameServer({ port: 0, publicKey, placeOf: () => dungeonLevel(files, CEMETERY), seatOf, log: () => {}, foes: true });
+    t.after(() => gs.close());
+    const ws = new WebSocket(`ws://localhost:${gs.port}/play`);
+    const welcome = new Promise((resolve) => ws.on('message', (d) => JSON.parse(String(d)).t === 'welcome' && resolve(JSON.parse(String(d)))));
+    ws.on('open', () => ws.send(JSON.stringify({ t: 'hello', tok, room: CEMETERY, id: 'relay0001' })));
+    const m = await welcome;
+    ws.close();
+    return [typeof m.loot === 'string', m.lb];
+  };
+  assert.deepEqual(await welcomeOf(async () => ({ record: null, hidden: null })), [true, 1], 'its read answered');
+  assert.deepEqual(await welcomeOf(async () => ({ record: null, hidden: null, late: new Promise(() => {}) })), [true, 1], 'its read still coming');
+  assert.deepEqual(await welcomeOf(async () => ({ record: null, hidden: null, refused: true })), [true, undefined], 'its read refused: no bonus is rolled it');
+  assert.deepEqual(await welcomeOf(async () => null), [true, undefined], 'nor for a seat whose account service did not answer');
 });

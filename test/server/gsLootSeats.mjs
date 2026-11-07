@@ -49,11 +49,13 @@ export async function roomFoes(key = CEMETERY, { onGrant = null, level = 5, kept
   return { foes, clock };
 }
 
-/** The foe at `i` killed by `seat`, which stands over its body. */
+/** The foe at `i` killed by `seat`, which stands over its body: where the body lies, on the floor under a flyer. */
 export function kill(foes, i, seat, nowMs = 1000) {
   const f = foes.foes[i];
   seat.shadow.motor.pos = [...f.ai.feet];
   foes._land(f, seat, 1e9, nowMs);
+  const box = foes.loot.boxes.get(`corpse:${i}`);
+  if (box) seat.shadow.motor.pos = [...box.holder.pos];
   return f;
 }
 

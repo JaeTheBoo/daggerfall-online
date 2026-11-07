@@ -8,7 +8,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { WebSocket } from 'ws';
 import * as acorn from 'acorn';
 import { mintToken, importPublicKeyB64 } from '../../src/net/identityToken.js';
-import { readGsRest, readGsHit, readGsHarm, encodeFrame } from '../../src/net/gsWire.js';
+import { readGsRest, readGsHit, readGsHarm, encodeFrame, GS_LOOT_NUMBER_MAX } from '../../src/net/gsWire.js';
 import { registerFormulaOverride } from '../../src/combat/formulas.js';
 import { validFoeRecord, FOE_TYPE_MAX } from '../../src/net/wire.js';
 import { ENEMY_BASICS } from '../../src/characters/enemy/enemyBasics.js';
@@ -565,4 +565,17 @@ test('client: with no game server, or one that does not run the foes, or out of 
     assert.equal(doors.roomEncounterComing(), true, `${why}: the rest breaks`);
     assert.equal(doors.roomEncounterComing(), false, `${why}: once`);
   }
+});
+
+test(`rest: a room numbers its encounters no further than ${GS_LOOT_NUMBER_MAX}, the most a loot key holds - an ask past it is refused, and of two built at once past it one stands`, { skip }, async () => {
+  const { foes } = await cemeteryFoes();
+  const { feet, s } = restingPlace(foes);
+  foes.rest._spot = () => ({ x: s[0], y: s[1], z: s[2] });
+  foes.rest.seq = GS_LOOT_NUMBER_MAX - 1;
+  const both = [foes.ask(restingSeat(feet, 1), askAt(feet), 1000), foes.ask(restingSeat(feet, 2), askAt(feet), 1000)];
+  assert.deepEqual(both.map((a) => a.refused), [undefined, undefined], 'both taken while the room had a number left');
+  const stood = await Promise.all(both.map((a) => a.stood));
+  assert.deepEqual(stood.filter(Boolean).map((f) => f.i), [GS_LOOT_NUMBER_MAX], 'one stands, at the last number');
+  assert.equal(foes.rest.seq, GS_LOOT_NUMBER_MAX);
+  assert.equal(foes.ask(restingSeat(feet, 3), askAt(feet), 1000).refused, 'the room has numbered its most encounters');
 });

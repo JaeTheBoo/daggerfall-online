@@ -5,7 +5,7 @@ import { mintToken, importPublicKeyB64 } from '../../src/net/identityToken.js';
 import { PlayerMotor } from '../../src/player/motor.js';
 import { encodeFrame, inputOf, readInputBatch, readStats, placeFileName, placeOfCollider, IN_FRAMES_MAX } from '../../src/net/gsWire.js';
 import { colliderOfPlace } from '../../game-server/src/places.js';
-import { MovementShadow, aheadBy, AHEAD_FLAG_M } from '../../game-server/src/shadow.js';
+import { MovementShadow, aheadBy, AHEAD_FLAG_M, SETTLE_MS, JUMP_BANK } from '../../game-server/src/shadow.js';
 import { createGameServer, CLOSE_BAD_FRAME } from '../../game-server/src/gameServer.js';
 import { createGsShadowHost, PLACEMENTS, roomFrame, unmodelled } from '../../src/scenes/gsShadowHost.js';
 import { trs, multiply } from '../../src/world/mat4.js';
@@ -113,6 +113,58 @@ test('shadow: a free or anchored batch within its limits moves the server to the
   shadow.step(50);
   assert.deepEqual(flags, []);
   assert.deepEqual([...shadow.motor.pos], [-10, 0, 5]);
+});
+
+test(`shadow: a jump or the first placement leaves the body unsettled ${SETTLE_MS} ms and until a checked batch moves it`, () => {
+  const collider = room();
+  const flags = [];
+  const shadow = new MovementShadow({ level: { collider }, stats: STATS, report: (f) => flags.push(f) });
+  const stand = (p, more = {}) => ({ f: [encodeFrame(1 / 60, { ...WALK, forward: 0 }, 0, 0)], p, ...more });
+  const at = (ms, batch = null) => {
+    if (batch) shadow.push(readInputBatch(batch));
+    shadow.step(ms);
+    return shadow.unsettled;
+  };
+  assert.equal(at(50, stand([0, 0, 0])), true, 'the first placement is a jump from nowhere');
+  assert.equal(at(100, stand([0, 0, 0])), true, 'checked since, but not yet stood long enough');
+  assert.equal(at(50 + SETTLE_MS - 1, stand([0, 0, 0])), true);
+  assert.equal(at(50 + SETTLE_MS, stand([0, 0, 0])), false, 'stood its time, and checked');
+  assert.equal(at(1100, stand([1.5, 0, 0], { anchor: true })), false, 'an anchor no further than a jump is checked');
+  assert.equal(at(1150, stand([1.6, 0, 0.2], { free: true })), false, 'and so is a free batch');
+  assert.equal(at(2000, stand([-10, 0, 5], { anchor: true })), true, 'a long anchor is a jump');
+  assert.equal(at(2000 + SETTLE_MS + 500), true, 'no checked batch since, however long it stands');
+  assert.equal(at(2000 + SETTLE_MS + 550, stand([-10, 0, 5])), false, 'the first checked batch past its time settles it');
+  assert.deepEqual(flags, []);
+});
+
+test('shadow: under enforce, a jump the bank refused puts the body back and leaves it settled', () => {
+  const collider = room();
+  const sent = [];
+  const shadow = new MovementShadow({ level: { collider }, stats: STATS, report: () => {}, enforce: true, send: (f) => sent.push(f) });
+  const stand = (p, more = {}) => ({ f: [encodeFrame(1 / 60, { ...WALK, forward: 0 }, 0, 0)], p, ...more });
+  let t = 50;
+  shadow.push(readInputBatch(stand([0, 0, 0])));
+  shadow.step(t);
+  for (t += SETTLE_MS; shadow.unsettled && t < 10 * SETTLE_MS; t += 50) {
+    shadow.push(readInputBatch(stand([0, 0, 0])));
+    shadow.step(t);
+  }
+  assert.equal(shadow.unsettled, false, 'the first placement, stood its time');
+  for (let k = 0; k < JUMP_BANK; k++) {
+    const there = k % 2 ? [0, 0, 0] : [-10, 0, 5];
+    shadow.push(readInputBatch(stand(there, { anchor: true })));
+    shadow.step((t += 50));
+    for (const end = t + SETTLE_MS; t <= end; t += 50) {
+      shadow.push(readInputBatch(stand(there)));
+      shadow.step(t);
+    }
+    assert.equal(shadow.unsettled, false, `jump ${k + 1} of the bank, stood its time`);
+  }
+  shadow.push(readInputBatch(stand([-10, 0, 5], { anchor: true })));
+  shadow.step((t += 50));
+  assert.ok(sent.some((f) => f.t === 'fix' && f.why === 'jump'), 'the bank is spent: the jump is put back');
+  assert.equal(shadow.unsettled, false, 'the body stays where it stood, settled');
+  assert.deepEqual([...shadow.motor.pos].map(Math.round), [0, 0, 0]);
 });
 
 async function keys() {

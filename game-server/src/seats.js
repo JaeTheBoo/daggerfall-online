@@ -68,7 +68,7 @@ export function seatPlayer({ rooms, conn, roomKey, who, hello, seatOf = null, lo
       room.foes.stand(seat.level).catch((e) => log(`foes: ${roomKey} did not stand: ${e?.message ?? e}`));
       room.foes.owed = true;
     }
-    seat.send({ t: 'welcome', room: roomKey, hz: SIM_TICK_HZ, tick: room.tick, built: !!(level?.dungeon || level?.interior), stats, ...(enforce ? { enforce: true } : {}), ...(room.foes ? { foes: true, loot: room.foes.key, ...(seat.ci ? { lb: 1 } : {}) } : {}) });
+    seat.send({ t: 'welcome', room: roomKey, hz: SIM_TICK_HZ, tick: room.tick, built: !!(level?.dungeon || level?.interior), stats, ...(enforce ? { enforce: true } : {}), ...(room.foes ? { foes: true, loot: room.foes.key, ...(seat.lootServed ? { lb: 1 } : {}) } : {}) });
     room.foes?.loot?.welcome(seat);
   });
   return seat;
