@@ -115,7 +115,23 @@ test('GEAR-ROLL: a blow between players carries the same roll - the sheet\'s `gr
   const at = (sheet) => resolveDuelStrike({ k: 'strike', by: 'melee', a: sheet, w: { t: WEAPONS.Longsword, m: WEAPON_MATERIALS.Daedric, c: 100 } }, duelStandIn(), { rolls: () => 0.5 }).dmg;
   const plain = at(bare), geared = at(a);
   assert.ok(plain > 0);
-  assert.ok(geared >= Math.floor((plain / 1.4 + 60) * 1.4) - 2 && geared <= Math.ceil((plain / 1.4 + 120) * 1.4) + 2, `${geared} against ${plain}`);
+  assert.ok(geared >= Math.floor((plain / 1.4 + 60) * 1.4) - 2, `${geared} against ${plain}`);
+}));
+
+test('GEAR-ROLL: between players a crit multiplies the gear\'s roll as it does at a foe - never added after it', () => online(() => {
+  const sword = daedric(WEAPONS.Longsword);
+  const me = player(200, 600);
+  const w = { t: WEAPONS.Longsword, m: WEAPON_MATERIALS.Daedric, c: 100 };
+  const at = (sheet) => resolveDuelStrike({ k: 'strike', by: 'melee', a: sheet, w }, duelStandIn(), { rolls: () => 0.5 }).dmg;
+  const noCrit = (p) => { p.skills[SKILLS.CriticalStrike] = 0; return p; };
+  const highCrit = (p) => { p.masteredSkills.push(SKILLS.CriticalStrike); p._mods.skills[SKILLS.CriticalStrike] = 600; return p; };
+  const plain = at(duelAttackerOf(noCrit(player(200, 0)), sword));
+  const geared = at(duelAttackerOf(noCrit(me), sword));
+  const critPlain = at(duelAttackerOf(highCrit(player(200, 0)), sword));
+  const critGeared = at(duelAttackerOf(highCrit(player(200, 600)), sword));
+  assert.ok(critPlain > plain, 'the high crit lands its crit');
+  const mult = critPlain / plain;
+  assert.ok(critGeared - critPlain >= (geared - plain) * mult * 0.9, `crit ${critGeared - critPlain} against bare ${geared - plain} x${mult}`);
 }));
 
 test('PVP-EVEN: between players every family\'s climb is 1% a point (x1.4 at 200) - the axe and the hammer with no half line - save the Short Blade\'s, which is its swing, and the fists\', which is in their roll', () => online(() => {

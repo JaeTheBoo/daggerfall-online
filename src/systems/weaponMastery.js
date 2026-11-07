@@ -176,6 +176,8 @@ export function weaponPvpClimbPct(weapon, attacker, opts = {}) {
 let _carry = new WeakMap();
 /** THE BLOW: my blow at a foe, its skill past 100 - the fraction carried, never past the blow's whole. */
 export function weaponMasteryBlow(weapon, damage, attacker, target, info = null) {
+  // GEAR-ROLL between players: the duel stub carries its sheet's gear, rolled (combat/duelCombat.js resolveDuelStrike)
+  if (attacker?.peer && weapon && attacker.duelGearAdd > 0 && damage > 0) return damage + attacker.duelGearAdd;
   if (
     !(damage > 0) ||
     !attacker?.isPlayer ||
