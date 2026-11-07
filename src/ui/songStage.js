@@ -42,12 +42,13 @@ export const SONG_STAGE_CSS = `
 .song-foot { font-size: 11px; color: #9a9486; margin-top: 4px; }
 .song-lane-wrap { display: flex; flex-direction: column; align-items: center; gap: 4px; }
 .song-head { font-size: 12px; color: #f3cf86; white-space: nowrap; }
-.song-lane { position: relative; height: ${LANE_H}px; display: flex; background: rgba(12,10,8,0.55); border: 1px solid rgba(163,152,128,0.5); }
+.song-lane { position: relative; height: ${LANE_H}px; display: flex; overflow: hidden; background: rgba(12,10,8,0.55); border: 1px solid rgba(163,152,128,0.5); }
+.song-keys { display: flex; }
+.song-keys > span { width: ${COLUMN_W}px; text-align: center; font-size: 11px; color: #c9c0a8; }
 .song-col { position: relative; width: ${COLUMN_W}px; border-left: 1px solid rgba(163,152,128,0.18); }
 .song-col:first-child { border-left: 0; }
 .song-col.hit { background: rgba(243,207,134,0.22); }
 .song-col.great { background: rgba(159,232,180,0.28); }
-.song-col .key { position: absolute; left: 0; right: 0; bottom: -17px; text-align: center; font-size: 11px; color: #c9c0a8; }
 .song-line { position: absolute; left: 0; right: 0; bottom: 10px; height: 2px; background: #f3cf86; opacity: 0.8; }
 .song-note { position: absolute; left: 4px; right: 4px; min-height: 8px; border-radius: 3px; background: #e9e4d9; will-change: transform; }
 .song-note.m2 { background: #9fe8b4; }
@@ -139,12 +140,10 @@ export function createSongStage({ doc = globalThis.document, now = () => Date.no
   const bar = make('div', 'song-bar', laneWrap);
   const barFill = make('i', '', bar);
   const lane = make('div', 'song-lane', laneWrap);
-  const cols = NOTE_ACTIONS.map(() => {
-    const col = make('div', 'song-col', lane);
-    make('div', 'key', col);
-    return col;
-  });
+  const cols = NOTE_ACTIONS.map(() => make('div', 'song-col', lane));
   make('div', 'song-line', lane);
+  const keyRow = make('div', 'song-keys', laneWrap);
+  const keys = NOTE_ACTIONS.map(() => make('span', '', keyRow));
   /** @type {HTMLElement[]} */
   const pool = [];
 
@@ -226,10 +225,9 @@ export function createSongStage({ doc = globalThis.document, now = () => Date.no
       }
       laneWrap.hidden = !perf;
       if (!perf) return;
-      NOTE_ACTIONS.forEach((a, i) => {
-        const k = /** @type {HTMLElement} */ (cols[i].firstChild);
-        const w = techniqueKeyWord(a);
-        if (k.textContent !== w) k.textContent = w;
+      NOTE_ACTIONS.forEach((action, i) => {
+        const word = techniqueKeyWord(action);
+        if (keys[i].textContent !== word) keys[i].textContent = word;
       });
       const toStart = (perf.startMs - nowMs) / 1000;
       const left = Math.max(0, (performanceEndMs(perf) - nowMs) / 1000);
