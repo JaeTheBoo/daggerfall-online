@@ -388,6 +388,9 @@ It is the sprite forge's workflow (`07-Rendering/Sprite-Forge.md`) turned on the
   `boot_leather`), graded onto the palette's dark browns so they never read as skin. Its sleeve and the kick's
   breeches are its teal cloth (`leather_sleeve`, `cloth_legs`), held light as its coat is. Its bracer sits snug on
   the sleeve in the glove's leather, laced three times round in cream (`bracer`, the `strap` grade).
+- **Fighters up close.** The Fighters Guild's set is polished silver in its own steels (`FIGHTERS_STEEL`), lit high
+  and never grey (`grade`). A bar crosses its knuckles, its edges are rolled, and the kick's leggings are its dark
+  blue under-cloth (`cloth_legs`).
 - **Brotherhood up close.** The Dark Brotherhood's set wears a black leather glove, a black sleeve and black breeches
   (`leather_sleeve`, `cloth_legs`). Its bracer sits snug on the sleeve in crimson, banded black three times round
   (`bracer`). Its boots are crimson. Its own leathers (`glove_leather`, `boot_leather`) are graded on their own

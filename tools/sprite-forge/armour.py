@@ -26,7 +26,7 @@ from rig import arm_z, rest
 
 MATERIALS = ('Leather', 'Chain', 'Iron', 'Steel', 'Silver', 'Elven', 'Dwarven', 'Mithril', 'Adamantium', 'Ebony',
              'Orcish', 'Daedric')
-GUILDS = ('Thieves', 'Brotherhood', 'Mages')   # the guilds' own sets, beside the materials': each its own outfit, not a metal's
+GUILDS = ('Thieves', 'Brotherhood', 'Mages', 'Fighters')   # the guilds' own sets, beside the materials': each its own outfit, not a metal's
 SETS = MATERIALS + GUILDS
 PIECES = ('helm', 'cuirass', 'pauldrons', 'gauntlets', 'greaves', 'boots')
 SLOTS = ('plate', 'trim', 'strap', 'fur', 'glow', 'mail', 'leather', 'dark', 'horn', 'shade', 'sash')
@@ -174,6 +174,17 @@ STYLE = {
               'boot_strap': False, 'seam': ((196, 192, 176), 0.0), 'toe': 'round',
               'trim_pieces': ('shins', 'boots'),
               'paul': {'make': 'round', 'size': 1.0, 'lames': 1, 'smooth': True, 'stretch': (1.0, 1.0, 0.7)}},
+    # the fighters guild's: polished silver plate in its own colours (`SET_GRADE`), its straps and belt a red-brown
+    # leather. An open helm, its nape guarded, no plate over the face; a high gorget; a yoke over the breast dipped in a
+    # V, a strap buckled down the breastbone from the collar; a plackart arched up over the breast's foot; round
+    # pauldrons in three lames, a lip standing by the neck; a broad belt; plate at the hips and thighs over dark blue
+    # cloth (no skirt); a leather band round each greave under the knee; long pointed toes
+    'Fighters': {'under': ('cloth', (44, 56, 94)), 'keel': 0.006, 'gap': 0.012, 'thick': 0.006, 'lames': 2,
+                 'edge': 0.005, 'muscle': 0.6, 'gorget': True, 'helm': 'fighters', 'cheeks': False, 'yoke': 0.07,
+                 'yoke_studs': False, 'chest_strap': True, 'plackart': True, 'strap_colour': (84, 40, 28), 'glove': 'trim',
+                 'greave_strap': True, 'trimlines': True, 'toe': 'point',
+                 'paul': {'make': 'round', 'size': 0.9, 'lames': 3, 'smooth': True, 'lip': 0.04,
+                          'stretch': (1.08, 1.0, 0.8)}},
     # daedric: blackened metal in its own colours (`SET_GRADE`), a deep red seam dimly aglow only between its plates
     # (`seam`): plates layered in a V down the breast, a ribbed spine down the belly, spikes off the knees and elbows
     # but none off the flanks, clawed toes
@@ -218,6 +229,11 @@ ADAMANTIUM_STEEL = [[50.0, 80.0, 105.0, 125.0, 140.0, 152.0, 163.0, 173.0, 183.0
                      [68, 68, 80], [75, 75, 85], [85, 85, 96], [94, 94, 109], [103, 103, 116], [114, 114, 127],
                      [122, 122, 137], [135, 135, 149], [145, 145, 159], [165, 165, 174], [188, 188, 199],
                      [205, 205, 224]]]
+# the fighters' polished silver: the palette's steels (as adamantium's), but lit high up them, its glints near white
+FIGHTERS_STEEL = [[60.0, 92.0, 120.0, 142.0, 162.0, 180.0, 196.0, 210.0, 222.0, 233.0, 242.0, 250.0, 255.0],
+                  [[53, 53, 59], [61, 61, 67], [75, 75, 85], [85, 85, 96], [103, 103, 116], [114, 114, 127],
+                   [122, 122, 137], [135, 135, 149], [145, 145, 159], [165, 165, 174], [188, 188, 199],
+                   [205, 205, 224], [205, 205, 224]]]
 # the close-up hand the first-person forge draws a gauntlet and a boot in (fparmour.py), where a rivet is many pixels
 # wide: each culture's fine detail, laid over its sprite hand - rivets a row, flutes, trim lines, toothed lames, its
 # gauntlets' knuckles
@@ -276,6 +292,17 @@ CLOSE_UP = {
                                        'colours': ADAMANTIUM_STEEL},
                              'shade': {'share': [[1.0, 50.0, 99.0], [50.0, 138.0, 207.0]], 'colours': ADAMANTIUM_STEEL},
                              'mail': {'share': [[1.0, 50.0, 99.0], [50.0, 124.0, 196.0]], 'colours': ADAMANTIUM_STEEL}}},
+    # the fighters' up close: polished silver in its own steels (FIGHTERS_STEEL), lit high, never grey; a bar over the
+    # knuckles, its edges rolled; the kick's leggings its dark blue under-cloth
+    'Fighters': {'edge': 0.0045, 'keel': 0.005, 'knuckles': 'bar', 'polish': True, 'trimlines': True,
+                 'cloth_legs': True,
+                 'grade': {'legging': {'lum': [[0.0, 10.0, 25.0, 50.0, 90.0, 255.0],
+                                               [0.0, 30.0, 48.0, 68.0, 90.0, 150.0]]},
+                           'plate': {'share': [[1.0, 10.0, 30.0, 50.0, 70.0, 90.0, 99.0],
+                                               [70.0, 118.0, 160.0, 188.0, 214.0, 234.0, 246.0]],
+                                     'colours': FIGHTERS_STEEL},
+                           'shade': {'share': [[1.0, 50.0, 99.0], [60.0, 150.0, 214.0]], 'colours': FIGHTERS_STEEL},
+                           'mail': {'share': [[1.0, 50.0, 99.0], [60.0, 140.0, 205.0]], 'colours': FIGHTERS_STEEL}}},
     # ebony up close polished, in Daggerfall's own ebony dye: its plate low on the ramp, black through most of its light,
     # its rims and trim lines (`trimlines`) catching the ramp's dull grey, as the reference's silver edges do; blades
     # off the vambrace (`fins`), a ridge over the knuckles, the kick's leggings its dark under-cloth
@@ -348,7 +375,8 @@ COVERAGE = {'Leather': {'arms': None, 'tassets': False, 'cuisse': False, 'bare_a
          'Orcish': {'arms': None, 'cuisse': False, 'bare_arms': False},
          'Thieves': {'arms': None, 'tassets': False, 'cuisse': False, 'bare_arms': False},
          'Brotherhood': {'arms': None, 'tassets': False, 'cuisse': False, 'bare_arms': False},
-         'Mages': {'arms': None, 'tassets': False, 'cuisse': False, 'bare_arms': False}}
+         'Mages': {'arms': None, 'tassets': False, 'cuisse': False, 'bare_arms': False},
+         'Fighters': {}}
 for _m in STYLE:
     STYLE[_m] = {**FULL, **COVERAGE.get(_m, {}), **STYLE[_m]}
 
@@ -368,7 +396,7 @@ FINISH = {'Leather': (0.4, 0.4, 1.0), 'Chain': (0.4, 0.4, 1.0), 'Iron': (0.4, 0.
           'Steel': (0.4, 0.5, 1.3, 0.8, 0.85), 'Silver': (0.4, 0.42, 1.45, 0.5, 0.6), 'Elven': (0.35, 0.32, 0.55),
           'Dwarven': (0.4, 0.26, 0.6), 'Mithril': (0.6, 0.18, 1.3, 1.35), 'Adamantium': (0.42, 0.26, 0.7, 1.2),
           'Ebony': (0.5, 0.2, 1.4, 0.6), 'Orcish': (0.45, 0.3, 1.3), 'Thieves': (0.4, 0.4, 1.0), 'Brotherhood': (0.4, 0.4, 1.0),
-          'Mages': (0.4, 0.4, 1.0),
+          'Mages': (0.4, 0.4, 1.0), 'Fighters': (0.5, 0.24, 1.2),
           'Daedric': (0.45, 0.22, 1.25, 0.5, 0.4)}
 # the plate's light, share for share (our steel's at those shares), onto the brightness Daggerfall's guard draws
 # his armour's greys at (TEXTURE.399's walk): half of it in the blacks under the metal band, a tenth climbing past
@@ -401,6 +429,11 @@ SET_GRADE = {'Silver': {
     'Daedric': {'metal': {'ramp': DAEDRIC_BLACK}},
     # adamantium polished steel in its own colours (ADAMANTIUM_STEEL), Daggerfall's adamantium blue-greys carried up
     'Adamantium': {'metal': {'ramp': ADAMANTIUM_STEEL}},
+    # the fighters' polished silver in its own colours (FIGHTERS_STEEL), never grey for the dye
+    'Fighters': {'metal': {'ramp': FIGHTERS_STEEL},
+                 # its straps and belt a dark red-brown, held low so they never run to orange
+                 'leather': {'lum': [[0.0, 5.0, 31.0, 48.0, 60.0, 70.0, 85.0, 103.0, 255.0],
+                                     [0.0, 10.0, 16.0, 26.0, 38.0, 50.0, 64.0, 80.0, 150.0]]}},
     # mithril in Daggerfall's own mithril dye, its light onto the band's upper half, where that ramp turns from slate
     # to steel blue: most of it the slate blues of the ramp's middle, so its polished breastplate (its brighter shade
     # plate, `FINISH`) and its glints alone reach the bright blue; only its deepest shadow on the ramp's blacks
@@ -897,9 +930,20 @@ def cuirass(parts, fit, mat):
         solid(chest, yk, thick, S_PLATE, closed=False)
         _rim(chest, yk, max(s.get('edge', 0.0), 0.005))
         foot, o = _out(yk, len(yk) - 1, 0.0)
-        for j in range(3, len(span) - 3, 3):
+        for j in range(3, len(span) - 3, 3) if s.get('yoke_studs', True) else ():   # the fighters' plain
             q = foot[j] + np.array([0.0, 0.0, 0.016])
             dome(chest, q, 0.008, o[j], S_TRIM, height=0.005)
+    if s.get('chest_strap'):   # the fighters': a leather strap down the breastbone from the collar, buckled
+        pts, nrm = [], []
+        for z in np.linspace(1.52, 1.33, 8):
+            q = fit.band(torso, [z], gap + thick + 0.011, th=[front], bulge=sculpt)[0, 0]
+            n = q - np.array([*fit.outline(torso, z)[0], z])
+            n[2] = 0.0
+            pts.append(q)
+            nrm.append(n)
+        strap(chest, pts, nrm, 0.032, 0.005, S_STRAP)
+        n = nrm[-2] / np.linalg.norm(nrm[-2])
+        box(chest, pts[-2] + n * 0.005, (0.03, 0.026, 0.006), n, (0, 0, 1), S_TRIM)   # its buckle
     n_ch, deep = s.get('chevron_stack', (0, 0.0))
     for k in range(n_ch):   # orcish: chevron plates stacked down the middle from the breast on through the waist, over
         f = k / max(n_ch - 1, 1)   # the belt, to a long point over the groin; each over the one under it, broad at the
@@ -1611,8 +1655,8 @@ def gauntlet_hands(hands, mat, style):
     cover), each to be shown and moved with that hand."""
     import bpy
     kind = style.get('kind', 'plate')
-    glove = 'strap' if style.get('cloth') else {'leather': 'leather', 'chain': 'mail'}.get(kind, 'strap')   # cloth's
-    # gloves are its trim's leather
+    glove = style.get('glove') or ('strap' if style.get('cloth') else   # cloth's gloves are its trim's leather; the
+                                   {'leather': 'leather', 'chain': 'mail'}.get(kind, 'strap'))   # fighters' its steel
     out = []
     for side, kinds in hands.items():
         x = 1.0 if side == 'L' else -1.0
@@ -1743,6 +1787,9 @@ def greaves(parts, fit, mat):
                 k = int(np.argmax(o[:, 0] * x))
                 way = o[k] * 0.6 + np.array([0.0, 0.3, 0.75])
                 spike(shin, q[k], q[k] + way / np.linalg.norm(way) * length, 0.02, S_PLATE, n=6)
+            if s.get('greave_strap'):   # the fighters': a band of leather round the greave's top, under the knee
+                solid(shin, fit.band(region, [kz - 0.075, kz - 0.105], gap + thick + 0.002,
+                                     keel_h=s.get('keel', 0.006) * 0.6 + 0.004), 0.004, S_STRAP)
             for zb in ((kz - 0.1, 0.2) if s.get('greave_bands') else ()):   # raised bands round it, under the knee
                 solid(shin, fit.band(region, [zb + 0.012, zb - 0.012], gap + thick + 0.001,   # and over the ankle
                                      keel_h=s.get('keel', 0.006) * 0.6 + 0.004), 0.005, S_TRIM)
@@ -1996,7 +2043,7 @@ def helm(parts, fit, mat):
                      (back - 1.35, back + 1.35), thick * 0.8, S_PLATE, tilt=tilt @ rot((1, 0, 0), -6 * (k + 1)),
                      rows=2, cols=max(8, cols // 2))
         # the comb down the crown, front (-Y) over the top to the back
-        comb = {'sallet': 0.05, 'elven': 0.07, 'adamantium': 0.025, 'ebony': 0.0, 'dwarven': 0.075, 'winged': 0.02,
+        comb = {'fighters': 0.0, 'sallet': 0.05, 'elven': 0.07, 'adamantium': 0.025, 'ebony': 0.0, 'dwarven': 0.075, 'winged': 0.02,
                 'mithril': 0.012, 'orcish': 0.0, 'daedric': 0.0, 'horned': 0.012}.get(make, 0.02)
         if comb:   # none on daedric's, whose horns crown it
             a = np.linspace(-1.2, 1.2, 15)

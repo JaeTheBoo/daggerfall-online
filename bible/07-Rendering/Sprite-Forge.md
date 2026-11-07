@@ -290,7 +290,7 @@ her seat, so it never stands out from it in a lip. No set hangs a loin cloth fro
 
 A culture is told by its helm's crown, its pauldrons, its trim and its colour. Iron has bone horns, mithril feathered wings, an elven crest,
 a dwarven crest over a face mask, adamantium a finned peak with a gem, ebony blades up the sides of a black face, an orcish crest blade under a topknot, a daedric crescent of horns, the thieves' loose hood,
-the brotherhood's close one and the mages' edged in brown.
+the brotherhood's close one, the mages' edged in brown and the fighters' open helm.
 
 Leather is a red-brown jerkin crossed by two dark straps, belted over its lames, with a fur collar and round
 leather caps on the shoulders. The arms are bare to laced bracers. Quilted rings run down the thighs to a knee guard,
@@ -483,6 +483,18 @@ The mages' bracers are brown leather laced up the back of the forearm (`bracer` 
 brown gloves, since a cloth set's gloves are its trim's leather. Its breeches are teal. Tall brown boots rise to just
 under the knee (`boot_top`), their tops rolled and laced up the front (`boot_lace`), with no knee guard.
 
+The Fighters Guild's is polished silver plate in its own colours: the palette's steels, as adamantium's, but
+lit high up them, its glints near white (`FIGHTERS_STEEL`), so nothing in it is grey for the dye. Its straps and belt
+are a dark red-brown leather, held low so they never run to orange. Its helm is open, its nape guarded, with no crest
+down the brow and nothing over the face (`cheeks`). Its gauntlets' gloves are its steel (`glove`), as brown gloves
+read as bare hands at a sprite's size.
+
+The fighters' high gorget stands under a yoke over the breast, dipped in a V (`yoke`, plain: `yoke_studs`). A leather
+strap runs down the breastbone from the collar, buckled (`chest_strap`), and a plackart arches up over the breast's
+foot. Its round pauldrons are three lames, each with a lip standing by the neck. One broad belt sits over plate at
+the hips and thighs, with dark blue cloth under it and no skirt. A band of the red-brown leather goes round each
+greave under the knee (`greave_strap`), and the toes are long and pointed.
+
 A leather set's suit is drawn a little nearer than skin (`under_order`), so at the armpit, where the suit lies on the
 skin, the skin never shows through it. Every set's boot is shut right round the back of the heel, and its shaft runs
 on down over the foot's top, so no bare heel or ankle shows in a stride.
@@ -515,7 +527,7 @@ where a gauntlet fills the view, keeps each culture's fine detail (`CLOSE_UP`).
 Its metal (`metal.*`: plate, trim and mail) is rendered
 grey, and the game lays the set's own metal ramp on it, Daggerfall's armour dye tables (`dyes.js` `METAL_TABLES`).
 So a set's colour is its ramp's: mithril blue, orcish green. Elven's is its own gold, dwarven's its own bronze,
-adamantium's its own blue-grey steel and daedric's its own black (below). No metal graded in its own colours is laid
+adamantium's its own blue-grey steel, the fighters' its own bright silver and daedric's its own black (below). No metal graded in its own colours is laid
 grey for the dye, however near grey it runs, and its lone glints take their neighbours' light as the dyed metal's do
 (`layers.py` `despeck`). Leather, straps, fur and a daedric seam keep their own colours.
 
@@ -543,7 +555,7 @@ their plates, and so do ten of the sets:
 | Brotherhood | its jacket's leather sleeves, bracers | its jacket's hem, crimson thigh plates, no tassets | black leather |
 | Mages | its coat's teal sleeves, bracers | its coat's hem, no tassets or cuisses | teal cloth |
 
-Steel, dwarven, mithril, adamantium, ebony and daedric are whole. The padding's cloth is in Daggerfall's greens, teals and
+Steel, dwarven, mithril, adamantium, ebony, daedric and the fighters' are whole. The padding's cloth is in Daggerfall's greens, teals and
 browns.
 
 ### Order and dye
