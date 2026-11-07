@@ -38,9 +38,10 @@ HOLDS = {
     'back_up': ('chest', (0.04, 0.15, 0.83), (-0.22, 0.02, 0.975), (0.975, 0.0, 0.22), (0.0, 1.0, 0.0)),
     'staff': ('chest', (0.0, 0.15, 1.20), (-0.55, 0.0, 0.83), (0.83, 0.0, 0.55), (0.0, 1.0, 0.0)),
     # a bow flat across the back from the right hip up over the left shoulder, its string toward the left hip, and
-    # crossing the spine under the quiver's foot; the quiver on the right shoulder blade, the arrows past the shoulder
+    # crossing the spine under the quiver's foot; the quiver on the right shoulder blade, the arrows out past the
+    # shoulder, clear of a helm as the head turns to aim
     'bow': ('chest', (0.02, 0.15, 1.12), (0.64, 0.0, 0.77), (0.0, -1.0, 0.0), (0.0, 1.0, 0.0)),
-    'quiver': ('chest', (-0.12, 0.16, 1.40), (-0.22, 0.06, 0.97), (0.97, 0.0, 0.22), (0.0, 1.0, 0.0)),
+    'quiver': ('chest', (-0.12, 0.16, 1.43), (-0.33, 0.06, 0.94), (0.94, 0.0, 0.33), (0.0, 1.0, 0.0)),
 }
 CLEAR = 0.01    # how far past the last crossing a worn weapon is pushed
 UNDER = 0.2     # how far behind a skirt a worn weapon may lie and still hang over it (forgeLayers.js `under`): past a
