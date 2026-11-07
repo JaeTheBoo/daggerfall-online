@@ -5537,7 +5537,8 @@
      "death",
      "fallen",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "body": [
      "walk",
@@ -5615,7 +5616,8 @@
      "death",
      "fallen",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "boots_adamantium": [
      "walk",
@@ -5673,7 +5675,12 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
     ],
     "boots_leather": [
      "walk",
@@ -5816,7 +5823,12 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
     ],
     "casual_cloak_drape": [
      "walk",
@@ -5944,7 +5956,12 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
     ],
     "challenger_straps": [
      "walk",
@@ -7517,7 +7534,12 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
     ],
     "shirt_long_long_hem": [
      "walk",
@@ -7525,7 +7547,12 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
     ],
     "shirt_long_round": [
      "walk",
@@ -7533,7 +7560,12 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
     ],
     "shirt_long_v": [
      "walk",
@@ -7541,7 +7573,12 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
     ],
     "shirt_short_deep": [
      "walk",
@@ -7549,7 +7586,12 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
     ],
     "shirt_short_long_hem": [
      "walk",
@@ -7557,7 +7599,12 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
     ],
     "shirt_short_round": [
      "walk",
@@ -7565,7 +7612,12 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
     ],
     "shirt_short_v": [
      "walk",
@@ -7573,7 +7625,12 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
     ],
     "shoes": [
      "walk",
@@ -7615,7 +7672,12 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
     ],
     "short_tunic_drape": [
      "walk",
@@ -7623,7 +7685,12 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
     ],
     "short_tunic_plated": [
      "walk",
@@ -7631,7 +7698,12 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
     ],
     "spark": [
      "spell"
@@ -7846,7 +7918,12 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
     ],
     "tambourine": [
      "play_tambourine"
@@ -7974,7 +8051,12 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
     ],
     "waist_sash": [
      "walk",
@@ -7982,7 +8064,12 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
     ],
     "war_belt": [
      "walk",
