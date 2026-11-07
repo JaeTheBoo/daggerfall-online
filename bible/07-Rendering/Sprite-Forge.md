@@ -697,9 +697,13 @@ bow. A worn weapon that passes its animation's cell, as a staff's head does, has
 
 A worn weapon's order is over a skirt's and a cloak's, so it rides over either, as a belt or a strap does. Where it
 meets a drape it is drawn over it wherever the weapon lies over the body, however far out the drape hangs
-(`forgeLayers.js`): a great sword, a bow, a staff or the quiver over a cape from behind, a sheath over a robe's skirt.
-Past the body's outline it is drawn over within 20 cm (`forgeLooks.json` `under`), as the quiver's arrows past the
-hip are. Behind the body it is drawn as it lies, so a cape or a robe in front of the body hides it.
+(`forgeLayers.js`): a great sword, a bow or a staff over a cape from behind, a sheath over a robe's skirt. Past the
+body's outline it is drawn over within 20 cm (`forgeLooks.json` `under`). Behind the body it is drawn as it lies, so
+a cape or a robe in front of the body hides it.
+
+The quiver alone sits under a cape: its order lies between a skirt's and a cloak's. A cape covers it however far out
+it rides, seen from the side round to the back, and from ahead where the cape lies over the body. Its arrows past the
+hip show from ahead.
 
 ### Races
 
