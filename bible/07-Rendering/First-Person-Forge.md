@@ -124,10 +124,10 @@ It is the sprite forge's workflow (`07-Rendering/Sprite-Forge.md`) turned on the
   faces do. It narrows toward a long point and may sweep toward one edge. Only the blade shows: the classic frames cut
   it off at the screen's foot, below the guard.
 - **Each metal's blade.** The long blade has a shape a metal (`tools/sprite-forge/blades.py` `LOOK`). Iron is broad
-  with a short fuller; silver slim, its deep fuller lined either side; elven a fluted, curved leaf; dwarven broad, its
-  rib raised and its edge notched square; mithril a needle with twin fullers; adamantium a ribbed wedge. Ebony curves,
-  its back notched; orcish flares, its back hooked; daedric's front edge waves, its back is barbed and veins glow
-  inside its bevels. Steel's is the fitted blade.
+  with a short fuller; silver straight to a short sharp point, one channel down its middle; elven a fluted, curved
+  leaf; dwarven broad, its rib raised and its edge notched square; mithril a needle with twin fullers; adamantium a
+  ribbed wedge. Ebony curves, its back notched; orcish flares, its back hooked; daedric's front edge waves, its back
+  is barbed and veins glow inside its bevels. Steel's is the fitted blade.
 - **The battleaxe.** `tools/sprite-forge/axes.py` makes it: a wooden haft from the hand and a bulbous iron socket, a
   lip where the haft enters it. Over the socket a band of the haft's wood shows under a collar, and a tall spike
   rises from that. A prong stands from the socket's side under the back bit, at its own height and turn.
@@ -239,6 +239,11 @@ It is the sprite forge's workflow (`07-Rendering/Sprite-Forge.md`) turned on the
   grey, so it keeps its colour. Its strength is set against each render's exposure, a record's or a frame's own, so it
   is one colour in every frame. A mace's glow lights nothing round it: its flanges stand close to its veins, and their
   light would mottle them.
+- **A metal's own way.** A fuller may be cut in a darker metal of its own (`blades.py` `groove`), so it reads facing
+  the lamp: classed and graded as the blade, in each record's and frame's own grade too (`fpforge.py` `GRADE_AS`), so
+  the dye takes it. A metal may turn a record's roll, light it on its own and cap its grade (`fpmetals.py` `OWN`).
+  Silver's idle turns its flat toward the eye, so its channel shows. Silver's dye makes the top grey a pale yellow,
+  so a broad lit face would flatten into one yellow patch; silver is graded to the white below it.
 - **Each metal's axe.** `axes.py` `LOOK` gives each metal an axe of its own: it multiplies the fitted axe's sizes and
   sets its own features, so a record drawn in a shape of its own keeps its proportions. Iron is heavy and plain, its
   poll squared. Silver is slim, spurred and beaded. Elven sweeps up, its back a curling fluke. Dwarven is squared, its

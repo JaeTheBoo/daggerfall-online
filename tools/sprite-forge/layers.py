@@ -699,6 +699,7 @@ def main():
     ap.add_argument('--materials', default='', help='the armour sets (--set armour), all by default')
     args = ap.parse_args()
     spec, per = load_body(args.body)
+    poses.CARRY[0] = True   # the forge's own carry in the walk and the idle (poses.py)
     stage.PX_PER_M *= shape.SHAPE['scale']
     bpy.ops.wm.read_factory_settings(use_empty=True)
     stage.setup(args.samples)
