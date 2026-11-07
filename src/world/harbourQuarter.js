@@ -1,22 +1,26 @@
 // @ts-check
 // A HARBOUR QUARTER where a port's yard (or its light) stands on a shore apart from its town (world/portShore.js): a
-// square before its gate and, round the square and facing it, the quarter's buildings - market, tavern, warehouse,
-// chandlery, net sheds, smokehouse, fishermen's cottages - each on free shore ground (no building, field, road, camp,
-// wall or water) and never more than HARBOUR.rise over the land under it; lamps at the square's corners and along its
-// way to the town, a well on the square, boats drawn up on the beach, and a paved path from each door to the square.
-// Laid on the shore's grid (portShore.js shoreGrid) in the location frame. Exact readings (sums, Math.sqrt): every
-// client lays one quarter. Pure.
+// round plaza before its gate, a well at its heart, and round it and facing it the quarter's buildings - market,
+// tavern, warehouse, chandlery, net sheds, smokehouse, fishermen's cottages - each on free shore ground (no building,
+// field, road, camp, wall or water), never more than HARBOUR.rise over the land under it. Everything meets at the plaza:
+// a paved path from each door, the anchor's gate and a port place near it runs straight to its rim. Lamps ring the
+// plaza and line its way to the town; boats are drawn up on the beach. Laid on the shore's grid (portShore.js
+// shoreGrid) in the location frame. Exact readings (sums, Math.sqrt): every client lays one quarter. Pure.
 import { siteToLocation } from './portSites.js';
 import { YARD_TURNS } from './merchantYards/merchantYardSites.js';
 import { PORT_SHORE, rectGap } from './portShore.js';
 
-/** In metres: how far from its town's blocks a yard or a light stands apart (and takes a quarter); the square's middle
- *  out from the anchor's gate and its half extents across and deep; the clear ground round a building; the most a
- *  platform stands over the land; how far from the square a building is looked for and the search's step; the ground
- *  kept before a door; the way to the town kept clear either side; the lamps' step along it; the boats drawn up. */
+/** In metres: how far from its town's blocks a yard or a light stands apart (and takes a quarter); the plaza's rim out
+ *  from the anchor's gate and its radius; a lane out from the rim at its longest and shortest and its clear half width;
+ *  how far a door's path may run to the plaza or a lane; the clear ground round a building; the most a platform stands
+ *  over the land; how far from the plaza a building is looked for and the search's step; the ground kept before a door;
+ *  the way to the town kept clear either side; the lamps' step along it; the boats drawn up; how far a port place may
+ *  stand from the plaza and take a path to it. */
 export const HARBOUR = Object.freeze({
   apart: 30,
-  square: Object.freeze({ out: 9, across: 7, deep: 5 }),
+  plaza: Object.freeze({ out: 3, r: 7 }),
+  lane: Object.freeze({ long: 32, least: 8, half: 1.2 }),
+  doorPath: 9,
   ring: 1.4,
   rise: 2.4,
   reach: 46,
@@ -25,29 +29,45 @@ export const HARBOUR = Object.freeze({
   way: 2.5,
   lampStep: 14,
   boats: 3,
+  link: 60,
 });
-/** A yard's quarter and a lone light's: each building in the order it is laid, how far from the square it would stand
- *  (m), and how much it leans to the water (a metre of distance from the water costs this much). */
+/** A yard's quarter and a lone light's: each building in the order it is laid, how far from the plaza's rim its front
+ *  would stand (m), and how much it leans to the water (a metre of distance from the water costs this much). */
 export const YARD_QUARTER = Object.freeze([
-  ['market', 6, 0],
-  ['tavern', 9, 0],
-  ['warehouse', 12, 0.4],
-  ['chandlery', 10, 0],
-  ['netshed', 10, 0.6],
-  ['netshed', 14, 0.6],
-  ['smokehouse', 15, 0.5],
+  ['market', 2, 0],
+  ['tavern', 3, 0],
+  ['warehouse', 6, 0.4],
+  ['chandlery', 3, 0],
+  ['netshed', 5, 0.6],
+  ['netshed', 8, 0.6],
+  ['smokehouse', 9, 0.5],
+  ['cottage0', 13, 0],
+  ['cottage1', 15, 0],
+  ['cottage2', 17, 0],
   ['cottage0', 20, 0],
-  ['cottage1', 22, 0],
-  ['cottage2', 24, 0],
-  ['cottage0', 27, 0],
-  ['cottage1', 30, 0],
+  ['cottage1', 23, 0],
 ]);
 export const LIGHT_QUARTER = Object.freeze([
-  ['netshed', 9, 0.6],
-  ['smokehouse', 12, 0.5],
-  ['cottage0', 14, 0],
-  ['cottage2', 17, 0],
+  ['netshed', 3, 0.6],
+  ['smokehouse', 6, 0.5],
+  ['cottage0', 8, 0],
+  ['cottage2', 11, 0],
 ]);
+/** The plaza's spots tried before the anchor's gate, in turn: [across, out] (m) from its first. */
+const PLAZA_SPOTS = Object.freeze([0, 4, 8].flatMap((out) => [0, -3, 3, -6, 6, -10, 10].map((shift) => Object.freeze([shift, out]))));
+/** Eight ways round the plaza, a unit each ([x, z]), for its lamps. */
+const ROUND = Object.freeze(
+  [
+    [1, 0],
+    [Math.SQRT1_2, Math.SQRT1_2],
+    [0, 1],
+    [-Math.SQRT1_2, Math.SQRT1_2],
+    [-1, 0],
+    [-Math.SQRT1_2, -Math.SQRT1_2],
+    [0, -1],
+    [Math.SQRT1_2, -Math.SQRT1_2],
+  ].map((way) => Object.freeze(way)),
+);
 /** Each turn's front, [x, z] (YARD_TURNS: turn 0 fronts +z, 1 +x, 2 -z, 3 -x). */
 const FRONTS = Object.freeze([
   [0, 1],
@@ -137,40 +157,87 @@ function waterField(/** @type {any} */ grid) {
   };
 }
 
+/** Whether a circle stands on free ground: its rows a metre apart, each its chord's width. */
+function circleFree(/** @type {any} */ grid, /** @type {number[]} */ at, /** @type {number} */ radius) {
+  for (let dz = -radius + 0.5; dz < radius; dz += 1) {
+    const half = Math.sqrt(radius * radius - dz * dz);
+    if (grid.badIn(at[0] - half, at[1] + dz - 0.5, at[0] + half, at[1] + dz + 0.5) !== 0) return false;
+  }
+  return true;
+}
+
 /**
- * The quarter round `anchor` (a moved yard or light: its kind, middle, turn and its platform's rect): its square, its
- * buildings, its lamps, its well, its boats and its paths - or null where nothing fits. `grid` the shore's
- * (portShore.js shoreGrid); `others` other places' rects to keep off (the other port place); `town` its blocks' rect;
- * `gate` the anchor's gate in its frame ([x, z] past its front edge, its stair's foot); `footOf(kind)` a building's half
- * extents; `kinds` the quarter's list (YARD_QUARTER or LIGHT_QUARTER).
- * @param {{ grid: any, anchor: any, others: number[][], town: number[], gate: number[], footOf: (kind: string) => ({ hx: number, hz: number }|undefined), kinds: ReadonlyArray<any> }} o
+ * The quarter round `anchor` (a moved yard or light: its kind, middle, turn and platform's rect): its plaza, lanes,
+ * buildings, lamps, well, boats and paths, or null where nothing fits. `grid` the shore's (shoreGrid); `others` other
+ * places' rects to keep off; `links` their gates, each a path to the plaza within HARBOUR.link; `town` its blocks' rect;
+ * `gate` the anchor's gate in its frame (its stair's foot); `footOf(kind)` a building's half extents; `kinds` its list.
+ * @param {{ grid: any, anchor: any, others: number[][], links?: number[][], town: number[], gate: number[], footOf: (kind: string) => ({ hx: number, hz: number }|undefined), kinds: ReadonlyArray<any> }} o
  */
-export function planHarbour({ grid, anchor, others, town, gate, footOf, kinds }) {
-  const squareLaw = HARBOUR.square,
-    taken = [anchor.rect, ...others];
-  // the square before the gate: shifted across or out where its first spot is not free
-  let square = null,
+export function planHarbour({ grid, anchor, others, links = [], town, gate, footOf, kinds }) {
+  const plazaLaw = HARBOUR.plaza,
+    laneLaw = HARBOUR.lane,
+    radius = plazaLaw.r,
+    places = [anchor.rect, ...others],
+    taken = [...places];
+  // the plaza before the gate: shifted across, then out, where its first spot is not free
+  /** @type {?{ at: number[], r: number }} */
+  let plaza = null,
     focus = siteToLocation(anchor, gate[0], gate[1] + 4);
-  for (const [shift, out] of [
-    [0, 0],
-    [-3, 0],
-    [3, 0],
-    [-6, 0],
-    [6, 0],
-    [0, 3],
-  ]) {
-    const middle = gate[1] + squareLaw.out + out;
-    const rect = rectOf(anchor, [gate[0] + shift - squareLaw.across, middle - squareLaw.deep, gate[0] + shift + squareLaw.across, middle + squareLaw.deep]);
-    if (grid.badIn(rect[0], rect[1], rect[2], rect[3]) !== 0 || taken.some((other) => rectGap(rect, other) < 0.5)) continue;
-    square = rect;
-    focus = [(rect[0] + rect[2]) / 2, (rect[1] + rect[3]) / 2];
+  for (const [shift, out] of PLAZA_SPOTS) {
+    const at = siteToLocation(anchor, gate[0] + shift, gate[1] + plazaLaw.out + radius + out);
+    if (!circleFree(grid, at, radius) || taken.some((other) => toRect(at[0], at[1], other) < radius + 0.5)) continue;
+    plaza = { at, r: radius };
+    focus = at;
     break;
   }
-  if (square) taken.push(square);
-  // the way to the town: from the square's middle to the town's nearest ground, kept clear
+  const rim = plaza ? radius : 0;
+  // the way to the town: from the plaza's heart to the town's nearest ground, kept clear
   const toTown = [Math.max(town[0], Math.min(town[2], focus[0])), Math.max(town[1], Math.min(town[3], focus[1]))];
+  const townLen = Math.sqrt((toTown[0] - focus[0]) ** 2 + (toTown[1] - focus[1]) ** 2);
+  // the lanes: out from the rim each of eight ways over free ground, as far as it runs clear - but toward the town,
+  // whose way is the town's lane
+  const lanes = [];
+  if (plaza)
+    for (const [wayX, wayZ] of ROUND) {
+      if (townLen > 1 && (wayX * (toTown[0] - focus[0]) + wayZ * (toTown[1] - focus[1])) / townLen > 0.82) continue;
+      let len = 0;
+      for (let step = 1; step <= laneLaw.long; step += 1) {
+        const x = focus[0] + wayX * (radius + step),
+          z = focus[1] + wayZ * (radius + step);
+        if (grid.badIn(x - laneLaw.half, z - laneLaw.half, x + laneLaw.half, z + laneLaw.half) !== 0 || places.some((rect) => toRect(x, z, rect) < laneLaw.half + 0.5)) break;
+        len = step;
+      }
+      if (len >= laneLaw.least) lanes.push([focus[0] + wayX * radius, focus[1] + wayZ * radius, focus[0] + wayX * (radius + len), focus[1] + wayZ * (radius + len)]);
+    }
+  /** The nearest point to (x, z) on the plaza's rim or a lane, and how far it is. */
+  const nearest = (/** @type {number} */ x, /** @type {number} */ z) => {
+    const dx = x - focus[0],
+      dz = z - focus[1],
+      len = Math.sqrt(dx * dx + dz * dz);
+    let best = len > rim ? { at: [focus[0] + (dx / len) * rim, focus[1] + (dz / len) * rim], far: len - rim } : { at: [x, z], far: 0 };
+    for (const [startX, startZ, endX, endZ] of lanes) {
+      const runX = endX - startX,
+        runZ = endZ - startZ,
+        share = Math.max(0, Math.min(1, ((x - startX) * runX + (z - startZ) * runZ) / (runX * runX + runZ * runZ))),
+        at = [startX + runX * share, startZ + runZ * share],
+        far = Math.sqrt((x - at[0]) ** 2 + (z - at[1]) ** 2);
+      if (far < best.far) best = { at, far };
+    }
+    return best;
+  };
+  /** Whether a path's ground is dry all along it, a metre at a time. */
+  const dryWay = (/** @type {number[]} */ from, /** @type {number[]} */ to) => {
+    const len = Math.sqrt((to[0] - from[0]) ** 2 + (to[1] - from[1]) ** 2),
+      steps = Math.max(1, Math.ceil(len));
+    for (let k = 0; k <= steps; k++) if (grid.isWet(from[0] + ((to[0] - from[0]) * k) / steps, from[1] + ((to[1] - from[1]) * k) / steps)) return false;
+    return true;
+  };
+  /** How far a rect stands off the plaza's rim and its lanes. */
+  const offWays = (/** @type {number[]} */ rect) =>
+    Math.min(plaza ? toRect(focus[0], focus[1], rect) - radius : Infinity, ...lanes.map(([startX, startZ, endX, endZ]) => segmentGap(rect, [startX, startZ], [endX, endZ])));
   const waterAt = waterField(grid);
-  const buildings = [];
+  const buildings = [],
+    doorPaths = [];
   kinds.forEach(([kind, want, lean], index) => {
     const foot = footOf(kind);
     if (!foot) return;
@@ -178,72 +245,94 @@ export function planHarbour({ grid, anchor, others, town, gate, footOf, kinds })
       bestScore = Infinity;
     for (let z = focus[1] - HARBOUR.reach; z <= focus[1] + HARBOUR.reach; z += HARBOUR.step)
       for (let x = focus[0] - HARBOUR.reach; x <= focus[0] + HARBOUR.reach; x += HARBOUR.step) {
-        const turn = turnToward(focus[0] - x, focus[1] - z),
+        // it faces the nearest of the plaza and its lanes
+        const toward = nearest(x, z),
+          turn = turnToward(toward.at[0] - x, toward.at[1] - z),
           front = [x + FRONTS[turn][0] * foot.hz, z + FRONTS[turn][1] * foot.hz], // its front edge's middle
           far = Math.sqrt((front[0] - focus[0]) ** 2 + (front[1] - focus[1]) ** 2);
-        if (far > HARBOUR.reach || Math.abs(far - want) >= bestScore) continue; // no nearer to its want than the best
+        if (far > HARBOUR.reach || Math.abs(far - rim - want) >= bestScore) continue; // no nearer to its want than the best
         const [halfX, halfZ] = extentsOf(foot, turn),
           rect = [x - halfX, z - halfZ, x + halfX, z + halfZ],
           ring = HARBOUR.ring;
         if (grid.badIn(rect[0] - ring, rect[1] - ring, rect[2] + ring, rect[3] + ring) !== 0) continue;
-        if (taken.some((other) => rectGap(rect, other) < ring)) continue;
+        if (taken.some((other) => rectGap(rect, other) < ring) || offWays(rect) < laneLaw.half + 0.6) continue;
         if (segmentGap(rect, focus, toTown) < HARBOUR.way) continue;
+        // its path: from its door to the nearest of the plaza and its lanes, short, past every building and place, and
+        // across no path laid before it
+        const door = [x + FRONTS[turn][0] * (foot.hz + 0.6), z + FRONTS[turn][1] * (foot.hz + 0.6)],
+          end = nearest(door[0], door[1]);
+        if (end.far > HARBOUR.doorPath || buildings.some((other) => segmentGap(other.rect, door, end.at) < 0.6) || places.some((other) => segmentGap(other, door, end.at) < 0.3) || !dryWay(door, end.at)) continue;
+        if (doorPaths.some(([startX, startZ, endX, endZ]) => segmentGap(rect, [startX, startZ], [endX, endZ]) < 0.6)) continue;
         const [level, low] = grid.rangeIn(rect[0], rect[1], rect[2], rect[3]);
         if (!(level - low <= HARBOUR.rise)) continue;
-        const score = Math.abs(far - want) + 2 * (level - low) + lean * Math.min(waterAt(x, z), 60);
+        const score = Math.abs(far - rim - want) + 2 * (level - low) + lean * Math.min(waterAt(x, z), 60);
         if (score < bestScore) {
           bestScore = score;
-          best = { kind, key: index, x, z, turn, yaw: YARD_TURNS[turn], rect, level, low };
+          best = { kind, key: index, x, z, turn, yaw: YARD_TURNS[turn], rect, level, low, path: [door[0], door[1], end.at[0], end.at[1]] };
         }
       }
     if (!best) return;
+    if (Math.sqrt((best.path[2] - best.path[0]) ** 2 + (best.path[3] - best.path[1]) ** 2) > 0.05) doorPaths.push(best.path);
+    delete best.path;
     buildings.push(best);
     taken.push(best.rect);
     taken.push(rectOf(best, [-1.2, foot.hz + 0.01, 1.2, foot.hz + HARBOUR.doorYard])); // the ground before its door
   });
   if (!buildings.length) return null;
-  // lamps at the square's corners and along the way to the town; a well on the square
+  const paths = [...lanes, ...doorPaths];
+  // the anchor's gate and each place it links take a path to the plaza's rim too, where no building or other place
+  // stands across it (its own, which the path leaves, aside)
+  const link = (/** @type {number[]} */ from) => {
+    const end = plaza ? nearest(from[0], from[1]).at : focus;
+    if (Math.sqrt((end[0] - from[0]) ** 2 + (end[1] - from[1]) ** 2) < 0.5 || !dryWay(from, end)) return false;
+    if (buildings.some((other) => segmentGap(other.rect, from, end) < 0.6)) return false;
+    if (places.some((rect) => toRect(from[0], from[1], rect) > 0.5 && segmentGap(rect, from, end) < 0.3)) return false;
+    paths.push([from[0], from[1], end[0], end[1]]);
+    return true;
+  };
+  link(siteToLocation(anchor, gate[0], gate[1]));
+  const linked = links.map((point) => Math.sqrt((point[0] - focus[0]) ** 2 + (point[1] - focus[1]) ** 2) <= HARBOUR.link && link(point));
+  // lamps round the plaza's rim (none in a lane's or a path's mouth) and along its way to the town; its well at its heart
   const lamps = [];
   const free = (/** @type {number} */ x, /** @type {number} */ z, /** @type {number} */ half) =>
     grid.badIn(x - half, z - half, x + half, z + half) === 0 && !buildings.some((b) => toRect(x, z, b.rect) < half + 0.6);
-  if (square)
-    for (const [x, z] of [
-      [square[0] + 0.8, square[1] + 0.8],
-      [square[2] - 0.8, square[1] + 0.8],
-      [square[0] + 0.8, square[3] - 0.8],
-      [square[2] - 0.8, square[3] - 0.8],
-    ])
+  if (plaza)
+    for (const [wayX, wayZ] of ROUND) {
+      const x = focus[0] + wayX * (radius - 0.8),
+        z = focus[1] + wayZ * (radius - 0.8);
+      if (paths.some(([startX, startZ, endX, endZ]) => Math.min(Math.sqrt((endX - x) ** 2 + (endZ - z) ** 2), Math.sqrt((startX - x) ** 2 + (startZ - z) ** 2)) < 2)) continue;
       if (free(x, z, 0.4)) lamps.push([x, z]);
-  const wayLen = Math.sqrt((toTown[0] - focus[0]) ** 2 + (toTown[1] - focus[1]) ** 2);
-  if (wayLen > 1) {
-    const along = [(toTown[0] - focus[0]) / wayLen, (toTown[1] - focus[1]) / wayLen];
-    for (let reach = HARBOUR.lampStep; reach < wayLen - 4 && lamps.length < 7; reach += HARBOUR.lampStep) {
+    }
+  if (townLen > rim + 1) {
+    const along = [(toTown[0] - focus[0]) / townLen, (toTown[1] - focus[1]) / townLen];
+    for (let reach = rim + HARBOUR.lampStep; reach < townLen - 4 && lamps.length < 11; reach += HARBOUR.lampStep) {
       const x = focus[0] + along[0] * reach - along[1] * 1.8,
         z = focus[1] + along[1] * reach + along[0] * 1.8;
       if (free(x, z, 0.4)) lamps.push([x, z]);
     }
   }
-  const well = square ? [(square[0] + square[2]) / 2 + (square[2] - square[0]) * 0.22, (square[1] + square[3]) / 2] : null;
-  // boats drawn up on the beach near the square: dry, a few metres from the water, apart; their bows to the water
+  const well = plaza ? [focus[0], focus[1]] : null;
+  // boats drawn up on the beach near the plaza: dry, a few metres from the water, apart; their bows to the water
   const boats = [];
   const boatFoot = footOf('boat');
   if (boatFoot)
     for (let k = 0; k < HARBOUR.boats; k++) {
       let best = null,
         bestFar = Infinity;
-      for (let z = focus[1] - 36; z <= focus[1] + 36; z += 2)
-        for (let x = focus[0] - 36; x <= focus[0] + 36; x += 2) {
+      for (let z = focus[1] - 36 - rim; z <= focus[1] + 36 + rim; z += 2)
+        for (let x = focus[0] - 36 - rim; x <= focus[0] + 36 + rim; x += 2) {
           const wet = waterAt(x, z);
           if (wet < 1.6 || wet > 5) continue;
           const far = Math.sqrt((x - focus[0]) ** 2 + (z - focus[1]) ** 2);
-          if (far >= bestFar || far > 36) continue;
+          if (far >= bestFar || far > 36 + rim) continue;
           if (boats.some((boat) => Math.sqrt((boat.x - x) ** 2 + (boat.z - z) ** 2) < 6)) continue;
           // its bow toward the water: the way the distance to it falls fastest
           const fall = FRONTS.map(([frontX, frontZ]) => wet - waterAt(x + frontX * 2, z + frontZ * 2));
           const turn = fall.indexOf(Math.max(...fall)),
             [halfX, halfZ] = extentsOf(boatFoot, turn),
             rect = [x - halfX, z - halfZ, x + halfX, z + halfZ];
-          if (grid.badIn(rect[0], rect[1], rect[2], rect[3]) !== 0 || taken.some((other) => rectGap(rect, other) < 0.5)) continue;
+          if (grid.badIn(rect[0], rect[1], rect[2], rect[3]) !== 0 || taken.some((other) => rectGap(rect, other) < 0.5) || offWays(rect) < 0.5) continue;
+          if (paths.some(([startX, startZ, endX, endZ]) => segmentGap(rect, [startX, startZ], [endX, endZ]) < 0.5)) continue; // never on a path
           bestFar = far;
           best = { x, z, turn, yaw: YARD_TURNS[turn], rect };
         }
@@ -251,16 +340,5 @@ export function planHarbour({ grid, anchor, others, town, gate, footOf, kinds })
       boats.push(best);
       taken.push(best.rect);
     }
-  // a path from each door to the square (or its middle), where nothing else stands across it
-  const paths = [];
-  for (const b of buildings) {
-    const foot = /** @type {{ hx: number, hz: number }} */ (footOf(b.kind)),
-      door = siteToLocation(b, 0, foot.hz + 0.6),
-      end = square ? [Math.max(square[0], Math.min(square[2], door[0])), Math.max(square[1], Math.min(square[3], door[1]))] : focus;
-    const len = Math.sqrt((end[0] - door[0]) ** 2 + (end[1] - door[1]) ** 2);
-    if (len < 0.5) continue;
-    if (buildings.some((other) => other !== b && segmentGap(other.rect, door, end) < 0.6)) continue;
-    paths.push([door[0], door[1], end[0], end[1]]);
-  }
-  return { square, focus, toTown, buildings, lamps, well, boats, paths };
+  return { plaza, focus, toTown, lanes, buildings, lamps, well, boats, paths, linked };
 }

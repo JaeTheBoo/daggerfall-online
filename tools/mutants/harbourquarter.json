@@ -2,8 +2,8 @@
   {
     "name": "HARBOUR-PLAN-the-ring-unread",
     "file": "src/world/harbourQuarter.js",
-    "old": "        if (taken.some((other) => rectGap(rect, other) < ring)) continue;",
-    "new": "        if (taken.some((other) => rectGap(rect, other) < 0)) continue;",
+    "old": "        if (taken.some((other) => rectGap(rect, other) < ring) || offWays(rect) < laneLaw.half + 0.6) continue;",
+    "new": "        if (offWays(rect) < laneLaw.half + 0.6) continue;",
     "tests": [
       "test/world/harbourquarter.test.js"
     ]
@@ -11,8 +11,8 @@
   {
     "name": "HARBOUR-PLAN-the-facing-unread",
     "file": "src/world/harbourQuarter.js",
-    "old": "        const turn = turnToward(focus[0] - x, focus[1] - z),",
-    "new": "        const turn = (turnToward(focus[0] - x, focus[1] - z) + 2) % 4,",
+    "old": "          turn = turnToward(toward.at[0] - x, toward.at[1] - z),",
+    "new": "          turn = (turnToward(toward.at[0] - x, toward.at[1] - z) + 2) % 4,",
     "tests": [
       "test/world/harbourquarter.test.js"
     ]
@@ -47,8 +47,8 @@
   {
     "name": "HARBOUR-PLAN-the-boats-in-the-water",
     "file": "src/world/harbourQuarter.js",
-    "old": "          if (grid.badIn(rect[0], rect[1], rect[2], rect[3]) !== 0 || taken.some((other) => rectGap(rect, other) < 0.5)) continue;\n          bestFar = far;",
-    "new": "          if (taken.some((other) => rectGap(rect, other) < 0.5)) continue;\n          bestFar = far;",
+    "old": "          if (grid.badIn(rect[0], rect[1], rect[2], rect[3]) !== 0 || taken.some((other) => rectGap(rect, other) < 0.5) || offWays(rect) < 0.5) continue;",
+    "new": "          if (taken.some((other) => rectGap(rect, other) < 0.5) || offWays(rect) < 0.5) continue;",
     "tests": [
       "test/world/harbourquarter.test.js"
     ]
@@ -56,8 +56,8 @@
   {
     "name": "HARBOUR-PLAN-the-paths-through-a-house",
     "file": "src/world/harbourQuarter.js",
-    "old": "    if (buildings.some((other) => other !== b && segmentGap(other.rect, door, end) < 0.6)) continue;",
-    "new": "",
+    "old": "        if (end.far > HARBOUR.doorPath || buildings.some((other) => segmentGap(other.rect, door, end.at) < 0.6) || places.some((other) => segmentGap(other, door, end.at) < 0.3) || !dryWay(door, end.at)) continue;",
+    "new": "        if (end.far > HARBOUR.doorPath || places.some((other) => segmentGap(other, door, end.at) < 0.3) || !dryWay(door, end.at)) continue;",
     "tests": [
       "test/world/harbourquarter.test.js"
     ]
@@ -76,6 +76,78 @@
     "file": "src/world/harbourQuarter.js",
     "old": "          if (wet < 1.6 || wet > 5) continue;",
     "new": "          if (wet < 1.6) continue;",
+    "tests": [
+      "test/world/harbourquarter.test.js"
+    ]
+  },
+  {
+    "name": "HARBOUR-PLAN-the-plaza-on-wet-ground",
+    "file": "src/world/harbourQuarter.js",
+    "old": "if (!circleFree(grid, at, radius) || taken.some(",
+    "new": "if (taken.some(",
+    "tests": [
+      "test/world/harbourquarter.test.js"
+    ]
+  },
+  {
+    "name": "HARBOUR-PLAN-the-lanes-unwalked",
+    "file": "src/world/harbourQuarter.js",
+    "old": "if (len >= laneLaw.least) lanes.push(",
+    "new": "if (false) lanes.push(",
+    "tests": [
+      "test/world/harbourquarter.test.js"
+    ]
+  },
+  {
+    "name": "HARBOUR-PLAN-a-door-unlinked",
+    "file": "src/world/harbourQuarter.js",
+    "old": "if (Math.sqrt((best.path[2] - best.path[0]) ** 2 + (best.path[3] - best.path[1]) ** 2) > 0.05) doorPaths.push(best.path);",
+    "new": "if (false) doorPaths.push(best.path);",
+    "tests": [
+      "test/world/harbourquarter.test.js"
+    ]
+  },
+  {
+    "name": "HARBOUR-PLAN-the-gate-unlinked",
+    "file": "src/world/harbourQuarter.js",
+    "old": "  link(siteToLocation(anchor, gate[0], gate[1]));\n",
+    "new": "",
+    "tests": [
+      "test/world/harbourquarter.test.js"
+    ]
+  },
+  {
+    "name": "HARBOUR-PLAN-the-light-unlinked",
+    "file": "src/world/harbourQuarter.js",
+    "old": "<= HARBOUR.link && link(point));",
+    "new": "<= HARBOUR.link && false);",
+    "tests": [
+      "test/world/harbourquarter.test.js"
+    ]
+  },
+  {
+    "name": "HARBOUR-PLAN-the-light-s-reach-unread",
+    "file": "src/world/harbourQuarter.js",
+    "old": "<= HARBOUR.link && link(point));",
+    "new": "<= Infinity && link(point));",
+    "tests": [
+      "test/world/harbourquarter.test.js"
+    ]
+  },
+  {
+    "name": "HARBOUR-PLAN-the-paths-over-water",
+    "file": "src/world/harbourQuarter.js",
+    "old": "< 0.5 || !dryWay(from, end)) return false;",
+    "new": "< 0.5) return false;",
+    "tests": [
+      "test/world/harbourquarter.test.js"
+    ]
+  },
+  {
+    "name": "HARBOUR-PLAN-the-well-off-the-heart",
+    "file": "src/world/harbourQuarter.js",
+    "old": "const well = plaza ? [focus[0], focus[1]] : null;",
+    "new": "const well = plaza ? [focus[0] + 3, focus[1]] : null;",
     "tests": [
       "test/world/harbourquarter.test.js"
     ]

@@ -235,13 +235,20 @@ export function buildPortPlatform(kind, ground) {
   return assemble(mesh, PORT_ARCHIVE);
 }
 
-/** How far the quarter's cobbles lie over the ground (m), a path's half width, and the cells they are laid in. */
-export const HARBOUR_PAVING = Object.freeze({ up: 0.05, half: 0.8, cell: 1 });
+/** How far the quarter's cobbles lie over the ground (m), a path's half width, the cells they are laid in, and the
+ *  plaza's slices round its heart. */
+export const HARBOUR_PAVING = Object.freeze({ up: 0.05, half: 0.8, cell: 1, slices: 32 });
+/** The plaza's slices' ways out, [x, z] a unit each, first to last and round. */
+const PLAZA_WAYS = Object.freeze(Array.from({ length: HARBOUR_PAVING.slices + 1 }, (_, k) => {
+  const turn = (2 * Math.PI * k) / HARBOUR_PAVING.slices;
+  return Object.freeze([Math.cos(turn), Math.sin(turn)]);
+}));
 /**
- * A HARBOUR QUARTER'S PAVING (world/harbourQuarter.js planHarbour's square and paths): cobbles laid on the ground's own
- * heights, a cell a metre, in the frame of the quarter's middle (`plan.focus`) - x, z the location frame's less the
- * middle's, y over `base` (the ground there). `height(x, z)` the ground's y at a point of the location frame.
- * @param {{ square: ?number[], focus: number[], paths: number[][] }} plan @param {(x: number, z: number) => number} height @param {number} base
+ * A HARBOUR QUARTER'S PAVING (world/harbourQuarter.js planHarbour's plaza and paths): cobbles laid on the ground's own
+ * heights in the frame of the quarter's heart (`plan.focus`) - x, z the location frame's less the heart's, y over `base`
+ * (the ground there). The plaza in rings a cell apart, each cut in HARBOUR_PAVING.slices; a path in cells a metre long.
+ * `height(x, z)` the ground's y at a point of the location frame.
+ * @param {{ plaza: ?{ at: number[], r: number }, focus: number[], paths: number[][] }} plan @param {(x: number, z: number) => number} height @param {number} base
  */
 export function buildHarbourPaving(plan, height, base) {
   const mesh = faces(),
@@ -253,14 +260,19 @@ export function buildHarbourPaving(plan, height, base) {
   };
   const lay = (/** @type {number[][]} */ points) =>
     mesh.quad(PORT_REC.cobble, points[0], points[1], points[2], points[3], uvOf(points[0], up), uvOf(points[1], up), uvOf(points[2], up), uvOf(points[3], up), up);
-  if (plan.square) {
-    const [x0, z0, x1, z1] = plan.square;
-    for (let z = z0; z < z1 - 1e-9; z += HARBOUR_PAVING.cell)
-      for (let x = x0; x < x1 - 1e-9; x += HARBOUR_PAVING.cell) {
-        const nextX = Math.min(x1, x + HARBOUR_PAVING.cell),
-          nextZ = Math.min(z1, z + HARBOUR_PAVING.cell);
-        lay([corner(x, z), corner(nextX, z), corner(nextX, nextZ), corner(x, nextZ)]);
+  if (plan.plaza) {
+    const [atX, atZ] = plan.plaza.at,
+      rings = Math.max(1, Math.ceil(plan.plaza.r / HARBOUR_PAVING.cell));
+    for (let ring = 0; ring < rings; ring++) {
+      const inner = (plan.plaza.r * ring) / rings,
+        outer = (plan.plaza.r * (ring + 1)) / rings;
+      for (let k = 0; k < HARBOUR_PAVING.slices; k++) {
+        const [fromX, fromZ] = PLAZA_WAYS[k],
+          [toX, toZ] = PLAZA_WAYS[k + 1];
+        // out, then round: the same turn as a path's cells (along, then across)
+        lay([corner(atX + fromX * inner, atZ + fromZ * inner), corner(atX + fromX * outer, atZ + fromZ * outer), corner(atX + toX * outer, atZ + toZ * outer), corner(atX + toX * inner, atZ + toZ * inner)]);
       }
+    }
   }
   for (const [startX, startZ, endX, endZ] of plan.paths) {
     const len = Math.sqrt((endX - startX) ** 2 + (endZ - startZ) ** 2);

@@ -1,5 +1,6 @@
-// The harbour quarter's plan (world/harbourQuarter.js): its square before the yard's gate, its buildings round the
-// square facing it on free shore ground, its lamps, well, boats and paths, and the way to the town kept clear.
+// The harbour quarter's plan (world/harbourQuarter.js): its round plaza before the yard's gate, its lanes out from the
+// rim, its buildings facing the plaza or a lane on free shore ground, a path from every door, the gate and a place near
+// it to the plaza or a lane, its lamps, well and boats, and the way to the town kept clear.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { planHarbour, HARBOUR, YARD_QUARTER, LIGHT_QUARTER } from '../../src/world/harbourQuarter.js';
@@ -42,33 +43,50 @@ function lay(land = beach(), kinds = YARD_QUARTER) {
   return { grid, yard, plan, land };
 }
 const wetAt = (land, x, z) => land.height(x, z) < SEA || land.wet(x, z);
+const segDist = (p, a, b) => {
+  const ex = b[0] - a[0], ez = b[1] - a[1], l = ex * ex + ez * ez, t = l ? Math.max(0, Math.min(1, ((p[0] - a[0]) * ex + (p[1] - a[1]) * ez) / l)) : 0;
+  return Math.hypot(p[0] - a[0] - t * ex, p[1] - a[1] - t * ez);
+};
+/** How far a point stands from the plaza's rim (inside: none) and its lanes - none where it is on one. */
+const offWays = (plan, p) => Math.min(Math.max(0, Math.hypot(p[0] - plan.plaza.at[0], p[1] - plan.plaza.at[1]) - plan.plaza.r), ...plan.lanes.map(([a, b, c, d]) => segDist(p, [a, b], [c, d])));
+const rectOff = (rect, p) => Math.hypot(Math.max(rect[0] - p[0], 0, p[0] - rect[2]), Math.max(rect[1] - p[1], 0, p[1] - rect[3]));
 /** The beach's yard's quarter planned on other ground: `land`'s grid, its town and the places already standing. */
 function layOn(land, others = []) {
   const { yard } = lay();
   return planHarbour({ grid: shoreGrid(land), anchor: { ...yard, rect: yard.shore.rect }, others, town: land.town, gate: [1.2, 8], footOf, kinds: YARD_QUARTER });
 }
 
-test('THE QUARTER ROUND THE YARD: a square before its gate on dry ground, and round it each building of the quarter on free shore ground, facing the square, apart from the yard, the square and each other by HARBOUR.ring, never more than HARBOUR.rise over the land, within HARBOUR.reach (mutants: the ring unread, the facing unread, the rise unread)', () => {
+test('THE QUARTER ROUND THE YARD: a round plaza before its gate on dry ground, its lanes out from the rim; and round them each building of the quarter on free shore ground, facing the plaza or a lane, apart from the yard, the plaza, the lanes and each other, never more than HARBOUR.rise over the land, within HARBOUR.reach (mutants: the ring unread, the facing unread, the rise unread, the plaza on wet ground, the lanes unwalked)', () => {
   const { yard, plan, land } = lay();
-  assert.ok(plan && plan.square, 'a square');
-  const sq = plan.square;
-  assert.ok(rectGap(sq, yard.shore.rect) >= 0.5, 'off the yard');
-  for (let x = sq[0]; x <= sq[2]; x += 1) for (let z = sq[1]; z <= sq[3]; z += 1) assert.ok(!wetAt(land, x, z), 'the square dry');
+  assert.ok(plan && plan.plaza && plan.plaza.r === HARBOUR.plaza.r, 'a plaza');
+  const [cx, cz] = plan.plaza.at, r = plan.plaza.r;
+  assert.ok(rectOff(yard.shore.rect, [cx, cz]) >= r + 0.5, 'off the yard');
+  for (let x = cx - r; x <= cx + r; x += 1) for (let z = cz - r; z <= cz + r; z += 1) if (Math.hypot(x - cx, z - cz) <= r) assert.ok(!wetAt(land, x, z), 'the plaza dry');
+  assert.ok(plan.lanes.length >= 2, `${plan.lanes.length} lanes`);
+  for (const [a, b, c, d] of plan.lanes) {
+    assert.ok(Math.abs(Math.hypot(a - cx, b - cz) - r) < 1e-9, 'a lane leaves from the rim');
+    const len = Math.hypot(c - a, d - b);
+    assert.ok(len >= HARBOUR.lane.least - 1e-9 && len <= HARBOUR.lane.long + 1e-9, `a lane of ${len.toFixed(1)} m`);
+    for (let k = 0; k <= len; k += 1) assert.ok(!wetAt(land, a + ((c - a) * k) / len, b + ((d - b) * k) / len), 'a lane on dry ground');
+  }
   assert.equal(plan.buildings.length, YARD_QUARTER.length, 'every building of the quarter found its ground');
-  const rects = [yard.shore.rect, sq];
+  const rects = [yard.shore.rect];
   for (const b of plan.buildings) {
     for (const other of rects) assert.ok(rectGap(b.rect, other) >= HARBOUR.ring - 1e-9, `${b.kind} apart`);
     rects.push(b.rect);
+    assert.ok(rectOff(b.rect, [cx, cz]) - r >= HARBOUR.lane.half + 0.6 - 1e-9, `${b.kind} off the plaza`);
+    for (const [a, bz, c, d] of plan.lanes) for (let k = 0; k <= 20; k++) assert.ok(rectOff(b.rect, [a + ((c - a) * k) / 20, bz + ((d - bz) * k) / 20]) >= HARBOUR.lane.half + 0.6 - 0.05, `${b.kind} off a lane`);
     for (let x = b.rect[0]; x <= b.rect[2]; x += 1) for (let z = b.rect[1]; z <= b.rect[3]; z += 1) assert.ok(!wetAt(land, x, z), `${b.kind} on dry ground`);
     assert.ok(b.level - b.low <= HARBOUR.rise, `${b.kind}'s rise`);
-    const [fx, fz] = FRONTS[b.turn];
-    assert.ok(fx * (plan.focus[0] - b.x) + fz * (plan.focus[1] - b.z) > 0, `${b.kind} faces the square`);
+    // its front to the plaza or a lane: its door nearer it than its back is
+    const door = siteToLocation(b, 0, footOf(b.kind).hz + 0.6), back = siteToLocation(b, 0, -footOf(b.kind).hz - 0.6);
+    assert.ok(offWays(plan, door) < offWays(plan, back), `${b.kind} faces the plaza or a lane`);
     const front = siteToLocation(b, 0, footOf(b.kind).hz);
     assert.ok(Math.hypot(front[0] - plan.focus[0], front[1] - plan.focus[1]) <= HARBOUR.reach, `${b.kind} within reach`);
   }
-  // the market and the tavern by the square, the cottages farther out
+  // the market and the tavern by the plaza, the cottages farther out
   const far = (kind) => Math.min(...plan.buildings.filter((b) => b.kind === kind).map((b) => Math.hypot(b.x - plan.focus[0], b.z - plan.focus[1])));
-  assert.ok(far('market') < far('cottage2') && far('tavern') < far('cottage2'), 'the square\'s trade by it');
+  assert.ok(far('market') < far('cottage2') && far('tavern') < far('cottage2'), 'the plaza\'s trade by it');
   assert.deepEqual(lay().plan, plan, 'the same quarter every time');
   // a steep bank behind a narrow beach: what cannot stand within the rise is left out, never stood tall
   const bank = layOn(beach({ height: (x, z) => SEA + 0.06 * (z + 40) + (z > -33 ? 0.6 * (z + 33) : 0) }));
@@ -80,7 +98,7 @@ test('THE QUARTER KEEPS OFF WHAT IS HELD: a road through it, the way to the town
   const road = beach({ closed: (x) => x > 70 && x < 76 });
   const { plan } = lay(road);
   for (const b of plan.buildings) assert.ok(b.rect[2] <= 70 || b.rect[0] >= 76, `${b.kind} off the road: ${b.rect}`);
-  // the way from the square to the town: no building within HARBOUR.way of it
+  // the way from the plaza to the town: no building within HARBOUR.way of it
   const { plan: open } = lay();
   const [ax, az] = open.focus,
     [bx, bz] = open.toTown;
@@ -92,7 +110,7 @@ test('THE QUARTER KEEPS OFF WHAT IS HELD: a road through it, the way to the town
         dz = Math.max(b.rect[1] - z, 0, z - b.rect[3]);
       assert.ok(Math.hypot(dx, dz) >= HARBOUR.way - 1e-6, `${b.kind} off the way to the town`);
     }
-  // only a lane of ground free between the square and a town farther off: the houses beside the way, none across it
+  // only a lane of ground free between the plaza and a town farther off: the houses beside the way, none across it
   const lane = beach({ closed: (x) => Math.abs(x - open.focus[0]) > 14, town: [0, 30, 100, 130] });
   const laned = layOn(lane);
   assert.ok(laned.buildings.length > 0, 'houses along the lane');
@@ -104,15 +122,16 @@ test('THE QUARTER KEEPS OFF WHAT IS HELD: a road through it, the way to the town
   assert.equal(planHarbour({ grid: held, anchor: { ...yard, rect: yard.shore.rect }, others: [], town: [0, 0, 100, 100], gate: [1.2, 8], footOf, kinds: YARD_QUARTER }), null);
 });
 
-test('ITS LAMPS, WELL, BOATS AND PATHS: lamps at the square\'s corners on dry ground off every building, a well on the square, boats drawn up a few metres from the water, apart, their bows to it, and a path from each door that reaches the square (mutants: the boats in the water, the boats far from it, the paths through a house)', () => {
-  const { plan, land } = lay();
+test('ITS LAMPS, WELL, BOATS AND PATHS: lamps round the plaza\'s rim on dry ground off every building, its well at its heart, boats drawn up a few metres from the water, apart, their bows to it, and a path from each door, the yard\'s gate and a light near it to the plaza or a lane - dry, through no house (mutants: the boats in the water, the boats far from it, the paths through a house, a door unlinked, the gate unlinked, the light unlinked, the paths over water, the well off the heart)', () => {
+  const { yard, plan, land } = lay();
+  const [cx, cz] = plan.plaza.at, r = plan.plaza.r;
   assert.ok(plan.lamps.length >= 4);
+  assert.ok(plan.lamps.filter(([x, z]) => Math.abs(Math.hypot(x - cx, z - cz) - (r - 0.8)) < 1e-9).length >= 3, 'lamps round the rim');
   for (const [x, z] of plan.lamps) {
     assert.ok(!wetAt(land, x, z));
     for (const b of plan.buildings) assert.ok(x < b.rect[0] - 0.4 || x > b.rect[2] + 0.4 || z < b.rect[1] - 0.4 || z > b.rect[3] + 0.4, 'a lamp off each building');
   }
-  const sq = plan.square;
-  assert.ok(plan.well[0] > sq[0] && plan.well[0] < sq[2] && plan.well[1] > sq[1] && plan.well[1] < sq[3], 'the well on the square');
+  assert.deepEqual(plan.well, [cx, cz], 'the well at the plaza\'s heart');
   assert.ok(plan.boats.length >= 2);
   for (const boat of plan.boats) {
     assert.ok(!wetAt(land, boat.x, boat.z), 'drawn up on dry ground');
@@ -125,8 +144,20 @@ test('ITS LAMPS, WELL, BOATS AND PATHS: lamps at the square\'s corners on dry gr
   // the shore held but for the wash: no boat stands in the sea for want of room
   const wash = layOn(beach(), [[-180, -35.5, 280, -34]]);
   for (const boat of wash.boats) assert.ok(!wetAt(land, boat.rect[0], boat.rect[1]) && !wetAt(land, boat.rect[2], boat.rect[3]), `a boat in the sea: ${boat.rect}`);
-  assert.ok(plan.paths.length >= 3);
-  for (const [, , ex, ez] of plan.paths) assert.ok(ex >= sq[0] - 1e-9 && ex <= sq[2] + 1e-9 && ez >= sq[1] - 1e-9 && ez <= sq[3] + 1e-9, 'each path ends on the square');
+  // every door's path ends on the plaza's rim or a lane, and so do the gate's and a light's near it
+  const meets = ([, , ex, ez]) => offWays(plan, [ex, ez]) < 1e-6;
+  for (const b of plan.buildings) {
+    const door = siteToLocation(b, 0, footOf(b.kind).hz + 0.6);
+    assert.ok(offWays(plan, door) < 1e-6 || plan.paths.some((path) => Math.hypot(path[0] - door[0], path[1] - door[1]) < 1e-6 && meets(path)), `${b.kind}'s door a path to the plaza or a lane`);
+  }
+  const gate = siteToLocation(yard, 1.2, 8);
+  assert.ok(plan.paths.some((path) => Math.hypot(path[0] - gate[0], path[1] - gate[1]) < 1e-6 && meets(path)), 'the yard\'s gate a path to the plaza');
+  const light = [plan.lanes[0][2], plan.lanes[0][3] + 12], { yard: same } = lay();
+  const linked = planHarbour({ grid: shoreGrid(land), anchor: { ...same, rect: same.shore.rect }, others: [], links: [light, [cx + HARBOUR.link + 20, cz + 5]], town: land.town, gate: [1.2, 8], footOf, kinds: YARD_QUARTER });
+  assert.deepEqual(linked.linked, [true, false], 'a light within reach linked, one past it not');
+  assert.ok(linked.paths.some((path) => Math.hypot(path[0] - light[0], path[1] - light[1]) < 1e-6 && offWays(linked, [path[2], path[3]]) < 1e-6), 'the light\'s path to the plaza or a lane');
+  for (const [ax, az, bx, bz] of plan.paths) for (let k = 0; k <= 10; k++) assert.ok(!wetAt(land, ax + ((bx - ax) * k) / 10, az + ((bz - az) * k) / 10), 'a path on dry ground');
+  assert.equal(planHarbour({ grid: shoreGrid(land), anchor: { ...same, rect: same.shore.rect }, others: [], links: [[cx, cz - 70]], town: land.town, gate: [1.2, 8], footOf, kinds: YARD_QUARTER }).linked[0], false, 'no path across the water');
   for (const [ax, az, bx, bz] of plan.paths)
     for (const b of plan.buildings)
       for (let k = 1; k < 10; k++) {
@@ -135,6 +166,33 @@ test('ITS LAMPS, WELL, BOATS AND PATHS: lamps at the square\'s corners on dry gr
         assert.ok(!(x > b.rect[0] && x < b.rect[2] && z > b.rect[1] && z < b.rect[3]), `a path through ${b.kind}`);
       }
   assert.ok(PORT_SHORE.cell > 0);
+});
+
+test('THE PLAZA AND ITS PATHS ON HARDER GROUND: a pond where the plaza would first stand moves it to dry ground; a stream between it and a light leaves the light unlinked; on a tilted beach a road runs through, no path crosses a house (mutants: the plaza on wet ground, the paths over water, the paths through a house)', () => {
+  const { plan: open } = lay();
+  const [px, pz] = open.plaza.at;
+  const pond = beach({ wet: (x, z) => Math.hypot(x - px, z - pz) < 3 });
+  const moved = layOn(pond);
+  assert.ok(moved.plaza, 'a plaza still');
+  for (let x = -moved.plaza.r; x <= moved.plaza.r; x += 0.5) for (let z = -moved.plaza.r; z <= moved.plaza.r; z += 0.5)
+    if (Math.hypot(x, z) <= moved.plaza.r) assert.ok(!wetAt(pond, moved.plaza.at[0] + x, moved.plaza.at[1] + z), 'the plaza off the pond');
+  // a stream across the beach east of the plaza, a light past it
+  const streamX = px + open.plaza.r + 12, stream = beach({ wet: (x) => Math.abs(x - streamX) < 1.5 });
+  const { yard } = lay();
+  const light = [streamX + 6, pz];
+  const across = planHarbour({ grid: shoreGrid(stream), anchor: { ...yard, rect: yard.shore.rect }, others: [], links: [light], town: stream.town, gate: [1.2, 8], footOf, kinds: YARD_QUARTER });
+  assert.deepEqual(across.linked, [false], 'no path across the stream');
+  for (const [ax, az, bx, bz] of across.paths) for (let k = 0; k <= 20; k++) assert.ok(!wetAt(stream, ax + ((bx - ax) * k) / 20, az + ((bz - az) * k) / 20), 'no path through the stream');
+  // tilted, a road through it, its town nearer
+  const tilt = 0.17911681663244963, bump = 0.01197059327736497, roadX = 60.75920213479549, townZ = 14.891768619418144;
+  const tilted = beach({ height: (x, z) => SEA + 0.06 * (z + 40 + tilt * x) + bump * Math.max(0, z), closed: (x) => x > roadX && x < roadX + 5, town: [0, townZ, 100, townZ + 100] });
+  const { plan: crowd } = lay(tilted);
+  for (const [ax, az, bx, bz] of crowd.paths)
+    for (const b of crowd.buildings)
+      for (let k = 1; k < 10; k++) {
+        const x = ax + ((bx - ax) * k) / 10, z = az + ((bz - az) * k) / 10;
+        assert.ok(!(x > b.rect[0] && x < b.rect[2] && z > b.rect[1] && z < b.rect[3]), `a path through ${b.kind}`);
+      }
 });
 
 test('A LONE LIGHT\'S HAMLET: a light standing apart takes the smaller list - its net shed, smokehouse and cottages (mutants: the list unread)', () => {

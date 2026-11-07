@@ -30,16 +30,21 @@ fittings.
   stair of 0.2 m steps runs down to it (`PORT_GATES`, `stairRun`). Where the sea face stands a metre or more high, an
   iron ladder runs down it and mooring rings hang along it, clear of the ladder and the ways.
 - **A harbour quarter** (`src/world/harbourQuarter.js` `planHarbour`, laid by `src/scenes/portShoreStand.js`). A port
-  whose shipyard stands 30 m or more from its town's blocks (else its lighthouse) is its own little harbour: a cobbled
-  square before the yard's gate and, round it and facing it, a fish market, a tavern, a warehouse, a chandlery, two net
-  sheds, a smokehouse and five fishermen's cottages (a lone light: a net shed, a smokehouse and two cottages). Each stands
-  on free shore ground on its own platform, apart from the others, never more than 2.4 m over the land, and the way from
-  the square to the town is kept clear.
-- **The quarter's square and folk** (`src/world/harbourModels.js`, `src/scenes/portHost.js`). Lamps stand at the
-  square's corners and along its way to the town, lit in the lanterns' hours with the tavern's and the chandler's
-  lanterns; a well stands on the square; boats are drawn up on the beach, their bows to the water; a cobbled path runs
-  from each door to the square. A fishmonger keeps the market, a fisher a net shed and a porter the warehouse. The
-  houses are not entered: their doors stay shut. Their roofs and cobbles take the winter as the port's do.
+  whose shipyard stands 30 m or more from its town's blocks (else its lighthouse) is its own little harbour, built round
+  a round cobbled plaza of 7 m radius on free, dry ground before the yard's gate. Lanes run out from its rim, up to
+  32 m, but not toward the town, whose way is the town's lane.
+  A fish market, a tavern, a warehouse, a chandlery, two net sheds, a smokehouse and five fishermen's cottages (a lone
+  light: a net shed, a smokehouse and two cottages) each face the plaza or a lane. Each stands on free shore ground on
+  its own platform, apart from the others and off the plaza and the lanes, never more than 2.4 m over the land, and the
+  way from the plaza to the town is kept clear.
+- **Everything meets at the plaza.** A cobbled path runs from each door to the plaza or a lane, short, through no house
+  and over no water. The yard's gate has its path to the plaza, and so does the lighthouse where it stands within 60 m.
+  The lane to the town leaves from the plaza's rim; a lighthouse linked to the plaza takes no lane of its own.
+- **The quarter's plaza and folk** (`src/world/harbourModels.js`, `src/scenes/portHost.js`). The well stands at the
+  plaza's heart. Lamps ring its rim and line its way to the town, lit in the lanterns' hours with the tavern's and the
+  chandler's lanterns. Boats are drawn up on the beach, their bows to the water, off every path. A fishmonger keeps the
+  market, a fisher a net shed and a porter the warehouse. The houses are not entered: their doors stay shut. Their roofs
+  and cobbles take the winter as the port's do.
 - **The shipmaster's window** (`src/ui/shipyardWindow.js`, host half `src/scenes/shipyardHost.js`). Rows: **Ships for
   sale**, **Your fleet**, **Shipwright**, **Refits**. Ships for sale (`src/systems/shipyards.js` `SHIPYARD_HULLS`): the
   Rowboat (sold as parts into the pack), the Large Boat, the Small Ship, the Carrack and the Large Galley (sold as deeds

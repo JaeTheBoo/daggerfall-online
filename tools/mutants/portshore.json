@@ -101,7 +101,7 @@
   {
     "name": "PORT-STAND-the-keep-unfiled",
     "file": "src/scenes/portShoreStand.js",
-    "old": "  registerPortKeep((dfLocation.mapTableData?.mapId ?? 0) >>> 0, [\n    ...standing.map((site) => site.shore.rect),\n    ...moved.filter((site) => site.kind === 'shipyard').map(waysRect),\n    ...(harbour?.plan.square ? [harbour.plan.square] : []),\n  ]);",
+    "old": "  registerPortKeep((dfLocation.mapTableData?.mapId ?? 0) >>> 0, [\n    ...standing.map((site) => site.shore.rect),\n    ...moved.filter((site) => site.kind === 'shipyard').map(waysRect),\n    ...(plaza ? [[plaza.at[0] - plaza.r, plaza.at[1] - plaza.r, plaza.at[0] + plaza.r, plaza.at[1] + plaza.r]] : []),\n  ]);",
     "new": "",
     "tests": [
       "test/world/portshore.test.js"
@@ -110,7 +110,7 @@
   {
     "name": "PORT-STAND-the-lane-unstamped",
     "file": "src/scenes/portShoreStand.js",
-    "old": "    stampWays(roadLine, { lanes: lanesOut, fields });",
+    "old": "    stampWays(roadLine, { lanes: lanesOut, fields, squares: plaza ? [[(originX + plaza.at[0]) / tileM, (originZ + plaza.at[1]) / tileM, plaza.r / tileM, 0]] : [] });",
     "new": "",
     "tests": [
       "test/world/portshore.test.js"
@@ -119,8 +119,8 @@
   {
     "name": "PORT-STAND-the-trees-kept-on",
     "file": "src/scenes/portShoreStand.js",
-    "old": "  const clear = (/** @type {number} */ localX, /** @type {number} */ localZ) => feet.some(",
-    "new": "  const clear = (/** @type {number} */ localX, /** @type {number} */ localZ) => false && feet.some(",
+    "old": "=> onPlaza(localX, localZ) || feet.some(",
+    "new": "=> false && feet.some(",
     "tests": [
       "test/world/portshore.test.js"
     ]
@@ -231,8 +231,8 @@
   {
     "name": "HARBOUR-STAND-its-houses-unkept",
     "file": "src/scenes/portShoreStand.js",
-    "old": "  const standing = [...moved, ...(harbour?.buildings ?? [])];",
-    "new": "  const standing = [...moved];",
+    "old": "  const standing = [...moved, ...(harbour?.buildings ?? [])],",
+    "new": "  const standing = [...moved],",
     "tests": [
       "test/world/portshore.test.js"
     ]
@@ -277,6 +277,24 @@
     "name": "PORT-STAND-the-ways-unkept",
     "file": "src/scenes/portShoreStand.js",
     "old": "    ...moved.filter((site) => site.kind === 'shipyard').map(waysRect),\n",
+    "new": "",
+    "tests": [
+      "test/world/portshore.test.js"
+    ]
+  },
+  {
+    "name": "PORT-STAND-the-plaza-s-trees",
+    "file": "src/scenes/portShoreStand.js",
+    "old": "    !!plaza && (localX - originX - plaza.at[0]) ** 2",
+    "new": "    false && (localX - originX - plaza.at[0]) ** 2",
+    "tests": [
+      "test/world/portshore.test.js"
+    ]
+  },
+  {
+    "name": "PORT-STAND-the-lane-from-the-gate",
+    "file": "src/scenes/portShoreStand.js",
+    "old": "harbour?.anchor === site && harbour.townward ? harbour.townward : ",
     "new": "",
     "tests": [
       "test/world/portshore.test.js"

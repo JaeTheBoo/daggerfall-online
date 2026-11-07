@@ -8,6 +8,7 @@ import { PORT_PLATFORM, PORT_GATES, stairRun, platformGround, buildPortPlatform,
 import { KEEPER_WORK, LIGHTHOUSE, OIL_CASKS, WATER_BUTT, LIGHTHOUSE_POINTS, STEP_BOX } from '../../src/world/lighthouseModel.js';
 import { PORT_FOOT, siteToLocation } from '../../src/world/portSites.js';
 import { standPortsOnShore, PORT_LANE } from '../../src/scenes/portShoreStand.js';
+import { HARBOUR } from '../../src/world/harbourQuarter.js';
 import { harbourKeep, registerPortKeep, KEEP_SPARE } from '../../src/systems/naval/harbourKeep.js';
 import { scenePortSites, portTable, createPortHost, HARBOUR_LAMP_RANGE, harbourFolk } from '../../src/scenes/portHost.js';
 import { PORT_ARCHIVE, PORT_WINTER_ARCHIVE, PORT_REC } from '../../src/world/portRecords.js';
@@ -174,7 +175,7 @@ test('THE STAND AT A PIXEL\'S BUILD: the yard moved to the coast, its platform\'
   assert.equal(harbourKeep(dfLocation, { minX: 0, minZ: 0, maxX: 200, maxZ: 200 }), null, 'unfiled, an unwalled town keeps none');
 });
 
-test('THE HARBOUR QUARTER AT THE BUILD: a yard standing apart from its town takes its quarter - each building on its platform, its lamps, well, boats and paving as the host\'s places, each keyed once off the town; its buildings kept from the trees and the berths; none where the yard stands by its town (mutants: the quarter unlaid, the apart unread)', () => {
+test('THE HARBOUR QUARTER AT THE BUILD: a yard standing apart from its town takes its quarter - each building on its platform, its lamps, well, boats and paving as the host\'s places, each keyed once off the town; its buildings kept from the trees and the berths; none where the yard stands by its town (mutants: the quarter unlaid, the apart unread, the plaza\'s trees, the lane from the rim)', () => {
   const { samples, tilemap, roadLine } = pixelLand();
   const dfLocation = { mapTableData: { mapId: 4243 }, exterior: { exteriorData: { width: 2, height: 2 } } };
   const out = standPortsOnShore({ sites: [{ ...yard, x: 100, z: 150, regionIndex: 17, townName: 'Longham' }], dfLocation, locOrigin: [300, 0, 300], samples, tilemap, paths: null, roadLine, seaY: SEA });
@@ -194,7 +195,15 @@ test('THE HARBOUR QUARTER AT THE BUILD: a yard standing apart from its town take
   for (const kind of ['market', 'tavern', 'warehouse', 'chandlery', 'netshed', 'cottage', 'lamp', 'well', 'paving']) assert.ok(kinds.has(kind), `a ${kind}`);
   const paving = out.harbour.find((site) => site.kind === 'paving');
   assert.ok(paving.paving.indices.length > 0, 'its cobbles laid');
+  // its plaza: the well at its heart, the trees kept off it to its margin, and the lane to the town leaving its rim
+  const well = out.harbour.find((site) => site.kind === 'well'), r = HARBOUR.plaza.r;
+  assert.deepEqual([well.x, well.z], [paving.x, paving.z], 'the well at the plaza\'s heart');
+  assert.ok(out.clear(300 + paving.x, 300 + paving.z) && out.clear(300 + paving.x + r + PORT_LANE.margin - 0.1, 300 + paving.z), 'the plaza\'s trees kept off');
+  assert.ok(out.townward && Math.abs(Math.hypot(out.townward[0] - paving.x, out.townward[1] - paving.z) - (r + PORT_LANE.margin + 1)) < 1e-9, 'its lane to the town begins past its rim');
+  assert.ok(out.townward[1] > paving.z, 'toward the town, inland');
+  assert.deepEqual(out.starts, [out.townward], 'the yard\'s one lane leaves from there');
   const keep = harbourKeep(dfLocation, { minX: 0, minZ: 0, maxX: 200, maxZ: 200 });
+  assert.ok(keep(paving.x, paving.z), 'no ship lies on the plaza');
   const [bx0, bz0, bx1, bz1] = buildings[0].shore.rect;
   assert.ok(keep((bx0 + bx1) / 2, (bz0 + bz1) / 2), 'no ship lies on a house');
   registerPortKeep(4243, []);
@@ -248,7 +257,7 @@ test('THE PORT DRAWN IN ITS SEASON: the host draws each place\'s model through i
   assert.equal(draws[0], null, 'its own in summer');
 });
 
-test('THE QUARTER IN THE HOST: its places walked after the port\'s; each building, lamp and the square\'s cobbles drawn in its season; its folk named for their harbour; its lamps and the tavern\'s lantern lit in the lanterns\' hours (mutants: the quarter unwalked, the paving undrawn, the harbour unlit)', () => {
+test('THE QUARTER IN THE HOST: its places walked after the port\'s; each building, lamp and the plaza\'s cobbles drawn in its season; its folk named for their harbour; its lamps and the tavern\'s lantern lit in the lanterns\' hours (mutants: the quarter unwalked, the paving undrawn, the harbour unlit)', () => {
   const quarterSite = { key: '9:harbour:tavern:1', kind: 'tavern', x: 4, z: 6 };
   const built = new Map([['1,2', { px: 1, py: 2, portSites: [{ kind: 'shipyard', key: '9:shipyard', x: 1, z: 1 }], harbourSites: [quarterSite], locOrigin: [0, 0, 0], season: SEASON.Winter, townClimate: 300 }]]);
   const state = { pixelTranslation: (px, py, o) => ((o[0] = 0), (o[1] = 0), (o[2] = 0), o), compensation: [0, 0, 0] };
@@ -259,12 +268,12 @@ test('THE QUARTER IN THE HOST: its places walked after the port\'s; each buildin
     drawMesh: (mesh, matrix, table) => draws.push([mesh.m, table]), createBillboardBatch: () => ({}), destroyBillboardBatch: () => {},
   };
   const own = { comp: 0, yaw: 0, turn: 0, season: SEASON.Winter, climate: 300, townName: 'Longham', regionIndex: 17 };
-  const square = buildHarbourPaving({ square: [-3, -3, 3, 3], focus: [0, 0], paths: [[0, 3, 0, 8]] }, () => 0, 0);
+  const plazaPaving = buildHarbourPaving({ plaza: { at: [0, 0], r: 3 }, focus: [0, 0], paths: [[0, 3, 0, 8]] }, () => 0, 0);
   const sites = [
     { ...own, key: '9:harbour:tavern:0', kind: 'tavern', x: 20, z: 0 },
     { ...own, key: '9:harbour:market:1', kind: 'market', x: -20, z: 0 },
     { ...own, key: '9:harbour:lamp:0', kind: 'lamp', x: 0, z: 10 },
-    { ...own, key: '9:harbour:paving', kind: 'paving', x: 0, z: 0, paving: square },
+    { ...own, key: '9:harbour:paving', kind: 'paving', x: 0, z: 0, paving: plazaPaving },
   ];
   let lit = false;
   const host = createPortHost({ renderer, collider: () => ({ addMesh: () => {}, removeBucket: () => {} }), now: () => 0, sites: () => sites, groundAt: () => 0, lit: () => lit });
@@ -272,7 +281,7 @@ test('THE QUARTER IN THE HOST: its places walked after the port\'s; each buildin
   host.frame();
   host.draw(renderer);
   const winter = portTable(300, SEASON.Winter);
-  assert.ok(draws.some(([model, table]) => model === square && table === winter), 'the square\'s cobbles in winter\'s pictures');
+  assert.ok(draws.some(([model, table]) => model === plazaPaving && table === winter), 'the plaza\'s cobbles in winter\'s pictures');
   assert.ok(draws.some(([model, table]) => model.subMeshes?.some((sm) => sm.textureRecord === PORT_REC.signTavern) && table === winter), 'the tavern in winter\'s');
   assert.equal(draws.length, 4, 'each place drawn once');
   assert.deepEqual(host.hoverName('port:9:harbour:market:1|fishmonger.0'), { title: harbourFolk('fishmonger')[0], subs: [harbourFolk('fishmonger')[1], 'Longham Harbour'], actions: [] });
