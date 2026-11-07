@@ -1147,8 +1147,7 @@ export class HeldMapWindow {
   _close() {
     if (this.done) return;
     if (this._panelState) this._rememberPanel();
-    // MAP-VIEW-KEEP: a sheet that keeps its view past the close (the dungeon's) is handed the one it was closed on -
-    // the live view, or the one its tab kept
+    // a sheet that keeps its view past the close is handed the one it was closed on
     for (const [id, sheet] of this._sheets ?? []) {
       const view = this._slot?.live === id ? this._view : this._slot?.viewOf?.(id);
       if (sheet?.keepView && view) sheet.keepView(view, this._paper);
@@ -1297,9 +1296,9 @@ export class HeldMapWindow {
       // window OPENS on never passes through _selectSheet, so a dungeon plan opened as a whole-level fit (a
       // corridor three pixels wide) and its homeView was only ever asked after a tab change
       const limits = this._limits();
-      // MAP-VIEW-KEEP: a dungeon's sheet opens the way it was closed, where it kept one
-      const home = this._sheet?.keptView?.(limits) ?? this._sheet?.homeView?.(limits) ?? { ox: 0, oy: 0, scale: scaleMinOf(limits) };
-      this._view = clampView(home, limits);
+      const home = this._sheet?.homeView?.(limits) ?? { ox: 0, oy: 0, scale: scaleMinOf(limits) };
+      // a sheet that kept the view it was closed on opens on that one instead
+      this._view = clampView(this._sheet?.keptView?.(limits) ?? home, limits);
       this._goal = { ...this._view };
     } else {
       // AUDIT FB1010 B1: a paper that changes size keeps the map point at its middle. The view's top-left was kept, so

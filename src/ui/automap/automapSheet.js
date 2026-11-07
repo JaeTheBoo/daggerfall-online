@@ -63,7 +63,7 @@ import {
 import { stripFont, STRIP } from '../map/mapStrip.js';
 import { dungeonInkFor, SLICE_ABOVE, rowMesh } from '../ink/inkDungeonGL.js';   // GL-LEAK: the page's one ink
 import { INK_RGB as FLOOR_INK_RGB } from '../ink/inkMap.js';
-import { readKeptView, writeKeptView } from './automapViewKeep.js';   // MAP-VIEW-KEEP
+import { readKeptView, writeKeptView } from './automapViewKeep.js';
 const NAME_FACE_CSS = "'Cormorant', Georgia, serif";   // EM3-3D: the classic map's way, drawn
 // EM3-3D: the same plan in the round, when the player has the solid map on (ui/map/mapSkin.js dungeonMap3dOn)
 import {
@@ -111,7 +111,6 @@ export const ME_MIDDLE_PX = 40;
 /** ALL-FLOORS: the key that shows every explored floor at once, and back. */
 export const ALL_FLOORS_KEY = 'KeyL';
 let _fullMapPref = false;
-/** MAP-VIEW-KEEP: where each dungeon's sheet view is kept (automapViewKeep.js). */
 const SHEET_VIEW_STORE = 'dfo.automapSheetViews';
 
 /** The fit at rest has ONE HOME in ui/ink/inkMap.js - re-exported so a
@@ -144,8 +143,7 @@ const _frames = new WeakMap();   // rows -> { bounds, floors, field, links, shee
  *   player?: () => {feet?: number[], yaw?: number}|null,
  *   startMarker?: {x:number,y:number,z:number}|null,
  *   insideBuilding?: boolean,
- *   title?: string,
- *   viewKey?: string|null,
+ *   title?: string, viewKey?: string|null,
  *   askText?: (initial: string, done: (text: string|null) => void) => void,
  *   party?: () => Array<{acct?: string|null, name?: string, feet?: number[], yaw?: number}>,
  *   solid?: boolean,
@@ -1755,9 +1753,7 @@ export function createAutomapSheet(deps = {}) {
       return viewCentredOn(c.x, c.y, scale, limits);
     },
 
-    /** MAP-VIEW-KEEP (automapViewKeep.js): the view this dungeon's map was last closed on - its floor, its turn, its
-     *  centre and its zoom - put back, or null where none was kept (the window then opens on the rest view). A view
-     *  kept by the other map (flat vs solid) is in another space and is not used. */
+    /** The view this dungeon's map was closed on (floor, turn, centre, zoom), or null. A flat view is not a solid one. */
     keptView(limits) {
       const k = readKeptView(SHEET_VIEW_STORE, deps.viewKey);
       if (!k || !!k.solid !== solidOn || ![k.cx, k.cy, k.scale].every(Number.isFinite) || k.scale <= 0) return null;
@@ -1772,7 +1768,7 @@ export function createAutomapSheet(deps = {}) {
       }
       return viewCentredOn(k.cx, k.cy, k.scale, limits);
     },
-    /** MAP-VIEW-KEEP: the window's view at close (and the paper it was on), kept for this dungeon's next open. */
+    /** Keep the view the map was closed on, for this dungeon's next open. */
     keepView(view, paper) {
       if (!view || !paper || !(view.scale > 0) || ![view.ox, view.oy, paper.w, paper.h].every(Number.isFinite)) return;
       writeKeptView(SHEET_VIEW_STORE, deps.viewKey, {

@@ -9282,7 +9282,6 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
         arrowMesh: automapArrow,
         arrowBounds: automapArrowBounds,   // c2/S7: the picker's proxy for the player arrow
         dungeonName: dfLocation?.name ?? 'Dungeon',
-        viewKey: automapKey,   // MAP-VIEW-KEEP: the map opens the way it was closed in THIS dungeon
         indexSize: automapModel.length,
         model: automapModel,   // c2/S1: the window's partition + explored-percentage source
         // IsPlayerInsideBuilding (:587-596): this host is never inside

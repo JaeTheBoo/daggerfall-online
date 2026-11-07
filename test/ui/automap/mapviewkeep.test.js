@@ -1,6 +1,5 @@
-// MAP-VIEW-KEEP: a dungeon's map opens the way it was closed - in the
-// same dungeon, after leaving and coming back, and after a relog - on
-// both the classic 3D window and the held map's dungeon sheet.
+// A dungeon's map opens the way it was closed: in the same dungeon, after
+// coming back and after a relog, on both the classic window and the sheet.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
@@ -36,7 +35,7 @@ function withStorage(fn) {
   }
 }
 
-test('MAP-VIEW-KEEP classic: a reopen in the same dungeon does not re-centre on the player', () => withStorage(() => {
+test('dungeon map view, classic: a reopen in the same dungeon does not re-centre on the player', () => withStorage(() => {
   signalAutomapReset();
   const w = new AutomapWindow(at([0, 0, 0]));
   w.runVerb('ActionRotateCameraLeft', 1);
@@ -50,7 +49,7 @@ test('MAP-VIEW-KEEP classic: a reopen in the same dungeon does not re-centre on 
   assert.deepEqual(s.pivot3D, left.pivot3D, 'the turn pivot stays too');
 }));
 
-test('MAP-VIEW-KEEP classic: leaving and coming back, or a relog, opens the kept view', () => withStorage(() => {
+test('dungeon map view, classic: leaving and coming back, or a relog, opens the kept view', () => withStorage(() => {
   signalAutomapReset();
   const w = new AutomapWindow(at([0, 0, 0]));
   w.runVerb('ActionChangeAutomapGridMode');   // -> 2D
@@ -73,7 +72,7 @@ test('MAP-VIEW-KEEP classic: leaving and coming back, or a relog, opens the kept
   assert.notDeepEqual(round(automapCameraState().pos), round(left.pos));
 }));
 
-test('MAP-VIEW-KEEP classic: a host with no key (a building) keeps the classic re-centring', () => withStorage(() => {
+test('dungeon map view, classic: a host with no key (a building) keeps the classic re-centring', () => withStorage(() => {
   signalAutomapReset();
   const w = new AutomapWindow(at([0, 0, 0], { viewKey: undefined }));
   close(w);
@@ -82,7 +81,7 @@ test('MAP-VIEW-KEEP classic: a host with no key (a building) keeps the classic r
   assert.notDeepEqual(round(automapCameraState().pos), round(before), 'refocused on the player');
 }));
 
-test('MAP-VIEW-KEEP sheet: the held map keeps its centre and zoom per dungeon', () => withStorage(() => {
+test('dungeon map view, sheet: the held map keeps its centre and zoom per dungeon', () => withStorage(() => {
   const deps = { viewKey: 'k1', model: () => ({ rows: [] }), player: () => null };
   const limits = { mapW: 100, mapH: 100, paperW: 400, paperH: 300 };
   assert.equal(createAutomapSheet(deps).keptView(limits), null, 'nothing kept yet: the rest view');
