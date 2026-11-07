@@ -294,10 +294,19 @@ CLOSE_UP = {
     # sleeve and its kick's breeches its dark under-leather (`cloth_legs`)
     'Thieves': {'cloth_legs': True,
                 'grade': {'legging': {'lum': [[0.0, 10.0, 25.0, 50.0, 90.0, 255.0], [0.0, 24.0, 38.0, 54.0, 72.0, 130.0]]}}},
-    # the mages' up close: the brown glove, a snug brown bracer laced three times round in the boot's leather, a teal
-    # sleeve and breeches, brown boots; its teal held light, as its coat is
-    'Mages': {'cloth_legs': True,
-              'grade': {'legging': {'lum': [[0.0, 10.0, 25.0, 50.0, 90.0, 255.0], [0.0, 30.0, 46.0, 64.0, 86.0, 150.0]]}}},
+    # the mages' up close: a dark brown glove and boots, as its sprite's, a snug bracer in the glove's leather laced
+    # three times round in cream, a teal sleeve and breeches held light, as its coat is
+    'Mages': {'cloth_legs': True, 'glove_leather': ((0.025, 0.012, 0.006), (0.07, 0.035, 0.017)),
+              'boot_leather': ((0.025, 0.012, 0.006), (0.07, 0.035, 0.017)),
+              'grade': {'legging': {'lum': [[0.0, 10.0, 25.0, 50.0, 90.0, 255.0], [0.0, 30.0, 46.0, 64.0, 86.0, 150.0]]},
+                        # its leather onto the palette's dark browns, never the tan of skin; its laces a pale cream
+                        'gauntlet': {'ramp': [[0.0, 255.0], [0.0, 255.0], [0.0, 30.0, 70.0, 140.0, 255.0],
+                                              [[24, 16, 10], [40, 27, 16], [58, 39, 24], [78, 54, 33], [100, 72, 45]]]},
+                        'boot': {'ramp': [[0.0, 255.0], [0.0, 255.0], [0.0, 30.0, 70.0, 140.0, 255.0],
+                                          [[22, 14, 9], [38, 25, 15], [54, 36, 22], [72, 50, 31], [94, 66, 41]]]},
+                        'strap': {'ramp': [[0.0, 255.0], [0.0, 255.0], [0.0, 15.0, 35.0, 60.0, 255.0],
+                                           [[90, 78, 60], [120, 104, 80], [150, 132, 100], [172, 152, 116],
+                                            [190, 170, 130]]]}}},
     # the brotherhood's up close: a black glove, a snug crimson bracer banded black, a black sleeve and breeches, and
     # crimson boots; its leathers linear colours, dark and lit (`glove_leather`, `boot_leather`)
     'Brotherhood': {'cloth_legs': True, 'glove_leather': ((0.012, 0.01, 0.01), (0.05, 0.045, 0.045)),
