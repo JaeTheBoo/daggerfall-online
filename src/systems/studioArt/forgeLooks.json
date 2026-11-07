@@ -667,19 +667,6 @@
        151
       ]
      }
-    },
-    "sheath_staff": {
-     "walk": {
-      "cell": [
-       125,
-       124
-      ],
-      "frames": 4,
-      "root": [
-       62,
-       119
-      ]
-     }
     }
    },
    "layers": {
@@ -2632,19 +2619,11 @@
      "walk",
      "idle"
     ],
-    "sheath_bow": [
-     "walk",
-     "idle"
-    ],
     "sheath_dagger": [
      "walk",
      "idle"
     ],
     "sheath_greatsword": [
-     "walk",
-     "idle"
-    ],
-    "sheath_staff": [
      "walk",
      "idle"
     ],
@@ -3883,54 +3862,6 @@
       "root": [
        82,
        151
-      ]
-     }
-    },
-    "sheath_bow": {
-     "idle": {
-      "cell": [
-       139,
-       115
-      ],
-      "frames": 1,
-      "root": [
-       69,
-       112
-      ]
-     },
-     "walk": {
-      "cell": [
-       141,
-       116
-      ],
-      "frames": 4,
-      "root": [
-       70,
-       113
-      ]
-     }
-    },
-    "sheath_staff": {
-     "idle": {
-      "cell": [
-       139,
-       119
-      ],
-      "frames": 1,
-      "root": [
-       69,
-       116
-      ]
-     },
-     "walk": {
-      "cell": [
-       141,
-       122
-      ],
-      "frames": 4,
-      "root": [
-       70,
-       119
       ]
      }
     }
@@ -5764,19 +5695,11 @@
      "walk",
      "idle"
     ],
-    "sheath_bow": [
-     "walk",
-     "idle"
-    ],
     "sheath_dagger": [
      "walk",
      "idle"
     ],
     "sheath_greatsword": [
-     "walk",
-     "idle"
-    ],
-    "sheath_staff": [
      "walk",
      "idle"
     ],
@@ -10322,10 +10245,8 @@
   "scabbard_greatsword": 0.055,
   "scabbard_sword": 0.055,
   "sheath_axe": 0.055,
-  "sheath_bow": 0.055,
   "sheath_dagger": 0.055,
   "sheath_greatsword": 0.055,
-  "sheath_staff": 0.055,
   "sheath_sword": 0.055,
   "shirt_long_deep": 0.0045,
   "shirt_long_long_hem": 0.0045,
@@ -10380,10 +10301,8 @@
   "scabbard_greatsword": 0.2,
   "scabbard_sword": 0.2,
   "sheath_axe": 0.2,
-  "sheath_bow": 0.2,
   "sheath_dagger": 0.2,
   "sheath_greatsword": 0.2,
-  "sheath_staff": 0.2,
   "sheath_sword": 0.2
  }
 }
