@@ -156,9 +156,6 @@ test('INSTR7: the hands\' frames - the Lute plucks and rests, a pipe holds each 
   lowerInstrument();
 });
 
-/** The instruments whose armour sets' frames are rendered: the rest draw the bare hands in any gauntlets. */
-const IN_ARMOUR = ['lute', 'flute', 'tambourine'];
-
 test('INSTR8: the forged frames are the tools\' art\'s - every state\'s frames on disk on one canvas, its table standing it on the screen', () => {
   for (const kind of INSTRUMENT_KINDS) {
     assert.deepEqual(TOOL_FORGE[kind], INSTRUMENT_FRAMES[kind]);
@@ -167,7 +164,7 @@ test('INSTR8: the forged frames are the tools\' art\'s - every state\'s frames o
     for (const [state, n] of Object.entries(INSTRUMENT_FRAMES[kind])) {
       const [x, y, w, h] = table[state].rect;
       assert.ok(x >= 0 && y >= 0 && x + w <= 320 && y + h <= 200, `${kind} ${state}: on the screen ${table[state].rect}`);
-      for (const set of [null, ...(IN_ARMOUR.includes(kind) ? RUN_SETS : [])]) {   // the bare hands and each set's, one canvas
+      for (const set of [null, ...RUN_SETS]) {   // the bare hands and each armour set's, on the one canvas
         for (let k = 0; k < n; k++) {
           const f = `public/${toolFrameFile(kind, state, k, set)}`;
           assert.ok(existsSync(f), f);

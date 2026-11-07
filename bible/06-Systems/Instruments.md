@@ -40,9 +40,9 @@ the note sounds; the Tambourine strikes in four frames or shakes for its stroke'
 mirrored.
 
 **In armour.** The hands wear the gauntlets worn (`src/combat/fistArmour.js` `fistArmourOf`): each of the twelve sets
-has its own frames of the Lute, the Flute and the Tambourine (`<state>-<frame>_<Set>.png`, `ARMOURED_TOOLS`), its
-metal dyed as a punch's. Leather, chain and steel keep their own colours. With no gauntlets, or until a set's frames are in, the
-bare hands are drawn.
+and the Thieves Guild's has its own frames of every instrument (`<state>-<frame>_<Set>.png`,
+`ARMOURED_TOOLS`), its metal dyed as a punch's. Leather, chain and steel keep their own colours. With no gauntlets, or
+until a set's frames are in, the bare hands are drawn.
 
 **The art** (`tools/sprite-forge/instruments.py`, `tools/sprite-forge/fpinstruments.py`). Each instrument is made
 from numbers: the Lute's bowl of narrow staves and dark spacers, its spruce belly and carved rose, its fretted neck and
@@ -110,7 +110,8 @@ templates, the Use, the voices and the frames are the port's own. Their shelving
 ## Code and tests
 
 - `src/systems/instruments/instrumentIds.js` - the numbers, the kinds and their frames
-- `src/systems/instruments/instrumentItems.js` - the rows, words, shelves, Use and pictures
+- `src/systems/instruments/instrumentRows.js` - the rows, a leaf the item law reads on the account service
+- `src/systems/instruments/instrumentItems.js` - the rows registered, the words, shelves, Use and pictures
 - `src/systems/instruments/instrumentPlay.js` - the instrument up, its notes and the hands' frame
 - `src/systems/instruments/instrumentVoices.js` - the voices
 - `src/ui/instrumentKeys.js` - the note keys

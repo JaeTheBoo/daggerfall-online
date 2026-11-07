@@ -1005,7 +1005,7 @@ export function tickQuickslotHold(
   const at = Date.now();
   const gap = lastTickAt ? at - lastTickAt : 0;
   lastTickAt = at;
-  if (instrumentHoldsKeys()) blocked = true;   // INSTRUMENTS: the note keys are the instrument's while one is up
+  if (instrumentHoldsKeys()) blocked = true; // INSTRUMENTS: the note keys are the instrument's while one is up
   if (blocked || gap > QUICK_GAP_MS || typeof isHeld !== 'function' || hotbarInForce()) {
     // AUDIT CONTRIB H1: the diamond put away
     for (const slot of CYCLE_SLOTS) holds.set(slot, disarm());
