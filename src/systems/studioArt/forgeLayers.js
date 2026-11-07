@@ -12,6 +12,7 @@ import { forgeMovesArchive, FORGE_MOVES_SCALE } from './forgeMoves.js';
 import { FORGE_BOW_LAYERS, forgeBowArchive, forgeBowDye } from './forgeBows.js';
 import { FORGE_STAFF_LAYERS, forgeStaffArchive, forgeStaffDye } from './forgeStaffs.js';
 import { FORGE_CROSSBOW_LAYERS, forgeCrossbowArchive, forgeCrossbowDye } from './forgeCrossbows.js';
+import { raceSkinOf } from './forgeRaces.js';
 
 /** Where the layers lie under the studio: `forge/layers/<body>/<layer>_<anim>.png` and its depth, `..._z.png`. */
 export const LAYER_DIR = 'forge/layers';
@@ -103,8 +104,8 @@ const animsOf = (look) => [...new Set([...look.records, ...look.own].map((rec) =
  * One frame of a look composed: each layer's cell (a row a view, a column a keyed frame) on the record's canvas, its
  * root on the record's place, the nearest surface at each pixel, each layer drawn nearer by its order where it meets
  * another on one part (`ordersMeet`; on the torso, armour by its `cover` over what is under it). A dyeable layer's
- * grey is laid on its dye's ramp by brightness (`dyes`; `metal`, an armour's table), `shade` steps darker where the
- * look names them. Snapped to the player's palette as a forge picture is (dfLook at grain 0). Top-down RGBA.
+ * grey is laid on its dye's ramp by brightness (`dyes`; `metal`, an armour's table), `shade` steps darker; the skin
+ * takes the look's `race` (forgeRaces.js). Snapped to the palette as a forge picture is (dfLook, grain 0). Top-down.
  * @param {(path: string) => Promise<{width: number, height: number, data: Uint8Array} | null>} strip
  */
 export async function composeFrame(look, anim, view, key, canvas, place, strip, looks = LOOKS) {
@@ -123,6 +124,8 @@ export async function composeFrame(look, anim, view, key, canvas, place, strip, 
     const target = metal.has(layer) ? DYE_TARGETS.WeaponsAndArmor : DYE_TARGETS.Clothing;
     const ramp = dyeable.has(layer) && look.dyes?.[layer] != null ? dyeRamp(look.dyes[layer], undefined, target) : null;
     const shade = look.shade?.[layer] ?? 0;   // steps down its ramp: a class's robe as dark as Daggerfall draws it
+    const skin = raceSkinOf(layer, look.body, look.race, view);
+    const rgb = [0, 0, 0];
     for (let y = 0; y < height; y++) {
       const cellY = y + dy;
       if (cellY < 0 || cellY >= cellH) continue;
@@ -146,7 +149,9 @@ export async function composeFrame(look, anim, view, key, canvas, place, strip, 
         bestBias[at] = bias;
         bestCover[at] = cover;
         bestPart[at] = part;
-        const red = colour.data[src], green = colour.data[src + 1], blue = colour.data[src + 2];
+        rgb[0] = colour.data[src]; rgb[1] = colour.data[src + 1]; rgb[2] = colour.data[src + 2];
+        if (skin) skin(rgb);
+        const [red, green, blue] = rgb;
         const dyed = ramp && red === green && green === blue ? ramp[Math.max(0, Math.min(15, ((red * 16) >> 8) - shade))] : null;
         out[at * 4] = dyed ? dyed[0] : red;
         out[at * 4 + 1] = dyed ? dyed[1] : green;

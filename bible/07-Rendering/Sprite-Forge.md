@@ -595,6 +595,21 @@ Armour on the body hangs the drapes over it. A cloak worn with a gown, a robe or
 with no clothing over the chest has its set's padding under it. Both pauldrons are one piece, worn as
 either is.
 
+### Races
+
+The bare body is rendered once. A look's `race` lays that race's skin on it as each frame is composed
+(`src/systems/studioArt/forgeRaces.js`). Every skin texel lies on the body's skin ramp, a ramp a view (the
+mannequin's grade). So a texel's brightness gives its share of the ramp, and the race takes its own colour at that
+share. Under the ramp's floor it is as much darker, so a shadow stays a shadow. A face painted under a helm or a
+hood takes the race's tone: its skin's mean over the body's, channel by channel. Gear keeps its colours.
+
+Each race's skin is read off Daggerfall's own paper-doll body, `BODY<gender><race>I0.IMG`
+(`tools/sprite-forge/raceskins.mjs`, `forgeRaceSkins.json`). Its texels are sorted by brightness and taken at 64
+shares. Texels off the body's own hue are hair or cloth, and are left out. Daggerfall paints its High Elves in the
+Breton's skin and its Wood Elves in the Nord's. Here each is cast to read as its own race (`CAST`). The palette holds
+no gold skin, so the High Elf takes its palest, yellowest tans; the Wood Elf takes its copper browns. Khajiit and
+Argonians wear bodies of their own.
+
 ## The forge's own animations
 
 Daggerfall's class archives hold a walk, an attack, a hurt, an idle and a bow. The forge plays five more from
@@ -704,7 +719,10 @@ tables and sizes are read as they are.
 - `tools/sprite-forge/layers.py` - the bodies' and the gear's layers, and the looks; `public/art/studio/forge/layers/`
   - the strips; `src/systems/studioArt/forgeLooks.json` - the index and the looks
 - `src/systems/studioArt/forgeLayers.js` - a strip's name, a look's layers, a frame composed, the looks' entries;
-  `forgeWardrobe.js` - what is worn, as layers
+  `forgeWardrobe.js` - what is worn, as layers; `forgeRaces.js` and `forgeRaceSkins.json` - each race's skin on the
+  bodies (`tools/sprite-forge/raceskins.mjs` writes the table)
+- `test/systems/studioArt/forge_races.test.js` - the races' table, their names, the ramp, the face's tone, and a
+  look's race composed
 - `test/systems/studioArt/forge_wardrobe.test.js` - every clothing template's garments, the variants, the armour's
   sets, and the worn look's rules
 - `src/systems/studioArt/studioArt.js` `FORGE_FOLDER`, `isForgeRender`; `src/systems/textureReplacement.js` (an
@@ -728,8 +746,8 @@ tables and sizes are read as they are.
 
 ## Open
 
-- A player's or a peer's look by what they wear (`wornLook`) is not drawn yet: their sprite is still their class's
-  archive. The layers, their order and dye, and the look stand ready.
+- A player's or a peer's look by what they wear (`wornLook`) and their race (`forgeRaceOf`) is not drawn yet: their
+  sprite is still their class's archive. The layers, their order, dye and skins, and the look stand ready.
 - A robe lying flat on its back shows the legs from the front; a gown's train spreads wide when its hem meets the floor.
 
 - The medium fighters (487, 488), the archers (481, 482) and the guard (399) are forged. The other class archives
