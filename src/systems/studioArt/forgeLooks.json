@@ -3810,6 +3810,102 @@
      "bow",
      "death",
      "fallen"
+    ],
+    "dagger_adamantium": [
+     "walk",
+     "attack_sword",
+     "hurt",
+     "idle",
+     "spell",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
+    "dagger_daedric": [
+     "walk",
+     "attack_sword",
+     "hurt",
+     "idle",
+     "spell",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
+    "dagger_dwarven": [
+     "walk",
+     "attack_sword",
+     "hurt",
+     "idle",
+     "spell",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
+    "dagger_ebony": [
+     "walk",
+     "attack_sword",
+     "hurt",
+     "idle",
+     "spell",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
+    "dagger_elven": [
+     "walk",
+     "attack_sword",
+     "hurt",
+     "idle",
+     "spell",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
+    "dagger_mithril": [
+     "walk",
+     "attack_sword",
+     "hurt",
+     "idle",
+     "spell",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
+    "dagger_orcish": [
+     "walk",
+     "attack_sword",
+     "hurt",
+     "idle",
+     "spell",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
+    "dagger_silver": [
+     "walk",
+     "attack_sword",
+     "hurt",
+     "idle",
+     "spell",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
     ]
    }
   },
@@ -7669,6 +7765,102 @@
      "hurt",
      "idle",
      "bow"
+    ],
+    "dagger_adamantium": [
+     "walk",
+     "attack_sword",
+     "hurt",
+     "idle",
+     "spell",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
+    "dagger_daedric": [
+     "walk",
+     "attack_sword",
+     "hurt",
+     "idle",
+     "spell",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
+    "dagger_dwarven": [
+     "walk",
+     "attack_sword",
+     "hurt",
+     "idle",
+     "spell",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
+    "dagger_ebony": [
+     "walk",
+     "attack_sword",
+     "hurt",
+     "idle",
+     "spell",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
+    "dagger_elven": [
+     "walk",
+     "attack_sword",
+     "hurt",
+     "idle",
+     "spell",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
+    "dagger_mithril": [
+     "walk",
+     "attack_sword",
+     "hurt",
+     "idle",
+     "spell",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
+    "dagger_orcish": [
+     "walk",
+     "attack_sword",
+     "hurt",
+     "idle",
+     "spell",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
+    "dagger_silver": [
+     "walk",
+     "attack_sword",
+     "hurt",
+     "idle",
+     "spell",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
     ]
    }
   }
