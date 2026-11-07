@@ -398,6 +398,7 @@
      "idle"
     ],
     "boots_knights": [
+     "walk",
      "attack_axe",
      "idle"
     ],
@@ -832,6 +833,7 @@
      "idle"
     ],
     "cuirass_knights": [
+     "walk",
      "attack_axe",
      "idle"
     ],
@@ -1072,6 +1074,7 @@
      "idle"
     ],
     "face_knights": [
+     "walk",
      "attack_axe",
      "idle"
     ],
@@ -1319,6 +1322,7 @@
      "idle"
     ],
     "gauntlets_knights": [
+     "walk",
      "attack_axe",
      "idle"
     ],
@@ -1403,6 +1407,7 @@
      "idle"
     ],
     "greaves_knights": [
+     "walk",
      "attack_axe",
      "idle"
     ],
@@ -1521,6 +1526,7 @@
      "idle"
     ],
     "helm_knights": [
+     "walk",
      "attack_axe",
      "idle"
     ],
@@ -1857,6 +1863,7 @@
      "idle"
     ],
     "pauldrons_knights": [
+     "walk",
      "attack_axe",
      "idle"
     ],
@@ -2563,6 +2570,7 @@
      "idle"
     ],
     "under_knights": [
+     "walk",
      "attack_axe",
      "idle"
     ],
