@@ -716,6 +716,33 @@ body's own joints and lips, and both arms are solved onto it (`fist`, `palm`). E
 (`layers.py` `INSTRUMENT_LAYERS`), built from `instruments.py`'s models in their own colours and drawn in its own
 playing alone; no weapon is drawn in them. No class archive's record plays them, so no look is composed with them.
 
+### One-handed fighting
+
+The forge fights one-handed on both bodies (`tools/sprite-forge/onehand.py` `ONEHAND`): a sword in the right fist and
+a shield on the left arm, or a sword in each fist. Daggerfall draws neither, so each animation is keyed in body space,
+as the idle and the walk are, the same in every view.
+
+- **Guard** (1 frame): the left foot ahead, the knees bent, the shield up before the chest, the sword forward and up.
+- **March** (4): the walk's legs, the shield carried at the side, the sword out to the side so it is never end on.
+- **Slash** (6): wound back onto the right leg, the sword over the right shoulder; raised; thrown forward; a lunge
+  onto the bent left knee as it cuts down across the body to the left hip; through; back to the guard. The chest turns
+  through 60 degrees, and the shield swings out to the left so the blade passes clear of it.
+- **Block** (1): braced on both knees, the shield thrown up before the face, the sword drawn back.
+- **Twin guard, twin march, twin slash** (1, 4, 6): the right sword high, the left low with its point out and forward.
+  In the slash the right cuts as the slash does, then the left, mirrored, each holding its guard while the other cuts.
+
+A shield is set by where it stands: its middle, the way its face looks and its up. The left fist is solved onto a
+handle behind its middle, the forearm coming in behind it, and the shield is laid where the fist holds it, so it never
+floats off the hand. What the left hand holds is a second held slot beside the weapon (`forge.py`, `fit.py` `off`).
+
+The shield is its own layer, one for each kind and metal (`layers.py` `SHIELD_LAYERS`: `shield_round_silver`), drawn
+in the shield's animations alone; the left sword is `sword_l`, drawn in the twin animations. A shield's outline is the
+first-person shield's at a body's scale, face out (`shields3p.py`): boards or its metal's plate, a slim rim, a boss,
+and its metal's own front. Silver's is a cross broadening to the rim and a ring, steel's two loops, dwarven's dome and
+spine, ebony's vee. Its metal is its armour set's, so the layer is graded as that set's plate is.
+
+A run renders these animations only when `--anims` names them, since no layer draws them yet.
+
 ## Running it
 
 Blender runs as a Python module: `pip install bpy==5.2.3` (Python 3.13). Then:
