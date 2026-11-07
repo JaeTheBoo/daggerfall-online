@@ -10,7 +10,7 @@
 //     by the class records' scale
 //   - the order: a layer drawn nearer by its order where layers meet (armour over the clothes it lies on, a cloak
 //     over the armour), never over what lies farther than that in front of it; on the torso armour by its cover; a
-//     cloak over a worn weapon wherever it lies over the body, a worn weapon over a skirt within its reach
+//     worn weapon over a cloak or a skirt wherever it lies over the body, never through it
 //   - the dye: a dyeable layer's grey laid on its dye's clothing ramp by brightness, its other colours kept; an
 //     armour's grey laid on its metal's ramp
 //   - (the real layers) a look's frame composed on its record's canvas, standing on its last row
@@ -220,7 +220,7 @@ test('FL12: on the torso an armour piece is drawn over what is worn under it by 
   assert.deepEqual(await top(cloak, ['cuirass', 'cloak']), [0, 150, 0, 255], 'what is worn over the armour stays over it');
 });
 
-test('FL13: a worn weapon and a drape: a cloak (its order above the weapon\'s) lying over the body covers the sheath however far out it rides, never from its far side; the sheath hangs over a skirt within its reach', async () => {
+test('FL13: a worn weapon and a drape, the outer by order over the other: a weapon over a cloak or a skirt wherever it lies over the body, past its outline within its reach, never through the body; a cloak over a weapon however far out it rides, never from its far side', async () => {
   const at = (part) => (d) => [d >> 8, d & 255, part, 255];
   const strips = (layers) => {
     const S = {};
@@ -231,31 +231,45 @@ test('FL13: a worn weapon and a drape: a cloak (its order above the weapon\'s) l
     return async (p) => S[p] ?? null;
   };
   const looks = { ...LAYERED, bodies: { male: { ...LAYERED.bodies.male, layers: { ...LAYERED.bodies.male.layers,
-    skirt: ['idle'], sheath: ['idle'] } } }, order: { ...LAYERED.order, skirt: 0.02, sheath: 0.025 }, under: { sheath: 0.2 } };
-  const top = async (S, gear, L = looks) => [...(await composeFrame({ body: 'male', gear, weapon: 'none' }, 'idle', 0, 0, [3, 3], [1, 2], S, L)).data.subarray(0, 4)];
-  const cloak = [0, 150, 0, 255], sheath = [200, 200, 0, 255];
-  // the cloak over the body, a sheath 12 cm out from it, and one 42 cm out: the cloak, whichever is laid first
+    skirt: ['idle'], sheath: ['idle'], quiver: ['idle'] } } },
+  order: { ...LAYERED.order, skirt: 0.02, sheath: 0.025, quiver: 0.035 }, under: { sheath: 0.2, quiver: 0.2 } };
+  const top = async (S, gear, view = 0, L = looks) => [...(await composeFrame({ body: 'male', gear, weapon: 'none' }, 'idle', view, 0, [3, 3], [1, 2], S, L)).data.subarray(0, 4)];
+  const cloak = [0, 150, 0, 255], sheath = [200, 200, 0, 255], quiver = [150, 80, 30, 255], skirt = [120, 0, 0, 255];
+  const body = (d, part = PART.torso) => ['body', d, [10, 10, 10], part];
+  // the quiver (its order over the cloak's) over the body, the cloak hung 12 or 42 cm out past it: the quiver
+  for (const hang of [29000, 26000]) {
+    const S = strips([body(32000), ['quiver', 30200, [150, 80, 30], PART.torso], ['cloak', hang, [0, 150, 0], PART.drape]]);
+    assert.deepEqual(await top(S, ['cloak', 'quiver'], 4), quiver, `over a cloak hung ${(30200 - hang) / 100} cm out`);
+    assert.deepEqual(await top(S, ['quiver', 'cloak'], 4), quiver, 'whichever is laid first');
+  }
+  // behind the body, never drawn through it
+  const through = strips([body(29500), ['quiver', 30200, [150, 80, 30], PART.torso], ['cloak', 29000, [0, 150, 0], PART.drape]]);
+  assert.deepEqual(await top(through, ['cloak', 'quiver']), cloak, 'behind the body: as they lie');
+  // past the body's outline: within its reach
+  const past = (hang) => strips([['quiver', 30200, [150, 80, 30], PART.torso], ['cloak', hang, [0, 150, 0], PART.drape]]);
+  assert.deepEqual(await top(past(29000), ['cloak', 'quiver']), quiver, 'past the outline, a cloak 12 cm out');
+  assert.deepEqual(await top(past(27000), ['cloak', 'quiver']), cloak, 'past the outline, a cloak 32 cm out');
+  // a sheath over a skirt flared out past it over the body; behind the body, the skirt in front stays in front
+  const skirted = strips([body(32000), ['sheath', 30200, [200, 200, 0], PART.torso], ['skirt', 29000, [120, 0, 0], PART.drape]]);
+  assert.deepEqual(await top(skirted, ['sheath', 'skirt']), sheath, 'the sheath over the skirt');
+  assert.deepEqual(await top(skirted, ['skirt', 'sheath']), sheath, 'whichever is laid first');
+  const behind = strips([body(30000), ['sheath', 31000, [200, 200, 0], PART.torso], ['skirt', 28000, [120, 0, 0], PART.drape]]);
+  assert.deepEqual(await top(behind, ['skirt', 'sheath']), skirt, 'a sheath behind the body stays behind');
+  // a drape over a worn weapon (the cloak's order over the sheath's): it covers it however far out the weapon rides,
+  // but never from its far side, seen past the body or with the body in front of it
   for (const out of [29000, 26000]) {
-    const S = strips([['body', 32000, [10, 10, 10], PART.torso], ['sheath', out, [200, 200, 0], PART.torso], ['cloak', 30200, [0, 150, 0], PART.drape]]);
+    const S = strips([body(32000), ['sheath', out, [200, 200, 0], PART.torso], ['cloak', 30200, [0, 150, 0], PART.drape]]);
     assert.deepEqual(await top(S, ['sheath', 'cloak']), cloak, `the cloak over a sheath ${(30200 - out) / 100} cm out`);
     assert.deepEqual(await top(S, ['cloak', 'sheath']), cloak, 'whichever is laid first');
   }
-  // its far side: nothing of the body under it, or the body in front of it - the sheath inside the cloak shows
   const bare = strips([['sheath', 29000, [200, 200, 0], PART.torso], ['cloak', 30200, [0, 150, 0], PART.drape]]);
   assert.deepEqual(await top(bare, ['cloak', 'sheath']), sheath, 'no body under the cloak');
-  const fromBehind = await composeFrame({ body: 'male', gear: ['cloak', 'sheath'], weapon: 'none' }, 'idle', 4, 0, [3, 3], [1, 2], bare, looks);
-  assert.deepEqual([...fromBehind.data.subarray(0, 4)], cloak, 'seen from behind, its edge past the body covers it');
-  const past = strips([['body', 29500, [10, 10, 10], PART.armL], ['sheath', 29000, [200, 200, 0], PART.torso], ['cloak', 30200, [0, 150, 0], PART.drape]]);
-  assert.deepEqual(await top(past, ['sheath', 'cloak']), sheath, 'the body in front of the cloak');
-  // a skirt flared 12 cm out past the sheath hanging over it: the sheath; 30 cm, as they lie
-  const skirted = strips([['body', 32000, [10, 10, 10], PART.torso], ['sheath', 30200, [200, 200, 0], PART.torso], ['skirt', 29000, [120, 0, 0], PART.drape]]);
-  assert.deepEqual(await top(skirted, ['sheath', 'skirt']), sheath, 'the sheath over the skirt');
-  assert.deepEqual(await top(skirted, ['skirt', 'sheath']), sheath, 'whichever is laid first');
-  const behind = strips([['body', 36000, [10, 10, 10], PART.torso], ['sheath', 31000, [200, 200, 0], PART.torso], ['skirt', 28000, [120, 0, 0], PART.drape]]);
-  assert.deepEqual(await top(behind, ['skirt', 'sheath']), [120, 0, 0, 255], 'a sheath 30 cm behind a skirt stays behind');
-  // no worn weapon: the orders alone
-  const plain = strips([['body', 32000, [10, 10, 10], PART.torso], ['sheath', 29000, [200, 200, 0], PART.torso], ['cloak', 30200, [0, 150, 0], PART.drape]]);
-  assert.deepEqual(await top(plain, ['sheath', 'cloak'], { ...looks, under: {} }), sheath, 'no reach: the sheath 12 cm out stays out');
+  assert.deepEqual(await top(bare, ['cloak', 'sheath'], 4), cloak, 'seen from behind, its edge past the body covers it');
+  const front = strips([body(29500, PART.armL), ['sheath', 29000, [200, 200, 0], PART.torso], ['cloak', 30200, [0, 150, 0], PART.drape]]);
+  assert.deepEqual(await top(front, ['sheath', 'cloak']), sheath, 'the body in front of the cloak');
+  // no reach: the orders alone
+  const plain = strips([body(32000), ['sheath', 29000, [200, 200, 0], PART.torso], ['cloak', 30200, [0, 150, 0], PART.drape]]);
+  assert.deepEqual(await top(plain, ['sheath', 'cloak'], 0, { ...looks, under: {} }), sheath, 'no reach: the sheath 12 cm out stays out');
 });
 
 test('FL9: a dyeable layer\'s grey is laid on its dye\'s clothing ramp by its brightness, a look\'s shade steps darker (lighter, negative); its other colours, and a layer not dyeable, keep theirs', async () => {
