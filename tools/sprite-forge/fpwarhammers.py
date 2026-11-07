@@ -33,17 +33,19 @@ SURFACE = {
     'Iron': (0.75, (0.38, 0.56)), 'Steel': (0.25, (0.46, 0.56)), 'Silver': (0.12, (0.48, 0.54)),
     'Elven': (0.12, (0.48, 0.54)), 'Dwarven': (0.12, (0.49, 0.53)), 'Mithril': (0.3, (0.44, 0.56)),
     'Adamantium': (0.1, (0.49, 0.53)), 'Ebony': (0.1, (0.49, 0.53)), 'Orcish': (0.3, (0.47, 0.54)),
-    'Daedric': (0.6, (0.36, 0.6)),
+    'Daedric': (0.1, (0.49, 0.53)),
 }
 # a metal's dents and blotches, each so many to a metre, where they are coarser than Daggerfall's: the marks of a
 # smith's hammer, a few pixels across, where a finer grain greys out to speckle
 GRAIN = {'Iron': (75.0, 120.0), 'Steel': (100.0, 160.0), 'Dwarven': (100.0, 160.0), 'Silver': (100.0, 160.0),
-         'Elven': (100.0, 160.0), 'Ebony': (100.0, 160.0), 'Orcish': (100.0, 160.0)}
+         'Elven': (100.0, 160.0), 'Ebony': (100.0, 160.0), 'Orcish': (100.0, 160.0),
+         'Daedric': (100.0, 160.0)}
 # a metal whose warhammer is its own from the head down: its haft's wood, dark and light, and its fittings hammered as
 # the head is; or (None) its haft sheathed in the metal, smooth, where a long sleeve hammered would read as scales.
 # Neither casts a shadow: under a light grazing the head they would lay a dark band across it
 HAFT = {'Iron': ((0.03, 0.017, 0.009), (0.11, 0.062, 0.03)), 'Steel': ((0.08, 0.052, 0.03), (0.24, 0.16, 0.095)),
-        'Dwarven': None, 'Adamantium': None, 'Silver': None, 'Elven': None, 'Ebony': None, 'Orcish': None}
+        'Dwarven': None, 'Adamantium': None, 'Silver': None, 'Elven': None, 'Ebony': None, 'Orcish': None,
+        'Daedric': None}
 
 
 # ---- the pieces: each faceted, its own corners on every face, so the forge's smooth shading leaves the faces flat
@@ -571,10 +573,11 @@ def _engraved(S, sleeve=0.16, turns=4.0):
     return out
 
 
-def sweep(pts, wy, wz, mat, n=8):
-    """A tube along the curve `pts` (in the XZ plane), each ring square to the curve, `wy` and `wz` its half-widths
-    across (Y) and in the plane at each point; a last point of width 0 is a tip it runs to."""
-    pts = np.asarray(pts, float)
+def sweep(pts, wy, wz, mat, n=8, across=(0.0, 1.0, 0.0)):
+    """A tube along the curve `pts`, which lies in the plane square to `across`, each ring square to the curve, `wy`
+    and `wz` its half-widths across that plane and in it at each point; a last point of width 0 is a tip it runs
+    to."""
+    pts, side = np.asarray(pts, float), np.asarray(across, float)
     th = np.linspace(0.0, 2 * np.pi, n, endpoint=False)
     rings = []
     for k, (p, a, b) in enumerate(zip(pts, wy, wz)):
@@ -583,8 +586,8 @@ def sweep(pts, wy, wz, mat, n=8):
             continue
         t = pts[min(k + 1, len(pts) - 1)] - pts[max(k - 1, 0)]
         t /= np.linalg.norm(t)
-        nrm = np.cross(t, [0.0, 1.0, 0.0])
-        rings.append(p + np.outer(np.cos(th) * a, [0.0, 1.0, 0.0]) + np.outer(np.sin(th) * b, nrm))
+        nrm = np.cross(t, side)
+        rings.append(p + np.outer(np.cos(th) * a, side) + np.outer(np.sin(th) * b, nrm))
     return loft(rings, mat)
 
 
@@ -642,32 +645,45 @@ def _bound(S, sleeve=0.17, turns=7.0):
 
 
 def _daedric(S):
-    """Daedric: a chamfered head flaring to a clawed face, a horn behind it sweeping up, a horn on top curving to the
-    face, and veins down its sides that glow."""
+    """Daedric: a cage of six black claws bowing out from the neck round a glowing core and curling in to their points
+    past it; a long spike behind sweeping up, toothed along its top; a spike on top leaning back; a spine along the
+    head and a rivet each side of the eye. The haft is sheathed black, banded and studded down each side."""
     L, H, D, zb = _dims(S)
-    hy, hz = 0.46 * D, 0.5 * H
-    zc, sec, horn = zb + hz, section('chamfer', hy, hz, 0.3), section('round', 0.8 * hz, 0.8 * hz, n=8)
-    out = [bar(-0.24 * L, 0.32 * L, sec, zc, HEAD),
-           loft([across(L * x, sec, zc, s) for x, s in ((0.32, 1.0), (0.44, 1.28), (0.46, 1.22))], HEAD),
-           loft([across(L * x, horn, zc, s, dz * H) for x, s, dz in
-                 ((-0.22, 1.0, 0.0), (-0.34, 0.75, 0.1), (-0.44, 0.52, 0.35), (-0.52, 0.3, 0.75))]
-                + [np.array([[-0.56 * L, 0.0, zc + 1.25 * H]])], HEAD),
-           loft([up(zc + hz - 0.001, section('square', 0.014, 0.014)),
-                 up(zc + hz + 0.025, section('square', 0.014, 0.014), 0.62, x=0.006),
-                 up(zc + hz + 0.05, section('square', 0.014, 0.014), 0.32, x=0.017),
-                 np.array([[0.032, 0.0, zc + hz + 0.07]])], HEAD)]
-    out += [stud(np.array([0.44 * L, a * 0.8 * hy * 1.28, zc + b * 0.8 * hz * 1.28]), [1.0, 0.6 * a, 0.6 * b], 0.007,
-                 0.03, HEAD) for a in (-1, 1) for b in (-1, 1)]
-    for side in (-1, 1):   # a vein down each side, zigzagging from the horn to the face
-        pts = [np.array([L * (-0.2 + 0.1 * k), side * (hy + 0.0012), zc + (0.3 if k % 2 else -0.3) * hz]) for k in range(6)]
-        out += [strut(a, b, 0.0016, GLOW) for a, b in zip(pts[:-1], pts[1:])]
-    return out, 'banded', False
+    hy, hz = 0.32 * D, 0.5 * H
+    zc = zb + hz
+    sec = section('chamfer', hy, hz, 0.3)
+    rnd = section('round', 1.0, 1.0, n=10)
+    out = [bar(-0.14 * L, 0.14 * L, sec, zc, HEAD),
+           loft([across(L * x, rnd, zc, s * hz) for x, s in ((0.13, 0.62), (0.17, 0.62), (0.2, 0.4), (0.24, 0.3))],
+                HEAD)]
+    out.append(loft([across(L * x, rnd, zc, s * hz) for x, s in
+                     ((0.22, 0.2), (0.27, 0.62), (0.34, 0.72), (0.41, 0.6), (0.45, 0.3))]
+                    + [np.array([[0.47 * L, 0.0, zc]])], GLOW))
+    for k in range(6):   # the claws, each in its own plane round the head's axis
+        t = 2 * np.pi * (k + 0.5) / 6
+        r = np.array([0.0, np.cos(t), np.sin(t)])
+        pts = [np.array([L * x, 0.0, zc]) + r * hz * q for x, q in
+               ((0.15, 0.62), (0.24, 1.0), (0.33, 1.22), (0.42, 1.12), (0.49, 0.78), (0.53, 0.36))]
+        out.append(sweep(pts, [0.006, 0.0065, 0.006, 0.005, 0.0035, 0.0], [0.009, 0.01, 0.009, 0.007, 0.004, 0.0],
+                         HEAD, n=6, across=np.cross(r, [1.0, 0.0, 0.0])))
+    spine = [(-0.14, 0.0), (-0.26, 0.06), (-0.4, 0.22), (-0.52, 0.48), (-0.6, 0.78), (-0.64, 1.02)]
+    w = [1.0, 0.82, 0.62, 0.42, 0.22, 0.0]
+    out.append(sweep([(L * x, 0.0, zc + dz * H) for x, dz in spine], [0.7 * hy * q for q in w],
+                     [0.8 * hz * q for q in w], HEAD))
+    for x, dz, q in ((-0.3, 0.12, 0.72), (-0.42, 0.3, 0.55), (-0.52, 0.52, 0.4)):   # teeth along its top edge
+        out.append(stud(np.array([L * x, 0.0, zc + dz * H + 0.75 * hz * q]), [0.35, 0.0, 1.0], 0.005, 0.012, HEAD))
+    out.append(spike(zc + hz - 0.001, 0.06, 0.012, HEAD, lean=-0.014))
+    out.append(strut((-0.12 * L, 0.0, zc + hz), (0.12 * L, 0.0, zc + hz), 0.004, HEAD))   # the spine
+    for side in (-1.0, 1.0):
+        out.append(stud(np.array([0.0, side * hy, zc]), [0.0, side, 0.0], 0.007, 0.005, HEAD))
+    return out + _sheathed(S, collars=(0.03, 0.2, 0.4), studs=0.05), 'socket', False
 
 
 DESIGNS = {'Iron': _iron, 'Steel': _steel, 'Silver': _silver, 'Elven': _elven, 'Dwarven': _dwarven, 'Mithril': _mithril,
            'Adamantium': _adamantium, 'Ebony': _ebony, 'Orcish': _orcish, 'Daedric': _daedric}
 METALS = tuple(DESIGNS)
 GLOW_STRENGTH = 0.035
+CORE = {'Daedric': 1.0}   # a make whose glow is its armour's seam (armour.py `STYLE`), at this many times its light
 METAL = ('hammer_head', 'hammer_collar', 'hammer_accent')   # graded as metal where a make keeps its own grade
 GRIP_LIFT = 2.5
 
@@ -696,7 +712,14 @@ def palette(metal):
     # fitting out to white
     accent = _diffuse(materials.plain('hammer_accent', lin(L.get('accent', L['fit'])), rough=0.6))
     glow = materials.plain('hammer_glow', lin(L.get('glow', L['fit'])), rough=0.5)
-    if 'glow' in L:   # faint: the exposure lifts it some twenty-fold to an orange short of white
+    if metal in CORE:   # its armour's seam, a deep red, lit as a heart burning in the head
+        import armour
+        colour, strength = armour.STYLE[metal]['seam']
+        glow = materials.plain('hammer_glow', lin(colour), rough=0.6)
+        b = glow.node_tree.nodes['Principled BSDF']
+        b.inputs['Emission Color'].default_value = (*lin(colour), 1)
+        b.inputs['Emission Strength'].default_value = strength * CORE[metal]
+    elif 'glow' in L:   # faint: the exposure lifts it some twenty-fold to an orange short of white
         b = glow.node_tree.nodes['Principled BSDF']
         b.inputs['Emission Color'].default_value = (*lin(L['glow']), 1)
         b.inputs['Emission Strength'].default_value = GLOW_STRENGTH
@@ -730,7 +753,8 @@ def own_grade(metal):
     """The grades of `metal`'s metal, by material, where the forge keeps it in its own colours, as its armour's plate is
     graded up close (armour.py `CLOSE_UP`): each frame's light share for share onto them, never grey, so the game lays
     no dye on it. Dwarven's head and sleeve its bronze, not the dye's lemon; adamantium's shard its polished steels, its
-    band and sleeve the same steels lit pale, its points and bands gold; elven's gold, its wrap its leather's copper.
+    band and sleeve the same steels lit pale, its points and bands gold; elven's gold, its wrap its leather's copper;
+    daedric's blackened.
     Silver's, ebony's and orcish's are still grey for their dye, graded as their armour is (silver's down the band,
     ebony's black through most of its light, orcish's low on its ramp), silver's haft's wrap on the palette's navy and
     orcish's braided leather as its armour's leather.
@@ -747,6 +771,7 @@ def own_grade(metal):
         'Ebony': {'hammer_head': plate('Ebony'), 'hammer_collar': plate('Ebony')},
         'Orcish': {'hammer_head': plate('Orcish'), 'hammer_collar': plate('Orcish'),
                    'hammer_grip': armour.CLOSE_UP['Orcish']['grade']['legging']},
+        'Daedric': {'hammer_head': plate('Daedric'), 'hammer_collar': plate('Daedric')},
         'Adamantium': {'hammer_head': {**plate('Adamantium'), 'share': SHARD},
                        'hammer_collar': {**plate('Adamantium'), 'colours': armour.KNIGHT_STEEL},
                        'hammer_accent': {**plate('Adamantium'), 'colours': armour.ELVEN_GOLD}},

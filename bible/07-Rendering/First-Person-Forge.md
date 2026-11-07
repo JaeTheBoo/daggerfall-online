@@ -491,17 +491,20 @@ It is the sprite forge's workflow (`07-Rendering/Sprite-Forge.md`) turned on the
   framed eye block between two ribbed drums, its haft sheathed in the metal; mithril a small round face, a long square
   pick and a tall spike; adamantium a dark shard in a gold-crowned band on a pale haft; ebony a faceted hammer with a
   long edged blade curving up behind, its haft sheathed black; orcish a clawed face and a hook curling up behind, a fur
-  tuft under its sleeve and braided leather down its haft; daedric a clawed face, a sweeping horn and glowing veins.
-- **Warhammers in the forge's own colours.** Elven's, dwarven's and adamantium's metal is not dyed: it is graded as
-  their armour's plate is up close (`armour.py` `CLOSE_UP`), each frame's light share for share onto the forge's own
-  colours, never grey, so no dye touches it (`fpwarhammers.py` `own_grade`). Each is graded by each face's tone, its
-  texture laid back at half its contrast (`detail`): stretched texel by texel, the render's noise on a shaded sleeve
-  came out as speckle. Silver's, ebony's and orcish's stay grey for their dye, graded as their armour is: silver's down
-  the band, ebony's black through most of its light, orcish's low on its ramp, its leather as its armour's.
+  tuft under its sleeve and braided leather down its haft; daedric a cage of claws round a glowing core and a toothed
+  spike behind, its haft sheathed black.
+- **Warhammers in the forge's own colours.** Elven's, dwarven's, adamantium's and daedric's metal is not dyed: it is
+  graded as their armour's plate is up close (`armour.py` `CLOSE_UP`), each frame's light share for share onto the
+  forge's own colours, never grey, so no dye touches it (`fpwarhammers.py` `own_grade`). Each is graded by each face's
+  tone, its texture laid back at half its contrast (`detail`): stretched texel by texel, the render's noise on a shaded
+  sleeve came out as speckle. Silver's, ebony's and orcish's stay grey for their dye, graded as their armour is:
+  silver's down the band, ebony's black through most of its light, orcish's low on its ramp, its leather as its
+  armour's.
 - **Each make's colours.** Elven's head and sleeve are its gold (`ELVEN_GOLD`), its wrap its leather's copper held in
   its umbers (`WRAP`). Dwarven's head and haft are its bronze (`DWARVEN_BRONZE`), not the dye's lemon. Adamantium's
   shard is its polished steels held dark as stone (`SHARD`), its band and haft the same steels lit pale
-  (`KNIGHT_STEEL`), its points and bands gold (`ELVEN_GOLD`). Silver's wrap is graded onto the palette's navy (`NAVY`).
+  (`KNIGHT_STEEL`), its points and bands gold (`ELVEN_GOLD`). Daedric's is blackened (`DAEDRIC_BLACK`), its core lit in
+  its armour's seam's deep red (`CORE`). Silver's wrap is graded onto the palette's navy (`NAVY`).
 - **The iron warhammer.** Forged rough: one bar from a heavy block, its face parted by a slot into two teeth, past a
   ridge each side of the eye into a long spike drooping toward the hands. A spike stands on top. A socket flares into
   the head, nailed through its straps, and square bands run down a darker haft (`fpwarhammers.py` `HAFT`). Its dents
