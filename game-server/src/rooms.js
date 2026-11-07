@@ -144,11 +144,23 @@ export class RoomTable {
     fault.n = 0;
   }
 
-  /** A room let go: a dungeon's dead and loot are kept, here and with whoever `onKeep` hands them to. */
+  /**
+   * A room let go: a dungeon's dead and loot are kept, here and with whoever `onKeep` hands them to. A keep that throws
+   * keeps nothing, so the room's next build stands fresh; the keep it was built from goes too, here and there, since its
+   * pieces taken since would come back.
+   */
   drop(key, room) {
     this.rooms.delete(key);
     this.faults.delete(key);
-    const kept = keepRoom(room.foes);
+    let kept = null;
+    try {
+      kept = keepRoom(room.foes);
+    } catch (e) {
+      this.kept.put(key, null);
+      this.onKeep?.(key, null);
+      this.log(`room: ${key} kept nothing, its drop threw: ${String(e?.stack ?? e).split('\n').slice(0, 3).join(' | ')}`);
+      return;
+    }
     if (!kept) return;
     this.kept.put(key, kept);
     this.onKeep?.(key, kept);

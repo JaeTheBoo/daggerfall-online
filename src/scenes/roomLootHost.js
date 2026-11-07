@@ -660,15 +660,16 @@ export function createRoomLoot(host) {
     const place = m.claim.bp ?? m.claim.p ?? m.claim.sp;
     m.item.uid = said ?? grantUid({ room: host._locationKey, canon, g: m.terms.g, bonus, p: place, ci: playerEntity?.characterId ?? null });
   }
-  /** A window opened on a container the game server judges: the server is asked for this player's bonus once a
-   *  generation, so the bonus the next compose shows is the one the server grants from. Says nothing to the relay. */
+  /** A window opened on a container the game server judges: the server is asked for this player's bonus until it
+   *  comes, a few times a generation at most (gsLootLane.js gsBonusAskDue), so the bonus the next compose shows is the
+   *  one the server grants from. Says nothing to the relay. */
   function roomOpened(canon) {
     const lane = isCarried(canon) ? null : gsLoot();
     const st = _roomState.get(canon);
     const base = lane && st ? rollRoomBase(canon, st.terms) : null;
-    if (!base || !lane.served || lane.bonus.get(canon)?.g === st.terms.g || lane.asked.get(canon) === st.terms.g) return false;
+    if (!base || !lane.served || lane.bonus.get(canon)?.g === st.terms.g || !lane.askDue(canon, st.terms.g)) return false;
     const sent = lane.send({ t: 'claim', w: claimWord(canon, st, base.h, [], []) });
-    if (sent) lane.asked.set(canon, st.terms.g);
+    if (sent) lane.askWent(canon, st.terms.g);
     return false;
   }
   /** The dungeon goes: a claim still in flight leaves with its claimer, as no verdict reaches a dungeon that is gone.

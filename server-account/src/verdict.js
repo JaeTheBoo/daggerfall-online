@@ -57,7 +57,15 @@ import {
   LAW_VALUES_CUT,
 } from './judge.js';
 import { ledgerStep, chargeSteps, ledgerMoves } from './ledger.js';
-import { grantShown, grantOthersRead, grantStep, GRANT_PRINT } from './gsGrants.js';
+import {
+  grantShown,
+  grantOthersRead,
+  grantStep,
+  lateGrants,
+  chargesOf,
+  chargesAfter,
+  GRANT_PRINT,
+} from './gsGrants.js';
 import { budgetConfig, bandOf, stepBudget } from './budget.js';
 import { customsAllowance } from '../../src/net/realm/realmGoldLaw.js';
 import { censusStep } from './staffCensus.js'; // STAFF-PANEL4-CENSUS: the census's tally, on the hour's row and the character's latest
@@ -79,7 +87,7 @@ export const LAW_FADE_S = 30 * DAY_S;
  *  chest, and a granted piece whose core changed is only not witnessed. */
 const UNSTRUCK = new Set(['uid', GRANT_PRINT]);
 /** What a checkpoint with no grants to read finds of them. */
-const NO_GRANTS = Object.freeze({ worth: 0, refill: 0, findings: [], others: [], vouched: [], steps: [] });
+const NO_GRANTS = Object.freeze({ worth: 0, loose: [], refill: 0, findings: [], others: [], vouched: [], steps: [] });
 
 /**
  * The hold a verdict comes to, from the one before it - pure. `law`: findings this checkpoint that hold (an excused
@@ -165,8 +173,8 @@ export function trustedLevel({ seen, at, level, played }) {
  * level }` - null, or a null wealth: this save is its own).
  * @param {any} ctx @param {{ player: string, char: string, seq: number, key: string }} at @param {any} row
  * @param {any} save @param {any} summary @param {{ wealth: number | null, level: number | null } | null} [baseline]
- * @param {{ mine: any, dupes: any, config: any, grants?: any } | null} [known] SAVE-BATCH: the ledger's reads, the owed
- * grants and the config, answered in the checkpoint's first batch (realm.js checkpointRealm) - null, and they are asked here
+ * @param {{ mine: any, dupes: any, config: any, grants?: any } | null} [known] the ledger's reads, the owed grants and
+ * the config, answered in the checkpoint's first batch (realm.js checkpointRealm) - null, and they are asked here
  */
 export async function verdictOn(
   { db, nowS, firmOpen = false },
@@ -203,7 +211,7 @@ export async function verdictOn(
     judged.pieces,
     known,
     shown ? (/** @type {string[]} */ keys) => grantOthersRead(db, char, keys) : null,
-  ); // SAVE-BATCH: its two reads answered in the checkpoint's first batch
+  ); // its two reads answered in the checkpoint's first batch
   const granted = shown
     ? grantStep(db, { char, seq, nowS }, shown, [...(owed?.results ?? []), ...ledger.also], ledger.own)
     : NO_GRANTS;
@@ -230,7 +238,7 @@ export async function verdictOn(
   const lawHolds = law > 0 && !lawExcused(row.law_excused, sig, values) ? law : 0;
   // the budget: the rise since the last judgement (or the baseline) that no witness explains, against the bucket the
   // time played filled
-  const config = known?.config ?? (await budgetConfig(db)); // SAVE-BATCH: and the config, where the isolate kept none
+  const config = known?.config ?? (await budgetConfig(db)); // and the config, where the isolate kept none
   const band = bandOf(config, lv.level);
   // the measure moved (WEALTH_VERSION): the stored record, measured again, is the base - and nothing witnessed since it
   const rebased = !first && baseline != null && baseline.wealth != null;
@@ -241,9 +249,12 @@ export async function verdictOn(
       : row.wealth;
   // a crafted piece the service made or sold to this account, come into the record: witnessed, once (products.credited)
   const arrivedWorth = crafts.arrived.reduce((n, a) => n + a.w, 0);
-  // and a piece or a purse the game server granted, come into the record: witnessed, once (gsGrants.js) - a piece an
-  // earlier save already showed was charged then, and its grant fills the bucket back
-  const gain = judged.wealth - base - (first || rebased ? 0 : (row.witnessed ?? 0)) - arrivedWorth - granted.worth;
+  // and a piece the game server granted, come into the record: witnessed, once (gsGrants.js) - a piece an earlier save
+  // already showed was charged then, and its grant fills the bucket back
+  const rise = judged.wealth - base - (first || rebased ? 0 : (row.witnessed ?? 0)) - arrivedWorth - granted.worth;
+  // a purse or a stack it granted explains this save's rise, and pays back what an earlier save since its take charged
+  const late = lateGrants(granted.loose, rise, chargesOf(row.charges));
+  const gain = rise - late.absorbed;
   const dPlayed = first || row.played_at == null ? 0 : Math.max(0, playedS - row.played_at);
   const budget = stepBudget({
     allowance: first ? null : (row.allowance ?? null),
@@ -251,8 +262,10 @@ export async function verdictOn(
     gain,
     band,
     enforce: config.enforce,
-    refill: granted.refill,
+    refill: granted.refill + late.refill,
   });
+  // what this save took from the bucket, kept for a grant that comes after it; a measured bucket keeps no debt
+  const spent = Math.max(0, gain) - (config.enforce ? 0 : budget.over);
   // the copies this checkpoint found this record holding - found and counted on the row by chargeSteps, after the
   // verdict's write; they hold nothing (AUTO-HOLD: the pieces are locked, ledger.js)
   const fresh = ledger.copies.length;
@@ -370,6 +383,7 @@ export async function verdictOn(
     review: outlier ? 'outlier' : (row.review ?? null),
     wealth: judged.wealth,
     allowance: budget.allowance,
+    charges: chargesAfter(late.charges, nowS, spent),
     played_at: playedS,
     clean_obj: clean ? key : (row.clean_obj ?? null),
     clean_seq: clean ? seq : (row.clean_seq ?? null),
@@ -411,7 +425,7 @@ export function verdictWrite(db, char, row, s) {
       'UPDATE realm_characters SET judged_seq = ?2, held = ?3, held_at = ?4, strikes = ?5, review = ?6, wealth = ?7, witnessed = 0,' +
         ' allowance = CASE WHEN ?8 IS NULL OR allowance IS NULL THEN ?9 ELSE ?9 + (allowance - ?8) END,' +
         ' played_at = ?10, clean_obj = ?11, clean_seq = ?12, level_seen = ?13, level_at = ?14, law_sig = ?15, wealth_v = ?17,' +
-        ' arms_top = ?18, arms_bow = ?19, held_until = ?20, law_holds = ?21, law_at = ?22, law_v = ?23, might = ?24,' +
+        ' arms_top = ?18, arms_bow = ?19, held_until = ?20, law_holds = ?21, law_at = ?22, law_v = ?23, might = ?24, charges = ?25,' +
         // RPT1026-LEDGERLAW: a checkpoint the law finds nothing in ends staff's excuse - the next finding is the law's again.
         // AUDIT RPT1026 C2: an excuse of the character law's values (lawExcuseOf's `|`) alone - a piece staff excused stands
         // excused as every excuse did, or one put away for a checkpoint (a vault, a listing, a trade and back) held and struck
@@ -444,5 +458,6 @@ export function verdictWrite(db, char, row, s) {
       s.law_at ?? null,
       s.law_v ?? null,
       s.might ?? null,
+      s.charges ?? null,
     );
 }

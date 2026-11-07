@@ -13,6 +13,7 @@ import { dungeonFirePlan, colliderFireProbe, fireLayoutInputs, layoutHearths, in
 import { dungeonTier } from '../../src/systems/dungeon/dungeonTier.js';
 import { classicBillboardSize } from '../../src/world/rmbFlats.js';
 import { FOE_LEVEL_MAX } from '../../src/net/wire.js';
+import { GS_LOOT_NUMBER_MAX } from '../../src/net/gsWire.js';
 
 /** How far an ask's feet may stand from where the server believes the asker's body: a resting body stands still. */
 export const ASK_FEET_SLACK_M = 2;
@@ -32,9 +33,10 @@ export const REST_SEARCH_TRIES = 256;
 
 /**
  * The rest encounters of one room's foes (foes.js RoomFoes), by the room's number for each: from 1, in the order they
- * stood, as a room host numbers its shared ones. A frame carries at most SHARED_FOES_MAX, the standing first and then
- * the newest bodies, so an ask is refused while that many are held: standing, or dead with no frame to tell it yet.
- * Past the cap the body that died first is forgotten.
+ * stood, as a room host numbers its shared ones, and never past the loot key's bound (gsWire.js GS_LOOT_NUMBER_MAX).
+ * A frame carries at most SHARED_FOES_MAX, the standing first and then the newest bodies, so an ask is refused while
+ * that many are held: standing, or dead with no frame to tell it yet. Past the cap the body that died first is
+ * forgotten.
  */
 export class RestEncounters {
   /** @param {any} room the RoomFoes these stand among */
@@ -121,6 +123,7 @@ export class RestEncounters {
   /** Why an ask is refused before any spot is sought, or null. The gap is spent last, so a refused ask spends none. */
   _refusal(body, ask, who, nowMs) {
     if (!this.room.laidOut) return 'the room has no foes yet';
+    if (this.seq >= GS_LOOT_NUMBER_MAX) return 'the room has numbered its most encounters';
     if (!body) return 'no body';
     if (ask.lo !== REST_ARM.minDistance || ask.hi !== REST_ARM.maxDistance || ask.v !== REST_ARM.lineOfSightCheck) return "not a rest's band";
     if (!this._table().includes(ask.t)) return 'a species the table cannot give';
@@ -187,7 +190,8 @@ export class RestEncounters {
     const fly = (ENEMY_BASICS[t].behaviour ?? 'General') === 'Flying';
     const record = { mobileType: t, gender: 'unspecified', x: spot.x, y: fly ? spot.y + 1.5 : spot.y, z: spot.z, spawnDistanceType: 0 };
     const foe = await this.room._build(record, this.room.playerLevel);
-    if (!foe) return null;
+    // Asks built at once may pass the bound together: a number past it has no loot key a client takes.
+    if (!foe || this.seq >= GS_LOOT_NUMBER_MAX) return null;
     foe.ai.yaw = Math.atan2(body[0] - spot.x, body[2] - spot.z);
     foe.enc = true;
     foe.asker = who;

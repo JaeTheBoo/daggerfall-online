@@ -134,6 +134,48 @@ test('loot keep: a dropped room\'s next build stands at its level, its dead dead
   assert.ok(words.get(body)?.x.includes(0), 'the welcome says the body\'s take');
 });
 
+test('loot keep: a pile emptied before its room dropped gets new terms at the first sweep past the respawn time, as in a room that never dropped', { skip }, async () => {
+  const emptied = async () => {
+    const { foes, clock } = await roomFoes(PARITY);
+    const seat = seatAt([0, 0, 0]);
+    foes.loot.players = new Map([[seat.account, seat]]);
+    const canon = [...foes.loot.boxes.keys()].find((k) => k.startsWith('loot:') && foes.loot._base(foes.loot.boxes.get(k)).items.length);
+    const box = foes.loot.boxes.get(canon);
+    seat.shadow.motor.pos = [...box.holder.pos];
+    const base = foes.loot._base(box);
+    foes.loot.claim(seat, claimOf(foes, canon, { q: base.items.flatMap((it, p) => (it ? [take(seat, p, RL.pieceCount(it))] : [])) }));
+    assert.ok(RL.roomEmptied(box.state, base.items.length), 'the pile is emptied (guard)');
+    return { foes, clock, canon };
+  };
+  const g = (foes, canon) => foes.loot.boxes.get(canon).terms.g;
+  const live = await emptied();
+  const was = g(live.foes, live.canon);
+  live.clock.t += live.foes.respawnMs;
+  live.foes.loot.sweep();
+  assert.notEqual(g(live.foes, live.canon), was, 'a room that never dropped');
+  const dropped = await emptied();
+  const { foes, clock } = await roomFoes(PARITY, { kept: keepRoom(dropped.foes) });
+  const kept = g(foes, dropped.canon);
+  assert.equal(foes.loot.boxes.get(dropped.canon).base, null, 'built from its keep, the pile\'s base not yet rolled (guard)');
+  clock.t = dropped.clock.t + foes.respawnMs - 1;
+  foes.loot.sweep();
+  assert.equal(g(foes, dropped.canon), kept, 'not before its time');
+  clock.t += 1;
+  foes.loot.sweep();
+  assert.notEqual(g(foes, dropped.canon), kept, 'a room built from its keep, at its time');
+  assert.equal(foes.loot.boxes.get(dropped.canon).takenAt, null, 'its new terms untaken');
+  const lines = [];
+  const broken = await roomFoes(PARITY, { kept: keepRoom(dropped.foes), log: (line) => lines.push(line) });
+  broken.foes.loot._base = () => {
+    throw new Error('a broken base');
+  };
+  const still = g(broken.foes, dropped.canon);
+  broken.clock.t = dropped.clock.t + broken.foes.respawnMs;
+  broken.foes.loot.sweep();
+  assert.equal(g(broken.foes, dropped.canon), still, 'a roll that throws mints nothing');
+  assert.ok(lines.some((line) => line.includes(`threw in the base of ${dropped.canon}`)), 'the log hears of it, and the sweep goes on');
+});
+
 /** The class foes' levels and each pile's generation a seat whose token carries `claims` is told, on a worker. */
 async function visit(gs, privateKey, claims) {
   const { subtle } = globalThis.crypto;

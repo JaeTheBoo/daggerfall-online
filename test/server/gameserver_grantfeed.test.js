@@ -347,9 +347,11 @@ test('grant feed: a take a worker room grants is the main thread feed record, si
   ws.send(JSON.stringify({ t: 'in', f: [encodeFrame(1 / 60, STILL, 0, 0)], j: [], p: [...pick.pos], w: null, anchor: true, free: true, a: 0 }));
   const state = RL.roomState(RL.validRoomWord(pick.w));
   const verdictOf = (id) => words().filter((w) => w.k === pick.w.k).flatMap((w) => w.y ?? []).find(([vid]) => vid === id)?.[1] ?? null;
-  // The body stands at the pile once the worker has stepped its frame; a claim before that is judged far, and said again.
+  // The body stands at the pile once the worker has stepped its frame, and is trusted there once it has stood a second
+  // (shadow.js SETTLE_MS) with a frame since, as a client sends them; a claim before that is refused, and said again.
   let claimed = null;
   for (let k = 1; k <= 20 && claimed === null; k++) {
+    ws.send(JSON.stringify({ t: 'in', f: [encodeFrame(1 / 60, STILL, 0, 0)], j: [], p: [...pick.pos], w: null, a: 0 }));
     const id = RL.roomClaimId('relay0001', 'st', k);
     ws.send(JSON.stringify({ t: 'claim', w: RL.claimWord(pick.w.k, state, pick.h, [{ id, p: pick.p, n: pick.n, tm: 0 }], []) }));
     for (let w = 0; w < 50 && verdictOf(id) === null; w++) await new Promise((r) => setTimeout(r, 20));

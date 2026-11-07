@@ -26,6 +26,11 @@ import {
   gsGrantsOn,
   GRANT_LET_GO_S,
   GRANT_PRINT,
+  GRANT_SKEW_S,
+  CHARGES_KEPT,
+  lateGrants,
+  chargesOf,
+  chargesAfter,
 } from '../../server-account/src/gsGrants.js';
 import { pieceWealth } from '../../server-account/src/judge.js';
 import { ROUTES } from '../../server-account/src/service.js';
@@ -328,6 +333,83 @@ test('gs grants: a grant that lands after the save that showed its piece pays th
     await t.post([{ ...cheap.grant, worth: 10 }]);
     await eve.put({ items: [it, cheap.it] });
     assert.equal(eve.row().allowance, low + 10);
+  } finally {
+    t.done();
+  }
+});
+
+test('gs grants: a late purse or stack explains its checkpoint\'s own rise first, then pays back the charges made since its take - never past its worth or a charge, and a charge once', () => {
+  const at = 1_800_000_000_000;
+  const s = at / 1000;
+  assert.deepEqual(lateGrants([{ worth: 500, at }], 200, [[s, 1000]]), { absorbed: 200, refill: 300, charges: [[s, 700]] }, 'the rise first, then the charge');
+  assert.deepEqual(lateGrants([{ worth: 500, at }], 0, [[s, 200], [s + 5, 1000]]), { absorbed: 0, refill: 500, charges: [[s + 5, 700]] }, 'oldest first, never past its worth');
+  assert.deepEqual(lateGrants([{ worth: 5000, at }], 0, [[s, 2000]]), { absorbed: 0, refill: 2000, charges: [] }, 'never past the charge');
+  assert.equal(lateGrants([{ worth: 500, at }], -300, [[s, 1000]]).absorbed, 0, 'a fall explains nothing');
+  assert.deepEqual(lateGrants([{ worth: 600, at }, { worth: 600, at }], 0, [[s, 1000]]), { absorbed: 0, refill: 1000, charges: [] }, 'two grants on one charge pay it once');
+  const old = [[s - GRANT_SKEW_S - 1, 1000]];
+  assert.deepEqual(lateGrants([{ worth: 500, at }], 0, old), { absorbed: 0, refill: 0, charges: old }, 'a charge from before its take is not its own');
+  assert.equal(lateGrants([{ worth: 500, at }], 0, [[s - GRANT_SKEW_S, 1000]]).refill, 500, 'one within the clocks\' slack is');
+  assert.equal(lateGrants([{ worth: 500, at }], 0, [[s - 30, 1000]]).refill, 500, 'half a minute before the take, on the other machine\'s clock');
+  const charges = [[s, 1000]];
+  lateGrants([{ worth: 500, at }], 0, charges);
+  assert.deepEqual(charges, [[s, 1000]], 'pure');
+  for (const bad of [null, '', 'x', '{"a":1}', '7']) assert.deepEqual(chargesOf(bad), [], String(bad));
+  assert.deepEqual(chargesOf(JSON.stringify([[1, 5], [2, 0], [3, -1], ['x', 4], [4.5, 2], [5, 6, 7], [6, 9]])), [[1, 5], [6, 9]], 'a bad charge left out');
+  const many = Array.from({ length: CHARGES_KEPT + 3 }, (_, i) => [i, 1]);
+  assert.deepEqual(chargesOf(JSON.stringify(many)), many.slice(-CHARGES_KEPT), 'the newest kept');
+  assert.equal(chargesAfter([], 100.7, 0), null, 'none');
+  assert.equal(chargesAfter([[1, 5]], 100.7, 0), '[[1,5]]', 'a checkpoint that spent nothing adds none');
+  assert.equal(chargesAfter([[1, 5]], 100.7, 40.9), '[[1,5],[100,40]]', 'its own, at its second');
+  assert.deepEqual(JSON.parse(chargesAfter(many.slice(0, CHARGES_KEPT), 200, 3)), [...many.slice(1, CHARGES_KEPT), [200, 3]], 'the newest kept');
+});
+
+test('gs grants: a purse or a stack whose grant lands after the save that showed it pays that save\'s charge back at the next, once, never past its worth or the charge', async () => {
+  const t = await stand();
+  try {
+    const eve = await t.seat('eve');
+    const purse = eve.grant({ gold: 5_000, worth: 5_000 });
+    const before = eve.row().allowance;
+    assert.equal(await eve.put({ goldPieces: 100 + 5_000 }), null);
+    assert.equal(eve.row().allowance, before - 5_000, 'no grant yet: charged as a find');
+    assert.equal((await t.post([purse])).status, 202);
+    assert.equal(await eve.put({ goldPieces: 100 + 5_000 }), null);
+    assert.equal(eve.row().allowance, before, 'the grant came: the charge comes back');
+    assert.equal(t.state(purse.uid), 1);
+    assert.equal(await eve.put({ goldPieces: 100 + 5_000 }), null);
+    assert.equal(eve.row().allowance, before, 'once');
+    // a stack, as a purse
+    const arrows = { name: 'Arrow', group: 'Weapons', templateIndex: 131, material: 0, value: 2, stackCount: 400 };
+    const stack = eve.grant({ item: arrows, worth: pieceWealth(arrows) });
+    assert.equal(await eve.put({ goldPieces: 100 + 5_000, items: [arrows] }), null);
+    const charged = eve.row().allowance;
+    assert.ok(charged < before, 'charged as a find (guard)');
+    assert.equal((await t.post([stack])).status, 202);
+    assert.equal(await eve.put({ goldPieces: 100 + 5_000, items: [arrows] }), null);
+    assert.equal(eve.row().allowance, before, 'the stack\'s charge comes back');
+    // past its worth: gold no grant names stays charged
+    const fred = await t.seat('fred');
+    const more = fred.grant({ gold: 2_000, worth: 2_000 });
+    const fredWas = fred.row().allowance;
+    await fred.put({ goldPieces: 100 + 2_000 + 3_000 });
+    await t.post([more]);
+    await fred.put({ goldPieces: 100 + 2_000 + 3_000 });
+    assert.equal(fred.row().allowance, fredWas - 3_000, 'the grant pays back its worth, and no more');
+    // past the charge: a purse spent in part before the save that showed it
+    const gus = await t.seat('gus');
+    const big = gus.grant({ gold: 4_000, worth: 4_000 });
+    const gusWas = gus.row().allowance;
+    await gus.put({ goldPieces: 100 + 1_000 });
+    await t.post([big]);
+    await gus.put({ goldPieces: 100 + 1_000 });
+    assert.equal(gus.row().allowance, gusWas, 'the grant pays back what the save was charged, and no more');
+    // a charge from before the take is another find's, not this purse's
+    const hal = await t.seat('hal');
+    const halWas = hal.row().allowance;
+    await hal.put({ goldPieces: 100 + 3_000 });
+    const after = hal.grant({ gold: 2_000, worth: 2_000, at: Date.now() + (GRANT_SKEW_S + 60) * 1000 });
+    await t.post([after]);
+    await hal.put({ goldPieces: 100 + 3_000 });
+    assert.equal(hal.row().allowance, halWas - 3_000, 'a purse taken after a charge pays none of it back');
   } finally {
     t.done();
   }

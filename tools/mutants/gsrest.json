@@ -478,5 +478,23 @@
     "tests": [
       "test/scenes/gsserved_blow.test.js"
     ]
+  },
+  {
+    "name": "GSREST-numbered-past-the-key",
+    "file": "game-server/src/restEncounters.js",
+    "old": "    if (this.seq >= GS_LOOT_NUMBER_MAX) return 'the room has numbered its most encounters';\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_rest.test.js"
+    ]
+  },
+  {
+    "name": "GSREST-two-built-past-the-key",
+    "file": "game-server/src/restEncounters.js",
+    "old": "    if (!foe || this.seq >= GS_LOOT_NUMBER_MAX) return null;",
+    "new": "    if (!foe) return null;",
+    "tests": [
+      "test/server/gameserver_rest.test.js"
+    ]
   }
 ]

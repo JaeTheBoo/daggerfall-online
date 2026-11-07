@@ -3,14 +3,16 @@
 // has an id of its own. A seat's bonus waits for its record's read, goes to it alone, and rolls at a bounded level.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readGsLoot } from '../../src/net/gsWire.js';
+import { readGsLoot, readInputBatch, encodeFrame } from '../../src/net/gsWire.js';
 import { standLootSeat, LOOT_CLAIMS_BURST, LOOT_CLAIMS_HZ, LOOT_LEDGER_KEPT, LOOT_LEDGER_SEATS } from '../../game-server/src/loot.js';
 import * as RL from '../../src/systems/roomLoot.js';
 import { grantUid } from '../../src/systems/loot/grantUid.js';
 import { isGoldPieces } from '../../src/systems/inventory.js';
 import { rollerLevel } from '../../src/systems/loot/lootLevelGate.js';
 import { stockSheet } from '../../game-server/src/character.js';
-import { skip, PARITY, CEMETERY, REALM, seatAt, roomFoes, kill, take, takeBonus, put, claimOf, bodyWithLoot } from './gsLootSeats.mjs';
+import { MovementShadow, SETTLE_MS } from '../../game-server/src/shadow.js';
+import { floorLanding } from '../../src/player/enterExit.js';
+import { skip, PARITY, CEMETERY, REALM, STILL, seatAt, roomFoes, kill, take, takeBonus, put, claimOf, bodyWithLoot } from './gsLootSeats.mjs';
 
 const whose = (seat) => `${seat.account}|${seat.ci ?? ''}`;
 
@@ -171,6 +173,11 @@ test('loot: a seat\'s character is its token\'s realm character, and its bonus w
   assert.equal(stood(realm, null).lootRead, false, 'the account service not reached');
   assert.equal(stood(realm, { record: null, hidden: null, refused: true }).lootRead, false, 'a read refused');
   assert.equal(stood(realm, null, false).lootRead, true, 'no account service: no record to wait for');
+  assert.equal(stood(realm, { record: null, hidden: null }).lootServed, true, 'a record read: the welcome says the server rolls its bonus');
+  assert.equal(stood(realm, { record: null, hidden: null, late: new Promise(() => {}) }).lootServed, true, 'a read still coming may yet answer');
+  assert.equal(stood(realm, { record: null, hidden: null, refused: true }).lootServed, false, 'a read refused: no bonus to roll');
+  assert.equal(stood(realm, null).lootServed, false, 'nor the account service not reached');
+  assert.equal(stood({ lv: 45 }, { record: null, hidden: null }).lootServed, false, 'nor a seat with no realm character');
   // a read handed in late answers when it comes, unless it was refused or the seat left
   const later = () => {
     let answer = () => {};
@@ -262,4 +269,49 @@ test('loot: a bonus rolls at the seat\'s level held to the room\'s bounds - past
     foes.loot._bonus(box, seat);
     assert.deepEqual([...levels], [want], `a seat at ${level}`);
   }
+});
+
+test(`loot: a seat is judged where the server trusts its body - one just placed or jumped is refused until it has stood ${SETTLE_MS} ms, so a banked jump carries no reach`, { skip }, async () => {
+  const grants = [];
+  const { foes } = await roomFoes(PARITY, { onGrant: (g) => grants.push(g) });
+  const flags = [];
+  const seat = seatAt([0, 0, 0]);
+  seat.shadow = new MovementShadow({ level: foes.level, stats: { speed: 50, running: 30, swimming: 30 }, report: (f) => flags.push(f), enforce: true });
+  foes.loot.players = new Map([[seat.account, seat]]);
+  const collider = foes.level.collider;
+  let now = 1000;
+  const say = (pos, anchor = false) => {
+    seat.shadow.push(readInputBatch({ t: 'in', f: [encodeFrame(1 / 60, STILL, 0, 0)], p: [...pos], ...(anchor ? { anchor: true } : {}) }));
+    seat.shadow.step((now += 50));
+  };
+  const stand = (pos) => {
+    for (const end = now + SETTLE_MS; now < end; ) say(pos);
+  };
+  const start = floorLanding(collider, seat.shadow._wayIn());
+  const canon = [...foes.loot.boxes.keys()].find((k) => {
+    const box = foes.loot.boxes.get(k);
+    return box.holder.pile && foes.loot._base(box).items.length >= 2 && foes.loot.refusal({ shadow: { anchored: true, motor: { pos: start } } }, box) === 'far';
+  });
+  assert.ok(canon, 'a pile of two pieces or more, out of reach of the way in (guard)');
+  const pile = foes.loot.boxes.get(canon);
+  const at = floorLanding(collider, [pile.holder.pos[0], pile.holder.pos[1] + 0.1, pile.holder.pos[2]]);
+  const placed = foes.loot.refused.placed;
+  const base = foes.loot._base(pile);
+  const [first, second] = base.items.flatMap((it, p) => (it ? [p] : []));
+  const claim = (p) => foes.loot.claim(seat, claimOf(foes, canon, { q: [take(seat, p, RL.pieceCount(base.items[p]))] }))[0][1];
+  say(at);
+  assert.equal(claim(first), 0, 'its first placement, at the pile: refused');
+  stand(at);
+  assert.ok(claim(first) > 0, 'stood there its time: granted');
+  say(start, true);
+  stand(start);
+  say(at, true);
+  assert.equal(claim(second), 0, 'jumped back to the pile from the way in: refused');
+  say(start, true);
+  assert.equal(foes.loot.refused.placed, placed + 2, 'each refusal counted');
+  say(at, true);
+  stand(at);
+  assert.ok(claim(second) > 0, 'a jump that stands its time at the pile, in the open, is trusted');
+  assert.equal(grants.length, 2);
+  assert.deepEqual(flags, [], 'none of it is a flag: the bank holds four jumps');
 });

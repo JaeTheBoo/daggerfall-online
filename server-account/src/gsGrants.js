@@ -3,8 +3,9 @@
 // (src/net/gsGrantLaw.js); each grant is written once, by its uid, owed to its realm character. A checkpoint that
 // brings an owed piece as it was granted counts its worth witnessed, and the item ledger takes the piece as the
 // grantee's whoever showed its uid first. Granted gold, and a granted stack (it merges into one held and loses its
-// uid), is credited by its worth at the next checkpoint. A piece whose core changed is not witnessed; another
-// character showing an owed piece's uid is found for staff and holds nothing.
+// uid), is credited by its worth at the next checkpoint: first as that checkpoint's own rise, and what is left pays
+// back what the checkpoints since its take charged the bucket (lateGrants). A piece whose core changed is not
+// witnessed; another character showing an owed piece's uid is found for staff and holds nothing.
 import { openGsGrants, gsGrantValid, gsGrantAudienceOf } from '../../src/net/gsGrantLaw.js';
 import { importPublicKeyB64 } from '../../src/net/identityToken.js';
 import { ITEM_UID_RE } from '../../src/systems/item/itemLaw.js';
@@ -33,6 +34,10 @@ export const GRANT_SWEEP_SQL = 'DELETE FROM gs_grants WHERE uid IN (SELECT uid F
 /** The codes of what a grant's step finds: another's grant shown here (no hold), and a granted piece changed. */
 export const GRANT_OTHER = 'grant-other';
 export const GRANT_PRINT = 'grant-print';
+/** The charges a character's row keeps (`charges`), the newest last, for a purse or stack whose grant comes late. */
+export const CHARGES_KEPT = 8;
+/** How long before a take a checkpoint may stand and still count as after it: the two machines' clocks. */
+export const GRANT_SKEW_S = 60;
 
 const INSERT_ROWS = 8; // twelve binds a row and the shared time, under D1's hundred
 const MARK_CHUNK = 96; // three shared binds and the uids, under D1's hundred
@@ -201,7 +206,7 @@ export function grantShown(save) {
   return { held, ground, twice };
 }
 
-const GRANT_COLUMNS = 'uid, char_id, fp, gold, worth, got_at FROM gs_grants';
+const GRANT_COLUMNS = 'uid, char_id, fp, gold, worth, at, got_at FROM gs_grants';
 
 /** The character's owed grants, oldest first: a statement for the batch that opens its checkpoint. */
 export const grantReads = (/** @type {any} */ db, /** @type {string} */ char) =>
@@ -238,16 +243,17 @@ const markSteps = (
   );
 
 /**
- * THE GRANTS' STEP of one checkpoint, over both reads' rows: `{ worth, refill, findings, others, vouched, steps }`.
- * `worth` is witnessed: a piece shown as granted, at its worth or the piece's, the lower; a purse or a stack at its
- * worth. `refill` is the same for a piece the character's own ledger rows (`own`) held already, charged before its
- * grant came. `findings` a piece changed, `others` another's grant shown here, `vouched` what the ledger takes as this
- * character's (`{ key, fp }`, held once), `steps` each grant's state moved.
+ * THE GRANTS' STEP of one checkpoint, over both reads' rows: `{ worth, loose, refill, findings, others, vouched,
+ * steps }`. `worth` is witnessed: a piece shown as granted, at its worth or the piece's, the lower. `loose` each purse
+ * or stack credited, `{ worth, at }` (lateGrants). `refill` a shown piece's worth the character's ledger rows (`own`)
+ * held, charged before its grant came. `findings` a piece changed, `others` another's grant shown here, `vouched` what
+ * the ledger takes as this character's (`{ key, fp }`, held once), `steps` each grant's state moved.
  * @param {any} db @param {{ char: string, seq: number, nowS: number }} at @param {ReturnType<typeof grantShown>} shown @param {any[]} rows @param {Set<string>} [own]
  */
 export function grantStep(db, { char, seq, nowS }, shown, rows, own = new Set()) {
   let worth = 0;
   let refill = 0;
+  /** @type {{ worth: number, at: number }[]} */ const loose = [];
   /** @type {{ code: string, at: string, t: number | null }[]} */ const findings = [];
   /** @type {{ code: string, at: string, t: number | null }[]} */ const others = [];
   /** @type {{ key: string, fp: string }[]} */ const vouched = [];
@@ -260,7 +266,7 @@ export function grantStep(db, { char, seq, nowS }, shown, rows, own = new Set())
     if (row.char_id !== char) {
       if (it) others.push({ code: GRANT_OTHER, at: row.uid, t: templateOf(it) });
     } else if (row.fp == null) {
-      worth += Math.max(0, Number(row.worth) || 0);
+      loose.push({ worth: Math.max(0, Math.trunc(Number(row.worth)) || 0), at: Number(row.at) || 0 });
       credit.push(row.uid);
     } else if (!it) {
       if (nowS - Number(row.got_at) >= GRANT_LET_GO_S) letGo.push(row.uid);
@@ -281,5 +287,55 @@ export function grantStep(db, { char, seq, nowS }, shown, rows, own = new Set())
     ...markSteps(db, char, seq, refuse, GRANT_REFUSED),
     ...markSteps(db, char, seq, letGo, GRANT_LET_GO),
   ];
-  return { worth, refill, findings, others, vouched, steps };
+  return { worth, loose, refill, findings, others, vouched, steps };
+}
+
+/** A row's charges (`[[s, gold], ...]`, the newest last), or none for a row with none or a malformed one. */
+export function chargesOf(/** @type {unknown} */ text) {
+  let list = null;
+  try {
+    list = typeof text === 'string' ? JSON.parse(text) : null;
+  } catch {
+    list = null;
+  }
+  if (!Array.isArray(list)) return [];
+  const ok = (/** @type {any} */ c) => Array.isArray(c) && c.length === 2 && Number.isSafeInteger(c[0]) && Number.isSafeInteger(c[1]) && c[1] > 0;
+  return list.filter(ok).slice(-CHARGES_KEPT);
+}
+
+/**
+ * A PURSE OR A STACK WHOSE GRANT CAME AFTER ITS SAVE. Each one this checkpoint credits (`loose`, oldest first) explains
+ * this checkpoint's own rise (`gain`) first. What is left of it pays back the charges a checkpoint since its take
+ * made to the bucket (`charges`), oldest first: never more than its worth, nor more than a charge holds, and a charge
+ * paid back is gone. Answers `{ absorbed, refill, charges }`, the charges left. Pure.
+ * @param {{ worth: number, at: number }[]} loose @param {number} gain @param {[number, number][]} charges
+ */
+export function lateGrants(loose, gain, charges) {
+  let room = Math.max(0, gain);
+  let absorbed = 0;
+  let refill = 0;
+  const left = charges.map(([s, gold]) => [s, gold]);
+  for (const grant of loose) {
+    const here = Math.min(grant.worth, room);
+    room -= here;
+    absorbed += here;
+    let owed = grant.worth - here;
+    const since = Math.floor(grant.at / 1000) - GRANT_SKEW_S;
+    for (const charge of left) {
+      if (owed <= 0) break;
+      if (charge[0] < since) continue;
+      const back = Math.min(owed, charge[1]);
+      charge[1] -= back;
+      owed -= back;
+      refill += back;
+    }
+  }
+  return { absorbed, refill, charges: /** @type {[number, number][]} */ (left.filter((c) => c[1] > 0)) };
+}
+
+/** The charges a checkpoint leaves on its row: what is left of the ones before, then its own `spent` at `nowS`. Null for none. */
+export function chargesAfter(/** @type {[number, number][]} */ left, /** @type {number} */ nowS, /** @type {number} */ spent) {
+  const gold = Math.max(0, Math.trunc(spent) || 0);
+  const list = gold > 0 ? [...left, [Math.floor(nowS), gold]] : left;
+  return list.length ? JSON.stringify(list.slice(-CHARGES_KEPT)) : null;
 }

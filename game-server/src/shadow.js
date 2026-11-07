@@ -45,6 +45,12 @@ export const FREE_M_PER_S = 25;
 export const JUMP_M = 2;
 export const JUMP_BANK = 4;
 export const JUMP_REFILL_MS = 15_000;
+/**
+ * How long a body stands where a jump or its first placement put it before the server trusts that place, and a
+ * checked batch must have come since. A jump is checked against nothing but the bank, so a seat's loot reach reads
+ * a jumped body only once it has stood this long: one that jumps to a pile and back waits there, in the open.
+ */
+export const SETTLE_MS = 1000;
 /** Height is not judged this long after a free or anchored batch: the server does not know the speed it left the body with. */
 export const AIR_GRACE_MS = 2000;
 /** How far outside everything solid in the room a body may be placed. */
@@ -124,6 +130,9 @@ export class MovementShadow {
     this.turnOk = true;
     this.jumps = JUMP_BANK;
     this.jumpAt = null;
+    /** When a jump or the first placement last put the body, and whether a checked batch has moved it since. */
+    this.placedMs = -Infinity;
+    this.checked = true;
     /** Seconds a jump the client told of is still owed to the server's body. */
     this.owed = 0;
     this.airUntil = 0;
@@ -132,6 +141,11 @@ export class MovementShadow {
     this.judged = 0;
     this.free = 0;
     this.anchors = 0;
+  }
+
+  /** Whether the body stands where a jump or its first placement put it, under SETTLE_MS ago or with no checked batch since. */
+  get unsettled() {
+    return !this.checked || this.nowMs - this.placedMs < SETTLE_MS;
   }
 
   /** One line on how the seat was watched, for the log when it leaves. */
@@ -248,11 +262,14 @@ export class MovementShadow {
     if (!this.anchored || b.free || b.anchor) {
       for (const f of b.frames) this._spend(f[0]);
       const from = this.anchored ? Array.from(m.pos) : this._wayIn();
+      const jumped = !this.anchored || (b.anchor && dist(from, b.pos) > JUMP_M);
       if (this.anchored) this._placed(b, nowMs, from);
       this._inside(b.pos, from);
       this.anchored = true;
       if (this.due) return;
       place(m, b.pos);
+      this.checked = !jumped;
+      if (jumped) this.placedMs = nowMs;
       this._phase(m, b);
       this.airUntil = nowMs + AIR_GRACE_MS;
       return;
@@ -279,6 +296,7 @@ export class MovementShadow {
       }
     }
     if (!this.due) place(m, b.pos);
+    this.checked = true;
   }
 
   /**

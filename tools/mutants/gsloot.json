@@ -130,7 +130,7 @@
   {
     "name": "GSLOOT-a-joiner-owed-nothing",
     "file": "game-server/src/loot.js",
-    "old": "      const list = this._wordsFor(seat, this.owed.delete(seat) ? (whole ??= new Map([...this.boxes.values()].map((box) => [box.canon, this.word(box)]))) : words);",
+    "old": "      const list = this._wordsFor(seat, this.owed.delete(seat) ? (whole ??= this._whole()) : words);",
     "new": "      const list = this._wordsFor(seat, words);",
     "tests": [
       "test/server/gameserver_loot.test.js"
@@ -229,7 +229,7 @@
   {
     "name": "GSLOOT-an-open-every-time",
     "file": "src/scenes/roomLootHost.js",
-    "old": " || lane.asked.get(canon) === st.terms.g) return false;",
+    "old": " || !lane.askDue(canon, st.terms.g)) return false;",
     "new": ") return false;",
     "tests": [
       "test/systems/partyloot.test.js"
@@ -529,7 +529,7 @@
   {
     "name": "GSLOOT-every-seat-told-a-bonus",
     "file": "game-server/src/seats.js",
-    "old": "...(seat.ci ? { lb: 1 } : {})",
+    "old": "...(seat.lootServed ? { lb: 1 } : {})",
     "new": "lb: 1",
     "tests": [
       "test/server/gameserver_loot.test.js"
@@ -538,8 +538,8 @@
   {
     "name": "GSLOOT-uids-unread",
     "file": "src/net/gsWire.js",
-    "old": "  if (!uids.every((/** @type {any} */ pair) => Array.isArray(pair) && pair.length === 2 && validRoomId(pair[0]) && typeof pair[1] === 'string' && GS_UID.test(pair[1]))) return null;\n",
-    "new": "",
+    "old": "  const ids = uids.filter((/** @type {any} */ pair) => Array.isArray(pair) && pair.length === 2 && validRoomId(pair[0]) && typeof pair[1] === 'string' && GS_UID.test(pair[1]));",
+    "new": "  const ids = uids;",
     "tests": [
       "test/server/gameserver_loot.test.js"
     ]
@@ -547,7 +547,7 @@
   {
     "name": "GSLOOT-a-row-signature-unread",
     "file": "src/net/gsWire.js",
-    "old": "    if (row.length === 4 && (typeof row[3] !== 'string' || !GS_SIGNATURE.test(row[3]))) return null;\n",
+    "old": "  if (row.length === 4 && (typeof row[3] !== 'string' || !GS_SIGNATURE.test(row[3]))) return null;\n",
     "new": "",
     "tests": [
       "test/server/gameserver_loot.test.js"
@@ -893,6 +893,284 @@
     "new": "      own = { pieces, h: baseSignature(pieces), spent: new Set(), left: new Map(), sentTo: new WeakSet() };",
     "tests": [
       "test/server/gameserver_lootkeep.test.js"
+    ]
+  },
+  {
+    "name": "GSLOOT-a-jumped-body-trusted",
+    "file": "game-server/src/loot.js",
+    "old": "    if (seat.shadow.unsettled) return 'placed';\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_lootclaims.test.js"
+    ]
+  },
+  {
+    "name": "GSLOOT-settled-unchecked",
+    "file": "game-server/src/shadow.js",
+    "old": "    return !this.checked || this.nowMs - this.placedMs < SETTLE_MS;",
+    "new": "    return this.nowMs - this.placedMs < SETTLE_MS;",
+    "tests": [
+      "test/server/gameserver_shadow.test.js"
+    ]
+  },
+  {
+    "name": "GSLOOT-settled-at-once",
+    "file": "game-server/src/shadow.js",
+    "old": "    return !this.checked || this.nowMs - this.placedMs < SETTLE_MS;",
+    "new": "    return !this.checked;",
+    "tests": [
+      "test/server/gameserver_shadow.test.js",
+      "test/server/gameserver_lootclaims.test.js"
+    ]
+  },
+  {
+    "name": "GSLOOT-settle-no-time",
+    "file": "game-server/src/shadow.js",
+    "old": "export const SETTLE_MS = 1000;",
+    "new": "export const SETTLE_MS = 0;",
+    "tests": [
+      "test/server/gameserver_shadow.test.js",
+      "test/server/gameserver_lootclaims.test.js"
+    ]
+  },
+  {
+    "name": "GSLOOT-a-jump-checked",
+    "file": "game-server/src/shadow.js",
+    "old": "      this.checked = !jumped;",
+    "new": "      this.checked = true;",
+    "tests": [
+      "test/server/gameserver_shadow.test.js"
+    ]
+  },
+  {
+    "name": "GSLOOT-a-jump-unstamped",
+    "file": "game-server/src/shadow.js",
+    "old": "      if (jumped) this.placedMs = nowMs;\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_shadow.test.js"
+    ]
+  },
+  {
+    "name": "GSLOOT-a-long-anchor-no-jump",
+    "file": "game-server/src/shadow.js",
+    "old": "      const jumped = !this.anchored || (b.anchor && dist(from, b.pos) > JUMP_M);",
+    "new": "      const jumped = !this.anchored;",
+    "tests": [
+      "test/server/gameserver_shadow.test.js",
+      "test/server/gameserver_lootclaims.test.js"
+    ]
+  },
+  {
+    "name": "GSLOOT-every-anchor-a-jump",
+    "file": "game-server/src/shadow.js",
+    "old": "      const jumped = !this.anchored || (b.anchor && dist(from, b.pos) > JUMP_M);",
+    "new": "      const jumped = !this.anchored || b.anchor;",
+    "tests": [
+      "test/server/gameserver_shadow.test.js"
+    ]
+  },
+  {
+    "name": "GSLOOT-a-free-batch-a-jump",
+    "file": "game-server/src/shadow.js",
+    "old": "      const jumped = !this.anchored || (b.anchor && dist(from, b.pos) > JUMP_M);",
+    "new": "      const jumped = true;",
+    "tests": [
+      "test/server/gameserver_shadow.test.js"
+    ]
+  },
+  {
+    "name": "GSLOOT-a-replay-unchecked",
+    "file": "game-server/src/shadow.js",
+    "old": "    if (!this.due) place(m, b.pos);\n    this.checked = true;\n",
+    "new": "    if (!this.due) place(m, b.pos);\n",
+    "tests": [
+      "test/server/gameserver_shadow.test.js",
+      "test/server/gameserver_lootclaims.test.js"
+    ]
+  },
+  {
+    "name": "GSLOOT-a-flyer-in-the-air",
+    "file": "game-server/src/loot.js",
+    "old": "    this._mint(canon, { foe, pos: floorLanding(this.foes.level.collider, [x, y + 0.1, z]) }, fightCount(foeFighters(foe, nowMs)));",
+    "new": "    this._mint(canon, { foe, pos: [x, y, z] }, fightCount(foeFighters(foe, nowMs)));",
+    "tests": [
+      "test/server/gameserver_loot.test.js"
+    ]
+  },
+  {
+    "name": "GSLOOT-a-kept-pile-never-back",
+    "file": "game-server/src/loot.js",
+    "old": "      return roomEmptied(box.state, this._base(box).items.length);",
+    "new": "      return !!box.base && roomEmptied(box.state, box.base.items.length);",
+    "tests": [
+      "test/server/gameserver_lootkeep.test.js"
+    ]
+  },
+  {
+    "name": "GSLOOT-a-sweep-roll-throws",
+    "file": "game-server/src/loot.js",
+    "old": "    try {\n      return roomEmptied(box.state, this._base(box).items.length);\n    } catch (e) {\n      this._fault(`the base of ${box.canon}`, e);\n      return false;\n    }\n",
+    "new": "    return roomEmptied(box.state, this._base(box).items.length);\n",
+    "tests": [
+      "test/server/gameserver_lootkeep.test.js"
+    ]
+  },
+  {
+    "name": "GSLOOT-a-flush-throw-stalls",
+    "file": "game-server/src/loot.js",
+    "old": "    } catch (e) {\n      this.pending.clear();\n",
+    "new": "    } catch (e) {\n      throw e;\n      this.pending.clear();\n",
+    "tests": [
+      "test/server/gameserver_loot.test.js"
+    ]
+  },
+  {
+    "name": "GSLOOT-a-flush-throw-owes-on",
+    "file": "game-server/src/loot.js",
+    "old": "      this.pending.clear();\n      this.told.clear();\n",
+    "new": "      this.told.clear();\n",
+    "tests": [
+      "test/server/gameserver_loot.test.js"
+    ]
+  },
+  {
+    "name": "GSLOOT-a-word-throw-stops-all",
+    "file": "game-server/src/loot.js",
+    "old": "      this._fault(`the word of ${box.canon}`, e);\n      return null;\n",
+    "new": "      throw e;\n",
+    "tests": [
+      "test/server/gameserver_loot.test.js"
+    ]
+  },
+  {
+    "name": "GSLOOT-a-fault-every-tick",
+    "file": "game-server/src/loot.js",
+    "old": "    if (now - this.faultAt < LOOT_FAULT_LOG_MS) return;\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_loot.test.js"
+    ]
+  },
+  {
+    "name": "GSLOOT-a-refused-read-told-a-bonus",
+    "file": "game-server/src/loot.js",
+    "old": "  seat.lootServed = !!seat.ci && (seat.lootRead || !!read?.late);",
+    "new": "  seat.lootServed = !!seat.ci;",
+    "tests": [
+      "test/server/gameserver_lootclaims.test.js",
+      "test/server/gameserver_loot.test.js"
+    ]
+  },
+  {
+    "name": "GSLOOT-a-late-read-told-none",
+    "file": "game-server/src/loot.js",
+    "old": "  seat.lootServed = !!seat.ci && (seat.lootRead || !!read?.late);",
+    "new": "  seat.lootServed = !!seat.ci && seat.lootRead;",
+    "tests": [
+      "test/server/gameserver_lootclaims.test.js",
+      "test/server/gameserver_loot.test.js"
+    ]
+  },
+  {
+    "name": "GSLOOT-a-throwing-drop-keeps-the-old",
+    "file": "game-server/src/rooms.js",
+    "old": "      this.kept.put(key, null);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_foes.test.js"
+    ]
+  },
+  {
+    "name": "GSLOOT-a-throwing-drop-main-keeps-the-old",
+    "file": "game-server/src/rooms.js",
+    "old": "      this.onKeep?.(key, null);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_foes.test.js"
+    ]
+  },
+  {
+    "name": "GSLOOT-a-throwing-drop-rethrows",
+    "file": "game-server/src/rooms.js",
+    "old": "      this.log(`room: ${key} kept nothing, its drop threw: ${String(e?.stack ?? e).split('\\n').slice(0, 3).join(' | ')}`);\n      return;\n",
+    "new": "      throw e;\n",
+    "tests": [
+      "test/server/gameserver_foes.test.js"
+    ]
+  },
+  {
+    "name": "GSLOOT-a-bad-word-kept",
+    "file": "src/net/gsWire.js",
+    "old": "  const words = frame.l.filter((/** @type {any} */ rec) => rec && typeof rec === 'object' && lootKeyOk(rec.k));",
+    "new": "  const words = frame.l;",
+    "tests": [
+      "test/server/gameserver_loot.test.js"
+    ]
+  },
+  {
+    "name": "GSLOOT-a-bad-row-kept",
+    "file": "src/net/gsWire.js",
+    "old": "    if (read) bonus.push(read);",
+    "new": "    bonus.push(read);",
+    "tests": [
+      "test/server/gameserver_loot.test.js"
+    ]
+  },
+  {
+    "name": "GSLOOT-a-number-past-the-key",
+    "file": "src/net/gsWire.js",
+    "old": "export const GS_LOOT_NUMBER_MAX = 99_999;",
+    "new": "export const GS_LOOT_NUMBER_MAX = 100_000;",
+    "tests": [
+      "test/server/gameserver_loot.test.js",
+      "test/server/gameserver_rest.test.js"
+    ]
+  },
+  {
+    "name": "GSLOOT-asked-once-ever",
+    "file": "src/net/gsLootLane.js",
+    "old": "  return !was || was.g !== g || (was.n < GS_BONUS_ASKS_MAX && nowMs - was.at >= GS_BONUS_ASK_MS);",
+    "new": "  return !was || was.g !== g;",
+    "tests": [
+      "test/net/partyloot_wire.test.js"
+    ]
+  },
+  {
+    "name": "GSLOOT-asked-without-end",
+    "file": "src/net/gsLootLane.js",
+    "old": "  return !was || was.g !== g || (was.n < GS_BONUS_ASKS_MAX && nowMs - was.at >= GS_BONUS_ASK_MS);",
+    "new": "  return !was || was.g !== g || nowMs - was.at >= GS_BONUS_ASK_MS;",
+    "tests": [
+      "test/net/partyloot_wire.test.js"
+    ]
+  },
+  {
+    "name": "GSLOOT-asked-every-frame",
+    "file": "src/net/gsLootLane.js",
+    "old": "  return !was || was.g !== g || (was.n < GS_BONUS_ASKS_MAX && nowMs - was.at >= GS_BONUS_ASK_MS);",
+    "new": "  return !was || was.g !== g || was.n < GS_BONUS_ASKS_MAX;",
+    "tests": [
+      "test/net/partyloot_wire.test.js",
+      "test/systems/partyloot.test.js"
+    ]
+  },
+  {
+    "name": "GSLOOT-asks-uncounted",
+    "file": "src/net/gsLootLane.js",
+    "old": "  at.asked.set(canon, { g, at: nowMs, n: was?.g === g ? was.n + 1 : 1 });",
+    "new": "  at.asked.set(canon, { g, at: nowMs, n: 1 });",
+    "tests": [
+      "test/net/partyloot_wire.test.js"
+    ]
+  },
+  {
+    "name": "GSLOOT-an-ask-unnoted",
+    "file": "src/scenes/roomLootHost.js",
+    "old": "    if (sent) lane.askWent(canon, st.terms.g);\n",
+    "new": "",
+    "tests": [
+      "test/systems/partyloot.test.js"
     ]
   }
 ]

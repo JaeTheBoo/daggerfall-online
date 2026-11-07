@@ -32,6 +32,7 @@ import { withRollerLevel } from '../../src/systems/loot/lootLevelGate.js';
 import { grantUid } from '../../src/systems/loot/grantUid.js';
 import { lifeAddsOf } from '../../src/systems/loot/lifeAdds.js';
 import { CORPSE_ACTIVATION_DISTANCE, TREASURE_ACTIVATION_DISTANCE } from '../../src/player/activate.js';
+import { floorLanding } from '../../src/player/enterExit.js';
 import { dungeonRespawnDue } from '../../src/systems/dungeon/dungeonRespawn.js';
 import { GS_LOOT_WORDS_MAX } from '../../src/net/gsWire.js';
 import { REALM_CHARACTER_RE } from '../../src/net/identityToken.js';
@@ -56,7 +57,9 @@ export const LOOT_CLAIMS_BURST = 40;
 export const LOOT_LEDGER_KEPT = ROOM_ANSWERS_KEPT * 4;
 export const LOOT_LEDGER_SEATS = 32;
 /** Why a claim was refused, as the leave line counts them. */
-export const LOOT_REFUSALS = Object.freeze(['unborn', 'rate', 'stale', 'skew', 'dead', 'far', 'wall', 'put', 'bonus', 'unread']);
+export const LOOT_REFUSALS = Object.freeze(['unborn', 'rate', 'stale', 'skew', 'dead', 'placed', 'far', 'wall', 'put', 'bonus', 'unread']);
+/** A word, a flush or a sweep's roll that throws is logged at most once this often, with the count since the last line. */
+export const LOOT_FAULT_LOG_MS = 10_000;
 
 /** The fighters a body's sigils are rolled for, as the room's terms carry them. */
 const fightCount = (count) => Math.max(1, Math.min(8, Math.trunc(count) || 1));
@@ -91,6 +94,8 @@ export function standLootSeat(seat, { who, read, asked }) {
   seat.renown = Number.isInteger(who?.lv) ? who.lv : null;
   seat.lootSpent = read?.record?.lootSpent ?? null;
   seat.lootRead = !asked || (!!read && !read.refused && !read.late);
+  /** Whether the welcome tells the client it rolls this seat a bonus: a character whose read answered or may yet. */
+  seat.lootServed = !!seat.ci && (seat.lootRead || !!read?.late);
   read?.late?.then((answer) => {
     if (!answer || answer.refused || seat.left) return;
     seat.lootSpent = answer.record?.lootSpent ?? null;
@@ -133,6 +138,9 @@ export class RoomLoot {
     this.rolled = 0;
     this.refused = Object.fromEntries(LOOT_REFUSALS.map((why) => [why, 0]));
     this.seatRefused = new WeakMap();
+    /** Throws in a word, a flush or a sweep's roll: when the log last heard, and how many since. */
+    this.faultAt = -Infinity;
+    this.faults = 0;
   }
 
   /** The room's champion and elite marks over the layout's records, picked once on the server for every client. */
@@ -174,12 +182,15 @@ export class RoomLoot {
 
   /**
    * A foe fell: its body's terms, minted on the wall clock at the room's level and the fight's count. What reached it
-   * alive is read when its word is first said, so the arrow that killed it, lodged after the blow, is in its list.
+   * alive is read when its word is first said, so the arrow that killed it, lodged after the blow, is in its list. The
+   * body lies where the client lays its corpse, on the floor below (dungeonContext.js spawnCorpseNow), so a flyer
+   * killed in the air is looted from the ground under it.
    */
   fell(foe, nowMs) {
     if (!this.place) return;
     const canon = foe.enc ? `enc:${foe.i}` : `corpse:${foe.i}`;
-    this._mint(canon, { foe, pos: [...foe.ai.feet] }, fightCount(foeFighters(foe, nowMs)));
+    const [x, y, z] = foe.ai.feet;
+    this._mint(canon, { foe, pos: floorLanding(this.foes.level.collider, [x, y + 0.1, z]) }, fightCount(foeFighters(foe, nowMs)));
     this.boxes.get(canon).alive = foe;
   }
 
@@ -266,10 +277,14 @@ export class RoomLoot {
     return own;
   }
 
-  /** Why a seat may not take from a container now, or null. It must stand, within reach, with a clear line to it. */
+  /**
+   * Why a seat may not take from a container now, or null. It must stand where the server trusts it stands (not just
+   * jumped there: shadow.js SETTLE_MS), within reach, with a clear line to it.
+   */
   refusal(seat, box) {
     const motor = seat.shadow?.anchored ? seat.shadow.motor : null;
     if (!motor) return 'dead';
+    if (seat.shadow.unsettled) return 'placed';
     const at = box.holder.pos;
     const reach = box.holder.pile ? TREASURE_ACTIVATION_DISTANCE : CORPSE_ACTIVATION_DISTANCE;
     const ground = Math.hypot(at[0] - motor.pos[0], at[2] - motor.pos[2]);
@@ -462,6 +477,26 @@ export class RoomLoot {
     return roomWord(box.canon, box.state, box.base?.h, { s: box.state.stored, si: box.state.ids }, null, []);
   }
 
+  /** A container's word, or null where saying it throws: that container goes unsaid, and the rest of the room's do not. */
+  _said(box) {
+    try {
+      return this.word(box);
+    } catch (e) {
+      this._fault(`the word of ${box.canon}`, e);
+      return null;
+    }
+  }
+
+  /** A throw in a word, a flush or a sweep's roll, told the log once a while. */
+  _fault(where, e) {
+    this.faults++;
+    const now = this.clock();
+    if (now - this.faultAt < LOOT_FAULT_LOG_MS) return;
+    this.log(`loot: ${this.foes.key} threw in ${where} (${this.faults} since it last said): ${String(e?.stack ?? e).split('\n').slice(0, 3).join(' | ')}`);
+    this.faultAt = now;
+    this.faults = 0;
+  }
+
   /** A seat was welcomed: it is owed every container's word at the next flush, and every bonus its character has here. */
   welcome(seat) {
     this.owed.add(seat);
@@ -470,16 +505,35 @@ export class RoomLoot {
 
   /**
    * Once a tick. The words that changed go to every welcomed seat, a seat's verdicts and its pieces' ids to it alone,
-   * and so does its bonus. A seat that joined gets every container's word. With nothing waiting, this is a few size
-   * checks. Answers frames sent.
+   * and so does its bonus. A seat that joined gets every container's word. With nothing waiting, this is six size
+   * checks. A throw here is the loot's own: what the tick owed goes unsent, so the next starts clean, the log hears of
+   * it, and the room's foes stream goes on. Answers frames sent.
    * @param {Map<string, any>} players
    */
   flush(players) {
     this.players = players;
+    try {
+      return this._flush(players);
+    } catch (e) {
+      this.pending.clear();
+      this.told.clear();
+      this.bonusRows.clear();
+      this.uids.clear();
+      this.waiting.clear();
+      this._fault('its flush', e);
+      return 0;
+    }
+  }
+
+  /** @param {Map<string, any>} players */
+  _flush(players) {
     if (this.waiting.size) this._serveWaiting();
     if (!this.pending.size && !this.owed.size && !this.told.size && !this.bonusRows.size && !this.uids.size) return 0;
     const words = new Map();
-    for (const canon of this.pending) if (this.boxes.has(canon)) words.set(canon, this.word(this.boxes.get(canon)));
+    for (const canon of this.pending) {
+      const w = this.boxes.has(canon) ? this._said(this.boxes.get(canon)) : null;
+      if (w) words.set(canon, w);
+    }
     this.pending.clear();
     // A seat that left before it stood is owed nothing.
     for (const seat of this.owed) if (players.get(seat.account) !== seat) this.owed.delete(seat);
@@ -488,13 +542,23 @@ export class RoomLoot {
     let sent = 0;
     for (const seat of players.values()) {
       if (!seat.shadow) continue;
-      const list = this._wordsFor(seat, this.owed.delete(seat) ? (whole ??= new Map([...this.boxes.values()].map((box) => [box.canon, this.word(box)]))) : words);
+      const list = this._wordsFor(seat, this.owed.delete(seat) ? (whole ??= this._whole()) : words);
       sent += this._send(seat, list, this.bonusRows.get(seat) ?? [], this.uids.get(seat) ?? []);
     }
     this.told.clear();
     this.bonusRows.clear();
     this.uids.clear();
     return sent;
+  }
+
+  /** Every container's word, for a seat that joined. */
+  _whole() {
+    const whole = new Map();
+    for (const box of this.boxes.values()) {
+      const w = this._said(box);
+      if (w) whole.set(box.canon, w);
+    }
+    return whole;
   }
 
   /** A seat's words: the room's, each container it has verdicts on carrying them, ROOM_ANSWERS_KEPT a word. */
@@ -505,8 +569,8 @@ export class RoomLoot {
     for (const [canon, w] of words) if (!told.has(canon)) list.push(w);
     for (const [canon, verdicts] of told) {
       const box = this.boxes.get(canon);
-      if (!box) continue;
-      const w = words.get(canon) ?? this.word(box);
+      const w = box ? (words.get(canon) ?? this._said(box)) : null;
+      if (!w) continue;
       for (let at = 0; at < verdicts.length; at += ROOM_ANSWERS_KEPT) list.push({ ...w, y: verdicts.slice(at, at + ROOM_ANSWERS_KEPT) });
     }
     return list;
@@ -543,14 +607,25 @@ export class RoomLoot {
     }
   }
 
-  /** Once a respawn sweep: a pile emptied longer ago than the dungeon's respawn time is minted again, and the body of
-   *  an encounter the room let go goes with it. */
+  /** Once a respawn sweep: a pile left empty past the dungeon's respawn time since its last take is minted again, and
+   *  the body of an encounter the room let go goes with it. A pile its room's keep brought back has no base rolled, so
+   *  one taken from that long ago is rolled here, once, to see whether it is empty. */
   sweep() {
     const wall = Math.trunc(this.clock());
     for (const box of this.boxes.values()) {
       if (box.holder.foe?.enc && this.foes.rest.get(box.holder.foe.i) !== box.holder.foe) this.rose(box.canon);
-      if (!box.holder.pile || !box.base || box.takenAt === null || !roomEmptied(box.state, box.base.items.length)) continue;
-      if (dungeonRespawnDue(box.takenAt, wall, this.foes.respawnMs)) this._mint(box.canon, box.holder, 1);
+      if (!box.holder.pile || box.takenAt === null || !dungeonRespawnDue(box.takenAt, wall, this.foes.respawnMs)) continue;
+      if (this._emptied(box)) this._mint(box.canon, box.holder, 1);
+    }
+  }
+
+  /** Whether a pile is empty, its base rolled if it has none. A roll that throws is a fault, and the sweep goes on. */
+  _emptied(box) {
+    try {
+      return roomEmptied(box.state, this._base(box).items.length);
+    } catch (e) {
+      this._fault(`the base of ${box.canon}`, e);
+      return false;
     }
   }
 

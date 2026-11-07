@@ -2873,7 +2873,7 @@ const service = {
       // account's as its Renown is.
       if (path.startsWith('/v1/realm')) {
         const me = who.player.id;
-        const rctx = { ...ctx, bucket: env.SAVES, grantsOn: gsGrantsOn(env), firmOpen: firmamentOpenFor(who.player, env) };   // AUDIT POTION-MIGHT A5: the sky's switch, the kit's might reads the tree
+        const rctx = { ...ctx, bucket: env.SAVES, grantsOn: gsGrantsOn(env), firmOpen: firmamentOpenFor(who.player, env) };   // the sky's switch, the kit's might reads the tree
         const answer = (r, ok = 200) => (r.error ? no(r.error, REALM_STATUS[r.error] ?? 400, origin) : json(r, ok, origin));
         if (path === '/v1/realm') {
           if (request.method !== 'GET') return no('method', 405, origin);

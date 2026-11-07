@@ -622,12 +622,15 @@ test('rooms: a room whose step throws is told of once a while, and the thread\'s
   assert.match(lines[1], /\(200 since it last said\)/);
 });
 
-test('rooms: a room whose drop throws is let go and told of, holds no fault, and the thread\'s other rooms step on', () => {
+test('rooms: a room whose drop throws is let go and told of, holds no fault, keeps nothing - nor the keep it was built from - and the thread\'s other rooms step on', () => {
   const lines = [];
-  const table = new RoomTable({ log: (line) => lines.push(line), emptyKeepMs: 100 });
+  const handed = [];
+  const table = new RoomTable({ log: (line) => lines.push(line), emptyKeepMs: 100, onKeep: (key, kept) => handed.push([key, kept]) });
   const player = (account) => ({ account, name: account, send() {}, close() {} });
+  const before = { level: 5, until: Date.now() + 3_600_000, dead: [], boxes: [] };
+  table.offer(CEMETERY, before);
   const gone = player('acct-1');
-  table.join(CEMETERY, gone);
+  assert.equal(table.join(CEMETERY, gone).kept, before, 'built from a keep (guard)');
   table.join(CLASS_ROOM, player('acct-2'));
   Object.defineProperty(table.get(CEMETERY), 'foes', {
     get() {
@@ -641,5 +644,8 @@ test('rooms: a room whose drop throws is let go and told of, holds no fault, and
   assert.equal(table.faults.size, 0, 'and keeps no count');
   assert.equal(table.get(CLASS_ROOM).tick, 10, 'the other room stepped every tick');
   assert.equal(lines.length, 1);
-  assert.match(lines[0], /^room: dungeon:m131233 threw in its step \(1 since it last said\): Error: a broken keep/);
+  assert.match(lines[0], /^room: dungeon:m131233 kept nothing, its drop threw: Error: a broken keep/);
+  assert.deepEqual(handed, [[CEMETERY, null]], 'the main thread is told to let its keep go');
+  assert.equal(table.kept.get(CEMETERY), null, 'and the table lets its own go');
+  assert.equal(table.join(CEMETERY, player('acct-3')).kept, null, 'so the next build stands fresh, not on the loot from before the takes since');
 });
