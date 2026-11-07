@@ -45,7 +45,8 @@ A Stable's horses for sale stay bays; a horse is born when it reaches its owner.
 On the Morrowind lane every horse is a rigged 3D horse (`src/world/horseModel.js`, `src/world/horseRig.js`, baked by
 `tools/bakeHorse.mjs`) with walk, trot, gallop and idle. It takes the same dye: a solid coat's texel is exactly the
 colour a sprite pixel takes, and markings fall by each texel's place on the hide (`recolorHorseTexels`). The rider sits
-it through `src/player/seatPose.js`; third person is unlocked in the saddle.
+it through `src/player/seatPose.js`; third person is unlocked in the saddle. The sprite forge draws the same horse
+under its rider, in its bay coat for now (`07-Rendering/Sprite-Forge.md`).
 
 ### The wire
 

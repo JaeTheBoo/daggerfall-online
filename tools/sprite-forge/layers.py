@@ -43,6 +43,7 @@ import beastfolk  # noqa: E402
 import blunts3p  # noqa: E402
 import daggers3p  # noqa: E402
 import playing  # noqa: E402
+import riding  # noqa: E402
 import onehand  # noqa: E402
 import shields3p  # noqa: E402
 import sheaths  # noqa: E402
@@ -110,7 +111,7 @@ LOOKS_OF = {
 # own with the staff: its walk, idle, hurt, attack and spell) and the forge's own
 STAFF_ANIMS = {'walk_staff': 4, 'attack_staff': 6, 'hurt_staff': 1, 'idle_staff': 1, 'spell': 4}
 ANIMS = {'walk': 4, 'attack_axe': 6, 'attack_sword': 6, 'hurt': 1, 'idle': 1, 'bow': 4, **STAFF_ANIMS, **poses.OWN,
-         **playing.PLAY, **onehand.ONEHAND}
+         **playing.PLAY, **onehand.ONEHAND, **riding.RIDE}
 WEAPONS = ('axe', 'sword', 'bow', 'staff')
 # each bow type in each metal, a layer of its own drawn where the bow is (gear.py `build_metal_bow`): the bow a look
 # carries is the one in hand (forgeLayers.js)
@@ -156,6 +157,8 @@ def weapon_anims(weapon):
     The spell is cast with the left hand, so whatever the right holds is drawn in it, the staff or a weapon held
     one-handed, upright where the staff would stand; the spark is a layer of its own for any look. An instrument is
     drawn in its own playing, and no weapon is. A weapon worn on the body is drawn in the frames it is cleared in."""
+    if weapon in riding.LAYERS:   # the horse, under the rider alone
+        return list(riding.RIDE)
     if weapon in SHEATH_LAYERS:   # a weapon worn on the body, in the frames it is cleared in
         return sheaths.anims_of(weapon)
     if weapon in INSTRUMENT_LAYERS:
@@ -173,7 +176,8 @@ def weapon_anims(weapon):
     held = held_as(weapon)
     return [a for a in ANIMS if a != 'bow' and a not in playing.PLAY and (a == 'spell' or a not in STAFF_ANIMS)
             and a != f"attack_{'sword' if held == 'axe' else 'axe'}"
-            and (a not in onehand.ONEHAND or held == 'sword')]   # one-handed, the sword alone
+            and (a not in onehand.ONEHAND or held == 'sword')   # one-handed, the sword alone
+            and a not in riding.RIDE]   # a rider's fists are on the reins
 
 
 def anim_of(rec_anim, weapon):
@@ -383,7 +387,7 @@ def class_names():
     its strips' and its index entry's, so no wardrobe layer may take one."""
     gear = {g for b in BODIES.values() for groups in b['gear'].values() for g in groups}
     return {'body', 'face', 'hood', 'face_hooded', 'spark', *WEAPONS, *BOW_LAYERS, *STAFF_LAYERS, *CROSSBOW_LAYERS,
-            *HELD, *INSTRUMENT_LAYERS, *OFFHAND_LAYERS, *SHEATH_LAYERS, *beastfolk.LAYERS} | gear
+            *HELD, *INSTRUMENT_LAYERS, *OFFHAND_LAYERS, *SHEATH_LAYERS, *beastfolk.LAYERS, *riding.LAYERS} | gear
 
 
 def wardrobe_layers(body, classify, want=None):
@@ -586,6 +590,8 @@ def build_layers(body, classify, want=None):
     holder = Bare(body, 'sword')   # a second sword in the left fist
     holder.off = build_weapon(holder.M, 'sword')
     out.append(Layer('sword_l', holder, holder.off, classify))
+    # the horse under the rider (riding.py), the Morrowind lane's Courser whole: posed by the frame, held by no hand
+    out.append(Layer('horse', naked['axe'], riding.mount().objects, classify))
     holder = Bare(body, 'axe')   # a body holding every instrument, each a layer in its own colours
     made = playing.build_instruments()
     holder.arm_staffs([ob for obs in made.values() for ob in obs])
@@ -671,7 +677,7 @@ def render(layer, anim, frame, view, per, tmp, names):
             vs.append(co @ M[:3, :3].T + M[:3, 3])
             ts.append(tr + base)
             cs.append(cl)
-            ps.append(np.full(len(tr), fit.FREE_PIECE))
+            ps.append(np.full(len(tr), fit.HORSE_PIECE if layer.name in riding.LAYERS else fit.FREE_PIECE))
             base += len(co)
         v, t, c, pc = np.concatenate(vs), np.concatenate(ts), np.concatenate(cs), np.concatenate(ps)
     px, py, depth = fit.project(v, layer.cloud.scale)
@@ -834,7 +840,8 @@ def main():
     # the wardrobe's cloth, the armour's metal and a bow's, which the game dyes; a helmed face's paint, in its own colours;
     # the brotherhood's crimson leather, graded on its own
     names = sorted({*probe.M, 'garb', 'accent', 'metal', 'armourmail', 'bowmetal', 'paint', 'spark', 'staffwood',
-                    'staffknob', 'crimson', *playing.materials(), *beastfolk.materials_()})
+                    'staffknob', 'crimson', *playing.materials(), *beastfolk.materials_(),
+                    *riding.horse.MATERIAL_OF.values()})
     for ob in bpy.data.objects:
         if ob.type == 'MESH':
             bpy.data.objects.remove(ob, do_unlink=True)
@@ -869,9 +876,10 @@ def main():
     for anim in want_anims:
         mine = [ly for ly in layers if (ly.name not in (*WEAPONS, *BOW_LAYERS, *STAFF_LAYERS, *CROSSBOW_LAYERS,
                                                         *HELD, *INSTRUMENT_LAYERS, *OFFHAND_LAYERS,
-                                                        *SHEATH_LAYERS, 'spark')
+                                                        *SHEATH_LAYERS, *riding.LAYERS, 'spark')
                                         or anim in weapon_anims(ly.name))
-                and (not want_layers or ly.name in want_layers)]
+                and (not want_layers or ly.name in want_layers)
+                and not (anim in riding.RIDE and ly.drapes)]   # what hangs is not yet hung clear of the horse
         works = {ly.name: [[set_graded(ly, anim, f, v, per, tmp, names) for f in range(ANIMS[anim])]
                            for v in range(5)] for ly in mine}
         boxes = [(x0, y0, x0 + w.shape[1], y0 + w.shape[0]) for rows in works.values() for row in rows

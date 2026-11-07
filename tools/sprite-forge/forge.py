@@ -103,6 +103,8 @@ class Fighter:
             ob.hide_render = not spark or spark[1] != size
             if spark and spark[1] == size:
                 ob.matrix_world = spark[0]
+        if gear.get('horse') is not None:   # the horse under a rider (riding.py), on the same frame of its stride
+            gear['horse'].place()
         bow_m = gear.get('bow')
         self.show(self.bow, bow_m is not None)
         if bow_m is not None:

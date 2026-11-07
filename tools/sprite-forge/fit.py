@@ -109,6 +109,7 @@ PIECE_OF = {**{j: 1 for j in ('pelvis', 'spine', 'chest')}, 'neck': 6, 'head': 6
             **{f'{j}_{s}': 4 + _SIDE[s] for s in 'LR' for j in ('thigh', 'shin')},
             **{f'foot_{s}': 7 + _SIDE[s] for s in 'LR'}}
 WEAPON_PIECE, FREE_PIECE = 9, 10   # a weapon; what hangs free (a drape), made apart from the body
+HORSE_PIECE = 11   # the horse under a rider (riding.py): none of the rider's, so no layer's order reaches over it
 
 
 class Cloud:
