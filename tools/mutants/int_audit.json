@@ -168,8 +168,8 @@
   {
     "name": "INTA-the-craft-a-find",
     "file": "server-account/src/verdict.js",
-    "old": "  const gain = judged.wealth - base - (first || rebased ? 0 : (row.witnessed ?? 0)) - arrivedWorth - granted.worth;",
-    "new": "  const gain = judged.wealth - base - (first || rebased ? 0 : (row.witnessed ?? 0)) - granted.worth;",
+    "old": "  const rise = judged.wealth - base - (first || rebased ? 0 : (row.witnessed ?? 0)) - arrivedWorth - granted.worth;",
+    "new": "  const rise = judged.wealth - base - (first || rebased ? 0 : (row.witnessed ?? 0)) - granted.worth;",
     "tests": [
       "test/server/int5_budget.test.js"
     ]

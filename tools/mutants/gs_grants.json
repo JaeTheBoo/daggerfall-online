@@ -2,8 +2,8 @@
   {
     "name": "GSG-the-grant-unwitnessed",
     "file": "server-account/src/verdict.js",
-    "old": "  const gain = judged.wealth - base - (first || rebased ? 0 : (row.witnessed ?? 0)) - arrivedWorth - granted.worth;",
-    "new": "  const gain = judged.wealth - base - (first || rebased ? 0 : (row.witnessed ?? 0)) - arrivedWorth;",
+    "old": "  const rise = judged.wealth - base - (first || rebased ? 0 : (row.witnessed ?? 0)) - arrivedWorth - granted.worth;",
+    "new": "  const rise = judged.wealth - base - (first || rebased ? 0 : (row.witnessed ?? 0)) - arrivedWorth;",
     "tests": [
       "test/server/gsgrants_service.test.js"
     ]
@@ -101,8 +101,8 @@
   {
     "name": "GSG-the-refill-unpaid",
     "file": "server-account/src/verdict.js",
-    "old": "    refill: granted.refill,",
-    "new": "    refill: 0,",
+    "old": "    refill: granted.refill + late.refill,",
+    "new": "    refill: late.refill,",
     "tests": [
       "test/server/gsgrants_service.test.js"
     ]
@@ -204,6 +204,150 @@
     "new": "  item: grant.item ?? null,",
     "tests": [
       "test/server/gameserver_grantfeed.test.js"
+    ]
+  },
+  {
+    "name": "GSG-a-late-purse-a-find",
+    "file": "server-account/src/verdict.js",
+    "old": "  const late = lateGrants(granted.loose, rise, chargesOf(row.charges));",
+    "new": "  const late = lateGrants(granted.loose, rise, []);",
+    "tests": [
+      "test/server/gsgrants_service.test.js"
+    ]
+  },
+  {
+    "name": "GSG-a-purse-unwitnessed",
+    "file": "server-account/src/verdict.js",
+    "old": "  const gain = rise - late.absorbed;",
+    "new": "  const gain = rise;",
+    "tests": [
+      "test/server/gsgrants_service.test.js"
+    ]
+  },
+  {
+    "name": "GSG-no-charge-kept",
+    "file": "server-account/src/verdict.js",
+    "old": "  const spent = Math.max(0, gain) - (config.enforce ? 0 : budget.over);",
+    "new": "  const spent = 0;",
+    "tests": [
+      "test/server/gsgrants_service.test.js"
+    ]
+  },
+  {
+    "name": "GSG-the-charges-unwritten",
+    "file": "server-account/src/verdict.js",
+    "old": "    charges: chargesAfter(late.charges, nowS, spent),",
+    "new": "    charges: null,",
+    "tests": [
+      "test/server/gsgrants_service.test.js"
+    ]
+  },
+  {
+    "name": "GSG-the-charges-unread",
+    "file": "server-account/src/realm.js",
+    "old": " law_v, wealth_v, held_until, law_holds, law_at, charges';",
+    "new": " law_v, wealth_v, held_until, law_holds, law_at';",
+    "tests": [
+      "test/server/gsgrants_service.test.js"
+    ]
+  },
+  {
+    "name": "GSG-a-stack-no-take-time",
+    "file": "server-account/src/gsGrants.js",
+    "old": "const GRANT_COLUMNS = 'uid, char_id, fp, gold, worth, at, got_at FROM gs_grants';",
+    "new": "const GRANT_COLUMNS = 'uid, char_id, fp, gold, worth, got_at FROM gs_grants';",
+    "tests": [
+      "test/server/gsgrants_service.test.js"
+    ]
+  },
+  {
+    "name": "GSG-late-rise-unexplained",
+    "file": "server-account/src/gsGrants.js",
+    "old": "    const here = Math.min(grant.worth, room);",
+    "new": "    const here = 0;",
+    "tests": [
+      "test/server/gsgrants_service.test.js"
+    ]
+  },
+  {
+    "name": "GSG-late-paid-twice-over",
+    "file": "server-account/src/gsGrants.js",
+    "old": "    let owed = grant.worth - here;",
+    "new": "    let owed = grant.worth;",
+    "tests": [
+      "test/server/gsgrants_service.test.js"
+    ]
+  },
+  {
+    "name": "GSG-late-pays-older-charges",
+    "file": "server-account/src/gsGrants.js",
+    "old": "      if (charge[0] < since) continue;\n",
+    "new": "",
+    "tests": [
+      "test/server/gsgrants_service.test.js"
+    ]
+  },
+  {
+    "name": "GSG-late-past-the-charge",
+    "file": "server-account/src/gsGrants.js",
+    "old": "      const back = Math.min(owed, charge[1]);",
+    "new": "      const back = owed;",
+    "tests": [
+      "test/server/gsgrants_service.test.js"
+    ]
+  },
+  {
+    "name": "GSG-late-charge-never-spent",
+    "file": "server-account/src/gsGrants.js",
+    "old": "      charge[1] -= back;\n",
+    "new": "",
+    "tests": [
+      "test/server/gsgrants_service.test.js"
+    ]
+  },
+  {
+    "name": "GSG-late-no-clock-slack",
+    "file": "server-account/src/gsGrants.js",
+    "old": "export const GRANT_SKEW_S = 60;",
+    "new": "export const GRANT_SKEW_S = 0;",
+    "tests": [
+      "test/server/gsgrants_service.test.js"
+    ]
+  },
+  {
+    "name": "GSG-a-charge-of-nothing-kept",
+    "file": "server-account/src/gsGrants.js",
+    "old": " && Number.isSafeInteger(c[1]) && c[1] > 0;",
+    "new": " && Number.isSafeInteger(c[1]);",
+    "tests": [
+      "test/server/gsgrants_service.test.js"
+    ]
+  },
+  {
+    "name": "GSG-charges-unbounded-read",
+    "file": "server-account/src/gsGrants.js",
+    "old": "  return list.filter(ok).slice(-CHARGES_KEPT);",
+    "new": "  return list.filter(ok);",
+    "tests": [
+      "test/server/gsgrants_service.test.js"
+    ]
+  },
+  {
+    "name": "GSG-a-checkpoint-charge-unkept",
+    "file": "server-account/src/gsGrants.js",
+    "old": "  const list = gold > 0 ? [...left, [Math.floor(nowS), gold]] : left;",
+    "new": "  const list = left;",
+    "tests": [
+      "test/server/gsgrants_service.test.js"
+    ]
+  },
+  {
+    "name": "GSG-a-loose-grant-in-the-worth",
+    "file": "server-account/src/gsGrants.js",
+    "old": "      loose.push({ worth: Math.max(0, Math.trunc(Number(row.worth)) || 0), at: Number(row.at) || 0 });",
+    "new": "      worth += Math.max(0, Math.trunc(Number(row.worth)) || 0);",
+    "tests": [
+      "test/server/gsgrants_service.test.js"
     ]
   }
 ]

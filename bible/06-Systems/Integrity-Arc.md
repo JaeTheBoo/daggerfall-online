@@ -41,8 +41,11 @@ impossible piece, or a copy that keeps its id, to another player through the ser
   Gilded record, or an artifact). No honest act changes it. An Imbue raises the tier, and a load's repair moves a Wand
   to its home base; both still agree. The roll is left out, so a gem, a lifted curse, the Item Maker or the smith
   changes nothing. The budget is the guard: a grant credits the lower of its worth and the piece's. A grant that lands
-  after the save that showed its piece pays that charge back into the bucket at the next save, once. Granted gold, and
-  a granted stack (it merges into one held and loses its uid), is credited at its worth.
+  after the save that showed its piece pays that charge back into the bucket at the next save, once.
+- **A purse or a stack**: granted gold, and a granted stack (it merges into one held and loses its uid), has no uid to
+  find in a save. So it is credited at its worth: first against the checkpoint's own rise, then against what each
+  checkpoint since its take took from the bucket (`lateGrants`, the row's `charges`). It never pays back more than its
+  worth or a charge, and a charge paid back is gone. So a purse saved before its grant came is paid back as a piece is.
 - **A grant found wrong**: a granted piece whose core changed is a law finding that holds that checkpoint and strikes
   nothing, and the piece is not witnessed. Another character showing a granted piece's uid holds nothing: it is a
   `dupe` finding for staff, marked `granted`, and the ledger's copy lock catches a copy. A grant its character never
@@ -118,7 +121,8 @@ Server-rolled spawns are in `bible/11-Multiplayer/Spawn-Grants.md`.
 - `test/systems/item/int1_itemlaw.test.js` - the law against every honest producer
 - `test/server/int16_progress.test.js` - progression claims
 - `test/server/autohold.test.js` - timed holds and locked pieces
-- `test/server/gsgrants_service.test.js` - a grant written once and witnessed once, and each grant found wrong
+- `test/server/gsgrants_service.test.js` - a grant written once and witnessed once, each grant found wrong, and a late
+  purse or stack paid back once, never past its worth or the charge
 - `test/server/gameserver_grantfeed.test.js` - the game server's feed of grants
 - `test/server/gsgrant_keyscript.test.js` - `grant-key.sh`, run dry
 - `test/scenes/foeforge.test.js` - a forged foe frame against an honest one
@@ -131,8 +135,10 @@ Server-rolled spawns are in `bible/11-Multiplayer/Spawn-Grants.md`.
   the law.
 - A forged sender can still stand a frame's worth of plain foes; each sender is counted apart.
 - A class foe's level and weapon, and which foe is a champion, are the owner's word.
-- A take saved before its grant reaches the service is charged as a find. The next save after the grant lands pays a
-  piece back; a purse is not paid back, since it has no uid to show the earlier save held it.
+- A take saved before its grant reaches the service is charged as a find, and the next save after the grant lands pays
+  it back. A purse or a stack pays back what the checkpoints since its take were charged, up to its worth. Nothing in a
+  purse names the save that held it, so a charge in that time for another find is paid back too. A row keeps its last
+  `CHARGES_KEPT` charges, and a checkpoint may stand `GRANT_SKEW_S` before the take, for the two clocks.
 - The feed's queue lives in memory. A crash, or a stop while the service is not reached, loses the grants it holds, and
   their pieces are charged as finds.
 - Another character's grants are asked only of the keys the ledger asks: those new to the character's rows, the first

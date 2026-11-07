@@ -1,0 +1,11 @@
+-- What each recent checkpoint took from a character's wealth bucket, so a purse or a stack whose game-server grant
+-- comes after the save that showed it pays that charge back (src/gsGrants.js lateGrants).
+--
+--   npx wrangler d1 migrations apply daggerfall-accounts --remote
+--
+-- Applied exactly once through the `d1_migrations` ledger, which the deploy runs.
+--
+-- ON THE CHARACTER'S ROW (realm_characters), written by each checkpoint's verdict (server-account/src/verdict.js):
+--   charges  JSON [[s, gold], ...]: the checkpoint's time and what it took from the bucket, the newest last, at most
+--            CHARGES_KEPT, less what grants paid back; NULL for none
+ALTER TABLE realm_characters ADD COLUMN charges TEXT;
