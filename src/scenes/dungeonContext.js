@@ -1495,7 +1495,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
     get onlineRoom() { return onlineRoom; },
     get searchRoom() { return searchRoom; },   // OUTDOOR-LOOT: whose a find's word is (const below)
   });
-  async function buildFoeAt(e, fallbackFlat = true, { at = -1, puppet = false, feetGiven = false } = {}) {   // DISC28-H: `feetGiven` - the position is already a motor's FEET (a streamed puppet), not a marker's sprite centre
+  async function buildFoeAt(e, fallbackFlat = true, { at = -1, puppet = false, feetGiven = false, keep = null } = {}) {   // DISC28-H: `feetGiven` - the position is already a motor's FEET (a streamed puppet), not a marker's sprite centre
     const basics = ENEMY_BASICS[e.mobileType];
     if (!basics) return;
     if (at >= 0 && !canStandFoe(e.mobileType)) return;   // AUDIT WORLD3 E3: a rebuild has a live record standing there - the flat fallback has nothing to draw and its flatGroups push is dead after the build
@@ -1512,8 +1512,9 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
       // AUDIT WORLD3 E4: the context died while this rebuild awaited its art (a stream frame can start one at any
       // moment, and destroy() has already walked the pool). Free what we minted rather than write a live VAO into an
       // array nothing will iterate again. `at >= 0` short-circuits the read, so the initial build - which runs long
-      // before _ctxDead is declared - never touches it.
-      if (_ctxDead) { if (rec.batch) { renderer.destroyBillboardBatch(rec.batch); rec.batch = null; } rec.dead = true; return; }
+      // before _ctxDead is declared - never touches it. A rebuild whose caller no longer wants it goes the same way:
+      // `keep` answers false for the old body (gsFoeMarks.js: the stream killed the foe while this awaited).
+      if (_ctxDead || keep?.(old) === false) { if (rec.batch) { renderer.destroyBillboardBatch(rec.batch); rec.batch = null; } rec.dead = true; return; }
       if (old.batch) { renderer.destroyBillboardBatch(old.batch); old.batch = null; }
       old.dead = true;
       dropCandidate(old);
@@ -6271,17 +6272,18 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
    *  ever, so a build that cannot succeed on this machine must stop being asked. Cleared by a rebuild that lands. */
   const _retypeFails = new Map();
   const RETYPE_TRIES = 3;
-  async function retypeFoe(i, mobileType, gender = null, { anyFoe = false, at = null } = {}) {
+  async function retypeFoe(i, mobileType, gender = null, { anyFoe = false, at = null, ...build } = {}) {
     const f = foes[i];
     // AUDIT WORLD3 E3: the same guard buildFoeAt uses. ENEMY_BASICS[39] exists with maleTexture 0, so both build
     // branches skip it, the fallback flat runs, stand() is never called and the retry fires again on every frame of
     // the stream - pushing a dead entry into the build-time-only flatGroups map each time, for ever.
     // OH-E: `anyFoe` - There's a Hole in the Bottom of the Ocean's ApplyEnemySettings reaches a spawned foe too, and
-    // `at` stands the new body where the old one is (AlignToGround from its own place), not at its marker.
+    // `at` stands the new body where the old one is (AlignToGround from its own place), not at its marker. The rest
+    // goes to the build as it is, such as a `keep` that drops the new body (buildFoeAt's stand).
     if (!f || (!anyFoe && i >= _layoutFoes) || !f.src || _retyping.has(i) || !canStandFoe(mobileType)) return false;
     _retyping.add(i);
     try {
-      const rec = await buildFoeAt({ ...f.src, ...(at ?? {}), mobileType, gender: gender === 'female' || gender === 'male' ? gender : undefined }, true, { at: i });
+      const rec = await buildFoeAt({ ...f.src, ...(at ?? {}), mobileType, gender: gender === 'female' || gender === 'male' ? gender : undefined }, true, { ...build, at: i });
       const landed = !!rec && foes[i] === rec;
       // AUDIT RENOWN1 GAME-10: a LIVE foe stood again in another body (a joiner's copy rebuilt as the host's species) is
       // the same fight, and my blows on it still count; a dead one's rebuild (the stream's un-death, the hour's respawn)
@@ -9229,7 +9231,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
     automapCommand(name) { return executeConsoleCommand(name, []); },
     enemies,
     foes,
-    rebuildFoe: (i) => retypeFoe(i, foes[i]?.mobileType, foes[i]?.gender ?? null),   // a layout foe stood again from its record: the game server's marks (gsFoeMarks.js)
+    rebuildFoe: (i, how) => retypeFoe(i, foes[i]?.mobileType, foes[i]?.gender ?? null, how),   // a layout foe stood again from its record: the game server's marks (gsFoeMarks.js), with its `keep`
     corpseAt: (f) => corpseAt(f),   // AUDIT 32 H3: where a body lies (Hunting's bodies)
     /** AUDIT 32 H8: a body's loot key (`corpse:<i>`, the ladder's own) while it may be searched - its loot target's test -
      *  or null. */

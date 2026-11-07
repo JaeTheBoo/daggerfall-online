@@ -75,3 +75,18 @@ test('gs marks: the game server\'s foes frame takes the room\'s marks before it 
     stopGsLoot();
   }
 });
+
+test("gs marks: the rebuild is told to keep its new body only while the old one stands alive in its place - not once a frame killed it, nor once another body took the place", async () => {
+  const { ctx } = dungeon();
+  const asked = [];
+  ctx.rebuildFoe = (i, how) => (asked.push([i, how.keep]), new Promise(() => {}));
+  adoptGsMarks(ctx, { k: KEY, f: [{ i: 0, t: 20, z: 1 }, { i: 3, t: 20, z: 1 }] }, () => {});
+  assert.deepEqual(asked.map(([i]) => i), [0, 3]);
+  const [[, keep0], [, keep3]] = asked;
+  const [old0, old3] = [ctx.foes[0], ctx.foes[3]];
+  assert.deepEqual([keep0(old0), keep3(old3)], [true, true], 'each live in its place');
+  old0.dead = true;
+  assert.equal(keep0(old0), false, 'a frame killed it while it built');
+  assert.equal(keep3({ ...old3 }), false, 'another body stands in its place');
+  assert.equal(keep3(old3), true);
+});

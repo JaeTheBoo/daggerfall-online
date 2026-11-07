@@ -214,5 +214,42 @@
     "tests": [
       "test/server/gameserver_marks.test.js"
     ]
+  },
+  {
+    "name": "GSMARKS-a-killed-foe-rebuilt",
+    "file": "src/scenes/gsFoeMarks.js",
+    "old": "      const keep = (/** @type {any} */ old) => old === foe && !foe.dead;\n",
+    "new": "      const keep = (/** @type {any} */ old) => old === foe;\n",
+    "tests": [
+      "test/scenes/gsfoemarks_race.test.js",
+      "test/scenes/gsfoemarks.test.js"
+    ]
+  },
+  {
+    "name": "GSMARKS-a-replaced-foe-rebuilt",
+    "file": "src/scenes/gsFoeMarks.js",
+    "old": "      const keep = (/** @type {any} */ old) => old === foe && !foe.dead;\n",
+    "new": "      const keep = (/** @type {any} */ old) => !foe.dead;\n",
+    "tests": [
+      "test/scenes/gsfoemarks.test.js"
+    ]
+  },
+  {
+    "name": "GSMARKS-keep-unread-at-the-stand",
+    "file": "src/scenes/dungeonContext.js",
+    "old": "      if (_ctxDead || keep?.(old) === false) { if (rec.batch)",
+    "new": "      if (_ctxDead) { if (rec.batch)",
+    "tests": [
+      "test/scenes/gsfoemarks_race.test.js"
+    ]
+  },
+  {
+    "name": "GSMARKS-keep-not-handed-to-the-build",
+    "file": "src/scenes/dungeonContext.js",
+    "old": "gender === 'female' || gender === 'male' ? gender : undefined }, true, { ...build, at: i });",
+    "new": "gender === 'female' || gender === 'male' ? gender : undefined }, true, { at: i });",
+    "tests": [
+      "test/scenes/gsfoemarks_race.test.js"
+    ]
   }
 ]

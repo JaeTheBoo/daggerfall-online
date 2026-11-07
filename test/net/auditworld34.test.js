@@ -225,7 +225,7 @@ test('AUDIT WORLD34 B2: online, ONE layout - the layout the room addresses by in
 
 test('AUDIT WORLD34 B1/B3 by source: a dead foe is retyped too (a joiner whose save had killed the foe at `i` refused the rebuild for the life of the context and stood an invulnerable mismatch); a full frame goes even when it carries nothing - it is the heartbeat', () => {
   const d = rd('src/scenes/dungeonContext.js');
-  assert.match(d, /async function retypeFoe\(i, mobileType, gender = null, \{ anyFoe = false, at = null \} = \{\}\) \{\s*const f = foes\[i\];\s*(?:\/\/[^\n]*\n\s*)*if \(!f \|\| \(!anyFoe && i >= _layoutFoes\) \|\| !f\.src \|\| _retyping\.has\(i\) \|\| !canStandFoe\(mobileType\)\) return false;/, 'no f.dead in the guard (OH-E: `anyFoe` lets the abyss retype a spawned foe; the layout run is still the stream\'s)');
+  assert.match(d, /async function retypeFoe\(i, mobileType, gender = null, \{ anyFoe = false, at = null, \.\.\.build \} = \{\}\) \{\s*const f = foes\[i\];\s*(?:\/\/[^\n]*\n\s*)*if \(!f \|\| \(!anyFoe && i >= _layoutFoes\) \|\| !f\.src \|\| _retyping\.has\(i\) \|\| !canStandFoe\(mobileType\)\) return false;/, 'no f.dead in the guard (OH-E: `anyFoe` lets the abyss retype a spawned foe; the layout run is still the stream\'s)');
   assert.doesNotMatch(d.slice(d.indexOf('async function retypeFoe('), d.indexOf('async function retypeFoe(') + 900), /f\.dead \|\|/);
   // REST-SYNC re-aim: the frame also carries the room's shared encounters (`x`) - an empty full frame still goes
   assert.match(d, /if \(!out\.length && !shared\.length && !full\) return null;\s*const frame = \{ n: \+\+_foesSeq, k: _locationKey, f: out \};/, 'the empty full frame goes');

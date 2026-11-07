@@ -718,9 +718,10 @@ roll of it, or none where the welcome had no `lb`. A bonus that comes is compose
 foe's marks on its first record and on every full frame (`z`, `cp`). A client builds its foes at its own level,
 so its own picks can differ. Where they do, the client takes the server's into the foe's record
 (`src/scenes/gsFoeMarks.js` `adoptGsMarks`). A live foe stands again from it (`rebuildFoe`), so its scale is the
-room's, and its body is composed again. A foe the stream retypes stands again from the record anyway. The
-server's own foe wears the same marks (The marks), so the health a client shows is the health the server's blows
-take.
+room's, and its body is composed again. A frame that kills the foe while the new body builds wins: the new body is
+dropped, and the old one stays dead with its corpse and its loot (`keep`). A foe the stream retypes stands again
+from the record anyway. The server's own foe wears the same marks (The marks), so the health a client shows is the
+health the server's blows take.
 
 **The keep.** A dungeon room the server drops keeps its dead and its loot (`game-server/src/roomKeep.js`). It
 keeps the level its roster stood at, and each dead layout foe with its death on the wall clock and where it lies.
@@ -1136,7 +1137,10 @@ on it, stay on its own screen. A relay with no `GAME_SERVER_FOES`, as on live, d
 - `test/server/gameserver_lootmarks.test.js` - the marks on the stream; a client at another level that takes them
   and rolls the server's lists, in a Bay dungeon and one past the Bay, and its takes granted; seven piles reached
   from where a client sees them; a foe's kit on the server and on an online page.
-- `test/scenes/gsfoemarks.test.js` - `adoptGsMarks` and the foes frame that takes the marks first.
+- `test/scenes/gsfoemarks.test.js` - `adoptGsMarks` and the foes frame that takes the marks first; the rebuild's
+  `keep`, false once the old body died or another took its place.
+- `test/scenes/gsfoemarks_race.test.js` - the dungeon's own rebuild: a foe killed while its marked body builds
+  keeps its dead body, its corpse and its loot, and a foe left alive takes the new body.
 - `test/server/gameserver_marks.test.js` - each kind of mark on the server's foe against the client's copy, both
   ways round the levels; an elite that takes its whole health; each trait's door on a swing, a shaft and a spell, a
   foe's spell unresisted, the ward on the stream and a wrath that turns; the scale held out of a swing and a shaft;
