@@ -699,10 +699,13 @@ its hood under one.
 template and variant is the forge's garments (`GARMENTS_OF_TEMPLATE`), each taking its item's dye. Each piece of armour
 is its set's piece, dyed on its set's metal (`metalDye`): leather's buckles and chain's mail on steel's ramp, the band
 Daggerfall draws a sprite's metal in. A helm lays a hood down and puts the painted face under it (`face_<set>`).
-Armour on the body hangs the drapes over it. A cloak worn with a gown, a robe or a long skirt (`FULL_SKIRT`) hangs clear of that skirt, over armour too. Armour
-with no clothing over the chest has its set's padding under it. Both pauldrons are one piece, worn as
-either is. The right hand's weapon is worn on the body (`sheathOf`, `SHEATH_OF_TEMPLATE`): sheathed, or its empty
-sheath or quiver while it is drawn.
+Armour with no clothing over the chest has its set's padding under it. Both pauldrons are one piece, worn as either
+is. The right hand's weapon is worn on the body (`sheathOf`, `SHEATH_OF_TEMPLATE`): sheathed, or its empty sheath or
+quiver while it is drawn.
+
+Armour on the body hangs the drapes over it. A gown, a robe or a long skirt (`FULL_SKIRT`) keeps its own fitted drape
+over armour, since its hang clear of every set reads as a box, and the greaves under it are not drawn. A cloak worn
+with one hangs clear of that skirt, over armour too.
 
 ### Weapons worn on the body
 
