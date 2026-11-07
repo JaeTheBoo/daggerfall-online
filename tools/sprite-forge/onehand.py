@@ -24,27 +24,43 @@ GUARD = {'pelvis': (0, 0, -8), 'spine': (6, 0, 4), 'chest': (4, 0, 6), 'neck': (
          'thigh_L': (-22, -8, -12), 'shin_L': (18, 0, 0), 'foot_L': (2, 0, 10),
          'thigh_R': (14, 10, 16), 'shin_R': (22, 0, 0), 'foot_R': (-4, 0, -14)}
 
-# the sword: (the right fist, the blade's line up from it), in the guard, the march and each key of the slash; a cut
-# from high over the right shoulder down across the body to the left, and back to the guard
-SWORD_GUARD = ((-0.24, -0.30, 1.02), (0.05, -0.55, 0.83))
-SWORD_MARCH = ((-0.30, -0.16, 0.92), (-0.08, -0.72, 0.69))
-SLASH = [((-0.30, 0.02, 1.52), (-0.2, 0.6, 0.75)),
-         ((-0.24, -0.14, 1.72), (0.0, 0.2, 1.0)),
-         ((-0.14, -0.46, 1.45), (0.2, -0.9, 0.3)),
-         ((0.06, -0.50, 1.06), (0.45, -0.7, -0.5)),
-         ((0.10, -0.40, 0.96), (0.6, -0.4, -0.6)),
-         ((-0.20, -0.32, 1.04), (0.0, -0.5, 0.85))]
-SLASH_TURN = [-16, -20, -6, 18, 22, 6]    # the chest's turn through the cut, degrees: wound back, then thrown through
-SLASH_LEAN = [-2, 0, 6, 10, 8, 3]
+# the sword: (the right fist, the blade's line up from it), in the guard, the march and each key of the slash. The
+# guard holds it forward and up, ready; the march carries it out to the side, so seen from ahead it is not end on. The
+# cut: wound back over the right shoulder, raised, thrown forward, down across the body to the left hip, through, and
+# back to the guard
+SWORD_GUARD = ((-0.22, -0.36, 1.06), (0.1, -0.62, 0.78))
+SWORD_MARCH = ((-0.32, -0.14, 0.92), (-0.35, -0.62, 0.7))
+SLASH = [((-0.30, 0.04, 1.50), (-0.25, 0.6, 0.76)),
+         ((-0.24, -0.12, 1.74), (0.0, 0.25, 1.0)),
+         ((-0.14, -0.48, 1.46), (0.2, -0.92, 0.3)),
+         ((0.06, -0.52, 1.04), (0.45, -0.7, -0.55)),
+         ((0.16, -0.36, 0.88), (0.55, -0.35, -0.75)),
+         ((-0.22, -0.34, 1.06), (0.1, -0.62, 0.78))]
+SLASH_TURN = [-24, -30, -8, 24, 30, 8]    # the chest's turn through the cut, degrees: wound back, then thrown through
+SLASH_LEAN = [-4, -2, 8, 14, 12, 4]
+# the legs through the cut: the weight back on the right as it winds up, then thrown onto the bent left knee, the right
+# leg driving straight behind, and back to the guard
+SLASH_LEGS = [{'thigh_L': (-16, -8, -12), 'shin_L': (10, 0, 0), 'thigh_R': (8, 10, 16), 'shin_R': (30, 0, 0)},
+              {'thigh_L': (-14, -8, -12), 'shin_L': (8, 0, 0), 'thigh_R': (6, 10, 16), 'shin_R': (32, 0, 0)},
+              {'thigh_L': (-26, -8, -12), 'shin_L': (24, 0, 0), 'thigh_R': (18, 10, 16), 'shin_R': (16, 0, 0)},
+              {'thigh_L': (-34, -8, -12), 'shin_L': (34, 0, 0), 'thigh_R': (26, 10, 16), 'shin_R': (8, 0, 0)},
+              {'thigh_L': (-34, -8, -12), 'shin_L': (34, 0, 0), 'thigh_R': (26, 10, 16), 'shin_R': (8, 0, 0)},
+              {}]
 
-# the shield: (its middle, the way its face looks, its up)
-SHIELD_GUARD = ((0.20, -0.42, 1.12), (0.15, -1.0, 0.0), (0.0, 0.0, 1.0))
+# the shield: (its middle, the way its face looks, its up). In the guard up before the chest; in the cut swung out to
+# the left, so the blade passes clear of it; in the block thrown up before the face
+SHIELD_GUARD = ((0.17, -0.46, 1.18), (0.2, -1.0, 0.05), (0.0, 0.0, 1.0))
 SHIELD_MARCH = ((0.26, -0.32, 1.06), (0.35, -1.0, 0.0), (0.0, 0.0, 1.0))
-SHIELD_SLASH = [((0.20, -0.42, 1.12), (0.15, -1.0, 0.0), (0.0, 0.0, 1.0))] * 2 + \
-               [((0.26, -0.34, 1.08), (0.4, -1.0, 0.0), (0.0, 0.0, 1.0))] * 3 + \
-               [((0.20, -0.42, 1.12), (0.15, -1.0, 0.0), (0.0, 0.0, 1.0))]
-SHIELD_BLOCK = ((0.08, -0.44, 1.46), (0.05, -1.0, 0.25), (0.0, 0.25, 1.0))
+SHIELD_ASIDE = ((0.36, -0.22, 1.08), (0.8, -0.6, 0.0), (0.0, 0.0, 1.0))
+SHIELD_SLASH = [SHIELD_GUARD] * 2 + [SHIELD_ASIDE] * 3 + [SHIELD_GUARD]
+SHIELD_BLOCK = ((0.08, -0.50, 1.46), (0.05, -1.0, 0.25), (0.0, 0.25, 1.0))
 SWORD_BLOCK = ((-0.30, -0.06, 1.05), (-0.1, -0.4, 0.9))
+BLOCK_LEGS = {'thigh_L': (-26, -8, -12), 'shin_L': (28, 0, 0), 'thigh_R': (18, 10, 16), 'shin_R': (28, 0, 0)}
+
+# two swords: the right high and forward, the left low and forward, its point at the foe; either cuts as the slash's
+# keys 1 to 3, the other holding its guard
+TWIN_R = ((-0.22, -0.30, 1.22), (0.08, -0.45, 0.89))
+TWIN_L = ((0.20, -0.40, 0.98), (-0.12, -0.88, 0.45))
 
 
 def _mirror(key):
@@ -108,18 +124,18 @@ def march(frame, view, yaw):
 
 
 def slash(frame, view, yaw):
-    p = _stance({}, yaw, SLASH_TURN[frame], SLASH_LEAN[frame])
+    p = _stance(SLASH_LEGS[frame], yaw, SLASH_TURN[frame], SLASH_LEAN[frame])
     return p, {'axe': sword(p, 'R', SLASH[frame]), 'off': shield(p, SHIELD_SLASH[frame]), 'fist': dict(FISTS)}
 
 
 def block(frame, view, yaw):
-    p = _stance({'chest': (2, 0, 12)}, yaw)
+    p = _stance({'chest': (6, 0, 12), **BLOCK_LEGS}, yaw)
     return p, {'axe': sword(p, 'R', SWORD_BLOCK), 'off': shield(p, SHIELD_BLOCK), 'fist': dict(FISTS)}
 
 
 def twinguard(frame, view, yaw):
     p = _stance({'chest': (4, 0, 0)}, yaw)
-    return p, {'axe': sword(p, 'R', SWORD_GUARD), 'off': sword(p, 'L', _mirror(SWORD_GUARD)), 'fist': dict(FISTS)}
+    return p, {'axe': sword(p, 'R', TWIN_R), 'off': sword(p, 'L', TWIN_L), 'fist': dict(FISTS)}
 
 
 def twinmarch(frame, view, yaw):
@@ -134,11 +150,10 @@ def twinslash(frame, view, yaw):
     """The right sword cuts (the slash's keys 1 to 3) while the left holds its guard, then the left cuts the same way
     mirrored while the right comes back to its guard."""
     if frame < 3:
-        p = _stance({'chest': (4, 0, SLASH_TURN[frame + 1])}, yaw)
-        return p, {'axe': sword(p, 'R', SLASH[frame + 1]), 'off': sword(p, 'L', _mirror(SWORD_GUARD)),
-                   'fist': dict(FISTS)}
-    p = _stance({'chest': (4, 0, -SLASH_TURN[frame - 2])}, yaw)
-    return p, {'axe': sword(p, 'R', SWORD_GUARD), 'off': sword(p, 'L', _mirror(SLASH[frame - 2])), 'fist': dict(FISTS)}
+        p = _stance({'chest': (4 + SLASH_LEAN[frame + 1], 0, SLASH_TURN[frame + 1]), **SLASH_LEGS[frame + 1]}, yaw)
+        return p, {'axe': sword(p, 'R', SLASH[frame + 1]), 'off': sword(p, 'L', TWIN_L), 'fist': dict(FISTS)}
+    p = _stance({'chest': (4 + SLASH_LEAN[frame - 2], 0, -SLASH_TURN[frame - 2]), **SLASH_LEGS[frame - 2]}, yaw)
+    return p, {'axe': sword(p, 'R', TWIN_R), 'off': sword(p, 'L', _mirror(SLASH[frame - 2])), 'fist': dict(FISTS)}
 
 
 ANIMS = {'guard': guard, 'march': march, 'slash': slash, 'block': block, 'twinguard': twinguard,
