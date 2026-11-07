@@ -33,6 +33,17 @@ on:
         options:
           - none
           - hourlock
+          - embers
+      count:
+        description: "How many (Deadlands Embers only, 1 to 500; every other item is one)"
+        required: true
+        default: "1"
+        type: string
+      topup:
+        description: "Embers only: also give them back to the account's ember balance (when they were spent, not just lost from the pack)"
+        required: true
+        default: false
+        type: boolean
       subject:
         description: "Its subject (up to 80 characters)"
         required: true
@@ -72,6 +83,8 @@ jobs:
       HANDLES: ${{ inputs.handles }}
       BATCH: ${{ inputs.batch }}
       ITEM: ${{ inputs.item }}
+      COUNT: ${{ inputs.count }}
+      TOPUP: ${{ inputs.topup }}
       SUBJECT: ${{ inputs.subject }}
       MESSAGE: ${{ inputs.message }}
       APPLY: ${{ inputs.apply }}
@@ -97,7 +110,7 @@ jobs:
           node tools/sendServerPost.mjs --names "$HANDLES" > "$RUNNER_TEMP/names.txt"
           node tools/sendServerPost.mjs --look "$HANDLES" "$BATCH" > "$RUNNER_TEMP/look.sql"
           node tools/sendServerPost.mjs --words "$SUBJECT" "$MESSAGE" > "$RUNNER_TEMP/words.json"
-          node tools/sendServerPost.mjs --sql "$HANDLES" "$BATCH" "$ITEM" "$SUBJECT" "$MESSAGE" > "$RUNNER_TEMP/send.sql"
+          node tools/sendServerPost.mjs --sql "$HANDLES" "$BATCH" "$ITEM" "$SUBJECT" "$MESSAGE" "$COUNT" "$TOPUP" > "$RUNNER_TEMP/send.sql"
 
       # The deploy's own resolution (account-deploy.yml), read-only: this job never creates a database.
       - name: Resolve the database id into the runner's copy of the config
@@ -131,7 +144,7 @@ jobs:
           fi
           # AUDIT SERVER-POST: the words as they will be sent (checked and trimmed by the tool, \n a line), in a block of their
           # own; a handle's `|` escaped, so it cannot break its row
-          jq -r --arg batch "$BATCH" --arg item "$ITEM" '"Send **\($batch)**, holding: \($item)", "", "Subject: \(.subject)", "", "````text", .body, "````", ""' "$RUNNER_TEMP/words.json" >> "$GITHUB_STEP_SUMMARY"
+          jq -r --arg batch "$BATCH" --arg item "$ITEM" --arg count "$COUNT" --arg topup "$TOPUP" '"Send **\($batch)**, holding: \($item)\(if $item == "embers" then " x\($count)\(if $topup == "true" then ", balance given back too" else "" end)" else "" end)", "", "Subject: \(.subject)", "", "````text", .body, "````", ""' "$RUNNER_TEMP/words.json" >> "$GITHUB_STEP_SUMMARY"
           echo "$rows" | jq -r '"| player | already sent |", "|---|---|", (.[] | "| \(.handle | gsub("[|]"; "\\|")) | \(if .sent > 0 then "yes" else "" end) |"), ""' >> "$GITHUB_STEP_SUMMARY"
           if [ "$APPLY" != "true" ]; then
             { echo "**A dry run: nothing was sent.** Run again with apply on to send it."; } >> "$GITHUB_STEP_SUMMARY"

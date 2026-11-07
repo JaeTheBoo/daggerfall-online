@@ -12,10 +12,10 @@ import { fileURLToPath } from 'node:url';
 import { d1, standService } from '../accountDb.mjs';
 import {
   postHandles, postBatch, postWords, postItem, sqlText, lookSql, sendSql, hoursFirstSql, hoursFirstHandles, HOURS_FIRST, HOURS_FIRST_RECORD, POST_ITEMS,
-  POST_RECIPIENTS_MAX, tamrielPostSql, TAMRIEL_POST, TAMRIEL_POST_RECORD,
+  POST_RECIPIENTS_MAX, tamrielPostSql, TAMRIEL_POST, TAMRIEL_POST_RECORD, postCount, topUpSql, POST_COUNT_MAX,
 } from '../../tools/sendServerPost.mjs';
 import { seatRealm } from '../realmSeat.mjs';
-import { portalStones, isPortalStone } from '../../src/systems/gate/gateSpoils.js';
+import { portalStones, isPortalStone, sigilStone, isSigilStone } from '../../src/systems/gate/gateSpoils.js';
 import { postBoxOf } from '../../server-account/src/post.js';
 import { POST_SENDER, POST_BODY_MAX, POST_SUBJECT_MAX } from '../../src/net/postLaw.js';
 import { mintHourlock, mintGilded, HOURLOCK_GUN_ERA, validGildedMarks } from '../../src/systems/gilded.js';
@@ -38,7 +38,7 @@ test('SERVER-POST the tool: names a handle\'s shape, none twice, folded; a send\
   assert.throws(() => postWords({ subject: 'x'.repeat(POST_SUBJECT_MAX + 1), body: 'x' }), /not a subject/);
   assert.throws(() => postWords({ subject: 'x', body: 'x'.repeat(POST_BODY_MAX + 1) }), /not a message/);
   assert.throws(() => postWords({ subject: 'x', body: 'bell\u0007' }), /control character/);
-  assert.deepEqual(Object.keys(POST_ITEMS), ['none', 'hourlock']);
+  assert.deepEqual(Object.keys(POST_ITEMS), ['none', 'hourlock', 'embers']);
   assert.equal(postItem('none'), null);
   assert.deepEqual(JSON.parse(postItem('hourlock')), mintHourlock(), 'the Hourlock as its drop mints it');
   assert.throws(() => postItem('{"templateIndex":560}'), /not an item/);
@@ -168,15 +168,16 @@ test('SERVER-POST the workflow: run by hand only, a dry run unless asked, its in
   assert.match(on, /^ {2}workflow_dispatch:/);
   assert.doesNotMatch(on, /push:|pull_request|schedule:/);
   assert.match(on, /\n {6}apply:\n(?: {8}.*\n)*? {8}default: false\n/, 'a dry run unless asked');
-  assert.match(on, /\n {6}item:\n(?: {8}.*\n)*? {8}type: choice\n {8}options:\n {10}- none\n {10}- hourlock\n/, 'the tool\'s names, and only those');
-  assert.equal(wf.match(/\$\{\{ inputs\./g)?.length, 6, 'the six inputs, each read once');
-  assert.match(wf, /\n {6}HANDLES: \$\{\{ inputs\.handles \}\}\n {6}BATCH: \$\{\{ inputs\.batch \}\}\n {6}ITEM: \$\{\{ inputs\.item \}\}\n {6}SUBJECT: \$\{\{ inputs\.subject \}\}\n {6}MESSAGE: \$\{\{ inputs\.message \}\}\n {6}APPLY: \$\{\{ inputs\.apply \}\}\n/);
+  assert.match(on, /\n {6}item:\n(?: {8}.*\n)*? {8}type: choice\n {8}options:\n {10}- none\n {10}- hourlock\n {10}- embers\n {6}\S/, 'the tool\'s names, and only those');
+  assert.match(on, /\n {6}topup:\n(?: {8}.*\n)*? {8}default: false\n/, 'the balance left alone unless asked');
+  assert.equal(wf.match(/\$\{\{ inputs\./g)?.length, 8, 'the eight inputs, each read once');
+  assert.match(wf, /\n {6}HANDLES: \$\{\{ inputs\.handles \}\}\n {6}BATCH: \$\{\{ inputs\.batch \}\}\n {6}ITEM: \$\{\{ inputs\.item \}\}\n {6}COUNT: \$\{\{ inputs\.count \}\}\n {6}TOPUP: \$\{\{ inputs\.topup \}\}\n {6}SUBJECT: \$\{\{ inputs\.subject \}\}\n {6}MESSAGE: \$\{\{ inputs\.message \}\}\n {6}APPLY: \$\{\{ inputs\.apply \}\}\n/);
   assert.match(wf, /\nconcurrency:\n {2}group: server-post\n {2}cancel-in-progress: false\n/);
   assert.match(wf, /\npermissions:\n {2}contents: read\n/);
   assert.doesNotMatch(wf, /d1 create|migrations apply|wrangler deploy|--file/, 'it creates, migrates and deploys nothing');
   assert.equal(wf.match(/if: env\.APPLY == 'true'\n/g)?.length, 1);
   assert.match(wf, /- name: Send the post\n {8}if: env\.APPLY == 'true'\n/);
-  assert.deepEqual(Object.keys(POST_ITEMS), ['none', 'hourlock'], 'the choice list is the tool\'s');
+  assert.deepEqual(Object.keys(POST_ITEMS), ['none', 'hourlock', 'embers'], 'the choice list is the tool\'s');
 
   const dir = mkdtempSync(join(tmpdir(), 'serverpost-'));
   const fake = join(dir, 'wrangler');
@@ -184,7 +185,7 @@ test('SERVER-POST the workflow: run by hand only, a dry run unless asked, its in
   writeFileSync(fake, '#!/usr/bin/env bash\ncase "$*" in *"--remote --json"*) ;; *) echo "not remote json" >&2; exit 9;; esac\ncase "$*" in *"INSERT OR IGNORE"*) cat "$FAKE_DIR/send.json";; *) cat "$FAKE_DIR/look.json";; esac\n');
   chmodSync(fake, 0o755);
   const d1Answer = (r) => JSON.stringify([{ results: r, success: true, meta: {} }]);
-  const run = (step, { handles = 'Duck,Terra', batch = 'gift-one', item = 'hourlock', subject = "Hour's First", message = 'For you.', apply = 'false', look = [], send = [] } = {}) => {
+  const run = (step, { handles = 'Duck,Terra', batch = 'gift-one', item = 'hourlock', count = '1', topup = 'false', subject = "Hour's First", message = 'For you.', apply = 'false', look = [], send = [] } = {}) => {
     writeFileSync(join(dir, 'look.json'), d1Answer(look));
     writeFileSync(join(dir, 'send.json'), d1Answer(send));
     const summary = join(dir, `summary-${Math.random()}`);
@@ -192,7 +193,7 @@ test('SERVER-POST the workflow: run by hand only, a dry run unless asked, its in
     const r = spawnSync('bash', ['-c', runBlock(wf, step)], {
       cwd: fileURLToPath(ROOT),
       env: { PATH: process.env.PATH, WRANGLER: fake, FAKE_DIR: dir, DB_NAME: 'daggerfall-accounts', RUNNER_TEMP: dir, GITHUB_STEP_SUMMARY: summary,
-        HANDLES: handles, BATCH: batch, ITEM: item, SUBJECT: subject, MESSAGE: message, APPLY: apply },
+        HANDLES: handles, BATCH: batch, ITEM: item, COUNT: count, TOPUP: topup, SUBJECT: subject, MESSAGE: message, APPLY: apply },
       encoding: 'utf8',
     });
     return { ...r, summary: readFileSync(summary, 'utf8') };
@@ -204,7 +205,7 @@ test('SERVER-POST the workflow: run by hand only, a dry run unless asked, its in
   assert.equal(readFileSync(join(dir, 'look.sql'), 'utf8'), `${lookSql('Duck,Terra', 'gift-one')}\n`);
   assert.equal(readFileSync(join(dir, 'send.sql'), 'utf8'), `${sendSql({ handles: 'Duck,Terra', batch: 'gift-one', item: 'hourlock', subject: "Hour's First", body: 'For you.' })}\n`);
   assert.deepEqual(JSON.parse(readFileSync(join(dir, 'words.json'), 'utf8')), { subject: "Hour's First", body: 'For you.' }, 'the words as they will be sent');
-  for (const bad of [{ item: 'sword' }, { handles: '$(touch pwned)' }, { batch: 'Not A Name' }, { subject: '' }]) {
+  for (const bad of [{ item: 'sword' }, { handles: '$(touch pwned)' }, { batch: 'Not A Name' }, { subject: '' }, { item: 'hourlock', count: '2' }, { item: 'embers', count: '0' }, { item: 'embers', count: '$(id)' }, { item: 'hourlock', topup: 'true' }]) {
     assert.notEqual(run('Write the statements', bad).status, 0, `a bad input stops the run before the database is asked: ${JSON.stringify(bad)}`);
   }
   assert.equal(run('Write the statements').status, 0, 'the good statements again');
@@ -217,6 +218,11 @@ test('SERVER-POST the workflow: run by hand only, a dry run unless asked, its in
   assert.match(r.summary, /\| Terra \| yes \|/);
   assert.match(r.summary, /A dry run: nothing was sent/);
   assert.doesNotMatch(run('Read the recipients', { look: found, apply: 'true' }).summary, /A dry run/);
+  // the dry run says how many embers, and whether the balance is given back
+  assert.equal(run('Write the statements', { item: 'embers', count: '12', topup: 'true' }).status, 0);
+  assert.equal(readFileSync(join(dir, 'send.sql'), 'utf8'), `${sendSql({ handles: 'Duck,Terra', batch: 'gift-one', item: 'embers', count: 12, topUp: true, subject: "Hour's First", body: 'For you.' })}\n`);
+  assert.match(run('Read the recipients', { look: found, item: 'embers', count: '12', topup: 'true' }).summary, /^Send \*\*gift-one\*\*, holding: embers x12, balance given back too\n/);
+  assert.match(run('Read the recipients', { look: found, item: 'embers', count: '3' }).summary, /^Send \*\*gift-one\*\*, holding: embers x3\n/);
   run('Write the statements', { message: 'Line one.\\nLine two.' });
   r = run('Read the recipients', { look: [{ handle: 'a|b', handle_lc: 'duck', sent: 0 }, found[1]] });
   assert.match(r.summary, /````text\nLine one\.\nLine two\.\n````/, '\\n a line');
@@ -229,4 +235,42 @@ test('SERVER-POST the workflow: run by hand only, a dry run unless asked, its in
   r = run('Send the post', { apply: 'true', send: [{ id: 'a'.repeat(24), to_id: 'p-duck' }] });
   assert.equal(r.status, 0, r.stderr);
   assert.match(r.summary, /\*\*Sent\.\*\* 1 of 2 players were sent it now; the rest already held it\./);
+});
+
+test('EMBER-POST: Deadlands Embers by the post - a stack of `count` as a breach mints it, 1 to POST_COUNT_MAX, a count for embers alone; the balance given back only when asked, never below what was spent, once a send (a second run lowers nothing again); a claim puts the whole stack in the realm character\'s pack (mutants: a count on the Hourlock; the balance lowered twice; lowered below 0)', async () => {
+  assert.equal(postCount(''), 1);
+  assert.equal(postCount(' 7 '), 7);
+  for (const bad of ['0', '-1', '1.5', 'x', String(POST_COUNT_MAX + 1), '1e2']) assert.throws(() => postCount(bad), /not a count/, bad);
+  const rec = JSON.parse(postItem('embers', 25));
+  assert.deepEqual(rec, { ...sigilStone(), stackCount: 25 }, 'the mint\'s own ember, 25 in one stack');
+  assert.ok(isSigilStone(rec));
+  assert.deepEqual(JSON.parse(postItem('embers')), { ...sigilStone(), stackCount: 1 });
+  assert.throws(() => postItem('hourlock', 2), /one piece/);
+  assert.throws(() => sendSql({ handles: 'Duck', batch: 'b-one', item: 'hourlock', subject: 'Hi', body: 'x', topUp: true }), /embers alone/);
+  assert.doesNotMatch(sendSql({ handles: 'Duck', batch: 'b-one', item: 'embers', count: 3, subject: 'Hi', body: 'x' }), /UPDATE/, 'the balance left alone unless asked');
+  assert.equal(execFileSync(process.execPath, [TOOL, '--sql', 'Duck', 'b-one', 'embers', 'Hi', 'x', '4', 'true'], { encoding: 'utf8' }),
+    `${sendSql({ handles: 'Duck', batch: 'b-one', item: 'embers', count: 4, topUp: true, subject: 'Hi', body: 'x' })}\n`);
+
+  const svc = await standService();
+  const ann = await svc.registered('Ann'), bob = await svc.registered('Bob');
+  const db = svc.env.DB;
+  db._raw.prepare('UPDATE players SET insignia_spent = 10 WHERE id = ?').run(ann.id);
+  db._raw.prepare('UPDATE players SET insignia_spent = 2 WHERE id = ?').run(bob.id);
+  const o = { handles: 'Ann,Bob', batch: 'embers-back', item: 'embers', count: 5, topUp: true, subject: 'Your embers', body: 'Here they are.' };
+  const spent = () => Object.fromEntries(rows(db, 'SELECT id, insignia_spent FROM players WHERE id IN (\'' + ann.id + '\', \'' + bob.id + '\')').map((r) => [r.id, r.insignia_spent]));
+  const [up, send] = sendSql(o).split(/;\n(?=INSERT)/);
+  const runSend = () => { db._raw.exec(`${up};`); return rows(db, send); };
+  assert.equal(runSend().length, 2);
+  assert.deepEqual(spent(), { [ann.id]: 5, [bob.id]: 0 }, 'given back, never below 0');
+  assert.deepEqual(runSend(), [], 'the same send twice sends once');
+  assert.deepEqual(spent(), { [ann.id]: 5, [bob.id]: 0 }, 'and lowers nothing again');
+
+  const R = await seatRealm(svc.env, ann.secret, 'Ann', { name: 'Ann', level: 5, goldPieces: 10, items: [] });
+  const id = rows(db, `SELECT id FROM server_post WHERE to_id = '${ann.id}'`)[0].id;
+  const r = await svc.call('/v1/post/claim', { id, character: R.id, realm: R.at() }, ann.secret);
+  assert.equal(r.status, 200, JSON.stringify(r.body));
+  const row = db._raw.prepare('SELECT obj FROM realm_characters WHERE id = ?').get(R.id);
+  const save = JSON.parse(new TextDecoder().decode(svc.env.SAVES._map.get(row.obj)));
+  const embers = JSON.stringify(save).match(/"templateIndex":570[^}]*"stackCount":(\d+)/);
+  assert.equal(embers?.[1], '5', 'the five embers in the pack, one stack');
 });

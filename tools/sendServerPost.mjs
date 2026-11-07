@@ -31,12 +31,19 @@ import { HANDLE_RE } from '../src/net/handleShape.js';
 import { POST_BATCH_RE, POST_SENDER, POST_SUBJECT_MAX, POST_BODY_MAX } from '../src/net/postLaw.js';
 import { mintHourlock } from '../src/systems/gilded.js';
 import { GIFTS, giftOf } from '../src/net/giftLaw.js'; // THANKS-POST: what the update's gift gives
+import { sigilStone } from '../src/systems/gate/gateSpoils.js'; // the Deadlands Ember, as a breach mints it
 
-/** THE ITEMS A PIECE MAY HOLD, by name - each minted by the game's own code. `none` a message alone. */
+/** THE ITEMS A PIECE MAY HOLD, by name - each minted by the game's own code. `none` a message alone. `embers`
+ *  is a stack of Deadlands Embers, `count` of them (postCount) - bound, so the post is the only way staff can give them. */
 export const POST_ITEMS = Object.freeze({
   none: () => null,
   hourlock: () => mintHourlock(), // the Hourlock, as the Brass Remnant's spoils mint it (GUNS-UNFOUND: a gilded bow since 2026-10-23)
+  embers: (count = 1) => Object.assign(sigilStone(), { stackCount: count }),
 });
+/** The most embers one piece may hold. */
+export const POST_COUNT_MAX = 500;
+/** The items a count applies to (a stack); every other item is one piece and takes count 1 alone. */
+const COUNTED = new Set(['embers']);
 /** How many accounts one send may name. */
 export const POST_RECIPIENTS_MAX = 200;
 
@@ -217,13 +224,40 @@ export function postWords({ subject, body }) {
   return { subject: s, body: b };
 }
 
-/** The item a name mints (its record as JSON), or null for `none`; or throw. */
-export function postItem(raw) {
+/** A piece's count - a whole number 1 to POST_COUNT_MAX, 1 when left empty - or throw. */
+export function postCount(raw) {
+  const t = String(raw ?? '').trim();
+  const n = t === '' ? 1 : Number(t);
+  if (!/^\d*$/.test(t) || !Number.isSafeInteger(n) || n < 1 || n > POST_COUNT_MAX)
+    throw new Error(`not a count: ${JSON.stringify(raw)} - a whole number 1 to ${POST_COUNT_MAX}`);
+  return n;
+}
+
+/** The item a name mints (its record as JSON), or null for `none`; or throw. `count` of a stack's item. */
+export function postItem(raw, count = 1) {
   const k = String(raw ?? '').trim();
   if (!Object.hasOwn(POST_ITEMS, k))
     throw new Error(`not an item: ${JSON.stringify(raw)} - one of ${Object.keys(POST_ITEMS).join(', ')}`);
-  const rec = POST_ITEMS[k]();
+  const n = postCount(count);
+  if (n !== 1 && !COUNTED.has(k)) throw new Error(`${k} is one piece: a count is for ${[...COUNTED].join(', ')} alone`);
+  const rec = POST_ITEMS[k](n);
   return rec ? JSON.stringify(rec) : null;
+}
+
+/**
+ * THE EMBERS' BALANCE, given back - the account's spend (`insignia_spent`, what the Broker and the forge
+ * already took out of the embers its breaches, serpents and Redoubts earned: accounts.js EMBERS_EARNED_SQL) lowered by
+ * `count`, never below 0, so the balance covers the embers the post puts in the pack. Never more than the account had
+ * earned. Only for an account this send has not reached yet, and written BEFORE the send's INSERT in the same run, so a
+ * second run of the same send lowers nothing again.
+ */
+export function topUpSql(handles, batch, count) {
+  const names = postHandles(handles),
+    b = postBatch(batch),
+    n = postCount(count);
+  return `UPDATE players SET insignia_spent = MAX(0, insignia_spent - ${n})
+WHERE handle IS NOT NULL AND handle_lc IN (${inList(names)})
+AND NOT EXISTS (SELECT 1 FROM server_post s WHERE s.to_id = players.id AND s.batch = ${sqlText(b)});`;
 }
 
 const inList = (names) => names.map(sqlText).join(', ');
@@ -241,12 +275,17 @@ export function lookSql(handles, batch) {
  * (a migration's copy leaves it off).
  * @param {{ handles: string, batch: string, item: string, subject: string, body: string }} o
  */
-export function sendSql({ handles, batch, item, subject, body, record = null }, { returning = true } = {}) {
+export function sendSql(
+  { handles, batch, item, subject, body, record = null, count = 1, topUp = false },
+  { returning = true } = {},
+) {
   const names = postHandles(handles),
     b = postBatch(batch),
     words = postWords({ subject, body });
-  const rec = record ?? postItem(item); // a frozen record (HOURS_FIRST_RECORD), or the item's name minted now
-  return `INSERT OR IGNORE INTO server_post (id, to_id, batch, sender, subject, body, item, sent_at)
+  const rec = record ?? postItem(item, count); // a frozen record (HOURS_FIRST_RECORD), or the item's name minted now
+  // the balance given back with the embers, when asked - embers alone
+  if (topUp && String(item).trim() !== 'embers') throw new Error('a balance top-up is for embers alone');
+  return `${topUp ? `${topUpSql(handles, batch, count)}\n` : ''}INSERT OR IGNORE INTO server_post (id, to_id, batch, sender, subject, body, item, sent_at)
 SELECT lower(hex(randomblob(12))), p.id, ${sqlText(b)}, ${sqlText(POST_SENDER)}, ${sqlText(words.subject)}, ${sqlText(words.body)}, ${rec ? sqlText(rec) : 'NULL'}, CAST(strftime('%s', 'now') AS INTEGER)
 FROM players p WHERE p.handle IS NOT NULL AND p.handle_lc IN (${inList(names)})${returning ? '\nRETURNING id, to_id' : ''};`;
 }
@@ -324,6 +363,11 @@ function main(argv) {
     return void process.stdout.write(
       `${sendSql({ handles: argv[1], batch: argv[2], item: argv[3], subject: argv[4], body: argv[5] })}\n`,
     );
+  // with a count, and whether the embers' balance is given back too ('true' alone means yes)
+  if (argv[0] === '--sql' && argv.length === 8)
+    return void process.stdout.write(
+      `${sendSql({ handles: argv[1], batch: argv[2], item: argv[3], subject: argv[4], body: argv[5], count: argv[6], topUp: argv[7] === 'true' })}\n`,
+    );
   if (argv[0] === '--migration' && argv[1] === 'hours-first' && argv.length === 2)
     return void process.stdout.write(`${hoursFirstSql()}\n`);
   if (argv[0] === '--migration' && argv[1] === 'tamriel' && argv.length === 2)
@@ -337,7 +381,7 @@ function main(argv) {
   if (argv[0] === '--migration' && argv[1] === 'ddos' && argv.length === 2)
     return void process.stdout.write(`${ddosPostSql()}\n`);
   throw new Error(
-    'usage: node tools/sendServerPost.mjs --names <handles> | --look <handles> <batch> | --words <subject> <message> | --sql <handles> <batch> <item> <subject> <message> | --migration hours-first|tamriel|thanks|maintenance|outage|ddos',
+    'usage: node tools/sendServerPost.mjs --names <handles> | --look <handles> <batch> | --words <subject> <message> | --sql <handles> <batch> <item> <subject> <message> [<count> <top-up true|false>] | --migration hours-first|tamriel|thanks|maintenance|outage|ddos',
   );
 }
 
